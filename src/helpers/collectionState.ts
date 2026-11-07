@@ -17,6 +17,8 @@ export type FacetOption = {
 export type FacetDescriptor = {
   key: string
   label: string
+  /** What choosing narrows the collection to: the field's tooltip, which its label cannot say. */
+  hint: string
   /**
    * Declared by the caller rather than derived from the items: a paginated collection only
    * ever holds the page it is showing, so values read off it would come and go while scrolling.

@@ -17,6 +17,7 @@
     "crumbs": "Gösterilen klasör",
     "projectFolder": "Proje",
     "crumbHint": "Bu klasöre geri çıkar",
+    "crumbHereHint": "Gösterilen klasör; tıklamak onu, devam eden arama olmadan, eksiksiz yeniden gösterir",
     "back": "Önceki",
     "backHint": "Hemen öncesinde gösterilen klasöre geri döner",
     "forward": "Sonraki",
@@ -27,7 +28,13 @@
     "fileInfoHint": "Stüdyonun bu giriş hakkında bildiği her şeyi söyleyen bir pencere açar",
     "sort": {
       "name": "Ad: A’dan Z’ye",
-      "nameDesc": "Ad: Z’den A’ya"
+      "nameDesc": "Ad: Z’den A’ya",
+      "type": "Tür, A’dan Z’ye",
+      "typeDesc": "Tür, Z’den A’ya",
+      "sizeDesc": "Boyut, en büyük önce",
+      "size": "Boyut, en küçük önce",
+      "modifiedDesc": "Değiştirilme, en yeni önce",
+      "modified": "Değiştirilme, en eski önce"
     }
   }
 }

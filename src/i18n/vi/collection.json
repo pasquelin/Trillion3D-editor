@@ -3,15 +3,22 @@
     "search": "Tìm kiếm…",
     "searchHint": "Lọc bộ sưu tập theo tên",
     "sort": "Sắp xếp",
+    "sortHint": "Thay đổi thứ tự liệt kê các mục",
     "gridView": "Biểu tượng",
     "listView": "Danh sách",
     "smaller": "Giảm cỡ ảnh thu nhỏ",
     "larger": "Tăng cỡ ảnh thu nhỏ",
+    "gridViewHint": "Hiển thị các mục dạng ảnh thu nhỏ, mỗi mục kèm xem trước",
+    "listViewHint": "Hiển thị các mục dạng danh sách, mỗi dòng một mục",
+    "smallerHint": "Ảnh thu nhỏ nhỏ hơn, để xem được nhiều mục cùng lúc",
+    "largerHint": "Ảnh thu nhỏ lớn hơn, để xem rõ từng mục",
     "loading": "Đang tải…",
     "noMatch": "Không có kết quả cho bộ lọc này.",
     "more": "Thêm bộ lọc",
     "fewer": "Bớt bộ lọc",
     "moreHint": "Hiện các bộ lọc còn lại và các tùy chọn hiển thị",
-    "fewerHint": "Gấp các bộ lọc lại, để nhường chỗ cho bộ sưu tập"
+    "fewerHint": "Gấp các bộ lọc lại, để nhường chỗ cho bộ sưu tập",
+    "overflow": "Thêm công cụ",
+    "overflowHint": "Các lệnh của thanh không còn đủ chỗ để hiển thị"
   }
 }

@@ -11,6 +11,7 @@
     "linkAxesHint": "Um eixo movido leva os outros junto, na proporção em que estavam no momento do bloqueio",
     "sectionFoldHint": "Recolhe este grupo de propriedades",
     "sectionUnfoldHint": "Expande este grupo de propriedades",
+    "sectionOff": "Chave desligada: ligue-a na linha do título para ver as configurações dela",
     "reset": "Voltar ao valor padrão",
     "resetHint": "Devolve esta propriedade ao ponto em que ela estava antes de qualquer alteração",
     "transform": "Transformação",

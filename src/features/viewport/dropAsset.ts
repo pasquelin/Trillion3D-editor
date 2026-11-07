@@ -1,25 +1,18 @@
 import type { Asset } from '@shared/domain/asset'
 import { isRecord } from '@shared/guards'
 import { parsedJson } from '@shared/text'
-import { act, runAction } from '@/core/actions/registry'
+import { act } from '@/core/actions/registry'
 import type { Viewport } from '@/engine/viewport'
-import {
-  isFinal,
-  jobById,
-  openProjectJobs,
-  useCompileStore,
-  type CompileJob,
-} from '@/features/compile/compileStore'
+import { compiledModelOf } from '@/features/compile/compiledModelOf'
 import type { DraggedAsset } from '@/features/content/assetDrag'
 import { ALL_ITEMS, PLACE_MIME } from '@/features/place/placeItems'
 import { i18n } from '@/i18n/i18n'
-import { compiledManifestIn, isCompiledManifest, placedModel } from '@/model/compiledModel'
+import { isCompiledManifest, placedModel } from '@/model/compiledModel'
 import { createActor } from '@/model/factory'
 import { Shape } from '@/model/level'
 import { actorIdOf } from '@/runtime/build'
 import { writeLog } from '@/stores/editor'
 import { aimAtActors, aimAtLevel, landAimed, sayDropMissed } from '@/stores/level'
-import { projectFs } from '@/stores/project'
 
 /**
  * What a drop on the viewport does, whatever was dragged — an actor of Place Actors, a file of the
@@ -140,41 +133,6 @@ export async function dropPlacement(
   y: number,
 ): Promise<void> {
   landWaitedDrop(placement, await dropTargetAt(viewport, x, y), placement.name)
-}
-
-/** The longest one wait lasts before the job is read again. */
-const WAIT_MS = 50_000
-
-/**
- * The newest compile of `source` this session knows in the open project, or none: another
- * project's model at the same path is another model, which this one never places.
- */
-const newestCompileOf = (source: string): CompileJob | null =>
-  openProjectJobs(useCompileStore.getState().jobs).find(job => job.source === source) ?? null
-
-/** The job `compile.model` answered it started (`jobSummary`), or none. */
-const startedJobOf = (answer: unknown): CompileJob | null =>
-  isRecord(answer) && typeof answer.id === 'string' ? (jobById(answer.id) ?? null) : null
-
-/**
- * The compiled model of a model's source: the compile its download started, waited for; else one
- * made before; else one started now. A compile that failed or was stopped holds nothing back: what
- * an earlier one left places, else it compiles again. `null` when it did not compile: the compile
- * has said why, and the file stays in the project for another try.
- */
-async function compiledModelOf(source: string): Promise<string | null> {
-  let job = newestCompileOf(source)
-  if (job?.state === 'done') return job.manifest
-  const { modelFolderOf, waitForJob } = await import('@/features/compile/jobs')
-  if (!job || isFinal(job)) {
-    const held = await compiledManifestIn(projectFs(), modelFolderOf(source))
-    if (held) return held.path
-    // Through the action an agent calls, which answers the job it started.
-    const started = await runAction('compile.model', { path: source }, 'ui')
-    job = started.ok ? startedJobOf(started.data) : null
-  }
-  while (job && !isFinal(job)) job = await waitForJob(job.id, WAIT_MS)
-  return job?.state === 'done' ? job.manifest : null
 }
 
 /**

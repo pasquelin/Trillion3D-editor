@@ -1,5 +1,4 @@
 import {
-  mdiBookmarkPlusOutline,
   mdiContentCopy,
   mdiContentDuplicate,
   mdiDeleteEmptyOutline,
@@ -28,15 +27,16 @@ import { Separator } from '@/components/Separator'
 import { SubmenuRow } from '@/components/SubmenuRow'
 import { commandChord } from '@/hooks/useShortcutLabel'
 import { HINT_RIGHT } from '@/helpers/tooltip'
-import { useSubmenus } from '@/hooks/useSubmenus'
+import { useSubmenus, type Submenus } from '@/hooks/useSubmenus'
 import { creatablesOfRole, kindFacts } from '@/features/document/creatable'
 import { createDocumentOfKind } from '@/features/document/newDocument'
 import { showBulkRename } from '@/features/shell/dialogStore'
 import { needs } from '@/features/shell/menuRefusals'
 import { openPathOf } from '@/features/shell/documents'
-import { isSkySource, opensAsSky } from '@/model/skybox'
+import { canHang, isSkyDocument, isSkySource, opensAsSky } from '@/model/skybox'
 import { roleFolderOf, roleOfFolder } from '@/project/roleFolders'
 import { useLevelStore } from '@/stores/level'
+import { basename } from '@/vfs/types'
 import {
   copyPaths,
   createFolder,
@@ -47,12 +47,11 @@ import {
   restoreEntries,
 } from './contentCommands'
 import { CollectionMenuRows } from './CollectionMenuRows'
-import { createCollection } from './collectionCommands'
 import { revealEntry, startRename } from './contentStore'
 import { actorCites } from './fileInfo'
 import { pickAndImportFiles } from './importFiles'
 import { baseColourTargets } from './baseColour'
-import { assetPathOf, isInTrash, isMovable, type ListedEntry } from './fileOps'
+import { assetPathOf, isInTrash, isMovable, NO_FACES, splitName, type ListedEntry } from './fileOps'
 import { KIND_ICON, KIND_INK } from './kindStyle'
 
 /**
@@ -65,6 +64,11 @@ export type ContentMenuTarget = {
   creates: boolean
   /** Whether the entries were found by a search, so "show in folder" means something. */
   searched?: boolean
+  /**
+   * The project's exported faces (`projectFaces`), which open as pictures rather than as skies:
+   * what « Envoyer vers » offers in place of a double-click. Absent, none is known.
+   */
+  faces?: ReadonlySet<string>
 }
 
 type Words = { label: string; hint: string }
@@ -125,17 +129,13 @@ function makers(folder: string, t: TFunction) {
   }
 }
 
-/** What can be made in `folder`: the Add button's menu. A collection gathers files from any
- *  folder, so it is offered here too, the browser's one « + » (AGENTS.md: one entry point). */
+/**
+ * What can be made in `folder`: the Add button's menu, files and folders only. A collection is no
+ * file: the « + » of the Collections row makes one (AGENTS.md: one entry point per action).
+ */
 export function creationRows(folder: string, t: TFunction): MenuRowSpec[] {
   const made = makers(folder, t)
-  const collection = row(
-    'newCollection',
-    mdiBookmarkPlusOutline,
-    words(t, 'content.collections.new'),
-    () => void createCollection(),
-  )
-  return [made.folder, ...made.kinds, made.import, collection]
+  return [made.folder, ...made.kinds, made.import]
 }
 
 /** A name is typed where the entry is drawn: in the files of the folder that holds it. */
@@ -308,29 +308,27 @@ const BASE_COLOUR_REFUSALS = {
 }
 
 /**
- * ADS's « Envoyer vers » (`assetMenu.ts`), where a file can go beyond its own double-click, in
- * ADS's order: the sky, the material, then the row of the file itself. Left out when it opens onto
- * nothing, as there; greyed, saying why, when what it needs is not there. What ADS sends to a layer
- * or a montage has no gesture here yet (`docs/fr/audit-iso.md`).
+ * Where a picture or a 360° video goes besides the scene: into the sky being edited, onto the
+ * material, then the row of the file itself (ADS's `assetMenu.ts`). Read at the press that opened
+ * the menu, as `openPathOf` is: a menu is open for a moment.
  */
-function SendToRows({ entry, onClose }: { entry: ListedEntry; onClose: () => void }) {
-  const { t } = useTranslation()
-  const submenus = useSubmenus()
+function sourceRows(entry: ListedEntry, faces: ReadonlySet<string>, t: TFunction): MenuRowSpec[] {
   const { path } = entry
-  if (entry.kind !== 'file' || isInTrash(path) || !isSkySource(path)) return null
-
   const sky = openPathOf('skybox')
-  const asSky = opensAsSky(path, roleFolderOf('skyboxes'))
-  // Read at the press that opened the menu, as `openPathOf` is: a menu is open for a moment.
+  const asSky = opensAsSky(path, roleFolderOf('skyboxes'), faces)
   const { level, selection } = useLevelStore.getState()
   const meshes = baseColourTargets(level, selection)
   // ADS's `PICTURES`: a material is coloured by a picture, never by a film.
   const colours = entry.asset === 'texture'
-  const rows = [
+  return [
     row(
       'useAsSky',
       KIND_ICON.skybox,
-      words(t, 'intents.skyboxSource'),
+      {
+        label: t('intents.skyboxSource'),
+        // Named, as several skies may be open: the one in front, else the first.
+        hint: t('intents.skyboxSourceHint', { sky: sky ? splitName(basename(sky))[0] : '' }),
+      },
       () => sky && act('skybox.setSource', { path: sky, source: path }, 'menu'),
       { refused: sky ? null : t('intents.skyboxSourceNone'), ink: KIND_INK.skybox },
     ),
@@ -371,6 +369,48 @@ function SendToRows({ entry, onClose }: { entry: ListedEntry; onClose: () => voi
           { ink: KIND_INK.skybox },
         ),
   ]
+}
+
+/**
+ * « Envoyer vers », where a file can go beyond its own double-click: behind the scene first, what a
+ * person holding a picture most often means, then the rows of a picture or a video. Left out when
+ * it opens onto nothing; greyed, saying why, when what it needs is not there. Any `.gltf` is offered
+ * the scene: one filed outside the skyboxes folder is read as a model, and its greyed row says so.
+ * What ADS sends to a layer or a montage has no gesture here yet (`docs/fr/audit-iso.md`).
+ */
+function SendToRows({
+  entry,
+  faces,
+  onClose,
+  submenus,
+}: {
+  entry: ListedEntry
+  faces: ReadonlySet<string>
+  onClose: () => void
+  submenus: Submenus
+}) {
+  const { t } = useTranslation()
+  const { path } = entry
+  const source = isSkySource(path)
+  if (entry.kind !== 'file' || isInTrash(path) || !(source || isSkyDocument(path))) return null
+
+  const opened = useLevelStore.getState().level !== null
+  // Details › Backdrop › Sky's own write: one undo step, behind the clouds and the fog under a
+  // physical sky (`withSkyParts`). The file is said first: no scene makes a model hang.
+  const backdrop = row(
+    'putBehindScene',
+    KIND_ICON.level,
+    words(t, 'intents.backdrop'),
+    () => act('level.updateSettings', { skybox: path }, 'menu'),
+    {
+      refused: canHang(path)
+        ? needs(opened, 'common.needs.openScene')
+        : t('intents.backdropModel', { folder: roleFolderOf('skyboxes') }),
+      ink: KIND_INK.level,
+    },
+  )
+  // A sky document hangs whole: no sky takes it as its picture, and a double-click opens it.
+  const rows = [backdrop, ...(source ? sourceRows(entry, faces, t) : [])]
 
   return (
     <>
@@ -390,6 +430,8 @@ export function ContentMenuRows({
   onClose: () => void
 }) {
   const { t } = useTranslation()
+  // One for the whole menu: a submenu takes the place of the one open, wherever its rows are drawn.
+  const submenus = useSubmenus()
   const levelOpen = useLevelStore(state => state.level !== null)
   const [only] = target.entries.length === 1 ? target.entries : []
   const usedInLevel = useLevelStore(state =>
@@ -401,11 +443,21 @@ export function ContentMenuRows({
       {groupsFor(target, t, levelOpen, usedInLevel).map((group, at) => (
         <Fragment key={group[0]?.key ?? at}>
           {at > 0 && <Separator orientation="horizontal" className="self-center" />}
-          {renderMenuRows(group, onClose)}
+          {/* Any other row the pointer comes onto closes the submenu open, as in a native menu. */}
+          <div className="flex flex-col" onPointerEnter={() => submenus.hover(null, null)}>
+            {renderMenuRows(group, onClose)}
+          </div>
         </Fragment>
       ))}
-      {only && <SendToRows entry={only} onClose={onClose} />}
-      <CollectionMenuRows target={target} onClose={onClose} />
+      {only && (
+        <SendToRows
+          entry={only}
+          faces={target.faces ?? NO_FACES}
+          onClose={onClose}
+          submenus={submenus}
+        />
+      )}
+      <CollectionMenuRows target={target} onClose={onClose} submenus={submenus} />
     </>
   )
 }

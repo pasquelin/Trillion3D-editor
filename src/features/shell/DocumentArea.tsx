@@ -69,6 +69,10 @@ const AudioDocument = lazy(async () => ({
   default: byPath((await import('@/features/audio/components/AudioDocument')).AudioDocument),
 }))
 
+const ModelDocument = lazy(async () => ({
+  default: byPath((await import('@/features/model/ModelDocument')).ModelDocument),
+}))
+
 const CharacterDocument = lazy(async () => ({
   default: byPath(
     (await import('@/features/character/components/CharacterDocument')).CharacterDocument,
@@ -130,6 +134,7 @@ const DOCUMENT_COMPONENTS: Record<DocumentKind, DocumentPanel> = {
   skybox: panelFor(SkyboxDocument),
   audio: panelFor(AudioDocument),
   character: panelFor(CharacterDocument),
+  model: panelFor(ModelDocument),
 }
 
 /** A file that fell beside the tabs: filed where the drop asked, and left alone. */

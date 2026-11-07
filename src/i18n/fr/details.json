@@ -44,7 +44,6 @@
       "jumpSpeed": "Saut (m/s)",
       "jumps": "Nombre de sauts",
       "killZ": "Seuil de chute (m)",
-      "partOn": "Actif",
       "skyParts": {
         "atmosphere": "Atmosphère",
         "sun": "Soleil",
@@ -53,7 +52,7 @@
         "clouds": "Nuages"
       },
       "skyPartNeeds": {
-        "clouds": "Les nuages ont besoin de l’atmosphère : activez-la d’abord, dans la section Atmosphère"
+        "clouds": "Les nuages ont besoin de l’atmosphère : activez-la d’abord, dans la section Atmosphère."
       },
       "skyPartHints": {
         "atmosphere": "L’air de la planète : la couleur du ciel, l’aube et le crépuscule, la brume qui bleuit le lointain. Les nuages en ont besoin. Éteint, il n’est plus dessiné et ses réglages sont oubliés",

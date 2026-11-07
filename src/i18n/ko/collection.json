@@ -3,15 +3,22 @@
     "search": "검색…",
     "searchHint": "이름으로 컬렉션을 필터링합니다",
     "sort": "정렬",
+    "sortHint": "항목이 나열되는 순서를 바꿉니다",
     "gridView": "아이콘",
     "listView": "목록",
     "smaller": "더 작은 섬네일",
     "larger": "더 큰 섬네일",
+    "gridViewHint": "요소를 섬네일로 표시하며, 각각 미리보기가 함께 나옵니다",
+    "listViewHint": "요소를 목록으로 한 줄에 하나씩 표시합니다",
+    "smallerHint": "섬네일을 더 작게 해서 한 번에 더 많이 볼 수 있습니다",
+    "largerHint": "섬네일을 더 크게 해서 각각을 더 잘 볼 수 있습니다",
     "loading": "로드 중…",
     "noMatch": "이 필터에 대한 결과가 없습니다.",
     "more": "더 많은 필터",
     "fewer": "더 적은 필터",
     "moreHint": "나머지 필터와 표시 옵션을 보여 줍니다",
-    "fewerHint": "필터를 접어 컬렉션 공간을 확보합니다"
+    "fewerHint": "필터를 접어 컬렉션 공간을 확보합니다",
+    "overflow": "도구 더 보기",
+    "overflowHint": "공간이 부족해 표시줄에 들어가지 못한 명령"
   }
 }

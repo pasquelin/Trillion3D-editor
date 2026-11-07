@@ -37,6 +37,7 @@
     "paletteSearchHint": "노드 이름, 기능 또는 계열의 단어를 입력하세요. 화살표로 목록을 이동하고, 엔터로 강조된 행을 고릅니다.",
     "paletteNothing": "이 이름의 노드가 없습니다.",
     "paletteCategory": "카테고리",
+    "paletteCategoryHint": "이 그래프가 담을 수 있는 노드 계열 중 하나만 보여 줍니다.",
     "paletteRowHint": "{{hint}}. 더블클릭하면 그래프 가운데에 놓이고, 끌어서 원하는 곳에 놓을 수도 있습니다",
     "result": "머티리얼",
     "resultHint": "머티리얼 노드: 각 입력은 도메인이 읽는 출력이며, 연결된 와이어가 있으면 기본 속성을 대체합니다.",

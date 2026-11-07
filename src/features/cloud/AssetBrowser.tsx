@@ -12,13 +12,16 @@ import {
   type CloudPage,
 } from '@shared/domain/cloudAsset'
 import { Collection } from '@/components/Collection/Collection'
+import { Button } from '@/components/Button'
 import { closingRow } from '@/components/closingRow'
 import { ContextMenu } from '@/components/ContextMenu'
 import { EmptyState } from '@/components/EmptyState'
 import { renderMenuRows, type MenuRowSpec } from '@/components/menuRows'
+import { PANEL_FOOT } from '@/components/styles'
 import { act } from '@/core/actions/registry'
 import { useContentStore } from '@/features/content/contentStore'
 import { MissingCredentials, useConfigureKeys } from '@/features/shell/MissingCredentials'
+import { cn } from '@/helpers/cn'
 import { isFiltered } from '@/helpers/collectionState'
 import { applySelection } from '@/helpers/selection'
 import { HINT_RIGHT, HINT_TOP } from '@/helpers/tooltip'
@@ -84,14 +87,26 @@ function LibraryList() {
       .then(pageOf),
   )
   const assets = library.items
-  useAutomaticPulls({
-    key: `${types.join()} ${search}`,
+  // Bumped by « Lire la suite »: the press is worth as many pages as a new question.
+  const [readOn, setReadOn] = useState(0)
+  const pullDue = useAutomaticPulls({
+    key: `${library.asked} ${readOn}`,
     drawn: assets.length,
     wanted: SURFACE_ROWS,
     fetching: library.fetching,
     answered: library.pagesRead,
     ask: library.exhausted ? null : library.more,
   })
+  const reading = library.fetching || pullDue
+  const readOnPages = library.exhausted
+    ? null
+    : () => {
+        setReadOn(count => count + 1)
+        library.more()
+      }
+  // Too few tiles to scroll: the pulls above read what they are worth, and each page costs a quota,
+  // so the rest is asked for by a press rather than by an end of list always in sight.
+  const short = assets.length < SURFACE_ROWS
 
   const picked = useCloud(state => state.picked)
   const moving = useCloud(state => state.moving)
@@ -101,9 +116,17 @@ function LibraryList() {
   const menu = usePointerMenu()
   const [menuFor, setMenuFor] = useState<readonly string[]>([])
 
-  // The foot of the browser says what this list holds; a picked range addresses this list alone.
+  // The foot of the browser says what this list holds; a picked range, and the menu raised on it,
+  // address this list alone.
   useEffect(() => setShown(assets.length), [assets.length])
-  useEffect(() => () => setPicked([]), [])
+  const closeMenu = menu.close
+  useEffect(
+    () => () => {
+      setPicked([])
+      closeMenu()
+    },
+    [library.asked, closeMenu],
+  )
 
   const badgeLabels = useMemo(
     () =>
@@ -175,7 +198,7 @@ function LibraryList() {
         selectedIds={picked}
         onSelect={(_, chosenIds, mode) => setPicked(applySelection(picked, chosenIds, mode))}
         onPressRoot={() => setPicked([])}
-        onReachEnd={library.more}
+        {...(short ? {} : { onReachEnd: library.more })}
         onActivate={asset => void openFetched(asset.id)}
         onContextMenu={raiseMenu}
         renderCard={asset => (
@@ -202,11 +225,21 @@ function LibraryList() {
         renderRowDetail={asset => <CloudAssetInspector asset={asset} />}
         empty={
           <LibraryEmpty
-            pending={library.pending}
+            reading={reading}
             refusal={library.refusal}
             narrowed={isFiltered(collection)}
             retry={library.retry}
+            readOn={readOnPages}
           />
+        }
+        footer={
+          short && assets.length > 0 && readOnPages && !reading ? (
+            <div className={cn(PANEL_FOOT, 'flex justify-center')}>
+              <Button {...HINT_TOP(t('assets.readOnHint'))} onClick={readOnPages}>
+                {t('assets.readOn')}
+              </Button>
+            </div>
+          ) : undefined
         }
       />
       {menu.at && menuFor.length > 0 && (
@@ -219,24 +252,28 @@ function LibraryList() {
 }
 
 /**
- * What an empty list means: not yet answered, refused, narrowed, or truly empty — ADS's
- * `emptyAssetMessage`. A refusal says why after ADS's sentence, and what gets past it.
+ * What an empty list means: a page on its way, refused, more left to read, narrowed, or truly empty
+ * — ADS's `emptyAssetMessage`. A refusal says why after ADS's sentence, and what gets past it. The
+ * pages read can hold nothing that shows while more remain, `image` being filtered on this side:
+ * « nothing matches » would be false, and an empty list has no scroll to ask for the next.
  */
 function LibraryEmpty({
-  pending,
+  reading,
   refusal,
   narrowed,
   retry,
+  readOn,
 }: {
-  pending: boolean
+  reading: boolean
   refusal: JobFailure | null
   narrowed: boolean
   retry: () => void
+  readOn: (() => void) | null
 }) {
   const { t } = useTranslation()
   const configure = useConfigureKeys()
   const icon = mdiImageMultipleOutline
-  if (pending) return <EmptyState icon={icon} message={t('collection.loading')} />
+  if (reading) return <EmptyState icon={icon} message={t('collection.loading')} />
   if (refusal) {
     return (
       <EmptyState
@@ -250,6 +287,15 @@ function LibraryEmpty({
           onClick: retry,
         }}
         {...(isKeyFailure(refusal) ? { secondary: configure } : {})}
+      />
+    )
+  }
+  if (readOn) {
+    return (
+      <EmptyState
+        icon={icon}
+        message={t('assets.nothingYet')}
+        action={{ label: t('assets.readOn'), hint: t('assets.readOnHint'), onClick: readOn }}
       />
     )
   }

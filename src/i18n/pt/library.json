@@ -6,6 +6,8 @@
     "kindHint": "Mostra todos os modelos do tipo {{kind}}: {{count}} no total, por família",
     "choose": "Escolher",
     "pickHint": "Escolha um cartão para ver o que ele faz",
+    "startTitle": "Para começar, escolha um modelo",
+    "createHint": "Cria o documento a partir deste modelo, na pasta do tipo dele, como um duplo clique na respectiva miniatura faz",
     "dropNeedsActor": "Solte “{{name}}” sobre um ator da cena que possa recebê-lo",
     "dropMissed": "“{{name}}” não foi posicionado: a cena mudou, ou a vista não pôde dizer onde ele caiu. Nada foi criado: solte-o de novo.",
     "families": {

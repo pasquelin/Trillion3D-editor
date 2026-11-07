@@ -17,7 +17,17 @@
       "foliageType": "フォリッジ タイプ",
       "particleSystem": "パーティクル システム",
       "dataTable": "データテーブル",
-      "skybox": "空"
+      "skybox": "空",
+      "model": "3Dモデル"
+    },
+    "model": {
+      "compiling": "モデルをコンパイル中…",
+      "notCompiled": "このモデルはコンパイルできませんでした。理由は出力ログに表示されています。",
+      "waiting": "モデルを読み込み中…",
+      "failed": "このモデルは読み込めませんでした。",
+      "label": "モデルのプレビュー",
+      "tools": "モデルのツール",
+      "frameHint": "モデル全体を表示範囲に戻します"
     },
     "new": "新規ドキュメント",
     "newKinds": "ドキュメントの種類",

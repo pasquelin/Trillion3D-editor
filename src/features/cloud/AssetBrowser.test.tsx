@@ -14,7 +14,7 @@ import { rememberRemoteAssets } from '@/project/remoteAssets'
 import { DEFAULT_COLLECTION_STATE } from '@/helpers/collectionState'
 import { AssetBrowser } from './AssetBrowser'
 import { LibraryBar } from './LibraryBar'
-import { useCloud } from './cloudStore'
+import { markMoving, setPicked, unmarkMoving, useCloud } from './cloudStore'
 
 const {
   browse,
@@ -212,6 +212,16 @@ describe('asking the library', () => {
     })
   })
 
+  it('explains its view buttons in their bubbles, rather than repeating their names', () => {
+    render(<LibraryBar />)
+
+    const bubbleOf = (name: string) =>
+      screen.getByRole('button', { name }).getAttribute('data-tooltip-content')
+
+    expect(bubbleOf(i18n.t('collection.gridView'))).toContain(i18n.t('content.gridViewHint'))
+    expect(bubbleOf(i18n.t('collection.listView'))).toContain(i18n.t('content.listViewHint'))
+  })
+
   it('offers each kind in the bar, under ADS’s words', () => {
     render(<LibraryBar />)
 
@@ -293,6 +303,140 @@ describe('the bar’s download button', () => {
         reveal: 'Materials/a.png',
       },
     ])
+  })
+})
+
+describe('a list with nothing to show yet', () => {
+  /** A page of the account that the `image` filter of this side keeps nothing of. */
+  const barren = (at: number): CloudPage => ({
+    assets: [],
+    cursor: `next-${at}`,
+    seen: [`seen-${at}`],
+  })
+
+  it('offers to read on rather than saying nothing matches, while pages remain', async () => {
+    browse.mockImplementation(async () => barren(browse.mock.calls.length))
+    render(<AssetBrowser />)
+
+    const button = await screen.findByRole('button', { name: i18n.t('assets.readOn') })
+
+    expect(screen.getByText(i18n.t('assets.nothingYet'))).toBeInTheDocument()
+    expect(screen.queryByText(i18n.t('collection.noMatch'))).toBeNull()
+    // The first page and the three pulls it is worth: the button comes once they are spent.
+    expect(browse).toHaveBeenCalledTimes(4)
+    const asked = browse.mock.calls.length
+
+    await userEvent.click(button)
+
+    await waitFor(() => expect(browse.mock.calls.length).toBeGreaterThan(asked + 1))
+  })
+
+  describe('under a short list', () => {
+    const readOn = () => ({ name: i18n.t('assets.readOn') })
+    /** A first page of `tiles`, then pages the `image` filter of this side keeps nothing of. */
+    const shortThenBarren = (tiles: readonly CloudAsset[]) => async () =>
+      browse.mock.calls.length === 1
+        ? page(tiles, { cursor: 'next-1' })
+        : barren(browse.mock.calls.length)
+
+    it('offers to read on once its pulls are spent, without scrolling', async () => {
+      browse.mockImplementation(shortThenBarren([asset('a'), asset('b')]))
+      render(<AssetBrowser />)
+
+      const button = await screen.findByRole('button', readOn())
+
+      expect(screen.getByText('the a')).toBeInTheDocument()
+      expect(browse).toHaveBeenCalledTimes(4)
+
+      await userEvent.click(button)
+
+      await waitFor(() => expect(browse.mock.calls.length).toBeGreaterThan(5))
+    })
+
+    it('asks no more pages on its own past those pulls', async () => {
+      browse.mockImplementation(async () => {
+        const at = browse.mock.calls.length
+        return page([asset(`tile-${at}`)], { cursor: `next-${at}` })
+      })
+      render(<AssetBrowser />)
+
+      await screen.findByRole('button', readOn())
+
+      expect(browse).toHaveBeenCalledTimes(4)
+    })
+
+    it('offers nothing once the last page has answered', async () => {
+      browse.mockResolvedValue(page([asset('a')]))
+      render(<AssetBrowser />)
+
+      await screen.findByText('the a')
+
+      expect(screen.queryByRole('button', readOn())).toBeNull()
+    })
+
+    it('offers nothing where the list is long enough to scroll for more', async () => {
+      const tiles = Array.from({ length: 30 }, (_, at) => asset(`tile-${at}`))
+      browse.mockResolvedValue(page(tiles, { cursor: 'next-1' }))
+      render(<AssetBrowser />)
+
+      await screen.findByText('the tile-0')
+
+      expect(screen.queryByRole('button', readOn())).toBeNull()
+    })
+  })
+
+  it('says it is empty once the last page has answered', async () => {
+    browse.mockResolvedValue(page([]))
+    render(<AssetBrowser />)
+
+    expect(await screen.findByText(i18n.t('assets.noneRemote'))).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: i18n.t('assets.readOn') })).toBeNull()
+  })
+})
+
+describe('a tile on its way', () => {
+  it('stays marked while the same asset is still asked by a second transfer', () => {
+    markMoving(['a', 'b'])
+    markMoving(['b'])
+
+    unmarkMoving(['a', 'b'], 0)
+    expect(useCloud.getState().moving).toEqual(['b'])
+
+    unmarkMoving(['b'], 0)
+    expect(useCloud.getState().moving).toEqual([])
+  })
+})
+
+describe('what is picked', () => {
+  it('goes when the question changes: a range addresses the list it was picked in', async () => {
+    browse.mockResolvedValue(page([asset('a'), asset('b')]))
+    render(<AssetBrowser />)
+    await screen.findByText('the a')
+    act(() => setPicked(['a', 'b']))
+
+    act(() =>
+      useContentStore.setState({
+        library: { ...DEFAULT_COLLECTION_STATE, search: 'stone' },
+      }),
+    )
+
+    await waitFor(() => expect(useCloud.getState().picked).toEqual([]))
+  })
+
+  it('takes the menu raised on them away too', async () => {
+    browse.mockResolvedValue(page([asset('a')]))
+    render(<AssetBrowser />)
+    fireEvent.contextMenu(await screen.findByText('the a'))
+    const download = { name: i18n.t('assets.fetchAction', { count: 1 }) }
+    await screen.findByRole('menuitem', download)
+
+    act(() =>
+      useContentStore.setState({
+        library: { ...DEFAULT_COLLECTION_STATE, search: 'stone' },
+      }),
+    )
+
+    await waitFor(() => expect(screen.queryByRole('menuitem', download)).toBeNull())
   })
 })
 

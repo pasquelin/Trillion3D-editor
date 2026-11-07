@@ -3,15 +3,22 @@
     "search": "Suchen…",
     "searchHint": "Filtert die Sammlung nach Namen",
     "sort": "Sortieren",
+    "sortHint": "Ändert die Reihenfolge, in der die Elemente aufgelistet werden",
     "gridView": "Symbole",
     "listView": "Liste",
     "smaller": "Kleinere Miniaturen",
     "larger": "Größere Miniaturen",
+    "gridViewHint": "Zeigt die Elemente als Miniaturen, jeweils mit ihrer Vorschau",
+    "listViewHint": "Zeigt die Elemente als Liste, eines pro Zeile",
+    "smallerHint": "Kleinere Miniaturen, um mehr davon auf einmal zu sehen",
+    "largerHint": "Größere Miniaturen, um jede besser zu sehen",
     "loading": "Wird geladen…",
     "noMatch": "Kein Ergebnis für diesen Filter.",
     "more": "Mehr Filter",
     "fewer": "Weniger Filter",
     "moreHint": "Zeigt die übrigen Filter und die Anzeigeoptionen",
-    "fewerHint": "Klappt die Filter ein, um Platz für die Sammlung zu schaffen"
+    "fewerHint": "Klappt die Filter ein, um Platz für die Sammlung zu schaffen",
+    "overflow": "Weitere Werkzeuge",
+    "overflowHint": "Die Befehle der Leiste, für die darin kein Platz mehr ist"
   }
 }

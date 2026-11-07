@@ -2,7 +2,6 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SectionClipboard } from '@/components/PropertyClipboard'
 import { PropertySection } from '@/components/PropertySection'
-import { usePropertyFiltering } from '@/components/propertyFilter'
 import { SearchField } from '@/components/SearchField'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { useLatest } from '@/hooks/useLatest'
@@ -142,7 +141,6 @@ export function EngineFields({ actor, place }: { actor: Actor; place: Place }) {
 export function EngineCategorySections({ actor }: { actor: Actor }) {
   const { t } = useTranslation()
   const schema = useEngineSchema()
-  const searching = usePropertyFiltering()
   const world = useWorldFacts(schema)
   if (!schema || !world) return null
   return (
@@ -156,7 +154,7 @@ export function EngineCategorySections({ actor }: { actor: Actor }) {
             title={t(`details.categories.${category}`)}
             description={t(`details.categoryHints.${category}`)}
             scId={`details.${category}`}
-            defaultOpen={searching || OPEN_CATEGORIES.has(category)}
+            defaultOpen={OPEN_CATEGORIES.has(category)}
           >
             <Rows actor={actor} groups={groups} scId={`details.${category}`} />
           </PropertySection>
@@ -207,7 +205,6 @@ export function EngineSections({ actor }: { actor: Actor }) {
   const { t } = useTranslation()
   const schema = useEngineSchema()
   const [query, setQuery] = useState('')
-  const searching = usePropertyFiltering()
   if (!schema) return null
   const groups = unplacedFields(schema, actor)
   if (groups.length === 0) return null
@@ -218,7 +215,7 @@ export function EngineSections({ actor }: { actor: Actor }) {
       title={t('details.engine')}
       description={t('details.engineHint')}
       scId="details.engine"
-      defaultOpen={searching}
+      defaultOpen={false}
     >
       <div className="px-3 py-1">
         <SearchField
@@ -233,7 +230,7 @@ export function EngineSections({ actor }: { actor: Actor }) {
           key={group.target}
           title={t(`details.engineTargets.${group.target}`)}
           scId={`details.engine.${group.target}`}
-          defaultOpen={searching || filter !== undefined}
+          defaultOpen={filter !== undefined}
         >
           <Rows actor={actor} groups={[group]} scId="details.engine" filter={filter} />
         </PropertySection>

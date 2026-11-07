@@ -6,6 +6,8 @@
     "kindHint": "Montre tous les modèles de type {{kind}} : {{count}} au total, par famille",
     "choose": "Choisir",
     "pickHint": "Choisissez une tuile pour voir ce qu’elle fait",
+    "startTitle": "Pour commencer, choisissez un modèle",
+    "createHint": "Crée le document à partir de ce modèle, dans le dossier de son type, comme un double-clic sur sa tuile",
     "dropNeedsActor": "Déposez « {{name}} » sur un acteur de la scène qui peut le porter",
     "dropMissed": "« {{name}} » n’a pas été placé : la scène a changé, ou la vue n’a pas pu dire où il tombait. Rien n’a été créé : déposez-le de nouveau.",
     "families": {

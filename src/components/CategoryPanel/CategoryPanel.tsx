@@ -53,6 +53,8 @@ type CategoryPanelProps<T> = {
   describe: (item: T) => CategoryLook
   /** The name the bar's category list wears. */
   categoryLabel: string
+  /** What choosing one narrows the list to: the list's tooltip. */
+  categoryHint: string
   /** A double-click, or Enter on the lit row. */
   onActivate: (item: T) => void
   onDragStart: (item: T, event: DragEvent) => void
@@ -87,6 +89,7 @@ export function CategoryPanel<T>({
   keyOf,
   describe,
   categoryLabel,
+  categoryHint,
   onActivate,
   onDragStart,
 }: CategoryPanelProps<T>) {
@@ -146,10 +149,11 @@ export function CategoryPanel<T>({
       {
         key: CATEGORY,
         label: categoryLabel,
+        hint: categoryHint,
         options: listed.map(section => ({ value: section.id, label: section.title })),
       },
     ],
-    [categoryLabel, listed],
+    [categoryLabel, categoryHint, listed],
   )
   const collection: CollectionState = {
     ...LIST_ONLY,

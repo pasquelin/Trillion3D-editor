@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { clampAtLeast } from '@shared/numeric'
 import { cn } from '@/helpers/cn'
 import { markScrolling, SCROLL_ROOM } from '@/helpers/scrollRoom'
+import { clamped, fitsWithin, stacked } from './flyoutStack'
 import { holdPortalAnchor, PORTAL_MARK } from './portalAnchors'
 import { useDismiss } from '@/hooks/useDismiss'
 import { useMenuKeys } from '@/hooks/useMenuKeys'
@@ -16,6 +16,9 @@ import { MENU_FLOATING } from './styles'
  * rows: `right`, `above` and `below` align RIGHT edges, for the status line and the title bar
  * which anchor against the window edge — `below-left` is for a bar that does not, where a menu
  * hung from the right of a narrow button reads as belonging to whatever sits before it.
+ *
+ * All but `right` open on the other side of the anchor when theirs is too short, and stop at the
+ * room left (`stacked`).
  */
 type FlyoutPlacement = 'right' | 'above' | 'below' | 'below-left' | 'under'
 
@@ -66,11 +69,6 @@ export type FlyoutProps = {
  */
 const OFFSET = 2
 
-/** Kept inside the window: rows drawn past its edge cannot be reached, by pointer or by key. */
-function clamped(wanted: number, size: number, within: number): number {
-  return clampAtLeast(wanted, 0, within - size)
-}
-
 /**
  * The rows of a tool's modes, laid beside the bar.
  *
@@ -107,15 +105,15 @@ export function Flyout({
     (node: HTMLDivElement | null) => {
       panel.current = node
       if (!node || !anchor) return
-      markScrolling(node)
       const box = anchor.getBoundingClientRect()
 
       if (placement === 'right') {
+        markScrolling(node)
         node.style.top = `${clamped(box.top, node.offsetHeight, window.innerHeight)}px`
         // Flipped to the other side when the anchor sits too near the right edge. A section
         // heading reaches the very edge of the window, and its menu was drawn outside it.
         const beside = box.right + OFFSET
-        const fits = beside + node.offsetWidth <= window.innerWidth
+        const fits = fitsWithin(beside + node.offsetWidth, window.innerWidth)
         // Clamped like every other placement, the flip included: a menu wider than the room to
         // the left of its anchor lands at a negative x, and runs off the side it flipped to.
         const wanted = fits ? beside : box.left - node.offsetWidth - OFFSET
@@ -123,17 +121,28 @@ export function Flyout({
         return
       }
 
+      // The field's own width, set BEFORE anything is measured: the height and the clamp read
+      // the menu at its width, and reading it first would measure the menu's content instead.
+      if (placement === 'under') node.style.width = `${box.width}px`
+      // A cap left by an earlier placing is dropped first: the height read must be the class's.
+      node.style.maxHeight = ''
+      const { top, maxHeight } = stacked({
+        anchor: box,
+        height: node.offsetHeight,
+        within: window.innerHeight,
+        gap: OFFSET,
+        above: placement === 'above',
+      })
+      node.style.top = `${top}px`
+      node.style.maxHeight = maxHeight === undefined ? '' : `${maxHeight}px`
+      // Marked once capped: a menu cut to the room left is one that scrolls.
+      markScrolling(node)
+
       if (placement === 'under') {
-        // The field's own width, set BEFORE the left edge is clamped: the clamp reads
-        // `offsetWidth`, and reading it first would measure the menu's content instead.
-        node.style.width = `${box.width}px`
-        node.style.top = `${box.bottom + OFFSET}px`
         node.style.left = `${clamped(box.left, box.width, window.innerWidth)}px`
         return
       }
 
-      const above = placement === 'above'
-      node.style.top = `${above ? box.top - node.offsetHeight - OFFSET : box.bottom + OFFSET}px`
       // Right edges by default — the status line and the title bar anchor against the window
       // edge, and a menu hung from their left would run off it. `below-left` is the other case.
       const edge = placement === 'below-left' ? box.left : box.right - node.offsetWidth

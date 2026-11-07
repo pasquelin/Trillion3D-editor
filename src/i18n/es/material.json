@@ -37,6 +37,7 @@
     "paletteSearchHint": "Escriba palabras del nombre de un nodo, de lo que hace o de su familia; las flechas recorren la lista, Intro toma la fila iluminada",
     "paletteNothing": "Ningún nodo con ese nombre",
     "paletteCategory": "Categoría",
+    "paletteCategoryHint": "Muestra solo una familia de nodos, de entre las que puede contener este grafo",
     "paletteRowHint": "{{hint}}. Haz doble clic para colocarlo en el centro del grafo, o arrástralo hasta donde debe ir",
     "result": "Material",
     "resultHint": "El nodo del material: cada entrada es una salida que lee su dominio; un cable conectado ahí sustituye al atributo base",

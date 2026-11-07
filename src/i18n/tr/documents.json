@@ -17,7 +17,17 @@
       "foliageType": "Bitki örtüsü türü",
       "particleSystem": "Parçacık sistemi",
       "dataTable": "Veri tablosu",
-      "skybox": "Gökyüzü"
+      "skybox": "Gökyüzü",
+      "model": "3B model"
+    },
+    "model": {
+      "compiling": "Model derleniyor…",
+      "notCompiled": "Bu model derlenemedi: nedenini Çıktı Günlüğü açıklıyor.",
+      "waiting": "Model yükleniyor…",
+      "failed": "Bu model yüklenemedi.",
+      "label": "Model önizlemesi",
+      "tools": "Model araçları",
+      "frameHint": "Tüm modeli yeniden görünüme getirir"
     },
     "new": "Yeni belge",
     "newKinds": "Belge türleri",

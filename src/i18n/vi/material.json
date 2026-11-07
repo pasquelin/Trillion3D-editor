@@ -37,6 +37,7 @@
     "paletteSearchHint": "Gõ các từ trong tên một nút, trong chức năng hoặc họ của nó ; phím mũi tên di chuyển trong danh sách, Nhập chọn dòng đang sáng",
     "paletteNothing": "Không có nút nào tên này",
     "paletteCategory": "Loại",
+    "paletteCategoryHint": "Chỉ hiển thị một nhóm nút, trong số các nhóm mà đồ thị này có thể chứa",
     "paletteRowHint": "{{hint}}. Nhấp đúp để đặt nó ở giữa đồ thị, hoặc kéo nó tới nơi cần",
     "result": "Vật liệu",
     "resultHint": "Nút của chính vật liệu: mỗi đầu vào là một đầu ra mà miền của nó đọc ; một dây nối vào đó sẽ thay thế thuộc tính cơ sở",

@@ -17,6 +17,7 @@
     "crumbs": "Folder ditampilkan",
     "projectFolder": "Proyek",
     "crumbHint": "Naik kembali ke folder ini",
+    "crumbHereHint": "Folder yang ditampilkan; satu klik menampilkannya utuh kembali, tanpa pencarian yang sedang berjalan",
     "back": "Sebelumnya",
     "backHint": "Kembali ke folder yang ditampilkan tepat sebelumnya",
     "forward": "Berikutnya",
@@ -27,7 +28,13 @@
     "fileInfoHint": "Membuka jendela yang menceritakan semua yang diketahui studio tentang entri ini",
     "sort": {
       "name": "Nama, dari A ke Z",
-      "nameDesc": "Nama, dari Z ke A"
+      "nameDesc": "Nama, dari Z ke A",
+      "type": "Jenis, A ke Z",
+      "typeDesc": "Jenis, Z ke A",
+      "sizeDesc": "Ukuran, terbesar dulu",
+      "size": "Ukuran, terkecil dulu",
+      "modifiedDesc": "Diubah, terbaru dulu",
+      "modified": "Diubah, terlama dulu"
     }
   }
 }

@@ -4,8 +4,21 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/helpers/cn'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { FieldActions } from './FieldActions'
+import { greyed, tipOf } from './fieldDisabled'
+import { PROPERTY_SHOWN, usePropertyFiltering, usePropertyShown } from './propertyFilter'
 import { sectionHandle } from './scHandle'
+import { Toggle } from './Toggle'
 import { UiIcon } from './UiIcon'
+
+/** The switch of a section whose rows are one thing that is on or off: a part of the sky, say. */
+export type SectionEnable = {
+  on: boolean
+  onChange: (on: boolean) => void
+  /** Already translated: what the switch turns on, its tooltip. */
+  hint: string
+  /** Already translated: what to turn on first. Set, the switch is greyed and takes no change. */
+  blocked?: string
+}
 
 export type PropertySectionHeadProps = {
   title: string
@@ -13,6 +26,11 @@ export type PropertySectionHeadProps = {
   toggle: () => void
   /** Beside the fold, never inside it: a button within a button is not markup a browser keeps. */
   actions?: ReactNode
+  /**
+   * In the title row whether folded or not, so a reader sees what is on without unfolding, and
+   * beside the fold like `actions`: flipping it never folds the section.
+   */
+  enable?: SectionEnable
   /**
    * On a plate the section IS its own edge, and its head carries none of the inset its body
    * has: the end column then hung its bin one pixel from that border. The body's own inset,
@@ -34,13 +52,21 @@ export function PropertySectionHead({
   open,
   toggle,
   actions,
+  enable,
   plate,
   scId,
 }: PropertySectionHeadProps) {
   const { t } = useTranslation()
+  // The Details search keeps a section whose title answers, even one whose switch is off and so
+  // draws no row to answer it.
+  const filtering = usePropertyFiltering()
+  const answers = usePropertyShown(title)
 
   return (
-    <div className={cn('flex items-center', plate && 'pe-2')}>
+    <div
+      className={cn('flex items-center', plate && 'pe-2')}
+      {...(filtering && answers ? { [PROPERTY_SHOWN]: '' } : undefined)}
+    >
       <h3 className="m-0 min-w-0 flex-1 font-normal text-inherit">
         <button
           type="button"
@@ -57,10 +83,46 @@ export function PropertySectionHead({
           {title}
         </button>
       </h3>
+      {enable && <SectionSwitch title={title} enable={enable} plate={plate} scId={scId} />}
       {/* Only while unfolded: a button acting on rows nobody can see is a press with no reading.
           `FieldActions` rather than a box of its own — the end column of a property line and the
           end of its heading answer to one gauge. */}
       {open && actions && <FieldActions>{actions}</FieldActions>}
     </div>
+  )
+}
+
+/**
+ * A section's own switch, named by its title for a screen reader. Greyed while it waits on
+ * something else (rule 9): its tooltip says what to turn on, then what it does.
+ */
+function SectionSwitch({
+  title,
+  enable,
+  plate,
+  scId,
+}: {
+  title: string
+  enable: SectionEnable
+  plate?: boolean
+  scId?: string
+}) {
+  const blocked = enable.blocked !== undefined
+  const tip = tipOf(enable.hint, enable.blocked)
+  return (
+    // Off a plate the head has no end inset: the body's own, so the switch ends where rows do.
+    <span className={cn('flex shrink-0 items-center', !plate && 'pe-2')}>
+      <Toggle
+        role="switch"
+        aria-label={title}
+        data-sc={scId && `${scId}.on`}
+        checked={enable.on}
+        {...tip}
+        {...greyed(blocked)}
+        onChange={event => {
+          if (!blocked) enable.onChange(event.target.checked)
+        }}
+      />
+    </span>
   )
 }

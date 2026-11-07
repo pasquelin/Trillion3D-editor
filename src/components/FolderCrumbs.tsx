@@ -9,8 +9,11 @@ export type FolderCrumbsProps = {
   /** The folder being browsed. `FOLDER_ROOT` shows the project's own crumb, alone. */
   folder: string
   onPick: (folder: string) => void
-  /** Already translated: this draws what it is handed and looks nothing up. */
-  labels: { nav: string; projectFolder: string; hint: string }
+  /**
+   * Already translated: this draws what it is handed and looks nothing up. `hint` explains a crumb
+   * above the folder shown, `here` the folder shown itself.
+   */
+  labels: { nav: string; projectFolder: string; hint: string; here: string }
   /** From the host, which alone knows whether there is room below the crumbs or above them. */
   tip: HintFactory
   className?: string
@@ -21,9 +24,18 @@ export type FolderCrumbsProps = {
   crumb?: (folder: string) => { name: string; icon: string } | undefined
 }
 
+const CRUMB = cn(
+  'text-mini cursor-pointer truncate border-none bg-transparent p-0 transition-colors',
+  'underline-offset-2 hover:underline',
+)
+
 /**
  * The way back up, for a flat listing: it shows one folder at a time, so walking down a level
  * would shut a door behind you.
+ *
+ * Every crumb is a way there, the folder shown included: a search or a filter can hide it behind
+ * what it found, and its crumb shows it whole again. Underlined under the pointer, as a link is:
+ * muted words alone did not read as something to press.
  *
  * Not a factory: a crumb shows its own name (WCAG 2.5.3).
  */
@@ -52,26 +64,25 @@ export function FolderCrumbs({
       aria-label={labels.nav}
       className={cn('flex min-w-0 items-center gap-2 px-2 py-1.5', className)}
     >
-      {trail.map((crumb, index) => (
-        <Fragment key={crumb}>
-          {index > 0 && <UiIcon path={mdiChevronRight} size={12} className="text-muted shrink-0" />}
-
-          {/* The folder shown is a label, not somewhere to go: a button that did nothing would
-              still take a tab stop and announce a way out of where you already are. */}
-          {index === trail.length - 1 ? (
-            <span className="text-text text-mini truncate">{face(crumb)}</span>
-          ) : (
+      {trail.map((crumb, index) => {
+        const here = index === trail.length - 1
+        return (
+          <Fragment key={crumb}>
+            {index > 0 && (
+              <UiIcon path={mdiChevronRight} size={12} className="text-muted shrink-0" />
+            )}
             <button
               type="button"
-              {...tip(labels.hint)}
+              aria-current={here ? 'location' : undefined}
+              {...tip(here ? labels.here : labels.hint)}
               onClick={() => onPick(crumb)}
-              className="text-muted hover:text-text text-mini shrink-0 cursor-pointer truncate transition-colors"
+              className={cn(CRUMB, here ? 'text-text' : 'text-muted hover:text-text shrink-0')}
             >
               {face(crumb)}
             </button>
-          )}
-        </Fragment>
-      ))}
+          </Fragment>
+        )
+      })}
     </nav>
   )
 }

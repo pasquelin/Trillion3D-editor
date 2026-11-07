@@ -3,12 +3,13 @@ import { withoutKey } from '@shared/collections'
 import { defined } from '@shared/guards'
 
 /**
- * The files on their way into the project, from the disk or from the account's library — what
- * ADS's `useMedia.progress` holds for its ingests. A row lives from the moment the file is queued
+ * The files on their way into the project from the disk — what ADS's `useMedia.progress` holds
+ * for its ingests. The account's library has its tiles to say so. A row lives from the moment the
+ * file is queued
  * until it is written; a failure stays until it is dismissed, since nothing else would ever clear
  * it.
  */
-type ImportStage = 'queued' | 'writing' | 'fetching' | 'failed'
+type ImportStage = 'queued' | 'writing' | 'failed'
 
 export type ImportRow = {
   id: string
@@ -40,11 +41,11 @@ export function queueImports(names: readonly string[]): string[] {
 }
 
 /** Whether the file may still be written: false once its row was stopped, which removed it. */
-export function startImport(id: string, stage: 'writing' | 'fetching' = 'writing'): boolean {
+export function startImport(id: string): boolean {
   const { progress } = useImports.getState()
   const row = progress[id]
   if (!row) return false
-  set({ progress: { ...progress, [id]: { ...row, stage } } })
+  set({ progress: { ...progress, [id]: { ...row, stage: 'writing' } } })
   return true
 }
 

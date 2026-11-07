@@ -17,6 +17,7 @@
     "crumbs": "Thư mục đang hiện",
     "projectFolder": "Dự án",
     "crumbHint": "Quay lên thư mục này",
+    "crumbHereHint": "Thư mục đang hiển thị; nhấp để hiện lại toàn bộ, không còn kết quả tìm kiếm hiện tại",
     "back": "Lùi",
     "backHint": "Quay lại thư mục hiện ngay trước đó",
     "forward": "Tiến",
@@ -27,7 +28,13 @@
     "fileInfoHint": "Mở một cửa sổ nói tất cả những gì studio biết về mục này",
     "sort": {
       "name": "Tên: A đến Z",
-      "nameDesc": "Tên: Z đến A"
+      "nameDesc": "Tên: Z đến A",
+      "type": "Loại, từ A đến Z",
+      "typeDesc": "Loại, từ Z đến A",
+      "sizeDesc": "Dung lượng, lớn nhất trước",
+      "size": "Dung lượng, nhỏ nhất trước",
+      "modifiedDesc": "Sửa đổi, mới nhất trước",
+      "modified": "Sửa đổi, cũ nhất trước"
     }
   }
 }

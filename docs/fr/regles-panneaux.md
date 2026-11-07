@@ -13,7 +13,16 @@ d'être écrit.
 2. **Barre de recherche et de filtres.** Toujours `CollectionBar` : recherche, filtres et tri sur
    une seule ligne, jamais empilés.
    - Panneau de côté : la barre est une ligne à elle, sous le titre (`layout="inline"`).
-   - Panneau de la bande du bas : la barre est dans la ligne de titre.
+   - Panneau de la bande du bas : la barre est dans la ligne de titre (`layout="header"`), dans le
+     même ordre partout : les outils du panneau (`start`), la recherche, les facettes, puis en fin
+     de ligne ses autres outils (`end`), le tri, Icônes / Liste et la taille des vignettes, cachée
+     en liste. Navigateur de contenu et Bibliothèque la dessinent ainsi.
+   - Largeur de la recherche : dans une ligne de titre, toujours `HEADER_SEARCH`, une largeur
+     confortable fixe qui rétrécit jusqu'à son minimum quand la place manque, jamais étirée sur
+     toute la ligne. Ensuite seulement, les commandes passent dans « ⋯ », dans l'ordre de leur
+     `folds` : le tri et la taille d'abord, Icônes / Liste en dernier ; ce qui n'en a pas reste.
+     Dans un panneau de côté, la barre est une ligne à elle et la recherche y prend la place
+     restante (`growSearch`).
    - Marges : 8 px à gauche et à droite.
 3. **Filet.** Un seul : sous la barre d'un panneau de côté (`PANEL_BAR`, `PANEL_HEAD`). La liste
    défile sous la barre, et sans filet sa première ligne semblerait faire partie des filtres. Un
@@ -22,7 +31,8 @@ d'être écrit.
    (chevron, titre en capitales, filet entre deux sections). Un panneau en sections a le bouton
    « Tout replier / Tout déplier » (`TreeFoldButton`) dans son titre, qui ne replie que ce panneau
    (`SectionFoldScope`). Source : `InspectorActions`.
-5. **Listes.** `Collection` et `Row`. Un panneau d'éléments à ajouter par catégorie (acteurs, nœuds)
+5. **Listes.** `Collection` et `Row` ; une liste à colonnes, un `Tree` sous `TreeColumnHead`
+   (`TreeColumns.tsx`). Un panneau d'éléments à ajouter par catégorie (acteurs, nœuds)
    est `CategoryPanel`, et rien d'autre : barre, sections pliables, lignes pastille + nom +
    explication. Il lui donne ses groupes et ne dessine rien lui-même. Le mot qui découpe une liste en
    groupes est `PANEL_GROUP_LABEL`.
@@ -45,10 +55,16 @@ d'être écrit.
 
 ## Écarts encore ouverts
 
-| Panneau                                  | Écart                                                               | Règle | Correction proposée                                              |
-| ---------------------------------------- | ------------------------------------------------------------------- | ----- | ---------------------------------------------------------------- |
-| Feuillage                                | Phrase libre sous la barre, hors section ; boutons empilés à droite | 4     | À aligner sur Détails après lecture d'AI Desktop Studio          |
-| Journal de sortie, Navigateur de contenu | Filtres faits à la main dans le titre                               | 2     | `CollectionBar` en `layout="header"`, prévu pour ça et inutilisé |
+| Panneau           | Écart                                                               | Règle | Correction proposée                                                  |
+| ----------------- | ------------------------------------------------------------------- | ----- | -------------------------------------------------------------------- |
+| Feuillage         | Phrase libre sous la barre, hors section ; boutons empilés à droite | 4     | À aligner sur Détails après lecture d'AI Desktop Studio              |
+| Journal de sortie | Filtres faits à la main dans le titre                               | 2     | `CollectionBar` en `layout="header"`, comme le Navigateur de contenu |
+
+## Corrigé le 7 novembre 2026
+
+- Navigateur de contenu : sa barre est `CollectionBar` en `layout="header"`, comme la
+  Bibliothèque ; `FolderNav.tsx` et la barre faite à la main sont retirés.
+- Bibliothèque : la recherche n'est plus étirée sur toute la ligne (règle 2).
 
 ## Corrigé le 6 novembre 2026
 
@@ -73,10 +89,20 @@ de contenu : les types et familles (`WindowNav`), les tuiles par section (`Prope
 
 Corrections valables aussi là-bas, à y reporter si l'auteur le souhaite :
 
-- `CollectionBar.tsx` : pas de case vide en fin de barre.
+- `CollectionBar.tsx` : pas de case vide en fin de barre. En `layout="header"` (`CollectionBarHeader.tsx`,
+  `barTools.tsx`) : les outils du panneau déclarés une fois (`start`, `end`), bouton tant qu'ils
+  tiennent, ligne de « ⋯ » une fois repliés (`useBarFolding`, passé de `features/content` à
+  `hooks`) ; la recherche à `HEADER_SEARCH` ; les bulles des commandes propres à la barre
+  (`hints`). Dans toutes les dispositions, la taille des vignettes est cachée en liste au lieu
+  d'être grisée.
+- `FolderCrumbs.tsx` : chaque élément du chemin est un bouton, le dossier affiché compris (il le
+  remontre en entier, sans la recherche), souligné au survol.
 - `TooltipHost.tsx` : la bulle se ferme au défilement, dès que la souris arrive sur un autre élément
   à bulle, et n'a plus d'opacité forcée pendant sa fermeture.
-- `Flyout.tsx` : un menu qui défile garde la place de sa barre (`SCROLL_ROOM`).
+- `Flyout.tsx` : un menu qui défile garde la place de sa barre (`SCROLL_ROOM`). Un menu posé sous
+  ou sur son élément (`under`, `below`, `below-left`, `above`) s'ouvre de l'autre côté quand le sien
+  manque de place, et sa hauteur s'arrête à la place qui reste : il défile au lieu de sortir de la
+  fenêtre, où ses dernières lignes ne s'atteignaient plus (`flyoutStack.ts`).
 - `MenuRow.tsx` : l'état `lit`, pour un menu avec recherche, et `picture`, l'image d'un fichier dans
   la boîte qu'une ligne garde pour une image (`ROW_MEDIA_CONTROL`), à la hauteur de la ligne.
 - `Table/` : le tableau d'AI Desktop Studio (`UsageTable`), avec une marge horizontale aux cellules,
@@ -98,13 +124,46 @@ Corrections valables aussi là-bas, à y reporter si l'auteur le souhaite :
 Propre à l'éditeur :
 
 - Navigateur de contenu : « Ma bibliothèque » est la première ligne de la liste des dossiers, sans la
-  section « Origine » d'AI Desktop Studio (demandé par l'auteur le 6 novembre 2026).
+  section « Origine » d'AI Desktop Studio (demandé par l'auteur le 6 novembre 2026). Juste dessous,
+  la ligne « Collections » se plie comme un dossier (son pli est gardé avec celui des dossiers) et
+  liste chaque collection, puis la ligne « Favoris », qui liste les dossiers favoris, puis la ligne
+  au nom du projet, qui porte ses dossiers en retrait sous elle : plus de section à part, une seule
+  liste qui défile (demandé par l'auteur le 7 novembre 2026). Chacune se plie, dépliée à
+  l'ouverture d'un projet ; un clic sur la ligne du projet montre sa racine. Une ligne Collections
+  ou Favoris sans rien dessous est grisée (`aria-disabled`, sans chevron) et sa bulle dit comment la
+  remplir. Le « + » de Collections en crée une : au survol, et toujours visible tant qu'il n'y en a
+  aucune. « Nouvelle collection » n'est plus dans le menu Ajouter, qui crée des fichiers (une seule
+  entrée par action).
+- Navigateur de contenu, vue liste : une liste détaillée comme celle d'un gestionnaire de fichiers
+  (demandé par l'auteur le 7 novembre 2026). Colonnes Nom, Type, Taille, Modifié, et Dossier pendant
+  une recherche, un filtre ou une collection. Un clic sur un titre trie, un second inverse ; le menu
+  Trier de la barre suit, les deux lisant le même tri. Étroite, la liste lâche Modifié, puis Dossier,
+  puis Type, puis Taille ; le nom reste.
+- `TreeColumns.tsx` : des colonnes à côté des noms d'un `Tree`, plat ou en arbre, sous une tête qui
+  les nomme et trie (`TreeColumnHead`, `TreeColumnCell`, `TREE_COLUMNS_BODY`). La tête reste en
+  haut, hors du défilement, et garde la même gouttière que les lignes, pour que les colonnes restent
+  alignées avec une barre de défilement classique. Le nom prend la place qui reste, retrait compris :
+  les autres colonnes gardent leur place à toute profondeur. La tête garde aussi la case de fin de
+  ligne (`trailing`, l'œil de l'Organiseur). Largeurs en rem, à la taille de lecture ; une liste
+  étroite lâche des colonnes pour garder au nom sa place (`useColumnsThatFit`).
+- Organiseur : ses colonnes Sorte et Identifiant (menu Filtres) sont celles de `TreeColumns.tsx`,
+  sous une tête Nom, Sorte, Identifiant, affichée tant que l'une est cochée. Un clic sur Nom range
+  de A à Z, un deuxième de Z à A, un troisième rend l'ordre de la scène, le seul où l'on glisse un
+  acteur entre deux autres ; le menu de tri de la barre suit. Sorte et Identifiant ne trient pas,
+  leur bulle dit ce qu'elles montrent. Étroit, l'Organiseur lâche Identifiant, puis Sorte ; à sa
+  largeur d'ouverture (460 px), les deux tiennent.
 - `treeFolds.ts` : la Palette et Placer des acteurs ajoutés aux panneaux qui plient tout.
 - Graphe de matière et page de l'éditeur d'interface : de gauche à droite dans toutes les langues
   (`dir="ltr"`), car leurs positions comptent depuis la gauche. En arabe, ils partaient hors de la vue.
-- `ImportProgressRow.tsx` : les téléchargements de « Ma bibliothèque » passent par la même bande
-  (étape `fetching`), qui disparaît à la fin, comme dans AI Desktop Studio. `ContentSources.tsx` : les
-  sections coupées plutôt que débordantes dans un dock bas.
+- `ImportProgressRow.tsx` : la bande sert aux fichiers importés depuis le disque. Les téléchargements
+  de « Ma bibliothèque » n'y passent pas : la vignette les montre, une erreur passe par une
+  notification. `ContentSources.tsx` et sa
+  section Favoris à part sont retirés : les favoris sont dans la liste des dossiers.
+- `Tree` : `greyed`, des lignes en attente (`aria-disabled`, curseur refusé) dont un bouton reste
+  actif, comme le « + » de Collections.
+- `PropertySection` : une section à interrupteur, dépliée alors qu'il est éteint, dit pourquoi elle
+  est vide dans une ligne d'aide (`FIELD_HELP`) : quoi allumer d'abord s'il attend une autre partie
+  (`blocked`), sinon de l'allumer dans le titre.
 - `TextField.tsx` (`type`, `autoFocus`) et `LinkField.tsx` (`hint`) : props facultatives de la
   génération.
 - `SelectField.tsx` : la disposition `stacked` et `FormField.tsx` sont retirés, plus aucun appelant
@@ -130,3 +189,15 @@ Propre à l'éditeur :
   partagent.
 - `NumberField.tsx` : le nom d'un champ ne change plus sa valeur, on glisse sur le champ lui-même
   (demandé par l'auteur le 6 novembre 2026).
+- `PropertySection.tsx` : la recherche des Détails lit aussi le titre d'une section, qui reste alors
+  affichée avec toutes ses lignes (« Nuages » trouve les nuages, même éteints), et ouvre toute
+  section pliée pendant qu'elle cherche (`propertyFilter.tsx`, que l'éditeur seul a).
+- `PropertySection.tsx` et `PropertySectionHead.tsx` (`enable`) : l'interrupteur d'une section dont
+  les lignes sont une seule chose allumée ou éteinte, comme une partie du ciel. Il est dans la ligne
+  de titre, après le titre, que la section soit pliée ou non : on voit ce qui est allumé sans rien
+  déplier, et un clic l'allume ou l'éteint sans plier ni déplier la section. C'est le `Toggle`
+  partagé, au clavier comme à la souris, nommé par le titre pour un lecteur d'écran. Sa bulle dit ce
+  qu'il allume ; grisé (règle 9), elle dit d'abord quoi activer (`tipOf`). Les lignes de la section
+  ne s'affichent que tant qu'il est allumé.
+- `PropertyControl.tsx` : sa bulle passe par `tipOf` (`fieldDisabled.ts`), comme celle de toute
+  ligne grisée : la raison finit sa phrase avant l'aide.

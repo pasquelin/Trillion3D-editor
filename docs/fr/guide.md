@@ -47,6 +47,19 @@ fabriquer, seulement Importer. Un sous-dossier suit le rôle du dossier qui le c
 du projet et dans un dossier sans rôle, tout est proposé. Le clic droit sur un dossier propose les
 mêmes lignes.
 
+En vue liste, chaque fichier montre son type, sa taille et sa date de modification (l'heure pour
+aujourd'hui), et son dossier pendant une recherche, un filtre ou une collection. Un clic sur le titre
+d'une colonne trie par elle, un second inverse l'ordre ; le menu **Trier** de la barre suit. Dans
+un panneau étroit, les colonnes s'effacent, le nom reste. Les **Collections** sont dans la liste de
+gauche, juste sous **Ma bibliothèque** : le `+` de leur ligne ou son clic droit en crée une (c'est
+le seul endroit : le menu **Ajouter** crée des fichiers), un clic sur une collection montre ses
+fichiers, et des fichiers glissés dessus la rejoignent sans quitter leur dossier. Dessous, les
+**Favoris** : clic droit sur un dossier › **Ajouter aux favoris** l'y place, un clic sur un favori
+montre son dossier, et son clic droit l'en retire. Une ligne Collections ou Favoris encore vide est
+grisée, et sa bulle dit comment la remplir. Puis la ligne au nom du projet, qui se plie comme un
+dossier et porte tous ses dossiers ; un clic dessus montre sa racine. En bas du panneau, chaque
+élément du chemin mène à son dossier, celui affiché compris (il efface la recherche).
+
 Chaque dossier de rôle porte le marqueur d'ADS, un fichier caché `.ai-desktop-studio-role` qui dit
 ce qu'il range (le rôle du tableau). L'éditeur trouve un dossier par son rôle, pas par son nom :
 renommé ou déplacé, il continue de servir, et un rôle sans dossier revient à son nom par défaut.
@@ -78,8 +91,8 @@ qui le nomme : la scène garde son modèle et ses textures, l'interface ses imag
 chemins. Un document ouvert suit son fichier : son onglet reste où il est, avec ses modifications
 non enregistrées et son historique, et les chemins qu'il cite suivent aussi (un seul pas
 d'annulation). Un fichier jeté à la corbeille garde son nom dans ce qui le cite ; restauré, il y
-est à nouveau. Son onglet reste ouvert, comme dans AI Desktop Studio : l'enregistrer remet le
-fichier en place ; « Supprimer le document » dans le menu de l'onglet le ferme. Un déplacement
+est à nouveau. Son onglet se ferme avec lui, ses modifications non enregistrées aussi, et le
+restaurer ne le rouvre pas. Un déplacement
 coupé (onglet fermé) se finit à l'ouverture suivante.
 
 ## L'écran
@@ -240,6 +253,11 @@ Tout ce qui se crée part d'un modèle : un effet de particules, une séquence, 
 interface, une carte de contrôles, un type de feuillage, une scène, un graphe d'animation, un script.
 La liste complète est dans [bibliotheque.md](bibliotheque.md).
 
+- **Écran de départ.** Un projet ouvert sans aucun document montre la bibliothèque au centre, sous
+  « Pour commencer, choisissez un modèle ». Elle s'ouvre sur **Scène**, la scène de base déjà
+  choisie : **Créer** la crée et l'ouvre. Un clic sur une autre tuile montre ce qu'elle fait, un
+  double-clic la crée. Sa recherche et son choix sont les siens : le panneau Bibliothèque du bas
+  n'en bouge pas. Dès qu'un document s'ouvre, il prend le centre.
 - **Fenêtre « Nouveau document ».** La ligne de tuiles montre les essentiels du type. Sa dernière
   tuile, **Voir plus**, ouvre la bibliothèque de ce type : les familles à gauche, la recherche, les
   tuiles, et à droite ce que fait le modèle choisi, joué en direct pour un effet. **Choisir** revient
@@ -296,12 +314,15 @@ explosion, impact) se relance dans l'aperçu ; dans le jeu, `game.spawnEffect` l
 - Une image générée n'arrive jamais seule dans un ciel : elle est rangée dans `Skyboxes/`. Un
   double-clic sur une image rangée dans `Skyboxes/` ouvre son ciel : celui qui l'accroche déjà, ou un
   nouveau `.gltf` à son nom, créé à côté et enregistré (`skybox.openPicture` pour une IA). Les faces
-  d'un export restent des images. Ailleurs, le clic droit **Envoyer vers › Utiliser comme ciel** pose
-  l'image ou la vidéo sur le ciel ouvert (grisé, en le disant, quand aucun ne l'est), et **Ouvrir
-  comme ciel** fait comme le double-clic ; sous `Skyboxes/`, **Afficher l'image** montre le fichier
-  lui-même. La génération retient le modèle qui a fait l'image, ni le prompt ni la graine, que
-  l'éditeur ne garde pas. Le panneau **Génération** se met sur la famille Ciel quand un ciel est
-  devant.
+  d'un export restent des images. Le clic droit **Envoyer vers › Mettre derrière la scène**
+  accroche l'image, la vidéo ou le ciel `.gltf` derrière la scène ouverte, comme la ligne **Ciel**
+  de Détails, en un pas d'annulation (derrière les nuages et le brouillard sous Ciel physique ;
+  grisé, en le disant, sans scène, ou pour un `.gltf` hors de `Skyboxes/`, qui est un modèle).
+  **Mettre dans le ciel ouvert**, lui, pose l'image ou la vidéo sur le ciel en cours d'édition
+  (grisé, en le disant, quand aucun ne l'est), et **Ouvrir comme ciel** fait comme le double-clic ;
+  sous `Skyboxes/`, **Afficher l'image** montre le fichier lui-même. La génération retient le
+  modèle qui a fait l'image, ni le prompt ni la graine, que l'éditeur ne garde pas. Le panneau
+  **Génération** se met sur la famille Ciel quand un ciel est devant.
 - **Fichier › Exporter le ciel** écrit dans un nouveau dossier `Skyboxes/<nom>/` (`<nom> 2` quand le
   premier existe : un export n'en remplace jamais un autre) : les six faces (512, 1024 ou 2048) ou un
   panorama `.hdr` ou `.exr`, ajustements appliqués ; d'une vidéo, sa première image. Les lignes sont
@@ -458,9 +479,11 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
 
 - **Détails › Moteur (avancé)** : chaque champ du moteur pour l'objet, son matériau, sa lumière
   et son corps physique, avec recherche.
-- **Détails, sans sélection › Ciel** (les nuages ont besoin de l'atmosphère : sans elle, leur case est grisée) : le module de ciel du moteur, en direct. Il comprend
-  l'atmosphère, le soleil, la lumière du ciel, le brouillard de hauteur et les nuages, chaque
-  partie avec tous ses champs.
+- **Détails, sans sélection › Ciel** (les nuages ont besoin de l'atmosphère : sans elle, leur
+  interrupteur est grisé) : le module de ciel du moteur, en direct. Il comprend l'atmosphère, le
+  soleil, la lumière du ciel, le brouillard de hauteur et les nuages, chaque partie avec tous ses
+  champs. L'interrupteur de chaque partie est dans la ligne de titre de sa section : on voit ce qui
+  est allumé sans rien déplier, et un clic l'allume ou l'éteint sans ouvrir la section.
 - **Fenêtre › Qualité du rendu** : les réglages d'évolutivité, dans un panneau à droite.
   Le préréglage (et « Mesurer le GPU », le mode Auto), la résolution (mode, échelle,
   dynamique, et la taille réellement calculée), les sept groupes, et les statistiques du moteur.
@@ -582,8 +605,9 @@ pour regarder, et rien n'est dépensé.
   bibliothèque — pas sur ce disque », ou « Synchronisé avec la bibliothèque » quand le projet l'a
   déjà.
 - **Double-clic** sur un asset : il arrive dans le projet s'il n'y est pas déjà, puis s'ouvre, comme
-  un fichier du projet. Une image s'ouvre dans son onglet ; un modèle est compilé et montré dans son
-  dossier, sans entrer dans la scène.
+  un fichier du projet. Une image s'ouvre dans son onglet ; un modèle aussi, seul sur un sol, qu'on
+  fait tourner au pointeur, compilé d'abord si besoin et sans entrer dans la scène. Pendant le
+  téléchargement, la vignette le montre ; une erreur passe par une notification.
 - Plusieurs assets choisis (⌘ ou Maj) puis le bouton **Télécharger** de la barre (grisé tant que rien
   n'est choisi) ou le clic droit **Télécharger N assets** : les fichiers arrivent dans le projet,
   rangés comme une génération (un modèle dans

@@ -17,6 +17,7 @@
     "crumbs": "フォルダー表示",
     "projectFolder": "プロジェクト",
     "crumbHint": "このフォルダーまで戻る",
+    "crumbHereHint": "表示中のフォルダー。クリックすると、現在の検索を外して全体を表示し直します。",
     "back": "前のページ",
     "backHint": "ちょうど前に表示されたフォルダーに戻る",
     "forward": "次へ",
@@ -27,7 +28,13 @@
     "fileInfoHint": "このエントリーについてスタジオが知っているすべてを言うウィンドウを開きます",
     "sort": {
       "name": "名前、AからZ",
-      "nameDesc": "名前、ZからA"
+      "nameDesc": "名前、ZからA",
+      "type": "種類順、A から Z",
+      "typeDesc": "種類順、Z から A",
+      "sizeDesc": "サイズ順、大きいものから",
+      "size": "サイズ順、小さいものから",
+      "modifiedDesc": "変更日時順、新しいものから",
+      "modified": "変更日時順、古いものから"
     }
   }
 }

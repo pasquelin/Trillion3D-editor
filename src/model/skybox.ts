@@ -14,13 +14,12 @@ import {
   createSkyboxContent,
   DEFAULT_ENVIRONMENT,
   DEFAULT_SUN,
-  isFaceFileName,
   type SkyboxContent,
 } from '@shared/domain/skybox'
 import { STUDIO_METADATA_KEY } from '@shared/domain/studioMetadata'
 import { isRecord, readBoolean, readNumber, readPositive, readString } from '@shared/guards'
 import { parsedJson } from '@shared/text'
-import { basename, dirname, extname } from '@/vfs/types'
+import { dirname, extname } from '@/vfs/types'
 import { Color } from './level'
 import { linkFrom, pathFrom } from './materialMtlx'
 import { assetKindOf, SKYBOX_EXTENSION } from './project'
@@ -69,11 +68,14 @@ export const canHang = (path: string): boolean =>
 
 /**
  * Whether opening a file means its sky — ADS's `filingTypeOf`: a picture filed under the skyboxes
- * folder is a skybox, where the extension alone would read it as an image. What an export wrote
- * beside it is a face, one sixth of a sky: that stays a picture.
+ * folder is a skybox, where the extension alone would read it as an image. A face of a set an
+ * export wrote (`faces`, the project's `exportedFaces`) is one sixth of a sky: that stays a picture.
  */
-export const opensAsSky = (path: string, skyboxFolder: string): boolean =>
-  isSkyPicture(path) && isUnder(path, skyboxFolder) && !isFaceFileName(basename(path))
+export const opensAsSky = (
+  path: string,
+  skyboxFolder: string,
+  faces: ReadonlySet<string>,
+): boolean => isSkyPicture(path) && isUnder(path, skyboxFolder) && !faces.has(path)
 
 /** ADS's ranges (`SkyboxInspector`): what the panel's sliders and an agent's input are bound to. */
 const SUN_ANGLE_STEP = 0.01

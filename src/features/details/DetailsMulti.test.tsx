@@ -91,6 +91,52 @@ describe('the Details search', () => {
     expect(shown.every(section => section.textContent?.includes('Couleur'))).toBe(true)
   })
 
+  /** Whether the section `scId` is unfolded. */
+  const unfolded = (scId: string) =>
+    document.querySelector(`[data-sc="section:${scId}"]`)?.getAttribute('aria-expanded') === 'true'
+
+  it('keeps every line of a section whose title answers, its folded groups opened', async () => {
+    // Only the section's title says « Nuages »: none of its rows does.
+    render(<Details />)
+    act(() => searchDetails({ text: 'nuages', favourites: false }))
+    await settle()
+
+    expect(found('world.sky.clouds.on')).not.toBeNull()
+    expect(found('world.gravity')).toBeNull()
+    const groups = [...document.querySelectorAll('[data-sc^="section:world.sky.clouds."]')]
+    expect(groups.length).toBeGreaterThan(0)
+    expect(groups.every(group => group.getAttribute('aria-expanded') === 'true')).toBe(true)
+    expect(
+      document.querySelectorAll('[data-sc^="field:world.sky.clouds."]').length,
+    ).toBeGreaterThan(1)
+  })
+
+  it('opens a section that starts folded, so its lines can answer', async () => {
+    render(<Details />)
+    act(() => searchDetails({ text: 'brouillard', favourites: false }))
+    await settle()
+
+    expect(unfolded('world.sky.heightFog')).toBe(true)
+    // The switch stands in the title row folded or not: rows past it say the section opened.
+    expect(
+      document.querySelectorAll('[data-sc^="field:world.sky.heightFog."]').length,
+    ).toBeGreaterThan(1)
+  })
+
+  it('keeps a part that is off by its title, though it draws no row', async () => {
+    await act(() => runAction('level.updateSettings', { sky: { clouds: false } }, 'ui'))
+    render(<Details />)
+    act(() => searchDetails({ text: 'nuages', favourites: false }))
+    await settle()
+
+    const clouds = document
+      .querySelector('[data-sc="section:world.sky.clouds"]')
+      ?.closest('section')
+    expect(clouds?.querySelector('[data-property-shown]')).not.toBeNull()
+    expect(found('world.sky.clouds.on')).not.toBeNull()
+    expect(document.querySelectorAll('[data-sc^="field:world.sky.clouds."]').length).toBe(1)
+  })
+
   it('keeps a vector’s axes when its own name answers', async () => {
     selectActors(['crate'])
     render(<Details />)

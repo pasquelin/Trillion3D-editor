@@ -2,24 +2,28 @@ import {
   mdiBookmarkMinusOutline,
   mdiBookmarkMultipleOutline,
   mdiBookmarkPlusOutline,
+  mdiRenameOutline,
   mdiStar,
   mdiStarOutline,
+  mdiTrashCanOutline,
 } from '@mdi/js'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { closingRow } from '@/components/closingRow'
 import { renderMenuRows, type MenuRowSpec } from '@/components/menuRows'
 import { Separator } from '@/components/Separator'
 import { SubmenuRow } from '@/components/SubmenuRow'
 import { HINT_RIGHT } from '@/helpers/tooltip'
-import { useSubmenus } from '@/hooks/useSubmenus'
+import type { Submenus } from '@/hooks/useSubmenus'
 import { isFavorite } from '@/project/collections'
 import {
   addToCollection,
   createCollection,
+  deleteCollection,
   removeFromCollection,
   setFavorite,
 } from './collectionCommands'
-import { useCollections } from './collectionsStore'
+import { startCollectionRename, useCollections } from './collectionsStore'
 import { useContentStore } from './contentStore'
 import type { ContentMenuTarget } from './ContentMenuRows'
 import { assetPathOf, isFixedFolder, isInTrash, isPrivatePath, type ListedEntry } from './fileOps'
@@ -38,12 +42,14 @@ const collectable = (entry: ListedEntry): boolean =>
 export function CollectionMenuRows({
   target,
   onClose,
+  submenus,
 }: {
   target: ContentMenuTarget
   onClose: () => void
+  /** The menu's own: one submenu open at a time, across all its rows. */
+  submenus: Submenus
 }) {
   const { t } = useTranslation()
-  const submenus = useSubmenus()
   const file = useCollections(state => state.file)
   const shelf = useContentStore(state => state.browsedCollection)
   const { entries } = target
@@ -128,4 +134,42 @@ export function CollectionMenuRows({
       </div>
     </>
   )
+}
+
+/**
+ * The menu of the Collections row (`name` null) and of a collection under it: make another, and
+ * for one collection, rename or delete it — its files never move.
+ */
+export function collectionRows(name: string | null, t: TFunction): MenuRowSpec[] {
+  const make = closingRow(
+    {
+      key: 'new',
+      icon: mdiBookmarkPlusOutline,
+      label: t('content.collections.new'),
+      tip: HINT_RIGHT(t('content.collections.newHint')),
+    },
+    () => void createCollection(),
+  )
+  if (name === null) return [make]
+  return [
+    make,
+    closingRow(
+      {
+        key: 'rename',
+        icon: mdiRenameOutline,
+        label: t('content.collections.rename'),
+        tip: HINT_RIGHT(t('content.collections.renameHint')),
+      },
+      () => startCollectionRename(name),
+    ),
+    closingRow(
+      {
+        key: 'delete',
+        icon: mdiTrashCanOutline,
+        label: t('content.collections.delete'),
+        tip: HINT_RIGHT(t('content.collections.deleteHint')),
+      },
+      () => void deleteCollection(name),
+    ),
+  ]
 }

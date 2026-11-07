@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { renderMenuRows } from '@/components/menuRows'
 import { Row } from '@/components/Row'
 import { Tree, type TreeNode } from '@/components/Tree'
+import { TREE_COLUMNS_BODY, TreeColumnCell, TreeColumnHead } from '@/components/TreeColumns'
 import { VisibilityToggle } from '@/components/VisibilityToggle'
 import { act, actionNamed } from '@/core/actions/registry'
 import { LIST_ONLY, type CollectionState } from '@/helpers/collectionState'
@@ -25,8 +26,7 @@ import { useLevelStore } from '@/stores/level'
 import { useTreeFolds } from '@/stores/treeFolds'
 import { useEditorStore } from '@/stores/editor'
 import { useActorClipboard } from '@/features/level/clipboardActions'
-import { ROW_QUIET } from '@/components/styles'
-import { cn } from '@/helpers/cn'
+import { LEVEL_ORDER, nameTitleSort, outlinerColumns, useOutlinerColumns } from './outlinerColumns'
 import { outlinerMenuRows } from './outlinerMenu'
 import { useOutlinerJump, useSearchHighlight } from './outlinerFind'
 import { keeps, narrows, useOutlinerView } from './outlinerView'
@@ -37,7 +37,6 @@ import { OutlinerRow } from './OutlinerRow'
 
 /** The synthetic root. It is not an actor: it has no transform, no visibility and no delete. */
 const LEVEL_ROOT = 'level-root'
-const LEVEL_ORDER = 'levelOrder'
 const NO_ACTORS: readonly Actor[] = []
 const NO_IDS: readonly string[] = []
 
@@ -66,6 +65,12 @@ function OutlinerTree() {
   const view = useOutlinerView()
   const isolation = useEditorStore(state => state.isolation)
   const holder = useRef<HTMLDivElement>(null)
+  // The optional columns turned on in the filter menu, as many as the panel's width leaves the
+  // name its room for. The head stays while any is on: one a narrow panel gives up is still on.
+  const shown = useOutlinerColumns(holder, view.columns)
+  const columns = useMemo(() => outlinerColumns(shown, t), [shown, t])
+  const headed = view.columns.type || view.columns.id
+  const byName = collection.sort === 'name' || collection.sort === 'nameDesc'
 
   // A group opens the first time it is seen, and can be folded afterwards: made by ⌘G it would
   // otherwise swallow the very actors just put into it, and the Outliner would look like it had
@@ -179,9 +184,20 @@ function OutlinerTree() {
         display={false}
         leading={<OutlinerFilterMenu />}
       />
+      {headed && (
+        <TreeColumnHead
+          columns={columns.head}
+          sorted={byName ? 'name' : null}
+          descending={collection.sort === 'nameDesc'}
+          onSort={() =>
+            setCollection(current => ({ ...current, sort: nameTitleSort(current.sort) }))
+          }
+          trailing
+        />
+      )}
       <div
         ref={holder}
-        className="min-h-0 flex-1"
+        className={headed ? TREE_COLUMNS_BODY : 'min-h-0 flex-1'}
         onContextMenuCapture={menu.capture}
         onKeyDown={onKeyDown}
       >
@@ -240,30 +256,24 @@ function OutlinerTree() {
               />
             )
           }
-          renderRow={({ node: item }) =>
-            item.actor ? (
+          renderRow={({ node: { actor } }) =>
+            actor ? (
               <>
                 <OutlinerRow
-                  actor={item.actor}
+                  actor={actor}
                   renameLabel={t('scene.rename')}
-                  renaming={renaming === item.id}
+                  renaming={renaming === actor.id}
                   onRename={openRename}
                   onRenamed={closeRename}
                 />
                 {/* The optional columns, after the name: the eye keeps its pinned slot. */}
-                {view.columns.type && (
-                  <span className={cn(ROW_QUIET, 'text-mini w-20 shrink-0 truncate')}>
-                    {t(`details.kinds.${item.actor.kind}`)}
-                  </span>
-                )}
-                {view.columns.id && (
-                  <span
-                    className={cn(ROW_QUIET, 'text-mini w-24 shrink-0 truncate font-mono')}
-                    title={item.actor.id}
-                  >
-                    {item.actor.id}
-                  </span>
-                )}
+                {columns.cells.map(column => (
+                  <TreeColumnCell
+                    key={column.key}
+                    column={column}
+                    value={column.key === 'type' ? t(`details.kinds.${actor.kind}`) : actor.id}
+                  />
+                ))}
               </>
             ) : (
               <Row icon={mdiCubeOutline} title={t('outliner.root')} />

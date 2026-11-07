@@ -23,7 +23,7 @@ vi.mock('@/components/Row', async importOriginal => {
   }
 })
 
-const ENTRY = { name: 'plan.txt', icon: mdiFileOutline, open: false, waiting: false }
+const ENTRY = { name: 'plan.txt', icon: mdiFileOutline, open: false, quiet: false }
 
 beforeEach(() => {
   drawn.rows = 0

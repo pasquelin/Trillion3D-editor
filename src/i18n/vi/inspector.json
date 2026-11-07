@@ -11,6 +11,7 @@
     "linkAxesHint": "Di chuyển một trục lấy cái khác với nó, tính theo tỷ lệ họ tổ chức khi nó bị khóa",
     "sectionFoldHint": "Gấp nhóm thuộc tính này",
     "sectionUnfoldHint": "Mở nhóm thuộc tính này",
+    "sectionOff": "Đang tắt: bật ở hàng tiêu đề để xem các cài đặt của nó",
     "reset": "Quay lại mặc định",
     "resetHint": "Đặt thuộc tính này trở lại nơi nó đứng trước khi bất cứ điều gì thay đổi nó",
     "transform": "Biến đổi",

@@ -27,7 +27,6 @@ import { isSoundPath } from '@/model/project'
 import type { ActorOf } from '@/model/level'
 import { basename } from '@/vfs/types'
 import type { FieldValue, PropertyField } from '@shared/domain/propertySpec'
-import { usePropertyFiltering } from '@/components/propertyFilter'
 import { useCommonFields, useKindPeers, usePatch } from './detailsTargets'
 
 /** What « no sound » is called, since a select needs a value for it. */
@@ -43,7 +42,6 @@ const SOUNDS: readonly AssetType[] = ['audio']
 export function AmbientSoundSection({ actor }: { actor: ActorOf<'ambientSound'> }) {
   const { t } = useTranslation()
   const patch = usePatch(actor)
-  const searching = usePropertyFiltering()
   const peers = useKindPeers(actor)
   // Greyed only where no sound edited together has a file: one that has takes the change.
   const silent = actor.sound === NONE && peers.every(peer => peer.sound === NONE)
@@ -135,7 +133,7 @@ export function AmbientSoundSection({ actor }: { actor: ActorOf<'ambientSound'> 
         labelPrefix="sound.attenuation."
         hintPrefix="sound.attenuationHints."
         onChange={attenuation}
-        defaultOpen={searching}
+        defaultOpen={false}
       />
       <DescriptorSection
         title={t('sound.sections.occlusion')}
@@ -145,7 +143,7 @@ export function AmbientSoundSection({ actor }: { actor: ActorOf<'ambientSound'> 
         labelPrefix="sound.attenuation."
         hintPrefix="sound.attenuationHints."
         onChange={attenuation}
-        defaultOpen={searching}
+        defaultOpen={false}
       />
     </>
   )
@@ -159,7 +157,6 @@ export function AmbientSoundSection({ actor }: { actor: ActorOf<'ambientSound'> 
 export function AudioVolumeSection({ actor }: { actor: ActorOf<'audioVolume'> }) {
   const { t } = useTranslation()
   const patch = usePatch(actor)
-  const searching = usePropertyFiltering()
   const volume = useCommonFields(actor, volumeFields)
   const reverb = useCommonFields(actor, reverbFields)
   const reverbDetail = useCommonFields(actor, reverbDetailFields)
@@ -192,7 +189,7 @@ export function AudioVolumeSection({ actor }: { actor: ActorOf<'audioVolume'> })
         labelPrefix="sound.reverb."
         hintPrefix="sound.reverbHints."
         onChange={setReverb}
-        defaultOpen={searching}
+        defaultOpen={false}
       />
       <DescriptorSection
         title={t('sound.sections.zone')}
@@ -202,7 +199,7 @@ export function AudioVolumeSection({ actor }: { actor: ActorOf<'audioVolume'> })
         labelPrefix="sound.zone."
         hintPrefix="sound.zoneHints."
         onChange={(name, value) => patch({ ambientZone: { [name]: value } })}
-        defaultOpen={searching}
+        defaultOpen={false}
       />
     </>
   )

@@ -11,6 +11,7 @@
     "linkAxesHint": "Eine bewegte Achse nimmt die anderen mit, in dem Verhältnis, das sie beim Sperren hatten",
     "sectionFoldHint": "Klappt diese Gruppe von Eigenschaften zu",
     "sectionUnfoldHint": "Klappt diese Gruppe von Eigenschaften auf",
+    "sectionOff": "Schalter aus: Schalten Sie ihn in der Titelzeile ein, um seine Einstellungen zu sehen",
     "reset": "Zurück zum Standard",
     "resetHint": "Setzt diese Eigenschaft dorthin zurück, wo sie stand, bevor irgendetwas sie geändert hat",
     "transform": "Transformation",
