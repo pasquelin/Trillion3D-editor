@@ -13,7 +13,10 @@
       "corrected": "请先修正上方的关联、参考姿态或骨骼链。",
       "otherProfile": "请先保存另一副骨架的配置。",
       "nothingToPlay": "此模型既没有骨架也没有动画，没有可以播放的内容。",
-      "modelShown": "请等待模型在视图中显示。"
+      "modelShown": "请等待模型在视图中显示。",
+      "materialSource": "此材质在该模型的 glTF 源文件中没有专属位置，或该文件自上次编译以来已发生变化：更改无法保存。",
+      "maskFirst": "请先选择“镂空”透明度。",
+      "blendFirst": "请先选择“混合”透明度。"
     },
     "notifies": {
       "title": "通知",
@@ -275,12 +278,25 @@
       "bones_one": "{{count}} 根骨骼",
       "bones_many": "{{count, number}} 根骨骼",
       "bones_other": "{{count}} 根骨骼",
-      "noMap": "无图像"
+      "noMap": "无图像",
+      "restoreOriginal": "恢复为原始版本",
+      "restoreOriginalHint": "将源文件恢复为保存更改之前的状态，然后重新编译模型。",
+      "restoreTitle": "恢复为原始版本？",
+      "restoreConfirm": "源文件将恢复为您首次保存更改之前的状态，模型随之重新编译。此后您保存的所有更改都将丢失。",
+      "restoreDo": "恢复为原始版本",
+      "staleSource": "源文件自上次编译以来已更改：请重新编译，以重新查看其贴图和图像。"
     },
     "window": {
       "open": "动画",
       "title": "{{name}} 的动画",
       "openHint": "打开该窗口，可在其中选择动作、将其在角色上播放，并使其适配角色的骨架。"
+    },
+    "material": {
+      "alphaModes": {
+        "opaque": "不透明",
+        "mask": "镂空",
+        "blend": "混合"
+      }
     }
   }
 }

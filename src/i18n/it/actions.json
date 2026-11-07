@@ -540,7 +540,10 @@
       "undo": "Annulla una correzione del personaggio",
       "redo": "Ripristina una correzione del personaggio",
       "modelInfo": "Leggi di cosa è fatto un modello",
-      "openAnimation": "Apri la finestra Animazione"
+      "openAnimation": "Apri la finestra Animazione",
+      "save": "Salva il modello",
+      "setMaterial": "Modifica un materiale del modello",
+      "restoreSource": "Torna alla sorgente originale del modello"
     },
     "details": {
       "search": "Cerca nei Dettagli",

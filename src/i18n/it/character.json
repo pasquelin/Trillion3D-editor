@@ -13,7 +13,10 @@
       "corrected": "Correggi prima un’associazione, una posa di riferimento o una catena qui sopra.",
       "otherProfile": "Salva prima il profilo di un altro scheletro.",
       "nothingToPlay": "Questo modello non ha né scheletro né animazione: non c’è nulla da riprodurre.",
-      "modelShown": "Attendi che il modello venga mostrato nella vista."
+      "modelShown": "Attendi che il modello venga mostrato nella vista.",
+      "materialSource": "Questo materiale non ha un posto proprio in un file sorgente glTF di questo modello, o quel file è cambiato dall’ultima compilazione: una modifica non potrebbe essere salvata.",
+      "maskFirst": "Scegli prima la trasparenza «Ritaglio».",
+      "blendFirst": "Scegli prima la trasparenza «Fusione»."
     },
     "notifies": {
       "title": "Eventi",
@@ -275,12 +278,25 @@
       "bones_one": "{{count}} osso",
       "bones_many": "{{count, number}} ossi",
       "bones_other": "{{count}} ossi",
-      "noMap": "Senza immagine"
+      "noMap": "Senza immagine",
+      "restoreOriginal": "Torna all’originale",
+      "restoreOriginalHint": "Ripristina il file sorgente com’era prima delle modifiche salvate, poi ricompila il modello.",
+      "restoreTitle": "Tornare all’originale?",
+      "restoreConfirm": "Il file sorgente torna com’era prima della tua prima modifica salvata, e il modello viene ricompilato. Tutto ciò che hai salvato da allora va perso.",
+      "restoreDo": "Tornare all’originale",
+      "staleSource": "Il file sorgente è cambiato dall’ultima compilazione: ricompila per rivedere le sue mappe e immagini."
     },
     "window": {
       "open": "Animazione",
       "title": "Animazione di {{name}}",
       "openHint": "Apre la finestra in cui scegliere un movimento, riprodurlo sul personaggio e adattarlo al suo scheletro."
+    },
+    "material": {
+      "alphaModes": {
+        "opaque": "Opaco",
+        "mask": "Ritaglio",
+        "blend": "Fusione"
+      }
     }
   }
 }

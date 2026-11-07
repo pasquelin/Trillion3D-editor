@@ -146,7 +146,9 @@
       "motorPositionTurn": "Vị trí (°)",
       "motorPositionLength": "Vị trí (m)",
       "motorForceTurn": "Lực (N·m)",
-      "motorForceLength": "Lực (N)"
+      "motorForceLength": "Lực (N)",
+      "alphaMode": "Độ trong suốt",
+      "alphaCutoff": "Ngưỡng cắt"
     },
     "fieldHints": {
       "name": "Tên của actor trong Outliner; script tìm nó bằng game.find",
@@ -253,7 +255,9 @@
       "motorPositionTurn": "Góc mà động cơ cố đạt tới, tính bằng độ.",
       "motorPositionLength": "Vị trí mà động cơ cố đạt tới, tính bằng mét dọc theo trục.",
       "motorForceTurn": "Mô-men lớn nhất mà động cơ tạo ra, tính bằng N·m: quá thấp thì nó chết máy dưới tải. 0 nghĩa là không giới hạn.",
-      "motorForceLength": "Lực lớn nhất mà động cơ tạo ra, tính bằng newton: quá thấp thì nó chết máy dưới tải. 0 nghĩa là không giới hạn."
+      "motorForceLength": "Lực lớn nhất mà động cơ tạo ra, tính bằng newton: quá thấp thì nó chết máy dưới tải. 0 nghĩa là không giới hạn.",
+      "alphaMode": "Cách bề mặt đọc alpha của nó: đục thì bỏ qua, cắt xóa các điểm ảnh dưới một ngưỡng, hòa trộn cho phép nhìn xuyên qua.",
+      "alphaCutoff": "Giá trị alpha mà dưới đó một điểm ảnh biến mất, từ 0 đến 1."
     },
     "physicsTypes": {
       "none": "Không",

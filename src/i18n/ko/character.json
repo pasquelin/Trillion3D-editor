@@ -13,7 +13,10 @@
       "corrected": "먼저 위에서 매핑, 기준 포즈 또는 체인을 고치세요.",
       "otherProfile": "먼저 다른 스켈레톤의 프로파일을 저장하세요.",
       "nothingToPlay": "이 모델에는 스켈레톤도 애니메이션도 없어서 재생할 것이 없습니다.",
-      "modelShown": "모델이 뷰에 표시될 때까지 기다리세요."
+      "modelShown": "모델이 뷰에 표시될 때까지 기다리세요.",
+      "materialSource": "이 머티리얼은 이 모델의 glTF 소스 파일 안에 따로 자리가 없거나, 마지막 컴파일 이후 이 파일이 바뀌어서 변경 사항을 저장할 수 없습니다.",
+      "maskFirst": "먼저 “컷아웃” 투명도를 선택하세요.",
+      "blendFirst": "먼저 “블렌드” 투명도를 선택하세요."
     },
     "notifies": {
       "title": "노티파이",
@@ -275,12 +278,25 @@
       "bones_one": "뼈 {{count}}개",
       "bones_many": "뼈 {{count, number}}개",
       "bones_other": "뼈 {{count}}개",
-      "noMap": "이미지 없음"
+      "noMap": "이미지 없음",
+      "restoreOriginal": "원본으로 되돌리기",
+      "restoreOriginalHint": "저장한 변경 사항 이전의 상태로 소스 파일을 되돌린 다음, 모델을 다시 컴파일합니다.",
+      "restoreTitle": "원본으로 되돌릴까요?",
+      "restoreConfirm": "소스 파일이 저장된 첫 번째 변경 전 상태로 돌아가고, 모델은 다시 컴파일됩니다. 그 이후에 저장한 모든 내용은 사라집니다.",
+      "restoreDo": "원본으로 되돌리기",
+      "staleSource": "원본 파일이 마지막 컴파일 이후 변경되었습니다. 맵과 이미지를 다시 보려면 다시 컴파일하세요."
     },
     "window": {
       "open": "애니메이션",
       "title": "{{name}}의 애니메이션",
       "openHint": "모션을 고르고, 캐릭터에서 재생하고, 스켈레톤에 맞출 수 있는 창을 엽니다."
+    },
+    "material": {
+      "alphaModes": {
+        "opaque": "불투명",
+        "mask": "컷아웃",
+        "blend": "블렌드"
+      }
     }
   }
 }

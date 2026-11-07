@@ -32,7 +32,7 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
   démarrage automatique.
 - **Interfaces :** actif et curseur sans action ; largeur et hauteur selon l'alignement du parent ;
   trait, arrondi, opacité, ajustement, teinte ; valeur et pas ; écart et répartition.
-- **Personnage :** échelle, reciblage, pose, profils, animation.
+- **Personnage :** échelle, reciblage, pose, profils, animation ; matériau sans place dans une source glTF, opacité hors mélange, seuil hors découpe (`materialFieldsOf`).
 - **Feuillage :** sans modèle, verrouillé, caché ; procédural ; couches ; herbe.
 - **Couche de paysage :** verrouillée ou cachée ; dispersion ; retouche, hauteurs, placement.
 - **HLOD et chargement d’un acteur :** sans couche, une note à la place des champs du HLOD ; chargé avec la scène, la grille d’exécution est grisée ; **Construire les HLOD** est grisé tant que le moteur ne sait pas construire une scène entière.

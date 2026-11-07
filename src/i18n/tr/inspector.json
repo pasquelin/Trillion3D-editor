@@ -146,7 +146,9 @@
       "motorPositionTurn": "Konum (°)",
       "motorPositionLength": "Konum (m)",
       "motorForceTurn": "Kuvvet (N·m)",
-      "motorForceLength": "Kuvvet (N)"
+      "motorForceLength": "Kuvvet (N)",
+      "alphaMode": "Saydamlık",
+      "alphaCutoff": "Maske eşiği"
     },
     "fieldHints": {
       "name": "Aktörün Anahat panelindeki adı; bir betik onu game.find ile bulur",
@@ -253,7 +255,9 @@
       "motorPositionTurn": "Motorun ulaşmaya çalıştığı açı, derece cinsinden",
       "motorPositionLength": "Motorun ulaşmaya çalıştığı konum, eksen boyunca metre cinsinden",
       "motorForceTurn": "Motorun verdiği en büyük tork, N·m cinsinden: çok düşükse yük altında durur. 0 sınırsız",
-      "motorForceLength": "Motorun verdiği en büyük kuvvet, newton cinsinden: çok düşükse yük altında durur. 0 sınırsız"
+      "motorForceLength": "Motorun verdiği en büyük kuvvet, newton cinsinden: çok düşükse yük altında durur. 0 sınırsız",
+      "alphaMode": "Yüzeyin alfasını nasıl okuduğu: opak onu yok sayar, maskeli bir eşiğin altındaki pikselleri kaldırır, karışım arkasını görmenizi sağlar.",
+      "alphaCutoff": "Bir pikselin kaybolduğu alfa değeri, 0 ile 1 arasında."
     },
     "physicsTypes": {
       "none": "Yok",

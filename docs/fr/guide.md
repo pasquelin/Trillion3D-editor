@@ -790,7 +790,7 @@ script les pilote par `self.anim` (voir `scripts.md`).
 Un modèle et le fichier dont il est compilé ne font qu’une ligne dans le Navigateur de contenu : le fichier reste en coulisses pour recompiler, et part à la corbeille avec le modèle (s’il n’en sert pas un autre). Double-cliquer sur la ligne ouvre le modèle dans son onglet ; **Placer**, dans son menu, ou un glisser-déposer le pose dans la scène.
 
 Le bouton à droite du Clip ouvre l’onglet **Personnage** du modèle. Ses Détails disent de quoi il
-est fait. Le bouton **Animation** de la vue, ou le menu de l’onglet, ouvre la fenêtre de ses
+est fait. L’outil **Animation** de la vue, ou le menu de l’onglet, ouvre la fenêtre de ses
 mouvements. À gauche, ce qu’il peut jouer : ses clips, la bibliothèque, les mouvements du projet, un
 fichier importé ou les clips d’un autre modèle ; un clic le fait jouer. Au milieu, le personnage, la
 lecture et les évènements. À droite, l’adaptation à son squelette : le déplacement de la racine,
@@ -800,6 +800,14 @@ modèle sans squelette ne joue que ses propres clips, et n’a rien à adapter ;
 n’a rien à jouer, et l’outil Animation n’apparaît pas.
 Un état d’un graphe d’animation peut mélanger plusieurs clips le
 long d’un paramètre (**Mélange 1D**, le Blend Space 1D) et porter des marqueurs.
+
+Les matériaux d’un modèle se modifient dans ses Détails, sur les mêmes lignes que ceux d’un maillage :
+couleur, rugosité, métallicité, émission, transparence. Le changement se voit tout de suite et ⌘Z
+l’annule. ⌘S l’écrit dans le fichier source du modèle (`.glb` ou `.gltf`) puis recompile le modèle : les
+scènes et le jeu le voient alors aussi. Le fichier tel qu’il était avant le premier enregistrement reste
+caché dans le dossier du modèle, et **Revenir à l’original** le remet en place. Un modèle sans source
+glTF, ou un matériau dont le nom est porté par plusieurs, ne peut pas être enregistré : ses lignes restent
+grisées et disent pourquoi.
 
 ## Exporter
 

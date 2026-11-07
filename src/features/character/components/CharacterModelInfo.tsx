@@ -1,31 +1,38 @@
 import { mdiImageOutline } from '@mdi/js'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/Button'
 import { CategoryRows } from '@/components/CategoryPanel/CategoryRows'
 import { IconTile } from '@/components/IconTile'
 import { PropertyRow } from '@/components/PropertyRow'
 import { PropertySection } from '@/components/PropertySection'
+import { QuietNote } from '@/components/QuietNote'
 import { Row } from '@/components/Row'
 import { Thumbnail } from '@/components/Thumbnail'
-import { KIND_ICON } from '@/features/content/kindStyle'
+import { act } from '@/core/actions/registry'
+import { askConfirm } from '@/features/shell/dialogStore'
+import { HINT_LEFT } from '@/helpers/tooltip'
 import { formatDecimal } from '@/helpers/format'
 import { useBytes } from '@/hooks/useBytes'
+import { useFilesAnswer } from '@/hooks/useFilesAnswer'
 import { useSectionFold } from '@/hooks/useSectionFold'
-import { modelNameOf } from '@/model/compiledModel'
+import { isKeptOriginal, modelNameOf } from '@/model/compiledModel'
 import { writeLog } from '@/stores/editor'
 import { projectUrl } from '@/vfs/projectUrls'
 import { messageOf } from '@shared/guards'
-import { modelInfoOf } from '../characterDocs'
+import { modelInfoOf, useCharacterView } from '../characterDocs'
+import { hasOriginal } from '../sourceFile'
+import { CharacterMaterials } from './CharacterMaterials'
 import type { ModelInfo } from '../modelInfo'
 import type { SourceImage } from '../modelSource'
 
 /** The hues their kinds wear in the Content Browser (`KIND_INK`). */
-const MATERIAL_TINT = { ink: 'text-domain-materials', tile: 'bg-domain-materials/15' }
 const IMAGE_TINT = { ink: 'text-domain-image', tile: 'bg-domain-image/15' }
 
 /** The model's numbers, read once its tab has loaded it; null until then, or if that failed. */
 function useModelInfo(path: string): ModelInfo | null {
   const [info, setInfo] = useState<ModelInfo | null>(null)
+  const { world } = useCharacterView(path)
   useEffect(() => {
     let live = true
     void modelInfoOf(path)
@@ -39,7 +46,7 @@ function useModelInfo(path: string): ModelInfo | null {
     return () => {
       live = false
     }
-  }, [path])
+  }, [path, world])
   return info
 }
 
@@ -84,10 +91,39 @@ function InfoRow({
   )
 }
 
+/** The way back to the source as it first was, once an edit has been written into it. */
+function RestoreOriginal({ path }: { path: string }) {
+  const { t } = useTranslation()
+  const shown = useFilesAnswer(() => hasOriginal(path), {
+    none: false,
+    // `hasOriginal` answers no rather than fail.
+    failed: () => undefined,
+    deps: [path],
+    touches: change => isKeptOriginal(change.path),
+  })
+  if (!shown) return null
+  return (
+    <Button
+      {...HINT_LEFT(t('character.info.restoreOriginalHint'))}
+      onClick={async () => {
+        const yes = await askConfirm(
+          t('character.info.restoreTitle'),
+          t('character.info.restoreConfirm'),
+          t('character.info.restoreDo'),
+          true,
+        )
+        if (yes) act('character.restoreSource', { model: path })
+      }}
+    >
+      {t('character.info.restoreOriginal')}
+    </Button>
+  )
+}
+
 /**
- * What a model is made of, at the head of its Details: its numbers, its materials and the maps each
- * one wears, its textures with a picture of each. Read, never edited, and only what it has: no row
- * for a memory no image takes, no section for what is not there.
+ * What a model is made of, at the head of its Details: its numbers, its materials to change, its
+ * textures with a picture of each. Only what it has: no row for a memory no image takes, no section
+ * for what is not there.
  */
 export function CharacterModelInfo({ path }: { path: string }) {
   const { t, i18n } = useTranslation()
@@ -97,14 +133,6 @@ export function CharacterModelInfo({ path }: { path: string }) {
   const slotWords = (slots: readonly string[]) =>
     slots.map(slot => t(`character.info.slots.${slot}`)).join(' · ')
 
-  const materials = (info?.materials ?? []).map(material => ({
-    id: material.id,
-    name: material.name,
-    words: slotWords(material.maps.map(map => map.slot)),
-    worn: info?.images.find(
-      image => image.image === material.maps.find(map => map.slot === 'baseColor')?.image,
-    )?.source,
-  }))
   const images = info?.images ?? []
 
   return (
@@ -130,27 +158,11 @@ export function CharacterModelInfo({ path }: { path: string }) {
             )}
           </>
         )}
+        {info?.stale && <QuietNote>{t('character.info.staleSource')}</QuietNote>}
+        <RestoreOriginal path={path} />
       </PropertySection>
-      {materials.length > 0 && (
-        <InfoRows
-          title={t('character.info.materials', { count: materials.length })}
-          scId="character.materials"
-        >
-          {materials.map(({ id, name, words, worn }) => (
-            <InfoRow
-              key={id}
-              media={
-                worn?.picture ? (
-                  <SourcePicture source={worn} />
-                ) : (
-                  <IconTile icon={KIND_ICON.material} {...MATERIAL_TINT} />
-                )
-              }
-              title={name}
-              subtitle={words || t('character.info.noMap')}
-            />
-          ))}
-        </InfoRows>
+      {info && info.materials.length > 0 && (
+        <CharacterMaterials path={path} materials={info.materials} stale={info.stale} />
       )}
       {images.length > 0 && (
         <InfoRows
