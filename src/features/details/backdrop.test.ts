@@ -173,6 +173,19 @@ describe('choosing a kind of backdrop', () => {
     expect(backdropOf(land(alone, patch))).toBe('sky')
   })
 
+  // The whole sky lit turns on what waits aside: clouds tuned with the air off keep their fields.
+  it('lights the whole sky with the fields of the parts kept aside', () => {
+    const sky = { ...REPLACED_BY_PICTURE, clouds: { thicknessKm: 3 } }
+    const hung = land({ sky }, { skybox: PICTURE })
+    const patch = backdropPatch('sky', hung, FIRST)
+    expect(patch).toEqual({ skybox: null, sky: true })
+    expect(land(hung, patch)).toEqual({
+      sky: { ...partsOf(true), clouds: { thicknessKm: 3 } },
+      skybox: null,
+      skyAside: undefined,
+    })
+  })
+
   it('never adds the setting to a level that does not have it', () => {
     expect(backdropPatch('sky', { sky: false }, FIRST)).toEqual({ sky: true })
     expect(backdropPatch('color', { sky: true }, FIRST)).toEqual({ sky: false })

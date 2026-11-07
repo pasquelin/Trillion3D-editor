@@ -281,6 +281,15 @@ describe('the parts turned back on while a picture hangs', () => {
     },
   )
 
+  // An agent's take-down that says the parts lands them as the same parts said just before it.
+  it('gives the air its kept fields in the call that takes the picture down, as before it', () => {
+    const sky = { ...ALONE, atmosphere: true, sun: true, skyLight: false }
+    const oneCall = withSkyParts(hung, { skybox: null, sky })
+    const aired = { ...hung, ...withSkyParts(hung, { sky }) }
+    expect(oneCall.sky).toEqual({ ...sky, atmosphere: { rayleighScale: 2 } })
+    expect(withSkyParts(aired, { skybox: null }).sky).toEqual(oneCall.sky)
+  })
+
   // Hung before `skyAside` was written: the parts a picture stands for were on, without fields.
   it('forgets a part turned back on for a level that kept none aside', () => {
     const patch = { sky: { ...ALONE, atmosphere: true } }
