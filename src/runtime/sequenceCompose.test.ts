@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest'
+import { SECOND } from '@shared/domain/time'
+import { createActor } from '@/model/factory'
+import { emptySequence, type Sequence } from '@/model/sequence'
+import {
+  addCut,
+  ensureTrack,
+  putAudio,
+  putEvent,
+  putSub,
+  setKeys,
+  spawnActors,
+} from '@/model/sequenceEdits'
+import { composedFrameAt, composeSequence, unreadSubs } from './sequenceCompose'
+
+const box = createActor('mesh', { name: 'Box' })
+const camera = createActor('camera', { name: 'Cam' })
+
+let serial = 0
+const ids = () => `id${++serial}`
+
+/** A shot: the box walks from x 0 to 10 over its two seconds, seen from the camera. */
+function shot(): Sequence {
+  const base = { ...emptySequence('cinematic', 'level'), end: 2 * SECOND }
+  const made = ensureTrack(base, box, 'transform', ids)
+  const keyed = setKeys(
+    setKeys(made.sequence, made.trackId, 0, [0, 1, 0], 'linear'),
+    made.trackId,
+    2 * SECOND,
+    [10, 1, 0],
+    'linear',
+  )
+  const cut = addCut(keyed, { id: 'shotCut', cameraId: camera.id, start: 0 })
+  const sounded = putAudio(cut, {
+    id: 'step',
+    path: 'Audio/Step.wav',
+    start: 0,
+    duration: 2 * SECOND,
+    offset: 0,
+    volume: 1,
+  })
+  return putEvent(sounded, { id: 'wave', at: SECOND, name: 'Wave' })
+}
+
+/** A master that plays the shot from 4 s, half a second into it, for one second. */
+function master(): Sequence {
+  const base = { ...emptySequence('cinematic', 'level'), end: 10 * SECOND }
+  return putSub(base, {
+    id: 'sub',
+    path: 'Video/Shot.otio',
+    start: 4 * SECOND,
+    duration: SECOND,
+    offset: SECOND / 2,
+  })
+}
+
+const lookup = (path: string) => (path === 'Video/Shot.otio' ? shot() : null)
+
+describe('a sequence with sub-sequences', () => {
+  it('plays the sub-sequence on its own clock, only inside its section', () => {
+    const composed = composeSequence(master(), lookup, ['Video/Master.otio'])
+    const inside = composedFrameAt(composed, 4.5 * SECOND)
+    // 4.5 s on the master is 1 s into the shot: x halfway, the shot's camera on air.
+    expect(inside.bindings[0]?.values.transform?.[0]).toBeCloseTo(5)
+    expect(inside.cut?.cameraId).toBe(camera.id)
+    expect(composedFrameAt(composed, 6 * SECOND).bindings).toEqual([])
+  })
+
+  it("lets the master's own channels and cut win, the sub filling what it leaves", () => {
+    const own = ensureTrack(master(), box, 'transform', ids)
+    const keyed = setKeys(own.sequence, own.trackId, 0, [undefined, 7, undefined])
+    const cut = addCut(keyed, { id: 'masterCut', cameraId: 'other', start: 0 })
+    const frame = composedFrameAt(composeSequence(cut, lookup), 4.5 * SECOND)
+    const values = frame.bindings.find(one => one.actorId === box.id)?.values.transform
+    expect(values?.[0]).toBeCloseTo(5)
+    expect(values?.[1]).toBe(7)
+    expect(frame.cut?.id).toBe('masterCut')
+  })
+
+  it("brings the sub's events and sounds onto the master's clock, cut to the section", () => {
+    const composed = composeSequence(master(), lookup)
+    // The shot's 1 s event is at 4.5 s; its sound starts half a second in and lasts the section.
+    expect(composed.events.map(event => event.at)).toEqual([4.5 * SECOND])
+    expect(composed.audio).toEqual([
+      expect.objectContaining({ start: 4 * SECOND, duration: SECOND, offset: SECOND / 2 }),
+    ])
+  })
+
+  // The player halves through them every frame, so they must come in order of time.
+  it("lays the sub's events among the master's in order of time", () => {
+    const own = putEvent(master(), { id: 'late', at: 5 * SECOND, name: 'Late' })
+    const early = putEvent(own, { id: 'early', at: SECOND, name: 'Early' })
+    const composed = composeSequence(early, lookup)
+    expect(composed.events.map(event => event.at)).toEqual([SECOND, 4.5 * SECOND, 5 * SECOND])
+  })
+
+  it('leaves out a sub-sequence that would play itself, and names the ones not read yet', () => {
+    const loop = putSub(master(), {
+      id: 'self',
+      path: 'Video/Master.otio',
+      start: 0,
+      duration: SECOND,
+      offset: 0,
+    })
+    const composed = composeSequence(loop, path => (path === 'Video/Master.otio' ? loop : null), [
+      'Video/Master.otio',
+    ])
+    expect(composed.layers).toEqual([])
+    expect(unreadSubs(master(), () => null)).toEqual(['Video/Shot.otio'])
+  })
+
+  it('gathers the actors the sequence and its subs spawn', () => {
+    const spawning = (path: string) =>
+      path === 'Video/Shot.otio' ? spawnActors(shot(), [box]) : null
+    expect(composeSequence(master(), spawning).spawns.map(actor => actor.id)).toEqual([box.id])
+  })
+})

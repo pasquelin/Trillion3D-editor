@@ -1,0 +1,529 @@
+{
+  "viewport": {
+    "starting": "Memulai mesin…",
+    "calibrating": "Kunjungan pertama: mesin mengukur GPU (beberapa detik, sekali saja)",
+    "noWebgpu": "Browser ini tidak memiliki WebGPU. Buka editor di Chrome, Edge, atau Safari versi terbaru.",
+    "failed": "Mesin tidak dapat dimulai di tampilan ini: Output Log menjelaskan alasannya.",
+    "mode": "Mode editor: pilih dan pindahkan aktor, atau pahat dan cat lanskap",
+    "editorModes": {
+      "select": "Mode seleksi",
+      "landscape": "Lanskap",
+      "foliage": "Vegetasi"
+    },
+    "editorModeHints": {
+      "select": "Pilih dan pindahkan aktor di adegan",
+      "landscape": "Pahat dan cat lanskap dengan kuas",
+      "foliage": "Melukis, menghapus, dan memilih vegetasi dengan kuas"
+    },
+    "modeName": "Mode editor",
+    "bookmarkNone": "Tidak ada bookmark di bawah angka ini dalam adegan ini: pasang satu dulu."
+  },
+  "sceneTools": {
+    "select": "Pilih",
+    "selectHint": "Pilih objek tanpa mengaktifkan pegangan",
+    "translate": "Pindahkan",
+    "translateHint": "Pindahkan objek pilihan sepanjang sumbu",
+    "rotate": "Putar",
+    "rotateHint": "Putar objek pilihan",
+    "scale": "Skala",
+    "scaleHint": "Ubah skala objek pilihan",
+    "frame": "Bingkai pilihan",
+    "frameHint": "Pusatkan kamera pada objek pilihan",
+    "isolateHint": "Biarkan hanya apa yang dipilih di layar",
+    "hideHint": "Mengeluarkan seleksi dari tampilan tanpa menyentuh dokumen",
+    "showAllHint": "Menghapus penyembunyian dan isolasi. Apa yang dinyatakan dokumen sebagai tersembunyi tetap tersembunyi",
+    "duplicateHint": "Menempatkan salinan seleksi di tempat yang sama",
+    "groupHint": "Mengajukan seleksi di bawah satu grup",
+    "deleteHint": "Mengeluarkan apa yang dipilih dari adegan",
+    "quadHint": "Membagi viewport menjadi empat tampilan",
+    "snap": "Semua magnet",
+    "snapHint": "Mengaktifkan atau menonaktifkan magnet sekaligus. Bilah di atas mengaturnya satu per satu",
+    "space": "Bingkai lokal",
+    "spaceHint": "Selaraskan pegangan dengan orientasi objek sendiri; saat dilepas, mereka mengikuti sumbu dunia",
+    "display": "Mode tampilan",
+    "displayHint": "Gambar permukaan, tepinya, atau keduanya",
+    "navigate": "Navigasi",
+    "navigateHint": "Terbang melalui adegan di keyboard, mouse memegang pandangan",
+    "negate": "Negatif",
+    "negateHint": "Tandai bentuk pilihan sebagai alat untuk digali",
+    "carve": "Lubangi",
+    "carveHint": "Gali bentuk yang lebih kecil ke bentuk yang lebih besar",
+    "weld": "Gabungkan",
+    "weldHint": "Gabungkan bentuk pilihan menjadi satu solid",
+    "intersect": "Pertahankan irisan",
+    "intersectHint": "Simpan hanya bagian yang dibagikan bentuk pilihan",
+    "separate": "Pisahkan",
+    "separateHint": "Kembalikan bentuk yang dibuat solid",
+    "addMesh": "Tambahkan mesh",
+    "addMeshHint": "Letakkan primitif di adegan",
+    "addLight": "Tambahkan lampu",
+    "addLightHint": "Jatuhkan sumber cahaya ke adegan",
+    "addFigure": "Tambahkan figur",
+    "addFigureHint": "Letakkan siluet dalam volume, setiap bagian dapat diedit nanti seperti mesh apa pun",
+    "addObject": "Tambahkan objek",
+    "addObjectHint": "Letakkan titik awal pemain, kamera, pemicu, atau grup di adegan",
+    "landscapeSelectHint": "Memegang alat ini: satu klik memilih, dan seret tidak lagi menyentuh terrain.",
+    "raiseHint": "Menaikkan relief di bawah Kuas; dengan Shift, relief itu digali.",
+    "newLandscape": "Lanskap baru",
+    "newLandscapeHint": "Menyiapkan terrain: panel Lanskap menampilkan ukuran dan resolusinya sebelum dipasang.",
+    "importHeightmap": "Impor peta ketinggian",
+    "importHeightmapHint": "Membuat terrain dari gambar relief: panel Lanskap menampilkan file yang akan dipilih.",
+    "generateReliefHint": "Menampilkan di panel Lanskap noise yang akan menggantikan relief dasar, dengan suntingan tetap di atasnya.",
+    "scatter": "Scatter",
+    "scatterHint": "Melukis di tempat lapisan Scatter menumbuhkan props-nya: di mana kuas lewat, ia menaruh beberapa.",
+    "landscapeAddHint": "Meletakkan terrain, suntingan, lapisan Scatter, atau lapisan cat di adegan.",
+    "landscapeRemoveHint": "Menghapus lapisan yang dipilih dari adegan, atau lapisan lain dari lanskap.",
+    "needsTerrain": "Tidak tersedia selama adegan belum punya terrain: buat satu dengan Lanskap baru, atau Tambahkan ▸ Terrain.",
+    "needsScatter": "Tidak tersedia selama adegan belum punya Scatter: tambahkan satu dengan Tambahkan ▸ Scatter.",
+    "leaveIsolation": "Pulihkan tampilan",
+    "leaveIsolationHint": "Mengembalikan semuanya yang dikeluarkan dari tampilan, menyembunyikan dan mengisolasi"
+  },
+  "snapBar": {
+    "speed": "Kecepatan kamera",
+    "speedHint": "Seberapa cepat kamera terbang. Menu menawarkan anak tangga dan lari bebas di antara mereka; dalam penerbangan, roda melakukan hal yang sama.",
+    "speedValue": "{{value}} m/s",
+    "title": "Magnet dan kecepatan kamera",
+    "surface": "Magnet permukaan",
+    "surfaceHint": "Menempatkan apa yang Anda seret di permukaan pertama di bawahnya. Submenu mengatur cara ia mendarat dan seberapa jauh di atas.",
+    "surfaceSettings": "Pengaturan magnet permukaan",
+    "surfaceAligned": "Selaras",
+    "surfaceFlat": "Tegak lurus",
+    "translate": "Magnet kisi",
+    "translateSteps": "Langkah kisi",
+    "translateHint": "Memajukan gerak dalam langkah merata. Submenu memilih langkahnya.",
+    "rotate": "Magnet sudut",
+    "rotateSteps": "Langkah sudut",
+    "rotateHint": "Berputar dalam langkah merata. Submenu memilih sudut, sebagai kenaikan atau pembagian putaran penuh.",
+    "rotateDivisions": "Pembagian putaran penuh",
+    "scale": "Magnet skala",
+    "scaleSteps": "Langkah skala",
+    "scaleHint": "Mengubah skala dalam langkah merata. Submenu memilih rasio.",
+    "lengthValue": "{{value}} {{unit}}",
+    "angleValue": "{{value}}°",
+    "ratioValue": "×{{value}}",
+    "unitM": "m",
+    "surfaceAlign": "Selaraskan",
+    "surfaceOffset": "Offset",
+    "lens": "Lensa",
+    "lensHint": "Mengatur lensa kamera tampilan: bidang pandangnya dan jarak di bawah mana tidak ada yang digambar. Tidak ada yang disimpan di adegan.",
+    "lensSettings": "Pengaturan lensa",
+    "lensFov": "Bidang pandang",
+    "lensFovHint": "Sudut yang ditangkap tampilan, dari atas ke bawah, dalam derajat. Lebih lebar, lebih banyak adegan terlihat dan tepinya melengkung; lebih sempit, membingkai seperti lensa tele.",
+    "lensNear": "Bidang dekat",
+    "lensNearHint": "Dalam meter, apa pun yang lebih dekat ke kamera tidak digambar. Turunkan untuk mengerjakan objek kecil dari jarak sangat dekat; naikkan jika bidang yang jauh berkedip.",
+    "needs": {
+      "stopGame": "Hentikan game dulu.",
+      "perspective": "Beralih ke perspektif dulu (Jendela › Proyeksi).",
+      "moveTool": "Pilih alat Pindahkan dulu.",
+      "handleTool": "Pilih Pindahkan, Putar, atau Skala dulu.",
+      "surfaceSnap": "Aktifkan magnet permukaan dulu."
+    }
+  },
+  "sceneNavigation": {
+    "move": "pindahkan",
+    "altitude": "naik, turun",
+    "boost": "lebih cepat",
+    "leave": "Esc untuk keluar",
+    "speed": "{{value}} m/s",
+    "active": "Navigasi diaktifkan.",
+    "inactive": "Navigasi dimatikan."
+  },
+  "sceneDisplay": {
+    "shaded": "Tershadel",
+    "wireframe": "Kerangka kawat",
+    "both": "Tershadel dan kerangka kawat",
+    "shadedHint": "Permukaan dicat oleh material mereka, tepi dibiarkan keluar",
+    "wireframeHint": "Hanya tepi — yang menunjukkan kepadatan mesh",
+    "bothHint": "Permukaan dicat, dengan tepi digambar di atasnya",
+    "solid": "Solid",
+    "solidHint": "Tanah liat polos di setiap permukaan: bentuk, tanpa material",
+    "material": "Pratinjau material",
+    "materialHint": "Material di bawah cahaya studio saja, dengan cahaya adegan dimatikan",
+    "studio": "Studio",
+    "studioHint": "Cahaya netral dan konstan: model tetap terbaca bahkan dalam adegan tanpa cahaya",
+    "matcap": "Matcap",
+    "matcapHint": "Pencahayaan yang ditangkap di bola: reliefnya yang terbaca, bukan warna",
+    "density": "Kepadatan",
+    "densityHint": "Hijau ke merah berdasarkan segitiga per satuan permukaan: apa yang merah adalah apa yang akan dioptimalkan",
+    "ghost": "Transparan",
+    "ghostHint": "Permukaan hampir tidak ada, sehingga sendi di dalam dapat dilihat",
+    "skeleton": "Hanya kerangka",
+    "skeletonHint": "Tidak ada permukaan sama sekali: hanya tulang yang tersisa, untuk diperbaiki tanpa menebak",
+    "skeletonGap": "Belum digambar: Trillion3D belum memiliki alat bantu yang menampilkan tulang kerangka"
+  },
+  "engineViews": {
+    "title": "Tampilan mesin",
+    "hint": "Tampilan diagnostik mesin: pencahayaan, bayangan, geometri tervirtualisasi…",
+    "groups": {
+      "render": "Perenderan",
+      "geometry": "Geometri",
+      "materials": "Material",
+      "temporal": "AA temporal",
+      "lighting": "Pencahayaan",
+      "surfaceCache": "Cache permukaan",
+      "hair": "Rambut",
+      "volumes": "Volume",
+      "sampledLights": "Cahaya tersampel",
+      "shadowMaps": "Peta bayangan",
+      "probes": "Probe"
+    },
+    "modes": {
+      "beauty": {
+        "label": "Diterangi",
+        "hint": "Gambar normal, dengan material glTF"
+      },
+      "xray": {
+        "label": "Sinar-X",
+        "hint": "Tepi setiap segitiga yang dikirim, opak maupun transparan, dijumlahkan tanpa uji kedalaman: yang dibuang culling tidak ada, yang dipertahankannya tampak bahkan di balik dinding"
+      },
+      "triangles": {
+        "label": "Segitiga",
+        "hint": "Satu warna rata yang unik per segitiga yang dikirim"
+      },
+      "clusters": {
+        "label": "Klaster",
+        "hint": "Satu warna per ID primitif/halaman yang stabil"
+      },
+      "lod": {
+        "label": "Tingkat detail",
+        "hint": "Tingkat DAG tempat setiap klaster yang digambar dipilih pada frame ini: tingkat 0 adalah detail penuh, voxel menurut tingkatnya"
+      },
+      "hlod": {
+        "label": "Proksi objek jauh",
+        "hint": "Putih: objek dalam jangkauan pemuatan utama; biru: HLOD 0 (mesh terinstans milik objek itu sendiri, hingga jangkauan HLOD 0); kuning dan seterusnya: tingkat gabungan DAG dunia"
+      },
+      "voxels": {
+        "label": "Voxel",
+        "hint": "Piksel yang digambar sebagai voxel dengan warna tingkatnya (tingkat jauh suatu objek, sel HLOD voxel), segitiga dalam abu-abu menurut kecerahannya"
+      },
+      "screen-error": {
+        "label": "Galat layar",
+        "hint": "Galat layar per klaster yang diproyeksikan pada kedalaman setiap piksel, dibandingkan dengan ambang potongan"
+      },
+      "materials": {
+        "label": "Kelas material",
+        "hint": "Satu warna per kelas material: pass kelas yang menyelesaikan piksel"
+      },
+      "visibility": {
+        "label": "Visibilitas",
+        "hint": "Halaman terlihat yang terpilih; node hierarki yang ditolak dihitung, tidak digambar"
+      },
+      "texture-mip": {
+        "label": "Mip tekstur",
+        "hint": "Tidak tersedia: residensi mip tekstur tidak diinstrumentasi"
+      },
+      "overdraw": {
+        "label": "Gambar berlebih",
+        "hint": "Tidak tersedia: tidak ada penghitung fragmen"
+      },
+      "frame-difference": {
+        "label": "Selisih frame",
+        "hint": "Gambar yang ditampilkan dibandingkan dengan sebelumnya, selisih luminansnya diperkuat delapan kali: piksel diam hitam, setiap perubahan dari satu gambar ke gambar berikutnya menyala"
+      },
+      "reflections": {
+        "label": "Pantulan",
+        "hint": "Suku pantulan yang ditambahkan pencahayaan, tersendiri — penelusuran layar dan probe di belakangnya — hitam di tempat tidak ada yang dipantulkan"
+      },
+      "shadows": {
+        "label": "Bayangan",
+        "hint": "Visibilitas lampu berbayang pada setiap permukaan, dibobot energinya, abu-abu mentah: putih dalam cahaya penuh, hitam dalam bayangan penuh, tanpa warna material"
+      },
+      "lighting": {
+        "label": "Hanya pencahayaan",
+        "hint": "Seluruh pencahayaan — lampu yang dideklarasikan, pantulan, cahaya pantul, dan lingkungan — pada permukaan putih, tanpa warna material dan tanpa emisi"
+      },
+      "indirect-diffuse": {
+        "label": "Difus tidak langsung",
+        "hint": "Hanya cahaya tidak langsung — pantulan probe, lingkungan, cahaya langit, cubemap ambien — pada permukaan difus abu-abu 0,18, hitam di tempat lain; memerlukan cahaya tidak langsung"
+      },
+      "no-temporal-aa": {
+        "label": "Tanpa AA temporal",
+        "hint": "Gambar yang diterangi tanpa akumulasi temporal: gambar mentah frame"
+      },
+      "taa-input": {
+        "label": "Masukan TAA",
+        "hint": "Gambar yang diterima resolusi temporal, jitter aktif dan tanpa akumulasi: setiap piksel tampilan menunjukkan piksel render tempat ia jatuh"
+      },
+      "taa-rejection": {
+        "label": "Penolakan riwayat",
+        "hint": "Penolakan shading yang diterapkan pembaruan riwayat pada setiap piksel, abu-abu mentah: putih tempat riwayat dipertahankan, hitam tempat ditolak, di luar layar hitam"
+      },
+      "taa-validity": {
+        "label": "Validitas riwayat",
+        "hint": "Validitas riwayat setiap piksel setelah pembaruan, abu-abu mentah: putih riwayat penuh, hitam riwayat yang dimulai ulang"
+      },
+      "taa-flicker": {
+        "label": "Kerlip",
+        "hint": "Ukuran kerlip per piksel, mentah: merah galatnya diperkuat delapan kali, hijau jumlah kerlipnya terhadap maksimum, biru cakupan transparan yang menguranginya"
+      },
+      "taa-shading": {
+        "label": "Penolakan shading",
+        "hint": "Penolakan shading per piksel, mentah, putih tempat riwayat dipertahankan: merah tanpa pelebaran oleh galat kerlip, hijau dengannya, biru disebar pada 3×3 — faktor yang diterapkan pembaruan"
+      },
+      "taa-reprojection": {
+        "label": "Reproyeksi",
+        "hint": "Mulai ulang reproyeksi per piksel, mentah: merah terdisoklusi oleh paralaks, hijau lubang diisi dengan gerakan pengoklusi, biru di luar layar sebelumnya"
+      },
+      "taa-motion": {
+        "label": "Gerak",
+        "hint": "Gerakan yang dilihat analisis temporal per piksel, mentah: merah seberapa jauh ia bergerak untuk ukuran kerlip, hijau animasi piksel, biru tepi reproyeksi, putih tempat gerakan datar"
+      },
+      "taa-thin": {
+        "label": "Geometri tipis",
+        "hint": "Deteksi geometri tipis per piksel, mentah: merah bobot relaksasi clamp riwayatnya, hijau wilayah lubang klaster, biru riwayat cakupan"
+      },
+      "taa-material-history": {
+        "label": "Responsivitas material",
+        "hint": "Responsivitas yang diambil setiap piksel dari materialnya (opak atau transparan), mentah: hitam tidak ada, abu-abu sepertiga animasi piksel, putih animasi piksel yang riwayatnya dimulai ulang"
+      },
+      "surface-cache-albedo": {
+        "label": "Albedo",
+        "hint": "Seluruh atlas kartu mesh, lapisan albedonya seperti yang disimpan, hitam di tempat tidak ada yang ditangkap; memerlukan raster kartu yang terpasang untuk menampilkan tangkapan"
+      },
+      "surface-cache-normal": {
+        "label": "Normal",
+        "hint": "Seluruh atlas, normal setiap texel dalam kerangka acuan kartunya (x dan y, z direkonstruksi), hitam di tempat tidak ada permukaan yang ditangkap"
+      },
+      "surface-cache-depth": {
+        "label": "Kedalaman",
+        "hint": "Seluruh atlas, kedalaman setiap texel dalam kotak kartunya sebagai abu-abu (putih sisi dalam), magenta di tempat tidak ada permukaan yang ditangkap"
+      },
+      "surface-cache-cards": {
+        "label": "Kartu",
+        "hint": "Seluruh atlas, satu warna per kartu, hitam di tempat tidak ada halaman atlas yang dipegang"
+      },
+      "surface-cache-fill": {
+        "label": "Isian atlas",
+        "hint": "Seluruh atlas: hijau tempat texel milik tingkat terkasar suatu kartu (selalu dipertahankan), biru halaman yang lebih halus, hitam bebas"
+      },
+      "surface-cache-age": {
+        "label": "Usia halaman",
+        "hint": "Seluruh atlas, jumlah frame sejak setiap halaman ditangkap: putih di bawah satu, merah ke biru seiring bertambah usia, hitam di tempat tidak ada halaman yang dipegang"
+      },
+      "hair-light-bounds": {
+        "label": "Batas pencahayaan",
+        "hint": "Komponen helai, voxelisasi, dan atlas bayangan dalam yang dicantumkan di atas gambar, dengan kotak grup makro yang diminta dan frustum bayangan dalam; memerlukan hairStrands dan helai"
+      },
+      "hair-deep-opacity-maps": {
+        "label": "Peta opasitas dalam",
+        "hint": "Kedalaman dan lapisan bayangan dalam hairDeepShadowDebugIndex berdampingan di atas gambar, lapisan dibagi dengan hairDeepShadowDebugScale; memerlukan lampu yang menjatuhkan bayangan dalam rambut"
+      },
+      "hair-macro-group-screen-rect": {
+        "label": "Kotak grup makro",
+        "hint": "Bingkai hijau di sekitar piksel yang dicakup setiap grup makro helai, dan satu di sekitar semuanya; memerlukan hairStrands dan adegan dengan helai"
+      },
+      "hair-voxels-density": {
+        "label": "Kepadatan voxel",
+        "hint": "Jumlah helai sepanjang sinar setiap piksel melalui voxel, hijau ke merah, atau halaman pertama yang memuat voxel; memerlukan hairVoxelization"
+      },
+      "heterogeneous-volumes-dda-marching": {
+        "label": "Penelusuran DDA",
+        "hint": "Transmitansi melalui kisi voxel ortho dan frustum, ditelusuri sel demi sel (DDA) dari kamera ke permukaan opak; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-marching": {
+        "label": "Penelusuran per sampel",
+        "hint": "Transmitansi melalui kisi ortho per sampel, langkah satu voxel sepanjang sinar setiap piksel; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-majorant": {
+        "label": "Sampling majoran",
+        "hint": "Transmitansi melalui kisi ortho, dengan menyampel majoran sel di bawah setiap langkah; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-max-majorant": {
+        "label": "Sampling majoran maks.",
+        "hint": "Transmitansi melalui kisi ortho, dengan menyampel majoran terbesar kisi; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-majorant-dda": {
+        "label": "Sampling majoran DDA",
+        "hint": "Transmitansi melalui kisi ortho per sampel, dengan menelusuri sel kisi majoran secara bergiliran; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-delta-tracking": {
+        "label": "Pelacakan delta berbobot",
+        "hint": "Transmitansi melalui kisi ortho dengan pelacakan delta berbobot spektral, satu jalan acak per piksel; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-ratio-tracking": {
+        "label": "Pelacakan rasio",
+        "hint": "Transmitansi melalui kisi ortho dengan pelacakan rasio, satu jalan acak per piksel; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-spectral-ratio-tracking": {
+        "label": "Pelacakan rasio spektral",
+        "hint": "Transmitansi melalui kisi ortho dengan pelacakan rasio spektral, satu jalan acak per piksel; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-tracking-majorant-dda": {
+        "label": "Pelacakan delta (DDA)",
+        "hint": "Transmitansi melalui kisi ortho dengan pelacakan delta, dengan menelusuri sel kisi majoran secara bergiliran; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+      },
+      "sampled-lights-overview": {
+        "label": "Ikhtisar",
+        "hint": "Tampilan penjatuh bayangan dan tampilan kualitasnya berdampingan, di atas gambar normal; memerlukan sampledLights"
+      },
+      "sampled-lights-shadow-casters": {
+        "label": "Penjatuh bayangan",
+        "hint": "Permukaan yang dikenai sinar bayangan pada setiap piksel, satu warna per objek, diterangi lampu tetap, langit jika tidak ada; memerlukan sampledLights"
+      },
+      "sampled-lights-shadow-caster-quality": {
+        "label": "Kualitas penjatuh",
+        "hint": "Permukaan yang dikenai sinar di belakang yang digambar (jingga hingga merah: penjatuh hilang) atau di depannya (biru: ketidakcocokan), menurut sampledLightsVisualizeShadowCasterMissingDistance dan PoorDistance; memerlukan sampledLights"
+      },
+      "sampled-lights-complexity-opaque": {
+        "label": "Kompleksitas permukaan",
+        "hint": "Lampu pada sel di bawah kursor di permukaan, diurutkan menurut bobot dengan jenis dan nama, ditarik hingga ke piksel, ditambah peta panas biaya sampling per piksel; memerlukan sampledLights"
+      },
+      "sampled-lights-complexity-hair-strands": {
+        "label": "Kompleksitas rambut",
+        "hint": "Tidak tersedia: kompleksitas cahaya helai rambut belum digambar, hanya permukaan dan lapisan translusen terdekat yang digambar"
+      },
+      "sampled-lights-complexity-front-layer": {
+        "label": "Kompleksitas lapisan depan",
+        "hint": "Lampu pada sel di bawah kursor di lapisan translusen terdekat, diurutkan menurut bobot, ditambah peta panas biaya sampling; memerlukan sampledLights dan sampledLightsFrontLayer"
+      },
+      "sampled-lights-complexity-volume": {
+        "label": "Kompleksitas kabut",
+        "hint": "Tidak tersedia: kompleksitas cahaya volume kabut belum digambar, hanya permukaan dan lapisan translusen terdekat yang digambar"
+      },
+      "sampled-lights-complexity-translucency-volume": {
+        "label": "Kompleksitas translusensi",
+        "hint": "Tidak tersedia: kompleksitas cahaya volume pencahayaan translusensi belum digambar, hanya permukaan dan lapisan translusen terdekat yang digambar"
+      },
+      "subsurface-profiles": {
+        "label": "Profil bawah permukaan",
+        "hint": "Profil setiap piksel bawah permukaan di tengah gambar, satu warna dan karakter per profil, memudar jika hamburan lebih sempit dari satu piksel, dengan daftar profil; memerlukan subsurfaceScattering"
+      },
+      "virtual-shadow-map-shadow-casters": {
+        "label": "Penjatuh bayangan",
+        "hint": "Kotak setiap penempatan yang penjatuh bayangannya menginvalidasi halaman bayangan, dalam warna kelasnya, dengan legenda; memerlukan bayangan"
+      },
+      "virtual-shadow-map-clipmap-virtual-space": {
+        "label": "Ruang virtual clipmap",
+        "hint": "Clipmap bayangan matahari pertama dalam ruang virtual tingkat-tingkatnya, di atas gambar dalam abu-abu; memerlukan bayangan dan peta bayangan virtual"
+      },
+      "virtual-shadow-map-shadow-factor": {
+        "label": "Faktor bayangan",
+        "hint": "Bagian cahaya yang mencapai permukaan, kuning diterangi, biru tua dalam bayangan, di atas gambar dalam abu-abu; memerlukan bayangan dan peta bayangan virtual"
+      },
+      "virtual-shadow-map-clipmap-or-mip": {
+        "label": "Tingkat clipmap atau mip",
+        "hint": "Tingkat clipmap atau mip yang dibaca setiap piksel, satu warna per tingkat, di atas gambar dalam abu-abu; memerlukan bayangan dan peta bayangan virtual"
+      },
+      "virtual-shadow-map-virtual-page": {
+        "label": "Halaman virtual",
+        "hint": "Halaman virtual yang dibaca setiap piksel, satu warna per halaman, di atas gambar dalam abu-abu; memerlukan bayangan dan peta bayangan virtual"
+      },
+      "virtual-shadow-map-cached-page": {
+        "label": "Halaman ter-cache",
+        "hint": "Apakah halaman yang dibaca setiap piksel ada di cache atau diinvalidasi, di atas gambar dalam abu-abu, dengan legenda; memerlukan bayangan dan peta bayangan virtual"
+      },
+      "virtual-shadow-map-ray-count": {
+        "label": "Jumlah sinar",
+        "hint": "Sinar yang ditelusuri pada setiap piksel dibandingkan dengan maksimum, dari hijau ke merah, di atas gambar; memerlukan bayangan dan peta bayangan virtual"
+      },
+      "virtual-shadow-map-general-debug": {
+        "label": "Jarak pengoklusi",
+        "hint": "Jarak setiap piksel ke pengoklusinya sebagai abu-abu, di atas gambar; memerlukan bayangan dan peta bayangan virtual"
+      },
+      "virtual-shadow-map-dirty-page": {
+        "label": "Halaman yang digambar ulang",
+        "hint": "Halaman yang digambar pada frame ini, di atas gambar dalam abu-abu; memerlukan bayangan dan peta bayangan virtual"
+      },
+      "virtual-shadow-map-gpu-invalidated-page": {
+        "label": "Halaman diinvalidasi (GPU)",
+        "hint": "Halaman yang diinvalidasi oleh penjatuh bayangan, di atas gambar dalam abu-abu; memerlukan bayangan dan peta bayangan virtual"
+      },
+      "virtual-shadow-map-merged-page": {
+        "label": "Halaman gabungan",
+        "hint": "Halaman yang lapisan statisnya telah digabungkan, di atas gambar dalam abu-abu; memerlukan bayangan dan peta bayangan virtual"
+      },
+      "virtual-shadow-map-overdraw": {
+        "label": "Gambar berlebih bayangan",
+        "hint": "Berapa kali raster bayangan menggambar setiap texel, di atas gambar dalam abu-abu; memerlukan bayangan dan peta bayangan virtual"
+      },
+      "rect-light-atlas": {
+        "label": "Atlas cahaya persegi panjang",
+        "hint": "Atlas gambar cahaya persegi panjang di atas gambar, dengan slotnya, garis cakrawala, persegi panjang bebas, dan angka; memerlukan persegi panjang yang menyebut sourceTexture"
+      },
+      "light-profile-atlas": {
+        "label": "Atlas profil cahaya",
+        "hint": "Atlas profil cahaya di atas gambar, dengan irisan dan angkanya; memerlukan lampu yang menyebut iesProfile"
+      },
+      "surface-cache-direct-stats": {
+        "label": "Statistik pembaruan langsung",
+        "hint": "Tabel pembaruan cahaya langsung cache permukaan (histogram ubin per kelompok prioritas, anggaran, halaman, dan ubin yang diterangi) di atas gambar; memerlukan adegan yang mesh-nya memiliki kartu"
+      },
+      "surface-cache-indirect-stats": {
+        "label": "Statistik pembaruan tidak langsung",
+        "hint": "Tabel pembaruan cahaya tidak langsung cache permukaan di atas gambar; memerlukan adegan yang mesh-nya memiliki kartu"
+      },
+      "surface-cache-direct-lighting-stats": {
+        "label": "Cahaya langsung",
+        "hint": "Lampu yang dikumpulkan oleh pembaruan langsung, ukuran atlas dan pembaruannya, metode dan jumlah penelusuran, serta kartu dan ubin yang diterangi, di atas gambar; memerlukan adegan yang mesh-nya memiliki kartu"
+      },
+      "surface-cache-scene-stats": {
+        "label": "Statistik adegan",
+        "hint": "Jumlah penempatan, kartu mesh, dan kartu cache permukaan di atas gambar; memerlukan adegan yang mesh-nya memiliki kartu"
+      },
+      "surface-cache-primitive-groups": {
+        "label": "Grup primitif",
+        "hint": "Kotak setiap penempatan yang memiliki kartu mesh, dalam putih; memerlukan adegan yang mesh-nya memiliki kartu"
+      },
+      "radiance-cache-stats": {
+        "label": "Statistik cache radiansi",
+        "hint": "Statistik pembaruan probe dunia di atas gambar (probe di atlas, belum terisi, sedang disegarkan, ditolak, dalam antrean, sel yang ditandai); memerlukan probe layar dengan cache radiansi"
+      },
+      "screen-probe-gather-debug": {
+        "label": "Jumlah probe layar",
+        "hint": "Jumlah probe layar, seragam dan adaptif, di atas gambar; memerlukan probe layar"
+      },
+      "screen-probe-placement": {
+        "label": "Penempatan probe",
+        "hint": "Tempat probe layar berada, sebuah quad di piksel masing-masing, di atas gambar; memerlukan probe layar"
+      },
+      "screen-probe-traces": {
+        "label": "Penelusuran probe",
+        "hint": "Sinar probe layar yang paling dekat dengan kursor, sebagai garis yang diwarnai menurut radiansinya, di atas gambar; memerlukan probe layar"
+      },
+      "reflection-traces": {
+        "label": "Penelusuran pantulan",
+        "hint": "Sinar pantulan piksel di bawah kursor (debugCursorX, debugCursorY): garis yang diwarnai menurut radiansi, tanda silang di ujungnya, jarak dan radiansi sebagai teks; memerlukan pantulan"
+      },
+      "radiance-cache-probes": {
+        "label": "Probe dunia",
+        "hint": "Sebuah bola di setiap probe dunia, diwarnai menurut cahaya yang dimuatnya, di atas gambar; memerlukan probe dunia"
+      },
+      "scene-visualization": {
+        "label": "Adegan cache",
+        "hint": "Adegan yang ditelusuri dari kamera, diterangi oleh apa yang dimuat cache permukaan di setiap titik tumbukan, di atas gambar; memerlukan cache permukaan"
+      },
+      "material-properties": {
+        "label": "Properti material",
+        "hint": "Material piksel di bawah kursor (debugCursorX, debugCursorY) sebagai tabel teks di atas gambar; memerlukan permukaan yang diterangi"
+      },
+      "screen-probe-tile-stats": {
+        "label": "Mode ubin",
+        "hint": "Ubin setiap mode integrasi probe layar di atas gambar, dengan legenda; memerlukan probe layar dengan klasifikasi ubin integrasi"
+      }
+    },
+    "needs": {
+      "sampledLights": "Aktifkan lampu tersampel dulu (Pengaturan › Perenderan › Bayangan).",
+      "hairStrands": "Aktifkan helai rambut dulu (Pengaturan › Perenderan › Efek).",
+      "volumeGrids": "Atur “Metode bayangan volume” ke 1 dulu (Pengaturan › Perenderan › Efek)."
+    }
+  },
+  "sceneViews": {
+    "free": "Perspektif",
+    "freeHint": "Tampilan yang sedang diterbangkan: satu-satunya yang berputar",
+    "pane": "{{view}} — tampilan {{number, number}}",
+    "paneHint": "Memilih apa yang ditunjukkan kuartal ini — perspektif, sumbu yang tidak berputar, atau kamera adegan",
+    "throughCameraHint": "Lihat melalui kamera ini; orbit kemudian memindahkan kamera itu sendiri",
+    "front": "Depan",
+    "back": "Belakang",
+    "left": "Kiri",
+    "right": "Kanan",
+    "top": "Atas",
+    "bottom": "Bawah",
+    "frontHint": "Lihat adegan dari depan, tanpa perspektif",
+    "backHint": "Lihat adegan dari belakang, tanpa perspektif",
+    "leftHint": "Lihat adegan dari kiri, tanpa perspektif",
+    "rightHint": "Lihat adegan dari kanan, tanpa perspektif",
+    "topHint": "Lihat adegan dari atas, tanpa perspektif",
+    "bottomHint": "Lihat adegan dari bawah, tanpa perspektif"
+  }
+}

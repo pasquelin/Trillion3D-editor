@@ -1,0 +1,17 @@
+{
+  "collection": {
+    "search": "Cari…",
+    "searchHint": "Memfilter koleksi menurut nama",
+    "sort": "Urutkan",
+    "gridView": "Ikon",
+    "listView": "Daftar",
+    "smaller": "Perkecil gambar mini",
+    "larger": "Perbesar gambar mini",
+    "loading": "Memuat…",
+    "noMatch": "Tidak ada hasil untuk filter ini.",
+    "more": "Lebih banyak filter",
+    "fewer": "Lebih sedikit filter",
+    "moreHint": "Menampilkan filter selebihnya dan opsi tampilan",
+    "fewerHint": "Melipat filter, untuk memberi ruang bagi koleksi"
+  }
+}

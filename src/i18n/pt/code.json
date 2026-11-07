@@ -1,0 +1,54 @@
+{
+  "code": {
+    "unavailable": "Não foi possível carregar o editor.",
+    "noProblems": "Nenhum problema",
+    "openProblem": "Abrir nesta linha",
+    "at": "linha {{line, number}}, coluna {{column, number}}",
+    "inputMap": {
+      "overwrite": "Os mapas “{{winner}}” e “{{loser}}” declaram ambos a ação {{action}}: “{{winner}}” prevalece ({{reason}}).",
+      "overwriteBuiltIn": "O mapa “{{map}}” e o mapa integrado “{{builtIn}}” declaram ambos a ação {{action}}: “{{winner}}” prevalece ({{reason}}).",
+      "higher": "prioridade maior",
+      "later": "prioridade igual, ordem do projeto",
+      "builtInLast": "prioridade igual, o mapa integrado vem depois dos do projeto",
+      "open": "Abrir “{{name}}” no editor de mapas de comandos"
+    },
+    "playerStart": {
+      "overNothing": "“{{name}}” não tem apoio: nenhum corpo físico sob este Início do jogador, então o personagem cairá até a altura de queda antes de reaparecer.",
+      "fix": "Dê um corpo físico ao chão sob ele (Detalhes › Física › Simulação: Fixo). Um clique seleciona “{{name}}”."
+    },
+    "mapCheck": {
+      "missingFile": "“{{name}}” cita {{path}}, que não está mais no projeto: o que ele espera dele faltará no jogo.",
+      "missingFileFix": "Coloque o arquivo de volta neste caminho, ou escolha outro nos Detalhes dele.",
+      "materialFile": "O material {{material}} de “{{name}}” cita {{path}}, que não está mais no projeto.",
+      "materialFileFix": "Abra o material para escolher outra imagem, ou coloque o arquivo de volta neste caminho.",
+      "modelEmpty": "O modelo “{{name}}” não tem fonte: ele não desenha nada.",
+      "modelNotManifest": "A fonte de “{{name}}”, {{path}}, não é um modelo compilado: ele não desenha nada.",
+      "modelFix": "Um ator de modelo cita o manifesto de um modelo compilado: posicione o modelo a partir do Navegador de conteúdo, ou exclua este ator.",
+      "noSound": "O som ambiente “{{name}}” não reproduz nada: nenhum som lhe é atribuído.",
+      "noSoundFix": "Escolha um som para ele nos Detalhes.",
+      "noEffect": "O efeito de partículas “{{name}}” não reproduz nada: nenhum sistema lhe foi atribuído.",
+      "noEffectFix": "Escolha um sistema de partículas para ele em Detalhes.",
+      "startsOverlap": "Os inícios do jogador “{{name}}” e “{{other}}” se sobrepõem: um deles é provavelmente uma cópia que ficou no lugar, e o jogo começa de um só.",
+      "startsOverlapFix": "Afaste-os, ou exclua o que está sobrando.",
+      "firstBody": "primeiro corpo",
+      "secondBody": "segundo corpo",
+      "constraintNone": "A restrição “{{name}}” não tem {{which}}: ela não segura nada.",
+      "constraintMissing": "O {{which}} da restrição “{{name}}” não está mais na cena: ela não segura nada.",
+      "constraintNoPhysics": "O {{which}} da restrição “{{name}}”, “{{body}}”, não é simulado: a junta não consegue segurá-lo.",
+      "constraintFix": "Escolha uma malha com física em Detalhes › Restrição, ou dê física ao corpo.",
+      "sceneFile": "A cena cita {{path}}, que não está mais no projeto ({{place}}).",
+      "sceneFileFix": "Um clique abre {{place}}, onde esse caminho é alterado.",
+      "select": "Um clique seleciona “{{name}}”.",
+      "selectBoth": "Um clique seleciona os dois."
+    },
+    "languages": {
+      "typescript": "TypeScript",
+      "javascript": "JavaScript",
+      "json": "JSON",
+      "markdown": "Markdown",
+      "css": "CSS",
+      "html": "HTML",
+      "plaintext": "Texto"
+    }
+  }
+}

@@ -1,0 +1,142 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { NEUTRAL_ADJUSTMENTS, type AdjustmentStack } from '@shared/domain/adjustments'
+import type { Engine } from '@/engine/loadEngine'
+import { createHungPanorama } from './hungPanorama'
+
+/** What the dome was asked, in order: the dome draws on the engine, and is tested in the app. */
+const dome = vi.hoisted(() => ({ log: [] as unknown[][] }))
+
+vi.mock('./skyDome', () => ({
+  createSkyDome: () => ({
+    mesh: {},
+    hang: (source: { path?: string } | null, stack: unknown) =>
+      dome.log.push(['hang', source?.path ?? null, stack]),
+    setAdjustments: (stack: unknown) => dome.log.push(['grade', stack]),
+    dispose: () => undefined,
+  }),
+}))
+
+vi.mock('./panoramaSource', () => ({
+  openPanorama: async (path: string) => ({
+    kind: 'picture',
+    path,
+    image: { width: 2, height: 1, pixels: new Float32Array(8).fill(1) },
+    release: () => undefined,
+  }),
+}))
+
+const A = 'Images/a.png'
+const B = 'Images/b.png'
+
+function setup(settleGrade = false) {
+  const reads = vi.fn(async (_path: string) => new Uint8Array())
+  const watchers: ((path: string) => void)[] = []
+  // `as`: the dome is mocked, so nothing here reaches the engine.
+  const hung = createHungPanorama({} as Engine, {
+    radius: 1,
+    maxWidth: 4,
+    read: reads,
+    onFrame: () => undefined,
+    onHung: () => undefined,
+    onLight: () => undefined,
+    onProblem: () => undefined,
+    watch: listen => {
+      watchers.push(listen)
+      return () => watchers.splice(watchers.indexOf(listen), 1)
+    },
+    settleGrade,
+  })
+  return { hung, reads, watchers }
+}
+
+const graded = (patch: Partial<AdjustmentStack>): AdjustmentStack => ({
+  ...NEUTRAL_ADJUSTMENTS,
+  ...patch,
+})
+
+describe('a file hung on a dome', () => {
+  beforeEach(() => {
+    dome.log.length = 0
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('reads its file again when it is written or its folder taken away, and no other', async () => {
+    const { hung, reads, watchers } = setup()
+    hung.load(A)
+    await hung.settled()
+    expect(reads).toHaveBeenCalledTimes(1)
+
+    watchers[0](B)
+    watchers[0]('Img')
+    expect(reads).toHaveBeenCalledTimes(1)
+    watchers[0](A)
+    await hung.settled()
+    watchers[0]('Images')
+    await hung.settled()
+    expect(reads).toHaveBeenCalledTimes(3)
+
+    hung.dispose()
+    expect(watchers).toEqual([])
+  })
+
+  it('regrades at once by default', async () => {
+    const { hung } = setup()
+    hung.load(A)
+    await hung.settled()
+    hung.grade(graded({ exposure: 1 }))
+    expect(dome.log.at(-1)).toEqual(['grade', graded({ exposure: 1 })])
+    hung.dispose()
+  })
+
+  it('turns at once and regrades once the hand settles, under settleGrade', async () => {
+    vi.useFakeTimers()
+    const { hung } = setup(true)
+    hung.load(A)
+    await hung.settled()
+    dome.log.length = 0
+
+    hung.grade(graded({ exposure: 1, rotationY: 0.5 }))
+    expect(dome.log).toEqual([['grade', graded({ rotationY: 0.5 })]])
+    vi.advanceTimersByTime(120)
+    expect(dome.log.at(-1)).toEqual(['grade', graded({ exposure: 1, rotationY: 0.5 })])
+    hung.dispose()
+  })
+
+  it('paints what lands under the grade asked for, not the one left waiting', async () => {
+    vi.useFakeTimers()
+    const { hung } = setup(true)
+    hung.load(A)
+    await hung.settled()
+    hung.grade(graded({ exposure: 2 }))
+    dome.log.length = 0
+
+    hung.load(B)
+    await hung.settled()
+    // Handed with the grade, not taken down first: the canvas the last picture held is kept.
+    expect(dome.log).toEqual([['hang', B, graded({ exposure: 2 })]])
+    hung.dispose()
+  })
+
+  it('regrades nothing on its way out while the next file is read', async () => {
+    vi.useFakeTimers()
+    const { hung, reads } = setup(true)
+    hung.load(A)
+    await hung.settled()
+    let arrive = (): void => {}
+    reads.mockImplementationOnce(
+      () => new Promise(resolve => (arrive = () => resolve(new Uint8Array()))),
+    )
+    // A drag's quiet still waiting as another file is asked for, with a grade of its own.
+    hung.grade(graded({ exposure: 1 }))
+    dome.log.length = 0
+    hung.load(B)
+    hung.grade(graded({ exposure: 2 }))
+
+    vi.advanceTimersByTime(1000)
+    expect(dome.log).toEqual([])
+    arrive()
+    await hung.settled()
+    expect(dome.log).toEqual([['hang', B, graded({ exposure: 2 })]])
+    hung.dispose()
+  })
+})

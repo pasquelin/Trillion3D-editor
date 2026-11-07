@@ -1,0 +1,518 @@
+{
+  "commands": {
+    "projectNew": {
+      "title": "新建项目",
+      "help": "打开项目的新建文档窗口：名称、起始模板及保存位置。项目是存放你所做一切的文件夹：场景、脚本、图像和模型。"
+    },
+    "projectOpen": {
+      "title": "打开项目",
+      "help": "选择这个浏览器中已保存的项目，替换当前项目打开。"
+    },
+    "projectOpenFolder": {
+      "title": "打开磁盘上的文件夹",
+      "help": "把磁盘上的一个文件夹作为项目打开：编辑器直接在其中读写。"
+    },
+    "projectImport": {
+      "title": "导入项目",
+      "help": "打开一个导出为 .zip 的项目，例如来自另一台电脑的项目。"
+    },
+    "projectExport": {
+      "title": "导出项目",
+      "help": "把整个项目打包成一个 .zip 文件，用于备份或在别处打开。"
+    },
+    "projectClose": {
+      "title": "关闭项目",
+      "help": "关闭当前项目，若场景有改动，会先询问是否保存。"
+    },
+    "levelNew": {
+      "title": "新建场景",
+      "help": "打开场景的新建文档窗口：名称、起始模板及其所在文件夹"
+    },
+    "levelSave": {
+      "title": "保存场景",
+      "help": "把打开的场景写入项目，并记录编辑器相机的位置。在保存之前，右上角会有一个圆点提示。"
+    },
+    "levelSaveAs": {
+      "title": "场景另存为",
+      "help": "以另一个名称写入场景并继续编辑：原文件保持上次保存时的样子。"
+    },
+    "assetsImport": {
+      "title": "导入文件",
+      "help": "把从磁盘上选取的图像、模型、声音或脚本添加到项目中。"
+    },
+    "scriptNew": {
+      "title": "新建脚本",
+      "help": "打开脚本的新建文档窗口：名称、起始行为及其所在文件夹"
+    },
+    "scriptCheck": {
+      "title": "检查脚本",
+      "help": "编译项目中的所有脚本，并在日志中说明哪里有问题，而不启动游戏。"
+    },
+    "gameExport": {
+      "title": "导出游戏",
+      "help": "把游戏构建为 HTML 和 JavaScript，可以直接发布到网上或在浏览器中打开。"
+    },
+    "layoutReset": {
+      "title": "重置布局",
+      "help": "把编辑器的面板放回它们最初的位置。"
+    },
+    "appSettings": {
+      "title": "设置",
+      "help": "打开设置窗口，也就是这一个：项目、渲染、编辑器、快捷键和鼠标。"
+    },
+    "appShortcuts": {
+      "title": "快捷键与鼠标",
+      "help": "打开设置中的这一页：每个动作的按键，以及 3D 视图的手势。"
+    },
+    "scenePlay": {
+      "title": "运行游戏",
+      "help": "在游戏窗口中运行场景，覆盖在视图之上。"
+    },
+    "sceneNavigate": {
+      "title": "导航",
+      "help": "像在游戏里一样穿行场景：鼠标控制视线，W A S D 前后左右移动，E 和 Q 上升下降。滚轮设定速度。Escape 键把鼠标交还。"
+    },
+    "sceneTranslate": {
+      "title": "移动",
+      "help": "拖动彩色箭头，把选中的对象从一个位置移到另一个位置——每个方向一根箭头。"
+    },
+    "sceneRotate": {
+      "title": "旋转",
+      "help": "拖动彩色圆环，让选中的对象绕自身转动——每个轴一个圆环。"
+    },
+    "sceneScale": {
+      "title": "缩放",
+      "help": "拖动控制柄，把选中的对象放大或缩小。"
+    },
+    "sceneFrame": {
+      "title": "框显选择内容",
+      "help": "把相机拉近到所选对象，使其充满视图。在迷失方向或对象很小的时候很有用。没有选中任何内容时，框显整个场景。"
+    },
+    "sceneSnap": {
+      "title": "吸附",
+      "help": "打开或关闭控制柄的吸附：移动、旋转和缩放随之按步长进行。"
+    },
+    "sceneSpace": {
+      "title": "局部坐标系",
+      "help": "让控制柄对齐对象自身的朝向，而不是世界的朝向。对于一个转过方向的对象，这正是让你把它“朝它的前方”移动而不是朝北移动的方式。"
+    },
+    "sceneGrid": {
+      "title": "栅格",
+      "help": "显示或隐藏地面栅格。"
+    },
+    "sceneStats": {
+      "title": "引擎统计",
+      "help": "显示或隐藏视图上方的引擎统计面板。"
+    },
+    "sceneViewFront": {
+      "title": "从正面观察",
+      "help": "把相机放在场景正前方，与轴对齐。判断轮廓时的参考视图。"
+    },
+    "sceneViewBack": {
+      "title": "从背面观察",
+      "help": "把相机放到场景后方，与轴线对齐。"
+    },
+    "sceneViewRight": {
+      "title": "从右侧观察",
+      "help": "把相机放到场景右侧，与轴线对齐。"
+    },
+    "sceneViewLeft": {
+      "title": "从左侧观察",
+      "help": "把相机放到场景左侧，与轴线对齐。"
+    },
+    "sceneViewTop": {
+      "title": "从上方观察",
+      "help": "把相机放在场景上方，垂直向下看。用来把对象摆放在地面上。"
+    },
+    "sceneViewBottom": {
+      "title": "从下方观察",
+      "help": "把相机放到场景下方，垂直朝上看。"
+    },
+    "sceneQuad": {
+      "title": "四视图",
+      "help": "把视口分成四块——顶视、正视和侧视围绕着当前操作的视图。每一块都能在指针下环绕；当前操作的那一块保留操纵器。"
+    },
+    "sceneGroup": {
+      "title": "编组",
+      "help": "把选中的对象归入同一个组。移动这个组会移动其中所有对象，⌘Z 可以撤销这次编组。"
+    },
+    "sceneRename": {
+      "title": "重命名",
+      "help": "在大纲视图中打开所选 Actor 的名称，以便直接改写，就像双击它一样。"
+    },
+    "sceneDuplicate": {
+      "title": "创建副本",
+      "help": "在完全相同的位置放一份所选内容的副本，然后选中它。"
+    },
+    "sceneDelete": {
+      "title": "删除",
+      "help": "从场景中移除所有选中的内容。什么都不会永久丢失：⌘Z 会把它找回来。"
+    },
+    "sceneSelectAll": {
+      "title": "全选",
+      "help": "选中场景中的所有 Actor。"
+    },
+    "sceneDeselect": {
+      "title": "取消选择",
+      "help": "清空选择：控制柄随之消失。"
+    },
+    "sceneFindInContentBrowser": {
+      "title": "在内容浏览器中查找",
+      "help": "在内容浏览器中显示所选 Actor 所用的文件：模型、材质、图像、声音、脚本。"
+    },
+    "sceneUndo": {
+      "title": "撤销",
+      "help": "撤销你在场景中的最后一步操作。"
+    },
+    "sceneRedo": {
+      "title": "重做",
+      "help": "重新执行你刚刚撤销的操作。撤销多了一次时很有用。"
+    },
+    "explorerOpen": {
+      "title": "打开",
+      "help": "打开所选文件：场景在视图中打开，脚本在代码编辑器中打开，图像在查看器中打开。"
+    },
+    "explorerRename": {
+      "title": "重命名",
+      "help": "就地重命名所选的文件或文件夹。"
+    },
+    "explorerDuplicate": {
+      "title": "创建副本",
+      "help": "在所选文件旁边各放一份副本。"
+    },
+    "explorerDelete": {
+      "title": "删除",
+      "help": "把所选文件移到项目的回收站，之后可以从那里找回。"
+    },
+    "explorerSelectAll": {
+      "title": "全选",
+      "help": "选中当前文件夹显示的所有内容。"
+    },
+    "sceneSelect": {
+      "title": "选择",
+      "help": "最基本的工具：在场景中点击一个对象即可选中它，而不对它做任何改动。它是两次操作之间总会回到的工具。"
+    },
+    "undo": {
+      "title": "撤销",
+      "help": "撤回你在本文档中做的最后一步。每个文档都有自己的撤销栈：撤销作用于当前标签页，不影响其他标签页。"
+    },
+    "redo": {
+      "title": "重做",
+      "help": "重新执行你刚刚撤销的操作。撤销多了一次时很有用。"
+    },
+    "canvasZoomIn": {
+      "title": "放大视图",
+      "help": "把视图放大一级，以可见范围的中心为基准。图像本身不受影响——变的只是观看的方式。"
+    },
+    "canvasZoomOut": {
+      "title": "缩小视图",
+      "help": "把视图缩小一级，重新看到整幅图像。"
+    },
+    "canvasZoomFit": {
+      "title": "适应窗口",
+      "help": "把整幅图像连同留白一起装进面板，并且绝不会放大到超过它的实际尺寸。"
+    },
+    "canvasZoomActual": {
+      "title": "实际尺寸",
+      "help": "一个图像像素对应一个屏幕像素：只有在这个比例下才能判断锐度。"
+    },
+    "appNew": {
+      "title": "新建…",
+      "help": "在任何界面上打开用于新建项目或文档的窗口"
+    },
+    "guiNew": {
+      "title": "新建界面",
+      "help": "打开界面的新建文档窗口：名称、起始模板及其所在文件夹"
+    },
+    "inputMapNew": {
+      "title": "新建输入映射",
+      "help": "从一个标准起点创建输入映射"
+    },
+    "animationGraphNew": {
+      "title": "新建动画图",
+      "help": "打开动画图的新建文档窗口：名称、起点及其所在文件夹"
+    },
+    "landscapeBrushBigger": {
+      "title": "增大画笔",
+      "help": "每次按下，地形画笔增大 5%。"
+    },
+    "landscapeBrushSmaller": {
+      "title": "减小画笔",
+      "help": "每次按下，地形画笔缩小 5%。"
+    },
+    "landscapeStrengthUp": {
+      "title": "增加强度",
+      "help": "每次按下，增强地形画笔。"
+    },
+    "landscapeStrengthDown": {
+      "title": "降低强度",
+      "help": "每次按下，减弱地形画笔。"
+    },
+    "landscapeFalloffUp": {
+      "title": "柔化边缘",
+      "help": "扩大地形画笔中向边缘渐隐的部分"
+    },
+    "landscapeFalloffDown": {
+      "title": "硬化边缘",
+      "help": "缩小地形画笔中向边缘渐隐的部分"
+    },
+    "levelSequenceNew": {
+      "title": "新建序列",
+      "help": "打开“新建文档”窗口并指定序列：其名称、模板和文件夹"
+    },
+    "sequencerAddKey": {
+      "title": "添加关键帧",
+      "help": "在播放头处为所选 Actor 添加变换关键帧。"
+    },
+    "sequencerPlay": {
+      "title": "播放或暂停",
+      "help": "在 3D 视图中播放序列，或在当前位置将其停止"
+    },
+    "sequencerToStart": {
+      "title": "跳到开头",
+      "help": "将播放头移至播放范围的开头"
+    },
+    "sequencerToEnd": {
+      "title": "跳到结尾",
+      "help": "将播放头移至播放范围的末尾"
+    },
+    "sequencerPreviousFrame": {
+      "title": "上一帧",
+      "help": "将播放头后退一帧"
+    },
+    "sequencerNextFrame": {
+      "title": "下一帧",
+      "help": "将播放头前进一帧"
+    },
+    "sequencerPreviousKey": {
+      "title": "上一个关键帧",
+      "help": "将播放头移至前一个关键帧"
+    },
+    "sequencerNextKey": {
+      "title": "下一个关键帧",
+      "help": "将播放头移至后一个关键帧"
+    },
+    "sequencerRangeStart": {
+      "title": "此处设为范围起点",
+      "help": "使播放范围从播放头处开始"
+    },
+    "sequencerRangeEnd": {
+      "title": "此处设为范围终点",
+      "help": "使播放范围在播放头处结束"
+    },
+    "sequencerDelete": {
+      "title": "删除",
+      "help": "从序列中移除所选内容：关键帧、摄像机剪切、事件、声音、子序列"
+    },
+    "sequencerKeyAuto": {
+      "title": "曲线关键帧，自动切线",
+      "help": "将所选关键帧改为曲线，其斜率由编辑器设定，且从不超出"
+    },
+    "sequencerKeyUser": {
+      "title": "曲线关键帧，用户切线",
+      "help": "将所选关键帧改为只有一个斜率的曲线，该斜率可自行设定"
+    },
+    "sequencerKeyBreak": {
+      "title": "曲线关键帧，断开切线",
+      "help": "将所选关键帧改为具有两个斜率（到达与离开）的曲线"
+    },
+    "sequencerKeyLinear": {
+      "title": "线性关键帧",
+      "help": "从一个关键帧沿直线到达下一个关键帧"
+    },
+    "sequencerKeyConstant": {
+      "title": "恒定关键帧",
+      "help": "在下一个关键帧之前保持数值，然后跳变"
+    },
+    "foliageTypeNew": {
+      "title": "新建植被类型",
+      "help": "打开“新建文档”窗口并指定植被类型：其名称、起始模板和文件夹"
+    },
+    "particleSystemNew": {
+      "title": "新建粒子系统",
+      "help": "打开新建文档窗口，用于设置粒子系统的名称、起始模板和文件夹"
+    },
+    "dataTableNew": {
+      "title": "新建数据表",
+      "help": "打开“新建文档”窗口，用于数据表：设置其名称、初始模板和文件夹"
+    },
+    "materialNew": {
+      "title": "新建材质",
+      "help": "打开新建文档窗口，用于设置材质的名称、起始模板和文件夹"
+    },
+    "sceneIsolate": {
+      "title": "隔离选择内容",
+      "help": "在你处理选中对象期间，屏幕上只留下这些对象。什么都不会被修改：再按一次会把场景原样还回来，包括你自己隐藏过的对象。"
+    },
+    "sceneHide": {
+      "title": "隐藏选择内容",
+      "help": "把选中的对象从显示中移除，而不改动文档。“全部显示”会让它们回来。"
+    },
+    "sceneShowAll": {
+      "title": "全部显示",
+      "help": "撤销从视口中所做的隐藏与隔离。文档本身声明为隐藏的对象仍然保持隐藏。"
+    },
+    "sceneDisplay": {
+      "title": "显示模式",
+      "help": "循环切换视口绘制的内容：表面、仅其边线，或两者同时。按钮的菜单可以直接选择其中一种。"
+    },
+    "sceneCopy": {
+      "title": "复制",
+      "help": "保留选中的内容以便粘贴，可以粘贴在这里，也可以粘贴到另一个场景。这是工作室自己的剪贴板：它不会动系统的剪贴板。"
+    },
+    "sceneCut": {
+      "title": "剪切",
+      "help": "保留选中的内容，并把它从场景中移除。⌘Z 会把它找回来。"
+    },
+    "scenePaste": {
+      "title": "粘贴",
+      "help": "把复制的内容放入当前场景，并将其选中。粘贴两次会得到两份互相独立的副本。"
+    },
+    "sceneUngroup": {
+      "title": "取消编组",
+      "help": "将所选组中的 Actor 移出，保持原位不动，然后删除已清空的组。"
+    },
+    "sceneAttach": {
+      "title": "附加到最后选中的 Actor",
+      "help": "将所选 Actor 挂到最后选中的那个之下：移动它时，它们会跟着一起移动。这与在大纲视图中把它们拖到其所在行上相同，只是改用键盘操作。"
+    },
+    "sceneSnapToFloor": {
+      "title": "吸附到地面",
+      "help": "让每个所选 Actor 垂直下落，直到落在其下方的物体上：地面、地形或其他对象。下方没有任何东西的 Actor 保持不动。"
+    },
+    "sceneSelectChildren": {
+      "title": "选择子级",
+      "help": "将选择替换为直接挂在其下的内容，只向下一层。便于在不选中组本身的情况下选取组的内容。"
+    },
+    "sceneSelectDescendants": {
+      "title": "选择所有子级",
+      "help": "将选择替换为挂在其下的全部内容，所有层级都包括在内。"
+    },
+    "sceneSelectSameKind": {
+      "title": "选择全部同类",
+      "help": "选中场景中与所选 Actor 同类的全部 Actor：网格取相同形状，灯光取相同类型。"
+    },
+    "sceneGameView": {
+      "title": "游戏视图",
+      "help": "以游戏中的样子显示场景：不显示栅格、灯光和相机的图标、体积、轮廓和操纵器。再次调用即恢复这些辅助元素。"
+    },
+    "sceneImmersive": {
+      "title": "沉浸视图",
+      "help": "将视口扩展到整个窗口，它的两个工具栏随之一起展开：面板和菜单栏都位于其下方。再次调用即恢复布局。"
+    },
+    "sceneBookmarkSet": {
+      "help": "在该数字下记录相机的位置及其注视的方向，取代该数字原先记录的内容。书签随场景一起保存，⌘Z 可将其撤销。"
+    },
+    "sceneBookmarkJump": {
+      "help": "将相机带回此书签记录的位置。场景中此数字下没有书签时，该命令置灰。"
+    },
+    "sceneBookmarkSet0": {
+      "title": "设置书签 0"
+    },
+    "sceneBookmarkJump0": {
+      "title": "跳转到书签 0"
+    },
+    "sceneBookmarkSet1": {
+      "title": "设置书签 1"
+    },
+    "sceneBookmarkJump1": {
+      "title": "跳转到书签 1"
+    },
+    "sceneBookmarkSet2": {
+      "title": "设置书签 2"
+    },
+    "sceneBookmarkJump2": {
+      "title": "跳转到书签 2"
+    },
+    "sceneBookmarkSet3": {
+      "title": "设置书签 3"
+    },
+    "sceneBookmarkJump3": {
+      "title": "跳转到书签 3"
+    },
+    "sceneBookmarkSet4": {
+      "title": "设置书签 4"
+    },
+    "sceneBookmarkJump4": {
+      "title": "跳转到书签 4"
+    },
+    "sceneBookmarkSet5": {
+      "title": "设置书签 5"
+    },
+    "sceneBookmarkJump5": {
+      "title": "跳转到书签 5"
+    },
+    "sceneBookmarkSet6": {
+      "title": "设置书签 6"
+    },
+    "sceneBookmarkJump6": {
+      "title": "跳转到书签 6"
+    },
+    "sceneBookmarkSet7": {
+      "title": "设置书签 7"
+    },
+    "sceneBookmarkJump7": {
+      "title": "跳转到书签 7"
+    },
+    "sceneBookmarkSet8": {
+      "title": "设置书签 8"
+    },
+    "sceneBookmarkJump8": {
+      "title": "跳转到书签 8"
+    },
+    "sceneBookmarkSet9": {
+      "title": "设置书签 9"
+    },
+    "sceneBookmarkJump9": {
+      "title": "跳转到书签 9"
+    },
+    "sceneFrameFollow": {
+      "title": "跟随选择内容",
+      "help": "框显选择内容并把它保持在视图中：它移动到哪里，相机就跟到哪里，角度和距离维持不变。再次调用则松开。"
+    },
+    "sceneProjection": {
+      "title": "投影",
+      "help": "在透视投影与正交投影之间切换：前者中的纵深线会汇聚，后者中的平行线保持平行。正是后者让人可以用眼睛判断对齐。"
+    },
+    "sceneMaximize": {
+      "title": "最大化视口",
+      "help": "收起文档周围的所有面板，为视口腾出空间；顶栏、侧栏和状态栏保留。再次调用时，面板恢复原样。"
+    },
+    "scenePilot": {
+      "title": "驾驶 Actor",
+      "help": "相机占据所选 Actor 的位置，并朝它所看的方向；此后飞行或旋转视图都会带着它一起移动，便于凭目视瞄准相机或灯光。再次调用则退出驾驶。整段飞行可一次撤销。"
+    },
+    "sceneSnapToView": {
+      "title": "移至相机",
+      "help": "将所选 Actor 移到视图相机所在的位置，并朝向与相机一致。便于把相机或灯光对准所见的画面。"
+    },
+    "sceneLockMovement": {
+      "title": "锁定移动",
+      "help": "锁定所选 Actor 的全部锁：手柄和细节面板都不再能移动它们。再次调用则解开。与其他锁一样，此锁仅在本次会话期间有效。"
+    },
+    "skyboxNew": {
+      "title": "新建天空",
+      "help": "打开“新建文档”窗口，用于天空：设置其名称和文件夹"
+    },
+    "skyboxView": {
+      "title": "切换视图",
+      "help": "在观看天空的四种方式之间循环切换：沉浸、全景、十字展开、六面。"
+    },
+    "skyboxProbes": {
+      "title": "光照探针",
+      "help": "显示或隐藏参照球。评判一片天空要看它照亮了什么，而不是看它本身的图像。"
+    }
+  },
+  "keys": {
+    "Space": "空格",
+    "Enter": "回车",
+    "Escape": "Esc",
+    "Delete": "Delete",
+    "Backspace": "退格",
+    "Tab": "Tab",
+    "Home": "Home",
+    "End": "End",
+    "PageUp": "Page Up",
+    "PageDown": "Page Down"
+  }
+}

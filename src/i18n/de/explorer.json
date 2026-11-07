@@ -1,0 +1,33 @@
+{
+  "explorer": {
+    "rename": "Umbenennen",
+    "trash": "In den Papierkorb verschieben",
+    "noProject": "Kein Projekt geöffnet. Legen Sie eines an oder öffnen Sie eines, um seine Dokumente zu sehen.",
+    "empty": "Dieser Projektordner konnte nicht gelesen werden.",
+    "open": "Geöffnet",
+    "renameHint": "Ändert den Namen, am Bildschirm wie auf der Festplatte — es ist derselbe",
+    "newFolder": "Neuer Ordner",
+    "newFolderHint": "Erstellt einen leeren Ordner im angezeigten Ordner",
+    "newFolderName": "Ordner",
+    "duplicate": "Duplizieren",
+    "duplicateHint": "Legt eine Kopie neben das Original, unter einem freien Namen",
+    "trashConfirm": "In den Papierkorb verschieben",
+    "noMatch": "Keine Datei dieses Projekts trägt diesen Namen.",
+    "emptyFolder": "Dieser Ordner enthält nichts.",
+    "crumbs": "Angezeigter Ordner",
+    "projectFolder": "Projekt",
+    "crumbHint": "Geht zu diesem Ordner zurück",
+    "back": "Zurück",
+    "backHint": "Kehrt zum unmittelbar zuvor angezeigten Ordner zurück",
+    "forward": "Vorwärts",
+    "forwardHint": "Kehrt zu dem Ordner zurück, den die Schaltfläche Zurück verlassen hat",
+    "up": "Übergeordneter Ordner",
+    "upHint": "Geht im Projekt eine Stufe nach oben",
+    "fileInfo": "Dateiinformationen",
+    "fileInfoHint": "Öffnet ein Fenster, das alles sagt, was das Studio über diesen Eintrag weiß",
+    "sort": {
+      "name": "Name: A bis Z",
+      "nameDesc": "Name: Z bis A"
+    }
+  }
+}

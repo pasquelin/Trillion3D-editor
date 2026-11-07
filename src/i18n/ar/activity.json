@@ -1,0 +1,61 @@
+{
+  "activity": {
+    "all": "الكل",
+    "allHint": "يزيل هذه التصفية: يعرض السجل كل شيء من جديد",
+    "clearFilters": "عرض الكل",
+    "dismiss": "إخفاء",
+    "failures_zero": "{{count, number}} إخفاقات",
+    "failures_one": "{{count, number}} إخفاق",
+    "failures_two": "{{count, number}} إخفاقان",
+    "failures_few": "{{count, number}} إخفاقات",
+    "failures_many": "{{count, number}} إخفاقًا",
+    "failures_other": "{{count, number}} من الإخفاقات",
+    "filterHint": "لا يعرض إلا الإدخالات من هذا النوع — ويمكن تحديد عدة أنواع معًا",
+    "filters": {
+      "levels": "مستوى",
+      "topics": "موضوع",
+      "summary": "{{facet}}: {{choice}}",
+      "hint": "يختار القيم المراد الإبقاء عليها — وعدم تحديد أي منها يُبقيها كلها"
+    },
+    "notPlacedFiles_zero": "لم توضع «{{names}}»: هذا السطح لا يقبل هذه الأنواع من الملفات",
+    "notPlacedFiles_one": "لم يوضع «{{names}}»: هذا السطح لا يقبل هذا النوع من الملفات",
+    "notPlacedFiles_two": "لم توضع «{{names}}»: هذا السطح لا يقبل هذه الأنواع من الملفات",
+    "notPlacedFiles_few": "لم توضع «{{names}}»: هذا السطح لا يقبل هذه الأنواع من الملفات",
+    "notPlacedFiles_many": "لم توضع «{{names}}»: هذا السطح لا يقبل هذه الأنواع من الملفات",
+    "notPlacedFiles_other": "لم توضع «{{names}}»: هذا السطح لا يقبل هذه الأنواع من الملفات",
+    "levels": {
+      "info": "معلومات",
+      "warn": "تحذير",
+      "error": "إخفاق"
+    },
+    "noMatch": "لا شيء يطابق هذه التصفية.",
+    "none": "لا شيء يُذكر.",
+    "open": "إظهار سجل النشاط",
+    "openHint": "يفتح سجل النشاط — ويضع علامة مقروء على كل ما فيه",
+    "topics": {
+      "generation": "التوليد",
+      "import": "استيراد",
+      "library": "مكتبة",
+      "document": "مستند",
+      "project": "مشروع",
+      "shell": "واجهة",
+      "assistant": "المساعد",
+      "game": "لعبة"
+    },
+    "searchHint": "لا تعرض إلا الأسطر التي تحتوي على هذا النص",
+    "clear": "مسح السجل",
+    "clearHint": "يمسح كل الأسطر من سجل المخرجات؛ وتبقى المرشّحات كما هي",
+    "openPanel": "فتح سجل المخرجات",
+    "openPanelHint": "يعرض السجل في لوحته، حيث تُقرأ كل سطر كاملًا ويمكن البحث فيه",
+    "dismissHint": "يزيل هذا التنبيه؛ ويبقى السطر في سجل المخرجات",
+    "generated_zero": "تم توليد {{count, number}} أصول",
+    "generated_one": "تم توليد {{count, number}} أصل",
+    "generated_two": "تم توليد {{count, number}} أصلين",
+    "generated_few": "تم توليد {{count, number}} أصول",
+    "generated_many": "تم توليد {{count, number}} أصلًا",
+    "generated_other": "تم توليد {{count, number}} من الأصول",
+    "jobCancelled": "تم إلغاء التوليد «{{name}}»",
+    "jobFailed": "أخفق التوليد «{{name}}»",
+    "jobWaitsForProject": "انتهت «{{label}}». نتيجتها في انتظارك داخل مشروع {{project}}: أعد فتحه خلال سبعة أيام لاستلامها."
+  }
+}

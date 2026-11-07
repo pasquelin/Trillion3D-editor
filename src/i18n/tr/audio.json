@@ -1,0 +1,29 @@
+{
+  "audio": {
+    "fileRole": "Düzenlediğiniz proje sesi: “Uygula”ya basılana kadar hiçbir şey yazılmaz.",
+    "unreadable": "Bu dosyanın kodu çözülemedi.",
+    "copyName": "{{name}} (düzenlendi)",
+    "selection": "Seçim {{from}} – {{to}}",
+    "noSelection": "Seçmek için dalga biçimi üzerinde sürükleyin",
+    "savedBeside": "{{source}} üzerine yazılamaz: rötuşları {{path}} konumuna kaydedildi. {{source}} dosyasını oynatan her şey, dışa aktarılan oyun dahil, hâlâ özgün dosyayı oynatır."
+  },
+  "audioTools": {
+    "crop": "Kırp",
+    "cropHint": "Sesi seçime kadar daraltır",
+    "fadeIn": "Giriş solması",
+    "fadeInHint": "Seçim boyunca sessizlikten yükselir",
+    "fadeOut": "Çıkış solması",
+    "fadeOutHint": "Seçim boyunca sessizliğe iner",
+    "normalize": "Normalleştir",
+    "normalizeHint": "Seviyeyi −14 LUFS’a getirir",
+    "trimSilence": "Sessizlikleri buda",
+    "trimSilenceHint": "Sesi sessiz olmayan kısma daraltır",
+    "compare": "A/B",
+    "compareHint": "Hiçbir şeyi geri almadan kaynağı dinletir",
+    "apply": "Uygula",
+    "applyHint": "Düzenlenmiş sesi kendi dosyasının üzerine yazar; düzenlemeler ve geçmişleri silinir, bu işlem geri alınamaz",
+    "applyCompressedHint": "Sıkıştırılmış bir dosya (MP3, OGG, M4A, FLAC) üzerine yazılamaz: “Yeni olarak kaydet” kullanın",
+    "saveAs": "Yeni olarak kaydet",
+    "saveAsHint": "Kaynağa dokunmadan seslerin klasörüne bir kopya yazar"
+  }
+}

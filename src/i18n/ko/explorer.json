@@ -1,0 +1,33 @@
+{
+  "explorer": {
+    "rename": "이름 바꾸기",
+    "trash": "휴지통으로 이동",
+    "noProject": "열린 프로젝트가 없습니다. 문서를 보려면 프로젝트를 만들거나 여세요.",
+    "empty": "이 프로젝트 폴더를 읽을 수 없습니다.",
+    "open": "열림",
+    "renameHint": "화면과 디스크의 이름을 함께 바꿉니다 — 둘은 같은 이름입니다",
+    "newFolder": "새 폴더",
+    "newFolderHint": "화면에 보이는 폴더 안에 빈 폴더를 만듭니다",
+    "newFolderName": "폴더",
+    "duplicate": "복제",
+    "duplicateHint": "쓰이지 않는 이름으로 원본 옆에 사본을 놓습니다",
+    "trashConfirm": "휴지통으로 이동",
+    "noMatch": "이 프로젝트에 그런 이름의 파일이 없습니다.",
+    "emptyFolder": "이 폴더에는 아무것도 없습니다.",
+    "crumbs": "표시된 폴더",
+    "projectFolder": "프로젝트",
+    "crumbHint": "이 폴더로 거슬러 올라갑니다",
+    "back": "뒤로",
+    "backHint": "바로 전에 표시된 폴더로 돌아갑니다",
+    "forward": "앞으로",
+    "forwardHint": "뒤로 버튼으로 떠난 폴더로 돌아갑니다",
+    "up": "상위 폴더",
+    "upHint": "프로젝트에서 한 단계 위로 올라갑니다",
+    "fileInfo": "파일 정보",
+    "fileInfoHint": "스튜디오가 이 항목에 대해 아는 모든 것을 알려 주는 창을 엽니다",
+    "sort": {
+      "name": "이름: A에서 Z로",
+      "nameDesc": "이름: Z에서 A로"
+    }
+  }
+}

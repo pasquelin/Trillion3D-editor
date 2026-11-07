@@ -1,0 +1,84 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "Batalkan",
+    "nameFirst": "Tulis dulu sebuah nama.",
+    "save": "Simpan",
+    "delete": "Hapus",
+    "close": "Tutup",
+    "loading": "Memuat…",
+    "unsaved": "Perubahan belum disimpan",
+    "search": "Cari…",
+    "noProject": "Tidak ada proyek yang terbuka",
+    "noLevel": "Tidak ada adegan yang terbuka",
+    "openSceneHint": "Adegan yang terbuka: {{path}}. Titik oranye setelah namanya menandakan ada perubahan yang belum disimpan.",
+    "copied": "Disalin",
+    "fullscreen": "Layar penuh",
+    "fullscreenHint": "Menampilkan editor di seluruh layar, tanpa bilah browser. Untuk keluar: tombol ini, atau tahan tombol Esc.",
+    "exitFullscreen": "Keluar dari layar penuh",
+    "exitFullscreenHint": "Mengembalikan bilah dan tab ke browser.",
+    "needs": {
+      "openProject": "Buka dulu sebuah proyek.",
+      "openScene": "Buka dulu sebuah adegan.",
+      "selectActor": "Pilih dulu sebuah aktor."
+    }
+  },
+  "status": {
+    "actors": "{{count}} aktor · {{selected}} dipilih",
+    "bridge": {
+      "off": "AI tidak terhubung",
+      "connecting": "Menghubungkan ke jembatan MCP…",
+      "connected": "AI terhubung"
+    },
+    "bridgeOpen": "Status koneksi AI",
+    "bridgeOpenHint": "Menampilkan status jembatan MCP dan aksi terakhir AI",
+    "bridgeLooking": "Mencari jembatan MCP di komputer ini…",
+    "lastAction": "Aksi AI terakhir: {{action}}, {{when}}",
+    "noAction": "AI belum melakukan apa pun di tab ini."
+  },
+  "help": {
+    "about": {
+      "title": "Tentang",
+      "body": "Trillion3D Editor: editor game lengkap, di browser, di atas mesin WebGPU Trillion3D. Dirancang untuk dikendalikan oleh AI melalui MCP."
+    },
+    "mcp": {
+      "intro": "Setiap fitur editor adalah tindakan yang dapat dipanggil AI. Jembatan lokal menghubungkan editor ke klien MCP (Claude Code, Claude Desktop, Cursor…).",
+      "step1": "Jalankan jembatan: pnpm bridge (di folder proyek).",
+      "step2": "Biarkan tab ini terbuka: tab ini terhubung sendiri ke jembatan.",
+      "step3": "Tambahkan server ke klien MCP Anda, misalnya untuk Claude Code:",
+      "siteCopy": "Salin perintah ini: perintah ini memuat alamat situs ini, satu-satunya halaman yang akan diizinkan masuk oleh jembatan.",
+      "sitePaste": "Tempelkan sekali di terminal. Claude Code lalu tahu cara memulai jembatan di komputer Anda; Anda tidak perlu melakukannya lagi.",
+      "siteConnect": "Aktifkan “Hubungkan Claude” di bawah: tab ini terhubung ke jembatan, dan Claude bertindak di editor.",
+      "connect": "Hubungkan Claude",
+      "connectHelp": "Mencari jembatan di komputer Anda, agar Claude yang terpasang di sana mengendalikan tab ini. Semuanya tetap di komputer Anda: situs ini tidak menerima apa pun. Jika nonaktif, halaman tidak mencari apa pun.",
+      "count": "{{count}} tindakan tersedia."
+    }
+  },
+  "errors": {
+    "panelCrashed": "Panel ini mengalami kesalahan.",
+    "windowCrashed": "Editor mengalami kesalahan.",
+    "missingCredentials": "Tidak ada kredensial yang tersimpan.",
+    "invalidCredentials": "Kunci atau rahasia API tidak valid.",
+    "forbidden": "Kunci API ini tidak memiliki izin yang diperlukan.",
+    "planRestricted": "Model ini tidak termasuk dalam paket langganan Anda.",
+    "linkExpired": "Tautan unduhan ditolak: sudah kedaluwarsa. Coba lagi, dan tautan baru akan diminta.",
+    "notFound": "Sumber daya tidak ditemukan.",
+    "rateLimited": "Layanan menolak: terlalu banyak permintaan dengan kunci ini. Tunggu satu menit, lalu coba lagi.",
+    "server": "Layanan pembuatan tidak tersedia untuk sementara.",
+    "network": "Koneksi terputus. Periksa jaringan lalu coba lagi.",
+    "rejected": "Pembuatan gagal.",
+    "storage": "Hasil tidak dapat disimpan ke disk.",
+    "unexpected": "Terjadi kesalahan yang tidak terduga.",
+    "invalidValue": "Nilai tidak valid."
+  },
+  "a11y": {
+    "namedValue": "{{value}} — {{name}}"
+  },
+  "units": {
+    "byte": "B",
+    "kibibyte": "KiB",
+    "mebibyte": "MiB",
+    "gibibyte": "GiB",
+    "creative": "{{units}} CU"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "project": {
+    "browserTitle": "프로젝트",
+    "defaultName": "내 게임",
+    "storage": "저장 위치",
+    "storageOpfs": "브라우저에",
+    "storageOpfsHint": "빠르고 권한을 묻지 않습니다. 밖으로 꺼내려면 .zip으로 내보내세요.",
+    "storageFolder": "디스크의 폴더에",
+    "storageFolderHint": "파일이 디스크에 남습니다 (Chrome 및 Edge).",
+    "opened": "{{when}} 열림",
+    "inBrowser": "브라우저",
+    "onDisk": "디스크",
+    "deleteTitle": "“{{name}}” 프로젝트를 삭제할까요?",
+    "deleteBrowser": "브라우저에 있는 파일이 영구히 지워집니다.",
+    "levelName": "씬 이름",
+    "saveAsTitle": "다른 이름으로 씬 저장",
+    "open": "프로젝트 열기",
+    "openHint": "이미 만들어진 프로젝트 폴더를 그 내용과 함께 엽니다",
+    "create": "새 프로젝트",
+    "none": "열린 프로젝트 없음",
+    "switch": "프로젝트: {{name}}",
+    "switchHint": "이 컴퓨터의 다른 프로젝트를 열거나 새로 만듭니다",
+    "useHint": "열린 프로젝트를 닫고 그 자리에 이 프로젝트를 엽니다",
+    "currentHint": "이 프로젝트는 이미 열려 있습니다",
+    "close": "프로젝트 닫기",
+    "closeHint": "모든 탭을 닫고 스튜디오를 홈 화면으로 되돌립니다. 폴더는 그 자리에 남고, 프로젝트는 목록에 남습니다",
+    "newHint": "새 프로젝트 양식을 엽니다: 이름, 시작 템플릿, 저장할 위치",
+    "deleteHint": "이 프로젝트와 모든 파일을 브라우저에서 삭제합니다. 먼저 확인을 묻습니다",
+    "manage": "프로젝트 관리…",
+    "manageHint": "프로젝트 목록을 엽니다. 프로젝트를 열거나, 이름을 바꾸거나, 목록에서 제거하거나, 삭제할 수 있습니다.",
+    "log": {
+      "migrated": "프로젝트 {{name}}은(는) 이제 AI Desktop Studio의 레이아웃을 따릅니다: 폴더는 루트에, 씬은 .scene.json 형식으로. 이동한 파일: {{moved}}; 업데이트된 문서: {{rewritten}}.",
+      "movesFinished": "프로젝트 {{name}}: 중단된 세션이 끝내지 못한 파일 이동이 완료되었습니다(항목: {{count}}).",
+      "movesStuck": "중단된 이동의 파일 {{count}}개가 원래 자리에 남아 있습니다. 아무것도 잃지 않았습니다. {{error}}",
+      "migrationStuck": "이전 레이아웃의 파일 {{count}}개가 원래 자리에 남아 있습니다. 아무것도 잃지 않았습니다. 다음에 프로젝트를 열 때 다시 시도합니다. {{error}}",
+      "foldersLaid": "프로젝트 {{name}}: 파일 종류마다 이제 폴더가 생겼습니다. 추가된 폴더: {{folders}}.",
+      "sequencesMoved": "프로젝트 {{name}}: 시퀀스가 Video에서 Sequences로 옮겨졌습니다 (이동된 파일: {{count}}; 갱신된 문서: {{rewritten}}).",
+      "videoKept": "{{folder}} 폴더에는 시퀀스가 아닌 다른 파일도 들어 있어서 그대로 두며, 그 안의 시퀀스도 함께 남습니다. 다른 파일과 함께 정리하려면 Sequences로 끌어다 놓으세요.",
+      "foldersStuck": "프로젝트의 폴더를 모두 만들지 못했습니다. 각 폴더는 첫 파일과 함께 만들어집니다. {{error}}"
+    },
+    "storageFolderRefused": "이 브라우저는 폴더를 열 수 없습니다(Chrome 또는 Edge)."
+  },
+  "home": {
+    "projects": {
+      "none": "첫 프로젝트 만들기",
+      "rowHint": "{{path}} — {{when}} 열림",
+      "openedAt": "{{when}} 열림",
+      "actions": "프로젝트 동작",
+      "actionsHint": "이 프로젝트를 열거나, 이름을 바꾸거나, 목록에서 제거하거나 삭제합니다.",
+      "open": "열기",
+      "forget": "목록에서 제거",
+      "forgetHint": "폴더와 그 안의 내용은 그대로 둔 채 프로젝트를 이 목록에서 제거합니다",
+      "forgetBrowserHint": "브라우저에 보관된 프로젝트는 다시 찾을 폴더가 없습니다. 목록에서 제거하면 영영 잃게 됩니다. 대신 삭제하세요",
+      "deleteFolderHint": "이 프로젝트는 디스크의 폴더입니다. 편집기는 폴더를 절대 지우지 않습니다. 목록에서 제거한 뒤 폴더는 직접 삭제하세요",
+      "rename": "이름 바꾸기",
+      "renameHint": "디스크의 폴더는 그 자리에 둔 채 프로젝트 이름을 바꾸기"
+    }
+  }
+}

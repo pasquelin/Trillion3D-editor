@@ -1,0 +1,29 @@
+{
+  "audio": {
+    "fileRole": "Der Projektton, den Sie bearbeiten: Vor „Anwenden“ wird nichts geschrieben",
+    "unreadable": "Diese Datei konnte nicht dekodiert werden.",
+    "copyName": "{{name}} (bearbeitet)",
+    "selection": "Auswahl {{from}} – {{to}}",
+    "noSelection": "Ziehen Sie über die Wellenform, um auszuwählen",
+    "savedBeside": "{{source}} kann nicht zurückgeschrieben werden: Ihre Bearbeitungen wurden als {{path}} gespeichert. Was {{source}} abspielt, das exportierte Spiel eingeschlossen, spielt weiterhin das Original."
+  },
+  "audioTools": {
+    "crop": "Zuschneiden",
+    "cropHint": "Kürzt den Ton auf die Auswahl",
+    "fadeIn": "Einblenden",
+    "fadeInHint": "Steigt über die Auswahl aus der Stille auf",
+    "fadeOut": "Ausblenden",
+    "fadeOutHint": "Fällt über die Auswahl in die Stille ab",
+    "normalize": "Normalisieren",
+    "normalizeHint": "Bringt den Pegel auf −14 LUFS",
+    "trimSilence": "Stille trimmen",
+    "trimSilenceHint": "Zieht den Ton auf das zusammen, was nicht Stille ist",
+    "compare": "A/B",
+    "compareHint": "Hört die Quelle, ohne etwas rückgängig zu machen",
+    "apply": "Anwenden",
+    "applyHint": "Schreibt den bearbeiteten Ton über seine eigene Datei; die Bearbeitungen und ihr Verlauf werden gelöscht, und das lässt sich nicht rückgängig machen",
+    "applyCompressedHint": "Eine komprimierte Datei (MP3, OGG, M4A, FLAC) kann nicht zurückgeschrieben werden: Verwenden Sie „Als neu speichern“",
+    "saveAs": "Als neu speichern",
+    "saveAsHint": "Schreibt eine Kopie in den Tonordner, ohne die Quelle zu verändern"
+  }
+}

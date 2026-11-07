@@ -1,0 +1,405 @@
+import { uiPayload } from '@shared/domain/uiDocument'
+import { messageOf } from '@shared/guards'
+import { runAction, type ActionSource } from '@/core/actions/registry'
+import { animationGraphDocuments } from '@/features/animation/animationGraphDocuments'
+import { audioEdits, useAudioEdits } from '@/features/audio/audioEdits'
+import { saveAudio } from '@/features/audio/saveAudio'
+import { jumpCharacter } from '@/features/character/characterMapping'
+import { profileEdits, useProfileEdits } from '@/features/character/profileEdits'
+import {
+  codeFileIsDirty,
+  discardCodeFile,
+  heldCodePaths,
+  heldCodeText,
+  moveCodeModel,
+  rewriteCodeModel,
+  saveCodeFile,
+} from '@/features/code/codeModels'
+import { dataTableDocuments } from '@/features/dataTable/dataTableDocuments'
+import { rereadGui } from '@/features/gui/guiFiles'
+import type { HistoryLike } from '@/features/history/historyLabels'
+import { inputMapDocuments } from '@/features/input/inputMapDocuments'
+import { materialDocuments } from '@/features/material/materialDocuments'
+import { particleDocuments } from '@/features/particles/particleDocuments'
+import { stopPlay } from '@/features/play/play'
+import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { skyboxDocuments } from '@/features/skybox/skyboxDocuments'
+import { DOCUMENT_KINDS, openDocument, type DocumentKind } from '@/features/shell/documents'
+import { assetKindOf, type AssetKind } from '@/model/project'
+import { documentOfText } from '@/runtime/assetRead'
+import type { FileDocuments } from '@/stores/fileDocuments'
+import {
+  clearGuiHistory,
+  forgetGui,
+  guiEntryOf,
+  isGuiDirty,
+  jumpGui,
+  moveGui,
+  rewriteGui,
+  useGuis,
+} from '@/stores/gui'
+import { parseLevel, type Level } from '@/model/level'
+import { isSavingLevel, readLevelFile } from '@/project/levelFiles'
+import {
+  closeLevel,
+  editLevel,
+  isLevelDirty,
+  markLevelSaved,
+  openLevel,
+  revertLevel,
+  useLevelStore,
+} from '@/stores/level'
+import { writeLog } from '@/stores/editor'
+import { onFileChange, useProjectStore } from '@/stores/project'
+import type { CreatableKind } from './creatable'
+
+/**
+ * What each document kind is, said once — ADS's `IO_BY_KIND`: the files it opens, how it holds
+ * one, saves it, lets it go, follows it when it moves, reads it again when it changes from outside,
+ * and the undo history it keeps. A double-click, a drop beside the tabs, a close's question, the
+ * unsaved list, a move, Play's reads, the References and the Undo History all read this table, so
+ * a kind cannot be in one of them and missing from another.
+ */
+
+/** Documents by path, each with its own undo history. */
+type Histories = { entries: Readonly<Record<string, { history: HistoryLike }>> }
+
+/** The store that holds them, as zustand hands it. */
+type HistoryStore = {
+  getState(): Histories
+  subscribe(listener: (state: Histories, previous: Histories) => void): () => void
+}
+
+/** The undo history a kind keeps per file: the store, and the Undo History panel's two moves. */
+export type DocumentHistory = {
+  store: HistoryStore
+  jump(path: string, applied: number): boolean
+  clear(path: string): void
+}
+
+export type DocumentKindSpec = {
+  /** The files a double-click or a drop beside the tabs opens as this kind. */
+  opens?: readonly AssetKind[]
+  /** What the New window offers first while this kind's tab is in front. */
+  creates?: CreatableKind
+  /** The action that saves it, handed `{ path }`: what ⌘S and a close's Save run. */
+  action?: string
+  /**
+   * A save of its own, where no action exists, run for `source` as the action would be. Neither:
+   * there is nothing to save.
+   */
+  save?(path: string, source: ActionSource): Promise<boolean>
+  /** Its edits thrown away: the file is read again the next time it is opened. */
+  discard?(path: string): void
+  /** What closing its tab takes down besides the tab. */
+  closed?(): void
+  /** The files it holds a document for, a tab open on it or not (an agent edits without one). */
+  held?(): readonly string[]
+  /** Whether what it holds of `path` is work its file does not have. */
+  isDirty?(path: string): boolean
+  /** What the document of `path` says now, read as its file would be; undefined when none is held. */
+  read?(path: string): unknown
+  /** What a game reads of `path`, held from then on; `read` where it is absent. */
+  readHolding?(path: string): Promise<unknown>
+  /** What it holds of `from`, edits and history, taken to `to`, its file having moved. */
+  move?(from: string, to: string): void
+  /**
+   * The paths its document stores, followed as its file's were on disk (`follow`, the format's
+   * codec): one undo step, still saved when it was and `written` says its file took the same one.
+   */
+  rewrite?(path: string, follow: <T>(held: T) => T, written: boolean): void
+  /** Its file written from outside — an agent's `files.write`: read again when nothing is unsaved. */
+  reread?(path: string): Promise<void>
+  history?: DocumentHistory
+}
+
+/**
+ * A kind held as forms by `createFileDocuments`, named as its files and its actions are: it opens
+ * and makes its own kind of file, and `<kind>.save` saves it, as ⌘S in its tab does
+ * (`useFileDocument`'s keys, `fileFamily.historyActions`).
+ */
+function fileFamilyKind<T>(
+  kind: DocumentKind & AssetKind & CreatableKind,
+  documents: FileDocuments<T>,
+  extra: Pick<DocumentKindSpec, 'readHolding'> = {},
+): DocumentKindSpec {
+  const entries = () => documents.useEntries.getState().entries
+  return {
+    opens: [kind],
+    creates: kind,
+    action: `${kind}.save`,
+    discard: path => documents.forget(path),
+    held: () => Object.keys(entries()),
+    isDirty: path => {
+      const entry = documents.entryOf(path)
+      return entry !== null && documents.isDirty(entry)
+    },
+    read: path => documents.entryOf(path)?.value,
+    move: (from, to) => documents.move(from, to),
+    rewrite: (path, follow, written) => documents.rewrite(path, follow, written),
+    reread: path => documents.reread(path),
+    history: {
+      store: documents.useEntries,
+      jump: (path, applied) => documents.jump(path, applied),
+      clear: path => documents.clearHistory(path),
+    },
+    ...extra,
+  }
+}
+
+/** A script's held text read as its file: a data file's JSON parsed, a script's as it is. */
+function heldCode(path: string): unknown {
+  const text = heldCodeText(path)
+  if (text === undefined) return undefined
+  try {
+    return documentOfText(text, path)
+  } catch {
+    // JSON being typed and not valid yet: what is read is the file.
+    return undefined
+  }
+}
+
+/** Whether the open scene is `path` and holds nothing its file lacks: one written from outside is read again. */
+function rereadable(path: string): boolean {
+  const state = useLevelStore.getState()
+  return state.path === path && !isLevelDirty(state) && !isSavingLevel(path)
+}
+
+/**
+ * The paths the open scene stores, followed as its file's were (`follow`, the scene's codec): one
+ * undo step, still saved when it was and `written` says its file took the same rewrite.
+ */
+function rewriteLevel(path: string, follow: <T>(held: T) => T, written: boolean): void {
+  const state = useLevelStore.getState()
+  if (!state.level || state.path !== path) return
+  const next = follow(state.level)
+  const parsed = next === state.level ? null : parseLevel(next)
+  if (!parsed?.ok) return
+  const saved = !isLevelDirty(state) && written
+  editLevel('files.move', () => parsed.level)
+  if (saved) markLevelSaved()
+}
+
+/** A character's tab is named by its model's manifest, which its actions take as `model`. */
+async function saveCharacterProfiles(path: string, source: ActionSource): Promise<boolean> {
+  return (await runAction('character.saveProfile', { model: path }, source)).ok
+}
+
+export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
+  // The level's tab IS the open level: closing it closes the level, as a scene goes with its tab
+  // in ADS — a game running in it first.
+  level: {
+    opens: ['level'],
+    creates: 'level',
+    action: 'level.save',
+    // The scene stays open on what its file holds: nothing unsaved, a reload is not refused again.
+    discard: path => {
+      if (useLevelStore.getState().path === path) revertLevel()
+    },
+    closed: () => {
+      stopPlay()
+      closeLevel()
+    },
+    held: () => {
+      const { path } = useLevelStore.getState()
+      return path ? [path] : []
+    },
+    isDirty: path => {
+      const state = useLevelStore.getState()
+      return state.path === path && isLevelDirty(state)
+    },
+    read: path => {
+      const { path: open, level } = useLevelStore.getState()
+      return open === path && level ? level : undefined
+    },
+    move: (from, to) => {
+      if (useLevelStore.getState().path === from) useLevelStore.setState({ path: to })
+    },
+    rewrite: rewriteLevel,
+    reread: async path => {
+      if (!rereadable(path)) return
+      let level: Level
+      try {
+        level = await readLevelFile(path)
+      } catch {
+        // Broken or gone from outside: the scene stays as it is shown.
+        return
+      }
+      if (rereadable(path)) openLevel(path, level)
+    },
+  },
+  // Its tab rereads its file itself (`useCodeEditor`): without one, a script is held only unsaved.
+  code: {
+    opens: ['script', 'data', 'text'],
+    creates: 'script',
+    save: saveCodeFile,
+    discard: discardCodeFile,
+    held: heldCodePaths,
+    isDirty: codeFileIsDirty,
+    read: heldCode,
+    move: moveCodeModel,
+    rewrite: (path, follow, written) => rewriteCodeModel(path, follow, written),
+  },
+  // A viewer holds nothing of its own: its tab alone follows its file.
+  // A film has no document of its own: the picture's tab shows it in a player (`ImageDocument`).
+  image: { opens: ['texture', 'video'] },
+  gui: {
+    opens: ['gui'],
+    creates: 'gui',
+    action: 'gui.save',
+    discard: forgetGui,
+    held: () => Object.keys(useGuis.getState().entries),
+    isDirty: path => isGuiDirty(useGuis.getState(), path),
+    // One that did not open holds nothing of its file: what is read is the file.
+    read: path => {
+      const entry = guiEntryOf(path)
+      return entry && !entry.trouble ? uiPayload(entry.state.document) : undefined
+    },
+    move: moveGui,
+    rewrite: (path, follow, written) => rewriteGui(path, follow, written),
+    reread: rereadGui,
+    history: { store: useGuis, jump: jumpGui, clear: clearGuiHistory },
+  },
+  inputMap: fileFamilyKind('inputMap', inputMapDocuments),
+  animationGraph: fileFamilyKind('animationGraph', animationGraphDocuments),
+  levelSequence: fileFamilyKind('levelSequence', sequenceDocuments),
+  material: fileFamilyKind('material', materialDocuments, {
+    // Held as it is read: an edit of it, or of a parent, then builds again what wears it
+    // (`materialLive.ts`).
+    readHolding: async path => (await materialDocuments.ensure(path)).value,
+  }),
+  particleSystem: fileFamilyKind('particleSystem', particleDocuments),
+  dataTable: fileFamilyKind('dataTable', dataTableDocuments),
+  skybox: fileFamilyKind('skybox', skyboxDocuments),
+  // A sound's edits are written by « Appliquer », or as a new file where the source cannot be. A
+  // take stores no path, and no game reads it: what is heard is the file.
+  audio: {
+    opens: ['audio'],
+    save: saveAudio,
+    discard: path => audioEdits.forget(path),
+    held: () => audioEdits.paths(),
+    isDirty: path => audioEdits.isDirty(path),
+    move: (from, to) => audioEdits.move(from, to),
+    history: {
+      store: useAudioEdits,
+      jump: (path, applied) => audioEdits.jump(path, applied),
+      clear: path => audioEdits.clearHistory(path),
+    },
+  },
+  // Opened from a model's menu, by its manifest. A motion is written by « Enregistrer le
+  // mouvement »; its skeleton corrections are its unsaved work, filed as the project's profiles.
+  character: {
+    save: saveCharacterProfiles,
+    discard: path => profileEdits.forget(path),
+    held: () => Object.keys(useProfileEdits.getState().entries),
+    isDirty: path => profileEdits.isDirty(path),
+    history: {
+      store: useProfileEdits,
+      jump: jumpCharacter,
+      clear: path => profileEdits.clearHistory(path),
+    },
+  },
+}
+
+/** The kind a file of the project opens as, or null for one no tab opens. */
+function kindOfFile(path: string): DocumentKind | null {
+  const asset = assetKindOf(path)
+  return DOCUMENT_KINDS.find(kind => DOCUMENT_KIND_SPECS[kind].opens?.includes(asset)) ?? null
+}
+
+/** What a drop beside the tabs can open: the files a kind has a tab for. */
+export const OPENABLE: readonly AssetKind[] = DOCUMENT_KINDS.flatMap(
+  kind => DOCUMENT_KIND_SPECS[kind].opens ?? [],
+)
+
+/**
+ * What a double-click on a file of the Content Browser opens: its tab, in front, answered by its
+ * kind (null when no tab opens it). A level replaces the open one through `level.open`, which
+ * settles its unsaved work first: it never opens here.
+ */
+export function openFile(path: string): Exclude<DocumentKind, 'level'> | null {
+  const kind = kindOfFile(path)
+  if (!kind || kind === 'level') return null
+  openDocument(kind, path)
+  return kind
+}
+
+/**
+ * What a game reads of `path` while the editor holds it, unsaved edits included — what Play runs
+ * and the viewport shows (`editorAssets.read`); undefined when nothing holds it.
+ */
+export async function heldDocument(path: string): Promise<unknown> {
+  const kind = kindOfFile(path)
+  if (!kind) return undefined
+  const { read, readHolding } = DOCUMENT_KIND_SPECS[kind]
+  return readHolding ? readHolding(path) : read?.(path)
+}
+
+/** A file some kind holds a document for, with that kind and its description. */
+type HeldPath = { kind: DocumentKind; path: string; spec: DocumentKindSpec }
+
+/**
+ * Every file the editor holds a document for, kind by kind, a tab open on it or not: what the
+ * unsaved list, a move, the References and another project's opening walk.
+ */
+export function heldPaths(): HeldPath[] {
+  return DOCUMENT_KINDS.flatMap(kind => {
+    const spec = DOCUMENT_KIND_SPECS[kind]
+    return (spec.held?.() ?? []).map(path => ({ kind, path, spec }))
+  })
+}
+
+/**
+ * Every document the editor holds, by path, as it holds it: what the References read before the
+ * files — a held document is its file, or newer.
+ */
+export function heldDocuments(): ReadonlyMap<string, unknown> {
+  const found = new Map<string, unknown>()
+  for (const { path, spec } of heldPaths()) {
+    const value = spec.read?.(path)
+    if (value !== undefined) found.set(path, value)
+  }
+  return found
+}
+
+let started = false
+
+/** The rereads under way, by path: what an action that wrote a held file waits for. */
+const rereading = new Map<string, Promise<void>>()
+
+/** Once what holds `path` has read again the file just written — at once when nothing does. */
+export const rereadSettled = (path: string): Promise<void> =>
+  rereading.get(path) ?? Promise.resolve()
+
+/**
+ * `rereadSettled(path)` waits for `reread` too, beside what it waits for already. The file is
+ * written by then: a reader that fails is told to the log, and fails no write.
+ */
+export function holdReread(path: string, reread: Promise<void>): void {
+  const told = reread.catch(error => writeLog('warning', 'files', `${path}: ${messageOf(error)}`))
+  const settled = Promise.all([rereading.get(path), told]).then(() => undefined)
+  rereading.set(path, settled)
+  void settled.then(() => {
+    if (rereading.get(path) === settled) rereading.delete(path)
+  })
+}
+
+/**
+ * What holds documents across tabs, wired once: a file written from outside is read again in
+ * whatever holds it, its tab mounted or not, and another project lets go of the last one's.
+ */
+export function startDocumentKinds(): void {
+  if (started) return
+  started = true
+  onFileChange(({ kind, path }) => {
+    if (kind !== 'write') return
+    const opens = kindOfFile(path)
+    // Each `reread` lets go at once of a file it does not hold.
+    const reread = opens ? DOCUMENT_KIND_SPECS[opens].reread?.(path) : undefined
+    if (reread) holdReread(path, reread)
+  })
+  useProjectStore.subscribe((state, previous) => {
+    if (state.fs === previous.fs) return
+    for (const { path, spec } of heldPaths()) spec.discard?.(path)
+  })
+}

@@ -1,0 +1,243 @@
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { SectionClipboard } from '@/components/PropertyClipboard'
+import { PropertySection } from '@/components/PropertySection'
+import { usePropertyFiltering } from '@/components/propertyFilter'
+import { SearchField } from '@/components/SearchField'
+import { useEngineSchema } from '@/hooks/useEngineSchema'
+import { useLatest } from '@/hooks/useLatest'
+import type { Actor } from '@/model/level'
+import { fieldWords } from '@/features/settings/fieldWords'
+import { clipboardFieldOf, SchemaForm } from '@/features/settings/SchemaForm'
+import { foldForSearch } from '@shared/text'
+import {
+  CATEGORIES,
+  CLASS_OF,
+  OPEN_CATEGORIES,
+  placedFields,
+  unplacedFields,
+  type Place,
+  type PlacedFields,
+} from './engineCategories'
+import { useWorldFacts } from './engineWorld'
+import { needSentence } from './fieldNeeds'
+import type { EngineTarget } from '@/model/engineFields'
+import { changesOf, mixedKeys, useDetailsTargets, useEngineWrite } from './detailsTargets'
+import { useFreshObjects, withFreshDefaults } from './freshValues'
+
+/** Engine rows by target, named and explained as the engine's fields are (`engineFields.*`). */
+function Rows({
+  actor,
+  groups,
+  scId,
+  filter,
+}: {
+  actor: Actor
+  groups: PlacedFields[]
+  scId: string
+  filter?: string
+}) {
+  const fresh = useFreshObjects(actor)
+  const { actors } = useDetailsTargets(actor)
+  return (
+    <>
+      {groups.map(({ target, fields, blocked }) => (
+        <TargetRows
+          key={target}
+          actor={actor}
+          actors={actors}
+          target={target}
+          scId={scId}
+          filter={filter}
+          fields={withFreshDefaults(fields, fresh(target))}
+          blocked={blocked}
+        />
+      ))}
+    </>
+  )
+}
+
+function TargetRows({
+  actor,
+  actors,
+  target,
+  scId,
+  filter,
+  fields,
+  blocked,
+}: {
+  actor: Actor
+  actors: readonly Actor[]
+  target: EngineTarget
+  scId: string
+  filter?: string
+  fields: ReturnType<typeof withFreshDefaults>
+  blocked: PlacedFields['blocked']
+}) {
+  const { t } = useTranslation()
+  const schema = useEngineSchema()
+  // Held across renders: `SchemaForm` is memoised, and a new set each time would redraw it whole.
+  const mixed = useMemo(
+    () => mixedKeys(actors.map(one => one.engine?.[target] ?? NO_VALUES)),
+    [actors, target],
+  )
+  const said = useMemo(
+    () =>
+      schema && blocked
+        ? Object.fromEntries(
+            Object.entries(blocked).map(([name, need]) => [name, needSentence(t, need, schema)]),
+          )
+        : undefined,
+    [schema, blocked, t],
+  )
+  const write = useEngineWrite(actor, target)
+  const values: Record<string, unknown> = actor.engine?.[target] ?? NO_VALUES
+  // The writers read the render's values when called, and keep their identity for the memo.
+  const latest = useLatest({ write, values })
+  // The form hands back the field's whole value: what moved in it is what each target takes, a
+  // nested object's other keys staying what each actor had.
+  const onChange = useCallback(
+    (field: string, value: unknown) =>
+      latest.current.write.edit({ [field]: changesOf(latest.current.values[field], value) }),
+    [latest],
+  )
+  const onPaste = useCallback(
+    (field: string, value: unknown) => latest.current.write.set({ [field]: value }),
+    [latest],
+  )
+  return (
+    <SchemaForm
+      fields={fields}
+      values={values}
+      filter={filter}
+      scId={`${scId}.${target}`}
+      words={fieldWords(`objects.${CLASS_OF[target]}`)}
+      mixed={mixed}
+      blocked={said}
+      onChange={onChange}
+      onPaste={onPaste}
+    />
+  )
+}
+
+const NO_VALUES: Record<string, unknown> = {}
+
+/** The engine rows a studio section draws after its own (`engineCategories.ts`). */
+export function EngineFields({ actor, place }: { actor: Actor; place: Place }) {
+  const schema = useEngineSchema()
+  // Actors of different kinds share no engine class: none of their rows is drawn.
+  const { sameKind } = useDetailsTargets(actor)
+  const world = useWorldFacts(schema)
+  if (!schema || !world || !sameKind) return null
+  return (
+    <Rows
+      actor={actor}
+      groups={placedFields(schema, actor, place, world)}
+      scId={`details.${place}`}
+    />
+  )
+}
+
+/** The categories the studio has no section for, each drawn when the actor has rows in it. */
+export function EngineCategorySections({ actor }: { actor: Actor }) {
+  const { t } = useTranslation()
+  const schema = useEngineSchema()
+  const searching = usePropertyFiltering()
+  const world = useWorldFacts(schema)
+  if (!schema || !world) return null
+  return (
+    <>
+      {CATEGORIES.map(category => {
+        const groups = placedFields(schema, actor, category, world)
+        if (!groups.length) return null
+        const section = (
+          <PropertySection
+            key={category}
+            title={t(`details.categories.${category}`)}
+            description={t(`details.categoryHints.${category}`)}
+            scId={`details.${category}`}
+            defaultOpen={searching || OPEN_CATEGORIES.has(category)}
+          >
+            <Rows actor={actor} groups={groups} scId={`details.${category}`} />
+          </PropertySection>
+        )
+        const [only] = groups
+        // Pasted whole in one write, so one undo step: a category spanning two engine objects
+        // would take two, and offers no section paste.
+        return groups.length === 1 && only ? (
+          <CategoryClipboard key={category} actor={actor} group={only}>
+            {section}
+          </CategoryClipboard>
+        ) : (
+          section
+        )
+      })}
+    </>
+  )
+}
+
+/** An engine category's Copy / Paste of its section: its fields, as the rows show them. */
+function CategoryClipboard({
+  actor,
+  group,
+  children,
+}: {
+  actor: Actor
+  group: PlacedFields
+  children: ReactNode
+}) {
+  const write = useEngineWrite(actor, group.target)
+  const values: Record<string, unknown> = actor.engine?.[group.target] ?? {}
+  // A pasted section writes what it can: a row that waits takes no value, this way or another.
+  const fields = Object.entries(group.fields)
+    .filter(([name]) => !group.blocked?.[name])
+    .map(([name, schema]) => clipboardFieldOf(name, schema, values[name]))
+  return (
+    <SectionClipboard fields={fields} onPatch={write.set}>
+      {children}
+    </SectionClipboard>
+  )
+}
+
+/**
+ * The engine fields of the selected actor no section places, by the engine's own names and
+ * meanings: what a newer engine adds is one click away until Details gives it its category.
+ */
+export function EngineSections({ actor }: { actor: Actor }) {
+  const { t } = useTranslation()
+  const schema = useEngineSchema()
+  const [query, setQuery] = useState('')
+  const searching = usePropertyFiltering()
+  if (!schema) return null
+  const groups = unplacedFields(schema, actor)
+  if (groups.length === 0) return null
+  const filter = foldForSearch(query.trim()) || undefined
+
+  return (
+    <PropertySection
+      title={t('details.engine')}
+      description={t('details.engineHint')}
+      scId="details.engine"
+      defaultOpen={searching}
+    >
+      <div className="px-3 py-1">
+        <SearchField
+          label={t('details.engineSearch')}
+          value={query}
+          onChange={setQuery}
+          scId="details.engine.search"
+        />
+      </div>
+      {groups.map(group => (
+        <PropertySection
+          key={group.target}
+          title={t(`details.engineTargets.${group.target}`)}
+          scId={`details.engine.${group.target}`}
+          defaultOpen={searching || filter !== undefined}
+        >
+          <Rows actor={actor} groups={[group]} scId="details.engine" filter={filter} />
+        </PropertySection>
+      ))}
+    </PropertySection>
+  )
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@pasquelin/trillion3d-mcp",
+  "version": "0.1.0",
+  "description": "Lets your own AI agent (Claude Code, Claude Desktop, any MCP client) drive the Trillion3D Editor open in your browser, from your computer.",
+  "author": "Alban Pasquelin",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "type": "module",
+  "bin": {
+    "trillion3d-mcp": "dist/trillion3d-mcp.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "keywords": [
+    "mcp",
+    "trillion3d",
+    "game-editor",
+    "claude"
+  ]
+}

@@ -1,0 +1,100 @@
+/*
+ * Dockview skinned with the studio tokens. Dockview exposes its colors as CSS variables: we
+ * redirect those rather than override its selectors, which change from version to version.
+ */
+.dv-dockview {
+  --dv-background-color: var(--color-panel);
+  --dv-group-view-background-color: var(--color-panel);
+
+  --dv-tabs-and-actions-container-background-color: var(--color-panel);
+  --dv-tabs-container-scrollbar-color: var(--color-border);
+
+  /* Only the visible tab carries a background: an editor strip reads by what is lit, not by
+     counting boxes. The others sit straight on the surface. */
+  --dv-activegroup-visiblepanel-tab-background-color: var(--color-elevated);
+  --dv-activegroup-hiddenpanel-tab-background-color: transparent;
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--color-surface);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: transparent;
+
+  --dv-activegroup-visiblepanel-tab-color: var(--color-text);
+  --dv-activegroup-hiddenpanel-tab-color: var(--color-muted);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--color-muted);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--color-muted);
+
+  --dv-separator-border: transparent;
+  --dv-paneview-header-border-color: var(--color-border);
+  --dv-tab-divider-color: transparent;
+
+  --dv-drag-over-background-color: rgb(53 116 240 / 0.18);
+  --dv-drag-over-border-color: var(--color-accent);
+
+  --dv-tabs-and-actions-container-height: var(--sc-tab);
+  --dv-tabs-and-actions-container-font-size: 12px;
+}
+
+/* The strip keeps the panel's rounded corner clear: a tab starting flush against the edge
+   reads as clipped rather than as placed. */
+.dv-dockview .dv-tabs-container {
+  padding-left: var(--sc-gutter);
+}
+
+/* Center tabs take the surfaces' radius: a square tab inside a rounded panel reads as a
+   foreign body. The horizontal margin is what separates them — touching tabs read as one
+   segmented control rather than as several documents. */
+.dv-dockview .dv-tab {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-sc-md);
+  margin: 6px 2px;
+  padding: 0 4px;
+  transition: background-color 120ms ease;
+}
+
+/* THIS is the row, not `.dv-tab` above it. dockview-react mounts a custom tab inside a
+   `dv-react-part` div it builds in JS, which its stylesheet never mentions — so it stays a
+   block, and the title (`width: 100%`) and our close button stack inside it. The strip's height
+   then cut the button in half: a cross under the title instead of beside it. Measured on the
+   running app, where the button started at the tab's own bottom edge. */
+.dv-dockview .dv-tab > .dv-react-part {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* The title yields, the cross never does: a long name shortens rather than pushing the button
+   out of the tab it belongs to. */
+.dv-dockview .dv-tab .dv-default-tab {
+  min-width: 0;
+}
+
+.dv-dockview .dv-tab:hover {
+  background-color: var(--color-surface);
+}
+
+/* Dockview sizes the tab content off its own line-height; without this the strip keeps the
+   height the container no longer has. */
+.dv-dockview .dv-default-tab {
+  height: 100%;
+  padding: 0 4px;
+}
+
+/* The close affordance is a disc, and only under the pointer: a permanent hit area on every
+   tab competes with the tab's own name. */
+.dv-dockview .dv-default-tab-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 9999px;
+  background-color: transparent;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.dv-dockview .dv-default-tab-action:hover {
+  background-color: var(--color-elevated);
+  color: var(--color-text);
+}

@@ -1,0 +1,347 @@
+{
+  "settings": {
+    "title": "Cài đặt",
+    "search": "Tìm cài đặt",
+    "groups": {
+      "viewDistance": "Khoảng cách nhìn",
+      "edgeSmoothing": "Làm mượt cạnh",
+      "imageEffects": "Hiệu ứng hình ảnh",
+      "shadows": "Bóng đổ",
+      "textures": "Texture",
+      "effects": "Hiệu ứng",
+      "indirectLight": "Ánh sáng gián tiếp",
+      "sky": "Bầu trời"
+    },
+    "families": {
+      "raster": "Raster hóa",
+      "streaming": "Truyền phát hình học",
+      "worldStreaming": "Truyền phát thế giới (phân vùng)",
+      "cut": "Lát cắt DAG (mức chi tiết)",
+      "dynamicResolution": "Độ phân giải động",
+      "animation": "Hoạt ảnh GPU",
+      "shading": "Tô bóng vật liệu",
+      "exposure": "Phơi sáng",
+      "temporal": "Khử răng cưa theo thời gian",
+      "hiz": "Che khuất Hi-Z",
+      "lightFunction": "Hàm ánh sáng",
+      "lightProfile": "Hồ sơ ánh sáng (IES)",
+      "lightShape": "Hình dạng ánh sáng",
+      "rectLightAtlas": "Atlas đèn hình chữ nhật",
+      "simpleLight": "Đèn đơn giản",
+      "volumetricLightmap": "Lightmap thể tích",
+      "globalDistanceField": "Trường khoảng cách toàn cục",
+      "distanceFieldOcclusion": "Che khuất bằng trường khoảng cách",
+      "shadows": "Bóng đổ",
+      "sampledLights": "Đèn lấy mẫu",
+      "pathTracing": "Path tracing",
+      "indirectLight": "Ánh sáng gián tiếp (GI)",
+      "reflections": "Phản xạ",
+      "screenSpaceTracing": "Dò tia trong không gian màn hình",
+      "lightingDataFormat": "Định dạng dữ liệu chiếu sáng",
+      "rayTracing": "Ray tracing",
+      "closures": "Closure vật liệu",
+      "meshDistanceFieldTrace": "Dò trường khoảng cách",
+      "surfaceCache": "Bộ đệm bề mặt",
+      "volumetricFog": "Sương mù thể tích",
+      "subsurfaceScattering": "Tán xạ dưới bề mặt",
+      "translucencyVolume": "Thể tích trong mờ",
+      "orderIndependentTranslucency": "Trong mờ không phụ thuộc thứ tự",
+      "separateTranslucency": "Trong mờ tách riêng",
+      "translucencyGi": "GI của vật trong mờ",
+      "singleLayerWater": "Nước (một lớp)",
+      "hairStrands": "Tóc (sợi)",
+      "customDepth": "Độ sâu tùy chỉnh",
+      "postProcessMaterial": "Vật liệu hậu xử lý",
+      "heterogeneousVolumeRendering": "Thể tích không đồng nhất",
+      "tessellation": "Tessellation",
+      "textureFiltering": "Lọc texture",
+      "motionBlur": "Nhòe chuyển động",
+      "depthOfField": "Độ sâu trường ảnh",
+      "bloom": "Bloom",
+      "gaussianBlur": "Làm mờ Gauss",
+      "film": "Phim (hạt, tối góc, quang sai)",
+      "colorGrading": "Chỉnh màu",
+      "ambientOcclusion": "Che khuất xung quanh",
+      "ambientCubemap": "Cubemap môi trường",
+      "reflectionCapture": "Chụp phản xạ",
+      "skyQuality": "Chất lượng bầu trời"
+    },
+    "restoreDefault": "Khôi phục giá trị mặc định",
+    "restoreDefaultHint": "Trả lại giá trị ban đầu, giá trị trước mọi thay đổi",
+    "navigationPreset": {
+      "title": "Sơ đồ điều hướng",
+      "help": "Khung nhìn này điều khiển giống ứng dụng 3D nào: các thao tác chuột và phím tắt của nó. Một sơ đồ chỉ đổi những gì ứng dụng của nó làm khác đi — mọi thứ còn lại vẫn giữ phím của AI Desktop Studio, kể cả những gì các ứng dụng kia không có tương đương. Các phím bạn tự gán lại luôn được ưu tiên.",
+      "studio": "AI Desktop Studio",
+      "unreal": "Unreal Engine",
+      "unity": "Unity",
+      "blender": "Blender",
+      "roblox": "Roblox Studio",
+      "custom": "Tùy chỉnh",
+      "hint": "Dùng thao tác khung nhìn của {{name}} trong khung nhìn 3D",
+      "customHint": "Tự soạn sơ đồ của riêng bạn, từng thao tác một"
+    },
+    "navigationCustomOrbit": {
+      "title": "Xoay bằng",
+      "help": "Thao tác làm xoay khung nhìn trong sơ đồ riêng của bạn.",
+      "leftAlt": "Alt + nhấp trái",
+      "left": "Nhấp trái, có hoặc không có Alt",
+      "middle": "Nút giữa"
+    },
+    "navigationCustomPan": {
+      "title": "Trượt ngang bằng",
+      "help": "Thao tác làm trượt khung nhìn mà không xoay nó.",
+      "middle": "Nút giữa",
+      "middleShift": "Shift + nút giữa",
+      "leftAltShift": "Shift + Alt + nhấp trái"
+    },
+    "navigationCustomDolly": {
+      "title": "Tiến lùi bằng",
+      "help": "Thao tác đưa khung nhìn lại gần thứ nó đang nhắm, ngoài con lăn chuột.",
+      "altRight": "Alt + nhấp phải",
+      "ctrlMiddle": "Ctrl + nút giữa",
+      "rightOntoLeft": "Nhấp phải khi đang giữ nút trái"
+    },
+    "navigationCustomFly": {
+      "title": "Phím di chuyển",
+      "help": "Khi WASD thuộc về camera. Nếu luôn được giữ, các chữ cái này không còn dùng được cho các lệnh của cảnh — đó là lý do Unity và Unreal đòi phải giữ một nút.",
+      "anyButton": "Khi đang giữ một nút",
+      "rightButton": "Khi đang giữ nút phải",
+      "always": "Luôn luôn"
+    },
+    "navigationGestures": {
+      "orbit": "Xoay",
+      "pan": "Trượt ngang",
+      "dolly": "Tiến và lùi",
+      "wheel": "Con lăn",
+      "wheelValue": "Tiến về phía con trỏ",
+      "look": "Nhìn quanh",
+      "lookValue": "Giữ nút phải",
+      "fly": "Bay bằng WASD, E và Q",
+      "left": "nhấp trái",
+      "middle": "nút giữa",
+      "right": "nhấp phải",
+      "alt": "Alt",
+      "shift": "Shift",
+      "ctrl": "Ctrl",
+      "ontoLeft": "{{button}}, khi đã giữ nút trái",
+      "or": " hoặc ",
+      "title": "Cử chỉ chuột"
+    },
+    "orbitAroundSelection": {
+      "title": "Xoay quanh vùng chọn",
+      "help": "Khi bạn xoay khung nhìn 3D, nó xoay quanh thứ đang được chọn thay vì quanh một điểm lơ lửng phía trước bạn. Đó là điều giữ cho bạn không lạc mất đối tượng khi lại gần nó. Nếu không có gì được chọn, hoặc vùng chọn nằm ngoài màn hình, khung nhìn xoay quanh điểm cuối cùng bạn đã nhìn."
+    },
+    "orbitUnderCursor": {
+      "title": "Xoay quanh con trỏ",
+      "help": "Khung nhìn xoay quanh thứ mà con trỏ đang nằm trên khi bạn bắt đầu xoay, thay vì quanh một điểm đã định trước. Tiện khi làm việc sát mà không phải căn khung lại; gây ngỡ ngàng nếu bạn đến từ Unity hoặc Unreal, vốn không có tùy chọn này."
+    },
+    "flySpeed": {
+      "title": "Tốc độ bay",
+      "help": "Camera di chuyển nhanh đến mức nào khi bạn bay trong khung nhìn 3D, tính bằng mét trên giây. Quá chậm thì băng qua cảnh mất mười giây; quá nhanh thì bạn vọt qua mà không kịp nhìn. Con lăn đổi tốc độ cho một lần bay, không đụng tới cài đặt này."
+    },
+    "boostFactor": {
+      "title": "Tăng tốc",
+      "help": "Tốc độ được nhân với bao nhiêu khi bạn giữ phím tăng tốc (Shift). Ở mức 3, bạn đi nhanh gấp ba — đủ để băng qua một cảnh lớn mà không phải đổi cài đặt phía trên."
+    },
+    "gizmoSize": {
+      "title": "Kích thước gizmo",
+      "help": "Chỗ TỐI ĐA mà các gizmo biến đổi chiếm trên màn hình. Chúng không bao giờ lớn vượt quá đối tượng chúng đang giữ: trên một chi tiết nhỏ chúng theo kích thước của nó, và ngoài mức đó chúng giữ đúng phần này của khung nhìn thay vì lớn lên vô hạn."
+    },
+    "chordFree": "Không hành động nào dùng phím này: nó đang trống.",
+    "shortcutConflict": "Hai hành động đang tranh nhau phím này: chỉ một hành động sẽ đáp lại.",
+    "captureHint": "Bấm, rồi nhấn tổ hợp phím cần gán",
+    "pressAKey": "Nhấn phím…",
+    "unbound": "Không có",
+    "findByChord": "Tìm theo phím",
+    "findByChordHint": "Bấm, rồi nhấn một tổ hợp phím: danh sách chỉ giữ những gì dùng nó",
+    "showAll": "Hiện tất cả",
+    "showAllHint": "Xóa bộ lọc và hiện lại mọi phím tắt",
+    "inputDevices": {
+      "title": "Các điều khiển đã phát hiện",
+      "keyboard": "Bàn phím",
+      "mouse": "Chuột",
+      "gamepadUnsupported": "Tay cầm này không dùng bố cục chuẩn: trình chỉnh sửa không đọc được các nút của nó.",
+      "noGamepad": "Không có tay cầm nào được kết nối.",
+      "gamepadSleeps": "Một tay cầm chỉ xuất hiện sau khi một nút của nó được nhấn: trước đó trình duyệt không hiển thị nó. Đã cắm nhưng im lặng, nó trông y hệt như không có tay cầm nào."
+    },
+    "gameControls": {
+      "title": "Điều khiển của game",
+      "help": "Chúng không được đặt ở đây: trong lúc chơi, chính các script của dự án đọc bàn phím, chuột và tay cầm. Trang này chỉ nói về trình chỉnh sửa, và về những gì đang cắm vào máy tính này."
+    },
+    "language": {
+      "title": "Ngôn ngữ",
+      "help": "Ngôn ngữ của mọi văn bản trong trình chỉnh sửa: trình đơn, nút, thông báo. “Hệ thống” lấy theo ngôn ngữ của trình duyệt của bạn. Thay đổi có hiệu lực ngay khi bạn nhấp Áp dụng hoặc OK, không cần tải lại gì. Nó không đụng tới các dự án của bạn, cũng như bất cứ thứ gì bạn viết trong đó.",
+      "system": "Hệ thống"
+    },
+    "results": "Kết quả",
+    "sections": "Các mục cài đặt",
+    "sectionHint": "Hiện các cài đặt của phần này",
+    "modified": "Đã thay đổi, chưa áp dụng",
+    "sectionStagedHint": "Phần này có thay đổi chưa được áp dụng",
+    "searchSectionHint": "Mở toàn bộ phần, thay vì chỉ một kết quả",
+    "searchResultHint": "Đi tới cài đặt, trong phần chứa nó",
+    "noResult": "Không có cài đặt nào khớp với tìm kiếm này.",
+    "apply": "Áp dụng",
+    "applyHint": "Ghi các thay đổi ngay, và để cửa sổ mở",
+    "cancel": "Hủy",
+    "cancelHint": "Bỏ các thay đổi đang chờ, không đóng cửa sổ",
+    "confirm": "OK",
+    "confirmHint": "Ghi các thay đổi, rồi đóng cửa sổ",
+    "discard": "Không áp dụng",
+    "discardTitle": "Một số cài đặt chưa được áp dụng",
+    "discardBody": "Bạn đã thay đổi cài đặt mà không áp dụng. Bạn muốn làm gì?",
+    "general": "Chung",
+    "autosave": {
+      "title": "Tự động lưu",
+      "help": "Ghi cảnh đang mở mỗi ba mươi giây, không cần chờ ⌘S của bạn, để một thẻ đã đóng hoặc một lần treo máy không làm mất gì. Được giữ trong dự án này, trong .project.json của nó."
+    },
+    "appearance": "Giao diện",
+    "appearanceDescription": "Chủ đề và mật độ điều khiển.",
+    "account": "Khóa API",
+    "accountDescription": "Một khóa cho mỗi dịch vụ, được lưu trong trình duyệt này.",
+    "theme": {
+      "title": "Chủ đề",
+      "help": "Chọn màu cho toàn bộ ứng dụng. Chủ đề tối giúp mắt đỡ mỏi khi làm việc lâu trong phòng thiếu sáng; chủ đề sáng dễ đọc hơn giữa ban ngày. “Hệ thống” theo đúng cài đặt của máy tính bạn và tự chuyển, chẳng hạn khi trời tối.",
+      "dark": "Tối",
+      "light": "Sáng",
+      "system": "Hệ thống"
+    },
+    "density": {
+      "title": "Mật độ",
+      "help": "Đặt độ lớn của các nút và chiều cao của các dòng. “Gọn” cho phép hiển thị nhiều hơn trên màn hình; “Thoải mái” chừa nhiều khoảng trống hơn giữa các phần tử, khiến chúng dễ nhắm trúng bằng chuột hơn.",
+      "comfortable": "Thoải mái",
+      "compact": "Gọn"
+    },
+    "accent": {
+      "title": "Màu nhấn",
+      "help": "Màu đánh dấu những gì đang được chọn hoặc đang diễn ra: đường viền của bảng đang hoạt động, khung quanh một vùng chọn. Nó không thay đổi gì trong thứ bạn làm ra, chỉ thay đổi cách trình chỉnh sửa cho bạn thấy mình đang ở đâu. Cứ để nguyên để giữ màu riêng của chủ đề."
+    },
+    "fontScale": {
+      "title": "Cỡ chữ",
+      "help": "Phóng to hoặc thu nhỏ mọi văn bản trong ứng dụng cùng một lúc. 1 là cỡ gốc; trên mức đó chữ to hơn và màn hình chứa được ít hơn; dưới mức đó thì ngược lại. Các nút vẫn giữ nguyên kích thước: mật độ mới là thứ lo phần đó."
+    },
+    "reduceMotion": {
+      "title": "Hạn chế hoạt ảnh",
+      "help": "Tắt các chuyển động nhỏ của giao diện: các bảng hiện ra ngay lập tức thay vì trượt vào. Hữu ích nếu hoạt ảnh làm bạn mỏi mắt hoặc khó chịu, và trên một máy chậm nơi chúng bị giật."
+    },
+    "input": "Thiết bị",
+    "shortcuts": "Phím tắt",
+    "shortcutsDescription": "Các phím kích hoạt từng hành động. Nhấp vào một phím để thay thế nó.",
+    "mcp": "Điểm vào (MCP)",
+    "mcpHowTo": "Nối một ứng dụng khách",
+    "mcpExamples": "Một ứng dụng khách làm được gì",
+    "mcpGuards": "Điều gì canh cửa",
+    "copyMcpCommand": {
+      "title": "Lệnh kết nối",
+      "button": "Sao chép",
+      "help": "Sao chép dòng lệnh để dán một lần vào cửa sổ dòng lệnh, nhằm kết nối Claude Code với trình chỉnh sửa này. Nó được viết ở bên dưới, đúng như khi sẽ được dán."
+    },
+    "copyMcpConfig": {
+      "title": "Khối cấu hình",
+      "button": "Sao chép JSON",
+      "help": "Sao chép cùng kết nối đó dưới dạng JSON, cho một ứng dụng khách được cấu hình bằng tệp thay vì bằng lệnh, chẳng hạn Cursor."
+    },
+    "generalDescription": "Ngôn ngữ của trình chỉnh sửa, và việc tự động lưu dự án đang mở.",
+    "project": "Dự án",
+    "projectDescription": "Tên của dự án, nó là gì, và cảnh mà nó mở ra.",
+    "projectName": {
+      "title": "Tên",
+      "help": "Tên dự án, như trình duyệt dự án và tiêu đề hiển thị. Các tệp của nó giữ tên riêng của chúng."
+    },
+    "projectSummary": {
+      "title": "Mô tả",
+      "help": "Một câu về game, được giữ cùng với nó trong .project.json."
+    },
+    "startLevel": {
+      "title": "Cảnh khởi đầu",
+      "help": "Cảnh mà dự án mở ra đầu tiên, và cảnh mà game đã xuất bắt đầu chạy từ đó."
+    },
+    "quality": "Chất lượng và hiệu năng",
+    "qualityDescription": "Cài đặt trước chất lượng của engine và mức của từng nhóm.",
+    "qualityPreset": {
+      "title": "Cài đặt trước",
+      "help": "Cài đặt trước đặt mọi nhóm; sau đó một nhóm có thể lấy mức riêng của nó. “auto” đo GPU một lần rồi giữ nguyên."
+    },
+    "rendering": "Kết xuất",
+    "renderingDescription": "Mỗi họ cài đặt kết xuất của engine, sắp theo nhóm chất lượng.",
+    "world": "Thế giới",
+    "worldDescription": "Các tùy chọn của chính thế giới engine, đứng cạnh các họ kết xuất của nó.",
+    "physics": "Vật lý",
+    "physicsDescription": "Thế giới vật lý mà trò chơi diễn ra: phạm vi mô phỏng, bước cố định, ngưỡng nảy. Trọng lực là của cảnh, trong Cài đặt thế giới.",
+    "debug": "Gỡ lỗi",
+    "debugDescription": "Những gì khung nhìn hiển thị để hiểu một khung hình: thống kê engine, phân tích hiệu năng, các khung nhìn chẩn đoán.",
+    "stats": {
+      "title": "Thống kê engine",
+      "help": "Hiển thị trên khung nhìn bảng của engine: số khung hình mỗi giây, thời gian GPU, bộ nhớ, đối tượng được vẽ."
+    },
+    "profiling": {
+      "title": "Phân tích hiệu năng khung hình",
+      "help": "Đo thời gian từng lượt kết xuất của mỗi khung hình, để tìm ra cái gì tốn kém. Làm khung hình chậm đi một chút khi đang bật."
+    },
+    "diagnosticView": {
+      "title": "Khung nhìn chẩn đoán",
+      "help": "Thay hình ảnh của khung nhìn bằng một khung nhìn của engine — ánh sáng, bóng đổ, hình học — để xem nó tính toán gì. “Có chiếu sáng” là hình ảnh kết xuất thông thường."
+    },
+    "compiler": "Trình biên dịch",
+    "compilerDescription": "Các tùy chọn mặc định của trình biên dịch mô hình cho dự án này, được giữ trong .project.json của nó.",
+    "three": "Khung nhìn 3D",
+    "threeDescription": "Chuột và bàn phím di chuyển camera của cảnh như thế nào.",
+    "inputDescription": "Các thiết bị đang kết nối với máy tính này.",
+    "scope": {
+      "global": "Ở bất kỳ đâu trong trình chỉnh sửa",
+      "scene": "Trong khung nhìn 3D",
+      "explorer": "Trong Trình duyệt nội dung",
+      "canvas": "Trong hình ảnh",
+      "gui": "Trong một giao diện",
+      "sequencer": "Trong Sequencer",
+      "skybox": "Trong bầu trời"
+    },
+    "mcpListening": "Đã kết nối: cầu nối trên máy tính này ({{address}}) chuyển các hành động của một client MCP tới thẻ này.",
+    "mcpSearching": "Chưa có cầu nối: thẻ tìm nó trên 127.0.0.1 và tự thử lại. Hiện chưa có gì điều khiển trình chỉnh sửa.",
+    "mcpClosed": "Đã tắt: trang không tìm cầu nối nào. Bật “Kết nối Claude” ở phía trên để mở cửa.",
+    "mcpExampleLevel": "“Tạo một cảnh với mặt sàn, ba thùng hàng và ánh sáng cuối buổi chiều.”",
+    "mcpExampleScript": "“Viết một script cho người chơi nhảy bằng phím cách, rồi chạy game để kiểm tra.”",
+    "mcpExampleCheck": "“Chụp một ảnh khung nhìn và cho tôi biết vì sao cảnh quá tối.”",
+    "mcpGuardLocal": "Cầu nối chỉ lắng nghe trên máy này: không gì từ mạng chạm tới được nó.",
+    "mcpGuardOrigin": "Nó chỉ chấp nhận các trang của trình chỉnh sửa: một trang web khác đang mở trong trình duyệt của bạn không thể kết nối vào đó.",
+    "mcpGuardToken": "Khi được chạy với T3D_BRIDGE_TOKEN, nó từ chối mọi yêu cầu không mang mã thông báo này.",
+    "mcpGuardLog": "Mỗi hành động do một tác nhân chạy đều được ghi vào Nhật ký đầu ra, và tệp nó xóa sẽ chuyển vào .trash/.",
+    "audio": "Âm thanh",
+    "audioDescription": "Các nhóm âm lượng của game, các lớp âm thanh của nó: Master và, bên dưới nó, Âm nhạc, Hiệu ứng âm thanh và Giọng nói; số âm thanh mỗi nhóm phát cùng lúc",
+    "snapSurfaceAlign": {
+      "title": "Xoay theo bề mặt",
+      "help": "Khi bắt dính bề mặt đang bật, thứ bạn đặt xuống sẽ nằm dọc theo độ dốc mà nó chạm tới. Nếu bỏ chọn, nó giữ hướng riêng và chỉ rơi xuống."
+    },
+    "snapSurfaceOffset": {
+      "title": "Độ lệch bề mặt",
+      "help": "Vật bạn đặt xuống lơ lửng bao nhiêu mét trên bề mặt. Số không đặt nó ngay tại điểm chạm; vài xăng-ti-mét giúp hai mặt không tranh nhau cùng một mặt phẳng trên màn hình."
+    },
+    "gates": {
+      "profiling": "Hãy bật “Thống kê engine” trước (Cài đặt › Debug).",
+      "surfaceSnap": "Hãy bật “Bắt dính bề mặt” trước (thanh bắt dính của khung nhìn).",
+      "sessionFlySpeed": "Được thay bằng tốc độ của thanh trong khi khung nhìn còn mở.",
+      "orbitAroundSelection": "Không có tác dụng khi “Xoay quanh vùng chọn” tìm thấy một vùng chọn: hãy bỏ chọn, hoặc tắt nó đi.",
+      "soundLimit": "Hãy chọn trước số âm thanh đồng thời, ở dòng phía trên.",
+      "navigationCustom": "Hãy chọn “Tùy chỉnh” trong “Sơ đồ điều hướng” trước.",
+      "levelOverrides": "Không có tác dụng với cảnh đang mở: cảnh này đặt giá trị riêng của nó. Hãy đổi nó trong “Chỉ cảnh này”, ở đầu cửa sổ này."
+    }
+  },
+  "about": {
+    "copyright": "© 2026 Alban Pasquelin",
+    "version": "phiên bản {{version}}",
+    "engine": "Engine Trillion3D, commit {{commit}}",
+    "closeHint": "Quay lại trình chỉnh sửa"
+  },
+  "licences": {
+    "title": "Giấy phép",
+    "fold": "Gấp văn bản này lại — chỉ một giấy phép được mở một lần",
+    "unfold": "Mở rộng toàn bộ văn bản của giấy phép này, ở đây",
+    "bundled": "được gửi kèm với ứng dụng",
+    "sources": "Nguồn tương ứng:",
+    "sourcesUnmodified": "Nguồn tương ứng, không sửa đổi:",
+    "intro": "Trillion3D Editor được gửi kèm với các phần mềm dưới đây. Mỗi phần mềm giữ giấy phép riêng của nó, được sao chép ở đây đầy đủ."
+  },
+  "windows": {
+    "closeHint": "Đóng cửa sổ này; Escape cũng làm vậy"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "Annuler",
+    "nameFirst": "Écrivez d’abord un nom.",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "close": "Fermer",
+    "loading": "Chargement…",
+    "unsaved": "Modifications non enregistrées",
+    "search": "Rechercher…",
+    "noProject": "Aucun projet ouvert",
+    "noLevel": "Aucune scène ouverte",
+    "openSceneHint": "La scène ouverte : {{path}}. Un point orange après son nom dit qu’elle a des modifications non enregistrées.",
+    "copied": "Copié",
+    "fullscreen": "Plein écran",
+    "fullscreenHint": "Affiche l’éditeur sur tout l’écran, sans les barres du navigateur. Pour en sortir : ce bouton, ou maintenir la touche Échap.",
+    "exitFullscreen": "Quitter le plein écran",
+    "exitFullscreenHint": "Rend au navigateur ses barres et ses onglets.",
+    "needs": {
+      "openProject": "Ouvrez d’abord un projet.",
+      "openScene": "Ouvrez d’abord une scène.",
+      "selectActor": "Sélectionnez d’abord un acteur."
+    }
+  },
+  "status": {
+    "actors": "{{count}} acteurs · {{selected}} sélectionnés",
+    "bridge": {
+      "off": "IA non connectée",
+      "connecting": "Connexion au pont MCP…",
+      "connected": "IA connectée"
+    },
+    "bridgeOpen": "État de la connexion IA",
+    "bridgeOpenHint": "Montre l’état du pont MCP et la dernière action de l’IA",
+    "bridgeLooking": "Recherche du pont MCP sur cet ordinateur…",
+    "lastAction": "Dernière action de l’IA : {{action}}, {{when}}",
+    "noAction": "L’IA n’a encore rien fait dans cet onglet."
+  },
+  "help": {
+    "about": {
+      "title": "À propos",
+      "body": "Trillion3D Editor : un éditeur de jeux complet, dans le navigateur, sur le moteur WebGPU Trillion3D. Pensé pour être piloté par des IA via MCP."
+    },
+    "mcp": {
+      "intro": "Chaque fonction de l’éditeur est une action qu’une IA peut appeler. Le pont local relie l’éditeur aux clients MCP (Claude Code, Claude Desktop, Cursor…).",
+      "step1": "Lancez le pont : pnpm bridge (dans le dossier du projet).",
+      "step2": "Gardez cet onglet ouvert : il se connecte tout seul au pont.",
+      "step3": "Ajoutez le serveur à votre client MCP, par exemple pour Claude Code :",
+      "siteCopy": "Copiez cette commande : elle porte l’adresse de ce site, la seule page que le pont acceptera.",
+      "sitePaste": "Collez-la une fois dans un terminal. Claude Code saura alors démarrer le pont sur votre ordinateur ; vous n’aurez plus à le refaire.",
+      "siteConnect": "Activez « Connecter Claude » ci-dessous : cet onglet se relie au pont, et Claude agit dans l’éditeur.",
+      "connect": "Connecter Claude",
+      "connectHelp": "Cherche le pont sur votre ordinateur, pour qu’un Claude installé chez vous pilote cet onglet. Tout reste sur votre machine : ce site ne reçoit rien. Désactivé, la page ne cherche rien.",
+      "count": "{{count}} actions disponibles."
+    }
+  },
+  "errors": {
+    "panelCrashed": "Ce panneau a rencontré une erreur.",
+    "windowCrashed": "L’éditeur a rencontré une erreur.",
+    "missingCredentials": "Aucun identifiant enregistré.",
+    "invalidCredentials": "Clé ou secret API invalide.",
+    "forbidden": "Cette clé API n’a pas les droits requis.",
+    "planRestricted": "Ce modèle n’est pas inclus dans votre abonnement.",
+    "linkExpired": "Le lien de téléchargement a été refusé : il a expiré. Réessayez, un nouveau lien sera demandé.",
+    "notFound": "Ressource introuvable.",
+    "rateLimited": "Le service a refusé : trop de requêtes avec cette clé. Attendez une minute, puis réessayez.",
+    "server": "Le service de génération est momentanément indisponible.",
+    "network": "La connexion a été interrompue. Vérifiez le réseau et réessayez.",
+    "rejected": "La génération a échoué.",
+    "storage": "Impossible d’enregistrer le résultat sur le disque.",
+    "unexpected": "Une erreur inattendue est survenue.",
+    "invalidValue": "Valeur invalide."
+  },
+  "a11y": {
+    "namedValue": "{{value}} — {{name}}"
+  },
+  "units": {
+    "byte": "o",
+    "kibibyte": "Kio",
+    "mebibyte": "Mio",
+    "gibibyte": "Gio",
+    "creative": "{{units}} UC"
+  }
+}

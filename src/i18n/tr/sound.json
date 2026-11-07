@@ -1,0 +1,225 @@
+{
+  "sound": {
+    "actor": {
+      "title": "Ses",
+      "description": "Bu aktörün durduğu yerde oynattığı dosya. Hiçbir dosya seçilmediği sürece ayarları soluk kalır.",
+      "sound": "Dosya",
+      "soundHint": "Oynattığı projenin ses dosyası; İçerik Tarayıcısı’ndan buraya bir tane sürükleyin. Dosya yoksa hiçbir şey oynamaz: oynatma, mesafe ve efektleri soluk kalır.",
+      "none": "Ses yok",
+      "missing": "{{name}} (bulunamadı)",
+      "open": "Sesi aç",
+      "openHint": "Sesi kayıt düzenleyicisinde açar: kırpmak, solmasını ayarlamak veya normalleştirmek için"
+    },
+    "sections": {
+      "playback": "Oynatma",
+      "attenuation": "Mesafe",
+      "air": "Hava soğurması",
+      "occlusion": "Engeller",
+      "volume": "Ses hacmi",
+      "reverb": "Yankılanma",
+      "reverbDetail": "Yankılanma: ince ayarlar",
+      "zone": "Duvarlar"
+    },
+    "needs": {
+      "file": "Önce “Dosya” alanından bir dosya seçin, hemen yukarıda: onsuz hiçbir şey oynamaz.",
+      "coneAngle": "Önce “Koni açısı (°)”ni 180’in altına indirin: 180’de koni zaten her yanı kaplar.",
+      "cutoffs": "Önce “Tiz yakın (Hz)” ya da “Tiz uzak (Hz)”i değiştirin: mesafeler yalnızca iki kesim frekansı farklı olduğunda hesaba katılır.",
+      "occluded": "Önce “Engelli ses düzeyi”ni 1’in altına ya da “Tiz (Hz)”i 20.000’in altına indirin: aksi halde engellenince ses değişmez.",
+      "volumeOn": "Önce “Etkin”i açın: “Ses hacmi” başlığının üstünde.",
+      "reverbOn": "Önce yankılanmayı açın: “Yankılanma” içinde “Etkin”.",
+      "reverbVolume": "Önce yankılanmanın “Ses düzeyi”ni 0’ın üzerine çıkarın.",
+      "reverbGain": "Önce “Düzey”i, yankılanmanın ince ayarlarında 0’ın üzerine çıkarın."
+    },
+    "sectionHints": {
+      "attenuation": "Tam ses duyulduğu yer, uzaklaştıkça nasıl alçaldığı (zayıflama) ve hangi taraftan geldiği",
+      "air": "Uzakta bir ses tizlerini kaybeder: açık havada ve çok geniş alanlarda işe yarar.",
+      "occlusion": "Bir nesne sesi kameradan sakladığında sesin ne olduğu (okluzyon)",
+      "reverb": "Kamera bu hacmin içinde dururken duyduğu yankı: odanın büyüklüğü ve karakteri",
+      "reverbDetail": "Yankının dokusu; süresi seçildikten sonra: nadiren değiştirmeye değer.",
+      "zone": "Bu hacmin duvarlarının kendilerinden geçen seslere ne yaptığı: kamera içerdeyken dışarıdakileri; kamera dışarıdayken içerdekileri (ortam bölgesi)"
+    },
+    "playback": {
+      "autoActivate": "Başlangıçta etkin",
+      "loop": "Döngü",
+      "volume": "Hacim",
+      "pitch": "Perde",
+      "startTime": "Başlangıç noktası (sn)",
+      "fadeIn": "Giriş solması (sn)",
+      "group": "Ses sınıfı"
+    },
+    "playbackHints": {
+      "autoActivate": "Oyunun başından itibaren oynar; ayrıca Pencere › Gerçek zamanlı ses ile görünümde. İşaret kaldırılınca bir betik onu başlatana kadar bekler: game.sound(“nom de l’acteur”).play()",
+      "loop": "Dosyanın sonuna gelince baştan başlar, sonsuz olarak, bir ortam sesi gibi; işaret kaldırılınca bir kez çalar, sonra durur.",
+      "volume": "Dosyanın ses düzeyini çarpar: 1 olduğu gibi, 0,5 yarısı kadar yüksek, 4 dört kat daha yüksek.",
+      "pitch": "Sesi hızlandırır ya da yavaşlatır: 2 onu bir oktav yukarıda ve iki kat hızlı, 0,5 bir oktav aşağıda ve iki kat yavaş çalar.",
+      "startTime": "Her başlayışta atlanan dosya saniyeleri. Dosyanın uzunluğunun ötesinde, döngüye girmeyen bir ses çalmaz.",
+      "fadeIn": "Başladığında sessizlikten ses düzeyine yükseldiği saniyeler; 0 hemen başlar.",
+      "group": "Onu ayarlayan ortak ses düzeyi; Proje ayarları › Ses içinde: Müzik, Ses efektleri ya da Seslendirme. Hepsi Master’dan geçer; yalnızca “Yalnızca Master” olanları Master tek başına ayarlar."
+    },
+    "groups": {
+      "master": "Yalnızca Master",
+      "music": "Müzik",
+      "sfx": "Ses efektleri",
+      "voice": "Seslendirme"
+    },
+    "shapes": {
+      "sphere": "Küre",
+      "capsule": "Kapsül",
+      "box": "Kutu",
+      "cone": "Koni"
+    },
+    "curves": {
+      "linear": "Doğrusal",
+      "logarithmic": "Önce hızlı, sonra yavaş",
+      "inverse": "Çok hızlı, uzun kuyruk",
+      "logReverse": "Yavaş, sonra hızlı",
+      "naturalSound": "Doğal"
+    },
+    "falloffModes": {
+      "continues": "Azalmaya devam eder",
+      "silent": "Sessizlik",
+      "hold": "Seviyesini korur"
+    },
+    "attenuation": {
+      "attenuate": "Uzakta alçalır",
+      "spatialize": "Konumlu ses",
+      "shape": "Şekil",
+      "radius": "Yarıçap (m)",
+      "halfHeight": "Yarı yükseklik (m)",
+      "extent": "Yarı boyut (m)",
+      "coneAngle": "Koni açısı (°)",
+      "coneFalloffAngle": "Solma açısı (°)",
+      "coneOffset": "Koni geri çekilmesi (m)",
+      "falloffDistance": "Menzil (m)",
+      "curve": "Alçalma eğrisi",
+      "dbAtMax": "Son düzey (dB)",
+      "falloffMode": "Menzilin ötesinde",
+      "reverbSend": "Yankılanmaya gönder",
+      "airAbsorption": "Hava soğurması",
+      "lpfDistanceMin": "Başlangıç (m)",
+      "lpfDistanceMax": "Bitiş (m)",
+      "lpfFrequencyAtMin": "Tiz yakın (Hz)",
+      "lpfFrequencyAtMax": "Tiz uzak (Hz)",
+      "occlusion": "Oklüzyon",
+      "occlusionLowPass": "Tiz (Hz)",
+      "occlusionVolume": "Engelli ses düzeyi",
+      "occlusionInterpolation": "Geçiş (s)"
+    },
+    "attenuationHints": {
+      "attenuate": "Ses düzeyini mesafeyle birlikte, şekilden sessizliğe kadar alçaltır (zayıflama). İşaret kaldırılınca her yerde aynı düzeyde duyulur ve şekil ile menzil ayarları kaybolur",
+      "spatialize": "Sesi kameranın sol ya da sağ tarafından geliyormuş gibi duyulur kılar (konumlandırma). İşaret kaldırılınca iki taraftan da aynı çıkar.",
+      "shape": "Tam ses düzeyinde duyulduğu alan: bir küre, dik bir kapsül, bir kutu ya da aktörün önüne doğru bakan bir koni (-Z). Her şekil kendi ayarlarını getirir.",
+      "radius": "Tam ses düzeyinde duyulduğu mesafe, metre olarak: kürenin ya da kapsülün yarıçapı, koninin uzunluğu. Hava soğurması şekil ne olursa olsun bundan sayılır.",
+      "halfHeight": "Kapsülün merkezinden her iki ucuna, aktörün yukarısı boyunca metre; yarıçapı aşmadıkça o yalnızca bir küredir.",
+      "extent": "Tam ses düzeyinde duyulduğu kutunun her kenarının yarısı, metre cinsinden.",
+      "coneAngle": "Tam ses düzeyinde duyulduğu, aktörün önü etrafındaki derece: 30 dar hedefler, 180 her yönü kaplar.",
+      "coneFalloffAngle": "Koni açısının ötesinde, sessizliğe kadar alçaldığı derece; 0 keskin keser.",
+      "coneOffset": "Koninin ucunun başladığı, aktörün arkasındaki metre",
+      "falloffDistance": "Şeklin ötesinde, ses düzeyinin sessizliğe kadar düştüğü metre; sonu, aktör seçiliyken görünümde parlak turuncuyla çizilir.",
+      "curve": "Ses düzeyinin menzil boyunca nasıl düştüğü. “Çok hızlı” (ters) menzilin ötesinde hafif bir kuyruk bırakır, kutu hariç; “Doğal” her metrede aynı desibeli kaybeder ve kendi ayarlarını getirir.",
+      "dbAtMax": "Menzilin sonunda kaybettiği desibeller: -60 neredeyse sessiz, 0 hiç alçalma yok.",
+      "falloffMode": "Menzilin ötesinde sesin ne yaptığı: alçalmaya devam eder, susar ya da ulaştığı düzeyi korur.",
+      "reverbSend": "Kameranın durduğu Ses hacminin yankılanmasından da duyulur. İşaret kaldırılınca, yankılanan bir odada bile kuru kalır.",
+      "airAbsorption": "Mesafeyle birlikte tizleri keser, havanın onları emdiği gibi (alçak geçiren filtre). İki kesim de 20.000 Hz’de kaldıkça hiçbir şey duyulmaz: “Tiz uzak”ı düşürün.",
+      "lpfDistanceMin": "Yarıçapın ötesinde tizlerin düşmeye başladığı metre; daha yakında “Tiz yakın”da kalırlar.",
+      "lpfDistanceMax": "Yarıçapın ötesinde tizlerin “Tiz uzak”a ulaştığı ve orada kaldığı metre.",
+      "lpfFrequencyAtMin": "Sesin yakınında, tizlerin kesildiği üst frekans; 20.000 hiçbir şeyi kesmez. Birbirinden farklı iki değer, birinden ötekine geçilen mesafeleri etkin kılar.",
+      "lpfFrequencyAtMax": "Sesten uzakta, tizlerin kesildiği üst frekans: ne kadar düşükse o kadar boğuk. Birbirinden farklı iki değer, birinden ötekine geçilen mesafeleri etkin kılar.",
+      "occlusion": "Çizilmiş bir nesne onunla kamera arasında durduğunda sesi boğar ve alçaltır; saniyede on kez denetlenir. Ayarları 1 ve 20.000 Hz’de kaldıkça hiçbir şey duyulmaz: bunları düşürün.",
+      "occlusionLowPass": "Bir nesne sesi sakladığı sürece tizlerin kesildiği üst frekans: ne kadar düşükse o kadar boğuk; 20.000 hiçbir şeyi kesmez.",
+      "occlusionVolume": "Bir nesne sesi sakladığı sürece kalan ses düzeyi: 1 olduğu gibi, 0 sessiz.",
+      "occlusionInterpolation": "Açıktan engelliye geçip geri dönmek için saniye."
+    },
+    "volume": {
+      "enabled": "Etkin",
+      "priority": "Öncelik",
+      "extent": "Yarı boyut (m)"
+    },
+    "volumeHints": {
+      "enabled": "İşaret kaldırılınca hacmin hiçbir etkisi kalmaz: ne yankılanma ne duvarlar; ayarları soluk kalır.",
+      "priority": "Hacimler üst üste geldiğinde, en yüksek önceliğe sahip olan uygulanır",
+      "extent": "Kutunun her kenarının yarısı, metre cinsinden, aktörün ölçeğinden önce."
+    },
+    "reverb": {
+      "apply": "Etkin",
+      "volume": "Ses düzeyi",
+      "fadeTime": "Solma (sn)",
+      "decayTime": "Süre (sn)",
+      "decayHFRatio": "Tiz süresi",
+      "density": "Yoğunluk",
+      "diffusion": "Yayılım",
+      "gain": "Düzey",
+      "lateDelay": "Gecikme (sn)"
+    },
+    "reverbHints": {
+      "apply": "İşaret kaldırılınca bu yankılanmanın ayarları kaybolur ve ince ayarları soluk kalır; duvarlar kalır. Bu hacmin içindeki kamera, “Yankılanmaya gönder” işaretli seslerin yankılandığını duyar.",
+      "volume": "Yankılanmanın gücü, 0 (yok) ile 1 arası; ince ayarlardaki Düzey ile çarpılır.",
+      "fadeTime": "Kamera girdiğinde ya da çıktığında yankılanmanın gelmesi ya da gitmesi için saniye",
+      "decayTime": "Yankılanmanın 60 dB alçalması için geçen saniye (decay): 0,5 küçük bir oda, 4 bir katedral; 8’in ötesinde sonu kesilir.",
+      "decayHFRatio": "Tizlerin bas seslere karşı ne kadar sürdüğü (HF oranı): 1’in altında yumuşak bir oda, üstünde sert bir oda.",
+      "density": "Yankılanmanın kalınlığı: düşükken yankılar ayrışır.",
+      "diffusion": "Yankılanmanın pürüzsüzlüğü: düşükken çıtırdar.",
+      "gain": "Odanın düzeyi (kazanç), Ses düzeyi ile çarpılır: ikisi de aynı şeyi alçaltır.",
+      "lateDelay": "Yankılanmanın başlamadan önceki saniye, 0 ile 0,1 arası: ne kadar uzunsa oda o kadar büyük görünür."
+    },
+    "zone": {
+      "exteriorVolume": "Dış ses düzeyi",
+      "exteriorTime": "Dışarıya geçiş süresi (sn)",
+      "exteriorLPF": "Dış tiz (Hz)",
+      "exteriorLPFTime": "Dış tiz (sn)",
+      "interiorVolume": "İç ses düzeyi",
+      "interiorTime": "İçeriye geçiş süresi (sn)",
+      "interiorLPF": "İç tiz (Hz)",
+      "interiorLPFTime": "İç tiz (sn)"
+    },
+    "zoneHints": {
+      "exteriorVolume": "Kamera bu hacmin içindeyken: dıştaki seslerin ses düzeyi, 0 (sessiz) ile 1 (olduğu gibi) arası.",
+      "exteriorTime": "Kamera girdiğinde bu düzeye ulaşmak için saniye; çıkınca her şey hemen geri gelir.",
+      "exteriorLPF": "Kamera bu hacmin içindeyken: bir duvardan geçiyormuşçasına dıştaki seslerin tizlerini kaybettiği üst frekans; 20.000 hiçbir şeyi kesmez.",
+      "exteriorLPFTime": "Kamera girdiğinde bu kesime ulaşmak için saniye; çıkınca her şey hemen geri gelir.",
+      "interiorVolume": "Kamera bu hacmin dışındayken: içerdeki seslerin ses düzeyi, 0 (sessiz) ile 1 (olduğu gibi) arası.",
+      "interiorTime": "Kamera çıktığında bu düzeye ulaşmak için saniye; girince her şey hemen geri gelir.",
+      "interiorLPF": "Kamera bu hacmin dışındayken: bir duvardan geçiyormuşçasına içerdeki seslerin tizlerini kaybettiği üst frekans; 20.000 hiçbir şeyi kesmez.",
+      "interiorLPFTime": "Kamera çıktığında bu kesime ulaşmak için saniye; girince her şey hemen geri gelir."
+    },
+    "rules": {
+      "preventNew": "Yenisini reddet",
+      "stopOldest": "En eskisini durdur",
+      "stopFarthestThenPreventNew": "En uzağı durdur, yoksa yenisini reddet",
+      "stopFarthestThenOldest": "En uzağı durdur, yoksa en eskisini",
+      "stopQuietest": "En sessizi durdur"
+    },
+    "settings": {
+      "ruleHelp": "Grup halihazırda kabul ettiği kadar çalıyorsa, hangi ses yerini bırakır: eşit mesafede olanlardan en eski",
+      "master": {
+        "volume": "Genel ses düzeyi",
+        "volumeHelp": "Oyundaki bütün seslerin ses düzeyini, 0 ile 1 arası, görünümde, oynatma modunda ve dışa aktarılan oyunda çarpar; bir betik bunu bir süre değiştirebilir (game.audio.setVolume)",
+        "maxCount": "Eşzamanlı sesler",
+        "maxCountHelp": "Bütün oyunun aynı anda en fazla kaç ses çalacağı; varsayılan 32",
+        "rule": "Aşılınca"
+      },
+      "music": {
+        "volume": "Müzik ses düzeyi",
+        "volumeHelp": "Müzik sınıfındaki seslerin ses düzeyini, 0 ile 1 arası, görünümde, oynatma modunda ve dışa aktarılan oyunda çarpar; bir betik bunu bir süre değiştirebilir (game.audio.setVolume)",
+        "maxCount": "Müzik için eşzamanlı sesler",
+        "maxCountHelp": "Müzik sınıfındaki seslerin aynı anda en fazla kaç tane çalacağı; varsayılan olarak sınırsız",
+        "rule": "Müzik için aşılınca"
+      },
+      "sfx": {
+        "volume": "Ses efektleri ses düzeyi",
+        "volumeHelp": "Ses efektleri sınıfındaki seslerin ses düzeyini, 0 ile 1 arası, görünümde, oynatma modunda ve dışa aktarılan oyunda çarpar; bir betik bunu bir süre değiştirebilir (game.audio.setVolume)",
+        "maxCount": "Ses efektleri için eşzamanlı sesler",
+        "maxCountHelp": "Ses efektleri sınıfındaki seslerin aynı anda en fazla kaç tane çalacağı; varsayılan olarak sınırsız",
+        "rule": "Ses efektleri için aşılınca"
+      },
+      "voice": {
+        "volume": "Seslendirme ses düzeyi",
+        "volumeHelp": "Seslendirme sınıfındaki seslerin ses düzeyini, 0 ile 1 arası, görünümde, oynatma modunda ve dışa aktarılan oyunda çarpar; bir betik bunu bir süre değiştirebilir (game.audio.setVolume)",
+        "maxCount": "Seslendirme için eşzamanlı sesler",
+        "maxCountHelp": "Seslendirme sınıfındaki seslerin aynı anda en fazla kaç tane çalacağı; varsayılan olarak sınırsız",
+        "rule": "Seslendirme için aşılınca"
+      },
+      "noLimit": "Sınırsız"
+    }
+  }
+}

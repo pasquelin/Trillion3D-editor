@@ -1,0 +1,462 @@
+{
+  "details": {
+    "kinds": {
+      "mesh": "Şekil",
+      "light": "Işık",
+      "camera": "Kamera",
+      "group": "Grup",
+      "playerStart": "Oyuncu başlangıcı",
+      "trigger": "Tetikleyici",
+      "model": "Model",
+      "constraint": "Fizik kısıtlaması",
+      "particleEffect": "Parçacık efekti",
+      "ambientSound": "Ortam sesi",
+      "audioVolume": "Ses hacmi"
+    },
+    "shapes": {
+      "box": "Küp",
+      "sphere": "Küre",
+      "cylinder": "Silindir",
+      "cone": "Koni",
+      "torus": "Torus",
+      "plane": "Düzlem",
+      "capsule": "Kapsül"
+    },
+    "lights": {
+      "directional": "Yönlü (güneş)",
+      "point": "Nokta",
+      "spot": "Spot",
+      "ambient": "Ortam",
+      "hemisphere": "Gökyüzü (yarım küre)",
+      "rectArea": "Dikdörtgen"
+    },
+    "settings": {
+      "title": "Sahne",
+      "world": "Dünya",
+      "sceneName": "Ad",
+      "sceneFile": "Dosya",
+      "sceneActors": "Aktörler",
+      "sceneLights": "Işıklar",
+      "background": "Fon rengi",
+      "gravity": "Yerçekimi (m/s²)",
+      "player": "Oyuncu",
+      "walkSpeed": "Yürüme hızı (m/s)",
+      "jumpSpeed": "Zıplama gücü (m/s)",
+      "jumps": "Havada zıplama sayısı",
+      "killZ": "Düşme sınırı (m)",
+      "partOn": "Etkin",
+      "skyParts": {
+        "atmosphere": "Atmosfer",
+        "sun": "Güneş",
+        "skyLight": "Gökyüzü ışığı",
+        "heightFog": "Yükseklik sisi",
+        "clouds": "Bulutlar"
+      },
+      "skyPartNeeds": {
+        "clouds": "Bulutlar atmosfere ihtiyaç duyar: önce, Atmosfer bölümünden açın"
+      },
+      "skyPartHints": {
+        "atmosphere": "Gezegenin havası: gökyüzünün rengi, şafak ve alacakaranlık, uzakları maviye boyayan pus. Bulutlar bunu gerektirir. Kapalıyken artık çizilmez ve ayarları unutulur",
+        "sun": "Güneş: yönlü ışığı, diski, gölgeleri ve ışık huzmeleri. Kapalıyken artık çizilmez ve ayarları unutulur",
+        "skyLight": "Gökyüzünün her yere yaydığı, gölgedeki alanları aydınlatan ışık. Kapalıyken ayarları unutulur",
+        "heightFog": "Zemine yakın yerlerde daha yoğun, yükseldikçe seyrelen bir sis. Kapalıyken artık çizilmez ve ayarları unutulur",
+        "clouds": "Güneşle aydınlanan ve gölgesini düşüren hacimsel bulutlar. Kapalıyken artık çizilmez ve ayarları unutulur"
+      },
+      "skyGroups": {
+        "atmosphere": {
+          "air": "Hava bileşimi",
+          "planet": "Gezegen",
+          "render": "Render"
+        },
+        "sun": {
+          "shafts": "Işık ışınları",
+          "clouds": "Güneş ve bulutlar",
+          "advanced": "Gelişmiş"
+        },
+        "skyLight": {
+          "source": "Işık kaynağı",
+          "occlusion": "Gökyüzünü kapatan nesneler",
+          "clouds": "Bulutların altında",
+          "rays": "Işın izleme"
+        },
+        "heightFog": {
+          "reach": "Menzil",
+          "views": "Nerede çizilir"
+        },
+        "clouds": {
+          "storm": "Fırtına ve şimşek",
+          "layout": "Düzen",
+          "shape": "Şekil",
+          "light": "Aydınlatma",
+          "reach": "Menzil ve kalite",
+          "haze": "Bulutlar üzerindeki pus",
+          "visibility": "Görünürlük"
+        }
+      },
+      "skyGroupHints": {
+        "atmosphere": {
+          "air": "Gökyüzünün rengini oluşturan gazlar. Başka bir gezegenin gökyüzü ya da çok kirli hava için değiştirin.",
+          "planet": "Gezegenin boyutu ve sahnenin altındaki yeri. Yalnızca çok yüksekten ya da çok büyük bir sahnede görünür.",
+          "render": "Hesaplamanın maliyeti ve ekranda çizilenler."
+        },
+        "sun": {
+          "shafts": "Güneşten çıkan ışınlar ve nesnelerin güneşe bakıldığında pusta oyduğu ışınlar.",
+          "clouds": "Bulutların zemine düşürdüğü gölge ve bulutların içindeki güneş ışığı.",
+          "advanced": "Nadir ayarlar: birden çok yönlü ışık, hacimsel sis."
+        },
+        "skyLight": {
+          "source": "Gökyüzü görüntüsünün, canlı yakalanmadığında nereden geldiği ve ışığın neleri yapmasına izin verildiği.",
+          "occlusion": "Kapalı yerlerdeki ortam gölgesi, mesafe alanları aracılığıyla.",
+          "clouds": "Bulutların altında hava ışığının azalması.",
+          "rays": "Gökyüzünün dağınık ışığı, yakalamadan okunmak yerine ışınlarla bulunur."
+        },
+        "heightFog": {
+          "reach": "Sisin uzakta nerede durduğu ve atmosferden aldığı renk.",
+          "views": "Sisi gösteren görünümler ve kompozisyon için kesimi."
+        },
+        "clouds": {
+          "storm": "Fırtına bulutlarının rengi ve şimşekler. Tehdit edici bir gökyüzü için.",
+          "layout": "Bulutların nerede durduğu ve hangi ailelerin egemen olduğu. Belirli bir gökyüzünü kurgulamak için.",
+          "shape": "Bulutları parçalayan gürültüler: kenarlar, kıvrımlar, incelik. İnce ayar; yalnızca kaplamadan sonra değiştirin.",
+          "light": "Işığın bulutlardan nasıl geçtiği: kendi gölgesi, sıçramalar, hale, zemin.",
+          "reach": "Bulutların ne kadar uzağa çizildiği ve ne kadar ince: keskinlik ile hız arasındaki denge.",
+          "haze": "Yakın bulutlar üzerindeki hava perdesini geciktirir.",
+          "visibility": "Bulutların nerede sayıldığı: görünüm, gökyüzü yakalaması, başka bir arka plan üzerinde kompozisyon."
+        }
+      },
+      "backgroundHint": "Hiçbir şeyin çizilmediği yerde çizilen düz renk: atmosfer ve arka plan görüntüsü onu örter",
+      "gravityHint": "Cisimleri ve oyuncuyu aşağı çeken ivme, metre/saniye kare cinsinden; 9,81 Dünya’nınkidir, 1,62 Ay’ınkidir, 0 düşmeyi kaldırır",
+      "killZHint": "Altına düşen oyuncunun Oyuncu başlangıcı’nda yeniden doğduğu yükseklik, metre cinsinden (KillZ). Sahnenin en alçak noktasının altına yerleştirin",
+      "walkSpeedHint": "Oyunda yürüyen oyuncunun hızı, metre/saniye cinsinden",
+      "jumpSpeedHint": "Zıplamanın başladığı yukarı doğru hız, metre/saniye cinsinden: ne kadar yüksekse zıplama o kadar yüksek olur. 4,2 m/s, Dünya yerçekiminde yaklaşık 0,9 m yükselir",
+      "jumpsHint": "Oyuncunun yere yeniden değmeden art arda yapabildiği zıplama sayısı: 1 tek zıplama, 2 çift zıplamadır",
+      "noLevel": "Ayarlarını görmek için bir sahne açın.",
+      "backdrop": "Arka plan",
+      "backdropKind": "Arka plan",
+      "backdrops": {
+        "sky": "Fiziksel gökyüzü",
+        "color": "Renk",
+        "skybox": "Skybox"
+      },
+      "backdropHints": {
+        "sky": "Motorun gökyüzü sahnenin arkasında: hava, güneş, gökyüzü ışığı, sis ve bulutlar; her biri aşağıdaki kendi bölümünde ayarlanır. Gökyüzü satırında seçilen görüntü bulutların ve sisin arkasına yerleşir",
+        "color": "Sahnenin arkasında gökyüzü ve güneş olmadan düz bir renk: yalnızca sahnenin kendi ışıkları onu aydınlatır. Arka plan değiştirmek gökyüzünü başlangıç değerlerine döndürür",
+        "skybox": "Sahnenin arkasında tek başına projenin bir gökyüzü, bir görüntü ya da 360° video: onu da aydınlatır. Hava, güneş, sis ve bulutlar kapanır; atmosferi yeniden açmak fiziksel gökyüzünü geri getirir, görüntü onun arkasında kalır. Projede bir gökyüzü ya da görüntü olmalıdır"
+      },
+      "skybox": "Gökyüzü",
+      "skyboxHint": "Sahnenin arkasında asılı olan: ayarı ve güneşiyle bir gökyüzü belgesi ya da olduğu gibi bir görüntü ya da 360° video. Fiziksel gökyüzü altında bulutların ve sisin arkasına yerleşir; aksi halde tek başına arka plan olur. Buraya İçerik Tarayıcısı’ndan bir tane sürükleyin",
+      "skyboxNone": "Yok",
+      "skyboxMissing": "Gökyüzü bulunamadı",
+      "skyboxClear": "Gökyüzünü kaldır",
+      "skyboxClearHint": "Sahnenin arkasında asılı olanı indirir: kapattığı ya da açtığı gökyüzü parçaları eski haline döner — dosya projede kalır",
+      "skyboxOpen": "Gökyüzünü aç",
+      "skyboxOpenHint": "Bu gökyüzünü kendi alanında açmak için çift tıklayın"
+    },
+    "engine": "Motor (gelişmiş)",
+    "engineHint": "Bu aktörün yukarıdaki bölümlerin henüz yerleştirmediği motor alanları, anlamıyla birlikte. Değeri ayarlanmış bir alan geri kalanın önüne geçer.",
+    "engineSearch": "Alan ara…",
+    "engineTargets": {
+      "object": "Nesne",
+      "material": "Materyal",
+      "light": "Işık",
+      "physics": "Fizik gövdesi"
+    },
+    "collision": {
+      "title": "Çarpışma",
+      "preset": "Ön ayar",
+      "byBody": "Varsayılan ({{profile}})",
+      "profiles": {
+        "NoCollision": "Çarpışma yok",
+        "BlockAll": "Her şeyi engeller",
+        "OverlapAll": "Her şeyle çakışır",
+        "BlockAllDynamic": "Her şeyi engeller (hareketli)",
+        "OverlapAllDynamic": "Her şeyle çakışır (hareketli)",
+        "IgnoreOnlyPawn": "Karakterleri yok sayar",
+        "OverlapOnlyPawn": "Karakterlerle çakışır",
+        "Pawn": "Karakter",
+        "Spectator": "Seyirci",
+        "CharacterMesh": "Karakter meshi",
+        "PhysicsActor": "Fizik nesnesi",
+        "Destructible": "Yıkılabilir",
+        "InvisibleWall": "Görünmez duvar",
+        "InvisibleWallDynamic": "Hareketli görünmez duvar",
+        "Trigger": "Tetikleyici bölgesi",
+        "Ragdoll": "Bez bebek",
+        "Vehicle": "Araç",
+        "UI": "Arayüz"
+      },
+      "enabled": "Çarpışma etkin",
+      "enabledModes": {
+        "noCollision": "Çarpışma yok",
+        "queryOnly": "Yalnızca sorgu (fizik yok)",
+        "physicsOnly": "Yalnızca fizik (sorgu yok)",
+        "queryAndPhysics": "Sorgu ve fizik"
+      },
+      "objectType": "Nesne türü",
+      "responsesTitle": "Tepkiler",
+      "responses": {
+        "ignore": "Yok say",
+        "overlap": "Çakış",
+        "block": "Engelle"
+      },
+      "allChannels": "Tümü",
+      "channels": {
+        "visibility": "Görünürlük",
+        "camera": "Kamera",
+        "worldStatic": "Statik dünya",
+        "worldDynamic": "Dinamik dünya",
+        "pawn": "Karakter",
+        "physicsBody": "Fizik gövdesi",
+        "vehicle": "Araç",
+        "destructible": "Yıkılabilir"
+      },
+      "shape": "Şekil",
+      "shapes": {
+        "auto": "Otomatik",
+        "box": "Kutu",
+        "sphere": "Küre",
+        "capsule": "Kapsül",
+        "cylinder": "Silindir",
+        "hull": "Dışbükey zarf",
+        "triangles": "Tam mesh",
+        "compound": "Bileşik"
+      },
+      "halfExtents": "Yarı boyut (m)",
+      "radius": "Yarıçap (m)",
+      "halfHeight": "Yarı yükseklik (m)",
+      "presetHint": "Nesne türü ve tepkileri için hazır bir ayar; “Varsayılan” gövde türünü izler",
+      "enabledHint": "Hacmin ne işe yaradığı: sorgular (ışınlar, çakışma testleri), fizik (çarpmalar), ikisi ya da hiçbiri",
+      "objectTypeHint": "Bu gövdenin ait olduğu kanal: diğer gövdeler ona kendi tepkileriyle karşılık verir",
+      "responsesHint": "Her kanal için, o kanaldan bir nesne bu gövdeye dokunduğunda gövdenin ne yaptığı: yok sayar, bildirir ya da durdurur",
+      "allChannelsHint": "Tüm kanallara tek seferde aynı tepkiyi verir",
+      "channelHints": {
+        "visibility": "Betiklerin gönderdiği görüş ve atış ışınları: engellemek arkada kalanı gizler",
+        "camera": "Oyun kamerasının ışınları: engellemek, bu gövde araya girdiğinde kamerayı yaklaştırır",
+        "worldStatic": "Dekorun hareketsiz gövdeleri: zeminler, duvarlar, kayalar",
+        "worldDynamic": "Dekorun hareketli parçaları: kapılar, platformlar, itilen nesneler",
+        "pawn": "Oyuncunun ve yürüyen karakterlerin gövdesi",
+        "physicsBody": "Simülasyona bırakılan gövdeler: sandıklar, toplar, enkaz",
+        "vehicle": "Sürülen araçlar",
+        "destructible": "Parçalara ayrılan nesneler"
+      },
+      "shapeHint": "Çarpışan hacim: “Otomatik” onu şekilden türetir; aksi hâlde hesaplaması daha ucuz basit bir şekil",
+      "halfExtentsHint": "Çarpışma kutusunun, merkezinin her iki yanındaki yarı boyutları, metre cinsinden, ölçeklemeden önce",
+      "radiusHint": "Çarpışma hacminin yarıçapı, metre cinsinden, ölçeklemeden önce",
+      "halfHeightHint": "Hacmin düz kısmının yüksekliğinin yarısı, metre cinsinden, ölçeklemeden önce"
+    },
+    "materialKinds": {
+      "standard": "Standart",
+      "physical": "Fiziksel (cam, vernik, kumaş)",
+      "basic": "Aydınlatmasız",
+      "lambert": "Mat (Lambert)",
+      "phong": "Plastik (Phong)",
+      "toon": "Çizgi film",
+      "shadow": "Gölge yakalayıcı"
+    },
+    "materialPhysical": "Cam, vernik ve kumaş",
+    "uvModes": {
+      "stretch": "Şekil üzerinde gerdir",
+      "repeat": "Metrede tekrarla",
+      "world": "Dünyaya hizala"
+    },
+    "cameraProjections": {
+      "perspective": "Perspektif",
+      "orthographic": "Ortografik"
+    },
+    "damping": {
+      "linear": "Doğrusal sönümleme",
+      "linearHint": "Hava direncinin yavaşlattığı gibi, cismin her saniye kendiliğinden kaybettiği hızın payı: 0 hepsini korur",
+      "angular": "Açısal sönümleme",
+      "angularHint": "Cismin dönüşünden her saniye kendiliğinden kaybettiği pay: yüksek oldukça cisim daha çabuk dönmeyi bırakır"
+    },
+    "categories": {
+      "materialOverrides": "Materyal ayarları",
+      "translucency": "Yarı saydamlık",
+      "translucencySelfShadowing": "Hacim gölgesi",
+      "rendering": "Render",
+      "lightSource": "Kaynak şekli",
+      "lightAdvanced": "Gelişmiş ışık",
+      "contactShadow": "Temas gölgesi",
+      "rayTracedShadow": "Işın izlemeli gölge",
+      "lightShafts": "Işık ışınları",
+      "atmosphereAndCloud": "Güneş ve atmosfer",
+      "cloudShadow": "Bulut gölgesi ve ışığı",
+      "distanceFieldShadows": "Uzaklık alanı gölgeleri",
+      "hairShadow": "Saç gölgesi",
+      "performance": "Performans"
+    },
+    "categoryHints": {
+      "materialOverrides": "Materyalin arkasındakilerle nasıl karıştığı ve hangi yüzleri çizdiği",
+      "translucency": "Yarı saydam bir yüzeyin aldığı ışık, sis ve gölgeler ile ne zaman çizildiği",
+      "translucencySelfShadowing": "Yarı saydam bir yüzeyin sahneye ve kendisine düşürdüğü gölge; klasik gölgeler ve projenin anahtarıyla birlikte",
+      "rendering": "Nesnenin nasıl çizildiği: yarı saydamlar arasındaki sıra, son işleme için özel derinlik, alfa deliği, gölge önbelleği",
+      "lightSource": "Kaynağın boyutu ve ışığının mesafeyle nasıl azaldığı",
+      "lightAdvanced": "Işığı parlamalar, sıçramalar ve sis arasında paylaştırın; neyi aydınlattığını seçin",
+      "contactShadow": "Nesnelerin bir yüzeye değdiği yerlerde ekranda çizilen ince bir gölge",
+      "rayTracedShadow": "Bu ışığın gölge haritasını gerçek ışınlarla değiştirin",
+      "lightShafts": "Pustaki koyu ışınlar ve güneşin çevresindeki parlak hale",
+      "atmosphereAndCloud": "Gökyüzünün güneşi: diski ve geçtiği hava",
+      "cloudShadow": "Bu güneşin altında bulutların düşürdüğü gölge ve bulutların içindeki ışığı",
+      "distanceFieldShadows": "Yalnızca klasik gölge haritalarıyla: gölgeyi uzaklık alanlarında izleyerek uzağa uzatır",
+      "hairShadow": "Tutam halindeki saçların koyu gölgesi",
+      "performance": "Işığın maliyeti: bu mesafenin ötesinde artık çizilmediği uzaklık"
+    },
+    "shadingModels": {
+      "defaultLit": "Varsayılan aydınlatmalı",
+      "subsurface": "Alt yüzey",
+      "preintegratedSkin": "Ön entegre cilt",
+      "subsurfaceProfile": "Alt yüzey profili (cilt)",
+      "twoSidedFoliage": "Çift taraflı bitki örtüsü",
+      "eye": "Göz"
+    },
+    "lightingChannels": {
+      "label": "Işık kanalları",
+      "objectHint": "Nesnenin bulunduğu 0, 1 ve 2 kanalları: bir ışık onu yalnızca ortak bir kanal paylaşırlarsa aydınlatır ve yalnızca o ışıkta gölge düşürür; varsayılan olarak yalnızca 0",
+      "lightHint": "Işığın bulunduğu 0, 1 ve 2 kanalları: yalnızca bunlardan birini paylaşan nesneleri aydınlatır ve yalnızca bunlar o ışıkta gölge düşürür; varsayılan olarak yalnızca 0. Hepsi kapalıyken hiçbir şeyi aydınlatmaz; sis ve dolaylı ışık bunu yok sayar"
+    },
+    "triggerShapes": {
+      "box": "Kutu",
+      "sphere": "Küre",
+      "capsule": "Kapsül"
+    },
+    "lightFunction": "Işık fonksiyonu",
+    "jointKinds": {
+      "fixed": "Kaynak",
+      "point": "Küresel",
+      "hinge": "Menteşe",
+      "slider": "Kaydırıcı",
+      "distance": "Mesafe (halat)",
+      "cone": "Koni",
+      "swingTwist": "Omuz (salınım ve bükülme)",
+      "sixDof": "Altı serbestlik derecesi"
+    },
+    "jointMotors": {
+      "none": "Yok",
+      "velocity": "Hız",
+      "position": "Konum"
+    },
+    "constraintNone": "Yok",
+    "constraintWorld": "Dünya",
+    "sixDofAxes": {
+      "x": "X ekseninde kayar",
+      "y": "Y ekseninde kayar",
+      "z": "Z ekseninde kayar",
+      "turnX": "X ekseni etrafında döner",
+      "turnY": "Y ekseni etrafında döner",
+      "turnZ": "Z ekseni etrafında döner"
+    },
+    "sixDofAxisHint": "Serbest ise hareket bu eksen boyunca veya etrafında izinlidir; değilse kilitlidir. X, kısıtlamanın eksenini izler",
+    "searchNothing": "Bu seçimde bu adı taşıyan bir özellik yok.",
+    "multiple_one": "{{count, number}} aktör seçili",
+    "multiple_many": "{{count, number}} aktör seçili: girilen bir değer hepsine uygulanır",
+    "multiple_other": "{{count, number}} aktör seçili: girilen bir değer hepsine uygulanır",
+    "multipleKinds_one": "{{count, number}} aktör seçili",
+    "multipleKinds_many": "{{count, number}} farklı türde aktör: yalnızca ortak özellikleri gösterilir",
+    "multipleKinds_other": "{{count, number}} farklı türde aktör: yalnızca ortak özellikleri gösterilir",
+    "multipleValues": "Birden çok değer",
+    "unset": "Yok",
+    "multipleValuesShort": "—",
+    "needs": {
+      "on": "Önce {{names}} açın.",
+      "off": "Önce {{names}} kapatın.",
+      "change": "Önce {{names}} değiştirin.",
+      "zero": "Önce {{names}} değerini 0’a getirin.",
+      "raise": "Önce {{names}} değerini {{past}} değerinin üzerine çıkarın.",
+      "lower": "Önce {{names}} değerini {{past}} değerinin altına indirin.",
+      "set": "Önce {{names}} değerini “{{to}}” yapın.",
+      "away": "{{names}} “{{from}}” üzerindeyken etkisi yok: önce bu ayarı değiştirin.",
+      "parts": "Önce sahnenin Ayrıntılar bölümünde, hiçbir şey seçili değilken {{parts}} açın.",
+      "partsHere": "Önce bu panelde {{parts}} açın.",
+      "named": "“{{name}}”",
+      "namedSetting": "“{{name}}” (Ayarlar › {{place}})",
+      "namedPart": "“{{name}}” ({{place}})",
+      "partNames": {
+        "atmosphere": "atmosfer",
+        "sun": "güneş",
+        "skyLight": "gökyüzü ışığı",
+        "heightFog": "yükseklik sisi",
+        "clouds": "bulutlar"
+      },
+      "say": {
+        "seeThrough": "Opak bir yüzeyde etkisi yok: önce opaklığı 1’in altına indirin ya da başka bir karışım modu seçin.",
+        "opaqueSurface": "Yarı saydam bir yüzeyde etkisi yok: önce opaklığı 1’e geri getirin ve karışım modunu Normal yapın.",
+        "colorImage": "Görüntü olmadan etkisi yok: önce “Temel renk” içinden bir tane seçin.",
+        "hiddenActor": "Nesne görünürken etkisi yok: önce gizleyin ya da bir Grup’un altına yerleştirin.",
+        "lightFunction": "Önce hemen yukarıdan bir “Yansıtılan görüntü” seçin.",
+        "emissiveColor": "Siyah hiçbir şey yaymaz: önce “Işıma” içinden başka bir renk seçin.",
+        "emissiveStrengthFirst": "Önce “Işıma şiddeti”ni 0’ın üzerine çıkarın.",
+        "subsurfaceColor": "Siyah hiçbir şeyi geçirmez: önce başka bir “İç renk” seçin.",
+        "transmissionFirst": "Önce “Saydamlık”ı 0’ın üzerine çıkarın.",
+        "clearcoatFirst": "Önce “Vernik”i 0’ın üzerine çıkarın.",
+        "sheenFirst": "Önce “Kumaş tüyü”nü 0’ın üzerine çıkarın.",
+        "metalnessFirst": "Önce “Metaliklik”i 0’ın üzerine çıkarın.",
+        "roughnessFirst": "Önce “Pürüzlülük”ü 0’ın üzerine çıkarın.",
+        "specularFirst": "Yüzeyin kendi değeri olmadan etkisi yok: önce “Yansıma gücü”nü değiştirin.",
+        "noVarnishNorGlass": "Kumaş cam ve verniğin önünde geri çekilir: önce “Saydamlık” ve “Vernik”i 0’a geri getirin.",
+        "blendMode": "Opak modda etkisi yok: önce başka bir “Karışım modu” seçin.",
+        "maskedBlend": "Önce “Karışım modu”ndan “Kesim” seçin.",
+        "springFirst": "Yay yoksa sönümlenecek bir şey yok: önce “Yay (Hz)”i 0’ın üzerine çıkarın.",
+        "airCoversColor": "Hava onu kaplıyor: önce, aşağıdaki Atmosfer bölümünden kapatın.",
+        "pictureCoversColor": "Arka plan görüntüsü onu kaplıyor: önce “Arka plan” içinden “Renk” seçin.",
+        "wired": "Bir bağlantı bu değeri zaten veriyor: burada ayarlamak için bağlantıyı çıkarın.",
+        "wirePosition": "Önce bu düğümün Konum girişine bir şey bağlayın."
+      }
+    },
+    "copyProperty": "Kopyala",
+    "copyPropertyHint": "Bu özelliğin değerini saklar; burada ya da başka bir aktörde, aynı türdeki başka bir özelliğe yapıştırmak için.",
+    "pasteProperty": "Yapıştır",
+    "pastePropertyHint": "Bu özelliğe kopyalanan değeri verir; geri alınabilir tek bir adım olarak.",
+    "pastePropertyNone": "Burada yapıştırılacak bir şey yok: önce aynı türden bir özelliği kopyalayın (bir sayı, bir renk, bu listeden bir seçenek…).",
+    "favourite": "Favorilere ekle",
+    "favouriteHint": "Bu özelliği favorilerinizde tutar: panelin başındaki yıldız, her aktörde yalnızca onları gösterir",
+    "unfavourite": "Favorilerden çıkar",
+    "unfavouriteHint": "Bu özellik artık panelin başındaki yıldız tarafından gösterilmez",
+    "favouritesOnly": "Yalnızca favoriler",
+    "favouritesOnlyHint": "Yalnızca favori özelliklerinizi gösterir, tüm bölümler açık; bir özelliğin üzerine sağ tıklamak onu ekler ya da çıkarır",
+    "favouritesNone": "Burada favori özellik yok: bir özelliğin adına sağ tıklamak onu favorilere ekler.",
+    "copySection": "Bölümü kopyala",
+    "copySectionHint": "Bu bölümün tüm değerlerini saklar; aynı türden bir bölüme, burada ya da başka bir aktörde yapıştırmak için",
+    "pasteSection": "Bölümü yapıştır",
+    "pasteSectionHint": "Bu bölüme, ortak özelliklerini paylaştığı kopyalanmış değerleri verir; geri alınabilir tek bir adım olarak",
+    "pasteSectionNone": "Burada yapıştırılacak bir şey yok: önce bu bölümle özellik paylaşan bir bölümü kopyalayın.",
+    "post": {
+      "grading": "Renk düzenleme",
+      "exposureAuto": "Otomatik pozlama",
+      "exposureAutoHint": "Görüntü, gösterdiği şeyin ışığına göre kendiliğinden aydınlanır ya da kararır. İşareti kaldırılmışsa pozlama aşağıdaki sayıda kalır.",
+      "exposure": "Pozlama",
+      "exposureHint": "Aldığı ışığı çarpar: 1 onu olduğu gibi bırakır, 2 onu iki katına çıkarır. Yalnızca otomatik pozlama işareti kaldırılmışken geçerlidir.",
+      "needs": {
+        "exposureFixed": "Önce “Otomatik pozlama” işaretini kaldırın."
+      },
+      "toneMapping": "Görüntüleme eğrisi",
+      "toneMappingHint": "Sahnenin ışığını bir ekranın renklerine indirir. “Filmik” yüksek ışıkları film gibi yumuşatır; “Yok” onları keskin biçimde keser.",
+      "toneMappings": {
+        "none": "Yok",
+        "filmic": "Filmik"
+      },
+      "vignette": "Vinyet",
+      "vignetteHint": "Kenarları koyulaştırır ve gözü merkeze geri getirir",
+      "vignetteRowHint": "Kenarların ne kadar koyulaşacağı: 0 hiçbirini koyulaştırmaz, 0,4 motorun kendi değeridir.",
+      "sharpen": "Keskinleştirme",
+      "sharpenHint": "İnce ayrıntıları bir keskinlik maskesiyle öne çıkarır",
+      "amount": "Miktar",
+      "amountHint": "Keskinleştirme gücü, 0 ile 10 arasında: 0 görüntüyü olduğu gibi bırakır.",
+      "bloom": "Işık taşması",
+      "bloomHint": "Eşiğin üzerine çıkan her şeyin çevresine ışığı taşırır",
+      "intensity": "Şiddet",
+      "intensityHint": "Işık taşmasının tamamını çarpar: 0 onu kapatır ve bu geçiş artık hiçbir maliyet getirmez.",
+      "threshold": "Eşik",
+      "thresholdHint": "Bir noktanın parlamaya başladığı parlaklık; -1 her noktanın, ışığıyla orantılı olarak, parlamasına izin verir.",
+      "radius": "Yarıçap",
+      "radiusHint": "Işık taşması halkasının altı seviyesinin her birinin boyutunu çarpar: ne kadar yüksekse o kadar uzağa yayılır.",
+      "depthOfField": "Alan derinliği",
+      "depthOfFieldHint": "Tek bir mesafeye odaklanır ve gerisini eritir",
+      "enabled": "Etkin",
+      "enabledHint": "Alan derinliği geçişini görüntüye ekler; işareti kaldırılırsa ayarlarıyla birlikte kaldırılır.",
+      "focusDistance": "Odak mesafesi",
+      "focusDistanceHint": "Görüntünün keskin göründüğü mesafe, metre cinsinden.",
+      "aperture": "Diyafram",
+      "apertureHint": "Objektifin açıklığı, f sayısı olarak, 1 ile 32 arasında: ne kadar büyükse sahnenin o kadar çoğu keskin kalır."
+    }
+  }
+}

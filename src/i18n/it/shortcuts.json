@@ -1,0 +1,518 @@
+{
+  "commands": {
+    "projectNew": {
+      "title": "Nuovo progetto",
+      "help": "Apre la finestra Nuovo documento sul progetto: il suo nome, il suo modello di partenza e dove conservarlo. Un progetto è la cartella che contiene tutto ciò che crei: le scene, gli script, le immagini e i modelli."
+    },
+    "projectOpen": {
+      "title": "Apri un progetto",
+      "help": "Sceglie un progetto già salvato in questo browser e lo apre al posto di quello in corso."
+    },
+    "projectOpenFolder": {
+      "title": "Apri una cartella del disco",
+      "help": "Apre come progetto una cartella del tuo disco: l’editor legge e scrive direttamente al suo interno."
+    },
+    "projectImport": {
+      "title": "Importa un progetto",
+      "help": "Apre un progetto esportato in .zip, per esempio da un altro computer."
+    },
+    "projectExport": {
+      "title": "Esporta il progetto",
+      "help": "Raccoglie tutto il progetto in un file .zip, per farne una copia di sicurezza o aprirlo altrove."
+    },
+    "projectClose": {
+      "title": "Chiudi il progetto",
+      "help": "Chiude il progetto in corso, dopo aver proposto di salvare la scena se è cambiata."
+    },
+    "levelNew": {
+      "title": "Nuova scena",
+      "help": "Apre la finestra Nuovo documento sulla scena: il suo nome, il suo modello di partenza e la sua cartella"
+    },
+    "levelSave": {
+      "title": "Salva la scena",
+      "help": "Scrive la scena aperta nel progetto, con la posizione della camera dell’editor. Finché non è salvata, un punto lo segnala in alto a destra."
+    },
+    "levelSaveAs": {
+      "title": "Salva la scena con nome",
+      "help": "Scrive la scena con un altro nome e prosegue su quello: il file originale resta com’era all’ultimo salvataggio."
+    },
+    "assetsImport": {
+      "title": "Importa file",
+      "help": "Aggiunge al progetto immagini, modelli, suoni o script scelti sul disco."
+    },
+    "scriptNew": {
+      "title": "Nuovo script",
+      "help": "Apre la finestra Nuovo documento sullo script: il suo nome, il suo comportamento di partenza e la sua cartella"
+    },
+    "scriptCheck": {
+      "title": "Verifica gli script",
+      "help": "Compila tutti gli script del progetto e dice nel registro cosa non va, senza avviare il gioco."
+    },
+    "gameExport": {
+      "title": "Esporta il gioco",
+      "help": "Costruisce il gioco in HTML e JavaScript, pronto per essere messo online o aperto in un browser."
+    },
+    "layoutReset": {
+      "title": "Reimposta la disposizione",
+      "help": "Rimette i pannelli dell’editor dov’erano all’inizio."
+    },
+    "appSettings": {
+      "title": "Impostazioni",
+      "help": "Apre la finestra delle impostazioni, questa stessa: il progetto, il rendering, l’editor, le scorciatoie e il mouse."
+    },
+    "appShortcuts": {
+      "title": "Scorciatoie e mouse",
+      "help": "Apre questa pagina delle impostazioni: i tasti di ogni azione e i gesti della vista 3D."
+    },
+    "scenePlay": {
+      "title": "Avvia il gioco",
+      "help": "Avvia la scena nella finestra di gioco, sopra la vista."
+    },
+    "sceneNavigate": {
+      "title": "Naviga",
+      "help": "Attraversa la scena come in un gioco: il mouse tiene lo sguardo, W A S D spostano, E e Q salgono e scendono. La rotellina regola la velocità. Esc restituisce il mouse."
+    },
+    "sceneTranslate": {
+      "title": "Sposta",
+      "help": "Trascina l’oggetto scelto da un posto a un altro, tirando le frecce colorate — una per direzione."
+    },
+    "sceneRotate": {
+      "title": "Ruota",
+      "help": "Fa girare su sé stesso l’oggetto scelto, tirando gli anelli colorati — uno per asse."
+    },
+    "sceneScale": {
+      "title": "Scala",
+      "help": "Ingrandisce o rimpicciolisce l’oggetto scelto, tirando le sue maniglie."
+    },
+    "sceneFrame": {
+      "title": "Inquadra la selezione",
+      "help": "Avvicina la camera quanto basta perché l’oggetto scelto riempia la vista. Comodo quando ci si è persi, o quando un oggetto è minuscolo. Senza selezione, inquadra tutta la scena."
+    },
+    "sceneSnap": {
+      "title": "Magnetismo",
+      "help": "Accende o spegne il magnetismo delle maniglie: gli spostamenti, le rotazioni e le scale avanzano a scatti."
+    },
+    "sceneSpace": {
+      "title": "Riferimento locale",
+      "help": "Allinea le maniglie all’orientamento dell’oggetto stesso anziché a quello del mondo. Su un oggetto ruotato, è ciò che permette di spostarlo «verso il suo davanti» anziché verso nord."
+    },
+    "sceneGrid": {
+      "title": "Griglia",
+      "help": "Mostra o nasconde la griglia del suolo."
+    },
+    "sceneStats": {
+      "title": "Statistiche del motore",
+      "help": "Mostra o nasconde il pannello delle statistiche del motore sopra la vista."
+    },
+    "sceneViewFront": {
+      "title": "Guarda di fronte",
+      "help": "Mette la camera davanti alla scena, allineata all’asse. La vista di riferimento per giudicare una sagoma."
+    },
+    "sceneViewBack": {
+      "title": "Guarda da dietro",
+      "help": "Mette la camera dietro la scena, allineata all’asse."
+    },
+    "sceneViewRight": {
+      "title": "Guarda da destra",
+      "help": "Mette la camera a destra della scena, allineata all’asse."
+    },
+    "sceneViewLeft": {
+      "title": "Guarda da sinistra",
+      "help": "Mette la camera a sinistra della scena, allineata all’asse."
+    },
+    "sceneViewTop": {
+      "title": "Guarda dall’alto",
+      "help": "Mette la camera sopra la scena, a piombo. Ciò che serve a disporre gli oggetti al suolo."
+    },
+    "sceneViewBottom": {
+      "title": "Guarda dal basso",
+      "help": "Mette la camera sotto la scena, a piombo."
+    },
+    "sceneQuad": {
+      "title": "Quattro viste",
+      "help": "Divide la vista in quattro — dall’alto, di fronte e di profilo attorno alla vista in cui ci si muove. Ogni quarto orbita sotto il puntatore; quella in cui ci si muove conserva i gizmo."
+    },
+    "sceneGroup": {
+      "title": "Raggruppa",
+      "help": "Raccoglie gli oggetti selezionati sotto uno stesso gruppo. Spostare il gruppo li sposta tutti, e ⌘Z disfa il raggruppamento."
+    },
+    "sceneRename": {
+      "title": "Rinomina",
+      "help": "Apre nell’Outliner il nome dell’attore selezionato, per riscriverlo come con un doppio clic su di esso."
+    },
+    "sceneDuplicate": {
+      "title": "Duplica",
+      "help": "Posa una copia della selezione esattamente nello stesso posto, poi la seleziona."
+    },
+    "sceneDelete": {
+      "title": "Elimina",
+      "help": "Toglie dalla scena tutto ciò che è selezionato. Niente va perso per sempre: ⌘Z lo fa tornare."
+    },
+    "sceneSelectAll": {
+      "title": "Seleziona tutto",
+      "help": "Seleziona tutti gli attori della scena."
+    },
+    "sceneDeselect": {
+      "title": "Deseleziona",
+      "help": "Svuota la selezione: le maniglie scompaiono."
+    },
+    "sceneFindInContentBrowser": {
+      "title": "Cerca nel Content Browser",
+      "help": "Mostra nel Content Browser i file di cui sono fatti gli attori selezionati: modello, materiale, immagini, suono, script."
+    },
+    "sceneUndo": {
+      "title": "Annulla",
+      "help": "Annulla l’ultima cosa che hai fatto nella scena."
+    },
+    "sceneRedo": {
+      "title": "Ripristina",
+      "help": "Rifà ciò che hai appena annullato. Utile dopo aver annullato una volta di troppo."
+    },
+    "explorerOpen": {
+      "title": "Apri",
+      "help": "Apre il file scelto: una scena nella vista, uno script nell’editor di codice, un’immagine nel visualizzatore."
+    },
+    "explorerRename": {
+      "title": "Rinomina",
+      "help": "Rinomina il file o la cartella scelti, sul posto."
+    },
+    "explorerDuplicate": {
+      "title": "Duplica",
+      "help": "Posa una copia dei file scelti accanto a essi."
+    },
+    "explorerDelete": {
+      "title": "Elimina",
+      "help": "Mette i file scelti nel cestino del progetto, da dove possono essere recuperati."
+    },
+    "explorerSelectAll": {
+      "title": "Seleziona tutto",
+      "help": "Seleziona tutto ciò che mostra la cartella in corso."
+    },
+    "sceneSelect": {
+      "title": "Seleziona",
+      "help": "Lo strumento di base: fai clic su un oggetto della scena per sceglierlo, senza fargli nulla. È quello a cui si torna tra due manipolazioni."
+    },
+    "undo": {
+      "title": "Annulla",
+      "help": "Ritira l’ultima cosa che hai fatto in questo documento. Ogni documento ha la propria pila: annullare agisce sulla scheda in primo piano, non sulle altre."
+    },
+    "redo": {
+      "title": "Ripristina",
+      "help": "Rifà ciò che hai appena annullato. Utile dopo aver annullato una volta di troppo."
+    },
+    "canvasZoomIn": {
+      "title": "Zoom avanti",
+      "help": "Ingrandisce la vista di un passo, attorno al centro di ciò che è visibile. L’immagine non viene toccata, solo il modo di guardarla."
+    },
+    "canvasZoomOut": {
+      "title": "Zoom indietro",
+      "help": "Rimpicciolisce la vista di un passo, per riprendere l’immagine intera."
+    },
+    "canvasZoomFit": {
+      "title": "Adatta alla finestra",
+      "help": "Inquadra l’immagine intera nel pannello, con un margine, e non la ingrandisce mai oltre la sua dimensione reale."
+    },
+    "canvasZoomActual": {
+      "title": "Dimensione reale",
+      "help": "Un pixel dell’immagine per un pixel dello schermo: l’unica scala a cui si giudica la nitidezza."
+    },
+    "appNew": {
+      "title": "Nuovo…",
+      "help": "Apre la finestra che crea un progetto o un documento, da qualunque schermata"
+    },
+    "guiNew": {
+      "title": "Nuova interfaccia",
+      "help": "Apre la finestra Nuovo documento sull’interfaccia: il suo nome, il suo modello di partenza e la sua cartella"
+    },
+    "inputMapNew": {
+      "title": "Nuova mappa dei comandi",
+      "help": "Crea una mappa dei comandi da un punto di partenza standard"
+    },
+    "animationGraphNew": {
+      "title": "Nuovo grafo di animazione",
+      "help": "Apre la finestra Nuovo documento sul grafo di animazione: il suo nome, il suo punto di partenza e la sua cartella"
+    },
+    "landscapeBrushBigger": {
+      "title": "Ingrandisci il pennello",
+      "help": "Ingrandisce il pennello del paesaggio del 5% a ogni pressione"
+    },
+    "landscapeBrushSmaller": {
+      "title": "Riduci il pennello",
+      "help": "Riduce il pennello del paesaggio del 5% a ogni pressione"
+    },
+    "landscapeStrengthUp": {
+      "title": "Aumenta l’intensità",
+      "help": "Rafforza il pennello del paesaggio a ogni pressione"
+    },
+    "landscapeStrengthDown": {
+      "title": "Diminuisci l’intensità",
+      "help": "Indebolisce il pennello del paesaggio a ogni pressione"
+    },
+    "landscapeFalloffUp": {
+      "title": "Ammorbidisci il bordo",
+      "help": "Allarga la parte del pennello del paesaggio che sfuma verso il bordo"
+    },
+    "landscapeFalloffDown": {
+      "title": "Indurisci il bordo",
+      "help": "Riduce la parte del pennello del paesaggio che sfuma verso il bordo"
+    },
+    "levelSequenceNew": {
+      "title": "Nuova sequenza",
+      "help": "Apre la finestra Nuovo documento sulla sequenza: il suo nome, il suo modello e la sua cartella"
+    },
+    "sequencerAddKey": {
+      "title": "Aggiungi una chiave",
+      "help": "Aggiunge una chiave di trasformazione sugli attori selezionati, alla testina"
+    },
+    "sequencerPlay": {
+      "title": "Riproduci o pausa",
+      "help": "Avvia la sequenza nella vista 3D, o la ferma là dove si trova"
+    },
+    "sequencerToStart": {
+      "title": "Vai all’inizio",
+      "help": "Porta la testina all’inizio dell’intervallo di riproduzione"
+    },
+    "sequencerToEnd": {
+      "title": "Vai alla fine",
+      "help": "Porta la testina alla fine dell’intervallo di riproduzione"
+    },
+    "sequencerPreviousFrame": {
+      "title": "Fotogramma precedente",
+      "help": "Riporta la testina indietro di un fotogramma"
+    },
+    "sequencerNextFrame": {
+      "title": "Fotogramma successivo",
+      "help": "Fa avanzare la testina di un fotogramma"
+    },
+    "sequencerPreviousKey": {
+      "title": "Chiave precedente",
+      "help": "Porta la testina sulla chiave precedente"
+    },
+    "sequencerNextKey": {
+      "title": "Chiave successiva",
+      "help": "Porta la testina sulla chiave successiva"
+    },
+    "sequencerRangeStart": {
+      "title": "Inizio intervallo qui",
+      "help": "Fa iniziare l’intervallo di riproduzione alla testina"
+    },
+    "sequencerRangeEnd": {
+      "title": "Fine intervallo qui",
+      "help": "Fa terminare l’intervallo di riproduzione alla testina"
+    },
+    "sequencerDelete": {
+      "title": "Elimina",
+      "help": "Rimuove dalla sequenza ciò che è selezionato: chiavi, stacchi di camera, eventi, suoni, sottosequenze"
+    },
+    "sequencerKeyAuto": {
+      "title": "Chiavi a curva, tangenti automatiche",
+      "help": "Trasforma le chiavi scelte in una curva la cui pendenza viene impostata dall’editor, senza mai sorpassare"
+    },
+    "sequencerKeyUser": {
+      "title": "Chiavi a curva, tangente utente",
+      "help": "Trasforma le chiavi scelte in una curva con un’unica pendenza, da impostare"
+    },
+    "sequencerKeyBreak": {
+      "title": "Chiavi a curva, tangenti spezzate",
+      "help": "Trasforma le chiavi scelte in una curva con due pendenze, in arrivo e in partenza"
+    },
+    "sequencerKeyLinear": {
+      "title": "Chiavi lineari",
+      "help": "Va da una chiave alla successiva in linea retta"
+    },
+    "sequencerKeyConstant": {
+      "title": "Chiavi costanti",
+      "help": "Mantiene il valore fino alla chiave successiva, poi salta"
+    },
+    "foliageTypeNew": {
+      "title": "Nuovo tipo di fogliame",
+      "help": "Apre la finestra Nuovo documento sul tipo di fogliame: il suo nome, il suo modello di partenza e la sua cartella"
+    },
+    "particleSystemNew": {
+      "title": "Nuovo sistema di particelle",
+      "help": "Apre la finestra Nuovo documento sul sistema di particelle: il suo nome, il suo modello di partenza e la sua cartella"
+    },
+    "dataTableNew": {
+      "title": "Nuova tabella di dati",
+      "help": "Apre la finestra Nuovo documento sulla tabella dati: il suo nome, il modello di partenza e la sua cartella"
+    },
+    "materialNew": {
+      "title": "Nuovo materiale",
+      "help": "Apre la finestra Nuovo documento sul materiale: il suo nome, il suo modello di partenza e la sua cartella"
+    },
+    "sceneIsolate": {
+      "title": "Isola la selezione",
+      "help": "Lascia sullo schermo solo gli oggetti scelti, il tempo di lavorarci. Nulla viene modificato: premendo una seconda volta la scena torna esattamente com’era, compresi gli oggetti che avevi nascosto tu."
+    },
+    "sceneHide": {
+      "title": "Nascondi la selezione",
+      "help": "Toglie dalla vista gli oggetti scelti senza toccare il documento. «Mostra tutto» li fa tornare."
+    },
+    "sceneShowAll": {
+      "title": "Mostra tutto",
+      "help": "Annulla i nascondimenti e l’isolamento fatti dalla vista. Gli oggetti che il documento stesso dichiara nascosti restano nascosti."
+    },
+    "sceneDisplay": {
+      "title": "Modalità di visualizzazione",
+      "help": "Fa scorrere ciò che la vista disegna: le superfici, i loro spigoli soli, o entrambi insieme. Il menu del pulsante permette di sceglierne uno direttamente."
+    },
+    "sceneCopy": {
+      "title": "Copia",
+      "help": "Trattiene la selezione per poterla incollare, qui o in un’altra scena. Questi appunti sono quelli dello studio: non toccano quelli di sistema."
+    },
+    "sceneCut": {
+      "title": "Taglia",
+      "help": "Trattiene la selezione e la toglie dalla scena. ⌘Z la fa tornare."
+    },
+    "scenePaste": {
+      "title": "Incolla",
+      "help": "Mette ciò che è stato copiato nella scena in primo piano, e lo seleziona. Incollare due volte crea due copie distinte."
+    },
+    "sceneUngroup": {
+      "title": "Separa",
+      "help": "Porta gli attori fuori dai gruppi selezionati, al loro posto e senza spostarli, poi elimina i gruppi svuotati."
+    },
+    "sceneAttach": {
+      "title": "Collega all’ultimo scelto",
+      "help": "Collega gli attori selezionati sotto quello scelto per ultimo: spostarlo li porta con sé. È come trascinarli sulla sua riga dell’Outliner, da tastiera."
+    },
+    "sceneSnapToFloor": {
+      "title": "Aggancia al suolo",
+      "help": "Fa scendere ogni attore scelto dritto in basso finché non poggia su ciò che sta sotto: il suolo, un terreno, un altro oggetto. Un attore senza nulla sotto resta fermo."
+    },
+    "sceneSelectChildren": {
+      "title": "Seleziona i figli",
+      "help": "Sostituisce la selezione con ciò che è agganciato direttamente sotto, un solo livello più in basso. Utile per prendere il contenuto di un gruppo senza il gruppo."
+    },
+    "sceneSelectDescendants": {
+      "title": "Seleziona tutti i discendenti",
+      "help": "Sostituisce la selezione con tutto ciò che è agganciato sotto, a tutti i livelli."
+    },
+    "sceneSelectSameKind": {
+      "title": "Seleziona lo stesso tipo",
+      "help": "Seleziona nella scena tutti gli attori dello stesso tipo di quelli scelti: la stessa forma per una mesh, lo stesso tipo per una luce."
+    },
+    "sceneGameView": {
+      "title": "Vista di gioco",
+      "help": "Mostra la scena come la mostrerà il gioco: senza griglia, senza icone delle lampade e delle camere, senza volumi, senza contorno né maniglie. Richiamandola, ripristina gli aiuti."
+    },
+    "sceneImmersive": {
+      "title": "Vista immersiva",
+      "help": "Estende la vista a tutta la finestra, insieme alle sue due barre: i pannelli e la barra dei menu vi passano sotto. Richiamandola, ripristina la disposizione."
+    },
+    "sceneBookmarkSet": {
+      "help": "Ricorda dove si trova la camera e cosa guarda sotto questa cifra, al posto di ciò che vi era ricordato. Il segnalibro viene salvato con la scena, e ⌘Z lo rimuove."
+    },
+    "sceneBookmarkJump": {
+      "help": "Riporta la camera là dove la tiene questo segnalibro. Disattivato finché la scena non ne ha uno sotto questa cifra."
+    },
+    "sceneBookmarkSet0": {
+      "title": "Posiziona il segnalibro 0"
+    },
+    "sceneBookmarkJump0": {
+      "title": "Vai al segnalibro 0"
+    },
+    "sceneBookmarkSet1": {
+      "title": "Posiziona il segnalibro 1"
+    },
+    "sceneBookmarkJump1": {
+      "title": "Vai al segnalibro 1"
+    },
+    "sceneBookmarkSet2": {
+      "title": "Posiziona il segnalibro 2"
+    },
+    "sceneBookmarkJump2": {
+      "title": "Vai al segnalibro 2"
+    },
+    "sceneBookmarkSet3": {
+      "title": "Posiziona il segnalibro 3"
+    },
+    "sceneBookmarkJump3": {
+      "title": "Vai al segnalibro 3"
+    },
+    "sceneBookmarkSet4": {
+      "title": "Posiziona il segnalibro 4"
+    },
+    "sceneBookmarkJump4": {
+      "title": "Vai al segnalibro 4"
+    },
+    "sceneBookmarkSet5": {
+      "title": "Posiziona il segnalibro 5"
+    },
+    "sceneBookmarkJump5": {
+      "title": "Vai al segnalibro 5"
+    },
+    "sceneBookmarkSet6": {
+      "title": "Posiziona il segnalibro 6"
+    },
+    "sceneBookmarkJump6": {
+      "title": "Vai al segnalibro 6"
+    },
+    "sceneBookmarkSet7": {
+      "title": "Posiziona il segnalibro 7"
+    },
+    "sceneBookmarkJump7": {
+      "title": "Vai al segnalibro 7"
+    },
+    "sceneBookmarkSet8": {
+      "title": "Posiziona il segnalibro 8"
+    },
+    "sceneBookmarkJump8": {
+      "title": "Vai al segnalibro 8"
+    },
+    "sceneBookmarkSet9": {
+      "title": "Posiziona il segnalibro 9"
+    },
+    "sceneBookmarkJump9": {
+      "title": "Vai al segnalibro 9"
+    },
+    "sceneFrameFollow": {
+      "title": "Segui la selezione",
+      "help": "Inquadra la selezione e la tiene nella vista: ciò che si muove porta la camera con sé, con l’angolo e la distanza già scelti. Richiamato, lascia la presa."
+    },
+    "sceneProjection": {
+      "title": "Proiezione",
+      "help": "Passa dalla prospettiva, dove le fughe convergono, alla proiezione ortografica, dove le parallele restano parallele. È ciò che permette di giudicare un allineamento a occhio."
+    },
+    "sceneMaximize": {
+      "title": "Ingrandisci la vista",
+      "help": "Riposiziona tutti i pannelli attorno ai documenti per lasciare spazio alla vista; l’intestazione, le barre laterali e la barra di stato restano. Richiamato di nuovo, rimette i pannelli com’erano."
+    },
+    "scenePilot": {
+      "title": "Pilota l’attore",
+      "help": "La camera prende il posto dell’attore scelto e guarda dove guarda lui; volare o ruotare la vista lo porta allora con sé, per mirare a occhio una camera o una lampada. Richiamato di nuovo, la camera ne esce. Tutto il volo si annulla in un solo passaggio."
+    },
+    "sceneSnapToView": {
+      "title": "Sposta alla camera",
+      "help": "Sposta gli attori scelti nel punto in cui si trova la camera della vista, orientati come essa guarda. Utile per piazzare una camera o una lampada su ciò che si vede."
+    },
+    "sceneLockMovement": {
+      "title": "Blocca lo spostamento",
+      "help": "Chiude tutti i lucchetti degli attori scelti: né le maniglie né i Dettagli li spostano più. Richiamato di nuovo, li apre. Il blocco dura per tutta la visita, come ogni lucchetto."
+    },
+    "skyboxNew": {
+      "title": "Nuovo cielo",
+      "help": "Apre la finestra Nuovo documento sul cielo: il suo nome e la sua cartella"
+    },
+    "skyboxView": {
+      "title": "Cambia vista",
+      "help": "Scorre i quattro modi di guardare il cielo: immersivo, panoramico, croce, facce."
+    },
+    "skyboxProbes": {
+      "title": "Sonde di luce",
+      "help": "Mostra o nasconde le sfere testimone. Un cielo si giudica da ciò che illumina, non dalla sua immagine."
+    }
+  },
+  "keys": {
+    "Space": "Spazio",
+    "Enter": "Invio",
+    "Escape": "Esc",
+    "Delete": "Canc",
+    "Backspace": "Backspace",
+    "Tab": "Tab",
+    "Home": "Inizio",
+    "End": "Fine",
+    "PageUp": "Pag su",
+    "PageDown": "Pag giù"
+  }
+}

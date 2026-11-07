@@ -1,0 +1,52 @@
+{
+  "activity": {
+    "all": "Alle",
+    "allHint": "Hebt diesen Filter auf: Das Protokoll zeigt wieder alles",
+    "clearFilters": "Alle anzeigen",
+    "dismiss": "Ausblenden",
+    "failures_one": "{{count, number}} Fehlschlag",
+    "failures_many": "{{count, number}} Fehlschläge",
+    "failures_other": "{{count, number}} Fehlschläge",
+    "filterHint": "Zeigt nur die Einträge dieser Art — es können mehrere gleichzeitig angehakt werden",
+    "filters": {
+      "levels": "Stufe",
+      "topics": "Thema",
+      "summary": "{{facet}}: {{choice}}",
+      "hint": "Wählt die Werte aus, die behalten werden — ist keiner angehakt, bleiben alle"
+    },
+    "notPlacedFiles_one": "„{{names}}“ wurde nicht abgelegt: diese Fläche nimmt diese Art von Datei nicht an",
+    "notPlacedFiles_many": "„{{names}}“ wurden nicht abgelegt: diese Fläche nimmt diese Arten von Dateien nicht an",
+    "notPlacedFiles_other": "„{{names}}“ wurden nicht abgelegt: diese Fläche nimmt diese Arten von Dateien nicht an",
+    "levels": {
+      "info": "Information",
+      "warn": "Warnung",
+      "error": "Fehlschlag"
+    },
+    "noMatch": "Nichts entspricht diesem Filter.",
+    "none": "Nichts zu melden.",
+    "open": "Aktivitätsprotokoll anzeigen",
+    "openHint": "Öffnet das Aktivitätsprotokoll — und markiert alles darin als gelesen",
+    "topics": {
+      "generation": "Generierung",
+      "import": "Import",
+      "library": "Bibliothek",
+      "document": "Dokument",
+      "project": "Projekt",
+      "shell": "Benutzeroberfläche",
+      "assistant": "Assistent",
+      "game": "Spiel"
+    },
+    "searchHint": "Zeigt nur die Zeilen, die diesen Text enthalten",
+    "clear": "Protokoll leeren",
+    "clearHint": "Löscht alle Zeilen aus dem Ausgabeprotokoll; die Filter bleiben erhalten",
+    "openPanel": "Ausgabeprotokoll öffnen",
+    "openPanelHint": "Zeigt das Protokoll in seinem Bereich, wo sich jede Zeile vollständig lesen und durchsuchen lässt",
+    "dismissHint": "Entfernt diesen Hinweis; die Zeile bleibt im Ausgabeprotokoll",
+    "generated_one": "{{count, number}} Asset generiert",
+    "generated_many": "{{count, number}} Assets generiert",
+    "generated_other": "{{count, number}} Assets generiert",
+    "jobCancelled": "Generierung „{{name}}“ abgebrochen",
+    "jobFailed": "Die Generierung „{{name}}“ ist fehlgeschlagen",
+    "jobWaitsForProject": "„{{label}}“ ist fertig. Das Ergebnis wartet im Projekt {{project}}: Öffnen Sie es innerhalb von sieben Tagen wieder, um es abzuholen."
+  }
+}

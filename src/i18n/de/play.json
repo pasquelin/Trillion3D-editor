@@ -1,0 +1,280 @@
+{
+  "play": {
+    "view": "Spielansicht",
+    "starting": "Das Spiel wird gestartet…",
+    "failed": "Das Spiel konnte nicht starten: siehe Ausgabeprotokoll.",
+    "hintClick": "Klicken Sie in die Ansicht, um zu spielen",
+    "hintRelease": "Maus freigeben",
+    "hintStop": "stoppen",
+    "restart": "Neu starten",
+    "stop": "Stoppen",
+    "stopShortcut": "Umschalt+Esc",
+    "debugHint": "Was das Spiel über sich selbst sagt: Bilder pro Sekunde, Schritte, Rechenzeiten, Fehler"
+  },
+  "game": {
+    "play": {
+      "start": "Spielen",
+      "startHint": "Spielt die Szene als Partie ab, ohne das Dokument anzurühren",
+      "stop": "Stoppen",
+      "stopHint": "Verwirft die Partie und stellt die Szene wieder her, wie sie war",
+      "faults_one": "{{count, number}} Fehler",
+      "faults_many": "{{count, number}} Fehler",
+      "faults_other": "{{count, number}} Fehler",
+      "readout": "{{fps}} fps · Schritt {{tick}}"
+    },
+    "window": {
+      "debug": "Debugging",
+      "framePerformance": "CPU {{cpu}} ms · Rendering {{render}} ms",
+      "renderPerformance": "{{calls, number}} Draw Calls · {{triangles, number}} Dreiecke",
+      "noFaults": "Keine Fehler"
+    },
+    "section": {
+      "title": "Komponenten",
+      "add": "Komponente hinzufügen",
+      "addHint": "Gibt diesem Akteur etwas zu tun, während die Partie läuft: sich drehen, hin und her schwingen oder einem Skript folgen",
+      "remove": "Lösen",
+      "removeHint": "Nimmt diese Komponente vom Akteur, samt ihren Einstellungen",
+      "empty": "Dieser Akteur tut während der Partie nichts.",
+      "emptyHint": "Eine Komponente sagt, was der Akteur TUT, während sein Typ sagt, was er zeichnet."
+    },
+    "components": {
+      "script": {
+        "title": "Skript",
+        "description": "Übergibt den Akteur dem Code: Was eine Datei des Projekts ihm zu tun sagt, läuft in jedem Bild der Partie."
+      },
+      "rotator": {
+        "title": "Dauerdrehung",
+        "description": "Dreht den Akteur während des Spiels endlos um sich selbst — ein Sammelobjekt, ein Propeller, ein Mechanismus."
+      },
+      "oscillator": {
+        "title": "Pendelbewegung",
+        "description": "Bewegt den Akteur während des Spiels endlos zu beiden Seiten seiner Stelle — eine Plattform, ein Kolben, eine Tür."
+      }
+    },
+    "fields": {
+      "enabled": "Aktiv",
+      "script": "Datei",
+      "speed": "Geschwindigkeit (°/s)",
+      "offset": "Versatz (m)",
+      "period": "Hin- und Rückweg (s)"
+    },
+    "needs": {
+      "script": "Wählen Sie zuerst direkt darüber unter „Datei“ ein Skript: ohne eines bewirkt diese Einstellung nichts."
+    },
+    "fieldHints": {
+      "enabled": "Nicht angehakt bleibt die Komponente am Akteur und behält ihre Einstellungen, ausgegraut, bewirkt während des Spiels aber nichts mehr",
+      "script": {
+        "source": "Die Codedatei, die diese Komponente ausführt, aus den Skripten des Projekts. Ein aus dem Inhaltsbrowser auf diesen Abschnitt gezogenes Skript fügt eine weitere Komponente hinzu",
+        "prop": "Eine Einstellung, die das Skript in defineScript({ props }) deklariert und in self.props.{{name}} liest; ihr Standardwert ist {{value}}",
+        "undeclared": "Ein Wert, den diese Komponente trägt, den ihr Skript aber nicht deklariert; self.props liest ihn unverändert"
+      },
+      "rotator": {
+        "speed": "Die Grad pro Sekunde um X, Y und Z; ein negativer Wert dreht in die andere Richtung, 0 dreht auf dieser Achse nicht"
+      },
+      "oscillator": {
+        "offset": "Wie weit sich der Akteur auf X, Y und Z von seiner Stelle entfernt, in Metern: er geht bis zu diesem Versatz, kehrt zu seiner Stelle zurück und geht dann ebenso weit in die Gegenrichtung",
+        "period": "Die Sekunden für einen vollständigen Hin- und Rückweg, zu beiden Seiten seiner Stelle: je kürzer, desto schneller"
+      }
+    },
+    "inputMap": {
+      "actionId": "Aktion",
+      "actionKind": "Wert",
+      "addAction": "Aktion hinzufügen",
+      "addBinding": "Belegung hinzufügen",
+      "binding": "Belegung für {{device}}",
+      "applyPresetHint": "Ersetzt diese Eingabebelegung durch den gewählten Ausgangspunkt",
+      "axis": "Achse",
+      "context": "Kontext",
+      "defaultActive": "Beim Start aktiv",
+      "deadZone": "Totzone",
+      "deviceLabel": "Gerät",
+      "duplicateId": "Mehrere Eingabebelegungen verwenden die Kennung „{{id}}“. Geben Sie jedem Kontext eine eindeutige Kennung.",
+      "device": {
+        "gamepad": "Gamepad",
+        "keyboard": "Tastatur",
+        "mouse": "Maus"
+      },
+      "id": "Kennung",
+      "invalid": "Das JSON beschreibt keine gültige Eingabebelegung.",
+      "invert": "Umkehren",
+      "jsonLabel": "JSON der Eingabebelegung",
+      "kind": {
+        "axis1": "Eine Achse",
+        "axis2": "Zwei Achsen",
+        "button": "Taste"
+      },
+      "loadFailed": "Diese Eingabebelegung konnte nicht gelesen werden.",
+      "loading": "Eingabebelegung wird geladen…",
+      "preset": {
+        "character": "Charakter",
+        "flight": "Flug",
+        "menu": "Menü",
+        "studio": "Studio",
+        "vehicle": "Fahrzeug",
+        "firstPersonShooter": "Ego-Shooter",
+        "thirdPersonAction": "Action in der 3. Person",
+        "stealth": "Schleichen",
+        "survivalCraft": "Survival-Crafting",
+        "topDownRpg": "Top-Down-RPG",
+        "twinStick": "Zwei Sticks",
+        "platformer2d": "2D-Plattformer",
+        "metroidvania": "Metroidvania",
+        "racing": "Rennspiel",
+        "kart": "Kart",
+        "motorbike": "Motorrad",
+        "boat": "Boot",
+        "tank": "Panzer",
+        "helicopter": "Hubschrauber",
+        "fighterJet": "Kampfjet",
+        "spaceFlight": "Raumflug",
+        "drone": "Drohne",
+        "fighting": "Kampf",
+        "sportsTeam": "Teamsport",
+        "rhythm": "Rhythmus",
+        "blockPuzzle": "Blöcke stapeln",
+        "pointAndClick": "Zeigen und klicken",
+        "rtsCamera": "Strategie",
+        "tycoonBuilder": "Aufbau",
+        "photoMode": "Fotomodus",
+        "cinematicSkip": "Zwischensequenz",
+        "dialogue": "Dialog",
+        "menuTabs": "Menü mit Reitern",
+        "spectator": "Zuschauer"
+      },
+      "presets": "Ausgangspunkte",
+      "priority": "Priorität",
+      "removeAction": "Aktion entfernen",
+      "removeBinding": "Belegung entfernen",
+      "scale": "Skalierung",
+      "unnamedAction": "Aktion ohne Namen",
+      "capture": "Drücken",
+      "capturing": "Drücken…",
+      "captureHint": "Verbindet diese Steuerung mit der nächsten gedrückten Taste oder dem nächsten betätigten Gamepad-Element. Esc bricht ab.",
+      "help": {
+        "id": "Der Name des Kontexts — das, was ein Skript einschaltet und was der eingebaute Rückfall ergänzt. Er stammt vom Dateinamen; zwei Dateien mit derselben Kennung ergäben einen einzigen Kontext.",
+        "priority": "Wer gewinnt, wenn zwei aktive Kontexte dieselbe Aktion deklarieren. Die HÖHERE Zahl schreibt zuletzt und setzt sich durch. Die eingebauten Kontexte Charakter, Fahrzeug und Flug liegen bei 0, 10 und 10.",
+        "defaultActive": "Ob diese Belegung von Beginn einer Partie an in Betrieb ist. Sonst muss ein Skript sie einschalten — ein Menükontext öffnet und schließt sich so.",
+        "actionId": "Der Name, den ein Skript liest, und mit ihm die eingebauten Controller: `move`, `jump`, `steer`. Dieser Name zählt, nie die Taste.",
+        "actionKind": "Was die Aktion zurückgibt: eine Taste gibt Ja oder Nein zurück, eine Achse eine Zahl zwischen −1 und 1, zwei Achsen ein Paar — das, was ein Stick sagt.",
+        "device": "Woher die Steuerung kommt. Eine Aktion kann mehrere tragen: So antwortet ein Spiel auf Tastatur UND Gamepad, ohne zu wissen, welche gesprochen hat.",
+        "axis": "Auf welche der beiden Hälften diese Taste drückt. Eine Aktion mit zwei Achsen besteht aus vier Tasten, zwei pro Achse.",
+        "scale": "Wie weit diese Belegung drückt und in welche Richtung. −1 für die Hälfte, die nach links oder nach hinten geht, 1 für die andere.",
+        "deadZone": "Unterhalb dieses Werts gilt der Stick als in Ruhe. Ein abgenutzter Stick driftet: ohne Totzone läuft der Charakter von allein los.",
+        "invert": "Kehrt diese Steuerung um. Was manche Piloten von der Neigung erwarten, und niemand von etwas anderem."
+      },
+      "documentDescription": "Eine Steuerungskarte sagt, welche Taste oder welcher Knopf jede Aktion des Spiels auslöst. Das Spiel liest die NAMEN der Aktionen, nie die Tasten: eine Taste hier zu ändern ändert kein Skript.",
+      "views": "Bearbeitungsansicht",
+      "writeFailed": "Diese Steuerungskarte konnte nicht auf die Festplatte geschrieben werden.",
+      "contextDescription": "Wie dieser Satz von Steuerungen heißt, und wann er in Dienst tritt.",
+      "actionsTitle": "Aktionen",
+      "actionsDescription": "Eine Aktion pro Sache, die die Spielerin oder der Spieler tun kann. Der Name ist, was das Spiel liest; die Zuordnungen darunter sind die Tasten, die sie auslösen.",
+      "bindings": "Zuordnungen",
+      "bindingsDescription": "Jede Taste und jeder Regler, der diese Aktion auslöst. Eine Aktion kann mehrere tragen: so antwortet ein Spiel auf Tastatur UND Gamepad.",
+      "bindingRank": "Zuordnung {{rank}}",
+      "noBinding": "Keine Zuordnung: diese Aktion antwortet auf nichts.",
+      "noAction": "Keine Aktion: dieser Kontext tut noch nichts.",
+      "presetsDescription": "Ein fertiger Ausgangspunkt. Er ersetzt die Aktionen dieser Karte; der Name des Kontexts bleibt, wie er ist.",
+      "viewHint": {
+        "simple": "Zeigt Aktion für Aktion, was die Karte tut, ohne Einstellungen",
+        "expert": "Öffnet jede Einstellung als Formular",
+        "json": "Zeigt die Datei genau so, wie sie auf der Festplatte steht"
+      },
+      "action": {
+        "move": "Die Figur bewegen: links, rechts, vorwärts, rückwärts.",
+        "look": "Umsehen: Kopf oder Kamera drehen.",
+        "jump": "Springen.",
+        "run": "Rennen, solange der Regler gehalten wird.",
+        "interact": "Auf das wirken, was davor steht: öffnen, aufheben, sprechen.",
+        "steer": "Lenken: das Fahrzeug fährt nach links oder rechts.",
+        "accelerate": "Beschleunigen.",
+        "brake": "Bremsen.",
+        "handBrake": "Handbremse: die Hinterräder blockieren, das Fahrzeug driftet.",
+        "exit": "Das Fahrzeug verlassen.",
+        "pitch": "Nicken: die Nase des Fluggeräts senkt oder hebt sich.",
+        "roll": "Rollen: das Fluggerät neigt sich zur Seite.",
+        "yaw": "Gieren: die Nase schwenkt nach links oder rechts, ohne sich zu neigen.",
+        "throttle": "Der Schub: wie viel Kraft der Motor gibt.",
+        "navigate": "Die Auswahl in einem Menü bewegen.",
+        "next": "Zum nächsten Eintrag gehen.",
+        "previous": "Zum vorherigen Eintrag zurück.",
+        "confirm": "Das Gewählte bestätigen.",
+        "back": "Zurückgehen oder schließen.",
+        "custom": "Eine eigene Aktion: ein Skript liest diesen Namen, um zu wissen, wann sie ausgelöst wurde."
+      }
+    },
+    "animationGraph": {
+      "hint": "Der Graph, den das Spiel abspielt: Parameter, Zustände und Übergänge.",
+      "invalid": "Das JSON beschreibt keinen gültigen Animationsgraph.",
+      "jsonLabel": "JSON des Animationsgraphs",
+      "loadFailed": "Dieser Animationsgraph konnte nicht gelesen werden.",
+      "loading": "Animationsgraph wird geladen…",
+      "writeFailed": "Dieser Animationsgraph konnte nicht auf die Festplatte geschrieben werden.",
+      "views": "Bearbeitungsansicht",
+      "viewHint": {
+        "simple": "Zeigt Zustand für Zustand, was der Graph spielt, ohne Einstellungen",
+        "expert": "Öffnet jede Einstellung als Formular",
+        "json": "Zeigt die Datei genau so, wie sie auf der Festplatte steht"
+      },
+      "context": "Kontext",
+      "contextDescription": "Wie dieser Graph heißt, welche Körperhälfte er steuert, und mit welchem Zustand ein Spiel beginnt.",
+      "id": "Bezeichner",
+      "idHelp": "Der Name, unter dem ein Skript diesen Graphen anfordert. Er kommt vom Dateinamen.",
+      "initial": "Anfangszustand",
+      "initialHelp": "Der Zustand, der gespielt wird, sobald die Figur auftritt. Von ihm gehen die ersten Übergänge aus.",
+      "parameters": "Parameter",
+      "parametersDescription": "Die Werte, über die Übergänge entscheiden. Einige veröffentlicht das Spiel selbst; die anderen gehören Ihnen.",
+      "builtInDescription": "Die ersten veröffentlicht das Spiel bei jedem Schritt: Tempo, Bodenkontakt, Sprung. Sie können sie ohne Deklaration verwenden.",
+      "parameterKind": "Art",
+      "parameterKinds": {
+        "number": "Zahl",
+        "boolean": "Ja oder nein"
+      },
+      "addParameter": "Parameter hinzufügen",
+      "removeParameter": "Diesen Parameter entfernen",
+      "noParameter": "Kein eigener Parameter: nur die des Spiels stehen bereit.",
+      "states": "Zustände",
+      "statesDescription": "Was die Figur gerade tun kann, und welche Animation jeder Zustand spielt.",
+      "stateDescription": "Ein Zustand spielt eine Animation, solange nichts ihn verlässt.",
+      "addState": "Zustand hinzufügen",
+      "removeState": "Diesen Zustand entfernen",
+      "initialBadge": "Beginn",
+      "clipKindHelp": "Woher die Animation kommt: aus der Datei des Modells, mit dem Studio geliefert, oder aus einer Datei des Projekts.",
+      "clipKinds": {
+        "embedded": "Die des Modells",
+        "bundled": "Mit dem Studio geliefert",
+        "asset": "Eine Datei des Projekts"
+      },
+      "speedFrom": "Tempo gesteuert von",
+      "speedFromHelp": "Der Parameter, der das Tempo der Animation multipliziert. So bleibt ein Gehzyklus unter einer schneller werdenden Figur.",
+      "speedFromNone": "Keiner",
+      "transitions": "Übergänge",
+      "transitionsDescription": "Der Weg von einem Zustand zum anderen, und was dafür wahr sein muss.",
+      "transitionRank": "Übergang {{rank}}",
+      "transitionSentence": "{{from}} → {{to}}",
+      "addTransition": "Übergang hinzufügen",
+      "removeTransition": "Diesen Übergang entfernen",
+      "noTransition": "Kein Übergang: der Anfangszustand wird endlos gespielt.",
+      "anyState": "Beliebiger Zustand",
+      "from": "Von",
+      "fromHelp": "Der Zustand, der verlassen wird. „Beliebiger Zustand“ lässt einen Sprung unterbrechen, was gerade lief.",
+      "to": "Nach",
+      "exitTime": "Ausgang erlaubt ab",
+      "exitTimeHelp": "Der Anteil der Animation, der vor dem Ausgang gespielt wird. So darf eine Landung zu Ende gehen, statt abgeschnitten zu werden.",
+      "priority": "Priorität",
+      "priorityHelp": "Wer gewinnt, wenn zwei Übergänge im selben Augenblick möglich sind. Die höhere Zahl nimmt ihn.",
+      "fadeHelp": "Die Überblendung zwischen beiden Animationen, in Sekunden. Bei null ist der Wechsel hart.",
+      "parameterRank": "Parameter {{rank}}",
+      "conditionRank": "Bedingung {{rank}}",
+      "stateOnce": "Einmal gespielt",
+      "stateEntries": "Was hierher führt",
+      "stateEntryWhen": "Von {{from}}, wenn {{when}}",
+      "stateEntryAlways": "Von {{from}}, am Ende der Animation",
+      "stateNoEntry": "Noch führt nichts hierher."
+    },
+    "scriptView": {
+      "simple": "Einfach",
+      "expert": "Experte",
+      "json": "JSON"
+    }
+  }
+}

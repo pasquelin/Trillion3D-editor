@@ -1,0 +1,54 @@
+{
+  "code": {
+    "unavailable": "The editor could not load.",
+    "noProblems": "No problems",
+    "openProblem": "Open at this line",
+    "at": "line {{line, number}}, column {{column, number}}",
+    "inputMap": {
+      "overwrite": "The maps “{{winner}}” and “{{loser}}” both declare the action {{action}}: “{{winner}}” wins ({{reason}}).",
+      "overwriteBuiltIn": "The map “{{map}}” and the built-in map “{{builtIn}}” both declare the action {{action}}: “{{winner}}” wins ({{reason}}).",
+      "higher": "higher priority",
+      "later": "equal priority, project order",
+      "builtInLast": "equal priority, the built-in map comes after the project’s",
+      "open": "Open “{{name}}” in the control map editor"
+    },
+    "playerStart": {
+      "overNothing": "“{{name}}” stands over nothing: no physics body under this Player Start, so the character will fall to the fall height before it respawns.",
+      "fix": "Give the floor under it a body (Details › Physics › Simulation: Fixed). A click selects “{{name}}”."
+    },
+    "mapCheck": {
+      "missingFile": "“{{name}}” cites {{path}}, which is no longer in the project: what it expects from it will be missing in the game.",
+      "missingFileFix": "Put the file back at that path, or choose another in its Details.",
+      "materialFile": "The material {{material}} of “{{name}}” cites {{path}}, which is no longer in the project.",
+      "materialFileFix": "Open the material to choose another image, or put the file back at that path.",
+      "modelEmpty": "The model “{{name}}” has no source: it draws nothing.",
+      "modelNotManifest": "The source of “{{name}}”, {{path}}, is not a compiled model: it draws nothing.",
+      "modelFix": "A model actor cites a compiled model’s manifest: place the model from the Content Browser, or delete this actor.",
+      "noSound": "The ambient sound “{{name}}” plays nothing: it is given no sound.",
+      "noSoundFix": "Choose a sound for it in its Details.",
+      "noEffect": "The particle effect “{{name}}” plays nothing: it is given no system.",
+      "noEffectFix": "Choose a particle system for it in its Details.",
+      "startsOverlap": "The Player Starts “{{name}}” and “{{other}}” overlap: one is likely a copy left in place, and the game starts from only one.",
+      "startsOverlapFix": "Move them apart, or delete the one too many.",
+      "firstBody": "first body",
+      "secondBody": "second body",
+      "constraintNone": "The constraint “{{name}}” has no {{which}}: it holds nothing.",
+      "constraintMissing": "The {{which}} of the constraint “{{name}}” is no longer in the scene: it holds nothing.",
+      "constraintNoPhysics": "The {{which}} of the constraint “{{name}}”, “{{body}}”, is not simulated: the joint cannot hold it.",
+      "constraintFix": "Choose a mesh with physics in Details › Constraint, or give the body physics.",
+      "sceneFile": "The scene cites {{path}}, which is no longer in the project ({{place}}).",
+      "sceneFileFix": "A click opens {{place}}, where that path is changed.",
+      "select": "A click selects “{{name}}”.",
+      "selectBoth": "A click selects both."
+    },
+    "languages": {
+      "typescript": "TypeScript",
+      "javascript": "JavaScript",
+      "json": "JSON",
+      "markdown": "Markdown",
+      "css": "CSS",
+      "html": "HTML",
+      "plaintext": "Plain text"
+    }
+  }
+}

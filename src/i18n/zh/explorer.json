@@ -1,0 +1,33 @@
+{
+  "explorer": {
+    "rename": "重命名",
+    "trash": "移到回收站",
+    "noProject": "没有打开任何项目。创建或打开一个项目以查看它的文档。",
+    "empty": "无法读取这个项目文件夹。",
+    "open": "已打开",
+    "renameHint": "同时改变屏幕上和磁盘上的名称——它们是同一个",
+    "newFolder": "新建文件夹",
+    "newFolderHint": "在当前显示的文件夹中创建一个空文件夹",
+    "newFolderName": "文件夹",
+    "duplicate": "创建副本",
+    "duplicateHint": "在原件旁边放一份副本，用一个未被占用的名称",
+    "trashConfirm": "移到回收站",
+    "noMatch": "这个项目里没有文件叫这个名字。",
+    "emptyFolder": "这个文件夹里没有任何内容。",
+    "crumbs": "当前文件夹",
+    "projectFolder": "项目",
+    "crumbHint": "回到这个文件夹",
+    "back": "后退",
+    "backHint": "回到刚才显示的文件夹",
+    "forward": "前进",
+    "forwardHint": "回到后退按钮离开的那个文件夹",
+    "up": "上级文件夹",
+    "upHint": "在项目中向上一级",
+    "fileInfo": "文件信息",
+    "fileInfoHint": "打开一个窗口，说明工作室关于这一项所知道的一切",
+    "sort": {
+      "name": "名称：A 到 Z",
+      "nameDesc": "名称：Z 到 A"
+    }
+  }
+}

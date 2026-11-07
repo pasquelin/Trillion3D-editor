@@ -1,0 +1,59 @@
+{
+  "project": {
+    "browserTitle": "I tuoi progetti",
+    "defaultName": "Il mio gioco",
+    "storage": "Dove salvarlo",
+    "storageOpfs": "Nel browser",
+    "storageOpfsHint": "Veloce e senza autorizzazioni; esporta un .zip per portarlo fuori.",
+    "storageFolder": "In una cartella del disco",
+    "storageFolderHint": "I file restano sul tuo disco (Chrome ed Edge).",
+    "opened": "Aperto {{when}}",
+    "inBrowser": "Browser",
+    "onDisk": "Disco",
+    "deleteTitle": "Eliminare «{{name}}»?",
+    "deleteBrowser": "I suoi file nel browser verranno cancellati definitivamente.",
+    "levelName": "Nome della scena",
+    "saveAsTitle": "Salva scena con nome",
+    "open": "Apri progetto",
+    "openHint": "Apre una cartella di progetto già creata, con ciò che contiene",
+    "create": "Nuovo progetto",
+    "none": "Nessun progetto aperto",
+    "switch": "Progetto: {{name}}",
+    "switchHint": "Apre un altro progetto di questa macchina, o ne crea uno",
+    "useHint": "Chiude il progetto aperto e apre questo al suo posto",
+    "currentHint": "Questo progetto è già aperto",
+    "close": "Chiudi il progetto",
+    "closeHint": "Chiude tutte le schede e riporta lo studio alla pagina iniziale. La cartella resta dov’è, e il progetto nell’elenco",
+    "newHint": "Apre il modulo di un nuovo progetto: nome, modello di partenza e dove conservarlo",
+    "deleteHint": "Elimina questo progetto e tutti i suoi file dal browser; prima viene chiesta conferma",
+    "manage": "Gestisci progetti…",
+    "manageHint": "Apre l’elenco dei tuoi progetti, per aprirne uno, rinominarlo, rimuoverlo dalla lista o eliminarlo",
+    "log": {
+      "migrated": "Il progetto {{name}} segue ora la struttura di AI Desktop Studio: le sue cartelle alla radice, le sue scene in .scene.json. File spostati: {{moved}}; documenti aggiornati: {{rewritten}}.",
+      "movesFinished": "Progetto {{name}}: gli spostamenti di file che una sessione interrotta aveva lasciato incompiuti sono stati completati (voci: {{count}}).",
+      "movesStuck": "File di uno spostamento interrotto rimasti al loro posto: {{count}}. Non si è perso nulla. {{error}}",
+      "migrationStuck": "File della vecchia struttura rimasti al loro posto: {{count}}. Non si è perso nulla; alla prossima apertura del progetto si riproverà. {{error}}",
+      "foldersLaid": "Progetto {{name}}: ogni tipo di file ha ora la sua cartella. Cartelle aggiunte: {{folders}}.",
+      "sequencesMoved": "Progetto {{name}}: le sequenze sono uscite da Video per Sequences (file spostati: {{count}}; documenti aggiornati: {{rewritten}}).",
+      "videoKept": "La cartella {{folder}} contiene altri file oltre alle sequenze: resta com’è, con le sue sequenze. Trascinale in Sequences per riunirle alle altre.",
+      "foldersStuck": "Non è stato possibile completare le cartelle del progetto; ciascuna verrà creata con il suo primo file. {{error}}"
+    },
+    "storageFolderRefused": "Questo browser non apre cartelle (Chrome o Edge)."
+  },
+  "home": {
+    "projects": {
+      "none": "Crea il tuo primo progetto",
+      "rowHint": "{{path}} — aperto {{when}}",
+      "openedAt": "Aperto {{when}}",
+      "actions": "Azioni del progetto",
+      "actionsHint": "Apri questo progetto, rinominalo, toglilo dalla lista o eliminalo.",
+      "open": "Apri",
+      "forget": "Togli dalla lista",
+      "forgetHint": "Toglie il progetto da questa lista, senza toccare la sua cartella né ciò che contiene",
+      "forgetBrowserHint": "Un progetto salvato nel browser non ha una cartella dove ritrovarlo: tolto dalla lista, andrebbe perso. Eliminalo piuttosto",
+      "deleteFolderHint": "Questo progetto è una cartella del tuo disco: l’editor non cancella mai le tue cartelle. Toglilo dalla lista, poi elimina tu la cartella",
+      "rename": "Rinomina",
+      "renameHint": "Cambia il nome del progetto, lasciando la sua cartella sul disco dov’è"
+    }
+  }
+}

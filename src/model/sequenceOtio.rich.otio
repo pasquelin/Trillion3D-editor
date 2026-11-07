@@ -1,0 +1,964 @@
+{
+  "OTIO_SCHEMA": "Timeline.1",
+  "name": "Intro",
+  "metadata": {
+    "aidesktopstudio": {
+      "kind": "levelSequence",
+      "levelSequence": {
+        "template": "cinematic",
+        "levelId": "level-1",
+        "fps": 30,
+        "start": 0,
+        "end": 8000000,
+        "loop": true,
+        "playOnStart": false,
+        "bindings": [
+          {
+            "id": "id1",
+            "actorId": "cam",
+            "name": "Cam",
+            "tracks": [
+              {
+                "id": "id2",
+                "property": "transform",
+                "channels": [
+                  {
+                    "keys": [
+                      {
+                        "time": 333333,
+                        "value": 1,
+                        "interpolation": "cubic",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      },
+                      {
+                        "time": 2000000,
+                        "value": 4,
+                        "interpolation": "linear",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "keys": [
+                      {
+                        "time": 333333,
+                        "value": 2,
+                        "interpolation": "cubic",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      },
+                      {
+                        "time": 2000000,
+                        "value": 5,
+                        "interpolation": "linear",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "keys": [
+                      {
+                        "time": 333333,
+                        "value": 3,
+                        "interpolation": "cubic",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      },
+                      {
+                        "time": 2000000,
+                        "value": 6,
+                        "interpolation": "linear",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "keys": [
+                      {
+                        "time": 333333,
+                        "value": 0,
+                        "interpolation": "cubic",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      },
+                      {
+                        "time": 2000000,
+                        "value": 10,
+                        "interpolation": "linear",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "keys": [
+                      {
+                        "time": 333333,
+                        "value": 90,
+                        "interpolation": "cubic",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      },
+                      {
+                        "time": 2000000,
+                        "value": 20,
+                        "interpolation": "linear",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "keys": [
+                      {
+                        "time": 333333,
+                        "value": 0,
+                        "interpolation": "cubic",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      },
+                      {
+                        "time": 2000000,
+                        "value": 30,
+                        "interpolation": "linear",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "keys": [
+                      {
+                        "time": 333333,
+                        "value": 1,
+                        "interpolation": "cubic",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      },
+                      {
+                        "time": 2000000,
+                        "value": 2,
+                        "interpolation": "linear",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "keys": [
+                      {
+                        "time": 333333,
+                        "value": 1,
+                        "interpolation": "cubic",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      },
+                      {
+                        "time": 2000000,
+                        "value": 2,
+                        "interpolation": "linear",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "keys": [
+                      {
+                        "time": 333333,
+                        "value": 1,
+                        "interpolation": "cubic",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      },
+                      {
+                        "time": 2000000,
+                        "value": 2,
+                        "interpolation": "linear",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "id4",
+            "actorId": "lamp",
+            "name": "Lamp",
+            "tracks": [
+              {
+                "id": "id3",
+                "property": "lightColor",
+                "channels": [
+                  {
+                    "keys": [
+                      {
+                        "time": 1000000,
+                        "value": 1,
+                        "interpolation": "cubic",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "keys": [
+                      {
+                        "time": 1000000,
+                        "value": 0.5,
+                        "interpolation": "cubic",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      }
+                    ]
+                  },
+                  {
+                    "keys": [
+                      {
+                        "time": 1000000,
+                        "value": 0.25,
+                        "interpolation": "cubic",
+                        "tangentMode": "auto",
+                        "arrive": 0,
+                        "leave": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "id7",
+            "actorId": "hero",
+            "name": "Hero",
+            "tracks": [],
+            "animation": {
+              "id": "id5",
+              "lanes": [
+                {
+                  "id": "id6",
+                  "sections": []
+                }
+              ]
+            },
+            "spawn": {
+              "id": "hero",
+              "name": "Hero",
+              "parentId": null,
+              "visible": true,
+              "tags": [],
+              "components": [],
+              "kind": "model",
+              "transform": {
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "source": ""
+            }
+          }
+        ]
+      }
+    }
+  },
+  "global_start_time": {
+    "OTIO_SCHEMA": "RationalTime.1",
+    "rate": 30,
+    "value": 0
+  },
+  "tracks": {
+    "OTIO_SCHEMA": "Stack.1",
+    "name": "tracks",
+    "metadata": {},
+    "children": [
+      {
+        "OTIO_SCHEMA": "Track.1",
+        "name": "Subsequences 1",
+        "metadata": {
+          "aidesktopstudio": {
+            "role": "subSequences"
+          }
+        },
+        "kind": "Video",
+        "children": [
+          {
+            "OTIO_SCHEMA": "Gap.1",
+            "name": "",
+            "metadata": {},
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 30
+              }
+            },
+            "markers": [],
+            "enabled": true,
+            "effects": []
+          },
+          {
+            "OTIO_SCHEMA": "Stack.1",
+            "name": "Shot1",
+            "metadata": {
+              "aidesktopstudio": {
+                "id": "shot",
+                "path": "Video/Shot1.otio"
+              }
+            },
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 3.33333
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 60
+              }
+            },
+            "markers": [],
+            "enabled": true,
+            "effects": [],
+            "children": [
+              {
+                "OTIO_SCHEMA": "Track.1",
+                "name": "Shot1",
+                "metadata": {},
+                "kind": "Video",
+                "children": [
+                  {
+                    "OTIO_SCHEMA": "Clip.1",
+                    "name": "Shot1",
+                    "metadata": {},
+                    "source_range": {
+                      "OTIO_SCHEMA": "TimeRange.1",
+                      "start_time": {
+                        "OTIO_SCHEMA": "RationalTime.1",
+                        "rate": 30,
+                        "value": 0
+                      },
+                      "duration": {
+                        "OTIO_SCHEMA": "RationalTime.1",
+                        "rate": 30,
+                        "value": 63.33333
+                      }
+                    },
+                    "markers": [],
+                    "enabled": true,
+                    "effects": [],
+                    "media_reference": {
+                      "OTIO_SCHEMA": "ExternalReference.1",
+                      "name": "Shot1",
+                      "metadata": {},
+                      "available_range": null,
+                      "target_url": "Video/Shot1.otio"
+                    }
+                  }
+                ],
+                "source_range": null,
+                "effects": [],
+                "markers": [],
+                "enabled": true
+              }
+            ]
+          }
+        ],
+        "source_range": null,
+        "effects": [],
+        "markers": [],
+        "enabled": true
+      },
+      {
+        "OTIO_SCHEMA": "Track.1",
+        "name": "Subsequences 2",
+        "metadata": {
+          "aidesktopstudio": {
+            "role": "subSequences"
+          }
+        },
+        "kind": "Video",
+        "children": [
+          {
+            "OTIO_SCHEMA": "Gap.1",
+            "name": "",
+            "metadata": {},
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 60
+              }
+            },
+            "markers": [],
+            "enabled": true,
+            "effects": []
+          },
+          {
+            "OTIO_SCHEMA": "Stack.1",
+            "name": "Shot2",
+            "metadata": {
+              "aidesktopstudio": {
+                "id": "shot2",
+                "path": "Video/Shot2.otio"
+              }
+            },
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 30
+              }
+            },
+            "markers": [],
+            "enabled": true,
+            "effects": [],
+            "children": [
+              {
+                "OTIO_SCHEMA": "Track.1",
+                "name": "Shot2",
+                "metadata": {},
+                "kind": "Video",
+                "children": [
+                  {
+                    "OTIO_SCHEMA": "Clip.1",
+                    "name": "Shot2",
+                    "metadata": {},
+                    "source_range": {
+                      "OTIO_SCHEMA": "TimeRange.1",
+                      "start_time": {
+                        "OTIO_SCHEMA": "RationalTime.1",
+                        "rate": 30,
+                        "value": 0
+                      },
+                      "duration": {
+                        "OTIO_SCHEMA": "RationalTime.1",
+                        "rate": 30,
+                        "value": 30
+                      }
+                    },
+                    "markers": [],
+                    "enabled": true,
+                    "effects": [],
+                    "media_reference": {
+                      "OTIO_SCHEMA": "ExternalReference.1",
+                      "name": "Shot2",
+                      "metadata": {},
+                      "available_range": null,
+                      "target_url": "Video/Shot2.otio"
+                    }
+                  }
+                ],
+                "source_range": null,
+                "effects": [],
+                "markers": [],
+                "enabled": true
+              }
+            ]
+          }
+        ],
+        "source_range": null,
+        "effects": [],
+        "markers": [],
+        "enabled": true
+      },
+      {
+        "OTIO_SCHEMA": "Track.1",
+        "name": "Camera Cuts",
+        "metadata": {
+          "aidesktopstudio": {
+            "role": "cameraCuts"
+          }
+        },
+        "kind": "Video",
+        "children": [
+          {
+            "OTIO_SCHEMA": "Gap.1",
+            "name": "",
+            "metadata": {},
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 9.99999
+              }
+            },
+            "markers": [],
+            "enabled": true,
+            "effects": []
+          },
+          {
+            "OTIO_SCHEMA": "Clip.1",
+            "name": "<cam>",
+            "metadata": {
+              "aidesktopstudio": {
+                "id": "c1",
+                "cameraId": "cam"
+              }
+            },
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 80.00001
+              }
+            },
+            "markers": [],
+            "enabled": true,
+            "effects": [],
+            "media_reference": {
+              "OTIO_SCHEMA": "MissingReference.1",
+              "name": "<cam>",
+              "metadata": {},
+              "available_range": null
+            }
+          },
+          {
+            "OTIO_SCHEMA": "Clip.1",
+            "name": "<cam>",
+            "metadata": {
+              "aidesktopstudio": {
+                "id": "c2",
+                "cameraId": "cam"
+              }
+            },
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 30
+              }
+            },
+            "markers": [],
+            "enabled": true,
+            "effects": [],
+            "media_reference": {
+              "OTIO_SCHEMA": "MissingReference.1",
+              "name": "<cam>",
+              "metadata": {},
+              "available_range": null
+            }
+          }
+        ],
+        "source_range": null,
+        "effects": [],
+        "markers": [],
+        "enabled": true
+      },
+      {
+        "OTIO_SCHEMA": "Track.1",
+        "name": "Audio 1",
+        "metadata": {
+          "aidesktopstudio": {
+            "role": "audio"
+          }
+        },
+        "kind": "Audio",
+        "children": [
+          {
+            "OTIO_SCHEMA": "Clip.1",
+            "name": "Theme.mp3",
+            "metadata": {
+              "aidesktopstudio": {
+                "id": "a",
+                "volume": 0.5,
+                "group": "music"
+              }
+            },
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 9.99999
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 60
+              }
+            },
+            "markers": [],
+            "enabled": true,
+            "effects": [],
+            "media_reference": {
+              "OTIO_SCHEMA": "ExternalReference.1",
+              "name": "Theme.mp3",
+              "metadata": {},
+              "available_range": null,
+              "target_url": "Audio/Theme.mp3"
+            }
+          }
+        ],
+        "source_range": null,
+        "effects": [],
+        "markers": [],
+        "enabled": true
+      },
+      {
+        "OTIO_SCHEMA": "Track.1",
+        "name": "Audio 2",
+        "metadata": {
+          "aidesktopstudio": {
+            "role": "audio"
+          }
+        },
+        "kind": "Audio",
+        "children": [
+          {
+            "OTIO_SCHEMA": "Gap.1",
+            "name": "",
+            "metadata": {},
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 30
+              }
+            },
+            "markers": [],
+            "enabled": true,
+            "effects": []
+          },
+          {
+            "OTIO_SCHEMA": "Clip.1",
+            "name": "Theme.mp3",
+            "metadata": {
+              "aidesktopstudio": {
+                "id": "b",
+                "volume": 0.5
+              }
+            },
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 9.99999
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 60
+              }
+            },
+            "markers": [],
+            "enabled": true,
+            "effects": [],
+            "media_reference": {
+              "OTIO_SCHEMA": "ExternalReference.1",
+              "name": "Theme.mp3",
+              "metadata": {},
+              "available_range": null,
+              "target_url": "Audio/Theme.mp3"
+            }
+          }
+        ],
+        "source_range": null,
+        "effects": [],
+        "markers": [],
+        "enabled": true
+      },
+      {
+        "OTIO_SCHEMA": "Track.1",
+        "name": "Hero Animation 1",
+        "metadata": {
+          "aidesktopstudio": {
+            "role": "skeletalAnimation",
+            "bindingId": "id7",
+            "trackId": "id5",
+            "laneId": "id6"
+          }
+        },
+        "kind": "Video",
+        "children": [
+          {
+            "OTIO_SCHEMA": "Gap.1",
+            "name": "",
+            "metadata": {},
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 4.28571
+              }
+            },
+            "markers": [],
+            "enabled": true,
+            "effects": []
+          },
+          {
+            "OTIO_SCHEMA": "Clip.1",
+            "name": "Walk",
+            "metadata": {
+              "aidesktopstudio": {
+                "id": "walk",
+                "clip": "Animations/Walk.glb",
+                "playRate": 1.5,
+                "loop": true,
+                "fadeIn": 100000,
+                "fadeOut": 0
+              }
+            },
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 7.5
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 60
+              }
+            },
+            "markers": [],
+            "enabled": true,
+            "effects": [
+              {
+                "OTIO_SCHEMA": "LinearTimeWarp.1",
+                "name": "",
+                "metadata": {},
+                "effect_name": "LinearTimeWarp",
+                "time_scalar": 1.5
+              }
+            ],
+            "media_reference": {
+              "OTIO_SCHEMA": "ExternalReference.1",
+              "name": "Walk",
+              "metadata": {},
+              "available_range": null,
+              "target_url": "Animations/Walk.glb"
+            }
+          }
+        ],
+        "source_range": null,
+        "effects": [],
+        "markers": [],
+        "enabled": true
+      },
+      {
+        "OTIO_SCHEMA": "Track.1",
+        "name": "Hero Animation 1",
+        "metadata": {
+          "aidesktopstudio": {
+            "role": "skeletalAnimation",
+            "bindingId": "id7",
+            "trackId": "id5",
+            "laneId": "id6"
+          }
+        },
+        "kind": "Video",
+        "children": [
+          {
+            "OTIO_SCHEMA": "Gap.1",
+            "name": "",
+            "metadata": {},
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 30
+              }
+            },
+            "markers": [],
+            "enabled": true,
+            "effects": []
+          },
+          {
+            "OTIO_SCHEMA": "Clip.1",
+            "name": "Idle",
+            "metadata": {
+              "aidesktopstudio": {
+                "id": "idle",
+                "clip": "Idle",
+                "playRate": 1,
+                "loop": false,
+                "fadeIn": 0,
+                "fadeOut": 200000
+              }
+            },
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 30,
+                "value": 30
+              }
+            },
+            "markers": [],
+            "enabled": true,
+            "effects": [],
+            "media_reference": {
+              "OTIO_SCHEMA": "MissingReference.1",
+              "name": "Idle",
+              "metadata": {},
+              "available_range": null
+            }
+          }
+        ],
+        "source_range": null,
+        "effects": [],
+        "markers": [],
+        "enabled": true
+      }
+    ],
+    "source_range": null,
+    "effects": [],
+    "markers": [
+      {
+        "OTIO_SCHEMA": "Marker.2",
+        "name": "Start",
+        "metadata": {
+          "aidesktopstudio": {
+            "id": "e2"
+          }
+        },
+        "marked_range": {
+          "OTIO_SCHEMA": "TimeRange.1",
+          "start_time": {
+            "OTIO_SCHEMA": "RationalTime.1",
+            "rate": 30,
+            "value": 9.99999
+          },
+          "duration": {
+            "OTIO_SCHEMA": "RationalTime.1",
+            "rate": 30,
+            "value": 0
+          }
+        },
+        "color": "RED",
+        "comment": ""
+      },
+      {
+        "OTIO_SCHEMA": "Marker.2",
+        "name": "OpenDoor",
+        "metadata": {
+          "aidesktopstudio": {
+            "id": "e1",
+            "payload": {
+              "door": "Gate"
+            }
+          }
+        },
+        "marked_range": {
+          "OTIO_SCHEMA": "TimeRange.1",
+          "start_time": {
+            "OTIO_SCHEMA": "RationalTime.1",
+            "rate": 30,
+            "value": 60
+          },
+          "duration": {
+            "OTIO_SCHEMA": "RationalTime.1",
+            "rate": 30,
+            "value": 0
+          }
+        },
+        "color": "RED",
+        "comment": ""
+      }
+    ],
+    "enabled": true
+  }
+}

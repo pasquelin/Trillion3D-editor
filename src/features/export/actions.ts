@@ -1,0 +1,107 @@
+import { z } from 'zod'
+import { inBatches } from '@shared/collections'
+import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { downloadBytes } from '@/features/content/bytes'
+import { zipFiles } from '@/features/content/zip'
+import { formatBytes } from '@/helpers/format'
+import { i18n } from '@/i18n/i18n'
+import { safeFileName } from '@/model/project'
+import { writeLog } from '@/stores/editor'
+import { noProject, useProjectStore } from '@/stores/project'
+import { handleFileSystem } from '@/vfs/handleFs'
+import { COMPILE_ACTIONS } from '@/features/compile/actions'
+import { settleUnsavedBeforeExport, UnsavedAnswer } from './unsaved'
+
+/** The open project as a game anyone can play in a browser, with no editor around it. */
+
+type PickerWindow = Window & {
+  showDirectoryPicker?: (options?: {
+    mode?: 'readwrite'
+    id?: string
+  }) => Promise<FileSystemDirectoryHandle>
+}
+
+// Chromium only: `showDirectoryPicker` is absent from lib.dom and from other browsers.
+const folderPicker = () => (window as PickerWindow).showDirectoryPicker
+
+const sizeOf = (bytes: number) => formatBytes(bytes, unit => i18n.t(`units.${unit}`), i18n.language)
+
+const gameName = () => safeFileName(useProjectStore.getState().project?.name ?? 'Game')
+
+/** A game's files written side by side, as a compile writes its pages (`compile/jobs.ts`). */
+const WRITES_AT_ONCE = 6
+
+/** The build (the script compiler) is fetched with the first export. */
+const builder = () => import('./buildGame')
+
+const GAME_ACTIONS: ActionDef[] = [
+  defineAction({
+    name: 'export.game',
+    title: 'actions.export.game',
+    description:
+      'Exports the open project as a playable web game: one zip <project>-web.zip holding index.html, the engine, the game runtime, the project content and every script compiled to JavaScript. Unzipped and served over HTTP (npx serve .), it plays in any WebGPU browser. download false only builds and checks it: a script that does not compile refuses the export with its file and line. The export reads the saved files: while a document (scene, interface, script, control map, animation graph, sequence, material, particle system, data table, sound) holds unsaved work it is refused with their list, unless saveFirst (save them, as ⌘S does) or ignoreUnsaved (export what is saved). A compressed sound (.mp3, .ogg, .m4a, .flac) cannot be written back: saveFirst writes its edits as a new "<name> (edited).wav" beside it, and the game still plays the original wherever it is named. Returns the zip name, its size and what it holds.',
+    input: UnsavedAnswer.extend({
+      download: z.boolean().default(true).describe('Hand the zip to the browser as a download'),
+    }),
+    risk: 'read',
+    unavailable: noProject,
+    run: async ({ download, ...unsaved }, source) => {
+      if (!(await settleUnsavedBeforeExport(source, unsaved))) return { cancelled: true }
+      const { buildGame } = await builder()
+      const build = await buildGame()
+      const bytes = await zipFiles(build.files)
+      const file = `${gameName()}-web.zip`
+      if (download) downloadBytes(bytes, file, 'application/zip')
+      writeLog(
+        'info',
+        'export',
+        i18n.t('export.done', { file, files: build.files.size, size: sizeOf(bytes.byteLength) }),
+      )
+      return {
+        file,
+        bytes: bytes.byteLength,
+        downloaded: download,
+        files: build.files.size,
+        runtimeFiles: build.runtime,
+        contentFiles: build.content,
+        scripts: build.scripts,
+      }
+    },
+  }),
+  defineAction({
+    name: 'export.gameToFolder',
+    title: 'actions.export.gameToFolder',
+    description:
+      'Writes the same playable web game as export.game into a folder of the disk the person picks (files of the same name are replaced), unsaved documents settled as export.game settles them. Needs a click in the editor: not callable by an agent alone; agents use export.game.',
+    input: UnsavedAnswer,
+    risk: 'files',
+    unavailable: () =>
+      noProject() ??
+      (folderPicker()
+        ? null
+        : 'This browser cannot write to a folder of the disk (use Chrome or Edge)'),
+    run: async (unsaved, source) => {
+      const picker = folderPicker()
+      if (!picker)
+        throw new Error('This browser cannot write to a folder of the disk (use Chrome or Edge)')
+      // Asked before the picker: the answer's click is the activation the picker then needs.
+      if (!(await settleUnsavedBeforeExport(source, unsaved))) return { cancelled: true }
+      // The picker first: it needs the click's activation, which a long build would outlive.
+      const folder = await picker({ mode: 'readwrite', id: 'trillion3d-export' })
+      const build = await (await builder()).buildGame()
+      const target = handleFileSystem(folder, 'folder')
+      await inBatches([...build.files], WRITES_AT_ONCE, ([path, bytes]) =>
+        target.write(path, bytes),
+      )
+      writeLog(
+        'info',
+        'export',
+        i18n.t('export.doneFolder', { folder: folder.name, files: build.files.size }),
+      )
+      return { folder: folder.name, files: build.files.size, scripts: build.scripts }
+    },
+  }),
+]
+
+/** The Build family: the web export, and model compiling (`features/compile`). */
+export const EXPORT_ACTIONS: ActionDef[] = [...GAME_ACTIONS, ...COMPILE_ACTIONS]

@@ -1,0 +1,634 @@
+# Guide de l'éditeur
+
+Trillion3D Editor est un éditeur de jeux 3D qui s'ouvre dans le navigateur (Chrome ou Edge
+récents, WebGPU requis). Il reprend la disposition d'Unreal Editor et l'apparence d'AI Desktop
+Studio. Tout ce qu'on y fait à la souris, une IA peut le faire par MCP (voir `mcp.md`).
+
+## Démarrer
+
+`pnpm dev` puis http://localhost:5199. La première visite mesure la carte graphique pendant
+quelques secondes : le viewport reste vide le temps de la mesure.
+
+**Fichier › Nouveau projet** propose les modèles d'AI Desktop Studio : plateforme, première
+personne, troisième personne, etc. Un projet vit dans le navigateur (stockage privé du site).
+On peut aussi ouvrir un dossier du disque (**Fichier › Ouvrir un dossier**) : l'éditeur lit et
+écrit alors directement dedans.
+
+Un projet a la disposition d'AI Desktop Studio : son manifeste caché `.project.json` et, à la
+racine, un dossier par sorte de fichier, tous créés avec le projet (même vides) pour qu'on sache
+toujours où chercher :
+
+| Dossier      | Ce qu'il range                                                                                           | Rôle         |
+| ------------ | -------------------------------------------------------------------------------------------------------- | ------------ |
+| `Scenes`     | les scènes (`.scene.json`)                                                                               | `scenes`     |
+| `Models`     | les modèles 3D (`.glb`, `.gltf`, `.fbx`…, un modèle compilé) et les types de feuillage (`.foliage.json`) | `models`     |
+| `Images`     | les images et les textures (`.png`, `.jpg`, `.ktx2`, `.hdr`…)                                            | `image`      |
+| `Materials`  | les matières et instances de matière (`.mtlx`), les textures générées                                    | `materials`  |
+| `Skyboxes`   | les ciels (`.gltf`), les panoramas générés                                                               | `skyboxes`   |
+| `Animations` | les graphes d'animation (`.anim.json`)                                                                   | `animations` |
+| `Audio`      | les sons et musiques                                                                                     | `audio`      |
+| `GUI`        | les interfaces (`.ui.json`)                                                                              | `gui`        |
+| `Controls`   | les cartes de contrôles (`.input.json`)                                                                  | `input`      |
+| `Scripts`    | les scripts (`.ts`)                                                                                      | `code`       |
+| `Sequences`  | les séquences du Sequencer, cinématiques (`.otio`)                                                       | `sequences`  |
+| `Effects`    | les systèmes de particules (`.particles.json`)                                                           | `effects`    |
+| `Terrain`    | un dossier par terrain, au nom de son acteur (heightmaps, poids peints)                                  | `terrain`    |
+| `Data`       | les tables de données (`.table.json`), les fichiers JSON des scripts, les profils de squelette           | `data`       |
+| `Video`      | les vidéos (`.mp4`, `.webm`, `.mov`…), dossier créé à la première vidéo importée ou générée              | `video`      |
+
+Le Content Browser montre ces dossiers à la racine du projet ; `.trash` est sa corbeille. Chaque
+sorte a sa couleur, la même partout : l'icône du dossier et du fichier, la fenêtre « Nouveau… »,
+le menu **Fichier › Nouveau fichier**, les filtres du Content Browser et, pour un modèle et un
+effet, Placer des acteurs.
+
+Le `+` du Content Browser suit le dossier ouvert : ce que le rôle de ce dossier sert à faire, un
+système de particules dans `Effects`, une table dans `Data` ; dans `Images` ou `Audio`, rien à
+fabriquer, seulement Importer. Un sous-dossier suit le rôle du dossier qui le contient. À la racine
+du projet et dans un dossier sans rôle, tout est proposé. Le clic droit sur un dossier propose les
+mêmes lignes.
+
+Chaque dossier de rôle porte le marqueur d'ADS, un fichier caché `.ai-desktop-studio-role` qui dit
+ce qu'il range (le rôle du tableau). L'éditeur trouve un dossier par son rôle, pas par son nom :
+renommé ou déplacé, il continue de servir, et un rôle sans dossier revient à son nom par défaut.
+`sequences`, `effects`, `terrain` et `data` sont propres à l'éditeur : ADS lit leur marqueur comme
+un dossier ordinaire. `Video` est celui d'ADS : l'éditeur le crée à la première vidéo importée ou
+générée. Un `.webm` y est une vidéo, comme dans ADS ; un `.webm` qui n'a que du son et qu'une scène
+ou un script nomme déjà continue de jouer. Le manifeste, les marqueurs et `.index/` (cache des rôles, journal de migration)
+n'apparaissent dans aucune liste.
+
+Un projet fait avant reçoit à son ouverture les dossiers qui lui manquent, avec leur marqueur ;
+aucun dossier existant n'est renommé ni déplacé. Les séquences que le Sequencer rangeait dans
+`Video` passent dans `Sequences` par le déplacement habituel (tout ce qui les cite suit), puis
+`Video`, vide, disparaît — mais seulement si `Video` ne contient que des séquences de l'éditeur :
+s'il contient autre chose (un montage d'ADS, par exemple), il reste tel quel avec ses séquences,
+et le Journal de sortie le dit.
+
+Un projet de l'ancienne disposition (`Content/…`, niveaux en `.level.json`) est migré tout seul à
+son ouverture, ou à l'import de son `.zip` : les fichiers sont déplacés octet pour octet (chacun
+vérifié avant que l'original parte), `project.json` devient `.project.json`, les `.level.json`
+deviennent des `.scene.json`, et chaque chemin enregistré est réécrit dans les documents de
+l'éditeur seulement (manifeste, scènes, interfaces, cartes de commandes, graphes d'animation,
+chaînes des scripts `.ts`). Rien d'autre n'est rouvert : ni les données du jeu, ni le cache d'un
+modèle compilé (`native/`). Un journal (`.index/pending-files.ndjson`) laisse une migration interrompue se finir à
+l'ouverture suivante, et le Journal de sortie dit ce qui a été migré. Après la migration, un chemin
+`Content/…` envoyé par une IA qui ne mène à rien reçoit une erreur qui donne le nouveau chemin.
+
+Renommer ou déplacer un fichier ou un dossier (Content Browser, onglet, IA) fait suivre tout ce
+qui le nomme : la scène garde son modèle et ses textures, l'interface ses images, le script ses
+chemins. Un document ouvert suit son fichier : son onglet reste où il est, avec ses modifications
+non enregistrées et son historique, et les chemins qu'il cite suivent aussi (un seul pas
+d'annulation). Un fichier jeté à la corbeille garde son nom dans ce qui le cite ; restauré, il y
+est à nouveau. Son onglet reste ouvert, comme dans AI Desktop Studio : l'enregistrer remet le
+fichier en place ; « Supprimer le document » dans le menu de l'onglet le ferme. Un déplacement
+coupé (onglet fermé) se finit à l'ouverture suivante.
+
+## L'écran
+
+Une seule ligne d'en-tête : les menus, le bouton **Jouer**, le projet et la scène ouverts. Un
+point signale des modifications non enregistrées.
+
+| Zone            | Panneau                             | Rôle                                                                                                                       |
+| --------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Gauche          | Placer des acteurs                  | Formes, lumières, caméra, départ du joueur, déclencheur, modèle : un clic les place, un glisser les pose à l'endroit voulu |
+| Centre          | Viewport                            | La scène, rendue par le moteur                                                                                             |
+| Droite, en haut | Outliner                            | Les acteurs de la scène : sélection, renommage, hiérarchie, visibilité                                                     |
+| Droite, en bas  | Détails                             | Tous les réglages de l'acteur sélectionné ; sans sélection, ceux de la scène (ciel, gravité, joueur)                       |
+| Bas             | Content Browser / Journal de sortie | Les fichiers du projet / les messages de l'éditeur, des scripts et des IA                                                  |
+
+Dans la bande du bas, le Navigateur de contenu et la Bibliothèque sont à gauche ; le Journal de
+sortie, les Problèmes et l'Historique sont à droite. La barre d'état ouvre et ferme les tiroirs du
+bas et indique l'état du pont IA.
+
+Tous les panneaux ont la même tête. La ligne de titre porte le nom, quelques boutons et la
+fermeture. Un panneau de colonne qui se cherche ajoute une seule barre dessous : la recherche,
+qui prend la place, avec ses filtres et son tri sur la même ligne (Placer des acteurs,
+Outliner, Détails, Feuillage, Palette). Dans un tiroir du bas, large, cette barre est dans la
+ligne de titre elle-même (Content Browser, Journal de sortie, Statistiques). Sans recherche,
+pas de barre.
+
+Chaque onglet n'a que les panneaux qui lui servent. Placer des acteurs, la
+Qualité du rendu, Paysage et Feuillage ne viennent qu'avec la scène (ou une de ses séquences) ;
+l'Outliner reste aussi pour une interface, dont il montre l'arbre. Détails vient avec la scène, une
+interface, un personnage, une matière, un système de particules et une table de données : sur un
+script, une image, un son, une carte de contrôles ou un graphe d'animation, il n'aurait rien à
+dire de ce fichier, et une colonne qui n'a plus rien à montrer se ferme pour laisser la place au
+centre. Avec une séquence au premier plan, Détails montre ses réglages de lecture et ce qui est
+choisi sur sa bande, au-dessus de l'acteur sélectionné, qui reste modifiable ; un clic dans le
+viewport ramène la scène au premier plan, et un clic sur la bande ramène la séquence.
+Le Content Browser, le Journal de sortie, les Problèmes et l'Historique d'annulation restent
+pour tous. Génération reste aussi sur le rail de tous les onglets, et ne s'ouvre que d'un clic.
+Chaque sorte de fichier garde sa disposition : ce que vous ouvrez ou fermez sur une interface ne
+change ni la scène ni un script, et la retrouve en y revenant. Une matière apporte ses panneaux
+(voir « L'éditeur de matières »). Un panneau que l'onglet devant n'utilise pas quitte le rail et
+le menu **Fenêtre**.
+
+## Le viewport
+
+- **Barre de gauche** : la perspective et le mode de vue (éclairé, fil de fer, rayons X,
+  éclairage seul, ombres, matériaux, clusters, LOD).
+- **Barre de droite** : déplacer (W), tourner (E), mettre à l'échelle (R), axes monde ou local,
+  aimantation (G), grille, statistiques du moteur (FPS, temps, mémoire), cadrer la sélection (F).
+- **Clic** : sélectionner. **Maj ou Cmd + clic** : ajouter à la sélection.
+- **Navigation** : le profil choisi dans les réglages (Studio, Unreal, Unity, Blender, Roblox).
+
+## Le paysage (mode Paysage)
+
+- **Menu de mode**, tout à gauche de la barre du viewport : **Mode sélection** ou **Paysage**.
+  En Paysage, le panneau **Paysage** remplace Placer des acteurs à gauche.
+- **Les outils sont dans la colonne d'outils du viewport** : Nouveau paysage, Importer une carte
+  de hauteur, Générer, Composants, Spline, Sculpter (Maj : creuser), Effacer, Lisser, Aplanir,
+  Rampe, Érosion, Érosion par l'eau, Bruit, Miroir, Région (Maj : effacer), Copier (les outils
+  d'Unreal), Masque (Maj : effacer), Peindre le sol (Maj : effacer), Disperser, puis **Ajouter ▾**
+  (terrain, retouche, dispersion, couche de peinture) et **Supprimer ▾**. Un outil choisit ce que fait un glisser du clic gauche sur le terrain ; Alt, le
+  clic droit et le clic du milieu gardent la caméra. Un coup de pinceau s'annule d'un seul Cmd+Z.
+  Ctrl+Alt et un glisser règlent le pinceau : vers la droite sa taille, vers le haut son
+  adoucissement.
+- **Le panneau Paysage ne montre que des réglages** : la section **Calques** (terrains, leurs
+  retouches, dispersions ; l'œil masque, le cadenas fige la sculpture ou le placement), puis les
+  sections de l'outil choisi :
+  - **Nouveau paysage** : largeur, profondeur, résolution, hauteurs, puis **Créer** ;
+  - **Importer une carte de hauteur** : un fichier du projet (OpenEXR, PNG 8 ou 16 bits, RAW
+    16 bits), son ajustement à la grille (garder, rééchantillonner, étendre le bord, rogner), la
+    taille d'un quad, la plage d'altitude, puis **Importer** ; **Exporter le relief** écrit le
+    terrain armé en EXR, PNG 16 bits ou RAW 16 bits : le relief entier, la carte de base ou une
+    retouche seule ;
+  - **Composants** : **Ajouter ou retirer** des rangées de composants sur chaque bord, et **Taille
+    des composants** pour rééchantillonner le terrain sans changer son étendue ;
+  - **Générer** : un relief tiré d'un bruit (graine, échelle, octaves, crêtes, île, terrasses,
+    érosion), écrit dans un nouveau fichier `.exr` ; les retouches restent par-dessus ;
+  - **Réglages de l'outil** (intensité, et ceux de l'outil : modes d'Aplanir, seuil de
+    l'Érosion, pluie, taille du bruit…) et **Pinceau** (rayon, adoucissement, profil du bord,
+    argile pour Sculpter, type : cercle, alpha ou motif tirés d'un PNG du projet, composant ;
+    **Sans bouger** pour que le pinceau agisse sans déplacer la souris) pour chaque pinceau ; ]
+    et [ changent la taille, avec Cmd l'intensité, avec Maj+Cmd l'adoucissement, comme dans
+    Unreal ; un stylet presse selon sa pression ;
+  - **Région** : peint une zone, teintée d'orange, que les autres pinceaux évitent (masque
+    négatif) ou suivent ; **Copier** : **Copier la région** prend le relief dessous dans un gizmo,
+    dessiné sur le terrain avec un aperçu du relief ; un clic sur le terrain le dépose ailleurs,
+    les poignées de l'éditeur (W, E, R) le déplacent, le tournent et l'étirent (Y étire les
+    hauteurs), la section **Gizmo** règle les mêmes valeurs, puis **Coller** ;
+  - **Rampe** : deux clics sur le terrain posent ses bouts, un glisser déplace un bout, puis
+    **Ajouter la rampe** ;
+  - **Spline** : des routes et des rivières gardées dans la scène. Un clic sur un point le prend
+    et le glisse, un clic sur la route y insère un point, un clic ailleurs en ajoute un au bout
+    de la spline choisie (ou en commence une) ; Suppr retire le point choisi, Fin le remet au sol,
+    Échap ne choisit plus rien. Chaque point a sa hauteur, sa largeur et ses côtés ; la spline,
+    ses bouts, remblayer ou creuser et sa couche peinte. **Appliquer au terrain** redessine toutes
+    les splines du terrain dans sa retouche « Splines » ;
+  - **Lisser** : **Lissage fin**, le filtre d'Unreal qui garde les grandes formes ;
+    **Aplanir** : avec une cible, une grille d'aperçu à sa hauteur suit le pinceau, et la pipette
+    prend la hauteur d'un clic sur le terrain ; **Érosion** : **Dureté des couches** ;
+  - **Miroir** : la moitié recopiée, la ligne (dessinée dans la vue) et le fondu, puis
+    **Appliquer le miroir** ;
+  - **Couches de peinture** pour Peindre le sol : jusqu'à quatre textures, une par couche (rouge,
+    verte, bleue, alpha) de l'image des poids, et l'info de chaque couche : son **matériau
+    physique** (lu par les scripts sous les pieds, `game.surfaceAt`), sa **dureté** pour
+    l'Érosion, son **poids minimal** ; l'effet du pinceau (peindre, lisser, aplanir, bruit) et
+    une valeur cible ;
+  - **Masque** pour l'outil Masque : limite une retouche à une zone peinte, une plage de hauteurs
+    ou de pentes ;
+  - pour Disperser, la couche de sol d'où **Générer automatiquement** déduit le masque.
+- **Le calque choisi s'affiche dans Détails**, comme un acteur : la place et les hauteurs d'un
+  terrain, la force d'une retouche, les règles (densité, espacement, échelle, rotation, pente,
+  altitude, suivi du relief) et les modèles d'une dispersion.
+- Le format est celui d'AI Desktop Studio (`world.layers` de la scène, heightmap OpenEXR, poids
+  PNG, rangés dans `Terrain/<Nom>/`, au nom de l'acteur, `<Nom>-2` s'il est pris ; un terrain
+  plus ancien garde son dossier `<Nom>_<id>`) : un terrain passe d'une application à l'autre. Les
+  splines et les infos de couche, qu'ADS n'a pas, sont gardées à côté (`landscape` de la scène),
+  qu'ADS ignore. Toutes ces commandes sont des actions
+  `terrain.*` (voir `editor.listActions`).
+
+## Le feuillage (mode Feuillage)
+
+- **Menu de mode** : **Feuillage**. Le panneau **Feuillage** remplace Placer des acteurs.
+- **Palette** : déposez un modèle compilé sur « Déposer un modèle ici » pour créer un type de
+  feuillage. La case cochée dit quels types les outils peignent ; un clic sur la ligne montre ses
+  réglages dans **Détails** (Peinture, Placement, Instances, Procédural, aux valeurs par défaut
+  d'Unreal : densité pour 10 m × 10 m, rayon, échelles, décalage Z, alignement, pente, hauteur,
+  couches du terrain permises ou exclues, collision avec le monde, distance d'affichage). Un
+  modèle déposé sur la ligne **Modèle** de Détails le remplace. La recherche, sous le titre du
+  panneau, filtre la palette par nom ; chaque ligne montre une vignette de son modèle.
+- **Types partagés** : **Fichier › Nouveau… › Type de feuillage** crée un fichier `.foliage.json`
+  (dans Models) depuis un modèle de départ — Par défaut (celui d'Unreal), Arbre, Buisson, Herbe,
+  Rocher — et le met dans la palette ; **Enregistrer comme type partagé**, dans Détails, en fait
+  un d'un type de la scène. Déposé sur la palette d'une autre scène, le fichier y apporte son
+  modèle et ses réglages ; les modifier dans une scène réécrit le fichier, et chaque scène qui
+  l'utilise les reprend à son ouverture.
+- **Colonne d'outils**, dans l'ordre d'Unreal : Sélectionner (un clic, Ctrl ou ⌘ ajoute), Lasso
+  (Maj retire), Tout sélectionner, Sélectionner les invalides, Désélectionner, Peindre (Maj
+  efface), Réappliquer, Une instance, Remplir (un terrain entier ; Maj le vide), Effacer, puis
+  Supprimer et Poser au sol pour la sélection. `[` et `]` changent la taille du pinceau,
+  Ctrl+`[` `]` la densité de peinture et Ctrl+Maj+`[` `]` celle d'effacement ; I maintenu, un clic
+  de Peindre pose une seule instance ; F cadre la sélection, Suppr la supprime, Fin la pose au
+  sol. Avec Sélectionner ou Lasso, les poignées de l'éditeur (W, E, R) déplacent, tournent ou
+  mettent à l'échelle la sélection ; Alt en déplace des copies. La pression d'un stylet règle ce
+  qu'un coup de pinceau pose ou retire. Un trait s'annule d'un seul Cmd+Z.
+- **Réglages de l'outil** : taille du pinceau, densités de peinture et d'effacement, mode d'Une
+  instance, ce que Réappliquer réécrit ; **Filtres** : paysage, et les cubes, sphères, cylindres
+  et plans de la scène.
+- **Volumes procéduraux** : **Ajouter un volume** pose une boîte ; dans Détails, ses types, sa
+  graine et **Resimuler**, qui fait pousser la simulation d'Unreal (semis, étapes, ombre,
+  priorité) sans toucher au feuillage peint.
+- **Herbe** : déposez un modèle sur « Herbe » ; dans Détails, la couche de peinture du terrain où
+  elle pousse et ses variétés (densité, grille, échelle, rotation, alignement, distance
+  d'affichage). Elle repousse autour de la caméra dès que la couche est peinte.
+- Les actions sont `foliage.*`. Ce qui manque au moteur pour un million d'instances affichées est
+  dans `ecarts-moteur.md`, « Feuillage » ; l'audit complet dans `audit-unreal-vegetation.md`.
+
+## La bibliothèque de modèles
+
+Tout ce qui se crée part d'un modèle : un effet de particules, une séquence, une matière, une
+interface, une carte de contrôles, un type de feuillage, une scène, un graphe d'animation, un script.
+La liste complète est dans [bibliotheque.md](bibliotheque.md).
+
+- **Fenêtre « Nouveau document ».** La ligne de tuiles montre les essentiels du type. Sa dernière
+  tuile, **Voir plus**, ouvre la bibliothèque de ce type : les familles à gauche, la recherche, les
+  tuiles, et à droite ce que fait le modèle choisi, joué en direct pour un effet. **Choisir** revient
+  à la fenêtre, où le nom et l'arborescence des dossiers attendent ; le modèle choisi passe en tête
+  de la ligne et donne son nom au document, tant qu'on n'a rien tapé.
+- **Panneau Bibliothèque** (à côté du Navigateur de contenu, **Fenêtre › Bibliothèque**). Tous les
+  types, et une recherche qui les traverse tous. Un double-clic crée le document et l'ouvre. Glisser
+  un effet dans la scène crée le fichier et le place là où il tombe ; glisser une matière ou un script
+  sur un acteur crée le fichier et le lui donne.
+
+Un modèle ne contient rien de caché : c'est un document normal, à modifier ensuite. Les effets
+utilisent les modules du moteur, sans code. Un effet qui se joue une seule fois (flash de tir,
+explosion, impact) se relance dans l'aperçu ; dans le jeu, `game.spawnEffect` le déclenche.
+
+## Les effets de particules
+
+- **Fichier › Nouveau fichier › Système de particules** : un système (`Effects/*.particles.json`,
+  le Niagara System d'Unreal), à partir d'un modèle — Feu, Fumée, Étincelles, Pluie, Poussière,
+  Magie, ou Vide.
+- Son onglet montre l'**aperçu** (Relancer, Activer / Désactiver, Rafale ; le nombre de particules
+  et de pools) et la **boucle** de chaque émetteur. Dans le panneau **Détails** : les émetteurs, puis
+  la pile de l'émetteur choisi, par étape (émission, naissance, vie des particules, rendu), chaque
+  étape offrant les modules que le moteur sait jouer, ses réglages avancés, repliés, et enfin les
+  paramètres utilisateur. Un réglage qui a un bouton de lien peut lire un paramètre utilisateur. Ce
+  qui ne change rien à l'image dans l'état présent se grise, et sa bulle dit quoi faire d'abord : une
+  ouverture à 180° grise la direction. Un module ou un émetteur éteint cache ses réglages. Une
+  modification se voit tout de suite, dans l'aperçu comme dans le viewport.
+- **Placer des acteurs › Effets visuels** (ou **Acteur › Effet de particules**, ou un
+  `.particles.json` glissé dans le viewport) pose un acteur qui joue un système ; **Détails** choisit
+  le système, le démarrage automatique et les valeurs des paramètres pour cet acteur.
+- En jeu, un script le pilote (`game.effect`, `game.spawnEffect`, voir `scripts.md`) et une
+  séquence l'active ou le désactive (piste « Actif »). Les limites du moteur sont dans
+  `ecarts-moteur.md`, « Particules » ; l'audit dans `audit-unreal-particules.md`.
+
+## Les ciels
+
+- **Fichier › Nouveau fichier › Ciel** : un ciel (`Skyboxes/*.gltf`), le même fichier qu'AI Desktop
+  Studio, qui s'ouvre dans les deux. Un `.gltf` est un ciel parce qu'il est dans le dossier du rôle
+  `skyboxes`, où qu'on l'ait renommé ou déplacé ; ailleurs, c'est un modèle.
+- Son onglet montre le ciel : à l'intérieur avec ses objets de test (la vue **360°**), ou à plat
+  (**Équirect**, **Croix**, **6 faces**). La barre change de vue (touche V, un clic les fait
+  défiler, un survol les liste) et montre ou cache les objets de test (touche P). À 360°, glisser
+  depuis le soleil le déplace, en un seul pas d'annulation ; glisser ailleurs tourne la tête.
+- Dans le panneau **Détails** : la **Projection** et les **Repères** (rien de cela n'est enregistré),
+  la **Source**, le **Soleil**, les **Ajustements** (exposition, contraste, saturation, température,
+  teinte, rotation de l'horizon, flou), l'**Environnement**, puis la **Génération**, repliée, qui dit
+  ce qui a produit l'image. Rien ne réécrit un pixel : le fichier d'image reste tel quel.
+- La source est une image du projet, ou une vidéo à 360° : à choisir dans la liste, dans le
+  sélecteur (les vidéos y montrent leur première image), ou à déposer sur l'onglet ou sur la ligne.
+  Il faut un panorama **équirectangulaire** : tout le tour à 360° déplié à plat, une image deux fois
+  plus large que haute (les bulles le disent).
+- Un ciel vide propose **Choisir une image ou une vidéo** et **Générer un ciel**, qui ouvre le
+  panneau Génération sur la famille Ciel. Un fichier disparu, abîmé, une vidéo illisible (ou qui n'a
+  que du son) sont dits au centre, avec le fichier et le moyen d'en choisir un autre.
+- Une image générée n'arrive jamais seule dans un ciel : elle est rangée dans `Skyboxes/`. Un
+  double-clic sur une image rangée dans `Skyboxes/` ouvre son ciel : celui qui l'accroche déjà, ou un
+  nouveau `.gltf` à son nom, créé à côté et enregistré (`skybox.openPicture` pour une IA). Les faces
+  d'un export restent des images. Ailleurs, le clic droit **Envoyer vers › Utiliser comme ciel** pose
+  l'image ou la vidéo sur le ciel ouvert (grisé, en le disant, quand aucun ne l'est), et **Ouvrir
+  comme ciel** fait comme le double-clic ; sous `Skyboxes/`, **Afficher l'image** montre le fichier
+  lui-même. La génération retient le modèle qui a fait l'image, ni le prompt ni la graine, que
+  l'éditeur ne garde pas. Le panneau **Génération** se met sur la famille Ciel quand un ciel est
+  devant.
+- **Fichier › Exporter le ciel** écrit dans un nouveau dossier `Skyboxes/<nom>/` (`<nom> 2` quand le
+  premier existe : un export n'en remplace jamais un autre) : les six faces (512, 1024 ou 2048) ou un
+  panorama `.hdr` ou `.exr`, ajustements appliqués ; d'une vidéo, sa première image. Les lignes sont
+  grisées, en disant pourquoi, sur un ciel sans source. L'export prend quelques secondes (environ 6 s
+  à 2048) : la barre d'état montre « 1 tâche » et sa progression, un clic dessus la liste et
+  l'interrompt. À la fin, une notification dit combien de fichiers et dans quel dossier, avec
+  **Afficher dans le Navigateur de contenu** ; un échec y est dit aussi.
+- Un `.gltf` venu d'ailleurs qui contient plus qu'un ciel (un maillage, une autre lumière, une
+  extension) s'ouvre, mais refuse d'être enregistré : l'écraser effacerait le reste.
+- **Derrière une scène** : Détails, sans sélection › **Arrière-plan** › **Fond : Skybox**, puis la
+  ligne **Ciel** : un ciel du projet, une image ou une vidéo à 360°, choisis dans la liste ou glissés
+  depuis le Navigateur de contenu. Un double-clic sur la ligne ouvre le ciel. Sans fichier dans le
+  projet, le choix ne change rien : la ligne attend qu'on y dépose un ciel. On le retrouve en Play et
+  dans le jeu exporté, qui emporte le ciel, son image et sa vidéo ; un fichier déplacé ou renommé
+  reste lié, et un fichier illisible est dit dans le journal, la scène restant dessinée.
+- Une image ou une vidéo seule s'affiche telle quelle, sans soleil. Un ciel apporte ses ajustements,
+  son soleil, son intensité et son « afficher le fond », et ce qu'on change dans son onglet se voit
+  aussitôt dans la scène, sans enregistrer ; sans onglet ouvert, c'est son fichier qui compte.
+- **Avec le module de ciel** : choisir Skybox éteint l'atmosphère, le soleil, le brouillard et les
+  nuages et garde la lumière du ciel, qui prend sa lumière dans l'image et tourne avec elle ; ses
+  autres champs restent ceux de la scène. Revenir au Ciel physique les rend tels qu'ils étaient.
+  Chaque partie se rallume dans sa section, avec ses réglages. Les nuages ont besoin de l'air : sans
+  lui ils ne dessinent rien, et leur interrupteur reste grisé. On rallume donc l'atmosphère d'abord,
+  puis les nuages. Rallumer l'atmosphère (ou le brouillard, ou le soleil) ramène le Fond à « Ciel
+  physique », l'image derrière : le brouillard et les nuages se dessinent devant elle, et l'air la
+  voile d'autant plus qu'on regarde bas. Le soleil du module, s'il est allumé, est le seul soleil :
+  celui du ciel s'efface.
+  Détail des mesures : `ecarts-moteur.md`.
+- **Une image sous le Ciel physique** : choisie dans la ligne **Ciel** quand le Fond est Ciel
+  physique, elle se place derrière le ciel sans rien éteindre ; l'air, le soleil, le brouillard et
+  les nuages restent tels quels, le Fond aussi, et la retirer ne change aucune partie. Sous Couleur,
+  elle devient le fond à elle seule (Skybox). Choisir **Ciel physique** dans la liste Fond retire
+  l'image (elle reste dans le projet), alors que rallumer l'atmosphère la garde derrière le ciel.
+
+## Les tables de données
+
+- **Fichier › Nouveau fichier › Table de données** : une table (`Data/*.table.json`), à partir d'un
+  modèle — Vide, Objets ou Ennemis. Des lignes nommées et des colonnes typées : texte, nombre,
+  booléen, couleur, fichier du projet.
+- Son onglet montre la vue **Table** : une barre (ajouter, dupliquer, supprimer une ligne, importer
+  et exporter un CSV, chercher) et un tableau en lecture, une ligne par donnée, une colonne par
+  colonne, `Name` d'abord. Un clic choisit une ligne, un clic droit ouvre son menu (dupliquer,
+  monter, descendre, copier, coller, supprimer). La vue **JSON** montre le fichier tel qu'il est écrit.
+- Dans le panneau **Détails** : la section **Ligne** modifie la ligne choisie, son nom puis une
+  ligne par colonne ; la section **Colonnes** ajoute, renomme, retype, donne une valeur par défaut
+  et retire. Renommer une colonne garde les valeurs ; changer son type garde ce qui se convertit, et
+  met la valeur par défaut pour le reste. La colonne `Name` porte la clé de chaque ligne, unique :
+  elle ne se retire pas.
+- **CSV** : la première ligne porte les noms des colonnes, la colonne `Name` les clés. Un import
+  remplace les lignes, en une étape annulable. Il refuse un fichier dont une colonne est inconnue ou
+  manque, et dit laquelle ; une cellule du mauvais type, et dit à quelle ligne.
+- Un fichier `.json` ordinaire reste un fichier de données, ouvert dans l'éditeur de code. Un script
+  lit les tables et ces fichiers avec `game.data` (voir `scripts.md`), le jeu exporté aussi.
+- Les actions sont `dataTable.*`.
+
+## Placer une texture
+
+Sur un objet, ou sur une matière, **Détails** sépare les valeurs (section **Matière**), les images
+(**Textures**) et l'endroit où elles se posent (**Placement**). Chaque liste montre l'image de chaque
+fichier à côté de son nom ; le chemin complet est dans sa bulle.
+
+- **Une image multiplie la valeur au-dessus d'elle.** La Couleur teinte la Couleur de base (blanc :
+  l'image telle quelle). Une carte de métallicité ne change rien tant que la Métallicité est à 0, une
+  carte d'émission ne montre rien tant que l'Émission est noire. La bulle de chaque carte le dit.
+- **Mode** dit comment l'image se pose :
+  - **Étirer sur la forme** : chaque face montre l'image une fois.
+  - **Répéter au mètre** : **Répétition** images par mètre, sur un mur comme sur un sol. Mettre
+    l'objet à l'échelle étire le motif.
+  - **Aligner sur le monde** : la même densité, lue à l'endroit où l'objet se trouve. Le motif
+    continue d'un objet à son voisin, garde sa taille quand l'objet grandit, et suit la position
+    quand il bouge. En jeu, un objet que la physique déplace garde le motif de son point de départ.
+    Sur une forme ronde, le motif se raccorde mal là où la projection change d'axe.
+- **Répéter une texture et la raccorder** : Mode sur Répéter ou Aligner, puis **Répétition** pour la
+  taille (2 donne une image tous les 50 cm), **Décalage U** et **Décalage V** pour faire tomber un
+  joint au bon endroit (comptés en répétitions : 0,5 décale d'une demi-image ; le motif glisse à
+  l'opposé de la valeur, comme dans le moteur), **Rotation** en degrés.
+- Toutes les cartes d'une matière se répètent, glissent et tournent ensemble.
+- Une matière (`.mtlx`) qui règle son placement le donne à tous les objets qui la portent ; une qui
+  n'en dit rien laisse celui de l'objet.
+
+Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `tilesPerMetre`,
+`uvOffsetU`, `uvOffsetV`, `uvRotation`, dans `material` avec `level.updateActor`, ou avec
+`material.setSurface` pour une matière. Une scène sans ces champs reste telle quelle.
+
+## L'éditeur de matières
+
+- Une matière (`Materials/*.mtlx`) ou une fonction de matière s'ouvre sur son **graphe**, qui
+  prend tout le centre : une grille, le mot « Matière » (ou « Fonction ») en filigrane, le zoom en
+  haut à droite (« Zoom −3 », « Zoom 1:1 »). Sa colonne d'outils : Tout cadrer (F), Aperçus des
+  nœuds, Commentaire (C), Créer une instance de matière.
+- Autour du graphe : **Aperçu** en haut à gauche (la matière éclairée sur son support ; support,
+  fond, rotation, recentrer), **Détails** dessous (la matière, ou le nœud choisi), la **Palette** à
+  droite (une recherche et une catégorie sur une ligne, les nœuds par famille : glissé sur le
+  graphe, un nœud se pose là où on le lâche ; un double-clic le pose au milieu de la vue) et les
+  **Statistiques** en bas (dans leur ligne de titre, les nœuds que les sorties atteignent, les
+  lectures de texture, « Compile » ou le nombre d'erreurs ; dessous, les erreurs une par ligne :
+  un clic choisit son nœud). Ces panneaux ont leur propre disposition : en fermer
+  un à côté d'un graphe le laisse ouvert à côté de la scène.
+- Une matière sans graphe s'ouvre sur son graphe de départ : sa couleur, sa rugosité et son métal
+  en trois paramètres branchés sur le nœud de la matière, si bien qu'elle se dessine comme avant.
+  Le fichier ne change qu'à la première modification du graphe, qui écrit ce graphe (un agent le
+  fait avec `material.useGraph`).
+- Un nœud de paramètre porte son nom en titre et, dessous, « Param. » et sa valeur ; un vecteur ou
+  une couleur montre sa teinte sous l'en-tête ; un nœud à une seule sortie et sans entrée porte son
+  point sur la ligne de sa valeur. Les points des canaux sont colorés — R rouge, G vert, B bleu, A
+  gris, le reste blanc — vides tant qu'aucun fil n'y tient, pleins dès qu'un fil y tient.
+- Clic droit (ou double-clic) sur le fond : la même palette, en menu sous le pointeur. Tirer
+  depuis une sortie et lâcher sur le fond l'ouvre aussi, pour un nœud déjà branché.
+- **Sélectionner** : un clic sur l'en-tête d'un nœud ; ⇧ ou ⌘ + clic en ajoute. Tirer sur le fond
+  trace un rectangle de sélection : il prend chaque nœud qu'il touche, même en partie (le nœud de
+  la matière compris), et un commentaire seulement par son titre — si bien qu'un rectangle tracé
+  dans un commentaire prend ses nœuds sans lui. ⇧ ajoute à la sélection, ⌘/Ctrl en retire, sans
+  touche le rectangle la remplace ; un clic sur le fond la vide. Glisser l'un des nœuds choisis les
+  déplace tous ; **C** pose un commentaire autour d'eux.
+- **Se déplacer dans le graphe** : deux doigts sur le trackpad ou la molette, ou glisser avec le
+  bouton droit, le bouton du milieu, ou Espace + bouton gauche. Le pincement zoome autour du pointeur,
+  à la souris Ctrl (ou ⌘) + molette ; **F** cadre tout. Un clic droit qui ne bouge pas (moins de
+  4 px) ouvre la palette sur le fond, et le menu du nœud sur un nœud (il le choisit d'abord).
+- **Aligner** (au moins 2 nœuds choisis, le graphe ayant le clavier) : ⇧W les hauts, ⇧S les bas,
+  ⇧A les bords gauches, ⇧D les bords droits, **Q** redresse les fils. Le menu du nœud, sous-menu
+  **Alignement**, ajoute au milieu, au centre et la répartition horizontale ou verticale (au moins
+  3 nœuds : le premier et le dernier restent, les autres se placent à écarts égaux) ; une ligne
+  grisée dit pourquoi. « Au milieu » et « au centre » visent la moyenne des milieux. **Redresser
+  les fils** ne compte que les fils entre deux nœuds choisis : le nœud qui en a le plus ne bouge
+  pas, et de proche en proche chaque nœud monte ou descend une fois pour que ses fils vers lui
+  soient droits (la moyenne s'il y en a plusieurs). Les commentaires choisis ne bougent pas. Chaque
+  alignement est une seule étape d'annulation, l'action `material.alignNodes` d'un agent.
+- Une **instance de matière** garde son aperçu au centre et Détails à gauche (le parent, les
+  surcharges) : pas de graphe, de Palette ni de Statistiques.
+- Ce que le moteur ne dit pas encore (le coût en instructions) est dans `ecarts-moteur.md`,
+  « Coût d'un graphe ».
+
+## Les sons
+
+- Un son du projet (dossier **Audio**) s'ouvre d'un double-clic dans l'**éditeur de prise** : son
+  onde, Lire, Rogner, Fondu d'entrée et de sortie, Normaliser, Couper les silences, A/B, le vumètre
+  et le spectre. **Appliquer** réécrit un `.wav` ; **Enregistrer comme nouveau** en écrit une copie.
+- **Placer des acteurs › Audio** (ou **Acteur › Son ambiant**, ou un son glissé dans le viewport)
+  pose un **Son ambiant** : **Détails** choisit le fichier, et ses réglages s'activent : sa lecture
+  (volume, boucle, démarrage auto, classe de son, hauteur, fondu, départ), sa distance (forme, rayon,
+  portée, courbe), tracée en orange autour de lui quand il est sélectionné, l'absorption de l'air et
+  les obstacles. Un **Volume audio** donne une réverbération à la caméra qui y entre et étouffe les
+  sons de l'autre côté de ses murs ; décoché, sa priorité, sa réverbération et ses murs sont grisés.
+- La vue reste muette pendant l'édition : **Fenêtre › Son en temps réel** fait entendre la scène
+  depuis sa caméra. Le mode Jeu et le jeu exporté jouent toujours leurs sons, entendus depuis la
+  caméra du jeu.
+- **Paramètres du projet › Audio** règle les classes de son (Master, Musique, Effets sonores,
+  Voix) : leur volume, et combien de leurs sons jouent à la fois. Un son du Sequencer a aussi sa
+  classe. En jeu, un script joue et règle les sons (`game.sound`, `game.playSound`, `game.audio`,
+  voir `scripts.md`). L'audit est dans `audit-unreal-audio.md`, les limites du moteur dans
+  `ecarts-moteur.md`, « Son ».
+
+## Régler le moteur
+
+- **Détails › Moteur (avancé)** : chaque champ du moteur pour l'objet, son matériau, sa lumière
+  et son corps physique, avec recherche.
+- **Détails, sans sélection › Ciel** (les nuages ont besoin de l'atmosphère : sans elle, leur case est grisée) : le module de ciel du moteur, en direct. Il comprend
+  l'atmosphère, le soleil, la lumière du ciel, le brouillard de hauteur et les nuages, chaque
+  partie avec tous ses champs.
+- **Fenêtre › Qualité du rendu** : les réglages d'évolutivité d'Unreal, dans un panneau à droite.
+  Le préréglage (et « Mesurer le GPU », l'Auto d'Unreal), la résolution (mode, échelle,
+  dynamique, et la taille réellement calculée), les sept groupes, et les statistiques du moteur.
+  Chaque ligne explique dans son infobulle ce qu'elle change et ce qu'elle coûte.
+- **Édition › Paramètres du projet** (Cmd+,) : la qualité (préréglages et groupes), toutes les
+  familles de rendu (ombres, éclairage global, reflets, post-traitement, streaming…), la
+  physique, le débogage, les options du compilateur et l'éditeur. Chaque réglage existe à deux
+  portées : le projet, ou la scène seule, qui prend le pas sur le projet.
+
+## Scripts et jeu
+
+Un fichier `.ts` de `Scripts` s'ouvre dans l'éditeur de code, avec la complétion de
+l'API de jeu. **Jouer** (Alt+P) lance la scène dans le viewport, et Échap revient à l'édition.
+Une partie en pause (un script qui appelle `game.pause()`, l'action `play.pause`, ou le bouton
+des erreurs, qui la fige avant d'ouvrir le script fautif) se fige avec ses sons ; **Jouer** la
+reprend. L'API est décrite dans `scripts.md`.
+
+## L'éditeur d'interface (mode GUI)
+
+Une interface de jeu (HUD, menu principal, pause) est un fichier `.ui.json` de `GUI/`, au
+format d'AI Desktop Studio. **Content Browser › `+` › Nouvelle interface** la crée depuis un
+modèle (vide, HUD, menu principal, pause, avec ou sans contrôles) ; un double-clic sur un
+`.ui.json` l'ouvre dans un onglet.
+
+- **La barre de gauche** est celle d'ADS : ajouter un élément (panneau, pile, grille, zone
+  défilante, écart, texte, image, bouton, jauge, glissière, saisie, case), dupliquer, grouper,
+  supprimer, verrouiller, zoomer, ajuster, taille réelle, résolution.
+- **La page** : un clic sélectionne (⇧ et ⌘ comme dans l'Outliner), un glisser déplace un élément
+  placé librement, la molette fait défiler, ⌘ + molette ou le pincement zoome.
+- Tant que l'onglet est devant, **l'Outliner** montre l'arbre de l'interface (glisser pour
+  ranger, œil pour cacher) et **Détails** les propriétés de l'élément : placement (ancre, pivot,
+  décalage, tailles), style, interaction, propriétés du type, liaisons. Sans sélection, Détails
+  règle la résolution et l'affichage au lancement de la scène.
+- ⌘Z / ⇧⌘Z annulent dans l'interface, ⌘S l'enregistre, ⌘D duplique, Suppr supprime.
+
+En jeu, l'interface s'affiche par-dessus la vue ; les scripts la pilotent (voir `scripts.md`).
+
+## Modèles 3D
+
+On importe un `.glb`, un `.gltf` (avec son `.bin` et ses images), un `.fbx`, un `.obj` (avec son
+`.mtl`) ou un `.usd` dans le Content Browser (glisser-déposer ou menu `+`). **Construire ›
+Compiler un modèle…** le compile au format natif du moteur (streaming, LOD, HLOD) dans la page
+elle-même : rien à installer, le compilateur (17 Mo) se télécharge à la première compilation, et
+les HLOD se cuisent sur la carte graphique. La barre suit la compilation, **Annuler** l'arrête,
+et une recompilation garde ce qui n'a pas changé. Le modèle compilé, écrit dans
+`Models/<Nom>/`, se place comme un acteur.
+
+La page tient jusqu'à 3,5 Go de mémoire de compilation : un million de triangles passe en une
+demi-minute environ. Pour plus gros, ou quand la page ne peut pas compiler (navigateur sans
+WebGPU pour les HLOD, page servie sans isolation), le pont MCP (**Aide › Connecter une IA**)
+compile sur l'ordinateur avec le compilateur natif. Il prend le relais tout seul quand il est
+connecté, et la case **Compiler sur cet ordinateur** de la fenêtre Compilation le choisit
+d'emblée ; le journal de la compilation dit où elle a tourné et pourquoi.
+
+Chaque modèle a ses propres réglages de compilation, comme les réglages World Partition et les
+HLOD Layers d’Unreal : la section **Réglages de ce modèle** de la fenêtre Compilation reprend
+toutes les options du projet et marque celles que le modèle remplace (↺ les rend au projet).
+**Objets et couches HLOD…**, ou **Réglages de compilation…** au clic droit sur le modèle dans le
+Content Browser, ouvre ses couches HLOD (type, couche parente, chargement, grille), ses grilles de
+chargement et l’arbre de ses objets (les nœuds de sa source, quel que soit son format : glTF,
+FBX, OBJ, USD, `.blend`) : pour chacun, sa couche HLOD, s’il entre dans le HLOD ou y reste tel
+quel, s’il se charge par zones, sur quelle grille, et
+ses distances d’affichage. Tout s’enregistre dans `Models/<Nom>/.compile.json`, qui suit le
+modèle ; le fichier source n’est jamais modifié. **Recompiler** reconstruit le modèle avec ces
+réglages, comme le « Build HLODs » d’Unreal.
+
+## Générer avec une IA
+
+Le panneau **Génération** (à gauche, après le panneau propre à chaque vue) crée un modèle 3D,
+une image, une texture ou un ciel avec une IA cloud, comme celui d'AI Desktop Studio. Il est là
+dans toutes les vues, et sa famille suit l'onglet ouvert : 3D pour le niveau et les personnages,
+Texture pour une matière, Image pour une image, une interface ou des particules, Audio pour un son. Seul **Scenario** est
+branché pour l'instant ; son catalogue (plus de 600 modèles, dont Tripo, Hunyuan, Meshy, Rodin et
+Trellis pour la 3D) se lit en direct.
+
+1. **Réglages › Clés API** : ajoutez votre clé et votre secret Scenario (une clé refusée y est
+   marquée « Non connecté »). Ils restent dans ce
+   navigateur et ne partent qu'à Scenario ; ils ne sont jamais écrits dans le projet ni dans un
+   export.
+2. Dans le panneau, choisissez la **Famille** (Image, Vidéo, 3D, Audio, Texture, Ciel), puis le
+   **Modèle**. La famille **Texture** propose les modèles de texture de Scenario (Scenario Texture,
+   Ideogram V4 Tiling…), qui créent une image sans raccord : à ne pas confondre avec une matière de
+   l'éditeur, le document `.mtlx` qui peut s'en servir. Ses anciens modèles de style, qui ne publient aucun
+   réglage et qu'aucun formulaire ne peut lancer, ne sont pas proposés.
+   L'**Opération** se déduit de ce qui est sélectionné : une image choisie dans le Content Browser
+   propose « Image vers 3D » et remplit le champ image du modèle ; rien de sélectionné propose
+   « Texte vers 3D ». Le formulaire est celui que le modèle publie.
+3. **Générer** affiche d'abord le coût estimé (en unités de crédit) sur le bouton. La génération
+   se suit dans le panneau et dans la barre d'état, et continue si l'on ferme l'onglet : elle est
+   reprise et récupérée au prochain démarrage.
+4. Le résultat est seulement rangé, car une génération prend plusieurs minutes et l'on continue à
+   travailler : un modèle dans `Models/` (puis compilé), une texture dans `Materials/`, un ciel dans
+   `Skyboxes/`, une vidéo dans `Video/`, un son dans `Audio/`, une autre image dans `Images/`. Rien
+   n'entre dans la scène ni dans une matière, et le Content Browser ne bouge pas : c'est vous qui
+   glissez le fichier où il sert, ou passez par le clic droit **Envoyer vers** : une texture, par
+   exemple, **Utiliser comme couleur de base** devient l'image de couleur de la matière des
+   maillages sélectionnés dans la scène (grisé, en disant pourquoi, sans maillage choisi ou quand il
+   porte une matière de fichier). La ligne de la génération terminée dit où le fichier est rangé
+   (« Rangé : … »), et son bouton **Afficher dans le Navigateur de contenu** l'y montre, à votre
+   demande seulement ; un fichier déplacé ou supprimé depuis est dit sur la ligne. La barre d'état
+   garde « N générations terminées » pour y revenir. Un ciel généré s'ouvre d'un double-clic (voir
+   « Les ciels ») et se met derrière une scène par la ligne **Ciel** de Détails, sans sélection.
+
+Un agent fait la même chose par les actions `models.search`, `models.readGenerationModelFields`,
+`generator.prepare`, `cost.estimate`, `generator.submit` et `job.waitForCloudGeneration`.
+
+### Ma bibliothèque : ce que votre compte a déjà généré
+
+Tout ce que le compte Scenario a généré ou envoyé, ici ou ailleurs, se retrouve dans le **Navigateur
+de contenu**, à la ligne **Ma bibliothèque**, la première de la liste des dossiers. Un clic montre
+ses assets à la place des fichiers du dossier ; un clic sur un dossier revient au projet. Rien n'est téléchargé
+pour regarder, et rien n'est dépensé.
+
+- La barre du haut cherche dans la bibliothèque (le prompt et la description, côté Scenario),
+  filtre par **Type** (Image, Vidéo, Audio, Maille, Skybox) et passe des vignettes à la liste.
+  En liste, le chevron d'une ligne déplie ce que la bibliothèque en dit : dimensions, taille, date,
+  modèle, graine et prompt.
+- Chaque vignette porte sa nature en haut à gauche et, en haut à droite, où elle est : « Dans votre
+  bibliothèque — pas sur ce disque », ou « Synchronisé avec la bibliothèque » quand le projet l'a
+  déjà.
+- **Double-clic** sur un asset : il arrive dans le projet s'il n'y est pas déjà, puis s'ouvre, comme
+  un fichier du projet. Une image s'ouvre dans son onglet ; un modèle est compilé et montré dans son
+  dossier, sans entrer dans la scène.
+- Plusieurs assets choisis (⌘ ou Maj) puis le bouton **Télécharger** de la barre (grisé tant que rien
+  n'est choisi) ou le clic droit **Télécharger N assets** : les fichiers arrivent dans le projet,
+  rangés comme une génération (un modèle dans
+  `Models/` puis compilé, une texture dans `Materials/`, un ciel dans `Skyboxes/`, une vidéo dans
+  `Video/`, un son dans `Audio/`, une autre image dans `Images/`). Le téléchargement se suit au-dessus
+  du navigateur ; une fois fini, cette bande disparaît, et une notification dit où sont les fichiers
+  et les montre sur demande. Rien n'entre dans la scène et le navigateur ne bouge pas.
+- **Glisser** une vignette sur la vue ou sur un champ qui prend sa sorte (une texture sur un canal de
+  matière, une image ou une vidéo sur la source d'un ciel) : l'asset est téléchargé au dépôt, rangé
+  comme ci-dessus, puis utilisé là comme un fichier du projet glissé au même endroit. Un modèle est
+  placé dans la vue une fois compilé, là où vous l'avez lâché. Un échec est dit dans la bande et le
+  journal, et rien n'est laissé à moitié fait. Un dossier ou une collection ne prend pas une
+  vignette de la bibliothèque.
+- Un asset déjà dans le projet n'est jamais téléchargé ni réécrit une seconde fois (vous avez pu le
+  modifier) : la ligne dit « Déjà dans le projet » et offre de le montrer, et un glisser utilise ce
+  fichier. L'éditeur s'en souvient dans `.index/remote-assets.json`, qui
+  suit les fichiers déplacés ou renommés ; un fichier mis à la corbeille peut être téléchargé de
+  nouveau.
+- Sans clé, le panneau propose de la configurer, comme le panneau Génération. Une clé refusée, un
+  réseau coupé ou trop de requêtes sont dits en une phrase, avec **Réessayer**.
+
+Un agent fait la même chose par `cloud.browseAccountLibrary` (lire une page, chercher, filtrer) et
+`cloud.pull` (télécharger), et montre la bibliothèque à l'écran par `content.view { source: "mine" }`.
+
+## Personnages et animations
+
+Un modèle placé joue ses animations, comme un Skeletal Mesh d’Unreal : sa section **Animation**
+(Détails) choisit le mode (**Une animation** ou **Un graphe d’animation**), le **Clip** — un des
+siens, un mouvement du projet (`Animations/*.glb`) ou un clip de la bibliothèque d’AI Desktop
+Studio, adapté à son squelette —, **En boucle**, la **Vitesse**, **Lecture auto**, **Départ (s)**,
+et les **évènements** que les scripts entendent (`game.on`). Le viewport les joue en
+direct ; **Fenêtre › Temps réel** les fige. Ils jouent aussi en jeu et dans le jeu exporté, et un
+script les pilote par `self.anim` (voir `scripts.md`).
+
+Le bouton à droite du Clip ouvre l’onglet **Personnage** du modèle (l’atelier d’ADS, le Persona
+d’Unreal) : le modèle seul, ses mouvements (les siens, la bibliothèque, ceux du projet, un fichier
+importé ou les clips d’un autre modèle) joués reciblés sur son squelette, la liste des articulations
+qui ne correspondent pas, le déplacement de la racine et l’échelle, puis **Enregistrer le
+mouvement** dans `Animations/`. Un état d’un graphe d’animation peut mélanger plusieurs clips le
+long d’un paramètre (**Mélange 1D**, le Blend Space 1D d’Unreal) et porter des marqueurs.
+
+## Exporter
+
+**Construire › Exporter le jeu** produit une archive HTML/JS jouable hors de l'éditeur, avec le
+moteur, les scènes et les scripts compilés. Le README joint explique comment la servir.
+**Fichier › Exporter le projet** produit une archive `.zip` du projet, réimportable.

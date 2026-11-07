@@ -1,0 +1,347 @@
+{
+  "settings": {
+    "title": "Configurações",
+    "search": "Buscar uma configuração",
+    "groups": {
+      "viewDistance": "Distância de visão",
+      "edgeSmoothing": "Suavização das bordas",
+      "imageEffects": "Efeitos de imagem",
+      "shadows": "Sombras",
+      "textures": "Texturas",
+      "effects": "Efeitos",
+      "indirectLight": "Luz indireta",
+      "sky": "Céu"
+    },
+    "families": {
+      "raster": "Rasterização",
+      "streaming": "Streaming da geometria",
+      "worldStreaming": "Streaming do mundo (partição)",
+      "cut": "Corte do DAG (nível de detalhe)",
+      "dynamicResolution": "Resolução dinâmica",
+      "animation": "Animação na GPU",
+      "shading": "Sombreamento dos materiais",
+      "exposure": "Exposição",
+      "temporal": "Antisserrilhamento temporal",
+      "hiz": "Oclusão Hi-Z",
+      "lightFunction": "Funções de luz",
+      "lightProfile": "Perfis de luz (IES)",
+      "lightShape": "Formas de luz",
+      "rectLightAtlas": "Atlas das luzes retangulares",
+      "simpleLight": "Luzes simples",
+      "volumetricLightmap": "Lightmap volumétrico",
+      "globalDistanceField": "Campo de distância global",
+      "distanceFieldOcclusion": "Oclusão por campo de distância",
+      "shadows": "Sombras",
+      "sampledLights": "Luzes amostradas",
+      "pathTracing": "Path tracing",
+      "indirectLight": "Luz indireta (GI)",
+      "reflections": "Reflexos",
+      "screenSpaceTracing": "Traçado em espaço de tela",
+      "lightingDataFormat": "Formato dos dados de iluminação",
+      "rayTracing": "Ray tracing",
+      "closures": "Closures de materiais",
+      "meshDistanceFieldTrace": "Traçado dos campos de distância",
+      "surfaceCache": "Cache de superfície",
+      "volumetricFog": "Névoa volumétrica",
+      "subsurfaceScattering": "Difusão sob a superfície",
+      "translucencyVolume": "Volume de translucidez",
+      "orderIndependentTranslucency": "Translucidez sem ordem",
+      "separateTranslucency": "Translucidez separada",
+      "translucencyGi": "GI dos translúcidos",
+      "singleLayerWater": "Água (camada única)",
+      "hairStrands": "Cabelo (mechas)",
+      "customDepth": "Profundidade personalizada",
+      "postProcessMaterial": "Materiais de pós-processamento",
+      "heterogeneousVolumeRendering": "Volumes heterogêneos",
+      "tessellation": "Tesselação",
+      "textureFiltering": "Filtragem das texturas",
+      "motionBlur": "Desfoque de movimento",
+      "depthOfField": "Profundidade de campo",
+      "bloom": "Bloom",
+      "gaussianBlur": "Desfoque gaussiano",
+      "film": "Filme (granulação, vinheta, aberração)",
+      "colorGrading": "Gradação de cor",
+      "ambientOcclusion": "Oclusão ambiente",
+      "ambientCubemap": "Cubemap ambiente",
+      "reflectionCapture": "Capturas de reflexo",
+      "skyQuality": "Qualidade do céu"
+    },
+    "restoreDefault": "Restaurar o valor padrão",
+    "restoreDefaultHint": "Devolve o valor original, o de antes de qualquer alteração",
+    "navigationPreset": {
+      "title": "Esquema de navegação",
+      "help": "Qual aplicativo 3D este viewport imita: seus gestos de mouse e seus atalhos. Um esquema só desloca o que o próprio aplicativo faz de outro jeito — todo o resto mantém as teclas do AI Desktop Studio, inclusive aquilo para o qual os outros não têm equivalente. Seus próprios remapeamentos sempre ganham.",
+      "studio": "AI Desktop Studio",
+      "unreal": "Unreal Engine",
+      "unity": "Unity",
+      "blender": "Blender",
+      "roblox": "Roblox Studio",
+      "custom": "Personalizado",
+      "hint": "Usa os gestos de viewport de {{name}} na vista 3D",
+      "customHint": "Componha seu próprio esquema, gesto por gesto"
+    },
+    "navigationCustomOrbit": {
+      "title": "Girar com",
+      "help": "O gesto que faz a vista girar no seu próprio esquema.",
+      "leftAlt": "Alt + clique esquerdo",
+      "left": "Clique esquerdo, com ou sem Alt",
+      "middle": "Botão do meio"
+    },
+    "navigationCustomPan": {
+      "title": "Deslocar lateralmente com",
+      "help": "O gesto que faz a vista deslizar sem girá-la.",
+      "middle": "Botão do meio",
+      "middleShift": "Shift + botão do meio",
+      "leftAltShift": "Shift + Alt + clique esquerdo"
+    },
+    "navigationCustomDolly": {
+      "title": "Avançar e recuar com",
+      "help": "O gesto que aproxima a vista do que ela mira, além da roda.",
+      "altRight": "Alt + clique direito",
+      "ctrlMiddle": "Ctrl + botão do meio",
+      "rightOntoLeft": "Clique direito, com o esquerdo já pressionado"
+    },
+    "navigationCustomFly": {
+      "title": "Teclas de deslocamento",
+      "help": "Quando WASD pertencem à câmera. Mantidas o tempo todo, as letras deixam de estar disponíveis para os comandos da cena — é por isso que Unity e Unreal exigem um botão.",
+      "anyButton": "Enquanto um botão estiver pressionado",
+      "rightButton": "Enquanto o botão direito estiver pressionado",
+      "always": "O tempo todo"
+    },
+    "navigationGestures": {
+      "orbit": "Girar",
+      "pan": "Deslocar lateralmente",
+      "dolly": "Avançar e recuar",
+      "wheel": "Roda",
+      "wheelValue": "Avançar em direção ao ponteiro",
+      "look": "Olhar ao redor",
+      "lookValue": "Clique direito pressionado",
+      "fly": "Voar com WASD, E e Q",
+      "left": "clique esquerdo",
+      "middle": "botão do meio",
+      "right": "clique direito",
+      "alt": "Alt",
+      "shift": "Shift",
+      "ctrl": "Ctrl",
+      "ontoLeft": "{{button}}, com o esquerdo já pressionado",
+      "or": " ou ",
+      "title": "Gestos do mouse"
+    },
+    "orbitAroundSelection": {
+      "title": "Orbitar ao redor da seleção",
+      "help": "Quando você gira a vista 3D, ela gira ao redor do que está selecionado em vez de ao redor de um ponto flutuante à sua frente. É isso que evita perder seu objeto ao se aproximar dele. Sem nada selecionado, ou com a seleção fora da tela, a vista gira ao redor do último ponto que você olhou."
+    },
+    "orbitUnderCursor": {
+      "title": "Orbitar sob o cursor",
+      "help": "A vista gira ao redor do que o ponteiro está sobrevoando no momento em que você começa a girar, em vez de ao redor de um ponto definido antes. Prático para trabalhar de perto sem reenquadrar; surpreendente se você vem do Unity ou do Unreal, que não oferecem essa opção."
+    },
+    "flySpeed": {
+      "title": "Velocidade de voo",
+      "help": "A que velocidade a câmera se move quando você voa pela vista 3D, em metros por segundo. Lento demais e atravessar a cena leva dez segundos; rápido demais e você passa direto sem vê-la. A roda a muda durante um voo, sem tocar nesta configuração."
+    },
+    "boostFactor": {
+      "title": "Aceleração",
+      "help": "Por quanto a velocidade é multiplicada enquanto você mantém a tecla de aceleração (Shift). Em 3 você vai três vezes mais rápido — o bastante para atravessar uma cena grande sem mudar a configuração acima."
+    },
+    "gizmoSize": {
+      "title": "Tamanho das alças",
+      "help": "O espaço MÁXIMO que as alças de transformação ocupam na tela. Elas nunca crescem além do objeto que seguram: em uma peça pequena elas seguem o tamanho dela, e além disso mantêm esta fração da vista em vez de crescer sem fim."
+    },
+    "chordFree": "Nenhuma ação usa esta tecla: ela está livre.",
+    "shortcutConflict": "Duas ações estão disputando esta tecla: só uma vai responder.",
+    "captureHint": "Clique e pressione a combinação a atribuir",
+    "pressAKey": "Pressione…",
+    "unbound": "Nenhuma",
+    "findByChord": "Buscar por tecla",
+    "findByChordHint": "Clique e pressione uma combinação: a lista mantém apenas o que a utiliza",
+    "showAll": "Exibir tudo",
+    "showAllHint": "Remove o filtro e mostra novamente todos os atalhos",
+    "inputDevices": {
+      "title": "Controles detectados",
+      "keyboard": "Teclado",
+      "mouse": "Mouse",
+      "gamepadUnsupported": "Este controle não usa a disposição padrão: o editor não consegue ler seus botões.",
+      "noGamepad": "Nenhum gamepad conectado.",
+      "gamepadSleeps": "Um gamepad só aparece depois que um de seus botões é pressionado: o navegador não o mostra antes disso. Conectado mas silencioso, ele não se distingue de um gamepad ausente."
+    },
+    "gameControls": {
+      "title": "Os comandos do jogo",
+      "help": "Eles não se ajustam aqui: durante uma partida, são os scripts do projeto que leem o teclado, o mouse e o gamepad. Esta página trata apenas do editor e do que está conectado a este computador."
+    },
+    "language": {
+      "title": "Idioma",
+      "help": "O idioma de todos os textos do editor: menus, botões, mensagens. “Sistema” segue o idioma do seu navegador. A alteração tem efeito assim que você clica em Aplicar ou OK, sem nada a recarregar. Ela não mexe nos seus projetos nem no que você escreve neles.",
+      "system": "Sistema"
+    },
+    "results": "Resultados",
+    "sections": "Seções de configurações",
+    "sectionHint": "Mostra as configurações desta seção",
+    "modified": "Alterado, ainda não aplicado",
+    "sectionStagedHint": "Esta seção tem alterações que não foram aplicadas",
+    "searchSectionHint": "Abre a seção inteira, em vez do único resultado",
+    "searchResultHint": "Vai até a configuração, na seção a que ela pertence",
+    "noResult": "Nenhuma configuração corresponde a esta busca.",
+    "apply": "Aplicar",
+    "applyHint": "Escreve as alterações agora e deixa a janela aberta",
+    "cancel": "Cancelar",
+    "cancelHint": "Abandona as alterações pendentes, sem fechar a janela",
+    "confirm": "OK",
+    "confirmHint": "Escreve as alterações e depois fecha a janela",
+    "discard": "Não aplicar",
+    "discardTitle": "Algumas configurações não foram aplicadas",
+    "discardBody": "Você alterou configurações sem aplicá-las. O que deseja fazer?",
+    "general": "Geral",
+    "autosave": {
+      "title": "Salvar automaticamente",
+      "help": "Salva a cena aberta a cada trinta segundos, sem esperar pelo seu ⌘S, para que uma aba fechada ou uma falha não percam nada. Fica guardado neste projeto, no seu .project.json."
+    },
+    "appearance": "Aparência",
+    "appearanceDescription": "Tema e densidade dos controles.",
+    "account": "Chaves de API",
+    "accountDescription": "Uma chave por serviço, guardada neste navegador.",
+    "theme": {
+      "title": "Tema",
+      "help": "Escolhe as cores de todo o aplicativo. O tema escuro descansa os olhos ao longo de uma sessão longa em uma sala pouco iluminada; o claro se lê melhor em plena luz do dia. “Sistema” segue a configuração do seu computador e alterna sozinho, por exemplo quando a noite chega.",
+      "dark": "Escuro",
+      "light": "Claro",
+      "system": "Sistema"
+    },
+    "density": {
+      "title": "Densidade",
+      "help": "Define o tamanho dos botões e a altura das linhas. “Compacto” faz caber mais na tela; “Confortável” deixa mais ar entre as coisas, o que as torna mais fáceis de mirar com o mouse.",
+      "comfortable": "Confortável",
+      "compact": "Compacto"
+    },
+    "accent": {
+      "title": "Cor de destaque",
+      "help": "A cor que marca o que está selecionado ou em andamento: o contorno de um painel ativo, a moldura de uma seleção. Ela não muda nada do que você cria, apenas a forma como o editor mostra onde você está. Deixe-a como está para manter a do tema."
+    },
+    "fontScale": {
+      "title": "Tamanho do texto",
+      "help": "Aumenta ou reduz todos os textos do aplicativo de uma só vez. 1 é o tamanho em que foram desenhados; acima disso as palavras ficam maiores e cabe menos na tela; abaixo, o contrário. Os botões mantêm seu tamanho: é a densidade que cuida deles."
+    },
+    "reduceMotion": {
+      "title": "Limitar as animações",
+      "help": "Desliga os pequenos movimentos da interface: os painéis aparecem de uma vez em vez de deslizar. Útil se a animação cansa você ou lhe dá enjoo, e em uma máquina mais lenta onde ela engasga."
+    },
+    "input": "Dispositivos",
+    "shortcuts": "Atalhos",
+    "shortcutsDescription": "As teclas que disparam cada ação. Clique em uma tecla para substituí-la.",
+    "mcp": "Ponto de entrada (MCP)",
+    "mcpHowTo": "Conectar um cliente",
+    "mcpExamples": "O que um cliente pode fazer",
+    "mcpGuards": "O que guarda a porta",
+    "copyMcpCommand": {
+      "title": "Comando de conexão",
+      "button": "Copiar",
+      "help": "Copia a linha a colar uma vez em um terminal para conectar o Claude Code a este editor. Ela é escrita mais abaixo, exatamente como será colada."
+    },
+    "copyMcpConfig": {
+      "title": "Bloco de configuração",
+      "button": "Copiar o JSON",
+      "help": "Copia a mesma conexão em JSON, para um cliente que se configura por um arquivo em vez de por um comando, como o Cursor."
+    },
+    "generalDescription": "O idioma do editor e o salvamento automático do projeto aberto.",
+    "project": "Projeto",
+    "projectDescription": "O nome do projeto, o que ele é, e a cena em que ele se abre.",
+    "projectName": {
+      "title": "Nome",
+      "help": "O nome do projeto, como o navegador de projetos e o cabeçalho o exibem. Seus arquivos mantêm o próprio."
+    },
+    "projectSummary": {
+      "title": "Descrição",
+      "help": "Uma frase sobre o jogo, salva junto dele em .project.json."
+    },
+    "startLevel": {
+      "title": "Cena inicial",
+      "help": "A cena que o projeto abre primeiro, e aquela em que o jogo exportado começa."
+    },
+    "quality": "Qualidade e desempenho",
+    "qualityDescription": "A predefinição de qualidade do motor e o nível de cada grupo.",
+    "qualityPreset": {
+      "title": "Predefinição",
+      "help": "A predefinição define cada grupo; um grupo pode depois ter um nível próprio. “auto” mede a GPU uma vez e mantém esse valor."
+    },
+    "rendering": "Renderização",
+    "renderingDescription": "Cada família de configurações de renderização do motor, organizada por grupo de qualidade.",
+    "world": "Mundo",
+    "worldDescription": "As opções do próprio mundo do motor, ao lado de suas famílias de renderização.",
+    "physics": "Física",
+    "physicsDescription": "O mundo físico em que o jogo acontece: alcance da simulação, passo fixo, limiar de rebote. A gravidade é a da cena, em Configurações do mundo.",
+    "debug": "Depuração",
+    "debugDescription": "O que o viewport mostra para entender um quadro: as estatísticas do motor, o perfilamento, as vistas de diagnóstico.",
+    "stats": {
+      "title": "Estatísticas do motor",
+      "help": "Mostra por cima do viewport o painel do motor: quadros por segundo, tempo da GPU, memória, objetos desenhados."
+    },
+    "profiling": {
+      "title": "Perfilamento dos quadros",
+      "help": "Cronometra cada passe de renderização de cada quadro, para descobrir o que custa. Deixa a imagem um pouco mais lenta enquanto estiver ativo."
+    },
+    "diagnosticView": {
+      "title": "Vista de diagnóstico",
+      "help": "Substitui a imagem da viewport por uma vista do motor — iluminação, sombras, geometria — para ver o que ele calcula. “Iluminado” é a imagem normal."
+    },
+    "compiler": "Compilador",
+    "compilerDescription": "As opções padrão do compilador de modelos para este projeto, guardadas no seu .project.json.",
+    "three": "Vista 3D",
+    "threeDescription": "Como o mouse e o teclado movem a câmera da cena.",
+    "inputDescription": "Os dispositivos conectados a este computador.",
+    "scope": {
+      "global": "Em qualquer lugar do editor",
+      "scene": "Na vista 3D",
+      "explorer": "No Navegador de conteúdo",
+      "canvas": "Na imagem",
+      "gui": "Em uma interface",
+      "sequencer": "No Sequenciador",
+      "skybox": "No céu"
+    },
+    "mcpListening": "Conectado: a ponte deste computador ({{address}}) repassa à aba as ações de um cliente MCP.",
+    "mcpSearching": "Sem ponte: a aba procura uma em 127.0.0.1 e tenta de novo sozinha. Nada controla o editor por enquanto.",
+    "mcpClosed": "Desligado: a página não procura nenhuma ponte. Ative “Conectar o Claude” acima para abrir a porta.",
+    "mcpExampleLevel": "“Crie uma cena com um chão, três caixas e uma luz de fim de tarde.”",
+    "mcpExampleScript": "“Escreva um script que faz o jogador pular com a barra de espaço, depois inicie o jogo para verificar.”",
+    "mcpExampleCheck": "“Tire uma captura do viewport e me diga por que a cena está escura demais.”",
+    "mcpGuardLocal": "A ponte só escuta nesta máquina: nada da rede a alcança.",
+    "mcpGuardOrigin": "Ela só aceita páginas do editor: outro site aberto no seu navegador não consegue se conectar a ela.",
+    "mcpGuardToken": "Iniciada com T3D_BRIDGE_TOKEN, ela recusa toda requisição que não traga esse token.",
+    "mcpGuardLog": "Cada ação executada por um agente é registrada no Registro de saída, e um arquivo que ele excluir vai para .trash/.",
+    "audio": "Áudio",
+    "audioDescription": "Os grupos de volume do jogo, suas classes de som: Master e, abaixo dele, Música, Efeitos sonoros e Voz; quantos sons cada um toca ao mesmo tempo.",
+    "snapSurfaceAlign": {
+      "title": "Orientar segundo a superfície",
+      "help": "Enquanto o encaixe de superfície está ativo, o que você coloca se deita ao longo do declive que encontra. Desmarcado, mantém sua própria orientação e apenas desce."
+    },
+    "snapSurfaceOffset": {
+      "title": "Deslocamento de superfície",
+      "help": "De quantos metros o que você posiciona flutua acima da superfície. Zero o apoia no contato; alguns centímetros evitam que duas faces disputem o mesmo plano na tela."
+    },
+    "gates": {
+      "profiling": "Ative primeiro “Estatísticas do motor” (Configurações › Debug).",
+      "surfaceSnap": "Ative primeiro “Encaixe de superfície” (barra de encaixe do viewport).",
+      "sessionFlySpeed": "Substituída pela velocidade da barra enquanto a vista permanecer aberta.",
+      "orbitAroundSelection": "Sem efeito enquanto “Orbitar ao redor da seleção” encontrar uma seleção: desselecione, ou desative-o.",
+      "soundLimit": "Escolha primeiro um número de sons simultâneos, na linha acima.",
+      "navigationCustom": "Escolha primeiro “Personalizado” em “Esquema de navegação”.",
+      "levelOverrides": "Sem efeito na cena aberta: ela impõe o seu próprio valor. Altere-o em “Somente esta cena”, no topo desta janela."
+    }
+  },
+  "about": {
+    "copyright": "© 2026 Alban Pasquelin",
+    "version": "versão {{version}}",
+    "engine": "Motor Trillion3D, commit {{commit}}",
+    "closeHint": "Volta para o editor"
+  },
+  "licences": {
+    "title": "Licenças",
+    "fold": "Recolhe este texto — apenas uma licença fica aberta por vez",
+    "unfold": "Desdobra o texto completo desta licença, aqui mesmo",
+    "bundled": "fornecido com o aplicativo",
+    "sources": "Fontes correspondentes:",
+    "sourcesUnmodified": "Fontes correspondentes, sem modificação:",
+    "intro": "O Trillion3D Editor é fornecido com os softwares abaixo. Cada um mantém sua própria licença, reproduzida aqui na íntegra."
+  },
+  "windows": {
+    "closeHint": "Fecha esta janela; Esc faz o mesmo"
+  }
+}

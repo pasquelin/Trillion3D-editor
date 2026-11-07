@@ -1,0 +1,148 @@
+# Trillion3D Editor — agent contract
+
+A game editor that runs as a web page (React, no Electron) on the Trillion3D WebGPU engine:
+Unreal Editor's layout and power, AI Desktop Studio's look, and every capability open to AI
+agents first. These instructions apply to Claude Code, Codex and any other agent.
+
+## The goal
+
+Build an editor as good as Unreal / Blender, in which a person or an AI makes a quality video
+game in the browser — levels, 3D models, materials, lights, sky, physics, scripts, GUI, play
+mode, export — on Trillion3D, with every setting the engine offers.
+
+What the author asked for, and what every change is measured against:
+
+1. **AI first.** Every capability is one action in the registry (`src/core/actions`), exposed
+   over MCP (`bridge/`) and WebMCP (`src/mcp/webmcp.ts`). A button calls an action; nothing the
+   UI can do is out of an agent's reach. An agent must be able to build and ship a game alone.
+2. **The whole engine, 100 %.** Every engine setting, quality group, debug view, per-object,
+   per-material, per-light and per-body field, module (the sky and those to come), and compiler
+   option is reachable in the UI and by action. `public/engine/schema.json` is generated from the
+   engine's own tables (`pnpm engine:schema`); forms draw from it, never from a hand-written list.
+   What the engine lacks goes into `docs/fr/ecarts-moteur.md` (Constat / En attendant / À ajouter
+   au moteur), and may be added to the engine itself (see Engine below).
+3. **ISO with AI Desktop Studio — the author's first rule, repeated ten times.** ISO means
+   IDENTICAL, not similar: the same components (port the ADS file; never redraw one), classes,
+   tokens, gaps, sizes, window sizes, toolbars (ADS's vertical tool column and snap bar, Play/Stop
+   on the viewport's bar), inspector (per-axis locks, Scale padlock), behaviours, texts, and the
+   same 15 languages (ar de en es fr hi id it ja ko pt ru tr vi zh).
+   Every tooltip EXPLAINS its control; a tooltip that repeats the label is a defect. Before any UI
+   work, setting or default, open the ADS equivalent
+   (`/Users/pasquelin/Applications/AI Desktop Studio/src/renderer/src`), diff, and copy it; an
+   unchecked choice of your own is a defect even if it looks reasonable. `docs/fr/audit-iso.md`
+   lists the known differences.
+4. **Unreal's layout and patterns, with a better UX.** Same panels in the same places (Place
+   Actors left, Outliner and Details right, Content Browser and Output Log at the bottom, viewport
+   centre), same names, same shortcuts. The header is ONE line (mark | menu bar | project — level);
+   Play and Stop sit at the end of the viewport's snap bar, as in ADS. Tools live in toolbars (the
+   viewport's tool column follows the editor mode), panels hold settings and follow the mode too.
+   No duplicated command: one entry point per action, the rest are shortcuts.
+5. **Desktop ↔ web parity.** Same framework (scene model, script API, GUI, settings, formats,
+   templates) as AI Desktop Studio, so a project moves from one to the other. Templates, scenes,
+   demos and the robot mascot ("Hero") are ported identically from ADS. The plan lives in
+   `docs/fr/audit-parite.md`.
+6. **Modes**: level editing, terrain (procedural, paint), code editor, GUI editor.
+
+## Commands
+
+| Command                                         | What it does                                                                                          |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                                      | Prepares the runtime (engine checkout, engine bundle, schema, player) then Vite on :5199              |
+| `pnpm dev:fast`                                 | Vite only, when the runtime is already prepared                                                       |
+| `pnpm engine:schema`                            | Regenerates `public/engine/schema.json` from the engine tables                                        |
+| `pnpm bridge` / `pnpm mcp`                      | The MCP bridge on 127.0.0.1:5198 (HTTP) / over stdio                                                  |
+| `pnpm typecheck`                                | `src` and node configs                                                                                |
+| `pnpm test`                                     | vitest (the `.engine` checkout is excluded)                                                           |
+| `pnpm validate`                                 | typecheck, tests, prettier check                                                                      |
+| `pnpm i18n:assemble`                            | Builds the 13 translated languages from fr + en; a new or changed line reads English until translated |
+| `pnpm i18n:round` / `i18n:check` / `i18n:apply` | Translates those lines: parts for Haiku sub-agents, the checker, the merge back                       |
+
+Vite serves with `COOP: same-origin` and `COEP: credentialless` (the engine's threaded physics
+needs cross-origin isolation). The first visit runs a GPU benchmark: the canvas stays blank a
+few seconds, which is not a bug. Never rebuild `public/player` by hand before an export: the dev
+server and `vite build` rebuild it from the sources whenever its stamp is stale
+(`scripts/fresh-player.ts`).
+
+## Protocol
+
+1. Do not commit or push unless the author asks.
+2. One Vite server only, on port 5199; never kill a process you did not start (find yours by PID).
+3. In Chrome, work in your own tab and close it when done. `window.trillion3d.runAction(name,
+input)` drives the editor like an agent does. Projects live in the browser (OPFS + IndexedDB)
+   and are shared between tabs: never delete one you did not create.
+4. Verify in the real app what a test cannot prove (look, layout, engine rendering).
+5. Keep the request's scope; note follow-ups instead of widening it.
+6. Report in short, simple French: result first, then what is measured, assumed or unverified.
+7. Before finishing a batch: `/simplify` and a code review for duplicates and dead code.
+
+## Engine
+
+- The engine is pinned: `package.json` → `trillion3d.commit`. `pnpm engine` checks it out
+  (sparse) into `.engine/` and emits its types into `.engine-types/` (mapped as `trillion3d`).
+  Never edit `.engine/` or `.engine-types/`: they are rebuilt.
+- The engine repository is `/Users/pasquelin/Applications/Trillion3D` and has its own
+  `AGENTS.md` (issues through `/t3d-writer`, branches `<issue>-<name>` in `.worktrees/`, never on
+  `develop` or `main`). An engine addition goes there, then the pin moves here.
+- The runtime bundle is `public/engine/engine.js`, loaded with `loadEngine()`.
+- Settings are written through the engine's own surfaces: `world.<member> = { field: value }`
+  for families, `createWorld` options, `world.quality`, `world.modules` (`stats`, `sky`),
+  `scene.sky`, `world.diagnostic`. `src/engine/engineSettings.ts` merges project and level.
+
+## Architecture
+
+| Path                       | Role                                                                                                                                                                                                                 |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/model/`               | The documents: `level.ts` (zod schema, single source of truth), `project.ts`, `edits.ts` (pure edits)                                                                                                                |
+| `src/core/actions/`        | `defineAction` registry and `catalog.ts`: every capability, risk read/edit/files/destructive                                                                                                                         |
+| `src/core/history.ts`      | Undo/redo (ported from ADS): coalesced snapshot commands                                                                                                                                                             |
+| `src/stores/`              | zustand: `level`, `project`, `editor` (tools, debug, play, log, bridge)                                                                                                                                              |
+| `src/engine/`              | The editor's world: `viewport.ts` (grid, outline, gizmo, picking), `gizmoTarget.ts` + `pivot.ts` (multi-selection, ported from ADS), `quadView.ts` + `panes.ts` (four views), `engineSchema.ts`, `engineSettings.ts` |
+| `src/runtime/`             | The game, without React: level → engine scene (`build.ts`, `levelSync.ts`), play session, physics, scripts (`@game`, `game.d.ts`), HUD, input, exported player                                                       |
+| `src/features/`            | One folder per panel or tool: shell, viewport, outliner, details, place, content, library, log, settings, code, play, export, compile, engine, project                                                               |
+| `src/vfs/`, `src/project/` | Virtual file system (OPFS or a real folder via File System Access), project registry in IndexedDB                                                                                                                    |
+| `src/mcp/`                 | Bridge client, WebMCP registration                                                                                                                                                                                   |
+| `bridge/`                  | Node MCP server: HTTP + stdio, editor WebSocket, native model compiler jobs                                                                                                                                          |
+| `src/templates/`           | The game templates, identical to ADS's                                                                                                                                                                               |
+| `scripts/`                 | Engine checkout, engine bundle, schema generation, player bundle, translation pipeline (`i18n/`)                                                                                                                     |
+| `docs/fr/`, `docs/en/`     | Documentation (French first)                                                                                                                                                                                         |
+
+The level document is the truth; the engine scene is its projection. An edit is an action, an
+action is one undo step (a drag is one step through its gesture id), and the viewport follows the
+store.
+
+## Code conventions (same as ADS)
+
+- TypeScript strict: no `any`, `type` rather than `interface`, no `as const`, every `as` carries
+  a comment giving its reason.
+- Prettier: 2 spaces, single quotes, no semicolons, width 100, `arrowParens: avoid`.
+- Code and comments in English; every UI string through i18n, in the same 15 languages as ADS
+  (`src/i18n/<language>/<section>.json`, one root per section, `fr` the reference): a new key is
+  written in fr and en only, then `pnpm i18n:assemble`, a round translated by Haiku sub-agents
+  (`scripts/i18n/TRANSLATOR.md`), `pnpm i18n:apply` — the flow is in `docs/fr/architecture.md`
+  (« Les langues »). The 13 others are built: edit them by hand only to correct a translation.
+  The guards are `src/i18n/*.test.ts`, `src/known-keys.i18n.test.ts`,
+  `src/dynamic-keys.i18n.test.ts`, `src/no-hardcoded-text.test.ts`.
+- async/await, `cn()` for classes, zod for every input that crosses a boundary.
+- Comments say why, briefly. No commented-out code, no dead exports.
+- Never write « Unreal » in code, comments, tests, action descriptions or UI strings, except the
+  shortcut / navigation preset named after it: it is a reference, not something to cite. Say what
+  the thing does (`src/no-unreal.test.ts` guards it).
+
+## Documentation
+
+The engine's own documentation is https://www.trillion3d.com: `#/fr/learn` (course, guides),
+`#/fr/api` (the reference of every class, function and option), `#/fr/examples` (runnable scenes
+with their code), `#/fr/sandbox`. The Help menu and the `editor.help` action open them; read
+them before guessing an engine API.
+
+- `docs/fr/regles-panneaux.md` — the one visual pattern every panel follows (title row, bar,
+  rule, sections, lists, empty state) and the gaps still open. Read it before touching a panel:
+  no hand-written UI, shared components only; anything new is asked of the author first.
+- `docs/fr/dependances.md` — what is greyed and why (rule 9), and where each rule lives.
+- `docs/fr/guide.md` — using the editor.
+- `docs/fr/bibliotheque.md` — the template library: every starting point, by kind and family.
+- `docs/fr/architecture.md` — how it is built, for contributors.
+- `docs/fr/scripts.md` — the `@game` script API.
+- `docs/fr/mcp.md`, `docs/en/mcp.md` — connecting an AI.
+- `docs/fr/ecarts-moteur.md` — what the engine lacks.
+- `docs/fr/audit-parite.md` — desktop ↔ web parity, plan in phases.

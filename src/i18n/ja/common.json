@@ -1,0 +1,84 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "キャンセル",
+    "nameFirst": "先に名前を入力してください。",
+    "save": "保存",
+    "delete": "削除",
+    "close": "閉じる",
+    "loading": "読み込み中…",
+    "unsaved": "未保存の変更",
+    "search": "検索…",
+    "noProject": "開いているプロジェクトはありません",
+    "noLevel": "開いているシーンはありません",
+    "openSceneHint": "開いているシーン：{{path}}。名前の後のオレンジ色の点は、未保存の変更があることを示します。",
+    "copied": "コピーしました",
+    "fullscreen": "フルスクリーン",
+    "fullscreenHint": "エディターを画面全体に表示し、ブラウザーのバーを隠します。終了するには、このボタンを押すか、Escキーを長押しします。",
+    "exitFullscreen": "フルスクリーンを終了",
+    "exitFullscreenHint": "ブラウザーのバーとタブを戻します。",
+    "needs": {
+      "openProject": "先にプロジェクトを開いてください。",
+      "openScene": "先にシーンを開いてください。",
+      "selectActor": "先にアクターを選択してください。"
+    }
+  },
+  "status": {
+    "actors": "アクター{{count}}個 · {{selected}}個を選択中",
+    "bridge": {
+      "off": "AI未接続",
+      "connecting": "MCPブリッジに接続中…",
+      "connected": "AI接続済み"
+    },
+    "bridgeOpen": "AI接続の状態",
+    "bridgeOpenHint": "MCPブリッジの状態と、AIの最後のアクションを表示します",
+    "bridgeLooking": "このコンピューターでMCPブリッジを検索中…",
+    "lastAction": "AIの最後のアクション：{{action}}、{{when}}",
+    "noAction": "AIはまだこのタブで何もしていません。"
+  },
+  "help": {
+    "about": {
+      "title": "このアプリについて",
+      "body": "Trillion3D Editor：ブラウザーで動く、本格的なゲームエディターです。Trillion3D WebGPUエンジン上に構築され、MCP経由でAIから操作できるように設計されています。"
+    },
+    "mcp": {
+      "intro": "エディターのすべての機能は、AIが呼び出せるアクションです。ローカルブリッジが、エディターとMCPクライアント（Claude Code、Claude Desktop、Cursor…）をつなぎます。",
+      "step1": "ブリッジを起動してください：pnpm bridge（プロジェクトのフォルダー内で）。",
+      "step2": "このタブを開いたままにしてください。自動的にブリッジへ接続します。",
+      "step3": "MCPクライアントにサーバーを追加してください。たとえばClaude Codeの場合：",
+      "siteCopy": "このコマンドをコピーしてください。このサイトのアドレスが含まれています。ブリッジが受け入れるのは、このページだけです。",
+      "sitePaste": "ターミナルに一度だけ貼り付けてください。これでClaude Codeが、あなたのコンピューターでブリッジを起動できるようになります。もう一度行う必要はありません。",
+      "siteConnect": "下の「Claudeを接続」をオンにしてください。このタブがブリッジにつながり、Claudeがエディターで操作します。",
+      "connect": "Claudeを接続",
+      "connectHelp": "あなたのコンピューターでブリッジを探し、そこにインストールされたClaudeがこのタブを操作できるようにします。すべてはあなたのマシン上にとどまり、このサイトは何も受け取りません。オフにすると、ページは何も探しません。",
+      "count": "{{count}}個のアクションを利用できます。"
+    }
+  },
+  "errors": {
+    "panelCrashed": "このパネルでエラーが発生しました。",
+    "windowCrashed": "エディターでエラーが発生しました。",
+    "missingCredentials": "保存された認証情報がありません。",
+    "invalidCredentials": "APIキーまたはシークレットが正しくありません。",
+    "forbidden": "このAPIキーには必要な権限がありません。",
+    "planRestricted": "このモデルは現在のプランに含まれていません。",
+    "linkExpired": "ダウンロードリンクは拒否されました：期限が切れています。もう一度お試しください。新しいリンクが要求されます。",
+    "notFound": "リソースが見つかりません。",
+    "rateLimited": "サービスが拒否しました：このキーでのリクエストが多すぎます。1分待ってから、もう一度お試しください。",
+    "server": "生成サービスは一時的に利用できません。",
+    "network": "接続が中断されました。ネットワークを確認して、もう一度お試しください。",
+    "rejected": "生成に失敗しました。",
+    "storage": "結果をディスクに保存できませんでした。",
+    "unexpected": "予期しないエラーが発生しました。",
+    "invalidValue": "値が正しくありません。"
+  },
+  "a11y": {
+    "namedValue": "{{value}} — {{name}}"
+  },
+  "units": {
+    "byte": "B",
+    "kibibyte": "KiB",
+    "mebibyte": "MiB",
+    "gibibyte": "GiB",
+    "creative": "{{units}} CU"
+  }
+}

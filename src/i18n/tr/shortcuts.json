@@ -1,0 +1,518 @@
+{
+  "commands": {
+    "projectNew": {
+      "title": "Yeni proje",
+      "help": "Proje için Yeni belge penceresini açar: adı, başlangıç şablonu ve nereye kaydedileceği. Proje, yaptığınız her şeyi tutan klasördür: sahneler, betikler, görüntüler ve modeller."
+    },
+    "projectOpen": {
+      "title": "Proje aç",
+      "help": "Bu tarayıcıda zaten kayıtlı bir projeyi seçer ve açık olanın yerine açar."
+    },
+    "projectOpenFolder": {
+      "title": "Diskten klasör aç",
+      "help": "Diskinizdeki bir klasörü proje olarak açar: düzenleyici doğrudan onun içinde okur ve yazar."
+    },
+    "projectImport": {
+      "title": "Proje içe aktar",
+      "help": "Örneğin başka bir bilgisayardan, .zip olarak dışa aktarılmış bir projeyi açar."
+    },
+    "projectExport": {
+      "title": "Projeyi dışa aktar",
+      "help": "Yedeklemek ya da başka bir yerde açmak için tüm projeyi bir .zip dosyasına toplar."
+    },
+    "projectClose": {
+      "title": "Projeyi kapat",
+      "help": "Sahne değiştiyse kaydetmeyi önerdikten sonra açık projeyi kapatır."
+    },
+    "levelNew": {
+      "title": "Yeni sahne",
+      "help": "Sahne için Yeni belge penceresini açar: adı, başlangıç şablonu ve klasörü"
+    },
+    "levelSave": {
+      "title": "Sahneyi kaydet",
+      "help": "Açık sahneyi, düzenleyici kamerasının konumuyla birlikte projeye yazar. Kaydedilene kadar sağ üstteki bir nokta bunu belirtir."
+    },
+    "levelSaveAs": {
+      "title": "Sahneyi farklı kaydet",
+      "help": "Sahneyi başka bir adla yazar ve onunla devam eder: özgün dosya son kaydedildiği hâliyle kalır."
+    },
+    "assetsImport": {
+      "title": "Dosyaları içe aktar",
+      "help": "Diskte seçilen görüntüleri, modelleri, sesleri ya da betikleri projeye ekler."
+    },
+    "scriptNew": {
+      "title": "Yeni betik",
+      "help": "Betik için Yeni belge penceresini açar: adı, başlangıç davranışı ve klasörü"
+    },
+    "scriptCheck": {
+      "title": "Betikleri denetle",
+      "help": "Projenin tüm betiklerini derler ve oyunu başlatmadan neyin yanlış olduğunu günlükte söyler."
+    },
+    "gameExport": {
+      "title": "Oyunu dışa aktar",
+      "help": "Oyunu, çevrimiçi yayımlanmaya ya da bir tarayıcıda açılmaya hazır HTML ve JavaScript olarak oluşturur."
+    },
+    "layoutReset": {
+      "title": "Düzeni sıfırla",
+      "help": "Düzenleyicinin panellerini başlangıçtaki yerlerine koyar."
+    },
+    "appSettings": {
+      "title": "Ayarlar",
+      "help": "Ayarlar penceresini açar — bu pencereyi: proje, render, düzenleyici, kısayollar ve fare."
+    },
+    "appShortcuts": {
+      "title": "Kısayollar ve fare",
+      "help": "Ayarların bu sayfasını açar: her işlemin tuşu ve 3B görünümün hareketleri."
+    },
+    "scenePlay": {
+      "title": "Oynat",
+      "help": "Sahneyi, görünümün üzerindeki oyun penceresinde başlatır."
+    },
+    "sceneNavigate": {
+      "title": "Gezin",
+      "help": "Sahnede oyundaki gibi dolaşın: fare bakışı tutar, W A S D ilerletir, E ve Q yükseltip alçaltır. Tekerlek hızı ayarlar. Escape fareyi geri verir."
+    },
+    "sceneTranslate": {
+      "title": "Taşı",
+      "help": "Seçilen nesneyi renkli okları çekerek bir yerden başka bir yere sürükler — her yön için bir ok."
+    },
+    "sceneRotate": {
+      "title": "Döndür",
+      "help": "Seçilen nesneyi renkli halkaları çekerek kendi üzerinde döndürür — her eksen için bir halka."
+    },
+    "sceneScale": {
+      "title": "Ölçekle",
+      "help": "Seçilen nesneyi tutamaçlarını çekerek büyütür ya da küçültür."
+    },
+    "sceneFrame": {
+      "title": "Seçimi çerçevele",
+      "help": "Kamerayı, seçilen nesne görünümü dolduracak kadar yaklaştırır. Kaybolduğunuzda ya da bir nesne çok küçük olduğunda işe yarar. Hiçbir şey seçili değilken tüm sahneyi çerçeveler."
+    },
+    "sceneSnap": {
+      "title": "Manyetizma",
+      "help": "Tutamaçların manyetizmasını açar ya da kapatır: taşıma, döndürme ve ölçekleme o zaman adım adım ilerler."
+    },
+    "sceneSpace": {
+      "title": "Yerel çerçeve",
+      "help": "Tutamaçları dünyanınki yerine nesnenin kendi yönelimine hizalar. Döndürülmüş bir nesnede, onu kuzeye değil de “kendi önüne doğru” taşımayı sağlayan budur."
+    },
+    "sceneGrid": {
+      "title": "Izgara",
+      "help": "Zemin ızgarasını gösterir ya da gizler."
+    },
+    "sceneStats": {
+      "title": "Motor istatistikleri",
+      "help": "Motorun istatistik panelini görünümün üzerinde gösterir ya da gizler."
+    },
+    "sceneViewFront": {
+      "title": "Önden bak",
+      "help": "Kamerayı sahnenin önüne, eksene dik olarak koyar. Bir siluet yargılanırken başvurulan görünüm."
+    },
+    "sceneViewBack": {
+      "title": "Arkadan bak",
+      "help": "Kamerayı sahnenin arkasına, eksene dik olarak koyar."
+    },
+    "sceneViewRight": {
+      "title": "Sağdan bak",
+      "help": "Kamerayı sahnenin sağına, eksene dik olarak koyar."
+    },
+    "sceneViewLeft": {
+      "title": "Soldan bak",
+      "help": "Kamerayı sahnenin soluna, eksene dik olarak koyar."
+    },
+    "sceneViewTop": {
+      "title": "Üstten bak",
+      "help": "Kamerayı sahnenin üstüne, dosdoğru aşağı bakacak biçimde koyar. Nesnelerin yere yerleştirildiği görünüm."
+    },
+    "sceneViewBottom": {
+      "title": "Alttan bak",
+      "help": "Kamerayı sahnenin altına, dosdoğru yukarı bakacak biçimde koyar."
+    },
+    "sceneQuad": {
+      "title": "Dört görünüm",
+      "help": "Görünüm alanını dörde böler — gezilen görünümün çevresinde üst, ön ve yan. Her çeyrek imlecin altında yörüngeye girer; gezilen görünüm gizmoları korur."
+    },
+    "sceneGroup": {
+      "title": "Grupla",
+      "help": "Seçilen nesneleri tek bir grup altında toplar. Grubu taşımak hepsini taşır ve ⌘Z gruplamayı geri alır."
+    },
+    "sceneRename": {
+      "title": "Yeniden adlandır",
+      "help": "Seçili aktörün adını, çift tıklamada olduğu gibi üzerine yazılabilmesi için Anahat’ta açar."
+    },
+    "sceneDuplicate": {
+      "title": "Çoğalt",
+      "help": "Seçilenin bir kopyasını tam olarak aynı yere koyar, sonra onu seçer."
+    },
+    "sceneDelete": {
+      "title": "Sil",
+      "help": "Sahnede seçili olan her şeyi kaldırır. Hiçbir şey büsbütün kaybolmaz: ⌘Z onu geri getirir."
+    },
+    "sceneSelectAll": {
+      "title": "Tümünü seç",
+      "help": "Sahnenin tüm aktörlerini seçer."
+    },
+    "sceneDeselect": {
+      "title": "Seçimi kaldır",
+      "help": "Seçimi boşaltır: tutamaçlar kaybolur."
+    },
+    "sceneFindInContentBrowser": {
+      "title": "İçerik Tarayıcısı’nda bul",
+      "help": "Seçili aktörlerin oluşturulduğu dosyaları İçerik Tarayıcısı’nda gösterir: model, materyal, görüntüler, ses, betikler."
+    },
+    "sceneUndo": {
+      "title": "Geri al",
+      "help": "Sahnede yaptığınız son şeyi geri alır."
+    },
+    "sceneRedo": {
+      "title": "Yinele",
+      "help": "Az önce geri aldığınızı yeniden yapar. Bir kez fazla geri alındığında işe yarar."
+    },
+    "explorerOpen": {
+      "title": "Aç",
+      "help": "Seçilen dosyayı açar: sahneyi görünümde, betiği kod düzenleyicide, görüntüyü görüntüleyicide."
+    },
+    "explorerRename": {
+      "title": "Yeniden adlandır",
+      "help": "Seçilen dosyayı ya da klasörü yerinde yeniden adlandırır."
+    },
+    "explorerDuplicate": {
+      "title": "Çoğalt",
+      "help": "Seçilen dosyaların bir kopyasını yanlarına koyar."
+    },
+    "explorerDelete": {
+      "title": "Sil",
+      "help": "Seçilen dosyaları, geri getirilebilecekleri proje çöpüne taşır."
+    },
+    "explorerSelectAll": {
+      "title": "Tümünü seç",
+      "help": "Geçerli klasörün gösterdiği her şeyi seçer."
+    },
+    "sceneSelect": {
+      "title": "Seç",
+      "help": "Sade araç: sahnedeki bir nesneyi seçmek için ona tıklayın, ona hiçbir şey yapmadan. İki işlem arasında geri dönülen araç budur."
+    },
+    "undo": {
+      "title": "Geri al",
+      "help": "Bu belgede yaptığınız son şeyi geri alır. Her belgenin kendi yığını vardır: geri alma, öndeki sekmede etkilidir, diğerlerinde değil."
+    },
+    "redo": {
+      "title": "Yinele",
+      "help": "Az önce geri aldığınızı yeniden yapar. Bir kez fazla geri alındığında işe yarar."
+    },
+    "canvasZoomIn": {
+      "title": "Yakınlaştır",
+      "help": "Görüntülemeyi bir kademe büyütür; merkez, görünen bölgenin ortasıdır. Görüntünün kendisine dokunulmaz — yalnızca ona bakış biçimine."
+    },
+    "canvasZoomOut": {
+      "title": "Uzaklaştır",
+      "help": "Görüntünün tamamına yeniden geri çekilmek için görüntülemeyi bir kademe küçültür."
+    },
+    "canvasZoomFit": {
+      "title": "Pencereye sığdır",
+      "help": "Görüntünün tamamını bir kenar boşluğuyla panele sığdırır ve onu asla gerçek boyutunun ötesine büyütmez."
+    },
+    "canvasZoomActual": {
+      "title": "Gerçek boyut",
+      "help": "Görüntünün bir pikseline ekranın bir pikseli: keskinliğin yargılanabileceği tek ölçek."
+    },
+    "appNew": {
+      "title": "Yeni…",
+      "help": "Hangi ekranda olunursa olunsun, bir proje ya da belge oluşturan pencereyi açar"
+    },
+    "guiNew": {
+      "title": "Yeni arayüz",
+      "help": "Arayüz için Yeni belge penceresini açar: adı, başlangıç şablonu ve klasörü"
+    },
+    "inputMapNew": {
+      "title": "Yeni girdi eşlemesi",
+      "help": "Standart bir başlangıç noktasından bir girdi eşlemesi oluşturur"
+    },
+    "animationGraphNew": {
+      "title": "Yeni animasyon grafiği",
+      "help": "Animasyon grafiği için Yeni belge penceresini açar: adı, başlangıç noktası ve klasörü"
+    },
+    "landscapeBrushBigger": {
+      "title": "Fırçayı büyüt",
+      "help": "Peyzaj fırçasını her basışta %5 büyütür"
+    },
+    "landscapeBrushSmaller": {
+      "title": "Fırçayı küçült",
+      "help": "Peyzaj fırçasını her basışta %5 küçültür"
+    },
+    "landscapeStrengthUp": {
+      "title": "Gücü artır",
+      "help": "Peyzaj fırçasını her basışta güçlendirir"
+    },
+    "landscapeStrengthDown": {
+      "title": "Gücü azalt",
+      "help": "Peyzaj fırçasını her basışta zayıflatır"
+    },
+    "landscapeFalloffUp": {
+      "title": "Kenarı yumuşat",
+      "help": "Kenara doğru solan peyzaj fırçası kısmını genişletir"
+    },
+    "landscapeFalloffDown": {
+      "title": "Kenarı sertleştir",
+      "help": "Kenara doğru solan peyzaj fırçası kısmını daraltır"
+    },
+    "levelSequenceNew": {
+      "title": "Yeni sekans",
+      "help": "Yeni belge penceresini sekans üzerinde açar: adı, şablonu ve klasörü"
+    },
+    "sequencerAddKey": {
+      "title": "Anahtar koy",
+      "help": "Seçili aktörlerin dönüşümüne, oynatma kafasında bir anahtar koyar"
+    },
+    "sequencerPlay": {
+      "title": "Oynat veya duraklat",
+      "help": "Sekansı 3B görünümde başlatır ya da olduğu yerde durdurur"
+    },
+    "sequencerToStart": {
+      "title": "Başa git",
+      "help": "Oynatma kafasını oynatma aralığının başına koyar"
+    },
+    "sequencerToEnd": {
+      "title": "Sona git",
+      "help": "Oynatma kafasını oynatma aralığının sonuna koyar"
+    },
+    "sequencerPreviousFrame": {
+      "title": "Önceki kare",
+      "help": "Oynatma kafasını bir kare geri alır"
+    },
+    "sequencerNextFrame": {
+      "title": "Sonraki kare",
+      "help": "Oynatma kafasını bir kare ileri alır"
+    },
+    "sequencerPreviousKey": {
+      "title": "Önceki anahtar",
+      "help": "Oynatma kafasını bir önceki anahtara koyar"
+    },
+    "sequencerNextKey": {
+      "title": "Sonraki anahtar",
+      "help": "Oynatma kafasını bir sonraki anahtara koyar"
+    },
+    "sequencerRangeStart": {
+      "title": "Aralık başı burada",
+      "help": "Oynatma aralığını oynatma kafasında başlatır"
+    },
+    "sequencerRangeEnd": {
+      "title": "Aralık sonu burada",
+      "help": "Oynatma aralığını oynatma kafasında bitirir"
+    },
+    "sequencerDelete": {
+      "title": "Sil",
+      "help": "Seçileni sekanstan kaldırır: anahtarlar, kamera kesmeleri, olaylar, sesler, alt sekanslar"
+    },
+    "sequencerKeyAuto": {
+      "title": "Eğri anahtarlar, otomatik teğetler",
+      "help": "Seçili anahtarları, editörün eğimini ayarladığı ve asla aşmadığı bir eğriye çevirir"
+    },
+    "sequencerKeyUser": {
+      "title": "Eğri anahtarlar, kullanıcı teğeti",
+      "help": "Seçili anahtarları, sizin ayarladığınız tek eğimli bir eğriye çevirir"
+    },
+    "sequencerKeyBreak": {
+      "title": "Eğri anahtarlar, kırık teğetler",
+      "help": "Seçili anahtarları, varış ve ayrılış olmak üzere iki eğimli bir eğriye çevirir"
+    },
+    "sequencerKeyLinear": {
+      "title": "Doğrusal anahtarlar",
+      "help": "Bir anahtardan bir sonrakine düz bir çizgiyle gider"
+    },
+    "sequencerKeyConstant": {
+      "title": "Sabit anahtarlar",
+      "help": "Değeri bir sonraki anahtara kadar tutar, sonra atlar"
+    },
+    "foliageTypeNew": {
+      "title": "Yeni bitki örtüsü türü",
+      "help": "Yeni belge penceresini bitki örtüsü türü üzerinde açar: adı, başlangıç şablonu ve klasörü"
+    },
+    "particleSystemNew": {
+      "title": "Yeni parçacık sistemi",
+      "help": "Parçacık sistemi için Yeni belge penceresini açar: adı, başlangıç şablonu ve klasörü"
+    },
+    "dataTableNew": {
+      "title": "Yeni veri tablosu",
+      "help": "Veri tablosunda Yeni belge penceresini açar: adı, başlangıç şablonu ve klasörü"
+    },
+    "materialNew": {
+      "title": "Yeni materyal",
+      "help": "Materyal için Yeni belge penceresini açar: adı, başlangıç şablonu ve klasörü"
+    },
+    "sceneIsolate": {
+      "title": "Seçimi yalıt",
+      "help": "Üzerlerinde çalıştığınız sürece ekranda yalnızca seçilen nesneleri bırakır. Hiçbir şey değişmez: yeniden basmak sahneyi tam olduğu gibi geri verir, kendi gizlediğiniz nesneler dâhil."
+    },
+    "sceneHide": {
+      "title": "Seçimi gizle",
+      "help": "Seçilen nesneleri belgeye dokunmadan görünümden çıkarır. “Tümünü göster” onları geri getirir."
+    },
+    "sceneShowAll": {
+      "title": "Tümünü göster",
+      "help": "Görünüm alanından yapılan gizlemeleri ve yalıtmaları geri alır. Belgenin kendisinin gizli saydığı nesneler gizli kalır."
+    },
+    "sceneDisplay": {
+      "title": "Görüntüleme modu",
+      "help": "Görünüm alanının çizdiklerini sırayla değiştirir: yüzeyler, yalnızca kenarları ya da ikisi birlikte. Düğmenin menüsü doğrudan birini seçer."
+    },
+    "sceneCopy": {
+      "title": "Kopyala",
+      "help": "Seçimi, burada ya da başka bir sahnede yapıştırılabilsin diye tutar. Bu, stüdyonun kendi panosudur: sistemin panosuna dokunmaz."
+    },
+    "sceneCut": {
+      "title": "Kes",
+      "help": "Seçimi tutar ve sahneden çıkarır. ⌘Z onu geri getirir."
+    },
+    "scenePaste": {
+      "title": "Yapıştır",
+      "help": "Kopyalananı öndeki sahneye koyar ve seçer. İki kez yapıştırmak iki ayrı kopya oluşturur."
+    },
+    "sceneUngroup": {
+      "title": "Grubu çöz",
+      "help": "Seçili gruplardaki aktörleri, bulundukları yerde ve yerlerinden oynatmadan çıkarır; ardından boşalan grupları siler."
+    },
+    "sceneAttach": {
+      "title": "Son seçilene iliştir",
+      "help": "Seçili aktörleri, en son seçilenin altına bağlar: onu taşımak onları da beraberinde götürür. Bu, Anahat’taki satırına sürüklemenin klavyeyle yapılmış biçimidir."
+    },
+    "sceneSnapToFloor": {
+      "title": "Zemine oturt",
+      "help": "Seçilen her aktörü, altında kalan şeye oturana kadar dik olarak aşağı indirir: zemine, bir araziye ya da başka bir nesneye. Altında hiçbir şey olmayan aktör yerinden oynamaz."
+    },
+    "sceneSelectChildren": {
+      "title": "Alt öğeleri seç",
+      "help": "Seçimi, doğrudan altına bağlı olanlarla değiştirir; yalnızca bir düzey aşağısı. Bir grubun içeriğini, grubun kendisini almadan seçmek için kullanışlıdır."
+    },
+    "sceneSelectDescendants": {
+      "title": "Tüm alt öğeleri seç",
+      "help": "Seçimi, altına bağlı olan her şeyle değiştirir; tüm düzeyler dahil."
+    },
+    "sceneSelectSameKind": {
+      "title": "Aynı türü seç",
+      "help": "Seçilenlerle aynı türden tüm aktörleri sahnede seçer: bir mesh için aynı biçim, bir ışık için aynı tür."
+    },
+    "sceneGameView": {
+      "title": "Oyun görünümü",
+      "help": "Sahneyi, oyunun göstereceği gibi gösterir: ızgara, lamba ve kamera simgeleri, hacimler, ana hat ve işleyiciler olmadan. Yeniden çağrıldığında yardımcıları geri verir."
+    },
+    "sceneImmersive": {
+      "title": "Sürükleyici görünüm",
+      "help": "Görünüm alanını tüm pencereye yayar; iki çubuğu da onunla birlikte: paneller ve menü çubuğu bunun altında kalır. Yeniden çağrıldığında düzeni geri verir."
+    },
+    "sceneBookmarkSet": {
+      "help": "Kameranın nerede durduğunu ve bu rakamın altında neye baktığını, bu rakamın önce tuttuğunun yerine kaydeder. Yer imi sahneyle birlikte kaydedilir; ⌘Z onu geri alır."
+    },
+    "sceneBookmarkJump": {
+      "help": "Kamerayı, bu yer iminin tuttuğu yere geri götürür. Sahnede bu rakam altında yer imi yokken soluk görünür."
+    },
+    "sceneBookmarkSet0": {
+      "title": "Yer imi 0 ekle"
+    },
+    "sceneBookmarkJump0": {
+      "title": "Yer imi 0’a git"
+    },
+    "sceneBookmarkSet1": {
+      "title": "Yer imi 1 ekle"
+    },
+    "sceneBookmarkJump1": {
+      "title": "Yer imi 1’e git"
+    },
+    "sceneBookmarkSet2": {
+      "title": "Yer imi 2 ekle"
+    },
+    "sceneBookmarkJump2": {
+      "title": "Yer imi 2’ye git"
+    },
+    "sceneBookmarkSet3": {
+      "title": "Yer imi 3 ekle"
+    },
+    "sceneBookmarkJump3": {
+      "title": "Yer imi 3’e git"
+    },
+    "sceneBookmarkSet4": {
+      "title": "Yer imi 4 ekle"
+    },
+    "sceneBookmarkJump4": {
+      "title": "Yer imi 4’e git"
+    },
+    "sceneBookmarkSet5": {
+      "title": "Yer imi 5 ekle"
+    },
+    "sceneBookmarkJump5": {
+      "title": "Yer imi 5’e git"
+    },
+    "sceneBookmarkSet6": {
+      "title": "Yer imi 6 ekle"
+    },
+    "sceneBookmarkJump6": {
+      "title": "Yer imi 6’ya git"
+    },
+    "sceneBookmarkSet7": {
+      "title": "Yer imi 7 ekle"
+    },
+    "sceneBookmarkJump7": {
+      "title": "Yer imi 7’ye git"
+    },
+    "sceneBookmarkSet8": {
+      "title": "Yer imi 8 ekle"
+    },
+    "sceneBookmarkJump8": {
+      "title": "Yer imi 8’e git"
+    },
+    "sceneBookmarkSet9": {
+      "title": "Yer imi 9 ekle"
+    },
+    "sceneBookmarkJump9": {
+      "title": "Yer imi 9’a git"
+    },
+    "sceneFrameFollow": {
+      "title": "Seçimi izle",
+      "help": "Seçimi çerçeveler ve görünümde tutar: ne hareket ederse kamerayı, daha önce seçilmiş açı ve mesafeyle birlikte götürür. Yeniden çağrıldığında bırakır."
+    },
+    "sceneProjection": {
+      "title": "İzdüşüm",
+      "help": "Kaçış çizgilerinin birleştiği perspektif ile paralellerin paralel kaldığı ortografik izdüşüm arasında geçiş yapar. Bir hizalamayı gözle yargılamayı sağlayan budur."
+    },
+    "sceneMaximize": {
+      "title": "Görünümü büyüt",
+      "help": "Görünüm için yer açmak üzere belgelerin çevresindeki tüm panelleri kaldırır; üst bilgi, kenar raylar ve durum çubuğu kalır. Tekrar çağrılınca panelleri eski hâllerinde geri verir."
+    },
+    "scenePilot": {
+      "title": "Aktörü yönet",
+      "help": "Kamera, seçilen aktörün yerini alır ve aktörün baktığı yere bakar; görünümü uçurmak ya da döndürmek onu da beraberinde taşır, böylece bir kamerayı ya da lambayı gözle hedeflemek mümkün olur. Tekrar çağrılınca aktörden ayrılır. Tüm uçuş tek adımda geri alınır."
+    },
+    "sceneSnapToView": {
+      "title": "Kameraya yerleştir",
+      "help": "Seçilen aktörleri, görünümün kamerasının durduğu yere koyar; görünüm yönüne dönük olarak. Bir kamerayı ya da lambayı görülen şeyin üzerine yerleştirmek için kullanışlı."
+    },
+    "sceneLockMovement": {
+      "title": "Hareketi kilitle",
+      "help": "Seçilen aktörlerin her kilidini kapatır: ne tutamaçlar ne de Ayrıntılar artık onları taşıyamaz. Tekrar çağrılınca açar. Kilit, ziyaret süresince geçerli kalır, tıpkı her kilit gibi."
+    },
+    "skyboxNew": {
+      "title": "Yeni gökyüzü",
+      "help": "Gökyüzü için Yeni belge penceresini açar: adı ve klasörü"
+    },
+    "skyboxView": {
+      "title": "Bakışı değiştir",
+      "help": "Gökyüzüne bakmanın dört yolunu sırayla geçirir: sarmalayıcı, panoramik, haç, yüzler."
+    },
+    "skyboxProbes": {
+      "title": "Işık sondaları",
+      "help": "Tanık kürelerini gösterir ya da gizler. Bir gökyüzü, kendi görüntüsüyle değil, aydınlattığı şeyle yargılanır."
+    }
+  },
+  "keys": {
+    "Space": "Boşluk",
+    "Enter": "Enter",
+    "Escape": "Esc",
+    "Delete": "Delete",
+    "Backspace": "Backspace",
+    "Tab": "Tab",
+    "Home": "Home",
+    "End": "End",
+    "PageUp": "Page Up",
+    "PageDown": "Page Down"
+  }
+}

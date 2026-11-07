@@ -1,0 +1,225 @@
+{
+  "sound": {
+    "actor": {
+      "title": "Ton",
+      "description": "Die Datei, die dieser Akteur dort abspielt, wo er steht. Seine Einstellungen bleiben ausgegraut, bis eine Datei gewählt ist",
+      "sound": "Datei",
+      "soundHint": "Die Audiodatei des Projekts, die er abspielt; ziehen Sie eine hierher aus dem Inhaltsbrowser. Ohne Datei spielt nichts: Wiedergabe, Abstand und Effekte bleiben ausgegraut",
+      "none": "Kein Ton",
+      "missing": "{{name}} (nicht gefunden)",
+      "open": "Ton öffnen",
+      "openHint": "Öffnet ihn im Audio-Editor, zum Zuschneiden, Ein- und Ausblenden oder Normalisieren"
+    },
+    "sections": {
+      "playback": "Wiedergabe",
+      "attenuation": "Abstand",
+      "air": "Luftabsorption",
+      "occlusion": "Hindernisse",
+      "volume": "Audio-Volumen",
+      "reverb": "Hall",
+      "reverbDetail": "Hall: Feinabstimmung",
+      "zone": "Wände"
+    },
+    "needs": {
+      "file": "Wählen Sie zuerst eine Datei in „Datei“, direkt darüber: Ohne sie spielt nichts.",
+      "coneAngle": "Senken Sie zuerst „Kegelwinkel (°)“ unter 180: Bei 180 deckt der Kegel bereits rundum ab.",
+      "cutoffs": "Ändern Sie zuerst „Höhen nah (Hz)“ oder „Höhen fern (Hz)“: Die Abstände zählen nur, wenn sich beide Grenzfrequenzen unterscheiden.",
+      "occluded": "Senken Sie zuerst „Verdeckte Lautstärke“ unter 1 oder „Höhen (Hz)“ unter 20.000: Sonst ändert sich der Ton nicht, wenn er verdeckt ist.",
+      "volumeOn": "Aktivieren Sie zuerst „Aktiviert“, oben in „Audio-Volumen“.",
+      "reverbOn": "Aktivieren Sie zuerst den Hall: „Aktiviert“, unter „Hall“.",
+      "reverbVolume": "Erhöhen Sie zuerst die „Lautstärke“ des Halls über 0.",
+      "reverbGain": "Erhöhen Sie zuerst „Stufe“ über 0, in der Feinabstimmung des Halls."
+    },
+    "sectionHints": {
+      "attenuation": "Wo er in voller Lautstärke zu hören ist, wie er mit der Entfernung abnimmt (Dämpfung) und von welcher Seite er kommt",
+      "air": "In der Ferne verliert ein Ton seine Höhen: nützlich im Freien und in sehr großen Räumen",
+      "occlusion": "Was aus dem Ton wird, wenn ein Objekt ihn vor der Kamera verdeckt (Okklusion)",
+      "reverb": "Der Nachhall, den die Kamera hört, während sie in diesem Volumen steht: die Größe und der Charakter des Raums",
+      "reverbDetail": "Die Körnung des Nachhalls, nachdem seine Dauer gewählt ist: selten nachzujustieren",
+      "zone": "Was die Wände dieses Volumens mit den Tönen tun, die sie durchqueren: Kamera innen, die Töne von draußen; Kamera außen, die Töne von drinnen (Umgebungszone)"
+    },
+    "playback": {
+      "autoActivate": "Autostart",
+      "loop": "Schleife",
+      "volume": "Volumen",
+      "pitch": "Tonhöhe",
+      "startTime": "Start (s)",
+      "fadeIn": "Einblenden (s)",
+      "group": "Tonklasse"
+    },
+    "playbackHints": {
+      "autoActivate": "Spielt ab Spielbeginn, und in der Ansicht mit Fenster › Echtzeit-Audio. Ohne Häkchen wartet er, bis ein Skript ihn startet: game.sound(„nom de l’acteur“).play()",
+      "loop": "Beginnt am Ende der Datei wieder von vorn, endlos, wie ein Umgebungston; ohne Häkchen spielt er einmal und verstummt",
+      "volume": "Multipliziert die Lautstärke der Datei: 1 unverändert, 0,5 halb so laut, bis zu 4-mal lauter",
+      "pitch": "Beschleunigt oder verlangsamt den Ton: 2 spielt ihn eine Oktave höher und doppelt so schnell, 0,5 eine Oktave tiefer und doppelt so langsam",
+      "startTime": "Die Sekunden der Datei, die bei jedem Start übersprungen werden. Jenseits seiner Dauer spielt ein Ton ohne Schleife nicht",
+      "fadeIn": "Die Sekunden, über die er beim Start von der Stille auf seine Lautstärke ansteigt; 0 startet sofort",
+      "group": "Die gemeinsame Lautstärke, die ihn regelt, unter Projekteinstellungen › Audio: Musik, Soundeffekte oder Stimme. Alle laufen über Master, der allein die Töne von „Nur Master“ regelt"
+    },
+    "groups": {
+      "master": "Nur Master",
+      "music": "Musik",
+      "sfx": "Soundeffekte",
+      "voice": "Stimme"
+    },
+    "shapes": {
+      "sphere": "Kugel",
+      "capsule": "Kapsel",
+      "box": "Quader",
+      "cone": "Kegel"
+    },
+    "curves": {
+      "linear": "Linear",
+      "logarithmic": "Schnell, dann langsam",
+      "inverse": "Sehr schnell, langer Nachklang",
+      "logReverse": "Langsam, dann schnell",
+      "naturalSound": "Natürlich"
+    },
+    "falloffModes": {
+      "continues": "Fällt weiter ab",
+      "silent": "Stille",
+      "hold": "Behält seinen Pegel"
+    },
+    "attenuation": {
+      "attenuate": "Mit der Entfernung leiser",
+      "spatialize": "Positionierter Ton",
+      "shape": "Form",
+      "radius": "Radius in m",
+      "halfHeight": "Halbe Höhe (m)",
+      "extent": "Halbe Abmessungen (m)",
+      "coneAngle": "Kegelwinkel (°)",
+      "coneFalloffAngle": "Ausblendwinkel (°)",
+      "coneOffset": "Kegelrückversatz (m)",
+      "falloffDistance": "Reichweite (m)",
+      "curve": "Dämpfungskurve",
+      "dbAtMax": "Endpegel (dB)",
+      "falloffMode": "Jenseits der Reichweite",
+      "reverbSend": "An den Hall senden",
+      "airAbsorption": "Luftabsorption",
+      "lpfDistanceMin": "Beginn (m)",
+      "lpfDistanceMax": "Ende (m)",
+      "lpfFrequencyAtMin": "Höhen nah (Hz)",
+      "lpfFrequencyAtMax": "Höhen fern (Hz)",
+      "occlusion": "Okklusion",
+      "occlusionLowPass": "Höhen (Hz)",
+      "occlusionVolume": "Verdeckte Lautstärke",
+      "occlusionInterpolation": "Übergang (s)"
+    },
+    "attenuationHints": {
+      "attenuate": "Senkt die Lautstärke mit der Entfernung, von der Form bis zur Stille (Dämpfung). Ohne Haken ist er überall gleich laut zu hören, und seine Einstellungen für Form und Reichweite verschwinden",
+      "spatialize": "Lässt ihn von seiner Seite kommen, links oder rechts der Kamera (Spatialisierung). Ohne Haken kommt er auf beiden Seiten gleich heraus",
+      "shape": "Der Bereich, in dem er mit voller Lautstärke zu hören ist: eine Kugel, eine stehende Kapsel, ein Quader oder ein Kegel zur Vorderseite des Akteurs (-Z). Jede Form bringt ihre eigenen Einstellungen mit",
+      "radius": "Die Meter, in denen er mit voller Lautstärke zu hören ist: der Radius von Kugel oder Kapsel, die Länge des Kegels. Ab ihm wird die Luftabsorption gezählt, unabhängig von der Form",
+      "halfHeight": "Die Meter von der Mitte der Kapsel bis zu jedem ihrer Enden, entlang der Oben-Richtung des Akteurs; nicht mehr als der Radius: sonst ist sie nur eine Kugel",
+      "extent": "Die Hälfte jeder Seite des Quaders, in dem er mit voller Lautstärke zu hören ist, in Metern",
+      "coneAngle": "Die Grade um die Vorderseite des Akteurs, in denen er mit voller Lautstärke zu hören ist: 30 zielt eng, 180 deckt alles um ihn herum ab",
+      "coneFalloffAngle": "Die Grade über den Kegelwinkel hinaus, über die er bis zur Stille abfällt; 0 schneidet hart ab",
+      "coneOffset": "Die Meter hinter dem Akteur, wo die Spitze des Kegels beginnt",
+      "falloffDistance": "Die Meter über die Form hinaus, über die die Lautstärke bis zur Stille fällt; ihr Ende wird in der Ansicht bei ausgewähltem Akteur leuchtend orange gezeichnet",
+      "curve": "Wie die Lautstärke über die Reichweite abfällt. „Sehr schnell“ (invers) behält einen schwachen Nachklang über die Reichweite hinaus, außer bei einem Quader; „Natürlich“ verliert pro Meter gleich viele Dezibel und bringt eigene Einstellungen mit",
+      "dbAtMax": "Die Dezibel, die er am Ende der Reichweite verliert: -60 fast stumm, 0 keine Absenkung",
+      "falloffMode": "Was der Ton jenseits der Reichweite macht: Er fällt weiter ab, verstummt oder behält den erreichten Pegel",
+      "reverbSend": "Er ist auch durch den Hall des Audio-Volumens zu hören, in dem die Kamera steht. Ohne Haken bleibt er trocken, auch in einem Raum, der nachhallt",
+      "airAbsorption": "Schneidet die Höhen mit der Entfernung ab, wie die Luft sie absorbiert (Tiefpassfilter). Nichts ist zu hören, solange beide Grenzfrequenzen bei 20.000 Hz bleiben: Senken Sie „Höhen fern“",
+      "lpfDistanceMin": "Die Meter über den Radius hinaus, ab denen die Höhen zu fallen beginnen; näher bleiben sie bei „Höhen nah“",
+      "lpfDistanceMax": "Die Meter über den Radius hinaus, bei denen sie „Höhen fern“ erreichen und dort bleiben",
+      "lpfFrequencyAtMin": "Nah am Ton die Frequenz, oberhalb der die Höhen abgeschnitten werden; 20.000 schneidet nichts ab. Zwei verschiedene Werte lassen die Abstände zählen, über die von einem zum anderen übergegangen wird",
+      "lpfFrequencyAtMax": "Fern vom Ton die Frequenz, oberhalb der die Höhen abgeschnitten werden: Je tiefer, desto dumpfer. Zwei verschiedene Werte lassen die Abstände zählen, über die von einem zum anderen übergegangen wird",
+      "occlusion": "Dämpft und senkt den Ton, solange ein gezeichnetes Objekt zwischen ihm und der Kamera steht; zehnmal pro Sekunde geprüft. Nichts ist zu hören, solange seine Einstellungen bei 1 und 20.000 Hz bleiben: Senken Sie sie",
+      "occlusionLowPass": "Die Frequenz, oberhalb der die Höhen abgeschnitten werden, solange ein Objekt ihn verdeckt: Je tiefer, desto dumpfer; 20.000 schneidet nichts ab",
+      "occlusionVolume": "Die Lautstärke, die ihm bleibt, solange ein Objekt ihn verdeckt: 1 unverändert, 0 stumm",
+      "occlusionInterpolation": "Die Sekunden, um von frei zu verdeckt und zurück zu wechseln"
+    },
+    "volume": {
+      "enabled": "Aktiviert",
+      "priority": "Priorität",
+      "extent": "Halbe Abmessungen (m)"
+    },
+    "volumeHints": {
+      "enabled": "Ohne Haken hat das Volumen keine Wirkung mehr: kein Hall, keine Wände, und ihre Einstellungen bleiben ausgegraut",
+      "priority": "Wo sich Volumen überschneiden, gilt das mit der höchsten Priorität",
+      "extent": "Die Hälfte jeder Seite des Quaders, in Metern, vor der Skalierung des Akteurs"
+    },
+    "reverb": {
+      "apply": "Aktiviert",
+      "volume": "Lautstärke",
+      "fadeTime": "Überblendzeit (s)",
+      "decayTime": "Dauer (s)",
+      "decayHFRatio": "Höhendauer",
+      "density": "Dichte",
+      "diffusion": "Streuung",
+      "gain": "Stufe",
+      "lateDelay": "Verzögerung (s)"
+    },
+    "reverbHints": {
+      "apply": "Die Kamera in diesem Volumen hört die Töne nachhallen, bei denen „An den Hall senden“ angehakt ist. Ohne Haken verschwinden seine Einstellungen und seine Feineinstellungen sind ausgegraut; die Wände bleiben",
+      "volume": "Die Stärke des Halls, von 0 (keiner) bis 1; multipliziert mit der Stufe der Feineinstellungen",
+      "fadeTime": "Die Sekunden, bis er einsetzt oder endet, wenn die Kamera eintritt oder austritt",
+      "decayTime": "Die Sekunden, in denen der Hall um 60 dB abfällt (Decay): 0,5 ein kleiner Raum, 4 eine Kathedrale; über 8 wird sein Ende abgeschnitten",
+      "decayHFRatio": "Wie lange die Höhen gegenüber den Bässen dauern (HF Ratio): unter 1 ein gedämpfter Raum, darüber ein harter",
+      "density": "Die Dichte des Halls: niedrig, trennen sich die Echos",
+      "diffusion": "Die Glätte des Halls: niedrig, knistert er",
+      "gain": "Die Stufe des Raums (Gain), multipliziert mit der Lautstärke: Beide senken dasselbe",
+      "lateDelay": "Die Sekunden, bevor der Hall beginnt, von 0 bis 0,1: Je länger, desto größer wirkt der Raum"
+    },
+    "zone": {
+      "exteriorVolume": "Lautstärke draußen",
+      "exteriorTime": "Dauer draußen (s)",
+      "exteriorLPF": "Höhen draußen (Hz)",
+      "exteriorLPFTime": "Höhen draußen (s)",
+      "interiorVolume": "Lautstärke drinnen",
+      "interiorTime": "Dauer drinnen (s)",
+      "interiorLPF": "Höhen drinnen (Hz)",
+      "interiorLPFTime": "Höhen drinnen (s)"
+    },
+    "zoneHints": {
+      "exteriorVolume": "Kamera in diesem Volumen: die Lautstärke der Töne von draußen, von 0 (stumm) bis 1 (unverändert)",
+      "exteriorTime": "Die Sekunden, bis diese Lautstärke erreicht ist, wenn die Kamera eintritt; beim Austritt ist alles sofort wieder da",
+      "exteriorLPF": "Kamera in diesem Volumen: die Frequenz, oberhalb der die Töne von draußen ihre Höhen verlieren, wie durch eine Wand; 20.000 schneidet nichts ab",
+      "exteriorLPFTime": "Die Sekunden, bis diese Grenzfrequenz erreicht ist, wenn die Kamera eintritt; beim Austritt ist alles sofort wieder da",
+      "interiorVolume": "Kamera außerhalb dieses Volumens: die Lautstärke der Töne von drinnen, von 0 (stumm) bis 1 (unverändert)",
+      "interiorTime": "Die Sekunden, bis diese Lautstärke erreicht ist, wenn die Kamera austritt; beim Eintritt ist alles sofort wieder da",
+      "interiorLPF": "Kamera außerhalb dieses Volumens: die Frequenz, oberhalb der die Töne von drinnen ihre Höhen verlieren, wie durch eine Wand; 20.000 schneidet nichts ab",
+      "interiorLPFTime": "Die Sekunden, bis diese Grenzfrequenz erreicht ist, wenn die Kamera austritt; beim Eintritt ist alles sofort wieder da"
+    },
+    "rules": {
+      "preventNew": "Neues ablehnen",
+      "stopOldest": "Ältesten stoppen",
+      "stopFarthestThenPreventNew": "Entferntesten stoppen, sonst neues ablehnen",
+      "stopFarthestThenOldest": "Entferntesten stoppen, sonst den ältesten",
+      "stopQuietest": "Leisesten stoppen"
+    },
+    "settings": {
+      "ruleHelp": "Welcher Ton weicht, wenn die Gruppe bereits so viele spielt, wie sie annimmt: bei gleicher Entfernung der älteste",
+      "master": {
+        "volume": "Master-Lautstärke",
+        "volumeHelp": "Multipliziert die Lautstärke aller Töne des Spiels, von 0 bis 1, in der Ansicht, im Spielmodus und im exportierten Spiel; ein Skript kann sie eine Zeit lang ändern (game.audio.setVolume)",
+        "maxCount": "Gleichzeitige Töne",
+        "maxCountHelp": "Wie viele Töne das ganze Spiel höchstens gleichzeitig spielt; standardmäßig 32",
+        "rule": "Darüber hinaus"
+      },
+      "music": {
+        "volume": "Lautstärke Musik",
+        "volumeHelp": "Multipliziert die Lautstärke der Töne der Klasse Musik, von 0 bis 1, in der Ansicht, im Spielmodus und im exportierten Spiel; ein Skript kann sie eine Zeit lang ändern (game.audio.setVolume)",
+        "maxCount": "Gleichzeitige Töne Musik",
+        "maxCountHelp": "Wie viele Töne der Klasse Musik höchstens gleichzeitig spielen; standardmäßig ohne Limit",
+        "rule": "Darüber hinaus, für Musik"
+      },
+      "sfx": {
+        "volume": "Lautstärke Soundeffekte",
+        "volumeHelp": "Multipliziert die Lautstärke der Töne der Klasse Soundeffekte, von 0 bis 1, in der Ansicht, im Spielmodus und im exportierten Spiel; ein Skript kann sie eine Zeit lang ändern (game.audio.setVolume)",
+        "maxCount": "Gleichzeitige Töne Soundeffekte",
+        "maxCountHelp": "Wie viele Töne der Klasse Soundeffekte höchstens gleichzeitig spielen; standardmäßig ohne Limit",
+        "rule": "Darüber hinaus, für Soundeffekte"
+      },
+      "voice": {
+        "volume": "Lautstärke Stimme",
+        "volumeHelp": "Multipliziert die Lautstärke der Töne der Klasse Stimme, von 0 bis 1, in der Ansicht, im Spielmodus und im exportierten Spiel; ein Skript kann sie eine Zeit lang ändern (game.audio.setVolume)",
+        "maxCount": "Gleichzeitige Töne Stimme",
+        "maxCountHelp": "Wie viele Töne der Klasse Stimme höchstens gleichzeitig spielen; standardmäßig ohne Limit",
+        "rule": "Darüber hinaus, für Stimme"
+      },
+      "noLimit": "Ohne Limit"
+    }
+  }
+}

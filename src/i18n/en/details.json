@@ -1,0 +1,462 @@
+{
+  "details": {
+    "kinds": {
+      "mesh": "Shape",
+      "light": "Light",
+      "camera": "Camera",
+      "group": "Group",
+      "playerStart": "Player Start",
+      "trigger": "Trigger",
+      "model": "Model",
+      "constraint": "Physics constraint",
+      "particleEffect": "Particle Effect",
+      "ambientSound": "Ambient Sound",
+      "audioVolume": "Audio Volume"
+    },
+    "shapes": {
+      "box": "Cube",
+      "sphere": "Sphere",
+      "cylinder": "Cylinder",
+      "cone": "Cone",
+      "torus": "Torus",
+      "plane": "Plane",
+      "capsule": "Capsule"
+    },
+    "lights": {
+      "directional": "Directional (sun)",
+      "point": "Point",
+      "spot": "Spot",
+      "ambient": "Ambient",
+      "hemisphere": "Sky (hemisphere)",
+      "rectArea": "Rect"
+    },
+    "settings": {
+      "title": "Scene",
+      "world": "World",
+      "sceneName": "Name",
+      "sceneFile": "File",
+      "sceneActors": "Actors",
+      "sceneLights": "Lights",
+      "background": "Backdrop colour",
+      "gravity": "Gravity (m/s²)",
+      "player": "Player",
+      "walkSpeed": "Walk speed (m/s)",
+      "jumpSpeed": "Jump speed (m/s)",
+      "jumps": "Jump count",
+      "killZ": "Fall limit (m)",
+      "partOn": "Enabled",
+      "skyParts": {
+        "atmosphere": "Atmosphere",
+        "sun": "Sun",
+        "skyLight": "Sky Light",
+        "heightFog": "Height Fog",
+        "clouds": "Clouds"
+      },
+      "skyPartNeeds": {
+        "clouds": "Clouds need the atmosphere: turn it on first, in the Atmosphere section"
+      },
+      "skyPartHints": {
+        "atmosphere": "The planet’s air: the sky’s colour, dawn and dusk, the haze that turns the distance blue. Clouds need it. Off, it is no longer drawn and its settings are forgotten",
+        "sun": "The sun: its directional light, its disc, its shadows and its shafts. Off, it is no longer drawn and its settings are forgotten",
+        "skyLight": "The light the sky spreads everywhere, which lights the shaded areas. Off, its settings are forgotten",
+        "heightFog": "A fog that is thicker near the ground and thins out higher up. Off, it is no longer drawn and its settings are forgotten",
+        "clouds": "Volumetric clouds, lit by the sun, that cast their shadow. Off, they are no longer drawn and their settings are forgotten"
+      },
+      "skyGroups": {
+        "atmosphere": {
+          "air": "Air composition",
+          "planet": "Planet",
+          "render": "Rendering"
+        },
+        "sun": {
+          "shafts": "Light shafts",
+          "clouds": "Sun and clouds",
+          "advanced": "Advanced"
+        },
+        "skyLight": {
+          "source": "Light source",
+          "occlusion": "Objects hiding the sky",
+          "clouds": "Under the clouds",
+          "rays": "Ray tracing"
+        },
+        "heightFog": {
+          "reach": "Reach",
+          "views": "Where it is drawn"
+        },
+        "clouds": {
+          "storm": "Storm and lightning",
+          "layout": "Layout",
+          "shape": "Shape",
+          "light": "Lighting",
+          "reach": "Reach and quality",
+          "haze": "Haze on the clouds",
+          "visibility": "Visibility"
+        }
+      },
+      "skyGroupHints": {
+        "atmosphere": {
+          "air": "The gases that make the sky’s colour. Touch them for the sky of another planet or very polluted air.",
+          "planet": "The planet’s size and its place under the scene. It only shows from very high or in a very large scene.",
+          "render": "What the working-out costs and what is drawn on screen."
+        },
+        "sun": {
+          "shafts": "The rays leaving the sun and those objects carve in the haze when you look toward it.",
+          "clouds": "The shadow the clouds lay on the ground and the sun’s light inside them.",
+          "advanced": "Rare settings: several directional lights, volumetric fog."
+        },
+        "skyLight": {
+          "source": "Where the sky’s picture comes from when it is not captured live, and what the light may do.",
+          "occlusion": "The ambient shadow in covered places, through the distance fields.",
+          "clouds": "The air’s light dimming under the clouds.",
+          "rays": "The sky’s diffuse light found by rays rather than read from the capture."
+        },
+        "heightFog": {
+          "reach": "Where the fog stops in the distance, and the colour it gets from the atmosphere.",
+          "views": "The views that show the fog, and its cut-out for compositing."
+        },
+        "clouds": {
+          "storm": "The colour of storm clouds and the lightning. For a threatening sky.",
+          "layout": "Where the clouds sit and which families dominate. To compose a precise sky.",
+          "shape": "The noises that break the clouds up: edges, swirls, fineness. Fine tuning, only after the coverage.",
+          "light": "How light passes through the clouds: self shadow, bounces, halo, ground.",
+          "reach": "How far the clouds are traced and how finely: the trade-off between sharpness and speed.",
+          "haze": "Holds back the air’s veil on near clouds.",
+          "visibility": "Where the clouds count: the view, the sky capture, compositing over another background."
+        }
+      },
+      "backgroundHint": "The plain colour drawn where nothing else is: the atmosphere and a backdrop picture cover it",
+      "gravityHint": "The pull down on bodies and the player, in play: 9.81 is Earth, 1.62 the Moon, 0 removes falling",
+      "killZHint": "The height below which a falling player goes back to the Player Start (KillZ). Set it under the lowest point of the level",
+      "walkSpeedHint": "How fast the player walks, in play",
+      "jumpSpeedHint": "The upward speed a jump starts with: 4.2 m/s rises about 0.9 m under Earth’s gravity",
+      "jumpsHint": "How many jumps the player chains before touching the ground again: 1 is a single jump, 2 a double jump",
+      "noLevel": "Open a scene to see its settings.",
+      "backdrop": "Backdrop",
+      "backdropKind": "Background",
+      "backdrops": {
+        "sky": "Physical sky",
+        "color": "Colour",
+        "skybox": "Skybox"
+      },
+      "backdropHints": {
+        "sky": "The engine’s sky behind the scene: air, sun, sky light, fog and clouds, each set in its own section below. A picture chosen in the Sky row goes behind the clouds and the fog",
+        "color": "A plain colour behind the scene, with no sky or sun: only the scene’s own lights light it. Switching backgrounds puts the sky back to its starting values",
+        "skybox": "A sky of the project, a picture or a 360° video alone behind the scene: it lights it too. The air, the sun, the fog and the clouds go off; turning the atmosphere back on brings the physical sky back, the picture behind it. It takes a sky or a picture in the project"
+      },
+      "skybox": "Sky",
+      "skyboxHint": "What hangs behind the scene: a sky document, with its grading and its sun, or a picture or a 360° video as it is. Under Physical sky it goes behind the clouds and the fog; otherwise it becomes the background on its own. Drop one here from the Content Browser",
+      "skyboxNone": "None",
+      "skyboxMissing": "Sky not found",
+      "skyboxClear": "Remove the sky",
+      "skyboxClearHint": "Takes down what hangs behind the scene: the parts of the sky it turned off or on come back as they were — the file stays in the project",
+      "skyboxOpen": "Open the sky",
+      "skyboxOpenHint": "Double-click to open this sky in its own space"
+    },
+    "engine": "Engine (advanced)",
+    "engineHint": "The engine fields of this actor the sections above do not place yet, with their meaning. A field set here wins over the rest.",
+    "engineSearch": "Search fields…",
+    "engineTargets": {
+      "object": "Object",
+      "material": "Material",
+      "light": "Light",
+      "physics": "Physics body"
+    },
+    "collision": {
+      "title": "Collision",
+      "preset": "Preset",
+      "byBody": "Default ({{profile}})",
+      "profiles": {
+        "NoCollision": "No collision",
+        "BlockAll": "Blocks everything",
+        "OverlapAll": "Overlaps everything",
+        "BlockAllDynamic": "Blocks everything (moving)",
+        "OverlapAllDynamic": "Overlaps everything (moving)",
+        "IgnoreOnlyPawn": "Ignores characters",
+        "OverlapOnlyPawn": "Overlaps characters",
+        "Pawn": "Character",
+        "Spectator": "Spectator",
+        "CharacterMesh": "Character mesh",
+        "PhysicsActor": "Physics object",
+        "Destructible": "Destructible",
+        "InvisibleWall": "Invisible wall",
+        "InvisibleWallDynamic": "Moving invisible wall",
+        "Trigger": "Trigger zone",
+        "Ragdoll": "Ragdoll",
+        "Vehicle": "Vehicle",
+        "UI": "Interface"
+      },
+      "enabled": "Collision Enabled",
+      "enabledModes": {
+        "noCollision": "No Collision",
+        "queryOnly": "Query Only (No Physics)",
+        "physicsOnly": "Physics Only (No Query)",
+        "queryAndPhysics": "Collision Enabled (Query and Physics)"
+      },
+      "objectType": "Object Type",
+      "responsesTitle": "Responses",
+      "responses": {
+        "ignore": "Ignore",
+        "overlap": "Overlap",
+        "block": "Block"
+      },
+      "allChannels": "All",
+      "channels": {
+        "visibility": "Visibility",
+        "camera": "Camera",
+        "worldStatic": "WorldStatic",
+        "worldDynamic": "WorldDynamic",
+        "pawn": "Character",
+        "physicsBody": "PhysicsBody",
+        "vehicle": "Vehicle",
+        "destructible": "Destructible"
+      },
+      "shape": "Shape",
+      "shapes": {
+        "auto": "Automatic",
+        "box": "Box",
+        "sphere": "Sphere",
+        "capsule": "Capsule",
+        "cylinder": "Cylinder",
+        "hull": "Convex Hull",
+        "triangles": "Exact Mesh",
+        "compound": "Compound"
+      },
+      "halfExtents": "Half size (m)",
+      "radius": "Radius (m)",
+      "halfHeight": "Half height (m)",
+      "presetHint": "A ready-made setting for the object type and its responses; “Default” follows the body type",
+      "enabledHint": "What the volume is for: queries (rays, overlap tests), physics (impacts), both or nothing",
+      "objectTypeHint": "The channel this body belongs to: other bodies answer it with their own responses",
+      "responsesHint": "For each channel, what this body does when an object of that channel touches it: ignore it, report it or stop it",
+      "allChannelsHint": "Gives every channel the same response at once",
+      "channelHints": {
+        "visibility": "Line-of-sight and shooting rays cast by scripts: blocking hides what lies behind",
+        "camera": "The game camera’s rays: blocking pulls it in when this body comes between",
+        "worldStatic": "The still bodies of the set: floors, walls, rocks",
+        "worldDynamic": "The moving pieces of the set: doors, platforms, pushed objects",
+        "pawn": "The body of the player and of walking characters",
+        "physicsBody": "Bodies handed to the simulation: crates, balls, debris",
+        "vehicle": "Driven vehicles",
+        "destructible": "Objects that break into pieces"
+      },
+      "shapeHint": "The volume that collides: “Automatic” derives it from the shape, otherwise a simple shape, cheaper to compute",
+      "halfExtentsHint": "Half sizes of the collision box in metres, on each side of its centre, before scaling",
+      "radiusHint": "Radius of the collision volume, in metres, before scaling",
+      "halfHeightHint": "Half the height of the volume’s straight part, in metres, before scaling"
+    },
+    "materialKinds": {
+      "standard": "Standard",
+      "physical": "Physical (glass, varnish, cloth)",
+      "basic": "Unlit",
+      "lambert": "Matte (Lambert)",
+      "phong": "Plastic (Phong)",
+      "toon": "Toon",
+      "shadow": "Shadow catcher"
+    },
+    "materialPhysical": "Glass, varnish and cloth",
+    "uvModes": {
+      "stretch": "Stretch over the shape",
+      "repeat": "Repeat by the metre",
+      "world": "Align on the world"
+    },
+    "cameraProjections": {
+      "perspective": "Perspective",
+      "orthographic": "Orthographic"
+    },
+    "damping": {
+      "linear": "Linear damping",
+      "linearHint": "The share of its speed the body loses by itself every second, as air slows it: 0 keeps it all",
+      "angular": "Angular damping",
+      "angularHint": "The share of its spin the body loses by itself every second: the higher, the sooner it stops turning"
+    },
+    "categories": {
+      "materialOverrides": "Material settings",
+      "translucency": "Translucency",
+      "translucencySelfShadowing": "Volume shadow",
+      "rendering": "Rendering",
+      "lightSource": "Source shape",
+      "lightAdvanced": "Advanced light",
+      "contactShadow": "Contact shadow",
+      "rayTracedShadow": "Ray traced shadow",
+      "lightShafts": "Light shafts",
+      "atmosphereAndCloud": "Sun and atmosphere",
+      "cloudShadow": "Cloud shadow and light",
+      "distanceFieldShadows": "Distance field shadows",
+      "hairShadow": "Hair shadow",
+      "performance": "Performance"
+    },
+    "categoryHints": {
+      "materialOverrides": "How the material mixes with what is behind it, and which faces it draws",
+      "translucency": "The light, fog and shadows a see-through surface receives, and when it is drawn",
+      "translucencySelfShadowing": "The shadow a see-through surface casts and gives itself, with classic shadows and the project’s switch",
+      "rendering": "The order among see-through things, the custom depth for a post-process, the hole in the alpha, and the shadow cache",
+      "lightSource": "The size of the source and how its light drops with distance",
+      "lightAdvanced": "Share the light between highlights, bounces and fog, and pick what it lights",
+      "contactShadow": "A thin shadow traced on screen where objects touch a surface",
+      "rayTracedShadow": "Replace this light’s shadow map with real rays",
+      "lightShafts": "Dark shafts in the haze and the bright bloom around the sun",
+      "atmosphereAndCloud": "What this light becomes in the sky: its disk and the air it crosses",
+      "cloudShadow": "The shadow clouds cast under this sun, and its light inside them",
+      "distanceFieldShadows": "With classic shadow maps only: extend the shadow into the distance through the distance fields",
+      "hairShadow": "The deep shadow of strand hair",
+      "performance": "The distance past which the light is no longer drawn"
+    },
+    "shadingModels": {
+      "defaultLit": "Default lit",
+      "subsurface": "Subsurface",
+      "preintegratedSkin": "Preintegrated skin",
+      "subsurfaceProfile": "Subsurface profile (skin)",
+      "twoSidedFoliage": "Two sided foliage",
+      "eye": "Eye"
+    },
+    "lightingChannels": {
+      "label": "Light channels",
+      "objectHint": "A light lights this object, and it casts a shadow in that light, only where they share one of these boxes: to light a character without touching the set. Box 0 alone by default",
+      "lightHint": "This light lights only the objects sharing one of its boxes, and only those cast a shadow in it: to light a character without touching the set. All unticked, it lights nothing; the fog and the indirect light ignore this"
+    },
+    "triggerShapes": {
+      "box": "Box",
+      "sphere": "Sphere",
+      "capsule": "Capsule"
+    },
+    "lightFunction": "Light function",
+    "jointKinds": {
+      "fixed": "Fixed",
+      "point": "Ball",
+      "hinge": "Hinge",
+      "slider": "Slider",
+      "distance": "Distance (rope)",
+      "cone": "Cone",
+      "swingTwist": "Swing and twist",
+      "sixDof": "Six degrees of freedom"
+    },
+    "jointMotors": {
+      "none": "None",
+      "velocity": "Velocity",
+      "position": "Position"
+    },
+    "constraintNone": "None",
+    "constraintWorld": "The world",
+    "sixDofAxes": {
+      "x": "Slides along X",
+      "y": "Slides along Y",
+      "z": "Slides along Z",
+      "turnX": "Turns about X",
+      "turnY": "Turns about Y",
+      "turnZ": "Turns about Z"
+    },
+    "sixDofAxisHint": "Free, the joint may move along or about this axis; otherwise it is locked. X follows the constraint’s axis",
+    "searchNothing": "No property of this selection has that name.",
+    "multiple_one": "{{count, number}} actor selected",
+    "multiple_other": "{{count, number}} actors selected: a value you enter applies to all of them",
+    "multipleKinds_one": "{{count, number}} actor selected",
+    "multipleKinds_other": "{{count, number}} actors of different kinds: only the properties they share are shown",
+    "multipleValues": "Multiple Values",
+    "unset": "None",
+    "multipleValuesShort": "—",
+    "needs": {
+      "on": "Turn on {{names}} first.",
+      "off": "Turn off {{names}} first.",
+      "change": "Change {{names}} first.",
+      "zero": "Bring {{names}} back to 0 first.",
+      "raise": "Raise {{names}} above {{past}} first.",
+      "lower": "Lower {{names}} below {{past}} first.",
+      "set": "Set {{names}} to “{{to}}” first.",
+      "away": "No effect with {{names}} on “{{from}}”: change that setting first.",
+      "parts": "Turn on {{parts}} first, in the scene’s Details, with nothing selected.",
+      "partsHere": "Turn on {{parts}} first, in this panel.",
+      "named": "“{{name}}”",
+      "namedSetting": "“{{name}}” (Settings › {{place}})",
+      "namedPart": "“{{name}}” ({{place}})",
+      "partNames": {
+        "atmosphere": "the atmosphere",
+        "sun": "the sun",
+        "skyLight": "the sky light",
+        "heightFog": "the fog",
+        "clouds": "the clouds"
+      },
+      "say": {
+        "seeThrough": "No effect on an opaque surface: lower the opacity below 1 first, or choose another blend mode.",
+        "opaqueSurface": "No effect on a transparent surface: put the opacity back to 1 and the blend mode on Normal first.",
+        "colorImage": "No effect without an image: choose one in “Base colour” first.",
+        "hiddenActor": "No effect while the object is visible: hide it first, or put it under a group.",
+        "lightFunction": "Choose a “Projected image” first, just above.",
+        "emissiveColor": "Black gives off nothing: choose another colour in “Emission” first.",
+        "emissiveStrengthFirst": "Raise “Emission strength” above 0 first.",
+        "subsurfaceColor": "Black lets nothing through: choose another “Inner colour” first.",
+        "transmissionFirst": "Raise “See-through” above 0 first.",
+        "clearcoatFirst": "Raise “Clear coat” above 0 first.",
+        "sheenFirst": "Raise “Fabric fuzz” above 0 first.",
+        "metalnessFirst": "Raise “Metalness” above 0 first.",
+        "roughnessFirst": "Raise “Roughness” above 0 first.",
+        "specularFirst": "No effect until the surface has its own value: change “Specular” first.",
+        "noVarnishNorGlass": "Fabric gives way to glass and varnish: bring “See-through” and “Clear coat” back to 0 first.",
+        "blendMode": "No effect in Opaque: choose another “Blend mode” first.",
+        "maskedBlend": "Choose “Cutout” in “Blend mode” first.",
+        "springFirst": "No spring, nothing to damp: raise “Spring (Hz)” above 0 first.",
+        "airCoversColor": "The atmosphere covers it: turn it off first, in the Atmosphere section below.",
+        "pictureCoversColor": "The backdrop picture covers it: choose “Colour” in “Background” first.",
+        "wired": "A wire already gives this value: unplug it to set it here.",
+        "wirePosition": "Wire something to this node’s Position input first."
+      }
+    },
+    "multiple_many": "{{count, number}} actors selected: a value you enter applies to all of them",
+    "multipleKinds_many": "{{count, number}} actors of different kinds: only the properties they share are shown",
+    "copyProperty": "Copy",
+    "copyPropertyHint": "Keeps the value of this property, to paste it onto another of the same kind, here or on another actor",
+    "pasteProperty": "Paste",
+    "pastePropertyHint": "Gives this property the copied value, as one undoable step",
+    "pastePropertyNone": "Nothing to paste here: first copy a property of the same kind (a number, a colour, a choice from this list…)",
+    "favourite": "Add to Favorites",
+    "favouriteHint": "Keeps this property among your favourites: the star at the head of the panel shows only them, on every actor",
+    "unfavourite": "Remove from Favorites",
+    "unfavouriteHint": "The star at the head of the panel will no longer show this property",
+    "favouritesOnly": "Favorites only",
+    "favouritesOnlyHint": "Shows only your favourite properties, every section open; a right-click on a property adds or removes it",
+    "favouritesNone": "No favourite property here: a right-click on the name of a property adds it to the favourites.",
+    "copySection": "Copy Section",
+    "copySectionHint": "Keeps every value of this section, to paste them onto a section of the same kind, here or on another actor",
+    "pasteSection": "Paste Section",
+    "pasteSectionHint": "Gives this section the copied values it shares, as one undoable step",
+    "pasteSectionNone": "Nothing to paste here: first copy a section that shares properties with this one",
+    "post": {
+      "grading": "Colour Grading",
+      "exposureAuto": "Auto exposure",
+      "exposureAutoHint": "The image brightens or darkens by itself with the light of what it shows. Unticked, the exposure stays at the number below.",
+      "exposure": "Exposure",
+      "exposureHint": "Multiplies the light received: 1 leaves it as it is, 2 doubles it. It counts only while auto exposure is unticked.",
+      "needs": {
+        "exposureFixed": "Untick “Auto exposure” first."
+      },
+      "toneMapping": "Display curve",
+      "toneMappingHint": "Brings the scene’s light down to a screen’s colours. “Filmic” softens highlights like film; “None” cuts them off.",
+      "toneMappings": {
+        "none": "None",
+        "filmic": "Filmic"
+      },
+      "vignette": "Vignette",
+      "vignetteHint": "Darkens the edges and brings the eye back to the centre",
+      "vignetteRowHint": "How strongly the edges darken: 0 darkens none, 0.4 is the engine’s own.",
+      "sharpen": "Sharpen",
+      "sharpenHint": "Brings out fine detail through an unsharp mask",
+      "amount": "Amount",
+      "amountHint": "How strongly detail is brought out, from 0 to 10: 0 leaves the image as it is.",
+      "bloom": "Bloom",
+      "bloomHint": "Spills light around whatever rises above the threshold",
+      "intensity": "Intensity",
+      "intensityHint": "Multiplies the whole glow: 0 turns it off, and the pass then costs nothing.",
+      "threshold": "Threshold",
+      "thresholdHint": "The brightness past which a point glows; -1 lets every point glow, in proportion to its light.",
+      "radius": "Radius",
+      "radiusHint": "Multiplies the size of each of the glow’s six levels: higher, it spreads further.",
+      "depthOfField": "Depth of Field",
+      "depthOfFieldHint": "Focuses at one distance and lets the rest fall away",
+      "enabled": "Enabled",
+      "enabledHint": "Adds the depth of field pass to the image; unticked, it is removed with its settings.",
+      "focusDistance": "Focus distance",
+      "focusDistanceHint": "The distance, in metres, at which the image is sharp.",
+      "aperture": "Aperture",
+      "apertureHint": "The lens’ opening as an f-number, 1 to 32: the larger, the more of the scene stays sharp."
+    }
+  }
+}

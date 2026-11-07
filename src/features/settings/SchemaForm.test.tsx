@@ -1,0 +1,329 @@
+// @vitest-environment jsdom
+import '@/testing/setup-fixtures'
+import { fireEvent, render, screen } from '@/testing/library-fixtures'
+import { describe, expect, it, vi } from 'vitest'
+import { PropertyClipboard } from '@/components/PropertyClipboard'
+import type { FieldSchema } from '@/engine/engineSchema'
+import { i18n } from '@/i18n/i18n'
+import { fieldWords } from './fieldWords'
+import { SchemaForm } from './SchemaForm'
+
+// Each row drawn, counted by the clipboard every row is wrapped in.
+vi.mock('@/components/PropertyClipboard', async importOriginal => {
+  const real = await importOriginal<typeof import('@/components/PropertyClipboard')>()
+  return { ...real, PropertyClipboard: vi.fn(real.PropertyClipboard) }
+})
+
+const FIELDS: Record<string, FieldSchema> = {
+  near: { type: 'number', minimum: 0, maximum: 10 },
+  far: { type: 'number', minimum: 0, maximum: 10 },
+  holdout: { type: 'boolean' },
+}
+const onChange = () => undefined
+const words = fieldWords('objects.Mesh')
+
+const form = (values: Record<string, unknown>) => (
+  <SchemaForm fields={FIELDS} values={values} onChange={onChange} scId="test" words={words} />
+)
+
+describe('an engine form while one of its values is scrubbed', () => {
+  it('redraws the row that changed and none other, nothing at all for the same values', () => {
+    const drawn = () => vi.mocked(PropertyClipboard).mock.calls.length
+    const values = { near: 1, far: 2 }
+    const view = render(form(values))
+    expect(drawn()).toBe(3)
+
+    view.rerender(form(values))
+    expect(drawn()).toBe(3)
+
+    view.rerender(form({ ...values, far: 3 }))
+    expect(drawn()).toBe(4)
+    expect(vi.mocked(PropertyClipboard).mock.calls.at(-1)?.[0].property).toBe('test.far')
+  })
+
+  it('is handed one words object per scope', () => {
+    expect(fieldWords('objects.Mesh')).toBe(words)
+  })
+})
+
+describe('an engine form’s choices', () => {
+  const side: Record<string, FieldSchema> = {
+    side: { type: 'string', enum: ['front', 'back', 'double'], default: 'double' },
+  }
+  const scope = fieldWords('objects.test')
+  const draw = (fields: Record<string, FieldSchema>, values: Record<string, unknown> = {}) =>
+    render(
+      <SchemaForm fields={fields} values={values} onChange={onChange} scId="t" words={scope} />,
+    )
+
+  i18n.addResourceBundle(
+    'fr',
+    'translation',
+    {
+      engineFields: {
+        values: { objects: { test: { side: { front: 'Avant', double: 'Les deux' } } } },
+        valueHints: { objects: { test: { side: { double: 'Le dos est dessiné aussi.' } } } },
+        objects: { test: { side: 'Quelles faces sont dessinées.' } },
+      },
+    },
+    true,
+    true,
+  )
+
+  it('are the reader’s words, the stored value unchanged, the word missing shown as stored', () => {
+    draw(side)
+
+    const options = screen.getAllByRole('option')
+    expect(options.map(one => one.textContent)).toEqual(['Avant', 'back', 'Les deux'])
+    expect(options.map(one => one.getAttribute('value'))).toEqual(['front', 'back', 'double'])
+  })
+
+  it('explain the one in hand after what the row does', () => {
+    draw(side)
+
+    const tips = [...document.querySelectorAll('[data-tooltip-content]')].map(one =>
+      one.getAttribute('data-tooltip-content'),
+    )
+    expect(tips).toContain('Quelles faces sont dessinées. Le dos est dessiné aussi.')
+  })
+
+  it('stay with what the row does when the one in hand needs no sentence', () => {
+    draw(side, { side: 'front' })
+
+    const tips = [...document.querySelectorAll('[data-tooltip-content]')].map(one =>
+      one.getAttribute('data-tooltip-content'),
+    )
+    expect(tips).toContain('Quelles faces sont dessinées.')
+  })
+})
+
+describe('an engine form’s numbers', () => {
+  const draw = (field: FieldSchema) =>
+    render(
+      <SchemaForm
+        fields={{ amount: field }}
+        values={{}}
+        onChange={onChange}
+        scId="t"
+        words={words}
+      />,
+    )
+  const slider = () => screen.queryByRole('slider')
+  const number = () => screen.queryByRole('spinbutton')
+
+  it('slide where both ends are known', () => {
+    draw({ type: 'number', minimum: 0, maximum: 1, default: 0.5 })
+
+    expect(slider()).not.toBeNull()
+    expect(number()).toBeNull()
+  })
+
+  it('are typed where an end is open', () => {
+    draw({ type: 'number', minimum: 0, default: 2 })
+
+    expect(slider()).toBeNull()
+    expect(number()).not.toBeNull()
+  })
+
+  it('are typed where the range holds too many notches for a track to hit one', () => {
+    draw({ type: 'integer', minimum: 0, maximum: 100000, default: 2 })
+
+    expect(slider()).toBeNull()
+    expect(number()).not.toBeNull()
+  })
+
+  it('slide by the notch their schema names', () => {
+    draw({ type: 'number', minimum: 0, maximum: 10, step: 0.05, default: 0.7 })
+
+    expect(slider()?.getAttribute('step')).toBe('0.05')
+  })
+
+  it('wait for a first value, even with both ends known, where the engine holds none', () => {
+    draw({ type: 'number', minimum: 0, maximum: 1 })
+
+    expect(slider()).toBeNull()
+    expect(screen.getByRole('textbox')).not.toBeNull()
+  })
+})
+
+describe('an engine form’s list of numbers', () => {
+  const scope = fieldWords('objects.list')
+  i18n.addResourceBundle(
+    'fr',
+    'translation',
+    {
+      engineFields: {
+        channels: { objects: { list: { wind: { 0: 'Vent X', 1: 'Vent Z', 3: 'Vitesse' } } } },
+      },
+    },
+    true,
+    true,
+  )
+  const wind: FieldSchema = {
+    type: 'array',
+    items: { type: 'number' },
+    minItems: 4,
+    maxItems: 4,
+    minimum: 0,
+    step: 0.5,
+    default: [1, 1, 0.5, 2],
+  }
+
+  it('asks each number its own name, one row each, leaving out what the engine never reads', () => {
+    render(<SchemaForm fields={{ wind }} values={{}} onChange={onChange} scId="t" words={scope} />)
+
+    expect(screen.getByRole('spinbutton', { name: 'Vent X' })).not.toBeNull()
+    expect(screen.getByRole('spinbutton', { name: 'Vitesse' })).not.toBeNull()
+    expect(screen.getAllByRole('spinbutton')).toHaveLength(3)
+    expect(screen.queryByRole('textbox')).toBeNull()
+  })
+
+  it('writes the whole list back, the other numbers kept, the unnamed one included', () => {
+    const changed = vi.fn()
+    render(
+      <SchemaForm
+        fields={{ wind }}
+        values={{ wind: [1, 2, 3, 4] }}
+        onChange={changed}
+        scId="t"
+        words={scope}
+      />,
+    )
+
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Vitesse' }), {
+      target: { value: '7' },
+    })
+
+    expect(changed).toHaveBeenCalledWith('wind', [1, 2, 3, 7])
+  })
+
+  it('stays a raw list where no number has a name', () => {
+    render(
+      <SchemaForm
+        fields={{ other: wind }}
+        values={{}}
+        onChange={onChange}
+        scId="t"
+        words={scope}
+      />,
+    )
+
+    expect(screen.queryAllByRole('spinbutton')).toHaveLength(0)
+    expect(screen.getByRole('textbox')).not.toBeNull()
+  })
+})
+
+describe('an engine form’s row that waits on another option', () => {
+  const WHY = 'Activez d’abord le soleil.'
+  const fields: Record<string, FieldSchema> = {
+    amount: { type: 'number', minimum: 0, maximum: 1, default: 0.5 },
+    free: { type: 'number', minimum: 0, maximum: 1, default: 0.5 },
+    far: { type: 'number', minimum: 0, default: 2 },
+    on: { type: 'boolean', default: false },
+    side: { type: 'string', enum: ['front', 'back'], default: 'front' },
+    tint: { type: 'array', format: 'color', items: { type: 'number' }, minItems: 3 },
+    wind: { type: 'array', items: { type: 'number' }, minItems: 3, default: [0, 0, 0] },
+    name: { type: 'string', default: 'un' },
+    unset: { type: 'number', minimum: 0 },
+  }
+  const everyRowButFree = Object.fromEntries(
+    Object.keys(fields)
+      .filter(name => name !== 'free')
+      .map(name => [name, WHY]),
+  )
+  const draw = (changed = vi.fn(), values: Record<string, unknown> = {}) => {
+    render(
+      <SchemaForm
+        fields={fields}
+        values={values}
+        onChange={changed}
+        scId="t"
+        words={words}
+        blocked={everyRowButFree}
+      />,
+    )
+    return changed
+  }
+  const handle = (name: string) => document.querySelector(`[data-sc$="t.${name}"]`)
+
+  it('is greyed, and says first what to turn on', () => {
+    draw()
+
+    for (const name of ['amount', 'far', 'on', 'side', 'tint', 'name', 'unset']) {
+      const control = handle(name)?.closest('[aria-disabled="true"]')
+      expect(control?.getAttribute('data-tooltip-content'), name).toContain(WHY)
+    }
+    expect(handle('free')?.closest('[aria-disabled="true"]')).toBeNull()
+    expect(screen.getAllByRole('spinbutton').filter(box => box.ariaDisabled !== 'true')).toEqual([])
+  })
+
+  it('takes no change, a reset included, and its neighbour still does', () => {
+    const changed = draw(vi.fn(), { far: 9, name: 'deux' })
+
+    for (const control of document.querySelectorAll(
+      '[aria-disabled="true"] input, input[aria-disabled="true"]',
+    ))
+      fireEvent.change(control, { target: { value: '0.25' } })
+    expect(changed).not.toHaveBeenCalled()
+
+    const free = handle('free')
+    if (!free) throw new Error('the free row')
+    fireEvent.change(free, { target: { value: '0.25' } })
+    expect(changed).toHaveBeenCalledWith('free', 0.25)
+  })
+
+  it('offers no reset while it waits, even set away from its default', () => {
+    render(
+      <SchemaForm
+        fields={{ far: fields.far ?? {} }}
+        values={{ far: 9 }}
+        onChange={onChange}
+        scId="t"
+        words={words}
+        blocked={{ far: WHY }}
+      />,
+    )
+    const reset = screen.getByRole('button', { name: /défaut/i })
+
+    expect(reset.getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('takes no paste', () => {
+    const pasted = vi.fn()
+    vi.mocked(PropertyClipboard).mockClear()
+    render(
+      <SchemaForm
+        fields={{ far: fields.far ?? {} }}
+        values={{}}
+        onChange={onChange}
+        onPaste={pasted}
+        scId="t"
+        words={words}
+        blocked={{ far: WHY }}
+      />,
+    )
+
+    vi.mocked(PropertyClipboard).mock.calls.at(-1)?.[0].onChange?.(3)
+
+    expect(pasted).not.toHaveBeenCalled()
+  })
+})
+
+describe('an engine form’s vector', () => {
+  it('resets to its schema’s default, axis by axis and whole', () => {
+    render(
+      <SchemaForm
+        fields={{
+          wind: { type: 'array', items: { type: 'number' }, minItems: 3, default: [1, 2, 3] },
+        }}
+        values={{ wind: [1, 2, 9] }}
+        onChange={onChange}
+        scId="t"
+        words={words}
+      />,
+    )
+
+    const reset = screen.getAllByRole('button', { name: /défaut/i })
+    expect(reset.some(one => !one.hasAttribute('aria-disabled'))).toBe(true)
+  })
+})

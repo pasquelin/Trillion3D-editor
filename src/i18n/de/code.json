@@ -1,0 +1,54 @@
+{
+  "code": {
+    "unavailable": "Der Editor konnte nicht geladen werden.",
+    "noProblems": "Keine Probleme",
+    "openProblem": "In dieser Zeile öffnen",
+    "at": "Zeile {{line, number}}, Spalte {{column, number}}",
+    "inputMap": {
+      "overwrite": "Die Eingabebelegungen „{{winner}}“ und „{{loser}}“ deklarieren beide die Aktion {{action}}: „{{winner}}“ setzt sich durch ({{reason}}).",
+      "overwriteBuiltIn": "Die Eingabebelegung „{{map}}“ und die eingebaute Eingabebelegung „{{builtIn}}“ deklarieren beide die Aktion {{action}}: „{{winner}}“ setzt sich durch ({{reason}}).",
+      "higher": "höhere Priorität",
+      "later": "gleiche Priorität, Reihenfolge des Projekts",
+      "builtInLast": "gleiche Priorität, die eingebaute Eingabebelegung kommt nach denen des Projekts",
+      "open": "„{{name}}“ im Editor für Eingabebelegungen öffnen"
+    },
+    "playerStart": {
+      "overNothing": "„{{name}}“ steht über dem Nichts: Unter diesem Spielerstart befindet sich kein Physikkörper, daher fällt die Spielfigur bis zur Fallhöhe und erscheint danach wieder.",
+      "fix": "Geben Sie dem Boden darunter einen Physikkörper (Details › Physik › Simulation: Fest). Ein Klick wählt „{{name}}“ aus."
+    },
+    "mapCheck": {
+      "missingFile": "„{{name}}“ verweist auf {{path}}, der nicht mehr im Projekt ist: Was es davon erwartet, fehlt im Spiel.",
+      "missingFileFix": "Legen Sie die Datei wieder unter diesem Pfad ab oder wählen Sie in ihren Details einen anderen.",
+      "materialFile": "Das Material {{material}} von „{{name}}“ verweist auf {{path}}, der nicht mehr im Projekt ist.",
+      "materialFileFix": "Öffnen Sie das Material, um ein anderes Bild zu wählen, oder legen Sie die Datei wieder unter diesem Pfad ab.",
+      "modelEmpty": "Das Modell „{{name}}“ hat keine Quelle: Es zeichnet nichts.",
+      "modelNotManifest": "Die Quelle von „{{name}}“, {{path}}, ist kein kompiliertes Modell: Es zeichnet nichts.",
+      "modelFix": "Ein Modell-Akteur verweist auf das Manifest eines kompilierten Modells: Platzieren Sie das Modell aus dem Inhaltsbrowser oder löschen Sie diesen Akteur.",
+      "noSound": "Der Umgebungston „{{name}}“ spielt nichts: Ihm ist kein Ton zugewiesen.",
+      "noSoundFix": "Wählen Sie ihm in seinen Details einen Ton aus.",
+      "noEffect": "Der Partikeleffekt „{{name}}“ spielt nichts ab: Ihm ist kein Partikelsystem zugewiesen.",
+      "noEffectFix": "Wählen Sie ihm in seinen Details ein Partikelsystem aus.",
+      "startsOverlap": "Die Spielerstarts „{{name}}“ und „{{other}}“ überlappen sich: Einer davon ist wohl ein Duplikat, das an Ort und Stelle geblieben ist, und das Spiel startet nur von einem.",
+      "startsOverlapFix": "Rücken Sie sie auseinander oder löschen Sie den, der zu viel ist.",
+      "firstBody": "erster Körper",
+      "secondBody": "zweiter Körper",
+      "constraintNone": "Dem Constraint „{{name}}“ fehlt {{which}}: Er hält nichts.",
+      "constraintMissing": "Dem Constraint „{{name}}“ fehlt {{which}}, der nicht mehr in der Szene ist: Er hält nichts.",
+      "constraintNoPhysics": "Der Constraint „{{name}}“ hält nicht: {{which}}, „{{body}}“, wird nicht simuliert.",
+      "constraintFix": "Wählen Sie in Details › Physik-Constraint ein Mesh mit Physik, oder geben Sie dem Körper eine Physik.",
+      "sceneFile": "Die Szene verweist auf {{path}}, der nicht mehr im Projekt ist ({{place}}).",
+      "sceneFileFix": "Ein Klick öffnet {{place}}, wo dieser Pfad geändert wird.",
+      "select": "Ein Klick wählt „{{name}}“ aus.",
+      "selectBoth": "Ein Klick wählt beide aus."
+    },
+    "languages": {
+      "typescript": "TypeScript",
+      "javascript": "JavaScript",
+      "json": "JSON",
+      "markdown": "Markdown",
+      "css": "CSS",
+      "html": "HTML",
+      "plaintext": "Nur Text"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "code": {
+    "unavailable": "Editor tidak dapat dimuat.",
+    "noProblems": "Tidak ada masalah",
+    "openProblem": "Buka pada baris ini",
+    "at": "baris {{line, number}}, kolom {{column, number}}",
+    "inputMap": {
+      "overwrite": "Peta “{{winner}}” dan “{{loser}}” sama-sama mendeklarasikan aksi {{action}}: “{{winner}}” menang ({{reason}}).",
+      "overwriteBuiltIn": "Peta “{{map}}” dan peta bawaan “{{builtIn}}” sama-sama mendeklarasikan aksi {{action}}: “{{winner}}” menang ({{reason}}).",
+      "higher": "prioritas lebih tinggi",
+      "later": "prioritas sama, urutan proyek",
+      "builtInLast": "prioritas sama, peta bawaan berada setelah peta proyek",
+      "open": "Buka “{{name}}” di editor peta masukan"
+    },
+    "playerStart": {
+      "overNothing": "“{{name}}” tidak berpijak di atas apa pun: tidak ada badan fisika di bawah titik awal pemain ini, sehingga karakter akan jatuh hingga ketinggian jatuh sebelum muncul kembali.",
+      "fix": "Berikan badan fisika pada lantai di bawahnya (Detail › Fisika › Simulasi: Tetap). Satu klik memilih “{{name}}”."
+    },
+    "mapCheck": {
+      "missingFile": "“{{name}}” merujuk ke {{path}}, yang tidak lagi ada di proyek: yang dibutuhkannya dari file itu tidak akan ada di game.",
+      "missingFileFix": "Kembalikan file ke jalur ini, atau pilih file lain di Detail-nya.",
+      "materialFile": "Material {{material}} milik “{{name}}” merujuk ke {{path}}, yang tidak lagi ada di proyek.",
+      "materialFileFix": "Buka material untuk memilih gambar lain, atau kembalikan file ke jalur ini.",
+      "modelEmpty": "Model “{{name}}” tidak memiliki sumber: tidak menggambar apa pun.",
+      "modelNotManifest": "Sumber “{{name}}”, {{path}}, bukan model yang sudah dikompilasi: tidak menggambar apa pun.",
+      "modelFix": "Aktor model merujuk ke manifes model yang sudah dikompilasi: tempatkan model dari Content Browser, atau hapus aktor ini.",
+      "noSound": "Suara ambien “{{name}}” tidak memutar apa pun: tidak ada suara yang diberikan kepadanya.",
+      "noSoundFix": "Pilih suara untuknya di Detail-nya.",
+      "noEffect": "Efek partikel “{{name}}” tidak menampilkan apa pun: tidak ada sistem yang diberikan kepadanya.",
+      "noEffectFix": "Pilih sistem partikel untuknya di Detail.",
+      "startsOverlap": "Titik awal pemain “{{name}}” dan “{{other}}” tumpang tindih: salah satunya mungkin salinan yang tertinggal di tempatnya, dan game hanya dimulai dari satu titik.",
+      "startsOverlapFix": "Pisahkan keduanya, atau hapus yang berlebih.",
+      "firstBody": "badan pertama",
+      "secondBody": "badan kedua",
+      "constraintNone": "Batasan fisika “{{name}}” tidak memiliki {{which}}: ia tidak menahan apa pun.",
+      "constraintMissing": "Batasan fisika “{{name}}”: {{which}} sudah tidak ada di adegan, jadi ia tidak menahan apa pun.",
+      "constraintNoPhysics": "Batasan fisika “{{name}}”: {{which}}, “{{body}}”, tidak disimulasikan, jadi sambungan tidak bisa menahannya.",
+      "constraintFix": "Pilih mesh yang memiliki fisika di Detail › Batasan fisika, atau berikan fisika pada badan tersebut.",
+      "sceneFile": "Adegan menyebut {{path}}, yang sudah tidak ada di proyek ({{place}}).",
+      "sceneFileFix": "Satu klik membuka {{place}}, tempat jalur itu diubah.",
+      "select": "Satu klik memilih “{{name}}”.",
+      "selectBoth": "Satu klik memilih keduanya."
+    },
+    "languages": {
+      "typescript": "TypeScript",
+      "javascript": "JavaScript",
+      "json": "JSON",
+      "markdown": "Markdown",
+      "css": "CSS",
+      "html": "HTML",
+      "plaintext": "Teks biasa"
+    }
+  }
+}

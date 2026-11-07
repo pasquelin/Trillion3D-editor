@@ -1,0 +1,33 @@
+{
+  "explorer": {
+    "rename": "Ganti nama",
+    "trash": "Pindahkan ke tempat sampah",
+    "noProject": "Tidak ada proyek yang terbuka. Buat satu atau buka satu untuk melihat dokumennya.",
+    "empty": "Folder proyek ini tidak dapat dibaca.",
+    "open": "Terbuka",
+    "renameHint": "Mengubah nama, di layar dan di disk — itu sama",
+    "newFolder": "Folder baru",
+    "newFolderHint": "Membuat folder kosong di dalam yang ditampilkan",
+    "newFolderName": "folder",
+    "duplicate": "Duplikat",
+    "duplicateHint": "Meletakkan salinan di sebelah asli, di bawah nama bebas",
+    "trashConfirm": "Pindahkan ke tempat sampah",
+    "noMatch": "Tidak ada file di proyek ini yang disebut itu.",
+    "emptyFolder": "Folder ini tidak menyimpan apa pun.",
+    "crumbs": "Folder ditampilkan",
+    "projectFolder": "Proyek",
+    "crumbHint": "Naik kembali ke folder ini",
+    "back": "Sebelumnya",
+    "backHint": "Kembali ke folder yang ditampilkan tepat sebelumnya",
+    "forward": "Berikutnya",
+    "forwardHint": "Kembali ke folder yang ditinggalkan tombol kembali",
+    "up": "Folder induk",
+    "upHint": "Naik satu level di proyek",
+    "fileInfo": "Informasi file",
+    "fileInfoHint": "Membuka jendela yang menceritakan semua yang diketahui studio tentang entri ini",
+    "sort": {
+      "name": "Nama, dari A ke Z",
+      "nameDesc": "Nama, dari Z ke A"
+    }
+  }
+}

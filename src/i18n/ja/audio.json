@@ -1,0 +1,29 @@
+{
+  "audio": {
+    "fileRole": "編集中のプロジェクトの音声です。「適用」を押すまで、何も書き込まれません。",
+    "unreadable": "このファイルをデコードできませんでした。",
+    "copyName": "{{name}}（編集済み）",
+    "selection": "選択範囲：{{from}} – {{to}}",
+    "noSelection": "波形をドラッグして選択します。",
+    "savedBeside": "{{source}} は書き戻せません：編集内容は {{path}} に保存されました。{{source}} を再生するもの（書き出したゲームを含む）は、今も元のファイルを再生します。"
+  },
+  "audioTools": {
+    "crop": "切り抜き",
+    "cropHint": "音声を選択範囲まで詰めます。",
+    "fadeIn": "フェードイン",
+    "fadeInHint": "選択範囲で無音から立ち上げます。",
+    "fadeOut": "フェードアウト",
+    "fadeOutHint": "選択範囲で無音へ落とします。",
+    "normalize": "ノーマライズ",
+    "normalizeHint": "レベルを−14 LUFSに合わせます。",
+    "trimSilence": "無音をトリム",
+    "trimSilenceHint": "無音でない部分まで音声を詰めます。",
+    "compare": "A/B",
+    "compareHint": "取り消しをせずに、元の音を聞きます。",
+    "apply": "適用",
+    "applyHint": "編集した音声を元のファイルに書き込みます。編集内容と履歴は消去され、取り消すことはできません。",
+    "applyCompressedHint": "圧縮されたファイル（MP3、OGG、M4A、FLAC）には書き戻せません。「新規として保存」を使ってください。",
+    "saveAs": "新規として保存",
+    "saveAsHint": "元の音声はそのままに、音声フォルダーにコピーを書き込みます。"
+  }
+}

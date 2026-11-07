@@ -1,0 +1,1041 @@
+import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
+import { cachedOn } from '@/engines/core/cachedOn'
+import { kept } from '@/helpers/format'
+import type { EngineTarget } from '@/model/engineFields'
+import type { Actor, ActorOf, LightType, SkyPartName } from '@/model/level'
+import { SKY_PART_NEEDS } from '@/model/skyDrawn'
+import { kindOf, kindReads, shadingReads } from '@/runtime/materialParams'
+import { boundedFields } from './engineFieldBounds'
+import { needOff, needOn, type Need, type NeededName } from './fieldNeeds'
+import { worldFacts, type WorldFacts } from './engineWorld'
+
+/**
+ * Where each engine field of an actor is drawn in Details: in its category and order, inside the
+ * studio's own section when it has one (Transform, Shadows, Light, Material, Physics), else in a
+ * section named after its category. The fields themselves come from `public/engine/schema.json`; this file only
+ * lays them out, and says which ones an actor cannot use: a field that means nothing for it is not
+ * drawn, one that waits on something the person can turn on is greyed and says what. A field the
+ * engine adds and this file does not place lands in Engine (advanced).
+ */
+
+/** The schema class a target's fields are read from. */
+export const CLASS_OF = {
+  object: 'object',
+  material: 'material',
+  light: 'light',
+  physics: 'body',
+} satisfies Record<EngineTarget, keyof EngineSchema['objects']>
+
+/** The studio's sections that take engine rows after their own. */
+type HostSection = 'shadows' | 'light' | 'lightFunction' | 'physics' | 'collision'
+
+/** The categories the studio has no section for. */
+export type Category =
+  | 'materialOverrides'
+  | 'translucency'
+  | 'translucencySelfShadowing'
+  | 'rendering'
+  | 'lightSource'
+  | 'lightAdvanced'
+  | 'contactShadow'
+  | 'rayTracedShadow'
+  | 'lightShafts'
+  | 'atmosphereAndCloud'
+  | 'cloudShadow'
+  | 'distanceFieldShadows'
+  | 'hairShadow'
+  | 'performance'
+
+/** In the order Details draws them. */
+export const CATEGORIES: readonly Category[] = [
+  'materialOverrides',
+  'translucency',
+  'translucencySelfShadowing',
+  'rendering',
+  'lightSource',
+  'lightAdvanced',
+  'contactShadow',
+  'rayTracedShadow',
+  'lightShafts',
+  'atmosphereAndCloud',
+  'cloudShadow',
+  'distanceFieldShadows',
+  'hairShadow',
+  'performance',
+]
+
+/** The categories that hold what people touch most, open on sight; the others wait, folded. */
+export const OPEN_CATEGORIES: ReadonlySet<Category> = new Set(['materialOverrides'])
+
+export type Place = HostSection | Category
+
+type Condition = (actor: Actor, world: WorldFacts) => boolean
+
+/** What a row waits on that the person can turn on: while it does not hold, the row is greyed. */
+type Requirement = { holds: Condition; need: Need }
+
+/**
+ * `when`: whether the row means anything for this actor at all, its kind and what it wears; without
+ * it the row is not drawn. `needs`: what the row waits on, in the order to do it, the first one
+ * missing being what its tooltip asks for. A row with neither always acts.
+ */
+type Rule = {
+  place: Place
+  fields: readonly string[]
+  when?: Condition
+  needs?: readonly Requirement[]
+}
+
+const both =
+  (...conditions: Condition[]): Condition =>
+  (actor, world) =>
+    conditions.every(condition => condition(actor, world))
+
+const lightIs =
+  (...kinds: LightType[]) =>
+  (actor: Actor) =>
+    actor.kind === 'light' && kinds.includes(actor.light)
+const LAMP = lightIs('directional', 'point', 'spot', 'rectArea')
+const LOCAL = lightIs('point', 'spot', 'rectArea')
+const BULB = lightIs('point', 'spot')
+const SUN = lightIs('directional')
+/** One of a light's own engine fields, or what the engine holds until one is set. */
+const lightField = (actor: Actor, name: string, unset: unknown) =>
+  (actor.kind === 'light' ? actor.engine?.light?.[name] : undefined) ?? unset
+const lightRow = (field: string): NeededName => ({ field, scope: 'objects.light' })
+const lightOn = (name: string, unset = false): Requirement => ({
+  holds: actor => lightField(actor, name, unset) === true,
+  need: { turn: 'on', names: [lightRow(name)] },
+})
+const lightOff = (name: string, unset = false): Requirement => ({
+  holds: actor => lightField(actor, name, unset) === false,
+  need: { turn: 'off', names: [lightRow(name)] },
+})
+
+/** Any of these parts of the sky (`modules/sky/descriptor.ts`: a part absent is off). */
+const skyHolds = (...parts: SkyPartName[]): Requirement => ({
+  holds: (_, world) => parts.some(part => world.skyHas(part)),
+  need: { parts },
+})
+/** `skyDrawn.ts` says which part a part waits on: asked for first, then the part itself. */
+const withWhatItNeeds = (part: SkyPartName): Requirement[] => {
+  const needed = SKY_PART_NEEDS[part]
+  return needed === undefined ? [skyHolds(part)] : [skyHolds(needed), skyHolds(part)]
+}
+const AIR = skyHolds('atmosphere')
+const CLOUDS = withWhatItNeeds('clouds')
+
+const settingOn = (name: string): Requirement => ({
+  holds: (_, world) => world.setting(name) === true,
+  need: { turn: 'on', names: [{ setting: name }] },
+})
+/** On unless the project turned it off. */
+const settingLeftOn = (name: string): Requirement => ({
+  holds: (_, world) => world.setting(name) !== false,
+  need: { turn: 'on', names: [{ setting: name }] },
+})
+const settingOff = (name: string): Requirement => ({
+  holds: (_, world) => world.setting(name) === false,
+  need: { turn: 'off', names: [{ setting: name }] },
+})
+
+/**
+ * A light that draws a shadow: what the shadow reads reads nothing without one (`shadowPlan`). The
+ * two sides of a contact are kept all the same: an eye or hair pixel reads them regardless.
+ */
+const CAST: Requirement = {
+  holds: actor => actor.kind === 'light' && actor.castShadow,
+  need: needOn('inspector.castShadow'),
+}
+/** `lightRecord.ts`: a bulb that does not fall off as the inverse square has no unit to read. */
+const HAS_UNIT: Requirement = {
+  holds: (actor, world) => !BULB(actor) || lightOn('inverseSquared', true).holds(actor, world),
+  need: { turn: 'on', names: [lightRow('inverseSquared')] },
+}
+/** A lamp wearing a light function: its fade and, on a rectangle, its cone act. */
+const FUNCTIONED: Requirement = {
+  holds: actor => actor.kind === 'light' && !!actor.lightFunction,
+  need: { say: 'lightFunction' },
+}
+const SKY_SUN = lightOn('atmosphereSun', true)
+/** `sunPart.ts`, `atmosphereSun.ts`: what the air reads of a sun, and what the clouds read. */
+const SUN_IN_AIR = [AIR, SKY_SUN]
+const SUN_IN_CLOUDS = [...CLOUDS, SKY_SUN]
+const CLOUD_SHADOW_MAP = [...SUN_IN_CLOUDS, settingLeftOn('cloudShadowMap')]
+const CLOUD_SHADOW = [...CLOUD_SHADOW_MAP, lightOn('castCloudShadows')]
+const CLOUD_SHADOW_TUNED: Requirement[] = [
+  ...CLOUD_SHADOW,
+  {
+    holds: actor => lightField(actor, 'cloudShadowStrength', 1) !== 0,
+    need: { turn: 'raise', names: [lightRow('cloudShadowStrength')], past: 0 },
+  },
+]
+/** `fieldShadow.ts`: the traced far shadow belongs to classic maps. */
+const CLASSIC_MAPS = settingOff('shadowVirtualEnable')
+const HAIR = settingOn('hairStrands')
+
+const meshOf = (actor: Actor): ActorOf<'mesh'> | null => (actor.kind === 'mesh' ? actor : null)
+const blendingOf = (mesh: ActorOf<'mesh'>) => mesh.engine?.material?.blending ?? 'normal'
+/** The blendings that compose with the background: an opaque pass has nothing behind to add to. */
+const COMPOSING: ReadonlySet<unknown> = new Set([
+  'additive',
+  'subtractive',
+  'multiply',
+  'alphaHoldout',
+])
+
+/** `materialBlending.ts`, `surface.ts`: what the engine draws in its transparent pass. */
+function blended(mesh: ActorOf<'mesh'>): boolean {
+  const { material } = mesh
+  return (
+    kindOf(material) === 'shadow' ||
+    (material.opacity ?? 1) < 1 ||
+    transmissive(mesh) ||
+    COMPOSING.has(blendingOf(mesh))
+  )
+}
+const transmissive = ({ material }: ActorOf<'mesh'>) =>
+  kindOf(material) === 'physical' && (material.transmission ?? 0) > 0
+
+/** Worn from a file, the mesh's own material and its engine fields wait underneath. */
+const OWN_MATERIAL: Condition = actor => actor.kind === 'mesh' && !actor.materialFile
+const drawnSurface: Condition = actor =>
+  actor.kind === 'mesh' && kindOf(actor.material) !== 'shadow'
+const ownSurface = both(OWN_MATERIAL, drawnSurface)
+const objectRow = (field: string): NeededName => ({ field, scope: 'objects.object' })
+const materialRow = (field: string): NeededName => ({ field, scope: 'objects.material' })
+const SEE_THROUGH: Requirement = {
+  holds: actor => {
+    const mesh = meshOf(actor)
+    return mesh !== null && blended(mesh)
+  },
+  need: { say: 'seeThrough' },
+}
+const OPAQUE: Requirement = {
+  holds: actor => {
+    const mesh = meshOf(actor)
+    return mesh !== null && !blended(mesh)
+  },
+  need: { say: 'opaqueSurface' },
+}
+const NO_TRANSMISSION: Requirement = {
+  holds: actor => {
+    const mesh = meshOf(actor)
+    return mesh !== null && !transmissive(mesh)
+  },
+  need: { turn: 'zero', names: [{ key: 'inspector.fields.transmission' }] },
+}
+const NO_WIREFRAME: Requirement = {
+  holds: actor => !meshOf(actor)?.material.wireframe,
+  need: needOff('inspector.fields.wireframe'),
+}
+/** `blendLightSource.ts`: a basic surface is lit by nothing, whatever the mode. */
+const unlit = ({ material }: ActorOf<'mesh'>) => !kindReads(kindOf(material)).lit
+/** Whether a light can reach the pixel of this surface at all: a transmissive one always does. */
+const litSurface: Condition = actor => {
+  const mesh = meshOf(actor)
+  return mesh !== null && (transmissive(mesh) || !unlit(mesh))
+}
+const FORWARD: Requirement = {
+  holds: actor => {
+    const mesh = meshOf(actor)
+    return (
+      mesh !== null &&
+      (transmissive(mesh) || mesh.engine?.material?.translucencyLighting === 'forward')
+    )
+  },
+  need: { turn: 'set', names: [materialRow('translucencyLighting')], to: 'forward' },
+}
+/** `blendLightSource.ts`: what each light is evaluated for at the pixel, not read from a volume. */
+const LIT_AT_PIXEL = [SEE_THROUGH, FORWARD]
+/** `blendLightSource.ts:37-40`: the modes choose nothing for a surface that no light reaches. */
+const lightingChosen: Condition = actor => {
+  const mesh = meshOf(actor)
+  return mesh !== null && !unlit(mesh) && kindOf(mesh.material) !== 'shadow'
+}
+const CASTING_MESH: Requirement = {
+  holds: actor => actor.kind === 'mesh' && actor.castShadow,
+  need: needOn('inspector.castShadow'),
+}
+/** `objectShadowFeed.ts:108`: an object's volume shadow, off in a default project. */
+const VOLUME_SHADOWS = [settingOff('shadowVirtualEnable'), settingOn('translucentObjectShadows')]
+/** `objectShadowFeed.ts:141`, `objectShadowDraw.ts`: what the material's volume shadow rows act on. */
+const VOLUME_SHADOW: Requirement[] = [
+  ...VOLUME_SHADOWS,
+  SEE_THROUGH,
+  CASTING_MESH,
+  {
+    holds: actor => meshOf(actor)?.engine?.object?.castVolumetricTranslucentShadow === true,
+    need: { turn: 'on', names: [objectRow('castVolumetricTranslucentShadow')] },
+  },
+]
+/** A pane's shadow follows its opacity alone (`objectShadowDraw.ts`, `writeShadowLaw`). */
+const NOT_PANE: Requirement = {
+  holds: actor => {
+    const mesh = meshOf(actor)
+    return (
+      !mesh || !(mesh.engine?.material?.transparentShadow === true && blendingOf(mesh) === 'normal')
+    )
+  },
+  need: { turn: 'off', names: [materialRow('transparentShadow')] },
+}
+const SELF_SHADOW: Requirement[] = [
+  ...VOLUME_SHADOW,
+  NO_TRANSMISSION,
+  {
+    holds: actor => meshOf(actor)?.engine?.material?.translucencyLighting !== 'forward',
+    need: { turn: 'change', names: [materialRow('translucencyLighting')] },
+  },
+]
+
+/** `transparentShadow.ts:63-68`: a see-through surface with its shadow as dark as it is opaque. */
+const CASTS_BY_OPACITY: Requirement[] = [
+  CASTING_MESH,
+  {
+    holds: actor => {
+      const mesh = meshOf(actor)
+      return mesh !== null && (mesh.material.opacity ?? 1) < 1
+    },
+    need: { turn: 'lower', names: [{ key: 'inspector.fields.opacity' }], past: 1 },
+  },
+  {
+    holds: actor => {
+      const mesh = meshOf(actor)
+      return mesh !== null && blendingOf(mesh) === 'normal'
+    },
+    need: { turn: 'set', names: [materialRow('blending')], to: 'normal' },
+  },
+  NO_TRANSMISSION,
+]
+
+/** `shadeWgsl.ts:265`: it raises a roughness, on a surface whose kind has a highlight to show. */
+const highlighted: Condition = actor => {
+  const mesh = meshOf(actor)
+  if (!mesh) return false
+  const kind = kindOf(mesh.material)
+  return kind !== 'basic' && kind !== 'lambert'
+}
+const HAS_ROUGHNESS: Requirement = {
+  holds: actor => {
+    const material = meshOf(actor)?.material
+    if (!material) return false
+    return (
+      !kindReads(kindOf(material)).metalRough ||
+      (material.roughness ?? 1) < 1 ||
+      Boolean(material.roughnessMap) ||
+      (material.clearcoat ?? 0) > 0
+    )
+  },
+  need: { turn: 'lower', names: [{ key: 'inspector.fields.roughness' }], past: 1 },
+}
+
+/** The faces a mesh draws: its engine field, else what its shape and its shading model ask. */
+function drawsBothSides(mesh: ActorOf<'mesh'>): boolean {
+  const side = mesh.engine?.material?.side
+  if (typeof side === 'string') return side === 'double'
+  return mesh.shape === 'plane' || shadingReads(mesh.material.shadingModel).twoSided
+}
+const BOTH_SIDES: Requirement = {
+  holds: actor => {
+    const mesh = meshOf(actor)
+    return mesh !== null && drawsBothSides(mesh)
+  },
+  need: { turn: 'set', names: [materialRow('side')], to: 'double' },
+}
+/** `statics.ts`, `surface.ts:81`, `plan.ts:57`: a plane's triangles all face one way. */
+const closedShape: Condition = actor => meshOf(actor)?.shape !== 'plane'
+
+const hasBody: Condition = actor => actor.kind === 'mesh' && actor.physics !== 'none'
+const dynamicBody: Condition = actor => actor.kind === 'mesh' && actor.physics === 'dynamic'
+const NOT_SENSOR: Requirement = {
+  holds: actor => meshOf(actor)?.engine?.physics?.sensor !== true,
+  need: { turn: 'off', names: [{ field: 'sensor', scope: 'objects.body' }] },
+}
+
+/** Each target's rules, in the order each place draws them. */
+const RULES: Record<EngineTarget, readonly Rule[]> = {
+  light: [
+    // Light: after Intensity, Light Color, Attenuation Radius and the cone, which the light
+    // section models.
+    { place: 'light', fields: ['intensityUnits'], when: LOCAL, needs: [HAS_UNIT] },
+    { place: 'light', fields: ['groundColor'], when: lightIs('hemisphere') },
+    { place: 'light', fields: ['width', 'height'], when: lightIs('rectArea') },
+    { place: 'light', fields: ['angularRadius'], when: SUN },
+    { place: 'light', fields: ['useTemperature'], when: LAMP },
+    {
+      place: 'light',
+      fields: ['temperatureKelvin'],
+      when: LAMP,
+      needs: [lightOn('useTemperature')],
+    },
+    { place: 'lightSource', fields: ['radius', 'tubeLength', 'softRadius'], when: BULB },
+    { place: 'lightSource', fields: ['inverseSquared'], when: BULB },
+    {
+      place: 'lightSource',
+      fields: ['radialExponent'],
+      when: BULB,
+      needs: [lightOff('inverseSquared', true)],
+    },
+    { place: 'lightAdvanced', fields: ['indirectLightingIntensity', 'fogScattering'], when: LAMP },
+    { place: 'lightAdvanced', fields: ['specularShare', 'diffuseShare'], when: LAMP },
+    { place: 'lightAdvanced', fields: ['softAngle'], when: SUN },
+    { place: 'lightAdvanced', fields: ['inverseExposureBlend'], when: LOCAL },
+    { place: 'lightAdvanced', fields: ['mobility'], when: LAMP },
+    // `fields.ts:335`: a light through skin has to move and to cast.
+    {
+      place: 'lightAdvanced',
+      fields: ['transmission'],
+      when: LAMP,
+      needs: [
+        CAST,
+        {
+          holds: actor => lightField(actor, 'mobility', '') === 'movable',
+          need: { turn: 'set', names: [lightRow('mobility')], to: 'movable' },
+        },
+      ],
+    },
+    { place: 'lightAdvanced', fields: ['forwardShadingPriority'], when: SUN },
+    // A lamp's shadow in the fog needs a shadow; a sun's also gates the clouds' shade.
+    {
+      place: 'lightAdvanced',
+      fields: ['shadowsFog'],
+      when: LAMP,
+      needs: [{ ...CAST, holds: (actor, world) => SUN(actor) || CAST.holds(actor, world) }],
+    },
+    {
+      place: 'lightFunction',
+      fields: ['lightFunctionFadeDistance', 'lightFunctionDisabledBrightness'],
+      when: LAMP,
+      needs: [FUNCTIONED],
+    },
+    {
+      place: 'lightFunction',
+      fields: ['lightFunctionConeAngle'],
+      when: lightIs('rectArea'),
+      needs: [FUNCTIONED],
+    },
+    { place: 'shadows', fields: ['shadowResolutionScale'], when: LOCAL, needs: [CAST] },
+    { place: 'shadows', fields: ['castTranslucentShadows'], when: LAMP, needs: [CAST] },
+    { place: 'contactShadow', fields: ['contactShadowLength'], when: LAMP, needs: [CAST] },
+    {
+      place: 'contactShadow',
+      fields: ['contactShadowLengthInWorldSpace'],
+      when: LAMP,
+      needs: [
+        CAST,
+        {
+          holds: actor => lightField(actor, 'contactShadowLength', 0) !== 0,
+          need: { turn: 'raise', names: [lightRow('contactShadowLength')], past: 0 },
+        },
+      ],
+    },
+    {
+      place: 'contactShadow',
+      fields: ['contactShadowCastingIntensity', 'contactShadowNonCastingIntensity'],
+      when: LAMP,
+    },
+    { place: 'rayTracedShadow', fields: ['castRayTracedShadow'], when: LAMP, needs: [CAST] },
+    {
+      place: 'rayTracedShadow',
+      fields: ['rayTracedShadowSamplesPerPixel'],
+      when: LAMP,
+      needs: [
+        CAST,
+        {
+          holds: actor => lightField(actor, 'castRayTracedShadow', '') !== 'disabled',
+          need: { turn: 'away', names: [lightRow('castRayTracedShadow')], from: 'disabled' },
+        },
+      ],
+    },
+    {
+      place: 'lightShafts',
+      fields: ['shaftOcclusion'],
+      when: SUN,
+      needs: [skyHolds('atmosphere', 'heightFog')],
+    },
+    {
+      place: 'lightShafts',
+      fields: ['shaftOcclusionDarkness'],
+      when: SUN,
+      needs: [lightOn('shaftOcclusion')],
+    },
+    // Read by the bloom too, so it goes with both of them, not with its namesake.
+    {
+      place: 'lightShafts',
+      fields: ['shaftOcclusionDepthRange'],
+      when: SUN,
+      needs: [
+        {
+          holds: (actor, world) =>
+            lightOn('shaftOcclusion').holds(actor, world) ||
+            lightOn('shaftBloom').holds(actor, world),
+          need: { turn: 'on', names: [lightRow('shaftOcclusion'), lightRow('shaftBloom')] },
+        },
+      ],
+    },
+    // `lightShafts/frame.ts:103`: drawn for a directional light alone.
+    { place: 'lightShafts', fields: ['shaftBloom'], when: SUN },
+    {
+      place: 'lightShafts',
+      fields: [
+        'shaftBloomScale',
+        'shaftBloomThreshold',
+        'shaftBloomMaxBrightness',
+        'shaftBloomTint',
+      ],
+      when: SUN,
+      needs: [lightOn('shaftBloom')],
+    },
+    { place: 'atmosphereAndCloud', fields: ['atmosphereSun'], when: SUN },
+    { place: 'atmosphereAndCloud', fields: ['atmosphereSunIndex'], when: SUN, needs: [SKY_SUN] },
+    {
+      place: 'atmosphereAndCloud',
+      fields: ['sunDiskTint', 'transmittancePerPixel'],
+      when: SUN,
+      needs: SUN_IN_AIR,
+    },
+    {
+      place: 'atmosphereAndCloud',
+      fields: ['shadowsAir'],
+      when: SUN,
+      needs: [...SUN_IN_AIR, CAST],
+    },
+    { place: 'cloudShadow', fields: ['castCloudShadows'], when: SUN, needs: CLOUD_SHADOW_MAP },
+    { place: 'cloudShadow', fields: ['cloudShadowStrength'], when: SUN, needs: CLOUD_SHADOW },
+    {
+      place: 'cloudShadow',
+      fields: [
+        'cloudShadowOnSurfaceStrength',
+        'cloudShadowOnAtmosphereStrength',
+        'cloudShadowExtentKm',
+        'cloudShadowResolutionScale',
+        'cloudShadowRaySamplesScale',
+        'cloudShadowDepthBiasKm',
+      ],
+      when: SUN,
+      needs: CLOUD_SHADOW_TUNED,
+    },
+    {
+      place: 'cloudShadow',
+      fields: ['shadowsClouds'],
+      when: SUN,
+      needs: [
+        ...SUN_IN_CLOUDS,
+        CAST,
+        {
+          holds: actor => lightField(actor, 'atmosphereSunIndex', 0) !== 1,
+          need: { turn: 'lower', names: [lightRow('atmosphereSunIndex')], past: 1 },
+        },
+      ],
+    },
+    // `cloudShadow.ts:43`: the sun's light inside the clouds, whether or not they cast.
+    {
+      place: 'cloudShadow',
+      fields: ['cloudScatteredLuminanceScale'],
+      when: SUN,
+      needs: SUN_IN_CLOUDS,
+    },
+    {
+      place: 'distanceFieldShadows',
+      fields: ['distanceFieldShadows'],
+      when: SUN,
+      needs: [CLASSIC_MAPS],
+    },
+    {
+      place: 'distanceFieldShadows',
+      fields: [
+        'distanceFieldShadowDistance',
+        'distanceFieldShadowTraceDistance',
+        'distanceFieldShadowRayStartOffsetDepthScale',
+      ],
+      when: SUN,
+      needs: [CLASSIC_MAPS, lightOn('distanceFieldShadows', true)],
+    },
+    { place: 'hairShadow', fields: ['castHairDeepShadow'], when: LAMP, needs: [HAIR, CAST] },
+    {
+      place: 'hairShadow',
+      fields: ['hairDeepShadowLayerDistribution'],
+      when: LAMP,
+      needs: [HAIR, CAST, lightOn('castHairDeepShadow')],
+    },
+    { place: 'performance', fields: ['maxDrawDistance'], when: LOCAL },
+  ],
+  object: [
+    // Lighting, listed under Cast Shadow — which the studio's section models.
+    {
+      place: 'shadows',
+      fields: ['castContactShadow'],
+      // `contactSceneWgsl.ts`: the ray marches the opaque depth, which a blended surface is not in.
+      needs: [OPAQUE, settingLeftOn('contactShadows')],
+    },
+    {
+      place: 'shadows',
+      fields: ['castHiddenShadow'],
+      // `placement/hidden.ts`: only for what is hidden, by itself or by a parent.
+      needs: [
+        CASTING_MESH,
+        {
+          holds: actor => !actor.visible || actor.parentId !== null,
+          need: { say: 'hiddenActor' },
+        },
+      ],
+    },
+    {
+      place: 'shadows',
+      fields: ['castVolumetricTranslucentShadow'],
+      when: OWN_MATERIAL,
+      needs: [...VOLUME_SHADOWS, SEE_THROUGH, CASTING_MESH],
+    },
+    // `collect.ts:140`: every shape here is made at run time, out of the fields until asked.
+    {
+      place: 'shadows',
+      fields: ['affectDistanceFieldLighting'],
+      needs: [CASTING_MESH, settingOn('runtimeMeshDistanceFields')],
+    },
+    // `blend/prepare.ts:47`, read for blended items; a worn file blends by its own mode.
+    {
+      place: 'rendering',
+      fields: ['renderOrder'],
+      needs: [
+        {
+          holds: actor => {
+            const mesh = meshOf(actor)
+            return mesh !== null && (Boolean(mesh.materialFile) || blended(mesh))
+          },
+          need: { say: 'seeThrough' },
+        },
+      ],
+    },
+    {
+      place: 'rendering',
+      fields: ['renderCustomDepth'],
+      needs: [
+        {
+          holds: (_, world) => world.setting('customDepth') !== 0,
+          need: { turn: 'change', names: [{ setting: 'customDepth' }] },
+        },
+      ],
+    },
+    {
+      place: 'rendering',
+      fields: ['customDepthStencilValue'],
+      // `customDepthOptions.ts:38`: only mode 3 writes the stencil.
+      needs: [
+        {
+          holds: (_, world) => world.setting('customDepth') === 3,
+          need: { turn: 'set', names: [{ setting: 'customDepth' }], to: 3 },
+        },
+        {
+          holds: actor => meshOf(actor)?.engine?.object?.renderCustomDepth === true,
+          need: { turn: 'on', names: [objectRow('renderCustomDepth')] },
+        },
+      ],
+    },
+    {
+      place: 'rendering',
+      fields: ['holdout'],
+      needs: [settingOn('propagateAlpha'), settingOn('primitiveAlphaHoldout')],
+    },
+    // `mobilityState.ts:102`: a shadow cache's word; a mesh without a shadow is in no cache.
+    { place: 'rendering', fields: ['mobility'], needs: [CASTING_MESH] },
+  ],
+  material: [
+    // `plan.ts:41`: a transmissive surface takes no other blending; the frame would refuse it.
+    {
+      place: 'materialOverrides',
+      fields: ['blending'],
+      when: ownSurface,
+      needs: [
+        {
+          holds: actor => {
+            const mesh = meshOf(actor)
+            return mesh !== null && (!transmissive(mesh) || blendingOf(mesh) !== 'normal')
+          },
+          need: NO_TRANSMISSION.need,
+        },
+      ],
+    },
+    // `pageWgsl.ts:184`: an alpha of 1 is never cut; `materialRecord.ts:72`: blended, it is not read.
+    {
+      place: 'materialOverrides',
+      fields: ['alphaTest'],
+      when: ownSurface,
+      needs: [
+        OPAQUE,
+        {
+          holds: actor => Boolean(meshOf(actor)?.material.map),
+          need: { say: 'colorImage' },
+        },
+      ],
+    },
+    // `drawn.ts:72`: a wireframe is drawn from both sides.
+    { place: 'materialOverrides', fields: ['side'], when: ownSurface, needs: [NO_WIREFRAME] },
+    {
+      place: 'materialOverrides',
+      fields: ['transparentShadow'],
+      when: OWN_MATERIAL,
+      needs: CASTS_BY_OPACITY,
+    },
+    { place: 'materialOverrides', fields: ['sky'], when: OWN_MATERIAL },
+    {
+      place: 'materialOverrides',
+      fields: ['normalCurvatureToRoughness'],
+      when: both(ownSurface, highlighted),
+      needs: [HAS_ROUGHNESS],
+    },
+    {
+      place: 'translucency',
+      fields: ['translucencyLighting'],
+      when: both(OWN_MATERIAL, lightingChosen),
+      needs: [SEE_THROUGH, NO_TRANSMISSION],
+    },
+    {
+      place: 'translucency',
+      fields: ['contactShadows'],
+      when: both(OWN_MATERIAL, litSurface),
+      needs: LIT_AT_PIXEL,
+    },
+    {
+      place: 'translucency',
+      fields: ['twoSidedPasses'],
+      when: both(OWN_MATERIAL, closedShape),
+      needs: [SEE_THROUGH, BOTH_SIDES, NO_WIREFRAME],
+    },
+    {
+      place: 'translucency',
+      fields: ['translucencyPass'],
+      when: OWN_MATERIAL,
+      needs: [SEE_THROUGH],
+    },
+    // `fogCompose.ts:110`: no fog or haze to work out for each pixel.
+    {
+      place: 'translucency',
+      fields: ['computeFogPerPixel'],
+      when: OWN_MATERIAL,
+      needs: [SEE_THROUGH, skyHolds('atmosphere', 'heightFog')],
+    },
+    {
+      place: 'translucency',
+      fields: ['cloudFog'],
+      when: OWN_MATERIAL,
+      needs: [SEE_THROUGH, ...CLOUDS, settingLeftOn('cloudRenderTarget')],
+    },
+    // `shadowWgsl.ts:76`: the project's switch already lets every local light's shadow through.
+    {
+      place: 'translucency',
+      fields: ['translucentLocalLightShadow'],
+      when: both(OWN_MATERIAL, litSurface),
+      needs: [
+        ...LIT_AT_PIXEL,
+        {
+          holds: (_, world) => world.setting('shadowTranslucentLocalLights') !== true,
+          need: { turn: 'off', names: [{ setting: 'shadowTranslucentLocalLights' }] },
+        },
+      ],
+    },
+    // `shadowWgsl.ts:80,112`: nothing read without the shadow, nothing to choose once all trace.
+    {
+      place: 'translucency',
+      fields: ['translucentLocalLightShadowQuality'],
+      when: both(OWN_MATERIAL, litSurface),
+      needs: [
+        ...LIT_AT_PIXEL,
+        {
+          holds: (actor, world) =>
+            meshOf(actor)?.engine?.material?.translucentLocalLightShadow === true ||
+            world.setting('shadowTranslucentLocalLights') === true,
+          need: {
+            turn: 'on',
+            names: [
+              materialRow('translucentLocalLightShadow'),
+              { setting: 'shadowTranslucentLocalLights' },
+            ],
+          },
+        },
+        settingLeftOn('shadowVirtualEnable'),
+        {
+          holds: (_, world) => !(Number(world.setting('shadowTranslucentQuality')) > 0),
+          need: { turn: 'zero', names: [{ setting: 'shadowTranslucentQuality' }] },
+        },
+      ],
+    },
+    // `pipelines.ts:171`, `surfaceRecord.ts:240`: read for a see-through surface alone.
+    {
+      place: 'translucency',
+      fields: ['translucentDirectionalLightShadowQuality'],
+      when: both(OWN_MATERIAL, litSurface),
+      needs: [SEE_THROUGH],
+    },
+    {
+      place: 'translucencySelfShadowing',
+      fields: ['translucentShadowDensityScale', 'translucentShadowStartOffset'],
+      when: OWN_MATERIAL,
+      needs: [...VOLUME_SHADOW, NOT_PANE],
+    },
+    {
+      place: 'translucencySelfShadowing',
+      fields: ['translucentSelfShadowDensityScale', 'translucentSelfShadowSecondOpacity'],
+      when: both(OWN_MATERIAL, lightingChosen),
+      needs: [...SELF_SHADOW, NOT_PANE],
+    },
+    {
+      place: 'translucencySelfShadowing',
+      fields: ['translucentSelfShadowSecondDensityScale'],
+      when: both(OWN_MATERIAL, lightingChosen),
+      needs: [
+        ...SELF_SHADOW,
+        NOT_PANE,
+        {
+          holds: actor =>
+            Number(meshOf(actor)?.engine?.material?.translucentSelfShadowSecondOpacity ?? 0) > 0,
+          need: {
+            turn: 'raise',
+            names: [materialRow('translucentSelfShadowSecondOpacity')],
+            past: 0,
+          },
+        },
+      ],
+    },
+    // `readWgsl.ts:111`, `fragmentWgsl.ts:107`: a subsurface surface's light seen through it.
+    {
+      place: 'translucencySelfShadowing',
+      fields: ['translucentBackscatteringExponent'],
+      when: both(
+        OWN_MATERIAL,
+        lightingChosen,
+        actor => meshOf(actor)?.material.shadingModel === 'subsurface',
+      ),
+      needs: [
+        ...SELF_SHADOW,
+        {
+          holds: actor =>
+            (meshOf(actor)?.material.subsurfaceColor ?? '#000000').toLowerCase() !== '#000000',
+          need: { say: 'subsurfaceColor' },
+        },
+      ],
+    },
+    // The physical material: what a body wearing it is made of.
+    { place: 'physics', fields: ['physics'], when: hasBody },
+    // `commands.cpp:51`: worked out for a dynamic body that names no mass. Left out, not greyed,
+    // once one is named: the mass row resets to a number, never back to none.
+    {
+      place: 'physics',
+      fields: ['density'],
+      when: both(dynamicBody, actor => meshOf(actor)?.mass === undefined),
+    },
+  ],
+  physics: [
+    // Jolt: gravity and continuous detection act on what the simulation moves.
+    { place: 'physics', fields: ['gravityScale'], when: dynamicBody },
+    { place: 'physics', fields: ['friction', 'restitution'], needs: [NOT_SENSOR] },
+    // `collisionChannels.ts:316`: on a body that stays put, moving ones would pass through it.
+    { place: 'physics', fields: ['decorative'], when: dynamicBody },
+    { place: 'collision', fields: ['sensor'] },
+    { place: 'collision', fields: ['ccd'], when: dynamicBody, needs: [NOT_SENSOR] },
+  ],
+}
+
+/**
+ * Fields never drawn: the ones the editor models on the actor (its own rows say them), the
+ * bookkeeping of the engine's objects, and those that need what the editor cannot give yet — a
+ * material graph (world position offset, displacement, the opacity mask), capsule shadows, a
+ * view owner, vertex colours (the Details audit in `docs/fr/`). And those no pixel reads, whatever
+ * the state: a row that can change nothing is no help (`docs/fr/ecarts-moteur.md`).
+ */
+const HIDDEN: Record<EngineTarget, ReadonlySet<string>> = {
+  light: new Set([
+    // `sunCascades.ts`: the near levels are one clipmap, so the layout shapes an edge nothing reads.
+    'shadowDistance',
+    'shadowCascades',
+    'shadowCascadeExponent',
+    'shadowCascadeTransition',
+    'farShadowCascades',
+    'farShadowDistance',
+    'color',
+    'intensity',
+    'distance',
+    'innerConeAngle',
+    'outerConeAngle',
+    'castShadow',
+    'visible',
+    // Declared, never recorded: the lamp's fall-off is `inverseSquared` and `radialExponent`.
+    'decay',
+    'needsUpdate',
+    'type',
+    'name',
+    'renderOrder',
+    'castsShadowMaps',
+    'farField',
+    'evaluateWorldPositionOffset',
+    'worldPositionOffsetDisableDistance',
+    'worldPositionOffsetWritesVelocity',
+    'shadowCacheInvalidation',
+    'firstPerson',
+    'firstPersonWorldSpaceRepresentation',
+    'castHiddenShadow',
+    'holdout',
+    'castContactShadow',
+    'affectDistanceFieldLighting',
+    'castCapsuleDirectShadow',
+    'castVolumetricTranslucentShadow',
+    'castCapsuleIndirectShadow',
+    'capsuleIndirectShadowMinVisibility',
+    'ownerNoSee',
+    'onlyOwnerSee',
+    'renderCustomDepth',
+    'customDepthStencilValue',
+    'matrixAutoUpdate',
+    'matrixWorldNeedsUpdate',
+  ]),
+  object: new Set([
+    // `castingMark.ts:87`: on a mesh of one primitive, what Cast Shadow already says.
+    'castsShadowMaps',
+    // `object3d.ts:101`: « it changes nothing of the image drawn ».
+    'farField',
+    'type',
+    'name',
+    'visible',
+    'castShadow',
+    'matrixAutoUpdate',
+    'matrixWorldNeedsUpdate',
+    'evaluateWorldPositionOffset',
+    'worldPositionOffsetDisableDistance',
+    'worldPositionOffsetWritesVelocity',
+    'shadowCacheInvalidation',
+    'castCapsuleDirectShadow',
+    'castCapsuleIndirectShadow',
+    'capsuleIndirectShadowMinVisibility',
+    'firstPerson',
+    'firstPersonWorldSpaceRepresentation',
+    'ownerNoSee',
+    'onlyOwnerSee',
+  ]),
+  material: new Set([
+    // `surfaceRecord.ts:289`: written to the surface, and no pass reads them.
+    'depthTest',
+    'depthWrite',
+    'color',
+    // The Material section models it, with the shading models that read it.
+    'subsurfaceColor',
+    'emissive',
+    'emissiveIntensity',
+    'metalness',
+    'roughness',
+    'opacity',
+    'transparent',
+    'vertexColors',
+    'allowNegativeEmissive',
+    'opacityMaskClipValue',
+    'ditherOpacityMask',
+    'maxWorldPositionOffset',
+    'alwaysEvaluateWorldPositionOffset',
+    'displacementMagnitude',
+    'displacementCenter',
+    'displacementFadeStart',
+    'displacementFadeEnd',
+    // The body's own friction and restitution win over the matter's (Physics section).
+    'friction',
+    'restitution',
+    'version',
+    'needsUpdate',
+    'domain',
+  ]),
+  physics: new Set(['type', 'mass']),
+}
+
+/** The engine classes an actor has fields of. */
+export function targetsOf(actor: Actor): EngineTarget[] {
+  if (actor.kind === 'mesh')
+    return actor.physics === 'none' ? ['object', 'material'] : ['object', 'material', 'physics']
+  if (actor.kind === 'light') return ['light']
+  return []
+}
+
+export type PlacedFields = {
+  target: EngineTarget
+  fields: Record<string, FieldSchema>
+  /** The rows that wait on something the person can turn on, each with what it waits on. */
+  blocked?: Readonly<Record<string, Need>>
+}
+
+/**
+ * The groups answered for one schema, by the field names they hold and what those wait on: the same
+ * rows give the same objects, so the memoised forms they feed keep their drawing while an actor is
+ * edited.
+ */
+const answered = new WeakMap<EngineSchema, Map<string, PlacedFields[]>>()
+
+function heldGroups(
+  schema: EngineSchema,
+  named: {
+    target: EngineTarget
+    names: readonly string[]
+    blocked?: Readonly<Record<string, Need>>
+  }[],
+  build: () => PlacedFields[],
+): PlacedFields[] {
+  const key = JSON.stringify(named)
+  return kept(
+    cachedOn(answered, schema, () => new Map()),
+    key,
+    build,
+  )
+}
+
+/** The engine rows `place` draws for `actor`, by target, in `RULES`' order. */
+export function placedFields(
+  schema: EngineSchema,
+  actor: Actor,
+  place: Place,
+  world: WorldFacts = worldFacts(schema),
+): PlacedFields[] {
+  const named = targetsOf(actor).flatMap(target => {
+    const known = schema.objects[CLASS_OF[target]]
+    const rules = RULES[target].filter(
+      rule => rule.place === place && (rule.when?.(actor, world) ?? true),
+    )
+    const names = rules.flatMap(rule => rule.fields).filter(name => name in known)
+    const blocked = Object.fromEntries(
+      rules.flatMap(rule => {
+        const need = rule.needs?.find(one => !one.holds(actor, world))?.need
+        return need ? rule.fields.filter(name => name in known).map(name => [name, need]) : []
+      }),
+    )
+    return names.length
+      ? [{ target, names, ...(Object.keys(blocked).length ? { blocked } : undefined) }]
+      : []
+  })
+  return heldGroups(schema, named, () =>
+    named.map(({ target, names, blocked }) => {
+      const known = schema.objects[CLASS_OF[target]]
+      return {
+        target,
+        fields: boundedFields(
+          `objects.${CLASS_OF[target]}`,
+          Object.fromEntries(names.map(name => [name, known[name]])),
+        ),
+        ...(blocked ? { blocked } : undefined),
+      }
+    }),
+  )
+}
+
+/** The engine fields of `actor` no place takes and none hides: Engine (advanced) draws them. */
+export function unplacedFields(schema: EngineSchema, actor: Actor): PlacedFields[] {
+  const targets = targetsOf(actor)
+  // Read off the schema and the targets alone: keyed by the targets, under a name no field takes.
+  const named = targets.map(target => ({ target, names: ['(unplaced)'] }))
+  return heldGroups(schema, named, () =>
+    targets.flatMap(target => {
+      const placed = new Set(RULES[target].flatMap(rule => rule.fields))
+      const rest = Object.entries(schema.objects[CLASS_OF[target]]).filter(
+        ([name]) => !placed.has(name) && !HIDDEN[target].has(name),
+      )
+      return rest.length ? [{ target, fields: Object.fromEntries(rest) }] : []
+    }),
+  )
+}
+
+/** Every field a rule places, by target: what a test holds against the schema. */
+export const placedNames = (target: EngineTarget) => RULES[target].flatMap(rule => rule.fields)
+export const hiddenNames = (target: EngineTarget) => [...HIDDEN[target]]

@@ -1,0 +1,29 @@
+{
+  "audio": {
+    "fileRole": "Il suono del progetto in modifica: nulla viene scritto prima di «Applica»",
+    "unreadable": "Non è stato possibile decodificare questo file.",
+    "copyName": "{{name}} (modificato)",
+    "selection": "Selezione {{from}} – {{to}}",
+    "noSelection": "Trascina sulla forma d’onda per selezionare",
+    "savedBeside": "{{source}} non può essere riscritto: le sue modifiche sono salvate in {{path}}. Ciò che riproduce {{source}}, incluso il gioco esportato, riproduce sempre l’originale."
+  },
+  "audioTools": {
+    "crop": "Ritaglia",
+    "cropHint": "Riporta il suono alla selezione",
+    "fadeIn": "Dissolvenza in entrata",
+    "fadeInHint": "Sale dal silenzio lungo la selezione",
+    "fadeOut": "Dissolvenza in uscita",
+    "fadeOutHint": "Scende verso il silenzio lungo la selezione",
+    "normalize": "Normalizza",
+    "normalizeHint": "Riporta il livello a −14 LUFS",
+    "trimSilence": "Rifila i silenzi",
+    "trimSilenceHint": "Stringe il suono su ciò che non è silenzio",
+    "compare": "A/B",
+    "compareHint": "Fa sentire la sorgente, senza annullare nulla",
+    "apply": "Applica",
+    "applyHint": "Sovrascrive il file del suono con il suono modificato; i ritocchi e la loro cronologia vengono cancellati, e non si può annullare",
+    "applyCompressedHint": "Un file compresso (MP3, OGG, M4A, FLAC) non può essere riscritto: usa «Salva come nuovo»",
+    "saveAs": "Salva come nuovo",
+    "saveAsHint": "Scrive una copia nella cartella dei suoni, senza toccare la sorgente"
+  }
+}

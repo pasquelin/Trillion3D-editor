@@ -1,0 +1,10 @@
+{
+  "imageView": {
+    "zoom": "{{value}} — kích thước thực",
+    "zoomIn": "Thu phóng vào",
+    "zoomOut": "Thu phóng ra",
+    "fit": "Phù hợp",
+    "fitHint": "Phù hợp hình ảnh với cửa sổ",
+    "actualHint": "Kích thước thực — một pixel hình ảnh mỗi pixel màn hình"
+  }
+}

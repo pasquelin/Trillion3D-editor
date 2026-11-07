@@ -1,0 +1,52 @@
+{
+  "activity": {
+    "all": "Tất cả",
+    "allHint": "Bỏ bộ lọc này: nhật ký hiện lại mọi thứ",
+    "clearFilters": "Hiện tất cả",
+    "dismiss": "Ẩn",
+    "failures_one": "{{count, number}} lần thất bại",
+    "failures_many": "{{count, number}} lần thất bại",
+    "failures_other": "{{count, number}} lần thất bại",
+    "filterHint": "Chỉ hiện các mục thuộc loại này — có thể đánh dấu nhiều loại cùng lúc",
+    "filters": {
+      "levels": "Mức",
+      "topics": "Chủ đề",
+      "summary": "{{facet}}: {{choice}}",
+      "hint": "Chọn các giá trị cần giữ — không đánh dấu giá trị nào thì giữ tất cả"
+    },
+    "notPlacedFiles_one": "«{{names}}» chưa được đặt: bề mặt này không nhận loại tệp đó",
+    "notPlacedFiles_many": "«{{names}}» chưa được đặt: bề mặt này không nhận loại tệp đó",
+    "notPlacedFiles_other": "«{{names}}» chưa được đặt: bề mặt này không nhận loại tệp đó",
+    "levels": {
+      "info": "Thông tin",
+      "warn": "Cảnh báo",
+      "error": "Thất bại"
+    },
+    "noMatch": "Không có gì khớp với bộ lọc này.",
+    "none": "Không có gì để báo.",
+    "open": "Hiện nhật ký hoạt động",
+    "openHint": "Mở nhật ký hoạt động — và đánh dấu mọi thứ trong đó là đã đọc",
+    "topics": {
+      "generation": "Tạo sinh",
+      "import": "Nhập",
+      "library": "Thư viện",
+      "document": "Tài liệu",
+      "project": "Dự án",
+      "shell": "Giao diện",
+      "assistant": "Trợ lý",
+      "game": "Game"
+    },
+    "searchHint": "Chỉ hiện các dòng chứa văn bản này",
+    "clear": "Xóa nhật ký",
+    "clearHint": "Xóa mọi dòng khỏi Nhật ký đầu ra; các bộ lọc vẫn giữ nguyên",
+    "openPanel": "Mở Nhật ký đầu ra",
+    "openPanelHint": "Hiện nhật ký trong bảng của nó, nơi mỗi dòng đọc được đầy đủ và tìm kiếm được",
+    "dismissHint": "Gỡ thông báo này; dòng vẫn còn trong Nhật ký đầu ra",
+    "generated_one": "Đã tạo {{count, number}} tài nguyên",
+    "generated_many": "Đã tạo {{count, number}} tài nguyên",
+    "generated_other": "Đã tạo {{count, number}} tài nguyên",
+    "jobCancelled": "Đã hủy tạo sinh “{{name}}”",
+    "jobFailed": "Tạo sinh “{{name}}” thất bại",
+    "jobWaitsForProject": "“{{label}}” đã xong. Kết quả đang chờ trong dự án {{project}}: mở lại dự án trong vòng bảy ngày để lấy về."
+  }
+}

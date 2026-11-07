@@ -1,0 +1,109 @@
+{
+  "dataTable": {
+    "document": {
+      "hint": "A data table: named rows and typed columns, which scripts read with game.data. Pick a row to edit it in Details.",
+      "views": "Data table views",
+      "view": {
+        "table": "Table",
+        "json": "JSON"
+      },
+      "viewHint": {
+        "table": "The rows and their values, to read; a row is edited in Details",
+        "json": "The file as written, to edit as text"
+      },
+      "loading": "Reading the data table…",
+      "loadFailed": "This data table could not be read.",
+      "invalid": "This text is not a valid data table: it has not been taken into account yet.",
+      "writeFailed": "The data table could not be saved.",
+      "jsonLabel": "Data table text"
+    },
+    "bar": {
+      "add": "Add a row",
+      "addHint": "Adds a row at the end of the table, with each column’s default value",
+      "duplicate": "Duplicate the row",
+      "duplicateHint": "Adds a copy of the picked row, right after it",
+      "remove": "Remove the row",
+      "removeHint": "Takes the picked row out of the table",
+      "pickRowFirst": "Pick a row in the table first: this acts only on the picked row that is shown.",
+      "importCsv": "Import a CSV",
+      "importCsvHint": "Replaces the rows with those of a file whose first line holds the column names; they must be this table’s columns",
+      "exportCsv": "Export as CSV",
+      "exportCsvHint": "Downloads the rows as a file to open in a spreadsheet, unsaved changes included"
+    },
+    "menu": {
+      "duplicate": "Duplicate",
+      "duplicateHint": "Adds a copy of this row, right after it",
+      "moveUp": "Move the row up",
+      "moveUpHint": "Puts this row before the previous one: the order scripts read",
+      "moveDown": "Move the row down",
+      "moveDownHint": "Puts this row after the next one: the order scripts read",
+      "copy": "Copy",
+      "copyHint": "Keeps this row, to paste here or in another table",
+      "paste": "Paste",
+      "pasteHint": "Adds the copied row at the end, with the values this table can hold",
+      "remove": "Remove",
+      "removeHint": "Takes this row out of the table"
+    },
+    "table": {
+      "empty": "This table has no row yet.",
+      "noMatch": "No row matches this search.",
+      "nameHint": "Each row’s unique key: how a script finds a row"
+    },
+    "types": {
+      "text": "Text",
+      "number": "Number",
+      "boolean": "Yes or no",
+      "color": "Colour",
+      "asset": "Project file"
+    },
+    "typeHints": {
+      "text": "Words, of any length: a name, a description",
+      "number": "A quantity, with or without decimals: a price, hit points",
+      "boolean": "A box to tick, which a script reads as true or false: stackable, boss…",
+      "color": "A colour, which a script reads written #rrggbb",
+      "asset": "The path of a project file: a picture, a model, a sound…"
+    },
+    "row": {
+      "title": "Row",
+      "description": "The row picked in the table, as scripts read it.",
+      "nameHint": "This row’s key, unique in the table: a script finds it with row(this name). A name already taken is refused",
+      "valueHint": "What this row holds in this column; the button at the end of the line gives back the column’s default",
+      "assetValueHint": "The file this row holds in this column: pick it in the list, browse the project or drop it here. The button at the end of the line removes the file",
+      "none": "This table has no row yet."
+    },
+    "columns": {
+      "title": "Columns",
+      "description": "What each row holds. The first column, Name, is always there: it holds the rows’ keys.",
+      "add": "Add a column",
+      "addHint": "Adds a column of the chosen type: each row takes its default value",
+      "empty": "This table only has its Name column. Add one with +.",
+      "name": "Name",
+      "nameHint": "The word a script reads this column by; the rows keep their values when it changes, but a script reading the old word finds nothing",
+      "remove": "Remove the column",
+      "removeHint": "Takes this column and its value out of every row",
+      "type": "Type",
+      "typeHint": "What the column holds; when it changes, rows keep what converts and take the default value for the rest.",
+      "default": "Default",
+      "defaultHint": "The value a new row starts with, and the one the button at the end of the line gives back; changing it leaves the rows already there",
+      "accepts": "Accepted files",
+      "acceptsChoose": "Choose the kinds of file",
+      "acceptsHint": "Opens the list of the kinds of file this column can take",
+      "acceptsRowHint": "Ticked, this column takes files of this kind; with none ticked, it takes them all. A row holding a file of a kind unticked goes back to the default",
+      "acceptsAny": "Every file",
+      "stems": {
+        "text": "Text",
+        "number": "Number",
+        "boolean": "Boolean",
+        "color": "Colour",
+        "asset": "File"
+      }
+    },
+    "asset": {
+      "none": "No file",
+      "missing": "File not found",
+      "browse": "Browse",
+      "browseHint": "Opens the window showing the project files this column takes",
+      "clear": "Remove the file"
+    }
+  }
+}

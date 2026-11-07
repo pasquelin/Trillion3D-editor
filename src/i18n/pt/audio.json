@@ -1,0 +1,29 @@
+{
+  "audio": {
+    "fileRole": "O som do projeto que você edita: nada é gravado antes de “Aplicar”",
+    "unreadable": "Não foi possível decodificar este arquivo.",
+    "copyName": "{{name}} (editado)",
+    "selection": "Seleção {{from}} – {{to}}",
+    "noSelection": "Arraste sobre a forma de onda para selecionar",
+    "savedBeside": "{{source}} não pode ser regravado: suas edições foram salvas em {{path}}. Tudo o que reproduz {{source}}, incluindo o jogo exportado, continua reproduzindo o original."
+  },
+  "audioTools": {
+    "crop": "Cortar",
+    "cropHint": "Reduz o som à seleção",
+    "fadeIn": "Fade de entrada",
+    "fadeInHint": "Sobe a partir do silêncio ao longo da seleção",
+    "fadeOut": "Fade de saída",
+    "fadeOutHint": "Desce até o silêncio ao longo da seleção",
+    "normalize": "Normalizar",
+    "normalizeHint": "Leva o nível a −14 LUFS",
+    "trimSilence": "Aparar silêncios",
+    "trimSilenceHint": "Ajusta o som ao que não é silêncio",
+    "compare": "A/B",
+    "compareHint": "Ouve a fonte, sem desfazer nada",
+    "apply": "Aplicar",
+    "applyHint": "Escreve o som editado sobre o próprio arquivo; as edições e o histórico delas são apagados, e isso não pode ser desfeito",
+    "applyCompressedHint": "Um arquivo compactado (MP3, OGG, M4A, FLAC) não pode ser regravado: use “Salvar como novo”",
+    "saveAs": "Salvar como novo",
+    "saveAsHint": "Escreve uma cópia na pasta dos sons, sem alterar a fonte"
+  }
+}

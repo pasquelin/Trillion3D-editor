@@ -1,0 +1,109 @@
+{
+  "dataTable": {
+    "document": {
+      "hint": "Une table de données : des lignes nommées et des colonnes typées, que les scripts lisent avec game.data. Choisissez une ligne pour la modifier dans Détails.",
+      "views": "Vues de la table de données",
+      "view": {
+        "table": "Table",
+        "json": "JSON"
+      },
+      "viewHint": {
+        "table": "Les lignes et leurs valeurs, en lecture ; une ligne se modifie dans Détails",
+        "json": "Le fichier tel qu’il est écrit, à modifier comme un texte"
+      },
+      "loading": "Lecture de la table de données…",
+      "loadFailed": "Cette table de données n’a pas pu être lue.",
+      "invalid": "Ce texte n’est pas une table de données valide : il n’est pas encore pris en compte.",
+      "writeFailed": "La table de données n’a pas pu être enregistrée.",
+      "jsonLabel": "Texte de la table de données"
+    },
+    "bar": {
+      "add": "Ajouter une ligne",
+      "addHint": "Ajoute une ligne à la fin de la table, avec la valeur par défaut de chaque colonne",
+      "duplicate": "Dupliquer la ligne",
+      "duplicateHint": "Ajoute une copie de la ligne choisie, juste après elle",
+      "remove": "Supprimer la ligne",
+      "removeHint": "Retire la ligne choisie de la table",
+      "pickRowFirst": "Choisissez d’abord une ligne dans la table : celle-ci n’agit que sur la ligne choisie qui est affichée.",
+      "importCsv": "Importer un CSV",
+      "importCsvHint": "Remplace les lignes par celles d’un fichier dont la première ligne porte les noms des colonnes ; ce doivent être les colonnes de cette table",
+      "exportCsv": "Exporter en CSV",
+      "exportCsvHint": "Télécharge les lignes dans un fichier à ouvrir dans un tableur, modifications non enregistrées comprises"
+    },
+    "menu": {
+      "duplicate": "Dupliquer",
+      "duplicateHint": "Ajoute une copie de cette ligne, juste après elle",
+      "moveUp": "Monter la ligne",
+      "moveUpHint": "Fait passer cette ligne avant la précédente : c’est l’ordre que lisent les scripts",
+      "moveDown": "Descendre la ligne",
+      "moveDownHint": "Fait passer cette ligne après la suivante : c’est l’ordre que lisent les scripts",
+      "copy": "Copier",
+      "copyHint": "Garde cette ligne pour la coller ici ou dans une autre table",
+      "paste": "Coller",
+      "pasteHint": "Ajoute à la fin la ligne copiée, avec les valeurs que cette table peut recevoir",
+      "remove": "Supprimer",
+      "removeHint": "Retire cette ligne de la table"
+    },
+    "table": {
+      "empty": "Cette table n’a pas encore de ligne.",
+      "noMatch": "Aucune ligne ne correspond à cette recherche.",
+      "nameHint": "La clé de chaque ligne, unique : c’est par elle qu’un script trouve une ligne"
+    },
+    "types": {
+      "text": "Texte",
+      "number": "Nombre",
+      "boolean": "Oui ou non",
+      "color": "Couleur",
+      "asset": "Fichier du projet"
+    },
+    "typeHints": {
+      "text": "Des mots, de la longueur qu’on veut : un nom, une description",
+      "number": "Une quantité, avec ou sans décimales : un prix, des points de vie",
+      "boolean": "Une case à cocher, que le script lit true ou false : empilable, boss…",
+      "color": "Une couleur, que le script lit écrite #rrggbb",
+      "asset": "Le chemin d’un fichier du projet : une image, un modèle, un son…"
+    },
+    "row": {
+      "title": "Ligne",
+      "description": "La ligne choisie dans la table, telle que les scripts la lisent.",
+      "nameHint": "La clé de cette ligne, unique dans la table : un script la trouve avec row(ce nom). Un nom déjà pris est refusé",
+      "valueHint": "Ce que cette ligne contient dans cette colonne ; le bouton de fin de ligne remet la valeur par défaut de la colonne",
+      "assetValueHint": "Le fichier que cette ligne tient dans cette colonne : choisissez-le dans la liste, parcourez le projet ou déposez-le ici. Le bouton de fin de ligne retire le fichier",
+      "none": "Cette table n’a pas encore de ligne."
+    },
+    "columns": {
+      "title": "Colonnes",
+      "description": "Ce que chaque ligne contient. La première colonne, Name, est toujours là : elle porte la clé des lignes.",
+      "add": "Ajouter une colonne",
+      "addHint": "Ajoute une colonne du type choisi : chaque ligne y reçoit sa valeur par défaut",
+      "empty": "Cette table n’a que sa colonne Name. Ajoutez-en une avec +.",
+      "name": "Nom",
+      "nameHint": "Le mot par lequel un script lit cette colonne ; les lignes gardent leurs valeurs quand il change, mais un script qui lit l’ancien mot ne trouve plus rien",
+      "remove": "Retirer la colonne",
+      "removeHint": "Retire cette colonne et sa valeur de chaque ligne",
+      "type": "Type",
+      "typeHint": "Ce que la colonne contient ; à un changement, les lignes gardent ce qui se convertit et reçoivent la valeur par défaut pour le reste.",
+      "default": "Par défaut",
+      "defaultHint": "La valeur que reçoit une nouvelle ligne, et que rend le bouton de fin de ligne ; la changer ne touche pas les lignes déjà là",
+      "accepts": "Fichiers acceptés",
+      "acceptsChoose": "Choisir les genres de fichiers",
+      "acceptsHint": "Ouvre la liste des genres de fichiers que cette colonne peut recevoir",
+      "acceptsRowHint": "Coché, cette colonne reçoit les fichiers de ce genre ; rien de coché, elle les reçoit tous. Une ligne qui tient un fichier d’un genre décoché reprend la valeur par défaut",
+      "acceptsAny": "Tous les fichiers",
+      "stems": {
+        "text": "Texte",
+        "number": "Nombre",
+        "boolean": "Booléen",
+        "color": "Couleur",
+        "asset": "Fichier"
+      }
+    },
+    "asset": {
+      "none": "Aucun fichier",
+      "missing": "Fichier introuvable",
+      "browse": "Parcourir",
+      "browseHint": "Ouvre la fenêtre qui montre les fichiers du projet que cette colonne reçoit",
+      "clear": "Retirer le fichier"
+    }
+  }
+}

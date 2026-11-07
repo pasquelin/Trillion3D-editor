@@ -1,0 +1,589 @@
+import { z } from 'zod'
+import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { KEPT, LeavingAnswer, settleLeaving } from '@/features/shell/Document/unsavedDocuments'
+import { createActor, createComponent } from '@/model/factory'
+import {
+  addActors,
+  duplicateActors,
+  groupActors,
+  patchActor,
+  patchActors,
+  patchedActor,
+  removeActors,
+  reorderActors,
+  reparent,
+  setTransforms,
+  ungroupActors,
+  updateSettings,
+} from '@/model/edits'
+import { actorMatches, actorProperty } from '@/model/findActors'
+import { actorById, actorsById } from '@/model/hierarchy'
+import {
+  Actor,
+  ComponentType,
+  LevelSettings,
+  LightType,
+  Shape,
+  SKY_PARTS,
+  Transform,
+  Vec3,
+  type ActorKind,
+} from '@/model/level'
+import { createLevelFile, openLevelFile, saveLevel, saveLevelAs } from '@/project/levelFiles'
+import { withoutLockedAxes } from '@/model/axisLocks'
+import { canHang } from '@/model/skybox'
+import { REPLACED_BY_PICTURE } from '@/model/skyParts'
+import {
+  editLevel,
+  holdAxis,
+  noLevel,
+  redoLevel,
+  requireLevel,
+  selectActors,
+  undoLevel,
+  useLevelStore,
+} from '@/stores/level'
+import { noProject } from '@/stores/project'
+import { templateStem, UNNAMED } from '@/features/library/templateWords'
+import { i18n } from '@/i18n/i18n'
+import { safeFileName, SKYBOX_EXTENSION, VIDEO_EXTENSIONS } from '@/model/project'
+
+/** Every edit of the open level an agent or a menu can make. */
+
+const KINDS = [
+  'mesh',
+  'light',
+  'camera',
+  'group',
+  'playerStart',
+  'trigger',
+  'model',
+  'constraint',
+  'particleEffect',
+  'ambientSound',
+  'audioVolume',
+] satisfies ActorKind[]
+
+const NewActor = z.object({
+  kind: z
+    .enum(KINDS)
+    .describe(
+      'mesh = a shape; playerStart = where the player spawns; trigger = invisible volume that fires script events; constraint = a joint holding two bodies (actorA, actorB ids) or one to the world; particleEffect = plays a particle system (patch { system: "Effects/Fire.particles.json", autoActivate, parameters }); ambientSound = plays a sound where it stands (patch { sound: "Audio/Wind.ogg", autoActivate, loop, volume, pitch, group, attenuation: { radius, falloffDistance, curve, shape } }); audioVolume = a box of reverb and muffling walls (patch { extent, priority, reverb: { volume, decayTime }, ambientZone })',
+    ),
+  shape: Shape.optional().describe('For kind mesh'),
+  light: LightType.optional().describe('For kind light'),
+  name: z.string().optional(),
+  parentId: z.string().nullable().optional(),
+  position: Vec3.optional(),
+  rotation: Vec3.optional().describe('Degrees'),
+  scale: Vec3.optional(),
+  patch: z
+    .record(z.string(), z.unknown())
+    .optional()
+    .describe(
+      'Any other actor field, e.g. { material: { color: "#ff0000" }, physics: "dynamic", size: { width: 2 } }',
+    ),
+})
+type NewActor = z.infer<typeof NewActor>
+
+function makeActor(input: NewActor): Actor {
+  const actor = createActor(input.kind, {
+    shape: input.shape,
+    light: input.light,
+    name: input.name,
+  })
+  const transform: Transform = {
+    position: input.position ?? actor.transform.position,
+    rotation: input.rotation ?? actor.transform.rotation,
+    scale: input.scale ?? actor.transform.scale,
+  }
+  return patchedActor(actor, { ...input.patch, transform, parentId: input.parentId ?? null })
+}
+
+/** Three axes, each a number or null for "keep this one". */
+const AxisTriple = z.tuple([z.number().nullable(), z.number().nullable(), z.number().nullable()])
+type AxisTriple = z.infer<typeof AxisTriple>
+
+const withAxes = (from: Vec3, given: AxisTriple | undefined): Vec3 =>
+  given ? [given[0] ?? from[0], given[1] ?? from[1], given[2] ?? from[2]] : from
+
+const summary = (actor: Actor) => ({
+  id: actor.id,
+  name: actor.name,
+  kind: actor.kind,
+  parentId: actor.parentId,
+})
+
+export const LEVEL_ACTIONS: ActionDef[] = [
+  defineAction({
+    name: 'level.get',
+    title: 'actions.level.get',
+    description:
+      'Returns the open scene as JSON (settings and every actor with its transform, material, components), its file path, the selected actor ids and the held axes (level.holdAxis).',
+    input: z.object({}),
+    risk: 'read',
+    unavailable: noLevel,
+    run: () => {
+      const { path, level: open, selection, lockedAxes } = useLevelStore.getState()
+      return { path, selection, lockedAxes, level: open }
+    },
+  }),
+  defineAction({
+    name: 'level.find',
+    title: 'actions.level.find',
+    description:
+      "Find in Level: lists the actors matching every part given — a name (substring, any case), a tag, a kind, a property (dotted path into the actor as level.get shows it: 'material.color', 'size.radius', 'engine.light.intensity'; '*' stands for any key or index, 'components.*.props.source'), a value (equal number or boolean; a string matches any case as a substring — at `property`, or in any field when no property is given), a text (substring of any text the actor holds: name, tags, paths, script sources). A property alone finds the actors that have it. Returns id, name, kind, parentId and position for each, and the value held at `property` when one is asked. Select them with level.select.",
+    input: z.object({
+      name: z.string().optional(),
+      tag: z.string().optional(),
+      kind: z.enum(KINDS).optional(),
+      property: z.string().min(1).optional().describe("Dotted path, e.g. 'material.color'"),
+      value: z.union([z.string(), z.number(), z.boolean()]).optional(),
+      text: z.string().min(1).optional().describe('Found in any text field of the actor'),
+    }),
+    risk: 'read',
+    unavailable: noLevel,
+    run: query =>
+      requireLevel()
+        .actors.filter(actor => actorMatches(actor, query))
+        .map(actor => ({
+          ...summary(actor),
+          position: actor.transform.position,
+          ...(query.property ? { value: actorProperty(actor, query.property) } : {}),
+        })),
+  }),
+  defineAction({
+    name: 'level.addActor',
+    title: 'actions.level.addActor',
+    description:
+      'Adds one actor to the open scene and selects it. Returns its id. Units are metres and degrees; y is up.',
+    input: NewActor,
+    risk: 'edit',
+    unavailable: noLevel,
+    run: input => {
+      const actor = makeActor(input)
+      editLevel(`add:${actor.id}`, current => addActors(current, [actor]))
+      selectActors([actor.id])
+      return summary(actorById(requireLevel(), actor.id) ?? actor)
+    },
+  }),
+  defineAction({
+    name: 'level.addActors',
+    title: 'actions.level.addActors',
+    description:
+      'Adds several actors in one undo step (build a whole scene at once). Each item takes the same fields as level.addActor. Returns their ids in order.',
+    input: z.object({ actors: z.array(NewActor).min(1).max(500) }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ actors }) => {
+      const made = actors.map(makeActor)
+      editLevel(`addMany:${made[0]?.id}`, current => addActors(current, made))
+      return made.map(summary)
+    },
+  }),
+  defineAction({
+    name: 'level.updateActor',
+    title: 'actions.level.updateActor',
+    description:
+      "Changes fields of an actor (`id`), or of several at once (`ids`, the same patch on each, one undo step): name, visible, tags, size, physics, mass; a mesh's material { kind: standard | physical | basic | lambert | phong | toon | shadow, color, roughness, metalness, emissive, opacity, map, normalMap, roughnessMap, metalnessMap, aoMap, emissiveMap (project image paths), where its maps go: uvMode (stretch: once over each face, as without one; repeat: tilesPerMetre times per metre of the shape; world: tilesPerMetre times per metre of the world, the pattern continuing from one object to the next and keeping its size when the object is scaled), tilesPerMetre, uvOffsetU and uvOffsetV (a slide, in repeats: 0.5 is half a picture), uvRotation (degrees about the middle of the picture), physical transmission / ior / thickness / clearcoat / sheen / specularIntensity and their maps }; a light's light (directional | point | spot | rectArea | ambient | hemisphere), color, intensity (lux for directional; for point, spot and rectArea in engine.light.intensityUnits, candelas on a new light, the engine's unitless scale when unset), distance, angle, innerAngle; a camera's projection, fov, orthoHeight, near, far, zoom, main. Nested objects (transform, material, size) merge one level deep, and a nested field set to null is cleared (a map taken off). level.actorSchema lists every field with its bounds. Engine fields beyond these: engine.setActorFields.",
+    input: z.object({
+      id: z.string().optional(),
+      ids: z
+        .array(z.string())
+        .min(1)
+        .optional()
+        .describe('Several actors given the same patch, one undo step (Details multi-selection)'),
+      patch: z.record(z.string(), z.unknown()),
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ id, ids, patch }) => {
+      const chosen = ids ?? (id ? [id] : [])
+      if (chosen.length === 0) throw new Error('Give id or ids')
+      const next = editLevel(
+        `update:${chosen.join(',')}:${Object.keys(patch).join(',')}`,
+        current =>
+          patchActors(
+            current,
+            chosen.map(one => [one, patch]),
+          ),
+      )
+      if (chosen.length === 1) return actorById(next, chosen[0] ?? '')
+      const byId = actorsById(next)
+      return chosen.map(one => byId.get(one))
+    },
+  }),
+  defineAction({
+    name: 'level.actorSchema',
+    title: 'actions.level.actorSchema',
+    description:
+      'The JSON schema of every actor kind (mesh, light, camera, group, playerStart, trigger, model): each field level.addActor and level.updateActor take, with its bounds and meaning.',
+    input: z.object({ kind: z.enum(KINDS).optional().describe('Only this kind') }),
+    risk: 'read',
+    run: ({ kind }) => {
+      const schema = z.toJSONSchema(Actor, { io: 'input', unrepresentable: 'any' })
+      const kinds = 'oneOf' in schema && Array.isArray(schema.oneOf) ? schema.oneOf : [schema]
+      return kind ? kinds.find(one => JSON.stringify(one).includes(`"const":"${kind}"`)) : schema
+    },
+  }),
+  defineAction({
+    name: 'level.setTransform',
+    title: 'actions.level.setTransform',
+    description:
+      'Moves, rotates (degrees) or scales actors: `id`, or every actor of `ids` at once (one undo step). Omitted parts, and an axis given as null, stay as they are: `position: [null, 2, null]` puts the actors at one height and keeps their columns. Axes held with level.holdAxis keep their value. Transforms are relative to the parent actor.',
+    input: z.object({
+      id: z.string().optional(),
+      ids: z.array(z.string()).min(1).optional().describe('Several actors; wins over id'),
+      position: AxisTriple.optional(),
+      rotation: AxisTriple.optional(),
+      scale: AxisTriple.optional(),
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ id, ids, position, rotation, scale }) => {
+      const chosen = ids ?? (id ? [id] : [])
+      if (chosen.length === 0) throw new Error('Give id or ids')
+      const { lockedAxes } = useLevelStore.getState()
+      const moves = new Map<string, Transform>()
+      for (const one of chosen) {
+        const actor = actorById(requireLevel(), one)
+        if (!actor) throw new Error(`No actor with id ${one}`)
+        const from = actor.transform
+        const next: Transform = {
+          position: withAxes(from.position, position),
+          rotation: withAxes(from.rotation, rotation),
+          scale: withAxes(from.scale, scale),
+        }
+        moves.set(one, withoutLockedAxes(lockedAxes, one, from, next))
+      }
+      editLevel(`transform:${chosen.join(',')}`, current => setTransforms(current, moves))
+      return chosen.length === 1 ? moves.get(chosen[0] ?? '') : Object.fromEntries(moves)
+    },
+  }),
+  defineAction({
+    name: 'level.holdAxis',
+    title: 'actions.level.holdAxis',
+    description:
+      'Holds one axis of an actor still, or lets it go (the Details panel padlocks): a held axis keeps its value against level.setTransform, the panel and the viewport handles. Changes no document; level.get lists the held axes.',
+    input: z.object({
+      id: z.string(),
+      channel: z.enum(['position', 'rotation', 'scale']),
+      axis: z.enum(['x', 'y', 'z']),
+      held: z.boolean(),
+    }),
+    risk: 'read',
+    unavailable: noLevel,
+    run: ({ id, channel, axis, held }) => {
+      if (!actorById(requireLevel(), id)) throw new Error(`No actor with id ${id}`)
+      holdAxis({ actorId: id, channel, axis }, held)
+      return { lockedAxes: useLevelStore.getState().lockedAxes }
+    },
+  }),
+  defineAction({
+    name: 'level.removeActors',
+    title: 'actions.level.removeActors',
+    description: 'Deletes actors and everything under them. Undoable. Defaults to the selection.',
+    input: z.object({ ids: z.array(z.string()).optional() }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ ids }) => {
+      const chosen = ids ?? useLevelStore.getState().selection
+      if (!chosen.length) throw new Error('Nothing to delete: give ids or select actors')
+      editLevel(`remove:${chosen.join(',')}`, current => removeActors(current, chosen))
+      return { removed: chosen }
+    },
+  }),
+  defineAction({
+    name: 'level.duplicate',
+    title: 'actions.level.duplicate',
+    description:
+      'Copies actors (and their children) under the same parent and at the very same place, and selects the copies. `offset` (metres) nudges them. Defaults to the selection.',
+    input: z.object({ ids: z.array(z.string()).optional(), offset: Vec3.optional() }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ ids, offset }) => {
+      const chosen = ids ?? useLevelStore.getState().selection
+      if (!chosen.length) throw new Error('Nothing to duplicate')
+      let copies: string[] = []
+      editLevel(`duplicate:${Date.now()}`, current => {
+        const result = duplicateActors(current, chosen, offset)
+        copies = result.ids
+        return result.level
+      })
+      selectActors(copies)
+      return { ids: copies }
+    },
+  }),
+  defineAction({
+    name: 'level.reparent',
+    title: 'actions.level.reparent',
+    description:
+      'Moves actors under another actor (parentId) or back to the root (null), after its other children; the new parent stays where it is. Children follow their parent. Use level.reorder for a given place.',
+    input: z.object({ ids: z.array(z.string()).min(1), parentId: z.string().nullable() }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ ids, parentId }) => {
+      editLevel(`reparent:${ids.join(',')}`, current => reparent(current, ids, parentId))
+      return { ids, parentId }
+    },
+  }),
+  defineAction({
+    name: 'level.reorder',
+    title: 'actions.level.reorder',
+    description:
+      'Moves actors to a place among the children of parentId (null: the root), as dropping them between two Outliner rows does: index 0 is first, and counts those children once the moved actors have left them. The actors land together, in the order given; children follow their parent. One undo step.',
+    input: z.object({
+      ids: z.array(z.string()).min(1),
+      parentId: z.string().nullable(),
+      index: z.number().int().min(0),
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ ids, parentId, index }) => {
+      editLevel(`reorder:${Date.now()}`, current => reorderActors(current, ids, parentId, index))
+      return { ids, parentId, index }
+    },
+  }),
+  defineAction({
+    name: 'level.group',
+    title: 'actions.level.group',
+    description:
+      'Puts actors under a new empty group actor (the Outliner’s Group, ⌘G), so moving the group moves them all. The group goes under their parent when they share one, at the root otherwise; the actors keep their place. Defaults to the selection; selects the group. One undo step. Returns the group id.',
+    input: z.object({
+      ids: z.array(z.string()).min(1).optional(),
+      name: z.string().min(1).optional().describe('Defaults to "Group"'),
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ ids, name }) => {
+      const chosen = ids ?? useLevelStore.getState().selection
+      if (!chosen.length) throw new Error('Nothing to group: give ids or select actors')
+      const group = createActor('group', { name })
+      editLevel(`group:${group.id}`, current => groupActors(current, chosen, group))
+      selectActors([group.id])
+      return summary(actorById(requireLevel(), group.id) ?? group)
+    },
+  }),
+  defineAction({
+    name: 'level.ungroup',
+    title: 'actions.level.ungroup',
+    description:
+      "Takes the children of group actors out, into the group's parent and at its place, then deletes the groups. The children stay where they stand in the world. Defaults to the selection (actors that are not groups are skipped); selects the freed children. One undo step.",
+    input: z.object({ ids: z.array(z.string()).min(1).optional() }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ ids }) => {
+      const chosen = ids ?? useLevelStore.getState().selection
+      const groups = chosen.filter(id => actorById(requireLevel(), id)?.kind === 'group')
+      if (!groups.length) throw new Error('Nothing to ungroup: give or select group actors')
+      let freed: string[] = []
+      editLevel(`ungroup:${groups.join(',')}`, current => {
+        const result = ungroupActors(current, groups)
+        freed = result.ids
+        return result.level
+      })
+      selectActors(freed)
+      return { ids: freed }
+    },
+  }),
+  defineAction({
+    name: 'level.select',
+    title: 'actions.level.select',
+    description:
+      'Selects actors in the editor (Details panel and handles follow). mode: replace (default), add or toggle. Changes no document.',
+    input: z.object({
+      ids: z.array(z.string()),
+      mode: z.enum(['replace', 'add', 'toggle']).optional(),
+    }),
+    risk: 'read',
+    unavailable: noLevel,
+    run: ({ ids, mode }) => {
+      selectActors(ids, mode)
+      return { selection: useLevelStore.getState().selection }
+    },
+  }),
+  defineAction({
+    name: 'level.selectAll',
+    title: 'actions.level.selectAll',
+    description: 'Selects every actor of the scene.',
+    input: z.object({}),
+    risk: 'read',
+    unavailable: noLevel,
+    run: () => selectActors(requireLevel().actors.map(a => a.id)),
+  }),
+  defineAction({
+    name: 'level.deselect',
+    title: 'actions.level.deselect',
+    description: 'Clears the selection.',
+    input: z.object({}),
+    risk: 'read',
+    unavailable: noLevel,
+    run: () => selectActors([]),
+  }),
+  defineAction({
+    name: 'level.updateSettings',
+    title: 'actions.level.updateSettings',
+    description: `Changes the scene settings: sky (true or false for every part, or { ${SKY_PARTS.join(', ')} }, each true, false or its fields: false forgets a part's fields; clouds are drawn only while the atmosphere is on), background (#rrggbb, drawn where the atmosphere part is off), skybox (what hangs behind the scene, by project path, or null for nothing: a sky document, a ${SKYBOX_EXTENSION} in the skyboxes folder such as Skyboxes/Dusk${SKYBOX_EXTENSION}, with its grading, sun, intensity and whether its picture shows, or a picture (an .exr too) or a 360° video (${VIDEO_EXTENSIONS.join(', ')}) as it is; any other file is refused, a ${SKYBOX_EXTENSION} anywhere else being a model. Hung where nothing hung, without sky in the same call: while one of the parts a picture stands for, ${Object.keys(REPLACED_BY_PICTURE).join(', ')}, is drawn, it goes behind that physical sky, its clouds and fog drawn over it, and no part changes; with none drawn, it stands alone and the sky light turns on with its fields. To stand a picture alone over a physical sky, give sky with those parts false in the same call as the skybox, new or the one hanging: each part the call turns off, and a sky light it turns on, is kept as it stood, fields included, in skyAside beside what is already there. While a picture hangs, a part kept there that sky turns back on leaves skyAside, with its kept fields when given as true or {}. Taken down with null, each part kept there comes back exactly as it stood unless it was turned on or off while the picture hung (a sky light the picture turned on goes off, however tuned) or the same call gives sky, and skyAside empties; replacing what hangs without sky leaves the parts and skyAside as they are. The sky light takes its radiance from the picture; the module's sun, when on, is the one sun and the document's stands aside), gravity (m/s² downward, 9.81 Earth's: the one gravity the level is played with — the engine's physics world options take none), player { walkSpeed, jumpSpeed, jumps, read on foot only }, killZ (the height below which a falling player goes back to the start).`,
+    // `skyAside` is `updateSettings`' own bookkeeping (`withSkyParts`), written as something hangs
+    // and comes down, whoever writes the settings.
+    input: LevelSettings.omit({ skyAside: true }).partial(),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: patch => {
+      if (patch.skybox && !canHang(patch.skybox))
+        throw new Error(
+          `A level hangs a sky document (a ${SKYBOX_EXTENSION} in the skyboxes folder), a picture or a video: ${patch.skybox} is none of these`,
+        )
+      return editLevel(`settings:${Object.keys(patch).join(',')}`, current =>
+        updateSettings(current, patch),
+      ).settings
+    },
+  }),
+  defineAction({
+    name: 'level.addComponent',
+    title: 'actions.level.addComponent',
+    description:
+      'Adds a behaviour to an actor. script: props.source is a project path to a .ts script (Scripts/X.ts) plus the script props; rotator: props.speed [x,y,z] deg/s; oscillator: props.offset [x,y,z] m, swung to either side of its place, and props.period, seconds for one full round trip (0 or less falls back to 2). Returns the component id.',
+    input: z.object({
+      id: z.string(),
+      type: ComponentType,
+      props: z.record(z.string(), z.unknown()).optional(),
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ id, type, props }) => {
+      const actor = actorById(requireLevel(), id)
+      if (!actor) throw new Error(`No actor with id ${id}`)
+      const component = createComponent(type, (props ?? {}) as Record<string, never>) // validated by patchActor below
+      editLevel(`component:${id}`, current =>
+        patchActor(current, id, { components: [...actor.components, component] }),
+      )
+      return component
+    },
+  }),
+  defineAction({
+    name: 'level.updateComponent',
+    title: 'actions.level.updateComponent',
+    description: 'Changes a component of an actor: enabled, or props merged over the current ones.',
+    input: z.object({
+      id: z.string(),
+      componentId: z.string(),
+      enabled: z.boolean().optional(),
+      props: z.record(z.string(), z.unknown()).optional(),
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ id, componentId, enabled, props }) => {
+      const actor = actorById(requireLevel(), id)
+      if (!actor) throw new Error(`No actor with id ${id}`)
+      if (!actor.components.some(c => c.id === componentId))
+        throw new Error(`No component ${componentId} on ${actor.name}`)
+      const components = actor.components.map(c =>
+        c.id === componentId
+          ? { ...c, enabled: enabled ?? c.enabled, props: { ...c.props, ...props } }
+          : c,
+      )
+      editLevel(`componentEdit:${componentId}`, current => patchActor(current, id, { components }))
+      return components.find(c => c.id === componentId)
+    },
+  }),
+  defineAction({
+    name: 'level.removeComponent',
+    title: 'actions.level.removeComponent',
+    description: 'Removes a component from an actor.',
+    input: z.object({ id: z.string(), componentId: z.string() }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ id, componentId }) => {
+      const actor = actorById(requireLevel(), id)
+      if (!actor) throw new Error(`No actor with id ${id}`)
+      editLevel(`componentRemove:${componentId}`, current =>
+        patchActor(current, id, { components: actor.components.filter(c => c.id !== componentId) }),
+      )
+    },
+  }),
+  defineAction({
+    name: 'level.undo',
+    title: 'actions.level.undo',
+    description: 'Undoes the last edit of the scene.',
+    input: z.object({}),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: () => ({ undone: undoLevel() }),
+  }),
+  defineAction({
+    name: 'level.redo',
+    title: 'actions.level.redo',
+    description: 'Redoes the last undone edit of the scene.',
+    input: z.object({}),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: () => ({ redone: redoLevel() }),
+  }),
+  defineAction({
+    name: 'level.save',
+    title: 'actions.level.save',
+    description: 'Saves the open scene to its file.',
+    input: z.object({}),
+    risk: 'files',
+    unavailable: noLevel,
+    run: async () => ({ path: await saveLevel() }),
+  }),
+  defineAction({
+    name: 'level.saveAs',
+    title: 'actions.level.saveAs',
+    description:
+      'Saves the open scene under a new name, as <name>.scene.json in the folder of the scenes role (Scenes by default, found by its role marker), and switches to it.',
+    input: z.object({ name: z.string().min(1) }),
+    risk: 'files',
+    unavailable: noLevel,
+    run: async ({ name }) => ({ path: await saveLevelAs(name) }),
+  }),
+  defineAction({
+    name: 'level.create',
+    title: 'actions.level.create',
+    description:
+      "Creates a scene file <name>.scene.json in the folder of the scenes role (Scenes by default, found by its role marker, laid down if missing) or in folder, and opens it (unless open is false). Empty without a template; with one (see project.templates: empty, basic, firstPerson, thirdPerson, topDown, car, plane…) it is that template's scene, and the scripts and assets it needs are added to the project where missing, each in the folder of its role. Opened, it replaces the open scene, whose unsaved work is settled first: a person is asked, an agent passes saveFirst or discardUnsaved, or is refused.",
+    input: LeavingAnswer.extend({
+      name: z
+        .string()
+        .min(1)
+        .optional()
+        .describe(
+          `The scene's name, and its file's. ${UNNAMED} Without a template either, it is named after the kind (« Scène » in French).`,
+        ),
+      template: z.string().optional().describe('A project template id, e.g. "basic"'),
+      folder: z
+        .string()
+        .optional()
+        .describe('Project folder; default the scenes role\'s, "Scenes"'),
+      open: z.boolean().optional(),
+    }),
+    risk: 'files',
+    unavailable: noProject,
+    run: async ({ name, saveFirst, discardUnsaved, ...rest }, source) => {
+      const answer = { saveFirst, discardUnsaved }
+      // Unnamed: its template's words (« Monde ouvert »), else the kind's own (« Scène »).
+      const stem = rest.template
+        ? templateStem('level', rest.template)
+        : safeFileName(i18n.t('documents.kinds.level'))
+      const path = await createLevelFile(name, { ...rest, stem }, () =>
+        settleLeaving(source, answer, 'level'),
+      )
+      return path === null ? KEPT : { path }
+    },
+  }),
+  defineAction({
+    name: 'level.open',
+    title: 'actions.level.open',
+    description:
+      'Opens a scene file of the project in the scene editor. The open scene’s unsaved work is settled first: a person is asked, an agent passes saveFirst (save it, as ⌘S) or discardUnsaved, or is refused.',
+    input: LeavingAnswer.extend({ path: z.string() }),
+    risk: 'read',
+    unavailable: noProject,
+    run: async ({ path, ...answer }, source) => {
+      const open = await openLevelFile(path, () => settleLeaving(source, answer, 'level'))
+      return open ? { path, name: open.name, actors: open.actors.length } : KEPT
+    },
+  }),
+]

@@ -1,0 +1,29 @@
+{
+  "audio": {
+    "fileRole": "你正在编辑的项目声音：在“应用”之前不会写入任何内容。",
+    "unreadable": "无法解码这个文件。",
+    "copyName": "{{name}}（已编辑）",
+    "selection": "选区 {{from}} – {{to}}",
+    "noSelection": "在波形上拖动以选择",
+    "savedBeside": "{{source}} 无法回写：其编辑已保存为 {{path}}。凡是播放 {{source}} 的内容（包括导出的游戏），仍然播放原始文件。"
+  },
+  "audioTools": {
+    "crop": "裁剪",
+    "cropHint": "将声音缩减到选区",
+    "fadeIn": "淡入",
+    "fadeInHint": "在选区上从静音升起",
+    "fadeOut": "淡出",
+    "fadeOutHint": "在选区上降到静音",
+    "normalize": "归一化",
+    "normalizeHint": "把电平调到 −14 LUFS",
+    "trimSilence": "修剪静音",
+    "trimSilenceHint": "将声音收拢到非静音部分",
+    "compare": "A/B",
+    "compareHint": "听源素材，不撤销任何东西",
+    "apply": "应用",
+    "applyHint": "将编辑后的声音写入其自身文件；修改及其历史记录将被清除，且无法撤销",
+    "applyCompressedHint": "压缩文件（MP3、OGG、M4A、FLAC）无法回写：请使用“存为新资产”",
+    "saveAs": "存为新资产",
+    "saveAsHint": "在声音文件夹中写入一份副本，不改动源文件"
+  }
+}

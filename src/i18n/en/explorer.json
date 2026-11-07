@@ -1,0 +1,33 @@
+{
+  "explorer": {
+    "rename": "Rename",
+    "trash": "Move to trash",
+    "noProject": "No project open. Create or open one to see its documents.",
+    "empty": "This project folder could not be read.",
+    "open": "Open",
+    "renameHint": "Changes the name, on screen and on disk — they are the same one",
+    "newFolder": "New folder",
+    "newFolderHint": "Creates an empty folder inside the one on screen",
+    "newFolderName": "folder",
+    "duplicate": "Duplicate",
+    "duplicateHint": "Lays a copy beside the original, under a free name",
+    "trashConfirm": "Move to trash",
+    "noMatch": "No file in this project is called that.",
+    "emptyFolder": "This folder holds nothing.",
+    "crumbs": "Folder shown",
+    "projectFolder": "Project",
+    "crumbHint": "Goes back up to this folder",
+    "back": "Back",
+    "backHint": "Goes back to the folder shown just before",
+    "forward": "Forward",
+    "forwardHint": "Returns to the folder the back button left",
+    "up": "Parent folder",
+    "upHint": "Goes up one level in the project",
+    "fileInfo": "File information",
+    "fileInfoHint": "Opens a window that tells everything the studio knows about this entry",
+    "sort": {
+      "name": "Name: A to Z",
+      "nameDesc": "Name: Z to A"
+    }
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "particles": {
+    "document": {
+      "hint": "Ein Partikelsystem: Emitter, jeweils mit einem Stapel aus Modulen, und die Parameter, die das Spiel setzt. Ein Partikeleffekt-Akteur spielt es ab.",
+      "views": "Ansichten des Partikelsystems",
+      "view": {
+        "system": "System",
+        "json": "JSON"
+      },
+      "viewHint": {
+        "system": "Die Live-Vorschau, die Emitter, die Benutzerparameter und der Stapel des gewählten Emitters",
+        "json": "Die Datei, wie sie geschrieben ist, zum Bearbeiten wie einen Text"
+      },
+      "loading": "Partikelsystem wird gelesen…",
+      "loadFailed": "Dieses Partikelsystem konnte nicht gelesen werden.",
+      "invalid": "Dieser Text ist kein gültiges Partikelsystem: Er wird noch nicht berücksichtigt.",
+      "writeFailed": "Das Partikelsystem konnte nicht gespeichert werden.",
+      "jsonLabel": "Text des Partikelsystems"
+    },
+    "preview": {
+      "label": "Vorschau des Partikelsystems",
+      "tools": "Werkzeuge der Vorschau",
+      "restart": "Neu starten",
+      "restartHint": "Löscht die Partikel und startet jede Schleife wieder von vorn, wie beim ersten Abspielen",
+      "activate": "Aktivieren",
+      "activateHint": "Die Emitter erzeugen wieder Partikel",
+      "deactivate": "Deaktivieren",
+      "deactivateHint": "Beendet die Erzeugung; die bereits erzeugten Partikel beenden ihre Lebensdauer",
+      "burst": "Stoß",
+      "burstHint": "Erzeugt sofort 50 Partikel in jedem Emitter, zusätzlich zu dessen Erzeugungsrate",
+      "readout": "≈ {{alive}} Partikel · {{pools}} Pools",
+      "starting": "Vorschau wird gestartet…",
+      "unsupported": "Dieser Browser hat kein WebGPU: Die Vorschau kann nicht starten.",
+      "failed": "Die Vorschau konnte nicht starten (das Ausgabeprotokoll nennt den Grund)."
+    },
+    "timeline": {
+      "label": "Schleifen der Emitter",
+      "loop": "Schleife {{loop}}",
+      "done": "Abgeschlossen",
+      "burst": "Stoß von {{amount}} bei {{time}} s"
+    },
+    "emitters": {
+      "title": "Emitter",
+      "description": "Jeder Emitter erzeugt seine eigenen Partikel; wählen Sie einen aus, um ihn unten einzurichten.",
+      "add": "Einen Emitter hinzufügen",
+      "addHint": "Fügt einen einfachen, sofort spielbaren Emitter hinzu: eine Erzeugungsrate, einen Kegel nach oben, ein Ausblenden und das Rendern als Scheiben",
+      "duplicate": "Emitter duplizieren",
+      "duplicateHint": "Fügt eine Kopie des gewählten Emitters direkt danach hinzu",
+      "remove": "Emitter entfernen",
+      "removeHint": "Entfernt den gewählten Emitter und alle seine Module aus dem System",
+      "toggle": "{{name}} aktivieren oder deaktivieren",
+      "toggleHint": "Ein deaktivierter Emitter erzeugt nichts und kostet nichts, ohne seine Einstellungen zu verlieren",
+      "empty": "Kein Emitter: Fügen Sie einen mit der Schaltfläche + hinzu."
+    },
+    "emitter": {
+      "title": "Gewählter Emitter",
+      "description": "Sein Name und der Schalter, der ihn abschaltet, ohne seine Einstellungen zu verlieren.",
+      "name": "Name",
+      "nameHint": "Der in der Liste angezeigte Name, den Skripte auch an burst übergeben, um diesen Emitter zu treffen.",
+      "enabled": "Aktiv",
+      "enabledHint": "Ausgeschaltet erzeugt der Emitter nichts und kostet nichts: seine Einstellungen werden ausgeblendet, ohne verloren zu gehen.",
+      "advanced": "Erweiterte Einstellungen",
+      "advancedHint": "Selten anzufassen: die Zahl der behaltenen Partikel, der Zufall des Effekts und der Zeitpunkt, zu dem er gezeichnet wird.",
+      "determinism": "Jedes Mal gleich",
+      "determinismHint": "Aktiviert spielt der Effekt bei jeder Wiedergabe und von einem Akteur zum anderen identisch ab (Determinismus). Deaktiviert zieht jede Wiedergabe ihre eigene Zufallsfolge: zwei Feuer nebeneinander sehen sich nicht mehr ähnlich.",
+      "seed": "Seed",
+      "seedHint": "Die Zahl, von der die Zufallsziehungen ausgehen: Ändern Sie sie für einen anderen Effekt mit denselben Einstellungen. Ohne gleichen Ablauf wählt er nur noch die Punkte der Erzeugungszone.",
+      "capacity": "Max. Partikel",
+      "capacityHint": "Die höchste Anzahl Partikel, die der Emitter gleichzeitig am Leben hält (Kapazität): darüber hinaus werden die ältesten ersetzt. Automatisch: {{capacity}}, aus Erzeugungsrate, Lebensdauer und Stößen berechnet."
+    },
+    "parameters": {
+      "title": "Benutzerparameter",
+      "description": "Werte, die das Spiel ändert, ohne das System anzufassen: pro Akteur in Details, per Skript mit setParameter. Eine Moduleinstellung liest sie, sobald sie verknüpft ist.",
+      "add": "Parameter hinzufügen",
+      "addHint": "Fügt einen Benutzerparameter hinzu; verknüpfen Sie ihn danach mit einer Moduleinstellung über die Verknüpfungsschaltfläche seiner Zeile",
+      "types": {
+        "float": "Zahl",
+        "vector": "Vektor",
+        "color": "Farbe"
+      },
+      "typeHints": {
+        "float": "Eine Zahl: eine Erzeugungsrate, ein Radius, eine Lebensdauer, eine Geschwindigkeit…",
+        "vector": "Drei Zahlen: eine Kegelrichtung, eine Kraft. Zeilen mit drei Achsen haben noch keine Verknüpfungsschaltfläche: Diese Verknüpfung wird über eine Agentenaktion gesetzt",
+        "color": "Eine Farbe: die der Partikel bei ihrer Erzeugung oder beim Erlöschen"
+      },
+      "stems": {
+        "float": "Zahl",
+        "vector": "Vektor",
+        "color": "Farbe"
+      },
+      "name": "Name",
+      "nameHint": "Der Name, den Skripte an setParameter übergeben und den die Verknüpfungen anzeigen: Buchstaben, Ziffern und _, ohne Leerzeichen. Wird mit Eingabe oder beim Verlassen des Feldes übernommen.",
+      "value": "Wert",
+      "valueHint": "Der Wert, solange weder der Akteur noch ein Skript einen anderen angibt.",
+      "remove": "Parameter entfernen",
+      "removeHint": "Entfernt den Parameter; die Einstellungen, die ihn gelesen haben, nehmen wieder ihren eigenen Wert an.",
+      "empty": "Kein Benutzerparameter."
+    },
+    "stages": {
+      "emitterUpdate": "Emission",
+      "particleSpawn": "Erzeugung der Partikel",
+      "particleUpdate": "Leben der Partikel",
+      "render": "Rendern"
+    },
+    "stageHints": {
+      "emitterUpdate": "Wenn die Partikel erzeugt werden: die Schleife des Emitters, sein stetiger Fluss, seine Stöße.",
+      "particleSpawn": "Was jedes Partikel bei seiner Erzeugung erhält: Lebensdauer, Größe, Farbe, Ort, Startimpuls.",
+      "particleUpdate": "Was während seiner Lebensdauer auf ein Partikel wirkt: die Kräfte, das Überblenden seiner Farbe.",
+      "render": "Wie die Partikel auf dem Bildschirm gezeichnet werden."
+    },
+    "modules": {
+      "emitterState": "Emitter-Schleife",
+      "spawnRate": "Stetiger Fluss",
+      "spawnBurst": "Stoß",
+      "initializeParticle": "Partikeleinstellungen",
+      "shapeLocation": "Erzeugungsbereich",
+      "addVelocityInCone": "Kegelstart",
+      "gravityForce": "Schwerkraft",
+      "accelerationForce": "Wind oder Schub",
+      "colorOverLife": "Farbüberblendung",
+      "spriteRenderer": "Scheibenrendering"
+    },
+    "moduleHints": {
+      "emitterState": "Der Takt des Emitters (Emitter State): Er läuft endlos, eine festgelegte Anzahl Mal oder nur einmal. Die Schleife umfasst den stetigen Fluss und die Stöße.",
+      "spawnRate": "Erzeugt während jeder Schleife fortlaufend Partikel (Spawn Rate): Rauch, Flamme, Regen.",
+      "spawnBurst": "Erzeugt auf einmal ein Paket Partikel zu einem Zeitpunkt jeder Schleife (Spawn Burst): Explosion, Aufleuchten, Schuss.",
+      "initializeParticle": "Was jedes Partikel bei seiner Erzeugung erhält (Initialize Particle): seine Lebensdauer, seine Größe, seine Farbe, seine Deckkraft.",
+      "shapeLocation": "Verteilt die Erzeugungen auf einen Quader oder eine Kugel (Shape Location) statt auf einen einzigen Punkt. Die Engine erzeugt einen Pool nur an einer Stelle: Der Emitter teilt sich daher auf Punkte, die in der Form gezogen werden.",
+      "addVelocityInCone": "Gibt jedem Partikel seinen Startimpuls, in eine Richtung, die in einem Kegel gezogen wird (Add Velocity in Cone). Ohne dieses Modul entstehen sie unbewegt.",
+      "gravityForce": "Zieht alle Partikel in eine konstante Richtung, anfangs nach unten (Gravity Force). Mehrere Kräfte addieren sich.",
+      "accelerationForce": "Schiebt alle Partikel in eine konstante Richtung (Acceleration Force): ein Wind, eine aufsteigende Flamme. Mehrere Kräfte addieren sich.",
+      "colorOverLife": "Führt Farbe und Deckkraft geradlinig von denen bei der Erzeugung zu denen beim Tod (Color over Life). Ohne dieses Modul ändern sie sich nicht.",
+      "spriteRenderer": "Zeichnet jedes Partikel als Scheibe zur Kamera gewandt, an den Rändern weichgezeichnet (Sprite Renderer): Die Engine hat noch keine Textur."
+    },
+    "module": {
+      "add": "Ein Modul hinzufügen",
+      "addHint": "Fügt dieser Stufe ein Modul hinzu, das die Engine abspielen kann",
+      "remove": "Modul entfernen",
+      "removeHint": "Entfernt dieses Modul aus dem Stapel des Emitters",
+      "enabled": "Aktiv",
+      "enabledHint": "Deaktiviert spielt das Modul nicht mehr: Seine Einstellungen werden ausgeblendet, ohne verloren zu gehen."
+    },
+    "fields": {
+      "loop": "Wiederholung",
+      "loopCount": "Wiederholungen",
+      "loopDuration": "Dauer (s)",
+      "loopDelay": "Wartezeit (s)",
+      "rate": "Partikel/s",
+      "curve": "Variabler Fluss",
+      "curvePoints": "Flusskurve",
+      "time": "Zeitpunkt (s)",
+      "count": "Partikel",
+      "lifetime": "Lebensdauer (s)",
+      "lifetimeMin": "Min. Lebensdauer (s)",
+      "lifetimeMax": "Max. Lebensdauer (s)",
+      "size": "Radius in m",
+      "color": "Farbe",
+      "opacity": "Deckkraft",
+      "intensity": "Intensität",
+      "shape": "Form",
+      "boxSize": "Größe (m)",
+      "sphereRadius": "Radius in m",
+      "points": "Punkte",
+      "direction": "Richtung",
+      "angle": "Öffnung (°)",
+      "speed": "Geschwindigkeit (m/s)",
+      "speedMin": "Min. Geschwindigkeit (m/s)",
+      "speedMax": "Max. Geschwindigkeit (m/s)",
+      "gravity": "Kraft (m/s²)",
+      "acceleration": "Kraft (m/s²)",
+      "gradient": "Verlauf",
+      "endColor": "Endfarbe",
+      "endOpacity": "Enddeckkraft",
+      "blend": "Mischung",
+      "softness": "Weichheit (m)",
+      "pass": "Renderdurchgang"
+    },
+    "fieldHints": {
+      "loop": "Was der Emitter am Ende einer Schleife tut.",
+      "loopCount": "Die Schleifen, die der Emitter abspielt, bevor er anhält.",
+      "loopDuration": "Die Länge einer Schleife: Der stetige Fluss entsteht während dieser Zeit, seine Kurve erstreckt sich darüber und die Stöße liegen darin.",
+      "loopDelay": "Die Wartezeit ohne Erzeugung vor jeder Schleife, die erste eingeschlossen: um Strahlen zu staffeln oder einen Effekt zu verzögern.",
+      "rate": "Die Partikel, die während der Schleife jede Sekunde entstehen; 0,5 erzeugt eine alle zwei Sekunden. Bei 0 entsteht nichts mehr und die Kurve graut aus.",
+      "curve": "Lässt den Fluss im Verlauf der Schleife schwanken: ein Puls, ein Hauch, ein langsamer Start. Ausgeschaltet bleibt er konstant.",
+      "curvePoints": "Der Fluss wird mit der Kurve multipliziert, vom Anfang bis zum Ende der Schleife: Die Linie bei 1 lässt ihn unverändert. Ziehen Sie einen Punkt, um ihn zu verschieben, doppelklicken Sie auf die Linie, um einen hinzuzufügen, auf einen Punkt, um ihn zu entfernen.",
+      "time": "Der Zeitpunkt, zu dem der Stoß losgeht, gezählt ab dem Anfang der Schleife. Hinter das Ende der Schleife gesetzt, geht er nie los.",
+      "count": "Die Partikel, die auf einmal entstehen. Bei 0 bewirkt der Stoß nichts und sein Zeitpunkt graut aus.",
+      "lifetime": "Die Sekunden, die ein Partikel lebt, für jedes zufällig zwischen zwei Werten gezogen.",
+      "lifetimeMin": "Die Sekunden, die das kurzlebigste Partikel lebt; jedes zieht seine Dauer zwischen Min. und Max. Ein Abstand macht den Effekt weniger mechanisch.",
+      "lifetimeMax": "Die Sekunden, die das langlebigste Partikel lebt. Mehr Lebensdauer heißt mehr Partikel auf dem Bildschirm bei gleichem Fluss.",
+      "size": "Der Radius jedes Partikels, der sich während seiner Lebensdauer nicht ändert. Die Skalierung des Akteurs multipliziert ihn.",
+      "color": "Die Farbe bei der Erzeugung. Ein Rot, ein Grün oder ein Blau bei 0 bleibt das ganze Leben lang: Auf Schwarz kann die Endfarbe nichts bewirken und graut aus.",
+      "opacity": "Von 0, unsichtbar, bis 1, voll; in Additiv dosiert sie das hinzugefügte Licht. Bei 0 kann nichts sie erscheinen lassen und was sie zeichnet, graut aus.",
+      "intensity": "Multipliziert die Farbe während der ganzen Lebensdauer: Über 1 leuchtet das Partikel und der Bloom lässt es strahlen. Rechnen Sie mit 5 bis 14 für Feuer oder Funken. Bei 0 ist das Partikel schwarz und seine Farbe graut aus.",
+      "shape": "Das Volumen, in dem die Erzeugungspunkte gezogen werden.",
+      "boxSize": "Die Abmessungen des Quaders in den Achsen des Akteurs. Bei 0 auf einer Achse flacht er zu einer Ebene ab: ein Regen, eine Fläche.",
+      "sphereRadius": "Der Radius der Kugel, in der die Erzeugungspunkte gezogen werden.",
+      "points": "Die Orte, an denen die Partikel entstehen, aus dem Seed gezogen: Je mehr es gibt, desto voller die Form. Jeder ist ein Pool der Engine, etwa 0,08 ms GPU ab einem Dutzend.",
+      "direction": "Die Achse des Kegels in den Achsen des Akteurs: Wird der Akteur gedreht, dreht sich der Strahl mit. Bei 0, 0, 0 zeigt sie nach oben.",
+      "angle": "Der halbe Öffnungswinkel des Kegels: 0 ergibt einen geraden Strahl, 180 wirft in alle Richtungen, und die Richtung wird dann grau.",
+      "speed": "Die Meter pro Sekunde beim Start, zufällig für jedes Partikel zwischen zwei Werten gezogen.",
+      "speedMin": "Die langsamste Startgeschwindigkeit; jedes Partikel zieht seine eigene zwischen Min und Max. Bei 0 auf beiden Seiten bleiben sie stehen und der Kegel wird grau.",
+      "speedMax": "Die schnellste Startgeschwindigkeit. Die Skalierung des Akteurs multipliziert sie.",
+      "gravity": "Der Beschleunigungsvektor in den Achsen der Welt: Wird der Akteur gedreht, dreht er sich nicht mit. -9,81 auf Y ist die Erdschwerkraft; weniger, ein langsamer Fall.",
+      "acceleration": "Der Beschleunigungsvektor in den Achsen der Welt: ein Wind auf X oder Z, eine aufsteigende Flamme auf Y. Er addiert sich zu den anderen Kräften.",
+      "gradient": "Was der Verlauf von der Erzeugung (links) bis zum Tod (rechts) geradlinig abspielt: Er wird gelesen, nicht eingestellt. Die Engine hat nur diese beiden Haltepunkte.",
+      "endColor": "Die Farbe, die beim Tod erreicht wird. Die Engine multipliziert die Farbe bei der Erzeugung: Ein Rot, Grün oder Blau, das sie nicht hat, kann nicht erscheinen.",
+      "endOpacity": "Die Deckkraft, die beim Tod erreicht wird: 0, damit sie verblasst, statt auf einmal zu verschwinden, mehr als bei der Erzeugung, damit sie eingeblendet erscheint.",
+      "blend": "Wie sich die Partikel mit dem mischen, was hinter ihnen liegt (Blend).",
+      "softness": "Die Strecke, über die ein Partikel verblasst, wenn es eine Fläche hinter sich berührt, um einen harten Schnitt zu vermeiden. Groß für dicken Rauch, klein für Funken.",
+      "pass": "Der Zeitpunkt des Bildes, zu dem die Partikel gezeichnet werden (Translucency-Pass), der entscheidet, welche Unschärfen sie treffen. Das zeigt sich vor allem bei Tiefenschärfe oder Bewegungsunschärfe."
+    },
+    "loops": {
+      "infinite": "Unendlich",
+      "infiniteHint": "Unendlich: Er beginnt von vorn, solange der Effekt spielt.",
+      "multiple": "Mehrmals",
+      "multipleHint": "Mehrmals: Er endet nach der Anzahl an Schleifen, die direkt darunter angegeben ist.",
+      "once": "Einmal",
+      "onceHint": "Einmal: Er endet nach der ersten Schleife, für eine Explosion oder einen Einschlag."
+    },
+    "blends": {
+      "additive": "Additiv (Licht)",
+      "additiveHint": "Additiv: Ihr Licht addiert sich zum Bild, das es nur aufhellen kann, in beliebiger Reihenfolge. Für Feuer, Funken, Magie.",
+      "premultiplied": "Deckend (Materie)",
+      "premultipliedHint": "Deckend (premultiplied): Sie verdecken, was hinter ihnen liegt. Für Rauch, Staub."
+    },
+    "passes": {
+      "afterDepthOfField": "Nach der Tiefenschärfe",
+      "afterDepthOfFieldHint": "Nach der Tiefenschärfe: Keine Fokusunschärfe erreicht sie.",
+      "beforeDepthOfField": "Vor der Tiefenschärfe",
+      "beforeDepthOfFieldHint": "Vor der Tiefenschärfe: Mit der Szene unscharf, wenn sie nicht im Fokus liegen.",
+      "afterMotionBlur": "Nach der Bewegungsunschärfe",
+      "afterMotionBlurHint": "Nach der Bewegungsunschärfe: Auf das fertige Bild gelegt, verschmieren weder zeitliches Antialiasing noch Bewegungsunschärfe sie."
+    },
+    "shapes": {
+      "box": "Quader",
+      "boxHint": "Quader: Ein rechteckiges Volumen oder eine Ebene, wenn eine Größe bei 0 liegt.",
+      "sphere": "Kugel",
+      "sphereHint": "Kugel: Eine volle Kugel."
+    },
+    "needs": {
+      "blackAdditive": "Ein schwarzes Licht addiert nichts: Wählen Sie zuerst eine andere „Farbe“, oder die Mischung Deckend.",
+      "blackBirth": "Schwarz bleibt schwarz: Wählen Sie zuerst eine andere „Farbe“ in den Partikeleinstellungen.",
+      "steadyLoop": "Unendlich und mit konstantem Fluss ist die Länge einer Schleife nicht zu sehen: Ändern Sie zuerst „Schleife“, oder fügen Sie eine Wartezeit, einen Stoß oder einen variablen Fluss hinzu.",
+      "unlinked": "Verknüpfen Sie ihn zuerst mit einer Einstellung eines aktiven Moduls: die Verknüpfungsschaltfläche am Ende seiner Zeile.",
+      "unlinkedHere": "Öffnen Sie zuerst das System und verknüpfen Sie diesen Parameter mit einer Einstellung eines aktiven Moduls."
+    },
+    "link": {
+      "label": "Mit Parameter verknüpfen",
+      "hint": "Lässt diese Einstellung einen Benutzerparameter statt ihres Werts lesen, damit das Spiel ihn ändern kann",
+      "toHint": "Diese Einstellung liest {{name}}, den der Akteur oder ein Skript ändert",
+      "none": "Keine Verknüpfung",
+      "noneHint": "Diese Einstellung nimmt wieder ihren eigenen Wert an",
+      "linked": "Gelesen aus {{name}}"
+    },
+    "actor": {
+      "title": "Partikeleffekt",
+      "description": "Das Partikelsystem, das der Akteur an seiner Position abspielt.",
+      "system": "System",
+      "systemHint": "Das Partikelsystem, das der Akteur abspielt, aus denen des Projekts gewählt; Sie können auch eine .particles.json-Datei darauf ziehen. Auf Keiner spielt nichts und der Autostart wird grau.",
+      "none": "Keiner",
+      "missing": "{{name}} (nicht gefunden)",
+      "open": "Partikelsystem öffnen",
+      "openHint": "Öffnet das Partikelsystem in seinem Editor, mit seiner Vorschau",
+      "autoActivate": "Autostart",
+      "autoActivateHint": "Aktiviert spielt der Effekt ab dem Spielbeginn und im Viewport. Deaktiviert wartet er, bis ein Skript oder eine Sequenz ihn aktiviert.",
+      "noParameters": "Dieses System hat keinen Benutzerparameter.",
+      "parameterHint": "Der Wert von {{name}} für diesen Akteur allein; zurückgesetzt übernimmt er wieder den des Systems."
+    }
+  }
+}

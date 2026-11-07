@@ -1,0 +1,52 @@
+{
+  "activity": {
+    "all": "All",
+    "allHint": "Clears this filter: the journal shows everything again",
+    "clearFilters": "Show all",
+    "dismiss": "Dismiss",
+    "failures_many": "{{count, number}} failures",
+    "failures_one": "{{count, number}} failure",
+    "failures_other": "{{count, number}} failures",
+    "filterHint": "Shows only the entries of this kind — several can be ticked at once",
+    "filters": {
+      "levels": "Level",
+      "topics": "Topic",
+      "summary": "{{facet}}: {{choice}}",
+      "hint": "Chooses the values to keep — none ticked keeps them all"
+    },
+    "notPlacedFiles_one": "“{{names}}” was not placed: this surface does not take that kind of file",
+    "notPlacedFiles_many": "“{{names}}” were not placed: this surface does not take those kinds of file",
+    "notPlacedFiles_other": "“{{names}}” were not placed: this surface does not take those kinds of file",
+    "levels": {
+      "info": "Information",
+      "warn": "Warning",
+      "error": "Failure"
+    },
+    "noMatch": "Nothing matches this filter.",
+    "none": "Nothing to report.",
+    "open": "Show the activity journal",
+    "openHint": "Opens the activity journal — and marks everything in it as read",
+    "topics": {
+      "generation": "Generation",
+      "import": "Import",
+      "library": "Library",
+      "document": "Document",
+      "project": "Project",
+      "shell": "Interface",
+      "assistant": "Assistant",
+      "game": "Game"
+    },
+    "searchHint": "Shows only the lines that contain this text",
+    "clear": "Clear the log",
+    "clearHint": "Removes every line from the Output Log; the filters stay as they are",
+    "openPanel": "Open the Output Log",
+    "openPanelHint": "Shows the journal in its panel, where every line reads in full and can be searched",
+    "dismissHint": "Removes this notice; the line stays in the Output Log",
+    "generated_many": "{{count, number}} assets generated",
+    "generated_one": "{{count, number}} asset generated",
+    "generated_other": "{{count, number}} assets generated",
+    "jobCancelled": "Generation “{{name}}” cancelled",
+    "jobFailed": "Generation “{{name}}” failed",
+    "jobWaitsForProject": "“{{label}}” has finished. Its result is waiting in the {{project}} project: reopen it within seven days to collect it."
+  }
+}

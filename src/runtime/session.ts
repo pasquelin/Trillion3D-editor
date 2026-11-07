@@ -1,0 +1,427 @@
+import type { ActorHandle, Game, GameData, SpawnOptions, Ui, Vec3 } from '@game'
+import type { Object3D, World } from 'trillion3d'
+import type { Engine } from '@/engine/loadEngine'
+import { at, meshActor, uniqueName } from '@/model/factory'
+import type { Actor, ActorOf, Level } from '@/model/level'
+import type { ProjectAudio } from '@/model/sound'
+import { createActorHandle, type ActorCore, type ActorWorld } from './actors'
+import { createPendingPushes, makeBody } from './bodies'
+import { createAnimators } from './animator'
+import { createGameEffects } from './particles/gameEffects'
+import { createSessionSounds } from './audio/sessionSounds'
+import { actorIdOf, buildActor, loadModel, type AssetSource } from './build'
+import { createPlayerRig } from './character'
+import { createIntents } from './intents'
+import { makeJoints } from './joints'
+import { createPost } from './post'
+import { createLevelSky } from './sky/levelSky'
+import type { ScriptSource } from './contract'
+import { createGameApi } from './gameApi'
+import type { GameInput } from './input'
+import { createLevelSync } from './levelSync'
+import { releaseDetachedMaterials } from './materialFiles'
+import { groundSurfaceAt, loadGroundFiles } from './groundLayers'
+import { terrainFilesOf } from './terrainFiles'
+import { createWorldLayersSync } from './terrainSync'
+import { createFoliageSurface, DENSITY_GROUP, densityScaleOf } from './foliageSurface'
+import { createGrassField } from './grassField'
+import { messageOf } from '@shared/guards'
+import type { ScriptLog } from './scripting'
+import { attachScripts, type ScriptsOfActors } from './sessionScripts'
+import { createMotion } from './sessionMotion'
+import { createGameSequences, type GameSequences, type SequenceModule } from './sequences'
+import { createSequenceSounds } from './sequenceAudio'
+import { pageContext, soundLoader } from './audio/pageContext'
+import type { GuiLayer } from './ui/guiLayer'
+
+/**
+ * One run of a level: its actors built, its bodies made, its scripts started; then a step per
+ * frame, until the game stops or restarts it. Everything it adds to the world, it takes away.
+ */
+export type SessionHost = {
+  engine: Engine
+  world: World
+  assets: AssetSource
+  scripts: ScriptSource
+  input: GameInput
+  /** `game.ui`: the HUD's texts and the interfaces. */
+  ui: Ui
+  /** The interfaces this run opens, binds and hears gestures from. */
+  gui: GuiLayer
+  log: ScriptLog
+  /** The game's Level Sequences, read once for every run. */
+  sequences?: readonly SequenceModule[]
+  /** `game.data`: the game's tables and JSON files, read once for every run. */
+  data: GameData
+  /** Project Settings › Audio: the sound classes' volumes and concurrency. */
+  audio?: ProjectAudio
+  /** A script asked for the level from the start; the game does it between two frames. */
+  restart(): void
+  /** The game's pause (`game.paused`), which the game holds over every run. */
+  paused(): boolean
+  pause(paused: boolean): void
+}
+
+export type Session = {
+  readonly game: Game
+  readonly time: number
+  /** What its sounds play now, heard from its camera (`sound.status`). */
+  sounds(): ReturnType<ReturnType<typeof createSessionSounds>['readings']>
+  step(dt: number): void
+  /**
+   * The game's pause, for what the engine moves on the world's frames, not on `step`: its
+   * particle pools stop spawning (those in flight still move: `docs/fr/ecarts-moteur.md`).
+   */
+  hold(held: boolean): void
+  /** Settles once every model the level asked for has loaded, or failed (the log says which). */
+  idle(): Promise<void>
+  dispose(): void
+}
+
+/** A spawned body's default kilograms: the engine's density would make a 25 cm ball weigh 65 kg. */
+const SPAWNED_MASS = 1
+
+const vec3 = (object: Object3D): Vec3 => [object.position.x, object.position.y, object.position.z]
+
+export async function startSession(host: SessionHost, level: Level): Promise<Session> {
+  const { engine, world, log } = host
+  const { scene } = world
+  const root = engine.object.group()
+  root.name = level.name
+  scene.add(root)
+  const levelSky = createLevelSky(engine, world, {
+    assets: host.assets,
+    warn: text => log('warning', text),
+  })
+  levelSky.apply(level.settings)
+  const post = createPost(engine, world, host.assets)
+  for (const reason of post.apply(level.settings.post))
+    log('warning', `Level post setting refused: ${reason}`)
+  world.physics.gravity = { x: 0, y: -level.settings.gravity, z: 0 }
+  const sync = createLevelSync(engine, scene, root, host.assets, { editor: false })
+  sync.sync(level)
+  // The terrains and scatters, walked on: each chunk a static body once its heightmap is read.
+  const terrainFiles = terrainFilesOf(host.assets)
+  const landscape = createWorldLayersSync(root, {
+    engine,
+    scene,
+    assets: host.assets,
+    files: terrainFiles,
+    editor: false,
+    onChange: () => {},
+    warn: text => log('warning', text),
+  })
+  landscape.sync(level)
+  await landscape.makeBodies(level).catch(error => log('warning', `Terrain: ${messageOf(error)}`))
+  // What `game.surfaceAt` reads at once: the weights pictures, beside the heightmaps.
+  await loadGroundFiles(level.world?.layers ?? [], terrainFiles)
+  // The painted foliage, streamed round the camera as the editor draws it.
+  const foliage = createFoliageSurface(root, {
+    engine,
+    scene,
+    assets: host.assets,
+    eye: () => world.camera.getWorldPosition(),
+    onChange: () => {},
+    warn: text => log('warning', text),
+    densityScale: () => densityScaleOf(world.quality.get(DENSITY_GROUP)),
+  })
+  foliage.sync(level.foliage)
+  const stopScatter = landscape.scatter.onPlaced(sets => foliage.draw('scatter', sets))
+  const grass = createGrassField(terrainFiles, () => {})
+  grass.sync(level)
+  const stopFoliage = world.onFrame(() => {
+    const sets = grass.update(world.camera.getWorldPosition())
+    if (sets) foliage.draw('grass', sets)
+    foliage.frame()
+  })
+  root.updateMatrixWorld(true)
+
+  const owned: Object3D[] = [root]
+  const cores = new Map<string, ActorCore>()
+  /** The handles `game.find` gives out, with no props. */
+  const handles = new Map<string, ActorHandle>()
+  const handleOf = (id: string | null) => (id ? (handles.get(id) ?? null) : null)
+  let scripts: ScriptsOfActors | null = null
+  let cinematics: GameSequences | null = null
+  let time = 0
+  /** An actor left since the material files last let go of what no scene holds. */
+  let left = false
+  const pushes = createPendingPushes()
+  const intents = createIntents(
+    text => log('warning', text),
+    id => cores.get(id)?.name ?? id,
+  )
+
+  const actorWorld: ActorWorld = {
+    engine,
+    playerDistance: point => rig.distanceTo(point),
+    destroy: core => {
+      destroy(core)
+      left = true
+    },
+    warn: text => log('warning', text),
+    whenSimulated: (body, push) => pushes.add(body, push, time),
+    intents,
+    animation: id => animators.control(id),
+  }
+  const addCore = (actor: Actor, object: Object3D) => {
+    const core: ActorCore = {
+      id: actor.id,
+      name: actor.name,
+      tags: actor.tags,
+      actor,
+      object,
+      start: vec3(object),
+      alive: true,
+    }
+    const handle = createActorHandle(core, actorWorld, {})
+    cores.set(actor.id, core)
+    handles.set(actor.id, handle)
+    return handle
+  }
+  for (const { actor, object } of [...sync.entries()]) {
+    try {
+      if (makeBody(scene, object, actor)) owned.push(object)
+    } catch (error) {
+      log('warning', `${actor.name}: the engine refused its physics (${messageOf(error)})`)
+    }
+    addCore(actor, object)
+  }
+  // The Physics constraints, once every body they hold is made.
+  makeJoints(
+    engine,
+    world,
+    level.actors.filter((actor): actor is ActorOf<'constraint'> => actor.kind === 'constraint'),
+    id => cores.get(id)?.object ?? null,
+    text => log('warning', text),
+  )
+
+  const destroy = (core: ActorCore) => {
+    if (!core.alive) return
+    core.alive = false
+    scripts?.destroyed(core)
+    for (const child of cores.values()) if (child.actor.parentId === core.id) destroy(child)
+    core.object.removeFromParent()
+  }
+
+  const spawn = (shape: Parameters<Game['spawn']>[0], options: SpawnOptions): ActorHandle => {
+    const name =
+      options.name ??
+      uniqueName(
+        shape.charAt(0).toUpperCase() + shape.slice(1),
+        [...cores.values()].map(core => core.name),
+      )
+    const base = meshActor(
+      shape,
+      name,
+      at(options.position ?? [0, 0.5, 0], {
+        rotation: options.rotation ?? [0, 0, 0],
+        scale: options.scale ?? [1, 1, 1],
+      }),
+    )
+    const size = Object.fromEntries(
+      Object.entries(options.size ?? {}).filter(([, value]) => Number.isFinite(value)),
+    )
+    const actor: Actor = {
+      ...base,
+      size: { ...base.size, ...size },
+      material: { ...base.material, color: options.color ?? base.material.color },
+      physics: options.physics ?? 'none',
+      mass: options.mass !== undefined && options.mass > 0 ? options.mass : SPAWNED_MASS,
+      tags: options.tags ?? [],
+    }
+    const object = buildActor(engine, actor, host.assets, { editor: false })
+    scene.add(object)
+    makeBody(scene, object, actor)
+    owned.push(object)
+    return addCore(actor, object)
+  }
+
+  const alive = () => [...cores.values()].filter(core => core.alive)
+  const rig = createPlayerRig(engine, world, level, id => cores.get(id)?.object ?? null, {
+    input: host.input,
+    intents,
+    warn: text => log('warning', text),
+    info: text => log('info', text),
+  })
+  // The scene's particle effects, each as its Auto Activate says; scripts reach them by name.
+  const effectOf = (core: ActorCore | undefined) =>
+    core?.alive && core.actor.kind === 'particleEffect'
+      ? { actor: core.actor, object: core.object }
+      : null
+  const effects = createGameEffects({
+    engine,
+    world,
+    assets: host.assets,
+    log,
+    actors: [...cores.values()].flatMap(core => effectOf(core) ?? []),
+    find: name => effectOf(alive().find(core => core.name === name)),
+  })
+  // The scene's Ambient Sounds and Audio Volumes, heard from the game's camera.
+  const sounds = createSessionSounds({
+    engine,
+    world,
+    assets: host.assets,
+    log,
+    audio: host.audio,
+    actors: () => cores.values(),
+    objectOf: actor =>
+      alive().find(core => (typeof actor === 'string' ? core.name === actor : core.id === actor.id))
+        ?.object ?? null,
+  })
+  const api = createGameApi({
+    engine,
+    world,
+    input: host.input,
+    ui: host.ui,
+    data: host.data,
+    player: rig.handle,
+    post: post.handle,
+    log,
+    clock: () => time,
+    find: name => handleOf(alive().find(core => core.name === name)?.id ?? null),
+    findAll: tag =>
+      alive().flatMap(core => (core.tags.includes(tag) ? (handles.get(core.id) ?? []) : [])),
+    spawn,
+    restart: host.restart,
+    paused: host.paused,
+    pause: host.pause,
+    sequence: name => cinematics?.find(name) ?? null,
+    effects,
+    sounds: sounds.api,
+    surfaceAt: (x, z) =>
+      groundSurfaceAt(
+        level.world?.layers ?? [],
+        terrainFiles,
+        level.landscape?.layerInfos ?? [],
+        x,
+        z,
+      ),
+  })
+  cinematics = createGameSequences(host.sequences ?? [], level.id, {
+    engine,
+    world,
+    bound: id => {
+      const core = cores.get(id)
+      if (!core?.alive) return null
+      return {
+        actor: core.actor,
+        object: core.object,
+        animate: input => animators.sequence(id, input),
+      }
+    },
+    emit: (event, data) => api.game.emit(event, data),
+    log,
+    sounds: () =>
+      createSequenceSounds(
+        pageContext,
+        soundLoader(host.assets),
+        text => log('warning', text),
+        group => sounds.bus(group),
+      ),
+    // A spawnable is drawn and animated; scripts and physics know the scene's actors only.
+    spawn: actor => {
+      const object = buildActor(engine, actor, host.assets, { editor: false })
+      scene.add(object)
+      void loadModel(scene, object, host.assets)
+      // A spawned model plays its own animation and the sequence's track, as a placed one does.
+      const drop = actor.kind === 'model' ? animators.adopt(actor, object) : () => {}
+      return {
+        actor,
+        object,
+        animate: input => animators.sequence(actor.id, input),
+        remove: () => {
+          drop()
+          object.removeFromParent()
+        },
+      }
+    },
+  })
+  const motion = createMotion(cores.values())
+  const animators = createAnimators({
+    engine,
+    assets: host.assets,
+    log,
+    emit: (event, data) => api.game.emit(event, data),
+    models: [...cores.values()].flatMap(core =>
+      core.actor.kind === 'model' ? [{ actor: core.actor, object: core.object }] : [],
+    ),
+  })
+  scripts = await attachScripts({
+    cores: [...cores.values()],
+    actorWorld,
+    source: host.scripts,
+    game: api.game,
+    rig,
+    log,
+    handleOf: object => handleOf(actorIdOf(object)),
+  })
+  // Before `onStart`: a script that sets an interface's text there finds it open.
+  host.gui.begin(level.settings.gui ?? [], {
+    state: api.game.state,
+    component: (entity, component, field) => {
+      const core = cores.get(entity) ?? [...cores.values()].find(one => one.name === entity)
+      const found = core?.actor.components.find(
+        one => one.id === component || one.type === component,
+      )
+      return found?.props[field]
+    },
+    action: event => {
+      scripts?.uiAction(event)
+      api.game.emit('UiAction', event)
+    },
+    emit: (event, data) => api.game.emit(event, data),
+  })
+  scripts.start()
+
+  return {
+    game: api.game,
+    get time() {
+      return time
+    },
+    sounds: () => sounds.readings(),
+    idle: async () => {
+      await Promise.all([sync.idle(), levelSky.settled()])
+    },
+    step(dt) {
+      time += dt
+      pushes.flush(time)
+      api.tick(time)
+      rig.move(dt)
+      motion.step(dt, time)
+      intents.release()
+      scripts?.step(dt)
+      rig.step(dt)
+      // After the rig and the scripts: a bound actor and the cut camera are the sequence's.
+      cinematics?.step(dt)
+      animators.step(dt, object => rig.readingOf(object))
+      // An effect spawns where its actor ended the frame, a sequence's Active track applied.
+      effects.step(dt)
+      // Last: the listener stands where the camera ended the frame.
+      sounds.step(dt)
+      // Once a frame, however many actors the scripts destroyed in it.
+      if (left) releaseDetachedMaterials()
+      left = false
+    },
+    hold: held => effects.hold(held),
+    dispose() {
+      host.gui.end()
+      cinematics?.dispose()
+      scripts?.stop()
+      animators.dispose()
+      effects.dispose()
+      sounds.dispose()
+      rig.dispose()
+      post.undo()
+      levelSky.dispose()
+      api.clear()
+      landscape.dispose()
+      stopFoliage()
+      stopScatter()
+      foliage.dispose()
+      for (const object of owned) object.destroy()
+      // A game never edits a material file: nothing else would let this run's wearers go.
+      releaseDetachedMaterials()
+    },
+  }
+}
