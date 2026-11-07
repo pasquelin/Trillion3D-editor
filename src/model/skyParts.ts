@@ -135,26 +135,26 @@ export const partsTakenDown = (settings: Pick<LevelSettings, 'sky' | 'skyAside'>
  * those parts drawn, it stands alone: the parts it stands for off and the sky light on, keeping its
  * fields, for the picture is what lights it, what that changed waiting in `skyAside`. A patch that
  * says the parts keeps its own; one that also hangs a picture sets aside, beside what already
- * waits, each part it turns as a picture alone does. While a picture hangs, any patch but a
- * take-down first gives a part it turns back on bare its kept fields, and `skyAside` forgets every
- * part it turns back on (`turnedBackOn`). What hung taken down gives back each part set aside as it
- * stood, and empties `skyAside`; a replacement leaves the parts as they are.
+ * waits, each part it turns as a picture alone does. While a picture hangs, every patch, a
+ * take-down too, first gives a part it turns back on bare its kept fields, and `skyAside` forgets
+ * every part it turns back on (`turnedBackOn`). What hung taken down gives back each part set aside
+ * as it stood, and empties `skyAside`; a replacement leaves the parts as they are.
  */
 export function withSkyParts(
   settings: Pick<LevelSettings, 'sky' | 'skybox' | 'skyAside'>,
   patch: Partial<LevelSettings>,
 ): Partial<LevelSettings> {
-  const hangs = Boolean(settings.skybox)
-  if (hangs && patch.skybox !== undefined && !patch.skybox)
-    return { ...patch, sky: patch.sky ?? partsTakenDown(settings), skyAside: undefined }
-  const landed = hangs ? turnedBackOn(settings, patch) : patch
-  if (!patch.skybox) return landed
-  const parts = partsOf(settings.sky)
-  if (patch.sky !== undefined) {
-    const kept = hangs ? (landed.skyAside ?? keptAside(settings)) : {}
-    return { ...landed, skyAside: { ...kept, ...asideOf(parts, partsOf(patch.sky)) } }
+  if (settings.skybox) {
+    const landed = turnedBackOn(settings, patch)
+    if (patch.skybox !== undefined && !patch.skybox)
+      return { ...landed, sky: landed.sky ?? partsTakenDown(settings), skyAside: undefined }
+    if (!patch.skybox || patch.sky === undefined) return landed
+    const aside = asideOf(partsOf(settings.sky), partsOf(patch.sky))
+    return { ...landed, skyAside: { ...(landed.skyAside ?? keptAside(settings)), ...aside } }
   }
-  if (hangs) return patch
+  if (!patch.skybox) return patch
+  const parts = partsOf(settings.sky)
+  if (patch.sky !== undefined) return { ...patch, skyAside: asideOf(parts, partsOf(patch.sky)) }
   // Nothing set aside, written: left absent, it would read as a level hung before `skyAside`.
   if (physicalSkyOn(parts)) return { ...patch, skyAside: {} }
   const alone = pictureAlone(parts)

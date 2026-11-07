@@ -887,7 +887,6 @@ describe('a running job cancelled as it polls', () => {
   // launch poll a job the API said does not exist.
   it('settles cancelled for good when its poll answers not-found, never asking the cloud', async () => {
     const { manager, cancel, fail, noted } = await cancelledWhilePolled()
-    cancel.mockRejectedValue(Object.assign(new Error('unknown'), { status: 404 }))
 
     fail(Object.assign(new Error('unknown'), { status: 404 }))
 

@@ -2,7 +2,7 @@
   "name": "trillion3d-editor",
   "productName": "Trillion3D Editor",
   "version": "0.1.0",
-  "description": "A web game editor in the spirit of a professional game editor on the web",
+  "description": "A web game editor on the Trillion3D WebGPU engine, built first to be driven by AI agents over MCP.",
   "author": "Alban Pasquelin",
   "license": "PolyForm-Noncommercial-1.0.0",
   "private": true,

@@ -19,9 +19,13 @@ const SOURCES: Record<string, string> = import.meta.glob('./**/*.{ts,tsx,css}', 
   eager: true,
 })
 
-/** The node side: build scripts, the translation pipeline with its brief and glossary, the bridge. */
+/**
+ * The node side: the manifest, build scripts, the translation pipeline with its brief and glossary,
+ * the bridge.
+ */
 const TOOLS: Record<string, string> = import.meta.glob(
   [
+    '/package.json',
     '/scripts/**/*.{ts,json,md}',
     '/bridge/**/*.ts',
     // The translation memory: written by `assemble.ts`, never by hand, from the bundles checked here.
