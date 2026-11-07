@@ -7,7 +7,8 @@ import { ROW_LINE, rowSkin } from './styles'
 import type { TreeNode } from './treeTypes'
 import type { TreeVirtualRowProps } from './treeViewTypes'
 const INDENT = 'var(--sc-indent)'
-const PINNED = 'flex w-(--sc-control-inline) shrink-0 justify-center'
+/** The slot `renderTrailing` fills at a row's end, past the indentation; a column head keeps it. */
+export const TREE_PINNED = 'flex w-(--sc-control-inline) shrink-0 justify-center'
 const NO_MODIFIERS = { shiftKey: false, metaKey: false, ctrlKey: false }
 
 function treeDropGap<T extends TreeNode>({ state, virtual }: TreeVirtualRowProps<T>) {
@@ -44,10 +45,12 @@ function treeRowClass<T extends TreeNode>(
   state: TreeVirtualRowProps<T>['state'],
   row: VisibleTreeRow<T>,
   picked: boolean,
+  greyed: boolean,
 ): string {
   return cn(
     ROW_LINE,
-    'group cursor-pointer',
+    'group',
+    greyed ? 'cursor-not-allowed' : 'cursor-pointer',
     rowSkin(picked, { surface: 'row' }),
     state.over?.id === row.node.id &&
       state.over.target.zone === 'into' &&
@@ -66,6 +69,7 @@ export function TreeViewRow<T extends TreeNode>({ state, virtual }: TreeVirtualR
   if (row === undefined) return null
   if (row === null) return treeDropGap({ state, virtual })
   const picked = state.selected.has(row.node.id)
+  const greyed = state.greyed?.(row.node) ?? false
   const startDrag = (event: React.DragEvent<HTMLElement>): void => {
     if (event.target !== event.currentTarget) return event.preventDefault()
     const batch = state.batchFrom(row.node)
@@ -88,12 +92,13 @@ export function TreeViewRow<T extends TreeNode>({ state, virtual }: TreeVirtualR
         data-row={index}
         tabIndex={index === state.tabStop ? 0 : -1}
         aria-selected={picked}
+        aria-disabled={greyed || undefined}
         data-selected={picked || undefined}
         aria-expanded={row.hasChildren ? row.expanded : undefined}
         aria-level={row.depth + 1}
         aria-posinset={row.position}
         aria-setsize={row.siblings}
-        className={treeRowClass(state, row, picked)}
+        className={treeRowClass(state, row, picked, greyed)}
         draggable={state.canDrag(row.node)}
         onDragStart={startDrag}
         onDragOver={event => {
@@ -164,7 +169,7 @@ export function TreeViewRow<T extends TreeNode>({ state, virtual }: TreeVirtualR
           />
           {state.renderRow(row)}
         </div>
-        {state.renderTrailing && <span className={PINNED}>{state.renderTrailing(row)}</span>}
+        {state.renderTrailing && <span className={TREE_PINNED}>{state.renderTrailing(row)}</span>}
       </div>
     </li>
   )

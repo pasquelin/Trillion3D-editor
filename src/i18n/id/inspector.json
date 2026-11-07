@@ -11,6 +11,7 @@
     "linkAxesHint": "Satu sumbu yang digeser membawa sumbu lain, dalam rasio saat penguncian",
     "sectionFoldHint": "Lipat grup properti ini",
     "sectionUnfoldHint": "Buka lipatan grup properti ini",
+    "sectionOff": "Sakelar mati: nyalakan di baris judul untuk melihat pengaturannya",
     "reset": "Kembali ke nilai bawaan",
     "resetHint": "Mengembalikan properti ini ke keadaannya sebelum ada yang mengubahnya",
     "transform": "Transformasi",

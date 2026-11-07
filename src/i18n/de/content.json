@@ -1,8 +1,11 @@
 {
   "intents": {
-    "skyboxSource": "Als Himmel verwenden",
-    "skyboxSourceHint": "Öffnet das Skybox-Dokument und setzt diese Datei als Quelle des Panoramas",
-    "skyboxSourceNone": "Kein Himmel ist geöffnet: Öffnen Sie einen, oder erstellen Sie ihn mit „Als Himmel öffnen“ direkt darunter",
+    "backdrop": "Hinter die Szene legen",
+    "backdropHint": "Hängt diese Datei hinter die geöffnete Szene, wie die Zeile Himmel von Details › Hintergrund, in einem einzigen Rückgängig-Schritt. Mit „Physikalischer Himmel“ geht sie hinter die Wolken und den Nebel; sonst wird sie selbst zum Hintergrund",
+    "backdropModel": "Nur eine .gltf-Datei, die in {{folder}} abgelegt ist, ist ein Himmel; anderswo ist sie ein Modell, das nicht hinter die Szene kommt",
+    "skyboxSource": "Im offenen Himmel verwenden",
+    "skyboxSourceHint": "Setzt diese Datei als Panorama von „{{sky}}“, dem Himmel, der gerade zur Bearbeitung geöffnet ist. Die Szene ändert sich nur, wenn dieser Himmel hinter ihr hängt",
+    "skyboxSourceNone": "Kein Himmel ist zur Bearbeitung geöffnet: Öffnen Sie einen, oder erstellen Sie ihn mit „Als Himmel öffnen“. Für den Hintergrund der Szene gilt „Hinter die Szene legen“",
     "materialChannel": "Als Basisfarbe verwenden",
     "materialChannelHint": "Setzt dieses Bild als Basisfarbe des Materials des in der Szene gewählten Meshes, in einem einzigen Rückgängig-Schritt",
     "materialChannelNothing": "Kein Mesh ist ausgewählt: Wählen Sie eines in der Szene, sein Material erhält dieses Bild",
@@ -19,6 +22,19 @@
     "showTrashHint": "Den Papierkorb anzeigen, in dem gelöschte Dateien warten, bis er geleert wird",
     "inFolder": "In {{folder}}",
     "modifiedOn": "geändert am {{date}}",
+    "rootHint": "Die Projektwurzel, in der seine Ordner abgelegt sind; ein Klick zeigt, was sie enthält",
+    "columns": {
+      "name": "Name",
+      "nameHint": "Sortiert die Liste nach Name, von A bis Z; ein weiterer Klick kehrt die Reihenfolge um. Ordner bleiben oben",
+      "folder": "Ordner",
+      "folderHint": "Wo jede gefundene Datei abgelegt ist; „Im Ordner anzeigen“ in ihrem Menü führt Sie dorthin",
+      "type": "Typ",
+      "typeHint": "Sortiert die Liste nach Dateityp: Bild, Szene, Ton…; ein weiterer Klick kehrt die Reihenfolge um",
+      "size": "Größe",
+      "sizeHint": "Sortiert die Liste nach Größe auf dem Datenträger, die größte zuerst; ein weiterer Klick kehrt die Reihenfolge um",
+      "modified": "Geändert",
+      "modifiedHint": "Sortiert die Liste nach Änderungsdatum, das neueste zuerst; ein weiterer Klick kehrt die Reihenfolge um. Was heute geändert wurde, wird als Uhrzeit angezeigt"
+    },
     "kinds": {
       "level": "Szene",
       "script": "Skript",
@@ -139,7 +155,8 @@
       "new": "Neue Sammlung",
       "newHint": "Erstellt eine Sammlung: Dateien aus beliebigen Ordnern, die mit einem Klick wieder aufzufinden sind",
       "newName": "Neue Sammlung",
-      "none": "Keine Sammlung. Erstellen Sie eine mit +, und ziehen Sie dann Dateien hinein.",
+      "groupHint": "Dateien aus beliebigen Ordnern, unter einem Namen zusammengefasst. Ein Klick klappt die Liste ein oder aus; das + erstellt eine",
+      "noneHint": "Noch keine Sammlung. Das + in dieser Zeile erstellt eine; ziehen Sie danach Dateien hinein, sie bleiben in ihrem Ordner",
       "empty": "Diese Sammlung ist leer. Ziehen Sie Dateien hinein oder fügen Sie sie über ihr Menü hinzu.",
       "rowHint_one": "{{count, number}} Datei; ein Klick zeigt sie, wo immer sie abgelegt ist",
       "rowHint_many": "{{count, number}} Dateien; ein Klick zeigt sie, wo immer sie abgelegt sind",
@@ -168,6 +185,8 @@
     },
     "favorites": {
       "title": "Favoriten",
+      "groupHint": "Ordner, zu denen Sie mit einem Klick zurückkehren. Ein Klick klappt die Liste ein oder aus",
+      "noneHint": "Noch kein Favorit. Rechtsklick auf einen Ordner, dann „Zu Favoriten hinzufügen“: Er erscheint hier, einen Klick entfernt",
       "add": "Zu Favoriten hinzufügen",
       "addHint": "Fügt diesen Ordner dem Abschnitt Favoriten hinzu, um mit einem Klick dorthin zurückzukehren",
       "remove": "Aus Favoriten entfernen",
@@ -195,13 +214,11 @@
       "writing": "Schreiben…",
       "cancel": "Diese Datei nicht importieren"
     },
-    "sortHint": "Sortiert die Dateien nach Name; Ordner bleiben vorne",
+    "sortHint": "Sortiert die Dateien nach Name, Art, Größe oder Änderungsdatum; Ordner bleiben vorne",
     "gridViewHint": "Zeigt die Dateien als Miniaturen, mit Vorschau der Bilder",
     "listViewHint": "Zeigt die Dateien als Liste, eine pro Zeile",
     "smallerHint": "Kleinere Miniaturen, um mehr Dateien auf einmal zu sehen",
     "largerHint": "Größere Miniaturen, um die Bilder besser zu sehen",
-    "more": "Ansicht",
-    "moreHint": "Die Sortierung, die Miniaturgröße und der Papierkorb, wenn die Leiste zu wenig Platz hat",
     "items_one": "{{count, number}} Element",
     "items_many": "{{count, number}} Elemente",
     "items_other": "{{count, number}} Elemente",
@@ -267,12 +284,16 @@
     "libraryRefusedHint": "Fragt die entfernte Bibliothek erneut an",
     "noneRemote": "Nichts in dieser entfernten Bibliothek. Generieren Sie etwas, um zu beginnen.",
     "type": "Typ",
+    "typeHint": "Zeigt nur Assets eines Typs: Bilder, Videos, Sounds, 3D-Modelle oder Himmel",
     "details": "Detail der Zeile",
     "sourceName": {
       "mine": "Meine Bibliothek"
     },
     "fetchHint": "Doppelklicken, um es in das Projekt zu holen und zu öffnen",
     "heldHint": "Bereits in diesem Projekt: Doppelklicken, um es zu öffnen",
+    "nothingYet": "In den bisher gelesenen Seiten gibt es nichts zu zeigen, aber es sind noch weitere zu lesen.",
+    "readOn": "Weiterlesen",
+    "readOnHint": "Fragt die Bibliothek nach den nächsten Seiten",
     "heldIn": "Bereits im Projekt, in {{folder}}",
     "sourceHint": {
       "mine": "Was Ihr Konto bereits erzeugt oder hochgeladen hat. Ein Klick zeigt es hier, ein Doppelklick auf ein Asset lädt es in das Projekt herunter."

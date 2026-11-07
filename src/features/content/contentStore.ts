@@ -8,6 +8,7 @@ import {
 } from '@/helpers/collectionState'
 import type { LibrarySource } from '@/features/cloud/facets'
 import { useProjectStore } from '@/stores/project'
+import { FOLDER_ROOT } from '@shared/domain/folder'
 import { dirname, normalizePath } from '@/vfs/types'
 import {
   canWalkBy,
@@ -31,7 +32,10 @@ type ContentState = {
   /** ADS's collection bar: the search, grid or list, the order, the size of the thumbnails. */
   collection: CollectionState
   showTrash: boolean
-  /** The folders unfolded in the folder tree. */
+  /**
+   * The rows unfolded in the folder tree: folders, the project's own row (`FOLDER_ROOT`), and the
+   * Collections and Favorites rows (`COLLECTIONS_ROW`, `FAVORITES_ROW`).
+   */
   expanded: readonly string[]
   /** The entry whose name is being typed, if any. */
   renaming: string | null
@@ -49,10 +53,18 @@ type ContentState = {
   library: CollectionState
 }
 
+/**
+ * The Collections and Favorites rows among the folders, by ids no path can take: a project path
+ * never starts with `//`, which is how the folder tree tells a library's row from a folder's too.
+ */
+export const COLLECTIONS_ROW = '//collections'
+export const FAVORITES_ROW = '//favorites'
+
 const START: Omit<ContentState, 'collection' | 'showTrash' | 'library'> = {
   walk: FOLDER_WALK_START,
   selection: [],
-  expanded: [],
+  // Every group open: a newcomer sees what each holds as soon as it holds something.
+  expanded: [COLLECTIONS_ROW, FAVORITES_ROW, FOLDER_ROOT],
   renaming: null,
   browsedCollection: null,
   browsedSource: null,
@@ -171,6 +183,14 @@ export function toggleFolderOpen(folder: string): void {
 
 export function setExpandedFolders(expanded: readonly string[]): void {
   set({ expanded })
+}
+
+/**
+ * Unfolds a row of the folder tree, so what was just put under it shows: a collection where its
+ * name is typed, a favourite where it is clicked.
+ */
+export function unfoldRow(id: string): void {
+  set(state => (state.expanded.includes(id) ? {} : { expanded: [...state.expanded, id] }))
 }
 
 export function startRename(path: string | null): void {

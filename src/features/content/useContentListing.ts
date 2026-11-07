@@ -12,6 +12,7 @@ import { writeLog } from '@/stores/editor'
 import { dirname, type FileSystem } from '@/vfs/types'
 import { useCollections } from './collectionsStore'
 import { entriesOfKinds, inCollection, kindFilters } from './contentFilters'
+import { kindWordOf } from './entryFacts'
 import { browsedFolder, browseFolder, revealEntry, useContentStore } from './contentStore'
 import { browsedIn, isInTrash, listFolders, projectListing, type ListedEntry } from './fileOps'
 import { noteListed, useThumbnails } from './thumbnails'
@@ -51,7 +52,7 @@ const NO_PATHS: readonly string[] = []
  * recursively); a collection shows its own files, wherever they are. All three combine.
  */
 export function useContentListing(): ContentListing {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const folder = useContentStore(browsedFolder)
   const search = useContentStore(state => state.collection.search.trim())
   const sort = useContentStore(state => state.collection.sort)
@@ -133,9 +134,10 @@ export function useContentListing(): ContentListing {
     }
   }
 
+  // `t` follows the language: the Type order compares the words the column shows.
   const entries = useMemo(
-    () => entriesSorted(read?.entries ?? [], sort, i18n.language),
-    [read?.entries, sort, i18n.language],
+    () => entriesSorted(read?.entries ?? [], sort, i18n.language, entry => kindWordOf(entry, t)),
+    [read?.entries, sort, i18n.language, t],
   )
   return {
     folders,

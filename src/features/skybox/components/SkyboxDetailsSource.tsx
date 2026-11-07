@@ -39,7 +39,7 @@ export const SkyboxDetailsSource = memo(function SkyboxDetailsSource({
   source: string | null
 }) {
   const { t } = useTranslation()
-  const options = useSkyFiles()
+  const options = useSkyFiles(source)
   const aimAt = useContext(DropAimContext)
   const label = t('skybox.panorama')
 

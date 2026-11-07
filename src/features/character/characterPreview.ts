@@ -1,7 +1,6 @@
 import type { Action, Clip, Mixer } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import { poseTriple } from '@/engine/poseTriple'
-import { createPreviewStage } from '@/engine/previewStage'
+import { createPreviewStage, MODEL_STAGE } from '@/engine/previewStage'
 import { onceByKey } from '@/helpers/onceByKey'
 import type { AssetSource } from '@/runtime/build'
 import { loadedIn } from '@/runtime/animation/modelAnimator'
@@ -68,12 +67,7 @@ export function createCharacterPreview(
   manifest: string,
   assets: AssetSource,
 ) {
-  const stage = createPreviewStage(engine, canvas, {
-    grid: { half: 3, axes: false },
-    sun: { at: [3, 6, 4], shadows: true },
-    fill: 0.8,
-    exposure: 1,
-  })
+  const stage = createPreviewStage(engine, canvas, MODEL_STAGE)
   const { world } = stage
 
   const library = createMotionLibrary(assets)
@@ -116,16 +110,7 @@ export function createCharacterPreview(
   const other = (path: string) => others.get(path)
 
   const frame = () => {
-    if (!model) return
-    const box = engine.math.box3().setFromObject(model)
-    if (box.isEmpty()) return
-    const pose = engine.pose.fromBounds(box, { direction: engine.math.vector3(0.6, 0.25, 1) })
-    const [x, y, z] = poseTriple(pose.position)
-    const target = poseTriple(pose.target)
-    world.camera.position.set(x, y, z)
-    world.controls.target?.set(...target)
-    world.camera.lookAt(...target)
-    world.invalidate()
+    if (model) stage.frame(model)
   }
 
   const stopFrames = stage.animate(delta => {

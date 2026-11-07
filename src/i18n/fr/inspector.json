@@ -11,6 +11,7 @@
     "linkAxesHint": "Un axe déplacé entraîne les autres dans le rapport où ils étaient au verrouillage",
     "sectionFoldHint": "Replie ce groupe de propriétés",
     "sectionUnfoldHint": "Déplie ce groupe de propriétés",
+    "sectionOff": "Interrupteur éteint : allumez-le dans le titre pour voir ses réglages",
     "reset": "Revenir à la valeur par défaut",
     "resetHint": "Remet cette propriété là où elle était avant toute modification",
     "transform": "Transformation",

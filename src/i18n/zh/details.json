@@ -44,7 +44,6 @@
       "jumpSpeed": "跳跃力度（m/s）",
       "jumps": "空中跳跃次数",
       "killZ": "坠落重生高度（m）",
-      "partOn": "已启用",
       "skyParts": {
         "atmosphere": "大气",
         "sun": "太阳",
@@ -53,7 +52,7 @@
         "clouds": "云"
       },
       "skyPartNeeds": {
-        "clouds": "云需要大气：请先在“大气”分区中启用它"
+        "clouds": "云需要大气：请先在“大气”分区中启用它。"
       },
       "skyPartHints": {
         "atmosphere": "行星的大气：天空的颜色、黎明和黄昏，以及让远方泛蓝的薄雾。云需要它。关闭后，它不再绘制，其设置也会被遗忘",

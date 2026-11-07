@@ -13,19 +13,18 @@ export type ImportProgressRowProps = {
  * identity of every row it does not touch: one stage change then re-renders one row, not all.
  *
  * No bar: writing a file into the project has nothing to measure, and `ProgressRow` draws none
- * for a stage without a ratio rather than an empty one. A file being written or downloaded has no
- * button: the transfer cannot be stopped halfway, and a button there would promise it.
+ * for a stage without a ratio rather than an empty one. A file being written has no button: it
+ * cannot be stopped halfway, and a button there would promise it.
  */
 export const ImportProgressRow = memo(function ImportProgressRow({
   entry,
 }: ImportProgressRowProps) {
   const { t } = useTranslation()
   const failed = entry.stage === 'failed'
-  const working = entry.stage === 'writing' || entry.stage === 'fetching'
+  const working = entry.stage === 'writing'
   const statuses: Record<ImportRow['stage'], string> = {
     queued: t('ingest.queued'),
     writing: t('content.importing.writing'),
-    fetching: t('assets.badge.fetching'),
     failed: t('ingest.failed'),
   }
 

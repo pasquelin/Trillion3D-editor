@@ -316,7 +316,14 @@ describe('cloud.pull', () => {
     expect(after.selection).toBe(before.selection)
   })
 
-  it('leaves no row once the files are in, keeping a failure from before', async () => {
+  /** What the Output Log says went wrong: an error is also a notification, until dismissed. */
+  const errorsSaid = () =>
+    useLogStore
+      .getState()
+      .unread.filter(entry => entry.level === 'error')
+      .map(entry => entry.text)
+
+  it('draws no row in the panel, come what may: the tile says it is coming', async () => {
     answering([{ assetId: 'a', status: 'failed', error: 'network' }])
     await ok('cloud.pull', { remoteAssetIds: ['a'] })
     answering([
@@ -325,27 +332,25 @@ describe('cloud.pull', () => {
     ])
     await ok('cloud.pull', { remoteAssetIds: ['b', 'c'] })
 
-    expect(Object.values(useImports.getState().progress).map(row => row.stage)).toEqual(['failed'])
+    expect(useImports.getState().progress).toEqual({})
   })
 
   it('says a rate limit as spent, not as a retry under way', async () => {
+    clearLog()
     answering([{ assetId: 'a', status: 'failed', error: 'rate-limited' }])
 
     await ok('cloud.pull', { remoteAssetIds: ['a'] })
 
-    expect(Object.values(useImports.getState().progress)).toMatchObject([
-      { stage: 'failed', reason: 'errors.rateLimited' },
-    ])
+    expect(errorsSaid()[0]).toContain(i18n.t('errors.rateLimited'))
   })
 
-  it('keeps a failure on its row, with the sentence for its code', async () => {
+  it('notifies of a failure, with the sentence for its code', async () => {
+    clearLog()
     answering([{ assetId: 'a', status: 'failed', error: 'network' }])
 
     await ok('cloud.pull', { remoteAssetIds: ['a'] })
 
-    expect(Object.values(useImports.getState().progress)).toMatchObject([
-      { stage: 'failed', reason: 'errors.network' },
-    ])
+    expect(errorsSaid()[0]).toContain(i18n.t('errors.network'))
   })
 
   it('says a refusal of every asset once, not once per asset', async () => {
@@ -360,16 +365,14 @@ describe('cloud.pull', () => {
         return refused
       },
     )
+    clearLog()
 
     await ok('cloud.pull', { remoteAssetIds: ['a', 'b', 'c'] })
 
-    expect(Object.values(useImports.getState().progress)).toMatchObject([
-      {
-        stage: 'failed',
-        name: i18n.t('assets.count', { count: 3 }),
-        reason: 'errors.invalidCredentials',
-      },
-    ])
+    const said = errorsSaid()
+    expect(said).toHaveLength(1)
+    expect(said[0]).toContain(i18n.t('assets.count', { count: 3 }))
+    expect(said[0]).toContain(i18n.t('errors.invalidCredentials'))
   })
 
   it('marks the assets moving until the transfer ends', async () => {

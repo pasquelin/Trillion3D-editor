@@ -11,6 +11,7 @@
     "linkAxesHint": "Bir ekseni hareket ettirmek, kilitlendikleri andaki oranla diğerlerini de birlikte götürür",
     "sectionFoldHint": "Bu özellik grubunu daraltır",
     "sectionUnfoldHint": "Bu özellik grubunu genişletir",
+    "sectionOff": "Anahtar kapalı: ayarlarını görmek için başlık satırında açın",
     "reset": "Varsayılana dön",
     "resetHint": "Bu özelliği, hiçbir şey onu değiştirmeden önceki hâline geri koyar",
     "transform": "Dönüşüm",

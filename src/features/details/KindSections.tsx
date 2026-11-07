@@ -40,7 +40,6 @@ import {
 } from './propertyFields'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { MaterialSlotSection } from '@/features/material/components/MaterialSlotSection'
-import { usePropertyFiltering } from '@/components/propertyFilter'
 import {
   sameFieldValue,
   sharedFields,
@@ -330,14 +329,13 @@ const LIGHT_FUNCTION_SCALE: [number, number, number] = [10.24, 10.24, 10.24]
 function LightFunctionSection({ actor }: { actor: ActorOf<'light'> }) {
   const { t } = useTranslation()
   const patch = usePatch(actor)
-  const searching = usePropertyFiltering()
   // An ambient or sky light projects nothing.
   if (actor.light === 'ambient' || actor.light === 'hemisphere') return null
   return (
     <PropertySection
       title={t('details.lightFunction')}
       scId="lightFunction"
-      defaultOpen={searching || Boolean(actor.lightFunction)}
+      defaultOpen={Boolean(actor.lightFunction)}
     >
       <PictureField
         label={t('inspector.fields.lightFunction')}

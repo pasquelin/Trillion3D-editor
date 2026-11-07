@@ -50,6 +50,15 @@ export function inEditGesture<T>(gesture: EditGesture | null, edit: () => T): T 
   }
 }
 
+/**
+ * A change that is a gesture of its own: a switch or a choice has no drag to hold, and two of
+ * them in a row would otherwise merge into one undo step.
+ */
+export const ownGesture =
+  <T>(onChange: (value: T) => void): ((value: T) => void) =>
+  value =>
+    inEditGesture(newEditGesture(), () => onChange(value))
+
 /** The gesture of the edit under way, or null: what a store tags the entry it pushes with. */
 export const currentEditGesture = (): EditGesture | null => writing
 

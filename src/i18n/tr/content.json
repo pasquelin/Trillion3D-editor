@@ -1,8 +1,11 @@
 {
   "intents": {
-    "skyboxSource": "Gökyüzü olarak kullan",
-    "skyboxSourceHint": "Skybox belgesini açar ve bu dosyayı panorama kaynağı olarak ayarlar",
-    "skyboxSourceNone": "Açık gökyüzü yok: birini açın ya da hemen aşağıdaki “Gökyüzü olarak aç” ile oluşturun",
+    "backdrop": "Sahnenin arkasına koy",
+    "backdropHint": "Bu dosyayı açık sahnenin arkasına asar; Ayrıntılar › Arka plan’daki Gökyüzü satırının yaptığı gibi, tek bir geri alma adımında. Fiziksel gökyüzü altında bulutların ve sisin arkasına geçer; aksi halde tek başına arka plan olur",
+    "backdropModel": "Yalnızca {{folder}} içinde bulunan bir .gltf gökyüzüdür; başka yerde ise bir modeldir ve sahnenin arkasına geçmez",
+    "skyboxSource": "Açık gökyüzüne koy",
+    "skyboxSourceHint": "Bu dosyayı, düzenleme için açık olan “{{sky}}” gökyüzünün panorama kaynağı olarak ayarlar. Sahne yalnızca bu gökyüzü arkasındaysa değişir",
+    "skyboxSourceNone": "Düzenleme için açık gökyüzü yok: birini açın ya da “Gökyüzü olarak aç” ile oluşturun. Sahnenin arka planı için “Sahnenin arkasına koy” kullanın",
     "materialChannel": "Temel renk olarak kullan",
     "materialChannelHint": "Bu görüntüyü sahnede seçili meshin kendi materyaline temel renk olarak tek bir geri alma adımında koyar",
     "materialChannelNothing": "Hiçbir mesh seçili değil: sahnede birini seçin, materyali bu görüntüyü alacak",
@@ -19,6 +22,19 @@
     "showTrashHint": "Silinen dosyaların, boşaltılana kadar beklediği çöpü gösterir",
     "inFolder": "{{folder}} içinde",
     "modifiedOn": "{{date}} tarihinde değiştirildi",
+    "rootHint": "Projenin kökü; klasörlerinin tutulduğu yer. Tıklamak içeriğini gösterir",
+    "columns": {
+      "name": "Ad",
+      "nameHint": "Listeyi ada göre A’dan Z’ye sıralar; bir tıklama tersine çevirir. Klasörler başta kalır",
+      "folder": "Klasör",
+      "folderHint": "Bulunan her dosyanın tutulduğu yer; menüsündeki Klasörde göster bu yere götürür",
+      "type": "Tür",
+      "typeHint": "Listeyi dosya türüne göre sıralar: görüntü, sahne, ses…; bir tıklama tersine çevirir",
+      "size": "Boyut",
+      "sizeHint": "Listeyi diskteki boyuta göre sıralar, en ağır olan başta; bir tıklama tersine çevirir",
+      "modified": "Değiştirildi",
+      "modifiedHint": "Listeyi değiştirilme tarihine göre sıralar, en yeni başta; bir tıklama tersine çevirir. Bugün değişenler saat olarak görünür"
+    },
     "kinds": {
       "level": "Sahne",
       "script": "Betik",
@@ -139,7 +155,8 @@
       "new": "Yeni koleksiyon",
       "newHint": "Koleksiyon oluşturur: herhangi bir klasörden alınan dosyalar, tek tıklamayla yeniden bulunur.",
       "newName": "Yeni koleksiyon",
-      "none": "Henüz koleksiyon yok. + ile bir tane oluşturun, sonra dosyaları üzerine sürükleyin.",
+      "groupHint": "İstediğiniz klasörlerdeki dosyalar tek bir ad altında toplanır. Bir tıklama listeyi katlar ya da açar; + bir tane oluşturur",
+      "noneHint": "Henüz koleksiyon yok. Bu satırdaki + bir tane oluşturur; sonra dosyaları üzerine sürükleyin, dosyalar klasörlerinde kalır",
       "empty": "Bu koleksiyon boş. Dosyaları üzerine sürükleyin ya da kendi menülerinden ekleyin.",
       "rowHint_one": "{{count, number}} dosya; bir tıklama, nerede saklanırsa saklansın onu gösterir",
       "rowHint_many": "{{count, number}} dosya; bir tıklama, nerede saklanırlarsa saklansın onları gösterir",
@@ -168,6 +185,8 @@
     },
     "favorites": {
       "title": "Favoriler",
+      "groupHint": "Tek tıkla geri dönülecek klasörler. Bir tıklama listeyi katlar ya da açar",
+      "noneHint": "Henüz favori yok. Bir klasöre sağ tıklayın, sonra “Favorilere ekle”yi seçin: burada, bir tık uzaklıkta görünür",
       "add": "Favorilere ekle",
       "addHint": "Bu klasörü Favoriler bölümüne ekler; oraya tek tıklamayla dönmek için.",
       "remove": "Favorilerden çıkar",
@@ -195,13 +214,11 @@
       "writing": "Yazılıyor…",
       "cancel": "Bu dosyayı içe aktarma"
     },
-    "sortHint": "Dosyaları ada göre sıralar; klasörler başta kalır",
+    "sortHint": "Dosyaları ada, türe, boyuta ya da değiştirilme tarihine göre sıralar; klasörler başta kalır",
     "gridViewHint": "Dosyaları görüntülerin önizlemeleriyle küçük resim olarak gösterir",
     "listViewHint": "Dosyaları liste halinde, her satırda bir tane olacak şekilde gösterir",
     "smallerHint": "Küçük resimleri küçültür, aynı anda daha çok dosya görmek için",
     "largerHint": "Küçük resimleri büyütür, görüntüleri daha iyi görmek için",
-    "more": "Görünüm",
-    "moreHint": "Sıralama, küçük resim boyutu ve çöp, çubukta yer kalmadığında",
     "items_one": "{{count, number}} öğe",
     "items_many": "{{count, number}} öğe",
     "items_other": "{{count, number}} öğe",
@@ -267,12 +284,16 @@
     "libraryRefusedHint": "Uzak kitaplığı yeniden ister",
     "noneRemote": "Bu uzak kitaplıkta hiçbir şey yok. Başlamak için bir şey üretin.",
     "type": "Tür",
+    "typeHint": "Yalnızca tek bir türdeki varlıkları gösterir: resimler, videolar, sesler, 3B modeller veya gökyüzleri",
     "details": "Satır ayrıntısı",
     "sourceName": {
       "mine": "Kitaplığım"
     },
     "fetchHint": "Projeye getirip açmak için çift tıklayın",
     "heldHint": "Zaten bu projede: açmak için çift tıklayın",
+    "nothingYet": "Şimdiye kadar okunan sayfalarda gösterilecek bir şey yok, ancak okunacak başka sayfalar var.",
+    "readOn": "Devamını oku",
+    "readOnHint": "Kitaplıktan sonraki sayfaları ister",
     "heldIn": "Projede zaten var: {{folder}} içinde",
     "sourceHint": {
       "mine": "Hesabınızın zaten ürettiği ya da gönderdiği şeyler. Bir tıklama bunları burada gösterir, bir varlığa çift tıklama onu projeye indirir."

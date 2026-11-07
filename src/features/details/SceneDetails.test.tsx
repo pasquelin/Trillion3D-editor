@@ -2,6 +2,7 @@
 import '@/testing/setup-fixtures'
 import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { FIELD_HELP } from '@/components/styles'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
 import fieldWords from '@/i18n/fr/engineFields.json'
@@ -33,9 +34,17 @@ async function draw(settings: Partial<LevelSettings>) {
   return view
 }
 
+const heading = (title: string) => screen.getByRole('button', { name: new RegExp(title, 'i') })
+
 const unfold = (title: string) => {
-  const heading = screen.getByRole('button', { name: new RegExp(title, 'i') })
-  if (heading.getAttribute('aria-expanded') === 'false') fireEvent.click(heading)
+  if (heading(title).getAttribute('aria-expanded') === 'false') fireEvent.click(heading(title))
+}
+
+/** A part's switch, in its section's title row. */
+const switchOf = (part: string) => {
+  const found = document.querySelector(`[data-sc="field:world.sky.${part}.on"]`)
+  if (!(found instanceof HTMLInputElement)) throw new Error(`no switch ${part}`)
+  return found
 }
 
 beforeAll(() => {
@@ -212,10 +221,7 @@ describe('what hangs behind the scene', () => {
 
   it('greys the clouds without the air with a picture hanging, as under any backdrop', async () => {
     await draw({ skybox: 'Images/dusk.png', sky: { atmosphere: false } })
-    unfold('Nuages')
-    await settle()
-    const toggle = document.querySelector('[data-sc="world.sky.clouds.on"] [aria-disabled="true"]')
-    expect(toggle ?? document.querySelector('[aria-disabled="true"]')).not.toBeNull()
+    expect(switchOf('clouds').getAttribute('aria-disabled')).toBe('true')
   })
 })
 
@@ -259,17 +265,8 @@ describe('a part of the sky', () => {
 })
 
 describe('one undo step per switch', () => {
-  const switchOf = (part: string) => {
-    const found = document.querySelector(`[data-sc$="world.sky.${part}.on"]`)
-    if (!(found instanceof HTMLInputElement)) throw new Error(`no switch ${part}`)
-    return found
-  }
-
   it('undoes one part’s switch at a time, not the two in a row', async () => {
     await draw({ sky: { atmosphere: false, sun: false } })
-    unfold('Atmosphère')
-    unfold('Soleil')
-    await settle()
     fireEvent.click(switchOf('atmosphere'))
     await settle()
     fireEvent.click(switchOf('sun'))
@@ -283,8 +280,6 @@ describe('one undo step per switch', () => {
 
   it('undoes the backdrop’s choice apart from the switch before it', async () => {
     await draw({ sky: { atmosphere: false } })
-    unfold('Atmosphère')
-    await settle()
     fireEvent.click(switchOf('atmosphere'))
     await settle()
     const kind = [...document.querySelectorAll('select')].find(one =>
@@ -295,5 +290,83 @@ describe('one undo step per switch', () => {
     await settle()
     undoLevel()
     expect(useLevelStore.getState().level?.settings.sky).toMatchObject({ atmosphere: {} })
+  })
+})
+
+describe('a part’s switch, in its title row', () => {
+  it('turns the part on folded, in one undo step, leaving the section folded', async () => {
+    await draw({ sky: { atmosphere: false } })
+    expect(heading('Atmosphère').getAttribute('aria-expanded')).toBe('false')
+    expect(switchOf('atmosphere').checked).toBe(false)
+
+    fireEvent.click(switchOf('atmosphere'))
+    await settle()
+    expect(useLevelStore.getState().level?.settings.sky).toMatchObject({ atmosphere: {} })
+    expect(switchOf('atmosphere').checked).toBe(true)
+    expect(heading('Atmosphère').getAttribute('aria-expanded')).toBe('false')
+
+    undoLevel()
+    expect(useLevelStore.getState().level?.settings.sky).toMatchObject({ atmosphere: false })
+  })
+
+  it('is named by its part, and its tooltip explains it', async () => {
+    await draw({ sky: true })
+    const sun = screen.getByRole('switch', { name: 'Soleil' })
+
+    expect(sun).toBe(switchOf('sun'))
+    expect(sun.getAttribute('data-tooltip-content')).toBe(
+      i18n.t('details.settings.skyPartHints.sun'),
+    )
+  })
+
+  it('shows the part’s rows only while it is on', async () => {
+    const { container } = await draw({ sky: { sun: false } })
+    unfold('Soleil')
+    await settle()
+    expect(container.textContent).not.toContain('Intensité (lux)')
+
+    fireEvent.click(switchOf('sun'))
+    await settle()
+    expect(container.textContent).toContain('Intensité (lux)')
+  })
+
+  // An open section with nothing under its title read as broken.
+  it('says why it is empty, unfolded while off, in the muted help line', async () => {
+    await draw({ sky: { sun: false } })
+    unfold('Soleil')
+    await settle()
+    const said = screen.getByText(i18n.t('inspector.sectionOff'))
+    expect(said.className).toContain(FIELD_HELP)
+
+    fireEvent.click(switchOf('sun'))
+    await settle()
+    expect(screen.queryByText(i18n.t('inspector.sectionOff'))).toBeNull()
+  })
+
+  it('says what to turn on first, unfolded while its switch waits on another part', async () => {
+    await draw({ sky: { atmosphere: false, clouds: { thicknessKm: 3 } } })
+    unfold('Nuages')
+    await settle()
+
+    expect(screen.getByText(i18n.t('details.settings.skyPartNeeds.clouds'))).toBeInTheDocument()
+    expect(screen.queryByText(i18n.t('inspector.sectionOff'))).toBeNull()
+  })
+
+  it('greys the clouds without the air: no change taken, the reason then the hint', async () => {
+    const sky = { atmosphere: false, clouds: { thicknessKm: 3 } }
+    await draw({ sky })
+    const clouds = switchOf('clouds')
+
+    expect(clouds.getAttribute('aria-disabled')).toBe('true')
+    expect(clouds.hasAttribute('disabled')).toBe(false)
+    expect(clouds.checked).toBe(false)
+    expect(clouds.getAttribute('data-tooltip-content')).toBe(
+      `${i18n.t('details.settings.skyPartNeeds.clouds')} ${i18n.t('details.settings.skyPartHints.clouds')}`,
+    )
+
+    fireEvent.click(clouds)
+    await settle()
+    expect(useLevelStore.getState().level?.settings.sky).toEqual(sky)
+    expect(heading('Nuages').getAttribute('aria-expanded')).toBe('false')
   })
 })

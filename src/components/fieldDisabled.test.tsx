@@ -2,7 +2,10 @@
 import '@/testing/setup-fixtures'
 import { fireEvent, render, screen } from '@/testing/library-fixtures'
 import { describe, expect, it, vi } from 'vitest'
+import { LANGUAGES } from '@shared/i18n/languages'
+import { TRANSLATIONS } from '@/i18n'
 import { ColorField } from './ColorField'
+import { tipOf } from './fieldDisabled'
 import { NumberField } from './NumberField'
 import { RangeField } from './RangeField'
 import { SelectField } from './SelectField'
@@ -240,5 +243,29 @@ describe('a field that waits on another option', () => {
 
     expect(onChange).not.toHaveBeenCalled()
     resetIsInert()
+  })
+})
+
+describe('the tooltip of a row that waits', () => {
+  const said = (hint: string | undefined, blocked?: string) =>
+    tipOf(hint, blocked)?.['data-tooltip-content']
+
+  it('reads the reason, then the hint, as two sentences', () => {
+    expect(said('Des nuages en volume', WHY)).toBe(`${WHY} Des nuages en volume`)
+  })
+
+  // Written without its stop, the reason ran into the hint: « … Atmosphère Des nuages … ».
+  it.each(LANGUAGES.map(language => language.code))(
+    'finds the stop of a part’s reason written in its text: %s',
+    code => {
+      for (const reason of Object.values(TRANSLATIONS[code].details.settings.skyPartNeeds))
+        expect(reason).toMatch(/[.!?…。！？।؟]$/u)
+    },
+  )
+
+  it('leaves a lone reason or a lone hint as written', () => {
+    expect(said(undefined, 'Activez d’abord l’atmosphère')).toBe('Activez d’abord l’atmosphère')
+    expect(said('Des nuages en volume')).toBe('Des nuages en volume')
+    expect(tipOf(undefined)).toBeUndefined()
   })
 })

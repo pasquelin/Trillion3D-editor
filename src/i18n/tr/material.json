@@ -37,6 +37,7 @@
     "paletteSearchHint": "Bir düğümün adından, ne yaptığından ya da ailesinden kelimeler yazın; oklar listede gezinir, Enter vurgulanan satırı seçer",
     "paletteNothing": "Bu adda düğüm yok",
     "paletteCategory": "Kategori",
+    "paletteCategoryHint": "Yalnızca bu grafiğin içerebildiği düğümlerden bir ailesini gösterir",
     "paletteRowHint": "{{hint}}. Grafiğin ortasına koymak için çift tıklayın, ya da olması gereken yere sürükleyin.",
     "result": "Materyal",
     "resultHint": "Materyalin düğümü: her giriş, etki alanının okuduğu bir çıkıştır; bağlı bir bağlantı temel özelliğin yerini alır",

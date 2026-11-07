@@ -12,10 +12,13 @@ export function foldTreeBranch(
   const next = new Set(expandedIds)
   next.delete(rootId)
   const parentById = new Map(nodes.map(node => [node.id, node.parentId]))
+  // Only a missing parent ends the walk: `''` is an id like any other, the Content Browser's
+  // project row (`FOLDER_ROOT`).
+  const parentOf = (id: string): string | null => parentById.get(id) ?? null
 
   for (const candidate of next) {
     const visited = new Set<string>()
-    for (let parent = parentById.get(candidate); parent; parent = parentById.get(parent)) {
+    for (let parent = parentOf(candidate); parent !== null; parent = parentOf(parent)) {
       if (parent === rootId) {
         next.delete(candidate)
         break

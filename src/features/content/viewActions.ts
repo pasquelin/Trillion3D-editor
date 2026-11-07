@@ -5,6 +5,7 @@ import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { LIBRARY_SOURCES, libraryTypes, TYPE_FACET } from '@/features/cloud/facets'
 import { revealPanel } from '@/features/shell/panels'
 import { MAX_THUMBNAIL, MIN_THUMBNAIL, setFacetValue } from '@/helpers/collectionState'
+import { FOLDER_SORTS, folderSortOf } from '@/helpers/folderSort'
 import { modelHolding } from '@/model/compiledModel'
 import { noProject, projectFs } from '@/stores/project'
 import { collectionNamed } from '@/project/collections'
@@ -36,7 +37,12 @@ const ContentViewInput = z.object({
     .optional()
     .describe('Back or forward along the folders browsed, or up to the parent folder'),
   view: z.enum(['grid', 'list']).optional(),
-  sort: z.enum(['name', 'nameDesc']).optional().describe('Folders first, then names A→Z or Z→A'),
+  sort: z
+    .enum(FOLDER_SORTS)
+    .optional()
+    .describe(
+      "The order, as the list view's column titles set it: folders first, then by name (A→Z), type (the kind word, A→Z), size (smallest first) or modified (oldest first); the Desc suffix reverses it, so sizeDesc is the heaviest first and modifiedDesc the latest change first",
+    ),
   search: z
     .string()
     .optional()
@@ -83,7 +89,7 @@ function shown() {
   return {
     folder: browsedFolder(state),
     view: drawn.view,
-    sort: collection.sort ?? 'name',
+    sort: folderSortOf(collection.sort),
     search: drawn.search,
     thumbnailSize: drawn.thumbnailSize,
     trash: showTrash,

@@ -17,6 +17,7 @@
     "crumbs": "当前文件夹",
     "projectFolder": "项目",
     "crumbHint": "回到这个文件夹",
+    "crumbHereHint": "当前显示的文件夹；单击可完整显示它，并取消当前搜索",
     "back": "后退",
     "backHint": "回到刚才显示的文件夹",
     "forward": "前进",
@@ -27,7 +28,13 @@
     "fileInfoHint": "打开一个窗口，说明工作室关于这一项所知道的一切",
     "sort": {
       "name": "名称：A 到 Z",
-      "nameDesc": "名称：Z 到 A"
+      "nameDesc": "名称：Z 到 A",
+      "type": "类型，从 A 到 Z",
+      "typeDesc": "类型，从 Z 到 A",
+      "sizeDesc": "大小，最大的在前",
+      "size": "大小，最小的在前",
+      "modifiedDesc": "修改时间，最新的在前",
+      "modified": "修改时间，最早的在前"
     }
   }
 }

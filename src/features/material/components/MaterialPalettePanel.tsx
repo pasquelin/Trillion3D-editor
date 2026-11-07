@@ -114,6 +114,7 @@ function PaletteBrowser({
       keyOf={sameKind}
       describe={describe}
       categoryLabel={t('material.paletteCategory')}
+      categoryHint={t('material.paletteCategoryHint')}
       onActivate={kind => {
         rememberKind(kind)
         onAdd(kind)

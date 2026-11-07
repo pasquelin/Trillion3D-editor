@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommandScope } from '@shared/domain/command'
 import { UI_RESOLUTIONS, isUiResolutionId, uiResolutionOf } from '@shared/domain/uiResolution'
+import { PANE_TOOLBAR_COLUMN } from '@/components/styles'
 import { Toolbar } from '@/components/Toolbar/Toolbar'
 import { act } from '@/core/actions/registry'
 import { markDocumentModified, useFrontPath, type DocumentParams } from '@/features/shell/documents'
@@ -93,8 +94,11 @@ export function GuiDocument({ params }: IDockviewPanelProps<DocumentParams>) {
   }
 
   return (
-    <div className="flex h-full min-h-0 w-full">
+    <div className="relative flex h-full min-h-0 w-full">
+      <GuiStage documentId={path} />
+      {/* After the stage, to float over it, as the other documents' bars do. */}
       <Toolbar
+        className={PANE_TOOLBAR_COLUMN}
         // The canvas the document is composed for is a CHOICE among the presets, so the bar shows
         // which one is standing rather than opening on whatever comes first.
         tools={GUI_TOOLS.map(tool =>
@@ -108,7 +112,6 @@ export function GuiDocument({ params }: IDockviewPanelProps<DocumentParams>) {
         }}
         onMode={onMode}
       />
-      <GuiStage documentId={path} />
     </div>
   )
 }

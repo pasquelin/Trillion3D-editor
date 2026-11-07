@@ -1,8 +1,11 @@
 {
   "intents": {
-    "skyboxSource": "Usar como cielo",
-    "skyboxSourceHint": "Abre el documento de skybox y pone este archivo como origen del panorama",
-    "skyboxSourceNone": "Ningún cielo está abierto: abre uno, o créalo con «Abrir como cielo» justo debajo",
+    "backdrop": "Poner detrás de la escena",
+    "backdropHint": "Cuelga este archivo detrás de la escena abierta, como la fila Cielo de Detalles › Fondo, en un solo paso de deshacer. Con Cielo físico pasa detrás de las nubes y la niebla; si no, se convierte en el fondo por sí solo",
+    "backdropModel": "Solo un .gltf guardado en {{folder}} es un cielo; en otro lugar es un modelo, que no va detrás de la escena",
+    "skyboxSource": "Usar en el cielo abierto",
+    "skyboxSourceHint": "Pone este archivo como panorama de «{{sky}}», el cielo abierto para editar. La escena solo cambia si ese cielo está detrás de ella",
+    "skyboxSourceNone": "Ningún cielo está abierto para editar: abre uno, o créalo con «Abrir como cielo». Para el fondo de la escena, es «Poner detrás de la escena»",
     "materialChannel": "Usar como color base",
     "materialChannelHint": "Pone esta imagen como color base del material propio de la malla elegida en la escena, en un solo paso de deshacer",
     "materialChannelNothing": "Ninguna malla está seleccionada: elige una en la escena y su material recibirá esta imagen",
@@ -19,6 +22,19 @@
     "showTrashHint": "Mostrar la papelera, donde los archivos eliminados esperan a que se vacíe",
     "inFolder": "En {{folder}}",
     "modifiedOn": "modificado el {{date}}",
+    "rootHint": "La raíz del proyecto, donde se guardan sus carpetas; un clic muestra lo que contiene",
+    "columns": {
+      "name": "Nombre",
+      "nameHint": "Ordena la lista por nombre, de la A a la Z; otro clic invierte el orden. Las carpetas siguen primero",
+      "folder": "Carpeta",
+      "folderHint": "Dónde se guarda cada archivo encontrado; Mostrar en la carpeta, en su menú, le lleva allí",
+      "type": "Tipo",
+      "typeHint": "Ordena la lista por tipo de archivo: imagen, escena, sonido…; otro clic invierte el orden",
+      "size": "Tamaño",
+      "sizeHint": "Ordena la lista por peso en disco, el más pesado primero; otro clic invierte el orden",
+      "modified": "Modificado",
+      "modifiedHint": "Ordena la lista por fecha de modificación, la más reciente primero; otro clic invierte el orden. Lo que cambió hoy se lee como hora"
+    },
     "kinds": {
       "level": "Escena",
       "script": "Script",
@@ -139,7 +155,8 @@
       "new": "Nueva colección",
       "newHint": "Crea una colección: archivos tomados de cualquier carpeta, para volver a encontrarlos con un clic",
       "newName": "Nueva colección",
-      "none": "No hay ninguna colección. Crea una con +, y luego arrastra archivos a ella.",
+      "groupHint": "Archivos de cualquier carpeta, reunidos bajo un nombre. Un clic pliega o despliega la lista; el + crea una",
+      "noneHint": "Ninguna colección por ahora. El + de esta fila crea una; luego arrastre archivos hacia ella, se quedan en su carpeta",
       "empty": "Esta colección está vacía. Arrastra archivos a ella o añádelos desde su menú.",
       "rowHint_one": "{{count, number}} archivo; un clic lo muestra, dondequiera que esté guardado",
       "rowHint_many": "{{count, number}} archivos; un clic los muestra, dondequiera que estén guardados",
@@ -168,6 +185,8 @@
     },
     "favorites": {
       "title": "Favoritos",
+      "groupHint": "Carpetas a las que volver con un clic. Un clic pliega o despliega la lista",
+      "noneHint": "Ningún favorito por ahora. Clic derecho en una carpeta, luego «Añadir a favoritos»: aparece aquí, a un clic",
       "add": "Añadir a favoritos",
       "addHint": "Añade esta carpeta a la sección Favoritos, para volver a ella con un clic",
       "remove": "Retirar de favoritos",
@@ -195,13 +214,11 @@
       "writing": "Escribiendo…",
       "cancel": "No importar este archivo"
     },
-    "sortHint": "Ordena los archivos por nombre; las carpetas siguen primero",
+    "sortHint": "Ordena los archivos por nombre, tipo, tamaño o fecha de modificación; las carpetas siguen primero",
     "gridViewHint": "Muestra los archivos como miniaturas, con una vista previa de las imágenes",
     "listViewHint": "Muestra los archivos en lista, uno por línea",
     "smallerHint": "Miniaturas más pequeñas, para ver más archivos a la vez",
     "largerHint": "Miniaturas más grandes, para ver mejor las imágenes",
-    "more": "Visualización",
-    "moreHint": "El orden, el tamaño de las miniaturas y la papelera, cuando la barra se queda sin espacio",
     "items_one": "{{count, number}} elemento",
     "items_many": "{{count, number}} elementos",
     "items_other": "{{count, number}} elementos",
@@ -267,12 +284,16 @@
     "libraryRefusedHint": "Vuelve a pedir la biblioteca remota",
     "noneRemote": "No hay nada en esta biblioteca remota. Genera algo para empezar.",
     "type": "Tipo",
+    "typeHint": "Muestra solo los assets de un tipo: imágenes, vídeos, sonidos, modelos 3D o cielos",
     "details": "Detalle de la fila",
     "sourceName": {
       "mine": "Mi biblioteca"
     },
     "fetchHint": "Doble clic para traerla al proyecto y abrirla",
     "heldHint": "Ya está en este proyecto: doble clic para abrirla",
+    "nothingYet": "Nada que mostrar en las páginas leídas hasta ahora, pero quedan más por leer.",
+    "readOn": "Seguir leyendo",
+    "readOnHint": "Pide a la biblioteca las páginas siguientes",
     "heldIn": "Ya está en el proyecto, en {{folder}}",
     "sourceHint": {
       "mine": "Lo que tu cuenta ya ha generado o enviado. Un clic lo muestra aquí, un doble clic en un recurso lo descarga en el proyecto."

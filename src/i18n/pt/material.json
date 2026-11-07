@@ -37,6 +37,7 @@
     "paletteSearchHint": "Digite palavras do nome de um nó, do que ele faz ou de sua família; as setas percorrem a lista, Enter escolhe a linha realçada",
     "paletteNothing": "Nenhum nó com esse nome",
     "paletteCategory": "Categoria",
+    "paletteCategoryHint": "Mostra apenas uma família de nós, entre as que este grafo pode conter",
     "paletteRowHint": "{{hint}}. Dê um duplo clique para colocá-lo no centro do grafo, ou arraste-o até onde ele deve ir",
     "result": "Material",
     "resultHint": "O nó do próprio material: cada entrada é uma saída que seu domínio lê; um fio conectado nela substitui o atributo base",

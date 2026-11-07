@@ -12,7 +12,9 @@ import {
   freePath,
   isInside,
   isInTrash,
+  NO_FACES,
   outermost,
+  projectFaces,
   renamedFileName,
   type ListedEntry,
 } from './fileOps'
@@ -42,7 +44,9 @@ export async function openEntry(
   if (entry.asset === 'folder') return void (await run('content.view', { folder: entry.path }))
   if (entry.manifest && isInTrash(entry.path)) return
   if (entry.manifest) return void (await run('level.addActor', placedModel(entry.manifest)))
-  if (opensAsSky(entry.path, roleFolderOf('skyboxes')))
+  // Unread, no face is known: a picture of the skyboxes folder then opens as its sky.
+  const faces = await projectFaces(projectFs()).catch(() => NO_FACES)
+  if (opensAsSky(entry.path, roleFolderOf('skyboxes'), faces))
     return void (await run('skybox.openPicture', { source: entry.path }))
   await run('files.open', { path: entry.path })
 }

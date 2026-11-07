@@ -6,6 +6,7 @@ import { useCloud } from '@/features/cloud/cloudStore'
 import { TRASH } from '@/model/project'
 import { viewContent } from './contentCommands'
 import { browsedFolder, useContentStore } from './contentStore'
+import { useProjectFolderName } from './useProjectFolderName'
 
 /**
  * The browser's foot: where it stands, and how much it shows — a count footer
@@ -20,6 +21,8 @@ export function ContentFooter({ count }: { count: number }) {
   // The library counts its own tiles and picks: none of them is a file of the project yet.
   const remote = useContentStore(state => state.browsedSource !== null)
   const shownAssets = useCloud(state => state.shown)
+  // The root under the project's name, as the folder list names it.
+  const project = useProjectFolderName()
   const pickedAssets = useCloud(state => state.picked.length)
   const place = remote
     ? t('assets.sourceName.mine')
@@ -41,8 +44,9 @@ export function ContentFooter({ count }: { count: number }) {
             onPick={crumb => viewContent({ folder: crumb })}
             labels={{
               nav: t('explorer.crumbs'),
-              projectFolder: t('explorer.projectFolder'),
+              projectFolder: project,
               hint: t('explorer.crumbHint'),
+              here: t('explorer.crumbHereHint'),
             }}
             tip={HINT_TOP}
             className="shrink-0"

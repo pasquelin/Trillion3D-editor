@@ -17,7 +17,17 @@
       "foliageType": "Foliage type",
       "particleSystem": "Particle System",
       "dataTable": "Data Table",
-      "skybox": "Sky"
+      "skybox": "Sky",
+      "model": "3D model"
+    },
+    "model": {
+      "compiling": "Compiling the model…",
+      "notCompiled": "This model could not be compiled: the Output Log says why.",
+      "waiting": "Loading the model…",
+      "failed": "This model could not be loaded.",
+      "label": "Model preview",
+      "tools": "Model tools",
+      "frameHint": "Brings the whole model back into view"
     },
     "new": "New document",
     "newKinds": "Document kinds",

@@ -23,6 +23,7 @@
   },
   "place": {
     "category": "Categoria",
+    "categoryHint": "Mostra apenas uma família de atores: luzes, formas, volumes, efeitos…",
     "categories": {
       "recent": "Posicionados recentemente",
       "basic": "Básico",
@@ -200,10 +201,12 @@
     "filterHiddenHint": "Mostra só o que não pode ser visto: oculto pela cena (o olho) ou pela vista.",
     "filterReset": "Remover os filtros",
     "filterResetHint": "Devolve a árvore inteira.",
+    "columnName": "Nome",
+    "columnNameHint": "Ordena a árvore por nome, de A a Z, cada ator entre os do seu grupo. Um segundo clique inverte, um terceiro devolve a ordem da cena, a única em que um ator pode ser solto entre dois outros.",
     "columnType": "Tipo",
-    "columnTypeHint": "O tipo do ator: forma, luz, câmera…",
+    "columnTypeHint": "O tipo do ator: forma, luz, câmera… Quando o Outliner fica sem espaço, a coluna cede depois do identificador, para que o nome continue legível.",
     "columnId": "Identificador",
-    "columnIdHint": "O identificador do ator, aquele que as ações e os scripts nomeiam."
+    "columnIdHint": "O identificador do ator, aquele que as ações e os scripts nomeiam. Quando o Outliner fica sem espaço, é a primeira coluna a ceder, para que o nome continue legível."
   },
   "undoHistory": {
     "noLevel": "Nenhuma cena nem documento aberto: o histórico de desfazer do que está em primeiro plano aparecerá aqui.",

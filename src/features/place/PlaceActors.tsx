@@ -66,6 +66,7 @@ export function PlaceActors() {
       keyOf={keyOfItem}
       describe={describe}
       categoryLabel={t('place.category')}
+      categoryHint={t('place.categoryHint')}
       onActivate={item => {
         rememberPlaced(item)
         act('level.addActor', item.input, 'ui')

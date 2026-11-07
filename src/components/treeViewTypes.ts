@@ -38,6 +38,7 @@ export type TreeViewState<T extends TreeNode> = {
   onContextMenuRoot?: TreeProps<T>['onContextMenuRoot']
   onDragStart?: TreeProps<T>['onDragStart']
   onActivate?: TreeProps<T>['onActivate']
+  greyed?: TreeProps<T>['greyed']
   onContextMenu?: TreeProps<T>['onContextMenu']
   foreign?: TreeProps<T>['foreign']
   renderRow: (row: TreeRow<T>) => ReactNode

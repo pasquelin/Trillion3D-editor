@@ -23,6 +23,7 @@
   },
   "place": {
     "category": "Categoria",
+    "categoryHint": "Mostra solo una famiglia di attori: luci, forme, volumi, effetti…",
     "categories": {
       "recent": "Posizionati di recente",
       "basic": "Base",
@@ -200,10 +201,12 @@
     "filterHiddenHint": "Mostra solo ciò che non si vede: nascosto dalla scena (l’occhio) o dalla vista.",
     "filterReset": "Rimuovi i filtri",
     "filterResetHint": "Restituisce l’intero albero.",
+    "columnName": "Nome",
+    "columnNameHint": "Ordina l’albero per nome, dalla A alla Z, ogni attore tra quelli del suo gruppo. Un secondo clic lo inverte, un terzo ripristina l’ordine della scena, l’unico in cui un attore può essere trascinato tra altri due.",
     "columnType": "Tipo",
-    "columnTypeHint": "Il tipo dell’attore: forma, luce, camera…",
+    "columnTypeHint": "Il tipo dell’attore: forma, luce, camera… Quando l’Outliner ha poco spazio, la colonna cede dopo l’identificatore, per mantenere leggibile il nome.",
     "columnId": "Identificatore",
-    "columnIdHint": "L’identificatore dell’attore, quello citato dalle azioni e dagli script."
+    "columnIdHint": "L’identificatore dell’attore, quello citato dalle azioni e dagli script. Quando l’Outliner ha poco spazio, è la prima colonna a cedere, per mantenere leggibile il nome."
   },
   "undoHistory": {
     "noLevel": "Nessuna scena né documento aperto: la cronologia di annullamento di quello in primo piano verrà mostrata qui.",

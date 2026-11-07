@@ -17,6 +17,7 @@
     "crumbs": "Angezeigter Ordner",
     "projectFolder": "Projekt",
     "crumbHint": "Geht zu diesem Ordner zurück",
+    "crumbHereHint": "Der angezeigte Ordner; ein Klick zeigt ihn wieder vollständig, ohne die laufende Suche",
     "back": "Zurück",
     "backHint": "Kehrt zum unmittelbar zuvor angezeigten Ordner zurück",
     "forward": "Vorwärts",
@@ -27,7 +28,13 @@
     "fileInfoHint": "Öffnet ein Fenster, das alles sagt, was das Studio über diesen Eintrag weiß",
     "sort": {
       "name": "Name: A bis Z",
-      "nameDesc": "Name: Z bis A"
+      "nameDesc": "Name: Z bis A",
+      "type": "Typ, von A bis Z",
+      "typeDesc": "Typ, von Z bis A",
+      "sizeDesc": "Größe, größte zuerst",
+      "size": "Größe, kleinste zuerst",
+      "modifiedDesc": "Geändert, neueste zuerst",
+      "modified": "Geändert, älteste zuerst"
     }
   }
 }

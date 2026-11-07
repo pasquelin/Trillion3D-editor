@@ -17,7 +17,17 @@
       "foliageType": "Tipo di fogliame",
       "particleSystem": "Sistema di particelle",
       "dataTable": "Tabella di dati",
-      "skybox": "Cielo"
+      "skybox": "Cielo",
+      "model": "Modello 3D"
+    },
+    "model": {
+      "compiling": "Compilazione del modello…",
+      "notCompiled": "Questo modello non è stato compilato: l’Output Log indica il motivo.",
+      "waiting": "Caricamento del modello…",
+      "failed": "Questo modello non è stato caricato.",
+      "label": "Anteprima del modello",
+      "tools": "Strumenti del modello",
+      "frameHint": "Riporta tutto il modello nella vista"
     },
     "new": "Nuovo documento",
     "newKinds": "Tipi di documento",

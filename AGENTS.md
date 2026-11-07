@@ -1,7 +1,7 @@
 # Trillion3D Editor — agent contract
 
 A game editor that runs as a web page (React, no Electron) on the Trillion3D WebGPU engine:
-A professional game editor's layout and power, AI Desktop Studio's look, and every capability open to AI
+A professional game editor's layout and power, a clear look of its own, and every capability open to AI
 agents first. These instructions apply to Claude Code, Codex and any other agent.
 
 ## The goal
@@ -21,26 +21,23 @@ What the author asked for, and what every change is measured against:
    engine's own tables (`pnpm engine:schema`); forms draw from it, never from a hand-written list.
    What the engine lacks goes into `docs/fr/ecarts-moteur.md` (Constat / En attendant / À ajouter
    au moteur), and may be added to the engine itself (see Engine below).
-3. **ISO with AI Desktop Studio — the author's first rule, repeated ten times.** ISO means
-   IDENTICAL, not similar: the same components (port the ADS file; never redraw one), classes,
-   tokens, gaps, sizes, window sizes, toolbars (ADS's vertical tool column and snap bar, Play/Stop
-   on the viewport's bar), inspector (per-axis locks, Scale padlock), behaviours, texts, and the
-   same 15 languages (ar de en es fr hi id it ja ko pt ru tr vi zh).
-   Every tooltip EXPLAINS its control; a tooltip that repeats the label is a defect. Before any UI
-   work, setting or default, open the ADS equivalent
-   (`/Users/pasquelin/Applications/AI Desktop Studio/src/renderer/src`), diff, and copy it; an
-   unchecked choice of your own is a defect even if it looks reasonable. `docs/fr/audit-iso.md`
-   lists the known differences.
+3. **The best UX and UI, on the editor's own path.** The editor began as a port of AI Desktop
+   Studio (`/Users/pasquelin/Applications/AI Desktop Studio/src/renderer/src`) and now goes its own
+   way (the author's decision, 7 November 2026): ADS is a reference worth reading, not a model to
+   copy, and whatever makes the editor clearer and easier wins over matching it. A person must
+   never be lost. Shared components stay shared, so a pattern looks and behaves the same across
+   the editor. Every tooltip EXPLAINS its control; a tooltip that repeats the label is a defect.
+   15 languages (ar de en es fr hi id it ja ko pt ru tr vi zh). `docs/fr/audit-iso.md` is the
+   history of the port and of where the editor already differs.
 4. **A professional editor's layout and patterns, with a better UX.** Same panels in the same places (Place
    Actors left, Outliner and Details right, Content Browser and Output Log at the bottom, viewport
    centre), same names, same shortcuts. The header is ONE line (mark | menu bar | project — level);
-   Play and Stop sit at the end of the viewport's snap bar, as in ADS. Tools live in toolbars (the
+   Play and Stop sit at the end of the viewport's snap bar. Tools live in toolbars (the
    viewport's tool column follows the editor mode), panels hold settings and follow the mode too.
    No duplicated command: one entry point per action, the rest are shortcuts.
-5. **Desktop ↔ web parity.** Same framework (scene model, script API, GUI, settings, formats,
-   templates) as AI Desktop Studio, so a project moves from one to the other. Templates, scenes,
-   demos and the robot mascot ("Hero") are ported identically from ADS. The plan lives in
-   `docs/fr/audit-parite.md`.
+5. **Templates and demos.** The templates, scenes, demos and the robot mascot ("Hero") came from
+   ADS; they are the editor's own now and evolve with it. Keeping a project movable to ADS is no
+   longer a goal. `docs/fr/audit-parite.md` is the history of that port.
 6. **Modes**: level editing, terrain (procedural, paint), code editor, GUI editor.
 
 ## Commands
@@ -102,7 +99,7 @@ input)` drives the editor like an agent does. Projects live in the browser (OPFS
 | `src/vfs/`, `src/project/` | Virtual file system (OPFS or a real folder via File System Access), project registry in IndexedDB                                                                                                                    |
 | `src/mcp/`                 | Bridge client, WebMCP registration                                                                                                                                                                                   |
 | `bridge/`                  | Node MCP server: HTTP + stdio, editor WebSocket, native model compiler jobs                                                                                                                                          |
-| `src/templates/`           | The game templates, identical to ADS's                                                                                                                                                                               |
+| `src/templates/`           | The game templates                                                                                                                                                                                                   |
 | `scripts/`                 | Engine checkout, engine bundle, schema generation, player bundle, translation pipeline (`i18n/`)                                                                                                                     |
 | `docs/fr/`, `docs/en/`     | Documentation (French first)                                                                                                                                                                                         |
 
@@ -110,12 +107,12 @@ The level document is the truth; the engine scene is its projection. An edit is 
 action is one undo step (a drag is one step through its gesture id), and the viewport follows the
 store.
 
-## Code conventions (same as ADS)
+## Code conventions
 
 - TypeScript strict: no `any`, `type` rather than `interface`, no `as const`, every `as` carries
   a comment giving its reason.
 - Prettier: 2 spaces, single quotes, no semicolons, width 100, `arrowParens: avoid`.
-- Code and comments in English; every UI string through i18n, in the same 15 languages as ADS
+- Code and comments in English; every UI string through i18n, in the 15 languages
   (`src/i18n/<language>/<section>.json`, one root per section, `fr` the reference): a new key is
   written in fr and en only, then `pnpm i18n:assemble`, a round translated by Haiku sub-agents
   (`scripts/i18n/TRANSLATOR.md`), `pnpm i18n:apply` — the flow is in `docs/fr/architecture.md`
@@ -124,9 +121,10 @@ store.
   `src/dynamic-keys.i18n.test.ts`, `src/no-hardcoded-text.test.ts`.
 - async/await, `cn()` for classes, zod for every input that crosses a boundary.
 - Comments say why, briefly. No commented-out code, no dead exports.
-- Never write « Unreal » in code, comments, tests, action descriptions or UI strings, except the
-  shortcut / navigation preset named after it: it is a reference, not something to cite. Say what
-  the thing does (`src/no-unreal.test.ts` guards it).
+- Never write « Unreal » in code, comments, tests, action descriptions, UI strings, documents or
+  file names: it is a reference, not something to cite. Say what the thing does. Only the shortcut /
+  navigation preset named after it keeps it, in its code and its settings label; this rule aside,
+  no document names it (`src/no-unreal.test.ts` guards it).
 
 ## Documentation
 

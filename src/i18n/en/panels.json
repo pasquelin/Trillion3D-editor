@@ -23,6 +23,7 @@
   },
   "place": {
     "category": "Category",
+    "categoryHint": "Shows one family of actors only: lights, shapes, volumes, effects…",
     "categories": {
       "recent": "Recently Placed",
       "basic": "Basic",
@@ -200,10 +201,12 @@
     "filterHiddenHint": "Shows only what cannot be seen: hidden by the scene (the eye) or from the view.",
     "filterReset": "Clear the filters",
     "filterResetHint": "Gives the whole tree back.",
+    "columnName": "Name",
+    "columnNameHint": "Orders the tree by name, A to Z, each actor among those of its group. A second click reverses it, a third gives back the scene’s order, the only one where an actor can be dropped between two others.",
     "columnType": "Kind",
-    "columnTypeHint": "The kind of the actor: shape, light, camera…",
+    "columnTypeHint": "Each actor’s kind: shape, light, camera… When the Outliner runs short of room, the column gives way after the identifier, to keep the name readable.",
     "columnId": "Identifier",
-    "columnIdHint": "The identifier of the actor, the one actions and scripts name."
+    "columnIdHint": "Each actor’s identifier, the one actions and scripts name. When the Outliner runs short of room, it is the first column to give way, to keep the name readable."
   },
   "undoHistory": {
     "noLevel": "No scene or document is open: the undo history of the one in front will show here.",

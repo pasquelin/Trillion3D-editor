@@ -44,7 +44,6 @@
       "jumpSpeed": "Lompat (m/s)",
       "jumps": "Jumlah lompatan",
       "killZ": "Batas jatuh (m)",
-      "partOn": "Aktif",
       "skyParts": {
         "atmosphere": "Atmosfer",
         "sun": "Matahari",
@@ -53,7 +52,7 @@
         "clouds": "Awan"
       },
       "skyPartNeeds": {
-        "clouds": "Awan memerlukan atmosfer: aktifkan dulu di bagian Atmosfer"
+        "clouds": "Awan memerlukan atmosfer: aktifkan dulu di bagian Atmosfer."
       },
       "skyPartHints": {
         "atmosphere": "Udara planet: warna langit, fajar dan senja, kabut tipis yang membuat kejauhan tampak biru. Awan memerlukannya. Jika dimatikan, atmosfer tidak lagi digambar dan pengaturannya dilupakan",

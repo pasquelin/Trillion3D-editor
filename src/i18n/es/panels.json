@@ -23,6 +23,7 @@
   },
   "place": {
     "category": "Categoría",
+    "categoryHint": "Muestra solo una familia de actores: luces, formas, volúmenes, efectos…",
     "categories": {
       "recent": "Colocados recientemente",
       "basic": "Básico",
@@ -200,10 +201,12 @@
     "filterHiddenHint": "Muestra solo lo que no se ve: oculto por la escena (el ojo) o desde la vista.",
     "filterReset": "Retirar los filtros",
     "filterResetHint": "Vuelve a mostrar todo el árbol.",
+    "columnName": "Nombre",
+    "columnNameHint": "Ordena el árbol por nombre, de la A a la Z, cada actor entre los de su grupo. Un segundo clic lo invierte, un tercero devuelve el orden de la escena, el único en el que se puede arrastrar un actor entre otros dos.",
     "columnType": "Tipo",
-    "columnTypeHint": "El tipo del actor: forma, luz, cámara…",
+    "columnTypeHint": "El tipo del actor: forma, luz, cámara… Cuando el Esquematizador se queda sin espacio, la columna cede después del identificador, para que el nombre siga siendo legible.",
     "columnId": "Identificador",
-    "columnIdHint": "El identificador del actor, el que nombran las acciones y los scripts."
+    "columnIdHint": "El identificador del actor, el que nombran las acciones y los scripts. Cuando el Esquematizador se queda sin espacio, es la primera columna que cede, para que el nombre siga siendo legible."
   },
   "undoHistory": {
     "noLevel": "No hay ninguna escena ni documento abierto: el historial de deshacer del que está en primer plano se mostrará aquí.",

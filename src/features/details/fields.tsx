@@ -7,7 +7,7 @@ import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
 import { VectorField } from '@/components/VectorField'
 import type { Vec3 } from '@/model/level'
-import { EDIT_GESTURE, inEditGesture, newEditGesture } from '@/core/gesture'
+import { EDIT_GESTURE, ownGesture } from '@/core/gesture'
 
 /**
  * The Details panel's field kinds, over the studio's own fields. Each change is one undo step per
@@ -17,15 +17,6 @@ import { EDIT_GESTURE, inEditGesture, newEditGesture } from '@/core/gesture'
 type Change<T> = (value: T) => void
 
 const axes = ([x, y, z]: Vec3) => ({ x, y, z })
-
-/**
- * A switch or a choice has no drag to hold: left alone, two of them in a row would merge into one
- * undo step. Each change is a gesture of its own.
- */
-const discrete =
-  <T,>(onChange: Change<T>): Change<T> =>
-  value =>
-    inEditGesture(newEditGesture(), () => onChange(value))
 
 /** Three numbers on one row. */
 export function Vec3Field({
@@ -189,7 +180,7 @@ export function ToggleRow({
       value={value}
       hint={tipOf(hint, blocked)}
       scId={scId}
-      onChange={discrete(onChange)}
+      onChange={ownGesture(onChange)}
       disabled={blocked !== undefined}
     />
   )
@@ -223,7 +214,7 @@ export function ChoiceRow<V extends string>({
       hint={tipOf(hint, blocked)}
       disabled={blocked !== undefined}
       scId={scId}
-      onChange={discrete(onChange)}
+      onChange={ownGesture(onChange)}
     />
   )
 }

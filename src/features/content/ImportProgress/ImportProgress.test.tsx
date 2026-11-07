@@ -58,23 +58,23 @@ describe('ImportProgress', () => {
   })
 })
 
-describe('a download on its way', () => {
+describe('a file being written', () => {
   beforeEach(() => {
     useImports.setState({ progress: {} })
   })
 
-  it('offers no way to stop a transfer under way, which cannot stop halfway', () => {
+  it('offers no way to stop it, as it cannot stop halfway', () => {
     const [row] = queueImports(['stone'])
-    startImport(row ?? '', 'fetching')
+    startImport(row ?? '')
     render(<ImportProgress />)
 
-    expect(screen.getByText(i18n.t('assets.badge.fetching'))).toBeInTheDocument()
+    expect(screen.getByText(i18n.t('content.importing.writing'))).toBeInTheDocument()
     expect(screen.queryByRole('button')).toBeNull()
   })
 
   it('takes no room once the file is in', () => {
     const [row] = queueImports(['stone'])
-    startImport(row ?? '', 'fetching')
+    startImport(row ?? '')
     endImport(row ?? '', false)
     render(<ImportProgress />)
 

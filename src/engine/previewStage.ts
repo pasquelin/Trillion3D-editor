@@ -2,6 +2,7 @@ import type { Mesh, Object3D, World } from 'trillion3d'
 import type { ParticleSystem } from '@/model/particleSystem'
 import { framingOf, planSystem } from '@/runtime/particles/plan'
 import type { Engine } from './loadEngine'
+import { poseTriple } from './poseTriple'
 import { AXIS_COLOR } from './viewAids'
 
 /**
@@ -66,6 +67,14 @@ type PreviewStageOptions = {
   exposure?: number
 }
 
+/** A model alone on a floor: a character's tab and a model's look the same. */
+export const MODEL_STAGE: PreviewStageOptions = {
+  grid: { half: 3, axes: false },
+  sun: { at: [3, 6, 4], shadows: true },
+  fill: 0.8,
+  exposure: 1,
+}
+
 type PreviewStage = {
   world: World
   /** The sun and the fill, together: a preview lit by the sky instead takes them out. */
@@ -77,6 +86,8 @@ type PreviewStage = {
   animate(step: (delta: number) => boolean): () => void
   /** Draws at the canvas's new size, and again where an animation stopped while it was behind. */
   resize(): void
+  /** Puts the whole of `subject` back in view, turned a little to show its shape. */
+  frame(subject: Object3D): void
 }
 
 /** The floor grid's lines: one a metre, the two through the origin left to the axes. */
@@ -127,6 +138,17 @@ export function createPreviewStage(
   return {
     world,
     lights,
+    frame(subject) {
+      const box = engine.math.box3().setFromObject(subject)
+      if (box.isEmpty()) return
+      const pose = engine.pose.fromBounds(box, { direction: engine.math.vector3(0.6, 0.25, 1) })
+      const [x, y, z] = poseTriple(pose.position)
+      const target = poseTriple(pose.target)
+      world.camera.position.set(x, y, z)
+      world.controls.target?.set(...target)
+      world.camera.lookAt(...target)
+      world.invalidate()
+    },
     animate(step) {
       return world.onFrame(frame => {
         if (step(frame.delta) && canvas.isConnected) world.invalidate()

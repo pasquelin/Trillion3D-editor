@@ -3,15 +3,22 @@
     "search": "Rechercher…",
     "searchHint": "Filtrer la collection par nom",
     "sort": "Trier",
+    "sortHint": "Change l’ordre dans lequel les éléments sont rangés",
     "gridView": "Icônes",
     "listView": "Liste",
     "smaller": "Réduire les vignettes",
     "larger": "Agrandir les vignettes",
+    "gridViewHint": "Montre les éléments en vignettes, chacun avec son aperçu",
+    "listViewHint": "Montre les éléments en liste, un par ligne",
+    "smallerHint": "Des vignettes plus petites, pour en voir plus à la fois",
+    "largerHint": "Des vignettes plus grandes, pour mieux voir chacune",
     "loading": "Chargement…",
     "noMatch": "Aucun résultat pour ce filtre.",
     "more": "Plus de filtres",
     "fewer": "Moins de filtres",
     "moreHint": "Montre les filtres restants et les options d’affichage",
-    "fewerHint": "Replie les filtres, pour laisser la place à la collection"
+    "fewerHint": "Replie les filtres, pour laisser la place à la collection",
+    "overflow": "Plus d’outils",
+    "overflowHint": "Les commandes de la barre qui n’y tiennent plus, faute de place"
   }
 }

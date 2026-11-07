@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { defineAction, registerActions } from '@/core/actions/registry'
-import { render, screen } from '@/testing/library-fixtures'
+import { act, render, screen } from '@/testing/library-fixtures'
 import userEvent from '@/testing/userEvent-fixtures'
 import { clearLog, useLogStore, type LogEntry } from '@/stores/editor'
 import { ActivityList } from './ActivityList'
@@ -37,6 +37,32 @@ registerActions([
 beforeEach(() => {
   clearLog()
   useLogFilters.setState({ levels: [], topics: [], query: '' })
+})
+
+describe('a line of several rows', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('keeps its own height when a new line arrives above it', () => {
+    // A row is measured when it is drawn, and not again when a line above it pushes it down.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      return new DOMRect(0, 0, 100, this.textContent?.includes('tall') ? 80 : 30)
+    })
+    const older = [entry({ id: 2, text: 'tall' }), entry({ id: 1, text: 'below' })]
+    useLogStore.setState({ entries: older })
+    render(<ActivityList whole />)
+
+    act(() => useLogStore.setState({ entries: [entry({ id: 3, text: 'new' }), ...older] }))
+
+    const startOf = (text: string) =>
+      screen.getByText(new RegExp(text)).closest<HTMLElement>('[data-index]')?.style.transform
+    expect(startOf('new')).toBe('translateY(0px)')
+    expect(startOf('tall')).toBe('translateY(30px)')
+    expect(startOf('below')).toBe('translateY(110px)')
+  })
 })
 
 describe('the journal, drawn', () => {

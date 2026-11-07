@@ -103,7 +103,7 @@ describe('what the clouds need', () => {
 
     expect(toggle().getAttribute('aria-disabled')).toBe('true')
     expect(toggle().checked).toBe(false)
-    expect(toggle().closest('label')?.outerHTML).toContain('atmosphère')
+    expect(toggle().getAttribute('data-tooltip-content')).toContain('atmosphère')
   })
 
   it('takes no click while greyed, and keeps what the scene holds', async () => {

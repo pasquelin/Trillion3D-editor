@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { PANE_TOOLBAR } from '@/components/styles'
+import { PANE_TOOLBAR_COLUMN } from '@/components/styles'
 import { Toolbar } from '@/components/Toolbar/Toolbar'
-import { cn } from '@/helpers/cn'
 import { act } from '@/core/actions/registry'
 import { litTool, useLandscapeStore } from '@/features/landscape/landscapeStore'
 import { useFoliageStore } from '@/features/foliage/foliageStore'
@@ -62,13 +61,7 @@ export function ViewportToolbar({ onWidth }: ViewportToolbarProps) {
     // `contents`: a handle on the bar for the measure, with no box of its own in the layout.
     <div ref={holder} className="contents">
       <Toolbar
-        className={cn(
-          PANE_TOOLBAR,
-          'max-h-[calc(100%-1rem)] flex-wrap content-start',
-          // The rules between groups, at the width they have in ONE column (`w-4/5` of it): as a
-          // share of a wrapped bar they would widen the first column and push the second out.
-          '[&>span]:w-[calc(var(--sc-control)*0.8)]',
-        )}
+        className={PANE_TOOLBAR_COLUMN}
         tools={tools}
         activeTool={armedTool({ navigating, gizmoMode, mode, lit, foliage })}
         onTool={runViewportTool}

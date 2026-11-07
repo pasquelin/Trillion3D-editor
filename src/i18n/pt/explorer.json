@@ -17,6 +17,7 @@
     "crumbs": "Pasta exibida",
     "projectFolder": "Projeto",
     "crumbHint": "Sobe de volta até esta pasta",
+    "crumbHereHint": "A pasta exibida; um clique a mostra inteira de novo, sem a busca em andamento",
     "back": "Anterior",
     "backHint": "Volta à pasta exibida logo antes",
     "forward": "Próximo",
@@ -27,7 +28,13 @@
     "fileInfoHint": "Abre uma janela que diz tudo o que o estúdio sabe sobre esta entrada",
     "sort": {
       "name": "Nome: de A a Z",
-      "nameDesc": "Nome: de Z a A"
+      "nameDesc": "Nome: de Z a A",
+      "type": "Tipo, de A a Z",
+      "typeDesc": "Tipo, de Z a A",
+      "sizeDesc": "Tamanho, o maior primeiro",
+      "size": "Tamanho, o menor primeiro",
+      "modifiedDesc": "Modificado, o mais recente primeiro",
+      "modified": "Modificado, o mais antigo primeiro"
     }
   }
 }

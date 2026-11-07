@@ -10,8 +10,8 @@ import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
+import { tipOf } from '@/components/fieldDisabled'
 import { VectorField } from '@/components/VectorField'
-import { HINT_LEFT } from '@/helpers/tooltip'
 import type { FieldSchema } from '@/engine/engineSchema'
 import { parseDecimal } from '@/helpers/format'
 import { isPlainRecord } from '@shared/guards'
@@ -169,8 +169,7 @@ function SchemaField({
   // A field set away from its default reads at its reset button.
   const label = fieldLabel(t, name, words)
   const described = fieldHint(t, name, schema, words)
-  const said = [blocked, described].filter(Boolean).join(' ')
-  const hint = said ? HINT_LEFT(said) : undefined
+  const hint = tipOf(described, blocked)
   const disabled = blocked !== undefined
   const reset = set ? () => onChange(null) : undefined
   const simple = simpleOf(schema)
@@ -202,13 +201,13 @@ function SchemaField({
     }))
     // A native list has nowhere for a sentence per entry: the row says what the one in hand does.
     const chosen = mixed ? '' : fieldChoiceHint(t, name, current, words)
-    const explained = [said, chosen].filter(Boolean).join(' ')
+    const explained = tipOf([described, chosen].filter(Boolean).join(' '), blocked)
     return (
       <SelectField<string>
         label={label}
         value={current === undefined || mixed ? null : String(current)}
         options={options}
-        hint={explained ? HINT_LEFT(explained) : undefined}
+        hint={explained}
         scId={scId}
         disabled={disabled}
         unnamedLabel={mixed ? t('details.multipleValues') : UNCHOSEN}

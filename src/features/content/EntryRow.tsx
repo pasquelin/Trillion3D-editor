@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LoadableImage } from '@/components/LoadableImage'
 import { Row } from '@/components/Row'
@@ -25,12 +25,14 @@ export type EntryRowProps = {
   /** Whether a tab is showing this file right now. Only a document can be. */
   open: boolean
   /**
-   * Whether this row has been CUT and is waiting for a paste. Dimmed, as every file browser
-   * draws it: the file is still there and still opens, and the gesture is not finished.
+   * Whether the row stands for no entry of its own — the sentence an empty group shows in place
+   * of its children. Drawn in quiet ink: it is read, not picked.
    */
-  waiting?: boolean
+  quiet?: boolean
   /** What the row says that the name does not — which section a folder serves, for one. */
   hint?: string
+  /** Buttons at the row's end — the « + » of a group that makes its children. */
+  actions?: ReactNode
   /** Fired with the new name, or with the old one when the edit was abandoned. */
   onRename?: (name: string) => void
 }
@@ -61,8 +63,9 @@ export const EntryRow = memo(function EntryRow({
   ink,
   preview,
   open,
-  waiting,
+  quiet,
   hint,
+  actions,
   onRename,
 }: EntryRowProps) {
   const { t } = useTranslation()
@@ -93,10 +96,10 @@ export const EntryRow = memo(function EntryRow({
     // Through `media` rather than `icon`, which is `Row`'s way of saying "I am drawing this one
     // myself". `accent-ink` and not `accent`: the fill misses 1.4.11 on a panel, the ink clears
     // it — see `index.css`, and `design/tokens.test.ts` refuses the fill outright.
-    // A row that has been cut wears quiet ink until it is pasted — `quiet`, never an opacity,
-    // which dims whatever the element inherits and leaves no guard able to say what the name
-    // ends up reading at. `muted` is the nearest state `Row` already had, and it strikes the
-    // name through: that says "not showing", where this says "on its way out".
+    // A row that stands for no entry wears quiet ink — `quiet`, never an opacity, which dims
+    // whatever the element inherits and leaves no guard able to say what the name ends up reading
+    // at. `muted` is the nearest state `Row` already had, and it strikes the name through: that
+    // says "not showing", where this says "nothing to pick here".
     <Row
       media={
         // Not draggable: `Tree` carries the row's own drag, and a picture that starts one of its
@@ -120,8 +123,9 @@ export const EntryRow = memo(function EntryRow({
       // Beside the name and not in it: the field above renames a document by its TITLE, and an
       // extension inside the value would be typed over by whoever replaces the name.
       suffix={extension}
-      quiet={waiting}
+      quiet={quiet}
       hint={hint}
+      actions={actions}
     />
   )
 })

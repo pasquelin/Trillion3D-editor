@@ -44,7 +44,6 @@
       "jumpSpeed": "Forza del salto (m/s)",
       "jumps": "Numero di salti",
       "killZ": "Altezza di caduta (m)",
-      "partOn": "Attivo",
       "skyParts": {
         "atmosphere": "Atmosfera",
         "sun": "Sole",
@@ -53,7 +52,7 @@
         "clouds": "Nuvole"
       },
       "skyPartNeeds": {
-        "clouds": "Le nuvole hanno bisogno dell’atmosfera: attivala prima, nella sezione Atmosfera"
+        "clouds": "Le nuvole hanno bisogno dell’atmosfera: attivala prima, nella sezione Atmosfera."
       },
       "skyPartHints": {
         "atmosphere": "L’aria del pianeta: il colore del cielo, l’alba e il tramonto, la foschia che rende blu la lontananza. Le nuvole ne hanno bisogno. Spenta, non viene più disegnata e le sue impostazioni vengono dimenticate",

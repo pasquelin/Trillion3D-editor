@@ -17,7 +17,17 @@
       "foliageType": "Tipo de folhagem",
       "particleSystem": "Sistema de partículas",
       "dataTable": "Tabela de dados",
-      "skybox": "Céu"
+      "skybox": "Céu",
+      "model": "Modelo 3D"
+    },
+    "model": {
+      "compiling": "Compilando o modelo…",
+      "notCompiled": "Este modelo não pôde ser compilado: o registro de saída indica o motivo.",
+      "waiting": "Carregando o modelo…",
+      "failed": "Este modelo não pôde ser carregado.",
+      "label": "Prévia do modelo",
+      "tools": "Ferramentas do modelo",
+      "frameHint": "Traz todo o modelo de volta para a vista"
     },
     "new": "Novo documento",
     "newKinds": "Tipos de documento",

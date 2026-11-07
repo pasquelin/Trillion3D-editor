@@ -23,6 +23,7 @@
   },
   "place": {
     "category": "Kategorie",
+    "categoryHint": "Zeigt nur eine Familie von Akteuren: Licht, Formen, Volumen, Effekte…",
     "categories": {
       "recent": "Zuletzt platziert",
       "basic": "Basis",
@@ -200,10 +201,12 @@
     "filterHiddenHint": "Zeigt nur, was nicht zu sehen ist: von der Szene (das Auge) oder von der Ansicht ausgeblendet.",
     "filterReset": "Filter entfernen",
     "filterResetHint": "Zeigt den ganzen Baum wieder an.",
+    "columnName": "Name",
+    "columnNameHint": "Ordnet den Baum nach Name, von A bis Z, jeder Akteur innerhalb seiner Gruppe. Ein zweiter Klick kehrt die Reihenfolge um, ein dritter stellt die Reihenfolge der Szene wieder her, die einzige, bei der man einen Akteur zwischen zwei andere ziehen kann.",
     "columnType": "Art",
-    "columnTypeHint": "Die Art des Akteurs: Form, Licht, Kamera…",
+    "columnTypeHint": "Die Art des Akteurs: Form, Licht, Kamera… Wenn dem Outliner der Platz knapp wird, weicht die Spalte nach der Kennung, damit der Name lesbar bleibt.",
     "columnId": "Kennung",
-    "columnIdHint": "Die Kennung des Akteurs, mit der Aktionen und Skripte ihn ansprechen."
+    "columnIdHint": "Die Kennung des Akteurs, mit der Aktionen und Skripte ihn ansprechen. Wenn dem Outliner der Platz knapp wird, ist sie die erste Spalte, die weicht, damit der Name lesbar bleibt."
   },
   "undoHistory": {
     "noLevel": "Keine Szene und kein Dokument geöffnet: Hier erscheint der Rückgängig-Verlauf der Szene oder des Dokuments im Vordergrund.",

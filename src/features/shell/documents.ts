@@ -1,4 +1,4 @@
-import type { AddPanelOptions, DockviewApi } from 'dockview-react'
+import type { AddPanelOptions, DockviewApi, DockviewPanelRenderer } from 'dockview-react'
 import { create } from 'zustand'
 import { fileViewOf, type FileViewId } from '@shared/domain/fileView'
 import { splitName } from '@/features/content/fileOps'
@@ -43,6 +43,7 @@ export type DocumentKind =
   | 'skybox'
   | 'audio'
   | 'character'
+  | 'model'
 
 export type DocumentParams = { path: string }
 
@@ -60,6 +61,7 @@ export const DOCUMENT_KINDS: readonly DocumentKind[] = [
   'skybox',
   'audio',
   'character',
+  'model',
 ]
 
 const isDocumentKind = (value: string): value is DocumentKind =>
@@ -71,46 +73,81 @@ const waiting: (() => void)[] = []
 /** The tab in front of the centre, by its id: what the Outliner and Details answer for. */
 export const useFrontDocument = create<{ id: string | null }>(() => ({ id: null }))
 
-/**
- * A press on a tab brings it forward at once, and the panels beside the documents follow the tab in
- * front (`panels.ts`): the centre moved, the tab left from under the pointer, and the drag begun on
- * it was lost. So the tab in front is told once the press is over.
- */
-let tabPressed = false
-
 const tellFront = (): void => {
-  if (!tabPressed) useFrontDocument.setState({ id: api?.activePanel?.id ?? null })
+  useFrontDocument.setState({ id: api?.activePanel?.id ?? null })
 }
 
-let hearingPresses = false
+/** The document whose tab is under an event. The panels' own tabs are not this file's. */
+function documentTabAt(event: Event): string | null {
+  if (!(event.target instanceof Element)) return null
+  const held = event.target.closest('.dv-tab')?.querySelector<HTMLElement>('[data-document-tab]')
+  return held?.dataset.documentTab ?? null
+}
 
-function holdFrontWhileTabPressed(): void {
-  // No page, no press: the actions run under Node in the suites.
-  if (hearingPresses || typeof window === 'undefined') return
-  hearingPresses = true
-  // On the way down: Dockview hears the press on the tab itself, and has to find it already held.
+/**
+ * How long after a click on a tab a second one still makes a double-click, which renames it. What
+ * moves the tab (`panels.ts`) waits this long, or that second click lands on what took its place.
+ * Under the platform's own window (`useDeferredPress`), on purpose: every change of tab pays this
+ * wait, and a double-click slower than this is rare.
+ */
+const SECOND_CLICK_MS = 300
+
+let clickingTab = false
+
+/**
+ * The tab in front, as what stands around the documents answers for it: the panels offered, their
+ * widths, the arrangement. One signal, so they move together, and after a click on a tab they wait
+ * for the second click. The Outliner and Details read `useFrontDocument`, which never waits.
+ */
+export const useArrangedDocument = create<{ id: string | null }>(() => ({ id: null }))
+
+let arranging: ReturnType<typeof setTimeout> | undefined
+
+useFrontDocument.subscribe(({ id }) => {
+  clearTimeout(arranging)
+  if (!clickingTab) return useArrangedDocument.setState({ id })
+  arranging = setTimeout(
+    () => useArrangedDocument.setState({ id: useFrontDocument.getState().id }),
+    SECOND_CLICK_MS,
+  )
+})
+
+let hearingTabs = false
+
+/**
+ * Dockview brings a tab forward on the press: the document changed, and the panels beside it
+ * (`panels.ts`), under a drag only starting. It leaves alone a press already cancelled, so a
+ * document's tab comes forward at the end of its click. A drag makes no click, and Dockview brings
+ * forward the tab it drops.
+ */
+function bringTabsForwardOnClick(): void {
+  // No page, no click: the actions run under Node in the suites.
+  if (hearingTabs || typeof window === 'undefined') return
+  hearingTabs = true
+  // On the way down, for Dockview to read it as cancelled. Only read so: a press the browser sees
+  // cancelled starts no drag. Shift floats the tab: that one is Dockview's.
   window.addEventListener(
     'pointerdown',
     event => {
-      if (event.button !== 0 || !(event.target instanceof Element)) return
-      // Set only, never cleared here: `release` clears it and tells, or the panels would stay behind.
-      if (event.target.closest('.dv-tab')) tabPressed = true
+      if (event.button === 0 && !event.shiftKey && documentTabAt(event))
+        Object.defineProperty(event, 'defaultPrevented', { value: true })
     },
     true,
   )
-  const release = (): void => {
-    if (!tabPressed) return
-    tabPressed = false
-    tellFront()
-  }
-  // A drag has no `pointerup`, and its tab can be gone by `dragend`, moved to another group.
-  for (const type of ['pointerup', 'dragend', 'drop']) window.addEventListener(type, release, true)
+  // On the way up: the tab's cross stops its own click before it gets here.
+  window.addEventListener('click', event => {
+    const id = documentTabAt(event)
+    if (!id) return
+    clickingTab = true
+    showDocumentTab(id)
+    clickingTab = false
+  })
 }
 
 export function setDocumentsApi(next: DockviewApi | null): void {
   api = next
   if (!next) return
-  holdFrontWhileTabPressed()
+  bringTabsForwardOnClick()
   tellFront()
   next.onDidActivePanelChange(tellFront)
   // Every way a tab goes — its cross, its file moved under a new id, a project left — forgets its
@@ -171,15 +208,23 @@ export function fileTitleOf(path: string): string {
   return documentFace(assetKindOf(path)) ? splitName(name)[0] : name
 }
 
+/** What a document's tab is made of, wherever it lands. */
+const tabOf = (kind: DocumentKind, path: string, title = fileTitleOf(path)) => ({
+  id: documentId(kind, path),
+  component: kind,
+  title,
+  params: { path } satisfies DocumentParams,
+  renderer: rendererOf(kind),
+})
+
 /** Opens (or brings forward) a document tab, in the group in front. */
 export function openDocument(kind: DocumentKind, path: string, title = fileTitleOf(path)): void {
   whenReady(() => {
     if (!api) return
     // A sequence previews in the level's viewport: the level comes to the front of its group
     // first, so the sequence is seen under the view it drives, not under a tab in front of it.
-    if (kind === 'levelSequence') api.getPanel('level')?.api.setActive()
-    const id = documentId(kind, path)
-    const open = api.getPanel(id)
+    if (kind === 'levelSequence') showDocumentTab('level')
+    const open = api.getPanel(documentId(kind, path))
     if (open) {
       open.api.setActive()
       if (kind === 'level') open.api.updateParameters({ path })
@@ -189,11 +234,22 @@ export function openDocument(kind: DocumentKind, path: string, title = fileTitle
     // No `position`: Dockview opens a panel in the active group, which is what ADS relies on. A
     // reference to the level's tab would throw with no level open, or its tab closed.
     api.addPanel({
-      id,
-      component: kind,
-      title,
-      params: { path } satisfies DocumentParams,
-      renderer: rendererOf(kind),
+      ...tabOf(kind, path, title),
+      ...(kind === 'levelSequence' ? sequencerPlace(api) : {}),
+    })
+  })
+}
+
+/**
+ * Lays a tab down behind the one in front, where a file view stays undrawn until it is shown: a
+ * visit's remembered tabs are not each loaded on the way to the one that was in front.
+ */
+export function openDocumentBehind(kind: DocumentKind, path: string): void {
+  whenReady(() => {
+    if (!api || api.getPanel(documentId(kind, path))) return
+    api.addPanel({
+      ...tabOf(kind, path),
+      inactive: true,
       ...(kind === 'levelSequence' ? sequencerPlace(api) : {}),
     })
   })
@@ -214,7 +270,8 @@ function sequencerPlace(dock: DockviewApi): Partial<AddPanelOptions> {
 }
 
 /** The viewport keeps its canvas while another tab is in front: the engine's world lives on. */
-const rendererOf = (kind: DocumentKind) => (kind === 'level' ? 'always' : 'onlyWhenVisible')
+const rendererOf = (kind: DocumentKind): DockviewPanelRenderer =>
+  kind === 'level' ? 'always' : 'onlyWhenVisible'
 
 /**
  * A file's tab follows it to `path`: the same kind, title and place in its group, in front of it
@@ -232,15 +289,11 @@ export function moveDocumentTab(id: string, path: string): void {
   const next = documentId(kind, path)
   noteModified(next, documentIsMarkedModified(id))
   api.addPanel({
-    id: next,
-    component: kind,
-    title: fileTitleOf(path),
-    params: { path } satisfies DocumentParams,
-    renderer: rendererOf(kind),
+    ...tabOf(kind, path),
     inactive: true,
     position: { referenceGroup: group, index: group.panels.indexOf(panel) },
   })
-  if (front) api.getPanel(next)?.api.setActive()
+  if (front) showDocumentTab(next)
   panel.api.close()
   if (focused && focused !== panel) focused.api.setActive()
 }
@@ -269,15 +322,20 @@ export function openPathOf(kind: DocumentKind): string | null {
   return frontPathOf(kind) ?? held.find(open => open?.kind === kind)?.path ?? null
 }
 
+/** Brings this tab forward, as a click on it does: a path alone can name two views of one file. */
+export function showDocumentTab(id: string): void {
+  api?.getPanel(id)?.api.setActive()
+}
+
 /**
- * Brings forward the open tab holding `path`, as a click on it does — `'level'` naming the level's
- * tab, as the open scene's path does too. What it holds; null when no tab holds it.
+ * Brings forward the open tab holding `path` — `'level'` naming the level's tab, as the open
+ * scene's path does too. What it holds; null when no tab holds it.
  */
 export function showOpenDocument(path: string): { kind: DocumentKind; path: string } | null {
   const id =
     path === 'level' ? path : openDocumentIds().find(open => documentOf(open)?.path === path)
   const held = id ? documentOf(id) : null
-  if (id && held) api?.getPanel(id)?.api.setActive()
+  if (id && held) showDocumentTab(id)
   return held
 }
 

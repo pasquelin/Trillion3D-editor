@@ -81,9 +81,10 @@ Le `risk` dit ce qu'une action peut faire :
   « Valeurs multiples » (le `mixed` des champs) ; un champ que l'un d'eux n'a pas n'est pas
   dessiné. Des genres différents ne gardent que Transformation et Acteur.
 - **Recherche** (`details.search`) : `components/propertyFilter.tsx`. Une ligne (`PropertyLine`)
-  dont le nom ne contient pas les mots n'est pas dessinée ; une section sans ligne dessinée est
-  masquée par `:has` ; le corps est remonté sous une autre clé, si bien que toutes les sections
-  s'ouvrent pendant la recherche.
+  dont le nom ne contient pas les mots n'est pas dessinée, sauf sous une section dont le titre les
+  contient (`PropertySection`) ; une section sans ligne dessinée est masquée par `:has` ; toute
+  section s'ouvre pendant la recherche, et le corps est remonté sous une autre clé, si bien que les
+  plis reviennent à leur défaut une fois la recherche effacée.
 - **Historique d'annulation** : celui du document au premier plan — la scène, une matière, une
   interface, un système de particules, une séquence, une carte de commandes, un graphe
   d'animation, un son (`features/history/historySources.ts`, qui lit chacun par la même forme). Chaque

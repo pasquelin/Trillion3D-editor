@@ -23,6 +23,8 @@ export type Page<T> = {
 const BARREN_MAX = 3
 
 type Pages<T> = {
+  /** The question being walked: it changes with the key, on a retry and with another account. */
+  asked: string
   /** Every page read so far, in the order they came, each item once. */
   items: readonly T[]
   /** Nothing more to ask for: the listing ran out, or the API refused. */
@@ -121,6 +123,7 @@ export function usePages<T extends { id: string }>(
   const items = useMemo(() => onceEach(shown?.pages), [shown?.pages])
 
   return {
+    asked,
     items,
     exhausted: shown !== null && !shown.fetching && shown.next === null,
     pending: shown === null || (shown.fetching && shown.pages.length === 0),

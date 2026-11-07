@@ -17,7 +17,17 @@
       "foliageType": "Jenis vegetasi",
       "particleSystem": "Sistem partikel",
       "dataTable": "Tabel data",
-      "skybox": "Langit"
+      "skybox": "Langit",
+      "model": "Model 3D"
+    },
+    "model": {
+      "compiling": "Mengompilasi model…",
+      "notCompiled": "Model ini tidak dapat dikompilasi: Output Log menjelaskan alasannya.",
+      "waiting": "Memuat model…",
+      "failed": "Model ini tidak dapat dimuat.",
+      "label": "Pratinjau model",
+      "tools": "Alat model",
+      "frameHint": "Mengembalikan seluruh model ke tampilan"
     },
     "new": "Dokumen baru",
     "newKinds": "Jenis dokumen",

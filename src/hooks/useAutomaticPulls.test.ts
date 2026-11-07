@@ -24,6 +24,19 @@ describe('a listing that pulls on its own while nothing is drawn', () => {
     expect(ask).toHaveBeenCalledTimes(3)
   })
 
+  it('says another pull is due until its ceiling, so the surface does not call it done between two', () => {
+    const { result, rerender } = renderHook((props: AutomaticPulls) => useAutomaticPulls(props), {
+      initialProps: pulling(),
+    })
+    expect(result.current).toBe(true)
+    rerender(pulling({ answered: 1 }))
+    expect(result.current).toBe(true)
+    rerender(pulling({ answered: 2 }))
+    expect(result.current).toBe(true)
+    rerender(pulling({ answered: 3 }))
+    expect(result.current).toBe(false)
+  })
+
   it('stops as soon as enough is drawn to fill the surface', () => {
     const ask = vi.fn()
     const { rerender } = renderHook((props: AutomaticPulls) => useAutomaticPulls(props), {

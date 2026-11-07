@@ -37,6 +37,7 @@
     "paletteSearchHint": "Type words of a node’s name, of what it does or of its family; the arrows move through the list, Enter takes the lit row",
     "paletteNothing": "No node of that name",
     "paletteCategory": "Category",
+    "paletteCategoryHint": "Shows one family of nodes only, among those this graph can hold",
     "paletteRowHint": "{{hint}}. Double-click to put it at the centre of the graph, or drag it where it goes",
     "result": "Material",
     "resultHint": "The material’s own node: each input is an output its domain reads; a wire plugged in replaces the base attribute",

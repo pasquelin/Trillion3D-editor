@@ -16,6 +16,7 @@ import type { FileChange } from '@/stores/project'
 import { documentFace } from './kindStyle'
 import { landedWrites, untilFilesChange, type FilesPatch } from '@/project/untilFilesChange'
 import type { PathChange } from '@shared/domain/fileOp'
+import { exportedFaces } from '@shared/domain/skybox'
 import {
   basename,
   dirname,
@@ -283,6 +284,20 @@ export async function listFolders(
   return cachedOn(foldersOf, entries, () =>
     entries.filter(entry => entry.kind === 'folder').map(entry => entry.path),
   )
+}
+
+const facesOf = new WeakMap<Listing, ReadonlySet<string>>()
+
+/** What is said of the faces while the project is unread: none known. */
+export const NO_FACES: ReadonlySet<string> = new Set()
+
+/**
+ * The faces of the skies an export wrote across the project (`exportedFaces`), the trash's
+ * included: what opens as a picture rather than as its sky (`opensAsSky`). Read once per listing.
+ */
+export async function projectFaces(fs: FileSystem): Promise<ReadonlySet<string>> {
+  const entries = await projectListing(fs, true)
+  return cachedOn(facesOf, entries, () => exportedFaces(entries.map(entry => entry.path)))
 }
 
 type ListingIndex = {

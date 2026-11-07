@@ -11,7 +11,7 @@ import { assetKindOf } from '@/model/project'
 import { writeLog } from '@/stores/editor'
 import { basename, dirname, joinPath } from '@/vfs/types'
 import { documentOf, openDocumentIds } from '../documents'
-import { closeTab, closeTabAsking, dropTab } from './closeTab'
+import { closeTab, closeTabAsking } from './closeTab'
 
 export type DocumentTabMenuProps = {
   documentId: string
@@ -82,7 +82,7 @@ export function documentTabMenuRows({
       },
       () => {
         if (!document) return
-        void deleteEntries([document.path]).then(gone => gone && dropTab(documentId))
+        void deleteEntries([document.path])
       },
     ),
   ]
