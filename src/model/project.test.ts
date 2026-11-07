@@ -71,3 +71,10 @@ describe('what a file is', () => {
     expect(assetKindOf('Scripts/game.d.ts')).toBe('script')
   })
 })
+
+describe('a model source', () => {
+  it('is what the compiler reads, never the hidden copy an edit keeps', () => {
+    expect(isModelSource('Models/Hero.glb')).toBe(true)
+    expect(isModelSource('Models/Hero/.original.glb')).toBe(false)
+  })
+})

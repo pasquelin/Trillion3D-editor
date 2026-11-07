@@ -13,7 +13,10 @@
       "corrected": "Korrigieren Sie zuerst eine Zuordnung, eine Referenzpose oder eine Kette weiter oben.",
       "otherProfile": "Speichern Sie zuerst das Profil eines anderen Skeletts.",
       "nothingToPlay": "Dieses Modell hat weder Skelett noch Animation: Es hat nichts abzuspielen.",
-      "modelShown": "Warten Sie, bis das Modell in der Ansicht angezeigt wird."
+      "modelShown": "Warten Sie, bis das Modell in der Ansicht angezeigt wird.",
+      "materialSource": "Dieses Material hat in einer glTF-Quelldatei dieses Modells keinen eigenen Platz, oder diese Datei hat sich seit der letzten Kompilierung geändert: Eine Änderung könnte nicht gespeichert werden.",
+      "maskFirst": "Wählen Sie zuerst die Transparenz „Ausschnitt“.",
+      "blendFirst": "Wählen Sie zuerst die Transparenz „Mischung“."
     },
     "notifies": {
       "title": "Ereignisse",
@@ -275,12 +278,25 @@
       "bones_one": "{{count}} Knochen",
       "bones_many": "{{count, number}} Knochen",
       "bones_other": "{{count}} Knochen",
-      "noMap": "Kein Bild"
+      "noMap": "Kein Bild",
+      "restoreOriginal": "Auf das Original zurücksetzen",
+      "restoreOriginalHint": "Stellt die Quelldatei so wieder her, wie sie vor Ihren gespeicherten Änderungen war, und kompiliert dann das Modell neu.",
+      "restoreTitle": "Auf das Original zurücksetzen?",
+      "restoreConfirm": "Die Quelldatei kehrt in den Zustand vor Ihrer ersten gespeicherten Änderung zurück, und das Modell wird neu kompiliert. Alles, was Sie seitdem gespeichert haben, geht verloren.",
+      "restoreDo": "Auf das Original zurücksetzen",
+      "staleSource": "Die Quelldatei hat sich seit der letzten Kompilierung geändert: Kompilieren Sie sie neu, um ihre Karten und Bilder erneut anzuzeigen."
     },
     "window": {
       "open": "Animation",
       "title": "Animation von {{name}}",
       "openHint": "Öffnet das Fenster, in dem Sie eine Bewegung auswählen, sie am Charakter abspielen und an sein Skelett anpassen."
+    },
+    "material": {
+      "alphaModes": {
+        "opaque": "Undurchsichtig",
+        "mask": "Ausschnitt",
+        "blend": "Mischung"
+      }
     }
   }
 }

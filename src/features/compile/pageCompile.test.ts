@@ -38,7 +38,7 @@ describe('pageOptions', () => {
 })
 
 describe('folderChanges', () => {
-  it('writes what is new or changed, removes what is gone, leaves the compiler its own files', () => {
+  it('writes what is new or changed and the manifest, removes what is gone, leaves the compiler its own files', () => {
     const previous = new Map([
       ['native/full/manifest.json', bytes(1)],
       ['native/full/a.bin', bytes(2, 2)],
@@ -52,7 +52,11 @@ describe('folderChanges', () => {
       ['native/derived/k/x.bin', bytes(5)],
     ])
     const { write, remove } = folderChanges(files, previous)
-    expect(write.map(([path]) => path)).toEqual(['native/full/a.bin', 'native/full/new.bin'])
+    expect(write.map(([path]) => path)).toEqual([
+      'native/full/manifest.json',
+      'native/full/a.bin',
+      'native/full/new.bin',
+    ])
     expect(remove).toEqual(['native/full/old.bin'])
   })
 

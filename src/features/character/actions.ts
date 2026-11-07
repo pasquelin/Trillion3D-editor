@@ -1,8 +1,9 @@
 import { z } from 'zod'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { currentEditGesture, inEditGesture } from '@/core/gesture'
 import { actorById } from '@/model/hierarchy'
 import { replaceActor } from '@/model/edits'
-import { ModelAnimation, PLAY_RATE, type ActorOf } from '@/model/level'
+import { Color, ModelAnimation, PLAY_RATE, type ActorOf } from '@/model/level'
 import { animationModeOf } from '@/runtime/animation/modelAnimator'
 import { useEditorStore } from '@/stores/editor'
 import { editLevel, noLevel, requireLevel } from '@/stores/level'
@@ -50,7 +51,12 @@ import {
   setReferencePose,
   stepBack,
 } from './characterMapping'
-import { readSavedProfiles } from './profileEdits'
+import { materialEdits, saveMaterials } from './materialEdits'
+import { AlphaMode } from './materialValues'
+import { profileEdits, readSavedProfiles } from './profileEdits'
+import { inTurn, recompile, restoreOriginal } from './sourceFile'
+
+const Unit = z.number().min(0).max(1)
 
 /**
  * A skinned model's « Animation » category as actions: what a model actor plays — one clip
@@ -300,6 +306,34 @@ const MAPPING_ACTIONS: ActionDef[] = [
     run: ({ model }) => saveProfiles(model),
   }),
   defineAction({
+    name: 'character.save',
+    title: 'actions.character.save',
+    description:
+      "⌘S in a model's character tab: files its skeleton corrections as character.saveProfile does, writes its material changes into the model's source file (keeping it once as it was: character.restoreSource) and recompiles the model.",
+    input: z.object({ model: Model }),
+    risk: 'files',
+    unavailable: noProject,
+    run: async ({ model }) => ({
+      ...(profileEdits.isDirty(model) ? { profiles: await saveProfiles(model) } : {}),
+      ...(materialEdits.isDirty(model) ? { materials: await saveMaterials(model) } : {}),
+    }),
+  }),
+  defineAction({
+    name: 'character.restoreSource',
+    title: 'actions.character.restoreSource',
+    description:
+      "Puts a model's source file back as it was before its first saved edit, drops its unsaved material changes, and recompiles it. What was saved since is lost, with no undo.",
+    input: z.object({ model: Model }),
+    risk: 'destructive',
+    unavailable: noProject,
+    run: ({ model }) =>
+      inTurn(model, async () => {
+        const restored = await restoreOriginal(model)
+        materialEdits.forget(model)
+        return { ...restored, job: await recompile(model) }
+      }),
+  }),
+  defineAction({
     name: 'character.undo',
     title: 'actions.character.undo',
     description:
@@ -422,6 +456,34 @@ export const CHARACTER_ACTIONS: ActionDef[] = [
     },
   }),
   defineAction({
+    name: 'character.setMaterial',
+    title: 'actions.character.setMaterial',
+    description:
+      "Changes a material of a compiled model, live in its character tab: one undo step (character.undo), unsaved until character.save writes it into the model's source file and recompiles. Name it by its id or its name (character.modelInfo). Refused when its source does not know it: no glTF source, or a name said twice.",
+    input: z.object({
+      model: Model,
+      material: z.string().min(1),
+      color: Color.optional(),
+      opacity: Unit.optional().describe('Read only by a blend material'),
+      metalness: Unit.optional(),
+      roughness: Unit.optional(),
+      emissive: Color.optional(),
+      alphaMode: AlphaMode.optional(),
+      alphaCutoff: Unit.optional().describe('Read only by a mask material'),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ model, material, ...patch }) => {
+      // Taken before the awaits, which leave it (`inEditGesture`): a scrub stays one undo step.
+      const gesture = currentEditGesture()
+      if (Object.keys(patch).length === 0) throw new Error('Give at least one value to change')
+      if (!materialEdits.knows(model)) await modelInfoOf(model)
+      const id = materialEdits.idOf(model, material)
+      inEditGesture(gesture, () => materialEdits.change(model, id, patch))
+      return { model, material: id, changed: Object.keys(patch) }
+    },
+  }),
+  defineAction({
     name: 'character.openAnimation',
     title: 'actions.character.openAnimation',
     description:
@@ -451,6 +513,11 @@ export const CHARACTER_ACTIONS: ActionDef[] = [
       const { images, ...info } = await modelInfoOf(model)
       return {
         ...info,
+        // As loaded, each with what it shows now: an agent reads back what it just set.
+        materials: info.materials.map(one => ({
+          ...one,
+          current: materialEdits.now(model, one.id),
+        })),
         images: images.map(({ source, slots, width, height }) => ({
           name: source?.name ?? null,
           slots,

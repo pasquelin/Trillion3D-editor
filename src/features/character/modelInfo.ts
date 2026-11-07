@@ -1,13 +1,6 @@
+import type { SceneMaterial } from 'trillion3d'
 import { bonesOf, type ModelMetadata } from '@/runtime/animation/modelClips'
 import type { MapSlot, ModelSourceFacts, SourceImage } from './modelSource'
-
-/** What the engine lists of a material: only what the panel reads. */
-type EngineMaterial = {
-  id: string
-  name: string
-  metalness: number
-  roughness: number
-}
 
 export type ModelFacts = {
   /** None: the model has no skeleton, and nothing made for one can play on it. */
@@ -17,7 +10,7 @@ export type ModelFacts = {
   draws: number
   /** The images once compressed for the GPU, with their mip levels. */
   imageBytes: number
-  materials: readonly EngineMaterial[]
+  materials: readonly SceneMaterial[]
   /** One per picture the compile decoded, by its index in the source's images. */
   textures: readonly { image: number; width: number; height: number }[]
 }
@@ -28,7 +21,7 @@ const BYTES_PER_PIXEL = 4 / 3
 /** The model's numbers, read off its compile. The level of detail its pages add is not counted. */
 export function modelFactsOf(
   metadata: ModelMetadata | undefined,
-  materials: readonly EngineMaterial[],
+  materials: readonly SceneMaterial[],
 ): ModelFacts {
   const primitives = metadata?.primitives ?? []
   const worn = new Set(primitives.flatMap(primitive => primitive.material ?? []))
@@ -65,8 +58,14 @@ export type ModelInfoImage = {
 }
 
 export type ModelInfo = Omit<ModelFacts, 'materials' | 'textures'> & {
-  materials: readonly (EngineMaterial & { maps: readonly { slot: MapSlot; image: number }[] })[]
+  materials: readonly (SceneMaterial & {
+    maps: readonly { slot: MapSlot; image: number }[]
+    /** Whether its source file knows it by a name of its own: only then can a change be saved. */
+    inSource: boolean
+  })[]
   images: readonly ModelInfoImage[]
+  /** Its source changed since the compile: what its materials wear is not known until the next. */
+  stale: boolean
 }
 
 /** The compile's numbers, with the names and the maps only the source file holds, if it was read. */
@@ -77,7 +76,9 @@ export function joinModelInfo(facts: ModelFacts, source: ModelSourceFacts | null
     // By name only: its id is its rank in the world's table, not in the file. A name said twice
     // says nothing, and no map is better than another material's.
     const [found, second] = sourceMaterials.filter(one => one.name === material.name)
-    return { ...material, maps: found && !second ? found.maps : [] }
+    const own = second ? undefined : found
+    const maps = source?.stale ? [] : (own?.maps ?? [])
+    return { ...material, maps, inSource: own !== undefined }
   })
   const images = textures.map(({ image, width, height }) => ({
     image,
@@ -90,7 +91,7 @@ export function joinModelInfo(facts: ModelFacts, source: ModelSourceFacts | null
     ],
     width,
     height,
-    source: source?.images[image] ?? null,
+    source: source?.stale ? null : (source?.images[image] ?? null),
   }))
-  return { ...numbers, materials: joined, images }
+  return { ...numbers, materials: joined, images, stale: Boolean(source?.stale) }
 }

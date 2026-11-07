@@ -146,7 +146,9 @@
       "motorPositionTurn": "位置（°）",
       "motorPositionLength": "位置（m）",
       "motorForceTurn": "力（N·m）",
-      "motorForceLength": "力（N）"
+      "motorForceLength": "力（N）",
+      "alphaMode": "透明度",
+      "alphaCutoff": "カットアウトのしきい値"
     },
     "fieldHints": {
       "name": "アウトライナーでのアクターの名前。スクリプトはgame.findでこれを見つけます。",
@@ -253,7 +255,9 @@
       "motorPositionTurn": "モーターが到達しようとする角度（度）。",
       "motorPositionLength": "モーターが到達しようとする位置（メートル、軸に沿って）。",
       "motorForceTurn": "モーターが加える最大のトルク（N·m）：小さすぎると負荷で停止します。0なら上限なしです。",
-      "motorForceLength": "モーターが加える最大の力（ニュートン）：小さすぎると負荷で停止します。0なら上限なしです。"
+      "motorForceLength": "モーターが加える最大の力（ニュートン）：小さすぎると負荷で停止します。0なら上限なしです。",
+      "alphaMode": "サーフェスがアルファをどう扱うか：不透明はアルファを無視し、カットアウトはしきい値未満のピクセルを消し、ブレンドは向こう側を透かして見せます。",
+      "alphaCutoff": "ピクセルが消えるアルファの値（0〜1）。"
     },
     "physicsTypes": {
       "none": "なし",

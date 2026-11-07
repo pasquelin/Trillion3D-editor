@@ -13,7 +13,10 @@
       "corrected": "First correct a pairing, a reference pose or a chain above.",
       "otherProfile": "First save the profile of another skeleton.",
       "nothingToPlay": "This model has no skeleton and no animation: it has nothing to play.",
-      "modelShown": "Wait for the model to show in the view."
+      "modelShown": "Wait for the model to show in the view.",
+      "materialSource": "This material has no place of its own in this model’s glTF source file, or that file has changed since the last compile: a change could not be saved.",
+      "maskFirst": "Choose the “Cutout” transparency first.",
+      "blendFirst": "Choose the “Blend” transparency first."
     },
     "notifies": {
       "title": "Events",
@@ -275,12 +278,25 @@
       "bones_one": "{{count}} bone",
       "bones_many": "{{count, number}} bones",
       "bones_other": "{{count}} bones",
-      "noMap": "No image"
+      "noMap": "No image",
+      "restoreOriginal": "Back to the original",
+      "restoreOriginalHint": "Puts the source file back as it was before your saved changes, then recompiles the model.",
+      "restoreTitle": "Back to the original?",
+      "restoreConfirm": "The source file goes back to what it was before your first saved change, and the model is recompiled. Everything you saved since is lost.",
+      "restoreDo": "Back to the original",
+      "staleSource": "The source file has changed since the last compile: recompile to see its maps and images again."
     },
     "window": {
       "open": "Animation",
       "title": "Animation of {{name}}",
       "openHint": "Opens the window where you choose a motion, play it on the character and adapt it to its skeleton."
+    },
+    "material": {
+      "alphaModes": {
+        "opaque": "Opaque",
+        "mask": "Cutout",
+        "blend": "Blend"
+      }
     }
   }
 }

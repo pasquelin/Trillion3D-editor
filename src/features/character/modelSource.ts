@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { parseContainer } from '@/runtime/animation/motionGlb'
+import { isGltfPath, parseContainer } from '@/runtime/gltfContainer'
 import { dirname, joinPath, type FileSystem } from '@/vfs/types'
 import { projectFs } from '@/stores/project'
 import { modelFolderOfManifest } from '@/model/compiledModel'
@@ -16,6 +16,11 @@ export type SourceImage = {
 }
 
 export type ModelSourceFacts = {
+  /**
+   * Changed since the compile: its names still say which materials it holds, so they can be saved,
+   * but its pictures and maps may no longer be the ones the model wears.
+   */
+  stale?: boolean
   images: readonly SourceImage[]
   materials: readonly { name: string; maps: readonly { slot: MapSlot; image: number }[] }[]
 }
@@ -134,11 +139,19 @@ export function modelSourceFacts(bytes: Uint8Array, folder: string): ModelSource
 /** Few: a source's pictures may weigh more than the rest of the tab together. */
 const SOURCES_KEPT = 3
 
+/** The glTF file a model is compiled from, as its compile settings name it; null for another kind. */
+export async function gltfSourceOf(manifest: string): Promise<string | null> {
+  // Imported on the way: the compile's modules arrive with the first call, not with the catalogue.
+  const { readModelSettings } = await import('@/features/compile/modelSettings')
+  const { source } = await readModelSettings(modelFolderOfManifest(manifest))
+  return source && isGltfPath(source) ? source : null
+}
+
+/** The read of a source, shared while it is under way: a tab and its Details ask together. */
+type KnownSource = { modified: number; facts: Promise<ModelSourceFacts | null> }
+
 /** What the last sources read said, oldest first, by project. */
-const known = new WeakMap<
-  FileSystem,
-  Map<string, { modified: number; facts: ModelSourceFacts | null }>
->()
+const known = new WeakMap<FileSystem, Map<string, KnownSource>>()
 
 /**
  * What the source a model was compiled from says of it, when that source is known and read. The
@@ -146,30 +159,34 @@ const known = new WeakMap<
  * again only once the file has changed.
  */
 export async function readModelSource(manifest: string): Promise<ModelSourceFacts | null> {
-  // Imported on the way: the compile's modules arrive with the first call, not with the catalogue.
-  const { readModelSettings } = await import('@/features/compile/modelSettings')
-  const { source } = await readModelSettings(modelFolderOfManifest(manifest)).catch(() => ({
-    source: undefined,
-  }))
-  if (!source || !/\.(glb|gltf)$/i.test(source)) return null
+  const source = await gltfSourceOf(manifest).catch(() => null)
+  if (!source) return null
   const fs = projectFs()
-  const stamp = await fs.stat(source).catch(() => null)
+  const [stamp, compiled] = await Promise.all([
+    fs.stat(source).catch(() => null),
+    fs.stat(manifest).catch(() => null),
+  ])
   if (!stamp) return null
-  // Changed since the compile, its pictures and names are no longer the ones the model holds.
-  const compiled = await fs.stat(manifest).catch(() => null)
-  if (compiled && stamp.modified > compiled.modified) return null
-  const files =
-    known.get(fs) ?? new Map<string, { modified: number; facts: ModelSourceFacts | null }>()
+  const stale = compiled !== null && stamp.modified > compiled.modified
+  const files = known.get(fs) ?? new Map<string, KnownSource>()
   known.set(fs, files)
-  const keep = (entry: { modified: number; facts: ModelSourceFacts | null }) => {
+  const keep = (entry: KnownSource) => {
     files.delete(source)
     files.set(source, entry)
     for (const oldest of files.keys()) if (files.size > SOURCES_KEPT) files.delete(oldest)
     return entry.facts
   }
   const held = files.get(source)
-  if (held?.modified === stamp.modified) return keep(held)
-  const bytes = await fs.read(source).catch(() => null)
-  const facts = bytes ? modelSourceFacts(bytes, dirname(source)) : null
-  return keep({ modified: stamp.modified, facts })
+  const facts = await keep(
+    held?.modified === stamp.modified
+      ? held
+      : {
+          modified: stamp.modified,
+          facts: fs
+            .read(source)
+            .catch(() => null)
+            .then(bytes => (bytes ? modelSourceFacts(bytes, dirname(source)) : null)),
+        },
+  )
+  return facts && stale ? { ...facts, stale } : facts
 }

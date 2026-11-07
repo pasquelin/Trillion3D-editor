@@ -540,7 +540,10 @@
       "undo": "Eine Korrektur des Charakters rückgängig machen",
       "redo": "Eine Korrektur des Charakters wiederholen",
       "modelInfo": "Lesen, woraus ein Modell besteht",
-      "openAnimation": "Das Animationsfenster öffnen"
+      "openAnimation": "Das Animationsfenster öffnen",
+      "save": "Modell speichern",
+      "setMaterial": "Ein Material des Modells ändern",
+      "restoreSource": "Zur ursprünglichen Quelle des Modells zurückkehren"
     },
     "details": {
       "search": "In den Details suchen",

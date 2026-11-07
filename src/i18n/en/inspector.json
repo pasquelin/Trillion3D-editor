@@ -146,7 +146,9 @@
       "motorPositionTurn": "Position (°)",
       "motorPositionLength": "Position (m)",
       "motorForceTurn": "Force (N·m)",
-      "motorForceLength": "Force (N)"
+      "motorForceLength": "Force (N)",
+      "alphaMode": "Transparency",
+      "alphaCutoff": "Cutout threshold"
     },
     "fieldHints": {
       "name": "The actor’s name in the Outliner; a script finds it with game.find",
@@ -253,7 +255,9 @@
       "motorPositionTurn": "The angle the motor tries to reach, in degrees",
       "motorPositionLength": "The position the motor tries to reach, in metres along the axis",
       "motorForceTurn": "The greatest torque the motor gives, in N·m: too low and it stalls under load. 0 for no bound",
-      "motorForceLength": "The greatest force the motor gives, in newtons: too low and it stalls under load. 0 for no bound"
+      "motorForceLength": "The greatest force the motor gives, in newtons: too low and it stalls under load. 0 for no bound",
+      "alphaMode": "How the surface reads its alpha: opaque ignores it, cutout removes pixels under a threshold, blend lets you see through.",
+      "alphaCutoff": "The alpha under which a pixel disappears, from 0 to 1."
     },
     "physicsTypes": {
       "none": "None",

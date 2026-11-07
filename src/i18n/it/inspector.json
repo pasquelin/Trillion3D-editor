@@ -146,7 +146,9 @@
       "motorPositionTurn": "Posizione (°)",
       "motorPositionLength": "Posizione (m)",
       "motorForceTurn": "Forza (N·m)",
-      "motorForceLength": "Forza (N)"
+      "motorForceLength": "Forza (N)",
+      "alphaMode": "Trasparenza",
+      "alphaCutoff": "Soglia di ritaglio"
     },
     "fieldHints": {
       "name": "Il nome dell’attore nell’Outliner; uno script lo ritrova con game.find",
@@ -253,7 +255,9 @@
       "motorPositionTurn": "L’angolo che il motore cerca di raggiungere, in gradi",
       "motorPositionLength": "La posizione che il motore cerca di raggiungere, in metri lungo l’asse",
       "motorForceTurn": "La coppia più grande che il motore dà, in N·m: troppo debole, si blocca sotto il carico. 0 senza limite",
-      "motorForceLength": "La forza più grande che il motore dà, in newton: troppo debole, si blocca sotto il carico. 0 senza limite"
+      "motorForceLength": "La forza più grande che il motore dà, in newton: troppo debole, si blocca sotto il carico. 0 senza limite",
+      "alphaMode": "Come la superficie legge il suo alpha: opaco lo ignora, ritaglio elimina i pixel sotto una soglia, fusione lascia vedere attraverso.",
+      "alphaCutoff": "L’alpha sotto il quale un pixel scompare, da 0 a 1."
     },
     "physicsTypes": {
       "none": "Nessuna",

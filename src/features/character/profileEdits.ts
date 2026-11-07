@@ -101,6 +101,18 @@ export function pushCharacterStep(
   })
 }
 
+/** The steps pushed under an id starting with `prefix`, gone; the others stay as they are. */
+export function dropCharacterSteps(manifest: string, prefix: string): void {
+  const entry = useProfileEdits.getState().entries[manifest]
+  if (!entry) return
+  const stays = (command: Command<ProfileEdits>) => !command.id.startsWith(prefix)
+  const { past, future } = entry.history
+  put(manifest, {
+    ...entry,
+    history: { ...entry.history, past: past.filter(stays), future: future.filter(stays) },
+  })
+}
+
 /** ⌘Z, ⇧⌘Z, the jump and « Discard History » of a tab that holds corrections. */
 const steps = createKeyedHistory<string, ProfileEdits>(
   manifest => {
@@ -146,6 +158,14 @@ export const profileEdits = {
   jump: steps.jump,
   /** « Discard History »: the edits stay, and so does whether they are saved. */
   clearHistory: steps.clear,
+
+  /** What the tab holds of `from`, corrections and history, its file having moved. */
+  move(from: string, to: string): void {
+    useProfileEdits.setState(state => {
+      const entry = state.entries[from]
+      return entry ? { entries: { ...withoutKey(state.entries, from), [to]: entry } } : state
+    })
+  },
 
   /** A close's « Don't save »: the tab's corrections go, the saved ones stay. */
   forget(manifest: string): void {

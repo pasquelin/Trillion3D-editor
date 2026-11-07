@@ -540,7 +540,10 @@
       "undo": "캐릭터 보정 실행 취소",
       "redo": "캐릭터 보정 다시 실행",
       "modelInfo": "모델 구성 읽기",
-      "openAnimation": "애니메이션 창 열기"
+      "openAnimation": "애니메이션 창 열기",
+      "save": "모델 저장",
+      "setMaterial": "모델의 머티리얼 변경",
+      "restoreSource": "모델의 원본 소스로 되돌리기"
     },
     "details": {
       "search": "디테일에서 검색",

@@ -11,7 +11,12 @@ import {
 import { isInTrash } from '@/features/content/fileOps'
 import { urlPath } from '@/features/export/layout'
 import { COMPILE_PATH } from '@/mcp/protocol'
-import { NATIVE_FOLDER, isInCompiledCache, placedModel } from '@/model/compiledModel'
+import {
+  NATIVE_FOLDER,
+  isInCompiledCache,
+  placedModel,
+  isKeptOriginal,
+} from '@/model/compiledModel'
 import { JsonValue } from '@/model/level'
 import { isModelSource, MODEL_EXTENSIONS, safeFileName } from '@/model/project'
 import { folderFor, roleFolderOf } from '@/project/roleFolders'
@@ -109,6 +114,8 @@ async function sourceFiles(
     .filter(path => path === source || !isModelSource(path))
     // A model's own settings are the editor's: what the compiler gets of them is its options.
     .filter(path => basename(path) !== COMPILE_FILE)
+    // The copy of its source too: it would count as a file the source names.
+    .filter(path => !isKeptOriginal(path))
   return { root, paths }
 }
 

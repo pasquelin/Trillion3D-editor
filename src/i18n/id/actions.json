@@ -540,7 +540,10 @@
       "undo": "Batalkan koreksi karakter",
       "redo": "Ulangi koreksi karakter",
       "modelInfo": "Baca apa yang menyusun model",
-      "openAnimation": "Buka jendela Animasi"
+      "openAnimation": "Buka jendela Animasi",
+      "save": "Simpan model",
+      "setMaterial": "Ubah material dari model",
+      "restoreSource": "Kembali ke sumber asli model"
     },
     "details": {
       "search": "Cari di Detail",
