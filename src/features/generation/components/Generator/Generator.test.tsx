@@ -1,0 +1,219 @@
+// @vitest-environment jsdom
+import '@/testing/setup-fixtures'
+import { act, render, screen, waitFor } from '@/testing/library-fixtures'
+import userEvent from '@/testing/userEvent-fixtures'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { aiRoleId } from '@shared/domain/aiRole'
+import type { FieldDescriptor, ModelDescriptor } from '@shared/domain/model'
+import type { Project } from '@/model/project'
+import { field } from '@/helpers/dynamicForm-fixtures'
+import { selectEntries } from '@/features/content/contentStore'
+import { useAccounts } from '@/stores/accounts'
+import { useGeneration } from '@/stores/generation'
+import { useModels } from '@/stores/models'
+import { useProjectStore } from '@/stores/project'
+import { generatorHost } from '../../generatorBridge'
+import { Generator } from './Generator'
+
+/** Each describe, held until a case answers it: the read a form has to survive. */
+const service = vi.hoisted(() => ({
+  waiting: new Map<string, () => void>(),
+  fields: new Map<string, unknown>(),
+}))
+
+vi.mock('@/services/generation', () => ({
+  generation: {
+    provider: {
+      describeModel: (modelId: string) =>
+        new Promise(resolve =>
+          service.waiting.set(modelId, () =>
+            resolve({
+              id: modelId,
+              name: modelId,
+              family: 'image',
+              runsOn: 'scenario',
+              capabilities: ['txt2img'],
+              tags: [],
+              fields: service.fields.get(modelId),
+            } satisfies Omit<ModelDescriptor, 'fields'> & { fields: unknown }),
+          ),
+        ),
+      estimateCost: async () => null,
+      plan: async () => null,
+    },
+    accounts: { onActiveChange: () => () => undefined },
+  },
+}))
+
+// The catalogue it lists has nothing to do with what the form keeps.
+vi.mock('./GeneratorModel', () => ({ GeneratorModel: () => null }))
+vi.mock('@/features/content/useProjectFileUrl', () => ({ useProjectUrlsReady: () => true }))
+
+const ROLE = aiRoleId('image', 'img2img')
+
+const PROMPT = field({ key: 'prompt', label: 'Prompt', kind: 'longText' })
+
+const fieldsOf = (id: string, fields: readonly FieldDescriptor[]): void => {
+  service.fields.set(id, fields)
+}
+
+/** Lets the read of `modelId` land, and the form it builds settle. */
+async function answer(modelId: string): Promise<void> {
+  await waitFor(() => expect(service.waiting.has(modelId)).toBe(true))
+  await act(async () => service.waiting.get(modelId)?.())
+}
+
+async function opened(modelId: string): Promise<void> {
+  useModels.setState({ selected: { [ROLE]: modelId } })
+  render(<Generator />)
+  await answer(modelId)
+}
+
+async function typePrompt(text: string): Promise<void> {
+  const box = await screen.findByLabelText(/Prompt/)
+  await userEvent.clear(box)
+  await userEvent.type(box, text)
+}
+
+const armed = () => generatorHost.get()?.armed() ?? null
+
+beforeEach(() => {
+  service.waiting.clear()
+  service.fields.clear()
+  useAccounts.setState({
+    accounts: [{ id: 'a', name: 'Studio', providerId: 'scenario', active: true }],
+  })
+  // `as`: the panel only asks whether a project is open.
+  useProjectStore.setState({ project: { name: 'Test' } as Project })
+  useGeneration.setState({ family: 'image', forcedCapability: null })
+  useModels.setState({ selected: {}, preset: {}, preparations: 0 })
+  selectEntries([])
+})
+
+describe('switching model', () => {
+  beforeEach(() => {
+    useGeneration.setState({ forcedCapability: ROLE })
+    fieldsOf('first', [PROMPT, field({ key: 'alpha', label: 'Knob alpha' })])
+    fieldsOf('second', [PROMPT, field({ key: 'beta', label: 'Knob beta' })])
+  })
+
+  /**
+   * 🛑 The panel took its form down while the next model was read, so the carry-over of what the
+   * two declare had nothing to carry: a prompt went with the model it was typed under.
+   */
+  it('keeps what was typed in a field both models declare', async () => {
+    await opened('first')
+    await typePrompt('a dog')
+
+    act(() => useModels.getState().select(ROLE, 'second'))
+    await answer('second')
+
+    expect(await screen.findByLabelText(/Knob beta/)).toBeInTheDocument()
+    expect(screen.getByLabelText(/Prompt/)).toHaveValue('a dog')
+    expect(screen.queryByLabelText(/Knob alpha/)).toBeNull()
+  })
+
+  // An agent's submit right after a choice must never send the last model's form under this one.
+  it('arms nothing until the form holds the new model', async () => {
+    await opened('first')
+    await typePrompt('a dog')
+    await waitFor(() => expect(armed()?.modelId).toBe('first'))
+
+    act(() => useModels.getState().select(ROLE, 'second'))
+    expect(armed()).toBeNull()
+
+    await answer('second')
+
+    await waitFor(() => expect(armed()?.modelId).toBe('second'))
+    expect(armed()?.parameters).toEqual({ prompt: 'a dog' })
+  })
+})
+
+describe('what an agent prepared', () => {
+  const PICTURE: FieldDescriptor = { key: 'image', kind: 'image', label: 'Image', required: false }
+
+  beforeEach(() => {
+    fieldsOf('model', [PROMPT, PICTURE])
+    // As `generator.prepare` leaves it: pointed at this operation, whatever the context suggests.
+    useGeneration.setState({ forcedCapability: ROLE })
+  })
+
+  /**
+   * 🛑 The prepared value sat in the preset until the next preparation, so picking a picture —
+   * which hands the form a new preset — brought it back over what the person typed since.
+   */
+  it('does not come back when a picture is picked afterwards', async () => {
+    await opened('model')
+    act(() => useModels.getState().prepare(ROLE, 'model', { prompt: 'a cat' }))
+    await waitFor(() => expect(screen.getByLabelText(/Prompt/)).toHaveValue('a cat'))
+    await typePrompt('a dog')
+
+    act(() => selectEntries(['Images/ref.png']))
+
+    await waitFor(() => expect(armed()?.parameters.image).toBe('project:Images/ref.png'))
+    expect(screen.getByLabelText(/Prompt/)).toHaveValue('a dog')
+    expect(armed()?.parameters.prompt).toBe('a dog')
+  })
+
+  // The panel follows the tab in front: going to another family and back rebuilds the form twice.
+  it('does not come back when the family changes and returns', async () => {
+    await opened('model')
+    act(() => useModels.getState().prepare(ROLE, 'model', { prompt: 'a cat' }))
+    await waitFor(() => expect(screen.getByLabelText(/Prompt/)).toHaveValue('a cat'))
+    await typePrompt('a dog')
+
+    act(() => useGeneration.setState({ forcedCapability: aiRoleId('image', 'txt2img') }))
+    act(() => useGeneration.setState({ forcedCapability: ROLE }))
+
+    await waitFor(() => expect(armed()?.parameters.prompt).toBe('a dog'))
+    expect(screen.getByLabelText(/Prompt/)).toHaveValue('a dog')
+  })
+
+  // A mask folded out of sight would run a paid generation on an ordinary picture.
+  it('pours a picked picture into the source, never into the mask', async () => {
+    const MASK: FieldDescriptor = {
+      key: 'mask',
+      kind: 'image',
+      label: 'Mask',
+      required: false,
+      maskFrom: 'image',
+    }
+    fieldsOf('model', [PROMPT, MASK, PICTURE])
+    await opened('model')
+
+    act(() => selectEntries(['Images/a.png', 'Images/b.png']))
+
+    await waitFor(() => expect(armed()?.parameters.image).toBe('project:Images/a.png'))
+    expect(armed()?.parameters.mask).toBeUndefined()
+  })
+
+  // What the panel took on its own must read before the button is pressed.
+  it('lists a picked picture in its own section, for as long as it is picked', async () => {
+    await opened('model')
+
+    act(() => selectEntries(['Images/ref.png']))
+
+    expect(await screen.findByRole('button', { name: 'Sources' })).toHaveAttribute(
+      'data-sc',
+      'section:generation.sources',
+    )
+    expect(screen.getByRole('button', { name: 'Retirer cette source' })).toBeInTheDocument()
+
+    act(() => selectEntries([]))
+
+    expect(screen.queryByRole('button', { name: 'Sources' })).toBeNull()
+  })
+
+  // `generator.prepare` waits on the marker, and answers with what the form then holds.
+  it('fills the form again when an agent prepares the same values', async () => {
+    await opened('model')
+    act(() => useModels.getState().prepare(ROLE, 'model', { prompt: 'a cat' }))
+    await waitFor(() => expect(screen.getByLabelText(/Prompt/)).toHaveValue('a cat'))
+    await typePrompt('a dog')
+
+    act(() => useModels.getState().prepare(ROLE, 'model', { prompt: 'a cat' }))
+
+    await waitFor(() => expect(screen.getByLabelText(/Prompt/)).toHaveValue('a cat'))
+    expect(armed()?.parameters.prompt).toBe('a cat')
+  })
+})

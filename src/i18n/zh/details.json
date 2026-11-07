@@ -1,0 +1,462 @@
+{
+  "details": {
+    "kinds": {
+      "mesh": "形状",
+      "light": "灯光",
+      "camera": "相机",
+      "group": "组",
+      "playerStart": "玩家出生点",
+      "trigger": "触发器",
+      "model": "模型",
+      "constraint": "物理约束",
+      "particleEffect": "粒子特效",
+      "ambientSound": "环境声音",
+      "audioVolume": "音频体积"
+    },
+    "shapes": {
+      "box": "立方体",
+      "sphere": "球体",
+      "cylinder": "圆柱体",
+      "cone": "圆锥体",
+      "torus": "圆环体",
+      "plane": "平面",
+      "capsule": "胶囊体"
+    },
+    "lights": {
+      "directional": "平行光（太阳）",
+      "point": "点光",
+      "spot": "聚光",
+      "ambient": "环境光",
+      "hemisphere": "天空（半球光）",
+      "rectArea": "矩形"
+    },
+    "settings": {
+      "title": "场景",
+      "world": "世界",
+      "sceneName": "名称",
+      "sceneFile": "文件",
+      "sceneActors": "Actor",
+      "sceneLights": "灯光",
+      "background": "背景板颜色",
+      "gravity": "重力（m/s²）",
+      "player": "玩家",
+      "walkSpeed": "行走速度（m/s）",
+      "jumpSpeed": "跳跃力度（m/s）",
+      "jumps": "空中跳跃次数",
+      "killZ": "坠落重生高度（m）",
+      "partOn": "已启用",
+      "skyParts": {
+        "atmosphere": "大气",
+        "sun": "太阳",
+        "skyLight": "天空光",
+        "heightFog": "高度雾",
+        "clouds": "云"
+      },
+      "skyPartNeeds": {
+        "clouds": "云需要大气：请先在“大气”分区中启用它"
+      },
+      "skyPartHints": {
+        "atmosphere": "行星的大气：天空的颜色、黎明和黄昏，以及让远方泛蓝的薄雾。云需要它。关闭后，它不再绘制，其设置也会被遗忘",
+        "sun": "太阳：它的平行光、日轮、阴影和光束。关闭后，它不再绘制，其设置也会被遗忘",
+        "skyLight": "天空向各处洒下的光，照亮处于阴影中的区域。关闭后，其设置也会被遗忘",
+        "heightFog": "靠近地面更浓、越往高处越稀薄的雾。关闭后，它不再绘制，其设置也会被遗忘",
+        "clouds": "体积云，受太阳照亮，并投下阴影。关闭后，它们不再绘制，其设置也会被遗忘"
+      },
+      "skyGroups": {
+        "atmosphere": {
+          "air": "空气成分",
+          "planet": "星球",
+          "render": "渲染"
+        },
+        "sun": {
+          "shafts": "光束",
+          "clouds": "太阳与云",
+          "advanced": "高级"
+        },
+        "skyLight": {
+          "source": "光源",
+          "occlusion": "遮挡天空的物体",
+          "clouds": "云层之下",
+          "rays": "光线追踪"
+        },
+        "heightFog": {
+          "reach": "范围",
+          "views": "绘制位置"
+        },
+        "clouds": {
+          "storm": "风暴与闪电",
+          "layout": "布局",
+          "shape": "形状",
+          "light": "光照",
+          "reach": "范围与质量",
+          "haze": "云上的薄雾",
+          "visibility": "可见性"
+        }
+      },
+      "skyGroupHints": {
+        "atmosphere": {
+          "air": "决定天空颜色的气体。想要另一颗星球的天空或污染严重的空气时再来调整。",
+          "planet": "星球的大小及其在场景下方的位置。只有从很高处或在很大的场景中才能看到。",
+          "render": "计算的开销以及屏幕上绘制的内容。"
+        },
+        "sun": {
+          "shafts": "从太阳射出的光线，以及观察太阳时物体在薄雾中切出的光线。",
+          "clouds": "云在地面上投下的阴影，以及云内部的太阳光。",
+          "advanced": "稀有设置：多个平行光，体积雾。"
+        },
+        "skyLight": {
+          "source": "天空图像未被实时捕获时的来源，以及光线被允许做什么。",
+          "occlusion": "有遮蔽处的环境阴影，通过距离场计算。",
+          "clouds": "云层之下空气光线的减弱。",
+          "rays": "通过光线追踪求得的天空漫反射光，而不是读取自捕获图像。"
+        },
+        "heightFog": {
+          "reach": "雾在远处停止的位置，以及它从大气中获得的颜色。",
+          "views": "显示雾的视图，以及用于合成的裁切。"
+        },
+        "clouds": {
+          "storm": "暴风云的颜色及闪电。用于营造威胁感的天空。",
+          "layout": "云的位置以及哪些类型占主导。用于构图一个精确的天空。",
+          "shape": "切割云的噪声：边缘、卷曲、细密度。精细调节，只应在覆盖率确定后调整。",
+          "light": "光线如何穿过云：自阴影、反弹、光晕、地面。",
+          "reach": "云被追踪的距离及精细程度：清晰度与速度之间的权衡。",
+          "haze": "推迟近处云上的空气薄纱。",
+          "visibility": "云在哪些地方起作用：视图、天空捕获、在其他背景上合成。"
+        }
+      },
+      "backgroundHint": "在其他内容都不存在的地方绘制的纯色：大气和背景图片会覆盖它",
+      "gravityHint": "把物体和玩家向下拉的加速度（单位为米每二次方秒）；游戏中 9.81 是地球，1.62 是月球，0 则取消下落",
+      "killZHint": "下落的玩家低于此高度时，将从其玩家出生点重生（KillZ）。请将其设置在关卡最低点之下",
+      "walkSpeedHint": "游戏中玩家行走的速度",
+      "jumpSpeedHint": "起跳时的向上速度：4.2 m/s 在地球重力下约上升 0.9 m",
+      "jumpsHint": "玩家再次落地前能连跳几次：1 是单跳，2 是二段跳",
+      "noLevel": "打开一个场景以查看其设置。",
+      "backdrop": "背景",
+      "backdropKind": "背景",
+      "backdrops": {
+        "sky": "物理天空",
+        "color": "颜色",
+        "skybox": "天空盒"
+      },
+      "backdropHints": {
+        "sky": "场景后方的引擎天空：空气、太阳、天光、雾和云，各自在下方的分区中设置。在天空一行选择的图像位于云和雾的后方",
+        "color": "场景后方的纯色，没有天空和太阳：只有场景自身的灯光会照亮它。切换背景会把天空恢复为初始值",
+        "skybox": "仅将项目中的天空、图像或 360° 视频置于场景后方：它也会照亮场景。大气、太阳、雾和云会关闭；重新开启大气会恢复物理天空，图像位于其后方。需要项目中有天空或图像"
+      },
+      "skybox": "天空",
+      "skyboxHint": "挂在场景后方的内容：天空文档（连同其调色和太阳），或原样的图像或 360° 视频。在物理天空下，它位于云和雾的后方；否则它独自成为背景。从内容浏览器拖一个到这里",
+      "skyboxNone": "无",
+      "skyboxMissing": "找不到天空",
+      "skyboxClear": "移除天空",
+      "skyboxClearHint": "取下场景后方的内容：它关闭或开启过的天空部分恢复原样——文件仍保留在项目中",
+      "skyboxOpen": "打开天空",
+      "skyboxOpenHint": "双击以在独立空间中打开该天空"
+    },
+    "engine": "引擎（高级）",
+    "engineHint": "上方各分组尚未归入的此 Actor 引擎字段及其含义。已设置的字段优先于其余字段。",
+    "engineSearch": "搜索字段…",
+    "engineTargets": {
+      "object": "对象",
+      "material": "材质",
+      "light": "灯光",
+      "physics": "物理体"
+    },
+    "collision": {
+      "title": "碰撞",
+      "preset": "预设",
+      "byBody": "默认（{{profile}}）",
+      "profiles": {
+        "NoCollision": "无碰撞",
+        "BlockAll": "阻挡全部",
+        "OverlapAll": "重叠全部",
+        "BlockAllDynamic": "阻挡全部（动态）",
+        "OverlapAllDynamic": "重叠全部（动态）",
+        "IgnoreOnlyPawn": "忽略角色",
+        "OverlapOnlyPawn": "重叠角色",
+        "Pawn": "角色",
+        "Spectator": "旁观",
+        "CharacterMesh": "角色网格体",
+        "PhysicsActor": "物理物体",
+        "Destructible": "可破坏物",
+        "InvisibleWall": "隐形墙",
+        "InvisibleWallDynamic": "隐形墙（动态）",
+        "Trigger": "触发区域",
+        "Ragdoll": "布娃娃",
+        "Vehicle": "载具",
+        "UI": "界面"
+      },
+      "enabled": "启用碰撞",
+      "enabledModes": {
+        "noCollision": "无碰撞",
+        "queryOnly": "仅查询（无物理）",
+        "physicsOnly": "仅物理（无查询）",
+        "queryAndPhysics": "已启用碰撞（查询和物理）"
+      },
+      "objectType": "对象类型",
+      "responsesTitle": "响应",
+      "responses": {
+        "ignore": "忽略",
+        "overlap": "重叠",
+        "block": "阻挡"
+      },
+      "allChannels": "全部",
+      "channels": {
+        "visibility": "可见性",
+        "camera": "相机",
+        "worldStatic": "静态世界",
+        "worldDynamic": "动态世界",
+        "pawn": "角色",
+        "physicsBody": "物理体",
+        "vehicle": "载具",
+        "destructible": "可破坏物"
+      },
+      "shape": "形状",
+      "shapes": {
+        "auto": "自动",
+        "box": "盒体",
+        "sphere": "球体",
+        "capsule": "胶囊体",
+        "cylinder": "圆柱体",
+        "hull": "凸包",
+        "triangles": "精确网格",
+        "compound": "复合"
+      },
+      "halfExtents": "半边长（m）",
+      "radius": "半径（m）",
+      "halfHeight": "半高（m）",
+      "presetHint": "对象类型及其响应的现成设置；“默认”跟随物理体类型",
+      "enabledHint": "这个体积的用途：用于查询（射线、重叠测试）、物理（碰撞冲击）、两者兼有或都不用",
+      "objectTypeHint": "这个物理体所属的通道：其他物理体按各自的响应对它作出反应",
+      "responsesHint": "对每个通道，当该通道的对象碰到这个物理体时它怎么做：忽略、报告或阻挡",
+      "allChannelsHint": "一次性给所有通道设置同样的响应",
+      "channelHints": {
+        "visibility": "脚本发出的视线与射击射线：阻挡会遮住后面的东西",
+        "camera": "游戏相机的射线：当这个物理体挡在中间时，阻挡会把相机拉近",
+        "worldStatic": "布景中静止的物体：地面、墙壁、岩石",
+        "worldDynamic": "布景中会动的部分：门、平台、被推动的物体",
+        "pawn": "玩家以及行走角色的身体",
+        "physicsBody": "交给模拟处理的物体：箱子、球、碎片",
+        "vehicle": "被驾驶的载具",
+        "destructible": "会碎成多块的物体"
+      },
+      "shapeHint": "参与碰撞的体积：“自动”根据形状推导，否则使用计算更快的简单形状",
+      "halfExtentsHint": "碰撞盒的半尺寸，单位为米，从中心向每一侧计算，缩放之前",
+      "radiusHint": "碰撞体积的半径，单位为米，缩放之前",
+      "halfHeightHint": "体积直段部分高度的一半，单位为米，缩放之前"
+    },
+    "materialKinds": {
+      "standard": "标准",
+      "physical": "物理（玻璃、清漆、布料）",
+      "basic": "无光照",
+      "lambert": "哑光（Lambert）",
+      "phong": "塑料（Phong）",
+      "toon": "卡通",
+      "shadow": "阴影捕获器"
+    },
+    "materialPhysical": "玻璃、清漆与布料",
+    "uvModes": {
+      "stretch": "拉伸到形状上",
+      "repeat": "每米重复",
+      "world": "对齐到世界"
+    },
+    "cameraProjections": {
+      "perspective": "透视",
+      "orthographic": "正交"
+    },
+    "damping": {
+      "linear": "线性阻尼",
+      "linearHint": "物体每秒自身损失的速度比例，如同被空气减速（线性阻尼）：0 则保留全部速度",
+      "angular": "角阻尼",
+      "angularHint": "物体每秒自身损失的旋转比例：越高，它停止转动得越快"
+    },
+    "categories": {
+      "materialOverrides": "材质设置",
+      "translucency": "半透明",
+      "translucencySelfShadowing": "体积阴影",
+      "rendering": "渲染",
+      "lightSource": "光源形状",
+      "lightAdvanced": "高级光照",
+      "contactShadow": "接触阴影",
+      "rayTracedShadow": "光线追踪阴影",
+      "lightShafts": "光束",
+      "atmosphereAndCloud": "太阳与大气",
+      "cloudShadow": "云的阴影与光照",
+      "distanceFieldShadows": "距离场阴影",
+      "hairShadow": "头发阴影",
+      "performance": "性能"
+    },
+    "categoryHints": {
+      "materialOverrides": "材质如何与其后方内容混合，以及绘制哪些面",
+      "translucency": "透明表面接收的光照、雾和阴影，以及它何时被绘制",
+      "translucencySelfShadowing": "透明表面投射并作用于自身的阴影，配合经典阴影及项目中的开关",
+      "rendering": "透明物体之间的顺序、供后期处理使用的单独深度、Alpha 镂空以及阴影缓存",
+      "lightSource": "光源的大小，以及其光线随距离衰减的方式",
+      "lightAdvanced": "在高光、反弹和雾之间分配光照，并选择它照亮的内容",
+      "contactShadow": "在屏幕上绘制的细小阴影，位于物体接触表面的地方",
+      "rayTracedShadow": "用真正的光线替代此光源的阴影贴图",
+      "lightShafts": "雾中的暗色光束，以及太阳周围明亮的光晕",
+      "atmosphereAndCloud": "此光源在天空中的表现：它的日轮以及穿过的大气",
+      "cloudShadow": "云在此太阳下投下的阴影，以及太阳光在云内的光照",
+      "distanceFieldShadows": "仅适用于经典阴影贴图：通过距离场追踪，将阴影延伸到远处",
+      "hairShadow": "发丝头发的浓重阴影",
+      "performance": "超过该距离后，光源不再绘制"
+    },
+    "shadingModels": {
+      "defaultLit": "默认光照",
+      "subsurface": "次表面",
+      "preintegratedSkin": "预积分皮肤",
+      "subsurfaceProfile": "次表面轮廓（皮肤）",
+      "twoSidedFoliage": "双面植被",
+      "eye": "眼睛"
+    },
+    "lightingChannels": {
+      "label": "光照通道",
+      "objectHint": "物体所在的通道 0、1 和 2：只有当光源与物体共享某个通道时，光源才照亮它，并且它才会在该光源下投射阴影，以便在不影响场景的情况下照亮角色；默认仅为 0",
+      "lightHint": "光源所在的通道 0、1 和 2：此光源只照亮与其共享任一通道的物体，且只有这些物体会在其光照下投射阴影，以便在不影响场景的情况下照亮角色。全部取消勾选时，它不照亮任何东西；雾和间接光都不受此影响"
+    },
+    "triggerShapes": {
+      "box": "盒体",
+      "sphere": "球体",
+      "capsule": "胶囊体"
+    },
+    "lightFunction": "光源函数",
+    "jointKinds": {
+      "fixed": "固定",
+      "point": "球形",
+      "hinge": "铰链",
+      "slider": "滑块",
+      "distance": "距离（绳索）",
+      "cone": "圆锥体",
+      "swingTwist": "摆动与扭转",
+      "sixDof": "六自由度"
+    },
+    "jointMotors": {
+      "none": "无",
+      "velocity": "速度",
+      "position": "位置"
+    },
+    "constraintNone": "无",
+    "constraintWorld": "世界",
+    "sixDofAxes": {
+      "x": "沿 X 滑动",
+      "y": "沿 Y 滑动",
+      "z": "沿 Z 滑动",
+      "turnX": "绕 X 旋转",
+      "turnY": "绕 Y 旋转",
+      "turnZ": "绕 Z 旋转"
+    },
+    "sixDofAxisHint": "设为自由时，关节可沿该轴或绕该轴运动；否则锁定。X 跟随约束的轴线",
+    "searchNothing": "此选择中没有属性使用这个名称。",
+    "multiple_one": "已选择 {{count, number}} 个 Actor",
+    "multiple_many": "已选择 {{count, number}} 个 Actor：输入的值会应用于全部 Actor",
+    "multiple_other": "已选择 {{count, number}} 个 Actor：输入的值会应用于全部 Actor",
+    "multipleKinds_one": "已选择 {{count, number}} 个 Actor",
+    "multipleKinds_many": "已选择 {{count, number}} 个不同种类的 Actor：仅显示它们共有的属性",
+    "multipleKinds_other": "已选择 {{count, number}} 个不同种类的 Actor：仅显示它们共有的属性",
+    "multipleValues": "多个值",
+    "unset": "无",
+    "multipleValuesShort": "—",
+    "needs": {
+      "on": "请先启用{{names}}。",
+      "off": "请先关闭{{names}}。",
+      "change": "请先修改{{names}}。",
+      "zero": "请先将{{names}}恢复为 0。",
+      "raise": "请先将{{names}}调到高于{{past}}。",
+      "lower": "请先将{{names}}调到低于{{past}}。",
+      "set": "请先将{{names}}设为“{{to}}”。",
+      "away": "{{names}}处于“{{from}}”时无效：请先修改此设置。",
+      "parts": "请先在场景的“细节”中启用{{parts}}，且不选中任何对象。",
+      "partsHere": "请先在此面板中启用{{parts}}。",
+      "named": "“{{name}}”",
+      "namedSetting": "“{{name}}”（设置 › {{place}}）",
+      "namedPart": "“{{name}}”（{{place}}）",
+      "partNames": {
+        "atmosphere": "大气",
+        "sun": "太阳",
+        "skyLight": "天空光",
+        "heightFog": "雾",
+        "clouds": "云"
+      },
+      "say": {
+        "seeThrough": "对不透明表面无效：请先将不透明度降到 1 以下，或选择其他混合模式。",
+        "opaqueSurface": "对透明表面无效：请先将不透明度恢复为 1，并将混合模式设为普通。",
+        "colorImage": "没有图像时无效：请先在“基础颜色”中选择一个。",
+        "hiddenActor": "对象可见时无效：请先隐藏它，或将其收入一个组中。",
+        "lightFunction": "请先在上方选择一个“投射图像”。",
+        "emissiveColor": "黑色不会发光：请先在“自发光”中选择其他颜色。",
+        "emissiveStrengthFirst": "请先将“自发光强度”调到高于 0。",
+        "subsurfaceColor": "黑色不会透过任何光：请先选择其他“内部颜色”。",
+        "transmissionFirst": "请先将“透射”调到高于 0。",
+        "clearcoatFirst": "请先将“清漆”调到高于 0。",
+        "sheenFirst": "请先将“织物光泽”调到高于 0。",
+        "metalnessFirst": "请先将“金属度”调到高于 0。",
+        "roughnessFirst": "请先将“粗糙度”调到高于 0。",
+        "specularFirst": "在反射本身未设置值之前不生效：请先修改“镜面反射强度”。",
+        "noVarnishNorGlass": "织物会让位于玻璃和清漆：请先将“透射”和“清漆”恢复为 0。",
+        "blendMode": "在“不透明”模式下无效：请先选择其他“混合模式”。",
+        "maskedBlend": "请先在“混合模式”中选择“遮罩”。",
+        "springFirst": "没有弹簧，就没有需要阻尼的东西：请先将“弹簧（Hz）”调到高于 0。",
+        "airCoversColor": "大气覆盖了它：请先关闭它，位置在下方的“大气”分区中",
+        "pictureCoversColor": "背景图片覆盖了它：请先在“背景”中选择“颜色”",
+        "wired": "已有连线提供此值：断开它才能在此处设置",
+        "wirePosition": "请先将某个东西连接到此节点的“位置”输入"
+      }
+    },
+    "copyProperty": "复制",
+    "copyPropertyHint": "保存此属性的值，用于粘贴到同类的另一个属性上，可以在这里，也可以在另一个 Actor 上",
+    "pasteProperty": "粘贴",
+    "pastePropertyHint": "将复制的值赋给此属性，作为一个可撤销的步骤",
+    "pastePropertyNone": "这里没有可粘贴的内容：请先复制同类的属性（一个数字、一种颜色、此列表中的一个选项……）",
+    "favourite": "添加到收藏夹",
+    "favouriteHint": "将此属性保留在你的收藏中：面板顶部的星标只显示收藏的属性，适用于每个 Actor。",
+    "unfavourite": "从收藏夹中移除",
+    "unfavouriteHint": "面板顶部的星标将不再显示此属性。",
+    "favouritesOnly": "仅收藏夹",
+    "favouritesOnlyHint": "仅显示你收藏的属性，并展开所有分区；右键单击某个属性即可将其添加到收藏夹或从中移除。",
+    "favouritesNone": "此处没有收藏的属性：右键单击某个属性的名称即可将其添加到收藏夹。",
+    "copySection": "复制分区",
+    "copySectionHint": "保存此分区的所有值，以便粘贴到同类分区上，可以是这里，也可以是另一个 Actor 上。",
+    "pasteSection": "粘贴分区",
+    "pasteSectionHint": "将已复制的、与此分区共有的值赋给此分区，作为一个可撤销的步骤。",
+    "pasteSectionNone": "这里没有可粘贴的内容：请先复制一个与此分区共享属性的分区。",
+    "post": {
+      "grading": "调色",
+      "exposureAuto": "自动曝光",
+      "exposureAutoHint": "图像会根据其所显示内容的光照自动变亮或变暗。取消勾选后，曝光保持为下方所设的数值。",
+      "exposure": "曝光",
+      "exposureHint": "将接收到的光线相乘：1 保持不变，2 则使其亮度翻倍。仅在取消勾选“自动曝光”时才起作用。",
+      "needs": {
+        "exposureFixed": "请先取消勾选“自动曝光”。"
+      },
+      "toneMapping": "显示曲线",
+      "toneMappingHint": "将场景的光线还原为屏幕的色彩。“胶片”会像胶片一样柔化高光；“无”则直接截断高光。",
+      "toneMappings": {
+        "none": "无",
+        "filmic": "胶片"
+      },
+      "vignette": "暗角",
+      "vignetteHint": "压暗边缘，把视线带回中央",
+      "vignetteRowHint": "边缘变暗的强度：0 不产生任何暗角，0.4 为引擎自身的默认值。",
+      "sharpen": "锐化",
+      "sharpenHint": "通过 USM 锐化蒙版突出细部",
+      "amount": "数量",
+      "amountHint": "锐化强度，范围 0 到 10：0 使图像保持原样。",
+      "bloom": "泛光",
+      "bloomHint": "让超过阈值的部分向四周溢出光线",
+      "intensity": "强度",
+      "intensityHint": "按倍数缩放整个泛光：0 会将其关闭，此时该通道不再产生任何开销。",
+      "threshold": "阈值",
+      "thresholdHint": "只有亮度超过此值的像素才会发光；-1 则让所有像素按其光照强度成比例地发光。",
+      "radius": "半径",
+      "radiusHint": "按倍数缩放泛光六个层级中每一层的大小：数值越高，光晕扩散得越远。",
+      "depthOfField": "景深",
+      "depthOfFieldHint": "在某一距离上对焦，让其余部分虚化",
+      "enabled": "已启用",
+      "enabledHint": "为图像添加景深通道；取消勾选后，该通道及其设置会一并移除。",
+      "focusDistance": "对焦距离",
+      "focusDistanceHint": "图像保持清晰时的距离，单位为米。",
+      "aperture": "光圈",
+      "apertureHint": "镜头的光圈值，以 f 数表示，范围为 1 到 32：数值越大，场景保持清晰的范围就越广。"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "collection": {
+    "search": "검색…",
+    "searchHint": "이름으로 컬렉션을 필터링합니다",
+    "sort": "정렬",
+    "gridView": "아이콘",
+    "listView": "목록",
+    "smaller": "더 작은 섬네일",
+    "larger": "더 큰 섬네일",
+    "loading": "로드 중…",
+    "noMatch": "이 필터에 대한 결과가 없습니다.",
+    "more": "더 많은 필터",
+    "fewer": "더 적은 필터",
+    "moreHint": "나머지 필터와 표시 옵션을 보여 줍니다",
+    "fewerHint": "필터를 접어 컬렉션 공간을 확보합니다"
+  }
+}

@@ -1,0 +1,440 @@
+import { create } from 'zustand'
+import type { RoleFolders } from '@shared/domain/folderRole'
+import { messageOf } from '@shared/guards'
+import { orElse } from '@shared/promises'
+import { i18n } from '@/i18n/i18n'
+import { newId } from '@/model/factory'
+import { manifestPathIn, PROJECT_FILE, Project, safeFileName } from '@/model/project'
+import { writeLog } from '@/stores/editor'
+import { closeLevel } from '@/stores/level'
+import { useProjectStore, watchedFileSystem, type ProjectRecord } from '@/stores/project'
+import { MAIN, requireTemplate, templateById, TEMPLATES } from '@/templates/templates'
+import { STORES, dbAll, dbDelete, dbGet, dbPut } from '@/vfs/database'
+import {
+  ensureFolderAccess,
+  handleFileSystem,
+  opfsRoot,
+  persistStorage,
+  pickFolder,
+} from '@/vfs/handleFs'
+import { readJson, writeJson, type FileSystem, type StorageKind } from '@/vfs/types'
+import { finishMoves } from './fileOps'
+import { editJsonFile } from './jsonFile'
+import { migrateProjectLayout } from './layoutMigration'
+import { openLevelFile, type Leave } from './levelFiles'
+import { readRoles } from './roleFolders'
+import { settleRoleFolders } from './roleMigration'
+import { copyTemplateAssets } from './templateAssets'
+
+/**
+ * Projects: where they live, how they open. A project in the browser's private storage lives
+ * under `projects/<id>/` of OPFS; a project on disk lives in the folder the user picked, whose
+ * handle IndexedDB keeps so it reopens after a reload (the browser asks permission again).
+ */
+
+const OPFS_PROJECTS = 'projects'
+
+/**
+ * Newest CREATED first, as ADS's `projectsByCreation` reads its shelf: the order of the last
+ * opening reshuffles at every opening, and in a list or a menu the row under the pointer must be
+ * the row that was aimed at.
+ */
+export async function listProjects(): Promise<ProjectRecord[]> {
+  const records = await dbAll<ProjectRecord>(STORES.projects)
+  return records.sort((a, b) => b.created - a.created || a.name.localeCompare(b.name))
+}
+
+/** The projects as the lists offer them; `null` until the browser's database has answered. */
+export const useKnownRecords = create<{ records: readonly ProjectRecord[] | null }>(() => ({
+  records: null,
+}))
+
+let lastListing = 0
+
+/** Reads the list again: a write here has changed it, or another tab may have. */
+export async function relistProjects(): Promise<void> {
+  lastListing += 1
+  const mine = lastListing
+  const records = await orElse(listProjects(), null)
+  // A newer reading is on its way, and a failed one leaves the rows that were there.
+  if (records && mine === lastListing) useKnownRecords.setState({ records })
+}
+
+/** A project's record written, and the lists told, whoever asked. */
+async function fileRecord(record: ProjectRecord): Promise<void> {
+  await dbPut(STORES.projects, record)
+  void relistProjects()
+}
+
+/** A project this browser knows, or the refusal an agent reads. */
+export async function knownProject(id: string): Promise<ProjectRecord> {
+  const record = await dbGet<ProjectRecord>(STORES.projects, id)
+  if (!record) throw new Error(`No project with id ${id}. Call project.list.`)
+  return record
+}
+
+async function opfsProjectFolder(id: string, create: boolean): Promise<FileSystemDirectoryHandle> {
+  const projects = await (await opfsRoot()).getDirectoryHandle(OPFS_PROJECTS, { create: true })
+  return projects.getDirectoryHandle(id, { create })
+}
+
+export async function fileSystemOf(record: ProjectRecord): Promise<FileSystem> {
+  if (record.storage === 'opfs')
+    return handleFileSystem(await opfsProjectFolder(record.id, false), 'opfs')
+  if (record.storage === 'folder' && record.handle) {
+    if (!(await ensureFolderAccess(record.handle)))
+      throw new Error(`The browser refused access to the folder of ${record.name}`)
+    return handleFileSystem(record.handle, 'folder')
+  }
+  throw new Error(`Project ${record.name} has no storage this browser can open`)
+}
+
+/**
+ * Writes a template's files into an empty project folder, laid out as ADS lays a new project:
+ * one folder per role at the root, each carrying its marker.
+ */
+export async function writeTemplate(fs: FileSystem, project: Project): Promise<void> {
+  const template = templateById(project.template) ?? TEMPLATES[0]
+  if (!template) throw new Error('No project template is available')
+  await writeJson(fs, PROJECT_FILE, project)
+  for (const [path, level] of Object.entries(template.levels())) await writeJson(fs, path, level)
+  for (const [path, source] of Object.entries(template.scripts)) await fs.write(path, source)
+  for (const [path, text] of Object.entries(template.files)) await fs.write(path, text)
+  // The folders written into (`Scenes`, `Controls`…) are marked where they stand, and the other
+  // roles' laid beside them, by the opening that follows (`settleRoleFolders`).
+  await copyTemplateAssets(fs, template.assets)
+}
+
+export type NewProject = { name: string; template: string; storage: Exclude<StorageKind, 'memory'> }
+
+/** The project made and opened; null when `leave` kept the open one. */
+export async function createProject(
+  { name, template, storage }: NewProject,
+  leave: Leave,
+): Promise<Project | null> {
+  requireTemplate(template)
+  // Only picked here: its new folder is made once nothing can call the creation off.
+  const parent = storage === 'folder' ? await pickFolder() : null
+  if (!(await leave())) return null
+  const id = newId('p')
+  const project: Project = {
+    format: 't3d-project',
+    version: 1,
+    id,
+    name: name.trim() || 'Untitled',
+    description: '',
+    startLevel: MAIN,
+    created: Date.now(),
+    template,
+  }
+  let record: ProjectRecord
+  if (!parent) {
+    await persistStorage()
+    await opfsProjectFolder(id, true)
+    record = { id, name: project.name, storage, created: project.created, opened: Date.now() }
+  } else {
+    const handle = await newFolder(parent, safeFileName(project.name))
+    record = {
+      id,
+      name: project.name,
+      storage,
+      handle,
+      created: project.created,
+      opened: Date.now(),
+    }
+  }
+  await writeTemplate(await fileSystemOf(record), project)
+  await fileRecord(record)
+  await openRecord(record)
+  return project
+}
+
+/** A new folder in `parent`: `name`, or `name 2`, `name 3`… when taken — a template is never
+ *  written over a folder that holds something already. */
+async function newFolder(parent: FileSystemDirectoryHandle, name: string) {
+  for (let n = 1; ; n += 1) {
+    const candidate = n === 1 ? name : `${name} ${n}`
+    try {
+      await parent.getDirectoryHandle(candidate)
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'NotFoundError')
+        return parent.getDirectoryHandle(candidate, { create: true })
+      throw error
+    }
+  }
+}
+
+/** The project opened; null when `leave` kept the open one. */
+export async function openProject(id: string, leave: Leave): Promise<Project | null> {
+  const record = await knownProject(id)
+  // A folder the browser no longer grants refuses here, before anything is settled.
+  const store = await fileSystemOf(record)
+  if (!(await leave())) return null
+  return openRecord(record, store)
+}
+
+/**
+ * Opens a project folder of the disk: one that holds a `.project.json` (`project.json` before).
+ * Null when `leave` kept the open project.
+ */
+export async function openFolder(leave: Leave): Promise<Project | null> {
+  const handle = await pickFolder()
+  const fs = handleFileSystem(handle, 'folder')
+  const manifest = await manifestPathIn(fs)
+  if (!manifest)
+    throw new Error('This folder holds no .project.json: pick a Trillion3D project folder')
+  const project = Project.parse(await readJson(fs, manifest))
+  if (!(await leave())) return null
+  const known = await dbGet<ProjectRecord>(STORES.projects, project.id)
+  const record: ProjectRecord = {
+    id: project.id,
+    name: project.name,
+    storage: 'folder',
+    handle,
+    created: known?.created ?? project.created,
+    opened: Date.now(),
+  }
+  await fileRecord(record)
+  return openRecord(record)
+}
+
+/**
+ * Finishes the moves a session left half done, then moves a project of the old layout to
+ * today's, and says so in the Output Log. A failure never keeps the project closed: what did not
+ * move is still where its documents say, and the next opening tries again.
+ */
+async function settleFiles(fs: FileSystem, name: string): Promise<void> {
+  const t = (key: string, options: Record<string, string | number>) => i18n.t(key, options)
+  try {
+    const { finished, failed } = await finishMoves(fs)
+    if (finished)
+      writeLog('info', 'project', t('project.log.movesFinished', { name, count: finished }))
+    if (failed.length)
+      writeLog(
+        'warning',
+        'project',
+        t('project.log.movesStuck', { count: failed.length, error: failed[0]?.error ?? '' }),
+        { detail: failed.map(({ path, error }) => `${path}: ${error}`).join('\n') },
+      )
+    const migration = await migrateProjectLayout(fs)
+    if (!migration) return
+    const detail = migration.moves.map(({ from, to }) => `${from} → ${to}`).join('\n')
+    writeLog(
+      'info',
+      'project',
+      t('project.log.migrated', {
+        name,
+        moved: migration.moves.length,
+        rewritten: migration.rewritten.length,
+      }),
+      { detail: [detail, ...migration.rewritten.map(path => `✎ ${path}`)].join('\n') },
+    )
+    if (migration.stuck.length)
+      writeLog(
+        'warning',
+        'project',
+        t('project.log.migrationStuck', {
+          count: migration.stuck.length,
+          error: migration.error ?? '',
+        }),
+        { detail: migration.stuck.join('\n') },
+      )
+  } catch (error) {
+    writeLog(
+      'error',
+      'project',
+      t('project.log.migrationStuck', { count: '?', error: messageOf(error) }),
+    )
+  }
+}
+
+/**
+ * Lays the role folders a project made before them lacks, moves its sequences out of ADS's video
+ * folder, and says so in the Output Log; answers where the roles now stand, null when it failed.
+ * A failure never keeps the project closed: a folder not laid is laid by the first file of its kind.
+ */
+async function settleRoles(fs: FileSystem, name: string): Promise<RoleFolders | null> {
+  const t = (key: string, options: Record<string, string | number>) => i18n.t(key, options)
+  try {
+    const { laid, moved, kept, settled } = await settleRoleFolders(fs)
+    if (laid.length)
+      writeLog('info', 'project', t('project.log.foldersLaid', { name, folders: laid.join(', ') }))
+    if (moved.done.length)
+      writeLog(
+        'info',
+        'project',
+        t('project.log.sequencesMoved', {
+          name,
+          count: moved.done.length,
+          rewritten: moved.rewritten.length,
+        }),
+        { detail: moved.done.map(({ from, to }) => `${from} → ${to}`).join('\n') },
+      )
+    if (moved.failed.length)
+      writeLog(
+        'warning',
+        'project',
+        t('project.log.movesStuck', {
+          count: moved.failed.length,
+          error: moved.failed[0]?.error ?? '',
+        }),
+        { detail: moved.failed.map(({ path, error }) => `${path}: ${error}`).join('\n') },
+      )
+    if (kept) writeLog('info', 'project', t('project.log.videoKept', { folder: kept }))
+    return settled
+  } catch (error) {
+    writeLog('error', 'project', t('project.log.foldersStuck', { error: messageOf(error) }))
+    return null
+  }
+}
+
+/** `reached`: its files, when the caller already reached them before settling the open project. */
+async function openRecord(record: ProjectRecord, reached?: FileSystem): Promise<Project> {
+  const store = reached ?? (await fileSystemOf(record))
+  // On the store itself, wrapped after: an opening's moves are no edit of the project shown, and
+  // counted, each file moved would have that project's panels read their listings again.
+  await settleFiles(store, record.name)
+  const settled = await settleRoles(store, record.name)
+  const fs = watchedFileSystem(store)
+  // The old name too: a manifest the migration could not move is still the project's.
+  const project = Project.parse(await readJson(fs, (await manifestPathIn(fs)) ?? PROJECT_FILE))
+  // The settlement's own answer: read again only when it failed.
+  const roles = settled ?? (await orElse(readRoles(fs), {}))
+  const opened = { ...record, name: project.name, opened: Date.now() }
+  await fileRecord(opened)
+  closeLevel()
+  useProjectStore.setState({ record: opened, project, fs, roles, filesRevision: 0 })
+  if (await fs.stat(project.startLevel)) await openLevelFile(project.startLevel)
+  return project
+}
+
+export function closeProject(): void {
+  closeLevel()
+  useProjectStore.setState({ record: null, project: null, fs: null, roles: {} })
+}
+
+/** Forgets a project; one in the browser's storage loses its files too. */
+export async function deleteProject(record: ProjectRecord): Promise<void> {
+  const { id } = record
+  if (useProjectStore.getState().record?.id === id) closeProject()
+  if (record.storage === 'opfs') {
+    const projects = await (await opfsRoot()).getDirectoryHandle(OPFS_PROJECTS, { create: true })
+    await projects.removeEntry(id, { recursive: true })
+  }
+  await dbDelete(STORES.projects, id)
+  void relistProjects()
+}
+
+/**
+ * Drops a folder of the disk from the list, and only that: its files stay, and opening the folder
+ * again puts it back — which is why ADS asks nothing first. The open project stays open, as ADS
+ * leaves it. A project of the browser is refused: no folder could ever find it again.
+ */
+export async function forgetProject(id: string): Promise<ProjectRecord> {
+  const record = await knownProject(id)
+  if (record.storage === 'opfs')
+    throw new Error(
+      `${record.name} is stored in the browser: forgotten, nothing could find it again while its files kept their room. Delete it with project.delete.`,
+    )
+  await dbDelete(STORES.projects, id)
+  void relistProjects()
+  return record
+}
+
+/**
+ * Gives a project a new name, open or not: its NAME, in the list and in its `.project.json`. ADS
+ * moves the folder too, because it names a project by its folder; the editor files a project of
+ * the browser under its id, and a folder of the disk could only be moved by a copy nothing
+ * journals — so no folder changes.
+ *
+ * The open one goes through `updateProject`, which sets the store as the file lands: the header
+ * follows at once, and nothing open is closed.
+ */
+export async function renameProject(id: string, typed: string): Promise<ProjectRecord> {
+  const name = typed.trim()
+  if (!name) throw new Error('A project needs a name: an empty one cannot be found in the list')
+  const open = useProjectStore.getState().record
+  if (open?.id === id) return { ...open, name: (await updateProject({ name })).name }
+
+  const record = await knownProject(id)
+  // For a folder of the disk, the browser may ask the person first: only a click can answer it.
+  const fs = await fileSystemOf(record)
+  const manifest = await manifestPathIn(fs)
+  if (!manifest)
+    throw new Error(`${record.name} holds no .project.json any more: nothing to rename`)
+  await editJsonFile(manifest, current => ({ ...Project.parse(current), name }), { fs })
+  const renamed = { ...record, name }
+  await fileRecord(renamed)
+  return renamed
+}
+
+/** Renames the open project (its record and its `.project.json`). */
+export async function updateProject(
+  patch: Partial<
+    Pick<
+      Project,
+      'name' | 'description' | 'startLevel' | 'engine' | 'compiler' | 'editor' | 'audio'
+    >
+  >,
+): Promise<Project> {
+  const { project, fs, record } = useProjectStore.getState()
+  if (!project || !fs || !record) throw new Error('No project is open')
+  let nextRecord = record
+  // Over the file as the change before it left it: two changes made together both land.
+  const next = await editJsonFile(
+    PROJECT_FILE,
+    current => {
+      const filed = Project.safeParse(current)
+      return Project.parse({ ...(filed.success ? filed.data : project), ...patch })
+    },
+    {
+      fs,
+      written: value => {
+        const state = useProjectStore.getState()
+        if (state.fs !== fs || !state.record) return
+        nextRecord = { ...state.record, name: value.name }
+        useProjectStore.setState({ project: value, record: nextRecord })
+      },
+    },
+  )
+  await fileRecord(nextRecord)
+  return next
+}
+
+/** Registers and opens a project whose files are already written into a fresh OPFS folder. */
+export async function adoptOpfsProject(id: string, project: Project): Promise<Project> {
+  const record: ProjectRecord = {
+    id,
+    name: project.name,
+    storage: 'opfs',
+    created: project.created,
+    opened: Date.now(),
+  }
+  await fileRecord(record)
+  return openRecord(record)
+}
+
+/** A fresh, empty folder in the browser's storage, for an imported project. */
+export async function freshOpfsProject(): Promise<{ id: string; fs: FileSystem }> {
+  await persistStorage()
+  const id = newId('p')
+  return { id, fs: handleFileSystem(await opfsProjectFolder(id, true), 'opfs') }
+}
+
+/** Reopens the project used last: one in the browser's storage always; one on disk only if the
+ *  browser still grants its folder without asking. */
+export async function restoreLastProject(): Promise<void> {
+  const [last] = (await listProjects()).sort((a, b) => b.opened - a.opened)
+  if (!last) return
+  if (last.storage === 'folder') {
+    const granted = await (
+      last.handle as
+        | (FileSystemDirectoryHandle & {
+            queryPermission?: (o: { mode: 'readwrite' }) => Promise<PermissionState>
+          })
+        | undefined
+    )?.queryPermission?.({ mode: 'readwrite' }) // not in the DOM typings yet
+    if (granted !== 'granted') return
+  }
+  await openRecord(last)
+}

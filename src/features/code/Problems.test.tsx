@@ -1,0 +1,140 @@
+// @vitest-environment jsdom
+import '@/testing/setup-fixtures'
+import { z } from 'zod'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import type { InputMap } from '@shared/domain/inputMap'
+import { actionNamed, defineAction, registerActions } from '@/core/actions/registry'
+import { at, createActor, emptyLevel, meshActor } from '@/model/factory'
+import type { Actor } from '@/model/level'
+import { INPUT_MAP_VERSION } from '@/runtime/inputMap'
+import { closeLevel, openLevel } from '@/stores/level'
+import { useProjectStore, watchedFileSystem } from '@/stores/project'
+import { fireEvent, render, screen, waitFor } from '@/testing/library-fixtures'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { useCodeProblems } from './codeProblems'
+import { Problems } from './Problems'
+
+const map = (id: string): InputMap => ({
+  version: INPUT_MAP_VERSION,
+  id,
+  priority: 0,
+  defaultActive: true,
+  actions: [{ id: 'move', kind: 'axis2', bindings: [] }],
+})
+
+const project = (...maps: InputMap[]) =>
+  useProjectStore.setState({
+    fs: watchedFileSystem(
+      memoryFileSystem(
+        Object.fromEntries(maps.map(one => [`Controls/${one.id}.input.json`, JSON.stringify(one)])),
+      ),
+    ),
+  })
+
+/** What a click asked `files.open` and `level.select` for: the editor's own actions are not the
+ *  subject here. */
+const opened: string[] = []
+const selected: string[][] = []
+
+beforeAll(() => {
+  if (actionNamed('files.open')) return
+  registerActions([
+    defineAction({
+      name: 'files.open',
+      title: 'actions.files.open',
+      description: 'Records the path a row opens.',
+      input: z.object({ path: z.string() }),
+      risk: 'read',
+      run: ({ path }) => void opened.push(path),
+    }),
+    defineAction({
+      name: 'level.select',
+      title: 'actions.level.select',
+      description: 'Records the actors a row selects.',
+      input: z.object({ ids: z.array(z.string()) }),
+      risk: 'read',
+      run: ({ ids }) => void selected.push(ids),
+    }),
+  ])
+})
+
+afterEach(() => {
+  opened.length = 0
+  selected.length = 0
+  closeLevel()
+  useProjectStore.setState({ fs: null, filesRevision: 0 })
+  useCodeProblems.setState({ problems: [] })
+})
+
+describe('the Problems panel', () => {
+  it('warns of two maps declaring one action, and opens the one that loses it', async () => {
+    project(map('character'), map('character-2'))
+    render(<Problems />)
+
+    const row = await screen.findByRole('button', { name: /déclarent toutes deux/ })
+    expect(row.textContent).toContain(
+      'Les cartes « character » et « character-2 » déclarent toutes deux l’action move : « character » l’emporte (priorité égale, ordre du projet).',
+    )
+    fireEvent.click(row)
+
+    await waitFor(() => expect(opened).toEqual(['Controls/character-2.input.json']))
+  })
+
+  it('says the warning again once the map at fault is saved without the action', async () => {
+    project(map('character'), map('character-2'))
+    render(<Problems />)
+    await screen.findByRole('button', { name: /déclarent toutes deux/ })
+
+    const fs = useProjectStore.getState().fs
+    await fs?.write(
+      'Controls/character-2.input.json',
+      JSON.stringify({ ...map('character-2'), actions: [] }),
+    )
+
+    await screen.findByText('Aucun problème')
+  })
+
+  it('says the Player Start stands over a floor with no body, and selects it', async () => {
+    // The basic template's floor: a plane whose Physics is left at None.
+    const floor = meshActor('plane', 'Floor', at([0, 0, 0], { rotation: [-90, 0, 0] }))
+    const start: Actor = {
+      ...createActor('playerStart', { name: 'PS-A' }),
+      transform: at([0, 0, 1]),
+    }
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [floor, start] })
+    render(<Problems />)
+
+    const row = await screen.findByRole('button', { name: /ne repose sur rien/ })
+    expect(row.textContent).toContain('« PS-A » ne repose sur rien')
+    fireEvent.click(row)
+
+    await waitFor(() => expect(selected).toEqual([[start.id]]))
+  })
+
+  it('names an actor citing a file the project lacks, and selects it', async () => {
+    const crate = meshActor('box', 'Crate')
+    crate.material.map = 'Images/wood.png'
+    project()
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [crate] })
+    render(<Problems />)
+
+    const row = await screen.findByRole('button', { name: /Images\/wood\.png/ })
+    expect(row.textContent).toContain('« Crate » cite Images/wood.png')
+    fireEvent.click(row)
+
+    await waitFor(() => expect(selected).toEqual([[crate.id]]))
+  })
+
+  it('says it no more once the file is there', async () => {
+    const crate = meshActor('box', 'Crate')
+    crate.material.map = 'Images/wood.png'
+    project()
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [crate] })
+    render(<Problems />)
+    await screen.findByRole('button', { name: /Images\/wood\.png/ })
+
+    await useProjectStore.getState().fs?.write('Images/wood.png', new Uint8Array([1]))
+
+    await screen.findByText('Aucun problème')
+  })
+})

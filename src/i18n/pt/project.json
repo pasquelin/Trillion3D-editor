@@ -1,0 +1,59 @@
+{
+  "project": {
+    "browserTitle": "Seus projetos",
+    "defaultName": "Meu jogo",
+    "storage": "Onde salvá-lo",
+    "storageOpfs": "No navegador",
+    "storageOpfsHint": "Rápido e sem pedir permissão; exporte em .zip para tirá-lo daqui.",
+    "storageFolder": "Em uma pasta do disco",
+    "storageFolderHint": "Os arquivos ficam no seu disco (Chrome e Edge).",
+    "opened": "Aberto {{when}}",
+    "inBrowser": "Navegador",
+    "onDisk": "Disco",
+    "deleteTitle": "Excluir “{{name}}”?",
+    "deleteBrowser": "Seus arquivos no navegador serão apagados definitivamente.",
+    "levelName": "Nome da cena",
+    "saveAsTitle": "Salvar cena como",
+    "open": "Abrir projeto",
+    "openHint": "Abre uma pasta de projeto já criada, com o que ela contém",
+    "create": "Novo projeto",
+    "none": "Nenhum projeto aberto",
+    "switch": "Projeto: {{name}}",
+    "switchHint": "Abre outro projeto desta máquina, ou cria um",
+    "useHint": "Fecha o projeto aberto e abre este no lugar dele",
+    "currentHint": "Este projeto já está aberto",
+    "close": "Fechar o projeto",
+    "closeHint": "Fecha todas as abas e devolve o estúdio à tela inicial. A pasta continua onde está, e o projeto na lista",
+    "newHint": "Abre o formulário de um novo projeto: seu nome, seu modelo inicial e onde ele fica salvo",
+    "deleteHint": "Exclui este projeto e todos os seus arquivos do navegador; antes, é pedida uma confirmação",
+    "manage": "Gerenciar projetos…",
+    "manageHint": "Abre a lista dos seus projetos, para abrir, renomear, retirar da lista ou excluir um",
+    "log": {
+      "migrated": "O projeto {{name}} agora segue a organização do AI Desktop Studio: suas pastas na raiz, suas cenas em .scene.json. Arquivos movidos: {{moved}}; documentos atualizados: {{rewritten}}.",
+      "movesFinished": "Projeto {{name}}: as movimentações de arquivos que uma sessão interrompida deixou inacabadas foram concluídas (entradas: {{count}}).",
+      "movesStuck": "Arquivos de uma movimentação interrompida que continuam no lugar: {{count}}. Nada foi perdido. {{error}}",
+      "migrationStuck": "Arquivos da organização antiga que continuam no lugar: {{count}}. Nada foi perdido; na próxima abertura do projeto, a tentativa será repetida. {{error}}",
+      "foldersLaid": "Projeto {{name}}: cada tipo de arquivo agora tem sua pasta. Pastas adicionadas: {{folders}}.",
+      "sequencesMoved": "Projeto {{name}}: as sequências saíram de Video para Sequences (arquivos movidos: {{count}}; documentos atualizados: {{rewritten}}).",
+      "videoKept": "A pasta {{folder}} contém outros arquivos além de sequências: ela permanece como está, com suas sequências. Arraste-as para Sequences para guardá-las junto às outras.",
+      "foldersStuck": "As pastas do projeto não puderam ser concluídas; cada uma será criada com seu primeiro arquivo. {{error}}"
+    },
+    "storageFolderRefused": "Este navegador não abre nenhuma pasta (Chrome ou Edge)."
+  },
+  "home": {
+    "projects": {
+      "none": "Criar seu primeiro projeto",
+      "rowHint": "{{path}} — aberto {{when}}",
+      "openedAt": "Aberto {{when}}",
+      "actions": "Ações do projeto",
+      "actionsHint": "Abrir este projeto, renomeá-lo, retirá-lo da lista ou excluí-lo.",
+      "open": "Abrir",
+      "forget": "Retirar da lista",
+      "forgetHint": "Retira o projeto desta lista, sem tocar na pasta dele nem em nada do que ela contém",
+      "forgetBrowserHint": "Um projeto guardado no navegador não tem pasta onde ser encontrado de novo: retirado da lista, ele se perderia. Exclua-o em vez disso",
+      "deleteFolderHint": "Este projeto é uma pasta do seu disco: o editor nunca apaga suas pastas. Retire-o da lista e depois exclua a pasta você mesmo",
+      "rename": "Renomear",
+      "renameHint": "Mudar o nome do projeto, sem tocar na pasta dele no disco"
+    }
+  }
+}

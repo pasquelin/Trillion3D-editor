@@ -1,0 +1,17 @@
+{
+  "collection": {
+    "search": "Buscar…",
+    "searchHint": "Filtra la colección por nombre",
+    "sort": "Ordenar",
+    "gridView": "Iconos",
+    "listView": "Lista",
+    "smaller": "Reducir las miniaturas",
+    "larger": "Agrandar las miniaturas",
+    "loading": "Cargando…",
+    "noMatch": "Ningún resultado para este filtro.",
+    "more": "Más filtros",
+    "fewer": "Menos filtros",
+    "moreHint": "Muestra los filtros restantes y las opciones de visualización",
+    "fewerHint": "Repliega los filtros para dejar sitio a la colección"
+  }
+}

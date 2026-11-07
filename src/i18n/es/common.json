@@ -1,0 +1,84 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "Cancelar",
+    "nameFirst": "Escribe primero un nombre.",
+    "save": "Guardar",
+    "delete": "Eliminar",
+    "close": "Cerrar",
+    "loading": "Cargando…",
+    "unsaved": "Cambios sin guardar",
+    "search": "Buscar…",
+    "noProject": "Ningún proyecto abierto",
+    "noLevel": "Ninguna escena abierta",
+    "openSceneHint": "La escena abierta: {{path}}. Un punto naranja tras su nombre indica que tiene cambios sin guardar.",
+    "copied": "Copiado",
+    "fullscreen": "Pantalla completa",
+    "fullscreenHint": "Muestra el editor en toda la pantalla, sin las barras del navegador. Para salir: este botón, o mantener pulsada la tecla Esc.",
+    "exitFullscreen": "Salir de pantalla completa",
+    "exitFullscreenHint": "Devuelve al navegador sus barras y sus pestañas.",
+    "needs": {
+      "openProject": "Abre primero un proyecto.",
+      "openScene": "Abre primero una escena.",
+      "selectActor": "Selecciona primero un actor."
+    }
+  },
+  "status": {
+    "actors": "{{count}} actores · {{selected}} seleccionados",
+    "bridge": {
+      "off": "IA no conectada",
+      "connecting": "Conectando con el puente MCP…",
+      "connected": "IA conectada"
+    },
+    "bridgeOpen": "Estado de la conexión con la IA",
+    "bridgeOpenHint": "Muestra el estado del puente MCP y la última acción de la IA",
+    "bridgeLooking": "Buscando el puente MCP en este ordenador…",
+    "lastAction": "Última acción de la IA: {{action}}, {{when}}",
+    "noAction": "La IA todavía no ha hecho nada en esta pestaña."
+  },
+  "help": {
+    "about": {
+      "title": "Acerca de",
+      "body": "Trillion3D Editor: un editor de juegos completo, en el navegador, sobre el motor WebGPU Trillion3D. Pensado para que lo manejen agentes de IA mediante MCP."
+    },
+    "mcp": {
+      "intro": "Cada función del editor es una acción que una IA puede llamar. El puente local conecta el editor con los clientes MCP (Claude Code, Claude Desktop, Cursor…).",
+      "step1": "Inicia el puente: pnpm bridge (en la carpeta del proyecto).",
+      "step2": "Mantén esta pestaña abierta: se conecta sola al puente.",
+      "step3": "Añade el servidor a tu cliente MCP, por ejemplo para Claude Code:",
+      "siteCopy": "Copia este comando: lleva la dirección de este sitio, la única página que el puente aceptará.",
+      "sitePaste": "Pégalo una vez en un terminal. Claude Code sabrá entonces iniciar el puente en tu ordenador; no tendrás que volver a hacerlo.",
+      "siteConnect": "Activa «Conectar Claude» aquí abajo: esta pestaña se conecta al puente, y Claude actúa en el editor.",
+      "connect": "Conectar Claude",
+      "connectHelp": "Busca el puente en tu ordenador, para que un Claude instalado en él pilote esta pestaña. Todo se queda en tu máquina: este sitio no recibe nada. Desactivado, la página no busca nada.",
+      "count": "{{count}} acciones disponibles."
+    }
+  },
+  "errors": {
+    "panelCrashed": "Este panel ha encontrado un error.",
+    "windowCrashed": "El editor ha encontrado un error.",
+    "missingCredentials": "No hay credenciales guardadas.",
+    "invalidCredentials": "Clave o secreto de API no válidos.",
+    "forbidden": "Esta clave de API no tiene los permisos necesarios.",
+    "planRestricted": "Este modelo no está incluido en tu plan.",
+    "linkExpired": "Se ha rechazado el enlace de descarga: ha caducado. Inténtalo de nuevo y se pedirá un enlace nuevo.",
+    "notFound": "Recurso no encontrado.",
+    "rateLimited": "El servicio ha rechazado: demasiadas solicitudes con esta clave. Espera un minuto y vuelve a intentarlo.",
+    "server": "El servicio de generación no está disponible temporalmente.",
+    "network": "La conexión se ha interrumpido. Comprueba la red y vuelve a intentarlo.",
+    "rejected": "La generación ha fallado.",
+    "storage": "No se ha podido guardar el resultado en el disco.",
+    "unexpected": "Se ha producido un error inesperado.",
+    "invalidValue": "Valor no válido."
+  },
+  "a11y": {
+    "namedValue": "{{value}} — {{name}}"
+  },
+  "units": {
+    "byte": "B",
+    "kibibyte": "KiB",
+    "mebibyte": "MiB",
+    "gibibyte": "GiB",
+    "creative": "{{units}} CU"
+  }
+}

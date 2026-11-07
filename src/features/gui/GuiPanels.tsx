@@ -1,0 +1,77 @@
+import { Details } from '@/features/details/Details'
+import { DetailsSearchFrame } from '@/features/details/DetailsSearchFrame'
+import { FoliageDetails, useFoliageDetails } from '@/features/foliage/FoliageDetails'
+import { LandscapeDetails, useLandscapeDetails } from '@/features/landscape/LandscapeDetails'
+import { MaterialDetails } from '@/features/material/components/MaterialDetails'
+import { CharacterDetails } from '@/features/character/components/CharacterDetails'
+import { DataTableDetails } from '@/features/dataTable/components/DataTableDetails'
+import { ParticleDetails } from '@/features/particles/components/ParticleDetails'
+import { SkyboxDetails } from '@/features/skybox/components/SkyboxDetails'
+import {
+  SequenceDetails,
+  useSequenceDetails,
+} from '@/features/sequencer/components/SequenceDetails'
+import { useFrontPath } from '@/features/shell/documents'
+import { Outliner } from '@/features/outliner/Outliner'
+import { OutlinerActions } from '@/features/outliner/OutlinerActions'
+import { useEditorStore } from '@/stores/editor'
+import { GuiDetails } from './GuiDetails'
+import { GuiOutliner } from './GuiOutliner'
+
+/**
+ * The Outliner and the Details panel answer for the document in front: the level's actors, or
+ * the tree and the properties of the interface whose tab is up (ADS's `GuiTree` dock tool).
+ */
+export function OutlinerPanel() {
+  const gui = useFrontPath('gui')
+  // `key`: the tree's fold state opens on the root's id, which differs per interface.
+  return gui ? <GuiOutliner key={gui} documentId={gui} /> : <Outliner />
+}
+
+/** The level's folder and fold buttons; nothing while an interface is in front. */
+export function OutlinerPanelActions() {
+  return useFrontPath('gui') ? null : <OutlinerActions />
+}
+
+export function DetailsPanel() {
+  const gui = useFrontPath('gui')
+  // A material's tab in front: its properties, parameters and picked node.
+  const material = useFrontPath('material')
+  // A particle system's tab in front: its emitters, its parameters and the picked emitter's stack.
+  const particles = useFrontPath('particleSystem')
+  // A sky's tab in front: how it is looked at, its source, its sun, its grading.
+  const skybox = useFrontPath('skybox')
+  // A data table's tab in front: the picked row and the columns.
+  const dataTable = useFrontPath('dataTable')
+  // A character's tab in front: its motions, the one looked at and how it fits the skeleton.
+  const character = useFrontPath('character')
+  // In Landscape mode the armed world layer is the selection the Details show.
+  const landscape = useEditorStore(state => state.mode === 'landscape')
+  const layer = useLandscapeDetails()
+  // In Foliage mode, the palette's current type or volume.
+  const foliage = useEditorStore(state => state.mode === 'foliage')
+  const foliageShown = useFoliageDetails()
+  // A sequence's tab in front: its settings and what its band has picked, over the selected actor.
+  // The scene's panels stay offered with it, and Auto Key keys what Details edits on that actor.
+  const sequence = useSequenceDetails()
+  if (sequence) return <Details above={<SequenceDetails key={sequence} path={sequence} />} />
+  // The actor's and the scene's face wear the frame themselves: an actor offers favourites.
+  const face = gui ? (
+    <GuiDetails key={gui} documentId={gui} />
+  ) : material ? (
+    <MaterialDetails key={material} path={material} />
+  ) : particles ? (
+    <ParticleDetails key={particles} path={particles} />
+  ) : skybox ? (
+    <SkyboxDetails key={skybox} path={skybox} />
+  ) : dataTable ? (
+    <DataTableDetails key={dataTable} path={dataTable} />
+  ) : character ? (
+    <CharacterDetails key={character} path={character} />
+  ) : foliage && foliageShown ? (
+    <FoliageDetails />
+  ) : landscape && layer ? (
+    <LandscapeDetails />
+  ) : null
+  return face ? <DetailsSearchFrame>{face}</DetailsSearchFrame> : <Details />
+}

@@ -1,0 +1,54 @@
+{
+  "code": {
+    "unavailable": "L’éditeur n’a pas pu se charger.",
+    "noProblems": "Aucun problème",
+    "openProblem": "Ouvrir à cette ligne",
+    "at": "ligne {{line, number}}, colonne {{column, number}}",
+    "inputMap": {
+      "overwrite": "Les cartes « {{winner}} » et « {{loser}} » déclarent toutes deux l’action {{action}} : « {{winner}} » l’emporte ({{reason}}).",
+      "overwriteBuiltIn": "La carte « {{map}} » et la carte intégrée « {{builtIn}} » déclarent toutes deux l’action {{action}} : « {{winner}} » l’emporte ({{reason}}).",
+      "higher": "priorité plus haute",
+      "later": "priorité égale, ordre du projet",
+      "builtInLast": "priorité égale, la carte intégrée passe après celles du projet",
+      "open": "Ouvrir « {{name}} » dans l’éditeur de cartes de contrôles"
+    },
+    "playerStart": {
+      "overNothing": "« {{name}} » ne repose sur rien : aucun corps physique sous ce départ du joueur, le personnage tombera jusqu’à la hauteur de chute avant de réapparaître.",
+      "fix": "Donnez un corps au sol sous lui (Détails › Physique › Simulation : Fixe). Un clic sélectionne « {{name}} »."
+    },
+    "mapCheck": {
+      "missingFile": "« {{name}} » cite {{path}}, qui n’est plus dans le projet : ce qu’il en attend manquera en jeu.",
+      "missingFileFix": "Remettez le fichier à ce chemin, ou choisissez-en un autre dans ses Détails.",
+      "materialFile": "La matière {{material}} de « {{name}} » cite {{path}}, qui n’est plus dans le projet.",
+      "materialFileFix": "Ouvrez la matière pour choisir une autre image, ou remettez le fichier à ce chemin.",
+      "modelEmpty": "Le modèle « {{name}} » n’a pas de source : il ne dessine rien.",
+      "modelNotManifest": "La source de « {{name}} », {{path}}, n’est pas un modèle compilé : il ne dessine rien.",
+      "modelFix": "Un acteur modèle cite le manifeste d’un modèle compilé : placez le modèle depuis le Navigateur de contenu, ou supprimez cet acteur.",
+      "noSound": "Le son ambiant « {{name}} » ne joue rien : aucun son ne lui est donné.",
+      "noSoundFix": "Choisissez-lui un son dans ses Détails.",
+      "noEffect": "L’effet de particules « {{name}} » ne joue rien : aucun système ne lui est donné.",
+      "noEffectFix": "Choisissez-lui un système de particules dans ses Détails.",
+      "startsOverlap": "Les départs du joueur « {{name}} » et « {{other}} » se chevauchent : l’un est sans doute un double resté en place, et le jeu ne part que d’un seul.",
+      "startsOverlapFix": "Écartez-les, ou supprimez celui qui est de trop.",
+      "firstBody": "premier corps",
+      "secondBody": "second corps",
+      "constraintNone": "La contrainte « {{name}} » n’a pas de {{which}} : elle ne tient rien.",
+      "constraintMissing": "Le {{which}} de la contrainte « {{name}} » n’est plus dans la scène : elle ne tient rien.",
+      "constraintNoPhysics": "Le {{which}} de la contrainte « {{name}} », « {{body}} », n’est pas simulé : la jointure ne peut pas le tenir.",
+      "constraintFix": "Choisissez un maillage doté d’une physique dans Détails › Contrainte, ou donnez-en une au corps.",
+      "sceneFile": "La scène cite {{path}}, qui n’est plus dans le projet ({{place}}).",
+      "sceneFileFix": "Un clic ouvre {{place}}, où ce chemin se change.",
+      "select": "Un clic sélectionne « {{name}} ».",
+      "selectBoth": "Un clic sélectionne les deux."
+    },
+    "languages": {
+      "typescript": "TypeScript",
+      "javascript": "JavaScript",
+      "json": "JSON",
+      "markdown": "Markdown",
+      "css": "CSS",
+      "html": "HTML",
+      "plaintext": "Texte"
+    }
+  }
+}

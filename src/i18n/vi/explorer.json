@@ -1,0 +1,33 @@
+{
+  "explorer": {
+    "rename": "Đổi tên",
+    "trash": "Bỏ vào thùng rác",
+    "noProject": "Chưa có dự án nào mở. Tạo hoặc mở một dự án để xem tài liệu của nó.",
+    "empty": "Không đọc được thư mục dự án này.",
+    "open": "Đang mở",
+    "renameHint": "Đổi tên, trên màn hình và trên đĩa — cùng là một tên",
+    "newFolder": "Thư mục mới",
+    "newFolderHint": "Tạo một thư mục rỗng bên trong thư mục đang hiện",
+    "newFolderName": "thư mục",
+    "duplicate": "Nhân bản",
+    "duplicateHint": "Đặt một bản sao bên cạnh bản gốc, dưới một tên còn trống",
+    "trashConfirm": "Bỏ vào thùng rác",
+    "noMatch": "Không tệp nào trong dự án này mang tên đó.",
+    "emptyFolder": "Thư mục này không chứa gì.",
+    "crumbs": "Thư mục đang hiện",
+    "projectFolder": "Dự án",
+    "crumbHint": "Quay lên thư mục này",
+    "back": "Lùi",
+    "backHint": "Quay lại thư mục hiện ngay trước đó",
+    "forward": "Tiến",
+    "forwardHint": "Trở lại thư mục mà nút Lùi đã rời khỏi",
+    "up": "Thư mục cha",
+    "upHint": "Lên một cấp trong dự án",
+    "fileInfo": "Thông tin tệp",
+    "fileInfoHint": "Mở một cửa sổ nói tất cả những gì studio biết về mục này",
+    "sort": {
+      "name": "Tên: A đến Z",
+      "nameDesc": "Tên: Z đến A"
+    }
+  }
+}

@@ -1,0 +1,96 @@
+import { useEffect, useMemo } from 'react'
+import { create } from 'zustand'
+import { useShallow } from 'zustand/react/shallow'
+import { orElse } from '@shared/promises'
+import type { MaterialAsset } from '@/model/materialAsset'
+import { fileRevision, onFileChange, useProjectStore } from '@/stores/project'
+import { materialDocuments } from './materialDocuments'
+
+/** What a `.mtlx` holds: a material, an instance of one, or a function a graph calls. */
+export type MaterialType = MaterialAsset['type']
+
+/** What a mesh wears, a post-process draws and an instance derives from: never a function. */
+export const WEARABLE: readonly MaterialType[] = ['material', 'instance']
+
+/** What a `functionCall` node calls. */
+export const CALLABLE: readonly MaterialType[] = ['function']
+
+const NONE: readonly string[] = []
+
+/** A file at its revision: one written since is another question. */
+const keyOf = (path: string): string => `${path}|${fileRevision(path)}`
+
+/** The files that did not read as a material, by `keyOf`: answered, with no type to offer. */
+const useUnread = create<Readonly<Record<string, true>>>(() => ({}))
+
+/**
+ * Reads the file into the material documents, as `material.list` does (`family.target`): its
+ * type is then the one every `material.*` action checks, unsaved edits included, and a file
+ * written from outside is read again there (`documentKinds.ts`). A held file is not read again,
+ * nor one that did not read at this revision; two asks at once are one read (`ensure`).
+ */
+function ask(path: string): void {
+  const key = keyOf(path)
+  if (materialDocuments.entryOf(path) || useUnread.getState()[key]) return
+  const files = useProjectStore.getState().fs
+  void orElse(materialDocuments.ensure(path), null).then(entry => {
+    if (!entry && useProjectStore.getState().fs === files) useUnread.setState({ [key]: true })
+  })
+}
+
+// Another project's paths name other files: what did not read of them says nothing here.
+let shownFiles = useProjectStore.getState().fs
+useProjectStore.subscribe(state => {
+  if (state.fs === shownFiles) return
+  shownFiles = state.fs
+  useUnread.setState({}, true)
+})
+
+/** The type of the material file at `path`, read if it is not held yet; null when it does not read. */
+export async function materialTypeAt(path: string): Promise<MaterialType | null> {
+  return (await orElse(materialDocuments.ensure(path), null))?.value.type ?? null
+}
+
+/**
+ * The options whose file holds one of `types`, every option when `types` is unsaid — and whether
+ * a file is still being read, so a slot does not say « none » of what is on its way. Each file is
+ * read once, into the documents the actions read (`ask`), never on a render.
+ */
+export function useOfMaterialTypes<T extends { id: string }>(
+  options: readonly T[],
+  types?: readonly MaterialType[],
+): { kept: readonly T[]; reading: boolean } {
+  const paths = useMemo(() => (types ? options.map(option => option.id) : NONE), [options, types])
+
+  useEffect(() => {
+    for (const path of paths) ask(path)
+    // Asked again when it may now read: written, or let go unsaved (a tab closed on « Don’t
+    // save » forgets what it held).
+    const stopFiles = onFileChange(change => {
+      if (change.kind === 'write' && paths.includes(change.path)) ask(change.path)
+    })
+    const stopHeld = materialDocuments.useEntries.subscribe((state, previous) => {
+      for (const path of paths) if (previous.entries[path] && !state.entries[path]) ask(path)
+    })
+    return () => {
+      stopFiles()
+      stopHeld()
+    }
+  }, [paths])
+
+  const held = materialDocuments.useEntries(
+    useShallow(state => paths.map(path => state.entries[path]?.value.type)),
+  )
+  const unread = useUnread(useShallow(state => paths.map(path => state[keyOf(path)] === true)))
+
+  return useMemo(() => {
+    if (!types) return { kept: options, reading: false }
+    return {
+      kept: options.filter((_, at) => {
+        const type = held[at]
+        return type !== undefined && types.includes(type)
+      }),
+      reading: paths.some((_, at) => held[at] === undefined && !unread[at]),
+    }
+  }, [options, types, paths, held, unread])
+}

@@ -1,0 +1,274 @@
+import {
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from 'react'
+import { useTranslation } from 'react-i18next'
+import { cn } from '@/helpers/cn'
+import { formatDecimal, parseDecimal } from '@/helpers/format'
+import { usePointerDrag } from '@/hooks/usePointerDrag'
+import { bound, type NumericBounds } from '@shared/numeric'
+import { greyed } from './fieldDisabled'
+import { PropertyLine } from './PropertyLine'
+import { ResetButton } from './ResetButton'
+import { Input } from './Input'
+import { fieldHandle } from './scHandle'
+import { type GestureProps, type FieldHandle, type FieldReset } from './styles'
+export type NumberFieldProps = NumericBounds &
+  GestureProps &
+  FieldHandle &
+  FieldReset & {
+    label: string
+    value: number
+    onChange: (value: number) => void
+    layout?: 'row' | 'inline'
+    axis?: 'x' | 'y' | 'z'
+    /** Greyed, with no change taken; `hint` says what it waits on (`fieldDisabled`). */
+    disabled?: boolean
+    hint?: Record<string, string>
+    actions?: ReactNode
+    /**
+     * « Multiple Values »: the actors edited together disagree. The field reads empty under that
+     * word, and whatever is typed or scrubbed lands on all of them — the anchor's own value
+     * included, which is how two of them are brought back in line.
+     */
+    mixed?: boolean
+    /** Holds nothing: the field reads empty under « None », and any value typed or scrubbed is a first one. */
+    unset?: boolean
+  }
+const DEFAULT_STEP = 0.1
+const SCRUB_SLACK = 4
+const PRIMARY_BUTTON = 0
+const FAST_MULTIPLIER = 10
+type Drag = {
+  x: number
+  from: number
+  last: number
+  scrubbing: boolean
+  fast: boolean
+}
+
+type NumberInputProps = Pick<
+  NumberFieldProps,
+  'label' | 'value' | 'min' | 'max' | 'disabled' | 'hint' | 'axis' | 'scId'
+> & {
+  shown: string
+  /** What an empty field says and stands under — « Multiple Values » — or none. */
+  mixedText?: { said: string; shown: string }
+  typed: string | null
+  setTyped: (value: string | null) => void
+  emit: (value: number) => void
+  onKeyDown: (event: ReactKeyboardEvent<HTMLInputElement>) => void
+  onPointerDown: (event: ReactPointerEvent<HTMLInputElement>) => void
+  onPointerMove: (event: ReactPointerEvent<HTMLInputElement>) => void
+  onPointerUp: (event: ReactPointerEvent<HTMLInputElement>) => void
+  onPointerCancel: (event: ReactPointerEvent<HTMLInputElement>) => void
+  onFocus: () => void
+  onBlur: () => void
+}
+
+function numberInputClass(grey: string | undefined, axis: NumberFieldProps['axis']): string {
+  return cn(
+    'flex-1 touch-none',
+    grey ?? 'cursor-ew-resize focus:cursor-text',
+    axis && 'border-s-2',
+    axis === 'x' && 'border-s-axis-x',
+    axis === 'y' && 'border-s-axis-y',
+    axis === 'z' && 'border-s-axis-z',
+  )
+}
+
+function numberInput({
+  shown,
+  mixedText,
+  typed,
+  setTyped,
+  emit,
+  axis,
+  scId,
+  ...props
+}: NumberInputProps) {
+  const grey = greyed(!!props.disabled, props.hint)
+  return (
+    <Input
+      type="text"
+      inputMode="decimal"
+      role="spinbutton"
+      aria-label={props.label}
+      aria-valuenow={mixedText ? undefined : props.value}
+      aria-valuetext={mixedText?.said ?? shown}
+      placeholder={mixedText?.shown}
+      aria-valuemin={props.min}
+      aria-valuemax={props.max}
+      value={typed ?? shown}
+      onChange={event => {
+        if (props.disabled) return
+        const text = event.target.value
+        setTyped(text)
+        if (text.trim() !== '') emit(parseDecimal(text))
+      }}
+      onKeyDown={props.onKeyDown}
+      readOnly={props.disabled}
+      {...grey}
+      onPointerDown={props.onPointerDown}
+      onPointerMove={props.onPointerMove}
+      onPointerUp={props.onPointerUp}
+      onPointerCancel={props.onPointerCancel}
+      onFocus={props.onFocus}
+      onBlur={props.onBlur}
+      data-sc={scId && fieldHandle(scId)}
+      className={numberInputClass(grey.className, axis)}
+    />
+  )
+}
+export function NumberField({
+  label,
+  value,
+  min,
+  max,
+  step,
+  onChange,
+  onGestureStart,
+  onGestureEnd,
+  layout = 'row',
+  axis,
+  disabled,
+  hint,
+  scId,
+  onReset,
+  actions,
+  mixed,
+  unset,
+}: NumberFieldProps) {
+  const drag = usePointerDrag<Drag>()
+  const [typed, setTyped] = useState<string | null>(null)
+  const { t, i18n } = useTranslation()
+  const shown =
+    mixed || unset
+      ? ''
+      : formatDecimal(value === 0 ? 0 : value, i18n.language, { digits: 20, grouped: false })
+  const emit = (raw: number): void => {
+    if (!Number.isFinite(raw)) return
+    const next = bound(raw, { min, max, step })
+    if (next !== value || mixed || unset) onChange(next)
+  }
+  const startDrag = (event: ReactPointerEvent<Element>): void => {
+    if (disabled || event.button !== PRIMARY_BUTTON) return
+    drag.start(event, {
+      x: event.clientX,
+      from: value,
+      last: value,
+      scrubbing: false,
+      fast: event.shiftKey,
+    })
+  }
+  const onPointerMove = (event: ReactPointerEvent<Element>): void => {
+    const started = drag.matching(event)
+    if (!started) return
+    if (!started.scrubbing) {
+      if (Math.abs(event.clientX - started.x) < SCRUB_SLACK) return
+      started.x = event.clientX
+      started.scrubbing = true
+      onGestureStart?.()
+      return
+    }
+    if (event.shiftKey !== started.fast) {
+      started.from = started.last
+      started.x = event.clientX
+      started.fast = event.shiftKey
+    }
+    const travelled = event.clientX - started.x
+    const rate = (step ?? DEFAULT_STEP) * (started.fast ? FAST_MULTIPLIER : 1)
+    const next = bound(started.from + travelled * rate, { min, max, step })
+    if (next === started.last) return
+    started.last = next
+    onChange(next)
+  }
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>): void => {
+    const direction = event.key === 'ArrowUp' ? 1 : event.key === 'ArrowDown' ? -1 : 0
+    // An unset field shows no value: stepping would write the hidden placeholder plus one.
+    if (disabled || unset || direction === 0) return
+    event.preventDefault()
+    setTyped(null)
+    emit(value + direction * (step ?? DEFAULT_STEP))
+  }
+  const endDrag = (event: ReactPointerEvent<Element>): void => {
+    if (drag.end(event)?.scrubbing) onGestureEnd?.()
+  }
+  const endFieldDrag = (event: ReactPointerEvent<HTMLInputElement>): void => {
+    if (event.button !== PRIMARY_BUTTON) return
+    const scrubbed = drag.held()?.scrubbing === true
+    const field = event.currentTarget
+    endDrag(event)
+    if (!scrubbed) field.focus()
+  }
+  return (
+    <PropertyLine
+      label={label}
+      root="div"
+      hint={hint}
+      name={layout === 'row' ? 'column' : 'none'}
+      // A name only names: the value is changed on the field, a press on its tooltip changes nothing.
+      nameProps={{ hidden: true }}
+      actions={
+        layout === 'row' ? (
+          <>
+            {actions}
+            <ResetButton onReset={disabled ? undefined : onReset} />
+          </>
+        ) : (
+          false
+        )
+      }
+    >
+      {layout !== 'row' && (
+        <span aria-hidden className="text-muted shrink-0">
+          {label}
+        </span>
+      )}
+
+      {numberInput({
+        label,
+        value,
+        min,
+        max,
+        disabled,
+        hint,
+        axis,
+        scId,
+        shown,
+        // An axis of a folded vector is a few characters wide: the dash stands for the words.
+        mixedText: mixed
+          ? {
+              said: t('details.multipleValues'),
+              shown: t(layout === 'row' ? 'details.multipleValues' : 'details.multipleValuesShort'),
+            }
+          : unset
+            ? { said: t('details.unset'), shown: t('details.unset') }
+            : undefined,
+        typed,
+        setTyped,
+        emit,
+        onKeyDown,
+        onPointerMove,
+        onPointerDown: event => {
+          if (document.activeElement === event.currentTarget || event.button !== PRIMARY_BUTTON)
+            return
+          event.preventDefault()
+          startDrag(event)
+        },
+        onPointerUp: endFieldDrag,
+        onPointerCancel: endDrag,
+        onFocus: () => {
+          if (!disabled) onGestureStart?.()
+        },
+        onBlur: () => {
+          setTyped(null)
+          // Closed whether or not the field is greyed now: it may have been greyed while held.
+          onGestureEnd?.()
+        },
+      })}
+    </PropertyLine>
+  )
+}

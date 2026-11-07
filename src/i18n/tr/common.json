@@ -1,0 +1,84 @@
+{
+  "common": {
+    "ok": "Tamam",
+    "cancel": "İptal et",
+    "nameFirst": "Önce bir ad yazın.",
+    "save": "Kaydet",
+    "delete": "Sil",
+    "close": "Kapat",
+    "loading": "Yükleniyor…",
+    "unsaved": "Kaydedilmemiş değişiklikler",
+    "search": "Ara…",
+    "noProject": "Açık proje yok",
+    "noLevel": "Açık sahne yok",
+    "openSceneHint": "Açık sahne: {{path}}. Adının sonundaki turuncu nokta, kaydedilmemiş değişiklikleri olduğunu gösterir.",
+    "copied": "Kopyalandı",
+    "fullscreen": "Tam ekran",
+    "fullscreenHint": "Düzenleyiciyi tarayıcının çubukları olmadan tüm ekranda gösterir. Çıkmak için: bu düğme ya da Esc tuşunu basılı tutun.",
+    "exitFullscreen": "Tam ekrandan çık",
+    "exitFullscreenHint": "Tarayıcıya çubuklarını ve sekmelerini geri verir.",
+    "needs": {
+      "openProject": "Önce bir proje açın.",
+      "openScene": "Önce bir sahne açın.",
+      "selectActor": "Önce bir aktör seçin."
+    }
+  },
+  "status": {
+    "actors": "{{count}} aktör · {{selected}} seçili",
+    "bridge": {
+      "off": "Bağlı yapay zekâ yok",
+      "connecting": "MCP köprüsüne bağlanılıyor…",
+      "connected": "Yapay zekâ bağlı"
+    },
+    "bridgeOpen": "Yapay zekâ bağlantı durumu",
+    "bridgeOpenHint": "MCP köprüsünün durumunu ve yapay zekânın son eylemini gösterir",
+    "bridgeLooking": "Bu bilgisayarda MCP köprüsü aranıyor…",
+    "lastAction": "Yapay zekânın son eylemi: {{action}}, {{when}}",
+    "noAction": "Yapay zekâ bu sekmede henüz bir şey yapmadı."
+  },
+  "help": {
+    "about": {
+      "title": "Hakkında",
+      "body": "Trillion3D Editor: tarayıcıda, Trillion3D WebGPU motoru üzerinde tam bir oyun düzenleyicisi. MCP üzerinden yapay zekâ ajanlarınca yönetilmek üzere tasarlandı."
+    },
+    "mcp": {
+      "intro": "Düzenleyicinin her işlevi, bir yapay zekânın çağırabileceği bir eylemdir. Yerel köprü, düzenleyiciyi MCP istemcilerine (Claude Code, Claude Desktop, Cursor…) bağlar.",
+      "step1": "Köprüyü başlatın: pnpm bridge (proje klasöründe).",
+      "step2": "Bu sekmeyi açık tutun: köprüye kendiliğinden bağlanır.",
+      "step3": "Sunucuyu MCP istemcinize ekleyin, örneğin Claude Code için:",
+      "siteCopy": "Bu komutu kopyalayın: köprünün kabul edeceği tek sayfa olan bu sitenin adresini taşır.",
+      "sitePaste": "Bir terminale bir kez yapıştırın. Claude Code bundan sonra köprüyü bilgisayarınızda nasıl başlatacağını bilir; bunu bir daha yapmanız gerekmez.",
+      "siteConnect": "Aşağıdaki “Claude’u bağla” seçeneğini açın: bu sekme köprüye bağlanır ve Claude düzenleyicide çalışır.",
+      "connect": "Claude’u bağla",
+      "connectHelp": "Bilgisayarınızdaki köprüyü arar; böylece orada kurulu bir Claude bu sekmeyi yönetir. Her şey makinenizde kalır: bu site hiçbir şey almaz. Kapalıyken sayfa hiçbir şey aramaz.",
+      "count": "{{count}} eylem kullanılabilir."
+    }
+  },
+  "errors": {
+    "panelCrashed": "Bu panel bir hatayla karşılaştı.",
+    "windowCrashed": "Düzenleyici bir hatayla karşılaştı.",
+    "missingCredentials": "Kayıtlı kimlik bilgisi yok.",
+    "invalidCredentials": "API anahtarı veya gizli anahtar geçersiz.",
+    "forbidden": "Bu API anahtarı gerekli izinlere sahip değil.",
+    "planRestricted": "Bu model aboneliğinize dâhil değil.",
+    "linkExpired": "İndirme bağlantısı reddedildi: süresi dolmuş. Yeniden deneyin; yeni bir bağlantı istenecek.",
+    "notFound": "Kaynak bulunamadı.",
+    "rateLimited": "Hizmet reddetti: bu anahtarla çok fazla istek var. Bir dakika bekleyip yeniden deneyin.",
+    "server": "Üretim hizmeti geçici olarak kullanılamıyor.",
+    "network": "Bağlantı kesildi. Ağı denetleyip yeniden deneyin.",
+    "rejected": "Üretim başarısız oldu.",
+    "storage": "Sonuç diske kaydedilemedi.",
+    "unexpected": "Beklenmeyen bir hata oluştu.",
+    "invalidValue": "Geçersiz değer."
+  },
+  "a11y": {
+    "namedValue": "{{value}} — {{name}}"
+  },
+  "units": {
+    "byte": "B",
+    "kibibyte": "KiB",
+    "mebibyte": "MiB",
+    "gibibyte": "GiB",
+    "creative": "{{units}} CU"
+  }
+}

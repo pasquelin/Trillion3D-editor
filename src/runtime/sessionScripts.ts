@@ -1,0 +1,179 @@
+import type { ActorHandle, Game, ScriptDefinition, UiActionEvent } from '@game'
+import type { Object3D } from 'trillion3d'
+import { bodyOf, componentsOf, createActorHandle, type ActorCore, type ActorWorld } from './actors'
+import type { PlayerRig } from './character'
+import { bodySamples, insideTrigger } from './components'
+import type { ScriptSource } from './contract'
+import { scriptProps, SCRIPT_SOURCE } from './scriptProps'
+import { messageOf } from '@shared/guards'
+import { callHook, definitionOf, hasHook, type ScriptInstance, type ScriptLog } from './scripting'
+
+/** The scripts of a level's actors: loaded, attached, and their hooks called in step with the game. */
+type ScriptsDeps = {
+  cores: readonly ActorCore[]
+  actorWorld: ActorWorld
+  source: ScriptSource
+  game: Game
+  rig: PlayerRig
+  log: ScriptLog
+  handleOf(object: Object3D): ActorHandle | null
+}
+
+export type ScriptsOfActors = {
+  /** `onStart` of every script, once, before the first frame. */
+  start(): void
+  /** `onUpdate`, then the trigger and collision hooks of the frame. */
+  step(dt: number): void
+  /** An interface element was acted on: `onUiAction` of every living script. */
+  uiAction(event: UiActionEvent): void
+  /** An actor left the game: its scripts' `onDestroy`, and they are heard no more. */
+  destroyed(core: ActorCore): void
+  /** The game stops: `onDestroy` of every living script. */
+  stop(): void
+}
+
+type Trigger = { core: ActorCore; scripts: ScriptInstance[]; inside: boolean }
+
+export async function attachScripts(deps: ScriptsDeps): Promise<ScriptsOfActors> {
+  const { game, rig, log } = deps
+  const definitions = await loadAll(deps)
+  const instances: ScriptInstance[] = []
+  const byActor = new Map<string, ScriptInstance[]>()
+  const unhear: (() => void)[] = []
+  const contacts: { instance: ScriptInstance; other: Object3D | null }[] = []
+
+  for (const core of deps.cores)
+    for (const component of componentsOf(core, 'script')) {
+      const path = component.props[SCRIPT_SOURCE]
+      const definition = typeof path === 'string' ? definitions.get(path) : undefined
+      if (typeof path !== 'string' || !definition) continue
+      const self = createActorHandle(
+        core,
+        deps.actorWorld,
+        scriptProps(definition, component.props),
+      )
+      const instance: ScriptInstance = {
+        path,
+        actor: core.name,
+        definition,
+        self,
+        faults: 0,
+        armed: true,
+      }
+      instances.push(instance)
+      byActor.set(core.id, [...(byActor.get(core.id) ?? []), instance])
+      if (hasHook(instance, 'onCollision')) hearContacts(core, instance)
+    }
+
+  function hearContacts(core: ActorCore, instance: ScriptInstance) {
+    const body = bodyOf(core.object)
+    if (!body)
+      return log(
+        'warning',
+        `${instance.path} on ${core.name}: onCollision needs the actor to have physics`,
+      )
+    unhear.push(body.on('contact', event => void contacts.push({ instance, other: event.other })))
+  }
+
+  const triggers: Trigger[] = deps.cores.flatMap(core => {
+    const scripts = (byActor.get(core.id) ?? []).filter(
+      i => hasHook(i, 'onTriggerEnter') || hasHook(i, 'onTriggerLeave'),
+    )
+    return core.actor.kind === 'trigger' && scripts.length ? [{ core, scripts, inside: false }] : []
+  })
+  const scratch = deps.actorWorld.engine.math.vector3()
+
+  const touches = (trigger: Trigger, feet: [number, number, number]) => {
+    if (trigger.core.actor.kind !== 'trigger') return false
+    const { object } = trigger.core
+    const volume = trigger.core.actor
+    object.updateWorldMatrix(true, false)
+    return bodySamples(feet, rig.height).some(([x, y, z]) => {
+      const local = object.worldToLocal(scratch.set(x, y, z))
+      return insideTrigger([local.x, local.y, local.z], volume)
+    })
+  }
+
+  const checkTriggers = () => {
+    const feet = rig.feet()
+    if (!feet) return
+    for (const trigger of triggers) {
+      if (!trigger.core.alive) continue
+      const inside = touches(trigger, feet)
+      if (inside === trigger.inside) continue
+      trigger.inside = inside
+      for (const instance of trigger.scripts)
+        callHook(
+          instance,
+          inside ? 'onTriggerEnter' : 'onTriggerLeave',
+          [instance.self, game, rig.handle],
+          log,
+        )
+    }
+  }
+
+  const flushContacts = () => {
+    for (const { instance, other } of contacts.splice(0))
+      if (instance.self.alive)
+        callHook(
+          instance,
+          'onCollision',
+          [instance.self, game, other ? deps.handleOf(other) : null],
+          log,
+        )
+  }
+
+  return {
+    start() {
+      for (const instance of instances)
+        if (instance.self.alive) callHook(instance, 'onStart', [instance.self, game], log)
+    },
+    step(dt) {
+      for (const instance of instances)
+        if (instance.self.alive) callHook(instance, 'onUpdate', [instance.self, game, dt], log)
+      checkTriggers()
+      flushContacts()
+    },
+    uiAction(event) {
+      for (const instance of instances)
+        if (instance.self.alive) callHook(instance, 'onUiAction', [instance.self, game, event], log)
+    },
+    destroyed(core) {
+      for (const instance of byActor.get(core.id) ?? [])
+        callHook(instance, 'onDestroy', [instance.self, game], log)
+    },
+    stop() {
+      for (const instance of instances)
+        if (instance.self.alive) callHook(instance, 'onDestroy', [instance.self, game], log)
+      for (const off of unhear) off()
+      contacts.length = 0
+    },
+  }
+}
+
+/** Every script the actors name, each loaded once; one that fails is logged and left out. */
+async function loadAll({
+  cores,
+  source,
+  log,
+}: ScriptsDeps): Promise<Map<string, ScriptDefinition>> {
+  const paths = new Set<string>()
+  for (const core of cores)
+    for (const component of componentsOf(core, 'script')) {
+      const path = component.props[SCRIPT_SOURCE]
+      if (typeof path === 'string' && path) paths.add(path)
+      else log('warning', `${core.name} has a script component with no script file`)
+    }
+  const loaded = new Map<string, ScriptDefinition>()
+  await Promise.all(
+    [...paths].map(async path => {
+      try {
+        loaded.set(path, definitionOf(await source.load(path), path))
+      } catch (error) {
+        const message = messageOf(error)
+        log('error', message.includes(path) ? message : `${path}: ${message}`)
+      }
+    }),
+  )
+  return loaded
+}

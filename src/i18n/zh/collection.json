@@ -1,0 +1,17 @@
+{
+  "collection": {
+    "search": "搜索…",
+    "searchHint": "按名称筛选这个集合",
+    "sort": "排序",
+    "gridView": "图标",
+    "listView": "列表",
+    "smaller": "减小缩略图",
+    "larger": "增大缩略图",
+    "loading": "加载中…",
+    "noMatch": "这个筛选没有结果。",
+    "more": "更多筛选",
+    "fewer": "收起筛选",
+    "moreHint": "显示剩下的筛选项和显示选项",
+    "fewerHint": "把筛选项收起来，给集合腾出地方"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "activity": {
+    "all": "전체",
+    "allHint": "이 필터를 해제합니다: 로그가 다시 모든 항목을 표시합니다",
+    "clearFilters": "모두 표시",
+    "dismiss": "숨기기",
+    "failures_one": "{{count, number}}개 실패",
+    "failures_many": "{{count, number}}개 실패",
+    "failures_other": "{{count, number}}개 실패",
+    "filterHint": "이 종류의 항목만 표시합니다 — 여러 개를 동시에 선택할 수 있습니다",
+    "filters": {
+      "levels": "수준",
+      "topics": "주제",
+      "summary": "{{facet}}: {{choice}}",
+      "hint": "유지할 값을 선택합니다 — 아무것도 선택하지 않으면 모두 유지합니다"
+    },
+    "notPlacedFiles_one": "«{{names}}»은 놓이지 않았습니다: 이 표면은 그런 종류의 파일을 받지 않습니다",
+    "notPlacedFiles_many": "«{{names}}»은 놓이지 않았습니다: 이 표면은 그런 종류의 파일을 받지 않습니다",
+    "notPlacedFiles_other": "«{{names}}»은 놓이지 않았습니다: 이 표면은 그런 종류의 파일을 받지 않습니다",
+    "levels": {
+      "info": "정보",
+      "warn": "경고",
+      "error": "실패"
+    },
+    "noMatch": "이 필터와 일치하는 항목이 없습니다.",
+    "none": "알릴 내용이 없습니다.",
+    "open": "로그 표시",
+    "openHint": "로그를 열고 그 안의 모든 항목을 읽음으로 표시합니다",
+    "topics": {
+      "generation": "생성",
+      "import": "가져오기",
+      "library": "라이브러리",
+      "document": "문서",
+      "project": "프로젝트",
+      "shell": "인터페이스",
+      "assistant": "어시스턴트",
+      "game": "게임"
+    },
+    "searchHint": "이 텍스트를 포함한 줄만 표시합니다",
+    "clear": "로그 비우기",
+    "clearHint": "출력 로그에서 모든 줄을 지웁니다. 필터는 그대로 남습니다",
+    "openPanel": "출력 로그 열기",
+    "openPanelHint": "로그를 패널에 표시합니다. 패널에서는 각 줄을 전체로 읽고 검색할 수 있습니다",
+    "dismissHint": "이 알림을 제거합니다. 해당 줄은 출력 로그에 남습니다",
+    "generated_one": "{{count, number}}개 애셋을 생성했습니다",
+    "generated_many": "{{count, number}}개 애셋을 생성했습니다",
+    "generated_other": "{{count, number}}개 애셋을 생성했습니다",
+    "jobCancelled": "“{{name}}” 생성 취소됨",
+    "jobFailed": "“{{name}}” 생성에 실패했습니다",
+    "jobWaitsForProject": "“{{label}}” 작업이 끝났습니다. 결과는 {{project}} 프로젝트에서 기다리고 있습니다: 7일 안에 다시 열어 가져오세요."
+  }
+}

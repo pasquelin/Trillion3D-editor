@@ -1,0 +1,52 @@
+{
+  "activity": {
+    "all": "すべて",
+    "allHint": "このフィルターを解除し、ログが再びすべてを表示します。",
+    "clearFilters": "すべて表示",
+    "dismiss": "非表示",
+    "failures_one": "失敗{{count, number}}件",
+    "failures_many": "失敗{{count, number}}件",
+    "failures_other": "失敗{{count, number}}件",
+    "filterHint": "この種類の項目だけを表示します — 複数を同時に選択できます。",
+    "filters": {
+      "levels": "レベル",
+      "topics": "トピック",
+      "summary": "{{facet}}：{{choice}}",
+      "hint": "残す値を選びます — 何も選ばなければすべてを残します。"
+    },
+    "notPlacedFiles_one": "「{{names}}」は配置されませんでした。この面はその種類のファイルを受け取りません",
+    "notPlacedFiles_many": "「{{names}}」は配置されませんでした。この面はその種類のファイルを受け取りません",
+    "notPlacedFiles_other": "「{{names}}」は配置されませんでした。この面はその種類のファイルを受け取りません",
+    "levels": {
+      "info": "情報",
+      "warn": "警告",
+      "error": "失敗"
+    },
+    "noMatch": "このフィルターに一致するものはありません。",
+    "none": "報告することはありません。",
+    "open": "アクティビティログを表示",
+    "openHint": "アクティビティログを開き、その中のすべてを既読にします。",
+    "topics": {
+      "generation": "生成",
+      "import": "読み込み",
+      "library": "ライブラリ",
+      "document": "ドキュメント",
+      "project": "プロジェクト",
+      "shell": "インターフェース",
+      "assistant": "アシスタント",
+      "game": "ゲーム"
+    },
+    "searchHint": "このテキストを含む行のみを表示",
+    "clear": "ログをクリア",
+    "clearHint": "出力ログのすべての行を消去します。フィルターはそのまま残ります。",
+    "openPanel": "出力ログを開く",
+    "openPanelHint": "ログをパネルに表示します。各行を全文で読めて、検索もできます。",
+    "dismissHint": "この通知を消去します。行は出力ログに残ります。",
+    "generated_one": "アセット{{count, number}}件を生成しました。",
+    "generated_many": "アセット{{count, number}}件を生成しました。",
+    "generated_other": "アセット{{count, number}}件を生成しました。",
+    "jobCancelled": "生成「{{name}}」をキャンセルしました。",
+    "jobFailed": "生成「{{name}}」が失敗しました。",
+    "jobWaitsForProject": "「{{label}}」が完了しました。結果は{{project}}プロジェクトで待機しています。7日以内に開き直して受け取ってください。"
+  }
+}

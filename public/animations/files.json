@@ -1,0 +1,18 @@
+[
+ "Idle",
+ "IdleBreathing",
+ "IdleBriefcase",
+ "IdleHappy",
+ "IdleSad",
+ "IdleShift",
+ "Jump",
+ "RunningJump",
+ "StrafeLeft",
+ "StrafeRight",
+ "TurnAround",
+ "TurnLeft",
+ "TurnRight",
+ "Walk",
+ "WalkStart",
+ "WalkStop"
+]

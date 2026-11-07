@@ -1,0 +1,10 @@
+{
+  "imageView": {
+    "zoom": "{{value}} — taille réelle",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "fit": "Ajuster",
+    "fitHint": "Ajuster l’image à la fenêtre",
+    "actualHint": "Taille réelle — un pixel de l’image pour un pixel d’écran"
+  }
+}

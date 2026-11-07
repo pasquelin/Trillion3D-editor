@@ -1,0 +1,321 @@
+import type { PathChange } from '@shared/domain/fileOp'
+import { isSameFileName } from '@shared/domain/fileName'
+import { isAtOrUnder, isUnder } from '@shared/domain/folder'
+import { PENDING_FILES_FILE } from '@shared/domain/project'
+import { inBatches } from '@shared/collections'
+import { messageOf } from '@shared/guards'
+import { keyedQueue } from '@/helpers/keyedQueue'
+import { basename, dirname, joinPath, walkEntries, walkFiles, type FileSystem } from '@/vfs/types'
+import { appendMoves, applyJournal, clearJournal } from './fileJournal'
+import { followStoredPaths } from './storedPaths'
+
+/**
+ * AI Desktop Studio's file gestures (`main/project/fileOps.ts`), the one way a file of the editor
+ * moves — a rename, a drag in the Content Browser, an agent's `files.move`, the trash and back, the
+ * layout migration. `apply` makes each move and `follow` hands what moved to `pathsChanged` —
+ * here every document that stores a path (`storedPaths.ts`) — then takes the journal away.
+ *
+ * The store is the one difference. ADS's `folder.move` is a `rename`; neither OPFS nor a picked
+ * folder has one, so a file moves as a copy read back and compared before its original goes, and
+ * the journal is written before the first copy, so whatever stops the move, the next opening
+ * finishes it (`fileJournal.ts`).
+ */
+
+/** What `pathsChanged` is handed, and what it answers: the documents it rewrote. */
+type PathsChanged = (fs: FileSystem, changes: readonly PathChange[]) => Promise<readonly string[]>
+
+export type MoveOutcome = {
+  /** The moves made whole, as they were asked. */
+  done: PathChange[]
+  /** What did not move, and why: the files a folder could not take with it among them. */
+  failed: { path: string; error: string }[]
+  /** What the documents followed: `done`, and the files of a folder that moved only in part. */
+  followed: PathChange[]
+  /** The documents whose stored paths were rewritten. */
+  rewritten: readonly string[]
+}
+
+/**
+ * How many files are copied and checked at once: enough to keep the store busy, few enough that
+ * the copies held in memory to compare stay small.
+ */
+const BATCH = 8
+
+/**
+ * Whether two files hold the same bytes: their lengths first, then four bytes a step where both
+ * views fall on a word together. A model's folder runs to gigabytes, and the main thread waits.
+ */
+export function sameBytes(one: Uint8Array, other: Uint8Array): boolean {
+  if (one.length !== other.length) return false
+  let at = 0
+  if (one.byteOffset % 4 === other.byteOffset % 4) {
+    for (; at < one.length && (one.byteOffset + at) % 4 !== 0; at += 1)
+      if (one[at] !== other[at]) return false
+    const words = Math.floor((one.length - at) / 4)
+    const left = new Uint32Array(one.buffer, one.byteOffset + at, words)
+    const right = new Uint32Array(other.buffer, other.byteOffset + at, words)
+    for (let word = 0; word < words; word += 1) if (left[word] !== right[word]) return false
+    at += words * 4
+  }
+  for (; at < one.length; at += 1) if (one[at] !== other[at]) return false
+  return true
+}
+
+/**
+ * One file moved without trusting the store: copied, read back and compared, and only then
+ * removed where it was. A destination already holding the very same bytes is the copy a stopped
+ * move made; one holding OTHER bytes is never written over — but for an empty file where a full
+ * one is going: the store makes the file when a write opens and fills it only when it closes, so
+ * that is this move's own write, cut short. Written again, the browser's staged copy beside it
+ * (`<name>.crswap`) is left alone: the new write takes it away, and removing it first makes the
+ * store refuse the write (measured in Chrome's OPFS).
+ */
+async function moveFile(fs: FileSystem, { from, to }: PathChange): Promise<void> {
+  const source = await fs.stat(from)
+  if (source?.kind !== 'file') throw new Error(`Nothing at ${from}`)
+  const bytes = await fs.read(from)
+  // Changed while it was read: what was read is not the file, and must not replace it.
+  if (bytes.byteLength !== source.size) throw new Error(`${from} changed while it was moved`)
+  const there = await fs.stat(to)
+  const cut = there?.kind === 'file' && there.size === 0 && bytes.byteLength > 0
+  if (there && !cut) {
+    if (there.kind !== 'file' || !sameBytes(await fs.read(to), bytes))
+      throw new Error(`${to} already exists`)
+  } else {
+    await fs.write(to, bytes)
+    if (!sameBytes(await fs.read(to), bytes)) {
+      await fs.remove(to)
+      throw new Error(`${to} does not read back as ${from} was written; ${from} is kept`)
+    }
+  }
+  await fs.remove(from)
+}
+
+/** One move asked, with the files it carries. */
+type Unit = {
+  change: PathChange
+  /** The files to copy, at their place in the destination. */
+  files: PathChange[]
+  /** The folders holding nothing, laid down at the destination: an empty `Audio` is layout. */
+  empty: string[]
+  /** Whether the source was a folder, removed once nothing is left in it. */
+  folder: boolean
+  /** The files that reached the destination, followed alone when the whole could not move. */
+  moved: PathChange[]
+  /** Why the first file that could not move did not. */
+  error: string | null
+}
+
+const unitFor = (change: PathChange): Unit => ({
+  change,
+  files: [],
+  empty: [],
+  folder: false,
+  moved: [],
+  error: null,
+})
+
+/** The moves of the batch made inside the folder `change` moves: a bulk rename's inner entries. */
+const nestedIn = (change: PathChange, changes: readonly PathChange[]): PathChange[] =>
+  changes.filter(other => isUnder(other.from, change.from))
+
+async function unitOf(
+  fs: FileSystem,
+  change: PathChange,
+  nested: readonly PathChange[],
+): Promise<Unit> {
+  const unit = unitFor(change)
+  const source = await fs.stat(change.from)
+  // Nothing left to carry: made already, by a session that stopped before following it, or by
+  // ADS — or gone since, which leaves nothing to follow either (`followerOf` asks the destination).
+  if (!source) return unit
+  if (source.kind === 'file') return { ...unit, files: [change] }
+  // What an inner move names is carried by that move alone, to where it takes it: carried here
+  // too, it would leave from a path the other copy had already emptied.
+  const inside = (await walkEntries(fs, change.from)).filter(
+    entry => !nested.some(inner => isAtOrUnder(entry.path, inner.from)),
+  )
+  const toOf = (path: string) => `${change.to}${path.slice(change.from.length)}`
+  const parents = new Set(inside.map(entry => dirname(entry.path)))
+  const folders = [change.from, ...inside.filter(e => e.kind === 'folder').map(e => e.path)]
+  return {
+    ...unit,
+    folder: true,
+    files: inside.filter(e => e.kind === 'file').map(e => ({ from: e.path, to: toOf(e.path) })),
+    empty: folders.filter(path => !parents.has(path)).map(toOf),
+  }
+}
+
+/** Makes every move, a batch of files at a time; never throws over one file. */
+async function apply(fs: FileSystem, changes: readonly PathChange[]): Promise<Unit[]> {
+  const units = await carry(
+    fs,
+    changes.filter(({ from, to }) => !isSameFileName(from, to)),
+  )
+  for (const change of changes) {
+    // The same path both ways moves nothing: carried, the copy would be the file, then removed.
+    if (change.from === change.to) units.push(unitFor(change))
+    else if (isSameFileName(change.from, change.to)) units.push(await recase(fs, change))
+  }
+  return units
+}
+
+/**
+ * Whether the store lists `path` under this very spelling, which `stat` cannot say: a store that
+ * folds case answers it for `A.png` with the `a.png` it holds.
+ */
+async function listedAs(fs: FileSystem, path: string): Promise<boolean> {
+  const parent = dirname(path)
+  if ((await fs.stat(parent))?.kind !== 'folder') return false
+  const name = basename(path).normalize('NFC')
+  return (await fs.list(parent)).some(entry => entry.name.normalize('NFC') === name)
+}
+
+/**
+ * A change of case — one file changing how it is spelled (ADS's `isSameFileName`). On a store
+ * that folds case, a folder picked on APFS or NTFS, `A.png` IS `a.png`: nothing can be written
+ * there before the file has left it, so it goes in two moves through a name of its own beside it,
+ * each the ordinary copy read back. An opening that finishes the journal's line takes up where
+ * this stopped: the first leg runs while the old spelling is still listed, the second while the
+ * stop holds something. A store that lists both spellings tells them apart: there it is any move.
+ */
+async function recase(fs: FileSystem, change: PathChange): Promise<Unit> {
+  const stop = joinPath(dirname(change.to), `.${basename(change.to)}.recase`)
+  const [old, wanted, stopped] = await Promise.all([
+    listedAs(fs, change.from),
+    listedAs(fs, change.to),
+    fs.stat(stop),
+  ])
+  if (old && wanted && !stopped) return carryOne(fs, change)
+  const away = old ? await carryOne(fs, { from: change.from, to: stop }) : null
+  const back = await carryOne(fs, { from: stop, to: change.to })
+  // What cannot reach the new spelling goes back to the old: the journal is cleared after this
+  // batch, and nothing would take it out of the stop again.
+  const home = back.error ? await carryOne(fs, { from: stop, to: change.from }) : null
+  const stuck = home?.error ? `; what could not go back waits in ${stop}` : ''
+  const error = away?.error ?? (back.error ? `${back.error}${stuck}` : null)
+  // Followed from the old spelling: the documents name it, never the stop.
+  const moved = back.moved.map(file => ({
+    from: `${change.from}${file.from.slice(stop.length)}`,
+    to: file.to,
+  }))
+  return { ...unitFor(change), folder: back.folder, moved, error }
+}
+
+const carryOne = async (fs: FileSystem, change: PathChange): Promise<Unit> =>
+  (await carry(fs, [change]))[0] ?? unitFor(change)
+
+/** The moves of `changes`, none of which only changes case. */
+async function carry(fs: FileSystem, changes: readonly PathChange[]): Promise<Unit[]> {
+  const units = await Promise.all(
+    changes.map(change => unitOf(fs, change, nestedIn(change, changes))),
+  )
+  for (const unit of units) for (const folder of unit.empty) await fs.mkdir(folder)
+
+  const work = units.flatMap(unit => unit.files.map(file => ({ unit, file })))
+  await inBatches(work, BATCH, async ({ unit, file }) => {
+    try {
+      await moveFile(fs, file)
+      unit.moved.push(file)
+    } catch (failure) {
+      unit.error ??= `${file.from}: ${messageOf(failure)}`
+    }
+  })
+
+  // The deepest first: an inner folder is emptied and gone before the one holding it is looked at.
+  const deepestFirst = [...units].sort(
+    (one, other) => other.change.from.length - one.change.from.length,
+  )
+  for (const unit of deepestFirst) {
+    if (!unit.folder) continue
+    if (!unit.error) {
+      if (!(await walkFiles(fs, unit.change.from)).length) await fs.remove(unit.change.from)
+      continue
+    }
+    // Half moved: followed by what really sits at the destination now, which an earlier session
+    // that stopped may have taken there too — but for what an inner move took there.
+    const nested = nestedIn(unit.change, changes)
+    const landed = (await walkFiles(fs, unit.change.to)).filter(
+      entry => !nested.some(inner => isAtOrUnder(entry.path, inner.to)),
+    )
+    const files = landed.map(entry => ({
+      from: `${unit.change.from}${entry.path.slice(unit.change.to.length)}`,
+      to: entry.path,
+    }))
+    const gone = await Promise.all(files.map(async file => !(await fs.stat(file.from))))
+    unit.moved = files.filter((_, at) => gone[at])
+  }
+  return units
+}
+
+/**
+ * The files an inner move could not take out of a folder that went whole: still where they were,
+ * and followed there — the folder's own change would otherwise carry what names them away.
+ */
+function stayedIn(units: readonly Unit[], unit: Unit): PathChange[] {
+  const { from } = unit.change
+  if (!units.some(other => other.folder && !other.error && isUnder(from, other.change.from)))
+    return []
+  const moved = new Set(unit.moved.map(file => file.from))
+  return unit.files.flatMap(file =>
+    moved.has(file.from) ? [] : [{ from: file.from, to: file.from }],
+  )
+}
+
+/** Hands what moved to `pathsChanged`, then takes the journal away: the documents agree. */
+async function follow(
+  fs: FileSystem,
+  units: readonly Unit[],
+  pathsChanged: PathsChanged,
+): Promise<MoveOutcome> {
+  const done = units.filter(unit => !unit.error).map(unit => unit.change)
+  const followed = units.flatMap(unit =>
+    unit.error ? [...unit.moved, ...stayedIn(units, unit)] : [unit.change],
+  )
+  // Asked even when nothing moved: the migration's follows the old layout's paths as well.
+  const rewritten = await pathsChanged(fs, followed)
+  await clearJournal(fs)
+  const failed = units.flatMap(unit =>
+    unit.error ? [{ path: unit.change.from, error: unit.error }] : [],
+  )
+  return { done, failed, followed, rewritten }
+}
+
+const batches = keyedQueue()
+
+/**
+ * One batch at a time: the journal is one file, and a batch clearing it under another's lines
+ * would leave that one with nothing to finish it.
+ */
+const inTurn = <T>(work: () => Promise<T>): Promise<T> => batches(PENDING_FILES_FILE, work)
+
+/**
+ * THE move: `changes` written down, made, and followed by every document — ADS's `run`. A partial
+ * result is the ordinary one: a file that cannot move stays where it was, and says why.
+ */
+export function moveFiles(
+  fs: FileSystem,
+  changes: readonly PathChange[],
+  pathsChanged: PathsChanged = followStoredPaths,
+): Promise<MoveOutcome> {
+  return inTurn(async () => {
+    await appendMoves(fs, changes)
+    return follow(fs, await apply(fs, changes), pathsChanged)
+  })
+}
+
+/**
+ * Finishes the moves a session did not, as the project opens — ADS's `applyJournal` — and answers
+ * how many it caught up on, and what it could not finish. The documents follow as they would have.
+ */
+export function finishMoves(
+  fs: FileSystem,
+): Promise<{ finished: number; failed: MoveOutcome['failed'] }> {
+  return inTurn(async () => {
+    let failed: MoveOutcome['failed'] = []
+    const finished = await applyJournal(fs, async moves => {
+      failed = (await follow(fs, await apply(fs, moves), followStoredPaths)).failed
+    })
+    return { finished, failed }
+  })
+}

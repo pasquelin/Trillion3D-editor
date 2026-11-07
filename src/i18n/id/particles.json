@@ -1,0 +1,271 @@
+{
+  "particles": {
+    "document": {
+      "hint": "Sistem partikel: emitor, masing-masing berisi tumpukan modul, dan parameter yang diatur game. Aktor “Efek partikel” memainkannya.",
+      "views": "Tampilan sistem partikel",
+      "view": {
+        "system": "Sistem",
+        "json": "JSON"
+      },
+      "viewHint": {
+        "system": "Pratinjau langsung, emitor, parameter pengguna, dan tumpukan emitor yang dipilih",
+        "json": "File sebagaimana tertulis, untuk diubah seperti teks"
+      },
+      "loading": "Membaca sistem partikel…",
+      "loadFailed": "Sistem partikel ini tidak dapat dibaca.",
+      "invalid": "Teks ini bukan sistem partikel yang valid: teks ini belum diterapkan.",
+      "writeFailed": "Sistem partikel tidak dapat disimpan.",
+      "jsonLabel": "Teks sistem partikel"
+    },
+    "preview": {
+      "label": "Pratinjau sistem partikel",
+      "tools": "Alat pratinjau",
+      "restart": "Mulai ulang",
+      "restartHint": "Menghapus partikel dan memulai setiap putaran dari awalnya, seperti saat pertama kali diputar",
+      "activate": "Aktifkan",
+      "activateHint": "Membuat emitor kembali memunculkan partikel",
+      "deactivate": "Nonaktifkan",
+      "deactivateHint": "Menghentikan kemunculan; partikel yang sudah muncul menyelesaikan masa hidupnya",
+      "burst": "Semburan",
+      "burstHint": "Memunculkan 50 partikel sekaligus di setiap emitor, di samping aliran berkelanjutannya",
+      "readout": "≈ {{alive}} partikel · {{pools}} cadangan",
+      "starting": "Memulai pratinjau…",
+      "unsupported": "Browser ini tidak memiliki WebGPU: pratinjau tidak dapat dimulai.",
+      "failed": "Pratinjau tidak dapat dimulai (Output Log menjelaskan alasannya)."
+    },
+    "timeline": {
+      "label": "Putaran emitor",
+      "loop": "Putaran {{loop}}",
+      "done": "Selesai",
+      "burst": "Semburan {{amount}} pada {{time}} d"
+    },
+    "emitters": {
+      "title": "Emitor",
+      "description": "Setiap emitor memunculkan partikelnya sendiri; pilih salah satu untuk mengaturnya di bawah.",
+      "add": "Tambahkan emitor",
+      "addHint": "Menambahkan emitor sederhana yang siap diputar: laju kemunculan, kerucut ke atas, pudaran, dan perender cakram",
+      "duplicate": "Duplikat emitor",
+      "duplicateHint": "Menambahkan salinan emitor yang dipilih, tepat setelahnya",
+      "remove": "Hapus emitor",
+      "removeHint": "Menghapus emitor yang dipilih beserta semua modulnya dari sistem",
+      "toggle": "Aktifkan atau nonaktifkan {{name}}",
+      "toggleHint": "Emitor yang dinonaktifkan tidak memunculkan apa pun dan tidak membebani apa pun, tanpa kehilangan pengaturannya",
+      "empty": "Tidak ada emitor: tambahkan satu dengan tombol +."
+    },
+    "emitter": {
+      "title": "Emitor terpilih",
+      "description": "Namanya, dan tombol yang mematikannya tanpa kehilangan pengaturannya.",
+      "name": "Nama",
+      "nameHint": "Nama yang ditampilkan di daftar, yang juga diberikan skrip ke burst untuk menargetkan emitor ini.",
+      "enabled": "Aktif",
+      "enabledHint": "Jika dinonaktifkan, emitor tidak menghasilkan apa pun dan tidak membebani apa pun: pengaturannya disembunyikan, tanpa hilang.",
+      "advanced": "Pengaturan lanjutan",
+      "advancedHint": "Jarang disentuh: jumlah partikel yang disimpan, keacakan efek, dan kapan efek digambar.",
+      "determinism": "Putar ulang identik",
+      "determinismHint": "Jika diaktifkan, efek diputar ulang secara identik setiap kali dan dari satu aktor ke aktor lain (determinisme). Jika dinonaktifkan, setiap pemutaran menarik versinya sendiri: dua api yang bersebelahan tidak lagi terlihat serupa.",
+      "seed": "Seed",
+      "seedHint": "Angka awal pengambilan acak: ubah untuk mendapatkan efek lain dengan pengaturan yang sama. Tanpa putar ulang identik, angka itu hanya memilih titik-titik zona kemunculan.",
+      "capacity": "Partikel maks.",
+      "capacityHint": "Jumlah partikel paling banyak yang dijaga tetap hidup oleh emitor (kapasitas): lewat dari itu, yang tertua diganti. Otomatis: {{capacity}}, berdasarkan laju kemunculan, masa hidup, dan semburan."
+    },
+    "parameters": {
+      "title": "Parameter pengguna",
+      "description": "Nilai yang diubah game tanpa menyentuh sistem: per aktor di Detail, lewat skrip dengan setParameter. Pengaturan modul membacanya setelah ditautkan.",
+      "add": "Tambah parameter",
+      "addHint": "Menambahkan parameter pengguna; lalu tautkan ke pengaturan modul dengan tombol tautan di barisnya",
+      "types": {
+        "float": "Angka",
+        "vector": "Vektor",
+        "color": "Warna"
+      },
+      "typeHints": {
+        "float": "Sebuah angka: laju, radius, masa hidup, kecepatan…",
+        "vector": "Tiga angka: arah kerucut, gaya. Baris tiga sumbu belum punya tombol tautan: tautan ini dipasang lewat aksi agen",
+        "color": "Sebuah warna: warna partikel saat kemunculan atau saat hilang"
+      },
+      "stems": {
+        "float": "Angka",
+        "vector": "Vektor",
+        "color": "Warna"
+      },
+      "name": "Nama",
+      "nameHint": "Nama yang diteruskan skrip ke setParameter dan yang ditampilkan tautan: huruf, digit, dan _, tanpa spasi. Diterapkan dengan Masuk atau saat meninggalkan kolom.",
+      "value": "Nilai",
+      "valueHint": "Nilai selama aktor maupun skrip tidak memberikan nilai lain.",
+      "remove": "Hapus parameter",
+      "removeHint": "Menghapus parameter; pengaturan yang membacanya kembali ke nilainya sendiri",
+      "empty": "Tidak ada parameter pengguna."
+    },
+    "stages": {
+      "emitterUpdate": "Emisi",
+      "particleSpawn": "Kemunculan partikel",
+      "particleUpdate": "Kehidupan partikel",
+      "render": "Perenderan"
+    },
+    "stageHints": {
+      "emitterUpdate": "Saat partikel muncul: loop emitor, laju kemunculannya, semburannya.",
+      "particleSpawn": "Yang diterima setiap partikel saat muncul: masa hidup, ukuran, warna, lokasi, dorongan awal.",
+      "particleUpdate": "Yang memengaruhi partikel selama hidupnya: gaya-gaya, pudarnya warnanya.",
+      "render": "Cara partikel digambar di layar."
+    },
+    "modules": {
+      "emitterState": "Loop emitor",
+      "spawnRate": "Laju kemunculan",
+      "spawnBurst": "Semburan",
+      "initializeParticle": "Pengaturan partikel",
+      "shapeLocation": "Area kemunculan",
+      "addVelocityInCone": "Peluncuran kerucut",
+      "gravityForce": "Gravitasi",
+      "accelerationForce": "Angin atau dorongan",
+      "colorOverLife": "Pudarnya warna",
+      "spriteRenderer": "Perenderan cakram"
+    },
+    "moduleHints": {
+      "emitterState": "Irama emitor (Emitter State): berulang tanpa henti, sejumlah kali, atau sekali. Loop mencakup laju kemunculan dan semburannya.",
+      "spawnRate": "Memunculkan partikel terus-menerus selama setiap loop (Spawn Rate): asap, api, hujan.",
+      "spawnBurst": "Memunculkan sejumlah partikel sekaligus pada suatu saat dalam setiap loop (Spawn Burst): ledakan, kilatan, tembakan.",
+      "initializeParticle": "Yang diterima setiap partikel saat kemunculannya (Initialize Particle): masa hidupnya, ukurannya, warnanya dan opasitasnya.",
+      "shapeLocation": "Menyebarkan kemunculan dalam kotak atau bola (Shape Location) alih-alih di satu titik. Mesin memunculkan satu kumpulan di satu tempat saja, sehingga emitor terbagi di antara titik-titik yang diambil dalam bentuk.",
+      "addVelocityInCone": "Memberi setiap partikel dorongan awalnya, ke arah yang diambil dalam kerucut (Add Velocity in Cone). Tanpa modul ini, partikel muncul tanpa gerak.",
+      "gravityForce": "Menarik semua partikel ke arah tetap, ke bawah pada awalnya (Gravity Force). Beberapa gaya dijumlahkan.",
+      "accelerationForce": "Mendorong semua partikel ke arah tetap (Acceleration Force): angin, api yang membubung. Beberapa gaya dijumlahkan.",
+      "colorOverLife": "Memindahkan warna dan opasitas dari nilai saat muncul ke nilai saat mati, dalam garis lurus (Color over Life). Tanpa modul ini, keduanya tidak berubah.",
+      "spriteRenderer": "Menggambar setiap partikel sebagai cakram yang menghadap kamera, dengan tepi yang dilembutkan (Sprite Renderer): mesin belum punya tekstur."
+    },
+    "module": {
+      "add": "Tambahkan modul",
+      "addHint": "Menambahkan ke tahap ini sebuah modul yang dapat dijalankan mesin",
+      "remove": "Hapus modul",
+      "removeHint": "Hapus modul ini dari tumpukan emitor",
+      "enabled": "Aktif",
+      "enabledHint": "Saat dinonaktifkan, modul tidak lagi berjalan: pengaturannya disembunyikan tanpa hilang."
+    },
+    "fields": {
+      "loop": "Pengulangan",
+      "loopCount": "Jumlah loop",
+      "loopDuration": "Durasi (s)",
+      "loopDelay": "Jeda (s)",
+      "rate": "Partikel/s",
+      "curve": "Laju bervariasi",
+      "curvePoints": "Kurva laju",
+      "time": "Waktu (s)",
+      "count": "Partikel",
+      "lifetime": "Masa hidup (s)",
+      "lifetimeMin": "Masa hidup min. (s)",
+      "lifetimeMax": "Masa hidup maks. (s)",
+      "size": "Radius dalam m",
+      "color": "Warna",
+      "opacity": "Opasitas",
+      "intensity": "Intensitas",
+      "shape": "Bentuk",
+      "boxSize": "Ukuran (m)",
+      "sphereRadius": "Radius dalam m",
+      "points": "Titik",
+      "direction": "Arah",
+      "angle": "Bukaan (°)",
+      "speed": "Kecepatan (m/s)",
+      "speedMin": "Kec. min. (m/s)",
+      "speedMax": "Kec. maks. (m/s)",
+      "gravity": "Gaya (m/s²)",
+      "acceleration": "Gaya (m/s²)",
+      "gradient": "Gradien",
+      "endColor": "Warna akhir",
+      "endOpacity": "Opasitas akhir",
+      "blend": "Campuran",
+      "softness": "Kelembutan (m)",
+      "pass": "Pass render"
+    },
+    "fieldHints": {
+      "loop": "Apa yang dilakukan emitor di akhir sebuah loop.",
+      "loopCount": "Jumlah loop yang dijalankan sebelum emitor berhenti.",
+      "loopDuration": "Panjang satu loop: laju kemunculan berjalan selama itu, kurvanya terbentang di dalamnya dan semburannya ditempatkan di sana.",
+      "loopDelay": "Jeda tanpa menghasilkan apa pun sebelum setiap loop, termasuk yang pertama: untuk menjarangkan semburan atau menunda efek.",
+      "rate": "Partikel yang muncul setiap detik selama loop; 0,5 berarti satu partikel setiap dua detik. Pada 0, tidak ada yang muncul dan kurvanya menjadi abu-abu.",
+      "curve": "Memvariasikan laju sepanjang loop: denyut, hembusan, awal yang lambat. Saat dimatikan, laju tetap konstan.",
+      "curvePoints": "Laju dikalikan kurva, dari awal hingga akhir loop: garis pada 1 membiarkannya apa adanya. Seret titik untuk memindahkannya, klik dua kali pada garis untuk menambah satu titik, pada titik untuk menghapusnya.",
+      "time": "Saat semburan meletus, dihitung dari awal loop. Jika ditempatkan melewati akhir loop, semburan tidak pernah meletus.",
+      "count": "Partikel yang muncul sekaligus. Pada 0, semburan tidak melakukan apa pun dan waktunya menjadi abu-abu.",
+      "lifetime": "Detik masa hidup sebuah partikel, diambil acak untuk masing-masing di antara dua nilai.",
+      "lifetimeMin": "Detik yang dijalani partikel paling singkat; masing-masing mengundi masanya antara min dan maks. Selisih membuat efeknya tidak terlalu mekanis.",
+      "lifetimeMax": "Detik yang dijalani partikel paling panjang. Masa hidup lebih lama berarti lebih banyak partikel di layar untuk laju yang sama.",
+      "size": "Jari-jari setiap partikel, yang tidak berubah selama hidupnya. Skala aktor mengalikannya.",
+      "color": "Warna saat muncul. Merah, hijau, atau biru yang bernilai 0 akan tetap begitu sepanjang hidup: di atas hitam, warna akhir tidak bisa berbuat apa-apa dan menjadi abu-abu.",
+      "opacity": "Dari 0, tak terlihat, hingga 1, penuh; pada Aditif, opasitasnya mengatur cahaya yang ditambahkan. Pada 0, tidak ada yang bisa memunculkannya dan yang menggambarnya menjadi abu-abu.",
+      "intensity": "Mengalikan warna sepanjang masa hidup: di atas 1, partikel berpendar dan bloom membuatnya bersinar. Gunakan 5 hingga 14 untuk api atau percikan. Pada 0, partikel menjadi hitam dan warnanya menjadi abu-abu.",
+      "shape": "Volume tempat titik-titik kemunculan diambil.",
+      "boxSize": "Dimensi kotak, pada sumbu aktor. Pada 0 di satu sumbu, kotak menjadi rata seperti bidang: hujan, lembaran.",
+      "sphereRadius": "Jari-jari bola tempat titik kemunculan diambil.",
+      "points": "Tempat partikel muncul, diambil dari benih: makin banyak, makin penuh bentuknya. Masing-masing adalah satu kumpulan mesin, sekitar 0,08 ms GPU di atas selusin.",
+      "direction": "Sumbu kerucut pada sumbu aktor: memutar aktor memutar pancarannya. Pada 0, 0, 0, arahnya ke atas.",
+      "angle": "Setengah sudut kerucut: 0 membuat pancaran lurus, 180 melempar ke segala arah, dan arahnya lalu menjadi abu-abu.",
+      "speed": "Meter per detik saat peluncuran, diambil secara acak untuk setiap partikel di antara dua nilai.",
+      "speedMin": "Kecepatan peluncuran paling lambat; setiap partikel mengambil kecepatannya sendiri di antara min dan maks. Pada 0 di kedua sisi, partikel diam di tempat dan kerucutnya menjadi abu-abu.",
+      "speedMax": "Kecepatan peluncuran paling cepat. Skala aktor mengalikannya.",
+      "gravity": "Vektor percepatan, pada sumbu dunia: memutar aktor tidak memutarnya. -9,81 pada Y adalah gravitasi Bumi; lebih kecil, jatuh perlahan.",
+      "acceleration": "Vektor percepatan, pada sumbu dunia: angin pada X atau Z, nyala api yang naik pada Y. Vektor ini ditambahkan ke gaya lain.",
+      "gradient": "Yang dimainkan pemudaran, dari kemunculan (kiri) ke kematian (kanan), dalam garis lurus: hanya dibaca, tidak diatur. Mesin hanya memiliki dua titik henti ini.",
+      "endColor": "Warna yang dicapai saat mati. Mesin mengalikan warna saat kemunculan: merah, hijau, atau biru yang tidak dimilikinya tidak dapat muncul.",
+      "endOpacity": "Opasitas yang dicapai saat mati: 0 agar partikel memudar alih-alih hilang sekaligus, lebih tinggi daripada saat kemunculan agar muncul dengan pemudaran.",
+      "blend": "Cara partikel bercampur dengan yang ada di belakangnya (blend).",
+      "softness": "Jarak saat partikel memudar ketika menyentuh permukaan di belakangnya, agar tidak terpotong tajam. Besar untuk asap tebal, kecil untuk percikan api.",
+      "pass": "Momen dalam frame saat partikel digambar (translucency pass), yang menentukan blur mana yang menyentuhnya. Ini paling terlihat dengan kedalaman bidang atau blur gerak."
+    },
+    "loops": {
+      "infinite": "Tanpa akhir",
+      "infiniteHint": "Tanpa akhir: efek mengulang selama diputar.",
+      "multiple": "Beberapa kali",
+      "multipleHint": "Beberapa kali: berhenti setelah jumlah putaran yang diberikan tepat di bawah.",
+      "once": "Sekali",
+      "onceHint": "Sekali: berhenti setelah putaran pertama, untuk ledakan atau benturan."
+    },
+    "blends": {
+      "additive": "Aditif (cahaya)",
+      "additiveHint": "Aditif: cahaya partikel ditambahkan ke gambar, yang hanya bisa dicerahkan, dalam urutan apa pun. Untuk api, percikan api, sihir.",
+      "premultiplied": "Menutupi (materi)",
+      "premultipliedHint": "Menutupi (premultiplied): partikel menutupi apa yang ada di belakangnya. Untuk asap dan debu."
+    },
+    "passes": {
+      "afterDepthOfField": "Sesudah kedalaman bidang",
+      "afterDepthOfFieldHint": "Sesudah kedalaman bidang: tidak ada blur fokus yang menyentuhnya.",
+      "beforeDepthOfField": "Sebelum kedalaman bidang",
+      "beforeDepthOfFieldHint": "Sebelum kedalaman bidang: ikut kabur bersama adegan saat di luar fokus.",
+      "afterMotionBlur": "Setelah blur gerak",
+      "afterMotionBlurHint": "Setelah blur gerak: ditempelkan pada gambar akhir, anti-aliasing temporal maupun blur gerak tidak mengaburkannya."
+    },
+    "shapes": {
+      "box": "Kotak",
+      "boxHint": "Kotak: volume persegi panjang, atau bidang jika salah satu ukuran bernilai 0.",
+      "sphere": "Bola",
+      "sphereHint": "Bola: bola pejal."
+    },
+    "needs": {
+      "blackAdditive": "Cahaya hitam tidak menambahkan apa pun: pilih dulu “Warna” lain, atau campuran Menutupi.",
+      "blackBirth": "Hitam tetap hitam: pilih dulu “Warna” lain di Pengaturan partikel.",
+      "steadyLoop": "Tanpa akhir dan dengan laju konstan, panjang satu putaran tidak terlihat: ubah dulu “Pengulangan”, atau tambahkan jeda, semburan, atau laju variabel.",
+      "unlinked": "Tautkan dulu ke pengaturan modul yang aktif: tombol tautan di ujung barisnya.",
+      "unlinkedHere": "Buka dulu sistemnya dan tautkan parameter ini ke pengaturan modul yang aktif."
+    },
+    "link": {
+      "label": "Tautkan ke parameter",
+      "hint": "Membuat pengaturan ini membaca parameter pengguna alih-alih nilainya, agar game dapat mengubahnya",
+      "toHint": "Pengaturan ini akan membaca {{name}}, yang diubah oleh aktor atau skrip",
+      "none": "Tanpa tautan",
+      "noneHint": "Pengaturan ini kembali ke nilainya sendiri",
+      "linked": "Dibaca dari {{name}}"
+    },
+    "actor": {
+      "title": "Efek partikel",
+      "description": "Sistem partikel yang dimainkan aktor, di tempat ia berdiri.",
+      "system": "Sistem",
+      "systemHint": "Sistem partikel yang dimainkan aktor, dipilih dari yang ada di proyek; Anda juga dapat menyeret file .particles.json ke sini. Pada Tidak ada, tidak ada yang diputar dan Mulai otomatis menjadi abu-abu.",
+      "none": "Tidak ada",
+      "missing": "{{name}} (tidak ditemukan)",
+      "open": "Buka sistem",
+      "openHint": "Membuka sistem partikel di editornya, beserta pratinjaunya",
+      "autoActivate": "Mulai otomatis",
+      "autoActivateHint": "Saat aktif, efek diputar sejak awal game dan di viewport. Saat nonaktif, efek menunggu skrip atau sekuens untuk mengaktifkannya.",
+      "noParameters": "Sistem ini tidak memiliki parameter pengguna.",
+      "parameterHint": "Nilai {{name}} untuk aktor ini saja; jika direset, kembali ke nilai sistem."
+    }
+  }
+}

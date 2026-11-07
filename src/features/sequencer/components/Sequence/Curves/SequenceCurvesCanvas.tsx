@@ -1,0 +1,183 @@
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
+import { snapToFrame } from '@shared/domain/time'
+import type { Size } from '@/engines/core/geometry'
+import { keyRef } from '@/engines/timeline/sequenceBandRows'
+import {
+  channelRanges,
+  hitCurves,
+  paintCurves,
+  slopeOfHandle,
+  valueOfY,
+  type CurveKeyRef,
+  type ValueRange,
+} from '@/engines/timeline/sequenceCurvePainter'
+import { visibleRange, xToTime, type Viewport } from '@/engines/timeline/timelineGeometry'
+import { clampScale, sameViewport } from '@/engines/timeline/viewport'
+import { useTimelineWheel } from '@/hooks/useTimelineWheel'
+import type { Sequence, SequenceTrack } from '@/model/sequence'
+import { trackById } from '@/model/sequenceEdits'
+import { patchSequencerView, sequencerViewOf, useSequencerView } from '@/stores/sequencer'
+import { scrubTo, seekTo } from '../../../sequencePlayback'
+import { pointIn } from '../sequenceCanvasInteractions'
+import { SequenceLayers } from '../SequenceLayers'
+import { useSequenceLayers } from '../useSequenceLayers'
+import { commitCurveGrab, curveDragged, type CurveGrab } from './sequenceCurvesInteractions'
+
+const keyOf = (track: SequenceTrack | null, ref: CurveKeyRef) =>
+  track?.channels[ref.channel]?.keys.find(key => key.time === ref.time)
+
+/**
+ * One track's channels as the curves the game plays — the Curve Editor. A key square
+ * dragged moves in value and in time; a handle of the picked key sets its slope (an auto key
+ * becomes a user one, a broken one keeps its other side). One release, one undo step.
+ */
+export function SequenceCurvesCanvas({
+  path,
+  sequence,
+  trackId,
+}: {
+  path: string
+  sequence: Sequence
+  trackId: string
+}) {
+  const grab = useRef<CurveGrab | null>(null)
+  const held = useRef<ValueRange[] | null>(null)
+  const size = useRef<Size>({ width: 0, height: 0 })
+  /** Whether the drag under way has moved what its release commits. */
+  const dragged = useRef(false)
+  const [draft, setDraft] = useState<Sequence | null>(null)
+  const [picked, setPicked] = useState<CurveKeyRef | null>(null)
+  const viewport = useSequencerView(path, view => view.viewport)
+  const normalized = useSequencerView(path, view => view.normalized)
+  const committed = trackById(sequence, trackId)?.track ?? null
+  const shown = trackById(draft ?? sequence, trackId)?.track ?? null
+  const latest = useRef({ shown, viewport, fps: sequence.fps, picked })
+
+  const rangesOf = useCallback(
+    (track: SequenceTrack | null, viewport: Viewport) => {
+      const [from, to] = visibleRange(viewport, size.current.width)
+      return track ? channelRanges(track, from, to, sequencerViewOf(path).normalized) : []
+    },
+    [path],
+  )
+
+  const paintCurvesOn = useCallback(
+    (context: CanvasRenderingContext2D, box: Size) => {
+      size.current = box
+      const current = latest.current
+      if (!current.shown) return
+      const moving = grab.current?.kind === 'key' ? grab.current : null
+      paintCurves(
+        context,
+        {
+          track: current.shown,
+          viewport: current.viewport,
+          fps: current.fps,
+          ranges: held.current ?? rangesOf(current.shown, current.viewport),
+          picked: moving ? { channel: moving.ref.channel, time: moving.at } : current.picked,
+        },
+        box,
+      )
+    },
+    [rangesOf],
+  )
+  const { under, head, frame, paint } = useSequenceLayers(path, paintCurvesOn)
+
+  useEffect(() => {
+    latest.current = { shown, viewport, fps: sequence.fps, picked }
+  })
+  // What the curves draw changed; a head moving alone paints its own layer.
+  useEffect(paint, [shown, viewport, normalized, picked, sequence.fps, paint])
+  useTimelineWheel(
+    under,
+    () => sequencerViewOf(path).viewport,
+    next => {
+      const kept = { ...next, scale: clampScale(next.scale) }
+      if (!sameViewport(kept, sequencerViewOf(path).viewport))
+        patchSequencerView(path, { viewport: kept })
+    },
+    { rows: false },
+  )
+
+  const onDown = (event: PointerEvent<HTMLCanvasElement>) => {
+    if (!committed) return
+    const ranges = rangesOf(committed, viewport)
+    const track = committed
+    const hit = hitCurves({ track, viewport, ranges, picked }, size.current, pointIn(event))
+    if (!hit) return setPicked(null)
+    event.currentTarget.setPointerCapture(event.pointerId)
+    dragged.current = false
+    if (hit.kind === 'ruler') {
+      grab.current = { kind: 'scrub' }
+      scrubTo(path, hit.time)
+      return
+    }
+    // The scale holds still under a drag: a view refitting to the key it moves runs away from it.
+    held.current = ranges
+    const ref = { channel: hit.channel, time: hit.time }
+    const key = keyOf(track, ref)
+    if (!key) return
+    if (hit.kind === 'handle') {
+      grab.current = { kind: 'handle', ref, side: hit.side, slope: key[hit.side] }
+      return
+    }
+    setPicked(ref)
+    grab.current = { kind: 'key', ref, at: hit.time, value: key.value }
+    patchSequencerView(path, { selected: [keyRef(trackId, hit.time)] })
+  }
+
+  const onMove = (event: PointerEvent<HTMLCanvasElement>) => {
+    const current = grab.current
+    if (!current || event.buttons === 0 || !committed) return
+    const point = pointIn(event)
+    if (current.kind === 'scrub')
+      return frame.current.schedule(xToTime(point.x, viewport), time => seekTo(path, time))
+    const range = held.current?.[current.ref.channel]
+    const key = keyOf(committed, current.ref)
+    if (!range || !key) return
+    const next: CurveGrab =
+      current.kind === 'handle'
+        ? {
+            ...current,
+            slope: slopeOfHandle(key, point, current.side, range, viewport, size.current),
+          }
+        : {
+            ...current,
+            at: snapToFrame(Math.max(0, xToTime(point.x, viewport)), sequence.fps),
+            value: valueOfY(point.y, range, size.current),
+          }
+    grab.current = next
+    dragged.current = true
+    frame.current.schedule(next, moved => setDraft(curveDragged(sequence, trackId, moved)))
+  }
+
+  const commit = async (current: CurveGrab) => {
+    const moved = await commitCurveGrab(path, trackId, current)
+    if (moved) setPicked(moved)
+  }
+
+  const onUp = (event: PointerEvent<HTMLCanvasElement>) => {
+    const current = grab.current
+    grab.current = null
+    held.current = null
+    if (event.currentTarget.hasPointerCapture(event.pointerId))
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    // A scrub keeps the head it ended on; a draft still waiting for its frame would outlive the drag.
+    if (current?.kind === 'scrub') return frame.current.flush()
+    frame.current.cancel()
+    setDraft(null)
+    if (current && dragged.current) void commit(current)
+  }
+
+  return (
+    <SequenceLayers
+      under={under}
+      head={head}
+      data-testid="sequence-curves"
+      onPointerDown={onDown}
+      onPointerMove={onMove}
+      onPointerUp={onUp}
+      onPointerCancel={onUp}
+    />
+  )
+}

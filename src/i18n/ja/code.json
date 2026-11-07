@@ -1,0 +1,54 @@
+{
+  "code": {
+    "unavailable": "エディターを読み込めませんでした。",
+    "noProblems": "問題なし",
+    "openProblem": "この行で開く",
+    "at": "{{line, number}}行、{{column, number}}列",
+    "inputMap": {
+      "overwrite": "「{{winner}}」と「{{loser}}」のマップは、どちらもアクション {{action}} を宣言しています。「{{winner}}」が優先されます（{{reason}}）。",
+      "overwriteBuiltIn": "「{{map}}」マップと組み込みマップ「{{builtIn}}」は、どちらもアクション {{action}} を宣言しています。「{{winner}}」が優先されます（{{reason}}）。",
+      "higher": "優先度が高い",
+      "later": "優先度が同じ、プロジェクトの順序",
+      "builtInLast": "優先度が同じ、組み込みマップはプロジェクトのマップの後に来る",
+      "open": "「{{name}}」を入力マップエディターで開く"
+    },
+    "playerStart": {
+      "overNothing": "「{{name}}」は何もない場所の上にあります：このプレイヤースタートの真下に物理ボディがないため、キャラクターは落下高さまで落下してから再出現します。",
+      "fix": "足元の床に物理ボディを与えてください（詳細 › 物理 › シミュレーション：固定）。クリックすると「{{name}}」が選択されます。"
+    },
+    "mapCheck": {
+      "missingFile": "「{{name}}」は {{path}} を参照していますが、それはもうプロジェクトにありません。そこから受け取るはずのものが、ゲーム内で欠けます。",
+      "missingFileFix": "そのパスにファイルを戻すか、詳細パネルで別のファイルを選んでください。",
+      "materialFile": "「{{name}}」のマテリアル {{material}} は {{path}} を参照していますが、それはもうプロジェクトにありません。",
+      "materialFileFix": "マテリアルを開いて別の画像を選ぶか、そのパスにファイルを戻してください。",
+      "modelEmpty": "モデル「{{name}}」にはソースがないため、何も描画しません。",
+      "modelNotManifest": "「{{name}}」のソース {{path}} はコンパイル済みモデルではないため、何も描画しません。",
+      "modelFix": "モデルアクターがコンパイル済みモデルのマニフェストを参照しています。コンテンツブラウザーからモデルを配置するか、このアクターを削除してください。",
+      "noSound": "アンビエント サウンド「{{name}}」は何も再生しません。音声が割り当てられていません。",
+      "noSoundFix": "詳細パネルで音声を選んでください。",
+      "noEffect": "「{{name}}」のパーティクル エフェクトは何も再生しません。パーティクル システムが割り当てられていません。",
+      "noEffectFix": "詳細で、パーティクル システムを選択してください。",
+      "startsOverlap": "プレイヤースタート「{{name}}」と「{{other}}」が重なっています。どちらかは置き忘れた複製と思われ、ゲームは一方からしか始まりません。",
+      "startsOverlapFix": "離して配置するか、余分な方を削除してください。",
+      "firstBody": "1つ目のボディ",
+      "secondBody": "2つ目のボディ",
+      "constraintNone": "物理コンストレイント「{{name}}」には{{which}}がないため、何も拘束しません。",
+      "constraintMissing": "物理コンストレイント「{{name}}」の{{which}}はもうシーンにないため、何も拘束しません。",
+      "constraintNoPhysics": "物理コンストレイント「{{name}}」の{{which}}「{{body}}」は物理シミュレーションされていないため、ジョイントで拘束できません。",
+      "constraintFix": "詳細 › コンストレイントで、物理を持つメッシュを選ぶか、ボディに物理を付与してください。",
+      "sceneFile": "シーンが参照している{{path}}は、もうプロジェクトにありません（{{place}}）。",
+      "sceneFileFix": "クリックすると{{place}}が開き、このパスを変更できます。",
+      "select": "クリックすると「{{name}}」が選択されます。",
+      "selectBoth": "クリックすると両方が選択されます。"
+    },
+    "languages": {
+      "typescript": "TypeScript",
+      "javascript": "JavaScript",
+      "json": "JSON",
+      "markdown": "Markdown",
+      "css": "CSS",
+      "html": "HTML",
+      "plaintext": "プレーンテキスト"
+    }
+  }
+}

@@ -1,0 +1,123 @@
+import { LIGHTS, SHAPES, type ActorKind, type LightType, type Shape } from '@/model/level'
+import { KIND_ICONS, LIGHT_ICONS, SHAPE_ICONS } from '@/features/outliner/actorIcons'
+import { readRecents, rememberRecent } from '@/helpers/recents'
+
+/** What Place Actors offers, by category. */
+export type PlaceItem = {
+  key: string
+  /** i18n keys. */
+  label: string
+  description: string
+  icon: string
+  input: { kind: ActorKind; shape?: Shape; light?: LightType }
+}
+
+/** One choice of the bar's Category list: its id, and the i18n key of its name. */
+type PlaceCategory = { id: string; label: string }
+
+/**
+ * AI Desktop Studio's own sentence where it holds for the editor's shape (`meshes.<shape>Hint`);
+ * the sphere and the plane are not drawn as the studio draws them, and it has no cone.
+ */
+const SHAPE_DESCRIPTIONS: Record<Shape, string> = {
+  box: 'meshes.boxHint',
+  sphere: 'place.descriptions.sphere',
+  cylinder: 'meshes.cylinderHint',
+  cone: 'place.descriptions.cone',
+  torus: 'meshes.torusHint',
+  plane: 'place.descriptions.plane',
+  capsule: 'meshes.capsuleHint',
+}
+
+const shape = (id: Shape): PlaceItem => ({
+  key: `mesh:${id}`,
+  label: `details.shapes.${id}`,
+  description: SHAPE_DESCRIPTIONS[id],
+  icon: SHAPE_ICONS[id],
+  input: { kind: 'mesh', shape: id },
+})
+
+const light = (id: LightType): PlaceItem => ({
+  key: `light:${id}`,
+  label: `details.lights.${id}`,
+  description: `lights.${id}Hint`,
+  icon: LIGHT_ICONS[id],
+  input: { kind: 'light', light: id },
+})
+
+const actor = (kind: ActorKind): PlaceItem => ({
+  key: kind,
+  label: `details.kinds.${kind}`,
+  description: `place.descriptions.${kind}`,
+  icon: KIND_ICONS[kind],
+  input: { kind },
+})
+
+export const SHAPE_ITEMS = SHAPES.map(shape)
+export const LIGHT_ITEMS = LIGHTS.map(light)
+const PLAYER_START = actor('playerStart')
+const TRIGGER = actor('trigger')
+const CAMERA = actor('camera')
+const GROUP = actor('group')
+const CONSTRAINT = actor('constraint')
+const PARTICLE_EFFECT = actor('particleEffect')
+const AMBIENT_SOUND = actor('ambientSound')
+const AUDIO_VOLUME = actor('audioVolume')
+
+export const ALL_ITEMS: PlaceItem[] = [
+  GROUP,
+  PLAYER_START,
+  TRIGGER,
+  CAMERA,
+  CONSTRAINT,
+  PARTICLE_EFFECT,
+  AMBIENT_SOUND,
+  AUDIO_VOLUME,
+  ...SHAPE_ITEMS,
+  ...LIGHT_ITEMS,
+]
+
+const category = (id: string): PlaceCategory => ({ id, label: `place.categories.${id}` })
+
+/** The sections of the panel, in their order; the recents are `CategoryPanel`'s own. */
+export const CATEGORIES: PlaceCategory[] = [
+  category('basic'),
+  category('lights'),
+  category('shapes'),
+  category('volumes'),
+  // Visual Effects, where a Particle Effect actor is placed from.
+  category('effects'),
+  // Where the Ambient Sound and the Audio Volume are found together.
+  category('audio'),
+]
+
+export const ITEMS_BY_CATEGORY: Record<string, PlaceItem[]> = {
+  basic: [
+    GROUP,
+    PLAYER_START,
+    CAMERA,
+    TRIGGER,
+    shape('box'),
+    shape('sphere'),
+    light('point'),
+    light('directional'),
+  ],
+  lights: LIGHT_ITEMS,
+  shapes: SHAPE_ITEMS,
+  volumes: [TRIGGER, CONSTRAINT, AUDIO_VOLUME],
+  effects: [PARTICLE_EFFECT],
+  audio: [AMBIENT_SOUND, AUDIO_VOLUME],
+}
+
+/** The MIME type a Place Actors item is dragged with; the viewport places it where it lands. */
+export const PLACE_MIME = 'application/x-t3d-place'
+
+const RECENT_KEY = 't3d-editor.recentlyPlaced'
+
+export function recentItems(): PlaceItem[] {
+  return readRecents(RECENT_KEY).flatMap(key => ALL_ITEMS.filter(item => item.key === key))
+}
+
+export function rememberPlaced(item: PlaceItem): void {
+  rememberRecent(RECENT_KEY, item.key)
+}

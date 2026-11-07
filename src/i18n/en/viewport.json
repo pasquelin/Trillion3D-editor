@@ -1,0 +1,529 @@
+{
+  "viewport": {
+    "starting": "Starting the engine…",
+    "calibrating": "First visit: the engine measures the GPU (a few seconds, once)",
+    "noWebgpu": "This browser has no WebGPU. Open the editor in a recent Chrome, Edge or Safari.",
+    "failed": "The engine could not start in this view: the Output Log says why.",
+    "mode": "Editor mode: select and move actors, or sculpt and paint the landscape",
+    "editorModes": {
+      "select": "Selection Mode",
+      "landscape": "Landscape",
+      "foliage": "Foliage"
+    },
+    "editorModeHints": {
+      "select": "Pick and move the actors of the scene",
+      "landscape": "Sculpt and paint the landscape with a brush",
+      "foliage": "Paint, erase and pick foliage with a brush"
+    },
+    "modeName": "Editor mode",
+    "bookmarkNone": "No bookmark under this digit in this scene: set one first."
+  },
+  "sceneTools": {
+    "select": "Select",
+    "selectHint": "Pick an object without arming a handle",
+    "translate": "Move",
+    "translateHint": "Move the selected object along the axes",
+    "rotate": "Rotate",
+    "rotateHint": "Rotate the selected object",
+    "scale": "Scale",
+    "scaleHint": "Change the selected object’s scale",
+    "frame": "Frame selection",
+    "frameHint": "Recentre the camera on the selected object",
+    "isolateHint": "Leaves only what is chosen on screen",
+    "hideHint": "Takes the selection out of the view without touching the document",
+    "showAllHint": "Undoes the hiding and the isolation. What the document declares hidden stays hidden",
+    "duplicateHint": "Puts a copy of the selection in the same place",
+    "groupHint": "Files the selection under one group",
+    "deleteHint": "Takes what is selected out of the scene",
+    "quadHint": "Splits the viewport into four views",
+    "snap": "All snaps",
+    "snapHint": "Turns the snaps on or off at once. The bar above sets them one by one",
+    "space": "Local frame",
+    "spaceHint": "Line the handles up with the object’s own orientation; when it is off, they follow the world axes",
+    "display": "Display mode",
+    "displayHint": "Draw the surfaces, their edges, or both",
+    "navigate": "Navigate",
+    "navigateHint": "Fly through the scene on the keyboard, the mouse holding the view",
+    "negate": "Negate",
+    "negateHint": "Mark the selected shapes as tools to cut out",
+    "carve": "Carve",
+    "carveHint": "Cut the smaller shapes out of the biggest one",
+    "weld": "Join",
+    "weldHint": "Merge the selected shapes into a single solid",
+    "intersect": "Keep overlap",
+    "intersectHint": "Keep only the part the selected shapes share",
+    "separate": "Separate",
+    "separateHint": "Restore the shapes a solid was made of",
+    "addMesh": "Add a mesh",
+    "addMeshHint": "Drop a primitive into the scene",
+    "addLight": "Add a light",
+    "addLightHint": "Drop a light source into the scene",
+    "addFigure": "Add a figure",
+    "addFigureHint": "Lay down a silhouette in volume, each part editable afterwards like any mesh",
+    "addObject": "Add an object",
+    "addObjectHint": "Puts a player start, a camera, a trigger or a group into the scene",
+    "landscapeSelectHint": "Puts the tool in hand down: a click picks, a drag no longer touches the terrain",
+    "raiseHint": "Raises the relief under the brush; with Shift, it digs it",
+    "newLandscape": "New landscape",
+    "newLandscapeHint": "Prepares a terrain: the Landscape panel shows its size and resolution before it is laid",
+    "importHeightmap": "Import a height map",
+    "importHeightmapHint": "Makes a terrain from a relief picture: the Landscape panel shows the file to choose",
+    "generateReliefHint": "Shows in the Landscape panel the noise that will replace the base relief, with the edits kept on top",
+    "scatter": "Scatter",
+    "scatterHint": "Paints where the scatter layer grows its props: wherever the brush passes, it lays some",
+    "landscapeAddHint": "Lays a terrain, an edit layer, a scatter or a paint layer in the scene",
+    "landscapeRemoveHint": "Takes the chosen layer, or another layer of the landscape, out of the scene",
+    "needsTerrain": "Unavailable until the scene has a terrain: make one with New landscape, or Add ▸ Terrain.",
+    "needsScatter": "Unavailable until the scene has a scatter: add one with Add ▸ Scatter.",
+    "leaveIsolation": "Restore the view",
+    "leaveIsolationHint": "Puts back everything taken out of the view, hiding and isolation alike"
+  },
+  "snapBar": {
+    "speed": "Camera speed",
+    "speedHint": "How fast the camera flies. The menu offers rungs and a free run between them; in flight, the wheel does the same.",
+    "speedValue": "{{value}} m/s",
+    "title": "Snapping and camera speed",
+    "surface": "Surface snap",
+    "surfaceHint": "Lays what you drag on the first surface below it. The submenu sets how it lands and how far above.",
+    "surfaceSettings": "Surface snap settings",
+    "surfaceAligned": "Aligned",
+    "surfaceFlat": "Upright",
+    "translate": "Grid snap",
+    "translateSteps": "Grid step",
+    "translateHint": "Advances a move in even steps. The submenu picks the step.",
+    "rotate": "Angle snap",
+    "rotateSteps": "Angle step",
+    "rotateHint": "Turns in even steps. The submenu picks the angle, as an increment or as a division of a full turn.",
+    "rotateDivisions": "Divisions of a full turn",
+    "scale": "Scale snap",
+    "scaleSteps": "Scale step",
+    "scaleHint": "Changes the scale in even steps. The submenu picks the ratio.",
+    "lengthValue": "{{value}} {{unit}}",
+    "angleValue": "{{value}}°",
+    "ratioValue": "×{{value}}",
+    "unitM": "m",
+    "surfaceAlign": "Align",
+    "surfaceOffset": "Offset",
+    "lens": "Lens",
+    "lensHint": "Sets the lens of the view’s camera: its field of view and the distance under which nothing is drawn. Nothing is saved in the scene.",
+    "lensSettings": "Lens settings",
+    "lensFov": "Field of view",
+    "lensFovHint": "The angle the view takes in, top to bottom, in degrees. Wider shows more of the scene and bends the edges; narrower frames like a long lens.",
+    "lensNear": "Near plane",
+    "lensNearHint": "In metres, what is closer to the camera is not drawn. Lower it to work on a small object up close; raise it if far faces flicker.",
+    "needs": {
+      "stopGame": "Stop the game first.",
+      "perspective": "Switch to perspective first (Window › Projection).",
+      "moveTool": "Choose the Move tool first.",
+      "handleTool": "Choose Move, Rotate or Scale first.",
+      "surfaceSnap": "Turn on the surface snap first."
+    }
+  },
+  "sceneNavigation": {
+    "move": "move",
+    "altitude": "up, down",
+    "boost": "faster",
+    "leave": "Esc to leave",
+    "speed": "{{value}} m/s",
+    "active": "Navigation active.",
+    "inactive": "Navigation off."
+  },
+  "sceneDisplay": {
+    "shaded": "Shaded",
+    "wireframe": "Wireframe",
+    "both": "Shaded and wireframe",
+    "shadedHint": "Surfaces painted by their material, edges left out",
+    "wireframeHint": "The edges alone — which is what shows how dense the mesh is",
+    "bothHint": "Surfaces painted, with the edges drawn over them",
+    "solid": "Solid",
+    "solidHint": "Plain clay on every surface: the shape, without the materials",
+    "material": "Material preview",
+    "materialHint": "The materials under the studio light alone, with the scene’s own lights out",
+    "studio": "Studio",
+    "studioHint": "A neutral, constant light: the model stays readable even in a scene with none",
+    "matcap": "Matcap",
+    "matcapHint": "Lighting captured on a sphere: it is the relief that reads, not the colour",
+    "density": "Density",
+    "densityHint": "Green to red by triangles per unit of surface: what is red is what to optimise",
+    "ghost": "Translucent",
+    "ghostHint": "Surfaces barely there, so the joints inside can be seen",
+    "skeleton": "Skeleton only",
+    "skeletonHint": "No surface at all: the bones are all that is left, to be put right without guessing",
+    "skeletonGap": "Not drawn yet: Trillion3D has no helper that shows the bones of a skeleton"
+  },
+  "engineViews": {
+    "title": "Engine views",
+    "hint": "The engine’s own debug views: lighting, shadows, virtualized geometry…",
+    "groups": {
+      "render": "Render",
+      "geometry": "Geometry",
+      "materials": "Materials",
+      "temporal": "Temporal AA",
+      "lighting": "Lighting",
+      "surfaceCache": "Surface cache",
+      "hair": "Hair",
+      "volumes": "Volumes",
+      "sampledLights": "Sampled lights",
+      "shadowMaps": "Shadow maps",
+      "probes": "Probes"
+    },
+    "modes": {
+      "beauty": {
+        "label": "Lit",
+        "hint": "The normal image, with the glTF materials"
+      },
+      "xray": {
+        "label": "X-ray",
+        "hint": "The edges of every submitted triangle, opaque and transparent, added with no depth test: what culling dropped is absent, what it kept shows even behind a wall"
+      },
+      "triangles": {
+        "label": "Triangles",
+        "hint": "One unique flat colour per submitted triangle"
+      },
+      "clusters": {
+        "label": "Clusters",
+        "hint": "One colour per stable primitive/page ID"
+      },
+      "lod": {
+        "label": "LOD",
+        "hint": "The DAG level each drawn cluster was selected at this frame: level 0 is full detail, voxels by their level"
+      },
+      "hlod": {
+        "label": "HLOD",
+        "hint": "White: object within the main loading range; blue: HLOD 0 (the object's own instanced meshes, out to HLOD 0's range); yellow onwards: the world DAG's merged levels"
+      },
+      "voxels": {
+        "label": "Voxels",
+        "hint": "Pixels drawn as voxels in their level's colour (an object's far levels, a voxel HLOD cell), triangles in grey by their brightness"
+      },
+      "screen-error": {
+        "label": "Screen error",
+        "hint": "Per-cluster screen error projected at each pixel's depth, against the cut's threshold"
+      },
+      "materials": {
+        "label": "Material classes",
+        "hint": "One colour per material class: the class pass that resolved the pixel"
+      },
+      "visibility": {
+        "label": "Visibility",
+        "hint": "Selected visible pages; rejected hierarchy nodes are counted, not drawn"
+      },
+      "texture-mip": {
+        "label": "Texture mips",
+        "hint": "Not available: texture mip residency is not instrumented"
+      },
+      "overdraw": {
+        "label": "Overdraw",
+        "hint": "Not available: there is no fragment counter"
+      },
+      "frame-difference": {
+        "label": "Frame difference",
+        "hint": "The displayed image against the previous one, their luminance difference amplified eight times: still pixels black, any change from one image to the next lit"
+      },
+      "reflections": {
+        "label": "Reflections",
+        "hint": "The reflection term the lighting adds, alone — the screen trace and the probes behind it — black where nothing is reflected"
+      },
+      "shadows": {
+        "label": "Shadows",
+        "hint": "Visibility of the shadowed lights at each surface, weighted by their energy, raw grey: white in full light, black in full shadow, no material colour"
+      },
+      "lighting": {
+        "label": "Lighting only",
+        "hint": "All the lighting — declared lights, reflection, bounce and environment — on a white surface, with no material colour and no emission"
+      },
+      "indirect-diffuse": {
+        "label": "Indirect diffuse",
+        "hint": "Indirect light only — probe bounce, environment, sky light, ambient cubemap — on a 0.18 grey diffuse surface, black elsewhere; needs indirect light"
+      },
+      "no-temporal-aa": {
+        "label": "No temporal AA",
+        "hint": "The lit image with temporal accumulation bypassed: the frame's raw image"
+      },
+      "taa-input": {
+        "label": "TAA input",
+        "hint": "The image the temporal resolve receives, jitter on and nothing accumulated: each display pixel shows the render pixel it falls in"
+      },
+      "taa-rejection": {
+        "label": "History rejection",
+        "hint": "The shading rejection the history update applies at each pixel, raw grey: white where history is kept, black where rejected, off-screen black"
+      },
+      "taa-validity": {
+        "label": "History validity",
+        "hint": "The history validity of each pixel after the update, raw grey: white a full history, black one that restarts"
+      },
+      "taa-flicker": {
+        "label": "Flicker",
+        "hint": "The flicker measure per pixel, raw: red its error amplified eight times, green its flicker count against the maximum, blue the transparents' coverage that discounts it"
+      },
+      "taa-shading": {
+        "label": "Shading rejection",
+        "hint": "Shading rejection per pixel, raw, white where history is kept: red without the flicker error's widening, green with it, blue spread over 3×3 — the factor the update applies"
+      },
+      "taa-reprojection": {
+        "label": "Reprojection",
+        "hint": "Reprojection restarts per pixel, raw: red disoccluded by parallax, green hole-filled with the occluder's motion, blue off the previous screen"
+      },
+      "taa-motion": {
+        "label": "Motion",
+        "hint": "The motion the temporal analysis sees per pixel, raw: red how far it moves for the flicker measure, green a pixel animation, blue a reprojection edge, white where motion is flat"
+      },
+      "taa-thin": {
+        "label": "Thin geometry",
+        "hint": "Thin geometry detection per pixel, raw: red the relaxation weight of its history clamp, green a cluster hole region, blue the coverage history"
+      },
+      "taa-material-history": {
+        "label": "Material responsiveness",
+        "hint": "The responsiveness each pixel takes from its material (opaque or transparent), raw: black none, one-third grey a pixel animation, white a pixel animation whose history restarts"
+      },
+      "surface-cache-albedo": {
+        "label": "Albedo",
+        "hint": "The whole mesh card atlas, its albedo layer as stored, black where nothing was captured; needs a card raster plugged in to show a capture"
+      },
+      "surface-cache-normal": {
+        "label": "Normals",
+        "hint": "The whole atlas, each texel's normal in its card's frame (x and y, z recovered), black where no surface was captured"
+      },
+      "surface-cache-depth": {
+        "label": "Depth",
+        "hint": "The whole atlas, each texel's depth in its card's box as grey (white the inner face), magenta where no surface was captured"
+      },
+      "surface-cache-cards": {
+        "label": "Cards",
+        "hint": "The whole atlas, one colour per card, black where no atlas page is held"
+      },
+      "surface-cache-fill": {
+        "label": "Atlas fill",
+        "hint": "The whole atlas: green where a texel belongs to a card's coarsest level (always kept), blue a finer page, black free"
+      },
+      "surface-cache-age": {
+        "label": "Page age",
+        "hint": "The whole atlas, frames since each page was captured: white under one, red to blue as it ages, black where no page is held"
+      },
+      "hair-light-bounds": {
+        "label": "Light bounds",
+        "hint": "The strands' components, voxelization and deep shadow atlas listed over the image, with the requested macro group boxes and deep shadow frusta; needs hairStrands and strands"
+      },
+      "hair-deep-opacity-maps": {
+        "label": "Deep opacity maps",
+        "hint": "Depth and layers of deep shadow hairDeepShadowDebugIndex side by side over the image, layers divided by hairDeepShadowDebugScale; needs a light casting hair deep shadows"
+      },
+      "hair-macro-group-screen-rect": {
+        "label": "Macro group rects",
+        "hint": "A green frame around the pixels each strand macro group covers, and one around all of them; needs hairStrands and a scene with strands"
+      },
+      "hair-voxels-density": {
+        "label": "Voxel density",
+        "hint": "Strand count along each pixel's ray through the voxels, green to red, or the first page holding voxels; needs hairVoxelization"
+      },
+      "heterogeneous-volumes-dda-marching": {
+        "label": "DDA marching",
+        "hint": "Transmittance through the ortho and frustum voxel grids, walked cell by cell (DDA) from camera to opaque surface; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-marching": {
+        "label": "Sample marching",
+        "hint": "Transmittance through the ortho grid by samples, one-voxel steps along each pixel's ray; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-majorant": {
+        "label": "Majorant sampling",
+        "hint": "Transmittance through the ortho grid, sampling the majorant of the cell under each step; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-max-majorant": {
+        "label": "Max majorant sampling",
+        "hint": "Transmittance through the ortho grid, sampling the grid's greatest majorant; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-majorant-dda": {
+        "label": "Majorant DDA sampling",
+        "hint": "Transmittance through the ortho grid by samples, walking the majorant grid's cells in turn; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-delta-tracking": {
+        "label": "Weighted delta tracking",
+        "hint": "Transmittance through the ortho grid by spectral weighted delta tracking, one random walk per pixel; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-ratio-tracking": {
+        "label": "Ratio tracking",
+        "hint": "Transmittance through the ortho grid by ratio tracking, one random walk per pixel; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-spectral-ratio-tracking": {
+        "label": "Spectral ratio tracking",
+        "hint": "Transmittance through the ortho grid by spectral ratio tracking, one random walk per pixel; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-tracking-majorant-dda": {
+        "label": "Delta tracking (DDA)",
+        "hint": "Transmittance through the ortho grid by delta tracking, walking the majorant grid's cells in turn; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+      },
+      "sampled-lights-overview": {
+        "label": "Overview",
+        "hint": "The shadow casters view and the quality view side by side, over the normal image; needs sampledLights"
+      },
+      "sampled-lights-shadow-casters": {
+        "label": "Shadow casters",
+        "hint": "The surface the shadow rays hit at each pixel, one colour per object, lit by a fixed light, the sky where there is none; needs sampledLights"
+      },
+      "sampled-lights-shadow-caster-quality": {
+        "label": "Caster quality",
+        "hint": "Ray-hit surface behind the drawn one (orange to red: caster missing) or in front (blue: mismatch), by sampledLightsVisualizeShadowCasterMissingDistance and PoorDistance; needs sampledLights"
+      },
+      "sampled-lights-complexity-opaque": {
+        "label": "Surface complexity",
+        "hint": "The lights of the cell under the cursor on surfaces, sorted by weight with kind and name, drawn to the pixel, plus a heat map of per-pixel sampling cost; needs sampledLights"
+      },
+      "sampled-lights-complexity-hair-strands": {
+        "label": "Hair complexity",
+        "hint": "Not available: light complexity of hair strands is not drawn yet, only surfaces and the nearest translucent layer are"
+      },
+      "sampled-lights-complexity-front-layer": {
+        "label": "Front layer complexity",
+        "hint": "The lights of the cell under the cursor on the nearest translucent layer, sorted by weight, plus a heat map of sampling cost; needs sampledLights and sampledLightsFrontLayer"
+      },
+      "sampled-lights-complexity-volume": {
+        "label": "Fog complexity",
+        "hint": "Not available: light complexity of the fog volume is not drawn yet, only surfaces and the nearest translucent layer are"
+      },
+      "sampled-lights-complexity-translucency-volume": {
+        "label": "Translucency complexity",
+        "hint": "Not available: light complexity of the translucency lighting volume is not drawn yet, only surfaces and the nearest translucent layer are"
+      },
+      "subsurface-profiles": {
+        "label": "Subsurface profiles",
+        "hint": "Each subsurface pixel's profile mid-image, one colour and character per profile, faded where scattering is narrower than a pixel, with the profile list; needs subsurfaceScattering"
+      },
+      "virtual-shadow-map-shadow-casters": {
+        "label": "Shadow casters",
+        "hint": "The box of every placement whose casters invalidate shadow pages, in its class colour, with the legend; needs shadows"
+      },
+      "virtual-shadow-map-clipmap-virtual-space": {
+        "label": "Clipmap virtual space",
+        "hint": "The first sun's shadow clipmap in the virtual space of its levels, over the image in grey; needs shadows and virtual shadow maps"
+      },
+      "virtual-shadow-map-shadow-factor": {
+        "label": "Shadow factor",
+        "hint": "The share of light reaching the surface, yellow lit, dark blue in shadow, over the image in grey; needs shadows and virtual shadow maps"
+      },
+      "virtual-shadow-map-clipmap-or-mip": {
+        "label": "Clipmap or mip level",
+        "hint": "The clipmap or mip level each pixel reads, one colour per level, over the image in grey; needs shadows and virtual shadow maps"
+      },
+      "virtual-shadow-map-virtual-page": {
+        "label": "Virtual pages",
+        "hint": "The virtual page each pixel reads, one colour per page, over the image in grey; needs shadows and virtual shadow maps"
+      },
+      "virtual-shadow-map-cached-page": {
+        "label": "Cached pages",
+        "hint": "Whether the page each pixel reads is cached or invalidated, over the image in grey, with the legend; needs shadows and virtual shadow maps"
+      },
+      "virtual-shadow-map-ray-count": {
+        "label": "Ray count",
+        "hint": "Rays traced at each pixel against the maximum, from green to red, over the image; needs shadows and virtual shadow maps"
+      },
+      "virtual-shadow-map-general-debug": {
+        "label": "Occluder distance",
+        "hint": "Each pixel's distance to its occluder as grey, over the image; needs shadows and virtual shadow maps"
+      },
+      "virtual-shadow-map-dirty-page": {
+        "label": "Dirty pages",
+        "hint": "The pages drawn this frame, over the image in grey; needs shadows and virtual shadow maps"
+      },
+      "virtual-shadow-map-gpu-invalidated-page": {
+        "label": "GPU-invalidated pages",
+        "hint": "The pages the casters invalidated, over the image in grey; needs shadows and virtual shadow maps"
+      },
+      "virtual-shadow-map-merged-page": {
+        "label": "Merged pages",
+        "hint": "The pages whose static layer was merged, over the image in grey; needs shadows and virtual shadow maps"
+      },
+      "virtual-shadow-map-overdraw": {
+        "label": "Shadow overdraw",
+        "hint": "How many times the shadow raster drew each texel, over the image in grey; needs shadows and virtual shadow maps"
+      },
+      "rect-light-atlas": {
+        "label": "Rect light atlas",
+        "hint": "The atlas of the rectangle lights' pictures over the image, with its slots, horizon lines, free rectangles and figures; needs a rectangle that names a sourceTexture"
+      },
+      "light-profile-atlas": {
+        "label": "Light profile atlas",
+        "hint": "The atlas of the light profiles over the image, with its slices and figures; needs a light that names an iesProfile"
+      },
+      "surface-cache-direct-stats": {
+        "label": "Direct update stats",
+        "hint": "The surface cache's direct light update table (tile histogram by priority bucket, budget, pages and tiles lit) over the image; needs a scene whose meshes carry cards"
+      },
+      "surface-cache-indirect-stats": {
+        "label": "Indirect update stats",
+        "hint": "The surface cache's indirect light update table over the image; needs a scene whose meshes carry cards"
+      },
+      "surface-cache-direct-lighting-stats": {
+        "label": "Direct lights",
+        "hint": "Lights gathered by the direct update, its atlas and update sizes, trace method and count, and the cards and tiles lit, over the image; needs a scene whose meshes carry cards"
+      },
+      "surface-cache-scene-stats": {
+        "label": "Scene stats",
+        "hint": "Counts of the surface cache's placements, mesh cards and cards over the image; needs a scene whose meshes carry cards"
+      },
+      "surface-cache-primitive-groups": {
+        "label": "Primitive groups",
+        "hint": "The box of every placement that has mesh cards, in white; needs a scene whose meshes carry cards"
+      },
+      "radiance-cache-stats": {
+        "label": "Radiance cache stats",
+        "hint": "World probe update stats over the image (probes in the atlas, unfilled, refreshing, refused, queued, cells marked); needs screen probes with the radiance cache"
+      },
+      "screen-probe-gather-debug": {
+        "label": "Screen probe count",
+        "hint": "The count of screen probes, uniform and adaptive, over the image; needs screen probes"
+      },
+      "screen-probe-placement": {
+        "label": "Probe placement",
+        "hint": "Where the screen probes stand, a quad at each one's pixel, over the image; needs screen probes"
+      },
+      "screen-probe-traces": {
+        "label": "Probe traces",
+        "hint": "The rays of the screen probe nearest the cursor, as lines coloured by their radiance, over the image; needs screen probes"
+      },
+      "reflection-traces": {
+        "label": "Reflection traces",
+        "hint": "The reflection ray of the pixel under the cursor (debugCursorX, debugCursorY): a line coloured by radiance, a cross at its end, distance and radiance as text; needs reflections"
+      },
+      "radiance-cache-probes": {
+        "label": "World probes",
+        "hint": "A sphere at every world probe, coloured by the light it holds, over the image; needs the world probes"
+      },
+      "scene-visualization": {
+        "label": "Cached scene",
+        "hint": "The scene traced from the camera, lit by what the surface cache holds at each hit, over the image; needs the surface cache"
+      },
+      "material-properties": {
+        "label": "Material properties",
+        "hint": "The material of the pixel under the cursor (debugCursorX, debugCursorY) as a text table over the image; needs lit surfaces"
+      },
+      "screen-probe-tile-stats": {
+        "label": "Tile modes",
+        "hint": "The tiles of each screen probe integration mode over the image, with the legend; needs screen probes with the integration's tile classification"
+      }
+    },
+    "needs": {
+      "sampledLights": "Turn on the sampled lights first (Settings › Rendering › Shadows).",
+      "hairStrands": "Turn on the strands first (Settings › Rendering › Effects).",
+      "volumeGrids": "Set « Volumes Shadows Pipeline » to 1 first (Settings › Rendering › Effects)."
+    }
+  },
+  "sceneViews": {
+    "free": "Perspective",
+    "freeHint": "The view being flown: the only one that turns",
+    "pane": "{{view}} — view {{number, number}}",
+    "paneHint": "Chooses what this quarter shows — a perspective, an axis that does not turn, or a camera of the scene",
+    "throughCameraHint": "Looks through this camera; orbiting then moves the camera itself",
+    "front": "Front",
+    "back": "Back",
+    "left": "Left",
+    "right": "Right",
+    "top": "Top",
+    "bottom": "Bottom",
+    "frontHint": "Looks at the scene from the front, with no perspective",
+    "backHint": "Looks at the scene from behind, with no perspective",
+    "leftHint": "Looks at the scene from the left, with no perspective",
+    "rightHint": "Looks at the scene from the right, with no perspective",
+    "topHint": "Looks down on the scene, with no perspective",
+    "bottomHint": "Looks up at the scene from below, with no perspective"
+  }
+}

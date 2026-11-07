@@ -1,0 +1,11 @@
+packages:
+  - .
+
+allowBuilds:
+  esbuild: true
+
+# dockview-react only asks for `dockview: ^8.2.0`: without these, pnpm resolves the newer core,
+# while ADS (the reference) runs dockview and dockview-core 8.2.0.
+overrides:
+  dockview: 8.2.0
+  dockview-core: 8.2.0

@@ -1,0 +1,518 @@
+{
+  "commands": {
+    "projectNew": {
+      "title": "Proyek baru",
+      "help": "Membuka jendela Dokumen baru pada proyek: namanya, templat awalnya, dan tempat menyimpannya. Proyek adalah folder yang memuat semua yang Anda buat: adegan, skrip, gambar, dan model."
+    },
+    "projectOpen": {
+      "title": "Buka proyek",
+      "help": "Memilih proyek yang sudah tersimpan di browser ini dan membukanya menggantikan proyek yang sekarang."
+    },
+    "projectOpenFolder": {
+      "title": "Buka folder dari disk",
+      "help": "Membuka folder dari disk Anda sebagai proyek: editor membaca dan menulis langsung di dalamnya."
+    },
+    "projectImport": {
+      "title": "Impor proyek",
+      "help": "Membuka proyek yang diekspor sebagai .zip, misalnya dari komputer lain."
+    },
+    "projectExport": {
+      "title": "Ekspor proyek",
+      "help": "Mengemas seluruh proyek ke dalam file .zip, untuk mencadangkannya atau membukanya di tempat lain."
+    },
+    "projectClose": {
+      "title": "Tutup proyek",
+      "help": "Menutup proyek saat ini, setelah menawarkan untuk menyimpan adegan jika ada perubahan."
+    },
+    "levelNew": {
+      "title": "Adegan baru",
+      "help": "Membuka jendela Dokumen baru pada adegan: namanya, templat awalnya, dan foldernya"
+    },
+    "levelSave": {
+      "title": "Simpan adegan",
+      "help": "Menulis adegan yang terbuka ke proyek, beserta posisi kamera editor. Selama belum disimpan, sebuah titik di kanan atas menandakannya."
+    },
+    "levelSaveAs": {
+      "title": "Simpan adegan sebagai",
+      "help": "Menulis adegan dengan nama lain dan melanjutkan pekerjaan di sana: file aslinya tetap seperti saat terakhir disimpan."
+    },
+    "assetsImport": {
+      "title": "Impor file",
+      "help": "Menambahkan gambar, model, suara, atau skrip yang dipilih dari disk ke proyek."
+    },
+    "scriptNew": {
+      "title": "Skrip baru",
+      "help": "Membuka jendela Dokumen baru pada skrip: namanya, perilaku awalnya, dan foldernya"
+    },
+    "scriptCheck": {
+      "title": "Periksa skrip",
+      "help": "Mengompilasi semua skrip proyek dan menyebutkan di log apa yang salah, tanpa memulai game."
+    },
+    "gameExport": {
+      "title": "Ekspor game",
+      "help": "Membangun game sebagai HTML dan JavaScript, siap diunggah ke web atau dibuka di browser."
+    },
+    "layoutReset": {
+      "title": "Atur ulang tata letak",
+      "help": "Menempatkan panel editor kembali ke tempatnya mula-mula."
+    },
+    "appSettings": {
+      "title": "Pengaturan",
+      "help": "Membuka jendela pengaturan — ini: proyek, perenderan, editor, pintasan, dan mouse."
+    },
+    "appShortcuts": {
+      "title": "Pintasan dan mouse",
+      "help": "Membuka halaman pengaturan ini: tombol setiap tindakan dan gerakan tampilan 3D."
+    },
+    "scenePlay": {
+      "title": "Mainkan",
+      "help": "Memulai adegan di jendela game, di atas tampilan."
+    },
+    "sceneNavigate": {
+      "title": "Navigasi",
+      "help": "Menjelajahi adegan seperti dalam game: tetikus memegang arah pandang, W A S D untuk berpindah, E dan Q untuk naik dan turun. Roda tetikus mengatur kecepatan. Escape mengembalikan tetikus."
+    },
+    "sceneTranslate": {
+      "title": "Pindahkan",
+      "help": "Menyeret objek yang dipilih dari satu tempat ke tempat lain, dengan menarik panah berwarna — satu per arah."
+    },
+    "sceneRotate": {
+      "title": "Putar",
+      "help": "Memutar objek yang dipilih pada dirinya sendiri, dengan menarik cincin berwarna — satu per sumbu."
+    },
+    "sceneScale": {
+      "title": "Skala",
+      "help": "Membuat objek yang dipilih lebih besar atau lebih kecil, dengan menarik pegangannya."
+    },
+    "sceneFrame": {
+      "title": "Bingkai pilihan",
+      "help": "Membawa kamera cukup dekat sehingga objek yang dipilih mengisi pandangan. Berguna ketika Anda tersesat, atau ketika objek sangat kecil. Tanpa pilihan, membingkai seluruh adegan."
+    },
+    "sceneSnap": {
+      "title": "Magnet",
+      "help": "Menghidupkan atau mematikan magnet pegangan: pemindahan, putaran, dan skala lalu bergerak per langkah."
+    },
+    "sceneSpace": {
+      "title": "Bingkai lokal",
+      "help": "Menyelaraskan pegangan dengan orientasi objek itu sendiri daripada dunia. Pada objek yang diputar, itu yang memungkinkan Anda memindahkannya “ke depannya” daripada utara."
+    },
+    "sceneGrid": {
+      "title": "Kisi",
+      "help": "Menampilkan atau menyembunyikan kisi lantai."
+    },
+    "sceneStats": {
+      "title": "Statistik mesin",
+      "help": "Menampilkan atau menyembunyikan panel statistik mesin di atas tampilan."
+    },
+    "sceneViewFront": {
+      "title": "Lihat dari depan",
+      "help": "Menempatkan kamera di depan adegan, persegi ke sumbu. Pandangan referensi untuk menilai siluet."
+    },
+    "sceneViewBack": {
+      "title": "Lihat dari belakang",
+      "help": "Menempatkan kamera di belakang adegan, sejajar dengan sumbu."
+    },
+    "sceneViewRight": {
+      "title": "Lihat dari kanan",
+      "help": "Menempatkan kamera di sebelah kanan adegan, sejajar dengan sumbu."
+    },
+    "sceneViewLeft": {
+      "title": "Lihat dari kiri",
+      "help": "Menempatkan kamera di sebelah kiri adegan, sejajar dengan sumbu."
+    },
+    "sceneViewTop": {
+      "title": "Lihat dari atas",
+      "help": "Menempatkan kamera di atas adegan, melihat langsung ke bawah. Apa objek diatur di tanah dari."
+    },
+    "sceneViewBottom": {
+      "title": "Lihat dari bawah",
+      "help": "Menempatkan kamera di bawah adegan, melihat lurus ke atas."
+    },
+    "sceneQuad": {
+      "title": "Empat pandangan",
+      "help": "Membagi viewport menjadi empat — atas, depan dan samping di sekitar pandangan yang diterbangkan. Setiap kuartal mengorbit di bawah pointer; yang diterbangkan menyimpan manipulator."
+    },
+    "sceneGroup": {
+      "title": "Grup",
+      "help": "Mengajukan objek yang dipilih di bawah satu grup. Memindahkan grup memindahkan semuanya, dan ⌘Z mengambil pengelompokan kembali."
+    },
+    "sceneRename": {
+      "title": "Ganti nama",
+      "help": "Membuka nama aktor yang dipilih di Outliner untuk ditulis ulang, seperti yang dilakukan klik dua kali padanya."
+    },
+    "sceneDuplicate": {
+      "title": "Duplikat",
+      "help": "Menempatkan salinan pilihan di tempat yang persis sama, kemudian memilihnya."
+    },
+    "sceneDelete": {
+      "title": "Hapus",
+      "help": "Menghapus semua yang terpilih dari adegan. Tidak ada yang hilang selamanya: ⌘Z mengembalikannya."
+    },
+    "sceneSelectAll": {
+      "title": "Pilih semua",
+      "help": "Memilih semua aktor di adegan."
+    },
+    "sceneDeselect": {
+      "title": "Batalkan seleksi",
+      "help": "Mengosongkan pilihan: pegangan menghilang."
+    },
+    "sceneFindInContentBrowser": {
+      "title": "Cari di Content Browser",
+      "help": "Menampilkan di Content Browser file-file tempat aktor yang dipilih dibuat: model, material, gambar, suara, skrip."
+    },
+    "sceneUndo": {
+      "title": "Urungkan",
+      "help": "Mengurungkan hal terakhir yang Anda lakukan di adegan."
+    },
+    "sceneRedo": {
+      "title": "Ulangi",
+      "help": "Melakukan kembali apa yang baru saja Anda urungkan. Berguna setelah mengurungkan satu kali terlalu banyak."
+    },
+    "explorerOpen": {
+      "title": "Buka",
+      "help": "Membuka file yang dipilih: adegan di tampilan, skrip di editor kode, gambar di penampil."
+    },
+    "explorerRename": {
+      "title": "Ganti nama",
+      "help": "Mengganti nama file atau folder yang dipilih, di tempat."
+    },
+    "explorerDuplicate": {
+      "title": "Duplikat",
+      "help": "Meletakkan salinan file yang dipilih di sebelahnya."
+    },
+    "explorerDelete": {
+      "title": "Hapus",
+      "help": "Memindahkan file yang dipilih ke tong sampah proyek, tempat file tersebut dapat dipulihkan."
+    },
+    "explorerSelectAll": {
+      "title": "Pilih semua",
+      "help": "Memilih semua yang ditampilkan folder saat ini."
+    },
+    "sceneSelect": {
+      "title": "Pilih",
+      "help": "Alat biasa: klik objek di adegan untuk memilihnya, tanpa melakukan apa pun pada dirinya. Ini yang Anda kembalikan di antara manipulasi."
+    },
+    "undo": {
+      "title": "Urungkan",
+      "help": "Membatalkan hal terakhir yang Anda lakukan di dokumen ini. Setiap dokumen punya tumpukannya sendiri: urungkan bekerja pada tab yang sedang terbuka, bukan pada yang lain."
+    },
+    "redo": {
+      "title": "Ulangi",
+      "help": "Melakukan kembali apa yang baru saja Anda urungkan. Berguna setelah mengurungkan satu kali terlalu banyak."
+    },
+    "canvasZoomIn": {
+      "title": "Perbesar",
+      "help": "Memperbesar tampilan satu langkah, di sekitar tengah bagian yang terlihat. Gambarnya sendiri tidak tersentuh — hanya cara melihatnya."
+    },
+    "canvasZoomOut": {
+      "title": "Perkecil",
+      "help": "Memperkecil tampilan satu langkah, untuk kembali melihat gambar secara utuh."
+    },
+    "canvasZoomFit": {
+      "title": "Sesuaikan ke jendela",
+      "help": "Membingkai seluruh gambar di dalam panel, dengan margin, dan tidak pernah memperbesarnya melebihi ukuran aslinya."
+    },
+    "canvasZoomActual": {
+      "title": "Ukuran asli",
+      "help": "Satu piksel gambar untuk satu piksel layar: satu-satunya skala tempat ketajaman bisa dinilai."
+    },
+    "appNew": {
+      "title": "Baru…",
+      "help": "Membuka jendela yang membuat proyek atau dokumen, dari layar apa pun"
+    },
+    "guiNew": {
+      "title": "Antarmuka baru",
+      "help": "Membuka jendela Dokumen baru pada antarmuka: namanya, templat awalnya, dan foldernya"
+    },
+    "inputMapNew": {
+      "title": "Peta masukan baru",
+      "help": "Membuat peta masukan dari titik awal standar"
+    },
+    "animationGraphNew": {
+      "title": "Graf animasi baru",
+      "help": "Membuka jendela Dokumen baru pada graf animasi: namanya, titik awalnya, dan foldernya"
+    },
+    "landscapeBrushBigger": {
+      "title": "Perbesar kuas",
+      "help": "Memperbesar kuas lanskap sebesar 5% setiap kali ditekan"
+    },
+    "landscapeBrushSmaller": {
+      "title": "Perkecil kuas",
+      "help": "Memperkecil kuas lanskap sebesar 5% setiap kali ditekan"
+    },
+    "landscapeStrengthUp": {
+      "title": "Tingkatkan intensitas",
+      "help": "Memperkuat kuas lanskap setiap kali ditekan"
+    },
+    "landscapeStrengthDown": {
+      "title": "Turunkan intensitas",
+      "help": "Melemahkan kuas lanskap setiap kali ditekan"
+    },
+    "landscapeFalloffUp": {
+      "title": "Perhalus tepi",
+      "help": "Memperlebar bagian kuas lanskap yang memudar ke arah tepinya"
+    },
+    "landscapeFalloffDown": {
+      "title": "Pertegas tepi",
+      "help": "Mempersempit bagian kuas lanskap yang memudar ke arah tepinya"
+    },
+    "levelSequenceNew": {
+      "title": "Sekuens baru",
+      "help": "Membuka jendela Dokumen baru untuk sekuens: nama, templat, dan foldernya"
+    },
+    "sequencerAddKey": {
+      "title": "Tambahkan key",
+      "help": "Menambahkan key transformasi pada aktor yang dipilih, di penanda waktu"
+    },
+    "sequencerPlay": {
+      "title": "Mainkan atau jeda",
+      "help": "Memutar sekuens di tampilan 3D, atau menghentikannya di tempat"
+    },
+    "sequencerToStart": {
+      "title": "Lompat ke awal",
+      "help": "Memindahkan penanda waktu ke awal rentang pemutaran"
+    },
+    "sequencerToEnd": {
+      "title": "Lompat ke akhir",
+      "help": "Memindahkan penanda waktu ke akhir rentang pemutaran"
+    },
+    "sequencerPreviousFrame": {
+      "title": "Bingkai sebelumnya",
+      "help": "Memundurkan penanda waktu satu bingkai"
+    },
+    "sequencerNextFrame": {
+      "title": "Bingkai berikutnya",
+      "help": "Memajukan penanda waktu satu bingkai"
+    },
+    "sequencerPreviousKey": {
+      "title": "Key sebelumnya",
+      "help": "Memindahkan penanda waktu ke key sebelumnya"
+    },
+    "sequencerNextKey": {
+      "title": "Key berikutnya",
+      "help": "Memindahkan penanda waktu ke key berikutnya"
+    },
+    "sequencerRangeStart": {
+      "title": "Awal rentang di sini",
+      "help": "Membuat rentang pemutaran dimulai di penanda waktu"
+    },
+    "sequencerRangeEnd": {
+      "title": "Akhir rentang di sini",
+      "help": "Membuat rentang pemutaran berakhir di penanda waktu"
+    },
+    "sequencerDelete": {
+      "title": "Hapus",
+      "help": "Menghapus dari sekuens apa yang dipilih: key, potongan kamera, acara, suara, subsekuens"
+    },
+    "sequencerKeyAuto": {
+      "title": "Key kurva, tangen otomatis",
+      "help": "Mengubah key yang dipilih menjadi kurva yang kemiringannya diatur editor tanpa pernah melampaui"
+    },
+    "sequencerKeyUser": {
+      "title": "Key kurva, tangen pengguna",
+      "help": "Mengubah key yang dipilih menjadi kurva dengan satu kemiringan yang Anda atur"
+    },
+    "sequencerKeyBreak": {
+      "title": "Key kurva, tangen terputus",
+      "help": "Mengubah key yang dipilih menjadi kurva dengan dua kemiringan, saat tiba dan saat meninggalkan"
+    },
+    "sequencerKeyLinear": {
+      "title": "Key linear",
+      "help": "Dari satu key ke key berikutnya dalam garis lurus"
+    },
+    "sequencerKeyConstant": {
+      "title": "Key konstan",
+      "help": "Menahan nilai sampai key berikutnya, lalu melompat"
+    },
+    "foliageTypeNew": {
+      "title": "Jenis vegetasi baru",
+      "help": "Membuka jendela Dokumen baru untuk jenis vegetasi: nama, templat awal, dan foldernya"
+    },
+    "particleSystemNew": {
+      "title": "Sistem partikel baru",
+      "help": "Membuka jendela Dokumen baru untuk sistem partikel: nama, templat awal, dan folder-nya"
+    },
+    "dataTableNew": {
+      "title": "Tabel data baru",
+      "help": "Membuka jendela Dokumen baru pada tabel data: nama, templat awal, dan folder-nya"
+    },
+    "materialNew": {
+      "title": "Material baru",
+      "help": "Membuka jendela Dokumen baru untuk material: nama, templat awal, dan folder-nya"
+    },
+    "sceneIsolate": {
+      "title": "Isolasi pilihan",
+      "help": "Meninggalkan hanya objek yang dipilih di layar saat Anda mengerjakannya. Tidak ada yang diubah: tekan sekali lagi memberikan adegan kembali persis seperti itu, termasuk objek yang telah Anda sembunyikan sendiri."
+    },
+    "sceneHide": {
+      "title": "Sembunyikan pilihan",
+      "help": "Mengambil objek yang dipilih dari tampilan tanpa menyentuh dokumen. Tampilkan semua membawanya kembali."
+    },
+    "sceneShowAll": {
+      "title": "Tampilkan semua",
+      "help": "Membatalkan penyembunyian dan isolasi yang dilakukan dari viewport. Objek yang dideklarasikan dokumen tersembunyi tetap tersembunyi."
+    },
+    "sceneDisplay": {
+      "title": "Mode tampilan",
+      "help": "Siklus apa yang ditarik viewport: permukaan, tepinya saja, atau keduanya bersama. Menu tombol memilih satu secara langsung."
+    },
+    "sceneCopy": {
+      "title": "Salin",
+      "help": "Menyimpan seleksi agar bisa ditempel, di sini atau di adegan lain. Ini papan klip milik studio sendiri: papan klip sistem tidak disentuh."
+    },
+    "sceneCut": {
+      "title": "Potong",
+      "help": "Menyimpan seleksi lalu mengeluarkannya dari adegan. ⌘Z mengembalikannya."
+    },
+    "scenePaste": {
+      "title": "Tempel",
+      "help": "Meletakkan apa yang disalin ke adegan yang sedang terbuka, lalu memilihnya. Menempel dua kali menghasilkan dua salinan terpisah."
+    },
+    "sceneUngroup": {
+      "title": "Lepas grup",
+      "help": "Mengeluarkan aktor dari grup yang dipilih, di tempatnya dan tanpa memindahkannya, lalu menghapus grup yang kosong."
+    },
+    "sceneAttach": {
+      "title": "Lampirkan ke yang terakhir dipilih",
+      "help": "Melampirkan aktor yang dipilih di bawah aktor yang dipilih terakhir: memindahkannya ikut membawa mereka. Sama dengan menyeret mereka ke barisnya di Outliner, dari keyboard."
+    },
+    "sceneSnapToFloor": {
+      "title": "Tempatkan di tanah",
+      "help": "Menurunkan setiap aktor yang dipilih lurus ke bawah hingga bertumpu pada apa yang ada di bawahnya: tanah, terrain, atau objek lain. Aktor tanpa apa pun di bawahnya tidak bergerak."
+    },
+    "sceneSelectChildren": {
+      "title": "Pilih anak",
+      "help": "Mengganti pilihan dengan apa yang tergantung langsung di bawahnya, satu tingkat ke bawah. Berguna untuk mengambil isi grup tanpa grupnya."
+    },
+    "sceneSelectDescendants": {
+      "title": "Pilih semua turunan",
+      "help": "Mengganti pilihan dengan semua yang tergantung di bawahnya, di setiap tingkat."
+    },
+    "sceneSelectSameKind": {
+      "title": "Pilih jenis yang sama",
+      "help": "Memilih setiap aktor dalam adegan yang sama jenisnya dengan yang dipilih: bentuk yang sama untuk mesh, tipe yang sama untuk lampu."
+    },
+    "sceneGameView": {
+      "title": "Tampilan game",
+      "help": "Menampilkan adegan seperti yang akan ditampilkan game: tanpa kisi, tanpa ikon lampu dan kamera, tanpa volume, tanpa garis tepi atau pegangan. Jika dipanggil lagi, bantuan kembali."
+    },
+    "sceneImmersive": {
+      "title": "Tampilan imersif",
+      "help": "Memperluas viewport ke seluruh jendela, bersama dua bilahnya: panel dan bilah menu berada di bawahnya. Jika dipanggil lagi, tata letak dikembalikan."
+    },
+    "sceneBookmarkSet": {
+      "help": "Menyimpan posisi kamera dan apa yang dilihatnya di bawah angka ini, menggantikan yang sebelumnya disimpan. Bookmark disimpan bersama adegan, dan ⌘Z membatalkannya."
+    },
+    "sceneBookmarkJump": {
+      "help": "Membawa kamera kembali ke tempat bookmark ini menyimpannya. Dinonaktifkan selama adegan belum punya bookmark di bawah angka ini."
+    },
+    "sceneBookmarkSet0": {
+      "title": "Pasang bookmark 0"
+    },
+    "sceneBookmarkJump0": {
+      "title": "Lompat ke bookmark 0"
+    },
+    "sceneBookmarkSet1": {
+      "title": "Pasang bookmark 1"
+    },
+    "sceneBookmarkJump1": {
+      "title": "Lompat ke bookmark 1"
+    },
+    "sceneBookmarkSet2": {
+      "title": "Pasang bookmark 2"
+    },
+    "sceneBookmarkJump2": {
+      "title": "Lompat ke bookmark 2"
+    },
+    "sceneBookmarkSet3": {
+      "title": "Pasang bookmark 3"
+    },
+    "sceneBookmarkJump3": {
+      "title": "Lompat ke bookmark 3"
+    },
+    "sceneBookmarkSet4": {
+      "title": "Pasang bookmark 4"
+    },
+    "sceneBookmarkJump4": {
+      "title": "Lompat ke bookmark 4"
+    },
+    "sceneBookmarkSet5": {
+      "title": "Pasang bookmark 5"
+    },
+    "sceneBookmarkJump5": {
+      "title": "Lompat ke bookmark 5"
+    },
+    "sceneBookmarkSet6": {
+      "title": "Pasang bookmark 6"
+    },
+    "sceneBookmarkJump6": {
+      "title": "Lompat ke bookmark 6"
+    },
+    "sceneBookmarkSet7": {
+      "title": "Pasang bookmark 7"
+    },
+    "sceneBookmarkJump7": {
+      "title": "Lompat ke bookmark 7"
+    },
+    "sceneBookmarkSet8": {
+      "title": "Pasang bookmark 8"
+    },
+    "sceneBookmarkJump8": {
+      "title": "Lompat ke bookmark 8"
+    },
+    "sceneBookmarkSet9": {
+      "title": "Pasang bookmark 9"
+    },
+    "sceneBookmarkJump9": {
+      "title": "Lompat ke bookmark 9"
+    },
+    "sceneFrameFollow": {
+      "title": "Ikuti pilihan",
+      "help": "Membingkai pilihan dan menjaganya tetap terlihat: apa pun yang bergerak membawa kamera bersama, pada sudut dan jarak yang sudah dipilih. Dipanggil lagi, itu melepaskan."
+    },
+    "sceneProjection": {
+      "title": "Proyeksi",
+      "help": "Beralih antara perspektif, di mana garis mundur bertemu, dan proyeksi ortografis, di mana paralel tetap sejajar. Itu yang memungkinkan keselarasan untuk dihakimi dengan mata."
+    },
+    "sceneMaximize": {
+      "title": "Maksimalkan tampilan",
+      "help": "Menyimpan semua panel di sekitar dokumen agar tampilan punya ruang; header, rel, dan bilah status tetap ada. Jika dipanggil lagi, panel dikembalikan seperti semula."
+    },
+    "scenePilot": {
+      "title": "Kendalikan aktor",
+      "help": "Kamera mengambil tempat aktor yang dipilih dan melihat ke arah yang dilihatnya; terbang atau memutar tampilan kemudian membawanya serta, untuk membidik kamera atau lampu dengan mata. Jika dipanggil lagi, ia keluar. Seluruh penerbangan dibatalkan dalam satu langkah."
+    },
+    "sceneSnapToView": {
+      "title": "Pindahkan ke kamera",
+      "help": "Memindahkan aktor yang dipilih ke tempat kamera tampilan berdiri, dengan menghadap ke arah yang sama. Berguna untuk menempatkan kamera atau lampu pada apa yang terlihat."
+    },
+    "sceneLockMovement": {
+      "title": "Kunci gerakan",
+      "help": "Mengunci semua gembok aktor yang dipilih: baik gagang maupun Detail tidak lagi memindahkannya. Jika dipanggil lagi, gembok dibuka. Kunci bertahan selama sesi ini, seperti setiap gembok."
+    },
+    "skyboxNew": {
+      "title": "Langit baru",
+      "help": "Membuka jendela Dokumen baru pada langit: nama dan folder-nya"
+    },
+    "skyboxView": {
+      "title": "Ubah tampilan",
+      "help": "Menelusuri empat cara memandang langit: imersif, panorama, silang, sisi."
+    },
+    "skyboxProbes": {
+      "title": "Probe cahaya",
+      "help": "Menampilkan atau menyembunyikan bola penguji. Sebuah langit dinilai dari apa yang diteranginya, bukan dari gambarnya sendiri."
+    }
+  },
+  "keys": {
+    "Space": "Spasi",
+    "Enter": "Masuk",
+    "Escape": "Esc",
+    "Delete": "Hapus",
+    "Backspace": "Backspace",
+    "Tab": "Tab",
+    "Home": "Awal",
+    "End": "Akhir",
+    "PageUp": "Halaman Atas",
+    "PageDown": "Halaman Bawah"
+  }
+}

@@ -1,0 +1,1025 @@
+{
+ "Organiseur (Outliner panel)": {
+  "de": "Outliner",
+  "es": "Esquematizador",
+  "hi": "आउटलाइनर",
+  "id": "Outliner",
+  "it": "Outliner",
+  "ja": "アウトライナー",
+  "ko": "아웃라이너",
+  "pt": "Outliner",
+  "ru": "Аутлайнер",
+  "tr": "Anahat",
+  "vi": "Outliner",
+  "zh": "大纲视图",
+  "ar": "المخطط التفصيلي"
+ },
+ "Navigateur de contenu (Content Browser panel)": {
+  "de": "Inhaltsbrowser",
+  "es": "Explorador de contenido",
+  "hi": "कंटेंट ब्राउज़र",
+  "id": "Content Browser",
+  "it": "Content Browser",
+  "ja": "コンテンツブラウザー",
+  "ko": "콘텐츠 브라우저",
+  "pt": "Navegador de conteúdo",
+  "ru": "Браузер контента",
+  "tr": "İçerik Tarayıcısı",
+  "vi": "Trình duyệt nội dung",
+  "zh": "内容浏览器",
+  "ar": "متصفح المحتوى"
+ },
+ "Journal de sortie (Output Log panel)": {
+  "de": "Ausgabeprotokoll",
+  "es": "Registro de salida",
+  "hi": "आउटपुट लॉग",
+  "id": "Output Log",
+  "it": "Output Log",
+  "ja": "出力ログ",
+  "ko": "출력 로그",
+  "pt": "Registro de saída",
+  "ru": "Журнал вывода",
+  "tr": "Çıktı Günlüğü",
+  "vi": "Nhật ký đầu ra",
+  "zh": "输出日志",
+  "ar": "سجل المخرجات"
+ },
+ "Scène (what the editor used to call a level)": {
+  "key": "outliner.root"
+ },
+ "Nouvelle scène": {
+  "ads": "documents.newByKind.scene"
+ },
+ "Paysage (panel and mode)": {
+  "key": "panels.landscape"
+ },
+ "Terrain": {
+  "key": "world.terrain"
+ },
+ "Dispersion": {
+  "key": "world.addScatter"
+ },
+ "Calques (the landscape’s Layers list)": {
+  "key": "world.layers"
+ },
+ "Ajouter": {
+  "key": "world.add"
+ },
+ "Créer": {
+  "key": "world.create"
+ },
+ "Sculpter": {
+  "key": "world.sculpt"
+ },
+ "Peindre le sol": {
+  "key": "world.paintGround"
+ },
+ "Générer automatiquement": {
+  "key": "world.generateAutomatically"
+ },
+ "Pinceau": {
+  "key": "world.brush"
+ },
+ "Masque": {
+  "key": "world.mask"
+ },
+ "Graine": {
+  "key": "world.seed"
+ },
+ "Accessoires / props (scattered models)": {
+  "key": "world.scatterCategory_props"
+ },
+ "Herbe": {
+  "key": "world.scatterCategory_grass"
+ },
+ "Détails": {
+  "key": "panels.details"
+ },
+ "Paramètres du monde": {
+  "key": "panels.world"
+ },
+ "Placer des acteurs": {
+  "key": "panels.place"
+ },
+ "Qualité du rendu": {
+  "key": "panels.quality"
+ },
+ "Problèmes": {
+  "key": "panels.problems"
+ },
+ "Sélectionner / mode Sélection": {
+  "key": "actions.level.select"
+ },
+ "Compilation (the window)": {
+  "key": "actions.compile.showWindow"
+ },
+ "Compiler (the button)": {
+  "key": "compile.ui.compile"
+ },
+ "Réglages (the Settings window)": {
+  "key": "settings.title"
+ },
+ "Appliquer": {
+  "key": "settings.apply"
+ },
+ "OK": {
+  "key": "common.ok"
+ },
+ "Système": {
+  "key": "settings.theme.system"
+ },
+ "Éclairé (the Lit view)": {
+  "key": "engineViews.modes.beauty.label"
+ },
+ "Connecter Claude": {
+  "key": "help.mcp.connect"
+ },
+ "Nouveau document (the window)": {
+  "key": "documents.new"
+ },
+ "Aucune / aucun": {
+  "key": "settings.unbound"
+ },
+ "Par défaut": {
+  "key": "gui.cursors.default"
+ },
+ "Départ du joueur": {
+  "key": "details.kinds.playerStart"
+ },
+ "Acteur": {
+  "key": "menus.actor"
+ },
+ "Modèle (a 3D model)": {
+  "key": "inspector.model"
+ },
+ "Interface (a game GUI document)": {
+  "key": "documents.kinds.gui"
+ },
+ "Script": {
+  "key": "documents.kinds.script"
+ },
+ "Corbeille": {
+  "key": "content.trash"
+ },
+ "Graphe d’animation": {
+  "key": "documents.kinds.animationGraph"
+ },
+ "Lister les cartes de contrôles (an input map = carte de contrôles)": {
+  "key": "actions.inputMap.list"
+ },
+ "Manette": {
+  "key": "game.inputMap.device.gamepad"
+ },
+ "Grille": {
+  "key": "menus.items.grid"
+ },
+ "Nœud": {
+  "ads": "inspector.node"
+ },
+ "Préréglage": {
+  "key": "quality.preset"
+ },
+ "Groupe": {
+  "key": "details.kinds.group"
+ },
+ "Caméra": {
+  "key": "inspector.camera"
+ },
+ "Déclencheur": {
+  "key": "details.kinds.trigger"
+ },
+ "Connexion au pont MCP… (MCP bridge)": {
+  "key": "status.bridge.connecting"
+ },
+ "Retouche (an edit layer of the landscape)": {
+  "key": "world.addEditRow"
+ },
+ "Couche de peinture (a landscape paint layer)": {
+  "key": "world.paintLayer"
+ },
+ "Carte de hauteur (a heightmap)": {
+  "key": "world.heightmap"
+ },
+ "Composant (a landscape component)": {
+  "key": "world.componentSize"
+ },
+ "Mode sélection (the Select mode)": {
+  "key": "viewport.editorModes.select"
+ },
+ "Jouer (Play; « mode Jeu » = Play mode)": {
+  "key": "actions.play.start"
+ },
+ "Aide (the Help menu)": {
+  "key": "menus.help"
+ },
+ "Connecter une IA (MCP)… (the Help menu item « Aide › Connecter une IA »)": {
+  "key": "menus.items.mcpSetup"
+ },
+ "Effacer (the foliage Erase tool)": {
+  "key": "foliage.tools.erase"
+ },
+ "Lasso (the foliage Lasso tool)": {
+  "key": "foliage.tools.lasso"
+ },
+ "Remplir (the foliage Fill tool)": {
+  "key": "foliage.tools.fill"
+ },
+ "Herbe (grass; « type d’herbe » = a landscape grass type)": {
+  "key": "foliage.grass"
+ },
+ "Feuillage (Foliage: the mode, the panel, the palette)": {
+  "de": "Blattwerk",
+  "es": "Follaje",
+  "hi": "वनस्पति",
+  "id": "Vegetasi",
+  "it": "Fogliame",
+  "ja": "フォリッジ",
+  "ko": "폴리지",
+  "pt": "Folhagem",
+  "ru": "Растительность",
+  "tr": "Bitki örtüsü",
+  "vi": "Thảm thực vật",
+  "zh": "植被",
+  "ar": "النباتات"
+ },
+ "type de feuillage (Foliage Type; also a document kind)": {
+  "de": "Blattwerktyp",
+  "es": "tipo de follaje",
+  "hi": "वनस्पति प्रकार",
+  "id": "jenis vegetasi",
+  "it": "tipo di fogliame",
+  "ja": "フォリッジ タイプ",
+  "ko": "폴리지 타입",
+  "pt": "tipo de folhagem",
+  "ru": "тип растительности",
+  "tr": "bitki örtüsü türü",
+  "vi": "loại thảm thực vật",
+  "zh": "植被类型",
+  "ar": "نوع النباتات"
+ },
+ "instance (one placed copy of a foliage type)": {
+  "de": "Instanz",
+  "es": "instancia",
+  "hi": "इंस्टेंस",
+  "id": "instans",
+  "it": "istanza",
+  "ja": "インスタンス",
+  "ko": "인스턴스",
+  "pt": "instância",
+  "ru": "экземпляр",
+  "tr": "örnek",
+  "vi": "instance",
+  "zh": "实例",
+  "ar": "مثيل"
+ },
+ "volume procédural (Procedural Foliage Volume)": {
+  "de": "prozedurales Volumen",
+  "es": "volumen procedimental",
+  "hi": "प्रोसीजरल वॉल्यूम",
+  "id": "volume prosedural",
+  "it": "volume procedurale",
+  "ja": "プロシージャル ボリューム",
+  "ko": "프로시저럴 볼륨",
+  "pt": "volume procedural",
+  "ru": "процедурный объём",
+  "tr": "prosedürel hacim",
+  "vi": "khối thủ tục",
+  "zh": "程序化体积",
+  "ar": "حجم إجرائي"
+ },
+ "Maillages statiques (Static Meshes)": {
+  "de": "Statische Meshes",
+  "es": "Mallas estáticas",
+  "hi": "स्टैटिक मेश",
+  "id": "Mesh statis",
+  "it": "Mesh statiche",
+  "ja": "スタティックメッシュ",
+  "ko": "스태틱 메시",
+  "pt": "Malhas estáticas",
+  "ru": "Статические меши",
+  "tr": "Statik meshler",
+  "vi": "Lưới tĩnh",
+  "zh": "静态网格体",
+  "ar": "الشبكات الثابتة"
+ },
+ "Sequencer (the window that edits sequences; a name)": {
+  "de": "Sequencer",
+  "es": "Secuenciador",
+  "hi": "सीक्वेंसर",
+  "id": "Sequencer",
+  "it": "Sequencer",
+  "ja": "シーケンサー",
+  "ko": "시퀀서",
+  "pt": "Sequenciador",
+  "ru": "Секвенсор",
+  "tr": "Sequencer",
+  "vi": "Sequencer",
+  "zh": "Sequencer",
+  "ar": "محرر التسلسلات"
+ },
+ "séquence (a Level Sequence: the document the Sequencer edits; « Nouvelle séquence »)": {
+  "de": "Sequenz",
+  "es": "secuencia",
+  "hi": "सीक्वेंस",
+  "id": "sekuens",
+  "it": "sequenza",
+  "ja": "シーケンス",
+  "ko": "시퀀스",
+  "pt": "sequência",
+  "ru": "последовательность",
+  "tr": "sekans",
+  "vi": "chuỗi",
+  "zh": "序列",
+  "ar": "تسلسل"
+ },
+ "« séquence de niveau » (the asset type Level Sequence, named as such)": {
+  "de": "Level-Sequenz",
+  "es": "secuencia de nivel",
+  "hi": "लेवल सीक्वेंस",
+  "id": "Level Sequence",
+  "it": "Level Sequence",
+  "ja": "レベル シーケンス",
+  "ko": "레벨 시퀀스",
+  "pt": "sequência de nível",
+  "ru": "Level Sequence",
+  "tr": "Level Sequence",
+  "vi": "Level Sequence",
+  "zh": "关卡序列",
+  "ar": "Level Sequence"
+ },
+ "sous-séquence (a Subsequence)": {
+  "de": "Untersequenz",
+  "es": "subsecuencia",
+  "hi": "उप-सीक्वेंस",
+  "id": "subsekuens",
+  "it": "sottosequenza",
+  "ja": "サブシーケンス",
+  "ko": "서브시퀀스",
+  "pt": "subsequência",
+  "ru": "вложенная последовательность",
+  "tr": "alt sekans",
+  "vi": "chuỗi con",
+  "zh": "子序列",
+  "ar": "تسلسل فرعي"
+ },
+ "piste (a track of a sequence; ADS’s word)": {
+  "de": "Spur",
+  "es": "pista",
+  "hi": "ट्रैक",
+  "id": "trek",
+  "it": "traccia",
+  "ja": "トラック",
+  "ko": "트랙",
+  "pt": "trilha",
+  "ru": "дорожка",
+  "tr": "iz",
+  "vi": "track",
+  "zh": "轨道",
+  "ar": "مسار"
+ },
+ "clé (a key on a track; « Poser une clé » = to key; ADS’s word)": {
+  "de": "Key",
+  "es": "clave",
+  "hi": "कीफ़्रेम",
+  "id": "key",
+  "it": "chiave",
+  "ja": "キー",
+  "ko": "키",
+  "pt": "chave",
+  "ru": "ключ",
+  "tr": "anahtar",
+  "vi": "key",
+  "zh": "关键帧",
+  "ar": "مفتاح"
+ },
+ "Clé automatique (the Auto Key toggle)": {
+  "de": "Auto-Key",
+  "es": "Clave automática",
+  "hi": "ऑटो कीफ़्रेम",
+  "id": "Key otomatis",
+  "it": "Chiave automatica",
+  "ja": "自動キー",
+  "ko": "자동 키",
+  "pt": "Chave automática",
+  "ru": "Автоключ",
+  "tr": "Otomatik anahtar",
+  "vi": "Key tự động",
+  "zh": "自动关键帧",
+  "ar": "مفتاح تلقائي"
+ },
+ "tête de lecture (the playhead; ADS’s word)": {
+  "de": "Abspielkopf",
+  "es": "cabezal",
+  "hi": "प्लेहेड",
+  "id": "penanda waktu",
+  "it": "testina",
+  "ja": "再生ヘッド",
+  "ko": "재생 헤드",
+  "pt": "cursor de reprodução",
+  "ru": "головка воспроизведения",
+  "tr": "oynatma kafası",
+  "vi": "đầu đọc",
+  "zh": "播放头",
+  "ar": "رأس التشغيل"
+ },
+ "plage de lecture (the playback range)": {
+  "de": "Wiedergabebereich",
+  "es": "rango de reproducción",
+  "hi": "प्लेबैक रेंज",
+  "id": "rentang pemutaran",
+  "it": "intervallo di riproduzione",
+  "ja": "再生範囲",
+  "ko": "재생 범위",
+  "pt": "intervalo de reprodução",
+  "ru": "диапазон воспроизведения",
+  "tr": "oynatma aralığı",
+  "vi": "phạm vi phát",
+  "zh": "播放范围",
+  "ar": "نطاق التشغيل"
+ },
+ "plan de caméra / plan (Camera Cut: a shot through one scene camera)": {
+  "de": "Kameraschnitt",
+  "es": "corte de cámara",
+  "hi": "कैमरा कट",
+  "id": "potongan kamera",
+  "it": "stacco di camera",
+  "ja": "カメラ カット",
+  "ko": "카메라 컷",
+  "pt": "corte de câmera",
+  "ru": "план камеры",
+  "tr": "kamera kesmesi",
+  "vi": "đoạn cắt camera",
+  "zh": "摄像机剪切",
+  "ar": "لقطة كاميرا"
+ },
+ "évènement (an event a sequence fires to scripts)": {
+  "de": "Ereignis",
+  "es": "evento",
+  "hi": "इवेंट",
+  "id": "acara",
+  "it": "evento",
+  "ja": "イベント",
+  "ko": "이벤트",
+  "pt": "evento",
+  "ru": "событие",
+  "tr": "olay",
+  "vi": "sự kiện",
+  "zh": "事件",
+  "ar": "حدث"
+ },
+ "spawnable / possédé (the Spawnable and Possessable bindings)": {
+  "de": "Spawnable / Possessable",
+  "es": "generable / poseíble",
+  "hi": "स्पॉन योग्य / पज़ेस योग्य",
+  "id": "spawnable / possessable",
+  "it": "spawnable / possessable",
+  "ja": "スポーン可能 / ポゼッション可能",
+  "ko": "스포너블 / 포제서블",
+  "pt": "gerável / possuível",
+  "ru": "порождаемый / захватываемый",
+  "tr": "oluşturulabilir / sahiplenilebilir",
+  "vi": "spawnable / possessable",
+  "zh": "可生成对象 / 可拥有对象",
+  "ar": "قابل للتوليد / قابل للامتلاك"
+ },
+ "Éditeur de courbes (Curve Editor)": {
+  "de": "Kurveneditor",
+  "es": "Editor de curvas",
+  "hi": "कर्व संपादक",
+  "id": "Editor kurva",
+  "it": "Editor delle curve",
+  "ja": "カーブ エディタ",
+  "ko": "커브 에디터",
+  "pt": "Editor de curvas",
+  "ru": "Редактор кривых",
+  "tr": "Eğri düzenleyici",
+  "vi": "Trình chỉnh đường cong",
+  "zh": "曲线编辑器",
+  "ar": "محرر المنحنيات"
+ },
+ "Spline (the landscape spline tool: a road or river laid point by point)": {
+  "de": "Spline",
+  "es": "Spline",
+  "hi": "स्प्लाइन",
+  "id": "Spline",
+  "it": "Spline",
+  "ja": "スプライン",
+  "ko": "스플라인",
+  "pt": "Spline",
+  "ru": "Сплайн",
+  "tr": "Spline",
+  "vi": "Spline",
+  "zh": "样条线",
+  "ar": "سبلاين"
+ },
+ "Rampe (the landscape Ramp tool)": {
+  "de": "Rampe",
+  "es": "Rampa",
+  "hi": "रैंप",
+  "id": "Tanjakan",
+  "it": "Rampa",
+  "ja": "ランプ",
+  "ko": "램프",
+  "pt": "Rampa",
+  "ru": "Рампа",
+  "tr": "Rampa",
+  "vi": "Dốc",
+  "zh": "斜坡",
+  "ar": "منحدر"
+ },
+ "Contrainte physique / contrainte (the Physics Constraint actor)": {
+  "de": "Physik-Constraint",
+  "es": "Restricción física",
+  "hi": "भौतिकी बाधा",
+  "id": "Batasan fisika",
+  "it": "Vincolo fisico",
+  "ja": "物理コンストレイント",
+  "ko": "피직스 컨스트레인트",
+  "pt": "Restrição física",
+  "ru": "Физическое ограничение",
+  "tr": "Fizik kısıtlaması",
+  "vi": "Ràng buộc vật lý",
+  "zh": "物理约束",
+  "ar": "قيد فيزيائي"
+ },
+ "Modèle d’ombrage / modèle d’éclairage (Shading Model)": {
+  "de": "Shading-Modell",
+  "es": "Modelo de sombreado",
+  "hi": "शेडिंग मॉडल",
+  "id": "Model shading",
+  "it": "Modello di shading",
+  "ja": "シェーディング モデル",
+  "ko": "셰이딩 모델",
+  "pt": "Modelo de sombreamento",
+  "ru": "Модель затенения",
+  "tr": "Gölgelendirme modeli",
+  "vi": "Mô hình đổ bóng",
+  "zh": "着色模型",
+  "ar": "نموذج التظليل"
+ },
+ "Matière (Material)": {
+  "key": "documents.kinds.material"
+ },
+ "instance de matière (Material Instance)": {
+  "de": "Materialinstanz",
+  "es": "instancia de material",
+  "hi": "मैटीरियल इंस्टेंस",
+  "id": "instans material",
+  "it": "istanza di materiale",
+  "ja": "マテリアル インスタンス",
+  "ko": "머티리얼 인스턴스",
+  "pt": "instância de material",
+  "ru": "экземпляр материала",
+  "tr": "materyal örneği",
+  "vi": "phiên bản vật liệu",
+  "zh": "材质实例",
+  "ar": "مثيل خامة"
+ },
+ "fonction de matière (Material Function)": {
+  "de": "Materialfunktion",
+  "es": "función de material",
+  "hi": "मैटीरियल फ़ंक्शन",
+  "id": "fungsi material",
+  "it": "funzione di materiale",
+  "ja": "マテリアル関数",
+  "ko": "머티리얼 함수",
+  "pt": "função de material",
+  "ru": "функция материала",
+  "tr": "materyal fonksiyonu",
+  "vi": "hàm vật liệu",
+  "zh": "材质函数",
+  "ar": "دالة خامة"
+ },
+ "surcharger / surcharge (a material instance overriding its parent’s parameter: Override)": {
+  "de": "überschreiben",
+  "es": "sobrescribir",
+  "hi": "ओवरराइड",
+  "id": "menimpa",
+  "it": "sovrascrivere",
+  "ja": "オーバーライド",
+  "ko": "오버라이드",
+  "pt": "substituir",
+  "ru": "переопределить",
+  "tr": "geçersiz kılmak",
+  "vi": "ghi đè",
+  "zh": "覆盖",
+  "ar": "تجاوز"
+ },
+ "Mode de fusion (a material’s Blend Mode; not a Photoshop layer’s blend mode)": {
+  "de": "Mischmodus",
+  "es": "Modo de fusión",
+  "hi": "ब्लेंड मोड",
+  "id": "Mode campur",
+  "it": "Modalità fusione",
+  "ja": "ブレンドモード",
+  "ko": "블렌드 모드",
+  "pt": "Modo de mesclagem",
+  "ru": "Режим наложения",
+  "tr": "Karışım modu",
+  "vi": "Chế độ hòa trộn",
+  "zh": "混合模式",
+  "ar": "وضع المزج"
+ },
+ "Domaine (Material Domain)": {
+  "de": "Domäne",
+  "es": "Dominio",
+  "hi": "डोमेन",
+  "id": "Domain",
+  "it": "Dominio",
+  "ja": "ドメイン",
+  "ko": "도메인",
+  "pt": "Domínio",
+  "ru": "Домен",
+  "tr": "Etki alanı",
+  "vi": "Miền",
+  "zh": "材质域",
+  "ar": "النطاق"
+ },
+ "post-traitement (Post Process; « matière de post-traitement » = Post Process Material)": {
+  "key": "documents.templates.postProcessing"
+ },
+ "Vernis (Clear Coat)": {
+  "key": "inspector.fields.clearcoat"
+ },
+ "nœud de réacheminement (Reroute node)": {
+  "de": "Umleitungsknoten",
+  "es": "nodo de redirección",
+  "hi": "रीरूट नोड",
+  "id": "simpul pengalihan",
+  "it": "nodo di reindirizzamento",
+  "ja": "リルート ノード",
+  "ko": "리라우트 노드",
+  "pt": "nó de redirecionamento",
+  "ru": "узел перенаправления",
+  "tr": "yönlendirme düğümü",
+  "vi": "nút định tuyến lại",
+  "zh": "重新路由节点",
+  "ar": "عقدة إعادة توجيه"
+ },
+ "système de particules (Particle System; a document kind)": {
+  "de": "Partikelsystem",
+  "es": "sistema de partículas",
+  "hi": "पार्टिकल सिस्टम",
+  "id": "sistem partikel",
+  "it": "sistema di particelle",
+  "ja": "パーティクル システム",
+  "ko": "파티클 시스템",
+  "pt": "sistema de partículas",
+  "ru": "система частиц",
+  "tr": "parçacık sistemi",
+  "vi": "hệ thống hạt",
+  "zh": "粒子系统",
+  "ar": "نظام جسيمات"
+ },
+ "Effet de particules (the actor that plays a particle system)": {
+  "de": "Partikeleffekt",
+  "es": "efecto de partículas",
+  "hi": "पार्टिकल इफ़ेक्ट",
+  "id": "efek partikel",
+  "it": "effetto di particelle",
+  "ja": "パーティクル エフェクト",
+  "ko": "파티클 이펙트",
+  "pt": "efeito de partículas",
+  "ru": "эффект частиц",
+  "tr": "parçacık efekti",
+  "vi": "hiệu ứng hạt",
+  "zh": "粒子特效",
+  "ar": "تأثير جسيمات"
+ },
+ "émetteur (a particle system’s Emitter)": {
+  "de": "Emitter",
+  "es": "emisor",
+  "hi": "एमिटर",
+  "id": "emitor",
+  "it": "emettitore",
+  "ja": "エミッター",
+  "ko": "이미터",
+  "pt": "emissor",
+  "ru": "эмиттер",
+  "tr": "yayıcı",
+  "vi": "bộ phát",
+  "zh": "发射器",
+  "ar": "باعث"
+ },
+ "module (a Module, in an emitter’s stack)": {
+  "de": "Modul",
+  "es": "módulo",
+  "hi": "मॉड्यूल",
+  "id": "modul",
+  "it": "modulo",
+  "ja": "モジュール",
+  "ko": "모듈",
+  "pt": "módulo",
+  "ru": "модуль",
+  "tr": "modül",
+  "vi": "mô-đun",
+  "zh": "模块",
+  "ar": "وحدة"
+ },
+ "paramètre utilisateur (a particle system’s User Parameter)": {
+  "de": "Benutzerparameter",
+  "es": "parámetro de usuario",
+  "hi": "यूज़र पैरामीटर",
+  "id": "parameter pengguna",
+  "it": "parametro utente",
+  "ja": "ユーザー パラメーター",
+  "ko": "사용자 매개변수",
+  "pt": "parâmetro de usuário",
+  "ru": "пользовательский параметр",
+  "tr": "kullanıcı parametresi",
+  "vi": "tham số người dùng",
+  "zh": "用户参数",
+  "ar": "معامل المستخدم"
+ },
+ "naissance / apparition (Spawn: a particle being born; « Naissance des particules » = Particle Spawn)": {
+  "de": "Erzeugung",
+  "es": "generación",
+  "hi": "स्पॉन",
+  "id": "kemunculan",
+  "it": "generazione",
+  "ja": "スポーン",
+  "ko": "스폰",
+  "pt": "geração",
+  "ru": "появление",
+  "tr": "doğuş",
+  "vi": "sinh",
+  "zh": "生成",
+  "ar": "توليد"
+ },
+ "Taux d’apparition (the Spawn Rate module)": {
+  "de": "Erzeugungsrate",
+  "es": "tasa de generación",
+  "hi": "स्पॉन रेट",
+  "id": "laju kemunculan",
+  "it": "frequenza di generazione",
+  "ja": "スポーン レート",
+  "ko": "스폰 속도",
+  "pt": "taxa de geração",
+  "ru": "частота появления",
+  "tr": "doğuş hızı",
+  "vi": "tốc độ sinh",
+  "zh": "生成速率",
+  "ar": "معدل التوليد"
+ },
+ "rafale (a Burst; « Rafale instantanée » = Spawn Burst Instantaneous)": {
+  "de": "Stoß",
+  "es": "ráfaga",
+  "hi": "बर्स्ट",
+  "id": "semburan",
+  "it": "raffica",
+  "ja": "バースト",
+  "ko": "버스트",
+  "pt": "rajada",
+  "ru": "залп",
+  "tr": "patlama",
+  "vi": "loạt phát",
+  "zh": "爆发",
+  "ar": "دفعة"
+ },
+ "Rendu en sprites (the Sprite Renderer; an emitter’s « rendu » = its Renderer)": {
+  "de": "Sprite-Renderer",
+  "es": "renderizador de sprites",
+  "hi": "स्प्राइट रेंडरर",
+  "id": "perender sprite",
+  "it": "renderizzatore di sprite",
+  "ja": "スプライト レンダラー",
+  "ko": "스프라이트 렌더러",
+  "pt": "renderizador de sprites",
+  "ru": "рендерер спрайтов",
+  "tr": "sprite oluşturucu",
+  "vi": "bộ kết xuất sprite",
+  "zh": "精灵渲染器",
+  "ar": "عارض سبرايت"
+ },
+ "Durée de vie (a particle’s Lifetime)": {
+  "de": "Lebensdauer",
+  "es": "tiempo de vida",
+  "hi": "जीवनकाल",
+  "id": "masa hidup",
+  "it": "durata di vita",
+  "ja": "寿命",
+  "ko": "수명",
+  "pt": "tempo de vida",
+  "ru": "время жизни",
+  "tr": "ömür",
+  "vi": "thời gian sống",
+  "zh": "生命周期",
+  "ar": "مدة الحياة"
+ },
+ "Atténuation (of a sound: Sound Attenuation)": {
+  "de": "Dämpfung",
+  "es": "atenuación",
+  "hi": "एटेन्यूएशन",
+  "id": "redaman",
+  "it": "attenuazione",
+  "ja": "減衰",
+  "ko": "감쇠",
+  "pt": "atenuação",
+  "ru": "затухание",
+  "tr": "zayıflama",
+  "vi": "suy giảm",
+  "zh": "衰减",
+  "ar": "التوهين"
+ },
+ "Réverbération (Reverb)": {
+  "de": "Hall",
+  "es": "reverberación",
+  "hi": "रिवर्ब",
+  "id": "gaung",
+  "it": "riverbero",
+  "ja": "リバーブ",
+  "ko": "리버브",
+  "pt": "reverberação",
+  "ru": "реверберация",
+  "tr": "yankılanma",
+  "vi": "âm vang",
+  "zh": "混响",
+  "ar": "الصدى"
+ },
+ "Classe de son (Sound Class)": {
+  "de": "Tonklasse",
+  "es": "clase de sonido",
+  "hi": "साउंड क्लास",
+  "id": "kelas suara",
+  "it": "classe sonora",
+  "ja": "サウンドクラス",
+  "ko": "사운드 클래스",
+  "pt": "classe de som",
+  "ru": "класс звука",
+  "tr": "ses sınıfı",
+  "vi": "lớp âm thanh",
+  "zh": "声音类",
+  "ar": "فئة الصوت"
+ },
+ "Son ambiant (the Ambient Sound actor)": {
+  "de": "Umgebungston",
+  "es": "sonido ambiente",
+  "hi": "परिवेश ध्वनि",
+  "id": "suara ambien",
+  "it": "suono ambientale",
+  "ja": "アンビエント サウンド",
+  "ko": "앰비언트 사운드",
+  "pt": "som ambiente",
+  "ru": "фоновый звук",
+  "tr": "ortam sesi",
+  "vi": "âm thanh môi trường",
+  "zh": "环境声音",
+  "ar": "صوت محيطي"
+ },
+ "Volume audio (the Audio Volume actor: a region that changes the sound inside it)": {
+  "de": "Audio-Volumen",
+  "es": "volumen de audio",
+  "hi": "ऑडियो वॉल्यूम",
+  "id": "volume audio",
+  "it": "volume audio",
+  "ja": "オーディオ ボリューム",
+  "ko": "오디오 볼륨",
+  "pt": "volume de áudio",
+  "ru": "аудиообъём",
+  "tr": "ses hacmi",
+  "vi": "khối âm thanh",
+  "zh": "音频体积",
+  "ar": "حجم صوتي"
+ },
+ "Zone ambiante (an Audio Volume’s Ambient Zone settings)": {
+  "de": "Umgebungszone",
+  "es": "zona ambiental",
+  "hi": "एम्बिएंट ज़ोन",
+  "id": "zona ambien",
+  "it": "zona ambientale",
+  "ja": "アンビエント ゾーン",
+  "ko": "앰비언트 존",
+  "pt": "zona ambiente",
+  "ru": "зона окружения",
+  "tr": "ortam bölgesi",
+  "vi": "vùng môi trường",
+  "zh": "环境区域",
+  "ar": "منطقة محيطة"
+ },
+ "transfert / transférer (an animation onto another skeleton: Retargeting; ADS’s word)": {
+  "de": "übertragen",
+  "es": "transferir",
+  "hi": "ट्रांसफ़र",
+  "id": "pindahkan",
+  "it": "trasferire",
+  "ja": "リターゲット",
+  "ko": "리타깃",
+  "pt": "transferir",
+  "ru": "перенести",
+  "tr": "aktarmak",
+  "vi": "chuyển",
+  "zh": "重定向",
+  "ar": "نقل"
+ },
+ "évènement d’un clip / marqueur (sent by a character’s clip at an instant: Anim Notify)": {
+  "de": "Ereignis",
+  "es": "notificación",
+  "hi": "इवेंट",
+  "id": "acara",
+  "it": "evento",
+  "ja": "通知",
+  "ko": "노티파이",
+  "pt": "notificação",
+  "ru": "событие",
+  "tr": "olay",
+  "vi": "sự kiện",
+  "zh": "通知",
+  "ar": "حدث"
+ },
+ "Mélange 1D (Blend Space 1D)": {
+  "de": "1D-Mischung",
+  "es": "espacio de fusión 1D",
+  "hi": "1D ब्लेंड",
+  "id": "campuran 1D",
+  "it": "fusione 1D",
+  "ja": "ブレンドスペース 1D",
+  "ko": "블렌드 스페이스 1D",
+  "pt": "espaço de mesclagem 1D",
+  "ru": "1D-смешивание",
+  "tr": "1B karışım",
+  "vi": "hòa trộn 1D",
+  "zh": "1D混合空间",
+  "ar": "مزج 1D"
+ },
+ "Son (a sound: a sound file or the Sound actor; Sound Wave)": {
+  "key": "sound.actor.sound"
+ },
+ "Effets sonores / Voix / Musique (the Sound Class groups)": {
+  "key": "sound.groups.sfx"
+ },
+ "Réacheminement (the Reroute node kind)": {
+  "key": "material.nodeKinds.reroute"
+ },
+ "Lecture de texture (Texture Sample node)": {
+  "key": "material.nodeKinds.textureSample"
+ },
+ "Couleur émise (a material’s Emissive Color)": {
+  "key": "material.outputs.emissive"
+ },
+ "Masque d’opacité (a material’s Opacity Mask)": {
+  "key": "material.outputs.opacityMask"
+ },
+ "Décalage de position (a material’s World Position Offset)": {
+  "key": "material.outputs.worldPositionOffset"
+ },
+ "Occlusion ambiante (a material’s Ambient Occlusion)": {
+  "key": "material.outputs.ambientOcclusion"
+ },
+ "Non éclairé (the Unlit shading model)": {
+  "key": "material.shadingModels.unlit"
+ },
+ "Sous-surface (the Subsurface shading model)": {
+  "key": "material.shadingModels.subsurface"
+ },
+ "Masqué (the Masked blend mode)": {
+  "key": "material.blendModes.masked"
+ },
+ "Additif (the Additive blend mode)": {
+  "key": "material.blendModes.additive"
+ },
+ "Multiplié (the Modulate blend mode)": {
+  "key": "material.blendModes.modulate"
+ },
+ "Émission (the Emitter Update stage)": {
+  "key": "particles.stages.emitterUpdate"
+ },
+ "Naissance des particules (the Particle Spawn stage)": {
+  "key": "particles.stages.particleSpawn"
+ },
+ "Vie des particules (the Particle Update stage)": {
+  "key": "particles.stages.particleUpdate"
+ },
+ "Réglages de la particule (the Initialize Particle module)": {
+  "key": "particles.modules.initializeParticle"
+ },
+ "Historique d’annulation (the Undo History panel)": {
+  "key": "panels.history"
+ },
+ "Vue du jeu (Game View, G)": {
+  "key": "play.view"
+ },
+ "Vue immersive (Immersive Mode, F11)": {
+  "key": "commands.sceneImmersive.title"
+ },
+ "signet (camera bookmark, Ctrl+0–9)": {
+  "de": "Lesezeichen",
+  "es": "marcador",
+  "hi": "बुकमार्क",
+  "id": "bookmark",
+  "it": "segnalibro",
+  "ja": "ブックマーク",
+  "ko": "북마크",
+  "pt": "marcador",
+  "ru": "закладка",
+  "tr": "yer imi",
+  "vi": "dấu trang",
+  "zh": "书签",
+  "ar": "إشارة مرجعية"
+ },
+ "Favoris (Content Browser’s Favorites)": {
+  "key": "content.favorites.title"
+ },
+ "Boîtes englobantes (the Bounds show flag)": {
+  "key": "menus.showFlags.bounds"
+ }
+}

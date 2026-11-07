@@ -1,0 +1,529 @@
+{
+  "viewport": {
+    "starting": "Đang khởi động engine…",
+    "calibrating": "Lần mở đầu tiên: engine đo GPU (vài giây, chỉ một lần)",
+    "noWebgpu": "Trình duyệt này không có WebGPU. Hãy mở trình chỉnh sửa trong Chrome, Edge hoặc Safari phiên bản mới.",
+    "failed": "Engine không thể khởi động trong khung nhìn này: Nhật ký đầu ra cho biết lý do.",
+    "mode": "Chế độ trình chỉnh sửa: chọn và di chuyển actor, hoặc điêu khắc và vẽ cảnh quan",
+    "editorModes": {
+      "select": "Chế độ chọn",
+      "landscape": "Cảnh quan",
+      "foliage": "Thảm thực vật"
+    },
+    "editorModeHints": {
+      "select": "Chọn và di chuyển các actor trong cảnh",
+      "landscape": "Điêu khắc và vẽ cảnh quan bằng cọ",
+      "foliage": "Vẽ, xóa và chọn thảm thực vật bằng cọ"
+    },
+    "modeName": "Chế độ trình chỉnh sửa",
+    "bookmarkNone": "Chưa có dấu trang nào dưới chữ số này trong cảnh này: hãy đặt một cái trước."
+  },
+  "sceneTools": {
+    "select": "Chọn",
+    "selectHint": "Chọn một đối tượng mà không kích hoạt gizmo",
+    "translate": "Di chuyển",
+    "translateHint": "Di chuyển đối tượng đã chọn dọc theo các trục",
+    "rotate": "Xoay",
+    "rotateHint": "Xoay đối tượng đã chọn",
+    "scale": "Đổi tỉ lệ",
+    "scaleHint": "Thay đổi tỉ lệ của đối tượng đã chọn",
+    "frame": "Căn khung vùng chọn",
+    "frameHint": "Đưa camera về giữa đối tượng đã chọn",
+    "isolateHint": "Chỉ để lại trên màn hình những gì được chọn",
+    "hideHint": "Đưa vùng chọn ra khỏi khung nhìn mà không đụng tới tài liệu",
+    "showAllHint": "Hủy việc ẩn và cô lập. Những gì tài liệu khai báo là ẩn thì vẫn ẩn",
+    "duplicateHint": "Đặt một bản sao của vùng chọn ngay tại chỗ cũ",
+    "groupHint": "Xếp vùng chọn vào chung một nhóm",
+    "deleteHint": "Đưa những gì đang được chọn ra khỏi cảnh",
+    "quadHint": "Chia khung nhìn thành bốn ô",
+    "snap": "Tất cả bắt dính",
+    "snapHint": "Bật hoặc tắt các kiểu bắt dính cùng lúc. Thanh phía trên chỉnh từng kiểu một",
+    "space": "Hệ trục cục bộ",
+    "spaceHint": "Xếp các gizmo theo hướng riêng của đối tượng; khi tắt, chúng theo các trục của thế giới",
+    "display": "Chế độ hiển thị",
+    "displayHint": "Vẽ các bề mặt, các cạnh của chúng, hoặc cả hai",
+    "navigate": "Điều hướng",
+    "navigateHint": "Bay trong cảnh bằng bàn phím, chuột giữ hướng nhìn",
+    "negate": "Phủ định",
+    "negateHint": "Đánh dấu các hình đã chọn làm công cụ để khoét",
+    "carve": "Khắc",
+    "carveHint": "Khoét các hình nhỏ hơn vào hình lớn nhất",
+    "weld": "Hàn",
+    "weldHint": "Hợp nhất các hình đã chọn thành một khối đặc duy nhất",
+    "intersect": "Giữ phần giao",
+    "intersectHint": "Chỉ giữ lại phần chung của các hình đã chọn",
+    "separate": "Tách",
+    "separateHint": "Trả lại các hình đã tạo nên một khối đặc",
+    "addMesh": "Thêm mesh",
+    "addMeshHint": "Đặt một hình khối cơ bản vào cảnh",
+    "addLight": "Thêm ánh sáng",
+    "addLightHint": "Thả một nguồn sáng vào cảnh",
+    "addFigure": "Thêm hình",
+    "addFigureHint": "Đặt một hình bóng dạng khối, mỗi phần sau đó chỉnh sửa được như mọi mesh",
+    "addObject": "Thêm đối tượng",
+    "addObjectHint": "Đặt một điểm xuất phát người chơi, một camera, một bộ kích hoạt hoặc một nhóm vào cảnh",
+    "landscapeSelectHint": "Cầm công cụ trên tay: nhấp để chọn, kéo rê sẽ không còn chạm vào địa hình.",
+    "raiseHint": "Nâng địa hình dưới cọ; với Shift, cọ sẽ đào xuống.",
+    "newLandscape": "Cảnh quan mới",
+    "newLandscapeHint": "Chuẩn bị một địa hình: bảng Cảnh quan hiển thị kích thước và độ phân giải của nó trước khi đặt.",
+    "importHeightmap": "Nhập bản đồ độ cao",
+    "importHeightmapHint": "Tạo một địa hình từ một ảnh độ cao: bảng Cảnh quan hiển thị tệp cần chọn.",
+    "generateReliefHint": "Hiển thị trong bảng Cảnh quan nhiễu sẽ thay thế địa hình nền, các lớp chỉnh sửa vẫn nằm phía trên.",
+    "scatter": "Rải",
+    "scatterHint": "Vẽ ở đâu thì layer vùng rải làm đạo cụ mọc ở đó: nơi cọ đi qua, nó đặt đạo cụ vào.",
+    "landscapeAddHint": "Đặt một địa hình, một lớp chỉnh sửa, một vùng rải hoặc một lớp sơn vào cảnh",
+    "landscapeRemoveHint": "Gỡ khỏi cảnh layer đã chọn, hoặc một lớp khác của cảnh quan.",
+    "needsTerrain": "Không khả dụng khi cảnh chưa có địa hình: tạo một cái bằng Cảnh quan mới, hoặc Thêm ▸ Địa hình.",
+    "needsScatter": "Không khả dụng khi cảnh chưa có vùng rải: hãy thêm một vùng bằng Thêm ▸ Vùng rải.",
+    "leaveIsolation": "Khôi phục khung nhìn",
+    "leaveIsolationHint": "Đưa trở lại khung nhìn mọi thứ đã bị lấy ra, cả ẩn lẫn cô lập"
+  },
+  "snapBar": {
+    "speed": "Tốc độ camera",
+    "speedHint": "Camera bay nhanh đến mức nào. Trình đơn cung cấp các nấc và một mức tự do giữa chúng; khi đang bay, lăn chuột cũng làm điều tương tự.",
+    "speedValue": "{{value}} m/s",
+    "title": "Bắt dính và tốc độ camera",
+    "surface": "Bắt dính bề mặt",
+    "surfaceHint": "Đặt thứ bạn kéo lên bề mặt đầu tiên bên dưới nó. Trình đơn con chỉnh cách nó đáp xuống và khoảng cách phía trên.",
+    "surfaceSettings": "Cài đặt bắt dính bề mặt",
+    "surfaceAligned": "Đã xoay theo",
+    "surfaceFlat": "Thẳng đứng",
+    "translate": "Bắt dính lưới",
+    "translateSteps": "Bước lưới",
+    "translateHint": "Đưa một lần di chuyển tiến theo các bước đều nhau. Trình đơn con chọn bước.",
+    "rotate": "Bắt dính góc",
+    "rotateSteps": "Bước góc",
+    "rotateHint": "Xoay theo các bước đều nhau. Trình đơn con chọn góc, dưới dạng gia số hoặc phần chia của một vòng.",
+    "rotateDivisions": "Số phần chia của một vòng",
+    "scale": "Bắt dính tỉ lệ",
+    "scaleSteps": "Bước tỉ lệ",
+    "scaleHint": "Thay đổi tỉ lệ theo các bước đều nhau. Trình đơn con chọn hệ số.",
+    "lengthValue": "{{value}} {{unit}}",
+    "angleValue": "{{value}}°",
+    "ratioValue": "×{{value}}",
+    "unitM": "m",
+    "surfaceAlign": "Xoay theo",
+    "surfaceOffset": "Độ lệch",
+    "lens": "Ống kính",
+    "lensHint": "Chỉnh ống kính của camera khung nhìn: trường nhìn và khoảng cách mà bên dưới đó không có gì được vẽ. Không có gì được lưu trong cảnh.",
+    "lensSettings": "Cài đặt ống kính",
+    "lensFov": "Trường nhìn",
+    "lensFovHint": "Góc mà khung nhìn bao quát, từ trên xuống dưới, tính theo độ. Rộng hơn thì thấy nhiều hơn cảnh và các cạnh bị méo; hẹp hơn thì khung hình như ống tele.",
+    "lensNear": "Mặt phẳng gần",
+    "lensNearHint": "Tính bằng mét, những gì gần camera hơn sẽ không được vẽ. Hạ xuống để làm việc với một vật nhỏ ở sát; nâng lên nếu các mặt xa bị nhấp nháy.",
+    "needs": {
+      "stopGame": "Hãy dừng trò chơi trước.",
+      "perspective": "Hãy chuyển sang Phối cảnh trước (Cửa sổ › Phép chiếu).",
+      "moveTool": "Hãy chọn công cụ Di chuyển trước.",
+      "handleTool": "Hãy chọn Di chuyển, Xoay hoặc Đổi tỉ lệ trước.",
+      "surfaceSnap": "Hãy bật bắt dính bề mặt trước."
+    }
+  },
+  "sceneNavigation": {
+    "move": "di chuyển",
+    "altitude": "lên, xuống",
+    "boost": "nhanh hơn",
+    "leave": "Esc để thoát",
+    "speed": "{{value}} m/s",
+    "active": "Điều hướng đang bật.",
+    "inactive": "Điều hướng đang tắt."
+  },
+  "sceneDisplay": {
+    "shaded": "Tô bóng",
+    "wireframe": "Khung dây",
+    "both": "Tô bóng và khung dây",
+    "shadedHint": "Các bề mặt được tô bằng vật liệu của chúng, bỏ qua các cạnh",
+    "wireframeHint": "Chỉ các cạnh — đó là thứ cho thấy mesh dày đặc đến mức nào",
+    "bothHint": "Các bề mặt được tô, với các cạnh vẽ đè lên trên",
+    "solid": "Khối đặc",
+    "solidHint": "Một lớp đất sét trơn trên mọi bề mặt: chỉ hình dáng, không có vật liệu",
+    "material": "Xem trước vật liệu",
+    "materialHint": "Các vật liệu chỉ dưới ánh sáng của studio, tắt hết đèn riêng của cảnh",
+    "studio": "Studio",
+    "studioHint": "Một nguồn sáng trung tính và không đổi: mô hình vẫn đọc được ngay cả trong một cảnh không có đèn nào",
+    "matcap": "Matcap",
+    "matcapHint": "Ánh sáng được ghi lại trên một mặt cầu: cái đọc được là khối nổi, không phải màu",
+    "density": "Mật độ",
+    "densityHint": "Từ xanh lá tới đỏ theo số tam giác trên một đơn vị bề mặt: chỗ đỏ là chỗ cần tối ưu hóa",
+    "ghost": "Trong mờ",
+    "ghostHint": "Các bề mặt chỉ hiện rất nhạt, để nhìn thấy các khớp bên trong",
+    "skeleton": "Chỉ bộ xương",
+    "skeletonHint": "Không còn bề mặt nào: chỉ còn lại các xương, để sửa cho đúng mà không phải đoán",
+    "skeletonGap": "Chưa được vẽ: Trillion3D chưa có công cụ hỗ trợ hiển thị xương của bộ xương"
+  },
+  "engineViews": {
+    "title": "Chế độ xem của engine",
+    "hint": "Các chế độ xem gỡ lỗi riêng của engine: chiếu sáng, bóng đổ, hình học ảo hóa…",
+    "groups": {
+      "render": "Kết xuất",
+      "geometry": "Hình học",
+      "materials": "Vật liệu",
+      "temporal": "Khử răng cưa theo thời gian",
+      "lighting": "Chiếu sáng",
+      "surfaceCache": "Bộ đệm bề mặt",
+      "hair": "Tóc",
+      "volumes": "Khối thể tích",
+      "sampledLights": "Đèn lấy mẫu",
+      "shadowMaps": "Bản đồ bóng ảo",
+      "probes": "Đầu dò"
+    },
+    "modes": {
+      "beauty": {
+        "label": "Có chiếu sáng",
+        "hint": "Hình ảnh bình thường, với vật liệu glTF"
+      },
+      "xray": {
+        "label": "Tia X",
+        "hint": "Các cạnh của mọi tam giác được gửi đi, mờ đục và trong suốt, cộng dồn không kiểm tra độ sâu: những gì culling loại bỏ thì vắng mặt, những gì nó giữ lại vẫn hiện ra ngay cả sau một bức tường"
+      },
+      "triangles": {
+        "label": "Tam giác",
+        "hint": "Một màu phẳng duy nhất cho mỗi tam giác được gửi đi"
+      },
+      "clusters": {
+        "label": "Cụm",
+        "hint": "Một màu cho mỗi định danh ổn định của primitive hoặc trang"
+      },
+      "lod": {
+        "label": "Mức chi tiết",
+        "hint": "Mức DAG mà mỗi cụm được vẽ đã được chọn ở khung hình này: mức 0 là đầy đủ chi tiết, các voxel theo mức của chúng"
+      },
+      "hlod": {
+        "label": "Proxy phân cấp (HLOD)",
+        "hint": "Trắng: đối tượng trong phạm vi tải chính; xanh lam: HLOD 0 (các mesh instance riêng của đối tượng, tới phạm vi của HLOD 0); từ vàng trở đi: các mức đã gộp của DAG thế giới"
+      },
+      "voxels": {
+        "label": "Voxel",
+        "hint": "Các pixel được vẽ dạng voxel theo màu của mức chúng thuộc (các mức xa của một đối tượng, một ô HLOD voxel), các tam giác màu xám theo độ sáng"
+      },
+      "screen-error": {
+        "label": "Sai số màn hình",
+        "hint": "Sai số màn hình của từng cụm, chiếu tại độ sâu của mỗi pixel, so với ngưỡng của lát cắt"
+      },
+      "materials": {
+        "label": "Lớp vật liệu",
+        "hint": "Một màu cho mỗi lớp vật liệu: lượt của lớp đã phân giải pixel đó"
+      },
+      "visibility": {
+        "label": "Tầm nhìn",
+        "hint": "Các trang hiển thị được chọn; các nút phân cấp bị loại được đếm, không được vẽ"
+      },
+      "texture-mip": {
+        "label": "Mip texture",
+        "hint": "Không khả dụng: chưa đo việc nạp mip texture vào bộ nhớ"
+      },
+      "overdraw": {
+        "label": "Vẽ chồng",
+        "hint": "Không khả dụng: không có bộ đếm fragment"
+      },
+      "frame-difference": {
+        "label": "Chênh lệch khung hình",
+        "hint": "Hình ảnh hiển thị so với hình trước, chênh lệch độ chói được khuếch đại tám lần: pixel đứng yên màu đen, mọi thay đổi từ hình này sang hình kế tiếp sáng lên"
+      },
+      "reflections": {
+        "label": "Phản xạ",
+        "hint": "Riêng thành phần phản xạ mà ánh sáng thêm vào — dò tia màn hình và các đầu dò phía sau nó — màu đen ở nơi không có gì được phản xạ"
+      },
+      "shadows": {
+        "label": "Bóng đổ",
+        "hint": "Độ nhìn thấy của các đèn có bóng tại mỗi bề mặt, có trọng số theo năng lượng, màu xám thô: trắng khi đầy sáng, đen khi hoàn toàn trong bóng, không có màu vật liệu"
+      },
+      "lighting": {
+        "label": "Chỉ ánh sáng",
+        "hint": "Toàn bộ ánh sáng — đèn được khai báo, phản xạ, ánh sáng nảy và môi trường — trên một bề mặt trắng, không có màu vật liệu và không có phát xạ"
+      },
+      "indirect-diffuse": {
+        "label": "Khuếch tán gián tiếp",
+        "hint": "Chỉ ánh sáng gián tiếp — nảy từ đầu dò, môi trường, ánh sáng bầu trời, cubemap môi trường — trên một bề mặt khuếch tán xám 0,18, đen ở chỗ khác; cần ánh sáng gián tiếp"
+      },
+      "no-temporal-aa": {
+        "label": "Không AA theo thời gian",
+        "hint": "Hình ảnh có chiếu sáng khi bỏ qua tích lũy theo thời gian: hình ảnh thô của khung hình"
+      },
+      "taa-input": {
+        "label": "Đầu vào TAA",
+        "hint": "Hình ảnh mà bước phân giải theo thời gian nhận được, có jitter và chưa tích lũy gì: mỗi pixel hiển thị cho thấy pixel kết xuất mà nó rơi vào"
+      },
+      "taa-rejection": {
+        "label": "Loại bỏ lịch sử",
+        "hint": "Mức loại bỏ tô bóng mà bước cập nhật lịch sử áp dụng tại mỗi pixel, xám thô: trắng nơi lịch sử được giữ, đen nơi bị loại, ngoài màn hình màu đen"
+      },
+      "taa-validity": {
+        "label": "Độ hợp lệ của lịch sử",
+        "hint": "Độ hợp lệ lịch sử của mỗi pixel sau khi cập nhật, xám thô: trắng là lịch sử đầy đủ, đen là lịch sử bắt đầu lại"
+      },
+      "taa-flicker": {
+        "label": "Nhấp nháy",
+        "hint": "Số đo nhấp nháy theo pixel, thô: đỏ là sai số được khuếch đại tám lần, xanh lá là số lần nhấp nháy so với mức tối đa, xanh lam là độ phủ của vật trong suốt làm giảm nó"
+      },
+      "taa-shading": {
+        "label": "Loại bỏ tô bóng",
+        "hint": "Loại bỏ tô bóng theo pixel, thô, trắng nơi lịch sử được giữ: đỏ là không có phần nới rộng do sai số nhấp nháy, xanh lá là có, xanh lam là trải trên 3×3 — hệ số mà bước cập nhật áp dụng"
+      },
+      "taa-reprojection": {
+        "label": "Tái chiếu",
+        "hint": "Các lần tái chiếu bắt đầu lại theo pixel, thô: đỏ là lộ ra do thị sai, xanh lá là lỗ được lấp bằng chuyển động của vật che, xanh lam là nằm ngoài màn hình trước"
+      },
+      "taa-motion": {
+        "label": "Chuyển động",
+        "hint": "Chuyển động mà phân tích theo thời gian thấy theo pixel, thô: đỏ là quãng di chuyển cho số đo nhấp nháy, xanh lá là hoạt ảnh pixel, xanh lam là mép tái chiếu, trắng nơi chuyển động phẳng"
+      },
+      "taa-thin": {
+        "label": "Hình học mảnh",
+        "hint": "Phát hiện hình học mảnh theo pixel, thô: đỏ là trọng số nới lỏng của giới hạn kẹp lịch sử, xanh lá là vùng lỗ của cụm, xanh lam là lịch sử độ phủ"
+      },
+      "taa-material-history": {
+        "label": "Độ phản ứng theo vật liệu",
+        "hint": "Độ phản ứng mà mỗi pixel lấy từ vật liệu của nó (mờ đục hoặc trong suốt), thô: đen là không có, xám một phần ba là hoạt ảnh pixel, trắng là hoạt ảnh pixel có lịch sử bắt đầu lại"
+      },
+      "surface-cache-albedo": {
+        "label": "Albedo",
+        "hint": "Toàn bộ atlas thẻ của các mesh, lớp albedo như được lưu, đen ở nơi không chụp được gì; cần cắm một bộ raster thẻ để hiện một lần chụp"
+      },
+      "surface-cache-normal": {
+        "label": "Pháp tuyến",
+        "hint": "Toàn bộ atlas, pháp tuyến của mỗi texel trong hệ trục của thẻ (x và y, z được khôi phục), đen ở nơi không chụp được bề mặt nào"
+      },
+      "surface-cache-depth": {
+        "label": "Chiều sâu",
+        "hint": "Toàn bộ atlas, độ sâu của mỗi texel trong hộp của thẻ dưới dạng xám (trắng là mặt trong), đỏ tím ở nơi không chụp được bề mặt nào"
+      },
+      "surface-cache-cards": {
+        "label": "Thẻ",
+        "hint": "Toàn bộ atlas, một màu cho mỗi thẻ, đen ở nơi không giữ trang atlas nào"
+      },
+      "surface-cache-fill": {
+        "label": "Độ lấp đầy atlas",
+        "hint": "Toàn bộ atlas: xanh lá nơi texel thuộc mức thô nhất của một thẻ (luôn được giữ), xanh lam là một trang mịn hơn, đen là trống"
+      },
+      "surface-cache-age": {
+        "label": "Tuổi trang",
+        "hint": "Toàn bộ atlas, số khung hình kể từ khi mỗi trang được chụp: trắng khi dưới một, từ đỏ sang xanh lam khi cũ dần, đen nơi không giữ trang nào"
+      },
+      "hair-light-bounds": {
+        "label": "Giới hạn chiếu sáng",
+        "hint": "Các thành phần của sợi tóc, voxel hóa và atlas bóng sâu được liệt kê trên hình ảnh, cùng các hộp nhóm macro được yêu cầu và các frustum bóng sâu; cần hairStrands và các sợi tóc"
+      },
+      "hair-deep-opacity-maps": {
+        "label": "Bản đồ độ mờ đục sâu",
+        "hint": "Độ sâu và các lớp của bóng sâu hairDeepShadowDebugIndex đặt cạnh nhau trên hình ảnh, các lớp chia cho hairDeepShadowDebugScale; cần một đèn đổ bóng sâu cho tóc"
+      },
+      "hair-macro-group-screen-rect": {
+        "label": "Khung nhóm macro",
+        "hint": "Một khung xanh lá quanh các pixel mà mỗi nhóm macro sợi tóc bao phủ, và một khung quanh tất cả; cần hairStrands và một cảnh có sợi tóc"
+      },
+      "hair-voxels-density": {
+        "label": "Mật độ voxel",
+        "hint": "Số sợi tóc dọc theo tia của mỗi pixel xuyên qua các voxel, từ xanh lá đến đỏ, hoặc trang đầu tiên chứa voxel; cần hairVoxelization"
+      },
+      "heterogeneous-volumes-dda-marching": {
+        "label": "Duyệt DDA",
+        "hint": "Độ truyền qua xuyên qua các lưới voxel ortho và frustum, duyệt từng ô (DDA) từ camera tới bề mặt mờ đục; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-marching": {
+        "label": "Duyệt theo mẫu",
+        "hint": "Độ truyền qua xuyên qua lưới ortho theo mẫu, mỗi bước một voxel dọc theo tia của mỗi pixel; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-majorant": {
+        "label": "Lấy mẫu majorant",
+        "hint": "Độ truyền qua xuyên qua lưới ortho, lấy mẫu majorant của ô dưới mỗi bước; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-max-majorant": {
+        "label": "Lấy mẫu majorant tối đa",
+        "hint": "Độ truyền qua xuyên qua lưới ortho, lấy mẫu majorant lớn nhất của lưới; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-majorant-dda": {
+        "label": "Lấy mẫu majorant DDA",
+        "hint": "Độ truyền qua xuyên qua lưới ortho theo mẫu, lần lượt duyệt các ô của lưới majorant; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-delta-tracking": {
+        "label": "Theo dõi delta có trọng số",
+        "hint": "Độ truyền qua xuyên qua lưới ortho bằng theo dõi delta có trọng số theo phổ, một bước ngẫu nhiên cho mỗi pixel; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-ratio-tracking": {
+        "label": "Theo dõi tỉ số",
+        "hint": "Độ truyền qua xuyên qua lưới ortho bằng theo dõi tỉ số, một bước ngẫu nhiên cho mỗi pixel; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-spectral-ratio-tracking": {
+        "label": "Theo dõi tỉ số theo phổ",
+        "hint": "Độ truyền qua xuyên qua lưới ortho bằng theo dõi tỉ số theo phổ, một bước ngẫu nhiên cho mỗi pixel; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-tracking-majorant-dda": {
+        "label": "Theo dõi delta (DDA)",
+        "hint": "Độ truyền qua xuyên qua lưới ortho bằng theo dõi delta, lần lượt duyệt các ô của lưới majorant; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+      },
+      "sampled-lights-overview": {
+        "label": "Tổng quan",
+        "hint": "Chế độ xem vật đổ bóng và chế độ xem chất lượng đặt cạnh nhau, trên hình ảnh bình thường; cần sampledLights"
+      },
+      "sampled-lights-shadow-casters": {
+        "label": "Vật đổ bóng",
+        "hint": "Bề mặt mà các tia bóng chạm tới tại mỗi pixel, một màu cho mỗi đối tượng, được chiếu bằng một đèn cố định, là bầu trời nếu không có; cần sampledLights"
+      },
+      "sampled-lights-shadow-caster-quality": {
+        "label": "Chất lượng vật đổ bóng",
+        "hint": "Bề mặt tia chạm nằm sau bề mặt được vẽ (cam tới đỏ: thiếu vật đổ bóng) hoặc phía trước (xanh lam: không khớp), theo sampledLightsVisualizeShadowCasterMissingDistance và PoorDistance; cần sampledLights"
+      },
+      "sampled-lights-complexity-opaque": {
+        "label": "Độ phức tạp bề mặt",
+        "hint": "Các đèn của ô dưới con trỏ trên bề mặt, sắp theo trọng số kèm loại và tên, vẽ tới tận pixel, cộng một bản đồ nhiệt chi phí lấy mẫu theo pixel; cần sampledLights"
+      },
+      "sampled-lights-complexity-hair-strands": {
+        "label": "Độ phức tạp của tóc",
+        "hint": "Không khả dụng: độ phức tạp ánh sáng của sợi tóc chưa được vẽ, chỉ có bề mặt và lớp trong mờ gần nhất"
+      },
+      "sampled-lights-complexity-front-layer": {
+        "label": "Độ phức tạp lớp trước",
+        "hint": "Các đèn của ô dưới con trỏ trên lớp trong mờ gần nhất, sắp theo trọng số, cộng một bản đồ nhiệt chi phí lấy mẫu; cần sampledLights và sampledLightsFrontLayer"
+      },
+      "sampled-lights-complexity-volume": {
+        "label": "Độ phức tạp của sương mù",
+        "hint": "Không khả dụng: độ phức tạp ánh sáng của khối sương mù chưa được vẽ, chỉ có bề mặt và lớp trong mờ gần nhất"
+      },
+      "sampled-lights-complexity-translucency-volume": {
+        "label": "Độ phức tạp trong mờ",
+        "hint": "Không khả dụng: độ phức tạp ánh sáng của khối chiếu sáng trong mờ chưa được vẽ, chỉ có bề mặt và lớp trong mờ gần nhất"
+      },
+      "subsurface-profiles": {
+        "label": "Hồ sơ dưới bề mặt",
+        "hint": "Hồ sơ của mỗi pixel dưới bề mặt ở giữa hình ảnh, một màu và một ký tự cho mỗi hồ sơ, mờ đi nơi tán xạ hẹp hơn một pixel, kèm danh sách hồ sơ; cần subsurfaceScattering"
+      },
+      "virtual-shadow-map-shadow-casters": {
+        "label": "Vật đổ bóng",
+        "hint": "Hộp của mọi vị trí đặt có vật đổ bóng làm mất hiệu lực các trang bóng, theo màu lớp của nó, kèm chú giải; cần bóng đổ"
+      },
+      "virtual-shadow-map-clipmap-virtual-space": {
+        "label": "Không gian ảo của clipmap",
+        "hint": "Clipmap bóng của mặt trời thứ nhất trong không gian ảo của các mức, trên hình ảnh màu xám; cần bóng đổ và bản đồ bóng ảo"
+      },
+      "virtual-shadow-map-shadow-factor": {
+        "label": "Hệ số bóng",
+        "hint": "Phần ánh sáng chạm tới bề mặt, vàng là được chiếu sáng, xanh lam đậm là trong bóng, trên hình ảnh màu xám; cần bóng đổ và bản đồ bóng ảo"
+      },
+      "virtual-shadow-map-clipmap-or-mip": {
+        "label": "Mức clipmap hoặc mip",
+        "hint": "Mức clipmap hoặc mip mà mỗi pixel đọc, một màu cho mỗi mức, trên hình ảnh màu xám; cần bóng đổ và bản đồ bóng ảo"
+      },
+      "virtual-shadow-map-virtual-page": {
+        "label": "Trang ảo",
+        "hint": "Trang ảo mà mỗi pixel đọc, một màu cho mỗi trang, trên hình ảnh màu xám; cần bóng đổ và bản đồ bóng ảo"
+      },
+      "virtual-shadow-map-cached-page": {
+        "label": "Trang trong bộ đệm",
+        "hint": "Trang mà mỗi pixel đọc đang nằm trong bộ đệm hay đã mất hiệu lực, trên hình ảnh màu xám, kèm chú giải; cần bóng đổ và bản đồ bóng ảo"
+      },
+      "virtual-shadow-map-ray-count": {
+        "label": "Số tia",
+        "hint": "Số tia được dò tại mỗi pixel so với mức tối đa, từ xanh lá đến đỏ, trên hình ảnh; cần bóng đổ và bản đồ bóng ảo"
+      },
+      "virtual-shadow-map-general-debug": {
+        "label": "Khoảng cách tới vật che",
+        "hint": "Khoảng cách từ mỗi pixel tới vật che của nó dưới dạng xám, trên hình ảnh; cần bóng đổ và bản đồ bóng ảo"
+      },
+      "virtual-shadow-map-dirty-page": {
+        "label": "Trang được vẽ lại",
+        "hint": "Các trang được vẽ ở khung hình này, trên hình ảnh màu xám; cần bóng đổ và bản đồ bóng ảo"
+      },
+      "virtual-shadow-map-gpu-invalidated-page": {
+        "label": "Trang mất hiệu lực (GPU)",
+        "hint": "Các trang mà vật đổ bóng làm mất hiệu lực, trên hình ảnh màu xám; cần bóng đổ và bản đồ bóng ảo"
+      },
+      "virtual-shadow-map-merged-page": {
+        "label": "Trang đã gộp",
+        "hint": "Các trang có lớp tĩnh đã được gộp, trên hình ảnh màu xám; cần bóng đổ và bản đồ bóng ảo"
+      },
+      "virtual-shadow-map-overdraw": {
+        "label": "Vẽ chồng bóng",
+        "hint": "Số lần raster bóng đã vẽ mỗi texel, trên hình ảnh màu xám; cần bóng đổ và bản đồ bóng ảo"
+      },
+      "rect-light-atlas": {
+        "label": "Atlas đèn hình chữ nhật",
+        "hint": "Atlas các hình ảnh của đèn hình chữ nhật trên hình ảnh, với các ô, đường chân trời, hình chữ nhật trống và các con số; cần một hình chữ nhật có đặt sourceTexture"
+      },
+      "light-profile-atlas": {
+        "label": "Atlas hồ sơ ánh sáng",
+        "hint": "Atlas các hồ sơ ánh sáng trên hình ảnh, với các lát và con số; cần một đèn có đặt iesProfile"
+      },
+      "surface-cache-direct-stats": {
+        "label": "Thống kê cập nhật trực tiếp",
+        "hint": "Bảng cập nhật ánh sáng trực tiếp của bộ đệm bề mặt (biểu đồ tần suất ô theo nhóm ưu tiên, ngân sách, số trang và ô được chiếu sáng) trên hình ảnh; cần một cảnh có mesh mang thẻ"
+      },
+      "surface-cache-indirect-stats": {
+        "label": "Thống kê cập nhật gián tiếp",
+        "hint": "Bảng cập nhật ánh sáng gián tiếp của bộ đệm bề mặt trên hình ảnh; cần một cảnh có mesh mang thẻ"
+      },
+      "surface-cache-direct-lighting-stats": {
+        "label": "Đèn trực tiếp",
+        "hint": "Các đèn mà bước cập nhật trực tiếp thu thập, kích thước atlas và cập nhật, phương pháp và số lần dò, cùng các thẻ và ô được chiếu sáng, trên hình ảnh; cần một cảnh có mesh mang thẻ"
+      },
+      "surface-cache-scene-stats": {
+        "label": "Thống kê cảnh",
+        "hint": "Số vị trí đặt, thẻ mesh và thẻ của bộ đệm bề mặt trên hình ảnh; cần một cảnh có mesh mang thẻ"
+      },
+      "surface-cache-primitive-groups": {
+        "label": "Nhóm primitive",
+        "hint": "Hộp của mọi vị trí đặt có thẻ mesh, màu trắng; cần một cảnh có mesh mang thẻ"
+      },
+      "radiance-cache-stats": {
+        "label": "Thống kê bộ đệm bức xạ",
+        "hint": "Thống kê cập nhật đầu dò thế giới trên hình ảnh (đầu dò trong atlas, chưa lấp, đang làm mới, bị từ chối, đang chờ, ô được đánh dấu); cần đầu dò màn hình cùng bộ đệm bức xạ"
+      },
+      "screen-probe-gather-debug": {
+        "label": "Số đầu dò màn hình",
+        "hint": "Số đầu dò màn hình, đồng đều và thích ứng, trên hình ảnh; cần đầu dò màn hình"
+      },
+      "screen-probe-placement": {
+        "label": "Vị trí đầu dò",
+        "hint": "Nơi các đầu dò màn hình nằm, một ô vuông tại pixel của mỗi đầu dò, trên hình ảnh; cần đầu dò màn hình"
+      },
+      "screen-probe-traces": {
+        "label": "Tia dò của đầu dò",
+        "hint": "Các tia của đầu dò màn hình gần con trỏ nhất, dưới dạng đường kẻ tô màu theo bức xạ của chúng, trên hình ảnh; cần đầu dò màn hình"
+      },
+      "reflection-traces": {
+        "label": "Tia dò phản xạ",
+        "hint": "Tia phản xạ của pixel dưới con trỏ (debugCursorX, debugCursorY): một đường tô màu theo bức xạ, một dấu chữ thập ở cuối, khoảng cách và bức xạ dạng văn bản; cần phản xạ"
+      },
+      "radiance-cache-probes": {
+        "label": "Đầu dò thế giới",
+        "hint": "Một hình cầu tại mỗi đầu dò thế giới, tô màu theo ánh sáng nó chứa, trên hình ảnh; cần các đầu dò thế giới"
+      },
+      "scene-visualization": {
+        "label": "Cảnh trong bộ đệm",
+        "hint": "Cảnh được dò từ camera, chiếu sáng bằng những gì bộ đệm bề mặt chứa tại mỗi điểm chạm, trên hình ảnh; cần bộ đệm bề mặt"
+      },
+      "material-properties": {
+        "label": "Thuộc tính vật liệu",
+        "hint": "Vật liệu của pixel dưới con trỏ (debugCursorX, debugCursorY) dạng bảng văn bản trên hình ảnh; cần bề mặt được chiếu sáng"
+      },
+      "screen-probe-tile-stats": {
+        "label": "Chế độ ô",
+        "hint": "Các ô của từng chế độ tích phân đầu dò màn hình trên hình ảnh, kèm chú giải; cần đầu dò màn hình với phân loại ô của bước tích phân"
+      }
+    },
+    "needs": {
+      "sampledLights": "Hãy bật đèn lấy mẫu trước (Cài đặt › Kết xuất › Bóng đổ).",
+      "hairStrands": "Hãy bật sợi tóc trước (Cài đặt › Kết xuất › Hiệu ứng).",
+      "volumeGrids": "Hãy đặt “Phương pháp bóng của khối” thành 1 trước (Cài đặt › Kết xuất › Hiệu ứng)."
+    }
+  },
+  "sceneViews": {
+    "free": "Phối cảnh",
+    "freeHint": "Khung nhìn đang được điều khiển: khung nhìn duy nhất xoay được",
+    "pane": "{{view}} — khung nhìn {{number, number}}",
+    "paneHint": "Chọn những gì ô này hiển thị — một phối cảnh, một trục không xoay, hoặc một camera của cảnh",
+    "throughCameraHint": "Nhìn qua camera này; khi đó xoay quanh sẽ di chuyển chính camera",
+    "front": "Mặt trước",
+    "back": "Mặt sau",
+    "left": "Bên trái",
+    "right": "Bên phải",
+    "top": "Mặt trên",
+    "bottom": "Mặt dưới",
+    "frontHint": "Nhìn cảnh từ phía trước, không có phối cảnh",
+    "backHint": "Nhìn cảnh từ phía sau, không có phối cảnh",
+    "leftHint": "Nhìn cảnh từ bên trái, không có phối cảnh",
+    "rightHint": "Nhìn cảnh từ bên phải, không có phối cảnh",
+    "topHint": "Nhìn cảnh từ trên xuống, không có phối cảnh",
+    "bottomHint": "Nhìn cảnh từ dưới lên, không có phối cảnh"
+  }
+}

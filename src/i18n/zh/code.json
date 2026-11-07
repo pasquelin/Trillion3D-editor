@@ -1,0 +1,54 @@
+{
+  "code": {
+    "unavailable": "编辑器无法加载。",
+    "noProblems": "没有问题",
+    "openProblem": "在该行打开",
+    "at": "第 {{line, number}} 行，第 {{column, number}} 列",
+    "inputMap": {
+      "overwrite": "映射“{{winner}}”和“{{loser}}”都声明了动作 {{action}}：“{{winner}}”优先（{{reason}}）。",
+      "overwriteBuiltIn": "映射“{{map}}”和内置映射“{{builtIn}}”都声明了动作 {{action}}：“{{winner}}”优先（{{reason}}）。",
+      "higher": "优先级更高",
+      "later": "优先级相同，按项目顺序",
+      "builtInLast": "优先级相同，内置映射排在项目映射之后",
+      "open": "在输入映射编辑器中打开“{{name}}”"
+    },
+    "playerStart": {
+      "overNothing": "“{{name}}”悬空：此玩家出生点下方没有物理体，角色将下坠至坠落高度后才会重生。",
+      "fix": "为其下方的地面添加物理体（细节 › 物理 › 模拟：固定）。单击即可选中“{{name}}”。"
+    },
+    "mapCheck": {
+      "missingFile": "“{{name}}”引用了 {{path}}，该文件已不在项目中：它所需的内容在游戏中将缺失。",
+      "missingFileFix": "将文件放回此路径，或在其细节中选择另一个文件。",
+      "materialFile": "“{{name}}”的材质 {{material}} 引用了 {{path}}，该文件已不在项目中。",
+      "materialFileFix": "打开该材质以选择另一张图片，或将文件放回此路径。",
+      "modelEmpty": "模型“{{name}}”没有源：它不会绘制任何内容。",
+      "modelNotManifest": "“{{name}}”的源 {{path}} 不是已编译的模型：它不会绘制任何内容。",
+      "modelFix": "一个模型 Actor 引用了已编译模型的清单：请从内容浏览器放置该模型，或删除此 Actor。",
+      "noSound": "环境声音“{{name}}”不会播放任何内容：没有为其指定声音。",
+      "noSoundFix": "在其细节中为其选择一个声音。",
+      "noEffect": "粒子特效“{{name}}”不播放任何内容：它没有指定粒子系统。",
+      "noEffectFix": "请在其细节中为它选择一个粒子系统。",
+      "startsOverlap": "玩家出生点“{{name}}”和“{{other}}”重叠：其中一个很可能是遗留在原处的副本，而游戏只会从其中一个开始。",
+      "startsOverlapFix": "将它们分开，或删除多余的那个。",
+      "firstBody": "第一个刚体",
+      "secondBody": "第二个刚体",
+      "constraintNone": "约束“{{name}}”没有{{which}}：它什么也连接不了。",
+      "constraintMissing": "约束“{{name}}”的{{which}}已不在场景中：它什么也连接不了。",
+      "constraintNoPhysics": "约束“{{name}}”的{{which}}“{{body}}”未被模拟：关节无法连接它。",
+      "constraintFix": "请在细节 › 约束中选择一个带物理的网格体，或为刚体添加物理。",
+      "sceneFile": "场景引用了 {{path}}，它已不在项目中（{{place}}）。",
+      "sceneFileFix": "点击会打开 {{place}}，可在那里更改该路径。",
+      "select": "点击会选中“{{name}}”。",
+      "selectBoth": "点击会同时选中两者。"
+    },
+    "languages": {
+      "typescript": "TypeScript",
+      "javascript": "JavaScript",
+      "json": "JSON",
+      "markdown": "Markdown",
+      "css": "CSS",
+      "html": "HTML",
+      "plaintext": "纯文本"
+    }
+  }
+}

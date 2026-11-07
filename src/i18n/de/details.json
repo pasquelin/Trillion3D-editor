@@ -1,0 +1,462 @@
+{
+  "details": {
+    "kinds": {
+      "mesh": "Form",
+      "light": "Licht",
+      "camera": "Kamera",
+      "group": "Gruppe",
+      "playerStart": "Spielerstart",
+      "trigger": "Auslöser",
+      "model": "Modell",
+      "constraint": "Physik-Constraint",
+      "particleEffect": "Partikeleffekt",
+      "ambientSound": "Umgebungston",
+      "audioVolume": "Audio-Volumen"
+    },
+    "shapes": {
+      "box": "Würfel",
+      "sphere": "Kugel",
+      "cylinder": "Zylinder",
+      "cone": "Kegel",
+      "torus": "Torus",
+      "plane": "Ebene",
+      "capsule": "Kapsel"
+    },
+    "lights": {
+      "directional": "Gerichtet (Sonne)",
+      "point": "Punktförmig",
+      "spot": "Spot",
+      "ambient": "Umgebungslicht",
+      "hemisphere": "Himmel (Halbkugel)",
+      "rectArea": "Rechteckig"
+    },
+    "settings": {
+      "title": "Szene",
+      "world": "Welt",
+      "sceneName": "Name",
+      "sceneFile": "Datei",
+      "sceneActors": "Akteure",
+      "sceneLights": "Lichter",
+      "background": "Farbe der Kulisse",
+      "gravity": "Schwerkraft (m/s²)",
+      "player": "Spieler",
+      "walkSpeed": "Gehgeschwindigkeit (m/s)",
+      "jumpSpeed": "Sprung (m/s)",
+      "jumps": "Anzahl der Sprünge",
+      "killZ": "Fallgrenze (m)",
+      "partOn": "Aktiv",
+      "skyParts": {
+        "atmosphere": "Atmosphäre",
+        "sun": "Sonne",
+        "skyLight": "Himmelslicht",
+        "heightFog": "Höhennebel",
+        "clouds": "Wolken"
+      },
+      "skyPartNeeds": {
+        "clouds": "Wolken brauchen die Atmosphäre: Schalten Sie sie zuerst ein, im Abschnitt Atmosphäre"
+      },
+      "skyPartHints": {
+        "atmosphere": "Die Luft des Planeten: die Farbe des Himmels, Morgengrauen und Abenddämmerung, der Dunst, der die Ferne blau färbt. Die Wolken brauchen sie. Ausgeschaltet wird sie nicht mehr gezeichnet und ihre Einstellungen werden vergessen",
+        "sun": "Die Sonne: ihr gerichtetes Licht, ihre Scheibe, ihre Schatten und ihre Strahlen. Ausgeschaltet wird sie nicht mehr gezeichnet und ihre Einstellungen werden vergessen",
+        "skyLight": "Das Licht, das der Himmel überall verbreitet und das die schattigen Bereiche erhellt. Ausgeschaltet werden seine Einstellungen vergessen",
+        "heightFog": "Ein Nebel, der in Bodennähe dichter ist und nach oben hin dünner wird. Ausgeschaltet wird er nicht mehr gezeichnet und seine Einstellungen werden vergessen",
+        "clouds": "Volumetrische Wolken, von der Sonne beleuchtet, die ihren Schatten werfen. Ausgeschaltet werden sie nicht mehr gezeichnet und ihre Einstellungen werden vergessen"
+      },
+      "skyGroups": {
+        "atmosphere": {
+          "air": "Zusammensetzung der Luft",
+          "planet": "Himmelskörper",
+          "render": "Rendern"
+        },
+        "sun": {
+          "shafts": "Lichtstrahlen",
+          "clouds": "Sonne und Wolken",
+          "advanced": "Erweitert"
+        },
+        "skyLight": {
+          "source": "Lichtquelle",
+          "occlusion": "Objekte, die den Himmel verdecken",
+          "clouds": "Unter den Wolken",
+          "rays": "Raytracing"
+        },
+        "heightFog": {
+          "reach": "Reichweite",
+          "views": "Wo er gezeichnet wird"
+        },
+        "clouds": {
+          "storm": "Gewitter und Blitze",
+          "layout": "Anordnung",
+          "shape": "Form",
+          "light": "Beleuchtung",
+          "reach": "Reichweite und Qualität",
+          "haze": "Dunst auf den Wolken",
+          "visibility": "Sichtbarkeit"
+        }
+      },
+      "skyGroupHints": {
+        "atmosphere": {
+          "air": "Die Gase, aus denen die Farbe des Himmels entsteht. Zu ändern für den Himmel eines anderen Planeten oder sehr verschmutzte Luft.",
+          "planet": "Die Größe des Himmelskörpers und sein Platz unter der Szene. Nur aus großer Höhe oder in einer sehr großen Szene sichtbar.",
+          "render": "Was die Berechnung kostet und was auf dem Bildschirm gezeichnet wird."
+        },
+        "sun": {
+          "shafts": "Die Strahlen, die von der Sonne ausgehen, und die, die Objekte im Dunst ausschneiden, wenn man zu ihr blickt.",
+          "clouds": "Der Schatten, den die Wolken auf den Boden legen, und das Sonnenlicht in ihnen.",
+          "advanced": "Seltene Einstellungen: mehrere gerichtete Lichter, volumetrischer Nebel."
+        },
+        "skyLight": {
+          "source": "Woher das Bild des Himmels kommt, wenn es nicht live aufgenommen wird, und was das Licht tun darf.",
+          "occlusion": "Der Umgebungsschatten an bedeckten Orten, über die Distanzfelder.",
+          "clouds": "Das Licht der Luft, das unter den Wolken nachlässt.",
+          "rays": "Das diffuse Licht des Himmels, durch Strahlen gefunden statt aus der Aufnahme gelesen."
+        },
+        "heightFog": {
+          "reach": "Wo der Nebel in der Ferne aufhört und die Farbe, die er von der Atmosphäre erhält.",
+          "views": "Die Ansichten, die den Nebel zeigen, und sein Ausschnitt für die Komposition."
+        },
+        "clouds": {
+          "storm": "Die Farbe der Gewitterwolken und die Blitze. Für einen bedrohlichen Himmel.",
+          "layout": "Wo die Wolken stehen und welche Familien vorherrschen. Um einen bestimmten Himmel zu gestalten.",
+          "shape": "Die Rauschmuster, die die Wolken aufteilen: Ränder, Windungen, Feinheit. Feineinstellungen, erst nach der Bewölkung zu ändern.",
+          "light": "Wie das Licht die Wolken durchdringt: Eigenschatten, Reflexionen, Halo, Boden.",
+          "reach": "Wie weit die Wolken verfolgt werden und wie fein: der Kompromiss zwischen Schärfe und Tempo.",
+          "haze": "Hält den Schleier der Luft auf nahen Wolken zurück.",
+          "visibility": "Wo die Wolken zählen: die Ansicht, die Aufnahme des Himmels, die Komposition auf einem anderen Hintergrund."
+        }
+      },
+      "backgroundHint": "Die einheitliche Farbe, die dort gezeichnet wird, wo nichts anderes ist: Atmosphäre und ein Hintergrundbild überdecken sie",
+      "gravityHint": "Die Beschleunigung, die Körper und Spieler im Spiel nach unten zieht: 9,81 ist die Erde, 1,62 der Mond, 0 hebt den Fall auf",
+      "killZHint": "Die Höhe, unter der ein fallender Spieler wieder an seinem Spielerstart beginnt (KillZ). Unter den tiefsten Punkt der Szene legen",
+      "walkSpeedHint": "Wie schnell der Spieler geht, im Spiel",
+      "jumpSpeedHint": "Die Geschwindigkeit nach oben beim Start eines Sprungs: 4,2 m/s steigen unter der Erdschwerkraft etwa 0,9 m hoch",
+      "jumpsHint": "Wie viele Sprünge der Spieler aneinanderreiht, bevor er wieder den Boden berührt: 1 ist ein einfacher Sprung, 2 ein Doppelsprung",
+      "noLevel": "Öffnen Sie eine Szene, um ihre Einstellungen zu sehen.",
+      "backdrop": "Hintergrund",
+      "backdropKind": "Hintergrund",
+      "backdrops": {
+        "sky": "Physikalischer Himmel",
+        "color": "Farbe",
+        "skybox": "Skybox"
+      },
+      "backdropHints": {
+        "sky": "Der Himmel der Engine hinter der Szene: Luft, Sonne, Himmelslicht, Nebel und Wolken, jeweils in seinem Abschnitt unten eingestellt. Ein in der Zeile Himmel gewähltes Bild liegt hinter den Wolken und dem Nebel",
+        "color": "Eine einheitliche Farbe hinter der Szene, ohne Himmel und Sonne: nur die eigenen Lichter der Szene beleuchten sie. Ein Wechsel des Hintergrunds setzt den Himmel auf seine Ausgangswerte zurück",
+        "skybox": "Ein Himmel des Projekts, ein Bild oder ein 360°-Video allein hinter der Szene: er beleuchtet sie auch. Luft, Sonne, Nebel und Wolken gehen aus; wird die Atmosphäre wieder eingeschaltet, kehrt der physikalische Himmel zurück, das Bild dahinter. Es braucht einen Himmel oder ein Bild im Projekt"
+      },
+      "skybox": "Himmel",
+      "skyboxHint": "Was hinter der Szene hängt: ein Himmelsdokument, mit seiner Farbkorrektur und seiner Sonne, oder ein Bild oder ein 360°-Video unverändert. Unter Physikalischer Himmel liegt es hinter den Wolken und dem Nebel; sonst wird es allein zum Hintergrund. Ziehen Sie eines hierher aus dem Inhaltsbrowser",
+      "skyboxNone": "Keiner",
+      "skyboxMissing": "Himmel nicht gefunden",
+      "skyboxClear": "Den Himmel entfernen",
+      "skyboxClearHint": "Nimmt ab, was hinter der Szene hängt: Die Teile des Himmels, die es aus- oder eingeschaltet hatte, kehren zurück wie zuvor — die Datei bleibt im Projekt",
+      "skyboxOpen": "Himmel öffnen",
+      "skyboxOpenHint": "Doppelklicken, um diesen Himmel in seinem eigenen Bereich zu öffnen"
+    },
+    "engine": "Engine (erweitert)",
+    "engineHint": "Die Engine-Felder dieses Akteurs, die die Abschnitte oben noch nicht einordnen, mit ihrer Bedeutung. Ein hier gesetztes Feld hat Vorrang vor dem Rest.",
+    "engineSearch": "Felder durchsuchen…",
+    "engineTargets": {
+      "object": "Objekt",
+      "material": "Material",
+      "light": "Licht",
+      "physics": "Physikkörper"
+    },
+    "collision": {
+      "title": "Kollision",
+      "preset": "Voreinstellung",
+      "byBody": "Standard ({{profile}})",
+      "profiles": {
+        "NoCollision": "Keine Kollision",
+        "BlockAll": "Blockiert alles",
+        "OverlapAll": "Überlappt alles",
+        "BlockAllDynamic": "Blockiert alles (beweglich)",
+        "OverlapAllDynamic": "Überlappt alles (beweglich)",
+        "IgnoreOnlyPawn": "Ignoriert Charaktere",
+        "OverlapOnlyPawn": "Überlappt Charaktere",
+        "Pawn": "Charakter",
+        "Spectator": "Zuschauer",
+        "CharacterMesh": "Charakter-Mesh",
+        "PhysicsActor": "Physikobjekt",
+        "Destructible": "Zerstörbar",
+        "InvisibleWall": "Unsichtbare Wand",
+        "InvisibleWallDynamic": "Bewegliche unsichtbare Wand",
+        "Trigger": "Auslösezone",
+        "Ragdoll": "Ragdoll-Puppe",
+        "Vehicle": "Fahrzeug",
+        "UI": "Benutzeroberfläche"
+      },
+      "enabled": "Kollision aktiv",
+      "enabledModes": {
+        "noCollision": "Keine Kollision",
+        "queryOnly": "Nur Abfragen (ohne Physik)",
+        "physicsOnly": "Nur Physik (ohne Abfragen)",
+        "queryAndPhysics": "Abfragen und Physik"
+      },
+      "objectType": "Objekttyp",
+      "responsesTitle": "Reaktionen",
+      "responses": {
+        "ignore": "Ignorieren",
+        "overlap": "Überlappen",
+        "block": "Blockieren"
+      },
+      "allChannels": "Alle",
+      "channels": {
+        "visibility": "Sichtbarkeit",
+        "camera": "Kamera",
+        "worldStatic": "Statische Welt",
+        "worldDynamic": "Dynamische Welt",
+        "pawn": "Charakter",
+        "physicsBody": "Physikkörper",
+        "vehicle": "Fahrzeug",
+        "destructible": "Zerstörbar"
+      },
+      "shape": "Form",
+      "shapes": {
+        "auto": "Automatisch",
+        "box": "Quader",
+        "sphere": "Kugel",
+        "capsule": "Kapsel",
+        "cylinder": "Zylinder",
+        "hull": "Konvexe Hülle",
+        "triangles": "Exaktes Mesh",
+        "compound": "Zusammengesetzt"
+      },
+      "halfExtents": "Halbe Abmessungen (m)",
+      "radius": "Radius in m",
+      "halfHeight": "Halbe Höhe (m)",
+      "presetHint": "Eine fertige Einstellung für den Objekttyp und seine Reaktionen; „Standard“ folgt dem Körpertyp",
+      "enabledHint": "Wofür das Volumen dient: Abfragen (Strahlen, Überlappungstests), Physik (Stöße), beides oder nichts",
+      "objectTypeHint": "Der Kanal, zu dem dieser Körper gehört: Andere Körper antworten ihm mit ihren eigenen Reaktionen",
+      "responsesHint": "Für jeden Kanal, was dieser Körper tut, wenn ein Objekt dieses Kanals ihn berührt: es ignorieren, es melden oder es aufhalten",
+      "allChannelsHint": "Gibt allen Kanälen auf einmal dieselbe Reaktion",
+      "channelHints": {
+        "visibility": "Sicht- und Schussstrahlen, die Skripte aussenden: Blockieren verdeckt, was dahinter liegt",
+        "camera": "Die Strahlen der Spielkamera: Blockieren zieht sie heran, wenn dieser Körper dazwischenkommt",
+        "worldStatic": "Die unbeweglichen Körper der Kulisse: Böden, Wände, Felsen",
+        "worldDynamic": "Die beweglichen Teile der Kulisse: Türen, Plattformen, geschobene Objekte",
+        "pawn": "Der Körper des Spielers und gehender Figuren",
+        "physicsBody": "Der Simulation übergebene Körper: Kisten, Bälle, Trümmer",
+        "vehicle": "Gesteuerte Fahrzeuge",
+        "destructible": "Objekte, die in Stücke zerbrechen"
+      },
+      "shapeHint": "Das Volumen, das kollidiert: „Automatisch“ leitet es aus der Form ab, sonst eine einfache Form, günstiger zu berechnen",
+      "halfExtentsHint": "Halbe Abmessungen des Kollisionsquaders in Metern, zu jeder Seite seiner Mitte, vor der Skalierung",
+      "radiusHint": "Radius des Kollisionsvolumens, in Metern, vor der Skalierung",
+      "halfHeightHint": "Die halbe Höhe des geraden Teils des Volumens, in Metern, vor der Skalierung"
+    },
+    "materialKinds": {
+      "standard": "Standard",
+      "physical": "Physikalisch (Glas, Lack, Stoff)",
+      "basic": "Unbeleuchtet",
+      "lambert": "Matt (Lambert)",
+      "phong": "Kunststoff (Phong)",
+      "toon": "Cartoon",
+      "shadow": "Schattenfänger"
+    },
+    "materialPhysical": "Glas, Lack und Stoff",
+    "uvModes": {
+      "stretch": "Über die Form strecken",
+      "repeat": "Pro Meter wiederholen",
+      "world": "An der Welt ausrichten"
+    },
+    "cameraProjections": {
+      "perspective": "Perspektive",
+      "orthographic": "Orthografisch"
+    },
+    "damping": {
+      "linear": "Lineare Dämpfung",
+      "linearHint": "Der Anteil seiner Geschwindigkeit, den der Körper jede Sekunde von selbst verliert, wie von der Luft gebremst (lineare Dämpfung): 0 behält sie ganz",
+      "angular": "Winkeldämpfung",
+      "angularHint": "Der Anteil seiner Drehung, den der Körper jede Sekunde von selbst verliert: je höher, desto schneller hört er auf, sich zu drehen"
+    },
+    "categories": {
+      "materialOverrides": "Materialeinstellungen",
+      "translucency": "Transluzenz",
+      "translucencySelfShadowing": "Volumenschatten",
+      "rendering": "Rendern",
+      "lightSource": "Form der Quelle",
+      "lightAdvanced": "Erweitertes Licht",
+      "contactShadow": "Kontaktschatten",
+      "rayTracedShadow": "Raytracing-Schatten",
+      "lightShafts": "Lichtstrahlen",
+      "atmosphereAndCloud": "Sonne und Atmosphäre",
+      "cloudShadow": "Schatten und Licht der Wolken",
+      "distanceFieldShadows": "Distanzfeldschatten",
+      "hairShadow": "Haarschatten",
+      "performance": "Leistung"
+    },
+    "categoryHints": {
+      "materialOverrides": "Wie das Material sich mit dem vermischt, was dahinter liegt, und welche Flächen es zeichnet",
+      "translucency": "Das Licht, der Nebel und die Schatten, die eine durchsichtige Fläche empfängt, und wann sie gezeichnet wird",
+      "translucencySelfShadowing": "Der Schatten, den eine durchsichtige Fläche wirft und sich selbst gibt, mit den klassischen Schatten und der Option des Projekts",
+      "rendering": "Die Reihenfolge unter den Transparenten, die eigene Tiefe für eine Nachbearbeitung, das Loch im Alpha und der Schatten-Cache",
+      "lightSource": "Die Größe der Quelle und wie ihr Licht mit der Entfernung abfällt",
+      "lightAdvanced": "Das Licht auf Glanzlichter, Reflexionen und Nebel verteilen und wählen, was es beleuchtet",
+      "contactShadow": "Ein feiner Schatten, auf dem Bildschirm dort gezeichnet, wo Objekte eine Fläche berühren",
+      "rayTracedShadow": "Die Schattenkarte dieses Lichts durch echte Strahlen ersetzen",
+      "lightShafts": "Die dunklen Strahlen im Dunst und der helle Hof um die Sonne",
+      "atmosphereAndCloud": "Was dieses Licht am Himmel wird: seine Scheibe und die Luft, die es durchquert",
+      "cloudShadow": "Der Schatten, den die Wolken unter dieser Sonne werfen, und ihr Licht in ihrem Inneren",
+      "distanceFieldShadows": "Nur mit klassischen Schattenkarten: den Schatten in die Ferne verlängern, indem er durch die Distanzfelder gezogen wird",
+      "hairShadow": "Der tiefe Schatten von Haarsträhnen",
+      "performance": "Die Entfernung, ab der das Licht nicht mehr gezeichnet wird"
+    },
+    "shadingModels": {
+      "defaultLit": "Standardbeleuchtung",
+      "subsurface": "Subsurface-Streuung",
+      "preintegratedSkin": "Vorintegrierte Haut",
+      "subsurfaceProfile": "Subsurface-Profil (Haut)",
+      "twoSidedFoliage": "Zweiseitiges Blattwerk",
+      "eye": "Auge"
+    },
+    "lightingChannels": {
+      "label": "Lichtkanäle",
+      "objectHint": "Ein Licht beleuchtet dieses Objekt, und es wirft in diesem Licht nur dann einen Schatten, wenn beide eines dieser Kästchen teilen: um einen Charakter zu beleuchten, ohne das Bühnenbild zu treffen. Standardmäßig nur Kästchen 0",
+      "lightHint": "Dieses Licht beleuchtet nur die Objekte, die eines seiner Kästchen teilen, und nur diese werfen einen Schatten in seinem Licht: um einen Charakter zu beleuchten, ohne das Bühnenbild zu treffen. Ohne jedes Kästchen beleuchtet es nichts mehr; Nebel und indirektes Licht ignorieren es"
+    },
+    "triggerShapes": {
+      "box": "Quader",
+      "sphere": "Kugel",
+      "capsule": "Kapsel"
+    },
+    "lightFunction": "Lichtfunktion",
+    "jointKinds": {
+      "fixed": "Fixiert",
+      "point": "Kugelgelenk",
+      "hinge": "Scharnier",
+      "slider": "Schieberegler",
+      "distance": "Distanz (Seil)",
+      "cone": "Kegel",
+      "swingTwist": "Schulter (Schwenken und Verdrehen)",
+      "sixDof": "Sechs Freiheitsgrade"
+    },
+    "jointMotors": {
+      "none": "Keiner",
+      "velocity": "Geschwindigkeit",
+      "position": "Position"
+    },
+    "constraintNone": "Keiner",
+    "constraintWorld": "Die Welt",
+    "sixDofAxes": {
+      "x": "Gleitet entlang X",
+      "y": "Gleitet entlang Y",
+      "z": "Gleitet entlang Z",
+      "turnX": "Dreht sich um X",
+      "turnY": "Dreht sich um Y",
+      "turnZ": "Dreht sich um Z"
+    },
+    "sixDofAxisHint": "Frei: Die Bewegung ist entlang dieser Achse oder um sie erlaubt, sonst ist sie gesperrt. X folgt der Achse des Physik-Constraints",
+    "searchNothing": "Keine Eigenschaft dieser Auswahl trägt diesen Namen.",
+    "multiple_one": "{{count, number}} Akteur ausgewählt",
+    "multiple_many": "{{count, number}} Akteure ausgewählt: ein eingegebener Wert gilt für alle",
+    "multiple_other": "{{count, number}} Akteure ausgewählt: ein eingegebener Wert gilt für alle",
+    "multipleKinds_one": "{{count, number}} Akteur ausgewählt",
+    "multipleKinds_many": "{{count, number}} Akteure verschiedener Art: nur ihre gemeinsamen Eigenschaften werden angezeigt",
+    "multipleKinds_other": "{{count, number}} Akteure verschiedener Art: nur ihre gemeinsamen Eigenschaften werden angezeigt",
+    "multipleValues": "Mehrere Werte",
+    "unset": "Keine",
+    "multipleValuesShort": "—",
+    "needs": {
+      "on": "Aktivieren Sie zuerst {{names}}.",
+      "off": "Deaktivieren Sie zuerst {{names}}.",
+      "change": "Ändern Sie zuerst {{names}}.",
+      "zero": "Setzen Sie {{names}} zuerst auf 0.",
+      "raise": "Erhöhen Sie {{names}} zuerst über {{past}}.",
+      "lower": "Senken Sie {{names}} zuerst unter {{past}}.",
+      "set": "Setzen Sie {{names}} zuerst auf „{{to}}“.",
+      "away": "Ohne Wirkung, solange {{names}} auf „{{from}}“ steht: ändern Sie diese Einstellung zuerst.",
+      "parts": "Aktivieren Sie zuerst {{parts}} in den Details der Szene, ohne etwas auszuwählen.",
+      "partsHere": "Aktivieren Sie zuerst {{parts}} in diesem Panel.",
+      "named": "„{{name}}“",
+      "namedSetting": "„{{name}}“ (Einstellungen › {{place}})",
+      "namedPart": "„{{name}}“ ({{place}})",
+      "partNames": {
+        "atmosphere": "die Atmosphäre",
+        "sun": "die Sonne",
+        "skyLight": "das Himmelslicht",
+        "heightFog": "der Nebel",
+        "clouds": "die Wolken"
+      },
+      "say": {
+        "seeThrough": "Ohne Wirkung auf einer undurchsichtigen Fläche: senken Sie zuerst die Deckkraft unter 1 oder wählen Sie einen anderen Mischmodus.",
+        "opaqueSurface": "Ohne Wirkung auf einer durchsichtigen Fläche: setzen Sie zuerst die Deckkraft auf 1 und den Mischmodus auf Normal zurück.",
+        "colorImage": "Ohne Wirkung ohne Bild: wählen Sie zuerst eines in „Basisfarbe“.",
+        "hiddenActor": "Ohne Wirkung, solange das Objekt sichtbar ist: blenden Sie es zuerst aus oder legen Sie es unter eine Gruppe.",
+        "lightFunction": "Wählen Sie zuerst ein „Projiziertes Bild“, direkt darüber.",
+        "emissiveColor": "Schwarz sendet nichts aus: wählen Sie zuerst eine andere Farbe in „Emission“.",
+        "emissiveStrengthFirst": "Erhöhen Sie zuerst „Emissionsintensität“ über 0.",
+        "subsurfaceColor": "Schwarz lässt nichts durch: wählen Sie zuerst eine andere „Subsurface-Farbe“.",
+        "transmissionFirst": "Erhöhen Sie zuerst „Lichtdurchlass“ über 0.",
+        "clearcoatFirst": "Erhöhen Sie zuerst „Klarlack“ über 0.",
+        "sheenFirst": "Erhöhen Sie zuerst „Stoffschimmer“ über 0.",
+        "metalnessFirst": "Erhöhen Sie zuerst „Metallanteil“ über 0.",
+        "roughnessFirst": "Erhöhen Sie zuerst „Rauheit“ über 0.",
+        "specularFirst": "Ohne Wirkung, solange die Oberfläche keinen eigenen Wert hat: Ändern Sie zuerst „Stärke der Spiegelung“.",
+        "noVarnishNorGlass": "Stoff weicht Glas und Klarlack: setzen Sie zuerst „Lichtdurchlass“ und „Klarlack“ auf 0 zurück.",
+        "blendMode": "Ohne Wirkung bei Undurchsichtig: wählen Sie zuerst einen anderen „Mischmodus“.",
+        "maskedBlend": "Wählen Sie zuerst „Ausschnitt“ im „Mischmodus“.",
+        "springFirst": "Ohne Feder, nichts zu dämpfen: erhöhen Sie zuerst „Federfrequenz“ über 0.",
+        "airCoversColor": "Die Atmosphäre überdeckt sie: Schalten Sie sie zuerst aus, im Abschnitt Atmosphäre weiter unten.",
+        "pictureCoversColor": "Das Hintergrundbild überdeckt sie: Wählen Sie zuerst „Farbe“ in „Hintergrund“.",
+        "wired": "Eine Verbindung liefert diesen Wert bereits: Trennen Sie sie, um ihn hier einzustellen.",
+        "wirePosition": "Verbinden Sie zuerst etwas mit dem Eingang Position dieses Knotens."
+      }
+    },
+    "copyProperty": "Kopieren",
+    "copyPropertyHint": "Behält den Wert dieser Eigenschaft, um ihn auf eine andere derselben Art einzufügen, hier oder auf einem anderen Akteur",
+    "pasteProperty": "Einfügen",
+    "pastePropertyHint": "Gibt dieser Eigenschaft den kopierten Wert, in einem rückgängig machbaren Schritt",
+    "pastePropertyNone": "Hier ist nichts einzufügen: Kopieren Sie zuerst eine Eigenschaft derselben Art (eine Zahl, eine Farbe, eine Auswahl aus dieser Liste…)",
+    "favourite": "Zu Favoriten hinzufügen",
+    "favouriteHint": "Behält diese Eigenschaft unter Ihren Favoriten: Der Stern am Kopf des Panels zeigt nur diese, bei jedem Akteur.",
+    "unfavourite": "Aus Favoriten entfernen",
+    "unfavouriteHint": "Diese Eigenschaft wird vom Stern am Kopf des Panels nicht mehr angezeigt.",
+    "favouritesOnly": "Nur Favoriten",
+    "favouritesOnlyHint": "Zeigt nur Ihre Favoriten-Eigenschaften, alle Abschnitte geöffnet; ein Rechtsklick auf eine Eigenschaft fügt sie hinzu oder entfernt sie.",
+    "favouritesNone": "Hier keine Favoriten-Eigenschaft: Ein Rechtsklick auf den Namen einer Eigenschaft fügt sie zu den Favoriten hinzu.",
+    "copySection": "Abschnitt kopieren",
+    "copySectionHint": "Behält alle Werte dieses Abschnitts, um sie in einen Abschnitt derselben Art einzufügen, hier oder bei einem anderen Akteur.",
+    "pasteSection": "Abschnitt einfügen",
+    "pasteSectionHint": "Gibt diesem Abschnitt die kopierten Werte, die er gemeinsam hat, als einen rückgängig machbaren Schritt.",
+    "pasteSectionNone": "Hier gibt es nichts einzufügen: Kopieren Sie zuerst einen Abschnitt, der Eigenschaften mit diesem gemeinsam hat.",
+    "post": {
+      "grading": "Farbkorrektur",
+      "exposureAuto": "Automatische Belichtung",
+      "exposureAutoHint": "Das Bild hellt sich oder dunkelt von selbst ab, je nach dem Licht des Gezeigten. Ist diese Option deaktiviert, bleibt die Belichtung bei dem Wert unten.",
+      "exposure": "Belichtung",
+      "exposureHint": "Multipliziert das empfangene Licht: 1 lässt es unverändert, 2 verdoppelt es. Der Wert wirkt nur, wenn die automatische Belichtung deaktiviert ist.",
+      "needs": {
+        "exposureFixed": "Deaktivieren Sie zuerst „Automatische Belichtung“."
+      },
+      "toneMapping": "Anzeigekurve",
+      "toneMappingHint": "Bringt das Licht der Szene auf die Farben eines Bildschirms. „Filmisch“ mildert die Lichter wie ein Film; „Keine“ schneidet sie hart ab.",
+      "toneMappings": {
+        "none": "Keine",
+        "filmic": "Filmisch"
+      },
+      "vignette": "Vignettierung",
+      "vignetteHint": "Dunkelt die Ränder ab und holt das Auge zurück in die Mitte",
+      "vignetteRowHint": "Stärke der Randabdunklung: 0 setzt keine, 0,4 ist der Engine-Wert.",
+      "sharpen": "Schärfen",
+      "sharpenHint": "Hebt feine Details über eine Unscharfmaskierung hervor",
+      "amount": "Stärke",
+      "amountHint": "Stärke der Schärfung, von 0 bis 10: 0 lässt das Bild unverändert.",
+      "bloom": "Bloom",
+      "bloomHint": "Lässt das Licht um alles überlaufen, was über der Schwelle liegt",
+      "intensity": "Intensität",
+      "intensityHint": "Multipliziert den gesamten Bloom: 0 schaltet ihn aus, und der Durchgang kostet dann nichts mehr.",
+      "threshold": "Schwelle",
+      "thresholdHint": "Helligkeit, oberhalb derer ein Punkt leuchtet; -1 lässt alle Punkte leuchten, im Verhältnis zu ihrem Licht.",
+      "radius": "Radius",
+      "radiusHint": "Multipliziert die Größe jeder der sechs Stufen des Bloom: Je höher, desto weiter breitet er sich aus.",
+      "depthOfField": "Schärfentiefe",
+      "depthOfFieldHint": "Stellt auf eine Entfernung scharf und lässt den Rest verschwimmen",
+      "enabled": "Aktiv",
+      "enabledHint": "Fügt dem Bild den Durchgang für die Schärfentiefe hinzu; ist er deaktiviert, wird er mitsamt seinen Einstellungen entfernt.",
+      "focusDistance": "Fokusentfernung",
+      "focusDistanceHint": "Entfernung in Metern, in der das Bild scharf ist.",
+      "aperture": "Blendenöffnung",
+      "apertureHint": "Blendenöffnung des Objektivs als f-Zahl, von 1 bis 32: Je größer die Zahl, desto mehr der Szene bleibt scharf."
+    }
+  }
+}

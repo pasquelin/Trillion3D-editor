@@ -1,0 +1,280 @@
+{
+  "play": {
+    "view": "Game view",
+    "starting": "Starting the game…",
+    "failed": "The game could not start: see the Output Log.",
+    "hintClick": "Click in the view to play",
+    "hintRelease": "free the mouse",
+    "hintStop": "stop",
+    "restart": "Restart",
+    "stop": "Stop",
+    "stopShortcut": "Shift+Esc",
+    "debugHint": "What the game says about itself: frames per second, steps, timings, faults"
+  },
+  "game": {
+    "play": {
+      "start": "Play",
+      "startHint": "Plays the scene as a game, without touching the document",
+      "stop": "Stop",
+      "stopHint": "Throws the game away and puts the scene back as it was",
+      "faults_one": "{{count, number}} error",
+      "faults_many": "{{count, number}} errors",
+      "faults_other": "{{count, number}} errors",
+      "readout": "{{fps}} fps · step {{tick}}"
+    },
+    "window": {
+      "debug": "Debug",
+      "framePerformance": "CPU {{cpu}} ms · render {{render}} ms",
+      "renderPerformance": "{{calls, number}} draw calls · {{triangles, number}} triangles",
+      "noFaults": "No faults"
+    },
+    "section": {
+      "title": "Components",
+      "add": "Add a component",
+      "addHint": "Gives this actor something to do while the game runs: turn, swing back and forth, or follow a script",
+      "remove": "Detach",
+      "removeHint": "Takes this component off the actor, along with its settings",
+      "empty": "This actor does nothing while the game runs.",
+      "emptyHint": "A component says what the actor DOES, where its type says what it draws."
+    },
+    "components": {
+      "script": {
+        "title": "Script",
+        "description": "Hands the actor to code: what a file of the project tells it to do runs on every frame of the game."
+      },
+      "rotator": {
+        "title": "Spin",
+        "description": "Turns the actor on itself, endlessly, while the game runs — a pickup, a propeller, a mechanism."
+      },
+      "oscillator": {
+        "title": "Back and forth",
+        "description": "Swings the actor to either side of its place, endlessly, while the game runs — a platform, a piston, a door."
+      }
+    },
+    "fields": {
+      "enabled": "Enabled",
+      "script": "File",
+      "speed": "Speed (°/s)",
+      "offset": "Offset (m)",
+      "period": "Round trip (s)"
+    },
+    "needs": {
+      "script": "Choose a script in “File” first, just above: without one, this setting does nothing."
+    },
+    "fieldHints": {
+      "enabled": "Unticked, the component stays on the actor and keeps its settings, greyed, but does nothing while the game runs",
+      "script": {
+        "source": "The code file this component runs, among the project’s scripts. A script dragged from the Content Browser onto this section adds one more component",
+        "prop": "A setting the script declares in defineScript({ props }) and reads in self.props.{{name}}; its default is {{value}}",
+        "undeclared": "A value this component carries that its script does not declare; self.props reads it as it is"
+      },
+      "rotator": {
+        "speed": "The degrees per second about X, Y and Z; a negative value turns the other way, 0 does not turn on that axis"
+      },
+      "oscillator": {
+        "offset": "How far the actor moves away from its place on X, Y and Z, in metres: it goes to this offset, passes back through its place, then goes as far the other way",
+        "period": "The seconds for one full trip there and back, to both sides of its place: the shorter, the faster"
+      }
+    },
+    "inputMap": {
+      "actionId": "Action",
+      "actionKind": "Value",
+      "addAction": "Add action",
+      "addBinding": "Add binding",
+      "binding": "{{device}} binding",
+      "applyPresetHint": "Replaces this map with the chosen starting point",
+      "axis": "Axis",
+      "context": "Context",
+      "defaultActive": "Active on start",
+      "deadZone": "Dead zone",
+      "deviceLabel": "Device",
+      "duplicateId": "Several input maps use the identifier “{{id}}”. Give each context a unique identifier.",
+      "device": {
+        "gamepad": "Gamepad",
+        "keyboard": "Keyboard",
+        "mouse": "Mouse"
+      },
+      "id": "Identifier",
+      "invalid": "The JSON does not describe a valid input map.",
+      "invert": "Invert",
+      "jsonLabel": "Input map JSON",
+      "kind": {
+        "axis1": "One axis",
+        "axis2": "Two axes",
+        "button": "Button"
+      },
+      "loadFailed": "This input map could not be read.",
+      "loading": "Loading input map…",
+      "preset": {
+        "character": "Character",
+        "flight": "Flight",
+        "menu": "Menu",
+        "studio": "Studio",
+        "vehicle": "Vehicle",
+        "firstPersonShooter": "FPS shooter",
+        "thirdPersonAction": "3rd-person action",
+        "stealth": "Stealth",
+        "survivalCraft": "Survival craft",
+        "topDownRpg": "Top-down RPG",
+        "twinStick": "Twin-stick",
+        "platformer2d": "2D platformer",
+        "metroidvania": "Metroidvania",
+        "racing": "Racing",
+        "kart": "Kart",
+        "motorbike": "Motorbike",
+        "boat": "Boat",
+        "tank": "Tank",
+        "helicopter": "Helicopter",
+        "fighterJet": "Fighter jet",
+        "spaceFlight": "Space flight",
+        "drone": "Drone",
+        "fighting": "Fighting",
+        "sportsTeam": "Team sports",
+        "rhythm": "Rhythm",
+        "blockPuzzle": "Block puzzle",
+        "pointAndClick": "Point and click",
+        "rtsCamera": "RTS camera",
+        "tycoonBuilder": "Tycoon builder",
+        "photoMode": "Photo mode",
+        "cinematicSkip": "Cinematic skip",
+        "dialogue": "Dialogue",
+        "menuTabs": "Tabbed menu",
+        "spectator": "Spectator"
+      },
+      "presets": "Starting points",
+      "priority": "Priority",
+      "removeAction": "Remove action",
+      "removeBinding": "Remove binding",
+      "scale": "Scale",
+      "unnamedAction": "Unnamed action",
+      "capture": "Press",
+      "capturing": "Press…",
+      "captureHint": "Binds this control to the next key or the next gamepad control pushed. Escape gives up.",
+      "help": {
+        "id": "The context’s name — what a script pushes, and what the built-in fallback completes. It comes from the file name; two files carrying one identifier would make a single context.",
+        "priority": "Who wins when two active contexts declare the same action. The HIGHER number writes last and takes it. The built-in character, vehicle and flight contexts sit at 0, 10 and 10.",
+        "defaultActive": "Whether this map is in service from the start of a game. Otherwise a script has to push it — a menu context opens and closes that way.",
+        "actionId": "The name a script reads, and the built-in controllers with it: `move`, `jump`, `steer`. That name is what counts, never the key.",
+        "actionKind": "What the action answers: a button answers yes or no, one axis answers a number between −1 and 1, two axes answer a pair — what a stick says.",
+        "device": "Where the control comes from. One action may carry several: that is how a game answers a keyboard AND a gamepad without knowing which spoke.",
+        "axis": "Which of the two halves this key pushes on. A two-axis action is made of four keys, two per axis.",
+        "scale": "How far this binding pushes, and which way. −1 for the half that goes left or backwards, 1 for the other.",
+        "deadZone": "Below this value the stick counts as at rest. A worn stick drifts: with no dead zone, the character walks off on its own.",
+        "invert": "Turns this control round. What some pilots expect of pitch, and nobody of anything else."
+      },
+      "documentDescription": "An input map says which key or button fires each action of the game. The game reads action NAMES, never keys: changing a key here changes no script.",
+      "views": "Editing view",
+      "writeFailed": "This input map could not be written to disk.",
+      "contextDescription": "What this set of controls is called, and when it comes into service.",
+      "actionsTitle": "Actions",
+      "actionsDescription": "One action per thing the player can do. The name is what the game reads; the bindings under it are the keys that fire it.",
+      "bindings": "Bindings",
+      "bindingsDescription": "Every key and control that fires this action. One action may carry several: that is how a game answers the keyboard AND the gamepad.",
+      "bindingRank": "Binding {{rank}}",
+      "noBinding": "No binding: this action will answer nothing.",
+      "noAction": "No action: this context does nothing yet.",
+      "presetsDescription": "A ready-made starting point. It replaces this map’s actions; the context name stays as it is.",
+      "viewHint": {
+        "simple": "Shows what the map does, action by action, with no setting",
+        "expert": "Opens every setting as a form",
+        "json": "Shows the file exactly as it is written on disk"
+      },
+      "action": {
+        "move": "Move the character: left, right, forward, back.",
+        "look": "Look around: turn the head or the camera.",
+        "jump": "Jump.",
+        "run": "Run, for as long as the control is held.",
+        "interact": "Act on what is in front: open, pick up, talk.",
+        "steer": "Steer: the vehicle goes left or right.",
+        "accelerate": "Accelerate.",
+        "brake": "Brake.",
+        "handBrake": "Handbrake: the rear wheels lock and the vehicle slides.",
+        "exit": "Leave the vehicle.",
+        "pitch": "Pitch: the nose of the aircraft goes down or up.",
+        "roll": "Roll: the aircraft banks to one side.",
+        "yaw": "Yaw: the nose swings left or right without banking.",
+        "throttle": "The throttle: how much power the engine gives.",
+        "navigate": "Move the selection inside a menu.",
+        "next": "Go to the next item.",
+        "previous": "Go back to the previous item.",
+        "confirm": "Confirm what is chosen.",
+        "back": "Go back, or close.",
+        "custom": "An action of your own: a script reads this name to know when it fired."
+      }
+    },
+    "animationGraph": {
+      "hint": "The graph the game plays: parameters, states and transitions.",
+      "invalid": "The JSON does not describe a valid animation graph.",
+      "jsonLabel": "Animation graph JSON",
+      "loadFailed": "This animation graph could not be read.",
+      "loading": "Loading animation graph…",
+      "writeFailed": "This animation graph could not be written to disk.",
+      "views": "Editing view",
+      "viewHint": {
+        "simple": "Shows what the graph plays, state by state, with no setting",
+        "expert": "Opens every setting as a form",
+        "json": "Shows the file exactly as it is written on disk"
+      },
+      "context": "Context",
+      "contextDescription": "What this graph is called, which half of the body it drives, and the state a game starts on.",
+      "id": "Identifier",
+      "idHelp": "The name a script asks for this graph by. It comes from the file name.",
+      "initial": "Starting state",
+      "initialHelp": "The state played the moment the character enters. The first transitions leave from it.",
+      "parameters": "Parameters",
+      "parametersDescription": "The values transitions decide on. The game publishes some by itself; the others are yours.",
+      "builtInDescription": "The first ones are published by the game on every step: speed, ground contact, jump. You may use them without declaring anything.",
+      "parameterKind": "Kind",
+      "parameterKinds": {
+        "number": "Number",
+        "boolean": "Yes or no"
+      },
+      "addParameter": "Add parameter",
+      "removeParameter": "Remove this parameter",
+      "noParameter": "No parameter of your own: only the game’s are available.",
+      "states": "States",
+      "statesDescription": "What the character can be doing, and the animation each one plays.",
+      "stateDescription": "A state plays one animation for as long as nothing takes it out of it.",
+      "addState": "Add state",
+      "removeState": "Remove this state",
+      "initialBadge": "Start",
+      "clipKindHelp": "Where the animation comes from: the model’s own file, one shipped with the studio, or a file of the project.",
+      "clipKinds": {
+        "embedded": "The model’s own",
+        "bundled": "Shipped with the studio",
+        "asset": "A file of the project"
+      },
+      "speedFrom": "Speed driven by",
+      "speedFromHelp": "The parameter that multiplies the animation’s speed. It is what keeps a walk cycle under a character speeding up.",
+      "speedFromNone": "None",
+      "transitions": "Transitions",
+      "transitionsDescription": "The way from one state to another, and what must be true for it to be taken.",
+      "transitionRank": "Transition {{rank}}",
+      "transitionSentence": "{{from}} → {{to}}",
+      "addTransition": "Add transition",
+      "removeTransition": "Remove this transition",
+      "noTransition": "No transition: the starting state will play forever.",
+      "anyState": "Any state",
+      "from": "From",
+      "fromHelp": "The state being left. “Any state” is what lets a jump interrupt whatever was playing.",
+      "to": "To",
+      "exitTime": "Way out allowed from",
+      "exitTimeHelp": "The share of the animation to play before the way out is allowed. It is what lets a landing finish instead of being cut off.",
+      "priority": "Priority",
+      "priorityHelp": "Who wins when two transitions are possible at the same moment. The higher number takes it.",
+      "fadeHelp": "The cross-fade between the two animations, in seconds. At zero the change is instant.",
+      "parameterRank": "Parameter {{rank}}",
+      "conditionRank": "Condition {{rank}}",
+      "stateOnce": "Played once",
+      "stateEntries": "What leads here",
+      "stateEntryWhen": "From {{from}}, if {{when}}",
+      "stateEntryAlways": "From {{from}}, at the end of the animation",
+      "stateNoEntry": "Nothing leads here yet."
+    },
+    "scriptView": {
+      "simple": "Simple",
+      "expert": "Expert",
+      "json": "JSON"
+    }
+  }
+}

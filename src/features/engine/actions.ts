@@ -1,0 +1,503 @@
+import { z } from 'zod'
+import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { currentEditGesture, inEditGesture } from '@/core/gesture'
+import {
+  checkValue,
+  loadEngineDescriptions,
+  loadEngineSchema,
+  settingField,
+  type EngineSchema,
+  type FieldSchema,
+} from '@/engine/engineSchema'
+import { mergedSettings, qualityState } from '@/engine/engineSettings'
+import { loadEngine, type Engine } from '@/engine/loadEngine'
+import { requireViewport, viewportUnavailable } from '@/engine/viewportRegistry'
+import { CLASS_OF } from '@/features/details/engineCategories'
+import { settingFacts } from '@/features/settings/gates/settingFacts'
+import { actorsById } from '@/model/hierarchy'
+import { patchActors, updateSettings } from '@/model/edits'
+import { patchedEngineFields } from '@/model/engineFields'
+import { JsonValue, type EngineSettings } from '@/model/level'
+import { updateProject } from '@/project/projects'
+import { useEditorStore } from '@/stores/editor'
+import { editLevel, useLevelStore } from '@/stores/level'
+import { noProject, useProjectStore } from '@/stores/project'
+import { isPlainRecord, messageOf } from '@shared/guards'
+import { nextQuality, qualityProblems, ResolutionChange } from './quality'
+
+/**
+ * The whole engine, by its own names: every run-time setting (1800+ fields in 50+ families),
+ * the quality, the physics world, the diagnostic views, and any engine field of an actor.
+ */
+
+const Scope = z
+  .enum(['project', 'level'])
+  .describe('project = Project Settings (every scene); level = this scene only, over the project')
+const Values = z.record(z.string(), JsonValue)
+
+const noLevel = () => noProject() ?? (useLevelStore.getState().level ? null : 'No scene is open')
+
+const brief = (schema: FieldSchema) => ({
+  type: schema.enum ? 'enum' : (schema.format ?? schema.type ?? 'any'),
+  ...(schema.enum ? { values: schema.enum } : {}),
+  ...(schema.default !== undefined ? { default: schema.default } : {}),
+  ...(schema.minimum !== undefined ? { min: schema.minimum } : {}),
+  ...(schema.maximum !== undefined ? { max: schema.maximum } : {}),
+  description: schema.description ?? '',
+})
+
+async function checked(values: Record<string, JsonValue>): Promise<Record<string, JsonValue>> {
+  const schema = await loadEngineSchema()
+  const problems: string[] = []
+  for (const [field, value] of Object.entries(values)) {
+    const field_ = settingField(schema, field)
+    if (!field_) problems.push(`${field}: no such engine setting (search with engine.schema)`)
+    else {
+      const problem = checkValue(field_, value)
+      if (problem) problems.push(`${field} ${problem}`)
+    }
+  }
+  if (problems.length) throw new Error(problems.join('\n'))
+  return values
+}
+
+/** Writes engine settings at a scope: null removes a field (back to the engine's default). */
+async function writeSettings(
+  scope: 'project' | 'level',
+  change: (current: EngineSettings) => EngineSettings,
+) {
+  if (scope === 'project') {
+    const project = useProjectStore.getState().project
+    if (!project) throw new Error('No project is open')
+    return (await updateProject({ engine: clean(change(project.engine ?? {})) })).engine
+  }
+  const next = editLevel(`engine:${Date.now()}`, level =>
+    updateSettings(level, { engine: clean(change(level.settings.engine ?? {})) }),
+  )
+  return next.settings.engine
+}
+
+function clean(settings: EngineSettings): EngineSettings {
+  const values = Object.fromEntries(
+    Object.entries(settings.values ?? {}).filter(([, v]) => v !== null),
+  )
+  const physics = Object.fromEntries(
+    Object.entries(settings.physics ?? {}).filter(([, v]) => v !== null),
+  )
+  return { ...settings, values, physics }
+}
+
+const viewportFree = () => viewportUnavailable(useLevelStore.getState().level !== null)
+
+/** The engine options that are structures rather than fields, which the schema cannot list:
+ *  a body's collision, shape and damping pair; an object's or a light's lighting channels. */
+const STRUCTURES: Record<'object' | 'material' | 'light' | 'physics', ReadonlySet<string>> = {
+  object: new Set(['lightingChannels']),
+  material: new Set(),
+  light: new Set(['lightingChannels']),
+  physics: new Set(['collision', 'shape', 'damping']),
+}
+
+/** The lighting channels as the engine takes them: `{ channel0, channel1, channel2 }`. */
+function checkChannels(channels: JsonValue | undefined) {
+  if (channels === undefined || channels === null) return
+  const names = ['channel0', 'channel1', 'channel2']
+  const valid =
+    isPlainRecord(channels) &&
+    Object.keys(channels).length === names.length &&
+    names.every(name => typeof channels[name] === 'boolean')
+  if (!valid)
+    throw new Error('lightingChannels is { channel0, channel1, channel2 }, each true or false')
+}
+
+const positive = (value: unknown) => typeof value === 'number' && value > 0
+
+/** A primitive's sizes, and an example of each for the refusal. */
+const SHAPE_SIZES: Record<
+  string,
+  { valid: (shape: Record<string, unknown>) => boolean; example: string }
+> = {
+  box: {
+    valid: ({ halfExtents: h }) => Array.isArray(h) && h.length === 3 && h.every(positive),
+    example: '{ "type": "box", "halfExtents": [0.5, 0.5, 0.5] }',
+  },
+  sphere: {
+    valid: ({ radius }) => positive(radius),
+    example: '{ "type": "sphere", "radius": 0.5 }',
+  },
+  capsule: {
+    valid: ({ radius, halfHeight }) =>
+      positive(radius) && typeof halfHeight === 'number' && halfHeight >= 0,
+    example: '{ "type": "capsule", "radius": 0.3, "halfHeight": 0.6 }',
+  },
+  cylinder: {
+    valid: ({ radius, halfHeight }) => positive(radius) && positive(halfHeight),
+    example: '{ "type": "cylinder", "radius": 0.5, "halfHeight": 0.5 }',
+  },
+}
+
+/**
+ * Refuses a collision or a shape the engine would refuse when the game starts. The collision goes
+ * through the engine's own `resolveCollision`: its profiles, channels and responses are the
+ * engine's words, not a copy of them.
+ */
+async function checkBody(
+  schema: EngineSchema,
+  { collision, shape, damping }: Record<string, JsonValue>,
+) {
+  if (damping !== undefined && damping !== null) {
+    const pair = isPlainRecord(damping) ? Object.entries(damping) : null
+    if (
+      !pair ||
+      !pair.every(
+        ([axis, value]) =>
+          (axis === 'linear' || axis === 'angular') && typeof value === 'number' && value >= 0,
+      )
+    )
+      throw new Error('damping is { linear?: number ≥ 0, angular?: number ≥ 0 }, per second')
+  }
+  if (isPlainRecord(collision)) {
+    const engine = await loadEngine()
+    try {
+      // The engine reads it and refuses any word it does not know: that is the check.
+      engine.resolveCollision(collision as Parameters<Engine['resolveCollision']>[0], 'BlockAll')
+    } catch (error) {
+      throw new Error(
+        `collision: ${messageOf(error)} (engine.schema collision=true lists the words)`,
+      )
+    }
+  }
+  if (isPlainRecord(shape)) {
+    const type = String(shape.type)
+    if (!schema.collision.shapes.includes(type))
+      throw new Error(`shape.type must be one of ${schema.collision.shapes.join(', ')}`)
+    const sizes = SHAPE_SIZES[type]
+    if (sizes && !sizes.valid(shape))
+      throw new Error(`shape ${type} needs positive sizes: ${sizes.example}`)
+  }
+}
+
+export const ENGINE_ACTIONS: ActionDef[] = [
+  defineAction({
+    name: 'engine.schema',
+    title: 'actions.engine.schema',
+    description:
+      'Describes the engine settings. No input: the families (rendering features such as shadows, bloom, volumetricFog, cut, streaming…) with their field counts, the quality presets/groups, and the object kinds. family: every field of that family with type, default, range and meaning. search: fields whose name or meaning holds the words. objects: material | light | object | body | physicsWorld lists the engine fields of that class. compiler: the model compiler options (HLOD…). diagnostics: every debug view. collision: the collision channels, profiles (presets), responses and shapes.',
+    input: z.object({
+      family: z.string().optional(),
+      search: z.string().optional(),
+      objects: z.enum(['material', 'light', 'object', 'body', 'physicsWorld']).optional(),
+      compiler: z.boolean().optional(),
+      diagnostics: z.boolean().optional(),
+      collision: z.boolean().optional(),
+    }),
+    risk: 'read',
+    run: async ({ family, search, objects, compiler, diagnostics, collision }) => {
+      // The fields' meanings, which the start leaves out: what an agent searches and reads.
+      const schema = await loadEngineDescriptions()
+      if (family) {
+        const found = schema.families.find(f => f.name === family)
+        if (!found)
+          throw new Error(
+            `No family ${family}. Families: ${schema.families.map(f => f.name).join(', ')}`,
+          )
+        return {
+          family: found.name,
+          qualityGroup: found.group,
+          fields: Object.fromEntries(Object.entries(found.fields).map(([k, v]) => [k, brief(v)])),
+        }
+      }
+      if (search) {
+        const words = search.toLowerCase().split(/\s+/).filter(Boolean)
+        const hits: Record<string, unknown> = {}
+        for (const f of schema.families)
+          for (const [name, field] of Object.entries(f.fields)) {
+            const text = `${name} ${field.description ?? ''}`.toLowerCase()
+            if (words.every(w => text.includes(w))) hits[name] = { family: f.name, ...brief(field) }
+          }
+        for (const [name, field] of Object.entries(schema.world))
+          if (words.every(w => `${name} ${field.description ?? ''}`.toLowerCase().includes(w)))
+            hits[name] = { family: 'world', ...brief(field) }
+        return Object.fromEntries(Object.entries(hits).slice(0, 80))
+      }
+      if (objects)
+        return Object.fromEntries(
+          Object.entries(schema.objects[objects]).map(([k, v]) => [k, brief(v)]),
+        )
+      if (compiler) return schema.compiler
+      if (diagnostics) return schema.diagnostics
+      if (collision) return schema.collision
+      return {
+        families: schema.families.map(f => ({
+          name: f.name,
+          qualityGroup: f.group,
+          fields: Object.keys(f.fields).length,
+        })),
+        world: Object.keys(schema.world),
+        quality: schema.quality,
+        objects: Object.fromEntries(
+          Object.entries(schema.objects).map(([k, v]) => [k, Object.keys(v).length]),
+        ),
+      }
+    },
+  }),
+  defineAction({
+    name: 'engine.getSettings',
+    title: 'actions.engine.getSettings',
+    description:
+      'Returns the engine settings set at the project, at the open scene, and the two merged (what the viewport and the game use). Fields left out run at the engine default or the quality preset.',
+    input: z.object({}),
+    risk: 'read',
+    unavailable: noProject,
+    run: () => {
+      const project = useProjectStore.getState().project
+      const level = useLevelStore.getState().level
+      return {
+        project: project?.engine ?? {},
+        level: level?.settings.engine ?? {},
+        merged: mergedSettings(project, level),
+      }
+    },
+  }),
+  defineAction({
+    name: 'engine.setSettings',
+    title: 'actions.engine.setSettings',
+    description:
+      'Sets engine settings by field name, e.g. { "values": { "bloomQuality": "high", "volumetricFog": true } }. Each field is checked against the engine schema; null puts a field back to its default. Applies live to the viewport and to the game. A field a quality group on a named level writes is kept but has no effect: the answer lists it in noEffect (engine.setQuality puts the group back on "preset").',
+    input: z.object({ scope: Scope.default('project'), values: Values }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ scope, values }) => {
+      const valid = await checked(values)
+      const saved = await writeSettings(scope, current => ({
+        ...current,
+        values: { ...current.values, ...valid },
+      }))
+      // A group standing on a named level writes these over the value at each apply: kept, but
+      // with no effect until that group goes back to « preset » (engine.setQuality).
+      const facts = settingFacts(await loadEngineSchema(), {
+        project: useProjectStore.getState().project,
+        level: useLevelStore.getState().level,
+        staged: {},
+        hardwareGroups: null,
+        lines: {},
+        editor: {},
+      })
+      const noEffect = Object.entries(valid)
+        .filter(([field, value]) => value !== null && facts.levelWritten.has(field))
+        .map(([field]) => field)
+      return noEffect.length
+        ? {
+            ...saved,
+            noEffect,
+            note: 'Saved, but without effect for now: a quality group stands on a named level that writes these settings over the value at each apply. Put the group back on "preset" with engine.setQuality to make them count.',
+          }
+        : saved
+    },
+  }),
+  defineAction({
+    name: 'engine.setQuality',
+    title: 'actions.engine.setQuality',
+    description:
+      'Sets the quality, as the Render Quality panel does: preset auto | smooth | balanced | fine | max | cinematic (auto measures the GPU once and keeps it); groups viewDistance, edgeSmoothing, imageEffects, shadows, textures, effects, indirectLight, each → a level of the preset names or "preset" (follow the preset); resolution { mode, scale, dynamic }, merged into the current one, null for the engine\'s own (the display\'s default fraction: 100 % up to 720p, about 73 % at 1080p, 50 % at 4K). Read what the viewport draws with engine.quality.',
+    input: z.object({
+      scope: Scope.default('project'),
+      preset: z.string().optional(),
+      groups: z.record(z.string(), z.string()).optional(),
+      resolution: ResolutionChange.nullable().optional(),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ scope, ...change }) => {
+      const schema = await loadEngineSchema()
+      const current =
+        scope === 'project'
+          ? useProjectStore.getState().project?.engine?.quality
+          : useLevelStore.getState().level?.settings.engine?.quality
+      const problems = qualityProblems(schema.quality, change, nextQuality(current, change))
+      if (problems.length) throw new Error(problems.join('\n'))
+      return writeSettings(scope, settings => ({
+        ...settings,
+        quality: nextQuality(settings.quality, change),
+      }))
+    },
+  }),
+  defineAction({
+    name: 'engine.quality',
+    title: 'actions.engine.quality',
+    description:
+      "The quality the viewport draws now, as the engine resolves it: preset (custom once a group differs from it), each group's level, the resolution asked ({ mode, scale, dynamic }, or standard: the engine's own), renderScale and renderSize (the fraction of the display and the pixels the last image was drawn at), display (the canvas pixels), hardware (the GPU benchmark's indices and the scene they give each group; null before one). scenes: true adds every group's levels with each engine setting they write, and each resolution mode's scale.",
+    input: z.object({ levels: z.boolean().optional() }),
+    risk: 'read',
+    unavailable: viewportFree,
+    run: async ({ levels }) => {
+      const [{ world }, schema] = await Promise.all([requireViewport(), loadEngineSchema()])
+      return qualityState(world, schema.quality.groups, levels === true)
+    },
+  }),
+  defineAction({
+    name: 'engine.benchmark',
+    title: 'actions.engine.benchmark',
+    description:
+      "Measures this machine with the engine's hardware benchmark, the measure the preset auto rests on: a few seconds of GPU and CPU work while the viewport holds still, kept for this GPU between visits. The viewport then draws each group at the level the result gives (never cinematic) and the preset auto is written at scope; a scene with a preset of its own keeps it. Returns the quality as engine.quality reads it, hardware included (gpuIndex, cpuIndex: higher is faster).",
+    input: z.object({
+      scope: Scope.default('project'),
+      workScale: z
+        .number()
+        .int()
+        .min(1)
+        .max(1000)
+        .optional()
+        .describe('The work of a run, 10 by default: more is longer and steadier'),
+    }),
+    risk: 'edit',
+    unavailable: () => noProject() ?? viewportFree(),
+    run: async ({ scope, workScale }) => {
+      const [{ world }, schema] = await Promise.all([requireViewport(), loadEngineSchema()])
+      await world.quality.benchmark(workScale ? { workScale } : undefined)
+      await writeSettings(scope, settings => ({
+        ...settings,
+        quality: nextQuality(settings.quality, { preset: 'auto' }),
+      }))
+      return qualityState(world, schema.quality.groups, false)
+    },
+  }),
+  defineAction({
+    name: 'engine.setPhysicsWorld',
+    title: 'actions.engine.setPhysicsWorld',
+    description:
+      "Sets the physics world options a game plays with, for the project or the open level over it (fields of engine.schema objects=physicsWorld: simulationRange, step, restitutionThreshold; and budget). null removes one. Gravity is not one of them: it is the level's World Settings (World Settings › Gravity, AI Desktop Studio's scene gravity), set with level.updateSettings { gravity } in m/s² downward; a gravity given here is refused, gravity: null takes away one stored before.",
+    input: z.object({ scope: Scope.default('project'), values: Values }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: ({ scope, values }) => {
+      if (values.gravity !== undefined && values.gravity !== null)
+        throw new Error(
+          "gravity is the level's World Settings, not a physics world option: level.updateSettings { gravity } in m/s², downward (9.81 is Earth's)",
+        )
+      return writeSettings(scope, current => ({
+        ...current,
+        physics: { ...current.physics, ...values },
+      }))
+    },
+  }),
+  defineAction({
+    name: 'engine.setActorFields',
+    title: 'actions.engine.setActorFields',
+    description:
+      "Sets engine fields of one actor (`id`) or of several at once (`ids`, one undo step) by name, Details' rows in their categories: target object (Mesh fields: mobility, castContactShadow, renderCustomDepth, customDepthStencilValue, holdout…), object and light also take lightingChannels { channel0, channel1, channel2 }, a light lighting an object only where they share one; material (Material fields: blending, alphaTest, side, translucencyLighting, translucencyPass, physics, density…; the kind, colour, maps, tiling and the physical fields transmission, ior, clearcoat, sheen are the actor's material, set with level.updateActor { material: {…} }), light (Light fields: intensityUnits, lightingChannels { channel0, channel1, channel2 }, useTemperature, temperatureKelvin, radius, softRadius, tubeLength, width, height, shaftBloom…; the sun's shadowDistance and cascade fields are stored but change nothing on screen), physics (body options: gravityScale, friction, restitution, ccd, sensor, decorative, damping { linear, angular }, plus the collision { profile, objectType, enabled, responses: { channel: ignore | overlap | block } } and shape { type: box | sphere | capsule | cylinder | hull | triangles, sizes }). See engine.schema objects=… and engine.schema collision=true; null resets a field. Two modes: values sets each field whole, patch edits only the keys it names inside each actor's own value.",
+    input: z.object({
+      id: z.string().optional(),
+      ids: z
+        .array(z.string())
+        .min(1)
+        .optional()
+        .describe('Several actors at once, one undo step (Details multi-selection); wins over id'),
+      target: z.enum(['object', 'material', 'light', 'physics']),
+      values: Values.optional().describe(
+        'Set: each field written whole on every actor named, what it held before replaced (a preset, a paste)',
+      ),
+      patch: Values.optional().describe(
+        "Edit: the keys named laid into each actor's own value of each field, the keys not named kept per actor — collision { responses: { camera: 'block' } } leaves every actor's profile and other channels; null takes a key away. A structure an actor does not hold yet starts from the engine's default (damping, lightingChannels), a shape of another type from the body's own geometry. Give values or patch, not both",
+      ),
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: async ({ id, ids, target, values, patch }) => {
+      const chosen = ids ?? (id ? [id] : [])
+      if (chosen.length === 0 || (values === undefined) === (patch === undefined))
+        throw new Error('Give id or ids, with values (set) or patch (edit)')
+      // A Details scrub stays one step of its gesture across the schema's read.
+      const gesture = currentEditGesture()
+      const schema = await loadEngineSchema()
+      const fields = schema.objects[CLASS_OF[target]]
+      // Read once the schema is in: an edit is laid into what each actor holds as it lands.
+      const level = useLevelStore.getState().level
+      const held = level && actorsById(level)
+      const missing = chosen.find(one => !held?.has(one))
+      if (!level || !held || missing) throw new Error(`No actor with id ${missing}`)
+      const writes = chosen.map((one): [string, z.infer<typeof Values>] => {
+        const actor = held.get(one)
+        return [one, patch && actor ? patchedEngineFields(actor, target, patch) : (values ?? {})]
+      })
+      // Set whole, every actor is handed the same value: checked once, not once per actor.
+      for (const written of new Set(writes.map(([, written]) => written))) {
+        const unknown = Object.keys(written).filter(
+          field => !(field in fields) && !STRUCTURES[target].has(field),
+        )
+        if (unknown.length)
+          throw new Error(
+            `Not engine fields of ${target}: ${unknown.join(', ')} (see engine.schema objects=${CLASS_OF[target]})`,
+          )
+        const wrong = Object.entries(written).flatMap(([field, value]) => {
+          const problem = fields[field] ? checkValue(fields[field], value) : null
+          return problem ? [`${field} ${problem}`] : []
+        })
+        if (wrong.length) throw new Error(wrong.join('\n'))
+        if (target === 'physics') await checkBody(schema, written)
+        checkChannels(written.lightingChannels)
+      }
+      inEditGesture(gesture, () =>
+        editLevel(`engineFields:${chosen.join(',')}:${target}`, current =>
+          patchActors(
+            current,
+            writes.map(([one, written]) => [one, { engine: { [target]: written } }]),
+          ),
+        ),
+      )
+      const after = actorsById(useLevelStore.getState().level ?? level)
+      if (chosen.length === 1) return after.get(chosen[0] ?? '')?.engine
+      return Object.fromEntries(chosen.map(one => [one, after.get(one)?.engine]))
+    },
+  }),
+  defineAction({
+    name: 'engine.debug',
+    title: 'actions.engine.debug',
+    description:
+      'Viewport debugging: stats (the engine\'s statistics panel), debug (frame profiling), view (any diagnostic view from engine.schema diagnostics=true, e.g. "clusters", "shadows", "lighting", "overdraw"; "beauty" is the normal image).',
+    input: z.object({
+      stats: z.boolean().optional(),
+      debug: z.boolean().optional(),
+      view: z.string().optional(),
+    }),
+    risk: 'read',
+    run: async ({ stats, debug, view }) => {
+      const state = useEditorStore.getState()
+      if (view) {
+        const schema = await loadEngineSchema()
+        if (!schema.diagnostics.some(d => d.mode === view))
+          throw new Error(`No diagnostic view ${view}`)
+      }
+      useEditorStore.setState({
+        engineStats: stats ?? state.engineStats,
+        engineDebug: debug ?? state.engineDebug,
+        diagnosticView: view ?? state.diagnosticView,
+      })
+      return {
+        stats: useEditorStore.getState().engineStats,
+        debug: useEditorStore.getState().engineDebug,
+        view: useEditorStore.getState().diagnosticView,
+      }
+    },
+  }),
+  defineAction({
+    name: 'engine.skyState',
+    title: 'actions.engine.skyState',
+    description:
+      'The sky module as the engine resolved it for the open scene: whether it is on, who switched it, and every part (atmosphere, sun, skyLight, heightFog, clouds) with all its fields and values. Change it with level.updateSettings { sky: { sun: { intensity: 8 } } }.',
+    input: z.object({}),
+    risk: 'read',
+    unavailable: viewportFree,
+    run: async () => (await requireViewport()).skyState(),
+  }),
+  defineAction({
+    name: 'engine.metrics',
+    title: 'actions.engine.metrics',
+    description:
+      "The viewport's last frame metrics as the engine reports them (time, pages, memory…).",
+    input: z.object({}),
+    risk: 'read',
+    unavailable: viewportFree,
+    run: async () => (await requireViewport()).metrics(),
+  }),
+]

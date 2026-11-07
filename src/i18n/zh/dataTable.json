@@ -1,0 +1,109 @@
+{
+  "dataTable": {
+    "document": {
+      "hint": "数据表：具有命名行和类型化列的表格，脚本通过 game.data 读取。选择一行即可在细节中编辑它。",
+      "views": "数据表视图",
+      "view": {
+        "table": "查找表",
+        "json": "JSON"
+      },
+      "viewHint": {
+        "table": "各行及其值，仅供查看；行在细节中编辑",
+        "json": "文件按原样书写的内容，以文本方式编辑"
+      },
+      "loading": "正在读取数据表…",
+      "loadFailed": "无法读取此数据表。",
+      "invalid": "此文本不是有效的数据表：尚未生效。",
+      "writeFailed": "无法保存数据表。",
+      "jsonLabel": "数据表文本"
+    },
+    "bar": {
+      "add": "添加行",
+      "addHint": "在表末尾添加一行，每列使用其默认值",
+      "duplicate": "创建行副本",
+      "duplicateHint": "在所选行之后紧接着添加一个副本。",
+      "remove": "删除行",
+      "removeHint": "将所选行从表中移除",
+      "pickRowFirst": "请先在表中选择一行：此操作仅作用于当前所选并显示的那一行。",
+      "importCsv": "导入 CSV",
+      "importCsvHint": "用文件中的行替换现有行；该文件第一行须为列名，且必须与此表的列一致。",
+      "exportCsv": "导出为 CSV",
+      "exportCsvHint": "将行下载为可在电子表格中打开的文件，包括未保存的更改"
+    },
+    "menu": {
+      "duplicate": "创建副本",
+      "duplicateHint": "在此行之后紧接着添加一个副本。",
+      "moveUp": "上移行",
+      "moveUpHint": "将此行移至上一行之前：这是脚本读取的顺序",
+      "moveDown": "下移行",
+      "moveDownHint": "将此行移至下一行之后：这是脚本读取的顺序",
+      "copy": "复制",
+      "copyHint": "保留此行，以便粘贴到此处或其他表中",
+      "paste": "粘贴",
+      "pasteHint": "在末尾添加已复制的行，其值为此表可接受的值。",
+      "remove": "删除",
+      "removeHint": "将此行从表中移除"
+    },
+    "table": {
+      "empty": "此表尚无任何行。",
+      "noMatch": "没有行与此搜索匹配。",
+      "nameHint": "每行的唯一键；脚本通过它查找行。"
+    },
+    "types": {
+      "text": "文字",
+      "number": "数字",
+      "boolean": "是或否",
+      "color": "颜色",
+      "asset": "项目文件"
+    },
+    "typeHints": {
+      "text": "文字，长度不限：名称、描述",
+      "number": "数量，可带小数也可不带：价格、生命值",
+      "boolean": "一个复选框，脚本读取为 true 或 false：可堆叠、首领…",
+      "color": "一种颜色，脚本读取的是 #rrggbb 写法",
+      "asset": "项目文件的路径：图像、模型、声音……"
+    },
+    "row": {
+      "title": "行",
+      "description": "表中所选的行，即脚本读取的内容。",
+      "nameHint": "此行的键，在表中唯一：脚本用 row(此名称) 找到它。已被占用的名称会被拒绝",
+      "valueHint": "此行在此列中保存的内容；行末按钮可恢复该列的默认值",
+      "assetValueHint": "此行在此列中保存的文件：请在列表中选择、浏览项目，或将其拖放到此处。行末按钮会移除该文件",
+      "none": "此表尚无任何行。"
+    },
+    "columns": {
+      "title": "列数",
+      "description": "每行保存的内容。第一列（名称）始终存在：它保存各行的键。",
+      "add": "添加列",
+      "addHint": "添加所选类型的一列：每行都会获得其默认值",
+      "empty": "此表只有名称列。使用 + 添加一列。",
+      "name": "名称",
+      "nameHint": "脚本读取此列所用的词；它改变时各行会保留自己的值，但读取旧词的脚本将找不到任何内容",
+      "remove": "移除列",
+      "removeHint": "移除此列及每行中的对应值",
+      "type": "类型",
+      "typeHint": "此列包含的内容；发生更改时，各行会保留可转换的值，其余则取默认值。",
+      "default": "默认",
+      "defaultHint": "新行开始时使用的值，也是行末按钮恢复的值；改动它不会影响已有的行",
+      "accepts": "接受的文件",
+      "acceptsChoose": "选择文件类型",
+      "acceptsHint": "打开此列可接受的文件类型列表",
+      "acceptsRowHint": "勾选后，此列接收这类文件；一个都不勾选，则接收全部。含有未勾选类型文件的行将恢复为默认值",
+      "acceptsAny": "所有文件",
+      "stems": {
+        "text": "文字",
+        "number": "数字",
+        "boolean": "布尔值",
+        "color": "颜色",
+        "asset": "文件"
+      }
+    },
+    "asset": {
+      "none": "无文件",
+      "missing": "找不到文件",
+      "browse": "浏览",
+      "browseHint": "打开窗口，显示此列可接收的项目文件",
+      "clear": "移除文件"
+    }
+  }
+}

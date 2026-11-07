@@ -1,0 +1,347 @@
+{
+  "settings": {
+    "title": "Pengaturan",
+    "search": "Cari pengaturan",
+    "groups": {
+      "viewDistance": "Jarak pandang",
+      "edgeSmoothing": "Penghalusan tepi",
+      "imageEffects": "Efek gambar",
+      "shadows": "Bayangan",
+      "textures": "Tekstur",
+      "effects": "Efek",
+      "indirectLight": "Cahaya tidak langsung",
+      "sky": "Langit"
+    },
+    "families": {
+      "raster": "Rasterisasi",
+      "streaming": "Streaming geometri",
+      "worldStreaming": "Streaming dunia (partisi)",
+      "cut": "Potongan DAG (tingkat detail)",
+      "dynamicResolution": "Resolusi dinamis",
+      "animation": "Animasi GPU",
+      "shading": "Shading material",
+      "exposure": "Eksposur",
+      "temporal": "Anti-aliasing temporal",
+      "hiz": "Oklusi Hi-Z",
+      "lightFunction": "Fungsi cahaya",
+      "lightProfile": "Profil cahaya (IES)",
+      "lightShape": "Bentuk cahaya",
+      "rectLightAtlas": "Atlas cahaya persegi panjang",
+      "simpleLight": "Cahaya sederhana",
+      "volumetricLightmap": "Lightmap volumetrik",
+      "globalDistanceField": "Medan jarak global",
+      "distanceFieldOcclusion": "Oklusi medan jarak",
+      "shadows": "Bayangan",
+      "sampledLights": "Cahaya tersampel",
+      "pathTracing": "Path tracing",
+      "indirectLight": "Cahaya tidak langsung (GI)",
+      "reflections": "Pantulan",
+      "screenSpaceTracing": "Penelusuran ruang layar",
+      "lightingDataFormat": "Format data pencahayaan",
+      "rayTracing": "Ray tracing",
+      "closures": "Closure material",
+      "meshDistanceFieldTrace": "Penelusuran medan jarak",
+      "surfaceCache": "Cache permukaan",
+      "volumetricFog": "Kabut volumetrik",
+      "subsurfaceScattering": "Hamburan bawah permukaan",
+      "translucencyVolume": "Volume translusensi",
+      "orderIndependentTranslucency": "Translusensi tanpa urutan",
+      "separateTranslucency": "Translusensi terpisah",
+      "translucencyGi": "GI translusen",
+      "singleLayerWater": "Air (satu lapisan)",
+      "hairStrands": "Rambut (helai)",
+      "customDepth": "Kedalaman kustom",
+      "postProcessMaterial": "Material pascaproses",
+      "heterogeneousVolumeRendering": "Volume heterogen",
+      "tessellation": "Teselasi",
+      "textureFiltering": "Pemfilteran tekstur",
+      "motionBlur": "Blur gerak",
+      "depthOfField": "Kedalaman bidang",
+      "bloom": "Bloom",
+      "gaussianBlur": "Blur Gaussian",
+      "film": "Film (grain, vinyet, aberasi)",
+      "colorGrading": "Gradasi warna",
+      "ambientOcclusion": "Oklusi ambien",
+      "ambientCubemap": "Cubemap ambien",
+      "reflectionCapture": "Tangkapan pantulan",
+      "skyQuality": "Kualitas langit"
+    },
+    "restoreDefault": "Pulihkan nilai bawaan",
+    "restoreDefaultHint": "Mengembalikan nilai asli, yang dari sebelum perubahan apa pun",
+    "navigationPreset": {
+      "title": "Skema navigasi",
+      "help": "Aplikasi 3D mana yang digerakkan viewport ini seperti: gerak mouse dan pintasannya. Skema hanya memindahkan apa yang dilakukan aplikasinya berbeda — segala yang lain menyimpan kunci AI Desktop Studio, termasuk apa yang tidak ada yang tidak setara. Pemetaan kembali Anda sendiri selalu menang.",
+      "studio": "AI Desktop Studio",
+      "unreal": "Unreal Engine",
+      "unity": "Unity",
+      "blender": "Blender",
+      "roblox": "Roblox Studio",
+      "custom": "Kustom",
+      "hint": "Menggunakan gerakan viewport {{name}} di tampilan 3D",
+      "customHint": "Susun skema Anda sendiri, gerakan demi gerakan"
+    },
+    "navigationCustomOrbit": {
+      "title": "Belok dengan",
+      "help": "Gerak yang memutar tampilan dalam skema Anda sendiri.",
+      "leftAlt": "Alt + klik kiri",
+      "left": "Klik kiri, dengan atau tanpa Alt",
+      "middle": "Tombol tengah"
+    },
+    "navigationCustomPan": {
+      "title": "Geser ke samping dengan",
+      "help": "Gerak yang menggeser tampilan tanpa memutarnya.",
+      "middle": "Tombol tengah",
+      "middleShift": "Shift + tombol tengah",
+      "leftAltShift": "Shift + Alt + klik kiri"
+    },
+    "navigationCustomDolly": {
+      "title": "Pindah masuk dan keluar dengan",
+      "help": "Gerak yang mendekatkan tampilan ke apa yang ditargetkan, di samping roda.",
+      "altRight": "Alt + klik kanan",
+      "ctrlMiddle": "Ctrl + tombol tengah",
+      "rightOntoLeft": "Klik kanan, kiri sudah dipegang"
+    },
+    "navigationCustomFly": {
+      "title": "Tombol gerakan",
+      "help": "Ketika WASD milik kamera. Diadakan selalu, huruf berhenti tersedia untuk perintah adegan — itulah sebabnya Unity dan Unreal meminta tombol.",
+      "anyButton": "Saat tombol dipegang",
+      "rightButton": "Saat tombol kanan dipegang",
+      "always": "Selalu"
+    },
+    "navigationGestures": {
+      "orbit": "Putar",
+      "pan": "Geser ke samping",
+      "dolly": "Maju dan mundur",
+      "wheel": "Roda",
+      "wheelValue": "Maju ke arah penunjuk",
+      "look": "Lihat sekeliling",
+      "lookValue": "Tombol kanan dipegang",
+      "fly": "Terbang dengan WASD, E, dan Q",
+      "left": "klik kiri",
+      "middle": "tombol tengah",
+      "right": "klik kanan",
+      "alt": "Alt",
+      "shift": "Shift",
+      "ctrl": "Ctrl",
+      "ontoLeft": "{{button}}, kiri sudah dipegang",
+      "or": " atau ",
+      "title": "Gestur mouse"
+    },
+    "orbitAroundSelection": {
+      "title": "Orbit di sekitar seleksi",
+      "help": "Ketika Anda memutar tampilan 3D, itu berputar di sekitar apa pun yang dipilih daripada di sekitar titik mengambang di depan Anda. Itu yang mencegah Anda kehilangan objek saat Anda mendekat. Tanpa apa pun yang dipilih, atau dengan seleksi di luar layar, tampilan berputar di sekitar titik terakhir yang Anda lihat."
+    },
+    "orbitUnderCursor": {
+      "title": "Orbit di bawah kursor",
+      "help": "Tampilan berputar di sekitar apa pun yang ditunjuk saat Anda mulai berputar, daripada di sekitar titik yang ditetapkan sebelumnya. Berguna untuk pekerjaan dekat tanpa pengiriman ulang; mengejutkan jika Anda berasal dari Unity atau Unreal, yang tidak menawarkan opsi seperti itu."
+    },
+    "flySpeed": {
+      "title": "Kecepatan terbang",
+      "help": "Seberapa cepat kamera bergerak saat Anda terbang melalui tampilan 3D, dalam meter per detik. Terlalu lambat, menyeberangi adegan memakan waktu sepuluh detik; terlalu cepat, Anda melewatinya tanpa sempat melihat. Roda gulir mengubahnya selama satu penerbangan, tanpa mengubah pengaturan ini."
+    },
+    "boostFactor": {
+      "title": "Boost",
+      "help": "Pengali kecepatan selama Anda menahan tombol boost (Shift). Pada 3, Anda bergerak tiga kali lebih cepat — cukup untuk menyeberangi adegan besar tanpa mengubah pengaturan di atas."
+    },
+    "gizmoSize": {
+      "title": "Ukuran pegangan",
+      "help": "Ruang PALING yang diambil pegangan transformasi di layar. Mereka tidak pernah tumbuh melampaui objek yang mereka pegang: pada bagian kecil mereka mengikuti ukurannya, dan di luar itu mereka tetap pada bagian tampilan ini daripada tumbuh tanpa henti."
+    },
+    "chordFree": "Tidak ada tindakan yang menggunakan kunci ini: itu gratis.",
+    "shortcutConflict": "Dua tindakan berjuang atas kunci ini: hanya satu yang akan menjawab.",
+    "captureHint": "Klik, lalu tekan kombinasi yang akan ditetapkan",
+    "pressAKey": "Tekan…",
+    "unbound": "Tidak ada",
+    "findByChord": "Temukan berdasarkan kunci",
+    "findByChordHint": "Klik, lalu tekan kombinasi: daftar hanya menyimpan apa yang menggunakannya",
+    "showAll": "Tampilkan semua",
+    "showAllHint": "Menghapus filter dan menampilkan setiap pintasan lagi",
+    "inputDevices": {
+      "title": "Kontrol terdeteksi",
+      "keyboard": "Keyboard",
+      "mouse": "Mouse",
+      "gamepadUnsupported": "Pengontrol ini tidak menggunakan tata letak standar: editor tidak dapat membaca tombolnya.",
+      "noGamepad": "Tidak ada gamepad yang terhubung.",
+      "gamepadSleeps": "Gamepad hanya muncul setelah salah satu tombolnya ditekan: browser tidak menampilkannya sebelumnya. Tertancap tetapi senyap, itu terlihat persis seperti tidak ada gamepad sama sekali."
+    },
+    "gameControls": {
+      "title": "Kontrol permainan",
+      "help": "Kontrol tidak diatur di sini: selama game, skrip proyeklah yang membaca keyboard, mouse, dan gamepad. Halaman ini hanya mencakup editor, dan apa yang terhubung ke komputer ini."
+    },
+    "language": {
+      "title": "Bahasa",
+      "help": "Bahasa dari semua teks di editor: menu, tombol, pesan. “Sistem” mengikuti bahasa browser Anda sendiri. Perubahan berlaku begitu Anda klik Terapkan atau OK, tanpa perlu memuat ulang apa pun. Proyek Anda, dan apa pun yang Anda tulis di dalamnya, tidak terpengaruh.",
+      "system": "Sistem"
+    },
+    "results": "Hasil",
+    "sections": "Bagian pengaturan",
+    "sectionHint": "Menampilkan pengaturan bagian ini",
+    "modified": "Diubah, belum diterapkan",
+    "sectionStagedHint": "Bagian ini memiliki perubahan yang tidak diterapkan",
+    "searchSectionHint": "Membuka seluruh bagian, daripada hasil yang satu",
+    "searchResultHint": "Pergi ke pengaturan, di bagian yang dimilikinya",
+    "noResult": "Tidak ada pengaturan yang cocok dengan pencarian ini.",
+    "apply": "Terapkan",
+    "applyHint": "Menulis perubahan sekarang, dan meninggalkan jendela tetap terbuka",
+    "cancel": "Batalkan",
+    "cancelHint": "Menghapus perubahan yang tertunda, tanpa menutup jendela",
+    "confirm": "OK",
+    "confirmHint": "Menulis perubahan, lalu menutup jendela",
+    "discard": "Jangan terapkan",
+    "discardTitle": "Beberapa pengaturan belum diterapkan",
+    "discardBody": "Anda mengubah pengaturan tanpa menerapkannya. Apa yang ingin Anda lakukan?",
+    "general": "Umum",
+    "autosave": {
+      "title": "Simpan secara otomatis",
+      "help": "Menulis adegan yang terbuka setiap tiga puluh detik, tanpa menunggu ⌘S Anda, agar tab yang tertutup atau kerusakan tidak menghilangkan apa pun. Disimpan dalam proyek ini, di .project.json-nya."
+    },
+    "appearance": "Penampilan",
+    "appearanceDescription": "Tema dan kepadatan kontrol.",
+    "account": "Kunci API",
+    "accountDescription": "Satu kunci per layanan, disimpan di browser ini.",
+    "theme": {
+      "title": "Tema",
+      "help": "Memilih warna seluruh aplikasi. Tema gelap beristirahat mata selama sesi panjang di ruangan yang remang; tema terang membaca lebih baik di siang hari yang cerah. « Sistem » mengikuti pengaturan komputer Anda sendiri dan beralih sendiri, misalnya saat sore tiba.",
+      "dark": "Gelap",
+      "light": "Terang",
+      "system": "Sistem"
+    },
+    "density": {
+      "title": "Kepadatan",
+      "help": "Mengatur ukuran tombol dan ketinggian baris. « Ringkas » muat lebih banyak ke layar; « Nyaman » meninggalkan lebih banyak udara di antara hal-hal, yang membuatnya lebih mudah ditargetkan dengan mouse.",
+      "comfortable": "Nyaman",
+      "compact": "Ringkas"
+    },
+    "accent": {
+      "title": "Warna aksen",
+      "help": "Warna yang menandai apa yang dipilih atau sedang berlangsung: garis besar panel aktif, bingkai di sekitar seleksi. Warna ini tidak mengubah apa pun pada yang Anda buat, hanya cara editor menunjukkan posisi Anda. Biarkan saja untuk tetap memakai warna tema."
+    },
+    "fontScale": {
+      "title": "Ukuran teks",
+      "help": "Membuat setiap teks dalam aplikasi lebih besar atau lebih kecil sekaligus. 1 adalah ukuran yang digambar; di atas itu kata-kata menjadi lebih besar dan kurang pas di layar; di bawah, sebaliknya. Tombol menyimpan ukuran mereka: kepadatan adalah yang menangani mereka."
+    },
+    "reduceMotion": {
+      "title": "Batasi animasi",
+      "help": "Mematikan gerakan kecil dari antarmuka: panel muncul sekaligus daripada meluncur. Berguna jika animasi melelahkan Anda atau membuat Anda mual, dan pada mesin yang lebih lambat di mana ia tersentak-sentak."
+    },
+    "input": "Perangkat",
+    "shortcuts": "Jalan pintas",
+    "shortcutsDescription": "Kunci yang memicu setiap tindakan. Klik kunci untuk menggantinya.",
+    "mcp": "Titik masuk (MCP)",
+    "mcpHowTo": "Hubungkan klien",
+    "mcpExamples": "Apa yang dapat dilakukan klien",
+    "mcpGuards": "Apa yang menjaga pintu",
+    "copyMcpCommand": {
+      "title": "Perintah koneksi",
+      "button": "Salin",
+      "help": "Menyalin baris yang ditempel sekali di terminal untuk menghubungkan Claude Code ke editor ini. Baris itu ditulis di bawah, persis seperti yang akan ditempel."
+    },
+    "copyMcpConfig": {
+      "title": "Blok konfigurasi",
+      "button": "Salin JSON",
+      "help": "Menyalin koneksi yang sama dalam format JSON, untuk klien yang dikonfigurasi dengan file, bukan dengan perintah, seperti Cursor."
+    },
+    "generalDescription": "Bahasa editor dan penyimpanan otomatis proyek yang terbuka.",
+    "project": "Proyek",
+    "projectDescription": "Nama proyek, apa proyek ini, dan adegan tempat ia dibuka.",
+    "projectName": {
+      "title": "Nama",
+      "help": "Nama proyek, seperti yang ditampilkan browser proyek dan header. File-filenya tetap memakai nama masing-masing."
+    },
+    "projectSummary": {
+      "title": "Deskripsi",
+      "help": "Satu kalimat tentang game, disimpan bersamanya dalam .project.json."
+    },
+    "startLevel": {
+      "title": "Adegan awal",
+      "help": "Adegan yang pertama kali dibuka proyek, dan adegan tempat game yang diekspor dimulai."
+    },
+    "quality": "Kualitas dan performa",
+    "qualityDescription": "Preset kualitas mesin dan tingkat setiap grup.",
+    "qualityPreset": {
+      "title": "Preset",
+      "help": "Preset menetapkan setiap grup; sebuah grup kemudian dapat mengambil tingkatnya sendiri. “auto” mengukur GPU sekali dan tetap memakainya."
+    },
+    "rendering": "Perenderan",
+    "renderingDescription": "Setiap keluarga pengaturan rendering mesin, diurutkan per grup kualitas.",
+    "world": "Dunia",
+    "worldDescription": "Opsi dunia mesin itu sendiri, di samping keluarga rendering-nya.",
+    "physics": "Fisika",
+    "physicsDescription": "Dunia fisika tempat game dimainkan: jangkauan simulasi, langkah tetap, ambang pantulan. Gravitasi adalah milik adegan, di Pengaturan dunia.",
+    "debug": "Debug",
+    "debugDescription": "Yang ditampilkan tampilan untuk memahami sebuah gambar: statistik mesin, pembuatan profil, tampilan diagnostik.",
+    "stats": {
+      "title": "Statistik mesin",
+      "help": "Menampilkan di atas tampilan panel mesin: gambar per detik, waktu GPU, memori, objek yang digambar."
+    },
+    "profiling": {
+      "title": "Pembuatan profil gambar",
+      "help": "Mengukur waktu setiap tahap rendering di setiap gambar, untuk menemukan apa yang paling berat. Memperlambat gambar sedikit selama fitur ini aktif."
+    },
+    "diagnosticView": {
+      "title": "Tampilan diagnostik",
+      "help": "Mengganti gambar viewport dengan tampilan mesin — pencahayaan, bayangan, geometri — untuk melihat apa yang dihitungnya. “Diterangi” adalah gambar normal."
+    },
+    "compiler": "Kompiler",
+    "compilerDescription": "Opsi default kompilator model untuk proyek ini, disimpan dalam .project.json-nya.",
+    "three": "Tampilan 3D",
+    "threeDescription": "Cara mouse dan keyboard menggerakkan kamera adegan.",
+    "inputDescription": "Perangkat yang terhubung ke komputer ini.",
+    "scope": {
+      "global": "Di mana saja di editor",
+      "scene": "Di tampilan 3D",
+      "explorer": "Di Content Browser",
+      "canvas": "Di gambar",
+      "gui": "Di antarmuka",
+      "sequencer": "Di Sequencer",
+      "skybox": "Di langit"
+    },
+    "mcpListening": "Terhubung: jembatan di komputer ini ({{address}}) meneruskan aksi dari klien MCP ke tab ini.",
+    "mcpSearching": "Tidak ada jembatan: tab mencarinya di 127.0.0.1 dan terus mencoba sendiri. Belum ada yang mengendalikan editor.",
+    "mcpClosed": "Nonaktif: halaman tidak mencari jembatan apa pun. Aktifkan “Hubungkan Claude” di atas untuk membuka pintu.",
+    "mcpExampleLevel": "“Buat adegan dengan lantai, tiga peti, dan cahaya menjelang sore.”",
+    "mcpExampleScript": "“Tulis skrip yang membuat pemain melompat dengan tombol spasi, lalu mainkan game untuk memeriksanya.”",
+    "mcpExampleCheck": "“Ambil tangkapan dari tampilan dan beri tahu saya kenapa adegan terlalu gelap.”",
+    "mcpGuardLocal": "Jembatan hanya mendengarkan di komputer ini: tidak ada dari jaringan yang dapat menjangkaunya.",
+    "mcpGuardOrigin": "Jembatan hanya menerima halaman editor: situs lain yang terbuka di browser Anda tidak bisa terhubung ke sana.",
+    "mcpGuardToken": "Dijalankan dengan T3D_BRIDGE_TOKEN, jembatan menolak setiap permintaan yang tidak membawa token itu.",
+    "mcpGuardLog": "Setiap aksi yang dijalankan agen ditulis di Output Log, dan file yang dihapusnya masuk ke .trash/.",
+    "audio": "Audio",
+    "audioDescription": "Grup volume game, kelas suaranya: Master dan, di bawahnya, Musik, Efek suara dan Dialog; berapa banyak suara masing-masing dimainkan sekaligus",
+    "snapSurfaceAlign": {
+      "title": "Selaraskan dengan permukaan",
+      "help": "Sementara magnet permukaan aktif, apa yang Anda letakkan terletak di sepanjang lereng yang dipenuhi. Tidak dicentang, itu mempertahankan orientasi sendiri dan hanya jatuh."
+    },
+    "snapSurfaceOffset": {
+      "title": "Offset permukaan",
+      "help": "Berapa meter apa yang Anda letakkan melayang di atas permukaan. Nol meletakkannya saat bersentuhan; beberapa sentimeter mencegah dua wajah saling bersaing pada bidang yang sama di layar."
+    },
+    "gates": {
+      "profiling": "Aktifkan dulu “Statistik mesin” (Pengaturan › Debug).",
+      "surfaceSnap": "Aktifkan dulu “Magnet permukaan” (bilah magnet viewport).",
+      "sessionFlySpeed": "Digantikan oleh kecepatan bilah selama tampilan tetap terbuka.",
+      "orbitAroundSelection": "Tidak berpengaruh selama “Orbit di sekitar seleksi” menemukan seleksi: batalkan pilihan, atau nonaktifkan.",
+      "soundLimit": "Pilih dulu jumlah suara bersamaan, pada baris di atas.",
+      "navigationCustom": "Pilih dulu “Kustom” di “Skema navigasi”.",
+      "levelOverrides": "Tidak berpengaruh pada adegan yang terbuka: adegan menetapkan nilainya sendiri. Ubah di “Hanya adegan ini”, di bagian atas jendela ini."
+    }
+  },
+  "about": {
+    "copyright": "© 2026 Alban Pasquelin",
+    "version": "versi {{version}}",
+    "engine": "Mesin Trillion3D, commit {{commit}}",
+    "closeHint": "Kembali ke editor"
+  },
+  "licences": {
+    "title": "Lisensi",
+    "fold": "Melipat kembali teks ini — hanya satu lisensi yang terbuka pada satu waktu",
+    "unfold": "Membentangkan teks lengkap lisensi ini, di sini juga",
+    "bundled": "disertakan bersama aplikasi",
+    "sources": "Sumber terkait:",
+    "sourcesUnmodified": "Sumber terkait, tanpa modifikasi:",
+    "intro": "Trillion3D Editor disertai perangkat lunak di bawah ini. Masing-masing mempertahankan lisensinya sendiri, yang direproduksi di sini secara utuh."
+  },
+  "windows": {
+    "closeHint": "Menutup jendela ini; Escape melakukan hal yang sama"
+  }
+}

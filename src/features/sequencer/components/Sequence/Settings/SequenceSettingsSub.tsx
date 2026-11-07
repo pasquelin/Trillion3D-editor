@@ -1,0 +1,52 @@
+import { mdiDeleteOutline, mdiOpenInNew } from '@mdi/js'
+import { useTranslation } from 'react-i18next'
+import { PropertySection } from '@/components/PropertySection'
+import { ToolButton } from '@/components/ToolButton'
+import { act } from '@/core/actions/registry'
+import { TIP_LEFT } from '@/helpers/tooltip'
+import { sequenceName, type SequenceSub } from '@/model/sequence'
+import { SequenceTimeFields } from './SequenceTimeFields'
+
+/** The picked sub-sequence: when it starts, from where in it, for how long; opened in its tab. */
+export function SequenceSettingsSub({ path, sub }: { path: string; sub: SequenceSub }) {
+  const { t } = useTranslation()
+  const edit = (change: Record<string, unknown>) =>
+    act('levelSequence.editSub', { path, subId: sub.id, ...change })
+
+  return (
+    <PropertySection
+      title={sequenceName(sub.path)}
+      scId="sequencer.sub"
+      actions={
+        <>
+          <ToolButton
+            icon={mdiOpenInNew}
+            label={t('sequencer.openSub')}
+            description={t('sequencer.openSubHint')}
+            tooltip={TIP_LEFT}
+            variant="header"
+            onClick={() => act('files.open', { path: sub.path })}
+          />
+          <ToolButton
+            icon={mdiDeleteOutline}
+            label={t('sequencer.removeSub')}
+            description={t('sequencer.removeSubHint')}
+            tooltip={TIP_LEFT}
+            variant="header"
+            onClick={() => act('levelSequence.removeSubs', { path, subIds: [sub.id] })}
+          />
+        </>
+      }
+    >
+      <SequenceTimeFields
+        clip={sub}
+        fields={{
+          start: { scId: 'sequencer.subStart', hint: t('sequencer.subStartHint') },
+          offset: { scId: 'sequencer.subOffset', hint: t('sequencer.subOffsetHint') },
+          duration: { scId: 'sequencer.subDuration', hint: t('sequencer.subDurationHint') },
+        }}
+        edit={edit}
+      />
+    </PropertySection>
+  )
+}

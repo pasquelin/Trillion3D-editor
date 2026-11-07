@@ -1,0 +1,59 @@
+{
+  "project": {
+    "browserTitle": "Ihre Projekte",
+    "defaultName": "Mein Spiel",
+    "storage": "Speicherort",
+    "storageOpfs": "Im Browser",
+    "storageOpfsHint": "Schnell, ohne Berechtigungsabfrage; exportieren Sie eine .zip-Datei, um es herauszuholen.",
+    "storageFolder": "In einem Ordner der Festplatte",
+    "storageFolderHint": "Die Dateien bleiben auf Ihrer Festplatte (Chrome und Edge).",
+    "opened": "Geöffnet {{when}}",
+    "inBrowser": "Browser",
+    "onDisk": "Festplatte",
+    "deleteTitle": "„{{name}}“ löschen?",
+    "deleteBrowser": "Seine Dateien im Browser werden endgültig gelöscht.",
+    "levelName": "Name der Szene",
+    "saveAsTitle": "Szene speichern unter",
+    "open": "Projekt öffnen",
+    "openHint": "Öffnet einen bereits angelegten Projektordner mit allem, was er enthält",
+    "create": "Neues Projekt",
+    "none": "Kein Projekt geöffnet",
+    "switch": "Projekt: {{name}}",
+    "switchHint": "Öffnet ein anderes Projekt dieses Rechners oder legt ein neues an",
+    "useHint": "Schließt das geöffnete Projekt und öffnet dieses an seiner Stelle",
+    "currentHint": "Dieses Projekt ist bereits geöffnet",
+    "close": "Projekt schließen",
+    "closeHint": "Schließt alle Tabs und gibt das Studio an den Startbildschirm zurück. Der Ordner bleibt, wo er ist, und das Projekt in der Liste",
+    "newHint": "Öffnet das Formular für ein neues Projekt: sein Name, seine Startvorlage und wo es abgelegt wird",
+    "deleteHint": "Löscht dieses Projekt und alle seine Dateien aus dem Browser; vorher wird nachgefragt",
+    "manage": "Projekte verwalten…",
+    "manageHint": "Öffnet die Liste Ihrer Projekte, um eines zu öffnen, umzubenennen, aus der Liste zu entfernen oder zu löschen",
+    "log": {
+      "migrated": "Das Projekt {{name}} folgt jetzt dem Layout von AI Desktop Studio: seine Ordner im Stammverzeichnis, seine Szenen als .scene.json. Verschobene Dateien: {{moved}}; aktualisierte Dokumente: {{rewritten}}.",
+      "movesFinished": "Projekt {{name}}: Die Dateiverschiebungen, die eine unterbrochene Sitzung unvollendet hinterlassen hatte, sind abgeschlossen (Einträge: {{count}}).",
+      "movesStuck": "Dateien einer unterbrochenen Verschiebung, die an ihrem Platz geblieben sind: {{count}}. Nichts ist verloren. {{error}}",
+      "migrationStuck": "Dateien des alten Layouts, die an ihrem Platz geblieben sind: {{count}}. Nichts ist verloren; beim nächsten Öffnen des Projekts wird es erneut versucht. {{error}}",
+      "foldersLaid": "Projekt {{name}}: Jede Dateiart hat jetzt ihren Ordner. Hinzugefügte Ordner: {{folders}}.",
+      "sequencesMoved": "Projekt {{name}}: Die Sequenzen sind von Video nach Sequences gewandert (verschobene Dateien: {{count}}; aktualisierte Dokumente: {{rewritten}}).",
+      "videoKept": "Der Ordner {{folder}} enthält andere Dateien als Sequenzen: Er bleibt, wie er ist, mit seinen Sequenzen. Ziehen Sie sie in Sequences, um sie mit den anderen zu ordnen.",
+      "foldersStuck": "Die Ordner des Projekts konnten nicht vervollständigt werden; jeder wird mit seiner ersten Datei angelegt. {{error}}"
+    },
+    "storageFolderRefused": "Dieser Browser öffnet keinen Ordner (Chrome oder Edge)."
+  },
+  "home": {
+    "projects": {
+      "none": "Ihr erstes Projekt anlegen",
+      "rowHint": "{{path}} — geöffnet {{when}}",
+      "openedAt": "Geöffnet {{when}}",
+      "actions": "Projektaktionen",
+      "actionsHint": "Dieses Projekt öffnen, umbenennen, aus der Liste entfernen oder löschen.",
+      "open": "Öffnen",
+      "forget": "Aus der Liste entfernen",
+      "forgetHint": "Entfernt das Projekt aus dieser Liste, ohne seinen Ordner und dessen Inhalt anzurühren",
+      "forgetBrowserHint": "Ein Projekt im Browser hat keinen Ordner, über den es wiedergefunden werden kann: Aus der Liste entfernt, wäre es verloren. Löschen Sie es stattdessen",
+      "deleteFolderHint": "Dieses Projekt ist ein Ordner auf Ihrer Festplatte: Der Editor löscht nie Ihre Ordner. Entfernen Sie es aus der Liste und löschen Sie den Ordner dann selbst",
+      "rename": "Umbenennen",
+      "renameHint": "Den Projektnamen ändern, ohne seinen Ordner auf der Festplatte anzurühren"
+    }
+  }
+}

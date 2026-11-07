@@ -1,0 +1,225 @@
+{
+  "sound": {
+    "actor": {
+      "title": "声音",
+      "description": "此 Actor 在其所在位置播放的文件。未选择文件前，其设置保持灰色不可用。",
+      "sound": "文件",
+      "soundHint": "其播放的项目音频文件（.wav、.ogg、.mp3）；可从内容浏览器拖到此处。没有文件时什么也不会播放：播放、距离和效果设置保持灰色。",
+      "none": "无声音",
+      "missing": "{{name}}（未找到）",
+      "open": "打开声音",
+      "openHint": "在音频编辑器中打开，用于裁剪、淡入淡出或标准化"
+    },
+    "sections": {
+      "playback": "播放",
+      "attenuation": "距离",
+      "air": "空气吸收",
+      "occlusion": "障碍物",
+      "volume": "音频体积",
+      "reverb": "混响",
+      "reverbDetail": "混响：细调",
+      "zone": "墙壁"
+    },
+    "needs": {
+      "file": "请先在上方的“文件”中选择一个文件：没有文件，什么也不会播放。",
+      "coneAngle": "请先将“锥角（°）”降到 180 以下：为 180 时，锥体已覆盖四周。",
+      "cutoffs": "请先更改“近端截止（Hz）”或“远端截止（Hz）”：只有两个截止频率不同时，距离才起作用。",
+      "occluded": "请先将“遮蔽音量”调到 1 以下，或将“截止（Hz）”调到 20,000 以下：否则被遮蔽时，声音不会改变。",
+      "volumeOn": "请先开启“启用”，位于“音频体积”顶部。",
+      "reverbOn": "请先开启混响：在“混响”中勾选“启用”。",
+      "reverbVolume": "请先将混响的“音量”调到 0 以上。",
+      "reverbGain": "请先将“级别”调到 0 以上，位于混响细调中。"
+    },
+    "sectionHints": {
+      "attenuation": "声音在哪里以满音量播放，随距离如何衰减，以及从哪一侧传来",
+      "air": "远处的声音会损失高频：适用于户外和超大空间",
+      "occlusion": "声音被物体挡在摄像机前时会如何变化（遮蔽）",
+      "reverb": "摄像机站在此体积内时听到的混响：房间的大小与音色",
+      "reverbDetail": "混响的质感，在选定时长后即可设定：很少需要调整",
+      "zone": "此体积的墙壁对穿过它们的声音有何作用：摄像机在内时，作用于外部的声音；摄像机在外时，作用于内部的声音（环境区域）"
+    },
+    "playback": {
+      "autoActivate": "自动启动",
+      "loop": "循环",
+      "volume": "体积",
+      "pitch": "音高",
+      "startTime": "起始（s）",
+      "fadeIn": "淡入（s）",
+      "group": "声音类"
+    },
+    "playbackHints": {
+      "autoActivate": "游戏开始时即播放，并在“窗口 › 实时声音”的视图中播放。取消勾选则等待脚本调用后才开始：game.sound(“nom de l’acteur”).play()",
+      "loop": "从文件末尾重新开始，无限循环，如同环境音；取消勾选则只播放一次然后停止",
+      "volume": "乘以文件的音量：1 保持原样，0.5 为一半音量，最高可达 4 倍",
+      "pitch": "加快或减慢声音：2 表示升高一个八度且速度加快一倍，0.5 表示降低一个八度且速度减半",
+      "startTime": "每次启动时跳过文件的秒数。超过其时长后，不循环的声音将不会播放",
+      "fadeIn": "声音启动时从静音升至其音量所用的秒数；0 表示立即开始",
+      "group": "由所属音量组控制的音量，在“项目设置 › 音频”中设置：音乐、音效或语音。所有组都经过 Master，只有 Master 能控制“仅 Master”的声音"
+    },
+    "groups": {
+      "master": "仅 Master",
+      "music": "音乐",
+      "sfx": "音效",
+      "voice": "语音"
+    },
+    "shapes": {
+      "sphere": "球体",
+      "capsule": "胶囊体",
+      "box": "盒体",
+      "cone": "圆锥体"
+    },
+    "curves": {
+      "linear": "线性",
+      "logarithmic": "先快后慢",
+      "inverse": "极快，长尾",
+      "logReverse": "先慢后快",
+      "naturalSound": "自然"
+    },
+    "falloffModes": {
+      "continues": "继续衰减",
+      "silent": "静音",
+      "hold": "保持音量"
+    },
+    "attenuation": {
+      "attenuate": "随距离衰减",
+      "spatialize": "定位声音",
+      "shape": "形状",
+      "radius": "半径（m）",
+      "halfHeight": "半高（m）",
+      "extent": "半边长（m）",
+      "coneAngle": "圆锥体角度（°）",
+      "coneFalloffAngle": "淡出角度（°）",
+      "coneOffset": "圆锥体后移（m）",
+      "falloffDistance": "范围（m）",
+      "curve": "衰减曲线",
+      "dbAtMax": "终点级别（dB）",
+      "falloffMode": "超出范围后",
+      "reverbSend": "发送到混响",
+      "airAbsorption": "空气吸收",
+      "lpfDistanceMin": "起始于（m）",
+      "lpfDistanceMax": "满值于（m）",
+      "lpfFrequencyAtMin": "近端截止（Hz）",
+      "lpfFrequencyAtMax": "远端截止（Hz）",
+      "occlusion": "遮蔽",
+      "occlusionLowPass": "截止（Hz）",
+      "occlusionVolume": "遮蔽音量",
+      "occlusionInterpolation": "过渡（秒）"
+    },
+    "attenuationHints": {
+      "attenuate": "随距离降低音量，从形状边界一直降至静音（衰减）。取消勾选后，处处音量相同，其形状与范围设置也随之消失",
+      "spatialize": "让它从其所在的一侧传来，即摄像机的左侧或右侧（空间化）。取消勾选后，两侧输出相同。",
+      "shape": "它以满音量被听到的区域：球体、直立的胶囊体、盒体，或朝向 Actor 正面（-Z）的圆锥体。每种形状各自带有设置。",
+      "radius": "以米为单位，它以满音量被听到的距离：球体或胶囊体的半径，圆锥体的长度。无论何种形状，空气吸收都从此处开始计算。",
+      "halfHeight": "从胶囊体中心沿 Actor 的上方到其每一端的米数；它并不比半径更多，本身只是一个球体。",
+      "extent": "盒体每边的一半，以米为单位，即满音量被听到的区域。",
+      "coneAngle": "Actor 正面周围以满音量被听到的角度（°）：30 为较窄的指向，180 覆盖四周。",
+      "coneFalloffAngle": "超出圆锥角度后，音量逐渐降至静音所经过的角度（°）；0 则骤然切断。",
+      "coneOffset": "角色身后圆锥尖端开始的位置，以米为单位",
+      "falloffDistance": "超出形状后，音量降至静音所经过的米数；选中 Actor 时，它的终点在视图中以亮橙色绘出。",
+      "curve": "音量在范围内的变化方式。“极快”（反比）在范围之外保留一条微弱的尾音，盒体除外；“自然”每米损失相同的分贝，并附带其自身设置。",
+      "dbAtMax": "在范围末端损失的分贝数：-60 几乎静音，0 则完全不衰减。",
+      "falloffMode": "超出范围后声音的表现：继续衰减、完全静音，或保持已达到的级别。",
+      "reverbSend": "它也会穿过摄像机所在音频体积的混响被听到。取消勾选后，它保持干声，即使在有回响的房间里也是如此。",
+      "airAbsorption": "随距离削弱高音，如同空气吸收它们那样（低通滤波器）。两个截止频率都保持在 20,000 Hz 时，什么都听不到：请降低“远端截止”。",
+      "lpfDistanceMin": "超出半径的米数，此后高音开始衰减；更近时，高音保持在“近端截止”。",
+      "lpfDistanceMax": "超出半径的米数，在此处达到“远端截止”，并停留在该处。",
+      "lpfFrequencyAtMin": "靠近声音时，超过此频率的高音会被切除；20,000 则不切除任何高音。两个不同的值会使其间过渡的距离生效。",
+      "lpfFrequencyAtMax": "远离声音时，超过此频率的高音会被切除：数值越低，声音越闷。两个不同的值会使其间过渡的距离生效。",
+      "occlusion": "当一个可见物体位于它与摄像机之间时，声音会被闷住并降低，每秒检查十次。两个设置都保持在 1 和 20,000 Hz 时，什么都听不到：请降低它们。",
+      "occlusionLowPass": "物体遮蔽它时，超过此频率的高音会被切除：数值越低，声音越闷；20,000 则不切除任何高音。",
+      "occlusionVolume": "物体遮蔽它时保留的音量：1 为原样，0 为静音。",
+      "occlusionInterpolation": "声音从未遮蔽变为遮蔽、再回到未遮蔽所需的秒数。"
+    },
+    "volume": {
+      "enabled": "已启用",
+      "priority": "优先级",
+      "extent": "半边长（m）"
+    },
+    "volumeHints": {
+      "enabled": "取消勾选后，音频体积不再生效：没有混响，也没有墙体，它们的设置保持置灰。",
+      "priority": "当音频体积相互重叠时，优先级最高的那个生效",
+      "extent": "盒体每边的一半，以米为单位，在 Actor 的缩放之前计算。"
+    },
+    "reverb": {
+      "apply": "已启用",
+      "volume": "音量",
+      "fadeTime": "淡变（s）",
+      "decayTime": "时长（s）",
+      "decayHFRatio": "高音时长",
+      "density": "密度",
+      "diffusion": "扩散",
+      "gain": "级别",
+      "lateDelay": "延迟（s）"
+    },
+    "reverbHints": {
+      "apply": "相机位于此体积内时，会听到勾选了“发送到混响”的声音在房间中回响。取消勾选后，其设置消失，其精细调节保持置灰；墙体保留。",
+      "volume": "混响的强度，从 0（无）到 1；与精细调节中的“级别”相乘。",
+      "fadeTime": "相机进入或离开时，混响渐入或渐出所需的秒数",
+      "decayTime": "混响下降 60 dB（衰减）所需的秒数：0.5 为小房间，4 为大教堂；超过 8 时，其尾端被截掉。",
+      "decayHFRatio": "高音相对低音持续多久（HF 比）：低于 1 为柔和的房间，高于 1 为坚硬的房间。",
+      "density": "混响的密度：较低时，回声彼此分开。",
+      "diffusion": "混响的扩散：较低时会噼啪作响。",
+      "gain": "房间的增益（gain），与“音量”相乘：二者降低的是同一件事。",
+      "lateDelay": "混响开始之前的秒数，范围 0 到 0.1：越长，房间看起来越大。"
+    },
+    "zone": {
+      "exteriorVolume": "外部音量",
+      "exteriorTime": "外部时长（s）",
+      "exteriorLPF": "外部截止（Hz）",
+      "exteriorLPFTime": "外部截止时长（s）",
+      "interiorVolume": "内部音量",
+      "interiorTime": "内部时长（s）",
+      "interiorLPF": "内部截止（Hz）",
+      "interiorLPFTime": "内部截止时长（s）"
+    },
+    "zoneHints": {
+      "exteriorVolume": "相机位于此体积内时：外部声音的音量，从 0（静音）到 1（原样）",
+      "exteriorTime": "相机进入时，达到该音量所需的秒数；离开时，一切立即恢复。",
+      "exteriorLPF": "相机位于此体积内时：超过此频率的外部声音会失去高音，如同穿过墙体一般；20,000 则不切除任何高音。",
+      "exteriorLPFTime": "相机进入时，达到该截止所需的秒数；离开时，一切立即恢复。",
+      "interiorVolume": "相机位于此体积之外时：内部声音的音量，从 0（静音）到 1（原样）",
+      "interiorTime": "相机离开时，达到该音量所需的秒数；进入时，一切立即恢复。",
+      "interiorLPF": "相机位于此体积之外时：超过此频率的内部声音会失去高音，如同穿过墙体一般；20,000 则不切除任何高音。",
+      "interiorLPFTime": "相机离开时，达到该截止所需的秒数；进入时，一切立即恢复。"
+    },
+    "rules": {
+      "preventNew": "阻止新的",
+      "stopOldest": "停止最旧的",
+      "stopFarthestThenPreventNew": "停止最远的，否则阻止新的",
+      "stopFarthestThenOldest": "停止最远的，否则停止最旧的",
+      "stopQuietest": "停止最安静的"
+    },
+    "settings": {
+      "ruleHelp": "当某组已播放的声音数量达到上限时，由哪个声音让出位置：距离相同时，让出最旧的那个",
+      "master": {
+        "volume": "主音量",
+        "volumeHelp": "使游戏中所有声音的音量乘以一个 0 到 1 之间的系数，在视图、运行模式和导出的游戏中生效；脚本可以临时修改它（game.audio.setVolume）",
+        "maxCount": "同时播放的声音",
+        "maxCountHelp": "整个游戏同时最多播放多少个声音；默认 32。",
+        "rule": "超出上限时"
+      },
+      "music": {
+        "volume": "音乐音量",
+        "volumeHelp": "使“音乐”类声音的音量乘以一个 0 到 1 之间的系数，在视图、运行模式和导出的游戏中生效；脚本可以临时修改它（game.audio.setVolume）",
+        "maxCount": "同时播放的音乐",
+        "maxCountHelp": "“音乐”类声音同时最多播放多少个；默认不限制",
+        "rule": "超出上限时（音乐）"
+      },
+      "sfx": {
+        "volume": "音效音量",
+        "volumeHelp": "使“音效”类声音的音量乘以一个 0 到 1 之间的系数，在视图、运行模式和导出的游戏中生效；脚本可以临时修改它（game.audio.setVolume）",
+        "maxCount": "同时播放的音效",
+        "maxCountHelp": "“音效”类声音同时最多播放多少个；默认不限制",
+        "rule": "超出上限时（音效）"
+      },
+      "voice": {
+        "volume": "语音音量",
+        "volumeHelp": "使“语音”类声音的音量乘以一个 0 到 1 之间的系数，在视图、运行模式和导出的游戏中生效；脚本可以临时修改它（game.audio.setVolume）",
+        "maxCount": "同时播放的语音",
+        "maxCountHelp": "“语音”类声音同时最多播放多少个；默认不限制",
+        "rule": "超出上限时（语音）"
+      },
+      "noLimit": "不限制"
+    }
+  }
+}

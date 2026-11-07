@@ -1,0 +1,85 @@
+import type { ReactNode } from 'react'
+import { cn } from '@/helpers/cn'
+import { HINT_RIGHT } from '@/helpers/tooltip'
+import { windowChoice } from '../windowStyles'
+
+export type WindowNavItemProps = {
+  /** The one the pane is showing. Said as `aria-current`, which is what a column answers to. */
+  active: boolean
+  /**
+   * What picking it does, already translated. The entry's own words are on screen, so the
+   * sentence explains instead of repeating — and no `aria-label` is set over it (WCAG SC 2.5.3).
+   */
+  hint: string
+  onSelect: () => void
+  /**
+   * Offered but not available — a kind of document with no project to write it into. Dimmed and
+   * not hidden: a row that vanishes reads as a display fault, and the column would change length
+   * under the eye of whoever opened a project.
+   */
+  disabled?: boolean
+  /**
+   * How deep in a tree of sections; `undefined` for a flat list, which is what leaves such a
+   * list its own left padding. A number rather than a padding string: the indent is a gauge, and
+   * a caller writing pixels would be right at exactly one density.
+   */
+  depth?: number
+  /** The room the entry keeps around its words — each window spaces its column its own way. */
+  className?: string
+  /**
+   * The entries under this one, where the column is a tree. It goes through the entry rather than
+   * beside it because HTML says so: a list nested in a list belongs INSIDE the item it hangs from,
+   * and a reader walking a column otherwise counts a level the sections do not have.
+   */
+  nested?: ReactNode
+  children: ReactNode
+}
+
+/**
+ * One entry of that list. The shape was written three times — settings sections, usage sections,
+ * manual chapters — each with the same `li`, the same button, and the same two classes over
+ * `windowChoice`. What genuinely differed was the spacing, which stays with the caller.
+ *
+ * The hint opens rightwards and no prop says otherwise, unlike the chips of these same windows:
+ * a chip sits wherever its row was put, whereas this list IS the column, always against the left
+ * edge. A placement prop here would be a question every caller answers the same way.
+ */
+export function WindowNavItem({
+  active,
+  hint,
+  onSelect,
+  disabled,
+  depth,
+  className,
+  nested,
+  children,
+}: WindowNavItemProps) {
+  return (
+    <li>
+      <button
+        type="button"
+        // Unavailable through `aria-disabled`, not `disabled`: a disabled button gets no hover, so
+        // its hint, the one place that says why it is dimmed, never showed.
+        aria-disabled={disabled || undefined}
+        aria-current={active ? 'page' : undefined}
+        {...HINT_RIGHT(hint)}
+        onClick={disabled ? undefined : onSelect}
+        style={
+          depth === undefined ? undefined : { paddingLeft: `calc(var(--sc-indent) * ${depth + 1})` }
+        }
+        className={cn(
+          windowChoice(active),
+          // What `windowChoice` writes for `disabled:`, the same three.
+          'aria-disabled:text-base-content/70 aria-disabled:cursor-not-allowed',
+          'aria-disabled:hover:bg-transparent',
+          'w-full text-start',
+          className,
+        )}
+      >
+        {children}
+      </button>
+
+      {nested}
+    </li>
+  )
+}

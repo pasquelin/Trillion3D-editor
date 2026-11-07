@@ -1,0 +1,109 @@
+{
+  "dataTable": {
+    "document": {
+      "hint": "Eine Datentabelle: benannte Zeilen und typisierte Spalten, die Skripte mit game.data lesen. Wählen Sie eine Zeile, um sie in Details zu bearbeiten.",
+      "views": "Ansichten der Datentabelle",
+      "view": {
+        "table": "Tabelle",
+        "json": "JSON"
+      },
+      "viewHint": {
+        "table": "Die Zeilen und ihre Werte, zum Lesen; eine Zeile wird in Details bearbeitet",
+        "json": "Die Datei, wie sie geschrieben ist, zum Bearbeiten als Text"
+      },
+      "loading": "Datentabelle wird gelesen…",
+      "loadFailed": "Diese Datentabelle konnte nicht gelesen werden.",
+      "invalid": "Dieser Text ist keine gültige Datentabelle: Er wird noch nicht berücksichtigt.",
+      "writeFailed": "Die Datentabelle konnte nicht gespeichert werden.",
+      "jsonLabel": "Text der Datentabelle"
+    },
+    "bar": {
+      "add": "Eine Zeile hinzufügen",
+      "addHint": "Fügt am Ende der Tabelle eine Zeile hinzu, mit dem Standardwert jeder Spalte",
+      "duplicate": "Zeile duplizieren",
+      "duplicateHint": "Fügt eine Kopie der gewählten Zeile direkt danach hinzu",
+      "remove": "Zeile entfernen",
+      "removeHint": "Entfernt die gewählte Zeile aus der Tabelle",
+      "pickRowFirst": "Wählen Sie zuerst eine Zeile in der Tabelle aus: Diese wirkt nur auf die ausgewählte, angezeigte Zeile.",
+      "importCsv": "CSV importieren",
+      "importCsvHint": "Ersetzt die Zeilen durch die einer Datei, deren erste Zeile die Spaltennamen enthält; es müssen die Spalten dieser Tabelle sein",
+      "exportCsv": "Als CSV exportieren",
+      "exportCsvHint": "Lädt die Zeilen als Datei herunter, die sich in einer Tabellenkalkulation öffnen lässt, einschließlich nicht gespeicherter Änderungen"
+    },
+    "menu": {
+      "duplicate": "Duplizieren",
+      "duplicateHint": "Fügt eine Kopie dieser Zeile direkt danach hinzu",
+      "moveUp": "Zeile nach oben verschieben",
+      "moveUpHint": "Setzt diese Zeile vor die vorherige: Dies ist die Reihenfolge, die Skripte lesen",
+      "moveDown": "Zeile nach unten verschieben",
+      "moveDownHint": "Setzt diese Zeile hinter die nächste: Dies ist die Reihenfolge, die Skripte lesen",
+      "copy": "Kopieren",
+      "copyHint": "Behält diese Zeile, um sie hier oder in einer anderen Tabelle einzufügen",
+      "paste": "Einfügen",
+      "pasteHint": "Fügt die kopierte Zeile am Ende hinzu, mit den Werten, die diese Tabelle aufnehmen kann",
+      "remove": "Löschen",
+      "removeHint": "Entfernt diese Zeile aus der Tabelle"
+    },
+    "table": {
+      "empty": "Diese Tabelle hat noch keine Zeile.",
+      "noMatch": "Keine Zeile entspricht dieser Suche.",
+      "nameHint": "Der eindeutige Schlüssel jeder Zeile: Darüber findet ein Skript eine Zeile"
+    },
+    "types": {
+      "text": "Text",
+      "number": "Zahl",
+      "boolean": "Ja oder nein",
+      "color": "Farbe",
+      "asset": "Projektdatei"
+    },
+    "typeHints": {
+      "text": "Wörter beliebiger Länge: ein Name, eine Beschreibung",
+      "number": "Eine Menge, mit oder ohne Nachkommastellen: ein Preis, Lebenspunkte",
+      "boolean": "Ein Kästchen, das man ankreuzt und das das Skript als true oder false liest: stapelbar, Boss…",
+      "color": "Eine Farbe, die das Skript in der Schreibweise #rrggbb liest",
+      "asset": "Der Pfad einer Projektdatei: ein Bild, ein Modell, ein Ton …"
+    },
+    "row": {
+      "title": "Zeile",
+      "description": "Die in der Tabelle gewählte Zeile, so wie die Skripte sie lesen.",
+      "nameHint": "Der Schlüssel dieser Zeile, eindeutig in der Tabelle: ein Skript findet sie mit row(dieser Name). Ein bereits vergebener Name wird abgelehnt",
+      "valueHint": "Was diese Zeile in dieser Spalte enthält; die Schaltfläche am Zeilenende setzt den Standardwert der Spalte zurück",
+      "assetValueHint": "Die Datei, die diese Zeile in dieser Spalte hält: Wählen Sie sie in der Liste, durchsuchen Sie das Projekt oder legen Sie sie hier ab. Die Schaltfläche am Zeilenende entfernt die Datei",
+      "none": "Diese Tabelle hat noch keine Zeile."
+    },
+    "columns": {
+      "title": "Spalten",
+      "description": "Was jede Zeile enthält. Die erste Spalte, Name, ist immer vorhanden: Sie enthält die Schlüssel der Zeilen.",
+      "add": "Eine Spalte hinzufügen",
+      "addHint": "Fügt eine Spalte des gewählten Typs hinzu: Jede Zeile erhält ihren Standardwert",
+      "empty": "Diese Tabelle hat nur ihre Spalte Name. Fügen Sie mit + eine weitere hinzu.",
+      "name": "Name",
+      "nameHint": "Das Wort, über das ein Skript diese Spalte liest; die Zeilen behalten ihre Werte, wenn es sich ändert, aber ein Skript, das das alte Wort liest, findet nichts mehr",
+      "remove": "Spalte entfernen",
+      "removeHint": "Entfernt diese Spalte und ihren Wert aus jeder Zeile",
+      "type": "Typ",
+      "typeHint": "Was die Spalte enthält; bei einer Änderung behalten die Zeilen, was sich umwandeln lässt, und erhalten für den Rest den Standardwert.",
+      "default": "Standard",
+      "defaultHint": "Der Wert, den eine neue Zeile erhält und den die Schaltfläche am Zeilenende zurückgibt; ihn zu ändern lässt die bereits vorhandenen Zeilen unberührt",
+      "accepts": "Akzeptierte Dateien",
+      "acceptsChoose": "Dateiarten wählen",
+      "acceptsHint": "Öffnet die Liste der Dateiarten, die diese Spalte aufnehmen kann",
+      "acceptsRowHint": "Angehakt erhält diese Spalte die Dateien dieser Art; ist nichts angehakt, erhält sie alle. Eine Zeile, die eine Datei einer nicht angehakten Art enthält, fällt auf den Standardwert zurück",
+      "acceptsAny": "Alle Dateien",
+      "stems": {
+        "text": "Text",
+        "number": "Zahl",
+        "boolean": "Boolescher Wert",
+        "color": "Farbe",
+        "asset": "Datei"
+      }
+    },
+    "asset": {
+      "none": "Keine Datei",
+      "missing": "Datei nicht gefunden",
+      "browse": "Durchsuchen",
+      "browseHint": "Öffnet das Fenster mit den Projektdateien, die diese Spalte aufnimmt",
+      "clear": "Datei entfernen"
+    }
+  }
+}

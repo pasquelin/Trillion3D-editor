@@ -1,0 +1,33 @@
+{
+  "explorer": {
+    "rename": "Yeniden adlandır",
+    "trash": "Çöp kutusuna taşı",
+    "noProject": "Hiçbir proje açılmadı. Dosyalarını görmek için bir tane oluşturun veya açın.",
+    "empty": "Bu proje klasörü okunamadı.",
+    "open": "Açık",
+    "renameHint": "Adını ekranda olduğu gibi disk’te değiştirir — aynısı",
+    "newFolder": "Yeni klasör",
+    "newFolderHint": "Ekranda gösterilen klasörün içine boş bir klasör oluşturur",
+    "newFolderName": "klasör",
+    "duplicate": "Çoğalt",
+    "duplicateHint": "Kopyayı orijinalin yanına, boş bir ad altına koyar",
+    "trashConfirm": "Çöp kutusuna taşı",
+    "noMatch": "Bu projenin hiçbir dosyası bu adı taşımaz.",
+    "emptyFolder": "Bu klasör hiçbir şey tutmuyor.",
+    "crumbs": "Gösterilen klasör",
+    "projectFolder": "Proje",
+    "crumbHint": "Bu klasöre geri çıkar",
+    "back": "Önceki",
+    "backHint": "Hemen öncesinde gösterilen klasöre geri döner",
+    "forward": "Sonraki",
+    "forwardHint": "Geri düğmesinin bıraktığı klasöre döner",
+    "up": "Üst klasör",
+    "upHint": "Projede bir seviye yukarı çıkar",
+    "fileInfo": "Dosya bilgisi",
+    "fileInfoHint": "Stüdyonun bu giriş hakkında bildiği her şeyi söyleyen bir pencere açar",
+    "sort": {
+      "name": "Ad: A’dan Z’ye",
+      "nameDesc": "Ad: Z’den A’ya"
+    }
+  }
+}

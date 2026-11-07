@@ -1,0 +1,197 @@
+import type { ActorHandle, AnimHandle, PlayerHandle, PropValue, Vec3 } from '@game'
+import type { Light, LoadedModel, Material, Mesh, Object3D, ObjectPhysics } from 'trillion3d'
+import type { Engine } from '@/engine/loadEngine'
+import type { Actor, Component } from '@/model/level'
+import { DEG } from '@shared/vec3'
+import type { Intents } from './intents'
+import type { AnimControl } from './animation/modelAnimator'
+import { wornMaterial } from './materialFiles'
+import { materialHandle } from './materialHandle'
+
+/**
+ * An actor as the game runs it: its engine object and what the runtime keeps beside it. Scripts
+ * hold `ActorHandle`s over it, one per script (each with its own props). Positions are world
+ * positions, angles the actor's own Euler angles in degrees, as in the Details panel.
+ */
+export type ActorCore = {
+  readonly id: string
+  readonly name: string
+  readonly tags: readonly string[]
+  readonly actor: Actor
+  readonly object: Object3D
+  /** Its own position when the game began: an oscillator swings around it. */
+  readonly start: Vec3
+  alive: boolean
+}
+
+/** What a handle needs from the game around it. */
+export type ActorWorld = {
+  engine: Engine
+  /** Metres from a world point to the player's body (or to the camera when there is none). */
+  playerDistance(point: Vec3): number
+  destroy(core: ActorCore): void
+  warn(text: string): void
+  /** Runs `push` once the body is in the simulation: a push given before is lost by the engine. */
+  whenSimulated(body: ObjectPhysics, push: () => void): void
+  /** What scripts ask of the played body this frame (`walk`, `jump`, `drive`, `fly`). */
+  intents: Intents
+  /** What `self.anim` drives on a model actor; null for any other kind. */
+  animation(id: string): AnimControl | null
+}
+
+export const isMesh = (object: Object3D): object is Mesh =>
+  'isMesh' in object && object.isMesh === true
+
+export const isLight = (object: Object3D): object is Light =>
+  'isLight' in object && object.isLight === true
+
+/** Whether `node` is `root`, or hangs anywhere under it. */
+export function isUnder(node: Object3D, root: Object3D): boolean {
+  for (let at: Object3D | null = node; at; at = at.parent) if (at === root) return true
+  return false
+}
+
+/** A compiled model's placement, told apart from the groups that hold it. */
+export const isLoadedModel = (object: Object3D): object is LoadedModel =>
+  'isLoadedModel' in object && object.isLoadedModel === true
+
+export const bodyOf = (object: Object3D) => (isMesh(object) ? object.physics : null)
+
+export const componentsOf = (core: ActorCore, type: Component['type']): Component[] =>
+  core.actor.components.filter(component => component.type === type && component.enabled)
+
+const isPlayer = (other: ActorHandle | PlayerHandle): other is PlayerHandle => 'respawn' in other
+
+export function createActorHandle(
+  core: ActorCore,
+  world: ActorWorld,
+  props: Record<string, PropValue>,
+): ActorHandle {
+  const { object } = core
+  const scratch = world.engine.math.vector3()
+  const warned = new Set<string>()
+
+  const position = (): Vec3 => {
+    object.updateWorldMatrix(true, false)
+    const p = object.getWorldPosition(scratch)
+    return [p.x, p.y, p.z]
+  }
+  const place = (x: number, y: number, z: number) => {
+    scratch.set(x, y, z)
+    const parent = object.parent
+    if (parent) {
+      parent.updateWorldMatrix(true, false)
+      parent.worldToLocal(scratch)
+    }
+    object.position.copy(scratch)
+  }
+  const once = (call: string, why: string) => {
+    if (warned.has(call)) return
+    warned.add(call)
+    world.warn(`${core.name}.${call}: ${why}`)
+  }
+  /** The body a physics call needs, or a warning (once) that the actor has none. */
+  const body = (call: string) => {
+    const found = bodyOf(object)
+    if (!found && !warned.has(call)) {
+      warned.add(call)
+      world.warn(`${core.name}.${call}(): the actor has no physics (set Physics to dynamic)`)
+    }
+    return found
+  }
+
+  return {
+    id: core.id,
+    name: core.name,
+    tags: core.tags,
+    props,
+    object,
+    get alive() {
+      return core.alive
+    },
+    get visible() {
+      return object.visible
+    },
+    set visible(value: boolean) {
+      object.visible = Boolean(value)
+    },
+    getPosition: position,
+    setPosition: place,
+    move(x, y, z) {
+      const [px, py, pz] = position()
+      place(px + x, py + y, pz + z)
+    },
+    getRotation: () => [object.rotation.x / DEG, object.rotation.y / DEG, object.rotation.z / DEG],
+    setRotation: (x, y, z) => void object.rotation.set(x * DEG, y * DEG, z * DEG),
+    rotate(x, y, z) {
+      const r = object.rotation
+      r.set(r.x + x * DEG, r.y + y * DEG, r.z + z * DEG)
+    },
+    getScale: () => [object.scale.x, object.scale.y, object.scale.z],
+    setScale: (x, y, z) => void object.scale.set(x, y, z),
+    lookAt(x, y, z) {
+      // The engine turns a plain node's +Z toward the point; the API promises -Z, as a viewer looks.
+      const [px, py, pz] = position()
+      object.lookAt(2 * px - x, 2 * py - y, 2 * pz - z)
+    },
+    setColor(hex) {
+      for (const material of materialsOf(object)) material.color.set(hex)
+    },
+    get material() {
+      const worn = wornMaterial(object)
+      return worn ? materialHandle(worn, text => world.warn(`${core.name}.${text}`)) : null
+    },
+    distanceTo(other) {
+      const here = position()
+      if (!other || isPlayer(other)) return world.playerDistance(here)
+      const [x, y, z] = other.getPosition()
+      return Math.hypot(here[0] - x, here[1] - y, here[2] - z)
+    },
+    impulse(x, y, z) {
+      const found = body('impulse')
+      if (found) world.whenSimulated(found, () => found.applyImpulse(x, y, z))
+    },
+    getVelocity() {
+      const v = bodyOf(object)?.velocity
+      return v ? [v.x, v.y, v.z] : [0, 0, 0]
+    },
+    setVelocity(x, y, z) {
+      const found = body('setVelocity')
+      if (found) world.whenSimulated(found, () => found.velocity.set(x, y, z))
+    },
+    hasTag: tag => core.tags.includes(tag),
+    destroy: () => world.destroy(core),
+    walk: (x, z) => world.intents.walk(core.id, x, z),
+    jump: () => world.intents.jump(core.id),
+    drive: (throttle, steer, handBrake = false) =>
+      world.intents.drive(core.id, throttle, steer, Boolean(handBrake)),
+    fly: (pitch, roll, yaw, throttle) => world.intents.fly(core.id, pitch, roll, yaw, throttle),
+    get anim() {
+      return world.animation(core.id) ?? stillAnim(() => once('anim', 'the actor is not a model'))
+    },
+  }
+}
+
+/** `self.anim` on an actor that plays no clip: it reads as idle and says so once when driven. */
+function stillAnim(warn: () => void): AnimHandle {
+  return {
+    state: '',
+    time: 0,
+    playing: false,
+    clips: [],
+    speed: 1,
+    play: warn,
+    crossfade: warn,
+    stop: warn,
+    pause: warn,
+    resume: warn,
+    seek: warn,
+    set: warn,
+  }
+}
+
+function materialsOf(object: Object3D): Material[] {
+  if (!isMesh(object)) return []
+  const material = object.material
+  return Array.isArray(material) ? material : [material]
+}

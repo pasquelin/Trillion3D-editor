@@ -1,0 +1,67 @@
+import { useEffect, useRef } from 'react'
+import { Tooltip, type TooltipRefProps } from 'react-tooltip'
+import { TOOLTIP_ID } from '@/helpers/tooltip'
+
+/**
+ * Shared tooltip, mounted once at the root. One `<Tooltip>` per button would multiply
+ * portals and listeners for an identical result.
+ *
+ * Escape closes it: where a tooltip is the only thing that shows a sentence, it is content
+ * rather than decoration, and content has to go away without the pointer having to move. A
+ * scroll closes it as well, of the page or of the list its anchor sits in.
+ *
+ * `clickable` is what makes it hoverable (WCAG SC 1.4.13): it lifts the core sheet's
+ * `pointer-events: none`, so the pointer can cross the `offset` gap and sweep the bubble instead
+ * of dismissing it. A shown bubble then sits in the hit test of whatever it floats above — the
+ * trade every hoverable tooltip makes, bounded by the 100 ms hide the flag brings with it.
+ */
+export function TooltipHost() {
+  const tip = useRef<TooltipRefProps>(null)
+  // The library keeps the bubble it shows while the pointer crosses onto ANOTHER anchor, until
+  // that one's own second of wait is over — rows sit shoulder to shoulder, so a bubble stayed a
+  // second over a row the pointer had left. It goes as soon as the pointer is on another anchor;
+  // the next one still waits its turn. The bubble itself is no anchor: it can still be swept.
+  useEffect(() => {
+    const onOver = (event: MouseEvent) => {
+      const shown = tip.current
+      if (!shown?.isOpen || !(event.target instanceof Element)) return
+      const anchor = event.target.closest(`[data-tooltip-id="${TOOLTIP_ID}"]`)
+      if (anchor && anchor !== shown.activeAnchor) shown.close()
+    }
+    document.addEventListener('mouseover', onOver)
+    return () => document.removeEventListener('mouseover', onOver)
+  }, [])
+
+  return (
+    <Tooltip
+      ref={tip}
+      id={TOOLTIP_ID}
+      clickable
+      /* `scroll` too: scrolling moves the row away from the pointer without the pointer leaving
+         it, and the bubble then rode along with a row nobody was pointing at any more. */
+      globalCloseEvents={{ escape: true, scroll: true }}
+      /* Long enough that crossing a dense panel raises nothing: `Row` tips every name it draws,
+         whether or not it was cut off, so the pointer sweeping a stack of them left a trail of
+         bubbles behind it. The wait treats the symptom — the cure is a condition in `Row`, which
+         nothing measures today — and it is paid by every control in the studio, icon-only
+         buttons included, whose tooltip is the only thing naming them on screen. */
+      delayShow={1000}
+      offset={8}
+      noArrow
+      /* The same plate a menu wears — `MENU_SURFACE`'s pair, a `surface` fill inside a `border`
+         line — rather than a lone `elevated` block: a bubble floats over panels, tiles and the
+         canvas alike, and only the line tells it apart from whatever it covers. Tight with it:
+         a tooltip is one line read in passing, and the padding a menu row needs to be clicked
+         made it a plaque.
+
+         Wrapped at `--sc-tooltip` rather than running as wide as its longest line — see
+         `index.css`. `break-words` with it: a path or an id has no space to wrap at, and would
+         push the bubble back past the measure this sets. */
+      /* Opaque through `--rt-opacity` (`index-extras.css`), never an `opacity` class here: the
+         library ships 0.9, at which the border washes into whatever the bubble floats over, but
+         a class pinned the CLOSING state at 1 as well, and a bubble already leaving stayed on
+         screen until it was taken out of the page. */
+      className="bg-surface! border-border! text-text! text-tiny! z-50! max-w-(--sc-tooltip)! rounded-(--radius-sc-md)! border! px-2! py-1! break-words! shadow-(--sc-shadow-floating)!"
+    />
+  )
+}

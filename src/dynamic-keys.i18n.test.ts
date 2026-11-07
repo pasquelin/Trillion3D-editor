@@ -1,0 +1,449 @@
+import { describe, expect, it } from 'vitest'
+import { ANIMATION_GRAPH_VIEWS } from '@/features/animation/components/AnimationGraphDocument'
+import { INPUT_MAP_VIEWS } from '@/features/input/components/InputMapDocument'
+import { QUALITY_WORDS } from '@/features/quality/qualityWords'
+import { BYTE_UNITS } from '@/helpers/format'
+import { TRANSLATIONS } from '@/i18n'
+import { CATEGORIES } from '@/features/details/engineCategories'
+import { NEED_KEYS } from '@/features/details/fieldNeeds'
+import { CHARACTER_NEED_KEYS } from '@/features/character/characterNeeds'
+import { FIELD_WORDS, JOINT_MOTORS } from '@/features/details/propertyFields'
+import { SKY_GROUPS } from '@/features/details/skyRows'
+import {
+  CAMERA_PROJECTIONS,
+  LIGHTS,
+  MATERIAL_KINDS,
+  PHYSICAL_SLOTS,
+  SHADING_MODELS,
+  TEXTURE_SLOTS,
+  TRIGGER_SHAPES,
+  JOINT_KINDS,
+  SIX_DOF_AXES,
+  UV_MODES,
+} from '@/model/level'
+import { GROUND_MATERIAL_CHANNELS } from '@/model/world'
+import { FALLOFF_SHAPES } from '@/features/landscape/brushFalloff'
+import { BrushKind } from '@/features/landscape/brushMask'
+import { LAYER_SAYS } from '@/features/landscape/layerWaits'
+import {
+  HeightmapExportContent,
+  HeightmapExportFormat,
+  HeightmapFit,
+} from '@/features/landscape/heightmapOptions'
+import {
+  BRUSH_KIND_SLIDERS,
+  DETAIL_SLIDERS,
+  MIRROR_SLIDERS,
+  RAMP_SLIDERS,
+  SCULPT_SELECTS,
+  SCULPT_SLIDERS,
+  SCULPT_TOGGLES,
+  TERRACE_SLIDERS,
+  WEIGHT_TARGET_SLIDERS,
+} from '@/features/landscape/sculptFields'
+import { GIZMO_ROWS } from '@/features/landscape/WorldToolsRegion'
+import {
+  FlattenMode,
+  GroundMode,
+  MirrorOperation,
+  NoiseMode,
+  RainMode,
+} from '@/features/landscape/sculptSettings'
+import { LOG_LEVELS, LOG_TOPICS } from '@/stores/editor'
+import { CLOUD_IDS } from '@shared/domain/aiCloud'
+import { CLOUD_ASSET_TYPES } from '@shared/domain/cloudAsset'
+import { JOB_STATUSES } from '@shared/domain/job'
+import { CAPABILITIES_BY_FAMILY, MODEL_FAMILIES } from '@shared/domain/model'
+import { UI_BINDABLE } from '@/runtime/ui/guiLayer'
+import { GUI_SAID } from '@/features/gui/guiFieldRules'
+import { SCRIPT_TEMPLATE_IDS } from '@/templates/scripts'
+import { TEMPLATES } from '@/templates/templates'
+import { CREATABLES } from '@/features/document/creatable'
+import { KIND_ICON } from '@/features/content/kindStyle'
+import { nodePropChoices } from '@/features/material/materialNodeProps'
+import { SHAPE_LABELS } from '@/features/material/components/materialTools'
+import { MATERIAL_TEMPLATES } from '@/features/material/materialTemplates'
+import { ADJUSTMENT_FIELDS } from '@shared/domain/adjustments'
+import { FACE_SIZES } from '@shared/domain/skybox'
+import { SKYBOX_VIEW_LABELS } from '@/features/skybox/skyboxTools'
+import { BLEND_MODES, MATERIAL_DOMAINS, PREVIEW_SHAPES } from '@/model/materialAsset'
+import { MaterialNodeTable, PALETTE_CATEGORIES, paletteKinds } from '@/model/materialNodeTable'
+import materialTableJson from '../public/engine/material-graph.json'
+import engineSchema from '../public/engine/schema.json'
+import { DATA_TABLE_VIEWS } from '@/features/dataTable/components/DataTableDocument'
+import { DATA_COLUMN_TYPES } from '@/model/dataTable'
+import { DATA_TABLE_TEMPLATES } from '@/model/dataTableTemplates'
+import { PARTICLE_SYSTEM_VIEWS } from '@/features/particles/components/ParticleSystemDocument'
+import { MODULE_FIELD_NAMES, PARTICLE_NEEDS } from '@/features/particles/moduleFields'
+import {
+  LOCATION_SHAPES,
+  LOOP_BEHAVIORS,
+  MODULE_TYPES,
+  PARTICLE_BLENDS,
+  PARTICLE_PARAMETER_TYPES,
+  PARTICLE_PASSES,
+  PARTICLE_STAGES,
+} from '@/model/particleSystem'
+import { entriesOf, familiesOf, familyKey, LIBRARY_KINDS } from '@/features/library/libraryCatalog'
+import { PARTICLE_TEMPLATES } from '@/model/particleTemplates'
+import { INTERPOLATIONS, TANGENT_MODES, TRACK_FACTS, TRACK_PROPERTIES } from '@/model/sequence'
+import { COMMAND_SCOPES } from '@shared/domain/command'
+import { FLY_MODES, NAVIGATION_PRESETS } from '@shared/domain/navigationPreset'
+import { REAPPLY_FLAGS } from '@/features/foliage/foliageStore'
+import { FoliageField, FoliageRange } from '@/features/foliage/foliageFields'
+import { FoliageNeed } from '@/features/foliage/foliageWaits'
+import { FoliageScaling } from '@/model/foliage'
+import {
+  UI_ALIGNS,
+  UI_ANCHORS,
+  UI_CURSORS,
+  UI_ELEMENT_TYPES,
+  UI_FITS,
+  UI_JUSTIFIES,
+  UI_TEXT_ALIGNS,
+} from '@shared/domain/ui'
+import { UI_RESOLUTION_IDS } from '@shared/domain/uiResolution'
+import { UI_TEMPLATE_IDS } from '@shared/domain/uiTemplates'
+import { isRecord } from '@shared/guards'
+import { HUMANOID_ROLES } from '@shared/domain/humanoid'
+import { CHAIN_NAMES } from '@/runtime/animation/retargetChains'
+import { LANGUAGES, type Language } from '@shared/i18n/languages'
+
+function resolve(code: Language, key: string): unknown {
+  // Widened, not cast: the bundle's inferred type has no index signature, and every key here is
+  // composed from a registry rather than written down beside it.
+  const bundle: unknown = TRANSLATIONS[code]
+  return key
+    .split('.')
+    .reduce<unknown>((current, part) => (isRecord(current) ? current[part] : undefined), bundle)
+}
+
+/**
+ * The keys the interface builds at runtime — `t(\`world.groundChannel_${channel}\`)` — from
+ * the lists that own them. `known-keys.i18n.test.ts` reads literals only, and a template literal
+ * is its blind spot: lose one of these from a bundle and the raw key lands where a word belongs.
+ *
+ * Ported from AI Desktop Studio's `renderer/src/dynamic-keys.i18n.test.ts` (`COMPOSED_KEYS`),
+ * for the registries the editor shares with it.
+ */
+/** The engine's material graph, whose kinds, outputs and properties the material editor names. */
+const MATERIAL_TABLE = MaterialNodeTable.parse(materialTableJson)
+/** The node whose menus offer the most words: every other's are among them. */
+const SPARSE_SAMPLE = {
+  id: 'sample',
+  kind: 'sparseVolumeTextureSample',
+  x: 0,
+  y: 0,
+  props: {},
+  inputs: {},
+}
+
+const COMPOSED_KEYS: readonly string[] = [
+  // The three readings of a control map: the word on the segment, and what showing it gives.
+  // One word per reading, shared by both script documents; the sentence beside it is each
+  // format's own — « ce que la carte fait » is not « ce que le graphe joue ».
+  ...INPUT_MAP_VIEWS.flatMap(view => [`game.scriptView.${view}`, `game.inputMap.viewHint.${view}`]),
+  // The animation graph, whose editor speaks the same three views.
+  ...ANIMATION_GRAPH_VIEWS.map(view => `game.animationGraph.viewHint.${view}`),
+  // The save, undo and redo `fileFamily` names for each family edited as forms.
+  ...['inputMap', 'animationGraph'].flatMap(kind =>
+    ['save', 'undo', 'redo'].map(step => `actions.${kind}.${step}`),
+  ),
+  // The landscape panel, ADS's world panel.
+  ...GROUND_MATERIAL_CHANNELS.map(channel => `world.groundChannel_${channel}`),
+  // What a greyed row of a world layer's Details waits on.
+  ...LAYER_SAYS.map(say => `world.needs.${say}`),
+  // The Foliage mode: its Details fields and ranges, the scalings, what Reapply rewrites.
+  ...FoliageNeed.options.map(need => `foliage.needs.${need}`),
+  ...FoliageField.options.flatMap(field => [`foliage.${field}`, `foliage.${field}Hint`]),
+  ...FoliageRange.options.flatMap(range => [
+    `foliage.${range}Min`,
+    `foliage.${range}Max`,
+    `foliage.${range}Hint`,
+  ]),
+  ...FoliageScaling.options.flatMap(scaling => [
+    `foliage.scaling_${scaling}`,
+    `foliage.scaling_${scaling}Hint`,
+  ]),
+  ...REAPPLY_FLAGS.flatMap(flag => [`foliage.reapply_${flag}`, `foliage.reapply_${flag}Hint`]),
+  // The sculpt tools: a word per falloff profile, flatten mode, noise and rain mode, mirror.
+  ...FALLOFF_SHAPES.map(shape => `world.falloffShape_${shape}`),
+  ...FlattenMode.options.map(mode => `world.flattenMode_${mode}`),
+  ...NoiseMode.options.map(mode => `world.raiseMode_${mode}`),
+  ...RainMode.options.map(mode => `world.rainMode_${mode}`),
+  ...MirrorOperation.options.map(operation => `world.mirrorOperation_${operation}`),
+  ...HeightmapFit.options.map(fit => `world.importFit_${fit}`),
+  ...GroundMode.options.map(mode => `world.groundMode_${mode}`),
+  ...BrushKind.options.map(kind => `world.brushKind_${kind}`),
+  ...['minusX', 'plusX', 'minusZ', 'plusZ'].map(edge => `world.grow_${edge}`),
+  ...HeightmapExportFormat.options.map(format => `world.exportFormat_${format}`),
+  ...HeightmapExportContent.options.map(content => `world.exportContent_${content}`),
+  ...[...Object.values(SCULPT_SLIDERS), ...Object.values(BRUSH_KIND_SLIDERS)]
+    .flat()
+    .concat(
+      TERRACE_SLIDERS,
+      RAMP_SLIDERS,
+      MIRROR_SLIDERS,
+      WEIGHT_TARGET_SLIDERS,
+      ...Object.values(DETAIL_SLIDERS),
+    )
+    .flatMap(slider => [slider.labelKey, slider.hintKey]),
+  ...GIZMO_ROWS.flatMap(row => [row.label, `${row.label}Hint`]),
+  ...[...SCULPT_TOGGLES, ...SCULPT_SELECTS].flatMap(setting => [
+    `world.${setting}`,
+    `world.${setting}Hint`,
+  ]),
+  // The GUI editor: one word per element type and per design resolution, the templates a new
+  // interface opens on, and the properties a binding may drive.
+  ...UI_ELEMENT_TYPES.map(type => `guiTools.types.${type}`),
+  ...UI_RESOLUTION_IDS.map(id => `guiTools.resolutions.${id}`),
+  ...UI_TEMPLATE_IDS.flatMap(id => [
+    `documents.uiTemplates.${id}`,
+    `documents.uiTemplateHints.${id}`,
+  ]),
+  ...UI_BINDABLE.flatMap(property => [`gui.bindable.${property}`, `gui.bindable.${property}Hint`]),
+  // An interface element's Details: the words of each choice, what those that differ do, and what
+  // a greyed row waits on.
+  ...GUI_SAID.map(need => `gui.needs.${need}`),
+  ...UI_ANCHORS.map(anchor => `gui.anchors.${anchor}`),
+  ...UI_CURSORS.map(cursor => `gui.cursors.${cursor}`),
+  ...UI_TEXT_ALIGNS.map(align => `gui.textAligns.${align}`),
+  ...UI_RESOLUTION_IDS.map(id => `guiTools.resolutionHints.${id}`),
+  ...UI_FITS.flatMap(fit => [`gui.fits.${fit}`, `gui.fits.${fit}Hint`]),
+  ...UI_ALIGNS.flatMap(align => [`gui.aligns.${align}`, `gui.aligns.${align}Hint`]),
+  ...UI_JUSTIFIES.flatMap(justify => [`gui.justifies.${justify}`, `gui.justifies.${justify}Hint`]),
+  ...['none', 'color', 'image'].flatMap(fill => [`gui.fills.${fill}`, `gui.fills.${fill}Hint`]),
+  ...['row', 'column'].flatMap(way => [`gui.directions.${way}`, `gui.directions.${way}Hint`]),
+  ...['auto', 'stretch', 'px', 'percent'].flatMap(sizing => [
+    `gui.sizings.${sizing}`,
+    `gui.sizings.${sizing}Hint`,
+  ]),
+  // The « Nouveau document » window: a word and a heading per kind, the game templates a project
+  // or a level opens on, and the starter scripts.
+  ...[...CREATABLES, 'project'].map(kind => `documents.newByKind.${kind}`),
+  ...CREATABLES.map(kind => `documents.kinds.${kind}`),
+  // What a file is, in the Content Browser's tooltips and the Informations window.
+  ...[...Object.keys(KIND_ICON), 'project'].map(kind => `content.kinds.${kind}`),
+  ...CLOUD_ASSET_TYPES.map(type => `assetTypes.${type}`),
+  ...['file', 'folder'].map(kind => `fileInfo.kind.${kind}`),
+  ...TEMPLATES.flatMap(template => [template.title, template.description]),
+  ...SCRIPT_TEMPLATE_IDS.flatMap(id => [
+    `documents.scriptTemplates.${id}`,
+    `documents.scriptTemplateHints.${id}`,
+  ]),
+  // The material editor: its templates, domains, blend modes, the engine's node kinds, the
+  // outputs and the properties of its nodes, the palette's categories, the save, undo and redo.
+  ...MATERIAL_TEMPLATES.flatMap(id => [
+    `documents.materialTemplates.${id}`,
+    `documents.materialTemplateHints.${id}`,
+  ]),
+  ...MATERIAL_DOMAINS.map(domain => `material.domains.${domain}`),
+  ...BLEND_MODES.map(mode => `material.blendModes.${mode}`),
+  ...PREVIEW_SHAPES.map(shape => SHAPE_LABELS[shape]),
+  ...PALETTE_CATEGORIES.map(category => `material.categories.${category}`),
+  'material.categories.recent',
+  'material.categories.basic',
+  ...paletteKinds(MATERIAL_TABLE, 'postProcess').flatMap(kind => [
+    `material.nodeKinds.${kind}`,
+    `material.nodeHints.${kind}`,
+  ]),
+  ...Object.keys(MATERIAL_TABLE.outputs).flatMap(output => [
+    `material.outputs.${output}`,
+    `material.outputHints.${output}`,
+  ]),
+  ...Object.values(MATERIAL_TABLE.nodes)
+    .flatMap(spec => Object.keys(spec.props))
+    .flatMap(prop => [`material.props.${prop}`, `material.propHints.${prop}`]),
+  ...['scalar', 'vector', 'color', 'texture', 'switch'].map(
+    type => `material.parameterHints.${type}`,
+  ),
+  ...['srgb', 'linear'].map(space => `material.colorSpaces.${space}`),
+  // A node's menus, each word of the engine's own list or of `materialNodeProps.ts`.
+  ...MATERIAL_TABLE.noiseFunctions.map(choice => `material.choices.noiseFunction.${choice}`),
+  ...MATERIAL_TABLE.sceneTextures.map(choice => `material.choices.id.${choice}`),
+  ...['mipMode', 'address', 'mode'].flatMap(prop =>
+    (nodePropChoices(SPARSE_SAMPLE, prop) ?? []).map(
+      choice => `material.choices.${prop}.${choice}`,
+    ),
+  ),
+  ...['save', 'undo', 'redo'].map(step => `actions.material.${step}`),
+  // Shortcuts & mouse: the schemes, the fly modes, the scopes a key acts in.
+  ...NAVIGATION_PRESETS.map(preset => `settings.navigationPreset.${preset}`),
+  ...FLY_MODES.map(mode => `settings.navigationCustomFly.${mode}`),
+  ...COMMAND_SCOPES.map(scope => `settings.scope.${scope}`),
+  // A file's size, in the Content Browser and the image viewer.
+  ...BYTE_UNITS.map(unit => `units.${unit}`),
+  // The render quality panel: a label and a hint per preset, level, group and resolution mode.
+  ...Object.entries({
+    preset: QUALITY_WORDS.presets,
+    level: QUALITY_WORDS.levels,
+    group: QUALITY_WORDS.groups,
+    mode: QUALITY_WORDS.modes,
+  }).flatMap(([kind, names]) =>
+    names.flatMap(name => [`quality.${kind}_${name}`, `quality.${kind}_${name}Hint`]),
+  ),
+  ...['project', 'level'].flatMap(scope => [
+    `quality.scope_${scope}`,
+    `quality.scope_${scope}Hint`,
+  ]),
+  // The Output Log's filters: one word per level and per topic.
+  ...LOG_LEVELS.map(level => `activity.levels.${level}`),
+  ...LOG_TOPICS.map(topic => `activity.topics.${topic}`),
+  // The generator: a cloud's name, a family's, an operation's, and a job's status.
+  ...CLOUD_IDS.map(id => `aiClouds.${id}`),
+  ...MODEL_FAMILIES.map(family => `families.${family}`),
+  ...Object.values(CAPABILITIES_BY_FAMILY)
+    .flat()
+    .map(capability => `capabilities.${capability}`),
+  ...JOB_STATUSES.map(status => `jobs.status.${status}`),
+  ...['explorer', 'result'].map(origin => `generation.sourceFrom_${origin}`),
+  // Details: a material's kinds and maps, a light's types, a camera's projections, and the
+  // categories with the sentence under each.
+  ...MATERIAL_KINDS.map(kind => `details.materialKinds.${kind}`),
+  ...UV_MODES.map(mode => `details.uvModes.${mode}`),
+  ...SHADING_MODELS.map(model => `details.shadingModels.${model}`),
+  ...TRIGGER_SHAPES.map(shape => `details.triggerShapes.${shape}`),
+  ...Object.keys(engineSchema.collision.profiles).map(
+    profile => `details.collision.profiles.${profile}`,
+  ),
+  ...JOINT_KINDS.map(joint => `details.jointKinds.${joint}`),
+  ...JOINT_MOTORS.map(motor => `details.jointMotors.${motor}`),
+  ...FIELD_WORDS.flatMap(words => [`inspector.fields.${words}`, `inspector.fieldHints.${words}`]),
+  ...NEED_KEYS,
+  ...SKY_GROUPS.flatMap(({ part, id }) => [
+    `details.settings.skyGroups.${part}.${id}`,
+    `details.settings.skyGroupHints.${part}.${id}`,
+  ]),
+  ...SIX_DOF_AXES.map(axis => `details.sixDofAxes.${axis}`),
+  ...[...TEXTURE_SLOTS, ...PHYSICAL_SLOTS].map(slot => `inspector.fields.${slot}`),
+  ...LIGHTS.flatMap(light => [`details.lights.${light}`, `lights.${light}Hint`]),
+  ...CAMERA_PROJECTIONS.map(projection => `details.cameraProjections.${projection}`),
+  ...CATEGORIES.flatMap(category => [
+    `details.categories.${category}`,
+    `details.categoryHints.${category}`,
+  ]),
+  // The particle system editor: its views, its stack's stages, modules and fields, the words of
+  // their choices, and its templates in the « Nouveau… » window.
+  ...PARTICLE_SYSTEM_VIEWS.flatMap(view => [
+    `particles.document.view.${view}`,
+    `particles.document.viewHint.${view}`,
+  ]),
+  ...PARTICLE_STAGES.flatMap(stage => [
+    `particles.stages.${stage}`,
+    `particles.stageHints.${stage}`,
+  ]),
+  ...MODULE_TYPES.flatMap(type => [`particles.modules.${type}`, `particles.moduleHints.${type}`]),
+  ...MODULE_FIELD_NAMES.flatMap(name => [
+    `particles.fields.${name}`,
+    `particles.fieldHints.${name}`,
+  ]),
+  ...PARTICLE_NEEDS.map(need => `particles.needs.${need}`),
+  ...LOOP_BEHAVIORS.flatMap(loop => [`particles.loops.${loop}`, `particles.loops.${loop}Hint`]),
+  ...PARTICLE_BLENDS.flatMap(blend => [
+    `particles.blends.${blend}`,
+    `particles.blends.${blend}Hint`,
+  ]),
+  ...PARTICLE_PASSES.flatMap(pass => [`particles.passes.${pass}`, `particles.passes.${pass}Hint`]),
+  ...LOCATION_SHAPES.flatMap(shape => [
+    `particles.shapes.${shape}`,
+    `particles.shapes.${shape}Hint`,
+  ]),
+  ...PARTICLE_PARAMETER_TYPES.flatMap(type => [
+    `particles.parameters.types.${type}`,
+    `particles.parameters.typeHints.${type}`,
+    `particles.parameters.stems.${type}`,
+  ]),
+  ...['starting', 'unsupported', 'failed'].map(status => `particles.preview.${status}`),
+  // The character tab: its world's states, where a motion is chosen from, a joint's role.
+  ...['starting', 'waiting', 'unsupported', 'failed'].map(status => `character.document.${status}`),
+  ...['library', 'import', 'model'].flatMap(origin => [
+    `character.document.origins.${origin}`,
+    `character.document.originHints.${origin}`,
+  ]),
+  ...CHARACTER_NEED_KEYS,
+  ...HUMANOID_ROLES.map(role => `character.retarget.roles.${role}`),
+  // Its bone mapping: the two sides, the groups of roles, the retarget chains.
+  ...['source', 'target'].flatMap(side => [
+    `character.retarget.${side}`,
+    `character.retarget.${side}BoneHint`,
+    `character.retarget.${side}Alignment`,
+  ]),
+  ...['torso', 'arms', 'legs', 'fingers'].map(group => `character.retarget.groups.${group}`),
+  ...CHAIN_NAMES.map(chain => `character.retarget.chainNames.${chain}`),
+  // The library: a name and a sentence per starting point of every kind, a name per family.
+  ...LIBRARY_KINDS.flatMap(kind => [
+    ...entriesOf(kind).flatMap(entry => [entry.caption, entry.hint]),
+    ...familiesOf(kind).map(family => familyKey(family.id)),
+  ]),
+  ...['place', 'wear', 'open', 'palette'].map(note => `library.notes.${note}`),
+  ...PARTICLE_TEMPLATES.flatMap(template => [
+    `documents.particleTemplates.${template}`,
+    `documents.particleTemplateHints.${template}`,
+  ]),
+  ...['save', 'undo', 'redo'].map(step => `actions.particleSystem.${step}`),
+  // The sky: its dials, each with the sentence that explains it, its projections, and the sizes
+  // File › Export the sky offers.
+  ...ADJUSTMENT_FIELDS.flatMap(field => [field.labelKey, field.hintKey]),
+  ...Object.values(SKYBOX_VIEW_LABELS),
+  ...FACE_SIZES.map(size => `skybox.exportFaces${size}`),
+  ...['save', 'undo', 'redo'].map(step => `actions.skybox.${step}`),
+  // The data table editor: its views, a word and a line per column type, the templates, the bar's
+  // tools and the row menu's, each a word and its hint.
+  ...DATA_TABLE_VIEWS.flatMap(view => [
+    `dataTable.document.view.${view}`,
+    `dataTable.document.viewHint.${view}`,
+  ]),
+  ...DATA_COLUMN_TYPES.flatMap(type => [
+    `dataTable.types.${type}`,
+    `dataTable.typeHints.${type}`,
+    `dataTable.columns.stems.${type}`,
+  ]),
+  ...DATA_TABLE_TEMPLATES.flatMap(template => [
+    `documents.dataTableTemplates.${template}`,
+    `documents.dataTableTemplateHints.${template}`,
+  ]),
+  ...['add', 'duplicate', 'remove', 'importCsv', 'exportCsv'].flatMap(tool => [
+    `dataTable.bar.${tool}`,
+    `dataTable.bar.${tool}Hint`,
+  ]),
+  ...['duplicate', 'moveUp', 'moveDown', 'copy', 'paste', 'remove'].flatMap(row => [
+    `dataTable.menu.${row}`,
+    `dataTable.menu.${row}Hint`,
+  ]),
+  ...['save', 'undo', 'redo'].map(step => `actions.dataTable.${step}`),
+  'details.kinds.particleEffect',
+  'place.descriptions.particleEffect',
+  'place.categories.effects',
+  // The Sequencer: a track's word and hint, and the name of each of its channels.
+  ...TRACK_PROPERTIES.flatMap(property => [
+    `sequencer.property.${property}`,
+    `sequencer.propertyHint.${property}`,
+  ]),
+  ...Object.values(TRACK_FACTS).flatMap(facts =>
+    facts.channels.flatMap(channel => [
+      `sequencer.channel.${channel}`,
+      `sequencer.channelHint.${channel}`,
+    ]),
+  ),
+  ...INTERPOLATIONS.flatMap(value => [
+    `sequencer.interpolations.${value}`,
+    `sequencer.interpolations.${value}Hint`,
+  ]),
+  ...TANGENT_MODES.flatMap(value => [
+    `sequencer.tangentModes.${value}`,
+    `sequencer.tangentModes.${value}Hint`,
+  ]),
+]
+
+describe('every key the editor composes', () => {
+  it.each(LANGUAGES.map(language => language.code))('is in the %s bundle', code => {
+    const missing = COMPOSED_KEYS.filter(key => typeof resolve(code, key) !== 'string')
+
+    expect(missing).toEqual([])
+  })
+
+  // A list that came back empty would leave the check above green over nothing.
+  it('reads every registry it names', () => {
+    expect(COMPOSED_KEYS.length).toBeGreaterThan(60)
+  })
+})

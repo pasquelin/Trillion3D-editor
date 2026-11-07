@@ -1,0 +1,59 @@
+{
+  "project": {
+    "browserTitle": "Vos projets",
+    "defaultName": "Mon jeu",
+    "storage": "Où l’enregistrer",
+    "storageOpfs": "Dans le navigateur",
+    "storageOpfsHint": "Rapide et sans autorisation ; exportez en .zip pour le sortir.",
+    "storageFolder": "Dans un dossier du disque",
+    "storageFolderHint": "Les fichiers restent sur votre disque (Chrome et Edge).",
+    "opened": "Ouvert {{when}}",
+    "inBrowser": "Navigateur",
+    "onDisk": "Disque",
+    "deleteTitle": "Supprimer « {{name}} » ?",
+    "deleteBrowser": "Ses fichiers dans le navigateur seront effacés définitivement.",
+    "levelName": "Nom de la scène",
+    "saveAsTitle": "Enregistrer la scène sous",
+    "open": "Ouvrir un projet",
+    "openHint": "Ouvre un dossier de projet déjà créé, avec ce qu’il contient",
+    "create": "Créer un projet",
+    "none": "Aucun projet ouvert",
+    "switch": "Projet : {{name}}",
+    "switchHint": "Ouvrir un autre projet de cette machine, ou en créer un",
+    "useHint": "Ferme le projet ouvert et ouvre celui-ci à sa place",
+    "currentHint": "Ce projet est déjà ouvert",
+    "close": "Fermer le projet",
+    "closeHint": "Ferme les onglets et rend le studio à l’accueil. Le dossier reste où il est, et le projet dans la liste",
+    "newHint": "Ouvre le formulaire d’un nouveau projet : son nom, son modèle de départ et où le ranger",
+    "deleteHint": "Efface ce projet et tous ses fichiers du navigateur ; une question est posée d’abord",
+    "manage": "Gérer les projets…",
+    "manageHint": "Ouvre la liste de vos projets, pour en ouvrir un, le renommer, le retirer de la liste ou le supprimer",
+    "log": {
+      "migrated": "Le projet {{name}} suit maintenant la disposition d’AI Desktop Studio : ses dossiers à la racine, ses scènes en .scene.json. Fichiers déplacés : {{moved}} ; documents mis à jour : {{rewritten}}.",
+      "movesFinished": "Projet {{name}} : les déplacements de fichiers qu’une session interrompue avait laissés inachevés sont terminés (entrées : {{count}}).",
+      "movesStuck": "Fichiers d’un déplacement interrompu restés en place : {{count}}. Rien n’est perdu. {{error}}",
+      "migrationStuck": "Fichiers de l’ancienne disposition restés en place : {{count}}. Rien n’est perdu ; la prochaine ouverture du projet réessaiera. {{error}}",
+      "foldersLaid": "Projet {{name}} : chaque sorte de fichier a maintenant son dossier. Dossiers ajoutés : {{folders}}.",
+      "sequencesMoved": "Projet {{name}} : les séquences ont quitté Video pour Sequences (fichiers déplacés : {{count}} ; documents mis à jour : {{rewritten}}).",
+      "videoKept": "Le dossier {{folder}} contient d’autres fichiers que des séquences : il reste tel quel, ses séquences avec lui. Glissez-les dans Sequences pour les ranger avec les autres.",
+      "foldersStuck": "Les dossiers du projet n’ont pas pu être complétés ; chacun sera créé avec son premier fichier. {{error}}"
+    },
+    "storageFolderRefused": "Ce navigateur n’ouvre pas de dossier (Chrome ou Edge)."
+  },
+  "home": {
+    "projects": {
+      "none": "Créer votre premier projet",
+      "rowHint": "{{path}} — ouvert {{when}}",
+      "openedAt": "Ouvert {{when}}",
+      "actions": "Actions du projet",
+      "actionsHint": "Ouvrir ce projet, le renommer, le retirer de la liste ou le supprimer.",
+      "open": "Ouvrir",
+      "forget": "Retirer de la liste",
+      "forgetHint": "Retire le projet de cette liste, sans toucher au dossier ni à ce qu’il contient",
+      "forgetBrowserHint": "Un projet rangé dans le navigateur n’a pas de dossier où le retrouver : retiré de la liste, il serait perdu. Supprimez-le plutôt",
+      "deleteFolderHint": "Ce projet est un dossier de votre disque : l’éditeur n’efface jamais vos dossiers. Retirez-le de la liste, puis supprimez le dossier vous-même",
+      "rename": "Renommer",
+      "renameHint": "Changer le nom du projet, sans toucher à son dossier sur le disque"
+    }
+  }
+}

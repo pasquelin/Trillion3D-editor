@@ -1,0 +1,347 @@
+{
+  "settings": {
+    "title": "Ayarlar",
+    "search": "Ayar ara",
+    "groups": {
+      "viewDistance": "Görüş mesafesi",
+      "edgeSmoothing": "Kenar yumuşatma",
+      "imageEffects": "Görüntü efektleri",
+      "shadows": "Gölgeler",
+      "textures": "Dokular",
+      "effects": "Efektler",
+      "indirectLight": "Dolaylı ışık",
+      "sky": "Gökyüzü"
+    },
+    "families": {
+      "raster": "Rasterleştirme",
+      "streaming": "Geometri akışı",
+      "worldStreaming": "Dünya akışı (bölümleme)",
+      "cut": "DAG kesimi (ayrıntı düzeyi)",
+      "dynamicResolution": "Dinamik çözünürlük",
+      "animation": "GPU animasyonu",
+      "shading": "Materyal gölgelendirmesi",
+      "exposure": "Pozlama",
+      "temporal": "Zamansal kenar yumuşatma",
+      "hiz": "Hi-Z oklüzyonu",
+      "lightFunction": "Işık fonksiyonları",
+      "lightProfile": "Işık profilleri (IES)",
+      "lightShape": "Işık şekilleri",
+      "rectLightAtlas": "Dikdörtgen ışık atlası",
+      "simpleLight": "Basit ışıklar",
+      "volumetricLightmap": "Hacimsel ışık haritası",
+      "globalDistanceField": "Genel mesafe alanı",
+      "distanceFieldOcclusion": "Mesafe alanı oklüzyonu",
+      "shadows": "Gölgeler",
+      "sampledLights": "Örneklenmiş ışıklar",
+      "pathTracing": "Yol izleme",
+      "indirectLight": "Dolaylı ışık (GI)",
+      "reflections": "Yansımalar",
+      "screenSpaceTracing": "Ekran alanı izleme",
+      "lightingDataFormat": "Aydınlatma verisi biçimi",
+      "rayTracing": "Işın izleme",
+      "closures": "Materyal kapanışları",
+      "meshDistanceFieldTrace": "Mesafe alanı izleme",
+      "surfaceCache": "Yüzey önbelleği",
+      "volumetricFog": "Hacimsel sis",
+      "subsurfaceScattering": "Yüzey altı saçılma",
+      "translucencyVolume": "Yarı saydamlık hacmi",
+      "orderIndependentTranslucency": "Sıradan bağımsız yarı saydamlık",
+      "separateTranslucency": "Ayrı yarı saydamlık",
+      "translucencyGi": "Yarı saydam GI",
+      "singleLayerWater": "Su (tek katman)",
+      "hairStrands": "Saç (teller)",
+      "customDepth": "Özel derinlik",
+      "postProcessMaterial": "Son işleme materyalleri",
+      "heterogeneousVolumeRendering": "Heterojen hacimler",
+      "tessellation": "Mozaikleme",
+      "textureFiltering": "Doku filtreleme",
+      "motionBlur": "Hareket bulanıklığı",
+      "depthOfField": "Alan derinliği",
+      "bloom": "Işık taşması",
+      "gaussianBlur": "Gauss bulanıklığı",
+      "film": "Film (gren, vinyet, renk sapması)",
+      "colorGrading": "Renk düzenleme",
+      "ambientOcclusion": "Ortam oklüzyonu",
+      "ambientCubemap": "Ortam küp haritası",
+      "reflectionCapture": "Yansıma yakalamaları",
+      "skyQuality": "Gökyüzü kalitesi"
+    },
+    "restoreDefault": "Varsayılan değeri geri yükle",
+    "restoreDefaultHint": "Özgün değeri, herhangi bir değişiklikten öncekini geri koyar",
+    "navigationPreset": {
+      "title": "Navigasyon şeması",
+      "help": "Bu görünüm hangi 3B uygulamayı taklit eder: fare hareketleri ve kısayolları. Bir şema sadece uygulaması farklı olan şeyi hareket ettirir — her şey AI Desktop Studio tuşlarını tutar, başkalarının dengi olmayan şey dahil. Kendi yeniden haritalarınız her zaman kazanır.",
+      "studio": "AI Desktop Studio",
+      "unreal": "Unreal Engine",
+      "unity": "Unity",
+      "blender": "Blender",
+      "roblox": "Roblox Studio",
+      "custom": "Özel",
+      "hint": "3B görünümde {{name}} görünüm hareketlerini kullanır",
+      "customHint": "Kendi şemanızı hareket hareket oluşturun"
+    },
+    "navigationCustomOrbit": {
+      "title": "İle döndür",
+      "help": "Kendi şemanızda görünümü döndüren hareket.",
+      "leftAlt": "Alt + sol tıkla",
+      "left": "Sol tıkla, Alt olsun veya olmasın",
+      "middle": "Orta düğme"
+    },
+    "navigationCustomPan": {
+      "title": "Yan kaydırma ile",
+      "help": "Görünümü çevirmeden kaydırmayan hareket.",
+      "middle": "Orta düğme",
+      "middleShift": "Shift + orta düğme",
+      "leftAltShift": "Shift + Alt + sol tıkla"
+    },
+    "navigationCustomDolly": {
+      "title": "Çarpa ve ger ile",
+      "help": "Görünümü hedef aldığı şeye yaklaştıran hareket, çark yanında.",
+      "altRight": "Alt + sağ tıkla",
+      "ctrlMiddle": "Ctrl + orta düğme",
+      "rightOntoLeft": "Sağ tıkla, sol zaten tutulmuş"
+    },
+    "navigationCustomFly": {
+      "title": "Taşıma tuşları",
+      "help": "WASD kameraya ait olunca. Tutulmuş, harf sahne komutlarına kullanılabilir durdu — bu Unity ve Unreal düğme istemesi nedenidir.",
+      "anyButton": "Düğme tutulduğu sürece",
+      "rightButton": "Sağ düğme tutulduğu sürece",
+      "always": "Her zaman"
+    },
+    "navigationGestures": {
+      "orbit": "Döndür",
+      "pan": "Yana kaydır",
+      "dolly": "Yaklaş ve uzaklaş",
+      "wheel": "Tekerlek",
+      "wheelValue": "İşaretçiye doğru ilerle",
+      "look": "Etrafa bak",
+      "lookValue": "Sağ düğme basılı",
+      "fly": "WASD, E ve Q ile uç",
+      "left": "sol tık",
+      "middle": "orta düğme",
+      "right": "sağ tık",
+      "alt": "Alt",
+      "shift": "Shift",
+      "ctrl": "Ctrl",
+      "ontoLeft": "{{button}}, sol zaten basılı",
+      "or": " veya ",
+      "title": "Fare hareketleri"
+    },
+    "orbitAroundSelection": {
+      "title": "Seçimi orbitla",
+      "help": "3B görünümü döndürdüğünde, seçilen şey etrafında döner, yanında kayan nokta yerine. Yaklaşınca nesneyi kaybetmek durdurmadır. Seçilmesi olmadan, veya seçim ekran dışında, görünüm son baktığı noktada döner."
+    },
+    "orbitUnderCursor": {
+      "title": "İmlecin altında orbitla",
+      "help": "Görünüm, daha önceden ayarlanmış noktaya değil, döndürmeyi başlattığınızda işaretçi üzerinde olanı orbitlar. Önceden çerçeve olmadan yakında çalışmak için kullanışlı; Unity veya Unreal’den, bu seçenek olmayan, şaşırırsan."
+    },
+    "flySpeed": {
+      "title": "Uçuş hızı",
+      "help": "3B görünümde uçarken kameranın saniyede metre cinsinden ne kadar hızlı ilerlediği. Çok yavaşsa sahneyi geçmek on saniye sürer; çok hızlıysa görmeden yanından geçip gidersiniz. Tekerlek, bu ayara dokunmadan hızı bir uçuşluğuna değiştirir."
+    },
+    "boostFactor": {
+      "title": "Hızlan",
+      "help": "Hızlanma tuşunu (Shift) basılı tuttuğunuz sürece hızın kaçla çarpıldığı. 3’te üç kat hızlı gidersiniz — yukarıdaki ayarı değiştirmeden büyük bir sahneyi geçmeye yeter."
+    },
+    "gizmoSize": {
+      "title": "İşleyici boyutu",
+      "help": "Taşıma işleyicileri ekranda en çok yer. Tuttuğu nesneden asla büyürler: küçük bölümde boyutunu takip ederler, ve bunun ötesinde bu görünüm payını tutar, sonsuzca büyümek yerine."
+    },
+    "chordFree": "Hiçbir işlem bu tuşu kullanmaz: özgür.",
+    "shortcutConflict": "İki işlem bu tuş üzerinde kavga ediyor: sadece biri cevap verecek.",
+    "captureHint": "Tıklayın, sonra atanacak akoru basın",
+    "pressAKey": "Basın…",
+    "unbound": "Yok",
+    "findByChord": "Tuşla bul",
+    "findByChordHint": "Tıklayın, sonra akor basın: liste sadece onu kullananları tutar",
+    "showAll": "Tümünü göster",
+    "showAllHint": "Filtreyi kaldırır ve tüm kısayolları yeniden gösterir",
+    "inputDevices": {
+      "title": "Tespit edilen kontroller",
+      "keyboard": "Klavye",
+      "mouse": "Fare",
+      "gamepadUnsupported": "Bu kumanda standart yerleşimi kullanmıyor: düzenleyici düğmelerini okuyamıyor.",
+      "noGamepad": "Hiçbir gamepad bağlı değil.",
+      "gamepadSleeps": "Gamepad sadece düğmelerinden birine basıldıktan sonra görünür: tarayıcı ondan önce göstermez. Takılı ama sessiz, bağlı olmayan gamepad gibi görünür."
+    },
+    "gameControls": {
+      "title": "Oyunun denetimleri",
+      "help": "Burada ayarlanmazlar: oyun sırasında klavyeyi, fareyi ve oyun kumandasını projenin betikleri okur. Bu sayfa yalnızca düzenleyiciyi ve bu bilgisayara takılı olanları kapsar."
+    },
+    "language": {
+      "title": "Dil",
+      "help": "Düzenleyicideki tüm metinlerin dili: menüler, düğmeler, iletiler. “Sistem” tarayıcınızın kendi dilini izler. Değişiklik, Uygula ya da Tamam’a tıklar tıklamaz, hiçbir şey yeniden yüklenmeden geçerli olur. Projelerinize ve onlara yazdığınız hiçbir şeye dokunmaz.",
+      "system": "Sistem"
+    },
+    "results": "Sonuçlar",
+    "sections": "Ayarlar bölümleri",
+    "sectionHint": "Bu bölümün ayarlarını gösterir",
+    "modified": "Değiştirildi, henüz uygulanmadı",
+    "sectionStagedHint": "Bu bölümün uygulanmamış değişiklikleri vardır",
+    "searchSectionHint": "Sadece sonucu değil, tüm bölümü açar",
+    "searchResultHint": "Ait olduğu bölümdeki ayara gider",
+    "noResult": "Bu aramaya hiçbir ayar uymuyor.",
+    "apply": "Uygula",
+    "applyHint": "Değişiklikleri şimdi yazar ve pencereyi açık tutar",
+    "cancel": "İptal et",
+    "cancelHint": "Bekleyen değişiklikleri bırakır, pencereyi kapatmaz",
+    "confirm": "Tamam",
+    "confirmHint": "Değişiklikleri yazar, sonra pencereyi kapatır",
+    "discard": "Uygulama",
+    "discardTitle": "Bazı ayarlar uygulanmadı",
+    "discardBody": "Uygulamaksızın ayarları değiştirdiniz. Ne yapmak istiyorsunuz?",
+    "general": "Genel",
+    "autosave": {
+      "title": "Otomatik kaydet",
+      "help": "Açık sahneyi ⌘S’yi beklemeden her otuz saniyede bir yazar; böylece kapanan bir sekme ya da bir çökme hiçbir şeyi kaybettirmez. Bu projede, .project.json dosyasında tutulur."
+    },
+    "appearance": "Görünüm",
+    "appearanceDescription": "Tema ve kontrol yoğunluğu.",
+    "account": "API anahtarları",
+    "accountDescription": "Hizmet başına bir anahtar; bu tarayıcıda saklanır.",
+    "theme": {
+      "title": "Tema",
+      "help": "Tüm uygulamanın renklarını seçer. Karanlık tema, loş bir odada uzun oturum gözleri dinlendirir; ışık, geniş güneşte daha iyi okunur. « Sistem » bilgisayarınızın kendi ayarını takip eder ve örneğin akşam geldiğinde kendi kendini değiştirir.",
+      "dark": "Koyu",
+      "light": "Açık",
+      "system": "Sistem"
+    },
+    "density": {
+      "title": "Yoğunluk",
+      "help": "Düğmelerin boyutunu ve satırların yüksekliğini ayarlar. « Kompakt » ekrana daha çok uyar; « Rahat » şeyler arasında daha çok hava bırakır, fare ile hedef almayı kolaylaştırır.",
+      "comfortable": "Rahat",
+      "compact": "Kompakt"
+    },
+    "accent": {
+      "title": "Aksan rengi",
+      "help": "Seçili olanı ya da üzerinde çalışılanı işaretleyen renk: etkin panelin ana hattı, bir seçimin çerçevesi. Yaptıklarınızda hiçbir şeyi değiştirmez, yalnızca düzenleyicinin nerede olduğunuzu gösterme biçimini değiştirir. Temanın kendi rengini korumak için olduğu gibi bırakın."
+    },
+    "fontScale": {
+      "title": "Metin boyutu",
+      "help": "Uygulamada tüm metni birdenbire büyütür veya küçültür. 1 çizildiği boyut; bunun üstünde sözcükler büyür ve ekrana daha az uyar; altında, tersi. Düğmeler boyutlarını tutar: yoğunluk bunlarla ilgilenir."
+    },
+    "reduceMotion": {
+      "title": "Animasyonları sınırla",
+      "help": "Arayüzün küçük hareketlerini kapatır: paneller kaydırmak yerine birdenbire görünür. Animasyon sizi yorarsa veya hasta etmesini sağlarsa, ve bir animasyon titreyen daha yavaş makinede kullanışlı."
+    },
+    "input": "Aygıtlar",
+    "shortcuts": "Kısayollar",
+    "shortcutsDescription": "Her işlemi tetikleyen tuşlar. Değiştirmek için tuşa tıkla.",
+    "mcp": "Giriş yolu (MCP)",
+    "mcpHowTo": "İstemci bağlayın",
+    "mcpExamples": "İstemcinin yapabileceği şeyler",
+    "mcpGuards": "Kapıyı ne güvenç kılar",
+    "copyMcpCommand": {
+      "title": "Bağlantı komutu",
+      "button": "Kopyala",
+      "help": "Claude Code’u bu düzenleyiciye bağlamak için terminalde bir kez yapıştırılacak satırı kopyalar. Satır aşağıda, yapıştırılacağı biçimiyle yazılıdır."
+    },
+    "copyMcpConfig": {
+      "title": "Yapılandırma bloğu",
+      "button": "JSON’u kopyala",
+      "help": "Aynı bağlantıyı JSON olarak kopyalar; komut yerine bir dosyayla yapılandırılan, Cursor gibi bir istemci için."
+    },
+    "generalDescription": "Düzenleyicinin dili ve açık projenin otomatik kaydedilmesi.",
+    "project": "Proje",
+    "projectDescription": "Projenin adı, ne olduğu ve açıldığı sahne.",
+    "projectName": {
+      "title": "Ad",
+      "help": "Projenin adı, proje tarayıcısında ve üst bilgide göründüğü gibi. Dosyaları kendi adlarını korur."
+    },
+    "projectSummary": {
+      "title": "Açıklama",
+      "help": "Oyun hakkında bir cümle; .project.json içinde onunla birlikte saklanır."
+    },
+    "startLevel": {
+      "title": "Başlangıç sahnesi",
+      "help": "Projenin ilk olarak açtığı sahne ve dışa aktarılan oyunun başladığı sahne."
+    },
+    "quality": "Kalite ve performans",
+    "qualityDescription": "Motorun kalite ön ayarı ve her grubun düzeyi.",
+    "qualityPreset": {
+      "title": "Ön ayar",
+      "help": "Ön ayar her grubu belirler; bir grup bunun ardından kendi kalite düzeyini alabilir. “auto”, GPU’yu bir kez ölçer ve ona bağlı kalır."
+    },
+    "rendering": "Render",
+    "renderingDescription": "Motorun render ayarlarının her ailesi, kalite grubuna göre sıralanmış.",
+    "world": "Dünya",
+    "worldDescription": "Motorun kendi dünyasına ait seçenekler, render ailelerinin yanında.",
+    "physics": "Fizik",
+    "physicsDescription": "Oyunun oynandığı fizik dünyası: simülasyon menzili, sabit adım, sıçrama eşiği. Yerçekimi ise Dünya ayarları’ndaki sahneye aittir.",
+    "debug": "Hata ayıklama",
+    "debugDescription": "Bir kareyi anlamak için görünüm alanının gösterdikleri: motor istatistikleri, profilleme, tanılama görünümleri.",
+    "stats": {
+      "title": "Motor istatistikleri",
+      "help": "Görünüm alanının üstünde motor panelini gösterir: saniyedeki kare sayısı, GPU süresi, bellek, çizilen nesneler."
+    },
+    "profiling": {
+      "title": "Kare profilleme",
+      "help": "Her karenin her render geçişini zamanlar, neyin maliyetli olduğunu bulmak için. Etkinken kareyi biraz yavaşlatır."
+    },
+    "diagnosticView": {
+      "title": "Tanılama görünümü",
+      "help": "Görünüm alanının görüntüsünün yerine motorun bir görünümünü koyar — aydınlatma, gölgeler, geometri —, hesapladığını görmek için. “Aydınlatılmış” normal görüntüdür."
+    },
+    "compiler": "Derleyici",
+    "compilerDescription": "Bu projenin model derleyicisinin varsayılan seçenekleri; .project.json dosyasında tutulur.",
+    "three": "3B görünüm",
+    "threeDescription": "Fare ve klavye sahnenin kamerasını nasıl hareket ettirir.",
+    "inputDescription": "Bu bilgisayara bağlı aygıtlar.",
+    "scope": {
+      "global": "Düzenleyicinin her yerinde",
+      "scene": "3B görünümde",
+      "explorer": "İçerik Tarayıcısı’nda",
+      "canvas": "Görüntüde",
+      "gui": "Arayüzde",
+      "sequencer": "Sequencer’da",
+      "skybox": "Gökyüzünde"
+    },
+    "mcpListening": "Bağlı: bu bilgisayardaki köprü ({{address}}), bir MCP istemcisinin eylemlerini bu sekmeye iletir.",
+    "mcpSearching": "Köprü yok: sekme onu 127.0.0.1 üzerinde arar ve kendi kendine yeniden dener. Şimdilik düzenleyiciyi hiçbir şey sürmüyor.",
+    "mcpClosed": "Kapalı: sayfa hiçbir köprü aramaz. Kapıyı açmak için yukarıdaki “Claude’u bağla” ayarını açın.",
+    "mcpExampleLevel": "“Zemin, üç sandık ve gün sonu ışığı olan bir sahne oluştur.”",
+    "mcpExampleScript": "“Boşluk tuşuyla oyuncunun zıplamasını sağlayan bir betik yaz, sonra kontrol etmek için oyunu oynat.”",
+    "mcpExampleCheck": "“Görünüm alanının bir ekran görüntüsünü al ve sahnenin neden çok karanlık olduğunu söyle.”",
+    "mcpGuardLocal": "Köprü yalnızca bu makinede dinler: ağdan hiçbir şey ona ulaşmaz.",
+    "mcpGuardOrigin": "Yalnızca düzenleyicinin sayfalarını kabul eder: tarayıcınızda açık başka bir site ona bağlanamaz.",
+    "mcpGuardToken": "T3D_BRIDGE_TOKEN ile başlatılırsa, bu jetonu getirmeyen her isteği reddeder.",
+    "mcpGuardLog": "Bir ajanın başlattığı her eylem Çıktı Günlüğü’ne yazılır; sildiği bir dosya .trash/ klasörüne gider.",
+    "audio": "Ses",
+    "audioDescription": "Oyunun ses düzeyi grupları, ses sınıfları: Master ve onun altında Müzik, Ses efektleri ve Seslendirme; her birinin aynı anda kaç ses çaldığı",
+    "snapSurfaceAlign": {
+      "title": "Yüzeye hizala",
+      "help": "Yüzey manyetizması açıkken, koyduğun şey bulduğu eğimde yatır. İşaretsiz, kendi yönünü tutar ve sadece düşer."
+    },
+    "snapSurfaceOffset": {
+      "title": "Yüzey ofs",
+      "help": "Koyduğunuz şeyin yüzeyinin üstünde kaç metre yüksekte durduğunu tanımlar. Sıfır onu temas noktasına koyar; birkaç santimetre aynı düzlemdeki iki yüzeyin ekranda titreşmesini engeller."
+    },
+    "gates": {
+      "profiling": "Önce “Motor istatistikleri”ni açın (Ayarlar › Hata ayıklama).",
+      "surfaceSnap": "Önce “Yüzey manyetizması”nı açın (görünümün yakalama çubuğu).",
+      "sessionFlySpeed": "Görünüm açık kaldığı sürece çubuğun hızı tarafından değiştirilir.",
+      "orbitAroundSelection": "“Seçimin etrafında döndür” bir seçim bulduğu sürece etkisiz: seçimi kaldırın ya da kapatın.",
+      "soundLimit": "Önce yukarıdaki satırda eşzamanlı ses sayısını seçin.",
+      "navigationCustom": "Önce “Navigasyon şeması” içinde “Özel”i seçin.",
+      "levelOverrides": "Açık sahne üzerinde etkisiz: sahne kendi değerini belirler. Bu pencerenin üstündeki “Yalnızca bu sahne”de değiştirin."
+    }
+  },
+  "about": {
+    "copyright": "© 2026 Alban Pasquelin",
+    "version": "sürüm {{version}}",
+    "engine": "Trillion3D motoru, commit {{commit}}",
+    "closeHint": "Düzenleyiciye dön"
+  },
+  "licences": {
+    "title": "Lisanslar",
+    "fold": "Bu metni geri kapatır — aynı anda yalnızca bir lisans açık kalır",
+    "unfold": "Bu lisansın tam metnini tam burada açar",
+    "bundled": "uygulamayla birlikte gelir",
+    "sources": "İlgili kaynak kodları:",
+    "sourcesUnmodified": "İlgili kaynak kodları, değiştirilmemiş:",
+    "intro": "Trillion3D Editor, aşağıdaki yazılımlarla birlikte gelir. Her biri kendi lisansını korur; lisansları burada tam olarak yeniden verilmiştir."
+  },
+  "windows": {
+    "closeHint": "Bu pencereyi kapatır; Esc de aynısını yapar."
+  }
+}

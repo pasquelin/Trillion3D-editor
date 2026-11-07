@@ -1,0 +1,109 @@
+{
+  "dataTable": {
+    "document": {
+      "hint": "Bir veri tablosu: adlandırılmış satırlar ve türlenmiş sütunlar; betikler bunları game.data ile okur. Ayrıntılar bölümünde düzenlemek için bir satır seçin.",
+      "views": "Veri tablosu görünümleri",
+      "view": {
+        "table": "Tablo",
+        "json": "JSON"
+      },
+      "viewHint": {
+        "table": "Satırlar ve değerleri, okumak için; bir satır Ayrıntılar bölümünde düzenlenir",
+        "json": "Dosya yazıldığı gibi, metin olarak düzenlemek için"
+      },
+      "loading": "Veri tablosu okunuyor…",
+      "loadFailed": "Bu veri tablosu okunamadı.",
+      "invalid": "Bu metin geçerli bir veri tablosu değil: henüz dikkate alınmadı.",
+      "writeFailed": "Veri tablosu kaydedilemedi.",
+      "jsonLabel": "Veri tablosu metni"
+    },
+    "bar": {
+      "add": "Satır ekle",
+      "addHint": "Tablonun sonuna, her sütunun varsayılan değeriyle bir satır ekler",
+      "duplicate": "Satırı çoğalt",
+      "duplicateHint": "Seçilen satırın bir kopyasını, hemen onun ardına ekler",
+      "remove": "Satırı sil",
+      "removeHint": "Seçilen satırı tablodan çıkarır",
+      "pickRowFirst": "Önce tablodan bir satır seçin: bu yalnızca gösterilen seçili satır üzerinde etki eder.",
+      "importCsv": "CSV içe aktar",
+      "importCsvHint": "Satırları, ilk satırında sütun adları bulunan bir dosyanın satırlarıyla değiştirir; bunlar bu tablonun sütunları olmalıdır",
+      "exportCsv": "CSV olarak dışa aktar",
+      "exportCsvHint": "Satırları, kaydedilmemiş değişiklikler dahil, bir elektronik tabloda açılacak bir dosya olarak indirir"
+    },
+    "menu": {
+      "duplicate": "Çoğalt",
+      "duplicateHint": "Bu satırın bir kopyasını hemen onun ardına ekler",
+      "moveUp": "Satırı yukarı taşı",
+      "moveUpHint": "Bu satırı bir öncekinin önüne koyar: betiklerin okuduğu sıra budur",
+      "moveDown": "Satırı aşağı taşı",
+      "moveDownHint": "Bu satırı bir sonrakinin arkasına koyar: betiklerin okuduğu sıra budur",
+      "copy": "Kopyala",
+      "copyHint": "Bu satırı, buraya ya da başka bir tabloya yapıştırmak için tutar",
+      "paste": "Yapıştır",
+      "pasteHint": "Kopyalanan satırı, bu tablonun alabileceği değerlerle sonuna ekler",
+      "remove": "Sil",
+      "removeHint": "Bu satırı tablodan çıkarır"
+    },
+    "table": {
+      "empty": "Bu tabloda henüz satır yok.",
+      "noMatch": "Bu aramayla eşleşen satır yok.",
+      "nameHint": "Her satırın benzersiz anahtarı: betik bir satırı bununla bulur"
+    },
+    "types": {
+      "text": "Metin",
+      "number": "Sayı",
+      "boolean": "Evet ya da hayır",
+      "color": "Renk",
+      "asset": "Proje dosyası"
+    },
+    "typeHints": {
+      "text": "İstediğiniz uzunlukta sözcükler: bir ad, bir açıklama",
+      "number": "Ondalık olsun ya da olmasın bir miktar: bir fiyat, can puanları",
+      "boolean": "Bir betiğin true ya da false olarak okuduğu bir kontrol kutusu: yığılabilir, boss…",
+      "color": "Bir betiğin #rrggbb biçiminde okuduğu bir renk",
+      "asset": "Projenin bir dosyasının yolu: bir görüntü, bir model, bir ses…"
+    },
+    "row": {
+      "title": "Satır",
+      "description": "Tablodan seçilen satır, betiklerin okuduğu gibi.",
+      "nameHint": "Bu satırın tabloda benzersiz anahtarı: bir betik onu row(ce nom) ile bulur. Zaten alınmış bir ad reddedilir",
+      "valueHint": "Bu satırın bu sütundaki değeri; satırın sonundaki düğme sütunun varsayılan değerini geri getirir",
+      "assetValueHint": "Bu satırın bu sütunda tuttuğu dosya: listeden seçin, projeye göz atın ya da buraya bırakın. Satırın sonundaki düğme dosyayı kaldırır",
+      "none": "Bu tabloda henüz satır yok."
+    },
+    "columns": {
+      "title": "Sütunlar",
+      "description": "Her satırın tuttukları. İlk sütun, Name, her zaman oradadır: satırların anahtarlarını tutar.",
+      "add": "Sütun ekle",
+      "addHint": "Seçilen türde bir sütun ekler: her satır varsayılan değerini alır",
+      "empty": "Bu tablonun yalnızca Name sütunu var. + ile bir tane ekleyin.",
+      "name": "Ad",
+      "nameHint": "Bir betiğin bu sütunu okuduğu sözcük; değiştiğinde satırlar değerlerini korur, ama eski sözcüğü okuyan bir betik artık hiçbir şey bulamaz",
+      "remove": "Sütunu kaldır",
+      "removeHint": "Bu sütunu ve her satırdaki değerini çıkarır",
+      "type": "Tür",
+      "typeHint": "Sütunun içeriği; değiştiğinde satırlar dönüşen değerleri korur, geri kalanı için varsayılan değeri alır.",
+      "default": "Varsayılan",
+      "defaultHint": "Yeni bir satırın başlayacağı değer; satır sonundaki düğmenin geri verdiği değer. Bunu değiştirmek zaten var olan satırlara dokunmaz",
+      "accepts": "Kabul edilen dosyalar",
+      "acceptsChoose": "Dosya türlerini seç",
+      "acceptsHint": "Bu sütunun alabileceği dosya türlerinin listesini açar",
+      "acceptsRowHint": "İşaretliyse bu sütun bu türden dosyaları alır; hiçbiri işaretli değilse hepsini alır. İşaretlenmemiş bir türden dosya tutan bir satır varsayılana döner",
+      "acceptsAny": "Tüm dosyalar",
+      "stems": {
+        "text": "Metin",
+        "number": "Sayı",
+        "boolean": "Mantıksal",
+        "color": "Renk",
+        "asset": "Dosya"
+      }
+    },
+    "asset": {
+      "none": "Dosya yok",
+      "missing": "Dosya bulunamadı",
+      "browse": "Gözat",
+      "browseHint": "Bu sütunun kabul ettiği proje dosyalarını gösteren pencereyi açar",
+      "clear": "Dosyayı kaldır"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "activity": {
+    "all": "Tudo",
+    "allHint": "Remove este filtro: o registro mostra tudo de novo",
+    "clearFilters": "Mostrar tudo",
+    "dismiss": "Ocultar",
+    "failures_one": "{{count, number}} falha",
+    "failures_many": "{{count, number}} falhas",
+    "failures_other": "{{count, number}} falhas",
+    "filterHint": "Mostra apenas as entradas deste tipo — várias podem ser marcadas ao mesmo tempo",
+    "filters": {
+      "levels": "Nível",
+      "topics": "Assunto",
+      "summary": "{{facet}}: {{choice}}",
+      "hint": "Escolhe os valores a manter — nenhum marcado mantém todos"
+    },
+    "notPlacedFiles_one": "«{{names}}» não foi colocado: esta superfície não aceita esse tipo de ficheiro",
+    "notPlacedFiles_many": "«{{names}}» não foram colocados: esta superfície não aceita esses tipos de ficheiro",
+    "notPlacedFiles_other": "«{{names}}» não foram colocados: esta superfície não aceita esses tipos de ficheiro",
+    "levels": {
+      "info": "Informação",
+      "warn": "Aviso",
+      "error": "Falha"
+    },
+    "noMatch": "Nada corresponde a este filtro.",
+    "none": "Nada a relatar.",
+    "open": "Mostrar o registro de atividade",
+    "openHint": "Abre o registro de atividade — e marca como lido tudo o que está nele",
+    "topics": {
+      "generation": "Geração",
+      "import": "Importação",
+      "library": "Biblioteca",
+      "document": "Documento",
+      "project": "Projeto",
+      "shell": "Interface",
+      "assistant": "Assistente",
+      "game": "Jogo"
+    },
+    "searchHint": "Mostra apenas as linhas que contêm este texto",
+    "clear": "Limpar o registro",
+    "clearHint": "Apaga todas as linhas do Registro de saída; os filtros permanecem como estão",
+    "openPanel": "Abrir o Registro de saída",
+    "openPanelHint": "Mostra o registro no seu painel, onde cada linha se lê por inteiro e pode ser pesquisada",
+    "dismissHint": "Remove este aviso; a linha permanece no Registro de saída",
+    "generated_one": "{{count, number}} asset gerado",
+    "generated_many": "{{count, number}} assets gerados",
+    "generated_other": "{{count, number}} assets gerados",
+    "jobCancelled": "Geração “{{name}}” cancelada",
+    "jobFailed": "A geração “{{name}}” falhou",
+    "jobWaitsForProject": "“{{label}}” terminou. Seu resultado está à espera no projeto {{project}}: reabra-o dentro de sete dias para recuperá-lo."
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "play": {
+    "view": "Vista do jogo",
+    "starting": "Iniciando o jogo…",
+    "failed": "O jogo não pôde iniciar: veja o registro de saída.",
+    "hintClick": "Clique na vista para jogar",
+    "hintRelease": "liberar o mouse",
+    "hintStop": "parar",
+    "restart": "Recomeçar",
+    "stop": "Parar",
+    "stopShortcut": "Shift+Esc",
+    "debugHint": "O que o jogo informa sobre si mesmo: quadros por segundo, passos, tempos de cálculo, falhas"
+  },
+  "game": {
+    "play": {
+      "start": "Reproduzir",
+      "startHint": "Reproduz a cena como um jogo, sem tocar no documento",
+      "stop": "Parar",
+      "stopHint": "Descarta a partida e devolve a cena como ela estava",
+      "faults_one": "{{count, number}} erro",
+      "faults_many": "{{count, number}} erros",
+      "faults_other": "{{count, number}} erros",
+      "readout": "{{fps}} fps · passo {{tick}}"
+    },
+    "window": {
+      "debug": "Depuração",
+      "framePerformance": "CPU {{cpu}} ms · renderização {{render}} ms",
+      "renderPerformance": "{{calls, number}} draw calls · {{triangles, number}} triângulos",
+      "noFaults": "Nenhuma falha"
+    },
+    "section": {
+      "title": "Componentes",
+      "add": "Adicionar um componente",
+      "addHint": "Dá a este ator algo a fazer enquanto o jogo roda: girar, ir e vir, ou seguir um script",
+      "remove": "Desanexar",
+      "removeHint": "Desanexa este componente do ator, junto com as suas configurações",
+      "empty": "Este ator não faz nada enquanto o jogo roda.",
+      "emptyHint": "Um componente diz o que o ator FAZ, enquanto o seu tipo diz o que ele desenha."
+    },
+    "components": {
+      "script": {
+        "title": "Script",
+        "description": "Entrega o ator ao código: o que um arquivo do projeto diz para ele fazer é executado a cada quadro do jogo."
+      },
+      "rotator": {
+        "title": "Rotação contínua",
+        "description": "Faz o ator girar sobre si mesmo, sem fim, enquanto o jogo roda: uma peça para pegar, uma hélice, um mecanismo."
+      },
+      "oscillator": {
+        "title": "Vaivém",
+        "description": "Balança o ator de um lado e do outro do seu lugar, sem fim, enquanto o jogo roda: uma plataforma, um pistão, uma porta."
+      }
+    },
+    "fields": {
+      "enabled": "Ativado",
+      "script": "Arquivo",
+      "speed": "Velocidade (°/s)",
+      "offset": "Deslocamento (m)",
+      "period": "Ida e volta (s)"
+    },
+    "needs": {
+      "script": "Escolha primeiro um script em “Arquivo”, logo acima: sem ele, esta configuração não serve para nada."
+    },
+    "fieldHints": {
+      "enabled": "Desmarcado, o componente continua no ator e mantém as suas configurações, desativadas, mas não faz mais nada enquanto o jogo roda",
+      "script": {
+        "source": "O arquivo de código que este componente executa, entre os scripts do projeto. Um script arrastado do Navegador de conteúdo para esta seção adiciona mais um componente",
+        "prop": "Configuração que o script declara em defineScript({ props }) e lê em self.props.{{name}}; o seu valor padrão é {{value}}",
+        "undeclared": "Um valor que este componente carrega sem que o seu script o declare; self.props o lê tal como está"
+      },
+      "rotator": {
+        "speed": "Os graus por segundo em torno de X, Y e Z; um valor negativo gira no outro sentido, 0 não gira nesse eixo"
+      },
+      "oscillator": {
+        "offset": "Até onde o ator se afasta do seu lugar em X, Y e Z, em metros: ele vai até este deslocamento, volta pelo seu lugar e depois vai a mesma distância para o lado oposto",
+        "period": "Os segundos para uma ida e volta completa, para os dois lados do seu lugar: quanto mais curto, mais rápido"
+      }
+    },
+    "inputMap": {
+      "actionId": "Ação",
+      "actionKind": "Valor",
+      "addAction": "Adicionar uma ação",
+      "addBinding": "Adicionar um vínculo",
+      "binding": "Vínculo {{device}}",
+      "applyPresetHint": "Substitui este mapa pelo ponto de partida escolhido",
+      "axis": "Eixo",
+      "context": "Contexto",
+      "defaultActive": "Ativo ao iniciar",
+      "deadZone": "Zona morta",
+      "deviceLabel": "Dispositivo",
+      "duplicateId": "Vários mapas de comandos usam o identificador “{{id}}”. Dê um identificador único a cada contexto.",
+      "device": {
+        "gamepad": "Controle",
+        "keyboard": "Teclado",
+        "mouse": "Mouse"
+      },
+      "id": "Identificador",
+      "invalid": "O JSON não descreve um mapa de comandos válido.",
+      "invert": "Inverter",
+      "jsonLabel": "JSON do mapa de comandos",
+      "kind": {
+        "axis1": "Um eixo",
+        "axis2": "Dois eixos",
+        "button": "Botão"
+      },
+      "loadFailed": "Não foi possível ler este mapa de comandos.",
+      "loading": "Carregando o mapa de comandos…",
+      "preset": {
+        "character": "Personagem",
+        "flight": "Voo",
+        "menu": "Menu",
+        "studio": "Estúdio",
+        "vehicle": "Veículo",
+        "firstPersonShooter": "Tiro em primeira pessoa",
+        "thirdPersonAction": "Ação em 3ª pessoa",
+        "stealth": "Infiltração",
+        "survivalCraft": "Sobrevivência",
+        "topDownRpg": "RPG em vista superior",
+        "twinStick": "Dois analógicos",
+        "platformer2d": "Plataforma 2D",
+        "metroidvania": "Metroidvania",
+        "racing": "Corrida automobilística",
+        "kart": "Kart",
+        "motorbike": "Motocicleta",
+        "boat": "Barco",
+        "tank": "Tanque",
+        "helicopter": "Helicóptero",
+        "fighterJet": "Avião de caça",
+        "spaceFlight": "Voo espacial",
+        "drone": "Drone",
+        "fighting": "Luta",
+        "sportsTeam": "Esporte de equipe",
+        "rhythm": "Ritmo",
+        "blockPuzzle": "Blocos para empilhar",
+        "pointAndClick": "Apontar e clicar",
+        "rtsCamera": "Estratégia",
+        "tycoonBuilder": "Construção",
+        "photoMode": "Modo foto",
+        "cinematicSkip": "Cinemática",
+        "dialogue": "Diálogo",
+        "menuTabs": "Menu com abas",
+        "spectator": "Espectador"
+      },
+      "presets": "Pontos de partida",
+      "priority": "Prioridade",
+      "removeAction": "Remover a ação",
+      "removeBinding": "Remover o vínculo",
+      "scale": "Escala",
+      "unnamedAction": "Ação sem nome",
+      "capture": "Pressione",
+      "capturing": "Pressione…",
+      "captureHint": "Vincula este comando à próxima tecla ou ao próximo controle acionado. Escape cancela.",
+      "help": {
+        "id": "O nome do contexto — o que um script empilha e o que o mapa interno de reserva completa. Ele vem do nome do arquivo; dois arquivos com o mesmo identificador formariam um único contexto.",
+        "priority": "Quem ganha quando dois contextos ativos declaram a mesma ação. O MAIOR número escreve por último e leva. Os contextos internos personagem, veículo e voo estão em 0, 10 e 10.",
+        "defaultActive": "Se este mapa entra em serviço desde o início de uma partida. Caso contrário, cabe a um script empilhá-lo — um contexto de menu abre e fecha assim.",
+        "actionId": "O nome que um script lê, e com ele os controladores internos: `move`, `jump`, `steer`. É esse nome que conta, nunca a tecla.",
+        "actionKind": "O que a ação responde: um botão responde sim ou não, um eixo responde um número entre −1 e 1, dois eixos respondem um par — o que um analógico diz.",
+        "device": "De onde vem o comando. Uma mesma ação pode acumular vários: é assim que um jogo responde ao teclado E ao controle sem saber qual falou.",
+        "axis": "Sobre qual das duas metades esta tecla empurra. Uma ação de dois eixos é feita de quatro teclas, duas por eixo.",
+        "scale": "Quanto este vínculo empurra, e em que sentido. −1 para a metade que vai para a esquerda ou para trás, 1 para a outra.",
+        "deadZone": "Abaixo deste valor, o analógico é considerado em repouso. Um analógico gasto deriva: sem zona morta, o personagem sai andando sozinho.",
+        "invert": "Inverte o sentido deste comando. O que alguns pilotos esperam da inclinação, e ninguém do resto."
+      },
+      "documentDescription": "Um mapa de controlos diz que tecla ou que botão dispara cada ação do jogo. O jogo lê os NOMES das ações, nunca as teclas: mudar uma tecla aqui não muda nenhum script.",
+      "views": "Vista de edição",
+      "writeFailed": "Não foi possível escrever este mapa de controlos no disco.",
+      "contextDescription": "Como se chama este conjunto de controlos e quando entra em serviço.",
+      "actionsTitle": "Ações",
+      "actionsDescription": "Uma ação por cada coisa que o jogador pode fazer. O nome é o que o jogo lê; as ligações abaixo são as teclas que a disparam.",
+      "bindings": "Ligações",
+      "bindingsDescription": "Todas as teclas e controlos que disparam esta ação. Uma ação pode acumular várias: é assim que um jogo responde ao teclado E ao comando.",
+      "bindingRank": "Ligação {{rank}}",
+      "noBinding": "Sem ligação: esta ação não responderá a nada.",
+      "noAction": "Sem ações: este contexto ainda não faz nada.",
+      "presetsDescription": "Um ponto de partida já pronto. Substitui as ações deste mapa; o nome do contexto fica como está.",
+      "viewHint": {
+        "simple": "Mostra o que o mapa faz, ação a ação, sem definições",
+        "expert": "Abre cada definição como formulário",
+        "json": "Mostra o ficheiro tal como está escrito no disco"
+      },
+      "action": {
+        "move": "Mover a personagem: esquerda, direita, frente, trás.",
+        "look": "Olhar em volta: virar a cabeça ou a câmara.",
+        "jump": "Saltar.",
+        "run": "Correr, enquanto o controlo for mantido.",
+        "interact": "Agir sobre o que está à frente: abrir, apanhar, falar.",
+        "steer": "Virar: o veículo vai para a esquerda ou para a direita.",
+        "accelerate": "Acelerar.",
+        "brake": "Travar.",
+        "handBrake": "Travão de mão: as rodas traseiras bloqueiam e o veículo derrapa.",
+        "exit": "Sair do veículo.",
+        "pitch": "Picada: o nariz do aparelho desce ou sobe.",
+        "roll": "Rolamento: o aparelho inclina-se para o lado.",
+        "yaw": "Guinada: o nariz vira para a esquerda ou para a direita sem se inclinar.",
+        "throttle": "O acelerador: quanta potência o motor dá.",
+        "navigate": "Mover a seleção dentro de um menu.",
+        "next": "Ir para o elemento seguinte.",
+        "previous": "Voltar ao elemento anterior.",
+        "confirm": "Confirmar o que está escolhido.",
+        "back": "Voltar atrás, ou fechar.",
+        "custom": "Uma ação sua: um script lê este nome para saber quando foi disparada."
+      }
+    },
+    "animationGraph": {
+      "hint": "O grafo que a partida reproduz: parâmetros, estados e transições.",
+      "invalid": "O JSON não descreve um grafo de animação válido.",
+      "jsonLabel": "JSON do grafo de animação",
+      "loadFailed": "Não foi possível ler este grafo de animação.",
+      "loading": "Carregando o grafo de animação…",
+      "writeFailed": "Não foi possível gravar este grafo de animação no disco.",
+      "views": "Vista de edição",
+      "viewHint": {
+        "simple": "Mostra o que o grafo reproduz, estado a estado, sem definições",
+        "expert": "Abre cada definição como formulário",
+        "json": "Mostra o ficheiro tal como está escrito no disco"
+      },
+      "context": "Contexto",
+      "contextDescription": "Como se chama este grafo, que metade do corpo comanda, e em que estado o jogo começa.",
+      "id": "Identificador",
+      "idHelp": "O nome pelo qual um script pede este grafo. Vem do nome do ficheiro.",
+      "initial": "Estado inicial",
+      "initialHelp": "O estado reproduzido assim que a personagem entra. É dele que partem as primeiras transições.",
+      "parameters": "Parâmetros",
+      "parametersDescription": "Os valores sobre os quais as transições decidem. O jogo publica alguns sozinho; os outros são seus.",
+      "builtInDescription": "Os primeiros são publicados pelo jogo a cada passo: velocidade, apoio no chão, salto. Pode usá-los sem declarar nada.",
+      "parameterKind": "Género",
+      "parameterKinds": {
+        "number": "Número",
+        "boolean": "Sim ou não"
+      },
+      "addParameter": "Adicionar parâmetro",
+      "removeParameter": "Remover este parâmetro",
+      "noParameter": "Nenhum parâmetro seu: só existem os do jogo.",
+      "states": "Estados",
+      "statesDescription": "O que a personagem pode estar a fazer, e a animação que cada estado reproduz.",
+      "stateDescription": "Um estado reproduz uma animação enquanto nada o fizer sair dela.",
+      "addState": "Adicionar estado",
+      "removeState": "Remover este estado",
+      "initialBadge": "Início",
+      "clipKindHelp": "De onde vem a animação: do ficheiro do modelo, das que vêm com o estúdio, ou de um ficheiro do projeto.",
+      "clipKinds": {
+        "embedded": "A do modelo",
+        "bundled": "Incluída no estúdio",
+        "asset": "Um ficheiro do projeto"
+      },
+      "speedFrom": "Velocidade comandada por",
+      "speedFromHelp": "O parâmetro que multiplica a velocidade da animação. É o que mantém um ciclo de marcha sob uma personagem que acelera.",
+      "speedFromNone": "Nenhum",
+      "transitions": "Transições",
+      "transitionsDescription": "A passagem de um estado para outro, e o que tem de ser verdade para acontecer.",
+      "transitionRank": "Transição {{rank}}",
+      "transitionSentence": "{{from}} → {{to}}",
+      "addTransition": "Adicionar transição",
+      "removeTransition": "Remover esta transição",
+      "noTransition": "Sem transições: o estado inicial será reproduzido sem fim.",
+      "anyState": "Qualquer estado",
+      "from": "De",
+      "fromHelp": "O estado que se deixa. «Qualquer estado» é o que permite a um salto interromper o que estava a tocar.",
+      "to": "Para",
+      "exitTime": "Saída permitida a partir de",
+      "exitTimeHelp": "A parte da animação a reproduzir antes de a saída ser permitida. É o que deixa uma aterragem acabar em vez de ser cortada.",
+      "priority": "Prioridade",
+      "priorityHelp": "Quem ganha quando duas transições são possíveis no mesmo instante. O número maior leva-a.",
+      "fadeHelp": "O esbatimento entre as duas animações, em segundos. A zero, a mudança é seca.",
+      "parameterRank": "Parâmetro {{rank}}",
+      "conditionRank": "Condição {{rank}}",
+      "stateOnce": "Reproduzida uma vez",
+      "stateEntries": "O que leva aqui",
+      "stateEntryWhen": "De {{from}}, se {{when}}",
+      "stateEntryAlways": "De {{from}}, no fim da animação",
+      "stateNoEntry": "Ainda nada leva aqui."
+    },
+    "scriptView": {
+      "simple": "Simples",
+      "expert": "Perito",
+      "json": "JSON"
+    }
+  }
+}

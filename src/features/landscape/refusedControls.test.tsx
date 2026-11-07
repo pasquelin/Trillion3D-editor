@@ -1,0 +1,178 @@
+// @vitest-environment jsdom
+import '@/testing/setup-fixtures'
+import { render, renderHook, screen } from '@/testing/library-fixtures'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { emptyLevel } from '@/model/factory'
+import type { ReliefLayer, ScatterLayer, WorldLayer } from '@/model/world'
+import { useLevelStore } from '@/stores/level'
+import { useLandscapeStore, type ArmedWorld } from './landscapeStore'
+import { useLandscapeAddRows, useLandscapeRemoveRows } from './LandscapeMenus'
+import { useRegionStore } from './region'
+import { useSculptSettings } from './sculptSettings'
+import { WorldToolsGroundMaterials } from './WorldToolsGroundMaterials'
+import { RegionFields } from './WorldToolsRegion'
+import { WorldToolsScatterActions } from './WorldToolsScatterActions'
+import { SculptToolFields } from './WorldToolsSculpt'
+
+const relief = (patch: Partial<ReliefLayer> = {}) =>
+  ({
+    kind: 'relief',
+    id: 't1',
+    name: 'T',
+    enabled: true,
+    locked: { sculpt: false },
+    origin: { x: 0, z: 0 },
+    size: { x: 10, y: 1, z: 10 },
+    edits: [],
+    groundMaterials: [],
+    groundWeights: null,
+    ...patch,
+  }) as unknown as ReliefLayer // the fields these panels read
+
+const scatter = {
+  kind: 'scatter',
+  id: 's1',
+  locked: false,
+  origin: { x: 0, z: 0 },
+  size: { x: 10, y: 1, z: 10 },
+  mask: null,
+} as unknown as ScatterLayer // as above
+
+function open(layers: WorldLayer[]) {
+  const level = emptyLevel('Scène')
+  useLevelStore.setState({ level: { ...level, world: { ...level.world, layers } } as typeof level }) // the shape of `world` is the level's
+}
+
+const why = (control: Element | null) =>
+  control?.closest('[aria-disabled="true"]')?.getAttribute('data-tooltip-content')
+
+const field = (name: string) => document.querySelector(`[data-sc$="${name}"]`)
+
+beforeEach(() => {
+  useLandscapeStore.setState({ armedWorld: null })
+  useRegionStore.setState({ region: null })
+})
+
+describe('the region’s switches', () => {
+  it('« Suivre la région » waits on a painted region', () => {
+    render(<RegionFields />)
+    expect(why(field('world.useRegion'))).toBe('Aucune région : peignez-en une avec l’outil Région')
+  })
+
+  it('« Masque négatif » waits on the region too, then on « Suivre la région »', () => {
+    render(<RegionFields />)
+    expect(why(field('world.negativeRegion'))).toBe(
+      'Aucune région : peignez-en une avec l’outil Région',
+    )
+  })
+
+  it('« Masque négatif » then waits on following it', () => {
+    useRegionStore.setState({ region: { weights: new Float32Array([1]) } as never }) // what `regionHolds` reads
+    useSculptSettings.setState({ useRegion: false })
+    render(<RegionFields />)
+    expect(why(field('world.useRegion'))).toBeUndefined()
+    expect(why(field('world.negativeRegion'))).toBe('Activez d’abord « Suivre la région ».')
+  })
+})
+
+describe('a paint layer', () => {
+  it('its normal waits on the albedo, which alone makes the layer', () => {
+    open([relief()])
+    render(<WorldToolsGroundMaterials terrain={relief()} />)
+    expect(why(field('world.groundNormal'))).toBe(
+      'Choisissez d’abord une albédo : elle crée la couche.',
+    )
+    expect(why(field('world.groundAlbedo'))).toBeUndefined()
+  })
+})
+
+describe('a scatter’s mask from the ground', () => {
+  it('waits on a painted terrain under it', () => {
+    open([relief(), scatter])
+    render(<WorldToolsScatterActions scatter={scatter} />)
+    expect(screen.getByRole('button', { name: 'Générer automatiquement' })).toHaveAttribute(
+      'data-tooltip-content',
+      'Peignez d’abord le sol du terrain sous cette dispersion.',
+    )
+    expect(why(field('world.scatterGroundMaterial'))).toBe(
+      'Peignez d’abord le sol du terrain sous cette dispersion.',
+    )
+  })
+
+  it('acts once the ground under it is painted', () => {
+    const painted = relief({ groundWeights: { assetId: 'a' } } as Partial<ReliefLayer>) // the field read
+    open([painted, scatter])
+    render(<WorldToolsScatterActions scatter={scatter} />)
+    expect(screen.getByRole('button', { name: 'Générer automatiquement' })).not.toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+  })
+})
+
+describe('the Add and Remove menus', () => {
+  const tipOf = (rows: readonly { key: string; tip: Record<string, string> }[], key: string) =>
+    rows.find(row => row.key === key)?.tip['data-tooltip-content']
+
+  it('say what to select first, not what the row does', () => {
+    open([])
+    const added = renderHook(() => useLandscapeAddRows()).result.current
+    expect(tipOf(added, 'edit')).toBe('Sélectionnez d’abord un terrain.')
+    expect(tipOf(added, 'paint')).toBe('Sélectionnez d’abord un terrain.')
+    const removed = renderHook(() => useLandscapeRemoveRows()).result.current
+    expect(tipOf(removed, 'edit')).toBe('Sélectionnez d’abord une retouche.')
+    expect(tipOf(removed, 'paint')).toBe('Sélectionnez d’abord un terrain.')
+    expect(tipOf(removed, 'layer')).toBe('Sélectionnez d’abord un calque.')
+  })
+
+  it('a first paint layer is made by its albedo', () => {
+    open([relief()])
+    useLandscapeStore.setState({ armedWorld: { kind: 'relief', id: 't1', editId: null } })
+    const added = renderHook(() => useLandscapeAddRows()).result.current
+    expect(tipOf(added, 'paint')).toBe(
+      'Choisissez d’abord une albédo : elle crée la première couche.',
+    )
+    const removed = renderHook(() => useLandscapeRemoveRows()).result.current
+    expect(tipOf(removed, 'paint')).toBe('Sélectionnez d’abord une couche de peinture.')
+  })
+})
+
+describe('a layer’s hardness', () => {
+  const painted = relief({
+    groundWeights: { assetId: 'a' },
+    groundMaterials: [{ channel: 'r', albedo: { assetId: 'a.png' }, normal: null }],
+  } as Partial<ReliefLayer>) // the fields read
+  const armed = {
+    kind: 'relief',
+    id: 't1',
+    editId: null,
+    materialChannel: 'r',
+  } satisfies ArmedWorld
+
+  it('waits on « Selon la dureté », which alone has Erosion read it', () => {
+    open([painted])
+    useLandscapeStore.setState({ armedWorld: armed })
+    useSculptSettings.setState({ erosionUseLayerHardness: false })
+    render(<WorldToolsGroundMaterials terrain={painted} />)
+    expect(why(field('world.layerHardness'))).toBe(
+      'Cochez d’abord « Selon la dureté » dans Érosion.',
+    )
+  })
+
+  it('acts once it is ticked', () => {
+    open([painted])
+    useLandscapeStore.setState({ armedWorld: armed })
+    useSculptSettings.setState({ erosionUseLayerHardness: true })
+    render(<WorldToolsGroundMaterials terrain={painted} />)
+    expect(why(field('world.layerHardness'))).toBeUndefined()
+  })
+})
+
+describe('the Erosion tool’s switch', () => {
+  it('waits on painted ground', () => {
+    open([relief()])
+    useLandscapeStore.setState({ armedWorld: { kind: 'relief', id: 't1', editId: null } })
+    render(<SculptToolFields tool="erosion" />)
+    expect(why(field('world.erosionUseLayerHardness'))).toBe('Peignez d’abord le sol.')
+  })
+})

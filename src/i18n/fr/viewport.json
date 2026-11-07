@@ -1,0 +1,529 @@
+{
+  "viewport": {
+    "starting": "Démarrage du moteur…",
+    "calibrating": "Première ouverture : le moteur mesure le GPU (quelques secondes, une seule fois)",
+    "noWebgpu": "Ce navigateur n’a pas WebGPU. Ouvrez l’éditeur dans Chrome, Edge ou Safari récents.",
+    "failed": "Le moteur n’a pas pu démarrer dans cette vue : le journal de sortie dit pourquoi.",
+    "mode": "Mode de l’éditeur : sélectionner et déplacer les acteurs, ou sculpter et peindre le paysage",
+    "editorModes": {
+      "select": "Mode sélection",
+      "landscape": "Paysage",
+      "foliage": "Feuillage"
+    },
+    "editorModeHints": {
+      "select": "Choisir et déplacer les acteurs de la scène",
+      "landscape": "Sculpter et peindre le paysage au pinceau",
+      "foliage": "Peindre, effacer et choisir le feuillage au pinceau"
+    },
+    "modeName": "Mode de l’éditeur",
+    "bookmarkNone": "Aucun signet sous ce chiffre dans cette scène : placez-en un d’abord."
+  },
+  "sceneTools": {
+    "select": "Sélectionner",
+    "selectHint": "Choisir un objet sans armer de poignée",
+    "translate": "Déplacer",
+    "translateHint": "Déplacer l’objet sélectionné le long des axes",
+    "rotate": "Pivoter",
+    "rotateHint": "Faire pivoter l’objet sélectionné",
+    "scale": "Redimensionner",
+    "scaleHint": "Changer l’échelle de l’objet sélectionné",
+    "frame": "Cadrer la sélection",
+    "frameHint": "Recentrer la caméra sur l’objet sélectionné",
+    "isolateHint": "Ne laisse à l’écran que ce qui est choisi",
+    "hideHint": "Retire la sélection de l’affichage sans toucher au document",
+    "showAllHint": "Annule les masquages et l’isolation. Ce que le document déclare masqué le reste",
+    "duplicateHint": "Poser une copie de la sélection au même endroit",
+    "groupHint": "Ranger la sélection sous un même groupe",
+    "deleteHint": "Retirer de la scène ce qui est sélectionné",
+    "quadHint": "Partager le viewport en quatre vues",
+    "snap": "Tous les magnétismes",
+    "snapHint": "Allumer ou éteindre les magnétismes d’un coup. La barre du haut les règle un par un",
+    "space": "Repère local",
+    "spaceHint": "Aligner les poignées sur l’orientation de l’objet ; bouton relâché, elles suivent les axes du monde",
+    "display": "Mode de rendu",
+    "displayHint": "Dessiner les surfaces, leurs arêtes, ou les deux",
+    "navigate": "Naviguer",
+    "navigateHint": "Voler dans la scène au clavier, la souris tenant le regard",
+    "negate": "Négatif",
+    "negateHint": "Marquer les formes sélectionnées comme outils à creuser",
+    "carve": "Percer",
+    "carveHint": "Creuser les plus petites formes dans la plus grosse",
+    "weld": "Fusionner",
+    "weldHint": "Réunir les formes sélectionnées en un seul solide",
+    "intersect": "Garder le commun",
+    "intersectHint": "Ne garder que la partie commune aux formes sélectionnées",
+    "separate": "Séparer",
+    "separateHint": "Rendre les formes dont un solide a été fait",
+    "addMesh": "Ajouter une maille",
+    "addMeshHint": "Poser une primitive dans la scène",
+    "addLight": "Ajouter une lumière",
+    "addLightHint": "Poser une source lumineuse dans la scène",
+    "addFigure": "Ajouter une figure",
+    "addFigureHint": "Poser une silhouette en volume, dont chaque partie s’édite ensuite comme une maille",
+    "addObject": "Ajouter un objet",
+    "addObjectHint": "Poser un départ du joueur, une caméra, un déclencheur ou un groupe dans la scène",
+    "landscapeSelectHint": "Pose l’outil en main : un clic choisit, un glisser ne touche plus au terrain",
+    "raiseHint": "Soulève le relief sous le pinceau ; avec Maj, il le creuse",
+    "newLandscape": "Nouveau paysage",
+    "newLandscapeHint": "Prépare un terrain : le panneau Paysage en montre la taille et la résolution avant de le poser",
+    "importHeightmap": "Importer une carte de hauteur",
+    "importHeightmapHint": "Fait un terrain d’une image de relief : le panneau Paysage montre le fichier à choisir",
+    "generateReliefHint": "Montre dans le panneau Paysage le bruit qui remplacera le relief de base, les retouches restant par-dessus",
+    "scatter": "Disperser",
+    "scatterHint": "Peint où le calque de dispersion fait pousser ses props : là où passe le pinceau, il en pose",
+    "landscapeAddHint": "Pose un terrain, une retouche, une dispersion ou une couche de peinture dans la scène",
+    "landscapeRemoveHint": "Retire de la scène le calque choisi, ou une autre couche du paysage",
+    "needsTerrain": "Indisponible tant que la scène n’a pas de terrain : créez-en un avec Nouveau paysage, ou Ajouter ▸ Terrain.",
+    "needsScatter": "Indisponible tant que la scène n’a pas de dispersion : ajoutez-en une avec Ajouter ▸ Dispersion.",
+    "leaveIsolation": "Rétablir la vue",
+    "leaveIsolationHint": "Remet dans la vue tout ce qui en avait été retiré, masquage comme isolation"
+  },
+  "snapBar": {
+    "speed": "Vitesse de caméra",
+    "speedHint": "La vitesse à laquelle la caméra vole. Le menu offre des paliers et un réglage libre, et en vol la molette fait la même chose.",
+    "speedValue": "{{value}} m/s",
+    "title": "Magnétisme et vitesse de caméra",
+    "surface": "Magnétisme de surface",
+    "surfaceHint": "Poser ce que vous déplacez sur la première surface en dessous. Le sous-menu règle l’orientation et le décalage.",
+    "surfaceSettings": "Réglages du magnétisme de surface",
+    "surfaceAligned": "Orienté",
+    "surfaceFlat": "À plat",
+    "translate": "Magnétisme de grille",
+    "translateSteps": "Pas de la grille",
+    "translateHint": "Faire avancer un déplacement par pas réguliers. Le sous-menu choisit le pas.",
+    "rotate": "Magnétisme d’angle",
+    "rotateSteps": "Crans d’angle",
+    "rotateHint": "Faire tourner par crans réguliers. Le sous-menu choisit l’angle, en incréments ou en divisions du tour.",
+    "rotateDivisions": "Divisions du tour",
+    "scale": "Magnétisme d’échelle",
+    "scaleSteps": "Pas d’échelle",
+    "scaleHint": "Faire varier l’échelle par crans réguliers. Le sous-menu choisit le ratio.",
+    "lengthValue": "{{value}} {{unit}}",
+    "angleValue": "{{value}}°",
+    "ratioValue": "×{{value}}",
+    "unitM": "m",
+    "surfaceAlign": "Orienter",
+    "surfaceOffset": "Décalage",
+    "lens": "Objectif",
+    "lensHint": "Règle l’objectif de la caméra de la vue : son champ de vision et la distance sous laquelle rien n’est dessiné. Rien n’est enregistré dans la scène.",
+    "lensSettings": "Réglages de l’objectif",
+    "lensFov": "Champ de vision",
+    "lensFovHint": "L’angle que la vue embrasse, de haut en bas, en degrés. Plus large, on voit plus de la scène et les bords se déforment ; plus serré, on cadre comme au téléobjectif.",
+    "lensNear": "Plan proche",
+    "lensNearHint": "En mètres, ce qui est plus près de la caméra n’est pas dessiné. Baisser pour travailler un petit objet de tout près ; monter si des faces lointaines scintillent.",
+    "needs": {
+      "stopGame": "Arrêtez d’abord le jeu.",
+      "perspective": "Passez d’abord en perspective (Fenêtre › Projection).",
+      "moveTool": "Choisissez d’abord l’outil Déplacer.",
+      "handleTool": "Choisissez d’abord Déplacer, Pivoter ou Redimensionner.",
+      "surfaceSnap": "Activez d’abord le magnétisme de surface."
+    }
+  },
+  "sceneNavigation": {
+    "move": "déplacer",
+    "altitude": "monter, descendre",
+    "boost": "accélérer",
+    "leave": "Échap pour sortir",
+    "speed": "{{value}} m/s",
+    "active": "Navigation activée.",
+    "inactive": "Navigation désactivée."
+  },
+  "sceneDisplay": {
+    "shaded": "Rendu",
+    "wireframe": "Filaire",
+    "both": "Rendu et filaire",
+    "shadedHint": "Les surfaces peintes par leur matière, sans les arêtes",
+    "wireframeHint": "Les arêtes seules — ce qui montre la densité du maillage",
+    "bothHint": "Les surfaces peintes, et les arêtes par-dessus",
+    "solid": "Solide",
+    "solidHint": "Une argile unie sur toutes les surfaces : la forme, sans les matières",
+    "material": "Aperçu matière",
+    "materialHint": "Les matières sous le seul éclairage du studio, sans les lumières de la scène",
+    "studio": "Studio",
+    "studioHint": "Un éclairage neutre et constant, qui garde le modèle lisible même dans une scène noire",
+    "matcap": "Matcap",
+    "matcapHint": "Un éclairage capté sur une sphère : c’est le relief qui se lit, pas la couleur",
+    "density": "Densité",
+    "densityHint": "Du vert au rouge selon les triangles par unité de surface : le rouge est à optimiser",
+    "ghost": "Translucide",
+    "ghostHint": "Les surfaces à peine posées, pour voir les articulations à l’intérieur",
+    "skeleton": "Squelette seul",
+    "skeletonHint": "Plus aucune surface — il ne reste que les os, pour les corriger sans rien deviner",
+    "skeletonGap": "Pas encore dessiné : Trillion3D n’a pas d’aide pour montrer les os d’un squelette"
+  },
+  "engineViews": {
+    "title": "Vues du moteur",
+    "hint": "Les vues de diagnostic du moteur : éclairage, ombres, géométrie virtualisée…",
+    "groups": {
+      "render": "Rendu",
+      "geometry": "Géométrie",
+      "materials": "Matières",
+      "temporal": "Antialiasing temporel",
+      "lighting": "Éclairage",
+      "surfaceCache": "Cache de surface",
+      "hair": "Cheveux",
+      "volumes": "Volumes",
+      "sampledLights": "Lumières échantillonnées",
+      "shadowMaps": "Ombres virtuelles",
+      "probes": "Sondes"
+    },
+    "modes": {
+      "beauty": {
+        "label": "Éclairé",
+        "hint": "Le rendu normal, avec les matières glTF"
+      },
+      "xray": {
+        "label": "Rayons X",
+        "hint": "Les arêtes de chaque triangle soumis, opaque ou transparent, additionnées sans test de profondeur : ce que le culling écarte manque, ce qu’il garde se voit même derrière un mur"
+      },
+      "triangles": {
+        "label": "Triangles",
+        "hint": "Une couleur unie et unique par triangle soumis"
+      },
+      "clusters": {
+        "label": "Clusters",
+        "hint": "Une couleur par identifiant stable de primitive ou de page"
+      },
+      "lod": {
+        "label": "Niveau de détail",
+        "hint": "Le niveau du DAG auquel chaque cluster dessiné a été choisi à cette image : niveau 0 au détail complet, les voxels selon leur niveau"
+      },
+      "hlod": {
+        "label": "HLOD",
+        "hint": "Blanc : objet dans la portée de chargement principale ; bleu : HLOD 0 (ses propres maillages instanciés, jusqu’à sa portée) ; jaune et au-delà : niveaux fusionnés du DAG du monde"
+      },
+      "voxels": {
+        "label": "Voxels",
+        "hint": "Les pixels dessinés en voxels dans la couleur de leur niveau (niveaux lointains d’un objet, cellule HLOD en voxels), les triangles en gris selon leur luminosité"
+      },
+      "screen-error": {
+        "label": "Erreur à l’écran",
+        "hint": "L’erreur à l’écran de chaque cluster, projetée à la profondeur de chaque pixel et comparée au seuil de la coupe"
+      },
+      "materials": {
+        "label": "Classes de matières",
+        "hint": "Une couleur par classe de matière : la passe de classe qui a résolu le pixel"
+      },
+      "visibility": {
+        "label": "Visibilité",
+        "hint": "Les pages visibles retenues ; les nœuds de hiérarchie rejetés sont comptés, pas dessinés"
+      },
+      "texture-mip": {
+        "label": "Mips de texture",
+        "hint": "Indisponible : la résidence des mips de texture n’est pas instrumentée"
+      },
+      "overdraw": {
+        "label": "Surdessin",
+        "hint": "Indisponible : aucun compteur de fragments"
+      },
+      "frame-difference": {
+        "label": "Différence d’images",
+        "hint": "L’image affichée comparée à la précédente, la luminance de leur différence amplifiée huit fois : pixels immobiles en noir, tout changement d’une image à l’autre éclairé"
+      },
+      "reflections": {
+        "label": "Réflexions",
+        "hint": "Le terme de réflexion ajouté par l’éclairage, seul — le tracé à l’écran et les sondes derrière lui —, noir là où rien n’est réfléchi"
+      },
+      "shadows": {
+        "label": "Ombres",
+        "hint": "La visibilité des lumières ombrées sur chaque surface, pondérée par leur énergie, en gris brut : blanc en pleine lumière, noir en pleine ombre, sans couleur de matière"
+      },
+      "lighting": {
+        "label": "Éclairage seul",
+        "hint": "Tout l’éclairage — lumières déclarées, réflexion, rebond et environnement — sur une surface blanche, sans couleur de matière ni émission"
+      },
+      "indirect-diffuse": {
+        "label": "Diffus indirect",
+        "hint": "La lumière indirecte seule — rebond des sondes, environnement, lumière du ciel, cubemap ambiante — sur une surface diffuse gris 0,18, noir ailleurs ; requiert la lumière indirecte"
+      },
+      "no-temporal-aa": {
+        "label": "Sans AA temporel",
+        "hint": "L’image normale sans l’accumulation temporelle : le rendu brut de l’image"
+      },
+      "taa-input": {
+        "label": "Entrée du TAA",
+        "hint": "L’image que reçoit la résolution temporelle, jitter actif et rien d’accumulé : chaque pixel affiché montre le pixel de rendu où il tombe"
+      },
+      "taa-rejection": {
+        "label": "Rejet de l’historique",
+        "hint": "Le rejet d’ombrage qu’applique la mise à jour de l’historique à chaque pixel, en gris brut : blanc l’historique gardé, noir rejeté, hors écran en noir"
+      },
+      "taa-validity": {
+        "label": "Validité de l’historique",
+        "hint": "La validité d’historique de chaque pixel après la mise à jour, en gris brut : blanc un historique complet, noir un historique qui redémarre"
+      },
+      "taa-flicker": {
+        "label": "Scintillement",
+        "hint": "Mesure de scintillement par pixel, brute : rouge son erreur amplifiée huit fois, vert son compte de scintillements sur le maximum, bleu la couverture des transparents qui la minore"
+      },
+      "taa-shading": {
+        "label": "Rejet d’ombrage",
+        "hint": "Le rejet d’ombrage par pixel, brut, blanc l’historique gardé : rouge sans l’élargissement par l’erreur de scintillement, vert avec, bleu étalé sur 3×3 — le facteur appliqué"
+      },
+      "taa-reprojection": {
+        "label": "Reprojection",
+        "hint": "Les redémarrages de la reprojection par pixel, bruts : rouge désocclus par parallaxe, vert trou comblé avec le mouvement de l’occulteur, bleu hors de l’écran précédent"
+      },
+      "taa-motion": {
+        "label": "Mouvement",
+        "hint": "Le mouvement que voit l’analyse temporelle par pixel, brut : rouge sa distance pour la mesure de scintillement, vert une animation de pixel, bleu le bord de reprojection, blanc si plat"
+      },
+      "taa-thin": {
+        "label": "Géométrie fine",
+        "hint": "La détection de géométrie fine par pixel, brute : rouge le poids de relâchement de son clamp d’historique, vert une zone de trou de cluster, bleu l’historique de couverture"
+      },
+      "taa-material-history": {
+        "label": "Réactivité par matière",
+        "hint": "La réactivité que chaque pixel tient de sa matière (opaque ou transparente), brute : noir aucune, gris au tiers une animation de pixel, blanc une animation dont l’historique redémarre"
+      },
+      "surface-cache-albedo": {
+        "label": "Albédo",
+        "hint": "Tout l’atlas des cartes des maillages, sa couche d’albédo telle que stockée, noir où rien n’est capturé ; requiert un raster des cartes branché pour montrer une capture"
+      },
+      "surface-cache-normal": {
+        "label": "Normales",
+        "hint": "Tout l’atlas, la normale de chaque texel dans le repère de sa carte (x et y, z reconstruit), noir où aucune surface n’est capturée"
+      },
+      "surface-cache-depth": {
+        "label": "Profondeur",
+        "hint": "Tout l’atlas, la profondeur de chaque texel dans la boîte de sa carte, en gris (blanc la face intérieure), magenta où aucune surface n’est capturée"
+      },
+      "surface-cache-cards": {
+        "label": "Cartes",
+        "hint": "Tout l’atlas, une couleur par carte, noir où aucune page de l’atlas n’est présente"
+      },
+      "surface-cache-fill": {
+        "label": "Remplissage de l’atlas",
+        "hint": "Tout l’atlas : vert où un texel appartient au niveau le plus grossier d’une carte (toujours gardé), bleu à une page plus fine, noir libre"
+      },
+      "surface-cache-age": {
+        "label": "Âge des pages",
+        "hint": "Tout l’atlas, le nombre d’images depuis la capture de chaque page : blanc sous une, du rouge au bleu en vieillissant, noir où aucune page n’est présente"
+      },
+      "hair-light-bounds": {
+        "label": "Bornes d’éclairage",
+        "hint": "Composants des brins, voxelisation et atlas des ombres profondes listés sur l’image, avec les boîtes des macro-groupes et les frustums demandés ; requiert hairStrands et des brins"
+      },
+      "hair-deep-opacity-maps": {
+        "label": "Cartes d’opacité profonde",
+        "hint": "Profondeur et couches de l’ombre profonde hairDeepShadowDebugIndex côte à côte sur l’image, couches divisées par hairDeepShadowDebugScale ; requiert une lumière à ombres de cheveux profondes"
+      },
+      "hair-macro-group-screen-rect": {
+        "label": "Cadres des macro-groupes",
+        "hint": "Un cadre vert autour des pixels couverts par chaque macro-groupe de brins, et un autour de l’ensemble ; requiert hairStrands et une scène avec des brins"
+      },
+      "hair-voxels-density": {
+        "label": "Densité des voxels",
+        "hint": "Le nombre de brins le long du rayon de chaque pixel à travers les voxels, du vert au rouge, ou la première page contenant des voxels ; requiert hairVoxelization"
+      },
+      "heterogeneous-volumes-dda-marching": {
+        "label": "Marche DDA",
+        "hint": "Transmittance dans les grilles de voxels ortho et frustum, parcourues cellule par cellule (DDA) de la caméra à la surface opaque ; requiert un volume hétérogène et heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-marching": {
+        "label": "Marche par échantillons",
+        "hint": "Transmittance dans la grille ortho par échantillons, à pas d’un voxel le long du rayon de chaque pixel ; requiert un volume hétérogène et heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-majorant": {
+        "label": "Échantillons du majorant",
+        "hint": "Transmittance dans la grille ortho, en échantillonnant le majorant de la cellule sous chaque pas ; requiert un volume hétérogène et heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-max-majorant": {
+        "label": "Échantillons du majorant max",
+        "hint": "Transmittance dans la grille ortho, en échantillonnant le plus grand majorant de la grille ; requiert un volume hétérogène et heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-majorant-dda": {
+        "label": "Échantillons majorant DDA",
+        "hint": "Transmittance dans la grille ortho par échantillons, en parcourant tour à tour les cellules de la grille des majorants ; requiert un volume hétérogène et heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-delta-tracking": {
+        "label": "Suivi delta pondéré",
+        "hint": "Transmittance dans la grille ortho par suivi delta pondéré spectral, une marche aléatoire par pixel ; requiert un volume hétérogène et heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-ratio-tracking": {
+        "label": "Suivi par ratio",
+        "hint": "Transmittance dans la grille ortho par suivi par ratio, une marche aléatoire par pixel ; requiert un volume hétérogène et heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-spectral-ratio-tracking": {
+        "label": "Suivi par ratio spectral",
+        "hint": "Transmittance dans la grille ortho par suivi par ratio spectral, une marche aléatoire par pixel ; requiert un volume hétérogène et heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-tracking-majorant-dda": {
+        "label": "Suivi delta (DDA)",
+        "hint": "Transmittance dans la grille ortho par suivi delta, en parcourant tour à tour les cellules de la grille des majorants ; requiert un volume hétérogène et heterogeneousVolumesShadowsPipeline 1"
+      },
+      "sampled-lights-overview": {
+        "label": "Vue d’ensemble",
+        "hint": "Les vues des projeteurs d’ombre et de leur qualité côte à côte, sur l’image normale ; requiert sampledLights"
+      },
+      "sampled-lights-shadow-casters": {
+        "label": "Projeteurs d’ombre",
+        "hint": "La surface que touchent les rayons d’ombre à chaque pixel, une couleur par objet, éclairée par une lumière fixe, le ciel s’il n’y en a pas ; requiert sampledLights"
+      },
+      "sampled-lights-shadow-caster-quality": {
+        "label": "Qualité des projeteurs",
+        "hint": "Surface touchée par les rayons derrière celle dessinée (orange à rouge : projeteur manquant) ou devant (bleu : discordance), selon sampledLightsVisualizeShadowCasterMissingDistance et PoorDistance ; requiert sampledLights"
+      },
+      "sampled-lights-complexity-opaque": {
+        "label": "Complexité des surfaces",
+        "hint": "Lumières de la cellule sous le curseur sur les surfaces, triées par poids avec type et nom, tracées jusqu’au pixel, et carte thermique du coût d’échantillonnage ; requiert sampledLights"
+      },
+      "sampled-lights-complexity-hair-strands": {
+        "label": "Complexité des cheveux",
+        "hint": "Indisponible : la complexité lumineuse des brins de cheveux n’est pas encore dessinée, seules les surfaces et la couche translucide la plus proche le sont"
+      },
+      "sampled-lights-complexity-front-layer": {
+        "label": "Complexité couche avant",
+        "hint": "Lumières de la cellule sous le curseur sur la couche translucide la plus proche, triées par poids, et carte thermique du coût d’échantillonnage ; requiert sampledLights et sampledLightsFrontLayer"
+      },
+      "sampled-lights-complexity-volume": {
+        "label": "Complexité du brouillard",
+        "hint": "Indisponible : la complexité lumineuse du volume de brouillard n’est pas encore dessinée, seules les surfaces et la couche translucide la plus proche le sont"
+      },
+      "sampled-lights-complexity-translucency-volume": {
+        "label": "Complexité de translucidité",
+        "hint": "Indisponible : la complexité lumineuse du volume d’éclairage de translucidité n’est pas encore dessinée, seules les surfaces et la couche translucide la plus proche le sont"
+      },
+      "subsurface-profiles": {
+        "label": "Profils sous-surface",
+        "hint": "Profil de chaque pixel sous-surface au centre de l’image, une couleur et un caractère par profil, estompé si la diffusion fait moins d’un pixel, avec la liste ; requiert subsurfaceScattering"
+      },
+      "virtual-shadow-map-shadow-casters": {
+        "label": "Projeteurs d’ombre",
+        "hint": "La boîte de chaque placement dont les projeteurs invalident des pages d’ombre, dans la couleur de sa classe, avec la légende ; requiert les ombres"
+      },
+      "virtual-shadow-map-clipmap-virtual-space": {
+        "label": "Espace virtuel du clipmap",
+        "hint": "Le clipmap d’ombre du premier soleil dans l’espace virtuel de ses niveaux, sur l’image en gris ; requiert les ombres et les cartes d’ombre virtuelles"
+      },
+      "virtual-shadow-map-shadow-factor": {
+        "label": "Facteur d’ombre",
+        "hint": "La part de lumière qui atteint la surface, jaune éclairée, bleu foncé dans l’ombre, sur l’image en gris ; requiert les ombres et les cartes d’ombre virtuelles"
+      },
+      "virtual-shadow-map-clipmap-or-mip": {
+        "label": "Niveau clipmap ou mip",
+        "hint": "Le niveau de clipmap ou de mip que lit chaque pixel, une couleur par niveau, sur l’image en gris ; requiert les ombres et les cartes d’ombre virtuelles"
+      },
+      "virtual-shadow-map-virtual-page": {
+        "label": "Pages virtuelles",
+        "hint": "La page virtuelle que lit chaque pixel, une couleur par page, sur l’image en gris ; requiert les ombres et les cartes d’ombre virtuelles"
+      },
+      "virtual-shadow-map-cached-page": {
+        "label": "Pages en cache",
+        "hint": "L’état en cache ou invalidé de la page que lit chaque pixel, sur l’image en gris, avec la légende ; requiert les ombres et les cartes d’ombre virtuelles"
+      },
+      "virtual-shadow-map-ray-count": {
+        "label": "Nombre de rayons",
+        "hint": "Les rayons tracés à chaque pixel rapportés au maximum, du vert au rouge, sur l’image ; requiert les ombres et les cartes d’ombre virtuelles"
+      },
+      "virtual-shadow-map-general-debug": {
+        "label": "Distance à l’occulteur",
+        "hint": "La distance de chaque pixel à son occulteur, en gris, sur l’image ; requiert les ombres et les cartes d’ombre virtuelles"
+      },
+      "virtual-shadow-map-dirty-page": {
+        "label": "Pages redessinées",
+        "hint": "Les pages dessinées pour cette image, sur l’image en gris ; requiert les ombres et les cartes d’ombre virtuelles"
+      },
+      "virtual-shadow-map-gpu-invalidated-page": {
+        "label": "Pages invalidées (GPU)",
+        "hint": "Les pages invalidées par les projeteurs, sur l’image en gris ; requiert les ombres et les cartes d’ombre virtuelles"
+      },
+      "virtual-shadow-map-merged-page": {
+        "label": "Pages fusionnées",
+        "hint": "Les pages dont la couche statique a été fusionnée, sur l’image en gris ; requiert les ombres et les cartes d’ombre virtuelles"
+      },
+      "virtual-shadow-map-overdraw": {
+        "label": "Surdessin des ombres",
+        "hint": "Le nombre de fois où le raster d’ombre a dessiné chaque texel, sur l’image en gris ; requiert les ombres et les cartes d’ombre virtuelles"
+      },
+      "rect-light-atlas": {
+        "label": "Atlas des lumières rectangulaires",
+        "hint": "L’atlas des images des lumières rectangulaires sur l’image, avec ses emplacements, lignes d’horizon, rectangles libres et chiffres ; requiert un rectangle qui nomme une sourceTexture"
+      },
+      "light-profile-atlas": {
+        "label": "Atlas des profils lumineux",
+        "hint": "L’atlas des profils lumineux sur l’image, avec ses tranches et ses chiffres ; requiert une lumière qui nomme un iesProfile"
+      },
+      "surface-cache-direct-stats": {
+        "label": "Mise à jour directe",
+        "hint": "Le tableau de mise à jour de la lumière directe du cache de surface (histogramme des tuiles par priorité, budget, pages et tuiles éclairées) ; requiert des maillages avec cartes"
+      },
+      "surface-cache-indirect-stats": {
+        "label": "Mise à jour indirecte",
+        "hint": "Le tableau de mise à jour de la lumière indirecte du cache de surface, sur l’image ; requiert une scène dont les maillages portent des cartes"
+      },
+      "surface-cache-direct-lighting-stats": {
+        "label": "Lumières directes",
+        "hint": "Lumières collectées par la mise à jour directe, tailles d’atlas et de mise à jour, méthode et nombre de tracés, cartes et tuiles éclairées, sur l’image ; requiert des cartes de maillage"
+      },
+      "surface-cache-scene-stats": {
+        "label": "Stats de la scène",
+        "hint": "Le nombre de placements, de cartes de maillage et de cartes du cache de surface, sur l’image ; requiert une scène dont les maillages portent des cartes"
+      },
+      "surface-cache-primitive-groups": {
+        "label": "Groupes de primitives",
+        "hint": "La boîte de chaque placement doté de cartes de maillage, en blanc ; requiert une scène dont les maillages portent des cartes"
+      },
+      "radiance-cache-stats": {
+        "label": "Cache de radiance",
+        "hint": "Stats de mise à jour des sondes du monde sur l’image (dans l’atlas, non remplies, en rafraîchissement, refusées, en attente, cellules marquées) ; requiert sondes écran et cache de radiance"
+      },
+      "screen-probe-gather-debug": {
+        "label": "Nombre de sondes écran",
+        "hint": "Le nombre de sondes écran, uniformes et adaptatives, sur l’image ; requiert les sondes écran"
+      },
+      "screen-probe-placement": {
+        "label": "Placement des sondes",
+        "hint": "L’emplacement des sondes écran, un quad au pixel de chacune, sur l’image ; requiert les sondes écran"
+      },
+      "screen-probe-traces": {
+        "label": "Tracés de sonde",
+        "hint": "Les rayons de la sonde écran la plus proche du curseur, en lignes colorées par leur radiance, sur l’image ; requiert les sondes écran"
+      },
+      "reflection-traces": {
+        "label": "Tracés de réflexion",
+        "hint": "Rayon de réflexion du pixel sous le curseur (debugCursorX, debugCursorY) : ligne colorée par sa radiance, croix au bout, distance et radiance en texte, sur l’image ; requiert les réflexions"
+      },
+      "radiance-cache-probes": {
+        "label": "Sondes du monde",
+        "hint": "Une sphère à chaque sonde du monde, colorée par la lumière qu’elle contient, sur l’image ; requiert les sondes du monde"
+      },
+      "scene-visualization": {
+        "label": "Scène du cache",
+        "hint": "La scène tracée depuis la caméra, éclairée par ce que le cache de surface contient au point d’impact, sur l’image ; requiert le cache de surface"
+      },
+      "material-properties": {
+        "label": "Propriétés de matière",
+        "hint": "La matière du pixel sous le curseur (debugCursorX, debugCursorY), en tableau de texte sur l’image ; requiert les surfaces éclairées"
+      },
+      "screen-probe-tile-stats": {
+        "label": "Modes des tuiles",
+        "hint": "Les tuiles de chaque mode d’intégration des sondes écran, sur l’image, avec la légende ; requiert les sondes écran avec la classification des tuiles de l’intégration"
+      }
+    },
+    "needs": {
+      "sampledLights": "Activez d’abord les lumières échantillonnées (Paramètres › Rendu › Ombres).",
+      "hairStrands": "Activez d’abord les mèches (Paramètres › Rendu › Effets).",
+      "volumeGrids": "Mettez d’abord « Méthode d’ombres des volumes » à 1 (Paramètres › Rendu › Effets)."
+    }
+  },
+  "sceneViews": {
+    "free": "Perspective",
+    "freeHint": "La vue qu’on pilote : c’est la seule qui tourne",
+    "pane": "{{view}} — vue {{number, number}}",
+    "paneHint": "Choisit ce que ce quart montre — une perspective, un axe qui ne tourne pas, ou une caméra de la scène",
+    "throughCameraHint": "Regarde à travers cette caméra, et l’orbite déplace alors la caméra elle-même",
+    "front": "De face",
+    "back": "De dos",
+    "left": "De gauche",
+    "right": "De droite",
+    "top": "De dessus",
+    "bottom": "De dessous",
+    "frontHint": "Regarde la scène depuis l’avant, sans perspective",
+    "backHint": "Regarde la scène depuis l’arrière, sans perspective",
+    "leftHint": "Regarde la scène depuis la gauche, sans perspective",
+    "rightHint": "Regarde la scène depuis la droite, sans perspective",
+    "topHint": "Regarde la scène de haut, sans perspective",
+    "bottomHint": "Regarde la scène de dessous, sans perspective"
+  }
+}

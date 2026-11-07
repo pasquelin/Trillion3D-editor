@@ -1,0 +1,280 @@
+{
+  "play": {
+    "view": "Khung nhìn game",
+    "starting": "Đang khởi động game…",
+    "failed": "Không thể khởi động game: xem Nhật ký đầu ra.",
+    "hintClick": "Nhấp vào khung nhìn để chơi",
+    "hintRelease": "nhả chuột",
+    "hintStop": "dừng",
+    "restart": "Bắt đầu lại",
+    "stop": "Dừng",
+    "stopShortcut": "Shift+Esc",
+    "debugHint": "Những gì game tự cho biết về mình: số khung hình mỗi giây, số bước, thời gian tính toán, lỗi"
+  },
+  "game": {
+    "play": {
+      "start": "Chạy",
+      "startHint": "Phát cảnh như một trò chơi, mà không cần chạm tài liệu",
+      "stop": "Dừng",
+      "stopHint": "Loại bỏ trò chơi và đặt cảnh trở lại như cách nó là",
+      "faults_one": "{{count, number}} lỗi",
+      "faults_many": "{{count, number}} lỗi",
+      "faults_other": "{{count, number}} lỗi",
+      "readout": "{{fps}} i/s · bước {{tick}}"
+    },
+    "window": {
+      "debug": "Gỡ lỗi",
+      "framePerformance": "CPU {{cpu}} ms · render {{render}} ms",
+      "renderPerformance": "{{calls, number}} lời gọi vẽ · {{triangles, number}} tam giác",
+      "noFaults": "Không có lỗi"
+    },
+    "section": {
+      "title": "Thành phần",
+      "add": "Thêm một thành phần",
+      "addHint": "Cho actor này một việc để làm trong lúc trò chơi chạy: xoay, đung đưa qua lại, hoặc chạy theo một script",
+      "remove": "Tách rời",
+      "removeHint": "Gỡ thành phần này khỏi actor, cùng với các cài đặt của nó",
+      "empty": "Actor này không làm gì trong lúc trò chơi chạy.",
+      "emptyHint": "Một thành phần cho biết actor LÀM gì, còn loại của nó cho biết nó vẽ gì."
+    },
+    "components": {
+      "script": {
+        "title": "Script",
+        "description": "Giao actor cho một đoạn mã: những gì một tệp của dự án bảo nó làm sẽ chạy ở mỗi khung hình của trò chơi."
+      },
+      "rotator": {
+        "title": "Xoay liên tục",
+        "description": "Xoay actor quanh chính nó, không ngừng, khi trò chơi chạy: một vật phẩm nhặt được, một cánh quạt, một cơ cấu."
+      },
+      "oscillator": {
+        "title": "Dao động qua lại",
+        "description": "Đưa actor đung đưa qua lại hai bên vị trí của nó, không ngừng, khi trò chơi chạy: một bục, một pít-tông, một cánh cửa."
+      }
+    },
+    "fields": {
+      "enabled": "Hoạt động",
+      "script": "Tệp",
+      "speed": "Tốc độ (°/s)",
+      "offset": "Dịch chuyển (m)",
+      "period": "Đi và về (s)"
+    },
+    "needs": {
+      "script": "Hãy chọn trước một script trong “Tệp” ngay phía trên: không có nó, cài đặt này không có tác dụng."
+    },
+    "fieldHints": {
+      "enabled": "Khi bỏ chọn, thành phần vẫn nằm trên actor và giữ các cài đặt của nó (bị làm mờ), nhưng không làm gì khi trò chơi chạy",
+      "script": {
+        "source": "Tệp mã mà thành phần này chạy, trong số các script của dự án. Kéo một script từ Trình duyệt nội dung vào mục này sẽ thêm một thành phần nữa.",
+        "prop": "Cài đặt mà script khai báo trong defineScript({ props }) và đọc trong self.props.{{name}}; giá trị mặc định của nó là {{value}}",
+        "undeclared": "Một giá trị mà thành phần này mang nhưng script của nó không khai báo; self.props đọc nó nguyên trạng"
+      },
+      "rotator": {
+        "speed": "Số độ mỗi giây quanh X, Y và Z; giá trị âm quay theo chiều ngược lại, 0 thì không quay quanh trục đó."
+      },
+      "oscillator": {
+        "offset": "Actor đi xa vị trí của nó bao nhiêu trên X, Y và Z, tính bằng mét: nó đi tới độ dịch chuyển này, quay lại qua vị trí của nó, rồi đi xa bằng từng ấy về phía ngược lại.",
+        "period": "Số giây cho một lượt đi và về trọn vẹn, tới hai phía của vị trí của nó: càng ngắn, càng nhanh."
+      }
+    },
+    "inputMap": {
+      "actionId": "Hành động",
+      "actionKind": "Giá trị",
+      "addAction": "Thêm hành động",
+      "addBinding": "Thêm ràng buộc",
+      "binding": "Ràng buộc {{device}}",
+      "applyPresetHint": "Thay thế bản đồ này bằng điểm bắt đầu được chọn",
+      "axis": "Trục",
+      "context": "Bối cảnh",
+      "defaultActive": "Hoạt động khi khởi động",
+      "deadZone": "Vùng chết",
+      "deviceLabel": "Thiết bị",
+      "duplicateId": "Một số bản đồ đầu vào sử dụng định danh “{{id}}”. Cung cấp mỗi bối cảnh một định danh duy nhất.",
+      "device": {
+        "gamepad": "Tay cầm",
+        "keyboard": "Bàn phím",
+        "mouse": "Chuột"
+      },
+      "id": "Định danh",
+      "invalid": "JSON không mô tả một bản đồ đầu vào hợp lệ.",
+      "invert": "Đảo ngược",
+      "jsonLabel": "JSON bản đồ",
+      "kind": {
+        "axis1": "Một trục",
+        "axis2": "Hai trục",
+        "button": "Nút"
+      },
+      "loadFailed": "Bản đồ đầu vào này không thể được đọc.",
+      "loading": "Đang tải bản đồ đầu vào…",
+      "preset": {
+        "character": "Nhân vật",
+        "flight": "Chuyến bay",
+        "menu": "Trình đơn",
+        "studio": "Studio",
+        "vehicle": "Phương tiện",
+        "firstPersonShooter": "Bắn súng góc nhìn thứ nhất",
+        "thirdPersonAction": "Hành động góc nhìn thứ 3",
+        "stealth": "Lén lút",
+        "survivalCraft": "Sinh tồn chế tạo",
+        "topDownRpg": "RPG nhìn từ trên xuống",
+        "twinStick": "Hai cần điều khiển",
+        "platformer2d": "Platformer 2D",
+        "metroidvania": "Metroidvania",
+        "racing": "Đua xe",
+        "kart": "Kart",
+        "motorbike": "Mô tô",
+        "boat": "Thuyền",
+        "tank": "Xe tăng",
+        "helicopter": "Trực thăng",
+        "fighterJet": "Máy bay chiến đấu",
+        "spaceFlight": "Bay trong không gian",
+        "drone": "Drone",
+        "fighting": "Chiến đấu",
+        "sportsTeam": "Thể thao đồng đội",
+        "rhythm": "Nhịp điệu",
+        "blockPuzzle": "Xếp khối",
+        "pointAndClick": "Trỏ và nhấp",
+        "rtsCamera": "Chiến lược",
+        "tycoonBuilder": "Xây dựng",
+        "photoMode": "Chế độ chụp ảnh",
+        "cinematicSkip": "Bỏ qua đoạn phim",
+        "dialogue": "Hội thoại",
+        "menuTabs": "Trình đơn có thẻ",
+        "spectator": "Người xem"
+      },
+      "presets": "Điểm bắt đầu",
+      "priority": "Ưu tiên",
+      "removeAction": "Loại bỏ hành động",
+      "removeBinding": "Loại bỏ ràng buộc",
+      "scale": "Tỉ lệ",
+      "unnamedAction": "Hành động không tên",
+      "capture": "Nhấn",
+      "capturing": "Nhấn…",
+      "captureHint": "Liên kết lệnh này với phím tiếp theo hoặc nút điều khiển tay cầm tiếp theo. Escape từ bỏ.",
+      "help": {
+        "id": "Tên của bối cảnh — cái một script đẩy, và cái fallback tích hợp hoàn tất. Nó đến từ tên tệp; hai tệp mang một định danh sẽ chỉ là một bối cảnh.",
+        "priority": "Ai thắng khi hai bối cảnh hoạt động khai báo cùng một hành động. Số CAO HƠN viết cuối cùng và lấy nó. Các bối cảnh tích hợp nhân vật, phương tiện và chuyến bay là 0, 10 và 10.",
+        "defaultActive": "Cho dù bản đồ này đang hoạt động từ đầu trò chơi. Nếu không, một script phải đẩy nó — một bối cảnh menu mở và đóng lại như vậy.",
+        "actionId": "Tên một script đọc, và các bộ điều khiển tích hợp với nó: `move`, `jump`, `steer`. Tên đó là những gì đếm, không bao giờ là chìa khóa.",
+        "actionKind": "Những gì hành động trả lời: một nút trả lời có hoặc không, một trục trả lời một số giữa −1 và 1, hai trục trả lời một cặp — những gì một thanh gạt nói.",
+        "device": "Nơi lệnh đến từ đó. Một hành động có thể mang nhiều: đó là cách trò chơi trả lời bàn phím VÀ tay cầm mà không biết cái nào nói.",
+        "axis": "Đó là nửa nào của hai nửa này chìa khóa đẩy. Một hành động hai trục được tạo thành bởi bốn chìa khóa, hai mỗi trục.",
+        "scale": "Bao xa ràng buộc này đẩy, và chiều nào. −1 cho nửa đó đi trái hoặc lùi, 1 cho cái kia.",
+        "deadZone": "Dưới giá trị này thanh gạt được coi là đang ở vị trí ngừng. Một thanh gạt hỏng trôi: không có vùng chết, nhân vật tự đi bộ.",
+        "invert": "Biến lệnh này thành mặt khác. Những gì một số phi công mong đợi từ sân, và không ai từ bất cứ thứ gì khác."
+      },
+      "documentDescription": "Bản đồ điều khiển cho biết phím nào hoặc nút nào kích hoạt từng hành động của trò chơi. Trò chơi đọc TÊN hành động, không bao giờ đọc phím: đổi một phím ở đây không đổi bất kỳ kịch bản nào.",
+      "views": "Cách chỉnh sửa",
+      "writeFailed": "Không ghi được bản đồ điều khiển này lên đĩa.",
+      "contextDescription": "Bộ điều khiển này tên là gì, và khi nào nó có hiệu lực.",
+      "actionsTitle": "Hành động",
+      "actionsDescription": "Mỗi việc người chơi có thể làm là một hành động. Tên là thứ trò chơi đọc; các liên kết bên dưới là những phím kích hoạt nó.",
+      "bindings": "Liên kết",
+      "bindingsDescription": "Mọi phím và nút kích hoạt hành động này. Một hành động có thể mang nhiều liên kết: nhờ vậy trò chơi đáp lại cả bàn phím VÀ tay cầm.",
+      "bindingRank": "Liên kết {{rank}}",
+      "noBinding": "Không có liên kết: hành động này sẽ không đáp lại gì cả.",
+      "noAction": "Không có hành động: bối cảnh này chưa làm gì.",
+      "presetsDescription": "Một điểm khởi đầu có sẵn. Nó thay thế các hành động của bản đồ này; tên bối cảnh vẫn giữ nguyên.",
+      "viewHint": {
+        "simple": "Cho thấy bản đồ làm gì, từng hành động một, không có thiết lập",
+        "expert": "Mở từng thiết lập dưới dạng biểu mẫu",
+        "json": "Cho thấy tệp đúng như được ghi trên đĩa"
+      },
+      "action": {
+        "move": "Di chuyển nhân vật: trái, phải, tiến, lùi.",
+        "look": "Nhìn quanh: xoay đầu hoặc máy quay.",
+        "jump": "Nhảy.",
+        "run": "Chạy, chừng nào còn giữ nút.",
+        "interact": "Tác động lên thứ phía trước: mở, nhặt, nói chuyện.",
+        "steer": "Bẻ lái: xe đi sang trái hoặc sang phải.",
+        "accelerate": "Tăng tốc.",
+        "brake": "Phanh.",
+        "handBrake": "Phanh tay: bánh sau khóa lại, xe trượt.",
+        "exit": "Ra khỏi xe.",
+        "pitch": "Chúc ngóc: mũi máy bay hạ xuống hoặc ngóc lên.",
+        "roll": "Nghiêng: máy bay nghiêng sang một bên.",
+        "yaw": "Đảo hướng: mũi quay sang trái hoặc phải mà không nghiêng.",
+        "throttle": "Ga: động cơ cho bao nhiêu lực.",
+        "navigate": "Di chuyển lựa chọn trong một trình đơn.",
+        "next": "Sang mục kế tiếp.",
+        "previous": "Về mục trước.",
+        "confirm": "Xác nhận điều đang chọn.",
+        "back": "Quay lại, hoặc đóng.",
+        "custom": "Một hành động của riêng bạn: kịch bản đọc tên này để biết khi nào nó được kích hoạt."
+      }
+    },
+    "animationGraph": {
+      "hint": "Đồ thị mà trò chơi phát: tham số, trạng thái và chuyển tiếp.",
+      "invalid": "JSON không mô tả một đồ thị hoạt ảnh hợp lệ.",
+      "jsonLabel": "JSON đồ thị hoạt ảnh",
+      "loadFailed": "Đồ thị hoạt ảnh này không thể được đọc.",
+      "loading": "Đang tải đồ thị hoạt ảnh…",
+      "writeFailed": "Đồ thị hoạt ảnh này không thể được ghi lên đĩa.",
+      "views": "Cách chỉnh sửa",
+      "viewHint": {
+        "simple": "Cho thấy đồ thị phát gì, từng trạng thái một, không có thiết lập",
+        "expert": "Mở từng thiết lập dưới dạng biểu mẫu",
+        "json": "Cho thấy tệp đúng như được ghi trên đĩa"
+      },
+      "context": "Bối cảnh",
+      "contextDescription": "Đồ thị này tên gì, điều khiển nửa nào của cơ thể, và ván chơi bắt đầu ở trạng thái nào.",
+      "id": "Định danh",
+      "idHelp": "Tên mà kịch bản dùng để gọi đồ thị này. Nó lấy từ tên tệp.",
+      "initial": "Trạng thái ban đầu",
+      "initialHelp": "Trạng thái được phát ngay khi nhân vật xuất hiện. Các chuyển tiếp đầu tiên đi ra từ đó.",
+      "parameters": "Tham số",
+      "parametersDescription": "Những giá trị mà các chuyển tiếp dựa vào. Trò chơi tự công bố một phần; phần còn lại là của bạn.",
+      "builtInDescription": "Những cái đầu do trò chơi công bố ở mỗi bước: tốc độ, chạm đất, nhảy. Bạn dùng được mà không cần khai báo.",
+      "parameterKind": "Loại",
+      "parameterKinds": {
+        "number": "Số",
+        "boolean": "Có hoặc không"
+      },
+      "addParameter": "Thêm tham số",
+      "removeParameter": "Xóa tham số này",
+      "noParameter": "Không có tham số riêng: chỉ có những cái của trò chơi.",
+      "states": "Trạng thái",
+      "statesDescription": "Những gì nhân vật có thể đang làm, và hoạt ảnh mà mỗi trạng thái phát.",
+      "stateDescription": "Một trạng thái phát một hoạt ảnh cho tới khi có gì đó đưa nó ra.",
+      "addState": "Thêm trạng thái",
+      "removeState": "Xóa trạng thái này",
+      "initialBadge": "Khởi đầu",
+      "clipKindHelp": "Hoạt ảnh đến từ đâu: từ tệp của mô hình, từ những cái đi kèm studio, hay từ một tệp của dự án.",
+      "clipKinds": {
+        "embedded": "Của mô hình",
+        "bundled": "Đi kèm studio",
+        "asset": "Một tệp của dự án"
+      },
+      "speedFrom": "Tốc độ điều khiển bởi",
+      "speedFromHelp": "Tham số nhân với tốc độ hoạt ảnh. Nhờ nó mà chu kỳ bước chân theo kịp nhân vật đang tăng tốc.",
+      "speedFromNone": "Không có",
+      "transitions": "Chuyển tiếp",
+      "transitionsDescription": "Đường đi từ trạng thái này sang trạng thái khác, và điều gì phải đúng để nó xảy ra.",
+      "transitionRank": "Chuyển tiếp {{rank}}",
+      "transitionSentence": "{{from}} → {{to}}",
+      "addTransition": "Thêm chuyển tiếp",
+      "removeTransition": "Xóa chuyển tiếp này",
+      "noTransition": "Không có chuyển tiếp: trạng thái ban đầu sẽ phát mãi.",
+      "anyState": "Bất kỳ trạng thái nào",
+      "from": "Từ",
+      "fromHelp": "Trạng thái được rời khỏi. « Bất kỳ trạng thái nào » cho phép một cú nhảy cắt ngang thứ đang phát.",
+      "to": "Đến",
+      "exitTime": "Cho phép thoát từ",
+      "exitTimeHelp": "Phần hoạt ảnh phải phát trước khi được thoát. Nhờ đó cú tiếp đất được kết thúc thay vì bị cắt.",
+      "priority": "Ưu tiên",
+      "priorityHelp": "Ai thắng khi hai chuyển tiếp cùng khả dĩ. Số lớn hơn thắng.",
+      "fadeHelp": "Thời gian hòa trộn giữa hai hoạt ảnh, tính bằng giây. Bằng không thì đổi dứt khoát.",
+      "parameterRank": "Tham số {{rank}}",
+      "conditionRank": "Điều kiện {{rank}}",
+      "stateOnce": "Phát một lần",
+      "stateEntries": "Điều gì dẫn tới đây",
+      "stateEntryWhen": "Từ {{from}}, nếu {{when}}",
+      "stateEntryAlways": "Từ {{from}}, ở cuối hoạt ảnh",
+      "stateNoEntry": "Chưa có gì dẫn tới đây."
+    },
+    "scriptView": {
+      "simple": "Đơn giản",
+      "expert": "Chuyên sâu",
+      "json": "JSON"
+    }
+  }
+}

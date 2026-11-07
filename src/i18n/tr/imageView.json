@@ -1,0 +1,10 @@
+{
+  "imageView": {
+    "zoom": "{{value}} — gerçek boyut",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır",
+    "fit": "Sığdır",
+    "fitHint": "Görüntüyü pencereye sığdırır",
+    "actualHint": "Gerçek boyut — ekran pikseli başına bir görüntü pikseli"
+  }
+}

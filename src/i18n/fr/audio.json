@@ -1,0 +1,29 @@
+{
+  "audio": {
+    "fileRole": "Le son du projet que vous éditez : rien n’est écrit avant « Appliquer »",
+    "unreadable": "Ce fichier n’a pas pu être décodé.",
+    "copyName": "{{name}} (édité)",
+    "selection": "Sélection {{from}} – {{to}}",
+    "noSelection": "Glissez sur l’onde pour sélectionner",
+    "savedBeside": "{{source}} ne peut pas être réécrit : ses retouches sont enregistrées dans {{path}}. Ce qui joue {{source}}, le jeu exporté compris, joue toujours l’original."
+  },
+  "audioTools": {
+    "crop": "Rogner",
+    "cropHint": "Ramener le son à la sélection",
+    "fadeIn": "Fondu d’entrée",
+    "fadeInHint": "Monter depuis le silence sur la sélection",
+    "fadeOut": "Fondu de sortie",
+    "fadeOutHint": "Descendre vers le silence sur la sélection",
+    "normalize": "Normaliser",
+    "normalizeHint": "Ramener le niveau à −14 LUFS",
+    "trimSilence": "Couper les silences",
+    "trimSilenceHint": "Resserrer le son sur ce qui n’est pas silence",
+    "compare": "A/B",
+    "compareHint": "Écouter la source, sans rien annuler",
+    "apply": "Appliquer",
+    "applyHint": "Écrit le son édité dans son propre fichier ; les retouches et leur historique s’effacent, cela ne s’annule pas",
+    "applyCompressedHint": "Un fichier compressé (MP3, OGG, M4A, FLAC) ne peut pas être réécrit : utilisez « Enregistrer comme nouveau »",
+    "saveAs": "Enregistrer comme nouveau",
+    "saveAsHint": "Écrit une copie dans le dossier des sons, sans toucher à la source"
+  }
+}

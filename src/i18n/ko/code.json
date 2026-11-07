@@ -1,0 +1,54 @@
+{
+  "code": {
+    "unavailable": "편집기를 불러오지 못했습니다.",
+    "noProblems": "문제 없음",
+    "openProblem": "이 줄에서 열기",
+    "at": "{{line, number}} 줄, {{column, number}} 열",
+    "inputMap": {
+      "overwrite": "“{{winner}}” 맵과 “{{loser}}” 맵 모두 액션 {{action}}을(를) 선언합니다: “{{winner}}”이(가) 우선합니다({{reason}}).",
+      "overwriteBuiltIn": "맵 “{{map}}”과(와) 내장 맵 “{{builtIn}}”이(가) 모두 액션 {{action}}을(를) 선언합니다: “{{winner}}”이(가) 우선합니다({{reason}}).",
+      "higher": "우선순위가 더 높음",
+      "later": "우선순위 동일, 프로젝트 순서",
+      "builtInLast": "우선순위 동일, 내장 맵은 프로젝트 맵 다음에 옵니다",
+      "open": "입력 맵 편집기에서 “{{name}}” 열기"
+    },
+    "playerStart": {
+      "overNothing": "“{{name}}”은(는) 받쳐 주는 것이 없습니다. 이 플레이어 시작 지점 아래에 물리 바디가 없어서, 캐릭터는 낙하 높이까지 떨어진 뒤 다시 나타납니다.",
+      "fix": "그 아래 바닥에 물리 바디를 추가하세요 (디테일 › 물리 › 시뮬레이션: 고정). 클릭하면 “{{name}}”이(가) 선택됩니다."
+    },
+    "mapCheck": {
+      "missingFile": "“{{name}}”이(가) {{path}}를 가리키지만, 이 파일은 더 이상 프로젝트에 없습니다: 그것에서 기대하던 것이 게임에서 빠지게 됩니다.",
+      "missingFileFix": "이 경로에 파일을 되돌려 놓거나, 그 상세 정보에서 다른 파일을 고르세요.",
+      "materialFile": "“{{name}}”의 머티리얼 {{material}}이(가) {{path}}를 가리키지만, 이 파일은 더 이상 프로젝트에 없습니다.",
+      "materialFileFix": "머티리얼을 열어 다른 이미지를 고르거나, 이 경로에 파일을 되돌려 놓으세요.",
+      "modelEmpty": "모델 “{{name}}”에 소스가 없어서 아무것도 그리지 않습니다.",
+      "modelNotManifest": "“{{name}}”의 소스 {{path}}는 컴파일된 모델이 아니어서 아무것도 그리지 않습니다.",
+      "modelFix": "모델 액터가 컴파일된 모델의 매니페스트를 가리키고 있습니다: 콘텐츠 브라우저에서 모델을 배치하거나, 이 액터를 삭제하세요.",
+      "noSound": "앰비언트 사운드 “{{name}}”은(는) 아무 소리도 재생하지 않습니다: 사운드가 지정되어 있지 않습니다.",
+      "noSoundFix": "상세 정보에서 사운드를 고르세요.",
+      "noEffect": "“{{name}}” 파티클 이펙트는 아무것도 재생하지 않습니다: 파티클 시스템이 지정되어 있지 않습니다.",
+      "noEffectFix": "디테일에서 파티클 시스템을 선택하세요.",
+      "startsOverlap": "플레이어 시작 지점 “{{name}}” 및 “{{other}}”: 두 지점이 겹쳐 있습니다. 그중 하나는 아마 그 자리에 남은 복제본이고, 게임은 하나에서만 시작합니다.",
+      "startsOverlapFix": "두 지점을 떼어 놓거나, 여분의 것을 삭제하세요.",
+      "firstBody": "첫 번째 바디",
+      "secondBody": "두 번째 바디",
+      "constraintNone": "“{{name}}” 컨스트레인트에 {{which}}가 없습니다: 아무것도 고정하지 않습니다.",
+      "constraintMissing": "“{{name}}” 컨스트레인트의 {{which}}가 더 이상 씬에 없습니다: 아무것도 고정하지 않습니다.",
+      "constraintNoPhysics": "“{{name}}” 컨스트레인트의 {{which}}(“{{body}}”)는 시뮬레이션되지 않습니다: 조인트가 이것을 고정할 수 없습니다.",
+      "constraintFix": "디테일 › 피직스 컨스트레인트에서 물리 기능이 있는 메시를 고르거나, 바디에 물리를 부여하세요.",
+      "sceneFile": "씬이 참조하는 {{path}} 항목은 더 이상 프로젝트에 없습니다 ({{place}}).",
+      "sceneFileFix": "{{place}}에서 이 경로를 바꿀 수 있으며, 클릭하면 그곳이 열립니다.",
+      "select": "클릭하면 “{{name}}”을(를) 선택합니다.",
+      "selectBoth": "클릭하면 둘 다 선택합니다."
+    },
+    "languages": {
+      "typescript": "TypeScript",
+      "javascript": "JavaScript",
+      "json": "JSON",
+      "markdown": "Markdown",
+      "css": "CSS",
+      "html": "HTML",
+      "plaintext": "일반 텍스트"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+import { act } from '@/core/actions/registry'
+import { currentNavigation } from '@/engine/navigation'
+import { rememberPlaced } from '@/features/place/placeItems'
+import { runCommand } from '@/features/shell/commandRunner'
+import { useEditorStore } from '@/stores/editor'
+import { landscapeToolOf } from './landscapeTools'
+import { FOLIAGE_ACTS, foliageToolOf, isFoliageAct } from './foliageTools'
+import { addedItem, VIEWPORT_TOOLS } from './viewportTools'
+import { DisplayMode } from './displayModes'
+
+/**
+ * What a button of the tool column does: its command, run as its key and its menu row run it
+ * (`runCommand`), so the column reaches nothing an agent cannot and a button cannot drift from its
+ * key. The walk mode is the one exception — it captures the pointer, which only a hand can give,
+ * exactly as its key does.
+ */
+
+/** The handles' modes: arming one leaves the walk mode, as the studio's `armTool` does. */
+const ARMS = new Set(['select', 'translate', 'rotate', 'scale'])
+
+export function runViewportTool(id: string): void {
+  const state = useEditorStore.getState()
+  // Landscape mode: a tool arms its brush (or shows its settings in the panel); Select puts
+  // every one of them down.
+  const landscapeTool = landscapeToolOf(id)
+  if (landscapeTool) return act('terrain.setBrush', { tool: landscapeTool, active: true }, 'ui')
+  if (id === 'select' && state.mode === 'landscape') {
+    return act('terrain.setBrush', { active: false }, 'ui')
+  }
+  // Foliage mode: a tool arms itself (Select picks instances), an act runs on the selection.
+  if (state.mode === 'foliage') {
+    const foliageTool = foliageToolOf(id)
+    if (foliageTool) return act('foliage.setTool', { tool: foliageTool }, 'ui')
+    if (isFoliageAct(id)) return act(FOLIAGE_ACTS[id].action, FOLIAGE_ACTS[id].input, 'ui')
+  }
+  if (ARMS.has(id)) currentNavigation()?.setNavigating(false)
+  // The display button's click is the next way of drawing, which is `scene.display`'s; its rows
+  // are the flyout's (`runViewportMode`).
+  const command =
+    id === 'display' ? 'scene.display' : VIEWPORT_TOOLS.find(one => one.id === id)?.command
+  if (command) runCommand(command, 'level')
+}
+
+/** A row of a flyout: a way of drawing, or something a level gains. */
+export function runViewportMode(toolId: string, modeId: string): void {
+  const added = addedItem(toolId, modeId)
+  if (added) {
+    rememberPlaced(added)
+    return act('level.addActor', added.input, 'ui')
+  }
+  const display = DisplayMode.safeParse(modeId)
+  if (toolId === 'display' && display.success) {
+    return act('viewport.setViewMode', { mode: display.data }, 'ui')
+  }
+}

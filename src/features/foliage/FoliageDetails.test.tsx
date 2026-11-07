@@ -1,0 +1,477 @@
+// @vitest-environment jsdom
+import '@/testing/setup-fixtures'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { i18n } from '@/i18n/i18n'
+import { emptyLevel } from '@/model/factory'
+import {
+  FALLING_CURVE,
+  type FoliageProcedural,
+  type FoliageType,
+  type GrassVariety,
+} from '@/model/foliage'
+import {
+  addFoliageBlocking,
+  addFoliageType,
+  addFoliageVolume,
+  addGrassType,
+} from '@/model/foliageEdits'
+import type { Level } from '@/model/level'
+import { addWorldLayer } from '@/model/worldEdits'
+import { reliefLayer } from '@/shared/domain/world'
+import { openLevel, useLevelStore } from '@/stores/level'
+import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
+import {
+  foliageBlockingVolume,
+  foliageType,
+  foliageVolume,
+  grassType,
+  grassVariety,
+} from './foliageDefaults'
+import { FoliageDetails } from './FoliageDetails'
+import { useFoliageStore } from './foliageStore'
+import { needOn, needSentence } from '@/features/details/fieldNeeds'
+import { type FoliageNeed } from './foliageWaits'
+
+const MESH = 'Models/Pine/native/full/manifest.json'
+
+const shows = (key: string) => screen.queryByText(i18n.t(key)) !== null
+
+/** The row a label names: the closest box holding both the name and a control. */
+function rowOf(key: string): HTMLElement {
+  let at: HTMLElement | null = screen.getByText(i18n.t(key))
+  while (at && !at.querySelector('input, select, button[aria-pressed], canvas'))
+    at = at.parentElement
+  if (!at) throw new Error(`No row for ${key}`)
+  return at
+}
+
+/**
+ * The tooltip a greyed row opens on, or null while the row takes changes. Not a button's: a reset
+ * at its default is inert too, and says so the same way.
+ */
+const greyedBy = (key: string) =>
+  rowOf(key)
+    .querySelector('[aria-disabled="true"]:not(button)')
+    ?.getAttribute('data-tooltip-content') ?? null
+
+/** Whether the row is greyed, its tooltip opening on what to do first. */
+const greyed = (key: string, sentence: string) => greyedBy(key)?.startsWith(sentence) === true
+
+const need = (id: FoliageNeed) => needSentence(i18n.t, { own: `foliage.needs.${id}` }, null)
+const raise = (key: string) =>
+  needSentence(i18n.t, { turn: 'raise', names: [{ key: `foliage.${key}` }], past: 0 }, null)
+const turnOn = (key: string) => needSentence(i18n.t, needOn(`foliage.${key}`), null)
+
+/** A section that starts folded unmounts its rows: open it to read them. */
+const unfold = (key: string) => fireEvent.click(screen.getByText(i18n.t(key)))
+
+/** The level drawn in Details, its row `current` the one picked in the palette. */
+function details(level: Level, current: string) {
+  openLevel('Scenes/Main.scene.json', level)
+  useFoliageStore.setState({ current })
+  render(<FoliageDetails />)
+}
+
+const typed = (patch: Partial<FoliageType> = {}) =>
+  addFoliageType(emptyLevel('Main'), foliageType({ id: 'pine', mesh: MESH, ...patch }))
+
+/** A type a volume grows, with its Procedural section open. */
+function grown(procedural: Partial<FoliageProcedural>) {
+  const level = addFoliageVolume(
+    addFoliageType(emptyLevel('Main'), foliageType({ id: 'pine', mesh: MESH, procedural })),
+    foliageVolume({ id: 'wood', tag: 1, types: ['pine'] }),
+  )
+  details(level, 'pine')
+  unfold('foliage.procedural')
+}
+
+/** A level whose terrain holds paint: what grass and the layer rows read. */
+const paintedLevel = () =>
+  addWorldLayer(
+    emptyLevel('Main'),
+    reliefLayer({ assetId: 'h.exr' }, { id: 't', groundWeights: { assetId: 'w.png' } }),
+  )
+
+function grassWith(variety: Partial<GrassVariety>) {
+  const grass = grassType({ id: 'lawn', varieties: [grassVariety({ mesh: MESH, ...variety })] })
+  details(addGrassType(paintedLevel(), grass), 'lawn')
+}
+
+beforeEach(() => {
+  useFoliageStore.setState({ tool: null, reapply: [], current: null })
+})
+
+describe('the rows a foliage type greys', () => {
+  it('greys the density factor until Reapply and its Density box are on', () => {
+    useFoliageStore.setState({ tool: 'reapply', reapply: ['scale'] })
+    details(typed(), 'pine')
+    expect(greyed('foliage.densityAdjustmentFactor', need('reapplyDensity'))).toBe(true)
+
+    act(() => useFoliageStore.setState({ tool: 'paint', reapply: ['density'] }))
+    expect(greyed('foliage.densityAdjustmentFactor', need('reapplyDensity'))).toBe(true)
+
+    act(() => useFoliageStore.setState({ tool: 'reapply', reapply: ['density'] }))
+    expect(greyedBy('foliage.densityAdjustmentFactor')).toBeNull()
+  })
+
+  it('greys which surface counts while no extra point is read', () => {
+    const level = (averageNormalSampleCount: number) =>
+      typed({
+        placement: {
+          ...foliageType({ id: 'x', mesh: MESH }).placement,
+          averageNormal: true,
+          averageNormalSampleCount,
+        },
+      })
+    details(level(10), 'pine')
+    unfold('foliage.brushTests')
+    expect(greyedBy('foliage.averageNormalSingleComponent')).toBeNull()
+
+    act(() => openLevel('Scenes/Main.scene.json', level(0)))
+    expect(greyedBy('foliage.averageNormalSampleCount')).toBeNull()
+    expect(greyed('foliage.averageNormalSingleComponent', raise('averageNormalSampleCount'))).toBe(
+      true,
+    )
+  })
+
+  it('greys where thinning starts until it ends somewhere', () => {
+    const level = (max: number) =>
+      typed({
+        instance: {
+          ...foliageType({ id: 'x', mesh: MESH }).instance,
+          cullDistance: { min: 0, max },
+        },
+      })
+    details(level(0), 'pine')
+    expect(greyedBy('foliage.cullDistanceMax')).toBeNull()
+    expect(greyed('foliage.cullDistanceMin', raise('cullDistanceMax'))).toBe(true)
+
+    act(() => openLevel('Scenes/Main.scene.json', level(100)))
+    expect(greyedBy('foliage.cullDistanceMin')).toBeNull()
+  })
+
+  it('greys the angle of the slope it does not follow', () => {
+    const placement = { ...foliageType({ id: 'x', mesh: MESH }).placement, alignToNormal: false }
+    details(typed({ placement }), 'pine')
+    expect(greyed('foliage.alignMaxAngle', turnOn('alignToNormal'))).toBe(true)
+  })
+
+  it('greys the layer weight and keeps the layer boxes with no layer allowed', () => {
+    details(typed(), 'pine')
+    unfold('foliage.layers')
+    expect(greyed('foliage.minimumLayerWeight', need('allowedLayer'))).toBe(true)
+    expect(greyedBy('foliage.landscapeLayers')).toBeNull()
+  })
+
+  it('greys the excluded layers while no terrain holds paint, and frees them on one', () => {
+    details(typed(), 'pine')
+    unfold('foliage.layers')
+    expect(greyed('foliage.exclusionLandscapeLayers', need('paintLayer'))).toBe(true)
+
+    const onPaint = addFoliageType(paintedLevel(), foliageType({ id: 'pine', mesh: MESH }))
+    act(() => openLevel('Scenes/Main.scene.json', onPaint))
+    expect(greyedBy('foliage.exclusionLandscapeLayers')).toBeNull()
+  })
+
+  it('refuses a tick on a greyed list of layers', () => {
+    details(typed({ mesh: '' }), 'pine')
+    unfold('foliage.layers')
+    const [box] = rowOf('foliage.landscapeLayers').querySelectorAll('input')
+    if (!box) throw new Error('No layer box')
+    fireEvent.click(box)
+    const held = useLevelStore.getState().level?.foliage?.types[0]?.placement.landscapeLayers
+    expect(held).toEqual([])
+  })
+
+  it('greys the smoothing while nothing reads the slope', () => {
+    const placement = {
+      ...foliageType({ id: 'x', mesh: MESH }).placement,
+      alignToNormal: false,
+      groundSlopeAngle: { min: 0, max: 180 },
+    }
+    details(typed({ placement }), 'pine')
+    unfold('foliage.brushTests')
+    expect(greyed('foliage.averageNormal', turnOn('alignToNormal'))).toBe(true)
+  })
+
+  it('greys the test box while objects are not avoided', () => {
+    details(typed(), 'pine')
+    unfold('foliage.brushTests')
+    expect(greyed('foliage.collisionScale', turnOn('collisionWithWorld'))).toBe(true)
+  })
+
+  it('greys every setting of a type with no model, never its name', () => {
+    details(typed({ mesh: '' }), 'pine')
+    expect(greyed('foliage.density', need('model'))).toBe(true)
+    expect(greyed('foliage.groundSlopeAngle', need('model'))).toBe(true)
+    expect(greyed('foliage.enableDensityScaling', need('model'))).toBe(true)
+    unfold('foliage.layers')
+    expect(greyed('foliage.landscapeLayers', need('model'))).toBe(true)
+    expect(greyedBy('foliage.name')).toBeNull()
+  })
+
+  it('greys what a locked type’s tools read and leaves how it is drawn', () => {
+    details(typed({ locked: true }), 'pine')
+    expect(greyed('foliage.density', need('unlock'))).toBe(true)
+    expect(greyed('foliage.scaling', need('unlock'))).toBe(true)
+    expect(greyedBy('foliage.cullDistanceMax')).toBeNull()
+  })
+
+  it('greys what a hidden type’s brush and drawing read', () => {
+    details(typed({ enabled: false }), 'pine')
+    expect(greyed('foliage.radius', need('show'))).toBe(true)
+    expect(greyed('foliage.cullDistanceMax', need('show'))).toBe(true)
+    expect(greyed('foliage.groundSlopeAngle', need('show'))).toBe(true)
+  })
+})
+
+describe('the Procedural section', () => {
+  it('greys a type no volume grows, as no simulation reads it', () => {
+    details(typed(), 'pine')
+    unfold('foliage.procedural')
+    expect(greyed('foliage.numSteps', need('grown'))).toBe(true)
+    expect(greyed('foliage.initialSeedDensity', need('grown'))).toBe(true)
+  })
+
+  it('takes changes on a type a volume grows', () => {
+    grown({})
+    expect(greyedBy('foliage.numSteps')).toBeNull()
+  })
+
+  it('takes changes on a shared type: a scene other than this one may grow its file', () => {
+    details(typed({ asset: 'Models/Foliage/Pine.foliage.json' }), 'pine')
+    unfold('foliage.procedural')
+    expect(greyedBy('foliage.numSteps')).toBeNull()
+  })
+
+  it('greys while the level’s volume grows other types: only a volume naming it counts', () => {
+    const level = addFoliageVolume(typed(), foliageVolume({ id: 'wood', tag: 1, types: [] }))
+    details(level, 'pine')
+    unfold('foliage.procedural')
+    expect(greyed('foliage.numSteps', need('grown'))).toBe(true)
+  })
+
+  it('greys the growth with no seed sown at the start', () => {
+    grown({ initialSeedDensity: 0 })
+    expect(greyedBy('foliage.initialSeedDensity')).toBeNull()
+    expect(greyed('foliage.numSteps', raise('initialSeedDensity'))).toBe(true)
+  })
+
+  it('takes the spread while plants seed', () => {
+    grown({ numSteps: 3, seedsPerStep: 3 })
+    expect(greyedBy('foliage.seedsPerStep')).toBeNull()
+    expect(greyedBy('foliage.averageSpreadDistance')).toBeNull()
+    expect(greyedBy('foliage.spreadVariance')).toBeNull()
+  })
+
+  it('greys seeding at each step with no step to seed at', () => {
+    grown({ numSteps: 0, seedsPerStep: 3 })
+    expect(greyedBy('foliage.numSteps')).toBeNull()
+    expect(greyed('foliage.seedsPerStep', raise('numSteps'))).toBe(true)
+    expect(greyed('foliage.averageSpreadDistance', raise('numSteps'))).toBe(true)
+    expect(greyed('foliage.spreadVariance', raise('numSteps'))).toBe(true)
+  })
+
+  it('greys the spread with no seed to spread', () => {
+    grown({ numSteps: 3, seedsPerStep: 0 })
+    expect(greyedBy('foliage.seedsPerStep')).toBeNull()
+    expect(greyed('foliage.averageSpreadDistance', raise('seedsPerStep'))).toBe(true)
+  })
+
+  it('greys growing second until it grows in shade', () => {
+    grown({ canGrowInShade: false })
+    expect(greyed('foliage.spawnsInShade', turnOn('canGrowInShade'))).toBe(true)
+  })
+
+  it('greys the size curve between two equal sizes, and says why', () => {
+    grown({ proceduralScale: { min: 1, max: 1 } })
+    expect(shows('foliage.scaleCurve')).toBe(true)
+    expect(greyedBy('foliage.scaleCurve')).not.toBeNull()
+  })
+
+  it('takes the size curve while the two sizes differ', () => {
+    grown({ proceduralScale: { min: 1, max: 3 } })
+    expect(greyedBy('foliage.scaleCurve')).toBeNull()
+  })
+
+  it('greys the size curve of a type no volume grows, and says why', () => {
+    details(typed(), 'pine')
+    unfold('foliage.procedural')
+    expect(greyed('foliage.scaleCurve', need('grown'))).toBe(true)
+  })
+})
+
+describe('a procedural volume', () => {
+  const volumed = (types: string[]) =>
+    details(addFoliageVolume(typed(), foliageVolume({ id: 'wood', tag: 1, types })), 'wood')
+
+  it('greys its seed and surfaces until a type is ticked', () => {
+    volumed([])
+    expect(greyed('foliage.seed', need('typeTicked'))).toBe(true)
+    expect(greyed('foliage.allowLandscape', need('typeTicked'))).toBe(true)
+    expect(greyedBy('foliage.sizeX')).toBeNull()
+  })
+
+  it('takes them once a type is ticked', () => {
+    volumed(['pine'])
+    expect(greyedBy('foliage.seed')).toBeNull()
+    expect(greyedBy('foliage.allowStaticMesh')).toBeNull()
+  })
+
+  it('greys its new seed button with its seed', () => {
+    volumed([])
+    const button = screen.getByRole('button', { name: i18n.t('foliage.newSeed') })
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('greys its seed with no surface to land on, and keeps the surfaces', () => {
+    const surfaces = { landscape: false, staticMesh: false }
+    const volume = foliageVolume({ id: 'wood', tag: 1, types: ['pine'], surfaces })
+    details(addFoliageVolume(typed(), volume), 'wood')
+    expect(greyedBy('foliage.seed')).not.toBeNull()
+    expect(greyedBy('foliage.allowLandscape')).toBeNull()
+  })
+
+  it('holds Resimulate and its rows while every ticked type is locked', () => {
+    const volume = foliageVolume({ id: 'wood', tag: 1, types: ['pine'] })
+    details(addFoliageVolume(typed({ locked: true }), volume), 'wood')
+    expect(greyed('foliage.allowLandscape', need('growable'))).toBe(true)
+    const resimulate = screen.getByText(i18n.t('foliage.resimulate'))
+    expect(resimulate.getAttribute('aria-disabled')).toBe('true')
+    expect(resimulate.getAttribute('data-tooltip-content')).toBe(need('growable'))
+  })
+})
+
+describe('a blocking volume', () => {
+  const blocked = (level: Level) =>
+    details(addFoliageBlocking(level, foliageBlockingVolume({ id: 'wall' })), 'wall')
+
+  it('greys its choice of volume and its falloff with none to block', () => {
+    blocked(emptyLevel('Main'))
+    expect(greyed('foliage.blockedVolume', need('volume'))).toBe(true)
+    expect(greyed('foliage.useFalloffCurve', need('volume'))).toBe(true)
+  })
+
+  it('names the volume it blocks once there is one', () => {
+    blocked(addFoliageVolume(emptyLevel('Main'), foliageVolume({ id: 'wood', tag: 1 })))
+    expect(greyedBy('foliage.blockedVolume')).toBeNull()
+  })
+
+  it('explains its falloff as what stays in the box, not as what a volume thins', () => {
+    blocked(emptyLevel('Main'))
+    const tips = [...document.querySelectorAll('[data-tooltip-content]')].map(
+      element => element.getAttribute('data-tooltip-content') ?? '',
+    )
+    expect(tips.some(tip => tip.includes(i18n.t('foliage.blockingFalloffHint')))).toBe(true)
+    expect(tips.some(tip => tip.includes(i18n.t('foliage.useFalloffCurveHint')))).toBe(false)
+  })
+})
+
+describe('a grass type', () => {
+  it('greys its layer and quality until a variety grows', () => {
+    details(addGrassType(emptyLevel('Main'), grassType({ id: 'lawn' })), 'lawn')
+    expect(greyed('foliage.enableDensityScaling', need('variety'))).toBe(true)
+    expect(greyed('foliage.grassLayer', need('variety'))).toBe(true)
+  })
+
+  it('takes the quality once a variety grows', () => {
+    grassWith({})
+    expect(greyedBy('foliage.enableDensityScaling')).toBeNull()
+  })
+
+  it('greys all it holds while no terrain holds paint', () => {
+    const grass = grassType({ id: 'lawn', varieties: [grassVariety({ mesh: MESH })] })
+    details(addGrassType(emptyLevel('Main'), grass), 'lawn')
+    expect(greyed('foliage.grassLayer', need('paintLayer'))).toBe(true)
+    expect(greyed('foliage.grassDensity', need('paintLayer'))).toBe(true)
+    expect(greyedBy('foliage.name')).toBeNull()
+  })
+
+  it('greys where thinning starts until the grass ends somewhere', () => {
+    grassWith({ cullDistance: { min: 0, max: 0 } })
+    expect(greyedBy('foliage.cullDistanceMax')).toBeNull()
+    expect(greyed('foliage.cullDistanceMin', raise('cullDistanceMax'))).toBe(true)
+  })
+
+  it('greys a variety’s rows while it grows nothing, and the jitter off the grid', () => {
+    grassWith({ density: 0 })
+    expect(greyed('foliage.useGrid', raise('grassDensity'))).toBe(true)
+    expect(greyedBy('foliage.grassDensity')).toBeNull()
+  })
+
+  it('greys the jitter off the grid', () => {
+    grassWith({ useGrid: false })
+    expect(greyed('foliage.placementJitter', turnOn('useGrid'))).toBe(true)
+  })
+
+  it('greys everything but the name of a hidden grass', () => {
+    const grass = grassType({
+      id: 'lawn',
+      enabled: false,
+      varieties: [grassVariety({ mesh: MESH })],
+    })
+    details(addGrassType(emptyLevel('Main'), grass), 'lawn')
+    expect(greyed('foliage.grassLayer', need('showGrass'))).toBe(true)
+    expect(greyed('foliage.grassDensity', need('showGrass'))).toBe(true)
+  })
+
+  it('tells that 0 grows grass up to its reach, where a painted type is never cut', () => {
+    grassWith({})
+    const tips = [...document.querySelectorAll('[data-tooltip-content]')].map(element =>
+      element.getAttribute('data-tooltip-content'),
+    )
+    expect(tips).toContain(i18n.t('foliage.grassCullDistanceHint'))
+  })
+})
+
+describe('the rows still left out', () => {
+  const painting = foliageType({ id: 'x', mesh: MESH }).painting
+
+  it('draws no depth or height in Uniform: it has one size, not three waiting', () => {
+    details(typed(), 'pine')
+    expect(shows('foliage.scaleMin')).toBe(true)
+    expect(shows('foliage.scaleYMin')).toBe(false)
+    expect(shows('foliage.scaleZMax')).toBe(false)
+  })
+
+  it('draws width, depth and height once the three are apart', () => {
+    details(typed({ painting: { ...painting, scaling: 'free' } }), 'pine')
+    expect(greyedBy('foliage.scaleXMin')).toBeNull()
+    expect(greyedBy('foliage.scaleYMin')).toBeNull()
+    expect(greyedBy('foliage.scaleZMax')).toBeNull()
+  })
+
+  it('takes the falloff curve while its switch is on', () => {
+    const falloff = { useCurve: true, curve: FALLING_CURVE }
+    grown({ densityFalloff: falloff })
+    expect(greyedBy('foliage.falloffCurve')).toBeNull()
+  })
+
+  it('greys the falloff curve while its switch is off, saying to turn it on', () => {
+    const falloff = { useCurve: false, curve: FALLING_CURVE }
+    grown({ densityFalloff: falloff })
+    expect(greyedBy('foliage.falloffCurve')).toContain(i18n.t('foliage.useFalloffCurve'))
+  })
+
+  it('greys the falloff curve with its switch while the switch waits', () => {
+    const falloff = { useCurve: true, curve: FALLING_CURVE }
+    const procedural = {
+      ...foliageType({ id: 'x', mesh: MESH }).procedural,
+      densityFalloff: falloff,
+    }
+    details(typed({ procedural }), 'pine')
+    unfold('foliage.procedural')
+    expect(greyed('foliage.useFalloffCurve', need('grown'))).toBe(true)
+    expect(greyed('foliage.falloffCurve', need('grown'))).toBe(true)
+  })
+})
+
+describe('the scaling menu', () => {
+  it('says what the choice in hand does, under its translated word', () => {
+    const painting = foliageType({ id: 'x', mesh: MESH }).painting
+    details(typed({ painting: { ...painting, scaling: 'lockXY' } }), 'pine')
+    const tip = `${i18n.t('foliage.scalingHint')} ${i18n.t('foliage.scaling_lockXYHint')}`
+    expect(document.querySelector(`[data-tooltip-content="${tip}"]`)).not.toBeNull()
+    expect(screen.queryByRole('combobox')?.textContent).toContain(i18n.t('foliage.scaling_lockXY'))
+  })
+})

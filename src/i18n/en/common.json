@@ -1,0 +1,84 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "nameFirst": "Write a name first.",
+    "save": "Save",
+    "delete": "Delete",
+    "close": "Close",
+    "loading": "Loading…",
+    "unsaved": "Unsaved changes",
+    "search": "Search…",
+    "noProject": "No project open",
+    "noLevel": "No scene open",
+    "openSceneHint": "The open scene: {{path}}. An orange dot after its name means it has unsaved changes.",
+    "copied": "Copied",
+    "fullscreen": "Full screen",
+    "fullscreenHint": "Shows the editor over the whole screen, without the browser’s bars. To leave: this button, or hold the Escape key.",
+    "exitFullscreen": "Exit full screen",
+    "exitFullscreenHint": "Gives the browser back its bars and tabs.",
+    "needs": {
+      "openProject": "Open a project first.",
+      "openScene": "Open a scene first.",
+      "selectActor": "Select an actor first."
+    }
+  },
+  "status": {
+    "actors": "{{count}} actors · {{selected}} selected",
+    "bridge": {
+      "off": "No AI connected",
+      "connecting": "Connecting to the MCP bridge…",
+      "connected": "AI connected"
+    },
+    "bridgeOpen": "AI connection status",
+    "bridgeOpenHint": "Shows the MCP bridge’s state and the AI’s last action",
+    "bridgeLooking": "Looking for the MCP bridge on this computer…",
+    "lastAction": "The AI’s last action: {{action}}, {{when}}",
+    "noAction": "The AI has not done anything in this tab yet."
+  },
+  "help": {
+    "about": {
+      "title": "About",
+      "body": "Trillion3D Editor: a full game editor in the browser, on the Trillion3D WebGPU engine. Built to be driven by AI agents over MCP."
+    },
+    "mcp": {
+      "intro": "Every feature of the editor is an action an AI can call. The local bridge links the editor to MCP clients (Claude Code, Claude Desktop, Cursor…).",
+      "step1": "Start the bridge: pnpm bridge (in the project folder).",
+      "step2": "Keep this tab open: it connects to the bridge by itself.",
+      "step3": "Add the server to your MCP client, for instance Claude Code:",
+      "siteCopy": "Copy this command: it carries this site’s address, the only page the bridge will let in.",
+      "sitePaste": "Paste it once in a terminal. Claude Code then knows how to start the bridge on your computer; you won’t have to do it again.",
+      "siteConnect": "Turn on “Connect Claude” below: this tab links to the bridge, and Claude acts in the editor.",
+      "connect": "Connect Claude",
+      "connectHelp": "Looks for the bridge on your computer, so that a Claude installed there drives this tab. Everything stays on your machine: this site receives nothing. Off, the page looks for nothing.",
+      "count": "{{count}} actions available."
+    }
+  },
+  "errors": {
+    "panelCrashed": "This panel ran into an error.",
+    "windowCrashed": "The editor ran into an error.",
+    "missingCredentials": "No credentials saved.",
+    "invalidCredentials": "Invalid API key or secret.",
+    "forbidden": "This API key lacks the required permissions.",
+    "planRestricted": "This model is not included in your plan.",
+    "linkExpired": "The download link was refused: it has expired. Try again, and a new link will be asked for.",
+    "notFound": "Resource not found.",
+    "rateLimited": "The service refused: too many requests with this key. Wait a minute, then try again.",
+    "server": "The generation service is temporarily unavailable.",
+    "network": "The connection was interrupted. Check the network and try again.",
+    "rejected": "The generation failed.",
+    "storage": "Could not save the result to disk.",
+    "unexpected": "An unexpected error occurred.",
+    "invalidValue": "Invalid value."
+  },
+  "a11y": {
+    "namedValue": "{{value}} — {{name}}"
+  },
+  "units": {
+    "byte": "B",
+    "kibibyte": "KiB",
+    "mebibyte": "MiB",
+    "gibibyte": "GiB",
+    "creative": "{{units}} CU"
+  }
+}

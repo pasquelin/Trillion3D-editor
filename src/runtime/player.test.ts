@@ -1,0 +1,112 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { renderHook, waitFor } from '@/testing/library-fixtures'
+import { indexHtml } from '@/features/export/page'
+import { usePlayGame } from '@/features/play/usePlayGame'
+import { emptyLevel } from '@/model/factory'
+import { parseLevel, type Level } from '@/model/level'
+import { Project } from '@/model/project'
+import { useLevelStore } from '@/stores/level'
+import { useProjectStore } from '@/stores/project'
+import type { GameOptions } from './contract'
+import { gameSettings } from './gameSettings'
+
+/**
+ * Play mode and the exported player start the same game: for one project, `createGame` hears the
+ * same manifest and the same level from both, so no Project Settings field reaches one and not
+ * the other — as Project Settings › Engine once missed every exported game.
+ */
+
+/** What `createGame` was handed, by play mode then by the player. */
+const started = vi.hoisted(() => {
+  const held: { options: GameOptions[] } = { options: [] }
+  return held
+})
+
+vi.mock('./game', () => ({
+  createGame: (options: GameOptions) => {
+    started.options.push(options)
+    return { ready: Promise.resolve(), dispose: () => {} }
+  },
+}))
+vi.mock('@/engine/loadEngine', () => ({ loadEngine: async () => ({}) }))
+
+const PROJECT = Project.parse({
+  format: 't3d-project',
+  version: 1,
+  id: 'parity',
+  name: 'Parity',
+  description: '',
+  startLevel: 'Scenes/Main.scene.json',
+  created: 1,
+  template: 'blank',
+  engine: {
+    values: { colorSaturationMaster: 0, exposureBias: 2 },
+    quality: { preset: 'medium', groups: { shadows: 'low' }, resolution: { mode: 'native' } },
+    physics: { step: 1 / 120, timeScale: 0.5 },
+  },
+  audio: { groups: { music: { volume: 0.25 } } },
+  compiler: { simplify: true },
+  editor: { autosaveSeconds: 30 },
+})
+
+function level(): Level {
+  const parsed = parseLevel(JSON.parse(JSON.stringify(emptyLevel('Main'))))
+  if (!parsed.ok) throw new Error(parsed.error)
+  return {
+    ...parsed.level,
+    settings: { ...parsed.level.settings, engine: { values: { exposureBias: 3 } } },
+  }
+}
+
+/** The exported game's page, its manifest and its start level, as `buildGame` writes them. */
+function serveGame(files: Record<string, unknown>) {
+  const page = new DOMParser().parseFromString(indexHtml(PROJECT.name, 'en'), 'text/html')
+  document.body.replaceChildren(...page.body.children)
+  vi.stubGlobal('fetch', async (url: string) => {
+    const path = decodeURIComponent(new URL(url).pathname.replace(/^.*?\/game\//, ''))
+    return path in files
+      ? new Response(JSON.stringify(files[path]))
+      : new Response(null, { status: 404 })
+  })
+  Object.defineProperty(navigator, 'gpu', {
+    configurable: true,
+    value: { requestAdapter: async () => ({}) },
+  })
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  started.options = []
+})
+
+describe('the exported player', () => {
+  it('starts the game with what Play starts it with, Project Settings › Engine included', async () => {
+    const scene = level()
+    useProjectStore.setState({ project: PROJECT })
+    useLevelStore.setState({ level: scene })
+    const canvas = { current: document.createElement('canvas') }
+    const overlay = { current: document.createElement('div') }
+    const play = renderHook(() => usePlayGame(canvas, overlay))
+    await waitFor(() => expect(started.options).toHaveLength(1))
+    play.unmount()
+
+    serveGame({ 'project.json': PROJECT, [PROJECT.startLevel]: scene })
+    await import('./player')
+    expect(started.options).toHaveLength(2)
+
+    const [fromPlay, fromPlayer] = started.options
+    expect(fromPlayer.project).toEqual(fromPlay.project)
+    expect(fromPlayer.level).toEqual(fromPlay.level)
+    const settings = gameSettings(fromPlayer.project, fromPlayer.level)
+    expect(settings).toEqual(gameSettings(fromPlay.project, fromPlay.level))
+    expect(settings.world).toMatchObject({
+      colorSaturationMaster: 0,
+      exposureBias: 3,
+      quality: { preset: 'medium', groups: { shadows: 'low' } },
+      physics: { step: 1 / 120 },
+    })
+    expect(settings.livePhysics).toEqual({ timeScale: 0.5 })
+    expect(settings.audio).toEqual(PROJECT.audio)
+  })
+})

@@ -1,0 +1,52 @@
+import { act, allActions } from '@/core/actions/registry'
+import { createDocumentOfKind } from '@/features/document/newDocument'
+import { pickAndImportFiles, pickAndImportProjectZip } from '@/features/content/importFiles'
+import { i18n } from '@/i18n/i18n'
+import { writeLog } from '@/stores/editor'
+import { useLevelStore } from '@/stores/level'
+import { askText, showInfo, showProjectBrowser, showSettings } from './dialogStore'
+import { resetLayout } from './panels'
+
+/**
+ * Menu entries that need a person in front of the screen first: a name to type, a file to pick,
+ * a question to answer. Each one ends in an action, so what it does is still an action.
+ */
+
+const t = (key: string) => i18n.t(key)
+
+export const COMMANDS = {
+  // ADS's File › New… and New project…: the one « Nouveau document » window, on what the screen
+  // in front makes or on the project's own section.
+  newDocument: () => void createDocumentOfKind(null),
+  newProject: () => void createDocumentOfKind('project'),
+  openProject: () => void showProjectBrowser(),
+  importProject: () => void pickAndImportProjectZip(),
+  closeProject: () => act('project.close', {}, 'menu'),
+  saveLevelAs: async () => {
+    const current = useLevelStore.getState().level?.name ?? 'Scene'
+    const name = await askText(
+      t('project.saveAsTitle'),
+      t('project.levelName'),
+      `${current} copy`,
+      t('common.save'),
+    )
+    if (name) act('level.saveAs', { name }, 'menu')
+  },
+  importAssets: () => void pickAndImportFiles(),
+  resetLayout,
+  projectSettings: () => void showSettings(),
+  about: () => void showInfo('about'),
+  licences: () => void showInfo('licences'),
+  // The settings section ADS gives its own way in; the status bar's AI indicator opens it too.
+  mcpSetup: () => void showSettings('mcp'),
+  shortcuts: () => void showSettings('shortcuts'),
+  copyActions: async () => {
+    const text = allActions()
+      .map(a => `${a.name} [${a.risk}] — ${a.description}`)
+      .join('\n')
+    await navigator.clipboard.writeText(text)
+    writeLog('info', 'editor', `${allActions().length} actions copied`)
+  },
+} satisfies Record<string, () => unknown>
+
+export type CommandId = keyof typeof COMMANDS

@@ -1,0 +1,109 @@
+{
+  "dataTable": {
+    "document": {
+      "hint": "Una tabla de datos: filas con nombre y columnas tipadas, que los scripts leen con game.data. Elige una fila para editarla en Detalles.",
+      "views": "Vistas de la tabla de datos",
+      "view": {
+        "table": "Tabla",
+        "json": "JSON"
+      },
+      "viewHint": {
+        "table": "Las filas y sus valores, para leer; una fila se edita en Detalles",
+        "json": "El archivo tal como está escrito, para editar como texto"
+      },
+      "loading": "Leyendo la tabla de datos…",
+      "loadFailed": "No se pudo leer esta tabla de datos.",
+      "invalid": "Este texto no es una tabla de datos válida: todavía no se tiene en cuenta.",
+      "writeFailed": "No se pudo guardar la tabla de datos.",
+      "jsonLabel": "Texto de la tabla de datos"
+    },
+    "bar": {
+      "add": "Añadir una fila",
+      "addHint": "Añade una fila al final de la tabla, con el valor predeterminado de cada columna",
+      "duplicate": "Duplicar la fila",
+      "duplicateHint": "Añade una copia de la fila elegida, justo después de ella",
+      "remove": "Retirar la fila",
+      "removeHint": "Retira la fila elegida de la tabla",
+      "pickRowFirst": "Elija primero una fila de la tabla: esta acción solo actúa sobre la fila elegida, que es la que se muestra.",
+      "importCsv": "Importar un CSV",
+      "importCsvHint": "Reemplaza las filas por las de un archivo cuya primera línea contiene los nombres de las columnas; deben ser las columnas de esta tabla",
+      "exportCsv": "Exportar como CSV",
+      "exportCsvHint": "Descarga las filas en un archivo para abrir en una hoja de cálculo, incluidos los cambios sin guardar"
+    },
+    "menu": {
+      "duplicate": "Duplicar",
+      "duplicateHint": "Añade una copia de esta fila, justo después de ella",
+      "moveUp": "Subir la fila",
+      "moveUpHint": "Pasa esta fila antes de la anterior: es el orden que leen los scripts",
+      "moveDown": "Bajar la fila",
+      "moveDownHint": "Pasa esta fila después de la siguiente: es el orden que leen los scripts",
+      "copy": "Copiar",
+      "copyHint": "Conserva esta fila para pegarla aquí o en otra tabla",
+      "paste": "Pegar",
+      "pasteHint": "Añade al final la fila copiada, con los valores que puede recibir esta tabla",
+      "remove": "Eliminar",
+      "removeHint": "Retira esta fila de la tabla"
+    },
+    "table": {
+      "empty": "Esta tabla todavía no tiene filas.",
+      "noMatch": "Ninguna fila coincide con esta búsqueda.",
+      "nameHint": "La clave de cada fila, única: es por ella como un script encuentra una fila"
+    },
+    "types": {
+      "text": "Texto",
+      "number": "Número",
+      "boolean": "Sí o no",
+      "color": "Color",
+      "asset": "Archivo del proyecto"
+    },
+    "typeHints": {
+      "text": "Palabras, de la longitud que se quiera: un nombre, una descripción",
+      "number": "Una cantidad, con o sin decimales: un precio, puntos de vida",
+      "boolean": "Una casilla que el script lee como true o false: apilable, jefe…",
+      "color": "Un color, que el script lee escrito #rrggbb",
+      "asset": "La ruta de un archivo del proyecto: una imagen, un modelo, un sonido…"
+    },
+    "row": {
+      "title": "Fila",
+      "description": "La fila elegida en la tabla, tal como la leen los scripts.",
+      "nameHint": "La clave de esta fila, única en la tabla: un script la encuentra con row(este nombre). Un nombre ya ocupado se rechaza",
+      "valueHint": "Lo que esta fila contiene en esta columna; el botón al final de la línea restablece el valor predeterminado de la columna",
+      "assetValueHint": "El archivo que esta fila contiene en esta columna: elígelo en la lista, navega por el proyecto o suéltalo aquí. El botón al final de la línea quita el archivo",
+      "none": "Esta tabla todavía no tiene filas."
+    },
+    "columns": {
+      "title": "Columnas",
+      "description": "Lo que contiene cada fila. La primera columna, Name, siempre está: contiene las claves de las filas.",
+      "add": "Añadir una columna",
+      "addHint": "Añade una columna del tipo elegido: cada fila recibe su valor predeterminado",
+      "empty": "Esta tabla solo tiene su columna Name. Añade una con +.",
+      "name": "Nombre",
+      "nameHint": "La palabra con la que un script lee esta columna; las filas conservan sus valores cuando cambia, pero un script que lee la palabra antigua ya no encuentra nada",
+      "remove": "Retirar la columna",
+      "removeHint": "Retira esta columna y su valor de cada fila",
+      "type": "Tipo",
+      "typeHint": "Lo que contiene la columna; al cambiar, las filas conservan lo que se convierte y reciben el valor predeterminado para el resto.",
+      "default": "Predeterminado",
+      "defaultHint": "El valor con el que empieza una fila nueva, y el que devuelve el botón del final de la línea; cambiarlo no toca las filas que ya están",
+      "accepts": "Archivos aceptados",
+      "acceptsChoose": "Elegir los tipos de archivo",
+      "acceptsHint": "Abre la lista de los tipos de archivo que puede recibir esta columna",
+      "acceptsRowHint": "Marcada, esta columna recibe los archivos de este tipo; sin nada marcado, los recibe todos. Una fila que contiene un archivo de un tipo sin marcar vuelve al valor predeterminado",
+      "acceptsAny": "Todos los archivos",
+      "stems": {
+        "text": "Texto",
+        "number": "Número",
+        "boolean": "Booleano",
+        "color": "Color",
+        "asset": "Archivo"
+      }
+    },
+    "asset": {
+      "none": "Ningún archivo",
+      "missing": "Archivo no encontrado",
+      "browse": "Examinar",
+      "browseHint": "Abre la ventana que muestra los archivos del proyecto que recibe esta columna",
+      "clear": "Quitar el archivo"
+    }
+  }
+}

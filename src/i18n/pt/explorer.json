@@ -1,0 +1,33 @@
+{
+  "explorer": {
+    "rename": "Renomear",
+    "trash": "Mover para a lixeira",
+    "noProject": "Nenhum projeto aberto. Crie um ou abra um para ver seus documentos.",
+    "empty": "Esta pasta de projeto não pôde ser lida.",
+    "open": "Aberto",
+    "renameHint": "Muda o nome, na tela e no disco — é o mesmo",
+    "newFolder": "Nova pasta",
+    "newFolderHint": "Cria uma pasta vazia dentro da pasta exibida",
+    "newFolderName": "pasta",
+    "duplicate": "Duplicar",
+    "duplicateHint": "Coloca uma cópia ao lado do original, com um nome livre",
+    "trashConfirm": "Mover para a lixeira",
+    "noMatch": "Nenhum arquivo deste projeto tem esse nome.",
+    "emptyFolder": "Esta pasta não contém nada.",
+    "crumbs": "Pasta exibida",
+    "projectFolder": "Projeto",
+    "crumbHint": "Sobe de volta até esta pasta",
+    "back": "Anterior",
+    "backHint": "Volta à pasta exibida logo antes",
+    "forward": "Próximo",
+    "forwardHint": "Retorna à pasta que o botão Anterior deixou",
+    "up": "Pasta pai",
+    "upHint": "Sobe um nível no projeto",
+    "fileInfo": "Informações do arquivo",
+    "fileInfoHint": "Abre uma janela que diz tudo o que o estúdio sabe sobre esta entrada",
+    "sort": {
+      "name": "Nome: de A a Z",
+      "nameDesc": "Nome: de Z a A"
+    }
+  }
+}

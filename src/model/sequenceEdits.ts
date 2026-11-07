@@ -1,0 +1,552 @@
+import { sameOrder } from '@shared/collections'
+import { frameDuration, type Us } from '@shared/domain/time'
+import { newKey, settledKeys } from '@/runtime/sequenceCurve'
+import type { Actor } from './level'
+import {
+  emptyChannels,
+  TRACK_FACTS,
+  type CameraCut,
+  type Interpolation,
+  type Sequence,
+  type SequenceAnimLane,
+  type SequenceAnimSection,
+  type SequenceAnimTrack,
+  type SequenceAudio,
+  type SequenceBinding,
+  type SequenceEvent,
+  type SequenceKey,
+  type SequenceSub,
+  type SequenceTrack,
+  type TangentMode,
+  type TrackProperty,
+} from './sequence'
+
+/**
+ * The edits of a Level Sequence, as pure functions: each takes the sequence and gives the next
+ * one, or refuses in words an agent can act on. The actions (`features/sequencer/actions.ts`)
+ * and the Sequencer's gestures make every change through these.
+ */
+
+/**
+ * A key of a track at one instant: every channel's key there, as the band shows one diamond — or
+ * one channel's alone, as the Curve Editor draws each channel as its own curve.
+ */
+export type KeyAt = { trackId: string; time: Us; channel?: number }
+
+/** An actor as a binding names it. */
+export type ActorRef = { id: string; name: string }
+
+const withBindings = (sequence: Sequence, bindings: SequenceBinding[]): Sequence => ({
+  ...sequence,
+  bindings,
+})
+
+/** The items without those of these ids: every « remove » of the sequence. */
+function withoutIds<T extends { id: string }>(items: readonly T[], ids: readonly string[]): T[] {
+  const gone = new Set(ids)
+  return items.filter(item => !gone.has(item.id))
+}
+
+/** The item put in the list, or the one of its id replaced, the list kept in order of `at`. */
+function placedById<T extends { id: string }>(
+  items: readonly T[],
+  item: T,
+  at: (one: T) => Us,
+): T[] {
+  return [...items.filter(one => one.id !== item.id), item].sort(
+    (one, other) => at(one) - at(other),
+  )
+}
+
+const startOf = (clip: { start: Us }) => clip.start
+
+/** A clip held to the clock: never before zero, never into its file before it begins, never empty. */
+function heldClip<T extends { start: Us; offset: Us; duration: Us }>(
+  sequence: Sequence,
+  clip: T,
+): T {
+  return {
+    ...clip,
+    start: Math.max(0, clip.start),
+    offset: Math.max(0, clip.offset),
+    duration: Math.max(frameDuration(sequence.fps), clip.duration),
+  }
+}
+
+const bindingOfActor = (sequence: Sequence, actorId: string): SequenceBinding | undefined =>
+  sequence.bindings.find(binding => binding.actorId === actorId)
+
+/**
+ * The actor's binding changed — made first when the actor has none, its id drawn before `change`
+ * runs: the ids a new binding is given come in the order the tests pin.
+ */
+function withBindingOf(
+  sequence: Sequence,
+  actor: ActorRef,
+  newId: () => string,
+  change: (binding: SequenceBinding) => SequenceBinding,
+): Sequence {
+  const bound = bindingOfActor(sequence, actor.id)
+  if (bound)
+    return withBindings(
+      sequence,
+      sequence.bindings.map(binding => (binding === bound ? change(binding) : binding)),
+    )
+  const made = change({ id: newId(), actorId: actor.id, name: actor.name, tracks: [] })
+  return withBindings(sequence, [...sequence.bindings, made])
+}
+
+export function trackById(
+  sequence: Sequence,
+  trackId: string,
+): { binding: SequenceBinding; track: SequenceTrack } | null {
+  for (const binding of sequence.bindings)
+    for (const track of binding.tracks) if (track.id === trackId) return { binding, track }
+  return null
+}
+
+/** Each actor bound once, with a transform track, as an actor added is given. */
+export function bindActors(
+  sequence: Sequence,
+  actors: readonly ActorRef[],
+  newId: () => string,
+): Sequence {
+  return actors.reduce(
+    (held, actor) =>
+      bindingOfActor(held, actor.id)
+        ? held
+        : withBindingOf(held, actor, newId, binding => ({
+            ...binding,
+            tracks: [{ id: newId(), property: 'transform', channels: emptyChannels('transform') }],
+          })),
+    sequence,
+  )
+}
+
+export const unbind = (sequence: Sequence, bindingIds: readonly string[]): Sequence =>
+  withBindings(sequence, withoutIds(sequence.bindings, bindingIds))
+
+/** The actor's track of that property, made (and the actor bound) when it has none. */
+export function ensureTrack(
+  sequence: Sequence,
+  actor: ActorRef,
+  property: TrackProperty,
+  newId: () => string,
+): { sequence: Sequence; trackId: string } {
+  const held = bindingOfActor(sequence, actor.id)?.tracks.find(one => one.property === property)
+  if (held) return { sequence, trackId: held.id }
+  const track: SequenceTrack = { id: newId(), property, channels: emptyChannels(property) }
+  return {
+    sequence: withBindingOf(sequence, actor, newId, binding => ({
+      ...binding,
+      tracks: [...binding.tracks, track],
+    })),
+    trackId: track.id,
+  }
+}
+
+export function removeTracks(sequence: Sequence, trackIds: readonly string[]): Sequence {
+  const gone = new Set(trackIds)
+  return withBindings(
+    sequence,
+    sequence.bindings.map(binding => {
+      const kept = { ...binding, tracks: withoutIds(binding.tracks, trackIds) }
+      if (!binding.animation || !gone.has(binding.animation.id)) return kept
+      const { animation: _animation, ...rest } = kept
+      return rest
+    }),
+  )
+}
+
+/** A Skeletal Animation track, the binding that holds it and the lane a section stands in. */
+export type SectionAt = {
+  binding: SequenceBinding
+  track: SequenceAnimTrack
+  lane: SequenceAnimLane
+  section: SequenceAnimSection
+}
+
+export function sectionById(sequence: Sequence, sectionId: string): SectionAt | null {
+  for (const binding of sequence.bindings) {
+    const track = binding.animation
+    if (!track) continue
+    for (const lane of track.lanes)
+      for (const section of lane.sections)
+        if (section.id === sectionId) return { binding, track, lane, section }
+  }
+  return null
+}
+
+function animTrackById(
+  sequence: Sequence,
+  trackId: string,
+): { binding: SequenceBinding; track: SequenceAnimTrack } | null {
+  for (const binding of sequence.bindings)
+    if (binding.animation?.id === trackId) return { binding, track: binding.animation }
+  return null
+}
+
+/** The model's Skeletal Animation track, made with one lane (and the actor bound) when needed. */
+export function ensureAnimTrack(
+  sequence: Sequence,
+  actor: ActorRef,
+  newId: () => string,
+): { sequence: Sequence; trackId: string; laneId: string } {
+  const held = bindingOfActor(sequence, actor.id)?.animation
+  if (held) return { sequence, trackId: held.id, laneId: held.lanes[0]?.id ?? '' }
+  const animation: SequenceAnimTrack = { id: newId(), lanes: [{ id: newId(), sections: [] }] }
+  const laneId = animation.lanes[0]?.id ?? ''
+  return {
+    sequence: withBindingOf(sequence, actor, newId, binding => ({ ...binding, animation })),
+    trackId: animation.id,
+    laneId,
+  }
+}
+
+function mapAnimTrack(
+  sequence: Sequence,
+  trackId: string,
+  change: (track: SequenceAnimTrack) => SequenceAnimTrack,
+): Sequence {
+  if (!animTrackById(sequence, trackId))
+    throw new Error(`No animation track ${trackId} in this sequence`)
+  return withBindings(
+    sequence,
+    sequence.bindings.map(binding =>
+      binding.animation?.id === trackId
+        ? { ...binding, animation: change(binding.animation) }
+        : binding,
+    ),
+  )
+}
+
+/** A section held to the clock as every clip is, its blends inside it. */
+function heldSection(sequence: Sequence, section: SequenceAnimSection): SequenceAnimSection {
+  const held = heldClip(sequence, section)
+  return {
+    ...held,
+    fadeIn: Math.min(Math.max(0, section.fadeIn), held.duration),
+    fadeOut: Math.min(Math.max(0, section.fadeOut), held.duration),
+  }
+}
+
+/** A section put in a lane of the track, or the one of that id replaced — moved there if need be. */
+export function putSection(
+  sequence: Sequence,
+  trackId: string,
+  laneId: string,
+  section: SequenceAnimSection,
+): Sequence {
+  const held = heldSection(sequence, section)
+  return mapAnimTrack(sequence, trackId, track => {
+    if (!track.lanes.some(lane => lane.id === laneId))
+      throw new Error(`No lane ${laneId} on animation track ${trackId}`)
+    return {
+      ...track,
+      lanes: track.lanes.map(lane => ({
+        ...lane,
+        sections:
+          lane.id === laneId
+            ? placedById(lane.sections, held, startOf)
+            : withoutIds(lane.sections, [section.id]),
+      })),
+    }
+  })
+}
+
+export function removeSections(sequence: Sequence, sectionIds: readonly string[]): Sequence {
+  return withBindings(
+    sequence,
+    sequence.bindings.map(binding =>
+      binding.animation
+        ? {
+            ...binding,
+            animation: {
+              ...binding.animation,
+              lanes: binding.animation.lanes.map(lane => ({
+                ...lane,
+                sections: withoutIds(lane.sections, sectionIds),
+              })),
+            },
+          }
+        : binding,
+    ),
+  )
+}
+
+/** ADS's `lanesPlus`: one more lane at the bottom of the track, played with those above. */
+export function addLane(sequence: Sequence, trackId: string, laneId: string): Sequence {
+  return mapAnimTrack(sequence, trackId, track => ({
+    ...track,
+    lanes: [...track.lanes, { id: laneId, sections: [] }],
+  }))
+}
+
+/** ADS's `lanesMinus`: a lane and its sections off the track; the last one is kept. */
+export function removeLane(sequence: Sequence, trackId: string, laneId: string): Sequence {
+  return mapAnimTrack(sequence, trackId, track => {
+    if (!track.lanes.some(lane => lane.id === laneId))
+      throw new Error(`No lane ${laneId} on animation track ${trackId}`)
+    if (track.lanes.length <= 1)
+      throw new Error('A track keeps one lane: remove the track itself (levelSequence.removeTrack)')
+    return { ...track, lanes: track.lanes.filter(lane => lane.id !== laneId) }
+  })
+}
+
+/**
+ * Each track changed; a binding none of whose tracks changed is kept as it was, so what is read
+ * of it once (its keys, on the band) is not read again for an edit elsewhere.
+ */
+function mapTracks(sequence: Sequence, change: (track: SequenceTrack) => SequenceTrack): Sequence {
+  return withBindings(
+    sequence,
+    sequence.bindings.map(binding => {
+      const tracks = binding.tracks.map(change)
+      return sameOrder(tracks, binding.tracks) ? binding : { ...binding, tracks }
+    }),
+  )
+}
+
+const settled = (
+  track: SequenceTrack,
+  keysOf: (keys: readonly SequenceKey[], channel: number) => SequenceKey[],
+): SequenceTrack => ({
+  ...track,
+  channels: track.channels.map((channel, index) => ({
+    keys: settledKeys(keysOf(channel.keys, index)),
+  })),
+})
+
+/**
+ * Keys every channel given a value at `time` — « Add key »: a key already there keeps its
+ * interpolation and tangents and takes the new value. A visibility key always holds.
+ */
+export function setKeys(
+  sequence: Sequence,
+  trackId: string,
+  time: Us,
+  values: readonly (number | undefined)[],
+  interpolation?: Interpolation,
+): Sequence {
+  const found = trackById(sequence, trackId)
+  if (!found) throw new Error(`No track ${trackId} in this sequence`)
+  const facts = TRACK_FACTS[found.track.property]
+  const mode = facts.holds ? 'constant' : (interpolation ?? facts.interpolation)
+  return mapTracks(sequence, track =>
+    track.id !== trackId
+      ? track
+      : settled(track, (keys, index) => {
+          const value = values[index]
+          if (value === undefined || !Number.isFinite(value)) return [...keys]
+          const own = keys.find(key => key.time === time)
+          const key = own
+            ? { ...own, value, ...(interpolation ? { interpolation: mode } : {}) }
+            : newKey(time, value, mode)
+          return [...keys.filter(one => one.time !== time), key]
+        }),
+  )
+}
+
+/** A track's instants picked, each with the channels picked there; null for all of them. */
+type Picked = Map<Us, Set<number> | null>
+
+const refsByTrack = (refs: readonly KeyAt[]): Map<string, Picked> => {
+  const map = new Map<string, Picked>()
+  for (const { trackId, time, channel } of refs) {
+    const times: Picked = map.get(trackId) ?? new Map()
+    const channels = times.get(time)
+    const all = channel === undefined || channels === null
+    times.set(time, all ? null : (channels ?? new Set<number>()).add(channel))
+    map.set(trackId, times)
+  }
+  return map
+}
+
+const picks = (times: Picked, key: SequenceKey, channel: number): boolean => {
+  const channels = times.get(key.time)
+  return channels === null || (channels?.has(channel) ?? false)
+}
+
+export function removeKeys(sequence: Sequence, refs: readonly KeyAt[]): Sequence {
+  const picked = refsByTrack(refs)
+  return mapTracks(sequence, track => {
+    const times = picked.get(track.id)
+    if (!times) return track
+    return settled(track, (keys, channel) => keys.filter(key => !picks(times, key, channel)))
+  })
+}
+
+/** The keys moved by `delta`, never before zero; a moved key lands over one standing there. */
+export function moveKeys(sequence: Sequence, refs: readonly KeyAt[], delta: Us): Sequence {
+  if (delta === 0) return sequence
+  const picked = refsByTrack(refs)
+  return mapTracks(sequence, track => {
+    const times = picked.get(track.id)
+    if (!times) return track
+    return settled(track, (keys, channel) => [
+      ...keys.filter(key => !picks(times, key, channel)),
+      ...keys
+        .filter(key => picks(times, key, channel))
+        .map(key => ({ ...key, time: Math.max(0, key.time + delta) })),
+    ])
+  })
+}
+
+export type KeyChange = {
+  interpolation?: Interpolation
+  tangentMode?: TangentMode
+  /** Slopes, value per second. Setting one makes an auto key a user key. */
+  arrive?: number
+  leave?: number
+  value?: number
+  /** Only that channel of the track (0 = x of a location, r of a colour); absent, all of them. */
+  channel?: number
+}
+
+/** The keys' interpolation, tangents or value — its key properties, one step. */
+export function editKeys(sequence: Sequence, refs: readonly KeyAt[], change: KeyChange): Sequence {
+  const picked = refsByTrack(refs)
+  return mapTracks(sequence, track => {
+    const times = picked.get(track.id)
+    if (!times) return track
+    const holds = TRACK_FACTS[track.property].holds === true
+    return settled(track, (keys, index) =>
+      keys.map(key => {
+        if (!picks(times, key, index) || (change.channel !== undefined && change.channel !== index))
+          return key
+        const slopes = change.arrive !== undefined || change.leave !== undefined
+        const tangentMode =
+          change.tangentMode ?? (slopes && key.tangentMode === 'auto' ? 'user' : key.tangentMode)
+        // A user key has ONE slope: whichever side is given sets both.
+        const one = change.arrive ?? change.leave ?? key.leave
+        return {
+          ...key,
+          value: change.value ?? key.value,
+          interpolation: holds ? 'constant' : (change.interpolation ?? key.interpolation),
+          tangentMode,
+          arrive: tangentMode === 'user' ? one : (change.arrive ?? key.arrive),
+          leave: tangentMode === 'user' ? one : (change.leave ?? key.leave),
+        }
+      }),
+    )
+  })
+}
+
+/** Every instant the tracks key any channel at, once each, in order. */
+export function keyTimesOf(tracks: Iterable<SequenceTrack>): Us[] {
+  const times = new Set<Us>()
+  for (const track of tracks)
+    for (const channel of track.channels) for (const key of channel.keys) times.add(key.time)
+  return [...times].sort((one, other) => one - other)
+}
+
+/** Every key instant of the sequence's tracks, once each, in order: where `,` and `.` stop. */
+export const keyTimes = (sequence: Sequence): Us[] =>
+  keyTimesOf(sequence.bindings.flatMap(binding => binding.tracks))
+
+const sortedCuts = (cuts: readonly CameraCut[]) => [...cuts].sort((a, b) => a.start - b.start)
+
+/**
+ * A camera on air from `start` — « add camera cut »: to the next cut, or to the end of
+ * the playback range when none follows, and the cut it falls in ends where it starts.
+ */
+export function addCut(
+  sequence: Sequence,
+  cut: Omit<CameraCut, 'duration'> & { duration?: Us },
+): Sequence {
+  const frame = frameDuration(sequence.fps)
+  const next = sortedCuts(sequence.cuts).find(other => other.start > cut.start)
+  const room = (next?.start ?? Math.max(sequence.end, cut.start + frame)) - cut.start
+  const duration = Math.max(frame, Math.min(cut.duration ?? room, room))
+  const cuts = sequence.cuts.flatMap((other): CameraCut[] => {
+    if (other.start === cut.start) return []
+    const end = other.start + other.duration
+    if (other.start < cut.start && end > cut.start)
+      return [{ ...other, duration: cut.start - other.start }]
+    return [other]
+  })
+  return { ...sequence, cuts: [...cuts, { ...cut, duration }] }
+}
+
+/** A cut moved, trimmed or given another camera, held between its neighbours. */
+export function editCut(
+  sequence: Sequence,
+  cutId: string,
+  change: Partial<Omit<CameraCut, 'id'>>,
+): Sequence {
+  const ordered = sortedCuts(sequence.cuts)
+  const at = ordered.findIndex(cut => cut.id === cutId)
+  const cut = ordered[at]
+  if (!cut) throw new Error(`No camera cut ${cutId} in this sequence`)
+  const frame = frameDuration(sequence.fps)
+  const floor = ordered[at - 1]
+    ? (ordered[at - 1]?.start ?? 0) + (ordered[at - 1]?.duration ?? 0)
+    : 0
+  const ceiling = ordered[at + 1]?.start ?? Number.POSITIVE_INFINITY
+  const start = Math.min(Math.max(change.start ?? cut.start, floor), ceiling - frame)
+  const duration = Math.max(frame, Math.min(change.duration ?? cut.duration, ceiling - start))
+  const next: CameraCut = { ...cut, cameraId: change.cameraId ?? cut.cameraId, start, duration }
+  return { ...sequence, cuts: sequence.cuts.map(one => (one.id === cutId ? next : one)) }
+}
+
+export const removeCuts = (sequence: Sequence, cutIds: readonly string[]): Sequence => ({
+  ...sequence,
+  cuts: withoutIds(sequence.cuts, cutIds),
+})
+
+export const putEvent = (sequence: Sequence, event: SequenceEvent): Sequence => ({
+  ...sequence,
+  events: placedById(sequence.events, event, one => one.at),
+})
+
+export const removeEvents = (sequence: Sequence, eventIds: readonly string[]): Sequence => ({
+  ...sequence,
+  events: withoutIds(sequence.events, eventIds),
+})
+
+/** A sound put on the clock, or the one of that id replaced. */
+export const putAudio = (sequence: Sequence, sound: SequenceAudio): Sequence => ({
+  ...sequence,
+  audio: placedById(sequence.audio, heldClip(sequence, sound), startOf),
+})
+
+export const removeAudio = (sequence: Sequence, audioIds: readonly string[]): Sequence => ({
+  ...sequence,
+  audio: withoutIds(sequence.audio, audioIds),
+})
+
+/** A sub-sequence put on the clock, or the one of that id replaced. */
+export const putSub = (sequence: Sequence, sub: SequenceSub): Sequence => ({
+  ...sequence,
+  subs: placedById(sequence.subs, heldClip(sequence, sub), startOf),
+})
+
+export const removeSubs = (sequence: Sequence, subIds: readonly string[]): Sequence => ({
+  ...sequence,
+  subs: withoutIds(sequence.subs, subIds),
+})
+
+/** « Convert to Spawnable »: each actor's binding carries the actor from now on. */
+export function spawnActors(sequence: Sequence, actors: readonly Actor[]): Sequence {
+  const byId = new Map(actors.map(actor => [actor.id, actor]))
+  return {
+    ...sequence,
+    bindings: sequence.bindings.map(binding => {
+      const actor = byId.get(binding.actorId)
+      return actor ? { ...binding, name: actor.name, spawn: actor } : binding
+    }),
+  }
+}
+
+/** « Convert to Possessable »: the bindings name actors of the scene again. */
+export function possessActors(sequence: Sequence, actorIds: readonly string[]): Sequence {
+  const back = new Set(actorIds)
+  return {
+    ...sequence,
+    bindings: sequence.bindings.map(binding => {
+      if (!back.has(binding.actorId) || !binding.spawn) return binding
+      const { spawn: _spawn, ...possessed } = binding
+      return possessed
+    }),
+  }
+}

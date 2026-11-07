@@ -1,0 +1,339 @@
+import { mdiCubeOutline, mdiFileTreeOutline } from '@mdi/js'
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { commandFor } from '@shared/domain/command'
+import { signatureOf } from '@shared/domain/shortcut'
+import { CollectionBar } from '@/components/CollectionBar/CollectionBar'
+import { ContextMenu } from '@/components/ContextMenu'
+import { EmptyState } from '@/components/EmptyState'
+import { renderMenuRows } from '@/components/menuRows'
+import { Row } from '@/components/Row'
+import { Tree, type TreeNode } from '@/components/Tree'
+import { VisibilityToggle } from '@/components/VisibilityToggle'
+import { act, actionNamed } from '@/core/actions/registry'
+import { LIST_ONLY, type CollectionState } from '@/helpers/collectionState'
+import { IS_MAC } from '@/helpers/platform'
+import { foldTreeBranch } from '@/helpers/treeExpansion'
+import { isTyping } from '@/helpers/typing'
+import { useLatest } from '@/hooks/useLatest'
+import { usePointerMenu } from '@/hooks/usePointerMenu'
+import { actorById, isWithin } from '@/model/hierarchy'
+import type { Actor } from '@/model/level'
+import { samePosesAside } from '@/model/sameButPose'
+import { currentOverrides } from '@/stores/bindings'
+import { useLevelStore } from '@/stores/level'
+import { useTreeFolds } from '@/stores/treeFolds'
+import { useEditorStore } from '@/stores/editor'
+import { useActorClipboard } from '@/features/level/clipboardActions'
+import { ROW_QUIET } from '@/components/styles'
+import { cn } from '@/helpers/cn'
+import { outlinerMenuRows } from './outlinerMenu'
+import { useOutlinerJump, useSearchHighlight } from './outlinerFind'
+import { keeps, narrows, useOutlinerView } from './outlinerView'
+import { OutlinerFilterMenu } from './OutlinerViewMenus'
+import { movementLocked } from '@/model/axisLocks'
+import { closeRename, openRename, useOutlinerRename } from './outlinerRename'
+import { OutlinerRow } from './OutlinerRow'
+
+/** The synthetic root. It is not an actor: it has no transform, no visibility and no delete. */
+const LEVEL_ROOT = 'level-root'
+const LEVEL_ORDER = 'levelOrder'
+const NO_ACTORS: readonly Actor[] = []
+const NO_IDS: readonly string[] = []
+
+type OutlinerItem = TreeNode & { actor: Actor | null }
+
+/** The level's actors as a tree — AI Desktop Studio's `Scene` and `SceneTree`. */
+export function Outliner() {
+  const { t } = useTranslation()
+  const open = useLevelStore(state => state.level !== null)
+
+  if (!open) return <EmptyState icon={mdiFileTreeOutline} message={t('outliner.noLevel')} />
+  return <OutlinerTree />
+}
+
+function OutlinerTree() {
+  const { t, i18n } = useTranslation()
+  const language = i18n.language
+  const actors = useActorsPosesAside()
+  const selection = useLevelStore(state => state.selection)
+  const renaming = useOutlinerRename(state => state.renaming)
+  // Folding is session state: nobody wants ⌘Z to give them back a collapsed branch.
+  const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set([LEVEL_ROOT]))
+  const [collection, setCollection] = useState<CollectionState>({ ...LIST_ONLY, sort: LEVEL_ORDER })
+  const menu = usePointerMenu()
+  const [menuFor, setMenuFor] = useState<string | null>(null)
+  const view = useOutlinerView()
+  const isolation = useEditorStore(state => state.isolation)
+  const holder = useRef<HTMLDivElement>(null)
+
+  // A group opens the first time it is seen, and can be folded afterwards: made by ⌘G it would
+  // otherwise swallow the very actors just put into it, and the Outliner would look like it had
+  // lost them. Folding it again has to stick, so this happens once per group, not per render.
+  const known = useRef(new Set<string>())
+  useEffect(() => {
+    const fresh = actors.filter(actor => actor.kind === 'group' && !known.current.has(actor.id))
+    if (fresh.length === 0) return
+
+    for (const group of fresh) known.current.add(group.id)
+    setExpandedIds(current => new Set([...current, ...fresh.map(group => group.id)]))
+  }, [actors])
+
+  const items = useMemo<OutlinerItem[]>(
+    () => [
+      { id: LEVEL_ROOT, parentId: null, actor: null },
+      ...actors.map(actor => ({ id: actor.id, parentId: actor.parentId ?? LEVEL_ROOT, actor })),
+    ],
+    [actors],
+  )
+  // Read by the filter alone: « Only Selected » follows the selection, nothing else does.
+  const selectedForFilter = view.selectedOnly ? selection : NO_IDS
+  const shownItems = useMemo(() => {
+    const picked = new Set(selectedForFilter)
+    const kept = narrows(view) ? (actor: Actor) => keeps(view, actor, picked, isolation) : null
+    return filteredItems(items, collection, language, kept)
+  }, [collection, items, language, view, selectedForFilter, isolation])
+  // A place between two rows is a place in the level's order: in a filtered or sorted list the
+  // neighbours on screen are not the actor's neighbours, so only dropping ONTO a row is offered.
+  const inOrder =
+    collection.sort === LEVEL_ORDER && collection.search.trim() === '' && !narrows(view)
+  useSearchHighlight(holder, collection.search.trim(), language)
+  useOutlinerJump(holder, shownItems, expandedIds, setExpandedIds)
+
+  const expandableIds = useMemo(() => {
+    const parents = new Set(shownItems.flatMap(item => (item.parentId ? [item.parentId] : [])))
+    return new Set(shownItems.filter(item => parents.has(item.id)).map(item => item.id))
+  }, [shownItems])
+  const anyExpanded = [...expandableIds].some(id => expandedIds.has(id))
+  const foldOrder = useTreeFolds(state => state.scene)
+  const initialFoldStamp = useRef(foldOrder.stamp)
+  const foldTargets = useLatest({ expandableIds, setExpandedIds })
+  useEffect(() => useTreeFolds.getState().note('scene', anyExpanded), [anyExpanded])
+  useEffect(() => {
+    if (initialFoldStamp.current === foldOrder.stamp) return
+    foldTargets.current.setExpandedIds(
+      foldOrder.wanted ? new Set(foldTargets.current.expandableIds) : new Set(),
+    )
+  }, [foldOrder.stamp, foldOrder.wanted, foldTargets])
+
+  const toggle = useCallback(
+    (id: string) => {
+      setExpandedIds(current => {
+        const next = new Set(current)
+        if (!next.delete(id)) {
+          next.add(id)
+          return next
+        }
+        return foldTreeBranch(items, current, id)
+      })
+    },
+    [items],
+  )
+
+  /**
+   * What the two halves of the drag share: where the batch aims, and opening what it lands in.
+   * ONE action for the whole of it — six actors filed into a group cost one ⌘Z.
+   */
+  const move = (
+    ids: readonly string[],
+    parentId: string | null,
+    run: (batch: readonly string[], wanted: string | null) => void,
+  ): void => {
+    const level = useLevelStore.getState().level
+    const wanted = parentId === LEVEL_ROOT ? null : parentId
+    if (!level) return
+    const allowed = ids.filter(id => wanted === null || !isWithin(level, wanted, id))
+    if (allowed.length === 0) return
+
+    run(allowed, wanted)
+    // Opened, or the actors just moved would vanish into a folded branch.
+    if (wanted) setExpandedIds(current => new Set(current).add(wanted))
+  }
+
+  // F2 renames while the Outliner holds the focus: the name is typed here.
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
+    if (isTyping(event.target)) return
+    const signature = signatureOf(event.nativeEvent, IS_MAC)
+    const anchor = useLevelStore.getState().selection.at(-1)
+    if (commandFor(signature, 'scene', currentOverrides()) !== 'scene.rename' || !anchor) return
+    event.preventDefault()
+    event.stopPropagation()
+    openRename(anchor)
+  }
+
+  const menuActor = menuFor ? (actors.find(actor => actor.id === menuFor) ?? null) : null
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <CollectionBar
+        scId="outliner"
+        state={collection}
+        onChange={setCollection}
+        sorts={[
+          { value: LEVEL_ORDER, label: t('scene.sortByScene') },
+          { value: 'name', label: t('explorer.sort.name') },
+          { value: 'nameDesc', label: t('explorer.sort.nameDesc') },
+        ]}
+        layout="inline"
+        growSearch
+        display={false}
+        leading={<OutlinerFilterMenu />}
+      />
+      <div
+        ref={holder}
+        className="min-h-0 flex-1"
+        onContextMenuCapture={menu.capture}
+        onKeyDown={onKeyDown}
+      >
+        <Tree<OutlinerItem>
+          nodes={shownItems}
+          label={t('panels.outliner')}
+          selectedIds={selection}
+          expandedIds={expandedIds}
+          // The root is a row but not an actor: clicking it selects nothing, and a range that
+          // spans it steps over it.
+          selectable={item => item.actor !== null}
+          // Taking hold of a row already picked takes the whole selection with it.
+          dragMultiple
+          draggable={item => item.actor !== null}
+          insertable={() => inOrder}
+          // Dropped ONTO a row, which hangs the batch from it — the root standing for the level,
+          // so that is also how an actor comes back out of a group.
+          onDrop={(ids, parentId) =>
+            move(ids, parentId, (batch, wanted) => {
+              const level = useLevelStore.getState().level
+              // A row dropped back where it came from is the commonest gesture of the drag, and it
+              // would leave a dead step in the history.
+              const moving = batch.filter(id => level && actorById(level, id)?.parentId !== wanted)
+              if (moving.length > 0) act('level.reparent', { ids: moving, parentId: wanted }, 'ui')
+            })
+          }
+          // Dropped BETWEEN two rows, which gives the actor a place among its siblings.
+          onInsert={(ids, parentId, index) =>
+            move(ids, parentId, (batch, wanted) =>
+              act('level.reorder', { ids: batch, parentId: wanted, index }, 'ui'),
+            )
+          }
+          onSelect={(ids, mode) => act('level.select', { ids, mode }, 'ui')}
+          onToggle={toggle}
+          // Enter frames the actor, as the viewport's F does: the editor's choice over the
+          // studio's, where Enter only selects.
+          onActivate={item => {
+            if (item.actor) act('viewport.frame', { ids: [item.id] }, 'ui')
+          }}
+          // The root answers nothing: it stands for the level, which has no name and no delete.
+          // The row is already picked here: `Tree` picks on pointer down.
+          onContextMenu={item => {
+            if (!item.actor) return
+            setMenuFor(item.id)
+            menu.open()
+          }}
+          // Pinned to the right edge, outside the indentation, so the eyes read as one column.
+          renderTrailing={({ node: { id, actor } }) =>
+            actor && (
+              <VisibilityToggle
+                visible={actor.visible}
+                label={t('scene.visible')}
+                onToggle={() =>
+                  act('level.updateActor', { id, patch: { visible: !actor.visible } }, 'ui')
+                }
+              />
+            )
+          }
+          renderRow={({ node: item }) =>
+            item.actor ? (
+              <>
+                <OutlinerRow
+                  actor={item.actor}
+                  renameLabel={t('scene.rename')}
+                  renaming={renaming === item.id}
+                  onRename={openRename}
+                  onRenamed={closeRename}
+                />
+                {/* The optional columns, after the name: the eye keeps its pinned slot. */}
+                {view.columns.type && (
+                  <span className={cn(ROW_QUIET, 'text-mini w-20 shrink-0 truncate')}>
+                    {t(`details.kinds.${item.actor.kind}`)}
+                  </span>
+                )}
+                {view.columns.id && (
+                  <span
+                    className={cn(ROW_QUIET, 'text-mini w-24 shrink-0 truncate font-mono')}
+                    title={item.actor.id}
+                  >
+                    {item.actor.id}
+                  </span>
+                )}
+              </>
+            ) : (
+              <Row icon={mdiCubeOutline} title={t('outliner.root')} />
+            )
+          }
+        />
+      </div>
+      {menu.at && menuActor && (
+        <ContextMenu at={menu.at} onClose={menu.close}>
+          {renderMenuRows(
+            outlinerMenuRows({
+              actor: menuActor,
+              canUngroup: selection.some(id => actors.find(one => one.id === id)?.kind === 'group'),
+              canFrame: !actionNamed('viewport.frame')?.unavailable?.(),
+              canPaste: useActorClipboard.getState().clip !== null,
+              hasChildren: actors.some(one => one.parentId && selection.includes(one.parentId)),
+              locked: movementLocked(selection, useLevelStore.getState().lockedAxes),
+              t,
+              onRename: () => openRename(menuActor.id),
+            }),
+            menu.close,
+          )}
+        </ContextMenu>
+      )}
+    </div>
+  )
+}
+
+/**
+ * The level's actors, the same list while only poses change. Nothing the Outliner draws reads a
+ * pose, and a gizmo drag is one edit a frame: each redrew every row on screen (`TreeViewRow` is
+ * ADS's, unmemoized) and laid the tree out again. Kept as `useShallow` keeps its answer.
+ */
+function useActorsPosesAside(): readonly Actor[] {
+  const kept = useRef<readonly Actor[]>(NO_ACTORS)
+  return useLevelStore(state => {
+    const next = state.level?.actors ?? NO_ACTORS
+    if (!samePosesAside(kept.current, next)) kept.current = next
+    return kept.current
+  })
+}
+
+/** AI Desktop Studio's `filteredSceneItems`: a match keeps its ancestors, the sort is by name. */
+function filteredItems(
+  items: readonly OutlinerItem[],
+  collection: CollectionState,
+  language: string,
+  /** The view's filters (`outlinerView.ts`), or `null` while none narrows the tree. */
+  filter: ((actor: Actor) => boolean) | null,
+): OutlinerItem[] {
+  const term = collection.search.trim().toLocaleLowerCase(language)
+  const narrowed = term !== '' || filter !== null
+  if (!narrowed && collection.sort === LEVEL_ORDER) return [...items]
+
+  const kept = new Set<string>([LEVEL_ROOT])
+  const byId = new Map(items.map(item => [item.id, item]))
+  for (const item of items) {
+    const name = item.actor?.name ?? ''
+    if (!item.actor || (term && !name.toLocaleLowerCase(language).includes(term))) continue
+    if (filter && !filter(item.actor)) continue
+    for (let current: OutlinerItem | undefined = item; current;) {
+      kept.add(current.id)
+      current = current.parentId ? byId.get(current.parentId) : undefined
+    }
+  }
+  const shown = items.filter(item => !narrowed || kept.has(item.id))
+  if (collection.sort === LEVEL_ORDER) return shown
+  const direction = collection.sort === 'nameDesc' ? -1 : 1
+  return shown.sort(
+    (one, other) =>
+      direction * (one.actor?.name ?? '').localeCompare(other.actor?.name ?? '', language),
+  )
+}

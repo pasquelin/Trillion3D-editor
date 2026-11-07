@@ -1,0 +1,225 @@
+{
+  "sound": {
+    "actor": {
+      "title": "Âm thanh",
+      "description": "Tệp mà actor này phát ngay tại vị trí nó đứng. Các cài đặt của nó vẫn bị làm mờ cho tới khi chọn một tệp.",
+      "sound": "Tệp",
+      "soundHint": "Tệp âm thanh của dự án mà actor phát; kéo một tệp vào đây từ Trình duyệt nội dung. Không có tệp thì không có gì phát: phần Phát, Khoảng cách và Hiệu ứng vẫn bị làm mờ.",
+      "none": "Không có âm thanh",
+      "missing": "{{name}} (không tìm thấy)",
+      "open": "Mở âm thanh",
+      "openHint": "Mở nó trong trình chỉnh sửa bản thu, để cắt xén, làm mờ dần hoặc chuẩn hóa"
+    },
+    "sections": {
+      "playback": "Phát",
+      "attenuation": "Khoảng cách",
+      "air": "Hấp thụ không khí",
+      "occlusion": "Vật cản",
+      "volume": "Khối âm thanh",
+      "reverb": "Âm vang",
+      "reverbDetail": "Âm vang: cài đặt chi tiết",
+      "zone": "Tường"
+    },
+    "needs": {
+      "file": "Hãy chọn trước một tệp trong “Tệp”, ngay phía trên: không có nó thì không có gì phát.",
+      "coneAngle": "Hãy hạ “Góc hình nón (°)” xuống dưới 180 trước: ở 180, hình nón đã phủ kín mọi hướng.",
+      "cutoffs": "Hãy đổi “Âm cao gần (Hz)” hoặc “Âm cao xa (Hz)” trước: khoảng cách chỉ có ý nghĩa khi hai điểm cắt khác nhau.",
+      "occluded": "Hãy hạ “Âm lượng khi bị che” xuống dưới 1 hoặc “Âm cao (Hz)” xuống dưới 20.000 trước: nếu không, khi bị che, âm thanh không đổi.",
+      "volumeOn": "Hãy bật “Hoạt động” trước, ở đầu “Khối âm thanh”.",
+      "reverbOn": "Hãy bật âm vang trước: “Hoạt động”, trong “Âm vang”.",
+      "reverbVolume": "Hãy nâng “Âm lượng” của âm vang lên trên 0 trước.",
+      "reverbGain": "Hãy nâng “Mức” lên trên 0 trước, trong cài đặt chi tiết của âm vang."
+    },
+    "sectionHints": {
+      "attenuation": "Nơi nó được nghe ở âm lượng tối đa, cách nó suy giảm khi bạn đi xa (suy giảm) và nó đến từ phía nào.",
+      "air": "Ở xa, âm thanh mất các âm cao: hữu ích ngoài trời và trong các không gian rất lớn.",
+      "occlusion": "Âm thanh trở thành gì khi một vật che nó khỏi camera (che khuất).",
+      "reverb": "Âm vang mà camera nghe thấy khi nó đứng trong khối này: kích thước và tính chất của căn phòng.",
+      "reverbDetail": "Độ hạt của âm vang, khi độ dài của nó đã được chọn: hiếm khi cần chỉnh.",
+      "zone": "Các bức tường của khối này làm gì với âm thanh đi xuyên qua chúng: camera ở trong, âm thanh bên ngoài; camera ở ngoài, âm thanh bên trong (vùng môi trường)."
+    },
+    "playback": {
+      "autoActivate": "Khởi động tự động",
+      "loop": "Lặp",
+      "volume": "Khối lượng",
+      "pitch": "Cao độ",
+      "startTime": "Bắt đầu tại (s)",
+      "fadeIn": "Vào dần (s)",
+      "group": "Lớp âm thanh"
+    },
+    "playbackHints": {
+      "autoActivate": "Phát từ đầu trò chơi, và trong khung nhìn với Cửa sổ › Âm thanh thời gian thực. Khi bỏ chọn, nó đợi một script gọi đến: game.sound(“nom de l’acteur”).play()",
+      "loop": "Quay lại đầu khi hết tệp, không ngừng, như một âm thanh môi trường; khi bỏ chọn, nó phát một lần rồi dừng.",
+      "volume": "Nhân âm lượng của tệp: 1 giữ nguyên, 0,5 nhỏ đi một nửa, tối đa to gấp 4 lần.",
+      "pitch": "Làm âm thanh nhanh lên hoặc chậm lại: 2 phát cao hơn một quãng tám và nhanh gấp đôi, 0,5 thấp hơn một quãng tám và chậm gấp đôi.",
+      "startTime": "Số giây của tệp được bỏ qua mỗi lần bắt đầu. Vượt quá độ dài của nó, một âm thanh không lặp sẽ không phát.",
+      "fadeIn": "Số giây mà nó tăng dần từ im lặng lên tới âm lượng của nó khi bắt đầu; 0 thì bắt đầu ngay.",
+      "group": "Nhóm âm lượng chung điều chỉnh nó, trong Cài đặt dự án › Âm thanh: Âm nhạc, Hiệu ứng âm thanh hoặc Giọng nói. Tất cả đều đi qua Master, và chỉ Master điều chỉnh các âm thanh của “Chỉ Master”."
+    },
+    "groups": {
+      "master": "Chỉ Master",
+      "music": "Âm nhạc",
+      "sfx": "Hiệu ứng âm thanh",
+      "voice": "Giọng nói"
+    },
+    "shapes": {
+      "sphere": "Mặt cầu",
+      "capsule": "Viên nang",
+      "box": "Hộp",
+      "cone": "Hình nón"
+    },
+    "curves": {
+      "linear": "Tuyến tính",
+      "logarithmic": "Nhanh rồi chậm",
+      "inverse": "Rất nhanh, đuôi dài",
+      "logReverse": "Chậm, rồi nhanh",
+      "naturalSound": "Tự nhiên"
+    },
+    "falloffModes": {
+      "continues": "Tiếp tục giảm",
+      "silent": "Im lặng",
+      "hold": "Giữ nguyên mức"
+    },
+    "attenuation": {
+      "attenuate": "Giảm khi ra xa",
+      "spatialize": "Âm thanh định vị",
+      "shape": "Hình dạng",
+      "radius": "Bán kính (m)",
+      "halfHeight": "Nửa chiều cao (m)",
+      "extent": "Nửa kích thước (m)",
+      "coneAngle": "Góc hình nón (°)",
+      "coneFalloffAngle": "Góc suy giảm (°)",
+      "coneOffset": "Độ lùi của hình nón (m)",
+      "falloffDistance": "Phạm vi (m)",
+      "curve": "Đường cong suy giảm",
+      "dbAtMax": "Mức cuối (dB)",
+      "falloffMode": "Sau phạm vi",
+      "reverbSend": "Gửi tới âm vang",
+      "airAbsorption": "Hấp thụ không khí",
+      "lpfDistanceMin": "Bắt đầu tại (m)",
+      "lpfDistanceMax": "Đạt đủ tại (m)",
+      "lpfFrequencyAtMin": "Âm cao gần (Hz)",
+      "lpfFrequencyAtMax": "Âm cao xa (Hz)",
+      "occlusion": "Che phủ",
+      "occlusionLowPass": "Âm cao (Hz)",
+      "occlusionVolume": "Âm lượng khi bị che",
+      "occlusionInterpolation": "Chuyển tiếp (s)"
+    },
+    "attenuationHints": {
+      "attenuate": "Giảm âm lượng theo khoảng cách, từ hình dạng đến im lặng (suy giảm). Khi bỏ chọn, nó được nghe ở mọi nơi với cùng một âm lượng, và các cài đặt hình dạng và phạm vi biến mất.",
+      "spatialize": "Đưa âm thanh về phía của nó, bên trái hoặc bên phải camera (định vị). Khi bỏ chọn, nó phát ra như nhau ở cả hai phía.",
+      "shape": "Vùng mà nó nghe ở toàn âm lượng: một mặt cầu, một viên nang đứng, một hộp, hoặc một hình nón hướng về phía trước của actor (-Z). Mỗi hình dạng có các cài đặt riêng.",
+      "radius": "Số mét mà nó nghe ở toàn âm lượng: bán kính của mặt cầu hoặc viên nang, độ dài của hình nón. Hấp thụ không khí được tính từ đó, bất kể hình dạng.",
+      "halfHeight": "Số mét từ tâm viên nang đến mỗi đầu, dọc theo phía trên của actor; không dài hơn bán kính, nó chỉ là một mặt cầu.",
+      "extent": "Nửa mỗi cạnh của hộp nơi nó nghe ở toàn âm lượng, tính bằng mét.",
+      "coneAngle": "Số độ quanh phía trước của actor nơi nó nghe ở toàn âm lượng: 30 là hẹp, 180 phủ kín mọi phía.",
+      "coneFalloffAngle": "Số độ vượt quá góc hình nón mà trên đó nó giảm xuống im lặng; 0 thì cắt đứt ngay.",
+      "coneOffset": "Số mét phía sau actor nơi đầu nhọn của hình nón bắt đầu",
+      "falloffDistance": "Số mét vượt quá hình dạng mà âm lượng giảm xuống im lặng; phần cuối của nó được vẽ bằng màu cam sáng trong khung nhìn khi actor được chọn.",
+      "curve": "Âm lượng giảm thế nào trên phạm vi. “Rất nhanh” (nghịch đảo) giữ một đuôi nhỏ vượt quá phạm vi, trừ với hộp; “Tự nhiên” mất cùng số decibel ở mỗi mét và có cài đặt riêng.",
+      "dbAtMax": "Số decibel nó mất ở cuối phạm vi: -60 gần như câm, 0 không giảm chút nào.",
+      "falloffMode": "Âm thanh làm gì vượt quá phạm vi: nó tiếp tục giảm, im lặng, hoặc giữ mức đã đạt.",
+      "reverbSend": "Nó cũng nghe được qua âm vang của khối âm thanh mà camera đang đứng trong. Khi bỏ chọn, nó vẫn khô, ngay cả trong một căn phòng có tiếng vang.",
+      "airAbsorption": "Cắt âm cao theo khoảng cách, như không khí hấp thụ chúng (bộ lọc thông thấp). Không nghe thấy gì khi cả hai điểm cắt vẫn ở 20.000 Hz: hãy hạ “Âm cao xa”.",
+      "lpfDistanceMin": "Số mét vượt quá bán kính nơi âm cao bắt đầu giảm; gần hơn, chúng giữ ở “Âm cao gần”.",
+      "lpfDistanceMax": "Số mét vượt quá bán kính nơi chúng đạt “Âm cao xa”, và giữ ở đó.",
+      "lpfFrequencyAtMin": "Gần âm thanh, tần số mà trên đó âm cao bị cắt; 20.000 không cắt gì. Hai giá trị khác nhau làm cho các khoảng cách nơi chuyển từ cái này sang cái kia có tác dụng.",
+      "lpfFrequencyAtMax": "Xa âm thanh, tần số mà trên đó âm cao bị cắt: càng thấp, càng bị nghẹt. Hai giá trị khác nhau làm cho các khoảng cách nơi chuyển từ cái này sang cái kia có tác dụng.",
+      "occlusion": "Làm nghẹt và giảm âm thanh khi có một vật được vẽ đứng giữa nó và camera, kiểm tra mười lần mỗi giây. Không nghe thấy gì khi các cài đặt của nó vẫn ở 1 và 20.000 Hz: hãy hạ chúng xuống.",
+      "occlusionLowPass": "Tần số mà trên đó âm cao bị cắt khi một vật che nó: càng thấp, càng bị nghẹt; 20.000 không cắt gì.",
+      "occlusionVolume": "Âm lượng nó giữ lại khi một vật che nó: 1 là giữ nguyên, 0 là câm.",
+      "occlusionInterpolation": "Số giây để đi từ thông thoáng sang bị che, rồi quay lại."
+    },
+    "volume": {
+      "enabled": "Bật",
+      "priority": "Ưu tiên",
+      "extent": "Nửa kích thước (m)"
+    },
+    "volumeHints": {
+      "enabled": "Khi bỏ chọn, khối không còn tác dụng: không âm vang, không tường, và các cài đặt của chúng vẫn bị làm mờ.",
+      "priority": "Khi các khối chồng lên nhau, khối có ưu tiên cao nhất được áp dụng",
+      "extent": "Nửa mỗi cạnh của hộp, tính bằng mét, trước khi áp dụng tỉ lệ của actor."
+    },
+    "reverb": {
+      "apply": "Hoạt động",
+      "volume": "Âm lượng",
+      "fadeTime": "Thời gian chuyển (s)",
+      "decayTime": "Thời lượng (s)",
+      "decayHFRatio": "Thời lượng của âm cao",
+      "density": "Mật độ",
+      "diffusion": "Khuếch tán",
+      "gain": "Mức",
+      "lateDelay": "Độ trễ (s)"
+    },
+    "reverbHints": {
+      "apply": "Camera trong khối này nghe các âm có “Gửi tới âm vang” được chọn vang trong phòng. Khi bỏ chọn, các cài đặt của nó biến mất, phần cài đặt chi tiết bị làm mờ; các bức tường vẫn còn.",
+      "volume": "Âm vang mạnh đến đâu, từ 0 (không có) đến 1; nhân với Mức của cài đặt chi tiết.",
+      "fadeTime": "Số giây để âm vang xuất hiện hoặc mất đi khi camera vào hoặc ra",
+      "decayTime": "Số giây âm vang mất để giảm 60 dB (decay): 0,5 cho một căn phòng nhỏ, 4 cho một nhà thờ; vượt quá 8, phần cuối của nó bị cắt.",
+      "decayHFRatio": "Âm cao kéo dài bao lâu so với âm trầm (HF ratio): dưới 1 là một căn phòng êm, trên 1 là một căn phòng cứng.",
+      "density": "Độ dày của âm vang: thấp thì các tiếng vang tách rời nhau.",
+      "diffusion": "Độ mượt của âm vang: thấp thì nó lạo xạo.",
+      "gain": "Mức của căn phòng (gain), nhân với Âm lượng: cả hai cùng làm giảm một thứ.",
+      "lateDelay": "Số giây trước khi âm vang bắt đầu, từ 0 đến 0,1: càng dài, căn phòng càng có vẻ lớn."
+    },
+    "zone": {
+      "exteriorVolume": "Âm lượng bên ngoài",
+      "exteriorTime": "Thời lượng bên ngoài (s)",
+      "exteriorLPF": "Âm cao bên ngoài (Hz)",
+      "exteriorLPFTime": "Thời lượng âm cao bên ngoài (s)",
+      "interiorVolume": "Âm lượng bên trong",
+      "interiorTime": "Thời lượng bên trong (s)",
+      "interiorLPF": "Âm cao bên trong (Hz)",
+      "interiorLPFTime": "Thời lượng âm cao bên trong (s)"
+    },
+    "zoneHints": {
+      "exteriorVolume": "Camera trong khối này: âm lượng của các âm thanh bên ngoài, từ 0 (câm) đến 1 (giữ nguyên).",
+      "exteriorTime": "Số giây để đạt tới âm lượng này khi camera đi vào; khi ra ngoài, mọi thứ quay lại ngay.",
+      "exteriorLPF": "Camera trong khối này: tần số mà trên đó các âm thanh bên ngoài mất âm cao, như qua một bức tường; 20.000 không cắt gì.",
+      "exteriorLPFTime": "Số giây để đạt tới điểm cắt này khi camera đi vào; khi ra ngoài, mọi thứ quay lại ngay.",
+      "interiorVolume": "Camera ở ngoài khối này: âm lượng của các âm thanh bên trong, từ 0 (câm) đến 1 (giữ nguyên).",
+      "interiorTime": "Số giây để đạt tới âm lượng này khi camera đi ra; khi đi vào, mọi thứ quay lại ngay.",
+      "interiorLPF": "Camera ở ngoài khối này: tần số mà trên đó các âm thanh bên trong mất âm cao, như qua một bức tường; 20.000 không cắt gì.",
+      "interiorLPFTime": "Số giây để đạt tới điểm cắt này khi camera đi ra; khi đi vào, mọi thứ quay lại ngay."
+    },
+    "rules": {
+      "preventNew": "Từ chối cái mới",
+      "stopOldest": "Dừng cái cũ nhất",
+      "stopFarthestThenPreventNew": "Dừng cái xa nhất, nếu không thì từ chối cái mới",
+      "stopFarthestThenOldest": "Dừng cái xa nhất, nếu không thì cái cũ nhất",
+      "stopQuietest": "Dừng cái yếu nhất"
+    },
+    "settings": {
+      "ruleHelp": "Âm thanh nào nhường chỗ khi nhóm đã phát đủ số lượng cho phép: khi ngang khoảng cách, thì cái cũ nhất",
+      "master": {
+        "volume": "Âm lượng Master",
+        "volumeHelp": "Nhân âm lượng của mọi âm thanh trong trò chơi, từ 0 đến 1, trong khung nhìn, trong chế độ Chạy và trong trò chơi đã xuất; một script có thể đổi nó trong một lúc (game.audio.setVolume)",
+        "maxCount": "Âm thanh đồng thời",
+        "maxCountHelp": "Số âm thanh tối đa mà cả trò chơi phát cùng lúc; mặc định 32",
+        "rule": "Khi vượt quá"
+      },
+      "music": {
+        "volume": "Âm lượng Âm nhạc",
+        "volumeHelp": "Nhân âm lượng của các âm thanh thuộc lớp Âm nhạc, từ 0 đến 1, trong khung nhìn, trong chế độ Chạy và trong trò chơi đã xuất; một script có thể đổi nó trong một lúc (game.audio.setVolume)",
+        "maxCount": "Âm thanh đồng thời của Âm nhạc",
+        "maxCountHelp": "Số âm thanh thuộc lớp Âm nhạc phát cùng lúc tối đa; mặc định không giới hạn",
+        "rule": "Khi vượt quá, với Âm nhạc"
+      },
+      "sfx": {
+        "volume": "Âm lượng Hiệu ứng âm thanh",
+        "volumeHelp": "Nhân âm lượng của các âm thanh thuộc lớp Hiệu ứng âm thanh, từ 0 đến 1, trong khung nhìn, trong chế độ Chạy và trong trò chơi đã xuất; một script có thể đổi nó trong một lúc (game.audio.setVolume)",
+        "maxCount": "Âm thanh đồng thời của Hiệu ứng âm thanh",
+        "maxCountHelp": "Số âm thanh thuộc lớp Hiệu ứng âm thanh phát cùng lúc tối đa; mặc định không giới hạn",
+        "rule": "Khi vượt quá, với Hiệu ứng âm thanh"
+      },
+      "voice": {
+        "volume": "Âm lượng Giọng nói",
+        "volumeHelp": "Nhân âm lượng của các âm thanh thuộc lớp Giọng nói, từ 0 đến 1, trong khung nhìn, trong chế độ Chạy và trong trò chơi đã xuất; một script có thể đổi nó trong một lúc (game.audio.setVolume)",
+        "maxCount": "Âm thanh đồng thời của Giọng nói",
+        "maxCountHelp": "Số âm thanh thuộc lớp Giọng nói phát cùng lúc tối đa; mặc định không giới hạn",
+        "rule": "Khi vượt quá, với Giọng nói"
+      },
+      "noLimit": "Không giới hạn"
+    }
+  }
+}

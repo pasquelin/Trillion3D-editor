@@ -1,0 +1,63 @@
+import { z } from 'zod'
+import { isPersonSource, type ActionSource } from '@/core/actions/registry'
+import { savesBeside } from '@/features/audio/saveAudio'
+import { askCloseChoice } from '@/features/shell/dialogStore'
+import {
+  saveDocuments,
+  unsavedDocuments,
+  unsavedList,
+} from '@/features/shell/Document/unsavedDocuments'
+import { i18n } from '@/i18n/i18n'
+
+/** What an export does with documents that hold unsaved work, said by its caller. */
+export const UnsavedAnswer = z.object({
+  saveFirst: z
+    .boolean()
+    .default(false)
+    .describe('Save every document holding unsaved work first, as ⌘S does, then export'),
+  ignoreUnsaved: z
+    .boolean()
+    .default(false)
+    .describe('Export the files as they are saved, leaving unsaved work out (and unsaved)'),
+})
+export type UnsavedAnswer = z.infer<typeof UnsavedAnswer>
+
+/**
+ * An export reads the files, where play mode sees the documents as they are held: unsaved edits
+ * are settled before it packages. A person is asked — Save all, Export without saving, Cancel —;
+ * an agent is refused with the list, unless it said what to do. Answers whether the export goes on.
+ */
+export async function settleUnsavedBeforeExport(
+  source: ActionSource,
+  { saveFirst, ignoreUnsaved }: UnsavedAnswer,
+): Promise<boolean> {
+  const unsaved = unsavedDocuments()
+  if (unsaved.length === 0 || ignoreUnsaved) return true
+  // Saved as a new WAV beside them (`saveAudio`): the game keeps playing the file it names.
+  const beside = unsaved.filter(document => document.kind === 'audio' && savesBeside(document.path))
+  let save = saveFirst
+  if (!save) {
+    if (!isPersonSource(source))
+      throw new Error(
+        `Not exported: the export reads the saved files, and ${unsaved.length} document(s) hold unsaved work: ${unsavedList(unsaved)}. Pass saveFirst: true to save them first (what ⌘S writes), or ignoreUnsaved: true to export the files as they are saved.${beside.length ? ` ${unsavedList(beside)}: a compressed sound cannot be written back, its edits are saved as a new .wav beside it and the exported game still plays the original.` : ''}`,
+      )
+    const body = i18n.t('export.unsaved.body', { files: unsavedList(unsaved) })
+    const note = beside.length
+      ? i18n.t('export.unsaved.compressed', { files: unsavedList(beside) })
+      : ''
+    const choice = await askCloseChoice(
+      i18n.t('export.unsaved.title'),
+      note ? `${body} ${note}` : body,
+      { save: i18n.t('export.unsaved.saveAll'), discard: i18n.t('export.unsaved.exportAnyway') },
+    )
+    if (choice === 'cancel') return false
+    save = choice === 'save'
+  }
+  if (!save) return true
+  const failed = await saveDocuments(unsaved, source)
+  if (failed.length)
+    throw new Error(
+      `Not exported: ${unsavedList(failed)} could not be saved (the Output Log says why)`,
+    )
+  return true
+}

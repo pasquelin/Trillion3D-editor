@@ -1,0 +1,271 @@
+{
+  "particles": {
+    "document": {
+      "hint": "Một hệ thống hạt: các bộ phát, mỗi bộ là một chồng mô-đun, và các tham số mà trò chơi thiết lập. Một actor “Hiệu ứng hạt” sẽ phát nó.",
+      "views": "Các chế độ xem của hệ thống hạt",
+      "view": {
+        "system": "Hệ thống",
+        "json": "JSON"
+      },
+      "viewHint": {
+        "system": "Xem trước trực tiếp, các bộ phát, tham số người dùng và chồng của bộ phát đã chọn",
+        "json": "Tệp như đã được ghi, để chỉnh sửa như văn bản"
+      },
+      "loading": "Đang đọc hệ thống hạt…",
+      "loadFailed": "Không thể đọc hệ thống hạt này.",
+      "invalid": "Văn bản này không phải là một hệ thống hạt hợp lệ: nó chưa được tính đến.",
+      "writeFailed": "Không thể lưu hệ thống hạt.",
+      "jsonLabel": "Văn bản của hệ thống hạt"
+    },
+    "preview": {
+      "label": "Xem trước hệ thống hạt",
+      "tools": "Công cụ xem trước",
+      "restart": "Chạy lại",
+      "restartHint": "Xóa các hạt và chạy lại mỗi vòng lặp từ đầu, như lần phát đầu tiên",
+      "activate": "Bật",
+      "activateHint": "Cho các bộ phát sinh hạt trở lại",
+      "deactivate": "Tắt",
+      "deactivateHint": "Dừng sinh hạt; các hạt đã sinh ra vẫn sống hết thời gian của mình",
+      "burst": "Loạt phát",
+      "burstHint": "Sinh ngay 50 hạt trong mỗi bộ phát, thêm vào luồng liên tục của nó.",
+      "readout": "≈ {{alive}} hạt · {{pools}} vùng đệm",
+      "starting": "Đang khởi động xem trước…",
+      "unsupported": "Trình duyệt này không hỗ trợ WebGPU: không thể khởi động xem trước.",
+      "failed": "Không thể khởi động xem trước (Nhật ký đầu ra cho biết lý do)."
+    },
+    "timeline": {
+      "label": "Vòng lặp của bộ phát",
+      "loop": "Vòng lặp {{loop}}",
+      "done": "Hoàn thành",
+      "burst": "Loạt phát {{amount}} lúc {{time}} s"
+    },
+    "emitters": {
+      "title": "Bộ phát",
+      "description": "Mỗi bộ phát sinh hạt của riêng nó; chọn một bộ phát để chỉnh bên dưới.",
+      "add": "Thêm một bộ phát",
+      "addHint": "Thêm một bộ phát đơn giản, sẵn sàng chạy: một luồng liên tục, một hình nón hướng lên, một mờ dần và kết xuất dạng đĩa.",
+      "duplicate": "Nhân bản bộ phát",
+      "duplicateHint": "Thêm một bản sao của bộ phát đã chọn, ngay sau bộ phát đó",
+      "remove": "Gỡ bộ phát",
+      "removeHint": "Gỡ bộ phát đã chọn và tất cả mô-đun của nó khỏi hệ thống",
+      "toggle": "Bật hoặc tắt {{name}}",
+      "toggleHint": "Một bộ phát đang tắt không sinh hạt và không tốn gì, nhưng vẫn giữ nguyên cài đặt",
+      "empty": "Chưa có bộ phát nào: thêm một bộ phát bằng nút +."
+    },
+    "emitter": {
+      "title": "Bộ phát đã chọn",
+      "description": "Tên của nó, và công tắc để tắt nó mà không mất các cài đặt.",
+      "name": "Tên",
+      "nameHint": "Tên hiển thị trong danh sách, mà các script cũng truyền cho burst để nhắm tới bộ phát này.",
+      "enabled": "Hoạt động",
+      "enabledHint": "Khi tắt, bộ phát không sinh hạt và không tốn gì: các cài đặt của nó bị ẩn đi, không mất.",
+      "advanced": "Cài đặt nâng cao",
+      "advancedHint": "Hiếm khi cần chạm tới: số hạt được giữ, tính ngẫu nhiên của hiệu ứng và thời điểm nó được vẽ.",
+      "determinism": "Phát lại giống hệt",
+      "determinismHint": "Khi bật, hiệu ứng được phát lại y hệt mỗi lần phát, và từ actor này sang actor khác (tính xác định). Khi tắt, mỗi lần phát tự rút riêng: hai ngọn lửa cạnh nhau không còn giống nhau.",
+      "seed": "Seed",
+      "seedHint": "Số mà các phép rút ngẫu nhiên bắt đầu từ đó: đổi nó để có một hiệu ứng khác với cùng cài đặt. Khi không bật phát lại giống hệt, nó chỉ chọn các điểm trong vùng sinh.",
+      "capacity": "Hạt tối đa",
+      "capacityHint": "Số hạt tối đa mà bộ phát giữ sống: vượt quá thì các hạt cũ nhất được thay thế. Tự động: {{capacity}}, theo luồng, thời gian sống và các loạt phát."
+    },
+    "parameters": {
+      "title": "Tham số người dùng",
+      "description": "Các giá trị mà trò chơi thay đổi mà không chạm vào hệ thống: theo actor trong Chi tiết, theo script bằng setParameter. Cài đặt của mô-đun đọc chúng khi đã được liên kết.",
+      "add": "Thêm tham số",
+      "addHint": "Thêm một tham số người dùng; sau đó liên kết nó với một cài đặt mô-đun bằng nút liên kết trên dòng của nó.",
+      "types": {
+        "float": "Số",
+        "vector": "Vectơ",
+        "color": "Màu"
+      },
+      "typeHints": {
+        "float": "Một số: một luồng, một bán kính, một thời gian sống, một tốc độ…",
+        "vector": "Ba số: hướng của một hình nón, một lực. Các dòng ba trục chưa có nút liên kết: liên kết này được đặt qua một hành động của tác nhân AI.",
+        "color": "Một màu: màu của hạt lúc sinh ra hoặc lúc mất đi"
+      },
+      "stems": {
+        "float": "Số",
+        "vector": "Vectơ",
+        "color": "Màu"
+      },
+      "name": "Tên",
+      "nameHint": "Tên mà script truyền cho setParameter và các liên kết hiển thị: chữ cái, chữ số và _, không có khoảng trắng. Được áp dụng khi nhấn Enter hoặc khi rời khỏi ô nhập.",
+      "value": "Giá trị",
+      "valueHint": "Giá trị khi cả actor lẫn script đều không đưa ra giá trị khác.",
+      "remove": "Gỡ tham số",
+      "removeHint": "Gỡ tham số; các cài đặt đang đọc nó sẽ lấy lại giá trị riêng của chúng.",
+      "empty": "Chưa có tham số người dùng nào."
+    },
+    "stages": {
+      "emitterUpdate": "Phát xạ",
+      "particleSpawn": "Sinh hạt",
+      "particleUpdate": "Vòng đời hạt",
+      "render": "Kết xuất"
+    },
+    "stageHints": {
+      "emitterUpdate": "Khi các hạt được sinh ra: vòng lặp của bộ phát, tốc độ sinh của nó, các loạt phát của nó.",
+      "particleSpawn": "Những gì mỗi hạt nhận được khi sinh ra: thời gian sống, kích thước, màu, vị trí, vận tốc ban đầu.",
+      "particleUpdate": "Những gì tác động lên một hạt trong suốt thời gian sống của nó: các lực, sự chuyển dần màu của nó.",
+      "render": "Cách các hạt được vẽ lên màn hình."
+    },
+    "modules": {
+      "emitterState": "Vòng lặp bộ phát",
+      "spawnRate": "Tốc độ sinh",
+      "spawnBurst": "Loạt phát",
+      "initializeParticle": "Cài đặt hạt",
+      "shapeLocation": "Vùng sinh",
+      "addVelocityInCone": "Phóng theo hình nón",
+      "gravityForce": "Trọng lực",
+      "accelerationForce": "Gió hoặc lực đẩy",
+      "colorOverLife": "Chuyển dần màu",
+      "spriteRenderer": "Kết xuất dạng đĩa"
+    },
+    "moduleHints": {
+      "emitterState": "Nhịp của bộ phát (Emitter State): nó lặp không ngừng, một số lần cố định hoặc chỉ một lần. Vòng lặp bao quanh tốc độ sinh và các loạt phát.",
+      "spawnRate": "Sinh hạt liên tục trong mỗi vòng lặp (Spawn Rate): khói, ngọn lửa, mưa.",
+      "spawnBurst": "Sinh cùng lúc một loạt hạt tại một thời điểm trong mỗi vòng lặp (Spawn Burst): vụ nổ, tia chớp sáng, phát bắn.",
+      "initializeParticle": "Những gì mỗi hạt nhận được khi sinh ra (Initialize Particle): thời gian sống, kích thước, màu sắc và độ mờ đục của nó.",
+      "shapeLocation": "Phân bố các điểm sinh trong một hộp hoặc một khối cầu (Shape Location), thay vì một điểm duy nhất. Động cơ chỉ sinh một nhóm hạt tại một chỗ, nên bộ phát được chia cho các điểm lấy ngẫu nhiên trong hình dạng.",
+      "addVelocityInCone": "Cấp cho mỗi hạt vận tốc ban đầu, theo một hướng lấy ngẫu nhiên trong hình nón (Add Velocity in Cone). Không có mô-đun này, các hạt sinh ra sẽ đứng yên.",
+      "gravityForce": "Kéo mọi hạt theo một hướng không đổi, mặc định hướng xuống dưới (Gravity Force). Nhiều lực cộng dồn lên nhau.",
+      "accelerationForce": "Đẩy mọi hạt theo một hướng không đổi (Acceleration Force): một cơn gió, một ngọn lửa bốc lên. Nhiều lực cộng dồn lên nhau.",
+      "colorOverLife": "Chuyển màu và độ mờ đục từ giá trị lúc sinh sang giá trị lúc chết theo đường thẳng (Color over Life). Không có mô-đun này, chúng không thay đổi.",
+      "spriteRenderer": "Vẽ mỗi hạt thành một đĩa quay mặt về camera, mép được làm mềm (Sprite Renderer): động cơ chưa có texture."
+    },
+    "module": {
+      "add": "Thêm một mô-đun",
+      "addHint": "Thêm vào giai đoạn này một mô-đun mà động cơ có thể chạy",
+      "remove": "Gỡ mô-đun",
+      "removeHint": "Gỡ mô-đun này khỏi ngăn xếp của bộ phát",
+      "enabled": "Hoạt động",
+      "enabledHint": "Khi tắt, mô-đun không còn chạy nữa: các cài đặt của nó bị ẩn đi, nhưng không bị mất."
+    },
+    "fields": {
+      "loop": "Lặp lại",
+      "loopCount": "Số lần lặp",
+      "loopDuration": "Thời lượng (s)",
+      "loopDelay": "Độ trễ (s)",
+      "rate": "Hạt/s",
+      "curve": "Tốc độ thay đổi",
+      "curvePoints": "Đường cong tốc độ",
+      "time": "Thời điểm (s)",
+      "count": "Hạt",
+      "lifetime": "Thời gian sống (s)",
+      "lifetimeMin": "Sống tối thiểu (s)",
+      "lifetimeMax": "Sống tối đa (s)",
+      "size": "Bán kính (m)",
+      "color": "Màu",
+      "opacity": "Độ mờ đục",
+      "intensity": "Cường độ",
+      "shape": "Hình dạng",
+      "boxSize": "Kích thước (m)",
+      "sphereRadius": "Bán kính (m)",
+      "points": "Điểm",
+      "direction": "Hướng",
+      "angle": "Góc (°)",
+      "speed": "Tốc độ (m/s)",
+      "speedMin": "Tốc độ tối thiểu (m/s)",
+      "speedMax": "Tốc độ tối đa (m/s)",
+      "gravity": "Lực (m/s²)",
+      "acceleration": "Lực (m/s²)",
+      "gradient": "Dải màu",
+      "endColor": "Màu cuối",
+      "endOpacity": "Độ mờ đục cuối",
+      "blend": "Hòa trộn",
+      "softness": "Độ mềm (m)",
+      "pass": "Lượt kết xuất"
+    },
+    "fieldHints": {
+      "loop": "Điều bộ phát làm khi kết thúc một vòng lặp.",
+      "loopCount": "Số vòng lặp mà bộ phát chạy trước khi dừng.",
+      "loopDuration": "Thời lượng của một vòng lặp: tốc độ sinh được áp dụng trong khoảng thời gian đó, đường cong của nó trải suốt vòng lặp và các loạt phát được đặt bên trong.",
+      "loopDelay": "Khoảng chờ không sinh gì trước mỗi vòng lặp, kể cả vòng đầu tiên: dùng để giãn các đợt phun hoặc làm trễ một hiệu ứng.",
+      "rate": "Số hạt sinh ra mỗi giây trong vòng lặp; 0,5 nghĩa là sinh một hạt mỗi hai giây. Khi bằng 0, không hạt nào được sinh ra và đường cong bị xám đi.",
+      "curve": "Làm tốc độ thay đổi dọc theo vòng lặp: một nhịp đập, một luồng gió, một khởi động chậm. Khi tắt, tốc độ giữ nguyên.",
+      "curvePoints": "Tốc độ được nhân với đường cong, từ đầu đến cuối vòng lặp: đường ở mức 1 giữ nguyên tốc độ. Kéo một điểm để di chuyển, nhấp đúp vào đường để thêm một điểm, nhấp đúp vào một điểm để xóa điểm đó.",
+      "time": "Thời điểm loạt phát bắn ra, tính từ đầu vòng lặp. Nếu đặt sau khi vòng lặp kết thúc, nó sẽ không bao giờ bắn ra.",
+      "count": "Số hạt sinh ra cùng lúc. Khi bằng 0, loạt phát không làm gì cả và thời điểm của nó bị xám đi.",
+      "lifetime": "Số giây một hạt tồn tại, được chọn ngẫu nhiên cho mỗi hạt giữa hai giá trị.",
+      "lifetimeMin": "Số giây sống của hạt ngắn nhất; mỗi hạt lấy thời gian sống của mình giữa tối thiểu và tối đa. Có khoảng chênh lệch sẽ làm hiệu ứng bớt máy móc hơn.",
+      "lifetimeMax": "Số giây sống của hạt lâu nhất. Thời gian sống dài hơn nghĩa là có nhiều hạt trên màn hình hơn với cùng tốc độ sinh.",
+      "size": "Bán kính của mỗi hạt, không thay đổi trong suốt thời gian sống. Tỉ lệ của actor nhân với giá trị này.",
+      "color": "Màu lúc sinh ra. Kênh đỏ, xanh lục hoặc xanh lam bằng 0 sẽ giữ nguyên suốt vòng đời: trên nền đen, màu cuối không thể làm gì và bị xám đi.",
+      "opacity": "Từ 0, vô hình, đến 1, đặc; ở chế độ Cộng, nó điều chỉnh lượng ánh sáng được cộng thêm. Khi bằng 0, không gì có thể làm nó hiện ra và phần vẽ nó bị xám đi.",
+      "intensity": "Nhân màu lên trong suốt thời gian sống: vượt quá 1, hạt phát sáng và bloom làm nó tỏa rạng. Hãy đặt khoảng 5 đến 14 cho lửa hoặc tia lửa. Khi bằng 0, hạt có màu đen và màu của nó bị xám đi.",
+      "shape": "Thể tích trong đó các điểm sinh được lấy ra.",
+      "boxSize": "Kích thước của hộp, theo các trục của actor. Bằng 0 trên một trục thì hộp dẹt thành một mặt phẳng: một cơn mưa, một lớp mỏng.",
+      "sphereRadius": "Bán kính của khối cầu nơi các điểm sinh được rút ra.",
+      "points": "Những nơi các hạt sinh ra, rút từ seed: càng nhiều thì hình càng đặc. Mỗi điểm là một nhóm của engine, khoảng 0,08 ms GPU khi vượt quá một chục.",
+      "direction": "Trục của hình nón theo các trục của actor: xoay actor là xoay tia phun. Ở 0, 0, 0, nó có nghĩa là hướng lên.",
+      "angle": "Nửa góc của hình nón: 0 cho tia thẳng, 180 phóng theo mọi hướng, và khi đó hướng bị làm mờ đi.",
+      "speed": "Mét mỗi giây lúc phóng, được rút ngẫu nhiên cho mỗi hạt giữa hai giá trị.",
+      "speedMin": "Tốc độ phóng chậm nhất; mỗi hạt tự rút tốc độ của mình giữa min và max. Khi cả hai bằng 0, chúng đứng yên và hình nón bị làm mờ.",
+      "speedMax": "Tốc độ phóng nhanh nhất. Tỷ lệ của actor nhân với giá trị này.",
+      "gravity": "Vectơ gia tốc, theo các trục của thế giới: xoay actor không làm nó xoay theo. -9,81 trên Y là trọng lực Trái Đất; nhỏ hơn thì rơi chậm.",
+      "acceleration": "Vectơ gia tốc, theo các trục của thế giới: một cơn gió theo X hoặc Z, một ngọn lửa bốc lên theo Y. Nó cộng vào các lực khác.",
+      "gradient": "Dải mà chuyển dần phát, từ lúc sinh (trái) đến lúc chết (phải), theo đường thẳng: nó được đọc, không được chỉnh. Động cơ chỉ có hai điểm dừng này.",
+      "endColor": "Màu đạt được lúc chết. Động cơ nhân với màu lúc sinh: màu đỏ, lục hoặc lam mà màu lúc sinh không có thì không thể xuất hiện.",
+      "endOpacity": "Độ mờ đục đạt được lúc chết: 0 để nó mờ dần thay vì biến mất đột ngột, lớn hơn lúc sinh để nó hiện dần.",
+      "blend": "Cách các hạt hòa với những gì nằm phía sau chúng (blend).",
+      "softness": "Khoảng cách mà một hạt mờ dần khi chạm một bề mặt phía sau nó, để tránh một đường cắt gắt. Lớn cho khói to, nhỏ cho tia lửa.",
+      "pass": "Thời điểm trong ảnh mà các hạt được vẽ (translucency pass), quyết định những vệt mờ nào chạm tới chúng. Thấy rõ nhất với độ sâu trường ảnh hoặc làm mờ chuyển động."
+    },
+    "loops": {
+      "infinite": "Vô hạn",
+      "infiniteHint": "Vô hạn: nó bắt đầu lại chừng nào hiệu ứng còn chạy.",
+      "multiple": "Nhiều lần",
+      "multipleHint": "Nhiều lần: nó dừng sau số vòng lặp được ghi ngay bên dưới.",
+      "once": "Một lần",
+      "onceHint": "Một lần: nó dừng sau vòng lặp đầu tiên, dùng cho một vụ nổ hoặc một va chạm."
+    },
+    "blends": {
+      "additive": "Cộng (ánh sáng)",
+      "additiveHint": "Cộng: ánh sáng của chúng cộng vào hình ảnh, chỉ có thể làm nó sáng thêm, theo bất kỳ thứ tự nào. Dùng cho lửa, tia lửa, phép thuật.",
+      "premultiplied": "Che phủ (vật chất)",
+      "premultipliedHint": "Che phủ (premultiplied): chúng che những gì nằm phía sau. Dùng cho khói, bụi."
+    },
+    "passes": {
+      "afterDepthOfField": "Sau độ sâu trường ảnh",
+      "afterDepthOfFieldHint": "Sau độ sâu trường ảnh: không vệt mờ nào do lấy nét chạm tới chúng.",
+      "beforeDepthOfField": "Trước độ sâu trường ảnh",
+      "beforeDepthOfFieldHint": "Trước độ sâu trường ảnh: bị làm mờ cùng cảnh khi nằm ngoài tiêu điểm.",
+      "afterMotionBlur": "Sau làm mờ chuyển động",
+      "afterMotionBlurHint": "Sau làm mờ chuyển động: đặt lên ảnh đã hoàn thiện, không khử răng cưa theo thời gian cũng không làm mờ chuyển động nào kéo lan chúng."
+    },
+    "shapes": {
+      "box": "Hộp",
+      "boxHint": "Hộp: một khối chữ nhật, hoặc một mặt phẳng nếu một kích thước bằng 0.",
+      "sphere": "Mặt cầu",
+      "sphereHint": "Mặt cầu: một quả cầu đặc."
+    },
+    "needs": {
+      "blackAdditive": "Ánh sáng đen không thêm gì: hãy chọn trước một “Màu” khác, hoặc kiểu hòa trộn Che phủ.",
+      "blackBirth": "Màu đen vẫn là đen: hãy chọn trước một “Màu” khác trong Cài đặt của hạt.",
+      "steadyLoop": "Vô hạn và ở lưu lượng không đổi thì độ dài của một vòng lặp không nhìn thấy được: hãy đổi “Lặp lại” trước, hoặc thêm một độ trễ, một loạt phát hoặc một lưu lượng thay đổi.",
+      "unlinked": "Hãy liên kết nó trước với một cài đặt của một mô-đun đang bật: nút liên kết ở cuối dòng của nó.",
+      "unlinkedHere": "Hãy mở hệ thống trước, rồi liên kết tham số này với một cài đặt của một mô-đun đang bật."
+    },
+    "link": {
+      "label": "Liên kết với tham số",
+      "hint": "Khiến cài đặt này đọc một tham số người dùng thay vì giá trị của chính nó, để trò chơi có thể thay đổi nó",
+      "toHint": "Cài đặt này sẽ đọc {{name}}, thứ mà actor hoặc một script thay đổi",
+      "none": "Không liên kết",
+      "noneHint": "Cài đặt này lấy lại giá trị riêng của nó",
+      "linked": "Đọc từ {{name}}"
+    },
+    "actor": {
+      "title": "Hiệu ứng hạt",
+      "description": "Hệ thống hạt mà actor phát, ngay tại vị trí nó đứng.",
+      "system": "Hệ thống",
+      "systemHint": "Hệ thống hạt mà actor phát, chọn trong số của dự án; bạn cũng có thể thả một tệp .particles.json lên đó. Khi chọn Không, không có gì phát và Khởi động tự động bị làm mờ.",
+      "none": "Không",
+      "missing": "{{name}} (không tìm thấy)",
+      "open": "Mở hệ thống",
+      "openHint": "Mở hệ thống hạt trong trình chỉnh sửa của nó, cùng bản xem trước",
+      "autoActivate": "Khởi động tự động",
+      "autoActivateHint": "Khi bật, hiệu ứng phát ngay từ đầu trò chơi và trong khung nhìn. Khi tắt, nó đợi một script hoặc một chuỗi kích hoạt nó.",
+      "noParameters": "Hệ thống này không có tham số người dùng nào.",
+      "parameterHint": "Giá trị của {{name}} chỉ dành cho actor này; khi đặt lại, nó trở về giá trị của hệ thống."
+    }
+  }
+}

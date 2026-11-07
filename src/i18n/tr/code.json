@@ -1,0 +1,54 @@
+{
+  "code": {
+    "unavailable": "Düzenleyici yüklenemedi.",
+    "noProblems": "Sorun yok",
+    "openProblem": "Bu satırda aç",
+    "at": "{{line, number}}. satır, {{column, number}}. sütun",
+    "inputMap": {
+      "overwrite": "“{{winner}}” ve “{{loser}}” eşlemelerinin ikisi de {{action}} eylemini tanımlıyor: “{{winner}}” geçerli olur ({{reason}}).",
+      "overwriteBuiltIn": "“{{map}}” eşlemesi ile yerleşik “{{builtIn}}” eşlemesi de {{action}} eylemini tanımlıyor: “{{winner}}” geçerli olur ({{reason}}).",
+      "higher": "daha yüksek öncelik",
+      "later": "eşit öncelik, proje sırası",
+      "builtInLast": "eşit öncelik, yerleşik eşleme projenin eşlemelerinden sonra gelir",
+      "open": "Girdi eşlemesi düzenleyicisinde “{{name}}” aç"
+    },
+    "playerStart": {
+      "overNothing": "“{{name}}” boşlukta: bu Oyuncu başlangıcının altında fizik gövdesi yok; karakter yeniden doğmadan önce düşme yüksekliğine kadar düşecek.",
+      "fix": "Altındaki zemine bir gövde verin (Ayrıntılar › Fizik › Simülasyon: Sabit). Bir tıklama “{{name}}” öğesini seçer."
+    },
+    "mapCheck": {
+      "missingFile": "“{{name}}”, {{path}} yolunu gösteriyor, ancak bu dosya artık projede değil: ondan beklediği şey oyunda eksik kalacak.",
+      "missingFileFix": "Dosyayı bu yola geri koyun ya da Ayrıntılarında başka bir tane seçin.",
+      "materialFile": "“{{name}}” içindeki {{material}} materyali {{path}} yolunu gösteriyor, ancak bu dosya artık projede değil.",
+      "materialFileFix": "Başka bir görüntü seçmek için materyali açın ya da dosyayı bu yola geri koyun.",
+      "modelEmpty": "“{{name}}” modelinin kaynağı yok: hiçbir şey çizmez.",
+      "modelNotManifest": "Kaynağı olan {{path}}, derlenmiş bir model değil: “{{name}}” hiçbir şey çizmez.",
+      "modelFix": "Bir model aktörü, derlenmiş bir modelin manifestini gösteriyor: modeli İçerik Tarayıcısı’ndan yerleştirin ya da bu aktörü silin.",
+      "noSound": "“{{name}}” ortam sesi hiçbir şey çalmıyor: ona hiçbir ses verilmemiş.",
+      "noSoundFix": "Ayrıntılarında ona bir ses seçin.",
+      "noEffect": "“{{name}}” parçacık efekti hiçbir şey oynatmıyor: ona bir parçacık sistemi verilmemiş.",
+      "noEffectFix": "Ayrıntılar’da ona bir parçacık sistemi seçin.",
+      "startsOverlap": "“{{name}}” ve “{{other}}” oyuncu başlangıçları üst üste biniyor: muhtemelen yerinde kalmış bir kopya var ve oyun yalnızca birinden başlar.",
+      "startsOverlapFix": "Onları birbirinden uzaklaştırın ya da fazla olanı silin.",
+      "firstBody": "ilk fizik gövdesi",
+      "secondBody": "ikinci fizik gövdesi",
+      "constraintNone": "“{{name}}” fizik kısıtlamasında {{which}} tanımlı değil: hiçbir şeyi tutmuyor.",
+      "constraintMissing": "“{{name}}” fizik kısıtlamasının {{which}} artık sahnede değil: hiçbir şeyi tutmuyor.",
+      "constraintNoPhysics": "“{{name}}” fizik kısıtlamasının {{which}}, “{{body}}”, simüle edilmiyor: eklem onu tutamaz.",
+      "constraintFix": "Ayrıntılar › Fizik kısıtlaması bölümünden fiziği olan bir mesh seçin ya da gövdeye bir fizik verin.",
+      "sceneFile": "Sahne, artık projede olmayan {{path}} yolunu gösteriyor ({{place}}).",
+      "sceneFileFix": "Bir tıklama {{place}} yerini açar; bu yol orada değiştirilir.",
+      "select": "Bir tıklama “{{name}}” öğesini seçer.",
+      "selectBoth": "Bir tıklama ikisini de seçer."
+    },
+    "languages": {
+      "typescript": "TypeScript",
+      "javascript": "JavaScript",
+      "json": "JSON",
+      "markdown": "Markdown",
+      "css": "CSS",
+      "html": "HTML",
+      "plaintext": "Düz metin"
+    }
+  }
+}

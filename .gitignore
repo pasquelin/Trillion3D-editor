@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.engine/
+public/engine/
+public/player/
+*.log
+.DS_Store
+.vite/
+bridge/.cache/
+.engine-types/
+.i18n-round/

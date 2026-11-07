@@ -1,0 +1,225 @@
+{
+  "sound": {
+    "actor": {
+      "title": "Suono",
+      "description": "Il file che questo attore riproduce nel punto in cui si trova. Le sue impostazioni restano in grigio finché non viene scelto un file",
+      "sound": "File",
+      "soundHint": "Il file audio del progetto che riproduce; trascinane uno qui dal Content Browser. Senza file non si sente nulla: la riproduzione, la distanza e gli effetti restano in grigio",
+      "none": "Nessun suono",
+      "missing": "{{name}} (non trovato)",
+      "open": "Apri il suono",
+      "openHint": "Lo apre nell’editor della ripresa, per ritagliarlo, sfumarlo o normalizzarlo"
+    },
+    "sections": {
+      "playback": "Riproduzione",
+      "attenuation": "Distanza",
+      "air": "Assorbimento dell’aria",
+      "occlusion": "Ostacoli",
+      "volume": "Volume audio",
+      "reverb": "Riverbero",
+      "reverbDetail": "Riverbero: regolazioni fini",
+      "zone": "Muri"
+    },
+    "needs": {
+      "file": "Scegli prima un file in «File», appena sopra: senza di esso, non si sente nulla.",
+      "coneAngle": "Abbassa prima «Angolo del cono (°)» sotto 180: a 180 il cono copre già tutto intorno.",
+      "cutoffs": "Cambia prima «Acuti vicini (Hz)» o «Acuti lontani (Hz)»: le distanze contano solo se i due tagli differiscono.",
+      "occluded": "Abbassa prima «Volume nascosto» sotto 1 o «Acuti (Hz)» sotto 20.000: altrimenti, nascosto, il suono non cambia.",
+      "volumeOn": "Attiva prima «Attivato», in cima a «Volume audio».",
+      "reverbOn": "Attiva prima il riverbero: «Attivata», in «Riverbero».",
+      "reverbVolume": "Alza prima il «Volume» del riverbero sopra 0.",
+      "reverbGain": "Alza prima «Livello» sopra 0, nelle regolazioni fini del riverbero."
+    },
+    "sectionHints": {
+      "attenuation": "Dove si sente a pieno volume, come cala allontanandosi (attenuazione) e da che lato arriva",
+      "air": "In lontananza un suono perde gli acuti: utile all’aperto e nei grandi spazi",
+      "occlusion": "Che cosa diventa il suono quando un oggetto lo nasconde alla camera (occlusione)",
+      "reverb": "La risonanza che la camera sente quando si trova in questo volume: la dimensione e il carattere della stanza",
+      "reverbDetail": "Il grano della risonanza, una volta scelta la sua durata: raramente da ritoccare",
+      "zone": "Che cosa fanno i muri di questo volume ai suoni che li attraversano: camera dentro, quelli fuori; camera fuori, quelli dentro (zona ambientale)"
+    },
+    "playback": {
+      "autoActivate": "Avvio automatico",
+      "loop": "Ciclo",
+      "volume": "Volume",
+      "pitch": "Intonazione",
+      "startTime": "Inizio (s)",
+      "fadeIn": "Dissolvenza in entrata (s)",
+      "group": "Classe sonora"
+    },
+    "playbackHints": {
+      "autoActivate": "Riproduce dall’inizio del gioco e nella vista con Finestra › Suono in tempo reale. Deselezionato, attende che uno script lo avvii: game.sound(«nom de l’acteur»).play()",
+      "loop": "Riparte dall’inizio alla fine del file, senza fine, come un suono d’ambiente; deselezionato, si riproduce una volta e poi tace",
+      "volume": "Moltiplica il volume del file: 1 così com’è, 0,5 la metà del volume, fino a 4 volte più forte",
+      "pitch": "Accelera o rallenta il suono: 2 lo riproduce un’ottava più in alto e due volte più veloce, 0,5 un’ottava più in basso e due volte più lento",
+      "startTime": "I secondi del file saltati a ogni avvio. Oltre la sua durata, un suono senza ciclo non viene riprodotto",
+      "fadeIn": "I secondi in cui sale dal silenzio al suo volume quando parte; 0 parte di colpo",
+      "group": "Il volume comune che lo regola, in Impostazioni del progetto › Audio: Musica, Effetti sonori o Voce. Tutti passano da Master, che da solo regola i suoni di «Solo Master»"
+    },
+    "groups": {
+      "master": "Solo Master",
+      "music": "Musica",
+      "sfx": "Effetti sonori",
+      "voice": "Voce"
+    },
+    "shapes": {
+      "sphere": "Sfera",
+      "capsule": "Capsula",
+      "box": "Scatola",
+      "cone": "Cono"
+    },
+    "curves": {
+      "linear": "Lineare",
+      "logarithmic": "Veloce, poi lento",
+      "inverse": "Molto veloce, coda lunga",
+      "logReverse": "Lentamente, poi veloce",
+      "naturalSound": "Naturale"
+    },
+    "falloffModes": {
+      "continues": "Continua a scendere",
+      "silent": "Silenzio",
+      "hold": "Mantiene il suo livello"
+    },
+    "attenuation": {
+      "attenuate": "Attenua con la distanza",
+      "spatialize": "Suono posizionale",
+      "shape": "Forma",
+      "radius": "Raggio (m)",
+      "halfHeight": "Mezza altezza (m)",
+      "extent": "Mezze dimensioni (m)",
+      "coneAngle": "Angolo del cono (°)",
+      "coneFalloffAngle": "Angolo di dissolvenza (°)",
+      "coneOffset": "Arretramento del cono (m)",
+      "falloffDistance": "Portata (m)",
+      "curve": "Curva di attenuazione",
+      "dbAtMax": "Livello finale (dB)",
+      "falloffMode": "Oltre la portata",
+      "reverbSend": "Invio al riverbero",
+      "airAbsorption": "Assorbimento dell’aria",
+      "lpfDistanceMin": "Inizio (m)",
+      "lpfDistanceMax": "Fine (m)",
+      "lpfFrequencyAtMin": "Taglio vicino (Hz)",
+      "lpfFrequencyAtMax": "Taglio lontano (Hz)",
+      "occlusion": "Occlusione",
+      "occlusionLowPass": "Taglio (Hz)",
+      "occlusionVolume": "Volume nascosto",
+      "occlusionInterpolation": "Transizione (s)"
+    },
+    "attenuationHints": {
+      "attenuate": "Abbassa il volume con la distanza, dalla forma fino al silenzio (attenuazione). Deselezionato, si sente ovunque allo stesso volume e le sue impostazioni di forma e portata scompaiono.",
+      "spatialize": "Lo fa arrivare dal suo lato, a sinistra o a destra della camera (spazializzazione). Deselezionato, esce uguale dai due lati.",
+      "shape": "La zona in cui si sente a pieno volume: una sfera, una capsula in verticale, una scatola o un cono rivolto verso la parte anteriore dell’attore (-Z). Ogni forma porta con sé le sue impostazioni.",
+      "radius": "I metri entro cui si sente a pieno volume: il raggio della sfera o della capsula, la lunghezza del cono. L’assorbimento dell’aria si conta a partire da esso, qualunque sia la forma.",
+      "halfHeight": "I metri dal centro della capsula a ciascuna delle sue estremità, lungo la direzione verso l’alto dell’attore; se non superano il raggio, è solo una sfera.",
+      "extent": "La metà di ciascun lato della scatola in cui si sente a pieno volume, in metri.",
+      "coneAngle": "I gradi intorno alla parte anteriore dell’attore in cui si sente a pieno volume: 30 punta stretto, 180 copre tutto intorno.",
+      "coneFalloffAngle": "I gradi oltre l’angolo del cono sui quali scende fino al silenzio; 0 taglia netto.",
+      "coneOffset": "I metri dietro l’attore dove inizia la punta del cono",
+      "falloffDistance": "I metri oltre la forma sui quali il volume scende fino al silenzio; la sua fine è tracciata in arancione vivo nella vista quando l’attore è selezionato.",
+      "curve": "Come scende il volume sulla portata. «Molto veloce» (inversa) lascia una coda debole oltre la portata, tranne su una scatola; «Naturale» perde gli stessi decibel a ogni metro e porta con sé le sue impostazioni.",
+      "dbAtMax": "I decibel che perde alla fine della portata: -60 quasi muto, 0 nessuna attenuazione.",
+      "falloffMode": "Che cosa diventa il suono oltre la portata: continua a scendere, tace o mantiene il livello raggiunto.",
+      "reverbSend": "Si sente anche attraverso il riverbero del volume audio in cui si trova la camera. Deselezionato, resta asciutto, anche in una stanza che risuona.",
+      "airAbsorption": "Taglia gli acuti con la distanza, come l’aria li assorbe (filtro passa-basso). Non si sente nulla finché i due tagli restano a 20.000 Hz: abbassa «Taglio lontano».",
+      "lpfDistanceMin": "I metri oltre il raggio in cui gli acuti iniziano a calare; più vicino, restano a «Taglio vicino».",
+      "lpfDistanceMax": "I metri oltre il raggio in cui arrivano a «Taglio lontano» e vi restano.",
+      "lpfFrequencyAtMin": "Vicino al suono, la frequenza oltre la quale gli acuti vengono tagliati; 20.000 non taglia nulla. Due valori diversi rendono attive le distanze in cui si passa dall’una all’altra.",
+      "lpfFrequencyAtMax": "Lontano dal suono, la frequenza oltre la quale gli acuti vengono tagliati: più è bassa, più il suono è attutito. Due valori diversi rendono attive le distanze in cui si passa dall’una all’altra.",
+      "occlusion": "Attutisce e abbassa il suono quando un oggetto disegnato si trova tra esso e la camera, verificato dieci volte al secondo. Non si sente nulla finché le sue impostazioni restano a 1 e a 20.000 Hz: abbassale.",
+      "occlusionLowPass": "La frequenza oltre la quale gli acuti vengono tagliati finché un oggetto lo nasconde: più è bassa, più è attutito; 20.000 non taglia nulla.",
+      "occlusionVolume": "Il volume che gli resta finché un oggetto lo nasconde: 1 così com’è, 0 muto.",
+      "occlusionInterpolation": "I secondi per passare da libero a nascosto e tornare."
+    },
+    "volume": {
+      "enabled": "Attivato",
+      "priority": "Priorità",
+      "extent": "Mezze dimensioni (m)"
+    },
+    "volumeHints": {
+      "enabled": "Deselezionato, il volume non ha più effetto: né riverbero, né muri, e le relative impostazioni restano in grigio.",
+      "priority": "Dove i volumi si sovrappongono, si applica quello con la priorità più alta",
+      "extent": "La metà di ciascun lato della scatola, in metri, prima della scala dell’attore."
+    },
+    "reverb": {
+      "apply": "Attivata",
+      "volume": "Volume",
+      "fadeTime": "Dissolvenza (s)",
+      "decayTime": "Durata (s)",
+      "decayHFRatio": "Durata degli acuti",
+      "density": "Densità",
+      "diffusion": "Diffusione",
+      "gain": "Livello",
+      "lateDelay": "Ritardo (s)"
+    },
+    "reverbHints": {
+      "apply": "La camera dentro questo volume sente risuonare i suoni per cui è selezionato «Invio al riverbero». Se non è selezionata, le sue impostazioni scompaiono e le sue regolazioni fini restano in grigio; i muri restano.",
+      "volume": "La forza della risonanza, da 0 (nessuna) a 1; moltiplicata per il Livello delle regolazioni fini.",
+      "fadeTime": "I secondi perché arrivi o se ne vada quando la camera entra o esce",
+      "decayTime": "I secondi che la risonanza impiega a calare di 60 dB (decay): 0,5 una stanza piccola, 4 una cattedrale; oltre 8, la sua fine viene tagliata.",
+      "decayHFRatio": "Quanto durano gli acuti rispetto ai bassi (HF ratio): sotto 1, una stanza ovattata; sopra, una stanza dura.",
+      "density": "Lo spessore della risonanza: bassa, gli echi si separano.",
+      "diffusion": "La morbidezza della risonanza: bassa, crepita.",
+      "gain": "Il livello della stanza (gain), moltiplicato per il Volume: entrambi abbassano la stessa cosa.",
+      "lateDelay": "I secondi prima che la risonanza inizi, da 0 a 0,1: più è lungo, più la stanza sembra grande."
+    },
+    "zone": {
+      "exteriorVolume": "Volume esterno",
+      "exteriorTime": "Durata esterna (s)",
+      "exteriorLPF": "Taglio esterno (Hz)",
+      "exteriorLPFTime": "Taglio esterno (s)",
+      "interiorVolume": "Volume interno",
+      "interiorTime": "Durata interna (s)",
+      "interiorLPF": "Taglio interno (Hz)",
+      "interiorLPFTime": "Taglio interno (s)"
+    },
+    "zoneHints": {
+      "exteriorVolume": "Camera dentro questo volume: il volume dei suoni esterni, da 0 (muti) a 1 (così come sono).",
+      "exteriorTime": "I secondi per raggiungere questo volume quando la camera entra; uscendo, tutto torna subito.",
+      "exteriorLPF": "Camera dentro questo volume: la frequenza oltre la quale i suoni esterni perdono gli acuti, come attraverso un muro; 20.000 non taglia nulla.",
+      "exteriorLPFTime": "I secondi per raggiungere questo taglio quando la camera entra; uscendo, tutto torna subito.",
+      "interiorVolume": "Camera fuori da questo volume: il volume dei suoni interni, da 0 (muti) a 1 (così come sono).",
+      "interiorTime": "I secondi per raggiungere questo volume quando la camera esce; rientrando, tutto torna subito.",
+      "interiorLPF": "Camera fuori da questo volume: la frequenza oltre la quale i suoni interni perdono gli acuti, come attraverso un muro; 20.000 non taglia nulla.",
+      "interiorLPFTime": "I secondi per raggiungere questo taglio quando la camera esce; rientrando, tutto torna subito."
+    },
+    "rules": {
+      "preventNew": "Rifiuta il nuovo",
+      "stopOldest": "Arresta il più vecchio",
+      "stopFarthestThenPreventNew": "Arresta il più lontano, altrimenti rifiuta",
+      "stopFarthestThenOldest": "Arresta il più lontano, altrimenti il più vecchio",
+      "stopQuietest": "Arresta il più silenzioso"
+    },
+    "settings": {
+      "ruleHelp": "Quale suono cede il posto quando il gruppo ne riproduce già quanti ne accetta: a parità di distanza, il più vecchio",
+      "master": {
+        "volume": "Volume master",
+        "volumeHelp": "Moltiplica il volume di tutti i suoni del gioco, da 0 a 1, nella vista, in modalità di gioco e nel gioco esportato; uno script può cambiarlo per un certo tempo (game.audio.setVolume)",
+        "maxCount": "Suoni simultanei",
+        "maxCountHelp": "Quanti suoni riproduce al massimo tutto il gioco nello stesso momento; 32 per impostazione predefinita",
+        "rule": "Oltre il limite"
+      },
+      "music": {
+        "volume": "Volume Musica",
+        "volumeHelp": "Moltiplica il volume dei suoni della classe Musica, da 0 a 1, nella vista, in modalità di gioco e nel gioco esportato; uno script può cambiarlo per un certo tempo (game.audio.setVolume)",
+        "maxCount": "Suoni simultanei Musica",
+        "maxCountHelp": "Quanti suoni della classe Musica riproducono al massimo contemporaneamente; nessun limite per impostazione predefinita",
+        "rule": "Oltre il limite, per Musica"
+      },
+      "sfx": {
+        "volume": "Volume Effetti sonori",
+        "volumeHelp": "Moltiplica il volume dei suoni della classe Effetti sonori, da 0 a 1, nella vista, in modalità di gioco e nel gioco esportato; uno script può cambiarlo per un certo tempo (game.audio.setVolume)",
+        "maxCount": "Suoni simultanei Effetti sonori",
+        "maxCountHelp": "Quanti suoni della classe Effetti sonori riproducono al massimo contemporaneamente; nessun limite per impostazione predefinita",
+        "rule": "Oltre il limite, per Effetti sonori"
+      },
+      "voice": {
+        "volume": "Volume Voce",
+        "volumeHelp": "Moltiplica il volume dei suoni della classe Voce, da 0 a 1, nella vista, in modalità di gioco e nel gioco esportato; uno script può cambiarlo per un certo tempo (game.audio.setVolume)",
+        "maxCount": "Suoni simultanei Voce",
+        "maxCountHelp": "Quanti suoni della classe Voce riproducono al massimo contemporaneamente; nessun limite per impostazione predefinita",
+        "rule": "Oltre il limite, per Voce"
+      },
+      "noLimit": "Nessun limite"
+    }
+  }
+}

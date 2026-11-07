@@ -1,0 +1,815 @@
+import { z } from 'zod'
+import { CLIP_SPEED } from '@shared/domain/sceneModel'
+import { LevelFoliage } from './foliage'
+import { LevelLandscape } from './landscape'
+import { AmbientZone, Attenuation, Reverb, SoundGroup } from './sound'
+import { LevelWorld } from './world'
+
+/**
+ * The level document: the one source of truth the editor, the play mode, the export and every AI
+ * agent read and write. The engine scene is only ever a projection of it (`engine/viewport.ts`,
+ * `runtime/build.ts`), so a level saves, diffs, validates and travels as plain JSON.
+ *
+ * Units: metres, degrees (rotations, XYZ order), seconds. Colours are `#rrggbb`.
+ */
+
+export const LEVEL_FORMAT = 't3d-level'
+export const LEVEL_VERSION = 1
+
+export const Vec3 = z.tuple([z.number(), z.number(), z.number()])
+export type Vec3 = z.infer<typeof Vec3>
+
+export const Color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'a colour is #rrggbb')
+
+export const Transform = z.object({
+  position: Vec3,
+  rotation: Vec3.describe('Euler angles in degrees, XYZ order'),
+  scale: Vec3,
+})
+export type Transform = z.infer<typeof Transform>
+
+export const Shape = z.enum(['box', 'sphere', 'cylinder', 'cone', 'torus', 'plane', 'capsule'])
+export const SHAPES = Shape.options
+export type Shape = z.infer<typeof Shape>
+
+/** The engine's light members (`light.<type>`); `rectArea` is the Rect Light, a lit rectangle. */
+export const LightType = z.enum([
+  'directional',
+  'point',
+  'spot',
+  'rectArea',
+  'ambient',
+  'hemisphere',
+])
+export const LIGHTS = LightType.options
+export type LightType = z.infer<typeof LightType>
+
+export const PhysicsType = z.enum(['none', 'static', 'dynamic', 'kinematic'])
+export const PHYSICS = PhysicsType.options
+export type PhysicsType = z.infer<typeof PhysicsType>
+
+/**
+ * The engine's material members an actor wears (`material.meshStandard`…), by the editor's short
+ * names: the shading models as the engine has them without a graph.
+ */
+export const MaterialKind = z.enum([
+  'standard',
+  'physical',
+  'basic',
+  'lambert',
+  'phong',
+  'toon',
+  'shadow',
+])
+export const MATERIAL_KINDS = MaterialKind.options
+export type MaterialKind = z.infer<typeof MaterialKind>
+
+/**
+ * The shading models the engine lights without a material graph (`MaterialShadingModel`):
+ * the default one, a thin subsurface and two-sided foliage (a double-sided surface lit through by
+ * its subsurface colour), pre-integrated skin, the subsurface profile's skin, and the eye.
+ */
+export const ShadingModel = z.enum([
+  'defaultLit',
+  'subsurface',
+  'preintegratedSkin',
+  'subsurfaceProfile',
+  'twoSidedFoliage',
+  'eye',
+])
+export const SHADING_MODELS = ShadingModel.options
+export type ShadingModel = z.infer<typeof ShadingModel>
+
+/** The maps every lit kind reads, in AI Desktop Studio's order (its displacement aside: a page
+ *  material takes a height from its graph alone). */
+export const TEXTURE_SLOTS = [
+  'map',
+  'normalMap',
+  'roughnessMap',
+  'metalnessMap',
+  'aoMap',
+  'emissiveMap',
+] satisfies (keyof MaterialDesc)[]
+export type TextureSlot = (typeof TEXTURE_SLOTS)[number]
+
+/** The maps only the physical kind reads: its varnish, its cloth and its specular. */
+export const PHYSICAL_SLOTS = [
+  'clearcoatMap',
+  'clearcoatRoughnessMap',
+  'clearcoatNormalMap',
+  'sheenColorMap',
+  'sheenRoughnessMap',
+  'specularIntensityMap',
+] satisfies (keyof MaterialDesc)[]
+export type PhysicalSlot = (typeof PHYSICAL_SLOTS)[number]
+
+const ImagePath = z.string().describe('A project path to an image (`Images/...`)')
+const Share = z.number().min(0).max(1)
+
+/** Bounds of the tiling, ADS's `TILES_PER_METRE`: zero would paint the shape in one texel. */
+export const TILES_PER_METRE = { min: 0.05, max: 20, step: 0.05 }
+
+/** How a material's maps lie on a surface (`runtime/uvTiling.ts`). */
+export const UvMode = z.enum(['stretch', 'repeat', 'world'])
+export const UV_MODES = UvMode.options
+export type UvMode = z.infer<typeof UvMode>
+
+/** The turn of the maps, in degrees: one full turn either way. */
+export const UV_ROTATION = { min: -360, max: 360, step: 1 }
+
+export const MaterialDesc = z.object({
+  kind: MaterialKind.optional().describe(
+    'standard (default, metal and roughness), physical (adds glass, varnish, cloth), basic (unlit), lambert (matte), phong (plastic), toon (flat bands), shadow (invisible, catches shadows)',
+  ),
+  color: Color,
+  roughness: Share,
+  metalness: Share,
+  emissive: Color.optional(),
+  emissiveIntensity: z.number().min(0).optional(),
+  opacity: Share.optional(),
+  map: ImagePath.optional().describe('Base colour image'),
+  normalMap: ImagePath.optional().describe('Normal map (tangent space), for relief'),
+  roughnessMap: ImagePath.optional().describe('Roughness map, read from its green channel'),
+  metalnessMap: ImagePath.optional().describe('Metalness map, read from its blue channel'),
+  aoMap: ImagePath.optional().describe('Ambient occlusion map, read from its red channel'),
+  emissiveMap: ImagePath.optional().describe('Emission image, times the emissive colour'),
+  tilesPerMetre: z
+    .number()
+    .min(TILES_PER_METRE.min)
+    .max(TILES_PER_METRE.max)
+    .optional()
+    .describe(
+      'How many times the maps repeat per metre of surface, read by uvMode repeat and world; absent, once a metre there, and without a uvMode it means stretch',
+    ),
+  uvMode: UvMode.optional().describe(
+    'How the maps lie on the surface: stretch (once over each face, following the shape), repeat (tilesPerMetre times per metre of the shape; the actor scale stretches the pattern), world (tilesPerMetre times per metre of the world: the pattern continues from one object to the next and does not stretch when the object is scaled). Absent: repeat where tilesPerMetre is set, else stretch',
+  ),
+  uvOffsetU: z
+    .number()
+    .optional()
+    .describe('Slides every map across, in repeats: 0.5 is half a picture. Every mode reads it'),
+  uvOffsetV: z
+    .number()
+    .optional()
+    .describe('Slides every map up, in repeats: 0.5 is half a picture. Every mode reads it'),
+  uvRotation: z
+    .number()
+    .min(UV_ROTATION.min)
+    .max(UV_ROTATION.max)
+    .optional()
+    .describe('Turns every map about the middle of its picture, in degrees. Every mode reads it'),
+  shininess: z.number().min(0).optional().describe('Phong: how small and bright the highlight is'),
+  transmission: Share.optional().describe('Physical: how much light passes through, like glass'),
+  ior: z.number().min(1).max(3).optional().describe('Physical: index of refraction, 1.5 glass'),
+  thickness: z.number().min(0).optional().describe('Physical: thickness of a see-through volume'),
+  clearcoat: Share.optional().describe('Physical: a clear varnish on top'),
+  clearcoatRoughness: Share.optional().describe('Physical: how rough the varnish is'),
+  sheen: Share.optional().describe('Physical: the fuzz of cloth, above 0 switches cloth on'),
+  sheenColor: Color.optional().describe('Physical: the colour of the cloth fuzz'),
+  sheenRoughness: Share.optional().describe('Physical: the cloth amount, 0 to 1'),
+  specularIntensity: Share.optional().describe('Physical: reflectance of a non-metal, 0.5 is 4%'),
+  shadingModel: ShadingModel.optional().describe(
+    'Standard and physical: how light enters the matter — defaultLit, subsurface, preintegratedSkin, subsurfaceProfile, twoSidedFoliage, eye',
+  ),
+  subsurfaceColor: Color.optional().describe(
+    'Subsurface, skin, foliage: the colour light takes passing under or through the surface',
+  ),
+  subsurfaceOpacity: Share.optional().describe('Skin: how opaque the matter under the surface is'),
+  irisMask: Share.optional().describe('Eye: the share of the surface that is iris, 0 is sclera'),
+  irisDistance: Share.optional().describe('Eye: how far the iris sits behind the cornea'),
+  wireframe: z.boolean().optional().describe('Draws only the edges of the triangles'),
+  flatShading: z.boolean().optional().describe('One flat shade per triangle, showing its facets'),
+  clearcoatMap: ImagePath.optional(),
+  clearcoatRoughnessMap: ImagePath.optional(),
+  clearcoatNormalMap: ImagePath.optional(),
+  sheenColorMap: ImagePath.optional(),
+  sheenRoughnessMap: ImagePath.optional(),
+  specularIntensityMap: ImagePath.optional(),
+})
+export type MaterialDesc = z.infer<typeof MaterialDesc>
+
+export type JsonValue =
+  string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue }
+export const JsonValue: z.ZodType<JsonValue> = z.lazy(() =>
+  z.union([
+    z.string(),
+    z.number(),
+    z.boolean(),
+    z.null(),
+    z.array(JsonValue),
+    z.record(z.string(), JsonValue),
+  ]),
+)
+
+export const ComponentType = z.enum(['script', 'rotator', 'oscillator'])
+export const COMPONENTS = ComponentType.options
+export type ComponentType = z.infer<typeof ComponentType>
+
+export const Component = z.object({
+  id: z.string(),
+  type: ComponentType,
+  enabled: z.boolean(),
+  /** `script`: `{ source: 'Scripts/x.ts', ...props }`; others: their own fields. */
+  props: z.record(z.string(), JsonValue),
+})
+export type Component = z.infer<typeof Component>
+
+/** Engine fields set by name, beyond what the editor models: any writable field of the engine's
+ *  Mesh (`object`), Material, Light, or physics body options (`physics`). See `engine.schema`. */
+export const EngineOverrides = z.object({
+  object: z.record(z.string(), JsonValue).optional(),
+  material: z.record(z.string(), JsonValue).optional(),
+  light: z.record(z.string(), JsonValue).optional(),
+  physics: z.record(z.string(), JsonValue).optional(),
+})
+export type EngineOverrides = z.infer<typeof EngineOverrides>
+
+/** The resolution the image is drawn at (`world.quality.resolution`): a mode of `engine.schema`
+ *  (`quality.resolutionModes`), or a fraction of the display per axis in place of the mode's, fixed
+ *  or `dynamic` (the frame budget lowers it while the image moves). Absent, the engine's own: the
+ *  display's default fraction. A bare mode name, as the field once held, reads as that mode. */
+export const QualityResolution = z.preprocess(
+  value => (typeof value === 'string' ? { mode: value } : value),
+  z.object({
+    mode: z.string(),
+    scale: z.number().positive().max(1).optional(),
+    dynamic: z.boolean().optional(),
+  }),
+)
+export type QualityResolution = z.infer<typeof QualityResolution>
+
+/** Engine settings by field (any of `engine.schema` families and world options), with the
+ *  quality preset, per-group levels and the resolution. */
+export const EngineSettings = z.object({
+  values: z.record(z.string(), JsonValue).optional(),
+  quality: z
+    .object({
+      preset: z.string().optional(),
+      groups: z.record(z.string(), z.string()).optional(),
+      resolution: QualityResolution.optional(),
+    })
+    .optional(),
+  physics: z.record(z.string(), JsonValue).optional(),
+})
+export type EngineSettings = z.infer<typeof EngineSettings>
+
+const ActorBase = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  parentId: z.string().nullable(),
+  transform: Transform,
+  visible: z.boolean(),
+  tags: z.array(z.string()),
+  components: z.array(Component),
+  engine: EngineOverrides.optional(),
+})
+
+export const MeshActor = ActorBase.extend({
+  kind: z.literal('mesh'),
+  shape: Shape,
+  /** The shape's dimensions by name: `{ width, height, depth }` for a box, `{ radius }`… */
+  size: z.record(z.string(), z.number()),
+  material: MaterialDesc,
+  materialFile: z
+    .string()
+    .optional()
+    .describe(
+      'A material file (`Materials/....mtlx`, a material or a material instance) the mesh wears in place of its own material, which it keeps for when the file is let go',
+    ),
+  castShadow: z.boolean(),
+  physics: PhysicsType,
+  mass: z.number().positive().optional(),
+})
+
+export const LightActor = ActorBase.extend({
+  kind: z.literal('light'),
+  light: LightType,
+  color: Color,
+  intensity: z.number().min(0),
+  /** Point and spot: reach in metres, 0 = infinite. */
+  distance: z.number().min(0).optional(),
+  /** Spot: cone half-angle in degrees. */
+  angle: z.number().min(1).max(89).optional(),
+  innerAngle: z
+    .number()
+    .min(0)
+    .max(89)
+    .optional()
+    .describe(
+      'Spot: half-angle in degrees of the inner cone, where the light is whole; absent, 0.6 of angle',
+    ),
+  castShadow: z.boolean(),
+  lightFunction: z
+    .string()
+    .optional()
+    .describe(
+      "Light function: a project image (`Images/...`) the light's colour is multiplied by, projected along it, or a material file of the light function domain (`Materials/....mtlx`) whose emission it is",
+    ),
+  lightFunctionScale: Vec3.optional().describe(
+    'Metres one tile of the light function image covers: along the light’s up, its right, its direction; 10.24 each by default',
+  ),
+})
+
+const CameraProjection = z.enum(['perspective', 'orthographic'])
+export const CAMERA_PROJECTIONS = CameraProjection.options
+
+export const CameraActor = ActorBase.extend({
+  kind: z.literal('camera'),
+  fov: z.number().min(10).max(150),
+  /** The camera the game starts from when the level has no player start. */
+  main: z.boolean(),
+  projection: CameraProjection.optional().describe(
+    'perspective (default): far things look small; orthographic: every size kept, as a plan',
+  ),
+  orthoHeight: z
+    .number()
+    .positive()
+    .optional()
+    .describe('Orthographic: metres of the world the view shows top to bottom; 10 by default'),
+  near: z
+    .number()
+    .positive()
+    .optional()
+    .describe('Metres: nothing closer is drawn; 0.1 by default'),
+  far: z
+    .number()
+    .positive()
+    .optional()
+    .describe(
+      'Metres: the farthest an orthographic view draws, a perspective one the shadow range',
+    ),
+  zoom: z.number().positive().optional().describe('Magnification: 2 shows everything twice as big'),
+})
+
+const GroupActor = ActorBase.extend({ kind: z.literal('group') })
+
+/** Where the player's body appears when the game starts (`settings.player.mode`). Its children
+ *  are the body's look and its camera's rest place: in play they travel with the body. */
+const PlayerStartActor = ActorBase.extend({
+  kind: z.literal('playerStart'),
+  label: z
+    .string()
+    .optional()
+    .describe(
+      'Its tag, the name a scene picks this start by: the game starts at the start whose label settings.player.start names',
+    ),
+})
+
+/** A trigger's shape: a box, a sphere or a capsule. */
+const TriggerShape = z.enum(['box', 'sphere', 'capsule'])
+export const TRIGGER_SHAPES = TriggerShape.options
+type TriggerShape = z.infer<typeof TriggerShape>
+
+/** An invisible volume that tells scripts when the player enters or leaves it. */
+export const TriggerActor = ActorBase.extend({
+  kind: z.literal('trigger'),
+  shape: TriggerShape.optional().describe('box (default), sphere or capsule (upright, along Y)'),
+  extent: Vec3.describe('Box: half sizes, in metres'),
+  radius: z.number().positive().optional().describe('Sphere and capsule: metres; 1 by default'),
+  halfHeight: z
+    .number()
+    .min(0)
+    .optional()
+    .describe('Capsule: metres from its centre to the centre of each round end; 1 by default'),
+})
+
+/** The engine's joints a physics constraint stands for (`joint.*`); the path, pulley,
+ *  gear and rack joints need more than one frame and wait for their own editing. */
+const JointKind = z.enum([
+  'fixed',
+  'point',
+  'hinge',
+  'slider',
+  'distance',
+  'cone',
+  'swingTwist',
+  'sixDof',
+])
+export const JOINT_KINDS = JointKind.options
+type JointKind = z.infer<typeof JointKind>
+
+/** A six-DOF joint's axes: slides along x, y, z, turns about them. */
+export const SIX_DOF_AXES = ['x', 'y', 'z', 'turnX', 'turnY', 'turnZ'] satisfies string[]
+
+/**
+ * A physics constraint: two bodies held together, or one held to the world, by a
+ * joint that stands where this actor stands. Its own up (+Y) is the joint's axis: turned, it
+ * aims a hinge's pin or a slider's rail. Made when the game starts.
+ */
+export const ConstraintActor = ActorBase.extend({
+  kind: z.literal('constraint'),
+  joint: JointKind.describe(
+    'fixed (welded), point (ball), hinge (door, wheel), slider (drawer), distance (rope), cone, swingTwist (shoulder), sixDof',
+  ),
+  actorA: z.string().describe('The id of the first body: a mesh actor with physics'),
+  actorB: z.string().optional().describe('The id of the second body; absent, the world'),
+  limitMin: z
+    .number()
+    .optional()
+    .describe('Hinge, swing-twist twist: degrees, -180 to 0; slider, distance: metres'),
+  limitMax: z
+    .number()
+    .optional()
+    .describe('Hinge, swing-twist twist: degrees, 0 to 180; slider, distance: metres'),
+  swing: z
+    .number()
+    .min(0)
+    .max(180)
+    .optional()
+    .describe('Cone and swing-twist: the half angle in degrees the axis may swing within'),
+  axes: z
+    .record(z.string(), z.enum(['locked', 'free']))
+    .optional()
+    .describe('Six-DOF: x, y, z, turnX, turnY, turnZ each locked (default) or free'),
+  springFrequency: z
+    .number()
+    .positive()
+    .optional()
+    .describe('Hinge, slider, distance, six-DOF: past the limits a spring pulls back, in Hz'),
+  springDamping: z.number().min(0).max(1).optional().describe('The spring damping, 0 to 1'),
+  motor: z
+    .enum(['none', 'velocity', 'position'])
+    .optional()
+    .describe(
+      'Hinge, slider, swing-twist, six-DOF: a motor driving it to a velocity or a position',
+    ),
+  motorTarget: z
+    .number()
+    .optional()
+    .describe('Degrees a second or degrees for a turn; metres a second or metres for a slide'),
+  motorMaxForce: z
+    .number()
+    .positive()
+    .optional()
+    .describe('N·m for a turn, N for a slide; absent, no bound'),
+  breakForce: z.number().positive().optional().describe('Newtons of pull past which it breaks'),
+  breakTorque: z.number().positive().optional().describe('N·m of torque past which it breaks'),
+})
+
+/** The most and least a clip is sped up. */
+export const PLAY_RATE = CLIP_SPEED
+
+/**
+ * How a model animates: one clip played (One animation) or the actor's `animator` graph (An
+ * animation graph).
+ */
+export const ModelAnimation = z.object({
+  mode: z
+    .enum(['asset', 'graph'])
+    .describe(
+      'asset: plays the one clip `clip`; graph: plays the animation graph `animator` names',
+    ),
+  clip: z
+    .string()
+    .optional()
+    .describe(
+      "Asset mode: a clip the model ships, by its name (model.listClips), or a motion file of the project ('Animations/Run.glb'), retargeted onto the model's skeleton",
+    ),
+  loop: z.boolean().optional().describe('Starts over at the end; true by default'),
+  playing: z
+    .boolean()
+    .optional()
+    .describe('Plays from the start of the game; false holds the pose at `start`. True by default'),
+  playRate: z
+    .number()
+    .min(PLAY_RATE.min)
+    .max(PLAY_RATE.max)
+    .optional()
+    .describe('Speed: 2 plays twice as fast; 1 by default'),
+  start: z
+    .number()
+    .min(0)
+    .optional()
+    .describe('Initial position: seconds into the clip it starts from; 0 by default'),
+  notifies: z
+    .array(
+      z.object({
+        clip: z.string().describe('The clip it belongs to, named as `clip` is'),
+        at: z.number().min(0).describe('Seconds into that clip'),
+        name: z.string().min(1).describe('The event scripts hear: game.on(name)'),
+      }),
+    )
+    .optional()
+    .describe(
+      "Notifies: events at a time of a clip, put on the game's bus whenever this actor plays it",
+    ),
+})
+export type ModelAnimation = z.infer<typeof ModelAnimation>
+
+/** A compiled Trillion3D model: a project path to its `manifest.json`. */
+const ModelActor = ActorBase.extend({
+  kind: z.literal('model'),
+  source: z.string(),
+  /** Plays the animation graph at `graph` (`*.anim.json`) off the movement of the actor `body`. */
+  animator: z.object({ graph: z.string(), body: z.string() }).optional(),
+  animation: ModelAnimation.optional(),
+})
+
+/** A Particle Effect: a particle system (`*.particles.json`) played where it stands. */
+const ParticleEffectActor = ActorBase.extend({
+  kind: z.literal('particleEffect'),
+  system: z
+    .string()
+    .describe('The particle system it plays, a project path (`Effects/Fire.particles.json`)'),
+  autoActivate: z
+    .boolean()
+    .optional()
+    .describe('Auto Activate: plays from the start of the game; true by default'),
+  parameters: z
+    .record(z.string(), z.union([z.number(), Vec3, Color]))
+    .optional()
+    .describe('User parameter values by name, over the system’s own (a float, [x, y, z], #rrggbb)'),
+})
+
+/** An Ambient Sound: a sound of the project played where it stands, as its fields say. */
+const AmbientSoundActor = ActorBase.extend({
+  kind: z.literal('ambientSound'),
+  sound: z
+    .string()
+    .describe('The sound it plays, a project path (`Audio/Wind.ogg`); empty plays nothing'),
+  autoActivate: z
+    .boolean()
+    .optional()
+    .describe(
+      'Plays from the start of the game; false waits for game.sound(its name).play(); true by default',
+    ),
+  loop: z.boolean().optional().describe('Starts over at its end; true by default'),
+  volume: z
+    .number()
+    .min(0)
+    .max(4)
+    .optional()
+    .describe('Multiplies the file’s volume; 1 by default'),
+  pitch: z
+    .number()
+    .min(0.125)
+    .max(4)
+    .optional()
+    .describe('Playback rate: 2 plays an octave up and twice as fast; 1 by default'),
+  startTime: z.number().min(0).optional().describe('Seconds into the sound it starts from; 0'),
+  fadeIn: z.number().min(0).optional().describe('Seconds it fades in over when it starts; 0'),
+  group: SoundGroup.optional().describe(
+    'Its Sound Class: music, sfx or voice (Project Settings › Audio); absent, Master alone',
+  ),
+  attenuation: Attenuation.optional().describe(
+    'How it fades with distance and where it is heard from: each absent field keeps its default',
+  ),
+})
+
+/** An Audio Volume: a box whose reverb the listener inside hears, its walls on the sounds. */
+const AudioVolumeActor = ActorBase.extend({
+  kind: z.literal('audioVolume'),
+  extent: Vec3.describe('Half sizes, in metres'),
+  priority: z
+    .number()
+    .optional()
+    .describe('Where volumes overlap, the highest priority wins; 0 by default'),
+  enabled: z.boolean().optional().describe('true by default'),
+  reverb: Reverb.optional().describe('Reverb Settings and the reverb effect: the room it makes'),
+  ambientZone: AmbientZone.optional().describe(
+    'Ambient Zone Settings: how its sounds are heard from outside, and the outside from in',
+  ),
+})
+
+export const Actor = z.discriminatedUnion('kind', [
+  MeshActor,
+  LightActor,
+  CameraActor,
+  GroupActor,
+  PlayerStartActor,
+  TriggerActor,
+  ModelActor,
+  ConstraintActor,
+  ParticleEffectActor,
+  AmbientSoundActor,
+  AudioVolumeActor,
+])
+export type Actor = z.infer<typeof Actor>
+export type ActorKind = Actor['kind']
+export type MeshActor = z.infer<typeof MeshActor>
+export type LightActor = z.infer<typeof LightActor>
+export type CameraActor = z.infer<typeof CameraActor>
+export type TriggerActor = z.infer<typeof TriggerActor>
+type ModelActor = z.infer<typeof ModelActor>
+export type ConstraintActor = z.infer<typeof ConstraintActor>
+export type ActorOf<K extends ActorKind> = Extract<Actor, { kind: K }>
+
+/** One part of the engine's sky module: on, off, or on with fields (`engine.schema` sky). */
+const SkyPart = z.union([z.boolean(), z.record(z.string(), JsonValue)])
+
+/** The sky said part by part: a part left unnamed is on, as the engine reads it. */
+const SkyByPart = z.object({
+  atmosphere: SkyPart.optional(),
+  sun: SkyPart.optional(),
+  skyLight: SkyPart.optional(),
+  heightFog: SkyPart.optional(),
+  clouds: SkyPart.optional(),
+})
+
+/** The engine's sky module exactly as `scene.sky` takes it: every part on, off, or by part. */
+export const Sky = z.union([z.boolean(), SkyByPart])
+export type Sky = z.infer<typeof Sky>
+export const SKY_PARTS = [
+  'atmosphere',
+  'sun',
+  'skyLight',
+  'heightFog',
+  'clouds',
+] satisfies (keyof Exclude<Sky, boolean>)[]
+export type SkyPartName = (typeof SKY_PARTS)[number]
+
+/** How the game is played: a walking body seen from its eyes, behind it or from above, or a machine. */
+const PlayerMode = z.enum(['firstPerson', 'thirdPerson', 'topDown', 'vehicle', 'aircraft'])
+type PlayerMode = z.infer<typeof PlayerMode>
+
+/** Where the play camera hangs off what is played, in every mode but first person. */
+export const PlayCamera = z.object({
+  /** Metres from the aimed point back to the camera. */
+  distance: z.number().min(0),
+  /** Metres above the played body's origin (a character's feet, a machine's centre) it aims at. */
+  height: z.number(),
+  /** Fixed tilt of the view in degrees (top down); absent, the player's look or the pawn's pitch. */
+  pitch: z.number().min(-89).max(89).optional(),
+  /** Seconds the camera trails what it follows; 0 welds it. */
+  lag: z.number().min(0).optional(),
+  /** Whether a wall between the body and the camera pulls the camera in. */
+  collision: z.boolean().optional(),
+  /** `look`: aimed where the player looks; `pawn`: kept behind the played actor's nose. */
+  follow: z.enum(['look', 'pawn']).optional(),
+})
+export type PlayCamera = z.infer<typeof PlayCamera>
+
+/** A car's running gear, on the `pawn` actor (its dynamic body). */
+export const VehicleSettings = z.object({
+  /** Names of the pawn's child meshes drawn as its wheels; those ahead of its centre steer. */
+  wheels: z.array(z.string()),
+  /** Metres. */
+  wheelRadius: z.number().positive(),
+  /** Metres. */
+  wheelWidth: z.number().positive(),
+  /** Metres of spring travel. */
+  suspensionLength: z.number().positive(),
+  /** Degrees. */
+  maxSteerAngle: z.number().min(0).max(60),
+  /** Newton-metres at full throttle. */
+  maxTorque: z.number().min(0),
+  /** Which wheels the engine turns. */
+  drive: z.enum(['all', 'front', 'rear']),
+})
+export type VehicleSettings = z.infer<typeof VehicleSettings>
+
+/** An aeroplane's flight model, on the `pawn` actor (its dynamic body). */
+export const AircraftSettings = z.object({
+  /** Newtons at full throttle. */
+  maxThrust: z.number().min(0),
+  /** Square metres of wing. */
+  wingArea: z.number().positive(),
+  /** Degrees of angle of attack past which the wing stops lifting. */
+  stallAngle: z.number().min(1).max(45),
+  /** How hard the control surfaces bite; 1 is a light aircraft. */
+  agility: z.number().min(0),
+  /** Drag coefficient of the airframe. */
+  drag: z.number().min(0).max(1),
+})
+export type AircraftSettings = z.infer<typeof AircraftSettings>
+
+/** The picture's own look: world members and effect passes the engine settings by field miss. */
+export const PostSettings = z.object({
+  /** `world.exposure`: a fixed multiplier of the light, or `auto` (the engine's default). */
+  exposure: z.union([z.number().positive(), z.literal('auto')]).optional(),
+  /** `world.toneMapping`: the display curve; its method is `colorGrading`'s `tonemappingMethod`. */
+  toneMapping: z.enum(['none', 'filmic']).optional(),
+  /** `world.vignette`: 0 none, 0.4 the engine's default. */
+  vignette: z.number().min(0).optional(),
+  /** `world.sharpness`, 0 to 10. */
+  sharpness: z.number().min(0).max(10).optional(),
+  /** The options of `effect.bloom` (`intensity`, `threshold`, `sizeScale`…), on the world's bloom pass. */
+  bloom: z.record(z.string(), JsonValue).optional(),
+  /** The options of `effect.depthOfField` (`focusDistance` in metres, `aperture` f-stop…), added as a pass. */
+  depthOfField: z.record(z.string(), JsonValue).optional(),
+  /** The post-process materials: material files (`.mtlx`) joined to the image. */
+  materials: z
+    .array(
+      z.object({
+        path: z.string().min(1),
+        /** How much of the material joins the image, above 0 and at most 1. */
+        weight: z.number().gt(0).max(1).default(1),
+      }),
+    )
+    .optional(),
+})
+export type PostSettings = z.infer<typeof PostSettings>
+
+export const LevelSettings = z.object({
+  /** The engine's physical sky: air, sun, sky light, height fog, clouds. */
+  sky: Sky,
+  /** Background colour where there is no sky. */
+  background: Color,
+  /**
+   * What hangs behind the level beside the sky's parts, by project path: a sky document (a `.gltf`
+   * under the skyboxes folder), a picture or a 360° video. `null`, or absent as in every level
+   * written before it, hangs nothing.
+   */
+  skybox: z.string().min(1).nullable().optional(),
+  /**
+   * The parts of the sky turned as a picture came to stand alone, each as it stood before
+   * (`withSkyParts`): an engine part has no « off with its fields », so they wait here, given back
+   * as the picture comes down. Empty for a picture behind the physical sky; absent while nothing
+   * hangs, and in every level written before it.
+   */
+  skyAside: SkyByPart.optional(),
+  /** Gravity along -Y in m/s². */
+  gravity: z.number(),
+  /** How the player plays, and the body or machine they play. */
+  player: z.object({
+    walkSpeed: z.number().positive(),
+    jumpSpeed: z.number().positive(),
+    jumps: z.number().int().min(1).max(5),
+    /** Absent: first person. */
+    mode: PlayerMode.optional(),
+    /** Metres from the feet to the eye. */
+    eyeHeight: z.number().positive().optional(),
+    /** Metres, the walking body's capsule from its feet to its top. */
+    capsuleHeight: z.number().positive().optional(),
+    /** Metres. */
+    capsuleRadius: z.number().positive().optional(),
+    /** Metres: the highest ledge climbed without a jump. */
+    stepHeight: z.number().min(0).optional(),
+    /** Degrees from level: the steepest floor stood on. */
+    maxSlope: z.number().min(0).max(89).optional(),
+    /** Share of the keys' push kept in the air, 0 to 1. */
+    airControl: z.number().min(0).max(1).optional(),
+    /** Degrees a second the body turns toward where it walks (third person, top down). */
+    turnSpeed: z.number().min(0).optional(),
+    camera: PlayCamera.optional(),
+    /** Vehicle and aircraft: the name of the actor driven or flown. */
+    pawn: z.string().optional(),
+    /** The label (tag) of the Player Start the game begins at; absent, or
+     *  naming none, the first start. */
+    start: z.string().optional(),
+    vehicle: VehicleSettings.optional(),
+    aircraft: AircraftSettings.optional(),
+  }),
+  /** Below this height the player respawns at the player start. */
+  killZ: z.number(),
+  /** This level's engine settings, over the project's. */
+  engine: EngineSettings.optional(),
+  /** Exposure, display curve, vignette, bloom and depth of field of this level. */
+  post: PostSettings.optional(),
+  /** The interfaces (`.ui.json` project paths) shown over the game when it starts, bottom first. */
+  gui: z.array(z.string()).optional(),
+})
+export type LevelSettings = z.infer<typeof LevelSettings>
+
+/** How many bookmarks a level holds: one per digit key, 0 to 9. */
+export const BOOKMARK_SLOTS = 10
+
+/** Where the editor camera stood and looked when a bookmark was placed, in metres. */
+export const CameraBookmark = z.object({
+  slot: z
+    .number()
+    .int()
+    .min(0)
+    .max(BOOKMARK_SLOTS - 1),
+  position: Vec3,
+  target: Vec3,
+})
+export type CameraBookmark = z.infer<typeof CameraBookmark>
+
+export const Level = z.object({
+  format: z.literal(LEVEL_FORMAT),
+  version: z.literal(LEVEL_VERSION),
+  id: z.string(),
+  name: z.string(),
+  settings: LevelSettings,
+  /** Flat list, parents before their children; the hierarchy is read from `parentId`. */
+  actors: z.array(Actor),
+  /** The editor camera, kept so a level reopens where it was left. */
+  editorCamera: z.object({ position: Vec3, target: Vec3 }).optional(),
+  /** The camera bookmarks, saved with the level. */
+  bookmarks: z.array(CameraBookmark).optional(),
+  /** Terrains and prop scatters, in AI Desktop Studio's `world.layers` shape (`world.ts`). */
+  world: LevelWorld.optional(),
+  /** Painted foliage and procedural volumes, the Foliage mode's (`foliage.ts`). */
+  foliage: LevelFoliage.optional(),
+  /** Landscape splines and paint layers' Layer Infos, which ADS's world has no room for. */
+  landscape: LevelLandscape.optional(),
+})
+export type Level = z.infer<typeof Level>
+
+export const DEFAULT_SETTINGS: LevelSettings = {
+  sky: true,
+  background: '#33363b',
+  gravity: 9.81,
+  player: { walkSpeed: 6, jumpSpeed: 4.2, jumps: 1 },
+  killZ: -30,
+}
+
+/** A level read from disk or from an agent: validated, with a readable reason when refused. */
+export function parseLevel(
+  input: unknown,
+): { ok: true; level: Level } | { ok: false; error: string } {
+  const parsed = Level.safeParse(input)
+  if (parsed.success) return { ok: true, level: parsed.data }
+  return { ok: false, error: z.prettifyError(parsed.error) }
+}

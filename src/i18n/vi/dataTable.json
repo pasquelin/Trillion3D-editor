@@ -1,0 +1,109 @@
+{
+  "dataTable": {
+    "document": {
+      "hint": "Một bảng dữ liệu: các dòng có tên và cột có kiểu, mà các script đọc bằng game.data. Chọn một dòng để chỉnh sửa trong Chi tiết.",
+      "views": "Chế độ xem của bảng dữ liệu",
+      "view": {
+        "table": "Bảng",
+        "json": "JSON"
+      },
+      "viewHint": {
+        "table": "Các dòng và giá trị của chúng, để đọc; sửa một dòng trong Chi tiết",
+        "json": "Tệp như được ghi, để chỉnh sửa như văn bản"
+      },
+      "loading": "Đang đọc bảng dữ liệu…",
+      "loadFailed": "Không thể đọc bảng dữ liệu này.",
+      "invalid": "Văn bản này không phải là bảng dữ liệu hợp lệ: nó chưa được áp dụng.",
+      "writeFailed": "Không thể lưu bảng dữ liệu.",
+      "jsonLabel": "Văn bản của bảng dữ liệu"
+    },
+    "bar": {
+      "add": "Thêm một hàng",
+      "addHint": "Thêm một dòng vào cuối bảng, với giá trị mặc định của mỗi cột",
+      "duplicate": "Nhân bản dòng",
+      "duplicateHint": "Thêm một bản sao của dòng đã chọn, ngay sau nó",
+      "remove": "Xóa dòng",
+      "removeHint": "Bỏ dòng đã chọn khỏi bảng",
+      "pickRowFirst": "Hãy chọn một dòng trong bảng trước: thao tác này chỉ tác động lên dòng đã chọn đang được hiển thị.",
+      "importCsv": "Nhập CSV",
+      "importCsvHint": "Thay thế các dòng bằng các dòng của một tệp có dòng đầu tiên chứa tên các cột; chúng phải là các cột của bảng này",
+      "exportCsv": "Xuất thành CSV",
+      "exportCsvHint": "Tải các dòng về thành một tệp để mở bằng bảng tính, bao gồm cả các thay đổi chưa được lưu"
+    },
+    "menu": {
+      "duplicate": "Nhân bản",
+      "duplicateHint": "Thêm một bản sao của dòng này, ngay sau nó",
+      "moveUp": "Di chuyển dòng lên",
+      "moveUpHint": "Đưa dòng này lên trước dòng trước nó: đây là thứ tự mà các script đọc",
+      "moveDown": "Di chuyển dòng xuống",
+      "moveDownHint": "Đưa dòng này xuống sau dòng kế tiếp: đây là thứ tự mà các script đọc",
+      "copy": "Sao chép",
+      "copyHint": "Giữ dòng này để dán ở đây hoặc trong một bảng khác",
+      "paste": "Dán",
+      "pasteHint": "Thêm dòng đã sao chép vào cuối, với các giá trị mà bảng này có thể nhận",
+      "remove": "Xóa",
+      "removeHint": "Bỏ dòng này khỏi bảng"
+    },
+    "table": {
+      "empty": "Bảng này chưa có dòng nào.",
+      "noMatch": "Không có dòng nào khớp với tìm kiếm này.",
+      "nameHint": "Khóa duy nhất của mỗi dòng: nhờ đó một script tìm được dòng"
+    },
+    "types": {
+      "text": "Văn bản",
+      "number": "Số",
+      "boolean": "Có hoặc không",
+      "color": "Màu",
+      "asset": "Tệp của dự án"
+    },
+    "typeHints": {
+      "text": "Các từ, dài tùy ý: một tên, một mô tả",
+      "number": "Một số lượng, có hoặc không có phần thập phân: một giá, điểm máu",
+      "boolean": "Một ô đánh dấu, mà script đọc là true hoặc false: xếp chồng được, boss…",
+      "color": "Một màu, mà script đọc dưới dạng #rrggbb",
+      "asset": "Đường dẫn của một tệp dự án: một hình ảnh, một mô hình, một âm thanh…"
+    },
+    "row": {
+      "title": "Dòng",
+      "description": "Dòng được chọn trong bảng, như các script đọc nó.",
+      "nameHint": "Khóa của dòng này, duy nhất trong bảng: một script tìm nó bằng row(tên này). Một tên đã được dùng sẽ bị từ chối",
+      "valueHint": "Những gì dòng này chứa ở cột này; nút ở cuối dòng trả lại giá trị mặc định của cột",
+      "assetValueHint": "Tệp mà dòng này giữ ở cột này: hãy chọn trong danh sách, duyệt dự án hoặc thả nó vào đây. Nút ở cuối dòng sẽ gỡ tệp",
+      "none": "Bảng này chưa có dòng nào."
+    },
+    "columns": {
+      "title": "Cột",
+      "description": "Những gì mỗi dòng chứa. Cột đầu tiên, Name, luôn có mặt: nó chứa khóa của các dòng.",
+      "add": "Thêm một cột",
+      "addHint": "Thêm một cột thuộc kiểu đã chọn: mỗi dòng nhận giá trị mặc định của nó",
+      "empty": "Bảng này chỉ có cột Name. Thêm một cột bằng +.",
+      "name": "Tên",
+      "nameHint": "Từ mà script dùng để đọc cột này; các dòng giữ nguyên giá trị khi nó thay đổi, nhưng script đọc từ cũ sẽ không tìm thấy gì nữa",
+      "remove": "Xóa cột",
+      "removeHint": "Xóa cột này và giá trị của nó khỏi mọi dòng",
+      "type": "Loại",
+      "typeHint": "Những gì cột này chứa; khi thay đổi, các dòng giữ lại phần chuyển đổi được và nhận giá trị mặc định cho phần còn lại.",
+      "default": "Mặc định",
+      "defaultHint": "Giá trị mà một dòng mới nhận, và giá trị mà nút cuối dòng trả lại; đổi nó không ảnh hưởng các dòng đã có",
+      "accepts": "Tệp được chấp nhận",
+      "acceptsChoose": "Chọn các loại tệp",
+      "acceptsHint": "Mở danh sách các loại tệp mà cột này có thể nhận",
+      "acceptsRowHint": "Được tick, cột này nhận các tệp thuộc loại này; không tick mục nào thì nó nhận tất cả. Dòng đang giữ một tệp thuộc loại không được tick sẽ quay về mặc định",
+      "acceptsAny": "Tất cả tệp",
+      "stems": {
+        "text": "Văn bản",
+        "number": "Số",
+        "boolean": "Đúng/sai",
+        "color": "Màu",
+        "asset": "Tệp"
+      }
+    },
+    "asset": {
+      "none": "Không có tệp",
+      "missing": "Tệp không tìm thấy",
+      "browse": "Duyệt",
+      "browseHint": "Mở cửa sổ hiển thị các tệp trong dự án mà cột này nhận",
+      "clear": "Gỡ tệp"
+    }
+  }
+}

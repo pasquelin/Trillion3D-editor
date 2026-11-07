@@ -1,0 +1,124 @@
+import { mdiPaletteOutline } from '@mdi/js'
+import { useCallback, useMemo, type DragEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  CategoryFoldButton,
+  CategoryPanel,
+  type CategorySection,
+} from '@/components/CategoryPanel/CategoryPanel'
+import { EmptyState } from '@/components/EmptyState'
+import { useMaterialNodeTable } from '@/engine/materialNodes'
+import { useFrontPath } from '@/features/shell/documents'
+import { HINT_LEFT } from '@/helpers/tooltip'
+import { categoryOf, paletteKinds, PALETTE_CATEGORIES } from '@/model/materialNodeTable'
+import { materialDocuments } from '../materialDocuments'
+import { familyLook } from '../materialFamilies'
+import { placeInGraph } from '../materialView'
+import { BASIC_SECTION, basicKinds, recentKinds, rememberKind } from '../paletteSections'
+import { PALETTE_MIME } from './MaterialPalette'
+
+/** The kinds the material in front can hold, read alone: an edit of it redraws nothing here. */
+function usePaletteKinds(path: string | null): readonly string[] | null {
+  const type = materialDocuments.useEntries(state =>
+    path ? state.entries[path]?.value.type : undefined,
+  )
+  const domain = materialDocuments.useEntries(state => {
+    const asset = path ? state.entries[path]?.value : undefined
+    return asset?.type === 'material' ? asset.domain : 'surface'
+  })
+  const table = useMaterialNodeTable()
+  return useMemo(
+    () =>
+      table && type && type !== 'instance'
+        ? paletteKinds(table, domain, type === 'function')
+        : null,
+    [domain, table, type],
+  )
+}
+
+/** The Palette's title row. */
+export function MaterialPaletteActions() {
+  return <CategoryFoldButton panel="palette" />
+}
+
+/**
+ * Palette: every node the graph in front can hold, by family — the right-click menu's list, kept
+ * open beside the graph. A row is dragged onto the graph where it goes, or double-clicked (Enter
+ * on the lit row) to land in the middle of what the graph shows; either is `material.addNode`.
+ */
+export function MaterialPalettePanel() {
+  const { t } = useTranslation()
+  const path = useFrontPath('material')
+  const kinds = usePaletteKinds(path)
+  const onAdd = useCallback(
+    (kind: string) => {
+      if (path) placeInGraph(path, kind)
+    },
+    [path],
+  )
+  if (!path || !kinds)
+    return <EmptyState icon={mdiPaletteOutline} message={t('material.loading')} />
+  return <PaletteBrowser key={path} kinds={kinds} onAdd={onAdd} />
+}
+
+const dragNode = (kind: string, event: DragEvent) => {
+  event.dataTransfer.setData(PALETTE_MIME, kind)
+  event.dataTransfer.effectAllowed = 'copy'
+  rememberKind(kind)
+}
+
+const sameKind = (kind: string) => kind
+
+function PaletteBrowser({
+  kinds,
+  onAdd,
+}: {
+  kinds: readonly string[]
+  onAdd: (kind: string) => void
+}) {
+  const { t } = useTranslation()
+  // Only the families this graph can hold: a choice that empties the list is no choice.
+  const sections = useMemo(
+    (): readonly CategorySection<string>[] => [
+      { id: BASIC_SECTION, title: t('material.categories.basic'), items: basicKinds(kinds) },
+      ...PALETTE_CATEGORIES.map(one => ({
+        id: one,
+        title: t(`material.categories.${one}`),
+        items: kinds.filter(kind => categoryOf(kind) === one),
+      })),
+    ],
+    [kinds, t],
+  )
+  const describe = useCallback(
+    (kind: string) => {
+      const look = familyLook(kind)
+      const hint = t(`material.nodeHints.${kind}`)
+      return {
+        icon: look.icon,
+        ink: look.ink,
+        tile: look.tile,
+        title: t(`material.nodeKinds.${kind}`),
+        subtitle: hint,
+        tip: HINT_LEFT(t('material.paletteRowHint', { hint })),
+      }
+    },
+    [t],
+  )
+  return (
+    <CategoryPanel
+      panel="palette"
+      scId="material.palette"
+      sections={sections}
+      recents={() => recentKinds(kinds)}
+      recentTitle={t('material.categories.recent')}
+      keyOf={sameKind}
+      describe={describe}
+      categoryLabel={t('material.paletteCategory')}
+      onActivate={kind => {
+        rememberKind(kind)
+        onAdd(kind)
+      }}
+      onDragStart={dragNode}
+    />
+  )
+}

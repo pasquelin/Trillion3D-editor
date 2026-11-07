@@ -1,0 +1,518 @@
+{
+  "commands": {
+    "projectNew": {
+      "title": "New project",
+      "help": "Opens the New document window on the project: its name, its starting template and where it is kept. A project is the folder holding everything you make: the scenes, the scripts, the pictures and the models."
+    },
+    "projectOpen": {
+      "title": "Open project",
+      "help": "Picks a project already saved in this browser and opens it in place of the current one."
+    },
+    "projectOpenFolder": {
+      "title": "Open a folder of the disk",
+      "help": "Opens a folder of your disk as a project: the editor reads and writes straight into it."
+    },
+    "projectImport": {
+      "title": "Import project",
+      "help": "Opens a project exported as a .zip, from another computer for instance."
+    },
+    "projectExport": {
+      "title": "Export project",
+      "help": "Packs the whole project into a .zip file, to back it up or open it elsewhere."
+    },
+    "projectClose": {
+      "title": "Close project",
+      "help": "Closes the current project, after offering to save the scene if it changed."
+    },
+    "levelNew": {
+      "title": "New scene",
+      "help": "Opens the New document window on the scene: its name, its starting template and its folder"
+    },
+    "levelSave": {
+      "title": "Save scene",
+      "help": "Writes the open scene into the project, with the editor camera’s position. Until it is saved, a dot says so at the top right."
+    },
+    "levelSaveAs": {
+      "title": "Save scene as",
+      "help": "Writes the scene under another name and carries on with it: the original file stays as it was at the last save."
+    },
+    "assetsImport": {
+      "title": "Import files",
+      "help": "Adds pictures, models, sounds or scripts picked on the disk to the project."
+    },
+    "scriptNew": {
+      "title": "New script",
+      "help": "Opens the New document window on the script: its name, its starting behaviour and its folder"
+    },
+    "scriptCheck": {
+      "title": "Check scripts",
+      "help": "Compiles every script of the project and says in the log what is wrong, without starting the game."
+    },
+    "gameExport": {
+      "title": "Export game",
+      "help": "Builds the game as HTML and JavaScript, ready to be put online or opened in a browser."
+    },
+    "layoutReset": {
+      "title": "Reset layout",
+      "help": "Puts the editor’s panels back where they started."
+    },
+    "appSettings": {
+      "title": "Settings",
+      "help": "Opens the settings window — this one: the project, the rendering, the editor, the shortcuts and the mouse."
+    },
+    "appShortcuts": {
+      "title": "Shortcuts & mouse",
+      "help": "Opens this page of the settings: the key of each action and the gestures of the 3D view."
+    },
+    "scenePlay": {
+      "title": "Play",
+      "help": "Starts the scene in the game window, over the view."
+    },
+    "sceneNavigate": {
+      "title": "Navigate",
+      "help": "Move through the scene as in a game: the mouse holds the view, W A S D travel, E and Q rise and fall. The wheel sets the speed. Escape gives the mouse back."
+    },
+    "sceneTranslate": {
+      "title": "Move",
+      "help": "Drags the chosen object from one place to another, by pulling the coloured arrows — one per direction."
+    },
+    "sceneRotate": {
+      "title": "Rotate",
+      "help": "Turns the chosen object on itself, by pulling the coloured rings — one per axis."
+    },
+    "sceneScale": {
+      "title": "Scale",
+      "help": "Makes the chosen object bigger or smaller, by pulling its handles."
+    },
+    "sceneFrame": {
+      "title": "Frame selection",
+      "help": "Brings the camera close enough that the chosen object fills the view. Handy when you are lost, or when an object is tiny. With nothing selected, frames the whole scene."
+    },
+    "sceneSnap": {
+      "title": "Snapping",
+      "help": "Turns the handles’ snapping on or off: moves, turns and scales then go by steps."
+    },
+    "sceneSpace": {
+      "title": "Local frame",
+      "help": "Lines the handles up with the object’s own orientation rather than the world’s. On a turned object, that is what lets you move it “towards its front” rather than north."
+    },
+    "sceneGrid": {
+      "title": "Grid",
+      "help": "Shows or hides the floor grid."
+    },
+    "sceneStats": {
+      "title": "Engine statistics",
+      "help": "Shows or hides the engine’s statistics panel over the view."
+    },
+    "sceneViewFront": {
+      "title": "Look from the front",
+      "help": "Puts the camera in front of the scene, square to the axis. The reference view for judging a silhouette."
+    },
+    "sceneViewBack": {
+      "title": "Look from the back",
+      "help": "Puts the camera behind the scene, square to the axis."
+    },
+    "sceneViewRight": {
+      "title": "Look from the right",
+      "help": "Puts the camera to the right of the scene, square to the axis."
+    },
+    "sceneViewLeft": {
+      "title": "Look from the left",
+      "help": "Puts the camera to the left of the scene, square to the axis."
+    },
+    "sceneViewTop": {
+      "title": "Look from above",
+      "help": "Puts the camera above the scene, looking straight down. What the objects are laid out on the ground from."
+    },
+    "sceneViewBottom": {
+      "title": "Look from below",
+      "help": "Puts the camera under the scene, looking straight up."
+    },
+    "sceneQuad": {
+      "title": "Four views",
+      "help": "Splits the viewport in four — top, front and side around the view being flown. Each quarter orbits under the pointer; the flown one keeps the gizmos."
+    },
+    "sceneGroup": {
+      "title": "Group",
+      "help": "Files the selected objects under one group. Moving the group moves them all, and ⌘Z takes the grouping back."
+    },
+    "sceneRename": {
+      "title": "Rename",
+      "help": "Opens the selected actor’s name in the Outliner to be typed over, as a double-click on it does."
+    },
+    "sceneDuplicate": {
+      "title": "Duplicate",
+      "help": "Puts a copy of the selection at the very same place, then selects it."
+    },
+    "sceneDelete": {
+      "title": "Delete",
+      "help": "Removes everything selected from the scene. Nothing is lost for good: ⌘Z brings it back."
+    },
+    "sceneSelectAll": {
+      "title": "Select all",
+      "help": "Selects every actor of the scene."
+    },
+    "sceneDeselect": {
+      "title": "Deselect",
+      "help": "Empties the selection: the handles go away."
+    },
+    "sceneFindInContentBrowser": {
+      "title": "Find in Content Browser",
+      "help": "Shows in the Content Browser the files the selected actors are made of: model, material, images, sound, scripts."
+    },
+    "sceneUndo": {
+      "title": "Undo",
+      "help": "Takes back the last thing you did in the scene."
+    },
+    "sceneRedo": {
+      "title": "Redo",
+      "help": "Does again what you have just undone. Handy after undoing once too often."
+    },
+    "explorerOpen": {
+      "title": "Open",
+      "help": "Opens the chosen file: a scene in the view, a script in the code editor, a picture in the viewer."
+    },
+    "explorerRename": {
+      "title": "Rename",
+      "help": "Renames the chosen file or folder, in place."
+    },
+    "explorerDuplicate": {
+      "title": "Duplicate",
+      "help": "Puts a copy of the chosen files beside them."
+    },
+    "explorerDelete": {
+      "title": "Delete",
+      "help": "Moves the chosen files to the project’s trash, where they can be restored from."
+    },
+    "explorerSelectAll": {
+      "title": "Select all",
+      "help": "Selects everything the current folder shows."
+    },
+    "sceneSelect": {
+      "title": "Select",
+      "help": "The plain tool: click an object in the scene to choose it, without doing anything to it. It is the one you come back to between manipulations."
+    },
+    "undo": {
+      "title": "Undo",
+      "help": "Takes back the last thing you did in this document. Each document has its own stack: undo acts on the tab in front, not on the others."
+    },
+    "redo": {
+      "title": "Redo",
+      "help": "Does again what you have just undone. Handy after undoing once too often."
+    },
+    "canvasZoomIn": {
+      "title": "Zoom in",
+      "help": "Magnifies the view one step, around the middle of what is visible. The image itself is untouched — only the way it is looked at."
+    },
+    "canvasZoomOut": {
+      "title": "Zoom out",
+      "help": "Shrinks the view one step, to take in the whole image again."
+    },
+    "canvasZoomFit": {
+      "title": "Fit to window",
+      "help": "Frames the whole image in the panel, with a margin, and never magnifies it past its actual size."
+    },
+    "canvasZoomActual": {
+      "title": "Actual size",
+      "help": "One image pixel per screen pixel: the only scale at which sharpness can be judged."
+    },
+    "appNew": {
+      "title": "New…",
+      "help": "Opens the window that makes a project or a document, from any screen"
+    },
+    "guiNew": {
+      "title": "New interface",
+      "help": "Opens the New document window on the interface: its name, its starting template and its folder"
+    },
+    "inputMapNew": {
+      "title": "New control map",
+      "help": "Creates an input map from a standard starting point"
+    },
+    "animationGraphNew": {
+      "title": "New animation graph",
+      "help": "Opens the New document window on the animation graph: its name, its starting point and its folder"
+    },
+    "landscapeBrushBigger": {
+      "title": "Increase brush size",
+      "help": "Grows the landscape brush by 5 % at each press"
+    },
+    "landscapeBrushSmaller": {
+      "title": "Decrease brush size",
+      "help": "Shrinks the landscape brush by 5 % at each press"
+    },
+    "landscapeStrengthUp": {
+      "title": "Increase brush strength",
+      "help": "Strengthens the landscape brush at each press"
+    },
+    "landscapeStrengthDown": {
+      "title": "Decrease brush strength",
+      "help": "Weakens the landscape brush at each press"
+    },
+    "landscapeFalloffUp": {
+      "title": "Increase brush falloff",
+      "help": "Widens the part of the landscape brush that fades towards its rim"
+    },
+    "landscapeFalloffDown": {
+      "title": "Decrease brush falloff",
+      "help": "Narrows the part of the landscape brush that fades towards its rim"
+    },
+    "levelSequenceNew": {
+      "title": "New sequence",
+      "help": "Opens the New document window on the sequence: its name, its template and its folder"
+    },
+    "sequencerAddKey": {
+      "title": "Add key",
+      "help": "Keys the selected actors’ transform at the playhead"
+    },
+    "sequencerPlay": {
+      "title": "Play or pause",
+      "help": "Plays the sequence in the 3D view, or stops it where it stands"
+    },
+    "sequencerToStart": {
+      "title": "Go to start",
+      "help": "Puts the playhead at the start of the playback range"
+    },
+    "sequencerToEnd": {
+      "title": "Go to end",
+      "help": "Puts the playhead at the end of the playback range"
+    },
+    "sequencerPreviousFrame": {
+      "title": "Previous frame",
+      "help": "Moves the playhead one frame back"
+    },
+    "sequencerNextFrame": {
+      "title": "Next frame",
+      "help": "Moves the playhead one frame on"
+    },
+    "sequencerPreviousKey": {
+      "title": "Previous key",
+      "help": "Puts the playhead on the key before"
+    },
+    "sequencerNextKey": {
+      "title": "Next key",
+      "help": "Puts the playhead on the key after"
+    },
+    "sequencerRangeStart": {
+      "title": "Range start here",
+      "help": "Starts the playback range at the playhead"
+    },
+    "sequencerRangeEnd": {
+      "title": "Range end here",
+      "help": "Ends the playback range at the playhead"
+    },
+    "sequencerDelete": {
+      "title": "Delete",
+      "help": "Removes what is picked from the sequence: keys, camera cuts, events, sounds, subsequences"
+    },
+    "sequencerKeyAuto": {
+      "title": "Cubic keys, auto tangents",
+      "help": "Turns the picked keys into a curve whose slope the editor sets, never overshooting"
+    },
+    "sequencerKeyUser": {
+      "title": "Cubic keys, user tangent",
+      "help": "Turns the picked keys into a curve with one slope you set"
+    },
+    "sequencerKeyBreak": {
+      "title": "Cubic keys, broken tangents",
+      "help": "Turns the picked keys into a curve with two slopes, arriving and leaving"
+    },
+    "sequencerKeyLinear": {
+      "title": "Linear keys",
+      "help": "Goes from one key to the next in a straight line"
+    },
+    "sequencerKeyConstant": {
+      "title": "Constant keys",
+      "help": "Holds the value until the next key, then jumps"
+    },
+    "foliageTypeNew": {
+      "title": "New foliage type",
+      "help": "Opens the New document window on the foliage type: its name, its starting template and its folder"
+    },
+    "particleSystemNew": {
+      "title": "New particle system",
+      "help": "Opens the New document window on the particle system: its name, its starting template and its folder"
+    },
+    "dataTableNew": {
+      "title": "New data table",
+      "help": "Opens the New document window on the data table: its name, its starting template and its folder"
+    },
+    "materialNew": {
+      "title": "New material",
+      "help": "Opens the New document window on the material: its name, its starting template and its folder"
+    },
+    "sceneIsolate": {
+      "title": "Isolate selection",
+      "help": "Leaves only the chosen objects on screen while you work on them. Nothing is changed: pressing it again gives the scene back exactly as it was, including the objects you had hidden yourself."
+    },
+    "sceneHide": {
+      "title": "Hide selection",
+      "help": "Takes the chosen objects out of the view without touching the document. Show all brings them back."
+    },
+    "sceneShowAll": {
+      "title": "Show all",
+      "help": "Undoes the hiding and isolating done from the viewport. Objects the document itself declares hidden stay hidden."
+    },
+    "sceneDisplay": {
+      "title": "Display mode",
+      "help": "Cycles what the viewport draws: the surfaces, their edges alone, or both together. The button’s menu picks one directly."
+    },
+    "sceneCopy": {
+      "title": "Copy",
+      "help": "Holds on to the selection so it can be pasted, here or in another scene. This is the studio’s own clipboard: it leaves the system one alone."
+    },
+    "sceneCut": {
+      "title": "Cut",
+      "help": "Holds on to the selection and takes it out of the scene. ⌘Z brings it back."
+    },
+    "scenePaste": {
+      "title": "Paste",
+      "help": "Puts what was copied into the scene in front, and selects it. Pasting twice makes two separate copies."
+    },
+    "sceneUngroup": {
+      "title": "Ungroup",
+      "help": "Takes the actors out of the selected groups, where they stand and without moving them, then deletes the emptied groups."
+    },
+    "sceneAttach": {
+      "title": "Attach to the last chosen",
+      "help": "Hangs the selected actors under the one chosen last: moving it takes them along. The same as dropping them on its row in the Outliner, from the keyboard."
+    },
+    "sceneSnapToFloor": {
+      "title": "Snap to floor",
+      "help": "Drops each chosen actor straight down until it rests on what is under it: the ground, a terrain, another object. An actor with nothing under it stays put."
+    },
+    "sceneSelectChildren": {
+      "title": "Select children",
+      "help": "Replaces the selection with what hangs directly under it, one level down. Handy to take a group’s contents without the group."
+    },
+    "sceneSelectDescendants": {
+      "title": "Select all descendants",
+      "help": "Replaces the selection with everything that hangs under it, at every level."
+    },
+    "sceneSelectSameKind": {
+      "title": "Select all of the same kind",
+      "help": "Selects every actor of the scene of the same kind as those chosen: the same shape for a mesh, the same type for a light."
+    },
+    "sceneGameView": {
+      "title": "Game view",
+      "help": "Shows the scene as the game will: no grid, no icons for lamps and cameras, no volumes, no outline or handles. Called again, it gives the aids back."
+    },
+    "sceneImmersive": {
+      "title": "Immersive view",
+      "help": "Spreads the viewport over the whole window, its two bars with it: the panels and the menu bar go under it. Called again, it gives the layout back."
+    },
+    "sceneBookmarkSet": {
+      "help": "Keeps where the camera stands and what it looks at under this digit, in place of what it held. The bookmark is saved with the scene, and ⌘Z takes it back."
+    },
+    "sceneBookmarkJump": {
+      "help": "Takes the camera back to where this bookmark keeps it. Greyed while the scene has none under this digit."
+    },
+    "sceneBookmarkSet0": {
+      "title": "Set bookmark 0"
+    },
+    "sceneBookmarkJump0": {
+      "title": "Jump to bookmark 0"
+    },
+    "sceneBookmarkSet1": {
+      "title": "Set bookmark 1"
+    },
+    "sceneBookmarkJump1": {
+      "title": "Jump to bookmark 1"
+    },
+    "sceneBookmarkSet2": {
+      "title": "Set bookmark 2"
+    },
+    "sceneBookmarkJump2": {
+      "title": "Jump to bookmark 2"
+    },
+    "sceneBookmarkSet3": {
+      "title": "Set bookmark 3"
+    },
+    "sceneBookmarkJump3": {
+      "title": "Jump to bookmark 3"
+    },
+    "sceneBookmarkSet4": {
+      "title": "Set bookmark 4"
+    },
+    "sceneBookmarkJump4": {
+      "title": "Jump to bookmark 4"
+    },
+    "sceneBookmarkSet5": {
+      "title": "Set bookmark 5"
+    },
+    "sceneBookmarkJump5": {
+      "title": "Jump to bookmark 5"
+    },
+    "sceneBookmarkSet6": {
+      "title": "Set bookmark 6"
+    },
+    "sceneBookmarkJump6": {
+      "title": "Jump to bookmark 6"
+    },
+    "sceneBookmarkSet7": {
+      "title": "Set bookmark 7"
+    },
+    "sceneBookmarkJump7": {
+      "title": "Jump to bookmark 7"
+    },
+    "sceneBookmarkSet8": {
+      "title": "Set bookmark 8"
+    },
+    "sceneBookmarkJump8": {
+      "title": "Jump to bookmark 8"
+    },
+    "sceneBookmarkSet9": {
+      "title": "Set bookmark 9"
+    },
+    "sceneBookmarkJump9": {
+      "title": "Jump to bookmark 9"
+    },
+    "sceneFrameFollow": {
+      "title": "Follow the selection",
+      "help": "Frames the selection and keeps it in view: whatever moves takes the camera along, at the angle and distance already chosen. Called again, it lets go."
+    },
+    "sceneProjection": {
+      "title": "Projection",
+      "help": "Switches between perspective, where receding lines converge, and orthographic projection, where parallels stay parallel. That is what lets an alignment be judged by eye."
+    },
+    "sceneMaximize": {
+      "title": "Maximize viewport",
+      "help": "Puts away every panel around the documents so the view has the room; the header, the rails and the status bar stay. Called again, it gives the panels back as they were."
+    },
+    "scenePilot": {
+      "title": "Pilot actor",
+      "help": "The camera takes the chosen actor’s place and looks where it looks; flying or turning the view then carries it along, to aim a camera or a lamp by eye. Called again, it ejects. The whole flight undoes in one step."
+    },
+    "sceneSnapToView": {
+      "title": "Move to camera",
+      "help": "Puts the chosen actors where the view’s camera stands, turned the way it looks. Handy to set a camera or a lamp on what one sees."
+    },
+    "sceneLockMovement": {
+      "title": "Lock movement",
+      "help": "Closes every padlock of the chosen actors: neither the handles nor the Details move them any more. Called again, it opens them. The lock lasts the visit, like each padlock."
+    },
+    "skyboxNew": {
+      "title": "New sky",
+      "help": "Opens the New document window on the sky: its name and its folder"
+    },
+    "skyboxView": {
+      "title": "Change the view",
+      "help": "Cycles through the four ways of looking at the sky: immersive, panoramic, cross, faces."
+    },
+    "skyboxProbes": {
+      "title": "Light probes",
+      "help": "Shows or hides the witness spheres. A sky is judged by what it lights, not by its own image."
+    }
+  },
+  "keys": {
+    "Space": "Space",
+    "Enter": "Enter",
+    "Escape": "Esc",
+    "Delete": "Delete",
+    "Backspace": "Backspace",
+    "Tab": "Tab",
+    "Home": "Home",
+    "End": "End",
+    "PageUp": "Page Up",
+    "PageDown": "Page Down"
+  }
+}

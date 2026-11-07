@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest'
+import { SECOND } from '@shared/domain/time'
+import type { SequenceKey, SequenceTrack } from '@/model/sequence'
+import { newKey, settledKeys } from '@/runtime/sequenceCurve'
+import {
+  channelRanges,
+  handlesOf,
+  hitCurves,
+  slopeOfHandle,
+  valueOfY,
+  valueRange,
+} from './sequenceCurvePainter'
+import { RULER_HEIGHT } from './timelineGeometry'
+
+const track: SequenceTrack = {
+  id: 't',
+  property: 'lightIntensity',
+  channels: [{ keys: settledKeys([newKey(0, 2, 'cubic'), newKey(SECOND, 10, 'cubic')]) }],
+}
+const viewport = { scale: 100 / SECOND, offset: 0, scrollTop: 0 }
+const size = { width: 400, height: RULER_HEIGHT + 232 }
+
+describe('the curve editor', () => {
+  it('spans every key and the curve between them, never a flat zero span', () => {
+    expect(valueRange(track, 0, 2 * SECOND)).toEqual({ low: 2, high: 10 })
+    const flat = { ...track, channels: [{ keys: [newKey(0, 3, 'cubic')] }] }
+    expect(valueRange(flat, 0, SECOND)).toEqual({ low: 2.5, high: 3.5 })
+  })
+
+  it('gives each channel its own scale in the normalized view, one shared otherwise', () => {
+    const two: SequenceTrack = {
+      id: 'c',
+      property: 'lightColor',
+      channels: [
+        { keys: [newKey(0, 0, 'linear'), newKey(SECOND, 1, 'linear')] },
+        { keys: [newKey(0, 0, 'linear'), newKey(SECOND, 100, 'linear')] },
+        { keys: [] },
+      ],
+    }
+    const shared = channelRanges(two, 0, SECOND, false)
+    expect(shared[0]).toEqual({ low: 0, high: 100 })
+    const own = channelRanges(two, 0, SECOND, true)
+    expect([own[0], own[1]]).toEqual([
+      { low: 0, high: 1 },
+      { low: 0, high: 100 },
+    ])
+  })
+
+  it('reads a height back as the value a key dragged there takes', () => {
+    const range = { low: 0, high: 10 }
+    expect(valueOfY(RULER_HEIGHT + 16, range, size)).toBeCloseTo(10)
+    expect(valueOfY(size.height - 16, range, size)).toBeCloseTo(0)
+  })
+
+  it('takes the key square under the pointer, the ruler above the curves', () => {
+    const ranges = [valueRange(track, 0, 4 * SECOND)]
+    const paint = { track, viewport, ranges, picked: null }
+    const point = { x: 100, y: RULER_HEIGHT + 16 }
+    expect(hitCurves(paint, size, point)).toEqual({ kind: 'key', channel: 0, time: SECOND })
+    expect(hitCurves(paint, size, { x: 50, y: 4 })).toMatchObject({ kind: 'ruler' })
+    expect(hitCurves(paint, size, { x: 300, y: 120 })).toBeNull()
+  })
+
+  it('draws the slope as a handle and reads a dragged handle back as that slope', () => {
+    const range = { low: 0, high: 10 }
+    const key: SequenceKey = {
+      ...newKey(SECOND, 5, 'cubic'),
+      tangentMode: 'user',
+      arrive: 4,
+      leave: 4,
+    }
+    const handles = handlesOf(key, range, viewport, size)
+    expect(slopeOfHandle(key, handles.leave, 'leave', range, viewport, size)).toBeCloseTo(4)
+    expect(slopeOfHandle(key, handles.arrive, 'arrive', range, viewport, size)).toBeCloseTo(4)
+    const paint = { track, viewport, ranges: [range], picked: { channel: 0, time: SECOND } }
+    const picked: SequenceTrack = { ...track, channels: [{ keys: [key] }] }
+    expect(hitCurves({ ...paint, track: picked }, size, handles.leave)).toMatchObject({
+      kind: 'handle',
+      side: 'leave',
+    })
+  })
+})

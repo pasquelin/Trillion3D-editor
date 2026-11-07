@@ -1,0 +1,29 @@
+{
+  "audio": {
+    "fileRole": "El sonido del proyecto que editas: no se escribe nada hasta que pulses «Aplicar»",
+    "unreadable": "No se ha podido descodificar este archivo.",
+    "copyName": "{{name}} (editado)",
+    "selection": "Selección {{from}} – {{to}}",
+    "noSelection": "Arrastra sobre la forma de onda para seleccionar",
+    "savedBeside": "{{source}} no se puede reescribir: sus ediciones se han guardado en {{path}}. Lo que reproduce {{source}}, incluido el juego exportado, sigue reproduciendo el original."
+  },
+  "audioTools": {
+    "crop": "Recortar",
+    "cropHint": "Ajusta el sonido a la selección",
+    "fadeIn": "Fundido de entrada",
+    "fadeInHint": "Sube desde el silencio a lo largo de la selección",
+    "fadeOut": "Fundido de salida",
+    "fadeOutHint": "Baja hasta el silencio a lo largo de la selección",
+    "normalize": "Normalizar",
+    "normalizeHint": "Lleva el nivel a −14 LUFS",
+    "trimSilence": "Recortar silencios",
+    "trimSilenceHint": "Ajusta el sonido a lo que no es silencio",
+    "compare": "A/B",
+    "compareHint": "Reproduce la fuente, sin deshacer nada",
+    "apply": "Aplicar",
+    "applyHint": "Escribe el sonido editado en su propio archivo; las ediciones y su historial se borran, y esto no se puede deshacer",
+    "applyCompressedHint": "Un archivo comprimido (MP3, OGG, M4A, FLAC) no se puede volver a escribir: usa «Guardar como nuevo»",
+    "saveAs": "Guardar como nuevo",
+    "saveAsHint": "Escribe una copia en la carpeta de sonidos, sin tocar la fuente"
+  }
+}

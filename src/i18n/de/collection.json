@@ -1,0 +1,17 @@
+{
+  "collection": {
+    "search": "Suchen…",
+    "searchHint": "Filtert die Sammlung nach Namen",
+    "sort": "Sortieren",
+    "gridView": "Symbole",
+    "listView": "Liste",
+    "smaller": "Kleinere Miniaturen",
+    "larger": "Größere Miniaturen",
+    "loading": "Wird geladen…",
+    "noMatch": "Kein Ergebnis für diesen Filter.",
+    "more": "Mehr Filter",
+    "fewer": "Weniger Filter",
+    "moreHint": "Zeigt die übrigen Filter und die Anzeigeoptionen",
+    "fewerHint": "Klappt die Filter ein, um Platz für die Sammlung zu schaffen"
+  }
+}

@@ -1,0 +1,462 @@
+{
+  "details": {
+    "kinds": {
+      "mesh": "Bentuk",
+      "light": "Lampu",
+      "camera": "Kamera",
+      "group": "Grup",
+      "playerStart": "Titik awal pemain",
+      "trigger": "Pemicu",
+      "model": "Model",
+      "constraint": "Batasan fisika",
+      "particleEffect": "Efek partikel",
+      "ambientSound": "Suara ambien",
+      "audioVolume": "Volume audio"
+    },
+    "shapes": {
+      "box": "Kubus",
+      "sphere": "Bola",
+      "cylinder": "Silinder",
+      "cone": "Kerucut",
+      "torus": "Torus",
+      "plane": "Bidang",
+      "capsule": "Kapsul"
+    },
+    "lights": {
+      "directional": "Direksional (matahari)",
+      "point": "Titik",
+      "spot": "Proyektor",
+      "ambient": "Ambiental",
+      "hemisphere": "Langit (hemisfer)",
+      "rectArea": "Persegi"
+    },
+    "settings": {
+      "title": "Adegan",
+      "world": "Dunia",
+      "sceneName": "Nama",
+      "sceneFile": "File",
+      "sceneActors": "Aktor",
+      "sceneLights": "Lampu",
+      "background": "Warna latar",
+      "gravity": "Gravitasi (m/s²)",
+      "player": "Pemain",
+      "walkSpeed": "Kecepatan berjalan (m/s)",
+      "jumpSpeed": "Lompat (m/s)",
+      "jumps": "Jumlah lompatan",
+      "killZ": "Batas jatuh (m)",
+      "partOn": "Aktif",
+      "skyParts": {
+        "atmosphere": "Atmosfer",
+        "sun": "Matahari",
+        "skyLight": "Cahaya langit",
+        "heightFog": "Kabut ketinggian",
+        "clouds": "Awan"
+      },
+      "skyPartNeeds": {
+        "clouds": "Awan memerlukan atmosfer: aktifkan dulu di bagian Atmosfer"
+      },
+      "skyPartHints": {
+        "atmosphere": "Udara planet: warna langit, fajar dan senja, kabut tipis yang membuat kejauhan tampak biru. Awan memerlukannya. Jika dimatikan, atmosfer tidak lagi digambar dan pengaturannya dilupakan",
+        "sun": "Matahari: cahaya direksionalnya, piringannya, bayangannya, dan berkas cahayanya. Jika dimatikan, matahari tidak lagi digambar dan pengaturannya dilupakan",
+        "skyLight": "Cahaya yang disebarkan langit ke mana-mana, yang menerangi area yang teduh. Jika dimatikan, pengaturannya dilupakan",
+        "heightFog": "Kabut yang lebih tebal di dekat tanah dan menipis semakin tinggi. Jika dimatikan, kabut tidak lagi digambar dan pengaturannya dilupakan",
+        "clouds": "Awan volumetrik, diterangi matahari, yang menjatuhkan bayangannya. Jika dimatikan, awan tidak lagi digambar dan pengaturannya dilupakan"
+      },
+      "skyGroups": {
+        "atmosphere": {
+          "air": "Komposisi udara",
+          "planet": "Planet ini",
+          "render": "Perenderan"
+        },
+        "sun": {
+          "shafts": "Sinar cahaya",
+          "clouds": "Matahari dan awan",
+          "advanced": "Lanjutan"
+        },
+        "skyLight": {
+          "source": "Sumber cahaya",
+          "occlusion": "Objek yang menghalangi langit",
+          "clouds": "Di bawah awan",
+          "rays": "Penelusuran sinar"
+        },
+        "heightFog": {
+          "reach": "Jangkauan",
+          "views": "Tempat digambarnya"
+        },
+        "clouds": {
+          "storm": "Badai dan kilat",
+          "layout": "Tata letak",
+          "shape": "Bentuk",
+          "light": "Pencahayaan",
+          "reach": "Jangkauan dan kualitas",
+          "haze": "Kabut pada awan",
+          "visibility": "Visibilitas"
+        }
+      },
+      "skyGroupHints": {
+        "atmosphere": {
+          "air": "Gas yang menentukan warna langit. Ubah untuk langit planet lain atau udara yang sangat tercemar.",
+          "planet": "Ukuran planet dan posisinya di bawah adegan. Hanya terlihat dari sangat tinggi atau dalam adegan yang sangat besar.",
+          "render": "Biaya perhitungan dan apa yang digambar di layar."
+        },
+        "sun": {
+          "shafts": "Sinar yang memancar dari matahari dan sinar yang dipotong objek di kabut saat kita memandang ke arahnya.",
+          "clouds": "Bayangan yang dijatuhkan awan ke tanah dan cahaya matahari di dalamnya.",
+          "advanced": "Pengaturan langka: beberapa lampu direksional, kabut volumetrik."
+        },
+        "skyLight": {
+          "source": "Dari mana gambar langit berasal saat tidak diambil langsung, dan apa yang boleh dilakukan cahaya.",
+          "occlusion": "Bayangan ambien di tempat tertutup, melalui medan jarak.",
+          "clouds": "Cahaya udara yang meredup di bawah awan.",
+          "rays": "Cahaya difus langit yang ditemukan oleh sinar, bukan dibaca dari tangkapan."
+        },
+        "heightFog": {
+          "reach": "Tempat kabut berhenti di kejauhan, dan warna yang diterimanya dari atmosfer.",
+          "views": "Tampilan yang menunjukkan kabut, dan potongannya untuk komposisi."
+        },
+        "clouds": {
+          "storm": "Warna awan badai dan kilat. Untuk langit yang tampak mengancam.",
+          "layout": "Di mana awan berada dan keluarga mana yang mendominasi. Untuk menyusun langit yang presisi.",
+          "shape": "Derau yang membentuk awan: tepi, pusaran, kehalusan. Penyetelan halus, ubah hanya setelah cakupan.",
+          "light": "Bagaimana cahaya menembus awan: bayangan internal, pantulan, halo, tanah.",
+          "reach": "Sejauh mana awan dilacak dan dengan ketelitian apa: kompromi antara ketajaman dan kecepatan.",
+          "haze": "Menunda lapisan udara pada awan yang dekat.",
+          "visibility": "Di mana awan diperhitungkan: tampilan, tangkapan langit, komposisi di atas latar lain."
+        }
+      },
+      "backgroundHint": "Warna polos yang digambar di tempat yang tidak digambar hal lain: atmosfer dan gambar latar menutupinya",
+      "gravityHint": "Percepatan yang menarik benda dan pemain ke bawah saat bermain: 9,81 adalah Bumi, 1,62 Bulan, 0 menghilangkan jatuh",
+      "killZHint": "Ketinggian yang di bawahnya pemain yang jatuh kembali ke Titik awal pemain (KillZ). Tempatkan di bawah titik terendah adegan",
+      "walkSpeedHint": "Kecepatan pemain saat berjalan, dalam permainan",
+      "jumpSpeedHint": "Kecepatan ke atas saat lompatan dimulai: 4,2 m/s menaikkan sekitar 0,9 m di bawah gravitasi Bumi",
+      "jumpsHint": "Berapa kali pemain melompat beruntun sebelum menyentuh tanah lagi: 1 adalah lompatan tunggal, 2 lompatan ganda",
+      "noLevel": "Buka adegan untuk melihat pengaturannya.",
+      "backdrop": "Latar belakang",
+      "backdropKind": "Latar",
+      "backdrops": {
+        "sky": "Langit fisik",
+        "color": "Warna",
+        "skybox": "Skybox"
+      },
+      "backdropHints": {
+        "sky": "Langit mesin di belakang adegan: udara, matahari, cahaya langit, kabut, dan awan, masing-masing diatur di bagiannya sendiri di bawah. Gambar yang dipilih di baris Langit ditempatkan di belakang awan dan kabut",
+        "color": "Warna polos di belakang adegan, tanpa langit atau matahari: hanya lampu milik adegan itu sendiri yang meneranginya. Berpindah dari satu latar ke latar lain mengembalikan langit ke nilai awalnya",
+        "skybox": "Langit proyek, gambar, atau video 360° saja di belakang adegan: ikut meneranginya. Udara, matahari, kabut, dan awan dimatikan; menyalakan lagi atmosfer mengembalikan langit fisik, dengan gambar di belakangnya. Diperlukan langit atau gambar dalam proyek"
+      },
+      "skybox": "Langit",
+      "skyboxHint": "Apa yang dipasang di belakang adegan: dokumen langit, dengan penyetelan dan mataharinya, atau gambar atau video 360° apa adanya. Di bawah Langit fisik ia ditempatkan di belakang awan dan kabut; jika tidak, ia menjadi latar belakang sendiri. Seret salah satunya ke sini dari Content Browser",
+      "skyboxNone": "Tidak ada",
+      "skyboxMissing": "Langit tidak ditemukan",
+      "skyboxClear": "Hapus langit",
+      "skyboxClearHint": "Melepas apa yang ada di belakang adegan: bagian langit yang dimatikan atau dinyalakannya kembali seperti semula — file tetap ada di proyek",
+      "skyboxOpen": "Buka langit",
+      "skyboxOpenHint": "Klik dua kali untuk membuka langit ini di ruangnya sendiri"
+    },
+    "engine": "Mesin (lanjutan)",
+    "engineHint": "Bidang mesin untuk aktor ini yang belum ditempatkan di bagian di atas, beserta artinya. Bidang yang diatur di sini lebih diutamakan daripada yang lain.",
+    "engineSearch": "Cari bidang…",
+    "engineTargets": {
+      "object": "Objek",
+      "material": "Material",
+      "light": "Lampu",
+      "physics": "Badan fisika"
+    },
+    "collision": {
+      "title": "Tabrakan",
+      "preset": "Preset",
+      "byBody": "Bawaan ({{profile}})",
+      "profiles": {
+        "NoCollision": "Tanpa tabrakan",
+        "BlockAll": "Memblokir semua",
+        "OverlapAll": "Tumpang tindih semua",
+        "BlockAllDynamic": "Memblokir semua (bergerak)",
+        "OverlapAllDynamic": "Tumpang tindih semua (bergerak)",
+        "IgnoreOnlyPawn": "Mengabaikan karakter",
+        "OverlapOnlyPawn": "Menumpang tindih karakter",
+        "Pawn": "Karakter",
+        "Spectator": "Penonton",
+        "CharacterMesh": "Mesh karakter",
+        "PhysicsActor": "Objek fisika",
+        "Destructible": "Dapat dihancurkan",
+        "InvisibleWall": "Dinding tak terlihat",
+        "InvisibleWallDynamic": "Dinding tak terlihat bergerak",
+        "Trigger": "Zona pemicu",
+        "Ragdoll": "Boneka kain",
+        "Vehicle": "Kendaraan",
+        "UI": "Antarmuka"
+      },
+      "enabled": "Tabrakan aktif",
+      "enabledModes": {
+        "noCollision": "Tanpa tabrakan",
+        "queryOnly": "Hanya kueri (tanpa fisika)",
+        "physicsOnly": "Hanya fisika (tanpa kueri)",
+        "queryAndPhysics": "Kueri dan fisika"
+      },
+      "objectType": "Jenis objek",
+      "responsesTitle": "Respons",
+      "responses": {
+        "ignore": "Abaikan",
+        "overlap": "Tumpang tindih",
+        "block": "Blokir"
+      },
+      "allChannels": "Semua",
+      "channels": {
+        "visibility": "Visibilitas",
+        "camera": "Kamera",
+        "worldStatic": "Dunia statis",
+        "worldDynamic": "Dunia dinamis",
+        "pawn": "Karakter",
+        "physicsBody": "Badan fisika",
+        "vehicle": "Kendaraan",
+        "destructible": "Dapat dihancurkan"
+      },
+      "shape": "Bentuk",
+      "shapes": {
+        "auto": "Otomatis",
+        "box": "Kotak",
+        "sphere": "Bola",
+        "capsule": "Kapsul",
+        "cylinder": "Silinder",
+        "hull": "Selubung cembung",
+        "triangles": "Mesh persis",
+        "compound": "Gabungan"
+      },
+      "halfExtents": "Setengah dimensi (m)",
+      "radius": "Radius dalam m",
+      "halfHeight": "Setengah tinggi (m)",
+      "presetHint": "Pengaturan siap pakai untuk jenis objek dan responsnya; “Bawaan” mengikuti jenis badan",
+      "enabledHint": "Kegunaan volume: kueri (sinar, uji tumpang tindih), fisika (benturan), keduanya, atau tidak sama sekali",
+      "objectTypeHint": "Kanal tempat badan ini berada: badan lain menanggapinya dengan respons mereka sendiri",
+      "responsesHint": "Untuk setiap kanal, apa yang dilakukan badan ini saat objek dari kanal itu menyentuhnya: mengabaikannya, melaporkannya, atau menghentikannya",
+      "allChannelsHint": "Memberikan respons yang sama ke semua kanal sekaligus",
+      "channelHints": {
+        "visibility": "Sinar garis pandang dan tembakan yang dipancarkan skrip: memblokir menyembunyikan apa yang ada di belakangnya",
+        "camera": "Sinar kamera game: memblokir menarik kamera mendekat saat badan ini berada di antaranya",
+        "worldStatic": "Badan diam pada latar: lantai, dinding, batu",
+        "worldDynamic": "Bagian latar yang bergerak: pintu, platform, objek yang didorong",
+        "pawn": "Badan pemain dan karakter yang berjalan",
+        "physicsBody": "Badan yang diserahkan ke simulasi: peti, bola, puing",
+        "vehicle": "Kendaraan yang dikemudikan",
+        "destructible": "Objek yang pecah berkeping-keping"
+      },
+      "shapeHint": "Volume yang bertabrakan: “Otomatis” menurunkannya dari bentuk, selain itu bentuk sederhana, lebih murah dihitung",
+      "halfExtentsHint": "Setengah ukuran kotak tabrakan dalam meter, di setiap sisi pusatnya, sebelum penskalaan",
+      "radiusHint": "Radius volume tabrakan, dalam meter, sebelum penskalaan",
+      "halfHeightHint": "Setengah tinggi bagian lurus volume, dalam meter, sebelum penskalaan"
+    },
+    "materialKinds": {
+      "standard": "Standar",
+      "physical": "Fisik (kaca, pernis, kain)",
+      "basic": "Tanpa pencahayaan",
+      "lambert": "Doff (Lambert)",
+      "phong": "Plastik (Phong)",
+      "toon": "Kartun",
+      "shadow": "Penangkap bayangan"
+    },
+    "materialPhysical": "Kaca, pernis dan kain",
+    "uvModes": {
+      "stretch": "Regangkan ke bentuk",
+      "repeat": "Ulangi per meter",
+      "world": "Sejajarkan dengan dunia"
+    },
+    "cameraProjections": {
+      "perspective": "Perspektif",
+      "orthographic": "Ortografis"
+    },
+    "damping": {
+      "linear": "Redaman linear",
+      "linearHint": "Bagian kecepatannya yang hilang dengan sendirinya setiap detik, seperti diperlambat udara (redaman linear): 0 membiarkannya utuh",
+      "angular": "Redaman sudut",
+      "angularHint": "Bagian putarannya yang hilang dengan sendirinya setiap detik: makin tinggi, makin cepat benda berhenti berputar"
+    },
+    "categories": {
+      "materialOverrides": "Pengaturan material",
+      "translucency": "Translusensi",
+      "translucencySelfShadowing": "Bayangan volume",
+      "rendering": "Perenderan",
+      "lightSource": "Bentuk sumber",
+      "lightAdvanced": "Cahaya lanjutan",
+      "contactShadow": "Bayangan kontak",
+      "rayTracedShadow": "Bayangan dengan sinar",
+      "lightShafts": "Sinar cahaya",
+      "atmosphereAndCloud": "Matahari dan atmosfer",
+      "cloudShadow": "Bayangan dan cahaya awan",
+      "distanceFieldShadows": "Bayangan medan jarak",
+      "hairShadow": "Bayangan rambut",
+      "performance": "Performa"
+    },
+    "categoryHints": {
+      "materialOverrides": "Bagaimana material berbaur dengan apa yang ada di belakangnya, dan sisi mana yang digambarnya",
+      "translucency": "Cahaya, kabut, dan bayangan yang diterima permukaan transparan, serta kapan permukaan itu digambar",
+      "translucencySelfShadowing": "Bayangan yang dijatuhkan permukaan transparan dan yang dikenakannya pada dirinya sendiri, dengan bayangan klasik dan opsi proyek",
+      "rendering": "Urutan di antara objek transparan, kedalaman khusus untuk pascaproses, lubang pada alfa, dan cache bayangan",
+      "lightSource": "Ukuran sumber dan cara cahayanya menurun seiring jarak",
+      "lightAdvanced": "Bagikan cahaya antara refleksi, pantulan, dan kabut, serta pilih apa yang diteranginya",
+      "contactShadow": "Bayangan tipis yang dilacak di layar tempat objek menyentuh permukaan",
+      "rayTracedShadow": "Ganti peta bayangan cahaya ini dengan sinar sungguhan",
+      "lightShafts": "Berkas gelap di kabut dan halo terang di sekitar matahari",
+      "atmosphereAndCloud": "Apa yang menjadi cahaya ini di langit: piringannya dan udara yang dilaluinya",
+      "cloudShadow": "Bayangan yang dijatuhkan awan di bawah matahari ini, dan cahayanya di dalam awan",
+      "distanceFieldShadows": "Hanya dengan peta bayangan klasik: memperpanjang bayangan ke kejauhan melalui penelusuran di medan jarak",
+      "hairShadow": "Bayangan tebal rambut berhelai",
+      "performance": "Jarak di mana cahaya tidak lagi digambar"
+    },
+    "shadingModels": {
+      "defaultLit": "Bawaan (diterangi)",
+      "subsurface": "Subpermukaan",
+      "preintegratedSkin": "Kulit pra-integrasi",
+      "subsurfaceProfile": "Profil subpermukaan (kulit)",
+      "twoSidedFoliage": "Vegetasi dua sisi",
+      "eye": "Mata"
+    },
+    "lightingChannels": {
+      "label": "Kanal cahaya",
+      "objectHint": "Sebuah cahaya hanya menerangi objek ini, dan objek ini hanya menjatuhkan bayangan dalam cahayanya, jika keduanya berbagi salah satu kotak ini: untuk menerangi karakter tanpa menyentuh dekorasi. Hanya kotak 0 secara bawaan",
+      "lightHint": "Cahaya ini hanya menerangi objek yang berbagi salah satu kotak ini, dan hanya objek itu yang menjatuhkan bayangan dalam cahayanya: untuk menerangi karakter tanpa menyentuh dekorasi. Jika semua kotak tidak dicentang, cahaya ini tidak menerangi apa pun; kabut dan cahaya tidak langsung mengabaikannya"
+    },
+    "triggerShapes": {
+      "box": "Kotak",
+      "sphere": "Bola",
+      "capsule": "Kapsul"
+    },
+    "lightFunction": "Fungsi cahaya",
+    "jointKinds": {
+      "fixed": "Tetap",
+      "point": "Bola",
+      "hinge": "Engsel",
+      "slider": "Slider",
+      "distance": "Jarak (tali)",
+      "cone": "Kerucut",
+      "swingTwist": "Bahu (ayunan dan puntiran)",
+      "sixDof": "Enam derajat kebebasan"
+    },
+    "jointMotors": {
+      "none": "Tidak ada",
+      "velocity": "Kecepatan",
+      "position": "Posisi"
+    },
+    "constraintNone": "Tidak ada",
+    "constraintWorld": "Dunia",
+    "sixDofAxes": {
+      "x": "Meluncur di X",
+      "y": "Meluncur di Y",
+      "z": "Meluncur di Z",
+      "turnX": "Berputar di sekitar X",
+      "turnY": "Berputar di sekitar Y",
+      "turnZ": "Berputar di sekitar Z"
+    },
+    "sixDofAxisHint": "Bebas, gerakan diizinkan sepanjang atau sekitar sumbu ini; jika tidak, dikunci. X mengikuti sumbu batasan",
+    "searchNothing": "Tidak ada properti dari pilihan ini yang bernama itu.",
+    "multiple_one": "{{count, number}} aktor dipilih",
+    "multiple_many": "{{count, number}} aktor dipilih: nilai yang dimasukkan berlaku untuk semuanya",
+    "multiple_other": "{{count, number}} aktor dipilih: nilai yang dimasukkan berlaku untuk semuanya",
+    "multipleKinds_one": "{{count, number}} aktor dipilih",
+    "multipleKinds_many": "{{count, number}} aktor dari jenis berbeda: hanya properti yang mereka miliki bersama yang ditampilkan",
+    "multipleKinds_other": "{{count, number}} aktor dari jenis berbeda: hanya properti yang mereka miliki bersama yang ditampilkan",
+    "multipleValues": "Beberapa nilai",
+    "unset": "Tidak ada",
+    "multipleValuesShort": "—",
+    "needs": {
+      "on": "Aktifkan dulu {{names}}.",
+      "off": "Nonaktifkan dulu {{names}}.",
+      "change": "Ubah dulu {{names}}.",
+      "zero": "Kembalikan dulu {{names}} ke 0.",
+      "raise": "Naikkan dulu {{names}} di atas {{past}}.",
+      "lower": "Turunkan dulu {{names}} di bawah {{past}}.",
+      "set": "Atur dulu {{names}} ke “{{to}}”.",
+      "away": "Tidak berpengaruh dengan {{names}} pada “{{from}}”: ubah dulu pengaturan itu.",
+      "parts": "Aktifkan dulu {{parts}} di Detail adegan, tanpa memilih apa pun.",
+      "partsHere": "Aktifkan dulu {{parts}} di panel ini.",
+      "named": "“{{name}}”",
+      "namedSetting": "“{{name}}” (Pengaturan › {{place}})",
+      "namedPart": "“{{name}}” ({{place}})",
+      "partNames": {
+        "atmosphere": "atmosfer",
+        "sun": "matahari",
+        "skyLight": "cahaya langit",
+        "heightFog": "kabut",
+        "clouds": "awan"
+      },
+      "say": {
+        "seeThrough": "Tidak berpengaruh pada permukaan opak: turunkan dulu opasitas di bawah 1, atau pilih mode campur lain.",
+        "opaqueSurface": "Tidak berpengaruh pada permukaan transparan: kembalikan dulu opasitas ke 1 dan mode campur ke Normal.",
+        "colorImage": "Tidak berpengaruh tanpa gambar: pilih dulu gambar di “Warna dasar”.",
+        "hiddenActor": "Tidak berpengaruh selama objek terlihat: sembunyikan dulu, atau letakkan di bawah grup.",
+        "lightFunction": "Pilih dulu “Gambar yang diproyeksikan”, tepat di atas.",
+        "emissiveColor": "Hitam tidak memancarkan apa pun: pilih dulu warna lain di “Emisi”.",
+        "emissiveStrengthFirst": "Naikkan dulu “Intensitas emisi” di atas 0.",
+        "subsurfaceColor": "Hitam tidak melewatkan apa pun: pilih dulu “Warna dalam” lain.",
+        "transmissionFirst": "Naikkan dulu “Tembus pandang” di atas 0.",
+        "clearcoatFirst": "Naikkan dulu “Pernis bening” di atas 0.",
+        "sheenFirst": "Naikkan dulu “Bulu kain” di atas 0.",
+        "metalnessFirst": "Naikkan dulu “Metalik” di atas 0.",
+        "roughnessFirst": "Naikkan dulu “Kekasaran” di atas 0.",
+        "specularFirst": "Tidak berpengaruh selama pantulan belum punya nilainya sendiri: ubah dulu “Kekuatan pantulan”.",
+        "noVarnishNorGlass": "Kain mengalah pada kaca dan pernis: kembalikan dulu “Tembus pandang” dan “Pernis bening” ke 0.",
+        "blendMode": "Tidak berpengaruh pada Opak: pilih dulu “Mode campur” lain.",
+        "maskedBlend": "Pilih dulu “Dimasker” di “Mode campur”.",
+        "springFirst": "Tanpa pegas, tidak ada yang diredam: naikkan dulu “Pegas (Hz)” di atas 0.",
+        "airCoversColor": "Atmosfer menutupinya: matikan dulu di bagian Atmosfer di bawah.",
+        "pictureCoversColor": "Gambar latar menutupinya: pilih dulu “Warna” di “Latar”.",
+        "wired": "Sebuah sambungan sudah memberi nilai ini: lepaskan sambungannya untuk mengaturnya di sini.",
+        "wirePosition": "Hubungkan dulu sesuatu ke masukan Position simpul ini."
+      }
+    },
+    "copyProperty": "Salin",
+    "copyPropertyHint": "Menyimpan nilai properti ini, untuk ditempel ke properti lain dengan jenis yang sama, di sini atau pada aktor lain",
+    "pasteProperty": "Tempel",
+    "pastePropertyHint": "Memberi properti ini nilai yang disalin, sebagai satu langkah yang bisa diurungkan",
+    "pastePropertyNone": "Tidak ada yang bisa ditempel di sini: salin dulu properti dengan jenis yang sama (angka, warna, pilihan dari daftar ini…)",
+    "favourite": "Tambahkan ke favorit",
+    "favouriteHint": "Menyimpan properti ini di antara favorit Anda: bintang di atas panel hanya menampilkan favorit, pada setiap aktor.",
+    "unfavourite": "Hapus dari favorit",
+    "unfavouriteHint": "Properti ini tidak lagi ditampilkan oleh bintang di atas panel.",
+    "favouritesOnly": "Hanya favorit",
+    "favouritesOnlyHint": "Hanya menampilkan properti favorit Anda, dengan semua bagian terbuka; klik kanan pada properti akan menambahkannya atau menghapusnya dari favorit.",
+    "favouritesNone": "Tidak ada properti favorit di sini: klik kanan pada nama properti untuk menambahkannya ke favorit.",
+    "copySection": "Salin bagian",
+    "copySectionHint": "Menyimpan semua nilai bagian ini agar bisa ditempelkan ke bagian yang sejenis, di sini atau pada aktor lain.",
+    "pasteSection": "Tempel bagian",
+    "pasteSectionHint": "Memberi bagian ini nilai-nilai salinan yang dimilikinya bersama, sebagai satu langkah yang bisa diurungkan.",
+    "pasteSectionNone": "Tidak ada yang bisa ditempel di sini: salin dulu sebuah bagian yang memiliki properti bersama dengan bagian ini.",
+    "post": {
+      "grading": "Penilaian Warna",
+      "exposureAuto": "Eksposur otomatis",
+      "exposureAutoHint": "Gambar menjadi lebih terang atau lebih gelap dengan sendirinya sesuai cahaya dari apa yang ditampilkannya. Jika tidak dicentang, eksposur tetap pada angka di bawah ini.",
+      "exposure": "Eksposur",
+      "exposureHint": "Mengalikan cahaya yang diterima: 1 membiarkannya apa adanya, 2 menggandakannya. Ini hanya berpengaruh saat eksposur otomatis tidak dicentang.",
+      "needs": {
+        "exposureFixed": "Hapus dulu centang “Eksposur otomatis”."
+      },
+      "toneMapping": "Kurva tampilan",
+      "toneMappingHint": "Membawa cahaya adegan ke warna layar. “Filmis” melembutkan sorotan seperti film; “Tidak ada” memotongnya tajam.",
+      "toneMappings": {
+        "none": "Tidak ada",
+        "filmic": "Filmis"
+      },
+      "vignette": "Vignette",
+      "vignetteHint": "Menggelapkan tepi dan membawa mata kembali ke pusat",
+      "vignetteRowHint": "Kekuatan penggelapan tepi: 0 tidak menggelapkan sama sekali, 0,4 adalah nilai mesin.",
+      "sharpen": "Tajam",
+      "sharpenHint": "Membawa detail halus melalui topeng blur",
+      "amount": "Jumlah",
+      "amountHint": "Kekuatan penajaman, dari 0 hingga 10: 0 membiarkan gambar apa adanya.",
+      "bloom": "Halo Cahaya",
+      "bloomHint": "Menumpahkan cahaya di sekitar apa pun yang naik di atas ambang",
+      "intensity": "Intensitas",
+      "intensityHint": "Mengalikan seluruh halo: 0 mematikannya, dan pass ini tidak lagi memakan biaya apa pun.",
+      "threshold": "Ambang",
+      "thresholdHint": "Kecerahan yang harus dilampaui agar sebuah titik bersinar; -1 membuat semua titik bersinar, sebanding dengan cahayanya.",
+      "radius": "Radius",
+      "radiusHint": "Mengalikan ukuran masing-masing dari enam tingkat halo: makin tinggi, halo makin jauh menyebar.",
+      "depthOfField": "Kedalaman Bidang",
+      "depthOfFieldHint": "Fokus pada satu jarak dan biarkan sisanya memudar",
+      "enabled": "Aktif",
+      "enabledHint": "Menambahkan pass kedalaman bidang ke gambar; jika tidak dicentang, pass ini dihapus beserta pengaturannya.",
+      "focusDistance": "Jarak fokus",
+      "focusDistanceHint": "Jarak dalam meter tempat gambar tampak tajam.",
+      "aperture": "Apertur",
+      "apertureHint": "Bukaan lensa dalam angka f, dari 1 hingga 32: makin besar, makin banyak bagian adegan yang tetap tajam."
+    }
+  }
+}

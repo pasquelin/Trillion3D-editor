@@ -1,0 +1,52 @@
+{
+  "activity": {
+    "all": "全部",
+    "allHint": "清除此筛选：日志重新显示全部内容",
+    "clearFilters": "显示全部",
+    "dismiss": "忽略",
+    "failures_one": "{{count, number}} 次失败",
+    "failures_many": "{{count, number}} 次失败",
+    "failures_other": "{{count, number}} 次失败",
+    "filterHint": "只显示此类条目——可同时勾选多个",
+    "filters": {
+      "levels": "级别",
+      "topics": "类别",
+      "summary": "{{facet}}：{{choice}}",
+      "hint": "选择要保留的值——一个都不勾选则全部保留"
+    },
+    "notPlacedFiles_one": "「{{names}}」未被放置：此界面不接受该类型的文件",
+    "notPlacedFiles_many": "「{{names}}」未被放置：此界面不接受该类型的文件",
+    "notPlacedFiles_other": "「{{names}}」未被放置：此界面不接受该类型的文件",
+    "levels": {
+      "info": "信息",
+      "warn": "警告",
+      "error": "失败"
+    },
+    "noMatch": "没有内容匹配此筛选。",
+    "none": "没有可报告的内容。",
+    "open": "显示活动日志",
+    "openHint": "打开活动日志——并将其中的所有内容标记为已读",
+    "topics": {
+      "generation": "生成",
+      "import": "导入",
+      "library": "素材库",
+      "document": "文档",
+      "project": "项目",
+      "shell": "界面",
+      "assistant": "助手",
+      "game": "游戏"
+    },
+    "searchHint": "只显示包含此文本的行",
+    "clear": "清空日志",
+    "clearHint": "清空输出日志中的所有行；筛选条件保持不变",
+    "openPanel": "打开输出日志",
+    "openPanelHint": "在输出日志面板中显示日志，每行都能完整阅读并搜索",
+    "dismissHint": "移除此提示；该行仍保留在输出日志中",
+    "generated_one": "已生成 {{count, number}} 项资产",
+    "generated_many": "已生成 {{count, number}} 项资产",
+    "generated_other": "已生成 {{count, number}} 项资产",
+    "jobCancelled": "生成“{{name}}”已取消",
+    "jobFailed": "生成“{{name}}”失败",
+    "jobWaitsForProject": "“{{label}}”已完成。结果正在 {{project}} 项目中等待：在七天内重新打开它即可取回。"
+  }
+}

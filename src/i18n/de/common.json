@@ -1,0 +1,84 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "Abbrechen",
+    "nameFirst": "Geben Sie zuerst einen Namen ein.",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "close": "Schließen",
+    "loading": "Wird geladen…",
+    "unsaved": "Nicht gespeicherte Änderungen",
+    "search": "Suchen…",
+    "noProject": "Kein Projekt geöffnet",
+    "noLevel": "Keine Szene geöffnet",
+    "openSceneHint": "Die geöffnete Szene: {{path}}. Ein orangefarbener Punkt nach ihrem Namen zeigt an, dass sie nicht gespeicherte Änderungen hat.",
+    "copied": "Kopiert",
+    "fullscreen": "Vollbild",
+    "fullscreenHint": "Zeigt den Editor auf dem ganzen Bildschirm, ohne die Leisten des Browsers. Zum Beenden: diese Schaltfläche oder die Esc-Taste gedrückt halten.",
+    "exitFullscreen": "Vollbild beenden",
+    "exitFullscreenHint": "Gibt dem Browser seine Leisten und Tabs zurück.",
+    "needs": {
+      "openProject": "Öffnen Sie zuerst ein Projekt.",
+      "openScene": "Öffnen Sie zuerst eine Szene.",
+      "selectActor": "Wählen Sie zuerst einen Akteur aus."
+    }
+  },
+  "status": {
+    "actors": "{{count}} Akteure · {{selected}} ausgewählt",
+    "bridge": {
+      "off": "Keine KI verbunden",
+      "connecting": "Verbindung zur MCP-Brücke…",
+      "connected": "KI verbunden"
+    },
+    "bridgeOpen": "Status der KI-Verbindung",
+    "bridgeOpenHint": "Zeigt den Status der MCP-Brücke und die letzte Aktion der KI",
+    "bridgeLooking": "Suche nach der MCP-Brücke auf diesem Computer…",
+    "lastAction": "Letzte Aktion der KI: {{action}}, {{when}}",
+    "noAction": "Die KI hat in diesem Tab noch nichts getan."
+  },
+  "help": {
+    "about": {
+      "title": "Über",
+      "body": "Trillion3D Editor: ein vollständiger Spieleditor im Browser, auf der WebGPU-Engine Trillion3D. Dafür gebaut, von KI-Agenten über MCP gesteuert zu werden."
+    },
+    "mcp": {
+      "intro": "Jede Funktion des Editors ist eine Aktion, die eine KI aufrufen kann. Die lokale Brücke verbindet den Editor mit MCP-Clients (Claude Code, Claude Desktop, Cursor…).",
+      "step1": "Starten Sie die Brücke: pnpm bridge (im Projektordner).",
+      "step2": "Lassen Sie diesen Tab geöffnet: Er verbindet sich von selbst mit der Brücke.",
+      "step3": "Fügen Sie den Server Ihrem MCP-Client hinzu, zum Beispiel für Claude Code:",
+      "siteCopy": "Kopieren Sie diesen Befehl: Er enthält die Adresse dieser Website, die einzige Seite, die die Brücke hereinlässt.",
+      "sitePaste": "Fügen Sie ihn einmal in ein Terminal ein. Claude Code weiß dann, wie die Brücke auf Ihrem Computer gestartet wird; Sie müssen es nicht noch einmal tun.",
+      "siteConnect": "Schalten Sie unten „Claude verbinden“ ein: Dieser Tab verbindet sich mit der Brücke, und Claude handelt im Editor.",
+      "connect": "Claude verbinden",
+      "connectHelp": "Sucht die Brücke auf Ihrem Computer, damit ein dort installiertes Claude diesen Tab steuert. Alles bleibt auf Ihrem Rechner: Diese Website erhält nichts. Ausgeschaltet sucht die Seite nichts.",
+      "count": "{{count}} Aktionen verfügbar."
+    }
+  },
+  "errors": {
+    "panelCrashed": "In diesem Panel ist ein Fehler aufgetreten.",
+    "windowCrashed": "Im Editor ist ein Fehler aufgetreten.",
+    "missingCredentials": "Keine Zugangsdaten gespeichert.",
+    "invalidCredentials": "API-Schlüssel oder Secret ungültig.",
+    "forbidden": "Diesem API-Schlüssel fehlen die erforderlichen Rechte.",
+    "planRestricted": "Dieses Modell ist in Ihrem Tarif nicht enthalten.",
+    "linkExpired": "Der Download-Link wurde abgelehnt: Er ist abgelaufen. Versuchen Sie es erneut, dann wird ein neuer Link angefordert.",
+    "notFound": "Ressource nicht gefunden.",
+    "rateLimited": "Der Dienst hat abgelehnt: zu viele Anfragen mit diesem Schlüssel. Warten Sie eine Minute und versuchen Sie es dann erneut.",
+    "server": "Der Generierungsdienst ist vorübergehend nicht verfügbar.",
+    "network": "Die Verbindung wurde unterbrochen. Prüfen Sie das Netzwerk und versuchen Sie es erneut.",
+    "rejected": "Die Generierung ist fehlgeschlagen.",
+    "storage": "Das Ergebnis konnte nicht auf der Festplatte gespeichert werden.",
+    "unexpected": "Ein unerwarteter Fehler ist aufgetreten.",
+    "invalidValue": "Ungültiger Wert."
+  },
+  "a11y": {
+    "namedValue": "{{value}} — {{name}}"
+  },
+  "units": {
+    "byte": "B",
+    "kibibyte": "KiB",
+    "mebibyte": "MiB",
+    "gibibyte": "GiB",
+    "creative": "{{units}} CU"
+  }
+}

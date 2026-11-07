@@ -1,0 +1,328 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { BrowserCompilation } from 'trillion3d'
+import type { BridgeEvent } from '@/mcp/bridgeClient'
+import { i18n } from '@/i18n/i18n'
+import { aimAtProject, ProjectChanged } from '@/stores/project'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { openInStore } from '@/testing/project-fixtures'
+import { decoder, walkFiles, type FileSystem } from '@/vfs/types'
+import {
+  clearFinishedJobs,
+  isFinal,
+  jobById,
+  openProjectJobs,
+  useCompileStore,
+} from './compileStore'
+import { listSourceNodes, retryCompile, startCompile } from './jobs'
+import { jobSummary } from './jobSummary'
+
+const mocks = vi.hoisted(() => ({
+  compileInPage: vi.fn(),
+  listInPage: vi.fn(),
+  fetchBytes: vi.fn(),
+  /** Run while a compile is being started, as its reads are: what may happen meanwhile. */
+  duringStart: (): void => undefined,
+  bridge: { on: false, told: (_event: BridgeEvent) => undefined },
+  link: {
+    http: 'http://127.0.0.1:5198',
+    session: 'session',
+    version: 'test',
+    compiler: { available: true, version: null, reason: null },
+    send: vi.fn(),
+  },
+}))
+
+vi.mock('@/mcp/bridgeClient', () => ({
+  bridgeLink: () => (mocks.bridge.on ? mocks.link : null),
+  onBridgeEvent: (listener: (event: BridgeEvent) => undefined) => {
+    mocks.bridge.told = listener
+    return () => undefined
+  },
+  onBridgeLink: () => () => undefined,
+}))
+vi.mock('./compileAvailability', () => ({
+  pageBlock: async () => {
+    mocks.duringStart()
+    return null
+  },
+  bridgeCompiler: () => (mocks.bridge.on ? 'ready' : 'none'),
+}))
+vi.mock('./pageCompile', async importOriginal => ({
+  ...(await importOriginal<typeof import('./pageCompile')>()),
+  compileInPage: mocks.compileInPage,
+  listInPage: mocks.listInPage,
+  pageHasGpu: async () => true,
+}))
+vi.mock('@/runtime/assetRead', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/runtime/assetRead')>()),
+  fetchBytes: mocks.fetchBytes,
+}))
+
+const SOURCE = 'Models/Robot.glb'
+const TARGET = 'Models/Robot'
+const MANIFEST = 'native/full/manifest.json'
+
+/** Project B: its own model of the same name, compiled, with its settings. */
+const projectB = () =>
+  memoryFileSystem({
+    [SOURCE]: 'b source',
+    [`${TARGET}/${MANIFEST}`]: '{"b":true}',
+    [`${TARGET}/native/full/page-0.bin`]: 'b page',
+    [`${TARGET}/.compile.json`]: '{ "options": {} }',
+  })
+
+/** Every file of `fs`, with what it holds. */
+async function contents(fs: FileSystem): Promise<Record<string, string>> {
+  const files = await walkFiles(fs, '')
+  const read = await Promise.all(
+    files.map(async file => [file.path, decoder.decode(await fs.read(file.path))]),
+  )
+  return Object.fromEntries(read)
+}
+
+const finished = async (id: string) => {
+  await vi.waitFor(() => {
+    const job = jobById(id)
+    expect(job && isFinal(job)).toBe(true)
+  })
+  return jobById(id)
+}
+
+beforeEach(() => {
+  mocks.compileInPage.mockReset()
+  mocks.listInPage.mockReset()
+  mocks.fetchBytes.mockReset()
+  mocks.link.send.mockReset()
+  mocks.bridge.on = false
+  mocks.duringStart = () => undefined
+  useCompileStore.setState({ jobs: [] })
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response('', { status: 200 })),
+  )
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('a compile that ends after another project opened', () => {
+  it('writes nothing in the page into the project now open, nor removes anything there', async () => {
+    const a = memoryFileSystem({ [SOURCE]: 'a source' })
+    const b = projectB()
+    openInStore(a, 'a')
+    let end: () => void = () => undefined
+    mocks.compileInPage.mockImplementation(
+      () =>
+        new Promise<BrowserCompilation>(resolve => {
+          // `as`: the job reads the pointer, the files, the metrics and the triangles alone.
+          end = () =>
+            resolve({
+              pointer: `/cache/${MANIFEST}`,
+              files: new Map([[MANIFEST, new TextEncoder().encode('{"a":true}')]]),
+              metrics: null,
+              selectedTriangles: 1,
+            } as unknown as BrowserCompilation)
+        }),
+    )
+    const before = await contents(b)
+
+    const job = await startCompile({ source: SOURCE, target: TARGET })
+    await vi.waitFor(() => expect(mocks.compileInPage).toHaveBeenCalled())
+    openInStore(b, 'b')
+    end()
+
+    expect(await finished(job.id)).toMatchObject({
+      state: 'failed',
+      error: i18n.t('compile.projectChanged'),
+    })
+    expect(await contents(b)).toEqual(before)
+    // Nor into the project it was asked in: closed or left, it is no longer the person's to write.
+    expect(await a.stat(TARGET)).toBeNull()
+  })
+
+  it('downloads nothing from the bridge into the project now open', async () => {
+    const a = memoryFileSystem({ [SOURCE]: 'a source' })
+    const b = projectB()
+    openInStore(a, 'a')
+    mocks.bridge.on = true
+    const before = await contents(b)
+
+    const job = await startCompile({ source: SOURCE, target: TARGET, runner: 'bridge' })
+    await vi.waitFor(() => expect(mocks.link.send).toHaveBeenCalled())
+    openInStore(b, 'b')
+    mocks.bridge.told({
+      type: 'compileDone',
+      jobId: job.id,
+      files: [{ path: MANIFEST, size: 10 }],
+      manifest: MANIFEST,
+      triangles: 1,
+      ms: 1,
+    })
+
+    expect(await finished(job.id)).toMatchObject({
+      state: 'failed',
+      error: i18n.t('compile.projectChanged'),
+    })
+    expect(mocks.fetchBytes).not.toHaveBeenCalled()
+    expect(await contents(b)).toEqual(before)
+  })
+
+  it('still writes its model when its project stays open', async () => {
+    const a = memoryFileSystem({ [SOURCE]: 'a source' })
+    openInStore(a, 'a')
+    mocks.bridge.on = true
+    mocks.fetchBytes.mockResolvedValue(new TextEncoder().encode('{"a":true}'))
+
+    const job = await startCompile({ source: SOURCE, target: TARGET, runner: 'bridge' })
+    await vi.waitFor(() => expect(mocks.link.send).toHaveBeenCalled())
+    mocks.bridge.told({
+      type: 'compileDone',
+      jobId: job.id,
+      files: [{ path: MANIFEST, size: 10 }],
+      manifest: MANIFEST,
+      triangles: 1,
+      ms: 1,
+    })
+
+    expect(await finished(job.id)).toMatchObject({ state: 'done' })
+    expect(await contents(a)).toMatchObject({ [`${TARGET}/${MANIFEST}`]: '{"a":true}' })
+  })
+  it('stops a bridge compile when another project opens, and tells the bridge', async () => {
+    openInStore(memoryFileSystem({ [SOURCE]: 'a source' }), 'a')
+    mocks.bridge.on = true
+
+    const job = await startCompile({ source: SOURCE, target: TARGET, runner: 'bridge' })
+    await vi.waitFor(() => expect(mocks.link.send).toHaveBeenCalled())
+    openInStore(projectB(), 'b')
+
+    // At once: the compile is not left to run minutes for a project gone.
+    expect(jobById(job.id)).toMatchObject({
+      state: 'failed',
+      error: i18n.t('compile.projectChanged'),
+    })
+    expect(mocks.link.send).toHaveBeenLastCalledWith({ type: 'compileCancel', jobId: job.id })
+  })
+
+  it('sends nothing to the bridge for a page compile out of memory once its project closed', async () => {
+    openInStore(memoryFileSystem({ [SOURCE]: 'a source' }), 'a')
+    mocks.bridge.on = true
+    let fail: () => void = () => undefined
+    mocks.compileInPage.mockImplementation(
+      () => new Promise((_, reject) => (fail = () => reject(new Error('out of memory')))),
+    )
+
+    const job = await startCompile({ source: SOURCE, target: TARGET })
+    await vi.waitFor(() => expect(mocks.compileInPage).toHaveBeenCalled())
+    openInStore(null)
+    fail()
+
+    expect(await finished(job.id)).toMatchObject({
+      state: 'failed',
+      error: i18n.t('compile.projectChanged'),
+    })
+    // No file of the closed project went up.
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('refuses to start once its project closes during its reads, writing nowhere', async () => {
+    const a = memoryFileSystem({ [SOURCE]: 'a source' })
+    const b = projectB()
+    openInStore(a, 'a')
+    const before = await contents(b)
+    mocks.duringStart = () => openInStore(b, 'b')
+
+    await expect(startCompile({ source: SOURCE, target: TARGET })).rejects.toThrow(
+      i18n.t('compile.projectChanged'),
+    )
+    expect(useCompileStore.getState().jobs).toEqual([])
+    expect(await contents(b)).toEqual(before)
+    expect(await contents(a)).toEqual({ [SOURCE]: 'a source' })
+  })
+
+  it('keeps running through the same project opened again, and writes its model there', async () => {
+    const a = memoryFileSystem({ [SOURCE]: 'a source' })
+    openInStore(a, 'a')
+    mocks.bridge.on = true
+    mocks.fetchBytes.mockResolvedValue(new TextEncoder().encode('{"a":true}'))
+
+    const job = await startCompile({ source: SOURCE, target: TARGET, runner: 'bridge' })
+    await vi.waitFor(() => expect(mocks.link.send).toHaveBeenCalled())
+    // Open Recent on the project already open: a new files object over the same files.
+    openInStore({ ...a }, 'a')
+    expect(jobById(job.id)?.state).not.toBe('failed')
+    mocks.bridge.told({
+      type: 'compileDone',
+      jobId: job.id,
+      files: [{ path: MANIFEST, size: 10 }],
+      manifest: MANIFEST,
+      triangles: 1,
+      ms: 1,
+    })
+
+    expect(await finished(job.id)).toMatchObject({ state: 'done' })
+    expect(await contents(a)).toMatchObject({ [`${TARGET}/${MANIFEST}`]: '{"a":true}' })
+    expect(mocks.link.send).not.toHaveBeenCalledWith({ type: 'compileCancel', jobId: job.id })
+  })
+})
+
+describe('a job of another project than the open one', () => {
+  it('is neither listed, retried, placed nor cleared until its project is open again', async () => {
+    const a = memoryFileSystem({ [SOURCE]: 'a source' })
+    openInStore(a, 'a')
+    mocks.bridge.on = true
+    mocks.fetchBytes.mockResolvedValue(new TextEncoder().encode('{"a":true}'))
+    const job = await startCompile({ source: SOURCE, target: TARGET, runner: 'bridge' })
+    await vi.waitFor(() => expect(mocks.link.send).toHaveBeenCalled())
+    mocks.bridge.told({
+      type: 'compileDone',
+      jobId: job.id,
+      files: [{ path: MANIFEST, size: 10 }],
+      manifest: MANIFEST,
+      triangles: 1,
+      ms: 1,
+    })
+    expect(await finished(job.id)).toMatchObject({ state: 'done' })
+    const listed = () => openProjectJobs(useCompileStore.getState().jobs).map(one => one.id)
+
+    openInStore(projectB(), 'b')
+    const done = jobById(job.id)
+    expect(listed()).toEqual([])
+    // Its manifest is A's: B's level is not offered it.
+    expect(done && jobSummary(done)).not.toHaveProperty('use')
+    // Its options are A's defaults and model settings, which would override B's.
+    expect(() => retryCompile(job.id)).toThrow('another project')
+    clearFinishedJobs()
+    expect(useCompileStore.getState().jobs.map(one => one.id)).toEqual([job.id])
+
+    openInStore({ ...a }, 'a')
+    expect(listed()).toEqual([job.id])
+    // The call an agent follows names the actor after its model's folder, as the window's button.
+    expect(done && jobSummary(done).use).toBe(
+      `level.addActor {"kind":"model","name":"Robot","patch":{"source":"${TARGET}/${MANIFEST}"}}`,
+    )
+  })
+})
+
+describe('a listing of a source', () => {
+  it('runs no compiler once its project was left while it waited its turn', async () => {
+    openInStore(memoryFileSystem({ [SOURCE]: 'a source' }), 'a')
+    let fail: () => void = () => undefined
+    mocks.compileInPage.mockImplementation(
+      () => new Promise((_, reject) => (fail = () => reject(new Error('stopped')))),
+    )
+    // A page compile ahead of it holds the turn.
+    const job = await startCompile({ source: SOURCE, target: TARGET })
+    await vi.waitFor(() => expect(mocks.compileInPage).toHaveBeenCalled())
+    const listed = listSourceNodes(aimAtProject(), SOURCE, {})
+
+    openInStore(projectB(), 'b')
+    fail()
+
+    await expect(listed).rejects.toBeInstanceOf(ProjectChanged)
+    // A listing writes nothing: its refusal says nothing was read.
+    await expect(listed).rejects.toThrow(i18n.t('compile.listingProjectChanged'))
+    expect(mocks.listInPage).not.toHaveBeenCalled()
+    await finished(job.id)
+  })
+})

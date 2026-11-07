@@ -1,0 +1,109 @@
+{
+  "dataTable": {
+    "document": {
+      "hint": "Uma tabela de dados: linhas nomeadas e colunas tipadas, que os scripts leem com game.data. Escolha uma linha para editá-la em Detalhes.",
+      "views": "Visões da tabela de dados",
+      "view": {
+        "table": "Tabela",
+        "json": "JSON"
+      },
+      "viewHint": {
+        "table": "As linhas e os seus valores, para leitura; uma linha se edita em Detalhes",
+        "json": "O arquivo como foi escrito, para editar como texto"
+      },
+      "loading": "Lendo a tabela de dados…",
+      "loadFailed": "Não foi possível ler esta tabela de dados.",
+      "invalid": "Este texto não é uma tabela de dados válida: ele ainda não foi levado em conta.",
+      "writeFailed": "Não foi possível salvar a tabela de dados.",
+      "jsonLabel": "Texto da tabela de dados"
+    },
+    "bar": {
+      "add": "Adicionar uma linha",
+      "addHint": "Adiciona uma linha ao final da tabela, com o valor padrão de cada coluna",
+      "duplicate": "Duplicar a linha",
+      "duplicateHint": "Adiciona uma cópia da linha escolhida, logo após ela",
+      "remove": "Excluir a linha",
+      "removeHint": "Remove a linha escolhida da tabela",
+      "pickRowFirst": "Escolha primeiro uma linha na tabela: esta age apenas sobre a linha escolhida, que está exibida.",
+      "importCsv": "Importar um CSV",
+      "importCsvHint": "Substitui as linhas pelas de um arquivo cuja primeira linha traz os nomes das colunas; elas devem ser as colunas desta tabela",
+      "exportCsv": "Exportar como CSV",
+      "exportCsvHint": "Baixa as linhas em um arquivo para abrir em uma planilha, incluindo as alterações não salvas"
+    },
+    "menu": {
+      "duplicate": "Duplicar",
+      "duplicateHint": "Adiciona uma cópia desta linha, logo após ela",
+      "moveUp": "Mover a linha para cima",
+      "moveUpHint": "Coloca esta linha antes da anterior: é a ordem que os scripts leem",
+      "moveDown": "Mover a linha para baixo",
+      "moveDownHint": "Coloca esta linha depois da seguinte: é a ordem que os scripts leem",
+      "copy": "Copiar",
+      "copyHint": "Mantém esta linha para colá-la aqui ou em outra tabela",
+      "paste": "Colar",
+      "pasteHint": "Adiciona ao final a linha copiada, com os valores que esta tabela pode receber",
+      "remove": "Remover",
+      "removeHint": "Remove esta linha da tabela"
+    },
+    "table": {
+      "empty": "Esta tabela ainda não tem linhas.",
+      "noMatch": "Nenhuma linha corresponde a esta pesquisa.",
+      "nameHint": "A chave de cada linha, única: é por ela que um script encontra uma linha"
+    },
+    "types": {
+      "text": "Texto",
+      "number": "Número",
+      "boolean": "Sim ou não",
+      "color": "Cor",
+      "asset": "Arquivo do projeto"
+    },
+    "typeHints": {
+      "text": "Palavras, do comprimento que se quiser: um nome, uma descrição",
+      "number": "Uma quantidade, com ou sem casas decimais: um preço, pontos de vida",
+      "boolean": "Uma caixa de seleção, que o script lê como true ou false: empilhável, chefe…",
+      "color": "Uma cor, que o script lê escrita #rrggbb",
+      "asset": "O caminho de um arquivo do projeto: uma imagem, um modelo, um som…"
+    },
+    "row": {
+      "title": "Linha",
+      "description": "A linha escolhida na tabela, como os scripts a leem.",
+      "nameHint": "A chave desta linha, única na tabela: um script a encontra com row(ce nom). Um nome já usado é recusado",
+      "valueHint": "O que esta linha contém nesta coluna; o botão no fim da linha devolve o valor padrão da coluna",
+      "assetValueHint": "O arquivo que esta linha contém nesta coluna: escolha-o na lista, navegue pelo projeto ou solte-o aqui. O botão no fim da linha remove o arquivo",
+      "none": "Esta tabela ainda não tem linhas."
+    },
+    "columns": {
+      "title": "Colunas",
+      "description": "O que cada linha contém. A primeira coluna, Nome, está sempre presente: ela traz as chaves das linhas.",
+      "add": "Adicionar uma coluna",
+      "addHint": "Adiciona uma coluna do tipo escolhido: cada linha recebe o seu valor padrão",
+      "empty": "Esta tabela só tem a coluna Nome. Adicione uma com +.",
+      "name": "Nome",
+      "nameHint": "A palavra pela qual um script lê esta coluna; as linhas mantêm seus valores quando ela muda, mas um script que lê a palavra antiga não encontra mais nada",
+      "remove": "Remover a coluna",
+      "removeHint": "Remove esta coluna e o seu valor de cada linha",
+      "type": "Tipo",
+      "typeHint": "O que a coluna contém; quando ela muda, as linhas mantêm o que se converte e recebem o valor padrão para o resto.",
+      "default": "Padrão",
+      "defaultHint": "O valor com que uma nova linha começa, e que o botão do fim da linha devolve; mudá-lo não altera as linhas já existentes",
+      "accepts": "Arquivos aceitos",
+      "acceptsChoose": "Escolher os tipos de arquivo",
+      "acceptsHint": "Abre a lista dos tipos de arquivo que esta coluna pode receber",
+      "acceptsRowHint": "Marcada, esta coluna recebe arquivos deste tipo; sem nenhuma marcada, recebe todos. Uma linha que contém um arquivo de um tipo desmarcado volta ao padrão",
+      "acceptsAny": "Todos os arquivos",
+      "stems": {
+        "text": "Texto",
+        "number": "Número",
+        "boolean": "Booleano",
+        "color": "Cor",
+        "asset": "Arquivo"
+      }
+    },
+    "asset": {
+      "none": "Nenhum arquivo",
+      "missing": "Arquivo não encontrado",
+      "browse": "Procurar",
+      "browseHint": "Abre a janela que mostra os arquivos do projeto que esta coluna recebe",
+      "clear": "Remover o arquivo"
+    }
+  }
+}

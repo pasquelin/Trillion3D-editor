@@ -1,0 +1,712 @@
+import { z } from 'zod'
+import { runQuietly } from '@/core/actions/registry'
+import { i18n } from '@/i18n/i18n'
+import {
+  bridgeLink,
+  onBridgeEvent,
+  onBridgeLink,
+  type BridgeEvent,
+  type BridgeLink,
+} from '@/mcp/bridgeClient'
+import { isInTrash } from '@/features/content/fileOps'
+import { urlPath } from '@/features/export/layout'
+import { COMPILE_PATH } from '@/mcp/protocol'
+import { NATIVE_FOLDER, isInCompiledCache, placedModel } from '@/model/compiledModel'
+import { JsonValue } from '@/model/level'
+import { isModelSource, MODEL_EXTENSIONS, safeFileName } from '@/model/project'
+import { folderFor, roleFolderOf } from '@/project/roleFolders'
+import { writeLog } from '@/stores/editor'
+import { fetchBytes } from '@/runtime/assetRead'
+import { aimAtActors, aimAtLevel, landAimed } from '@/stores/level'
+import {
+  aimAtProject,
+  fileRevision,
+  isOpenProject,
+  onProjectChange,
+  ProjectChanged,
+  writableWhileOpen,
+  type ProjectAim,
+} from '@/stores/project'
+import {
+  basename,
+  dirname,
+  extname,
+  joinPath,
+  walkFiles,
+  type FileSystem,
+  normalizePath,
+} from '@/vfs/types'
+import {
+  isFinal,
+  jobById,
+  logJob,
+  patchJob,
+  useCompileStore,
+  type CompileJob,
+} from './compileStore'
+import type { BrowserCompilation, CompiledNodeList } from 'trillion3d'
+import { compilerOnly, followEvents } from '@shared/compilerOutput'
+import { inBatches } from '@shared/collections'
+import { isPlainRecord, messageOf } from '@shared/guards'
+import { settledWithin } from '@/helpers/settledWithin'
+import { bridgeCompiler, pageBlock } from './compileAvailability'
+import { routeCompile, type BridgeReason, type Runner } from './compileRoute'
+import { checkHlod, hlodForm } from './hlodModel'
+import { COMPILE_FILE, readModelSettings, updateModelSettings } from './modelSettings'
+import { projectDefaults } from './options'
+import {
+  PAGE_RAM_MB,
+  compileInPage,
+  folderChanges,
+  listInPage,
+  pageFailure,
+  pageHasGpu,
+  pageLacked,
+  pageOptions,
+  type PageFailure,
+} from './pageCompile'
+
+/**
+ * A model compile, from the editor's side. In the page by default: the source's files are read
+ * from the project, the engine's compiler built for WebAssembly runs on them (`pageCompile.ts`),
+ * and its folder is written into `<the models role's folder>/<Name>/` (`Models/` by default), where
+ * the engine streams it (`/@project/...`) for a model actor. On the bridge when asked, or when the
+ * page cannot (`compileRoute.ts`): the files go up, the native compiler runs on this machine, the
+ * same folder comes back.
+ */
+
+/** Sources that carry everything they use: only the file itself goes up. */
+const SELF_CONTAINED = new Set(['.glb', '.usdz', '.zip', '.unitypackage', '.blend', '.abc'])
+const AT_ONCE = 6
+
+/** What the job's log says when it runs on the bridge without being asked to. */
+const ON_BRIDGE: Record<Exclude<BridgeReason, 'asked'>, string> = {
+  noModule: 'compile.route.noModule',
+  notIsolated: 'compile.route.notIsolated',
+  noWaitAsync: 'compile.route.noWaitAsync',
+  noGpu: 'compile.route.noGpu',
+  memory: 'compile.route.memory',
+  gpu: 'compile.route.gpu',
+}
+
+const modelName = (source: string) => safeFileName(basename(source).replace(/\.[^.]+$/, ''))
+
+/** The folder a compile of `source` writes when it names none: `Models/<its name>`. */
+export const modelFolderOf = (source: string): string =>
+  joinPath(roleFolderOf('models'), modelName(source))
+
+/** The files a source needs: itself, or its folder's when it may name files beside it. */
+async function sourceFiles(
+  fs: FileSystem,
+  source: string,
+): Promise<{ root: string; paths: string[] }> {
+  const root = dirname(source)
+  if (SELF_CONTAINED.has(extname(source))) return { root, paths: [source] }
+  const paths = (await walkFiles(fs, root))
+    .map(entry => entry.path)
+    // Never another model's compiled cache, the trash, or another source of the folder.
+    .filter(path => !isInCompiledCache(path) && !isInTrash(path))
+    .filter(path => path === source || !isModelSource(path))
+    // A model's own settings are the editor's: what the compiler gets of them is its options.
+    .filter(path => basename(path) !== COMPILE_FILE)
+  return { root, paths }
+}
+
+/** `path` inside `root`, both read as project paths (an agent may write `/Models/…`). */
+const relativeTo = (root: string, path: string) => {
+  const clean = normalizePath(path)
+  return root ? clean.slice(normalizePath(root).length + 1) : clean
+}
+
+const controllers = new Map<string, AbortController>()
+
+const JobOptions = z.record(z.string(), JsonValue)
+
+/** The options a job is sent: those the model leaves out (null) dropped. The HLOD goes as it is
+ *  written: the compiler reads the simple form itself. */
+const sentOptions = (options: Record<string, JsonValue>): Record<string, JsonValue> =>
+  Object.fromEntries(Object.entries(options).filter(([, value]) => value !== null))
+
+type CompileRequest = {
+  source: string
+  options?: Record<string, unknown>
+  /** The folder name under the models role's folder; the source's name by default. */
+  name?: string
+  /** The model's own folder, wherever it lies: what a rebuild writes into, over `name`. */
+  target?: string
+  place?: boolean
+  /** Where it runs: the page, or the bridge's native compiler; the page by default, the bridge in
+   *  its place when the page cannot (`compileRoute.ts`). */
+  runner?: Runner
+}
+
+/**
+ * The level a compile that places its model was asked in, by job: it lands there alone, when its
+ * compile is done (`landAimed`).
+ */
+const placeAims = new Map<string, () => boolean>()
+
+/** What a job says once the project it was asked in is no longer the open one. */
+const projectChanged = (): string => i18n.t('compile.projectChanged')
+
+/**
+ * The files of the project a job was asked in, as the job reads and writes them: while that project
+ * is the open one, opened again since or not, else refused in the job's words. Its folder written
+ * into another project would replace and prune that project's model of the same name; and a job
+ * stops when its project closes or another opens (`onProjectChange`, at the end).
+ */
+const jobFiles = (project: ProjectAim): FileSystem => writableWhileOpen(project, projectChanged())
+
+/** Starts a compile and returns at once; the job reports through the store. */
+export async function startCompile(request: CompileRequest): Promise<CompileJob> {
+  // Taken before the first await: a level or project opened during the reads is not the one asked.
+  const aimed = aimAtActors(aimAtLevel(), [])
+  const project = aimAtProject()
+  const fs = jobFiles(project)
+  const entry = await fs.stat(request.source)
+  if (!entry || entry.kind !== 'file') throw new Error(`No file at ${request.source}`)
+  if (!isModelSource(request.source))
+    throw new Error(
+      `${request.source} is not a model the compiler reads (${MODEL_EXTENSIONS.join(' ')})`,
+    )
+
+  // In the project asked, whatever opens during the reads: its models folder, its model's settings.
+  const target = request.target
+    ? normalizePath(request.target)
+    : joinPath(
+        await folderFor('models', fs),
+        safeFileName(request.name ?? modelName(request.source)),
+      )
+  // The model's own settings sit between the project's defaults and the job's own options.
+  const settings = await readModelSettings(target, { fs })
+  const options = {
+    ...projectDefaults(),
+    ...settings.options,
+    ...JobOptions.parse(request.options ?? {}),
+  }
+  // Before the upload or the module's fetch: a hand-edited .compile.json or project default
+  // reaches no other check.
+  checkHlod(options.hlod)
+  const hlod = hlodForm(options) !== 'none'
+  const route = routeCompile({
+    asked: request.runner ?? null,
+    page: await pageBlock(),
+    hlod,
+    gpu: !hlod || (await pageHasGpu()),
+    bridge: bridgeCompiler(),
+  })
+  if ('refused' in route) throw new Error(route.refused)
+  // Closed or left during the reads: the job would only be stopped, its project gone.
+  if (!isOpenProject(project)) throw new ProjectChanged(projectChanged())
+  const link = bridgeLink()
+  const onBridge = route.runner === 'bridge' && link
+  const job: CompileJob = {
+    id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`,
+    source: request.source,
+    target,
+    project,
+    options,
+    place: request.place ?? false,
+    runner: onBridge ? 'bridge' : 'page',
+    asked: request.runner ?? null,
+    state: onBridge ? 'uploading' : 'queued',
+    phase: onBridge ? 'upload' : 'queued',
+    ratio: 0,
+    completed: null,
+    total: null,
+    log: [],
+    error: null,
+    manifest: null,
+    files: 0,
+    bytes: 0,
+    triangles: null,
+    compileMs: null,
+    peakBytes: null,
+    started: Date.now(),
+    finished: null,
+  }
+  useCompileStore.setState(state => ({ jobs: [job, ...state.jobs] }))
+  if (job.place) placeAims.set(job.id, aimed)
+  if (!onBridge) queueInPage(job)
+  else {
+    if ('reason' in route && route.reason !== 'asked')
+      logJob(job.id, 'info', i18n.t(ON_BRIDGE[route.reason]))
+    void upload(job, onBridge)
+  }
+  return job
+}
+
+async function upload(job: CompileJob, link: BridgeLink) {
+  const controller = new AbortController()
+  controllers.set(job.id, controller)
+  const fs = jobFiles(job.project)
+  try {
+    const { root, paths } = await sourceFiles(fs, job.source)
+    let sent = 0
+    await inBatches(paths, AT_ONCE, async path => {
+      const response = await fetch(
+        `${link.http}${COMPILE_PATH}/${job.id}/source/${urlPath(relativeTo(root, path))}`,
+        {
+          method: 'PUT',
+          headers: { authorization: `Bearer ${link.session}` },
+          body: new Blob([(await fs.read(path)).slice().buffer]),
+          signal: controller.signal,
+        },
+      )
+      if (!response.ok)
+        throw new Error(
+          `The bridge refused ${path}: HTTP ${response.status} ${await response.text()}`,
+        )
+      sent++
+      patchJob(job.id, { completed: sent, total: paths.length })
+    })
+    // Stopped as its last file went up: the bridge is not asked to compile it.
+    controller.signal.throwIfAborted()
+    logJob(job.id, 'info', i18n.t('compile.uploaded', { count: paths.length }))
+    patchJob(job.id, { state: 'queued', phase: 'queued', completed: null, total: null })
+    link.send({
+      type: 'compile',
+      jobId: job.id,
+      source: relativeTo(root, job.source),
+      options: sentOptions(job.options),
+    })
+  } catch (error) {
+    const cancelled = controller.signal.aborted
+    finish(
+      job.id,
+      cancelled ? 'cancelled' : 'failed',
+      cancelled ? i18n.t('compile.cancelled') : messageOf(error),
+    )
+    await release(link, job.id)
+  } finally {
+    controllers.delete(job.id)
+  }
+}
+
+function finish(id: string, state: 'done' | 'failed' | 'cancelled', error: string | null) {
+  const job = jobById(id)
+  if (!job || isFinal(job)) return
+  // Done, it is placed next (`landed`); otherwise nothing will be.
+  if (state !== 'done') placeAims.delete(id)
+  patchJob(id, { state, error, finished: Date.now(), ratio: state === 'done' ? 1 : job.ratio })
+  if (error) logJob(id, state === 'cancelled' ? 'info' : 'error', error)
+  if (state === 'done')
+    writeLog('info', 'compile', i18n.t('compile.done', { source: job.source, target: job.target }))
+  else if (state === 'failed') writeLog('error', 'compile', `${job.source}: ${error ?? ''}`)
+}
+
+/** The compiled cache, into the project; the previous compile of that model replaced. */
+async function download(id: string, event: Extract<BridgeEvent, { type: 'compileDone' }>) {
+  const link = bridgeLink()
+  const job = jobById(id)
+  if (!link || !job) return
+  patchJob(id, {
+    state: 'writing',
+    phase: 'write',
+    ratio: 1,
+    completed: 0,
+    total: event.files.length,
+    triangles: event.triangles,
+    compileMs: event.ms,
+  })
+  try {
+    const out = jobFiles(job.project)
+    const native = joinPath(job.target, NATIVE_FOLDER)
+    const fresh = new Set(event.files.map(file => joinPath(job.target, file.path)))
+    let written = 0
+    await inBatches(event.files, AT_ONCE, async file => {
+      const bytes = await fetchBytes(
+        `${link.http}${COMPILE_PATH}/${id}/output/${urlPath(file.path)}`,
+        { headers: { authorization: `Bearer ${link.session}` } },
+      )
+      await out.write(joinPath(job.target, file.path), bytes)
+      written++
+      patchJob(id, { completed: written })
+    })
+    // What an older compile wrote and this one did not: pages of another key, pruned textures.
+    if (await out.stat(native)) {
+      const stale = (await walkFiles(out, native)).filter(file => !fresh.has(file.path))
+      await inBatches(stale, AT_ONCE, file => out.remove(file.path))
+    }
+    const bytes = event.files.reduce((sum, file) => sum + file.size, 0)
+    await landed(job, joinPath(job.target, event.manifest), event.files.length, bytes)
+  } catch (error) {
+    finish(id, 'failed', messageOf(error))
+  } finally {
+    await release(link, id)
+  }
+}
+
+/** The compiled folder is in its project: the job is done, the model remembers its source, and
+ *  lands in the scene when asked. */
+async function landed(job: CompileJob, manifest: string, files: number, bytes: number) {
+  patchJob(job.id, { manifest, files, bytes })
+  finish(job.id, 'done', null)
+  await recordSource(job)
+  if (job.place) await place(job, manifest)
+}
+
+/** Page compiles run one after another, as the bridge runs its own: each takes every core and up
+ *  to 3 GB. */
+let pageTurn: Promise<void> = Promise.resolve()
+
+function queueInPage(job: CompileJob) {
+  const controller = new AbortController()
+  controllers.set(job.id, controller)
+  pageTurn = pageTurn.then(() => compileJobInPage(job.id, controller))
+}
+
+/** Every file under `folder`, by path from `base`: a model's previous folder, as a cache. */
+async function readFolder(fs: FileSystem, folder: string, base: string) {
+  const files = new Map<string, Uint8Array>()
+  if ((await fs.stat(folder))?.kind !== 'folder') return files
+  const paths = (await walkFiles(fs, folder)).map(entry => entry.path)
+  await inBatches(
+    paths,
+    AT_ONCE,
+    async path => void files.set(relativeTo(base, path), await fs.read(path)),
+  )
+  return files
+}
+
+/** The source and the files beside it that it may read, by path from its folder; `onRead` told
+ *  how many are in. */
+async function readSource(
+  fs: FileSystem,
+  source: string,
+  onRead?: (done: number, total: number) => void,
+) {
+  const { root, paths } = await sourceFiles(fs, source)
+  const files = new Map<string, Uint8Array>()
+  await inBatches(paths, AT_ONCE, async path => {
+    files.set(relativeTo(root, path), await fs.read(path))
+    onRead?.(files.size, paths.length)
+  })
+  return { files, main: relativeTo(root, source) }
+}
+
+/**
+ * The conversion the last listing of a source left in its cache folder (an FBX, OBJ, USD or
+ * `.blend` turned into glTF), until the page compile of that source takes it: that compile
+ * converts nothing again, and writes the conversion into the model's folder, where the compiles
+ * after it find it.
+ */
+let conversion: {
+  project: ProjectAim
+  source: string
+  revision: number
+  files: Map<string, Uint8Array>
+} | null = null
+
+const conversionOf = (project: ProjectAim, source: string): ReadonlyMap<string, Uint8Array> =>
+  conversion?.project.id === project.id &&
+  conversion.source === source &&
+  conversion.revision === fileRevision(source)
+    ? conversion.files
+    : new Map()
+
+/**
+ * The nodes of `source` in `project`, as a compile with the job options `options` publishes them,
+ * listed in the page after the page compiles queued before it: each run of the module takes every
+ * core and up to 3 GB.
+ */
+export function listSourceNodes(
+  project: ProjectAim,
+  source: string,
+  options: Record<string, JsonValue>,
+): Promise<CompiledNodeList> {
+  // Read when its turn comes, in its project alone: one left meanwhile refuses the read before the
+  // module runs for nothing, in a listing's words — it writes nothing.
+  const fs = writableWhileOpen(project, i18n.t('compile.listingProjectChanged'))
+  const listed = pageTurn.then(async () => {
+    const revision = fileRevision(source)
+    const { files, main } = await readSource(fs, source)
+    const run = { files, main, options: pageOptions(sentOptions(options)).options }
+    const list = await listInPage({ ...run, cache: conversionOf(project, source) })
+    const kept = [...list.files].filter(([path]) => !compilerOnly(path))
+    // Tens of MB, kept for the open project alone (`onProjectChange`, at the end, drops them).
+    if (isOpenProject(project)) conversion = { project, source, revision, files: new Map(kept) }
+    return list
+  })
+  pageTurn = listed.then(
+    () => undefined,
+    () => undefined,
+  )
+  return listed
+}
+
+/** A page failure in the reader's words: what happened, then the compiler's own id, message,
+ *  cause and action, which its catalogue gives in English. */
+function failureText(failure: PageFailure, bridgeReady: boolean): string {
+  const lead = i18n.t(PAGE_FAILURES[failure.kind])
+  const hint =
+    failure.kind === 'memory' && !bridgeReady
+      ? i18n.t('compile.page.memoryHint', { max: PAGE_RAM_MB })
+      : null
+  return [
+    lead,
+    failure.id ? `${failure.id} : ${failure.message}` : failure.message,
+    failure.cause && i18n.t('compile.page.cause', { cause: failure.cause }),
+    failure.action && i18n.t('compile.page.action', { action: failure.action }),
+    hint,
+  ]
+    .filter(part => part)
+    .join(' — ')
+}
+
+const PAGE_FAILURES: Record<PageFailure['kind'], string> = {
+  cancelled: 'compile.cancelled',
+  memory: 'compile.page.failed.memory',
+  gpu: 'compile.page.failed.gpu',
+  module: 'compile.page.failed.module',
+  platform: 'compile.page.failed.platform',
+  options: 'compile.page.failed.options',
+  source: 'compile.page.failed.source',
+  other: 'compile.page.failed.other',
+}
+
+async function compileJobInPage(id: string, controller: AbortController) {
+  const { signal } = controller
+  const job = jobById(id)
+  // Cancelled while it waited its turn.
+  if (!job || isFinal(job)) return void controllers.delete(id)
+  const fs = jobFiles(job.project)
+  try {
+    patchJob(id, { state: 'reading', phase: 'read', completed: 0, total: null })
+    const { files, main } = await readSource(fs, job.source, (done, total) =>
+      patchJob(id, { completed: done, total }),
+    )
+    const cache = await readFolder(fs, joinPath(job.target, NATIVE_FOLDER), job.target)
+    const converted = conversionOf(job.project, job.source)
+    if (converted.size) conversion = null
+    // The folder's own files over a listing's conversion: what the compile is handed.
+    const given = new Map([...converted, ...cache])
+    logJob(id, 'info', i18n.t('compile.read', { count: files.size }))
+    if (given.size) logJob(id, 'info', i18n.t('compile.cacheGiven', { count: given.size }))
+    signal.throwIfAborted()
+    const { options, lowered } = pageOptions(sentOptions(job.options))
+    for (const name of lowered)
+      logJob(id, 'info', i18n.t('compile.page.lowered', { name, value: options[name] }))
+    patchJob(id, { state: 'compiling', phase: 'module', completed: null, total: null })
+    const events = followEvents({
+      progress: report => {
+        const now = jobById(id)
+        if (now && !isFinal(now))
+          patchJob(id, { ...report, state: 'compiling', ratio: Math.max(now.ratio, report.ratio) })
+      },
+      log: (level, text) => logJob(id, level, text),
+    })
+    let result: BrowserCompilation
+    try {
+      result = await compileInPage({
+        files,
+        main,
+        options,
+        cache: given,
+        signal,
+        onEvent: events.onEvent,
+      })
+    } finally {
+      patchJob(id, { peakBytes: events.end() })
+    }
+    // Stopped as the compile ended: its folder is not written, nor the job drawn as writing.
+    signal.throwIfAborted()
+    await writeInPage(job, result, cache)
+  } catch (error) {
+    const failure = pageFailure(error)
+    if (signal.aborted || failure.kind === 'cancelled')
+      return finish(id, 'cancelled', i18n.t('compile.cancelled'))
+    const link = bridgeLink()
+    const ready = link?.compiler.available === true
+    const lacked = pageLacked(failure, job.options.ramBudgetMb)
+    if (link && ready && job.asked === null && lacked) {
+      logJob(id, 'warning', failureText(failure, ready))
+      logJob(id, 'info', i18n.t(ON_BRIDGE[lacked]))
+      controllers.delete(id)
+      patchJob(id, { runner: 'bridge', state: 'uploading', phase: 'upload', ratio: 0 })
+      return void upload(job, link)
+    }
+    // Not the compiler's (a file that would not read or write): its own words.
+    finish(id, 'failed', failure.id ? failureText(failure, ready) : failure.message)
+  } finally {
+    if (controllers.get(id) === controller) controllers.delete(id)
+  }
+}
+
+/** The page's folder into the project, as the bridge's lands: what changed written, what is gone
+ *  removed, the compiler's own files left out. */
+async function writeInPage(
+  job: CompileJob,
+  result: BrowserCompilation,
+  previous: ReadonlyMap<string, Uint8Array>,
+) {
+  // The pointer is where the module wrote it, in the cache folder it was handed (`/cache`).
+  const manifest = result.pointer.replace(/^\/cache\//, '')
+  if (!result.files.has(manifest)) throw new Error(`The compiler wrote no manifest (${manifest})`)
+  const { write, remove } = folderChanges(result.files, previous)
+  const out = jobFiles(job.project)
+  const metrics = result.metrics
+  const wallMs =
+    isPlainRecord(metrics) && typeof metrics.wallMs === 'number' ? metrics.wallMs : null
+  patchJob(job.id, {
+    state: 'writing',
+    phase: 'write',
+    ratio: 1,
+    completed: 0,
+    total: write.length,
+    triangles: result.selectedTriangles,
+    compileMs: wallMs === null ? null : Math.round(wallMs),
+  })
+  let done = 0
+  await inBatches(write, AT_ONCE, async ([path, bytes]) => {
+    await out.write(joinPath(job.target, path), bytes)
+    patchJob(job.id, { completed: ++done })
+  })
+  for (const path of remove) await out.remove(joinPath(job.target, path))
+  const served = [...result.files].filter(([path]) => !compilerOnly(path))
+  const bytes = served.reduce((sum, [, file]) => sum + file.length, 0)
+  await landed(job, joinPath(job.target, manifest), served.length, bytes)
+}
+
+/** The model remembers what it was compiled from, so Recompile finds it again: in its project,
+ *  while that project is the open one, whose windows read the settings read here. */
+async function recordSource(job: CompileJob) {
+  const fs = jobFiles(job.project)
+  try {
+    const settings = await readModelSettings(job.target, { fs })
+    if (settings.source !== job.source)
+      await updateModelSettings(job.target, current => ({ ...current, source: job.source }), { fs })
+  } catch (error) {
+    logJob(job.id, 'warning', messageOf(error))
+  }
+}
+
+/**
+ * The compiled model added to the level it was asked in, named as a drop or `openEntry` names it;
+ * a level opened or closed since, or a job cleared from the list meanwhile, takes nothing, and the
+ * log says so (`landAimed`).
+ */
+async function place(job: CompileJob, manifest: string) {
+  const aimed = placeAims.get(job.id)
+  placeAims.delete(job.id)
+  if (!aimed) return
+  const stillAimed = () => aimed() && jobById(job.id) !== undefined
+  const result = await landAimed(stillAimed, basename(job.target), () =>
+    runQuietly('level.addActor', placedModel(manifest)),
+  )
+  if (result && !result.ok) logJob(job.id, 'warning', result.error)
+}
+
+async function release(link: BridgeLink, id: string) {
+  try {
+    await fetch(`${link.http}${COMPILE_PATH}/${id}`, {
+      method: 'DELETE',
+      headers: { authorization: `Bearer ${link.session}` },
+    })
+  } catch (error) {
+    // The bridge drops a page's jobs itself when it goes, and old ones after an hour.
+    console.warn('[compile] the bridge kept a finished job', error)
+  }
+}
+
+/** A page job, or a bridge job still uploading, stops on its signal; a bridge job on its line. */
+function halt(id: string): void {
+  const running = controllers.get(id)
+  if (running) running.abort()
+  else bridgeLink()?.send({ type: 'compileCancel', jobId: id })
+}
+
+export function cancelCompile(id: string): CompileJob {
+  const job = jobById(id)
+  if (!job) throw new Error(`No compile job ${id} (compile.jobs lists them)`)
+  if (isFinal(job)) return job
+  halt(id)
+  logJob(id, 'info', i18n.t('compile.cancelling'))
+  // A page job waiting its turn has nothing to stop: its turn will find it finished.
+  if (job.runner === 'page' && job.state === 'queued')
+    finish(id, 'cancelled', i18n.t('compile.cancelled'))
+  return jobById(id) ?? job
+}
+
+/**
+ * The job again, as a new one, in the project it was asked in alone: its options are that
+ * project's defaults and model settings, which would override another project's own.
+ */
+export function retryCompile(id: string): Promise<CompileJob> {
+  const job = jobById(id)
+  if (!job) throw new Error(`No compile job ${id} (compile.jobs lists them)`)
+  if (!isOpenProject(job.project))
+    throw new Error(
+      `Compile job ${id} was asked in another project: open that project again to retry it`,
+    )
+  return startCompile({
+    source: job.source,
+    options: job.options,
+    target: job.target,
+    place: job.place,
+    runner: job.asked ?? undefined,
+  })
+}
+
+/** Resolves once the job is finished, or after `ms` with the job as it stands. */
+export function waitForJob(id: string, ms: number): Promise<CompileJob> {
+  const current = jobById(id)
+  if (!current) return Promise.reject(new Error(`No compile job ${id} (compile.jobs lists them)`))
+  return settledWithin(
+    ms,
+    listener => useCompileStore.subscribe(listener),
+    () => {
+      const job = jobById(id)
+      return job && isFinal(job) ? job : undefined
+    },
+    () => jobById(id) ?? current,
+  )
+}
+
+function onEvent(event: BridgeEvent) {
+  const job = jobById(event.jobId)
+  if (!job || isFinal(job)) return
+  switch (event.type) {
+    case 'compileProgress':
+      patchJob(job.id, {
+        state: event.phase === 'queued' ? 'queued' : 'compiling',
+        phase: event.phase,
+        ratio: Math.max(job.ratio, event.ratio),
+        completed: event.completed,
+        total: event.total,
+      })
+      return
+    case 'compileLog':
+      logJob(job.id, event.level, event.text)
+      return
+    case 'compileDone':
+      void download(job.id, event)
+      return
+    case 'compileFailed':
+      finish(job.id, event.cancelled ? 'cancelled' : 'failed', event.error)
+      return
+  }
+}
+
+// From the module's first import on: a job only exists once this module runs, fetched with the
+// first compile rather than at start-up.
+onBridgeEvent(onEvent)
+// Another project, or none: what was kept or run for the one left goes. A bridge compile would run
+// minutes for nothing, and a page compile falling back to the bridge would upload a project no
+// longer open; what is already on its way down meets `jobFiles`. The same project opened again
+// keeps its jobs: they read and write through its new opening.
+onProjectChange(() => {
+  conversion = null
+  for (const job of useCompileStore.getState().jobs) {
+    if (isFinal(job) || isOpenProject(job.project)) continue
+    finish(job.id, 'failed', projectChanged())
+    halt(job.id)
+  }
+})
+onBridgeLink(link => {
+  if (link) return
+  // The bridge went away: it cancelled this page's jobs as it went.
+  for (const job of useCompileStore.getState().jobs)
+    if (job.runner === 'bridge' && !isFinal(job) && job.state !== 'writing')
+      finish(job.id, 'failed', i18n.t('compile.bridgeLost'))
+})

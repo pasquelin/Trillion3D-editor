@@ -1,0 +1,129 @@
+# Ce qui est grisé, et pourquoi
+
+Application de la règle 9 de `regles-panneaux.md` : une option qui dépend d'une chose inactive est
+grisée, ne prend aucun changement, et sa bulle dit quoi activer. Une dépendance se prouve dans le
+code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
+
+## Où vivent les règles
+
+| Surface             | Fichier                                                                  |
+| ------------------- | ------------------------------------------------------------------------ |
+| Réglages du moteur  | `src/features/settings/gates/tables/`, faits dans `settingFacts.ts`      |
+| Parties du ciel     | `src/model/skyDrawn.ts`, lignes dans `src/features/details/skyRows.ts`   |
+| Champs de Détails   | `src/features/details/engineCategories.ts`, phrases dans `fieldNeeds.ts` |
+| Champs partagés     | `src/components/fieldDisabled.ts`                                        |
+| Broches de matière  | `src/features/material/outputWait.ts`                                    |
+| Barre de magnétisme | `src/components/GreyedGroup.tsx`, gris dans `snap/snapBarWaits.ts`       |
+
+## Détails
+
+- **Scène, ciel :** les nuages sans atmosphère (règle de l'éditeur : le moteur dessinerait des taches
+  sombres sur le fond) ; environ 78 lignes sur 226 selon leur partie, leur case voisine, les Réglages,
+  la mobilité ou un nombre à 0.
+- **Lumière :** température, unité, exposant ; tout ce qui lit l'ombre ; image projetée ; halo et
+  rayons ; air et nuages ; champ de distance ; cheveux.
+- **Maillage :** seuil de découpe, faces, force d'émission, IOR, épaisseur, vernis, duvet,
+  translucidité, friction, rebond.
+- **Cartes de texture (maillage et fichier de matière) :** métal à 0, rugosité à 0, émission noire ou de force 0,
+  vernis à 0, duvet à 0 ou effacé par le verre et le vernis, reflet sans valeur. Une carte multiplie
+  sa valeur : à 0 elle n'a rien à peindre (`materialWaitsOn`).
+- **Fichier de matière et nœuds :** opacité, seuil, constante branchée, mip, période, répétition.
+- **Particules :** graine, flux, salve, cône, couleurs, durée de boucle, paramètre lu par personne,
+  démarrage automatique.
+- **Interfaces :** actif et curseur sans action ; largeur et hauteur selon l'alignement du parent ;
+  trait, arrondi, opacité, ajustement, teinte ; valeur et pas ; écart et répartition.
+- **Personnage :** échelle, reciblage, pose, profils, animation.
+- **Feuillage :** sans modèle, verrouillé, caché ; procédural ; couches ; herbe.
+- **Couche de paysage :** verrouillée ou cachée ; dispersion ; retouche, hauteurs, placement.
+- **Son :** sans fichier ; air ; transition ; cône ; volume audio ; réverbération.
+- **Composants :** actif éteint, aller-retour, réglages de script sans fichier.
+- **Séquence :** transition, pentes, fondus, boucle, sous-piste, caméra, lecture au démarrage.
+- **Qualité du rendu :** mesurer le GPU, portée, profilage.
+
+## Paramètres du projet
+
+529 règles couvrent 1 599 champs. Sans scène ouverte, un projet neuf en grise 732 sur environ 1 770 ; en préréglage `smooth`, 1 145. La valeur lue est celle en vigueur : projet, scène, préréglage.
+
+Une règle générale s'ajoute aux tables (`GROUP_LEVEL_REASON`, `gate.ts`) : un réglage qu'écrit le niveau
+nommé d'un groupe de qualité est grisé tant que ce groupe est sur ce niveau, car le moteur l'écrit par-dessus
+la valeur à chaque application. Sur un projet neuf et en préréglage `smooth` (groupes sur « Préréglage »),
+elle ne grise aucune ligne ; tous les groupes posés sur `smooth`, elle en grise 41, sur `max` 85. La bulle
+dit de remettre le groupe sur « Préréglage » dans Qualité du rendu, et `engine.setSettings` répond
+`noEffect` pour ces champs.
+
+Ligne du projet que la scène ouverte règle elle-même : elle reste modifiable (le projet s'applique aux
+autres scènes) ; sa phrase dit que le changement n'a pas d'effet sur la scène ouverte, à changer dans
+« Cette scène seulement » (`settings.gates.levelOverrides`).
+
+| Famille                        | Grisés / affichés |
+| ------------------------------ | ----------------- |
+| `hairStrands`                  | 107 / 108         |
+| `sampledLights`                | 88 / 91           |
+| `shadows`                      | 87 / 219          |
+| `pathTracing`                  | 65 / 66           |
+| `indirectLight`                | 56 / 194          |
+| `skyQuality`                   | 56 / 93           |
+| `ambientOcclusion`             | 47 / 47           |
+| `heterogeneousVolumeRendering` | 46 / 79           |
+| `reflections`                  | 31 / 94           |
+| `screenSpaceTracing`           | 25 / 27           |
+| `exposure`                     | 23 / 30           |
+| `film`                         | 21 / 32           |
+
+Hors moteur : Audio (3), Vue 3D (6), Debug (1).
+
+Le contenu de la scène compte aussi, pour ce que le document de la scène peut dire : fonctions de
+lumière, distance d'affichage des lumières, objets et corps en première personne
+(`gates/sceneContent.ts`). Mèches, volumes, eau, profils IES et captures restent actifs : le document
+ne dit pas s'il y en a.
+
+Exposition, vignette et halo se règlent dans Détails, sans sélection (`PostSettingsSection.tsx`).
+
+**Masqués, 59 réglages :** 12 de Monde jamais transmis au moteur, 16 coupés par
+`hardwareRayTracing()`, 31 jamais lus. La liste et ses preuves sont dans
+`src/features/settings/gates/tables/hidden.ts` et `ecarts-moteur.md`.
+
+## Le reste de l'éditeur
+
+- **Barre de magnétisme :** tout pendant le jeu ; magnétisme de surface hors Déplacer ; Orienter et
+  Décalage sans magnétisme de surface ; grille, angle, échelle en Sélectionner ; vitesse et Naviguer
+  en orthographique.
+- **Vues du moteur :** lumières échantillonnées, mèches, volumes hétérogènes.
+- **Menus :** Couper, Copier, Dupliquer, Grouper et les autres sans sélection ; Annuler, Rétablir ;
+  Arrêter sans jeu ; Fermer, Importer, Compiler sans projet ; Grille, Icônes, Volumes, Boîtes en Vue
+  jeu.
+- **Paysage :** outils de sculpture sans retouche libre ; Peindre le masque selon le masque choisi ;
+  Suivre la région, Masque négatif, Normale, Générer automatiquement, Dureté, Relancer ; menus Ajouter
+  et Retirer.
+- **Feuillage :** Peindre, Réappliquer, Une instance, Remplir, Effacer sans type utilisable ; Ajouter
+  un volume sans type coché.
+- **Navigateur de contenu :** lignes de menu et Corbeille.
+- **Fenêtres :** compilation, nouveau document, Cette scène seulement, renommage en masse,
+  Bibliothèque, boîte de dialogue.
+- **Broches de matière :** selon la règle du moteur (`outputActive`). Une broche morte garde son
+  aspect et accepte encore un fil : le fil n'a pas d'effet tant qu'elle reste morte.
+
+## Choix de l'auteur, le 7 novembre 2026
+
+Ces quatre comportements restent tels quels :
+
+- Un acteur par défaut montre des sections repliées pleines de lignes grisées (Translucidité, Ombre
+  des cheveux…), et la durée de boucle est grisée sur chaque nouvel émetteur (`needs.steadyLoop`).
+- Une broche de matière morte accepte encore un fil, ce qui fait exception à la règle 9.
+- Sur une forme ronde en « Aligner sur le monde », une couture reste visible là où la projection
+  change d'axe : la fondre demanderait un graphe de matière.
+- Le Décalage suit le sens du moteur : le motif glisse à l'opposé de la valeur.
+
+## Volontairement cachés, pas grisés
+
+Outils de la colonne sans sélection, lignes de menu d'un autre type de fichier, réglages d'un autre
+outil de paysage, lignes sous l'interrupteur éteint de leur propre section, champs d'un autre type de
+lumière ou de forme. Ils ne peuvent pas être cliqués pour rien.
+
+## Non prouvé, donc laissé actif
+
+- Vues `virtual-shadow-map-*`, sondes, cache de surface, atlas.
+- Exporter le jeu : le refus des scripts n'arrive qu'après la compilation.
+- Déplacement sans tessellation.
+- Valeurs lues par un script ou une liaison même grisées : paramètres de particules, composant éteint,
+  valeur d'interface à maximum ≤ minimum.

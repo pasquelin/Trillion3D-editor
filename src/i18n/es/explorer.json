@@ -1,0 +1,33 @@
+{
+  "explorer": {
+    "rename": "Renombrar",
+    "trash": "Mover a la papelera",
+    "noProject": "No hay ningún proyecto abierto. Crea uno o abre uno para ver sus documentos.",
+    "empty": "Esta carpeta de proyecto no se ha podido leer.",
+    "open": "Abierto",
+    "renameHint": "Cambia el nombre, en pantalla y en el disco — es el mismo",
+    "newFolder": "Nueva carpeta",
+    "newFolderHint": "Crea una carpeta vacía dentro de la que está en pantalla",
+    "newFolderName": "carpeta",
+    "duplicate": "Duplicar",
+    "duplicateHint": "Coloca una copia junto al original, con un nombre libre",
+    "trashConfirm": "Mover a la papelera",
+    "noMatch": "Ningún archivo de este proyecto se llama así.",
+    "emptyFolder": "Esta carpeta no contiene nada.",
+    "crumbs": "Carpeta mostrada",
+    "projectFolder": "Proyecto",
+    "crumbHint": "Sube de nuevo hasta esta carpeta",
+    "back": "Anterior",
+    "backHint": "Vuelve a la carpeta mostrada justo antes",
+    "forward": "Siguiente",
+    "forwardHint": "Regresa a la carpeta que dejó el botón Anterior",
+    "up": "Carpeta padre",
+    "upHint": "Sube un nivel en el proyecto",
+    "fileInfo": "Información del archivo",
+    "fileInfoHint": "Abre una ventana que cuenta todo lo que el estudio sabe de esta entrada",
+    "sort": {
+      "name": "Nombre, de la A a la Z",
+      "nameDesc": "Nombre, de la Z a la A"
+    }
+  }
+}

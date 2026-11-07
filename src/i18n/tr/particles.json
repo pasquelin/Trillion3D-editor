@@ -1,0 +1,271 @@
+{
+  "particles": {
+    "document": {
+      "hint": "Bir parçacık sistemi: her biri bir modül yığını olan yayıcılar ve oyunun ayarladığı parametreler. Bir “Parçacık efekti” aktörü onu oynatır.",
+      "views": "Parçacık sistemi görünümleri",
+      "view": {
+        "system": "Sistem",
+        "json": "JSON"
+      },
+      "viewHint": {
+        "system": "Canlı önizleme, yayıcılar, kullanıcı parametreleri ve seçilen yayıcının yığını",
+        "json": "Dosyanın yazıldığı hâliyle, bir metin gibi düzenlemek için"
+      },
+      "loading": "Parçacık sistemi okunuyor…",
+      "loadFailed": "Bu parçacık sistemi okunamadı.",
+      "invalid": "Bu metin geçerli bir parçacık sistemi değil: henüz dikkate alınmıyor.",
+      "writeFailed": "Parçacık sistemi kaydedilemedi.",
+      "jsonLabel": "Parçacık sistemi metni"
+    },
+    "preview": {
+      "label": "Parçacık sistemi önizlemesi",
+      "tools": "Önizleme araçları",
+      "restart": "Yeniden başlat",
+      "restartHint": "Parçacıkları siler ve her döngüyü başından yeniden başlatır; ilk oynatmadaki gibi",
+      "activate": "Etkinleştir",
+      "activateHint": "Yayıcıların yeniden parçacık doğurmasını sağlar",
+      "deactivate": "Devre dışı bırak",
+      "deactivateHint": "Doğurmayı durdurur; zaten doğmuş parçacıklar ömrünü tamamlar",
+      "burst": "Patlama",
+      "burstHint": "Her yayıcıda hemen 50 parçacık doğurur; doğuş hızına ek olarak",
+      "readout": "≈ {{alive}} parçacık · {{pools}} havuz",
+      "starting": "Önizleme başlatılıyor…",
+      "unsupported": "Bu tarayıcı WebGPU desteklemiyor: önizleme başlatılamaz.",
+      "failed": "Önizleme başlatılamadı (nedeni Çıktı Günlüğü’nde yazıyor)."
+    },
+    "timeline": {
+      "label": "Yayıcı döngüleri",
+      "loop": "Döngü {{loop}}",
+      "done": "Bitti",
+      "burst": "{{time}} sn’de {{amount}} patlama"
+    },
+    "emitters": {
+      "title": "Yayıcılar",
+      "description": "Her yayıcı kendi parçacıklarını doğurur; aşağıda ayarlamak için birini seçin.",
+      "add": "Yayıcı ekle",
+      "addHint": "Oynamaya hazır basit bir yayıcı ekler: bir doğuş hızı, yukarı doğru bir koni, bir solma ve disk biçiminde render",
+      "duplicate": "Yayıcıyı çoğalt",
+      "duplicateHint": "Seçilen yayıcının bir kopyasını hemen onun arkasına ekler",
+      "remove": "Yayıcıyı kaldır",
+      "removeHint": "Seçilen yayıcıyı ve tüm modüllerini sistemden kaldırır",
+      "toggle": "{{name}} etkinleştir veya devre dışı bırak",
+      "toggleHint": "Devre dışı bırakılmış bir yayıcı hiçbir şey doğurmaz ve hiçbir maliyet getirmez; ayarlarını kaybetmez",
+      "empty": "Yayıcı yok: + düğmesiyle bir tane ekleyin."
+    },
+    "emitter": {
+      "title": "Seçili yayıcı",
+      "description": "Adı ve ayarlarını kaybetmeden onu kapatan anahtar.",
+      "name": "Ad",
+      "nameHint": "Listede gösterilen ad; betikler bu yayıcıyı hedeflemek için bunu burst’e de verir.",
+      "enabled": "Etkin",
+      "enabledHint": "Kapalıyken yayıcı hiçbir şey doğurmaz ve hiçbir maliyet getirmez: ayarları kaybolmadan gizlenir.",
+      "advanced": "Gelişmiş ayarlar",
+      "advancedHint": "Nadiren dokunulur: tutulan parçacık sayısı, efektin rastgeleliği ve ne zaman çizildiği.",
+      "determinism": "Her oynatmada aynı",
+      "determinismHint": "Açıkken efekt her oynatmada ve bir aktörden diğerine aynen tekrarlanır (belirlenimcilik). Kapalıyken her oynatma kendi çekilişini yapar: yan yana iki ateş artık birbirine benzemez.",
+      "seed": "Tohum",
+      "seedHint": "Rastgele çekilişlerin başladığı sayı: aynı ayarlarla başka bir efekt için değiştirin. Her oynatmada aynı olma kapalıyken, yalnızca doğuş alanındaki noktaları seçer.",
+      "capacity": "Maks. parçacık",
+      "capacityHint": "Yayıcının canlı tutabileceği en fazla parçacık (kapasite): bunun üzerinde en eskiler yenileriyle değiştirilir. Otomatik: {{capacity}}, doğuş hızına, ömre ve patlamalara göre."
+    },
+    "parameters": {
+      "title": "Kullanıcı parametreleri",
+      "description": "Sistemi değiştirmeden oyunun değiştirdiği değerler: aktör başına Ayrıntılar’da, betikle setParameter ile. Bağlandığında bir modül ayarı bunları okur.",
+      "add": "Parametre ekle",
+      "addHint": "Bir kullanıcı parametresi ekler; sonra onu satırındaki bağlantı düğmesiyle bir modül ayarına bağlayın.",
+      "types": {
+        "float": "Sayı",
+        "vector": "Vektör",
+        "color": "Renk"
+      },
+      "typeHints": {
+        "float": "Bir sayı: bir doğuş hızı, bir yarıçap, bir ömür, bir hız…",
+        "vector": "Üç sayı: bir koni yönü, bir kuvvet. Üç eksenli satırların henüz bağlantı düğmesi yok: bu bağlantı bir ajan eylemiyle kurulur.",
+        "color": "Bir renk: parçacıkların doğuşta ya da ölümde aldığı renk"
+      },
+      "stems": {
+        "float": "Sayı",
+        "vector": "Vektör",
+        "color": "Renk"
+      },
+      "name": "Ad",
+      "nameHint": "Betiklerin setParameter’a verdiği ve bağlantıların gösterdiği ad: harfler, rakamlar ve _, boşluk yok. Enter ile ya da alandan çıkınca uygulanır.",
+      "value": "Değer",
+      "valueHint": "Ne aktör ne de bir betik başka bir değer vermediği sürece geçerli olan değer.",
+      "remove": "Parametreyi kaldır",
+      "removeHint": "Parametreyi kaldırır; onu okuyan ayarlar kendi değerlerine geri döner",
+      "empty": "Kullanıcı parametresi yok."
+    },
+    "stages": {
+      "emitterUpdate": "Işıma",
+      "particleSpawn": "Parçacık doğuşu",
+      "particleUpdate": "Parçacık yaşamı",
+      "render": "Render"
+    },
+    "stageHints": {
+      "emitterUpdate": "Yayıcı parçacık doğururken: döngüsü, doğuş hızı, patlamaları.",
+      "particleSpawn": "Bir parçacığın doğuşta aldıkları: ömür, boyut, renk, konum, ilk hız.",
+      "particleUpdate": "Bir parçacığın yaşadığı sürece üzerinde etkili olanlar: kuvvetler, zamanla değişen rengi.",
+      "render": "Parçacıkların nasıl çizildiği."
+    },
+    "modules": {
+      "emitterState": "Yayıcı döngüsü",
+      "spawnRate": "Doğuş hızı",
+      "spawnBurst": "Patlama",
+      "initializeParticle": "Parçacık ayarları",
+      "shapeLocation": "Doğuş alanı",
+      "addVelocityInCone": "Koniyle fırlatma",
+      "gravityForce": "Yerçekimi",
+      "accelerationForce": "Rüzgâr ya da itme",
+      "colorOverLife": "Renk solması",
+      "spriteRenderer": "Disk olarak render"
+    },
+    "moduleHints": {
+      "emitterState": "Yayıcının ritmi (Emitter State): sonsuza dek döngüye girer, belli sayıda kez ya da bir kez. Döngü, doğuş hızını ve patlamaları çerçeveler.",
+      "spawnRate": "Her döngü boyunca sürekli parçacık doğurur (Spawn Rate): duman, alev, yağmur.",
+      "spawnBurst": "Her döngünün bir anında tek seferde bir paket parçacık doğurur (Spawn Burst): patlama, parıltı, atış.",
+      "initializeParticle": "Her parçacığın doğuşta aldıkları (Initialize Particle): ömrü, boyutu, rengi ve opaklığı.",
+      "shapeLocation": "Doğuşları tek bir nokta yerine bir kutu ya da küre içine dağıtır (Shape Location). Motor bir havuzu tek bir yerde doğurur: yayıcı bu nedenle şeklin içinde çekilen noktalar arasında paylaştırılır.",
+      "addVelocityInCone": "Her parçacığa, bir koni içinden çekilen yönde başlangıç hızını verir (Add Velocity in Cone). Bu modül olmadan hareketsiz doğarlar.",
+      "gravityForce": "Tüm parçacıkları sabit bir yönde çeker, başlangıçta aşağı doğru (Gravity Force). Birden çok kuvvet toplanır.",
+      "accelerationForce": "Tüm parçacıkları sabit bir yönde iter (Acceleration Force): bir rüzgâr, yükselen bir alev. Birden çok kuvvet toplanır.",
+      "colorOverLife": "Renk ve opaklık, doğumdaki değerlerden ölümdekilere düz bir çizgide geçer (Color over Life). Bu modül olmadan değişmezler.",
+      "spriteRenderer": "Her parçacığı kameraya dönük, kenarları yumuşatılmış bir disk olarak çizer (Sprite Renderer): motorun henüz bir dokusu yok."
+    },
+    "module": {
+      "add": "Modül ekle",
+      "addHint": "Bu aşamaya motorun çalıştırabildiği bir modül ekler",
+      "remove": "Modülü kaldır",
+      "removeHint": "Bu modülü yayıcının yığınından kaldırır",
+      "enabled": "Etkin",
+      "enabledHint": "Kapalıyken modül artık çalışmaz: ayarları kaybolmadan gizlenir."
+    },
+    "fields": {
+      "loop": "Tekrar",
+      "loopCount": "Döngü sayısı",
+      "loopDuration": "Süre (s)",
+      "loopDelay": "Bekleme (s)",
+      "rate": "Parçacık/s",
+      "curve": "Değişken hız",
+      "curvePoints": "Hız eğrisi",
+      "time": "Zaman (s)",
+      "count": "Parçacık",
+      "lifetime": "Ömür (s)",
+      "lifetimeMin": "Min ömür (s)",
+      "lifetimeMax": "Maks. ömür (s)",
+      "size": "Yarıçap (m)",
+      "color": "Renk",
+      "opacity": "Opaklık",
+      "intensity": "Şiddet",
+      "shape": "Şekil",
+      "boxSize": "Boyut (m)",
+      "sphereRadius": "Yarıçap (m)",
+      "points": "Noktalar",
+      "direction": "Yön",
+      "angle": "Açıklık (°)",
+      "speed": "Hız (m/s)",
+      "speedMin": "Min hız (m/s)",
+      "speedMax": "Maks. hız (m/s)",
+      "gravity": "Kuvvet (m/s²)",
+      "acceleration": "Kuvvet (m/s²)",
+      "gradient": "Gradyan",
+      "endColor": "Son renk",
+      "endOpacity": "Son opaklık",
+      "blend": "Karışım",
+      "softness": "Yumuşaklık (m)",
+      "pass": "Render geçişi"
+    },
+    "fieldHints": {
+      "loop": "Yayıcının bir döngünün sonunda ne yaptığı.",
+      "loopCount": "Yayıcı durmadan önce oynatılan döngüler.",
+      "loopDuration": "Bir döngünün uzunluğu: sürekli doğuş bu süre boyunca üretilir, eğrisi bu süreye yayılır ve patlamalar bu süreye yerleşir.",
+      "loopDelay": "Her döngüden önce, ilki dahil, hiçbir şey üretmeden beklenen süre: püskürtmeleri aralamak ya da bir efekti geciktirmek için.",
+      "rate": "Döngü boyunca her saniye doğan parçacıklar; 0,5 iki saniyede bir tane doğurur. 0’da hiçbir şey doğmaz ve eğri soluklaşır.",
+      "curve": "Doğuş hızını döngü boyunca değiştirir: bir nabız, bir esinti, yavaş bir başlangıç. Kapalıyken sabit kalır.",
+      "curvePoints": "Doğuş hızı, döngünün başından sonuna kadar eğriyle çarpılır: 1’deki çizgi onu olduğu gibi bırakır. Bir noktayı taşımak için sürükleyin, bir nokta eklemek için çizgiye çift tıklayın, kaldırmak için bir noktaya çift tıklayın.",
+      "time": "Patlamanın çıktığı an, döngünün başlangıcından itibaren sayılır. Döngünün sonundan sonra yerleştirilirse hiç çıkmaz.",
+      "count": "Tek seferde doğan parçacıklar. 0’da patlama hiçbir şey yapmaz ve anı soluklaşır.",
+      "lifetime": "Bir parçacığın yaşadığı saniyeler; her biri için iki değer arasından rastgele çekilir.",
+      "lifetimeMin": "En kısa yaşayan parçacığın yaşadığı saniyeler; her biri süresini min ile maks arasından çeker. Aralık, efekti daha az mekanik kılar.",
+      "lifetimeMax": "En uzun yaşayan parçacığın yaşadığı saniyeler. Daha uzun ömür, aynı doğuş hızında ekranda daha çok parçacık demektir.",
+      "size": "Her parçacığın yarıçapı; yaşamı boyunca değişmez. Aktörün ölçeği onu çarpar.",
+      "color": "Doğuştaki renk. Kırmızı, yeşil ya da mavi 0’da olduğunda ömür boyu öyle kalır: siyah üzerinde son renk hiçbir şey yapamaz ve soluklaşır.",
+      "opacity": "0’dan görünmez, 1’e kadar tam opak; Toplamalı’da eklenen ışığı ayarlar. 0’da hiçbir şey onu görünür kılamaz ve onu çizen şey soluklaşır.",
+      "intensity": "Rengi ömür boyunca çarpar: 1’in üzerinde parçacık parlar ve parlama onu ışıldatır. Ateş ya da kıvılcım için 5 ile 14 arası düşünün. 0’da parçacık siyah olur ve rengi soluklaşır.",
+      "shape": "Doğuş noktalarının çekildiği hacim.",
+      "boxSize": "Kutunun boyutları, aktörün eksenlerinde. Bir eksende 0 olduğunda düzleşir: bir yağmur, bir su perdesi.",
+      "sphereRadius": "Kürenin metre cinsinden yarıçapı; doğuş noktaları bu küre içinden çekilir.",
+      "points": "Parçacıkların doğduğu noktalar, tohumdan çekilir: ne kadar çok olursa şekil o kadar dolu olur, ama her nokta motorda bir havuzdur; on ikiyi geçince her biri yaklaşık 0,08 ms GPU süresi harcar.",
+      "direction": "Koninin ekseni, aktörün eksenlerinde: aktörü döndürmek püskürtmeyi de döndürür. 0, 0, 0 iken yukarıyı gösterir.",
+      "angle": "Koninin yarı açısı, derece cinsinden: 0 düz bir püskürtme yapar, 180 her yöne fırlatır ve yön o zaman soluklaşır.",
+      "speed": "Başlangıçtaki hız, saniyede metre cinsinden; her parçacık için iki değer arasından rastgele çekilir.",
+      "speedMin": "En yavaş başlangıç hızı, saniyede metre cinsinden; her parçacık en az ve en çok arasında kendisininkini çeker. İkisi de 0 iken yerinde kalırlar ve koni soluklaşır.",
+      "speedMax": "En hızlı başlangıç hızı, saniyede metre cinsinden. Aktörün ölçeği onu çarpar.",
+      "gravity": "Dünya eksenlerinde m/s² cinsinden ivme vektörü: aktörü döndürmek onu döndürmez. Y ekseninde -9,81 Dünya’nın yerçekimidir; daha az olursa yavaş bir düşüş.",
+      "acceleration": "Dünya eksenlerinde m/s² cinsinden ivme: X veya Z’de bir rüzgâr, Y’de yükselen bir alev. Diğer kuvvetlere eklenir.",
+      "gradient": "Solmanın, doğuştan (solda) ölümüne (sağda) düz bir çizgide oynadığı gradyan: okunur, ayarlanmaz. Motor yalnızca bu iki durağı bilir.",
+      "endColor": "Ölümde ulaşılan renk. Motor doğuştaki rengi çarpar: doğuş renginde olmayan bir kırmızı, yeşil ya da mavi ortaya çıkamaz.",
+      "endOpacity": "Ölümde ulaşılan opaklık: aniden kaybolmak yerine solup gitmesi için 0; solarak belirmesi için doğuştakinden fazla.",
+      "blend": "Parçacıkların arkalarında kalanla nasıl karıştığı (karışım).",
+      "softness": "Bir parçacığın arkasındaki bir yüzeye değdiğinde solduğu mesafe; sert bir kesilme olmasın diye. Büyük dumanlar için büyük, kıvılcımlar için küçük.",
+      "pass": "Parçacıkların görüntüde hangi anda çizildiği (yarı saydamlık geçişi); bu da hangi bulanıklıkların onlara ulaşacağını belirler. Çoğunlukla alan derinliği ya da hareket bulanıklığıyla görünür."
+    },
+    "loops": {
+      "infinite": "Sonsuz",
+      "infiniteHint": "Sonsuz: efekt oynadığı sürece baştan başlar.",
+      "multiple": "Birkaç kez",
+      "multipleHint": "Birkaç kez: hemen aşağıdaki döngü sayısından sonra durur.",
+      "once": "Bir kez",
+      "onceHint": "Bir kez: ilk döngüden sonra durur; bir patlama ya da çarpışma için."
+    },
+    "blends": {
+      "additive": "Toplamalı (ışık)",
+      "additiveHint": "Toplamalı: ışıkları görüntüye eklenir; görüntüyü yalnızca aydınlatabilir, herhangi bir sırayla. Ateş, kıvılcım, sihir için.",
+      "premultiplied": "Örtücü (madde)",
+      "premultipliedHint": "Örtücü (önceden çarpımlı): arkalarında kalanı gizlerler. Duman, toz için."
+    },
+    "passes": {
+      "afterDepthOfField": "Alan derinliğinden sonra",
+      "afterDepthOfFieldHint": "Alan derinliğinden sonra: hiçbir odak bulanıklığı bunlara ulaşmaz.",
+      "beforeDepthOfField": "Alan derinliğinden önce",
+      "beforeDepthOfFieldHint": "Alan derinliğinden önce: odak dışındayken sahneyle birlikte bulanıklaşırlar.",
+      "afterMotionBlur": "Hareket bulanıklığından sonra",
+      "afterMotionBlurHint": "Hareket bulanıklığından sonra: bitmiş görüntünün üstüne serilir; ne zamansal kenar yumuşatma ne de hareket bulanıklığı bunları yaymaz."
+    },
+    "shapes": {
+      "box": "Kutu",
+      "boxHint": "Kutu: dikdörtgen bir hacim, ya da bir boyut 0 ise bir düzlem.",
+      "sphere": "Küre",
+      "sphereHint": "Küre: dolu bir top."
+    },
+    "needs": {
+      "blackAdditive": "Siyah ışık hiçbir şey eklemez: önce başka bir “Renk” seçin ya da Örtücü karışımı.",
+      "blackBirth": "Siyah siyah kalır: önce Parçacık ayarları içinden başka bir “Renk” seçin.",
+      "steadyLoop": "Sonsuz ve sabit akışta bir döngünün uzunluğu görünmez: önce “Tekrar”ı değiştirin ya da bir bekleme, bir patlama ya da değişken bir akış ekleyin.",
+      "unlinked": "Önce etkin bir modülün ayarlarından birine bağlayın: satırının sonundaki bağlantı düğmesi.",
+      "unlinkedHere": "Önce sistemi açın ve bu parametreyi etkin bir modülün ayarlarından birine bağlayın."
+    },
+    "link": {
+      "label": "Bir parametreye bağla",
+      "hint": "Bu ayarın değeri yerine bir kullanıcı parametresini okumasını sağlar, böylece oyun onu değiştirebilir",
+      "toHint": "Bu ayar, aktörün ya da bir betiğin değiştirdiği {{name}} değerini okuyacak",
+      "none": "Bağlantı yok",
+      "noneHint": "Bu ayar kendi değerini geri alır",
+      "linked": "{{name}} içinden okunuyor"
+    },
+    "actor": {
+      "title": "Parçacık efekti",
+      "description": "Aktörün bulunduğu yerde oynattığı parçacık sistemi.",
+      "system": "Sistem",
+      "systemHint": "Aktörün oynattığı parçacık sistemi, projedekiler arasından seçilir; üzerine bir .particles.json dosyası da sürükleyebilirsiniz. Yok seçiliyken hiçbir şey oynamaz ve Başlangıçta etkin soluklaşır.",
+      "none": "Yok",
+      "missing": "{{name}} (bulunamadı)",
+      "open": "Sistemi aç",
+      "openHint": "Parçacık sistemini, önizlemesiyle birlikte kendi düzenleyicisinde açar",
+      "autoActivate": "Başlangıçta etkin",
+      "autoActivateHint": "Açıkken efekt oyunun başından itibaren ve 3B görünümde oynar; kapalıyken bir betik veya sekans etkinleştirene kadar bekler.",
+      "noParameters": "Bu sistemin hiç kullanıcı parametresi yok.",
+      "parameterHint": "Yalnızca bu aktör için {{name}} değeri; sıfırlanınca sistemin değerine döner."
+    }
+  }
+}

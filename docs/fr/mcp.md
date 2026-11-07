@@ -1,0 +1,275 @@
+# Piloter l’éditeur avec un agent IA (MCP)
+
+Tout ce que sait faire Trillion3D Editor est une **action**, et chaque action est un outil MCP
+(`level.addActor` → `level_addActor`). Un agent les atteint par le **pont MCP** : un petit
+processus Node, sur votre machine, entre l’agent et la page de l’éditeur.
+
+```
+agent ──MCP──▶ pont (127.0.0.1:5198) ──WebSocket──▶ page de l’éditeur (localhost:5199) ──▶ actions
+```
+
+Le pont n’écoute que sur l’interface locale (loopback). La page de l’éditeur s’y connecte seule
+et réessaie discrètement ; la barre d’état affiche **IA connectée** une fois reliée.
+
+## 1. Lancer l’éditeur et le pont
+
+```sh
+pnpm dev       # l’éditeur, http://localhost:5199 (à ouvrir dans Chrome ou Edge : WebGPU)
+pnpm bridge    # le pont, MCP sur http://127.0.0.1:5198/mcp
+```
+
+`pnpm bridge` affiche ses adresses et s’il a trouvé le compilateur de modèles. Inutile de le
+lancer quand l’agent démarre lui-même le pont en stdio (`pnpm mcp`, plus bas).
+
+## 2. Connecter un agent
+
+Écrivez `127.0.0.1`, pas `localhost` : le pont n’écoute pas en IPv6.
+
+### Claude Code
+
+En HTTP, avec `pnpm bridge` lancé :
+
+```sh
+claude mcp add --transport http trillion3d http://127.0.0.1:5198/mcp
+```
+
+Ou en stdio : Claude Code démarre le pont lui-même. Node 22.18 ou plus exécute le TypeScript
+directement :
+
+```sh
+claude mcp add trillion3d -- node /chemin/vers/Trillion3D-Editor/bridge/server.ts --stdio
+```
+
+Si un autre pont occupe déjà le port (un `pnpm bridge`, ou une deuxième session Claude Code), le
+processus stdio relaie vers lui, et reprend le port si ce pont s’arrête.
+
+### Claude Desktop
+
+Dans `claude_desktop_config.json` (Réglages › Développeur › Modifier la config) :
+
+```json
+{
+  "mcpServers": {
+    "trillion3d": {
+      "command": "node",
+      "args": ["/chemin/vers/Trillion3D-Editor/bridge/server.ts", "--stdio"]
+    }
+  }
+}
+```
+
+Claude Desktop ne lit pas le `PATH` de votre terminal. S’il lance un Node trop ancien, mettez le
+chemin complet donné par `which node` dans `command`.
+
+### Cursor et les autres clients
+
+Streamable HTTP (`.cursor/mcp.json`, ou l’équivalent de votre client) :
+
+```json
+{ "mcpServers": { "trillion3d": { "url": "http://127.0.0.1:5198/mcp" } } }
+```
+
+La forme stdio ci-dessus (`command` + `args`) marche aussi dans tout client qui lance ses serveurs.
+
+### Agents dans le navigateur
+
+La page offre aussi chaque action à un agent qui tourne dans le navigateur :
+
+- **WebMCP** : si le navigateur a `document.modelContext` (ou l’ancien `navigator.modelContext`),
+  chaque action y est enregistrée comme outil WebMCP.
+- **`window.trillion3d`**, toujours présent, pour les agents d’automatisation qui exécutent du
+  script dans la page : `trillion3d.listActions()` et
+  `await trillion3d.runAction('level.addActor', { kind: 'mesh', shape: 'box' })`.
+
+## L’éditeur publié sur un site
+
+Publié, l’éditeur n’est que des fichiers statiques : chaque visiteur l’ouvre dans son navigateur,
+et son propre Claude le pilote par un pont qui tourne sur **son** ordinateur. Le site ne reçoit
+rien, et un visiteur sans Claude n’en voit aucune trace.
+
+1. Dans l’éditeur publié, **Aide › Connecter une IA** affiche la commande à copier. Elle porte
+   déjà l’adresse du site, prise sur la page elle-même :
+
+   ```sh
+   claude mcp add trillion3d -- npx -y @pasquelin/trillion3d-mcp --stdio --origin <adresse du site>
+   ```
+
+2. La coller une fois dans un terminal : Claude Code saura démarrer le pont.
+3. Activer **Connecter Claude** dans la même fenêtre. Le choix est gardé par le navigateur ; tant
+   qu’il est éteint, la page ne cherche aucun pont.
+
+Le pont n’accepte que les pages des adresses données par `--origin` (et le serveur de
+développement) : un autre site ouvert dans le navigateur ne peut pas s’y brancher. Chrome peut
+demander une fois l’autorisation d’accès au réseau local, puisque la page joint `127.0.0.1`.
+
+Le paquet se construit avec `pnpm bridge:package` (`packages/trillion3d-mcp/`) ; sa publication
+sur npm se fait à la main.
+
+## 3. Ce que voit l’agent
+
+- Chaque action de l’éditeur, avec son schéma JSON, sa description et son risque
+  (`read`, `edit`, `files`, `destructive` ; les fichiers supprimés vont dans `.trash/`).
+- `bridge_status` : un éditeur est-il connecté, son projet, combien d’outils il offre, et si le
+  compilateur de modèles a été trouvé.
+- `bridge_editor_url` : l’adresse de l’éditeur ; `{"open": true}` l’ouvre dans le navigateur.
+- Des chemins de projet, sans `/` en tête, dans la disposition d’AI Desktop Studio : les dossiers
+  à la racine (`Scenes/Main.scene.json`, `Scripts/Rotator.ts`, `Images/brique.png`,
+  `GUI/HUD.ui.json`, `Controls/character.input.json`, `Animations/character.anim.json`), chacun
+  trouvé par son rôle s’il a été renommé. Les actions `level.*` gardent leur nom et portent sur
+  la scène (un fichier `.scene.json`). Un ancien chemin (`Content/…`, `.level.json`) qui ne mène
+  plus à rien reçoit une erreur qui donne le nouveau. Un `files.move` fait suivre chaque
+  document qui nomme le fichier déplacé (scènes, interfaces, cartes de commandes, graphes,
+  `.compile.json` d’un modèle, manifeste, chaînes des scripts) ; `followed` les liste. Un
+  document ouvert suit son fichier, onglet, modifications et historique compris. `from` peut
+  lister plusieurs chemins, déplacés ensemble dans le dossier `to` en un seul lot.
+
+Bons premiers appels : `editor_state`, `editor_listActions`, `project_templates`. L’agent vérifie
+son travail avec `viewport_screenshot`, qui renvoie une image. Une action refusée répond par une
+erreur d’outil qui donne la raison, en anglais. Chaque action lancée par un agent est écrite dans le
+journal (Output Log) de l’éditeur.
+
+Sans page connectée, l’agent voit quand même la liste complète des outils (le pont garde la
+dernière vue dans `bridge/.cache/`), et chaque appel répond comment ouvrir l’éditeur. Une page en
+train de se recharger est attendue jusqu’à 5 secondes.
+
+## Un seul éditeur à la fois
+
+Le pont pilote une seule page. La dernière ouverte le prend, la précédente se tait jusqu’à ce que
+vous y reveniez. Un onglet en arrière-plan ne prend jamais le pont à un onglet visible : quand tous
+les onglets se rechargent ensemble, le visible le garde.
+
+Pour un deuxième éditeur avec son propre pont, donnez un autre port au pont et le même à la page :
+
+```sh
+T3D_BRIDGE_PORT=5298 pnpm bridge
+# puis ouvrez http://localhost:5199/?bridgePort=5298
+```
+
+## Compilation des modèles
+
+L’éditeur transforme les `.glb`, `.gltf`, `.fbx`, `.obj`, `.usd`/`.usdz`, `.blend` et autres
+modèles du projet au format streamé du moteur. **Par défaut, la page compile elle-même**, sans
+pont : le compilateur du moteur construit en WebAssembly (`prepareInBrowser`), téléchargé à la
+première compilation, ses HLOD cuits sur le WebGPU de la page. Le pont lance le compilateur natif
+`trillion3d-compiler` quand on le lui demande (`runner: "bridge"`), ou à la place de la page
+quand elle ne peut pas : éditeur publié sans le module, page non isolée, HLOD sans WebGPU,
+mémoire de la page (3,5 Go) ou GPU insuffisants. Le journal du travail dit pourquoi. Le pont
+cherche le compilateur natif dans `TRILLION3D_COMPILER_BIN`, puis dans le dépôt Trillion3D nommé
+par `package.json` (`trillion3d.repository`, construit là-bas avec `pnpm run build:native`).
+
+- Actions : `compile.model {path, options?, place?, runner?}` (rend la main aussitôt avec l’id du
+  travail),
+  `compile.wait`, `compile.jobs`, `compile.cancel`, `compile.retry`, `compile.options` (toutes les
+  options, tirées du `COMPILER_OPTIONS_SCHEMA` du moteur), `compile.getDefaults` et
+  `compile.setDefaults` (les options par défaut du projet, dans `.project.json`, clé `compiler`).
+- Réglages par modèle (les réglages de World Partition et les HLOD Layers, pour un
+  modèle) : `compile.getModelSettings` et `compile.setModelSettings` (ses options propres, dans
+  `<dossier du modèle>/.compile.json`, chacune remplaçant l’option entière du projet),
+  `compile.setHlodLayers` et `compile.renameHlodLayer` (ses couches HLOD), `compile.setPartitionGrids`
+  et `compile.renameGrid` (ses grilles de chargement), `compile.listObjects` et
+  `compile.setObjectSettings` (chaque objet, quel que soit le format de la source, par le nom de
+  son nœud ou par son rang `index` s’il n’a pas de nom à lui seul : couche HLOD, inclusion,
+  tel quel, chargement par zones, grille, distances, champ lointain), `compile.rebuild` (le
+  « Build HLODs » pour ce modèle) et `compile.showModelSettings`. Un modèle se désigne
+  par son dossier, un fichier dedans ou sa source.
+- Les longs travaux de l’éditeur lui-même (un export de ciel) : `skybox.export` répond en 50 s au
+  plus, sinon avec `{ taskId }` ; `task.wait {taskId, seconds}` attend au plus 50 s et répond où
+  en est le travail, `tasks.list` liste ceux en cours et `task.cancelLocalTask {taskId}` en arrête
+  un (ce qui est déjà écrit reste).
+- Le résultat va dans `Models/<Nom>/` ; son `native/<scope>/manifest.json` est la `source`
+  d’un acteur modèle : `level.addActor {"kind": "model", "patch": {"source": "…/manifest.json"}}`,
+  ou `place: true` sur `compile.model`.
+- Dans l’éditeur : la fenêtre **Compilation** (travaux, progression, journal, annuler, relancer) et
+  la fenêtre **Options du compilateur**.
+
+Dans la page, la source et ses fichiers voisins sont lus dans le projet, le dossier compilé
+précédent est rendu au compilateur (ce qui n’a pas changé est gardé) et seuls les fichiers
+changés sont écrits. Sur le pont, la page envoie les fichiers source, le compilateur y tourne et
+la page rapatrie les fichiers compilés. Les deux écrivent le même `native/full/manifest.json`, un
+travail à la fois. `compile.jobs` donne `runner` (`page` ou `bridge`) et, pour la page,
+`peakMemoryBytes`. Une page qui se ferme annule ses travaux.
+
+Le module de la page (`trillion3d-compiler.wasm`, 17 Mo) n’est pas versionné par le moteur :
+`pnpm engine:build` le prend dans `TRILLION3D_COMPILER_WASM`, `.engine/` ou le dépôt du moteur, le
+vérifie contre le commit épinglé et refuse un module absent ou d’un autre commit.
+`TRILLION3D_COMPILER_WASM=none` publie l’éditeur sans lui ; les modèles passent alors par le pont.
+Un site qui publie l’éditeur doit envoyer `Cross-Origin-Opener-Policy: same-origin` et
+`Cross-Origin-Embedder-Policy: credentialless` (ou `require-corp`), comme le serveur de
+développement.
+
+## Bibliothèque de modèles
+
+`library.list { kind?, family?, search? }` liste les modèles de départ, sans remplir le contexte de
+l'agent : sans rien, chaque type, ses familles et leurs comptes ; avec `kind`, l'id et le nom de chaque
+modèle du type ; avec `family` ou `search`, les modèles trouvés et ce que chacun fait. Chaque type donne
+l'action qui le crée (`{ action: "particleSystem.create", field: "template" }`). Sans `name`, l'action
+nomme le fichier d'après son modèle, dans la langue de l'éditeur (« Explosion moyenne », puis
+« Explosion moyenne-2 »), comme le fait une tuile. Cherchez plutôt que de construire : un flash de tir, une pluie sur l'objectif,
+un travelling ou un HUD de jeu de tir existent déjà.
+
+## Tables de données
+
+Une table (`Data/*.table.json`) a des lignes nommées et des colonnes typées (`text`, `number`,
+`boolean`, `color`, `asset`) ; `Name`, la première colonne, porte la clé de chaque ligne. Un script
+la lit avec `game.data`. `dataTable_create` { template: `empty` | `items` | `enemies` } la crée,
+`dataTable_list` et `dataTable_get` la lisent. `dataTable_addRow`, `setRow`, `renameRow`,
+`removeRow`, `moveRow`, `addColumn`, `setColumn`, `removeColumn` et `set` sont chacune une étape que
+`dataTable_undo` et `dataTable_redo` défont et refont ; `dataTable_save` écrit le fichier. Un nom en
+double, une valeur du mauvais type, le retrait de `Name` sont refusés, avec la raison.
+
+`dataTable_importCsv` { csv | from } remplace les lignes : la première ligne porte les noms des
+colonnes, et une colonne inconnue ou absente refuse tout l'import en disant laquelle.
+`dataTable_exportCsv` { to? } répond par le texte, et l'écrit dans un nouveau fichier avec `to`.
+
+## Paysage (terrain)
+
+Le terrain a le format d’AI Desktop Studio (`world.layers` de la scène : heightmap OpenEXR float32,
+retouches en deltas compressés, masques, matières de sol, dispersions), donc un agent peut le
+construire seul : `terrain.create {size?, resolution?, elevation?, noise?}` (plat, ou des collines
+d’un bruit), `terrain.generate {id, seed, kind, scale, octaves, …}`, `terrain.sculpt {id, tool:
+raise|lower|smooth|flatten|paintMask, points: [[x, z], …], radius, strength, falloff}` (un trait,
+une étape d’annulation), `terrain.setMask`, `terrain.addEdit`, `terrain.setGroundMaterials`,
+`terrain.paint {id, channel, points, …}`, `terrain.addScatter` / `updateScatter` /
+`paintScatterMask` / `deriveScatterMask`, `terrain.heightAt {x, z}`, `terrain.list`,
+`terrain.setLayers` (la liste entière, comme `world.setLayers` d’ADS). `editor.setMode {mode:
+'landscape'}` et `terrain.setBrush` préparent le pinceau pour une personne.
+
+## Export web
+
+`export_game` construit un zip jouable dans tout navigateur WebGPU : `index.html`, le moteur, le
+runtime du jeu, le contenu du projet et chaque script compilé en JavaScript. `{"download": false}`
+se contente de le construire et de le vérifier (un script qui ne compile pas refuse l’export avec
+son fichier et sa ligne). Décompressez-le et servez le dossier en HTTP, par exemple `npx serve .`.
+
+## Réglages
+
+| Variable                  | Par défaut     | Rôle                                                                         |
+| ------------------------- | -------------- | ---------------------------------------------------------------------------- |
+| `T3D_BRIDGE_PORT`         | `5198`         | Port du pont (la page suit avec `?bridgePort=`)                              |
+| `T3D_BRIDGE_TOKEN`        | aucun          | S’il est défini, `/mcp` et `/status` exigent `Authorization: Bearer <jeton>` |
+| `T3D_EDITOR_ORIGINS`      | aucune         | Autres origines de la page de l’éditeur, séparées par des virgules           |
+| `T3D_CALL_TIMEOUT_MS`     | `60000`        | Durée d’attente de la réponse de l’éditeur pour un appel                     |
+| `TRILLION3D_COMPILER_BIN` | build du dépôt | Le compilateur natif de modèles, celui du pont                               |
+
+`T3D_CALL_TIMEOUT_MS` ne peut qu’allonger l’attente : sous `60000`, les attentes qu’une action tient
+ouvertes (`task.wait`, `compile.wait`, `job.waitForCloudGeneration`, `skybox.export`, jusqu’à 50 s)
+seraient coupées ; le pont garde alors `60000` et le dit au démarrage.
+
+Avec un jeton, donnez-le au client : `claude mcp add --transport http trillion3d
+http://127.0.0.1:5198/mcp --header "Authorization: Bearer $T3D_BRIDGE_TOKEN"`. La forme stdio lit
+la même variable dans son environnement.
+
+Sécurité : loopback uniquement ; la WebSocket n’accepte que les origines de l’éditeur ; une requête
+MCP venue d’une page web d’une autre origine, ou nommant un autre hôte, est refusée ; les envois de
+compilation exigent le jeton de session de la page connectée.
+
+## En cas de souci
+
+- **« No Trillion3D Editor page is connected »** : ouvrez http://localhost:5199 (`pnpm dev`) et
+  attendez **IA connectée** dans la barre d’état. `bridge_status` le dit.
+- **`port 5198 is already in use`** : un pont tourne déjà (`curl http://127.0.0.1:5198/status`).
+- **Un appel expire** : l’onglet de l’éditeur est sans doute en arrière-plan, où le navigateur
+  suspend le dessin. Ramenez-le au premier plan.
+- **Un appel ou un fichier est trop gros** : un message porte au plus 64 Mo (base64 compris).
+
+Le protocole entre la page et le pont est décrit dans `src/mcp/protocol.ts`.

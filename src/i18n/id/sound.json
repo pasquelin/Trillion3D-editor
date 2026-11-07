@@ -1,0 +1,225 @@
+{
+  "sound": {
+    "actor": {
+      "title": "Suara",
+      "description": "File yang dimainkan aktor ini di tempat ia berdiri. Pengaturannya tetap abu-abu selama belum ada file yang dipilih",
+      "sound": "File",
+      "soundHint": "File audio proyek yang dimainkannya; seret satu ke sini dari Content Browser. Tanpa file, tidak ada yang diputar: pemutaran, jaraknya, dan efeknya tetap abu-abu",
+      "none": "Tanpa suara",
+      "missing": "{{name}} (tidak ditemukan)",
+      "open": "Buka suara",
+      "openHint": "Membukanya di editor pengambilan, untuk memotong, memudarkan, atau menormalkannya"
+    },
+    "sections": {
+      "playback": "Pemutaran",
+      "attenuation": "Jarak",
+      "air": "Penyerapan udara",
+      "occlusion": "Penghalang",
+      "volume": "Volume audio",
+      "reverb": "Gaung",
+      "reverbDetail": "Gaung: pengaturan halus",
+      "zone": "Dinding"
+    },
+    "needs": {
+      "file": "Pilih file di “File” terlebih dahulu, tepat di atas: tanpanya, tidak ada yang diputar.",
+      "coneAngle": "Turunkan “Sudut kerucut (°)” di bawah 180 terlebih dahulu: pada 180, kerucut sudah mencakup seluruh sekeliling.",
+      "cutoffs": "Ubah “Frekuensi tinggi dekat (Hz)” atau “Frekuensi tinggi jauh (Hz)” terlebih dahulu: jarak hanya berlaku bila kedua batas frekuensi berbeda.",
+      "occluded": "Turunkan “Volume tersembunyi” di bawah 1 atau “Frekuensi tinggi (Hz)” di bawah 20.000 terlebih dahulu: jika tidak, saat tersembunyi, suara tidak berubah.",
+      "volumeOn": "Aktifkan “Aktif” terlebih dahulu, di bagian atas “Volume audio”.",
+      "reverbOn": "Aktifkan gaung terlebih dahulu: “Aktif”, di dalam “Gaung”.",
+      "reverbVolume": "Naikkan “Volume” gaung di atas 0 terlebih dahulu.",
+      "reverbGain": "Naikkan “Tingkat” di atas 0 terlebih dahulu, di pengaturan halus gaung."
+    },
+    "sectionHints": {
+      "attenuation": "Di mana suara terdengar pada volume penuh, bagaimana suara meredup saat menjauh (redaman), dan dari sisi mana suara datang",
+      "air": "Di kejauhan, suara kehilangan nada tingginya: berguna di luar ruangan dan di ruang yang sangat luas",
+      "occlusion": "Apa yang terjadi pada suara ketika sebuah objek menghalanginya dari kamera (oklusi)",
+      "reverb": "Gaung yang didengar kamera saat berada di dalam volume ini: ukuran dan karakter ruangan",
+      "reverbDetail": "Sifat halus gaung, setelah durasinya dipilih: jarang perlu diubah",
+      "zone": "Apa yang dilakukan dinding volume ini terhadap suara yang melewatinya: kamera di dalam, suara dari luar; kamera di luar, suara dari dalam (zona ambien)"
+    },
+    "playback": {
+      "autoActivate": "Mulai otomatis",
+      "loop": "Loop",
+      "volume": "Volume",
+      "pitch": "Nada",
+      "startTime": "Posisi awal (s)",
+      "fadeIn": "Pudar masuk (s)",
+      "group": "Kelas suara"
+    },
+    "playbackHints": {
+      "autoActivate": "Diputar sejak awal permainan, dan di tampilan dengan Jendela › Suara real-time. Jika tidak dicentang, ia menunggu skrip memulainya: game.sound(“nom de l’acteur”).play()",
+      "loop": "Mulai lagi dari awal hingga akhir file, tanpa henti, seperti suara ambien; jika tidak dicentang, ia diputar sekali lalu berhenti",
+      "volume": "Mengalikan volume file: 1 apa adanya, 0,5 setengah lebih pelan, hingga 4 kali lebih keras",
+      "pitch": "Mempercepat atau memperlambat suara: 2 memainkannya satu oktaf lebih tinggi dan dua kali lebih cepat, 0,5 satu oktaf lebih rendah dan dua kali lebih lambat",
+      "startTime": "Detik file yang dilewati setiap kali mulai diputar. Melebihi durasinya, suara tanpa loop tidak diputar",
+      "fadeIn": "Detik selama suara naik dari senyap ke volumenya saat mulai; 0 langsung dimulai sekaligus",
+      "group": "Volume bersama yang mengaturnya, di Pengaturan proyek › Audio: Musik, Efek suara, atau Dialog. Semuanya melewati Master, yang sendiri mengatur suara dari “Hanya Master”."
+    },
+    "groups": {
+      "master": "Hanya Master",
+      "music": "Musik",
+      "sfx": "Efek suara",
+      "voice": "Dialog"
+    },
+    "shapes": {
+      "sphere": "Bola",
+      "capsule": "Kapsul",
+      "box": "Kotak",
+      "cone": "Kerucut"
+    },
+    "curves": {
+      "linear": "Linear",
+      "logarithmic": "Cepat, lalu lambat",
+      "inverse": "Sangat cepat, ekor panjang",
+      "logReverse": "Lambat, lalu cepat",
+      "naturalSound": "Alami"
+    },
+    "falloffModes": {
+      "continues": "Terus menurun",
+      "silent": "Senyap",
+      "hold": "Pertahankan level"
+    },
+    "attenuation": {
+      "attenuate": "Redam menurut jarak",
+      "spatialize": "Suara posisional",
+      "shape": "Bentuk",
+      "radius": "Radius dalam m",
+      "halfHeight": "Setengah tinggi (m)",
+      "extent": "Setengah dimensi (m)",
+      "coneAngle": "Sudut kerucut (°)",
+      "coneFalloffAngle": "Sudut pudar (°)",
+      "coneOffset": "Mundur kerucut (m)",
+      "falloffDistance": "Jangkauan (m)",
+      "curve": "Kurva redaman",
+      "dbAtMax": "Tingkat akhir (dB)",
+      "falloffMode": "Setelah jangkauan",
+      "reverbSend": "Kirim ke gaung",
+      "airAbsorption": "Penyerapan udara",
+      "lpfDistanceMin": "Awal (m)",
+      "lpfDistanceMax": "Akhir (m)",
+      "lpfFrequencyAtMin": "Pemotongan dekat (Hz)",
+      "lpfFrequencyAtMax": "Pemotongan jauh (Hz)",
+      "occlusion": "Oklusi",
+      "occlusionLowPass": "Pemotongan (Hz)",
+      "occlusionVolume": "Volume terhalang",
+      "occlusionInterpolation": "Transisi (s)"
+    },
+    "attenuationHints": {
+      "attenuate": "Menurunkan volume seiring jarak, dari bentuk sampai senyap (redaman). Jika tidak dicentang, suara terdengar di mana saja dengan volume yang sama dan pengaturan bentuk serta jangkauannya hilang",
+      "spatialize": "Membuat suara datang dari sisinya, di kiri atau kanan kamera (spasialisasi). Jika tidak dicentang, suara keluar sama di kedua sisi",
+      "shape": "Area tempat suara terdengar pada volume penuh: bola, kapsul tegak, kotak, atau kerucut yang menghadap ke depan aktor (-Z). Setiap bentuk membawa pengaturannya sendiri",
+      "radius": "Meter tempat suara terdengar pada volume penuh: jari-jari bola atau kapsul, panjang kerucut. Penyerapan udara dihitung dari situ, apa pun bentuknya",
+      "halfHeight": "Meter dari pusat kapsul ke setiap ujungnya, sepanjang arah atas aktor; tidak lebih dari jari-jari, kapsul itu hanya bola",
+      "extent": "Setengah dari setiap sisi kotak tempat suara terdengar pada volume penuh, dalam meter",
+      "coneAngle": "Derajat di sekitar depan aktor tempat suara terdengar pada volume penuh: 30 membidik sempit, 180 mencakup seluruh sekeliling",
+      "coneFalloffAngle": "Derajat di luar sudut kerucut tempat suara menurun sampai senyap; 0 memotong tajam",
+      "coneOffset": "Meter di belakang aktor tempat ujung kerucut dimulai",
+      "falloffDistance": "Meter di luar bentuk tempat volume turun sampai senyap; ujungnya digambar oranye terang di tampilan saat aktor dipilih",
+      "curve": "Cara volume turun sepanjang jangkauan. “Sangat cepat” (inverse) menyisakan ekor lemah di luar jangkauan, kecuali pada kotak; “Alami” kehilangan desibel yang sama setiap meter dan membawa pengaturannya sendiri",
+      "dbAtMax": "Desibel yang hilang di ujung jangkauan: -60 hampir senyap, 0 tanpa penurunan",
+      "falloffMode": "Apa yang terjadi pada suara di luar jangkauan: terus menurun, menjadi senyap, atau mempertahankan tingkat yang dicapai",
+      "reverbSend": "Suara ini juga terdengar melalui gaung Volume audio tempat kamera berada. Jika tidak dicentang, suara tetap kering, bahkan di ruangan yang bergema",
+      "airAbsorption": "Memotong nada tinggi seiring jarak, sebagaimana udara menyerapnya (filter lolos-bawah). Tidak ada yang terdengar selama kedua pemotongan tetap di 20.000 Hz: turunkan “Pemotongan jauh”",
+      "lpfDistanceMin": "Meter di luar jari-jari tempat nada tinggi mulai turun; lebih dekat, nadanya tetap di “Pemotongan dekat”",
+      "lpfDistanceMax": "Meter di luar jari-jari tempat nada tinggi mencapai “Pemotongan jauh”, dan tetap di sana",
+      "lpfFrequencyAtMin": "Dekat dengan suara, frekuensi di atas mana nada tinggi dipotong; 20.000 tidak memotong apa pun. Dua nilai berbeda membuat jarak peralihan dari satu ke yang lain menjadi aktif",
+      "lpfFrequencyAtMax": "Jauh dari suara, frekuensi di atas mana nada tinggi dipotong: semakin rendah, semakin teredam. Dua nilai berbeda membuat jarak peralihan dari satu ke yang lain menjadi aktif",
+      "occlusion": "Meredam dan menurunkan suara saat objek yang digambar berdiri di antara suara dan kamera, diperiksa sepuluh kali per detik. Tidak ada yang terdengar selama pengaturannya tetap di 1 dan 20.000 Hz: turunkan keduanya",
+      "occlusionLowPass": "Frekuensi di atas mana nada tinggi dipotong selama objek menyembunyikannya: semakin rendah, semakin teredam; 20.000 tidak memotong apa pun",
+      "occlusionVolume": "Volume yang tersisa selama objek menyembunyikannya: 1 apa adanya, 0 senyap",
+      "occlusionInterpolation": "Detik untuk beralih dari terbuka ke terhalang dan kembali"
+    },
+    "volume": {
+      "enabled": "Aktif",
+      "priority": "Prioritas",
+      "extent": "Setengah dimensi (m)"
+    },
+    "volumeHints": {
+      "enabled": "Jika tidak dicentang, volume tidak lagi berpengaruh: tanpa gaung, tanpa dinding, dan pengaturannya tetap tidak aktif",
+      "priority": "Di tempat volume saling tumpang tindih, volume dengan prioritas tertinggi yang berlaku",
+      "extent": "Setengah dari setiap sisi kotak, dalam meter, sebelum skala aktor"
+    },
+    "reverb": {
+      "apply": "Aktif",
+      "volume": "Volume",
+      "fadeTime": "Pudar (s)",
+      "decayTime": "Durasi (s)",
+      "decayHFRatio": "Durasi nada tinggi",
+      "density": "Kepadatan",
+      "diffusion": "Difusi",
+      "gain": "Tingkat",
+      "lateDelay": "Penundaan (s)"
+    },
+    "reverbHints": {
+      "apply": "Kamera di dalam volume ini mendengar bergemanya suara yang “Kirim ke gaung” dicentang. Jika tidak dicentang, pengaturannya hilang dan penyetelan halusnya tidak aktif; dindingnya tetap ada",
+      "volume": "Kekuatan gaung, dari 0 (tanpa gaung) sampai 1; dikalikan dengan Tingkat pada penyetelan halus",
+      "fadeTime": "Detik yang dibutuhkan gaung untuk muncul atau hilang saat kamera masuk atau keluar",
+      "decayTime": "Detik yang dibutuhkan gaung untuk turun 60 dB (decay): 0,5 untuk ruangan kecil, 4 untuk katedral; di atas 8, ujungnya dipotong",
+      "decayHFRatio": "Berapa lama nada tinggi bertahan dibanding nada rendah (rasio HF): di bawah 1, ruangan lembut; di atasnya, ruangan keras",
+      "density": "Ketebalan gaung: rendah, gema terpisah",
+      "diffusion": "Kehalusan gaung: rendah, ia berderak",
+      "gain": "Tingkat ruangan (gain), dikalikan dengan Volume: keduanya menurunkan hal yang sama",
+      "lateDelay": "Detik sebelum gaung dimulai, dari 0 sampai 0,1: semakin lama, semakin besar ruangan tampak"
+    },
+    "zone": {
+      "exteriorVolume": "Volume luar",
+      "exteriorTime": "Durasi luar (s)",
+      "exteriorLPF": "Pemotongan luar (Hz)",
+      "exteriorLPFTime": "Pemotongan luar (s)",
+      "interiorVolume": "Volume dalam",
+      "interiorTime": "Durasi dalam (s)",
+      "interiorLPF": "Pemotongan dalam (Hz)",
+      "interiorLPFTime": "Pemotongan dalam (s)"
+    },
+    "zoneHints": {
+      "exteriorVolume": "Kamera di dalam volume ini: volume suara dari luar, dari 0 (senyap) sampai 1 (apa adanya)",
+      "exteriorTime": "Detik untuk mencapai volume itu saat kamera masuk; saat keluar, semuanya kembali seketika",
+      "exteriorLPF": "Kamera di dalam volume ini: frekuensi di atas mana suara dari luar kehilangan nada tingginya, seperti melalui dinding; 20.000 tidak memotong apa pun",
+      "exteriorLPFTime": "Detik untuk mencapai pemotongan itu saat kamera masuk; saat keluar, semuanya kembali seketika",
+      "interiorVolume": "Kamera di luar volume ini: volume suara dari dalam, dari 0 (senyap) sampai 1 (apa adanya)",
+      "interiorTime": "Detik untuk mencapai volume itu saat kamera keluar; saat masuk, semuanya kembali seketika",
+      "interiorLPF": "Kamera di luar volume ini: frekuensi di atas mana suara dari dalam kehilangan nada tingginya, seperti melalui dinding; 20.000 tidak memotong apa pun",
+      "interiorLPFTime": "Detik untuk mencapai pemotongan itu saat kamera keluar; saat masuk, semuanya kembali seketika"
+    },
+    "rules": {
+      "preventNew": "Tolak yang baru",
+      "stopOldest": "Hentikan yang paling lama",
+      "stopFarthestThenPreventNew": "Hentikan yang paling jauh, jika tidak tolak yang baru",
+      "stopFarthestThenOldest": "Hentikan yang paling jauh, jika tidak yang paling lama",
+      "stopQuietest": "Hentikan yang paling pelan"
+    },
+    "settings": {
+      "ruleHelp": "Suara mana yang mengalah ketika grup sudah memainkan sebanyak yang diizinkannya: jika jaraknya sama, yang paling lama",
+      "master": {
+        "volume": "Volume keseluruhan",
+        "volumeHelp": "Mengalikan volume semua suara dalam game, dari 0 sampai 1, di tampilan, dalam mode permainan dan di game yang diekspor; skrip dapat mengubahnya sementara (game.audio.setVolume)",
+        "maxCount": "Suara bersamaan",
+        "maxCountHelp": "Berapa banyak suara yang paling banyak dimainkan seluruh game sekaligus; 32 secara bawaan",
+        "rule": "Lebih dari itu"
+      },
+      "music": {
+        "volume": "Volume Musik",
+        "volumeHelp": "Mengalikan volume suara kelas Musik, dari 0 sampai 1, di tampilan, dalam mode permainan dan di game yang diekspor; skrip dapat mengubahnya sementara (game.audio.setVolume)",
+        "maxCount": "Suara Musik bersamaan",
+        "maxCountHelp": "Berapa banyak suara kelas Musik dimainkan paling banyak sekaligus; tanpa batas secara bawaan",
+        "rule": "Lebih dari itu, untuk Musik"
+      },
+      "sfx": {
+        "volume": "Volume Efek suara",
+        "volumeHelp": "Mengalikan volume suara kelas Efek suara, dari 0 sampai 1, di tampilan, dalam mode permainan dan di game yang diekspor; skrip dapat mengubahnya sementara (game.audio.setVolume)",
+        "maxCount": "Suara bersamaan untuk Efek suara",
+        "maxCountHelp": "Berapa banyak suara kelas Efek suara dimainkan paling banyak sekaligus; tanpa batas secara bawaan",
+        "rule": "Lebih dari itu, untuk Efek suara"
+      },
+      "voice": {
+        "volume": "Volume Vokal",
+        "volumeHelp": "Mengalikan volume suara kelas Vokal, dari 0 sampai 1, di tampilan, dalam mode permainan dan di game yang diekspor; skrip dapat mengubahnya sementara (game.audio.setVolume)",
+        "maxCount": "Suara bersamaan untuk Vokal",
+        "maxCountHelp": "Berapa banyak suara kelas Vokal dimainkan paling banyak sekaligus; tanpa batas secara bawaan",
+        "rule": "Lebih dari itu, untuk Vokal"
+      },
+      "noLimit": "Tanpa batas"
+    }
+  }
+}

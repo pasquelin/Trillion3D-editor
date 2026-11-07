@@ -1,0 +1,109 @@
+{
+  "dataTable": {
+    "document": {
+      "hint": "Sebuah tabel data: baris bernama dan kolom bertipe, yang dibaca skrip dengan game.data. Pilih sebuah baris untuk mengubahnya di Detail.",
+      "views": "Tampilan tabel data",
+      "view": {
+        "table": "Tabel",
+        "json": "JSON"
+      },
+      "viewHint": {
+        "table": "Baris dan nilainya, untuk dibaca; baris diubah di Detail",
+        "json": "Berkas seperti yang tertulis, untuk diubah sebagai teks"
+      },
+      "loading": "Membaca tabel data…",
+      "loadFailed": "Tabel data ini tidak dapat dibaca.",
+      "invalid": "Teks ini bukan tabel data yang valid: belum diperhitungkan.",
+      "writeFailed": "Tabel data tidak dapat disimpan.",
+      "jsonLabel": "Teks tabel data"
+    },
+    "bar": {
+      "add": "Tambahkan baris",
+      "addHint": "Menambahkan baris di akhir tabel, dengan nilai bawaan setiap kolom",
+      "duplicate": "Duplikat baris",
+      "duplicateHint": "Menambahkan salinan baris yang dipilih, tepat setelahnya",
+      "remove": "Hapus baris",
+      "removeHint": "Mengeluarkan baris yang dipilih dari tabel",
+      "pickRowFirst": "Pilih dulu baris di tabel: ini hanya berlaku pada baris yang dipilih dan ditampilkan.",
+      "importCsv": "Impor CSV",
+      "importCsvHint": "Mengganti baris dengan baris dari berkas yang baris pertamanya berisi nama kolom; nama-nama itu harus kolom tabel ini",
+      "exportCsv": "Ekspor sebagai CSV",
+      "exportCsvHint": "Mengunduh baris sebagai berkas untuk dibuka di lembar kerja, termasuk perubahan yang belum disimpan"
+    },
+    "menu": {
+      "duplicate": "Duplikat",
+      "duplicateHint": "Menambahkan salinan baris ini, tepat setelahnya",
+      "moveUp": "Naikkan baris",
+      "moveUpHint": "Memindahkan baris ini ke depan baris sebelumnya: inilah urutan yang dibaca skrip.",
+      "moveDown": "Turunkan baris",
+      "moveDownHint": "Memindahkan baris ini ke belakang baris berikutnya: inilah urutan yang dibaca skrip.",
+      "copy": "Salin",
+      "copyHint": "Menyimpan baris ini untuk ditempel di sini atau di tabel lain",
+      "paste": "Tempel",
+      "pasteHint": "Menambahkan baris yang disalin di akhir, dengan nilai yang dapat diterima tabel ini",
+      "remove": "Hapus",
+      "removeHint": "Mengeluarkan baris ini dari tabel"
+    },
+    "table": {
+      "empty": "Tabel ini belum punya baris.",
+      "noMatch": "Tidak ada baris yang cocok dengan pencarian ini.",
+      "nameHint": "Kunci unik setiap baris: skrip menemukan baris lewat kunci ini"
+    },
+    "types": {
+      "text": "Teks",
+      "number": "Angka",
+      "boolean": "Ya atau tidak",
+      "color": "Warna",
+      "asset": "Berkas proyek"
+    },
+    "typeHints": {
+      "text": "Kata-kata, dengan panjang bebas: nama, deskripsi",
+      "number": "Sebuah jumlah, dengan atau tanpa desimal: harga, poin nyawa",
+      "boolean": "Sebuah kotak centang, yang dibaca skrip sebagai true atau false: dapat ditumpuk, bos…",
+      "color": "Sebuah warna, yang dibaca skrip dalam bentuk #rrggbb",
+      "asset": "Jalur berkas proyek: gambar, model, suara…"
+    },
+    "row": {
+      "title": "Baris",
+      "description": "Baris yang dipilih dalam tabel, sebagaimana dibaca skrip.",
+      "nameHint": "Kunci baris ini, unik dalam tabel: skrip menemukannya dengan row(nama ini). Nama yang sudah dipakai ditolak",
+      "valueHint": "Isi baris ini di kolom ini; tombol di ujung baris mengembalikan nilai bawaan kolom",
+      "assetValueHint": "File yang dipegang baris ini di kolom ini: pilih dari daftar, jelajahi proyek, atau lepaskan di sini. Tombol di ujung baris menghapus file itu",
+      "none": "Tabel ini belum punya baris."
+    },
+    "columns": {
+      "title": "Kolom",
+      "description": "Isi setiap baris. Kolom pertama, Name, selalu ada: ia menyimpan kunci baris.",
+      "add": "Tambahkan kolom",
+      "addHint": "Menambahkan kolom dengan tipe yang dipilih: setiap baris mendapat nilai bawaannya",
+      "empty": "Tabel ini hanya memiliki kolom Name. Tambahkan kolom dengan +.",
+      "name": "Nama",
+      "nameHint": "Kata yang dipakai skrip untuk membaca kolom ini; baris-baris mempertahankan nilainya saat kata ini berubah, tetapi skrip yang membaca kata lama tidak menemukan apa pun",
+      "remove": "Hapus kolom",
+      "removeHint": "Mengeluarkan kolom ini beserta nilainya dari setiap baris",
+      "type": "Jenis",
+      "typeHint": "Isi kolom ini; saat berubah, baris mempertahankan nilai yang dapat dikonversi dan menerima nilai bawaan untuk sisanya.",
+      "default": "Bawaan",
+      "defaultHint": "Nilai yang diterima baris baru, dan yang dikembalikan tombol di ujung baris; mengubahnya tidak menyentuh baris yang sudah ada",
+      "accepts": "File yang diterima",
+      "acceptsChoose": "Pilih jenis berkas",
+      "acceptsHint": "Membuka daftar jenis berkas yang dapat diterima kolom ini",
+      "acceptsRowHint": "Jika dicentang, kolom ini menerima file jenis ini; jika tidak ada yang dicentang, kolom ini menerima semuanya. Baris yang memuat file dari jenis yang tidak dicentang kembali ke nilai bawaan",
+      "acceptsAny": "Semua file",
+      "stems": {
+        "text": "Teks",
+        "number": "Angka",
+        "boolean": "Benar/salah",
+        "color": "Warna",
+        "asset": "File"
+      }
+    },
+    "asset": {
+      "none": "Tidak ada file",
+      "missing": "File tidak ditemukan",
+      "browse": "Telusuri",
+      "browseHint": "Membuka jendela yang menampilkan file proyek yang diterima kolom ini",
+      "clear": "Hapus file"
+    }
+  }
+}

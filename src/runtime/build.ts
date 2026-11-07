@@ -1,0 +1,485 @@
+import type { Light, LoadedModel, Material, Mesh, Object3D } from 'trillion3d'
+import type { Engine } from '@/engine/loadEngine'
+import type { Actor, ActorOf, Transform } from '@/model/level'
+import { cameraBody } from '@/engine/cameraBody'
+import { applyFields } from '@/engine/engineSettings'
+import { asMarker, markerTokens } from '@/engine/markerPaint'
+import { isMaterialPath } from '@/model/materialAsset'
+import { isMesh } from './actors'
+import { apartFields, keepApart } from './apartShare'
+import { applyLightFields, applyMaterialFields } from './declaredFields'
+import { dressMesh, type Readiness } from './dress'
+import { wearLightFunction, wearMaterialFile } from './materialFiles'
+import { inPlaceFields, materialRecipe } from './materialParams'
+import { placesItsMaps, placeUvs, uvPlacement, type UvPlacement } from './uvTiling'
+import { DEG } from '@shared/vec3'
+
+/**
+ * A level's actors as engine objects. Shared by the editor's viewport, the play mode and every
+ * exported game, so what the editor shows is what the game draws. No React, no editor store:
+ * this file ships inside the exported player.
+ */
+
+/** Where an actor's files come from: the editor reads the project, an exported game its folder. */
+export type AssetSource = {
+  /** A URL the engine can fetch for a project path (`blob:` in the editor, relative in a game). */
+  url(path: string): Promise<string>
+  /**
+   * What a document of the game says (`assetRead.ts`): the editor answers the one it holds,
+   * unsaved edits included, before its file — what the viewport shows is what Play runs —, a game
+   * fetches its file. Every loader reads through here, so the two cannot diverge.
+   */
+  read(path: string): Promise<unknown>
+}
+
+/**
+ * The documents of one kind a game finds by name — its interfaces, control maps, Level Sequences:
+ * the project's files in the editor, the export's index of them (`DOCUMENT_INDEXES`) in a game.
+ */
+export type DocumentSource = {
+  /** Every document of that kind, by project path. */
+  list(): Promise<string[]>
+  read(path: string): Promise<unknown>
+}
+
+/** The id of the actor an engine object stands for, kept on the object itself. */
+export const ACTOR_ID = 't3dActorId'
+
+export function actorIdOf(object: Object3D | null): string | null {
+  let current: Object3D | null = object
+  while (current) {
+    const id = current.userData[ACTOR_ID]
+    if (typeof id === 'string') return id
+    current = current.parent
+  }
+  return null
+}
+
+export function applyTransform(object: Object3D, transform: Transform): void {
+  const [px, py, pz] = transform.position
+  const [rx, ry, rz] = transform.rotation
+  const [sx, sy, sz] = transform.scale
+  object.position.set(px, py, pz)
+  object.rotation.set(rx * DEG, ry * DEG, rz * DEG)
+  object.scale.set(sx, sy, sz)
+}
+
+const size = (actor: ActorOf<'mesh'>, name: string, fallback: number) => {
+  const value = actor.size[name]
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback
+}
+
+function geometryOf(engine: Engine, actor: ActorOf<'mesh'>) {
+  const g = engine.geometry
+  switch (actor.shape) {
+    case 'box':
+      return g.box(size(actor, 'width', 1), size(actor, 'height', 1), size(actor, 'depth', 1))
+    case 'sphere':
+      return g.sphere(size(actor, 'radius', 0.5), 48, 24)
+    case 'cylinder':
+      return g.cylinder(
+        size(actor, 'radiusTop', 0.5),
+        size(actor, 'radiusBottom', 0.5),
+        size(actor, 'height', 1),
+        40,
+      )
+    case 'cone':
+      return g.cone(size(actor, 'radius', 0.5), size(actor, 'height', 1), 40)
+    case 'torus':
+      return g.torus(size(actor, 'radius', 0.5), size(actor, 'tube', 0.2), 20, 56)
+    case 'plane':
+      return g.plane(size(actor, 'width', 4), size(actor, 'height', 4))
+    case 'capsule':
+      return g.capsule(size(actor, 'radius', 0.35), size(actor, 'length', 1), 8, 24)
+  }
+}
+
+/**
+ * A mesh actor's shape, its maps where `placement` says (its own material's unless a file it wears
+ * places them) and, for the mode that reads the world, `pose` where it stands.
+ */
+export function meshGeometry(
+  engine: Engine,
+  actor: ActorOf<'mesh'>,
+  placement: UvPlacement = uvPlacement(actor.material),
+  pose?: ArrayLike<number>,
+) {
+  const sized = (name: string, at: number) => size(actor, name, at)
+  return placeUvs(geometryOf(engine, actor), actor.shape, sized, placement, pose)
+}
+
+/** Where an object stands in the world, read through every parent above it. */
+export const poseOf = (object: Object3D): ArrayLike<number> =>
+  object.updateWorldMatrix(true, false).matrixWorld.elements
+
+/**
+ * A mesh actor's own material at once, of its kind (`materialParams.ts`), with its engine fields
+ * of the material, kept apart from every other in the editor (`apart`); each map joins it once
+ * read, and `loaded` settles when every one has.
+ */
+export function meshMaterial(
+  engine: Engine,
+  actor: ActorOf<'mesh'>,
+  assets: AssetSource,
+  apart: boolean,
+): { material: Material; loaded: Promise<unknown> } {
+  const { member, parameters, maps } = materialRecipe(
+    actor.material,
+    actor.shape === 'plane',
+    actor.engine?.material,
+  )
+  const material = engine.material[member](parameters)
+  for (const reason of applyMaterialFields(material, actor.engine?.material, parameters))
+    console.warn(`[trillion3d-editor] ${actor.name}: ${reason}`)
+  if (apart) keepApart(material)
+  const loaded = Promise.all(
+    maps.map(([slot, path]) => attachMap(engine, material, slot, path, assets)),
+  )
+  return { material, loaded }
+}
+
+/** A map read into its slot; the engine decodes the colour slots as sRGB, the others as data. */
+async function attachMap(
+  engine: Engine,
+  material: Material,
+  slot: string,
+  path: string,
+  assets: AssetSource,
+) {
+  try {
+    material[slot] = await engine.loader.texture(await assets.url(path))
+  } catch (error) {
+    console.warn(`[trillion3d-editor] texture ${path} could not be read`, error)
+  }
+}
+
+/** What a light actor sets on its engine light beside its colour: made with, then written in place. */
+function lightValues(actor: ActorOf<'light'>) {
+  const reaches = actor.light === 'point' || actor.light === 'spot' || actor.light === 'rectArea'
+  const outer = actor.angle ?? 30
+  return {
+    intensity: actor.intensity,
+    castShadow: actor.castShadow,
+    ...(reaches ? { distance: actor.distance ?? 0 } : {}),
+    ...(actor.light === 'spot'
+      ? {
+          outerConeAngle: outer * DEG,
+          innerConeAngle: Math.min(actor.innerAngle ?? outer * 0.6, outer) * DEG,
+        }
+      : {}),
+  }
+}
+
+/** The engine light an actor stands for, before its engine fields (Details reads its values). */
+export function lightOf(engine: Engine, actor: ActorOf<'light'>): Light {
+  const values = { color: actor.color, ...lightValues(actor) }
+  if (actor.light === 'hemisphere')
+    return engine.light.hemisphere({ ...values, groundColor: '#3a3226' })
+  return engine.light[actor.light](values)
+}
+
+export type BuildOptions = {
+  /** The editor draws what a game never shows: triggers, player starts, cameras. */
+  editor: boolean
+  /** The world's word that it draws what was put in it: a mesh then keeps its look until the new
+   *  one is drawable (`dress.ts`). A game, built before it draws, has none. */
+  ready?: Readiness
+  /** What a material file a mesh wears says of where its maps go, at each read: `null`, nothing. */
+  placedByFile?: (mesh: Mesh, placement: UvPlacement | null) => void
+}
+
+/**
+ * What an edit writes into an actor's object as it stands, as ADS's `applyMaterial` and
+ * `applyLight` do: the numbers and colours of a mesh's own material (`own`, worn or covered by a
+ * material file), its shadow, a light's colour, strength, reach and cone, and the engine fields
+ * that are plain assignments. Nothing here asks for a new object, geometry or material.
+ */
+export function applyValues(object: Object3D, actor: Actor, own: Material | null): void {
+  const refused: string[] = []
+  if (actor.kind === 'mesh' && own) {
+    const { parameters } = materialRecipe(
+      actor.material,
+      actor.shape === 'plane',
+      actor.engine?.material,
+    )
+    const fields = inPlaceFields({ ...parameters, ...actor.engine?.material })
+    refused.push(...applyMaterialFields(own, apartFields(own, fields), parameters))
+    object.castShadow = actor.castShadow
+  }
+  if (actor.kind === 'light') {
+    const light = object as Light // what `lightOf` built for this light actor
+    light.color.set(actor.color)
+    refused.push(...applyFields(light, lightValues(actor)))
+    if (actor.lightFunctionScale) light.lightFunctionScale.set(...actor.lightFunctionScale)
+  }
+  refused.push(
+    ...(actor.kind === 'light'
+      ? applyLightFields(object, actor.light, actor.engine?.light)
+      : applyFields(object, actor.engine?.object)),
+  )
+  for (const reason of refused) console.warn(`[trillion3d-editor] ${actor.name}: ${reason}`)
+}
+
+/** The engine object for one actor, its own transform applied; children are attached by the caller. */
+export function buildActor(
+  engine: Engine,
+  actor: Actor,
+  assets: AssetSource,
+  options: BuildOptions,
+): Object3D {
+  const object = buildBody(engine, actor, assets, options)
+  object.name = actor.name
+  object.userData[ACTOR_ID] = actor.id
+  object.visible = actor.visible
+  applyTransform(object, actor.transform)
+  applyOverrides(object, actor)
+  // Hung nowhere yet: where it stands is its own pose. A parent's is read once it hangs under it.
+  if (actor.kind === 'mesh' && isMesh(object) && uvPlacement(actor.material).mode === 'world')
+    object.geometry = meshGeometry(engine, actor, undefined, poseOf(object))
+  return object
+}
+
+/** The actor's engine fields set by name (Details > Engine) on the mesh or the light; those of a
+ *  mesh's material are set as it is made (`meshMaterial`). */
+function applyOverrides(object: Object3D, actor: Actor) {
+  const overrides = actor.engine
+  if (!overrides) return
+  const refused =
+    actor.kind === 'light'
+      ? applyLightFields(object, actor.light, overrides.light)
+      : applyFields(object, overrides.object)
+  for (const reason of refused) console.warn(`[trillion3d-editor] ${actor.name}: ${reason}`)
+}
+
+/**
+ * The material file a mesh actor names, put on as each build of it lands (once drawable, given
+ * `ready`), kept apart in the editor; the mesh's own material shows until the first. Where the
+ * file places its maps it speaks for the mesh's geometry, each time it is read: told to whoever
+ * keeps the mesh in step, or written at once on a mesh no one does (a spawned one).
+ */
+export function wearActorFile(
+  engine: Engine,
+  mesh: Mesh,
+  actor: ActorOf<'mesh'>,
+  assets: AssetSource,
+  options: BuildOptions,
+): void {
+  if (!actor.materialFile) return
+  const placed =
+    options.placedByFile ??
+    ((worn: Mesh, placement: UvPlacement | null) => {
+      if (placement) worn.geometry = meshGeometry(engine, actor, placement, poseOf(worn))
+    })
+  wearMaterialFile(
+    engine,
+    mesh,
+    actor.materialFile,
+    actor.shape === 'plane',
+    assets,
+    material => dressMesh(engine, mesh, { material }, options.ready),
+    options.editor,
+    surface => placed(mesh, placesItsMaps(surface) ? uvPlacement(surface) : null),
+  )
+}
+
+function buildBody(
+  engine: Engine,
+  actor: Actor,
+  assets: AssetSource,
+  options: BuildOptions,
+): Object3D {
+  switch (actor.kind) {
+    case 'mesh': {
+      const mesh = engine.object.mesh(
+        meshGeometry(engine, actor),
+        meshMaterial(engine, actor, assets, options.editor).material,
+      )
+      mesh.castShadow = actor.castShadow
+      wearActorFile(engine, mesh, actor, assets, options)
+      return mesh
+    }
+    case 'light': {
+      const light = lightOf(engine, actor)
+      // The target rides with the light, one metre ahead on its -Z: rotating the actor aims it.
+      light.target.position.set(0, 0, -1)
+      light.add(light.target)
+      if (actor.lightFunction) void attachLightFunction(engine, light, actor, assets)
+      return light
+    }
+    case 'trigger': {
+      if (!options.editor) return engine.object.group()
+      if (actor.shape === 'sphere' || actor.shape === 'capsule') return roundTrigger(engine, actor)
+      const [x, y, z] = actor.extent
+      const box = engine.math.box3()
+      box.min.set(-x, -y, -z)
+      box.max.set(x, y, z)
+      return markerGroup(engine, engine.helper.box(box, '#36b998'))
+    }
+    case 'playerStart':
+      return options.editor ? playerStartMarker(engine) : engine.object.group()
+    case 'camera':
+      return options.editor ? cameraMarker(engine) : engine.object.group()
+    case 'model': {
+      const group = engine.object.group()
+      group.userData[MODEL_SOURCE] = actor.source
+      return group
+    }
+    case 'group':
+      return engine.object.group()
+    case 'constraint':
+      return options.editor ? constraintMarker(engine) : engine.object.group()
+    // The particles are the world's, not the node's (`runtime/particles/effects.ts`).
+    case 'particleEffect':
+      return options.editor ? particleMarker(engine) : engine.object.group()
+    // Heard, never seen: the voice is the world's (`runtime/audio/soundWorld.ts`).
+    case 'ambientSound':
+      return options.editor ? speakerMarker(engine) : engine.object.group()
+    case 'audioVolume': {
+      if (!options.editor) return engine.object.group()
+      const [x, y, z] = actor.extent
+      const box = engine.math.box3()
+      box.min.set(-x, -y, -z)
+      box.max.set(x, y, z)
+      // Yellow, an audio volume's colour in the editor.
+      return markerGroup(engine, engine.helper.box(box, '#ffff00'))
+    }
+  }
+}
+
+/** Where a sound stands and the way it faces (-Z, where a cone is heard): a small loudspeaker. */
+function speakerMarker(engine: Engine): Object3D {
+  const ink = engine.material.meshBasic({ color: '#37be37' })
+  const body = engine.object.mesh(engine.geometry.box(0.14, 0.18, 0.12), ink)
+  // A cone's axis is its +Y: laid on its side, its mouth toward -Z.
+  const horn = engine.object.mesh(engine.geometry.cone(0.11, 0.14, 16), ink)
+  horn.rotation.x = Math.PI / 2
+  horn.position.z = -0.12
+  body.castShadow = horn.castShadow = false
+  return markerGroup(engine, body, horn)
+}
+
+/** Where an effect is born and the way it faces: a small star of light, and its up (+Y). */
+function particleMarker(engine: Engine): Object3D {
+  const core = engine.object.mesh(
+    engine.geometry.sphere(0.07, 10, 6),
+    engine.material.meshBasic({ color: '#ffb347' }),
+  )
+  core.castShadow = false
+  const axis = engine.helper.arrow(
+    engine.math.vector3(0, 1, 0),
+    engine.math.vector3(0, 0, 0),
+    0.4,
+    '#ffb347',
+  )
+  return markerGroup(engine, core, axis)
+}
+
+/** A model actor's manifest path, kept on its group until the scene it joins loads it. */
+const MODEL_SOURCE = 't3dModelSource'
+
+/**
+ * Streams a compiled model into its actor's group, once the group is in a world's scene:
+ * `scene.load` belongs to the world, which `buildActor` does not know.
+ */
+export async function loadModel(
+  scene: { load(url: string): Promise<LoadedModel> },
+  group: Object3D,
+  assets: AssetSource,
+): Promise<void> {
+  const source = group.userData[MODEL_SOURCE]
+  if (typeof source !== 'string' || !source) return
+  try {
+    const model = await scene.load(await assets.url(source))
+    group.add(model)
+  } catch (error) {
+    console.warn(`[trillion3d-editor] model ${source} could not be loaded`, error)
+  }
+}
+
+/**
+ * A light function from an image: a light function material whose emission is the image
+ * (`material.lightFunction`), the light's colour multiplied by it where it is projected.
+ */
+async function attachLightFunction(
+  engine: Engine,
+  light: Light,
+  actor: ActorOf<'light'>,
+  assets: AssetSource,
+) {
+  const path = actor.lightFunction
+  if (!path) return
+  if (actor.lightFunctionScale) light.lightFunctionScale.set(...actor.lightFunctionScale)
+  if (isMaterialPath(path)) return wearLightFunction(engine, light, path, assets)
+  try {
+    const emissiveMap = await engine.loader.texture(await assets.url(path))
+    light.lightFunction = engine.material.lightFunction({ emissiveMap })
+    if (actor.lightFunctionScale) light.lightFunctionScale.set(...actor.lightFunctionScale)
+  } catch (error) {
+    console.warn(`[trillion3d-editor] light function ${path} could not be read`, error)
+  }
+}
+
+/** Where a constraint holds and its axis: a small ball, and an arrow along its own up (+Y). */
+function constraintMarker(engine: Engine): Object3D {
+  const ball = engine.object.mesh(
+    engine.geometry.sphere(0.08, 12, 8),
+    engine.material.meshBasic({ color: '#3fb950' }),
+  )
+  ball.castShadow = false
+  const axis = engine.helper.arrow(
+    engine.math.vector3(0, 1, 0),
+    engine.math.vector3(0, 0, 0),
+    0.6,
+    '#3fb950',
+  )
+  return markerGroup(engine, ball, axis)
+}
+
+/** A sphere or capsule trigger, drawn in the box trigger's colour as the edges of its volume. */
+function roundTrigger(engine: Engine, actor: ActorOf<'trigger'>): Object3D {
+  const radius = actor.radius ?? 1
+  const geometry =
+    actor.shape === 'sphere'
+      ? engine.geometry.sphere(radius, 16, 8)
+      : engine.geometry.capsule(radius, 2 * (actor.halfHeight ?? 1), 4, 16)
+  const wire = engine.material.meshBasic({ color: '#36b998', wireframe: true })
+  const shell = engine.object.mesh(geometry, wire)
+  shell.castShadow = false
+  return markerGroup(engine, shell)
+}
+
+/** An editor-only actor's look, its parts named markers: a drop lands past them, a capture hides
+ *  them. */
+function markerGroup(engine: Engine, ...parts: Object3D[]): Object3D {
+  const group = engine.object.group()
+  for (const part of parts) asMarker(part)
+  group.add(...parts)
+  return group
+}
+
+function playerStartMarker(engine: Engine): Object3D {
+  const body = engine.object.mesh(
+    engine.geometry.capsule(0.34, 1.08, 6, 16),
+    engine.material.meshStandard({
+      color: '#346ef2',
+      roughness: 0.5,
+      opacity: 0.55,
+      transparent: true,
+    }),
+  )
+  body.position.y = 0.88
+  body.castShadow = false
+  const arrow = engine.helper.arrow(
+    engine.math.vector3(0, 0, -1),
+    engine.math.vector3(0, 0.3, 0),
+    1,
+    '#6193f3',
+  )
+  return markerGroup(engine, body, arrow)
+}
+
+/** ADS's film camera, unlit and outlined in the studio's marker tokens. */
+function cameraMarker(engine: Engine): Object3D {
+  const { fill, edge } = markerTokens()
+  return markerGroup(engine, cameraBody(engine, fill, edge))
+}

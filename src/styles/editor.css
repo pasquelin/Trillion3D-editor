@@ -1,0 +1,165 @@
+/*
+ * The editor's stylesheet: ADS's own, untouched (`index.css` and the three it imports are
+ * byte-identical copies), then the few rules only the editor needs, after it so they win ties.
+ */
+@import './index.css';
+
+/*
+ * An editor is no page to leave by a swipe: two fingers across a trackpad, over any panel, went
+ * back in the browser's history and out of the work in progress.
+ */
+html,
+body {
+  overscroll-behavior: none;
+}
+
+/*
+ * The kinds ADS's seven section hues leave sharing one: its 3D yellow inked a scene, a model, an
+ * interface, a control map, an animation graph and a foliage type alike. Each now wears its own;
+ * a scene keeps the yellow. A sequence wore ADS's video red until films had a kind of their own,
+ * which is ADS's video: it now has a violet. Worn by GLYPHS alone, as ADS's are.
+ *
+ * Held to ADS's measures (`tokensHue.test.ts`): 3:1 on the three grounds, on a chosen row over
+ * each, and under the chassis emblem of a tinted folder. The values were then SEARCHED, not
+ * picked: with ADS's seven fixed, every pair of the fifteen sits at least 9 apart in OKLab (×100)
+ * in both themes, and at least 4.5 under simulated protanopia and deuteranopia — ADS's own code and
+ * audio sit at 1.2 there, and are kept. Three break a rule of ADS's, by the author's
+ * choice: the cyan interface, the blue controls and the grey-blue data stand within 45° of the
+ * accent's hue. `domainTokens.test.ts` holds all of it.
+ *
+ * The dark values here, in `@theme` so Tailwind writes their utilities; the light ones below.
+ */
+@theme {
+  --color-domain-model: #ffb776;
+  --color-domain-gui: #6fecfa;
+  --color-domain-input: #65a7fd;
+  --color-domain-animation: #91f6a1;
+  --color-domain-foliage: #42dbb1;
+  --color-domain-effects: #ffbed5;
+  --color-domain-data: #a2bcd5;
+  --color-domain-sequences: #d4b4fd;
+}
+
+/* Darkened, as ADS's seven are: the light theme's grounds are white and its chosen row pale. */
+[data-theme='aidesktopstudio-light'] {
+  --color-domain-model: #723805;
+  --color-domain-gui: #277296;
+  --color-domain-input: #0d46b4;
+  --color-domain-animation: #12522c;
+  --color-domain-foliage: #06372a;
+  --color-domain-effects: #921b4d;
+  --color-domain-data: #414e67;
+  --color-domain-sequences: #2c0066;
+}
+
+/*
+ * The material graph's scissors, over what ⌥/Alt+click cuts while the key is held: a linked pin, a
+ * wire (`MaterialGraphCanvas`'s `useCutCursor`, `cutMark`). `mdiContentCut`, written here because
+ * CSS cannot read `@mdi/js`.
+ */
+[data-cutting] [data-cut-target] {
+  cursor:
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'24'%20height%3D'24'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20d%3D'M19%2C3L13%2C9L15%2C11L22%2C4V3M12%2C12.5A0.5%2C0.5%200%200%2C1%2011.5%2C12A0.5%2C0.5%200%200%2C1%2012%2C11.5A0.5%2C0.5%200%200%2C1%2012.5%2C12A0.5%2C0.5%200%200%2C1%2012%2C12.5M6%2C20A2%2C2%200%200%2C1%204%2C18C4%2C16.89%204.9%2C16%206%2C16A2%2C2%200%200%2C1%208%2C18C8%2C19.11%207.1%2C20%206%2C20M6%2C8A2%2C2%200%200%2C1%204%2C6C4%2C4.89%204.9%2C4%206%2C4A2%2C2%200%200%2C1%208%2C6C8%2C7.11%207.1%2C8%206%2C8M9.64%2C7.64C9.87%2C7.14%2010%2C6.59%2010%2C6A4%2C4%200%200%2C0%206%2C2A4%2C4%200%200%2C0%202%2C6A4%2C4%200%200%2C0%206%2C10C6.59%2C10%207.14%2C9.87%207.64%2C9.64L10%2C12L7.64%2C14.36C7.14%2C14.13%206.59%2C14%206%2C14A4%2C4%200%200%2C0%202%2C18A4%2C4%200%200%2C0%206%2C22A4%2C4%200%200%2C0%2010%2C18C10%2C17.41%209.87%2C16.86%209.64%2C16.36L12%2C14L19%2C21H22V20L9.64%2C7.64Z'%20fill%3D'white'%20stroke%3D'black'%20stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E")
+      12 12,
+    crosshair;
+}
+
+/*
+ * The engine's statistics panel, folded, dressed as the viewport toolbars (`bg-panel/90`, blur,
+ * `shadow-lg`, `--radius-sc-lg`), in either theme: the engine reads these from the canvas's parent.
+ * Open, the panel keeps its own look.
+ */
+.viewport-stats-theme {
+  --t3s-folded-surface: color-mix(in oklab, var(--color-panel) 90%, transparent);
+  --t3s-folded-border: none;
+  --t3s-folded-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --t3s-folded-radius: var(--radius-sc-lg);
+  --t3s-folded-text: var(--color-text);
+  --t3s-folded-text-shadow: none;
+  --t3s-folded-rule: var(--color-border);
+  --t3s-folded-ok: var(--color-success);
+  --t3s-folded-warn: var(--color-warning);
+  --t3s-folded-bad: var(--color-danger);
+  --t3s-folded-blur: blur(8px);
+}
+
+/*
+ * The window floor ADS sets on its main window (`main/window/windows.ts`, `LAYOUT_FLOOR`): under
+ * 1280 × 720 the layout stops being usable — two rails, two side columns and a viewport no longer
+ * fit. A browser cannot refuse to shrink, so the page holds the floor itself, and only below it
+ * does the page scroll: squeezed instead, the docks would be saved at a size the window forced.
+ */
+#root {
+  min-width: 1280px;
+  min-height: 720px;
+}
+
+@media (max-width: 1279.98px), (max-height: 719.98px) {
+  body {
+    overflow: auto;
+  }
+}
+
+/* The viewport's selection rectangle (`ViewportMarquee`): dashes that run round it. Still for
+   those who ask the system for less motion. */
+@keyframes marching-ants {
+  to {
+    stroke-dashoffset: -8;
+  }
+}
+
+.marching-ants {
+  stroke-dasharray: 4 4;
+  animation: marching-ants 0.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marching-ants {
+    animation: none;
+  }
+}
+
+/* A menu's tick and icon columns are there for the rows that use them (`MenuRow`). In a menu where
+   no row has a tick, or none an icon, that column closes, so the words do not start 22 px further
+   in for nothing. Per menu, never per row: a list whose labels step in and out is unreadable. */
+[role='menu']:not(:has([data-menu-tick='yes'])) [data-menu-tick] {
+  display: none;
+}
+
+[role='menu']:not(:has([data-menu-icon='yes'])) [data-menu-icon] {
+  display: none;
+}
+
+/* The Outliner's search highlight: the words found, lit in every name that holds them
+   (`outlinerFind.ts`). Painted over ADS's `Row`, whose title stays a plain string. */
+::highlight(outliner-search) {
+  background-color: var(--color-accent-soft);
+  color: var(--color-text);
+}
+
+/* Immersive View (`scene.immersive`): dockview lays each document in an overlay whose
+   transform and containment trap a fixed box; the level's lets go of them while immersive. */
+.dv-render-overlay:has([data-immersive]) {
+  transform: none;
+  contain: none;
+  will-change: auto;
+  z-index: 30;
+}
+
+/* A daisyUI button unavailable through `aria-disabled`, not `disabled`: a disabled button gets no
+   hover, so its tooltip, the one place that says why it is greyed, never showed. daisyUI greys
+   `aria-disabled` as it greys `disabled`, and takes the pointer away from both; given back here for
+   every button that wears `.btn`, whichever component draws it. */
+.btn[aria-disabled='true'] {
+  pointer-events: auto;
+  cursor: not-allowed;
+}
+
+/* daisyUI's press outranks its greying, which relied on the pointer being gone: a held click would
+   colour a refused button and sink it. Its greying again, word for word. */
+.btn[aria-disabled='true']:active {
+  --btn-bg: #0000;
+  --btn-border: #0000;
+  color: color-mix(in oklch, var(--color-base-content) 20%, #0000);
+  translate: none;
+}
