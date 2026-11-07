@@ -1,0 +1,124 @@
+// @vitest-environment jsdom
+// The settings' runs come with the window's registry, which reads the page's address.
+import { describe, expect, it } from 'vitest'
+import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
+import { fieldWords } from '@/features/settings/fieldWords'
+import { simpleOf } from '@/features/settings/SchemaForm'
+import { schemaRuns } from '@/features/settings/search'
+import { TRANSLATIONS } from '@/i18n'
+import { ENGLISH_COGNATES } from '@/i18n/englishCognates.testFixtures'
+import { isRecord } from '@shared/guards'
+import { LANGUAGES, type Language } from '@shared/i18n/languages'
+import schemaText from '../public/engine/schema.json?raw'
+
+/** The schema the editor fetches, as `pnpm engine:schema` wrote it from the engine's tables. */
+const schema: EngineSchema = JSON.parse(schemaText)
+
+function resolve(code: Language, key: string): unknown {
+  // Widened, not cast: the bundle's inferred type has no index signature.
+  const bundle: unknown = TRANSLATIONS[code]
+  return key
+    .split('.')
+    .reduce<unknown>((current, part) => (isRecord(current) ? current[part] : undefined), bundle)
+}
+
+type Words = { label: string; hint: string }
+
+/**
+ * The keys a run's fields are read under. The Settings window's lines stop at a field — an
+ * object there is typed as JSON — while Details' rows open one into its own fields, each named
+ * under its parent's key, as `SchemaForm` looks them up.
+ */
+function wordsOf(scope: string, fields: Record<string, FieldSchema>, opens: boolean): Words[] {
+  const { labelPrefix, hintPrefix } = fieldWords(scope)
+  return Object.entries(fields).flatMap(([name, field]) => {
+    const own = { label: `${labelPrefix}.${name}`, hint: `${hintPrefix}.${name}` }
+    const { type, properties } = simpleOf(field)
+    return opens && type === 'object' && properties
+      ? [own, ...wordsOf(`${scope}.${name}`, properties, true)]
+      : [own]
+  })
+}
+
+/**
+ * Every engine field the editor draws: the Settings window's runs (the families, the world, the
+ * physics world, the compiler), and Details' — each class of object and each part of the sky.
+ */
+const DRAWN: readonly Words[] = [
+  ...schemaRuns(schema).flatMap(run => wordsOf(run.scope, run.fields, false)),
+  ...Object.entries(schema.objects).flatMap(([name, fields]) =>
+    wordsOf(`objects.${name}`, fields, true),
+  ),
+  ...Object.entries(schema.sky).flatMap(([part, fields]) => wordsOf(`sky.${part}`, fields, true)),
+]
+
+const text = (code: Language, key: string): string => {
+  const found = resolve(code, key)
+  return typeof found === 'string' ? found.trim() : ''
+}
+
+/**
+ * A field the engine adds reaches the editor through `pnpm engine:schema` alone, and its row
+ * draws at once — with the engine's English name and sentence. This is what says so.
+ */
+describe('every engine field the editor draws', () => {
+  it('has a French name and a French explanation', () => {
+    const missing = DRAWN.flatMap(({ label, hint }) =>
+      [label, hint].filter(key => text('fr', key) === ''),
+    )
+
+    expect(missing).toEqual([])
+  })
+
+  // A tooltip that only repeats the label explains nothing.
+  it('is explained by more than its own name', () => {
+    const repeated = DRAWN.filter(
+      ({ label, hint }) => text('fr', hint).toLowerCase() === text('fr', label).toLowerCase(),
+    ).map(({ hint }) => hint)
+
+    expect(repeated).toEqual([])
+  })
+
+  /**
+   * `allLanguages.test.ts` says the same of every line of the editor; this says it of the engine
+   * fields alone, so that one of them left in English is named here rather than among the rest.
+   */
+  it.each(LANGUAGES.map(language => language.code).filter(code => code !== 'fr' && code !== 'en'))(
+    'reads in %s, not in the English it was written from',
+    code => {
+      const english = DRAWN.flatMap(({ label, hint }) => [label, hint]).filter(
+        key =>
+          text('fr', key) !== text('en', key) &&
+          text(code, key) === text('en', key) &&
+          !ENGLISH_COGNATES[code].includes(key),
+      )
+
+      expect(english).toEqual([])
+    },
+  )
+
+  // A list shows its own words (`fieldChoice`): a sentence quoting the raw value names one not there.
+  it('cites a choice by the word its list shows, in every language', () => {
+    const QUOTED = /[«“„「]\s*([^»”“」«„「]+?)\s*[»”“」]/g
+    const raw = LANGUAGES.flatMap(({ code }) =>
+      DRAWN.flatMap(({ hint }) => {
+        const said = resolve(code, hint)
+        // Typed by hand, not picked: the sentence gives what to type.
+        if (typeof said !== 'string' || hint.endsWith('.shadowShowStats')) return []
+        const own = resolve(code, hint.replace('engineFields.', 'engineFields.values.'))
+        const common = resolve(code, 'engineFields.commonValues')
+        return [...said.matchAll(QUOTED)].flatMap(([, word = '']) => {
+          const shown =
+            (isRecord(own) ? own[word] : undefined) ?? (isRecord(common) ? common[word] : undefined)
+          return typeof shown === 'string' && shown !== word ? [`${code} ${hint}: ${word}`] : []
+        })
+      }),
+    )
+    expect(raw).toEqual([])
+  })
+
+  // A schema read wrong would leave every check above green over nothing.
+  it('reads the runs it names', () => {
+    expect(DRAWN.length).toBeGreaterThan(2000)
+  })
+})

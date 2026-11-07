@@ -1,0 +1,17 @@
+{
+  "collection": {
+    "search": "Tìm kiếm…",
+    "searchHint": "Lọc bộ sưu tập theo tên",
+    "sort": "Sắp xếp",
+    "gridView": "Biểu tượng",
+    "listView": "Danh sách",
+    "smaller": "Giảm cỡ ảnh thu nhỏ",
+    "larger": "Tăng cỡ ảnh thu nhỏ",
+    "loading": "Đang tải…",
+    "noMatch": "Không có kết quả cho bộ lọc này.",
+    "more": "Thêm bộ lọc",
+    "fewer": "Bớt bộ lọc",
+    "moreHint": "Hiện các bộ lọc còn lại và các tùy chọn hiển thị",
+    "fewerHint": "Gấp các bộ lọc lại, để nhường chỗ cho bộ sưu tập"
+  }
+}

@@ -1,0 +1,24 @@
+import { z } from 'zod'
+import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { mapCheck, wornMaterials } from '@/model/mapCheck'
+import { noLevel, requireLevel } from '@/stores/level'
+import { projectFs } from '@/stores/project'
+import { mapCheckFacts } from './mapCheckFacts'
+
+/** Build › Map Check, for an agent: the rows the Problems panel shows for the scene. */
+export const MAP_CHECK_ACTIONS: ActionDef[] = [
+  defineAction({
+    name: 'level.check',
+    title: 'actions.level.check',
+    description:
+      "Map Check: what in the open scene will not work once the game runs, as the Problems panel lists it. Reads the project's files (unsaved scene edits included, the scene as held). Returns { issues }, errors first; each has severity (error | warning), kind and its facts: missingFile (actorId, actorName, path, field: an actor cites a project file that is not there), modelSource (reason empty | notManifest: a model actor draws nothing), nothingToPlay (what sound | effect: an Ambient Sound or Particle Effect with nothing chosen), startsOverlap (actorId, otherId: two Player Starts whose capsules cross), constraintBody (body actorA | actorB, reason none | missing | noPhysics), materialFile (material, path: a worn .mtlx cites a missing file), sceneFile (place settings | world | foliage, path, field). Fix an actor's with level.updateActor, then call again. Script errors are script.check's answer, not this one's.",
+    input: z.object({}),
+    risk: 'read',
+    unavailable: noLevel,
+    run: async () => {
+      const level = requireLevel()
+      const facts = await mapCheckFacts(projectFs(), wornMaterials(level))
+      return { issues: mapCheck(requireLevel(), facts) }
+    },
+  }),
+]

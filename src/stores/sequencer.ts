@@ -1,0 +1,71 @@
+import { create } from 'zustand'
+import type { Us } from '@shared/domain/time'
+import type { Viewport } from '@/engines/timeline/timelineGeometry'
+import { DEFAULT_VIEWPORT } from '@/engines/timeline/viewport'
+
+/**
+ * How each Level Sequence is being LOOKED at: where the head stands, whether it plays, the band's
+ * zoom and scroll, what is picked, which rows are open, and whether the viewport looks through
+ * the camera cuts. Not the document: none of it is saved, and ⌘Z never gives a scrub back — the
+ * reason ADS keeps a scene's playhead out of the scene (`AnimationTimeline`).
+ */
+export type SequencerView = {
+  playhead: Us
+  playing: boolean
+  viewport: Viewport
+  /** Picked keys (`<trackId>@<time>`), cuts, events, sounds, sub-sequences and animation sections (`cut:<id>`…). */
+  selected: readonly string[]
+  /** The bindings whose tracks are shown under them. */
+  expanded: readonly string[]
+  /** « Lock viewport to camera cuts »: the level's view looks through the cut on air. */
+  lockCuts: boolean
+  /** The curve editor in the band's place, on the track of the key picked. */
+  curves: boolean
+  /** The normalized view: each channel fills the curve editor's height on its own scale. */
+  normalized: boolean
+  /** Auto Key: an edit of a bound actor in the scene keys it at the head instead. */
+  autoKey: boolean
+}
+
+const NEW_VIEW: SequencerView = {
+  playhead: 0,
+  playing: false,
+  viewport: DEFAULT_VIEWPORT,
+  selected: [],
+  expanded: [],
+  lockCuts: true,
+  curves: false,
+  normalized: false,
+  autoKey: false,
+}
+
+type SequencerState = {
+  views: Record<string, SequencerView>
+  /** The sequence the level's viewport previews: the last one brought in front. */
+  previewing: string | null
+  patch: (path: string, change: Partial<SequencerView>) => void
+}
+
+export const useSequencer = create<SequencerState>()(set => ({
+  views: {},
+  previewing: null,
+  patch: (path, change) =>
+    set(state => {
+      const view = state.views[path] ?? NEW_VIEW
+      const changed = Object.entries(change).some(
+        // `as`: `Object.entries` widens the keys of `Partial<SequencerView>` to string.
+        ([key, value]) => view[key as keyof SequencerView] !== value,
+      )
+      return changed ? { views: { ...state.views, [path]: { ...view, ...change } } } : state
+    }),
+}))
+
+export const sequencerViewOf = (path: string): SequencerView =>
+  useSequencer.getState().views[path] ?? NEW_VIEW
+
+/** One part of a sequence's view, subscribed on its own: the head moving re-renders its readers only. */
+export const useSequencerView = <T>(path: string, pick: (view: SequencerView) => T): T =>
+  useSequencer(state => pick(state.views[path] ?? NEW_VIEW))
+
+export const patchSequencerView = (path: string, change: Partial<SequencerView>): void =>
+  useSequencer.getState().patch(path, change)

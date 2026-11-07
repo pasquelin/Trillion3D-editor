@@ -1,0 +1,59 @@
+{
+  "project": {
+    "browserTitle": "Proyek Anda",
+    "defaultName": "Game saya",
+    "storage": "Tempat menyimpannya",
+    "storageOpfs": "Di browser",
+    "storageOpfsHint": "Cepat, tanpa meminta izin; ekspor .zip untuk mengeluarkannya.",
+    "storageFolder": "Di folder pada disk",
+    "storageFolderHint": "File tetap ada di disk Anda (Chrome dan Edge).",
+    "opened": "Dibuka {{when}}",
+    "inBrowser": "Browser",
+    "onDisk": "Disk",
+    "deleteTitle": "Hapus “{{name}}”?",
+    "deleteBrowser": "Filenya di browser akan dihapus selamanya.",
+    "levelName": "Nama adegan",
+    "saveAsTitle": "Simpan adegan sebagai",
+    "open": "Buka proyek",
+    "openHint": "Membuka sebuah folder proyek yang sudah dibuat, beserta isinya",
+    "create": "Proyek baru",
+    "none": "Tidak ada proyek yang terbuka",
+    "switch": "Proyek: {{name}}",
+    "switchHint": "Membuka proyek lain dari mesin ini, atau membuat yang baru",
+    "useHint": "Menutup proyek yang terbuka dan membuka yang ini sebagai gantinya",
+    "currentHint": "Proyek ini sudah terbuka",
+    "close": "Tutup proyek",
+    "closeHint": "Menutup semua tab dan mengembalikan studio ke beranda. Folder tetap di tempatnya, dan proyek tetap di dalam daftar",
+    "newHint": "Membuka formulir proyek baru: namanya, templat awalnya, dan tempat penyimpanannya",
+    "deleteHint": "Menghapus proyek ini beserta semua file-nya dari browser; Anda akan ditanya dulu",
+    "manage": "Kelola proyek…",
+    "manageHint": "Membuka daftar proyek Anda, untuk membuka, mengganti nama, menghapus dari daftar, atau menghapus salah satunya",
+    "log": {
+      "migrated": "Proyek {{name}} kini mengikuti tata letak AI Desktop Studio: folder-foldernya di akar, adegan-adegannya dalam .scene.json. File yang dipindahkan: {{moved}}; dokumen yang diperbarui: {{rewritten}}.",
+      "movesFinished": "Proyek {{name}}: pemindahan file yang ditinggalkan oleh sesi yang terhenti telah selesai (entri: {{count}}).",
+      "movesStuck": "File dari pemindahan yang terhenti tetap di tempatnya: {{count}}. Tidak ada yang hilang. {{error}}",
+      "migrationStuck": "File dari tata letak lama tetap di tempatnya: {{count}}. Tidak ada yang hilang; pembukaan proyek berikutnya akan mencoba lagi. {{error}}",
+      "foldersLaid": "Proyek {{name}}: setiap jenis file kini punya foldernya. Folder yang ditambahkan: {{folders}}.",
+      "sequencesMoved": "Proyek {{name}}: sekuens telah pindah dari Video ke Sequences (file dipindahkan: {{count}}; dokumen diperbarui: {{rewritten}}).",
+      "videoKept": "Folder {{folder}} berisi file selain sekuens: ia tetap apa adanya, dengan sekuensnya. Seret mereka ke Sequences untuk menyimpannya bersama yang lain.",
+      "foldersStuck": "Folder proyek tidak dapat dilengkapi; masing-masing akan dibuat bersama file pertamanya. {{error}}"
+    },
+    "storageFolderRefused": "Browser ini tidak membuka folder (Chrome atau Edge)."
+  },
+  "home": {
+    "projects": {
+      "none": "Buat proyek pertama Anda",
+      "rowHint": "{{path}} — dibuka {{when}}",
+      "openedAt": "Dibuka {{when}}",
+      "actions": "Tindakan proyek",
+      "actionsHint": "Buka proyek ini, ganti nama, hapus dari daftar, atau hapus.",
+      "open": "Buka",
+      "forget": "Hapus dari daftar",
+      "forgetHint": "Menghapus proyek dari daftar ini, meninggalkan folder dan semuanya tidak tersentuh",
+      "forgetBrowserHint": "Proyek yang disimpan di browser tidak punya folder untuk ditemukan kembali: jika dihapus dari daftar, proyek itu akan hilang. Hapus saja proyeknya",
+      "deleteFolderHint": "Proyek ini adalah folder di disk Anda: editor tidak pernah menghapus folder Anda. Hapus dari daftar, lalu hapus folder itu sendiri",
+      "rename": "Ganti nama",
+      "renameHint": "Ubah nama proyek, meninggalkan foldernya di disk di mana ia berada"
+    }
+  }
+}

@@ -1,0 +1,275 @@
+import { useTranslation } from 'react-i18next'
+import { ColorField } from '@/components/ColorField'
+import { NumberField } from '@/components/NumberField'
+import { PropertySection } from '@/components/PropertySection'
+import { SelectField } from '@/components/SelectField'
+import { SliderField } from '@/components/SliderField'
+import { TextField } from '@/components/TextField'
+import { ToggleField } from '@/components/ToggleField'
+import { act } from '@/core/actions/registry'
+import { EDIT_GESTURE } from '@/core/gesture'
+import { tipOf } from '@/components/fieldDisabled'
+import { needSentence } from '@/features/details/fieldNeeds'
+import { PictureField } from '@/features/details/PictureField'
+import {
+  FUNCTION_CALL,
+  FUNCTION_INPUT,
+  FUNCTION_OUTPUT,
+  type GraphNodeDoc,
+  type NodeProp,
+} from '@/model/materialAsset'
+import { specOf, type MaterialNodeTable } from '@/model/materialNodeTable'
+import { TEXTURE_NODES } from '@/runtime/materialGraph'
+import {
+  nodePropChoices,
+  nodePropMeans,
+  nodePropTrack,
+  nodePropWaitsOn,
+} from '../materialNodeProps'
+import { CALLABLE } from '../useMaterialTypes'
+import { MaterialFileField } from './MaterialFileField'
+import { colourFromLinearRgb, linearRgbOf } from '@shared/domain/color'
+
+/** The words a property may take, from the engine's own lists where it has one. */
+function choicesOf(
+  table: MaterialNodeTable,
+  node: GraphNodeDoc,
+  prop: string,
+): readonly string[] | null {
+  if (prop === 'noiseFunction') return table.noiseFunctions
+  if (prop === 'id') return table.sceneTextures
+  return nodePropChoices(node, prop)
+}
+
+/** Properties counted, not measured. */
+const WHOLE = new Set(['index', 'levels', 'quality', 'repeatSize', 'constCoordinate', 'attributes'])
+
+const CHANNELS = ['r', 'g', 'b', 'a']
+
+/** A function's own pins are named, but no parameter: they have no group. */
+const FUNCTION_PINS = new Set([FUNCTION_INPUT, FUNCTION_OUTPUT])
+
+type MaterialNodeDetailsProps = {
+  path: string
+  node: GraphNodeDoc
+  table: MaterialNodeTable
+  /** What the engine refused at this node, if anything. */
+  fault: string | null
+}
+
+/**
+ * The node picked on the canvas, in Details: each property its kind
+ * holds (from the engine's table), the image of a texture node and how it is read, a parameter's
+ * group. Every change is `material.setNode`.
+ */
+export function MaterialNodeDetails({ path, node, table, fault }: MaterialNodeDetailsProps) {
+  const { t } = useTranslation()
+  const spec = specOf(table, node.kind)
+  const setProps = (props: Record<string, NodeProp>) =>
+    act('material.setNode', { path, id: node.id, props }, 'ui')
+  const scId = (prop: string) => `material.node.${prop}`
+  const label = (prop: string) => t(`material.props.${prop}`)
+  const pin = FUNCTION_PINS.has(node.kind)
+  const hint = (prop: string) => {
+    const waits = nodePropWaitsOn(node, prop)
+    return tipOf(
+      t(
+        pin && prop === 'name'
+          ? 'material.propHints.pinName'
+          : pin && prop === 'value'
+            ? 'material.propHints.pinValue'
+            : `material.propHints.${prop}`,
+      ),
+      waits && needSentence(t, waits, null),
+    )
+  }
+
+  const field = (prop: string, value: NodeProp) => {
+    const choices = choicesOf(table, node, prop)
+    const disabled = nodePropWaitsOn(node, prop) !== undefined
+    if (choices && typeof value === 'string')
+      return (
+        <SelectField
+          key={prop}
+          label={label(prop)}
+          hint={hint(prop)}
+          scId={scId(prop)}
+          disabled={disabled}
+          value={value}
+          options={choices.map(choice => ({
+            value: choice,
+            label: t(`material.choices.${prop}.${choice}`),
+          }))}
+          onChange={next => setProps({ [prop]: next })}
+        />
+      )
+    if (typeof value === 'boolean')
+      return (
+        <ToggleField
+          key={prop}
+          label={label(prop)}
+          hint={hint(prop)}
+          scId={scId(prop)}
+          disabled={disabled}
+          value={value}
+          onChange={next => setProps({ [prop]: next })}
+        />
+      )
+    if (typeof value === 'string')
+      return (
+        <TextField
+          key={prop}
+          label={label(prop)}
+          hint={hint(prop)}
+          scId={scId(prop)}
+          disabled={disabled}
+          value={value}
+          onChange={next => setProps({ [prop]: next })}
+          {...EDIT_GESTURE}
+        />
+      )
+    const track = nodePropTrack(prop)
+    if (typeof value === 'number' && track)
+      return (
+        <SliderField
+          key={prop}
+          label={label(prop)}
+          hint={hint(prop)}
+          scId={scId(prop)}
+          disabled={disabled}
+          value={value}
+          min={track.min}
+          max={track.max}
+          step={track.step}
+          onChange={next => setProps({ [prop]: next })}
+          {...EDIT_GESTURE}
+        />
+      )
+    if (typeof value === 'number')
+      return (
+        <NumberField
+          key={prop}
+          label={label(prop)}
+          hint={hint(prop)}
+          scId={scId(prop)}
+          disabled={disabled}
+          value={value}
+          step={WHOLE.has(prop) ? 1 : 0.01}
+          onChange={next => setProps({ [prop]: next })}
+          {...EDIT_GESTURE}
+        />
+      )
+    return vectorField(prop, value)
+  }
+
+  /** A list of numbers: a vector parameter's colour and alpha, a constant's one to four values. */
+  const vectorField = (prop: string, value: readonly number[]) => {
+    if (node.kind === 'vectorParameter' && prop === 'value')
+      return (
+        <ColorField
+          key={prop}
+          label={label('color')}
+          hint={hint('color')}
+          scId={scId(prop)}
+          value={colourFromLinearRgb(value)}
+          onChange={colour => setProps({ value: [...linearRgbOf(colour), value[3] ?? 1] })}
+          {...EDIT_GESTURE}
+        />
+      )
+    return (
+      <div key={prop} className="flex flex-col">
+        {(node.kind === 'constant' || node.kind === FUNCTION_INPUT) && (
+          <SelectField
+            label={t('material.props.width')}
+            hint={hint('width')}
+            scId={scId('width')}
+            value={String(value.length)}
+            options={[1, 2, 3, 4].map(width => ({ value: String(width), label: String(width) }))}
+            onChange={width =>
+              setProps({
+                [prop]: Array.from({ length: Number(width) }, (_, at) => value[at] ?? 0),
+              })
+            }
+          />
+        )}
+        {value.map((component, at) => (
+          <NumberField
+            key={at}
+            label={`${label(prop)} ${CHANNELS[at]?.toUpperCase() ?? at}`}
+            hint={hint(prop)}
+            scId={`${scId(prop)}.${at}`}
+            value={component}
+            step={0.01}
+            onChange={next => setProps({ [prop]: value.map((one, i) => (i === at ? next : one)) })}
+            {...EDIT_GESTURE}
+          />
+        ))}
+      </div>
+    )
+  }
+
+  const props = Object.entries(node.props).filter(
+    ([prop]) => spec && prop in spec.props && nodePropMeans(node, prop),
+  )
+  return (
+    <PropertySection
+      title={t(`material.nodeKinds.${node.kind}`)}
+      description={
+        fault
+          ? t('material.nodeFaultHint', { message: fault })
+          : t(`material.nodeHints.${node.kind}`)
+      }
+      scId="material.node"
+    >
+      {node.kind === FUNCTION_CALL && (
+        <MaterialFileField
+          label={t('material.props.function')}
+          hint={t('material.propHints.function')}
+          value={node.function ?? null}
+          takes={CALLABLE}
+          without={path}
+          scId={scId('function')}
+          onChange={called =>
+            called && act('material.setNode', { path, id: node.id, function: called }, 'ui')
+          }
+        />
+      )}
+      {TEXTURE_NODES.has(node.kind) && (
+        <>
+          <PictureField
+            label={t('material.props.texture')}
+            hint={t('material.propHints.texture')}
+            value={node.texture ?? null}
+            scId={scId('texture')}
+            onChange={texture => act('material.setNode', { path, id: node.id, texture }, 'ui')}
+          />
+          <SelectField
+            label={t('material.props.colorSpace')}
+            hint={hint('colorSpace')}
+            scId={scId('colorSpace')}
+            value={node.colorSpace ?? 'srgb'}
+            options={['srgb', 'linear'].map(space => ({
+              value: space,
+              label: t(`material.colorSpaces.${space}`),
+            }))}
+            onChange={colorSpace =>
+              act('material.setNode', { path, id: node.id, colorSpace }, 'ui')
+            }
+          />
+        </>
+      )}
+      {props.map(([prop, value]) => field(prop, value))}
+      {typeof node.props.name === 'string' && !FUNCTION_PINS.has(node.kind) && (
+        <TextField
+          label={t('material.props.group')}
+          hint={hint('group')}
+          scId={scId('group')}
+          value={node.group ?? ''}
+          onChange={group =>
+            act('material.setNode', { path, id: node.id, group: group || null }, 'ui')
+          }
+        />
+      )}
+    </PropertySection>
+  )
+}

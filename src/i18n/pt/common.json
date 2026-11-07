@@ -1,0 +1,84 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "Cancelar",
+    "nameFirst": "Escreva um nome primeiro.",
+    "save": "Salvar",
+    "delete": "Excluir",
+    "close": "Fechar",
+    "loading": "Carregando…",
+    "unsaved": "Alterações não salvas",
+    "search": "Buscar…",
+    "noProject": "Nenhum projeto aberto",
+    "noLevel": "Nenhuma cena aberta",
+    "openSceneHint": "A cena aberta: {{path}}. Um ponto laranja depois do nome indica que ela tem alterações não salvas.",
+    "copied": "Copiado",
+    "fullscreen": "Tela cheia",
+    "fullscreenHint": "Mostra o editor em toda a tela, sem as barras do navegador. Para sair: este botão, ou manter pressionada a tecla Esc.",
+    "exitFullscreen": "Sair da tela cheia",
+    "exitFullscreenHint": "Devolve ao navegador as barras e as abas.",
+    "needs": {
+      "openProject": "Abra um projeto primeiro.",
+      "openScene": "Abra uma cena primeiro.",
+      "selectActor": "Selecione um ator primeiro."
+    }
+  },
+  "status": {
+    "actors": "{{count}} atores · {{selected}} selecionados",
+    "bridge": {
+      "off": "IA não conectada",
+      "connecting": "Conectando à ponte MCP…",
+      "connected": "IA conectada"
+    },
+    "bridgeOpen": "Estado da conexão com a IA",
+    "bridgeOpenHint": "Mostra o estado da ponte MCP e a última ação da IA",
+    "bridgeLooking": "Procurando a ponte MCP neste computador…",
+    "lastAction": "Última ação da IA: {{action}}, {{when}}",
+    "noAction": "A IA ainda não fez nada nesta aba."
+  },
+  "help": {
+    "about": {
+      "title": "Sobre",
+      "body": "Trillion3D Editor: um editor de jogos completo, no navegador, sobre o motor WebGPU Trillion3D. Pensado para ser pilotado por IAs via MCP."
+    },
+    "mcp": {
+      "intro": "Cada função do editor é uma ação que uma IA pode chamar. A ponte local liga o editor aos clientes MCP (Claude Code, Claude Desktop, Cursor…).",
+      "step1": "Inicie a ponte: pnpm bridge (na pasta do projeto).",
+      "step2": "Mantenha esta aba aberta: ela se conecta sozinha à ponte.",
+      "step3": "Adicione o servidor ao seu cliente MCP, por exemplo para o Claude Code:",
+      "siteCopy": "Copie este comando: ele traz o endereço deste site, a única página que a ponte vai aceitar.",
+      "sitePaste": "Cole-o uma vez em um terminal. O Claude Code saberá então iniciar a ponte no seu computador; você não precisará fazer isso de novo.",
+      "siteConnect": "Ative “Conectar o Claude” abaixo: esta aba se liga à ponte, e o Claude age no editor.",
+      "connect": "Conectar o Claude",
+      "connectHelp": "Procura a ponte no seu computador, para que um Claude instalado nele pilote esta aba. Tudo fica na sua máquina: este site não recebe nada. Desativado, a página não procura nada.",
+      "count": "{{count}} ações disponíveis."
+    }
+  },
+  "errors": {
+    "panelCrashed": "Este painel encontrou um erro.",
+    "windowCrashed": "O editor encontrou um erro.",
+    "missingCredentials": "Nenhuma credencial salva.",
+    "invalidCredentials": "Chave ou segredo de API inválido.",
+    "forbidden": "Esta chave de API não tem as permissões necessárias.",
+    "planRestricted": "Este modelo não está incluído no seu plano.",
+    "linkExpired": "O link de download foi recusado: ele expirou. Tente novamente, e um novo link será solicitado.",
+    "notFound": "Recurso não encontrado.",
+    "rateLimited": "O serviço recusou: requisições demais com esta chave. Aguarde um minuto e tente de novo.",
+    "server": "O serviço de geração está temporariamente indisponível.",
+    "network": "A conexão foi interrompida. Verifique a rede e tente novamente.",
+    "rejected": "A geração falhou.",
+    "storage": "Não foi possível salvar o resultado no disco.",
+    "unexpected": "Ocorreu um erro inesperado.",
+    "invalidValue": "Valor inválido."
+  },
+  "a11y": {
+    "namedValue": "{{value}} — {{name}}"
+  },
+  "units": {
+    "byte": "B",
+    "kibibyte": "KiB",
+    "mebibyte": "MiB",
+    "gibibyte": "GiB",
+    "creative": "{{units}} CU"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "Hủy",
+    "nameFirst": "Trước tiên hãy nhập một tên.",
+    "save": "Lưu",
+    "delete": "Xóa",
+    "close": "Đóng",
+    "loading": "Đang tải…",
+    "unsaved": "Thay đổi chưa lưu",
+    "search": "Tìm kiếm…",
+    "noProject": "Chưa mở dự án nào",
+    "noLevel": "Chưa mở cảnh nào",
+    "openSceneHint": "Cảnh đang mở: {{path}}. Một chấm cam sau tên của nó cho biết cảnh có chỉnh sửa chưa được lưu.",
+    "copied": "Đã sao chép",
+    "fullscreen": "Toàn màn hình",
+    "fullscreenHint": "Hiển thị trình chỉnh sửa trên toàn màn hình, không có thanh của trình duyệt. Để thoát: nút này, hoặc giữ phím Esc.",
+    "exitFullscreen": "Thoát toàn màn hình",
+    "exitFullscreenHint": "Trả lại cho trình duyệt các thanh và thẻ của nó.",
+    "needs": {
+      "openProject": "Trước tiên hãy mở một dự án.",
+      "openScene": "Trước tiên hãy mở một cảnh.",
+      "selectActor": "Trước tiên hãy chọn một actor."
+    }
+  },
+  "status": {
+    "actors": "{{count}} actor · {{selected}} đã chọn",
+    "bridge": {
+      "off": "Chưa kết nối AI",
+      "connecting": "Đang kết nối tới cầu nối MCP…",
+      "connected": "Đã kết nối AI"
+    },
+    "bridgeOpen": "Trạng thái kết nối AI",
+    "bridgeOpenHint": "Hiển thị trạng thái cầu nối MCP và hành động gần đây nhất của AI",
+    "bridgeLooking": "Đang tìm cầu nối MCP trên máy tính này…",
+    "lastAction": "Hành động gần nhất của AI: {{action}}, {{when}}",
+    "noAction": "AI chưa làm gì trong thẻ này."
+  },
+  "help": {
+    "about": {
+      "title": "Giới thiệu",
+      "body": "Trillion3D Editor: một trình chỉnh sửa game đầy đủ, chạy trong trình duyệt, trên engine WebGPU Trillion3D. Được thiết kế để các agent AI điều khiển qua MCP."
+    },
+    "mcp": {
+      "intro": "Mọi tính năng của trình chỉnh sửa đều là một hành động mà AI có thể gọi. Cầu nối cục bộ liên kết trình chỉnh sửa với các client MCP (Claude Code, Claude Desktop, Cursor…).",
+      "step1": "Khởi động cầu nối: pnpm bridge (trong thư mục dự án).",
+      "step2": "Giữ tab này mở: nó tự kết nối với cầu nối.",
+      "step3": "Thêm máy chủ vào client MCP của bạn, ví dụ với Claude Code:",
+      "siteCopy": "Sao chép lệnh này: nó chứa địa chỉ của trang web này, trang duy nhất mà cầu nối cho phép vào.",
+      "sitePaste": "Dán nó một lần vào cửa sổ terminal. Khi đó Claude Code biết cách khởi động cầu nối trên máy tính của bạn; bạn sẽ không phải làm lại.",
+      "siteConnect": "Bật “Kết nối Claude” bên dưới: tab này liên kết với cầu nối, và Claude thao tác trong trình chỉnh sửa.",
+      "connect": "Kết nối Claude",
+      "connectHelp": "Tìm cầu nối trên máy tính của bạn, để một Claude được cài ở đó điều khiển tab này. Mọi thứ ở lại trên máy của bạn: trang web này không nhận gì cả. Khi tắt, trang không tìm gì.",
+      "count": "Có sẵn {{count}} hành động."
+    }
+  },
+  "errors": {
+    "panelCrashed": "Bảng này gặp lỗi.",
+    "windowCrashed": "Trình chỉnh sửa gặp lỗi.",
+    "missingCredentials": "Không có thông tin xác thực được lưu.",
+    "invalidCredentials": "Khóa API hoặc bí mật không hợp lệ.",
+    "forbidden": "Khóa API này thiếu quyền cần thiết.",
+    "planRestricted": "Mô hình này không được bao gồm trong gói của bạn.",
+    "linkExpired": "Liên kết tải xuống đã bị từ chối: nó đã hết hạn. Hãy thử lại, và một liên kết mới sẽ được yêu cầu.",
+    "notFound": "Không tìm thấy tài nguyên.",
+    "rateLimited": "Dịch vụ đã từ chối: quá nhiều yêu cầu với khóa này. Hãy đợi một phút, rồi thử lại.",
+    "server": "Dịch vụ tạo tạm thời không khả dụng.",
+    "network": "Kết nối đã bị gián đoạn. Kiểm tra mạng và thử lại.",
+    "rejected": "Tạo thất bại.",
+    "storage": "Không thể lưu kết quả vào đĩa.",
+    "unexpected": "Một lỗi không mong muốn đã xảy ra.",
+    "invalidValue": "Giá trị không hợp lệ."
+  },
+  "a11y": {
+    "namedValue": "{{value}} — {{name}}"
+  },
+  "units": {
+    "byte": "B",
+    "kibibyte": "KiB",
+    "mebibyte": "MiB",
+    "gibibyte": "GiB",
+    "creative": "{{units}} CU"
+  }
+}

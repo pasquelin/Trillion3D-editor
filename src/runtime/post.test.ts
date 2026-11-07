@@ -1,0 +1,141 @@
+import type { EffectPass, Material, World } from 'trillion3d'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { newMaterial, type MaterialAsset } from '@/model/materialAsset'
+import { testEngine } from '@/testing/engine-fixtures'
+import type { AssetSource } from './build'
+import { forgetMaterials, onMaterialBuilt } from './materialFiles'
+import { createPost } from './post'
+
+/** What the editor hands for a material it holds; none, and a read fails as a missing file. */
+let held: ((path: string) => Promise<unknown>) | null = null
+const holding = (read: typeof held) => {
+  held = read
+}
+const assets: AssetSource = {
+  url: async path => `memory:${path}`,
+  read: async path => {
+    if (!held) throw new Error(`No material at ${path}`)
+    return held(path)
+  },
+}
+const GRADE = 'Materials/Grade.mtlx'
+const GLOW = 'Materials/Glow.mtlx'
+const POST: MaterialAsset = { ...newMaterial(), domain: 'postProcess' }
+
+/** The image a post writes: its four fields, its passes, and the blendables it joins. */
+function image() {
+  const passes: EffectPass[] = []
+  const blendables = new testEngine.Blendables()
+  const world = {
+    exposure: 1,
+    toneMapping: 'filmic',
+    vignette: 0.4,
+    sharpness: 0,
+    effects: {
+      passes,
+      blendables,
+      add: (pass: EffectPass) => void passes.push(pass),
+      remove: (pass: EffectPass) => void passes.splice(passes.indexOf(pass), 1),
+    },
+  }
+  // `as`: a post reads and writes these members of a world alone.
+  return { world: world as unknown as World, blendables }
+}
+
+/** How many builds of each file landed since. */
+function counting() {
+  const builds: Record<string, number> = {}
+  const off = onMaterialBuilt(path => void (builds[path] = (builds[path] ?? 0) + 1))
+  return { of: (path: string) => builds[path] ?? 0, off }
+}
+
+const settle = () => new Promise(resolve => setTimeout(resolve, 20))
+
+afterEach(() => {
+  holding(null)
+  forgetMaterials()
+})
+
+describe("a level's post on the image", () => {
+  it('builds its post-process materials once, and keeps them while the rest changes', async () => {
+    holding(async () => POST)
+    const { world, blendables } = image()
+    const post = createPost(testEngine, world, assets)
+    post.apply({ exposure: 1, materials: [{ path: GRADE, weight: 1 }] })
+    await expect.poll(() => blendables.size).toBe(1)
+    const built = counting()
+
+    for (let tick = 1; tick <= 5; tick++) {
+      post.apply({
+        exposure: 1 + tick / 10,
+        vignette: tick / 10,
+        materials: [{ path: GRADE, weight: 1 }],
+      })
+      expect(blendables.size).toBe(1)
+    }
+    await settle()
+
+    expect(built.of(GRADE)).toBe(0)
+    expect(world.exposure).toBeCloseTo(1.5)
+    built.off()
+  })
+
+  it('weighs a material again without building it', async () => {
+    holding(async () => POST)
+    const { world, blendables } = image()
+    const post = createPost(testEngine, world, assets)
+    post.apply({ materials: [{ path: GRADE, weight: 1 }] })
+    await expect.poll(() => blendables.size).toBe(1)
+    const built = counting()
+
+    post.apply({ materials: [{ path: GRADE, weight: 0.25 }] })
+    await settle()
+
+    expect(blendables.entries.map(one => one.weight)).toEqual([0.25])
+    expect(built.of(GRADE)).toBe(0)
+    built.off()
+  })
+
+  it('builds only the material added, and frees the one taken away', async () => {
+    holding(async () => POST)
+    const { world, blendables } = image()
+    const post = createPost(testEngine, world, assets)
+    post.apply({ materials: [{ path: GRADE, weight: 1 }] })
+    await expect.poll(() => blendables.size).toBe(1)
+    const [grade] = blendables.entries
+    const built = counting()
+
+    post.apply({ materials: [{ path: GLOW, weight: 1 }] })
+    await expect.poll(() => blendables.size).toBe(1)
+    await settle()
+
+    expect(built.of(GLOW)).toBe(1)
+    expect(built.of(GRADE)).toBe(0)
+    expect(blendables.entries[0]?.material).not.toBe(grade?.material)
+    built.off()
+  })
+
+  it('frees the builds it lets go, one landing after it went too', async () => {
+    let open = () => {}
+    const gate = new Promise<void>(resolve => (open = resolve))
+    holding(async () => {
+      await gate
+      return POST
+    })
+    const proto: Material = Object.getPrototypeOf(testEngine.material.postProcess({}))
+    const dispose = vi.spyOn(proto, 'dispose')
+    const { world, blendables } = image()
+    const post = createPost(testEngine, world, assets)
+
+    post.apply({ materials: [{ path: GRADE, weight: 1 }] })
+    // The build under way, its file being read.
+    await settle()
+    post.apply({})
+    open()
+    await settle()
+
+    expect(blendables.size).toBe(0)
+    expect(dispose).toHaveBeenCalledTimes(1)
+    dispose.mockRestore()
+  })
+})

@@ -1,0 +1,462 @@
+{
+  "details": {
+    "kinds": {
+      "mesh": "도형",
+      "light": "조명",
+      "camera": "카메라",
+      "group": "그룹",
+      "playerStart": "플레이어 시작 지점",
+      "trigger": "트리거",
+      "model": "모델",
+      "constraint": "피직스 컨스트레인트",
+      "particleEffect": "파티클 이펙트",
+      "ambientSound": "앰비언트 사운드",
+      "audioVolume": "오디오 볼륨"
+    },
+    "shapes": {
+      "box": "정육면체",
+      "sphere": "구",
+      "cylinder": "원기둥",
+      "cone": "원뿔",
+      "torus": "토러스",
+      "plane": "평면",
+      "capsule": "캡슐"
+    },
+    "lights": {
+      "directional": "방향광 (태양)",
+      "point": "점광",
+      "spot": "스포트라이트",
+      "ambient": "주변광",
+      "hemisphere": "하늘 (반구광)",
+      "rectArea": "사각형"
+    },
+    "settings": {
+      "title": "씬",
+      "world": "월드",
+      "sceneName": "이름",
+      "sceneFile": "파일",
+      "sceneActors": "액터",
+      "sceneLights": "조명",
+      "background": "바탕 색상",
+      "gravity": "중력 (m/s²)",
+      "player": "플레이어",
+      "walkSpeed": "걷기 (m/s)",
+      "jumpSpeed": "점프 (m/s)",
+      "jumps": "점프 횟수",
+      "killZ": "낙하 한계 (m)",
+      "partOn": "활성화",
+      "skyParts": {
+        "atmosphere": "대기",
+        "sun": "태양",
+        "skyLight": "하늘 조명",
+        "heightFog": "높이 안개",
+        "clouds": "구름"
+      },
+      "skyPartNeeds": {
+        "clouds": "구름에는 대기가 필요합니다: 먼저 대기 섹션에서 대기를 켜세요"
+      },
+      "skyPartHints": {
+        "atmosphere": "행성의 공기: 하늘의 색, 새벽과 황혼, 먼 곳을 푸르게 만드는 안개입니다. 구름에 필요합니다. 끄면 더 이상 그려지지 않고 설정도 잊힙니다",
+        "sun": "태양: 방향광, 태양 원반, 그림자, 빛줄기입니다. 끄면 더 이상 그려지지 않고 설정도 잊힙니다",
+        "skyLight": "하늘이 사방으로 퍼뜨려 그늘진 곳을 밝히는 빛입니다. 끄면 설정도 잊힙니다",
+        "heightFog": "땅 가까이에서는 짙고 위로 갈수록 옅어지는 안개입니다. 끄면 더 이상 그려지지 않고 설정도 잊힙니다",
+        "clouds": "태양 빛을 받아 그림자를 드리우는 볼류메트릭 구름입니다. 끄면 더 이상 그려지지 않고 설정도 잊힙니다"
+      },
+      "skyGroups": {
+        "atmosphere": {
+          "air": "공기 조성",
+          "planet": "행성",
+          "render": "렌더링"
+        },
+        "sun": {
+          "shafts": "광선",
+          "clouds": "태양과 구름",
+          "advanced": "고급"
+        },
+        "skyLight": {
+          "source": "광원",
+          "occlusion": "하늘을 가리는 오브젝트",
+          "clouds": "구름 아래",
+          "rays": "레이 트레이싱"
+        },
+        "heightFog": {
+          "reach": "범위",
+          "views": "그려지는 위치"
+        },
+        "clouds": {
+          "storm": "폭풍과 번개",
+          "layout": "배치",
+          "shape": "도형",
+          "light": "조명",
+          "reach": "범위와 품질",
+          "haze": "구름 위의 안개",
+          "visibility": "가시성"
+        }
+      },
+      "skyGroupHints": {
+        "atmosphere": {
+          "air": "하늘의 색을 만드는 기체입니다. 다른 행성의 하늘이나 매우 오염된 공기를 원할 때 조정하세요.",
+          "planet": "행성의 크기와 씬 아래에서의 위치입니다. 아주 높은 곳이나 아주 큰 씬에서만 보입니다.",
+          "render": "계산 비용과 화면에 그려지는 대상입니다."
+        },
+        "sun": {
+          "shafts": "태양에서 나오는 광선과, 태양 쪽을 바라볼 때 물체가 안개 속에서 잘라내는 광선입니다.",
+          "clouds": "구름이 지면에 드리우는 그림자와 구름 속의 태양 빛입니다.",
+          "advanced": "드문 설정: 여러 방향광, 볼류메트릭 안개."
+        },
+        "skyLight": {
+          "source": "하늘 이미지를 실시간으로 캡처하지 않을 때 그 이미지의 출처와, 빛이 할 수 있는 일입니다.",
+          "occlusion": "디스턴스 필드를 통한, 가려진 장소의 주변광 그림자입니다.",
+          "clouds": "구름 아래에서 약해지는 공기의 빛입니다.",
+          "rays": "캡처에서 읽는 대신 광선으로 구하는 하늘의 확산광입니다."
+        },
+        "heightFog": {
+          "reach": "안개가 멀리서 멈추는 곳과, 대기에서 받는 색입니다.",
+          "views": "안개를 표시하는 뷰와, 합성을 위한 안개의 컷아웃입니다."
+        },
+        "clouds": {
+          "storm": "폭풍 구름의 색과 번개입니다. 위협적인 하늘을 위해.",
+          "layout": "구름이 놓이는 위치와 우세한 종류입니다. 정확한 하늘을 구성할 때.",
+          "shape": "구름을 나누는 노이즈: 가장자리, 소용돌이, 섬세함. 미세 조정이며, 커버리지 다음에만 다루세요.",
+          "light": "빛이 구름을 통과하는 방식: 내부 그림자, 반사, 후광, 지면.",
+          "reach": "구름을 어디까지 얼마나 정밀하게 추적하는지: 선명도와 속도의 균형.",
+          "haze": "가까운 구름에 공기의 베일이 끼는 것을 늦춥니다.",
+          "visibility": "구름이 적용되는 곳: 뷰, 하늘 캡처, 다른 배경 위의 합성."
+        }
+      },
+      "backgroundHint": "아무것도 그려지지 않는 곳에 그려지는 단색입니다: 대기와 배경 이미지가 이를 덮습니다",
+      "gravityHint": "게임 중 바디와 플레이어를 아래로 끌어당기는 가속도입니다: 9.81은 지구, 1.62는 달이며, 0은 낙하를 없앱니다",
+      "killZHint": "떨어지는 플레이어가 이 높이 아래로 내려가면 플레이어 시작 지점에서 다시 시작합니다(KillZ). 씬의 가장 낮은 지점 아래에 두세요",
+      "walkSpeedHint": "게임 중 플레이어가 걷는 속도입니다",
+      "jumpSpeedHint": "점프가 시작될 때의 위쪽 속도입니다: 4.2 m/s는 지구 중력에서 약 0.9 m 올라갑니다",
+      "jumpsHint": "플레이어가 다시 땅에 닿기 전에 이어서 할 수 있는 점프 횟수입니다: 1은 한 번 점프, 2는 이단 점프",
+      "noLevel": "씬을 열어 설정을 확인하세요",
+      "backdrop": "배경",
+      "backdropKind": "배경",
+      "backdrops": {
+        "sky": "물리 기반 하늘",
+        "color": "색상",
+        "skybox": "스카이박스"
+      },
+      "backdropHints": {
+        "sky": "씬 뒤의 엔진 하늘입니다: 대기, 태양, 하늘 조명, 안개, 구름을 포함하며, 각각 아래 섹션에서 설정합니다. 하늘 행에서 고른 이미지는 구름과 안개 뒤에 놓입니다",
+        "color": "하늘도 태양도 없는 씬 뒤의 단색입니다: 씬 자체의 조명만 이를 비춥니다. 배경을 바꾸면 하늘은 시작 값으로 돌아갑니다",
+        "skybox": "씬 뒤에 프로젝트 하늘 또는 360° 이미지나 비디오만 둡니다: 이것도 씬을 비춥니다. 대기, 태양, 안개, 구름은 꺼지며, 대기를 다시 켜면 물리 기반 하늘이 돌아오고 이미지는 그 뒤에 놓입니다. 프로젝트에 하늘이나 이미지가 있어야 합니다"
+      },
+      "skybox": "하늘",
+      "skyboxHint": "씬 뒤에 걸리는 것: 색보정과 태양이 있는 하늘 문서, 또는 그대로의 360° 이미지나 비디오입니다. 물리 기반 하늘에서는 구름과 안개 뒤에 놓이고, 그 외에는 그 자체로 배경이 됩니다. 콘텐츠 브라우저에서 여기로 끌어다 놓으세요",
+      "skyboxNone": "없음",
+      "skyboxMissing": "하늘을 찾을 수 없음",
+      "skyboxClear": "하늘 제거",
+      "skyboxClearHint": "씬 뒤에 걸린 것을 내립니다: 그것이 끄거나 켰던 하늘 요소는 이전 상태로 돌아갑니다 — 파일은 프로젝트에 남습니다",
+      "skyboxOpen": "하늘 열기",
+      "skyboxOpenHint": "이 하늘을 별도 공간에서 열려면 두 번 클릭하세요"
+    },
+    "engine": "엔진 (고급)",
+    "engineHint": "위 섹션들이 아직 배치하지 않은 이 액터의 엔진 필드를 그 의미와 함께 보여 줍니다. 여기서 설정한 필드가 나머지보다 우선합니다.",
+    "engineSearch": "필드 검색…",
+    "engineTargets": {
+      "object": "오브젝트",
+      "material": "머티리얼",
+      "light": "조명",
+      "physics": "물리 바디"
+    },
+    "collision": {
+      "title": "충돌",
+      "preset": "프리셋",
+      "byBody": "기본값 ({{profile}})",
+      "profiles": {
+        "NoCollision": "충돌 없음",
+        "BlockAll": "모두 차단",
+        "OverlapAll": "모두 겹침",
+        "BlockAllDynamic": "모두 차단 (동적)",
+        "OverlapAllDynamic": "모두 겹침 (동적)",
+        "IgnoreOnlyPawn": "캐릭터 무시",
+        "OverlapOnlyPawn": "캐릭터와 겹침",
+        "Pawn": "캐릭터",
+        "Spectator": "관전자",
+        "CharacterMesh": "캐릭터 메시",
+        "PhysicsActor": "물리 오브젝트",
+        "Destructible": "파괴 가능",
+        "InvisibleWall": "보이지 않는 벽",
+        "InvisibleWallDynamic": "움직이는 보이지 않는 벽",
+        "Trigger": "트리거 영역",
+        "Ragdoll": "래그돌",
+        "Vehicle": "차량",
+        "UI": "인터페이스"
+      },
+      "enabled": "충돌 활성화",
+      "enabledModes": {
+        "noCollision": "충돌 없음",
+        "queryOnly": "쿼리만 (물리 없음)",
+        "physicsOnly": "물리만 (쿼리 없음)",
+        "queryAndPhysics": "쿼리와 물리"
+      },
+      "objectType": "오브젝트 유형",
+      "responsesTitle": "응답",
+      "responses": {
+        "ignore": "무시",
+        "overlap": "겹침",
+        "block": "차단"
+      },
+      "allChannels": "전체",
+      "channels": {
+        "visibility": "가시성",
+        "camera": "카메라",
+        "worldStatic": "정적 월드",
+        "worldDynamic": "동적 월드",
+        "pawn": "캐릭터",
+        "physicsBody": "물리 바디",
+        "vehicle": "차량",
+        "destructible": "파괴 가능"
+      },
+      "shape": "도형",
+      "shapes": {
+        "auto": "자동",
+        "box": "박스",
+        "sphere": "구",
+        "capsule": "캡슐",
+        "cylinder": "원기둥",
+        "hull": "볼록 외곽 형상",
+        "triangles": "정확한 메시",
+        "compound": "복합"
+      },
+      "halfExtents": "절반 치수 (m)",
+      "radius": "반지름 (m)",
+      "halfHeight": "절반 높이 (m)",
+      "presetHint": "오브젝트 유형과 응답에 맞춘 미리 만들어 둔 설정입니다. “기본”은 바디 유형을 따릅니다.",
+      "enabledHint": "볼륨의 용도: 쿼리(레이, 겹침 테스트), 물리(충돌), 둘 다 또는 없음",
+      "objectTypeHint": "이 바디가 속한 채널입니다: 다른 바디는 각자의 응답에 따라 이 채널에 반응합니다",
+      "responsesHint": "채널마다, 그 채널의 오브젝트가 닿을 때 이 바디가 하는 일입니다: 무시하거나, 알리거나, 막습니다",
+      "allChannelsHint": "모든 채널에 한 번에 같은 응답을 줍니다",
+      "channelHints": {
+        "visibility": "스크립트가 쏘는 시선 레이와 사격 레이: 차단하면 뒤에 있는 것이 가려집니다",
+        "camera": "게임 카메라의 레이: 차단하면 이 바디가 사이에 끼어들 때 카메라가 앞으로 당겨집니다",
+        "worldStatic": "배경의 움직이지 않는 바디: 바닥, 벽, 바위",
+        "worldDynamic": "배경의 움직이는 부분: 문, 플랫폼, 밀리는 오브젝트",
+        "pawn": "플레이어와 걸어 다니는 캐릭터의 바디",
+        "physicsBody": "시뮬레이션에 맡긴 바디: 상자, 공, 잔해",
+        "vehicle": "조종하는 차량",
+        "destructible": "조각나며 부서지는 오브젝트"
+      },
+      "shapeHint": "충돌하는 볼륨: “자동”은 도형에서 이끌어 내고, 그 밖에는 계산이 더 빠른 단순한 형태입니다",
+      "halfExtentsHint": "충돌 박스의 절반 크기로, 중심에서 각 방향으로 잰 미터 값이며 스케일 적용 전입니다",
+      "radiusHint": "충돌 볼륨의 반지름으로, 미터 단위이며 스케일 적용 전입니다",
+      "halfHeightHint": "볼륨의 곧은 부분 높이의 절반으로, 미터 단위이며 스케일 적용 전입니다"
+    },
+    "materialKinds": {
+      "standard": "표준",
+      "physical": "물리 기반 (유리, 바니시, 천)",
+      "basic": "조명 없음",
+      "lambert": "매트 (Lambert)",
+      "phong": "플라스틱 (Phong)",
+      "toon": "만화풍",
+      "shadow": "그림자 캐처"
+    },
+    "materialPhysical": "유리, 바니시, 천",
+    "uvModes": {
+      "stretch": "도형에 맞춰 늘리기",
+      "repeat": "미터 단위로 반복",
+      "world": "월드에 정렬"
+    },
+    "cameraProjections": {
+      "perspective": "원근",
+      "orthographic": "직교"
+    },
+    "damping": {
+      "linear": "속도 제동",
+      "linearHint": "공기가 늦추듯, 물체가 매초 스스로 잃는 속도의 비율입니다(선형 감쇠). 0이면 속도를 전부 유지합니다",
+      "angular": "회전 제동",
+      "angularHint": "물체의 회전이 매초 스스로 잃는 비율입니다. 높을수록 더 빨리 회전을 멈춥니다"
+    },
+    "categories": {
+      "materialOverrides": "머티리얼 설정",
+      "translucency": "반투명",
+      "translucencySelfShadowing": "볼륨 그림자",
+      "rendering": "렌더링",
+      "lightSource": "광원 형태",
+      "lightAdvanced": "고급 조명",
+      "contactShadow": "접촉 그림자",
+      "rayTracedShadow": "레이 그림자",
+      "lightShafts": "광선",
+      "atmosphereAndCloud": "태양과 대기",
+      "cloudShadow": "구름의 그림자와 빛",
+      "distanceFieldShadows": "디스턴스 필드 그림자",
+      "hairShadow": "머리카락 그림자",
+      "performance": "성능"
+    },
+    "categoryHints": {
+      "materialOverrides": "머티리얼이 뒤에 있는 것과 섞이는 방식과, 어떤 면을 그리는지",
+      "translucency": "투명한 표면이 받는 빛, 안개, 그림자와 그 표면이 그려지는 시점",
+      "translucencySelfShadowing": "투명한 표면이 드리우고 스스로에게 드리는 그림자이며, 일반 그림자와 프로젝트 옵션을 사용합니다",
+      "rendering": "투명 오브젝트 간의 순서, 후처리를 위한 별도 깊이, 알파의 구멍과 그림자 캐시",
+      "lightSource": "광원의 크기와 거리에 따라 빛이 약해지는 방식",
+      "lightAdvanced": "빛을 하이라이트, 반사, 안개에 분배하고 무엇을 비출지 고릅니다",
+      "contactShadow": "오브젝트가 표면에 닿는 곳에 화면상에서 그리는 얇은 그림자",
+      "rayTracedShadow": "이 조명의 그림자 맵을 실제 레이로 대체합니다",
+      "lightShafts": "안개 속의 어두운 광선과 태양 주위의 밝은 후광",
+      "atmosphereAndCloud": "하늘에서 이 조명이 나타나는 모습: 원반과 통과하는 공기",
+      "cloudShadow": "이 태양 아래에서 구름이 드리우는 그림자와 구름 내부의 빛",
+      "distanceFieldShadows": "일반 그림자 맵에서만: 디스턴스 필드를 따라 추적하여 그림자를 멀리까지 연장합니다",
+      "hairShadow": "가닥으로 된 머리카락의 짙은 그림자",
+      "performance": "이 거리를 넘으면 조명을 더 이상 그리지 않습니다"
+    },
+    "shadingModels": {
+      "defaultLit": "기본",
+      "subsurface": "서브서피스",
+      "preintegratedSkin": "사전 통합 피부",
+      "subsurfaceProfile": "서브서피스 프로파일 (피부)",
+      "twoSidedFoliage": "양면 폴리지",
+      "eye": "눈"
+    },
+    "lightingChannels": {
+      "label": "조명 채널",
+      "objectHint": "조명은 이 오브젝트를 비추고, 이 오브젝트는 그 조명 안에서 그림자를 드리우는데, 이는 둘이 이 상자 중 하나를 공유할 때만 해당합니다: 세트를 건드리지 않고 캐릭터를 비추려는 경우에 씁니다. 기본값은 0번 상자만입니다",
+      "lightHint": "이 조명은 이 상자 중 하나를 공유하는 오브젝트만 비추고, 그 오브젝트만 이 조명 안에서 그림자를 드리웁니다: 세트를 건드리지 않고 캐릭터를 비추려는 경우에 씁니다. 모두 선택 해제하면 아무것도 비추지 않으며, 안개와 간접광은 이를 무시합니다"
+    },
+    "triggerShapes": {
+      "box": "박스",
+      "sphere": "구",
+      "capsule": "캡슐"
+    },
+    "lightFunction": "라이트 함수",
+    "jointKinds": {
+      "fixed": "고정",
+      "point": "볼",
+      "hinge": "힌지",
+      "slider": "슬라이더",
+      "distance": "거리 (로프)",
+      "cone": "원뿔",
+      "swingTwist": "스윙 및 트위스트",
+      "sixDof": "6 자유도"
+    },
+    "jointMotors": {
+      "none": "없음",
+      "velocity": "속도",
+      "position": "위치"
+    },
+    "constraintNone": "없음",
+    "constraintWorld": "월드",
+    "sixDofAxes": {
+      "x": "X를 따라 미끄러짐",
+      "y": "Y를 따라 미끄러짐",
+      "z": "Z를 따라 미끄러짐",
+      "turnX": "X 둘레로 회전",
+      "turnY": "Y 둘레로 회전",
+      "turnZ": "Z 둘레로 회전"
+    },
+    "sixDofAxisHint": "자유로우면 움직임이 이 축을 따라 또는 이 축 둘레로 허용되고, 아니면 잠깁니다. X는 컨스트레인트의 축을 따릅니다",
+    "searchNothing": "이 선택 항목에는 이 이름의 속성이 없습니다.",
+    "multiple_one": "{{count, number}}개 액터 선택됨: 입력한 값은 모두에 적용됩니다",
+    "multiple_many": "{{count, number}}개 액터 선택됨: 입력한 값은 모두에 적용됩니다",
+    "multiple_other": "{{count, number}}개 액터 선택됨: 입력한 값은 모두에 적용됩니다",
+    "multipleKinds_one": "{{count, number}}개 액터 선택됨 (종류가 서로 다름): 공통된 속성만 표시됩니다",
+    "multipleKinds_many": "{{count, number}}개 액터 선택됨 (종류가 서로 다름): 공통된 속성만 표시됩니다",
+    "multipleKinds_other": "{{count, number}}개 액터 선택됨 (종류가 서로 다름): 공통된 속성만 표시됩니다",
+    "multipleValues": "여러 값",
+    "unset": "없음",
+    "multipleValuesShort": "—",
+    "needs": {
+      "on": "{{names}}부터 활성화하세요.",
+      "off": "{{names}}부터 비활성화하세요.",
+      "change": "{{names}}부터 변경하세요.",
+      "zero": "{{names}}부터 0으로 되돌리세요.",
+      "raise": "{{names}}부터 {{past}} 위로 올리세요.",
+      "lower": "{{names}}부터 {{past}} 아래로 낮추세요.",
+      "set": "{{names}}부터 “{{to}}”로 설정하세요.",
+      "away": "“{{from}}”에 있는 {{names}}에는 효과가 없습니다: 이 설정을 먼저 바꾸세요.",
+      "parts": "씬의 디테일에서 아무것도 선택하지 않은 채 {{parts}}부터 활성화하세요.",
+      "partsHere": "이 패널에서 {{parts}}부터 활성화하세요.",
+      "named": "“{{name}}”",
+      "namedSetting": "“{{name}}” (설정 › {{place}})",
+      "namedPart": "“{{name}}” ({{place}})",
+      "partNames": {
+        "atmosphere": "대기",
+        "sun": "태양",
+        "skyLight": "하늘 조명",
+        "heightFog": "안개",
+        "clouds": "구름"
+      },
+      "say": {
+        "seeThrough": "불투명한 표면에서는 효과가 없습니다: 먼저 불투명도를 1 아래로 낮추거나 다른 블렌드 모드를 선택하세요.",
+        "opaqueSurface": "투명한 표면에서는 효과가 없습니다: 먼저 불투명도를 1로 되돌리고 블렌드 모드를 노멀로 설정하세요.",
+        "colorImage": "이미지가 없으면 효과가 없습니다: 먼저 “기본 색상”에서 이미지를 선택하세요.",
+        "hiddenActor": "오브젝트가 보이는 동안에는 효과가 없습니다: 먼저 숨기거나 그룹 아래로 옮기세요.",
+        "lightFunction": "먼저 바로 위의 “투영 이미지”를 선택하세요.",
+        "emissiveColor": "검정은 아무것도 내보내지 않습니다: 먼저 “발광”에서 다른 색상을 선택하세요.",
+        "emissiveStrengthFirst": "먼저 “발광 강도”를 0 위로 올리세요.",
+        "subsurfaceColor": "검정은 아무것도 통과시키지 않습니다: 먼저 다른 “내부 색상”을 선택하세요.",
+        "transmissionFirst": "먼저 “투과”를 0 위로 올리세요.",
+        "clearcoatFirst": "먼저 “클리어 코트”를 0 위로 올리세요.",
+        "sheenFirst": "먼저 “직물 보풀”을 0 위로 올리세요.",
+        "metalnessFirst": "먼저 “금속성”을 0 위로 올리세요.",
+        "roughnessFirst": "먼저 “거칠기”를 0 위로 올리세요.",
+        "specularFirst": "표면에 고유한 값이 생기기 전까지는 효과가 없습니다: 먼저 “반사 강도”를 바꾸세요.",
+        "noVarnishNorGlass": "천은 유리와 바니시에 자리를 내줍니다: 먼저 “투과”와 “클리어 코트”를 0으로 되돌리세요.",
+        "blendMode": "불투명에서는 효과가 없습니다: 먼저 다른 “블렌드 모드”를 선택하세요.",
+        "maskedBlend": "먼저 “블렌드 모드”에서 “마스크”를 선택하세요.",
+        "springFirst": "스프링이 없으면 감쇠할 것도 없습니다: 먼저 “스프링 (Hz)”을 0 위로 올리세요.",
+        "airCoversColor": "대기가 이 색을 덮습니다: 아래 대기 섹션에서 먼저 끄세요.",
+        "pictureCoversColor": "배경 이미지가 이 색을 덮습니다: “배경”에서 먼저 “색상”을 선택하세요.",
+        "wired": "연결이 이미 이 값을 제공합니다: 여기에서 설정하려면 연결을 끊으세요.",
+        "wirePosition": "먼저 이 노드의 위치 입력에 무언가를 연결하세요."
+      }
+    },
+    "copyProperty": "복사",
+    "copyPropertyHint": "이 속성의 값을 보관해 두었다가, 여기 또는 다른 액터의 같은 종류 속성에 붙여넣을 수 있습니다.",
+    "pasteProperty": "붙여넣기",
+    "pastePropertyHint": "이 속성에 복사한 값을 적용합니다. 실행 취소할 수 있는 한 단계로 처리됩니다.",
+    "pastePropertyNone": "여기에 붙여넣을 것이 없습니다. 먼저 같은 종류의 속성을 복사하세요 (숫자, 색상, 이 목록의 선택 항목 등).",
+    "favourite": "즐겨찾기에 추가",
+    "favouriteHint": "이 속성을 즐겨찾기에 넣습니다. 패널 상단의 별표는 모든 액터에서 즐겨찾기 속성만 보여 줍니다.",
+    "unfavourite": "즐겨찾기에서 제거",
+    "unfavouriteHint": "이 속성은 더 이상 패널 상단의 별표로 표시되지 않습니다.",
+    "favouritesOnly": "즐겨찾기만",
+    "favouritesOnlyHint": "즐겨찾기 속성만 모든 섹션을 펼친 상태로 보여 줍니다. 속성을 마우스 오른쪽 버튼으로 클릭하면 즐겨찾기에 추가하거나 제거합니다.",
+    "favouritesNone": "여기에는 즐겨찾기 속성이 없습니다. 속성 이름을 마우스 오른쪽 버튼으로 클릭하면 즐겨찾기에 추가됩니다.",
+    "copySection": "섹션 복사",
+    "copySectionHint": "이 섹션의 모든 값을 보관합니다. 같은 종류의 섹션에, 여기에서든 다른 액터에서든 붙여넣을 수 있습니다.",
+    "pasteSection": "섹션 붙여넣기",
+    "pasteSectionHint": "이 섹션과 공유하는 복사된 값을 적용합니다. 실행 취소가 가능한 단계 하나로 처리됩니다.",
+    "pasteSectionNone": "여기에 붙여넣을 것이 없습니다. 먼저 이 섹션과 속성을 공유하는 섹션을 복사하세요.",
+    "post": {
+      "grading": "컬러 그레이딩",
+      "exposureAuto": "자동 노출",
+      "exposureAutoHint": "이미지는 보여 주는 장면의 빛에 따라 스스로 밝아지거나 어두워집니다. 체크를 해제하면 노출은 아래의 숫자로 유지됩니다.",
+      "exposure": "노출",
+      "exposureHint": "받은 빛을 곱합니다: 1이면 그대로 두고, 2면 두 배로 밝힙니다. 자동 노출의 체크를 해제했을 때에만 이 값이 적용됩니다.",
+      "needs": {
+        "exposureFixed": "먼저 “자동 노출”의 체크를 해제하세요."
+      },
+      "toneMapping": "표시 곡선",
+      "toneMappingHint": "장면의 빛을 화면의 색에 맞게 줄입니다. “필름”은 필름처럼 하이라이트를 부드럽게 다듬고, “없음”은 하이라이트를 바로 잘라냅니다.",
+      "toneMappings": {
+        "none": "없음",
+        "filmic": "필름"
+      },
+      "vignette": "비네트",
+      "vignetteHint": "가장자리를 어둡게 해 시선을 가운데로 되돌립니다",
+      "vignetteRowHint": "가장자리가 어두워지는 세기입니다: 0이면 전혀 어둡게 하지 않고, 0.4는 엔진 고유의 값입니다.",
+      "sharpen": "선명하게",
+      "sharpenHint": "언샤프 마스크로 미세한 디테일을 살립니다",
+      "amount": "양",
+      "amountHint": "디테일을 살리는 세기이며, 0부터 10까지입니다: 0이면 이미지를 그대로 둡니다.",
+      "bloom": "블룸",
+      "bloomHint": "임계값을 넘는 부분 주위로 빛이 번지게 합니다",
+      "intensity": "강도",
+      "intensityHint": "블룸 전체를 곱합니다: 0이면 끄고, 이 패스는 더 이상 비용이 들지 않습니다.",
+      "threshold": "임계값",
+      "thresholdHint": "이 밝기를 넘는 점만 빛납니다. -1이면 모든 점이 자기 밝기에 비례해 빛납니다.",
+      "radius": "반지름",
+      "radiusHint": "블룸의 여섯 단계 각각의 크기를 곱합니다: 값이 높을수록 더 멀리 퍼집니다.",
+      "depthOfField": "피사계 심도",
+      "depthOfFieldHint": "한 거리에 초점을 맞추고 나머지는 흐려지게 둡니다",
+      "enabled": "활성화",
+      "enabledHint": "이미지에 피사계 심도 패스를 추가합니다. 체크를 해제하면 그 설정과 함께 제거됩니다.",
+      "focusDistance": "초점 거리",
+      "focusDistanceHint": "이미지가 선명하게 맺히는 거리(m)입니다.",
+      "aperture": "조리개",
+      "apertureHint": "렌즈의 조리개를 f-수로 나타냅니다. 1에서 32까지이며, 값이 클수록 장면이 더 많이 선명하게 남습니다."
+    }
+  }
+}

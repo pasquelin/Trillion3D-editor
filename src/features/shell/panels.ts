@@ -1,0 +1,636 @@
+import {
+  arrangedRegistry,
+  createPanelsStore,
+  DEFAULT_VIEW,
+  shownIn,
+  specOf,
+  type OpenByZone,
+  type PanelsState,
+} from '@pasquelin/panels'
+import { useMemo } from 'react'
+import { z } from 'zod'
+import {
+  mdiAlertCircleOutline,
+  mdiBookshelf,
+  mdiChartBoxOutline,
+  mdiCreationOutline,
+  mdiHistory,
+  mdiFileTreeOutline,
+  mdiFolderMultipleOutline,
+  mdiPaletteOutline,
+  mdiShapePlusOutline,
+  mdiSpeedometer,
+  mdiSphere,
+  mdiSprout,
+  mdiTerrain,
+  mdiTextBoxOutline,
+  mdiTuneVariant,
+} from '@mdi/js'
+import { act } from '@/core/actions/registry'
+import { materialDocuments } from '@/features/material/materialDocuments'
+import { settledWithin } from '@/helpers/settledWithin'
+import { useEditorStore, type EditorMode } from '@/stores/editor'
+import { documentIdParts, useFrontDocument, useFrontPath, type DocumentKind } from './documents'
+
+/** The tool panels round the centre, the level editor's layout in the studio's chassis. */
+const PanelIdSchema = z.enum([
+  'outliner',
+  'place',
+  'generator',
+  'landscape',
+  'foliage',
+  'details',
+  'quality',
+  'content',
+  'library',
+  'log',
+  'problems',
+  'history',
+  'preview',
+  'palette',
+  'stats',
+])
+export const PANEL_IDS = PanelIdSchema.options
+export type PanelId = z.infer<typeof PanelIdSchema>
+
+/**
+ * What the tab in front must be for a placement to be offered — ADS's `ToolPlacement.requires`.
+ * Absent rather than greyed: its rail icon goes, and the half it held falls back.
+ * - `levelDocument`: the level, or a sequence docked under its viewport — what the level's own
+ *   panels act on. No tab at all reads as the level: the editor opens on it.
+ * - `outlinedDocument`: what the Outliner lists, a level or an interface (`OutlinerPanel`).
+ * - `detailedDocument`: what the column's Details reads, a level's actor, an interface's element or
+ *   a character's motion. A code, picture, sound, control map or animation graph tab has nothing
+ *   there: Details would read out the scene's selected actor, which says nothing of that file.
+ * - `materialGraph`: a material or a function, whose graph fills the centre.
+ * - `materialInstance`: a material instance, whose centre is its preview.
+ * - `dataTable`: a data table, whose centre is its rows.
+ * - `skybox`: a sky, whose centre is the sky itself.
+ */
+export type PanelRequirement =
+  | 'levelDocument'
+  | 'outlinedDocument'
+  | 'detailedDocument'
+  | 'materialGraph'
+  | 'materialInstance'
+  | 'particleSystem'
+  | 'dataTable'
+  | 'skybox'
+
+/** Where a panel is declared for some tabs — ADS's `ToolPlacement`, bare: what it is is `PANELS`'. */
+type PanelPlacement = {
+  id: PanelId
+  zone: 'left' | 'right' | 'bottomLeft' | 'bottomRight'
+  slot: 'primary' | 'secondary'
+  /** What the tab in front must be for this placement to be offered; absent, any. */
+  requires?: PanelRequirement
+  /** The width the zone opens at while this panel leads it — `@pasquelin/panels`' `opens`. */
+  opens?: number
+}
+
+/**
+ * A panel as the menus and the rail name it: its glyph, its i18n title and hint (what showing it
+ * gives) read off its id, and the modes that bring it — absent, every mode. Outside them it is not
+ * declared at all: its rail icon goes, and the half it held falls back (`@pasquelin/panels`).
+ */
+type PanelFacts = { icon: string; title: string; hint: string; modes?: readonly EditorMode[] }
+
+/**
+ * What each panel is, once whatever its placements: its glyph and the modes that bring it — ADS's
+ * `ICONS` by tool id, kept apart from its placements. Its title and hint are read off its id.
+ */
+const PANELS: Record<PanelId, { icon: string; modes?: readonly EditorMode[] }> = {
+  place: { icon: mdiShapePlusOutline },
+  landscape: { icon: mdiTerrain, modes: ['landscape'] },
+  foliage: { icon: mdiSprout, modes: ['foliage'] },
+  preview: { icon: mdiSphere },
+  details: { icon: mdiTuneVariant },
+  generator: { icon: mdiCreationOutline },
+  outliner: { icon: mdiFileTreeOutline },
+  palette: { icon: mdiPaletteOutline },
+  quality: { icon: mdiSpeedometer },
+  stats: { icon: mdiChartBoxOutline },
+  content: { icon: mdiFolderMultipleOutline },
+  library: { icon: mdiBookshelf },
+  log: { icon: mdiTextBoxOutline },
+  problems: { icon: mdiAlertCircleOutline },
+  history: { icon: mdiHistory },
+}
+
+/**
+ * The level editor: Outliner over Details on the right (the scene's own settings in Details),
+ * Place Actors on the left, the Content Browser and Output Log below. A tab is offered the panels
+ * its file uses and no other (`requires`): the material editor puts its preview over Details on
+ * the left, its node palette on the right and its statistics in the band; a script or a picture
+ * has neither column, and the centre takes the room. The rail keeps what every tab can ask for,
+ * Génération among them.
+ *
+ * A panel may be placed TWICE, as ADS's tools are, for documents that want it elsewhere: the
+ * first placement the tab in front meets is the one declared (`panelsOffered`).
+ */
+const PANEL_PLACEMENTS: readonly PanelPlacement[] = [
+  {
+    id: 'place',
+    zone: 'left',
+    slot: 'primary',
+    requires: 'levelDocument',
+  },
+  // Landscape mode's tools, where a mode's panel goes: in Place Actors' place.
+  {
+    id: 'landscape',
+    zone: 'left',
+    slot: 'primary',
+    requires: 'levelDocument',
+  },
+  // Foliage mode's palette and brush, in Place Actors' place too.
+  {
+    id: 'foliage',
+    zone: 'left',
+    slot: 'primary',
+    requires: 'levelDocument',
+  },
+  // The material in front, lit on its shape, in the corner the level gives Place Actors: the
+  // centre is the graph's. Not an instance's, whose centre is this preview already.
+  {
+    id: 'preview',
+    zone: 'left',
+    slot: 'primary',
+    requires: 'materialGraph',
+    // Details stands under it, and its rows want the room the level's right column opens at.
+    opens: 380,
+  },
+  // Details under the preview, the material read and set beside what it looks like.
+  {
+    id: 'details',
+    zone: 'left',
+    slot: 'secondary',
+    requires: 'materialGraph',
+  },
+  // An instance's: the column whole, its preview being the centre.
+  {
+    id: 'details',
+    zone: 'left',
+    slot: 'primary',
+    requires: 'materialInstance',
+    opens: 380,
+  },
+  // A particle system's: the column whole, its emitters and their stacks; the preview is the centre.
+  {
+    id: 'details',
+    zone: 'right',
+    slot: 'primary',
+    requires: 'particleSystem',
+    opens: 380,
+  },
+  // A data table's: the column whole, the picked row and the columns; the rows are the centre.
+  {
+    id: 'details',
+    zone: 'right',
+    slot: 'primary',
+    requires: 'dataTable',
+    opens: 380,
+  },
+  // A sky's, as ADS's inspector face: its projection, its source, its sun, its grading.
+  {
+    id: 'details',
+    zone: 'right',
+    slot: 'primary',
+    requires: 'skybox',
+    opens: 380,
+  },
+  // AI Desktop Studio's generator, on every tab's rail as in every ADS space: in the left half,
+  // after each view's own panel there, so a material still opens on its preview, and opened by a
+  // click: no view opens on it (`OPEN_BY_VIEW`). Its family follows the tab in front
+  // (`documentFamily.ts`).
+  {
+    id: 'generator',
+    zone: 'left',
+    slot: 'primary',
+  },
+  {
+    id: 'outliner',
+    zone: 'right',
+    slot: 'primary',
+    // The column's own 260 leaves a folded vector's X, Y and Z under 30 px each in Details, below
+    // it: the width ADS opens its own right column at when its leader needs room (`assistant`).
+    opens: 460,
+    requires: 'outlinedDocument',
+  },
+  // The nodes a graph can hold, by family, to drag onto it: where the level lists its actors.
+  {
+    id: 'palette',
+    zone: 'right',
+    slot: 'primary',
+    requires: 'materialGraph',
+  },
+  {
+    id: 'details',
+    zone: 'right',
+    slot: 'secondary',
+    requires: 'detailedDocument',
+  },
+  // Render Quality, the engine's scalability settings, by Details: closed until asked for.
+  {
+    id: 'quality',
+    zone: 'right',
+    slot: 'secondary',
+    requires: 'levelDocument',
+  },
+  // What the graph costs and what the engine refuses in it, across the band like every list read
+  // a row at a time, beside the Content Browser rather than taking turns with it.
+  {
+    id: 'stats',
+    zone: 'bottomRight',
+    slot: 'primary',
+    requires: 'materialGraph',
+  },
+  {
+    id: 'content',
+    zone: 'bottomLeft',
+    slot: 'primary',
+  },
+  // Every starting point of every kind, beside the files they become.
+  {
+    id: 'library',
+    zone: 'bottomLeft',
+    slot: 'primary',
+  },
+  // What the editor says, on the band's right, beside the files on its left rather than taking
+  // turns with them.
+  {
+    id: 'log',
+    zone: 'bottomRight',
+    slot: 'primary',
+  },
+  // ADS's dock tool: what the compiler and the type worker say about the scripts, beside the
+  // Output Log — the band a list read one row at a time across a whole width belongs to.
+  {
+    id: 'problems',
+    zone: 'bottomRight',
+    slot: 'primary',
+  },
+  // Undo History (Edit › Undo History), closed until asked for: a list of steps read
+  // one line at a time, the band the Output Log and Problems share.
+  {
+    id: 'history',
+    zone: 'bottomRight',
+    slot: 'primary',
+  },
+]
+
+/** One chassis store, held outside React so menus, shortcuts and agents can drive the panels. */
+export const panelsStore = createPanelsStore<PanelId>()
+
+/** A panel's i18n keys, derived from its id as ADS's `toolTitleKey` does. */
+const titleKey = (id: PanelId): string => `panels.${id}`
+const hintKey = (id: PanelId): string => `menus.hints.panels.${id}`
+
+export const panelSpec = (id: PanelId): PanelFacts => ({
+  ...PANELS[id],
+  title: titleKey(id),
+  hint: hintKey(id),
+})
+
+/** What the panels are offered against — ADS's `ToolState`, answered from the stores. */
+export type PanelState = {
+  /** The kind of the tab in front; null with none. */
+  documentKind: DocumentKind | null
+  /** What the material file in front is, once read; null for any other tab, or one being read. */
+  materialType: 'material' | 'instance' | 'function' | null
+}
+
+type MaterialType = PanelState['materialType']
+
+/** The tab `frontId` names as the panels read it, a material's type told by `typeOf`. */
+function panelStateFrom(
+  frontId: string | null,
+  typeOf: (path: string) => MaterialType,
+): PanelState {
+  const front = documentIdParts(frontId)
+  const path = front?.kind === 'material' ? front.path : null
+  return { documentKind: front?.kind ?? null, materialType: path ? typeOf(path) : null }
+}
+
+/** What the material file `path` is, once read. */
+const materialTypeOf = (path: string): MaterialType =>
+  materialDocuments.entryOf(path)?.value.type ?? null
+
+/** The tab in front, as the panels read it — ADS's `toolStateOf`. */
+export const panelStateOf = (): PanelState =>
+  panelStateFrom(useFrontDocument.getState().id, materialTypeOf)
+
+/** `panelStateOf`, followed: each tab brought forward keeps its own. */
+export function usePanelState(): PanelState {
+  const front = useFrontDocument(state => state.id)
+  const path = useFrontPath('material')
+  // Read through the store, so a material read after it came forward redraws what reads this.
+  const materialType = materialDocuments.useEntries(() => (path ? materialTypeOf(path) : null))
+  return useMemo(() => panelStateFrom(front, () => materialType), [front, materialType])
+}
+
+/** Whether the tab in front holds what a placement (or a menu row) asks for — ADS's `meets`. */
+export function meets(requires: PanelRequirement | undefined, state: PanelState): boolean {
+  const kind = state.documentKind ?? 'level'
+  const level = kind === 'level' || kind === 'levelSequence'
+  if (requires === 'levelDocument') return level
+  if (requires === 'outlinedDocument') return level || kind === 'gui'
+  if (requires === 'detailedDocument') return level || kind === 'gui' || kind === 'character'
+  // A material still being read counts as one with a graph, the commonest: an instance's panels
+  // then go once it is read, rather than every material's arriving late.
+  const instance = state.materialType === 'instance'
+  if (requires === 'materialGraph') return kind === 'material' && !instance
+  if (requires === 'materialInstance') return kind === 'material' && instance
+  if (requires === 'particleSystem') return kind === 'particleSystem'
+  if (requires === 'dataTable') return kind === 'dataTable'
+  if (requires === 'skybox') return kind === 'skybox'
+  return true
+}
+
+const offeredIn = (spec: PanelPlacement, mode: EditorMode): boolean =>
+  PANELS[spec.id].modes?.includes(mode) ?? true
+
+const firstOfEach = (specs: readonly PanelPlacement[]): readonly PanelPlacement[] =>
+  specs.filter((spec, at) => specs.findIndex(one => one.id === spec.id) === at)
+
+/**
+ * What the rail offers in a mode with this tab in front, in declaration order — the order the
+ * rail stacks them in and a half falls back through. A panel placed twice takes the first
+ * placement the tab meets. The chassis is only told about these.
+ */
+export function panelsOffered(mode: EditorMode, state: PanelState): readonly PanelPlacement[] {
+  return firstOfEach(
+    PANEL_PLACEMENTS.filter(spec => offeredIn(spec, mode) && meets(spec.requires, state)),
+  )
+}
+
+/** Every panel once, in the order of its first placement: what the Window menu lists. */
+export const PANELS_ONCE: readonly PanelId[] = firstOfEach(PANEL_PLACEMENTS).map(spec => spec.id)
+
+/**
+ * What keeps a panel off with this tab in front, as every tab that brings it, or null when one of
+ * its placements is offered.
+ */
+export function panelRefusal(id: PanelId, state: PanelState = panelStateOf()): string | null {
+  const placements = PANEL_PLACEMENTS.filter(spec => spec.id === id)
+  if (placements.some(spec => meets(spec.requires, state))) return null
+  const words = placements.flatMap(spec => (spec.requires ? [REFUSAL_WORDS[spec.requires]] : []))
+  return [...new Set(words)].join(' or ')
+}
+
+/**
+ * What a panel waits for, as an agent asking for it is told. Written here rather than read from the
+ * English bundle: that one is fetched when an agent first asks (`englishReady`), after
+ * `editor.showPanel`'s description is built, and a refusal is said at once.
+ */
+const REFUSAL_WORDS: Record<PanelRequirement, string> = {
+  levelDocument: 'the level (or one of its sequences)',
+  outlinedDocument: 'the level or an interface',
+  detailedDocument: 'the level (or one of its sequences), an interface or a character',
+  materialGraph: 'a material or a material function',
+  materialInstance: 'a material instance',
+  particleSystem: 'a particle system',
+  dataTable: 'a data table',
+  skybox: 'a sky',
+}
+
+/**
+ * Which panels each tab offers, in words, read off the placements: what `editor.showPanel` tells
+ * an agent. A panel placed for several tabs is named with each; one placed for every tab, with
+ * none.
+ */
+export const panelsByTab = (): string =>
+  Object.entries(REFUSAL_WORDS)
+    .flatMap(([requirement, words]) => {
+      const ids = PANEL_IDS.filter(id => {
+        const placed = PANEL_PLACEMENTS.filter(spec => spec.id === id)
+        return (
+          placed.every(spec => spec.requires) && placed.some(spec => spec.requires === requirement)
+        )
+      })
+      return ids.length ? [`${ids.join(', ')} with ${words}`] : []
+    })
+    .join('; ')
+
+/**
+ * A panel only another mode brings: asking for it is asking for that mode, and `followModes`
+ * raises the panel once the mode has declared it. True when it switched.
+ */
+function enterModeOf(id: PanelId): boolean {
+  const { modes } = PANELS[id]
+  if (!modes || modes.includes(useEditorStore.getState().mode)) return false
+  act('editor.setMode', { mode: modes[0] })
+  return true
+}
+
+/** How long a panel asked for may take to be declared: the shell's render after a tab came forward. */
+const DECLARED_WITHIN_MS = 2000
+
+/**
+ * Shows a panel; refused, with what it waits for, while the tab in front does not offer it.
+ * Settled once it is shown: a tab an agent has just brought forward declares its panels on the
+ * shell's next render, and a panel shown before that would be shown nowhere.
+ */
+export function revealPanel(id: PanelId): Promise<void> {
+  const refusal = panelRefusal(id)
+  if (refusal)
+    throw new Error(
+      `The ${id} panel is offered while ${refusal} is the tab in front: editor.showDocument brings it forward`,
+    )
+  if (enterModeOf(id)) return Promise.resolve()
+  if (isDeclared(panelsStore.getState(), id)) {
+    panelsStore.getState().show(id)
+    return Promise.resolve()
+  }
+  return settledWithin(
+    DECLARED_WITHIN_MS,
+    listener => panelsStore.subscribe(listener),
+    () => (isDeclared(panelsStore.getState(), id) ? true : undefined),
+    () => {
+      throw new Error(`The ${id} panel was not offered in time: is its tab still in front?`)
+    },
+  ).then(() => panelsStore.getState().show(id))
+}
+
+/** The Window menu's switch: nothing while the tab in front does not offer it (no row then). */
+export function togglePanel(id: PanelId): void {
+  if (panelRefusal(id)) return
+  if (!enterModeOf(id)) panelsStore.getState().toggle(id)
+}
+
+/** `usePanels().isShown`, off a state rather than inside the chassis. */
+export function isShownIn(state: PanelsState<PanelId>, id: PanelId): boolean {
+  const spec = specOf(arrangedRegistry(state), id)
+  return spec !== undefined && shownIn(state, spec.zone)[spec.slot] === id
+}
+
+const isDeclared = (state: PanelsState<PanelId>, id: PanelId): boolean =>
+  state.registry.some(spec => spec.id === id)
+
+/**
+ * Keeps a mode and its panels one fact, whichever side moves. A mode's panel the chassis has
+ * just declared comes up, so entering the mode opens it; the last of them leaving the screen —
+ * closed, or another panel shown in its half — goes back to Select mode: closing a mode's panel
+ * leaves the mode. Leaving a mode needs nothing here: its panels stop being declared.
+ * Returns what stops following.
+ */
+export function followModes(): () => void {
+  return panelsStore.subscribe((state, previous) => {
+    // Another view brought forward — the maximised viewport — hides panels without leaving a mode.
+    if (state.view !== previous.view) return
+    const mode = useEditorStore.getState().mode
+    const own = PANEL_PLACEMENTS.filter(spec => PANELS[spec.id].modes?.includes(mode))
+    for (const { id } of own)
+      if (isDeclared(state, id) && !isDeclared(previous, id)) panelsStore.getState().show(id)
+    // A tab in front that does not offer them — a script, a material — puts them away the same
+    // way: the mode waits for the level to come back to the front.
+    if (!own.some(({ id }) => isDeclared(state, id))) return
+
+    const now = panelsStore.getState()
+    const shownBefore = own.some(({ id }) => isShownIn(previous, id))
+    if (shownBefore && !own.some(({ id }) => isShownIn(now, id)))
+      act('editor.setMode', { mode: 'select' })
+  })
+}
+
+/** The halves open on a first visit: the level editor's default layout. */
+export const DEFAULT_OPEN: OpenByZone<PanelId> = {
+  left: { primary: 'place' },
+  right: { primary: 'outliner', secondary: 'details' },
+  bottomLeft: { primary: 'content' },
+}
+
+/**
+ * The material editor's own arrangement (`@pasquelin/panels`' views: each keeps the panels it had
+ * open, the widths are shared), so closing a panel beside a graph does not close it beside the
+ * level. A sequence, docked under the level's viewport, works in the level editor's.
+ */
+const MATERIAL_VIEW = 'material'
+
+/** The material editor's halves on a first visit: the preview over Details, the graph between. */
+const MATERIAL_OPEN: OpenByZone<PanelId> = {
+  left: { primary: 'preview', secondary: 'details' },
+  right: { primary: 'palette' },
+  bottomLeft: { primary: 'content' },
+  bottomRight: { primary: 'stats' },
+}
+
+/** A particle system's own arrangement: the preview in the centre, Details beside it, nothing
+ *  else open. */
+const PARTICLE_VIEW = 'particles'
+
+const PARTICLE_OPEN: OpenByZone<PanelId> = {
+  right: { primary: 'details' },
+  bottomLeft: { primary: 'content' },
+}
+
+/** A data table's own arrangement: its rows in the centre, Details beside them, nothing else open. */
+const DATA_TABLE_VIEW = 'dataTable'
+
+const DATA_TABLE_OPEN: OpenByZone<PanelId> = {
+  right: { primary: 'details' },
+  bottomLeft: { primary: 'content' },
+}
+
+/** A sky's own arrangement: the sky in the centre, Details beside it, nothing else open. */
+const SKYBOX_VIEW = 'skybox'
+
+const SKYBOX_OPEN: OpenByZone<PanelId> = {
+  right: { primary: 'details' },
+  bottomLeft: { primary: 'content' },
+}
+
+/**
+ * The files with no arrangement of their own: each kind keeps one, named after it. What the left
+ * half holds, it holds because a click asked: the column opens on nothing, and Génération is on
+ * the rail. A half with nothing offered closes, and the centre takes the room: an interface keeps
+ * its tree and its properties, a character its Details, and a script neither.
+ */
+const FILE_VIEWS: readonly DocumentKind[] = [
+  'code',
+  'image',
+  'gui',
+  'inputMap',
+  'animationGraph',
+  'audio',
+  'character',
+]
+
+const FILE_OPEN: OpenByZone<PanelId> = {
+  right: { primary: 'outliner', secondary: 'details' },
+  bottomLeft: { primary: 'content' },
+}
+
+/** Where the maximised viewport stands: a view whose zones hold nothing (`maximize.ts`). */
+export const MAXIMIZED_VIEW = 'maximized'
+
+/** The halves each view opens on, a first visit or a Reset Layout: the chassis' `defaultOpen`. */
+const OPEN_BY_VIEW: Readonly<Record<string, OpenByZone<PanelId>>> = {
+  [DEFAULT_VIEW]: DEFAULT_OPEN,
+  [MATERIAL_VIEW]: MATERIAL_OPEN,
+  [PARTICLE_VIEW]: PARTICLE_OPEN,
+  [DATA_TABLE_VIEW]: DATA_TABLE_OPEN,
+  [SKYBOX_VIEW]: SKYBOX_OPEN,
+  ...Object.fromEntries(FILE_VIEWS.map(view => [view, FILE_OPEN])),
+  [MAXIMIZED_VIEW]: {},
+}
+
+export const openOfView = (view: string): OpenByZone<PanelId> => OPEN_BY_VIEW[view] ?? DEFAULT_OPEN
+
+/**
+ * Reset Layout: the view in front's own halves, as a first visit lays them. Laid over the chassis'
+ * `reset`, which opens any half its defaults leave out on the first panel declared there: a column
+ * closed on purpose would come back open on Génération.
+ */
+export function resetLayout(): void {
+  panelsStore.getState().reset()
+  const { view, views } = panelsStore.getState()
+  panelsStore.setState({ views: { ...views, [view]: openOfView(view) } })
+}
+
+/**
+ * Brings `view` forward, its defaults handed to the chassis first, as ADS's `declarePanelsOf`
+ * writes `defaults` before `setView`. A view met for the first time is seeded with them too: the
+ * chassis settles it against what is declared now — the last tab's panels — and fills any half
+ * they leave out by declaration order.
+ */
+export function enterView(view: string): void {
+  const { view: shown, views } = panelsStore.getState()
+  if (shown === view) return
+  const open = openOfView(view)
+  panelsStore.setState(
+    Object.hasOwn(views, view)
+      ? { defaults: open }
+      : { defaults: open, views: { ...views, [view]: open } },
+  )
+  panelsStore.getState().setView(view)
+}
+
+/** The views a tab is worked in, as against one brought forward over them all (maximised). */
+const DOCUMENT_VIEWS: readonly string[] = [
+  DEFAULT_VIEW,
+  MATERIAL_VIEW,
+  PARTICLE_VIEW,
+  DATA_TABLE_VIEW,
+  SKYBOX_VIEW,
+  ...FILE_VIEWS,
+]
+
+function documentView({ documentKind: kind }: PanelState): string {
+  if (kind === 'material') return MATERIAL_VIEW
+  if (kind === 'particleSystem') return PARTICLE_VIEW
+  if (kind === 'dataTable') return DATA_TABLE_VIEW
+  if (kind === 'skybox') return SKYBOX_VIEW
+  return kind && FILE_VIEWS.includes(kind) ? kind : DEFAULT_VIEW
+}
+
+/** Brings forward the arrangement the tab in front is worked in. */
+export const enterDocumentView = (): void => enterView(documentView(panelStateOf()))
+
+/** Follows the tab in front into its arrangement, unless a view stands over them all. */
+export function followDocuments(): () => void {
+  const follow = () => {
+    if (DOCUMENT_VIEWS.includes(panelsStore.getState().view)) enterDocumentView()
+  }
+  follow()
+  return useFrontDocument.subscribe(follow)
+}

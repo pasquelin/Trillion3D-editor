@@ -1,0 +1,59 @@
+{
+  "project": {
+    "browserTitle": "Dự án của bạn",
+    "defaultName": "Game của tôi",
+    "storage": "Nơi lưu",
+    "storageOpfs": "Trong trình duyệt",
+    "storageOpfsHint": "Nhanh, không cần cấp quyền; xuất ra .zip để mang nó ra ngoài.",
+    "storageFolder": "Trong một thư mục trên đĩa",
+    "storageFolderHint": "Các tệp nằm trên đĩa của bạn (Chrome và Edge).",
+    "opened": "Đã mở {{when}}",
+    "inBrowser": "Trình duyệt",
+    "onDisk": "Đĩa",
+    "deleteTitle": "Xóa “{{name}}”?",
+    "deleteBrowser": "Các tệp của nó trong trình duyệt sẽ bị xóa vĩnh viễn.",
+    "levelName": "Tên cảnh",
+    "saveAsTitle": "Lưu cảnh thành",
+    "open": "Mở dự án",
+    "openHint": "Mở một thư mục dự án đã tạo sẵn, cùng những gì nó chứa",
+    "create": "Dự án mới",
+    "none": "Chưa mở dự án nào",
+    "switch": "Dự án: {{name}}",
+    "switchHint": "Mở một dự án khác trên máy này, hoặc tạo một dự án mới",
+    "useHint": "Đóng dự án đang mở và mở dự án này thay vào đó",
+    "currentHint": "Dự án này đã mở rồi",
+    "close": "Đóng dự án",
+    "closeHint": "Đóng mọi tab và trả studio về màn hình chính. Thư mục vẫn ở nguyên chỗ, và dự án vẫn nằm trong danh sách",
+    "newHint": "Mở biểu mẫu dự án mới: tên, mẫu khởi đầu và nơi lưu nó",
+    "deleteHint": "Xóa dự án này và mọi tệp của nó khỏi trình duyệt; trước đó sẽ có một câu hỏi xác nhận",
+    "manage": "Quản lý dự án…",
+    "manageHint": "Mở danh sách dự án của bạn để mở, đổi tên, bỏ khỏi danh sách hoặc xóa một dự án.",
+    "log": {
+      "migrated": "Dự án {{name}} giờ theo bố cục của AI Desktop Studio: các thư mục nằm ở gốc, các cảnh ở dạng .scene.json. Tệp đã chuyển: {{moved}}; tài liệu đã cập nhật: {{rewritten}}.",
+      "movesFinished": "Dự án {{name}}: các lần chuyển tệp mà một phiên bị gián đoạn để lại dang dở đã hoàn tất (mục: {{count}}).",
+      "movesStuck": "Tệp của một lần chuyển bị gián đoạn vẫn ở nguyên chỗ cũ: {{count}}. Không mất gì cả. {{error}}",
+      "migrationStuck": "Tệp của bố cục cũ vẫn ở nguyên chỗ cũ: {{count}}. Không mất gì cả; lần mở dự án tiếp theo sẽ thử lại. {{error}}",
+      "foldersLaid": "Dự án {{name}}: mỗi loại tệp giờ đã có thư mục của nó. Thư mục đã thêm: {{folders}}.",
+      "sequencesMoved": "Dự án {{name}}: các chuỗi đã rời Video để sang Sequences (tệp đã chuyển: {{count}}; tài liệu đã cập nhật: {{rewritten}}).",
+      "videoKept": "Thư mục {{folder}} chứa các tệp khác ngoài chuỗi: nó giữ nguyên, các chuỗi của nó cũng vậy. Kéo chúng vào Sequences để xếp cùng các chuỗi khác.",
+      "foldersStuck": "Không thể hoàn tất các thư mục của dự án; mỗi thư mục sẽ được tạo cùng tệp đầu tiên của nó. {{error}}"
+    },
+    "storageFolderRefused": "Trình duyệt này không mở được thư mục (Chrome hoặc Edge)."
+  },
+  "home": {
+    "projects": {
+      "none": "Tạo dự án đầu tiên của bạn",
+      "rowHint": "{{path}} — mở {{when}}",
+      "openedAt": "Đã mở {{when}}",
+      "actions": "Hành động của dự án",
+      "actionsHint": "Mở dự án này, đổi tên, bỏ khỏi danh sách hoặc xóa dự án.",
+      "open": "Mở",
+      "forget": "Bỏ khỏi danh sách",
+      "forgetHint": "Bỏ dự án khỏi danh sách này, không đụng tới thư mục cũng như mọi thứ bên trong",
+      "forgetBrowserHint": "Dự án lưu trong trình duyệt không có thư mục để tìm lại: bỏ khỏi danh sách thì nó sẽ mất hẳn. Hãy xóa nó thay vì vậy.",
+      "deleteFolderHint": "Dự án này là một thư mục trên đĩa của bạn: trình chỉnh sửa không bao giờ xóa thư mục của bạn. Hãy bỏ nó khỏi danh sách, rồi tự xóa thư mục.",
+      "rename": "Đổi tên",
+      "renameHint": "Đổi tên dự án, để nguyên thư mục của nó trên đĩa"
+    }
+  }
+}

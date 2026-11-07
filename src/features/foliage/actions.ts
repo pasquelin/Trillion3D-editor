@@ -1,0 +1,847 @@
+import { z } from 'zod'
+import { templateStem, UNNAMED } from '@/features/library/templateWords'
+import { defined } from '@shared/guards'
+import { TO_DEGREES } from '@shared/vec3'
+import { defineAction, runPart, type ActionDef } from '@/core/actions/registry'
+import { newId } from '@/model/factory'
+import { Vec3 } from '@/model/level'
+import {
+  DensityFalloff,
+  FoliageInstanceSettings,
+  FoliagePainting,
+  FoliagePlacement,
+  FoliageProcedural,
+  GrassVariety,
+  ProceduralSurfaces,
+  type FoliageType,
+} from '@/model/foliage'
+import {
+  addFoliageBlocking,
+  addFoliageType,
+  addFoliageVolume,
+  addGrassType,
+  foliageBlockingOf,
+  patchFoliageBlocking,
+  removeFoliageBlocking,
+  grassTypeOf,
+  patchGrassType,
+  removeGrassType,
+  foliageOf,
+  foliageTypeOf,
+  foliageVolumeOf,
+  nextVolumeTag,
+  patchFoliageType,
+  patchFoliageVolume,
+  removeFoliageType,
+  removeFoliageVolume,
+} from '@/model/foliageEdits'
+import { BrushPath, GroundMaterialChannel, Point, Size, XZ } from '@/model/world'
+import { isCompiledManifest, modelNameOf } from '@/model/compiledModel'
+import { editLevel, noLevel, requireLevel, useLevelStore } from '@/stores/level'
+import {
+  FOLIAGE_TYPE_EXTENSION,
+  foliageTypeAssetText,
+  foliageTypeNameOf,
+  isFoliageTypePath,
+  parseFoliageTypeAsset,
+  type SharedSettings,
+} from '@/model/foliageAsset'
+import { newDocumentPath } from '@/project/documentPaths'
+import { writeFolderFor } from '@/project/roleFolders'
+import { useEditorStore } from '@/stores/editor'
+import { noProject, projectFs } from '@/stores/project'
+import { readText } from '@/vfs/types'
+import { noteFoliageAsset } from './foliageAssetSync'
+import { FOLIAGE_TEMPLATES, FoliageTemplate, templateSettings } from './foliageTemplates'
+import { dabsOf, type XZ as GroundXZ } from '@/engine/brushStroke'
+import { requireFoliageView } from '@/engine/foliageViewRegistry'
+import {
+  DEFAULT_SURFACES,
+  FOLIAGE_BRUSH,
+  foliageBlockingVolume,
+  foliageType,
+  foliageVolume,
+  grassType,
+  grassVariety,
+} from './foliageDefaults'
+import { eachInstance, instanceCount } from '@/model/foliageInstances'
+import type { StrokeInput, StrokeTool } from './foliageOps'
+import {
+  FoliageTool,
+  ReapplyFlag,
+  SinglePlacement,
+  selectedCount,
+  useFoliageStore,
+} from './foliageStore'
+
+// The brushes and the viewport's foliage load with their first run, out of the editor's boot.
+const ops = () => import('./foliageOps')
+
+/**
+ * The Foliage mode as actions: the palette (foliage types and their settings), the brush
+ * tools (Paint, Erase, Reapply, Single, Fill, Select, Lasso), the selection's edits, and the
+ * procedural volumes. Every tool the viewport's column offers is one of these, so an agent dresses
+ * a map alone. Distances are metres, angles degrees, densities a count per 10 m × 10 m.
+ */
+
+const Types = z
+  .array(z.string())
+  .min(1)
+  .optional()
+  .describe('Foliage type ids to work on; absent, the ones checked in the palette')
+const Radius = z
+  .number()
+  .min(FOLIAGE_BRUSH.radius.min)
+  .max(FOLIAGE_BRUSH.radius.max)
+  .optional()
+  .describe('Brush radius in metres; absent, the Foliage panel’s (default 2.5)')
+const Mesh = z
+  .string()
+  .refine(
+    isCompiledManifest,
+    'A compiled model’s manifest.json, e.g. Models/Pine/native/full/manifest.json',
+  )
+  .describe('The compiled model each instance draws: its manifest.json project path')
+
+const AssetPath = z
+  .string()
+  .refine(
+    isFoliageTypePath,
+    `A foliage type file’s project path, ending in ${FOLIAGE_TYPE_EXTENSION}`,
+  )
+  .describe('A FoliageType asset: its project path, e.g. Models/Foliage/Pine.foliage.json')
+
+/** A brush tool run along `points` as one drag of it, with the panel’s radius when none is given. */
+async function brushStroke(
+  tool: StrokeTool,
+  { points, radius, ...rest }: Omit<StrokeInput, 'tool' | 'dabs'> & { points: readonly GroundXZ[] },
+  gesture = `foliage:${tool}:${newId('stroke')}`,
+) {
+  const { groundNow, strokeFoliage } = await ops()
+  const ground = await groundNow()
+  const reach = radius ?? useFoliageStore.getState().radius
+  return strokeFoliage(
+    ground,
+    { ...rest, tool, dabs: dabsOf(points, reach), radius: reach },
+    gesture,
+  )
+}
+
+/** What a FoliageType asset holds, the scene's copy and the file agreeing from now on. */
+async function readFoliageAsset(path: string): Promise<SharedSettings> {
+  const settings = parseFoliageTypeAsset(await readText(projectFs(), path))
+  noteFoliageAsset(path, settings)
+  return settings
+}
+
+/** The file of a new FoliageType asset, the scene's copy and the file agreeing from now on. */
+async function writeFoliageAsset(path: string, settings: SharedSettings): Promise<void> {
+  await projectFs().write(path, foliageTypeAssetText(settings))
+  noteFoliageAsset(path, settings)
+}
+
+/** Where a new FoliageType asset goes: refused over a file already there; unnamed, the first free `stem`. */
+const newTypeAssetPath = async (
+  name: string | undefined,
+  stem: string,
+  folder?: string,
+): Promise<string> =>
+  newDocumentPath({
+    name,
+    stem,
+    folder: await writeFolderFor('models', folder),
+    extension: FOLIAGE_TYPE_EXTENSION,
+  })
+
+/**
+ * A settings group as a patch: every field optional and none filled in by its default — zod's
+ * `partial()` keeps the defaults, which would write them over what the type holds.
+ */
+function patchOf<T extends z.ZodRawShape>(
+  schema: z.ZodObject<T>,
+): z.ZodType<Partial<z.output<z.ZodObject<T>>>> {
+  const shape = Object.fromEntries(
+    Object.entries(schema.shape).map(([key, field]) => [
+      key,
+      z.optional(field instanceof z.ZodDefault ? field.unwrap() : field),
+    ]),
+  )
+  // The same fields as `schema`, each optional and without its default: its partial output.
+  return z.object(shape) as unknown as z.ZodType<Partial<z.output<z.ZodObject<T>>>>
+}
+
+const TypeSettings = {
+  painting: patchOf(FoliagePainting)
+    .optional()
+    .describe(
+      'What the brush and Fill read, never a procedural volume: density (instances per 10 m × 10 m, default 100), radius (least metres between two instances of this type, 0), scaling (uniform: one draw, scaleX alone is read; free: each axis its own; lockXY, lockXZ, lockYZ: those two share a draw, the third has its own), scaleX / scaleY / scaleZ {min, max} (multiples of the model’s width, depth and height), densityAdjustmentFactor (what Reapply’s density flag multiplies the instances under the brush by, 1)',
+    ),
+  placement: patchOf(FoliagePlacement)
+    .optional()
+    .describe(
+      'zOffset {min, max} m along the instance’s up, multiplied by its height scale, alignToNormal (tilt with the ground, default true), alignMaxAngle (most tilt the ground gives, degrees, 0 = no limit, past 180 no effect), averageNormal (brush and Fill only: the slope and the tilt read the ground’s normal averaged over averageNormalSampleCount more traces, 10, within the model’s foot; averageNormalSingleComponent, true, keeps only those that meet the same terrain or actor; false), randomYaw (true), randomPitchAngle (a tilt drawn from 0 to this, 0–359), groundSlopeAngle {min, max} degrees (0–45; 0 flat, 90 a wall, 180 under a ceiling), height {min, max} m (world altitude), landscapeLayers (paint channels r g b a it grows on, none = everywhere), minimumLayerWeight (0.5), exclusionLandscapeLayers, collisionWithWorld (brush and Fill only: refuse an instance whose box sinks into a box, sphere, cylinder or plane actor, or whose foot overhangs a ledge; false), collisionScale {x, y, z} (that box’s scale, Z the height, 0.9)',
+    ),
+  instance: patchOf(FoliageInstanceSettings)
+    .optional()
+    .describe(
+      'cullDistance {min, max} m from the camera, per 32 m cell: thinning starts at min and nothing is drawn past max (max 0 = never culled, min unread); enableDensityScaling (Scale with quality: outside the Foliage mode and in the game, drawn at 0, 40, 80 or 100 % of its instances as the engine’s View distance quality is smooth, balanced, fine, or max and cinematic; false)',
+    ),
+  procedural: patchOf(FoliageProcedural)
+    .optional()
+    .describe(
+      'What a procedural volume simulates, read only for a type a volume grows: collisionRadius / shadeRadius (m, times the plant’s scale), numSteps (0–100), initialSeedDensity (counts squared per 100 m²: 2 sows 4), averageSpreadDistance / spreadVariance (m), seedsPerStep (0–100), distributionSeed, maxInitialSeedOffset, canGrowInShade, spawnsInShade (with canGrowInShade: grown after the other types, removing none), maxInitialAge, maxAge (in steps), overlapPriority (the lower goes; if equal, the younger, then the smaller), proceduralScale {min, max} (replaces the painting scale for what a volume grows), scaleCurve (two or more keys {t, value}: t the age over maxAge 0–1, value the share of proceduralScale, linear between keys; default (0, 0)–(1, 1)), densityFalloff {useCurve (false), curve (keys {t, value}: t the distance from the volume’s centre over its largest half-extent 0–1, value the chance an instance is kept 0–1; default (0, 1)–(1, 0))}',
+    ),
+}
+
+const merge = <T extends object>(held: T, patch: Partial<T> | undefined): T | undefined =>
+  patch ? { ...held, ...patch } : undefined
+
+/** A type as an agent reads it: its settings and how many instances, not their bytes. */
+function summary(type: FoliageType) {
+  const { instances, ...rest } = type
+  return { ...rest, instanceCount: instanceCount(instances) }
+}
+
+export const FOLIAGE_ACTIONS: ActionDef[] = [
+  defineAction({
+    name: 'foliage.list',
+    title: 'actions.foliage.list',
+    description:
+      'Lists the scene’s foliage, as the Foliage mode palette shows it: each foliage type (one compiled model and its Painting, Placement, Instance Settings and Procedural settings, with its instance count), each procedural foliage volume and blocking volume, the grass types, then the tool, the brush and the palette’s checked types. Start here before any foliage.* call.',
+    input: z.object({}),
+    risk: 'read',
+    unavailable: noLevel,
+    run: () => {
+      const foliage = foliageOf(requireLevel())
+      const {
+        tool,
+        active,
+        current,
+        radius,
+        paintDensity,
+        eraseDensity,
+        filters,
+        single,
+        reapply,
+      } = useFoliageStore.getState()
+      return {
+        types: foliage.types.map(summary),
+        volumes: foliage.volumes,
+        blockingVolumes: foliage.blockingVolumes ?? [],
+        grass: foliage.grass ?? [],
+        tool: {
+          tool,
+          active,
+          current,
+          radius,
+          paintDensity,
+          eraseDensity,
+          filters,
+          single,
+          reapply,
+        },
+        selected: selectedCount(useFoliageStore.getState()),
+      }
+    },
+  }),
+  defineAction({
+    name: 'foliage.addType',
+    title: 'actions.foliage.addType',
+    description: `Adds a foliage type to the palette (as a model or a FoliageType asset dropped on the palette does): either a compiled model (mesh) with the default settings, kept in this scene, or a FoliageType asset (asset, a ${FOLIAGE_TYPE_EXTENSION} file) whose model and settings every scene holding it shares — an edit of them is written back to the file. Any setting given overrides them. It is checked for painting and shown in Details. Returns it.`,
+    input: z
+      .object({
+        mesh: Mesh.optional(),
+        asset: AssetPath.optional(),
+        name: z.string().optional(),
+        ...TypeSettings,
+      })
+      .refine(input => (input.mesh === undefined) !== (input.asset === undefined), {
+        message: 'Give mesh (a compiled model) or asset (a foliage type file), one of them',
+      }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: async ({ mesh, asset, name, painting, placement, instance, procedural }) => {
+      const shared = asset ? await readFoliageAsset(asset) : null
+      if (asset && foliageOf(requireLevel()).types.some(type => type.asset === asset))
+        throw new Error(`${asset} is already in the palette`)
+      const type = foliageType({
+        id: newId('foliage'),
+        mesh: shared?.mesh ?? mesh ?? '',
+        asset,
+        name: name ?? (asset ? foliageTypeNameOf(asset) : modelNameOf(mesh ?? '')),
+        painting: { ...shared?.painting, ...painting },
+        placement: { ...shared?.placement, ...placement },
+        instance: { ...shared?.instance, ...instance },
+        procedural: { ...shared?.procedural, ...procedural },
+      })
+      editLevel(`foliage:add:${type.id}`, level => addFoliageType(level, type))
+      useFoliageStore.setState(state => ({ active: [...state.active, type.id], current: type.id }))
+      return summary(type)
+    },
+  }),
+  defineAction({
+    name: 'foliage.createTypeAsset',
+    title: 'actions.foliage.createTypeAsset',
+    description: `Creates a FoliageType asset: <name>${FOLIAGE_TYPE_EXTENSION} in the folder of the models role (Models by default) or in folder, from a template — ${FOLIAGE_TEMPLATES.join(', ')} (default is the plain defaults; each other one starts from typical density, spacing, scale, slope, height, cull distances and growth for what it names, and holds settings only: it draws no model until a compiled one is given) — drawing mesh (a compiled model) or no model yet. With a scene open and addToPalette (default), it is added to the palette, as foliage.addType { asset } does, and shown in Details. Refuses an existing file. Returns its path.`,
+    input: z.object({
+      name: z
+        .string()
+        .min(1)
+        .optional()
+        .describe(`File name without extension, e.g. "Pine". ${UNNAMED}`),
+      template: FoliageTemplate.default('default'),
+      mesh: Mesh.optional(),
+      folder: z.string().optional().describe('Project folder; default the models role’s'),
+      addToPalette: z.boolean().default(true),
+    }),
+    risk: 'files',
+    unavailable: noProject,
+    run: async ({ name, template, mesh, folder, addToPalette }, source) => {
+      const path = await newTypeAssetPath(name, templateStem('foliageType', template), folder)
+      await writeFoliageAsset(path, templateSettings(template, mesh))
+      if (!addToPalette || !useLevelStore.getState().level) return { path }
+      const added = await runPart('foliage.addType', { asset: path }, source)
+      useEditorStore.setState({ mode: 'foliage' })
+      return { path, type: added }
+    },
+  }),
+  defineAction({
+    name: 'foliage.saveTypeAsset',
+    title: 'actions.foliage.saveTypeAsset',
+    description: `Saves a palette type’s model and settings as a FoliageType asset (« Save as shared type »): <name>${FOLIAGE_TYPE_EXTENSION} in the models role’s folder or in folder, the type then sharing them with every scene that holds the file. Name defaults to the type’s. Refuses an existing file. Returns the path.`,
+    input: z.object({
+      id: z.string(),
+      name: z.string().min(1).optional(),
+      folder: z.string().optional(),
+    }),
+    risk: 'files',
+    unavailable: noLevel,
+    run: async ({ id, name, folder }) => {
+      const type = foliageTypeOf(requireLevel(), id)
+      const path = await newTypeAssetPath(name ?? type.name, type.name, folder)
+      await writeFoliageAsset(path, type)
+      editLevel(`foliage:${id}:asset`, level =>
+        patchFoliageType(level, id, { asset: path, name: foliageTypeNameOf(path) }),
+      )
+      return { path }
+    },
+  }),
+  defineAction({
+    name: 'foliage.updateType',
+    title: 'actions.foliage.updateType',
+    description:
+      'Changes a foliage type: name, enabled (drawn), locked (no tool touches it), mesh, and any of its settings groups (merged into what it holds). Already placed instances keep their pose: run foliage.reapply over them to apply new rules.',
+    input: z.object({
+      id: z.string(),
+      name: z.string().optional(),
+      enabled: z.boolean().optional(),
+      locked: z.boolean().optional(),
+      mesh: Mesh.optional(),
+      ...TypeSettings,
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ id, painting, placement, instance, procedural, ...patch }) => {
+      const held = foliageTypeOf(requireLevel(), id)
+      const groups = {
+        painting: merge(held.painting, painting),
+        placement: merge(held.placement, placement),
+        instance: merge(held.instance, instance),
+        procedural: merge(held.procedural, procedural),
+      }
+      const changed = defined({ ...patch, ...groups })
+      const next = editLevel(`foliage:${id}:${Object.keys(changed).join(',')}`, level =>
+        patchFoliageType(level, id, changed),
+      )
+      return summary(foliageTypeOf(next, id))
+    },
+  }),
+  defineAction({
+    name: 'foliage.removeType',
+    title: 'actions.foliage.removeType',
+    description:
+      'Removes a foliage type from the palette with all its instances (Remove from Palette). Undoable.',
+    input: z.object({ id: z.string() }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ id }) => {
+      editLevel(`foliage:remove:${id}`, level => removeFoliageType(level, id))
+      useFoliageStore.setState(state => {
+        const selection = { ...state.selection }
+        delete selection[id]
+        return {
+          active: state.active.filter(one => one !== id),
+          current: state.current === id ? null : state.current,
+          selection,
+        }
+      })
+      return { removed: id }
+    },
+  }),
+  defineAction({
+    name: 'foliage.setTool',
+    title: 'actions.foliage.setTool',
+    description:
+      'Sets up the Foliage mode for a person, as its tool column and panel do: tool (paint, erase, reapply, single, fill, select, lasso; null puts it down), active (the palette types a stroke works on), current (the type, volume or grass Details shows), radius, paintDensity and eraseDensity (0–1, shares of each type’s density), filters {landscape, staticMesh, translucent} (what a stroke lands on: terrains, box / sphere / cylinder / plane actors, and of those the see-through ones — opacity under 1, or a translucent, additive or modulate material file; off by default), single (all: one of each type a click; cycle: one type after the other), reapply (what Reapply rewrites: scale, zOffset, alignToNormal, randomYaw, randomPitch, groundSlope, height, landscapeLayers, radius, density, collisionWithWorld). Changes no document.',
+    input: z.object({
+      tool: FoliageTool.nullable().optional(),
+      active: z.array(z.string()).optional(),
+      current: z.string().nullable().optional(),
+      radius: Radius,
+      paintDensity: z.number().min(0).max(1).optional(),
+      eraseDensity: z.number().min(0).max(1).optional(),
+      filters: z
+        .object({ landscape: z.boolean(), staticMesh: z.boolean(), translucent: z.boolean() })
+        .partial()
+        .optional(),
+      single: SinglePlacement.optional(),
+      reapply: z.array(ReapplyFlag).optional(),
+    }),
+    risk: 'read',
+    run: ({ filters, ...input }) => {
+      useFoliageStore.setState(state => ({
+        ...defined(input),
+        ...(filters ? { filters: { ...state.filters, ...filters } } : {}),
+      }))
+      const { selection: _selection, ...state } = useFoliageStore.getState()
+      return state
+    },
+  }),
+  defineAction({
+    name: 'foliage.paint',
+    title: 'actions.foliage.paint',
+    description:
+      'Paints foliage along points, as a drag of the Paint tool: under each dab, every type fills up to its density × paintDensity, at random spots that pass its slope, height, landscape layer, radius and world collision rules, standing on the surfaces the filters allow. Painting over the same spot again adds nothing once it is full. pressure (0–1, a pen’s) scales what each dab adds. One undo step. Returns how many instances were added.',
+    input: z.object({
+      points: BrushPath,
+      types: Types,
+      radius: Radius,
+      paintDensity: z.number().min(0).max(1).optional(),
+      pressure: z.number().min(0).max(1).optional(),
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: input => brushStroke('paint', input),
+  }),
+  defineAction({
+    name: 'foliage.erase',
+    title: 'actions.foliage.erase',
+    description:
+      'Erases foliage along points (the Erase tool, or Shift with Paint): under each dab, every type is thinned down to its density × eraseDensity (0 removes them all). pressure (0–1, a pen’s) scales what each dab takes. One undo step. Returns how many were removed.',
+    input: z.object({
+      points: BrushPath,
+      types: Types,
+      radius: Radius,
+      eraseDensity: z.number().min(0).max(1).optional(),
+      pressure: z.number().min(0).max(1).optional(),
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: input => brushStroke('erase', input),
+  }),
+  defineAction({
+    name: 'foliage.reapply',
+    title: 'actions.foliage.reapply',
+    description:
+      'Reapplies a type’s current settings to the instances along points (the Reapply tool): flags pick what is drawn again (scale, zOffset, alignToNormal, randomYaw, randomPitch), which rules remove what no longer passes (groundSlope, height, landscapeLayers, radius, collisionWithWorld), and density adds or removes instances to match each type’s densityAdjustmentFactor (above 1 adds, below 1 thins; once per instance a stroke). One undo step.',
+    input: z.object({
+      points: BrushPath,
+      flags: z.array(ReapplyFlag).min(1),
+      types: Types,
+      radius: Radius,
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: input => brushStroke('reapply', input),
+  }),
+  defineAction({
+    name: 'foliage.placeSingle',
+    title: 'actions.foliage.placeSingle',
+    description:
+      'Places single instances at a point (the Single tool): one of each checked type, or with single: cycle the next one in turn, if the point passes its rules and radius. One undo step. Returns how many were placed.',
+    input: z.object({ at: Point, types: Types }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: async ({ at, types }) => {
+      const { groundNow, placeSingleAt } = await ops()
+      const ground = await groundNow()
+      return { placed: placeSingleAt(ground, at, `foliage:single:${newId('click')}`, { types }) }
+    },
+  }),
+  defineAction({
+    name: 'foliage.fill',
+    title: 'actions.foliage.fill',
+    description:
+      'Fills a whole terrain, or a box or plane actor, with foliage (the Fill tool, a paint bucket on an actor): on a terrain each type at its density × paintDensity over its area through its rules; on an actor (actorId) every face its slope range allows — a box’s six, a plane’s front — at density × paintDensity over the face’s area, standing along the face, the height, radius and world collision rules applied. A see-through actor is refused while the translucent filter is off. remove: true takes every instance on that terrain, or standing on that actor, away instead (Shift+click). One undo step.',
+    input: z
+      .object({
+        terrainId: z
+          .string()
+          .optional()
+          .describe('A terrain id (terrain.list); absent with no actorId, the first one'),
+        actorId: z.string().optional().describe('A box or plane actor id (level.list)'),
+        types: Types,
+        remove: z.boolean().optional(),
+      })
+      .refine(input => !(input.terrainId && input.actorId), {
+        message: 'Give terrainId or actorId, not both',
+      }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: async ({ terrainId, actorId, types, remove }) => {
+      const gesture = `foliage:fill:${newId('click')}`
+      const { fillActor, fillTerrain, groundNow, terrainArea } = await ops()
+      if (actorId) return fillActor(await groundNow(), actorId, gesture, { types, remove })
+      const area = terrainArea(requireLevel(), null, terrainId)
+      if (!area) throw new Error('No enabled terrain to fill; add one with terrain.create')
+      const ground = await groundNow()
+      return fillTerrain(ground, area, gesture, { types, remove })
+    },
+  }),
+  defineAction({
+    name: 'foliage.select',
+    title: 'actions.foliage.select',
+    description:
+      'Selects foliage instances of the checked types (or types): at (the nearest within reach metres of a point, as a click; add keeps the rest and toggles it), points (every instance under the brush along them, as Lasso; deselect takes them out), all, invalid (instances no surface holds any more: floating or buried after the ground changed), or none. Returns how many are selected.',
+    input: z.object({
+      mode: z.enum(['at', 'points', 'all', 'invalid', 'none']),
+      at: Point.optional(),
+      reach: z.number().positive().default(1),
+      add: z.boolean().default(false),
+      points: BrushPath.optional(),
+      deselect: z.boolean().default(false),
+      types: Types,
+      radius: Radius,
+    }),
+    risk: 'read',
+    unavailable: noLevel,
+    run: async ({ mode, at, reach, add, points, deselect, types, radius }) => {
+      const { groundNow, selectAt, selectWhich } = await ops()
+      if (mode === 'at') {
+        if (!at) throw new Error('mode at needs at: [x, z]')
+        selectAt(at, reach, add, types)
+      } else if (mode === 'points') {
+        if (!points) throw new Error('mode points needs points')
+        await brushStroke('lasso', { points, types, deselect, radius }, 'foliage:lasso')
+      } else selectWhich(mode, mode === 'invalid' ? await groundNow() : null, types)
+      return { selected: selectedCount(useFoliageStore.getState()) }
+    },
+  }),
+  defineAction({
+    name: 'foliage.removeSelected',
+    title: 'actions.foliage.removeSelected',
+    description:
+      'Deletes the selected foliage instances (the Delete tool, or the Delete key). One undo step.',
+    input: z.object({}),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: async () => ({
+      removed: (await ops()).removeSelected(`foliage:removeSelected:${newId('click')}`),
+    }),
+  }),
+  defineAction({
+    name: 'foliage.transformSelected',
+    title: 'actions.foliage.transformSelected',
+    description:
+      'Moves the selected instances by offset [x, y, z] metres, turns each about its own up by yaw degrees, scales each by scale, and with snapToGround drops each onto the surface under it, re-aligned to it (End in the viewport). One undo step. Returns how many moved.',
+    input: z.object({
+      offset: Vec3.optional(),
+      yaw: z.number().optional(),
+      scale: z.number().positive().optional(),
+      snapToGround: z.boolean().optional(),
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: async ({ offset, yaw, scale, snapToGround }) => {
+      const { groundNow, transformSelected } = await ops()
+      const ground = snapToGround ? await groundNow() : null
+      const moved = transformSelected(
+        {
+          ...(offset ? { offset: { x: offset[0], y: offset[1], z: offset[2] } } : {}),
+          ...(yaw ? { yaw } : {}),
+          ...(scale ? { scale } : {}),
+          snap: snapToGround,
+        },
+        ground,
+        `foliage:transform:${newId('click')}`,
+      )
+      return { moved }
+    },
+  }),
+  defineAction({
+    name: 'foliage.instances',
+    title: 'actions.foliage.instances',
+    description:
+      'Reads a foliage type’s instances: how many, and the first ones (position, rotation in degrees XYZ, scale, the volume tag that placed it or 0 when painted).',
+    input: z.object({ id: z.string(), limit: z.number().int().min(0).max(5000).default(50) }),
+    risk: 'read',
+    unavailable: noLevel,
+    run: ({ id, limit }) => {
+      const type = foliageTypeOf(requireLevel(), id)
+      const first: unknown[] = []
+      eachInstance(type.instances, instance => {
+        if (first.length >= limit) return
+        first.push({
+          position: [instance.x, instance.y, instance.z],
+          rotation: [instance.rx, instance.ry, instance.rz].map(angle => angle * TO_DEGREES),
+          scale: [instance.sx, instance.sy, instance.sz],
+          tag: instance.tag,
+        })
+      })
+      return { count: instanceCount(type.instances), instances: first }
+    },
+  }),
+  defineAction({
+    name: 'foliage.addGrass',
+    title: 'actions.foliage.addGrass',
+    description:
+      'Adds a grass type (models wired to a paint layer): wherever the terrains’ layer (channel r, g, b or a of their weights picture) is painted, its varieties grow again around the camera, never stored, so painting or sculpting changes them at once. mesh adds a first variety with the defaults (400 per 10 m × 10 m, shown to 100 m). Returns it.',
+    input: z.object({
+      layer: GroundMaterialChannel,
+      mesh: Mesh.optional(),
+      name: z.string().optional(),
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ layer, mesh, name }) => {
+      const grass = grassType({
+        id: newId('grass'),
+        layer,
+        ...(name ? { name } : {}),
+        varieties: mesh ? [grassVariety({ mesh })] : [],
+      })
+      editLevel(`foliage:grass:add:${grass.id}`, level => addGrassType(level, grass))
+      useFoliageStore.setState({ current: grass.id })
+      return grass
+    },
+  }),
+  defineAction({
+    name: 'foliage.updateGrass',
+    title: 'actions.foliage.updateGrass',
+    description:
+      'Changes a grass type: name, enabled, layer (r, g, b, a), enableDensityScaling (Scale with quality, on by default: drawn at 0, 40, 80 or 100 % as the engine’s View distance quality is smooth, balanced, fine, or max and cinematic, outside the Foliage mode and in the game), varieties (the whole list: mesh, density per 10 m × 10 m, useGrid, placementJitter 0–1, cullDistance {min, max} m (max 0 grows it up to 200 m), scaling, scaleX/Y/Z {min, max}, randomRotation, alignToSurface; missing fields take the defaults).',
+    input: z.object({
+      id: z.string(),
+      name: z.string().optional(),
+      enabled: z.boolean().optional(),
+      enableDensityScaling: z.boolean().optional(),
+      layer: GroundMaterialChannel.optional(),
+      varieties: z.array(GrassVariety.partial().extend({ mesh: Mesh })).optional(),
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ id, varieties, ...patch }) => {
+      const changed = {
+        ...defined(patch),
+        ...(varieties ? { varieties: varieties.map(variety => grassVariety(variety)) } : {}),
+      }
+      const next = editLevel(`foliage:grass:${id}:${Object.keys(changed).join(',')}`, level =>
+        patchGrassType(level, id, changed),
+      )
+      return grassTypeOf(next, id)
+    },
+  }),
+  defineAction({
+    name: 'foliage.removeGrass',
+    title: 'actions.foliage.removeGrass',
+    description: 'Removes a grass type: what it grew goes with it. Undoable.',
+    input: z.object({ id: z.string() }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ id }) => {
+      editLevel(`foliage:grass:remove:${id}`, level => removeGrassType(level, id))
+      useFoliageStore.setState(state => ({ current: state.current === id ? null : state.current }))
+      return { removed: id }
+    },
+  }),
+  defineAction({
+    name: 'foliage.stats',
+    title: 'actions.foliage.stats',
+    description:
+      'How the viewport draws the foliage now: placements built (each instance near enough is one placement of its model), how many are visible after the cull distances and the density scaling, the budget past which the farthest cells are not built, and densityScale, the share the types with enableDensityScaling are drawn at now (1 in the Foliage mode, which shows all while painting).',
+    input: z.object({}),
+    risk: 'read',
+    unavailable: noLevel,
+    run: () => {
+      const stats = requireFoliageView().stats()
+      const level = requireLevel()
+      const instances = foliageOf(level).types.reduce(
+        (sum, type) => sum + instanceCount(type.instances),
+        0,
+      )
+      return { instances, ...stats }
+    },
+  }),
+  defineAction({
+    name: 'foliage.frame',
+    title: 'actions.foliage.frame',
+    description:
+      'Points the editor camera at the selected foliage instances (F in the Foliage mode), keeping its heading. Fails when no instance is selected.',
+    input: z.object({}),
+    risk: 'read',
+    unavailable: noLevel,
+    run: () => {
+      if (!requireFoliageView().frameSelection()) throw new Error('No foliage instance is selected')
+      return { framed: true }
+    },
+  }),
+  defineAction({
+    name: 'foliage.addVolume',
+    title: 'actions.foliage.addVolume',
+    description:
+      'Adds a Procedural Foliage Volume: a box on the ground (origin = min corner, size in metres) that grows the listed foliage types by an ecosystem simulation (each type’s procedural settings) when foliage.resimulate runs. Defaults: seed 42, 100 × 100 m centred on the origin, landscapes and meshes allowed.',
+    input: z.object({
+      name: z.string().optional(),
+      origin: XZ.optional(),
+      size: Size.optional(),
+      seed: z.number().int().optional(),
+      types: z.array(z.string()).optional(),
+      surfaces: ProceduralSurfaces.partial().optional(),
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ surfaces, ...input }) => {
+      const level = requireLevel()
+      for (const id of input.types ?? []) foliageTypeOf(level, id)
+      const volume = foliageVolume({
+        id: newId('volume'),
+        tag: nextVolumeTag(level),
+        ...input,
+        ...(surfaces ? { surfaces: { ...DEFAULT_SURFACES, ...surfaces } } : {}),
+      })
+      editLevel(`foliage:volume:add:${volume.id}`, current => addFoliageVolume(current, volume))
+      return volume
+    },
+  }),
+  defineAction({
+    name: 'foliage.updateVolume',
+    title: 'actions.foliage.updateVolume',
+    description:
+      'Changes a procedural foliage volume: name, origin, size, seed, types (the foliage type ids it grows), surfaces, tileSize (kept in the file and changes nothing: the whole volume simulates as one tile). What it grew stays until foliage.resimulate.',
+    input: z.object({
+      id: z.string(),
+      name: z.string().optional(),
+      origin: XZ.optional(),
+      size: Size.optional(),
+      seed: z.number().int().optional(),
+      tileSize: z.number().positive().optional(),
+      types: z.array(z.string()).optional(),
+      surfaces: ProceduralSurfaces.partial().optional(),
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ id, surfaces, ...patch }) => {
+      const level = requireLevel()
+      const held = foliageVolumeOf(level, id)
+      for (const typeId of patch.types ?? []) foliageTypeOf(level, typeId)
+      const changed = {
+        ...defined(patch),
+        ...(surfaces ? { surfaces: { ...held.surfaces, ...surfaces } } : {}),
+      }
+      const next = editLevel(`foliage:volume:${id}:${Object.keys(changed).join(',')}`, current =>
+        patchFoliageVolume(current, id, changed),
+      )
+      return foliageVolumeOf(next, id)
+    },
+  }),
+  defineAction({
+    name: 'foliage.resimulate',
+    title: 'actions.foliage.resimulate',
+    description:
+      'Runs a procedural foliage volume’s simulation (its Resimulate button): what it grew before is replaced, the painted instances are left alone. One undo step. Returns the instances placed per type.',
+    input: z.object({ id: z.string() }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: async ({ id }) => {
+      const { groundNow, resimulate } = await ops()
+      return {
+        placed: resimulate(await groundNow(), id, `foliage:resimulate:${id}:${newId('run')}`),
+      }
+    },
+  }),
+  defineAction({
+    name: 'foliage.removeVolume',
+    title: 'actions.foliage.removeVolume',
+    description:
+      'Removes a procedural foliage volume and the instances it grew (keepInstances: true leaves them as painted ones); a blocking volume that named it blocks every volume from then on. One undo step.',
+    input: z.object({ id: z.string(), keepInstances: z.boolean().default(false) }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: async ({ id, keepInstances }) => {
+      const gesture = `foliage:volume:remove:${id}`
+      const removed = keepInstances ? 0 : (await ops()).clearVolume(id, gesture)
+      editLevel(gesture, level => removeFoliageVolume(level, id))
+      return { removed: id, instancesRemoved: removed }
+    },
+  }),
+  defineAction({
+    name: 'foliage.addBlockingVolume',
+    title: 'actions.foliage.addBlockingVolume',
+    description:
+      'Adds a Procedural Foliage Blocking Volume: a box on the ground (origin = min corner, size in metres; default 10 × 10 m centred on the origin) where a procedural volume grows nothing at its next foliage.resimulate. volume names the one procedural volume it blocks (null, the default, blocks every one). densityFalloff {useCurve, curve}: with the curve on, a plant inside is kept with the chance the curve gives at its distance from the box’s centre over its largest half-extent (keys {t, value}, linear; the default (0, 1)–(1, 0) keeps the middle and clears the edge). Returns it.',
+    input: z.object({
+      name: z.string().optional(),
+      origin: XZ.optional(),
+      size: Size.optional(),
+      volume: z.string().nullable().optional(),
+      densityFalloff: DensityFalloff.optional(),
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: input => {
+      const level = requireLevel()
+      if (input.volume) foliageVolumeOf(level, input.volume)
+      const blocking = foliageBlockingVolume({ id: newId('blocking'), ...input })
+      editLevel(`foliage:blocking:add:${blocking.id}`, current =>
+        addFoliageBlocking(current, blocking),
+      )
+      useFoliageStore.setState({ current: blocking.id })
+      return blocking
+    },
+  }),
+  defineAction({
+    name: 'foliage.updateBlockingVolume',
+    title: 'actions.foliage.updateBlockingVolume',
+    description:
+      'Changes a procedural foliage blocking volume: name, origin, size, volume (the procedural volume it blocks, null for every one), densityFalloff {useCurve, curve} (merged). The forest changes at the next foliage.resimulate.',
+    input: z.object({
+      id: z.string(),
+      name: z.string().optional(),
+      origin: XZ.optional(),
+      size: Size.optional(),
+      volume: z.string().nullable().optional(),
+      densityFalloff: DensityFalloff.partial().optional(),
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ id, densityFalloff, ...patch }) => {
+      const level = requireLevel()
+      const held = foliageBlockingOf(level, id)
+      if (patch.volume) foliageVolumeOf(level, patch.volume)
+      const changed = {
+        ...defined(patch),
+        ...(densityFalloff
+          ? { densityFalloff: { ...held.densityFalloff, ...densityFalloff } }
+          : {}),
+      }
+      const next = editLevel(`foliage:blocking:${id}:${Object.keys(changed).join(',')}`, current =>
+        patchFoliageBlocking(current, id, changed),
+      )
+      return foliageBlockingOf(next, id)
+    },
+  }),
+  defineAction({
+    name: 'foliage.removeBlockingVolume',
+    title: 'actions.foliage.removeBlockingVolume',
+    description:
+      'Removes a procedural foliage blocking volume; the procedural volumes grow there again at their next foliage.resimulate. Undoable.',
+    input: z.object({ id: z.string() }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: ({ id }) => {
+      editLevel(`foliage:blocking:remove:${id}`, level => removeFoliageBlocking(level, id))
+      useFoliageStore.setState(state => ({ current: state.current === id ? null : state.current }))
+      return { removed: id }
+    },
+  }),
+]

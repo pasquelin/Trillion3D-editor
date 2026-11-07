@@ -1,0 +1,358 @@
+// @vitest-environment jsdom
+import '@/testing/setup-fixtures'
+import { cleanup, render, screen } from '@/testing/library-fixtures'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { clipRef, keyRef } from '@/engines/timeline/sequenceBandRows'
+import { useViewportClips } from '@/features/animation/viewportClips'
+import { DetailsPanel } from '@/features/gui/GuiPanels'
+import { documentId, useFrontDocument } from '@/features/shell/documents'
+import { createActor, emptyLevel, meshActor } from '@/model/factory'
+import {
+  emptySequence,
+  type SequenceAnimLane,
+  type SequenceAnimSection,
+  type SequenceKey,
+  type SequenceTrack,
+} from '@/model/sequence'
+import { newKey } from '@/runtime/sequenceCurve'
+import { openLevel, selectActors } from '@/stores/level'
+import { useProjectStore } from '@/stores/project'
+import { patchSequencerView } from '@/stores/sequencer'
+import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { sequenceDocuments } from '../sequenceDocuments'
+
+const PATH = 'Sequences/Intro.otio'
+const crate = { ...meshActor('box', 'Crate'), id: 'crate' }
+
+/** A section of the panel, by the title it wears. */
+const section = (title: string) => screen.queryByRole('button', { name: title })
+
+/** A row's control, by its settings-search id. */
+const control = (scId: string) => document.querySelector(`[data-sc="field:${scId}"]`)
+const greyed = (scId: string) => control(scId)?.getAttribute('aria-disabled') === 'true'
+/** What a greyed control tips: the reason first, then what it does. Its spaces, plain. */
+const tipOf = (scId: string) =>
+  (control(scId)?.getAttribute('data-tooltip-content') ?? '').replace(/ /g, ' ')
+
+beforeAll(() => serveEngineSchema())
+
+beforeEach(() => {
+  useProjectStore.setState({ fs: memoryFileSystem() })
+  const level = { ...emptyLevel('Main'), actors: [crate] }
+  openLevel('Scenes/Main.scene.json', level)
+  selectActors([])
+  sequenceDocuments.hold(PATH, {
+    ...emptySequence('custom', level.id),
+    cuts: [{ id: 'cut', cameraId: 'crate', start: 0, duration: 1_000_000 }],
+  })
+  patchSequencerView(PATH, { selected: [] })
+  useFrontDocument.setState({ id: documentId('levelSequence', PATH) })
+})
+
+afterEach(() => {
+  cleanup()
+  sequenceDocuments.forget(PATH)
+  useFrontDocument.setState({ id: null })
+})
+
+describe('Details with a sequence in front', () => {
+  it('shows the sequence’s settings when no actor is selected', () => {
+    render(<DetailsPanel />)
+
+    expect(section('Lecture')).not.toBeNull()
+    // The sequence stands in front: the scene's own settings wait behind it.
+    expect(screen.queryByText('Gravité (m/s²)')).toBeNull()
+  })
+
+  // The scene's panels stay offered, and Auto Key keys what Details edits: neither is given up.
+  it('keeps the selected actor’s properties under the sequence’s settings', () => {
+    selectActors(['crate'])
+    render(<DetailsPanel />)
+
+    const playback = section('Lecture')
+    const transform = section('Transformation')
+    expect(playback).not.toBeNull()
+    expect(transform).not.toBeNull()
+    if (!playback || !transform) return
+    expect(playback.compareDocumentPosition(transform)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it('adds what the band has picked', () => {
+    selectActors(['crate'])
+    patchSequencerView(PATH, { selected: [clipRef('cut', 'cut')] })
+    render(<DetailsPanel />)
+
+    expect(section('Plan')).not.toBeNull()
+    expect(section('Transformation')).not.toBeNull()
+  })
+})
+
+describe('what the panel shows of a sequence', () => {
+  const SECOND = 1_000_000
+  const lamp = { id: 'lamp', actorId: 'crate', name: 'Crate' }
+  const label = (text: string) => screen.queryByText(text)
+
+  /** The sequence with one track, its keys at each second, the key at `at` picked. */
+  const withTrack = (track: SequenceTrack, at: number) => {
+    sequenceDocuments.hold(PATH, {
+      ...emptySequence('custom', 'scene'),
+      bindings: [{ ...lamp, tracks: [track] }],
+    })
+    patchSequencerView(PATH, { selected: [keyRef(track.id, at * SECOND)] })
+    render(<DetailsPanel />)
+  }
+  const intensity = (...keys: SequenceKey[]): SequenceTrack => ({
+    id: 'track',
+    property: 'lightIntensity',
+    channels: [{ keys }],
+  })
+
+  // What the band has just picked is what the reader came for.
+  it('puts what the band has picked above the playback', () => {
+    patchSequencerView(PATH, { selected: [clipRef('cut', 'cut')] })
+    render(<DetailsPanel />)
+
+    const cut = section('Plan')
+    const playback = section('Lecture')
+    expect(cut).not.toBeNull()
+    expect(playback).not.toBeNull()
+    if (!cut || !playback) return
+    expect(cut.compareDocumentPosition(playback)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it('greys a shot’s camera while there is none to choose, and says what to do', () => {
+    patchSequencerView(PATH, { selected: [clipRef('cut', 'cut')] })
+    render(<DetailsPanel />)
+
+    expect(greyed('sequencer.camera')).toBe(true)
+    expect(tipOf('sequencer.camera')).toContain('caméra')
+  })
+
+  it('frees it once the sequence carries a camera', () => {
+    sequenceDocuments.hold(PATH, {
+      ...emptySequence('custom', 'scene'),
+      cuts: [{ id: 'cut', cameraId: 'crate', start: 0, duration: SECOND }],
+      bindings: [{ ...lamp, tracks: [], spawn: createActor('camera') }],
+    })
+    patchSequencerView(PATH, { selected: [clipRef('cut', 'cut')] })
+    render(<DetailsPanel />)
+
+    expect(greyed('sequencer.camera')).toBe(false)
+  })
+
+  // A sequence plays on start in its own scene alone: it has none to play in yet.
+  it('greys play on start before the sequence has a scene, and says how to give it one', () => {
+    sequenceDocuments.hold(PATH, emptySequence('custom', null))
+    render(<DetailsPanel />)
+
+    expect(greyed('sequencer.playOnStart')).toBe(true)
+    expect(tipOf('sequencer.playOnStart')).toContain('Animer la scène ouverte')
+  })
+
+  it('frees it once the sequence has one', () => {
+    sequenceDocuments.hold(PATH, emptySequence('custom', 'another scene'))
+    render(<DetailsPanel />)
+
+    expect(greyed('sequencer.playOnStart')).toBe(false)
+  })
+
+  it('reads a visibility key as a box to tick', () => {
+    withTrack(
+      {
+        id: 'track',
+        property: 'visible',
+        channels: [{ keys: [newKey(0, 1, 'constant'), newKey(SECOND, 0, 'constant')] }],
+      },
+      0,
+    )
+
+    expect(screen.getByRole('checkbox', { checked: true })).toBeTruthy()
+    expect(screen.queryByRole('spinbutton', { name: 'Visible' })).toBeNull()
+  })
+
+  it('moves a colour channel along its rail, from 0 to 1', () => {
+    withTrack(
+      {
+        id: 'track',
+        property: 'lightColor',
+        channels: [0.5, 0.5, 0.5].map(value => ({
+          keys: [newKey(0, value, 'cubic')],
+        })),
+      },
+      0,
+    )
+
+    const sliders = screen.getAllByRole('slider')
+    expect(sliders).toHaveLength(3)
+    expect(sliders[0]?.getAttribute('max')).toBe('1')
+  })
+
+  it('greys the transition of the last key: it waits for a key after it', () => {
+    withTrack(intensity(newKey(0, 0, 'cubic'), newKey(SECOND, 1, 'cubic')), 1)
+
+    expect(greyed('sequencer.interpolation')).toBe(true)
+    expect(tipOf('sequencer.interpolation')).toContain('après celle-ci')
+    expect(greyed('sequencer.tangents')).toBe(false)
+  })
+
+  it('frees the transition on a key another follows', () => {
+    withTrack(intensity(newKey(0, 0, 'cubic'), newKey(SECOND, 1, 'cubic')), 0)
+
+    expect(greyed('sequencer.interpolation')).toBe(false)
+  })
+
+  it('greys the slope mode of a lone key', () => {
+    withTrack(intensity(newKey(0, 0, 'cubic')), 0)
+
+    expect(greyed('sequencer.interpolation')).toBe(true)
+    expect(greyed('sequencer.tangents')).toBe(true)
+  })
+
+  it('greys the slope mode of a straight key, until its transition is a curve', () => {
+    withTrack(intensity(newKey(0, 0, 'linear'), newKey(SECOND, 1, 'cubic')), 0)
+
+    expect(greyed('sequencer.tangents')).toBe(true)
+    expect(tipOf('sequencer.tangents')).toContain('« Transition » sur « Courbe »')
+  })
+
+  // The editor works an auto key's slope out: it is shown, and waits for the mode to change.
+  it('greys the slope of an auto key, and says which mode frees it', () => {
+    withTrack(intensity(newKey(0, 0, 'cubic'), newKey(SECOND, 1, 'cubic')), 0)
+
+    expect(greyed('sequencer.arrive')).toBe(true)
+    expect(tipOf('sequencer.arrive')).toContain('« Mode de pente » sur « Auto »')
+  })
+
+  // A manual key has one slope, whichever side it is read from (`editKeys`).
+  it('shows a manual key one slope', () => {
+    const manual: SequenceKey = { ...newKey(SECOND, 1, 'cubic'), tangentMode: 'user' }
+    withTrack(intensity(newKey(0, 0, 'cubic'), manual, newKey(2 * SECOND, 0, 'cubic')), 1)
+
+    expect(greyed('sequencer.arrive')).toBe(false)
+    expect(label('Pente (/s)')).not.toBeNull()
+    expect(label('Pente avant (/s)')).toBeNull()
+    expect(label('Pente après (/s)')).toBeNull()
+  })
+
+  it('shows a two-slope key both sides, the one with no key beyond greyed', () => {
+    const broken: SequenceKey = { ...newKey(SECOND, 1, 'cubic'), tangentMode: 'break' }
+    withTrack(intensity(newKey(0, 0, 'cubic'), broken), 1)
+
+    expect(greyed('sequencer.arrive')).toBe(false)
+    expect(greyed('sequencer.leave')).toBe(true)
+    expect(tipOf('sequencer.leave')).toContain('après celle-ci')
+  })
+
+  it('keeps the rows free for several keys picked: a change goes to all of them', () => {
+    const track = intensity(newKey(0, 0, 'cubic'), newKey(SECOND, 1, 'cubic'))
+    sequenceDocuments.hold(PATH, {
+      ...emptySequence('custom', 'scene'),
+      bindings: [{ ...lamp, tracks: [track] }],
+    })
+    patchSequencerView(PATH, {
+      selected: [keyRef(track.id, SECOND), keyRef(track.id, 0)],
+    })
+    render(<DetailsPanel />)
+
+    expect(greyed('sequencer.interpolation')).toBe(false)
+  })
+
+  describe('an animation block', () => {
+    const block = (id: string, from: number, to: number): SequenceAnimSection => ({
+      id,
+      clip: 'Walk',
+      start: from * SECOND,
+      duration: (to - from) * SECOND,
+      offset: 0,
+      playRate: 1,
+      loop: false,
+      fadeIn: 0,
+      fadeOut: 0,
+    })
+    const pick = (id: string, ...lanes: SequenceAnimLane[]) => {
+      sequenceDocuments.hold(PATH, {
+        ...emptySequence('custom', 'scene'),
+        bindings: [{ ...lamp, tracks: [], animation: { id: 'anim', lanes } }],
+      })
+      patchSequencerView(PATH, { selected: [clipRef('anim', id)] })
+      render(<DetailsPanel />)
+    }
+
+    // Nothing to cross: the lane fills what the fade gives up with the block itself.
+    it('greys the fade towards a block laid end to end, and says how to free it', () => {
+      pick('one', { id: 'lane', sections: [block('one', 0, 2), block('other', 2, 4)] })
+
+      expect(greyed('sequencer.animFadeIn')).toBe(false)
+      expect(greyed('sequencer.animFadeOut')).toBe(true)
+      expect(tipOf('sequencer.animFadeOut')).toContain('chevaucher')
+    })
+
+    // Past its clip's end a block plays it again or holds its last pose (`sectionClipTime`).
+    it('greys the loop of a block that ends inside its clip, and says how to free it', () => {
+      useViewportClips.setState({ byActor: { crate: [{ name: 'Walk', duration: 10 }] } })
+      pick('one', { id: 'lane', sections: [block('one', 0, 2)] })
+
+      expect(greyed('sequencer.animLoop')).toBe(true)
+      expect(tipOf('sequencer.animLoop')).toContain('Durée')
+    })
+
+    it('frees the loop of a block that reaches the end of its clip', () => {
+      useViewportClips.setState({ byActor: { crate: [{ name: 'Walk', duration: 1 }] } })
+      pick('one', { id: 'lane', sections: [block('one', 0, 2)] })
+
+      expect(greyed('sequencer.animLoop')).toBe(false)
+    })
+
+    // A motion file's length is not known here: nothing proves the box does nothing.
+    it('leaves the loop free while the clip’s length is not known', () => {
+      useViewportClips.setState({ byActor: {} })
+      pick('one', { id: 'lane', sections: [block('one', 0, 2)] })
+
+      expect(greyed('sequencer.animLoop')).toBe(false)
+    })
+
+    it('greys the sub-track while the track has one, and says where to add another', () => {
+      pick('one', { id: 'lane', sections: [block('one', 0, 2)] })
+
+      expect(greyed('sequencer.animLane')).toBe(true)
+      expect(tipOf('sequencer.animLane')).toContain('sous-piste')
+    })
+
+    it('frees it once the track has two', () => {
+      pick(
+        'one',
+        { id: 'lane', sections: [block('one', 0, 2)] },
+        { id: 'beside', sections: [block('two', 0, 2)] },
+      )
+
+      expect(greyed('sequencer.animLane')).toBe(false)
+    })
+  })
+
+  // A held track jumps from key to key whatever is asked: neither row means anything there.
+  it('leaves the transition out of a held track', () => {
+    withTrack(
+      {
+        id: 'track',
+        property: 'visible',
+        channels: [{ keys: [newKey(0, 1, 'constant'), newKey(SECOND, 0, 'constant')] }],
+      },
+      0,
+    )
+
+    expect(control('sequencer.interpolation')).toBeNull()
+    expect(control('sequencer.tangents')).toBeNull()
+  })
+})
+
+describe('Details with the scene in front', () => {
+  it('shows the actor alone: the sequence’s settings go with its tab', () => {
+    selectActors(['crate'])
+    useFrontDocument.setState({ id: 'level' })
+    render(<DetailsPanel />)
+
+    expect(section('Lecture')).toBeNull()
+    expect(section('Transformation')).not.toBeNull()
+  })
+})

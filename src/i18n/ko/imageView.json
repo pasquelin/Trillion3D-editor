@@ -1,0 +1,10 @@
+{
+  "imageView": {
+    "zoom": "{{value}} — 실제 크기",
+    "zoomIn": "확대",
+    "zoomOut": "축소",
+    "fit": "맞춤",
+    "fitHint": "이미지를 창에 맞춥니다",
+    "actualHint": "실제 크기 — 이미지 픽셀 하나가 화면 픽셀 하나"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "activity": {
+    "all": "Semua",
+    "allHint": "Menghapus filter ini: log kembali menampilkan semuanya",
+    "clearFilters": "Tampilkan semua",
+    "dismiss": "Sembunyikan",
+    "failures_one": "{{count, number}} kegagalan",
+    "failures_many": "{{count, number}} kegagalan",
+    "failures_other": "{{count, number}} kegagalan",
+    "filterHint": "Hanya menampilkan entri jenis ini — beberapa dapat dicentang sekaligus",
+    "filters": {
+      "levels": "Tingkat",
+      "topics": "Topik",
+      "summary": "{{facet}}: {{choice}}",
+      "hint": "Memilih nilai yang dipertahankan — tanpa satu pun dicentang, semuanya dipertahankan"
+    },
+    "notPlacedFiles_one": "«{{names}}» tidak ditempatkan: permukaan ini tidak menerima jenis berkas itu",
+    "notPlacedFiles_many": "«{{names}}» tidak ditempatkan: permukaan ini tidak menerima jenis berkas itu",
+    "notPlacedFiles_other": "«{{names}}» tidak ditempatkan: permukaan ini tidak menerima jenis berkas itu",
+    "levels": {
+      "info": "Informasi",
+      "warn": "Peringatan",
+      "error": "Kegagalan"
+    },
+    "noMatch": "Tidak ada yang cocok dengan filter ini.",
+    "none": "Tidak ada yang perlu dilaporkan.",
+    "open": "Tampilkan log aktivitas",
+    "openHint": "Membuka log aktivitas — dan menandai semua isinya sebagai sudah dibaca",
+    "topics": {
+      "generation": "Pembuatan",
+      "import": "Impor",
+      "library": "Pustaka",
+      "document": "Dokumen",
+      "project": "Proyek",
+      "shell": "Antarmuka",
+      "assistant": "Asisten",
+      "game": "Game"
+    },
+    "searchHint": "Hanya menampilkan baris yang berisi teks ini",
+    "clear": "Bersihkan log",
+    "clearHint": "Menghapus semua baris dari Output Log; filter tetap berlaku",
+    "openPanel": "Buka Output Log",
+    "openPanelHint": "Menampilkan log di panelnya, tempat setiap baris dapat dibaca utuh dan dicari",
+    "dismissHint": "Menghapus pemberitahuan ini; baris tetap ada di Output Log",
+    "generated_one": "{{count, number}} aset dibuat",
+    "generated_many": "{{count, number}} aset dibuat",
+    "generated_other": "{{count, number}} aset dibuat",
+    "jobCancelled": "Pembuatan “{{name}}” dibatalkan",
+    "jobFailed": "Pembuatan “{{name}}” gagal",
+    "jobWaitsForProject": "“{{label}}” telah selesai. Hasilnya menunggu di proyek {{project}}: buka kembali dalam tujuh hari untuk mengambilnya."
+  }
+}

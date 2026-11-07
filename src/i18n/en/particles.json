@@ -1,0 +1,271 @@
+{
+  "particles": {
+    "document": {
+      "hint": "A particle system: emitters, each a stack of modules, and the parameters the game sets. A Particle Effect actor plays it.",
+      "views": "Particle system views",
+      "view": {
+        "system": "System",
+        "json": "JSON"
+      },
+      "viewHint": {
+        "system": "The live preview, the emitters, the user parameters and the picked emitter’s stack",
+        "json": "The file as it is written, to edit as text"
+      },
+      "loading": "Reading the particle system…",
+      "loadFailed": "This particle system could not be read.",
+      "invalid": "This text is not a valid particle system: it is not taken yet.",
+      "writeFailed": "The particle system could not be saved.",
+      "jsonLabel": "Particle system text"
+    },
+    "preview": {
+      "label": "Particle system preview",
+      "tools": "Preview tools",
+      "restart": "Restart",
+      "restartHint": "Clears the particles and starts every loop from its beginning, as on the first play",
+      "activate": "Activate",
+      "activateHint": "Sets the emitters spawning particles again",
+      "deactivate": "Deactivate",
+      "deactivateHint": "Stops spawning; the particles already born finish their lives",
+      "burst": "Burst",
+      "burstHint": "Spawns 50 particles at once in every emitter, on top of its rate",
+      "readout": "≈ {{alive}} particles · {{pools}} pools",
+      "starting": "Starting the preview…",
+      "unsupported": "This browser has no WebGPU: the preview cannot start.",
+      "failed": "The preview could not start (the Output Log says why)."
+    },
+    "timeline": {
+      "label": "Emitter loops",
+      "loop": "Loop {{loop}}",
+      "done": "Done",
+      "burst": "Burst of {{amount}} at {{time}} s"
+    },
+    "emitters": {
+      "title": "Emitters",
+      "description": "Each emitter spawns its own particles; pick one to set it below.",
+      "add": "Add an emitter",
+      "addHint": "Adds a plain emitter, ready to play: a rate, an upward cone, a fade and disc rendering",
+      "duplicate": "Duplicate the emitter",
+      "duplicateHint": "Adds a copy of the picked emitter, right after it",
+      "remove": "Remove the emitter",
+      "removeHint": "Removes the picked emitter and all its modules from the system",
+      "toggle": "Turn {{name}} on or off",
+      "toggleHint": "An emitter turned off spawns nothing and costs nothing, keeping its settings",
+      "empty": "No emitter: add one with the + button."
+    },
+    "emitter": {
+      "title": "Picked emitter",
+      "description": "Its name, and the switch that cuts it without losing its settings.",
+      "name": "Name",
+      "nameHint": "The name shown in the list, which scripts also pass to burst to aim at this emitter.",
+      "enabled": "Enabled",
+      "enabledHint": "Off, the emitter spawns nothing and costs nothing: its settings hide, without being lost.",
+      "advanced": "Advanced settings",
+      "advancedHint": "Rarely touched: how many particles are kept, the effect’s randomness and when it is drawn.",
+      "determinism": "Same each play",
+      "determinismHint": "On, the effect replays identically every time and from one actor to the next (determinism). Off, each play draws its own: two fires side by side stop looking alike.",
+      "seed": "Seed",
+      "seedHint": "The number the random draws start from: change it for another effect with the same settings. Without same each play, it only picks the points of the spawn area.",
+      "capacity": "Max particles",
+      "capacityHint": "The most particles the emitter keeps alive (capacity): past it the oldest are replaced. Automatic: {{capacity}}, from the rate, the lifetime and the bursts."
+    },
+    "parameters": {
+      "title": "User parameters",
+      "description": "Values the game changes without touching the system: per actor in Details, by script with setParameter. A module setting reads them once linked.",
+      "add": "Add a parameter",
+      "addHint": "Adds a user parameter; then link it to a module setting with the link button on its row",
+      "types": {
+        "float": "Number",
+        "vector": "Vector",
+        "color": "Colour"
+      },
+      "typeHints": {
+        "float": "A number: a rate, a radius, a lifetime, a speed…",
+        "vector": "Three numbers: a cone direction, a force. Three-axis rows have no link button yet: this link is set through an agent action",
+        "color": "A colour: the particles’ at birth or at death"
+      },
+      "stems": {
+        "float": "Number",
+        "vector": "Vector",
+        "color": "Color"
+      },
+      "name": "Name",
+      "nameHint": "The name scripts pass to setParameter and links show: letters, digits and _, no space. Taken on Enter or when the field is left.",
+      "value": "Value",
+      "valueHint": "The value while neither the actor nor a script gives another.",
+      "remove": "Remove the parameter",
+      "removeHint": "Removes the parameter; the settings that read it take their own value back",
+      "empty": "No user parameter."
+    },
+    "stages": {
+      "emitterUpdate": "Emission",
+      "particleSpawn": "Particle spawn",
+      "particleUpdate": "Particle life",
+      "render": "Render"
+    },
+    "stageHints": {
+      "emitterUpdate": "When particles are born: the emitter’s loop, its rate, its bursts.",
+      "particleSpawn": "What each particle is born with: lifetime, size, colour, place, launch.",
+      "particleUpdate": "What acts on a particle while it lives: the forces, its colour fading.",
+      "render": "How the particles are drawn on screen."
+    },
+    "modules": {
+      "emitterState": "Emitter loop",
+      "spawnRate": "Spawn rate",
+      "spawnBurst": "Burst",
+      "initializeParticle": "Particle settings",
+      "shapeLocation": "Spawn area",
+      "addVelocityInCone": "Cone launch",
+      "gravityForce": "Gravity",
+      "accelerationForce": "Wind or push",
+      "colorOverLife": "Colour fade",
+      "spriteRenderer": "Disc rendering"
+    },
+    "moduleHints": {
+      "emitterState": "The emitter’s rhythm (Emitter State): it loops forever, a number of times or once. The loop frames the spawn rate and the bursts.",
+      "spawnRate": "Spawns particles continuously during each loop: smoke, flame, rain.",
+      "spawnBurst": "Spawns a batch of particles at once, at a moment of each loop (Spawn Burst): explosion, flash, shot.",
+      "initializeParticle": "What each particle is born with (Initialize Particle): its lifetime, size, colour and opacity.",
+      "shapeLocation": "Spreads the births over a box or a sphere (Shape Location) instead of one point. The engine spawns a pool at one place only, so the emitter is shared between points drawn in the shape.",
+      "addVelocityInCone": "Gives each particle its launch, in a direction drawn in a cone (Add Velocity in Cone). Without this module, they are born still.",
+      "gravityForce": "Pulls every particle in a constant direction, downward at first (Gravity Force). Several forces add up.",
+      "accelerationForce": "Pushes every particle in a constant direction (Acceleration Force): a wind, a rising flame. Several forces add up.",
+      "colorOverLife": "Takes colour and opacity from those at birth to those at death, in a straight line (Color over Life). Without it, they do not change.",
+      "spriteRenderer": "Draws each particle as a disc facing the camera, softened at its edges (Sprite Renderer): the engine has no texture yet."
+    },
+    "module": {
+      "add": "Add a module",
+      "addHint": "Adds to this stage a module the engine can play",
+      "remove": "Remove the module",
+      "removeHint": "Removes this module from the emitter’s stack",
+      "enabled": "Enabled",
+      "enabledHint": "Off, the module no longer plays: its settings hide, without being lost."
+    },
+    "fields": {
+      "loop": "Repeat",
+      "loopCount": "Loop count",
+      "loopDuration": "Duration (s)",
+      "loopDelay": "Delay (s)",
+      "rate": "Particles/s",
+      "curve": "Varying rate",
+      "curvePoints": "Rate curve",
+      "time": "Time (s)",
+      "count": "Particles",
+      "lifetime": "Lifetime (s)",
+      "lifetimeMin": "Min life (s)",
+      "lifetimeMax": "Max life (s)",
+      "size": "Radius (m)",
+      "color": "Colour",
+      "opacity": "Opacity",
+      "intensity": "Intensity",
+      "shape": "Shape",
+      "boxSize": "Size (m)",
+      "sphereRadius": "Radius (m)",
+      "points": "Points",
+      "direction": "Direction",
+      "angle": "Opening (°)",
+      "speed": "Speed (m/s)",
+      "speedMin": "Min speed (m/s)",
+      "speedMax": "Max speed (m/s)",
+      "gravity": "Force (m/s²)",
+      "acceleration": "Force (m/s²)",
+      "gradient": "Gradient",
+      "endColor": "End colour",
+      "endOpacity": "End opacity",
+      "blend": "Blend",
+      "softness": "Softness (m)",
+      "pass": "Render pass"
+    },
+    "fieldHints": {
+      "loop": "What the emitter does at the end of a loop.",
+      "loopCount": "The loops played before the emitter stops.",
+      "loopDuration": "The length of one loop: the rate spawns during it, its curve stretches over it and the bursts are placed in it.",
+      "loopDelay": "The wait spawning nothing before each loop, the first included: to space out jets or delay an effect.",
+      "rate": "The particles born each second during the loop; 0.5 is one every two seconds. At 0, nothing is born and the curve greys out.",
+      "curve": "Varies the rate over the loop: a pulse, a gust, a slow start. Off, it stays constant.",
+      "curvePoints": "The rate is multiplied by the curve, from the start of the loop to its end: the line at 1 leaves it as it is. Drag a point to move it, double-click the line to add one, a point to remove it.",
+      "time": "When the burst goes off, counted from the start of the loop. Placed past the end of the loop, it never goes off.",
+      "count": "The particles born at once. At 0, the burst does nothing and its time greys out.",
+      "lifetime": "The seconds a particle lives, drawn at random for each one between two values.",
+      "lifetimeMin": "The seconds the shortest-lived particle lives; each one draws its life between min and max. A gap makes the effect less mechanical.",
+      "lifetimeMax": "The seconds the longest-lived particle lives. More life means more particles on screen for the same rate.",
+      "size": "The radius of each particle, which does not change during its life. The actor’s scale multiplies it.",
+      "color": "The colour at birth. A red, green or blue at 0 stays there for life: over black, the end colour can do nothing and greys out.",
+      "opacity": "From 0, invisible, to 1, solid; in Additive, it doses the light added. At 0, nothing can make it appear and what draws it greys out.",
+      "intensity": "Multiplies the colour for the whole life: past 1 the particle glows and bloom makes it shine. Allow 5 to 14 for fire or sparks. At 0, the particle is black and its colour greys out.",
+      "shape": "The volume the spawn points are drawn in.",
+      "boxSize": "The box’s dimensions, in the actor’s axes. At 0 on an axis, it flattens into a plane: rain, a sheet.",
+      "sphereRadius": "The radius of the ball the spawn points are drawn in.",
+      "points": "The places the particles are born from, drawn from the seed: the more, the fuller the shape. Each one is an engine pool, about 0.08 ms of GPU past a dozen.",
+      "direction": "The cone’s axis in the actor’s axes: turning the actor turns the jet. At 0, 0, 0, it means up.",
+      "angle": "The cone’s half angle: 0 makes a straight jet, 180 throws in every direction, and the direction then greys out.",
+      "speed": "The metres a second at launch, drawn at random for each particle between two values.",
+      "speedMin": "The slowest launch speed; each particle draws its own between min and max. At 0 on both, they stay in place and the cone greys out.",
+      "speedMax": "The fastest launch speed. The actor’s scale multiplies it.",
+      "gravity": "The acceleration vector, in the world’s axes: turning the actor does not turn it. -9.81 on Y is Earth’s gravity; less, a slow fall.",
+      "acceleration": "The acceleration vector, in the world’s axes: a wind on X or Z, a rising flame on Y. It adds to the other forces.",
+      "gradient": "What the fade plays, from birth (left) to death (right), in a straight line: it is read, not set. The engine has only these two stops.",
+      "endColor": "The colour reached at death. The engine multiplies the colour at birth: a red, green or blue it does not have cannot appear.",
+      "endOpacity": "The opacity reached at death: 0 to fade out instead of vanishing at once, more than at birth to fade in.",
+      "blend": "How the particles mix with what is behind them.",
+      "softness": "The distance over which a particle fades as it meets a surface behind it, to avoid a hard cut. Large for big smoke, small for sparks.",
+      "pass": "The moment of the image the particles are drawn at (translucency pass), which decides which blurs reach them. It mostly shows with depth of field or motion blur."
+    },
+    "loops": {
+      "infinite": "Forever",
+      "infiniteHint": "Forever: it starts over as long as the effect plays.",
+      "multiple": "Several times",
+      "multipleHint": "Several times: it stops after the loop count given just below.",
+      "once": "Once",
+      "onceHint": "Once: it stops after the first loop, for an explosion or an impact."
+    },
+    "blends": {
+      "additive": "Additive (light)",
+      "additiveHint": "Additive: their light adds to the image, which it can only brighten, in any order. For fire, sparks, magic.",
+      "premultiplied": "Covering (matter)",
+      "premultipliedHint": "Covering (premultiplied): they hide what is behind them. For smoke, dust."
+    },
+    "passes": {
+      "afterDepthOfField": "After depth of field",
+      "afterDepthOfFieldHint": "After depth of field: no focus blur reaches them.",
+      "beforeDepthOfField": "Before depth of field",
+      "beforeDepthOfFieldHint": "Before depth of field: blurred with the scene when out of focus.",
+      "afterMotionBlur": "After motion blur",
+      "afterMotionBlurHint": "After motion blur: laid over the finished image, neither temporal anti-aliasing nor motion blur smears them."
+    },
+    "shapes": {
+      "box": "Box",
+      "boxHint": "Box: a rectangular volume, or a plane if a size is at 0.",
+      "sphere": "Sphere",
+      "sphereHint": "Sphere: a solid ball."
+    },
+    "needs": {
+      "blackAdditive": "Black light adds nothing: pick another “Colour” first, or the Covering blend.",
+      "blackBirth": "Black stays black: pick another “Colour” in Particle settings first.",
+      "steadyLoop": "Forever at a constant rate, the length of a loop does not show: change “Repeat” first, or add a delay, a burst or a varying rate.",
+      "unlinked": "Link it to a setting of an active module first: the link button at the end of its row.",
+      "unlinkedHere": "Open the system first and link this parameter to a setting of an active module."
+    },
+    "link": {
+      "label": "Link to a parameter",
+      "hint": "Makes this setting read a user parameter instead of its value, so the game can change it",
+      "toHint": "This setting will read {{name}}, which the actor or a script changes",
+      "none": "No link",
+      "noneHint": "This setting takes its own value back",
+      "linked": "Read from {{name}}"
+    },
+    "actor": {
+      "title": "Particle Effect",
+      "description": "The particle system the actor plays, where it stands.",
+      "system": "System",
+      "systemHint": "The particle system the actor plays, picked from the project’s; you can also drop a .particles.json on it. On None, nothing plays and the auto start greys out.",
+      "none": "None",
+      "missing": "{{name}} (missing)",
+      "open": "Open the system",
+      "openHint": "Opens the particle system in its editor, with its preview",
+      "autoActivate": "Auto start",
+      "autoActivateHint": "On, the effect plays from the start of the game and in the viewport. Off, it waits for a script or a sequence to activate it.",
+      "noParameters": "This system has no user parameter.",
+      "parameterHint": "The value of {{name}} for this actor alone; reset, it goes back to the system’s."
+    }
+  }
+}

@@ -1,0 +1,529 @@
+{
+  "viewport": {
+    "starting": "正在启动引擎…",
+    "calibrating": "首次打开：引擎正在测量 GPU（几秒钟，仅此一次）",
+    "noWebgpu": "这个浏览器不支持 WebGPU。请在较新版本的 Chrome、Edge 或 Safari 中打开编辑器。",
+    "failed": "引擎无法在此视图中启动：输出日志会说明原因。",
+    "mode": "编辑器模式：选择并移动 Actor，或者雕刻并绘制地形",
+    "editorModes": {
+      "select": "选择模式",
+      "landscape": "地形",
+      "foliage": "植被"
+    },
+    "editorModeHints": {
+      "select": "选取并移动场景中的 Actor",
+      "landscape": "用画笔雕刻并绘制地形",
+      "foliage": "用画笔绘制、擦除和选取植被"
+    },
+    "modeName": "编辑器模式",
+    "bookmarkNone": "此场景中该数字下没有书签：请先设置一个。"
+  },
+  "sceneTools": {
+    "select": "选择",
+    "selectHint": "选中对象但不启用操纵器",
+    "translate": "移动",
+    "translateHint": "沿坐标轴移动所选对象",
+    "rotate": "旋转",
+    "rotateHint": "旋转所选对象",
+    "scale": "缩放",
+    "scaleHint": "更改所选对象的缩放",
+    "frame": "框显选择内容",
+    "frameHint": "让相机重新对准所选对象",
+    "isolateHint": "屏幕上只留下所选的内容",
+    "hideHint": "把选择内容从显示中移出，不改动文档",
+    "showAllHint": "取消隐藏和孤立。文档中声明为隐藏的仍然保持隐藏",
+    "duplicateHint": "在原位放一份选择内容的副本",
+    "groupHint": "把选择内容归入同一个组",
+    "deleteHint": "把选中的内容从场景中移除",
+    "quadHint": "把视口分成四个视图",
+    "snap": "全部吸附",
+    "snapHint": "一次开启或关闭全部吸附。上面那条栏可以逐个设置",
+    "space": "局部坐标系",
+    "spaceHint": "让操纵器对齐对象自身的朝向；按钮松开时，它们跟随世界坐标轴",
+    "display": "显示模式",
+    "displayHint": "绘制表面、它们的边，或者两者",
+    "navigate": "导航",
+    "navigateHint": "用键盘在场景中飞行，鼠标控制视线",
+    "negate": "负形",
+    "negateHint": "把所选形状标记为用于挖切的工具",
+    "carve": "挖空",
+    "carveHint": "把较小的形状从最大的那个里挖去",
+    "weld": "合并",
+    "weldHint": "把所选形状合并成一个实体",
+    "intersect": "保留相交部分",
+    "intersectHint": "只保留所选形状共有的部分",
+    "separate": "分离",
+    "separateHint": "还原实体由之做成的那些形状",
+    "addMesh": "添加网格",
+    "addMeshHint": "在场景中放置一个基本体",
+    "addLight": "添加灯光",
+    "addLightHint": "在场景中放置一个光源",
+    "addFigure": "添加形体",
+    "addFigureHint": "放置一个立体的剪影轮廓，之后每个部分都能像普通网格一样编辑",
+    "addObject": "添加对象",
+    "addObjectHint": "在场景中放入玩家出生点、相机、触发器或组",
+    "landscapeSelectHint": "放下当前工具：单击选择，拖动不再改动地形。",
+    "raiseHint": "抬高画笔下的地形起伏；按住 Shift 则向下挖。",
+    "newLandscape": "新建地形",
+    "newLandscapeHint": "准备一块地形：地形面板会在放置前显示其尺寸和分辨率。",
+    "importHeightmap": "导入高度图",
+    "importHeightmapHint": "用一张高度图像创建地形：地形面板会显示待选的文件。",
+    "generateReliefHint": "在地形面板中显示将取代基础起伏的噪声，编辑层仍叠在其上方。",
+    "scatter": "散布",
+    "scatterHint": "在散布图层生长道具的地方绘制：画笔经过之处就会放置一些道具。",
+    "landscapeAddHint": "在场景中放置一块地形、一个编辑层、一个散布或一个绘制层",
+    "landscapeRemoveHint": "从场景中移除所选图层，或地形的其他图层。",
+    "needsTerrain": "场景中没有地形时不可用：请用新建地形创建一个，或使用添加 ▸ 地形。",
+    "needsScatter": "场景中没有散布时不可用：请使用添加 ▸ 散布添加一个。",
+    "leaveIsolation": "恢复视图",
+    "leaveIsolationHint": "把从视图中移出的一切都放回来，隐藏和孤立都算"
+  },
+  "snapBar": {
+    "speed": "相机速度",
+    "speedHint": "相机飞行的速度。菜单提供几个档位，也可以在其间自由调节；飞行时滚轮的作用相同。",
+    "speedValue": "{{value}} m/s",
+    "title": "吸附与相机速度",
+    "surface": "表面吸附",
+    "surfaceHint": "把你拖动的东西放到它下方的第一个表面上。子菜单设置落下时的朝向和抬起的高度。",
+    "surfaceSettings": "表面吸附设置",
+    "surfaceAligned": "已对齐",
+    "surfaceFlat": "直立",
+    "translate": "栅格吸附",
+    "translateSteps": "栅格步长",
+    "translateHint": "让移动按均匀的步长推进。子菜单选择步长。",
+    "rotate": "角度吸附",
+    "rotateSteps": "角度档位",
+    "rotateHint": "按均匀的档位转动。子菜单选择角度，可以是增量，也可以是整圈的等分。",
+    "rotateDivisions": "整圈等分数",
+    "scale": "缩放吸附",
+    "scaleSteps": "缩放步长",
+    "scaleHint": "让缩放按均匀的档位变化。子菜单选择比例。",
+    "lengthValue": "{{value}} {{unit}}",
+    "angleValue": "{{value}}°",
+    "ratioValue": "×{{value}}",
+    "unitM": "m",
+    "surfaceAlign": "对齐",
+    "surfaceOffset": "偏移",
+    "lens": "镜头",
+    "lensHint": "设置视图相机的镜头：其视场角，以及低于该距离时不绘制任何内容的距离。这些设置不会保存到场景中。",
+    "lensSettings": "镜头设置",
+    "lensFov": "视场角",
+    "lensFovHint": "视图纵向所覆盖的角度，单位为度。更宽时能看到更多场景，但边缘会变形；更窄时取景如同长焦镜头。",
+    "lensNear": "近裁剪面",
+    "lensNearHint": "单位为米，比此距离更靠近相机的内容不会绘制。想近距离编辑小物体时调低；若远处的面出现闪烁，则调高。",
+    "needs": {
+      "stopGame": "请先停止游戏。",
+      "perspective": "请先切换到透视（窗口 › 投影）。",
+      "moveTool": "请先选择“移动”工具。",
+      "handleTool": "请先选择“移动”、“旋转”或“缩放”。",
+      "surfaceSnap": "请先开启表面吸附。"
+    }
+  },
+  "sceneNavigation": {
+    "move": "移动",
+    "altitude": "上升、下降",
+    "boost": "加速",
+    "leave": "按 Esc 退出",
+    "speed": "{{value}} m/s",
+    "active": "导航已开启。",
+    "inactive": "导航已关闭。"
+  },
+  "sceneDisplay": {
+    "shaded": "着色",
+    "wireframe": "线框",
+    "both": "着色与线框",
+    "shadedHint": "表面由它们的材质上色，不画边",
+    "wireframeHint": "只有边——这正是能看出网格有多密的东西",
+    "bothHint": "表面上色，边画在上面",
+    "solid": "实体",
+    "solidHint": "所有表面都是一种素色黏土：只有形状，没有材质",
+    "material": "材质预览",
+    "materialHint": "只用工作室灯光照亮材质，场景自身的灯光全部关闭",
+    "studio": "工作室",
+    "studioHint": "一种中性而恒定的灯光：即使场景里一盏灯也没有，模型依然清晰可辨",
+    "matcap": "Matcap",
+    "matcapHint": "在球体上采集到的光照：读出来的是起伏，不是颜色",
+    "density": "密度",
+    "densityHint": "按每单位表面的三角形数量从绿到红：红的地方就是要优化的地方",
+    "ghost": "半透明",
+    "ghostHint": "表面几乎不显，好让里面的关节看得见",
+    "skeleton": "仅骨架",
+    "skeletonHint": "完全没有表面——只剩下骨骼，可以不靠猜地把它们改对",
+    "skeletonGap": "尚未绘制：Trillion3D 没有显示骨架骨骼的辅助工具"
+  },
+  "engineViews": {
+    "title": "引擎视图",
+    "hint": "引擎自身的诊断视图：光照、阴影、虚拟化几何体…",
+    "groups": {
+      "render": "渲染",
+      "geometry": "几何体",
+      "materials": "材质",
+      "temporal": "时间性抗锯齿",
+      "lighting": "光照",
+      "surfaceCache": "表面缓存",
+      "hair": "毛发",
+      "volumes": "体积",
+      "sampledLights": "采样光源",
+      "shadowMaps": "虚拟阴影贴图",
+      "probes": "探针"
+    },
+    "modes": {
+      "beauty": {
+        "label": "光照",
+        "hint": "正常图像，使用 glTF 材质"
+      },
+      "xray": {
+        "label": "X 光",
+        "hint": "每个提交的三角形的边，不透明和透明的都有，不做深度测试直接叠加：被剔除的部分不出现，保留下来的即使在墙后也能看到"
+      },
+      "triangles": {
+        "label": "三角形",
+        "hint": "每个提交的三角形一种独有的纯色"
+      },
+      "clusters": {
+        "label": "簇",
+        "hint": "每个稳定的图元或页面 ID 一种颜色"
+      },
+      "lod": {
+        "label": "细节层次",
+        "hint": "每个绘制的簇在这一帧被选取时所处的 DAG 层级：层级 0 为完整细节，体素按其层级着色"
+      },
+      "hlod": {
+        "label": "HLOD 代理",
+        "hint": "白色：对象在主加载范围内；蓝色：HLOD 0（对象自身的实例化网格，直到 HLOD 0 的范围）；黄色及之后：世界 DAG 的合并层级"
+      },
+      "voxels": {
+        "label": "体素",
+        "hint": "以体素绘制的像素显示为其层级的颜色（对象的远处层级、体素 HLOD 单元），三角形按亮度显示为灰色"
+      },
+      "screen-error": {
+        "label": "屏幕误差",
+        "hint": "每个簇的屏幕误差，投影到每个像素的深度上，并与切割阈值比较"
+      },
+      "materials": {
+        "label": "材质类别",
+        "hint": "每个材质类别一种颜色：解析该像素的类别通道"
+      },
+      "visibility": {
+        "label": "可见性",
+        "hint": "选中的可见页面；被拒绝的层级节点只计数，不绘制"
+      },
+      "texture-mip": {
+        "label": "贴图 Mip",
+        "hint": "不可用：贴图 Mip 的驻留情况未接入监测"
+      },
+      "overdraw": {
+        "label": "过度绘制",
+        "hint": "不可用：没有片元计数器"
+      },
+      "frame-difference": {
+        "label": "帧差异",
+        "hint": "显示的图像与上一帧对比，二者的亮度差放大八倍：静止的像素为黑色，帧与帧之间的任何变化都会亮起"
+      },
+      "reflections": {
+        "label": "反射",
+        "hint": "光照所加的反射项，单独显示——屏幕追踪及其背后的探针——没有反射的地方为黑色"
+      },
+      "shadows": {
+        "label": "阴影",
+        "hint": "每个表面上投射阴影的光源的可见度，按其能量加权，原始灰度：完全受光为白色，完全在阴影中为黑色，不带材质颜色"
+      },
+      "lighting": {
+        "label": "仅光照",
+        "hint": "全部光照——声明的光源、反射、反弹和环境——作用在白色表面上，不带材质颜色，也没有自发光"
+      },
+      "indirect-diffuse": {
+        "label": "间接漫反射",
+        "hint": "仅间接光——探针反弹、环境、天空光、环境立方体贴图——作用在 0.18 灰的漫反射表面上，其他地方为黑色；需要间接光照"
+      },
+      "no-temporal-aa": {
+        "label": "无时间性抗锯齿",
+        "hint": "绕过时间性累积的光照图像：这一帧的原始图像"
+      },
+      "taa-input": {
+        "label": "TAA 输入",
+        "hint": "时间性解析收到的图像，开启抖动且不做任何累积：每个显示像素显示它所落入的渲染像素"
+      },
+      "taa-rejection": {
+        "label": "历史拒绝",
+        "hint": "历史更新在每个像素上应用的着色拒绝，原始灰度：保留历史处为白色，被拒绝处为黑色，屏幕外为黑色"
+      },
+      "taa-validity": {
+        "label": "历史有效性",
+        "hint": "更新之后每个像素的历史有效性，原始灰度：白色为完整的历史，黑色为重新开始的历史"
+      },
+      "taa-flicker": {
+        "label": "闪烁",
+        "hint": "每像素的闪烁度量，原始值：红色为其误差放大八倍，绿色为其闪烁计数与最大值之比，蓝色为抵消它的透明物覆盖率"
+      },
+      "taa-shading": {
+        "label": "着色拒绝",
+        "hint": "每像素的着色拒绝，原始值，保留历史处为白色：红色不含闪烁误差的放宽，绿色包含，蓝色在 3×3 范围内扩散——即更新所应用的系数"
+      },
+      "taa-reprojection": {
+        "label": "重投影",
+        "hint": "每像素的重投影重启，原始值：红色为视差导致的去遮挡，绿色为用遮挡物的运动填补的空洞，蓝色为超出上一帧屏幕"
+      },
+      "taa-motion": {
+        "label": "运动",
+        "hint": "时间性分析看到的每像素运动，原始值：红色为闪烁度量所用的移动距离，绿色为像素动画，蓝色为重投影边缘，运动平坦处为白色"
+      },
+      "taa-thin": {
+        "label": "细小几何体",
+        "hint": "每像素的细小几何体检测，原始值：红色为其历史钳制的放松权重，绿色为簇空洞区域，蓝色为覆盖率历史"
+      },
+      "taa-material-history": {
+        "label": "材质响应度",
+        "hint": "每个像素从其材质（不透明或透明）获得的响应度，原始值：黑色为无，三分之一灰为像素动画，白色为历史重新开始的像素动画"
+      },
+      "surface-cache-albedo": {
+        "label": "反照率",
+        "hint": "整个网格卡片图集，按存储的样子显示其反照率层，未捕获任何内容处为黑色；需要接入卡片光栅化才能显示捕获结果"
+      },
+      "surface-cache-normal": {
+        "label": "法线",
+        "hint": "整个图集，每个纹素在其卡片坐标系中的法线（x 和 y，z 由此恢复），未捕获表面处为黑色"
+      },
+      "surface-cache-depth": {
+        "label": "深度",
+        "hint": "整个图集，每个纹素在其卡片包围盒中的深度，以灰度显示（白色为内侧面），未捕获表面处为品红色"
+      },
+      "surface-cache-cards": {
+        "label": "卡片",
+        "hint": "整个图集，每张卡片一种颜色，没有占用图集页面处为黑色"
+      },
+      "surface-cache-fill": {
+        "label": "图集填充",
+        "hint": "整个图集：纹素属于卡片最粗糙层级（始终保留）处为绿色，属于更精细页面处为蓝色，空闲处为黑色"
+      },
+      "surface-cache-age": {
+        "label": "页面年龄",
+        "hint": "整个图集，每个页面自捕获以来经过的帧数：不到一帧为白色，随时间从红色变为蓝色，没有占用页面处为黑色"
+      },
+      "hair-light-bounds": {
+        "label": "光照边界",
+        "hint": "在图像上列出发丝的组件、体素化和深度阴影图集，并显示所请求的宏组包围盒和深度阴影视锥；需要 hairStrands 和发丝"
+      },
+      "hair-deep-opacity-maps": {
+        "label": "深度不透明度贴图",
+        "hint": "在图像上并排显示深度阴影 hairDeepShadowDebugIndex 的深度和各层，各层除以 hairDeepShadowDebugScale；需要一盏投射毛发深度阴影的光源"
+      },
+      "hair-macro-group-screen-rect": {
+        "label": "宏组矩形",
+        "hint": "在每个发丝宏组覆盖的像素周围画一个绿色框，再在所有宏组周围画一个；需要 hairStrands 和带发丝的场景"
+      },
+      "hair-voxels-density": {
+        "label": "体素密度",
+        "hint": "每个像素的射线穿过体素时经过的发丝数，从绿到红，或第一个包含体素的页面；需要 hairVoxelization"
+      },
+      "heterogeneous-volumes-dda-marching": {
+        "label": "DDA 步进",
+        "hint": "穿过正交和视锥体素网格的透射率，从相机到不透明表面逐个单元（DDA）遍历；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-marching": {
+        "label": "采样步进",
+        "hint": "按采样穿过正交网格的透射率，沿每个像素的射线以一个体素为步长；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-majorant": {
+        "label": "上界采样",
+        "hint": "穿过正交网格的透射率，每一步对其下方单元的上界采样；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-max-majorant": {
+        "label": "最大上界采样",
+        "hint": "穿过正交网格的透射率，对网格的最大上界采样；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-sample-majorant-dda": {
+        "label": "上界 DDA 采样",
+        "hint": "按采样穿过正交网格的透射率，依次遍历上界网格的单元；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-delta-tracking": {
+        "label": "加权 Delta 追踪",
+        "hint": "用光谱加权 Delta 追踪求得的穿过正交网格的透射率，每个像素一次随机游走；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-ratio-tracking": {
+        "label": "比率追踪",
+        "hint": "用比率追踪求得的穿过正交网格的透射率，每个像素一次随机游走；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-spectral-ratio-tracking": {
+        "label": "光谱比率追踪",
+        "hint": "用光谱比率追踪求得的穿过正交网格的透射率，每个像素一次随机游走；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+      },
+      "heterogeneous-volumes-tracking-majorant-dda": {
+        "label": "Delta 追踪（DDA）",
+        "hint": "用 Delta 追踪求得的穿过正交网格的透射率，依次遍历上界网格的单元；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+      },
+      "sampled-lights-overview": {
+        "label": "总览",
+        "hint": "阴影投射体视图和质量视图并排显示在正常图像上；需要 sampledLights"
+      },
+      "sampled-lights-shadow-casters": {
+        "label": "阴影投射体",
+        "hint": "每个像素处阴影射线击中的表面，每个对象一种颜色，由一盏固定光源照亮，没有击中处显示天空；需要 sampledLights"
+      },
+      "sampled-lights-shadow-caster-quality": {
+        "label": "投射体质量",
+        "hint": "射线击中的表面位于所绘制表面之后（橙到红：缺少投射体）或之前（蓝：不一致），依据 sampledLightsVisualizeShadowCasterMissingDistance 和 PoorDistance；需要 sampledLights"
+      },
+      "sampled-lights-complexity-opaque": {
+        "label": "表面复杂度",
+        "hint": "光标下方单元中作用于表面的光源，按权重排序并带有类型和名称，连线到像素，另加每像素采样开销的热力图；需要 sampledLights"
+      },
+      "sampled-lights-complexity-hair-strands": {
+        "label": "毛发复杂度",
+        "hint": "不可用：毛发发丝的光照复杂度尚未绘制，目前只绘制表面和最近的半透明层"
+      },
+      "sampled-lights-complexity-front-layer": {
+        "label": "前层复杂度",
+        "hint": "光标下方单元中作用于最近半透明层的光源，按权重排序，另加采样开销的热力图；需要 sampledLights 和 sampledLightsFrontLayer"
+      },
+      "sampled-lights-complexity-volume": {
+        "label": "雾复杂度",
+        "hint": "不可用：雾体积的光照复杂度尚未绘制，目前只绘制表面和最近的半透明层"
+      },
+      "sampled-lights-complexity-translucency-volume": {
+        "label": "半透明复杂度",
+        "hint": "不可用：半透明光照体积的光照复杂度尚未绘制，目前只绘制表面和最近的半透明层"
+      },
+      "subsurface-profiles": {
+        "label": "次表面配置文件",
+        "hint": "在图像中部显示每个次表面像素的配置文件，每个配置文件一种颜色和一个字符，散射范围小于一个像素处淡出，并附配置文件列表；需要 subsurfaceScattering"
+      },
+      "virtual-shadow-map-shadow-casters": {
+        "label": "阴影投射体",
+        "hint": "每个放置实例的包围盒，其投射体会使阴影页面失效，以其类别颜色显示，并附图例；需要阴影"
+      },
+      "virtual-shadow-map-clipmap-virtual-space": {
+        "label": "Clipmap 虚拟空间",
+        "hint": "第一个太阳的阴影 Clipmap 在其各层级虚拟空间中的样子，叠加在灰度图像上；需要阴影和虚拟阴影贴图"
+      },
+      "virtual-shadow-map-shadow-factor": {
+        "label": "阴影系数",
+        "hint": "到达表面的光的比例，受光为黄色，阴影中为深蓝色，叠加在灰度图像上；需要阴影和虚拟阴影贴图"
+      },
+      "virtual-shadow-map-clipmap-or-mip": {
+        "label": "Clipmap 或 Mip 层级",
+        "hint": "每个像素读取的 Clipmap 或 Mip 层级，每个层级一种颜色，叠加在灰度图像上；需要阴影和虚拟阴影贴图"
+      },
+      "virtual-shadow-map-virtual-page": {
+        "label": "虚拟页面",
+        "hint": "每个像素读取的虚拟页面，每个页面一种颜色，叠加在灰度图像上；需要阴影和虚拟阴影贴图"
+      },
+      "virtual-shadow-map-cached-page": {
+        "label": "缓存页面",
+        "hint": "每个像素读取的页面是已缓存还是已失效，叠加在灰度图像上，并附图例；需要阴影和虚拟阴影贴图"
+      },
+      "virtual-shadow-map-ray-count": {
+        "label": "射线数",
+        "hint": "每个像素追踪的射线数与最大值之比，从绿到红，叠加在图像上；需要阴影和虚拟阴影贴图"
+      },
+      "virtual-shadow-map-general-debug": {
+        "label": "遮挡物距离",
+        "hint": "每个像素到其遮挡物的距离，以灰度显示，叠加在图像上；需要阴影和虚拟阴影贴图"
+      },
+      "virtual-shadow-map-dirty-page": {
+        "label": "重绘页面",
+        "hint": "这一帧绘制的页面，叠加在灰度图像上；需要阴影和虚拟阴影贴图"
+      },
+      "virtual-shadow-map-gpu-invalidated-page": {
+        "label": "GPU 失效页面",
+        "hint": "被投射体置为失效的页面，叠加在灰度图像上；需要阴影和虚拟阴影贴图"
+      },
+      "virtual-shadow-map-merged-page": {
+        "label": "合并页面",
+        "hint": "静态层已合并的页面，叠加在灰度图像上；需要阴影和虚拟阴影贴图"
+      },
+      "virtual-shadow-map-overdraw": {
+        "label": "阴影过度绘制",
+        "hint": "阴影光栅化绘制每个纹素的次数，叠加在灰度图像上；需要阴影和虚拟阴影贴图"
+      },
+      "rect-light-atlas": {
+        "label": "矩形光源图集",
+        "hint": "矩形光源图像的图集，叠加在图像上，附其槽位、水平线、空闲矩形和数字；需要一个指定了 sourceTexture 的矩形光源"
+      },
+      "light-profile-atlas": {
+        "label": "光源描述文件图集",
+        "hint": "光源描述文件的图集，叠加在图像上，附其切片和数字；需要一盏指定了 iesProfile 的光源"
+      },
+      "surface-cache-direct-stats": {
+        "label": "直接更新统计",
+        "hint": "表面缓存的直接光照更新表（按优先级分桶的图块直方图、预算、已照亮的页面和图块），叠加在图像上；需要网格带有卡片的场景"
+      },
+      "surface-cache-indirect-stats": {
+        "label": "间接更新统计",
+        "hint": "表面缓存的间接光照更新表，叠加在图像上；需要网格带有卡片的场景"
+      },
+      "surface-cache-direct-lighting-stats": {
+        "label": "直接光源",
+        "hint": "直接更新收集的光源、其图集与更新尺寸、追踪方式与次数，以及已照亮的卡片和图块，叠加在图像上；需要网格带有卡片的场景"
+      },
+      "surface-cache-scene-stats": {
+        "label": "场景统计",
+        "hint": "表面缓存中放置实例、网格卡片和卡片的数量，叠加在图像上；需要网格带有卡片的场景"
+      },
+      "surface-cache-primitive-groups": {
+        "label": "图元组",
+        "hint": "每个带有网格卡片的放置实例的包围盒，以白色显示；需要网格带有卡片的场景"
+      },
+      "radiance-cache-stats": {
+        "label": "辐射度缓存统计",
+        "hint": "世界探针的更新统计，叠加在图像上（图集中的、未填充的、正在刷新的、被拒绝的、排队中的探针，以及已标记的单元）；需要带辐射度缓存的屏幕探针"
+      },
+      "screen-probe-gather-debug": {
+        "label": "屏幕探针数量",
+        "hint": "屏幕探针的数量，包括均匀和自适应的，叠加在图像上；需要屏幕探针"
+      },
+      "screen-probe-placement": {
+        "label": "探针放置",
+        "hint": "屏幕探针所在的位置，在每个探针的像素处画一个四边形，叠加在图像上；需要屏幕探针"
+      },
+      "screen-probe-traces": {
+        "label": "探针追踪",
+        "hint": "离光标最近的屏幕探针的射线，以按辐射度着色的线条显示，叠加在图像上；需要屏幕探针"
+      },
+      "reflection-traces": {
+        "label": "反射追踪",
+        "hint": "光标下方像素（debugCursorX, debugCursorY）的反射射线：按辐射度着色的线条、末端的十字、以文字显示的距离和辐射度；需要反射"
+      },
+      "radiance-cache-probes": {
+        "label": "世界探针",
+        "hint": "在每个世界探针处画一个球体，按其储存的光着色，叠加在图像上；需要世界探针"
+      },
+      "scene-visualization": {
+        "label": "缓存场景",
+        "hint": "从相机追踪的场景，在每个命中点按表面缓存储存的内容照亮，叠加在图像上；需要表面缓存"
+      },
+      "material-properties": {
+        "label": "材质属性",
+        "hint": "光标下方像素（debugCursorX, debugCursorY）的材质，以文本表格叠加在图像上；需要受光照的表面"
+      },
+      "screen-probe-tile-stats": {
+        "label": "图块模式",
+        "hint": "屏幕探针每种积分模式的图块，叠加在图像上，并附图例；需要带有积分图块分类的屏幕探针"
+      }
+    },
+    "needs": {
+      "sampledLights": "请先开启采样光源（设置 › 渲染 › 阴影）。",
+      "hairStrands": "请先开启发丝（设置 › 渲染 › 效果）。",
+      "volumeGrids": "请先将“体积阴影方式”设为 1（设置 › 渲染 › 效果）。"
+    }
+  },
+  "sceneViews": {
+    "free": "透视",
+    "freeHint": "你操控的那个视图：只有它会转动",
+    "pane": "{{view}}——视图 {{number, number}}",
+    "paneHint": "选择这一格显示什么——一个透视、一个不会转动的轴向，或者场景中的一台相机",
+    "throughCameraHint": "通过这台相机观看；此时环绕会移动相机本身",
+    "front": "前视图",
+    "back": "后视图",
+    "left": "左视图",
+    "right": "右视图",
+    "top": "顶视图",
+    "bottom": "底视图",
+    "frontHint": "从正前方观看场景，没有透视",
+    "backHint": "从后方观看场景，没有透视",
+    "leftHint": "从左侧观看场景，没有透视",
+    "rightHint": "从右侧观看场景，没有透视",
+    "topHint": "从上方俯视场景，没有透视",
+    "bottomHint": "从下方仰视场景，没有透视"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "collection": {
+    "search": "Ara…",
+    "searchHint": "Koleksiyonu ada göre filtreler",
+    "sort": "Sırala",
+    "gridView": "Simgeler",
+    "listView": "Liste",
+    "smaller": "Küçük resimleri küçült",
+    "larger": "Küçük resimleri büyüt",
+    "loading": "Yükleniyor…",
+    "noMatch": "Bu filtre için sonuç yok.",
+    "more": "Daha çok filtre",
+    "fewer": "Daha az filtre",
+    "moreHint": "Kalan filtreleri ve görüntüleme seçeneklerini gösterir",
+    "fewerHint": "Koleksiyona yer açmak için filtreleri katlar"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "project": {
+    "browserTitle": "Your projects",
+    "defaultName": "My Game",
+    "storage": "Where to keep it",
+    "storageOpfs": "In the browser",
+    "storageOpfsHint": "Fast, no permission asked; export a .zip to take it out.",
+    "storageFolder": "In a folder of the disk",
+    "storageFolderHint": "The files stay on your disk (Chrome and Edge).",
+    "opened": "Opened {{when}}",
+    "inBrowser": "Browser",
+    "onDisk": "Disk",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBrowser": "Its files in the browser will be erased for good.",
+    "levelName": "Scene name",
+    "saveAsTitle": "Save Scene As",
+    "open": "Open project",
+    "openHint": "Opens a project folder already made, with what it holds",
+    "create": "New project",
+    "none": "No project open",
+    "switch": "Project: {{name}}",
+    "switchHint": "Open another project from this machine, or create one",
+    "useHint": "Closes the open project and opens this one in its place",
+    "currentHint": "This project is already open",
+    "close": "Close the project",
+    "closeHint": "Closes every tab and hands the studio back to the home. The folder stays where it is, and the project on the shelf",
+    "newHint": "Opens the form of a new project: its name, its starting template and where it is kept",
+    "deleteHint": "Erases this project and all its files from the browser; you are asked first",
+    "manage": "Manage projects…",
+    "manageHint": "Opens the list of your projects, to open, rename, remove or delete one",
+    "log": {
+      "migrated": "Project {{name}} now follows AI Desktop Studio’s layout: its folders at the root, its scenes as .scene.json. Files moved: {{moved}}; documents updated: {{rewritten}}.",
+      "movesFinished": "Project {{name}}: the file moves an interrupted session left unfinished are done (entries: {{count}}).",
+      "movesStuck": "Files of an interrupted move left where they were: {{count}}. Nothing is lost. {{error}}",
+      "migrationStuck": "Files of the old layout left where they were: {{count}}. Nothing is lost; the next opening of the project will try again. {{error}}",
+      "foldersLaid": "Project {{name}}: every kind of file now has its folder. Folders added: {{folders}}.",
+      "sequencesMoved": "Project {{name}}: the sequences left Video for Sequences (files moved: {{count}}; documents updated: {{rewritten}}).",
+      "videoKept": "The {{folder}} folder holds other files than sequences: it stays as it is, its sequences with it. Drag them into Sequences to keep them with the others.",
+      "foldersStuck": "The project’s folders could not be completed; each one will be made with its first file. {{error}}"
+    },
+    "storageFolderRefused": "This browser cannot open a folder (Chrome or Edge)."
+  },
+  "home": {
+    "projects": {
+      "none": "Create your first project",
+      "rowHint": "{{path}} — opened {{when}}",
+      "openedAt": "Opened {{when}}",
+      "actions": "Project actions",
+      "actionsHint": "Open this project, rename it, remove it from the list or delete it.",
+      "open": "Open",
+      "forget": "Remove from the list",
+      "forgetHint": "Removes the project from this list, leaving its folder and everything in it untouched",
+      "forgetBrowserHint": "A project kept in the browser has no folder to find it again by: removed from the list, it would be lost. Delete it instead",
+      "deleteFolderHint": "This project is a folder on your disk: the editor never erases your folders. Remove it from the list, then delete the folder yourself",
+      "rename": "Rename",
+      "renameHint": "Change the project name, leaving its folder on disk where it is"
+    }
+  }
+}

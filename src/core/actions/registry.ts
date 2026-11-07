@@ -1,0 +1,252 @@
+import { z } from 'zod'
+import { messageOf } from '@shared/guards'
+import {
+  currentEditGesture,
+  heldEditGesture,
+  inEditGesture,
+  type EditGesture,
+} from '@/core/gesture'
+import { listeners } from '@/helpers/listeners'
+import type { WireTool } from '@/mcp/protocol'
+import { writeLog } from '@/stores/editor'
+
+/**
+ * THE door. Every capability of the editor is an action: the menus, the shortcuts, the panels'
+ * buttons, the MCP bridge, WebMCP and the scripts all run the same `runAction`. A feature that
+ * exists only as a click handler is invisible to an AI agent, and that is a defect here.
+ */
+
+/** Who asked. The log and the confirmation rules read it; an action never behaves differently. */
+export type ActionSource = 'ui' | 'menu' | 'shortcut' | 'mcp' | 'webmcp'
+
+/**
+ * What running it leaves behind:
+ * - `read`: nothing; safe to call any number of times.
+ * - `edit`: an undoable change to the open documents (⌘Z reaches it).
+ * - `files`: writes project files (creating, saving, importing). Nothing is lost.
+ * - `destructive`: removes or overwrites project files. Removed files go to `.trash/`.
+ * - `credits`: spends on a cloud account (a generation) — AI Desktop Studio's `credits`
+ *   commitment. Its result lands in project files; what it cost is not given back.
+ */
+type ActionRisk = 'read' | 'edit' | 'files' | 'destructive' | 'credits'
+
+export type ActionDef<I extends z.ZodType = z.ZodType> = {
+  /** Dotted English name, `domain.verb`: `level.addActor`. MCP sees `level_addActor`. */
+  name: string
+  /** i18n key of the label shown in menus and the command palette. */
+  title: string
+  /** English, for agents: what it does, what it returns, when to use it. */
+  description: string
+  input: I
+  risk: ActionRisk
+  /** `null` when the action can run now, else the reason in English (`'no project is open'`). */
+  unavailable?: () => string | null
+  run: (input: z.infer<I>, source: ActionSource) => unknown
+}
+
+export type ActionResult = { ok: true; data: unknown } | { ok: false; error: string }
+
+export type ActionEvent = {
+  name: string
+  source: ActionSource
+  result: ActionResult
+  at: number
+}
+
+/** A definition with its input type kept, for `register`. */
+export function defineAction<I extends z.ZodType>(def: ActionDef<I>): ActionDef<I> {
+  return def
+}
+
+const ACTIONS = new Map<string, ActionDef>()
+const events = listeners<ActionEvent>()
+
+/**
+ * Built once per catalogue: every input schema goes through `z.toJSONSchema`, some 150 of them,
+ * and the bridge, WebMCP and `listActions` all ask for the whole list.
+ */
+let descriptors: WireTool[] | null = null
+
+export function registerActions(defs: readonly ActionDef[]): void {
+  for (const def of defs) {
+    if (ACTIONS.has(def.name)) throw new Error(`action ${def.name} is declared twice`)
+    ACTIONS.set(def.name, def)
+  }
+  descriptors = null
+}
+
+export const actionNamed = (name: string): ActionDef | undefined => ACTIONS.get(name)
+export const allActions = (): ActionDef[] => [...ACTIONS.values()]
+
+export const onAction = events.on
+
+/** Who a person is behind: they can answer a window, and are told a refusal in the Output Log. */
+const PERSON: ReadonlySet<ActionSource> = new Set(['ui', 'menu', 'shortcut'])
+
+export const isPersonSource = (source: ActionSource): boolean => PERSON.has(source)
+
+/**
+ * Validates, runs and reports one action. Never throws: a refusal is a result. Asked by a person,
+ * the refusal is said in the Output Log as well, on every press, as ADS reports a gesture's
+ * failure: a control that does nothing must say why. An agent's is its answer's alone.
+ *
+ * Its edits are steps of `gesture` (`core/gesture.ts`): by default the edit under way's, else the
+ * one a person's field holds; an agent's call none. A call made while another action's `run` is
+ * on the stack is a part of it: asked by the same source, and its refusal left to the caller,
+ * which hands it back — said twice otherwise. One made after the caller's first await goes
+ * through `runPart`.
+ */
+export async function runAction(
+  name: string,
+  input: unknown = {},
+  source?: ActionSource,
+  gesture?: EditGesture | null,
+): Promise<ActionResult> {
+  const part = running !== null
+  const asked = source ?? running?.source ?? 'ui'
+  const step = gesture === undefined ? defaultGesture(asked) : gesture
+  const result = await answer(name, input, asked, step)
+  if (!result.ok && !part && PERSON.has(asked)) sayRefusal(name, result.error, step)
+  return result
+}
+
+/**
+ * Runs another action as a part of the one whose `run` awaits it: asked by the same `source`, its
+ * answer returned and its refusal thrown, so the caller's answer says it once.
+ */
+export async function runPart(
+  name: string,
+  input: unknown,
+  source: ActionSource,
+): Promise<unknown> {
+  const result = await answer(name, input, source, currentEditGesture())
+  if (!result.ok) throw new Error(result.error)
+  return result.data
+}
+
+/**
+ * A run whose caller shows the refusal itself — a panel's empty state at every refresh, a compile
+ * job's own log —: never a line of the Output Log.
+ */
+export const runQuietly = (name: string, input: unknown = {}): Promise<ActionResult> =>
+  answer(name, input, 'ui', null)
+
+/** `runAction` for a handler that does not wait for the answer. */
+export function act(name: string, input: unknown = {}, source: ActionSource = 'ui'): void {
+  void runAction(name, input, source)
+}
+
+const defaultGesture = (source: ActionSource): EditGesture | null =>
+  currentEditGesture() ?? (source === 'ui' ? heldEditGesture() : null)
+
+async function answer(
+  name: string,
+  input: unknown,
+  source: ActionSource,
+  gesture: EditGesture | null,
+): Promise<ActionResult> {
+  const result = await settle(name, input, source, gesture)
+  events.emit({ name, source, result, at: Date.now() })
+  return result
+}
+
+async function settle(
+  name: string,
+  input: unknown,
+  source: ActionSource,
+  gesture: EditGesture | null,
+): Promise<ActionResult> {
+  const def = ACTIONS.get(name)
+  if (!def) return { ok: false, error: `No action named ${name}. Call editor.listActions.` }
+  const unavailable = def.unavailable?.()
+  if (unavailable) return { ok: false, error: unavailable }
+  const parsed = def.input.safeParse(input ?? {})
+  if (!parsed.success) return { ok: false, error: z.prettifyError(parsed.error) }
+  const asked: RunningAction = {
+    name,
+    title: def.title,
+    input: parsed.data,
+    source,
+    risk: def.risk,
+  }
+  inFlight.push(asked)
+  try {
+    const data = await inEditGesture(gesture, () => runAs(asked, def, parsed.data, source))
+    // `null` is an answer (no price, nothing armed); only an action returning nothing is done.
+    return { ok: true, data: data === undefined ? { done: true } : data }
+  } catch (error) {
+    return { ok: false, error: messageOf(error) }
+  } finally {
+    inFlight.splice(inFlight.indexOf(asked), 1)
+  }
+}
+
+/** The action a person or an agent asked for, while it runs. */
+type RunningAction = {
+  name: string
+  title: string
+  input: unknown
+  source: ActionSource
+  risk: ActionRisk
+}
+
+let running: RunningAction | null = null
+/** Every action between its start and its answer, an awaited one included, oldest first. */
+const inFlight: RunningAction[] = []
+
+/**
+ * What an edit landing now was asked by — what the Undo History names its step after. The action
+ * whose `run` is on the stack, the outermost (one another runs is a part of what was asked for);
+ * else, for an edit written after an await (a document read first), the latest editing action
+ * still waiting for its answer. Null for an edit no action asked for: a drag of the handles.
+ */
+export const actionInProgress = (): RunningAction | null =>
+  running ?? inFlight.findLast(one => one.risk === 'edit') ?? null
+
+function runAs(
+  asked: RunningAction,
+  def: ActionDef,
+  input: unknown,
+  source: ActionSource,
+): unknown {
+  const outer = running
+  running = outer ?? asked
+  try {
+    return def.run(input, source)
+  } finally {
+    running = outer
+  }
+}
+
+/**
+ * A person's refusal, said once per held gesture: a scrub refused at every pointer move is one
+ * thing going wrong, and the next gesture says it again.
+ */
+function sayRefusal(name: string, error: string, gesture: EditGesture | null): void {
+  const said = `${gesture}\u0000${name}\u0000${error}`
+  if (gesture === null || said !== saidInGesture) writeLog('warning', name, error)
+  saidInGesture = gesture === null ? null : said
+}
+
+/** The refusal said last inside a held gesture, kept so the gesture's next steps stay quiet. */
+let saidInGesture: string | null = null
+
+/** MCP tool names allow `[a-zA-Z0-9_-]`: the dots become underscores. */
+export const toolName = (action: string) => action.replaceAll('.', '_')
+
+/** The catalogue as MCP and WebMCP publish it. */
+export function toolDescriptors(): WireTool[] {
+  descriptors ??= allActions().map(def => ({
+    name: toolName(def.name),
+    action: def.name,
+    description: `${def.description} [risk: ${def.risk}]`,
+    inputSchema: z.toJSONSchema(def.input, { io: 'input', unrepresentable: 'any' }),
+    annotations: {
+      readOnlyHint: def.risk === 'read',
+      destructiveHint: def.risk === 'destructive',
+      idempotentHint: def.risk === 'read',
+      openWorldHint: def.risk === 'credits',
+    },
+  }))
+  return descriptors
+}

@@ -1,0 +1,518 @@
+{
+  "commands": {
+    "projectNew": {
+      "title": "Dự án mới",
+      "help": "Mở cửa sổ Tài liệu mới cho dự án: tên, mẫu khởi đầu và nơi lưu nó. Dự án là thư mục chứa mọi thứ bạn làm ra: các cảnh, script, hình ảnh và mô hình."
+    },
+    "projectOpen": {
+      "title": "Mở dự án",
+      "help": "Chọn một dự án đã lưu trong trình duyệt này và mở nó thay cho dự án hiện tại."
+    },
+    "projectOpenFolder": {
+      "title": "Mở một thư mục trên đĩa",
+      "help": "Mở một thư mục trên đĩa của bạn làm dự án: trình chỉnh sửa đọc và ghi thẳng vào đó."
+    },
+    "projectImport": {
+      "title": "Nhập dự án",
+      "help": "Mở một dự án được xuất dưới dạng .zip, chẳng hạn từ một máy tính khác."
+    },
+    "projectExport": {
+      "title": "Xuất dự án",
+      "help": "Gói toàn bộ dự án vào một tệp .zip, để sao lưu hoặc mở ở nơi khác."
+    },
+    "projectClose": {
+      "title": "Đóng dự án",
+      "help": "Đóng dự án hiện tại, sau khi đề nghị lưu cảnh nếu cảnh đã thay đổi."
+    },
+    "levelNew": {
+      "title": "Cảnh mới",
+      "help": "Mở cửa sổ Tài liệu mới cho cảnh: tên, mẫu khởi đầu và thư mục của nó"
+    },
+    "levelSave": {
+      "title": "Lưu cảnh",
+      "help": "Ghi cảnh đang mở vào dự án, cùng vị trí camera của trình chỉnh sửa. Khi cảnh chưa được lưu, một dấu chấm ở góc trên bên phải báo điều đó."
+    },
+    "levelSaveAs": {
+      "title": "Lưu cảnh thành",
+      "help": "Ghi cảnh dưới một tên khác và tiếp tục làm việc trên bản đó: tệp gốc giữ nguyên như ở lần lưu cuối."
+    },
+    "assetsImport": {
+      "title": "Nhập tệp",
+      "help": "Thêm vào dự án các hình ảnh, mô hình, âm thanh hoặc script chọn từ đĩa."
+    },
+    "scriptNew": {
+      "title": "Script mới",
+      "help": "Mở cửa sổ Tài liệu mới cho script: tên, hành vi khởi đầu và thư mục của nó"
+    },
+    "scriptCheck": {
+      "title": "Kiểm tra script",
+      "help": "Biên dịch mọi script của dự án và cho biết trong nhật ký điều gì sai, mà không khởi động game."
+    },
+    "gameExport": {
+      "title": "Xuất game",
+      "help": "Dựng game thành HTML và JavaScript, sẵn sàng để đưa lên mạng hoặc mở trong trình duyệt."
+    },
+    "layoutReset": {
+      "title": "Đặt lại bố cục",
+      "help": "Đưa các bảng của trình chỉnh sửa về đúng chỗ ban đầu."
+    },
+    "appSettings": {
+      "title": "Cài đặt",
+      "help": "Mở cửa sổ cài đặt — chính cửa sổ này: dự án, kết xuất, trình chỉnh sửa, phím tắt và chuột."
+    },
+    "appShortcuts": {
+      "title": "Phím tắt và chuột",
+      "help": "Mở trang này của cài đặt: phím của từng hành động và các thao tác của khung nhìn 3D."
+    },
+    "scenePlay": {
+      "title": "Chạy",
+      "help": "Chạy cảnh trong cửa sổ game, phủ lên khung nhìn."
+    },
+    "sceneNavigate": {
+      "title": "Điều hướng",
+      "help": "Di chuyển qua cảnh như trong một game: chuột giữ chế độ xem, W A S D di chuyển, E và Q nâng và hạ. Bánh xe đặt tốc độ. Escape trả chuột."
+    },
+    "sceneTranslate": {
+      "title": "Di chuyển",
+      "help": "Kéo đối tượng đã chọn từ chỗ này sang chỗ khác, bằng cách kéo các mũi tên màu — mỗi hướng một mũi tên."
+    },
+    "sceneRotate": {
+      "title": "Xoay",
+      "help": "Xoay đối tượng đã chọn quanh chính nó, bằng cách kéo các vòng màu — mỗi trục một vòng."
+    },
+    "sceneScale": {
+      "title": "Đổi tỉ lệ",
+      "help": "Làm đối tượng đã chọn to lên hay nhỏ đi, bằng cách kéo các tay nắm của nó."
+    },
+    "sceneFrame": {
+      "title": "Căn khung Vùng chọn",
+      "help": "Đưa camera lại gần đối tượng đã chọn để nó lấp đầy khung nhìn. Tiện khi bạn bị lạc hoặc khi một đối tượng quá nhỏ. Khi chưa chọn gì, căn khung toàn bộ cảnh."
+    },
+    "sceneSnap": {
+      "title": "Bắt dính",
+      "help": "Bật hoặc tắt bắt dính của các tay nắm: khi đó di chuyển, xoay và đổi tỉ lệ sẽ đi theo từng nấc."
+    },
+    "sceneSpace": {
+      "title": "Hệ trục cục bộ",
+      "help": "Căn các tay nắm theo hướng của chính đối tượng thay vì theo hướng của thế giới. Trên một đối tượng đã xoay, đó là thứ cho phép di chuyển nó “về phía trước của nó” thay vì về hướng bắc."
+    },
+    "sceneGrid": {
+      "title": "Lưới",
+      "help": "Hiện hoặc ẩn lưới sàn."
+    },
+    "sceneStats": {
+      "title": "Thống kê engine",
+      "help": "Hiện hoặc ẩn bảng thống kê của engine phủ lên khung nhìn."
+    },
+    "sceneViewFront": {
+      "title": "Nhìn từ phía trước",
+      "help": "Đặt camera trước cảnh, vuông góc với trục. Khung nhìn tham chiếu để đánh giá một dáng hình."
+    },
+    "sceneViewBack": {
+      "title": "Nhìn từ phía sau",
+      "help": "Đặt camera phía sau cảnh, thẳng hàng với trục."
+    },
+    "sceneViewRight": {
+      "title": "Nhìn từ bên phải",
+      "help": "Đặt camera ở bên phải cảnh, thẳng hàng với trục."
+    },
+    "sceneViewLeft": {
+      "title": "Nhìn từ bên trái",
+      "help": "Đặt camera ở bên trái cảnh, thẳng hàng với trục."
+    },
+    "sceneViewTop": {
+      "title": "Nhìn từ trên xuống",
+      "help": "Đặt camera phía trên cảnh, nhìn thẳng xuống. Thứ dùng để bố trí các đối tượng trên mặt đất."
+    },
+    "sceneViewBottom": {
+      "title": "Nhìn từ dưới lên",
+      "help": "Đặt camera dưới cảnh, nhìn thẳng lên."
+    },
+    "sceneQuad": {
+      "title": "Bốn khung nhìn",
+      "help": "Chia khung nhìn làm bốn — trên, trước và cạnh, quanh khung nhìn đang bay. Mỗi phần tư xoay quanh theo con trỏ; phần đang bay giữ các gizmo."
+    },
+    "sceneGroup": {
+      "title": "Nhóm",
+      "help": "Xếp các đối tượng đã chọn dưới cùng một nhóm. Di chuyển nhóm là di chuyển tất cả, và ⌘Z gỡ việc gộp nhóm."
+    },
+    "sceneRename": {
+      "title": "Đổi tên",
+      "help": "Mở tên của actor đã chọn trong Outliner để gõ lại, giống như nhấp đúp vào nó."
+    },
+    "sceneDuplicate": {
+      "title": "Nhân bản",
+      "help": "Đặt một bản sao của vùng chọn đúng ngay tại chỗ đó, rồi chọn nó."
+    },
+    "sceneDelete": {
+      "title": "Xóa",
+      "help": "Loại bỏ mọi thứ được chọn khỏi cảnh. Không có gì bị mất vĩnh viễn: ⌘Z đưa nó trở lại."
+    },
+    "sceneSelectAll": {
+      "title": "Chọn tất cả",
+      "help": "Chọn mọi actor trong cảnh."
+    },
+    "sceneDeselect": {
+      "title": "Bỏ chọn",
+      "help": "Làm trống vùng chọn: các tay nắm biến mất."
+    },
+    "sceneFindInContentBrowser": {
+      "title": "Tìm trong Trình duyệt nội dung",
+      "help": "Hiện trong Trình duyệt nội dung các tệp tạo nên các actor đã chọn: mô hình, vật liệu, hình ảnh, âm thanh, script."
+    },
+    "sceneUndo": {
+      "title": "Hoàn tác",
+      "help": "Hoàn tác việc cuối cùng bạn đã làm trong cảnh."
+    },
+    "sceneRedo": {
+      "title": "Làm lại",
+      "help": "Làm lại những gì bạn vừa hoàn tác. Hữu ích khi hoàn tác quá nhiều."
+    },
+    "explorerOpen": {
+      "title": "Mở",
+      "help": "Mở tệp đã chọn: một cảnh trong khung nhìn, một script trong trình soạn thảo mã, một hình ảnh trong trình xem."
+    },
+    "explorerRename": {
+      "title": "Đổi tên",
+      "help": "Đổi tên tệp hoặc thư mục đã chọn, ngay tại chỗ."
+    },
+    "explorerDuplicate": {
+      "title": "Nhân bản",
+      "help": "Đặt một bản sao của các tệp đã chọn bên cạnh chúng."
+    },
+    "explorerDelete": {
+      "title": "Xóa",
+      "help": "Chuyển các tệp đã chọn vào thùng rác của dự án, nơi có thể khôi phục chúng."
+    },
+    "explorerSelectAll": {
+      "title": "Chọn tất cả",
+      "help": "Chọn mọi thứ mà thư mục hiện tại đang hiển thị."
+    },
+    "sceneSelect": {
+      "title": "Chọn",
+      "help": "Công cụ cơ bản: bấm vào một đối tượng trong cảnh để chọn nó, mà không làm gì với nó. Đây là công cụ bạn quay về giữa hai lần thao tác."
+    },
+    "undo": {
+      "title": "Hoàn tác",
+      "help": "Hoàn tác hành động cuối cùng bạn thực hiện trong tài liệu này. Mỗi tài liệu có ngăn xếp riêng: hoàn tác tác động lên tab ở phía trước, không phải những tab khác."
+    },
+    "redo": {
+      "title": "Làm lại",
+      "help": "Làm lại những gì bạn vừa hoàn tác. Hữu ích khi hoàn tác quá nhiều."
+    },
+    "canvasZoomIn": {
+      "title": "Phóng to",
+      "help": "Phóng đại chế độ xem một bước, xung quanh giữa những gì có thể nhìn thấy. Hình ảnh chính nó không bị chạm — chỉ cách nhìn nó."
+    },
+    "canvasZoomOut": {
+      "title": "Thu nhỏ",
+      "help": "Thu nhỏ chế độ xem một bước, để lấy lại hình ảnh toàn bộ."
+    },
+    "canvasZoomFit": {
+      "title": "Vừa với cửa sổ",
+      "help": "Khung toàn bộ hình ảnh trong bảng, với một lề, và không bao giờ phóng to nó vượt quá kích thước thực tế của nó."
+    },
+    "canvasZoomActual": {
+      "title": "Kích thước thực tế",
+      "help": "Một pixel hình ảnh cho mỗi pixel màn hình: cái duy nhất tại đó độ sắc nét có thể được đánh giá."
+    },
+    "appNew": {
+      "title": "Mới…",
+      "help": "Mở cửa sổ tạo một dự án hoặc một tài liệu, từ bất kỳ màn hình nào"
+    },
+    "guiNew": {
+      "title": "Giao diện mới",
+      "help": "Mở cửa sổ Tài liệu mới cho giao diện: tên, mẫu khởi đầu và thư mục của nó"
+    },
+    "inputMapNew": {
+      "title": "Bản đồ kiểm soát mới",
+      "help": "Tạo một bản đồ đầu vào từ một điểm bắt đầu tiêu chuẩn"
+    },
+    "animationGraphNew": {
+      "title": "Đồ thị hoạt ảnh mới",
+      "help": "Mở cửa sổ Tài liệu mới cho đồ thị hoạt ảnh: tên, điểm xuất phát và thư mục của nó"
+    },
+    "landscapeBrushBigger": {
+      "title": "Tăng kích thước cọ",
+      "help": "Tăng cọ cảnh quan lên 5% mỗi lần nhấn"
+    },
+    "landscapeBrushSmaller": {
+      "title": "Giảm kích thước cọ",
+      "help": "Giảm cọ cảnh quan xuống 5% mỗi lần nhấn"
+    },
+    "landscapeStrengthUp": {
+      "title": "Tăng cường độ",
+      "help": "Tăng cường độ cọ cảnh quan mỗi lần nhấn"
+    },
+    "landscapeStrengthDown": {
+      "title": "Giảm cường độ",
+      "help": "Làm yếu cọ cảnh quan mỗi lần nhấn"
+    },
+    "landscapeFalloffUp": {
+      "title": "Làm mềm mép",
+      "help": "Mở rộng phần cọ cảnh quan mờ dần về phía mép"
+    },
+    "landscapeFalloffDown": {
+      "title": "Làm cứng mép",
+      "help": "Thu hẹp phần cọ cảnh quan mờ dần về phía mép"
+    },
+    "levelSequenceNew": {
+      "title": "Chuỗi mới",
+      "help": "Mở cửa sổ Tài liệu mới cho chuỗi: tên, mẫu và thư mục của nó"
+    },
+    "sequencerAddKey": {
+      "title": "Đặt key",
+      "help": "Đặt key cho biến đổi của các actor được chọn, tại đầu đọc"
+    },
+    "sequencerPlay": {
+      "title": "Phát hoặc tạm dừng",
+      "help": "Phát chuỗi trong khung nhìn 3D, hoặc dừng ngay tại vị trí hiện tại"
+    },
+    "sequencerToStart": {
+      "title": "Đi đến đầu",
+      "help": "Đưa đầu đọc về đầu phạm vi phát"
+    },
+    "sequencerToEnd": {
+      "title": "Đi đến cuối",
+      "help": "Đưa đầu đọc về cuối phạm vi phát"
+    },
+    "sequencerPreviousFrame": {
+      "title": "Khung hình trước",
+      "help": "Lùi đầu đọc lại một khung hình"
+    },
+    "sequencerNextFrame": {
+      "title": "Khung hình sau",
+      "help": "Tiến đầu đọc tới một khung hình"
+    },
+    "sequencerPreviousKey": {
+      "title": "Key trước",
+      "help": "Đưa đầu đọc đến key phía trước"
+    },
+    "sequencerNextKey": {
+      "title": "Key kế tiếp",
+      "help": "Đưa đầu đọc đến key phía sau"
+    },
+    "sequencerRangeStart": {
+      "title": "Bắt đầu phạm vi tại đây",
+      "help": "Cho phạm vi phát bắt đầu tại đầu đọc"
+    },
+    "sequencerRangeEnd": {
+      "title": "Kết thúc phạm vi tại đây",
+      "help": "Cho phạm vi phát kết thúc tại đầu đọc"
+    },
+    "sequencerDelete": {
+      "title": "Xóa",
+      "help": "Gỡ khỏi chuỗi những gì đang được chọn: key, đoạn cắt camera, sự kiện, âm thanh, chuỗi con"
+    },
+    "sequencerKeyAuto": {
+      "title": "Key dạng đường cong, tiếp tuyến tự động",
+      "help": "Chuyển các key được chọn thành đường cong có độ dốc do trình chỉnh sửa đặt, và không bao giờ vượt quá"
+    },
+    "sequencerKeyUser": {
+      "title": "Key dạng đường cong, tiếp tuyến người dùng",
+      "help": "Chuyển các key được chọn thành đường cong với một độ dốc duy nhất mà bạn đặt"
+    },
+    "sequencerKeyBreak": {
+      "title": "Key dạng đường cong, tiếp tuyến gãy",
+      "help": "Chuyển các key được chọn thành đường cong với hai độ dốc, khi đến và khi rời đi"
+    },
+    "sequencerKeyLinear": {
+      "title": "Key tuyến tính",
+      "help": "Đi từ key này đến key kế tiếp theo đường thẳng"
+    },
+    "sequencerKeyConstant": {
+      "title": "Key hằng số",
+      "help": "Giữ giá trị cho đến key kế tiếp, rồi nhảy"
+    },
+    "foliageTypeNew": {
+      "title": "Loại thảm thực vật mới",
+      "help": "Mở cửa sổ Tài liệu mới cho loại thảm thực vật: tên, mẫu khởi đầu và thư mục của nó"
+    },
+    "particleSystemNew": {
+      "title": "Hệ thống hạt mới",
+      "help": "Mở cửa sổ Tài liệu mới cho hệ thống hạt: tên, mẫu ban đầu và thư mục của nó"
+    },
+    "dataTableNew": {
+      "title": "Bảng dữ liệu mới",
+      "help": "Mở cửa sổ Tài liệu mới trên bảng dữ liệu: tên, mẫu ban đầu và thư mục của nó"
+    },
+    "materialNew": {
+      "title": "Vật liệu mới",
+      "help": "Mở cửa sổ Tài liệu mới cho vật liệu: tên, mẫu ban đầu và thư mục của nó"
+    },
+    "sceneIsolate": {
+      "title": "Cô lập vùng chọn",
+      "help": "Chỉ để lại trên màn hình các đối tượng đã chọn trong lúc bạn làm việc với chúng. Không gì bị thay đổi: nhấn lần thứ hai trả lại cảnh đúng như cũ, kể cả những đối tượng chính bạn đã ẩn."
+    },
+    "sceneHide": {
+      "title": "Ẩn vùng chọn",
+      "help": "Đưa các đối tượng đã chọn ra khỏi khung nhìn mà không đụng tới tài liệu. “Hiện tất cả” đưa chúng trở lại."
+    },
+    "sceneShowAll": {
+      "title": "Hiện tất cả",
+      "help": "Hủy việc ẩn và cô lập đã làm từ khung nhìn. Những đối tượng mà chính tài liệu khai là ẩn thì vẫn ẩn."
+    },
+    "sceneDisplay": {
+      "title": "Chế độ hiển thị",
+      "help": "Lần lượt đổi những gì khung nhìn vẽ: các bề mặt, riêng các cạnh của chúng, hay cả hai cùng lúc. Trình đơn của nút cho phép chọn thẳng một kiểu."
+    },
+    "sceneCopy": {
+      "title": "Sao chép",
+      "help": "Giữ lại những gì được chọn để có thể dán sau này, ở đây hoặc ở một cảnh khác. Đây là bảng tạm riêng của studio: nó không động đến bảng tạm hệ thống."
+    },
+    "sceneCut": {
+      "title": "Cắt",
+      "help": "Giữ lại những gì được chọn rồi lấy nó ra khỏi cảnh. ⌘Z đưa nó trở lại."
+    },
+    "scenePaste": {
+      "title": "Dán",
+      "help": "Đặt những gì đã sao chép vào cảnh hiện tại phía trước, và chọn nó. Dán hai lần tạo hai bản sao riêng biệt."
+    },
+    "sceneUngroup": {
+      "title": "Bỏ nhóm",
+      "help": "Đưa các actor ra khỏi nhóm đã chọn, tại chỗ và không di chuyển chúng, rồi xóa các nhóm đã trống."
+    },
+    "sceneAttach": {
+      "title": "Gắn vào actor chọn sau cùng",
+      "help": "Gắn các actor đã chọn vào dưới actor được chọn sau cùng: di chuyển nó sẽ kéo theo chúng. Giống như thả chúng lên dòng của nó trong Outliner, nhưng bằng bàn phím."
+    },
+    "sceneSnapToFloor": {
+      "title": "Đặt xuống đất",
+      "help": "Hạ thẳng từng actor được chọn xuống cho đến khi nó nằm trên thứ bên dưới: mặt đất, địa hình, một vật khác. Actor không có gì bên dưới thì giữ nguyên vị trí."
+    },
+    "sceneSelectChildren": {
+      "title": "Chọn các con",
+      "help": "Thay vùng chọn bằng những gì nằm ngay bên dưới nó, xuống đúng một cấp. Tiện để lấy nội dung của một nhóm mà không lấy chính nhóm đó."
+    },
+    "sceneSelectDescendants": {
+      "title": "Chọn tất cả hậu duệ",
+      "help": "Thay vùng chọn bằng mọi thứ nằm bên dưới nó, ở mọi cấp."
+    },
+    "sceneSelectSameKind": {
+      "title": "Chọn cùng loại",
+      "help": "Chọn mọi actor trong cảnh cùng loại với những actor đã chọn: cùng hình dạng với một lưới, cùng kiểu với một đèn."
+    },
+    "sceneGameView": {
+      "title": "Khung nhìn game",
+      "help": "Hiện cảnh như trò chơi sẽ hiện: không lưới, không biểu tượng đèn và camera, không khối, không viền hay gizmo. Gọi lại, nó trả lại các phần trợ giúp."
+    },
+    "sceneImmersive": {
+      "title": "Khung nhìn đắm chìm",
+      "help": "Mở rộng khung nhìn ra toàn bộ cửa sổ, hai thanh của nó đi theo: các bảng và thanh menu nằm bên dưới. Gọi lại, nó trả lại bố cục."
+    },
+    "sceneBookmarkSet": {
+      "help": "Ghi nhớ vị trí camera và điểm nó đang nhìn dưới chữ số này, thay cho những gì trước đó đang giữ. Dấu trang được lưu cùng cảnh, và ⌘Z sẽ hoàn tác nó."
+    },
+    "sceneBookmarkJump": {
+      "help": "Đưa camera trở về vị trí mà dấu trang này ghi nhớ. Bị mờ khi cảnh chưa có dấu trang nào dưới chữ số này."
+    },
+    "sceneBookmarkSet0": {
+      "title": "Đặt dấu trang 0"
+    },
+    "sceneBookmarkJump0": {
+      "title": "Chuyển đến dấu trang 0"
+    },
+    "sceneBookmarkSet1": {
+      "title": "Đặt dấu trang 1"
+    },
+    "sceneBookmarkJump1": {
+      "title": "Chuyển đến dấu trang 1"
+    },
+    "sceneBookmarkSet2": {
+      "title": "Đặt dấu trang 2"
+    },
+    "sceneBookmarkJump2": {
+      "title": "Chuyển đến dấu trang 2"
+    },
+    "sceneBookmarkSet3": {
+      "title": "Đặt dấu trang 3"
+    },
+    "sceneBookmarkJump3": {
+      "title": "Chuyển đến dấu trang 3"
+    },
+    "sceneBookmarkSet4": {
+      "title": "Đặt dấu trang 4"
+    },
+    "sceneBookmarkJump4": {
+      "title": "Chuyển đến dấu trang 4"
+    },
+    "sceneBookmarkSet5": {
+      "title": "Đặt dấu trang 5"
+    },
+    "sceneBookmarkJump5": {
+      "title": "Chuyển đến dấu trang 5"
+    },
+    "sceneBookmarkSet6": {
+      "title": "Đặt dấu trang 6"
+    },
+    "sceneBookmarkJump6": {
+      "title": "Chuyển đến dấu trang 6"
+    },
+    "sceneBookmarkSet7": {
+      "title": "Đặt dấu trang 7"
+    },
+    "sceneBookmarkJump7": {
+      "title": "Chuyển đến dấu trang 7"
+    },
+    "sceneBookmarkSet8": {
+      "title": "Đặt dấu trang 8"
+    },
+    "sceneBookmarkJump8": {
+      "title": "Chuyển đến dấu trang 8"
+    },
+    "sceneBookmarkSet9": {
+      "title": "Đặt dấu trang 9"
+    },
+    "sceneBookmarkJump9": {
+      "title": "Chuyển đến dấu trang 9"
+    },
+    "sceneFrameFollow": {
+      "title": "Theo dõi vùng chọn",
+      "help": "Đóng khung vùng chọn và giữ nó trong khung nhìn: thứ gì di chuyển sẽ kéo camera theo, ở đúng góc và khoảng cách đã chọn. Gọi lại lần nữa thì nó buông ra."
+    },
+    "sceneProjection": {
+      "title": "Phép chiếu",
+      "help": "Chuyển giữa phối cảnh, nơi các đường lùi xa hội tụ, và phép chiếu trực giao, nơi các đường song song vẫn song song. Đó là thứ cho phép đánh giá một sự căn chỉnh bằng mắt."
+    },
+    "sceneMaximize": {
+      "title": "Phóng to khung nhìn",
+      "help": "Thu gọn mọi bảng quanh các tài liệu để nhường chỗ cho khung nhìn; tiêu đề, thanh bên và thanh trạng thái vẫn giữ nguyên. Gọi lại, các bảng sẽ trở về như cũ."
+    },
+    "scenePilot": {
+      "title": "Điều khiển actor",
+      "help": "Camera chiếm chỗ của actor được chọn và nhìn theo hướng actor nhìn; khi bay hoặc xoay khung nhìn, actor sẽ đi theo, để ngắm một camera hay một đèn bằng mắt. Gọi lại thì thoát ra. Toàn bộ chuyến bay được hoàn tác trong một bước."
+    },
+    "sceneSnapToView": {
+      "title": "Đặt vào camera",
+      "help": "Đặt các actor đã chọn vào vị trí camera của khung nhìn, xoay theo hướng nó nhìn. Tiện để đặt một camera hay một đèn đúng vào thứ đang thấy."
+    },
+    "sceneLockMovement": {
+      "title": "Khóa di chuyển",
+      "help": "Khóa mọi ổ khóa của các actor đã chọn: cả tay nắm lẫn Chi tiết đều không còn di chuyển chúng. Gọi lại thì mở ra. Khóa giữ suốt phiên làm việc, như mọi ổ khóa khác."
+    },
+    "skyboxNew": {
+      "title": "Bầu trời mới",
+      "help": "Mở cửa sổ Tài liệu mới cho bầu trời: tên và thư mục của nó"
+    },
+    "skyboxView": {
+      "title": "Thay đổi chế độ xem",
+      "help": "Lặp lại bốn cách nhìn bầu trời: ngập trong, toàn cảnh, chéo, các mặt."
+    },
+    "skyboxProbes": {
+      "title": "Đầu dò ánh sáng",
+      "help": "Hiển thị hoặc ẩn các quả cầu chứng thực. Một bầu trời được đánh giá bằng những gì nó chiếu sáng, không phải hình ảnh của nó."
+    }
+  },
+  "keys": {
+    "Space": "Khoảng trắng",
+    "Enter": "Nhập",
+    "Escape": "Thoát",
+    "Delete": "Xóa",
+    "Backspace": "Backspace",
+    "Tab": "Tab",
+    "Home": "Nhà",
+    "End": "Kết thúc",
+    "PageUp": "Trang trước",
+    "PageDown": "Trang tiếp"
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "dataTable": {
+    "document": {
+      "hint": "Una tabella di dati: righe con nome e colonne tipizzate, che gli script leggono con game.data. Seleziona una riga per modificarla in Dettagli.",
+      "views": "Viste della tabella di dati",
+      "view": {
+        "table": "Tabella",
+        "json": "JSON"
+      },
+      "viewHint": {
+        "table": "Le righe e i loro valori, in sola lettura; una riga si modifica in Dettagli",
+        "json": "Il file così come è scritto, da modificare come testo"
+      },
+      "loading": "Lettura della tabella di dati…",
+      "loadFailed": "Impossibile leggere questa tabella di dati.",
+      "invalid": "Questo testo non è una tabella di dati valida: non è ancora stato preso in considerazione.",
+      "writeFailed": "Impossibile salvare la tabella di dati.",
+      "jsonLabel": "Testo della tabella di dati"
+    },
+    "bar": {
+      "add": "Aggiungi una riga",
+      "addHint": "Aggiunge una riga in fondo alla tabella, con il valore predefinito di ogni colonna",
+      "duplicate": "Duplica la riga",
+      "duplicateHint": "Aggiunge una copia della riga scelta, subito dopo di essa",
+      "remove": "Elimina la riga",
+      "removeHint": "Rimuove la riga scelta dalla tabella",
+      "pickRowFirst": "Scegli prima una riga nella tabella: questa agisce solo sulla riga scelta, che è mostrata.",
+      "importCsv": "Importa un CSV",
+      "importCsvHint": "Sostituisce le righe con quelle di un file la cui prima riga riporta i nomi delle colonne; devono essere le colonne di questa tabella",
+      "exportCsv": "Esporta in CSV",
+      "exportCsvHint": "Scarica le righe in un file da aprire in un foglio di calcolo, comprese le modifiche non salvate"
+    },
+    "menu": {
+      "duplicate": "Duplica",
+      "duplicateHint": "Aggiunge una copia di questa riga, subito dopo di essa",
+      "moveUp": "Sposta la riga in su",
+      "moveUpHint": "Porta questa riga prima della precedente: è l’ordine che leggono gli script",
+      "moveDown": "Sposta la riga in giù",
+      "moveDownHint": "Porta questa riga dopo la successiva: è l’ordine che leggono gli script",
+      "copy": "Copia",
+      "copyHint": "Conserva questa riga per incollarla qui o in un’altra tabella",
+      "paste": "Incolla",
+      "pasteHint": "Aggiunge in fondo la riga copiata, con i valori che questa tabella può accettare",
+      "remove": "Elimina",
+      "removeHint": "Rimuove questa riga dalla tabella"
+    },
+    "table": {
+      "empty": "Questa tabella non ha ancora righe.",
+      "noMatch": "Nessuna riga corrisponde a questa ricerca.",
+      "nameHint": "La chiave di ogni riga, unica: è con essa che uno script trova una riga"
+    },
+    "types": {
+      "text": "Testo",
+      "number": "Numero",
+      "boolean": "Sì o no",
+      "color": "Colore",
+      "asset": "File del progetto"
+    },
+    "typeHints": {
+      "text": "Parole, della lunghezza che si vuole: un nome, una descrizione",
+      "number": "Una quantità, con o senza decimali: un prezzo, dei punti vita",
+      "boolean": "Una casella da spuntare, che lo script legge come true o false: impilabile, boss…",
+      "color": "Un colore, che lo script legge scritto #rrggbb",
+      "asset": "Il percorso di un file del progetto: un’immagine, un modello, un suono…"
+    },
+    "row": {
+      "title": "Riga",
+      "description": "La riga scelta nella tabella, così come la leggono gli script.",
+      "nameHint": "La chiave di questa riga, unica nella tabella: uno script la trova con row(questo nome). Un nome già in uso viene rifiutato",
+      "valueHint": "Ciò che questa riga contiene in questa colonna; il pulsante a fine riga ripristina il valore predefinito della colonna",
+      "assetValueHint": "Il file che questa riga contiene in questa colonna: scegliilo nell’elenco, sfoglia il progetto o trascinalo qui. Il pulsante a fine riga rimuove il file",
+      "none": "Questa tabella non ha ancora righe."
+    },
+    "columns": {
+      "title": "Colonne",
+      "description": "Ciò che ogni riga contiene. La prima colonna, Name, c’è sempre: contiene le chiavi delle righe.",
+      "add": "Aggiungi una colonna",
+      "addHint": "Aggiunge una colonna del tipo scelto: ogni riga riceve il suo valore predefinito",
+      "empty": "Questa tabella ha solo la colonna Name. Aggiungine una con +.",
+      "name": "Nome",
+      "nameHint": "La parola con cui uno script legge questa colonna; le righe mantengono i loro valori quando cambia, ma uno script che legge la vecchia parola non trova più nulla",
+      "remove": "Rimuovi la colonna",
+      "removeHint": "Rimuove questa colonna e il suo valore da ogni riga",
+      "type": "Tipo",
+      "typeHint": "Ciò che la colonna contiene; a un cambiamento, le righe mantengono ciò che si converte e ricevono il valore predefinito per il resto.",
+      "default": "Predefinito",
+      "defaultHint": "Il valore che riceve una nuova riga, e che restituisce il pulsante di fine riga; cambiarlo non tocca le righe già presenti",
+      "accepts": "File accettati",
+      "acceptsChoose": "Scegli i tipi di file",
+      "acceptsHint": "Apre l’elenco dei tipi di file che questa colonna può accettare",
+      "acceptsRowHint": "Spuntata, questa colonna riceve i file di questo tipo; se non c’è nulla di spuntato, li riceve tutti. Una riga che contiene un file di un tipo non spuntato torna al valore predefinito",
+      "acceptsAny": "Tutti i file",
+      "stems": {
+        "text": "Testo",
+        "number": "Numero",
+        "boolean": "Booleano",
+        "color": "Colore",
+        "asset": "File"
+      }
+    },
+    "asset": {
+      "none": "Nessun file",
+      "missing": "File non trovato",
+      "browse": "Sfoglia",
+      "browseHint": "Apre la finestra che mostra i file del progetto che questa colonna accetta",
+      "clear": "Rimuovi il file"
+    }
+  }
+}

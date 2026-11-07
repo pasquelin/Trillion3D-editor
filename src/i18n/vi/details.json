@@ -1,0 +1,462 @@
+{
+  "details": {
+    "kinds": {
+      "mesh": "Hình dạng",
+      "light": "Đèn",
+      "camera": "Camera",
+      "group": "Nhóm",
+      "playerStart": "Điểm xuất phát người chơi",
+      "trigger": "Bộ kích hoạt",
+      "model": "Mô hình",
+      "constraint": "Ràng buộc vật lý",
+      "particleEffect": "Hiệu ứng hạt",
+      "ambientSound": "Âm thanh môi trường",
+      "audioVolume": "Khối âm thanh"
+    },
+    "shapes": {
+      "box": "Khối lập phương",
+      "sphere": "Mặt cầu",
+      "cylinder": "Trụ",
+      "cone": "Hình nón",
+      "torus": "Torus",
+      "plane": "Mặt phẳng",
+      "capsule": "Viên nang"
+    },
+    "lights": {
+      "directional": "Có hướng (mặt trời)",
+      "point": "Điểm",
+      "spot": "Đèn rọi",
+      "ambient": "Môi trường",
+      "hemisphere": "Bầu trời (bán cầu)",
+      "rectArea": "Hình chữ nhật"
+    },
+    "settings": {
+      "title": "Cảnh",
+      "world": "Thế giới",
+      "sceneName": "Tên",
+      "sceneFile": "Tệp",
+      "sceneActors": "Actor",
+      "sceneLights": "Ánh sáng",
+      "background": "Màu nền",
+      "gravity": "Trọng lực (m/s²)",
+      "player": "Người chơi",
+      "walkSpeed": "Tốc độ đi bộ (m/s)",
+      "jumpSpeed": "Tốc độ nhảy (m/s)",
+      "jumps": "Số lần nhảy",
+      "killZ": "Ngưỡng rơi (m)",
+      "partOn": "Hoạt động",
+      "skyParts": {
+        "atmosphere": "Khí quyển",
+        "sun": "Mặt trời",
+        "skyLight": "Ánh sáng bầu trời",
+        "heightFog": "Sương mù theo độ cao",
+        "clouds": "Mây"
+      },
+      "skyPartNeeds": {
+        "clouds": "Mây cần khí quyển: hãy bật nó trước, trong mục Khí quyển"
+      },
+      "skyPartHints": {
+        "atmosphere": "Không khí của hành tinh: màu bầu trời, bình minh và hoàng hôn, làn sương nhuộm xanh phía xa. Mây cần nó. Khi tắt, nó không còn được vẽ và các cài đặt của nó bị quên đi",
+        "sun": "Mặt trời: ánh sáng có hướng, đĩa mặt trời, bóng đổ và các chùm tia của nó. Khi tắt, nó không còn được vẽ và các cài đặt của nó bị quên đi",
+        "skyLight": "Ánh sáng mà bầu trời tỏa khắp nơi, chiếu sáng các vùng trong bóng râm. Khi tắt, các cài đặt của nó bị quên đi",
+        "heightFog": "Một lớp sương mù dày hơn ở gần mặt đất và loãng dần khi lên cao. Khi tắt, nó không còn được vẽ và các cài đặt của nó bị quên đi",
+        "clouds": "Mây thể tích, được mặt trời chiếu sáng, đổ bóng xuống. Khi tắt, chúng không còn được vẽ và các cài đặt của chúng bị quên đi"
+      },
+      "skyGroups": {
+        "atmosphere": {
+          "air": "Thành phần không khí",
+          "planet": "Hành tinh",
+          "render": "Kết xuất"
+        },
+        "sun": {
+          "shafts": "Tia sáng",
+          "clouds": "Mặt trời và mây",
+          "advanced": "Nâng cao"
+        },
+        "skyLight": {
+          "source": "Nguồn sáng",
+          "occlusion": "Vật thể che bầu trời",
+          "clouds": "Dưới mây",
+          "rays": "Dò tia"
+        },
+        "heightFog": {
+          "reach": "Phạm vi",
+          "views": "Nơi nó được vẽ"
+        },
+        "clouds": {
+          "storm": "Giông bão và sét",
+          "layout": "Bố cục",
+          "shape": "Hình dạng",
+          "light": "Chiếu sáng",
+          "reach": "Phạm vi và chất lượng",
+          "haze": "Sương mờ trên mây",
+          "visibility": "Hiển thị"
+        }
+      },
+      "skyGroupHints": {
+        "atmosphere": {
+          "air": "Các khí tạo nên màu của bầu trời. Hãy chỉnh chúng cho bầu trời của một hành tinh khác hoặc cho không khí rất ô nhiễm.",
+          "planet": "Kích thước của hành tinh và vị trí của nó dưới cảnh. Chỉ thấy được khi ở rất cao hoặc trong một cảnh rất lớn.",
+          "render": "Chi phí tính toán và những gì được vẽ lên màn hình."
+        },
+        "sun": {
+          "shafts": "Các tia sáng từ mặt trời và những tia mà các vật thể cắt trong sương mờ khi bạn nhìn về phía nó.",
+          "clouds": "Bóng mà mây đổ xuống đất và ánh sáng mặt trời bên trong chúng.",
+          "advanced": "Các cài đặt hiếm dùng: nhiều đèn có hướng, sương mù thể tích."
+        },
+        "skyLight": {
+          "source": "Hình ảnh bầu trời đến từ đâu khi nó không được chụp trực tiếp, và ánh sáng được phép làm gì.",
+          "occlusion": "Bóng môi trường ở những nơi có mái che, thông qua các trường khoảng cách.",
+          "clouds": "Ánh sáng của không khí giảm dần dưới mây.",
+          "rays": "Ánh sáng khuếch tán của bầu trời được tìm bằng tia sáng thay vì đọc từ ảnh chụp."
+        },
+        "heightFog": {
+          "reach": "Nơi sương mù dừng lại ở xa, và màu nó nhận từ khí quyển.",
+          "views": "Các góc nhìn thể hiện sương mù, và phần cắt của nó để ghép hình."
+        },
+        "clouds": {
+          "storm": "Màu của mây bão và sét. Dành cho bầu trời đe dọa.",
+          "layout": "Mây nằm ở đâu và họ mây nào chiếm ưu thế. Để bố trí một bầu trời chính xác.",
+          "shape": "Các nhiễu làm vỡ mây: viền, cuộn xoáy, độ mịn. Chỉ tinh chỉnh sau khi đã chỉnh độ phủ.",
+          "light": "Cách ánh sáng xuyên qua mây: bóng tự thân, phản xạ, quầng sáng, mặt đất.",
+          "reach": "Mây được dò đến đâu và mịn đến mức nào: sự đánh đổi giữa độ sắc nét và tốc độ.",
+          "haze": "Làm chậm lớp sương của không khí phủ lên các đám mây gần.",
+          "visibility": "Nơi mây có ý nghĩa: góc nhìn, ảnh chụp bầu trời, ghép trên một nền khác."
+        }
+      },
+      "backgroundHint": "Màu đơn sắc được vẽ ở nơi không có gì khác: khí quyển và ảnh nền sẽ che phủ nó",
+      "gravityHint": "Lực kéo các vật thể và người chơi xuống dưới, tính bằng mét trên giây bình phương, khi chơi: 9,81 là Trái Đất, 1,62 là Mặt Trăng, 0 thì không còn rơi",
+      "killZHint": "Độ cao tính bằng mét mà dưới đó người chơi đang rơi sẽ hồi sinh tại điểm xuất phát người chơi (KillZ). Đặt nó dưới điểm thấp nhất của cảnh",
+      "walkSpeedHint": "Tốc độ đi bộ của người chơi, khi chơi, tính bằng mét trên giây",
+      "jumpSpeedHint": "Tốc độ hướng lên lúc bắt đầu cú nhảy, tính bằng mét trên giây: 4,2 m/s lên khoảng 0,9 m dưới trọng lực Trái Đất",
+      "jumpsHint": "Số lần nhảy người chơi có thể nối tiếp trước khi chạm đất lại: 1 là nhảy đơn, 2 là nhảy kép",
+      "noLevel": "Mở một cảnh để xem cài đặt của nó.",
+      "backdrop": "Nền",
+      "backdropKind": "Nền",
+      "backdrops": {
+        "sky": "Bầu trời vật lý",
+        "color": "Màu",
+        "skybox": "Bầu trời"
+      },
+      "backdropHints": {
+        "sky": "Bầu trời của engine phía sau cảnh: không khí, mặt trời, ánh sáng bầu trời, sương mù và mây, mỗi thứ được chỉnh trong phần riêng bên dưới. Ảnh được chọn ở hàng Bầu trời sẽ nằm sau mây và sương mù",
+        "color": "Một màu đơn sắc phía sau cảnh, không có bầu trời hay mặt trời: chỉ các đèn riêng của cảnh chiếu sáng nó. Đổi nền sẽ đưa bầu trời về giá trị ban đầu",
+        "skybox": "Chỉ một bầu trời của dự án, một ảnh hoặc video 360° phía sau cảnh: nó cũng chiếu sáng cảnh. Khí quyển, mặt trời, sương mù và mây sẽ tắt; bật lại khí quyển sẽ đưa bầu trời vật lý trở lại, ảnh nằm phía sau nó. Cần có một bầu trời hoặc một ảnh trong dự án"
+      },
+      "skybox": "Bầu trời",
+      "skyboxHint": "Thứ được treo phía sau cảnh: một tài liệu bầu trời, với phần chỉnh màu và mặt trời của nó, hoặc một ảnh hay video 360° nguyên bản. Với Bầu trời vật lý, nó nằm sau mây và sương mù; nếu không, riêng nó trở thành nền. Kéo một mục vào đây từ Trình duyệt nội dung",
+      "skyboxNone": "Không",
+      "skyboxMissing": "Bầu trời không tìm thấy",
+      "skyboxClear": "Xóa bầu trời",
+      "skyboxClearHint": "Gỡ thứ đang ở phía sau cảnh: các phần của bầu trời mà nó đã tắt hoặc bật sẽ trở lại như trước — tệp vẫn còn trong dự án",
+      "skyboxOpen": "Mở bầu trời",
+      "skyboxOpenHint": "Nhấp đôi lần để mở bầu trời này trong không gian riêng của nó"
+    },
+    "engine": "Engine (nâng cao)",
+    "engineHint": "Các trường engine của actor này mà các mục phía trên chưa xếp chỗ, kèm ý nghĩa. Trường được đặt ở đây được ưu tiên hơn phần còn lại.",
+    "engineSearch": "Tìm trường…",
+    "engineTargets": {
+      "object": "Đối tượng",
+      "material": "Vật liệu",
+      "light": "Đèn",
+      "physics": "Vật thể vật lý"
+    },
+    "collision": {
+      "title": "Va chạm",
+      "preset": "Cài đặt trước",
+      "byBody": "Mặc định ({{profile}})",
+      "profiles": {
+        "NoCollision": "Không va chạm",
+        "BlockAll": "Chặn tất cả",
+        "OverlapAll": "Chồng lấn tất cả",
+        "BlockAllDynamic": "Chặn tất cả (động)",
+        "OverlapAllDynamic": "Chồng lấn tất cả (động)",
+        "IgnoreOnlyPawn": "Bỏ qua nhân vật",
+        "OverlapOnlyPawn": "Chồng lấn nhân vật",
+        "Pawn": "Nhân vật",
+        "Spectator": "Người xem",
+        "CharacterMesh": "Mesh nhân vật",
+        "PhysicsActor": "Vật thể vật lý",
+        "Destructible": "Phá hủy được",
+        "InvisibleWall": "Tường vô hình",
+        "InvisibleWallDynamic": "Tường vô hình (động)",
+        "Trigger": "Vùng kích hoạt",
+        "Ragdoll": "Búp bê vải",
+        "Vehicle": "Phương tiện",
+        "UI": "Giao diện"
+      },
+      "enabled": "Bật va chạm",
+      "enabledModes": {
+        "noCollision": "Không va chạm",
+        "queryOnly": "Chỉ truy vấn (không vật lý)",
+        "physicsOnly": "Chỉ vật lý (không truy vấn)",
+        "queryAndPhysics": "Truy vấn và vật lý"
+      },
+      "objectType": "Loại đối tượng",
+      "responsesTitle": "Phản hồi",
+      "responses": {
+        "ignore": "Bỏ qua",
+        "overlap": "Chồng lấn",
+        "block": "Chặn"
+      },
+      "allChannels": "Tất cả",
+      "channels": {
+        "visibility": "Tầm nhìn",
+        "camera": "Camera",
+        "worldStatic": "Thế giới tĩnh",
+        "worldDynamic": "Thế giới động",
+        "pawn": "Nhân vật",
+        "physicsBody": "Vật thể vật lý",
+        "vehicle": "Phương tiện",
+        "destructible": "Phá hủy được"
+      },
+      "shape": "Hình dạng",
+      "shapes": {
+        "auto": "Tự động",
+        "box": "Hộp",
+        "sphere": "Mặt cầu",
+        "capsule": "Viên nang",
+        "cylinder": "Trụ",
+        "hull": "Bao lồi",
+        "triangles": "Mesh chính xác",
+        "compound": "Phức hợp"
+      },
+      "halfExtents": "Nửa kích thước (m)",
+      "radius": "Bán kính (m)",
+      "halfHeight": "Nửa chiều cao (m)",
+      "presetHint": "Một cài đặt có sẵn cho loại đối tượng và các phản hồi của nó; “Mặc định” theo loại vật thể",
+      "enabledHint": "Khối va chạm dùng vào việc gì: truy vấn (tia, kiểm tra chồng lấn), vật lý (va đập), cả hai hoặc không gì cả",
+      "objectTypeHint": "Kênh mà vật thể này thuộc về: các vật thể khác phản hồi nó theo phản hồi riêng của chúng",
+      "responsesHint": "Với mỗi kênh, vật thể này làm gì khi một đối tượng thuộc kênh đó chạm vào: bỏ qua, báo lại hoặc chặn lại",
+      "allChannelsHint": "Đặt cùng một phản hồi cho mọi kênh cùng lúc",
+      "channelHints": {
+        "visibility": "Các tia ngắm và tia bắn do script phóng ra: chặn sẽ che những gì nằm phía sau",
+        "camera": "Các tia của camera game: chặn sẽ kéo camera lại gần khi vật thể này chen vào giữa",
+        "worldStatic": "Các vật thể đứng yên của cảnh nền: sàn, tường, đá",
+        "worldDynamic": "Các phần chuyển động của cảnh nền: cửa, bục di động, đồ vật bị đẩy",
+        "pawn": "Thân của người chơi và của các nhân vật đi bộ",
+        "physicsBody": "Các vật thể giao cho mô phỏng: thùng, bóng, mảnh vỡ",
+        "vehicle": "Các phương tiện được lái",
+        "destructible": "Các đối tượng vỡ thành mảnh"
+      },
+      "shapeHint": "Khối va chạm: “Tự động” suy ra nó từ hình dạng, nếu không thì là một hình đơn giản, tính toán rẻ hơn",
+      "halfExtentsHint": "Nửa kích thước của hộp va chạm tính bằng mét, về mỗi phía từ tâm, trước khi đổi tỉ lệ",
+      "radiusHint": "Bán kính của khối va chạm, tính bằng mét, trước khi đổi tỉ lệ",
+      "halfHeightHint": "Nửa chiều cao phần thẳng của khối, tính bằng mét, trước khi đổi tỉ lệ"
+    },
+    "materialKinds": {
+      "standard": "Tiêu chuẩn",
+      "physical": "Vật lý (thủy tinh, vecni, vải)",
+      "basic": "Không chiếu sáng",
+      "lambert": "Mờ (Lambert)",
+      "phong": "Nhựa (Phong)",
+      "toon": "Hoạt hình",
+      "shadow": "Bắt bóng"
+    },
+    "materialPhysical": "Thủy tinh, vecni và vải",
+    "uvModes": {
+      "stretch": "Kéo giãn theo hình dạng",
+      "repeat": "Lặp theo mét",
+      "world": "Căn theo thế giới"
+    },
+    "cameraProjections": {
+      "perspective": "Phối cảnh",
+      "orthographic": "Trực giao"
+    },
+    "damping": {
+      "linear": "Hãm vận tốc",
+      "linearHint": "Phần vận tốc mà vật tự mất đi mỗi giây, như bị không khí cản lại (giảm chấn tuyến tính): 0 giữ lại toàn bộ",
+      "angular": "Hãm xoay",
+      "angularHint": "Phần chuyển động quay mà vật tự mất đi mỗi giây: càng cao, vật càng nhanh ngừng quay"
+    },
+    "categories": {
+      "materialOverrides": "Cài đặt vật liệu",
+      "translucency": "Bán trong suốt",
+      "translucencySelfShadowing": "Bóng thể tích",
+      "rendering": "Kết xuất",
+      "lightSource": "Hình dạng nguồn",
+      "lightAdvanced": "Ánh sáng nâng cao",
+      "contactShadow": "Bóng tiếp xúc",
+      "rayTracedShadow": "Bóng tia",
+      "lightShafts": "Tia sáng",
+      "atmosphereAndCloud": "Mặt trời và khí quyển",
+      "cloudShadow": "Bóng và ánh sáng của mây",
+      "distanceFieldShadows": "Bóng theo trường khoảng cách",
+      "hairShadow": "Bóng tóc",
+      "performance": "Hiệu năng"
+    },
+    "categoryHints": {
+      "materialOverrides": "Cách vật liệu hòa với những gì ở phía sau nó, và các mặt nào nó vẽ",
+      "translucency": "Ánh sáng, sương mù và bóng mà một bề mặt trong suốt nhận được, và khi nào nó được vẽ",
+      "translucencySelfShadowing": "Bóng mà một bề mặt trong suốt đổ xuống và tự nhận lấy, cùng với bóng cổ điển và công tắc của dự án",
+      "rendering": "Thứ tự giữa các vật trong suốt, chiều sâu riêng cho hậu xử lý, lỗ trong alpha và bộ nhớ đệm bóng",
+      "lightSource": "Kích thước của nguồn và cách ánh sáng của nó suy giảm theo khoảng cách",
+      "lightAdvanced": "Chia ánh sáng giữa phản chiếu, phản xạ và sương mù, và chọn thứ nó chiếu sáng",
+      "contactShadow": "Một bóng mảnh được vẽ trên màn hình nơi các vật chạm vào một bề mặt",
+      "rayTracedShadow": "Thay bản đồ bóng của đèn này bằng tia thật",
+      "lightShafts": "Các tia tối trong sương mờ và quầng sáng quanh mặt trời",
+      "atmosphereAndCloud": "Thứ mà đèn này trở thành trên bầu trời: đĩa của nó và không khí nó đi qua",
+      "cloudShadow": "Bóng mà mây đổ xuống dưới mặt trời này, và ánh sáng của nó bên trong chúng",
+      "distanceFieldShadows": "Chỉ với bản đồ bóng cổ điển: kéo dài bóng ra xa bằng cách dò qua các trường khoảng cách",
+      "hairShadow": "Bóng dày của tóc dạng sợi",
+      "performance": "Khoảng cách mà sau đó ánh sáng không còn được vẽ"
+    },
+    "shadingModels": {
+      "defaultLit": "Chiếu sáng mặc định",
+      "subsurface": "Dưới bề mặt",
+      "preintegratedSkin": "Da tiền tích hợp",
+      "subsurfaceProfile": "Hồ sơ dưới bề mặt (da)",
+      "twoSidedFoliage": "Thảm thực vật hai mặt",
+      "eye": "Mắt"
+    },
+    "lightingChannels": {
+      "label": "Kênh chiếu sáng",
+      "objectHint": "Một đèn chỉ chiếu sáng vật này, và vật này chỉ đổ bóng trong đèn đó khi chúng dùng chung một trong các ô này: để chiếu sáng một nhân vật mà không chạm vào bối cảnh. Mặc định chỉ ô 0",
+      "lightHint": "Đèn này chỉ chiếu sáng các vật dùng chung một trong các ô này, và chỉ những vật đó mới đổ bóng trong nó: để chiếu sáng một nhân vật mà không chạm vào bối cảnh. Bỏ tick hết thì nó không chiếu sáng gì; sương mù và ánh sáng gián tiếp bỏ qua nó"
+    },
+    "triggerShapes": {
+      "box": "Hộp",
+      "sphere": "Mặt cầu",
+      "capsule": "Viên nang"
+    },
+    "lightFunction": "Hàm chiếu sáng",
+    "jointKinds": {
+      "fixed": "Cố định",
+      "point": "Khớp cầu",
+      "hinge": "Bản lề",
+      "slider": "Thanh trượt",
+      "distance": "Khoảng cách (dây)",
+      "cone": "Hình nón",
+      "swingTwist": "Khớp vai (đung đưa và xoắn)",
+      "sixDof": "Sáu bậc tự do"
+    },
+    "jointMotors": {
+      "none": "Không",
+      "velocity": "Tốc độ",
+      "position": "Vị trí"
+    },
+    "constraintNone": "Không",
+    "constraintWorld": "Thế giới",
+    "sixDofAxes": {
+      "x": "Trượt theo X",
+      "y": "Trượt theo Y",
+      "z": "Trượt theo Z",
+      "turnX": "Xoay quanh X",
+      "turnY": "Xoay quanh Y",
+      "turnZ": "Xoay quanh Z"
+    },
+    "sixDofAxisHint": "Tự do: chuyển động được phép dọc theo hoặc quanh trục này; nếu không thì bị khóa. X đi theo trục của ràng buộc",
+    "searchNothing": "Không có thuộc tính nào của lựa chọn này mang tên đó.",
+    "multiple_one": "{{count, number}} actor được chọn",
+    "multiple_many": "{{count, number}} actor được chọn: giá trị bạn nhập sẽ áp dụng cho tất cả chúng",
+    "multiple_other": "{{count, number}} actor được chọn: giá trị bạn nhập sẽ áp dụng cho tất cả chúng",
+    "multipleKinds_one": "{{count, number}} actor được chọn",
+    "multipleKinds_many": "{{count, number}} actor thuộc các loại khác nhau: chỉ hiện các thuộc tính chung của chúng",
+    "multipleKinds_other": "{{count, number}} actor thuộc các loại khác nhau: chỉ hiện các thuộc tính chung của chúng",
+    "multipleValues": "Nhiều giá trị",
+    "unset": "Không",
+    "multipleValuesShort": "—",
+    "needs": {
+      "on": "Hãy bật {{names}} trước.",
+      "off": "Hãy tắt {{names}} trước.",
+      "change": "Hãy thay đổi {{names}} trước.",
+      "zero": "Hãy đưa {{names}} về 0 trước.",
+      "raise": "Hãy nâng {{names}} lên trên {{past}} trước.",
+      "lower": "Hãy hạ {{names}} xuống dưới {{past}} trước.",
+      "set": "Hãy đặt {{names}} thành “{{to}}” trước.",
+      "away": "Không có tác dụng khi {{names}} ở “{{from}}”: hãy đổi cài đặt này trước.",
+      "parts": "Hãy bật {{parts}} trước, trong Chi tiết của cảnh, khi chưa chọn gì.",
+      "partsHere": "Hãy bật {{parts}} trước, trong bảng này.",
+      "named": "“{{name}}”",
+      "namedSetting": "“{{name}}” (Cài đặt › {{place}})",
+      "namedPart": "“{{name}}” ({{place}})",
+      "partNames": {
+        "atmosphere": "khí quyển",
+        "sun": "mặt trời",
+        "skyLight": "ánh sáng bầu trời",
+        "heightFog": "sương mù",
+        "clouds": "mây"
+      },
+      "say": {
+        "seeThrough": "Không có tác dụng với bề mặt đục: hãy hạ độ mờ đục xuống dưới 1 trước, hoặc chọn chế độ hòa trộn khác.",
+        "opaqueSurface": "Không có tác dụng với bề mặt trong suốt: hãy đặt lại độ mờ đục về 1 và chế độ hòa trộn về Bình thường trước.",
+        "colorImage": "Không có tác dụng khi không có ảnh: hãy chọn một ảnh trong “Màu cơ sở” trước.",
+        "hiddenActor": "Không có tác dụng khi vật còn hiển thị: hãy ẩn nó trước, hoặc đưa nó vào một nhóm.",
+        "lightFunction": "Hãy chọn một “Hình ảnh chiếu” trước, ngay phía trên.",
+        "emissiveColor": "Màu đen không phát ra gì: hãy chọn một màu khác trong “Phát xạ” trước.",
+        "emissiveStrengthFirst": "Hãy nâng “Cường độ phát xạ” lên trên 0 trước.",
+        "subsurfaceColor": "Màu đen không cho gì xuyên qua: hãy chọn một “Màu bên trong” khác trước.",
+        "transmissionFirst": "Hãy nâng “Độ trong suốt” lên trên 0 trước.",
+        "clearcoatFirst": "Hãy nâng “Lớp vecni” lên trên 0 trước.",
+        "sheenFirst": "Hãy nâng “Lông tơ vải” lên trên 0 trước.",
+        "metalnessFirst": "Hãy nâng “Độ kim loại” lên trên 0 trước.",
+        "roughnessFirst": "Hãy nâng “Độ nhám” lên trên 0 trước.",
+        "specularFirst": "Không có tác dụng cho đến khi bề mặt có giá trị riêng: hãy đổi “Cường độ phản chiếu” trước.",
+        "noVarnishNorGlass": "Lông tơ vải nhường chỗ cho kính và lớp vecni: hãy đưa “Độ trong suốt” và “Lớp vecni” về 0 trước.",
+        "blendMode": "Không có tác dụng ở chế độ Đục: hãy chọn một “Chế độ hòa trộn” khác trước.",
+        "maskedBlend": "Hãy chọn “Được che” trong “Chế độ hòa trộn” trước.",
+        "springFirst": "Không có lò xo thì không có gì để giảm chấn: hãy nâng “Lò xo (Hz)” lên trên 0 trước.",
+        "airCoversColor": "Khí quyển phủ lên nó: hãy tắt nó trước, trong mục Khí quyển bên dưới.",
+        "pictureCoversColor": "Ảnh nền phủ lên nó: hãy chọn “Màu” trong “Nền” trước.",
+        "wired": "Một dây nối đã cung cấp giá trị này: hãy gỡ nó ra để đặt tại đây.",
+        "wirePosition": "Hãy nối một thứ gì đó vào đầu vào Vị trí của nút này trước."
+      }
+    },
+    "copyProperty": "Sao chép",
+    "copyPropertyHint": "Giữ giá trị của thuộc tính này để dán vào một thuộc tính cùng loại, ở đây hoặc trên actor khác",
+    "pasteProperty": "Dán",
+    "pastePropertyHint": "Gán cho thuộc tính này giá trị đã sao chép, thành một bước có thể hoàn tác",
+    "pastePropertyNone": "Không có gì để dán ở đây: hãy sao chép trước một thuộc tính cùng loại (một số, một màu, một lựa chọn trong danh sách này…)",
+    "favourite": "Thêm vào yêu thích",
+    "favouriteHint": "Giữ thuộc tính này trong danh sách yêu thích: ngôi sao ở đầu bảng chỉ hiển thị chúng, trên mọi actor",
+    "unfavourite": "Gỡ khỏi yêu thích",
+    "unfavouriteHint": "Thuộc tính này sẽ không còn được ngôi sao ở đầu bảng hiển thị",
+    "favouritesOnly": "Chỉ yêu thích",
+    "favouritesOnlyHint": "Chỉ hiển thị các thuộc tính yêu thích của bạn, mọi phần đều mở; nhấp chuột phải vào một thuộc tính sẽ thêm hoặc gỡ nó",
+    "favouritesNone": "Không có thuộc tính yêu thích nào ở đây: nhấp chuột phải vào tên một thuộc tính sẽ thêm nó vào yêu thích.",
+    "copySection": "Sao chép phần",
+    "copySectionHint": "Giữ mọi giá trị của phần này, để dán chúng lên một phần cùng loại, ở đây hoặc trên actor khác",
+    "pasteSection": "Dán phần",
+    "pasteSectionHint": "Đặt cho phần này các giá trị đã sao chép mà nó có chung, thành một bước có thể hoàn tác",
+    "pasteSectionNone": "Không có gì để dán ở đây: hãy sao chép trước một phần có chung thuộc tính với phần này",
+    "post": {
+      "grading": "Cấu độc quyền",
+      "exposureAuto": "Phơi sáng tự động",
+      "exposureAutoHint": "Ảnh tự sáng lên hoặc tối đi theo ánh sáng của những gì nó hiển thị. Khi bỏ chọn, phơi sáng giữ nguyên ở con số bên dưới.",
+      "exposure": "Phơi sáng",
+      "exposureHint": "Nhân với lượng sáng nhận được: 1 giữ nguyên, 2 làm sáng gấp đôi. Giá trị này chỉ có tác dụng khi phơi sáng tự động được bỏ chọn.",
+      "needs": {
+        "exposureFixed": "Hãy bỏ chọn “Phơi sáng tự động” trước."
+      },
+      "toneMapping": "Đường cong hiển thị",
+      "toneMappingHint": "Đưa ánh sáng của cảnh về dải màu của màn hình. “Điện ảnh” làm mềm vùng sáng như phim; “Không” cắt chúng ngay.",
+      "toneMappings": {
+        "none": "Không",
+        "filmic": "Điện ảnh"
+      },
+      "vignette": "Vignette",
+      "vignetteHint": "Làm tối các cạnh và mang mắt quay trở lại trung tâm",
+      "vignetteRowHint": "Độ mạnh làm tối viền: 0 không làm tối viền nào, 0,4 là giá trị của động cơ.",
+      "sharpen": "Độ sắc",
+      "sharpenHint": "Mang ra chi tiết tốt thông qua mặt nạ mờ",
+      "amount": "Số lượng",
+      "amountHint": "Độ mạnh làm sắc nét, từ 0 đến 10: 0 giữ nguyên ảnh.",
+      "bloom": "Halo luminous",
+      "bloomHint": "Làm tràn ánh sáng xung quanh bất kỳ cái nào vượt quá ngưỡng",
+      "intensity": "Cường độ",
+      "intensityHint": "Nhân toàn bộ quầng sáng: 0 sẽ tắt nó, và lượt xử lý khi đó không tốn gì.",
+      "threshold": "Ngưỡng",
+      "thresholdHint": "Độ sáng vượt qua mức này thì một điểm sẽ phát sáng; -1 cho mọi điểm phát sáng, tỉ lệ với ánh sáng của chúng.",
+      "radius": "Bán kính",
+      "radiusHint": "Nhân kích thước của từng cấp trong sáu cấp của quầng sáng: giá trị càng cao, quầng sáng lan càng xa.",
+      "depthOfField": "Chiều sâu trường",
+      "depthOfFieldHint": "Lấy tiêu điểm ở một khoảng cách và để phần còn lại tan đi",
+      "enabled": "Hoạt động",
+      "enabledHint": "Thêm lượt chiều sâu trường vào ảnh; khi bỏ chọn, lượt này bị gỡ bỏ cùng các cài đặt của nó.",
+      "focusDistance": "Khoảng cách lấy tiêu",
+      "focusDistanceHint": "Khoảng cách, tính bằng mét, mà tại đó ảnh rõ nét.",
+      "aperture": "Khẩu độ",
+      "apertureHint": "Khẩu độ ống kính, theo số f từ 1 đến 32: giá trị càng lớn thì cảnh càng giữ được nhiều phần rõ nét."
+    }
+  }
+}

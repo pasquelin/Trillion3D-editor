@@ -1,0 +1,52 @@
+{
+  "activity": {
+    "all": "Tout",
+    "allHint": "Enlève ce filtre : le journal remontre tout",
+    "clearFilters": "Tout afficher",
+    "dismiss": "Masquer",
+    "failures_many": "{{count, number}} échecs",
+    "failures_one": "{{count, number}} échec",
+    "failures_other": "{{count, number}} échecs",
+    "filterHint": "N’affiche que les entrées de ce genre — plusieurs peuvent être cochées",
+    "filters": {
+      "levels": "Niveau",
+      "topics": "Sujet",
+      "summary": "{{facet}} : {{choice}}",
+      "hint": "Choisit les valeurs à retenir — aucune cochée les retient toutes"
+    },
+    "notPlacedFiles_one": "« {{names}} » n’a pas été placé : cette surface ne prend pas ce type de fichier",
+    "notPlacedFiles_many": "« {{names}} » n’ont pas été placés : cette surface ne prend pas ces types de fichiers",
+    "notPlacedFiles_other": "« {{names}} » n’ont pas été placés : cette surface ne prend pas ces types de fichiers",
+    "levels": {
+      "info": "Information",
+      "warn": "Avertissement",
+      "error": "Échec"
+    },
+    "noMatch": "Rien ne correspond à ce filtre.",
+    "none": "Rien à signaler.",
+    "open": "Afficher le journal",
+    "openHint": "Ouvre le journal — et marque comme lu tout ce qui s’y trouve",
+    "topics": {
+      "generation": "Génération",
+      "import": "Import",
+      "library": "Bibliothèque",
+      "document": "Document",
+      "project": "Projet",
+      "shell": "Interface",
+      "assistant": "Assistant",
+      "game": "Jeu"
+    },
+    "searchHint": "N’affiche que les lignes qui contiennent ce texte",
+    "clear": "Vider le journal",
+    "clearHint": "Efface toutes les lignes du Journal de sortie ; les filtres restent en place",
+    "openPanel": "Ouvrir le Journal de sortie",
+    "openPanelHint": "Affiche le journal dans son panneau, où chaque ligne se lit en entier et se recherche",
+    "dismissHint": "Retire cet avis ; la ligne reste dans le Journal de sortie",
+    "generated_many": "{{count, number}} assets générés",
+    "generated_one": "{{count, number}} asset généré",
+    "generated_other": "{{count, number}} assets générés",
+    "jobCancelled": "Génération « {{name}} » annulée",
+    "jobFailed": "La génération « {{name}} » a échoué",
+    "jobWaitsForProject": "« {{label}} » est terminée. Son résultat vous attend dans le projet {{project}} : rouvrez-le dans les sept jours pour le récupérer."
+  }
+}

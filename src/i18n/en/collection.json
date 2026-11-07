@@ -1,0 +1,17 @@
+{
+  "collection": {
+    "search": "Search…",
+    "searchHint": "Filter the collection by name",
+    "sort": "Sort",
+    "gridView": "Icons",
+    "listView": "List",
+    "smaller": "Smaller thumbnails",
+    "larger": "Larger thumbnails",
+    "loading": "Loading…",
+    "noMatch": "No result for this filter.",
+    "more": "More filters",
+    "fewer": "Fewer filters",
+    "moreHint": "Shows the remaining filters and the display options",
+    "fewerHint": "Folds the filters away, to make room for the collection"
+  }
+}

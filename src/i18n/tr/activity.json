@@ -1,0 +1,52 @@
+{
+  "activity": {
+    "all": "Tümü",
+    "allHint": "Bu filtreyi kaldırır: günlük yeniden her şeyi gösterir",
+    "clearFilters": "Tümünü göster",
+    "dismiss": "Gizle",
+    "failures_one": "{{count, number}} başarısızlık",
+    "failures_many": "{{count, number}} başarısızlık",
+    "failures_other": "{{count, number}} başarısızlık",
+    "filterHint": "Yalnızca bu türdeki girdileri gösterir — aynı anda birkaçı işaretlenebilir",
+    "filters": {
+      "levels": "Düzey",
+      "topics": "Konu",
+      "summary": "{{facet}}: {{choice}}",
+      "hint": "Tutulacak değerleri seçer — hiçbiri işaretli değilse tümü tutulur"
+    },
+    "notPlacedFiles_one": "«{{names}}» yerleştirilmedi: bu yüzey bu tür dosyayı almaz",
+    "notPlacedFiles_many": "«{{names}}» yerleştirilmedi: bu yüzey bu tür dosyaları almaz",
+    "notPlacedFiles_other": "«{{names}}» yerleştirilmedi: bu yüzey bu tür dosyaları almaz",
+    "levels": {
+      "info": "Bilgi",
+      "warn": "Uyarı",
+      "error": "Başarısızlık"
+    },
+    "noMatch": "Bu filtreye uyan bir şey yok.",
+    "none": "Bildirilecek bir şey yok.",
+    "open": "Etkinlik günlüğünü göster",
+    "openHint": "Etkinlik günlüğünü açar — ve içindeki her şeyi okundu olarak işaretler",
+    "topics": {
+      "generation": "Üretim",
+      "import": "İçe aktarma",
+      "library": "Kitaplık",
+      "document": "Belge",
+      "project": "Proje",
+      "shell": "Arayüz",
+      "assistant": "Asistan",
+      "game": "Oyun"
+    },
+    "searchHint": "Yalnızca bu metni içeren satırları gösterir",
+    "clear": "Günlüğü temizle",
+    "clearHint": "Çıktı Günlüğü’ndeki bütün satırları siler; filtreler olduğu gibi kalır",
+    "openPanel": "Çıktı Günlüğü’nü aç",
+    "openPanelHint": "Günlüğü kendi panelinde gösterir; burada her satır baştan sona okunur ve aranabilir",
+    "dismissHint": "Bu bildirimi kaldırır; satır Çıktı Günlüğü’nde kalır",
+    "generated_one": "{{count, number}} varlık üretildi",
+    "generated_many": "{{count, number}} varlık üretildi",
+    "generated_other": "{{count, number}} varlık üretildi",
+    "jobCancelled": "“{{name}}” üretimi iptal edildi",
+    "jobFailed": "“{{name}}” üretimi başarısız oldu",
+    "jobWaitsForProject": "“{{label}}” tamamlandı. Sonucu {{project}} projesinde bekliyor: almak için yedi gün içinde projeyi yeniden açın."
+  }
+}

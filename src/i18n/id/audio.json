@@ -1,0 +1,29 @@
+{
+  "audio": {
+    "fileRole": "Suara proyek yang Anda sunting: tidak ada yang ditulis sebelum “Terapkan”",
+    "unreadable": "File ini tidak dapat didekode.",
+    "copyName": "{{name}} (disunting)",
+    "selection": "Seleksi {{from}} – {{to}}",
+    "noSelection": "Seret pada bentuk gelombang untuk menyeleksi",
+    "savedBeside": "{{source}} tidak dapat ditulis kembali: suntingannya disimpan sebagai {{path}}. Apa pun yang memutar {{source}}, termasuk game yang diekspor, tetap memutar aslinya."
+  },
+  "audioTools": {
+    "crop": "Pangkas",
+    "cropHint": "Mempersempit suara hingga sebatas seleksi",
+    "fadeIn": "Pudar masuk",
+    "fadeInHint": "Menaik dari senyap sepanjang seleksi",
+    "fadeOut": "Pudar keluar",
+    "fadeOutHint": "Menurun ke senyap sepanjang seleksi",
+    "normalize": "Normalkan",
+    "normalizeHint": "Membawa level ke −14 LUFS",
+    "trimSilence": "Rapikan senyap",
+    "trimSilenceHint": "Mempersempit suara ke bagian yang bukan senyap",
+    "compare": "A/B",
+    "compareHint": "Mendengarkan sumbernya, tanpa mengurungkan apa pun",
+    "apply": "Terapkan",
+    "applyHint": "Menulis suara yang telah disunting ke file aslinya; suntingan dan riwayatnya terhapus, dan ini tidak dapat dibatalkan",
+    "applyCompressedHint": "File terkompresi (MP3, OGG, M4A, FLAC) tidak dapat ditulis ulang: gunakan “Simpan sebagai baru”",
+    "saveAs": "Simpan sebagai baru",
+    "saveAsHint": "Menulis salinan ke folder suara, tanpa mengubah sumbernya"
+  }
+}

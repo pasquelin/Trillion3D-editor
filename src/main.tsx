@@ -1,0 +1,62 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { i18nReady } from '@/i18n/i18n'
+import '@/styles/editor.css'
+import { registerAllActions } from '@/core/actions/catalog'
+import { holdPageZoom } from '@/helpers/pageZoom'
+import { onAction } from '@/core/actions/registry'
+import { startBridgeClient } from '@/mcp/bridgeClient'
+import { registerWebMcp } from '@/mcp/webmcp'
+import { writeLog } from '@/stores/editor'
+import { useProjectStore } from '@/stores/project'
+import { startProjectUrls } from '@/vfs/projectUrls'
+import { restoreLastProject } from '@/project/projects'
+import { loadEngineSchema } from '@/engine/engineSchema'
+import { startMaterialLive } from '@/features/material/materialLive'
+import { startDocumentKinds } from '@/features/document/documentKinds'
+import { startFoliageAssetSync } from '@/features/foliage/foliageAssetSync'
+import { guardUnsavedWork } from '@/features/shell/Document/unsavedDocuments'
+import { startDocumentsMemory } from '@/features/shell/documentsMemory'
+import { App } from './App'
+
+registerAllActions()
+// Before a level is built: its meshes read their material files through the editor's documents.
+startMaterialLive()
+startDocumentKinds()
+startDocumentsMemory()
+startFoliageAssetSync()
+guardUnsavedWork(window)
+holdPageZoom(window)
+
+// What an agent does is written down where a person can read it.
+onAction(event => {
+  if (event.source !== 'mcp' && event.source !== 'webmcp') return
+  writeLog(
+    'info',
+    event.source,
+    `${event.name} ${event.result.ok ? 'ok' : `refused: ${event.result.error}`}`,
+  )
+})
+
+void startProjectUrls().catch(error =>
+  writeLog('error', 'files', `Project files cannot be served: ${String(error)}`),
+)
+void loadEngineSchema().catch(error => writeLog('error', 'engine', String(error)))
+void restoreLastProject()
+  .catch(error =>
+    writeLog('warning', 'project', `The last project did not reopen: ${String(error)}`),
+  )
+  .finally(() => useProjectStore.setState({ known: true }))
+startBridgeClient()
+registerWebMcp()
+
+const root = document.getElementById('root')
+if (!root) throw new Error('index.html has no #root')
+// The first frame in the reader's language, not French for the blink its bundle takes to arrive.
+void i18nReady.then(() =>
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  ),
+)

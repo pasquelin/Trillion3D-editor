@@ -1,0 +1,10 @@
+{
+  "imageView": {
+    "zoom": "{{value}} — ukuran sebenarnya",
+    "zoomIn": "Perbesar",
+    "zoomOut": "Perkecil",
+    "fit": "Sesuaikan",
+    "fitHint": "Menyesuaikan gambar dengan jendela",
+    "actualHint": "Ukuran sebenarnya — satu piksel gambar untuk satu piksel layar"
+  }
+}

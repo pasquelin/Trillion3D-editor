@@ -1,0 +1,29 @@
+{
+  "audio": {
+    "fileRole": "The project sound you are editing: nothing is written until “Apply”",
+    "unreadable": "This file could not be decoded.",
+    "copyName": "{{name}} (edited)",
+    "selection": "Selection {{from}} – {{to}}",
+    "noSelection": "Drag across the waveform to select",
+    "savedBeside": "{{source}} cannot be written back: its edits were saved as {{path}}. Whatever plays {{source}}, the exported game included, still plays the original."
+  },
+  "audioTools": {
+    "crop": "Crop",
+    "cropHint": "Bring the sound down to the selection",
+    "fadeIn": "Fade in",
+    "fadeInHint": "Rise from silence across the selection",
+    "fadeOut": "Fade out",
+    "fadeOutHint": "Fall to silence across the selection",
+    "normalize": "Normalise",
+    "normalizeHint": "Bring the level to −14 LUFS",
+    "trimSilence": "Trim silence",
+    "trimSilenceHint": "Pull the sound in to what is not silence",
+    "compare": "A/B",
+    "compareHint": "Hear the source, without undoing anything",
+    "apply": "Apply",
+    "applyHint": "Writes the edited sound over its own file; the edits and their history are cleared, and this cannot be undone",
+    "applyCompressedHint": "A compressed file (MP3, OGG, M4A, FLAC) cannot be written back: use “Save as new”",
+    "saveAs": "Save as new",
+    "saveAsHint": "Writes a copy into the sounds folder, leaving the source as it is"
+  }
+}

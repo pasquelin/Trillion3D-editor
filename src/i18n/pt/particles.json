@@ -1,0 +1,271 @@
+{
+  "particles": {
+    "document": {
+      "hint": "Um sistema de partículas: emissores, cada um com uma pilha de módulos, e os parâmetros que o jogo define. Um ator “Efeito de partículas” o reproduz.",
+      "views": "Vistas do sistema de partículas",
+      "view": {
+        "system": "Sistema",
+        "json": "JSON"
+      },
+      "viewHint": {
+        "system": "A prévia ao vivo, os emissores, os parâmetros de usuário e a pilha do emissor escolhido",
+        "json": "O arquivo como está escrito, para editar como texto"
+      },
+      "loading": "Lendo o sistema de partículas…",
+      "loadFailed": "Este sistema de partículas não pôde ser lido.",
+      "invalid": "Este texto não é um sistema de partículas válido: ele ainda não é levado em conta.",
+      "writeFailed": "O sistema de partículas não pôde ser salvo.",
+      "jsonLabel": "Texto do sistema de partículas"
+    },
+    "preview": {
+      "label": "Prévia do sistema de partículas",
+      "tools": "Ferramentas da prévia",
+      "restart": "Reiniciar",
+      "restartHint": "Apaga as partículas e faz cada ciclo recomeçar do início, como na primeira reprodução",
+      "activate": "Ativar",
+      "activateHint": "Faz os emissores voltarem a gerar partículas",
+      "deactivate": "Desativar",
+      "deactivateHint": "Interrompe a geração; as partículas já geradas terminam o seu tempo de vida",
+      "burst": "Rajada",
+      "burstHint": "Gera 50 partículas de uma vez em cada emissor, além do seu fluxo contínuo",
+      "readout": "≈ {{alive}} partículas · {{pools}} pools",
+      "starting": "Iniciando a prévia…",
+      "unsupported": "Este navegador não tem WebGPU: a prévia não pode iniciar.",
+      "failed": "A prévia não pôde iniciar (o Registro de saída diz por quê)."
+    },
+    "timeline": {
+      "label": "Ciclos dos emissores",
+      "loop": "Ciclo {{loop}}",
+      "done": "Concluído",
+      "burst": "Rajada de {{amount}} em {{time}} s"
+    },
+    "emitters": {
+      "title": "Emissores",
+      "description": "Cada emissor gera as suas próprias partículas; escolha um para ajustá-lo abaixo.",
+      "add": "Adicionar um emissor",
+      "addHint": "Adiciona um emissor simples, pronto para reproduzir: um fluxo contínuo, um cone para cima, um fade e a renderização em discos",
+      "duplicate": "Duplicar o emissor",
+      "duplicateHint": "Adiciona uma cópia do emissor escolhido, logo depois dele",
+      "remove": "Remover o emissor",
+      "removeHint": "Remove o emissor escolhido e todos os seus módulos do sistema",
+      "toggle": "Ativar ou desativar {{name}}",
+      "toggleHint": "Um emissor desativado não gera nada e não custa nada, mantendo suas configurações",
+      "empty": "Nenhum emissor: adicione um com o botão +."
+    },
+    "emitter": {
+      "title": "Emissor escolhido",
+      "description": "O seu nome, e o interruptor que o desliga sem perder as suas configurações.",
+      "name": "Nome",
+      "nameHint": "O nome exibido na lista, que os scripts também passam a burst para mirar este emissor.",
+      "enabled": "Ativado",
+      "enabledHint": "Desativado, o emissor não gera nada e não custa nada: as suas configurações ficam ocultas, sem se perder.",
+      "advanced": "Configurações avançadas",
+      "advancedHint": "Raramente se mexe: quantas partículas são mantidas, a aleatoriedade do efeito e quando ele é desenhado.",
+      "determinism": "Reprodução idêntica",
+      "determinismHint": "Ativado, o efeito se repete de forma idêntica a cada reprodução e de um ator para o outro (determinismo). Desativado, cada reprodução sorteia o seu: duas fogueiras lado a lado deixam de se parecer.",
+      "seed": "Seed",
+      "seedHint": "O número a partir do qual saem os sorteios aleatórios: mude-o para outro efeito com as mesmas configurações. Sem reprodução idêntica, ele só escolhe os pontos da zona de geração.",
+      "capacity": "Partículas máx.",
+      "capacityHint": "O máximo de partículas que o emissor mantém vivas (capacidade); além disso, as mais antigas são substituídas. Automático: {{capacity}}, a partir da taxa, do tempo de vida e das rajadas."
+    },
+    "parameters": {
+      "title": "Parâmetros de usuário",
+      "description": "Valores que o jogo muda sem tocar no sistema: por ator em Detalhes, por script com setParameter. Uma configuração de módulo os lê assim que estiver ligada.",
+      "add": "Adicionar um parâmetro",
+      "addHint": "Adiciona um parâmetro de usuário; depois, vincule-o a uma configuração de módulo com o botão de vínculo da sua linha",
+      "types": {
+        "float": "Número",
+        "vector": "Vetor",
+        "color": "Cor"
+      },
+      "typeHints": {
+        "float": "Um número: uma taxa, um raio, um tempo de vida, uma velocidade…",
+        "vector": "Três números: uma direção de cone, uma força. As linhas de três eixos ainda não têm botão de vínculo: esse vínculo é definido por uma ação de agente",
+        "color": "Uma cor: a das partículas na geração ou na morte"
+      },
+      "stems": {
+        "float": "Número",
+        "vector": "Vetor",
+        "color": "Cor"
+      },
+      "name": "Nome",
+      "nameHint": "O nome que os scripts passam a setParameter e que os vínculos exibem: letras, números e _, sem espaço. Confirmado com Enter ou ao sair do campo.",
+      "value": "Valor",
+      "valueHint": "O valor enquanto nem o ator nem um script der um outro.",
+      "remove": "Remover o parâmetro",
+      "removeHint": "Remove o parâmetro; as configurações que o liam voltam ao seu próprio valor",
+      "empty": "Nenhum parâmetro de usuário."
+    },
+    "stages": {
+      "emitterUpdate": "Emissão",
+      "particleSpawn": "Geração das partículas",
+      "particleUpdate": "Vida das partículas",
+      "render": "Renderização"
+    },
+    "stageHints": {
+      "emitterUpdate": "Quando o emissor gera partículas: o seu ciclo, a sua taxa, as suas rajadas.",
+      "particleSpawn": "O que uma partícula recebe ao ser gerada: tempo de vida, tamanho, cor, posição, impulso.",
+      "particleUpdate": "O que age sobre uma partícula enquanto ela vive: as forças, a transição da sua cor.",
+      "render": "Como as partículas são desenhadas na tela."
+    },
+    "modules": {
+      "emitterState": "Ciclo do emissor",
+      "spawnRate": "Taxa de geração",
+      "spawnBurst": "Rajada",
+      "initializeParticle": "Configurações da partícula",
+      "shapeLocation": "Zona de geração",
+      "addVelocityInCone": "Lançamento em cone",
+      "gravityForce": "Gravidade",
+      "accelerationForce": "Vento ou empurrão",
+      "colorOverLife": "Transição de cor",
+      "spriteRenderer": "Renderização em discos"
+    },
+    "moduleHints": {
+      "emitterState": "O ritmo do emissor (Estado do emissor): ele repete sem fim, um número de vezes ou uma só vez. O ciclo enquadra a taxa de geração e as rajadas.",
+      "spawnRate": "Gera partículas continuamente durante cada ciclo (Spawn Rate): fumaça, chama, chuva.",
+      "spawnBurst": "Gera de uma vez um lote de partículas, em um instante de cada ciclo (Spawn Burst): explosão, clarão, disparo.",
+      "initializeParticle": "O que cada partícula recebe ao ser gerada (Initialize Particle): seu tempo de vida, seu tamanho, sua cor e sua opacidade.",
+      "shapeLocation": "Distribui as gerações em uma caixa ou em uma esfera (Shape Location) em vez de um único ponto. O motor gera um pool em um só lugar: o emissor é, portanto, dividido entre pontos sorteados na forma.",
+      "addVelocityInCone": "Dá a cada partícula o seu impulso de partida, em uma direção sorteada em um cone (Add Velocity in Cone). Sem este módulo, elas nascem imóveis.",
+      "gravityForce": "Puxa todas as partículas em uma direção constante, para baixo de início (Gravity Force). Várias forças se somam.",
+      "accelerationForce": "Empurra todas as partículas em uma direção constante (Acceleration Force): um vento, uma chama que sobe. Várias forças se somam.",
+      "colorOverLife": "A cor e a opacidade seguem em linha reta da que têm na geração até a que têm na morte (Color over Life). Sem ele, elas não mudam.",
+      "spriteRenderer": "Desenha cada partícula como um disco voltado para a câmera, suavizado nas bordas (Sprite Renderer): o motor ainda não tem textura."
+    },
+    "module": {
+      "add": "Adicionar um módulo",
+      "addHint": "Adiciona a esta etapa um módulo que o motor sabe executar",
+      "remove": "Remover o módulo",
+      "removeHint": "Remove este módulo da pilha do emissor",
+      "enabled": "Ativado",
+      "enabledHint": "Desativado, o módulo deixa de executar: as suas configurações ficam ocultas, sem se perder."
+    },
+    "fields": {
+      "loop": "Repetição",
+      "loopCount": "Número de ciclos",
+      "loopDuration": "Duração (s)",
+      "loopDelay": "Espera (s)",
+      "rate": "Partículas/s",
+      "curve": "Taxa variável",
+      "curvePoints": "Curva da taxa",
+      "time": "Instante (s)",
+      "count": "Partículas",
+      "lifetime": "Tempo de vida (s)",
+      "lifetimeMin": "Vida mín. (s)",
+      "lifetimeMax": "Vida máx. (s)",
+      "size": "Raio (m)",
+      "color": "Cor",
+      "opacity": "Opacidade",
+      "intensity": "Intensidade",
+      "shape": "Forma",
+      "boxSize": "Tamanho (m)",
+      "sphereRadius": "Raio (m)",
+      "points": "Pontos",
+      "direction": "Direção",
+      "angle": "Abertura (°)",
+      "speed": "Velocidade (m/s)",
+      "speedMin": "Velocidade mín. (m/s)",
+      "speedMax": "Velocidade máx. (m/s)",
+      "gravity": "Força (m/s²)",
+      "acceleration": "Força (m/s²)",
+      "gradient": "Degradê",
+      "endColor": "Cor final",
+      "endOpacity": "Opacidade final",
+      "blend": "Mesclagem",
+      "softness": "Suavidade (m)",
+      "pass": "Passagem de renderização"
+    },
+    "fieldHints": {
+      "loop": "O que o emissor faz no fim de um ciclo.",
+      "loopCount": "Quantos ciclos o emissor executa antes de parar",
+      "loopDuration": "Os segundos que dura um ciclo: a taxa gera partículas durante esse tempo, e as rajadas são posicionadas nele",
+      "loopDelay": "Os segundos de espera antes de cada ciclo, sem gerar nada, a primeira incluída: para espaçar jatos ou atrasar um efeito.",
+      "rate": "As partículas geradas a cada segundo durante o ciclo; 0,5 gera uma a cada dois segundos. Em 0, nada mais é gerado e a curva fica acinzentada.",
+      "curve": "Faz a taxa variar ao longo do ciclo: um pulso, um sopro, uma partida lenta. Desligada, a taxa permanece constante",
+      "curvePoints": "A taxa é multiplicada pela curva, do início ao fim do ciclo. A linha em 1 a deixa como está. Arraste um ponto para movê-lo, clique duplo na linha para adicionar um, e em um ponto para removê-lo.",
+      "time": "Os segundos após o início de cada ciclo em que a rajada dispara. Colocada depois do fim do ciclo, ela nunca dispara.",
+      "count": "As partículas geradas de uma vez. Em 0, a rajada não faz nada e o seu instante fica acinzentado.",
+      "lifetime": "Os segundos que uma partícula vive, sorteados ao acaso para cada uma entre dois valores.",
+      "lifetimeMin": "Os segundos que vive a partícula de vida mais curta; cada uma sorteia a sua duração entre o mínimo e o máximo. Uma diferença torna o efeito menos mecânico.",
+      "lifetimeMax": "Os segundos que vive a partícula de vida mais longa. Mais tempo de vida significa mais partículas na tela para a mesma taxa.",
+      "size": "O raio de cada partícula, que não muda durante a sua vida. A escala do ator o multiplica.",
+      "color": "A cor de uma partícula na geração. Um vermelho, um verde ou um azul em 0 permanece por toda a vida: sobre o preto, a cor final não pode nada e fica acinzentada.",
+      "opacity": "A opacidade de uma partícula na geração: 0 invisível, 1 sólida; em Aditivo, ela dosa a luz somada. Em 0, nada pode fazê-la aparecer e o que a desenha fica acinzentado.",
+      "intensity": "Multiplica a cor pela vida toda: acima de 1, a partícula brilha e o bloom a faz irradiar. Use de 5 a 14 para fogo ou faíscas. Em 0, a partícula fica preta e a sua cor fica acinzentada.",
+      "shape": "O volume em que os pontos de geração são sorteados.",
+      "boxSize": "As dimensões da caixa, nos eixos do ator. Em 0 em um eixo, ela se achata em plano: uma chuva, uma lâmina.",
+      "sphereRadius": "O raio da esfera onde são sorteados os pontos de geração.",
+      "points": "Os lugares de onde as partículas são geradas, sorteados a partir da seed: quanto mais pontos, mais cheia a forma. Cada um é um pool do motor, cerca de 0,08 ms de GPU a partir de uma dúzia.",
+      "direction": "O eixo do cone nos eixos do ator: girar o ator gira o jato. Em 0, 0, 0, ele aponta para cima.",
+      "angle": "O semiângulo do cone: 0 faz um jato reto, 180 lança em todas as direções, e então a direção fica desativada.",
+      "speed": "Os metros por segundo na partida, sorteados ao acaso para cada partícula entre dois valores.",
+      "speedMin": "A velocidade de partida mais lenta; cada partícula sorteia a sua entre o mínimo e o máximo. Em 0 dos dois lados, elas ficam no lugar e o cone fica desativado.",
+      "speedMax": "A velocidade de partida mais rápida. A escala do ator a multiplica.",
+      "gravity": "O vetor de aceleração, nos eixos do mundo: girar o ator não o gira. -9,81 em Y é a gravidade terrestre; menos que isso, uma queda lenta.",
+      "acceleration": "O vetor de aceleração, nos eixos do mundo: um vento em X ou em Z, uma chama que sobe em Y. Ele se soma às outras forças.",
+      "gradient": "O que o degradê percorre, da geração (à esquerda) até a morte (à direita), em linha reta: ele se lê, não se ajusta. O motor só tem essas duas paradas.",
+      "endColor": "A cor atingida na morte. O motor multiplica a cor de geração: um vermelho, verde ou azul que ela não tem não pode aparecer.",
+      "endOpacity": "A opacidade atingida na morte: 0 para se apagar em vez de sumir de uma vez, mais que a da geração para aparecer em degradê.",
+      "blend": "Como as partículas se misturam ao que está atrás delas.",
+      "softness": "A distância em que uma partícula se apaga ao encontrar uma superfície atrás dela, para evitar um corte seco. Grande para fumaças grandes, pequena para faíscas.",
+      "pass": "O momento da imagem em que as partículas são desenhadas (passe de translucidez), o que decide quais desfoques as atingem. Aparece sobretudo com a profundidade de campo ou o desfoque de movimento."
+    },
+    "loops": {
+      "infinite": "Sem fim",
+      "infiniteHint": "Sem fim: recomeça enquanto o efeito estiver reproduzindo.",
+      "multiple": "Várias vezes",
+      "multipleHint": "Várias vezes: para depois do número de ciclos indicado logo abaixo.",
+      "once": "Uma vez",
+      "onceHint": "Uma vez: para depois do primeiro ciclo, para uma explosão ou um impacto."
+    },
+    "blends": {
+      "additive": "Aditivo (luz)",
+      "additiveHint": "Aditivo: a luz deles se soma à imagem, que só pode clarear, em qualquer ordem. Para fogo, faíscas, magia.",
+      "premultiplied": "Cobrindo (matéria)",
+      "premultipliedHint": "Cobrindo (premultiplied): elas escondem o que está atrás. Para fumaça, poeira."
+    },
+    "passes": {
+      "afterDepthOfField": "Depois da profundidade de campo",
+      "afterDepthOfFieldHint": "Depois da profundidade de campo: nenhum desfoque de foco as atinge.",
+      "beforeDepthOfField": "Antes da profundidade de campo",
+      "beforeDepthOfFieldHint": "Antes da profundidade de campo: desfocadas com a cena quando estão fora de foco.",
+      "afterMotionBlur": "Depois do desfoque de movimento",
+      "afterMotionBlurHint": "Depois do desfoque de movimento: postas sobre a imagem pronta; nem o anti-serrilhado temporal nem o desfoque de movimento as espalham."
+    },
+    "shapes": {
+      "box": "Caixa",
+      "boxHint": "Caixa: um volume retangular, ou um plano se um tamanho for 0.",
+      "sphere": "Esfera",
+      "sphereHint": "Esfera: uma bola cheia."
+    },
+    "needs": {
+      "blackAdditive": "Luz preta não acrescenta nada: escolha primeiro outra “Cor”, ou a mesclagem Cobrindo.",
+      "blackBirth": "Preto continua preto: escolha primeiro outra “Cor” em Configurações da partícula.",
+      "steadyLoop": "Sem fim e com fluxo constante, o comprimento de um ciclo não se vê: altere primeiro “Repetição”, ou adicione uma espera, uma rajada ou um fluxo variável.",
+      "unlinked": "Vincule-o primeiro a uma configuração de um módulo ativo: o botão de vínculo no fim da sua linha.",
+      "unlinkedHere": "Abra primeiro o sistema e vincule este parâmetro a uma configuração de um módulo ativo."
+    },
+    "link": {
+      "label": "Vincular a um parâmetro",
+      "hint": "Faz esta configuração ler um parâmetro de usuário em vez do seu valor, para que o jogo possa alterá-lo",
+      "toHint": "Esta configuração lerá {{name}}, que o ator ou um script altera",
+      "none": "Nenhum vínculo",
+      "noneHint": "Esta configuração retoma o seu próprio valor",
+      "linked": "Lido em {{name}}"
+    },
+    "actor": {
+      "title": "Efeito de partículas",
+      "description": "O sistema de partículas que o ator reproduz, onde ele está.",
+      "system": "Sistema",
+      "systemHint": "O sistema de partículas que o ator reproduz, escolhido entre os do projeto; você também pode soltar nele um arquivo .particles.json. Em Nenhum, nada é reproduzido e Início automático fica desativado.",
+      "none": "Nenhum",
+      "missing": "{{name}} (não encontrado)",
+      "open": "Abrir o sistema",
+      "openHint": "Abre o sistema de partículas no seu editor, com a sua prévia",
+      "autoActivate": "Início automático",
+      "autoActivateHint": "Ativado, o efeito reproduz desde o início do jogo e no viewport. Desativado, ele espera que um script ou uma sequência o ative.",
+      "noParameters": "Este sistema não tem nenhum parâmetro de usuário.",
+      "parameterHint": "O valor de {{name}} só para este ator; ao redefinir, volta ao do sistema."
+    }
+  }
+}

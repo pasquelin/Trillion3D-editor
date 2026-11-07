@@ -1,0 +1,347 @@
+{
+  "settings": {
+    "title": "设置",
+    "search": "搜索设置",
+    "groups": {
+      "viewDistance": "视距",
+      "edgeSmoothing": "边缘平滑",
+      "imageEffects": "图像效果",
+      "shadows": "阴影",
+      "textures": "贴图",
+      "effects": "特效",
+      "indirectLight": "间接光照",
+      "sky": "天空"
+    },
+    "families": {
+      "raster": "光栅化",
+      "streaming": "几何体流送",
+      "worldStreaming": "世界流送（分区）",
+      "cut": "DAG 切割（细节层次）",
+      "dynamicResolution": "动态分辨率",
+      "animation": "GPU 动画",
+      "shading": "材质着色",
+      "exposure": "曝光",
+      "temporal": "时间性抗锯齿",
+      "hiz": "Hi-Z 遮挡",
+      "lightFunction": "光照函数",
+      "lightProfile": "光源描述文件（IES）",
+      "lightShape": "光源形状",
+      "rectLightAtlas": "矩形光源图集",
+      "simpleLight": "简单光源",
+      "volumetricLightmap": "体积光照贴图",
+      "globalDistanceField": "全局距离场",
+      "distanceFieldOcclusion": "距离场遮蔽",
+      "shadows": "阴影",
+      "sampledLights": "采样光源",
+      "pathTracing": "路径追踪",
+      "indirectLight": "间接光照（GI）",
+      "reflections": "反射",
+      "screenSpaceTracing": "屏幕空间追踪",
+      "lightingDataFormat": "光照数据格式",
+      "rayTracing": "光线追踪",
+      "closures": "材质闭包",
+      "meshDistanceFieldTrace": "网格距离场追踪",
+      "surfaceCache": "表面缓存",
+      "volumetricFog": "体积雾",
+      "subsurfaceScattering": "次表面散射",
+      "translucencyVolume": "半透明体积",
+      "orderIndependentTranslucency": "顺序无关半透明",
+      "separateTranslucency": "分离半透明",
+      "translucencyGi": "半透明 GI",
+      "singleLayerWater": "单层水体",
+      "hairStrands": "毛发（发丝）",
+      "customDepth": "自定义深度",
+      "postProcessMaterial": "后期处理材质",
+      "heterogeneousVolumeRendering": "异质体积",
+      "tessellation": "曲面细分",
+      "textureFiltering": "贴图过滤",
+      "motionBlur": "运动模糊",
+      "depthOfField": "景深",
+      "bloom": "泛光",
+      "gaussianBlur": "高斯模糊",
+      "film": "胶片（颗粒、暗角、色差）",
+      "colorGrading": "调色",
+      "ambientOcclusion": "环境光遮蔽",
+      "ambientCubemap": "环境立方体贴图",
+      "reflectionCapture": "反射捕获",
+      "skyQuality": "天空质量"
+    },
+    "restoreDefault": "恢复默认值",
+    "restoreDefaultHint": "放回原来的值，也就是任何修改之前的那一个",
+    "navigationPreset": {
+      "title": "导航方案",
+      "help": "这个视口模仿哪一款三维应用程序：它的鼠标手势和它的快捷键。一套方案只改动它自己那款应用程序做法不同的部分——其余一切仍然沿用 AI Desktop Studio 的按键，包括别的软件没有对应操作的那些。你自己的重新映射永远优先。",
+      "studio": "AI Desktop Studio",
+      "unreal": "Unreal Engine",
+      "unity": "Unity",
+      "blender": "Blender",
+      "roblox": "Roblox Studio",
+      "custom": "自定义",
+      "hint": "在 3D 视图中使用 {{name}} 的视口手势",
+      "customHint": "逐个手势组合出你自己的方案"
+    },
+    "navigationCustomOrbit": {
+      "title": "旋转视图",
+      "help": "在你自己的方案中让视图旋转的手势。",
+      "leftAlt": "Alt + 左键单击",
+      "left": "左键单击，按不按 Alt 都行",
+      "middle": "中键"
+    },
+    "navigationCustomPan": {
+      "title": "横向平移",
+      "help": "让视图平移而不转动的手势。",
+      "middle": "中键",
+      "middleShift": "Shift + 中键",
+      "leftAltShift": "Shift + Alt + 左键单击"
+    },
+    "navigationCustomDolly": {
+      "title": "前后推拉",
+      "help": "除滚轮之外，让视图靠近它所瞄准之处的手势。",
+      "altRight": "Alt + 右键单击",
+      "ctrlMiddle": "Ctrl + 中键",
+      "rightOntoLeft": "已按住左键时再按右键"
+    },
+    "navigationCustomFly": {
+      "title": "移动按键",
+      "help": "什么时候 WASD 归相机所有。若始终归它，这些字母就不能再用于场景的命令——这正是 Unity 和 Unreal 要求先按住一个按键的原因。",
+      "anyButton": "按住任意按键时",
+      "rightButton": "按住右键时",
+      "always": "始终"
+    },
+    "navigationGestures": {
+      "orbit": "旋转",
+      "pan": "横向平移",
+      "dolly": "前后推拉",
+      "wheel": "滚轮",
+      "wheelValue": "朝指针方向移动",
+      "look": "环顾四周",
+      "lookValue": "按住右键",
+      "fly": "用 WASD、E 和 Q 飞行",
+      "left": "左键单击",
+      "middle": "中键",
+      "right": "右键单击",
+      "alt": "Alt",
+      "shift": "Shift",
+      "ctrl": "Ctrl",
+      "ontoLeft": "{{button}}，左键已按住",
+      "or": " 或 ",
+      "title": "鼠标手势"
+    },
+    "orbitAroundSelection": {
+      "title": "围绕选择内容旋转",
+      "help": "当你转动 3D 视图时，它围绕选中的东西转，而不是围绕你前方的一个悬空点。正是这一点让你在靠近对象时不会把它转丢。没有选中任何东西，或者选择内容在屏幕之外时，视图围绕你最后看的那个点转动。"
+    },
+    "orbitUnderCursor": {
+      "title": "围绕光标下方旋转",
+      "help": "视图围绕你开始转动时指针所指的东西转，而不是围绕更早定下的一个点。近距离作业时不用反复取景，非常方便；如果你来自 Unity 或 Unreal，会觉得意外，它们没有这个选项。"
+    },
+    "flySpeed": {
+      "title": "飞行速度",
+      "help": "你在 3D 视图中飞行时相机移动的快慢，以米每秒计。太慢，穿过场景要花十秒；太快，还没看清就冲过去了。滚轮可以在一次飞行中临时改变它，不会改动这个设置。"
+    },
+    "boostFactor": {
+      "title": "加速",
+      "help": "按住加速键（Shift）期间速度乘以多少。设为 3 就快三倍——足以穿过一个大场景而不用改上面那个设置。"
+    },
+    "gizmoSize": {
+      "title": "操纵器大小",
+      "help": "变换操纵器在屏幕上占据的最大空间。它们永远不会超过所操控的对象：在一个小零件上它们跟随它的尺寸，超过之后则守住视图中的这个比例，而不是无止境地变大。"
+    },
+    "chordFree": "没有动作使用这个按键：它是空闲的。",
+    "shortcutConflict": "两个动作在争夺这个按键：只有一个会响应。",
+    "captureHint": "点击，然后按下要指定的组合键",
+    "pressAKey": "按下…",
+    "unbound": "无",
+    "findByChord": "按按键查找",
+    "findByChordHint": "点击，然后按下一个组合键：列表只保留用到它的项",
+    "showAll": "全部显示",
+    "showAllHint": "清除筛选，重新显示所有快捷键",
+    "inputDevices": {
+      "title": "检测到的控制设备",
+      "keyboard": "键盘",
+      "mouse": "鼠标",
+      "gamepadUnsupported": "这个手柄没有使用标准布局：编辑器读不出它的按键。",
+      "noGamepad": "没有连接手柄。",
+      "gamepadSleeps": "手柄只有在它的某个按键被按过一次之后才会出现：在那之前浏览器不会显示它。插着却一声不响，它看起来和根本没有手柄一模一样。"
+    },
+    "gameControls": {
+      "title": "游戏的控制",
+      "help": "它们不在这里设置：游戏进行时，由项目的脚本读取键盘、鼠标和手柄。本页只涉及编辑器，以及接在这台电脑上的设备。"
+    },
+    "language": {
+      "title": "语言",
+      "help": "编辑器中所有文字的语言：菜单、按钮、消息。“系统”跟随你浏览器自己的语言。点击应用或确定后改动立即生效，不用重新加载任何东西。它不会动你的项目，也不会动你在里面写的内容。",
+      "system": "系统"
+    },
+    "results": "结果",
+    "sections": "设置分区",
+    "sectionHint": "显示本节的设置",
+    "modified": "已更改，尚未应用",
+    "sectionStagedHint": "本节有尚未应用的更改",
+    "searchSectionHint": "打开整节，而不是单个结果",
+    "searchResultHint": "跳转到该设置所属的节",
+    "noResult": "没有设置与这次搜索匹配。",
+    "apply": "应用",
+    "applyHint": "立即写入更改，并保持窗口打开",
+    "cancel": "取消",
+    "cancelHint": "放弃待应用的更改，且不关闭窗口",
+    "confirm": "确定",
+    "confirmHint": "写入更改，然后关闭窗口",
+    "discard": "不应用",
+    "discardTitle": "有些设置还没有应用",
+    "discardBody": "你改了设置却没有应用。你想怎么做？",
+    "general": "常规",
+    "autosave": {
+      "title": "自动保存",
+      "help": "每三十秒写入一次打开的场景，不等你按 ⌘S，这样关闭的标签页或崩溃都不会丢失任何东西。保存在这个项目中，位于它的 .project.json 里。"
+    },
+    "appearance": "外观",
+    "appearanceDescription": "主题与控件密度。",
+    "account": "API 密钥",
+    "accountDescription": "每个服务一把密钥，保存在此浏览器中。",
+    "theme": {
+      "title": "主题",
+      "help": "选择整个应用程序的颜色。深色主题在光线昏暗的房间里长时间工作时更护眼；浅色主题在大白天更好读。“系统”跟随你电脑自己的设置，会自己切换，比如到了傍晚。",
+      "dark": "深色",
+      "light": "浅色",
+      "system": "系统"
+    },
+    "density": {
+      "title": "密度",
+      "help": "设置按钮有多大、行有多高。“紧凑”能在屏幕上放下更多东西；“舒适”在它们之间留出更多空隙，用鼠标更容易点中。",
+      "comfortable": "舒适",
+      "compact": "紧凑"
+    },
+    "accent": {
+      "title": "强调色",
+      "help": "用来标示选中项或进行中内容的颜色：活动面板的轮廓、选区的边框。它不会改变你所做的东西，只改变编辑器向你展示所处位置的方式。保持不动，即沿用主题自带的颜色。"
+    },
+    "fontScale": {
+      "title": "文字大小",
+      "help": "一次性放大或缩小应用程序中的所有文字。1 是它被绘制时的大小；比它大，字变大，屏幕上放得下的内容变少；比它小则相反。按钮保持原来的尺寸：那是由密度负责的。"
+    },
+    "reduceMotion": {
+      "title": "限制动画",
+      "help": "关掉界面的细小动作：面板直接出现，而不是滑进来。如果动画让你疲劳或不适，或者在较慢的机器上会卡顿，这很有用。"
+    },
+    "input": "设备",
+    "shortcuts": "快捷键",
+    "shortcutsDescription": "触发每个动作的按键。点击某个按键即可替换它。",
+    "mcp": "入口（MCP）",
+    "mcpHowTo": "接入客户端",
+    "mcpExamples": "客户端能做什么",
+    "mcpGuards": "什么在守着这道门",
+    "copyMcpCommand": {
+      "title": "连接命令",
+      "button": "复制",
+      "help": "复制要粘贴到终端中一次的那一行，以便把 Claude Code 连接到这个编辑器。它写在下方，与粘贴出来的内容完全一致。"
+    },
+    "copyMcpConfig": {
+      "title": "配置块",
+      "button": "复制 JSON",
+      "help": "以 JSON 格式复制同一个连接，用于通过文件而非命令进行配置的客户端，例如 Cursor。"
+    },
+    "generalDescription": "编辑器的语言，以及所打开项目的自动保存。",
+    "project": "项目",
+    "projectDescription": "项目的名称、它是什么，以及它打开时所在的场景。",
+    "projectName": {
+      "title": "名称",
+      "help": "项目的名称，即项目浏览器和标题栏所显示的名称。它的文件保留各自的名称。"
+    },
+    "projectSummary": {
+      "title": "描述",
+      "help": "关于这个游戏的一句话，与它一起保存在 .project.json 中。"
+    },
+    "startLevel": {
+      "title": "起始场景",
+      "help": "项目最先打开的场景，也是导出的游戏启动时所在的场景。"
+    },
+    "quality": "质量和性能",
+    "qualityDescription": "引擎的质量预设，以及每个组的级别。",
+    "qualityPreset": {
+      "title": "预设",
+      "help": "预设会统一设定每个组；之后，某个组仍可单独选择自己的级别。“auto”会测量一次 GPU，并一直沿用该结果。"
+    },
+    "rendering": "渲染",
+    "renderingDescription": "渲染引擎的每一类渲染设置，按质量组排列。",
+    "world": "世界",
+    "worldDescription": "引擎自身世界的选项，与其渲染类别并列。",
+    "physics": "物理",
+    "physicsDescription": "游戏运行所在的物理世界：模拟范围、固定步长、弹跳阈值。重力是场景的重力，在世界设置中设定。",
+    "debug": "调试",
+    "debugDescription": "视口为了让人看清一帧画面而显示的内容：引擎统计、性能分析、诊断视图。",
+    "stats": {
+      "title": "引擎统计",
+      "help": "在视口上方显示引擎面板：每秒帧数、GPU 时间、内存、绘制的对象数。"
+    },
+    "profiling": {
+      "title": "帧性能分析",
+      "help": "为每一帧的每个渲染通道计时，以找出开销所在。开启期间会稍微拖慢每一帧。"
+    },
+    "diagnosticView": {
+      "title": "诊断视图",
+      "help": "用引擎的某个视图替换视口画面——光照、阴影、几何体——以查看它的计算结果。“光照”是正常画面。"
+    },
+    "compiler": "编译器",
+    "compilerDescription": "本项目的模型编译器默认选项，保存在其 .project.json 中。",
+    "three": "3D 视图",
+    "threeDescription": "鼠标和键盘如何移动场景的相机。",
+    "inputDescription": "连接到这台电脑的设备。",
+    "scope": {
+      "global": "编辑器中的任何地方",
+      "scene": "在 3D 视图中",
+      "explorer": "在内容浏览器中",
+      "canvas": "在图像中",
+      "gui": "在某个界面中",
+      "sequencer": "在 Sequencer 中",
+      "skybox": "在天空中"
+    },
+    "mcpListening": "已连接：本机的桥接（{{address}}）把 MCP 客户端的操作转发到此标签页。",
+    "mcpSearching": "没有桥接：标签页会在 127.0.0.1 上查找，并自行不断重试。目前没有任何东西在驱动编辑器。",
+    "mcpClosed": "已关闭：页面不查找任何桥接。开启上方的“连接 Claude”即可打开这扇门。",
+    "mcpExampleLevel": "“创建一个带有地面、三个箱子和傍晚光线的场景。”",
+    "mcpExampleScript": "“写一个让玩家按空格键跳起的脚本，然后运行游戏来检查。”",
+    "mcpExampleCheck": "“截取一张视口的截图，并告诉我场景为什么太暗。”",
+    "mcpGuardLocal": "桥接只在这台机器上监听：网络上的任何东西都到达不了它。",
+    "mcpGuardOrigin": "它只接受编辑器的页面：你浏览器里打开的另一个网站无法接入它。",
+    "mcpGuardToken": "以 T3D_BRIDGE_TOKEN 启动时，它会拒绝任何不带该令牌的请求。",
+    "mcpGuardLog": "代理发出的每个操作都会写入输出日志，它删除的文件会进入 .trash/。",
+    "audio": "音频",
+    "audioDescription": "游戏的音量组，即声音类：Master，其下为音乐、音效和语音；每组同时播放多少个声音。",
+    "snapSurfaceAlign": {
+      "title": "对齐到表面",
+      "help": "表面吸附打开时，你放下的东西会顺着它碰到的斜面躺下。不勾选时，它保持自身的朝向，只是落下去。"
+    },
+    "snapSurfaceOffset": {
+      "title": "表面偏移",
+      "help": "你放下的东西悬浮在表面之上多少米。零让它贴合接触；几厘米可以避免两个共面的面在屏幕上互相闪烁。"
+    },
+    "gates": {
+      "profiling": "请先开启“引擎统计”（设置 › 调试）。",
+      "surfaceSnap": "请先开启“表面吸附”（视口的吸附栏）。",
+      "sessionFlySpeed": "在此视图保持打开时，由栏中的速度取代。",
+      "orbitAroundSelection": "在“围绕选择旋转”能找到选择时不起作用：取消选择，或将其关闭。",
+      "soundLimit": "请先在上一行中选择同时播放的声音数量。",
+      "navigationCustom": "请先在“导航方案”中选择“自定义”。",
+      "levelOverrides": "对打开的场景不起作用：该场景有自己的值。请在本窗口顶部的“仅此场景”下修改。"
+    }
+  },
+  "about": {
+    "copyright": "© 2026 Alban Pasquelin",
+    "version": "版本 {{version}}",
+    "engine": "Trillion3D 引擎，提交 {{commit}}",
+    "closeHint": "返回编辑器"
+  },
+  "licences": {
+    "title": "许可证",
+    "fold": "把这段文字收起来——同一时间只有一份许可证保持展开",
+    "unfold": "就在这里展开这份许可证的全文",
+    "bundled": "随应用一起发布",
+    "sources": "对应源代码：",
+    "sourcesUnmodified": "对应源代码，未经修改：",
+    "intro": "Trillion3D Editor 随附下列软件。每一项都保留自己的许可证，此处全文照录。"
+  },
+  "windows": {
+    "closeHint": "关闭此窗口；Esc 键同样可以。"
+  }
+}

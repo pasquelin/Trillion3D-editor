@@ -1,0 +1,488 @@
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from 'vitest'
+import type { Camera, Object3D, World } from 'trillion3d'
+import { SECOND } from '@shared/domain/time'
+import type { Engine } from '@/engine/loadEngine'
+import type { Viewport } from '@/engine/viewport'
+import { at, emptyLevel, lightActor, meshActor } from '@/model/factory'
+import type { Actor, Level, Vec3 } from '@/model/level'
+import { appliesTo, Sequence, SEQUENCE_TEMPLATES, type SequenceTrack } from '@/model/sequence'
+import { sequenceOf, sequenceToOtio } from '@/model/sequenceOtio'
+import { composedTransform } from '@/model/transforms'
+import { composeSequence } from '@/runtime/sequenceCompose'
+import { valueAt } from '@/runtime/sequenceCurve'
+import { createSequencePlayer } from '@/runtime/sequencePlayer'
+import { camera, group } from '@/templates/build'
+import { templateSequence } from '../createSequence'
+import { createSequencePreview } from '../sequencePreview'
+import { quatOf, rotated } from '@/model/transforms'
+import { forwardOf, lookAt, lookOf } from './pose'
+import { SEQUENCE_FAMILIES, SEQUENCE_PRESETS, SequencePreset } from '.'
+
+vi.mock('@/runtime/sequenceAudio', () => ({
+  createSequenceSounds: () => ({ sync: () => undefined, stop: () => undefined }),
+}))
+
+const scene = (actors: Actor[]): Level => ({ ...emptyLevel('Test'), actors })
+
+const mainCamera = () => camera('Main', { position: [0, 2, 6], rotation: [-15, 0, 0] })
+const lamp = () => lightActor('point', 'Lamp')
+const prop = () => meshActor('box', 'Crate', at([0, 0.5, 0]))
+
+type Stage = { name: string; level: Level | null; selection: readonly string[] }
+
+function stages(): Stage[] {
+  const selected = prop()
+  return [
+    { name: 'no scene at all', level: null, selection: [] },
+    { name: 'an empty scene', level: scene([]), selection: [] },
+    {
+      name: 'a scene with a camera and a light',
+      level: scene([mainCamera(), lamp()]),
+      selection: [],
+    },
+    {
+      name: 'a scene with a selected mesh',
+      level: scene([mainCamera(), lamp(), selected]),
+      selection: [selected.id],
+    },
+  ]
+}
+
+const allKeys = (sequence: Sequence) =>
+  sequence.bindings.flatMap(binding =>
+    binding.tracks.flatMap(track =>
+      track.channels.flatMap(channel => channel.keys.map(key => ({ track, key }))),
+    ),
+  )
+
+const actorOf = (sequence: Sequence, level: Level | null, id: string): Actor | undefined =>
+  level?.actors.find(actor => actor.id === id) ??
+  sequence.bindings.find(binding => binding.actorId === id)?.spawn
+
+/** Everything a sequence says, ids aside: two presets saying the same are one preset. */
+const contentOf = (sequence: Sequence): string =>
+  JSON.stringify({
+    end: sequence.end,
+    loop: sequence.loop,
+    start: sequence.playOnStart,
+    events: sequence.events.map(({ at: time, name }) => [time, name]),
+    tracks: sequence.bindings.map(binding =>
+      binding.tracks.map(track => [
+        track.property,
+        track.channels.map(channel =>
+          channel.keys.map(key => [key.time, key.value, key.interpolation]),
+        ),
+      ]),
+    ),
+  })
+
+describe('the families of the sequence library', () => {
+  it('open on the five essentials, in their order', () => {
+    expect(SEQUENCE_FAMILIES[0]).toEqual({ id: 'essentials', templates: SEQUENCE_TEMPLATES })
+  })
+
+  it('list every preset once', () => {
+    const listed = SEQUENCE_FAMILIES.flatMap(family => family.templates)
+    expect(new Set(listed).size).toBe(listed.length)
+    expect([...listed].sort()).toEqual([...SEQUENCE_PRESETS].sort())
+    expect(SequencePreset.options).toEqual(SEQUENCE_PRESETS)
+  })
+
+  it('offer ninety starting points at the least', () => {
+    expect(SEQUENCE_PRESETS.length).toBeGreaterThanOrEqual(90)
+  })
+
+  it('never say the same thing twice', () => {
+    const first = stages()[3]
+    if (!first) throw new Error('no stage')
+    const contents = new Map<string, string>()
+    for (const preset of SEQUENCE_PRESETS) {
+      const content = contentOf(templateSequence(preset, first.level, first.selection))
+      const twin = contents.get(content)
+      // ADS's five open bare: what tells them apart is what they were made for.
+      if (twin && !SEQUENCE_TEMPLATES.some(id => id === preset))
+        throw new Error(`${preset} is the same as ${twin}`)
+      contents.set(content, preset)
+    }
+  })
+})
+
+describe.each(stages())('every preset, built for $name', ({ level, selection }) => {
+  const built = SEQUENCE_PRESETS.map(preset => ({
+    preset,
+    sequence: templateSequence(preset, level, selection),
+  }))
+
+  it('is sound under the schema, and for that scene', () => {
+    for (const { sequence } of built) {
+      expect(Sequence.parse(sequence)).toEqual(sequence)
+      expect(sequence.levelId).toBe(level?.id ?? null)
+    }
+  })
+
+  it('cuts only to a camera the scene holds or the sequence carries, inside its range', () => {
+    for (const { preset, sequence } of built) {
+      const cuts = [...sequence.cuts].sort((one, other) => one.start - other.start)
+      cuts.forEach((cut, index) => {
+        expect(actorOf(sequence, level, cut.cameraId)?.kind, preset).toBe('camera')
+        expect(cut.start + cut.duration, preset).toBeLessThanOrEqual(sequence.end)
+        const next = cuts[index + 1]
+        if (next) expect(cut.start + cut.duration, preset).toBeLessThanOrEqual(next.start)
+      })
+    }
+  })
+
+  it('keeps its keys and its events inside the range, on a frame', () => {
+    for (const { preset, sequence } of built) {
+      const frame = Math.round(SECOND / sequence.fps)
+      for (const { key } of allKeys(sequence)) {
+        expect(key.time, preset).toBeGreaterThanOrEqual(sequence.start)
+        expect(key.time, preset).toBeLessThanOrEqual(sequence.end)
+        expect(key.time % frame, preset).toBe(0)
+        expect(Number.isFinite(key.value), preset).toBe(true)
+      }
+      for (const event of sequence.events) {
+        expect(event.at, preset).toBeLessThanOrEqual(sequence.end)
+        expect(event.at % frame, preset).toBe(0)
+      }
+    }
+  })
+
+  it('drives only what its actors have, within what the engine takes', () => {
+    for (const { preset, sequence } of built)
+      for (const binding of sequence.bindings) {
+        const actor = actorOf(sequence, level, binding.actorId)
+        if (!actor) throw new Error(`${preset} binds an actor nobody holds`)
+        for (const track of binding.tracks) {
+          expect(appliesTo(track.property, actor.kind), `${preset}: ${track.property}`).toBe(true)
+          const values = track.channels.flatMap(channel => channel.keys.map(key => key.value))
+          for (const value of values) {
+            if (track.property === 'fov') {
+              expect(value, preset).toBeGreaterThanOrEqual(10)
+              expect(value, preset).toBeLessThanOrEqual(150)
+            }
+            if (track.property === 'lightIntensity') expect(value, preset).toBeGreaterThanOrEqual(0)
+            if (track.property === 'lightColor' || track.property === 'materialColor') {
+              expect(value, preset).toBeGreaterThanOrEqual(0)
+              expect(value, preset).toBeLessThanOrEqual(1)
+            }
+          }
+        }
+      }
+  })
+
+  it('comes through its file as it went in', () => {
+    for (const { preset, sequence } of built) {
+      const file = sequenceToOtio(sequence, { name: preset, cameraName: id => id })
+      // Through JSON, as a file is: what goes through it must be plain data.
+      const read = sequenceOf(JSON.parse(JSON.stringify(file)))
+      expect(contentOf(read), preset).toBe(contentOf(sequence))
+      expect(
+        read.cuts.map(cut => cut.cameraId),
+        preset,
+      ).toEqual(
+        [...sequence.cuts].sort((one, other) => one.start - other.start).map(cut => cut.cameraId),
+      )
+    }
+  })
+})
+
+describe('a preset beyond the essentials', () => {
+  const essentials = new Set<string>(SEQUENCE_TEMPLATES)
+
+  it('comes keyed, or at least with events to answer', () => {
+    for (const { level, selection } of stages())
+      for (const preset of SEQUENCE_PRESETS) {
+        if (essentials.has(preset)) continue
+        const sequence = templateSequence(preset, level, selection)
+        expect(allKeys(sequence).length + sequence.events.length, preset).toBeGreaterThan(0)
+      }
+  })
+
+  it('is the same each time it is made', () => {
+    const stage = stages()[3]
+    if (!stage) throw new Error('no stage')
+    for (const preset of SEQUENCE_PRESETS) {
+      const one = templateSequence(preset, stage.level, stage.selection)
+      const other = templateSequence(preset, stage.level, stage.selection)
+      expect(contentOf(one), preset).toBe(contentOf(other))
+    }
+  })
+})
+
+describe('a preset uses what the scene offers', () => {
+  it('films through the main camera, round the mesh selected', () => {
+    const crate = prop()
+    const other = meshActor('sphere', 'Other', at([20, 0, 0]))
+    const main = mainCamera()
+    const sequence = templateSequence('orbitFull', scene([other, main, crate]), [crate.id])
+    expect(sequence.bindings.map(binding => binding.actorId)).toEqual([main.id])
+    expect(sequence.cuts.map(cut => cut.cameraId)).toEqual([main.id])
+    // Aimed at the crate at every instant, not at the first mesh of the scene.
+    expect(worstAimAt(sequence, [0, 0.5, 0])).toBeLessThan(1)
+  })
+
+  it('takes the first prop when nothing is selected, never the floor', () => {
+    const floor = meshActor('plane', 'Floor')
+    const ground = meshActor('box', 'Ground', at([0, -1, 0]))
+    const big = { ...ground, size: { width: 200, height: 2, depth: 200 } }
+    const crate = prop()
+    const sequence = templateSequence('spin', scene([floor, big, crate]), [])
+    expect(sequence.bindings.map(binding => binding.actorId)).toEqual([crate.id])
+  })
+
+  it('brings no one when the scene has them all', () => {
+    const crate = prop()
+    const level = scene([mainCamera(), lamp(), crate])
+    for (const preset of [
+      'dollyIn',
+      'orbitHalf',
+      'doorSwing',
+      'flicker',
+    ] satisfies SequencePreset[])
+      expect(
+        templateSequence(preset, level, [crate.id]).bindings.some(b => b.spawn),
+        preset,
+      ).toBe(false)
+  })
+
+  it('brings a camera framed on a stand-in into an empty scene', () => {
+    const sequence = templateSequence('dollyIn', scene([]), [])
+    const spawns = composeSequence(sequence, () => null).spawns
+    expect(spawns.map(actor => actor.kind).sort()).toEqual(['camera', 'mesh'])
+    const eye = spawns.find(actor => actor.kind === 'camera')
+    const standIn = spawns.find(actor => actor.kind === 'mesh')
+    if (!eye || !standIn) throw new Error('nobody brought')
+    expect(sequence.cuts[0]?.cameraId).toBe(eye.id)
+    const look = forwardOf(lookOf(eye.transform.rotation))
+    const want = forwardOf(lookAt(eye.transform.position, standIn.transform.position))
+    expect(look[0]).toBeCloseTo(want[0], 3)
+    expect(look[1]).toBeCloseTo(want[1], 3)
+    expect(look[2]).toBeCloseTo(want[2], 3)
+  })
+
+  it('finds the light a cue needs: a sun for a sunrise, a spot for a sweep', () => {
+    const sun = lightActor('directional', 'Sun')
+    const bulb = lamp()
+    const level = scene([bulb, sun])
+    expect(templateSequence('sunrise', level, []).bindings[0]?.actorId).toBe(sun.id)
+    expect(templateSequence('flicker', level, []).bindings[0]?.actorId).toBe(bulb.id)
+    const sweep = templateSequence('spotlightSweep', level, [])
+    expect(sweep.bindings[0]?.spawn).toMatchObject({ kind: 'light', light: 'spot' })
+  })
+
+  it('keeps a light’s own level as what its shares are of', () => {
+    const dim = { ...lamp(), intensity: 2 }
+    const sequence = templateSequence('lightBreathing', scene([dim]), [])
+    const values = allKeys(sequence).map(({ key }) => key.value)
+    expect(Math.max(...values)).toBeCloseTo(2.2)
+  })
+})
+
+/** Each transform track's values at a time, as a channel with no key leaves the actor's. */
+const transformAt = (track: SequenceTrack, own: Actor, time: number) => {
+  const { position, rotation, scale } = own.transform
+  const standing = [...position, ...rotation, ...scale]
+  return track.channels.map((channel, index) => valueAt(channel.keys, time) ?? standing[index] ?? 0)
+}
+
+const cameraTrack = (sequence: Sequence): SequenceTrack => {
+  const track = sequence.bindings.flatMap(binding =>
+    binding.tracks.filter(one => one.property === 'transform'),
+  )[0]
+  if (!track) throw new Error('no transform track')
+  return track
+}
+
+/** The most its view leaves `target` by, between the keys too, in degrees. */
+function worstAimAt(sequence: Sequence, target: Vec3, parent?: Actor): number {
+  const track = cameraTrack(sequence)
+  let worst = 0
+  for (let time = 0; time <= sequence.end; time += SECOND / 50) {
+    const [px = 0, py = 0, pz = 0, rx = 0, ry = 0, rz = 0] = track.channels.map(
+      channel => valueAt(channel.keys, time) ?? 0,
+    )
+    const local = {
+      position: [px, py, pz] satisfies Vec3,
+      rotation: [rx, ry, rz] satisfies Vec3,
+      scale: [1, 1, 1] satisfies Vec3,
+    }
+    const { position, rotation } = parent ? composedTransform(parent.transform, local) : local
+    const view = rotated([0, 0, -1], quatOf(rotation))
+    const want = forwardOf(lookAt(position, target))
+    const cosine = view[0] * want[0] + view[1] * want[1] + view[2] * want[2]
+    worst = Math.max(worst, (Math.acos(Math.min(1, cosine)) * 180) / Math.PI)
+  }
+  return worst
+}
+
+describe('an orbit', () => {
+  const crate = prop()
+  const heights = [0, 0.1, 0.5, 2, 6]
+
+  it.each([
+    'orbitFull',
+    'orbitFast',
+    'orbitHalf',
+    'turntable',
+    'arcLeft',
+    'arcRight',
+  ] satisfies SequencePreset[])(
+    '%s stays on its subject and never spins back the long way',
+    preset => {
+      for (const height of heights) {
+        const main = camera('Main', { position: [3, height, 5] })
+        const level = scene([main, crate])
+        const sequence = templateSequence(preset, level, [crate.id])
+        const track = cameraTrack(sequence)
+        expect(worstAimAt(sequence, [0, 0.5, 0]), `height ${height}`).toBeLessThan(1.5)
+
+        // Keyed yaw by yaw, one way round, with no key further than a small step.
+        const times = track.channels[3]?.keys.map(key => key.time) ?? []
+        const yaws = times.map(
+          time =>
+            lookOf([
+              valueAt(track.channels[3]?.keys ?? [], time) ?? 0,
+              valueAt(track.channels[4]?.keys ?? [], time) ?? 0,
+              valueAt(track.channels[5]?.keys ?? [], time) ?? 0,
+            ]).yaw,
+        )
+        const steps = yaws.slice(1).map((yaw, index) => {
+          const step = yaw - (yaws[index] ?? 0)
+          return ((step + 540) % 360) - 180
+        })
+        expect(Math.max(...steps.map(Math.abs)), `height ${height}`).toBeLessThan(12)
+        const signs = new Set(steps.filter(step => Math.abs(step) > 1e-3).map(Math.sign))
+        expect(signs.size, `height ${height}`).toBe(1)
+
+        // The stored angles themselves never jump: that is what a curve between keys spins over.
+        for (const channel of track.channels.slice(3, 6)) {
+          const values = channel.keys.map(key => key.value)
+          for (const [index, value] of values.slice(1).entries())
+            expect(Math.abs(value - (values[index] ?? 0)), `height ${height}`).toBeLessThan(120)
+        }
+      }
+    },
+  )
+
+  it('keeps aiming in the world when its camera has a parent', () => {
+    const rig = group('Rig', { position: [10, 1, -4], rotation: [0, 70, 0], scale: [2, 2, 2] })
+    const main = { ...camera('Main', { position: [0, 2, 6] }), parentId: rig.id }
+    const sequence = templateSequence('orbitFull', scene([rig, main, crate]), [crate.id])
+    expect(worstAimAt(sequence, [0, 0.5, 0], rig)).toBeLessThan(1.5)
+  })
+})
+
+describe('a door on its hinges', () => {
+  it('turns about its edge, which stays where it is', () => {
+    const door = {
+      ...meshActor('box', 'Door', at([4, 1, 2], { rotation: [0, 30, 0] })),
+      size: { width: 2, height: 2, depth: 0.1 },
+    }
+    const sequence = templateSequence('doorSwing', scene([door]), [door.id])
+    const track = cameraTrack(sequence)
+    const edge = rotated([-1, 0, 0], quatOf([0, 30, 0]))
+    for (let time = 0; time <= sequence.end; time += SECOND / 25) {
+      const [px = 0, py = 0, pz = 0, rx = 0, ry = 0, rz = 0] = transformAt(track, door, time)
+      const [x, y, z] = rotated([-1, 0, 0], quatOf([rx, ry, rz]))
+      expect(px + x).toBeCloseTo(4 + edge[0], 1)
+      expect(py + y).toBeCloseTo(1 + edge[1], 1)
+      expect(pz + z).toBeCloseTo(2 + edge[2], 1)
+    }
+  })
+})
+
+/** An engine object as the player and the preview write and read it. */
+function fakeObject(): Object3D {
+  const pose = {
+    position: { x: 0, y: 0, z: 0, set: vi.fn() },
+    rotation: { x: 0, y: 0, z: 0, set: vi.fn() },
+    scale: { x: 1, y: 1, z: 1, set: vi.fn() },
+    quaternion: { x: 0, y: 0, z: 0, w: 1, set: vi.fn(), copy: vi.fn() },
+    visible: true,
+    hidden: [],
+    projection: 'perspective',
+    fov: 50,
+    near: 0.1,
+    far: 2000,
+    zoom: 1,
+    updateWorldMatrix: vi.fn(),
+    updateMatrixWorld: vi.fn(),
+    getWorldPosition: () => ({ x: 1, y: 2, z: 3 }),
+    getWorldQuaternion: () => ({ x: 0, y: 0, z: 0, w: 1 }),
+  }
+  // `as`: a stand-in carrying only the members they touch.
+  return pose as unknown as Object3D
+}
+
+describe('a camera the sequence carries', () => {
+  const sequence = templateSequence('orbitFull', scene([]), [])
+  const eyeId = sequence.cuts[0]?.cameraId ?? ''
+
+  it('goes on air in the game', () => {
+    // `as`: a camera stand-in, the same shape the player poses.
+    const gameEye = fakeObject() as unknown as Camera
+    const world = { camera: gameEye }
+    const built: string[] = []
+    const player = createSequencePlayer('Orbit', sequence, {
+      // `as`: stand-ins for the engine module and the world, as above.
+      engine: { camera: { perspective: () => fakeObject() } } as unknown as Engine,
+      world: world as unknown as World,
+      bound: () => null,
+      emit: () => undefined,
+      log: vi.fn(),
+      spawn: actor => {
+        built.push(actor.id)
+        return { actor, object: fakeObject(), remove: vi.fn() }
+      },
+    })
+    player.handle.play()
+    player.step(0.5)
+    expect(built).toContain(eyeId)
+    expect(world.camera).not.toBe(gameEye)
+    player.handle.stop()
+    expect(world.camera).toBe(gameEye)
+  })
+
+  it('goes on air in the viewport’s preview', () => {
+    const objects = new Map<string, Object3D>()
+    const before: (() => void)[] = []
+    // `as`: a camera stand-in, the same shape the preview poses.
+    const editorEye = fakeObject() as unknown as Camera
+    const world = {
+      camera: editorEye,
+      beforeFrame: (hook: () => void) => void before.push(hook),
+      invalidate: vi.fn(),
+    }
+    const setGameView = vi.fn()
+    const viewport = {
+      engine: { camera: { perspective: () => fakeObject() } },
+      world,
+      objectOf: (id: string) => objects.get(id) ?? null,
+      spawnPreview: (actor: Actor) => {
+        objects.set(actor.id, fakeObject())
+        return () => void objects.delete(actor.id)
+      },
+      markers: () => [],
+      setGameView,
+    }
+    // `as`: the members of a viewport a preview uses.
+    const preview = createSequencePreview(viewport as unknown as Viewport)
+    const level = scene([])
+    preview.show({
+      composed: composeSequence(sequence, () => null),
+      time: SECOND,
+      level,
+      lockCuts: true,
+      playing: false,
+    })
+    for (const hook of before) hook()
+    expect(objects.has(eyeId)).toBe(true)
+    expect(world.camera).not.toBe(editorEye)
+    expect(setGameView).toHaveBeenLastCalledWith(true)
+    preview.end(level)
+    expect(objects.has(eyeId)).toBe(false)
+    expect(world.camera).toBe(editorEye)
+  })
+})

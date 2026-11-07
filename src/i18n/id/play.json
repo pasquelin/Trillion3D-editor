@@ -1,0 +1,280 @@
+{
+  "play": {
+    "view": "Tampilan game",
+    "starting": "Memulai game…",
+    "failed": "Game tidak dapat dimulai: lihat Output Log.",
+    "hintClick": "Klik di dalam tampilan untuk bermain",
+    "hintRelease": "lepaskan mouse",
+    "hintStop": "berhenti",
+    "restart": "Mulai ulang",
+    "stop": "Hentikan",
+    "stopShortcut": "Shift+Esc",
+    "debugHint": "Apa yang dikatakan game tentang dirinya: frame per detik, langkah, waktu komputasi, kesalahan"
+  },
+  "game": {
+    "play": {
+      "start": "Mainkan",
+      "startHint": "Memainkan adegan sebagai game, tanpa menyentuh dokumen",
+      "stop": "Hentikan",
+      "stopHint": "Membuang game dan mengembalikan adegan seperti semula",
+      "faults_one": "{{count, number}} kesalahan",
+      "faults_many": "{{count, number}} kesalahan",
+      "faults_other": "{{count, number}} kesalahan",
+      "readout": "{{fps}} fps · langkah {{tick}}"
+    },
+    "window": {
+      "debug": "Debug",
+      "framePerformance": "CPU {{cpu}} ms · render {{render}} ms",
+      "renderPerformance": "{{calls, number}} panggilan gambar · {{triangles, number}} segitiga",
+      "noFaults": "Tidak ada kesalahan"
+    },
+    "section": {
+      "title": "Komponen",
+      "add": "Tambah komponen",
+      "addHint": "Memberi aktor ini sesuatu untuk dilakukan selama game berjalan: berputar, bolak-balik, atau mengikuti skrip",
+      "remove": "Lepaskan",
+      "removeHint": "Melepaskan komponen ini dari aktor, beserta pengaturannya",
+      "empty": "Aktor ini tidak melakukan apa pun selama game berjalan.",
+      "emptyHint": "Komponen menyatakan apa yang DILAKUKAN aktor, sedangkan tipenya menyatakan apa yang digambarnya."
+    },
+    "components": {
+      "script": {
+        "title": "Skrip",
+        "description": "Menyerahkan aktor kepada kode: apa yang diperintahkan file proyek kepadanya dijalankan pada setiap frame game."
+      },
+      "rotator": {
+        "title": "Putaran",
+        "description": "Memutar aktor pada dirinya sendiri, tanpa henti, selama game berjalan — benda yang dipungut, baling-baling, mekanisme."
+      },
+      "oscillator": {
+        "title": "Bolak-balik",
+        "description": "Mengayunkan aktor ke kedua sisi tempatnya, tanpa henti, selama game berjalan — platform, piston, pintu."
+      }
+    },
+    "fields": {
+      "enabled": "Aktif",
+      "script": "File",
+      "speed": "Kecepatan (°/s)",
+      "offset": "Pergeseran (m)",
+      "period": "Bolak-balik (s)"
+    },
+    "needs": {
+      "script": "Pilih skrip di “File” terlebih dahulu, tepat di atasnya: tanpa skrip, pengaturan ini tidak berguna."
+    },
+    "fieldHints": {
+      "enabled": "Jika tidak dicentang, komponen tetap berada pada aktor dan menyimpan pengaturannya, dalam keadaan abu-abu, tetapi tidak melakukan apa pun selama game berjalan",
+      "script": {
+        "source": "File kode yang dijalankan komponen ini, dari sekian skrip proyek. Skrip yang diseret dari Content Browser ke bagian ini menambahkan satu komponen lagi",
+        "prop": "Pengaturan yang dideklarasikan skrip dalam defineScript({ props }) dan dibaca di self.props.{{name}}; nilai bawaannya {{value}}",
+        "undeclared": "Nilai yang dibawa komponen ini tetapi tidak dideklarasikan skripnya; self.props membacanya apa adanya"
+      },
+      "rotator": {
+        "speed": "Derajat per detik di sekitar X, Y, dan Z; nilai negatif berputar ke arah sebaliknya, 0 tidak berputar pada sumbu itu"
+      },
+      "oscillator": {
+        "offset": "Seberapa jauh aktor menjauh dari tempatnya pada X, Y, dan Z, dalam meter: ia pergi ke pergeseran ini, melewati tempatnya lagi, lalu pergi sejauh itu ke arah berlawanan",
+        "period": "Detik untuk satu pulang-pergi penuh, ke kedua sisi tempatnya: makin pendek, makin cepat"
+      }
+    },
+    "inputMap": {
+      "actionId": "Aksi",
+      "actionKind": "Nilai",
+      "addAction": "Tambah aksi",
+      "addBinding": "Tambah ikatan",
+      "binding": "Ikatan {{device}}",
+      "applyPresetHint": "Mengganti peta ini dengan titik awal yang dipilih",
+      "axis": "Sumbu",
+      "context": "Konteks",
+      "defaultActive": "Aktif saat mulai",
+      "deadZone": "Zona mati",
+      "deviceLabel": "Perangkat",
+      "duplicateId": "Beberapa peta masukan memakai pengidentifikasi “{{id}}”. Beri setiap konteks pengidentifikasi yang unik.",
+      "device": {
+        "gamepad": "Gamepad",
+        "keyboard": "Keyboard",
+        "mouse": "Mouse"
+      },
+      "id": "Pengidentifikasi",
+      "invalid": "JSON ini tidak menggambarkan peta masukan yang sah.",
+      "invert": "Balikkan",
+      "jsonLabel": "JSON peta masukan",
+      "kind": {
+        "axis1": "Satu sumbu",
+        "axis2": "Dua sumbu",
+        "button": "Tombol"
+      },
+      "loadFailed": "Peta masukan ini tidak dapat dibaca.",
+      "loading": "Memuat peta masukan…",
+      "preset": {
+        "character": "Karakter",
+        "flight": "Penerbangan",
+        "menu": "Menu",
+        "studio": "Studio",
+        "vehicle": "Kendaraan",
+        "firstPersonShooter": "Penembak orang pertama",
+        "thirdPersonAction": "Aksi orang ke-3",
+        "stealth": "Penyelinapan",
+        "survivalCraft": "Bertahan hidup",
+        "topDownRpg": "RPG tampilan atas",
+        "twinStick": "Dua tongkat",
+        "platformer2d": "Platformer 2D",
+        "metroidvania": "Metroidvania",
+        "racing": "Balap mobil",
+        "kart": "Kart",
+        "motorbike": "Motor",
+        "boat": "Perahu",
+        "tank": "Kendaraan tank",
+        "helicopter": "Helikopter",
+        "fighterJet": "Pesawat tempur",
+        "spaceFlight": "Penerbangan antariksa",
+        "drone": "Drone",
+        "fighting": "Pertarungan",
+        "sportsTeam": "Olahraga tim",
+        "rhythm": "Ritme",
+        "blockPuzzle": "Teka-teki balok",
+        "pointAndClick": "Tunjuk dan klik",
+        "rtsCamera": "Kamera RTS",
+        "tycoonBuilder": "Pembangun tycoon",
+        "photoMode": "Mode foto",
+        "cinematicSkip": "Lewati sinematik",
+        "dialogue": "Dialog",
+        "menuTabs": "Menu bertab",
+        "spectator": "Penonton"
+      },
+      "presets": "Titik awal",
+      "priority": "Prioritas",
+      "removeAction": "Hapus aksi",
+      "removeBinding": "Hapus ikatan",
+      "scale": "Skala",
+      "unnamedAction": "Aksi tanpa nama",
+      "capture": "Tekan",
+      "capturing": "Tekan…",
+      "captureHint": "Mengikat kendali ini ke tombol berikutnya atau kendali gamepad berikutnya yang ditekan. Escape membatalkan.",
+      "help": {
+        "id": "Nama konteks — yang didorong sebuah skrip, dan yang dilengkapi oleh cadangan bawaan. Nama itu berasal dari nama file; dua file yang membawa satu pengidentifikasi akan menjadi satu konteks saja.",
+        "priority": "Siapa yang menang ketika dua konteks aktif menyatakan aksi yang sama. Angka yang LEBIH BESAR menulis terakhir dan mengambilnya. Konteks bawaan karakter, kendaraan, dan penerbangan berada di 0, 10, dan 10.",
+        "defaultActive": "Apakah peta ini bertugas sejak awal sebuah game. Jika tidak, sebuah skrip harus mendorongnya — konteks menu membuka dan menutup dengan cara itu.",
+        "actionId": "Nama yang dibaca sebuah skrip, dan yang dibaca pengendali bawaan bersamanya: `move`, `jump`, `steer`. Nama itulah yang penting, bukan tombolnya.",
+        "actionKind": "Apa yang dijawab aksi: tombol menjawab ya atau tidak, satu sumbu menjawab angka antara −1 dan 1, dua sumbu menjawab sepasang nilai — apa yang dikatakan sebuah stik.",
+        "device": "Dari mana kendali itu datang. Satu aksi dapat membawa beberapa sekaligus: begitulah sebuah game menjawab keyboard DAN gamepad tanpa tahu mana yang berbicara.",
+        "axis": "Pada separuh yang mana tombol ini mendorong. Aksi dua sumbu terdiri atas empat tombol, dua untuk setiap sumbu.",
+        "scale": "Seberapa jauh ikatan ini mendorong, dan ke arah mana. −1 untuk separuh yang menuju kiri atau mundur, 1 untuk yang lain.",
+        "deadZone": "Di bawah nilai ini stik dianggap diam. Stik yang aus akan melenceng: tanpa zona mati, karakter berjalan sendiri.",
+        "invert": "Membalikkan arah kendali ini. Yang diharapkan sebagian pilot untuk angguk, dan tidak seorang pun untuk hal lain."
+      },
+      "documentDescription": "Peta kendali menyebutkan tombol papan ketik atau tombol stik mana yang memicu tiap aksi permainan. Permainan membaca NAMA aksi, bukan tombolnya: mengubah tombol di sini tidak mengubah skrip mana pun.",
+      "views": "Cara menyunting",
+      "writeFailed": "Peta kendali ini tidak dapat ditulis ke diska.",
+      "contextDescription": "Nama kumpulan kendali ini, dan kapan ia mulai berlaku.",
+      "actionsTitle": "Aksi",
+      "actionsDescription": "Satu aksi untuk tiap hal yang dapat dilakukan pemain. Namanya adalah yang dibaca permainan; pengikatan di bawahnya adalah tombol yang memicunya.",
+      "bindings": "Pengikatan",
+      "bindingsDescription": "Semua tombol dan kendali yang memicu aksi ini. Satu aksi boleh memikul beberapa: begitulah permainan menjawab papan ketik DAN stik.",
+      "bindingRank": "Pengikatan {{rank}}",
+      "noBinding": "Tanpa pengikatan: aksi ini tidak akan menjawab apa pun.",
+      "noAction": "Tanpa aksi: konteks ini belum melakukan apa-apa.",
+      "presetsDescription": "Titik awal yang sudah jadi. Ia menggantikan aksi peta ini; nama konteksnya tetap.",
+      "viewHint": {
+        "simple": "Menunjukkan apa yang dilakukan peta, aksi demi aksi, tanpa setelan",
+        "expert": "Membuka tiap setelan sebagai formulir",
+        "json": "Menunjukkan berkas persis seperti tertulis di diska"
+      },
+      "action": {
+        "move": "Menggerakkan tokoh: kiri, kanan, maju, mundur.",
+        "look": "Melihat sekeliling: memutar kepala atau kamera.",
+        "jump": "Melompat.",
+        "run": "Berlari selama kendali ditahan.",
+        "interact": "Bertindak atas yang ada di depan: membuka, memungut, berbicara.",
+        "steer": "Membelok: kendaraan pergi ke kiri atau ke kanan.",
+        "accelerate": "Menambah laju.",
+        "brake": "Mengerem.",
+        "handBrake": "Rem tangan: roda belakang mengunci dan kendaraan tergelincir.",
+        "exit": "Keluar dari kendaraan.",
+        "pitch": "Angguk: hidung pesawat turun atau naik.",
+        "roll": "Guling: pesawat miring ke satu sisi.",
+        "yaw": "Oleng: hidung berbelok kiri atau kanan tanpa miring.",
+        "throttle": "Gas: seberapa besar tenaga yang diberikan mesin.",
+        "navigate": "Memindahkan pilihan di dalam menu.",
+        "next": "Menuju butir berikutnya.",
+        "previous": "Kembali ke butir sebelumnya.",
+        "confirm": "Membenarkan yang dipilih.",
+        "back": "Kembali, atau menutup.",
+        "custom": "Aksi milik Anda: sebuah skrip membaca nama ini untuk tahu kapan ia terpicu."
+      }
+    },
+    "animationGraph": {
+      "hint": "Graf yang dimainkan permainan: parameter, keadaan, dan transisi.",
+      "invalid": "JSON ini tidak menggambarkan graf animasi yang sah.",
+      "jsonLabel": "JSON graf animasi",
+      "loadFailed": "Graf animasi ini tidak dapat dibaca.",
+      "loading": "Memuat graf animasi…",
+      "writeFailed": "Graf animasi ini tidak dapat ditulis ke disk.",
+      "views": "Cara menyunting",
+      "viewHint": {
+        "simple": "Menunjukkan apa yang dimainkan graf, keadaan demi keadaan, tanpa setelan",
+        "expert": "Membuka tiap setelan sebagai formulir",
+        "json": "Menunjukkan berkas persis seperti tertulis di diska"
+      },
+      "context": "Konteks",
+      "contextDescription": "Nama graf ini, separuh badan mana yang dikemudikannya, dan keadaan tempat permainan bermula.",
+      "id": "Pengenal",
+      "idHelp": "Nama yang dipakai skrip untuk meminta graf ini. Ia datang dari nama berkas.",
+      "initial": "Keadaan awal",
+      "initialHelp": "Keadaan yang dimainkan begitu tokoh muncul. Peralihan pertama berangkat darinya.",
+      "parameters": "Parameter",
+      "parametersDescription": "Nilai yang dipakai peralihan untuk memutuskan. Sebagian diterbitkan permainan sendiri; sisanya milik Anda.",
+      "builtInDescription": "Yang pertama diterbitkan permainan pada tiap langkah: laju, pijakan tanah, lompatan. Anda boleh memakainya tanpa mendeklarasikan apa pun.",
+      "parameterKind": "Jenis",
+      "parameterKinds": {
+        "number": "Bilangan",
+        "boolean": "Ya atau tidak"
+      },
+      "addParameter": "Tambah parameter",
+      "removeParameter": "Hapus parameter ini",
+      "noParameter": "Tidak ada parameter milik Anda: hanya milik permainan yang tersedia.",
+      "states": "Keadaan",
+      "statesDescription": "Apa yang mungkin sedang dilakukan tokoh, dan animasi yang dimainkan tiap keadaan.",
+      "stateDescription": "Sebuah keadaan memainkan satu animasi selama tak ada yang mengeluarkannya.",
+      "addState": "Tambah keadaan",
+      "removeState": "Hapus keadaan ini",
+      "initialBadge": "Mulai",
+      "clipKindHelp": "Dari mana animasi berasal: dari berkas model, dari yang disertakan studio, atau dari berkas proyek.",
+      "clipKinds": {
+        "embedded": "Milik model",
+        "bundled": "Disertakan studio",
+        "asset": "Sebuah berkas proyek"
+      },
+      "speedFrom": "Laju dikemudikan oleh",
+      "speedFromHelp": "Parameter yang mengalikan laju animasi. Itulah yang menjaga siklus langkah di bawah tokoh yang menambah laju.",
+      "speedFromNone": "Tidak ada",
+      "transitions": "Peralihan",
+      "transitionsDescription": "Jalan dari satu keadaan ke keadaan lain, dan apa yang harus benar agar ia diambil.",
+      "transitionRank": "Peralihan {{rank}}",
+      "transitionSentence": "{{from}} → {{to}}",
+      "addTransition": "Tambah peralihan",
+      "removeTransition": "Hapus peralihan ini",
+      "noTransition": "Tanpa peralihan: keadaan awal akan dimainkan tanpa henti.",
+      "anyState": "Keadaan mana pun",
+      "from": "Dari",
+      "fromHelp": "Keadaan yang ditinggalkan. « Keadaan mana pun » itulah yang membiarkan lompatan memotong apa yang sedang berjalan.",
+      "to": "Ke",
+      "exitTime": "Keluar diizinkan mulai",
+      "exitTimeHelp": "Bagian animasi yang dimainkan sebelum keluar diizinkan. Itulah yang membiarkan pendaratan selesai alih-alih terpotong.",
+      "priority": "Prioritas",
+      "priorityHelp": "Siapa yang menang ketika dua peralihan sama-sama mungkin. Angka yang lebih besar mengambilnya.",
+      "fadeHelp": "Lama pudar-silang antara dua animasi, dalam detik. Pada nol, pergantiannya tegas.",
+      "parameterRank": "Parameter {{rank}}",
+      "conditionRank": "Syarat {{rank}}",
+      "stateOnce": "Dimainkan sekali",
+      "stateEntries": "Apa yang menuju ke sini",
+      "stateEntryWhen": "Dari {{from}}, jika {{when}}",
+      "stateEntryAlways": "Dari {{from}}, di akhir animasi",
+      "stateNoEntry": "Belum ada yang menuju ke sini."
+    },
+    "scriptView": {
+      "simple": "Sederhana",
+      "expert": "Mahir",
+      "json": "JSON"
+    }
+  }
+}

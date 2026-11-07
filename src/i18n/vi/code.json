@@ -1,0 +1,54 @@
+{
+  "code": {
+    "unavailable": "Không tải được trình soạn thảo.",
+    "noProblems": "Không có vấn đề",
+    "openProblem": "Mở tại dòng này",
+    "at": "dòng {{line, number}}, cột {{column, number}}",
+    "inputMap": {
+      "overwrite": "Các sơ đồ “{{winner}}” và “{{loser}}” đều khai báo hành động {{action}}: “{{winner}}” thắng ({{reason}}).",
+      "overwriteBuiltIn": "Sơ đồ “{{map}}” và sơ đồ tích hợp sẵn “{{builtIn}}” đều khai báo hành động {{action}}: “{{winner}}” thắng ({{reason}}).",
+      "higher": "ưu tiên cao hơn",
+      "later": "ưu tiên bằng nhau, theo thứ tự của dự án",
+      "builtInLast": "ưu tiên bằng nhau, sơ đồ tích hợp sẵn đứng sau các sơ đồ của dự án",
+      "open": "Mở “{{name}}” trong trình chỉnh sửa sơ đồ điều khiển"
+    },
+    "playerStart": {
+      "overNothing": "“{{name}}” không đặt trên gì cả: không có vật thể vật lý nào bên dưới Điểm xuất phát người chơi này, nên nhân vật sẽ rơi tới độ cao rơi rồi mới hồi sinh.",
+      "fix": "Hãy thêm vật thể vật lý cho mặt đất bên dưới nó (Chi tiết › Vật lý › Mô phỏng: Cố định). Một lần nhấp chuột sẽ chọn “{{name}}”."
+    },
+    "mapCheck": {
+      "missingFile": "“{{name}}” tham chiếu {{path}}, tệp này không còn trong dự án: thứ nó mong đợi từ tệp đó sẽ thiếu trong game.",
+      "missingFileFix": "Đặt lại tệp tại đường dẫn đó, hoặc chọn tệp khác trong Chi tiết của nó.",
+      "materialFile": "Vật liệu {{material}} của “{{name}}” tham chiếu {{path}}, tệp này không còn trong dự án.",
+      "materialFileFix": "Mở vật liệu để chọn hình ảnh khác, hoặc đặt lại tệp tại đường dẫn đó.",
+      "modelEmpty": "Mô hình “{{name}}” không có nguồn: nó không vẽ gì cả.",
+      "modelNotManifest": "Nguồn của “{{name}}”, {{path}}, không phải là một mô hình đã biên dịch: nó không vẽ gì cả.",
+      "modelFix": "Một actor mô hình tham chiếu bản kê khai của một mô hình đã biên dịch: hãy đặt mô hình từ Trình duyệt nội dung, hoặc xóa actor này.",
+      "noSound": "Âm thanh môi trường “{{name}}” không phát gì: không có âm thanh nào được gán cho nó.",
+      "noSoundFix": "Chọn một âm thanh cho nó trong Chi tiết của nó.",
+      "noEffect": "Hiệu ứng hạt “{{name}}” không phát gì: nó chưa được gán hệ thống nào.",
+      "noEffectFix": "Chọn cho nó một hệ thống hạt trong Chi tiết của nó.",
+      "startsOverlap": "Các điểm xuất phát người chơi “{{name}}” và “{{other}}” chồng lên nhau: một trong hai có lẽ là bản sao còn để nguyên tại chỗ, và game chỉ khởi động từ một điểm.",
+      "startsOverlapFix": "Hãy tách chúng ra, hoặc xóa cái thừa.",
+      "firstBody": "vật thể thứ nhất",
+      "secondBody": "vật thể thứ hai",
+      "constraintNone": "Ràng buộc “{{name}}” không có {{which}}: nó không giữ gì cả.",
+      "constraintMissing": "Ràng buộc “{{name}}”: {{which}} không còn trong cảnh, nên nó không giữ gì cả.",
+      "constraintNoPhysics": "Ràng buộc “{{name}}”: {{which}}, “{{body}}”, không được mô phỏng, nên khớp nối không thể giữ nó.",
+      "constraintFix": "Chọn một lưới có vật lý trong Chi tiết › Ràng buộc, hoặc gán vật lý cho vật thể.",
+      "sceneFile": "Cảnh tham chiếu {{path}}, không còn có trong dự án ({{place}}).",
+      "sceneFileFix": "Nhấp một lần sẽ mở {{place}}, nơi đường dẫn này được đổi.",
+      "select": "Nhấp một lần để chọn “{{name}}”.",
+      "selectBoth": "Nhấp một lần để chọn cả hai."
+    },
+    "languages": {
+      "typescript": "TypeScript",
+      "javascript": "JavaScript",
+      "json": "JSON",
+      "markdown": "Markdown",
+      "css": "CSS",
+      "html": "HTML",
+      "plaintext": "Văn bản thuần"
+    }
+  }
+}

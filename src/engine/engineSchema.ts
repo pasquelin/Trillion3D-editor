@@ -1,0 +1,187 @@
+import { z } from 'zod'
+import { isRecord } from '@shared/guards'
+import { listeners } from '@/helpers/listeners'
+
+/**
+ * The engine's settings surface (`public/engine/schema.json`, written by `scripts/engine-schema.ts`
+ * from the engine's own tables): what the settings windows draw and what agents read.
+ */
+
+export type FieldSchema = {
+  type?: 'boolean' | 'number' | 'integer' | 'string' | 'object' | 'array'
+  format?: 'color'
+  description?: string
+  default?: unknown
+  defaultText?: string
+  minimum?: number
+  maximum?: number
+  exclusiveMinimum?: number
+  /** The notch a control moves by, where the form's own share of the span is too coarse. */
+  step?: number
+  enum?: unknown[]
+  properties?: Record<string, FieldSchema>
+  anyOf?: FieldSchema[]
+  items?: FieldSchema
+  minItems?: number
+  maxItems?: number
+}
+
+type SettingFamily = {
+  name: string
+  member: string
+  group: string | null
+  fields: Record<string, FieldSchema>
+}
+
+export type CollisionProfile = {
+  enabled?: string
+  objectType?: string
+  responses?: Record<string, string>
+}
+export type CollisionSchema = {
+  channels: string[]
+  /** The engine's own eight channels, the ones shown by name. */
+  engineChannels: string[]
+  profiles: Record<string, CollisionProfile>
+  /** The profile a body that names none is made with. */
+  defaultProfiles: Record<'static' | 'dynamic' | 'kinematic' | 'sensor', string>
+  responses: string[]
+  enabled: string[]
+  shapes: string[]
+}
+
+export type EngineSchema = {
+  families: SettingFamily[]
+  world: Record<string, FieldSchema>
+  quality: {
+    presets: string[]
+    groups: string[]
+    levels: string[]
+    resolutionModes: string[]
+    /** What each level of each group writes over the defaults (`QUALITY_LEVELS`), by setting. */
+    levelWrites?: Record<string, Record<string, Record<string, unknown>>>
+  }
+  diagnostics: { mode: string; group: string; available: boolean; reason?: string }[]
+  compiler: { properties: Record<string, FieldSchema>; description?: string }
+  tools: { name: string; description?: string }[]
+  /** The file of the fields' English sentences, beside this one (`loadEngineDescriptions`). */
+  descriptions?: string
+  objects: Record<
+    'material' | 'light' | 'object' | 'body' | 'physicsWorld',
+    Record<string, FieldSchema>
+  >
+  sky: Record<
+    'atmosphere' | 'sun' | 'skyLight' | 'heightFog' | 'clouds',
+    Record<string, FieldSchema>
+  >
+  collision: CollisionSchema
+}
+
+let loading: Promise<EngineSchema> | null = null
+let describing: Promise<EngineSchema> | null = null
+let loaded: EngineSchema | null = null
+const published = listeners()
+
+function publish(schema: EngineSchema): void {
+  loaded = schema
+  published.emit()
+}
+
+export function loadEngineSchema(): Promise<EngineSchema> {
+  loading ??= (async () => {
+    const response = await fetch(`${import.meta.env.BASE_URL}engine/schema.json`)
+    if (!response.ok) throw new Error('The engine schema is missing: run `pnpm engine:schema`')
+    const schema: EngineSchema = await response.json()
+    // The engine's `prepare` defaults to `slice`, but the editor compiles whole models, in the
+    // page and on the bridge alike (`pageOptions`): the form shows the default the editor applies.
+    const scope = schema.compiler.properties.scope
+    if (scope) scope.default = 'full'
+    publish(schema)
+    return schema
+  })()
+  return loading
+}
+
+const Descriptions = z.record(z.string(), z.string())
+
+/**
+ * The schema with the fields' English sentences set back where they stood: fetched apart, the
+ * start does without them, and asked by what reads them — a form falling back on them
+ * (`wantEngineDescriptions`), an agent (`engine.schema`).
+ */
+export function loadEngineDescriptions(): Promise<EngineSchema> {
+  describing ??= (async () => {
+    const schema = await loadEngineSchema()
+    if (!schema.descriptions) return schema
+    const response = await fetch(`${import.meta.env.BASE_URL}engine/${schema.descriptions}`)
+    if (!response.ok)
+      throw new Error('The engine descriptions are missing: run `pnpm engine:schema`')
+    const described = withDescriptions(schema, Descriptions.parse(await response.json()))
+    publish(described)
+    return described
+  })().catch((error: unknown) => {
+    // The next asker tries again.
+    describing = null
+    throw error
+  })
+  return describing
+}
+
+let descriptionsWanted = false
+
+/** Called by what draws an engine field's explanation: the forms redraw when the sentences land. */
+export function wantEngineDescriptions(): void {
+  if (descriptionsWanted) return
+  descriptionsWanted = true
+  loadEngineDescriptions().catch((error: unknown) => {
+    descriptionsWanted = false
+    console.warn('[trillion3d-editor] the engine descriptions could not be loaded', error)
+  })
+}
+
+/** `schema` again, each sentence of `texts` set on the object at its path (`families/3/fields/x`). */
+function withDescriptions(schema: EngineSchema, texts: Record<string, string>): EngineSchema {
+  const described = structuredClone(schema)
+  for (const [path, text] of Object.entries(texts)) {
+    const target = path
+      .split('/')
+      .reduce<unknown>((at, key) => (isRecord(at) ? at[key] : undefined), described)
+    if (isRecord(target)) target.description = text
+  }
+  return described
+}
+
+/** The schema once loaded, for code that runs after start-up (`main.tsx` loads it early). */
+export const engineSchema = (): EngineSchema | null => loaded
+
+/** Hears each schema loaded: the bare one at start, then the one with its sentences. */
+export const onEngineSchema = published.on
+
+/** The family a setting field belongs to, and so the world member that writes it. */
+export function familyOf(schema: EngineSchema, field: string): SettingFamily | undefined {
+  return schema.families.find(family => field in family.fields)
+}
+
+/** Every setting field with its schema, family fields and world options together. */
+export function settingField(schema: EngineSchema, field: string): FieldSchema | undefined {
+  return familyOf(schema, field)?.fields[field] ?? schema.world[field]
+}
+
+/** Whether `value` is one the field takes; the reason in English when it is not. */
+export function checkValue(schema: FieldSchema, value: unknown): string | null {
+  if (value === null) return null
+  if (schema.enum)
+    return schema.enum.includes(value) ? null : `must be one of ${schema.enum.join(', ')}`
+  if (schema.type === 'boolean') return typeof value === 'boolean' ? null : 'must be true or false'
+  if (schema.type === 'number' || schema.type === 'integer') {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return 'must be a number'
+    if (schema.type === 'integer' && !Number.isInteger(value)) return 'must be a whole number'
+    if (schema.minimum !== undefined && value < schema.minimum)
+      return `must be at least ${schema.minimum}`
+    if (schema.maximum !== undefined && value > schema.maximum)
+      return `must be at most ${schema.maximum}`
+    return null
+  }
+  if (schema.type === 'string') return typeof value === 'string' ? null : 'must be text'
+  return null
+}

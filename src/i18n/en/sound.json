@@ -1,0 +1,225 @@
+{
+  "sound": {
+    "actor": {
+      "title": "Sound",
+      "description": "The file this actor plays where it stands. Its settings stay greyed until a file is chosen",
+      "sound": "File",
+      "soundHint": "The project audio file it plays; drag one here from the Content Browser. Without a file nothing plays: its playback, distance and effects stay greyed",
+      "none": "No sound",
+      "missing": "{{name}} (missing)",
+      "open": "Open the sound",
+      "openHint": "Opens it in the take editor, to crop, fade or normalise it"
+    },
+    "sections": {
+      "playback": "Playback",
+      "attenuation": "Distance",
+      "air": "Air absorption",
+      "occlusion": "Obstacles",
+      "volume": "Audio Volume",
+      "reverb": "Reverb",
+      "reverbDetail": "Reverb: fine tuning",
+      "zone": "Walls"
+    },
+    "needs": {
+      "file": "Choose a file in “File” first, just above: without one, nothing plays.",
+      "coneAngle": "Lower “Cone angle (°)” under 180 first: at 180, the cone already covers all around.",
+      "cutoffs": "Change “Near cutoff (Hz)” or “Far cutoff (Hz)” first: the distances only count once the two cutoffs differ.",
+      "occluded": "Lower “Blocked volume” under 1 or “Cutoff (Hz)” under 20,000 first: otherwise, once hidden, the sound does not change.",
+      "volumeOn": "Turn on “Enabled” first, at the top of “Audio Volume”.",
+      "reverbOn": "Turn the reverb on first: “Enabled”, in “Reverb”.",
+      "reverbVolume": "Raise the reverb’s “Volume” above 0 first.",
+      "reverbGain": "Raise “Level” above 0 first, in the reverb’s fine tuning."
+    },
+    "sectionHints": {
+      "attenuation": "Where it is heard at full volume, how it falls as you move away (attenuation) and which side it comes from",
+      "air": "Far away, a sound loses its trebles: useful outdoors and in very large spaces",
+      "occlusion": "What becomes of the sound while an object hides it from the camera (occlusion)",
+      "reverb": "The reverb the camera hears while it stands in this volume: the size and character of the room",
+      "reverbDetail": "The grain of the reverb, once its length is chosen: rarely worth touching",
+      "zone": "What this volume’s walls do to the sounds crossing them: camera inside, the sounds outside; camera outside, the sounds inside (ambient zone)"
+    },
+    "playback": {
+      "autoActivate": "Auto start",
+      "loop": "Loop",
+      "volume": "Volume",
+      "pitch": "Pitch",
+      "startTime": "Start at (s)",
+      "fadeIn": "Fade in (s)",
+      "group": "Sound class"
+    },
+    "playbackHints": {
+      "autoActivate": "Plays from the start of the game, and in the view with Window › Real-time audio. Unticked, it waits for a script to start it: game.sound(“actor name”).play()",
+      "loop": "Starts again at the end of the file, endlessly, as an ambience does; unticked, it plays once and stops",
+      "volume": "Multiplies the file’s volume: 1 as it is, 0.5 half as loud, up to 4 times louder",
+      "pitch": "Speeds the sound up or slows it down: 2 plays it an octave up and twice as fast, 0.5 an octave down and twice as slow",
+      "startTime": "Seconds of the file skipped each time it starts. Past its length, a sound that does not loop does not play",
+      "fadeIn": "Seconds over which it rises from silence to its volume when it starts; 0 starts at once",
+      "group": "The shared volume that sets it, in Project Settings › Audio: Music, Sound effects or Voice. All go through Master, which alone sets the sounds of “Master only”"
+    },
+    "groups": {
+      "master": "Master only",
+      "music": "Music",
+      "sfx": "Sound effects",
+      "voice": "Voice"
+    },
+    "shapes": {
+      "sphere": "Sphere",
+      "capsule": "Capsule",
+      "box": "Box",
+      "cone": "Cone"
+    },
+    "curves": {
+      "linear": "Linear",
+      "logarithmic": "Fast, then slow",
+      "inverse": "Very fast, long tail",
+      "logReverse": "Slow, then fast",
+      "naturalSound": "Natural"
+    },
+    "falloffModes": {
+      "continues": "Keeps falling",
+      "silent": "Silent",
+      "hold": "Holds its level"
+    },
+    "attenuation": {
+      "attenuate": "Fade by distance",
+      "spatialize": "Positional sound",
+      "shape": "Shape",
+      "radius": "Radius (m)",
+      "halfHeight": "Half height (m)",
+      "extent": "Half size (m)",
+      "coneAngle": "Cone angle (°)",
+      "coneFalloffAngle": "Fade angle (°)",
+      "coneOffset": "Cone setback (m)",
+      "falloffDistance": "Reach (m)",
+      "curve": "Falloff curve",
+      "dbAtMax": "End level (dB)",
+      "falloffMode": "Past the reach",
+      "reverbSend": "Send to reverb",
+      "airAbsorption": "Air absorption",
+      "lpfDistanceMin": "Starts at (m)",
+      "lpfDistanceMax": "Full at (m)",
+      "lpfFrequencyAtMin": "Near cutoff (Hz)",
+      "lpfFrequencyAtMax": "Far cutoff (Hz)",
+      "occlusion": "Occlusion",
+      "occlusionLowPass": "Cutoff (Hz)",
+      "occlusionVolume": "Blocked volume",
+      "occlusionInterpolation": "Transition (s)"
+    },
+    "attenuationHints": {
+      "attenuate": "Lowers the volume with distance, from the shape down to silence (attenuation). Unticked, it is heard everywhere at the same volume and its shape and reach settings disappear",
+      "spatialize": "Brings it from its side, left or right of the camera (spatialization). Unticked, it comes out the same on both sides",
+      "shape": "The area where it is heard at full volume: a sphere, an upright capsule, a box, or a cone toward the actor’s front (-Z). Each shape brings its own settings",
+      "radius": "The metres where it is heard at full volume: the radius of the sphere or the capsule, the length of the cone. Air absorption counts from it, whatever the shape",
+      "halfHeight": "The metres from the capsule’s centre to each end, along the actor’s up; no more than the radius, it is only a sphere",
+      "extent": "Half of each side of the box where it is heard at full volume, in metres",
+      "coneAngle": "The degrees round the actor’s front where it is heard at full volume: 30 aims narrow, 180 covers all around",
+      "coneFalloffAngle": "The degrees past the cone angle over which it falls to silence; 0 cuts sharply",
+      "coneOffset": "The metres behind the actor where the cone’s tip starts",
+      "falloffDistance": "The metres past the shape over which the volume falls to silence; its end is drawn in bright orange in the view while the actor is selected",
+      "curve": "How the volume falls over the reach. “Very fast” (inverse) keeps a faint tail past the reach, except on a box; “Natural” loses the same decibels every metre and brings its own settings",
+      "dbAtMax": "The decibels it loses at the end of the reach: -60 almost silent, 0 no fall at all",
+      "falloffMode": "What the sound does past the reach: it keeps falling, goes silent, or holds the level reached",
+      "reverbSend": "It is also heard through the reverb of the Audio Volume the camera stands in. Unticked, it stays dry, even in a room that rings",
+      "airAbsorption": "Cuts the trebles with distance, as the air absorbs them (low-pass filter). Nothing is heard while both cutoffs stay at 20,000 Hz: lower “Far cutoff”",
+      "lpfDistanceMin": "The metres past the radius where the trebles start to fall; closer, they stay at “Near cutoff”",
+      "lpfDistanceMax": "The metres past the radius where they reach “Far cutoff”, and stay there",
+      "lpfFrequencyAtMin": "Close to the sound, the frequency above which the trebles are cut; 20,000 cuts nothing. Two different values make the distances where one becomes the other count",
+      "lpfFrequencyAtMax": "Far from the sound, the frequency above which the trebles are cut: the lower, the more muffled. Two different values make the distances where one becomes the other count",
+      "occlusion": "Muffles and lowers the sound while something drawn stands between it and the camera, checked ten times a second. Nothing is heard while its settings stay at 1 and 20,000 Hz: lower them",
+      "occlusionLowPass": "The frequency above which the trebles are cut while an object hides it: the lower, the more muffled; 20,000 cuts nothing",
+      "occlusionVolume": "The volume it keeps while an object hides it: 1 as it is, 0 silent",
+      "occlusionInterpolation": "The seconds to go from clear to hidden and back"
+    },
+    "volume": {
+      "enabled": "Enabled",
+      "priority": "Priority",
+      "extent": "Half size (m)"
+    },
+    "volumeHints": {
+      "enabled": "Unticked, the volume has no effect: no reverb, no walls, and their settings stay greyed",
+      "priority": "Where volumes overlap, the one with the highest priority applies",
+      "extent": "Half of each side of the box, in metres, before the actor’s scale"
+    },
+    "reverb": {
+      "apply": "Enabled",
+      "volume": "Volume",
+      "fadeTime": "Fade (s)",
+      "decayTime": "Length (s)",
+      "decayHFRatio": "Treble length",
+      "density": "Density",
+      "diffusion": "Diffusion",
+      "gain": "Level",
+      "lateDelay": "Delay (s)"
+    },
+    "reverbHints": {
+      "apply": "The camera inside this volume hears the sounds with “Send to reverb” ticked ring in the room. Unticked, its settings disappear and its fine tuning is greyed; the walls remain",
+      "volume": "How strong the reverb is, from 0 (none) to 1; multiplied by the Level of the fine tuning",
+      "fadeTime": "The seconds it takes to come in or go out as the camera enters or leaves",
+      "decayTime": "The seconds the reverb takes to fall by 60 dB (decay): 0.5 a small room, 4 a cathedral; past 8, its end is cut",
+      "decayHFRatio": "How long the trebles last against the bass (HF ratio): below 1, a soft room; above, a hard one",
+      "density": "How thick the reverb is: low, the echoes come apart",
+      "diffusion": "How smooth the reverb is: low, it crackles",
+      "gain": "The room’s level (gain), multiplied by the Volume: both lower the same thing",
+      "lateDelay": "The seconds before the reverb starts, 0 to 0.1: the longer, the larger the room seems"
+    },
+    "zone": {
+      "exteriorVolume": "Outer volume",
+      "exteriorTime": "Outer time (s)",
+      "exteriorLPF": "Outer cutoff (Hz)",
+      "exteriorLPFTime": "Outer cutoff (s)",
+      "interiorVolume": "Inner volume",
+      "interiorTime": "Inner time (s)",
+      "interiorLPF": "Inner cutoff (Hz)",
+      "interiorLPFTime": "Inner cutoff (s)"
+    },
+    "zoneHints": {
+      "exteriorVolume": "Camera in this volume: the volume of the sounds outside, from 0 (silent) to 1 (as they are)",
+      "exteriorTime": "The seconds to reach that volume when the camera enters; on leaving, everything comes back at once",
+      "exteriorLPF": "Camera in this volume: the frequency above which the sounds outside lose their trebles, as through a wall; 20,000 cuts nothing",
+      "exteriorLPFTime": "The seconds to reach that cutoff when the camera enters; on leaving, everything comes back at once",
+      "interiorVolume": "Camera out of this volume: the volume of the sounds inside, from 0 (silent) to 1 (as they are)",
+      "interiorTime": "The seconds to reach that volume when the camera leaves; on entering, everything comes back at once",
+      "interiorLPF": "Camera out of this volume: the frequency above which the sounds inside lose their trebles, as through a wall; 20,000 cuts nothing",
+      "interiorLPFTime": "The seconds to reach that cutoff when the camera leaves; on entering, everything comes back at once"
+    },
+    "rules": {
+      "preventNew": "Prevent new",
+      "stopOldest": "Stop oldest",
+      "stopFarthestThenPreventNew": "Stop farthest, then prevent new",
+      "stopFarthestThenOldest": "Stop farthest, then oldest",
+      "stopQuietest": "Stop quietest"
+    },
+    "settings": {
+      "ruleHelp": "Which sound gives way when the group already plays as many as it takes: at equal distance, the oldest",
+      "master": {
+        "volume": "Master volume",
+        "volumeHelp": "Multiplies the volume of every sound of the game, 0 to 1, in the view, in play mode and in the exported game; a script may change it for a while (game.audio.setVolume)",
+        "maxCount": "Sounds at once",
+        "maxCountHelp": "How many sounds the whole game plays at most at once; 32 by default",
+        "rule": "Past it"
+      },
+      "music": {
+        "volume": "Music volume",
+        "volumeHelp": "Multiplies the volume of the sounds of the Music class, 0 to 1, in the view, in play mode and in the exported game; a script may change it for a while (game.audio.setVolume)",
+        "maxCount": "Music sounds at once",
+        "maxCountHelp": "How many sounds of the Music class play at most at once; no limit by default",
+        "rule": "Past it, for Music"
+      },
+      "sfx": {
+        "volume": "Sound effects volume",
+        "volumeHelp": "Multiplies the volume of the sounds of the Sound effects class, 0 to 1, in the view, in play mode and in the exported game; a script may change it for a while (game.audio.setVolume)",
+        "maxCount": "Sound effects sounds at once",
+        "maxCountHelp": "How many sounds of the Sound effects class play at most at once; no limit by default",
+        "rule": "Past it, for Sound effects"
+      },
+      "voice": {
+        "volume": "Voice volume",
+        "volumeHelp": "Multiplies the volume of the sounds of the Voice class, 0 to 1, in the view, in play mode and in the exported game; a script may change it for a while (game.audio.setVolume)",
+        "maxCount": "Voice sounds at once",
+        "maxCountHelp": "How many sounds of the Voice class play at most at once; no limit by default",
+        "rule": "Past it, for Voice"
+      },
+      "noLimit": "No limit"
+    }
+  }
+}

@@ -1,0 +1,139 @@
+import { reservedByPlatform, type Signature } from './shortcut'
+import {
+  BOOKMARK_DIGITS,
+  type CommandDescriptor,
+  type CommandId,
+  type CommandScope,
+} from './commandTypes'
+import { COMMAND_REGISTRY } from './commandRegistry'
+
+export type {
+  CommandDescriptor,
+  CommandId,
+  CommandScope,
+  SideViewCommand,
+  ViewSide,
+} from './commandTypes'
+export { BOOKMARK_DIGITS, VIEW_SIDE_OF } from './commandTypes'
+export { COMMAND_REGISTRY } from './commandRegistry'
+
+/** The surfaces, in the order the shortcuts page groups them. */
+export const COMMAND_SCOPES: readonly CommandScope[] = [
+  'global',
+  'scene',
+  'explorer',
+  'canvas',
+  'gui',
+  'sequencer',
+  'skybox',
+]
+
+/**
+ * The descriptor of a command, or `null` for anything the registry does not declare. Takes a
+ * `string`: what asks is often something that has only a name — an MCP client's call.
+ */
+export function commandDescriptor(id: string): CommandDescriptor | null {
+  return COMMAND_REGISTRY.find(descriptor => descriptor.id === id) ?? null
+}
+
+export function isCommandId(id: string): id is CommandId {
+  return commandDescriptor(id) !== null
+}
+
+export function commandsIn(scope: CommandScope): readonly CommandDescriptor[] {
+  return COMMAND_REGISTRY.filter(descriptor => descriptor.scope === scope)
+}
+
+/** What the user remapped. Only the commands they actually changed appear here. */
+export type BindingOverrides = Partial<Record<CommandId, Signature>>
+
+/**
+ * What ships away from macOS, read UNDER the user's remaps: every chord reads the same once `Meta`
+ * means Ctrl, but for the bookmarks, which a Mac places with its own Control key (`Ctrl+`, a
+ * spelling only a Mac produces) because ⌘ and a digit pick a browser tab there.
+ */
+const AWAY_FROM_MAC: BindingOverrides = Object.fromEntries(
+  BOOKMARK_DIGITS.map(digit => [`scene.bookmarkSet${digit}`, `Meta+Digit${digit}`]),
+)
+
+/**
+ * What a Mac moves: ⌥⌘D shows and hides the Dock before any page hears it, and F11 shows the
+ * desktop — ⌃F11 is the immersive view's key there.
+ */
+const ON_MAC: BindingOverrides = {
+  'scene.selectChildren': 'Ctrl+Alt+KeyD',
+  'scene.immersive': 'Ctrl+F11',
+}
+
+/** The bindings this system ships, before anything the user remapped. Never a fresh object. */
+export function platformDefaults(isMac: boolean): BindingOverrides {
+  return isMac ? ON_MAC : AWAY_FROM_MAC
+}
+
+/**
+ * The key a command answers to. Resolved on demand rather than kept as a full table: a command
+ * added later arrives with its own default, and a remap of a removed command is ignored.
+ */
+export function bindingOf(id: CommandId, overrides: BindingOverrides): Signature | null {
+  return overrides[id] ?? commandDescriptor(id)?.defaultBinding ?? null
+}
+
+/**
+ * The one key that answers to two names: a Mac's main keyboard has a single « delete » key, and
+ * it reports `Backspace`. One way round only: whatever binds `Backspace` keeps it to itself.
+ */
+const KEY_ALIASES: Partial<Record<Signature, Signature>> = { Backspace: 'Delete' }
+
+/** The command a signature fires on one surface, scoped because only one surface listens. */
+export function commandFor(
+  signature: Signature,
+  scope: CommandScope,
+  overrides: BindingOverrides,
+): CommandId | null {
+  const bound = (wanted: Signature): CommandId | null =>
+    COMMAND_REGISTRY.find(
+      descriptor => descriptor.scope === scope && bindingOf(descriptor.id, overrides) === wanted,
+    )?.id ?? null
+
+  // The alias is tried second, so a scope that binds the pressed key outright still wins.
+  const alias = KEY_ALIASES[signature]
+  return bound(signature) ?? (alias ? bound(alias) : null)
+}
+
+/**
+ * Commands sharing a signature with another one they could both answer to — what the shortcuts
+ * page shows in red. Across two surfaces a shared key is the design, not a clash; against a
+ * `global` one it always is, because those fire wherever the focus sits.
+ */
+export function conflicts(overrides: BindingOverrides): readonly CommandId[] {
+  // Grouped by signature in one pass: the page recomputes this on every captured chord.
+  const bySignature = new Map<Signature, CommandDescriptor[]>()
+
+  for (const descriptor of COMMAND_REGISTRY) {
+    const signature = bindingOf(descriptor.id, overrides)
+    if (signature === null) continue
+    bySignature.set(signature, [...(bySignature.get(signature) ?? []), descriptor])
+  }
+
+  // Bound to a chord the browser keeps, a command is just as unreachable.
+  const clashing: CommandId[] = COMMAND_REGISTRY.filter(descriptor =>
+    reservedByPlatform(bindingOf(descriptor.id, overrides)),
+  ).map(descriptor => descriptor.id)
+
+  for (const sharing of bySignature.values()) {
+    if (sharing.length < 2) continue
+
+    for (const descriptor of sharing) {
+      const contested = sharing.some(
+        other =>
+          other.id !== descriptor.id &&
+          (other.scope === descriptor.scope ||
+            other.scope === 'global' ||
+            descriptor.scope === 'global'),
+      )
+      if (contested) clashing.push(descriptor.id)
+    }
+  }
+
+  return clashing
+}

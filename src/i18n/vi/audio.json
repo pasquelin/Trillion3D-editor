@@ -1,0 +1,29 @@
+{
+  "audio": {
+    "fileRole": "Âm thanh của dự án bạn đang chỉnh sửa: không có gì được ghi cho đến khi nhấn “Áp dụng”",
+    "unreadable": "Không thể giải mã tệp này.",
+    "copyName": "{{name}} (đã chỉnh)",
+    "selection": "Vùng chọn {{from}} – {{to}}",
+    "noSelection": "Kéo trên dạng sóng để chọn",
+    "savedBeside": "{{source}} không thể ghi lại: các chỉnh sửa của nó đã được lưu vào {{path}}. Bất cứ thứ gì phát {{source}}, kể cả trò chơi đã xuất, vẫn phát bản gốc."
+  },
+  "audioTools": {
+    "crop": "Cắt xén",
+    "cropHint": "Thu âm thanh về đúng vùng chọn",
+    "fadeIn": "Vào dần",
+    "fadeInHint": "Dâng lên từ im lặng trên suốt vùng chọn",
+    "fadeOut": "Ra dần",
+    "fadeOutHint": "Hạ về im lặng trên suốt vùng chọn",
+    "normalize": "Chuẩn hóa",
+    "normalizeHint": "Đưa mức về −14 LUFS",
+    "trimSilence": "Cắt bỏ im lặng",
+    "trimSilenceHint": "Thu âm thanh lại vào phần không im lặng",
+    "compare": "A/B",
+    "compareHint": "Nghe bản nguồn, mà không hoàn tác gì",
+    "apply": "Áp dụng",
+    "applyHint": "Ghi âm thanh đã chỉnh sửa lên chính tệp của nó; các chỉnh sửa và lịch sử của chúng bị xóa, và việc này không thể hoàn tác",
+    "applyCompressedHint": "Một tệp nén (MP3, OGG, M4A, FLAC) không thể ghi đè: hãy dùng “Lưu thành bản mới”",
+    "saveAs": "Lưu thành bản mới",
+    "saveAsHint": "Ghi một bản sao vào thư mục âm thanh, giữ nguyên nguồn"
+  }
+}

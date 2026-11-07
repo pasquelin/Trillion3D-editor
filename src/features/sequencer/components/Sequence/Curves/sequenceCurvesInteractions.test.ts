@@ -1,0 +1,83 @@
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { SECOND } from '@shared/domain/time'
+import { actionNamed, onAction, registerActions } from '@/core/actions/registry'
+import { emptySequence, type Sequence } from '@/model/sequence'
+import { ensureTrack, setKeys, trackById } from '@/model/sequenceEdits'
+import { useProjectStore } from '@/stores/project'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { SEQUENCE_ACTIONS } from '../../../actions'
+import { sequenceDocuments } from '../../../sequenceDocuments'
+import { commitCurveGrab, curveDragged, type CurveGrab } from './sequenceCurvesInteractions'
+
+const PATH = 'Video/Intro.otio'
+const lamp = { id: 'lamp', name: 'Lamp' }
+
+/** A light's colour keyed at 1 s, each channel its own curve. */
+function keyed(): { sequence: Sequence; trackId: string } {
+  let serial = 0
+  const made = ensureTrack(emptySequence('custom', null), lamp, 'lightColor', () => `id${++serial}`)
+  return {
+    trackId: made.trackId,
+    sequence: setKeys(made.sequence, made.trackId, SECOND, [1, 0.5, 0], 'linear'),
+  }
+}
+
+/** Each channel's keys, as time and value. */
+const curves = (sequence: Sequence, trackId: string) =>
+  trackById(sequence, trackId)?.track.channels.map(channel =>
+    channel.keys.map(key => [key.time / SECOND, key.value]),
+  )
+
+/** The green channel's key dragged to 2 s and 0.75. */
+const greenTo2s: CurveGrab = {
+  kind: 'key',
+  ref: { channel: 1, time: SECOND },
+  at: 2 * SECOND,
+  value: 0.75,
+}
+
+const held = () => sequenceDocuments.held(PATH).value
+
+beforeAll(() => {
+  if (!actionNamed('levelSequence.moveKeys')) registerActions(SEQUENCE_ACTIONS)
+})
+
+beforeEach(() => {
+  useProjectStore.setState({ fs: memoryFileSystem() })
+})
+
+describe('a key dragged on the Curve Editor', () => {
+  it('moves only the curve it was grabbed on, in the draft as on release', async () => {
+    const { sequence, trackId } = keyed()
+    const alone = [[[1, 1]], [[2, 0.75]], [[1, 0]]]
+    expect(curves(curveDragged(sequence, trackId, greenTo2s), trackId)).toEqual(alone)
+
+    sequenceDocuments.hold(PATH, sequence)
+    expect(await commitCurveGrab(PATH, trackId, greenTo2s)).toEqual({
+      channel: 1,
+      time: 2 * SECOND,
+    })
+    expect(curves(held(), trackId)).toEqual(alone)
+  })
+
+  it('is one undo step, and an edit landing between its two actions stays its own', async () => {
+    const { sequence, trackId } = keyed()
+    sequenceDocuments.hold(PATH, sequence)
+    await commitCurveGrab(PATH, trackId, greenTo2s)
+    sequenceDocuments.undo(PATH)
+    expect(held()).toEqual(sequence)
+
+    // A scheduled edit, landing once the value is written and before the time is.
+    const stop = onAction(event => {
+      if (event.name === 'levelSequence.editKeys')
+        sequenceDocuments.change(PATH, { ...held(), loop: true })
+    })
+    try {
+      await commitCurveGrab(PATH, trackId, greenTo2s)
+    } finally {
+      stop()
+    }
+    sequenceDocuments.undo(PATH)
+    expect(held().loop).toBe(true)
+  })
+})

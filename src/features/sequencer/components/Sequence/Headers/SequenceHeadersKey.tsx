@@ -1,0 +1,66 @@
+import { mdiRhombus } from '@mdi/js'
+import { useTranslation } from 'react-i18next'
+import { usToSeconds } from '@shared/domain/time'
+import { ToolButton } from '@/components/ToolButton'
+import { act } from '@/core/actions/registry'
+import { tracksOfRow, type BindingRow, type TrackRow } from '@/engines/timeline/sequenceBandRows'
+import { TIP_RIGHT } from '@/helpers/tooltip'
+import { sequencerViewOf, useSequencerView } from '@/stores/sequencer'
+
+/**
+ * A line's diamond — ADS's subject and channel key: keys the line's tracks at the head, or takes
+ * the key standing there off.
+ */
+export function SequenceHeadersKey({
+  path,
+  row,
+  name,
+  disabled = false,
+}: {
+  path: string
+  row: BindingRow | TrackRow
+  /** What the line is called, in the button's words. */
+  name: string
+  disabled?: boolean
+}) {
+  const { t } = useTranslation()
+  // The ANSWER is subscribed to rather than the head, as ADS's subject row does.
+  const standing = useSequencerView(path, view => row.keys.includes(view.playhead))
+  const tracks = tracksOfRow(row)
+  const subject = row.kind === 'binding'
+  const actorId = subject ? row.binding.actorId : row.actorId
+
+  const key = (): void => {
+    if (standing) {
+      const time = usToSeconds(sequencerViewOf(path).playhead)
+      act('levelSequence.removeKeys', {
+        path,
+        keys: tracks.map(track => ({ trackId: track.id, time })),
+      })
+      return
+    }
+    const properties = tracks.map(track => track.property)
+    act('levelSequence.addKey', { path, actorIds: [actorId], properties })
+  }
+
+  const hint = subject
+    ? standing
+      ? t('animation.unkeySubjectHint')
+      : t('animation.keySubjectHint')
+    : standing
+      ? t('sequencer.unkeyTrackHint')
+      : t('sequencer.keyTrackHint')
+
+  return (
+    <ToolButton
+      icon={mdiRhombus}
+      label={standing ? t('animation.unkeySubject', { name }) : t('animation.keySubject', { name })}
+      description={hint}
+      tooltip={TIP_RIGHT}
+      variant="header"
+      active={standing}
+      disabled={disabled}
+      onClick={key}
+    />
+  )
+}

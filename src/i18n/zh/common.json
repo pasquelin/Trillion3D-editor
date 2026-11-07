@@ -1,0 +1,84 @@
+{
+  "common": {
+    "ok": "确定",
+    "cancel": "取消",
+    "nameFirst": "请先输入名称。",
+    "save": "保存",
+    "delete": "删除",
+    "close": "关闭",
+    "loading": "加载中…",
+    "unsaved": "未保存的更改",
+    "search": "搜索…",
+    "noProject": "没有打开的项目",
+    "noLevel": "没有打开的场景",
+    "openSceneHint": "打开的场景：{{path}}。其名称后的橙色圆点表示有未保存的更改。",
+    "copied": "已复制",
+    "fullscreen": "全屏",
+    "fullscreenHint": "让编辑器占满整个屏幕，不显示浏览器的工具栏。退出方法：点击此按钮，或按住 Esc 键。",
+    "exitFullscreen": "退出全屏",
+    "exitFullscreenHint": "将浏览器的工具栏和标签页恢复显示。",
+    "needs": {
+      "openProject": "请先打开一个项目。",
+      "openScene": "请先打开一个场景。",
+      "selectActor": "请先选择一个 Actor。"
+    }
+  },
+  "status": {
+    "actors": "{{count}} 个 Actor · 已选择 {{selected}} 个",
+    "bridge": {
+      "off": "未连接 AI",
+      "connecting": "正在连接 MCP 桥接…",
+      "connected": "AI 已连接"
+    },
+    "bridgeOpen": "AI 连接状态",
+    "bridgeOpenHint": "显示 MCP 桥接的状态以及 AI 最近一次的动作",
+    "bridgeLooking": "正在查找本机上的 MCP 桥接…",
+    "lastAction": "AI 最近一次动作：{{action}}，{{when}}",
+    "noAction": "AI 在此标签页中还没有执行任何操作。"
+  },
+  "help": {
+    "about": {
+      "title": "关于",
+      "body": "Trillion3D Editor：一个完整的游戏编辑器，运行于浏览器中，基于 Trillion3D WebGPU 引擎。专为由 AI 通过 MCP 操控而设计。"
+    },
+    "mcp": {
+      "intro": "编辑器的每项功能都是 AI 可以调用的一个动作。本地桥接把编辑器连接到 MCP 客户端（Claude Code、Claude Desktop、Cursor…）。",
+      "step1": "启动桥接：pnpm bridge（在项目文件夹中）。",
+      "step2": "保持这个标签页打开：它会自行连接到桥接。",
+      "step3": "把服务器添加到你的 MCP 客户端，例如 Claude Code：",
+      "siteCopy": "复制这条命令：其中带有本站的地址，这是桥接唯一允许接入的页面。",
+      "sitePaste": "在终端中粘贴一次。之后 Claude Code 就知道如何在你的电脑上启动桥接；你不必再做一次。",
+      "siteConnect": "打开下方的“连接 Claude”：这个标签页会连接到桥接，Claude 便可以在编辑器中操作。",
+      "connect": "连接 Claude",
+      "connectHelp": "在你的电脑上寻找桥接，让安装在那里的 Claude 操控这个标签页。一切都留在你的电脑上：本站不会收到任何内容。关闭时，页面不寻找任何东西。",
+      "count": "{{count}} 个可用动作。"
+    }
+  },
+  "errors": {
+    "panelCrashed": "这个面板遇到了错误。",
+    "windowCrashed": "编辑器遇到了错误。",
+    "missingCredentials": "没有保存任何凭据。",
+    "invalidCredentials": "API 密钥对无效。",
+    "forbidden": "这个 API 密钥没有所需的权限。",
+    "planRestricted": "你的套餐不包含这个模型。",
+    "linkExpired": "下载链接已被拒绝：已过期。请重试，届时将请求新的链接。",
+    "notFound": "找不到资源。",
+    "rateLimited": "服务已拒绝：此密钥的请求过多。请等一分钟，然后重试。",
+    "server": "生成服务暂时不可用。",
+    "network": "连接中断了。检查网络后重试。",
+    "rejected": "生成失败了。",
+    "storage": "无法把结果保存到磁盘。",
+    "unexpected": "发生了意外错误。",
+    "invalidValue": "值无效。"
+  },
+  "a11y": {
+    "namedValue": "{{value}}——{{name}}"
+  },
+  "units": {
+    "byte": "B",
+    "kibibyte": "KiB",
+    "mebibyte": "MiB",
+    "gibibyte": "GiB",
+    "creative": "{{units}} CU"
+  }
+}

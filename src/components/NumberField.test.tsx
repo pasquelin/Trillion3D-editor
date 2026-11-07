@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+import '@/testing/setup-fixtures'
+import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen } from '@/testing/library-fixtures'
+import { NumberField } from './NumberField'
+
+function field(layout?: 'row') {
+  const onChange = vi.fn()
+  const onGestureStart = vi.fn()
+  render(
+    <NumberField
+      label="Largeur"
+      value={1}
+      step={1}
+      layout={layout}
+      onChange={onChange}
+      onGestureStart={onGestureStart}
+      onReset={() => {}}
+    />,
+  )
+  return { onChange, onGestureStart }
+}
+
+/** Drags from `from` 40 px to the right, as a pointer does. */
+function drag(from: Element) {
+  fireEvent.pointerDown(from, { pointerId: 1, button: 0, clientX: 100 })
+  fireEvent.pointerMove(from, { pointerId: 1, clientX: 110 })
+  fireEvent.pointerMove(from, { pointerId: 1, clientX: 140 })
+  fireEvent.pointerUp(from, { pointerId: 1, button: 0, clientX: 140 })
+}
+
+/** A name only names: a press aimed at its tooltip must never change a value. */
+describe('NumberField', () => {
+  it('changes nothing when its name is dragged', () => {
+    const { onChange, onGestureStart } = field('row')
+    drag(screen.getByText('Largeur'))
+    expect(onChange).not.toHaveBeenCalled()
+    expect(onGestureStart).not.toHaveBeenCalled()
+  })
+
+  it('changes nothing when an axis letter is dragged', () => {
+    const { onChange } = field()
+    drag(screen.getByText('Largeur'))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('still changes its value when the field itself is dragged', () => {
+    const { onChange, onGestureStart } = field('row')
+    drag(screen.getByRole('spinbutton'))
+    expect(onGestureStart).toHaveBeenCalledOnce()
+    expect(onChange).toHaveBeenCalled()
+  })
+
+  it('does nothing on an arrow key while the field is unset', () => {
+    const onChange = vi.fn()
+    render(<NumberField label="Masse" value={1} step={1} unset onChange={onChange} />)
+    fireEvent.keyDown(screen.getByRole('spinbutton'), { key: 'ArrowUp' })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})

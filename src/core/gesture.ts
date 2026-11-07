@@ -1,0 +1,79 @@
+/**
+ * The gesture a hand is making on a field — a scrub, a slider dragged, a number typed — AI
+ * Desktop Studio's `beginGesture` / `endGesture` (`stores/documentStore.ts`): the steps of one
+ * gesture are one undo entry, two gestures are two. In ADS a field writes its document store at
+ * once, and the store merges only the command the gesture ran last. Here a field edits through an
+ * ACTION, which may land in the level, an interface or a file document, and may write after an
+ * await, while an agent's action or a scheduled edit lands in between. So a gesture is a token
+ * its own edits carry — `act` hands the field's to the action, which writes inside it — and a
+ * store merges an entry only into the one before it that carried the same token: an edit that
+ * carries none is its own step, wherever it lands.
+ */
+
+export type EditGesture = number
+
+let serial = 0
+/** The gesture a field holds, from its `onGestureStart` to its `onGestureEnd`. */
+let held: EditGesture | null = null
+/** The gesture of the edit being written now. */
+let writing: EditGesture | null = null
+
+/** A gesture of its own, for several actions committed as one step (a Curve Editor release). */
+export function newEditGesture(): EditGesture {
+  serial += 1
+  return serial
+}
+
+export function beginEditGesture(): void {
+  held = newEditGesture()
+}
+
+export function endEditGesture(): void {
+  held = null
+}
+
+/** The gesture a field holds now: what an edit its hand asks for carries (`act`). */
+export const heldEditGesture = (): EditGesture | null => held
+
+/**
+ * Runs `edit` as a step of `gesture`, or of none. Synchronous: what `edit` writes after an await
+ * is out of it, so code that reads before it writes takes `currentEditGesture()` first and writes
+ * inside it again.
+ */
+export function inEditGesture<T>(gesture: EditGesture | null, edit: () => T): T {
+  const outer = writing
+  writing = gesture
+  try {
+    return edit()
+  } finally {
+    writing = outer
+  }
+}
+
+/** The gesture of the edit under way, or null: what a store tags the entry it pushes with. */
+export const currentEditGesture = (): EditGesture | null => writing
+
+/**
+ * Whether an edit merges into the entry before it, which carried `previous`: inside a gesture,
+ * only into that same gesture's entry; outside any, as the store's own ids say — a gizmo drag or
+ * a brush stroke names its own gesture in the command id, and an entry a field gesture made is
+ * never extended by what comes after it.
+ */
+export function mergesInto(previous: EditGesture | null): boolean {
+  return writing === null ? previous === null : previous === writing
+}
+
+let named: { name: string; serial: number } | null = null
+
+/**
+ * Runs `edit` inside the gesture a command id names — a gizmo drag's `move:<actor>:12` — so that a
+ * store merging by gesture merges that drag's steps too: what the Sequencer's Auto Key writes for
+ * one drag is one undo step of the sequence. The gesture of an edit already under way is kept.
+ */
+export function inNamedGesture<T>(name: string, edit: () => T): T {
+  if (named?.name !== name) named = { name, serial: newEditGesture() }
+  return inEditGesture(writing ?? named.serial, edit)
+}
+
+/** What a field spreads to make its edits one gesture: `<NumberField {...EDIT_GESTURE} />`. */
+export const EDIT_GESTURE = { onGestureStart: beginEditGesture, onGestureEnd: endEditGesture }

@@ -1,0 +1,280 @@
+{
+  "play": {
+    "view": "Oyun görünümü",
+    "starting": "Oyun başlatılıyor…",
+    "failed": "Oyun başlatılamadı: Çıktı Günlüğüne bakın.",
+    "hintClick": "Oynamak için görünüme tıklayın",
+    "hintRelease": "fareyi serbest bırakmak",
+    "hintStop": "durdurmak",
+    "restart": "Yeniden başlat",
+    "stop": "Durdur",
+    "stopShortcut": "Shift+Esc",
+    "debugHint": "Oyunun kendisi hakkında söyledikleri: saniyedeki kare, adımlar, işlem süreleri, hatalar"
+  },
+  "game": {
+    "play": {
+      "start": "Oynat",
+      "startHint": "Sahneyi belgeye dokunmadan bir oyun olarak oynatır",
+      "stop": "Durdur",
+      "stopHint": "Oyunu atar ve sahneyi olduğu hâline geri getirir",
+      "faults_one": "{{count, number}} hata",
+      "faults_many": "{{count, number}} hata",
+      "faults_other": "{{count, number}} hata",
+      "readout": "{{fps}} fps · adım {{tick}}"
+    },
+    "window": {
+      "debug": "Hata ayıklama",
+      "framePerformance": "CPU {{cpu}} ms · render {{render}} ms",
+      "renderPerformance": "{{calls, number}} çizim çağrısı · {{triangles, number}} üçgen",
+      "noFaults": "Hata yok"
+    },
+    "section": {
+      "title": "Bileşenler",
+      "add": "Bileşen ekle",
+      "addHint": "Oyun sürerken bu aktöre yapacak bir şey verin: dönmek, gidip gelmek ya da bir betiği izlemek",
+      "remove": "Ayır",
+      "removeHint": "Bu bileşeni ayarlarıyla birlikte aktörden çıkarır",
+      "empty": "Bu aktör, oyun sürerken hiçbir şey yapmıyor.",
+      "emptyHint": "Bir bileşen aktörün ne YAPTIĞINI söyler; türü ise ne çizdiğini söyler."
+    },
+    "components": {
+      "script": {
+        "title": "Betik",
+        "description": "Aktörü koda teslim eder: projedeki bir dosyanın ona ne yapmasını söylediği, oyunun her karesinde çalışır."
+      },
+      "rotator": {
+        "title": "Sürekli dönüş",
+        "description": "Aktörü kendi etrafında, durmadan, oyun sürerken döndürür — toplanacak bir eşya, bir pervane, bir mekanizma."
+      },
+      "oscillator": {
+        "title": "Gidip gelme",
+        "description": "Aktörü yerinin iki yanına doğru, durmadan, oyun sürerken sallar — bir platform, bir piston, bir kapı."
+      }
+    },
+    "fields": {
+      "enabled": "Etkin",
+      "script": "Dosya",
+      "speed": "Hız (°/s)",
+      "offset": "Kaydırma (m)",
+      "period": "Gidiş-dönüş (sn)"
+    },
+    "needs": {
+      "script": "Önce hemen yukarıdaki “Dosya” alanından bir betik seçin: onsuz bu ayar hiçbir işe yaramaz."
+    },
+    "fieldHints": {
+      "enabled": "İşaret kaldırılınca bileşen aktörün üzerinde kalır, ayarlarını soluk halde korur, ama oyun çalışırken hiçbir şey yapmaz",
+      "script": {
+        "source": "Bu bileşenin çalıştırdığı kod dosyası, projenin betikleri arasından. İçerik Tarayıcısı’ndan bu bölüme sürüklenen bir betik bir bileşen daha ekler",
+        "prop": "Betiğin defineScript({ props }) içinde bildirdiği ve self.props.{{name}} ile okuduğu bir ayar; varsayılan değeri {{value}}",
+        "undeclared": "Bu bileşenin taşıdığı ama betiğinin bildirmediği bir değer; self.props onu olduğu gibi okur"
+      },
+      "rotator": {
+        "speed": "X, Y ve Z etrafında saniyedeki derece; negatif bir değer ters yöne döndürür, 0 ise bu eksende dönmez"
+      },
+      "oscillator": {
+        "offset": "Aktörün X, Y ve Z üzerinde yerinden metre cinsinden ne kadar uzaklaştığı: bu kaydırmaya gider, yerinden tekrar geçer, sonra aynı kadar karşı tarafa gider",
+        "period": "Yerinin her iki yanına tam bir gidiş-dönüş için saniye: ne kadar kısaysa o kadar hızlı"
+      }
+    },
+    "inputMap": {
+      "actionId": "Eylem",
+      "actionKind": "Değer",
+      "addAction": "Eylem ekle",
+      "addBinding": "Bağlama ekle",
+      "binding": "{{device}} bağlaması",
+      "applyPresetHint": "Bu eşlemeyi seçilen başlangıç noktasıyla değiştirir",
+      "axis": "Eksen",
+      "context": "Bağlam",
+      "defaultActive": "Başlangıçta etkin",
+      "deadZone": "Ölü bölge",
+      "deviceLabel": "Aygıt",
+      "duplicateId": "Birden fazla girdi eşlemesi “{{id}}” tanımlayıcısını kullanıyor. Her bağlam için benzersiz bir tanımlayıcı verin.",
+      "device": {
+        "gamepad": "Oyun kumandası",
+        "keyboard": "Klavye",
+        "mouse": "Fare"
+      },
+      "id": "Tanımlayıcı",
+      "invalid": "Bu JSON geçerli bir girdi eşlemesi tanımlamıyor.",
+      "invert": "Ters çevir",
+      "jsonLabel": "Girdi eşlemesi JSON’u",
+      "kind": {
+        "axis1": "Tek eksen",
+        "axis2": "İki eksen",
+        "button": "Düğme"
+      },
+      "loadFailed": "Bu girdi eşlemesi okunamadı.",
+      "loading": "Girdi eşlemesi yükleniyor…",
+      "preset": {
+        "character": "Karakter",
+        "flight": "Uçuş",
+        "menu": "Menü",
+        "studio": "Stüdyo",
+        "vehicle": "Araç",
+        "firstPersonShooter": "Birinci şahıs nişancı",
+        "thirdPersonAction": "3. şahıs aksiyon",
+        "stealth": "Gizlilik",
+        "survivalCraft": "Hayatta kalma",
+        "topDownRpg": "Üstten bakışlı RPG",
+        "twinStick": "Çift çubuk",
+        "platformer2d": "2B platform",
+        "metroidvania": "Metroidvania",
+        "racing": "Yarış",
+        "kart": "Kart",
+        "motorbike": "Motosiklet",
+        "boat": "Tekne",
+        "tank": "Zırhlı araç",
+        "helicopter": "Helikopter",
+        "fighterJet": "Savaş uçağı",
+        "spaceFlight": "Uzay uçuşu",
+        "drone": "Drone",
+        "fighting": "Dövüş",
+        "sportsTeam": "Takım sporu",
+        "rhythm": "Ritim",
+        "blockPuzzle": "Blok bulmacası",
+        "pointAndClick": "Nokta ve tıkla",
+        "rtsCamera": "Strateji kamerası",
+        "tycoonBuilder": "İnşa",
+        "photoMode": "Fotoğraf modu",
+        "cinematicSkip": "Ara sahne",
+        "dialogue": "Diyalog",
+        "menuTabs": "Sekmeli menü",
+        "spectator": "Seyirci"
+      },
+      "presets": "Başlangıç noktaları",
+      "priority": "Öncelik",
+      "removeAction": "Eylemi kaldır",
+      "removeBinding": "Bağlamayı kaldır",
+      "scale": "Ölçek",
+      "unnamedAction": "Adsız eylem",
+      "capture": "Basın",
+      "capturing": "Basın…",
+      "captureHint": "Bu denetimi, basılacak bir sonraki tuşa ya da oyun kumandası denetimine bağlar. Escape vazgeçer.",
+      "help": {
+        "id": "Bağlamın adı — bir betiğin ittiği ve yerleşik yedeğin tamamladığı ad. Dosya adından gelir; aynı tanımlayıcıyı taşıyan iki dosya tek bir bağlam oluşturur.",
+        "priority": "İki etkin bağlam aynı eylemi bildirdiğinde kimin kazanacağı. BÜYÜK olan sayı en son yazar ve kazanır. Yerleşik karakter, araç ve uçuş bağlamları 0, 10 ve 10’dadır.",
+        "defaultActive": "Bu eşlemenin bir oyunun başından itibaren yürürlükte olup olmadığı. Aksi hâlde onu bir betiğin itmesi gerekir — bir menü bağlamı böyle açılır ve kapanır.",
+        "actionId": "Bir betiğin ve onunla birlikte yerleşik denetleyicilerin okuduğu ad: `move`, `jump`, `steer`. Önemli olan bu addır, hiçbir zaman tuş değil.",
+        "actionKind": "Eylemin ne yanıtladığı: bir düğme evet ya da hayır yanıtlar, tek eksen −1 ile 1 arasında bir sayı yanıtlar, iki eksen bir çift yanıtlar — bir analog çubuğun söylediği şey.",
+        "device": "Denetimin nereden geldiği. Tek bir eylem birkaçını birden taşıyabilir: bir oyun, kimin konuştuğunu bilmeden hem klavyeye HEM oyun kumandasına böyle yanıt verir.",
+        "axis": "Bu tuşun iki yarımdan hangisine bastığı. İki eksenli bir eylem dört tuştan oluşur, eksen başına iki tane.",
+        "scale": "Bu bağlamanın ne kadar ve hangi yöne ittiği. Sola ya da geriye giden yarım için −1, diğeri için 1.",
+        "deadZone": "Bu değerin altında analog çubuk durgun sayılır. Yıpranmış bir çubuk kayar: ölü bölge olmadan karakter kendi başına yürür.",
+        "invert": "Bu denetimin yönünü ters çevirir. Kimi pilotların eğimden beklediği, başka hiçbir şeyden kimsenin beklemediği şey."
+      },
+      "documentDescription": "Bir kontrol haritası, oyunun her eylemini hangi tuşun ya da hangi düğmenin tetiklediğini söyler. Oyun eylemlerin ADINI okur, tuşları değil: buradaki bir tuşu değiştirmek hiçbir betiği değiştirmez.",
+      "views": "Düzenleme görünümü",
+      "writeFailed": "Bu kontrol haritası diske yazılamadı.",
+      "contextDescription": "Bu kontrol takımının adı ve ne zaman devreye girdiği.",
+      "actionsTitle": "Eylemler",
+      "actionsDescription": "Oyuncunun yapabildiği her şey için bir eylem. Ad, oyunun okuduğu şeydir; altındaki bağlar onu tetikleyen tuşlardır.",
+      "bindings": "Bağlar",
+      "bindingsDescription": "Bu eylemi tetikleyen tüm tuşlar ve kontroller. Bir eylem birden çoğunu taşıyabilir: bir oyun klavyeye VE oyun koluna böyle yanıt verir.",
+      "bindingRank": "Bağ {{rank}}",
+      "noBinding": "Bağ yok: bu eylem hiçbir şeye yanıt vermeyecek.",
+      "noAction": "Eylem yok: bu bağlam henüz bir şey yapmıyor.",
+      "presetsDescription": "Hazır bir başlangıç noktası. Bu haritanın eylemlerinin yerine geçer; bağlamın adı olduğu gibi kalır.",
+      "viewHint": {
+        "simple": "Haritanın ne yaptığını, ayar olmadan, eylem eylem gösterir",
+        "expert": "Her ayarı bir form olarak açar",
+        "json": "Dosyayı diskte yazıldığı biçimiyle gösterir"
+      },
+      "action": {
+        "move": "Karakteri hareket ettirir: sol, sağ, ileri, geri.",
+        "look": "Etrafa bakar: başı ya da kamerayı çevirir.",
+        "jump": "Zıplar.",
+        "run": "Kontrol basılı tutuldukça koşar.",
+        "interact": "Öndekine etki eder: açar, alır, konuşur.",
+        "steer": "Direksiyonu çevirir: araç sola ya da sağa gider.",
+        "accelerate": "Hızlanır.",
+        "brake": "Fren yapar.",
+        "handBrake": "El freni: arka tekerlekler kilitlenir, araç kayar.",
+        "exit": "Araçtan iner.",
+        "pitch": "Yunuslama: aracın burnu iner ya da kalkar.",
+        "roll": "Yatış: araç yana yatar.",
+        "yaw": "Sapma: burun yatmadan sola ya da sağa döner.",
+        "throttle": "Gaz: motorun verdiği güç.",
+        "navigate": "Bir menüde seçimi hareket ettirir.",
+        "next": "Sonraki ögeye gider.",
+        "previous": "Önceki ögeye döner.",
+        "confirm": "Seçileni onaylar.",
+        "back": "Geri döner ya da kapatır.",
+        "custom": "Size ait bir eylem: bir betik ne zaman tetiklendiğini bilmek için bu adı okur."
+      }
+    },
+    "animationGraph": {
+      "hint": "Oyunun oynattığı grafik: parametreler, durumlar ve geçişler.",
+      "invalid": "Bu JSON geçerli bir animasyon grafiği tanımlamıyor.",
+      "jsonLabel": "Animasyon grafiği JSON’u",
+      "loadFailed": "Bu animasyon grafiği okunamadı.",
+      "loading": "Animasyon grafiği yükleniyor…",
+      "writeFailed": "Bu animasyon grafiği diske yazılamadı.",
+      "views": "Düzenleme görünümü",
+      "viewHint": {
+        "simple": "Grafın ne oynattığını, durum durum, ayar olmadan gösterir",
+        "expert": "Her ayarı bir form olarak açar",
+        "json": "Dosyayı diskte yazıldığı biçimiyle gösterir"
+      },
+      "context": "Bağlam",
+      "contextDescription": "Bu grafın adı, bedenin hangi yarısını sürdüğü ve oyunun hangi durumla başladığı.",
+      "id": "Tanımlayıcı",
+      "idHelp": "Bir betiğin bu grafı istediği ad. Dosya adından gelir.",
+      "initial": "Başlangıç durumu",
+      "initialHelp": "Karakter sahneye girer girmez oynatılan durum. İlk geçişler ondan çıkar.",
+      "parameters": "Parametreler",
+      "parametersDescription": "Geçişlerin karar verdiği değerler. Oyun bir kısmını kendi yayımlar; kalanı sizindir.",
+      "builtInDescription": "İlkleri oyun her adımda yayımlar: hız, yere basma, zıplama. Hiçbir şey bildirmeden kullanabilirsiniz.",
+      "parameterKind": "Tür",
+      "parameterKinds": {
+        "number": "Sayı",
+        "boolean": "Evet ya da hayır"
+      },
+      "addParameter": "Parametre ekle",
+      "removeParameter": "Bu parametreyi sil",
+      "noParameter": "Kendi parametreniz yok: yalnızca oyunun parametreleri var.",
+      "states": "Durumlar",
+      "statesDescription": "Karakterin yapıyor olabileceği şeyler ve her durumun oynattığı animasyon.",
+      "stateDescription": "Bir durum, kendisinden çıkaran bir şey olmadıkça bir animasyonu oynatır.",
+      "addState": "Durum ekle",
+      "removeState": "Bu durumu sil",
+      "initialBadge": "Başlangıç",
+      "clipKindHelp": "Animasyonun nereden geldiği: modelin dosyasından, stüdyoyla gelenlerden ya da projedeki bir dosyadan.",
+      "clipKinds": {
+        "embedded": "Modelin kendisi",
+        "bundled": "Stüdyoyla gelen",
+        "asset": "Projedeki bir dosya"
+      },
+      "speedFrom": "Hızı süren",
+      "speedFromHelp": "Animasyonun hızını çarpan parametre. Hızlanan bir karakterin altında yürüyüş döngüsünü tutan budur.",
+      "speedFromNone": "Yok",
+      "transitions": "Geçişler",
+      "transitionsDescription": "Bir durumdan diğerine geçiş ve bunun için doğru olması gerekenler.",
+      "transitionRank": "Geçiş {{rank}}",
+      "transitionSentence": "{{from}} → {{to}}",
+      "addTransition": "Geçiş ekle",
+      "removeTransition": "Bu geçişi sil",
+      "noTransition": "Geçiş yok: başlangıç durumu sonsuza dek oynatılacak.",
+      "anyState": "Herhangi bir durum",
+      "from": "Şuradan",
+      "fromHelp": "Terk edilen durum. « Herhangi bir durum », bir zıplamanın oynayanı kesmesini sağlayan şeydir.",
+      "to": "Şuraya",
+      "exitTime": "Çıkışa izin verilen an",
+      "exitTimeHelp": "Çıkışa izin verilmeden önce oynatılacak animasyon payı. Bir inişin kesilmek yerine bitmesini sağlar.",
+      "priority": "Öncelik",
+      "priorityHelp": "Aynı anda iki geçiş mümkünse hangisinin kazanacağı. Büyük sayı kazanır.",
+      "fadeHelp": "İki animasyon arasındaki geçiş süresi, saniye. Sıfırda değişim serttir.",
+      "parameterRank": "Parametre {{rank}}",
+      "conditionRank": "Koşul {{rank}}",
+      "stateOnce": "Bir kez oynatılır",
+      "stateEntries": "Buraya ne getirir",
+      "stateEntryWhen": "{{from}} durumundan, eğer {{when}}",
+      "stateEntryAlways": "{{from}} durumundan, animasyonun sonunda",
+      "stateNoEntry": "Buraya henüz hiçbir şey getirmiyor."
+    },
+    "scriptView": {
+      "simple": "Basit",
+      "expert": "Uzman",
+      "json": "JSON"
+    }
+  }
+}
