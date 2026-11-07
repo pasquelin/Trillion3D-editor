@@ -1,0 +1,38 @@
+# Contributing to Trillion3D Editor
+
+[`AGENTS.md`](AGENTS.md) holds the goal, the commands and the code conventions; this page says what a
+change has to respect, and how it comes in.
+
+## What a change respects
+
+- **Every capability is an action.** A button calls an action of the registry (`src/core/actions`);
+  nothing the interface can do is out of an agent's reach.
+- **The look of AI Desktop Studio.** Before any interface work, open the same screen there, compare,
+  and copy it. Known differences are listed in [`docs/fr/audit-iso.md`](docs/fr/audit-iso.md).
+- **One pattern for panels.** Shared components only, by the rules of
+  [`docs/fr/regles-panneaux.md`](docs/fr/regles-panneaux.md). Anything new in the interface is asked of
+  the author first.
+- **What depends on something inactive is greyed.** It takes no change and its tooltip says what to
+  turn on ([`docs/fr/dependances.md`](docs/fr/dependances.md)).
+- **Every word in the 15 languages.** A key is written in French and English, then goes through the
+  translation pipeline; the 13 others are built (`pnpm i18n:assemble`, `i18n:round`, `i18n:check`,
+  `i18n:apply`).
+- **The engine at its pin.** What the engine lacks goes into
+  [`docs/fr/ecarts-moteur.md`](docs/fr/ecarts-moteur.md), and is added to the engine itself. Never edit
+  `.engine/` or `.engine-types/`.
+
+## Code
+
+- TypeScript strict, in English: no `any`, `type` rather than `interface`, every `as` carries a comment
+  giving its reason. Comments say why, briefly. No dead exports.
+- Zod for every input that crosses a boundary.
+- One test per changed behaviour, and a check in the real page for what a test cannot prove: look,
+  layout, engine rendering.
+
+## Contribution workflow
+
+1. Open an issue from the template, or name the one the change closes.
+2. Run `pnpm validate`: types, tests and format.
+3. Before pushing, run a simplification pass and a code review, and say in the pull request what they
+   found.
+4. Open the pull request from the template: what changed, the proof, and what is not proven.

@@ -4,7 +4,8 @@
  * site: the editor reads the engine there and nowhere else, as `#engine/<path>`.
  *
  * `TRILLION3D_ENGINE=<folder>` links `.engine` to a local engine checkout instead, to work
- * against an engine being changed. Without it, the pinned commit comes back.
+ * against an engine being changed. Without it, the pinned commit comes back, from the folder
+ * `package.json` names or from `TRILLION3D_REPOSITORY=<url>` on a machine without it, as the CI.
  *
  *   pnpm engine
  */
@@ -30,7 +31,7 @@ export function pinnedEngine(): Pin {
   )
   const { repository, commit } = manifest.trillion3d
   if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error('trillion3d.commit is not a full SHA')
-  return { repository, commit }
+  return { repository: process.env.TRILLION3D_REPOSITORY ?? repository, commit }
 }
 
 const git = (...args: string[]) =>
