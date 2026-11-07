@@ -30,6 +30,7 @@ import {
 import { skyPartWaitsOn } from '@/model/skyDrawn'
 import { fieldsOf, isOn, partsOf, type SkyPart } from '@/model/skyParts'
 import { useLevelStore } from '@/stores/level'
+import { OpenPartitionButton } from './ActorPartitionSection'
 import { backdropOf, backdropPatch, BACKDROPS, skyboxHidesColor, type Backdrop } from './backdrop'
 import { useWorldFacts } from './engineWorld'
 import { ColorRow, ChoiceRow, NumberRow } from './fields'
@@ -263,6 +264,14 @@ export function SceneDetails() {
         SKY_PARTS.map(name => (
           <SkyPartSection key={name} name={name} settings={settings} schema={schema} />
         ))}
+      <PropertySection
+        title={t('details.partition.title')}
+        description={t('details.partition.pending')}
+        defaultOpen={false}
+        scId="world.partition"
+      >
+        <OpenPartitionButton />
+      </PropertySection>
       <PropertySection title={t('details.settings.world')} scId="world.level">
         <NumberRow
           label={t('details.settings.gravity')}

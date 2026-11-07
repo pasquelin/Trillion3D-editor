@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { create } from 'zustand'
+import { closeCharacterAnimation } from '@/features/shell/dialogStore'
+import { sameValues } from '@/helpers/objects'
 import { openDocument } from '@/features/shell/documents'
 import { createHostRegistry } from '@/helpers/hostRegistry'
 import { modelNameOf } from '@/model/compiledModel'
@@ -14,6 +16,8 @@ import type {
   ShownMotion,
 } from './characterPreview'
 import { motionNameOf } from '@/runtime/animation/motionPath'
+import { joinModelInfo, type ModelInfo } from './modelInfo'
+import { readModelSource } from './modelSource'
 import { freeMotionPath, writeMotionFile } from './motionLibrary'
 import { sourceKey } from './motionSource'
 import { profileEdits, readSavedProfiles } from './profileEdits'
@@ -42,6 +46,12 @@ type CharacterView = {
   meshes: Readonly<Record<MappingSide, readonly string[]>>
   /** ADS's locked roles: those « Auto » keeps as set by hand. A reading aid, never undone. */
   locked: readonly HumanoidRole[]
+  /** Whether the model has a skeleton; unknown (null) until it has loaded. */
+  rigged: boolean | null
+  /** Its world could not open, or its model load: `rigged` will stay unknown. */
+  worldFailed: boolean
+  /** The clips its own file carries: the only thing a model with no skeleton can play. */
+  ownClips: readonly { name: string; duration: number }[]
 }
 
 const FRESH: CharacterView = {
@@ -55,6 +65,9 @@ const FRESH: CharacterView = {
   bones: { source: null, target: null },
   meshes: { source: [], target: [] },
   locked: [],
+  rigged: null,
+  worldFailed: false,
+  ownClips: [],
 }
 
 export const useCharacterViews = create<{ views: Readonly<Record<string, CharacterView>> }>(() => ({
@@ -75,6 +88,7 @@ export function patchView(manifest: string, patch: Partial<CharacterView>): void
 }
 
 const previews = createHostRegistry<CharacterPreview>()
+
 const waiting = new Map<string, ((preview: CharacterPreview) => void)[]>()
 
 /** Set by a character tab while its world stands; the returned function takes it back. */
@@ -82,19 +96,35 @@ export function registerCharacterPreview(preview: CharacterPreview): () => void 
   const release = previews.hold(preview.manifest, () => preview)
   for (const resolve of waiting.get(preview.manifest) ?? []) resolve(preview)
   waiting.delete(preview.manifest)
-  return () => void release()
+  return () => {
+    release()
+    // Its canvas goes with the tab: the window would draw on nothing.
+    closeCharacterAnimation(preview.manifest)
+  }
 }
 
 /** How long an agent's call waits for a tab to open its world and load its model. */
 const OPEN_TIMEOUT = 30_000
 
-export const characterTabTitle = (manifest: string) => modelNameOf(manifest)
+/** A motion made for a skeleton has nothing to move on a model with none. */
+async function refuseWithoutSkeleton(preview: CharacterPreview): Promise<void> {
+  if ((await preview.bones()) === 0) {
+    throw new Error(`${preview.manifest} has no skeleton: it can only play its own clips`)
+  }
+}
+
+/** What a model is made of: the compile's numbers, with what its source file names. */
+export async function modelInfoOf(manifest: string): Promise<ModelInfo> {
+  const preview = await characterPreviewFor(manifest)
+  const [facts, source] = await Promise.all([preview.facts(), readModelSource(manifest)])
+  return joinModelInfo(facts, source)
+}
 
 /** The model's character tab, opened if it is not, once its model has loaded. */
 export async function characterPreviewFor(manifest: string): Promise<CharacterPreview> {
   let preview = previews.get(manifest)
   if (!preview) {
-    openDocument('character', manifest, characterTabTitle(manifest))
+    openDocument('character', manifest)
     preview = await new Promise<CharacterPreview>((resolve, reject) => {
       const list = waiting.get(manifest) ?? []
       list.push(resolve)
@@ -113,17 +143,15 @@ export async function characterPreviewFor(manifest: string): Promise<CharacterPr
 export function usePreviewState(manifest: string) {
   const [state, setState] = useState({ playing: false, at: 0, duration: 0 })
   useEffect(() => {
-    let live = true
-    const read = () =>
-      characterPreviewFor(manifest)
-        .then(preview => live && setState(preview.state()))
-        .catch(() => undefined)
-    void read()
-    const timer = setInterval(() => void read(), 100)
-    return () => {
-      live = false
-      clearInterval(timer)
+    const read = () => {
+      // Never `characterPreviewFor`: a tab closed would be opened again by whoever still reads.
+      const next = previews.get(manifest)?.state()
+      if (next)
+        setState(held => (sameValues(Object.values(held), Object.values(next)) ? held : next))
     }
+    read()
+    const timer = setInterval(read, 100)
+    return () => clearInterval(timer)
   }, [manifest])
   return state
 }
@@ -165,6 +193,7 @@ function profilesOf(manifest: string): RetargetProfiles {
 /** Shows a motion on the character, retargeted by its settings; answers what it found. */
 export async function lookAt(manifest: string, source: MotionSource): Promise<ShownMotion | null> {
   const preview = await characterPreviewFor(manifest)
+  if (source.kind !== 'own') await refuseWithoutSkeleton(preview)
   const view = characterViewOf(manifest)
   const same = view.source !== null && sourceKey(view.source) === sourceKey(source)
   patchView(manifest, {
@@ -246,6 +275,7 @@ export async function retargetMany(
   const preview = await characterPreviewFor(manifest)
   const bones = preview.skeleton()
   if (!bones) throw new Error(`${manifest} has no skeleton loaded`)
+  await refuseWithoutSkeleton(preview)
   await readSavedProfiles()
   const written: { path: string; fit: ShownMotion['fit']; duration: number }[] = []
   for (const { source, name } of sources) {
@@ -258,7 +288,7 @@ export async function retargetMany(
     }
     const { clip, fit, duration } = await preview.adapt(source, { ...settings, profiles })
     if (!clip) continue
-    const label = name?.trim() || `${characterTabTitle(manifest)}_${sourceLabel(source)}`
+    const label = name?.trim() || `${modelNameOf(manifest)}_${sourceLabel(source)}`
     const path = await freeMotionPath(label, folder)
     await writeMotionFile(path, { bones, clips: [{ ...clip, name: label }] })
     written.push({ path, fit, duration })

@@ -15,11 +15,10 @@ import { useEngineSchema } from '@/hooks/useEngineSchema'
 import type { JsonValue } from '@/model/level'
 import { useProjectStore } from '@/stores/project'
 import { joinPath } from '@/vfs/types'
-import { isRecord, type Options } from './hlodModel'
+import { isRecord, NO_OPTIONS, type Options } from './hlodModel'
 import { COMPILE_FILE, useModelSettings } from './modelSettings'
 import { BRIDGE_FIELDS } from './options'
 
-const NO_OPTIONS: Options = {}
 const WORDS = fieldWords('compiler')
 
 /** `schema` showing `value` as its default, down its nested fields: the project's value. */

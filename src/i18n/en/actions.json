@@ -36,7 +36,14 @@
       "selectChildren": "Select children",
       "selectSameKind": "Select the same kind",
       "attach": "Attach actors",
-      "lockMovement": "Lock movement"
+      "lockMovement": "Lock movement",
+      "getPartition": "Read the scene’s HLOD and grids",
+      "setHlodLayers": "Set the scene’s HLOD layers",
+      "renameHlodLayer": "Rename a scene HLOD layer",
+      "setPartitionGrids": "Set the scene’s streaming grids",
+      "renamePartitionGrid": "Rename a scene grid",
+      "setActorPartition": "Set an actor’s HLOD and streaming",
+      "showPartition": "Open the scene’s HLOD and grids"
     },
     "project": {
       "list": "List",
@@ -475,7 +482,9 @@
       "applyProfile": "Apply a skeleton profile",
       "saveProfile": "Save the skeleton profile",
       "undo": "Undo a character correction",
-      "redo": "Redo a character correction"
+      "redo": "Redo a character correction",
+      "modelInfo": "Read what a model is made of",
+      "openAnimation": "Open the Animation window"
     },
     "details": {
       "search": "Search the Details",

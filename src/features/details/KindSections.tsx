@@ -15,6 +15,8 @@ import { kindOf, kindReads, slotsOf } from '@/runtime/materialParams'
 import { useLevelStore } from '@/stores/level'
 import type { FieldValue, PropertyField, PropertySpec } from '@shared/domain/propertySpec'
 import { isPlainRecord } from '@shared/guards'
+import { entersPartition } from '@/features/level/partitionRule'
+import { ActorPartitionSection } from './ActorPartitionSection'
 import { CollisionSection } from './CollisionSection'
 import { EngineFields } from './EngineSections'
 import { LightingChannelsRow } from './LightingChannelsRow'
@@ -69,6 +71,15 @@ export function GameplaySections({ actor }: { actor: Actor }) {
 
 /** What the actor draws and how — the studio's descriptor sections, in its order. */
 export function DrawingSections({ actor }: { actor: Actor }) {
+  return (
+    <>
+      <KindDrawingSections actor={actor} />
+      {entersPartition(actor) && <ActorPartitionSection actor={actor} />}
+    </>
+  )
+}
+
+function KindDrawingSections({ actor }: { actor: Actor }) {
   switch (actor.kind) {
     case 'mesh':
       return <MeshSections actor={actor} />

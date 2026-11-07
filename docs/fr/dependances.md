@@ -35,6 +35,7 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
 - **Personnage :** échelle, reciblage, pose, profils, animation.
 - **Feuillage :** sans modèle, verrouillé, caché ; procédural ; couches ; herbe.
 - **Couche de paysage :** verrouillée ou cachée ; dispersion ; retouche, hauteurs, placement.
+- **HLOD et chargement d’un acteur :** sans couche, une note à la place des champs du HLOD ; chargé avec la scène, la grille d’exécution est grisée ; **Construire les HLOD** est grisé tant que le moteur ne sait pas construire une scène entière.
 - **Son :** sans fichier ; air ; transition ; cône ; volume audio ; réverbération.
 - **Composants :** actif éteint, aller-retour, réglages de script sans fichier.
 - **Séquence :** transition, pentes, fondus, boucle, sous-piste, caméra, lecture au démarrage.
@@ -118,7 +119,8 @@ Ces quatre comportements restent tels quels :
 
 Outils de la colonne sans sélection, lignes de menu d'un autre type de fichier, réglages d'un autre
 outil de paysage, lignes sous l'interrupteur éteint de leur propre section, champs d'un autre type de
-lumière ou de forme. Ils ne peuvent pas être cliqués pour rien.
+lumière ou de forme, outil Animation d'un modèle qui n'a rien à jouer (l'auteur, le 7 novembre 2026).
+Ils ne peuvent pas être cliqués pour rien.
 
 ## Non prouvé, donc laissé actif
 

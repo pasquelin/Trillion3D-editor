@@ -61,8 +61,7 @@ export function PlaceActors() {
       panel="place"
       scId="place"
       sections={sections}
-      recents={recentItems}
-      recentTitle={t('place.categories.recent')}
+      recents={{ title: t('place.categories.recent'), read: recentItems }}
       keyOf={keyOfItem}
       describe={describe}
       categoryLabel={t('place.category')}

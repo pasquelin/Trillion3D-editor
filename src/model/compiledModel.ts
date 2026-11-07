@@ -1,9 +1,11 @@
 import { isHiddenEntry } from '@shared/domain/folder'
+import { isRecord } from '@shared/guards'
 import {
   basename,
   dirname,
   joinPath,
   normalizePath,
+  readJson,
   type FileEntry,
   type FileSystem,
 } from '@/vfs/types'
@@ -25,6 +27,15 @@ export const MODEL_SETTINGS_FILE = '.compile.json'
 const MANIFEST = 'manifest.json'
 /** The cache the compiler writes and the template's Hero ships: read before any other. */
 const FULL = 'full'
+
+/** The source a compile of `folder` recorded in its settings, when they can be read. */
+export async function compiledSourceIn(
+  fs: FileSystem,
+  folder: string,
+): Promise<string | undefined> {
+  const settings = await readJson(fs, joinPath(folder, MODEL_SETTINGS_FILE)).catch(() => null)
+  return isRecord(settings) && typeof settings.source === 'string' ? settings.source : undefined
+}
 
 /** Whether `path` lies in a compiled model's cache, which no listing of the user's files enters. */
 export const isInCompiledCache = (path: string): boolean =>
@@ -77,9 +88,14 @@ export async function modelHolding(fs: FileSystem, path: string): Promise<string
  * `Models/Hero/native/full/manifest.json` is « Hero », not the cache « full ».
  */
 export function modelNameOf(manifest: string): string {
+  return basename(modelFolderOfManifest(manifest)) || 'Model'
+}
+
+/** The model's folder a manifest stands in: `Models/Hero` of `Models/Hero/native/full/…`. */
+export function modelFolderOfManifest(manifest: string): string {
   const parts = normalizePath(manifest).split('/')
   const native = parts.lastIndexOf(NATIVE_FOLDER)
-  return (native > 0 ? parts[native - 1] : basename(dirname(manifest))) || 'Model'
+  return native > 0 ? parts.slice(0, native).join('/') : dirname(manifest)
 }
 
 /** The `level.addActor` input that places a compiled model, where it fell or at the origin. */

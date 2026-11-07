@@ -36,6 +36,7 @@ function fakePreview(bones: MotionBone[] = TARGET): CharacterPreview {
   const preview = {
     manifest: HERO,
     ready: Promise.resolve(),
+    bones: () => Promise.resolve(47),
     skeleton: () => bones,
     sourceSkeleton: async (source: MotionSource) => (source.kind === 'own' ? null : SOURCE),
     meshNames: async () => [],

@@ -23,11 +23,7 @@
     "model": {
       "compiling": "Compiling the model…",
       "notCompiled": "This model could not be compiled: the Output Log says why.",
-      "waiting": "Loading the model…",
-      "failed": "This model could not be loaded.",
-      "label": "Model preview",
-      "tools": "Model tools",
-      "frameHint": "Brings the whole model back into view"
+      "details": "Details show once the model has compiled."
     },
     "new": "New document",
     "newKinds": "Document kinds",

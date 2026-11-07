@@ -294,7 +294,6 @@
     "playerStart": "نقطة بداية اللاعب",
     "constraint": "قيد",
     "animationLibrary": "التحريكات المتاحة",
-    "animationLibraryEmpty": "لا توجد حركة هنا حتى الآن. يضيف إليها تبويب «استيراد» حركة من ملف.",
     "animationImportHint": "الصيغ المقبولة: {{formats}}. تُنسخ الملفات إلى مجلد الحركات في المشروع.",
     "animationImportPick": "اختيار ملف…",
     "animationImportRefused": "لا يحمل هذا الملف أي تحريك.",

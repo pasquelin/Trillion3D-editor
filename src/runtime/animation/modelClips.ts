@@ -58,6 +58,10 @@ export function createMotionLibrary(assets: AssetSource): MotionLibrary {
   }
 }
 
+/** How many bones a model's skin has: none for a model that only stands there. */
+export const bonesOf = (metadata: ModelMetadata | undefined): number =>
+  Math.max(0, ...(metadata?.primitives ?? []).map(one => (one.deformation?.joints.length ?? 0) / 4))
+
 /** A skeleton read once per model: its joints' rest never changes. */
 const rests = new WeakMap<Object3D, MotionBone[]>()
 
@@ -161,6 +165,22 @@ export function motionClipOf(clip: Clip): MotionClip {
 export type LoadedModelLike = Object3D & {
   animations: Clip[]
   record?: { scene: { nodes: Object3D[] | null } }
+  /** The compile's own account of the model: absent from a stand-in. */
+  metadata?: ModelMetadata
+}
+
+/** What a model's numbers are read from (`features/character/modelInfo.ts`). */
+export type ModelMetadata = {
+  sourceTriangles: number
+  selectedTriangles: number
+  primitives: readonly {
+    /** Its material's rank in the world's table: what `world.materials()` lists it by. */
+    material?: number
+    pages: readonly { level?: number; geometry?: { vertexCount?: number } }[]
+    /** Four numbers a joint of its skin; absent on a primitive that does not deform. */
+    deformation?: { joints: readonly number[] } | null
+  }[]
+  texturePreviews?: readonly { texture: number; image: number; width: number; height: number }[]
 }
 
 /** A model's own clips, by name and length. */
@@ -178,6 +198,8 @@ export type ModelClips = {
   readonly own: readonly string[]
   /** Those clips with their lengths. */
   readonly ownClips: readonly { name: string; duration: number }[]
+  /** Whether it has a skeleton; a model that gives no account of itself is taken to. */
+  readonly rigged: boolean
 }
 
 export function createModelClips(
@@ -244,6 +266,7 @@ export function createModelClips(
     lengths,
     own: [...own.keys()],
     ownClips: clipListOf(model),
+    rigged: !model.metadata || bonesOf(model.metadata) > 0,
     resolve(source) {
       const key = clipKeyOf(source)
       const done = clips.get(key)

@@ -1,37 +1,52 @@
-import { mdiCropFree } from '@mdi/js'
+import { mdiCropFree, mdiRun } from '@mdi/js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PANE_TOOLBAR } from '@/components/styles'
+import { act } from '@/core/actions/registry'
 import { Toolbar } from '@/components/Toolbar/Toolbar'
 import type { ToolbarItem } from '@/components/Toolbar/tools'
-import { TIP_BOTTOM } from '@/helpers/tooltip'
+import { TIP_RIGHT } from '@/helpers/tooltip'
 import { usePreviewWorld } from '@/hooks/usePreviewWorld'
 import { writeLog } from '@/stores/editor'
 import { editorAssets } from '@/vfs/projectUrls'
 import { messageOf } from '@shared/guards'
-import { characterViewOf, lookAt, registerCharacterPreview } from '../characterDocs'
+import {
+  characterViewOf,
+  lookAt,
+  patchView,
+  registerCharacterPreview,
+  useCharacterView,
+} from '../characterDocs'
+import { animationWaitsOn } from '../characterNeeds'
+import { CHARACTER_KEY_SCOPES, characterKeys } from '../characterKeys'
 import { createCharacterPreview } from '../characterPreview'
 import { markDocumentModified, useFrontPath } from '@/features/shell/documents'
-import { useDocumentKeys, type DocumentKeys } from '@/hooks/useDocumentKeys'
-import type { CommandScope } from '@shared/domain/command'
+import { useDocumentKeys } from '@/hooks/useDocumentKeys'
 import { profileEdits, useProfileEdits } from '../profileEdits'
-import { CharacterNotifies } from './CharacterNotifies'
+import { ENGINE_CANVAS } from '@/components/panelStyles'
+import { cn } from '@/helpers/cn'
 
 type Status = 'starting' | 'waiting' | 'ready' | 'unsupported' | 'failed'
 
-/** The bar's one tool: put the whole character back in view. */
-const TOOLS: ToolbarItem[] = [
-  {
-    id: 'frame',
-    labelKey: 'character.document.frame',
-    descriptionKey: 'character.document.frameHint',
-    icon: mdiCropFree,
-    acts: true,
-    variant: 'header',
-    tip: TIP_BOTTOM,
-  },
-]
+/** Puts the whole character back in view. */
+const FRAME: ToolbarItem = {
+  id: 'frame',
+  labelKey: 'character.document.frame',
+  descriptionKey: 'character.document.frameHint',
+  icon: mdiCropFree,
+  acts: true,
+  tip: TIP_RIGHT,
+}
 
-const SCOPES: readonly CommandScope[] = ['global', 'scene']
+/** The window of its motions. */
+const ANIMATION: ToolbarItem = {
+  id: 'animation',
+  labelKey: 'character.window.open',
+  descriptionKey: 'character.window.openHint',
+  icon: mdiRun,
+  acts: true,
+  tip: TIP_RIGHT,
+}
 
 /**
  * ⌘Z, ⇧⌘Z and ⌘S of the tab — its skeleton corrections and its motion's notifies share one
@@ -41,22 +56,14 @@ function useCharacterKeys(path: string): void {
   const dirty = useProfileEdits(() => profileEdits.isDirty(path))
   useEffect(() => markDocumentModified('character', path, dirty), [dirty, path])
   const front = useFrontPath('character') === path
-  const keys = useMemo(
-    (): DocumentKeys => ({
-      'scene.undo': { action: 'character.undo', input: { model: path } },
-      'scene.redo': { action: 'character.redo', input: { model: path } },
-      'level.save': { action: 'character.saveProfile', input: { model: path } },
-    }),
-    [path],
-  )
-  useDocumentKeys(front, path, SCOPES, keys)
+  const keys = useMemo(() => characterKeys(path), [path])
+  useDocumentKeys(front, path, CHARACTER_KEY_SCOPES, keys)
 }
 
 /**
- * One character on its own tab — AI Desktop Studio's character workshop: the
- * compiled model alone on a floor, in a world of its own, playing the motion its Details look at
- * (its own clips, the library's, the project's, another model's), retargeted onto its skeleton,
- * and under it the motion's notifies on their timeline, a flag where each one fires.
+ * One character on its own tab: the compiled model alone on a floor, in a world of its own, and
+ * the tool of the window where its motions are chosen and played (`CharacterAnimationWindow`),
+ * there only when it has something to play.
  */
 export function CharacterDocument({ path }: { path: string }) {
   const { t } = useTranslation()
@@ -67,7 +74,6 @@ export function CharacterDocument({ path }: { path: string }) {
     [path],
   )
   const [model, setModel] = useState<'waiting' | 'ready' | 'failed'>('waiting')
-  useCharacterKeys(path)
 
   useEffect(() => {
     if (!preview) return
@@ -79,7 +85,10 @@ export function CharacterDocument({ path }: { path: string }) {
         if (gone) return
         unregister = registerCharacterPreview(preview)
         setModel('ready')
-        // A world opened again after its tab stayed behind shows what the Details look at.
+        void preview.bones().then(bones => {
+          if (!gone) patchView(path, { rigged: bones > 0, ownClips: preview.ownClips() })
+        })
+        // A world opened again after its tab stayed behind shows what it was looking at.
         const { source } = characterViewOf(path)
         if (source) void lookAt(path, source).catch(() => undefined)
       })
@@ -92,24 +101,28 @@ export function CharacterDocument({ path }: { path: string }) {
       unregister()
     }
   }, [preview, path])
+  useCharacterKeys(path)
   const status: Status = world === 'ready' ? model : world
+  const view = useCharacterView(path)
+  const worldFailed = status === 'failed' || status === 'unsupported'
+  useEffect(() => patchView(path, { worldFailed }), [path, worldFailed])
 
   return (
     <div className="bg-monitor relative flex size-full min-h-0 min-w-0 flex-col overflow-hidden">
-      <div className="border-border bg-panel flex items-center gap-2 border-b px-1">
-        <Toolbar
-          orientation="horizontal"
-          label={t('character.document.tools')}
-          className="border-none bg-transparent p-0 shadow-none"
-          tools={TOOLS}
-          onTool={() => preview?.frame()}
-        />
-      </div>
       <div className="relative min-h-0 flex-1">
         <canvas
           ref={canvas}
           aria-label={t('character.document.label')}
-          className="absolute inset-0 size-full"
+          className={cn('absolute inset-0 size-full', ENGINE_CANVAS)}
+        />
+        <Toolbar
+          className={PANE_TOOLBAR}
+          label={t('character.document.tools')}
+          tools={[FRAME, { ...ANIMATION, unavailable: Boolean(animationWaitsOn(view)) }]}
+          onTool={id => {
+            if (id === ANIMATION.id) act('character.openAnimation', { model: path })
+            else preview?.frame()
+          }}
         />
         {status !== 'ready' && (
           <p
@@ -120,7 +133,6 @@ export function CharacterDocument({ path }: { path: string }) {
           </p>
         )}
       </div>
-      {status === 'ready' && <CharacterNotifies path={path} />}
     </div>
   )
 }

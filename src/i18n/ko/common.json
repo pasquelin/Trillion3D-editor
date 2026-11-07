@@ -34,7 +34,12 @@
     "bridgeOpenHint": "MCP 브리지의 상태와 AI의 마지막 액션을 보여 줍니다",
     "bridgeLooking": "이 컴퓨터에서 MCP 브리지를 찾는 중…",
     "lastAction": "AI의 마지막 액션: {{action}}, {{when}}",
-    "noAction": "AI가 이 탭에서 아직 아무것도 하지 않았습니다"
+    "noAction": "AI가 이 탭에서 아직 아무것도 하지 않았습니다",
+    "readoutFps": "{{fps}} FPS",
+    "readoutIdle": "– FPS",
+    "readoutGpu": "GPU {{size}}",
+    "readoutHeap": "JS {{size}}",
+    "readoutHint": "초당 그려지는 이미지 수, 그래픽 카드 메모리, 페이지 메모리를 보여 줍니다. 대시(–)는 엔진이 무언가 바뀔 때만 그린다는 뜻입니다. 클릭하면 통계 패널이 열립니다."
   },
   "help": {
     "about": {

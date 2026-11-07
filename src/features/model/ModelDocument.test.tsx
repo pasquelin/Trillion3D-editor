@@ -1,19 +1,24 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@/testing/library-fixtures'
+import { render, screen, waitFor } from '@/testing/library-fixtures'
 import { i18n } from '@/i18n/i18n'
 import { ModelDocument } from './ModelDocument'
 
-const { compiledModelOf } = vi.hoisted(() => ({ compiledModelOf: vi.fn() }))
+const { compiledModelOf, modelTabBecomesCharacter } = vi.hoisted(() => ({
+  compiledModelOf: vi.fn(),
+  modelTabBecomesCharacter: vi.fn(),
+}))
 
 vi.mock('@/features/compile/compiledModelOf', () => ({ compiledModelOf }))
+vi.mock('@/features/shell/documents', () => ({ modelTabBecomesCharacter }))
 
 beforeEach(() => {
   compiledModelOf.mockReset()
+  modelTabBecomesCharacter.mockReset()
 })
 
-describe('a model on its tab', () => {
+describe('a model waiting on its tab', () => {
   it('says it is compiling while the engine has nothing to draw yet', () => {
     compiledModelOf.mockReturnValue(new Promise(() => {}))
     render(<ModelDocument path="Models/Chest.glb" />)
@@ -25,21 +30,23 @@ describe('a model on its tab', () => {
   it.each([
     ['it did not compile', () => Promise.resolve(null)],
     ['the compile could not start', () => Promise.reject(new Error('no compiler'))],
-  ])('says so when %s', async (_case, answer) => {
+  ])('says so when %s, and stays', async (_case, answer) => {
     compiledModelOf.mockImplementation(answer)
     render(<ModelDocument path="Models/Chest.glb" />)
 
     expect(await screen.findByText(i18n.t('documents.model.notCompiled'))).toBeInTheDocument()
+    expect(modelTabBecomesCharacter).not.toHaveBeenCalled()
   })
 
-  it('draws the compiled model, its bar offering to frame it', async () => {
+  it('gives way to its character tab once compiled', async () => {
     compiledModelOf.mockResolvedValue('Models/Chest/native/full/manifest.json')
     render(<ModelDocument path="Models/Chest.glb" />)
 
-    expect(
-      await screen.findByRole('button', { name: i18n.t('character.document.frame') }),
-    ).toBeInTheDocument()
-    // jsdom has no WebGPU: the stage says what stands in the way, not that the model failed.
-    expect(screen.getByRole('status')).toHaveTextContent(i18n.t('character.document.unsupported'))
+    await waitFor(() =>
+      expect(modelTabBecomesCharacter).toHaveBeenCalledWith(
+        'Models/Chest.glb',
+        'Models/Chest/native/full/manifest.json',
+      ),
+    )
   })
 })

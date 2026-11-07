@@ -1,7 +1,6 @@
 {
   "character": {
     "motions": "Bewegungen",
-    "motionAdd": "Bewegung hinzufügen",
     "motionSave": "Bewegung speichern",
     "needs": {
       "motion": "Wählen Sie zuerst eine Bewegung im Abschnitt Bewegungen.",
@@ -12,7 +11,9 @@
       "aligned": "Drehen Sie zuerst einen Knochen: die Gliedmaßen zeigen bereits wie die des anderen Skeletts.",
       "allMapped": "Entsperren Sie zuerst eine Rolle ohne Knochen: die Namen haben den anderen nichts mehr zu geben.",
       "corrected": "Korrigieren Sie zuerst eine Zuordnung, eine Referenzpose oder eine Kette weiter oben.",
-      "otherProfile": "Speichern Sie zuerst das Profil eines anderen Skeletts."
+      "otherProfile": "Speichern Sie zuerst das Profil eines anderen Skeletts.",
+      "nothingToPlay": "Dieses Modell hat weder Skelett noch Animation: Es hat nichts abzuspielen.",
+      "modelShown": "Warten Sie, bis das Modell in der Ansicht angezeigt wird."
     },
     "notifies": {
       "title": "Ereignisse",
@@ -68,8 +69,6 @@
       "waiting": "Warten auf den Charakter…",
       "unsupported": "Dieser Browser hat kein WebGPU: Die Vorschau kann nicht angezeigt werden.",
       "failed": "Dieser Charakter konnte nicht geladen werden.",
-      "model": "Charakter: {{name}}",
-      "motionsHint": "Was der Charakter abspielen kann: eigene Clips, die Bibliothek, die Bewegungen des Projekts oder die Clips eines anderen Modells, an sein Skelett angepasst.",
       "origins": {
         "library": "Bibliothek",
         "import": "Import",
@@ -86,14 +85,15 @@
       "otherModelHint": "Ein anderes kompiliertes Modell des Projekts: Seine Clips werden an das Skelett dieses Charakters angepasst.",
       "noModel": "Keiner",
       "noOtherModel": "Kein anderes kompiliertes Modell in diesem Projekt.",
-      "preview": "Vorschau",
       "loading": "Lesen und Anpassen der Bewegung…",
       "positionHint": "Der Zeitpunkt der Bewegung, der in der Ansicht gezeigt wird; wenn Sie den Schieberegler verschieben, wird die Vorschau angehalten, damit Sie eine Pose betrachten können.",
       "rootHint": "Auf der Stelle: Das Becken behält seine Position am Boden, nur seine Höhe bewegt sich; für einen Charakter, den das Spiel gehen lässt. Mit Fortbewegung (Root Motion): Er bewegt sich wie in der Bewegung, in der Vorschau und in der gespeicherten Datei; ein Akteur der Szene spielt immer eine Datei auf der Stelle.",
       "autoScaleHint": "Passt die Verschiebung des Beckens der Größe des Charakters an, anhand des Verhältnisses der Oberkörper, vom Becken bis zum Kopf. Ohne Haken stellen Sie dieses Verhältnis selbst ein.",
       "scaleHint": "Multipliziert die Verschiebung des Beckens aus der Quelle, ohne die Gliedmaßen zu verändern: 2 verdoppelt sie. Einstellen, wenn die Füße rutschen oder das Becken zu stark steigt und fällt.",
       "nameHint": "Der Name der Datei, die im Ordner Animations des Projekts geschrieben wird; ist er schon vergeben, nimmt die Datei den nächsten (Gehen-2).",
-      "saveHint": "Schreibt diese Bewegung, so wie dieser Charakter sie abspielt, in eine Datei des Projekts: ein Akteur der Szene oder ein Graph kann sie dann abspielen."
+      "saveHint": "Schreibt diese Bewegung, so wie dieser Charakter sie abspielt, in eine Datei des Projekts: ein Akteur der Szene oder ein Graph kann sie dann abspielen.",
+      "motionCategory": "Herkunft",
+      "motionCategoryHint": "Zeigt nur die Bewegungen dieser Herkunft an."
     },
     "retarget": {
       "settings": "Anpassung an das Skelett",
@@ -230,7 +230,8 @@
       "profileApplyHint": "Übernimmt auf diesem Skelett ein für ein anderes gespeichertes Profil: die Zuordnungen, die ausgeschlossenen Knochen und die Referenzpose der Knochen, die sie gemeinsam haben, sowie seine Ketten.",
       "profileChoose": "Profil auswählen…",
       "profileSave": "Profil speichern",
-      "profileSaveHint": "Speichert diese Korrekturen im Projekt (Data/SkeletonProfiles.json), für alle Bewegungen dieser Skelette (⌘S)."
+      "profileSaveHint": "Speichert diese Korrekturen im Projekt (Data/SkeletonProfiles.json), für alle Bewegungen dieser Skelette (⌘S).",
+      "inspector": "Einstellungen"
     },
     "graph": {
       "title": "{{state}} — Mischung und Marker",
@@ -251,6 +252,35 @@
       "noParamY": "Keine (1D-Mischung)",
       "sampleAtY": "Zweiter Wert",
       "sampleAtYHint": "Der Wert des zweiten Parameters, bei dem dieser Clip allein abgespielt wird."
+    },
+    "info": {
+      "name": "Name",
+      "triangles": "Dreiecke",
+      "vertices": "Eckpunkte",
+      "draws": "Gezeichnete Teile",
+      "imageMemory": "Bildspeicher",
+      "materials": "Materialien ({{count}})",
+      "textures": "Texturen ({{count}})",
+      "size": "{{width}} × {{height}} px",
+      "textureAt": "Textur {{rank}}",
+      "slots": {
+        "baseColor": "Grundfarbe",
+        "normal": "Normalen",
+        "metallicRoughness": "Metall und Rauheit",
+        "occlusion": "Okklusion",
+        "emissive": "Emission"
+      },
+      "skeleton": "Skelett",
+      "noSkeleton": "Keiner",
+      "bones_one": "{{count}} Knochen",
+      "bones_many": "{{count, number}} Knochen",
+      "bones_other": "{{count}} Knochen",
+      "noMap": "Kein Bild"
+    },
+    "window": {
+      "open": "Animation",
+      "title": "Animation von {{name}}",
+      "openHint": "Öffnet das Fenster, in dem Sie eine Bewegung auswählen, sie am Charakter abspielen und an sein Skelett anpassen."
     }
   }
 }

@@ -342,6 +342,10 @@
     "intro": "Trillion3D Editor est livré avec les logiciels ci-dessous. Chacun garde sa propre licence, reproduite ici en entier."
   },
   "windows": {
-    "closeHint": "Ferme cette fenêtre ; Échap fait de même"
+    "closeHint": "Ferme cette fenêtre ; Échap fait de même",
+    "maximize": "Plein écran",
+    "maximizeHint": "Étend cette fenêtre sur toute la page, par-dessus l’interface",
+    "restore": "Réduire",
+    "restoreHint": "Rend à cette fenêtre sa taille d’avant"
   }
 }

@@ -34,7 +34,12 @@
     "bridgeOpenHint": "MCPブリッジの状態と、AIの最後のアクションを表示します",
     "bridgeLooking": "このコンピューターでMCPブリッジを検索中…",
     "lastAction": "AIの最後のアクション：{{action}}、{{when}}",
-    "noAction": "AIはまだこのタブで何もしていません。"
+    "noAction": "AIはまだこのタブで何もしていません。",
+    "readoutFps": "{{fps}} FPS",
+    "readoutIdle": "– FPS",
+    "readoutGpu": "GPU {{size}}",
+    "readoutHeap": "JS {{size}}",
+    "readoutHint": "1秒あたりに描画されるフレーム数、グラフィックスカードのメモリ、ページのメモリを表示します。ダッシュ（–）は、何かが変わったときだけエンジンが描画することを示します。クリックすると統計パネルが開きます。"
   },
   "help": {
     "about": {

@@ -531,6 +531,13 @@ les HLOD se cuisent sur la carte graphique. La barre suit la compilation, **Annu
 et une recompilation garde ce qui n'a pas changé. Le modèle compilé, écrit dans
 `Models/<Nom>/`, se place comme un acteur.
 
+Un double-clic sur le fichier source d'un modèle ouvre son onglet : il attend la compilation si elle
+reste à faire, puis devient l'onglet **Personnage**, à la même place. Un fichier, un onglet ; mettre
+le fichier à la corbeille ferme l'onglet, et le renommer renomme le dossier du modèle. **Détails** y
+dit de quoi le modèle est fait : squelette, triangles, sommets, parties dessinées, mémoire des images,
+ses matériaux et ses textures. Une section vide n'apparaît pas. Les noms et les images viennent de la
+source quand c'est un glTF ; une source d'un autre format donne les chiffres et la taille seuls.
+
 La page tient jusqu'à 3,5 Go de mémoire de compilation : un million de triangles passe en une
 demi-minute environ. Pour plus gros, ou quand la page ne peut pas compiler (navigateur sans
 WebGPU pour les HLOD, page servie sans isolation), le pont MCP (**Aide › Connecter une IA**)
@@ -549,6 +556,12 @@ quel, s’il se charge par zones, sur quelle grille, et
 ses distances d’affichage. Tout s’enregistre dans `Models/<Nom>/.compile.json`, qui suit le
 modèle ; le fichier source n’est jamais modifié. **Recompiler** reconstruit le modèle avec ces
 réglages, comme le « Build HLODs ».
+
+Une scène a les mêmes réglages. **Détails** de la scène › **HLOD et chargement par zones** ouvre ses
+couches HLOD et ses grilles de chargement ; un maillage ou un modèle posé y prend sa place dans la
+section du même nom de ses Détails, seul ou à plusieurs sélectionnés. Ces réglages sont gardés avec
+la scène et suivent les copies de l’acteur, mais n’ont encore aucun effet à l’écran : le moteur ne
+sait pas construire le HLOD d’une scène entière, et **Construire les HLOD** reste grisé.
 
 ## Générer avec une IA
 
@@ -642,10 +655,18 @@ et les **évènements** que les scripts entendent (`game.on`). Le viewport les j
 direct ; **Fenêtre › Temps réel** les fige. Ils jouent aussi en jeu et dans le jeu exporté, et un
 script les pilote par `self.anim` (voir `scripts.md`).
 
-Le bouton à droite du Clip ouvre l’onglet **Personnage** du modèle (l’atelier d’ADS) : le modèle seul, ses mouvements (les siens, la bibliothèque, ceux du projet, un fichier
-importé ou les clips d’un autre modèle) joués reciblés sur son squelette, la liste des articulations
-qui ne correspondent pas, le déplacement de la racine et l’échelle, puis **Enregistrer le
-mouvement** dans `Animations/`. Un état d’un graphe d’animation peut mélanger plusieurs clips le
+Un modèle et le fichier dont il est compilé ne font qu’une ligne dans le Navigateur de contenu : le fichier reste en coulisses pour recompiler, et part à la corbeille avec le modèle (s’il n’en sert pas un autre). Double-cliquer sur la ligne ouvre le modèle dans son onglet ; **Placer**, dans son menu, ou un glisser-déposer le pose dans la scène.
+
+Le bouton à droite du Clip ouvre l’onglet **Personnage** du modèle. Ses Détails disent de quoi il
+est fait. Le bouton **Animation** de la vue, ou le menu de l’onglet, ouvre la fenêtre de ses
+mouvements. À gauche, ce qu’il peut jouer : ses clips, la bibliothèque, les mouvements du projet, un
+fichier importé ou les clips d’un autre modèle ; un clic le fait jouer. Au milieu, le personnage, la
+lecture et les évènements. À droite, l’adaptation à son squelette : le déplacement de la racine,
+l’échelle, la correspondance des os, les poses de référence, les chaînes et les profils, puis
+**Enregistrer le mouvement** dans `Animations/`. Fermer la fenêtre remet le personnage au repos. Un
+modèle sans squelette ne joue que ses propres clips, et n’a rien à adapter ; sans clip non plus, il
+n’a rien à jouer, et l’outil Animation n’apparaît pas.
+Un état d’un graphe d’animation peut mélanger plusieurs clips le
 long d’un paramètre (**Mélange 1D**, le Blend Space 1D) et porter des marqueurs.
 
 ## Exporter

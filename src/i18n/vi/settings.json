@@ -342,6 +342,10 @@
     "intro": "Trillion3D Editor được gửi kèm với các phần mềm dưới đây. Mỗi phần mềm giữ giấy phép riêng của nó, được sao chép ở đây đầy đủ."
   },
   "windows": {
-    "closeHint": "Đóng cửa sổ này; Escape cũng làm vậy"
+    "closeHint": "Đóng cửa sổ này; Escape cũng làm vậy",
+    "maximize": "Toàn màn hình",
+    "maximizeHint": "Mở rộng cửa sổ này trên toàn bộ trang, phía trên giao diện",
+    "restore": "Khôi phục",
+    "restoreHint": "Đưa cửa sổ này về kích thước trước đó"
   }
 }

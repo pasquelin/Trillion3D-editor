@@ -32,6 +32,7 @@ export function createPreviewWorld(
     grid: { half: 5, axes: true },
     sun: { at: [4, 8, 3], shadows: false },
     fill: 0.6,
+    followsStats: true,
     // Fixed: the eye's adaptation would lift a dark, empty stage to grey and wash the effect out.
     exposure: 1,
   })
@@ -91,7 +92,7 @@ export function createPreviewWorld(
     dispose() {
       stopFrames()
       instance.dispose()
-      world.dispose()
+      stage.dispose()
     },
   }
 }

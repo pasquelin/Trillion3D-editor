@@ -32,12 +32,7 @@ import { act } from '@/core/actions/registry'
 import { materialDocuments } from '@/features/material/materialDocuments'
 import { settledWithin } from '@/helpers/settledWithin'
 import { useEditorStore, type EditorMode } from '@/stores/editor'
-import {
-  documentIdParts,
-  useArrangedDocument,
-  useFrontDocument,
-  type DocumentKind,
-} from './documents'
+import { documentIdParts, useFrontDocument, type DocumentKind } from './documents'
 import { followSceneComing, sceneComing, useSceneComing } from './sceneComing'
 
 /** The tool panels round the centre, the level editor's layout in the studio's chassis. */
@@ -340,7 +335,7 @@ export const panelStateOf = (): PanelState =>
 /** `panelStateOf`, followed: each tab brought forward keeps its own. */
 export function usePanelState(): PanelState {
   const front = frontOf(
-    useArrangedDocument(state => state.id),
+    useFrontDocument(state => state.id),
     useSceneComing(),
   )
   const parts = documentIdParts(front)
@@ -360,7 +355,8 @@ export function meets(requires: PanelRequirement | undefined, state: PanelState)
   const level = kind === 'level' || kind === 'levelSequence'
   if (requires === 'levelDocument') return level
   if (requires === 'outlinedDocument') return level || kind === 'gui'
-  if (requires === 'detailedDocument') return level || kind === 'gui' || kind === 'character'
+  if (requires === 'detailedDocument')
+    return level || kind === 'gui' || kind === 'character' || kind === 'model'
   // A material still being read counts as one with a graph, the commonest: an instance's panels
   // then go once it is read, rather than every material's arriving late.
   const instance = state.materialType === 'instance'
@@ -582,7 +578,6 @@ const FILE_VIEWS: readonly DocumentKind[] = [
   'animationGraph',
   'audio',
   'character',
-  'model',
 ]
 
 const FILE_OPEN: OpenByZone<PanelId> = {
@@ -697,20 +692,13 @@ function documentView({ documentKind: kind }: PanelState): string {
   if (kind === 'particleSystem') return PARTICLE_VIEW
   if (kind === 'dataTable') return DATA_TABLE_VIEW
   if (kind === 'skybox') return SKYBOX_VIEW
+  // A model waiting for its compile, in what its character tab is worked in: nothing moves then.
+  if (kind === 'model') return 'character'
   return FILE_VIEWS.includes(kind) ? kind : DEFAULT_VIEW
 }
 
-/**
- * Brings forward the arrangement of the tab the panels follow (`useArrangedDocument`), not the
- * tab in front a click just made: a scene arriving within a tab click's delay would otherwise
- * switch the view while the rail still offers the last tab's panels.
- */
-export const enterDocumentView = (): void =>
-  enterView(
-    documentView(
-      panelStateFrom(frontOf(useArrangedDocument.getState().id, sceneComing()), materialTypeOf),
-    ),
-  )
+/** Brings forward the arrangement the tab in front is worked in. */
+export const enterDocumentView = (): void => enterView(documentView(panelStateOf()))
 
 /** Follows the tab in front into its arrangement, unless a view stands over them all. */
 export function followDocuments(): () => void {
@@ -718,7 +706,7 @@ export function followDocuments(): () => void {
     if (DOCUMENT_VIEWS.includes(panelsStore.getState().view)) enterDocumentView()
   }
   follow()
-  const stop = useArrangedDocument.subscribe(follow)
+  const stop = useFrontDocument.subscribe(follow)
   const stopComing = followSceneComing(follow)
   return () => {
     stop()

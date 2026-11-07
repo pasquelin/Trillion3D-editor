@@ -294,7 +294,6 @@
     "playerStart": "Oyuncu başlangıcı",
     "constraint": "Fizik kısıtlaması",
     "animationLibrary": "Eldeki hareketler",
-    "animationLibraryEmpty": "Henüz burada animasyon yok. İçe aktar sekmesi bir dosyadan bir tane ekler.",
     "animationImportHint": "Kabul edilen biçimler: {{formats}}. Dosyalar projenin Animasyonlar klasörüne kopyalanır.",
     "animationImportPick": "Bir dosya seçin…",
     "animationImportRefused": "Bu dosya hiçbir hareket taşımıyor.",

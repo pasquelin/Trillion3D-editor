@@ -34,7 +34,12 @@
     "bridgeOpenHint": "Menampilkan status jembatan MCP dan aksi terakhir AI",
     "bridgeLooking": "Mencari jembatan MCP di komputer ini…",
     "lastAction": "Aksi AI terakhir: {{action}}, {{when}}",
-    "noAction": "AI belum melakukan apa pun di tab ini."
+    "noAction": "AI belum melakukan apa pun di tab ini.",
+    "readoutFps": "{{fps}} FPS",
+    "readoutIdle": "– FPS",
+    "readoutGpu": "GPU {{size}}",
+    "readoutHeap": "JS {{size}}",
+    "readoutHint": "Gambar yang digambar per detik, memori kartu grafis, dan memori halaman. Tanda hubung: mesin hanya menggambar saat ada yang berubah. Satu klik membuka panel statistiknya."
   },
   "help": {
     "about": {

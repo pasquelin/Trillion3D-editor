@@ -1,9 +1,16 @@
-import type { AddPanelOptions, DockviewApi, DockviewPanelRenderer } from 'dockview-react'
+import type {
+  AddPanelOptions,
+  DockviewApi,
+  DockviewPanelRenderer,
+  IDockviewPanel,
+} from 'dockview-react'
 import { create } from 'zustand'
 import { fileViewOf, type FileViewId } from '@shared/domain/fileView'
 import { splitName } from '@/features/content/fileOps'
 import { documentFace } from '@/features/content/kindStyle'
+import { modelNameOf } from '@/model/compiledModel'
 import { assetKindOf } from '@/model/project'
+import { DOUBLE_CLICK_WINDOW } from '@/hooks/useDeferredPress'
 import { documentIsMarkedModified, forgetModified, noteModified } from '@/stores/documentModified'
 import { basename } from '@/vfs/types'
 
@@ -29,6 +36,8 @@ import { basename } from '@/vfs/types'
  * - `audio`: a sound file (`.wav`, `.mp3`, `.ogg`…) in ADS's take editor, id `audio:<path>`.
  * - `character`: a compiled model in ADS's character tab, its motions looked at and retargeted
  *   onto it, id `character:<manifest path>`.
+ * - `model`: a model opened by its source file, while its compile lasts; its tab then gives way to
+ *   the `character` tab, id `model:<path>`.
  */
 export type DocumentKind =
   | 'level'
@@ -85,32 +94,26 @@ function documentTabAt(event: Event): string | null {
 }
 
 /**
- * How long after a click on a tab a second one still makes a double-click, which renames it. What
- * moves the tab (`panels.ts`) waits this long, or that second click lands on what took its place.
- * Under the platform's own window (`useDeferredPress`), on purpose: every change of tab pays this
- * wait, and a double-click slower than this is rare.
+ * A second click at the spot of a click on a tab, this soon, is a double-click, which renames it.
+ * The panels follow the tab in front at once, and can take the tab from under the pointer: that
+ * second click is then on whatever took its place, and must not act on it.
  */
-const SECOND_CLICK_MS = 300
+const SAME_SPOT_PX = 5
 
-let clickingTab = false
+/** The tab a double-click asks to rename, for its own `DocumentTab` to take up. */
+export const useTabToRename = create<{ id: string | null }>(() => ({ id: null }))
 
-/**
- * The tab in front, as what stands around the documents answers for it: the panels offered, their
- * widths, the arrangement. One signal, so they move together, and after a click on a tab they wait
- * for the second click. The Outliner and Details read `useFrontDocument`, which never waits.
- */
-export const useArrangedDocument = create<{ id: string | null }>(() => ({ id: null }))
+let lastClick: { id: string; x: number; y: number; at: number } | null = null
+/** The rest of a press that was a second click: it belongs to nothing under the pointer. */
+let swallowing = false
 
-let arranging: ReturnType<typeof setTimeout> | undefined
-
-useFrontDocument.subscribe(({ id }) => {
-  clearTimeout(arranging)
-  if (!clickingTab) return useArrangedDocument.setState({ id })
-  arranging = setTimeout(
-    () => useArrangedDocument.setState({ id: useFrontDocument.getState().id }),
-    SECOND_CLICK_MS,
+function isSecondClick(event: PointerEvent): boolean {
+  return (
+    lastClick !== null &&
+    event.timeStamp - lastClick.at < DOUBLE_CLICK_WINDOW &&
+    Math.hypot(event.clientX - lastClick.x, event.clientY - lastClick.y) < SAME_SPOT_PX
   )
-})
+}
 
 let hearingTabs = false
 
@@ -129,18 +132,42 @@ function bringTabsForwardOnClick(): void {
   window.addEventListener(
     'pointerdown',
     event => {
-      if (event.button === 0 && !event.shiftKey && documentTabAt(event))
-        Object.defineProperty(event, 'defaultPrevented', { value: true })
+      swallowing = false
+      if (event.button !== 0) return
+      const id = documentTabAt(event)
+      // On the same tab, the browser's own double-click answers (`DocumentTab`).
+      if (lastClick && id !== lastClick.id && isSecondClick(event) && api?.getPanel(lastClick.id)) {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        swallowing = true
+        useTabToRename.setState({ id: lastClick.id })
+        lastClick = null
+        return
+      }
+      if (!event.shiftKey && id) Object.defineProperty(event, 'defaultPrevented', { value: true })
     },
     true,
   )
+  for (const type of ['pointerup', 'pointercancel', 'mousedown', 'mouseup', 'click', 'dblclick'])
+    window.addEventListener(
+      type,
+      event => {
+        if (!swallowing) return
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        // The press ends within this task: a click the keyboard makes later is nobody's second.
+        if (type.startsWith('pointer')) setTimeout(() => (swallowing = false))
+      },
+      true,
+    )
   // On the way up: the tab's cross stops its own click before it gets here.
   window.addEventListener('click', event => {
     const id = documentTabAt(event)
     if (!id) return
-    clickingTab = true
+    // A second click has made its double-click: a third, in the field it opened, is the field's.
+    lastClick =
+      event.detail > 1 ? null : { id, x: event.clientX, y: event.clientY, at: event.timeStamp }
     showDocumentTab(id)
-    clickingTab = false
   })
 }
 
@@ -157,6 +184,32 @@ export function setDocumentsApi(next: DockviewApi | null): void {
 }
 
 const whenReady = (run: () => void) => (api ? run() : waiting.push(run))
+
+/** Puts a tab drawn on an overlay of its own (`rendererOf`) over its group. */
+function placeOverlay(panel: IDockviewPanel): void {
+  const overlay = panel.view.content.element.parentElement
+  const shell = overlay?.parentElement
+  const content = panel.group.element.querySelector('.dv-content-container')
+  if (!overlay || !shell || !content) return
+  const box = content.getBoundingClientRect()
+  const origin = shell.getBoundingClientRect()
+  overlay.style.left = `${box.left - origin.left}px`
+  overlay.style.top = `${box.top - origin.top}px`
+  overlay.style.width = `${box.width}px`
+  overlay.style.height = `${box.height}px`
+}
+
+/**
+ * Lays the centre's tabs out at this size, now (`useDockWithSize`), and the overlays with them:
+ * Dockview has an overlay follow its group a frame later, which leaves the tab's content short of
+ * its panel for as long as a resize lasts. Its own placing, then, writes the same values.
+ */
+export function layoutDocuments(width: number, height: number): void {
+  if (!api) return
+  api.layout(width, height)
+  for (const panel of api.panels)
+    if (panel.api.renderer === 'always' && panel.api.isVisible) placeOverlay(panel)
+}
 
 export function documentId(kind: DocumentKind, path: string): string {
   return kind === 'level' ? 'level' : `${kind}:${path}`
@@ -208,8 +261,12 @@ export function fileTitleOf(path: string): string {
   return documentFace(assetKindOf(path)) ? splitName(name)[0] : name
 }
 
+/** What a tab is called, however it comes to be opened: a character by its model's name. */
+const titleOf = (kind: DocumentKind, path: string): string =>
+  kind === 'character' ? modelNameOf(path) : fileTitleOf(path)
+
 /** What a document's tab is made of, wherever it lands. */
-const tabOf = (kind: DocumentKind, path: string, title = fileTitleOf(path)) => ({
+const tabOf = (kind: DocumentKind, path: string, title = titleOf(kind, path)) => ({
   id: documentId(kind, path),
   component: kind,
   title,
@@ -218,7 +275,7 @@ const tabOf = (kind: DocumentKind, path: string, title = fileTitleOf(path)) => (
 })
 
 /** Opens (or brings forward) a document tab, in the group in front. */
-export function openDocument(kind: DocumentKind, path: string, title = fileTitleOf(path)): void {
+export function openDocument(kind: DocumentKind, path: string, title = titleOf(kind, path)): void {
   whenReady(() => {
     if (!api) return
     // A sequence previews in the level's viewport: the level comes to the front of its group
@@ -281,21 +338,37 @@ const rendererOf = (kind: DocumentKind): DockviewPanelRenderer =>
  */
 export function moveDocumentTab(id: string, path: string): void {
   const kind = documentIdParts(id)?.kind
+  if (kind && kind !== 'level') replaceTab(id, kind, path)
+}
+
+/** Lays `kind`'s tab of `path` where tab `id` stands, and takes `id` away. */
+function replaceTab(id: string, kind: DocumentKind, path: string): void {
   const panel = api?.getPanel(id)
-  if (!api || !panel || !kind || kind === 'level') return
+  if (!api || !panel) return
   const { group } = panel
   const front = group.activePanel === panel
   const focused = api.activePanel
   const next = documentId(kind, path)
-  noteModified(next, documentIsMarkedModified(id))
-  api.addPanel({
-    ...tabOf(kind, path),
-    inactive: true,
-    position: { referenceGroup: group, index: group.panels.indexOf(panel) },
-  })
+  // A tab already there keeps its own mark: its unsaved work is not the one being replaced.
+  if (!api.getPanel(next)) {
+    noteModified(next, documentIsMarkedModified(id))
+    api.addPanel({
+      ...tabOf(kind, path),
+      inactive: true,
+      position: { referenceGroup: group, index: group.panels.indexOf(panel) },
+    })
+  }
   if (front) showDocumentTab(next)
   panel.api.close()
   if (focused && focused !== panel) focused.api.setActive()
+}
+
+/**
+ * A model's tab, waiting for its compile, gives way to its character tab: one file, one tab, where
+ * it stood. If the character tab is already open, that one comes forward.
+ */
+export function modelTabBecomesCharacter(source: string, manifest: string): void {
+  replaceTab(documentId('model', source), 'character', manifest)
 }
 
 /**

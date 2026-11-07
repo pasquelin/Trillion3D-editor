@@ -1,7 +1,6 @@
 {
   "character": {
     "motions": "Motions",
-    "motionAdd": "Add a motion",
     "motionSave": "Save the motion",
     "needs": {
       "motion": "First choose a motion in the Motions section.",
@@ -12,7 +11,9 @@
       "aligned": "First turn a bone: the limbs already point as the other skeleton’s do.",
       "allMapped": "First unlock a role with no bone: the names have nothing left to give the others.",
       "corrected": "First correct a pairing, a reference pose or a chain above.",
-      "otherProfile": "First save the profile of another skeleton."
+      "otherProfile": "First save the profile of another skeleton.",
+      "nothingToPlay": "This model has no skeleton and no animation: it has nothing to play.",
+      "modelShown": "Wait for the model to show in the view."
     },
     "notifies": {
       "title": "Events",
@@ -68,8 +69,6 @@
       "waiting": "Waiting for the character…",
       "unsupported": "This browser has no WebGPU: the preview cannot be shown.",
       "failed": "This character could not be loaded.",
-      "model": "Character: {{name}}",
-      "motionsHint": "What the character can play: its own clips, the library, the project’s motions or another model’s clips, fitted to its skeleton.",
       "origins": {
         "library": "Library",
         "import": "Import",
@@ -86,14 +85,15 @@
       "otherModelHint": "Another compiled model of the project: its clips are fitted to this character’s skeleton.",
       "noModel": "None",
       "noOtherModel": "No other compiled model in this project.",
-      "preview": "Preview",
       "loading": "Reading and fitting the motion…",
       "positionHint": "The moment of the motion shown in the view; moving the slider pauses the preview so you can look at a pose.",
       "rootHint": "In place: the hips keep their ground position and only their height moves; for a character the game walks. Travel (root motion): they move as in the motion, in the preview and in the saved file; a level’s actor always plays a file in place.",
       "autoScaleHint": "Fits the hips’ travel to the character’s size, from the ratio of the torsos, hips to head. Unchecked, you set that ratio by hand.",
       "scaleHint": "Multiplies the hips’ travel taken from the source, leaving the limbs alone: 2 doubles it. Set it if the feet slide, or if the hips rise and fall too much.",
       "nameHint": "The name of the file written to the project’s Animations folder; if it is taken, the file takes the next one (Walk-2).",
-      "saveHint": "Writes this motion, as this character plays it, to a file of the project: a level’s actor or a graph can then play it."
+      "saveHint": "Writes this motion, as this character plays it, to a file of the project: a level’s actor or a graph can then play it.",
+      "motionCategory": "Origin",
+      "motionCategoryHint": "Shows only the motions from this origin."
     },
     "retarget": {
       "settings": "Fitting to the skeleton",
@@ -230,7 +230,8 @@
       "profileApplyHint": "Lays on this skeleton a profile saved for another: the pairings, left-out bones and reference pose of the bones they share, and its chains.",
       "profileChoose": "Choose a profile…",
       "profileSave": "Save the profile",
-      "profileSaveHint": "Saves these corrections in the project (Data/SkeletonProfiles.json), for every motion of these skeletons (⌘S)."
+      "profileSaveHint": "Saves these corrections in the project (Data/SkeletonProfiles.json), for every motion of these skeletons (⌘S).",
+      "inspector": "Settings"
     },
     "graph": {
       "title": "{{state}} — blend and markers",
@@ -251,6 +252,35 @@
       "noParamY": "None (1D blend)",
       "sampleAtY": "Second value",
       "sampleAtYHint": "The second parameter’s value where this clip plays alone."
+    },
+    "info": {
+      "name": "Name",
+      "triangles": "Triangles",
+      "vertices": "Vertices",
+      "draws": "Drawn parts",
+      "imageMemory": "Image memory",
+      "materials": "Materials ({{count}})",
+      "textures": "Textures ({{count}})",
+      "size": "{{width}} × {{height}} px",
+      "textureAt": "Texture {{rank}}",
+      "slots": {
+        "baseColor": "Base color",
+        "normal": "Normals",
+        "metallicRoughness": "Metal and roughness",
+        "occlusion": "Occlusion",
+        "emissive": "Emission"
+      },
+      "skeleton": "Skeleton",
+      "noSkeleton": "None",
+      "bones_one": "{{count}} bone",
+      "bones_many": "{{count, number}} bones",
+      "bones_other": "{{count}} bones",
+      "noMap": "No image"
+    },
+    "window": {
+      "open": "Animation",
+      "title": "Animation of {{name}}",
+      "openHint": "Opens the window where you choose a motion, play it on the character and adapt it to its skeleton."
     }
   }
 }

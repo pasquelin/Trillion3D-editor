@@ -23,11 +23,7 @@
     "model": {
       "compiling": "Compilation du modèle…",
       "notCompiled": "Ce modèle n’a pas pu être compilé : le journal de sortie dit pourquoi.",
-      "waiting": "Chargement du modèle…",
-      "failed": "Ce modèle n’a pas pu être chargé.",
-      "label": "Aperçu du modèle",
-      "tools": "Outils du modèle",
-      "frameHint": "Remet tout le modèle dans la vue"
+      "details": "Les détails s’affichent une fois le modèle compilé."
     },
     "new": "Nouveau document",
     "newKinds": "Types de documents",

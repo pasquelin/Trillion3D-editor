@@ -342,6 +342,10 @@
     "intro": "Trillion3D Editor 随附下列软件。每一项都保留自己的许可证，此处全文照录。"
   },
   "windows": {
-    "closeHint": "关闭此窗口；Esc 键同样可以。"
+    "closeHint": "关闭此窗口；Esc 键同样可以。",
+    "maximize": "全屏",
+    "maximizeHint": "将此窗口扩展到整个页面，覆盖在界面之上",
+    "restore": "还原",
+    "restoreHint": "恢复此窗口之前的大小"
   }
 }

@@ -294,7 +294,6 @@
     "playerStart": "플레이어 시작 지점",
     "constraint": "피직스 컨스트레인트",
     "animationLibrary": "사용 가능한 모션",
-    "animationLibraryEmpty": "여기에는 아직 모션이 없습니다. 가져오기 탭에서 파일을 가져와 하나를 추가합니다.",
     "animationImportHint": "허용 형식: {{formats}}. 파일은 프로젝트의 Animations 폴더로 복사됩니다.",
     "animationImportPick": "파일 선택…",
     "animationImportRefused": "그 파일에는 모션이 없습니다.",

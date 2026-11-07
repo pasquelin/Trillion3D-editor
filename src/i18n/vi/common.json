@@ -34,7 +34,12 @@
     "bridgeOpenHint": "Hiển thị trạng thái cầu nối MCP và hành động gần đây nhất của AI",
     "bridgeLooking": "Đang tìm cầu nối MCP trên máy tính này…",
     "lastAction": "Hành động gần nhất của AI: {{action}}, {{when}}",
-    "noAction": "AI chưa làm gì trong thẻ này."
+    "noAction": "AI chưa làm gì trong thẻ này.",
+    "readoutFps": "{{fps}} FPS",
+    "readoutIdle": "– FPS",
+    "readoutGpu": "GPU {{size}}",
+    "readoutHeap": "JS {{size}}",
+    "readoutHint": "Số khung hình vẽ mỗi giây, bộ nhớ card đồ họa và bộ nhớ trang. Dấu gạch ngang: động cơ chỉ vẽ lại khi có gì đó thay đổi. Nhấp chuột sẽ mở bảng thống kê của nó."
   },
   "help": {
     "about": {

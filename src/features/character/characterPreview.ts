@@ -1,10 +1,11 @@
 import type { Action, Clip, Mixer } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import { createPreviewStage, MODEL_STAGE } from '@/engine/previewStage'
+import { createPreviewStage, groundFor, MODEL_LIGHT } from '@/engine/previewStage'
 import { onceByKey } from '@/helpers/onceByKey'
 import type { AssetSource } from '@/runtime/build'
 import { loadedIn } from '@/runtime/animation/modelAnimator'
 import {
+  bonesOf,
   clipListOf,
   createMotionLibrary,
   engineClipOf,
@@ -14,6 +15,7 @@ import {
   type LoadedModelLike,
 } from '@/runtime/animation/modelClips'
 import type { Motion, MotionBone, MotionClip } from '@/runtime/animation/motion'
+import { modelFactsOf } from './modelInfo'
 import {
   bodyFitOf,
   fitOf,
@@ -61,13 +63,22 @@ export type ShownMotion = {
 
 export type CharacterPreview = ReturnType<typeof createCharacterPreview>
 
+/** How often the world's table is asked for the model's materials, and for how long at most. */
+const TABLE_ASKED_EVERY_MS = 100
+const TABLE_ASKS = 300
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+
 export function createCharacterPreview(
   engine: Engine,
   canvas: HTMLCanvasElement,
   manifest: string,
   assets: AssetSource,
 ) {
-  const stage = createPreviewStage(engine, canvas, MODEL_STAGE)
+  const stage = createPreviewStage(engine, canvas, {
+    ...MODEL_LIGHT,
+    grid: groundFor(0),
+    followsStats: true,
+  })
   const { world } = stage
 
   const library = createMotionLibrary(assets)
@@ -81,8 +92,7 @@ export function createCharacterPreview(
   /** Bumped by every `show`: an older read lands nowhere. */
   let serial = 0
 
-  const load = async (path: string) => {
-    const group = engine.object.group()
+  const load = async (path: string, group = engine.object.group()) => {
     holder.add(group)
     group.add(await world.scene.load(await assets.url(path)))
     const found = loadedIn(group)
@@ -90,11 +100,14 @@ export function createCharacterPreview(
     return found
   }
 
-  const ready = load(manifest).then(found => {
+  // Its group moves, not the model: a clip that writes the model's own place would undo it.
+  const standing = engine.object.group()
+  const ready = load(manifest, standing).then(found => {
     model = found
     // Read before anything poses it: the rest a retarget is measured from.
     skeletonOf(found)
     mixer = engine.animation.createMixer(found)
+    stage.stand(standing)
     frame()
     return found
   })
@@ -111,6 +124,38 @@ export function createCharacterPreview(
 
   const frame = () => {
     if (model) stage.frame(model)
+  }
+
+  /** The world's materials, none while it opens no session yet. */
+  const materialsNow = () => {
+    try {
+      return world.materials()
+    } catch {
+      return []
+    }
+  }
+
+  let disposed = false
+  let facts: ReturnType<typeof readFacts> | null = null
+  /**
+   * Asks the world's table until it lists all the model wears: it opens with the first image, and
+   * a wait on the pages would not end with a motion playing (`ecarts-moteur.md`).
+   */
+  async function readFacts() {
+    const { metadata } = await ready
+    const worn = (metadata?.primitives ?? []).flatMap(primitive => primitive.material ?? [])
+    const complete = (listed: readonly { id: string }[]) => {
+      const ranks = new Set(listed.map(material => Number(material.id)))
+      return worn.every(rank => ranks.has(rank))
+    }
+    let materials = materialsNow()
+    for (let asked = 0; !disposed && !complete(materials) && asked < TABLE_ASKS; asked++) {
+      await wait(TABLE_ASKED_EVERY_MS)
+      materials = materialsNow()
+    }
+    // Still partial, the world is not opening: a later read may find more, so it is not kept.
+    if (!complete(materials)) facts = null
+    return modelFactsOf(metadata, materials)
   }
 
   const stopFrames = stage.animate(delta => {
@@ -161,7 +206,13 @@ export function createCharacterPreview(
   return {
     world,
     manifest,
+    /** What it draws on: the Retarget window borrows it, rather than opening a second world. */
+    canvas,
     ready,
+    /** How many bones the model has: the compile's number, there as soon as the model is. */
+    bones: async () => bonesOf((await ready).metadata),
+    /** What the model is made of: read once, the model's materials not changing under it. */
+    facts: () => (facts ??= readFacts()),
     /** The model's rest skeleton, once loaded. */
     skeleton: (): MotionBone[] | null => (model ? skeletonOf(model) : null),
     /** The skeleton a motion was made for — the mapping's source side; null for one of its own. */
@@ -236,11 +287,17 @@ export function createCharacterPreview(
       }
     },
     frame,
+    /** The canvas moved to another parent: its panel along, and the whole character in view. */
+    rehomed() {
+      stage.rehome()
+      frame()
+    },
     resize: stage.resize,
     dispose() {
+      disposed = true
       stopFrames()
       mixer?.stopAll()
-      world.dispose()
+      stage.dispose()
     },
   }
 }

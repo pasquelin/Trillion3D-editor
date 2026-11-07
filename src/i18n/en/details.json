@@ -456,6 +456,13 @@
       "focusDistanceHint": "The distance, in metres, at which the image is sharp.",
       "aperture": "Aperture",
       "apertureHint": "The lens’ opening as an f-number, 1 to 32: the larger, the more of the scene stays sharp."
+    },
+    "partition": {
+      "title": "HLOD and streaming",
+      "pending": "The engine cannot build the HLOD of a whole scene yet: these settings are kept with the scene, and have no effect yet.",
+      "open": "HLOD layers and grids…",
+      "openHint": "Opens this scene’s HLOD layers and streaming grids, among which each actor takes its place in its Details.",
+      "build": "Build HLOD"
     }
   }
 }

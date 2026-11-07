@@ -36,7 +36,14 @@
       "selectChildren": "选择子级",
       "selectSameKind": "选择同类",
       "attach": "附加 Actor",
-      "lockMovement": "锁定移动"
+      "lockMovement": "锁定移动",
+      "getPartition": "读取场景的 HLOD 与加载栅格",
+      "setHlodLayers": "设置场景的 HLOD 层",
+      "renameHlodLayer": "重命名场景的 HLOD 层",
+      "setPartitionGrids": "设置场景的加载栅格",
+      "renamePartitionGrid": "重命名场景的加载栅格",
+      "setActorPartition": "设置 Actor 的 HLOD 与加载",
+      "showPartition": "打开场景的 HLOD 与加载栅格"
     },
     "project": {
       "list": "列出项目",
@@ -475,7 +482,9 @@
       "applyProfile": "应用骨架配置",
       "saveProfile": "保存骨架配置",
       "undo": "撤销一处角色校正",
-      "redo": "重做一处角色校正"
+      "redo": "重做一处角色校正",
+      "modelInfo": "查看模型的组成",
+      "openAnimation": "打开动画窗口"
     },
     "details": {
       "search": "在细节中搜索",

@@ -253,6 +253,12 @@ export const STATUS_FLYOUT_LIST = 'max-h-80 w-80 overflow-auto pe-2'
 export const PANE_TOOLBAR = 'absolute top-2 start-2'
 
 /**
+ * A canvas the engine draws on. The engine resizes its image a frame or more after the box: until
+ * then the old one is cropped rather than stretched, and the new one lands on it at the same scale.
+ */
+export const ENGINE_CANVAS = 'object-cover'
+
+/**
  * The transparency checker, as one repeating gradient: no image, and no hex. What shows nothing
  * has to be told from what is painted, for a picture and for an interface drawn over a game.
  */

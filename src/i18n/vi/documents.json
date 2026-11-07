@@ -23,11 +23,7 @@
     "model": {
       "compiling": "Đang biên dịch mô hình…",
       "notCompiled": "Không thể biên dịch mô hình này: Nhật ký đầu ra cho biết lý do.",
-      "waiting": "Đang nạp mô hình…",
-      "failed": "Không thể tải mô hình này.",
-      "label": "Xem trước mô hình",
-      "tools": "Công cụ mô hình",
-      "frameHint": "Đưa toàn bộ mô hình trở lại khung nhìn"
+      "details": "Chi tiết sẽ hiện khi mô hình đã biên dịch xong."
     },
     "new": "Tài liệu mới",
     "newKinds": "Các loại tài liệu",

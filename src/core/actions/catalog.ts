@@ -14,6 +14,7 @@ import { GENERATION_ACTIONS } from '@/features/generation/actions'
 import { GUI_ACTIONS } from '@/features/gui/actions'
 import { INPUT_MAP_ACTIONS } from '@/features/input/actions'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
+import { PARTITION_ACTIONS } from '@/features/level/partitionActions'
 import { LIBRARY_ACTIONS } from '@/features/library/actions'
 import { DETAILS_ACTIONS } from '@/features/details/actions'
 import { HISTORY_ACTIONS } from '@/features/history/actions'
@@ -47,6 +48,7 @@ export function registerAllActions(): void {
     ...SETTINGS_ACTIONS,
     ...PROJECT_ACTIONS,
     ...LEVEL_ACTIONS,
+    ...PARTITION_ACTIONS,
     ...HISTORY_ACTIONS,
     ...DETAILS_ACTIONS,
     ...CLIPBOARD_ACTIONS,

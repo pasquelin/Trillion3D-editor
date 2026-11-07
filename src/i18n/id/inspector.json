@@ -294,7 +294,6 @@
     "playerStart": "Titik awal pemain",
     "constraint": "Batasan",
     "animationLibrary": "Gerakan yang tersedia",
-    "animationLibraryEmpty": "Belum ada gerakan di sini. Tab Impor menambahkannya dari file.",
     "animationImportHint": "Format yang diterima — {{formats}}. File disalin ke folder Animasi proyek.",
     "animationImportPick": "Pilih file…",
     "animationImportRefused": "File ini tidak membawa gerakan.",

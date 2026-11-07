@@ -15,7 +15,7 @@ import { currentOverrides } from '@/stores/bindings'
 /** What a document does on a key: an action, handed the document's path beside `input`. */
 export type DocumentKeys = Partial<Record<CommandId, { action: string; input?: object }>>
 
-function commandOf(
+function commandAmong(
   event: KeyboardEvent,
   scopes: readonly CommandScope[],
   keys: DocumentKeys,
@@ -24,9 +24,38 @@ function commandOf(
   const overrides = currentOverrides()
   for (const scope of scopes) {
     const command = commandFor(signature, scope, overrides)
-    if (command && keys[command] && !reachesVerbPageWide(command)) return command
+    if (command && keys[command]) return command
   }
   return null
+}
+
+/** What is left for a tab to hear: the keys of the menus' verbs reach it through the menus. */
+function commandOf(
+  event: KeyboardEvent,
+  scopes: readonly CommandScope[],
+  keys: DocumentKeys,
+): CommandId | null {
+  const command = commandAmong(event, scopes, keys)
+  return command && !reachesVerbPageWide(command) ? command : null
+}
+
+/**
+ * The same keys for a window laid over the editor, which holds the keyboard: handed to the window's
+ * own key handler, as `keysQuiet` keeps the page's away while one stands.
+ */
+export function windowKeys(
+  path: string,
+  scopes: readonly CommandScope[],
+  keys: DocumentKeys,
+): (event: KeyboardEvent) => void {
+  return event => {
+    if (keyboardElsewhere(event)) return
+    const command = commandAmong(event, scopes, keys)
+    const run = command ? keys[command] : undefined
+    if (!run) return
+    event.preventDefault()
+    act(run.action, { path, ...run.input }, 'ui')
+  }
 }
 
 /** The keys that name a verb of the menus (⌘Z, ⌘S…), each as the menu row runs it. */

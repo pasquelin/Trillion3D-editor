@@ -342,6 +342,10 @@
     "intro": "Trillion3D Editor는 아래 소프트웨어와 함께 제공됩니다. 각각은 자체 라이선스를 유지하며, 그 전문을 여기에 그대로 싣습니다."
   },
   "windows": {
-    "closeHint": "이 창을 닫습니다. Esc 키도 같은 일을 합니다."
+    "closeHint": "이 창을 닫습니다. Esc 키도 같은 일을 합니다.",
+    "maximize": "전체 화면",
+    "maximizeHint": "이 창을 페이지 전체에 펼쳐 인터페이스 위에 띄웁니다.",
+    "restore": "축소",
+    "restoreHint": "이 창을 이전 크기로 되돌립니다."
   }
 }

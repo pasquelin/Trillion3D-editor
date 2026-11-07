@@ -15,6 +15,8 @@ export type EditGesture = number
 let serial = 0
 /** The gesture a field holds, from its `onGestureStart` to its `onGestureEnd`. */
 let held: EditGesture | null = null
+/** What had the focus as it began: a field removed with the focus gets no blur to end it. */
+let holder: Element | null = null
 /** The gesture of the edit being written now. */
 let writing: EditGesture | null = null
 
@@ -26,14 +28,22 @@ export function newEditGesture(): EditGesture {
 
 export function beginEditGesture(): void {
   held = newEditGesture()
+  holder = globalThis.document?.activeElement ?? null
 }
 
 export function endEditGesture(): void {
   held = null
+  holder = null
 }
 
-/** The gesture a field holds now: what an edit its hand asks for carries (`act`). */
-export const heldEditGesture = (): EditGesture | null => held
+/**
+ * The gesture a field holds now: what an edit its hand asks for carries (`act`). A field gone is
+ * holding nothing, or every edit made after it would merge into one undo step.
+ */
+export function heldEditGesture(): EditGesture | null {
+  if (holder && !holder.isConnected) endEditGesture()
+  return held
+}
 
 /**
  * Runs `edit` as a step of `gesture`, or of none. Synchronous: what `edit` writes after an await

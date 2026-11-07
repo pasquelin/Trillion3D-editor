@@ -36,7 +36,14 @@
       "selectChildren": "Kinder auswählen",
       "selectSameKind": "Gleiche Art auswählen",
       "attach": "Akteure anhängen",
-      "lockMovement": "Bewegung sperren"
+      "lockMovement": "Bewegung sperren",
+      "getPartition": "HLOD und Raster der Szene lesen",
+      "setHlodLayers": "HLOD-Layer der Szene einstellen",
+      "renameHlodLayer": "HLOD-Layer der Szene umbenennen",
+      "setPartitionGrids": "Streaming-Raster der Szene einstellen",
+      "renamePartitionGrid": "Raster der Szene umbenennen",
+      "setActorPartition": "HLOD und Streaming eines Akteurs einstellen",
+      "showPartition": "HLOD und Raster der Szene öffnen"
     },
     "project": {
       "list": "Projekte auflisten",
@@ -475,7 +482,9 @@
       "applyProfile": "Ein Skelettprofil anwenden",
       "saveProfile": "Das Skelettprofil speichern",
       "undo": "Eine Korrektur des Charakters rückgängig machen",
-      "redo": "Eine Korrektur des Charakters wiederholen"
+      "redo": "Eine Korrektur des Charakters wiederholen",
+      "modelInfo": "Lesen, woraus ein Modell besteht",
+      "openAnimation": "Das Animationsfenster öffnen"
     },
     "details": {
       "search": "In den Details suchen",

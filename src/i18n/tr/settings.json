@@ -342,6 +342,10 @@
     "intro": "Trillion3D Editor, aşağıdaki yazılımlarla birlikte gelir. Her biri kendi lisansını korur; lisansları burada tam olarak yeniden verilmiştir."
   },
   "windows": {
-    "closeHint": "Bu pencereyi kapatır; Esc de aynısını yapar."
+    "closeHint": "Bu pencereyi kapatır; Esc de aynısını yapar.",
+    "maximize": "Tam ekran",
+    "maximizeHint": "Bu pencereyi tüm sayfaya yayar; arayüzün üstünde görünür",
+    "restore": "Küçült",
+    "restoreHint": "Bu pencereye önceki boyutunu geri verir"
   }
 }

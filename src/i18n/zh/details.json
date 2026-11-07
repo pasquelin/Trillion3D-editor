@@ -456,6 +456,13 @@
       "focusDistanceHint": "图像保持清晰时的距离，单位为米。",
       "aperture": "光圈",
       "apertureHint": "镜头的光圈值，以 f 数表示，范围为 1 到 32：数值越大，场景保持清晰的范围就越广。"
+    },
+    "partition": {
+      "title": "HLOD 与按区域加载",
+      "pending": "引擎暂不能为整个场景构建 HLOD：这些设置随场景保存，但目前尚无效果。",
+      "open": "HLOD 层与加载栅格…",
+      "openHint": "打开此场景的 HLOD 层与加载栅格，每个 Actor 在其中的位置可在其细节中设置。",
+      "build": "构建 HLOD"
     }
   }
 }

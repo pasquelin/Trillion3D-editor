@@ -1,7 +1,14 @@
 import { create } from 'zustand'
 
 export type TreeFoldPanel =
-  'explorer' | 'scene' | 'palette' | 'place' | 'library' | 'libraryWindow' | 'libraryStart'
+  | 'explorer'
+  | 'scene'
+  | 'palette'
+  | 'place'
+  | 'motions'
+  | 'library'
+  | 'libraryWindow'
+  | 'libraryStart'
 
 type FoldOrder = { stamp: number; wanted: boolean; anyExpanded: boolean }
 type TreeFoldsState = Record<TreeFoldPanel, FoldOrder> & {
@@ -17,6 +24,7 @@ export const useTreeFolds = create<TreeFoldsState>()(set => ({
   scene: CLOSED,
   palette: CLOSED,
   place: CLOSED,
+  motions: CLOSED,
   library: CLOSED,
   libraryWindow: CLOSED,
   libraryStart: CLOSED,

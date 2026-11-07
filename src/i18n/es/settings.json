@@ -342,6 +342,10 @@
     "intro": "Trillion3D Editor se distribuye con el software que figura a continuación. Cada uno conserva su propia licencia, reproducida aquí en su totalidad."
   },
   "windows": {
-    "closeHint": "Cierra esta ventana; Esc hace lo mismo"
+    "closeHint": "Cierra esta ventana; Esc hace lo mismo",
+    "maximize": "Pantalla completa",
+    "maximizeHint": "Extiende esta ventana por toda la página, por encima de la interfaz",
+    "restore": "Reducir",
+    "restoreHint": "Devuelve a esta ventana su tamaño anterior"
   }
 }

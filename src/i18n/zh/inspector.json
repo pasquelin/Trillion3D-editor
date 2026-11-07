@@ -294,7 +294,6 @@
     "playerStart": "玩家出生点",
     "constraint": "物理约束",
     "animationLibrary": "可用动作",
-    "animationLibraryEmpty": "此处暂时没有动作。“导入”选项卡可从文件中添加一个。",
     "animationImportHint": "接受的格式：{{formats}}。文件会被复制到项目的 Animations 文件夹中。",
     "animationImportPick": "选择文件…",
     "animationImportRefused": "该文件不包含动作。",

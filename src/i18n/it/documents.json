@@ -23,11 +23,7 @@
     "model": {
       "compiling": "Compilazione del modello…",
       "notCompiled": "Questo modello non è stato compilato: l’Output Log indica il motivo.",
-      "waiting": "Caricamento del modello…",
-      "failed": "Questo modello non è stato caricato.",
-      "label": "Anteprima del modello",
-      "tools": "Strumenti del modello",
-      "frameHint": "Riporta tutto il modello nella vista"
+      "details": "I dettagli compaiono una volta compilato il modello."
     },
     "new": "Nuovo documento",
     "newKinds": "Tipi di documento",

@@ -456,6 +456,13 @@
       "focusDistanceHint": "Görüntünün keskin göründüğü mesafe, metre cinsinden.",
       "aperture": "Diyafram",
       "apertureHint": "Objektifin açıklığı, f sayısı olarak, 1 ile 32 arasında: ne kadar büyükse sahnenin o kadar çoğu keskin kalır."
+    },
+    "partition": {
+      "title": "HLOD ve bölgelere göre yükleme",
+      "pending": "Motor henüz tüm bir sahnenin HLOD’unu oluşturamıyor: bu ayarlar sahneyle birlikte saklanır ve henüz bir etkisi yok.",
+      "open": "HLOD katmanları ve ızgaralar…",
+      "openHint": "Bu sahnenin HLOD katmanlarını ve yükleme ızgaralarını açar; her aktör bunlar arasında Ayrıntılar’daki yerini alır.",
+      "build": "HLOD’ları oluştur"
     }
   }
 }

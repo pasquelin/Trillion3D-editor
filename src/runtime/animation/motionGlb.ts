@@ -93,7 +93,8 @@ const isGlb = (bytes: Uint8Array) =>
   bytes.byteLength >= 12 &&
   new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, true) === GLB_MAGIC
 
-function parseContainer(bytes: Uint8Array): Parsed {
+/** A `.glb` or a self-contained `.gltf` opened: its JSON, and the binary its buffer views read. */
+export function parseContainer(bytes: Uint8Array, bufferMayBeElsewhere = false): Parsed {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   if (isGlb(bytes)) {
     const length = Math.min(view.getUint32(8, true), bytes.byteLength)
@@ -116,6 +117,7 @@ function parseContainer(bytes: Uint8Array): Parsed {
   const uri = json.buffers?.[0]?.uri
   if (!uri) return { json, bin: null }
   const match = /^data:[^;]*;base64,(.*)$/.exec(uri)
+  if (!match?.[1] && bufferMayBeElsewhere) return { json, bin: null }
   if (!match?.[1])
     throw new MotionFileError(
       'the glTF reads its buffer from another file: save it as a single .glb',

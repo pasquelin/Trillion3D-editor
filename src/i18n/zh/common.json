@@ -34,7 +34,12 @@
     "bridgeOpenHint": "显示 MCP 桥接的状态以及 AI 最近一次的动作",
     "bridgeLooking": "正在查找本机上的 MCP 桥接…",
     "lastAction": "AI 最近一次动作：{{action}}，{{when}}",
-    "noAction": "AI 在此标签页中还没有执行任何操作。"
+    "noAction": "AI 在此标签页中还没有执行任何操作。",
+    "readoutFps": "{{fps}} FPS",
+    "readoutIdle": "– FPS",
+    "readoutGpu": "GPU {{size}}",
+    "readoutHeap": "JS {{size}}",
+    "readoutHint": "每秒绘制的帧数、显卡内存和页面内存。短横线表示引擎仅在有变化时才绘制。点击即可打开其统计面板。"
   },
   "help": {
     "about": {

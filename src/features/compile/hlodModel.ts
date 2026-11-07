@@ -1,5 +1,5 @@
 import type { JsonValue } from '@/model/level'
-import { withoutKey } from '@shared/collections'
+import { withField, withoutKey } from '@shared/collections'
 import { isPlainRecord } from '@shared/guards'
 
 /**
@@ -13,6 +13,8 @@ import { isPlainRecord } from '@shared/guards'
  */
 
 export type Options = Record<string, JsonValue>
+/** No options: one stable value, so a store's reader does not redraw on each change. */
+export const NO_OPTIONS: Options = {}
 type JsonRecord = { [key: string]: JsonValue }
 
 export const isRecord = (value: JsonValue | undefined): value is JsonRecord => isPlainRecord(value)
@@ -132,6 +134,33 @@ export const layersOf = (options: Options): HlodLayer[] => records(expertHlod(op
 
 export const layerName = (layer: HlodLayer): string => text(layer.name) ?? ''
 
+/** The layers above `name`, nearest first, each once: a loop ends the walk. */
+export function ancestorsOf(layers: readonly HlodLayer[], name: string): string[] {
+  const parents = new Map(layers.map(layer => [layerName(layer), layer.parent]))
+  const above: string[] = []
+  let at = parents.get(name)
+  while (typeof at === 'string' && parents.has(at) && !above.includes(at)) {
+    above.push(at)
+    at = parents.get(at)
+  }
+  return above
+}
+
+/**
+ * What a layer may name as parent: neither itself nor what stands under it, whose parents would
+ * come back to it. Its current one stays listed, even in a stored loop: from there it is repaired.
+ */
+export const parentChoices = (
+  layers: readonly HlodLayer[],
+  name: string,
+  current: string,
+): string[] =>
+  layers
+    .map(layerName)
+    .filter(
+      other => other === current || (other !== name && !ancestorsOf(layers, other).includes(name)),
+    )
+
 /** The layer an object no rule names enters; null when such an object has no HLOD. */
 export const defaultLayerOf = (options: Options): string | null =>
   text(expertHlod(options.hlod)?.default)
@@ -165,7 +194,7 @@ export function withLayers(
   const names = new Set(layers.map(layerName))
   const current = expertHlod(options.hlod) ?? {}
   const kept = layers.map(layer =>
-    typeof layer.parent === 'string' && !names.has(layer.parent)
+    layer.parent === null || (typeof layer.parent === 'string' && !names.has(layer.parent))
       ? withoutKey(layer, 'parent')
       : layer,
   )
@@ -232,7 +261,14 @@ export function gridsOf(options: Options): PartitionGrid[] {
   return isRecord(options.partitionGrid) ? [options.partitionGrid] : []
 }
 
-const sameGrid = (one: string, other: string) => one.toLowerCase() === other.toLowerCase()
+/** Whether two names are the same grid: case does not count (the-partitions-grids.md). */
+export const sameGrid = (one: string, other: string) => one.toLowerCase() === other.toLowerCase()
+
+/** A rule after grid `from` became `to`. */
+export const ruleGridRenamed = (rule: JsonRecord, from: string, to: string): JsonRecord =>
+  typeof rule.runtimeGrid === 'string' && sameGrid(rule.runtimeGrid, from)
+    ? { ...rule, runtimeGrid: to }
+    : rule
 
 /** The object rules, each with `edit` applied, a rule left with no setting dropped. */
 function editRules(options: Options, edit: (rule: JsonRecord) => JsonRecord): Options {
@@ -271,22 +307,18 @@ export function renameGrid(options: Options, from: string, to: string): Options 
   const renamed = Array.isArray(options.partitionGrids)
     ? { ...options, partitionGrids: grids }
     : withGrids(options, grids)
-  return editRules(renamed, rule =>
-    typeof rule.runtimeGrid === 'string' && sameGrid(rule.runtimeGrid, from)
-      ? { ...rule, runtimeGrid: to }
-      : rule,
-  )
+  return editRules(renamed, rule => ruleGridRenamed(rule, from, to))
 }
 
 /** A draw distance an object names: its two ends, metres, 0 for none at that end. */
-export type DrawDistance = { min?: number; max?: number }
+type DrawDistance = { min?: number; max?: number }
 
 /**
  * What an object of the model sets for itself, its HLOD and streaming settings: null where it
  * sets nothing, so the default — the scene's setting, the node's own extras, the engine's —
  * applies.
  */
-type ObjectSettings = {
+export type ObjectSettings = {
   /** « HLOD layer »: the layer its own rule names, null for the default layer. */
   hlodLayer: string | null
   /** « Include in HLOD »: false keeps it out of every layer. */
@@ -350,30 +382,60 @@ function distanceOf(value: JsonValue | undefined): DrawDistance | false | null {
   }
 }
 
-export function objectSettingsOf(options: Options, key: ObjectKey): ObjectSettings {
-  const rule = ownRule(options, key)
-  return {
-    hlodLayer: text(ownAssign(options, key)?.layer),
-    includeInHlod: flag(rule?.hlodInclude),
-    keepAsInstance: flag(rule?.hlodInstance),
-    spatiallyLoaded: flag(rule?.spatiallyLoaded),
-    runtimeGrid: text(rule?.runtimeGrid),
-    drawDistance: distanceOf(rule?.drawDistance),
-    farField: flag(rule?.farField),
-  }
-}
+/** A rule's settings; `layer` when another rule names it, as a compiled model's `hlod.assign`. */
+export const settingsOfRule = (
+  rule: JsonRecord | undefined,
+  layer = text(rule?.hlodLayer),
+): ObjectSettings => ({
+  hlodLayer: layer,
+  includeInHlod: flag(rule?.hlodInclude),
+  keepAsInstance: flag(rule?.hlodInstance),
+  spatiallyLoaded: flag(rule?.spatiallyLoaded),
+  runtimeGrid: text(rule?.runtimeGrid),
+  drawDistance: distanceOf(rule?.drawDistance),
+  farField: flag(rule?.farField),
+})
+
+export const objectSettingsOf = (options: Options, key: ObjectKey): ObjectSettings =>
+  settingsOfRule(ownRule(options, key), text(ownAssign(options, key)?.layer))
+
+/** A change to the draw distances: an end named changes, null takes it away, the other stays. */
+type DrawDistancePatch = { min?: number | null; max?: number | null }
 
 /** A change to one object's settings: a value sets it, null takes it back to the default. */
-export type ObjectPatch = { [K in keyof ObjectSettings]?: ObjectSettings[K] | null }
+export type ObjectPatch = {
+  [K in Exclude<keyof ObjectSettings, 'drawDistance'>]?: ObjectSettings[K] | null
+} & { drawDistance?: DrawDistancePatch | false | null }
 
 /** A draw distance as the rule writes it: its ends named, none when neither is. */
-function distanceJson(value: DrawDistance | false | null): JsonValue {
-  if (value === null || value === false) return value
-  const ends: JsonRecord = {}
-  if (value.min !== undefined) ends.min = value.min
-  if (value.max !== undefined) ends.max = value.max
-  return Object.keys(ends).length ? ends : null
+function distanceJson(
+  current: JsonValue | undefined,
+  change: DrawDistancePatch | false | null,
+): JsonValue {
+  if (change === null || change === false) return change
+  let ends: JsonRecord = isRecord(current) ? current : {}
+  if (change.min !== undefined) ends = withField(ends, 'min', change.min)
+  if (change.max !== undefined) ends = withField(ends, 'max', change.max)
+  if (Object.keys(ends).length) return ends
+  // An end taken away from « at every distance » leaves it so.
+  return current === false ? false : null
 }
+
+/** The fields of a rule `patch` changes, under the compiler's names; null takes one away. */
+export function ruleFields(rule: JsonRecord | undefined, patch: ObjectPatch): JsonRecord {
+  const fields: JsonRecord = {}
+  if (patch.includeInHlod !== undefined) fields.hlodInclude = patch.includeInHlod
+  if (patch.keepAsInstance !== undefined) fields.hlodInstance = patch.keepAsInstance
+  if (patch.spatiallyLoaded !== undefined) fields.spatiallyLoaded = patch.spatiallyLoaded
+  if (patch.runtimeGrid !== undefined) fields.runtimeGrid = patch.runtimeGrid
+  if (patch.farField !== undefined) fields.farField = patch.farField
+  if (patch.drawDistance !== undefined)
+    fields.drawDistance = distanceJson(rule?.drawDistance, patch.drawDistance)
+  return fields
+}
+
+export const ruleWith = (rule: JsonRecord, fields: JsonRecord): JsonRecord =>
+  Object.entries(fields).reduce((next, [field, value]) => withField(next, field, value), rule)
 
 /**
  * `options` with the object's own HLOD rule set to `layer`, first so it wins; null removes it.
@@ -383,9 +445,7 @@ function withAssign(options: Options, key: ObjectKey, layer: string | null): Opt
   const current = options.hlod
   if (!isRecord(current) || !expertHlod(current)) {
     if (layer === null) return options
-    throw new Error(
-      `This model builds no HLOD: name its layers before putting ${keyText(key)} in ${layer}`,
-    )
+    throw new Error(`No HLOD is built: name its layers before putting ${keyText(key)} in ${layer}`)
   }
   const others = records(current.assign).filter(rule => !namesObject(rule.match, key))
   const assign = layer === null ? others : [{ match: matchOf(key), layer }, ...others]
@@ -397,9 +457,7 @@ function withAssign(options: Options, key: ObjectKey, layer: string | null): Opt
 function withRule(options: Options, key: ObjectKey, fields: JsonRecord): Options {
   const settings = isRecord(options.objectSettings) ? options.objectSettings : {}
   const current = ownRule(options, key)
-  let rule: JsonRecord = current ?? { match: matchOf(key) }
-  for (const [field, value] of Object.entries(fields))
-    rule = value === null ? withoutKey(rule, field) : { ...rule, [field]: value }
+  const rule = ruleWith(current ?? { match: matchOf(key) }, fields)
   const others = records(settings.objects).filter(other => other !== current)
   const objects = Object.keys(rule).some(key => key !== 'match') ? [rule, ...others] : others
   const next = objects.length ? { ...settings, objects } : withoutKey(settings, 'objects')
@@ -415,12 +473,6 @@ function withRule(options: Options, key: ObjectKey, fields: JsonRecord): Options
 export function withObjectSettings(options: Options, key: ObjectKey, patch: ObjectPatch): Options {
   let next = options
   if (patch.hlodLayer !== undefined) next = withAssign(next, key, patch.hlodLayer)
-  const fields: JsonRecord = {}
-  if (patch.includeInHlod !== undefined) fields.hlodInclude = patch.includeInHlod
-  if (patch.keepAsInstance !== undefined) fields.hlodInstance = patch.keepAsInstance
-  if (patch.spatiallyLoaded !== undefined) fields.spatiallyLoaded = patch.spatiallyLoaded
-  if (patch.runtimeGrid !== undefined) fields.runtimeGrid = patch.runtimeGrid
-  if (patch.farField !== undefined) fields.farField = patch.farField
-  if (patch.drawDistance !== undefined) fields.drawDistance = distanceJson(patch.drawDistance)
+  const fields = ruleFields(ownRule(next, key), patch)
   return Object.keys(fields).length ? withRule(next, key, fields) : next
 }

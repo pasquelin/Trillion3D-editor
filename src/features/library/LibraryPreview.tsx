@@ -14,6 +14,7 @@ import { ParticleTemplate, particleTemplate } from '@/model/particleTemplates'
 import { writeLog } from '@/stores/editor'
 import type { LibraryEntry } from './libraryCatalog'
 import { materialShown, materialSource, type MaterialShown } from './libraryMaterials'
+import { ENGINE_CANVAS } from '@/components/panelStyles'
 
 /** How long a played-out effect rests before it plays again, in seconds. */
 const REST_SECONDS = 0.8
@@ -93,7 +94,7 @@ function ParticleStage({ entry }: { entry: LibraryEntry }) {
 
   return (
     <>
-      <canvas ref={canvas} className="block h-full w-full outline-none" />
+      <canvas ref={canvas} className={cn('block h-full w-full outline-none', ENGINE_CANVAS)} />
       <StageStatus status={status} />
     </>
   )
@@ -118,7 +119,7 @@ function MaterialWorld({ shown, table }: { shown: MaterialShown; table: Material
 
   return (
     <>
-      <canvas ref={canvas} className="block h-full w-full outline-none" />
+      <canvas ref={canvas} className={cn('block h-full w-full outline-none', ENGINE_CANVAS)} />
       <StageStatus status={status} />
     </>
   )

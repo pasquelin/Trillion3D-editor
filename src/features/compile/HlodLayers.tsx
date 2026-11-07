@@ -1,6 +1,5 @@
 import { mdiTrashCanOutline } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
-import { act } from '@/core/actions/registry'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
@@ -14,7 +13,9 @@ import { SchemaForm } from '@/features/settings/SchemaForm'
 import { HINT_BOTTOM, HINT_LEFT } from '@/helpers/tooltip'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { uniqueName } from '@/model/factory'
+import { EDIT_GESTURE } from '@/core/gesture'
 import { JsonValue } from '@/model/level'
+import { withField } from '@shared/collections'
 import {
   CELL_SIZE,
   LOADING_RANGE,
@@ -27,13 +28,14 @@ import {
   type HlodLayer,
   type HlodProblem,
   type Options,
+  parentChoices,
 } from './hlodModel'
 import { NameField } from './NameField'
 
 /**
- * A model's HLOD layers, kept with the model: each layer's type (its builder), its parent, whether
+ * HLOD layers, a compiled model's or a scene's: each layer's type (its builder), its parent, whether
  * it streams, its grid, and every other setting the engine's schema gives its builder. Each edit
- * is `compile.setHlodLayers` or `compile.renameHlodLayer`.
+ * goes where its owner keeps them (`HlodEdits`).
  */
 
 /** The fields drawn on their own; the rest of a layer's schema is its builder's settings. */
@@ -64,16 +66,8 @@ const asJson = (value: unknown): JsonValue | null => {
   return parsed.success ? parsed.data : null
 }
 
-/** `layer` with `field` set, or taken out with null (its default). */
-function withSetting(layer: HlodLayer, field: string, value: JsonValue | null): HlodLayer {
-  const next = { ...layer }
-  if (value === null) delete next[field]
-  else next[field] = value
-  return next
-}
-
 type LayerProps = {
-  model: string
+  onRename: (from: string, to: string) => void
   layer: HlodLayer
   at: number
   layers: readonly HlodLayer[]
@@ -84,7 +78,7 @@ type LayerProps = {
 }
 
 function LayerSection({
-  model,
+  onRename,
   layer,
   at,
   layers,
@@ -96,7 +90,7 @@ function LayerSection({
   const { t } = useTranslation()
   const name = layerName(layer)
   const id = `compile.layer.${at}`
-  const put = (field: string, value: JsonValue | null) => onChange(withSetting(layer, field, value))
+  const put = (field: string, value: JsonValue | null) => onChange(withField(layer, field, value))
   const number = (field: string) => (typeof layer[field] === 'number' ? layer[field] : null)
   const reset = (field: string) => (field in layer ? () => put(field, null) : undefined)
   const parent = typeof layer.parent === 'string' ? layer.parent : NONE
@@ -121,7 +115,7 @@ function LayerSection({
         value={name}
         hint={HINT_LEFT(t('compile.inspector.layerNameHint'))}
         scId={`${id}.name`}
-        onCommit={to => act('compile.renameHlodLayer', { model, from: name, to })}
+        onCommit={to => onRename(name, to)}
       />
       <SelectField<string>
         label={t('compile.inspector.builder')}
@@ -147,10 +141,7 @@ function LayerSection({
         value={parent}
         options={[
           { value: NONE, label: t('compile.inspector.chainTop') },
-          ...layers
-            .map(layerName)
-            .filter(other => other !== name)
-            .map(other => ({ value: other, label: other })),
+          ...parentChoices(layers, name, parent).map(other => ({ value: other, label: other })),
         ]}
         hint={HINT_LEFT(t('compile.inspector.parentHint'))}
         scId={`${id}.parent`}
@@ -165,6 +156,7 @@ function LayerSection({
         onChange={value => put('spatiallyLoaded', value)}
       />
       <NumberField
+        {...EDIT_GESTURE}
         label={t('compile.inspector.cellSize')}
         value={number('cellSize') ?? CELL_SIZE}
         min={1}
@@ -175,6 +167,7 @@ function LayerSection({
         onChange={value => put('cellSize', value)}
       />
       <NumberField
+        {...EDIT_GESTURE}
         label={t('compile.inspector.loadingRange')}
         value={number('loadingRange') ?? LOADING_RANGE}
         min={1}
@@ -203,13 +196,19 @@ function LayerSection({
   )
 }
 
-type ModelHlodLayersProps = {
-  model: string
-  /** The options the model's next compile gets. */
-  effective: Options
+/** Where the layers are kept: a compiled model's settings, or a scene. */
+export type HlodEdits = {
+  setLayers: (layers: readonly HlodLayer[], defaultLayer?: string | null) => void
+  renameLayer: (from: string, to: string) => void
 }
 
-export function ModelHlodLayers({ model, effective }: ModelHlodLayersProps) {
+type HlodLayersProps = {
+  /** The options the next compile gets. */
+  effective: Options
+  edits: HlodEdits
+}
+
+export function HlodLayers({ effective, edits }: HlodLayersProps) {
   const { t } = useTranslation()
   const schema = useEngineSchema()
   const item = schema?.compiler.properties.hlod?.properties?.layers?.items
@@ -227,12 +226,7 @@ export function ModelHlodLayers({ model, effective }: ModelHlodLayersProps) {
   const layers = layersOf(effective)
   const fallback = defaultLayerOf(effective)
 
-  const set = (next: readonly HlodLayer[], defaultLayer?: string | null) =>
-    act('compile.setHlodLayers', {
-      model,
-      layers: next,
-      ...(defaultLayer === undefined ? {} : { default: defaultLayer }),
-    })
+  const set = edits.setLayers
   const add = () => {
     // A layer name no layer has yet: `hlod<n>`, from the count up.
     const name = uniqueName('hlod', layers.map(layerName), {
@@ -297,7 +291,7 @@ export function ModelHlodLayers({ model, effective }: ModelHlodLayersProps) {
       {layers.map((layer, at) => (
         <LayerSection
           key={at}
-          model={model}
+          onRename={edits.renameLayer}
           layer={layer}
           at={at}
           layers={layers}

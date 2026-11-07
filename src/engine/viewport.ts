@@ -21,6 +21,7 @@ import { useEditorStore, writeLog } from '@/stores/editor'
 import { listeners } from '@/helpers/listeners'
 import { DEFAULT_SETTINGS } from '@shared/domain/settings'
 import { messageOf } from '@shared/guards'
+import { showEngineStats, watchFrames } from './frameReadout'
 import type { Engine } from './loadEngine'
 import { createDisplay } from './displayMode'
 import {
@@ -107,6 +108,7 @@ export function createViewport(
   events: ViewportEvents,
 ) {
   const world: World = engine.createWorld(canvas, { controls: 'orbit' })
+  const stopWatching = watchFrames(world)
   const { scene } = world
   /** The editor's own eye. The first pane of the quad layout may look through a side instead. */
   const main = world.camera
@@ -1166,10 +1168,8 @@ export function createViewport(
     setDebug(stats: boolean, debug: boolean) {
       if (stats === statsShown && debug === world.diagnostic.debug) return
       statsShown = stats
-      if (stats) world.modules.set('stats', true)
-      else world.modules.clear('stats')
       world.diagnostic.debug = debug
-      world.invalidate()
+      showEngineStats(world, stats)
     },
     /** The sky module as the engine resolved it: each part and every field with its value. */
     skyState() {
@@ -1249,6 +1249,7 @@ export function createViewport(
       }
     },
     dispose() {
+      stopWatching()
       surface.removeEventListener('pointerdown', noteAlt, { capture: true })
       surface.removeEventListener('pointerdown', press)
       surface.removeEventListener('pointerdown', armMarquee)

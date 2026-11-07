@@ -12,6 +12,8 @@ import { writeLog } from '@/stores/editor'
 import { particlePreviews } from '../previewRegistry'
 import { createPreviewWorld } from '../previewWorld'
 import { ParticleTimeline } from './ParticleTimeline'
+import { ENGINE_CANVAS } from '@/components/panelStyles'
+import { cn } from '@/helpers/cn'
 
 /** How often the readouts and the timeline read the preview, a second: enough to follow it. */
 const READS_PER_SECOND = 10
@@ -117,7 +119,7 @@ export function ParticlePreview({ path, system }: { path: string; system: Partic
         <canvas
           ref={canvas}
           aria-label={t('particles.preview.label')}
-          className="absolute inset-0 size-full"
+          className={cn('absolute inset-0 size-full', ENGINE_CANVAS)}
         />
         {status !== 'ready' && (
           <p

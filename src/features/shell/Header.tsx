@@ -1,12 +1,16 @@
 import { mdiFullscreen, mdiFullscreenExit } from '@mdi/js'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { STATUS_BUTTON } from '@/components/styles'
 import { ToolButton } from '@/components/ToolButton'
 import { UiIcon } from '@/components/UiIcon'
+import { act } from '@/core/actions/registry'
+import { useFrameReadout } from '@/engine/frameReadout'
 import { KIND_ICON, KIND_INK } from '@/features/content/kindStyle'
 import { cn } from '@/helpers/cn'
 import { HINT_BOTTOM, TIP_LEFT } from '@/helpers/tooltip'
-import { writeLog } from '@/stores/editor'
+import { useBytes } from '@/hooks/useBytes'
+import { useEditorStore, writeLog } from '@/stores/editor'
 import { isLevelDirty, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { MenuBar } from './MenuBar'
@@ -37,6 +41,7 @@ export function Header() {
         <MenuBar />
       </div>
       <div className="ms-auto flex min-w-0 items-center ps-2 pe-(--sc-gutter)">
+        {open && <EngineReadout />}
         <ProjectSelect />
         {open && levelName && (
           // The scene wears its kind's glyph and colour, as in the Content Browser: a dash before
@@ -59,6 +64,33 @@ export function Header() {
         <FullscreenButton />
       </span>
     </header>
+  )
+}
+
+/**
+ * What the engine draws and holds, always in sight; a click opens its own panel of statistics on
+ * the world in front. A dash at rest: a world draws only when something changed.
+ */
+function EngineReadout() {
+  const { t } = useTranslation()
+  const size = useBytes()
+  const { fps, gpuBytes, heapBytes } = useFrameReadout()
+  const shown = useEditorStore(state => state.engineStats)
+  const parts = [
+    fps === null ? t('status.readoutIdle') : t('status.readoutFps', { fps }),
+    ...(gpuBytes === null ? [] : [t('status.readoutGpu', { size: size(gpuBytes) })]),
+    ...(heapBytes === null ? [] : [t('status.readoutHeap', { size: size(heapBytes) })]),
+  ]
+  return (
+    <button
+      type="button"
+      aria-pressed={shown}
+      {...HINT_BOTTOM(t('status.readoutHint'))}
+      className={cn(STATUS_BUTTON, 'me-3 cursor-pointer tabular-nums', shown && 'text-text')}
+      onClick={() => act('engine.debug', { stats: !shown })}
+    >
+      {parts.join(' · ')}
+    </button>
   )
 }
 

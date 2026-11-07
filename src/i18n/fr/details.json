@@ -456,6 +456,13 @@
       "focusDistanceHint": "Distance, en mètres, à laquelle l’image est nette.",
       "aperture": "Ouverture",
       "apertureHint": "Ouverture de l’objectif en nombre f, de 1 à 32 : plus elle est grande, plus la scène reste nette."
+    },
+    "partition": {
+      "title": "HLOD et chargement par zones",
+      "pending": "Le moteur ne sait pas encore construire le HLOD d’une scène entière : ces réglages sont gardés avec la scène, et n’ont pas encore d’effet.",
+      "open": "Couches HLOD et grilles…",
+      "openHint": "Ouvre les couches HLOD et les grilles de chargement de cette scène, parmi lesquelles chaque acteur prend sa place dans ses Détails.",
+      "build": "Construire les HLOD"
     }
   }
 }

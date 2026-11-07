@@ -15,7 +15,7 @@ import { HINT_BOTTOM, TIP_BOTTOM } from '@/helpers/tooltip'
 import { useContextMenu } from '@/hooks/useContextMenu'
 import { useDocumentModified } from '@/hooks/useDocumentModified'
 import { assetKindOf } from '@/model/project'
-import { documentOf } from '../documents'
+import { documentOf, useTabToRename } from '../documents'
 import { closeTab } from './closeTab'
 import { documentTabMenuRows, renameDocument } from './documentTabMenu'
 
@@ -88,6 +88,14 @@ export function DocumentTab(props: IDockviewPanelHeaderProps) {
   const [renaming, setRenaming] = useState(false)
   const menu = useContextMenu()
   const glyph = glyphOf(props.api.id, t)
+  const askedToRename = useTabToRename(state => state.id === props.api.id)
+
+  // A double-click whose second click found the tab gone from under it (`documents.ts`).
+  useEffect(() => {
+    if (!askedToRename) return
+    useTabToRename.setState({ id: null })
+    setRenaming(true)
+  }, [askedToRename])
 
   // Dockview owns the title and says when it changes: a level saved under a new name, a file
   // renamed from its tab.
@@ -141,6 +149,7 @@ export function DocumentTab(props: IDockviewPanelHeaderProps) {
       {/* Double-click renames, as it does in the Outliner and the Content Browser — the gesture
           a title one can edit is expected to answer. */}
       <span
+        data-document-title
         className="flex min-w-0 flex-1 items-center gap-0.5 px-1"
         onDoubleClick={() => setRenaming(true)}
       >

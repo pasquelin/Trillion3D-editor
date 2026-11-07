@@ -294,7 +294,6 @@
     "playerStart": "Điểm xuất phát người chơi",
     "constraint": "Ràng buộc",
     "animationLibrary": "Những chuyển động có sẵn",
-    "animationLibraryEmpty": "Chưa có chuyển động nào ở đây. Thẻ Nhập thêm một chuyển động từ một tệp.",
     "animationImportHint": "Định dạng được chấp nhận — {{formats}}. Các tệp được sao chép vào thư mục Hoạt ảnh của dự án.",
     "animationImportPick": "Chọn một tệp…",
     "animationImportRefused": "Tệp này không mang chuyển động.",

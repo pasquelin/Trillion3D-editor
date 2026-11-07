@@ -342,6 +342,10 @@
     "intro": "Trillion3D Editor disertai perangkat lunak di bawah ini. Masing-masing mempertahankan lisensinya sendiri, yang direproduksi di sini secara utuh."
   },
   "windows": {
-    "closeHint": "Menutup jendela ini; Escape melakukan hal yang sama"
+    "closeHint": "Menutup jendela ini; Escape melakukan hal yang sama",
+    "maximize": "Layar penuh",
+    "maximizeHint": "Memperluas jendela ini ke seluruh halaman, di atas antarmuka",
+    "restore": "Perkecil",
+    "restoreHint": "Mengembalikan jendela ini ke ukuran sebelumnya"
   }
 }
