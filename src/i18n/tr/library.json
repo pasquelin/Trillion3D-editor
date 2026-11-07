@@ -6,6 +6,8 @@
     "kindHint": "{{kind}} türündeki tüm şablonları gösterir: ailelere göre toplam {{count}}",
     "choose": "Seç",
     "pickHint": "Ne yaptığını görmek için bir karo seçin",
+    "startTitle": "Başlamak için bir şablon seçin",
+    "createHint": "Bu şablondan, türünün klasöründe, karoya çift tıklamakla aynı şekilde belge oluşturur",
     "dropNeedsActor": "“{{name}}” öğesini sahnedeki onu taşıyabilecek bir aktörün üzerine bırakın",
     "dropMissed": "“{{name}}” yerleştirilmedi: sahne değişti ya da görünüm nereye düştüğünü belirleyemedi. Hiçbir şey oluşturulmadı: yeniden bırakın.",
     "families": {

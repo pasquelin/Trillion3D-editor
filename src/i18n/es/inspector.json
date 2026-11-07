@@ -11,6 +11,7 @@
     "linkAxesHint": "Un eje que se mueve arrastra a los demás, en la proporción que tenían al bloquearlos",
     "sectionFoldHint": "Repliega este grupo de propiedades",
     "sectionUnfoldHint": "Despliega este grupo de propiedades",
+    "sectionOff": "Interruptor apagado: enciéndalo en la barra de título para ver sus ajustes",
     "reset": "Volver al valor predeterminado",
     "resetHint": "Devuelve esta propiedad a donde estaba antes de que nada la cambiara",
     "transform": "Transformación",

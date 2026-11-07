@@ -6,6 +6,8 @@
     "kindHint": "Zeigt alle Vorlagen vom Typ {{kind}}: {{count}} insgesamt, nach Familie",
     "choose": "Wählen",
     "pickHint": "Wählen Sie eine Kachel, um zu sehen, was sie tut",
+    "startTitle": "Wählen Sie zum Start eine Vorlage",
+    "createHint": "Erstellt das Dokument aus dieser Vorlage, im Ordner ihres Typs, so wie ein Doppelklick auf ihre Kachel",
     "dropNeedsActor": "Legen Sie „{{name}}“ auf einen Akteur der Szene ab, der es tragen kann",
     "dropMissed": "„{{name}}“ wurde nicht platziert: Die Szene hat sich geändert, oder die Ansicht konnte nicht bestimmen, wo es landete. Nichts wurde erstellt: Legen Sie es erneut ab.",
     "families": {

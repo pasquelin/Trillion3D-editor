@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
+import { emptyLevel } from '@/model/factory'
 import { PROJECT_FILE, Project } from '@/model/project'
+import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import { readJson } from '@/vfs/types'
-import { updateProject } from './projects'
+import { readJson, type FileSystem } from '@/vfs/types'
+import { adoptOpfsProject, updateProject } from './projects'
 
 vi.mock('@/vfs/database', () => ({
   STORES: { projects: 'projects', settings: 'settings' },
@@ -12,6 +14,23 @@ vi.mock('@/vfs/database', () => ({
   dbPut: () => Promise.resolve(),
   dbDelete: () => Promise.resolve(),
 }))
+
+/** The files a project of the browser's storage opens on: the browser's folders stand aside. */
+const storage = vi.hoisted(() => {
+  const held: { files: FileSystem | null } = { files: null }
+  return held
+})
+vi.mock('@/vfs/handleFs', () => {
+  // Never read: `handleFileSystem` below answers with the test's files whatever it is handed.
+  const folder = { getDirectoryHandle: () => Promise.resolve(folder) }
+  return {
+    opfsRoot: () => Promise.resolve(folder),
+    handleFileSystem: () => storage.files,
+    persistStorage: () => Promise.resolve(true),
+    ensureFolderAccess: () => Promise.resolve(true),
+    pickFolder: () => Promise.reject(new Error('no picker here')),
+  }
+})
 
 const project = Project.parse({
   format: 't3d-project',
@@ -42,5 +61,36 @@ describe('a change of the project’s manifest', () => {
     const written = Project.parse(await readJson(fs, PROJECT_FILE))
     expect(written).toMatchObject({ name: 'Renamed', startLevel: 'Scenes/Other.scene.json' })
     expect(useProjectStore.getState().project).toMatchObject(written)
+  })
+})
+
+// The centre offers its template library only once this settles: shown before, it flashes.
+describe('a project opening', () => {
+  it('says it is opening until its start scene is read, then that it is done', async () => {
+    const scene = JSON.stringify(emptyLevel('Main'))
+    storage.files = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(project),
+      [project.startLevel]: scene,
+    })
+    const openingAsTheSceneArrives: boolean[] = []
+    const stop = useLevelStore.subscribe(state => {
+      if (state.path) openingAsTheSceneArrives.push(useProjectStore.getState().opening)
+    })
+
+    await adoptOpfsProject('p', project)
+    stop()
+
+    expect(openingAsTheSceneArrives[0]).toBe(true)
+    expect(useLevelStore.getState().path).toBe(project.startLevel)
+    expect(useProjectStore.getState().opening).toBe(false)
+  })
+
+  it('is done at once when the start scene is missing: the project opens empty', async () => {
+    storage.files = memoryFileSystem({ [PROJECT_FILE]: JSON.stringify(project) })
+
+    await adoptOpfsProject('p', project)
+
+    expect(useProjectStore.getState()).toMatchObject({ opening: false, project: { id: 'p' } })
+    expect(useLevelStore.getState().path).toBeNull()
   })
 })

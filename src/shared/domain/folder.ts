@@ -43,22 +43,23 @@ export function isHiddenEntry(name: string): boolean {
  * Folders first, then by name — the order every file browser uses, and the one that makes a
  * long folder readable without scrolling it twice.
  *
- * `localeCompare` rather than `<`: a project written in French files `Étude` between `Etat` and
+ * A collator rather than `<`: a project written in French files `Étude` between `Etat` and
  * `Fond` for a reader, and after `Zoo` for a code unit comparison.
  *
- * The language is taken rather than left out, which is why this is a factory and not the
+ * The reader's collator is taken rather than left out, which is why this is a factory and not the
  * comparator itself. A bare `localeCompare` answers in whatever locale the OS was installed in —
  * a language the studio may not even speak: measured, a Swedish desktop files `Ärger` past `Zoo`
- * and a Turkish one splits the two `i`s, neither of which French or English asks for.
+ * and a Turkish one splits the two `i`s, neither of which French or English asks for. One
+ * collator for a whole sort: `localeCompare` with a language builds one per comparison.
  */
 export function entriesByName(
-  language: string,
+  collator: Intl.Collator,
   /** Names the other way round. Folders stay first: reversing that is a different browser. */
   descending = false,
 ): (one: FolderEntry, other: FolderEntry) => number {
   return (one, other) => {
     if (one.kind !== other.kind) return one.kind === 'folder' ? -1 : 1
-    const order = one.name.localeCompare(other.name, language)
+    const order = collator.compare(one.name, other.name)
     return descending ? -order : order
   }
 }

@@ -23,6 +23,7 @@
   },
   "place": {
     "category": "类别",
+    "categoryHint": "只显示一类 Actor：灯光、形状、体积、特效……",
     "categories": {
       "recent": "最近放置",
       "basic": "基础",
@@ -200,10 +201,12 @@
     "filterHiddenHint": "仅显示不可见的内容：被场景隐藏（眼睛图标）或在视图中隐藏的。",
     "filterReset": "移除筛选",
     "filterResetHint": "重新显示整个树。",
+    "columnName": "名称",
+    "columnNameHint": "按名称从 A 到 Z 排列树形结构，每个 Actor 在其分组内排列。第二次点击反转顺序，第三次恢复场景顺序，只有在该顺序下才能将 Actor 拖放到另外两个 Actor 之间。",
     "columnType": "种类",
-    "columnTypeHint": "Actor 的种类：形状、灯光、摄像机……",
+    "columnTypeHint": "Actor 的种类：形状、灯光、摄像机…… 当大纲视图空间不足时，此列会在标识符之后让位，以保持名称可读。",
     "columnId": "标识符",
-    "columnIdHint": "Actor 的标识符，即动作和脚本所使用的名称。"
+    "columnIdHint": "Actor 的标识符，即动作和脚本所使用的名称。当大纲视图空间不足时，此列首先让位，以保持名称可读。"
   },
   "undoHistory": {
     "noLevel": "未打开场景或文档：前台场景或文档的撤销历史将显示在此处。",

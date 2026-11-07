@@ -44,7 +44,7 @@ export default defineConfig({
   },
   test: {
     // The engine checkout carries its own tests, run in its own repository.
-    exclude: [...configDefaults.exclude, '.engine/**', '.engine-types/**'],
+    exclude: [...configDefaults.exclude, '.engine/**', '.engine-types/**', '.worktrees/**'],
     // A stylesheet read as text stays text, as ADS's config has it: served empty, the guards that
     // read it would pass on nothing.
     css: { include: [/\.css\?raw$/] },

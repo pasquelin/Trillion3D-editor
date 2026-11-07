@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_ROLE_PATHS } from '@shared/domain/folderRole'
+import { faceFileNames } from '@shared/domain/skybox'
 import { useProjectStore } from '@/stores/project'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { openEntry } from './contentCommands'
 import type { EntryKind } from './fileOps'
 
@@ -13,14 +15,25 @@ vi.mock('@/core/actions/registry', async original => ({
 beforeEach(() => {
   runAction.mockReset()
   runAction.mockResolvedValue({ ok: true, data: {} })
-  useProjectStore.setState({ roles: { ...DEFAULT_ROLE_PATHS } })
+  // A sky exported as its six faces, beside a picture that only ends like one.
+  const files = [
+    ...faceFileNames('Dusk').map(face => `Skyboxes/Dusk/${face.name}.png`),
+    'Skyboxes/Dusk.png',
+    'Skyboxes/Peak_Up.png',
+  ]
+  useProjectStore.setState({
+    roles: { ...DEFAULT_ROLE_PATHS },
+    fs: memoryFileSystem(Object.fromEntries(files.map(path => [path, 'a']))),
+  })
 })
 
 describe('a double-click in the Content Browser', () => {
   // ADS's `filingTypeOf`: a picture filed under the skyboxes folder is a sky to whoever opens it.
-  it('opens a panorama of the skyboxes folder as its sky', async () => {
+  it('opens a panorama of the skyboxes folder as its sky, a lone `_Up` picture included', async () => {
     await openEntry({ path: 'Skyboxes/Dusk.png', asset: 'texture' })
+    await openEntry({ path: 'Skyboxes/Peak_Up.png', asset: 'texture' })
     expect(runAction).toHaveBeenCalledWith('skybox.openPicture', { source: 'Skyboxes/Dusk.png' })
+    expect(runAction).toHaveBeenCalledWith('skybox.openPicture', { source: 'Skyboxes/Peak_Up.png' })
   })
 
   it('opens any other picture, an exported face and a video as themselves', async () => {

@@ -11,6 +11,7 @@
     "linkAxesHint": "移动一个轴会带动其他轴，按锁定时它们之间的比例",
     "sectionFoldHint": "折叠该组属性",
     "sectionUnfoldHint": "展开该组属性",
+    "sectionOff": "开关已关闭：在标题行中将其打开，即可看到其设置",
     "reset": "恢复默认值",
     "resetHint": "把这个属性恢复到任何修改之前的状态",
     "transform": "变换",

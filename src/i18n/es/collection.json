@@ -3,15 +3,22 @@
     "search": "Buscar…",
     "searchHint": "Filtra la colección por nombre",
     "sort": "Ordenar",
+    "sortHint": "Cambia el orden en el que se enumeran los elementos",
     "gridView": "Iconos",
     "listView": "Lista",
     "smaller": "Reducir las miniaturas",
     "larger": "Agrandar las miniaturas",
+    "gridViewHint": "Muestra los elementos en miniaturas, cada uno con su vista previa",
+    "listViewHint": "Muestra los elementos en lista, uno por línea",
+    "smallerHint": "Miniaturas más pequeñas, para ver más a la vez",
+    "largerHint": "Miniaturas más grandes, para ver mejor cada una",
     "loading": "Cargando…",
     "noMatch": "Ningún resultado para este filtro.",
     "more": "Más filtros",
     "fewer": "Menos filtros",
     "moreHint": "Muestra los filtros restantes y las opciones de visualización",
-    "fewerHint": "Repliega los filtros para dejar sitio a la colección"
+    "fewerHint": "Repliega los filtros para dejar sitio a la colección",
+    "overflow": "Más herramientas",
+    "overflowHint": "Los comandos de la barra que ya no caben en ella, por falta de espacio"
   }
 }

@@ -1,9 +1,11 @@
 import { useCallback, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/helpers/cn'
+import { markScrolling, SCROLL_ROOM } from '@/helpers/scrollRoom'
 import type { ContextMenuAt } from '@/hooks/useContextMenu'
 import { useDismiss } from '@/hooks/useDismiss'
 import { useMenuKeys } from '@/hooks/useMenuKeys'
+import { clamped, fitted } from './flyoutStack'
 import { MENU_FLOATING } from './styles'
 
 export type ContextMenuProps = {
@@ -12,9 +14,6 @@ export type ContextMenuProps = {
   onClose: () => void
   children: ReactNode
 }
-
-/** Kept off the window edges, so a menu opened near one is not half outside it. */
-const MARGIN = 8
 
 /**
  * A menu at the pointer, rather than hung from a control.
@@ -48,12 +47,16 @@ export function ContextMenu({ at, onClose, children }: ContextMenuProps) {
       menu.current = node
       if (!node) return
 
+      node.style.maxHeight = ''
       const box = node.getBoundingClientRect()
-      const x = Math.min(at.x, window.innerWidth - box.width - MARGIN)
-      const y = Math.min(at.y, window.innerHeight - box.height - MARGIN)
-
-      node.style.left = `${Math.max(MARGIN, x)}px`
-      node.style.top = `${Math.max(MARGIN, y)}px`
+      const { top, maxHeight } = fitted(at.y, box.height, window.innerHeight)
+      node.style.top = `${top}px`
+      node.style.maxHeight = maxHeight === undefined ? '' : `${maxHeight}px`
+      // Scrolling only when cut: an overflow set always would clip what a row draws past the
+      // menu's edge, its focus ring.
+      node.style.overflowY = maxHeight === undefined ? '' : 'auto'
+      markScrolling(node)
+      node.style.left = `${clamped(at.x, node.offsetWidth, window.innerWidth)}px`
     },
     [at],
   )
@@ -62,7 +65,7 @@ export function ContextMenu({ at, onClose, children }: ContextMenuProps) {
     <div
       ref={place}
       role="menu"
-      className={cn(MENU_FLOATING, 'min-w-44')}
+      className={cn(MENU_FLOATING, 'min-w-44', SCROLL_ROOM)}
       onPointerDown={event => event.stopPropagation()}
       onClick={event => event.stopPropagation()}
       onContextMenu={event => {

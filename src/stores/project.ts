@@ -35,6 +35,11 @@ type ProjectState = {
    * to create a project to someone who already has one.
    */
   known: boolean
+  /**
+   * True from the moment a project is set here until its start scene is read (`openRecord`): its
+   * centre, empty meanwhile, is not yet a project with nothing open.
+   */
+  opening: boolean
 }
 
 export const useProjectStore = create<ProjectState>(() => ({
@@ -44,6 +49,7 @@ export const useProjectStore = create<ProjectState>(() => ({
   roles: {},
   filesRevision: 0,
   known: false,
+  opening: false,
 }))
 
 // `assetKindOf` reads a path alone, and a `.gltf` is a sky by the folder it sits in.

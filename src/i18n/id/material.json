@@ -37,6 +37,7 @@
     "paletteSearchHint": "Ketik kata dari nama simpul, fungsinya atau keluarganya; panah menggerakkan daftar, Enter mengambil baris yang disorot",
     "paletteNothing": "Tidak ada simpul dengan nama itu",
     "paletteCategory": "Kategori",
+    "paletteCategoryHint": "Hanya menampilkan satu keluarga simpul, dari yang dapat dimuat graf ini",
     "paletteRowHint": "{{hint}}. Klik ganda untuk menaruhnya di tengah graf, atau seret ke tempat tujuannya",
     "result": "Material",
     "resultHint": "Simpul material: setiap masukan adalah keluaran yang dibaca domainnya; kabel yang tersambung di sana menggantikan atribut dasar",

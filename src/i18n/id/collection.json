@@ -3,15 +3,22 @@
     "search": "Cari…",
     "searchHint": "Memfilter koleksi menurut nama",
     "sort": "Urutkan",
+    "sortHint": "Mengubah urutan item ditampilkan",
     "gridView": "Ikon",
     "listView": "Daftar",
     "smaller": "Perkecil gambar mini",
     "larger": "Perbesar gambar mini",
+    "gridViewHint": "Menampilkan item sebagai miniatur, masing-masing dengan pratinjaunya",
+    "listViewHint": "Menampilkan item sebagai daftar, satu per baris",
+    "smallerHint": "Miniatur yang lebih kecil, agar lebih banyak item terlihat sekaligus",
+    "largerHint": "Miniatur yang lebih besar, agar setiap item lebih jelas terlihat",
     "loading": "Memuat…",
     "noMatch": "Tidak ada hasil untuk filter ini.",
     "more": "Lebih banyak filter",
     "fewer": "Lebih sedikit filter",
     "moreHint": "Menampilkan filter selebihnya dan opsi tampilan",
-    "fewerHint": "Melipat filter, untuk memberi ruang bagi koleksi"
+    "fewerHint": "Melipat filter, untuk memberi ruang bagi koleksi",
+    "overflow": "Alat lainnya",
+    "overflowHint": "Perintah bilah yang tidak muat lagi di dalamnya, karena kurang tempat"
   }
 }

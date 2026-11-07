@@ -15,7 +15,8 @@ export const FIELD_CONTROLS = 'flex min-w-0 flex-1 items-center gap-2'
 /**
  * Every row's tooltip is the sentence that explains it (`hint`), never its label again. A row that
  * waits on another option (`blocked`) is greyed and takes no change: its tooltip opens on what to
- * turn on first.
+ * turn on first, then says what the row does. A reason is a whole sentence, its stop written in
+ * its text in each language, so the hint after it never reads as its end.
  */
 export const tipOf = (hint: string | undefined, blocked?: string) => {
   const said = [blocked, hint].filter(Boolean).join(' ')

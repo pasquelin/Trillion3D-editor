@@ -17,6 +17,7 @@
     "crumbs": "표시된 폴더",
     "projectFolder": "프로젝트",
     "crumbHint": "이 폴더로 거슬러 올라갑니다",
+    "crumbHereHint": "표시 중인 폴더입니다. 클릭하면 현재 검색을 해제하고 폴더 전체를 다시 보여 줍니다.",
     "back": "뒤로",
     "backHint": "바로 전에 표시된 폴더로 돌아갑니다",
     "forward": "앞으로",
@@ -27,7 +28,13 @@
     "fileInfoHint": "스튜디오가 이 항목에 대해 아는 모든 것을 알려 주는 창을 엽니다",
     "sort": {
       "name": "이름: A에서 Z로",
-      "nameDesc": "이름: Z에서 A로"
+      "nameDesc": "이름: Z에서 A로",
+      "type": "종류순, A에서 Z로",
+      "typeDesc": "종류순, Z에서 A로",
+      "sizeDesc": "크기순, 큰 것부터",
+      "size": "크기순, 작은 것부터",
+      "modifiedDesc": "수정 날짜순, 최신 것부터",
+      "modified": "수정 날짜순, 오래된 것부터"
     }
   }
 }

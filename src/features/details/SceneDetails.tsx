@@ -5,10 +5,9 @@ import { cn } from '@/helpers/cn'
 import { PANEL_SCROLL } from '@/components/panelStyles'
 import { PropertyRow } from '@/components/PropertyRow'
 import { PropertySection } from '@/components/PropertySection'
-import { usePropertyFiltering } from '@/components/propertyFilter'
 import { SliderField } from '@/components/SliderField'
 import { act } from '@/core/actions/registry'
-import { EDIT_GESTURE } from '@/core/gesture'
+import { EDIT_GESTURE, ownGesture } from '@/core/gesture'
 import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import { PostMaterialsSection } from '@/features/material/components/PostMaterialsSection'
 import { useSkyDocument } from '@/features/skybox/useSkyDocument'
@@ -33,7 +32,7 @@ import { fieldsOf, isOn, partsOf, type SkyPart } from '@/model/skyParts'
 import { useLevelStore } from '@/stores/level'
 import { backdropOf, backdropPatch, BACKDROPS, skyboxHidesColor, type Backdrop } from './backdrop'
 import { useWorldFacts } from './engineWorld'
-import { ColorRow, ChoiceRow, NumberRow, ToggleRow } from './fields'
+import { ColorRow, ChoiceRow, NumberRow } from './fields'
 import { LevelSkyRow } from './LevelSkyRow'
 import { PostSettingsSection } from './PostSettingsSection'
 import { needSentence } from './fieldNeeds'
@@ -101,7 +100,6 @@ function SkyPartRows({
   onChange: (values: Record<string, JsonValue>) => void
 }) {
   const { t } = useTranslation()
-  const searching = usePropertyFiltering()
   const world = useWorldFacts(schema)
   // Held across renders: `SchemaForm` and its rows are memoised, and a new layout, sentence set or
   // writer at each step of a scrub would redraw every row of the part (`EngineSections.tsx`).
@@ -148,7 +146,7 @@ function SkyPartRows({
           title={t(`details.settings.skyGroups.${name}.${group.id}`)}
           description={t(`details.settings.skyGroupHints.${name}.${group.id}`)}
           scId={`world.sky.${name}.${group.id}`}
-          defaultOpen={searching}
+          defaultOpen={false}
         >
           {form(group.fields)}
         </PropertySection>
@@ -158,8 +156,8 @@ function SkyPartRows({
 }
 
 /**
- * One part of the sky, its switch then its rows while it is on. Held by the file or not, a part
- * that lacks another draws nothing: it reads off and waits.
+ * One part of the sky, its switch in its title row and its rows while it is on. Held by the file or
+ * not, a part that lacks another draws nothing: it reads off and waits.
  */
 function SkyPartSection({
   name,
@@ -171,7 +169,6 @@ function SkyPartSection({
   schema: EngineSchema | null
 }) {
   const { t } = useTranslation()
-  const searching = usePropertyFiltering()
   const parts = partsOf(settings.sky)
   const blocked = skyPartWaitsOn(settings.sky, name) !== undefined
   const on = isOn(parts[name]) && !blocked
@@ -180,17 +177,15 @@ function SkyPartSection({
     <PropertySection
       title={t(`details.settings.skyParts.${name}`)}
       scId={`world.sky.${name}`}
-      defaultOpen={searching}
+      defaultOpen={false}
+      enable={{
+        on,
+        hint: t(`details.settings.skyPartHints.${name}`),
+        blocked: blocked ? t(`details.settings.skyPartNeeds.${name}`) : undefined,
+        onChange: ownGesture(turned => setPart(turned ? fieldsOf(parts[name]) : false)),
+      }}
     >
-      <ToggleRow
-        label={t('details.settings.partOn')}
-        value={on}
-        blocked={blocked ? t(`details.settings.skyPartNeeds.${name}`) : undefined}
-        hint={t(`details.settings.skyPartHints.${name}`)}
-        scId={`world.sky.${name}.on`}
-        onChange={turned => setPart(turned ? fieldsOf(parts[name]) : false)}
-      />
-      {schema && on && (
+      {schema && (
         <SkyPartRows
           name={name}
           schema={schema}
@@ -214,7 +209,7 @@ export function SceneDetails() {
   const { t } = useTranslation()
   const settings = useLevelStore(state => state.level?.settings)
   const schema = useEngineSchema()
-  const skyOptions = useLevelSkyOptions()
+  const skyOptions = useLevelSkyOptions(settings?.skybox)
   const skyDocument = useSkyDocument(settings?.skybox)
   if (!settings) return null
   const player = (patch: Partial<LevelSettings['player']>) =>

@@ -117,6 +117,23 @@ export function formatMoment(time: string, language: string, zone: Zone): string
   ).format(parsed)
 }
 
+/**
+ * The same moment as a column of a list reads it, half of `formatMoment`: the clock when it fell
+ * today, the date otherwise, as a file manager's « Modified » column does — a list scanned down
+ * one column wants one short figure per line. Local: a file is changed at its author's hour.
+ * `today` is `Date#toDateString` of the day the list is drawn on, read once for all its rows.
+ */
+export function formatRecent(time: number, language: string, today: string): string {
+  const at = new Date(time)
+  const clock = at.toDateString() === today
+  return kept(
+    MOMENTS,
+    `${clock ? 'clock' : 'day'}:${language}`,
+    () =>
+      new Intl.DateTimeFormat(language, clock ? { timeStyle: 'short' } : { dateStyle: 'short' }),
+  ).format(at)
+}
+
 const MONEY = new Map<string, Intl.NumberFormat>()
 
 /** An amount in the currency its source quoted. Never converted: the studio holds no rate. */

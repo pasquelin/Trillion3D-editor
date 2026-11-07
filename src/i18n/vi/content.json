@@ -1,8 +1,11 @@
 {
   "intents": {
-    "skyboxSource": "Sử dụng như bầu trời",
-    "skyboxSourceHint": "Mở tài liệu skybox và đặt tệp này làm nguồn panorama",
-    "skyboxSourceNone": "Không có bầu trời nào đang mở: hãy mở một bầu trời, hoặc tạo nó bằng “Mở như bầu trời” ngay bên dưới",
+    "backdrop": "Đặt phía sau cảnh",
+    "backdropHint": "Gắn tệp này phía sau cảnh đang mở, như dòng Bầu trời trong Chi tiết › Nền, trong một bước hoàn tác. Khi dùng Bầu trời vật lý, tệp đi phía sau mây và sương mù; nếu không, nó trở thành nền riêng",
+    "backdropModel": "Chỉ một tệp .gltf nằm trong {{folder}} mới là bầu trời; ở nơi khác, nó là một mô hình và không đi phía sau cảnh",
+    "skyboxSource": "Đặt vào bầu trời đang mở",
+    "skyboxSourceHint": "Đặt tệp này làm panorama của “{{sky}}”, bầu trời đang mở để chỉnh sửa. Cảnh chỉ thay đổi nếu bầu trời đó nằm phía sau cảnh",
+    "skyboxSourceNone": "Không có bầu trời nào đang mở để chỉnh sửa: hãy mở một bầu trời, hoặc tạo nó bằng “Mở như bầu trời”. Với nền của cảnh, dùng “Đặt phía sau cảnh”",
     "materialChannel": "Sử dụng làm màu cơ sở",
     "materialChannelHint": "Đặt hình ảnh này làm màu cơ sở của vật liệu riêng của lưới được chọn trong cảnh, trong một bước hoàn tác duy nhất",
     "materialChannelNothing": "Không có lưới nào được chọn: hãy chọn một lưới trong cảnh, vật liệu của nó sẽ nhận hình ảnh này",
@@ -19,6 +22,19 @@
     "showTrashHint": "Hiện thùng rác, nơi các tệp đã xóa chờ cho tới khi thùng rác được dọn sạch",
     "inFolder": "Trong {{folder}}",
     "modifiedOn": "đã sửa đổi ngày {{date}}",
+    "rootHint": "Thư mục gốc của dự án, nơi chứa các thư mục của nó; một cú nhấp sẽ hiện nội dung bên trong",
+    "columns": {
+      "name": "Tên",
+      "nameHint": "Sắp xếp danh sách theo tên, từ A đến Z; nhấp lần nữa để đảo ngược. Thư mục luôn đứng đầu",
+      "folder": "Thư mục",
+      "folderHint": "Nơi lưu từng tệp được tìm thấy; “Hiện trong thư mục” trong menu của nó sẽ đưa bạn tới đó",
+      "type": "Loại",
+      "typeHint": "Sắp xếp danh sách theo loại tệp: ảnh, cảnh, âm thanh…; nhấp lần nữa để đảo ngược",
+      "size": "Kích thước",
+      "sizeHint": "Sắp xếp danh sách theo dung lượng trên đĩa, tệp nặng nhất đứng đầu; nhấp lần nữa để đảo ngược",
+      "modified": "Đã sửa đổi",
+      "modifiedHint": "Sắp xếp danh sách theo ngày sửa đổi, mới nhất đứng đầu; nhấp lần nữa để đảo ngược. Những gì đã thay đổi hôm nay hiển thị theo giờ"
+    },
     "kinds": {
       "level": "Cảnh",
       "script": "Script",
@@ -139,7 +155,8 @@
       "new": "Bộ sưu tập mới",
       "newHint": "Tạo một bộ sưu tập: các tệp lấy từ thư mục bất kỳ, tìm lại chỉ với một cú nhấp",
       "newName": "Bộ sưu tập mới",
-      "none": "Chưa có bộ sưu tập nào. Tạo một bộ bằng nút +, rồi kéo tệp vào đó.",
+      "groupHint": "Các tệp lấy từ bất kỳ thư mục nào, được gom dưới một tên. Nhấp để thu gọn hoặc mở rộng danh sách; dấu + tạo một bộ sưu tập",
+      "noneHint": "Chưa có bộ sưu tập nào. Dấu + ở hàng này tạo một bộ sưu tập; sau đó kéo tệp vào đó, tệp vẫn nằm trong thư mục của chúng",
       "empty": "Bộ sưu tập này trống. Kéo tệp vào đó, hoặc thêm chúng qua menu của từng tệp.",
       "rowHint_one": "{{count, number}} tệp; một cú nhấp sẽ hiện tệp này, dù nó được xếp ở đâu",
       "rowHint_many": "{{count, number}} tệp; một cú nhấp sẽ hiện các tệp này, dù chúng được xếp ở đâu",
@@ -168,8 +185,10 @@
     },
     "favorites": {
       "title": "Yêu thích",
+      "groupHint": "Các thư mục để quay lại chỉ với một cú nhấp. Nhấp để thu gọn hoặc mở rộng danh sách",
+      "noneHint": "Chưa có mục yêu thích nào. Nhấp chuột phải vào một thư mục, rồi chọn “Thêm vào yêu thích”: thư mục sẽ hiện ở đây, chỉ cách một cú nhấp",
       "add": "Thêm vào yêu thích",
-      "addHint": "Thêm thư mục này vào mục Yêu thích, để quay lại chỉ với một cú nhấp",
+      "addHint": "Thêm thư mục này dưới dòng Yêu thích, để quay lại chỉ với một cú nhấp",
       "remove": "Gỡ khỏi yêu thích",
       "removeHint": "Gỡ thư mục này khỏi mục Yêu thích; bản thân thư mục không di chuyển",
       "rowHint": "{{path}}; một cú nhấp sẽ hiện những gì nó chứa",
@@ -195,13 +214,11 @@
       "writing": "Đang ghi…",
       "cancel": "Không nhập tệp này"
     },
-    "sortHint": "Sắp xếp các tệp theo tên; thư mục vẫn đứng đầu",
+    "sortHint": "Sắp xếp các tệp theo tên, loại, dung lượng hoặc ngày sửa đổi; thư mục vẫn đứng đầu",
     "gridViewHint": "Hiển thị các tệp dạng ảnh thu nhỏ, có xem trước hình ảnh",
     "listViewHint": "Hiển thị các tệp dạng danh sách, mỗi dòng một tệp",
     "smallerHint": "Ảnh thu nhỏ nhỏ hơn, để xem nhiều tệp cùng lúc hơn",
     "largerHint": "Ảnh thu nhỏ lớn hơn, để xem hình ảnh rõ hơn",
-    "more": "Xem",
-    "moreHint": "Việc sắp xếp, kích thước ảnh thu nhỏ và thùng rác, khi thanh không còn đủ chỗ",
     "items_one": "{{count, number}} mục",
     "items_many": "{{count, number}} mục",
     "items_other": "{{count, number}} mục",
@@ -267,12 +284,16 @@
     "libraryRefusedHint": "Hỏi lại thư viện từ xa",
     "noneRemote": "Không có gì trong thư viện từ xa này. Tạo thứ gì đó để bắt đầu.",
     "type": "Loại",
+    "typeHint": "Chỉ hiển thị asset thuộc một loại: hình ảnh, video, âm thanh, mô hình 3D hoặc bầu trời",
     "details": "Chi tiết dòng",
     "sourceName": {
       "mine": "Thư viện của tôi"
     },
     "fetchHint": "Nhấp đúp để tải nó về dự án và mở nó",
     "heldHint": "Đã có trong dự án này: nhấp đúp để mở nó",
+    "nothingYet": "Chưa có gì để hiển thị trong các trang đã đọc, nhưng vẫn còn trang để đọc.",
+    "readOn": "Đọc tiếp",
+    "readOnHint": "Yêu cầu thư viện tải các trang tiếp theo",
     "heldIn": "Đã có trong dự án, trong {{folder}}",
     "sourceHint": {
       "mine": "Những gì tài khoản của bạn đã tạo hoặc gửi lên. Nhấp một lần để xem ở đây, nhấp đúp vào một tài nguyên để tải nó xuống dự án."

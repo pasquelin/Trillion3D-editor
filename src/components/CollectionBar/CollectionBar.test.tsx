@@ -2,7 +2,9 @@
 import '@/testing/setup-fixtures'
 import { render, screen } from '@/testing/library-fixtures'
 import userEvent from '@/testing/userEvent-fixtures'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { HEADER_SEARCH } from '../headerSearch'
+import type { BarItem } from './barTools'
 import { CollectionBar } from './CollectionBar'
 import { DEFAULT_COLLECTION_STATE, type FacetDescriptor } from '@/helpers/collectionState'
 
@@ -10,6 +12,7 @@ function facet(key: string): FacetDescriptor {
   return {
     key,
     label: key,
+    hint: `Narrows to one ${key}`,
     options: [
       { value: `${key}-a`, label: `${key} A` },
       { value: `${key}-b`, label: `${key} B` },
@@ -43,6 +46,13 @@ describe('CollectionBar', () => {
     const bar = screen.getByRole('searchbox').closest('.border-b')
     expect(bar?.lastElementChild?.childElementCount).toBeGreaterThan(0)
     expect(bar?.querySelector('.ms-auto')).toBeNull()
+  })
+
+  // A tooltip that repeats the list's name says nothing the label does not.
+  it('explains what a filter list narrows to in its tooltip', () => {
+    renderBar([facet('category')])
+    const field = screen.getByLabelText('category').closest('[data-tooltip-content]')
+    expect(field?.getAttribute('data-tooltip-content')).toContain('Narrows to one category')
   })
 
   /**
@@ -98,5 +108,83 @@ describe('CollectionBar', () => {
     renderBar([], { layout: 'inline', growSearch: true })
 
     expect(screen.getByRole('searchbox').closest('label')).toHaveClass('flex-1')
+  })
+})
+
+describe('the header layout, every title row’s bar', () => {
+  const back = vi.fn()
+  const tools: { start: BarItem[]; end: BarItem[] } = {
+    start: [
+      { key: 'add', node: <button type="button">Ajouter</button> },
+      { key: 'back', label: 'Précédent', hint: 'Revient en arrière', folds: 2, run: back },
+      { key: 'up', label: 'Dossier parent', hint: 'Remonte d’un niveau', run: vi.fn() },
+    ],
+    end: [
+      { key: 'trash', label: 'Corbeille', hint: 'Montre la corbeille', folds: 2, run: vi.fn() },
+    ],
+  }
+  const header = (props = {}) =>
+    renderBar([], {
+      layout: 'header',
+      sorts: [
+        { value: 'name', label: 'Nom' },
+        { value: 'size', label: 'Taille' },
+      ],
+      ...tools,
+      ...props,
+    })
+  const before = (one: Element, other: Element) =>
+    (one.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+
+  afterEach(() => {
+    // `as`: the own property this suite set over the prototype's getter, nothing else.
+    delete (HTMLElement.prototype as { scrollWidth?: number }).scrollWidth
+  })
+
+  it('draws the caller’s tools before the search, its end tools and the views after it', () => {
+    header()
+
+    const search = screen.getByRole('searchbox')
+    expect(before(screen.getByRole('button', { name: 'Ajouter' }), search)).toBe(true)
+    expect(before(screen.getByRole('button', { name: 'Dossier parent' }), search)).toBe(true)
+    expect(before(search, screen.getByRole('button', { name: 'Corbeille' }))).toBe(true)
+    expect(before(search, screen.getByRole('button', { name: 'Liste' }))).toBe(true)
+  })
+
+  /** One width in every panel of the band: a comfortable field, shrinking when it must. */
+  it('keeps the search at the band’s width, never stretched over the row', () => {
+    header({ growSearch: true })
+
+    const field = screen.getByRole('searchbox').closest('label')
+    expect(field?.className).toContain(HEADER_SEARCH)
+    expect(field).not.toHaveClass('flex-1')
+  })
+
+  /** An option that means nothing here is hidden, not greyed (rule 9): a list has no thumbnails. */
+  it('hides the thumbnails’ size in a list', () => {
+    header({ state: { ...DEFAULT_COLLECTION_STATE, view: 'list' } })
+
+    expect(screen.queryByRole('button', { name: 'Réduire les vignettes' })).toBeNull()
+  })
+
+  it('shows it with the thumbnails', () => {
+    header({ state: { ...DEFAULT_COLLECTION_STATE, view: 'grid' } })
+
+    expect(screen.getByRole('button', { name: 'Réduire les vignettes' })).toBeInTheDocument()
+  })
+
+  it('folds what does not fit into « ⋯ », keeping what never leaves', async () => {
+    Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, value: 9999 })
+    header()
+
+    expect(screen.queryByRole('button', { name: 'Précédent' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Liste' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Dossier parent' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Plus d’outils' }))
+    expect(screen.getByRole('menuitemradio', { name: /Taille/ })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('menuitem', { name: /Précédent/ }))
+    expect(back).toHaveBeenCalledOnce()
   })
 })

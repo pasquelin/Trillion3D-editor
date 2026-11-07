@@ -11,6 +11,7 @@
     "linkAxesHint": "한 축을 움직이면 잠글 때의 비율대로 나머지 축도 함께 움직입니다",
     "sectionFoldHint": "이 속성 그룹을 접습니다",
     "sectionUnfoldHint": "이 속성 그룹을 펼칩니다",
+    "sectionOff": "스위치가 꺼져 있습니다. 제목 행에서 켜면 설정이 보입니다.",
     "reset": "기본값으로 되돌리기",
     "resetHint": "이 속성을 아무것도 바꾸지 않았을 때의 상태로 되돌립니다",
     "transform": "트랜스폼",

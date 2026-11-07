@@ -1,7 +1,14 @@
-import { readStoredJson, writeStored } from '@/helpers/storage'
+import { readStored, readStoredJson, writeStored } from '@/helpers/storage'
 import { projectFs, useProjectStore } from '@/stores/project'
 import { dropTab } from './Document/closeTab'
-import { documentIdParts, openDocument, openDocumentIds } from './documents'
+import {
+  documentId,
+  documentIdParts,
+  openDocumentBehind,
+  openDocumentIds,
+  showDocumentTab,
+  useFrontDocument,
+} from './documents'
 
 /**
  * The documents open beside the level, kept per project so a reload opens them again, in the
@@ -10,6 +17,7 @@ import { documentIdParts, openDocument, openDocumentIds } from './documents'
  */
 
 const keyOf = (projectId: string) => `trillion3d.openDocuments.${projectId}`
+const frontKeyOf = (projectId: string) => `${keyOf(projectId)}.front`
 
 /** The tabs beside the level, which is the one tab a project change keeps: it follows the level. */
 const fileTabs = () => openDocumentIds().filter(id => documentIdParts(id)?.kind !== 'level')
@@ -22,8 +30,9 @@ const fileTabs = () => openDocumentIds().filter(id => documentIdParts(id)?.kind 
 let visit: { projectId: string; back: boolean } | null = null
 
 function keep(projectId: string): void {
-  if (visit?.projectId === projectId && visit.back)
-    writeStored(keyOf(projectId), JSON.stringify(fileTabs()))
+  if (visit?.projectId !== projectId || !visit.back) return
+  writeStored(keyOf(projectId), JSON.stringify(fileTabs()))
+  writeStored(frontKeyOf(projectId), useFrontDocument.getState().id)
 }
 
 function remember(): void {
@@ -62,6 +71,9 @@ export async function reopenDocuments(projectId: string): Promise<void> {
   visit = current
   const stored = readStoredJson(keyOf(projectId))
   const here = () => useProjectStore.getState().project?.id === projectId
+  // What may stand in front without anyone having chosen it: what stood there, the scene's own tab
+  // coming up beside this, the first tab laid in a centre that had none. Anything else is a choice.
+  const nobodyChose = new Set([useFrontDocument.getState().id, 'level'])
   for (const id of Array.isArray(stored) ? stored : []) {
     // Left meanwhile: what remains to reopen waits in its memory for the next visit.
     if (!here()) return
@@ -70,7 +82,12 @@ export async function reopenDocuments(projectId: string): Promise<void> {
     const entry = await projectFs()
       .stat(parts.path)
       .catch(() => null)
-    if (entry?.kind === 'file' && here()) openDocument(parts.kind, parts.path)
+    if (entry?.kind !== 'file' || !here()) continue
+    openDocumentBehind(parts.kind, parts.path)
+    nobodyChose.add(documentId(parts.kind, parts.path))
   }
-  if (here()) current.back = true
+  if (!here()) return
+  current.back = true
+  const front = readStored(frontKeyOf(projectId))
+  if (front && nobodyChose.has(useFrontDocument.getState().id)) showDocumentTab(front)
 }

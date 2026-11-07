@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { createElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { resetTo } from '@/helpers/resetTo'
-import { HINT_LEFT } from '@/helpers/tooltip'
 import { ColorField } from '@/components/ColorField'
 import { NumberField } from '@/components/NumberField'
 import { SliderField } from '@/components/SliderField'
@@ -10,6 +9,7 @@ import { TextField } from '@/components/TextField'
 import { SelectField } from '@/components/SelectField'
 import { ToggleField } from '@/components/ToggleField'
 import { VectorField } from '@/components/VectorField'
+import { tipOf } from '@/components/fieldDisabled'
 import { isVector3, type FieldValue, type PropertyField } from '@shared/domain/propertySpec'
 import { EDIT_GESTURE } from '@/core/gesture'
 
@@ -183,8 +183,7 @@ export function PropertyControl(props: PropertyControlProps) {
       ? undefined
       : props.onClear
     : resetTo(value, fallback, onChange)
-  const said = [blocked, hint].filter(Boolean).join(' ')
-  const tip = said ? HINT_LEFT(said) : undefined
+  const tip = tipOf(hint, blocked)
   const context = { ...props, scId, onReset, tip, disabled: blocked !== undefined, t }
   if (typeof value === 'boolean') return createElement(booleanControl, context)
   if (typeof value === 'number') return createElement(numericControl, context)

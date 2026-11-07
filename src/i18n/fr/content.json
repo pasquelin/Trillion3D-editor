@@ -1,8 +1,11 @@
 {
   "intents": {
-    "skyboxSource": "Utiliser comme ciel",
-    "skyboxSourceHint": "Ouvre le document de skybox et pose ce fichier comme source du panorama",
-    "skyboxSourceNone": "Aucun ciel n’est ouvert : ouvrez-en un, ou créez-le avec « Ouvrir comme ciel » juste en dessous",
+    "backdrop": "Mettre derrière la scène",
+    "backdropHint": "Accroche ce fichier derrière la scène ouverte, comme la ligne Ciel de Détails › Arrière-plan, en un seul pas d’annulation. Sous Ciel physique, il passe derrière les nuages et le brouillard ; sinon, il devient le fond à lui seul",
+    "backdropModel": "Seul un .gltf rangé dans {{folder}} est un ciel ; ailleurs, c’est un modèle, qui ne va pas derrière la scène",
+    "skyboxSource": "Mettre dans le ciel ouvert",
+    "skyboxSourceHint": "Pose ce fichier comme panorama de « {{sky}} », le ciel ouvert en édition. La scène n’en change que si ce ciel est derrière elle",
+    "skyboxSourceNone": "Aucun ciel n’est ouvert en édition : ouvrez-en un, ou créez-le avec « Ouvrir comme ciel ». Pour le fond de la scène, c’est « Mettre derrière la scène »",
     "materialChannel": "Utiliser comme couleur de base",
     "materialChannelHint": "Pose cette image comme couleur de base de la matière propre au maillage choisi dans la scène, en un seul pas d’annulation",
     "materialChannelNothing": "Aucun maillage n’est sélectionné : choisissez-en un dans la scène, sa matière recevra cette image",
@@ -19,6 +22,19 @@
     "showTrashHint": "Afficher la corbeille, où les fichiers supprimés attendent qu’on la vide",
     "inFolder": "Dans {{folder}}",
     "modifiedOn": "modifié le {{date}}",
+    "rootHint": "La racine du projet, où sont rangés ses dossiers ; un clic montre ce qu’elle contient",
+    "columns": {
+      "name": "Nom",
+      "nameHint": "Range la liste par nom, de A à Z ; un autre clic l’inverse. Les dossiers restent en tête",
+      "folder": "Dossier",
+      "folderHint": "Où chaque fichier trouvé est rangé ; Afficher dans le dossier, dans son menu, vous y mène",
+      "type": "Type",
+      "typeHint": "Range la liste par sorte de fichier : image, scène, son… ; un autre clic l’inverse",
+      "size": "Taille",
+      "sizeHint": "Range la liste par poids sur le disque, le plus lourd en tête ; un autre clic l’inverse",
+      "modified": "Modifié",
+      "modifiedHint": "Range la liste par date de modification, la plus récente en tête ; un autre clic l’inverse. Ce qui a changé aujourd’hui se lit à l’heure"
+    },
     "kinds": {
       "level": "Scène",
       "script": "Script",
@@ -139,7 +155,8 @@
       "new": "Nouvelle collection",
       "newHint": "Crée une collection : des fichiers pris dans n’importe quels dossiers, à retrouver d’un clic",
       "newName": "Nouvelle collection",
-      "none": "Aucune collection. Créez-en une avec +, puis glissez-y des fichiers.",
+      "groupHint": "Des fichiers de n’importe quels dossiers, réunis sous un nom. Un clic replie ou déplie la liste ; le + en crée une",
+      "noneHint": "Aucune collection pour l’instant. Le + de cette ligne en crée une ; glissez-y ensuite des fichiers, qui restent dans leur dossier",
       "empty": "Cette collection est vide. Glissez-y des fichiers, ou ajoutez-les par leur menu.",
       "rowHint_one": "{{count, number}} fichier ; un clic le montre, où qu’il soit rangé",
       "rowHint_many": "{{count, number}} fichiers ; un clic les montre, où qu’ils soient rangés",
@@ -168,10 +185,12 @@
     },
     "favorites": {
       "title": "Favoris",
+      "groupHint": "Des dossiers à retrouver d’un clic. Un clic replie ou déplie la liste",
+      "noneHint": "Aucun favori pour l’instant. Clic droit sur un dossier, puis « Ajouter aux favoris » : il apparaît ici, à un clic",
       "add": "Ajouter aux favoris",
-      "addHint": "Ajoute ce dossier à la section Favoris, pour y revenir d’un clic",
+      "addHint": "Ajoute ce dossier sous la ligne Favoris, pour y revenir d’un clic",
       "remove": "Retirer des favoris",
-      "removeHint": "Retire ce dossier de la section Favoris ; le dossier lui-même ne bouge pas",
+      "removeHint": "Retire ce dossier des Favoris ; le dossier lui-même ne bouge pas",
       "rowHint": "{{path}} ; un clic montre ce qu’il contient",
       "action": "Marquer un dossier comme favori"
     },
@@ -195,13 +214,11 @@
       "writing": "Écriture…",
       "cancel": "Ne pas importer ce fichier"
     },
-    "sortHint": "Range les fichiers par nom ; les dossiers restent en tête",
+    "sortHint": "Range les fichiers par nom, sorte, taille ou date de modification ; les dossiers restent en tête",
     "gridViewHint": "Montre les fichiers en vignettes, avec l’aperçu des images",
     "listViewHint": "Montre les fichiers en liste, un par ligne",
     "smallerHint": "Des vignettes plus petites, pour voir plus de fichiers à la fois",
     "largerHint": "Des vignettes plus grandes, pour mieux voir les images",
-    "more": "Affichage",
-    "moreHint": "Le tri, la taille des vignettes et la corbeille, quand la barre manque de place",
     "items_one": "{{count, number}} élément",
     "items_many": "{{count, number}} éléments",
     "items_other": "{{count, number}} éléments",
@@ -267,12 +284,16 @@
     "libraryRefusedHint": "Redemande la bibliothèque distante",
     "noneRemote": "Rien dans cette bibliothèque distante. Générez quelque chose pour commencer.",
     "type": "Type",
+    "typeHint": "Ne montre que les assets d’un type : images, vidéos, sons, modèles 3D ou ciels",
     "details": "Détail de la ligne",
     "sourceName": {
       "mine": "Ma bibliothèque"
     },
     "fetchHint": "Double-cliquer pour la récupérer dans le projet et l’ouvrir",
     "heldHint": "Déjà dans ce projet : double-cliquer pour l’ouvrir",
+    "nothingYet": "Rien à montrer dans les pages lues jusqu’ici, mais il en reste à lire.",
+    "readOn": "Lire la suite",
+    "readOnHint": "Demande les pages suivantes à la bibliothèque",
     "heldIn": "Déjà dans le projet, dans {{folder}}",
     "sourceHint": {
       "mine": "Ce que votre compte a déjà généré ou envoyé. Un clic le montre ici, un double-clic sur un asset le télécharge dans le projet."

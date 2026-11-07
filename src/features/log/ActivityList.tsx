@@ -1,6 +1,6 @@
 import { mdiHistory, mdiOpenInNew } from '@mdi/js'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { useMemo, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/EmptyState'
 import { ToolButton } from '@/components/ToolButton'
@@ -78,8 +78,12 @@ export function ActivityList({ whole }: { whole?: boolean }) {
     [entries, levels, topics, query],
   )
 
+  // A height belongs to its line: new lines come on top, and a row already drawn is not measured
+  // again for moving down. Filed by position, it would draw over the next one.
+  const keyOfRow = useCallback((index: number) => visible[index]?.id ?? index, [visible])
   const virtualizer = useVirtualizer({
     count: visible.length,
+    getItemKey: keyOfRow,
     getScrollElement: () => scroll.current,
     estimateSize: () => rowHeight,
     measureElement: element => element.getBoundingClientRect().height,

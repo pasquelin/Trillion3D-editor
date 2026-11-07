@@ -44,7 +44,6 @@
       "jumpSpeed": "Tốc độ nhảy (m/s)",
       "jumps": "Số lần nhảy",
       "killZ": "Ngưỡng rơi (m)",
-      "partOn": "Hoạt động",
       "skyParts": {
         "atmosphere": "Khí quyển",
         "sun": "Mặt trời",
@@ -53,7 +52,7 @@
         "clouds": "Mây"
       },
       "skyPartNeeds": {
-        "clouds": "Mây cần khí quyển: hãy bật nó trước, trong mục Khí quyển"
+        "clouds": "Mây cần khí quyển: hãy bật nó trước, trong mục Khí quyển."
       },
       "skyPartHints": {
         "atmosphere": "Không khí của hành tinh: màu bầu trời, bình minh và hoàng hôn, làn sương nhuộm xanh phía xa. Mây cần nó. Khi tắt, nó không còn được vẽ và các cài đặt của nó bị quên đi",

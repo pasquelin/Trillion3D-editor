@@ -1,8 +1,11 @@
 {
   "intents": {
-    "skyboxSource": "Gunakan sebagai langit",
-    "skyboxSourceHint": "Membuka dokumen skybox dan menetapkan file ini sebagai sumber panorama",
-    "skyboxSourceNone": "Tidak ada langit yang terbuka: buka salah satunya, atau buat dengan “Buka sebagai langit” tepat di bawah",
+    "backdrop": "Letakkan di belakang adegan",
+    "backdropHint": "Menempelkan file ini di belakang adegan yang terbuka, seperti baris Langit pada Detail › Latar belakang, dalam satu langkah urung. Pada Langit fisik, file ini berada di belakang awan dan kabut; selain itu, file ini langsung menjadi latar belakang",
+    "backdropModel": "Hanya .gltf yang disimpan di {{folder}} yang menjadi langit; di tempat lain, itu model, yang tidak berada di belakang adegan",
+    "skyboxSource": "Gunakan di langit terbuka",
+    "skyboxSourceHint": "Menetapkan file ini sebagai panorama “{{sky}}”, langit yang terbuka untuk disunting. Adegan hanya berubah jika langit itu berada di belakangnya",
+    "skyboxSourceNone": "Tidak ada langit yang terbuka: buka salah satunya, atau buat dengan “Buka sebagai langit”. Untuk latar belakang adegan, pilih “Letakkan di belakang adegan”",
     "materialChannel": "Gunakan sebagai warna dasar",
     "materialChannelHint": "Menetapkan gambar ini sebagai warna dasar material milik mesh yang dipilih di adegan, dalam satu langkah urung",
     "materialChannelNothing": "Tidak ada mesh yang dipilih: pilih salah satunya di adegan, materialnya akan menerima gambar ini",
@@ -19,6 +22,19 @@
     "showTrashHint": "Tampilkan tong sampah, tempat file yang dihapus menunggu hingga dikosongkan",
     "inFolder": "Di {{folder}}",
     "modifiedOn": "diubah {{date}}",
+    "rootHint": "Akar proyek, tempat folder-foldernya disimpan; satu klik menampilkan isinya",
+    "columns": {
+      "name": "Nama",
+      "nameHint": "Mengurutkan daftar menurut nama, A ke Z; klik lagi untuk membalik. Folder tetap di atas",
+      "folder": "Folder",
+      "folderHint": "Tempat setiap file yang ditemukan disimpan; Tampilkan di folder, di menunya, membawa Anda ke sana",
+      "type": "Jenis",
+      "typeHint": "Mengurutkan daftar menurut jenis file: gambar, adegan, suara…; klik lagi untuk membalik",
+      "size": "Ukuran",
+      "sizeHint": "Mengurutkan daftar menurut bobot di disk, yang paling berat di atas; klik lagi untuk membalik",
+      "modified": "Diubah",
+      "modifiedHint": "Mengurutkan daftar menurut tanggal diubah, yang terbaru di atas; klik lagi untuk membalik. Yang berubah hari ini terbaca sebagai jam"
+    },
     "kinds": {
       "level": "Adegan",
       "script": "Skrip",
@@ -139,7 +155,8 @@
       "new": "Koleksi baru",
       "newHint": "Membuat koleksi: file yang diambil dari folder mana pun, untuk ditemukan kembali dengan sekali klik",
       "newName": "Koleksi baru",
-      "none": "Belum ada koleksi. Buat satu dengan +, lalu seret file ke dalamnya.",
+      "groupHint": "File dari folder mana pun, dikumpulkan di bawah satu nama. Satu klik melipat atau membuka daftar; tanda + membuat koleksi baru",
+      "noneHint": "Belum ada koleksi. + pada baris ini membuat satu; lalu seret file ke sana, file tetap berada di foldernya",
       "empty": "Koleksi ini kosong. Seret file ke dalamnya, atau tambahkan lewat menunya.",
       "rowHint_one": "{{count, number}} file; satu klik menampilkannya, di mana pun disimpan",
       "rowHint_many": "{{count, number}} file; satu klik menampilkannya, di mana pun disimpan",
@@ -168,8 +185,10 @@
     },
     "favorites": {
       "title": "Favorit",
+      "groupHint": "Folder untuk kembali ke sana dengan satu klik. Satu klik melipat atau membuka daftar",
+      "noneHint": "Belum ada favorit. Klik kanan folder, lalu “Tambahkan ke favorit”: folder itu muncul di sini, satu klik saja",
       "add": "Tambahkan ke favorit",
-      "addHint": "Menambahkan folder ini ke bagian Favorit, untuk kembali ke sana dengan sekali klik",
+      "addHint": "Menambahkan folder ini di bawah baris Favorit, untuk kembali ke sana dengan sekali klik",
       "remove": "Hapus dari favorit",
       "removeHint": "Mengeluarkan folder ini dari bagian Favorit; folder itu sendiri tidak berpindah",
       "rowHint": "{{path}}; satu klik menampilkan isinya",
@@ -195,13 +214,11 @@
       "writing": "Menulis…",
       "cancel": "Jangan impor file ini"
     },
-    "sortHint": "Mengurutkan file menurut nama; folder tetap di atas",
+    "sortHint": "Mengurutkan file menurut nama, jenis, ukuran, atau tanggal diubah; folder tetap di atas",
     "gridViewHint": "Menampilkan file sebagai thumbnail, dengan pratinjau gambar",
     "listViewHint": "Menampilkan file dalam daftar, satu per baris",
     "smallerHint": "Thumbnail lebih kecil, untuk melihat lebih banyak file sekaligus",
     "largerHint": "Thumbnail lebih besar, untuk melihat gambar lebih jelas",
-    "more": "Tampilan",
-    "moreHint": "Pengurutan, ukuran thumbnail, dan tong sampah, saat bilah kehabisan ruang",
     "items_one": "{{count, number}} elemen",
     "items_many": "{{count, number}} elemen",
     "items_other": "{{count, number}} elemen",
@@ -267,12 +284,16 @@
     "libraryRefusedHint": "Meminta ulang pustaka jarak jauh",
     "noneRemote": "Tidak ada apa pun di pustaka jarak jauh ini. Buat sesuatu untuk memulai.",
     "type": "Jenis",
+    "typeHint": "Hanya menampilkan aset dari satu jenis: gambar, video, suara, model 3D, atau langit",
     "details": "Detail baris",
     "sourceName": {
       "mine": "Pustaka saya"
     },
     "fetchHint": "Klik dua kali untuk mengambilnya ke dalam proyek dan membukanya",
     "heldHint": "Sudah ada di proyek ini: klik dua kali untuk membukanya",
+    "nothingYet": "Tidak ada yang bisa ditampilkan di halaman yang sudah dibaca, tetapi masih ada yang belum dibaca.",
+    "readOn": "Baca selanjutnya",
+    "readOnHint": "Meminta halaman berikutnya dari pustaka",
     "heldIn": "Sudah ada di proyek, di {{folder}}",
     "sourceHint": {
       "mine": "Apa yang sudah dihasilkan atau diunggah akun Anda. Satu klik menampilkannya di sini, klik ganda pada aset mengunduhnya ke proyek."

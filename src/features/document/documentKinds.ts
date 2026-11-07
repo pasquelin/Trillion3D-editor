@@ -243,6 +243,8 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
   // A viewer holds nothing of its own: its tab alone follows its file.
   // A film has no document of its own: the picture's tab shows it in a player (`ImageDocument`).
   image: { opens: ['texture', 'video'] },
+  // Nothing to save: a model is seen on its tab, and its file is not edited there.
+  model: { opens: ['model'] },
   gui: {
     opens: ['gui'],
     creates: 'gui',

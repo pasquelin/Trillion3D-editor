@@ -17,7 +17,17 @@
       "foliageType": "Blattwerktyp",
       "particleSystem": "Partikelsystem",
       "dataTable": "Datentabelle",
-      "skybox": "Himmel"
+      "skybox": "Himmel",
+      "model": "3D-Modell"
+    },
+    "model": {
+      "compiling": "Modell wird kompiliert…",
+      "notCompiled": "Dieses Modell konnte nicht kompiliert werden: Das Ausgabeprotokoll nennt den Grund.",
+      "waiting": "Modell wird geladen…",
+      "failed": "Dieses Modell konnte nicht geladen werden.",
+      "label": "Modellvorschau",
+      "tools": "Modellwerkzeuge",
+      "frameHint": "Bringt das ganze Modell wieder in die Ansicht"
     },
     "new": "Neues Dokument",
     "newKinds": "Dokumenttypen",

@@ -39,14 +39,14 @@ beforeEach(() => {
 
 describe('what the « + » makes', () => {
   it('is what the open folder’s role makes, between New folder and Import', () => {
-    expect(keys('Effects')).toEqual(['newFolder', 'new-particleSystem', 'import', 'newCollection'])
+    expect(keys('Effects')).toEqual(['newFolder', 'new-particleSystem', 'import'])
     expect(madeIn('Skyboxes')).toEqual(['skybox'])
   })
 
   it.each(['Images', 'Audio', 'Video', 'Terrain'])(
     'in %s, nothing to make: only Import',
     folder => {
-      expect(keys(folder)).toEqual(['newFolder', 'import', 'newCollection'])
+      expect(keys(folder)).toEqual(['newFolder', 'import'])
     },
   )
 
@@ -66,7 +66,7 @@ describe('what the « + » makes', () => {
 
   it('follows the role of the folder that holds a subfolder', () => {
     expect(madeIn('Effects/Fire/Sparks')).toEqual(['particleSystem'])
-    expect(keys('Images/Icons')).toEqual(['newFolder', 'import', 'newCollection'])
+    expect(keys('Images/Icons')).toEqual(['newFolder', 'import'])
   })
 
   // The marker is what binds a role: its name on disk says nothing.
@@ -100,6 +100,12 @@ describe('what the « + » makes', () => {
       expect(JSON.stringify(row?.tip)).not.toContain(`"${row?.label ?? ''}"`)
       expect(row?.tip).toBeTruthy()
     }
+  })
+
+  // One entry point: the « + » of the Collections row, and its menu, make a collection.
+  it('makes files and folders only, never a collection', () => {
+    for (const folder of ['', 'Effects', 'Images'])
+      expect(keys(folder), folder).not.toContain('newCollection')
   })
 
   it('greys what would be made in the trash', () => {

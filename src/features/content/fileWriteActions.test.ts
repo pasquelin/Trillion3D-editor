@@ -152,15 +152,15 @@ describe('an open document whose file moves', () => {
   })
 
   /** ADS keeps the tab of a document whose file went: a save writes it back where it was. */
-  it('stays open, with what it holds, when its file goes to the trash', async () => {
+  it('closes with its file when it goes to the trash, what it held going too', async () => {
     project()
     centre([GRAPH])
     await editGraph(GRAPH)
 
     expect((await runAction('files.delete', { paths: [GRAPH] }, 'ui')).ok).toBe(true)
 
-    expect(openDocumentIds()).toEqual([documentId('animationGraph', GRAPH)])
-    expect(animationGraphDocuments.held(GRAPH).value.id).toBe('edited')
+    expect(openDocumentIds()).toEqual([])
+    expect(animationGraphDocuments.entryOf(GRAPH)).toBeNull()
   })
 })
 

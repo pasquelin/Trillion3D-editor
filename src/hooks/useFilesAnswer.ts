@@ -12,6 +12,11 @@ type FilesAnswerOptions<T> = {
   deps?: DependencyList
   /** Only the changes it keeps read again (`useFilesSettled`). */
   touches?: (change: FileChange) => boolean
+  /**
+   * Whether an answer read again says what the held one does: then the held one is kept, and
+   * nothing that reads it redraws.
+   */
+  same?: (held: T, next: T) => boolean
 }
 
 /**
@@ -20,7 +25,7 @@ type FilesAnswerOptions<T> = {
  */
 export function useFilesAnswer<T>(
   read: (fs: FileSystem) => Promise<T>,
-  { none, failed, deps = [], touches }: FilesAnswerOptions<T>,
+  { none, failed, deps = [], touches, same = Object.is }: FilesAnswerOptions<T>,
 ): T {
   const fs = useProjectStore(state => state.fs)
   const [held, setHeld] = useState<{ fs: FileSystem; answer: T } | null>(null)
@@ -28,7 +33,10 @@ export function useFilesAnswer<T>(
     async (from, alive) => {
       try {
         const answer = await read(from)
-        if (alive()) setHeld({ fs: from, answer })
+        if (alive())
+          setHeld(held =>
+            held?.fs === from && same(held.answer, answer) ? held : { fs: from, answer },
+          )
       } catch (error) {
         failed(error)
       }

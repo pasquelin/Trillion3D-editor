@@ -16,16 +16,14 @@ export type SkyCube = { size: number; texels: Float32Array }
 /** Texels across a still picture's cube: enough for a chrome sphere to read the sky in it. */
 export const PICTURE_CUBE_SIZE = 256
 
-/** The engine's cube, frame by frame: its third axis is the scene's up (`cubeToScene`, engine). */
-const cubeToScene = (x: number, y: number, z: number): [number, number, number] => [x, z, -y]
-
 /** The tables are the same for every sky of a size, and the costly part of a cube. */
 const tablesBySize = new Map<number, Float32Array[]>()
 
 function tablesOf(size: number): Float32Array[] {
   let tables = tablesBySize.get(size)
   if (!tables) {
-    tables = faceTables(size, cubeToScene)
+    // The engine reads the cube in the scene's own axes, +y up: no turn between the two.
+    tables = faceTables(size)
     tablesBySize.set(size, tables)
   }
   return tables

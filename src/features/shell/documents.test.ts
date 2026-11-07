@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import { createDockview, type DockviewApi } from 'dockview-react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { startPlay, stopPlay } from '@/features/play/play'
 import { emptyLevel } from '@/model/factory'
+import { act, renderHook } from '@/testing/library-fixtures'
 import { closeLevel, openLevel } from '@/stores/level'
 import { documentId, openDocument, setDocumentsApi, useFrontDocument } from './documents'
+import { followDocuments, panelsStore, usePanelState } from './panels'
 
 // Dockview watches its host's size; jsdom has no observer, and nothing here is measured.
 globalThis.ResizeObserver ??= class {
@@ -36,36 +38,184 @@ afterEach(() => {
   closeLevel()
 })
 
-describe('a press on a tab', () => {
-  /** A tab under the pointer, as Dockview draws it: the press starts there and bubbles up. */
-  function pressTab(): void {
+describe('a tab of the centre', () => {
+  /** A tab under the pointer, as Dockview draws it, holding the document's own. */
+  function tabHolding(id: string | null): HTMLElement {
     const tab = document.createElement('div')
     tab.className = 'dv-tab'
+    if (id) {
+      const held = document.createElement('span')
+      held.dataset.documentTab = id
+      tab.append(held)
+    }
     document.body.append(tab)
-    tab.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }))
-    tab.remove()
+    return tab
+  }
+  function press(tab: HTMLElement, init: MouseEventInit = {}): boolean {
+    const event = new MouseEvent('pointerdown', {
+      bubbles: true,
+      cancelable: true,
+      button: 0,
+      ...init,
+    })
+    tab.dispatchEvent(event)
+    return event.defaultPrevented
   }
   const front = () => useFrontDocument.getState().id
 
-  it.each(['pointerup', 'dragend', 'drop'])(
-    'keeps the panels as they are until %s: the tab must not move from under the pointer',
-    release => {
-      const dock = centre()
-      expect(front()).toBe(documentId('material', MATERIAL))
+  afterEach(() => {
+    document.body.replaceChildren()
+  })
 
-      pressTab()
-      dock.getPanel('level')?.api.setActive()
+  it('changes nothing on the press, Dockview reading it as cancelled', () => {
+    const dock = centre()
+
+    expect(press(tabHolding('level'))).toBe(true)
+
+    expect(dock.activePanel?.id).toBe(documentId('material', MATERIAL))
+    expect(front()).toBe(documentId('material', MATERIAL))
+  })
+
+  it('leaves the browser a plain press, which is what starts a drag', () => {
+    centre()
+    const event = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 })
+
+    expect(tabHolding('level').dispatchEvent(event)).toBe(true)
+  })
+
+  it('comes forward at the end of its click', () => {
+    const dock = centre()
+    const tab = tabHolding('level')
+    press(tab)
+
+    tab.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+
+    expect(dock.activePanel?.id).toBe('level')
+    expect(front()).toBe('level')
+  })
+
+  it('stays behind when its cross stopped the click', () => {
+    const dock = centre()
+    const tab = tabHolding('level')
+    tab.addEventListener('click', event => event.stopPropagation())
+
+    tab.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+
+    expect(dock.activePanel?.id).toBe(documentId('material', MATERIAL))
+  })
+
+  it.each([
+    ['the right button', { button: 2 }],
+    ['shift, which floats the tab', { shiftKey: true }],
+  ])('leaves Dockview a press with %s', (_, init) => {
+    centre()
+
+    expect(press(tabHolding('level'), init)).toBe(false)
+  })
+
+  it('leaves Dockview the tabs that hold no document', () => {
+    centre()
+
+    expect(press(tabHolding(null))).toBe(false)
+  })
+
+  describe('and the arrangement around it', () => {
+    const view = () => panelsStore.getState().view
+    let stop = () => {}
+
+    beforeEach(() => {
+      vi.useFakeTimers()
+    })
+
+    afterEach(() => {
+      stop()
+      vi.useRealTimers()
+    })
+
+    it('waits for a second click: moved at once, it would land beside the tab', () => {
+      const dock = centre()
+      stop = followDocuments()
+      const material = view()
+
+      tabHolding('level').dispatchEvent(new MouseEvent('click', { bubbles: true }))
 
       expect(dock.activePanel?.id).toBe('level')
-      expect(front()).toBe(documentId('material', MATERIAL))
+      expect(view()).toBe(material)
 
-      window.dispatchEvent(new Event(release))
+      vi.advanceTimersByTime(300)
 
-      expect(front()).toBe('level')
-    },
-  )
+      expect(view()).not.toBe(material)
+    })
 
-  it('tells at once what no press on a tab brought forward', () => {
+    it('keeps the panels offered with it: moved apart, the tab would move at the click', () => {
+      centre()
+      const { result, unmount } = renderHook(() => usePanelState())
+      expect(result.current.documentKind).toBe('material')
+
+      act(() => {
+        tabHolding('level').dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      })
+      expect(result.current.documentKind).toBe('material')
+
+      act(() => {
+        vi.advanceTimersByTime(300)
+      })
+      expect(result.current.documentKind).toBe('level')
+      unmount()
+    })
+
+    it('follows at once a tab brought forward by other means', () => {
+      const dock = centre()
+      stop = followDocuments()
+      const material = view()
+
+      dock.getPanel('level')?.api.setActive()
+
+      expect(view()).not.toBe(material)
+    })
+  })
+
+  describe('on Dockview’s own tabs', () => {
+    /** Presses the level's tab on a centre in the page, where the window hears it too. */
+    async function pressLevelTab(holdsDocument: boolean): Promise<DockviewApi> {
+      const host = document.createElement('div')
+      document.body.append(host)
+      const dock = createDockview(host, {
+        createComponent: () => ({ element: document.createElement('div'), init: () => undefined }),
+      })
+      setDocumentsApi(dock)
+      openDocument('level', SCENE)
+      openDocument('material', MATERIAL)
+      const tab = host.querySelector('.dv-tab')
+      if (holdsDocument) {
+        const held = document.createElement('span')
+        held.dataset.documentTab = 'level'
+        tab?.append(held)
+      }
+      tab?.dispatchEvent(
+        new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 }),
+      )
+      // Dockview brings a tab forward a frame after the press when it can be dragged.
+      for (let frame = 0; frame < 2; frame += 1) {
+        await new Promise(resolve => requestAnimationFrame(resolve))
+      }
+      return dock
+    }
+
+    it('keeps a document’s tab behind on the press', async () => {
+      const dock = await pressLevelTab(true)
+
+      expect(dock.activePanel?.id).toBe(documentId('material', MATERIAL))
+    })
+
+    it('still answers any other tab on the press, as Dockview does', async () => {
+      const dock = await pressLevelTab(false)
+
+      expect(dock.activePanel?.id).toBe('level')
+    })
+  })
+
+  it('tells at once what brings a tab forward by other means', () => {
     const dock = centre()
 
     dock.getPanel('level')?.api.setActive()

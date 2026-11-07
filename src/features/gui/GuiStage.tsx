@@ -1,3 +1,5 @@
+import { TRANSPARENCY_CHECKER } from '@/components/styles'
+import { cn } from '@/helpers/cn'
 import { useEffect, useMemo, useReducer, useRef, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { UiBoxes, UiElement } from '@shared/domain/ui'
@@ -248,7 +250,7 @@ export function GuiStage({ documentId }: { documentId: string }) {
       data-sc="section:gui.stage"
       role="presentation"
       aria-label={t('gui.stage')}
-      className="bg-chassis relative min-h-0 flex-1 overflow-hidden"
+      className="bg-panel relative min-h-0 flex-1 overflow-hidden"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -259,10 +261,12 @@ export function GuiStage({ documentId }: { documentId: string }) {
       <div
         ref={page}
         data-sc="section:gui.page"
-        className="bg-surface absolute origin-top-left"
+        className={cn(TRANSPARENCY_CHECKER, 'absolute origin-top-left')}
         style={{
           width: ui.design.width,
           height: ui.design.height,
+          // The squares keep their size on screen, as the page is scaled with its zoom.
+          backgroundSize: `${16 / viewport.scale}px ${16 / viewport.scale}px`,
           transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.scale})`,
         }}
       />

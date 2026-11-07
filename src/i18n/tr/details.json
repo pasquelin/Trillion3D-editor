@@ -44,7 +44,6 @@
       "jumpSpeed": "Zıplama gücü (m/s)",
       "jumps": "Havada zıplama sayısı",
       "killZ": "Düşme sınırı (m)",
-      "partOn": "Etkin",
       "skyParts": {
         "atmosphere": "Atmosfer",
         "sun": "Güneş",
@@ -53,7 +52,7 @@
         "clouds": "Bulutlar"
       },
       "skyPartNeeds": {
-        "clouds": "Bulutlar atmosfere ihtiyaç duyar: önce, Atmosfer bölümünden açın"
+        "clouds": "Bulutlar atmosfere ihtiyaç duyar: önce, Atmosfer bölümünden açın."
       },
       "skyPartHints": {
         "atmosphere": "Gezegenin havası: gökyüzünün rengi, şafak ve alacakaranlık, uzakları maviye boyayan pus. Bulutlar bunu gerektirir. Kapalıyken artık çizilmez ve ayarları unutulur",

@@ -47,8 +47,8 @@ describe('the cube of a panorama', () => {
   })
 
   /**
-   * The engine's cube is read in a frame whose third axis is up (`cubeToScene`): the light that
-   * comes from above the scene is written on its +z face, measured on screen as well.
+   * The engine reads the cube in the scene's own axes, +y up: the light that comes from above the
+   * scene is written on its +y face.
    */
   it('writes each direction of the scene on the face the engine reads it from', () => {
     const sky = panoramaCube(
@@ -64,13 +64,11 @@ describe('the cube of a panorama', () => {
       16,
     )
 
-    // Faces in the order +x, −x, +y, −y, +z, −z of the cube's own frame.
-    expect(faceMean(sky, 4)).toBeGreaterThan(0.5)
-    expect(faceMean(sky, 2)).toBeLessThan(0.01)
-    // Scene +z is the cube's −y.
-    expect(faceMean(scenePlusZ, 3)).toBeGreaterThan(0.5)
-    expect(faceMean(scenePlusZ, 4)).toBeLessThan(0.01)
-    // The first axis is shared.
+    // Faces in the order +x, −x, +y, −y, +z, −z of the scene's axes.
+    expect(faceMean(sky, 2)).toBeGreaterThan(0.5)
+    expect(faceMean(sky, 4)).toBeLessThan(0.01)
+    expect(faceMean(scenePlusZ, 4)).toBeGreaterThan(0.5)
+    expect(faceMean(scenePlusZ, 2)).toBeLessThan(0.01)
     expect(faceMean(scenePlusX, 0)).toBeGreaterThan(0.5)
   })
 

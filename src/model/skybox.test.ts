@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { NEUTRAL_ADJUSTMENTS } from '@shared/domain/adjustments'
 import { anglesFromDirection, directionFromAngles, POLE_LIMIT } from '@shared/domain/angles'
-import { createSkyboxContent, DEFAULT_SUN, type SkyboxContent } from '@shared/domain/skybox'
+import {
+  createSkyboxContent,
+  DEFAULT_SUN,
+  exportedFaces,
+  faceFileNames,
+  type SkyboxContent,
+} from '@shared/domain/skybox'
 import { STUDIO_METADATA_KEY } from '@shared/domain/studioMetadata'
 import { isRecord } from '@shared/guards'
 import {
@@ -514,17 +520,23 @@ describe('what a sky hangs', () => {
 
   // ADS's `filingTypeOf`: the folder says the role, where the extension alone says « image ».
   it('opens as its sky when a picture is filed under the skyboxes folder', () => {
-    expect(opensAsSky('Skyboxes/dusk.png', 'Skyboxes')).toBe(true)
-    expect(opensAsSky('Skyboxes/Evening/dusk.hdr', 'Skyboxes')).toBe(true)
-    expect(opensAsSky('Images/dusk.png', 'Skyboxes')).toBe(false)
-    expect(opensAsSky('Skyboxes/dusk.mp4', 'Skyboxes')).toBe(false)
-    expect(opensAsSky('Skyboxes/Dusk.gltf', 'Skyboxes')).toBe(false)
+    const none = new Set<string>()
+    expect(opensAsSky('Skyboxes/dusk.png', 'Skyboxes', none)).toBe(true)
+    expect(opensAsSky('Skyboxes/Evening/dusk.hdr', 'Skyboxes', none)).toBe(true)
+    expect(opensAsSky('Images/dusk.png', 'Skyboxes', none)).toBe(false)
+    expect(opensAsSky('Skyboxes/dusk.mp4', 'Skyboxes', none)).toBe(false)
+    expect(opensAsSky('Skyboxes/Dusk.gltf', 'Skyboxes', none)).toBe(false)
   })
 
-  // Six of them in the folder an export wrote: one sixth of a sky is no panorama to hang.
-  it('leaves an exported face a picture', () => {
-    expect(opensAsSky('Skyboxes/Dusk/Dusk_Rt.png', 'Skyboxes')).toBe(false)
-    expect(opensAsSky('Skyboxes/Dusk 2/Dusk.exr', 'Skyboxes')).toBe(true)
-    expect(opensAsSky('Skyboxes/Dusk/Dusk.hdr', 'Skyboxes')).toBe(true)
+  // Six of them in the folder an export wrote: one sixth of a sky is no panorama to hang. The rule
+  // the sky's own slot keeps (`useSkyFiles`): a lone `_Up` picture is a sky like any other.
+  it('leaves a face of an exported set a picture, and a lone one a sky', () => {
+    const set = faceFileNames('Dusk').map(face => `Skyboxes/Dusk/${face.name}.png`)
+    const faces = exportedFaces([...set, 'Skyboxes/Peak_Up.png', 'Skyboxes/Dusk/Dusk.hdr'])
+
+    expect([...faces].sort()).toEqual([...set].sort())
+    expect(opensAsSky('Skyboxes/Dusk/Dusk_Rt.png', 'Skyboxes', faces)).toBe(false)
+    expect(opensAsSky('Skyboxes/Peak_Up.png', 'Skyboxes', faces)).toBe(true)
+    expect(opensAsSky('Skyboxes/Dusk/Dusk.hdr', 'Skyboxes', faces)).toBe(true)
   })
 })

@@ -25,7 +25,8 @@ export type AutomaticPulls = {
 /**
  * Pulls a listing on its own while too little is drawn, up to a ceiling — ADS's
  * `useAutomaticPulls`. Past it the surface waits for a scroll, and the end-of-list gesture takes
- * over.
+ * over. Answers whether another pull is due: it leaves after this render is on screen, and until
+ * then the surface is still reading, not done.
  */
 export function useAutomaticPulls({
   key,
@@ -35,16 +36,20 @@ export function useAutomaticPulls({
   fetching,
   answered,
   ask,
-}: AutomaticPulls): void {
+}: AutomaticPulls): boolean {
   const pulls = useRef(0)
+  // Read when asked, not once per render: a new key empties the count in the effect just below.
+  const due = () => ask !== null && !fetching && drawn < wanted && pulls.current < max
 
   useEffect(() => {
     pulls.current = 0
   }, [key])
 
   useEffect(() => {
-    if (!ask || fetching || drawn >= wanted || pulls.current >= max) return
+    if (!due()) return
     pulls.current += 1
-    ask()
+    ask?.()
   }, [ask, drawn, wanted, max, fetching, answered])
+
+  return due()
 }

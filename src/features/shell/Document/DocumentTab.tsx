@@ -60,6 +60,8 @@ function glyphOf(documentId: string, t: TFunction): TabGlyph | null {
       return { icon, label: t('documents.kinds.audio') }
     case 'character':
       return { icon: mdiAccountCogOutline, label: t('documents.kinds.character') }
+    case 'model':
+      return { icon, label: t('documents.kinds.model') }
     case 'code':
       // Any text file opens here: a script says so, JSON and Markdown say their language.
       return {
@@ -124,7 +126,11 @@ export function DocumentTab(props: IDockviewPanelHeaderProps) {
     )
 
   return (
-    <span className="flex min-w-0 flex-1 items-center" onContextMenu={menu.open}>
+    <span
+      className="flex min-w-0 flex-1 items-center"
+      data-document-tab={props.api.id}
+      onContextMenu={menu.open}
+    >
       {glyph && (
         // A hint and no `aria-label`: the tab's own title is its accessible name, and one set
         // here would replace it (WCAG 2.5.3). The sentence is what the glyph cannot spell.

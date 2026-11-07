@@ -3,15 +3,22 @@
     "search": "Search…",
     "searchHint": "Filter the collection by name",
     "sort": "Sort",
+    "sortHint": "Changes the order the items are listed in",
     "gridView": "Icons",
     "listView": "List",
     "smaller": "Smaller thumbnails",
     "larger": "Larger thumbnails",
+    "gridViewHint": "Shows the items as thumbnails, each with its preview",
+    "listViewHint": "Shows the items as a list, one per line",
+    "smallerHint": "Smaller thumbnails, to see more of them at once",
+    "largerHint": "Larger thumbnails, to see each one better",
     "loading": "Loading…",
     "noMatch": "No result for this filter.",
     "more": "More filters",
     "fewer": "Fewer filters",
     "moreHint": "Shows the remaining filters and the display options",
-    "fewerHint": "Folds the filters away, to make room for the collection"
+    "fewerHint": "Folds the filters away, to make room for the collection",
+    "overflow": "More tools",
+    "overflowHint": "The bar’s commands that no longer fit in it"
   }
 }

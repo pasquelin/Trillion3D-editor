@@ -1,8 +1,11 @@
 {
   "intents": {
-    "skyboxSource": "Usar como céu",
-    "skyboxSourceHint": "Abre o documento de skybox e define este arquivo como fonte do panorama",
-    "skyboxSourceNone": "Nenhum céu está aberto: abra um, ou crie um com “Abrir como céu” logo abaixo",
+    "backdrop": "Colocar atrás da cena",
+    "backdropHint": "Fixa este arquivo atrás da cena aberta, como a linha Céu de Detalhes › Plano de fundo, em um único passo de desfazer. Com Céu físico, ele passa atrás das nuvens e da névoa; caso contrário, torna-se o fundo por si só",
+    "backdropModel": "Somente um .gltf guardado em {{folder}} é um céu; em outro lugar, é um modelo, que não vai atrás da cena",
+    "skyboxSource": "Colocar no céu aberto",
+    "skyboxSourceHint": "Define este arquivo como panorama de “{{sky}}”, o céu aberto em edição. A cena só muda se esse céu estiver atrás dela",
+    "skyboxSourceNone": "Nenhum céu está aberto em edição: abra um, ou crie um com “Abrir como céu”. Para o fundo da cena, use “Colocar atrás da cena”",
     "materialChannel": "Usar como cor de base",
     "materialChannelHint": "Define esta imagem como cor de base do material próprio da malha escolhida na cena, em um único passo de desfazer",
     "materialChannelNothing": "Nenhuma malha está selecionada: escolha uma na cena, e seu material receberá esta imagem",
@@ -19,6 +22,19 @@
     "showTrashHint": "Mostrar a lixeira, onde os arquivos excluídos aguardam até que ela seja esvaziada",
     "inFolder": "Em {{folder}}",
     "modifiedOn": "modificado em {{date}}",
+    "rootHint": "A raiz do projeto, onde as pastas dele ficam guardadas; um clique mostra o que ela contém",
+    "columns": {
+      "name": "Nome",
+      "nameHint": "Ordena a lista por nome, de A a Z; outro clique inverte a ordem. As pastas continuam primeiro",
+      "folder": "Pasta",
+      "folderHint": "Onde cada arquivo encontrado fica guardado; Mostrar na pasta, no menu dele, leva até lá",
+      "type": "Tipo",
+      "typeHint": "Ordena a lista por tipo de arquivo: imagem, cena, som…; outro clique inverte a ordem",
+      "size": "Tamanho",
+      "sizeHint": "Ordena a lista por tamanho no disco, o maior primeiro; outro clique inverte a ordem",
+      "modified": "Modificado",
+      "modifiedHint": "Ordena a lista por data de modificação, a mais recente primeiro; outro clique inverte a ordem. O que mudou hoje aparece com a hora"
+    },
     "kinds": {
       "level": "Cena",
       "script": "Script",
@@ -139,7 +155,8 @@
       "new": "Nova coleção",
       "newHint": "Cria uma coleção: arquivos tirados de quaisquer pastas, para encontrar de novo com um clique",
       "newName": "Nova coleção",
-      "none": "Nenhuma coleção. Crie uma com +, depois arraste arquivos para ela.",
+      "groupHint": "Arquivos de quaisquer pastas, reunidos sob um nome. Um clique recolhe ou expande a lista; o + cria uma",
+      "noneHint": "Nenhuma coleção por enquanto. O + desta linha cria uma; depois, arraste arquivos até ela, eles continuam na pasta deles",
       "empty": "Esta coleção está vazia. Arraste arquivos para ela ou adicione-os pelo menu dela.",
       "rowHint_one": "{{count, number}} arquivo; um clique o mostra, onde quer que esteja guardado",
       "rowHint_many": "{{count, number}} arquivos; um clique os mostra, onde quer que estejam guardados",
@@ -168,10 +185,12 @@
     },
     "favorites": {
       "title": "Favoritos",
+      "groupHint": "Pastas para voltar a elas com um clique. Um clique recolhe ou expande a lista",
+      "noneHint": "Nenhum favorito por enquanto. Clique com o botão direito em uma pasta e depois em “Adicionar aos favoritos”: ela aparece aqui, a um clique de distância",
       "add": "Adicionar aos favoritos",
       "addHint": "Adiciona esta pasta à seção Favoritos, para voltar a ela com um clique",
       "remove": "Remover dos favoritos",
-      "removeHint": "Remove esta pasta da seção Favoritos; a pasta em si não se move",
+      "removeHint": "Remove esta pasta dos Favoritos; a pasta em si não se move",
       "rowHint": "{{path}}; um clique mostra o que ela contém",
       "action": "Marcar uma pasta como favorita"
     },
@@ -195,13 +214,11 @@
       "writing": "Gravando…",
       "cancel": "Não importar este arquivo"
     },
-    "sortHint": "Ordena os arquivos por nome; as pastas ficam primeiro",
+    "sortHint": "Ordena os arquivos por nome, tipo, tamanho ou data de modificação; as pastas continuam primeiro",
     "gridViewHint": "Mostra os arquivos em miniaturas, com a prévia das imagens",
     "listViewHint": "Mostra os arquivos em lista, um por linha",
     "smallerHint": "Miniaturas menores, para ver mais arquivos de uma vez",
     "largerHint": "Miniaturas maiores, para ver melhor as imagens",
-    "more": "Exibir",
-    "moreHint": "A ordenação, o tamanho das miniaturas e a lixeira, quando a barra não tem espaço",
     "items_one": "{{count, number}} elemento",
     "items_many": "{{count, number}} elementos",
     "items_other": "{{count, number}} elementos",
@@ -267,12 +284,16 @@
     "libraryRefusedHint": "Pede a biblioteca remota de novo",
     "noneRemote": "Nada nesta biblioteca remota. Gere algo para começar.",
     "type": "Tipo",
+    "typeHint": "Mostra apenas os assets de um tipo: imagens, vídeos, sons, modelos 3D ou céus",
     "details": "Detalhe da linha",
     "sourceName": {
       "mine": "Minha biblioteca"
     },
     "fetchHint": "Clique duas vezes para recuperá-la no projeto e abri-la",
     "heldHint": "Já neste projeto: clique duas vezes para abri-la",
+    "nothingYet": "Nada para mostrar nas páginas lidas até agora, mas ainda restam outras para ler.",
+    "readOn": "Continuar lendo",
+    "readOnHint": "Pede à biblioteca as próximas páginas",
     "heldIn": "Já no projeto, em {{folder}}",
     "sourceHint": {
       "mine": "O que sua conta já gerou ou enviou. Um clique mostra aqui, um duplo clique em um asset o baixa para o projeto."

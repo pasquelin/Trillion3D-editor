@@ -79,7 +79,7 @@ export const CONTENT_COLLECTION_ACTIONS: ActionDef[] = [
     name: 'content.collections',
     title: 'content.collections.actions.list',
     description:
-      "Lists the project's collections (named sets of files, kept in .collections.json and followed when a file moves) with their paths and the paths that lead nowhere any more, and the favourite folders shown above the Content Browser's folder tree. Changes nothing.",
+      "Lists the project's collections (named sets of files, kept in .collections.json and followed when a file moves) with their paths and the paths that lead nowhere any more, and the favourite folders shown under the Favorites row of the Content Browser's folder list. Changes nothing.",
     input: z.object({}),
     risk: 'read',
     unavailable: noProject,
@@ -89,7 +89,7 @@ export const CONTENT_COLLECTION_ACTIONS: ActionDef[] = [
     name: 'content.createCollection',
     title: 'content.collections.actions.create',
     description:
-      'Makes a collection: a named set of project files, shown in the Content Browser under its folder tree. paths may fill it at once. Refused when the name is taken. Writes .collections.json; not undone by ⌘Z (content.deleteCollection takes it away). Returns the collection.',
+      'Makes a collection: a named set of project files, shown in the Content Browser under the Collections row of its folder list. paths may fill it at once. Refused when the name is taken. Writes .collections.json; not undone by ⌘Z (content.deleteCollection takes it away). Returns the collection.',
     input: z.object({ name: Name, paths: Paths.optional() }),
     risk: 'files',
     unavailable: noProject,
@@ -158,7 +158,7 @@ export const CONTENT_COLLECTION_ACTIONS: ActionDef[] = [
     name: 'content.setFavorite',
     title: 'content.favorites.action',
     description:
-      "Marks a folder as a favourite, or no longer: favourites are listed above the Content Browser's folder tree, one click away; a favourite renamed or moved follows. Writes .collections.json; not undone by ⌘Z. Returns the favourite folders.",
+      "Marks a folder as a favourite, or no longer: favourites are listed under the Favorites row of the Content Browser's folder list, one click away; a favourite renamed or moved follows. Writes .collections.json; not undone by ⌘Z. Returns the favourite folders.",
     input: z.object({
       path: z.string().min(1).describe('A project folder, e.g. "Images/Trees"'),
       favorite: z.boolean().default(true),

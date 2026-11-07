@@ -5,7 +5,6 @@ import { NoProject } from '@/features/shell/NoProject'
 import { useProjectStore } from '@/stores/project'
 import { ContentFilterBar } from './ContentFilterBar'
 import { ContentFooter } from './ContentFooter'
-import { CollectionsSection, FavoriteFolders } from './ContentSources'
 import { useContentStore } from './contentStore'
 import { FileArea } from './FileArea'
 import { FolderTree } from './FolderTree'
@@ -36,14 +35,10 @@ function ContentBody() {
     <div className="flex h-full min-h-0 flex-col">
       <ImportProgress />
       <div className="flex min-h-0 flex-1">
-        {/* The Sources: the favourites over the folder tree, which opens on the account's
-            libraries, and the collections under it. */}
-        <div className="border-border flex w-[clamp(8rem,30%,14rem)] shrink-0 flex-col border-e">
-          <FavoriteFolders folders={listing.folders} />
-          <div className="min-h-0 flex-1">
-            <FolderTree folders={listing.folders} />
-          </div>
-          <CollectionsSection />
+        {/* The Sources, one list: the account's libraries, the collections, the favourites,
+            then the project and its folders. */}
+        <div className="border-border min-h-0 w-[clamp(8rem,30%,14rem)] shrink-0 border-e">
+          <FolderTree folders={listing.folders} />
         </div>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {remote ? (

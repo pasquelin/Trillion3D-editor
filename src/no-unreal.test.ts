@@ -5,7 +5,8 @@ import { TRANSLATIONS } from './i18n'
 /**
  * Unreal is the editor's design reference, never something it cites: no « comme Unreal », no
  * « Unreal's X », no Unreal property name quoted as a reference — a line says what its control or
- * its code does. The one exception is the navigation / shortcut preset named after it.
+ * its code does. The one exception is the navigation / shortcut preset named after it, in its
+ * code and its label: no document names it but `AGENTS.md`, which states this rule.
  */
 const UNREAL = /unreal/i
 
@@ -21,13 +22,18 @@ const SOURCES: Record<string, string> = import.meta.glob('./**/*.{ts,tsx,css}', 
 
 /**
  * The node side: the manifest, build scripts, the translation pipeline with its brief and glossary,
- * the bridge.
+ * the bridge. And the documents.
  */
 const TOOLS: Record<string, string> = import.meta.glob(
   [
     '/package.json',
     '/scripts/**/*.{ts,json,md}',
     '/bridge/**/*.ts',
+    '/docs/**/*.md',
+    '/README.md',
+    '/CONTRIBUTING.md',
+    '/.github/**/*.md',
+    '/packages/**/*.md',
     // The translation memory: written by `assemble.ts`, never by hand, from the bundles checked here.
     '!/scripts/i18n/sources.json',
   ],
@@ -93,11 +99,15 @@ describe('the word « Unreal »', () => {
     expect(found).toEqual([])
   })
 
-  it('is written in no script and no bridge file but the translators’ brief', () => {
+  it('is written in no script, bridge file or document but the translators’ brief', () => {
     const found = files
       .filter(([path]) => !path.startsWith('src/') && !ALLOWED_FILES.has(path))
       .flatMap(([path, text]) => mentions(path, text))
     expect(found).toEqual([])
+  })
+
+  it('names no file', () => {
+    expect(files.map(([path]) => path).filter(path => UNREAL.test(path))).toEqual([])
   })
 
   it('is shown by no translation but the preset’s label, in any language', () => {
@@ -127,7 +137,7 @@ const TOOL_NAMES = /\b(niagara|persona)\b/i
 const TOOL_NAMES_ABROAD = /\bniagara\b/i
 
 describe('the names of its tools', () => {
-  it('are written in no source, script or bridge file', () => {
+  it('are written in no source, script, bridge file or document', () => {
     const found = files.flatMap(([path, text]) => mentions(path, text, TOOL_NAMES))
     expect(found).toEqual([])
   })

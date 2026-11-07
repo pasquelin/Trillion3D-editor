@@ -6,6 +6,8 @@
     "kindHint": "Hiển thị tất cả mẫu loại {{kind}}: tổng cộng {{count}}, theo từng họ",
     "choose": "Chọn",
     "pickHint": "Chọn một thẻ để xem nó làm gì",
+    "startTitle": "Để bắt đầu, hãy chọn một mẫu",
+    "createHint": "Tạo tài liệu từ mẫu này, trong thư mục theo loại của nó, giống như nhấp đúp vào thẻ của mẫu",
     "dropNeedsActor": "Thả “{{name}}” lên một actor trong cảnh có thể mang nó",
     "dropMissed": "“{{name}}” chưa được đặt: cảnh đã thay đổi, hoặc chế độ xem không xác định được nó rơi vào đâu. Chưa có gì được tạo: hãy thả lại.",
     "families": {

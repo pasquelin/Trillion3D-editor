@@ -44,7 +44,6 @@
       "jumpSpeed": "ジャンプ（m/s）",
       "jumps": "ジャンプ回数",
       "killZ": "落下のしきい値（m）",
-      "partOn": "有効",
       "skyParts": {
         "atmosphere": "大気",
         "sun": "太陽",

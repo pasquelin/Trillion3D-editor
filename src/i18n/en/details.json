@@ -44,7 +44,6 @@
       "jumpSpeed": "Jump speed (m/s)",
       "jumps": "Jump count",
       "killZ": "Fall limit (m)",
-      "partOn": "Enabled",
       "skyParts": {
         "atmosphere": "Atmosphere",
         "sun": "Sun",
@@ -53,7 +52,7 @@
         "clouds": "Clouds"
       },
       "skyPartNeeds": {
-        "clouds": "Clouds need the atmosphere: turn it on first, in the Atmosphere section"
+        "clouds": "Clouds need the atmosphere: turn it on first, in the Atmosphere section."
       },
       "skyPartHints": {
         "atmosphere": "The planet’s air: the sky’s colour, dawn and dusk, the haze that turns the distance blue. Clouds need it. Off, it is no longer drawn and its settings are forgotten",

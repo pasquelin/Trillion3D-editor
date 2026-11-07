@@ -6,6 +6,8 @@
     "kindHint": "Shows every {{kind}} template: {{count}} in all, by family",
     "choose": "Choose",
     "pickHint": "Pick a tile to see what it does",
+    "startTitle": "To start, pick a template",
+    "createHint": "Makes the document from this template, in the folder of its kind, as a double-click on its tile does",
     "dropNeedsActor": "Drop {{name}} on an actor of the scene that can wear it",
     "dropMissed": "{{name}} was not placed: the scene changed, or the view could not say where it fell. Nothing was made: drop it again.",
     "families": {

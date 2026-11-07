@@ -44,7 +44,6 @@
       "jumpSpeed": "Sprung (m/s)",
       "jumps": "Anzahl der Sprünge",
       "killZ": "Fallgrenze (m)",
-      "partOn": "Aktiv",
       "skyParts": {
         "atmosphere": "Atmosphäre",
         "sun": "Sonne",
@@ -53,7 +52,7 @@
         "clouds": "Wolken"
       },
       "skyPartNeeds": {
-        "clouds": "Wolken brauchen die Atmosphäre: Schalten Sie sie zuerst ein, im Abschnitt Atmosphäre"
+        "clouds": "Wolken brauchen die Atmosphäre: Schalten Sie sie zuerst ein, im Abschnitt Atmosphäre."
       },
       "skyPartHints": {
         "atmosphere": "Die Luft des Planeten: die Farbe des Himmels, Morgengrauen und Abenddämmerung, der Dunst, der die Ferne blau färbt. Die Wolken brauchen sie. Ausgeschaltet wird sie nicht mehr gezeichnet und ihre Einstellungen werden vergessen",

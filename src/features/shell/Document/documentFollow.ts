@@ -9,6 +9,7 @@ import {
   moveDocumentTab,
   openDocumentIds,
 } from '../documents'
+import { dropTab } from './closeTab'
 
 /**
  * ADS names a document by its id and writes it wherever its file now sits, so an open document
@@ -18,9 +19,18 @@ import {
  */
 
 /**
- * Where `path` is after `changes`, or `null` when it stays: thrown away, a file keeps its place —
- * ADS keeps the tab of a document whose file went, and a save writes it back where it was.
+ * The tabs of what went to the trash go with it, their edits too: a tab over a file that is gone
+ * shows nothing. The author's choice, where ADS keeps the tab. A restore does not bring them back.
  */
+function dropTabsOfTrashed(changes: readonly PathChange[]): void {
+  const trashed = changes.filter(({ from, to }) => to && isInTrash(to) && !isInTrash(from))
+  for (const id of openDocumentIds()) {
+    const path = documentIdParts(id)?.path
+    if (path && trashed.some(({ from }) => isInside(path, from))) dropTab(id)
+  }
+}
+
+/** Where `path` is after `changes`, or `null` when it stays: nothing follows a file to the trash. */
 function landing(path: string, changes: readonly PathChange[]): string | null {
   const carried = changes
     .filter(({ from, to }) => to && isInside(path, from) && (!isInTrash(to) || isInTrash(from)))
@@ -39,6 +49,7 @@ export function followOpenDocuments(
   follow: Follow | null,
   written: readonly string[],
 ): void {
+  dropTabsOfTrashed(changes)
   const tabs = openDocumentIds().flatMap(id => {
     const parts = documentIdParts(id)
     return parts?.path ? [{ kind: parts.kind, path: parts.path }] : []

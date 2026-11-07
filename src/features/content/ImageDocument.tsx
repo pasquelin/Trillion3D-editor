@@ -1,3 +1,4 @@
+import { TRANSPARENCY_CHECKER } from '@/components/styles'
 import type { IDockviewPanelProps } from 'dockview-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -29,15 +30,6 @@ import { currentOverrides, useBindingOverrides } from '@/stores/bindings'
 import type { FileChange } from '@/stores/project'
 import type { FileEntry } from '@/vfs/types'
 import { useProjectFileUrl } from './useProjectFileUrl'
-
-/**
- * The transparency checker, as one repeating gradient — no image, and no hex: a painted white
- * has to be distinguishable from nothing at all, which a plain white page never allows.
- */
-const CHECKER = cn(
-  'bg-[length:16px_16px]',
-  'bg-[image:repeating-conic-gradient(var(--color-chassis)_0_25%,var(--color-panel)_0_50%)]',
-)
 
 type ZoomCommand = Extract<CommandId, `canvas.zoom${string}`>
 
@@ -207,7 +199,10 @@ export function ImageDocument({ params }: IDockviewPanelProps<DocumentParams>) {
 
   return (
     <div className="flex h-full min-h-0">
-      <div ref={host} className={cn('relative min-w-0 flex-1 overflow-hidden', !film && CHECKER)}>
+      <div
+        ref={host}
+        className={cn('relative min-w-0 flex-1 overflow-hidden', !film && TRANSPARENCY_CHECKER)}
+      >
         {url && film && (
           <video
             src={url}

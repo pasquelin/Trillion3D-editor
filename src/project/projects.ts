@@ -303,14 +303,19 @@ async function openRecord(record: ProjectRecord, reached?: FileSystem): Promise<
   const opened = { ...record, name: project.name, opened: Date.now() }
   await fileRecord(opened)
   closeLevel()
-  useProjectStore.setState({ record: opened, project, fs, roles, filesRevision: 0 })
-  if (await fs.stat(project.startLevel)) await openLevelFile(project.startLevel)
+  useProjectStore.setState({ record: opened, project, fs, roles, filesRevision: 0, opening: true })
+  try {
+    if (await fs.stat(project.startLevel)) await openLevelFile(project.startLevel)
+  } finally {
+    // Another project opened meanwhile is still opening: its own ending says so.
+    if (useProjectStore.getState().fs === fs) useProjectStore.setState({ opening: false })
+  }
   return project
 }
 
 export function closeProject(): void {
   closeLevel()
-  useProjectStore.setState({ record: null, project: null, fs: null, roles: {} })
+  useProjectStore.setState({ record: null, project: null, fs: null, roles: {}, opening: false })
 }
 
 /** Forgets a project; one in the browser's storage loses its files too. */

@@ -23,6 +23,7 @@
   },
   "place": {
     "category": "Catégorie",
+    "categoryHint": "Ne montre qu’une famille d’acteurs : lumières, formes, volumes, effets…",
     "categories": {
       "recent": "Placés récemment",
       "basic": "Basique",
@@ -200,10 +201,12 @@
     "filterHiddenHint": "Ne montre que ce qui ne se voit pas : masqué par la scène (l’œil) ou depuis la vue.",
     "filterReset": "Retirer les filtres",
     "filterResetHint": "Rend tout l’arbre.",
+    "columnName": "Nom",
+    "columnNameHint": "Range l’arbre par nom, de A à Z, chaque acteur parmi ceux de son groupe. Un deuxième clic l’inverse, un troisième rend l’ordre de la scène, le seul où l’on glisse un acteur entre deux autres.",
     "columnType": "Sorte",
-    "columnTypeHint": "La sorte de l’acteur : forme, lumière, caméra…",
+    "columnTypeHint": "La sorte de chaque acteur : forme, lumière, caméra… Quand l’Organiseur manque de place, la colonne s’efface après l’identifiant, pour garder le nom lisible.",
     "columnId": "Identifiant",
-    "columnIdHint": "L’identifiant de l’acteur, celui que les actions et les scripts nomment."
+    "columnIdHint": "L’identifiant de chaque acteur, celui que les actions et les scripts nomment. Quand l’Organiseur manque de place, c’est la première colonne à s’effacer, pour garder le nom lisible."
   },
   "undoHistory": {
     "noLevel": "Aucune scène ni document ouvert : l’historique d’annulation de celui qui est au premier plan s’affichera ici.",

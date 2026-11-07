@@ -9,3 +9,6 @@ public/player/
 bridge/.cache/
 .engine-types/
 .i18n-round/
+
+# Git worktrees of parallel work (a feature branch each)
+.worktrees/

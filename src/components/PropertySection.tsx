@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/helpers/cn'
 import { useSectionFold } from '@/hooks/useSectionFold'
-import { PropertySectionHead } from './PropertySectionHead'
+import { PropertyMatch, usePropertyFiltering } from './propertyFilter'
+import { PropertySectionHead, type SectionEnable } from './PropertySectionHead'
 import { FIELD_HELP, PROPERTY_BODY } from './styles'
 
 export type PropertySectionProps = {
@@ -12,6 +14,13 @@ export type PropertySectionProps = {
    * button within a button is not markup a browser keeps.
    */
   actions?: ReactNode
+  /**
+   * A switch in the title row for what the whole section stands for, read folded or not. Its rows
+   * show only while it is on: a field of something off changes nothing. Unfolded while off, one
+   * quiet line says why it is empty: what to turn on first when the switch waits on another
+   * (`blocked`), else to turn it on.
+   */
+  enable?: SectionEnable
   /**
    * Already translated, one line: what this group of properties DOES, for a reader who has never
    * seen the format. Drawn under the heading and only while unfolded — a sentence about rows
@@ -37,12 +46,17 @@ export function PropertySection({
   title,
   children,
   actions,
+  enable,
   description,
   plate,
   defaultOpen = true,
   scId,
 }: PropertySectionProps) {
-  const { open, toggle } = useSectionFold(defaultOpen)
+  const { t } = useTranslation()
+  // Open under the Details search whatever its default: folded, it mounts no row to answer it.
+  const searching = usePropertyFiltering()
+  const { open, toggle } = useSectionFold(defaultOpen || searching)
+  const off = enable !== undefined && !enable.on
 
   return (
     <section
@@ -56,15 +70,29 @@ export function PropertySection({
         open={open}
         toggle={toggle}
         actions={actions}
+        enable={enable}
         plate={plate}
         scId={scId}
       />
 
       {open && description && <p className={cn(FIELD_HELP, 'm-0 px-2 pb-2')}>{description}</p>}
 
+      {/* An open section showing nothing reads as broken: it says why, and how to fill it. */}
+      {open && off && (
+        <p className={cn(FIELD_HELP, 'm-0 px-2 pb-2')}>
+          {enable.blocked ?? t('inspector.sectionOff')}
+        </p>
+      )}
+
       {/* Unmounted rather than hidden: a folded section keeps no field mounted, and a scene with
           six sections folded costs nothing to render. */}
-      {open && <div className={PROPERTY_BODY}>{children}</div>}
+      {open && !off && (
+        <div className={PROPERTY_BODY}>
+          {/* The heading answers the search too: « Nuages » keeps every row of the clouds, none of
+              which says the word. */}
+          <PropertyMatch label={title}>{children}</PropertyMatch>
+        </div>
+      )}
     </section>
   )
 }

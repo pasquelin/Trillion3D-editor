@@ -37,6 +37,7 @@
     "paletteSearchHint": "Tippen Sie Wörter aus dem Namen eines Knotens ein, aus seiner Funktion oder seiner Familie; die Pfeile durchlaufen die Liste, Eingabe übernimmt die hervorgehobene Zeile",
     "paletteNothing": "Kein Knoten mit diesem Namen",
     "paletteCategory": "Kategorie",
+    "paletteCategoryHint": "Zeigt nur eine Familie von Knoten, aus denen dieser Graph bestehen kann",
     "paletteRowHint": "{{hint}}. Doppelklicken Sie, um ihn in die Mitte des Graphen zu setzen, oder ziehen Sie ihn dorthin, wo er hingehört",
     "result": "Material",
     "resultHint": "Der Knoten des Materials: Jeder Eingang ist ein Ausgang, den seine Domäne liest; eine angeschlossene Verbindung ersetzt dort das Grundattribut",

@@ -27,6 +27,12 @@ export type TreeProps<T extends TreeNode> = {
   onSelect: (ids: readonly string[], mode: SelectionMode) => void
   onToggle: (id: string) => void
   selectable?: (node: T) => boolean
+  /**
+   * Rows that wait on something: `aria-disabled` (never `disabled`, so their tooltip still opens)
+   * and the refused cursor. What they refuse is the caller's (`selectable`, `expandable`); the row
+   * draws its own quiet ink, and a button inside it stays live.
+   */
+  greyed?: (node: T) => boolean
   expandable?: (node: T) => boolean
   onActivate?: (node: T) => void
   onContextMenu?: (node: T) => void

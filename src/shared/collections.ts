@@ -41,6 +41,11 @@ export function sameOrder<T>(one: readonly T[], other: readonly T[]): boolean {
   return true
 }
 
+/** Whether two sets hold the same members, in whatever order they were added. */
+export function sameMembers<T>(one: ReadonlySet<T>, other: ReadonlySet<T>): boolean {
+  return one.size === other.size && [...one].every(member => other.has(member))
+}
+
 /**
  * The list with its `at`-th item replaced, or without it when the row answers `null` — the one
  * move every « change or remove this row » handler of an expert editor makes.

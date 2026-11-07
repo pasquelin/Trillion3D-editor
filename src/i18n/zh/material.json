@@ -37,6 +37,7 @@
     "paletteSearchHint": "输入节点名称、功能或所属类别中的词；方向键浏览列表，回车键选取高亮的行",
     "paletteNothing": "没有该名称的节点",
     "paletteCategory": "类别",
+    "paletteCategoryHint": "只显示此图可包含的节点类别中的一类",
     "paletteRowHint": "{{hint}}。双击可将其放在节点图中央，或拖到需要的位置",
     "result": "材质",
     "resultHint": "材质自身的节点：每个输入都是其材质域所读取的输出；接入的连线会替代基础属性",

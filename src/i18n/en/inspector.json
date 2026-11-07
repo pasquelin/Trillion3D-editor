@@ -11,6 +11,7 @@
     "linkAxesHint": "Moving one axis takes the others with it, in the ratio they held when it was locked",
     "sectionFoldHint": "Folds this group of properties",
     "sectionUnfoldHint": "Unfolds this group of properties",
+    "sectionOff": "Switched off: turn it on in the title row to see its settings",
     "reset": "Back to the default",
     "resetHint": "Puts this property back where it stood before anything changed it",
     "transform": "Transform",

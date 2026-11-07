@@ -3,8 +3,8 @@ import { actedOn } from '@/helpers/selection'
 
 type CloudState = {
   /**
-   * The ids a transfer is moving or about to: what marks their tiles. Beside the queue rather than
-   * read off it, since a tile knows an id and a row only a name.
+   * The ids a transfer is moving or about to, once per transfer: what marks their tiles. Beside the
+   * queue rather than read off it, since a tile knows an id and a row only a name.
    */
   moving: readonly string[]
   /**
@@ -32,7 +32,7 @@ export const pickedWith = (assetId: string): readonly string[] =>
   actedOn(useCloud.getState().picked, assetId)
 
 export function markMoving(assetIds: readonly string[]): void {
-  useCloud.setState(state => ({ moving: [...new Set([...state.moving, ...assetIds])] }))
+  useCloud.setState(state => ({ moving: [...state.moving, ...assetIds] }))
 }
 
 /**
@@ -43,8 +43,16 @@ export function markMoving(assetIds: readonly string[]): void {
 const SIGN_MS = 600
 
 export function unmarkMoving(assetIds: readonly string[], started: number): void {
+  // One mark each: the same asset asked again is still on its way when the first attempt ends.
   const clear = () =>
-    useCloud.setState(state => ({ moving: state.moving.filter(id => !assetIds.includes(id)) }))
+    useCloud.setState(state => {
+      const moving = [...state.moving]
+      for (const id of assetIds) {
+        const at = moving.indexOf(id)
+        if (at >= 0) moving.splice(at, 1)
+      }
+      return { moving }
+    })
   const left = SIGN_MS - (Date.now() - started)
   if (left > 0) setTimeout(clear, left)
   else clear()

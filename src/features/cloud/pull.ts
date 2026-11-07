@@ -1,5 +1,4 @@
 import { openEntry } from '@/features/content/contentCommands'
-import { endImport, queueImports, startImport } from '@/features/content/ImportProgress/importQueue'
 import { compileModels } from '@/features/generation/landing'
 import { fetchOne, pullThroughAction } from '@/helpers/assetDrag'
 import { keyedQueue } from '@/helpers/keyedQueue'
@@ -13,10 +12,9 @@ import { dirname } from '@/vfs/types'
 import { markMoving, unmarkMoving } from './cloudStore'
 
 /**
- * A download, from the press to the last byte: the tile's mark, the band above the browser while it
- * runs and for what failed, the line in the Output Log, a model's compilation — everything
- * `cloud.pull` does beside the bytes. Nothing joins the scene. What happens next is the gesture's:
- * `openFetched`, `askPull`.
+ * A download, from the press to the last byte: the tile's mark, the line in the Output Log and a
+ * notification for what failed, a model's compilation — everything `cloud.pull` does beside the
+ * bytes. Nothing joins the scene. What happens next is the gesture's: `openFetched`, `askPull`.
  */
 
 /** One transfer at a time, as ADS's `useCloud` holds it; a second press waits its turn. */
@@ -37,22 +35,18 @@ export function pullAssets(
   const started = Date.now()
   markMoving(assetIds)
   return turns('pull', async () => {
-    const rows = new Map<string, string>()
     const unread: Failed[] = []
     const outcomes = await generation.library.pull(
       aim,
       assetIds,
       {
-        read: assets => {
-          const ids = queueImports(assets.map(asset => asset.name))
-          assets.forEach((asset, at) => rows.set(asset.id, ids[at] ?? ''))
-        },
-        started: id => startImport(rows.get(id) ?? '', 'fetching'),
+        read: () => undefined,
+        // The tile says it is coming: nothing else moves in the panel. It cannot be stopped.
+        started: () => true,
         settled: outcome => {
-          const row = rows.get(outcome.assetId)
-          // Refused before its file was read, it has no row: such refusals are said together.
-          if (row === undefined && outcome.status === 'failed') unread.push(outcome)
-          else settleRow(outcome, row)
+          // Refused before its file was read, it has no name: such refusals are said together.
+          if (outcome.status === 'failed' && outcome.name === undefined) unread.push(outcome)
+          else settle(outcome)
         },
       },
       folder,
@@ -75,24 +69,21 @@ export function pullAssets(
   }).finally(() => unmarkMoving(assetIds, started))
 }
 
-/** A row goes as its file lands; what failed stays, saying why, until it is dismissed. */
-function settleRow(outcome: PullOutcome, row: string | undefined): void {
+/** In the Output Log; an error is also a notification, which stays until it is dismissed. */
+function settle(outcome: PullOutcome): void {
   const t = i18n.t.bind(i18n)
   if (outcome.status === 'landed')
     writeLog('info', 'cloud', t('content.log.imported', { path: outcome.path }))
   if (outcome.status === 'failed') {
-    const reason = failureMessageKey(outcome.error)
     const name = outcome.name ?? outcome.assetId
-    writeLog('error', 'cloud', t('content.log.failed', { name, error: t(reason) }))
-    if (row !== undefined) endImport(row, true, reason)
-    return
+    const error = t(failureMessageKey(outcome.error))
+    writeLog('error', 'cloud', t('content.log.failed', { name, error }))
   }
-  if (row !== undefined) endImport(row, false)
 }
 
 /**
  * The refusals that came before any file was read — a key refused for fifty assets is one thing
- * gone wrong, and one row and one line say it, not fifty.
+ * gone wrong, and one line says it, not fifty.
  */
 function sayUnread(unread: readonly Failed[]): void {
   const t = i18n.t.bind(i18n)
@@ -108,14 +99,12 @@ function sayUnread(unread: readonly Failed[]): void {
     const [only] = names
     const name = names.length === 1 && only ? only : t('assets.count', { count: names.length })
     writeLog('error', 'cloud', t('content.log.failed', { name, error: t(reason) }))
-    const [row = ''] = queueImports([name])
-    endImport(row, true, reason)
   }
 }
 
 /**
- * A tile double-clicked: it comes down, then opens, as ADS's `openFetched`. A model is shown in its
- * folder (`files.open`), never placed. Nothing opens when it did not come: its row says why.
+ * A tile double-clicked: it comes down, then opens, as ADS's `openFetched`: a model on its own tab,
+ * never placed. Nothing opens when it did not come: a notification says why.
  */
 export async function openFetched(remoteAssetId: string): Promise<void> {
   const asset = await fetchOne(remoteAssetId)

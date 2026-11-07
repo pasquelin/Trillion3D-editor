@@ -27,6 +27,7 @@ export function LibraryBar() {
       {
         key: TYPE_FACET,
         label: t('assets.type'),
+        hint: t('assets.typeHint'),
         options: CLOUD_ASSET_TYPES.map(value => ({ value, label: t(`assetTypes.${value}`) })),
       },
     ],
@@ -40,6 +41,12 @@ export function LibraryBar() {
         layout="header"
         state={collection}
         facets={facets}
+        hints={{
+          grid: t('content.gridViewHint'),
+          list: t('content.listViewHint'),
+          smaller: t('content.smallerHint'),
+          larger: t('content.largerHint'),
+        }}
         onChange={next =>
           viewContent({
             search: next.search,

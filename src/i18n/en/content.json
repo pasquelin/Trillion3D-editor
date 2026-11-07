@@ -1,8 +1,11 @@
 {
   "intents": {
-    "skyboxSource": "Use as sky",
-    "skyboxSourceHint": "Opens the skybox document and sets this file as the panorama source",
-    "skyboxSourceNone": "No sky is open: open one, or make one with « Open as a sky » just below",
+    "backdrop": "Put behind the scene",
+    "backdropHint": "Hangs this file behind the open scene, as the Sky row of Details › Backdrop does, in one undo step. Under Physical sky it goes behind the clouds and the fog; otherwise it becomes the background on its own",
+    "backdropModel": "Only a .gltf filed in {{folder}} is a sky; anywhere else it is a model, which does not go behind the scene",
+    "skyboxSource": "Put in the open sky",
+    "skyboxSourceHint": "Sets this file as the panorama of « {{sky}} », the sky open for editing. The scene changes only if that sky hangs behind it",
+    "skyboxSourceNone": "No sky is open for editing: open one, or make one with « Open as a sky ». For the scene’s background, it is « Put behind the scene »",
     "materialChannel": "Use as base colour",
     "materialChannelHint": "Sets this picture as the base colour of the material of the mesh selected in the scene, in one undo step",
     "materialChannelNothing": "No mesh is selected: pick one in the scene, and its material takes this picture",
@@ -19,6 +22,19 @@
     "showTrashHint": "Show the trash, where deleted files wait until it is emptied",
     "inFolder": "In {{folder}}",
     "modifiedOn": "modified {{date}}",
+    "rootHint": "The project’s root, where its folders are kept; a click shows what it holds",
+    "columns": {
+      "name": "Name",
+      "nameHint": "Orders the list by name, A to Z; another click reverses it. Folders stay first",
+      "folder": "Folder",
+      "folderHint": "Where each file found is kept; Show in folder, on its menu, takes you there",
+      "type": "Type",
+      "typeHint": "Orders the list by kind of file: image, scene, sound…; another click reverses it",
+      "size": "Size",
+      "sizeHint": "Orders the list by weight on disk, the heaviest first; another click reverses it",
+      "modified": "Modified",
+      "modifiedHint": "Orders the list by date modified, the latest first; another click reverses it. What changed today reads as a time"
+    },
     "kinds": {
       "level": "Scene",
       "script": "Script",
@@ -139,7 +155,8 @@
       "new": "New collection",
       "newHint": "Makes a collection: files taken from any folders, found again in one click",
       "newName": "New collection",
-      "none": "No collection. Make one with +, then drag files onto it.",
+      "groupHint": "Files from any folders, gathered under a name. A click folds or unfolds the list; the + makes one",
+      "noneHint": "No collection yet. The + on this row makes one; then drag files onto it, they stay in their folder",
       "empty": "This collection is empty. Drag files onto it, or add them from their menu.",
       "rowHint_one": "{{count, number}} file; a click shows it, wherever it is kept",
       "rowHint_many": "{{count, number}} files; a click shows them, wherever they are kept",
@@ -168,10 +185,12 @@
     },
     "favorites": {
       "title": "Favorites",
+      "groupHint": "Folders to come back to in one click. A click folds or unfolds the list",
+      "noneHint": "No favorite yet. Right-click a folder, then “Add to favorites”: it shows here, one click away",
       "add": "Add to favorites",
-      "addHint": "Adds this folder to the Favorites section, to come back to it in one click",
+      "addHint": "Adds this folder under the Favorites row, to come back to it in one click",
       "remove": "Remove from favorites",
-      "removeHint": "Takes this folder out of the Favorites section; the folder itself does not move",
+      "removeHint": "Takes this folder out of the Favorites; the folder itself does not move",
       "rowHint": "{{path}}; a click shows what it holds",
       "action": "Mark a folder as a favorite"
     },
@@ -195,13 +214,11 @@
       "writing": "Writing…",
       "cancel": "Don’t import this file"
     },
-    "sortHint": "Orders the files by name; folders stay first",
+    "sortHint": "Orders the files by name, kind, size or date modified; folders stay first",
     "gridViewHint": "Shows the files as thumbnails, with a preview of the pictures",
     "listViewHint": "Shows the files as a list, one per line",
     "smallerHint": "Smaller thumbnails, to see more files at once",
     "largerHint": "Larger thumbnails, to see the pictures better",
-    "more": "View",
-    "moreHint": "The order, the thumbnail size and the trash, when the bar runs out of room",
     "items_one": "{{count, number}} item",
     "items_many": "{{count, number}} items",
     "items_other": "{{count, number}} items",
@@ -267,12 +284,16 @@
     "libraryRefusedHint": "Asks for the remote library again",
     "noneRemote": "Nothing in this remote library. Generate something to get started.",
     "type": "Type",
+    "typeHint": "Shows assets of one type only: images, videos, sounds, 3D models or skies",
     "details": "Row detail",
     "sourceName": {
       "mine": "My library"
     },
     "fetchHint": "Double-click to fetch it into the project and open it",
     "heldHint": "Already in this project: double-click to open it",
+    "nothingYet": "Nothing to show in the pages read so far, but more remain to read.",
+    "readOn": "Read on",
+    "readOnHint": "Asks the library for the next pages",
     "heldIn": "Already in the project, in {{folder}}",
     "sourceHint": {
       "mine": "What your account has already generated or uploaded. A click shows it here, a double-click on an asset downloads it into the project."

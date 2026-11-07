@@ -44,7 +44,6 @@
       "jumpSpeed": "Salto (m/s)",
       "jumps": "Número de saltos",
       "killZ": "Umbral de caída (m)",
-      "partOn": "Activado",
       "skyParts": {
         "atmosphere": "Atmósfera",
         "sun": "Sol",
@@ -53,7 +52,7 @@
         "clouds": "Nubes"
       },
       "skyPartNeeds": {
-        "clouds": "Las nubes necesitan la atmósfera: actívala primero, en la sección Atmósfera"
+        "clouds": "Las nubes necesitan la atmósfera: actívala primero, en la sección Atmósfera."
       },
       "skyPartHints": {
         "atmosphere": "El aire del planeta: el color del cielo, el amanecer y el atardecer, la bruma que azulea la lejanía. Las nubes lo necesitan. Apagado, ya no se dibuja y sus ajustes se olvidan",

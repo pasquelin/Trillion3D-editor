@@ -37,6 +37,7 @@
     "paletteSearchHint": "Digita delle parole del nome di un nodo, di ciò che fa o della sua famiglia; le frecce scorrono l’elenco, Invio prende la riga evidenziata",
     "paletteNothing": "Nessun nodo con questo nome",
     "paletteCategory": "Categoria",
+    "paletteCategoryHint": "Mostra solo una famiglia di nodi, tra quelle che questo grafo può contenere",
     "paletteRowHint": "{{hint}}. Doppio clic per posarlo al centro del grafo, oppure trascinalo dove va",
     "result": "Materiale",
     "resultHint": "Il nodo del materiale: ogni ingresso è un’uscita che il suo dominio legge; un filo collegato vi sostituisce l’attributo di base",

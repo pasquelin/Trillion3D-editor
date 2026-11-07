@@ -3,15 +3,22 @@
     "search": "搜索…",
     "searchHint": "按名称筛选这个集合",
     "sort": "排序",
+    "sortHint": "更改项目的列出顺序",
     "gridView": "图标",
     "listView": "列表",
     "smaller": "减小缩略图",
     "larger": "增大缩略图",
+    "gridViewHint": "以缩略图显示项目，每项附带预览",
+    "listViewHint": "以列表显示项目，每行一项",
+    "smallerHint": "更小的缩略图，一次可以看到更多",
+    "largerHint": "更大的缩略图，便于看清每一项",
     "loading": "加载中…",
     "noMatch": "这个筛选没有结果。",
     "more": "更多筛选",
     "fewer": "收起筛选",
     "moreHint": "显示剩下的筛选项和显示选项",
-    "fewerHint": "把筛选项收起来，给集合腾出地方"
+    "fewerHint": "把筛选项收起来，给集合腾出地方",
+    "overflow": "更多工具",
+    "overflowHint": "工具栏中因空间不足而放不下的命令"
   }
 }

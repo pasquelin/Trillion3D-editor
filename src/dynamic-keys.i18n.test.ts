@@ -59,7 +59,9 @@ import { GUI_SAID } from '@/features/gui/guiFieldRules'
 import { SCRIPT_TEMPLATE_IDS } from '@/templates/scripts'
 import { TEMPLATES } from '@/templates/templates'
 import { CREATABLES } from '@/features/document/creatable'
+import { FILE_COLUMNS } from '@/features/content/fileColumns'
 import { KIND_ICON } from '@/features/content/kindStyle'
+import { FOLDER_SORTS } from '@/helpers/folderSort'
 import { nodePropChoices } from '@/features/material/materialNodeProps'
 import { SHAPE_LABELS } from '@/features/material/components/materialTools'
 import { MATERIAL_TEMPLATES } from '@/features/material/materialTemplates'
@@ -226,6 +228,12 @@ const COMPOSED_KEYS: readonly string[] = [
   ...[...Object.keys(KIND_ICON), 'project'].map(kind => `content.kinds.${kind}`),
   ...CLOUD_ASSET_TYPES.map(type => `assetTypes.${type}`),
   ...['file', 'folder'].map(kind => `fileInfo.kind.${kind}`),
+  // The Content Browser's orders, and the list view's column titles with what each one does.
+  ...FOLDER_SORTS.map(sort => `explorer.sort.${sort}`),
+  ...['name', ...FILE_COLUMNS].flatMap(column => [
+    `content.columns.${column}`,
+    `content.columns.${column}Hint`,
+  ]),
   ...TEMPLATES.flatMap(template => [template.title, template.description]),
   ...SCRIPT_TEMPLATE_IDS.flatMap(id => [
     `documents.scriptTemplates.${id}`,

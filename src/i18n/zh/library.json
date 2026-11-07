@@ -6,6 +6,8 @@
     "kindHint": "显示{{kind}}类型的所有模板：共{{count}}个，按系列分类",
     "choose": "选择",
     "pickHint": "选择一块磁贴即可查看它的作用",
+    "startTitle": "开始前，请先选择一个模板",
+    "createHint": "根据此模板创建文档，并放入其类型对应的文件夹中，与双击其磁贴的效果相同",
     "dropNeedsActor": "将“{{name}}”拖放到场景中可以承载它的 Actor 上",
     "dropMissed": "“{{name}}”未放置：场景已变化，或视图无法确定它落在何处。未创建任何内容：请重新拖放。",
     "families": {

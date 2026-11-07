@@ -941,16 +941,23 @@
    "search": "5893fe",
    "searchHint": "95bbee",
    "sort": "fbd596",
+   "sortHint": "992f02",
    "gridView": "3523d1",
    "listView": "b49948",
    "smaller": "7d9479",
    "larger": "48b453",
+   "gridViewHint": "028689",
+   "listViewHint": "1e2341",
+   "smallerHint": "08e222",
+   "largerHint": "60d99e",
    "loading": "b80d2a",
    "noMatch": "c94934",
    "more": "2a34e6",
    "fewer": "22365e",
    "moreHint": "878dad",
-   "fewerHint": "a66472"
+   "fewerHint": "a66472",
+   "overflow": "f1cb57",
+   "overflowHint": "2353f7"
   },
   "common": {
    "ok": "2b2821",
@@ -1035,9 +1042,12 @@
    "creative": "82cb01"
   },
   "intents": {
-   "skyboxSource": "c8ebf1",
-   "skyboxSourceHint": "66ecd7",
-   "skyboxSourceNone": "0d4621",
+   "backdrop": "19d561",
+   "backdropHint": "72a5ae",
+   "backdropModel": "2494fe",
+   "skyboxSource": "f247ec",
+   "skyboxSourceHint": "aae21f",
+   "skyboxSourceNone": "a519bc",
    "materialChannel": "38bbb0",
    "materialChannelHint": "6c975d",
    "materialChannelNothing": "c5cd03",
@@ -1054,6 +1064,19 @@
    "showTrashHint": "40ee44",
    "inFolder": "86f8ab",
    "modifiedOn": "2a7a1b",
+   "rootHint": "9491f7",
+   "columns": {
+    "name": "eb2c90",
+    "nameHint": "1195b3",
+    "folder": "847222",
+    "folderHint": "51620d",
+    "type": "766d64",
+    "typeHint": "98c294",
+    "size": "fbad09",
+    "sizeHint": "30fc8a",
+    "modified": "be91de",
+    "modifiedHint": "e46965"
+   },
    "kinds": {
     "level": "b79696",
     "script": "588789",
@@ -1174,7 +1197,8 @@
     "new": "29fbf1",
     "newHint": "b23102",
     "newName": "29fbf1",
-    "none": "ff97f6",
+    "groupHint": "e94ef8",
+    "noneHint": "2e112c",
     "empty": "ed2d5d",
     "rowHint_one": "ff1aa0",
     "rowHint_many": "ff1aa0",
@@ -1203,10 +1227,12 @@
    },
    "favorites": {
     "title": "c95221",
+    "groupHint": "b479e9",
+    "noneHint": "29c250",
     "add": "49b7e7",
-    "addHint": "a6b647",
+    "addHint": "2d4c1a",
     "remove": "c66dbb",
-    "removeHint": "68d5ec",
+    "removeHint": "04514a",
     "rowHint": "25fff7",
     "action": "1c88ff"
    },
@@ -1230,13 +1256,11 @@
     "writing": "158db3",
     "cancel": "dbe0ff"
    },
-   "sortHint": "aeebde",
+   "sortHint": "6eb5f3",
    "gridViewHint": "45da4e",
    "listViewHint": "1c1557",
    "smallerHint": "ee7543",
    "largerHint": "1f192f",
-   "more": "f42805",
-   "moreHint": "5ba83c",
    "items_one": "c9ccbe",
    "items_many": "c9ccbe",
    "items_other": "c9ccbe",
@@ -1302,12 +1326,16 @@
    "libraryRefusedHint": "6cc2a1",
    "noneRemote": "58c029",
    "type": "766d64",
+   "typeHint": "85478c",
    "details": "270721",
    "sourceName": {
     "mine": "133cd8"
    },
    "fetchHint": "b728dc",
    "heldHint": "e8b00b",
+   "nothingYet": "0770d1",
+   "readOn": "2b3a48",
+   "readOnHint": "21308c",
    "heldIn": "ccc8f2",
    "sourceHint": {
     "mine": "8a0142"
@@ -1504,7 +1532,6 @@
     "jumpSpeed": "d302cf",
     "jumps": "a28208",
     "killZ": "b6d693",
-    "partOn": "6247a0",
     "skyParts": {
      "atmosphere": "adb3f3",
      "sun": "346aa3",
@@ -1513,7 +1540,7 @@
      "clouds": "c40f52"
     },
     "skyPartNeeds": {
-     "clouds": "329a94"
+     "clouds": "c1b926"
     },
     "skyPartHints": {
      "atmosphere": "ca3306",
@@ -1937,7 +1964,17 @@
     "foliageType": "0e128a",
     "particleSystem": "87b4aa",
     "dataTable": "5f1aa7",
-    "skybox": "67392d"
+    "skybox": "67392d",
+    "model": "dbf1be"
+   },
+   "model": {
+    "compiling": "0435a5",
+    "notCompiled": "420312",
+    "waiting": "265d51",
+    "failed": "7b6948",
+    "label": "cf93a6",
+    "tools": "d68642",
+    "frameHint": "97baab"
    },
    "new": "676e98",
    "newKinds": "de52cc",
@@ -10709,6 +10746,7 @@
    "crumbs": "893862",
    "projectFolder": "023a94",
    "crumbHint": "ec57d4",
+   "crumbHereHint": "8e04b5",
    "back": "1da280",
    "backHint": "f8bcca",
    "forward": "6f7a33",
@@ -10719,7 +10757,13 @@
    "fileInfoHint": "016753",
    "sort": {
     "name": "dae806",
-    "nameDesc": "69db92"
+    "nameDesc": "69db92",
+    "type": "614810",
+    "typeDesc": "4ced3e",
+    "sizeDesc": "63c2c2",
+    "size": "cd0b3e",
+    "modifiedDesc": "e918cb",
+    "modified": "be8cae"
    }
   },
   "export": {
@@ -11775,6 +11819,7 @@
    "linkAxesHint": "a1ac91",
    "sectionFoldHint": "f9376b",
    "sectionUnfoldHint": "84703f",
+   "sectionOff": "92275f",
    "reset": "ee2684",
    "resetHint": "160aa1",
    "transform": "de562b",
@@ -12588,6 +12633,8 @@
    "kindHint": "170ece",
    "choose": "769068",
    "pickHint": "e4760a",
+   "startTitle": "7b8947",
+   "createHint": "91094f",
    "dropNeedsActor": "a51a32",
    "dropMissed": "6eeff8",
    "families": {
@@ -12718,6 +12765,7 @@
    "paletteSearchHint": "5a54d8",
    "paletteNothing": "7340e5",
    "paletteCategory": "0d4002",
+   "paletteCategoryHint": "326246",
    "paletteRowHint": "a17be7",
    "result": "e7d4ff",
    "resultHint": "e2e845",
@@ -13417,6 +13465,7 @@
   },
   "place": {
    "category": "0d4002",
+   "categoryHint": "844161",
    "categories": {
     "recent": "cad834",
     "basic": "3f12ef",
@@ -13594,10 +13643,12 @@
    "filterHiddenHint": "f504f4",
    "filterReset": "d9c55d",
    "filterResetHint": "0fb172",
+   "columnName": "eb2c90",
+   "columnNameHint": "ae272f",
    "columnType": "a0331b",
-   "columnTypeHint": "bbf3fd",
+   "columnTypeHint": "499b56",
    "columnId": "48580c",
-   "columnIdHint": "693b4a"
+   "columnIdHint": "6a5545"
   },
   "undoHistory": {
    "noLevel": "ec7d69",

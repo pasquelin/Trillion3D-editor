@@ -64,7 +64,7 @@ async function facesOf(
   for (const { face, name: fileName } of names) {
     await breathe()
     watch?.signal?.throwIfAborted()
-    sampleFace(image, faceTable(face, size, undefined, table), turn, pixels, {
+    sampleFace(image, faceTable(face, size, table), turn, pixels, {
       size,
       start: 0,
       stride: size * 4,

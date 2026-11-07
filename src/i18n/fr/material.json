@@ -37,6 +37,7 @@
     "paletteSearchHint": "Tapez des mots du nom d’un nœud, de ce qu’il fait ou de sa famille ; les flèches parcourent la liste, Entrée prend la ligne éclairée",
     "paletteNothing": "Aucun nœud de ce nom",
     "paletteCategory": "Catégorie",
+    "paletteCategoryHint": "Ne montre qu’une famille de nœuds, parmi celles que ce graphe peut tenir",
     "paletteRowHint": "{{hint}}. Double-cliquez pour le poser au centre du graphe, ou glissez-le là où il va",
     "result": "Matière",
     "resultHint": "Le nœud de la matière : chaque entrée est une sortie que son domaine lit ; un fil branché y remplace l’attribut de base",

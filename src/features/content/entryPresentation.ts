@@ -4,12 +4,12 @@ import { documentIdParts, useFrontDocument } from '@/features/shell/documents'
 import { TRASH } from '@/model/project'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
-import { dirname } from '@/vfs/types'
 import type { EntryShape } from './EntryFace'
-import { entryFacts } from './entryFacts'
+import { entryFacts, folderOf } from './entryFacts'
 import { assetPathOf, splitName, type ListedEntry } from './fileOps'
 import { documentFace, fileInk, KIND_ICON, KIND_INK, sectionOf } from './kindStyle'
 import { pictureUrlOf, usePictureInputs } from './thumbnails'
+import { useProjectFolderName } from './useProjectFolderName'
 import { useProjectUrlsReady } from './useProjectFileUrl'
 
 /** An entry as the ported lists hold one: `Collection` and `Tree` key their rows by `id`. */
@@ -35,6 +35,7 @@ export function useEntryPreview(): (entry: ListedEntry) => string | undefined {
  */
 export function useEntryPresentation() {
   const { t, i18n } = useTranslation()
+  const root = useProjectFolderName()
   const roles = useProjectStore(state => state.roles)
   const level = useLevelStore(state => state.path)
   // The level's tab carries no path: the open level is `level`, beside it.
@@ -76,8 +77,8 @@ export function useEntryPresentation() {
     const section = sectionFor(entry)
     if (section) return t(`content.role.${section}`)
     // A file, or a model (one asset): the asset tooltip, what it is, weighs and when it moved.
-    if (entry.kind === 'file') return entryFacts(entry, t, i18n.language, searching)
-    return searching ? t('content.inFolder', { folder: dirname(entry.path) || '/' }) : undefined
+    if (entry.kind === 'file') return entryFacts(entry, t, i18n.language, searching, root)
+    return searching ? t('content.inFolder', { folder: folderOf(entry.path, root) }) : undefined
   }
   const isOpen = (entry: ListedEntry): boolean => entry.path === level || entry.path === front
 

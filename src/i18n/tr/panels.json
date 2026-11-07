@@ -23,6 +23,7 @@
   },
   "place": {
     "category": "Kategori",
+    "categoryHint": "Yalnızca bir aktör ailesini gösterir: ışıklar, şekiller, hacimler, efektler…",
     "categories": {
       "recent": "Son yerleştirilenler",
       "basic": "Temel",
@@ -200,10 +201,12 @@
     "filterHiddenHint": "Yalnızca görülemeyenleri gösterir: sahne tarafından (göz simgesiyle) ya da görünümden gizlenenleri.",
     "filterReset": "Filtreleri kaldır",
     "filterResetHint": "Tüm ağacı yeniden gösterir.",
+    "columnName": "Ad",
+    "columnNameHint": "Ağacı ada göre A’dan Z’ye sıralar, her aktör kendi grubundakiler arasında yer alır. İkinci tıklama sıralamayı tersine çevirir, üçüncüsü sahnenin sırasını geri getirir; bir aktörün iki başka aktör arasına sürüklenebildiği tek sıra budur.",
     "columnType": "Tür",
-    "columnTypeHint": "Aktörün türü: şekil, ışık, kamera…",
+    "columnTypeHint": "Aktörün türü: şekil, ışık, kamera… Anahat’ta yer azaldığında, sütun tanımlayıcıdan sonra yer verir; böylece ad okunabilir kalır.",
     "columnId": "Tanımlayıcı",
-    "columnIdHint": "Aktörün, eylemlerin ve betiklerin adıyla andığı tanımlayıcısı."
+    "columnIdHint": "Aktörün, eylemlerin ve betiklerin adıyla andığı tanımlayıcısı. Anahat’ta yer azaldığında ilk olarak bu sütun yer verir; böylece ad okunabilir kalır."
   },
   "undoHistory": {
     "noLevel": "Açık sahne ya da belge yok: önde olanın geri alma geçmişi burada görünecek.",

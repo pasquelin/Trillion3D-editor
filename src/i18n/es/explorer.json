@@ -17,6 +17,7 @@
     "crumbs": "Carpeta mostrada",
     "projectFolder": "Proyecto",
     "crumbHint": "Sube de nuevo hasta esta carpeta",
+    "crumbHereHint": "La carpeta mostrada; un clic la muestra completa de nuevo, sin la búsqueda en curso",
     "back": "Anterior",
     "backHint": "Vuelve a la carpeta mostrada justo antes",
     "forward": "Siguiente",
@@ -27,7 +28,13 @@
     "fileInfoHint": "Abre una ventana que cuenta todo lo que el estudio sabe de esta entrada",
     "sort": {
       "name": "Nombre, de la A a la Z",
-      "nameDesc": "Nombre, de la Z a la A"
+      "nameDesc": "Nombre, de la Z a la A",
+      "type": "Tipo, de la A a la Z",
+      "typeDesc": "Tipo, de la Z a la A",
+      "sizeDesc": "Tamaño, el más grande primero",
+      "size": "Tamaño, el más pequeño primero",
+      "modifiedDesc": "Modificado, el más reciente primero",
+      "modified": "Modificado, el más antiguo primero"
     }
   }
 }

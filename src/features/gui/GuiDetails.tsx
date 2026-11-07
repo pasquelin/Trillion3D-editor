@@ -25,7 +25,6 @@ import {
 } from '@shared/domain/ui'
 import { UI_RESOLUTION_IDS, uiResolutionOf } from '@shared/domain/uiResolution'
 import { PANEL_SCROLL } from '@/components/panelStyles'
-import { usePropertyFiltering } from '@/components/propertyFilter'
 import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
@@ -270,7 +269,6 @@ function LimitsSection({
   waits: Waits
 }) {
   const { t } = useTranslation()
-  const searching = usePropertyFiltering()
   const place = element.place
   const set = (fields: Partial<UiElement['place']>) => patch({ place: fields })
   const axes = { width: waits('limitWidth'), height: waits('limitHeight') }
@@ -279,7 +277,7 @@ function LimitsSection({
       title={t('gui.sections.limits')}
       description={t('gui.limitsHint')}
       scId="gui.limits"
-      defaultOpen={searching}
+      defaultOpen={false}
     >
       <SizeRow
         label={t('gui.fields.minSize')}
@@ -897,7 +895,6 @@ const describeSource = (binding: UiBinding): string =>
 /** What the running game shows in this element: `game.state` keys read every frame. */
 function BindingsSection({ documentId, element }: { documentId: string; element: UiElement }) {
   const { t } = useTranslation()
-  const searching = usePropertyFiltering()
   // The whole list from the store, filtered here: a filtered array is a new one at every read,
   // which a store selector would take for a change and re-render on for ever.
   const all = useGuis(state => guiOf(state, documentId).document.bindings)
@@ -931,7 +928,7 @@ function BindingsSection({ documentId, element }: { documentId: string; element:
       title={t('gui.sections.bindings')}
       description={t('gui.bindingsHint')}
       scId="gui.bindings"
-      defaultOpen={searching || bindings.length > 0}
+      defaultOpen={bindings.length > 0}
     >
       {bindings.map(binding => (
         <PropertyLine

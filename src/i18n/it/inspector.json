@@ -11,6 +11,7 @@
     "linkAxesHint": "Un asse spostato trascina con sé gli altri, nel rapporto che avevano al momento del blocco",
     "sectionFoldHint": "Ripiega questo gruppo di proprietà",
     "sectionUnfoldHint": "Dispiega questo gruppo di proprietà",
+    "sectionOff": "Interruttore spento: accendetelo nella riga del titolo per vedere le sue impostazioni",
     "reset": "Torna al valore predefinito",
     "resetHint": "Rimette questa proprietà dov’era prima che qualcosa la cambiasse",
     "transform": "Trasformazione",

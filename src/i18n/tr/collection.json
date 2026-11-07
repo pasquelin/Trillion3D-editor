@@ -3,15 +3,22 @@
     "search": "Ara…",
     "searchHint": "Koleksiyonu ada göre filtreler",
     "sort": "Sırala",
+    "sortHint": "Öğelerin listelenme sırasını değiştirir",
     "gridView": "Simgeler",
     "listView": "Liste",
     "smaller": "Küçük resimleri küçült",
     "larger": "Küçük resimleri büyüt",
+    "gridViewHint": "Öğeleri her birinde önizlemesi olan küçük resimler olarak gösterir",
+    "listViewHint": "Öğeleri liste olarak, satır başına bir tane gösterir",
+    "smallerHint": "Daha küçük resimler, bir seferde daha fazlasını görmek için",
+    "largerHint": "Daha büyük resimler, her birini daha iyi görmek için",
     "loading": "Yükleniyor…",
     "noMatch": "Bu filtre için sonuç yok.",
     "more": "Daha çok filtre",
     "fewer": "Daha az filtre",
     "moreHint": "Kalan filtreleri ve görüntüleme seçeneklerini gösterir",
-    "fewerHint": "Koleksiyona yer açmak için filtreleri katlar"
+    "fewerHint": "Koleksiyona yer açmak için filtreleri katlar",
+    "overflow": "Daha fazla araç",
+    "overflowHint": "Çubuğun, yer olmadığı için artık sığmayan komutları"
   }
 }

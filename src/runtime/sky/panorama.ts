@@ -26,18 +26,14 @@ function panoramaPlace(x: number, y: number, z: number): { u: number; down: numb
   }
 }
 
-type Direction = readonly [number, number, number]
-
 /**
  * Where each texel of a square face looks, as (u, down) pairs, rows from the top: a face is a
- * rectangle of pixels that each ask the panorama which part of the sky they are. `toScene` is for
- * a cube whose frame is not the scene's (`skyLight.ts`); `table`, filled whole, for faces made one
- * after the other in the same one.
+ * rectangle of pixels that each ask the panorama which part of the sky they are. `table`, filled
+ * whole, for faces made one after the other in the same one (`skyboxExport.ts`).
  */
 export function faceTable(
   face: CubeFace,
   size: number,
-  toScene: (x: number, y: number, z: number) => Direction = (x, y, z) => [x, y, z],
   table = new Float32Array(size * size * 2),
 ): Float32Array {
   const { forward, right, up } = FACE_BASES[face]
@@ -46,12 +42,11 @@ export function faceTable(
     const t = 1 - (2 * (row + 0.5)) / size
     for (let column = 0; column < size; column++) {
       const s = (2 * (column + 0.5)) / size - 1
-      const [x, y, z] = toScene(
+      const place = panoramaPlace(
         forward[0] + s * right[0] + t * up[0],
         forward[1] + s * right[1] + t * up[1],
         forward[2] + s * right[2] + t * up[2],
       )
-      const place = panoramaPlace(x, y, z)
       table[at++] = place.u
       table[at++] = place.down
     }
@@ -60,11 +55,8 @@ export function faceTable(
 }
 
 /** The six faces' tables, in the order `CUBE_FACES` is written in. */
-export function faceTables(
-  size: number,
-  toScene?: (x: number, y: number, z: number) => Direction,
-): Float32Array[] {
-  return CUBE_FACES.map(face => faceTable(face, size, toScene))
+export function faceTables(size: number): Float32Array[] {
+  return CUBE_FACES.map(face => faceTable(face, size))
 }
 
 /**

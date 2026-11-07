@@ -2,9 +2,12 @@ import { arrangedRegistry, shownIn, ZONES } from '@pasquelin/panels'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { EDITOR_ACTIONS } from '@/features/editor/actions'
-import { useEditorStore } from '@/stores/editor'
+import { EDITOR_MODES, useEditorStore } from '@/stores/editor'
+import type { Project } from '@/model/project'
+import { useLevelStore } from '@/stores/level'
+import { useProjectStore } from '@/stores/project'
 import { COMMANDS } from './commands'
-import { useFrontDocument } from './documents'
+import { DOCUMENT_KINDS, documentId, useFrontDocument } from './documents'
 import {
   DEFAULT_OPEN,
   followDocuments,
@@ -39,6 +42,8 @@ beforeAll(() => registerActions(EDITOR_ACTIONS))
 
 beforeEach(() => {
   useEditorStore.setState({ mode: 'select' })
+  // A project settled with nothing on its way: a tab-less centre is the start screen.
+  useProjectStore.setState({ known: true, opening: false })
   useFrontDocument.setState({ id: 'level' })
   panelsStore.setState({ views: {}, view: 'default' })
   panelsStore.getState().reset()
@@ -111,6 +116,91 @@ describe('the right column', () => {
       spec => spec.zone === 'right' && spec.slot === 'primary',
     )
     expect(leader?.opens).toBe(460)
+  })
+})
+
+// A material's column was 380 px on its preview and shrank to the chassis' own on Génération.
+describe('the width a zone opens at', () => {
+  /** The view the shell brings forward for a tab of this kind, or for none. */
+  const viewOf = (kind: PanelState['documentKind']): string => {
+    useFrontDocument.setState({ id: kind ? documentId(kind, 'Files/a') : null })
+    return panelsStore.getState().view
+  }
+  const materialTypes: PanelState['materialType'][] = [null, 'material', 'instance', 'function']
+
+  it('is one per zone in each view, whatever panel leads it', () => {
+    const widths = new Map<string, Set<number | undefined>>()
+    for (const documentKind of [null, ...DOCUMENT_KINDS]) {
+      const view = viewOf(documentKind)
+      for (const materialType of materialTypes)
+        for (const mode of EDITOR_MODES)
+          for (const spec of panelsOffered(mode, { documentKind, materialType })) {
+            if (spec.slot !== 'primary') continue
+            const key = `${view} ${spec.zone}`
+            widths.set(key, (widths.get(key) ?? new Set()).add(spec.opens))
+          }
+    }
+    // The zone named beside its count, so a failure says which one.
+    for (const [zone, opens] of widths) expect([zone, [...opens]]).toEqual([zone, [[...opens][0]]])
+  })
+})
+
+// The start screen's centre is the template library: the band's own beside it is the same twice.
+describe('the start screen', () => {
+  it('offers no Library in the band, which a tab in front brings back', () => {
+    expect(offered({ documentKind: null, materialType: null })).not.toContain('library')
+    // Nor any panel of a document: there is none, and each would only say so.
+    expect(offered({ documentKind: null, materialType: null })).toEqual([
+      'generator',
+      'content',
+      'log',
+      'problems',
+      'history',
+    ])
+    expect(offered({ documentKind: 'level', materialType: null })).toContain('library')
+    expect(offered({ documentKind: 'code', materialType: null })).toContain('library')
+  })
+
+  it('stands in a view of its own without the band’s Library, the level’s kept as it was', () => {
+    panelsStore.getState().show('library')
+
+    useFrontDocument.setState({ id: null })
+    expect(panelsStore.getState().view).toBe('startScreen')
+    expect(isShown('library')).toBe(false)
+    expect(shownIn(panelsStore.getState(), 'bottomLeft').primary).toBe('content')
+    // The columns round it would only say there is no scene: the library has their width.
+    expect(isShown('place') || isShown('outliner') || isShown('details')).toBe(false)
+    // What a reload during the start screen reads back for the level.
+    expect(panelsStore.getState().views.default?.bottomLeft?.primary).toBe('library')
+
+    useFrontDocument.setState({ id: 'level' })
+    expect(panelsStore.getState().view).toBe('default')
+    expect(isShown('library')).toBe(true)
+    expect(isShown('outliner')).toBe(true)
+  })
+
+  it('is entered once the closed scene is let go, its tab gone first', () => {
+    // Only the name is read here: the panels ask whether a project is open, not what it holds.
+    useProjectStore.setState({ project: { name: 'Test' } as Project })
+    useLevelStore.setState({ path: 'Scenes/Main.scene.json' })
+    useFrontDocument.setState({ id: null })
+    expect(panelsStore.getState().view).toBe('default')
+
+    useLevelStore.setState({ path: null })
+    expect(panelsStore.getState().view).toBe('startScreen')
+    useProjectStore.setState({ project: null })
+  })
+
+  it('is not entered while a scene is on its way, as during a reload', () => {
+    panelsStore.getState().show('library')
+    useProjectStore.setState({ opening: true })
+    useFrontDocument.setState({ id: null })
+    expect(panelsStore.getState().view).toBe('default')
+    expect(isShown('library')).toBe(true)
+
+    // The opening settles with no scene to show: then the centre is the start screen.
+    useProjectStore.setState({ opening: false })
+    expect(panelsStore.getState().view).toBe('startScreen')
   })
 })
 
@@ -196,7 +286,6 @@ describe('the panels a tab in front uses', () => {
     level,
     material,
     instance,
-    { documentKind: null, materialType: null },
     { documentKind: 'levelSequence', materialType: null },
     { documentKind: 'gui', materialType: null },
     { documentKind: 'character', materialType: null },

@@ -1,6 +1,7 @@
 import { NEUTRAL_ADJUSTMENTS, type AdjustmentStack } from './adjustments'
 import type { SphericalAngles } from './angles'
 import type { AssetGeneration } from './cloudAsset'
+import { nameOf, parentOf } from './folder'
 
 /**
  * A skybox — ported from AI Desktop Studio: one equirectangular picture, or here a 360° video as
@@ -89,10 +90,30 @@ export function faceFileNames(name: string): { face: CubeFace; name: string }[] 
   return CUBE_FACES.map(face => ({ face, name: `${name}_${FACE_LABELS[face]}` }))
 }
 
-/** Whether a file's name is that of an exported face: one sixth of a sky, no panorama to hang. */
-export function isFaceFileName(name: string): boolean {
-  const stem = name.slice(0, name.lastIndexOf('.'))
-  return CUBE_FACES.some(face => stem.endsWith(`_${FACE_LABELS[face]}`))
+/** A face's file name as an export writes it (`faceFileNames`): its base, its label, an extension. */
+const FACE_NAME = new RegExp(
+  `^(.*)_(${CUBE_FACES.map(face => FACE_LABELS[face]).join('|')})(\\.[^.]*)?$`,
+)
+
+/**
+ * The paths that are faces of an exported set: one folder holding all six `<base>_Rt`… with the
+ * same base — one sixth of a sky, no panorama to hang. A lone `Peak_Up.png` is a picture like any
+ * other. The one rule for a face, wherever a sky picture is told from one.
+ */
+export function exportedFaces(paths: readonly string[]): ReadonlySet<string> {
+  const sets = new Map<string, { labels: Set<string>; paths: string[] }>()
+  for (const path of paths) {
+    const [, base, label] = FACE_NAME.exec(nameOf(path)) ?? []
+    if (base === undefined || label === undefined) continue
+    // Folder and base together: `Dusk/Dusk_Rt.png` and `Dawn/Dusk_Rt.png` are two sets.
+    const key = JSON.stringify([parentOf(path), base])
+    const set = sets.get(key) ?? { labels: new Set<string>(), paths: [] }
+    set.labels.add(label)
+    set.paths.push(path)
+    sets.set(key, set)
+  }
+  const whole = [...sets.values()].filter(set => set.labels.size === CUBE_FACES.length)
+  return new Set(whole.flatMap(set => set.paths))
 }
 
 export type SkyboxEnvironment = {

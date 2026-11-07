@@ -253,6 +253,20 @@ export const STATUS_FLYOUT_LIST = 'max-h-80 w-80 overflow-auto pe-2'
 export const PANE_TOOLBAR = 'absolute top-2 start-2'
 
 /**
+ * The transparency checker, as one repeating gradient: no image, and no hex. What shows nothing
+ * has to be told from what is painted, for a picture and for an interface drawn over a game.
+ */
+export const TRANSPARENCY_CHECKER =
+  'bg-[length:16px_16px] bg-[image:repeating-conic-gradient(var(--color-chassis)_0_25%,var(--color-panel)_0_50%)]'
+
+/**
+ * The same for a column long enough to outgrow its pane: it wraps rather than being cut. The rules
+ * between groups keep the width they have in ONE column (`w-4/5` of it): as a share of a wrapped bar
+ * they would widen the first column and push the second out.
+ */
+export const PANE_TOOLBAR_COLUMN = `${PANE_TOOLBAR} max-h-[calc(100%-1rem)] flex-wrap content-start [&>span]:w-[calc(var(--sc-control)*0.8)]`
+
+/**
  * A surface laid beside that column rather than under it — the snap bar. The offset is a gauge
  * (`--sc-pane-aside`) and not a number here: it follows `--sc-control`, so a change of density
  * cannot leave the two overlapping.

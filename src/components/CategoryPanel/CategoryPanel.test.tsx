@@ -30,6 +30,7 @@ function panel(recents: () => readonly Thing[] = () => [], sections = SECTIONS) 
       keyOf={keyOf}
       describe={describe}
       categoryLabel="Category"
+      categoryHint="Shows one family only"
       onActivate={onActivate}
       onDragStart={() => {}}
     />,
