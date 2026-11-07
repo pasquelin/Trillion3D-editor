@@ -339,8 +339,8 @@ export function createJobManager(options: JobManagerDeps): JobManager {
         settle(entry, 'cancelled')
         return
       }
-      // Otherwise a sent job is done only on the cloud's yes: dropped, its note left a generation
-      // that may still run, paid for and never collected.
+      // Otherwise a sent job is done only on the cloud's answer (`abandon`): dropped, its note left
+      // a generation that may still run, paid for and never collected.
       return await stopCancelled(entry)
     }
     const canResume = entry.remoteId !== null && !forGood && entry.resumes < MAX_RESUMES
