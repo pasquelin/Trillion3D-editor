@@ -34,7 +34,12 @@
     "bridgeOpenHint": "Mostra lo stato del ponte MCP e l’ultima azione dell’IA",
     "bridgeLooking": "Ricerca del ponte MCP su questo computer…",
     "lastAction": "Ultima azione dell’IA: {{action}}, {{when}}",
-    "noAction": "L’IA non ha ancora fatto nulla in questa scheda."
+    "noAction": "L’IA non ha ancora fatto nulla in questa scheda.",
+    "readoutFps": "{{fps}} FPS",
+    "readoutIdle": "– FPS",
+    "readoutGpu": "GPU {{size}}",
+    "readoutHeap": "JS {{size}}",
+    "readoutHint": "Immagini disegnate al secondo, memoria della scheda grafica e memoria della pagina. Un trattino: il motore disegna solo quando qualcosa cambia. Un clic apre il suo pannello delle statistiche."
   },
   "help": {
     "about": {

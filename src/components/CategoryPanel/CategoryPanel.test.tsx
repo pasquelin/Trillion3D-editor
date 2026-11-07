@@ -25,8 +25,7 @@ function panel(recents: () => readonly Thing[] = () => [], sections = SECTIONS) 
       panel="place"
       scId="test.panel"
       sections={sections}
-      recents={recents}
-      recentTitle="Recent"
+      recents={{ title: 'Recent', read: recents }}
       keyOf={keyOf}
       describe={describe}
       categoryLabel="Category"

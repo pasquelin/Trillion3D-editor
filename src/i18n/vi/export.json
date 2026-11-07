@@ -177,7 +177,7 @@
       "drawMaxHint": "Khoảng cách hiển thị tối đa: khi xa hơn khoảng cách này tới điểm nhìn, tính bằng mét, đối tượng không được vẽ; 0: không giới hạn.",
       "farField": "Trường xa",
       "farFieldHint": "Khi bật, độ sâu đã chuẩn bị của mỗi khung nhìn sẽ vẽ đối tượng, và khi đó nó dùng để loại sớm những gì nó che khuất.",
-      "noHlodForObject": "Mô hình này không xây dựng HLOD nào: hãy tạo các lớp HLOD ở trên để đặt đối tượng này vào một lớp.",
+      "noHlodForObject": "Mô hình này không xây dựng HLOD nào: hãy tạo các lớp HLOD trước để đặt đối tượng này vào một lớp.",
       "excluded": "ngoài HLOD",
       "kept": "giữ nguyên",
       "alwaysLoaded": "luôn được tải",

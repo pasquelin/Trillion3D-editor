@@ -36,7 +36,14 @@
       "selectChildren": "चाइल्ड चुनें",
       "selectSameKind": "एक ही प्रकार चुनें",
       "attach": "ऐक्टर अटैच करें",
-      "lockMovement": "मूवमेंट लॉक करें"
+      "lockMovement": "मूवमेंट लॉक करें",
+      "getPartition": "सीन का HLOD और ग्रिड पढ़ें",
+      "setHlodLayers": "सीन की HLOD लेयर सेट करें",
+      "renameHlodLayer": "सीन की एक HLOD लेयर का नाम बदलें",
+      "setPartitionGrids": "सीन की स्ट्रीमिंग ग्रिड सेट करें",
+      "renamePartitionGrid": "सीन की एक ग्रिड का नाम बदलें",
+      "setActorPartition": "किसी ऐक्टर का HLOD और स्ट्रीमिंग सेट करें",
+      "showPartition": "सीन का HLOD और ग्रिड खोलें"
     },
     "project": {
       "list": "प्रोजेक्ट की सूची दें",
@@ -475,7 +482,9 @@
       "applyProfile": "स्केलेटन प्रोफ़ाइल लागू करें",
       "saveProfile": "स्केलेटन प्रोफ़ाइल सहेजें",
       "undo": "कैरेक्टर का सुधार पूर्ववत करें",
-      "redo": "कैरेक्टर का सुधार फिर से करें"
+      "redo": "कैरेक्टर का सुधार फिर से करें",
+      "modelInfo": "मॉडल किस चीज़ से बना है, यह पढ़ें",
+      "openAnimation": "एनिमेशन विंडो खोलें"
     },
     "details": {
       "search": "विवरण में खोजें",

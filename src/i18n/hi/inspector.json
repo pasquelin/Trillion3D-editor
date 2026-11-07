@@ -294,7 +294,6 @@
     "playerStart": "खिलाड़ी का आरंभ बिंदु",
     "constraint": "भौतिकी बाधा",
     "animationLibrary": "उपलब्ध मोशन",
-    "animationLibraryEmpty": "यहां अभी कोई मोशन नहीं है। इंपोर्ट टैब किसी फ़ाइल से एक जोड़ता है।",
     "animationImportHint": "स्वीकृत फ़ॉर्मैट: {{formats}}। फ़ाइलें प्रोजेक्ट के Animations फ़ोल्डर में कॉपी की जाती हैं।",
     "animationImportPick": "फ़ाइल चुनें…",
     "animationImportRefused": "उस फ़ाइल में कोई मोशन नहीं है।",

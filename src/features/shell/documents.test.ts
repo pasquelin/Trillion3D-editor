@@ -1,11 +1,23 @@
 // @vitest-environment jsdom
 import { createDockview, type DockviewApi } from 'dockview-react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { startPlay, stopPlay } from '@/features/play/play'
 import { emptyLevel } from '@/model/factory'
 import { act, renderHook } from '@/testing/library-fixtures'
+import { documentIsMarkedModified } from '@/stores/documentModified'
 import { closeLevel, openLevel } from '@/stores/level'
-import { documentId, openDocument, setDocumentsApi, useFrontDocument } from './documents'
+import {
+  documentId,
+  layoutDocuments,
+  markDocumentModified,
+  modelTabBecomesCharacter,
+  openDocument,
+  openDocumentIds,
+  setDocumentsApi,
+  showDocumentTab,
+  useFrontDocument,
+  useTabToRename,
+} from './documents'
 import { followDocuments, panelsStore, usePanelState } from './panels'
 
 // Dockview watches its host's size; jsdom has no observer, and nothing here is measured.
@@ -56,6 +68,8 @@ describe('a tab of the centre', () => {
       bubbles: true,
       cancelable: true,
       button: 0,
+      // Away from where these suites click: at the same spot, it would be a second click.
+      clientX: 900,
       ...init,
     })
     tab.dispatchEvent(event)
@@ -120,58 +134,205 @@ describe('a tab of the centre', () => {
   })
 
   describe('and the arrangement around it', () => {
-    const view = () => panelsStore.getState().view
-    let stop = () => {}
-
-    beforeEach(() => {
-      vi.useFakeTimers()
-    })
-
-    afterEach(() => {
-      stop()
-      vi.useRealTimers()
-    })
-
-    it('waits for a second click: moved at once, it would land beside the tab', () => {
+    it('follows at the click itself: no moment with the other document’s panels', () => {
       const dock = centre()
-      stop = followDocuments()
-      const material = view()
-
-      tabHolding('level').dispatchEvent(new MouseEvent('click', { bubbles: true }))
-
-      expect(dock.activePanel?.id).toBe('level')
-      expect(view()).toBe(material)
-
-      vi.advanceTimersByTime(300)
-
-      expect(view()).not.toBe(material)
-    })
-
-    it('keeps the panels offered with it: moved apart, the tab would move at the click', () => {
-      centre()
+      const stop = followDocuments()
       const { result, unmount } = renderHook(() => usePanelState())
-      expect(result.current.documentKind).toBe('material')
+      const material = panelsStore.getState().view
 
       act(() => {
         tabHolding('level').dispatchEvent(new MouseEvent('click', { bubbles: true }))
       })
-      expect(result.current.documentKind).toBe('material')
 
-      act(() => {
-        vi.advanceTimersByTime(300)
-      })
+      expect(dock.activePanel?.id).toBe('level')
+      expect(panelsStore.getState().view).not.toBe(material)
       expect(result.current.documentKind).toBe('level')
       unmount()
+      stop()
+    })
+  })
+
+  describe('a model waiting for its compile, once compiled', () => {
+    const SOURCE = 'Models/Chest.glb'
+    const MANIFEST = 'Models/Chest/native/full/manifest.json'
+    const character = documentId('character', MANIFEST)
+
+    it('gives way to its character tab, where it stood and in front as it was', () => {
+      const dock = centre()
+      openDocument('model', SOURCE)
+      openDocument('code', 'Scripts/Last.ts')
+      showDocumentTab(documentId('model', SOURCE))
+
+      modelTabBecomesCharacter(SOURCE, MANIFEST)
+
+      expect(openDocumentIds()).toEqual([
+        'level',
+        documentId('material', MATERIAL),
+        character,
+        documentId('code', 'Scripts/Last.ts'),
+      ])
+      expect(dock.activePanel?.id).toBe(character)
+      expect(dock.getPanel(character)?.title).toBe('Chest')
     })
 
-    it('follows at once a tab brought forward by other means', () => {
+    it('stays behind if another tab came forward meanwhile', () => {
       const dock = centre()
-      stop = followDocuments()
-      const material = view()
+      openDocument('model', SOURCE)
+      showDocumentTab('level')
 
-      dock.getPanel('level')?.api.setActive()
+      modelTabBecomesCharacter(SOURCE, MANIFEST)
 
-      expect(view()).not.toBe(material)
+      expect(dock.activePanel?.id).toBe('level')
+      expect(openDocumentIds()).toContain(character)
+    })
+
+    it('leaves the unsaved mark of a character tab already open', () => {
+      centre()
+      openDocument('character', MANIFEST, 'Chest')
+      markDocumentModified('character', MANIFEST, true)
+      openDocument('model', SOURCE)
+
+      modelTabBecomesCharacter(SOURCE, MANIFEST)
+
+      expect(documentIsMarkedModified(character)).toBe(true)
+    })
+
+    it('brings its character tab forward when it is already open: one file, one tab', () => {
+      const dock = centre()
+      openDocument('character', MANIFEST, 'Chest')
+      openDocument('model', SOURCE)
+
+      modelTabBecomesCharacter(SOURCE, MANIFEST)
+
+      expect(openDocumentIds().filter(id => id === character)).toHaveLength(1)
+      expect(openDocumentIds()).not.toContain(documentId('model', SOURCE))
+      expect(dock.activePanel?.id).toBe(character)
+    })
+  })
+
+  describe('drawn on an overlay, the centre laid out at a new size', () => {
+    /** The level's overlay, with its group's content at (300, 90), 700 by 500, its shell at (100, 40). */
+    function overlayOfLevel(dock: DockviewApi): HTMLElement {
+      const level = dock.getPanel('level')
+      const overlay = level?.view.content.element.parentElement
+      const content = level?.group.element.querySelector('.dv-content-container')
+      if (!overlay?.parentElement || !content) throw new Error('no overlay')
+      content.getBoundingClientRect = () => new DOMRect(300, 90, 700, 500)
+      overlay.parentElement.getBoundingClientRect = () => new DOMRect(100, 40, 1800, 900)
+      overlay.style.width = 'before'
+      return overlay
+    }
+
+    it('has it over its group at once, no frame later', () => {
+      const dock = centre()
+      showDocumentTab('level')
+      const overlay = overlayOfLevel(dock)
+
+      layoutDocuments(1800, 900)
+
+      expect(overlay.style.left).toBe('200px')
+      expect(overlay.style.top).toBe('50px')
+      expect(overlay.style.width).toBe('700px')
+      expect(overlay.style.height).toBe('500px')
+    })
+
+    it('leaves it where it is behind another tab: nothing is seen of it', () => {
+      const dock = centre()
+      const overlay = overlayOfLevel(dock)
+
+      layoutDocuments(1800, 900)
+
+      expect(overlay.style.left).not.toBe('200px')
+    })
+  })
+
+  describe('clicked twice, the panels having moved it away', () => {
+    /** What took the tab's place under the pointer, and whether it hears anything. */
+    function underPointer() {
+      const under = document.createElement('div')
+      const heard: string[] = []
+      for (const type of ['pointerdown', 'pointerup', 'click', 'dblclick'])
+        under.addEventListener(type, () => heard.push(type))
+      document.body.append(under)
+      return { under, heard }
+    }
+    const at = (x: number, y: number, timeStamp: number) => {
+      const event = new MouseEvent('pointerdown', {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+        clientX: x,
+        clientY: y,
+      })
+      Object.defineProperty(event, 'timeStamp', { value: timeStamp })
+      return event
+    }
+    function clickTab(id: string): number {
+      const click = new MouseEvent('click', { bubbles: true, clientX: 100, clientY: 20 })
+      tabHolding(id).dispatchEvent(click)
+      return click.timeStamp
+    }
+
+    afterEach(() => {
+      useTabToRename.setState({ id: null })
+    })
+
+    it('renames it, and touches nothing of what took its place', () => {
+      centre()
+      const when = clickTab('level')
+      const { under, heard } = underPointer()
+
+      under.dispatchEvent(at(100, 20, when + 150))
+      for (const type of ['pointerup', 'click', 'dblclick'])
+        under.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: 100, clientY: 20 }))
+
+      expect(useTabToRename.getState().id).toBe('level')
+      expect(heard).toEqual([])
+    })
+
+    it('leaves a third click to the field the double-click opened', () => {
+      centre()
+      clickTab('level')
+      const second = new MouseEvent('click', {
+        bubbles: true,
+        clientX: 100,
+        clientY: 20,
+        detail: 2,
+      })
+      tabHolding('level').dispatchEvent(second)
+      const { under, heard } = underPointer()
+
+      under.dispatchEvent(at(100, 20, second.timeStamp + 100))
+
+      expect(useTabToRename.getState().id).toBeNull()
+      expect(heard).toEqual(['pointerdown'])
+    })
+
+    it('asks nothing of a tab gone in between, and leaves the click alone', () => {
+      const dock = centre()
+      const when = clickTab('level')
+      dock.getPanel('level')?.api.close()
+      const { under, heard } = underPointer()
+
+      under.dispatchEvent(at(100, 20, when + 150))
+
+      expect(useTabToRename.getState().id).toBeNull()
+      expect(heard).toEqual(['pointerdown'])
+    })
+
+    it.each([
+      ['too late', 100, 20, 1000],
+      ['somewhere else', 300, 20, 150],
+    ])('leaves alone a click that comes %s', (_case, x, y, after) => {
+      centre()
+      const when = clickTab('level')
+      const { under, heard } = underPointer()
+
+      under.dispatchEvent(at(x, y, when + after))
+      under.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+
+      expect(useTabToRename.getState().id).toBeNull()
+      expect(heard).toEqual(['pointerdown', 'click'])
     })
   })
 

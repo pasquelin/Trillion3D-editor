@@ -4,12 +4,17 @@ import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { readText } from '@/vfs/types'
 import {
+  browsableListing,
   freePath,
   groupLandingFolder,
   listEntries,
   listFolders,
   moveToTrash,
   originalPathOf,
+  projectListing,
+  sourcesGoingWith,
+  sourcesMovingWith,
+  sourcesRenamedBack,
   restoreFromTrash,
   splitName,
 } from './fileOps'
@@ -160,5 +165,97 @@ describe('the trash', () => {
     expect(restored.done[0]?.to).toBe('a 2.png')
     expect(await readText(fs, 'a 2.png')).toBe('first')
     expect(await fs.list('.trash')).toEqual([])
+  })
+})
+
+describe('a model and the file it was compiled from', () => {
+  const compiled = (name: string, source?: string) => ({
+    [`Models/${name}/native/full/manifest.json`]: '{}',
+    ...(source ? { [`Models/${name}/.compile.json`]: JSON.stringify({ source }) } : {}),
+  })
+  const project = () =>
+    memoryFileSystem({
+      'Models/Hero.glb': 'a',
+      'Models/Crate.glb': 'b',
+      'Models/Loose.glb': 'c',
+      ...compiled('Hero', 'Models/Hero.glb'),
+      ...compiled('Twin', 'Models/Hero.glb'),
+      ...compiled('Crate', 'Models/Crate.glb'),
+      ...compiled('Old'),
+    })
+  const pathsOf = (listing: readonly { path: string }[]) => listing.map(entry => entry.path)
+
+  it('reads as one entry in the browser, a file not compiled yet left in sight', async () => {
+    const paths = pathsOf(await browsableListing(project()))
+
+    expect(paths).toContain('Models/Hero')
+    expect(paths).not.toContain('Models/Hero.glb')
+    expect(paths).toContain('Models/Loose.glb')
+    expect(paths).toContain('Models/Old')
+  })
+
+  it('stays two entries for what picks a file', async () => {
+    expect(pathsOf(await projectListing(project()))).toContain('Models/Hero.glb')
+  })
+
+  it('leaves together, the model alone or inside a folder', async () => {
+    const listing = await projectListing(project())
+
+    expect(sourcesGoingWith(listing, ['Models/Crate'])).toEqual(['Models/Crate.glb'])
+    expect(sourcesGoingWith(listing, ['Models'])).toContain('Models/Crate.glb')
+  })
+
+  it('leaves a source another model still records', async () => {
+    const listing = await projectListing(project())
+
+    expect(sourcesGoingWith(listing, ['Models/Hero'])).toEqual([])
+    expect(sourcesGoingWith(listing, ['Models/Hero', 'Models/Twin'])).toEqual(['Models/Hero.glb'])
+  })
+
+  it('stays one entry in the trash, and comes back as it left', async () => {
+    const fs = memoryFileSystem({
+      '.trash/stamp/Models/Hero.glb': 'a',
+      '.trash/stamp/Models/Hero/native/full/manifest.json': '{}',
+      '.trash/stamp/Models/Hero/.compile.json': JSON.stringify({ source: 'Models/Hero.glb' }),
+    })
+
+    expect(pathsOf(await browsableListing(fs, true))).not.toContain('.trash/stamp/Models/Hero.glb')
+    expect(sourcesMovingWith(await projectListing(fs, true), ['.trash/stamp/Models/Hero'])).toEqual(
+      ['.trash/stamp/Models/Hero.glb'],
+    )
+  })
+
+  it('says which model must learn the new name of a source that came back under another', async () => {
+    const listing = await projectListing(
+      memoryFileSystem({
+        '.trash/stamp/Models/Hero.glb': 'a',
+        '.trash/stamp/Models/Hero/native/full/manifest.json': '{}',
+        '.trash/stamp/Models/Hero/.compile.json': JSON.stringify({ source: 'Models/Hero.glb' }),
+      }),
+      true,
+    )
+    const model = { from: '.trash/stamp/Models/Hero', to: 'Models/Hero' }
+    const source = { from: '.trash/stamp/Models/Hero.glb', to: 'Models/Hero 2.glb' }
+
+    expect(sourcesRenamedBack(listing, [model, source])).toEqual([
+      { model: 'Models/Hero', source: 'Models/Hero 2.glb' },
+    ])
+    expect(sourcesRenamedBack(listing, [model, { ...source, to: 'Models/Hero.glb' }])).toEqual([])
+  })
+
+  it('leaves a source kept elsewhere in sight, and in place when the model goes', async () => {
+    const fs = memoryFileSystem({
+      'Imports/Chest.glb': 'a',
+      ...compiled('Chest', 'Imports/Chest.glb'),
+    })
+
+    expect(pathsOf(await browsableListing(fs))).toContain('Imports/Chest.glb')
+    expect(sourcesGoingWith(await projectListing(fs), ['Models/Chest'])).toEqual([])
+  })
+
+  it('takes no source that is already gone', async () => {
+    const fs = memoryFileSystem(compiled('Lost', 'Models/Lost.glb'))
+
+    expect(sourcesGoingWith(await projectListing(fs), ['Models/Lost'])).toEqual([])
   })
 })

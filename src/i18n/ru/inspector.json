@@ -294,7 +294,6 @@
     "playerStart": "Старт игрока",
     "constraint": "Ограничение",
     "animationLibrary": "Доступные движения",
-    "animationLibraryEmpty": "Пока здесь нет движений. Вкладка «Импорт» добавляет их из файла.",
     "animationImportHint": "Допустимые форматы: {{formats}}. Файлы копируются в папку «Анимации» проекта.",
     "animationImportPick": "Выбрать файл…",
     "animationImportRefused": "В этом файле нет движения.",

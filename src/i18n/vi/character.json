@@ -1,7 +1,6 @@
 {
   "character": {
     "motions": "Chuyển động",
-    "motionAdd": "Thêm một chuyển động",
     "motionSave": "Lưu chuyển động",
     "needs": {
       "motion": "Trước tiên hãy chọn một chuyển động trong mục Chuyển động.",
@@ -12,7 +11,9 @@
       "aligned": "Trước tiên hãy xoay một xương: các chi đã hướng đúng như các chi của bộ xương kia.",
       "allMapped": "Trước tiên hãy mở khóa một vai trò không có xương: các tên không còn gì để trao cho những vai trò khác.",
       "corrected": "Trước tiên hãy sửa một ánh xạ, một tư thế tham chiếu hoặc một chuỗi xương ở trên.",
-      "otherProfile": "Trước tiên hãy lưu hồ sơ của một bộ xương khác."
+      "otherProfile": "Trước tiên hãy lưu hồ sơ của một bộ xương khác.",
+      "nothingToPlay": "Mô hình này không có bộ xương và cũng không có hoạt ảnh: không có gì để chạy.",
+      "modelShown": "Chờ mô hình hiển thị trong khung nhìn."
     },
     "notifies": {
       "title": "Sự kiện",
@@ -68,8 +69,6 @@
       "waiting": "Đang chờ nhân vật…",
       "unsupported": "Trình duyệt này không có WebGPU: không thể hiển thị xem trước.",
       "failed": "Không thể tải nhân vật này.",
-      "model": "Nhân vật: {{name}}",
-      "motionsHint": "Những gì nhân vật có thể phát: các clip riêng của nó, thư viện, chuyển động của dự án hoặc clip của mô hình khác, được điều chỉnh theo bộ xương của nó.",
       "origins": {
         "library": "Thư viện",
         "import": "Nhập",
@@ -86,14 +85,15 @@
       "otherModelHint": "Một mô hình đã biên dịch khác của dự án: các clip của nó được điều chỉnh theo bộ xương của nhân vật này.",
       "noModel": "Không",
       "noOtherModel": "Không có mô hình nào khác đã biên dịch trong dự án này.",
-      "preview": "Xem trước",
       "loading": "Đang đọc và điều chỉnh chuyển động…",
       "positionHint": "Thời điểm của chuyển động đang hiển thị, tính bằng giây; kéo thanh trượt sẽ tạm dừng xem trước.",
       "rootHint": "Tại chỗ: hông giữ nguyên vị trí trên mặt đất, chỉ chiều cao của nó thay đổi; dùng cho một nhân vật mà game cho đi bộ. Có di chuyển (root motion): nhân vật di chuyển như trong chuyển động, trong xem trước và trong tệp đã lưu; một actor của cảnh luôn phát một tệp tại chỗ.",
       "autoScaleHint": "Biên độ sải chân theo tỉ lệ thân người, từ hông đến đầu; bỏ chọn thì dùng một tỉ lệ đặt bằng tay.",
       "scaleHint": "Nhân quãng di chuyển của hông lấy từ nguồn, không đụng tới các chi: 2 thì gấp đôi. Chỉnh khi chân trượt, hoặc khi hông lên xuống quá nhiều.",
       "nameHint": "Tên tệp được ghi vào thư mục Animations của dự án; nếu tên đã có, tệp sẽ lấy tên kế tiếp (Đi-2).",
-      "saveHint": "Ghi chuyển động này, đúng như nhân vật này phát, vào một tệp của dự án: một actor của cảnh hoặc một đồ thị sau đó có thể phát nó."
+      "saveHint": "Ghi chuyển động này, đúng như nhân vật này phát, vào một tệp của dự án: một actor của cảnh hoặc một đồ thị sau đó có thể phát nó.",
+      "motionCategory": "Nguồn gốc",
+      "motionCategoryHint": "Chỉ hiển thị các chuyển động từ nguồn gốc này."
     },
     "retarget": {
       "settings": "Điều chỉnh theo bộ xương",
@@ -230,7 +230,8 @@
       "profileApplyHint": "Áp dụng lên bộ xương này một hồ sơ đã lưu cho bộ xương khác: các ánh xạ, xương bị loại trừ và tư thế tham chiếu của những xương chúng có chung, cùng các chuỗi của nó.",
       "profileChoose": "Chọn một hồ sơ…",
       "profileSave": "Lưu hồ sơ",
-      "profileSaveHint": "Lưu các chỉnh sửa này vào dự án (Data/SkeletonProfiles.json), cho mọi chuyển động của các bộ xương này (⌘S)."
+      "profileSaveHint": "Lưu các chỉnh sửa này vào dự án (Data/SkeletonProfiles.json), cho mọi chuyển động của các bộ xương này (⌘S).",
+      "inspector": "Cài đặt"
     },
     "graph": {
       "title": "{{state}} — hòa trộn và điểm đánh dấu",
@@ -251,6 +252,35 @@
       "noParamY": "Không có (hòa trộn 1D)",
       "sampleAtY": "Giá trị của tham số thứ hai",
       "sampleAtYHint": "Giá trị của tham số thứ hai mà tại đó clip này chạy một mình."
+    },
+    "info": {
+      "name": "Tên",
+      "triangles": "Tam giác",
+      "vertices": "Đỉnh",
+      "draws": "Phần được vẽ",
+      "imageMemory": "Bộ nhớ ảnh",
+      "materials": "Vật liệu ({{count}})",
+      "textures": "Texture ({{count}})",
+      "size": "{{width}} × {{height}} px",
+      "textureAt": "Texture {{rank}}",
+      "slots": {
+        "baseColor": "Màu cơ sở",
+        "normal": "Pháp tuyến",
+        "metallicRoughness": "Kim loại và độ nhám",
+        "occlusion": "Che phủ",
+        "emissive": "Phát xạ"
+      },
+      "skeleton": "Bộ xương",
+      "noSkeleton": "Không",
+      "bones_one": "{{count}} xương",
+      "bones_many": "{{count, number}} xương",
+      "bones_other": "{{count}} xương",
+      "noMap": "Không có ảnh"
+    },
+    "window": {
+      "open": "Hoạt ảnh",
+      "title": "Hoạt ảnh của {{name}}",
+      "openHint": "Mở cửa sổ để chọn một chuyển động, phát nó trên nhân vật và điều chỉnh cho khớp với bộ xương của nhân vật."
     }
   }
 }

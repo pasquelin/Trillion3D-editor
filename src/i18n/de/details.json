@@ -456,6 +456,13 @@
       "focusDistanceHint": "Entfernung in Metern, in der das Bild scharf ist.",
       "aperture": "Blendenöffnung",
       "apertureHint": "Blendenöffnung des Objektivs als f-Zahl, von 1 bis 32: Je größer die Zahl, desto mehr der Szene bleibt scharf."
+    },
+    "partition": {
+      "title": "HLOD und Streaming",
+      "pending": "Die Engine kann das HLOD einer ganzen Szene noch nicht erstellen: Diese Einstellungen werden mit der Szene gespeichert und haben noch keine Wirkung.",
+      "open": "HLOD-Layer und Raster…",
+      "openHint": "Öffnet die HLOD-Layer und Streaming-Raster dieser Szene, unter denen jeder Akteur seinen Platz in seinen Details findet.",
+      "build": "HLOD erstellen"
     }
   }
 }

@@ -1,7 +1,6 @@
 {
   "character": {
     "motions": "Mouvements",
-    "motionAdd": "Ajouter un mouvement",
     "motionSave": "Enregistrer le mouvement",
     "needs": {
       "motion": "Choisissez d’abord un mouvement dans la section Mouvements.",
@@ -12,7 +11,9 @@
       "aligned": "Tournez d’abord un os : les membres pointent déjà comme ceux de l’autre squelette.",
       "allMapped": "Déverrouillez d’abord un rôle sans os : les noms n’ont plus rien à donner aux autres.",
       "corrected": "Corrigez d’abord une association, une pose de référence ou une chaîne ci-dessus.",
-      "otherProfile": "Enregistrez d’abord le profil d’un autre squelette."
+      "otherProfile": "Enregistrez d’abord le profil d’un autre squelette.",
+      "nothingToPlay": "Ce modèle n’a ni squelette ni animation : il n’a rien à jouer.",
+      "modelShown": "Attendez que le modèle soit affiché dans la vue."
     },
     "notifies": {
       "title": "Évènements",
@@ -68,8 +69,6 @@
       "waiting": "En attente du personnage…",
       "unsupported": "Ce navigateur n’a pas WebGPU : l’aperçu ne peut pas s’afficher.",
       "failed": "Ce personnage n’a pas pu être chargé.",
-      "model": "Personnage : {{name}}",
-      "motionsHint": "Ce que le personnage peut jouer : ses propres clips, la bibliothèque, les mouvements du projet ou les clips d’un autre modèle, adaptés à son squelette.",
       "origins": {
         "library": "Bibliothèque",
         "import": "Import",
@@ -86,14 +85,15 @@
       "otherModelHint": "Un autre modèle compilé du projet : ses clips sont adaptés au squelette de ce personnage.",
       "noModel": "Aucun",
       "noOtherModel": "Aucun autre modèle compilé dans ce projet.",
-      "preview": "Aperçu",
       "loading": "Lecture et adaptation du mouvement…",
       "positionHint": "L’instant du mouvement montré dans la vue ; déplacer le curseur met l’aperçu en pause pour regarder une pose.",
       "rootHint": "Sur place : le bassin garde sa position au sol, seule sa hauteur bouge ; pour un personnage que le jeu fait marcher. Avec déplacement (root motion) : il avance comme dans le mouvement, dans l’aperçu et le fichier enregistré ; un acteur du niveau joue toujours un fichier sur place.",
       "autoScaleHint": "Adapte le déplacement du bassin à la taille du personnage, d’après le rapport des troncs, du bassin à la tête. Décoché, ce rapport se règle à la main.",
       "scaleHint": "Multiplie le déplacement du bassin venu de la source, sans toucher aux membres : 2 le double. À régler si les pieds glissent, ou si le bassin monte et descend trop.",
       "nameHint": "Le nom du fichier écrit dans le dossier Animations du projet ; s’il est déjà pris, le fichier prend le suivant (Marche-2).",
-      "saveHint": "Écrit ce mouvement, tel que ce personnage le joue, dans un fichier du projet : un acteur du niveau ou un graphe peut ensuite le jouer."
+      "saveHint": "Écrit ce mouvement, tel que ce personnage le joue, dans un fichier du projet : un acteur du niveau ou un graphe peut ensuite le jouer.",
+      "motionCategory": "Origine",
+      "motionCategoryHint": "Ne montre que les mouvements de cette origine."
     },
     "retarget": {
       "settings": "Adaptation au squelette",
@@ -230,7 +230,8 @@
       "profileApplyHint": "Reprend sur ce squelette un profil enregistré pour un autre : les associations, les os écartés et la pose de référence des os qu’ils ont en commun, et ses chaînes.",
       "profileChoose": "Choisir un profil…",
       "profileSave": "Enregistrer le profil",
-      "profileSaveHint": "Enregistre ces corrections dans le projet (Data/SkeletonProfiles.json), pour tous les mouvements de ces squelettes (⌘S)."
+      "profileSaveHint": "Enregistre ces corrections dans le projet (Data/SkeletonProfiles.json), pour tous les mouvements de ces squelettes (⌘S).",
+      "inspector": "Réglages"
     },
     "graph": {
       "title": "{{state}} — mélange et marqueurs",
@@ -251,6 +252,35 @@
       "noParamY": "Aucun (mélange 1D)",
       "sampleAtY": "Valeur du second",
       "sampleAtYHint": "La valeur du second paramètre où ce clip joue seul."
+    },
+    "info": {
+      "name": "Nom",
+      "triangles": "Triangles",
+      "vertices": "Sommets",
+      "draws": "Parties dessinées",
+      "imageMemory": "Mémoire image",
+      "materials": "Matériaux ({{count}})",
+      "textures": "Textures ({{count}})",
+      "size": "{{width}} × {{height}} px",
+      "textureAt": "Texture {{rank}}",
+      "slots": {
+        "baseColor": "Couleur de base",
+        "normal": "Normales",
+        "metallicRoughness": "Métal et rugosité",
+        "occlusion": "Occlusion",
+        "emissive": "Émission"
+      },
+      "skeleton": "Squelette",
+      "noSkeleton": "Aucun",
+      "bones_one": "{{count}} os",
+      "bones_many": "{{count, number}} os",
+      "bones_other": "{{count}} os",
+      "noMap": "Sans image"
+    },
+    "window": {
+      "open": "Animation",
+      "title": "Animation de {{name}}",
+      "openHint": "Ouvre la fenêtre où choisir un mouvement, le jouer sur le personnage et l’adapter à son squelette."
     }
   }
 }

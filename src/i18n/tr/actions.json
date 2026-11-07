@@ -36,7 +36,14 @@
       "selectChildren": "Alt öğeleri seç",
       "selectSameKind": "Aynı türü seç",
       "attach": "Aktörleri iliştir",
-      "lockMovement": "Hareketi kilitle"
+      "lockMovement": "Hareketi kilitle",
+      "getPartition": "Sahnenin HLOD ve ızgaralarını oku",
+      "setHlodLayers": "Sahnenin HLOD katmanlarını ayarla",
+      "renameHlodLayer": "Sahnenin bir HLOD katmanını yeniden adlandır",
+      "setPartitionGrids": "Sahnenin yükleme ızgaralarını ayarla",
+      "renamePartitionGrid": "Sahnenin bir ızgarasını yeniden adlandır",
+      "setActorPartition": "Bir aktörün HLOD’unu ve yüklemesini ayarla",
+      "showPartition": "Sahnenin HLOD ve ızgaralarını aç"
     },
     "project": {
       "list": "Projeleri listele",
@@ -475,7 +482,9 @@
       "applyProfile": "Bir iskelet profilini uygula",
       "saveProfile": "İskelet profilini kaydet",
       "undo": "Karakterin bir düzeltmesini geri al",
-      "redo": "Karakterin bir düzeltmesini yinele"
+      "redo": "Karakterin bir düzeltmesini yinele",
+      "modelInfo": "Bir modelin neyden yapıldığını oku",
+      "openAnimation": "Animasyon penceresini aç"
     },
     "details": {
       "search": "Ayrıntılarda ara",

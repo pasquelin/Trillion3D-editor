@@ -294,7 +294,6 @@
     "playerStart": "Player start",
     "constraint": "Constraint",
     "animationLibrary": "Motions at hand",
-    "animationLibraryEmpty": "No motion here yet. The Import tab adds one from a file.",
     "animationImportHint": "Accepted formats: {{formats}}. Files are copied into the project’s Animations folder.",
     "animationImportPick": "Choose a file…",
     "animationImportRefused": "That file carries no motion.",

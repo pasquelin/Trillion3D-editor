@@ -12,6 +12,8 @@ import {
   type MaterialPreview as PreviewSettings,
 } from '@/model/materialAsset'
 import { nextIn, previewTools, shapeFrom } from './materialTools'
+import { ENGINE_CANVAS } from '@/components/panelStyles'
+import { cn } from '@/helpers/cn'
 
 type MaterialPreviewStageProps = {
   path: string
@@ -160,7 +162,7 @@ export function MaterialPreviewStage({
       ) : (
         <canvas
           ref={canvas}
-          className="block size-full outline-none"
+          className={cn('block size-full outline-none', ENGINE_CANVAS)}
           aria-label={label}
           tabIndex={0}
         />

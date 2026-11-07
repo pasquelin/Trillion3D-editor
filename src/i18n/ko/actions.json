@@ -36,7 +36,14 @@
       "selectChildren": "자식 선택",
       "selectSameKind": "같은 종류 선택",
       "attach": "액터 붙이기",
-      "lockMovement": "이동 잠금"
+      "lockMovement": "이동 잠금",
+      "getPartition": "씬의 HLOD와 그리드 읽기",
+      "setHlodLayers": "씬의 HLOD 레이어 설정",
+      "renameHlodLayer": "씬의 HLOD 레이어 이름 바꾸기",
+      "setPartitionGrids": "씬의 스트리밍 그리드 설정",
+      "renamePartitionGrid": "씬의 그리드 이름 바꾸기",
+      "setActorPartition": "액터의 HLOD와 스트리밍 설정",
+      "showPartition": "씬의 HLOD와 그리드 열기"
     },
     "project": {
       "list": "프로젝트 목록",
@@ -475,7 +482,9 @@
       "applyProfile": "스켈레톤 프로파일 적용",
       "saveProfile": "스켈레톤 프로파일 저장",
       "undo": "캐릭터 보정 실행 취소",
-      "redo": "캐릭터 보정 다시 실행"
+      "redo": "캐릭터 보정 다시 실행",
+      "modelInfo": "모델 구성 읽기",
+      "openAnimation": "애니메이션 창 열기"
     },
     "details": {
       "search": "디테일에서 검색",

@@ -23,11 +23,7 @@
     "model": {
       "compiling": "Model derleniyor…",
       "notCompiled": "Bu model derlenemedi: nedenini Çıktı Günlüğü açıklıyor.",
-      "waiting": "Model yükleniyor…",
-      "failed": "Bu model yüklenemedi.",
-      "label": "Model önizlemesi",
-      "tools": "Model araçları",
-      "frameHint": "Tüm modeli yeniden görünüme getirir"
+      "details": "Ayrıntılar, model derlendikten sonra görünür."
     },
     "new": "Yeni belge",
     "newKinds": "Belge türleri",

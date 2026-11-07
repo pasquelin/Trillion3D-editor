@@ -456,6 +456,13 @@
       "focusDistanceHint": "Distância, em metros, na qual a imagem fica nítida.",
       "aperture": "Abertura",
       "apertureHint": "Abertura da lente em número f, de 1 a 32: quanto maior, mais da cena permanece nítida."
+    },
+    "partition": {
+      "title": "HLOD e carregamento por zonas",
+      "pending": "O motor ainda não consegue construir o HLOD de uma cena inteira: estas configurações são mantidas com a cena e ainda não têm efeito.",
+      "open": "Camadas HLOD e grades…",
+      "openHint": "Abre as camadas HLOD e as grades de carregamento desta cena, entre as quais cada ator ocupa seu lugar em seus Detalhes.",
+      "build": "Construir HLOD"
     }
   }
 }

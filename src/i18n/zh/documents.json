@@ -23,11 +23,7 @@
     "model": {
       "compiling": "正在编译模型…",
       "notCompiled": "无法编译此模型：输出日志中有原因说明。",
-      "waiting": "正在加载模型…",
-      "failed": "无法加载此模型。",
-      "label": "模型预览",
-      "tools": "模型工具",
-      "frameHint": "将整个模型重新置于视图中"
+      "details": "细节将在模型编译完成后显示。"
     },
     "new": "新建文档",
     "newKinds": "文档类型",

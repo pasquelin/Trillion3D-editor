@@ -456,6 +456,13 @@
       "focusDistanceHint": "Distanza, in metri, alla quale l’immagine è nitida.",
       "aperture": "Apertura",
       "apertureHint": "L’apertura dell’obiettivo in numero f, da 1 a 32: più è grande, più la scena resta nitida."
+    },
+    "partition": {
+      "title": "HLOD e caricamento per zone",
+      "pending": "Il motore non sa ancora costruire l’HLOD di un’intera scena: queste impostazioni sono conservate con la scena e non hanno ancora effetto.",
+      "open": "Livelli HLOD e griglie…",
+      "openHint": "Apre i livelli HLOD e le griglie di caricamento di questa scena, tra i quali ogni attore prende il suo posto nei propri Dettagli.",
+      "build": "Costruisci gli HLOD"
     }
   }
 }

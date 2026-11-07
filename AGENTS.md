@@ -31,7 +31,7 @@ What the author asked for, and what every change is measured against:
    history of the port and of where the editor already differs.
 4. **A professional editor's layout and patterns, with a better UX.** Same panels in the same places (Place
    Actors left, Outliner and Details right, Content Browser and Output Log at the bottom, viewport
-   centre), same names, same shortcuts. The header is ONE line (mark | menu bar | project — level);
+   centre), same names, same shortcuts. The header is ONE line (mark | menu bar | engine readout | project — level);
    Play and Stop sit at the end of the viewport's snap bar. Tools live in toolbars (the
    viewport's tool column follows the editor mode), panels hold settings and follow the mode too.
    No duplicated command: one entry point per action, the rest are shortcuts.

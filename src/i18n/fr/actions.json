@@ -36,7 +36,14 @@
       "selectChildren": "Sélectionner les enfants",
       "selectSameKind": "Sélectionner la même sorte",
       "attach": "Attacher des acteurs",
-      "lockMovement": "Verrouiller le déplacement"
+      "lockMovement": "Verrouiller le déplacement",
+      "getPartition": "Lire le HLOD et les grilles de la scène",
+      "setHlodLayers": "Régler les couches HLOD de la scène",
+      "renameHlodLayer": "Renommer une couche HLOD de la scène",
+      "setPartitionGrids": "Régler les grilles de chargement de la scène",
+      "renamePartitionGrid": "Renommer une grille de la scène",
+      "setActorPartition": "Régler le HLOD et le chargement d’un acteur",
+      "showPartition": "Ouvrir le HLOD et les grilles de la scène"
     },
     "project": {
       "list": "Lister les projets",
@@ -475,7 +482,9 @@
       "applyProfile": "Appliquer un profil de squelette",
       "saveProfile": "Enregistrer le profil de squelette",
       "undo": "Annuler une correction du personnage",
-      "redo": "Rétablir une correction du personnage"
+      "redo": "Rétablir une correction du personnage",
+      "modelInfo": "Lire ce dont un modèle est fait",
+      "openAnimation": "Ouvrir la fenêtre Animation"
     },
     "details": {
       "search": "Chercher dans les Détails",

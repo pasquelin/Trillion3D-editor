@@ -23,11 +23,7 @@
     "model": {
       "compiling": "Modell wird kompiliert…",
       "notCompiled": "Dieses Modell konnte nicht kompiliert werden: Das Ausgabeprotokoll nennt den Grund.",
-      "waiting": "Modell wird geladen…",
-      "failed": "Dieses Modell konnte nicht geladen werden.",
-      "label": "Modellvorschau",
-      "tools": "Modellwerkzeuge",
-      "frameHint": "Bringt das ganze Modell wieder in die Ansicht"
+      "details": "Die Details werden angezeigt, sobald das Modell kompiliert wurde."
     },
     "new": "Neues Dokument",
     "newKinds": "Dokumenttypen",

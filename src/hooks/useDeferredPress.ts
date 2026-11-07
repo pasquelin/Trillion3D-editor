@@ -11,7 +11,7 @@ export type DeferredPressProps = Partial<ActivationProps> & {
  * How long a second click may still arrive. 🛑 At or ABOVE the platform's own window, never under:
  * Chromium waits ~500 ms, and a shorter wait fires the press while a `dblclick` is still coming.
  */
-const DOUBLE_CLICK_WINDOW = 500
+export const DOUBLE_CLICK_WINDOW = 500
 
 /**
  * The two pointer gestures of one surface, when the SINGLE click opens something of its own.

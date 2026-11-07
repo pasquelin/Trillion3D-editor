@@ -456,6 +456,13 @@
       "focusDistanceHint": "Jarak dalam meter tempat gambar tampak tajam.",
       "aperture": "Apertur",
       "apertureHint": "Bukaan lensa dalam angka f, dari 1 hingga 32: makin besar, makin banyak bagian adegan yang tetap tajam."
+    },
+    "partition": {
+      "title": "HLOD dan pemuatan per zona",
+      "pending": "Mesin belum dapat membangun HLOD untuk seluruh adegan: pengaturan ini disimpan bersama adegan, dan belum berpengaruh.",
+      "open": "Lapisan HLOD dan kisi…",
+      "openHint": "Buka lapisan HLOD dan kisi pemuatan adegan ini, tempat setiap aktor mengambil posisinya di Detail-nya.",
+      "build": "Bangun HLOD"
     }
   }
 }

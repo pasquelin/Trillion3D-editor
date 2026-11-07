@@ -39,6 +39,10 @@ import {
   moveToTrash,
   outermost,
   restoreFromTrash,
+  projectListing,
+  sourcesGoingWith,
+  sourcesMovingWith,
+  sourcesRenamedBack,
 } from './fileOps'
 
 /** Changing the project's files. Nothing here erases a file but `files.emptyTrash`. */
@@ -311,7 +315,7 @@ export const FILE_WRITE_ACTIONS: ActionDef[] = [
     name: 'files.delete',
     title: 'actions.files.delete',
     description:
-      'Deletes files or folders by moving them to .trash/<date>/<their path>: nothing is erased (files.restore brings them back, files.emptyTrash erases for good). Refused for .project.json, the open scene and the start scene. A tab open on a deleted file stays open with what it holds, as in AI Desktop Studio: saving it writes the file back where it was. What names a deleted file keeps its path, so a restore makes it whole again. A role folder thrown away is laid down again, empty, by the next file written for that role. Returns where each went, and failed for any that could not go.',
+      'Deletes files or folders by moving them to .trash/<date>/<their path>: nothing is erased (files.restore brings them back, files.emptyTrash erases for good). A compiled model takes with it the source file only it was compiled from. Refused for .project.json, the open scene and the start scene. A tab open on a deleted file stays open with what it holds, as in AI Desktop Studio: saving it writes the file back where it was. What names a deleted file keeps its path, so a restore makes it whole again. A role folder thrown away is laid down again, empty, by the next file written for that role. Returns where each went, and failed for any that could not go.',
     input: z.object({ paths: Paths }),
     risk: 'destructive',
     unavailable: noProject,
@@ -323,7 +327,8 @@ export const FILE_WRITE_ACTIONS: ActionDef[] = [
         refuseRemoving(path)
         if (!(await fs.stat(path))) throw nothingAt(path)
       }
-      const outcome = await moveToTrash(fs, clean)
+      const sources = sourcesGoingWith(await projectListing(fs), clean)
+      const outcome = await moveToTrash(fs, outermost([...clean, ...sources]))
       await followMoves(fs, outcome)
       return { trashed: outcome.done, ...partly(outcome) }
     },
@@ -338,7 +343,16 @@ export const FILE_WRITE_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: async ({ paths }) => {
       const fs = projectFs()
-      const outcome = await restoreFromTrash(fs, paths)
+      const listing = await projectListing(fs, true)
+      const sources = sourcesMovingWith(listing, paths)
+      const outcome = await restoreFromTrash(fs, [...paths, ...sources])
+      const renamed = sourcesRenamedBack(listing, outcome.done)
+      if (renamed.length > 0) {
+        // Imported here: the compile's modules arrive with the first call, not at start-up.
+        const { updateModelSettings } = await import('@/features/compile/modelSettings')
+        for (const { model, source } of renamed)
+          await updateModelSettings(model, settings => ({ ...settings, source }))
+      }
       await followMoves(fs, outcome)
       return { restored: outcome.done, ...partly(outcome) }
     },

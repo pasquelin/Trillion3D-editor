@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import schemaText from '../../../public/engine/schema.json?raw'
 import {
+  ancestorsOf,
   expertHlod,
   hlodRefusal,
   objectSettingsOf,
@@ -10,6 +11,8 @@ import {
   withLayers,
   withObjectSettings,
   type Options,
+  type HlodLayer,
+  parentChoices,
 } from './hlodModel'
 import { OptionsInput } from './options'
 
@@ -107,7 +110,7 @@ describe("an object's own settings", () => {
 
   it('refuse a layer when the model builds no HLOD', () => {
     expect(() => withObjectSettings({}, { node: 'Rock' }, { hlodLayer: 'hlod0' })).toThrow(
-      /no HLOD/,
+      /No HLOD/,
     )
   })
 
@@ -226,5 +229,42 @@ describe('the grids', () => {
     expect(next.objectSettings).toEqual({
       objects: [{ match: 'Tower', runtimeGrid: 'Towers', spatiallyLoaded: false }],
     })
+  })
+})
+
+describe('the layers above a layer', () => {
+  const chain: HlodLayer[] = [{ name: 'a', parent: 'b' }, { name: 'b', parent: 'c' }, { name: 'c' }]
+
+  it('climb the chain, nearest first', () => {
+    expect(ancestorsOf(chain, 'a')).toEqual(['b', 'c'])
+    expect(ancestorsOf(chain, 'c')).toEqual([])
+  })
+
+  it('end where a loop comes back', () => {
+    const loop: HlodLayer[] = [
+      { name: 'a', parent: 'b' },
+      { name: 'b', parent: 'a' },
+    ]
+
+    expect(ancestorsOf(loop, 'a')).toEqual(['b', 'a'])
+  })
+})
+
+describe('what a layer may name as parent', () => {
+  const chain: HlodLayer[] = [{ name: 'a', parent: 'b' }, { name: 'b', parent: 'c' }, { name: 'c' }]
+
+  it('is neither itself nor what stands under it', () => {
+    expect(parentChoices(chain, 'b', 'c')).toEqual(['c'])
+    expect(parentChoices(chain, 'c', '')).toEqual([])
+    expect(parentChoices(chain, 'a', 'b')).toEqual(['b', 'c'])
+  })
+
+  it('keeps its current one in a stored loop, from where it is repaired', () => {
+    const loop: HlodLayer[] = [
+      { name: 'a', parent: 'b' },
+      { name: 'b', parent: 'a' },
+    ]
+
+    expect(parentChoices(loop, 'a', 'b')).toEqual(['b'])
   })
 })

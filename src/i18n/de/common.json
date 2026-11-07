@@ -34,7 +34,12 @@
     "bridgeOpenHint": "Zeigt den Status der MCP-Brücke und die letzte Aktion der KI",
     "bridgeLooking": "Suche nach der MCP-Brücke auf diesem Computer…",
     "lastAction": "Letzte Aktion der KI: {{action}}, {{when}}",
-    "noAction": "Die KI hat in diesem Tab noch nichts getan."
+    "noAction": "Die KI hat in diesem Tab noch nichts getan.",
+    "readoutFps": "{{fps}} FPS",
+    "readoutIdle": "– FPS",
+    "readoutGpu": "GPU {{size}}",
+    "readoutHeap": "JS {{size}}",
+    "readoutHint": "Bilder pro Sekunde, Grafikkartenspeicher und Seitenspeicher. Ein Strich: Die Engine zeichnet nur, wenn sich etwas ändert. Ein Klick öffnet das Statistikpanel."
   },
   "help": {
     "about": {

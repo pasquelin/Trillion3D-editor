@@ -1,7 +1,6 @@
 {
   "character": {
     "motions": "Movimientos",
-    "motionAdd": "Añadir un movimiento",
     "motionSave": "Guardar el movimiento",
     "needs": {
       "motion": "Elige primero un movimiento en la sección Movimientos.",
@@ -12,7 +11,9 @@
       "aligned": "Gira primero un hueso: las extremidades ya apuntan como las del otro esqueleto.",
       "allMapped": "Desbloquea primero un rol sin hueso: los nombres ya no tienen nada que dar a los demás.",
       "corrected": "Corrige primero una asociación, una pose de referencia o una cadena de arriba.",
-      "otherProfile": "Guarda primero el perfil de otro esqueleto."
+      "otherProfile": "Guarda primero el perfil de otro esqueleto.",
+      "nothingToPlay": "Este modelo no tiene esqueleto ni animación: no tiene nada que reproducir.",
+      "modelShown": "Espera a que el modelo se muestre en la vista."
     },
     "notifies": {
       "title": "Notificaciones",
@@ -68,8 +69,6 @@
       "waiting": "Esperando al personaje…",
       "unsupported": "Este navegador no tiene WebGPU: la vista previa no se puede mostrar.",
       "failed": "No se ha podido cargar este personaje.",
-      "model": "Personaje: {{name}}",
-      "motionsHint": "Lo que el personaje puede reproducir: sus propios clips, la biblioteca, los movimientos del proyecto o los clips de otro modelo, adaptados a su esqueleto.",
       "origins": {
         "library": "Biblioteca",
         "import": "Importación",
@@ -86,14 +85,15 @@
       "otherModelHint": "Otro modelo compilado del proyecto: sus clips se adaptan al esqueleto de este personaje.",
       "noModel": "Ninguno",
       "noOtherModel": "Ningún otro modelo compilado en este proyecto.",
-      "preview": "Vista previa",
       "loading": "Leyendo y adaptando el movimiento…",
       "positionHint": "El instante del movimiento mostrado en la vista, en segundos; mover el cursor pone la vista previa en pausa.",
       "rootHint": "En el sitio: la cadera conserva su posición en el suelo y solo se mueve su altura; para un personaje que el juego hace caminar. Con desplazamiento (root motion): avanza como en el movimiento, en la vista previa y en el archivo guardado; un actor de la escena reproduce siempre un archivo en el sitio.",
       "autoScaleHint": "Adapta el desplazamiento de la cadera al tamaño del personaje, según la proporción de los torsos, de la cadera a la cabeza. Desmarcado, esa proporción se ajusta a mano.",
       "scaleHint": "Multiplica el desplazamiento de la cadera que viene del origen, sin tocar las extremidades: 2 lo duplica. Ajústalo si los pies resbalan, o si la cadera sube y baja demasiado.",
       "nameHint": "El nombre del archivo escrito en la carpeta Animations del proyecto; si ya está ocupado, el archivo toma el siguiente (Caminar-2).",
-      "saveHint": "Escribe este movimiento, tal como lo reproduce este personaje, en un archivo del proyecto: un actor de la escena o un grafo pueden reproducirlo después."
+      "saveHint": "Escribe este movimiento, tal como lo reproduce este personaje, en un archivo del proyecto: un actor de la escena o un grafo pueden reproducirlo después.",
+      "motionCategory": "Origen",
+      "motionCategoryHint": "Muestra solo los movimientos de este origen."
     },
     "retarget": {
       "settings": "Adaptación al esqueleto",
@@ -230,7 +230,8 @@
       "profileApplyHint": "Reutiliza en este esqueleto un perfil guardado para otro: los roles, los huesos excluidos y la pose de referencia de los huesos que tienen en común, y sus cadenas.",
       "profileChoose": "Elegir un perfil…",
       "profileSave": "Guardar el perfil",
-      "profileSaveHint": "Guarda estas correcciones en el proyecto (Data/SkeletonProfiles.json), para todos los movimientos de estos esqueletos (⌘S)."
+      "profileSaveHint": "Guarda estas correcciones en el proyecto (Data/SkeletonProfiles.json), para todos los movimientos de estos esqueletos (⌘S).",
+      "inspector": "Ajustes"
     },
     "graph": {
       "title": "{{state}} — mezcla y marcadores",
@@ -251,6 +252,35 @@
       "noParamY": "Ninguno (espacio de fusión 1D)",
       "sampleAtY": "Valor del segundo",
       "sampleAtYHint": "El valor del segundo parámetro en el que este clip se reproduce solo."
+    },
+    "info": {
+      "name": "Nombre",
+      "triangles": "Triángulos",
+      "vertices": "Vértices",
+      "draws": "Partes dibujadas",
+      "imageMemory": "Memoria de imagen",
+      "materials": "Materiales ({{count}})",
+      "textures": "Texturas ({{count}})",
+      "size": "{{width}} × {{height}} px",
+      "textureAt": "Textura {{rank}}",
+      "slots": {
+        "baseColor": "Color base",
+        "normal": "Normales",
+        "metallicRoughness": "Metal y rugosidad",
+        "occlusion": "Oclusión",
+        "emissive": "Emisión"
+      },
+      "skeleton": "Esqueleto",
+      "noSkeleton": "Ninguno",
+      "bones_one": "{{count}} hueso",
+      "bones_many": "{{count, number}} huesos",
+      "bones_other": "{{count}} huesos",
+      "noMap": "Sin imagen"
+    },
+    "window": {
+      "open": "Animación",
+      "title": "Animación de {{name}}",
+      "openHint": "Abre la ventana donde elegir un movimiento, reproducirlo en el personaje y adaptarlo a su esqueleto."
     }
   }
 }

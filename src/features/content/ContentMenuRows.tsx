@@ -43,7 +43,8 @@ import {
   deleteEntries,
   duplicateEntries,
   emptyTrash,
-  openEntry,
+  openEntries,
+  placeModel,
   restoreEntries,
 } from './contentCommands'
 import { CollectionMenuRows } from './CollectionMenuRows'
@@ -158,25 +159,34 @@ function groupsFor(
   const { folder, entries, creates, searched } = target
   const paths = entries.map(entry => entry.path)
   const [only] = entries.length === 1 ? entries : []
-  // A compiled model is opened into no tab: it is placed in the scene, as a drag places it.
-  const opening = only?.manifest
-    ? row(
-        'place',
-        mdiShapePlusOutline,
-        words(t, 'content.menu.place'),
-        () => void openEntry(only),
-        // Not from the trash: the scene would point at a file waiting to be erased.
-        {
-          refused:
-            needs(levelOpen, 'common.needs.openScene') ??
-            needs(!isInTrash(only.path), 'content.needs.restoreFirst'),
-          shortcut: commandChord('explorer.open'),
-        },
-      )
-    : row('open', mdiOpenInNew, words(t, 'content.menu.open'), () => only && void openEntry(only), {
-        refused: needs(Boolean(only), 'content.needs.oneFile'),
-        shortcut: commandChord('explorer.open'),
-      })
+  // Not from the trash: a tab or a scene would point at a file waiting to be erased.
+  const modelsKept = entries.every(entry => !entry.manifest || !isInTrash(entry.path))
+  const opening = row(
+    'open',
+    mdiOpenInNew,
+    words(t, 'content.menu.open'),
+    () => void openEntries(entries),
+    {
+      refused: needs(modelsKept, 'content.needs.restoreFirst'),
+      shortcut: commandChord('explorer.open'),
+    },
+  )
+  const model = only?.manifest
+  const placing = model
+    ? [
+        row(
+          'place',
+          mdiShapePlusOutline,
+          words(t, 'content.menu.place'),
+          () => void placeModel(model),
+          {
+            refused:
+              needs(levelOpen, 'common.needs.openScene') ??
+              needs(modelsKept, 'content.needs.restoreFirst'),
+          },
+        ),
+      ]
+    : []
   const trashed = paths.length > 0 && paths.every(isInTrash)
   const movable = paths.length > 0 && paths.every(isMovable)
   const fixed: [met: boolean, sentence: string] = [
@@ -211,6 +221,7 @@ function groupsFor(
   return [
     [
       opening,
+      ...placing,
       row(
         'reveal',
         mdiFolderOpenOutline,

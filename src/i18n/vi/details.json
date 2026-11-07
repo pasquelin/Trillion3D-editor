@@ -456,6 +456,13 @@
       "focusDistanceHint": "Khoảng cách, tính bằng mét, mà tại đó ảnh rõ nét.",
       "aperture": "Khẩu độ",
       "apertureHint": "Khẩu độ ống kính, theo số f từ 1 đến 32: giá trị càng lớn thì cảnh càng giữ được nhiều phần rõ nét."
+    },
+    "partition": {
+      "title": "HLOD và tải theo vùng",
+      "pending": "Engine chưa thể xây dựng HLOD của cả cảnh: các cài đặt này được giữ cùng cảnh và chưa có tác dụng gì.",
+      "open": "Các lớp HLOD và lưới tải…",
+      "openHint": "Mở các lớp HLOD và lưới tải của cảnh này, trong số đó mỗi actor chiếm một vị trí trong Chi tiết của nó.",
+      "build": "Xây dựng HLOD"
     }
   }
 }

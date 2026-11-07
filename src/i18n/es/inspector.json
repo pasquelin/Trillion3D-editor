@@ -294,7 +294,6 @@
     "playerStart": "Inicio del jugador",
     "constraint": "Restricción",
     "animationLibrary": "Movimientos disponibles",
-    "animationLibraryEmpty": "Aún no hay ningún movimiento aquí. La pestaña Importar añade uno desde un archivo.",
     "animationImportHint": "Formatos aceptados: {{formats}}. Los archivos se copian en la carpeta Animaciones del proyecto.",
     "animationImportPick": "Elegir un archivo…",
     "animationImportRefused": "Ese archivo no contiene ningún movimiento.",

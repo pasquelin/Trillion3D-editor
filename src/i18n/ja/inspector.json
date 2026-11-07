@@ -294,7 +294,6 @@
     "playerStart": "プレイヤースタート",
     "constraint": "コンストレイント",
     "animationLibrary": "使えるモーション",
-    "animationLibraryEmpty": "ここにはまだモーションがありません。「読み込み」タブでファイルから追加できます。",
     "animationImportHint": "対応形式：{{formats}}。ファイルはプロジェクトのAnimationsフォルダーにコピーされます。",
     "animationImportPick": "ファイルを選択…",
     "animationImportRefused": "このファイルにはモーションが入っていません。",

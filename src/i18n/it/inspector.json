@@ -294,7 +294,6 @@
     "playerStart": "Partenza del giocatore",
     "constraint": "Vincolo fisico",
     "animationLibrary": "Movimenti disponibili",
-    "animationLibraryEmpty": "Nessun movimento qui per ora. La scheda Import ne aggiunge uno da un file.",
     "animationImportHint": "Formati accettati: {{formats}}. I file vengono copiati nella cartella Animazioni del progetto.",
     "animationImportPick": "Scegli un file…",
     "animationImportRefused": "Questo file non contiene alcun movimento.",

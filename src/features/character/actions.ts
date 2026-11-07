@@ -7,20 +7,22 @@ import { animationModeOf } from '@/runtime/animation/modelAnimator'
 import { useEditorStore } from '@/stores/editor'
 import { editLevel, noLevel, requireLevel } from '@/stores/level'
 import { noProject } from '@/stores/project'
+import { showCharacterAnimation } from '@/features/shell/dialogStore'
 import { openDocument } from '@/features/shell/documents'
 import { readMotion } from '@/runtime/animation/motionGlb'
 import { defined } from '@shared/guards'
 import {
   characterPreviewFor,
-  characterTabTitle,
   characterViewOf,
   letGo,
+  modelInfoOf,
   lookAt,
   nameMotion,
   retargetMany,
   retune,
   saveShown,
 } from './characterDocs'
+import { animationWaitsOn } from './characterNeeds'
 import { ModelManifest, motionSourceOf, MotionSourceInput } from './motionSource'
 import {
   importLibraryClip,
@@ -415,8 +417,47 @@ export const CHARACTER_ACTIONS: ActionDef[] = [
     risk: 'read',
     unavailable: noProject,
     run: ({ model }) => {
-      openDocument('character', model, characterTabTitle(model))
+      openDocument('character', model)
       return { model }
+    },
+  }),
+  defineAction({
+    name: 'character.openAnimation',
+    title: 'actions.character.openAnimation',
+    description:
+      'Opens the Animation window on a compiled model: the motions it can play, the character playing the one chosen, its transport and notifies, and how a motion made for another skeleton is adapted. Refused for a model with no skeleton and no clip: it has nothing to play.',
+    input: z.object({ model: Model }),
+    risk: 'read',
+    unavailable: noProject,
+    run: async ({ model }) => {
+      const preview = await characterPreviewFor(model)
+      const rigged = (await preview.bones()) > 0
+      if (animationWaitsOn({ rigged, ownClips: preview.ownClips(), worldFailed: false }))
+        throw new Error(`${model} has no skeleton and no clip: it has nothing to play`)
+      // Its transport leaves with it: nothing would stop a motion left playing in the tab.
+      showCharacterAnimation(model, () => letGo(model))
+      return { model }
+    },
+  }),
+  defineAction({
+    name: 'character.modelInfo',
+    title: 'actions.character.modelInfo',
+    description:
+      'Reads what a compiled model is made of, in its character tab (opened if need be): triangles, vertices, draws, the memory its images take, its materials with the maps each one uses, and its textures with their size. Names and maps come from its source file when it is a readable glTF; a source of another kind gives the numbers alone.',
+    input: z.object({ model: Model }),
+    risk: 'read',
+    unavailable: noProject,
+    run: async ({ model }) => {
+      const { images, ...info } = await modelInfoOf(model)
+      return {
+        ...info,
+        images: images.map(({ source, slots, width, height }) => ({
+          name: source?.name ?? null,
+          slots,
+          width,
+          height,
+        })),
+      }
     },
   }),
   defineAction({

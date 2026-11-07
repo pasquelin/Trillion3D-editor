@@ -1,6 +1,5 @@
 import { mdiTrashCanOutline } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
-import { act } from '@/core/actions/registry'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
 import { WindowButton } from '@/components/WindowButton'
@@ -10,7 +9,9 @@ import type { FieldSchema } from '@/engine/engineSchema'
 import { SchemaForm } from '@/features/settings/SchemaForm'
 import { HINT_BOTTOM, HINT_LEFT } from '@/helpers/tooltip'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
+import { EDIT_GESTURE } from '@/core/gesture'
 import { JsonValue } from '@/model/level'
+import { withField } from '@shared/collections'
 import {
   GRID_CELL_SIZE,
   GRID_LOADING_RANGE,
@@ -23,16 +24,16 @@ import {
 import { NameField } from './NameField'
 
 /**
- * A model's streaming grids, on which its objects load by cells around the view: each its cell
- * size, its loading range, its priority and the rest of what the engine's schema gives a grid.
- * Each edit is `compile.setPartitionGrids` or `compile.renameGrid`.
+ * Streaming grids, a compiled model's or a scene's, on which objects load by cells around the
+ * view: each its cell size, its loading range, its priority and the rest of what the engine's
+ * schema gives a grid. Each edit goes where its owner keeps them (`GridEdits`).
  */
 
 /** The fields drawn on their own; the rest of a grid's schema follows them, folded. */
 const OWN_FIELDS = ['name', 'cellSize', 'loadingRange', 'priority']
 
 type GridProps = {
-  model: string
+  onRename: (from: string, to: string) => void
   grid: PartitionGrid
   at: number
   settings: Record<string, FieldSchema> | null
@@ -40,16 +41,11 @@ type GridProps = {
   onRemove: () => void
 }
 
-function GridSection({ model, grid, at, settings, onChange, onRemove }: GridProps) {
+function GridSection({ onRename, grid, at, settings, onChange, onRemove }: GridProps) {
   const { t } = useTranslation()
   const name = gridName(grid, at)
   const id = `compile.grid.${at}`
-  const put = (field: string, value: JsonValue | null) => {
-    const next = { ...grid }
-    if (value === null) delete next[field]
-    else next[field] = value
-    onChange(next)
-  }
+  const put = (field: string, value: JsonValue | null) => onChange(withField(grid, field, value))
   const number = (field: string) => (typeof grid[field] === 'number' ? grid[field] : null)
   const reset = (field: string) => (field in grid ? () => put(field, null) : undefined)
 
@@ -73,9 +69,10 @@ function GridSection({ model, grid, at, settings, onChange, onRemove }: GridProp
         value={name}
         hint={HINT_LEFT(t('compile.inspector.gridNameHint'))}
         scId={`${id}.name`}
-        onCommit={to => act('compile.renameGrid', { model, from: name, to })}
+        onCommit={to => onRename(name, to)}
       />
       <NumberField
+        {...EDIT_GESTURE}
         label={t('compile.inspector.gridCell')}
         value={number('cellSize') ?? GRID_CELL_SIZE}
         min={1}
@@ -86,6 +83,7 @@ function GridSection({ model, grid, at, settings, onChange, onRemove }: GridProp
         onChange={value => put('cellSize', value)}
       />
       <NumberField
+        {...EDIT_GESTURE}
         label={t('compile.inspector.gridRange')}
         value={number('loadingRange') ?? GRID_LOADING_RANGE}
         min={1}
@@ -96,6 +94,7 @@ function GridSection({ model, grid, at, settings, onChange, onRemove }: GridProp
         onChange={value => put('loadingRange', value)}
       />
       <NumberField
+        {...EDIT_GESTURE}
         label={t('compile.inspector.priority')}
         value={number('priority') ?? 0}
         min={0}
@@ -135,13 +134,19 @@ function freshName(grids: readonly PartitionGrid[]): string {
   return `Grid${at}`
 }
 
-export type ModelPartitionGridsProps = {
-  model: string
-  /** The options the model's next compile gets. */
-  effective: Options
+/** Where the grids are kept: a compiled model's settings, or a scene. */
+export type GridEdits = {
+  setGrids: (grids: readonly PartitionGrid[]) => void
+  renameGrid: (from: string, to: string) => void
 }
 
-export function ModelPartitionGrids({ model, effective }: ModelPartitionGridsProps) {
+type PartitionGridsProps = {
+  /** The options the next compile gets. */
+  effective: Options
+  edits: GridEdits
+}
+
+export function PartitionGrids({ effective, edits }: PartitionGridsProps) {
   const { t } = useTranslation()
   const schema = useEngineSchema()
   const item = schema?.compiler.properties.partitionGrids?.items
@@ -152,8 +157,7 @@ export function ModelPartitionGrids({ model, effective }: ModelPartitionGridsPro
     : null
   const grids = gridsOf(effective)
   const off = streamingOff(effective)
-  const set = (next: readonly PartitionGrid[]) =>
-    act('compile.setPartitionGrids', { model, grids: next })
+  const set = edits.setGrids
   // The default grid is written out first, so the one added is a second grid beside it.
   const add = () => {
     const listed = grids.length ? grids : [{}]
@@ -200,7 +204,7 @@ export function ModelPartitionGrids({ model, effective }: ModelPartitionGridsPro
       {grids.map((grid, at) => (
         <GridSection
           key={at}
-          model={model}
+          onRename={edits.renameGrid}
           grid={grid}
           at={at}
           settings={settings}

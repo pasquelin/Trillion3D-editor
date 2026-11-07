@@ -1,7 +1,6 @@
 {
   "character": {
     "motions": "Hareketler",
-    "motionAdd": "Hareket ekle",
     "motionSave": "Hareketi kaydet",
     "needs": {
       "motion": "Önce Hareketler bölümünde bir hareket seçin.",
@@ -12,7 +11,9 @@
       "aligned": "Önce bir kemiği döndürün: uzuvlar zaten diğer iskeletin uzuvları gibi bakıyor.",
       "allMapped": "Önce kemiği olmayan bir rolün kilidini açın: adların diğerlerine verecek bir şeyi kalmadı.",
       "corrected": "Önce yukarıdaki bir eşlemeyi, bir referans pozunu ya da bir zinciri düzeltin.",
-      "otherProfile": "Önce başka bir iskeletin profilini kaydedin."
+      "otherProfile": "Önce başka bir iskeletin profilini kaydedin.",
+      "nothingToPlay": "Bu modelin ne iskeleti ne de animasyonu var: oynatacak bir şeyi yok.",
+      "modelShown": "Modelin görünümde gösterilmesini bekleyin."
     },
     "notifies": {
       "title": "Olaylar",
@@ -68,8 +69,6 @@
       "waiting": "Karakter bekleniyor…",
       "unsupported": "Bu tarayıcıda WebGPU yok: önizleme gösterilemiyor.",
       "failed": "Bu karakter yüklenemedi.",
-      "model": "Karakter: {{name}}",
-      "motionsHint": "Karakterin oynayabilecekleri: kendi klipleri, kitaplık, projenin hareketleri ya da başka bir modelin klipleri; iskeletine uyarlanmış.",
       "origins": {
         "library": "Kitaplık",
         "import": "İçe aktarma",
@@ -86,14 +85,15 @@
       "otherModelHint": "Projenin başka bir derlenmiş modeli: klipleri bu karakterin iskeletine uyarlanır.",
       "noModel": "Yok",
       "noOtherModel": "Bu projede başka derlenmiş model yok.",
-      "preview": "Önizleme",
       "loading": "Hareket okunuyor ve uyarlanıyor…",
       "positionHint": "Görünümde gösterilen hareketin anı; kaydırıcıyı oynatmak, bir pozu incelemek için önizlemeyi duraklatır.",
       "rootHint": "Yerinde: kalça zemindeki konumunu korur, yalnızca yüksekliği hareket eder; oyunun yürüttüğü bir karakter için. Yer değiştirerek (kök hareketi): hareketteki gibi ilerler, önizlemede ve kaydedilen dosyada; sahne aktörü ise her zaman bir dosyayı yerinde oynatır.",
       "autoScaleHint": "Kalçanın hareketini, karakterin boyutuna uydurur: kalçadan başa kadar gövdelerin oranına göre. İşaretli değilse bu oran elle ayarlanır.",
       "scaleHint": "Kaynaktan alınan kalça hareketini çarpar, uzuvlara dokunmadan: 2 onu iki katına çıkarır. Ayaklar kayarsa ya da kalça çok fazla yükselip alçalırsa ayarlayın.",
       "nameHint": "Projenin Animations klasörüne yazılan dosyanın adı; bu ad alınmışsa dosya bir sonraki adı alır (Yürüyüş-2).",
-      "saveHint": "Bu hareketi, bu karakterin oynadığı biçimiyle projede bir dosyaya yazar: sahnedeki bir aktör ya da bir grafik onu daha sonra oynatabilir."
+      "saveHint": "Bu hareketi, bu karakterin oynadığı biçimiyle projede bir dosyaya yazar: sahnedeki bir aktör ya da bir grafik onu daha sonra oynatabilir.",
+      "motionCategory": "Köken",
+      "motionCategoryHint": "Yalnızca bu kökenden gelen hareketleri gösterir."
     },
     "retarget": {
       "settings": "İskelete uyarlama",
@@ -230,7 +230,8 @@
       "profileApplyHint": "Bu iskelete, bir başkası için kaydedilmiş bir profili uygular: eşlemeler, dışlanan kemikler ve ortak kemiklerin referans pozu ile zincirleri.",
       "profileChoose": "Bir profil seç…",
       "profileSave": "Profili kaydet",
-      "profileSaveHint": "Bu düzeltmeleri projeye kaydeder (Data/SkeletonProfiles.json), bu iskeletlerin tüm hareketleri için (⌘S)."
+      "profileSaveHint": "Bu düzeltmeleri projeye kaydeder (Data/SkeletonProfiles.json), bu iskeletlerin tüm hareketleri için (⌘S).",
+      "inspector": "Ayarlar"
     },
     "graph": {
       "title": "{{state}} — karışım ve işaretçiler",
@@ -251,6 +252,35 @@
       "noParamY": "Yok (1B karışım)",
       "sampleAtY": "İkinci değer",
       "sampleAtYHint": "İkinci parametrenin, bu klibin tek başına oynadığı değeri."
+    },
+    "info": {
+      "name": "Ad",
+      "triangles": "Üçgenler",
+      "vertices": "Köşeler",
+      "draws": "Çizilen parçalar",
+      "imageMemory": "Görüntü belleği",
+      "materials": "Materyaller ({{count}})",
+      "textures": "Dokular ({{count}})",
+      "size": "{{width}} × {{height}} px",
+      "textureAt": "Doku {{rank}}",
+      "slots": {
+        "baseColor": "Temel renk",
+        "normal": "Normaller",
+        "metallicRoughness": "Metaliklik ve pürüzlülük",
+        "occlusion": "Oklüzyon",
+        "emissive": "Işıma"
+      },
+      "skeleton": "İskelet",
+      "noSkeleton": "Yok",
+      "bones_one": "{{count}} kemik",
+      "bones_many": "{{count, number}} kemik",
+      "bones_other": "{{count}} kemik",
+      "noMap": "Görüntü yok"
+    },
+    "window": {
+      "open": "Animasyon",
+      "title": "{{name}} animasyonu",
+      "openHint": "Bir hareket seçebileceğiniz, bunu karakter üzerinde oynatabileceğiniz ve karakterin iskeletine uyarlayabileceğiniz pencereyi açar."
     }
   }
 }

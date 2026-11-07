@@ -28,6 +28,7 @@ import { pickSkySource } from '../pickSkySource'
 import { skyboxDocuments } from '../skyboxDocuments'
 import { createSkyboxStage } from '../skyboxStage'
 import { SKYBOX_TOOLS, skyboxViewFrom } from '../skyboxTools'
+import { ENGINE_CANVAS } from '@/components/panelStyles'
 
 const SCOPES: readonly CommandScope[] = ['skybox']
 
@@ -112,13 +113,17 @@ function SkyboxView({ path, content }: { path: string; content: SkyboxContent })
         <canvas
           ref={canvas}
           aria-label={t('skybox.document.label')}
-          className="absolute inset-0 size-full outline-none"
+          className={cn('absolute inset-0 size-full outline-none', ENGINE_CANVAS)}
         />
         {/* Laid over the world for the flat views, which are 2D layouts of the same picture. */}
         <canvas
           ref={flat}
           aria-hidden
-          className={cn('absolute inset-0 size-full', view === 'immersive' && 'hidden')}
+          className={cn(
+            'absolute inset-0 size-full',
+            ENGINE_CANVAS,
+            view === 'immersive' && 'hidden',
+          )}
         />
       </div>
 

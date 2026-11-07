@@ -9,6 +9,7 @@ import { useShortcutLabel } from '@/hooks/useShortcutLabel'
 import { useEditorStore } from '@/stores/editor'
 import { PlayDebug } from './PlayDebug'
 import { usePlayGame } from './usePlayGame'
+import { ENGINE_CANVAS } from '@/components/panelStyles'
 
 /** How long the keys stay up. Long enough to read once, short enough not to become furniture. */
 const LINGER_MS = 6000
@@ -34,7 +35,7 @@ function PlayView() {
         <canvas
           ref={canvas}
           tabIndex={-1}
-          className="block h-full w-full outline-none"
+          className={cn('block h-full w-full outline-none', ENGINE_CANVAS)}
           aria-label={t('play.view')}
         />
         <div ref={overlay} className="pointer-events-none absolute inset-0" />

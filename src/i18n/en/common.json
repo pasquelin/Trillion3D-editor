@@ -34,7 +34,12 @@
     "bridgeOpenHint": "Shows the MCP bridge’s state and the AI’s last action",
     "bridgeLooking": "Looking for the MCP bridge on this computer…",
     "lastAction": "The AI’s last action: {{action}}, {{when}}",
-    "noAction": "The AI has not done anything in this tab yet."
+    "noAction": "The AI has not done anything in this tab yet.",
+    "readoutFps": "{{fps}} FPS",
+    "readoutIdle": "– FPS",
+    "readoutGpu": "GPU {{size}}",
+    "readoutHeap": "JS {{size}}",
+    "readoutHint": "Images drawn per second, graphics card memory and page memory. A dash: the engine draws only when something changes. A click opens its statistics panel."
   },
   "help": {
     "about": {

@@ -15,11 +15,11 @@ import { useProjectStore } from '@/stores/project'
 import { basename, joinPath } from '@/vfs/types'
 import { inspectModel } from './compileStore'
 import { BLOCKED } from './compileUi'
-import type { Options } from './hlodModel'
+import { NO_OPTIONS } from './hlodModel'
 import { compileBlock } from './compileAvailability'
-import { ModelHlodLayers } from './ModelHlodLayers'
+import { HlodLayers, type HlodEdits } from './HlodLayers'
 import { ModelObjects } from './ModelObjects'
-import { ModelPartitionGrids } from './ModelPartitionGrids'
+import { PartitionGrids, type GridEdits } from './PartitionGrids'
 import { COMPILE_FILE, useModelSettings } from './modelSettings'
 import { RebuildButton } from './RebuildButton'
 import { useModelRef } from './useModelRef'
@@ -30,8 +30,6 @@ import { usePageBlock } from './usePageBlock'
  * ADS's journal window, which the Compilation window follows, has no wider sibling to copy.
  */
 const SIZE: WindowSize = { width: 960, height: 760, minWidth: 560, minHeight: 360 }
-
-const NO_OPTIONS: Options = {}
 
 export type ModelSettingsWindowProps = {
   /** The model's folder. */
@@ -52,6 +50,19 @@ export function ModelSettingsWindow({ model }: ModelSettingsWindowProps) {
   const defaults = useProjectStore(state => state.project?.compiler) ?? NO_OPTIONS
   const own = loaded?.settings.options
   const effective = useMemo(() => (own ? { ...defaults, ...own } : null), [defaults, own])
+  const layerEdits: HlodEdits = {
+    setLayers: (layers, fallback) =>
+      act('compile.setHlodLayers', {
+        model,
+        layers,
+        ...(fallback === undefined ? {} : { default: fallback }),
+      }),
+    renameLayer: (from, to) => act('compile.renameHlodLayer', { model, from, to }),
+  }
+  const gridEdits: GridEdits = {
+    setGrids: grids => act('compile.setPartitionGrids', { model, grids }),
+    renameGrid: (from, to) => act('compile.renameGrid', { model, from, to }),
+  }
 
   return (
     <ModalWindow
@@ -95,8 +106,8 @@ export function ModelSettingsWindow({ model }: ModelSettingsWindowProps) {
         {loaded?.error && <WindowFailure>{loaded.error}</WindowFailure>}
         {effective && loaded ? (
           <>
-            <ModelHlodLayers model={model} effective={effective} />
-            <ModelPartitionGrids model={model} effective={effective} />
+            <HlodLayers effective={effective} edits={layerEdits} />
+            <PartitionGrids effective={effective} edits={gridEdits} />
             <ModelObjects model={model} source={ref?.source ?? null} effective={effective} />
           </>
         ) : (

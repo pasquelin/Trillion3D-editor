@@ -20,7 +20,7 @@ export function bytesToBase64(bytes: Uint8Array): string {
  * Takes a `data:` URL or bare base64 alike: `indexOf(',')` answers −1 for the second, and
  * `slice(0)` is the whole string. `CanvasEngine.snapshot` hands back the bare form.
  */
-export function bytesFromBase64(encoded: string): Uint8Array {
+export function bytesFromBase64(encoded: string): Uint8Array<ArrayBuffer> {
   const binary = atob(encoded.slice(encoded.indexOf(',') + 1))
   const bytes = new Uint8Array(binary.length)
   for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index)

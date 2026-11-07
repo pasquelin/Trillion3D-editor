@@ -109,8 +109,7 @@ function PaletteBrowser({
       panel="palette"
       scId="material.palette"
       sections={sections}
-      recents={() => recentKinds(kinds)}
-      recentTitle={t('material.categories.recent')}
+      recents={{ title: t('material.categories.recent'), read: () => recentKinds(kinds) }}
       keyOf={sameKind}
       describe={describe}
       categoryLabel={t('material.paletteCategory')}

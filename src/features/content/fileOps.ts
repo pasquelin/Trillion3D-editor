@@ -9,7 +9,13 @@ import {
   safeFileName,
   type AssetKind,
 } from '@/model/project'
-import { NATIVE_FOLDER, compiledManifestIn, isCompiledManifest } from '@/model/compiledModel'
+import {
+  MODEL_SETTINGS_FILE,
+  NATIVE_FOLDER,
+  compiledManifestIn,
+  compiledSourceIn,
+  isCompiledManifest,
+} from '@/model/compiledModel'
 import { moveFiles, type MoveOutcome } from '@/project/fileOps'
 import { folderFor } from '@/project/roleFolders'
 import type { FileChange } from '@/stores/project'
@@ -37,6 +43,8 @@ export type ListedEntry = FileEntry & {
    * to every surface that browses: the manifest a model actor draws.
    */
   manifest?: string
+  /** Set beside `manifest` once its compile recorded it: the file the model was compiled from. */
+  source?: string
 }
 
 /** The path a scene, another panel and an agent take for an entry: a compiled model's manifest. */
@@ -139,14 +147,23 @@ type ListOptions = {
   groupModels?: boolean
 }
 
+type Compile = { manifest: FileEntry; source?: string | undefined }
+
+/** A folder's compile, if it holds one: its manifest, and the source it recorded. */
+async function compileIn(fs: FileSystem, folder: string): Promise<Compile | null> {
+  const manifest = await compiledManifestIn(fs, folder)
+  return manifest && { manifest, source: await compiledSourceIn(fs, folder) }
+}
+
 /** A compiled model's folder, as the one asset it is: named by its folder, dated by its manifest. */
-const modelEntry = (folder: FileEntry, manifest: FileEntry): ListedEntry => ({
+const modelEntry = (folder: FileEntry, { manifest, source }: Compile): ListedEntry => ({
   ...folder,
   kind: 'file',
   size: 0,
   modified: manifest.modified,
   asset: 'model',
   manifest: manifest.path,
+  ...(source === undefined ? {} : { source }),
 })
 
 /**
@@ -176,7 +193,7 @@ export async function listEntries(
     const entries = (await fs.list(root)).filter(shown)
     const manifests = await Promise.all(
       entries.map(entry =>
-        groupModels && entry.kind === 'folder' ? compiledManifestIn(fs, entry.path) : null,
+        groupModels && entry.kind === 'folder' ? compileIn(fs, entry.path) : null,
       ),
     )
     return entries.map((entry, at) => {
@@ -195,7 +212,7 @@ export async function listEntries(
     const manifests = await Promise.all(
       level.map((folder, index) =>
         groupModels && folder.at >= 0 && children[index]?.some(isNativeFolder)
-          ? compiledManifestIn(fs, folder.path)
+          ? compileIn(fs, folder.path)
           : null,
       ),
     )
@@ -237,7 +254,9 @@ const keptListing: FilesPatch<Listing> = async (listing, changes, fs) => {
   }))
   const inert = ({ path, kind }: FileChange): boolean => {
     const model = models.find(folder => isUnder(path, folder))
-    if (!model || isCompiledManifest(path)) return false
+    // Its settings say which source it is the model of, which the listing holds.
+    if (!model || isCompiledManifest(path) || path === joinPath(model, MODEL_SETTINGS_FILE))
+      return false
     const native = joinPath(model, NATIVE_FOLDER)
     return kind === 'write' || (path !== native && dirname(path) !== native)
   }
@@ -268,6 +287,69 @@ export async function projectListing(fs: FileSystem, includeTrash = false): Prom
   const everything = await wholeProject(fs)
   if (includeTrash) return everything
   return cachedOn(outOfTrash, everything, () => everything.filter(entry => !isInTrash(entry.path)))
+}
+
+/**
+ * The source a model stands for, where it stands now: the file beside it, as an import leaves it,
+ * or beside it in the trash, where the two went together. A source elsewhere is a file of its own:
+ * in sight, kept when the model goes.
+ */
+function sourceBeside(model: ListedEntry): string | null {
+  if (!model.source) return null
+  const original = originalPathOf(model.path)
+  if (dirname(model.source) !== dirname(original ?? model.path)) return null
+  return original === null
+    ? model.source
+    : `${model.path.slice(0, -original.length)}${model.source}`
+}
+
+const browsableOf = new WeakMap<Listing, Listing>()
+
+/**
+ * The listing the Content Browser shows: a model and the file beside it it was compiled from are
+ * one asset, the model. The source is still needed to compile it again, and of no use to look at.
+ */
+export async function browsableListing(fs: FileSystem, includeTrash = false): Promise<Listing> {
+  const listing = await projectListing(fs, includeTrash)
+  return cachedOn(browsableOf, listing, () => {
+    const sources = new Set(listing.flatMap(entry => sourceBeside(entry) ?? []))
+    return listing.filter(entry => !sources.has(entry.path))
+  })
+}
+
+/** The sources of the models among `moved`, where the listing still holds them. */
+export function sourcesMovingWith(listing: Listing, moved: readonly string[]): string[] {
+  const known = new Set(listing.map(entry => entry.path))
+  const sources = listing
+    .filter(entry => moved.some(path => isInside(entry.path, path)))
+    .flatMap(entry => sourceBeside(entry) ?? [])
+  return [...new Set(sources)].filter(source => known.has(source))
+}
+
+/** The sources that leave with `going`: hidden behind a model, unless another still records it. */
+export function sourcesGoingWith(listing: Listing, going: readonly string[]): string[] {
+  const staying = listing.filter(
+    entry => entry.source && !going.some(path => isInside(entry.path, path)),
+  )
+  const kept = new Set(staying.map(entry => entry.source))
+  return sourcesMovingWith(listing, going).filter(source => !kept.has(source))
+}
+
+/**
+ * The models whose source came back under another name, its place having been taken meanwhile,
+ * and that name: their settings must say it. `listing` is as it stood before the restore.
+ */
+export function sourcesRenamedBack(
+  listing: Listing,
+  done: readonly PathChange[],
+): { model: string; source: string }[] {
+  return listing.flatMap(entry => {
+    const source = done.find(change => change.from === sourceBeside(entry))
+    const model = done.find(change => isInside(entry.path, change.from))
+    return source?.to && model?.to && source.to !== entry.source
+      ? [{ model: `${model.to}${entry.path.slice(model.from.length)}`, source: source.to }]
+      : []
+  })
 }
 
 const foldersOf = new WeakMap<Listing, readonly string[]>()

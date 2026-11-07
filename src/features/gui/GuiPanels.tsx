@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next'
+import { EmptyState } from '@/components/EmptyState'
+import { KIND_ICON } from '@/features/content/kindStyle'
 import { Details } from '@/features/details/Details'
 import { DetailsSearchFrame } from '@/features/details/DetailsSearchFrame'
 import { FoliageDetails, useFoliageDetails } from '@/features/foliage/FoliageDetails'
@@ -34,6 +37,7 @@ export function OutlinerPanelActions() {
 }
 
 export function DetailsPanel() {
+  const { t } = useTranslation()
   const gui = useFrontPath('gui')
   // A material's tab in front: its properties, parameters and picked node.
   const material = useFrontPath('material')
@@ -43,8 +47,10 @@ export function DetailsPanel() {
   const skybox = useFrontPath('skybox')
   // A data table's tab in front: the picked row and the columns.
   const dataTable = useFrontPath('dataTable')
-  // A character's tab in front: its motions, the one looked at and how it fits the skeleton.
+  // A character's tab in front: what the model is made of.
   const character = useFrontPath('character')
+  // A model still compiling has no details of its own, and shows no one else's.
+  const compiling = useFrontPath('model')
   // In Landscape mode the armed world layer is the selection the Details show.
   const landscape = useEditorStore(state => state.mode === 'landscape')
   const layer = useLandscapeDetails()
@@ -55,6 +61,7 @@ export function DetailsPanel() {
   // The scene's panels stay offered with it, and Auto Key keys what Details edits on that actor.
   const sequence = useSequenceDetails()
   if (sequence) return <Details above={<SequenceDetails key={sequence} path={sequence} />} />
+  if (compiling) return <EmptyState icon={KIND_ICON.model} message={t('documents.model.details')} />
   // The actor's and the scene's face wear the frame themselves: an actor offers favourites.
   const face = gui ? (
     <GuiDetails key={gui} documentId={gui} />

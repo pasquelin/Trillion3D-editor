@@ -121,7 +121,7 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
       if (!realtime && settling <= 0 && bound) continue
       animator.step(realtime ? frame.delta : 0, null)
       const clips = animator.clips()
-      if (clips) publishClips(id, clips.ownClips)
+      if (clips) publishClips(id, clips.ownClips, clips.rigged)
     }
     if (landing && performance.now() - synced < LANDING_MS) viewport.world.invalidate()
     if (realtime) return

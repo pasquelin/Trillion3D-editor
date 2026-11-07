@@ -4,7 +4,7 @@ import { signatureOf } from '@shared/domain/shortcut'
 import { IS_MAC } from '@/helpers/platform'
 import { isTyping } from '@/helpers/typing'
 import { currentOverrides } from '@/stores/bindings'
-import { deleteEntries, duplicateEntries, openEntry, viewContent } from './contentCommands'
+import { deleteEntries, duplicateEntries, openEntries, viewContent } from './contentCommands'
 import { selectEntries, startRename, useContentStore } from './contentStore'
 import { isMovable, type ListedEntry } from './fileOps'
 
@@ -18,7 +18,7 @@ function answer(event: KeyboardEvent<HTMLElement>, entries: readonly ListedEntry
   const anchor = entries.find(entry => entry.path === selection.at(-1))
   const movable = picked.length > 0 && picked.every(entry => isMovable(entry.path))
   const command = commandFor(signatureOf(event.nativeEvent, IS_MAC), 'explorer', currentOverrides())
-  if (command === 'explorer.open' && anchor) void openEntry(anchor)
+  if (command === 'explorer.open' && picked.length) void openEntries(picked)
   else if (command === 'explorer.rename' && anchor && isMovable(anchor.path))
     startRename(anchor.path)
   else if (command === 'explorer.delete' && movable)

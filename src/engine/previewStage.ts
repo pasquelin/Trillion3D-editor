@@ -1,6 +1,7 @@
 import type { Mesh, Object3D, World } from 'trillion3d'
 import type { ParticleSystem } from '@/model/particleSystem'
 import { framingOf, planSystem } from '@/runtime/particles/plan'
+import { followEngineStats, watchFrames } from './frameReadout'
 import type { Engine } from './loadEngine'
 import { poseTriple } from './poseTriple'
 import { AXIS_COLOR } from './viewAids'
@@ -17,6 +18,8 @@ const BACKGROUND = '#202226'
 const GRID = '#3a3d43'
 /** The floor a subject stands on and an effect falls to. */
 const PREVIEW_FLOOR = '#2a2c31'
+/** How much wider than its grid a floor is. */
+const FLOOR_PAST_GRID = 30
 
 /**
  * The floor, `side` metres wide, a hair under the origin: something to stand on and to fade
@@ -29,7 +32,8 @@ export function previewFloor(engine: Engine, side: number): Mesh {
     engine.material.meshStandard({ color: PREVIEW_FLOOR, roughness: 1, metalness: 0 }),
   )
   floor.rotation.x = -Math.PI / 2
-  floor.position.y = -0.001
+  // Under the grid by what still reads from as far as a floor this size is looked at.
+  floor.position.y = -Math.max(0.001, side * 1e-5)
   return floor
 }
 
@@ -51,12 +55,21 @@ export function particleFraming(
   return { anchorY, reach, target, camera: [reach * 0.95, target[1] + reach * 0.42, reach * 1.45] }
 }
 
+/** A grid this many metres each way from the origin, a line every `step` metres (one by default). */
+type PreviewGround = { half: number; axes: boolean; step?: number }
+
+/**
+ * A grid sized to what stands on it: a line at the model's own order of size (a metre for a chest,
+ * ten for a house, ten centimetres for a cup), reaching about as far again as the model is long.
+ */
+export function groundFor(longest: number): { half: number; axes: false; step: number } {
+  const step = longest > 0 ? 10 ** Math.floor(Math.log10(longest)) : 1
+  return { half: step * Math.max(3, Math.ceil(longest / step)), axes: false, step }
+}
+
 type PreviewStageOptions = {
-  /**
-   * A grid this many metres each way from the origin, on a floor, the axes drawn in colour or as
-   * lines of the grid; none for a subject seen alone.
-   */
-  grid?: { half: number; axes: boolean }
+  /** The grid, on a floor, its axes in colour or as lines of it; none for a subject seen alone. */
+  grid?: PreviewGround
   /** The ground behind the subject. */
   background?: string
   /** Where the sun stands, and whether it casts shadows. */
@@ -65,11 +78,12 @@ type PreviewStageOptions = {
   fill: number
   /** A held exposure; the eye's own adaptation when unsaid. */
   exposure?: number
+  /** Answers the editor's statistics switch: a world that fills a tab, not a small preview. */
+  followsStats?: boolean
 }
 
-/** A model alone on a floor: a character's tab and a model's look the same. */
-export const MODEL_STAGE: PreviewStageOptions = {
-  grid: { half: 3, axes: false },
+/** The light on a model alone: a character's tab and a model's look the same. */
+export const MODEL_LIGHT: PreviewStageOptions = {
   sun: { at: [3, 6, 4], shadows: true },
   fill: 0.8,
   exposure: 1,
@@ -88,13 +102,25 @@ type PreviewStage = {
   resize(): void
   /** Puts the whole of `subject` back in view, turned a little to show its shape. */
   frame(subject: Object3D): void
+  /**
+   * Stands `subject` on a floor its own size, centred over the origin: models are often centred
+   * on themselves, half sunk.
+   */
+  stand(subject: Object3D): void
+  /** The canvas moved to another parent: what stands beside it goes along. */
+  rehome(): void
+  /** Lets the world go, and what watches it. */
+  dispose(): void
 }
 
-/** The floor grid's lines: one a metre, the two through the origin left to the axes. */
-function gridLines(half: number, axes: boolean): number[] {
+/** The floor grid's lines, the two through the origin left to the axes. */
+function gridLines({ half, axes, step = 1 }: PreviewGround): number[] {
   const lines: number[] = []
-  for (let i = -half; i <= half; i++)
-    if (i !== 0 || !axes) lines.push(i, 0, -half, i, 0, half, -half, 0, i, half, 0, i)
+  const cells = Math.round(half / step)
+  for (let cell = -cells; cell <= cells; cell++) {
+    const i = cell * step
+    if (cell !== 0 || !axes) lines.push(i, 0, -half, i, 0, half, -half, 0, i, half, 0, i)
+  }
   return lines
 }
 
@@ -107,16 +133,34 @@ export function createPreviewStage(
   world.scene.sky = false
   world.scene.background = engine.math.color(options.background ?? BACKGROUND)
   if (options.exposure !== undefined) world.exposure = options.exposure
-  const { grid } = options
-  if (grid) {
+  let takeGroundAway = (): void => {}
+  const ground = (grid: PreviewGround): void => {
+    takeGroundAway()
     const { half } = grid
-    world.guides.lines({ positions: gridLines(half, grid.axes), color: GRID, width: 1 })
+    const lines = [world.guides.lines({ positions: gridLines(grid), color: GRID, width: 1 })]
     if (grid.axes) {
-      world.guides.lines({ positions: [-half, 0, 0, half, 0, 0], color: AXIS_COLOR.x, width: 1.5 })
-      world.guides.lines({ positions: [0, 0, -half, 0, 0, half], color: AXIS_COLOR.z, width: 1.5 })
+      lines.push(
+        world.guides.lines({
+          positions: [-half, 0, 0, half, 0, 0],
+          color: AXIS_COLOR.x,
+          width: 1.5,
+        }),
+        world.guides.lines({
+          positions: [0, 0, -half, 0, 0, half],
+          color: AXIS_COLOR.z,
+          width: 1.5,
+        }),
+      )
     }
-    world.scene.add(previewFloor(engine, half * 4))
+    // Well past the grid: its edge would otherwise cut a corner across the view.
+    const floor = previewFloor(engine, half * FLOOR_PAST_GRID)
+    world.scene.add(floor)
+    takeGroundAway = () => {
+      for (const line of lines) line.remove()
+      world.scene.remove(floor)
+    }
   }
+  if (options.grid) ground(options.grid)
   const lights = engine.object.group()
   const sun = engine.light.directional({
     color: '#ffffff',
@@ -135,13 +179,40 @@ export function createPreviewStage(
   )
   world.scene.add(lights)
 
+  const stopWatching = watchFrames(world)
+  const stats = options.followsStats ? followEngineStats(world) : null
+
   return {
     world,
+    rehome: () => stats?.rehome(),
+    dispose() {
+      stats?.stop()
+      stopWatching()
+      world.dispose()
+    },
     lights,
+    stand(subject) {
+      const box = engine.math.box3().setFromObject(subject)
+      if (box.isEmpty()) return
+      subject.position.x -= (box.min.x + box.max.x) / 2
+      subject.position.y -= box.min.y
+      subject.position.z -= (box.min.z + box.max.z) / 2
+      // `frame` measures from the group's matrix as it stands, which a moved position leaves old.
+      subject.updateMatrixWorld(true)
+      ground(
+        groundFor(Math.max(box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z)),
+      )
+    },
     frame(subject) {
       const box = engine.math.box3().setFromObject(subject)
       if (box.isEmpty()) return
-      const pose = engine.pose.fromBounds(box, { direction: engine.math.vector3(0.6, 0.25, 1) })
+      // The picture's own shape: a tall, narrow tab fits by its width.
+      const pose = engine.pose.fromBounds(box, {
+        direction: engine.math.vector3(0.6, 0.25, 1),
+        ...(canvas.clientWidth > 0 && canvas.clientHeight > 0
+          ? { aspect: canvas.clientWidth / canvas.clientHeight }
+          : {}),
+      })
       const [x, y, z] = poseTriple(pose.position)
       const target = poseTriple(pose.target)
       world.camera.position.set(x, y, z)

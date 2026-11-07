@@ -315,15 +315,29 @@ triangleBudget, threads, ramBudgetMb, cache, onProgress, signal, compilerModule 
      HLOD », « Inclure dans le HLOD », « Chargé par zone » et « Grille d'exécution ». Les grilles
      de la scène portent leurs couches HLOD (instances, fusion, simplification, approximation).
      « Construire les HLOD » cuit les remplaçants des cellules, qui s'affichent au-delà de la
-     distance de chargement. Piste de la session moteur, à confirmer dans le code : compiler la
-     scène entière comme un monde partitionné par le compilateur du navigateur. Les acteurs
-     deviennent des nœuds, leurs champs vont dans `objectSettings` et les `extras` des nœuds, et
-     les grilles et couches de la scène dans `partitionGrids` / `hlod` du travail, déjà décrits
-     par `COMPILER_OPTIONS_SCHEMA`. Le joueur s'ajoute comme source de diffusion. Reste ouvert :
-     comment un modèle compilé posé dans la scène entre dans cette compilation (par ses sources
-     ou par son cache compilé). L'éditeur ajoutera ensuite les champs par acteur dans Détails,
-     les grilles et les couches dans les réglages de la scène, « Construire les HLOD » et les
-     actions.
+     distance de chargement.
+     - **Réponse de la session moteur (`trillion3d-ce`, 7 novembre 2026)** : un seul monde
+       partitionné, compilé par le même travail que les modèles (les acteurs deviennent des nœuds,
+       avec progression et annulation de `prepareInBrowser`) ; la forme d'entrée viendra plus
+       tard, l'éditeur ne construit pas contre elle. Noms retenus : `spatiallyLoaded`,
+       `runtimeGrid`, `hlodInclude`, `hlodInstance` ; la couche vient de `hlod.assign` et
+       `hlod.default`. Un modèle compilé posé entre **par sa source**, qui doit donc rester
+       joignable (source manquante : refus qui la nomme). Maillages et modèles oui, feuillage en
+       instances, lumières diffusées sans remplaçant, terrain plus tard. Le joueur comme source,
+       la portée par grille, les événements par cellule et la vue de débogage ne sont pas
+       encore audités. Le moteur le place après sa file en cours (trace des maillages,
+       `LoadedModel.bounds`, ombre des modèles animés, ombre selon la distance, `awaitPages`,
+       largeur du canevas pendant un glissé, instanciation), avec le paysage et les zones ;
+       l'auteur peut le remonter.
+     - **Fait dans l'éditeur** : les couches et les grilles de la scène (`Level.partition`,
+       `hlod`, `partitionGrids`) dans une fenêtre ouverte depuis les Détails de la scène, et la
+       règle de chaque maillage ou modèle sur l'acteur lui-même (`Actor.partition`, sous les noms
+       ci-dessus plus `hlodLayer`, `drawDistance`, `farField`), éditée dans ses Détails, seul ou à
+       plusieurs. Actions : `level.getPartition`, `level.setHlodLayers`, `level.renameHlodLayer`,
+       `level.setPartitionGrids`, `level.renamePartitionGrid`, `level.setActorPartition`,
+       `level.showPartition`. Enregistré avec la scène, sans effet à l'écran. « Construire les
+       HLOD » reste grisé : quand le moteur donne sa forme d'entrée, l'éditeur traduit ces
+       règles (`hlodLayer` en `hlod.assign`, le reste en `objectSettings.objects`) et l'active.
 - **HLOD dans un modèle compilé (côté éditeur)** : la fenêtre Compilation reçoit des réglages
   propres à chaque modèle (préremplis depuis ceux du projet, enregistrés avec le modèle), un
   bouton « Recompiler », et la couche HLOD choisie objet par objet, écrite dans les options du
@@ -1440,3 +1454,97 @@ et `engine.schema` les gardent : un agent peut encore les écrire, sans effet.
   `surfaceCacheDilationMode` = 1 vaut 0.
 - **En attendant** : le réglage reste affiché et actif : griser une valeur seule n'a pas de sens ici.
 - **À ajouter au moteur** : donner à ces valeurs l'effet annoncé, ou les retirer de leur liste.
+
+### Ombres qui changent avec la caméra, et arcs de cercle sur un modèle
+
+- **Constat** : sur un modèle voxel seul (onglet d'un `.glb`, soleil fixe `[3, 6, 4]`), l'ombre portée
+  sur le modèle lui-même change avec la distance de la caméra. Sur le modèle réel, sa limite dessine
+  des arcs de cercle. Sur une caisse de test de 1 m, à la même caméra et après 5 s :
+  - à 1,7 m et plus, le X d'ombre est là ; à 1,2 m il a presque disparu ; à 0,9 m il n'en reste qu'un
+    morceau, toujours le même ;
+  - juste après le chargement, il n'y a aucune ombre sur le modèle pendant une soixantaine d'images ;
+  - une fois, deux prises à la même caméra (1,7 m) ont différé d'une plaque d'ombre à bord droit.
+- **Écarté par mesure** : `shadowScreenRayLength` à 0, `contactShadows` à `false`,
+  `shadowGeometryLodBias` à -8, `shadowClipmapFirstLevel` à 1 et à 5, `shadowOcclusionCulling` à
+  `false` ne changent rien à ce qu'on voit. Avec `shadowVirtualEnable` à `false`, l'ombre disparaît
+  aussi de près : la cause n'est donc pas propre aux cartes virtuelles.
+- **Cause** : pas encore trouvée. L'arc fait penser à une limite centrée sur l'œil, mais le réglage des
+  niveaux ne le déplace pas sur la caisse de test, où l'arc lui-même ne s'est pas reproduit.
+- **En attendant** : rien côté éditeur ; aucun réglage essayé ne l'améliore.
+- **À ajouter au moteur** : une ombre sur un objet immobile, sous un soleil immobile, qui ne dépend pas
+  de la caméra au-delà de sa précision.
+
+### La boîte d'un modèle compilé est fausse
+
+- **Constat** : sur un cube de 2 m centré, `LoadedModel.bounds` et `box3().setFromObject(model)`
+  répondent `[0, -1, 0]..[1, 1, 1]`, alors que les sommets, les pages du manifeste et la boîte de la
+  géométrie disent `[-1, -1, -1]..[1, 1, 1]`. La boîte vient de `partition.bounds`
+  (`scene/host/prepared/placed.ts`).
+- **En attendant** : l'onglet d'un modèle le cadre et le centre mal. Pas de contournement : `metadata`
+  ignore les transformations de nœuds, et `record.scene.source` est interne.
+- **À ajouter au moteur** : la boîte réelle du modèle sur `LoadedModel`.
+
+## `world.awaitPages()` ne se termine pas pendant qu'un modèle animé joue
+
+**Constat.** Sur `Models/Hero` (47 os), `world.awaitPages()` répond en 320 ms au repos ; lancé pendant un mouvement, il n'a pas répondu au bout de 12 s.
+
+**En attendant.** L'éditeur ne s'en sert plus pour les matériaux : il interroge `world.materials()` jusqu'à ce que la liste contienne ceux que le modèle porte (`characterPreview.ts`).
+
+**À ajouter au moteur.** Que l'attente se termine pendant une animation.
+
+## Modifier et sculpter un modèle dans l'éditeur
+
+- **Constat** (réponse de `trillion3d-ce`, 7 novembre 2026, moteur `43cc465c40`, soit l'épingle
+  `af6ac1f05e` plus le correctif de la trace des maillages ; mesuré sur Dawn à 800×600, pas dans
+  Chrome ; « lu » veut dire lu dans le code, pas exécuté) :
+  - Une géométrie dynamique réécrite reste dessinée : 0 pixel à plus de 8 niveaux d'écart avec une
+    ouverture neuve. Les chunks du terrain n'ont pas été remesurés : à refaire avant de retirer
+    l'envoi toutes les trois images (« Réécriture d'un terrain pendant un trait de pinceau »).
+  - Les 4 Mio par image ne plafonnent pas un maillage (lu) : le premier envoi d'une image part
+    entier, les autres attendent, rien n'est perdu. L'envoi va du premier au dernier sommet changé,
+    trouvés par comparaison : un pinceau à indices dispersés envoie tout l'intervalle.
+  - `world.render()` sur 499 849 sommets, temps CPU médian : 11,6 ms pour 5 000 sommets réécrits,
+    18,4 ms pour tous, sans le GPU ni le JS de l'éditeur.
+  - Normales (lu) : un attribut `normal` fourni est pris tel quel ; sans lui, le moteur recalcule
+    tout le maillage à chaque réécriture.
+  - Un maillage à squelette déclaré dynamique n'est PAS plié par ses os (mesuré, même scène, pliure
+    de 0,7 contre 0 : 2 424 pixels bougent en statique, 0 en dynamique ; lu : les découpes dynamiques
+    ne portent pas de déformation). Corrige une première réponse du moteur, le même jour.
+  - Seules l'ombre et `world.raycast` suivent une réécriture (lu) : le cache de surface reste
+    périmé, et les champs de distance et les traces de triangles laissent le maillage de côté. La
+    lumière renvoyée et les reflets d'un maillage sculpté ne suivent donc pas le trait.
+  - Les tangentes ne passent pas par le chemin dynamique (lu) : le repère est recalculé par triangle
+    depuis les UV, les cartes de normales suivent, les tangentes d'origine sont perdues.
+  - `world.raycast` suit la réécriture, mais `face` vaut grappe × 256 + rang, pas un triangle de la
+    source, et la réponse arrive environ une image plus tard. Rien ne relie un triangle dessiné à
+    celui de la source, et le moteur n'a pas de parcours de rayon sur le CPU à réutiliser (lu).
+  - Repères : `world.guides.lines`, `.points`, `.add(objet, { faces: true })` (lu). Couleur par
+    morceau et non par sommet, pas de mélange, faces sans écriture de profondeur qui cachent les
+    arêtes, pas de décalage de profondeur, et tout changement renvoie la couche entière : une
+    sélection franche marche aujourd'hui, le dégradé d'un pinceau non.
+  - Reconstruire après un changement de topologie coûte des secondes sur un gros maillage : 7,2 s
+    jusqu'à tenue avec un index réduit à 1/6 de 1 M de triangles, environ 0,76 s pour une sphère
+    64×48. Fuite et pages anciennes à l'écran pendant la découpe : non mesurées.
+  - Soupçons à vérifier (lu, non observé) : l'ancien maillage disparaîtrait pendant la jonction après
+    une découpe, ce qui expliquerait les chunks de terrain qui s'effacent ; les `Blob` de pages et
+    le bloc flottant resteraient jusqu'à la fermeture, donc une fuite possible à chaque découpe.
+- **En attendant** : rien n'est commencé. Le plan de l'éditeur : travailler sur la SOURCE du modèle,
+  une copie en mémoire dessinée en géométrie dynamique, avec sa propre structure pour trouver le
+  sommet et le triangle sous le pinceau, ses normales écrites par lui ; enregistrer dans la source,
+  puis recompiler. La sculpture ne change pas la topologie et peut commencer sans rien attendre,
+  avec deux limites : un modèle à squelette se sculpte sans ses os, en pose de référence (les poids
+  et le squelette restent dans la source), et le dégradé du pinceau ne se dessine pas encore.
+- **À ajouter au moteur** :
+  1. **Plus de repères** : `GUIDE_VERTEX_CEILING` vaut 65 536 pour tous les repères réunis, donc les
+     points ou les arêtes d'un maillage dense sont refusés (`GUIDE_CEILING`). C'est une limite
+     déclarée, pas celle d'un tampon (lu) : environ 80 octets CPU et 32 octets GPU par segment ou point.
+  2. **Repère mis à jour en place** : une poignée n'a que `setVisible`, `setTransform` et `remove` ;
+     changer ses positions oblige à le retirer et le redessiner.
+  3. **Changement de topologie sans tout redécouper**, pour extruder ou couper sans attendre, avec
+     l'ancien maillage tenu à l'écran jusqu'à l'arrivée du nouveau, et ses ressources libérées.
+  4. **Squelette dynamique** : une pose de référence réécrite que les os plient encore.
+  5. **Recapture et mise à jour après une sculpture** : cache de surface, champs de distance et traces
+     de triangles qui suivent le maillage réécrit.
+  6. **Repères pour le pinceau** : couleur par sommet et mise à jour en place, pour le dégradé.
+- **Côté moteur, en cours** : le travail commence par l'ombre coupée d'un maillage dynamique dès sa
+  première image, qui reste ainsi jusqu'à sa première réécriture.

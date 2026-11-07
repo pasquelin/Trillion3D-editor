@@ -1,5 +1,5 @@
 import { DockviewReact, type DockviewReadyEvent, type IDockviewPanelProps } from 'dockview-react'
-import { lazy, useEffect, type FC } from 'react'
+import { lazy, useEffect, useRef, type FC } from 'react'
 import { AssetDropTarget } from '@/components/AssetDropTarget'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { openEntry } from '@/features/content/contentCommands'
@@ -9,6 +9,8 @@ import { isLevelDirty, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { DocumentOverflow } from './Document/DocumentOverflow'
 import { DocumentTab } from './Document/DocumentTab'
+import { useDockWithSize } from './Document/useDockWithSize'
+import { useLoneTabGestures } from './Document/useLoneTabGestures'
 import { DocumentsGuard } from './Documents/DocumentsGuard'
 import { DocumentsIdle } from './Documents/DocumentsIdle'
 import { reopenDocuments } from './documentsMemory'
@@ -146,6 +148,9 @@ const onReady = (event: DockviewReadyEvent): void => setDocumentsApi(event.api)
 export function DocumentArea() {
   const path = useLevelStore(state => state.path)
   const dirty = useLevelStore(isLevelDirty)
+  const dock = useRef<HTMLDivElement>(null)
+  useDockWithSize(dock)
+  useLoneTabGestures(dock)
 
   useEffect(() => {
     if (path) openDocument('level', path, fileTitleOf(path))
@@ -177,6 +182,7 @@ export function DocumentArea() {
       className="size-full"
     >
       <DockviewReact
+        ref={dock}
         components={DOCUMENT_COMPONENTS}
         // Every tab, not a per-panel choice: closing a document has to ask about unsaved work
         // whichever kind it is.
@@ -184,6 +190,11 @@ export function DocumentArea() {
         // Dockview's own overflow dropdown, off: it mounts outside `.dv-dockview`, where the
         // studio's tokens are scoped, so it drew in the library's default navy.
         disableTabsOverflowList
+        // Wholly inside the centre: pushed under the header, a floating tab lost the bar it is moved
+        // by, and could never be brought back.
+        floatingGroupBounds="boundedWithinViewport"
+        // Its tab row is its header, moved by the row's empty space: no blank bar above the tabs.
+        floatingGroupDragHandle="tabbar"
         rightHeaderActionsComponent={DocumentOverflow}
         watermarkComponent={DocumentsIdle}
         onReady={onReady}

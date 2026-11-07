@@ -1,4 +1,4 @@
-import { mdiClose } from '@mdi/js'
+import { mdiClose, mdiFullscreen, mdiFullscreenExit } from '@mdi/js'
 import {
   useEffect,
   useRef,
@@ -8,6 +8,7 @@ import {
   type RefObject,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/helpers/cn'
 import { HINT_BOTTOM } from '@/helpers/tooltip'
 import { useEscapeClose } from '@/hooks/useEscapeClose'
 import { usePointerDrag } from '@/hooks/usePointerDrag'
@@ -21,10 +22,17 @@ export type WindowSize = { width: number; height: number; minWidth: number; minH
 export type ModalWindowProps = WindowShellProps & {
   size: WindowSize
   onClose: () => void
+  /** Offers to fill the whole page, over the interface: a window that shows a view of the work. */
+  maximizable?: boolean
+  /** The keys it answers while it holds the keyboard. */
+  onKeys?: (event: globalThis.KeyboardEvent) => void
 }
 
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+/** A button laid over the title bar, at one of its ends. */
+const BAR_BUTTON = 'absolute top-0 flex h-(--sc-title-bar) items-center'
 
 /** What a press on the title bar must leave alone: the controls it holds. */
 const CONTROL = 'button, input, select, textarea, a, [role="button"]'
@@ -80,16 +88,18 @@ export function useModalFocus(
  * drawn in one place, so the order of the page decides which window is on top.
  */
 export function ModalWindow(props: ModalWindowProps) {
-  const { size, onClose, title } = props
+  const { size, onClose, maximizable = false, onKeys, title, ...shell } = props
   const { t } = useTranslation()
   const surface = useRef<HTMLDivElement>(null)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
+  const [full, setFull] = useState(false)
   const drag = usePointerDrag<{ x: number; y: number; from: { x: number; y: number } }>()
   useEscapeClose(onClose, surface)
   const trapTab = useModalFocus(surface)
 
   const grab = (event: PointerEvent<HTMLDivElement>) => {
     const target = event.target
+    if (full) return
     if (!(target instanceof Element) || !target.closest('header') || target.closest(CONTROL)) return
     drag.start(event, { x: event.clientX, y: event.clientY, from: offset })
   }
@@ -114,7 +124,10 @@ export function ModalWindow(props: ModalWindowProps) {
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        onKeyDown={trapTab}
+        onKeyDown={event => {
+          trapTab(event)
+          onKeys?.(event.nativeEvent)
+        }}
         onPointerDown={grab}
         onPointerMove={move}
         onPointerUp={drag.end}
@@ -122,20 +135,27 @@ export function ModalWindow(props: ModalWindowProps) {
         // 🛑 `[&_.react-tooltip]:hidden!`: `WindowShell` mounts a tooltip host per window, as each
         // ADS window needs one; here the page already has the shell's, over every window, and the
         // second drew the same sentence again, clipped and misplaced inside this moved frame.
-        className="border-base-300 relative max-h-full max-w-full resize overflow-hidden rounded-(--radius-sc-lg) border shadow-2xl outline-none [&_.react-tooltip]:hidden!"
-        style={{
-          width: size.width,
-          height: size.height,
-          // `min()`: a floor wider than the page would scroll the page sideways.
-          minWidth: `min(${size.minWidth}px, 100%)`,
-          minHeight: `min(${size.minHeight}px, 100%)`,
-          translate: `${offset.x}px ${offset.y}px`,
-        }}
+        className={cn(
+          'border-base-300 relative max-h-full max-w-full overflow-hidden outline-none [&_.react-tooltip]:hidden!',
+          !full && 'resize rounded-(--radius-sc-lg) border shadow-2xl',
+        )}
+        style={
+          full
+            ? { width: '100%', height: '100%' }
+            : {
+                width: size.width,
+                height: size.height,
+                // `min()`: a floor wider than the page would scroll the page sideways.
+                minWidth: `min(${size.minWidth}px, 100%)`,
+                minHeight: `min(${size.minHeight}px, 100%)`,
+                translate: `${offset.x}px ${offset.y}px`,
+              }
+        }
       >
-        {/* Handed whole, so the column and its name stay paired as `WindowShell` types them. */}
-        <WindowShell {...props} />
+        {/* The rest whole: the column and its name stay paired as `WindowShell` types them. */}
+        <WindowShell title={title} {...shell} />
         {/* After the shell in the page, so Tab reaches the window's own controls first. */}
-        <div className="absolute start-2.5 top-0 flex h-(--sc-title-bar) items-center">
+        <div className={cn(BAR_BUTTON, 'start-2.5')}>
           <WindowIconButton
             path={mdiClose}
             label={t('common.close')}
@@ -143,6 +163,16 @@ export function ModalWindow(props: ModalWindowProps) {
             onClick={onClose}
           />
         </div>
+        {maximizable && (
+          <div className={cn(BAR_BUTTON, 'end-2.5')}>
+            <WindowIconButton
+              path={full ? mdiFullscreenExit : mdiFullscreen}
+              label={t(full ? 'windows.restore' : 'windows.maximize')}
+              tooltip={HINT_BOTTOM(t(full ? 'windows.restoreHint' : 'windows.maximizeHint'))}
+              onClick={() => setFull(!full)}
+            />
+          </div>
+        )}
       </div>
     </div>
   )

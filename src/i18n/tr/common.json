@@ -34,7 +34,12 @@
     "bridgeOpenHint": "MCP köprüsünün durumunu ve yapay zekânın son eylemini gösterir",
     "bridgeLooking": "Bu bilgisayarda MCP köprüsü aranıyor…",
     "lastAction": "Yapay zekânın son eylemi: {{action}}, {{when}}",
-    "noAction": "Yapay zekâ bu sekmede henüz bir şey yapmadı."
+    "noAction": "Yapay zekâ bu sekmede henüz bir şey yapmadı.",
+    "readoutFps": "{{fps}} FPS",
+    "readoutIdle": "– FPS",
+    "readoutGpu": "GPU {{size}}",
+    "readoutHeap": "JS {{size}}",
+    "readoutHint": "Saniyede çizilen kare, ekran kartı belleği ve sayfa belleği. Bir tire: motor yalnızca bir şey değiştiğinde çizer. Tıklayınca istatistik paneli açılır."
   },
   "help": {
     "about": {

@@ -36,7 +36,14 @@
       "selectChildren": "تحديد الأبناء",
       "selectSameKind": "تحديد من النوع نفسه",
       "attach": "إرفاق ممثلين",
-      "lockMovement": "قفل النقل"
+      "lockMovement": "قفل النقل",
+      "getPartition": "قراءة HLOD وشبكات المشهد",
+      "setHlodLayers": "ضبط طبقات HLOD للمشهد",
+      "renameHlodLayer": "إعادة تسمية طبقة HLOD في المشهد",
+      "setPartitionGrids": "ضبط شبكات التحميل للمشهد",
+      "renamePartitionGrid": "إعادة تسمية شبكة في المشهد",
+      "setActorPartition": "ضبط HLOD والتحميل لممثّل",
+      "showPartition": "فتح HLOD وشبكات المشهد"
     },
     "project": {
       "list": "سرد المشاريع",
@@ -475,7 +482,9 @@
       "applyProfile": "تطبيق ملف تعريف هيكل عظمي",
       "saveProfile": "حفظ ملف تعريف الهيكل العظمي",
       "undo": "التراجع عن تصحيح الشخصية",
-      "redo": "إعادة تصحيح الشخصية"
+      "redo": "إعادة تصحيح الشخصية",
+      "modelInfo": "معرفة مكوّنات النموذج",
+      "openAnimation": "فتح نافذة الحركة"
     },
     "details": {
       "search": "البحث في التفاصيل",

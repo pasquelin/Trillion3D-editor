@@ -34,21 +34,37 @@ export function viewContent(change: ContentViewChange): void {
 }
 
 /**
- * A double-click: a folder is entered, a compiled model placed — never from the trash, where the
- * scene would point at a file waiting to be erased — a panorama of the skyboxes folder opened as
- * its sky (ADS's `filingTypeOf`), a document opened.
+ * A double-click: a folder is entered, a compiled model opened in its tab — never from the trash —
+ * a panorama of the skyboxes folder opened as its sky, a document opened.
  */
 export async function openEntry(
   entry: Pick<ListedEntry, 'path' | 'asset' | 'manifest'>,
 ): Promise<void> {
   if (entry.asset === 'folder') return void (await run('content.view', { folder: entry.path }))
   if (entry.manifest && isInTrash(entry.path)) return
-  if (entry.manifest) return void (await run('level.addActor', placedModel(entry.manifest)))
+  if (entry.manifest) return void (await run('character.open', { model: entry.manifest }))
+  const skies = roleFolderOf('skyboxes')
+  // No face asked first: the faces walk the project, and most files are no sky to begin with.
   // Unread, no face is known: a picture of the skyboxes folder then opens as its sky.
-  const faces = await projectFaces(projectFs()).catch(() => NO_FACES)
-  if (opensAsSky(entry.path, roleFolderOf('skyboxes'), faces))
+  if (
+    opensAsSky(entry.path, skies, NO_FACES) &&
+    opensAsSky(entry.path, skies, await projectFaces(projectFs()).catch(() => NO_FACES))
+  )
     return void (await run('skybox.openPicture', { source: entry.path }))
   await run('files.open', { path: entry.path })
+}
+
+/** A selection opened: each of its files; with none, the last of its folders is entered. */
+export async function openEntries(
+  entries: readonly Pick<ListedEntry, 'path' | 'asset' | 'manifest'>[],
+): Promise<void> {
+  const files = entries.filter(entry => entry.asset !== 'folder')
+  for (const entry of files.length ? files : entries.slice(-1)) await openEntry(entry)
+}
+
+/** A compiled model placed in the open scene, as a drag places it. */
+export async function placeModel(manifest: string): Promise<void> {
+  await run('level.addActor', placedModel(manifest))
 }
 
 export async function createFolder(parent: string): Promise<void> {

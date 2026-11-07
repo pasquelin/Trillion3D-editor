@@ -1,8 +1,11 @@
 /*
  * Dockview skinned with the studio tokens. Dockview exposes its colors as CSS variables: we
  * redirect those rather than override its selectors, which change from version to version.
+ * On its shell, not its `.dv-dockview`: a floating tab stands beside that one, under the shell,
+ * and would keep the navy of the theme Dockview falls back on. Two classes to outweigh that
+ * theme, whichever of the two stylesheets lands last.
  */
-.dv-dockview {
+.dv-shell.dockview-theme-abyss {
   --dv-background-color: var(--color-panel);
   --dv-group-view-background-color: var(--color-panel);
 
@@ -34,14 +37,14 @@
 
 /* The strip keeps the panel's rounded corner clear: a tab starting flush against the edge
    reads as clipped rather than as placed. */
-.dv-dockview .dv-tabs-container {
+.dv-shell .dv-tabs-container {
   padding-left: var(--sc-gutter);
 }
 
 /* Center tabs take the surfaces' radius: a square tab inside a rounded panel reads as a
    foreign body. The horizontal margin is what separates them — touching tabs read as one
    segmented control rather than as several documents. */
-.dv-dockview .dv-tab {
+.dv-shell .dv-tab {
   display: flex;
   align-items: center;
   border-radius: var(--radius-sc-md);
@@ -55,7 +58,7 @@
    block, and the title (`width: 100%`) and our close button stack inside it. The strip's height
    then cut the button in half: a cross under the title instead of beside it. Measured on the
    running app, where the button started at the tab's own bottom edge. */
-.dv-dockview .dv-tab > .dv-react-part {
+.dv-shell .dv-tab > .dv-react-part {
   display: flex;
   align-items: center;
   min-width: 0;
@@ -63,24 +66,24 @@
 
 /* The title yields, the cross never does: a long name shortens rather than pushing the button
    out of the tab it belongs to. */
-.dv-dockview .dv-tab .dv-default-tab {
+.dv-shell .dv-tab .dv-default-tab {
   min-width: 0;
 }
 
-.dv-dockview .dv-tab:hover {
+.dv-shell .dv-tab:hover {
   background-color: var(--color-surface);
 }
 
 /* Dockview sizes the tab content off its own line-height; without this the strip keeps the
    height the container no longer has. */
-.dv-dockview .dv-default-tab {
+.dv-shell .dv-default-tab {
   height: 100%;
   padding: 0 4px;
 }
 
 /* The close affordance is a disc, and only under the pointer: a permanent hit area on every
    tab competes with the tab's own name. */
-.dv-dockview .dv-default-tab-action {
+.dv-shell .dv-default-tab-action {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -94,7 +97,80 @@
     color 120ms ease;
 }
 
-.dv-dockview .dv-default-tab-action:hover {
+.dv-shell .dv-default-tab-action:hover {
   background-color: var(--color-elevated);
   color: var(--color-text);
+}
+
+/* A tab floated out of the centre is a window: the app's dark grey head, its tab that head. */
+.dv-resize-container {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sc-lg);
+  box-shadow: var(--sc-shadow-floating);
+}
+
+/* On the group, not the container above: the handles that resize it stand across its edge. */
+.dv-groupview-floating {
+  --dv-tabs-and-actions-container-background-color: var(--color-chassis);
+  --dv-activegroup-visiblepanel-tab-background-color: transparent;
+  --dv-inactivegroup-visiblepanel-tab-background-color: transparent;
+
+  border-radius: var(--radius-sc-lg);
+  overflow: hidden;
+}
+
+/* A level floated out is drawn on an overlay of its own, over the group's rounded foot. */
+.dv-shell .dv-render-overlay-float {
+  border-radius: 0 0 var(--radius-sc-lg) var(--radius-sc-lg);
+}
+
+.dv-groupview-floating .dv-tabs-container {
+  padding-left: 0;
+}
+
+/* The tab row is what moves the window (`floatingGroupDragHandle`), by its empty space: that space
+   stretched under the row, and the rest above it, letting the press through but for what it holds
+   to press. */
+.dv-groupview-floating .dv-tabs-and-actions-container {
+  position: relative;
+}
+
+.dv-groupview-floating .dv-void-container {
+  position: absolute;
+  inset: 0;
+}
+
+.dv-groupview-floating .dv-tabs-and-actions-container > :not(.dv-void-container) {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.dv-groupview-floating .dv-tab,
+.dv-groupview-floating .dv-tabs-and-actions-container button {
+  pointer-events: auto;
+}
+
+/* Alone, the tab is the window's title: the whole width, and the press goes to the row under it,
+   its cross excepted. Several tabs stay tabs. */
+.dv-groupview-floating .dv-scrollable:has(.dv-tab:only-child),
+.dv-groupview-floating .dv-tabs-container:has(> .dv-tab:only-child) {
+  flex: 1;
+  width: 100%;
+}
+
+.dv-shell .dv-groupview-floating .dv-tab:only-child {
+  flex: 1;
+  margin: 0;
+  padding: 0 8px;
+  pointer-events: none;
+}
+
+.dv-groupview-floating .dv-tab:only-child > .dv-react-part {
+  width: 100%;
+}
+
+/* Being renamed, its title takes the pointer back: the caret is placed in it. */
+.dv-shell .dv-groupview-floating .dv-tab:only-child input {
+  pointer-events: auto;
 }

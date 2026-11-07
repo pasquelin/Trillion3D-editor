@@ -262,6 +262,12 @@ const ActorBase = z.object({
   tags: z.array(z.string()),
   components: z.array(Component),
   engine: EngineOverrides.optional(),
+  /**
+   * Its own HLOD and streaming rule, under the compiler's names (`hlodLayer`, `hlodInclude`,
+   * `hlodInstance`, `spatiallyLoaded`, `runtimeGrid`, `drawDistance`, `farField`): a mesh's or a
+   * compiled model's, among the layers and grids of the level's `partition`.
+   */
+  partition: z.record(z.string(), JsonValue).optional(),
 })
 
 export const MeshActor = ActorBase.extend({
@@ -784,6 +790,11 @@ export const Level = z.object({
   settings: LevelSettings,
   /** Flat list, parents before their children; the hierarchy is read from `parentId`. */
   actors: z.array(Actor),
+  /**
+   * Its HLOD layers and streaming grids, in the compiler's form (`hlod`, `partitionGrids`). Kept for
+   * the scene's build; each actor's own rule stands on it.
+   */
+  partition: z.record(z.string(), JsonValue).optional(),
   /** The editor camera, kept so a level reopens where it was left. */
   editorCamera: z.object({ position: Vec3, target: Vec3 }).optional(),
   /** The camera bookmarks, saved with the level. */

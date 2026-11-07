@@ -45,7 +45,7 @@ const sameFacts = (one: Facts, other: Facts): boolean =>
 
 /**
  * Calls `then` each time a fact `sceneComing` reads from the stores changes — not each edit of
- * the level. The tabs it also reads are the caller's to follow (`useArrangedDocument`): an answer
+ * the level. The tabs it also reads are the caller's to follow (`useFrontDocument`): an answer
  * cached here would go stale as they move, and miss the change that matters.
  */
 export function followSceneComing(then: () => void): () => void {

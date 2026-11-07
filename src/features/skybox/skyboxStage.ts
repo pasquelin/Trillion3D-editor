@@ -80,6 +80,7 @@ export function createSkyboxStage(
   const stage = createPreviewStage(engine, canvas, {
     sun: { at: [0, 1, 0], shadows: false },
     fill: 0,
+    followsStats: true,
     exposure: 1,
   })
   const { world } = stage
@@ -377,7 +378,7 @@ export function createSkyboxStage(
       panorama.dispose()
       sunLight.dispose()
       probes.dispose()
-      world.dispose()
+      stage.dispose()
     },
   }
 }

@@ -52,6 +52,11 @@ export function ModelAnimationSection({ actor }: { actor: ActorOf<'model'> }) {
   const set = (input: Input) =>
     act('model.setAnimation', ids.length > 1 ? { ids, ...input } : { id: actor.id, ...input })
   const unloaded = modelWaitsOn(Boolean(actor.source) || differ(one => one.source))
+  // A model with no skeleton and no clip of its own has nothing to play: nothing to say about it.
+  const canMove = useViewportClips(state =>
+    ids.some(id => state.rigged[id] !== false || Boolean(state.byActor[id]?.length)),
+  )
+  if (!canMove) return null
   return (
     <PropertySection
       title={t('inspector.animation')}
@@ -109,6 +114,8 @@ function ClipFields({
   const own = useViewportClips(state => state.byActor[actor.id])
   const ownNames = useMemo(() => own?.map(one => one.name) ?? NO_CLIPS, [own])
   const { project, library } = useMotionChoices(ownNames)
+  // What is made for a skeleton is offered only to a model that has one.
+  const rigged = useViewportClips(state => state.rigged[actor.id] !== false)
   const options = useMemo((): SelectOption<string>[] => {
     const fromModel = t('character.actor.groups.model')
     const fromProject = t('character.actor.groups.project')
@@ -116,13 +123,25 @@ function ClipFields({
     const listed: SelectOption<string>[] = [
       { value: NONE, label: t('character.actor.noClip') },
       ...ownNames.map(name => ({ value: name, label: name, group: fromModel })),
-      ...project.map(path => ({ value: path, label: motionNameOf(path), group: fromProject })),
-      ...library.map(name => ({ value: `${LIBRARY}${name}`, label: name, group: fromLibrary })),
+      ...(rigged
+        ? [
+            ...project.map(path => ({
+              value: path,
+              label: motionNameOf(path),
+              group: fromProject,
+            })),
+            ...library.map(name => ({
+              value: `${LIBRARY}${name}`,
+              label: name,
+              group: fromLibrary,
+            })),
+          ]
+        : []),
     ]
     if (clip !== NONE && !listed.some(option => option.value === clip))
       listed.push({ value: clip, label: clip })
     return listed
-  }, [clip, library, ownNames, project, t])
+  }, [clip, library, ownNames, project, rigged, t])
   const duration = own?.find(one => one.name === clip)?.duration
   // Several models: a clip on any one of them is what the rows then write to.
   const waiting =

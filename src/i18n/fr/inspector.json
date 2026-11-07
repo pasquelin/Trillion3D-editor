@@ -294,7 +294,6 @@
     "playerStart": "Départ du joueur",
     "constraint": "Contrainte",
     "animationLibrary": "Mouvements disponibles",
-    "animationLibraryEmpty": "Aucun mouvement ici pour l’instant. L’onglet Import en ajoute depuis un fichier.",
     "animationImportHint": "Formats acceptés — {{formats}}. Les fichiers sont copiés dans le dossier Animations du projet.",
     "animationImportPick": "Choisir un fichier…",
     "animationImportRefused": "Ce fichier ne porte pas de mouvement.",

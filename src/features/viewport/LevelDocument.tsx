@@ -23,6 +23,7 @@ import { droppedAsset } from '@/helpers/assetDrag'
 import { dropAsset, droppedPlacement, dropPlacement } from './dropAsset'
 import { PLACE_MIME } from '@/features/place/placeItems'
 import { useViewport, type MarqueeSource } from './useViewport'
+import { ENGINE_CANVAS } from '@/components/panelStyles'
 
 /** The level tab: the engine's view of the open level, its tools, and the game when playing. */
 export function LevelDocument(_props: IDockviewPanelProps<DocumentParams>) {
@@ -90,7 +91,7 @@ export function LevelDocument(_props: IDockviewPanelProps<DocumentParams>) {
       <div className="absolute inset-0">
         <canvas
           ref={canvas}
-          className="block h-full w-full outline-none"
+          className={cn('block h-full w-full outline-none', ENGINE_CANVAS)}
           tabIndex={0}
           aria-label={t('panels.viewport')}
         />

@@ -1,7 +1,6 @@
 {
   "character": {
     "motions": "Movimenti",
-    "motionAdd": "Aggiungi un movimento",
     "motionSave": "Salva il movimento",
     "needs": {
       "motion": "Scegli prima un movimento nella sezione Movimenti.",
@@ -12,7 +11,9 @@
       "aligned": "Ruota prima un osso: gli arti puntano già come quelli dell’altro scheletro.",
       "allMapped": "Sblocca prima un ruolo senza osso: i nomi non hanno più nulla da dare agli altri.",
       "corrected": "Correggi prima un’associazione, una posa di riferimento o una catena qui sopra.",
-      "otherProfile": "Salva prima il profilo di un altro scheletro."
+      "otherProfile": "Salva prima il profilo di un altro scheletro.",
+      "nothingToPlay": "Questo modello non ha né scheletro né animazione: non c’è nulla da riprodurre.",
+      "modelShown": "Attendi che il modello venga mostrato nella vista."
     },
     "notifies": {
       "title": "Eventi",
@@ -68,8 +69,6 @@
       "waiting": "In attesa del personaggio…",
       "unsupported": "Questo browser non ha WebGPU: l’anteprima non può essere mostrata.",
       "failed": "Non è stato possibile caricare questo personaggio.",
-      "model": "Personaggio: {{name}}",
-      "motionsHint": "Ciò che il personaggio può riprodurre: le sue clip, la libreria, i movimenti del progetto o le clip di un altro modello, adattati al suo scheletro.",
       "origins": {
         "library": "Libreria",
         "import": "Importazione",
@@ -86,14 +85,15 @@
       "otherModelHint": "Un altro modello compilato del progetto: le sue clip sono adattate allo scheletro di questo personaggio.",
       "noModel": "Nessuno",
       "noOtherModel": "Nessun altro modello compilato in questo progetto.",
-      "preview": "Anteprima",
       "loading": "Lettura e adattamento del movimento…",
       "positionHint": "L’istante del movimento mostrato nella vista, in secondi; spostare il cursore mette in pausa l’anteprima per osservare una posa.",
       "rootHint": "Sul posto: il bacino mantiene la sua posizione a terra, si muove solo in altezza; per un personaggio che il gioco fa camminare. Con spostamento (root motion): avanza come nel movimento, nell’anteprima e nel file salvato; un attore della scena riproduce sempre un file sul posto.",
       "autoScaleHint": "Adatta lo spostamento del bacino alla dimensione del personaggio, dal rapporto dei busti, dal bacino alla testa. Deselezionata, quel rapporto si regola a mano.",
       "scaleHint": "Moltiplica lo spostamento del bacino preso dalla sorgente, senza toccare gli arti: 2 lo raddoppia. Da regolare se i piedi scivolano, o se il bacino sale e scende troppo.",
       "nameHint": "Il nome del file scritto nella cartella Animations del progetto; se è già preso, il file prende il successivo (Camminata-2).",
-      "saveHint": "Scrive questo movimento, come lo riproduce questo personaggio, in un file del progetto: un attore della scena o un grafo possono poi riprodurlo."
+      "saveHint": "Scrive questo movimento, come lo riproduce questo personaggio, in un file del progetto: un attore della scena o un grafo possono poi riprodurlo.",
+      "motionCategory": "Origine",
+      "motionCategoryHint": "Mostra solo i movimenti di questa origine."
     },
     "retarget": {
       "settings": "Adattamento allo scheletro",
@@ -230,7 +230,8 @@
       "profileApplyHint": "Applica a questo scheletro un profilo salvato per un altro: i ruoli, le esclusioni e la posa di riferimento delle ossa che hanno in comune, e le sue catene.",
       "profileChoose": "Scegli un profilo…",
       "profileSave": "Salva il profilo",
-      "profileSaveHint": "Salva queste correzioni nel progetto (Data/SkeletonProfiles.json), per tutti i movimenti di questi scheletri (⌘S)."
+      "profileSaveHint": "Salva queste correzioni nel progetto (Data/SkeletonProfiles.json), per tutti i movimenti di questi scheletri (⌘S).",
+      "inspector": "Impostazioni"
     },
     "graph": {
       "title": "{{state}} — miscela e marcatori",
@@ -251,6 +252,35 @@
       "noParamY": "Nessuno (fusione 1D)",
       "sampleAtY": "Valore del secondo",
       "sampleAtYHint": "Il valore del secondo parametro in cui questo clip viene riprodotto da solo."
+    },
+    "info": {
+      "name": "Nome",
+      "triangles": "Triangoli",
+      "vertices": "Vertici",
+      "draws": "Parti disegnate",
+      "imageMemory": "Memoria immagine",
+      "materials": "Materiali ({{count}})",
+      "textures": "Texture ({{count}})",
+      "size": "{{width}} × {{height}} px",
+      "textureAt": "Texture {{rank}}",
+      "slots": {
+        "baseColor": "Colore di base",
+        "normal": "Normali",
+        "metallicRoughness": "Metallo e rugosità",
+        "occlusion": "Occlusione",
+        "emissive": "Emissione"
+      },
+      "skeleton": "Scheletro",
+      "noSkeleton": "Nessuno",
+      "bones_one": "{{count}} osso",
+      "bones_many": "{{count, number}} ossi",
+      "bones_other": "{{count}} ossi",
+      "noMap": "Senza immagine"
+    },
+    "window": {
+      "open": "Animazione",
+      "title": "Animazione di {{name}}",
+      "openHint": "Apre la finestra in cui scegliere un movimento, riprodurlo sul personaggio e adattarlo al suo scheletro."
     }
   }
 }

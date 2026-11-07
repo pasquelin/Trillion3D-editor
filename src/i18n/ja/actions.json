@@ -36,7 +36,14 @@
       "selectChildren": "子を選択",
       "selectSameKind": "同じ種類を選択",
       "attach": "アクターをアタッチ",
-      "lockMovement": "移動をロック"
+      "lockMovement": "移動をロック",
+      "getPartition": "シーンのHLODとグリッドを読み取る",
+      "setHlodLayers": "シーンのHLODレイヤーを設定",
+      "renameHlodLayer": "シーンのHLODレイヤーの名前を変更",
+      "setPartitionGrids": "シーンのストリーミンググリッドを設定",
+      "renamePartitionGrid": "シーンのグリッドの名前を変更",
+      "setActorPartition": "アクターのHLODと読み込みを設定",
+      "showPartition": "シーンのHLODとグリッドを開く"
     },
     "project": {
       "list": "プロジェクトを一覧",
@@ -475,7 +482,9 @@
       "applyProfile": "スケルトンプロファイルを適用",
       "saveProfile": "スケルトンプロファイルを保存",
       "undo": "キャラクターの補正を取り消し",
-      "redo": "キャラクターの補正をやり直し"
+      "redo": "キャラクターの補正をやり直し",
+      "modelInfo": "モデルの構成を確認",
+      "openAnimation": "アニメーションウィンドウを開く"
     },
     "details": {
       "search": "詳細を検索",

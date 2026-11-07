@@ -23,11 +23,7 @@
     "model": {
       "compiling": "Compilando o modelo…",
       "notCompiled": "Este modelo não pôde ser compilado: o registro de saída indica o motivo.",
-      "waiting": "Carregando o modelo…",
-      "failed": "Este modelo não pôde ser carregado.",
-      "label": "Prévia do modelo",
-      "tools": "Ferramentas do modelo",
-      "frameHint": "Traz todo o modelo de volta para a vista"
+      "details": "Os detalhes aparecem quando o modelo terminar de compilar."
     },
     "new": "Novo documento",
     "newKinds": "Tipos de documento",

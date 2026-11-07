@@ -1,7 +1,6 @@
 {
   "character": {
     "motions": "Movimentos",
-    "motionAdd": "Adicionar um movimento",
     "motionSave": "Salvar o movimento",
     "needs": {
       "motion": "Escolha primeiro um movimento na seção Movimentos.",
@@ -12,7 +11,9 @@
       "aligned": "Gire primeiro um osso: os membros já apontam como os do outro esqueleto.",
       "allMapped": "Desbloqueie primeiro um papel sem osso: os nomes não têm mais nada a dar aos outros.",
       "corrected": "Corrija primeiro uma associação, uma pose de referência ou uma cadeia acima.",
-      "otherProfile": "Salve primeiro o perfil de outro esqueleto."
+      "otherProfile": "Salve primeiro o perfil de outro esqueleto.",
+      "nothingToPlay": "Este modelo não tem esqueleto nem animação: não há nada para reproduzir.",
+      "modelShown": "Aguarde até que o modelo seja exibido na vista."
     },
     "notifies": {
       "title": "Notificações",
@@ -68,8 +69,6 @@
       "waiting": "Aguardando o personagem…",
       "unsupported": "Este navegador não tem WebGPU: a prévia não pode ser exibida.",
       "failed": "Não foi possível carregar este personagem.",
-      "model": "Personagem: {{name}}",
-      "motionsHint": "O que o personagem pode reproduzir: os próprios clipes, a biblioteca, os movimentos do projeto ou os clipes de outro modelo, ajustados ao esqueleto dele.",
       "origins": {
         "library": "Biblioteca",
         "import": "Importação",
@@ -86,14 +85,15 @@
       "otherModelHint": "Outro modelo compilado do projeto: seus clipes são ajustados ao esqueleto deste personagem.",
       "noModel": "Nenhum",
       "noOtherModel": "Nenhum outro modelo compilado neste projeto.",
-      "preview": "Prévia",
       "loading": "Lendo e ajustando o movimento…",
       "positionHint": "O instante do movimento exibido, em segundos; mover o cursor pausa a prévia.",
       "rootHint": "No lugar: o quadril mantém sua posição no chão, só sua altura se move; para um personagem que o jogo faz andar. Com deslocamento (root motion): ele avança como no movimento, na prévia e no arquivo salvo; um ator da cena sempre reproduz um arquivo no lugar.",
       "autoScaleHint": "Ajusta o deslocamento do quadril ao tamanho do personagem, pela proporção entre os troncos, do quadril à cabeça; desmarcado, essa proporção é ajustada à mão.",
       "scaleHint": "Multiplica o deslocamento do quadril vindo da fonte, sem mexer nos membros: 2 o dobra. Ajuste se os pés deslizarem, ou se o quadril subir e descer demais.",
       "nameHint": "O nome do arquivo de movimento salvo na pasta Animations do projeto; se ele já estiver em uso, o arquivo passa a ser o seguinte (Caminhada-2).",
-      "saveHint": "Salva este movimento, como este personagem o reproduz, em um arquivo do projeto: um ator da cena ou um grafo podem então reproduzi-lo."
+      "saveHint": "Salva este movimento, como este personagem o reproduz, em um arquivo do projeto: um ator da cena ou um grafo podem então reproduzi-lo.",
+      "motionCategory": "Origem",
+      "motionCategoryHint": "Mostra apenas os movimentos desta origem."
     },
     "retarget": {
       "settings": "Adaptação ao esqueleto",
@@ -230,7 +230,8 @@
       "profileApplyHint": "Aplica a este esqueleto um perfil salvo para outro: os papéis, os ossos excluídos e a pose de referência dos ossos que eles têm em comum, e suas cadeias.",
       "profileChoose": "Escolher um perfil…",
       "profileSave": "Salvar o perfil",
-      "profileSaveHint": "Salva estas correções no projeto (Data/SkeletonProfiles.json), para todos os movimentos destes esqueletos (⌘S)."
+      "profileSaveHint": "Salva estas correções no projeto (Data/SkeletonProfiles.json), para todos os movimentos destes esqueletos (⌘S).",
+      "inspector": "Configurações"
     },
     "graph": {
       "title": "{{state}} — mistura e marcadores",
@@ -251,6 +252,35 @@
       "noParamY": "Nenhum (mistura 1D)",
       "sampleAtY": "Valor do segundo",
       "sampleAtYHint": "O valor do segundo parâmetro em que este clipe toca sozinho."
+    },
+    "info": {
+      "name": "Nome",
+      "triangles": "Triângulos",
+      "vertices": "Vértices",
+      "draws": "Partes desenhadas",
+      "imageMemory": "Memória de imagem",
+      "materials": "Materiais ({{count}})",
+      "textures": "Texturas ({{count}})",
+      "size": "{{width}} × {{height}} px",
+      "textureAt": "Textura {{rank}}",
+      "slots": {
+        "baseColor": "Cor base",
+        "normal": "Normais",
+        "metallicRoughness": "Metal e rugosidade",
+        "occlusion": "Oclusão",
+        "emissive": "Emissão"
+      },
+      "skeleton": "Esqueleto",
+      "noSkeleton": "Nenhum",
+      "bones_one": "{{count}} osso",
+      "bones_many": "{{count, number}} ossos",
+      "bones_other": "{{count}} ossos",
+      "noMap": "Sem imagem"
+    },
+    "window": {
+      "open": "Animação",
+      "title": "Animação de {{name}}",
+      "openHint": "Abre a janela onde escolher um movimento, reproduzi-lo no personagem e adaptá-lo ao seu esqueleto."
     }
   }
 }

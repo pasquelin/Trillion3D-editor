@@ -14,7 +14,7 @@ import { useCollections } from './collectionsStore'
 import { entriesOfKinds, inCollection, kindFilters } from './contentFilters'
 import { kindWordOf } from './entryFacts'
 import { browsedFolder, browseFolder, revealEntry, useContentStore } from './contentStore'
-import { browsedIn, isInTrash, listFolders, projectListing, type ListedEntry } from './fileOps'
+import { browsedIn, isInTrash, listFolders, browsableListing, type ListedEntry } from './fileOps'
 import { noteListed, useThumbnails } from './thumbnails'
 
 type Read = {
@@ -87,7 +87,7 @@ export function useContentListing(): ContentListing {
       const since = useThumbnails.getState().returns
       let here: ReturnType<typeof browsedIn>
       try {
-        here = browsedIn(await projectListing(fs, showTrash || isInTrash(folder)), folder)
+        here = browsedIn(await browsableListing(fs, showTrash || isInTrash(folder)), folder)
       } catch (error) {
         logFailure(error)
         if (alive()) setRead({ asked, entries: [], failed: true })
@@ -115,7 +115,7 @@ export function useContentListing(): ContentListing {
       // both out of the listing the project shares, walked once per change of its files rather
       // than at every letter typed.
       const root = search || shelf !== null ? '' : folder
-      const everything = await projectListing(fs, showTrash || isInTrash(root))
+      const everything = await browsableListing(fs, showTrash || isInTrash(root))
       let entries = root ? everything.filter(entry => isUnder(entry.path, root)) : everything
       if (shelf !== null) {
         const held = new Set(members)

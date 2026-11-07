@@ -36,7 +36,14 @@
       "selectChildren": "Pilih anak",
       "selectSameKind": "Pilih jenis yang sama",
       "attach": "Lampirkan aktor",
-      "lockMovement": "Kunci gerakan"
+      "lockMovement": "Kunci gerakan",
+      "getPartition": "Baca HLOD dan kisi adegan",
+      "setHlodLayers": "Atur lapisan HLOD adegan",
+      "renameHlodLayer": "Ganti nama lapisan HLOD adegan",
+      "setPartitionGrids": "Atur kisi pemuatan adegan",
+      "renamePartitionGrid": "Ganti nama kisi adegan",
+      "setActorPartition": "Atur HLOD dan pemuatan aktor",
+      "showPartition": "Buka HLOD dan kisi adegan"
     },
     "project": {
       "list": "Daftar proyek",
@@ -475,7 +482,9 @@
       "applyProfile": "Terapkan profil kerangka",
       "saveProfile": "Simpan profil kerangka",
       "undo": "Batalkan koreksi karakter",
-      "redo": "Ulangi koreksi karakter"
+      "redo": "Ulangi koreksi karakter",
+      "modelInfo": "Baca apa yang menyusun model",
+      "openAnimation": "Buka jendela Animasi"
     },
     "details": {
       "search": "Cari di Detail",

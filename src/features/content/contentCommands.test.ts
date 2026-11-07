@@ -3,7 +3,7 @@ import { DEFAULT_ROLE_PATHS } from '@shared/domain/folderRole'
 import { faceFileNames } from '@shared/domain/skybox'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import { openEntry } from './contentCommands'
+import { openEntries, openEntry, placeModel } from './contentCommands'
 import type { EntryKind } from './fileOps'
 
 const runAction = vi.hoisted(() => vi.fn())
@@ -24,6 +24,50 @@ beforeEach(() => {
   useProjectStore.setState({
     roles: { ...DEFAULT_ROLE_PATHS },
     fs: memoryFileSystem(Object.fromEntries(files.map(path => [path, 'a']))),
+  })
+})
+
+const MANIFEST = 'Models/Hero/native/full/manifest.json'
+
+describe('a selection opened', () => {
+  it('opens a compiled model in its tab, and leaves the scene alone', async () => {
+    await openEntry({ path: 'Models/Hero', asset: 'model', manifest: MANIFEST })
+
+    expect(runAction).toHaveBeenCalledWith('character.open', { model: MANIFEST })
+    expect(runAction).toHaveBeenCalledOnce()
+  })
+
+  it('opens nothing from the trash', async () => {
+    await openEntry({ path: '.trash/stamp/Hero', asset: 'model', manifest: MANIFEST })
+
+    expect(runAction).not.toHaveBeenCalled()
+  })
+
+  it('opens every file of it, and enters no folder on the way', async () => {
+    await openEntries([
+      { path: 'Models/Hero', asset: 'model', manifest: MANIFEST },
+      { path: 'Images', asset: 'folder' },
+      { path: 'Images/Moss.png', asset: 'texture' },
+    ])
+
+    expect(runAction.mock.calls.map(([name]) => name)).toEqual(['character.open', 'files.open'])
+  })
+
+  it('enters a folder alone, and the last of several', async () => {
+    await openEntries([
+      { path: 'Images', asset: 'folder' },
+      { path: 'Sounds', asset: 'folder' },
+    ])
+
+    expect(runAction.mock.calls).toEqual([['content.view', { folder: 'Sounds' }]])
+  })
+})
+
+describe('a model placed', () => {
+  it('stands in the scene', async () => {
+    await placeModel(MANIFEST)
+
+    expect(runAction.mock.calls.map(([name]) => name)).toEqual(['level.addActor'])
   })
 })
 

@@ -11,7 +11,7 @@ import { useExternalDropFrame } from '@/hooks/useExternalDropFrame'
 import { useFilesAnswer } from '@/hooks/useFilesAnswer'
 import { usePointerMenu } from '@/hooks/usePointerMenu'
 import { canMoveInto, endAssetDrag, startAssetDrag } from './assetDrag'
-import { moveEntries, openEntry, renameEntry, viewContent } from './contentCommands'
+import { moveEntries, openEntries, renameEntry, viewContent } from './contentCommands'
 import { browsedFolder, selectEntries, toggleFolderOpen, useContentStore } from './contentStore'
 import { ContentMenuRows, type ContentMenuTarget } from './ContentMenuRows'
 import { dropInto, folderAccepts } from './dropInto'
@@ -87,7 +87,13 @@ export function FileArea({ listing }: { listing: ContentListing }) {
     () => listing.entries.map(entry => ({ ...entry, id: entry.path, parentId: null })),
     [listing.entries],
   )
-  const enter = (node: ContentNode) => void openEntry(node)
+  // A double-click on a folder enters that folder, whatever else is selected with it.
+  const enter = (node: ContentNode) =>
+    void openEntries(
+      node.asset !== 'folder' && selection.includes(node.id)
+        ? nodes.filter(one => selection.includes(one.id))
+        : [node],
+    )
   const release = () => {
     setCarried(null)
     endAssetDrag()

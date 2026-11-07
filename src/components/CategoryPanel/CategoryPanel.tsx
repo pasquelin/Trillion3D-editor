@@ -5,7 +5,6 @@ import { CollectionBar } from '@/components/CollectionBar/CollectionBar'
 import { EmptyState } from '@/components/EmptyState'
 import { IconTile } from '@/components/IconTile'
 import { PANEL_SCROLL } from '@/components/panelStyles'
-import { PropertySectionHead } from '@/components/PropertySectionHead'
 import { Row } from '@/components/Row'
 import { rowSkin } from '@/components/styles'
 import { TreeFoldButton } from '@/components/TreeFoldButton'
@@ -21,6 +20,7 @@ import { useLitRow } from '@/hooks/useLitRow'
 import { sameValues } from '@/helpers/objects'
 import { useTreeFolds, type TreeFoldPanel } from '@/stores/treeFolds'
 import { foldForSearch } from '@shared/text'
+import { CategoryRows } from './CategoryRows'
 import { foundSections } from './foundSections'
 
 /** What the row of one thing to add draws. */
@@ -46,8 +46,7 @@ type CategoryPanelProps<T> = {
   /** Every category but the recents: an empty one is left out. Stable while they do not change. */
   sections: readonly CategorySection<T>[]
   /** What was last added, read again when it may have changed, and the name of that category. */
-  recents: () => readonly T[]
-  recentTitle: string
+  recents?: { title: string; read: () => readonly T[] }
   /** One thing's key and row. Stable: the search folds what they return only once. */
   keyOf: (item: T) => string
   describe: (item: T) => CategoryLook
@@ -55,9 +54,14 @@ type CategoryPanelProps<T> = {
   categoryLabel: string
   /** What choosing one narrows the list to: the list's tooltip. */
   categoryHint: string
-  /** A double-click, or Enter on the lit row. */
+  /** A double-click (one click with `takeOnClick`), or Enter on the lit row. */
   onActivate: (item: T) => void
-  onDragStart: (item: T, event: DragEvent) => void
+  /** One click takes a row too: for a list whose rows are tried in place, not added somewhere. */
+  takeOnClick?: boolean
+  /** The key of a row to keep lit: what a list of things tried is showing, whoever chose it. */
+  shownKey?: string
+  /** Rows drag only where something can land them. */
+  onDragStart?: (item: T, event: DragEvent) => void
 }
 
 type CategoryEntry<T> = { id: string; item: T; look: CategoryLook }
@@ -85,18 +89,20 @@ export function CategoryPanel<T>({
   scId,
   sections,
   recents,
-  recentTitle,
   keyOf,
   describe,
   categoryLabel,
   categoryHint,
   onActivate,
+  takeOnClick = false,
+  shownKey,
   onDragStart,
 }: CategoryPanelProps<T>) {
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<string | null>(null)
-  const [recent, setRecent] = useState(recents)
+  const [recent, setRecent] = useState(() => recents?.read() ?? [])
+  const recentTitle = recents?.title ?? ''
   const listed = useMemo(
     (): readonly CategorySection<T>[] =>
       [{ id: RECENT, title: recentTitle, items: recent }, ...sections].filter(
@@ -144,6 +150,14 @@ export function CategoryPanel<T>({
   )
   const rows = useMemo(() => entries.map(entry => entry.id), [entries])
   const lit = useLitRow(rows, false)
+  const { light } = lit
+  const shownRow = useMemo(
+    () => shownKey && entries.find(entry => keyOf(entry.item) === shownKey)?.id,
+    [entries, keyOf, shownKey],
+  )
+  useEffect(() => {
+    if (shownRow) light(shownRow)
+  }, [light, shownRow])
   const facets = useMemo(
     (): FacetDescriptor[] => [
       {
@@ -168,8 +182,8 @@ export function CategoryPanel<T>({
 
   // Never while the recents are what is listed: their rows would move under the pointer.
   const readRecents = () => {
-    if (category === RECENT) return
-    const next = recents()
+    if (!recents || category === RECENT) return
+    const next = recents.read()
     // The same array when they are the same: a new one describes and folds every row again.
     setRecent(held => (sameValues(held.map(keyOf), next.map(keyOf)) ? held : next))
   }
@@ -186,7 +200,7 @@ export function CategoryPanel<T>({
     [now],
   )
   const drag = useCallback(
-    (item: T, event: DragEvent) => now.current.onDragStart(item, event),
+    (item: T, event: DragEvent) => now.current.onDragStart?.(item, event),
     [now],
   )
 
@@ -222,34 +236,26 @@ export function CategoryPanel<T>({
           {groups.map(group => {
             const open = !folds.folded.has(group.id)
             return (
-              <section key={group.id} className="border-border border-b last:border-b-0">
-                <PropertySectionHead
-                  title={group.title}
-                  open={open}
-                  toggle={() => folds.toggle(group.id)}
-                  scId={`${scId}.${group.id}`}
-                />
-                {/* `Collection`'s gauge: 12 px each side (the scroller keeps 8 of them on its right
-                    for the scrollbar), and a 4 px step between rows. */}
-                {open && (
-                  <div
-                    role="listbox"
-                    aria-label={group.title}
-                    className="flex flex-col gap-1 ps-3 pe-1 pb-2"
-                  >
-                    {group.entries.map(entry => (
-                      <CategoryRow
-                        key={entry.id}
-                        entry={entry}
-                        lit={entry.id === lit.chosen}
-                        onLight={lit.light}
-                        onTake={take}
-                        onDragStart={drag}
-                      />
-                    ))}
-                  </div>
-                )}
-              </section>
+              <CategoryRows
+                key={group.id}
+                title={group.title}
+                open={open}
+                toggle={() => folds.toggle(group.id)}
+                scId={`${scId}.${group.id}`}
+                role="listbox"
+              >
+                {group.entries.map(entry => (
+                  <CategoryRow
+                    key={entry.id}
+                    entry={entry}
+                    lit={entry.id === lit.chosen}
+                    onLight={lit.light}
+                    onTake={take}
+                    takeOnClick={takeOnClick}
+                    onDragStart={onDragStart && drag}
+                  />
+                ))}
+              </CategoryRows>
             )
           })}
         </div>
@@ -265,14 +271,22 @@ type CategoryRowProps<T> = {
   lit: boolean
   onLight: (id: string) => void
   onTake: (id: string) => void
-  onDragStart: (item: T, event: DragEvent) => void
+  takeOnClick: boolean
+  onDragStart: ((item: T, event: DragEvent) => void) | undefined
 }
 
 // Memoised: an arrow key moves the lit row, and only the two that change are drawn again.
 // `as`: `memo` drops the row's type parameter, which is the panel's own and unchanged by it.
 const CategoryRow = memo(CategoryRowView) as typeof CategoryRowView
 
-function CategoryRowView<T>({ entry, lit, onLight, onTake, onDragStart }: CategoryRowProps<T>) {
+function CategoryRowView<T>({
+  entry,
+  lit,
+  onLight,
+  onTake,
+  takeOnClick,
+  onDragStart,
+}: CategoryRowProps<T>) {
   return (
     <button
       type="button"
@@ -280,11 +294,16 @@ function CategoryRowView<T>({ entry, lit, onLight, onTake, onDragStart }: Catego
       aria-selected={lit}
       data-lit={lit}
       data-selected={lit || undefined}
-      draggable
+      draggable={Boolean(onDragStart)}
       className={cn(rowSkin(lit), 'block w-full text-start')}
-      onClick={() => onLight(entry.id)}
-      onDoubleClick={() => onTake(entry.id)}
-      onDragStart={event => onDragStart(entry.item, event)}
+      onClick={() => {
+        onLight(entry.id)
+        if (takeOnClick) onTake(entry.id)
+      }}
+      onDoubleClick={() => {
+        if (!takeOnClick) onTake(entry.id)
+      }}
+      onDragStart={event => onDragStart?.(entry.item, event)}
       {...entry.look.tip}
     >
       <Row

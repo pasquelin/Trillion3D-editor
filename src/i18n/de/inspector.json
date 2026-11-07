@@ -294,7 +294,6 @@
     "playerStart": "Spielerstart",
     "constraint": "Physik-Constraint",
     "animationLibrary": "Verfügbare Bewegungen",
-    "animationLibraryEmpty": "Noch keine Bewegung hier. Der Tab Import fügt eine aus einer Datei hinzu.",
     "animationImportHint": "Akzeptierte Formate: {{formats}}. Die Dateien werden in den Ordner Animationen des Projekts kopiert.",
     "animationImportPick": "Datei wählen…",
     "animationImportRefused": "Diese Datei trägt keine Bewegung.",

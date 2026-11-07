@@ -2,6 +2,7 @@ import { useEffect, useState, type RefObject } from 'react'
 import { loadEngine } from '@/engine/loadEngine'
 import { projectScriptSource } from '@/features/code/projectScripts'
 import { EDITOR_FONTS } from '@/features/gui/projectGuis'
+import { followEngineStats, watchFrames } from '@/engine/frameReadout'
 import type { RunningGame } from '@/runtime/game'
 import { messageOf } from '@shared/guards'
 import { writeLog } from '@/stores/editor'
@@ -35,6 +36,7 @@ export function usePlayGame(
     // The Play button kept the focus: Space would press it again instead of jumping.
     surface.focus()
 
+    let stopFollowing = () => {}
     const start = async () => {
       try {
         // The game's runtime comes with the first Play, beside the engine, not at start-up.
@@ -58,6 +60,12 @@ export function usePlayGame(
           onPause: gamePaused,
         })
         attachGame(game)
+        const stopWatching = watchFrames(game.world)
+        const stats = followEngineStats(game.world)
+        stopFollowing = () => {
+          stopWatching()
+          stats.stop()
+        }
         await game.ready
         if (cancelled) return
         setPhase('running')
@@ -71,6 +79,7 @@ export function usePlayGame(
     void start()
     return () => {
       cancelled = true
+      stopFollowing()
       if (!game) return
       detachGame(game)
       game.dispose()

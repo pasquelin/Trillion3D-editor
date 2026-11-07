@@ -270,7 +270,7 @@ export function createMaterialPreview(
       subject?.removeFromParent()
       for (const part of parts) part.dispose()
       releaseDetachedMaterials()
-      world.dispose()
+      stage.dispose()
     },
   }
 }

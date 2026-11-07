@@ -15,6 +15,8 @@ import { autoMapped, type RetargetMappingSide } from './retargetMappingSide'
 export type CharacterWait = Need
 
 type OwnNeed =
+  | 'nothingToPlay'
+  | 'modelShown'
   | 'motion'
   | 'otherSkeleton'
   | 'motionFile'
@@ -25,6 +27,8 @@ type OwnNeed =
   | 'corrected'
   | 'otherProfile'
 const OWN_NEEDS: readonly OwnNeed[] = [
+  'nothingToPlay',
+  'modelShown',
   'motion',
   'otherSkeleton',
   'motionFile',
@@ -37,6 +41,17 @@ const OWN_NEEDS: readonly OwnNeed[] = [
 ]
 
 const own = (need: OwnNeed): Need => ({ own: `character.needs.${need}` })
+
+/** The way into a model's motions: its model has come, and has something to play. */
+export function animationWaitsOn(view: {
+  rigged: boolean | null
+  ownClips: readonly unknown[]
+  worldFailed: boolean
+}): CharacterWait | undefined {
+  if (view.worldFailed) return { own: 'character.document.failed' }
+  if (view.rigged === null) return own('modelShown')
+  return !view.rigged && view.ownClips.length === 0 ? own('nothingToPlay') : undefined
+}
 
 /**
  * The fitting's rows. `characterPreview.ts` `adapted`: a clip of the model's own is played as it
