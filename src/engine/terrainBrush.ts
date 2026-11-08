@@ -407,6 +407,9 @@ export function createTerrainView(
     sync(level: Level) {
       layers.sync(level)
     },
+    fileChanged(path: string) {
+      layers.terrain.pictureChanged(path)
+    },
     dispose() {
       window.removeEventListener('keydown', key, { capture: true })
       window.removeEventListener('pointerdown', press, { capture: true })

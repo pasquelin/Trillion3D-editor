@@ -6,6 +6,7 @@ import { fileSlot, PICTURE_WORDS } from '@/components/LinkField/fileSlot'
 import { LinkField } from '@/components/LinkField/LinkField'
 import { useProjectPictures } from '@/hooks/useProjectPictures'
 import { PICTURES } from '@shared/domain/asset'
+import type { ImageTemplate } from '@/features/image/imageTemplates'
 
 export type PictureFieldProps = {
   label: string
@@ -19,6 +20,8 @@ export type PictureFieldProps = {
   mixed?: boolean
   /** What the slot waits on, already worded: greyed, deaf, and its tooltip opens on it. */
   blocked?: string
+  /** What « Nouvelle image » starts from (`image.create`'s template); a white texture by default. */
+  template?: ImageTemplate
 }
 
 /**
@@ -35,6 +38,7 @@ export function PictureField({
   scId,
   mixed,
   blocked,
+  template,
 }: PictureFieldProps) {
   const { t } = useTranslation()
   const options = useProjectPictures(PICTURES)
@@ -42,7 +46,14 @@ export function PictureField({
 
   return (
     <LinkField
-      {...fileSlot(t, PICTURE_WORDS, { label, value, accepts: PICTURES, onChange, aimAt })}
+      {...fileSlot(t, PICTURE_WORDS, {
+        label,
+        value,
+        accepts: PICTURES,
+        onChange,
+        aimAt,
+        template,
+      })}
       label={label}
       hint={tipOf(hint, blocked)}
       waiting={blocked}

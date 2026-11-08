@@ -291,6 +291,8 @@
     "clearTextureHint": "Leert diesen Slot — das Bild bleibt im Projekt",
     "openTexture": "Bild öffnen",
     "openTextureHint": "Doppelklicken, um dieses Bild in dem Bereich zu öffnen, der es bearbeitet",
+    "newPicture": "Neues Bild",
+    "newPictureHint": "Erstellt ein leeres Bild für diesen Platz, setzt es dort ein und öffnet es im Bildeditor: Was Sie darin malen, erscheint sofort auf der Szene, noch vor dem Speichern",
     "pickPicture": "Ein Bild wählen",
     "pickPictureHint": "Öffnet den Bildwähler des Projekts. Ein Doppelklick öffnet dieses Bild dort, wo es bearbeitet wird",
     "browseTexture": "Die Bilder durchsuchen",

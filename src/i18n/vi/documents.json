@@ -5,6 +5,7 @@
     "kinds": {
       "level": "Cảnh",
       "image": "Hình ảnh",
+      "texture": "Hình ảnh",
       "video": "Video",
       "audio": "Âm thanh",
       "material": "Vật liệu",
@@ -41,7 +42,8 @@
       "foliageType": "Loại thảm thực vật mới",
       "particleSystem": "Hệ thống hạt mới",
       "dataTable": "Bảng dữ liệu mới",
-      "skybox": "Bầu trời mới"
+      "skybox": "Bầu trời mới",
+      "texture": "Hình ảnh mới"
     },
     "missing": "Tài liệu này không còn mở nữa.",
     "saveRefusedGuiTooNew": "Giao diện này đến từ một tệp do bản studio mới hơn ghi. Việc lưu sẽ xóa mất những gì bản này không đọc được — cập nhật studio, hoặc bắt đầu từ một giao diện mới.",
@@ -2962,6 +2964,34 @@
     "templateMore": "Xem thêm",
     "templateMoreHint": "Mở thư viện: mọi mẫu của loại này, theo nhóm, có bản xem trước. Tên và thư mục vẫn giữ ở đây",
     "skyHoldsMore": "Bầu trời này chứa những phần mà studio không ghi lại được — {{parts}}. Nó mở ở chế độ chỉ đọc: việc lưu bị từ chối chừng nào chúng còn ở đó.",
-    "creating": "Đang được tạo."
+    "creating": "Đang được tạo.",
+    "imageTemplates": {
+      "texture": "Texture",
+      "transparent": "Trong suốt",
+      "sky": "Bầu trời 2:1",
+      "screen": "Màn hình",
+      "icon": "Biểu tượng",
+      "texture512": "Texture 512",
+      "texture2048": "Texture 2048",
+      "texture4096": "Texture 4096",
+      "sky8192": "Bầu trời 8K",
+      "normal": "Pháp tuyến phẳng",
+      "roughness": "Độ nhám trung bình",
+      "mask": "Mặt nạ đen"
+    },
+    "imageTemplateHints": {
+      "texture": "1024 × 1024 trên nền trắng: kích thước của một texture để vẽ",
+      "transparent": "1024 × 1024 không nền: một hoa văn, một decal, một thành phần giao diện",
+      "sky": "4096 × 2048, toàn cảnh 2:1 mà một bầu trời treo phía sau cảnh",
+      "screen": "1920 × 1080 trên nền trắng: một màn hình tiêu đề, một áp phích, một ảnh chụp đã chỉnh sửa",
+      "icon": "256 × 256 không nền: một biểu tượng vật phẩm hoặc nút bấm",
+      "texture512": "512 × 512 trên nền trắng: một texture nhỏ, nhẹ về bộ nhớ",
+      "texture2048": "2048 × 2048 trên nền trắng: một texture nhìn gần",
+      "texture4096": "4096 × 4096 trên nền trắng: một địa hình, một bối cảnh lớn",
+      "sky8192": "8192 × 4096: một bầu trời vẫn sắc nét khi toàn màn hình",
+      "normal": "1024 × 1024 màu #8080ff: một bản đồ pháp tuyến phẳng, để đào hoặc làm nổi",
+      "roughness": "1024 × 1024 màu xám trung bình: một bản đồ độ nhám để làm sáng (mờ) hoặc làm tối (bóng)",
+      "mask": "1024 × 1024 màu đen: một mặt nạ để vẽ màu trắng ở nơi hiệu ứng phải hiện"
+    }
   }
 }

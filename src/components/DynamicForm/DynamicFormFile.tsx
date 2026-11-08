@@ -18,7 +18,8 @@ const MODELS: readonly AssetType[] = ['model']
  * emptied, either says what the generation then goes without.
  */
 const WORDS: Record<'picture' | 'model', FileSlotWords> = {
-  picture: { ...PICTURE_WORDS, clearHint: 'generation.clearFileHint' },
+  // No blank picture made here: what a generation reads is a reference, never a page to paint.
+  picture: { ...PICTURE_WORDS, clearHint: 'generation.clearFileHint', create: undefined },
   model: {
     none: 'generation.noModelFile',
     missing: 'generation.missingModelFile',

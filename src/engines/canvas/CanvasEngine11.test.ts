@@ -54,9 +54,19 @@ describe('the brush ring', () => {
     expect(await ringsAfterMoving('eraser', 40)).toHaveLength(2)
   })
 
+  it('rings the hand for the clone stamp, whose disc is the brush’s', async () => {
+    expect(await ringsAfterMoving('clone', 40)).toHaveLength(2)
+  })
+
+  it('rings the hand for the blur and the sharpen, whose disc is the brush’s', async () => {
+    expect(await ringsAfterMoving('blur', 40)).toHaveLength(2)
+    expect(await ringsAfterMoving('sharpen', 40)).toHaveLength(2)
+  })
+
   it('leaves the hand bare under a tool that lays down no disc', async () => {
     expect(await ringsAfterMoving('move')).toHaveLength(0)
     expect(await ringsAfterMoving('select')).toHaveLength(0)
+    expect(await ringsAfterMoving('wand')).toHaveLength(0)
     expect(await ringsAfterMoving('crop')).toHaveLength(0)
   })
 

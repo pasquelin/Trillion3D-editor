@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSkyboxContent } from '@shared/domain/skybox'
+import { endLivePicture, showLivePicture } from '@/stores/livePictures'
 import { projectFs, useProjectStore, watchedFileSystem } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { onSkyChange } from './onSkyChange'
@@ -50,5 +51,16 @@ describe('a sky moving', () => {
     await projectFs().write('Images/dusk.png', 'again')
     skyboxDocuments.hold(SKY, createSkyboxContent())
     expect(listen).not.toHaveBeenCalled()
+  })
+
+  it('names a panorama painted and not saved yet, then back to its file', () => {
+    const listen = vi.fn()
+    const stop = onSkyChange(listen)
+
+    showLivePicture('Images/dusk.png', new Uint8Array([1, 2, 3]))
+    endLivePicture('Images/dusk.png')
+
+    expect(listen.mock.calls).toEqual([['Images/dusk.png'], ['Images/dusk.png']])
+    stop()
   })
 })

@@ -1,3 +1,4 @@
+import { livePictureUrl } from '@/stores/livePictures'
 import { fileRevision, projectFs } from '@/stores/project'
 import type { AssetSource } from '@/runtime/build'
 import { documentOfText } from '@/runtime/assetRead'
@@ -84,9 +85,14 @@ export function projectUrl(path: string): string {
   return `${location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}${PROJECT_PREFIX}${encoded}?r=${fileRevision(path)}`
 }
 
-/** What the engine builders read project files through, in the editor. */
+/**
+ * What the engine builders read project files through, in the editor: a picture being painted as
+ * its tab draws it (`livePictures`), anything else as its file holds it.
+ */
 export const editorAssets: AssetSource = {
   async url(path) {
+    const painted = livePictureUrl(normalizePath(path))
+    if (painted !== undefined) return painted
     await startProjectUrls()
     return projectUrl(path)
   },

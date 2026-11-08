@@ -12,7 +12,7 @@ import { copyOf, pour } from './canvasEngineSupport2'
  * (everything shown, everything hidden, a region), inverted as one undo step, applied to the
  * layer's own pixels, and shown alone in greys — the way every image editor lets a mask be read.
  */
-export class CanvasMasks extends CanvasStructure {
+export abstract class CanvasMasks extends CanvasStructure {
   /** The view of the active layer's mask alone, over the picture, while the view asks for it. */
   private maskAlone: Container | null = null
 

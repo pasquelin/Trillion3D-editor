@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, onTestFinished, vi } from 'vitest'
 import type { Point, Size } from '../core/geometry'
+import { layerFixture } from './canvas-fixtures'
 import { FALLBACK_COLORS, OVERLAY_TOKENS } from './CanvasEngine'
 import type { FaceRegistrar } from './canvasFonts'
 import type { CanvasSelection } from './canvasSelection'
@@ -10,6 +11,7 @@ import {
   type DrawnShape,
   type Layer,
   type Rect,
+  UNLOCKED,
 } from './canvasState'
 import type { CanvasTool } from './canvasTool'
 import { DEFAULT_VIEW, type Viewport } from './viewport'
@@ -82,6 +84,8 @@ type Harness = {
   backgroundPicks: number[]
   /** Every picture or face the engine said it could not load. */
   problems: string[]
+  /** How many presses of the clone stamp were refused for want of a source. */
+  clonesUnset: { count: number }
 }
 
 /**
@@ -109,6 +113,7 @@ async function mounted(
   const picks: number[] = []
   const backgroundPicks: number[] = []
   const problems: string[] = []
+  const clonesUnset = { count: 0 }
   const harness: Harness = {
     engine: new CanvasEngine({
       onPick: (color, background) => (background ? backgroundPicks : picks).push(color),
@@ -118,6 +123,9 @@ async function mounted(
       onSelection: selection => selections.push(selection),
       urlOf: pictureUrl,
       onProblem: subject => problems.push(subject),
+      onCloneUnset: () => {
+        clonesUnset.count += 1
+      },
       onText: asked => captions.push(asked),
       onTextBox: (layerId, box, at) => boxes.push({ layerId, box, at }),
       onShape: (at, drawn) => shapes.push({ at, drawn }),
@@ -159,6 +167,7 @@ async function mounted(
     picks,
     backgroundPicks,
     problems,
+    clonesUnset,
   }
   await finishMount(harness, state, tool)
   return harness
@@ -275,6 +284,10 @@ function stacked(layers: Layer[]): CanvasState {
   return { ...DEFAULT_CANVAS, layers, activeLayerId: firstPaintable(layers) }
 }
 
+/** One layer whose pixels are padlocked: what every writing tool refuses. */
+const padlocked = (): CanvasState =>
+  stacked([layerFixture({ locked: { ...UNLOCKED, pixels: true } })])
+
 /** The id a document opens armed on: a group swallows every stroke, so it is never one. */
 function firstPaintable(layers: readonly Layer[]): string | null {
   for (const layer of layers) {
@@ -308,6 +321,7 @@ afterEach(() => {
 })
 
 beforeEach(() => {
+  before.length = 0
   gpu.renders = 0
   gpu.screen = []
   gpu.masked = 0
@@ -321,6 +335,8 @@ beforeEach(() => {
   gpu.containers = []
   gpu.painted = []
   gpu.stamps = []
+  gpu.fills = []
+  gpu.gradients = []
   gpu.loaded = []
   gpu.extracted = []
   gpu.sampled = []
@@ -341,6 +357,7 @@ function silentOptions(): ConstructorParameters<typeof CanvasEngine>[0] {
     onSelection: nothing,
     urlOf: pictureUrl,
     onProblem: nothing,
+    onCloneUnset: nothing,
     onCropFrame: nothing,
     onHost: nothing,
     onText: nothing,
@@ -359,6 +376,39 @@ function release(x = 400, y = 400): void {
   window.dispatchEvent(new PointerEvent('pointerup', { clientX: x, clientY: y }))
 }
 
+/** A stroke by hand from one point to another, released there. */
+function strokeBy(host: HTMLElement, from: [number, number], to: [number, number]): void {
+  press(host, ...from)
+  drag(host, ...to)
+  release(...to)
+}
+
+/** Every texture built before the last `texturesFromHere`: a copy kept from a stroke before. */
+const before: (typeof gpu)['textures'] = []
+
+/**
+ * The textures built from here on: the copy a first sampling press takes, then the disc its dabs
+ * are masked by. A later press pours into the copy kept from the stroke before rather than
+ * building one.
+ */
+function texturesFromHere(): (typeof gpu)['textures'] {
+  before.push(...gpu.textures)
+  gpu.textures = []
+  gpu.sprites = []
+  gpu.containers = []
+  gpu.painted = []
+  return gpu.textures
+}
+
+/** Whether `sprite` draws the texture built `id`-th: a surface's carries its id. */
+function drawsTexture(sprite: Placed, id: number): boolean {
+  const texture = sprite.texture
+  return typeof texture === 'object' && texture !== null && 'id' in texture && texture.id === id
+}
+
+/** The copy the last sampling press read: the texture it poured the surface into, first of all. */
+const copyRead = () => [...before, ...gpu.textures].find(texture => texture.id === gpu.painted[0])
+
 const cursorOn = (host: HTMLElement): string => {
   // Found by what it is, not by where it sits: the overlay marks itself unclickable, so the
   // other canvas is Pixi's. Taking the first would ride on the order `mount` happens to append
@@ -373,9 +423,11 @@ export {
   BLEND_BY_MODE,
   CanvasEngine,
   canvasGpu,
+  copyRead,
   cursorOn,
   doubleClick,
   drag,
+  drawsTexture,
   extractedBytes,
   fallbackColors,
   flushMicrotasks,
@@ -386,12 +438,15 @@ export {
   nextFrame,
   overlayRecorder,
   overlayTokens,
+  padlocked,
   PARAGRAPH,
   press,
   release,
   SAVED,
   silentOptions,
   stacked,
+  strokeBy,
+  texturesFromHere,
   toldFrame,
   VIEW_1_1,
 }

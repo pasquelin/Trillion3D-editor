@@ -1,11 +1,23 @@
-import { Container, type Graphics } from 'pixi.js'
+import {
+  Container,
+  type Graphics,
+  Rectangle,
+  type Renderer,
+  RenderTexture,
+  Sprite,
+  Texture,
+} from 'pixi.js'
 import { type Rect, WHITE } from './canvasState'
 import { selectionStencil } from './selectionStencil'
-import { mapRect } from './layerSpace'
-import type { Point } from '../core/geometry'
+import { type Affine, compose, invert, mapRect, shiftBy } from './layerSpace'
+import type { Point, Size } from '../core/geometry'
 import { dabSpacing } from './brush'
-import { brushRect, grownBy } from './tiles'
-import { greyOf, type BrushTarget } from './canvasEngineSupport1'
+import { isRetouch, samplesSurface, type RetouchEffect } from './retouch'
+import { createRetouch } from './retouchFilter'
+import { brushRect, coveredBy, grownBy } from './tiles'
+import { laidOn, type BrushTarget } from './canvasEngineSupport1'
+import { copyOf, pour, type Sampling } from './canvasEngineSupport2'
+import { matrixOf } from './CanvasDocument'
 import { CanvasInput } from './CanvasInput'
 
 export abstract class CanvasSelectionDrawing extends CanvasInput {
@@ -38,11 +50,166 @@ export abstract class CanvasSelectionDrawing extends CanvasInput {
    */
   protected dab(target: BrushTarget, points: readonly Point[]): void {
     if (points.length === 0) return
+    if (samplesSurface(this.tool)) return this.sampledDab(target, points)
 
     const radius = this.brush.size / 2
     this.paint(target, [brushRect(points, radius)], () => {
       for (const point of points) this.stamp.circle(point.x, point.y, radius)
     })
+  }
+
+  /**
+   * Opens a stroke that reads its own surface — the clone stamp's, `offset` away from where it
+   * lays; the blur's and the sharpen's, where they lay — `from` the point it starts at: a copy of
+   * the surface, taken before a single dab is written, the blur or sharpen pass at `strength`, and
+   * the nodes every dab of the stroke reuses. False with no renderer to copy.
+   */
+  protected beginSampling(
+    target: BrushTarget,
+    offset: Point,
+    from: Point,
+    strength = this.strength,
+  ): boolean {
+    const renderer = this.app?.renderer
+    if (!renderer) return false
+    this.dropSampling()
+    const copy = this.copyFor(renderer, target.surface.texture)
+    const retouch = isRetouch(this.tool) ? this.retouchOf(this.tool, strength, copy) : null
+    const sample = new Sprite(retouch?.cut ?? copy)
+    // Hung on the sprite under the disc's mask, and Pixi runs a container's mask outside its
+    // filters: the copy is blurred first and the disc cuts it after — the disc's own edge is
+    // never blurred into the picture.
+    if (retouch) sample.filters = [retouch.filter]
+    const mask = new Sprite()
+    sample.mask = mask
+    const content = new Container()
+    content.addChild(mask, sample)
+    const at = { x: from.x + offset.x, y: from.y + offset.y }
+    this.sampling = { copy, offset, at, retouch, content, sample, mask, disc: null }
+    return true
+  }
+
+  /**
+   * The blur's or the sharpen's pass at `strength`, and the one cut of `copy` it reads, moved under
+   * each dab: `dynamic`, so the sprite drawing it hears its frame move.
+   */
+  private retouchOf(effect: RetouchEffect, strength: number, copy: RenderTexture) {
+    const frame = new Rectangle(0, 0, copy.width, copy.height)
+    const cut = new Texture({ source: copy.source, frame, dynamic: true })
+    return { ...createRetouch(effect, strength), cut }
+  }
+
+  /** The copy a sampling stroke reads: the one the last stroke kept, poured again, if it fits. */
+  private copyFor(renderer: Renderer, surface: Texture): RenderTexture {
+    const held = this.sampleCopy
+    if (held && held.width === surface.width && held.height === surface.height) {
+      pour(renderer, surface, held)
+      return held
+    }
+    this.dropSampleCopy()
+    const copy = copyOf(renderer, surface)
+    this.sampleCopy = copy
+    return copy
+  }
+
+  /**
+   * The dabs of a stroke that reads its surface in ONE pass, as the brush's: under each disc, what
+   * the copy holds — `offset` away for the clone stamp, through its pass for the blur and the
+   * sharpen. Read from the copy, a second pass over the same spot in one stroke reworks the same
+   * pixels again rather than its own result: the effect does not pile up until the next press.
+   *
+   * The disc is an ALPHA mask, the stamp drawn into a texture of its own with the brush's
+   * softener: a Graphics mask is a stencil, all or nothing, and would lose the hardness. Drawn in
+   * SURFACE pixels over the box the brush's own dab records (`paint`): the softener's padding
+   * counts those, so the edge is as fine and as soft as a brush's on a layer of any scale.
+   */
+  private sampledDab(target: BrushTarget, points: readonly Point[]): void {
+    const sampling = this.sampling
+    const renderer = this.app?.renderer
+    const toDocument = invert(target.toSurface)
+    const last = points.at(-1)
+    if (!sampling || !renderer || !toDocument || !last) return
+    sampling.at = { x: last.x + sampling.offset.x, y: last.y + sampling.offset.y }
+
+    const radius = this.brush.size / 2
+    const box = grownBy(mapRect(target.toSurface, brushRect(points, radius)), this.fringe())
+    // Kept within the surface: off it there is nothing to write, nor to read.
+    const frame = coveredBy(box, sampling.copy)
+    if (frame.width === 0 || frame.height === 0) return
+
+    const disc = this.discOf(sampling, frame)
+    this.stamp.clear()
+    for (const point of points) this.stamp.circle(point.x, point.y, radius)
+    this.ink(this.stamp, WHITE, 1)
+    const intoDisc = compose(shiftBy(-frame.x, -frame.y), target.toSurface)
+    renderer.render({
+      container: this.inSurfaceSpace(intoDisc, this.stamp),
+      target: disc,
+      clear: true,
+    })
+    // Where the disc lies on the surface, taken into the document; the commit's pass maps it back.
+    sampling.mask.setFromMatrix(matrixOf(compose(toDocument, shiftBy(frame.x, frame.y))))
+
+    const { retouch } = sampling
+    if (retouch) {
+      const { a, b, c, d } = target.toSurface
+      // How many surface pixels a document pixel spans: the pass works in the surface's.
+      const reach = retouch.tune(this.brush.size, Math.sqrt(Math.abs(a * d - b * c)))
+      const read = coveredBy(grownBy(frame, reach), sampling.copy)
+      this.retouched(retouch.cut, sampling.sample, read, toDocument)
+    } else this.cloned(sampling, toDocument)
+    this.commit(target, [frame], sampling.content)
+  }
+
+  /**
+   * The stroke's disc texture, at least `size`: grown when a dab outgrows it and never shrunk, so
+   * a stroke allocates it a handful of times at most. What lies past a dab's disc is cleared with
+   * it, and masks nothing in.
+   */
+  private discOf(sampling: Sampling, size: Size): RenderTexture {
+    const held = sampling.disc
+    if (held && held.width >= size.width && held.height >= size.height) return held
+    const disc = RenderTexture.create({
+      width: Math.max(size.width, held?.width ?? 0),
+      height: Math.max(size.height, held?.height ?? 0),
+      resolution: 1,
+    })
+    held?.destroy(true)
+    sampling.disc = disc
+    sampling.mask.texture = disc
+    return disc
+  }
+
+  /**
+   * The clone stamp's read: the copy placed where its pixels lie in the document, then moved back
+   * by the offset; the pass maps the lot into the surface, turned or scaled under its groups as it
+   * is.
+   */
+  private cloned(sampling: Sampling, toDocument: Affine): void {
+    const { offset, sample } = sampling
+    sample.setFromMatrix(matrixOf(compose(shiftBy(-offset.x, -offset.y), toDocument)))
+    sample.alpha = this.brush.opacity
+  }
+
+  /**
+   * The blur's or the sharpen's read: `cut` moved to `read` — the copy under the dab and as far
+   * around as the pass reads, in surface pixels — drawn by `sample` through the pass. A cut, not
+   * the whole copy: a filter works over all it is hung on, and the whole surface per dab is a
+   * full-picture blur on every move.
+   *
+   * Laid OVER the surface, as every dab is: where the layer is opaque that is exact; where a blur
+   * spreads transparency into it — the edge of a cut-out — the pixels beneath still show, so such
+   * an edge only spreads outwards.
+   */
+  private retouched(cut: Texture, sample: Sprite, read: Rect, toDocument: Affine): void {
+    cut.frame.x = read.x
+    cut.frame.y = read.y
+    cut.frame.width = read.width
+    cut.frame.height = read.height
+    cut.update()
+    // Placed where the cut lies on the surface, then taken into the document; the commit's pass
+    // maps it back, so it lands on the very pixels it was cut from.
+    sample.setFromMatrix(matrixOf(compose(toDocument, shiftBy(read.x, read.y))))
   }
 
   /** What a disc and a run share: the tiles they cost, the one pass, the blend. */
@@ -60,14 +227,9 @@ export abstract class CanvasSelectionDrawing extends CanvasInput {
     )
   }
 
-  /**
-   * What a stroke lays down: the brush's colour, or `null` for the eraser. On a mask, the brush's
-   * grey and, for the eraser, white — a mask reads one channel, and a hole rubbed into it would
-   * hide as black does rather than give the layer back.
-   */
+  /** What a stroke lays down: the brush's colour, or `null` for the eraser — see `laidOn`. */
   protected strokeInk(): number | null {
-    if (this.painting === 'mask') return this.tool === 'eraser' ? WHITE : greyOf(this.brush.color)
-    return this.tool === 'eraser' ? null : this.brush.color
+    return laidOn(this.painting, this.tool === 'eraser' ? null : this.brush.color)
   }
 
   /** The colour a sheet lays down, and `null` for the pass that takes colour away. */
@@ -82,7 +244,7 @@ export abstract class CanvasSelectionDrawing extends CanvasInput {
    * The tiles an undo will put back, then ONE pass onto the surface. `covered` is already in
    * SURFACE space, which is where a filter's padding is counted and where antialiasing spills.
    */
-  protected commit(target: BrushTarget, covered: readonly Rect[], sheet: Graphics): void {
+  protected commit(target: BrushTarget, covered: readonly Rect[], sheet: Container): void {
     const renderer = this.app?.renderer
     if (!renderer) return
 

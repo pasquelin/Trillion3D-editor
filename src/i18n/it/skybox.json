@@ -59,6 +59,8 @@
     "clearSource": "Rimuovi il file",
     "openSource": "Apri il file",
     "openSourceHint": "Doppio clic per vedere l’immagine o il video stesso",
+    "newSource": "Nuova immagine di cielo",
+    "newSourceHint": "Crea un panorama vuoto di 4096 × 2048 (il formato 2:1 di un cielo), lo appende a questo cielo e lo apre nell’editor di immagini: ciò che ci dipingi ridisegna subito il cielo della scena, anche prima di salvare",
     "generate": "Genera un cielo",
     "generateHint": "Apre il pannello Generazione sulla famiglia Cielo. Il panorama sarà archiviato in Skyboxes e potrai applicarlo qui quando vuoi",
     "sourceGone": "Il file di questo cielo non è più nel progetto: è stato spostato o eliminato.",

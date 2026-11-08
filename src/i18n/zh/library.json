@@ -89,7 +89,9 @@
       "actionBeats": "动作场景",
       "lightCues": "灯光效果",
       "objectMoves": "动画对象",
-      "gameplayLoops": "游戏循环"
+      "gameplayLoops": "游戏循环",
+      "sizes": "尺寸",
+      "maps": "材质贴图"
     },
     "all": "全部",
     "notes": {

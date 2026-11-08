@@ -98,6 +98,8 @@ type TerrainView = {
   loading: string | null
   wanted: ReliefLayer | null
   look: TerrainMaterial | null
+  /** A look read again for a picture changed, put on in `look`'s place once its pictures are in. */
+  pending: TerrainMaterial | null
   signature: string | null
 }
 
@@ -151,6 +153,7 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
     for (const chunk of view.chunks.values()) forget(chunk)
     view.chunks.clear()
     view.look?.dispose()
+    view.pending?.dispose()
     view.group.destroy()
     views.delete(id)
   }
@@ -166,6 +169,7 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
       loading: null,
       wanted: null,
       look: null,
+      pending: null,
       signature: null,
     }
     made.group.name = `relief-${layer.id}`
@@ -214,6 +218,8 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
     const signature = groundSignature(layer)
     if (signature !== view.signature || !view.look) {
       view.look?.dispose()
+      view.pending?.dispose()
+      view.pending = null
       view.signature = signature
       view.look = createTerrainMaterial(
         {
@@ -418,6 +424,38 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
       if (!view || !layer || !samples) return
       for (const chunk of view.chunks.values()) writeTint(chunk, samples, layer)
       if (waiting.size > 0) flush()
+    },
+    /**
+     * A picture changed: each terrain whose ground reads it reads it again into a look of its own,
+     * put on once its pictures are in — the ground never shows plain between two strokes.
+     */
+    pictureChanged(path: string): void {
+      for (const view of views.values()) {
+        const { applied } = view
+        // Its albedos are what it reads by URL; the weights come from the decoded cache.
+        const reads = applied?.groundMaterials.some(ground => ground.albedo.assetId === path)
+        if (!applied || !view.look || !reads) continue
+        view.pending?.dispose()
+        const next: TerrainMaterial = createTerrainMaterial(
+          {
+            engine,
+            assets: host.assets,
+            files: host.files,
+            tint: host.editor,
+            warn: host.warn,
+            onReady: () => {
+              if (view.pending !== next) return
+              view.pending = null
+              view.look?.dispose()
+              view.look = next
+              for (const chunk of view.chunks.values()) chunk.mesh.material = next.material
+              host.onChange()
+            },
+          },
+          applied,
+        )
+        view.pending = next
+      }
     },
     /** Live ground weights, written by the paint brush before the stroke is saved. */
     paintGround(terrainId: string, paint: GroundPaint): boolean {

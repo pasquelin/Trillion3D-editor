@@ -165,6 +165,92 @@ describe('createLevelSync', () => {
   })
 })
 
+describe('a picture written under the level', () => {
+  // Built again whole, the mesh blinked: shown before its picture was read.
+  it('reads its own material again at the new revision, puts it on once read, frees the old', async () => {
+    let revision = 0
+    const read: string[] = []
+    const textures = vi.spyOn(engine.loader, 'texture').mockImplementation(async url => {
+      read.push(url)
+      return engine.texture.data(new Uint8Array(4), 1, 1)
+    })
+    const scene = new engine.Scene()
+    const root = engine.object.group()
+    scene.add(root)
+    const assets = {
+      url: async (path: string) => `${path}?r=${revision}`,
+      read: async () => null,
+    }
+    const sync = createLevelSync(engine, NO_MODELS, root, assets, { editor: false })
+    const wall = patchedActor(createActor('mesh', { shape: 'box' }), {
+      material: { map: 'Images/Wall.png' },
+    })
+    const plain = createActor('mesh', { shape: 'box' })
+    sync.sync(levelOf(wall, plain))
+    await settle()
+    const [drawnWall, drawnPlain] = [sync.objectOf(wall.id), sync.objectOf(plain.id)]
+    const before = wornBy(drawnWall)
+    const freed = vi.spyOn(before, 'dispose')
+
+    revision = 1
+    sync.fileChanged('Images/Wall.png')
+    await settle()
+
+    expect(sync.objectOf(wall.id)).toBe(drawnWall)
+    expect(wornBy(drawnWall)).not.toBe(before)
+    expect(freed).toHaveBeenCalled()
+    expect(wornBy(drawnPlain)).toBe(wornBy(sync.objectOf(plain.id)))
+    expect(read).toEqual(['Images/Wall.png?r=0', 'Images/Wall.png?r=1'])
+    textures.mockRestore()
+  })
+})
+
+describe('a picture painted twice before the world draws', () => {
+  // Each read freed what the mesh wore as it was asked: the first one twice, the second never.
+  it('frees every material it replaced once, and keeps the one it wears', async () => {
+    const textures = vi
+      .spyOn(engine.loader, 'texture')
+      .mockImplementation(async () => engine.texture.data(new Uint8Array(4), 1, 1))
+    const world = heldWorld()
+    const { sync } = view({ editor: true, ready: world.ready })
+    const wall = patchedActor(createActor('mesh', { shape: 'box' }), {
+      material: { map: 'Images/Wall.png' },
+    })
+    sync.sync(levelOf(wall))
+    await settle()
+    const mesh = sync.objectOf(wall.id)
+    const first = wornBy(mesh)
+    const freed = new Map<Material, number>()
+    const counted = (material: Material) =>
+      vi.spyOn(material, 'dispose').mockImplementation(() => {
+        freed.set(material, (freed.get(material) ?? 0) + 1)
+      })
+    counted(first)
+    const making = engine.material.meshStandard.bind(engine.material)
+    const made: Material[] = []
+    const build = vi.spyOn(engine.material, 'meshStandard').mockImplementation(parameters => {
+      const material = making(parameters)
+      counted(material)
+      made.push(material)
+      return material
+    })
+
+    sync.fileChanged('Images/Wall.png')
+    sync.fileChanged('Images/Wall.png')
+    await settle()
+    await world.draws()
+    const [middle, last] = made
+    if (!middle || !last) throw new Error('two materials expected')
+
+    expect(wornBy(mesh)).toBe(last)
+    expect(freed.get(first)).toBe(1)
+    expect(freed.get(middle)).toBe(1)
+    expect(freed.get(last)).toBeUndefined()
+    build.mockRestore()
+    textures.mockRestore()
+  })
+})
+
 describe('a mesh whose maps are aligned on the world', () => {
   const aligned = () =>
     patchedActor(createActor('mesh', { shape: 'box' }), {

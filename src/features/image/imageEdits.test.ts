@@ -3,6 +3,7 @@ import { encodePng } from '@shared/domain/png'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { inEditGesture, newEditGesture } from '@/core/gesture'
 import { allLayers, layerById, PARAGRAPH_BOX, type CanvasState } from '@/engines/canvas/canvasState'
+import type { RasterSelection } from '@/engines/canvas/canvasSelection'
 import { addGuide, setLayerText } from '@/engines/canvas/commands'
 import { applyTo, placementOf } from '@/engines/canvas/layerSpace'
 import type { Point } from '@/engines/core/geometry'
@@ -20,7 +21,7 @@ import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { DOCUMENT_KIND_SPECS } from '@/features/document/documentKinds'
 import { IMAGE_ACTIONS } from './actions'
 import { fakeCanvasHost, type HostCalls } from './canvasHost-fixtures'
-import { holdCanvasHost } from './canvasHosts'
+import { holdCanvasHost, type CanvasHost } from './canvasHosts'
 import { ensurePicture } from './imageFiles'
 import { refusalAt } from './imageMenus'
 import { layerPort } from './layerPort'
@@ -341,6 +342,79 @@ describe('the selection of a picture', () => {
   })
 })
 
+describe('selecting by colour', () => {
+  /** The left half of the wall, as the engine's wand answers a click there. */
+  const LEFT: RasterSelection = {
+    kind: 'raster',
+    bounds: { x: 0, y: 0, width: 4, height: 4 },
+    width: 4,
+    height: 4,
+    alpha: new Uint8Array(16).fill(255),
+  }
+
+  /** The tab's engine swapped for one whose wand answers `region`. */
+  function wandAnswers(region: ReturnType<CanvasHost['wandRegion']>): void {
+    const held = canvasEntryOf(WALL)
+    if (!held) throw new Error('not held')
+    releases.push(
+      holdCanvasHost(
+        held.generation,
+        fakeCanvasHost(calls, {
+          wandRegion: (...args) => {
+            calls.push({ name: 'wandRegion', args })
+            return region
+          },
+        }),
+      ),
+    )
+  }
+
+  it('selects what the wand takes, at the tab’s tolerance unless told', async () => {
+    wandAnswers(LEFT)
+    await act('image.setTool', { tolerance: 10, contiguous: false })
+
+    const answer = await act('image.selectColor', { x: 1, y: 2 })
+    await act('image.selectColor', { x: 1.5, y: 2, tolerance: 0, contiguous: true })
+
+    expect(answer).toMatchObject({ selection: { x: 0, y: 0, width: 4, height: 4 } })
+    expect(called('wandRegion')).toEqual([
+      ['layer-1', { x: 1, y: 2 }, 10, false],
+      ['layer-1', { x: 1.5, y: 2 }, 0, true],
+    ])
+    expect(steps()).toBe(0)
+  })
+
+  it('meets the selection there by its mode', async () => {
+    wandAnswers(LEFT)
+    await act('image.select', { shape: 'rectangle', x: 2, y: 0, width: 6, height: 4 })
+
+    const answer = await act('image.selectColor', { x: 1, y: 1, mode: 'subtract' })
+
+    expect(answer).toMatchObject({ selection: { x: 4, y: 0, width: 4, height: 4 } })
+  })
+
+  it('selects nothing where the wand takes nothing', async () => {
+    wandAnswers(null)
+    await act('image.selectAll')
+
+    expect(await act('image.selectColor', { x: 1, y: 1 })).toMatchObject({ selection: null })
+  })
+
+  it('refuses a point off the picture, and a layer the wand cannot read', async () => {
+    wandAnswers('readNoPixels')
+    await expect(act('image.selectColor', { x: 8, y: 1 })).rejects.toThrow(/off the picture/)
+    await expect(act('image.selectColor', { x: 1, y: 1 })).rejects.toThrow(/no pixels of its own/)
+  })
+
+  it('says the layer’s pixels are not read yet, not that nothing was painted', async () => {
+    wandAnswers('readBusy')
+
+    const refused = act('image.selectColor', { x: 1, y: 1 })
+
+    await expect(refused).rejects.toThrow(/No colour was read on .*not up in its tab yet/)
+  })
+})
+
 describe('what the drawing tools do', () => {
   it('fills the active layer with the brush’s colour, or clears it', async () => {
     await act('image.setTool', { color: '#00ff00' })
@@ -349,9 +423,28 @@ describe('what the drawing tools do', () => {
     await act('image.fill', { color: 'transparent' })
 
     expect(called('fillLayer')).toEqual([
-      ['layer-1', 0x00ff00],
-      ['layer-1', null],
+      ['layer-1', 0x00ff00, 'pixels'],
+      ['layer-1', null, 'pixels'],
     ])
+  })
+
+  // As the bucket and the gradient do by hand; a layer named is a layer's pixels, as for a stroke.
+  it('fills and grades the active layer’s mask while the tab paints it, unless a layer is named', async () => {
+    const line = { from: { x: 0, y: 0 }, to: { x: 8, y: 4 } }
+    const { layerId } = (await act('image.addText', { text: 'Hi', x: 0, y: 0 })) as {
+      layerId: string
+    }
+    await act('image.addMask', { layerId })
+    await act('image.setTool', { mask: true })
+
+    // A caption takes no paint, but its mask does: neither the action nor its menu row refuses.
+    expect(refusalAt(WALL, 'fill')).toBeNull()
+    await act('image.fill', { color: '#ff0000' })
+    await act('image.gradient', line)
+    await expect(act('image.fill', { layerId })).rejects.toThrow(/text or a shape/)
+
+    expect(called('fillLayer')).toEqual([[layerId, 0xff0000, 'mask']])
+    expect(called('gradientLayer')).toEqual([[layerId, line, expect.anything(), 'mask']])
   })
 
   // A drag by hand in the tab no longer turns an agent away: its call lands once the hand lets go.
@@ -388,6 +481,105 @@ describe('what the drawing tools do', () => {
     }
     await expect(act('image.fill', { layerId })).rejects.toThrow(/text or a shape/)
     expect(called('fillLayer')).toEqual([])
+  })
+
+  it('lays a gradient from the tab’s two colours, or the ones it is given', async () => {
+    await act('image.setColors', { foreground: '#ff0000', background: '#0000ff' })
+    const line = { from: { x: 0, y: 0 }, to: { x: 8, y: 4 } }
+
+    await act('image.gradient', line)
+    await act('image.gradient', { ...line, foreground: '#00ff00', opacity: 0.25 })
+
+    expect(called('gradientLayer')).toEqual([
+      ['layer-1', line, { from: 0xff0000, to: 0x0000ff, opacity: 1 }, 'pixels'],
+      ['layer-1', line, { from: 0x00ff00, to: 0x0000ff, opacity: 0.25 }, 'pixels'],
+    ])
+  })
+
+  it('refuses a gradient where it refuses a fill, and one with no direction', async () => {
+    const line = { from: { x: 0, y: 0 }, to: { x: 8, y: 0 } }
+    await expect(act('image.gradient', { from: line.from, to: line.from })).rejects.toThrow(
+      /same point/,
+    )
+    await act('image.setLayer', { locked: { pixels: true } })
+    await expect(act('image.gradient', line)).rejects.toThrow(/pixels are locked/)
+
+    expect(called('gradientLayer')).toEqual([])
+  })
+
+  it('clones along a stroke from a source, with the tab’s brush unless given', async () => {
+    await act('image.setTool', { size: 6, hardness: 0.5 })
+    const points = [
+      { x: 1, y: 1 },
+      { x: 3, y: 1 },
+    ]
+    const source = { x: 5, y: 2 }
+
+    await act('image.cloneStroke', { source, points })
+    await act('image.cloneStroke', { source, points, layerId: 'layer-1', opacity: 0.5 })
+
+    const brush = { size: 6, hardness: 0.5, opacity: 1 }
+    expect(called('cloneAlong')).toEqual([
+      [points, source, expect.objectContaining(brush), null],
+      [points, source, expect.objectContaining({ ...brush, opacity: 0.5 }), 'layer-1'],
+    ])
+  })
+
+  it('refuses a clone stroke where it refuses a paint stroke, naming the layer', async () => {
+    const held = canvasEntryOf(WALL)
+    if (!held) throw new Error('not held')
+    releases.push(
+      holdCanvasHost(held.generation, fakeCanvasHost(calls, { cloneAlong: () => 'paintLocked' })),
+    )
+    const source = { x: 5, y: 2 }
+
+    await expect(act('image.cloneStroke', { source, points: [{ x: 1, y: 1 }] })).rejects.toThrow(
+      /pixels are locked/,
+    )
+    await expect(
+      act('image.cloneStroke', { source, points: [{ x: 100, y: 1 }], size: 4 }),
+    ).rejects.toThrow(/x from -4 to 12/)
+    await expect(
+      act('image.cloneStroke', { source, points: [{ x: 1, y: 1 }], layerId: 'nope' }),
+    ).rejects.toThrow(/layer-1/)
+  })
+
+  it('blurs and sharpens along a stroke, at the tab’s strength unless given', async () => {
+    await act('image.setTool', { size: 6, hardness: 0.5, strength: 0.25 })
+    const points = [
+      { x: 1, y: 1 },
+      { x: 3, y: 1 },
+    ]
+
+    await act('image.blurStroke', { points })
+    await act('image.sharpenStroke', { points, layerId: 'layer-1', strength: 1, size: 2 })
+
+    expect(called('retouchAlong')).toEqual([
+      [points, 'blur', expect.objectContaining({ size: 6, hardness: 0.5 }), 0.25, null],
+      [points, 'sharpen', expect.objectContaining({ size: 2, hardness: 0.5 }), 1, 'layer-1'],
+    ])
+    expect(await act('image.get')).toMatchObject({ strength: 0.25 })
+  })
+
+  it('refuses a blur or sharpen stroke where it refuses a paint stroke, naming the layer', async () => {
+    const held = canvasEntryOf(WALL)
+    if (!held) throw new Error('not held')
+    releases.push(
+      holdCanvasHost(held.generation, fakeCanvasHost(calls, { retouchAlong: () => 'paintLocked' })),
+    )
+
+    await expect(act('image.blurStroke', { points: [{ x: 1, y: 1 }] })).rejects.toThrow(
+      /pixels are locked/,
+    )
+    await expect(
+      act('image.sharpenStroke', { points: [{ x: 100, y: 1 }], size: 4 }),
+    ).rejects.toThrow(/x from -4 to 12/)
+    await expect(
+      act('image.blurStroke', { points: [{ x: 1, y: 1 }], layerId: 'nope' }),
+    ).rejects.toThrow(/layer-1/)
+    await expect(
+      act('image.blurStroke', { points: [{ x: 1, y: 1 }], strength: 2 }),
+    ).rejects.toThrow()
   })
 
   it('takes a colour with the eyedropper into the brush', async () => {
@@ -429,6 +621,12 @@ describe('what the drawing tools do', () => {
     await act('image.setTool', { tool: 'selectRectangle' })
     await act('image.nudge', { dx: 1, dy: 0 })
     expect(selectionOf(useCanvasViews.getState(), WALL)).toMatchObject({ rect: { x: 1 } })
+    expect(steps()).toBe(1)
+
+    // The wand is a selection tool too: the arrows move what it selected.
+    await act('image.setTool', { tool: 'selectWand' })
+    await act('image.nudge', { dx: 1, dy: 0 })
+    expect(selectionOf(useCanvasViews.getState(), WALL)).toMatchObject({ rect: { x: 2 } })
     expect(steps()).toBe(1)
   })
 
@@ -612,6 +810,19 @@ describe('what the drawing tools do', () => {
     })
 
     expect(answer).toMatchObject({ tool: 'shapePolygon', sides: 7, selectionMode: 'subtract' })
+  })
+
+  it('arms the magic wand with its tolerance and contiguity, 32 and contiguous at first', async () => {
+    expect(await act('image.get')).toMatchObject({ tolerance: 32, contiguous: true })
+
+    const answer = await act('image.setTool', {
+      tool: 'selectWand',
+      tolerance: 80,
+      contiguous: false,
+    })
+
+    expect(answer).toMatchObject({ tool: 'selectWand', tolerance: 80, contiguous: false })
+    await expect(act('image.setTool', { tolerance: 256 })).rejects.toThrow()
   })
 })
 

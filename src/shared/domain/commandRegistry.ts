@@ -125,6 +125,13 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     defaultBinding: null,
   }),
   command({
+    id: 'image.new',
+    scope: 'global',
+    titleKey: 'commands.imageNew.title',
+    helpKey: 'commands.imageNew.help',
+    defaultBinding: null,
+  }),
+  command({
     id: 'material.new',
     scope: 'global',
     titleKey: 'commands.materialNew.title',
@@ -782,6 +789,13 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     defaultBinding: 'KeyL',
   }),
   command({
+    id: 'canvas.toolSelectWand',
+    scope: 'canvas',
+    titleKey: 'commands.canvasToolSelectWand.title',
+    helpKey: 'commands.canvasToolSelectWand.help',
+    defaultBinding: 'KeyW',
+  }),
+  command({
     id: 'canvas.toolShapeRectangle',
     scope: 'canvas',
     titleKey: 'commands.canvasToolShapeRectangle.title',
@@ -831,11 +845,39 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     defaultBinding: 'KeyT',
   }),
   command({
+    id: 'canvas.toolClone',
+    scope: 'canvas',
+    titleKey: 'commands.canvasToolClone.title',
+    helpKey: 'commands.canvasToolClone.help',
+    defaultBinding: 'KeyS',
+  }),
+  command({
+    id: 'canvas.toolBlur',
+    scope: 'canvas',
+    titleKey: 'commands.canvasToolBlur.title',
+    helpKey: 'commands.canvasToolBlur.help',
+    defaultBinding: 'KeyR',
+  }),
+  command({
+    id: 'canvas.toolSharpen',
+    scope: 'canvas',
+    titleKey: 'commands.canvasToolSharpen.title',
+    helpKey: 'commands.canvasToolSharpen.help',
+    defaultBinding: 'Shift+KeyR',
+  }),
+  command({
     id: 'canvas.toolFill',
     scope: 'canvas',
     titleKey: 'commands.canvasToolFill.title',
     helpKey: 'commands.canvasToolFill.help',
     defaultBinding: 'KeyG',
+  }),
+  command({
+    id: 'canvas.toolGradient',
+    scope: 'canvas',
+    titleKey: 'commands.canvasToolGradient.title',
+    helpKey: 'commands.canvasToolGradient.help',
+    defaultBinding: 'Shift+KeyG',
   }),
   command({
     id: 'canvas.toolPicker',

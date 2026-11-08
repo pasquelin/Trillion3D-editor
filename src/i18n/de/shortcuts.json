@@ -368,6 +368,10 @@
       "title": "Neues Material",
       "help": "Öffnet das Fenster Neues Dokument für das Material: sein Name, seine Startvorlage und sein Ordner"
     },
+    "imageNew": {
+      "title": "Neues Bild",
+      "help": "Öffnet das Fenster Neues Dokument für das Bild: seinen Namen, sein Startformat (Textur, Himmel, Bildschirm, Materialkarte) und seinen Ordner; danach öffnet es sich im Bildeditor"
+    },
     "sceneIsolate": {
       "title": "Auswahl isolieren",
       "help": "Lässt nur die gewählten Objekte auf dem Bildschirm, solange Sie daran arbeiten. Nichts wird verändert: ein zweiter Druck gibt die Szene genau so zurück, wie sie war, einschließlich der Objekte, die Sie selbst ausgeblendet hatten."
@@ -546,6 +550,10 @@
       "title": "Lasso",
       "help": "Aktiviert das Lasso: die Auswahl folgt der Hand, freihändig."
     },
+    "canvasToolSelectWand": {
+      "title": "Zauberstab",
+      "help": "Aktiviert den Zauberstab: Ein Klick wählt auf der aktiven Ebene die Farbe unter dem Zeiger innerhalb der eingestellten Toleranz aus, zusammenhängend oder überall. Umschalt fügt hinzu, Option entfernt, beides bildet die Schnittmenge."
+    },
     "canvasToolShapeRectangle": {
       "title": "Rechteckform",
       "help": "Aktiviert das Zeichnen eines Rechtecks auf der aktiven Ebene; Umschalt macht daraus ein Quadrat."
@@ -574,9 +582,25 @@
       "title": "Textwerkzeug",
       "help": "Aktiviert den Text: Ein Klick setzt eine Zeile, die mit ihren Wörtern wächst, ein Ziehen eine Zone, in der sie umbrechen. Man tippt sofort auf das Bild."
     },
+    "canvasToolClone": {
+      "title": "Klonstempel-Werkzeug",
+      "help": "Aktiviert den Klonstempel: Option-Klick wählt die Quelle, dann reproduziert jeder Strich unter dem Pinsel die Pixel der aktiven Ebene an diesem Versatz, der von einem Strich zum nächsten erhalten bleibt."
+    },
+    "canvasToolBlur": {
+      "title": "Weichzeichner-Werkzeug",
+      "help": "Aktiviert das Weichzeichnen: Jeder Strich macht unter dem Pinsel die Pixel der aktiven Ebene weicher, oder ihre Maske, wenn diese gemalt wird, mit der gewählten Stärke, ohne die Auswahl zu verlassen."
+    },
+    "canvasToolSharpen": {
+      "title": "Schärfen-Werkzeug",
+      "help": "Aktiviert das Schärfen: Jeder Strich holt unter dem Pinsel die Details der aktiven Ebene hervor, oder die ihrer Maske, wenn diese gemalt wird, mit der gewählten Stärke, ohne die Auswahl zu verlassen."
+    },
     "canvasToolFill": {
       "title": "Farbeimer-Werkzeug",
       "help": "Aktiviert die Füllung: ein Klick füllt die Ebene oder die Auswahl, wenn es eine gibt."
+    },
+    "canvasToolGradient": {
+      "title": "Verlauf-Werkzeug",
+      "help": "Aktiviert den Verlauf: Ein Ziehen bedeckt die Ebene oder die Auswahl von der Vordergrundfarbe am Anfang bis zur Hintergrundfarbe am Ende. Umschalt hält ihn in 45°-Schritten."
     },
     "canvasToolPicker": {
       "title": "Pipettenwerkzeug",

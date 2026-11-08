@@ -1,11 +1,17 @@
 import { type Layer, type Rect, type TextLayer } from './canvasState'
-import { dragSelection, selectionHolds, type CanvasSelection } from './canvasSelection'
-import { modeFromKeys } from './selectionOps'
+import {
+  dragSelection,
+  selectionHolds,
+  type CanvasSelection,
+  type RasterSelection,
+} from './canvasSelection'
+import { combineSelections, modeFromKeys } from './selectionOps'
 import { centerOf, type HandleHit } from './handles'
 import { type Axis } from './guides'
-import type { Point } from '../core/geometry'
+import type { Point, Size } from '../core/geometry'
 import { toDocument } from './viewport'
-import { greyOf, sizeOf } from './canvasEngineSupport1'
+import { sizeOf } from './canvasEngineSupport1'
+import { isRetouch } from './retouch'
 import type { BrushTarget, PaintSurface } from './canvasEngineSupport1'
 import type { PaintRefusal } from './paintRule'
 import type { HoverBox } from './canvasEngineSupport2'
@@ -25,6 +31,8 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
 
   protected abstract paintTarget(): BrushTarget | null
 
+  protected abstract paintRefused(): PaintRefusal | null
+
   protected abstract beginPixels(target: BrushTarget): Rect
 
   protected abstract activeLayer(): Layer | null
@@ -43,13 +51,24 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
 
   protected abstract publishSelection(selection: CanvasSelection): void
 
+  protected abstract documentSize(): Size
+
   protected abstract dab(target: BrushTarget, points: readonly Point[]): void
+
+  protected abstract beginSampling(target: BrushTarget, offset: Point, from: Point): boolean
 
   public abstract fillLayer(
     layerId: string | null,
     color: number | null,
     surface?: PaintSurface,
   ): PaintRefusal | null
+
+  public abstract wandRegion(
+    layerId: string | null,
+    point: Point,
+    tolerance: number,
+    contiguous: boolean,
+  ): RasterSelection | PaintRefusal | null
 
   protected readonly onPointerDown = (event: PointerEvent): void => {
     // A panel can be dragged or a sidebar collapsed without the host resizing; the start of a
@@ -96,14 +115,18 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
   }
 
   private startTool(event: PointerEvent, point: Point): void {
+    // Ahead of the stroke: with the clone stamp, ⌥ sets where it copies from and paints nothing.
+    if (this.tool === 'clone' && event.altKey) return this.setCloneSource(point)
     if (this.tool === 'picker') return this.pick(point, event.altKey)
     if (this.tool === 'fill') return this.startFill()
+    if (this.tool === 'gradient') return this.startGradient(point)
     if (this.tool === 'move') return this.startMove(point)
     if (this.tool === 'text') return this.startText(event, point)
     if (this.tool === 'shape')
       this.gesture = { kind: 'shape', origin: point, from: point, to: point }
     else if (this.tool === 'crop') this.startCrop(point)
     else if (this.tool === 'select') this.startSelect(event, point)
+    else if (this.tool === 'wand') this.selectColor(event, point)
     else this.startPaint(point)
   }
 
@@ -143,11 +166,32 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
     )
   }
 
+  /**
+   * The magic wand's click: the colour under it on the armed layer, met with the selection by the
+   * keys held — as a marquee's press is — at once, there being no drag to wait for. A press inside
+   * the selection selects too: dragging one is the marquee's, and the wand is aimed at a colour.
+   */
+  private selectColor(event: PointerEvent, point: Point): void {
+    const { tolerance, contiguous } = this.wand
+    const region = this.wandRegion(null, point, tolerance, contiguous)
+    if (typeof region === 'string') return
+    const mode = modeFromKeys(event, this.selectionMode)
+    const combined = combineSelections(this.selection, region, mode, this.documentSize())
+    if (combined !== this.selection) this.publishSelection(combined)
+  }
+
   /** The bucket: the armed layer, or its mask, filled as `image.fill` fills it. */
   private startFill(): void {
-    // A mask reads one channel: the bucket pours the colour's grey there.
-    const color = this.painting === 'mask' ? greyOf(this.brush.color) : this.brush.color
-    this.fillLayer(null, color, this.painting)
+    this.fillLayer(null, this.brush.color)
+  }
+
+  /**
+   * A gradient's line, drawn from here; nothing is written until the release. Not started where
+   * the release would be refused: a line drawn over a padlock promises a gradient that never lands.
+   */
+  private startGradient(point: Point): void {
+    if (this.paintRefused()) return
+    this.gesture = { kind: 'gradient', from: point, to: point }
   }
 
   private startMove(point: Point): void {
@@ -247,8 +291,35 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
   private startPaint(point: Point): void {
     const target = this.paintTarget()
     if (!target) return
+    if (this.tool === 'clone' && !this.startClone(target, point)) return
+    // The blur and the sharpen rework what stands under the brush, read as it was at the press.
+    if (isRetouch(this.tool) && !this.beginSampling(target, { x: 0, y: 0 }, point)) return
     this.beginPixels(target)
     this.gesture = { kind: 'paint', from: point, target }
     this.dab(target, [point])
+  }
+
+  /** ⌥-click with the clone stamp: where it copies from, until the next ⌥-click. */
+  private setCloneSource(point: Point): void {
+    this.cloneSource = point
+    // A new source, a new alignment: measured from the next press.
+    this.cloneOffset = null
+    this.overlay.invalidate()
+  }
+
+  /**
+   * The clone stamp's press: it reads at the offset the first press after the ⌥-click set, kept
+   * from then on. With no source yet nothing is painted, and the session is told to set one.
+   */
+  private startClone(target: BrushTarget, point: Point): boolean {
+    const source = this.cloneSource
+    if (!source) {
+      this.options.onCloneUnset()
+      return false
+    }
+    const offset = this.cloneOffset ?? { x: source.x - point.x, y: source.y - point.y }
+    if (!this.beginSampling(target, offset, point)) return false
+    this.cloneOffset = offset
+    return true
   }
 }

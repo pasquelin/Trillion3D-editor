@@ -1,9 +1,30 @@
 import { useTranslation } from 'react-i18next'
 import { PropertySection } from '@/components/PropertySection'
+import type { ImageTemplate } from '@/features/image/imageTemplates'
 import type { PhysicalSlot, TextureSlot } from '@/model/level'
 import { PictureField } from './PictureField'
 
 type Slot = TextureSlot | PhysicalSlot
+
+/**
+ * What a new picture of each slot starts as: the value that changes nothing, so a map made blank
+ * draws the surface as it was until it is painted — a flat normal, a mid roughness, no metal and
+ * no glow (black), full light (white).
+ */
+const BLANK: Record<Slot, ImageTemplate> = {
+  map: 'texture',
+  normalMap: 'normal',
+  roughnessMap: 'roughness',
+  metalnessMap: 'mask',
+  aoMap: 'texture',
+  emissiveMap: 'mask',
+  clearcoatMap: 'texture',
+  clearcoatRoughnessMap: 'roughness',
+  clearcoatNormalMap: 'normal',
+  sheenColorMap: 'texture',
+  sheenRoughnessMap: 'roughness',
+  specularIntensityMap: 'texture',
+}
 
 export type TexturesSectionProps = {
   /** What the section's handles start with: `<scope>.textures`, `<scope>.<slot>`. */
@@ -47,6 +68,7 @@ export function TexturesSection({
             scId={`${scope}.${slot}`}
             onChange={path => onChange(slot, path)}
             blocked={waiting ? t(waiting) : undefined}
+            template={BLANK[slot]}
           />
         )
       })}

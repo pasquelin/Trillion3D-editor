@@ -1,6 +1,6 @@
 # La bibliothèque de modèles
 
-Tout ce que l’éditeur sait créer part d’un modèle : **1437 modèles** au 6 novembre 2026. Cette page les liste par type et par famille. La même liste, à jour, est dans le panneau **Bibliothèque** et dans l’action `library.list` (nom, description, famille, action à appeler).
+Tout ce que l’éditeur sait créer part d’un modèle : **1449 modèles** au 8 novembre 2026. Cette page les liste par type et par famille. La même liste, à jour, est dans le panneau **Bibliothèque** et dans l’action `library.list` (nom, description, famille, action à appeler).
 
 Chaque modèle est un document normal, fait uniquement de ce que le moteur et l’éditeur savent déjà faire : aucun code spécial, rien de caché. Ce que le moteur ne permet pas encore est dans [ecarts-moteur.md](ecarts-moteur.md) (« Bibliothèque de modèles »).
 
@@ -15,6 +15,7 @@ Chaque modèle est un document normal, fait uniquement de ce que le moteur et l�
 | Types de feuillage         |      42 | `foliage.createTypeAsset { template }`                     |
 | Graphes d’animation        |      20 | `animationGraph.create { preset }`                         |
 | Tables de données          |       3 | `dataTable.create { template }`                            |
+| Images                     |      12 | `image.create { template }`                                |
 | Scripts                    |      15 | `script.create { template }`                               |
 
 ## Effets de particules
@@ -206,6 +207,14 @@ Chaque modèle est un document normal, fait uniquement de ce que le moteur et l�
 ## Tables de données
 
 **Essentiels** (3) : Vide, Objets, Ennemis.
+
+## Images
+
+**Essentiels** (5) : Texture, Transparente, Ciel 2:1, Écran, Icône.
+
+**Tailles** (4) : Texture 512, Texture 2048, Texture 4096, Ciel 8K.
+
+**Cartes de matière** (3) : Normale neutre, Rugosité moyenne, Masque noir.
 
 ## Scripts
 

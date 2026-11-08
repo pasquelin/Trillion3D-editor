@@ -10,7 +10,9 @@ import {
   type CanvasState,
   type Layer,
 } from '@/engines/canvas/canvasState'
+import type { PaintSurface } from '@/engines/canvas/canvasEngineSupport1'
 import { paintRefusal, type PaintRefusal } from '@/engines/canvas/paintRule'
+import { selectsWith } from '@/engines/canvas/canvasTool'
 import { sameSize, type Size } from '@/engines/core/geometry'
 import { sameValues } from '@/helpers/objects'
 import { i18n } from '@/i18n/i18n'
@@ -49,8 +51,10 @@ export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
   paintLocked: 'layers.paintLocked',
   paintDrawn: 'layers.paintDrawn',
   paintNoPixels: 'layers.paintNoPixels',
+  readNoPixels: 'layers.readNoPixels',
   paintCrushed: 'layers.paintCrushed',
   paintBusy: 'layers.paintBusy',
+  readBusy: 'layers.readBusy',
   noMask: 'layers.noMask',
   maskTaken: 'layers.maskTaken',
   maskless: 'layers.maskless',
@@ -100,8 +104,10 @@ function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer[] | nu
     paintLocked: `${name}’s pixels are locked: unlock them to paint`,
     paintDrawn: `${name} is a text or a shape layer, drawn from its settings: paint on a pixel layer`,
     paintNoPixels: `${name} is a group or an adjustment layer, with no pixels of its own to paint`,
+    readNoPixels: `${name} is a group or an adjustment layer, with no pixels of its own to select a colour from`,
     paintCrushed: `${name}, or a group it is in, is scaled to nothing on one side: its pixels cannot be reached until both have a width and a height again`,
     paintBusy: `Nothing was painted on ${name}: a gesture by hand in its tab was still under way after ${GESTURE_WAIT / 1000} s, or its pixels were not read yet`,
+    readBusy: `No colour was read on ${name}: its pixels were not up in its tab yet — try again in a moment`,
     noMask: `${name} has no mask: add one first (image.addMask)`,
     maskTaken: `${name} already has a mask: change it, or delete it first`,
     maskless: `${name} is a group or an adjustment layer: only pixel, text and shape layers take a mask`,
@@ -120,11 +126,14 @@ function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer[] | nu
   return said[refusal]
 }
 
-/** The refusal, thrown as an action answers it; nothing when the rule lets it run. */
+/**
+ * The refusal, thrown as an action answers it; nothing when the rule lets it run — and past the
+ * call, the caller's value is known not to be a refusal.
+ */
 export function throwRefusal(
   refusal: LayerRefusal | null,
   layer: Layer | readonly Layer[] | null,
-): void {
+): asserts refusal is null {
   if (refusal) throw new Error(refusalText(refusal, layer))
 }
 
@@ -189,11 +198,11 @@ function addMaskRefusal(layer: Layer | null): LayerRefusal | null {
   return layer.mask ? 'maskTaken' : null
 }
 
-/** What changes a mask — its switches, deleting it, showing it alone, painting it: one to change. */
+/** What changes a mask — its switches, deleting it, showing it alone, painting it: needs one. */
 export const maskRefusal = (layer: Layer | null): LayerRefusal | null =>
   !layer ? 'noLayer' : layer.mask ? null : 'noMask'
 
-/** A move of layers, by `image.nudge` or the move tool: every one of them with its position free. */
+/** A move of layers, by `image.nudge` or the move tool: each one with its position free. */
 export const moveRefusal = (layers: readonly Layer[]): Refused | null =>
   firstRefused(layers, layer => (layer.locked.position ? 'positionLocked' : null))
 
@@ -216,7 +225,7 @@ export function resizeRefusal(now: Size, size: Size): LayerRefusal | null {
 export function nudgedSelection(path: string): CanvasSelection {
   const views = useCanvasViews.getState()
   const selection = selectionOf(views, path)
-  return engineToolOf(toolOf(views, path).armed).tool === 'select' ? selection : null
+  return selectsWith(engineToolOf(toolOf(views, path).armed).tool) ? selection : null
 }
 
 /**
@@ -261,17 +270,23 @@ function ungroupedOf(state: Pick<CanvasState, 'layers'>, ids: readonly string[])
 
 /**
  * What a rule reads of a held picture: its stack, the one layer acted on (the active one unless
- * named) and the layers acted on, taken as the operation takes them. The two layer fields are
- * read only when a rule asks: `refusalAt` runs as a store snapshot on every frame.
+ * named), the layers acted on, taken as the operation takes them, and where a paint of the one
+ * layer lands. The three are read only when a rule asks: `refusalAt` runs as a store snapshot on
+ * every frame.
  */
 type Held = {
   path: string
   state: CanvasState
   readonly layer: Layer | null
   readonly layers: readonly Layer[]
+  /**
+   * The active layer's mask while the tab paints it and no layer is named — as the engine aims a
+   * bucket or a gradient by hand — else the layer's pixels.
+   */
+  readonly surface: PaintSurface
 }
 
-/** An operation on a picture: its action, what it always hands it, the rule the action refuses by. */
+/** An operation on a picture: its action, what it always hands it, the rule it refuses by. */
 type PictureOperation = {
   action: string
   input?: Readonly<Record<string, unknown>>
@@ -331,7 +346,8 @@ const PICTURE_OPERATIONS = {
   invertSelection: { action: 'image.invertSelection', rule: ({ path }) => selectionRefusal(path) },
   fill: {
     action: 'image.fill',
-    rule: ({ state, layer }) => naming(layer, paintRefusal(state, layer)),
+    rule: ({ state, layer, surface }) =>
+      naming(layer, paintRefusal(state, layer, surface === 'mask')),
   },
   nudge: {
     action: 'image.nudge',
@@ -384,11 +400,16 @@ export function heldFor(
 ): Held {
   const { takes = pickedInOrder } = pictureOperation(id)
   let layers: readonly Layer[] | undefined
+  const active = () => layerById(state, state.activeLayerId)
   return {
     path,
     state,
     get layer() {
-      return named.layer === undefined ? layerById(state, state.activeLayerId) : named.layer
+      return named.layer === undefined ? active() : named.layer
+    },
+    get surface() {
+      const masked = named.layer === undefined && active()?.mask !== undefined
+      return masked && toolOf(useCanvasViews.getState(), path).paintsMask ? 'mask' : 'pixels'
     },
     get layers() {
       layers ??= takes(

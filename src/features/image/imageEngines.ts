@@ -13,6 +13,7 @@ import {
 } from '@/stores/canvases'
 import { toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { writeLog } from '@/stores/editor'
+import { i18n } from '@/i18n/i18n'
 import { projectUrl } from '@/vfs/projectUrls'
 import { holdEngine, shownEngine, type ShownEngine } from './canvasHosts'
 import { newCaption, shapeName } from './components/layerWords'
@@ -47,6 +48,7 @@ function optionsOf(generation: number): ConstructorParameters<typeof CanvasEngin
     onPick: (color, background) =>
       toView(at => views().setColor(at, background ? 'background' : 'foreground', color)),
     onThumbnails: thumbnails => toView(at => views().setThumbnails(at, thumbnails)),
+    onCloneUnset: () => writeLog('warning', 'image', i18n.t('imageTools.cloneUnset')),
     onPixels: pixels.record,
     onPixelsDropped: pixels.drop,
     onViewport: viewport => toView(at => views().setViewport(at, viewport)),

@@ -368,6 +368,10 @@
       "title": "Nuevo material",
       "help": "Abre la ventana Nuevo documento sobre el material: su nombre, su plantilla de partida y su carpeta"
     },
+    "imageNew": {
+      "title": "Nueva imagen",
+      "help": "Abre la ventana Nuevo documento sobre la imagen: su nombre, su formato inicial (textura, cielo, pantalla, mapa de material) y su carpeta; después se abre en el editor de imágenes"
+    },
     "sceneIsolate": {
       "title": "Aislar la selección",
       "help": "Deja en pantalla solo los objetos elegidos, mientras trabajas en ellos. Nada se modifica: pulsarlo otra vez devuelve la escena tal como estaba, incluidos los objetos que habías ocultado tú mismo."
@@ -546,6 +550,10 @@
       "title": "Lazo",
       "help": "Activa el lazo: la selección sigue la mano, a mano alzada."
     },
+    "canvasToolSelectWand": {
+      "title": "Varita mágica",
+      "help": "Activa la varita mágica: un clic selecciona en la capa activa el color bajo el puntero, con la tolerancia elegida, en una sola pieza o en todas partes. Mayús añade, Opción quita, ambas intersecan."
+    },
     "canvasToolShapeRectangle": {
       "title": "Forma Rectángulo",
       "help": "Activa el trazado de un rectángulo sobre la capa activa; Mayús lo convierte en cuadrado."
@@ -574,9 +582,25 @@
       "title": "Herramienta Texto",
       "help": "Activa el texto: un clic coloca una línea que crece con sus palabras, un arrastre una zona en la que saltan de línea. Se escribe directamente sobre la imagen."
     },
+    "canvasToolClone": {
+      "title": "Herramienta Tampón de clonación",
+      "help": "Activa el tampón: Opción-clic elige de dónde copiar, y luego cada trazo reproduce bajo el pincel los píxeles de la capa activa tomados en ese desplazamiento, conservado de un trazo al siguiente."
+    },
+    "canvasToolBlur": {
+      "title": "Herramienta Desenfoque",
+      "help": "Activa el desenfoque: cada trazo suaviza bajo el pincel los píxeles de la capa activa, o de su máscara cuando se pinta esta, con la intensidad elegida, sin salir de la selección."
+    },
+    "canvasToolSharpen": {
+      "title": "Herramienta Enfoque",
+      "help": "Activa el enfoque: cada trazo realza bajo el pincel los detalles de la capa activa, o de su máscara cuando se pinta esta, con la intensidad elegida, sin salir de la selección."
+    },
     "canvasToolFill": {
       "title": "Herramienta Bote de pintura",
       "help": "Activa el bote: un clic rellena la capa, o la selección cuando la hay."
+    },
+    "canvasToolGradient": {
+      "title": "Herramienta Degradado",
+      "help": "Activa el degradado: un arrastre cubre la capa, o la selección, desde el color de primer plano en el punto de inicio hasta el color de fondo en el de llegada. Mayús lo mantiene en pasos de 45°."
     },
     "canvasToolPicker": {
       "title": "Herramienta Cuentagotas",

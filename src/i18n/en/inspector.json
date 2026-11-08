@@ -291,6 +291,8 @@
     "clearTextureHint": "Clears this slot — the image stays in the project",
     "openTexture": "Open the image",
     "openTextureHint": "Double-click to open this image in the space that edits it",
+    "newPicture": "New image",
+    "newPictureHint": "Creates a blank picture for this slot, puts it there and opens it in the image editor: what you paint shows on the scene at once, before you even save",
     "pickPicture": "Choose an image",
     "pickPictureHint": "Opens the project’s image picker. A double-click opens this one where it is edited",
     "browseTexture": "Browse the images",

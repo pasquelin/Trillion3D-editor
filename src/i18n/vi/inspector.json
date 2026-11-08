@@ -291,6 +291,8 @@
     "clearTextureHint": "Xóa vị trí này — hình ảnh ở lại trong dự án",
     "openTexture": "Mở hình ảnh",
     "openTextureHint": "Nhấp đúp để mở hình ảnh này trong không gian chỉnh sửa nó",
+    "newPicture": "Hình ảnh mới",
+    "newPictureHint": "Tạo một hình ảnh trống cho vị trí này, đặt nó vào đó và mở nó trong trình chỉnh sửa hình ảnh: những gì bạn vẽ sẽ hiển thị ngay trên cảnh, trước cả khi lưu",
     "pickPicture": "Chọn một hình ảnh",
     "pickPictureHint": "Mở bộ chọn hình ảnh của dự án. Một cú nhấp đúp mở cái này nơi nó được chỉnh sửa",
     "browseTexture": "Duyệt hình ảnh",

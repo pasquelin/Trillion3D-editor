@@ -11,6 +11,7 @@ vi.mock('@/runtime/materialFiles', () => ({
   materialChanged: (path: string) => rebuilt.push(path),
   onMaterialBuilt: () => {},
   forgetMaterials: () => {},
+  pictureChanged: () => {},
 }))
 
 const table = MaterialNodeTable.parse(tableJson)

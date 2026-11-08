@@ -1,4 +1,4 @@
-import type { Light, LoadedModel, Material, Mesh, Object3D } from 'trillion3d'
+import type { Light, LoadedModel, Material, Mesh, Object3D, Texture } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { Actor, ActorOf, Transform } from '@/model/level'
 import { cameraBody } from '@/engine/cameraBody'
@@ -122,7 +122,7 @@ export function meshMaterial(
   actor: ActorOf<'mesh'>,
   assets: AssetSource,
   apart: boolean,
-): { material: Material; loaded: Promise<unknown> } {
+): { material: Material; loaded: Promise<unknown>; slots: string[] } {
   const { member, parameters, maps } = materialRecipe(
     actor.material,
     actor.shape === 'plane',
@@ -135,7 +135,22 @@ export function meshMaterial(
   const loaded = Promise.all(
     maps.map(([slot, path]) => attachMap(engine, material, slot, path, assets)),
   )
-  return { material, loaded }
+  return { material, loaded, slots: maps.map(([slot]) => slot) }
+}
+
+const isEngineTexture = (value: unknown): value is Texture =>
+  typeof value === 'object' && value !== null && 'isTexture' in value && value.isTexture === true
+
+/**
+ * A mesh's own material let go with the pictures read into its `slots`: each was read for it alone
+ * (`attachMap`), and freeing the material leaves them held.
+ */
+export function letGoOwnMaterial(material: Material, slots: readonly string[]): void {
+  for (const slot of slots) {
+    const texture: unknown = material[slot]
+    if (isEngineTexture(texture)) texture.dispose()
+  }
+  material.dispose()
 }
 
 /** A map read into its slot; the engine decodes the colour slots as sRGB, the others as data. */

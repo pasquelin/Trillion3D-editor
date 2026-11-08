@@ -7,6 +7,11 @@
  */
 export type CanvasTool =
   | 'select'
+  /**
+   * The magic wand: a click selects the colour under it on the armed layer. Not a mode of
+   * `select`, whose press drags a selection it lands in — the wand's always selects.
+   */
+  | 'wand'
   | 'move'
   | 'crop'
   | 'shape'
@@ -18,6 +23,25 @@ export type CanvasTool =
   | 'pencil'
   | 'text'
   | 'eraser'
+  /**
+   * The clone stamp: ⌥-click sets where it copies from, then a stroke lays the armed layer's own
+   * pixels from there under the brush. The brush's disc, read elsewhere — so a tool of its own.
+   */
+  | 'clone'
+  /**
+   * The blur and sharpen brushes: a stroke softens, or crispens, the armed layer's own pixels
+   * under the brush, as they stood at the press.
+   */
+  | 'blur'
+  | 'sharpen'
   | 'fill'
+  /** Dragged from one end to the other: the layer goes from the foreground to the background. */
+  | 'gradient'
   | 'picker'
   | 'hand'
+
+/**
+ * Whether a tool makes selections — what the options bar offers the four ways to combine for, and
+ * what the arrows move the selection under.
+ */
+export const selectsWith = (tool: CanvasTool): boolean => tool === 'select' || tool === 'wand'

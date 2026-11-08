@@ -291,6 +291,8 @@
     "clearTextureHint": "清空这个槽位——图像仍留在项目中",
     "openTexture": "打开图像",
     "openTextureHint": "双击以在编辑它的空间中打开这张图像",
+    "newPicture": "新建图像",
+    "newPictureHint": "为此位置创建一张空白图像，将其放在此处，并在图像编辑器中打开：你绘制的内容会立即显示在场景中，无需先保存",
     "pickPicture": "选择图像",
     "pickPictureHint": "打开项目的图像选择器。双击则在编辑这张图像的地方打开它",
     "browseTexture": "浏览图像",

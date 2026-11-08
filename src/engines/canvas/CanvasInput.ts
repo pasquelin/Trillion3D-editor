@@ -16,16 +16,15 @@ export abstract class CanvasInput extends CanvasPointerTracking {
 
   protected abstract commitText(from: Point, to: Point): void
 
+  protected abstract commitGradient(from: Point, to: Point): void
+
   /** Who waits for the hand to let go (`handsFree`): told each time a gesture closes. */
   protected readonly letGo = new Set<() => void>()
 
   /** Closes whatever gesture is open, exactly once, whether it ended or was taken over. */
   protected endGesture(dropped = false): void {
     const gesture = this.gesture
-    this.gesture = NO_GESTURE
-    this.release()
-    // Each waiter goes on after this returns: a promise's continuation is a microtask.
-    for (const heard of this.letGo) heard()
+    this.letGoOf()
 
     if (gesture.kind === 'guide') {
       if (dropped) this.options.guides.remove(gesture.id)
@@ -36,12 +35,24 @@ export abstract class CanvasInput extends CanvasPointerTracking {
 
     // One history entry per gesture: a command per dab, or per pointer move, would make ⌘Z useless.
     if (LAYER_DRAGS.has(gesture.kind)) this.options.layers.endDrag()
-    if (gesture.kind === 'paint') this.endPixels()
+    if (gesture.kind === 'paint') {
+      this.endPixels()
+      this.dropSampling()
+    }
     if (gesture.kind === 'shape') this.commitShape(gesture.from, gesture.to)
     if (gesture.kind === 'text') this.commitText(gesture.from, gesture.to)
+    if (gesture.kind === 'gradient') this.commitGradient(gesture.from, gesture.to)
     if (gesture.kind === 'select') this.endSelection(gesture.mode)
     // A click on the selection that never became a drag deselects, as a click anywhere else does.
     if (gesture.kind === 'selectMove' && !gesture.moved) this.publishSelection(null)
+  }
+
+  /** No gesture any more: the pointer given back, and whoever waits on the hand told. */
+  private letGoOf(): void {
+    this.gesture = NO_GESTURE
+    this.release()
+    // Each waiter goes on after this returns: a promise's continuation is a microtask.
+    for (const heard of this.letGo) heard()
   }
 
   /** The region drawn becomes the selection, or is combined with it — once, at the release. */
@@ -143,8 +154,30 @@ export abstract class CanvasInput extends CanvasPointerTracking {
     if (event.code === 'Space') this.releaseSpace()
   }
 
-  /** ⌘Tab while space is held: the key up never arrives, and the hand cursor would stay for good. */
-  protected readonly onBlur = (): void => this.releaseSpace()
+  /**
+   * ⌘Tab while space is held: the key up never arrives, and the hand cursor would stay for good.
+   * Nor does the release of a stroke under way, which would hold its copy of the surface until the
+   * next press.
+   */
+  protected readonly onBlur = (): void => {
+    this.releaseSpace()
+    this.closeStroke()
+  }
+
+  /**
+   * Closes a stroke under way, as the release does — one history entry for what it laid — drops a
+   * gradient's line, and lets go of the copy kept for the next sampling stroke: the tool changed,
+   * or the window lost the hand. The line is laid only at its release, which would then land it
+   * under another tool.
+   */
+  protected closeStroke(): void {
+    if (this.gesture.kind === 'paint') this.endGesture()
+    if (this.gesture.kind === 'gradient') {
+      this.letGoOf()
+      this.overlay.invalidate()
+    }
+    this.dropSampleCopy()
+  }
 
   protected releaseSpace(): void {
     this.spacing = false

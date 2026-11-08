@@ -6,7 +6,8 @@ import { canvasEntryOf, canvasPathOf, useCanvases } from '@/stores/canvases'
 
 /**
  * What the rest of the editor asks of a tab's engine: its pixels for a save, a patch replayed for
- * the history, a stroke or a fill for an agent, the pixel half of a structural edit. A `Pick` and not the engine: the suites hand in a double.
+ * the history, a stroke or a fill for an agent, the pixel half of a structural edit. A `Pick` and
+ * not the engine: the suites hand in a double.
  */
 export type CanvasHost = Pick<
   CanvasEngine,
@@ -14,6 +15,8 @@ export type CanvasHost = Pick<
   | 'pixelSnapshots'
   | 'restorePixels'
   | 'strokeAlong'
+  | 'cloneAlong'
+  | 'retouchAlong'
   | 'handsFree'
   | 'keepSurfaces'
   | 'restoreSurfaces'
@@ -27,6 +30,8 @@ export type CanvasHost = Pick<
   | 'turnQuarter'
   | 'colorAt'
   | 'fillLayer'
+  | 'gradientLayer'
+  | 'wandRegion'
   | 'fillMask'
   | 'applyMask'
   | 'invertMask'

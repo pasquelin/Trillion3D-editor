@@ -38,8 +38,13 @@ export type ToggleMenuProps = {
    * is this component's rule to keep, not something five callers should each remember.
    */
   valueName: string
-  /** How many rows the menu holds. One or none leaves the value half inert. */
+  /** How many rows the menu holds. One or none leaves the value half inert, unless `fields`. */
   rowCount: number
+  /**
+   * The rows are settings changed in place — sliders, toggles — rather than choices: the menu
+   * opens from one row on, a lone slider being worth opening where a list of one choice is not.
+   */
+  fields?: boolean
   rows: (close: () => void) => ReactNode
   /**
    * The handle a script drives this control by. Two are derived from it — `.toggle` and `.menu`
@@ -71,11 +76,12 @@ export function ToggleMenu({
   widest,
   valueName,
   rowCount,
+  fields = false,
   rows,
   scId,
 }: ToggleMenuProps) {
   const { t } = useTranslation()
-  const flyout = useHoverFlyout(rowCount)
+  const flyout = useHoverFlyout(rowCount, { fields })
 
   return (
     <div className="flex items-center gap-0.5">

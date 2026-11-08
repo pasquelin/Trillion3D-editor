@@ -34,14 +34,18 @@ function pushSession(path: string, now: Views, before: Views | null): void {
   const was = before && toolOf(before, path)
   if (!was || tool.armed !== was.armed || tool.sides !== was.sides) {
     const { tool: armed, selection: region, shape } = engineToolOf(tool.armed)
-    // The region group's three modes are one engine tool drawing three shapes; the shapes
+    // The region group's three marquees are one engine tool drawing three shapes; the shapes
     // group's six, one tool drawing six.
     if (region) engine.setSelectionShape(region)
     if (shape) engine.setShape(shape, tool.sides)
     engine.setTool(armed)
   }
   if (!was || tool.selectionMode !== was.selectionMode) engine.setSelectionMode(tool.selectionMode)
+  if (!was || tool.tolerance !== was.tolerance || tool.contiguous !== was.contiguous)
+    engine.setWand({ tolerance: tool.tolerance, contiguous: tool.contiguous })
+  if (!was || tool.strength !== was.strength) engine.setStrength(tool.strength)
   if (!was || tool.brush !== was.brush) engine.setBrush(tool.brush)
+  if (!was || tool.background !== was.background) engine.setBackground(tool.background)
   // After the tool: a frame is held under the crop tool only.
   const frame = changed(cropFrameOf)
   if (frame !== undefined) engine.setCropFrame(frame)

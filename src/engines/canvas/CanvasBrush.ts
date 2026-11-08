@@ -52,6 +52,11 @@ export abstract class CanvasBrush extends CanvasViewport {
     if (this.ringed()) this.overlay.invalidate()
   }
 
+  /** The tab's background colour, pushed in as the brush is: the far end of a gradient. */
+  setBackground(color: number): void {
+    this.background = color
+  }
+
   /**
    * How far the edge of a dab is spread, in document pixels — zero for every tool that does not
    * feather.

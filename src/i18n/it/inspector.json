@@ -291,6 +291,8 @@
     "clearTextureHint": "Svuota questo slot — l’immagine resta nel progetto",
     "openTexture": "Apri l’immagine",
     "openTextureHint": "Fare doppio clic per aprire questa immagine nello spazio che la modifica",
+    "newPicture": "Nuova immagine",
+    "newPictureHint": "Crea un’immagine vuota per questo posto, la colloca lì e la apre nell’editor di immagini: ciò che ci dipingi appare subito sulla scena, anche prima di salvare",
     "pickPicture": "Scegli un’immagine",
     "pickPictureHint": "Apre il selettore di immagini del progetto. Un doppio clic apre questa immagine là dove si modifica",
     "browseTexture": "Sfoglia le immagini",

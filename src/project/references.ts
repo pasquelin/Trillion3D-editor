@@ -1,6 +1,7 @@
 import { isUnder } from '@shared/domain/folder'
 import { INDEX_FOLDER } from '@shared/domain/project'
 import { inBatches } from '@shared/collections'
+import { eachJsonString } from '@shared/text'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { isInTrash } from '@/features/content/fileOps'
 import { NATIVE_FOLDER } from '@/model/compiledModel'
@@ -9,7 +10,6 @@ import { fileRevision, isWatchedFileSystem } from '@/stores/project'
 import type { FileEntry, FileSystem } from '@/vfs/types'
 import {
   documentKind,
-  eachJsonString,
   isPathLike,
   READ_AT_ONCE,
   readStrictText,

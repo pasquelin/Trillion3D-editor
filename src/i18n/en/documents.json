@@ -5,6 +5,7 @@
     "kinds": {
       "level": "Scene",
       "image": "Image",
+      "texture": "Image",
       "video": "Video",
       "audio": "Audio",
       "material": "Material",
@@ -41,7 +42,8 @@
       "foliageType": "New foliage type",
       "particleSystem": "New particle system",
       "dataTable": "New data table",
-      "skybox": "New sky"
+      "skybox": "New sky",
+      "texture": "New image"
     },
     "missing": "This document is no longer open.",
     "saveRefusedGuiTooNew": "This interface comes from a file written by a newer build of the studio. Saving would erase what this build cannot read — update the studio, or start from a new interface.",
@@ -2962,6 +2964,34 @@
     "templateMore": "See more",
     "templateMoreHint": "Opens the library: every template of this kind, by family, with a preview. The name and the folder stay here",
     "skyHoldsMore": "This sky holds parts the studio cannot write back — {{parts}}. It opens read-only: saving is refused while they are there.",
-    "creating": "It is being created."
+    "creating": "It is being created.",
+    "imageTemplates": {
+      "texture": "Texture",
+      "transparent": "Transparent",
+      "sky": "Sky 2:1",
+      "screen": "Screen",
+      "icon": "Icon",
+      "texture512": "Texture 512",
+      "texture2048": "Texture 2048",
+      "texture4096": "Texture 4096",
+      "sky8192": "Sky 8K",
+      "normal": "Flat normal",
+      "roughness": "Mid roughness",
+      "mask": "Black mask"
+    },
+    "imageTemplateHints": {
+      "texture": "1024 × 1024 on white: the size of a texture to paint",
+      "transparent": "1024 × 1024 with no background: a pattern, a decal, an interface element",
+      "sky": "4096 × 2048, the 2:1 panorama a sky hangs behind the scene",
+      "screen": "1920 × 1080 on white: a title screen, a poster, a touched-up capture",
+      "icon": "256 × 256 with no background: an item or button icon",
+      "texture512": "512 × 512 on white: a small texture, light on memory",
+      "texture2048": "2048 × 2048 on white: a texture seen up close",
+      "texture4096": "4096 × 4096 on white: a terrain, a large set piece",
+      "sky8192": "8192 × 4096: a sky that stays sharp full screen",
+      "normal": "1024 × 1024 in #8080ff: a flat normal map, to dig or emboss",
+      "roughness": "1024 × 1024 in mid grey: a roughness map to lighten (matte) or darken (glossy)",
+      "mask": "1024 × 1024 in black: a mask to paint white where the effect should show"
+    }
   }
 }

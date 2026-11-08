@@ -59,6 +59,8 @@
     "clearSource": "Dosyayı kaldır",
     "openSource": "Dosyayı aç",
     "openSourceHint": "Bu resmi ya da videonun kendisini görmek için çift tıklayın",
+    "newSource": "Yeni gökyüzü görüntüsü",
+    "newSourceHint": "4096 × 2048 boyutunda boş bir panorama oluşturur (gökyüzünün 2:1 biçimi), bu gökyüzüne bağlar ve görüntü düzenleyicide açar: boyadığınız şey sahnenin gökyüzünü kaydetmeden önce bile hemen yeniden çizer",
     "generate": "Gök üret",
     "generateHint": "Üretim panelini Gök ailesi üzerinde açar. Panorama Skyboxes içine yerleştirilir; istediğiniz zaman buraya asarsınız.",
     "sourceGone": "Bu göğün dosyası artık projede değil: taşınmış ya da silinmiş.",

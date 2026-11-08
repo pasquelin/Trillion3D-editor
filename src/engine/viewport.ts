@@ -88,6 +88,8 @@ export type ViewportEvents = {
   onDuplicateDrag(ids: readonly string[], gesture: string): void
   /** Told a path whose content may have moved: a sky's open tab, a file written. */
   watchSky(listen: (path: string) => void): () => void
+  /** Told each picture of the project written or painted live (`live`): what draws it reads it. */
+  watchFiles(listen: (path: string, live: boolean) => void): () => void
 }
 
 const round = (value: number) => Math.round(value * 10000) / 10000
@@ -154,7 +156,11 @@ export function createViewport(
    * not with the editor's start, their runners weighing about 130 KB of source. They draw the
    * level last synced as they land; window-capture listeners, they still hear a press first.
    */
-  const worldViews: { sync(level: Level): void; dispose(): void }[] = []
+  const worldViews: {
+    sync(level: Level): void
+    fileChanged?(path: string): void
+    dispose(): void
+  }[] = []
   let viewsWanted = true
   void Promise.all([import('./terrainBrush'), import('./foliageView')])
     .then(([{ createTerrainView }, { createFoliageView }]) => {
@@ -169,6 +175,14 @@ export function createViewport(
     .catch((error: unknown) =>
       writeLog('error', 'engine', `Terrain and foliage cannot be shown: ${messageOf(error)}`),
     )
+  // A picture saved — by the image editor, an agent, an import — or painted and not saved yet
+  // shows at once on what wears it: a mesh's own maps, a terrain's ground. A material file's
+  // pictures are `materialLive`'s.
+  const stopFiles = events.watchFiles((path, live) => {
+    levelSync.fileChanged(path, live)
+    for (const view of worldViews) view.fileChanged?.(path)
+    world.invalidate()
+  })
   // The player's capsule and the arm its camera hangs on, as ADS draws them while editing.
   const rigAids = createRigAids(world)
   // The body each lamp is found by, hung under it as ADS hangs it.
@@ -1250,6 +1264,7 @@ export function createViewport(
     },
     dispose() {
       stopWatching()
+      stopFiles()
       surface.removeEventListener('pointerdown', noteAlt, { capture: true })
       surface.removeEventListener('pointerdown', press)
       surface.removeEventListener('pointerdown', armMarquee)

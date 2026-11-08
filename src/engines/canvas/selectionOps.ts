@@ -120,15 +120,37 @@ function merge(
 /** Everything the selection leaves out, inside the document. Nothing selected has no inverse. */
 export function invertSelection(selection: CanvasSelection, size: Size): CanvasSelection {
   if (!selection) return null
-  const grid = gridOver({ x: 0, y: 0, width: size.width, height: size.height }, size)
+  const grid = wholeGrid(size)
   if (!grid) return null
   const cells = rasterize(selection, grid)
   for (let index = 0; index < cells.length; index += 1) cells[index] = cells[index] ^ FULL
   return cropped(cells, grid)
 }
 
-/** What a selected cell holds; 0 is a cell left out. */
-const FULL = 255
+/**
+ * How many cells across and down a raster laid over the whole document holds — one per pixel up to
+ * `MAX_CELLS`, as an inverse is laid: what the magic wand reads a layer at. Null for no document.
+ */
+export function cellsOver(size: Size): Size | null {
+  const grid = wholeGrid(size)
+  return grid && { width: grid.columns.count, height: grid.rows.count }
+}
+
+/**
+ * `cells` (`FULL` or 0, `cellsOver(size)` of them, row by row) as a selection: cut down to the box
+ * they fill, null when none is taken.
+ */
+export function selectionOfCells(cells: Uint8Array, size: Size): RasterSelection | null {
+  const grid = wholeGrid(size)
+  return grid && cropped(cells, grid)
+}
+
+function wholeGrid(size: Size): Grid | null {
+  return gridOver({ x: 0, y: 0, width: size.width, height: size.height }, size)
+}
+
+/** What a selected cell holds; 0 is a cell left out. The wand's cells hold the same. */
+export const FULL = 255
 
 /**
  * The most cells a combine lays out: about 2048², where every pass below is a few milliseconds.

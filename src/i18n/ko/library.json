@@ -89,7 +89,9 @@
       "actionBeats": "액션 씬",
       "lightCues": "조명 효과",
       "objectMoves": "움직이는 오브젝트",
-      "gameplayLoops": "게임플레이 루프"
+      "gameplayLoops": "게임플레이 루프",
+      "sizes": "크기",
+      "maps": "머티리얼 맵"
     },
     "all": "전체",
     "notes": {

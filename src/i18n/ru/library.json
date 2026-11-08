@@ -89,7 +89,9 @@
       "actionBeats": "Сцены действия",
       "lightCues": "Эффекты света",
       "objectMoves": "Анимированные объекты",
-      "gameplayLoops": "Игровые циклы"
+      "gameplayLoops": "Игровые циклы",
+      "sizes": "Размеры",
+      "maps": "Карты материалов"
     },
     "all": "Все",
     "notes": {

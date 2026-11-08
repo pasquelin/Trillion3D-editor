@@ -89,7 +89,9 @@
       "actionBeats": "Cảnh hành động",
       "lightCues": "Hiệu ứng ánh sáng",
       "objectMoves": "Vật thể chuyển động",
-      "gameplayLoops": "Vòng lặp lối chơi"
+      "gameplayLoops": "Vòng lặp lối chơi",
+      "sizes": "Kích thước",
+      "maps": "Bản đồ vật liệu"
     },
     "all": "Tất cả",
     "notes": {

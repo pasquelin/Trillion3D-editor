@@ -368,6 +368,10 @@
       "title": "Yeni materyal",
       "help": "Materyal için Yeni belge penceresini açar: adı, başlangıç şablonu ve klasörü"
     },
+    "imageNew": {
+      "title": "Yeni görüntü",
+      "help": "Yeni belge penceresini görüntü için açar: adı, başlangıç biçimi (doku, gökyüzü, ekran, materyal haritası) ve klasörü; ardından görüntü düzenleyicide açılır"
+    },
     "sceneIsolate": {
       "title": "Seçimi yalıt",
       "help": "Üzerlerinde çalıştığınız sürece ekranda yalnızca seçilen nesneleri bırakır. Hiçbir şey değişmez: yeniden basmak sahneyi tam olduğu gibi geri verir, kendi gizlediğiniz nesneler dâhil."
@@ -546,6 +550,10 @@
       "title": "Kement",
       "help": "Kementi hazırlar: seçim, serbest elle eli izler."
     },
+    "canvasToolSelectWand": {
+      "title": "Sihirli değnek",
+      "help": "Sihirli değneği etkinleştirir: bir tıklama, etkin katmanda işaretçinin altındaki rengi, seçilen toleransla, tek parça halinde ya da her yerde seçer. Shift ekler, Option çıkarır, ikisi de kesiştirir."
+    },
     "canvasToolShapeRectangle": {
       "title": "Dikdörtgen şekli",
       "help": "Etkin katmana dikdörtgen çizmeyi hazırlar; Shift onu kareye çevirir."
@@ -574,9 +582,25 @@
       "title": "Metin aracı",
       "help": "Metni hazırlar: bir tıklama, sözcükleri ile birlikte uzayan bir satır koyar; bir sürükleme, sözcüklerin alt satıra geçtiği bir alan. Doğrudan görüntünün üzerine yazın."
     },
+    "canvasToolClone": {
+      "title": "Çoğaltma damgası aracı",
+      "help": "Damgayı etkinleştirir: Option ile tıklama nereden kopyalanacağını seçer, sonra her çizgi fırçanın altında, bu kaydırmada alınmış etkin katman piksellerini yeniden üretir; kaydırma bir çizgiden diğerine korunur."
+    },
+    "canvasToolBlur": {
+      "title": "Bulanıklık aracı",
+      "help": "Bulanıklaştırmayı etkinleştirir: her çizgi, fırçanın altındaki etkin katmanın piksellerini — ya da maske boyanırken maskesini — seçilen yoğunlukta yumuşatır, seçimin dışına çıkmadan."
+    },
+    "canvasToolSharpen": {
+      "title": "Keskinleştirme aracı",
+      "help": "Keskinleştirmeyi etkinleştirir: her çizgi, fırçanın altındaki etkin katmanın ayrıntılarını — ya da maske boyanırken maskesinin — seçilen yoğunlukta ortaya çıkarır, seçimin dışına çıkmadan."
+    },
     "canvasToolFill": {
       "title": "Boya kovası aracı",
       "help": "Kovayı hazırlar: bir tıklama katmanı, seçim varsa seçimi doldurur."
+    },
+    "canvasToolGradient": {
+      "title": "Gradyan aracı",
+      "help": "Gradyanı etkinleştirir: bir sürükleme, katmanı ya da seçimi, başladığı yerde ön plan renginden bittiği yerde arka plan rengine kadar kaplar. Shift onu 45° adımlarla tutar."
     },
     "canvasToolPicker": {
       "title": "Damlalık aracı",

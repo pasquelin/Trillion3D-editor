@@ -368,6 +368,10 @@
       "title": "Nouvelle matière",
       "help": "Ouvre la fenêtre Nouveau document sur la matière : son nom, son modèle de départ et son dossier"
     },
+    "imageNew": {
+      "title": "Nouvelle image",
+      "help": "Ouvre la fenêtre Nouveau document sur l’image : son nom, son format de départ (texture, ciel, écran, carte de matière) et son dossier ; elle s’ouvre ensuite dans l’éditeur d’images"
+    },
     "sceneIsolate": {
       "title": "Isoler la sélection",
       "help": "Ne laisse à l’écran que les objets choisis, le temps de travailler dessus. Rien n’est modifié : appuyer une seconde fois rend la scène telle qu’elle était, y compris les objets que vous aviez masqués vous-même."
@@ -546,6 +550,10 @@
       "title": "Lasso",
       "help": "Arme le lasso : la sélection suit la main, à main levée."
     },
+    "canvasToolSelectWand": {
+      "title": "Baguette magique",
+      "help": "Arme la baguette magique : un clic sélectionne sur le calque actif la couleur sous le pointeur, à la tolérance choisie, d’un seul tenant ou partout. Maj ajoute, Option retire, les deux intersectent."
+    },
     "canvasToolShapeRectangle": {
       "title": "Forme Rectangle",
       "help": "Arme le tracé d’un rectangle sur le calque actif ; MAJ en fait un carré."
@@ -574,9 +582,25 @@
       "title": "Outil Texte",
       "help": "Arme le texte : un clic pose une ligne qui s’allonge avec ses mots, un glissement une zone où ils passent à la ligne. On tape aussitôt sur l’image."
     },
+    "canvasToolClone": {
+      "title": "Outil Tampon de duplication",
+      "help": "Arme le tampon : Option-clic choisit d’où copier, puis chaque trait reproduit sous le pinceau les pixels du calque actif pris à ce décalage, gardé d’un trait à l’autre."
+    },
+    "canvasToolBlur": {
+      "title": "Outil Flou",
+      "help": "Arme le flou : chaque trait adoucit sous le pinceau les pixels du calque actif, ou de son masque quand on le peint, à l’intensité choisie, sans sortir de la sélection."
+    },
+    "canvasToolSharpen": {
+      "title": "Outil Netteté",
+      "help": "Arme la netteté : chaque trait accentue sous le pinceau les détails du calque actif, ou de son masque quand on le peint, à l’intensité choisie, sans sortir de la sélection."
+    },
     "canvasToolFill": {
       "title": "Outil Pot de peinture",
       "help": "Arme le pot : un clic remplit le calque, ou la sélection s’il y en a une."
+    },
+    "canvasToolGradient": {
+      "title": "Outil Dégradé",
+      "help": "Arme le dégradé : un glissement couvre le calque, ou la sélection, de la couleur de premier plan au départ à celle d’arrière-plan à l’arrivée. Maj le tient par pas de 45°."
     },
     "canvasToolPicker": {
       "title": "Outil Pipette",

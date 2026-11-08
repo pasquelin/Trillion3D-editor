@@ -1,4 +1,4 @@
-import { mdiClose, mdiFolderSearchOutline, mdiOpenInNew } from '@mdi/js'
+import { mdiClose, mdiFolderSearchOutline, mdiImagePlusOutline, mdiOpenInNew } from '@mdi/js'
 import type { ReactNode } from 'react'
 import { HINT_RIGHT } from '@/helpers/tooltip'
 import type { ContextMenuAt } from '@/hooks/useContextMenu'
@@ -11,6 +11,8 @@ export type LinkFieldMenuProps = {
   onClose: () => void
   /** The picker — the same window the single click and the browse button open. */
   browse?: LinkPress
+  /** A new file made for the slot, put in it and opened. */
+  create?: LinkPress
   /** What the double-click opens. The words are the caller's, and the menu reads them out loud. */
   open?: LinkPress
   /** Emptying the slot, where that is a state it has. The words are the caller's: what a sky
@@ -21,10 +23,18 @@ export type LinkFieldMenuProps = {
 }
 
 /**
- * The third gesture of every link row, written once: everything the SLOT can do — choose, open,
- * empty — beside whatever the surface adds.
+ * The third gesture of every link row, written once: everything the SLOT can do — choose, make a
+ * new file for it, open, empty — beside whatever the surface adds.
  */
-export function LinkFieldMenu({ at, onClose, browse, open, clear, extra }: LinkFieldMenuProps) {
+export function LinkFieldMenu({
+  at,
+  onClose,
+  browse,
+  create,
+  open,
+  clear,
+  extra,
+}: LinkFieldMenuProps) {
   const chosen = (run: () => void) => () => {
     run()
     onClose()
@@ -38,6 +48,15 @@ export function LinkFieldMenu({ at, onClose, browse, open, clear, extra }: LinkF
           icon={mdiFolderSearchOutline}
           tip={HINT_RIGHT(browse.hint)}
           onSelect={chosen(browse.run)}
+        />
+      )}
+
+      {create && (
+        <MenuRow
+          label={create.label}
+          icon={mdiImagePlusOutline}
+          tip={HINT_RIGHT(create.hint)}
+          onSelect={chosen(create.run)}
         />
       )}
 

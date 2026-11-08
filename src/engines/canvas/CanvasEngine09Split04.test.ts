@@ -20,6 +20,7 @@ import {
   mounted,
   nextFrame,
   overlayRecorder,
+  padlocked,
   stacked,
   VIEW_1_1,
 } from './canvasEngineTest-fixtures'
@@ -42,9 +43,6 @@ describe('a tool that can do nothing here', () => {
     return { ...DEFAULT_CANVAS, layers: [group], activeLayerId: group.id }
   }
 
-  const padlocked = (): CanvasState =>
-    stacked([layerFixture({ locked: { ...UNLOCKED, pixels: true } })])
-
   const pinned = (): CanvasState =>
     stacked([layerFixture({ locked: { ...UNLOCKED, position: true } })])
 
@@ -56,9 +54,13 @@ describe('a tool that can do nothing here', () => {
     expect(await hoveringWith('brush', padlocked())).toBe('not-allowed')
   })
 
-  it('refuses the eraser and the bucket on the same layer', async () => {
+  it('refuses every other tool that writes the layer’s pixels on the same layer', async () => {
     expect(await hoveringWith('eraser', padlocked())).toBe('not-allowed')
+    expect(await hoveringWith('clone', padlocked())).toBe('not-allowed')
+    expect(await hoveringWith('blur', padlocked())).toBe('not-allowed')
+    expect(await hoveringWith('sharpen', padlocked())).toBe('not-allowed')
     expect(await hoveringWith('fill', padlocked())).toBe('not-allowed')
+    expect(await hoveringWith('gradient', padlocked())).toBe('not-allowed')
   })
 
   it('lets the shape tool through over a padlocked layer, having nothing to write on it', async () => {
@@ -77,6 +79,12 @@ describe('a tool that can do nothing here', () => {
     expect(await hoveringWith('picker', padlocked())).toBe('')
     expect(await hoveringWith('select', padlocked())).toBe('')
     expect(await hoveringWith('crop', padlocked())).toBe('')
+  })
+
+  // The wand reads the layer: a padlock against paint leaves it free, a group has nothing to read.
+  it('lets the wand through over a padlocked layer, and refuses it on a group', async () => {
+    expect(await hoveringWith('wand', padlocked())).toBe('')
+    expect(await hoveringWith('wand', armedGroup())).toBe('not-allowed')
   })
 
   it('takes the refusal back when a tool that can act is armed', async () => {

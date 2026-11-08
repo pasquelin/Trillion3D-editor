@@ -468,23 +468,40 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   - **Cadre** : C le **Recadrage** ; pendant qu'un cadre est posé, ✓ et ✕ apparaissent dans la
     barre d'options : ⏎ ou ✓ rogne, Échap ou ✕ abandonne. ⌘Z rend le cadre et les pixels
     retirés. Section et Découpe sont grisées : pas encore là ;
-  - **Sélection** : M le **Rectangle**, l'**Ellipse**, L le **Lasso**. La barre d'options choisit
-    nouvelle, ajouter, soustraire ou intersection ; ⇧ au départ ajoute, ⌥ soustrait, les deux
-    intersectent. Glisser dans la sélection la déplace, les flèches aussi. ⌘A tout, Échap rien,
-    ⇧⌘I inverse. Le pinceau, la gomme et le pot restent dans la sélection ;
+  - **Sélection** : M le **Rectangle**, l'**Ellipse**, L le **Lasso**, W la **Baguette magique**
+    (un clic prend sur le calque actif, tel qu'il s'affiche, la couleur cliquée et ses voisines à
+    la **tolérance** près, 0 à 255 par canal, alpha compris ; **contiguë**, seule la zone d'un
+    seul tenant autour du clic, sinon tout le calque ; les deux dans la barre d'options). La barre
+    d'options choisit nouvelle, ajouter, soustraire ou intersection ; ⇧ au départ ajoute, ⌥
+    soustrait, les deux intersectent. Glisser dans la sélection la déplace (sauf à la baguette,
+    qui sélectionne toujours), les flèches aussi. ⌘A tout, Échap rien,
+    ⇧⌘I inverse. Le pinceau, la gomme, le tampon, le flou, la netteté, le pot et le dégradé
+    restent dans la sélection ;
   - **Forme** : U le **Rectangle**, ⇧U le **Trait**, A la **Flèche**, O l'**Ellipse**, le
     **Polygone** et l'**Étoile** (leurs pointes dans la barre d'options). Une forme est un calque
     qui reste modifiable (Détails). « Image… » est grisée : pas encore là ;
   - **Dessin** : B le **Pinceau**, ⇧B le **Crayon** ; la Plume est grisée ;
   - **Texte** : T ; un clic pose une ligne, un glissement une zone, et on tape aussitôt sur
     l'image ; Échap ou un clic ailleurs termine. Le texte sur chemin est grisé ;
-  - E la **Gomme**, G le **Pot de peinture** (remplit le calque, ou la sélection), I la
-    **Pipette** (prend la couleur sous le pointeur ; avec ⌥, celle d'arrière-plan).
+  - E la **Gomme** ; S le **Tampon de duplication** : ⌥-clic choisit d'où copier (une croix le
+    marque), puis un trait reproduit sous le pinceau (taille, dureté, opacité) les pixels du
+    calque actif pris à ce décalage, ou les gris de son masque quand on peint le masque. Le
+    décalage fixé au premier trait reste pour les suivants jusqu'au prochain ⌥-clic ; sans
+    source, rien n'est peint et le journal le dit ; **Flou et netteté** : R le **Flou**, ⇧R la
+    **Netteté** : un trait adoucit, ou accentue, sous le pinceau (taille, dureté, **intensité**
+    0 à 100 %) les pixels du calque actif, ou les gris de son masque quand on peint le masque.
+    Ils sont lus tels qu'au début du trait : repasser au même endroit dans un trait n'ajoute rien,
+    un nouveau trait si. Posé par-dessus le calque, le flou d'un bord transparent (un détourage)
+    ne fait que s'étendre vers l'extérieur ; **Remplissage** : G le **Pot de peinture** (remplit
+    le calque, ou la sélection), ⇧G le **Dégradé** (un glissement couvre le calque, ou la sélection, du premier
+    plan au départ à l'arrière-plan à l'arrivée, à l'opacité du pinceau ; ⇧ pendant le
+    glissement le tient à 45°) ; I la **Pipette** (prend la couleur sous le pointeur ; avec ⌥,
+    celle d'arrière-plan).
   - En bas de la colonne, les **couleurs** comme dans Photoshop : le premier plan devant
-    l'arrière-plan, un clic sur un carré ouvre le sélecteur (sa bulle donne la valeur) ; la
-    double flèche au-dessus les échange (X), les deux petits carrés en dessous remettent noir sur
-    blanc (D). Le pinceau, le crayon, les formes, le texte et le pot peignent avec le premier
-    plan.
+    l'arrière-plan, un clic sur un carré ouvre le sélecteur (sa bulle donne la valeur) ; en
+    dessous, les deux petits carrés remettent noir sur blanc (D) et la double flèche les échange
+    (X). Le pinceau, le crayon, les formes, le texte et le pot peignent avec le premier
+    plan ; le dégradé va du premier plan à l'arrière-plan.
     La barre d'options règle ce que lit l'outil armé, et disparaît quand il n'a rien à régler ; [
     et ] changent la taille.
 - **Bords** : ce qui dépasse de l'image reste dans son calque (on peut le ramener) mais ne
@@ -520,9 +537,9 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   Luminosité). Le PNG enregistré les compose comme l'écran ; le `.ora` les garde.
 - **Masques** : la section **Masque** de Détails ajoute un masque à un calque de pixels, de texte
   ou de forme (tout montrer, tout masquer, ou depuis la sélection), puis le règle : activé, lié au
-  calque, peindre (le pinceau, le crayon, le pot peignent en gris, la gomme en blanc : noir cache,
-  blanc montre), afficher seul ; et ses opérations : inverser, appliquer (coupe les pixels pour de
-  bon), supprimer. Chacune est une étape d'annulation.
+  calque, peindre (le pinceau, le crayon, le pot, le dégradé peignent en gris, la gomme en blanc :
+  noir cache, blanc montre), afficher seul ; et ses opérations : inverser, appliquer (coupe les
+  pixels pour de bon), supprimer. Chacune est une étape d'annulation.
 - **Vignettes** : chaque ligne de Calques montre ses pixels, et son masque à côté quand il en a
   un ; elles se mettent à jour quand un trait est fini, pas à chaque touche du pinceau. Un clic
   sur la vignette du masque le fait peindre (elle s'encadre), un clic sur celle des pixels revient
@@ -561,25 +578,38 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
 - **⌘Z / ⇧⌘Z** annulent et rétablissent dans l'image, une étape par opération, pixels compris ;
   l'historique d'annulation la suit quand son onglet est devant. La sélection n'est pas une étape.
 - **⌘S** réécrit un `.png` ; une autre image est enregistrée en PNG du même nom à côté (la source
-  ne change pas), et l'onglet passe sur ce PNG — le journal le dit. Ce qu'un PNG ne garde pas
+  ne change pas), et l'onglet passe sur ce PNG — le journal le dit ; ce qui utilisait la source
+  dans le projet (scènes, matières, ciels) utilise alors ce PNG, et le journal compte les fichiers
+  réécrits. Ce qu'un PNG ne garde pas
   (plusieurs calques, un calque déplacé ou masqué, des repères) part aussi dans un `<nom>.ora`
   (OpenRaster) à côté du PNG, qui se rouvre avec lui tant que le PNG n'a pas été repeint ailleurs.
   Ce `.ora` suit le PNG quand on le renomme, le déplace, le copie, le jette ou le restaure, et
   disparaît quand l'image redevient un seul calque simple ; un `.ora` d'une autre image qui
-  attend déjà à l'arrivée bloque le geste plutôt que d'y laisser les calques. Une matière ou un
-  ciel qui porte le PNG suit l'enregistrement — et ne le recharge pas quand rien de ce qui se
-  voit n'a changé.
+  attend déjà à l'arrivée bloque le geste plutôt que d'y laisser les calques.
+- **Dans la scène, en direct** : ce que l'on peint s'affiche sur ce qui porte l'image — la carte
+  d'un maillage, une image d'un fichier de matière, le sol d'un terrain, un ciel — un quart de
+  seconde après chaque étape (un trait, une annulation, un calque masqué), sans enregistrer. Après
+  ⌘S, c'est le fichier qui parle ; abandonner les retouches remet le fichier à l'écran. Une image
+  écrite d'ailleurs (un agent, un import) s'affiche aussi aussitôt.
+- **Nouvelle image** : Fichier › Nouveau, le **+** du Navigateur de contenu dans le dossier des
+  images, ou le menu clic droit d'un emplacement de texture (« Nouvelle image ») ou de la source
+  d'un ciel (« Nouvelle image de ciel ») : une image vierge d'un format de départ — texture
+  1024², transparente, ciel 2:1 (4096 × 2048), écran, icône, tailles 512 à 4096, ciel 8K, et les
+  cartes neutres d'une matière (normale #8080ff, rugosité grise, masque noir). Depuis un
+  emplacement, elle y est posée et s'ouvre aussitôt dans l'éditeur.
 - Renommer ou déplacer une image ouverte garde ses retouches, son historique et sa vue. Fermer un
   onglet modifié demande d'enregistrer. L'éditeur n'a pas d'IA : ni sélection intelligente, ni
   régénération.
 - Un agent fait de même par les actions `image.*` : ouvrir, créer, lire (`image.get`), outils
-  (`image.setTool`), traits (`image.paintStroke`, `image.erase`), calques (`image.addLayer`,
+  (`image.setTool`), traits (`image.paintStroke`, `image.erase`, `image.cloneStroke` : une source
+  et des points, le premier point reçoit ce qui est à la source ; `image.blurStroke`,
+  `image.sharpenStroke` : des points et une intensité `strength`, 0 à 1), calques (`image.addLayer`,
   `removeLayer`, `duplicateLayer`, `renameLayer`, `moveLayer`, `setLayer`,
   `mergeDown`, `flatten`, `groupLayers`, `ungroupLayer`, `selectLayers` ; `layerIds` pour
   plusieurs, les calques choisis par défaut, `selectedLayerIds` dans `image.get`), sélection
-  (`image.select`, `selectAll`,
+  (`image.select`, `selectColor`, `selectAll`,
   `deselect`, `invertSelection`, `moveSelection`), couleurs (`image.setColors`, `swapColors`,
-  `resetColors`), dessin (`image.fill`, `pickColor`, `nudge`,
+  `resetColors`), dessin (`image.fill`, `gradient`, `pickColor`, `nudge`,
   `addText`, `setText`, `addShape`, `setShape`), cadre (`image.crop`, `cancelCrop`,
   `resizeCanvas`, `clearGuides`), masques (`image.addMask`, `setMask`, `invertMask`,
   `applyMask`, `deleteMask`), réglages (`image.addLayer` avec `adjustment`, `image.setAdjustment`),

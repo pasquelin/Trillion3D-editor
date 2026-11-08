@@ -10,6 +10,7 @@ import { Toolbar } from '@/components/Toolbar/Toolbar'
 import { act } from '@/core/actions/registry'
 import { cn } from '@/helpers/cn'
 import { HINT_BOTTOM, tipFor } from '@/helpers/tooltip'
+import { widestOf } from '@/helpers/widest'
 import { useSettings } from '@/stores/appearance'
 import { useEditorStore } from '@/stores/editor'
 import { snapArmed, type SnapKind } from '../snapping'
@@ -21,11 +22,6 @@ import { ViewportSnapStepMenu } from './ViewportSnapStepMenu'
 import { ViewportSnapSurfaceMenu } from './ViewportSnapSurfaceMenu'
 import { ViewportLensControl } from './ViewportLensControl'
 import { ViewportSpeedControl } from './ViewportSpeedControl'
-
-// The longest reading a control can show, so its box stops resizing under a dragged slider.
-// By characters, which is exact here: every figure is drawn `tabular-nums`.
-const widestOf = (labels: readonly string[]) =>
-  labels.reduce((longest, label) => (label.length > longest.length ? label : longest), '')
 
 const setSnap = (kind: SnapKind, on: boolean) =>
   act('viewport.setTool', { snaps: { [kind]: on } }, 'ui')

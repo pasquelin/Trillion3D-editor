@@ -75,7 +75,7 @@ export function MenuButton({
   ...button
 }: MenuButtonProps) {
   // Greyed, it stays a button with a tip: no menu opens on hover, click or the keyboard.
-  const flyout = useHoverFlyout(button.disabled ? 0 : rowCount, onShow)
+  const flyout = useHoverFlyout(button.disabled ? 0 : rowCount, { onShow })
 
   return (
     <div {...flyout.wrapProps} className="contents">

@@ -27,6 +27,7 @@ export const TEMPLATE_WORDS: Record<CreatableKind, Words> = {
   dataTable: inDocuments('dataTableTemplates', 'dataTableTemplateHints'),
   // Made from nothing, as ADS's New window makes one: no starting point to name it after.
   skybox: inDocuments('', ''),
+  texture: inDocuments('imageTemplates', 'imageTemplateHints'),
   script: inDocuments('scriptTemplates', 'scriptTemplateHints'),
 }
 

@@ -69,7 +69,7 @@ export abstract class CanvasPointerTracking extends CanvasPainting {
   private trackDrawingGesture(
     gesture: Extract<
       typeof this.gesture,
-      { kind: 'rotate' | 'crop' | 'cropHandle' | 'shape' | 'text' | 'textBox' }
+      { kind: 'rotate' | 'crop' | 'cropHandle' | 'shape' | 'gradient' | 'text' | 'textBox' }
     >,
     point: Point,
     constrained: boolean,
@@ -83,6 +83,8 @@ export abstract class CanvasPointerTracking extends CanvasPainting {
         return this.trackCropHandle(gesture, point, constrained)
       case 'shape':
         return this.trackShape(gesture, point, constrained)
+      case 'gradient':
+        return this.trackGradient(gesture, point, constrained)
       case 'text':
         return this.trackText(gesture, point)
       case 'textBox':
@@ -241,6 +243,16 @@ export abstract class CanvasPointerTracking extends CanvasPainting {
       sides: this.shapeSides,
       constrain: false,
     })
+    this.overlay.invalidate()
+  }
+
+  /** Shift holds the line to 45° steps, as it holds a drawn line. */
+  private trackGradient(
+    gesture: Extract<typeof this.gesture, { kind: 'gradient' }>,
+    point: Point,
+    constrained: boolean,
+  ): void {
+    gesture.to = constrainedTo('line', gesture.from, point, constrained)
     this.overlay.invalidate()
   }
 

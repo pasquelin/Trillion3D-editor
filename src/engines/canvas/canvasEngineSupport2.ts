@@ -12,9 +12,31 @@ import type { CanvasTool } from './canvasTool'
 import type { BrushTarget } from './canvasEngineSupport1'
 import type { CanvasSelection } from './canvasSelection'
 import type { SelectionMode } from './selectionOps'
+import type { Retouch } from './retouchFilter'
 
 /** The stencil that cuts a clipped layer out of the one below it, and what holds the pair. */
 export type ClipProxy = { baseId: string; sprite: Sprite; host: Container }
+
+/**
+ * A stroke that reads its own surface — the clone stamp's, the blur's, the sharpen's: a COPY of
+ * the surface — a texture drawn into itself is a feedback loop — how far off it reads, the point
+ * read last, which the overlay marks for the clone, and the pass the blur and the sharpen draw
+ * the copy through (null for the clone), with `cut`: the part of the copy under the dab.
+ *
+ * Then what every dab of the stroke lays, built at the press and reused, as the stamp is: a dab
+ * runs per `pointermove`. `sample` draws the copy — or its cut — under `mask`, which shows `disc`:
+ * the dab's soft disc as an alpha mask, grown when a dab outgrows it.
+ */
+export type Sampling = {
+  copy: RenderTexture
+  offset: Point
+  at: Point
+  retouch: (Retouch & { cut: Texture }) | null
+  content: Container
+  sample: Sprite
+  mask: Sprite
+  disc: RenderTexture | null
+}
 
 /** What the pointer is doing, if anything: the gestures are exclusive by construction. */
 export type Gesture =
@@ -55,7 +77,12 @@ export type Gesture =
   // `origin` is where the hand PRESSED, kept raw: the box grows away from the far end, so
   // which way it grows changes the moment a drag crosses back over its own anchor.
   | { kind: 'shape'; origin: Point; from: Point; to: Point }
-  /** Sizing a caption's box by its diagonal. A drag of nothing at all is a click, which opens one. */
+  /**
+   * The line a gradient runs along, in document units: the foreground at `from`, the background
+   * at `to`. Laid on the release, never during the drag — one pass, one undo step.
+   */
+  | { kind: 'gradient'; from: Point; to: Point }
+  /** Sizing a caption's box by its diagonal. A drag of nothing is a click, which opens one. */
   | { kind: 'text'; from: Point; to: Point }
   /** Pulling one grip of a caption's box. `box` and `origin` are what it stood at when taken. */
   | {
@@ -85,7 +112,14 @@ export const NO_GESTURE: Gesture = { kind: 'none' }
  * fill floods a region rather than stamping one, and the shapes are drawn corner to corner:
  * neither says anything about the brush's footprint.
  */
-export const RINGED_TOOLS: ReadonlySet<CanvasTool> = new Set(['brush', 'pencil', 'eraser'])
+export const RINGED_TOOLS: ReadonlySet<CanvasTool> = new Set([
+  'brush',
+  'pencil',
+  'eraser',
+  'clone',
+  'blur',
+  'sharpen',
+])
 
 /**
  * The tools that write on the armed layer's surface, and so the ones a layer can refuse. Neither
@@ -94,7 +128,16 @@ export const RINGED_TOOLS: ReadonlySet<CanvasTool> = new Set(['brush', 'pencil',
  * that answers `not-allowed` over a gesture that works is worse than no cursor at all.
  * The eyedropper reads, and the selection tools carve out a region rather than a layer.
  */
-export const WRITING_TOOLS: ReadonlySet<CanvasTool> = new Set(['brush', 'pencil', 'eraser', 'fill'])
+export const WRITING_TOOLS: ReadonlySet<CanvasTool> = new Set([
+  'brush',
+  'pencil',
+  'eraser',
+  'clone',
+  'blur',
+  'sharpen',
+  'fill',
+  'gradient',
+])
 
 /**
  * Which gestures hold a layer open in the history, so releasing one closes its entry. `textBox`

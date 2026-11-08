@@ -1,4 +1,4 @@
-import { isGroup, isRedrawn, type CanvasState, type Layer } from './canvasState'
+import { holdsPixels, isGroup, isRedrawn, type CanvasState, type Layer } from './canvasState'
 import { invert, placementOf } from './layerSpace'
 
 /**
@@ -9,11 +9,15 @@ import { invert, placementOf } from './layerSpace'
 export type PaintRefusal =
   | 'noLayer'
   | 'paintNoPixels'
+  /** The magic wand's: what has no pixels of its own has none to read either. */
+  | 'readNoPixels'
   | 'paintLocked'
   | 'noMask'
   | 'paintDrawn'
   | 'paintCrushed'
   | 'paintBusy'
+  /** The magic wand's busy: the layer's pixels are not up in its tab yet. */
+  | 'readBusy'
 
 /**
  * Whether `layer` of `state` takes paint, on its pixels or on its mask: never a group, nothing
@@ -35,4 +39,18 @@ export function paintRefusal(
   if (!mask && layer.kind === 'adjustment') return 'paintNoPixels'
   if (!mask && isRedrawn(layer)) return 'paintDrawn'
   return invert(placementOf(state, layer, mask)) ? null : 'paintCrushed'
+}
+
+/**
+ * Whether `layer` can be READ as it shows — what the magic wand samples: never a group nor an
+ * adjustment layer, which have no pixels of their own, nor a layer crushed onto a line, which
+ * shows none. A padlock stops a write, never a read; a caption or a shape reads as drawn.
+ */
+export function readRefusal(
+  state: Pick<CanvasState, 'layers' | 'width' | 'height'>,
+  layer: Layer | null,
+): PaintRefusal | null {
+  if (!layer) return 'noLayer'
+  if (!holdsPixels(layer)) return 'readNoPixels'
+  return invert(placementOf(state, layer)) ? null : 'paintCrushed'
 }

@@ -17,6 +17,7 @@ import {
   type ShapeLayer,
   type TextAlign,
   type Transform,
+  WHITE,
 } from './canvasState'
 import { type CanvasSelection } from './canvasSelection'
 import { type Affine } from './layerSpace'
@@ -59,6 +60,11 @@ export type CanvasEngineOptions = {
    */
   onPick: (color: number, background: boolean) => void
   /**
+   * A press of the clone stamp before ⌥-click gave it a source: nothing is painted, and the
+   * session says what to do first.
+   */
+  onCloneUnset: () => void
+  /**
    * Fires once a stroke is finished, with the id of the patch that can undo it — one history
    * entry per gesture, not per pixel.
    */
@@ -74,7 +80,7 @@ export type CanvasEngineOptions = {
    * Injected: the engine knows no file system, and the page serves project files under its own URL.
    */
   urlOf: (source: string) => string
-  /** A picture or a face that would not load: told, never thrown — the stack draws on without it. */
+  /** A picture or a face that would not load: told, never thrown — the stack draws without it. */
   onProblem: (subject: string, error: unknown) => void
   /** The host's size, which the zoom commands need: they centre on a panel they cannot see. */
   onHost: (size: Size) => void
@@ -182,6 +188,20 @@ export function greyOf(color: number): number {
     red * ((color >> 16) & 0xff) + green * ((color >> 8) & 0xff) + blue * (color & 0xff),
   )
   return (luma << 16) | (luma << 8) | luma
+}
+
+/** What `color` paints on `surface`: itself on the pixels, its grey on a mask (`greyOf`). */
+export const inkOn = (surface: PaintSurface, color: number): number =>
+  surface === 'mask' ? greyOf(color) : color
+
+/**
+ * What a stroke or a fill lays on `surface`: `color` as `inkOn` has it, and `null` — what takes
+ * colour away — as is on the pixels but white on a mask, which reads one channel: a hole rubbed
+ * into it would hide as black does rather than give the layer back.
+ */
+export const laidOn = (surface: PaintSurface, color: number | null): number | null => {
+  if (color !== null) return inkOn(surface, color)
+  return surface === 'mask' ? WHITE : null
 }
 
 /**

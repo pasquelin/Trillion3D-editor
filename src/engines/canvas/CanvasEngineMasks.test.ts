@@ -150,6 +150,23 @@ describe('painting a mask', () => {
     expect(canvasGpu().painted).not.toContain(0)
   })
 
+  // Clear as the eraser does: transparent would hide as black does rather than give the layer back.
+  it('fills a mask it names, by call, with the colour’s grey, and clears it to white', async () => {
+    const { engine } = await mounted(masked())
+    canvasGpu().painted = []
+    canvasGpu().fills = []
+
+    engine.fillLayer('layer-1', 0xff0000, 'mask')
+    engine.fillLayer('layer-1', null, 'mask')
+
+    expect(canvasGpu().painted).toContain(MASK)
+    expect(canvasGpu().painted).not.toContain(0)
+    expect(canvasGpu().fills).toEqual([
+      { color: greyOf(0xff0000), alpha: 1 },
+      { color: 0xffffff, alpha: 1 },
+    ])
+  })
+
   it('never takes a caption’s pixels for its mask’s', async () => {
     const caption = {
       ...textLayer('words', 'Hi', { x: 0, y: 0 }),

@@ -368,6 +368,10 @@
       "title": "New material",
       "help": "Opens the New document window on the material: its name, its starting template and its folder"
     },
+    "imageNew": {
+      "title": "New image",
+      "help": "Opens the New document window on the image: its name, its starting format (texture, sky, screen, material map) and its folder; it then opens in the image editor"
+    },
     "sceneIsolate": {
       "title": "Isolate selection",
       "help": "Leaves only the chosen objects on screen while you work on them. Nothing is changed: pressing it again gives the scene back exactly as it was, including the objects you had hidden yourself."
@@ -546,6 +550,10 @@
       "title": "Lasso",
       "help": "Arms the lasso: the selection follows the hand, freehand."
     },
+    "canvasToolSelectWand": {
+      "title": "Magic wand",
+      "help": "Arms the magic wand: a click selects, on the active layer, the colour under the pointer within the tolerance set, in one piece or everywhere. Shift adds, Option takes away, both intersect."
+    },
     "canvasToolShapeRectangle": {
       "title": "Rectangle shape",
       "help": "Arms drawing a rectangle on the active layer; Shift makes it a square."
@@ -574,9 +582,25 @@
       "title": "Text tool",
       "help": "Arms text: a click places a line that grows with its words, a drag a box they wrap in. Type straight onto the picture."
     },
+    "canvasToolClone": {
+      "title": "Clone stamp tool",
+      "help": "Arms the clone stamp: Option-click chooses where to copy from, then each stroke reproduces under the brush the active layer’s pixels taken at that offset, kept from one stroke to the next."
+    },
+    "canvasToolBlur": {
+      "title": "Blur tool",
+      "help": "Arms the blur: each stroke softens the active layer’s pixels under the brush, or its mask when the mask is painted, at the chosen strength, without leaving the selection."
+    },
+    "canvasToolSharpen": {
+      "title": "Sharpen tool",
+      "help": "Arms the sharpen: each stroke brings out the detail of the active layer under the brush, or of its mask when the mask is painted, at the chosen strength, without leaving the selection."
+    },
     "canvasToolFill": {
       "title": "Paint bucket tool",
       "help": "Arms the bucket: a click fills the layer, or the selection when there is one."
+    },
+    "canvasToolGradient": {
+      "title": "Gradient tool",
+      "help": "Arms the gradient: a drag covers the layer, or the selection, from the foreground colour where it starts to the background colour where it ends. Shift holds it to 45° steps."
     },
     "canvasToolPicker": {
       "title": "Eyedropper tool",

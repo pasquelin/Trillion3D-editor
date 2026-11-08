@@ -196,6 +196,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'gui.fields.font',
     'guiTools.types.panel',
     'guiTools.types.slider',
+    'imageTools.blur',
     'inspector.clipLoop',
     'inspector.material',
     'inspector.model',

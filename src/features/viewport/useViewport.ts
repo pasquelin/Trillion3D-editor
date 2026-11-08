@@ -18,6 +18,7 @@ import { attachViewportSounds } from '@/features/sound/viewportSounds'
 import { gizmoSnap } from './snapping'
 import { applyEngineSettings, mergedSettings } from '@/engine/engineSettings'
 import { loadEngineSchema } from '@/engine/engineSchema'
+import { onPictureLook } from '@/stores/livePictures'
 import { useProjectStore } from '@/stores/project'
 import type { Level } from '@/model/level'
 import { messageOf } from '@shared/guards'
@@ -88,6 +89,7 @@ export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
           onDuplicateDrag: (ids, gesture) =>
             editLevel(gesture, level => duplicateActors(level, ids).level),
           watchSky: onSkyChange,
+          watchFiles: onPictureLook,
         })
         setViewportStatus('ready', made)
         setViewport(made)

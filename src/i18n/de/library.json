@@ -89,7 +89,9 @@
       "actionBeats": "Actionszenen",
       "lightCues": "Lichteffekte",
       "objectMoves": "Animierte Objekte",
-      "gameplayLoops": "Spielschleifen"
+      "gameplayLoops": "Spielschleifen",
+      "sizes": "Größen",
+      "maps": "Materialkarten"
     },
     "all": "Alle",
     "notes": {

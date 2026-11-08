@@ -368,6 +368,10 @@
       "title": "Novo material",
       "help": "Abre a janela Novo documento para o material: seu nome, seu template inicial e sua pasta"
     },
+    "imageNew": {
+      "title": "Nova imagem",
+      "help": "Abre a janela Novo documento sobre a imagem: seu nome, seu formato inicial (textura, céu, tela, mapa de material) e sua pasta; em seguida ela abre no editor de imagens"
+    },
     "sceneIsolate": {
       "title": "Isolar a seleção",
       "help": "Deixa na tela apenas os objetos escolhidos enquanto você trabalha neles. Nada é alterado: pressionar de novo devolve a cena exatamente como estava, inclusive os objetos que você mesmo havia escondido."
@@ -546,6 +550,10 @@
       "title": "Laço",
       "help": "Arma o laço: a seleção segue a mão, à mão livre."
     },
+    "canvasToolSelectWand": {
+      "title": "Varinha mágica",
+      "help": "Arma a varinha mágica: um clique seleciona, na camada ativa, a cor sob o ponteiro dentro da tolerância definida, de uma só peça ou em toda parte. Shift adiciona, Option remove, os dois fazem a interseção."
+    },
     "canvasToolShapeRectangle": {
       "title": "Forma Retângulo",
       "help": "Arma o desenho de um retângulo na camada ativa; Shift faz dele um quadrado."
@@ -574,9 +582,25 @@
       "title": "Ferramenta Texto",
       "help": "Ativa o texto: um clique posiciona uma linha que cresce com as suas palavras, um arrasto posiciona uma área onde elas quebram. Digite direto sobre a imagem."
     },
+    "canvasToolClone": {
+      "title": "Ferramenta Carimbo de clonagem",
+      "help": "Arma o carimbo: Option-clique escolhe de onde copiar, depois cada traço reproduz sob o pincel os pixels da camada ativa tomados nesse deslocamento, mantido de um traço para o outro."
+    },
+    "canvasToolBlur": {
+      "title": "Ferramenta Desfoque",
+      "help": "Arma o desfoque: cada traço suaviza sob o pincel os pixels da camada ativa, ou de sua máscara quando é ela que se pinta, na intensidade escolhida, sem sair da seleção."
+    },
+    "canvasToolSharpen": {
+      "title": "Ferramenta Nitidez",
+      "help": "Arma a nitidez: cada traço realça sob o pincel os detalhes da camada ativa, ou de sua máscara quando é ela que se pinta, na intensidade escolhida, sem sair da seleção."
+    },
     "canvasToolFill": {
       "title": "Ferramenta Lata de tinta",
       "help": "Arma a lata de tinta: um clique preenche a camada, ou a seleção quando há uma."
+    },
+    "canvasToolGradient": {
+      "title": "Ferramenta Gradiente",
+      "help": "Arma o gradiente: um arraste cobre a camada, ou a seleção, da cor de primeiro plano no início à cor de plano de fundo no fim. Shift o mantém em passos de 45°."
     },
     "canvasToolPicker": {
       "title": "Ferramenta Conta-gotas",

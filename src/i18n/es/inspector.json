@@ -291,6 +291,8 @@
     "clearTextureHint": "Vacía esta casilla — la imagen se queda en el proyecto",
     "openTexture": "Abrir la imagen",
     "openTextureHint": "Doble clic para abrir esta imagen en el espacio que la edita",
+    "newPicture": "Nueva imagen",
+    "newPictureHint": "Crea una imagen en blanco para esta ranura, la coloca allí y la abre en el editor de imágenes: lo que pintes aparece en la escena al instante, incluso antes de guardar",
     "pickPicture": "Elegir una imagen",
     "pickPictureHint": "Abre el selector de imágenes del proyecto. Un doble clic abre esta donde se edita",
     "browseTexture": "Explorar las imágenes",

@@ -453,6 +453,9 @@
     "get": "af2788",
     "setTool": "b9c728",
     "paintStroke": "1deaa2",
+    "cloneStroke": "9ed3af",
+    "blurStroke": "14db18",
+    "sharpenStroke": "78a5eb",
     "erase": "c0465f",
     "undo": "026239",
     "redo": "c8959d",
@@ -472,10 +475,12 @@
     "ungroupLayer": "7a031e",
     "select": "eb3a80",
     "selectAll": "00bafa",
+    "selectColor": "53afe8",
     "deselect": "415f3c",
     "invertSelection": "4f45e9",
     "moveSelection": "a9b7e1",
     "fill": "7bca33",
+    "gradient": "8bce20",
     "pickColor": "3bb06d",
     "nudge": "9ea8a3",
     "addText": "01ec1d",
@@ -2080,6 +2085,7 @@
    "kinds": {
     "level": "b79696",
     "image": "9742ed",
+    "texture": "9742ed",
     "video": "33846d",
     "audio": "ee3430",
     "material": "e7d4ff",
@@ -2116,7 +2122,8 @@
     "foliageType": "2baad0",
     "particleSystem": "473793",
     "dataTable": "45fb49",
-    "skybox": "fc31e4"
+    "skybox": "fc31e4",
+    "texture": "08231a"
    },
    "missing": "116c0d",
    "saveRefusedGuiTooNew": "ab17cb",
@@ -5037,7 +5044,35 @@
    "templateMore": "5c25d2",
    "templateMoreHint": "cdd7f7",
    "skyHoldsMore": "0fdce9",
-   "creating": "838d51"
+   "creating": "838d51",
+   "imageTemplates": {
+    "texture": "6a448f",
+    "transparent": "f9e394",
+    "sky": "61296f",
+    "screen": "9a2951",
+    "icon": "20bc62",
+    "texture512": "b368d7",
+    "texture2048": "13a0d2",
+    "texture4096": "92ae2c",
+    "sky8192": "b4ac56",
+    "normal": "a3f295",
+    "roughness": "ca2aa7",
+    "mask": "0b4833"
+   },
+   "imageTemplateHints": {
+    "texture": "977e42",
+    "transparent": "174e43",
+    "sky": "c63520",
+    "screen": "5909f6",
+    "icon": "fec3a6",
+    "texture512": "3b6010",
+    "texture2048": "abac64",
+    "texture4096": "4e3e1f",
+    "sky8192": "38d357",
+    "normal": "6afcff",
+    "roughness": "a7b312",
+    "mask": "b7c32d"
+   }
   },
   "engineFields": {
    "sky": {
@@ -11924,7 +11959,6 @@
    }
   },
   "image": {
-   "newName": "9742ed",
    "loading": "257edb",
    "unreadable": "727395",
    "savedBeside": "0e3760",
@@ -11944,7 +11978,11 @@
    "exportWebpHint": "7aa34d",
    "exportPsd": "65b308",
    "exportPsdHint": "948ee4",
-   "exported": "6e8016"
+   "exported": "6e8016",
+   "repointed_one": "64d5e1",
+   "repointed_many": "64d5e1",
+   "repointed_other": "64d5e1",
+   "repointFailed": "5d8b24"
   },
   "imageTools": {
    "tools": "f007c6",
@@ -11963,6 +12001,17 @@
    "pencilHint": "ca771f",
    "eraser": "448e21",
    "eraserHint": "9aa820",
+   "clone": "5958b2",
+   "cloneHint": "7f2aab",
+   "cloneUnset": "555495",
+   "retouch": "88b39c",
+   "retouchHint": "c8fa68",
+   "blur": "d13c9e",
+   "blurHint": "0090c9",
+   "sharpen": "c7fb36",
+   "sharpenHint": "2ad371",
+   "strength": "a600b2",
+   "strengthHint": "082c57",
    "size": "fbad09",
    "hardness": "383052",
    "opacity": "1c4670",
@@ -11992,6 +12041,17 @@
    "selectEllipseHint": "61cf07",
    "selectLasso": "05a4a7",
    "selectLassoHint": "bb3ca5",
+   "selectWand": "2796f7",
+   "selectWandHint": "c2cbc4",
+   "wandSettings": "a775e5",
+   "wandSettingsHint": "be03f9",
+   "tolerance": "99b097",
+   "toleranceHint": "78bfd8",
+   "toleranceValue": "789fae",
+   "contiguous": "519e97",
+   "contiguousHint": "88eef1",
+   "contiguousValue": "2f5287",
+   "everywhereValue": "ec1780",
    "shape": "5377b6",
    "shapeHint": "4e900c",
    "shapeRectangle": "4776d7",
@@ -12012,18 +12072,22 @@
    "textHint": "dd3297",
    "fill": "99f824",
    "fillHint": "2d0e0d",
+   "fillGroup": "8f1acb",
+   "fillGroupHint": "320b58",
+   "gradient": "a8fbde",
+   "gradientHint": "726264",
    "picker": "1a72fa",
    "pickerHint": "0dc652",
    "textName": "a03e32",
    "textEditing": "515df9",
    "selectionReplace": "4520ff",
-   "selectionReplaceHint": "1afcc3",
+   "selectionReplaceHint": "1bd7d7",
    "selectionAdd": "d761ed",
-   "selectionAddHint": "bf6ac4",
+   "selectionAddHint": "4a2055",
    "selectionSubtract": "b2a87f",
-   "selectionSubtractHint": "18ac50",
+   "selectionSubtractHint": "00c504",
    "selectionIntersect": "373450",
-   "selectionIntersectHint": "3f32db",
+   "selectionIntersectHint": "cfc52e",
    "sides": "c040ee",
    "sidesHint": "2cf222",
    "sidesValue": "ac1dff",
@@ -12063,8 +12127,10 @@
    "paintLocked": "747193",
    "paintDrawn": "dddd25",
    "paintNoPixels": "6d6dff",
+   "readNoPixels": "10ae5b",
    "paintCrushed": "b102ac",
    "paintBusy": "98f38c",
+   "readBusy": "b73eb7",
    "noMask": "633c38",
    "flatAlready": "3d1060",
    "ungroupNone": "e8009b",
@@ -12643,6 +12709,8 @@
    "clearTextureHint": "17817b",
    "openTexture": "4bb020",
    "openTextureHint": "456c2a",
+   "newPicture": "08231a",
+   "newPictureHint": "d6030b",
    "pickPicture": "4d6240",
    "pickPictureHint": "8d4c4b",
    "browseTexture": "a765fb",
@@ -13263,7 +13331,9 @@
     "actionBeats": "921e9b",
     "lightCues": "1d9a9b",
     "objectMoves": "ecc8cd",
-    "gameplayLoops": "ca5c49"
+    "gameplayLoops": "ca5c49",
+    "sizes": "2a69f7",
+    "maps": "b15664"
    },
    "all": "1431d1",
    "notes": {
@@ -15795,6 +15865,10 @@
     "title": "e5f53c",
     "help": "ed3bfb"
    },
+   "imageNew": {
+    "title": "08231a",
+    "help": "7ca5c9"
+   },
    "sceneIsolate": {
     "title": "111d6b",
     "help": "58e6a8"
@@ -15973,6 +16047,10 @@
     "title": "05a4a7",
     "help": "5297e1"
    },
+   "canvasToolSelectWand": {
+    "title": "2796f7",
+    "help": "e48c56"
+   },
    "canvasToolShapeRectangle": {
     "title": "5d2c45",
     "help": "0f77c2"
@@ -16001,9 +16079,25 @@
     "title": "cb04a9",
     "help": "56c04f"
    },
+   "canvasToolClone": {
+    "title": "160c75",
+    "help": "36fc0b"
+   },
+   "canvasToolBlur": {
+    "title": "6dbaa9",
+    "help": "2d57c5"
+   },
+   "canvasToolSharpen": {
+    "title": "93477d",
+    "help": "46b816"
+   },
    "canvasToolFill": {
     "title": "8e3864",
     "help": "70dc6e"
+   },
+   "canvasToolGradient": {
+    "title": "6cfdd2",
+    "help": "29aaeb"
    },
    "canvasToolPicker": {
     "title": "895b0f",
@@ -16174,6 +16268,8 @@
    "clearSource": "87ffe2",
    "openSource": "c34fa2",
    "openSourceHint": "44064c",
+   "newSource": "693930",
+   "newSourceHint": "beeddc",
    "generate": "c24aa6",
    "generateHint": "f5c650",
    "sourceGone": "b09f95",

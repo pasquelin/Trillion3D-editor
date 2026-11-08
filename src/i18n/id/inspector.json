@@ -291,6 +291,8 @@
     "clearTextureHint": "Mengosongkan slot ini — gambar tetap ada di proyek",
     "openTexture": "Buka gambar",
     "openTextureHint": "Klik ganda untuk membuka gambar ini di ruang yang menyuntingnya",
+    "newPicture": "Gambar baru",
+    "newPictureHint": "Membuat gambar kosong untuk slot ini, menaruhnya di sana, dan membukanya di editor gambar: apa yang Anda lukis langsung tampil di adegan, sebelum Anda menyimpan",
     "pickPicture": "Pilih sebuah gambar",
     "pickPictureHint": "Membuka pemilih gambar milik proyek. Klik ganda membuka gambar ini di tempat penyuntingannya",
     "browseTexture": "Jelajahi gambar",
