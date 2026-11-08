@@ -3,20 +3,17 @@ import { emptyHistory, redo, run, undo, type Command } from '@/core/history'
 import {
   addGuide,
   clearGuides,
-  cropToRect,
-  duplicateLayer,
   groupLayers,
-  mergeDown,
   moveGuide,
   moveBlock,
   removeGuide,
   removeLayer,
   renameLayer,
-  resizeImage,
   translateLayer,
   paintPixels,
   ungroupLayer,
 } from './commands'
+import { cropToRect, duplicateLayer, mergeDown, resizeImage } from './commandsStructure'
 import {
   allLayers,
   DEFAULT_CANVAS,

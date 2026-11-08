@@ -461,6 +461,7 @@
       "renameLayer": "Eine Ebene des Bilds umbenennen",
       "moveLayer": "Eine Ebene im Stapel verschieben",
       "setLayer": "Eine Ebene des Bilds einstellen",
+      "foldLayer": "Ebenengruppe einklappen oder aufklappen",
       "selectLayers": "Ausgewählte Ebenen wählen",
       "mergeDown": "Eine Ebene nach unten zusammenführen",
       "flatten": "Das Bild auf eine Ebene reduzieren",

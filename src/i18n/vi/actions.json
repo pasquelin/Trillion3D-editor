@@ -461,6 +461,7 @@
       "renameLayer": "Đổi tên một layer của hình ảnh",
       "moveLayer": "Di chuyển một layer trong ngăn xếp",
       "setLayer": "Chỉnh một layer của hình ảnh",
+      "foldLayer": "Thu gọn hoặc mở một nhóm layer",
       "selectLayers": "Chọn các layer đã chọn",
       "mergeDown": "Gộp một layer xuống dưới",
       "flatten": "Làm phẳng hình ảnh",

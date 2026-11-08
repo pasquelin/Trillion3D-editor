@@ -461,6 +461,7 @@
       "renameLayer": "重命名图像的一个图层",
       "moveLayer": "在堆叠中移动图层",
       "setLayer": "设置图像的一个图层",
+      "foldLayer": "折叠或展开图层组",
       "selectLayers": "选择所选图层",
       "mergeDown": "向下合并图层",
       "flatten": "拼合图像",

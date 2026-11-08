@@ -30,8 +30,10 @@ export abstract class CanvasLayerTree extends CanvasReconciliation {
     this.departed.set(key, surface)
     this.kept += bytesOf(surface.texture)
 
+    // Never the one just kept: a layer past the budget alone — an 8192² one — would be dropped
+    // as it is held, and its undo would give it back empty.
     for (const [oldest, held] of this.departed) {
-      if (this.kept <= DEPARTED_BUDGET) break
+      if (this.kept <= DEPARTED_BUDGET || oldest === key) break
       this.kept -= bytesOf(held.texture)
       this.drop(held)
       this.departed.delete(oldest)

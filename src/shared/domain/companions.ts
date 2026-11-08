@@ -16,3 +16,12 @@ export function companionChanges(from: string, to: string): PathChange[] {
     return companion && landing && companion !== landing ? [{ from: companion, to: landing }] : []
   })
 }
+
+/**
+ * `paths` without the companions of another of them: those go with it already, and taken again
+ * on their own — a duplicate of both — they would land a second time, beside nothing.
+ */
+export function withoutCompanions(paths: readonly string[]): string[] {
+  const going = new Set(paths.flatMap(path => COMPANIONS.map(named => named(path))))
+  return paths.filter(path => !going.has(path))
+}

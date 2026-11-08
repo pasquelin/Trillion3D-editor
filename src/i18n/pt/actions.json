@@ -461,6 +461,7 @@
       "renameLayer": "Renomear uma camada da imagem",
       "moveLayer": "Mover uma camada na pilha",
       "setLayer": "Ajustar uma camada da imagem",
+      "foldLayer": "Recolher ou abrir um grupo de camadas",
       "selectLayers": "Escolher as camadas selecionadas",
       "mergeDown": "Mesclar uma camada para baixo",
       "flatten": "Achatar a imagem",

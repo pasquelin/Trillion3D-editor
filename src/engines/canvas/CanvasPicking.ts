@@ -126,7 +126,8 @@ export abstract class CanvasPicking extends CanvasSelectionDrawing {
     // A sprite's frame is read in its TEXTURE's space, not the document's — the same conversion
     // every other pixel gesture makes. Read straight from the document, the eyedropper answered
     // for a texel the cursor was nowhere near as soon as the layer had been moved or scaled.
-    const toSurface = invert(this.surfaceMatrix(layer, false, surface))
+    // The mask's own placement when the mask is what is armed: unlinked, it sits elsewhere.
+    const toSurface = invert(this.surfaceMatrix(layer, this.painting === 'mask', surface))
     if (!toSurface) return null
 
     const local = applyTo(toSurface, point)

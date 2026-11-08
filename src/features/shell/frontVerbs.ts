@@ -68,7 +68,7 @@ export function verbOfCommand(command: CommandId): FrontVerb | null {
 }
 
 /** The surfaces the page-wide listener answers for: the Content Browser hears its own. */
-export const PAGE_SCOPES: readonly CommandScope[] = ['global', 'scene']
+const PAGE_SCOPES: readonly CommandScope[] = ['global', 'scene']
 
 /**
  * Whether the page-wide listener brings a command to the tab's verb, through the menu row it is

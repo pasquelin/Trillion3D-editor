@@ -461,6 +461,7 @@
       "renameLayer": "Renombrar una capa de la imagen",
       "moveLayer": "Mover una capa en la pila",
       "setLayer": "Ajustar una capa de la imagen",
+      "foldLayer": "Plegar o desplegar un grupo de capas",
       "selectLayers": "Elegir las capas seleccionadas",
       "mergeDown": "Fusionar una capa hacia abajo",
       "flatten": "Aplanar la imagen",

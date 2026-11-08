@@ -213,6 +213,15 @@ describe('the brush ring', () => {
     expect(opsOf(calls, 'lineDashOffset')).toHaveLength(0)
   })
 
+  // At one width, the dark stroke covered the light one whole: the ring vanished over dark pixels.
+  it('strokes the light ring wider than the dark one laid over it', () => {
+    const { context, calls } = recorder()
+    drawOverlay(context, scene({ pointer: AT, tools: { ...NO_TOOL, brushMark: { radius: 12 } } }))
+
+    const widths = opsOf(calls, 'lineWidth').map(args => args[0])
+    expect(widths.slice(-2)).toEqual([3, 1])
+  })
+
   it('rings above the grips, never under them', () => {
     const { context, calls } = recorder()
     const both = toolScene({ handles: cornersOfRect(RECT), brushMark: { radius: 12 } })

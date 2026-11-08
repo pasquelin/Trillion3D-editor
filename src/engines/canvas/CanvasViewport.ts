@@ -66,11 +66,14 @@ export abstract class CanvasViewport extends CanvasLayerTree {
 
     // The scheme carries no extension, so nothing in the URL tells Pixi what to make of it.
     const texture = await Assets.load({ src: url, parser: 'texture' })
+    // Leased only by a mounting still up: one disposed during the load released its leases
+    // already, and a lease taken now would keep the window's cache holding it for good.
+    if (mounting !== this.mounting) return null
     if (!this.loaded.has(url)) {
       this.loaded.add(url)
       lease(url)
     }
-    if (mounting !== this.mounting || this.surfaces.get(layerId) !== surface) return null
+    if (this.surfaces.get(layerId) !== surface) return null
     const renderer = this.app?.renderer
     if (!renderer || !this.state) return null
     return this.drawLoadedTexture(layerId, texture, clear, renderer, surface)

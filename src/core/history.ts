@@ -51,11 +51,12 @@ export function markOf<S>(history: History<S>): Command<S> | null {
   return history.past.at(-1) ?? history.dropped
 }
 
-export function canUndo<S>(history: History<S>): boolean {
+/** Typed on the stacks alone: every document family's history answers it, whatever it holds. */
+export function canUndo(history: { past: readonly unknown[] }): boolean {
   return history.past.length > 0
 }
 
-export function canRedo<S>(history: History<S>): boolean {
+export function canRedo(history: { future: readonly unknown[] }): boolean {
   return history.future.length > 0
 }
 

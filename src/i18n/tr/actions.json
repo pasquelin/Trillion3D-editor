@@ -461,6 +461,7 @@
       "renameLayer": "Görüntünün bir katmanını yeniden adlandır",
       "moveLayer": "Yığındaki bir katmanı taşı",
       "setLayer": "Görüntünün bir katmanını ayarla",
+      "foldLayer": "Bir katman grubunu daralt veya aç",
       "selectLayers": "Seçili katmanları seç",
       "mergeDown": "Bir katmanı aşağı birleştir",
       "flatten": "Görüntüyü düzleştir",

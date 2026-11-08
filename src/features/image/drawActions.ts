@@ -338,7 +338,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'image.addShape',
     title: 'actions.image.addShape',
-    description: `Adds a shape layer to a picture, above the active layer — ${SHAPE_KINDS.join(', ')} — drawn from one point to another in picture pixels (the box of a closed shape, the two ends of a line or an arrow), with sides for a polygon or a star. Its paint: fill (a colour or null) and stroke ({ color, width } or null); default, a closed shape filled and a line stroked with the brush’s colour. It stays editable (image.setShape). One undo step. Returns its id.`,
+    description: `Adds a shape layer to a picture, above the active layer — ${SHAPE_KINDS.join(', ')} — drawn from one point to another in picture pixels (two opposite corners of a rectangle's or an ellipse's box, the two ends of a line or an arrow, the centre then one point of a polygon or a star), with sides for a polygon or a star. Its paint: fill (a colour or null) and stroke ({ color, width } or null); default, a closed shape filled and a line stroked with the brush’s colour. It stays editable (image.setShape). One undo step. Returns its id.`,
     input: withPath({
       shape: z.enum(SHAPE_KINDS),
       from: POINT,

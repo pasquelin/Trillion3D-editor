@@ -461,6 +461,7 @@
       "renameLayer": "Rinomina un livello dell’immagine",
       "moveLayer": "Sposta un livello nella pila",
       "setLayer": "Imposta un livello dell’immagine",
+      "foldLayer": "Chiudi o apri un gruppo di livelli",
       "selectLayers": "Scegli i livelli selezionati",
       "mergeDown": "Unisci un livello a quello sotto",
       "flatten": "Appiattisci l’immagine",

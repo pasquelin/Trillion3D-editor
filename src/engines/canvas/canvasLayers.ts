@@ -1,7 +1,7 @@
 import type { BlendMode } from '@shared/domain/canvasBlend'
 import type { FontRef } from '@shared/domain/font'
 import type { Point, Size } from '../core/geometry'
-import type { AdjustmentKind, AdjustmentParams, DialKind } from './adjustmentParams'
+import type { AdjustmentKind, AdjustmentParams } from './adjustmentParams'
 
 /**
  * An image document, as plain data. It holds no Pixi object on purpose: an engine is rebuilt
@@ -87,7 +87,7 @@ export type GroupLayer = LayerBase & {
 }
 
 /** Declared beside the settings each kind reads; here too, the address callers know. */
-export type { AdjustmentKind, DialKind }
+export type { AdjustmentKind }
 
 export type AdjustmentLayer = LayerBase & {
   kind: 'adjustment'

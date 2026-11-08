@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import type { Command } from '@/core/history'
 import {
   addLayer,
-  duplicateLayer,
   flipImage,
   groupLayers,
   moveGuide,
@@ -17,6 +16,7 @@ import {
   translateLayer,
   ungroupLayer,
 } from './commands'
+import { duplicateLayer } from './commandsStructure'
 import { neutralParams } from './adjustmentParams'
 import { layerFixture } from './canvas-fixtures'
 import {

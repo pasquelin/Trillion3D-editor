@@ -75,6 +75,25 @@ afterEach(() => {
 })
 
 describe('the layers of a picture', () => {
+  it('folds a group and opens it again, says so, and pushes no step', async () => {
+    await act('image.addLayer', { name: 'Ink' })
+    const { layerId } = (await act('image.groupLayers')) as { layerId: string }
+    const before = steps()
+    const folded = async () =>
+      ((await act('image.get')) as { layers: { id: string; collapsed?: boolean }[] }).layers.find(
+        layer => layer.id === layerId,
+      )?.collapsed
+
+    await act('image.foldLayer', { layerId, collapsed: true })
+    expect(await folded()).toBe(true)
+    await act('image.foldLayer', { layerId, collapsed: false })
+    expect(await folded()).toBe(false)
+    expect(steps()).toBe(before)
+    await expect(act('image.foldLayer', { layerId: 'layer-1', collapsed: true })).rejects.toThrow(
+      'only a group folds',
+    )
+  })
+
   it('adds a layer above the active one, arms it, as one undo step', async () => {
     const { layerId } = (await act('image.addLayer', { name: 'Ink' })) as { layerId: string }
 
