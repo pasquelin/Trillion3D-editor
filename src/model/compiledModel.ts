@@ -25,6 +25,14 @@ export const NATIVE_FOLDER = 'native'
  */
 export const MODEL_SETTINGS_FILE = '.compile.json'
 const MANIFEST = 'manifest.json'
+const KEPT_ORIGINAL = /(^|\/)\.original\.[^/]+$/
+
+/** The copy a model keeps of its source before a first edit rewrites it: no source of its own. */
+export const isKeptOriginal = (path: string): boolean => KEPT_ORIGINAL.test(path)
+
+export const keptOriginalIn = (folder: string, extension: string): string =>
+  joinPath(folder, `.original${extension}`)
+
 /** The cache the compiler writes and the template's Hero ships: read before any other. */
 const FULL = 'full'
 

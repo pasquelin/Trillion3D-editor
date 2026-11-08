@@ -17,8 +17,8 @@ vi.mock('@/features/shell/dialogStore', async importOriginal => ({
 
 registerActions([
   defineAction({
-    name: 'character.saveProfile',
-    title: 'actions.character.saveProfile',
+    name: 'character.save',
+    title: 'actions.character.save',
     description: 'Stands for the filing of the skeleton corrections.',
     input: z.object({ model: z.string() }),
     risk: 'files',
@@ -51,7 +51,7 @@ describe('the unsaved documents', () => {
   it('file a character’s corrections as the agent that said saveFirst', async () => {
     const sources: ActionSource[] = []
     const stop = onAction(event => {
-      if (event.name === 'character.saveProfile') sources.push(event.source)
+      if (event.name === 'character.save') sources.push(event.source)
     })
     correctHero()
 

@@ -13,7 +13,10 @@
       "corrected": "Corrige primero una asociación, una pose de referencia o una cadena de arriba.",
       "otherProfile": "Guarda primero el perfil de otro esqueleto.",
       "nothingToPlay": "Este modelo no tiene esqueleto ni animación: no tiene nada que reproducir.",
-      "modelShown": "Espera a que el modelo se muestre en la vista."
+      "modelShown": "Espera a que el modelo se muestre en la vista.",
+      "materialSource": "Este material no tiene sitio propio en el archivo fuente glTF de este modelo, o ese archivo ha cambiado desde la última compilación: un cambio no podría guardarse.",
+      "maskFirst": "Elige primero la transparencia «Recorte».",
+      "blendFirst": "Elige primero la transparencia «Mezcla»."
     },
     "notifies": {
       "title": "Notificaciones",
@@ -275,12 +278,25 @@
       "bones_one": "{{count}} hueso",
       "bones_many": "{{count, number}} huesos",
       "bones_other": "{{count}} huesos",
-      "noMap": "Sin imagen"
+      "restoreOriginal": "Volver al original",
+      "restoreOriginalHint": "Restablece el archivo fuente tal como estaba antes de tus cambios guardados y luego recompila el modelo.",
+      "restoreTitle": "¿Volver al original?",
+      "restoreConfirm": "El archivo fuente vuelve a ser como era antes de tu primer cambio guardado, y el modelo se recompila. Todo lo que hayas guardado desde entonces se perderá.",
+      "restoreDo": "Volver al original",
+      "staleSource": "El archivo de origen ha cambiado desde la última compilación: recompile para volver a ver sus mapas e imágenes."
     },
     "window": {
       "open": "Animación",
       "title": "Animación de {{name}}",
       "openHint": "Abre la ventana donde elegir un movimiento, reproducirlo en el personaje y adaptarlo a su esqueleto."
+    },
+    "material": {
+      "alphaModes": {
+        "opaque": "Opaco",
+        "mask": "Recorte",
+        "blend": "Mezcla"
+      },
+      "blendAfterSave": "El cambio a Mezcla o fuera de Mezcla se mostrará tras guardar (⌘S), lo que recompila el modelo."
     }
   }
 }

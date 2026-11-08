@@ -146,7 +146,9 @@
       "motorPositionTurn": "Position (°)",
       "motorPositionLength": "Position (m)",
       "motorForceTurn": "Force (N·m)",
-      "motorForceLength": "Force (N)"
+      "motorForceLength": "Force (N)",
+      "alphaMode": "Transparence",
+      "alphaCutoff": "Seuil de découpe"
     },
     "fieldHints": {
       "name": "Le nom de l’acteur dans l’Organiseur ; un script le retrouve avec game.find",
@@ -253,7 +255,9 @@
       "motorPositionTurn": "L’angle que le moteur cherche à atteindre, en degrés",
       "motorPositionLength": "La position que le moteur cherche à atteindre, en mètres le long de l’axe",
       "motorForceTurn": "Le couple le plus grand que le moteur donne, en N·m : trop faible, il cale sous la charge. 0 sans borne",
-      "motorForceLength": "La force la plus grande que le moteur donne, en newtons : trop faible, il cale sous la charge. 0 sans borne"
+      "motorForceLength": "La force la plus grande que le moteur donne, en newtons : trop faible, il cale sous la charge. 0 sans borne",
+      "alphaMode": "Comment la surface lit son alpha : opaque l’ignore, découpe supprime les pixels sous un seuil, mélange laisse voir à travers.",
+      "alphaCutoff": "L’alpha sous lequel un pixel disparaît, de 0 à 1."
     },
     "physicsTypes": {
       "none": "Aucune",

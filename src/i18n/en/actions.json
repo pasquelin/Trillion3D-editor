@@ -541,7 +541,10 @@
       "undo": "Undo a character correction",
       "redo": "Redo a character correction",
       "modelInfo": "Read what a model is made of",
-      "openAnimation": "Open the Animation window"
+      "openAnimation": "Open the Animation window",
+      "save": "Save the model",
+      "setMaterial": "Change a material of the model",
+      "restoreSource": "Go back to the model’s original source"
     },
     "details": {
       "search": "Search the Details",

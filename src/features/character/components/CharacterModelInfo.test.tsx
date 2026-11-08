@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { SceneMaterial } from 'trillion3d'
 import '@/testing/setup-fixtures'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/i18n/i18n'
@@ -8,24 +9,36 @@ import { CharacterModelInfo } from './CharacterModelInfo'
 
 const { modelInfoOf } = vi.hoisted(() => ({ modelInfoOf: vi.fn() }))
 
-vi.mock('../characterDocs', () => ({ modelInfoOf }))
+vi.mock('../characterDocs', () => ({ modelInfoOf, useCharacterView: () => ({ world: 1 }) }))
 
 const PATH = 'Models/Crate/native/full/manifest.json'
+const LOOK: Omit<SceneMaterial, 'id' | 'name' | 'metalness' | 'roughness'> = {
+  baseColor: [1, 1, 1],
+  opacity: 1,
+  emissive: [0, 0, 0],
+  alphaMode: 'opaque',
+  alphaCutoff: 0.5,
+  tiling: [1, 1],
+  side: 'front',
+}
 const INFO: ModelInfo = {
   bones: 0,
   triangles: 1234,
   vertices: 8,
   draws: 2,
   imageBytes: 2731,
+  stale: false,
   materials: [
     {
+      ...LOOK,
       id: '0',
       name: 'Wood',
       metalness: 0,
       roughness: 0.8,
       maps: [{ slot: 'baseColor', image: 3 }],
+      inSource: true,
     },
-    { id: '1', name: 'Steel', metalness: 1, roughness: 0.3, maps: [] },
+    { ...LOOK, id: '1', name: 'Steel', metalness: 1, roughness: 0.3, maps: [], inSource: false },
   ],
   images: [
     {
@@ -64,11 +77,11 @@ describe('what a model is made of, in its Details', () => {
     expect(modelInfoOf).toHaveBeenCalledWith(PATH)
   })
 
-  it('shows the same picture on the material that wears it and in the textures', async () => {
+  it('shows a picture of each texture', async () => {
     modelInfoOf.mockResolvedValue(INFO)
     const { container } = render(<CharacterModelInfo path={PATH} />)
 
-    await waitFor(() => expect(container.querySelectorAll('img')).toHaveLength(2))
+    await waitFor(() => expect(container.querySelectorAll('img')).toHaveLength(1))
     expect(URL.createObjectURL).toHaveBeenCalled()
   })
 

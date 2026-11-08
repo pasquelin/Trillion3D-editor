@@ -1,6 +1,7 @@
 import { withoutKey } from '@shared/collections'
 import { STUDIO_METADATA_KEY } from '@shared/domain/studioMetadata'
 import { isRecord } from '@shared/guards'
+import { glb, parseContainer, sameContainer } from '../gltfContainer'
 import { decompose, IDENTITY_TURN, ONE, ZERO, type Quat, type Vec } from './quat'
 import type {
   Motion,
@@ -63,10 +64,6 @@ type Gltf = {
   scene?: number
 }
 
-const GLB_MAGIC = 0x46546c67
-const JSON_CHUNK = 0x4e4f534a
-const BIN_CHUNK = 0x004e4942
-
 const WIDTH: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }
 
 /** glTF's component types: bytes, and how a normalized integer maps to [-1, 1] or [0, 1]. */
@@ -89,42 +86,8 @@ class MotionFileError extends Error {}
 
 type Parsed = { json: Gltf; bin: Uint8Array | null }
 
-const isGlb = (bytes: Uint8Array) =>
-  bytes.byteLength >= 12 &&
-  new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, true) === GLB_MAGIC
-
-/** A `.glb` or a self-contained `.gltf` opened: its JSON, and the binary its buffer views read. */
-export function parseContainer(bytes: Uint8Array, bufferMayBeElsewhere = false): Parsed {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  if (isGlb(bytes)) {
-    const length = Math.min(view.getUint32(8, true), bytes.byteLength)
-    let at = 12
-    let json: Gltf | null = null
-    let bin: Uint8Array | null = null
-    while (at + 8 <= length) {
-      const size = view.getUint32(at, true)
-      const kind = view.getUint32(at + 4, true)
-      const chunk = bytes.subarray(at + 8, at + 8 + size)
-      if (kind === JSON_CHUNK) json = JSON.parse(new TextDecoder().decode(chunk))
-      else if (kind === BIN_CHUNK) bin = chunk
-      at += 8 + size
-    }
-    if (!json) throw new MotionFileError('the file has no glTF JSON chunk')
-    return { json, bin }
-  }
-  // A `.gltf`: its one buffer may ride along as a data URI.
-  const json: Gltf = JSON.parse(new TextDecoder().decode(bytes))
-  const uri = json.buffers?.[0]?.uri
-  if (!uri) return { json, bin: null }
-  const match = /^data:[^;]*;base64,(.*)$/.exec(uri)
-  if (!match?.[1] && bufferMayBeElsewhere) return { json, bin: null }
-  if (!match?.[1])
-    throw new MotionFileError(
-      'the glTF reads its buffer from another file: save it as a single .glb',
-    )
-  const raw = atob(match[1])
-  return { json, bin: Uint8Array.from(raw, char => char.charCodeAt(0)) }
-}
+/** A motion file opened, its JSON read as a motion's. */
+const parsedMotion = (bytes: Uint8Array): Parsed => parseContainer<Gltf>(bytes)
 
 function readAccessor(
   { json, bin }: Parsed,
@@ -246,7 +209,7 @@ export function withNotifies(
   clipIndex: number,
   notifies: readonly MotionNotify[],
 ): Uint8Array {
-  const parsed = parseContainer(bytes)
+  const parsed = parsedMotion(bytes)
   const animations = parsed.json.animations ?? []
   const animation = animations[clipIndex]
   if (!animation) throw new MotionFileError(`the file holds no clip ${clipIndex + 1}`)
@@ -259,14 +222,12 @@ export function withNotifies(
       at === clipIndex ? { ...rest, ...(extras ? { extras } : {}) } : one,
     ),
   }
-  if (!isGlb(bytes)) return new TextEncoder().encode(JSON.stringify(json, null, 2))
-  const bin = parsed.bin ?? new Uint8Array(0)
-  return glb(json, [bin], bin.byteLength)
+  return sameContainer(bytes, json, parsed.bin)
 }
 
 /** A `.glb` or a `.gltf` (its buffer inside) read as a motion; refuses one with no animation. */
 export function readMotion(bytes: Uint8Array): Motion {
-  const parsed = parseContainer(bytes)
+  const parsed = parsedMotion(bytes)
   const bones = bonesOf(parsed.json)
   const clips = clipsOf(parsed, bones)
   if (clips.every(clip => clip.tracks.length === 0))
@@ -343,31 +304,3 @@ export function writeMotion(motion: Motion): Uint8Array {
   }
   return glb(json, chunks, length)
 }
-
-function glb(json: unknown, chunks: readonly Uint8Array[], binLength: number): Uint8Array {
-  const text = new TextEncoder().encode(JSON.stringify(json))
-  const textPadded = pad4(text.byteLength)
-  const binPadded = pad4(binLength)
-  const total = 12 + 8 + textPadded + 8 + binPadded
-  const out = new Uint8Array(total)
-  const view = new DataView(out.buffer)
-  view.setUint32(0, GLB_MAGIC, true)
-  view.setUint32(4, 2, true)
-  view.setUint32(8, total, true)
-  view.setUint32(12, textPadded, true)
-  view.setUint32(16, JSON_CHUNK, true)
-  out.set(text, 20)
-  // JSON pads with spaces, the binary chunk with zeros.
-  out.fill(0x20, 20 + text.byteLength, 20 + textPadded)
-  const binAt = 20 + textPadded
-  view.setUint32(binAt, binPadded, true)
-  view.setUint32(binAt + 4, BIN_CHUNK, true)
-  let at = binAt + 8
-  for (const chunk of chunks) {
-    out.set(chunk, at)
-    at += chunk.byteLength
-  }
-  return out
-}
-
-const pad4 = (length: number) => length + ((4 - (length % 4)) % 4)

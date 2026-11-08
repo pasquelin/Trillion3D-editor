@@ -5,7 +5,7 @@ import { isUnder } from '@shared/domain/folder'
 import { DEFAULT_ROLE_PATHS, type FolderRole } from '@shared/domain/folderRole'
 import { INPUT_MAP_EXTENSION } from '@/runtime/inputMap'
 import { basename, extname, joinPath, normalizePath, type FileSystem } from '@/vfs/types'
-import { isCompiledManifest } from './compiledModel'
+import { isCompiledManifest, isKeptOriginal } from './compiledModel'
 import { DATA_TABLE_EXTENSION } from './dataTable'
 import { FOLIAGE_TYPE_EXTENSION } from './foliageAsset'
 import { MATERIAL_EXTENSION } from './materialAsset'
@@ -262,9 +262,14 @@ export function assetKindOf(path: string): AssetKind {
   return 'other'
 }
 
-/** A file the model compiler reads: a model's source, never what it made of one, never a sky. */
+/**
+ * A file the model compiler reads: a model's source, never what it made of one, never a sky, never
+ * the copy a model keeps of its source.
+ */
 export const isModelSource = (path: string): boolean =>
-  MODEL_EXTENSIONS.includes(extname(path)) && assetKindOf(path) !== 'skybox'
+  MODEL_EXTENSIONS.includes(extname(path)) &&
+  assetKindOf(path) !== 'skybox' &&
+  !isKeptOriginal(path)
 
 /**
  * A file a sound can be read from when something names it. A `.webm` reads as a film, as ADS reads

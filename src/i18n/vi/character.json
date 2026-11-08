@@ -13,7 +13,10 @@
       "corrected": "Trước tiên hãy sửa một ánh xạ, một tư thế tham chiếu hoặc một chuỗi xương ở trên.",
       "otherProfile": "Trước tiên hãy lưu hồ sơ của một bộ xương khác.",
       "nothingToPlay": "Mô hình này không có bộ xương và cũng không có hoạt ảnh: không có gì để chạy.",
-      "modelShown": "Chờ mô hình hiển thị trong khung nhìn."
+      "modelShown": "Chờ mô hình hiển thị trong khung nhìn.",
+      "materialSource": "Vật liệu này không có chỗ riêng trong tệp nguồn glTF của mô hình này, hoặc tệp đó đã thay đổi kể từ lần biên dịch gần nhất: một thay đổi sẽ không thể được lưu.",
+      "maskFirst": "Trước tiên hãy chọn độ trong suốt “Cắt”.",
+      "blendFirst": "Trước tiên hãy chọn độ trong suốt “Hòa trộn”."
     },
     "notifies": {
       "title": "Sự kiện",
@@ -275,12 +278,25 @@
       "bones_one": "{{count}} xương",
       "bones_many": "{{count, number}} xương",
       "bones_other": "{{count}} xương",
-      "noMap": "Không có ảnh"
+      "restoreOriginal": "Quay lại bản gốc",
+      "restoreOriginalHint": "Đưa tệp nguồn về như trước các thay đổi đã lưu của bạn, rồi biên dịch lại mô hình.",
+      "restoreTitle": "Quay lại bản gốc?",
+      "restoreConfirm": "Tệp nguồn sẽ trở về trạng thái trước thay đổi đầu tiên mà bạn đã lưu, và mô hình được biên dịch lại. Mọi thứ bạn đã lưu từ đó đến nay sẽ bị mất.",
+      "restoreDo": "Quay lại bản gốc",
+      "staleSource": "Tệp nguồn đã thay đổi từ lần biên dịch gần nhất: hãy biên dịch lại để xem lại các bản đồ và hình ảnh của nó."
     },
     "window": {
       "open": "Hoạt ảnh",
       "title": "Hoạt ảnh của {{name}}",
       "openHint": "Mở cửa sổ để chọn một chuyển động, phát nó trên nhân vật và điều chỉnh cho khớp với bộ xương của nhân vật."
+    },
+    "material": {
+      "alphaModes": {
+        "opaque": "Đục",
+        "mask": "Cắt",
+        "blend": "Hòa trộn"
+      },
+      "blendAfterSave": "Việc chuyển sang “Hòa trộn” hoặc thoát khỏi “Hòa trộn” sẽ hiển thị sau khi lưu (⌘S), lệnh này biên dịch lại mô hình."
     }
   }
 }

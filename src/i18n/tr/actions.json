@@ -541,7 +541,10 @@
       "undo": "Karakterin bir düzeltmesini geri al",
       "redo": "Karakterin bir düzeltmesini yinele",
       "modelInfo": "Bir modelin neyden yapıldığını oku",
-      "openAnimation": "Animasyon penceresini aç"
+      "openAnimation": "Animasyon penceresini aç",
+      "save": "Modeli kaydet",
+      "setMaterial": "Modelin bir materyalini değiştir",
+      "restoreSource": "Modelin özgün kaynağına dön"
     },
     "details": {
       "search": "Ayrıntılarda ara",

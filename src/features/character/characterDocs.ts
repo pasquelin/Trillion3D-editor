@@ -9,6 +9,7 @@ import type { MotionBone } from '@/runtime/animation/motion'
 import type { RetargetProfiles } from '@/runtime/animation/retarget'
 import type { HumanoidRole } from '@shared/domain/humanoid'
 import { messageOf } from '@shared/guards'
+import { materialEdits } from './materialEdits'
 import type {
   CharacterPreview,
   MotionSource,
@@ -52,6 +53,8 @@ type CharacterView = {
   worldFailed: boolean
   /** The clips its own file carries: the only thing a model with no skeleton can play. */
   ownClips: readonly { name: string; duration: number }[]
+  /** Counts the worlds its tab opened: what was read of the last one is read of the next. */
+  world: number
 }
 
 const FRESH: CharacterView = {
@@ -68,6 +71,7 @@ const FRESH: CharacterView = {
   rigged: null,
   worldFailed: false,
   ownClips: [],
+  world: 0,
 }
 
 export const useCharacterViews = create<{ views: Readonly<Record<string, CharacterView>> }>(() => ({
@@ -94,10 +98,12 @@ const waiting = new Map<string, ((preview: CharacterPreview) => void)[]>()
 /** Set by a character tab while its world stands; the returned function takes it back. */
 export function registerCharacterPreview(preview: CharacterPreview): () => void {
   const release = previews.hold(preview.manifest, () => preview)
+  patchView(preview.manifest, { world: characterViewOf(preview.manifest).world + 1 })
   for (const resolve of waiting.get(preview.manifest) ?? []) resolve(preview)
   waiting.delete(preview.manifest)
   return () => {
     release()
+    materialEdits.letGoOfWorld(preview.manifest)
     // Its canvas goes with the tab: the window would draw on nothing.
     closeCharacterAnimation(preview.manifest)
   }
@@ -117,7 +123,11 @@ async function refuseWithoutSkeleton(preview: CharacterPreview): Promise<void> {
 export async function modelInfoOf(manifest: string): Promise<ModelInfo> {
   const preview = await characterPreviewFor(manifest)
   const [facts, source] = await Promise.all([preview.facts(), readModelSource(manifest)])
-  return joinModelInfo(facts, source)
+  const info = joinModelInfo(facts, source)
+  // Read of a world since replaced, it would be painted on nothing.
+  if (previews.get(manifest) === preview)
+    materialEdits.seed(manifest, info.materials, preview.paintMaterial)
+  return info
 }
 
 /** The model's character tab, opened if it is not, once its model has loaded. */

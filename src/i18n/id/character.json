@@ -13,7 +13,10 @@
       "corrected": "Perbaiki dulu pemetaan, pose referensi, atau rantai di atas.",
       "otherProfile": "Simpan dulu profil kerangka lain.",
       "nothingToPlay": "Model ini tidak memiliki kerangka dan tidak ada animasi: tidak ada yang bisa diputar.",
-      "modelShown": "Tunggu hingga model ditampilkan di tampilan."
+      "modelShown": "Tunggu hingga model ditampilkan di tampilan.",
+      "materialSource": "Material ini tidak memiliki file sumber glTF sendiri di model ini, atau file itu telah berubah sejak kompilasi terakhir: perubahan tidak dapat disimpan.",
+      "maskFirst": "Pilih dulu transparansi “Potong”.",
+      "blendFirst": "Pilih dulu transparansi “Campuran”."
     },
     "notifies": {
       "title": "Acara",
@@ -275,12 +278,25 @@
       "bones_one": "{{count}} tulang",
       "bones_many": "{{count, number}} tulang",
       "bones_other": "{{count}} tulang",
-      "noMap": "Tanpa gambar"
+      "restoreOriginal": "Kembali ke asli",
+      "restoreOriginalHint": "Mengembalikan file sumber seperti sebelum perubahan yang sudah disimpan, lalu mengompilasi ulang model.",
+      "restoreTitle": "Kembali ke asli?",
+      "restoreConfirm": "File sumber kembali ke kondisi sebelum perubahan pertama yang Anda simpan, dan model dikompilasi ulang. Semua yang Anda simpan sejak itu akan hilang.",
+      "restoreDo": "Kembali ke asli",
+      "staleSource": "File sumber telah berubah sejak kompilasi terakhir: kompilasi ulang untuk melihat kembali peta dan gambarnya."
     },
     "window": {
       "open": "Animasi",
       "title": "Animasi {{name}}",
       "openHint": "Membuka jendela untuk memilih gerak, memutarnya pada karakter, dan menyesuaikannya dengan kerangkanya."
+    },
+    "material": {
+      "alphaModes": {
+        "opaque": "Buram",
+        "mask": "Potong",
+        "blend": "Campuran"
+      },
+      "blendAfterSave": "Perpindahan masuk atau keluar dari Campuran akan ditampilkan setelah disimpan (⌘S), yang mengompilasi ulang model."
     }
   }
 }

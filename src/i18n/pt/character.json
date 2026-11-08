@@ -13,7 +13,10 @@
       "corrected": "Corrija primeiro uma associação, uma pose de referência ou uma cadeia acima.",
       "otherProfile": "Salve primeiro o perfil de outro esqueleto.",
       "nothingToPlay": "Este modelo não tem esqueleto nem animação: não há nada para reproduzir.",
-      "modelShown": "Aguarde até que o modelo seja exibido na vista."
+      "modelShown": "Aguarde até que o modelo seja exibido na vista.",
+      "materialSource": "Este material não tem lugar próprio em um arquivo fonte glTF deste modelo, ou esse arquivo mudou desde a última compilação: uma alteração não poderia ser salva.",
+      "maskFirst": "Escolha primeiro a transparência “Recorte”.",
+      "blendFirst": "Escolha primeiro a transparência “Mesclagem”."
     },
     "notifies": {
       "title": "Notificações",
@@ -275,12 +278,25 @@
       "bones_one": "{{count}} osso",
       "bones_many": "{{count, number}} ossos",
       "bones_other": "{{count}} ossos",
-      "noMap": "Sem imagem"
+      "restoreOriginal": "Voltar ao original",
+      "restoreOriginalHint": "Restaura o arquivo fonte como estava antes das suas alterações salvas e recompila o modelo.",
+      "restoreTitle": "Voltar ao original?",
+      "restoreConfirm": "O arquivo fonte volta ao que era antes da sua primeira alteração salva, e o modelo é recompilado. Tudo o que você salvou desde então será perdido.",
+      "restoreDo": "Voltar ao original",
+      "staleSource": "O arquivo de origem mudou desde a última compilação: recompile para ver de novo os seus mapas e imagens."
     },
     "window": {
       "open": "Animação",
       "title": "Animação de {{name}}",
       "openHint": "Abre a janela onde escolher um movimento, reproduzi-lo no personagem e adaptá-lo ao seu esqueleto."
+    },
+    "material": {
+      "alphaModes": {
+        "opaque": "Opaco",
+        "mask": "Recorte",
+        "blend": "Mesclagem"
+      },
+      "blendAfterSave": "A passagem para Mesclagem ou para fora dela aparecerá após salvar (⌘S), que recompila o modelo."
     }
   }
 }

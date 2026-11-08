@@ -1,3 +1,5 @@
+import type { ModelSourceFacts } from './modelSource'
+import type { SceneMaterial } from 'trillion3d'
 import { describe, expect, it } from 'vitest'
 import { joinModelInfo, modelFactsOf } from './modelInfo'
 
@@ -21,8 +23,17 @@ const metadata = {
     { texture: 1, image: 2, width: 16, height: 16 },
   ],
 }
-const wood = { id: '0', name: 'Wood', metalness: 0, roughness: 0.8 }
-const steel = { id: '1', name: 'Steel', metalness: 1, roughness: 0.3 }
+const LOOK: Omit<SceneMaterial, 'id' | 'name' | 'metalness' | 'roughness'> = {
+  baseColor: [1, 1, 1],
+  opacity: 1,
+  emissive: [0, 0, 0],
+  alphaMode: 'opaque',
+  alphaCutoff: 0.5,
+  tiling: [1, 1],
+  side: 'front',
+}
+const wood: SceneMaterial = { ...LOOK, id: '0', name: 'Wood', metalness: 0, roughness: 0.8 }
+const steel: SceneMaterial = { ...LOOK, id: '1', name: 'Steel', metalness: 1, roughness: 0.3 }
 
 describe('what a model is made of', () => {
   it('counts the surface once, and every primitive as one draw', () => {
@@ -143,5 +154,17 @@ describe('the same, with what its source file names', () => {
     expect(info.triangles).toBe(40)
     expect(info.materials[0]?.maps).toEqual([])
     expect(info.images[0]).toMatchObject({ slots: [], source: null, width: 64 })
+  })
+
+  it('still knows a material from a source changed since the compile, without its maps', () => {
+    const source: ModelSourceFacts = {
+      stale: true,
+      images: [],
+      materials: [{ name: 'Wood', maps: [{ slot: 'baseColor', image: 0 }] }],
+    }
+
+    const { materials } = joinModelInfo(modelFactsOf(undefined, [wood]), source)
+
+    expect(materials[0]).toMatchObject({ name: 'Wood', inSource: true, maps: [] })
   })
 })

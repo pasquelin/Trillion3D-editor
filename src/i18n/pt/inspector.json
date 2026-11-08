@@ -146,7 +146,9 @@
       "motorPositionTurn": "Posição (°)",
       "motorPositionLength": "Posição (m)",
       "motorForceTurn": "Força (N·m)",
-      "motorForceLength": "Força (N)"
+      "motorForceLength": "Força (N)",
+      "alphaMode": "Transparência",
+      "alphaCutoff": "Limite de recorte"
     },
     "fieldHints": {
       "name": "O nome do ator no Outliner; um script o encontra com game.find",
@@ -253,7 +255,9 @@
       "motorPositionTurn": "O ângulo que o motor tenta alcançar, em graus",
       "motorPositionLength": "A posição que o motor tenta alcançar, em metros ao longo do eixo",
       "motorForceTurn": "O maior torque que o motor fornece, em N·m: baixo demais, ele trava sob carga. 0 para sem limite",
-      "motorForceLength": "A maior força que o motor fornece, em newtons: baixa demais, ele trava sob carga. 0 para sem limite"
+      "motorForceLength": "A maior força que o motor fornece, em newtons: baixa demais, ele trava sob carga. 0 para sem limite",
+      "alphaMode": "Como a superfície lê o seu alfa: opaco o ignora, recorte remove os pixels abaixo de um limite, mesclagem deixa ver através.",
+      "alphaCutoff": "O alfa abaixo do qual um pixel desaparece, de 0 a 1."
     },
     "physicsTypes": {
       "none": "Nenhuma",

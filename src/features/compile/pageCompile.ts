@@ -5,6 +5,7 @@ import type {
   CompiledNodeList,
 } from 'trillion3d'
 import { editorUrl, loadEngine } from '@/engine/loadEngine'
+import { isCompiledManifest } from '@/model/compiledModel'
 import type { JsonValue } from '@/model/level'
 import { sameBytes } from '@/project/fileOps'
 import { compilerOnly } from '@shared/compilerOutput'
@@ -117,6 +118,7 @@ export async function listInPage(
 }
 
 /** What a page compile changes in the model's folder: the files new or changed, the old ones gone.
+ *  A manifest always: its date says when the model was last compiled (`readModelSource`).
  *  The compiler's own files (its lock, its derived build cache) stay out, as the bridge leaves them. */
 export function folderChanges(
   files: ReadonlyMap<string, Uint8Array>,
@@ -125,7 +127,8 @@ export function folderChanges(
   const same = (one: Uint8Array, other: Uint8Array | undefined) =>
     other !== undefined && sameBytes(one, other)
   const write = [...files].filter(
-    ([path, bytes]) => !compilerOnly(path) && !same(bytes, previous.get(path)),
+    ([path, bytes]) =>
+      !compilerOnly(path) && (isCompiledManifest(path) || !same(bytes, previous.get(path))),
   )
   const kept = new Set([...files.keys()].filter(path => !compilerOnly(path)))
   return { write, remove: [...previous.keys()].filter(path => !kept.has(path)) }

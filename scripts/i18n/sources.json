@@ -544,7 +544,10 @@
     "undo": "2d0915",
     "redo": "0d4c7f",
     "modelInfo": "0580b9",
-    "openAnimation": "2c64be"
+    "openAnimation": "2c64be",
+    "save": "3ded89",
+    "setMaterial": "f6e7a0",
+    "restoreSource": "a94027"
    },
    "details": {
     "search": "c5413d",
@@ -711,7 +714,10 @@
     "corrected": "e51c06",
     "otherProfile": "b4c8dc",
     "nothingToPlay": "865e89",
-    "modelShown": "968aed"
+    "modelShown": "968aed",
+    "materialSource": "bf4af8",
+    "maskFirst": "5e3fb4",
+    "blendFirst": "43c57e"
    },
    "notifies": {
     "title": "9322fa",
@@ -973,12 +979,25 @@
     "bones_one": "5435ef",
     "bones_many": "5435ef",
     "bones_other": "5435ef",
-    "noMap": "41b186"
+    "restoreOriginal": "865e90",
+    "restoreOriginalHint": "a74173",
+    "restoreTitle": "eaf354",
+    "restoreConfirm": "7e95ab",
+    "restoreDo": "865e90",
+    "staleSource": "ca349e"
    },
    "window": {
     "open": "1ac879",
     "title": "ad87cd",
     "openHint": "30acb4"
+   },
+   "material": {
+    "alphaModes": {
+     "opaque": "7f4520",
+     "mask": "62abcb",
+     "blend": "ee2904"
+    },
+    "blendAfterSave": "a58a36"
    }
   },
   "code": {
@@ -12479,7 +12498,9 @@
     "motorPositionTurn": "c2d9d3",
     "motorPositionLength": "f6d4ad",
     "motorForceTurn": "d4e9e9",
-    "motorForceLength": "995c8a"
+    "motorForceLength": "995c8a",
+    "alphaMode": "862072",
+    "alphaCutoff": "92c28e"
    },
    "fieldHints": {
     "name": "e05b71",
@@ -12586,7 +12607,9 @@
     "motorPositionTurn": "ecabb9",
     "motorPositionLength": "588ee0",
     "motorForceTurn": "44526a",
-    "motorForceLength": "e18706"
+    "motorForceLength": "e18706",
+    "alphaMode": "29b13c",
+    "alphaCutoff": "07e41d"
    },
    "physicsTypes": {
     "none": "4c7e35",

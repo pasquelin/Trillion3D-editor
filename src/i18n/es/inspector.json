@@ -146,7 +146,9 @@
       "motorPositionTurn": "Posición (°)",
       "motorPositionLength": "Posición (m)",
       "motorForceTurn": "Fuerza (N·m)",
-      "motorForceLength": "Fuerza (N)"
+      "motorForceLength": "Fuerza (N)",
+      "alphaMode": "Transparencia",
+      "alphaCutoff": "Umbral de recorte"
     },
     "fieldHints": {
       "name": "El nombre del actor en el Esquematizador; un script lo encuentra con game.find",
@@ -253,7 +255,9 @@
       "motorPositionTurn": "El ángulo que el motor intenta alcanzar, en grados",
       "motorPositionLength": "La posición que el motor intenta alcanzar, en metros a lo largo del eje",
       "motorForceTurn": "El par máximo que da el motor, en N·m: demasiado bajo, se cala bajo la carga. 0 sin límite",
-      "motorForceLength": "La fuerza máxima que da el motor, en newtons: demasiado baja, se cala bajo la carga. 0 sin límite"
+      "motorForceLength": "La fuerza máxima que da el motor, en newtons: demasiado baja, se cala bajo la carga. 0 sin límite",
+      "alphaMode": "Cómo lee la superficie su alfa: opaco lo ignora, recorte elimina los píxeles por debajo de un umbral, mezcla deja ver a través.",
+      "alphaCutoff": "El alfa por debajo del cual desaparece un píxel, de 0 a 1."
     },
     "physicsTypes": {
       "none": "Ninguna",
