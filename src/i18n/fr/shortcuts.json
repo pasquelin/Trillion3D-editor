@@ -656,7 +656,7 @@
     },
     "canvasClear": {
       "title": "Effacer",
-      "help": "Rend transparent le calque actif, ou seulement la sélection s’il y en a une."
+      "help": "Rend transparent le calque actif, ou seulement la sélection s’il y en a une ; sur un masque, ou sur un calque à transparence verrouillée, pose la couleur d’arrière-plan."
     },
     "canvasNudgeLeft": {
       "title": "Décaler à gauche",

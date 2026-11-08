@@ -212,8 +212,13 @@ describe('painting a transformed layer', () => {
       engine.setBrush({ ...DEFAULT_BRUSH, size: 40, hardness: 0 })
       dabAt(host, 200, 200)
 
-      expect(stamp()?.filters).toHaveLength(1)
-      expect(stamp()?.filters[0]).toMatchObject({ strength: 10, padding: 20 })
+      // A Gaussian across then down, of half the spread a deviation; padded twice the spread, on
+      // the first pass alone, Pixi adding up the padding of the passes it chains.
+      const uniforms = { uniforms: { uStride: 1, uSpread: 5 } }
+      expect(stamp()?.filters).toMatchObject([
+        { padding: 20, resources: { blurUniforms: uniforms } },
+        { padding: 0, resources: { blurUniforms: uniforms } },
+      ])
     })
 
     it('is taken off for an edge that is already hard', async () => {

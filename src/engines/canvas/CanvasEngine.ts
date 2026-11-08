@@ -3,7 +3,7 @@ import type { Point } from '../core/geometry'
 import type { BrushSettings } from './brush'
 import type { CanvasTool } from './canvasTool'
 import type { BrushTarget } from './canvasEngineSupport1'
-import { samplesSurface, type RetouchEffect } from './retouch'
+import type { RetouchEffect } from './retouch'
 import { CanvasPictures } from './CanvasPictures'
 import type { PaintRefusal } from './paintRule'
 
@@ -86,7 +86,7 @@ export class CanvasEngine extends CanvasPictures {
   /**
    * A blur or sharpen stroke laid by call: along `points` (document pixels), with `brush` and
    * `strength` (0 to 1), on a layer's own pixels (null: the armed layer, where the brush aims) —
-   * read as they were before the stroke — as ONE history entry. The hand's tool, brush and
+   * each dab reworking what the one before left — as ONE history entry. The hand's tool, brush and
    * strength are left as they were. Why nothing was reworked, or null.
    */
   retouchAlong(
@@ -140,9 +140,6 @@ export class CanvasEngine extends CanvasPictures {
       // this one had already written, and the undo of it.
       if (recording) this.endPixels()
       this.dropSampling()
-      // The copy of the whole surface is kept for the hand's next stroke only: under a tool that
-      // never reads it, it held 256 MB at 8192² until the tool changed.
-      if (!samplesSurface(held.tool)) this.dropSampleCopy()
       this.tool = held.tool
       this.setBrush(held.brush)
     }

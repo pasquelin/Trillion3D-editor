@@ -5,6 +5,13 @@ import { blurRadius, BRUSH_SETTINGS_BY_TOOL, type BrushSettings } from './brush'
 import type { LayerSurface } from './canvasEngineSupport1'
 import { RINGED_TOOLS } from './canvasEngineSupport2'
 import { CanvasViewport } from './CanvasViewport'
+import { tuneGaussian } from './gaussian'
+
+/**
+ * How far past the disc a softened dab is drawn, in the pixels the softener works in: twice the
+ * spread, rounded up — a fractional padding would lose its last pixel of fringe. Zero for none.
+ */
+const softPadding = (spread: number): number => Math.ceil(spread * 2)
 
 export abstract class CanvasBrush extends CanvasViewport {
   protected abstract setCursor(cursor: string): void
@@ -52,7 +59,10 @@ export abstract class CanvasBrush extends CanvasViewport {
     if (this.ringed()) this.overlay.invalidate()
   }
 
-  /** The tab's background colour, pushed in as the brush is: the far end of a gradient. */
+  /**
+   * The tab's background colour, pushed in as the brush is: the far end of a gradient, and what
+   * the eraser and a clear lay where a hole would be wrong — on a mask, on locked transparency.
+   */
   setBackground(color: number): void {
     this.background = color
   }
@@ -82,7 +92,7 @@ export abstract class CanvasBrush extends CanvasViewport {
    * filter works in. Zero when nothing is hung, so a hard brush records the box it always did.
    */
   protected fringe(): number {
-    return this.spread === 0 ? 0 : this.softener.padding
+    return softPadding(this.spread)
   }
 
   /**
@@ -100,12 +110,13 @@ export abstract class CanvasBrush extends CanvasViewport {
       return
     }
 
-    this.softener.strength = spread
-    // Rounded up, and that is what this line is for: Pixi computes the same `strength * 2` and
-    // then applies it as `(padding | 0)`, so a fractional spread would lose its last pixel of
-    // fringe. Written after `strength`, whose setter recomputes padding from scratch.
-    this.softener.padding = Math.ceil(spread * 2)
-    this.stamp.filters = [this.softener]
+    // Half the spread a deviation: three of them reach a spread and a half, inside the padding.
+    tuneGaussian(this.softener, spread / 2)
+    // On the first pass alone: Pixi adds up the padding of every pass it chains.
+    const [across, down] = this.softener
+    if (across) across.padding = softPadding(spread)
+    if (down) down.padding = 0
+    this.stamp.filters = this.softener
   }
 
   /** What the next dab covers: the disc the size names. */

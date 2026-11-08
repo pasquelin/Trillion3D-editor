@@ -656,7 +656,7 @@
     },
     "canvasClear": {
       "title": "Xóa",
-      "help": "Làm trong suốt layer đang hoạt động, hoặc chỉ vùng chọn nếu có vùng chọn."
+      "help": "Làm trong suốt layer đang hoạt động, hoặc chỉ vùng chọn nếu có vùng chọn; trên mặt nạ, hoặc trên layer có độ trong suốt bị khóa, sẽ đặt màu nền."
     },
     "canvasNudgeLeft": {
       "title": "Dịch sang trái",

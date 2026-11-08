@@ -321,7 +321,6 @@ afterEach(() => {
 })
 
 beforeEach(() => {
-  before.length = 0
   gpu.renders = 0
   gpu.screen = []
   gpu.masked = 0
@@ -334,6 +333,7 @@ beforeEach(() => {
   gpu.sprites = []
   gpu.containers = []
   gpu.painted = []
+  gpu.passes = []
   gpu.stamps = []
   gpu.fills = []
   gpu.gradients = []
@@ -376,6 +376,12 @@ function release(x = 400, y = 400): void {
   window.dispatchEvent(new PointerEvent('pointerup', { clientX: x, clientY: y }))
 }
 
+/** A press let go where it landed: one dab. */
+function dabBy(host: HTMLElement, x: number, y: number): void {
+  press(host, x, y)
+  release(x, y)
+}
+
 /** A stroke by hand from one point to another, released there. */
 function strokeBy(host: HTMLElement, from: [number, number], to: [number, number]): void {
   press(host, ...from)
@@ -383,20 +389,16 @@ function strokeBy(host: HTMLElement, from: [number, number], to: [number, number
   release(...to)
 }
 
-/** Every texture built before the last `texturesFromHere`: a copy kept from a stroke before. */
-const before: (typeof gpu)['textures'] = []
-
 /**
- * The textures built from here on: the copy a first sampling press takes, then the disc its dabs
- * are masked by. A later press pours into the copy kept from the stroke before rather than
- * building one.
+ * The textures built from here on — what a sampling stroke reads into, the disc its dabs are
+ * masked by, the patch a pass lays — and the nodes and passes, counted from here too.
  */
 function texturesFromHere(): (typeof gpu)['textures'] {
-  before.push(...gpu.textures)
   gpu.textures = []
   gpu.sprites = []
   gpu.containers = []
   gpu.painted = []
+  gpu.passes = []
   return gpu.textures
 }
 
@@ -406,8 +408,33 @@ function drawsTexture(sprite: Placed, id: number): boolean {
   return typeof texture === 'object' && texture !== null && 'id' in texture && texture.id === id
 }
 
-/** The copy the last sampling press read: the texture it poured the surface into, first of all. */
-const copyRead = () => [...before, ...gpu.textures].find(texture => texture.id === gpu.painted[0])
+/**
+ * Every region a sampling stroke read from the surface built `id`-th, in order, and the texture it
+ * read it into: the reader draws the surface moved so the region lands at that texture's corner.
+ */
+const regionsRead = (id: number) =>
+  gpu.passes
+    .filter(pass => drawsTexture(pass.container, id))
+    .map(pass => ({ into: pass.target, x: -pass.at.x, y: -pass.at.y }))
+
+/**
+ * The order the surface built `id`-th was read from (`read`), written to (`write`) and, on locked
+ * transparency, had its alpha put back (`alpha`: a hole, what was kept, the colour under it) in.
+ */
+const readsAndWrites = (id = 0) =>
+  gpu.passes.flatMap(pass => {
+    if (drawsTexture(pass.container, id)) return ['read']
+    if (pass.target !== id) return []
+    const [, kept, colour] = pass.children
+    return [kept && colour?.mask === kept ? 'alpha' : 'write']
+  })
+
+/** The sprite a sampling stroke draws what it read with: the one masked by its disc. */
+const sampleShown = (): Placed | undefined => gpu.sprites.find(sprite => sprite.mask !== null)
+
+/** What the last pass into the texture built `id`-th laid: the nodes it was moved onto it by. */
+const laidLast = (id: number): Placed[] =>
+  gpu.passes.filter(pass => pass.target === id).at(-1)?.children[0]?.children ?? []
 
 const cursorOn = (host: HTMLElement): string => {
   // Found by what it is, not by where it sits: the overlay marks itself unclickable, so the
@@ -423,8 +450,8 @@ export {
   BLEND_BY_MODE,
   CanvasEngine,
   canvasGpu,
-  copyRead,
   cursorOn,
+  dabBy,
   doubleClick,
   drag,
   drawsTexture,
@@ -432,6 +459,7 @@ export {
   fallbackColors,
   flushMicrotasks,
   groupContainer,
+  laidLast,
   mounted,
   mountedWithoutFace,
   mutationsCounted,
@@ -441,7 +469,10 @@ export {
   padlocked,
   PARAGRAPH,
   press,
+  readsAndWrites,
+  regionsRead,
   release,
+  sampleShown,
   SAVED,
   silentOptions,
   stacked,

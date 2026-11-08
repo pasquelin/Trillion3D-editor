@@ -656,7 +656,7 @@
     },
     "canvasClear": {
       "title": "Cancella",
-      "help": "Rende trasparente il livello attivo, o solo la selezione se ce n’è una."
+      "help": "Rende trasparente il livello attivo, o solo la selezione se ce n’è una; su una maschera, o su un livello con la trasparenza bloccata, applica il colore di sfondo."
     },
     "canvasNudgeLeft": {
       "title": "Sposta a sinistra",

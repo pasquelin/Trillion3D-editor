@@ -656,7 +656,7 @@
     },
     "canvasClear": {
       "title": "Hapus",
-      "help": "Membuat lapisan aktif transparan, atau hanya pilihan jika ada."
+      "help": "Membuat lapisan aktif transparan, atau hanya pilihan jika ada; pada masker, atau pada lapisan dengan transparansi terkunci, melukis warna latar belakang."
     },
     "canvasNudgeLeft": {
       "title": "Geser ke kiri",

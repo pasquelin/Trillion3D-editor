@@ -292,7 +292,7 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
     const target = this.paintTarget()
     if (!target) return
     if (this.tool === 'clone' && !this.startClone(target, point)) return
-    // The blur and the sharpen rework what stands under the brush, read as it was at the press.
+    // The blur and the sharpen rework what lies under the brush, read as each dab finds it.
     if (isRetouch(this.tool) && !this.beginSampling(target, { x: 0, y: 0 }, point)) return
     this.beginPixels(target)
     this.gesture = { kind: 'paint', from: point, target }

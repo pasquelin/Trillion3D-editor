@@ -13,6 +13,3 @@ export const isRetouch = (tool: CanvasTool): tool is RetouchEffect =>
 
 /** Halfway: a visible softening or crispening at once, room either way on the slider. */
 export const DEFAULT_STRENGTH = 0.5
-
-/** The tools whose strokes read their own surface through a copy: clone stamp, blur, sharpen. */
-export const samplesSurface = (tool: CanvasTool): boolean => tool === 'clone' || isRetouch(tool)

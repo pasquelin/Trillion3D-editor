@@ -483,16 +483,20 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   - **Dessin** : B le **Pinceau**, ⇧B le **Crayon** ; la Plume est grisée ;
   - **Texte** : T ; un clic pose une ligne, un glissement une zone, et on tape aussitôt sur
     l'image ; Échap ou un clic ailleurs termine. Le texte sur chemin est grisé ;
-  - E la **Gomme** ; S le **Tampon de duplication** : ⌥-clic choisit d'où copier (une croix le
-    marque), puis un trait reproduit sous le pinceau (taille, dureté, opacité) les pixels du
-    calque actif pris à ce décalage, ou les gris de son masque quand on peint le masque. Le
-    décalage fixé au premier trait reste pour les suivants jusqu'au prochain ⌥-clic ; sans
-    source, rien n'est peint et le journal le dit ; **Flou et netteté** : R le **Flou**, ⇧R la
-    **Netteté** : un trait adoucit, ou accentue, sous le pinceau (taille, dureté, **intensité**
-    0 à 100 %) les pixels du calque actif, ou les gris de son masque quand on peint le masque.
-    Ils sont lus tels qu'au début du trait : repasser au même endroit dans un trait n'ajoute rien,
-    un nouveau trait si. Posé par-dessus le calque, le flou d'un bord transparent (un détourage)
-    ne fait que s'étendre vers l'extérieur ; **Remplissage** : G le **Pot de peinture** (remplit
+  - E la **Gomme** (vers la transparence ; sur un masque, elle peint le gris de la couleur
+    d'arrière-plan, et sur un calque à transparence verrouillée la couleur d'arrière-plan, là où
+    il y a de la matière, sans toucher à la transparence ; la commande Effacer fait de même) ;
+    S le **Tampon de duplication** : ⌥-clic choisit d'où copier (une croix le marque), puis un
+    trait reproduit sous le pinceau (taille, dureté, opacité) les pixels du calque actif pris à
+    ce décalage, ou les gris de son masque quand on peint le masque. Ils sont lus tels qu'ils sont
+    à chaque touche du pinceau : ce que le trait vient de poser peut être recopié. Le décalage
+    fixé au premier trait reste pour les suivants jusqu'au prochain ⌥-clic ; sans source, rien
+    n'est peint et le journal le dit ; **Flou et netteté** : R le **Flou**, ⇧R la **Netteté** :
+    un trait adoucit, ou accentue, sous le pinceau (taille, dureté, **intensité** 0 à 100 %, le
+    poids de chaque touche) les pixels du calque actif, ou les gris de son masque quand on peint
+    le masque. Chaque touche reprend les pixels tels qu'ils sont : repasser au même endroit, dans
+    le même trait ou non, floute ou accentue encore. Le flou adoucit aussi la transparence : le
+    bord d'un détourage devient flou ; **Remplissage** : G le **Pot de peinture** (remplit
     le calque, ou la sélection), ⇧G le **Dégradé** (un glissement couvre le calque, ou la sélection, du premier
     plan au départ à l'arrière-plan à l'arrivée, à l'opacité du pinceau ; ⇧ pendant le
     glissement le tient à 45°) ; I la **Pipette** (prend la couleur sous le pointeur ; avec ⌥,
@@ -510,6 +514,12 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   premier : un clic active, l'œil masque, un glisser réordonne ou range dans un groupe, un
   double-clic renomme, le cadenas verrouille ; le clic droit et la ligne de titre ajoutent,
   suppriment, dupliquent, groupent, fusionnent, aplatissent, ajoutent un réglage.
+- **Verrous** (Détails › Verrous) : **Pixels** empêche de peindre sur le calque ; **Position**
+  empêche de le déplacer ; **Transparence** (« Verrouiller les pixels transparents » de
+  Photoshop) laisse peindre mais chaque pixel garde sa transparence : le pinceau, le crayon, le
+  pot, le dégradé, le tampon, le flou et la netteté, à la main comme par un agent, ne changent
+  que la couleur là où le calque a déjà de la matière, et rien là où il est transparent ; la gomme
+  et Effacer y posent la couleur d'arrière-plan. Chaque geste reste une étape d'annulation.
 - **Plusieurs calques** : comme dans l'Outliner, ⌘-clic ajoute ou retire un calque, ⇧-clic prend
   tout l'intervalle, ⇧ + flèche l'étend depuis le calque choisi en premier, même après avoir
   descendu le focus sans ⇧ ; ⌘A dans Calques les prend tous (Image › Sélectionner tous
@@ -537,8 +547,9 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   Luminosité). Le PNG enregistré les compose comme l'écran ; le `.ora` les garde.
 - **Masques** : la section **Masque** de Détails ajoute un masque à un calque de pixels, de texte
   ou de forme (tout montrer, tout masquer, ou depuis la sélection), puis le règle : activé, lié au
-  calque, peindre (le pinceau, le crayon, le pot, le dégradé peignent en gris, la gomme en blanc :
-  noir cache, blanc montre), afficher seul ; et ses opérations : inverser, appliquer (coupe les
+  calque, peindre (le pinceau, le crayon, le pot, le dégradé peignent en gris, la gomme et
+  Effacer dans le gris de la couleur d'arrière-plan, blanc par défaut : noir cache, blanc montre),
+  afficher seul ; et ses opérations : inverser, appliquer (coupe les
   pixels pour de bon), supprimer. Chacune est une étape d'annulation.
 - **Vignettes** : chaque ligne de Calques montre ses pixels, et son masque à côté quand il en a
   un ; elles se mettent à jour quand un trait est fini, pas à chaque touche du pinceau. Un clic

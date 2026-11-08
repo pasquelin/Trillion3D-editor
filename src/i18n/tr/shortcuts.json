@@ -656,7 +656,7 @@
     },
     "canvasClear": {
       "title": "Sil",
-      "help": "Etkin katmanı saydam yapar, ya da bir seçim varsa yalnızca seçimi."
+      "help": "Etkin katmanı saydam yapar; ya da bir seçim varsa yalnızca seçimi. Bir maske üzerinde veya saydamlığı kilitli bir katmanda arka plan rengini koyar."
     },
     "canvasNudgeLeft": {
       "title": "Sola kaydır",

@@ -1,4 +1,4 @@
-import { EXTRACTED, gpu } from './canvasEngineState-fixtures'
+import { EXTRACTED, gpu, type Placed } from './canvasEngineState-fixtures'
 
 class Matrix {
   a = 1
@@ -153,11 +153,23 @@ const pixiDouble = {
     readonly canvas = document.createElement('canvas')
     readonly stage = new Container()
     readonly renderer = {
-      render: (options?: { target?: { id: number }; container?: { mask?: object | null } }) => {
+      render: (options?: { target?: { id: number }; container?: Placed; clear?: boolean }) => {
         gpu.renders += 1
         gpu.drawing?.()
-        if (options?.target) gpu.painted.push(options.target.id)
-        else gpu.screen.push('frame')
+        if (options?.target) {
+          gpu.painted.push(options.target.id)
+          if (options.container) {
+            // What the pass drew, as it stood then: the nodes are reused, and moved, by the next.
+            const { position, children } = options.container
+            gpu.passes.push({
+              target: options.target.id,
+              container: options.container,
+              at: { x: position.x, y: position.y },
+              children: [...children],
+              clear: options.clear ?? false,
+            })
+          }
+        } else gpu.screen.push('frame')
         // Read HERE and not off the container afterwards: a pass frees its own holder, so the
         // mask is gone by the time a case could look for it.
         if (options?.container?.mask) gpu.masked += 1
@@ -209,13 +221,19 @@ const pixiDouble = {
   defaultFilterVert: '',
   Filter: {
     defaultOptions: { resolution: 1 },
-    // What `Filter.from` builds, reduced to what the engine writes into it, what it was built
-    // from — a sharpen pass's amount is in its options — and how it lets go.
-    from: (options: { resources?: Record<string, unknown> }) => {
+    // What `Filter.from` builds, reduced to what the engine writes into it — each group of its
+    // resources as uniforms, a value per name, as Pixi's `UniformGroup` holds them — what it was
+    // built from, a padding, and how it lets go.
+    from: (options: { resources?: Record<string, Record<string, { value: unknown }>> }) => {
       const leaving: (() => void)[] = []
+      const groups = Object.entries(options.resources ?? {}).map(([name, group]) => [
+        name,
+        { uniforms: Object.fromEntries(Object.entries(group).map(([key, at]) => [key, at.value])) },
+      ])
       return {
         options,
-        resources: { adjustUniforms: { uniforms: {} } },
+        padding: 0,
+        resources: { adjustUniforms: { uniforms: {} }, ...Object.fromEntries(groups) },
         once: (_event: string, listener: () => void) => void leaving.push(listener),
         destroy: () => {
           gpu.filtersDestroyed += 1
@@ -240,19 +258,6 @@ const pixiDouble = {
   },
   AlphaFilter: class {
     destroy(): void {}
-  },
-  /**
-   * What softens the edge of a dab, and what the blur brush draws through: the engine writes a
-   * strength, a padding and whether the edge repeats into it.
-   */
-  BlurFilter: class {
-    strength = 0
-    padding = 0
-    repeatEdgePixels = false
-    destroyed = false
-    destroy(): void {
-      this.destroyed = true
-    }
   },
   /** What inverts a mask: it only has to be hung, and let go. */
   ColorMatrixFilter: class {

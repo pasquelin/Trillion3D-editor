@@ -656,7 +656,7 @@
     },
     "canvasClear": {
       "title": "Clear",
-      "help": "Makes the active layer transparent, or only the selection when there is one."
+      "help": "Makes the active layer transparent, or only the selection when there is one; on a mask, or on a layer whose transparency is locked, lays the background colour."
     },
     "canvasNudgeLeft": {
       "title": "Nudge left",

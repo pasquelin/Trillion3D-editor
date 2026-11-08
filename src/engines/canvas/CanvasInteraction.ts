@@ -194,7 +194,13 @@ export abstract class CanvasInteraction extends CanvasPointerStart {
     const surface = this.activeSurface()
     if (!surface) return 'paintBusy'
     const toSurface = invert(this.surfaceMatrix(layer, mask, surface))
-    return toSurface ? { key: this.paintKey(layer.id), surface, toSurface } : 'paintCrushed'
+    if (!toSurface) return 'paintCrushed'
+    return {
+      key: this.paintKey(layer.id),
+      surface,
+      toSurface,
+      keepsAlpha: !mask && layer.locked.alpha,
+    }
   }
 
   /** Why the brush cannot land where it aims, or null when it can — see `aim`. */

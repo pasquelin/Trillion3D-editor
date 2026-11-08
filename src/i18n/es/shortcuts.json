@@ -656,7 +656,7 @@
     },
     "canvasClear": {
       "title": "Borrar",
-      "help": "Vuelve transparente la capa activa, o solo la selección si hay una."
+      "help": "Vuelve transparente la capa activa, o solo la selección si hay una; en una máscara, o en una capa con la transparencia bloqueada, aplica el color de fondo."
     },
     "canvasNudgeLeft": {
       "title": "Desplazar a la izquierda",

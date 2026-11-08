@@ -297,9 +297,28 @@ Les masques (lot 3, `maskActions.ts`) suivent le même chemin : donner, applique
 masque sont des commandes à moitié pixels (`commandsSurfaces.ts`) — le remplissage refait au
 rétablissement, les surfaces gardées pour l'annulation, puisque le moteur ne garde pas un masque
 parti — et l'inversion est un trait enregistré (`CanvasMasks.ts`). Le moteur peint le masque quand
-l'outil le vise (`paintsMask`, `setPaintTarget`), en gris (`greyOf`), la gomme en blanc ; la vue
-« afficher seul » est un sprite du masque posé sur l'image, sous les groupes du calque comme le
-masque qu'il porte (`surfaceMatrix`). Les modes de fusion sont ceux que
+l'outil le vise (`paintsMask`, `setPaintTarget`), en gris (`greyOf`), la gomme et Effacer dans le
+gris de la couleur d'arrière-plan (`laidOn`) ; la vue « afficher seul » est un sprite du masque
+posé sur l'image, sous les groupes du calque comme le masque qu'il porte (`surfaceMatrix`).
+
+Le tampon, le flou et la netteté lisent leur surface à chaque touche du pinceau
+(`beginSampling`, `sampledDab`) : la région sous la touche, recopiée dans une texture de travail
+gardée le temps du trait (une texture ne se dessine pas dans elle-même), jamais la surface entière.
+Le tampon pose ce qu'il lit par-dessus, sous le disque. Le flou et la netteté le passent par leur
+filtre (`retouchFilter.ts`) puis le posent à la place de l'ancien : `ancien × (1 − m) + filtré × m`,
+m le disque pondéré, en deux temps exacts en alpha prémultiplié — le disque en mode `erase`, puis le
+filtré déjà multiplié par m en mode `add` ; ils lisent à chaque touche, et s'accumulent donc. Le
+flou, comme le bord doux du pinceau, est un gaussien de l'éditeur en deux passes (`gaussian.ts`) et
+non le `BlurFilter` de Pixi : sur un vrai GPU, celui-ci lit au-delà de ce qu'on lui donne (la marge
+de la texture du pool où il dessine, vide ou périmée), ce qui mangeait l'alpha d'une bande du flou et
+laissait des cadres autour d'un trait doux. Chaque échantillon y est borné à l'entrée.
+
+Le verrou de transparence (`locked.alpha`, `keepsAlpha` sur la cible) passe par le seul endroit où
+tout outil écrit des pixels (`layDown`) : la région touchée est lue avant l'écriture et après, puis
+reposée en une passe — vidée (`erase`), et la couleur écrite, ramenée à pleine couverture par un
+`ColorMatrixFilter`, posée sous un masque alpha qui montre la région d'avant : la couleur nouvelle à
+l'alpha ancien (`Locking`, gardé le temps du geste). La gomme et Effacer y posent la couleur
+d'arrière-plan (`laidOn`). Les modes de fusion sont ceux que
 Pixi dessine, plus la teinte, que le moteur ajoute (`hueBlend.ts`) ; leur nom OpenRaster est dans
 `canvasBlend.ts`.
 
