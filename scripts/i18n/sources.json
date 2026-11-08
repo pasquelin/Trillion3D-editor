@@ -41,12 +41,10 @@
     "attach": "f18a99",
     "lockMovement": "f36289",
     "getPartition": "06e426",
-    "setHlodLayers": "9d77f3",
-    "renameHlodLayer": "ed845d",
     "setPartitionGrids": "dca219",
     "renamePartitionGrid": "ca5348",
     "setActorPartition": "ece135",
-    "showPartition": "48c5ce"
+    "setDefaultHlodLayer": "22654e"
    },
    "project": {
     "list": "c671bf",
@@ -626,6 +624,17 @@
    "cloud": {
     "browseAccountLibrary": "4c2fdb",
     "pull": "66ce7d"
+   },
+   "hlodLayer": {
+    "list": "5ddb51",
+    "get": "7cc367",
+    "create": "59dece",
+    "set": "1b6054",
+    "update": "5ac343",
+    "save": "a556be",
+    "undo": "df64a6",
+    "redo": "e54214",
+    "createChain": "e41bb6"
    }
   },
   "activity": {
@@ -1221,7 +1230,8 @@
     "dataTable": "fd7869",
     "other": "332a7b",
     "project": "023a94",
-    "skybox": "449b5f"
+    "skybox": "449b5f",
+    "hlodLayer": "cc2280"
    },
    "trashEmpty": "697258",
    "menu": {
@@ -1314,7 +1324,8 @@
      "particleSystem": "c1b510",
      "dataTable": "bca4f8",
      "other": "0ed0cd",
-     "skybox": "9aa010"
+     "skybox": "9aa010",
+     "hlodLayer": "10301a"
     }
    },
    "collections": {
@@ -1375,7 +1386,8 @@
     "levelSequence": "2559e6",
     "material": "78c852",
     "particleSystem": "391ba1",
-    "skybox": "3a1cc5"
+    "skybox": "3a1cc5",
+    "hlodLayer": "a06386"
    },
    "importing": {
     "writing": "158db3",
@@ -2072,11 +2084,48 @@
     "apertureHint": "0e251e"
    },
    "partition": {
-    "title": "336a1b",
-    "pending": "b84e5e",
-    "open": "740b04",
-    "openHint": "84d0e8",
-    "build": "19104b"
+    "title": "5d818d",
+    "defaultLayer": "cc2280",
+    "defaultLayerHint": "cb9163",
+    "noLayer": "684e74",
+    "sceneLayer": "9a046f",
+    "layerHint": "b1c3c6",
+    "refused": {
+     "animated": "d1905c",
+     "scripted": "544fc1",
+     "moving": "83ee65",
+     "graphMaterial": "23c48b"
+    }
+   },
+   "hlod": {
+    "stages": {
+     "object": "e83eef",
+     "grouped": "37324e",
+     "near": "b9449e",
+     "medium": "d28bc6",
+     "far": "ddd290",
+     "level": "0cca7a"
+    },
+    "stageHints": {
+     "object": "399739",
+     "grouped": "d2d2d8",
+     "near": "41b386",
+     "medium": "c6a0b8",
+     "far": "c38b75",
+     "level": "5427aa"
+    },
+    "forever": "ab3191",
+    "foreverHint": "3e1c56",
+    "preview": "044f7e",
+    "previewWaits": "7470c9",
+    "visible": "e07de7",
+    "visibleHint": "1f12e2",
+    "always": "f50d42",
+    "expert": "d940b7",
+    "expertHint": "9b8d5a",
+    "foreverFrom": "4ec097",
+    "hashSetOnly": "8f2e6d",
+    "untilLast": "16a37a"
    }
   },
   "documents": {
@@ -2099,7 +2148,8 @@
     "particleSystem": "87b4aa",
     "dataTable": "5f1aa7",
     "skybox": "67392d",
-    "model": "dbf1be"
+    "model": "dbf1be",
+    "hlodLayer": "cc2280"
    },
    "model": {
     "compiling": "0435a5",
@@ -2123,7 +2173,8 @@
     "particleSystem": "473793",
     "dataTable": "45fb49",
     "skybox": "fc31e4",
-    "texture": "08231a"
+    "texture": "08231a",
+    "hlodLayer": "59dece"
    },
    "missing": "116c0d",
    "saveRefusedGuiTooNew": "ab17cb",
@@ -5072,6 +5123,18 @@
     "normal": "6afcff",
     "roughness": "a7b312",
     "mask": "b7c32d"
+   },
+   "hlodLayerTemplates": {
+    "light": "410251",
+    "merged": "6a982d",
+    "simplified": "165845",
+    "silhouette": "37cbf4"
+   },
+   "hlodLayerTemplateHints": {
+    "light": "e6f349",
+    "merged": "919169",
+    "simplified": "5a5c50",
+    "silhouette": "c3f045"
    }
   },
   "engineFields": {
@@ -7410,6 +7473,146 @@
     "hairEndingPoint": "79c810",
     "hairGroups": "1ecf1c"
    },
+   "compilerGrid": {
+    "name": "69ca15",
+    "cellSize": "11473d",
+    "loadingRange": "492b86",
+    "priority": "7456b2",
+    "origin": "142c85",
+    "blockOnSlowStreaming": "1bdc8c",
+    "streamBounds": "0c7ecf",
+    "flat": "0af647",
+    "hlodGrids": "c2c7e8",
+    "hlodLayers": "c8e17c",
+    "hlodLayerGrids": "d124b8",
+    "nestedLevels": "4b1b3a",
+    "pullCoarser": "c426cb",
+    "smallByCentre": "b6a217"
+   },
+   "compilerLayer": {
+    "name": "834085",
+    "builder": "9fb7ab",
+    "parent": "c36d3a",
+    "accuracy": "b5c074",
+    "deviation": "ec0845",
+    "textureSize": "0cd222",
+    "approximation": "64f413",
+    "approximationFields": {
+     "voxelClamp": "fe033a",
+     "autoThicken": "83cb8f",
+     "thicknessMultiplier": "be6eb3",
+     "ignoreTinyParts": "5ffae7",
+     "tinyPartMultiplier": "bc4074",
+     "windingThreshold": "eab74a",
+     "fillGaps": "dbaa6b",
+     "gapDistance": "3857f6",
+     "occlusion": "c75b9f",
+     "occludeFromBelow": "ac03ac",
+     "simplification": "8dd5cf",
+     "triangleCount": "350bd5",
+     "trianglesPerSquareMetre": "0833d6",
+     "simplifyPrePass": "626330",
+     "hardNormals": "fd662a",
+     "hardNormalAngle": "cd70ea",
+     "uvMethod": "19b92c",
+     "uvAtlasStretch": "10dfe4",
+     "initialPatches": "574b29",
+     "curvatureAlignment": "047189",
+     "mergingThreshold": "61e100",
+     "maxAngleDeviation": "ee48a6",
+     "captureResolution": "d3c6a6",
+     "captureFieldOfView": "d9d83d",
+     "nearPlane": "5d089e",
+     "multiSampling": "cfb658",
+     "captureAnisotropy": "51889f",
+     "maps": "57efa2",
+     "mapsFields": {
+      "normal": "41bcd7",
+      "roughness": "258bb8",
+      "metallic": "f00f99",
+      "specular": "83c3c3",
+      "emissive": "52170b"
+     },
+     "baseCapping": "782ef9",
+     "baseHeight": "0dfb76",
+     "baseThickness": "08db71",
+     "groundClipping": "482745",
+     "groundHeight": "6fc4bb",
+     "useRenderLODMeshes": "852408"
+    },
+    "simplification": "fb47e6",
+    "simplificationFields": {
+     "voxel": "f97090",
+     "gapWidth": "361457",
+     "unresolvedColor": "92ba78",
+     "transferDistance": "7f2648",
+     "hardAngle": "cc1a25",
+     "normalMethod": "2a9a1a",
+     "gapSteps": "d536d4",
+     "transferRays": "750545",
+     "separateFoldedWalls": "5ab2e1",
+     "serialSimplify": "fc87b7"
+    },
+    "lodSelection": "6edae1",
+    "lodScreenSize": "30140e",
+    "collapseEquivalentMaterials": "e71439",
+    "mergeMaterials": "e50e76",
+    "bakeVertexColors": "07ce00",
+    "textureSizing": "ee0f11",
+    "mapSizes": "98b6be",
+    "mapSizesFields": {
+     "base": "fd82d0",
+     "normal": "917ccf",
+     "tangent": "96634c",
+     "roughness": "6ac773",
+     "metallic": "2b37fd",
+     "anisotropy": "ceabbc",
+     "specular": "3c6af1",
+     "emissive": "950ed0",
+     "opacity": "856ff3",
+     "opacityMask": "14cb74",
+     "ambientOcclusion": "1721b2"
+    },
+    "texelsPerMetre": "dbe7ef",
+    "atlasScreenSize": "8ebbba",
+    "atlasGutter": "34dffc",
+    "binByTextureSize": "d4ec66",
+    "bakeOnMesh": "553242",
+    "reuseLightmapUVs": "35a253",
+    "groupIdenticalMeshes": "a3109a",
+    "allowVertexColors": "b7ddd3",
+    "uvMethod": "7d7b33",
+    "allowDoubleSided": "3c196f",
+    "maps": "28f5de",
+    "translucency": "ebd4ea",
+    "emptyTexels": "35cd04",
+    "clusterDag": "ede1da",
+    "allowDistanceField": "bd4768",
+    "disallowClusterDag": "1934ff",
+    "meshBuild": "aa6b5a",
+    "meshBuildFields": {
+     "keptTriangles": "b6d31e",
+     "trimmedError": "6be3eb",
+     "dropNearCollapsed": "735105",
+     "alwaysResidentKib": "1448ad",
+     "shapePreservation": "a84bbe",
+     "edgeLengthBound": "c2b1e3",
+     "holdTextureCoordinates": "12cced",
+     "voxelRays": "085c2b",
+     "voxelLevel": "9d44c1",
+     "voxelBackUp": "bf63a3",
+     "voxelSeparable": "0e0d74",
+     "voxelNdf": "46c535",
+     "voxelOpacity": "459630"
+    },
+    "sizeFilter": "783451",
+    "minExtent": "d5c25b",
+    "minArea": "cf59ce",
+    "minVolume": "249db7",
+    "spatiallyLoaded": "c584f4",
+    "cellSize": "48c933",
+    "loadingRange": "4cc526"
+   },
    "labels": {
     "sky": {
      "atmosphere": {
@@ -9745,6 +9948,146 @@
      "lightmapBake": "252a3b",
      "hairEndingPoint": "a82916",
      "hairGroups": "bbed22"
+    },
+    "compilerGrid": {
+     "name": "eb2c90",
+     "cellSize": "64a267",
+     "loadingRange": "bc9404",
+     "priority": "776ec9",
+     "origin": "7ded18",
+     "blockOnSlowStreaming": "a9f379",
+     "streamBounds": "532d83",
+     "flat": "9e30d3",
+     "hlodGrids": "ffe5f0",
+     "hlodLayers": "d62fcc",
+     "hlodLayerGrids": "a6f9c1",
+     "nestedLevels": "0fe49e",
+     "pullCoarser": "bfa6d2",
+     "smallByCentre": "86be2b"
+    },
+    "compilerLayer": {
+     "name": "eb2c90",
+     "builder": "e4f740",
+     "parent": "df947f",
+     "accuracy": "592ea1",
+     "deviation": "1b0851",
+     "textureSize": "1043c4",
+     "approximation": "a5913d",
+     "approximationFields": {
+      "voxelClamp": "681cc8",
+      "autoThicken": "6029ba",
+      "thicknessMultiplier": "32dd6d",
+      "ignoreTinyParts": "ff949c",
+      "tinyPartMultiplier": "1081da",
+      "windingThreshold": "cbf2c2",
+      "fillGaps": "d8c5cc",
+      "gapDistance": "b395e8",
+      "occlusion": "c5f71e",
+      "occludeFromBelow": "57d4e1",
+      "simplification": "6e1d73",
+      "triangleCount": "91b319",
+      "trianglesPerSquareMetre": "a0fd8f",
+      "simplifyPrePass": "5adc90",
+      "hardNormals": "4dce36",
+      "hardNormalAngle": "76a633",
+      "uvMethod": "fb0b21",
+      "uvAtlasStretch": "fe62a1",
+      "initialPatches": "2adaa2",
+      "curvatureAlignment": "a63588",
+      "mergingThreshold": "412533",
+      "maxAngleDeviation": "786598",
+      "captureResolution": "dd8fc8",
+      "captureFieldOfView": "e67f47",
+      "nearPlane": "641a46",
+      "multiSampling": "a237e4",
+      "captureAnisotropy": "618fdc",
+      "maps": "2ccafe",
+      "mapsFields": {
+       "normal": "75e84a",
+       "roughness": "c9b37c",
+       "metallic": "db124b",
+       "specular": "b6d9ae",
+       "emissive": "ba0f15"
+      },
+      "baseCapping": "0da980",
+      "baseHeight": "c6dfc9",
+      "baseThickness": "d62f25",
+      "groundClipping": "cd7f0d",
+      "groundHeight": "ff853f",
+      "useRenderLODMeshes": "d8db20"
+     },
+     "simplification": "1f1fa7",
+     "simplificationFields": {
+      "voxel": "0be30a",
+      "gapWidth": "b395e8",
+      "unresolvedColor": "e7fefa",
+      "transferDistance": "c9014f",
+      "hardAngle": "76a633",
+      "normalMethod": "549472",
+      "gapSteps": "17e26c",
+      "transferRays": "464ed3",
+      "separateFoldedWalls": "ea3823",
+      "serialSimplify": "246da6"
+     },
+     "lodSelection": "ce3c86",
+     "lodScreenSize": "09789e",
+     "collapseEquivalentMaterials": "9e885e",
+     "mergeMaterials": "d8bd54",
+     "bakeVertexColors": "5fa20a",
+     "textureSizing": "5e9159",
+     "mapSizes": "6c554f",
+     "mapSizesFields": {
+      "base": "28a777",
+      "normal": "426171",
+      "tangent": "4665e2",
+      "roughness": "c9b37c",
+      "metallic": "db124b",
+      "anisotropy": "249122",
+      "specular": "b6d9ae",
+      "emissive": "ba0f15",
+      "opacity": "1c4670",
+      "opacityMask": "da00df",
+      "ambientOcclusion": "bd928f"
+     },
+     "texelsPerMetre": "b6e676",
+     "atlasScreenSize": "aa89dc",
+     "atlasGutter": "143105",
+     "binByTextureSize": "5f1cd6",
+     "bakeOnMesh": "841223",
+     "reuseLightmapUVs": "01806b",
+     "groupIdenticalMeshes": "72df9f",
+     "allowVertexColors": "47ecb4",
+     "uvMethod": "fb0b21",
+     "allowDoubleSided": "41805d",
+     "maps": "2ccafe",
+     "translucency": "5837e4",
+     "emptyTexels": "47239e",
+     "clusterDag": "5c7561",
+     "allowDistanceField": "106415",
+     "disallowClusterDag": "0ffd73",
+     "meshBuild": "b07be1",
+     "meshBuildFields": {
+      "keptTriangles": "366f39",
+      "trimmedError": "ecb34a",
+      "dropNearCollapsed": "20bad5",
+      "alwaysResidentKib": "1e90b7",
+      "shapePreservation": "e930a7",
+      "edgeLengthBound": "b4faf4",
+      "holdTextureCoordinates": "739d4a",
+      "voxelRays": "d855ab",
+      "voxelLevel": "640cf3",
+      "voxelBackUp": "a2a8ca",
+      "voxelSeparable": "4a0fb9",
+      "voxelNdf": "48e5ba",
+      "voxelOpacity": "94536d"
+     },
+     "sizeFilter": "a086aa",
+     "minExtent": "078587",
+     "minArea": "bb1bf8",
+     "minVolume": "8a53f0",
+     "spatiallyLoaded": "ce764f",
+     "cellSize": "64a267",
+     "loadingRange": "bc9404"
     }
    },
    "values": {
@@ -10106,11 +10449,95 @@
       "hashSet": "d70042",
       "spatialHash": "9c22ab"
      },
-     "meshBuild": {
+     "meshBuildFields": {
       "displacementEdgeSplit": {
        "seams": "b32894",
        "always-duplicate": "696ed1"
       }
+     }
+    },
+    "compilerGrid": {
+     "streamBounds": {
+      "cell": "5bdb3e",
+      "clipped": "d401ea",
+      "content": "c800dd"
+     }
+    },
+    "compilerLayer": {
+     "approximationFields": {
+      "baseCapping": {
+       "convexPolygon": "b7d7fb",
+       "convexSolid": "4dda6f"
+      },
+      "groundClipping": {
+       "cut": "5c4676",
+       "cutAndFill": "f37741",
+       "discard": "86c6c6"
+      },
+      "occlusion": {
+       "visibility": "52fa58"
+      },
+      "simplification": {
+       "fixedTriangleCount": "ad1343",
+       "geometricTolerance": "c9cf68",
+       "trianglesPerArea": "a0fd8f"
+      },
+      "uvMethod": {
+       "charts": "9f8915",
+       "patches": "f2b93d",
+       "uvAtlas": "049402"
+      }
+     },
+     "builder": {
+      "approximate": "a5913d",
+      "instanced": "569f25",
+      "merge": "dcfcac",
+      "simplify": "1f1fa7",
+      "voxel": "76bd54"
+     },
+     "emptyTexels": {
+      "black": "2f83e2",
+      "nearestChart": "ac3959"
+     },
+     "lodSelection": {
+      "calculate": "5dd406"
+     },
+     "meshBuildFields": {
+      "shapePreservation": {
+       "area": "14071b"
+      }
+     },
+     "simplificationFields": {
+      "normalMethod": {
+       "angleWeighted": "9a625d",
+       "areaWeighted": "579417",
+       "equalWeighted": "2cc9e0"
+      },
+      "transferRays": {
+       "facing": "814499",
+       "nearest": "daedd1"
+      }
+     },
+     "sizeFilter": {
+      "area": "c0aa41",
+      "extent": "4cfde2"
+     },
+     "textureSizing": {
+      "biased": "6ff5fd",
+      "drawDistance": "4fe563",
+      "fixed": "39ca16",
+      "screenSize": "5dd406",
+      "texelDensity": "c682a8"
+     },
+     "translucency": {
+      "seenThrough": "d35969",
+      "surfaceOnly": "75f12c"
+     },
+     "uvMethod": {
+      "legacy": "95f7b1",
+      "patchBuilder": "f2b93d",
+      "uvAtlas": "049402",
+      "xAtlas": "ac7d34"
      }
     }
    },
@@ -11032,48 +11459,39 @@
     "noLayer": "4c7e35",
     "layerName": "eb2c90",
     "layerNameHint": "480db1",
-    "builder": "1efeb3",
-    "builderHint": "da5152",
+    "builder": "45da93",
+    "builderHint": "015af6",
     "builders": {
-     "instanced": "cac9a4",
-     "merge": "ad9371",
-     "simplify": "f838ae",
-     "approximate": "c72abf",
-     "voxel": "c8b930"
+     "instanced": "569f25",
+     "merge": "dcfcac",
+     "simplify": "1f1fa7",
+     "approximate": "a5913d",
+     "voxel": "76bd54"
     },
-    "parent": "074ed8",
-    "parentHint": "4276ff",
-    "chainTop": "93b630",
+    "parent": "df947f",
+    "parentHint": "fcd752",
+    "chainTop": "32ec03",
     "layerLoaded": "ce764f",
     "layerLoadedHint": "aa42d0",
-    "cellSize": "d7ff41",
+    "cellSize": "64a267",
     "cellSizeHint": "a7181e",
-    "loadingRange": "dda630",
+    "loadingRange": "bc9404",
     "loadingRangeHint": "c34286",
-    "builderSettings": "453a94",
-    "builderSettingsNote": "ae516c",
     "removeLayer": "521c21",
     "removeLayerHint": "509894",
-    "grids": "ec8444",
-    "gridsNote": "6e9113",
-    "defaultGrid": "534401",
+    "grids": "47a4ef",
+    "gridsNote": "aa02da",
     "streamingOff": "dc39f7",
     "restoreStreaming": "6f47ff",
     "restoreStreamingHint": "12446d",
-    "addGrid": "0a528e",
-    "addGridHint": "275317",
     "gridName": "eb2c90",
-    "gridNameHint": "3da7ae",
-    "gridCell": "d7ff41",
-    "gridCellHint": "b60a19",
-    "gridRange": "dda630",
-    "gridRangeHint": "138f9b",
+    "gridNameHint": "a8d1a2",
+    "gridCell": "64a267",
+    "gridCellHint": "d907e3",
+    "gridRange": "bc9404",
+    "gridRangeHint": "010f87",
     "priority": "776ec9",
-    "priorityHint": "898624",
-    "gridSettings": "98a5cb",
-    "gridSettingsNote": "e60752",
-    "removeGrid": "02a9b2",
-    "removeGridHint": "4391d7",
+    "priorityHint": "9891b5",
     "objects": "7ce3fc",
     "objectsNote": "adc9ff",
     "objectsTree": "48b155",
@@ -11085,32 +11503,42 @@
     "group": "f6e9fd",
     "byIndex": "7648cb",
     "objectLayer": "cc2280",
-    "objectLayerHint": "a62e73",
+    "objectLayerHint": "2ed7d8",
     "objectDefaultLayer": "094050",
     "objectNoDefaultLayer": "78e40a",
-    "include": "8d2909",
-    "includeHint": "20b494",
-    "keep": "516ebc",
-    "keepHint": "9d1cdd",
-    "spatial": "09bf5f",
-    "spatialHint": "0faf8f",
-    "runtimeGrid": "e1d98f",
-    "runtimeGridHint": "7a42b1",
-    "defaultGridOption": "6db2a5",
-    "drawMin": "736369",
-    "drawMinHint": "c45aed",
-    "drawMax": "22cabe",
-    "drawMaxHint": "dcbdb9",
-    "farField": "fe4421",
-    "farFieldHint": "a1e7b2",
-    "noHlodForObject": "c5b13f",
+    "include": "61310a",
+    "includeHint": "7a8124",
+    "keep": "1959ef",
+    "keepHint": "00a021",
+    "drawMin": "580f2f",
+    "drawMinHint": "360115",
+    "drawMax": "20efeb",
+    "drawMaxHint": "5642e9",
+    "farField": "b0321d",
+    "farFieldHint": "445e5a",
+    "noHlodForObject": "53912d",
     "excluded": "148621",
     "kept": "c9f6e4",
     "alwaysLoaded": "e69e0d",
     "openNotRead": "5e423e",
     "sourceLost": "f8da32",
     "restoreStreamingFirst": "428616",
-    "spatialFirst": "772370"
+    "advanced": "0a061d",
+    "includeFirst": "a98a93",
+    "builderNotes": {
+     "instanced": "a7a141",
+     "merge": "8e83ce",
+     "simplify": "89a26f",
+     "approximate": "9432f1",
+     "voxel": "f9b926"
+    },
+    "layerAdvancedNote": "8f2fb5",
+    "addGrid": "c7c9dd",
+    "addGridHint": "a94589",
+    "allGrids": "9ac1de",
+    "addThisGridHint": "e3f46e",
+    "removeGrid": "8aee26",
+    "removeGridHint": "53b424"
    },
    "ui": {
     "title": "cf9c1c",
@@ -11170,6 +11598,53 @@
     "compileNoSource": "24648d",
     "compileBusy": "eeae17",
     "clearFinishedNone": "e1b0e4"
+   },
+   "loading": {
+    "label": "c87f6a",
+    "hint": "ca09b1",
+    "always": "a53581",
+    "choice": "4848b4",
+    "metres": "4bd862",
+    "kilometres": "07a062",
+    "presets": {
+     "VeryNear": "884465",
+     "Near": "3cf9f1",
+     "Normal": "a68157",
+     "Medium": "5458a0",
+     "Far": "979cc8",
+     "VeryFar": "ca5d74",
+     "Horizon": "7fd622",
+     "Distant": "4dfedb"
+    },
+    "used_one": "666737",
+    "used_many": "666737",
+    "used_other": "666737"
+   },
+   "hlodFile": {
+    "loading": "d4439c",
+    "loadFailed": "e62d57",
+    "invalid": "ea0852",
+    "writeFailed": "c00c06",
+    "description": "c11d21",
+    "views": "7c728b",
+    "viewHint": {
+     "simple": "e9a011",
+     "json": "2c5ee1"
+    },
+    "recipe": "419073",
+    "recipeNote": "02ff6f",
+    "parentHint": "309c4f",
+    "jsonLabel": "e4a24f",
+    "missing": "55d138",
+    "open": "be4ec6",
+    "openHint": "4ba635",
+    "create": "59dece",
+    "createHint": "a37a6e",
+    "chain": "23639a",
+    "chainHint": "ce1dbf",
+    "chainLine_one": "752e5c",
+    "chainLine_many": "752e5c",
+    "chainLine_other": "752e5c"
    }
   },
   "tasks": {
@@ -16194,6 +16669,10 @@
    "canvasResetColors": {
     "title": "61bfec",
     "help": "754011"
+   },
+   "hlodLayerNew": {
+    "title": "59dece",
+    "help": "0797c2"
    }
   },
   "keys": {

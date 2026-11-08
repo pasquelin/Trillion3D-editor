@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { ANIMATION_GRAPH_VIEWS } from '@/features/animation/components/AnimationGraphDocument'
 import { INPUT_MAP_VIEWS } from '@/features/input/components/InputMapDocument'
+import { BUILDERS } from '@/features/compile/HlodLayerFields'
+import { LOADING_PRESETS } from '@/features/compile/loadingDistances'
+import { STAGE_NAMES } from '@/features/details/ActorPartitionSection'
+import { HLOD_LAYER_VIEWS } from '@/features/hlod/HlodLayerDocument'
+import { PartitionRefusal } from '@/features/level/partitionRule'
 import { QUALITY_WORDS } from '@/features/quality/qualityWords'
 import { BYTE_UNITS } from '@/helpers/format'
 import { TRANSLATIONS } from '@/i18n'
@@ -333,6 +338,22 @@ const COMPOSED_KEYS: readonly string[] = [
   ...CATEGORIES.flatMap(category => [
     `details.categories.${category}`,
     `details.categoryHints.${category}`,
+  ]),
+  // Loading and HLOD: a layer file's views, the builders' words, the loading distances, why the
+  // scene's build leaves an actor out, and the simple stages.
+  ...HLOD_LAYER_VIEWS.flatMap(view => [
+    `game.scriptView.${view}`,
+    `compile.hlodFile.viewHint.${view}`,
+  ]),
+  ...BUILDERS.flatMap(builder => [
+    `compile.inspector.builders.${builder}`,
+    `compile.inspector.builderNotes.${builder}`,
+  ]),
+  ...LOADING_PRESETS.map(preset => `compile.loading.presets.${preset.name}`),
+  ...PartitionRefusal.options.map(reason => `details.partition.refused.${reason}`),
+  ...STAGE_NAMES.flatMap(stage => [
+    `details.hlod.stages.${stage}`,
+    `details.hlod.stageHints.${stage}`,
   ]),
   // The particle system editor: its views, its stack's stages, modules and fields, the words of
   // their choices, and its templates in the « Nouveau… » window.

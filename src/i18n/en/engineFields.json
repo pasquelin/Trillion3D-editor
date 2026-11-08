@@ -2335,6 +2335,146 @@
       "hairEndingPoint": "Whether each curve of a hair groom (an Alembic curves object, a USD BasisCurves) is given one control point more at its end, a tenth of its last segment past its last point, so that the strip of triangles drawn from the points keeps the last segment of the curve; false gives none (default true).",
       "hairGroups": "Settings for the groups of a hair groom, an object whose keys are group numbers (the whole numbers the curves of a scene are cut into groups by) and whose values are objects of two booleans: stableRasterization (the group does not alias, and may look thicker) and scatterSceneLighting (short hair takes the light of the surface under it, as skin does). A setting left out follows the project setting (hairStableRasterization, hairScatterSceneLighting), as does a group not named."
     },
+    "compilerGrid": {
+      "name": "The name objects pick this loading distance by; case does not matter, and it holds no colon or full stop. Only the first one may stay unnamed: it is then called MainPartition.",
+      "cellSize": "The side, in metres, of the smallest cells the world is cut into for this distance; a cell loads whole as soon as the range touches it. Smaller: finer loading, but more cells to track. Above 0.",
+      "loadingRange": "How far, in metres around the view, the cells of this distance load. Larger: objects appear from farther away, but more stays in memory. Above 0.",
+      "priority": "When several distances need to load at once, the lowest value goes first. A whole number, 0 by default.",
+      "origin": "The point, in metres, the cell grid starts from: x then z on the ground, or x, y and z under the “Hash set” scheme (the height then only counts when the grid is not flat). Move it to shift where the cell edges fall.",
+      "blockOnSlowStreaming": "On: once the first frame is shown, the image holds while a wanted cell near the view is not shown yet, so a hole never shows. Only works while the world setting “World Streaming Block on Slow Streaming” is on; HLOD grids never wait. Off by default.",
+      "streamBounds": "Under the “Hash set” scheme only: which box the range must touch for one of the smallest cells to load — the box around its objects, the cell’s own box, or the first clipped by the second (the default). Larger cells always load by the box of their objects.",
+      "flat": "Under the “Hash set” scheme only: on (the default), cells only cut the ground and height does not count. Off, they cut height too, and a cell loads when the view comes within its range in three dimensions: for a very vertical world, a tower, floors.",
+      "hlodGrids": "Under the “Hash set” scheme only: the cell size and range, in metres, of each level of far proxies, from level 0 up. A level left empty takes this distance’s, multiplied by 2, then 4, then 8… from one level to the next.",
+      "hlodLayers": "Under the “Hash set” scheme only: the HLOD layers that load by cells on this distance (all of them by default). The proxies of a layer left out are still built, but always stay loaded.",
+      "hlodLayerGrids": "Under the “Hash set” scheme only: gives some HLOD layers a grid of their own, with its cell size and range in metres, instead of their level’s. Each entry names at least one layer, a layer appears in one entry at most, and a size left empty takes the level’s.",
+      "nestedLevels": "Under the “Spatial hash” scheme only: on, each cell of a level fits exactly inside a cell of the level above. Off, each level but the top one has one more cell per side, shifted, so its edges fall between those of the levels around it. Only the first distance’s setting counts.",
+      "pullCoarser": "Under the “Spatial hash” scheme only: on, a wanted cell also loads the larger cells overlapping it, and those in turn, while the levels are not nested. Only the first distance’s setting counts.",
+      "smallByCentre": "Under the “Spatial hash” scheme only: on (the default), an object no larger on the ground than one of the smallest cells goes to the cell under its centre. Off, it goes to the first level where it touches a single cell. Only the first distance’s setting counts."
+    },
+    "compilerLayer": {
+      "name": "The layer’s unique name, by which objects, other layers and loading distances refer to it.",
+      "builder": "How the layer makes the far proxy of its objects: the same objects made lighter, merged into one object, merged and simplified, a rebuilt silhouette, or small cubes. Each type has its own settings and refuses the others’.",
+      "parent": "The layer that makes, farther still, a proxy of these proxies; none for the last of the chain. A The same objects, lighter layer, or a Merged into one object layer keeping its materials, cannot sit above a layer whose proxies wear materials of their own.",
+      "accuracy": "For the Rebuilt silhouette type only: the size, in metres, of the small cubes the objects’ shape is read into before it is closed into a shell. Smaller: a truer silhouette, but slower to compute. 1 m by default.",
+      "deviation": "For the Rebuilt silhouette type only: how far, in metres, the simplified shell may stray from the shape read. Smaller: a truer shape, but more triangles. 0.1 m by default.",
+      "textureSize": "The side, in pixels, of the image the proxy’s colours are baked into: a power of two from 16 to 8192 (1024 by default). Read by Rebuilt silhouette, by Merged into one object when it merges its materials, and by Merged and simplified when texture sizing is fixed or follows the normal map.",
+      "approximation": "For the Rebuilt silhouette type only: the steps it is made by, each at its default when left alone. A multiplier counts in the layer’s small cubes.",
+      "approximationFields": {
+        "voxelClamp": "The most small cubes across the area’s diagonal, from 64 to 1290 (1024 by default): it caps the accuracy on a very large cell, so the computation stays reasonable.",
+        "autoThicken": "On (the default), a part too thin for the cubes, a leaf, a fence, is thickened by a shell so it does not vanish from the silhouette.",
+        "thicknessMultiplier": "The thickness a thin part reaches once thickened, counted in small cubes (1.5 by default).",
+        "ignoreTinyParts": "On (the default), a truly tiny thin part is dropped instead of thickened: it would not be seen from afar.",
+        "tinyPartMultiplier": "The size, counted in small cubes, under which a thin part counts as tiny (0.05 by default).",
+        "windingThreshold": "The value, from 0.01 to 0.99, past which a point counts as inside the objects (0.5 by default). Lower: badly closed objects fill better, at the risk of plugging hollows.",
+        "fillGaps": "On (the default), small gaps between objects are closed, for a shell in one piece.",
+        "gapDistance": "The width, in metres, of the widest gap closed (0.1 m by default). Larger: narrow passages may get plugged.",
+        "occlusion": "Which hidden triangles are dropped: those no ray from outside reaches (the default), or none. Dropping them lightens the proxy without changing what is seen of it.",
+        "occludeFromBelow": "On (the default), a floor under the shell hides what only faces down, which is then dropped: the underside of a building is never seen.",
+        "simplification": "What sets how many triangles are kept: the layer’s allowed deviation (the default), a number of triangles per square metre, or a fixed triangle count.",
+        "triangleCount": "How many triangles are kept when simplification aims at a fixed count, from 16 to over two billion (2000 by default).",
+        "trianglesPerSquareMetre": "How many triangles are kept per square metre of surface when simplification aims at a density, 0.01 at least (2 by default).",
+        "simplifyPrePass": "On (the default), a fast pass first lightens a very dense shell, before the fine simplification.",
+        "hardNormals": "On (the default), two faces turning by more than the hard edge angle keep their own shading each, for crisp corners; off, everything is smoothed.",
+        "hardNormalAngle": "The angle, in degrees from 0 to 90, past which two neighbouring faces form a hard edge (60° by default).",
+        "uvMethod": "How the shell is unfolded flat to take its image: in pieces grown then flattened (the default), in patches merged into islands, or in pieces cut by an analysis of the surface.",
+        "uvAtlasStretch": "With the surface analysis unwrap only: how much, from 0 to 1, the image may stretch over a piece (0.1 by default). Higher: fewer pieces, but a more distorted image.",
+        "initialPatches": "With the patches unwrap only: how many patches it starts from, before they merge into islands (250 by default).",
+        "curvatureAlignment": "With the patches unwrap only: the weight given to the surface turning when patches form, from 0.01 to 100 (1 by default). Higher: patches follow corners better.",
+        "mergingThreshold": "With the patches unwrap only: the area distortion an island may reach as patches merge into it, 1 at least (1.5 by default). Higher: fewer islands, but more distorted.",
+        "maxAngleDeviation": "With the patches unwrap only: by how many degrees, from 0 to 180, the facing of two merged patches may differ (45° by default).",
+        "captureResolution": "The side, in pixels, of each view the objects’ colours are read from for the bake, up to 16384 (2048 by default); 0 takes the texture size.",
+        "captureFieldOfView": "The horizontal field of view of each capture view, in degrees from 5 to 160 (30° by default).",
+        "nearPlane": "The distance, in metres, closer than which a capture view sees nothing, from 0.00001 to 10 (0.01 m by default).",
+        "multiSampling": "The texture is baked this many times larger per side, then shrunk, for softer edges, up to 8; 0 or 1 does none (0 by default). Higher: slower to bake.",
+        "captureAnisotropy": "The most samples taken to read a texture seen at a slant during the bake, from 1 to 16 (8 by default). Higher: sharper slanted textures.",
+        "maps": "The images baked beside the colour. Roughness, metallic and specular share one image; a value not baked takes a roughness of 0.5 and a metallic of 0. By default, the normal map alone.",
+        "mapsFields": {
+          "normal": "Bakes an image of the fine relief, which keeps small details under the light. On by default.",
+          "roughness": "Bakes an image of what is matte or shiny; otherwise the whole proxy has a middle roughness of 0.5. Off by default.",
+          "metallic": "Bakes an image of what is metal; otherwise nothing is. Off by default.",
+          "specular": "Bakes an image of reflection strength, packed with roughness and metallic in one image. Off by default.",
+          "emissive": "Bakes an image of what glows with its own light: screens, lamps, neon. Off by default."
+        },
+        "baseCapping": "How the bottom of the scene is closed before its volume is read: not at all (the default), by a flat lid facing down, drawn around the points near the lowest point, or by that lid raised into a thick slab. Useful when objects are open underneath, like facades standing on the ground.",
+        "baseHeight": "The height, in metres above the scene’s lowest point, under which points are used to draw the base lid. 0 (the default): twice the layer’s accuracy.",
+        "baseThickness": "For a base closed as a slab: its thickness, in metres. 0 (the default): the thickness of thickened thin parts when they are, else 1.25 times the layer’s accuracy.",
+        "groundClipping": "How a horizontal plane at ground height clips the shell: not at all (the default), by dropping among the hidden faces the triangles wholly under it, by cutting and removing what lies under it, or by cutting then filling each hole flat. So you do not pay for what lies under the terrain.",
+        "groundHeight": "The height of the ground clipping plane, in metres, along the world’s up axis (0 by default).",
+        "useRenderLODMeshes": "On, each mesh is read as the graphics card holds it, its vertices split where their attributes differ, instead of welded by position. Off by default."
+      },
+      "simplification": "For the Merged and simplified type only: objects are rebuilt from their volume, simplified for the distance the proxy first shows from, then their colours are carried onto an image. Lengths in metres.",
+      "simplificationFields": {
+        "voxel": "The size, in metres, of the small cubes objects are read into, 0.001 at least. Empty: worked out from the screen size the proxy first shows at.",
+        "gapWidth": "The width, in metres, of the widest gap closed between objects; 0 (the default) closes none.",
+        "unresolvedColor": "The colour, as three values from 0 to 255 (red, green, blue), of an image point for which no source object is found. Black by default.",
+        "transferDistance": "How far, in metres, a ray looks for the source objects to pick up their colours. Empty: six cubes.",
+        "hardAngle": "The angle, in degrees from 0 to 180, past which two faces split their vertices for a crisp edge. On with no value: 130°; off (the default): everything is smoothed.",
+        "normalMethod": "How a vertex’s shading blends the faces around it: by the angle each makes there (the default), by its area, or all alike.",
+        "gapSteps": "The most steps, from 0 to 64, spent closing gaps before moving to a coarser grid (7 by default); 0 closes no gap.",
+        "transferRays": "Which object a transfer ray, cast both ways, keeps: the nearest (the default), or first the one facing the ray.",
+        "separateFoldedWalls": "On, faces the simplification folded into one another are pushed slightly apart, a seventh of a cube each, so they do not blend on screen. Off by default.",
+        "serialSimplify": "On, the simplification runs over the whole mesh in a single pass, instead of working through it in slabs first. Off by default."
+      },
+      "lodSelection": "For the Merged into one object type only: which level of detail of each object is merged — the one it would show at the chosen screen size (the default), or its lightest version. The merged mesh is never simplified afterwards.",
+      "lodScreenSize": "For the Merged into one object type only: the share of the screen, above 0 and up to 1, an object fills when its level of detail is picked (0.25 by default, a quarter of the screen).",
+      "collapseEquivalentMaterials": "For the Merged into one object type only: two identical materials under two names become one, which lightens drawing. On by default.",
+      "mergeMaterials": "For the Merged into one object type only: on, every material is baked into one image and the proxy draws in one go; off (the default), each piece keeps its object’s material.",
+      "bakeVertexColors": "For the Merged into one object type keeping its materials: the proxy keeps the colours painted on the objects’ vertices, white where there are none. Refused with merged materials, whose image already holds them. Off by default.",
+      "textureSizing": "How the baked image’s size is chosen: fixed (the texture size, the default), by a number of pixels per metre, by the share of the screen filled, by the distance the proxy first shows from, normal map at full size and colour at half, or each map at its own size. For Rebuilt silhouette, Merged into one object when merging its materials, and Merged and simplified.",
+      "mapSizes": "The side, in pixels, of each baked image when each map has its own size: from 16 to 8192, rounded up to a power of two (1024 by default). Images packed together take the largest of their sizes.",
+      "mapSizesFields": {
+        "base": "The side, in pixels, of the colour image, when each map has its own size; a power of two from 16 to 8192 (1024 by default).",
+        "normal": "The side, in pixels, of the normal map, when each map has its own size; a power of two from 16 to 8192 (1024 by default).",
+        "tangent": "For Merged into one object only: the side, in pixels, of the stretched-highlight direction image, when each map has its own size; a power of two from 16 to 8192 (1024 by default).",
+        "roughness": "The side, in pixels, of the roughness image, when each map has its own size; a power of two from 16 to 8192 (1024 by default).",
+        "metallic": "The side, in pixels, of the metallic image, when each map has its own size; a power of two from 16 to 8192 (1024 by default).",
+        "anisotropy": "For Merged into one object only: the side, in pixels, of the stretched-highlight strength image, when each map has its own size; a power of two from 16 to 8192 (1024 by default).",
+        "specular": "The side, in pixels, of the reflection strength image, when each map has its own size; a power of two from 16 to 8192 (1024 by default).",
+        "emissive": "The side, in pixels, of the image of what glows with its own light, when each map has its own size; a power of two from 16 to 8192 (1024 by default).",
+        "opacity": "For Merged into one object and Merged and simplified: the side, in pixels, of the transparency image, when each map has its own size; a power of two from 16 to 8192 (1024 by default).",
+        "opacityMask": "For Merged into one object and Merged and simplified: the side, in pixels, of the image that cuts out empty parts, like foliage, when each map has its own size; a power of two from 16 to 8192 (1024 by default).",
+        "ambientOcclusion": "For Merged into one object only: the side, in pixels, of the image of darkened nooks, when each map has its own size; a power of two from 16 to 8192 (1024 by default)."
+      },
+      "texelsPerMetre": "When texture sizing follows a density: how many image pixels cover one metre of proxy, from 0.1 to 1024 (5 by default); the size kept is the nearest power of two.",
+      "atlasScreenSize": "When texture sizing follows screen size: the share, from 0.01 to 1, of a 1920-pixel view the proxy is meant to fill (0.5 by default).",
+      "atlasGutter": "The pixels left around each cell of the merged image for Merged into one object (2 by default), or between two pieces for Merged and simplified (4 by default), up to 64: they keep neighbouring colours from bleeding when seen from afar.",
+      "binByTextureSize": "For Merged into one object only: each material gets a square cell in the image sized by its largest textures, rather than a regular grid. No effect when lightmap coordinates are not reused. Off by default.",
+      "bakeOnMesh": "On (the default), a material whose look depends on its mesh — a repeating texture, vertex colours, a second coordinate set — is baked on that mesh rather than on a plain square.",
+      "reuseLightmapUVs": "For Merged into one object and Merged and simplified: on (the default), a mesh that already has texture coordinates for its baked lighting reuses them, else new ones are computed. Off, Merged into one object unfolds all its meshes together into one image, with no cells or gutters.",
+      "groupIdenticalMeshes": "For Merged and simplified only: objects placing the same mesh are baked once, from the first of them. Faster and sharper, but a material that depends on its position or on each copy takes the first one’s look. Off by default.",
+      "allowVertexColors": "For Merged and simplified only: the simplified mesh carries the colours painted on the source objects’ vertices. The baked image already holds them: a material that draws them then shows them twice. Off by default.",
+      "uvMethod": "For Merged into one object: how coordinates are made for a mesh baked on its own triangles that has none to reuse — in patches merged into islands (the default), in pieces grown then flattened, by the old layout of its first coordinates, or in pieces cut by an analysis of the surface.",
+      "allowDoubleSided": "For Merged into one object and Merged and simplified: the proxy’s material may draw both faces when one of its materials does, like a leaf. On by default.",
+      "maps": "For Merged into one object and Merged and simplified: the images baked beside the colour — normal, roughness, metallic, specular, emission, opacity or opacity mask, and for Merged into one object occlusion and stretched highlights. By default, the normal map alone; a value not baked takes a roughness of 0.5 and a metallic of 0.",
+      "translucency": "How a translucent object, glass for instance, is baked: with what is seen through it, so a far window keeps the tint it has up close (the default), or its surface alone. For Rebuilt silhouette, Merged into one object when merging its materials, and Merged and simplified.",
+      "emptyTexels": "What the baked image holds where no piece falls: the nearest piece’s values (the default), so no edge darkens from afar, or black. For Rebuilt silhouette and Merged and simplified.",
+      "clusterDag": "For Rebuilt silhouette, Merged into one object and Merged and simplified: on, each proxy’s mesh is stored as coarser and coarser levels, picked by distance; off (the default), it is drawn whole at every distance.",
+      "allowDistanceField": "Builds a distance field for each proxy, used by the sun’s distance-field shadows. On by default for Rebuilt silhouette, off for Merged into one object and Merged and simplified; the other types refuse it.",
+      "disallowClusterDag": "For The same objects, lighter only: on, each object is drawn as its lightest version, whole, instead of through its progressive levels of detail. Off by default.",
+      "meshBuild": "How each proxy’s mesh is built, each setting at its default when left alone. Merged into one object and Merged and simplified read the first seven; In small cubes (voxels) reads only the six cube settings.",
+      "meshBuildFields": {
+        "keptTriangles": "The share, from 0 to 1, of the source triangles the finest level may keep; under 1, the finest detail is cut away (1 by default).",
+        "trimmedError": "The error the finest level must reach, in percent of the mesh’s size; above 0, detail finer than that is cut away (0 by default).",
+        "dropNearCollapsed": "On, a triangle two of whose corners nearly meet, within 200 nanometres, is dropped before the build; off (the default), only when they are the same point.",
+        "alwaysResidentKib": "How much of the mesh stays in memory whatever the view, in kibibytes: its coarsest levels, in 32 KiB pages. 0 (the default) keeps one page, the least.",
+        "shapePreservation": "What the mesh keeps of its shape as it simplifies: nothing more (the default), or the area its borders lose.",
+        "edgeLengthBound": "Makes a simplification that creates long edges cost more, to avoid needle-like triangles; 0 (the default) bounds nothing. Counted relative to the average triangle size.",
+        "holdTextureCoordinates": "On, texture coordinates are taken from the vertices kept instead of being recomputed, for values that must not blend. Off by default.",
+        "voxelRays": "For the In small cubes (voxels) type only: how many rays are cast across each cube to read the surface, up to 1024 (64 by default); 0 or 1 casts a single one. More: truer cubes, but slower to build.",
+        "voxelLevel": "From which level of detail everything is made of cubes (0 by default: only where cubes are finer than triangles). No effect for In small cubes (voxels), whose every level already is.",
+        "voxelBackUp": "For the In small cubes (voxels) type only: by how many cube sides each ray starts back; a surface hit in that stretch counts as neither hit nor miss (0 by default). Ignored with axis-aligned rays.",
+        "voxelSeparable": "For the In small cubes (voxels) type only: on, a cube’s rays only run along its three axes; off (the default), they go in every direction.",
+        "voxelNdf": "For the In small cubes (voxels) type only: on (the default), each cube records how much the directions of the surfaces hit spread, and its shading gets rougher as they diverge; off, it keeps only their mean direction.",
+        "voxelOpacity": "For the In small cubes (voxels) type only: on, every cube a ray hit is kept, none handing its coverage to its neighbours; off (the default), a dropped cube’s coverage passes to its neighbours."
+      },
+      "sizeFilter": "For The same objects, lighter only: turns small objects away by their box — no filter (the default), or by their largest half extent, their area or their volume. An object turned away has no far proxy.",
+      "minExtent": "With the extent filter: the smallest half extent, in metres, of a kept object’s box (0 by default).",
+      "minArea": "With the area filter: the smallest surface, in square metres, of a kept object’s box (0 by default).",
+      "minVolume": "With the volume filter: the smallest volume, in cubic metres, of a kept object’s box (0 by default).",
+      "spatiallyLoaded": "On (the default), this layer’s proxies load by cells, within range of the view. Off, they always stay loaded, and the next layer builds nothing above them.",
+      "cellSize": "Under the “Spatial hash” scheme only: the side, in metres, of the cells of this layer’s grid (256 by default). Under “Hash set”, the grid comes from the loading distances.",
+      "loadingRange": "Under the “Spatial hash” scheme only: how far, in metres, the view makes a cell of this layer load (512 by default). Under “Hash set”, the range comes from the loading distances."
+    },
     "labels": {
       "sky": {
         "atmosphere": {
@@ -4670,6 +4810,146 @@
         "lightmapBake": "Lightmap Bake",
         "hairEndingPoint": "Hair Ending Point",
         "hairGroups": "Hair Groups"
+      },
+      "compilerGrid": {
+        "name": "Name",
+        "cellSize": "Cell size (m)",
+        "loadingRange": "Range (m)",
+        "priority": "Priority",
+        "origin": "Origin (m)",
+        "blockOnSlowStreaming": "Wait for nearby cells",
+        "streamBounds": "Loading bounds",
+        "flat": "Flat on the ground",
+        "hlodGrids": "HLOD level grids",
+        "hlodLayers": "HLOD layers loaded by cells",
+        "hlodLayerGrids": "Layer-specific grids",
+        "nestedLevels": "Nested levels",
+        "pullCoarser": "Pull in coarser cells",
+        "smallByCentre": "Small objects by centre"
+      },
+      "compilerLayer": {
+        "name": "Name",
+        "builder": "Proxy type",
+        "parent": "Next layer (farther)",
+        "accuracy": "Accuracy (m)",
+        "deviation": "Allowed deviation (m)",
+        "textureSize": "Texture size (pixels)",
+        "approximation": "Rebuilt silhouette",
+        "approximationFields": {
+          "voxelClamp": "Voxel cap",
+          "autoThicken": "Thicken thin parts",
+          "thicknessMultiplier": "Thickness (voxels)",
+          "ignoreTinyParts": "Ignore tiny parts",
+          "tinyPartMultiplier": "Tiny part size (voxels)",
+          "windingThreshold": "Inside threshold",
+          "fillGaps": "Fill gaps",
+          "gapDistance": "Widest gap (m)",
+          "occlusion": "Hidden faces dropped",
+          "occludeFromBelow": "Floor hides the underside",
+          "simplification": "Simplify by",
+          "triangleCount": "Triangle count",
+          "trianglesPerSquareMetre": "Triangles per m²",
+          "simplifyPrePass": "Fast pass first",
+          "hardNormals": "Hard edges",
+          "hardNormalAngle": "Hard edge angle (°)",
+          "uvMethod": "UV unwrapping",
+          "uvAtlasStretch": "Allowed stretch",
+          "initialPatches": "Initial patches",
+          "curvatureAlignment": "Curvature weight",
+          "mergingThreshold": "Merge distortion",
+          "maxAngleDeviation": "Max angle deviation (°)",
+          "captureResolution": "Capture resolution (pixels)",
+          "captureFieldOfView": "Capture field of view (°)",
+          "nearPlane": "Near plane (m)",
+          "multiSampling": "Supersampling",
+          "captureAnisotropy": "Anisotropic filtering",
+          "maps": "Baked maps",
+          "mapsFields": {
+            "normal": "Normal map",
+            "roughness": "Roughness",
+            "metallic": "Metallic",
+            "specular": "Specular",
+            "emissive": "Emission"
+          },
+          "baseCapping": "Base capping",
+          "baseHeight": "Base height (m)",
+          "baseThickness": "Slab thickness (m)",
+          "groundClipping": "Ground clipping",
+          "groundHeight": "Ground height (m)",
+          "useRenderLODMeshes": "Read meshes as stored"
+        },
+        "simplification": "Merged and simplified",
+        "simplificationFields": {
+          "voxel": "Voxel size (m)",
+          "gapWidth": "Widest gap (m)",
+          "unresolvedColor": "Colour without source",
+          "transferDistance": "Transfer distance (m)",
+          "hardAngle": "Hard edge angle (°)",
+          "normalMethod": "Normal weighting",
+          "gapSteps": "Gap closing steps",
+          "transferRays": "Transfer ray choice",
+          "separateFoldedWalls": "Separate folded walls",
+          "serialSimplify": "Simplify in one pass"
+        },
+        "lodSelection": "Source LOD",
+        "lodScreenSize": "Screen size",
+        "collapseEquivalentMaterials": "Collapse identical materials",
+        "mergeMaterials": "Merge materials",
+        "bakeVertexColors": "Keep vertex colours",
+        "textureSizing": "Texture sizing",
+        "mapSizes": "Size of each map",
+        "mapSizesFields": {
+          "base": "Base colour",
+          "normal": "Normal",
+          "tangent": "Tangent",
+          "roughness": "Roughness",
+          "metallic": "Metallic",
+          "anisotropy": "Anisotropy",
+          "specular": "Specular",
+          "emissive": "Emission",
+          "opacity": "Opacity",
+          "opacityMask": "Opacity mask",
+          "ambientOcclusion": "Ambient occlusion"
+        },
+        "texelsPerMetre": "Texels per metre",
+        "atlasScreenSize": "Screen share",
+        "atlasGutter": "Atlas gutter (pixels)",
+        "binByTextureSize": "Size cells by textures",
+        "bakeOnMesh": "Bake on the mesh",
+        "reuseLightmapUVs": "Reuse lightmap UVs",
+        "groupIdenticalMeshes": "Bake identical meshes once",
+        "allowVertexColors": "Vertex colours",
+        "uvMethod": "UV unwrapping",
+        "allowDoubleSided": "Allow double-sided",
+        "maps": "Baked maps",
+        "translucency": "Translucent objects",
+        "emptyTexels": "Empty texels",
+        "clusterDag": "Progressive detail",
+        "allowDistanceField": "Distance field",
+        "disallowClusterDag": "No progressive detail",
+        "meshBuild": "Mesh build",
+        "meshBuildFields": {
+          "keptTriangles": "Kept triangles",
+          "trimmedError": "Trimmed error (%)",
+          "dropNearCollapsed": "Drop near-collapsed",
+          "alwaysResidentKib": "Always resident (KiB)",
+          "shapePreservation": "Shape preservation",
+          "edgeLengthBound": "Edge length bound",
+          "holdTextureCoordinates": "Hold texture coordinates",
+          "voxelRays": "Rays per voxel",
+          "voxelLevel": "Voxel level",
+          "voxelBackUp": "Ray back-up (voxels)",
+          "voxelSeparable": "Axis-aligned rays",
+          "voxelNdf": "Voxel normal spread",
+          "voxelOpacity": "Keep coverage"
+        },
+        "sizeFilter": "Size filter",
+        "minExtent": "Minimum half extent (m)",
+        "minArea": "Minimum area (m²)",
+        "minVolume": "Minimum volume (m³)",
+        "spatiallyLoaded": "Spatially loaded",
+        "cellSize": "Cell size (m)",
+        "loadingRange": "Range (m)"
       }
     },
     "values": {
@@ -5031,11 +5311,95 @@
           "hashSet": "Hash set",
           "spatialHash": "Spatial hash"
         },
-        "meshBuild": {
+        "meshBuildFields": {
           "displacementEdgeSplit": {
             "seams": "At seams",
             "always-duplicate": "Always duplicate"
           }
+        }
+      },
+      "compilerGrid": {
+        "streamBounds": {
+          "cell": "Cell",
+          "clipped": "Content within the cell",
+          "content": "Content"
+        }
+      },
+      "compilerLayer": {
+        "approximationFields": {
+          "baseCapping": {
+            "convexPolygon": "Flat base",
+            "convexSolid": "Solid base"
+          },
+          "groundClipping": {
+            "cut": "Cut at the ground",
+            "cutAndFill": "Cut and fill",
+            "discard": "Drop below the ground"
+          },
+          "occlusion": {
+            "visibility": "Seen faces only"
+          },
+          "simplification": {
+            "fixedTriangleCount": "Fixed triangle count",
+            "geometricTolerance": "Allowed deviation",
+            "trianglesPerArea": "Triangles per m²"
+          },
+          "uvMethod": {
+            "charts": "Charts",
+            "patches": "Patches",
+            "uvAtlas": "Spectral atlas"
+          }
+        },
+        "builder": {
+          "approximate": "Rebuilt silhouette",
+          "instanced": "The same objects, lighter",
+          "merge": "Merged into one object",
+          "simplify": "Merged and simplified",
+          "voxel": "In small cubes (voxels)"
+        },
+        "emptyTexels": {
+          "black": "Black",
+          "nearestChart": "Nearest chart"
+        },
+        "lodSelection": {
+          "calculate": "By screen size"
+        },
+        "meshBuildFields": {
+          "shapePreservation": {
+            "area": "Keep the area"
+          }
+        },
+        "simplificationFields": {
+          "normalMethod": {
+            "angleWeighted": "Angle-weighted",
+            "areaWeighted": "Area-weighted",
+            "equalWeighted": "Equal"
+          },
+          "transferRays": {
+            "facing": "Facing the surface",
+            "nearest": "Nearest"
+          }
+        },
+        "sizeFilter": {
+          "area": "Area",
+          "extent": "Largest half extent"
+        },
+        "textureSizing": {
+          "biased": "Normals at full size",
+          "drawDistance": "By draw distance",
+          "fixed": "Fixed size",
+          "screenSize": "By screen size",
+          "texelDensity": "By texel density"
+        },
+        "translucency": {
+          "seenThrough": "Seen through",
+          "surfaceOnly": "Surface only"
+        },
+        "uvMethod": {
+          "legacy": "Legacy layout",
+          "patchBuilder": "Patches",
+          "uvAtlas": "Spectral atlas",
+          "xAtlas": "Charts (xAtlas)"
         }
       }
     },

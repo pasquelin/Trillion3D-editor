@@ -1,26 +1,16 @@
-import { mdiTrashCanOutline } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
-import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
-import { ToggleField } from '@/components/ToggleField'
-import { WindowButton } from '@/components/WindowButton'
 import { WindowFailure } from '@/components/WindowFailure'
-import { WindowIconButton } from '@/components/WindowIconButton'
 import { WindowNote } from '@/components/WindowNote'
-import type { FieldSchema } from '@/engine/engineSchema'
-import { SchemaForm } from '@/features/settings/SchemaForm'
-import { HINT_BOTTOM, HINT_LEFT } from '@/helpers/tooltip'
-import { useEngineSchema } from '@/hooks/useEngineSchema'
+import { HINT_LEFT } from '@/helpers/tooltip'
 import { uniqueName } from '@/model/factory'
-import { EDIT_GESTURE } from '@/core/gesture'
-import { JsonValue } from '@/model/level'
 import { withField } from '@shared/collections'
+import { HlodLayerFields } from './HlodLayerFields'
 import {
-  CELL_SIZE,
-  LOADING_RANGE,
+  layerWithBuilder,
   defaultLayerOf,
-  expertHlod,
+  ENGINE_CHAIN,
   hlodForm,
   hlodProblem,
   layerName,
@@ -31,24 +21,12 @@ import {
   parentChoices,
 } from './hlodModel'
 import { NameField } from './NameField'
+import { BodyButton, RemoveButton } from './surfaceParts'
 
 /**
- * HLOD layers, a compiled model's or a scene's: each layer's type (its builder), its parent, whether
- * it streams, its grid, and every other setting the engine's schema gives its builder. Each edit
- * goes where its owner keeps them (`HlodEdits`).
+ * A compiled model's own HLOD layers, kept in its compile settings: each layer's name, then its
+ * recipe (`HlodLayerFields`, as a layer file's tab draws it), its parent among the model's layers.
  */
-
-/** The fields drawn on their own; the rest of a layer's schema is its builder's settings. */
-const OWN_FIELDS = ['name', 'builder', 'parent', 'spatiallyLoaded', 'cellSize', 'loadingRange']
-
-/** The window's names for the usual builders; another reads as the engine's word. */
-const BUILDER_WORDS: Record<string, string> = {
-  instanced: 'compile.inspector.builders.instanced',
-  merge: 'compile.inspector.builders.merge',
-  simplify: 'compile.inspector.builders.simplify',
-  approximate: 'compile.inspector.builders.approximate',
-  voxel: 'compile.inspector.builders.voxel',
-}
 
 /** What the window says for each form the compiler would refuse, before any job. */
 const REFUSED: Record<HlodProblem['reason'], string> = {
@@ -61,38 +39,19 @@ const REFUSED: Record<HlodProblem['reason'], string> = {
 /** The value of a list's « none » entry: a layer's name is trimmed, so none starts with a space. */
 const NONE = ' '
 
-const asJson = (value: unknown): JsonValue | null => {
-  const parsed = JsonValue.safeParse(value)
-  return parsed.success ? parsed.data : null
-}
-
 type LayerProps = {
   onRename: (from: string, to: string) => void
   layer: HlodLayer
   at: number
   layers: readonly HlodLayer[]
-  builders: readonly string[]
-  settings: Record<string, FieldSchema> | null
   onChange: (layer: HlodLayer) => void
   onRemove: () => void
 }
 
-function LayerSection({
-  onRename,
-  layer,
-  at,
-  layers,
-  builders,
-  settings,
-  onChange,
-  onRemove,
-}: LayerProps) {
+function LayerSection({ onRename, layer, at, layers, onChange, onRemove }: LayerProps) {
   const { t } = useTranslation()
   const name = layerName(layer)
   const id = `compile.layer.${at}`
-  const put = (field: string, value: JsonValue | null) => onChange(withField(layer, field, value))
-  const number = (field: string) => (typeof layer[field] === 'number' ? layer[field] : null)
-  const reset = (field: string) => (field in layer ? () => put(field, null) : undefined)
   const parent = typeof layer.parent === 'string' ? layer.parent : NONE
 
   return (
@@ -102,10 +61,10 @@ function LayerSection({
       // Folded, the layers read as a list of names.
       defaultOpen={false}
       actions={
-        <WindowIconButton
-          path={mdiTrashCanOutline}
+        <RemoveButton
+          surface="window"
           label={t('compile.inspector.removeLayer')}
-          tooltip={HINT_LEFT(t('compile.inspector.removeLayerHint'))}
+          hint={t('compile.inspector.removeLayerHint')}
           onClick={onRemove}
         />
       }
@@ -117,86 +76,32 @@ function LayerSection({
         scId={`${id}.name`}
         onCommit={to => onRename(name, to)}
       />
-      <SelectField<string>
-        label={t('compile.inspector.builder')}
-        value={typeof layer.builder === 'string' ? layer.builder : null}
-        options={builders.map(builder => ({
-          value: builder,
-          label: builder in BUILDER_WORDS ? t(BUILDER_WORDS[builder]) : builder,
-        }))}
-        hint={HINT_LEFT(t('compile.inspector.builderHint'))}
-        scId={`${id}.builder`}
-        // A builder refuses another's settings: a new type starts from its own defaults.
-        onChange={builder =>
-          onChange({
-            ...Object.fromEntries(
-              Object.entries(layer).filter(([field]) => OWN_FIELDS.includes(field)),
-            ),
-            builder,
-          })
-        }
-      />
-      <SelectField<string>
-        label={t('compile.inspector.parent')}
-        value={parent}
-        options={[
-          { value: NONE, label: t('compile.inspector.chainTop') },
-          ...parentChoices(layers, name, parent).map(other => ({ value: other, label: other })),
-        ]}
-        hint={HINT_LEFT(t('compile.inspector.parentHint'))}
-        scId={`${id}.parent`}
-        onChange={value => put('parent', value === NONE ? null : value)}
-      />
-      <ToggleField
-        label={t('compile.inspector.layerLoaded')}
-        value={layer.spatiallyLoaded !== false}
-        hint={HINT_LEFT(t('compile.inspector.layerLoadedHint'))}
-        scId={`${id}.spatiallyLoaded`}
-        onReset={reset('spatiallyLoaded')}
-        onChange={value => put('spatiallyLoaded', value)}
-      />
-      <NumberField
-        {...EDIT_GESTURE}
-        label={t('compile.inspector.cellSize')}
-        value={number('cellSize') ?? CELL_SIZE}
-        min={1}
-        step={1}
-        hint={HINT_LEFT(t('compile.inspector.cellSizeHint'))}
-        scId={`${id}.cellSize`}
-        onReset={reset('cellSize')}
-        onChange={value => put('cellSize', value)}
-      />
-      <NumberField
-        {...EDIT_GESTURE}
-        label={t('compile.inspector.loadingRange')}
-        value={number('loadingRange') ?? LOADING_RANGE}
-        min={1}
-        step={1}
-        hint={HINT_LEFT(t('compile.inspector.loadingRangeHint'))}
-        scId={`${id}.loadingRange`}
-        onReset={reset('loadingRange')}
-        onChange={value => put('loadingRange', value)}
-      />
-      {settings && (
-        <PropertySection
-          title={t('compile.inspector.builderSettings')}
-          description={t('compile.inspector.builderSettingsNote')}
-          scId={`${id}.settings`}
-          defaultOpen={false}
-        >
-          <SchemaForm
-            fields={settings}
-            values={layer}
-            scId={`${id}.settings`}
-            onChange={(field, value) => put(field, asJson(value))}
+      <HlodLayerFields
+        surface="window"
+        layer={layer}
+        id={id}
+        parent={
+          <SelectField<string>
+            label={t('compile.inspector.parent')}
+            value={parent}
+            options={[
+              { value: NONE, label: t('compile.inspector.chainTop') },
+              ...parentChoices(layers, name, parent).map(other => ({ value: other, label: other })),
+            ]}
+            hint={HINT_LEFT(t('compile.inspector.parentHint'))}
+            scId={`${id}.parent`}
+            onChange={value => onChange(withField(layer, 'parent', value === NONE ? null : value))}
           />
-        </PropertySection>
-      )}
+        }
+        // A builder refuses another's settings: a new type starts from its own defaults.
+        onBuilder={builder => onChange(layerWithBuilder(layer, builder))}
+        onField={(field, value) => onChange(withField(layer, field, value))}
+      />
     </PropertySection>
   )
 }
 
-/** Where the layers are kept: a compiled model's settings, or a scene. */
+/** Where the layers are kept: a compiled model's settings. */
 export type HlodEdits = {
   setLayers: (layers: readonly HlodLayer[], defaultLayer?: string | null) => void
   renameLayer: (from: string, to: string) => void
@@ -210,16 +115,6 @@ type HlodLayersProps = {
 
 export function HlodLayers({ effective, edits }: HlodLayersProps) {
   const { t } = useTranslation()
-  const schema = useEngineSchema()
-  const item = schema?.compiler.properties.hlod?.properties?.layers?.items
-  const builders = (item?.properties?.builder?.enum ?? []).filter(
-    value => typeof value === 'string',
-  )
-  const settings = item?.properties
-    ? Object.fromEntries(
-        Object.entries(item.properties).filter(([field]) => !OWN_FIELDS.includes(field)),
-      )
-    : null
   const form = hlodForm(effective)
   // A simple form the compiler refuses stands for no layers: its refusal is said instead.
   const problem = hlodProblem(effective.hlod)
@@ -246,28 +141,24 @@ export function HlodLayers({ effective, edits }: HlodLayersProps) {
       scId="compile.layers"
       plate
       actions={
-        <WindowButton
-          variant="secondary"
-          size="row"
-          {...HINT_BOTTOM(t('compile.inspector.addLayerHint'))}
+        <BodyButton
+          surface="window"
+          label={t('compile.inspector.addLayer')}
+          hint={t('compile.inspector.addLayerHint')}
           onClick={add}
-        >
-          {t('compile.inspector.addLayer')}
-        </WindowButton>
+        />
       }
     >
       {form === 'none' && (
         <>
           <WindowNote>{t('compile.inspector.noHlod')}</WindowNote>
           <div>
-            <WindowButton
-              variant="secondary"
-              size="row"
-              {...HINT_BOTTOM(t('compile.inspector.createChainHint'))}
-              onClick={() => set(layersOf({ hlod: expertHlod({}) ?? null }), 'hlod0')}
-            >
-              {t('compile.inspector.createChain')}
-            </WindowButton>
+            <BodyButton
+              surface="window"
+              label={t('compile.inspector.createChain')}
+              hint={t('compile.inspector.createChainHint')}
+              onClick={() => set(ENGINE_CHAIN, 'hlod0')}
+            />
           </div>
         </>
       )}
@@ -295,8 +186,6 @@ export function HlodLayers({ effective, edits }: HlodLayersProps) {
           layer={layer}
           at={at}
           layers={layers}
-          builders={builders}
-          settings={settings}
           onChange={next => set(layers.map((one, index) => (index === at ? next : one)))}
           onRemove={() => set(layers.filter((_, index) => index !== at))}
         />

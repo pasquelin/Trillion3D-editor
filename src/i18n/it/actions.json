@@ -38,12 +38,10 @@
       "attach": "Collega degli attori",
       "lockMovement": "Blocca lo spostamento",
       "getPartition": "Leggi l’HLOD e le griglie della scena",
-      "setHlodLayers": "Imposta i livelli HLOD della scena",
-      "renameHlodLayer": "Rinomina un livello HLOD della scena",
       "setPartitionGrids": "Imposta le griglie di caricamento della scena",
       "renamePartitionGrid": "Rinomina una griglia della scena",
       "setActorPartition": "Imposta HLOD e caricamento di un attore",
-      "showPartition": "Apri l’HLOD e le griglie della scena"
+      "setDefaultHlodLayer": "Scegli lo strato HLOD della scena"
     },
     "project": {
       "list": "Elenca i progetti",
@@ -623,6 +621,17 @@
     "cloud": {
       "browseAccountLibrary": "Sfoglia la libreria remota",
       "pull": "Scarica asset remoti"
+    },
+    "hlodLayer": {
+      "list": "Elenca gli strati HLOD",
+      "get": "Leggi uno strato HLOD",
+      "create": "Nuovo strato HLOD",
+      "set": "Sostituisci uno strato HLOD",
+      "update": "Modifica uno strato HLOD",
+      "save": "Salva lo strato HLOD",
+      "undo": "Annulla nello strato HLOD",
+      "redo": "Ripristina nello strato HLOD",
+      "createChain": "Crea una catena HLOD completa"
     }
   }
 }

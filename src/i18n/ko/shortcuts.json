@@ -697,6 +697,10 @@
     "canvasResetColors": {
       "title": "기본 색상",
       "help": "검은색을 앞에, 흰색을 뒤에 되돌려 놓습니다."
+    },
+    "hlodLayerNew": {
+      "title": "새 HLOD 레이어",
+      "help": "HLOD 레이어에 대해 새 문서 창을 엽니다: 이름, 시작 템플릿, 폴더를 정합니다"
     }
   },
   "keys": {

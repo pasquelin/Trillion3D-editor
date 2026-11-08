@@ -19,7 +19,8 @@
       "particleSystem": "Sistem partikel",
       "dataTable": "Tabel data",
       "skybox": "Langit",
-      "model": "Model 3D"
+      "model": "Model 3D",
+      "hlodLayer": "Lapisan HLOD"
     },
     "model": {
       "compiling": "Mengompilasi model…",
@@ -43,7 +44,8 @@
       "particleSystem": "Sistem partikel baru",
       "dataTable": "Tabel data baru",
       "skybox": "Langit baru",
-      "texture": "Gambar baru"
+      "texture": "Gambar baru",
+      "hlodLayer": "Lapisan HLOD baru"
     },
     "missing": "Dokumen ini tidak lagi terbuka.",
     "saveRefusedGuiTooNew": "Antarmuka ini berasal dari file yang ditulis oleh versi studio yang lebih baru. Menyimpannya akan menghapus apa yang tidak dapat dibaca versi ini — perbarui studio, atau mulai dari antarmuka baru.",
@@ -2992,6 +2994,18 @@
       "normal": "1024 × 1024 dengan #8080ff: peta normal datar, untuk digali atau dibuat timbul",
       "roughness": "1024 × 1024 dengan abu-abu sedang: peta kekasaran untuk dibuat lebih terang (doff) atau lebih gelap (mengkilap)",
       "mask": "1024 × 1024 dengan hitam: masker untuk dilukis putih di tempat efek harus tampak"
+    },
+    "hlodLayerTemplates": {
+      "light": "Ringan",
+      "merged": "Digabungkan",
+      "simplified": "Disederhanakan",
+      "silhouette": "Siluet"
+    },
+    "hlodLayerTemplateHints": {
+      "light": "Objek yang sama, lebih ringan: hutan tetap terlihat seperti hutan dari kejauhan",
+      "merged": "Semua objek dalam satu kotak menjadi satu objek, dengan satu tekstur",
+      "simplified": "Digabung dalam satu objek, lalu diringankan dengan lebih sedikit segitiga",
+      "silhouette": "Cangkang yang dibangun ulang dengan teksturnya yang difoto: yang paling ringan, untuk yang paling jauh"
     }
   }
 }

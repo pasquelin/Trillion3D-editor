@@ -38,12 +38,10 @@
       "attach": "附加 Actor",
       "lockMovement": "锁定移动",
       "getPartition": "读取场景的 HLOD 与加载栅格",
-      "setHlodLayers": "设置场景的 HLOD 层",
-      "renameHlodLayer": "重命名场景的 HLOD 层",
       "setPartitionGrids": "设置场景的加载栅格",
       "renamePartitionGrid": "重命名场景的加载栅格",
       "setActorPartition": "设置 Actor 的 HLOD 与加载",
-      "showPartition": "打开场景的 HLOD 与加载栅格"
+      "setDefaultHlodLayer": "选择场景的 HLOD 层"
     },
     "project": {
       "list": "列出项目",
@@ -623,6 +621,17 @@
     "cloud": {
       "browseAccountLibrary": "浏览远程素材库",
       "pull": "拉取远程资产"
+    },
+    "hlodLayer": {
+      "list": "列出 HLOD 层",
+      "get": "读取一个 HLOD 层",
+      "create": "新建 HLOD 层",
+      "set": "替换 HLOD 层",
+      "update": "修改 HLOD 层",
+      "save": "保存 HLOD 层",
+      "undo": "撤销 HLOD 层中的操作",
+      "redo": "重做 HLOD 层中的操作",
+      "createChain": "创建完整的 HLOD 链"
     }
   }
 }

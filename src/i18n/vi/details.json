@@ -458,11 +458,48 @@
       "apertureHint": "Khẩu độ ống kính, theo số f từ 1 đến 32: giá trị càng lớn thì cảnh càng giữ được nhiều phần rõ nét."
     },
     "partition": {
-      "title": "HLOD và tải theo vùng",
-      "pending": "Engine chưa thể xây dựng HLOD của cả cảnh: các cài đặt này được giữ cùng cảnh và chưa có tác dụng gì.",
-      "open": "Các lớp HLOD và lưới tải…",
-      "openHint": "Mở các lớp HLOD và lưới tải của cảnh này, trong số đó mỗi actor chiếm một vị trí trong Chi tiết của nó.",
-      "build": "Xây dựng HLOD"
+      "title": "HLOD",
+      "defaultLayer": "Lớp HLOD",
+      "defaultLayerHint": "Lớp tạo ra mô hình ở xa của mọi vật thể không chọn lớp nào khác. “Chuỗi mặc định của engine”: gồm 4 lớp, hlod0 đến hlod3, của chế độ đơn giản. Thả một tệp lớp HLOD vào đây, hoặc nhấn “+” để tạo lớp.",
+      "noLayer": "Chuỗi mặc định của engine",
+      "sceneLayer": "Của cảnh ({{name}})",
+      "layerHint": "Lớp HLOD tạo ra mô hình của vật thể này khi nó ở xa. “Của cảnh”: lớp mặc định của cảnh, nếu không có thì chuỗi mặc định của engine. Thả một tệp lớp HLOD vào đây, hoặc nhấn “+” để tạo lớp.",
+      "refused": {
+        "animated": "Mô hình có hoạt ảnh vẫn là một vật thể riêng: nó chưa vào được tải theo vùng hay HLOD. Engine đang xử lý việc này.",
+        "scripted": "Vật thể mang script hoặc thành phần làm nó di chuyển vẫn là một vật thể riêng: nó chưa vào được tải theo vùng hay HLOD. Engine đang xử lý việc này.",
+        "moving": "Vật thể do vật lý làm di chuyển vẫn là một vật thể riêng: nó chưa vào được tải theo vùng hay HLOD. Engine đang xử lý việc này.",
+        "graphMaterial": "Vật liệu của nó là một đồ thị, mà engine chưa biết nung thành hình ảnh cho mô hình ở xa: trong lúc chờ, vật thể vẫn tách riêng. Engine đang xử lý việc này."
+      }
+    },
+    "hlod": {
+      "stages": {
+        "object": "Vật thể 3D (m)",
+        "grouped": "Các vật thể gom nhóm (m)",
+        "near": "HLOD gần (m)",
+        "medium": "HLOD trung bình (m)",
+        "far": "HLOD xa (m)",
+        "level": "Cấp {{level}} (m)"
+      },
+      "stageHints": {
+        "object": "Vật thể được vẽ tới đâu, tính bằng mét. Mức chi tiết của nó tự giảm theo khoảng cách (chế độ xem “Mức chi tiết” cho thấy điều này). Vượt quá đó, các mô hình của nó sẽ thay thế.",
+        "grouped": "Các vật thể giống nhau, được gom nhóm để tốn ít tài nguyên hơn, được vẽ tới đâu: nhìn bằng mắt thì không thấy khác biệt. Mặc định, bằng {{factor}} lần khoảng cách của vật thể ở 3D.",
+        "near": "Mô hình đầu tiên được vẽ tới đâu: các vật thể trong một ô được hợp nhất thành một. Mặc định, bằng {{factor}} lần khoảng cách của vật thể ở 3D.",
+        "medium": "Một mô hình đơn giản hơn, trên các ô lớn hơn, được vẽ tới đâu. Mặc định, bằng {{factor}} lần khoảng cách của vật thể ở 3D.",
+        "far": "Mô hình đơn giản nhất được vẽ tới đâu; vượt quá đó thì không còn gì, trừ khi bật “Ở mọi khoảng cách”. Mặc định, bằng {{factor}} lần khoảng cách của vật thể ở 3D.",
+        "level": "Lớp “{{name}}” của chuỗi đặt ở chế độ chuyên gia được vẽ tới đâu. Mặc định, bằng {{factor}} lần khoảng cách của vật thể ở 3D."
+      },
+      "forever": "Ở mọi khoảng cách",
+      "foreverHint": "Khi bật, mô hình cuối cùng vẫn được vẽ ở mọi khoảng cách: vật thể đặt “Luôn luôn” thì không bao giờ biến mất, tới tận chân trời.",
+      "preview": "Xem trước",
+      "previewWaits": "Sẽ hiển thị vật thể như nó đang có ở giai đoạn này. Động cơ chưa tạo các mô hình của một cảnh: bản xem trước sẽ đi cùng chúng.",
+      "visible": "Hiển thị tới",
+      "visibleHint": "Tới đâu thì còn thấy vật thể này. Một khoảng cách: vượt quá đó, nó biến mất, không có mô hình (một thùng rác ở 256 m). Ngược lại, nó đi qua các mô hình của cảnh, tới mô hình cuối cùng, hoặc luôn hiển thị nếu cảnh bật “Ở mọi khoảng cách” (một tòa nhà).",
+      "always": "Luôn luôn",
+      "expert": "Chế độ chuyên gia",
+      "expertHint": "Tắt: các giai đoạn của một vật thể, từ gần tới xa, mỗi giai đoạn một khoảng cách. Bật: mọi cài đặt của động cơ — các giai đoạn của chế độ đơn giản là khoảng cách tải của vật thể, rồi một chuỗi lớp HLOD, mỗi lớp với phạm vi của nó. Áp dụng cho mọi mục HLOD.",
+      "foreverFrom": "từ {{distance}} tới ở mọi khoảng cách",
+      "hashSetOnly": "Các giai đoạn này chỉ áp dụng cho cách chia mặc định của engine: cảnh này chọn cách khác, hãy đặt ở chế độ chuyên gia.",
+      "untilLast": "Cùng với mô hình của nó, tới {{distance}}"
     }
   }
 }

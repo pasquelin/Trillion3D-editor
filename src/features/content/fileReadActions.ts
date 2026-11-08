@@ -33,6 +33,7 @@ const TEXT_KINDS = new Set<AssetKind>([
   'dataTable',
   // glTF is JSON, and a sky's holds no binary: an agent reads it as text.
   'skybox',
+  'hlodLayer',
 ])
 
 export async function existingFile(path: string) {

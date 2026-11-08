@@ -47,8 +47,6 @@ export type DialogRequest = { id: number } & (
   /** ADS's file information window, on one project path. */
   | { kind: 'fileInfo'; path: string; resolve: () => void }
   | { kind: 'bulkRename'; paths: readonly string[]; resolve: () => void }
-  /** The open scene's HLOD layers and streaming grids. */
-  | { kind: 'scenePartition'; resolve: () => void }
   /** The motions of one compiled model, by its manifest. */
   | { kind: 'characterAnimation'; path: string; resolve: () => void }
   /** `asked` counts the requests: asked again while open, the window moves to `section`. */
@@ -153,13 +151,6 @@ export function showCharacterAnimation(path: string, ended: () => void): void {
 export function closeCharacterAnimation(path: string): void {
   const open = useDialogStore.getState().stack.find(item => item.kind === 'characterAnimation')
   if (open?.kind === 'characterAnimation' && open.path === path) settle(open)
-}
-
-/** The scene's partition window, once. */
-export function showScenePartition(): Promise<void> {
-  if (useDialogStore.getState().stack.some(item => item.kind === 'scenePartition'))
-    return Promise.resolve()
-  return new Promise(resolve => push({ kind: 'scenePartition', resolve }))
 }
 
 export function showInfo(kind: 'about' | 'licences'): Promise<void> {

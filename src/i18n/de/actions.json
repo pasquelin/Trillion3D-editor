@@ -38,12 +38,10 @@
       "attach": "Akteure anhängen",
       "lockMovement": "Bewegung sperren",
       "getPartition": "HLOD und Raster der Szene lesen",
-      "setHlodLayers": "HLOD-Layer der Szene einstellen",
-      "renameHlodLayer": "HLOD-Layer der Szene umbenennen",
       "setPartitionGrids": "Streaming-Raster der Szene einstellen",
       "renamePartitionGrid": "Raster der Szene umbenennen",
       "setActorPartition": "HLOD und Streaming eines Akteurs einstellen",
-      "showPartition": "HLOD und Raster der Szene öffnen"
+      "setDefaultHlodLayer": "HLOD-Layer der Szene wählen"
     },
     "project": {
       "list": "Projekte auflisten",
@@ -623,6 +621,17 @@
     "cloud": {
       "browseAccountLibrary": "Die entfernte Bibliothek durchsuchen",
       "pull": "Entfernte Assets abrufen"
+    },
+    "hlodLayer": {
+      "list": "HLOD-Layer auflisten",
+      "get": "Einen HLOD-Layer lesen",
+      "create": "Neuer HLOD-Layer",
+      "set": "Einen HLOD-Layer ersetzen",
+      "update": "Einen HLOD-Layer ändern",
+      "save": "HLOD-Layer speichern",
+      "undo": "Rückgängig im HLOD-Layer",
+      "redo": "Wiederholen im HLOD-Layer",
+      "createChain": "Eine vollständige HLOD-Kette erstellen"
     }
   }
 }

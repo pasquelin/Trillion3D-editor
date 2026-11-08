@@ -697,6 +697,10 @@
     "canvasResetColors": {
       "title": "Colori predefiniti",
       "help": "Rimette il nero in primo piano e il bianco sullo sfondo."
+    },
+    "hlodLayerNew": {
+      "title": "Nuovo strato HLOD",
+      "help": "Apre la finestra Nuovo documento sul livello HLOD: il suo nome, il suo modello di partenza e la sua cartella"
     }
   },
   "keys": {

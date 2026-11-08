@@ -54,7 +54,8 @@
       "dataTable": "数据表",
       "other": "文件",
       "project": "项目",
-      "skybox": "天空盒"
+      "skybox": "天空盒",
+      "hlodLayer": "HLOD 层"
     },
     "trashEmpty": "回收站是空的。",
     "menu": {
@@ -147,7 +148,8 @@
         "particleSystem": "粒子系统",
         "dataTable": "数据表",
         "other": "其他文件",
-        "skybox": "天空"
+        "skybox": "天空",
+        "hlodLayer": "HLOD 层"
       }
     },
     "collections": {
@@ -208,7 +210,8 @@
       "levelSequence": "游戏的序列：过场动画和脚本化动画，由 Sequencer 打开",
       "material": "网格体所使用的材质和材质实例；每一个都可在材质编辑器中打开",
       "particleSystem": "粒子系统：火焰、烟雾、火花……效果 Actor 会在场景中播放其中之一",
-      "skybox": "天空：图像或 360° 视频、其太阳和颜色分级；每个都在各自的编辑器中打开，双击放在这里的图像即可将其变成天空"
+      "skybox": "天空：图像或 360° 视频、其太阳和颜色分级；每个都在各自的编辑器中打开，双击放在这里的图像即可将其变成天空",
+      "hlodLayer": "HLOD 层：远处物体所用简化模型的配方；每个层在其自己的标签页中打开"
     },
     "importing": {
       "writing": "写入中…",

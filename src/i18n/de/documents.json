@@ -19,7 +19,8 @@
       "particleSystem": "Partikelsystem",
       "dataTable": "Datentabelle",
       "skybox": "Himmel",
-      "model": "3D-Modell"
+      "model": "3D-Modell",
+      "hlodLayer": "HLOD-Layer"
     },
     "model": {
       "compiling": "Modell wird kompiliert…",
@@ -43,7 +44,8 @@
       "particleSystem": "Neues Partikelsystem",
       "dataTable": "Neue Datentabelle",
       "skybox": "Neuer Himmel",
-      "texture": "Neues Bild"
+      "texture": "Neues Bild",
+      "hlodLayer": "Neuer HLOD-Layer"
     },
     "missing": "Dieses Dokument ist nicht mehr geöffnet.",
     "saveRefusedGuiTooNew": "Diese Benutzeroberfläche stammt aus einer Datei, die von einer neueren Version des Studios geschrieben wurde. Sie zu speichern würde löschen, was diese Version nicht lesen kann — aktualisieren Sie das Studio, oder beginnen Sie mit einer neuen Benutzeroberfläche.",
@@ -2992,6 +2994,18 @@
       "normal": "1024 × 1024 in #8080ff: eine flache Normal-Map zum Eingraben oder Prägen",
       "roughness": "1024 × 1024 in mittlerem Grau: eine Rauheitskarte zum Aufhellen (matt) oder Abdunkeln (glänzend)",
       "mask": "1024 × 1024 in Schwarz: eine Maske, die dort weiß zu malen ist, wo der Effekt sichtbar werden soll"
+    },
+    "hlodLayerTemplates": {
+      "light": "Erleichtert",
+      "merged": "Zusammengeführt",
+      "simplified": "Vereinfacht",
+      "silhouette": "Silhouette"
+    },
+    "hlodLayerTemplateHints": {
+      "light": "Dieselben Objekte, leichter: Ein Wald bleibt aus der Ferne ein Wald",
+      "merged": "Alle Objekte einer Zelle werden zu einem einzigen Objekt mit einer einzigen Textur",
+      "simplified": "In ein einziges Objekt zusammengeführt, dann mit weniger Dreiecken erleichtert",
+      "silhouette": "Eine neu berechnete Hülle mit ihren fotografierten Texturen: die leichteste, für das Fernste"
     }
   }
 }

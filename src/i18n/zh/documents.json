@@ -19,7 +19,8 @@
       "particleSystem": "粒子系统",
       "dataTable": "数据表",
       "skybox": "天空",
-      "model": "三维模型"
+      "model": "三维模型",
+      "hlodLayer": "HLOD 层"
     },
     "model": {
       "compiling": "正在编译模型…",
@@ -43,7 +44,8 @@
       "particleSystem": "新建粒子系统",
       "dataTable": "新建数据表",
       "skybox": "新建天空",
-      "texture": "新建图像"
+      "texture": "新建图像",
+      "hlodLayer": "新建 HLOD 层"
     },
     "missing": "这个文档已经不在打开状态。",
     "saveRefusedGuiTooNew": "这个界面来自一个由更新版本的工作室写入的文件。保存会抹掉这个版本读不出来的部分——把工作室更新，或者从一个新界面重新开始。",
@@ -2992,6 +2994,18 @@
       "normal": "1024 × 1024，颜色为 #8080ff：平坦的法线贴图，用于凹陷或浮雕",
       "roughness": "1024 × 1024，中灰色：粗糙度贴图，调亮可使材质哑光，调暗则更有光泽",
       "mask": "1024 × 1024，黑色：用白色绘制蒙版，标出效果应显示的位置"
+    },
+    "hlodLayerTemplates": {
+      "light": "轻量",
+      "merged": "合并",
+      "simplified": "简化布景",
+      "silhouette": "远处轮廓"
+    },
+    "hlodLayerTemplateHints": {
+      "light": "相同的对象，但更轻量：远看森林依然是森林",
+      "merged": "一个格子内的所有对象合并为一个对象，共用一张贴图",
+      "simplified": "合并成一个对象，然后减少三角面以减轻负担",
+      "silhouette": "重建的外壳并使用拍摄的贴图，最为轻量：适用于最远处"
     }
   }
 }

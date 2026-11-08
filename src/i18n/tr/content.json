@@ -54,7 +54,8 @@
       "dataTable": "Veri tablosu",
       "other": "Dosya",
       "project": "Proje",
-      "skybox": "Skybox"
+      "skybox": "Skybox",
+      "hlodLayer": "HLOD katmanı"
     },
     "trashEmpty": "Çöp boş.",
     "menu": {
@@ -147,7 +148,8 @@
         "particleSystem": "Parçacık sistemleri",
         "dataTable": "Veri tabloları",
         "other": "Diğer dosyalar",
-        "skybox": "Gökyüzleri"
+        "skybox": "Gökyüzleri",
+        "hlodLayer": "HLOD katmanları"
       }
     },
     "collections": {
@@ -208,7 +210,8 @@
       "levelSequence": "Oyunun sekansları: sinematikler ve betiklerle sürülen animasyonlar; Sequencer bunları açar",
       "material": "Meshlerin taşıdığı materyaller ve materyal örnekleri; her biri materyal düzenleyicisinde açılır",
       "particleSystem": "Parçacık sistemleri: ateş, duman, kıvılcımlar… Bir parçacık efekti aktörü sahnede birini oynatır",
-      "skybox": "Gökyüzleri: 360° bir görüntü ya da video, güneşi ve renk düzenlemesi; her biri kendi düzenleyicisinde açılır ve buraya konan bir görüntüye çift tıklamak ondan bir gökyüzü yapar"
+      "skybox": "Gökyüzleri: 360° bir görüntü ya da video, güneşi ve renk düzenlemesi; her biri kendi düzenleyicisinde açılır ve buraya konan bir görüntüye çift tıklamak ondan bir gökyüzü yapar",
+      "hlodLayer": "HLOD katmanları: uzaktaki nesnelerin yerini tutan basitleştirilmiş modellerin tarifleri; her biri kendi sekmesinde açılır"
     },
     "importing": {
       "writing": "Yazılıyor…",

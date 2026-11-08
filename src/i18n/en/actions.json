@@ -38,12 +38,10 @@
       "attach": "Attach actors",
       "lockMovement": "Lock movement",
       "getPartition": "Read the scene’s HLOD and grids",
-      "setHlodLayers": "Set the scene’s HLOD layers",
-      "renameHlodLayer": "Rename a scene HLOD layer",
       "setPartitionGrids": "Set the scene’s streaming grids",
       "renamePartitionGrid": "Rename a scene grid",
       "setActorPartition": "Set an actor’s HLOD and streaming",
-      "showPartition": "Open the scene’s HLOD and grids"
+      "setDefaultHlodLayer": "Pick the scene's HLOD layer"
     },
     "project": {
       "list": "List",
@@ -623,6 +621,17 @@
     "cloud": {
       "browseAccountLibrary": "Browse the remote library",
       "pull": "Fetch remote assets"
+    },
+    "hlodLayer": {
+      "list": "List the HLOD layers",
+      "get": "Read an HLOD layer",
+      "create": "New HLOD layer",
+      "set": "Replace an HLOD layer",
+      "update": "Change an HLOD layer",
+      "save": "Save the HLOD layer",
+      "undo": "Undo in the HLOD layer",
+      "redo": "Redo in the HLOD layer",
+      "createChain": "Make a whole HLOD chain"
     }
   }
 }

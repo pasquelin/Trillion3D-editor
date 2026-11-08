@@ -2335,6 +2335,146 @@
       "hairEndingPoint": "Fügt jeder Kurve einer Haarsträhne (Alembic oder USD) einen Kontrollpunkt mehr hinzu, ein Zehntel ihres letzten Segments über ihr Ende hinaus, damit das Dreiecksband dieses letzte Segment behält. Ausgeschaltet wird kein Punkt hinzugefügt. Standardmäßig aktiviert.",
       "hairGroups": "Einstellungen der Haargruppen, in JSON eingegeben und über ihre Nummer bezeichnet. Zwei Optionen: die Rasterisierungsstabilität, die das Kantenflimmern der Gruppe vermeidet, sie aber dicker erscheinen lassen kann, und die Beleuchtungsstreuung, durch die kurze Haare das Licht der darunterliegenden Oberfläche aufnehmen, etwa wie die Haut. Standardmäßig folgt jede Gruppe der Einstellung des Projekts."
     },
+    "compilerGrid": {
+      "name": "Der Name dieser Ladedistanz, über den Objekte sie wählen; Groß- und Kleinschreibung spielt keine Rolle, und er enthält weder Doppelpunkt noch Punkt. Nur die erste darf ohne Namen bleiben: Sie heißt dann MainPartition.",
+      "cellSize": "Die Seitenlänge in Metern der kleinsten Zellen, in die die Welt für diese Distanz zerlegt wird; eine Zelle lädt vollständig, sobald die Reichweite sie berührt. Kleiner: feineres Laden, aber mehr Zellen zu verfolgen. Über 0.",
+      "loadingRange": "Wie weit in Metern um die Ansicht die Zellen dieser Distanz geladen werden. Größer: Objekte erscheinen von weiter her, aber mehr bleibt im Speicher. Über 0.",
+      "priority": "Wenn mehrere Distanzen gleichzeitig laden müssen, kommt der kleinste Wert zuerst. Eine ganze Zahl, standardmäßig 0.",
+      "origin": "Der Punkt in Metern, von dem aus das Zellraster beginnt: x, dann z am Boden, oder x, y und z beim Schema „Hash-Menge“ (die Höhe zählt dann nur, wenn das Raster nicht flach ist). Verschieben, damit die Zellkanten an anderer Stelle liegen.",
+      "blockOnSlowStreaming": "Aktiviert: Sobald das erste Bild gezeigt wird, hält das Bild an, solange eine benötigte Zelle nahe der Ansicht noch nicht angezeigt wird, damit nie ein Loch sichtbar wird. Greift nur, wenn die Welteinstellung „Bei langsamem Streaming blockieren“ eingeschaltet ist; HLOD-Raster warten nie. Standardmäßig aus.",
+      "streamBounds": "Nur beim Schema „Hash-Menge“: Welche Box die Reichweite berühren muss, damit eine der kleinsten Zellen geladen wird – die Box um ihre Objekte, die eigene Box der Zelle oder die erste, die von der zweiten beschnitten wird (Standard). Größere Zellen werden immer über die Box ihrer Objekte geladen.",
+      "flat": "Nur unter dem Schema „Hash-Menge“: aktiviert (Standard) zerschneiden die Zellen nur den Boden, und die Höhe zählt nicht. Deaktiviert zerschneiden sie auch die Höhe, und eine Zelle lädt, sobald die Ansicht in dreidimensionaler Reichweite in sie eintritt: bei einer sehr vertikalen Welt, einem Turm, Stockwerken.",
+      "hlodGrids": "Nur unter dem Schema „Hash-Menge“: die Zellgröße und die Reichweite in Metern jeder Stufe ferner Ersatzmodelle, von Stufe 0 an aufwärts. Eine leer gelassene Stufe übernimmt die dieser Distanz, multipliziert mit 2, dann 4, dann 8 … von einer Stufe zur nächsten.",
+      "hlodLayers": "Nur unter dem Schema „Hash-Menge“: die HLOD-Layer, die auf dieser Distanz zellweise geladen werden (standardmäßig alle). Die Ersatzmodelle eines Layers, der nicht in der Liste steht, werden trotzdem erstellt, bleiben aber immer geladen.",
+      "hlodLayerGrids": "Nur unter dem Schema „Hash-Menge“: gibt einigen HLOD-Layern ein eigenes Raster mit eigener Zellgröße und Reichweite in Metern, statt das ihrer Stufe zu verwenden. Jeder Eintrag benennt mindestens einen Layer, ein Layer erscheint höchstens in einem Eintrag, und eine leer gelassene Größe übernimmt die der Stufe.",
+      "nestedLevels": "Nur unter dem Schema „Räumlicher Hash“: aktiviert liegt jede Zelle einer Stufe genau in einer Zelle der Stufe darüber. Deaktiviert hat jede Stufe außer der obersten eine Zelle mehr pro Seite, versetzt, damit ihre Kanten zwischen denen der benachbarten Stufen liegen. Nur die Einstellung der ersten Distanz zählt.",
+      "pullCoarser": "Nur unter dem Schema „Räumlicher Hash“: aktiviert lädt eine angeforderte Zelle auch die größeren Zellen, die sie überlappen, und diese wiederum, solange die Stufen nicht ineinander verschachtelt sind. Nur die Einstellung der ersten Distanz zählt.",
+      "smallByCentre": "Nur unter dem Schema „Räumlicher Hash“: aktiviert (Standard) kommt ein Objekt, das am Boden nicht größer ist als eine der kleinsten Zellen, in die Zelle unter seinem Mittelpunkt. Deaktiviert kommt es in die erste Stufe, in der es nur eine einzige Zelle berührt. Nur die Einstellung der ersten Distanz zählt."
+    },
+    "compilerLayer": {
+      "name": "Der eindeutige Name des Layers, über den Objekte, andere Layer und Ladedistanzen auf ihn verweisen.",
+      "builder": "Wie der Layer das ferne Ersatzmodell seiner Objekte erstellt: dieselben Objekte, leichter gemacht, zu einem einzigen Objekt zusammengeführt, zusammengeführt und vereinfacht, eine neu berechnete Silhouette oder kleine Würfel. Jeder Typ hat eigene Einstellungen und lehnt die der anderen ab.",
+      "parent": "Der Layer, der noch weiter entfernt ein Ersatzmodell dieser Ersatzmodelle erstellt; bei dem letzten der Kette keiner. Ein Layer „Dieselben Objekte, leichter“ oder „In ein Objekt zusammengeführt, das seine Materialien behält“ kann nicht über einem Layer stehen, dessen Ersatzmodelle eigene Materialien tragen.",
+      "accuracy": "Nur für den Typ „Neu berechnete Silhouette“: die Größe in Metern der kleinen Würfel, in die die Form der Objekte eingelesen wird, bevor sie zu einer Hülle geschlossen wird. Kleiner: eine treuere Silhouette, aber langsamer zu berechnen. Standardmäßig 1 m.",
+      "deviation": "Nur für den Typ „Neu berechnete Silhouette“: um wie viel Meter die vereinfachte Hülle von der eingelesenen Form abweichen darf. Kleiner: eine treuere Form, aber mehr Dreiecke. Standardmäßig 0,1 m.",
+      "textureSize": "Die Seitenlänge in Pixeln des Bildes, in das die Farben des Ersatzmodells eingebrannt werden: eine Zweierpotenz von 16 bis 8192 (standardmäßig 1024). Wird von „Neu berechnete Silhouette“ gelesen, von „In ein Objekt zusammengeführt“, wenn es die Materialien zusammenführt, und von „Zusammengeführt und vereinfacht“, wenn die Texturgröße fest ist oder der Normal Map folgt.",
+      "approximation": "Nur für den Typ „Neu berechnete Silhouette“: die Schritte, mit denen sie erstellt wird, jeweils auf ihrem Standardwert, solange man sie nicht anfasst. Ein Multiplikator zählt in den kleinen Würfeln des Layers.",
+      "approximationFields": {
+        "voxelClamp": "Die größte Anzahl kleiner Würfel über die Diagonale des Bereichs, von 64 bis 1290 (standardmäßig 1024): sie begrenzt die Genauigkeit auf einer sehr großen Zelle, damit die Berechnung vertretbar bleibt.",
+        "autoThicken": "Aktiviert (standardmäßig) wird ein Teil, der für die Würfel zu dünn ist, etwa ein Blatt oder ein Zaun, durch eine Hülle verdickt, damit er nicht aus der Silhouette verschwindet.",
+        "thicknessMultiplier": "Die Dicke, die ein dünner Teil nach dem Verdicken erreicht, gezählt in kleinen Würfeln (standardmäßig 1,5).",
+        "ignoreTinyParts": "Aktiviert (standardmäßig) wird ein wirklich winziger dünner Teil entfernt statt verdickt: aus der Ferne würde man ihn nicht sehen.",
+        "tinyPartMultiplier": "Die Größe, gezählt in kleinen Würfeln, unterhalb der ein dünner Teil als winzig gilt (standardmäßig 0,05).",
+        "windingThreshold": "Der Wert von 0,01 bis 0,99, ab dem ein Punkt als innerhalb der Objekte gilt (Standard: 0,5). Niedriger: Schlecht geschlossene Objekte füllen sich besser, dafür können Mulden verstopfen.",
+        "fillGaps": "Ist dies aktiviert (Standard), werden kleine Spalten zwischen den Objekten geschlossen, für eine zusammenhängende Hülle.",
+        "gapDistance": "Die Breite in Metern der breitesten geschlossenen Spalte (Standard: 0,1 m). Größer: Enge Durchgänge können verstopft werden.",
+        "occlusion": "Welche verdeckten Dreiecke entfernt werden: solche, die kein Strahl von außen erreicht (Standard), oder keine. Sie zu entfernen erleichtert das Proxy, ohne das Sichtbare daran zu verändern.",
+        "occludeFromBelow": "Ist dies aktiviert (Standard), verdeckt ein Boden unter der Hülle alles, was nur nach unten zeigt; dieses wird dann entfernt: Die Unterseite eines Gebäudes ist nie zu sehen.",
+        "simplification": "Was bestimmt, wie viele Dreiecke behalten werden: die zulässige Abweichung der Ebene (Standard), eine Anzahl Dreiecke pro Quadratmeter oder eine feste Anzahl Dreiecke.",
+        "triangleCount": "Wie viele Dreiecke behalten werden, wenn die Vereinfachung eine feste Anzahl anstrebt, von 16 bis über zwei Milliarden (Standard: 2000).",
+        "trianglesPerSquareMetre": "Wie viele Dreiecke pro Quadratmeter Oberfläche behalten werden, wenn die Vereinfachung eine Dichte anstrebt, mindestens 0,01 (Standard: 2).",
+        "simplifyPrePass": "Ist dies aktiviert (Standard), vereinfacht zuerst ein schneller Durchgang eine sehr dichte Hülle, bevor die feine Vereinfachung folgt.",
+        "hardNormals": "Ist dies aktiviert (Standard), behalten zwei Flächen, die um mehr als den Winkel der scharfen Kanten abknicken, jeweils ihre eigene Schattierung, für scharfe Ecken; ausgeschaltet wird alles geglättet.",
+        "hardNormalAngle": "Der Winkel in Grad, von 0 bis 90, ab dem zwei benachbarte Flächen eine scharfe Kante bilden (Standard: 60°).",
+        "uvMethod": "Wie die Hülle flach ausgebreitet wird, um ihr Bild aufzunehmen: in Teilstücken, die wachsen und dann geglättet werden (Standard), in zu Inseln zusammengefassten Teilen oder in Stücken, die durch eine Analyse der Oberfläche geschnitten werden.",
+        "uvAtlasStretch": "Nur bei der Abwicklung durch Oberflächenanalyse: wie stark, von 0 bis 1, das Bild auf einem Stück gedehnt werden darf (Standard: 0,1). Höher: weniger Stücke, aber ein stärker verzerrtes Bild.",
+        "initialPatches": "Nur bei der Abwicklung in Teilstücken: die Anzahl der Teilstücke am Anfang, bevor sie zu Inseln verschmelzen (Standard: 250).",
+        "curvatureAlignment": "Nur bei der Abwicklung in Teilstücken: das Gewicht der Richtungsänderungen der Oberfläche bei der Bildung der Teilstücke, von 0,01 bis 100 (Standard: 1). Höher: Teilstücke folgen Ecken besser.",
+        "mergingThreshold": "Nur bei der Abwicklung in Teilstücken: die Flächenverzerrung, die eine Insel erreichen darf, wenn Teilstücke mit ihr verschmelzen, mindestens 1 (Standard: 1,5). Höher: weniger Inseln, aber stärker verzerrt.",
+        "maxAngleDeviation": "Nur bei der Abwicklung in Teilstücken: um wie viele Grad, von 0 bis 180, die Ausrichtung zweier verschmolzener Teilstücke abweichen darf (Standard: 45°).",
+        "captureResolution": "Die Seitenlänge in Pixeln jeder Ansicht, aus der die Farben der Objekte für das Backen gelesen werden, bis 16384 (Standard: 2048); 0 übernimmt die Texturgröße.",
+        "captureFieldOfView": "Der horizontale Sichtwinkel jeder Aufnahme, in Grad von 5 bis 160 (Standard: 30°).",
+        "nearPlane": "Die Entfernung in Metern, unterhalb derer eine Aufnahme nichts sieht, von 0,00001 bis 10 (Standard: 0,01 m).",
+        "multiSampling": "Die Textur wird so oft pro Seite größer gebacken, dann verkleinert, für weichere Kanten, bis 8; 0 oder 1 bewirkt nichts (Standard: 0). Höher: langsameres Backen.",
+        "captureAnisotropy": "Die höchste Anzahl an Samples, die gelesen werden, um eine schräg gesehene Textur beim Backen zu lesen, von 1 bis 16 (Standard: 8). Höher: schärfere schräge Texturen.",
+        "maps": "Die Bilder, die zusätzlich zur Farbe gebacken werden. Rauheit, Metall und Glanzlicht teilen sich ein einziges Bild; ein nicht gebackener Wert erhält eine Rauheit von 0,5 und Metall von 0. Standardmäßig nur die Normal-Map.",
+        "mapsFields": {
+          "normal": "Backt ein Bild des feinen Reliefs, das kleine Details unter dem Licht erhält. Standardmäßig aktiviert.",
+          "roughness": "Backt ein Bild dessen, was matt oder glänzend ist; sonst hat das ganze Proxy eine mittlere Rauheit von 0,5. Standardmäßig deaktiviert.",
+          "metallic": "Backt ein Bild dessen, was aus Metall ist; sonst ist nichts aus Metall. Standardmäßig deaktiviert.",
+          "specular": "Backt ein Bild der Stärke der Spiegelungen, zusammen mit Rauheit und Metall in einem einzigen Bild gepackt. Standardmäßig deaktiviert.",
+          "emissive": "Backt ein Bild dessen, was aus eigenem Licht leuchtet: Bildschirme, Lampen, Neonröhren. Standardmäßig deaktiviert."
+        },
+        "baseCapping": "Wie die Unterseite der Szene geschlossen wird, bevor ihr Volumen gelesen wird: gar nicht (Standard), durch einen flachen, nach unten gerichteten Deckel, um die Punkte nahe dem tiefsten Punkt gezogen, oder durch diesen Deckel zu einer dicken Platte erhoben. Nützlich, wenn Objekte unten offen sind, etwa auf dem Boden stehende Fassaden.",
+        "baseHeight": "Die Höhe in Metern über dem tiefsten Punkt der Szene, unter der Punkte zum Zeichnen des Bodendeckels der Basis dienen. 0 (Standard): das Doppelte der Genauigkeit der Ebene.",
+        "baseThickness": "Für eine als Platte geschlossene Basis: ihre Dicke in Metern. 0 (Standard): die Dicke der verdickten dünnen Teile, sofern sie verdickt sind, sonst das 1,25-Fache der Genauigkeit der Ebene.",
+        "groundClipping": "Wie eine horizontale Ebene auf Bodenhöhe die Hülle beschneidet: überhaupt nicht (Standard), indem unter den verdeckten Flächen die vollständig darunterliegenden Dreiecke entfernt werden, indem geschnitten und das Darunterliegende entfernt wird oder indem jedes Loch geschnitten und flach wieder geschlossen wird. So fällt keine Rechenlast für das an, was unter dem Gelände liegt.",
+        "groundHeight": "Die Höhe der Bodenschnittebene in Metern entlang der Hochachse der Welt (standardmäßig 0).",
+        "useRenderLODMeshes": "Eingeschaltet wird jedes Netz so gelesen, wie die Grafikkarte es hält: Seine Punkte bleiben dort getrennt, wo sich ihre Attribute unterscheiden, statt nach der Position verschweißt zu werden. Standardmäßig ausgeschaltet."
+      },
+      "simplification": "Nur für den Typ Zusammengeführt und vereinfacht: Die Objekte werden aus ihrem Volumen neu aufgebaut, für die Entfernung vereinfacht, aus der der Proxy erstmals erscheint, und danach werden ihre Farben auf ein Bild übertragen. Längen in Metern.",
+      "simplificationFields": {
+        "voxel": "Die Größe in Metern der kleinen Würfel, in die die Objekte eingelesen werden, mindestens 0,001. Leer: aus der Bildschirmgröße abgeleitet, bei der der Proxy erstmals erscheint.",
+        "gapWidth": "Die Breite in Metern der größten Lücke, die zwischen den Objekten geschlossen wird; 0 (Standard) schließt keine.",
+        "unresolvedColor": "Die Farbe als drei Werte von 0 bis 255 (Rot, Grün, Blau) eines Bildpunkts, für den kein Ursprungsobjekt gefunden wird. Standardmäßig Schwarz.",
+        "transferDistance": "Wie weit ein Strahl in Metern nach den Ursprungsobjekten sucht, um deren Farben zu übernehmen. Leer: sechs Würfel.",
+        "hardAngle": "Der Winkel in Grad von 0 bis 180, ab dem zwei Flächen ihre Punkte für eine scharfe Kante trennen. Eingeschaltet ohne Wert: 130°; ausgeschaltet (Standard): alles wird geglättet.",
+        "normalMethod": "Wie die Schattierung eines Punkts die ihn umgebenden Flächen mischt: nach dem Winkel, den jede dort bildet (Standard), nach ihrer Fläche oder alle gleich gewichtet.",
+        "gapSteps": "Die größte Anzahl an Schritten von 0 bis 64, die zum Schließen der Lücken aufgewendet wird, bevor zu einem gröberen Raster gewechselt wird (standardmäßig 7); 0 schließt keine Lücke.",
+        "transferRays": "Welches Objekt einen Übertragungsstrahl behält, der in beide Richtungen geschickt wird: das nächste (Standard) oder zuerst das, das dem Strahl zugewandt ist.",
+        "separateFoldedWalls": "Eingeschaltet werden die Flächen, die die Vereinfachung aufeinandergefaltet hat, um je einen Siebtel Würfel leicht auseinandergeschoben, damit sie auf dem Bildschirm nicht ineinander verschwimmen. Standardmäßig ausgeschaltet.",
+        "serialSimplify": "Eingeschaltet durchläuft die Vereinfachung das ganze Netz in einem einzigen Durchgang, statt es zuerst in Scheiben zu bearbeiten. Standardmäßig ausgeschaltet."
+      },
+      "lodSelection": "Nur für den Typ In ein Objekt zusammengeführt: Welche Detailstufe jedes Objekts zusammengeführt wird — die, die es bei der gewählten Bildschirmgröße zeigen würde (Standard), oder seine leichteste Version. Das zusammengeführte Netz wird danach nie vereinfacht.",
+      "lodScreenSize": "Nur für den Typ In ein Objekt zusammengeführt: der Anteil des Bildschirms, über 0 und bis 1, den ein Objekt bei der Wahl seiner Detailstufe einnimmt (standardmäßig 0,25, ein Viertel des Bildschirms).",
+      "collapseEquivalentMaterials": "Nur für den Typ In ein Objekt zusammengeführt: Zwei identische Materialien unter zwei Namen werden zu einem, was das Zeichnen erleichtert. Standardmäßig eingeschaltet.",
+      "mergeMaterials": "Nur für den Typ In ein Objekt zusammengeführt: Eingeschaltet wird jedes Material in ein einziges Bild gebacken, und der Proxy wird in einem Zug gezeichnet; ausgeschaltet (Standard) behält jedes Teil das Material seines Objekts.",
+      "bakeVertexColors": "Nur für den Typ In ein Objekt zusammengeführt, der seine Materialien behält: Der Proxy behält die auf die Eckpunkte der Objekte gemalten Farben, dort wo keine sind, weiß. Nicht zulässig zusammen mit zusammengeführten Materialien, deren Bild sie bereits enthält. Standardmäßig ausgeschaltet.",
+      "textureSizing": "Wie die Größe des gebackenen Bildes gewählt wird: fest (die Texturgröße, Standard), nach einer Anzahl Pixel pro Meter, nach dem Anteil des Bildschirms, nach der Entfernung, aus der der Proxy erstmals erscheint, Normal-Map in voller und Farbe in halber Größe oder jede Map in ihrer eigenen Größe. Für Neu aufgebaute Silhouette, In ein Objekt zusammengeführt mit zusammengeführten Materialien und Zusammengeführt und vereinfacht.",
+      "mapSizes": "Die Seitenlänge in Pixeln jedes gebackenen Bildes, wenn jede Map ihre eigene Größe hat: von 16 bis 8192, auf die nächste Zweierpotenz aufgerundet (standardmäßig 1024). Zusammen gepackte Bilder nehmen die größte ihrer Größen.",
+      "mapSizesFields": {
+        "base": "Die Seitenlänge in Pixeln des Farbbilds, wenn jede Karte ihre eigene Größe hat; eine Zweierpotenz von 16 bis 8192 (standardmäßig 1024).",
+        "normal": "Die Seitenlänge in Pixeln der Normal Map, wenn jede Karte ihre eigene Größe hat; eine Zweierpotenz von 16 bis 8192 (standardmäßig 1024).",
+        "tangent": "Nur für In ein einziges Objekt zusammengeführt: die Seitenlänge in Pixeln des Bilds der Richtung der gestreckten Glanzlichter, wenn jede Karte ihre eigene Größe hat; eine Zweierpotenz von 16 bis 8192 (standardmäßig 1024).",
+        "roughness": "Die Seitenlänge in Pixeln des Rauheitsbilds, wenn jede Karte ihre eigene Größe hat; eine Zweierpotenz von 16 bis 8192 (standardmäßig 1024).",
+        "metallic": "Die Seitenlänge in Pixeln des Metallbilds, wenn jede Karte ihre eigene Größe hat; eine Zweierpotenz von 16 bis 8192 (standardmäßig 1024).",
+        "anisotropy": "Nur für In ein einziges Objekt zusammengeführt: die Seitenlänge in Pixeln des Bilds der Stärke der gestreckten Glanzlichter, wenn jede Karte ihre eigene Größe hat; eine Zweierpotenz von 16 bis 8192 (standardmäßig 1024).",
+        "specular": "Die Seitenlänge in Pixeln des Bilds der Spiegelungsstärke, wenn jede Karte ihre eigene Größe hat; eine Zweierpotenz von 16 bis 8192 (standardmäßig 1024).",
+        "emissive": "Die Seitenlänge in Pixeln des Bilds dessen, was mit eigenem Licht leuchtet, wenn jede Karte ihre eigene Größe hat; eine Zweierpotenz von 16 bis 8192 (standardmäßig 1024).",
+        "opacity": "Für In ein einziges Objekt zusammengeführt und Zusammengeführt und vereinfacht: die Seitenlänge in Pixeln des Transparenzbilds, wenn jede Karte ihre eigene Größe hat; eine Zweierpotenz von 16 bis 8192 (standardmäßig 1024).",
+        "opacityMask": "Für In ein einziges Objekt zusammengeführt und Zusammengeführt und vereinfacht: die Seitenlänge in Pixeln des Bilds, das leere Teile ausschneidet, etwa bei einem Blattwerk, wenn jede Karte ihre eigene Größe hat; eine Zweierpotenz von 16 bis 8192 (standardmäßig 1024).",
+        "ambientOcclusion": "Nur für In ein einziges Objekt zusammengeführt: die Seitenlänge in Pixeln des Bilds der abgedunkelten Ecken, wenn jede Karte ihre eigene Größe hat; eine Zweierpotenz von 16 bis 8192 (standardmäßig 1024)."
+      },
+      "texelsPerMetre": "Wenn die Texturgröße einer Dichte folgt: wie viele Bildpixel einen Meter des Proxys abdecken, von 0,1 bis 1024 (standardmäßig 5); die gewählte Größe ist die nächste Zweierpotenz.",
+      "atlasScreenSize": "Wenn die Texturgröße der Bildschirmgröße folgt: der Anteil von 0,01 bis 1 einer 1920-Pixel-Ansicht, den das Proxy ausfüllen soll (standardmäßig 0,5).",
+      "atlasGutter": "Die Pixel um jede Zelle des zusammengeführten Bilds für In ein einziges Objekt zusammengeführt (standardmäßig 2) bzw. zwischen zwei Teilen für Zusammengeführt und vereinfacht (standardmäßig 4), bis 64: Sie verhindern, dass benachbarte Farben aus der Ferne ineinanderlaufen.",
+      "binByTextureSize": "Nur für In ein einziges Objekt zusammengeführt: Jedes Material erhält im Bild eine quadratische Zelle, deren Größe seinen größten Texturen entspricht, statt eines regelmäßigen Rasters. Ohne Wirkung, wenn Lightmap-Koordinaten nicht wiederverwendet werden. Standardmäßig aus.",
+      "bakeOnMesh": "Aktiviert (Standard): Ein Material, dessen Aussehen von seinem Mesh abhängt – eine sich wiederholende Textur, Vertexfarben, ein zweiter Koordinatensatz –, wird auf diesem Mesh statt auf einem einfachen Quadrat eingebacken.",
+      "reuseLightmapUVs": "Nur für In ein einziges Objekt zusammengeführt und Zusammengeführt und vereinfacht: Aktiviert (Standard) verwendet ein Mesh, das bereits Texturkoordinaten für seine eingebackene Beleuchtung hat, diese wieder; sonst werden neue berechnet. Deaktiviert entfaltet In ein einziges Objekt zusammengeführt alle seine Meshes gemeinsam in einem einzigen Bild, ohne Zellen oder Ränder.",
+      "groupIdenticalMeshes": "Nur für Zusammengeführt und vereinfacht: Objekte, die dasselbe Mesh platzieren, werden nur einmal eingebacken, und zwar nach dem ersten von ihnen. Das ist schneller und schärfer, aber ein Material, das von seiner Position oder von jeder Kopie abhängt, übernimmt das Aussehen des ersten. Standardmäßig aus.",
+      "allowVertexColors": "Nur für Zusammengeführt und vereinfacht: Das vereinfachte Mesh trägt die auf die Punkte der Ursprungsobjekte gemalten Farben. Das eingebackene Bild enthält sie bereits: Ein Material, das sie zeichnet, zeigt sie dann zweimal. Standardmäßig aus.",
+      "uvMethod": "Nur für In ein einziges Objekt zusammengeführt: Wie Koordinaten für ein auf seinen eigenen Dreiecken eingebackenes Mesh berechnet werden, das keine wiederzuverwendenden hat – in zu Inseln zusammengefügten Teilen (Standard), in Teilen, die wachsen und dann flachgedrückt werden, nach dem alten Layout seiner ersten Koordinaten, oder in Teilen, die durch eine Analyse der Oberfläche geschnitten werden.",
+      "allowDoubleSided": "Für In ein einziges Objekt zusammengeführt und Zusammengeführt und vereinfacht: Das Material des Proxys darf beide Seiten zeichnen, wenn eines seiner Materialien das tut, wie ein Blatt. Standardmäßig an.",
+      "maps": "Bei Zu einem Objekt zusammengeführt und Zusammengeführt und vereinfacht: die Bilder, die neben der Farbe eingebacken werden – Normal-Map, Rauheit, Metall, Specular, Emission, Deckkraft oder Deckkraftmaske, und bei Zu einem Objekt zusammengeführt außerdem Okklusion und gestreckte Glanzlichter. Standardmäßig nur die Normal-Map; ein nicht eingebackener Wert erhält eine Rauheit von 0,5 und ein Metall von 0.",
+      "translucency": "Wie ein transparentes Objekt, etwa Glas, eingebacken wird: mit dem, was man durch es hindurch sieht, damit ein entferntes Fenster den Farbton behält, den es aus der Nähe hat (Standard), oder nur mit seiner Oberfläche. Bei Silhouette neu berechnet, bei Zu einem Objekt zusammengeführt, das seine Materialien zusammenführt, und bei Zusammengeführt und vereinfacht.",
+      "emptyTexels": "Was das eingebackene Bild dort enthält, wo kein Stück hinfällt: die Werte des nächstgelegenen Stücks (Standard), damit aus der Ferne keine Kante dunkel wird, oder Schwarz. Bei Silhouette neu berechnet und Zusammengeführt und vereinfacht.",
+      "clusterDag": "Bei Silhouette neu berechnet, Zu einem Objekt zusammengeführt und Zusammengeführt und vereinfacht: aktiviert wird das Mesh jedes Proxys in immer gröberen Stufen abgelegt, je nach Entfernung gewählt; deaktiviert (Standard) wird es in jeder Entfernung vollständig gezeichnet.",
+      "allowDistanceField": "Erstellt für jeden Proxy ein Distanzfeld, das die Sonnenschatten per Distanzfeld nutzen. Standardmäßig aktiviert für Silhouette neu berechnet, deaktiviert für Zu einem Objekt zusammengeführt und Zusammengeführt und vereinfacht; die anderen Typen lehnen es ab.",
+      "disallowClusterDag": "Bei Dieselben Objekte, nur leichter: aktiviert wird jedes Objekt in seiner leichtesten Version vollständig gezeichnet, statt über seine schrittweisen Detailstufen. Standardmäßig deaktiviert.",
+      "meshBuild": "Wie das Mesh jedes Proxys aufgebaut wird; jede Einstellung hat ihren Standardwert, wenn man sie unverändert lässt. Zu einem Objekt zusammengeführt und Zusammengeführt und vereinfacht lesen die ersten sieben; In kleinen Würfeln (Voxel) liest nur die sechs Würfeleinstellungen.",
+      "meshBuildFields": {
+        "keptTriangles": "Der Anteil von 0 bis 1 der ursprünglichen Dreiecke, den die feinste Stufe behalten darf; unter 1 wird das feinste Detail entfernt (standardmäßig 1).",
+        "trimmedError": "Der Fehler, den die feinste Stufe erreichen muss, in Prozent der Mesh-Größe; über 0 wird feineres Detail als das entfernt (standardmäßig 0).",
+        "dropNearCollapsed": "Aktiviert wird ein Dreieck, dessen zwei Ecken fast am selben Ort liegen, nämlich innerhalb von 200 Nanometern, vor dem Aufbau entfernt; deaktiviert (Standard) nur dann, wenn sie identisch sind.",
+        "alwaysResidentKib": "Wie viel vom Mesh unabhängig von der Ansicht im Speicher bleibt, in Kibibytes: seine gröbsten Stufen, in Seiten zu 32 KiB. 0 (Standard) behält eine Seite, das Minimum.",
+        "shapePreservation": "Was das Mesh beim Vereinfachen von seiner Form behält: nichts weiter (Standard) oder die Fläche, die seine Ränder verlieren.",
+        "edgeLengthBound": "Verteuert eine Vereinfachung, die lange Kanten erzeugt, um nadelförmige Dreiecke zu vermeiden; 0 (Standard) begrenzt nichts. Gemessen relativ zur mittleren Dreiecksgröße.",
+        "holdTextureCoordinates": "Aktiviert werden die Texturkoordinaten von den behaltenen Punkten übernommen, statt neu berechnet zu werden, für Werte, die sich nicht vermischen dürfen. Standardmäßig deaktiviert.",
+        "voxelRays": "Nur für den Typ In kleinen Würfeln (Voxel): wie viele Strahlen pro Würfel geschickt werden, um die Oberfläche zu lesen, bis zu 1024 (standardmäßig 64); 0 oder 1 schickt nur einen. Mehr: genauere Würfel, aber langsamer aufzubauen.",
+        "voxelLevel": "Ab welcher Detailstufe alles aus Würfeln besteht (standardmäßig 0: nur dort, wo Würfel feiner sind als Dreiecke). Ohne Wirkung bei In kleinen Würfeln (Voxel), dessen sämtliche Stufen das bereits sind.",
+        "voxelBackUp": "Nur für den Typ In kleinen Würfeln (Voxel): um wie viele Würfelseiten jeder Strahl nach hinten startet; eine Oberfläche, die in diesem Rückstand getroffen wird, zählt weder als getroffen noch als verfehlt (standardmäßig 0). Bei achsenparallelen Strahlen ohne Wirkung.",
+        "voxelSeparable": "Nur für den Typ In kleinen Würfeln (Voxel): aktiviert folgen die Strahlen eines Würfels nur seinen drei Achsen; deaktiviert (Standard) gehen sie in alle Richtungen.",
+        "voxelNdf": "Nur für den Typ In kleinen Würfeln (Voxel): aktiviert (Standard) merkt sich jeder Würfel, wie stark die Richtungen der getroffenen Oberflächen auseinanderlaufen, und seine Schattierung wird matter, wenn sie divergieren; deaktiviert behält er nur ihre mittlere Richtung.",
+        "voxelOpacity": "Nur für den Typ In kleinen Würfeln (Voxel): aktiviert bleibt jeder von einem Strahl getroffene Würfel erhalten, ohne seine Abdeckung an die Nachbarn abzugeben; deaktiviert (Standard) geht die Abdeckung eines entfernten Würfels an seine Nachbarn über."
+      },
+      "sizeFilter": "Für dieselben Objekte, nur die leichteren: Schließt kleine Objekte anhand ihres Begrenzungsrahmens aus — kein Filter (Standard), oder nach ihrer größten halben Ausdehnung, ihrer Fläche oder ihrem Volumen. Ein ausgeschlossenes Objekt hat kein fernes Ersatzmodell.",
+      "minExtent": "Beim Filter nach Ausdehnung: die kleinste halbe Ausdehnung in Metern des Begrenzungsrahmens eines behaltenen Objekts (standardmäßig 0).",
+      "minArea": "Beim Flächenfilter: die kleinste Fläche in Quadratmetern des Begrenzungsrahmens eines behaltenen Objekts (standardmäßig 0).",
+      "minVolume": "Beim Volumenfilter: das kleinste Volumen in Kubikmetern des Begrenzungsrahmens eines behaltenen Objekts (standardmäßig 0).",
+      "spatiallyLoaded": "Aktiviert (Standard): Die Ersatzmodelle dieser Ebene werden zellenweise geladen, in Sichtweite. Deaktiviert: Sie bleiben immer geladen, und die nächste Ebene baut nichts über ihnen.",
+      "cellSize": "Nur unter dem Schema „Räumlicher Hash“: die Seitenlänge in Metern der Zellen des Rasters dieser Ebene (standardmäßig 256). Unter „Hash-Menge“ kommt das Raster aus den Ladeentfernungen.",
+      "loadingRange": "Nur unter dem Schema „Räumlicher Hash“: wie weit in Metern die Ansicht eine Zelle dieser Ebene laden lässt (standardmäßig 512). Unter „Hash-Menge“ kommt die Reichweite aus den Ladeentfernungen."
+    },
     "labels": {
       "sky": {
         "atmosphere": {
@@ -4670,6 +4810,146 @@
         "lightmapBake": "Lightmap-Vorberechnung",
         "hairEndingPoint": "Haarendpunkt",
         "hairGroups": "Haargruppen"
+      },
+      "compilerGrid": {
+        "name": "Name",
+        "cellSize": "Zellengröße (m)",
+        "loadingRange": "Reichweite (m)",
+        "priority": "Priorität",
+        "origin": "Ursprung (m)",
+        "blockOnSlowStreaming": "Auf nahe Zellen warten",
+        "streamBounds": "Ladegrenzen",
+        "flat": "Flach auf dem Boden",
+        "hlodGrids": "Raster der HLOD-Stufen",
+        "hlodLayers": "Nach Zellen geladene HLOD-Ebenen",
+        "hlodLayerGrids": "Ebenenspezifische Raster",
+        "nestedLevels": "Verschachtelte Szenen",
+        "pullCoarser": "Auch gröbere Zellen laden",
+        "smallByCentre": "Kleine Objekte nach Mittelpunkt"
+      },
+      "compilerLayer": {
+        "name": "Name",
+        "builder": "Typ des Ersatzmodells",
+        "parent": "Nächste Ebene (weiter entfernt)",
+        "accuracy": "Genauigkeit (m)",
+        "deviation": "Zulässige Abweichung (m)",
+        "textureSize": "Texturgröße (Pixel)",
+        "approximation": "Neu berechnete Silhouette",
+        "approximationFields": {
+          "voxelClamp": "Höchstens Würfel",
+          "autoThicken": "Dünne Teile verdicken",
+          "thicknessMultiplier": "Vorgegebene Dicke (Würfel)",
+          "ignoreTinyParts": "Winzige Teile ignorieren",
+          "tinyPartMultiplier": "Größe winziger Teile (Würfel)",
+          "windingThreshold": "Innenschwelle",
+          "fillGaps": "Lücken schließen",
+          "gapDistance": "Breiteste Lücke (m)",
+          "occlusion": "Verdeckte Flächen entfernt",
+          "occludeFromBelow": "Boden verdeckt die Unterseite",
+          "simplification": "Vereinfachen nach",
+          "triangleCount": "Anzahl Dreiecke",
+          "trianglesPerSquareMetre": "Dreiecke pro m²",
+          "simplifyPrePass": "Schneller Durchlauf zuerst",
+          "hardNormals": "Harte Kanten",
+          "hardNormalAngle": "Winkel der harten Kanten (°)",
+          "uvMethod": "UV-Entfaltung",
+          "uvAtlasStretch": "Zulässige Streckung",
+          "initialPatches": "Anfängliche Teilflächen",
+          "curvatureAlignment": "Krümmungsgewicht",
+          "mergingThreshold": "Verzerrung beim Zusammenführen",
+          "maxAngleDeviation": "Zulässige Winkelabweichung (°)",
+          "captureResolution": "Auflösung der Aufnahmen (Pixel)",
+          "captureFieldOfView": "Sichtfeldwinkel der Aufnahmen (°)",
+          "nearPlane": "Nahe Ebene (m)",
+          "multiSampling": "Supersampling",
+          "captureAnisotropy": "Anisotrope Filterung",
+          "maps": "Gebackene Bilder",
+          "mapsFields": {
+            "normal": "Normal-Map",
+            "roughness": "Rauheit",
+            "metallic": "Metall",
+            "specular": "Glanzlicht",
+            "emissive": "Emission"
+          },
+          "baseCapping": "Basis schließen",
+          "baseHeight": "Höhe der Basis (m)",
+          "baseThickness": "Dicke der Platte (m)",
+          "groundClipping": "Am Boden abschneiden",
+          "groundHeight": "Bodenhöhe (m)",
+          "useRenderLODMeshes": "Meshes wie gespeichert lesen"
+        },
+        "simplification": "Zusammengeführt und vereinfacht",
+        "simplificationFields": {
+          "voxel": "Größe der Würfel (m)",
+          "gapWidth": "Breiteste Lücke (m)",
+          "unresolvedColor": "Farbe ohne Quelle",
+          "transferDistance": "Reichweite der Übertragung (m)",
+          "hardAngle": "Winkel der harten Kanten (°)",
+          "normalMethod": "Gewichtung der Normalen",
+          "gapSteps": "Schritte zum Schließen",
+          "transferRays": "Wahl des Übertragungsstrahls",
+          "separateFoldedWalls": "Gefaltete Wände trennen",
+          "serialSimplify": "In einem Durchgang vereinfachen"
+        },
+        "lodSelection": "Detailstufe der Objekte",
+        "lodScreenSize": "Bildschirmgröße",
+        "collapseEquivalentMaterials": "Gleiche Materialien zusammenfassen",
+        "mergeMaterials": "Materialien zusammenführen",
+        "bakeVertexColors": "Vertex-Farben behalten",
+        "textureSizing": "Texturgröße nach",
+        "mapSizes": "Größe jeder Karte",
+        "mapSizesFields": {
+          "base": "Basisfarbe",
+          "normal": "Normalenkarte",
+          "tangent": "Tangente",
+          "roughness": "Rauheit",
+          "metallic": "Metall",
+          "anisotropy": "Anisotropie",
+          "specular": "Glanzlicht",
+          "emissive": "Emission",
+          "opacity": "Deckkraft",
+          "opacityMask": "Deckkraftmaske",
+          "ambientOcclusion": "Ambient Occlusion"
+        },
+        "texelsPerMetre": "Texel pro Meter",
+        "atlasScreenSize": "Anteil am Bildschirm",
+        "atlasGutter": "Abstand zwischen den Teilen (Pixel)",
+        "binByTextureSize": "Zellen nach Texturen",
+        "bakeOnMesh": "Auf das Mesh einbacken",
+        "reuseLightmapUVs": "Lightmap-UVs wiederverwenden",
+        "groupIdenticalMeshes": "Identische Meshes einmal einbacken",
+        "allowVertexColors": "Vertex-Farben",
+        "uvMethod": "UV-Entfaltung",
+        "allowDoubleSided": "Doppelseitig erlaubt",
+        "maps": "Gebackene Bilder",
+        "translucency": "Transparente Objekte",
+        "emptyTexels": "Leere Texel",
+        "clusterDag": "Progressives Detail",
+        "allowDistanceField": "Distanzfeld",
+        "disallowClusterDag": "Ohne progressives Detail",
+        "meshBuild": "Mesh-Aufbau",
+        "meshBuildFields": {
+          "keptTriangles": "Anteil der behaltenen Dreiecke",
+          "trimmedError": "Angestrebter Fehler (%)",
+          "dropNearCollapsed": "Fast kollabierte Dreiecke entfernen",
+          "alwaysResidentKib": "Immer im Speicher (KiB)",
+          "shapePreservation": "Formerhalt",
+          "edgeLengthBound": "Grenze der Kantenlänge",
+          "holdTextureCoordinates": "Texturkoordinaten beibehalten",
+          "voxelRays": "Strahlen pro Voxel",
+          "voxelLevel": "Voxel-Stufe",
+          "voxelBackUp": "Rückversatz der Strahlen (Voxel)",
+          "voxelSeparable": "Strahlen entlang dreier Achsen",
+          "voxelNdf": "Rauheit der Voxel",
+          "voxelOpacity": "Abdeckung beibehalten"
+        },
+        "sizeFilter": "Größenfilter",
+        "minExtent": "Minimale halbe Ausdehnung (m)",
+        "minArea": "Minimale Fläche (m²)",
+        "minVolume": "Minimales Volumen (m³)",
+        "spatiallyLoaded": "Nach Zonen geladen",
+        "cellSize": "Zellengröße (m)",
+        "loadingRange": "Reichweite (m)"
       }
     },
     "values": {
@@ -5031,11 +5311,95 @@
           "hashSet": "Hash-Menge",
           "spatialHash": "Räumlicher Hash"
         },
-        "meshBuild": {
+        "meshBuildFields": {
           "displacementEdgeSplit": {
             "seams": "An Nähten",
             "always-duplicate": "Immer duplizieren"
           }
+        }
+      },
+      "compilerGrid": {
+        "streamBounds": {
+          "cell": "Zelle",
+          "clipped": "Inhalt in der Zelle",
+          "content": "Inhalt"
+        }
+      },
+      "compilerLayer": {
+        "approximationFields": {
+          "baseCapping": {
+            "convexPolygon": "Flache Basis",
+            "convexSolid": "Volle Basis"
+          },
+          "groundClipping": {
+            "cut": "Am Boden abschneiden",
+            "cutAndFill": "Abschneiden und auffüllen",
+            "discard": "Unter dem Boden entfernen"
+          },
+          "occlusion": {
+            "visibility": "Nur sichtbare Flächen"
+          },
+          "simplification": {
+            "fixedTriangleCount": "Feste Dreieckanzahl",
+            "geometricTolerance": "Zulässige Abweichung",
+            "trianglesPerArea": "Dreiecke pro m²"
+          },
+          "uvMethod": {
+            "charts": "Karten",
+            "patches": "Teilflächen",
+            "uvAtlas": "Spektraler Atlas"
+          }
+        },
+        "builder": {
+          "approximate": "Neu berechnete Silhouette",
+          "instanced": "Dieselben Objekte, leichter",
+          "merge": "Zu einem einzigen Objekt zusammengeführt",
+          "simplify": "Zusammengeführt und vereinfacht",
+          "voxel": "In kleine Würfel (Voxel)"
+        },
+        "emptyTexels": {
+          "black": "Schwarz",
+          "nearestChart": "Nächstgelegene Karte"
+        },
+        "lodSelection": {
+          "calculate": "Nach Bildschirmgröße"
+        },
+        "meshBuildFields": {
+          "shapePreservation": {
+            "area": "Fläche beibehalten"
+          }
+        },
+        "simplificationFields": {
+          "normalMethod": {
+            "angleWeighted": "Nach Winkel gewichtet",
+            "areaWeighted": "Nach Fläche gewichtet",
+            "equalWeighted": "Gleich"
+          },
+          "transferRays": {
+            "facing": "Zur Oberfläche gerichtet",
+            "nearest": "Der nächste"
+          }
+        },
+        "sizeFilter": {
+          "area": "Fläche",
+          "extent": "Größte halbe Ausdehnung"
+        },
+        "textureSizing": {
+          "biased": "Normalen in voller Größe",
+          "drawDistance": "Nach Sichtweite",
+          "fixed": "Feste Größe",
+          "screenSize": "Nach Bildschirmgröße",
+          "texelDensity": "Nach Texeldichte"
+        },
+        "translucency": {
+          "seenThrough": "Durch es hindurch sichtbar",
+          "surfaceOnly": "Nur Oberfläche"
+        },
+        "uvMethod": {
+          "legacy": "Alte Anordnung",
+          "patchBuilder": "Teilflächen",
+          "uvAtlas": "Spektraler Atlas",
+          "xAtlas": "Karten (xAtlas)"
         }
       }
     },

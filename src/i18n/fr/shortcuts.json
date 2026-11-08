@@ -697,6 +697,10 @@
     "canvasResetColors": {
       "title": "Couleurs par défaut",
       "help": "Remet le noir au premier plan et le blanc à l’arrière-plan."
+    },
+    "hlodLayerNew": {
+      "title": "Nouvelle couche HLOD",
+      "help": "Ouvre la fenêtre Nouveau document sur la couche HLOD : son nom, son modèle de départ et son dossier"
     }
   },
   "keys": {

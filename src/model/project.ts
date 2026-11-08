@@ -8,6 +8,7 @@ import { basename, extname, joinPath, normalizePath, type FileSystem } from '@/v
 import { isCompiledManifest, isKeptOriginal } from './compiledModel'
 import { DATA_TABLE_EXTENSION } from './dataTable'
 import { FOLIAGE_TYPE_EXTENSION } from './foliageAsset'
+import { HLOD_LAYER_EXTENSION } from './hlodLayer'
 import { MATERIAL_EXTENSION } from './materialAsset'
 import { PARTICLE_SYSTEM_EXTENSION } from './particleSystem'
 import { EngineSettings, JsonValue } from './level'
@@ -63,6 +64,7 @@ export const DOCUMENT_EXTENSIONS: readonly string[] = [
   FOLIAGE_TYPE_EXTENSION,
   PARTICLE_SYSTEM_EXTENSION,
   DATA_TABLE_EXTENSION,
+  HLOD_LAYER_EXTENSION,
 ]
 
 /** Where game data (`.json`) starts: the editor's `data` role, which ADS has no place for. */
@@ -89,6 +91,7 @@ export const PROJECT_ROLES: readonly FolderRole[] = [
   'effects',
   'terrain',
   'data',
+  'hlod',
 ]
 
 export const Project = z.object({
@@ -140,6 +143,8 @@ export type AssetKind =
   | 'dataTable'
   /** A sky (`.gltf` in the skyboxes role's folder): its picture, its sun and its grading. */
   | 'skybox'
+  /** An HLOD layer (`.hlod.json`): the recipe of the stand-in far objects become. */
+  | 'hlodLayer'
   | 'other'
 
 /**
@@ -167,6 +172,7 @@ export const KIND_ROLES: Partial<Record<AssetKind, FolderRole>> = {
   particleSystem: 'effects',
   dataTable: 'data',
   skybox: 'skyboxes',
+  hlodLayer: 'hlod',
 }
 
 /**
@@ -249,6 +255,7 @@ export function assetKindOf(path: string): AssetKind {
   if (lower.endsWith(MATERIAL_EXTENSION)) return 'material'
   if (lower.endsWith(PARTICLE_SYSTEM_EXTENSION)) return 'particleSystem'
   if (lower.endsWith(DATA_TABLE_EXTENSION)) return 'dataTable'
+  if (lower.endsWith(HLOD_LAYER_EXTENSION)) return 'hlodLayer'
   if (isCompiledManifest(lower)) return 'model'
   const ext = extname(lower)
   if (ext === SKYBOX_EXTENSION && isUnder(path, skyboxFolder)) return 'skybox'

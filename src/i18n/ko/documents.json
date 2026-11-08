@@ -19,7 +19,8 @@
       "particleSystem": "파티클 시스템",
       "dataTable": "데이터 테이블",
       "skybox": "하늘",
-      "model": "3D 모델"
+      "model": "3D 모델",
+      "hlodLayer": "HLOD 레이어"
     },
     "model": {
       "compiling": "모델 컴파일 중…",
@@ -43,7 +44,8 @@
       "particleSystem": "새 파티클 시스템",
       "dataTable": "새 데이터 테이블",
       "skybox": "새 하늘",
-      "texture": "새 이미지"
+      "texture": "새 이미지",
+      "hlodLayer": "새 HLOD 레이어"
     },
     "missing": "이 문서는 더 이상 열려 있지 않습니다",
     "saveRefusedGuiTooNew": "이 인터페이스는 스튜디오의 최신 빌드에서 작성한 파일에서 나옵니다.",
@@ -2992,6 +2994,18 @@
       "normal": "#8080ff의 1024 × 1024: 파내거나 엠보싱 처리할 기본 노멀 맵",
       "roughness": "중간 회색의 1024 × 1024: 밝게(무광) 또는 어둡게(유광) 할 거칠기 맵",
       "mask": "검은색의 1024 × 1024: 효과가 나타나야 할 곳을 흰색으로 칠할 마스크"
+    },
+    "hlodLayerTemplates": {
+      "light": "경량화",
+      "merged": "병합됨",
+      "simplified": "간략화됨",
+      "silhouette": "실루엣"
+    },
+    "hlodLayerTemplateHints": {
+      "light": "같은 오브젝트를 더 가볍게: 숲은 멀리서도 숲으로 보입니다",
+      "merged": "한 셀의 모든 오브젝트가 텍스처 하나를 쓰는 오브젝트 하나가 됩니다",
+      "simplified": "하나의 오브젝트로 병합한 뒤 삼각형을 줄여 가볍게 만듭니다",
+      "silhouette": "외피를 다시 만들고 촬영한 텍스처를 입혀 가장 가볍게 만듭니다. 가장 먼 곳에 쓰입니다."
     }
   }
 }

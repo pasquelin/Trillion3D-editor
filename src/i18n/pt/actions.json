@@ -38,12 +38,10 @@
       "attach": "Anexar atores",
       "lockMovement": "Bloquear movimento",
       "getPartition": "Ler o HLOD e as grades da cena",
-      "setHlodLayers": "Definir as camadas HLOD da cena",
-      "renameHlodLayer": "Renomear uma camada HLOD da cena",
       "setPartitionGrids": "Definir as grades de carregamento da cena",
       "renamePartitionGrid": "Renomear uma grade da cena",
       "setActorPartition": "Definir o HLOD e o carregamento de um ator",
-      "showPartition": "Abrir o HLOD e as grades da cena"
+      "setDefaultHlodLayer": "Escolher a camada HLOD da cena"
     },
     "project": {
       "list": "Listar os projetos",
@@ -623,6 +621,17 @@
     "cloud": {
       "browseAccountLibrary": "Percorrer a biblioteca remota",
       "pull": "Baixar assets remotos"
+    },
+    "hlodLayer": {
+      "list": "Listar as camadas HLOD",
+      "get": "Ler uma camada HLOD",
+      "create": "Nova camada HLOD",
+      "set": "Substituir uma camada HLOD",
+      "update": "Alterar uma camada HLOD",
+      "save": "Salvar a camada HLOD",
+      "undo": "Desfazer na camada HLOD",
+      "redo": "Refazer na camada HLOD",
+      "createChain": "Criar uma cadeia HLOD completa"
     }
   }
 }

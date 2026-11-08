@@ -9,6 +9,7 @@ import { INPUT_MAP_FAMILIES } from '@/features/input/inputLibrary'
 import { MATERIAL_FAMILIES } from '@/features/material/materialTemplates'
 import { SEQUENCE_FAMILIES } from '@/features/sequencer/sequenceLibrary'
 import { DATA_TABLE_TEMPLATES } from '@/model/dataTableTemplates'
+import { HLOD_LAYER_TEMPLATES } from '@/model/hlodLayer'
 import { PARTICLE_FAMILIES } from '@/model/particleTemplates'
 import { i18n } from '@/i18n/i18n'
 import type { TemplateFamily } from '@/model/templateFamily'
@@ -39,6 +40,7 @@ const FAMILIES: Record<CreatableKind, readonly TemplateFamily[]> = {
   material: MATERIAL_FAMILIES,
   particleSystem: PARTICLE_FAMILIES,
   dataTable: [{ id: 'essentials', templates: DATA_TABLE_TEMPLATES }],
+  hlodLayer: [{ id: 'essentials', templates: HLOD_LAYER_TEMPLATES }],
   // Made from nothing, as ADS's New window makes one: no starting point, so no shelf.
   skybox: [],
   texture: IMAGE_FAMILIES,
