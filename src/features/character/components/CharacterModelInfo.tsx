@@ -162,7 +162,7 @@ export function CharacterModelInfo({ path }: { path: string }) {
         <RestoreOriginal path={path} />
       </PropertySection>
       {info && info.materials.length > 0 && (
-        <CharacterMaterials path={path} materials={info.materials} stale={info.stale} />
+        <CharacterMaterials path={path} materials={info.materials} />
       )}
       {images.length > 0 && (
         <InfoRows

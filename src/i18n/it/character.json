@@ -278,7 +278,6 @@
       "bones_one": "{{count}} osso",
       "bones_many": "{{count, number}} ossi",
       "bones_other": "{{count}} ossi",
-      "noMap": "Senza immagine",
       "restoreOriginal": "Torna all’originale",
       "restoreOriginalHint": "Ripristina il file sorgente com’era prima delle modifiche salvate, poi ricompila il modello.",
       "restoreTitle": "Tornare all’originale?",
@@ -296,7 +295,8 @@
         "opaque": "Opaco",
         "mask": "Ritaglio",
         "blend": "Fusione"
-      }
+      },
+      "blendAfterSave": "Il passaggio in Fusione o fuori da Fusione sarà visualizzato dopo il salvataggio (⌘S), che ricompila il modello."
     }
   }
 }

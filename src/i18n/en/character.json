@@ -278,7 +278,6 @@
       "bones_one": "{{count}} bone",
       "bones_many": "{{count, number}} bones",
       "bones_other": "{{count}} bones",
-      "noMap": "No image",
       "restoreOriginal": "Back to the original",
       "restoreOriginalHint": "Puts the source file back as it was before your saved changes, then recompiles the model.",
       "restoreTitle": "Back to the original?",
@@ -296,7 +295,8 @@
         "opaque": "Opaque",
         "mask": "Cutout",
         "blend": "Blend"
-      }
+      },
+      "blendAfterSave": "A move into or out of Blend shows after saving (⌘S), which recompiles the model."
     }
   }
 }

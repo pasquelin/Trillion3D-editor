@@ -978,7 +978,6 @@
     "bones_one": "5435ef",
     "bones_many": "5435ef",
     "bones_other": "5435ef",
-    "noMap": "41b186",
     "restoreOriginal": "865e90",
     "restoreOriginalHint": "a74173",
     "restoreTitle": "eaf354",
@@ -996,7 +995,8 @@
      "opaque": "7f4520",
      "mask": "62abcb",
      "blend": "ee2904"
-    }
+    },
+    "blendAfterSave": "a58a36"
    }
   },
   "code": {

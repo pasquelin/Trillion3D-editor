@@ -278,7 +278,6 @@
       "bones_one": "ボーン{{count}}個",
       "bones_many": "ボーン{{count, number}}個",
       "bones_other": "ボーン{{count}}個",
-      "noMap": "画像なし",
       "restoreOriginal": "オリジナルに戻す",
       "restoreOriginalHint": "保存済みの変更を適用する前の状態にソースファイルを戻し、モデルを再コンパイルします。",
       "restoreTitle": "オリジナルに戻しますか？",
@@ -296,7 +295,8 @@
         "opaque": "不透明",
         "mask": "カットアウト",
         "blend": "ブレンド"
-      }
+      },
+      "blendAfterSave": "「ブレンド」への移行、または「ブレンド」からの移行は、保存（⌘S）後に表示されます。保存時にモデルが再コンパイルされます。"
     }
   }
 }

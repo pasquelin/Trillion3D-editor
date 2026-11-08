@@ -278,7 +278,6 @@
       "bones_one": "{{count}} tulang",
       "bones_many": "{{count, number}} tulang",
       "bones_other": "{{count}} tulang",
-      "noMap": "Tanpa gambar",
       "restoreOriginal": "Kembali ke asli",
       "restoreOriginalHint": "Mengembalikan file sumber seperti sebelum perubahan yang sudah disimpan, lalu mengompilasi ulang model.",
       "restoreTitle": "Kembali ke asli?",
@@ -296,7 +295,8 @@
         "opaque": "Buram",
         "mask": "Potong",
         "blend": "Campuran"
-      }
+      },
+      "blendAfterSave": "Perpindahan masuk atau keluar dari Campuran akan ditampilkan setelah disimpan (⌘S), yang mengompilasi ulang model."
     }
   }
 }

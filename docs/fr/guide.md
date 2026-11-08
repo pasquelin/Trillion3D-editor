@@ -803,7 +803,8 @@ long d’un paramètre (**Mélange 1D**, le Blend Space 1D) et porter des marque
 
 Les matériaux d’un modèle se modifient dans ses Détails, sur les mêmes lignes que ceux d’un maillage :
 couleur, rugosité, métallicité, émission, transparence. Le changement se voit tout de suite et ⌘Z
-l’annule. ⌘S l’écrit dans le fichier source du modèle (`.glb` ou `.gltf`) puis recompile le modèle : les
+l’annule, sauf le passage en **Mélange** ou hors du Mélange : la vue range ces matériaux à son
+ouverture, et une note sous le matériau dit qu’il s’affichera après l’enregistrement. ⌘S l’écrit dans le fichier source du modèle (`.glb` ou `.gltf`) puis recompile le modèle : les
 scènes et le jeu le voient alors aussi. Le fichier tel qu’il était avant le premier enregistrement reste
 caché dans le dossier du modèle, et **Revenir à l’original** le remet en place. Un modèle sans source
 glTF, ou un matériau dont le nom est porté par plusieurs, ne peut pas être enregistré : ses lignes restent

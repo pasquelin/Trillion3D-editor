@@ -278,7 +278,6 @@
       "bones_one": "{{count}} kemik",
       "bones_many": "{{count, number}} kemik",
       "bones_other": "{{count}} kemik",
-      "noMap": "Görüntü yok",
       "restoreOriginal": "Orijinaline dön",
       "restoreOriginalHint": "Kaynak dosyayı, kaydettiğiniz değişikliklerden önceki haline geri koyar, ardından modeli yeniden derler.",
       "restoreTitle": "Orijinale dönülsün mü?",
@@ -296,7 +295,8 @@
         "opaque": "Opak",
         "mask": "Maskeli",
         "blend": "Karışım"
-      }
+      },
+      "blendAfterSave": "Karışım’a geçiş veya karışım dışına çıkış, kaydettikten sonra (⌘S) görünür; bu da modeli yeniden derler."
     }
   }
 }

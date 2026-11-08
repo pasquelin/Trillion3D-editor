@@ -278,7 +278,6 @@
       "bones_one": "{{count}} os",
       "bones_many": "{{count, number}} os",
       "bones_other": "{{count}} os",
-      "noMap": "Sans image",
       "restoreOriginal": "Revenir à l’original",
       "restoreOriginalHint": "Remet le fichier source tel qu’il était avant vos modifications enregistrées, puis recompile le modèle.",
       "restoreTitle": "Revenir à l’original ?",
@@ -296,7 +295,8 @@
         "opaque": "Opaque",
         "mask": "Découpe",
         "blend": "Mélange"
-      }
+      },
+      "blendAfterSave": "Le passage en Mélange ou hors du Mélange s’affichera après l’enregistrement (⌘S), qui recompile le modèle."
     }
   }
 }
