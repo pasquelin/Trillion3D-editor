@@ -656,7 +656,7 @@
     },
     "canvasClear": {
       "title": "Löschen",
-      "help": "Macht die aktive Ebene transparent, oder nur die Auswahl, falls eine vorhanden ist."
+      "help": "Macht die aktive Ebene transparent, oder nur die Auswahl, falls eine vorhanden ist; auf einer Maske oder einer Ebene mit gesperrter Transparenz setzt es die Hintergrundfarbe."
     },
     "canvasNudgeLeft": {
       "title": "Nach links verschieben",

@@ -17,7 +17,6 @@ import {
   type ShapeLayer,
   type TextAlign,
   type Transform,
-  WHITE,
 } from './canvasState'
 import { type CanvasSelection } from './canvasSelection'
 import { type Affine } from './layerSpace'
@@ -196,12 +195,19 @@ export const inkOn = (surface: PaintSurface, color: number): number =>
 
 /**
  * What a stroke or a fill lays on `surface`: `color` as `inkOn` has it, and `null` — what takes
- * colour away — as is on the pixels but white on a mask, which reads one channel: a hole rubbed
- * into it would hide as black does rather than give the layer back.
+ * colour away — as is, unless a hole would be wrong, where Photoshop's eraser paints the background
+ * colour: on a mask, which reads one channel and would hide as black does, its grey; on pixels
+ * whose transparency is locked (`keepsAlpha`), itself.
  */
-export const laidOn = (surface: PaintSurface, color: number | null): number | null => {
+export const laidOn = (
+  surface: PaintSurface,
+  color: number | null,
+  background: number,
+  keepsAlpha: boolean,
+): number | null => {
   if (color !== null) return inkOn(surface, color)
-  return surface === 'mask' ? WHITE : null
+  if (surface === 'mask') return greyOf(background)
+  return keepsAlpha ? background : null
 }
 
 /**
@@ -231,7 +237,17 @@ export type LayerPixels = {
  * the pointer is captured, and re-deriving it per `pointermove` was also re-resolving the active
  * layer, which a stroke must not do.
  */
-export type BrushTarget = { key: string; surface: LayerSurface; toSurface: Affine }
+export type BrushTarget = {
+  key: string
+  surface: LayerSurface
+  toSurface: Affine
+  /**
+   * Whether the layer's transparency is locked: every write keeps each pixel's alpha as it was
+   * (`Locking`), and what takes colour away lays the background colour — never on a mask, which
+   * has no lock.
+   */
+  keepsAlpha: boolean
+}
 
 /**
  * How far a text drag has to reach before it counts as one, in document units. Below it the hand

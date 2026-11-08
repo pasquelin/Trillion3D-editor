@@ -165,10 +165,9 @@ export abstract class CanvasInput extends CanvasPointerTracking {
   }
 
   /**
-   * Closes a stroke under way, as the release does — one history entry for what it laid — drops a
-   * gradient's line, and lets go of the copy kept for the next sampling stroke: the tool changed,
-   * or the window lost the hand. The line is laid only at its release, which would then land it
-   * under another tool.
+   * Closes a stroke under way, as the release does — one history entry for what it laid — and
+   * drops a gradient's line: the tool changed, or the window lost the hand. The line is laid only
+   * at its release, which would then land it under another tool.
    */
   protected closeStroke(): void {
     if (this.gesture.kind === 'paint') this.endGesture()
@@ -176,7 +175,6 @@ export abstract class CanvasInput extends CanvasPointerTracking {
       this.letGoOf()
       this.overlay.invalidate()
     }
-    this.dropSampleCopy()
   }
 
   protected releaseSpace(): void {

@@ -181,8 +181,9 @@ export abstract class CanvasStructure extends CanvasPicking {
    * Fills a layer edge to edge — or the selection, when there is one — with `color`, or clears it
    * back to transparency with `null`: the bucket, by hand or by call. On the layer `layerId` names,
    * its pixels unless `surface` names its mask; null, on the armed one where the brush aims. A
-   * mask takes the colour's grey, and a clear shows it whole (`laidOn`). One history entry. Why
-   * nothing was filled, or null when it was.
+   * mask takes the colour's grey, and a clear the background's; a layer whose transparency is
+   * locked, a clear the background colour (`laidOn`). One history entry. Why nothing was filled,
+   * or null when it was.
    */
   fillLayer(
     layerId: string | null,
@@ -193,7 +194,7 @@ export abstract class CanvasStructure extends CanvasPicking {
     if (!frame || this.gesture.kind !== 'none') return 'paintBusy'
     const target = this.aimedAt(layerId, surface, () => this.aim())
     if (typeof target === 'string') return target
-    const ink = laidOn(this.landsOn(layerId, surface), color)
+    const ink = laidOn(this.landsOn(layerId, surface), color, this.background, target.keepsAlpha)
     this.flood(target, frame, sheet => {
       sheet.rect(frame.x, frame.y, frame.width, frame.height)
       this.ink(sheet, ink, 1)

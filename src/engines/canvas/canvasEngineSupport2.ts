@@ -1,4 +1,12 @@
-import { RenderTexture, Sprite, type Container, type Renderer, type Texture } from 'pixi.js'
+import {
+  type ColorMatrixFilter,
+  type Container,
+  type Graphics,
+  RenderTexture,
+  type Renderer,
+  Sprite,
+  type Texture,
+} from 'pixi.js'
 import { token } from '../core/palette'
 import { type Rect, type Transform } from './canvasState'
 import { type Corners, type HandleHit, type HandleId } from './handles'
@@ -12,30 +20,59 @@ import type { CanvasTool } from './canvasTool'
 import type { BrushTarget } from './canvasEngineSupport1'
 import type { CanvasSelection } from './canvasSelection'
 import type { SelectionMode } from './selectionOps'
-import type { Retouch } from './retouchFilter'
+import type { Rework } from './retouchFilter'
 
 /** The stencil that cuts a clipped layer out of the one below it, and what holds the pair. */
 export type ClipProxy = { baseId: string; sprite: Sprite; host: Container }
 
 /**
- * A stroke that reads its own surface — the clone stamp's, the blur's, the sharpen's: a COPY of
- * the surface — a texture drawn into itself is a feedback loop — how far off it reads, the point
- * read last, which the overlay marks for the clone, and the pass the blur and the sharpen draw
- * the copy through (null for the clone), with `cut`: the part of the copy under the dab.
+ * A stroke that reads its own surface as it goes — the clone stamp's, the blur's, the sharpen's:
+ * how far off it reads, the point read last, which the overlay marks for the clone, the pass it
+ * draws what it read through (null for the clone, which lays it as it is), and what weighs a dab —
+ * the brush's opacity, or the strength.
  *
- * Then what every dab of the stroke lays, built at the press and reused, as the stamp is: a dab
- * runs per `pointermove`. `sample` draws the copy — or its cut — under `mask`, which shows `disc`:
- * the dab's soft disc as an alpha mask, grown when a dab outgrows it.
+ * Then what every dab lays, built at the press and reused, as the stamp is: a dab runs per
+ * `pointermove`. `reader` draws the surface into `scratch`, the region under the dab only — a
+ * texture drawn into itself is a feedback loop — and `cut` is the part of `scratch` that region
+ * fills. `sample` draws `cut` under `mask`, which shows `disc`: the dab's soft disc as an alpha
+ * mask, weighed. The clone lays that pair, `masked`, over the surface. A pass draws it into
+ * `patch` instead, which `laid` adds where `eraser` — `disc` again — has taken the old pixels
+ * away (`content`). Each texture is grown when a dab outgrows it, and never shrunk.
  */
 export type Sampling = {
-  copy: RenderTexture
   offset: Point
   at: Point
-  retouch: (Retouch & { cut: Texture }) | null
-  content: Container
+  rework: Rework | null
+  weight: number
+  reader: Sprite
+  scratch: RenderTexture | null
+  cut: Texture | null
   sample: Sprite
   mask: Sprite
+  masked: Container
   disc: RenderTexture | null
+  patch: RenderTexture | null
+  eraser: Sprite
+  laid: Sprite
+  content: Container
+}
+
+/**
+ * What puts each pixel's alpha back after a write on a layer whose transparency is locked, kept
+ * from one write of a gesture to the next as `Sampling` is. `reader` draws the surface's region
+ * into `before`, ahead of the write, and into `after`, behind it. Then, in one pass, `hole` empties
+ * the region and `colour` lays `after` back through `pass` — each pixel's colour at full coverage —
+ * under `kept`, which shows `before` on its alpha: the colour written, at the alpha each pixel had.
+ */
+export type Locking = {
+  reader: Sprite
+  before: RenderTexture | null
+  after: RenderTexture | null
+  pass: ColorMatrixFilter
+  hole: Graphics
+  kept: Sprite
+  colour: Sprite
+  sheet: Container
 }
 
 /** What the pointer is doing, if anything: the gestures are exclusive by construction. */
@@ -248,6 +285,30 @@ export function pour(
   setUp?.(carried)
   renderer.render({ container: carried, target, clear: true })
   carried.destroy({ texture: false, textureSource: false })
+}
+
+/**
+ * `held` when it holds `size`, else a texture grown to it — never shrunk, so a stroke allocates
+ * one a handful of times at most — and `held` let go.
+ */
+export function grownTo(held: RenderTexture | null, size: Size): RenderTexture {
+  if (held && held.width >= size.width && held.height >= size.height) return held
+  const grown = RenderTexture.create({
+    width: Math.max(size.width, held?.width ?? 0),
+    height: Math.max(size.height, held?.height ?? 0),
+    resolution: 1,
+  })
+  held?.destroy(true)
+  return grown
+}
+
+/**
+ * `region` of the surface `reader` draws, into the corner of `into`, cleared first: what a write
+ * reads of the surface it is about to change, a texture being unable to draw into itself.
+ */
+export function readInto(renderer: Renderer, reader: Sprite, region: Rect, into: Texture): void {
+  reader.position.set(-region.x, -region.y)
+  renderer.render({ container: reader, target: into, clear: true })
 }
 
 /** A copy of a texture, at its size: what an undo pours back, or a pass reads while it writes. */

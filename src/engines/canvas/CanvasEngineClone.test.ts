@@ -5,15 +5,17 @@ import { DEFAULT_BRUSH } from './brush'
 import { DEFAULT_CANVAS, IDENTITY, pixelLayer } from './canvasState'
 import {
   canvasGpu,
-  copyRead,
+  dabBy,
   drag,
-  drawsTexture,
   mounted,
   nextFrame,
   overlayRecorder,
   padlocked,
   press,
+  readsAndWrites,
+  regionsRead,
   release,
+  sampleShown,
   stacked,
   strokeBy,
   texturesFromHere,
@@ -21,8 +23,8 @@ import {
 } from './canvasEngineTest-fixtures'
 
 /**
- * The clone stamp against the Pixi double: where it reads from, what it lays, what it keeps
- * between strokes and where it is refused — never what lands on a real GPU.
+ * The clone stamp against the Pixi double: where it reads from, what it lays, what it frees and
+ * where it is refused — never what lands on a real GPU.
  */
 
 /** A press with ⌥ held: what sets the clone stamp's source. */
@@ -30,22 +32,25 @@ function altPress(host: HTMLElement, x: number, y: number): void {
   host.dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, altKey: true }))
 }
 
-/** A press let go where it landed: one dab. */
-function dabBy(host: HTMLElement, x: number, y: number): void {
-  press(host, x, y)
-  release(x, y)
-}
-
 /** The texture the dabs are masked by: their soft disc. */
-const discShown = () => {
-  const masked = canvasGpu().sprites.find(sprite => sprite.mask !== null)
+const discShown = () =>
   // The double's mask is a sprite of its own, which keeps what it shows.
-  return (masked?.mask as Placed | undefined)?.texture as { width: number; height: number }
+  (sampleShown()?.mask as Placed | undefined)?.texture as { width: number; height: number }
+
+/**
+ * How far from where it lays the last dab read: the region it read, less where the sprite laying
+ * it stands — the offset, as the document sees it on a layer drawn 1:1.
+ */
+function offsetRead(surface = 0): { x: number; y: number } {
+  const read = regionsRead(surface).at(-1)
+  const placed = sampleShown()?.matrix
+  if (!read || !placed) throw new Error('nothing read')
+  return { x: read.x - placed.tx, y: read.y - placed.ty }
 }
 
-/** The sprites drawing `texture` — the dabs of a clone stroke, for its copy. */
-const spritesOf = (texture: unknown) =>
-  canvasGpu().sprites.filter(sprite => sprite.texture === texture)
+/** Whether every texture built from the last `texturesFromHere` is smaller than the surface. */
+const noWholeCopy = (textures: readonly { width: number; height: number }[]) =>
+  textures.every(texture => texture.width < 1024 && texture.height < 1024)
 
 describe('the clone stamp', () => {
   it('takes its source from an ⌥-click, which paints nothing', async () => {
@@ -72,33 +77,47 @@ describe('the clone stamp', () => {
     expect(clonesUnset.count).toBe(1)
   })
 
-  it('lays a COPY of the surface, moved by the source less the press, as one history entry', async () => {
+  it('lays what the source holds, moved by the source less the press, as one history entry', async () => {
     const { host, patches } = await mounted(DEFAULT_CANVAS, 'clone')
     altPress(host, 300, 200)
     release(300, 200)
     const textures = texturesFromHere()
 
-    press(host, 100, 100)
-    drag(host, 140, 100)
-    const [copy] = textures
-    const held = copy?.destroyed
-    release(140, 100)
+    dabBy(host, 100, 100)
 
-    // The copy, at the surface's size, poured before any dab: the surface is never read live.
-    expect(copy).toMatchObject({ width: 1024, height: 1024 })
-    expect(canvasGpu().painted[0]).toBe(copy?.id)
+    // The dab's box — 24 across, a pixel of rim, 3 of softened edge — moved by the offset, and a
+    // pixel of slack around it, read from the surface itself into a texture of that size.
+    const [read] = regionsRead(0)
+    expect(read).toMatchObject({ x: 283, y: 183 })
+    expect(textures.find(texture => texture.id === read?.into)).toMatchObject({
+      width: 34,
+      height: 34,
+    })
+    expect(offsetRead()).toEqual({ x: 200, y: 100 })
+    // Laid under the disc, at the dab's own box.
+    expect(sampleShown()?.mask).toMatchObject({ matrix: { tx: 84, ty: 84 } })
     // Written on the base layer's surface, built first.
     expect(canvasGpu().painted).toContain(0)
-    const dabs = spritesOf(copy)
-    expect(dabs.length).toBeGreaterThan(0)
-    for (const dab of dabs) {
-      expect(dab.matrix).toEqual({ a: 1, b: 0, c: 0, d: 1, tx: -200, ty: -100 })
-      expect(dab.mask).not.toBeNull()
-    }
     expect(patches).toHaveLength(1)
-    expect(held).toBe(false)
-    // Kept for the next stroke: see the case on reusing it.
-    expect(copy?.destroyed).toBe(false)
+  })
+
+  // Photoshop's clone stamp reads the layer as it is at each dab: what it has just laid, it can
+  // clone again. A copy taken at the press would hand back the picture from before the stroke.
+  it('reads its source afresh at each dab, after what the dabs before it wrote', async () => {
+    const { host } = await mounted(DEFAULT_CANVAS, 'clone')
+    altPress(host, 100, 100)
+    release(100, 100)
+    const textures = texturesFromHere()
+
+    press(host, 120, 100)
+    drag(host, 160, 100)
+    drag(host, 200, 100)
+    release(200, 100)
+
+    // Twenty pixels behind each pass: the second and third read what the first and second laid.
+    expect(regionsRead(0).map(read => read.x)).toEqual([83, 88, 128])
+    expect(readsAndWrites()).toEqual(['read', 'write', 'read', 'write', 'read', 'write'])
+    expect(noWholeCopy(textures)).toBe(true)
   })
 
   it('keeps the offset of its first stroke for the next one, until the next ⌥-click', async () => {
@@ -108,17 +127,17 @@ describe('the clone stamp', () => {
     strokeBy(host, [100, 100], [140, 100])
 
     texturesFromHere()
-    strokeBy(host, [500, 500], [520, 500])
-    const kept = spritesOf(copyRead())[0]?.matrix
+    dabBy(host, 500, 500)
+    const kept = offsetRead()
 
     altPress(host, 80, 90)
     release(80, 90)
     texturesFromHere()
-    strokeBy(host, [40, 60], [60, 60])
-    const realigned = spritesOf(copyRead())[0]?.matrix
+    dabBy(host, 40, 60)
+    const realigned = offsetRead()
 
-    expect(kept).toMatchObject({ tx: -200, ty: -100 })
-    expect(realigned).toMatchObject({ tx: -40, ty: -30 })
+    expect(kept).toEqual({ x: 200, y: 100 })
+    expect(realigned).toEqual({ x: 40, y: 30 })
   })
 
   it('softens its disc as the brush does, as far as the brush’s own dab reaches', async () => {
@@ -142,6 +161,21 @@ describe('the clone stamp', () => {
     expect(hard).toMatchObject({ width: 42, height: 42 })
   })
 
+  it('weighs its disc by the brush’s opacity, read on the mask’s alpha', async () => {
+    const { engine, host } = await mounted(DEFAULT_CANVAS, 'clone')
+    altPress(host, 300, 200)
+    release(300, 200)
+    engine.setBrush({ ...DEFAULT_BRUSH, opacity: 0.25 })
+    texturesFromHere()
+    canvasGpu().fills = []
+
+    strokeBy(host, [100, 100], [140, 100])
+
+    expect(canvasGpu().fills.length).toBeGreaterThan(0)
+    expect(canvasGpu().fills.every(fill => (fill as { alpha: number }).alpha === 0.25)).toBe(true)
+    expect(sampleShown()).toMatchObject({ alpha: 1, maskChannel: 'alpha' })
+  })
+
   it('draws its disc in the layer’s own pixels, softened there as the brush is', async () => {
     const halved = stacked([
       {
@@ -150,8 +184,9 @@ describe('the clone stamp', () => {
       },
     ])
     const { engine, host } = await mounted(halved, 'clone')
-    altPress(host, 300, 200)
-    release(300, 200)
+    // On the layer, which shows from 256 to 768 at half its size.
+    altPress(host, 450, 450)
+    release(450, 450)
     engine.setBrush({ ...DEFAULT_BRUSH, size: 40, hardness: 0 })
     texturesFromHere()
 
@@ -160,8 +195,17 @@ describe('the clone stamp', () => {
     // 42 document pixels are 84 of a layer shown at half its size, and the softener's padding is
     // 20 of ITS pixels on each side, as a brush's dab there records: the edge is as fine as theirs.
     expect(discShown()).toMatchObject({ width: 124, height: 124 })
-    const mask = canvasGpu().sprites.find(sprite => sprite.mask !== null)?.mask
-    expect(mask && 'matrix' in mask ? mask.matrix : null).toMatchObject({ a: 0.5, d: 0.5 })
+    expect(sampleShown()?.mask).toMatchObject({ matrix: { a: 0.5, d: 0.5 } })
+    // 50 document pixels off are 100 of the layer's own: read that far along its axes, then laid
+    // back by them — the sprite stands where the read lands, taken into the document (s / 2 + 256).
+    const read = regionsRead(0).at(-1)
+    const placed = sampleShown()?.matrix
+    if (!read || !placed) throw new Error('nothing read')
+    expect(placed).toMatchObject({ a: 0.5, d: 0.5 })
+    expect({ x: read.x - 2 * (placed.tx - 256), y: read.y - 2 * (placed.ty - 256) }).toEqual({
+      x: -100,
+      y: -100,
+    })
   })
 
   it('builds what its dabs lay once per stroke, not once per move', async () => {
@@ -171,7 +215,8 @@ describe('the clone stamp', () => {
     texturesFromHere()
 
     press(host, 100, 100)
-    // A longer move first: the disc is grown to it once, and the shorter ones after fit in it.
+    // A longer move first: what it reads into and its disc are grown to it once, and the shorter
+    // moves after fit in them.
     drag(host, 140, 100)
     const nodes = canvasGpu().containers.length
     const textures = canvasGpu().texturesCreated
@@ -183,63 +228,22 @@ describe('the clone stamp', () => {
 
     // Before the release, which photographs the undo tiles.
     expect(built).toEqual({ nodes, textures })
-    expect(spritesOf(copyRead())).toHaveLength(1)
+    expect(canvasGpu().sprites.filter(sprite => sprite.mask !== null)).toHaveLength(1)
   })
 
-  it('pours into the copy it kept for the next stroke on a surface of the same size', async () => {
+  it('keeps no copy of the surface: what it read into goes with the stroke', async () => {
     const { host } = await mounted(DEFAULT_CANVAS, 'clone')
     altPress(host, 300, 200)
     release(300, 200)
-    texturesFromHere()
+    const textures = texturesFromHere()
+
     strokeBy(host, [100, 100], [140, 100])
-    const first = copyRead()
+    const read = regionsRead(0).map(pass => pass.into)
 
-    const built = texturesFromHere()
-    strokeBy(host, [200, 100], [240, 100])
-
-    expect(copyRead()).toBe(first)
-    expect(built.some(texture => texture.width === 1024)).toBe(false)
-    expect(first?.destroyed).toBe(false)
-  })
-
-  it('copies the surface afresh once its size changed, letting the old copy go', async () => {
-    const { engine, host } = await mounted(DEFAULT_CANVAS, 'clone')
-    altPress(host, 300, 200)
-    release(300, 200)
-    texturesFromHere()
-    strokeBy(host, [100, 100], [140, 100])
-    const first = copyRead()
-
-    engine.resampleSurfaces({ width: 512, height: 512 })
-    engine.apply({ ...DEFAULT_CANVAS, width: 512, height: 512 })
-    const keptThrough = first?.destroyed
-    texturesFromHere()
-    strokeBy(host, [100, 100], [140, 100])
-
-    // Poured into a copy of the old size, the stroke read pixels that were no longer there.
-    expect(keptThrough).toBe(false)
-    expect(copyRead()).toMatchObject({ width: 512, height: 512 })
-    expect(first?.destroyed).toBe(true)
-  })
-
-  it('lets the copy go when another tool is armed, and with the engine', async () => {
-    const { engine, host } = await mounted(DEFAULT_CANVAS, 'clone')
-    altPress(host, 300, 200)
-    release(300, 200)
-    texturesFromHere()
-    strokeBy(host, [100, 100], [140, 100])
-    const first = copyRead()
-    engine.setTool('brush')
-    const afterTool = first?.destroyed
-
-    engine.setTool('clone')
-    texturesFromHere()
-    strokeBy(host, [100, 100], [140, 100])
-    const second = copyRead()
-    engine.dispose()
-
-    expect(afterTool).toBe(true)
-    expect(second?.destroyed).toBe(true)
+    expect(read.length).toBeGreaterThan(0)
+    expect(noWholeCopy(textures)).toBe(true)
+    expect(textures.filter(texture => read.includes(texture.id)).every(t => t.destroyed)).toBe(true)
+    expect(discShown()).toMatchObject({ destroyed: true })
   })
 
   it('closes its stroke when another tool is armed mid-drag, and lays no more', async () => {
@@ -261,31 +265,21 @@ describe('the clone stamp', () => {
     expect(canvasGpu().painted).toEqual([])
   })
 
-  it('closes its stroke and lets the copy go when the window loses the hand', async () => {
+  it('closes its stroke and frees what it read with when the window loses the hand', async () => {
     const { host, patches } = await mounted(DEFAULT_CANVAS, 'clone')
     altPress(host, 300, 200)
     release(300, 200)
-    texturesFromHere()
+    const textures = texturesFromHere()
     press(host, 100, 100)
     drag(host, 140, 100)
-    const copy = copyRead()
 
     window.dispatchEvent(new Event('blur'))
+    const read = regionsRead(0).map(pass => pass.into)
 
     expect(patches).toHaveLength(1)
-    expect(copy?.destroyed).toBe(true)
-  })
-
-  it('lays the brush’s opacity', async () => {
-    const { engine, host } = await mounted(DEFAULT_CANVAS, 'clone')
-    altPress(host, 300, 200)
-    release(300, 200)
-    engine.setBrush({ ...DEFAULT_BRUSH, opacity: 0.25 })
-    const textures = texturesFromHere()
-
-    strokeBy(host, [100, 100], [140, 100])
-
-    expect(spritesOf(textures[0]).every(dab => dab.alpha === 0.25)).toBe(true)
+    expect(read.length).toBeGreaterThan(0)
+    expect(textures.filter(texture => read.includes(texture.id)).every(t => t.destroyed)).toBe(true)
+    expect(discShown()).toMatchObject({ destroyed: true })
   })
 
   it('stops at the selection’s edge', async () => {
@@ -312,16 +306,15 @@ describe('the clone stamp', () => {
     engine.setPaintTarget('mask')
     altPress(host, 300, 200)
     release(300, 200)
-    const textures = texturesFromHere()
+    texturesFromHere()
 
     strokeBy(host, [100, 100], [140, 100])
 
-    // The layer's texture is built first, its mask second: the copy is poured from the mask.
-    const poured = canvasGpu().sprites.find(sprite => drawsTexture(sprite, 1))
-    expect(poured).toBeDefined()
+    // The layer's texture is built first, its mask second: the reads are of the mask.
+    expect(regionsRead(1).length).toBeGreaterThan(0)
+    expect(regionsRead(0)).toEqual([])
     expect(canvasGpu().painted).toContain(1)
     expect(canvasGpu().painted).not.toContain(0)
-    expect(spritesOf(textures[0]).length).toBeGreaterThan(0)
   })
 
   it('lays nothing on a padlocked layer, by hand or by call', async () => {
@@ -380,26 +373,23 @@ describe('a clone stroke laid by call', () => {
 
   it('lays at the first point what stands at the source, as one history entry', async () => {
     const { engine, patches } = await mounted(DEFAULT_CANVAS, 'move')
-    const textures = texturesFromHere()
+    texturesFromHere()
 
-    expect(engine.cloneAlong(LINE, { x: 150, y: 300 }, DEFAULT_BRUSH)).toBeNull()
+    expect(engine.cloneAlong([{ x: 100, y: 100 }], { x: 150, y: 300 }, DEFAULT_BRUSH)).toBeNull()
 
-    const [copy] = textures
-    expect(spritesOf(copy)[0]?.matrix).toMatchObject({ tx: -50, ty: -200 })
+    expect(offsetRead()).toEqual({ x: 50, y: 200 })
     expect(patches).toHaveLength(1)
   })
 
-  // The copy is the whole surface — 256 MB at 8192² — kept only for a stroke by hand to pour into.
-  it('lets its copy go unless the hand holds a tool that reads one', async () => {
-    const moving = await mounted(DEFAULT_CANVAS, 'move')
-    const underMove = texturesFromHere()
-    moving.engine.cloneAlong(LINE, { x: 150, y: 300 }, DEFAULT_BRUSH)
-    const blurring = await mounted(DEFAULT_CANVAS, 'blur')
-    const underBlur = texturesFromHere()
-    blurring.engine.cloneAlong(LINE, { x: 150, y: 300 }, DEFAULT_BRUSH)
+  it('frees what it read with once laid', async () => {
+    const { engine } = await mounted(DEFAULT_CANVAS, 'move')
+    const textures = texturesFromHere()
 
-    expect(underMove[0]?.destroyed).toBe(true)
-    expect(underBlur[0]?.destroyed).toBe(false)
+    engine.cloneAlong(LINE, { x: 150, y: 300 }, DEFAULT_BRUSH)
+    const read = regionsRead(0).map(pass => pass.into)
+
+    expect(read.length).toBeGreaterThan(0)
+    expect(textures.filter(texture => read.includes(texture.id)).every(t => t.destroyed)).toBe(true)
   })
 
   it('leaves the hand’s source unset, and its tool armed', async () => {

@@ -174,7 +174,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
     name: 'image.fill',
     title: 'actions.image.fill',
     description:
-      'Fills a layer of a picture (default the active one) with a colour — the selection only, when there is one, else the whole layer, as the paint bucket does — or clears it back to transparency with color transparent. On the layer’s pixels — or, layerId left out, on its mask while the tab paints the mask (image.setTool mask): the colour’s grey there, and transparent makes it white, which shows. Default colour: the brush’s. One undo step, laid once a drag by hand under way in its tab has ended.',
+      'Fills a layer of a picture (default the active one) with a colour — the selection only, when there is one, else the whole layer, as the paint bucket does — or clears it back to transparency with color transparent — to the tab’s background colour (image.setColors) where the layer has something, its transparency kept, when its transparency is locked. On the layer’s pixels — or, layerId left out, on its mask while the tab paints the mask (image.setTool mask): the colour’s grey there, and transparent makes it the background colour’s grey (white, which shows, by default). Default colour: the brush’s. One undo step, laid once a drag by hand under way in its tab has ended.',
     input: withPath({
       layerId: LAYER_ID,
       color: z.union([COLOUR, z.literal('transparent')]).optional(),
@@ -239,7 +239,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
     name: 'image.setColors',
     title: 'actions.image.setColors',
     description:
-      'Sets the foreground colour (what the brush, the pencil, the shapes, the text and the bucket paint with) and the background colour (where a gradient ends) of a picture’s tab — the pair at the foot of its tool column. What is left out is kept. Session state: not an undo step.',
+      'Sets the foreground colour (what the brush, the pencil, the shapes, the text and the bucket paint with) and the background colour (where a gradient ends, what the eraser and a clear lay on a mask or on a layer whose transparency is locked) of a picture’s tab — the pair at the foot of its tool column. What is left out is kept. Session state: not an undo step.',
     input: withPath({ foreground: COLOUR.optional(), background: COLOUR.optional() }),
     risk: 'read',
     unavailable: noProject,

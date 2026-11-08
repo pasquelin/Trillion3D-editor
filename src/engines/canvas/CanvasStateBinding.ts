@@ -1,7 +1,6 @@
 import {
   type AlphaFilter,
   type Application,
-  BlurFilter,
   Container,
   Graphics,
   Matrix,
@@ -12,6 +11,7 @@ import { type CanvasSelection, type SelectionShape } from './canvasSelection'
 import { type SelectionMode } from './selectionOps'
 import { DEFAULT_WAND, type WandOptions } from './wand'
 import { DEFAULT_STRENGTH } from './retouch'
+import { gaussianPasses } from './gaussian'
 import { type Corners, type HandleHit } from './handles'
 import type { OverlayColors, OverlayScene } from './CanvasOverlay'
 import { CanvasOverlay } from './CanvasOverlay'
@@ -29,7 +29,7 @@ import type {
   AdjustPass,
 } from './canvasEngineSupport1'
 import { NO_GESTURE, FALLBACK_COLORS, FALLBACK_RULER_FONT } from './canvasEngineSupport2'
-import type { ClipProxy, Gesture, Sampling } from './canvasEngineSupport2'
+import type { ClipProxy, Gesture, Locking, Sampling } from './canvasEngineSupport2'
 
 export abstract class CanvasStateBinding {
   protected abstract scene(): OverlayScene | null
@@ -141,7 +141,7 @@ export abstract class CanvasStateBinding {
    * dab: a filter rebuilt inside a `pointermove` would recompile a shader hundreds of times
    * across one stroke.
    */
-  protected readonly softener = new BlurFilter({ strength: 0, quality: 2 })
+  protected readonly softener = gaussianPasses()
 
   /** The spread currently hung on the stamp, in document pixels. `dab` reads it rather than
    * asking again: the number that sets the filter and the number that sizes the undo box are
@@ -251,13 +251,8 @@ export abstract class CanvasStateBinding {
   /** The stroke under way that reads its own surface, if any — see `Sampling`. */
   protected sampling: Sampling | null = null
 
-  /**
-   * The copy a sampling stroke reads, kept from one stroke to the next while the surface keeps
-   * its size and poured again at each press: a fresh one per press is a whole surface allocated
-   * each time — 256 MB at 8192². Let go when the tool changes, the window loses the hand, or the
-   * engine goes.
-   */
-  protected sampleCopy: RenderTexture | null = null
+  /** What the writes of a gesture on locked transparency put the alpha back with — `Locking`. */
+  protected locking: Locking | null = null
 
   /**
    * The region a drag in add, subtract or intersect is carving. Kept apart from `selection`,

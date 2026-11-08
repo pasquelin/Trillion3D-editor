@@ -656,7 +656,7 @@
     },
     "canvasClear": {
       "title": "Apagar",
-      "help": "Torna transparente a camada ativa, ou só a seleção quando há uma."
+      "help": "Torna transparente a camada ativa, ou apenas a seleção quando há uma; numa máscara, ou numa camada com transparência bloqueada, aplica a cor de fundo."
     },
     "canvasNudgeLeft": {
       "title": "Deslocar para a esquerda",

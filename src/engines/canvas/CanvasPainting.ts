@@ -55,6 +55,7 @@ export abstract class CanvasPainting extends CanvasInteraction {
   }
 
   protected endPixels(): void {
+    this.dropLocking()
     const patchId = this.patches?.end() ?? null
     if (patchId) this.options.onPixels(patchId)
   }

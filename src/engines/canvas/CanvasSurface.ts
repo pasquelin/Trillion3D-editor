@@ -117,35 +117,45 @@ export abstract class CanvasSurface extends CanvasEditing {
     this.drawings.clear()
     this.dropClipping()
     this.dropSampling()
-    this.dropSampleCopy()
+    this.dropLocking()
     this.isolation?.destroy()
     this.isolation = null
     this.stamp.destroy()
     // The filter is not the stamp's to free: it is held here, and a destroyed Graphics takes
     // only what it made itself.
-    this.softener.destroy()
+    for (const pass of this.softener) pass.destroy()
+  }
+
+  /** Lets go of what a gesture's writes put the alpha back with, the gesture being over. */
+  protected dropLocking(): void {
+    const locking = this.locking
+    this.locking = null
+    if (!locking) return
+    // The reader's texture is a surface: not its to free.
+    locking.sheet.destroy({ children: true, texture: false, textureSource: false })
+    locking.reader.destroy({ texture: false, textureSource: false })
+    locking.pass.destroy()
+    locking.before?.destroy(true)
+    locking.after?.destroy(true)
   }
 
   /**
-   * Lets go of what a clone, blur or sharpen stroke laid its dabs with — its sprites, its disc, the
-   * pass it drew through — the stroke being over. Not of the copy it read: the next stroke pours
-   * into it again (`sampleCopy`).
+   * Lets go of what a stroke that reads its surface laid its dabs with — its nodes, its textures,
+   * the pass it drew through — the stroke being over.
    */
   protected dropSampling(): void {
     const sampling = this.sampling
     this.sampling = null
     if (!sampling) return
-    // The copy and the disc are not the sprites' to free: the copy is kept, the disc goes below.
-    sampling.content.destroy({ children: true, texture: false, textureSource: false })
-    sampling.retouch?.cut.destroy()
-    sampling.retouch?.filter.destroy()
-    sampling.disc?.destroy(true)
-  }
-
-  /** Lets go of the copy kept between sampling strokes — see `sampleCopy`. */
-  protected dropSampleCopy(): void {
-    this.sampleCopy?.destroy(true)
-    this.sampleCopy = null
+    // The textures are not the sprites' to free — the reader's is the surface itself: they go
+    // below, each once.
+    const nodes = { children: true, texture: false, textureSource: false }
+    sampling.masked.destroy(nodes)
+    sampling.content.destroy(nodes)
+    sampling.reader.destroy(nodes)
+    sampling.cut?.destroy()
+    for (const filter of sampling.rework?.filters ?? []) filter.destroy()
+    for (const held of [sampling.scratch, sampling.disc, sampling.patch]) held?.destroy(true)
   }
 
   protected readPalette(canvas: HTMLCanvasElement): void {

@@ -49,6 +49,17 @@ const gpu: {
   containers: Placed[]
   /** The id of every texture a render was aimed at: which surface a stroke actually wrote to. */
   painted: number[]
+  /**
+   * Every render aimed at a texture: the texture, the root drawn, where it stood and what it held
+   * at that moment, and whether the texture was cleared first.
+   */
+  passes: {
+    target: number
+    container: Placed
+    at: Pair
+    children: Placed[]
+    clear: boolean
+  }[]
   /** Every rectangle a sheet drew, in order — the box a fill or a mask was laid over. */
   stamps: Rect[]
   /** Every style a sheet was filled with, in order — the gradient a sheet carried, its alpha. */
@@ -96,6 +107,7 @@ const gpu: {
   sprites: [],
   containers: [],
   painted: [],
+  passes: [],
   stamps: [],
   fills: [],
   gradients: [],
