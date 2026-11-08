@@ -19,7 +19,8 @@
       "particleSystem": "Sistema de partículas",
       "dataTable": "Tabla de datos",
       "skybox": "Cielo",
-      "model": "Modelo 3D"
+      "model": "Modelo 3D",
+      "hlodLayer": "Capa HLOD"
     },
     "model": {
       "compiling": "Compilando el modelo…",
@@ -43,7 +44,8 @@
       "particleSystem": "Nuevo sistema de partículas",
       "dataTable": "Nueva tabla de datos",
       "skybox": "Nuevo cielo",
-      "texture": "Nueva imagen"
+      "texture": "Nueva imagen",
+      "hlodLayer": "Nueva capa HLOD"
     },
     "missing": "Este documento ya no está abierto.",
     "saveRefusedGuiTooNew": "Esta interfaz viene de un archivo escrito por una versión más reciente del estudio. Guardarla borraría lo que esta versión no sabe leer — actualiza el estudio o parte de una interfaz nueva.",
@@ -2992,6 +2994,18 @@
       "normal": "1024 × 1024 en #8080ff: un mapa de normales plano, para excavar o repujar",
       "roughness": "1024 × 1024 en gris medio: un mapa de rugosidad para aclarar (mate) u oscurecer (brillante)",
       "mask": "1024 × 1024 en negro: una máscara para pintar de blanco donde debe aparecer el efecto"
+    },
+    "hlodLayerTemplates": {
+      "light": "Aligerado",
+      "merged": "Fusionado",
+      "simplified": "Decorado simplificado",
+      "silhouette": "Silueta lejana"
+    },
+    "hlodLayerTemplateHints": {
+      "light": "Los mismos objetos, más ligeros: un bosque sigue siendo un bosque desde lejos",
+      "merged": "Todos los objetos de una celda se convierten en un solo objeto, con una sola textura",
+      "simplified": "Fusionados en un solo objeto y luego aligerados, con menos triángulos",
+      "silhouette": "Una envoltura recalculada con sus texturas fotografiadas: la más ligera, para lo más lejano"
     }
   }
 }

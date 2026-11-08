@@ -697,6 +697,10 @@
     "canvasResetColors": {
       "title": "Màu mặc định",
       "help": "Đặt màu đen ở phía trước và màu trắng ở phía sau."
+    },
+    "hlodLayerNew": {
+      "title": "Lớp HLOD mới",
+      "help": "Mở cửa sổ Tài liệu mới với lớp HLOD: tên, điểm xuất phát và thư mục của nó"
     }
   },
   "keys": {

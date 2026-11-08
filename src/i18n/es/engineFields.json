@@ -2335,6 +2335,146 @@
       "hairEndingPoint": "Añade a cada curva de un mechón de pelo (Alembic o USD) un punto de control más, una décima parte de su último segmento más allá de su extremo, para que la banda de triángulos conserve ese último segmento. Desactivado, no se añade ningún punto. Activado por defecto.",
       "hairGroups": "Ajustes de los grupos de mechones, introducidos en JSON y designados por su número. Dos opciones: la estabilidad de rasterización, que evita el escalonado del grupo pero puede hacerlo parecer más grueso, y la difusión de la iluminación, que hace que el pelo corto tome la luz de la superficie de debajo, como la piel. Por defecto, cada grupo sigue el ajuste del proyecto."
     },
+    "compilerGrid": {
+      "name": "El nombre de esta distancia de carga, por el que eligen los objetos; no distingue mayúsculas y no contiene ni dos puntos ni punto. Solo la primera puede quedar sin nombre: en ese caso se llama MainPartition.",
+      "cellSize": "El lado, en metros, de las celdas más pequeñas en que se divide el mundo para esta distancia; una celda se carga entera en cuanto el alcance la toca. Más pequeño: carga más fina, pero más celdas que seguir. Mayor que 0.",
+      "loadingRange": "Hasta dónde, en metros alrededor de la vista, se cargan las celdas de esta distancia. Mayor: los objetos aparecen desde más lejos, pero más cosas quedan en memoria. Mayor que 0.",
+      "priority": "Cuando varias distancias deben cargarse a la vez, pasa primero el valor más bajo. Un número entero, 0 de forma predeterminada.",
+      "origin": "El punto, en metros, desde el que parte la cuadrícula de celdas: x y luego z en el suelo, o x, y y z con el esquema «Conjunto hash» (la altura solo cuenta entonces si la cuadrícula no es plana). Muévalo para desplazar dónde caen los bordes de las celdas.",
+      "blockOnSlowStreaming": "Activado: una vez mostrado el primer fotograma, la imagen se detiene mientras una celda necesaria cerca de la vista no esté aún visible, para que nunca se vea un hueco. Solo funciona si el ajuste del mundo «Bloquear en streaming lento» está activado; las cuadrículas HLOD nunca esperan. Desactivado de forma predeterminada.",
+      "streamBounds": "Solo con el esquema «Conjunto hash»: qué caja debe tocar el alcance para que se cargue una de las celdas más pequeñas: la caja alrededor de sus objetos, la caja de la propia celda, o la primera recortada por la segunda (de forma predeterminada). Las celdas más grandes se cargan siempre por la caja de sus objetos.",
+      "flat": "Solo con el esquema «Conjunto con hash»: activado (predeterminado), las casillas solo dividen el suelo y la altura no cuenta. Desactivado, también dividen la altura, y una celda se carga cuando la vista entra en su alcance en tres dimensiones: para un mundo muy vertical, una torre, plantas.",
+      "hlodGrids": "Solo con el esquema «Conjunto con hash»: el tamaño de las celdas y el alcance, en metros, de cada nivel de maquetas lejanas, desde el nivel 0 hacia arriba. Un nivel dejado vacío toma los de esta distancia, multiplicados por 2, luego 4, luego 8… de un nivel al siguiente.",
+      "hlodLayers": "Solo con el esquema «Conjunto con hash»: las capas HLOD que se cargan por celdas a esta distancia (todas por defecto). Las maquetas de una capa ausente de la lista se fabrican igualmente, pero permanecen siempre cargadas.",
+      "hlodLayerGrids": "Solo con el esquema «Conjunto con hash»: da a algunas capas HLOD su propia cuadrícula, con su tamaño de celda y su alcance en metros, en lugar de los de su nivel. Cada entrada nombra al menos una capa, una capa solo aparece en una entrada, y un tamaño dejado vacío toma el del nivel.",
+      "nestedLevels": "Solo con el esquema «Hash espacial»: activado, cada celda de un nivel encaja exactamente dentro de una celda del nivel superior. Desactivado, cada nivel salvo el último tiene una celda más por lado, desplazada, para que sus bordes caigan entre los de los niveles vecinos. Solo cuenta el ajuste de la primera distancia.",
+      "pullCoarser": "Solo con el esquema «Hash espacial»: activado, una celda solicitada también carga las celdas más grandes que la solapan, y estas a su vez, mientras los niveles no estén anidados. Solo cuenta el ajuste de la primera distancia.",
+      "smallByCentre": "Solo con el esquema «Hash espacial»: activado (predeterminado), un objeto que no es más grande en el suelo que una de las celdas más pequeñas va a la celda bajo su centro. Desactivado, va al primer nivel donde toca una sola celda. Solo cuenta el ajuste de la primera distancia."
+    },
+    "compilerLayer": {
+      "name": "El nombre único de la capa, con el que los objetos, las demás capas y las distancias de carga la designan.",
+      "builder": "Cómo fabrica la capa la maqueta lejana de sus objetos: los mismos objetos en versión más ligera, fusionados en un solo objeto, fusionados y simplificados, una silueta recalculada o pequeños cubos. Cada tipo tiene sus propios ajustes y rechaza los de los demás.",
+      "parent": "La capa que fabrica, aún más lejos, una maqueta de estas maquetas; ninguna para la última de la cadena. Una capa «Los mismos objetos en versión más ligera» o «Fusionados en un solo objeto» que conserva sus materiales no puede ir encima de una capa cuyas maquetas tienen materiales propios.",
+      "accuracy": "Solo para el tipo «Silueta recalculada»: el tamaño, en metros, de los pequeños cubos en los que se lee la forma de los objetos antes de cerrarla en una envoltura. Más pequeño: una silueta más fiel, pero más lenta de calcular. 1 m por defecto.",
+      "deviation": "Solo para el tipo «Silueta recalculada»: cuánto, en metros, puede apartarse la envoltura simplificada de la forma leída. Más pequeño: una forma más fiel, pero más triángulos. 0,1 m por defecto.",
+      "textureSize": "El lado, en píxeles, de la imagen donde se hornean los colores de la maqueta: una potencia de dos de 16 a 8192 (1024 por defecto). Lo leen «Silueta recalculada», «Fusionados en un solo objeto» cuando fusiona sus materiales, y «Fusionados y simplificados» cuando el tamaño de las texturas es fijo o sigue el mapa de relieve.",
+      "approximation": "Solo para el tipo «Silueta recalculada»: los pasos con los que se fabrica, cada uno con su valor predeterminado si no se toca. Un multiplicador se cuenta en pequeños cubos de la capa.",
+      "approximationFields": {
+        "voxelClamp": "El mayor número de pequeños cubos a lo largo de la diagonal de la zona, de 64 a 1290 (1024 por defecto): limita la precisión en una celda muy grande, para que el cálculo siga siendo razonable.",
+        "autoThicken": "Activado (predeterminado), una parte demasiado fina para los cubos, una hoja, una valla, se engrosa con una envoltura para no desaparecer de la silueta.",
+        "thicknessMultiplier": "El grosor que alcanza una parte fina una vez engrosada, contado en pequeños cubos (1,5 por defecto).",
+        "ignoreTinyParts": "Activado (predeterminado), una parte fina realmente minúscula se descarta en lugar de engrosarse: no se vería desde lejos.",
+        "tinyPartMultiplier": "El tamaño, contado en pequeños cubos, por debajo del cual una parte fina se considera minúscula (0,05 por defecto).",
+        "windingThreshold": "Desde qué valor, de 0,01 a 0,99, un punto cuenta como dentro de los objetos (0,5 por defecto). Más bajo: los objetos mal cerrados se rellenan mejor, con el riesgo de tapar huecos.",
+        "fillGaps": "Activado (por defecto), las pequeñas grietas entre los objetos se cierran, para un casco de una sola pieza.",
+        "gapDistance": "El ancho, en metros, de la mayor grieta cerrada (0,1 m por defecto). Más grande: los pasos estrechos pueden taponarse.",
+        "occlusion": "Qué triángulos ocultos se eliminan: los que ningún rayo venido del exterior alcanza (por defecto), o ninguno. Eliminarlos aligera la maqueta sin cambiar lo que se ve de ella.",
+        "occludeFromBelow": "Activado (por defecto), un suelo bajo el casco oculta lo que solo mira hacia abajo, que se elimina: nunca se ve la parte inferior de un edificio.",
+        "simplification": "Lo que fija cuántos triángulos se conservan: la desviación permitida de la capa (por defecto), un número de triángulos por metro cuadrado, o un número fijo de triángulos.",
+        "triangleCount": "Cuántos triángulos se conservan cuando la simplificación apunta a un número fijo, de 16 a más de dos mil millones (2000 por defecto).",
+        "trianglesPerSquareMetre": "Cuántos triángulos se conservan por metro cuadrado de superficie cuando la simplificación apunta a una densidad, 0,01 como mínimo (2 por defecto).",
+        "simplifyPrePass": "Activado (por defecto), una pasada rápida aligera primero un casco muy denso, antes de la simplificación fina.",
+        "hardNormals": "Activado (por defecto), dos caras que giran más que el ángulo de las aristas vivas conservan cada una su propia iluminación, para esquinas nítidas; desactivado, todo se suaviza.",
+        "hardNormalAngle": "El ángulo, en grados de 0 a 90, a partir del cual dos caras vecinas forman una arista viva (60° por defecto).",
+        "uvMethod": "Cómo se despliega el casco en plano para recibir su imagen: en trozos que crecen y luego se aplanan (por defecto), en parches fusionados en islas, o en trozos recortados por un análisis de la superficie.",
+        "uvAtlasStretch": "Solo con el desplegado por análisis de la superficie: cuánto, de 0 a 1, puede estirarse la imagen sobre un trozo (0,1 por defecto). Más alto: menos trozos, pero una imagen más deformada.",
+        "initialPatches": "Solo con el desplegado en parches: el número de parches de partida, antes de que se fusionen en islas (250 por defecto).",
+        "curvatureAlignment": "Solo con el desplegado en parches: el peso dado a los cambios de dirección de la superficie al formarse los parches, de 0,01 a 100 (1 por defecto). Más alto: los parches siguen mejor las esquinas.",
+        "mergingThreshold": "Solo con el desplegado en parches: la deformación de superficie que puede alcanzar una isla al fusionarse parches en ella, 1 como mínimo (1,5 por defecto). Más alto: menos islas, pero más deformadas.",
+        "maxAngleDeviation": "Solo con el desplegado en parches: cuántos grados, de 0 a 180, puede diferir la orientación de dos parches fusionados (45° por defecto).",
+        "captureResolution": "El lado, en píxeles, de cada vista desde la que se leen los colores de los objetos para el horneado, hasta 16384 (2048 por defecto); 0 toma el tamaño de la textura.",
+        "captureFieldOfView": "El ángulo de visión horizontal de cada captura, en grados de 5 a 160 (30° por defecto).",
+        "nearPlane": "La distancia, en metros, por debajo de la cual una captura no ve nada, de 0,00001 a 10 (0,01 m por defecto).",
+        "multiSampling": "La textura se hornea tantas veces más grande por lado, luego se reduce, para bordes más suaves, hasta 8; 0 o 1 no hace ninguna (0 por defecto). Más alto: horneado más lento.",
+        "captureAnisotropy": "El mayor número de muestras tomadas para leer una textura vista en diagonal durante el horneado, de 1 a 16 (8 por defecto). Más alto: texturas inclinadas más nítidas.",
+        "maps": "Las imágenes horneadas además del color. La rugosidad, el metal y el especular comparten una sola imagen; un valor no horneado toma una rugosidad de 0,5 y un metal de 0. Por defecto, solo el mapa de normales.",
+        "mapsFields": {
+          "normal": "Hornea una imagen del relieve fino, que conserva los pequeños detalles bajo la luz. Activado por defecto.",
+          "roughness": "Hornea una imagen de lo que es mate o brillante; si no, toda la maqueta tiene una rugosidad media de 0,5. Desactivado por defecto.",
+          "metallic": "Hornea una imagen de lo que es metal; si no, nada lo es. Desactivado por defecto.",
+          "specular": "Hornea una imagen de la intensidad de los reflejos, empaquetada con la rugosidad y el metal en una sola imagen. Desactivado por defecto.",
+          "emissive": "Hornea una imagen de lo que brilla con luz propia: pantallas, lámparas, neones. Desactivado por defecto."
+        },
+        "baseCapping": "Cómo se cierra la parte inferior de la escena antes de leer su volumen: no se cierra (por defecto), con una tapa plana orientada hacia abajo, trazada alrededor de los puntos cercanos al punto más bajo, o con esa tapa elevada en una losa gruesa. Útil cuando los objetos están abiertos por debajo, como fachadas apoyadas en el suelo.",
+        "baseHeight": "La altura, en metros sobre el punto más bajo de la escena, por debajo de la cual se usan los puntos para trazar la tapa de la base. 0 (predeterminado): dos veces la precisión de la capa.",
+        "baseThickness": "Para una base cerrada en losa: su grosor, en metros. 0 (predeterminado): el grosor de las partes finas engrosadas, si lo están; si no, 1,25 veces la precisión de la capa.",
+        "groundClipping": "Cómo un plano horizontal, a la altura del suelo, recorta la envolvente: en absoluto (predeterminado), descartando entre las caras ocultas los triángulos situados por completo debajo, cortando y quitando lo que queda debajo, o cortando y luego rellenando cada agujero en plano. Para no pagar por lo que queda bajo el terreno.",
+        "groundHeight": "La altura del plano de recorte del suelo, en metros, sobre el eje vertical del mundo (0 por defecto).",
+        "useRenderLODMeshes": "Activado, cada malla se lee tal como la tarjeta gráfica la conserva, con sus vértices separados allí donde sus atributos difieren, en lugar de soldarse por posición. Desactivado por defecto."
+      },
+      "simplification": "Solo para el tipo Fusionado y simplificado: los objetos se rehacen a partir de su volumen, simplificados para la distancia desde la que aparece primero la maqueta, y luego sus colores se trasladan a una imagen. Longitudes en metros.",
+      "simplificationFields": {
+        "voxel": "El tamaño, en metros, de los pequeños cubos en los que se leen los objetos, 0,001 como mínimo. Vacío: se deduce del tamaño en pantalla con el que aparece primero la maqueta.",
+        "gapWidth": "El ancho, en metros, de la mayor hendidura cerrada entre objetos; 0 (predeterminado) no cierra ninguna.",
+        "unresolvedColor": "El color, en tres valores de 0 a 255 (rojo, verde, azul), de un punto de la imagen para el que no se encuentra ningún objeto de origen. Negro por defecto.",
+        "transferDistance": "Hasta dónde, en metros, busca un rayo los objetos de origen para tomar sus colores. Vacío: seis cubos.",
+        "hardAngle": "El ángulo, en grados de 0 a 180, a partir del cual dos caras separan sus vértices para obtener un borde nítido. Activado sin valor: 130°; desactivado (predeterminado): todo se suaviza.",
+        "normalMethod": "Cómo el sombreado de un vértice mezcla las caras que lo rodean: según el ángulo que forma cada una en ese punto (predeterminado), según su superficie, o todas por igual.",
+        "gapSteps": "El mayor número de pasos, de 0 a 64, dedicados a cerrar las hendiduras antes de pasar a una cuadrícula más gruesa (7 por defecto); 0 no cierra ninguna hendidura.",
+        "transferRays": "Qué objeto retiene un rayo de transferencia, lanzado en ambos sentidos: el más cercano (predeterminado) o, primero, el que mira hacia el rayo.",
+        "separateFoldedWalls": "Activado, las caras que la simplificación plegó unas contra otras se separan ligeramente, una séptima parte de un cubo cada una, para que no se mezclen en pantalla. Desactivado por defecto.",
+        "serialSimplify": "Activado, la simplificación recorre toda la malla en una sola pasada, en lugar de trabajar primero por franjas. Desactivado por defecto."
+      },
+      "lodSelection": "Solo para el tipo Fusionado en un solo objeto: qué nivel de detalle de cada objeto se fusiona, el que mostraría al tamaño de pantalla elegido (predeterminado) o su versión más ligera. La malla fusionada nunca se simplifica después.",
+      "lodScreenSize": "Solo para el tipo Fusionado en un solo objeto: la parte de la pantalla, por encima de 0 y hasta 1, que ocupa un objeto al elegir su nivel de detalle (0,25 por defecto, un cuarto de la pantalla).",
+      "collapseEquivalentMaterials": "Solo para el tipo Fusionado en un solo objeto: dos materiales idénticos con dos nombres pasan a ser uno, lo que aligera el dibujado. Activado por defecto.",
+      "mergeMaterials": "Solo para el tipo Fusionado en un solo objeto: activado, todos los materiales se hornean en una sola imagen y la maqueta se dibuja de una vez; desactivado (predeterminado), cada trozo conserva el material de su objeto.",
+      "bakeVertexColors": "Solo para el tipo Fusionado en un solo objeto que conserva sus materiales: la maqueta mantiene los colores pintados en los vértices de los objetos, blanco donde no los hay. Rechazado con la fusión de materiales, cuya imagen ya los contiene. Desactivado por defecto.",
+      "textureSizing": "Cómo se elige el tamaño de la imagen horneada: fijo (el tamaño de textura, predeterminado), según un número de píxeles por metro, según la parte de la pantalla ocupada, según la distancia desde la que aparece primero la maqueta, mapa de normales a tamaño completo y color a la mitad, o cada mapa con su propio tamaño. Para Silueta recalculada, Fusionado en un solo objeto cuando fusiona sus materiales, y Fusionado y simplificado.",
+      "mapSizes": "El lado, en píxeles, de cada imagen horneada cuando cada mapa tiene su propio tamaño: de 16 a 8192, redondeado a la potencia de dos superior (1024 por defecto). Las imágenes empaquetadas juntas toman el mayor de sus tamaños.",
+      "mapSizesFields": {
+        "base": "El lado, en píxeles, de la imagen de colores, cuando cada mapa tiene su propio tamaño; una potencia de dos de 16 a 8192 (1024 por defecto).",
+        "normal": "El lado, en píxeles, del mapa de normales, cuando cada mapa tiene su propio tamaño; una potencia de dos de 16 a 8192 (1024 por defecto).",
+        "tangent": "Solo para Fusionados en un solo objeto: el lado, en píxeles, de la imagen de dirección de los reflejos alargados, cuando cada mapa tiene su propio tamaño; una potencia de dos de 16 a 8192 (1024 por defecto).",
+        "roughness": "El lado, en píxeles, de la imagen de rugosidad, cuando cada mapa tiene su propio tamaño; una potencia de dos de 16 a 8192 (1024 por defecto).",
+        "metallic": "El lado, en píxeles, de la imagen metálica, cuando cada mapa tiene su propio tamaño; una potencia de dos de 16 a 8192 (1024 por defecto).",
+        "anisotropy": "Solo para Fusionados en un solo objeto: el lado, en píxeles, de la imagen de intensidad de los reflejos alargados, cuando cada mapa tiene su propio tamaño; una potencia de dos de 16 a 8192 (1024 por defecto).",
+        "specular": "El lado, en píxeles, de la imagen de intensidad de los reflejos, cuando cada mapa tiene su propio tamaño; una potencia de dos de 16 a 8192 (1024 por defecto).",
+        "emissive": "El lado, en píxeles, de la imagen de lo que brilla con luz propia, cuando cada mapa tiene su propio tamaño; una potencia de dos de 16 a 8192 (1024 por defecto).",
+        "opacity": "Para Fusionados en un solo objeto y Fusionados y simplificados: el lado, en píxeles, de la imagen de transparencia, cuando cada mapa tiene su propio tamaño; una potencia de dos de 16 a 8192 (1024 por defecto).",
+        "opacityMask": "Para Fusionados en un solo objeto y Fusionados y simplificados: el lado, en píxeles, de la imagen que recorta las partes vacías, como un follaje, cuando cada mapa tiene su propio tamaño; una potencia de dos de 16 a 8192 (1024 por defecto).",
+        "ambientOcclusion": "Solo para Fusionados en un solo objeto: el lado, en píxeles, de la imagen de los rincones oscurecidos, cuando cada mapa tiene su propio tamaño; una potencia de dos de 16 a 8192 (1024 por defecto)."
+      },
+      "texelsPerMetre": "Cuando el tamaño de las texturas sigue una densidad: cuántos píxeles de imagen cubren un metro de maqueta, de 0,1 a 1024 (5 por defecto); el tamaño conservado es la potencia de dos más cercana.",
+      "atlasScreenSize": "Cuando el tamaño de las texturas sigue el tamaño en pantalla: la parte, de 0,01 a 1, de una vista de 1920 píxeles que la maqueta debe ocupar (0,5 por defecto).",
+      "atlasGutter": "Los píxeles dejados alrededor de cada celda de la imagen fusionada para Fusionados en un solo objeto (2 por defecto), o entre dos piezas para Fusionados y simplificados (4 por defecto), hasta 64: evitan que los colores vecinos se desborden al verlos de lejos.",
+      "binByTextureSize": "Solo para Fusionados en un solo objeto: cada material recibe en la imagen una celda cuadrada del tamaño de sus texturas más grandes, en lugar de una cuadrícula regular. Sin efecto si las coordenadas de iluminación no se reutilizan. Desactivado por defecto.",
+      "bakeOnMesh": "Activado (por defecto), un material cuyo aspecto depende de su malla —una textura que se repite, colores de vértices o un segundo conjunto de coordenadas— se hornea sobre esa malla en lugar de sobre un simple cuadrado.",
+      "reuseLightmapUVs": "Para Fusionados en un solo objeto y Fusionados y simplificados: activado (por defecto), una malla que ya tiene coordenadas de textura para su iluminación precalculada las reutiliza; si no, se calculan nuevas. Desactivado, Fusionados en un solo objeto despliega todas sus mallas juntas en una sola imagen, sin celdas ni márgenes.",
+      "groupIdenticalMeshes": "Solo para Fusionados y simplificados: los objetos que colocan la misma malla se hornean una sola vez, a partir del primero. Más rápido y más nítido, pero un material que depende de su posición o de cada copia toma el aspecto del primero. Desactivado por defecto.",
+      "allowVertexColors": "Solo para Fusionados y simplificados: la malla simplificada conserva los colores pintados en los vértices de los objetos de origen. La imagen horneada ya los contiene: un material que los dibuja los mostraría entonces dos veces. Desactivado por defecto.",
+      "uvMethod": "Para Fusionados en un solo objeto: cómo se calculan las coordenadas de una malla horneada sobre sus propios triángulos que no tiene ninguna que reutilizar —en parches fusionados en islas (por defecto), en piezas que crecen y luego se aplanan, según la antigua disposición de sus primeras coordenadas, o en piezas cortadas por un análisis de la superficie.",
+      "allowDoubleSided": "Para Fusionados en un solo objeto y Fusionados y simplificados: el material de la maqueta puede dibujar ambas caras cuando uno de sus materiales lo hace, como una hoja. Activado por defecto.",
+      "maps": "En Fusionado en un solo objeto y Fusionado y simplificado: las imágenes horneadas junto al color — normal, rugosidad, metálico, especular, emisión, opacidad o máscara de opacidad, y en Fusionado en un solo objeto también la oclusión y los brillos estirados. Por defecto, solo el mapa de normales; un valor no horneado toma una rugosidad de 0,5 y un metálico de 0.",
+      "translucency": "Cómo se hornea un objeto translúcido, como el cristal por ejemplo: con lo que se ve a través de él, para que una ventana lejana conserve el tinte que tiene de cerca (por defecto), o solo su superficie. Para Silueta recalculada, Fusionado en un solo objeto cuando fusiona sus materiales, y Fusionado y simplificado.",
+      "emptyTexels": "Lo que contiene la imagen horneada donde no cae ningún fragmento: los valores del fragmento más cercano (por defecto), para que ningún borde se oscurezca desde lejos, o negro. Para Silueta recalculada y Fusionado y simplificado.",
+      "clusterDag": "Para Silueta recalculada, Fusionado en un solo objeto y Fusionado y simplificado: si está activado, la malla de cada maqueta se guarda en niveles cada vez más gruesos, elegidos según la distancia; si está desactivado (por defecto), se dibuja completa a cualquier distancia.",
+      "allowDistanceField": "Construye para cada maqueta un campo de distancia, que usan las sombras del sol por campo de distancia. Activado por defecto para Silueta recalculada, desactivado para Fusionado en un solo objeto y Fusionado y simplificado; los demás tipos lo rechazan.",
+      "disallowClusterDag": "Para Los mismos objetos, solo más ligeros: si está activado, cada objeto se dibuja con su versión más ligera, completa, en lugar de sus niveles de detalle progresivos. Desactivado por defecto.",
+      "meshBuild": "Cómo se construye la malla de cada maqueta; cada ajuste tiene su valor por defecto si no se toca. Fusionado en un solo objeto y Fusionado y simplificado leen los siete primeros; En cubos pequeños (vóxeles) solo lee los seis ajustes de los cubos.",
+      "meshBuildFields": {
+        "keptTriangles": "La parte, de 0 a 1, de los triángulos de origen que el nivel más fino puede conservar; por debajo de 1, se retira el detalle más fino (1 por defecto).",
+        "trimmedError": "El error que debe alcanzar el nivel más fino, en por ciento del tamaño de la malla; por encima de 0, se retira el detalle más fino que eso (0 por defecto).",
+        "dropNearCollapsed": "Si está activado, un triángulo cuyas dos esquinas están casi en el mismo sitio, a menos de 200 nanómetros, se retira antes de la construcción; si está desactivado (por defecto), solo cuando las esquinas coinciden.",
+        "alwaysResidentKib": "Cuánto de la malla permanece en memoria sea cual sea la vista, en kibibytes: sus niveles más gruesos, por páginas de 32 KiB. 0 (por defecto) conserva una página, el mínimo.",
+        "shapePreservation": "Lo que la malla conserva de su forma al simplificarse: nada más (por defecto), o la superficie que pierden sus bordes.",
+        "edgeLengthBound": "Encarece una simplificación que crea aristas largas, para evitar triángulos en forma de aguja; 0 (por defecto) no limita nada. Se cuenta en relación con el tamaño medio de los triángulos.",
+        "holdTextureCoordinates": "Si está activado, las coordenadas de textura se toman de los vértices conservados en lugar de recalcularse, para valores que no deben mezclarse. Desactivado por defecto.",
+        "voxelRays": "Solo para el tipo En cubos pequeños (vóxeles): cuántos rayos se lanzan a través de cada cubo para leer la superficie, hasta 1024 (64 por defecto); 0 o 1 lanza uno solo. Más: cubos más fieles, pero más lentos de construir.",
+        "voxelLevel": "A partir de qué nivel de detalle todo está hecho de cubos (0 por defecto: solo donde los cubos son más finos que los triángulos). Sin efecto para En cubos pequeños (vóxeles), cuyos niveles ya lo son todos.",
+        "voxelBackUp": "Solo para el tipo En cubos pequeños (vóxeles): cuántos lados de cubo retrocede cada rayo antes de empezar; una superficie alcanzada en ese tramo no cuenta ni como alcanzada ni como fallida (0 por defecto). Se ignora con los rayos en los tres ejes.",
+        "voxelSeparable": "Solo para el tipo En cubos pequeños (vóxeles): si está activado, los rayos de un cubo solo siguen sus tres ejes; si está desactivado (por defecto), salen en todas las direcciones.",
+        "voxelNdf": "Solo para el tipo En cubos pequeños (vóxeles): si está activado (por defecto), cada cubo registra cuánto se dispersan las direcciones de las superficies alcanzadas, y su iluminación se vuelve más mate cuanto más divergen; si está desactivado, solo guarda su dirección media.",
+        "voxelOpacity": "Solo para el tipo En cubos pequeños (vóxeles): si está activado, se conserva cada cubo que alcanza un rayo, sin ceder su cobertura a sus vecinos; si está desactivado (por defecto), la cobertura de un cubo retirado pasa a sus vecinos."
+      },
+      "sizeFilter": "Para los mismos objetos, solo los más ligeros: descarta los objetos pequeños según su caja delimitadora — ningún filtro (por defecto), o según su mayor semilongitud, su superficie o su volumen. Un objeto descartado no tiene maqueta lejana.",
+      "minExtent": "Con el filtro por longitud: la menor semilongitud, en metros, de la caja delimitadora de un objeto conservado (0 por defecto).",
+      "minArea": "Con el filtro por superficie: la menor superficie, en metros cuadrados, de la caja delimitadora de un objeto conservado (0 por defecto).",
+      "minVolume": "Con el filtro por volumen: el menor volumen, en metros cúbicos, de la caja delimitadora de un objeto conservado (0 por defecto).",
+      "spatiallyLoaded": "Activado (por defecto), las maquetas de esta capa se cargan por celdas, dentro del alcance de la vista. Desactivado, permanecen siempre cargadas, y la capa siguiente no genera nada encima de ellas.",
+      "cellSize": "Solo con el esquema «Hash espacial»: el lado, en metros, de las celdas de la cuadrícula de esta capa (256 por defecto). Con «Conjunto con hash», la cuadrícula viene de las distancias de carga.",
+      "loadingRange": "Solo con el esquema «Hash espacial»: hasta dónde, en metros, la vista hace cargar una celda de esta capa (512 por defecto). Con «Conjunto con hash», el alcance viene de las distancias de carga."
+    },
     "labels": {
       "sky": {
         "atmosphere": {
@@ -4670,6 +4810,146 @@
         "lightmapBake": "Precálculo de lightmap",
         "hairEndingPoint": "Punto final de los mechones",
         "hairGroups": "Grupos de mechones"
+      },
+      "compilerGrid": {
+        "name": "Nombre",
+        "cellSize": "Tamaño de celda (m)",
+        "loadingRange": "Alcance (m)",
+        "priority": "Prioridad",
+        "origin": "Origen (m)",
+        "blockOnSlowStreaming": "Esperar las celdas cercanas",
+        "streamBounds": "Límites de carga",
+        "flat": "Plano sobre el suelo",
+        "hlodGrids": "Cuadrículas de los niveles HLOD",
+        "hlodLayers": "Capas HLOD cargadas por celdas",
+        "hlodLayerGrids": "Cuadrículas propias de capas",
+        "nestedLevels": "Niveles anidados",
+        "pullCoarser": "Cargar también las celdas grandes",
+        "smallByCentre": "Objetos pequeños por su centro"
+      },
+      "compilerLayer": {
+        "name": "Nombre",
+        "builder": "Tipo de maqueta",
+        "parent": "Capa siguiente (más lejos)",
+        "accuracy": "Precisión (m)",
+        "deviation": "Desviación permitida (m)",
+        "textureSize": "Tamaño de textura (píxeles)",
+        "approximation": "Silueta recalculada",
+        "approximationFields": {
+          "voxelClamp": "Cubos como máximo",
+          "autoThicken": "Engrosar las partes finas",
+          "thicknessMultiplier": "Grosor dado (cubos)",
+          "ignoreTinyParts": "Ignorar las partes diminutas",
+          "tinyPartMultiplier": "Umbral de las partes diminutas (cubos)",
+          "windingThreshold": "Umbral de interior",
+          "fillGaps": "Cerrar las grietas",
+          "gapDistance": "Grieta más ancha (m)",
+          "occlusion": "Caras ocultas descartadas",
+          "occludeFromBelow": "El suelo oculta la parte inferior",
+          "simplification": "Simplificar según",
+          "triangleCount": "Número de triángulos",
+          "trianglesPerSquareMetre": "Triángulos por m²",
+          "simplifyPrePass": "Primero una pasada rápida",
+          "hardNormals": "Aristas vivas",
+          "hardNormalAngle": "Ángulo de las aristas vivas (°)",
+          "uvMethod": "Desplegado de la textura",
+          "uvAtlasStretch": "Estiramiento permitido",
+          "initialPatches": "Piezas iniciales",
+          "curvatureAlignment": "Peso de la curvatura",
+          "mergingThreshold": "Distorsión de fusión",
+          "maxAngleDeviation": "Desviación de ángulo máxima (°)",
+          "captureResolution": "Resolución de las capturas (píxeles)",
+          "captureFieldOfView": "Ángulo de las capturas (°)",
+          "nearPlane": "Plano cercano (m)",
+          "multiSampling": "Supermuestreo",
+          "captureAnisotropy": "Filtrado anisótropo",
+          "maps": "Mapas horneados",
+          "mapsFields": {
+            "normal": "Mapa de normales",
+            "roughness": "Rugosidad",
+            "metallic": "Metal",
+            "specular": "Especular",
+            "emissive": "Emisión"
+          },
+          "baseCapping": "Cerrar la base",
+          "baseHeight": "Altura de la base (m)",
+          "baseThickness": "Grosor de la losa (m)",
+          "groundClipping": "Recortar en el suelo",
+          "groundHeight": "Altura del suelo (m)",
+          "useRenderLODMeshes": "Leer las mallas tal cual"
+        },
+        "simplification": "Fusionadas y simplificadas",
+        "simplificationFields": {
+          "voxel": "Tamaño de los cubos (m)",
+          "gapWidth": "Grieta más ancha (m)",
+          "unresolvedColor": "Color sin fuente",
+          "transferDistance": "Alcance de la transferencia (m)",
+          "hardAngle": "Ángulo de las aristas vivas (°)",
+          "normalMethod": "Ponderación de normales",
+          "gapSteps": "Pasos de cierre de huecos",
+          "transferRays": "Elección del rayo de transferencia",
+          "separateFoldedWalls": "Separar las paredes plegadas",
+          "serialSimplify": "Simplificar en una sola pasada"
+        },
+        "lodSelection": "Nivel de detalle de los objetos",
+        "lodScreenSize": "Tamaño en pantalla",
+        "collapseEquivalentMaterials": "Agrupar los materiales idénticos",
+        "mergeMaterials": "Fusionar los materiales",
+        "bakeVertexColors": "Conservar los colores de vértice",
+        "textureSizing": "Tamaño de las texturas según",
+        "mapSizes": "Tamaño de cada mapa",
+        "mapSizesFields": {
+          "base": "Color base",
+          "normal": "Normal",
+          "tangent": "Tangente",
+          "roughness": "Rugosidad",
+          "metallic": "Metal",
+          "anisotropy": "Anisotropía",
+          "specular": "Especular",
+          "emissive": "Emisión",
+          "opacity": "Opacidad",
+          "opacityMask": "Máscara de opacidad",
+          "ambientOcclusion": "Oclusión ambiental"
+        },
+        "texelsPerMetre": "Texels por metro",
+        "atlasScreenSize": "Parte de la pantalla",
+        "atlasGutter": "Margen entre fragmentos (píxeles)",
+        "binByTextureSize": "Celdas según las texturas",
+        "bakeOnMesh": "Hornear sobre la malla",
+        "reuseLightmapUVs": "Reutilizar las coordenadas de iluminación",
+        "groupIdenticalMeshes": "Hornear una vez los objetos idénticos",
+        "allowVertexColors": "Colores de vértice",
+        "uvMethod": "Desplegado de la textura",
+        "allowDoubleSided": "Permitir doble cara",
+        "maps": "Mapas horneados",
+        "translucency": "Objetos translúcidos",
+        "emptyTexels": "Texels vacíos",
+        "clusterDag": "Detalle progresivo",
+        "allowDistanceField": "Campo de distancia",
+        "disallowClusterDag": "Sin detalle progresivo",
+        "meshBuild": "Construcción de la malla",
+        "meshBuildFields": {
+          "keptTriangles": "Proporción de triángulos conservada",
+          "trimmedError": "Error objetivo (%)",
+          "dropNearCollapsed": "Eliminar los triángulos casi colapsados",
+          "alwaysResidentKib": "Siempre en memoria (KiB)",
+          "shapePreservation": "Preservación de la forma",
+          "edgeLengthBound": "Límite de longitud de las aristas",
+          "holdTextureCoordinates": "Conservar las coordenadas de textura",
+          "voxelRays": "Rayos por vóxel",
+          "voxelLevel": "Nivel de los vóxeles",
+          "voxelBackUp": "Retroceso de los rayos (vóxeles)",
+          "voxelSeparable": "Rayos en tres ejes",
+          "voxelNdf": "Dispersión de normales de vóxeles",
+          "voxelOpacity": "Conservar la cobertura"
+        },
+        "sizeFilter": "Filtrar por tamaño",
+        "minExtent": "Semilongitud mínima (m)",
+        "minArea": "Área mínima (m²)",
+        "minVolume": "Volumen mínimo (m³)",
+        "spatiallyLoaded": "Cargada por zonas",
+        "cellSize": "Tamaño de celda (m)",
+        "loadingRange": "Alcance (m)"
       }
     },
     "values": {
@@ -5031,11 +5311,95 @@
           "hashSet": "Conjunto con hash",
           "spatialHash": "Hash espacial"
         },
-        "meshBuild": {
+        "meshBuildFields": {
           "displacementEdgeSplit": {
             "seams": "En las costuras",
             "always-duplicate": "Duplicar siempre"
           }
+        }
+      },
+      "compilerGrid": {
+        "streamBounds": {
+          "cell": "Celda",
+          "clipped": "Contenido dentro de la celda",
+          "content": "Contenido"
+        }
+      },
+      "compilerLayer": {
+        "approximationFields": {
+          "baseCapping": {
+            "convexPolygon": "Base plana",
+            "convexSolid": "Base sólida"
+          },
+          "groundClipping": {
+            "cut": "Recortar en el suelo",
+            "cutAndFill": "Recortar y rellenar",
+            "discard": "Descartar bajo el suelo"
+          },
+          "occlusion": {
+            "visibility": "Solo caras visibles"
+          },
+          "simplification": {
+            "fixedTriangleCount": "Número fijo de triángulos",
+            "geometricTolerance": "Desviación permitida",
+            "trianglesPerArea": "Triángulos por m²"
+          },
+          "uvMethod": {
+            "charts": "Cartas",
+            "patches": "Parches",
+            "uvAtlas": "Atlas espectral"
+          }
+        },
+        "builder": {
+          "approximate": "Silueta recalculada",
+          "instanced": "Los mismos objetos, más ligeros",
+          "merge": "Fusionados en un solo objeto",
+          "simplify": "Fusionados y simplificados",
+          "voxel": "En cubos pequeños (vóxeles)"
+        },
+        "emptyTexels": {
+          "black": "Negro",
+          "nearestChart": "Carta más cercana"
+        },
+        "lodSelection": {
+          "calculate": "Según el tamaño en pantalla"
+        },
+        "meshBuildFields": {
+          "shapePreservation": {
+            "area": "Conservar el área"
+          }
+        },
+        "simplificationFields": {
+          "normalMethod": {
+            "angleWeighted": "Ponderada por ángulo",
+            "areaWeighted": "Ponderada por área",
+            "equalWeighted": "Igual"
+          },
+          "transferRays": {
+            "facing": "Frente a la superficie",
+            "nearest": "El más cercano"
+          }
+        },
+        "sizeFilter": {
+          "area": "Área",
+          "extent": "Mayor semilongitud"
+        },
+        "textureSizing": {
+          "biased": "Normales a tamaño completo",
+          "drawDistance": "Según la distancia de aparición",
+          "fixed": "Tamaño fijo",
+          "screenSize": "Según el tamaño en pantalla",
+          "texelDensity": "Según la densidad de texels"
+        },
+        "translucency": {
+          "seenThrough": "Visto a través",
+          "surfaceOnly": "Solo superficie"
+        },
+        "uvMethod": {
+          "legacy": "Disposición antigua",
+          "patchBuilder": "Parches",
+          "uvAtlas": "Atlas espectral",
+          "xAtlas": "Cartas (xAtlas)"
         }
       }
     },

@@ -458,11 +458,48 @@
       "apertureHint": "Blendenöffnung des Objektivs als f-Zahl, von 1 bis 32: Je größer die Zahl, desto mehr der Szene bleibt scharf."
     },
     "partition": {
-      "title": "HLOD und Streaming",
-      "pending": "Die Engine kann das HLOD einer ganzen Szene noch nicht erstellen: Diese Einstellungen werden mit der Szene gespeichert und haben noch keine Wirkung.",
-      "open": "HLOD-Layer und Raster…",
-      "openHint": "Öffnet die HLOD-Layer und Streaming-Raster dieser Szene, unter denen jeder Akteur seinen Platz in seinen Details findet.",
-      "build": "HLOD erstellen"
+      "title": "HLOD",
+      "defaultLayer": "HLOD-Layer",
+      "defaultLayerHint": "Der Layer, der das ferne Modell jedes Objekts erstellt, das keinen anderen wählt. „Standardkette der Engine“: ihre 4 Layer, hlod0 bis hlod3, die des einfachen Modus. Legen Sie hier eine HLOD-Layer-Datei ab oder klicken Sie auf „+“, um eine zu erstellen.",
+      "noLayer": "Standardkette der Engine",
+      "sceneLayer": "Die der Szene ({{name}})",
+      "layerHint": "Der HLOD-Layer, der das Modell dieses Objekts erstellt, wenn es weit entfernt ist. „Die der Szene“: der Standard-Layer der Szene, sonst die Standardkette der Engine. Legen Sie hier eine HLOD-Layer-Datei ab oder klicken Sie auf „+“, um eine zu erstellen.",
+      "refused": {
+        "animated": "Ein animiertes Modell bleibt ein eigenes Objekt: Es fällt noch nicht unter das Laden nach Zonen oder das HLOD. Die Engine arbeitet daran.",
+        "scripted": "Ein Objekt mit einem Skript oder einer Komponente, die es bewegt, bleibt ein eigenes Objekt: Es fällt noch nicht unter das Laden nach Zonen oder das HLOD. Die Engine arbeitet daran.",
+        "moving": "Ein Objekt, das die Physik bewegt, bleibt ein eigenes Objekt: Es fällt noch nicht unter das Laden nach Zonen oder das HLOD. Die Engine arbeitet daran.",
+        "graphMaterial": "Sein Material ist ein Graph, den die Engine noch nicht in Bildern für das ferne Modell backen kann: Das Objekt bleibt vorerst getrennt. Die Engine arbeitet daran."
+      }
+    },
+    "hlod": {
+      "stages": {
+        "object": "Objekt in 3D (m)",
+        "grouped": "Gruppiert (m)",
+        "near": "HLOD nah (m)",
+        "medium": "HLOD mittel (m)",
+        "far": "HLOD fern (m)",
+        "level": "Stufe {{level}} (m)"
+      },
+      "stageHints": {
+        "object": "Wie weit das Objekt selbst gezeichnet wird, in Metern. Sein Detail sinkt mit der Entfernung von allein (die Ansicht „Detailstufe“ zeigt es). Darüber übernehmen seine Modelle.",
+        "grouped": "Wie weit dieselben Objekte, gruppiert, damit sie weniger kosten, gezeichnet werden: Für das Auge ist kein Unterschied zu sehen. Standardmäßig das {{factor}}-Fache der Entfernung des Objekts in 3D.",
+        "near": "Wie weit das erste Modell gezeichnet wird: Die Objekte einer Zelle sind zu einem einzigen zusammengefasst. Standardmäßig das {{factor}}-Fache der Entfernung des Objekts in 3D.",
+        "medium": "Wie weit ein einfacheres Modell über größeren Zellen gezeichnet wird. Standardmäßig das {{factor}}-Fache der Entfernung des Objekts in 3D.",
+        "far": "Wie weit das einfachste Modell gezeichnet wird; darüber hinaus nichts, außer wenn „In jeder Entfernung“ aktiviert ist. Standardmäßig das {{factor}}-Fache der Entfernung des Objekts in 3D.",
+        "level": "Wie weit die Ebene „{{name}}“ der im Expertenmodus eingestellten Kette gezeichnet wird. Standardmäßig das {{factor}}-Fache der Entfernung des Objekts in 3D."
+      },
+      "forever": "In jeder Entfernung",
+      "foreverHint": "Eingeschaltet bleibt das letzte Modell in jeder Entfernung sichtbar: Ein Objekt mit „Immer“ verschwindet nie, bis zum Horizont.",
+      "preview": "Vorschau",
+      "previewWaits": "Zeigt das Objekt so, wie es in dieser Stufe aussieht. Die Engine erstellt noch keine Modelle einer Szene: Die Vorschau kommt mit ihnen.",
+      "visible": "Sichtbar bis",
+      "visibleHint": "Wie weit man dieses Objekt sieht. Eine Entfernung: Darüber verschwindet es ohne Modell (eine Mülltonne bei 256 m). Andernfalls durchläuft es die Modelle der Szene bis zum letzten oder ist immer sichtbar, wenn die Szene „In jeder Entfernung“ aktiviert hat (ein Gebäude).",
+      "always": "Immer",
+      "expert": "Expertenmodus",
+      "expertHint": "Ausgeschaltet: die Stufen eines Objekts, von nah bis fern, eine Entfernung pro Stufe. Eingeschaltet: alle Einstellungen der Engine. Die einfachen Stufen sind dann die Ladedistanz des Objekts, danach folgt eine Kette von HLOD-Layern, jeder mit seiner Reichweite. Gilt für alle HLOD-Abschnitte.",
+      "foreverFrom": "von {{distance}} bis in jede Entfernung",
+      "hashSetOnly": "Diese Stufen gelten nur für das Standardschema der Engine. Diese Szene wählt ein anderes: Es wird im Expertenmodus eingestellt.",
+      "untilLast": "Mit seinen Modellen bis {{distance}}"
     }
   }
 }

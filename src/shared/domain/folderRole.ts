@@ -34,6 +34,8 @@ export type FolderRole =
   | 'effects'
   | 'terrain'
   | 'data'
+  /** The HLOD layers (`.hlod.json`), the recipes of the stand-ins far objects become. */
+  | 'hlod'
 
 /**
  * The values beside the type: a marker read off disk has to be checked against them.
@@ -57,6 +59,7 @@ export const FOLDER_ROLES: readonly FolderRole[] = [
   'effects',
   'terrain',
   'data',
+  'hlod',
 ]
 
 export function isFolderRole(value: unknown): value is FolderRole {
@@ -91,6 +94,7 @@ export const DEFAULT_ROLE_PATHS: Record<FolderRole, string> = {
   effects: 'Effects',
   terrain: 'Terrain',
   data: 'Data',
+  hlod: 'HLOD',
 }
 
 /**

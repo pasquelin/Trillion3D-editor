@@ -23,8 +23,8 @@ export type FieldWords = {
 const scopes = new Map<string, FieldWords>()
 
 /**
- * One object per scope, a field's own fields under `<scope>.<field>`: a memoised form handed a new
- * one at each render would redraw whole.
+ * One object per scope, a field's own fields under `<scope>.<field>Fields`: a memoised form handed
+ * a new one at each render would redraw whole.
  */
 export function fieldWords(scope: string): FieldWords {
   const held = scopes.get(scope)

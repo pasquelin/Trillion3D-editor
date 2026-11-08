@@ -38,12 +38,10 @@
       "attach": "Attacher des acteurs",
       "lockMovement": "Verrouiller le déplacement",
       "getPartition": "Lire le HLOD et les grilles de la scène",
-      "setHlodLayers": "Régler les couches HLOD de la scène",
-      "renameHlodLayer": "Renommer une couche HLOD de la scène",
       "setPartitionGrids": "Régler les grilles de chargement de la scène",
       "renamePartitionGrid": "Renommer une grille de la scène",
       "setActorPartition": "Régler le HLOD et le chargement d’un acteur",
-      "showPartition": "Ouvrir le HLOD et les grilles de la scène"
+      "setDefaultHlodLayer": "Choisir la couche HLOD de la scène"
     },
     "project": {
       "list": "Lister les projets",
@@ -623,6 +621,17 @@
     "cloud": {
       "browseAccountLibrary": "Parcourir la bibliothèque distante",
       "pull": "Rapatrier des assets distants"
+    },
+    "hlodLayer": {
+      "list": "Lister les couches HLOD",
+      "get": "Lire une couche HLOD",
+      "create": "Nouvelle couche HLOD",
+      "set": "Remplacer une couche HLOD",
+      "update": "Modifier une couche HLOD",
+      "save": "Enregistrer la couche HLOD",
+      "undo": "Annuler dans la couche HLOD",
+      "redo": "Rétablir dans la couche HLOD",
+      "createChain": "Créer une chaîne HLOD complète"
     }
   }
 }

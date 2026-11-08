@@ -19,7 +19,8 @@
       "particleSystem": "Sistema de partículas",
       "dataTable": "Tabela de dados",
       "skybox": "Céu",
-      "model": "Modelo 3D"
+      "model": "Modelo 3D",
+      "hlodLayer": "Camada HLOD"
     },
     "model": {
       "compiling": "Compilando o modelo…",
@@ -43,7 +44,8 @@
       "particleSystem": "Novo sistema de partículas",
       "dataTable": "Nova tabela de dados",
       "skybox": "Novo céu",
-      "texture": "Nova imagem"
+      "texture": "Nova imagem",
+      "hlodLayer": "Nova camada HLOD"
     },
     "missing": "Este documento não está mais aberto.",
     "saveRefusedGuiTooNew": "Esta interface vem de um arquivo escrito por uma versão mais recente do estúdio. Salvá-la apagaria o que esta versão não sabe ler — atualize o estúdio, ou comece a partir de uma interface nova.",
@@ -2992,6 +2994,18 @@
       "normal": "1024 × 1024 em #8080ff: um mapa de normais plano, para escavar ou fazer relevo",
       "roughness": "1024 × 1024 em cinza médio: um mapa de rugosidade para clarear (fosco) ou escurecer (brilhante)",
       "mask": "1024 × 1024 em preto: uma máscara a pintar de branco onde o efeito deve aparecer"
+    },
+    "hlodLayerTemplates": {
+      "light": "Leve",
+      "merged": "Mesclado",
+      "simplified": "Cenário simplificado",
+      "silhouette": "Silhueta distante"
+    },
+    "hlodLayerTemplateHints": {
+      "light": "Os mesmos objetos, mais leves: uma floresta continua sendo uma floresta de longe",
+      "merged": "Todos os objetos de uma célula viram um só objeto, com uma única textura",
+      "simplified": "Mesclados em um só objeto, depois aliviados com menos triângulos",
+      "silhouette": "Um casco recalculado com as suas texturas fotografadas: o mais leve, para o mais distante"
     }
   }
 }

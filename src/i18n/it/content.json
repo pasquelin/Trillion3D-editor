@@ -54,7 +54,8 @@
       "dataTable": "Tabella di dati",
       "other": "File",
       "project": "Progetto",
-      "skybox": "Skybox"
+      "skybox": "Skybox",
+      "hlodLayer": "Strato HLOD"
     },
     "trashEmpty": "Il cestino è vuoto.",
     "menu": {
@@ -147,7 +148,8 @@
         "particleSystem": "Sistemi di particelle",
         "dataTable": "Tabelle di dati",
         "other": "Altri file",
-        "skybox": "Cieli"
+        "skybox": "Cieli",
+        "hlodLayer": "Strati HLOD"
       }
     },
     "collections": {
@@ -208,7 +210,8 @@
       "levelSequence": "Le sequenze del gioco: cinematiche e animazioni da script, che il Sequencer apre",
       "material": "I materiali e le istanze di materiale usati dalle mesh; ciascuno si apre nell’editor dei materiali",
       "particleSystem": "I sistemi di particelle: fuoco, fumo, scintille… un effetto di particelle ne riproduce uno nella scena",
-      "skybox": "I cieli: un’immagine o un video a 360°, il suo sole e la sua correzione colore; ciascuno si apre nel proprio editor, e un doppio clic su un’immagine archiviata qui ne crea un cielo"
+      "skybox": "I cieli: un’immagine o un video a 360°, il suo sole e la sua correzione colore; ciascuno si apre nel proprio editor, e un doppio clic su un’immagine archiviata qui ne crea un cielo",
+      "hlodLayer": "Gli strati HLOD: le ricette dei modelli semplificati che sostituiscono gli oggetti lontani; ciascuno si apre nella sua scheda"
     },
     "importing": {
       "writing": "Scrittura…",

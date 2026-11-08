@@ -19,7 +19,8 @@
       "particleSystem": "Système de particules",
       "dataTable": "Table de données",
       "skybox": "Ciel",
-      "model": "Modèle 3D"
+      "model": "Modèle 3D",
+      "hlodLayer": "Couche HLOD"
     },
     "model": {
       "compiling": "Compilation du modèle…",
@@ -43,7 +44,8 @@
       "particleSystem": "Nouveau système de particules",
       "dataTable": "Nouvelle table de données",
       "skybox": "Nouveau ciel",
-      "texture": "Nouvelle image"
+      "texture": "Nouvelle image",
+      "hlodLayer": "Nouvelle couche HLOD"
     },
     "missing": "Ce document n’est plus ouvert.",
     "saveRefusedGuiTooNew": "Cette interface vient d’un fichier écrit par une version plus récente du studio. L’enregistrer effacerait ce que cette version ne sait pas lire — mettez le studio à jour, ou repartez d’une interface neuve.",
@@ -2992,6 +2994,18 @@
       "normal": "1024 × 1024 en #8080ff : une carte de normales plate, à creuser ou à bosseler",
       "roughness": "1024 × 1024 en gris moyen : une carte de rugosité à éclaircir (mat) ou à foncer (brillant)",
       "mask": "1024 × 1024 en noir : un masque à peindre en blanc là où l’effet doit passer"
+    },
+    "hlodLayerTemplates": {
+      "light": "Allégé",
+      "merged": "Fusionné",
+      "simplified": "Simplifié",
+      "silhouette": "Silhouette"
+    },
+    "hlodLayerTemplateHints": {
+      "light": "Les mêmes objets, plus légers : une forêt reste une forêt de loin",
+      "merged": "Tous les objets d’une case deviennent un seul objet, avec une seule texture",
+      "simplified": "Fusionnés en un seul objet, puis allégés avec moins de triangles",
+      "silhouette": "Une coque recalculée avec ses textures photographiées : la plus légère, pour le plus lointain"
     }
   }
 }

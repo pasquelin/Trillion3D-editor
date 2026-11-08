@@ -54,7 +54,8 @@
       "dataTable": "Table de données",
       "other": "Fichier",
       "project": "Projet",
-      "skybox": "Skybox"
+      "skybox": "Skybox",
+      "hlodLayer": "Couche HLOD"
     },
     "trashEmpty": "La corbeille est vide.",
     "menu": {
@@ -147,7 +148,8 @@
         "particleSystem": "Systèmes de particules",
         "dataTable": "Tables de données",
         "other": "Autres fichiers",
-        "skybox": "Ciels"
+        "skybox": "Ciels",
+        "hlodLayer": "Couches HLOD"
       }
     },
     "collections": {
@@ -208,7 +210,8 @@
       "levelSequence": "Les séquences du jeu : cinématiques et animations scriptées, que le Sequencer ouvre",
       "material": "Les matières et instances de matière que portent les maillages ; chacune s’ouvre dans l’éditeur de matière",
       "particleSystem": "Les systèmes de particules : feu, fumée, étincelles… un acteur d’effet en joue un dans la scène",
-      "skybox": "Les ciels : une image ou une vidéo à 360°, son soleil et son étalonnage ; chacun s’ouvre dans son propre éditeur, et un double-clic sur une image rangée ici en fait un ciel"
+      "skybox": "Les ciels : une image ou une vidéo à 360°, son soleil et son étalonnage ; chacun s’ouvre dans son propre éditeur, et un double-clic sur une image rangée ici en fait un ciel",
+      "hlodLayer": "Les couches HLOD : les recettes des maquettes simplifiées qui remplacent les objets lointains ; chacune s’ouvre dans son onglet"
     },
     "importing": {
       "writing": "Écriture…",

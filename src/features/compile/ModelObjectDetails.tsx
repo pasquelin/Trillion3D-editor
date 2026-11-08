@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { act } from '@/core/actions/registry'
 import { WindowNote } from '@/components/WindowNote'
-import { objectSettingsOf, type Options } from './hlodModel'
-import { ObjectPartitionFields } from './ObjectPartitionFields'
+import { hlodForm, objectSettingsOf, type ObjectPatch, type Options } from './hlodModel'
+import { ModelLayerField, ObjectPartitionFields } from './ObjectPartitionFields'
 import { objectKeyOf, type ModelObject } from './sourceObjects'
 
 type ModelObjectDetailsProps = {
@@ -19,6 +19,8 @@ export function ModelObjectDetails({ model, node, effective }: ModelObjectDetail
   const { t } = useTranslation()
   if (!node.mesh) return <WindowNote>{t('compile.inspector.group')}</WindowNote>
   const key = objectKeyOf(node)
+  const own = objectSettingsOf(effective, key)
+  const set = (patch: ObjectPatch) => act('compile.setObjectSettings', { model, ...key, ...patch })
   return (
     <>
       {'index' in key && (
@@ -26,10 +28,15 @@ export function ModelObjectDetails({ model, node, effective }: ModelObjectDetail
       )}
       <ObjectPartitionFields
         effective={effective}
-        own={objectSettingsOf(effective, key)}
+        own={own}
         id="compile.object"
-        Note={WindowNote}
-        set={patch => act('compile.setObjectSettings', { model, ...key, ...patch })}
+        layer={<ModelLayerField effective={effective} own={own} id="compile.object" set={set} />}
+        hlod={
+          hlodForm(effective) === 'none'
+            ? { open: false, reason: t('compile.inspector.noHlodForObject') }
+            : { open: true }
+        }
+        set={set}
       />
     </>
   )

@@ -2335,6 +2335,146 @@
       "hairEndingPoint": "Saç telinin (Alembic ya da USD) her eğrisine, son segmentinin onda biri kadar uzantıda bir kontrol noktası daha ekler; böylece üçgen şerit bu son segmenti korur. Kapalıysa hiçbir nokta eklenmez. Varsayılan olarak açık.",
       "hairGroups": "Saç gruplarının ayarları; JSON olarak girilir ve numaralarıyla belirtilir. İki seçenek var: grubun kenar bozulmasını önleyen ama onu daha kalın gösterebilen raster kararlılığı ve kısa saçların, altındaki yüzeyin, cilt gibi, ışığını almasını sağlayan aydınlatma dağılımı. Varsayılan olarak her grup proje ayarını izler."
     },
+    "compilerGrid": {
+      "name": "Nesnelerin bu yükleme mesafesini seçtiği ad; büyük/küçük harf önemli değildir ve iki nokta üst üste ya da nokta içermez. Yalnızca ilki adsız kalabilir: o zaman adı MainPartition olur.",
+      "cellSize": "Dünyanın bu mesafe için bölündüğü en küçük hücrelerin kenarı, metre cinsinden; menzil bir hücreye değer değmez hücre bütünüyle yüklenir. Daha küçük: daha ince yükleme, ama takip edilecek daha çok hücre. 0’ın üzerinde olmalı.",
+      "loadingRange": "Bu mesafenin hücrelerinin görüşün çevresinde, metre cinsinden, ne kadar uzağa kadar yüklendiği. Daha büyük: nesneler daha uzaktan görünür, ama bellekte daha çok şey kalır. 0’ın üzerinde olmalı.",
+      "priority": "Birkaç mesafe aynı anda yüklenmesi gerektiğinde en küçük değer önce geçer. Tam sayı, varsayılan 0.",
+      "origin": "Hücre ızgarasının başladığı nokta, metre cinsinden: zeminde x ve z, ya da “Karma küme” düzeninde x, y ve z (yükseklik yalnızca ızgara düz değilse sayılır). Hücre kenarlarının nereye düşeceğini değiştirmek için taşıyın.",
+      "blockOnSlowStreaming": "Açıkken, ilk kare gösterildikten sonra, görüşe yakın istenen bir hücre henüz gösterilmediği sürece görüntü bekler; böylece asla bir delik görünmez. Yalnızca dünya ayarı “Yavaş akışta engelle” açıkken çalışır; HLOD ızgaraları asla beklemez. Varsayılan olarak kapalı.",
+      "streamBounds": "Yalnızca “Karma küme” düzeninde: menzilin en küçük hücrelerden birinin yüklenmesi için hangi kutuya değmesi gerektiği — nesnelerinin etrafındaki kutu, hücrenin kendi kutusu ya da ikincisiyle kesilen ilk kutu (varsayılan). Daha büyük hücreler her zaman nesnelerinin kutusuyla yüklenir.",
+      "flat": "Yalnızca “Karma kümesi” bölümlemesinde: açıksa (varsayılan), hücreler yalnızca zemini keser ve yükseklik hesaba katılmaz. Kapalıysa yüksekliği de keserler ve bir hücre, görüş üç boyutta menzilinin içine girdiğinde yüklenir: çok dikey bir dünya için, bir kule, katlar.",
+      "hlodGrids": "Yalnızca “Karma kümesi” bölümlemesinde: her uzak maket düzeyinin, 0. düzeyden yukarı doğru, metre cinsinden hücre boyutu ve menzili. Boş bırakılan bir düzey, bu mesafenin değerlerini düzeyden düzeye 2, sonra 4, sonra 8… ile çarpılmış olarak alır.",
+      "hlodLayers": "Yalnızca “Karma kümesi” bölümlemesinde: bu mesafede hücrelere göre yüklenen HLOD katmanları (varsayılan olarak hepsi). Listede olmayan bir katmanın maketleri yine de üretilir, ama her zaman yüklü kalır.",
+      "hlodLayerGrids": "Yalnızca “Karma kümesi” bölümlemesinde: bazı HLOD katmanlarına, düzeylerininkinin yerine kendi ızgarasını verir; metre cinsinden hücre boyutu ve menzili ile. Her giriş en az bir katman adlandırır, bir katman en fazla bir girişte yer alır ve boş bırakılan boyut düzeyinkini alır.",
+      "nestedLevels": "Yalnızca “Uzamsal karma” bölümlemesinde: açıksa, bir düzeyin her hücresi üstteki düzeyin bir hücresinin içine tam olarak sığar. Kapalıysa en üst düzey dışındaki her düzeyin kenarında bir hücre fazla olur ve kaydırılır; böylece kenarları çevresindeki düzeylerin kenarları arasına düşer. Yalnızca ilk mesafenin ayarı sayılır.",
+      "pullCoarser": "Yalnızca “Uzamsal karma” bölümlemesinde: açıksa, istenen bir hücre, onunla çakışan daha büyük hücreleri de yükletir ve bunların da kendi çakıştıklarını; düzeyler iç içe değilken. Yalnızca ilk mesafenin ayarı sayılır.",
+      "smallByCentre": "Yalnızca “Uzamsal karma” bölümlemesinde: açıksa (varsayılan), zemindeki boyutu en küçük hücrelerden birinden büyük olmayan bir nesne, merkezinin altındaki hücreye gider. Kapalıysa yalnızca tek bir hücreye dokunduğu ilk düzeye gider. Yalnızca ilk mesafenin ayarı sayılır."
+    },
+    "compilerLayer": {
+      "name": "Katmanın benzersiz adı; nesneler, diğer katmanlar ve yükleme mesafeleri onu bu adla anar.",
+      "builder": "Katman, nesnelerinin uzak maketini nasıl üretir: aynı nesnelerin daha hafif hali, tek bir nesneye birleştirilmiş, birleştirilip sadeleştirilmiş, yeniden hesaplanmış bir siluet ya da küçük küpler halinde. Her türün kendi ayarları vardır ve diğerlerininkini reddeder.",
+      "parent": "Daha da uzağa, bu maketlerin bir maketini üreten katman; zincirin sonuncusu için yok. “Aynı nesneler, daha hafif” ya da “Tek bir nesneye birleştirilmiş, malzemelerini koruyan” bir katman, maketleri kendi malzemelerini taşıyan bir katmanın üstünde yer alamaz.",
+      "accuracy": "Yalnızca yeniden hesaplanmış siluet türü için: nesnelerin şekli, bir kabuğa kapatılmadan önce okunduğu küçük küplerin metre cinsinden boyutu. Daha küçük: daha sadık bir siluet ama hesaplaması daha uzun. Varsayılan: 1 m.",
+      "deviation": "Yalnızca yeniden hesaplanmış siluet türü için: basitleştirilmiş kabuğun, okunan şekilden metre cinsinden ne kadar sapabileceği. Daha küçük: daha sadık bir şekil ama daha fazla üçgen. Varsayılan: 0,1 m.",
+      "textureSize": "Maketin renklerinin pişirildiği görüntünün piksel cinsinden kenarı: 16 ile 8192 arasında bir ikinin kuvveti (varsayılan 1024). Yeniden hesaplanmış siluet, Tek bir nesneye birleştirilmiş (malzemelerini birleştirdiğinde) ve Birleştirilmiş ve sadeleştirilmiş (doku boyutu sabit olduğunda ya da kabartma haritasını izlediğinde) tarafından okunur.",
+      "approximation": "Yalnızca yeniden hesaplanmış siluet türü için: yapım adımları, dokunulmadığında her biri varsayılanında. Bir çarpan, katmanın küçük küpleri cinsinden sayılır.",
+      "approximationFields": {
+        "voxelClamp": "Alanın köşegeni boyunca en çok küçük küp sayısı, 64 ile 1290 arasında (varsayılan 1024). Çok büyük bir hücrede doğruluğu sınırlar, böylece hesaplama makul kalır.",
+        "autoThicken": "Açıksa (varsayılan), küpler için fazla ince bir parça (bir yaprak, bir çit), siluetten kaybolmaması için bir kabukla kalınlaştırılır.",
+        "thicknessMultiplier": "Kalınlaştırıldıktan sonra ince bir parçanın ulaştığı kalınlık, küçük küpler cinsinden sayılır (varsayılan 1,5).",
+        "ignoreTinyParts": "Açıksa (varsayılan), gerçekten minicik ince bir parça kalınlaştırılmak yerine çıkarılır: uzaktan görülmezdi.",
+        "tinyPartMultiplier": "Bir ince parçanın minicik sayılacağı, küçük küpler cinsinden boyut (varsayılan 0,05).",
+        "windingThreshold": "0,01 ile 0,99 arasında, bir noktanın nesnelerin içinde sayılması için aşılan değer (varsayılan 0,5). Daha düşük: kötü kapanmış nesneler daha iyi dolar, ama oyukları tıkama riski vardır.",
+        "fillGaps": "Etkin (varsayılan), nesneler arasındaki küçük aralıklar kapatılır; böylece tek parça bir kabuk elde edilir.",
+        "gapDistance": "Kapatılan en geniş aralığın genişliği, metre cinsinden (varsayılan 0,1 m). Daha büyük: dar geçitler tıkanabilir.",
+        "occlusion": "Hangi gizli üçgenlerin çıkarılacağı: dışarıdan hiçbir ışının ulaşmadığı olanlar (varsayılan) veya hiçbiri. Bunları çıkarmak maketi, görünen hâlini değiştirmeden hafifletir.",
+        "occludeFromBelow": "Etkin (varsayılan), kabuğun altındaki bir zemin yalnızca aşağıya bakan yüzeyleri gizler; bunlar da çıkarılır: bir binanın alt yüzü asla görünmez.",
+        "simplification": "Tutulacak üçgen sayısını belirleyen ayar: katmanın izin verilen sapması (varsayılan), metrekare başına üçgen sayısı veya sabit bir üçgen sayısı.",
+        "triangleCount": "Basitleştirme sabit bir sayıyı hedeflediğinde tutulacak üçgen sayısı; 16’dan iki milyardan fazlaya kadar (varsayılan 2000).",
+        "trianglesPerSquareMetre": "Basitleştirme bir yoğunluğu hedeflediğinde, yüzeyin metrekare başına tutulacak üçgen sayısı; en az 0,01 (varsayılan 2).",
+        "simplifyPrePass": "Etkin (varsayılan), çok yoğun bir kabuğu, ince basitleştirmeden önce hızlı bir geçişle hafifletir.",
+        "hardNormals": "Etkin (varsayılan), keskin kenar açısını aşacak kadar dönen iki yüz, köşeleri net tutmak için kendi aydınlatmasını korur; kapalıyken her şey yumuşatılır.",
+        "hardNormalAngle": "Komşu iki yüzün keskin bir kenar oluşturduğu açı, 0 ile 90 derece arasında (varsayılan 60°).",
+        "uvMethod": "Kabuğun görüntüsünü alabilmesi için düzlemde nasıl açıldığı: büyütülüp düzleştirilen parçalar hâlinde (varsayılan), adalar hâlinde birleştirilmiş parçalar hâlinde veya yüzey analiziyle kesilen parçalar hâlinde.",
+        "uvAtlasStretch": "Yalnızca yüzey analiziyle açma için: görüntünün bir parça üzerinde ne kadar gerilebileceği, 0 ile 1 arasında (varsayılan 0,1). Daha yüksek: daha az parça, ama daha çarpık bir görüntü.",
+        "initialPatches": "Yalnızca parçalarla açma için: adalar hâlinde birleşmeden önce başlanan parça sayısı (varsayılan 250).",
+        "curvatureAlignment": "Yalnızca parçalarla açma için: parçalar oluşurken yüzeyin yön değiştirmesine verilen ağırlık, 0,01 ile 100 arasında (varsayılan 1). Daha yüksek: parçalar köşeleri daha iyi izler.",
+        "mergingThreshold": "Yalnızca parçalarla açma için: parçalar bir adaya birleşirken o adanın ulaşabileceği alan bozulması, en az 1 (varsayılan 1,5). Daha yüksek: daha az ada, ama daha çok bozulmuş.",
+        "maxAngleDeviation": "Yalnızca parçalarla açma için: birleşen iki parçanın yönelimi en fazla kaç derece farklı olabilir, 0 ile 180 arasında (varsayılan 45°).",
+        "captureResolution": "Pişirme için nesnelerin renklerinin okunduğu her görünümün piksel cinsinden kenarı; en çok 16384 (varsayılan 2048). 0 ise doku boyutunu alır.",
+        "captureFieldOfView": "Her yakalama görünümünün yatay görüş açısı, 5 ile 160 derece arasında (varsayılan 30°).",
+        "nearPlane": "Bir yakalama görünümünün hiçbir şey görmediği, metre cinsinden mesafe; 0,00001 ile 10 arasında (varsayılan 0,01 m).",
+        "multiSampling": "Doku, her kenarı bu kadar kat büyük pişirilir, sonra küçültülür; kenarlar daha yumuşak olsun diye en çok 8’e kadar. 0 veya 1 hiçbir şey yapmaz (varsayılan 0). Daha yüksek: pişirme daha yavaş.",
+        "captureAnisotropy": "Pişirme sırasında eğik görülen bir dokuyu okumak için alınan en çok örnek sayısı, 1 ile 16 arasında (varsayılan 8). Daha yüksek: eğik dokular daha keskin.",
+        "maps": "Rengin yanında pişirilen görüntüler. Pürüzlülük, metal ve spekülerlik tek bir görüntüyü paylaşır; pişirilmeyen bir değer 0,5 pürüzlülük ve 0 metal alır. Varsayılan: yalnızca normal haritası.",
+        "mapsFields": {
+          "normal": "İnce kabartmanın bir görüntüsünü pişirir; ışık altında küçük ayrıntıları korur. Varsayılan olarak etkin.",
+          "roughness": "Matın mı parlak mı olduğunu gösteren bir görüntüyü pişirir; aksi hâlde tüm maketin orta pürüzlülüğü 0,5 olur. Varsayılan olarak kapalı.",
+          "metallic": "Metal olanı gösteren bir görüntüyü pişirir; aksi hâlde hiçbir şey metal olmaz. Varsayılan olarak kapalı.",
+          "specular": "Yansımaların gücünü gösteren bir görüntüyü pişirir; pürüzlülük ve metalle tek bir görüntüde paketlenir. Varsayılan olarak kapalı.",
+          "emissive": "Kendi ışığıyla parlayan şeylerin görüntüsünü pişirir: ekranlar, lambalar, neon ışıklar. Varsayılan olarak kapalı."
+        },
+        "baseCapping": "Hacmi okunmadan önce sahnenin altının nasıl kapatılacağı: hiç (varsayılan), aşağıya bakan düz bir kapakla, en alçak noktaya yakın noktalar etrafında çizilen bir kapakla veya bu kapağın kalın bir plaka hâline getirilmesiyle. Zemine oturan cepheler gibi nesneler altından açıksa işe yarar.",
+        "baseHeight": "Sahnenin en alçak noktasının metre cinsinden üzerindeki yükseklik; bu yüksekliğin altındaki noktalar tabanın kapağını çizmek için kullanılır. 0 (varsayılan): katmanın doğruluğunun iki katı.",
+        "baseThickness": "Taban bir plaka olarak kapalıysa: kalınlığı, metre cinsinden. 0 (varsayılan): incelen ince parçalar varsa onların kalınlığı, yoksa katmanın doğruluğunun 1,25 katı.",
+        "groundClipping": "Zemin yüksekliğindeki yatay bir düzlemin kabuğu nasıl kestiği: hiç (varsayılan), altında tamamen kalan üçgenleri gizli yüzeyler arasından çıkararak, altında kalanı kesip kaldırarak veya her deliği düz olarak kesip doldurarak. Arazinin altında kalan kısım için ödeme yapmamak için.",
+        "groundHeight": "Zemin kesme düzleminin yüksekliği, metre cinsinden, dünyanın yukarı ekseni boyunca (varsayılan 0).",
+        "useRenderLODMeshes": "Açıksa her ağ, kartın tuttuğu gibi okunur; köşeleri öznitelikleri farklı olan yerlerde ayrılır, konumlarına göre kaynaştırılmak yerine. Varsayılan olarak kapalı."
+      },
+      "simplification": "Yalnızca Birleştirilmiş ve basitleştirilmiş türü için: nesneler hacimlerinden yeniden oluşturulur, maketin ilk göründüğü mesafe için basitleştirilir, sonra renkleri bir görüntüye aktarılır. Uzunluklar metre cinsinden.",
+      "simplificationFields": {
+        "voxel": "Nesnelerin okunduğu küçük küplerin metre cinsinden boyutu; en az 0,001. Boş: maketin ilk göründüğü ekran boyutundan hesaplanır.",
+        "gapWidth": "Nesneler arasında kapatılan en geniş yarığın metre cinsinden genişliği; 0 (varsayılan) hiçbirini kapatmaz.",
+        "unresolvedColor": "Kaynak nesnenin bulunamadığı bir görüntü noktasının rengi; 0 ile 255 arasında üç değer olarak (kırmızı, yeşil, mavi). Varsayılan olarak siyah.",
+        "transferDistance": "Bir ışının renklerini almak için kaynak nesneleri metre cinsinden ne kadar uzağa aradığı. Boş: altı küp.",
+        "hardAngle": "İki yüzün keskin bir kenar için köşelerini ayırdığı açı, 0 ile 180 derece arasında. Değersiz açıkken: 130°; kapalıyken (varsayılan): her şey yumuşatılır.",
+        "normalMethod": "Bir köşenin gölgelendirmesi çevresindeki yüzleri nasıl karıştırır: her birinin orada yaptığı açıya göre (varsayılan), alanına göre veya hepsi eşit.",
+        "gapSteps": "Daha kaba bir ızgaraya geçmeden önce yarıkları kapatmak için harcanan en fazla adım, 0 ile 64 arasında (varsayılan 7); 0 hiçbir yarığı kapatmaz.",
+        "transferRays": "Her iki yönde atılan bir aktarma ışınında hangi nesnenin tutulacağı: en yakın (varsayılan) veya önce ışına dönük olan.",
+        "separateFoldedWalls": "Açıksa basitleştirmenin birbirinin üzerine katladığı yüzler, ekranda karışmasınlar diye her biri bir küpün yedide biri kadar hafifçe ayrılır. Varsayılan olarak kapalı.",
+        "serialSimplify": "Açıksa basitleştirme, ağın tamamını önce dilimlere ayırmadan tek geçişte işler. Varsayılan olarak kapalı."
+      },
+      "lodSelection": "Yalnızca Tek nesneye birleştirilmiş türü için: her nesnenin hangi detay düzeyinin birleştirileceği — seçilen ekran boyutunda göstereceği (varsayılan) ya da en hafif sürümü. Birleşik ağ sonrasında asla basitleştirilmez.",
+      "lodScreenSize": "Yalnızca Tek nesneye birleştirilmiş türü için: detay düzeyi seçilirken bir nesnenin kapladığı ekran payı, 0’dan büyük ve 1’e kadar (varsayılan 0,25, yani ekranın dörtte biri).",
+      "collapseEquivalentMaterials": "Yalnızca Tek nesneye birleştirilmiş türü için: iki farklı adla tanımlanan aynı iki malzeme tek olur, bu da çizimi hafifletir. Varsayılan olarak açık.",
+      "mergeMaterials": "Yalnızca Tek nesneye birleştirilmiş türü için: açıksa tüm malzemeler tek bir görüntüye pişirilir ve maket tek seferde çizilir; kapalıyken (varsayılan) her parça kendi nesnesinin malzemesini korur.",
+      "bakeVertexColors": "Malzemelerini koruyan Tek nesneye birleştirilmiş türü için: maket, nesnelerin köşelerine boyanan renkleri korur, olmayan yerlerde beyaz. Malzemeleri birleştirme ile birlikte reddedilir, çünkü onun görüntüsü bunları zaten içerir. Varsayılan olarak kapalı.",
+      "textureSizing": "Pişirilen görüntünün boyutu nasıl seçilir: sabit (doku boyutu, varsayılan), metre başına piksel sayısına göre, kaplanan ekran payına göre, maketin ilk göründüğü mesafeye göre, normal harita tam boyutta ve renk yarı boyutta, ya da her harita kendi boyutunda. Yeniden oluşturulmuş siluet, malzemelerini birleştiren Tek nesneye birleştirilmiş ve Birleştirilmiş ve basitleştirilmiş için geçerlidir.",
+      "mapSizes": "Her harita kendi boyutunda olduğunda, pişirilen her görüntünün piksel cinsinden kenarı: 16 ile 8192 arasında, bir üst ikinin kuvvetine yuvarlanır (varsayılan 1024). Birlikte paketlenen görüntüler en büyük boyutlarını alır.",
+      "mapSizesFields": {
+        "base": "Renk görüntüsünün kenarı, piksel cinsinden; her haritanın kendi boyutu olduğunda kullanılır. 16 ile 8192 arasında bir ikinin kuvveti (varsayılan 1024).",
+        "normal": "Normal haritanın kenarı, piksel cinsinden; her haritanın kendi boyutu olduğunda kullanılır. 16 ile 8192 arasında bir ikinin kuvveti (varsayılan 1024).",
+        "tangent": "Yalnızca Tek nesneye birleştirilmiş için: yansıma yönü görüntüsünün kenarı, piksel cinsinden; her haritanın kendi boyutu olduğunda kullanılır. 16 ile 8192 arasında bir ikinin kuvveti (varsayılan 1024).",
+        "roughness": "Pürüzlülük görüntüsünün kenarı, piksel cinsinden; her haritanın kendi boyutu olduğunda kullanılır. 16 ile 8192 arasında bir ikinin kuvveti (varsayılan 1024).",
+        "metallic": "Metalik görüntünün kenarı, piksel cinsinden; her haritanın kendi boyutu olduğunda kullanılır. 16 ile 8192 arasında bir ikinin kuvveti (varsayılan 1024).",
+        "anisotropy": "Yalnızca Tek nesneye birleştirilmiş için: yansıma yönü güç görüntüsünün kenarı, piksel cinsinden; her haritanın kendi boyutu olduğunda kullanılır. 16 ile 8192 arasında bir ikinin kuvveti (varsayılan 1024).",
+        "specular": "Yansıma gücü görüntüsünün kenarı, piksel cinsinden; her haritanın kendi boyutu olduğunda kullanılır. 16 ile 8192 arasında bir ikinin kuvveti (varsayılan 1024).",
+        "emissive": "Kendi ışığıyla parlayan kısmın görüntüsünün kenarı, piksel cinsinden; her haritanın kendi boyutu olduğunda kullanılır. 16 ile 8192 arasında bir ikinin kuvveti (varsayılan 1024).",
+        "opacity": "Tek nesneye birleştirilmiş ve Birleştirilip basitleştirilmiş için: saydamlık görüntüsünün kenarı, piksel cinsinden; her haritanın kendi boyutu olduğunda kullanılır. 16 ile 8192 arasında bir ikinin kuvveti (varsayılan 1024).",
+        "opacityMask": "Tek nesneye birleştirilmiş ve Birleştirilip basitleştirilmiş için: bitki örtüsü gibi boş kısımları kesip çıkaran görüntünün kenarı, piksel cinsinden; her haritanın kendi boyutu olduğunda kullanılır. 16 ile 8192 arasında bir ikinin kuvveti (varsayılan 1024).",
+        "ambientOcclusion": "Yalnızca Tek nesneye birleştirilmiş için: koyulaşmış köşelerin görüntüsünün kenarı, piksel cinsinden; her haritanın kendi boyutu olduğunda kullanılır. 16 ile 8192 arasında bir ikinin kuvveti (varsayılan 1024)."
+      },
+      "texelsPerMetre": "Doku boyutu bir yoğunluğu izlediğinde: maket metresinin kaç görüntü pikseliyle kaplandığı, 0,1 ile 1024 arasında (varsayılan 5); seçilen boyut en yakın ikinin kuvvetidir.",
+      "atlasScreenSize": "Doku boyutu ekran boyutunu izlediğinde: maketin doldurmasının istendiği, 1920 piksellik bir görünümün payı, 0,01 ile 1 arasında (varsayılan 0,5).",
+      "atlasGutter": "Tek nesneye birleştirilmiş için birleştirilmiş görüntünün her hücresinin çevresinde bırakılan pikseller (varsayılan 2), Birleştirilip basitleştirilmiş için iki parça arasındakiler (varsayılan 4), en fazla 64. Uzaktan bakıldığında komşu renklerin taşmasını önlerler.",
+      "binByTextureSize": "Yalnızca Tek nesneye birleştirilmiş için: her malzeme, görüntüde düzenli bir ızgara yerine en büyük dokularının boyutunda kare bir hücre alır. Aydınlatma koordinatları yeniden kullanılmıyorsa etkisi yoktur. Varsayılan olarak kapalıdır.",
+      "bakeOnMesh": "Açık (varsayılan): görünümü mesh’ine bağlı bir malzeme — yinelenen bir doku, köşe renkleri, ikinci bir koordinat kümesi — basit bir kare yerine kendi mesh’i üzerine pişirilir.",
+      "reuseLightmapUVs": "Tek nesneye birleştirilmiş ve Birleştirilip basitleştirilmiş için: açık (varsayılan) olduğunda, önceden hesaplanmış aydınlatması için zaten doku koordinatları olan bir mesh bunları yeniden kullanır, yoksa yenileri hesaplanır. Kapalıyken Tek nesneye birleştirilmiş tüm mesh’lerini hücre ve kenar boşluğu olmadan tek bir görüntüde birlikte açar.",
+      "groupIdenticalMeshes": "Yalnızca Birleştirilip basitleştirilmiş için: aynı mesh’i yerleştiren nesneler, ilkine göre bir kez pişirilir. Daha hızlı ve daha keskindir; ancak konumuna ya da her kopyaya bağlı bir malzeme, ilkinin görünümünü alır. Varsayılan olarak kapalıdır.",
+      "allowVertexColors": "Yalnızca Birleştirilip basitleştirilmiş için: basitleştirilmiş mesh, kaynak nesnelerin köşelerine boyanmış renkleri taşır. Pişirilmiş görüntü bunları zaten içerir: bunları çizen bir malzeme, onları iki kez gösterir. Varsayılan olarak kapalıdır.",
+      "uvMethod": "Yalnızca Tek nesneye birleştirilmiş için: kendi üçgenleri üzerine pişirilen ve yeniden kullanacağı koordinatı olmayan bir mesh’in koordinatları nasıl hesaplanır — birleşik adalar halinde parçalar (varsayılan), büyütülüp düzleştirilen parçalar, ilk koordinatlarının eski düzenine göre ya da yüzey analiziyle kesilen parçalar.",
+      "allowDoubleSided": "Tek nesneye birleştirilmiş ve Birleştirilip basitleştirilmiş için: malzemelerinden biri iki yüzü de çiziyorsa, maketin malzemesi de bir yaprak gibi iki yüzü çizebilir. Varsayılan olarak açıktır.",
+      "maps": "Tek nesneye birleştirilmiş ve Birleştirilmiş ve sadeleştirilmiş türleri için: rengin yanında pişirilen görüntüler — normal, pürüzlülük, metalik, spekülar, ışıma, opaklık veya opaklık maskesi; Tek nesneye birleştirilmiş için ayrıca okluzyon ve uzatılmış parlamalar. Varsayılan olarak yalnızca normal haritası; pişirilmemiş bir değer 0,5 pürüzlülük ve 0 metalik alır.",
+      "translucency": "Şeffaf bir nesnenin, mesela camın, nasıl pişirildiği: içinden görülenle birlikte, böylece uzaktaki bir pencere yakından gördüğü rengi korur (varsayılan), ya da yalnızca yüzeyi. Yeniden hesaplanmış siluet, malzemelerini birleştiren Tek nesneye birleştirilmiş ve Birleştirilmiş ve sadeleştirilmiş için.",
+      "emptyTexels": "Pişmiş görüntünün hiçbir parçanın düşmediği yerlerde ne içerdiği: en yakın parçanın değerleri (varsayılan), böylece hiçbir kenar uzaktan kararmaz, ya da siyah. Yeniden hesaplanmış siluet ve Birleştirilmiş ve sadeleştirilmiş için.",
+      "clusterDag": "Yeniden hesaplanmış siluet, Tek nesneye birleştirilmiş ve Birleştirilmiş ve sadeleştirilmiş için: açıksa, her maketin ağı giderek kabalaşan düzeylerde tutulur ve mesafeye göre seçilir; kapalıysa (varsayılan), her mesafede bütün çizilir.",
+      "allowDistanceField": "Her maket için, güneş ışığının mesafe alanı gölgelerinin kullandığı bir mesafe alanı oluşturur. Yeniden hesaplanmış siluet için varsayılan olarak açık, Tek nesneye birleştirilmiş ve Birleştirilmiş ve sadeleştirilmiş için kapalıdır; diğer türler bunu reddeder.",
+      "disallowClusterDag": "Aynı nesneler için, yalnızca daha hafif olarak: açıksa her nesne, kademeli ayrıntı düzeyleri yerine en hafif sürümüyle, bütün olarak çizilir. Varsayılan olarak kapalı.",
+      "meshBuild": "Her maketin ağının nasıl kurulduğu; dokunulmayan her ayar varsayılan değerinde. Tek nesneye birleştirilmiş ve Birleştirilmiş ve sadeleştirilmiş ilk yedisini okur; Küçük küpler (voksel) yalnızca küp ayarlarından altısını okur.",
+      "meshBuildFields": {
+        "keptTriangles": "Kaynak üçgenlerden en ince düzeyin tutabileceği pay, 0 ile 1 arasında; 1’in altında en ince ayrıntı kesilir (varsayılan 1).",
+        "trimmedError": "En ince düzeyin ulaşması gereken hata, ağın boyutunun yüzdesi olarak; 0’ın üzerinde, bundan daha ince ayrıntı kesilir (varsayılan 0).",
+        "dropNearCollapsed": "Açıksa, iki köşesi neredeyse aynı yerde olan, 200 nanometre içindeki bir üçgen kurulmadan önce atılır; kapalıysa (varsayılan), yalnızca köşeler aynı noktadaysa.",
+        "alwaysResidentKib": "Görünüm ne olursa olsun ağın ne kadarının bellekte kaldığı, kibibayt cinsinden: en kaba düzeyleri, 32 KiB’lik sayfalar halinde. 0 (varsayılan) en az olan bir sayfayı tutar.",
+        "shapePreservation": "Ağın sadeleşirken şeklinden ne tuttuğu: daha fazla bir şey değil (varsayılan), ya da kenarlarının kaybettiği yüzey.",
+        "edgeLengthBound": "Uzun kenarlar yaratan bir sadeleştirmeyi daha pahalı kılar, iğne biçimli üçgenlerden kaçınmak için; 0 (varsayılan) hiçbir şeyi sınırlamaz. Ortalama üçgen boyutuna göre sayılır.",
+        "holdTextureCoordinates": "Açıksa, doku koordinatları yeniden hesaplanmak yerine tutulan köşelerden alınır; karışmaması gereken değerler için. Varsayılan olarak kapalı.",
+        "voxelRays": "Yalnızca Küçük küpler (voksel) türü için: yüzeyi okumak üzere her küpün içinden atılan ışın sayısı, 1024’e kadar (varsayılan 64); 0 veya 1 yalnızca bir tane atar. Daha fazla: daha doğru küpler, ama kurulumu daha yavaş.",
+        "voxelLevel": "Hangi ayrıntı düzeyinden itibaren her şeyin küplerden yapılacağı (varsayılan 0: yalnızca küpler üçgenlerden daha ince olan yerlerde). Küçük küpler (voksel) için etkisi yok, çünkü tüm düzeyleri zaten öyledir.",
+        "voxelBackUp": "Yalnızca Küçük küpler (voksel) türü için: her ışının kaç küp kenarı kadar geriden başladığı; bu geri çekilmede vurulan bir yüzey ne vurulmuş ne ıskalanmış sayılır (varsayılan 0). Eksen hizalı ışınlarla yok sayılır.",
+        "voxelSeparable": "Yalnızca Küçük küpler (voksel) türü için: açıksa, bir küpün ışınları yalnızca üç eksenini izler; kapalıysa (varsayılan), her yöne giderler.",
+        "voxelNdf": "Yalnızca Küçük küpler (voksel) türü için: açıksa (varsayılan), her küp vurulan yüzeylerin yönlerinin ne kadar dağıldığını kaydeder ve dağıldıkça aydınlatması daha mat olur; kapalıysa yalnızca ortalama yönlerini tutar.",
+        "voxelOpacity": "Yalnızca Küçük küpler (voksel) türü için: açıksa, bir ışının vurduğu her küp tutulur ve hiçbiri kapsamını komşularına devretmez; kapalıysa (varsayılan), atılan bir küpün kapsamı komşularına geçer."
+      },
+      "sizeFilter": "Yalnızca daha hafif olan aynı nesneler için: küçük nesneleri kutularına göre eler — filtre yok (varsayılan), ya da en büyük yarı uzunluklarına, yüzeylerine veya hacimlerine göre. Elenen bir nesnenin uzak maketi olmaz.",
+      "minExtent": "Uzunluk filtresiyle: tutulan bir nesnenin kutusunun en küçük yarı uzunluğu, metre cinsinden (varsayılan 0).",
+      "minArea": "Yüzey filtresiyle: tutulan bir nesnenin kutusunun en küçük yüzeyi, metrekare cinsinden (varsayılan 0).",
+      "minVolume": "Hacim filtresiyle: tutulan bir nesnenin kutusunun en küçük hacmi, metreküp cinsinden (varsayılan 0).",
+      "spatiallyLoaded": "Açık (varsayılan): bu katmanın maketleri görüş alanına göre, hücre hücre yüklenir. Kapalıyken her zaman yüklü kalırlar ve bir sonraki katman bunların üstüne hiçbir şey kurmaz.",
+      "cellSize": "Yalnızca “Uzamsal karma” bölümlemesinde: bu katmanın ızgarasındaki hücrelerin kenarı, metre cinsinden (varsayılan 256). “Karma küme” altında ızgara, yükleme menzillerinden gelir.",
+      "loadingRange": "Yalnızca “Uzamsal karma” bölümlemesinde: görüşün bu katmanın bir hücresini ne kadar uzaktan yükleteceği, metre cinsinden (varsayılan 512). “Karma küme” altında menzil, yükleme mesafelerinden gelir."
+    },
     "labels": {
       "sky": {
         "atmosphere": {
@@ -4670,6 +4810,146 @@
         "lightmapBake": "Lightmap ön hesabı",
         "hairEndingPoint": "Saç uç noktası",
         "hairGroups": "Saç grupları"
+      },
+      "compilerGrid": {
+        "name": "Ad",
+        "cellSize": "Hücre boyutu (m)",
+        "loadingRange": "Menzil (m)",
+        "priority": "Öncelik",
+        "origin": "Köken (m)",
+        "blockOnSlowStreaming": "Yakın hücreleri bekle",
+        "streamBounds": "Yükleme sınırları",
+        "flat": "Zemine düz",
+        "hlodGrids": "HLOD seviye ızgaraları",
+        "hlodLayers": "Hücrelerle yüklenen HLOD katmanları",
+        "hlodLayerGrids": "Katmanlara özgü ızgaralar",
+        "nestedLevels": "İç içe seviyeler",
+        "pullCoarser": "Daha seyrek hücreleri de yükle",
+        "smallByCentre": "Küçük nesneler merkezlerine göre"
+      },
+      "compilerLayer": {
+        "name": "Ad",
+        "builder": "Maket türü",
+        "parent": "Sonraki katman (daha uzak)",
+        "accuracy": "Hassasiyet (m)",
+        "deviation": "İzin verilen sapma (m)",
+        "textureSize": "Doku boyutu (piksel)",
+        "approximation": "Yeniden oluşturulmuş siluet",
+        "approximationFields": {
+          "voxelClamp": "En çok küp",
+          "autoThicken": "İnce parçaları kalınlaştır",
+          "thicknessMultiplier": "Verilen kalınlık (küp)",
+          "ignoreTinyParts": "Çok küçük parçaları yok say",
+          "tinyPartMultiplier": "Çok küçük parça eşiği (küp)",
+          "windingThreshold": "İç eşiği",
+          "fillGaps": "Aralıkları kapat",
+          "gapDistance": "En geniş aralık (m)",
+          "occlusion": "Gizli yüzler atılır",
+          "occludeFromBelow": "Zemin alt yüzü gizler",
+          "simplification": "Şuna göre basitleştir",
+          "triangleCount": "Üçgen sayısı",
+          "trianglesPerSquareMetre": "m² başına üçgen",
+          "simplifyPrePass": "Önce hızlı geçiş",
+          "hardNormals": "Keskin kenarlar",
+          "hardNormalAngle": "Keskin kenar açısı (°)",
+          "uvMethod": "Doku açma yöntemi",
+          "uvAtlasStretch": "İzin verilen gerilme",
+          "initialPatches": "Başlangıç parçaları",
+          "curvatureAlignment": "Eğrilik ağırlığı",
+          "mergingThreshold": "Birleştirme bozulması",
+          "maxAngleDeviation": "İzin verilen en büyük açı sapması (°)",
+          "captureResolution": "Yakalama çözünürlüğü (piksel)",
+          "captureFieldOfView": "Yakalama görüş açısı (°)",
+          "nearPlane": "Yakın düzlem (m)",
+          "multiSampling": "Süper örnekleme",
+          "captureAnisotropy": "Anizotropik filtreleme",
+          "maps": "Pişirilmiş dokular",
+          "mapsFields": {
+            "normal": "Normal harita",
+            "roughness": "Pürüzlülük",
+            "metallic": "Metal",
+            "specular": "Spekülar",
+            "emissive": "Işıma"
+          },
+          "baseCapping": "Tabanı kapat",
+          "baseHeight": "Taban yüksekliği (m)",
+          "baseThickness": "Döşeme kalınlığı (m)",
+          "groundClipping": "Zemine kadar kes",
+          "groundHeight": "Zemin yüksekliği (m)",
+          "useRenderLODMeshes": "Ağları olduğu gibi oku"
+        },
+        "simplification": "Birleştirilmiş ve basitleştirilmiş",
+        "simplificationFields": {
+          "voxel": "Küp boyutu (m)",
+          "gapWidth": "En geniş aralık (m)",
+          "unresolvedColor": "Kaynaksız renk",
+          "transferDistance": "Aktarım mesafesi (m)",
+          "hardAngle": "Keskin kenar açısı (°)",
+          "normalMethod": "Nokta aydınlatma hesabı",
+          "gapSteps": "Kapatma adımları",
+          "transferRays": "Aktarım ışını seçimi",
+          "separateFoldedWalls": "Katlanmış duvarları ayır",
+          "serialSimplify": "Tek geçişte basitleştir"
+        },
+        "lodSelection": "Nesnelerin ayrıntı düzeyi",
+        "lodScreenSize": "Ekran boyutu",
+        "collapseEquivalentMaterials": "Aynı malzemeleri birleştir",
+        "mergeMaterials": "Malzemeleri birleştir",
+        "bakeVertexColors": "Köşe renklerini koru",
+        "textureSizing": "Doku boyutlandırma ölçütü",
+        "mapSizes": "Her haritanın boyutu",
+        "mapSizesFields": {
+          "base": "Temel renk",
+          "normal": "Normal",
+          "tangent": "Tanjant",
+          "roughness": "Pürüzlülük",
+          "metallic": "Metal",
+          "anisotropy": "Anizotropi",
+          "specular": "Spekülar",
+          "emissive": "Işıma",
+          "opacity": "Opaklık",
+          "opacityMask": "Opaklık maskesi",
+          "ambientOcclusion": "Ortam gölgelemesi"
+        },
+        "texelsPerMetre": "Metre başına piksel",
+        "atlasScreenSize": "Ekran payı",
+        "atlasGutter": "Parçalar arası boşluk (piksel)",
+        "binByTextureSize": "Hücreleri dokulara göre boyutlandır",
+        "bakeOnMesh": "Ağ üzerine pişir",
+        "reuseLightmapUVs": "Aydınlatma UV’lerini yeniden kullan",
+        "groupIdenticalMeshes": "Özdeş nesneleri bir kez pişir",
+        "allowVertexColors": "Köşe renkleri",
+        "uvMethod": "Doku açma yöntemi",
+        "allowDoubleSided": "Çift yüzlüye izin ver",
+        "maps": "Pişirilmiş dokular",
+        "translucency": "Yarı saydam nesneler",
+        "emptyTexels": "Boş pikseller",
+        "clusterDag": "Kademeli ayrıntı",
+        "allowDistanceField": "Mesafe alanı",
+        "disallowClusterDag": "Kademeli ayrıntı yok",
+        "meshBuild": "Ağ oluşturma",
+        "meshBuildFields": {
+          "keptTriangles": "Korunan üçgen oranı",
+          "trimmedError": "Hedef hata (%)",
+          "dropNearCollapsed": "Çökmüş üçgenleri kaldır",
+          "alwaysResidentKib": "Her zaman bellekte (KiB)",
+          "shapePreservation": "Şekli koru",
+          "edgeLengthBound": "Kenar uzunluğu sınırı",
+          "holdTextureCoordinates": "Doku koordinatlarını koru",
+          "voxelRays": "Voksel başına ışın",
+          "voxelLevel": "Voksel seviyesi",
+          "voxelBackUp": "Işın geri çekilmesi (voksel)",
+          "voxelSeparable": "Eksene hizalı ışınlar",
+          "voxelNdf": "Voksel normal yayılımı",
+          "voxelOpacity": "Kapsamı koru"
+        },
+        "sizeFilter": "Boyuta göre filtrele",
+        "minExtent": "Asgari yarı uzunluk (m)",
+        "minArea": "Asgari alan (m²)",
+        "minVolume": "Asgari hacim (m³)",
+        "spatiallyLoaded": "Bölgelere göre yüklenir",
+        "cellSize": "Hücre boyutu (m)",
+        "loadingRange": "Menzil (m)"
       }
     },
     "values": {
@@ -5031,11 +5311,95 @@
           "hashSet": "Karma kümesi",
           "spatialHash": "Uzamsal karma"
         },
-        "meshBuild": {
+        "meshBuildFields": {
           "displacementEdgeSplit": {
             "seams": "Dikişlerde",
             "always-duplicate": "Her zaman çoğalt"
           }
+        }
+      },
+      "compilerGrid": {
+        "streamBounds": {
+          "cell": "Hücre",
+          "clipped": "Hücre içindeki içerik",
+          "content": "İçerik"
+        }
+      },
+      "compilerLayer": {
+        "approximationFields": {
+          "baseCapping": {
+            "convexPolygon": "Düz taban",
+            "convexSolid": "Dolu taban"
+          },
+          "groundClipping": {
+            "cut": "Zemine kadar kes",
+            "cutAndFill": "Kes ve doldur",
+            "discard": "Zeminin altını kaldır"
+          },
+          "occlusion": {
+            "visibility": "Yalnızca görünen yüzeyler"
+          },
+          "simplification": {
+            "fixedTriangleCount": "Sabit üçgen sayısı",
+            "geometricTolerance": "İzin verilen sapma",
+            "trianglesPerArea": "m² başına üçgen"
+          },
+          "uvMethod": {
+            "charts": "Haritalar",
+            "patches": "Yamalar",
+            "uvAtlas": "Spektral atlas"
+          }
+        },
+        "builder": {
+          "approximate": "Yeniden hesaplanan siluet",
+          "instanced": "Aynı nesneler, daha hafif",
+          "merge": "Tek bir nesnede birleştirilmiş",
+          "simplify": "Birleştirilmiş ve basitleştirilmiş",
+          "voxel": "Küçük küpler halinde (voksel)"
+        },
+        "emptyTexels": {
+          "black": "Siyah",
+          "nearestChart": "En yakın harita"
+        },
+        "lodSelection": {
+          "calculate": "Ekran boyutuna göre"
+        },
+        "meshBuildFields": {
+          "shapePreservation": {
+            "area": "Yüzeyi koru"
+          }
+        },
+        "simplificationFields": {
+          "normalMethod": {
+            "angleWeighted": "Açıya göre ağırlıklı",
+            "areaWeighted": "Alana göre ağırlıklı",
+            "equalWeighted": "Eşit"
+          },
+          "transferRays": {
+            "facing": "Yüzeye bakan",
+            "nearest": "En yakın"
+          }
+        },
+        "sizeFilter": {
+          "area": "Alan",
+          "extent": "En büyük yarı uzunluk"
+        },
+        "textureSizing": {
+          "biased": "Normaller tam boyutta",
+          "drawDistance": "Görünme mesafesine göre",
+          "fixed": "Sabit boyut",
+          "screenSize": "Ekran boyutuna göre",
+          "texelDensity": "Texel yoğunluğuna göre"
+        },
+        "translucency": {
+          "seenThrough": "Arkasından görünür",
+          "surfaceOnly": "Yalnızca yüzey"
+        },
+        "uvMethod": {
+          "legacy": "Eski düzen",
+          "patchBuilder": "Yamalar",
+          "uvAtlas": "Spektral atlas",
+          "xAtlas": "Haritalar (xAtlas)"
         }
       }
     },

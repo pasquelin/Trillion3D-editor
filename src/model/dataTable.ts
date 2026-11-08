@@ -33,6 +33,7 @@ export const DataAssetKind = z.enum([
   'particleSystem',
   'dataTable',
   'skybox',
+  'hlodLayer',
   'other',
 ])
 export type DataAssetKind = z.infer<typeof DataAssetKind>

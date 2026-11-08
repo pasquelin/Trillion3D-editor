@@ -2246,6 +2246,12 @@ export const LIBRARY_ICONS: Record<CreatableKind, Readonly<Record<string, string
     items: mdiSword,
     enemies: mdiSkull,
   },
+  hlodLayer: {
+    light: mdiForest,
+    merged: mdiOfficeBuilding,
+    simplified: mdiTriangleOutline,
+    silhouette: mdiImageFilterHdr,
+  },
   skybox: {},
   texture: {
     texture: mdiImageOutline,

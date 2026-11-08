@@ -183,7 +183,8 @@ function SchemaField({
           fields={simple.properties}
           values={inner}
           scId={scId}
-          words={words && fieldWords(`${words.scope}.${name}`)}
+          // Its fields under `<name>Fields`: `<name>` itself holds the section's own words.
+          words={words && fieldWords(`${words.scope}.${name}Fields`)}
           blocked={
             blocked === undefined
               ? undefined

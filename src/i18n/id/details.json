@@ -458,11 +458,48 @@
       "apertureHint": "Bukaan lensa dalam angka f, dari 1 hingga 32: makin besar, makin banyak bagian adegan yang tetap tajam."
     },
     "partition": {
-      "title": "HLOD dan pemuatan per zona",
-      "pending": "Mesin belum dapat membangun HLOD untuk seluruh adegan: pengaturan ini disimpan bersama adegan, dan belum berpengaruh.",
-      "open": "Lapisan HLOD dan kisi…",
-      "openHint": "Buka lapisan HLOD dan kisi pemuatan adegan ini, tempat setiap aktor mengambil posisinya di Detail-nya.",
-      "build": "Bangun HLOD"
+      "title": "HLOD",
+      "defaultLayer": "Lapisan HLOD",
+      "defaultLayerHint": "Lapisan yang membuat model jauh untuk setiap objek yang tidak memilih lapisan lain. “Rantai default mesin”: 4 lapisannya, hlod0 sampai hlod3, milik mode sederhana. Letakkan berkas lapisan HLOD di sini, atau “+” untuk membuat lapisan baru.",
+      "noLayer": "Rantai default mesin",
+      "sceneLayer": "Milik adegan ({{name}})",
+      "layerHint": "Lapisan HLOD yang membuat model objek ini saat jauh. “Milik adegan”: lapisan default adegan, jika tidak ada, rantai default mesin. Letakkan berkas lapisan HLOD di sini, atau “+” untuk membuat lapisan baru.",
+      "refused": {
+        "animated": "Model animasi tetap menjadi objek tersendiri: ia belum masuk pemuatan per zona maupun HLOD. Mesin sedang mengerjakannya.",
+        "scripted": "Objek yang membawa skrip, atau komponen yang menggerakkannya, tetap menjadi objek tersendiri: ia belum masuk pemuatan per zona maupun HLOD. Mesin sedang mengerjakannya.",
+        "moving": "Objek yang digerakkan fisika tetap menjadi objek tersendiri: ia belum masuk pemuatan per zona maupun HLOD. Mesin sedang mengerjakannya.",
+        "graphMaterial": "Materialnya berupa graf, yang belum bisa dipanggang mesin menjadi gambar untuk model jauh: sementara itu objek tetap terpisah. Mesin sedang mengerjakannya."
+      }
+    },
+    "hlod": {
+      "stages": {
+        "object": "Objek 3D (m)",
+        "grouped": "Dikelompokkan (m)",
+        "near": "HLOD dekat (m)",
+        "medium": "HLOD sedang (m)",
+        "far": "HLOD jauh (m)",
+        "level": "Tingkat {{level}} (m)"
+      },
+      "stageHints": {
+        "object": "Seberapa jauh objek itu sendiri digambar, dalam meter. Detailnya turun sendiri seiring jarak (tampilan “Level detail” memperlihatkannya). Melewati jarak itu, model-modelnya yang mengambil alih.",
+        "grouped": "Seberapa jauh objek-objek yang sama, yang dikelompokkan agar lebih murah, digambar: sejauh mata memandang tidak ada bedanya. Secara default, {{factor}} kali jarak objek dalam 3D.",
+        "near": "Seberapa jauh model pertama digambar: objek-objek dalam satu sel digabung menjadi satu. Secara default, {{factor}} kali jarak objek dalam 3D.",
+        "medium": "Seberapa jauh model yang lebih sederhana, pada sel yang lebih besar, digambar. Secara default, {{factor}} kali jarak objek dalam 3D.",
+        "far": "Seberapa jauh model paling sederhana digambar; melewati jarak itu, tidak ada lagi, kecuali “Pada jarak berapa pun” aktif. Secara default, {{factor}} kali jarak objek dalam 3D.",
+        "level": "Seberapa jauh lapisan “{{name}}” dari rantai yang diatur dalam mode ahli digambar. Secara default, {{factor}} kali jarak objek dalam 3D."
+      },
+      "forever": "Pada jarak berapa pun",
+      "foreverHint": "Jika aktif, model terakhir tetap digambar pada jarak berapa pun: objek yang diatur ke “Selalu” tidak pernah hilang, sampai cakrawala.",
+      "preview": "Pratinjau",
+      "previewWaits": "Akan menampilkan objek seperti adanya pada tahap ini. Mesin belum membuat model-model sebuah adegan: pratinjau akan hadir bersamanya.",
+      "visible": "Terlihat sampai",
+      "visibleHint": "Sejauh mana objek ini terlihat. Berupa jarak: lewat dari situ, objek hilang tanpa model (tempat sampah pada 256 m). Selain itu, objek melewati model-model adegan, sampai model terakhir, atau selalu jika adegan memakai “Pada jarak berapa pun” (sebuah bangunan).",
+      "always": "Selalu",
+      "expert": "Mode ahli",
+      "expertHint": "Nonaktif: tahap sebuah objek, dari dekat ke jauh, dengan satu jarak per tahap. Aktif: semua pengaturan mesin — tahap sederhana adalah jarak muat objek, lalu rantai lapisan HLOD, masing-masing dengan rentangnya. Berlaku untuk semua bagian HLOD.",
+      "foreverFrom": "dari {{distance}} hingga tak terhingga",
+      "hashSetOnly": "Tahap-tahap ini hanya berlaku untuk skema bawaan mesin: adegan ini memilih skema lain, atur di mode ahli.",
+      "untilLast": "Dengan model-modelnya, hingga {{distance}}"
     }
   }
 }

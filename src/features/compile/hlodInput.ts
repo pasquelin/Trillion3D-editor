@@ -16,12 +16,13 @@ import {
   type Options,
   type PartitionGrid,
 } from './hlodModel'
+import { OFFERED_PRESETS } from './loadingDistances'
 import { compilerFields } from './options'
 
 /**
- * What a model's actions and a scene's take of HLOD layers, grids and one element's settings, and
- * the compiler's own rules for them, checked before anything is written. The element's settings
- * are written under the engine's names (`withObjectSettings`).
+ * What a model's actions take of its HLOD layers, and a model's and a scene's of grids and one
+ * element's settings, with the compiler's own rules for them, checked before anything is written.
+ * The element's settings are written under the engine's names (`withObjectSettings`).
  */
 
 export const LayersInput = z
@@ -60,13 +61,19 @@ export const ElementSettingsInput = {
     .nullable()
     .optional()
     .describe('false: loaded with the scene and always drawn; true: streamed by its cell'),
-  runtimeGrid: z.string().nullable().optional(),
+  runtimeGrid: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      `The grid it loads on, which sets how far: a grid's name, or a preset distance made into a grid if none holds it yet (${OFFERED_PRESETS.map(preset => `${preset.name} ${preset.range} m`).join(', ')}); null for the first grid`,
+    ),
   drawDistance: DRAW_DISTANCE,
   farField: z.boolean().nullable().optional(),
 }
 
 /** The builders the engine's schema allows a layer, read from it. */
-async function hlodBuilders(): Promise<string[]> {
+export async function hlodBuilders(): Promise<string[]> {
   const fields = await compilerFields()
   const builder = fields.hlod?.properties?.layers?.items?.properties?.builder
   return (builder?.enum ?? []).filter(value => typeof value === 'string')

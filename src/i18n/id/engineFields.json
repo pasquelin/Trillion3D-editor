@@ -2335,6 +2335,146 @@
       "hairEndingPoint": "Menambahkan pada setiap kurva helai rambut (Alembic atau USD) satu titik kontrol lagi, sepersepuluh segmen terakhirnya melampaui ujungnya, agar pita segitiga mempertahankan segmen terakhir itu. Nonaktif, tidak ada titik yang ditambahkan. Aktif secara bawaan.",
       "hairGroups": "Pengaturan grup helai rambut, diisi dalam JSON dan ditunjuk dengan nomornya. Dua opsi: stabilitas rasterisasi, yang mencegah grup bergerigi tetapi bisa membuatnya tampak lebih tebal, dan difusi cahaya, yang membuat rambut pendek menangkap cahaya dari permukaan di bawahnya, seperti kulit. Secara bawaan, setiap grup mengikuti pengaturan proyek."
     },
+    "compilerGrid": {
+      "name": "Nama jarak pemuatan ini, yang dipilih objek; huruf besar-kecil tidak berpengaruh, dan tidak boleh berisi titik dua maupun titik. Hanya yang pertama boleh tanpa nama: ia kemudian disebut MainPartition.",
+      "cellSize": "Sisi, dalam meter, dari sel terkecil tempat dunia dibagi untuk jarak ini; sebuah sel dimuat utuh begitu jangkauan menyentuhnya. Lebih kecil: pemuatan lebih halus, tetapi lebih banyak sel yang harus dilacak. Harus di atas 0.",
+      "loadingRange": "Seberapa jauh, dalam meter di sekitar tampilan, sel-sel jarak ini dimuat. Lebih besar: objek muncul dari lebih jauh, tetapi lebih banyak yang tetap di memori. Harus di atas 0.",
+      "priority": "Jika beberapa jarak perlu dimuat sekaligus, nilai terkecil didahulukan. Bilangan bulat, 0 secara default.",
+      "origin": "Titik, dalam meter, tempat kisi sel dimulai: x lalu z di tanah, atau x, y, dan z pada skema “Set hash” (tinggi hanya dihitung jika kisi tidak datar). Pindahkan untuk menggeser letak tepi sel.",
+      "blockOnSlowStreaming": "Aktif: setelah bingkai pertama ditampilkan, gambar berhenti selama sel yang diinginkan dekat tampilan belum ditampilkan, agar lubang tidak pernah terlihat. Hanya berfungsi selama pengaturan dunia “Blokir saat streaming lambat” aktif; kisi HLOD tidak pernah menunggu. Nonaktif secara default.",
+      "streamBounds": "Hanya pada skema “Set hash”: kotak mana yang harus disentuh jangkauan agar salah satu sel terkecil dimuat — kotak di sekitar objeknya, kotak sel itu sendiri, atau yang pertama dipotong oleh yang kedua (default). Sel yang lebih besar selalu dimuat berdasarkan kotak objeknya.",
+      "flat": "Hanya pada skema “Set hash”: jika aktif (bawaan), sel hanya memotong tanah dan ketinggian tidak dihitung. Jika nonaktif, sel juga memotong ketinggian, dan sebuah sel dimuat saat tampilan masuk ke dalam jangkauannya dalam tiga dimensi: untuk dunia yang sangat vertikal, sebuah menara, lantai-lantai.",
+      "hlodGrids": "Hanya pada skema “Set hash”: ukuran sel dan jangkauan, dalam meter, untuk setiap tingkat proksi jauh, dari tingkat 0 ke atas. Tingkat yang dibiarkan kosong mengambil nilai jarak ini, dikalikan 2, lalu 4, lalu 8… dari satu tingkat ke tingkat berikutnya.",
+      "hlodLayers": "Hanya pada skema “Set hash”: lapisan HLOD yang dimuat per sel pada jarak ini (semuanya secara bawaan). Proksi dari lapisan yang tidak ada dalam daftar tetap dibuat, tetapi selalu tetap dimuat.",
+      "hlodLayerGrids": "Hanya pada skema “Set hash”: memberi sebagian lapisan HLOD kisinya sendiri, dengan ukuran sel dan jangkauan dalam meter, alih-alih kisi tingkatnya. Setiap entri menamai setidaknya satu lapisan, sebuah lapisan muncul paling banyak dalam satu entri, dan ukuran yang dibiarkan kosong mengambil milik tingkatnya.",
+      "nestedLevels": "Hanya pada skema “Hash spasial”: jika aktif, setiap sel di sebuah tingkat pas di dalam sel tingkat di atasnya. Jika nonaktif, setiap tingkat kecuali yang teratas memiliki satu sel lagi per sisi, digeser, sehingga tepinya jatuh di antara tepi tingkat-tingkat di sekitarnya. Hanya pengaturan jarak pertama yang dihitung.",
+      "pullCoarser": "Hanya pada skema “Hash spasial”: jika aktif, sel yang diminta juga memuat sel-sel yang lebih besar dan tumpang tindih dengannya, dan sel-sel itu pun berikutnya, selama tingkat-tingkatnya tidak bersarang. Hanya pengaturan jarak pertama yang dihitung.",
+      "smallByCentre": "Hanya pada skema “Hash spasial”: jika aktif (bawaan), objek yang di tanah tidak lebih besar daripada salah satu sel terkecil masuk ke sel di bawah pusatnya. Jika nonaktif, objek masuk ke tingkat pertama tempat ia hanya menyentuh satu sel. Hanya pengaturan jarak pertama yang dihitung."
+    },
+    "compilerLayer": {
+      "name": "Nama unik lapisan, yang dengannya objek, lapisan lain, dan jarak pemuatan merujuk padanya.",
+      "builder": "Cara lapisan membuat proksi jauh dari objek-objeknya: objek yang sama tetapi lebih ringan, digabung menjadi satu objek, digabung dan disederhanakan, siluet yang dibangun ulang, atau kubus-kubus kecil. Setiap jenis memiliki pengaturannya sendiri dan menolak pengaturan jenis lain.",
+      "parent": "Lapisan yang membuat, lebih jauh lagi, proksi dari proksi-proksi ini; tidak ada untuk lapisan terakhir dalam rantai. Lapisan “Objek yang sama, lebih ringan” atau “Digabung menjadi satu objek” yang mempertahankan materialnya tidak dapat berada di atas lapisan yang proksinya memiliki materialnya sendiri.",
+      "accuracy": "Hanya untuk jenis Siluet yang dibangun ulang: ukuran, dalam meter, kubus-kubus kecil tempat bentuk objek dibaca sebelum ditutup menjadi sebuah cangkang. Lebih kecil: siluet lebih setia, tetapi lebih lama dihitung. Bawaan 1 m.",
+      "deviation": "Hanya untuk jenis Siluet yang dibangun ulang: seberapa jauh, dalam meter, cangkang yang disederhanakan boleh menyimpang dari bentuk yang dibaca. Lebih kecil: bentuk lebih setia, tetapi lebih banyak segitiga. Bawaan 0,1 m.",
+      "textureSize": "Sisi, dalam piksel, dari gambar tempat warna proksi dipanggang: pangkat dua dari 16 sampai 8192 (bawaan 1024). Dibaca oleh Siluet yang dibangun ulang, oleh Digabung menjadi satu objek saat ia menggabungkan materialnya, dan oleh Digabung dan disederhanakan saat ukuran tekstur tetap atau mengikuti peta normal.",
+      "approximation": "Hanya untuk jenis Siluet yang dibangun ulang: langkah-langkah pembuatannya, masing-masing pada nilai bawaannya jika dibiarkan. Pengali dihitung dalam kubus-kubus kecil lapisan.",
+      "approximationFields": {
+        "voxelClamp": "Jumlah kubus kecil terbanyak di sepanjang diagonal area, dari 64 sampai 1290 (bawaan 1024): ini membatasi ketelitian pada sel yang sangat besar, agar perhitungannya tetap wajar.",
+        "autoThicken": "Aktif (bawaan), bagian yang terlalu tipis untuk kubus, seperti daun atau pagar kawat, ditebalkan oleh sebuah cangkang agar tidak hilang dari siluet.",
+        "thicknessMultiplier": "Ketebalan yang dicapai bagian tipis setelah ditebalkan, dihitung dalam kubus kecil (bawaan 1,5).",
+        "ignoreTinyParts": "Aktif (bawaan), bagian tipis yang benar-benar kecil dibuang alih-alih ditebalkan: bagian itu tidak akan terlihat dari jauh.",
+        "tinyPartMultiplier": "Ukuran, dihitung dalam kubus kecil, di bawah mana bagian tipis dianggap kecil (bawaan 0,05).",
+        "windingThreshold": "Nilai, dari 0,01 sampai 0,99, mulai dari mana sebuah titik dihitung berada di dalam objek (0,5 secara bawaan). Lebih rendah: objek yang tidak tertutup rapat lebih baik terisi, dengan risiko menyumbat lekukan.",
+        "fillGaps": "Jika aktif (bawaan), celah kecil di antara objek ditutup, sehingga cangkang menjadi satu bagian yang utuh.",
+        "gapDistance": "Lebar, dalam meter, dari celah terlebar yang ditutup (0,1 m secara bawaan). Lebih besar: lorong sempit bisa ikut tersumbat.",
+        "occlusion": "Segitiga tersembunyi mana yang dibuang: yang tidak dapat dijangkau sinar dari luar (bawaan), atau tidak ada sama sekali. Membuangnya meringankan maket tanpa mengubah apa yang terlihat darinya.",
+        "occludeFromBelow": "Jika aktif (bawaan), lantai di bawah cangkang menyembunyikan apa pun yang hanya menghadap ke bawah, yang kemudian dibuang: bagian bawah bangunan tidak pernah terlihat.",
+        "simplification": "Yang menentukan berapa banyak segitiga yang disimpan: deviasi yang diizinkan untuk lapisan (bawaan), jumlah segitiga per meter persegi, atau jumlah segitiga tetap.",
+        "triangleCount": "Berapa banyak segitiga yang disimpan saat penyederhanaan menargetkan jumlah tetap, dari 16 hingga lebih dari dua miliar (2000 secara bawaan).",
+        "trianglesPerSquareMetre": "Berapa banyak segitiga yang disimpan per meter persegi permukaan saat penyederhanaan menargetkan kepadatan, minimal 0,01 (2 secara bawaan).",
+        "simplifyPrePass": "Jika aktif (bawaan), lintasan cepat lebih dulu meringankan cangkang yang sangat padat, sebelum penyederhanaan halus.",
+        "hardNormals": "Jika aktif (bawaan), dua sisi yang berputar lebih dari sudut tepi tajam masing-masing mempertahankan pencahayaannya sendiri, untuk sudut yang tegas; jika mati, semuanya dihaluskan.",
+        "hardNormalAngle": "Sudut, dalam derajat dari 0 sampai 90, di atas mana dua sisi yang bersebelahan membentuk tepi tajam (60° secara bawaan).",
+        "uvMethod": "Cara cangkang dibentangkan rata untuk menerima gambarnya: dalam potongan yang tumbuh lalu diratakan (bawaan), dalam tambalan yang digabung menjadi pulau, atau dalam potongan yang dipisahkan oleh analisis permukaan.",
+        "uvAtlasStretch": "Hanya untuk pembentangan dengan analisis permukaan: seberapa besar, dari 0 sampai 1, gambar boleh meregang pada satu potongan (0,1 secara bawaan). Lebih tinggi: potongan lebih sedikit, tetapi gambar lebih terdistorsi.",
+        "initialPatches": "Hanya untuk pembentangan dalam tambalan: jumlah tambalan di awal, sebelum digabung menjadi pulau (250 secara bawaan).",
+        "curvatureAlignment": "Hanya untuk pembentangan dalam tambalan: bobot yang diberikan pada perubahan arah permukaan saat tambalan terbentuk, dari 0,01 sampai 100 (1 secara bawaan). Lebih tinggi: tambalan lebih mengikuti sudut.",
+        "mergingThreshold": "Hanya untuk pembentangan dalam tambalan: distorsi luas yang boleh dicapai sebuah pulau saat tambalan digabung ke dalamnya, minimal 1 (1,5 secara bawaan). Lebih tinggi: pulau lebih sedikit, tetapi lebih terdistorsi.",
+        "maxAngleDeviation": "Hanya untuk pembentangan dalam tambalan: seberapa banyak derajat, dari 0 sampai 180, orientasi dua tambalan yang digabung boleh berbeda (45° secara bawaan).",
+        "captureResolution": "Sisi, dalam piksel, dari setiap sudut pandang tempat warna objek dibaca untuk pemanggangan, hingga 16384 (2048 secara bawaan); 0 mengambil ukuran tekstur.",
+        "captureFieldOfView": "Sudut pandang horizontal dari setiap pengambilan gambar, dalam derajat dari 5 sampai 160 (30° secara bawaan).",
+        "nearPlane": "Jarak, dalam meter, di bawah mana sebuah sudut pandang pengambilan tidak melihat apa pun, dari 0,00001 sampai 10 (0,01 m secara bawaan).",
+        "multiSampling": "Tekstur dipanggang sebesar kelipatan ini per sisi, lalu diperkecil, untuk tepi yang lebih lembut, hingga 8; 0 atau 1 tidak melakukan apa pun (0 secara bawaan). Lebih tinggi: pemanggangan lebih lambat.",
+        "captureAnisotropy": "Jumlah sampel terbanyak yang diambil untuk membaca tekstur yang dilihat miring saat pemanggangan, dari 1 sampai 16 (8 secara bawaan). Lebih tinggi: tekstur miring lebih tajam.",
+        "maps": "Gambar yang dipanggang selain warna. Kekasaran, metalik dan spekular berbagi satu gambar; nilai yang tidak dipanggang mengambil kekasaran 0,5 dan metalik 0. Secara bawaan, hanya peta normal.",
+        "mapsFields": {
+          "normal": "Memanggang gambar relief halus, yang menjaga detail kecil di bawah cahaya. Aktif secara bawaan.",
+          "roughness": "Memanggang gambar dari apa yang kusam atau mengkilap; jika tidak, seluruh maket memiliki kekasaran menengah 0,5. Mati secara bawaan.",
+          "metallic": "Memanggang gambar dari apa yang berupa logam; jika tidak, tidak ada yang logam. Mati secara bawaan.",
+          "specular": "Memanggang gambar kekuatan pantulan, dikemas bersama kekasaran dan metalik dalam satu gambar. Mati secara bawaan.",
+          "emissive": "Memanggang gambar dari apa yang bersinar dengan cahayanya sendiri: layar, lampu, neon. Mati secara bawaan."
+        },
+        "baseCapping": "Cara bagian bawah adegan ditutup sebelum volumenya dibaca: tidak sama sekali (bawaan), dengan tutup datar yang menghadap ke bawah, digambar mengelilingi titik-titik dekat titik terendah, atau dengan tutup itu dinaikkan menjadi pelat tebal. Berguna saat objek terbuka di bagian bawah, seperti fasad yang berdiri di tanah.",
+        "baseHeight": "Tinggi, dalam meter di atas titik terendah adegan, di bawah tinggi ini titik dipakai untuk menggambar tutup dasar. 0 (bawaan): dua kali ketelitian lapisan.",
+        "baseThickness": "Untuk dasar tertutup berbentuk pelat: tebalnya, dalam meter. 0 (bawaan): tebal bagian tipis yang ditebalkan, jika memang ditebalkan; jika tidak, 1,25 kali ketelitian lapisan.",
+        "groundClipping": "Cara bidang horizontal pada ketinggian tanah memotong cangkang: tidak sama sekali (bawaan), dengan membuang di antara sisi tersembunyi segitiga yang seluruhnya berada di bawahnya, dengan memotong dan membuang apa pun yang ada di bawahnya, atau dengan memotong lalu menambal setiap lubang secara rata. Agar Anda tidak membayar untuk apa pun yang berada di bawah terrain.",
+        "groundHeight": "Ketinggian bidang potong tanah, dalam meter, pada sumbu atas dunia (0 secara bawaan).",
+        "useRenderLODMeshes": "Jika aktif, setiap mesh dibaca sebagaimana kartu grafis menyimpannya, dengan titik-titiknya dipisah di tempat atributnya berbeda, alih-alih digabung berdasarkan posisi. Nonaktif secara bawaan."
+      },
+      "simplification": "Hanya untuk jenis Digabung dan disederhanakan: objek dibangun ulang dari volumenya, disederhanakan untuk jarak tempat prototipe pertama kali muncul, lalu warnanya dipindahkan ke sebuah gambar. Panjang dalam meter.",
+      "simplificationFields": {
+        "voxel": "Ukuran, dalam meter, kubus kecil tempat objek dibaca, minimal 0,001. Kosong: dihitung dari ukuran layar tempat prototipe pertama kali muncul.",
+        "gapWidth": "Lebar, dalam meter, celah terbesar yang ditutup di antara objek; 0 (bawaan) tidak menutup celah apa pun.",
+        "unresolvedColor": "Warna, sebagai tiga nilai dari 0 sampai 255 (merah, hijau, biru), dari titik gambar yang tidak menemukan objek asal. Hitam secara bawaan.",
+        "transferDistance": "Seberapa jauh, dalam meter, sinar mencari objek asal untuk mengambil warnanya. Kosong: enam kubus.",
+        "hardAngle": "Sudut, dalam derajat dari 0 sampai 180, di atas mana dua sisi memisahkan titiknya untuk tepi yang tajam. Aktif tanpa nilai: 130°; nonaktif (bawaan): semuanya dihaluskan.",
+        "normalMethod": "Cara pencahayaan sebuah titik mencampur sisi-sisi di sekitarnya: berdasarkan sudut tiap sisi di titik itu (bawaan), berdasarkan luasnya, atau semuanya sama rata.",
+        "gapSteps": "Jumlah langkah terbanyak, dari 0 sampai 64, untuk menutup celah sebelum beralih ke kisi yang lebih kasar (7 secara bawaan); 0 tidak menutup celah apa pun.",
+        "transferRays": "Objek mana yang dipertahankan sinar pelaporan, yang ditembakkan ke kedua arah: yang terdekat (bawaan), atau lebih dulu yang menghadap sinar.",
+        "separateFoldedWalls": "Jika aktif, sisi-sisi yang dilipat satu sama lain oleh penyederhanaan didorong sedikit menjauh, masing-masing sepertujuh kubus, agar tidak saling bercampur di layar. Nonaktif secara bawaan.",
+        "serialSimplify": "Jika aktif, penyederhanaan dijalankan atas seluruh mesh dalam satu lintasan, alih-alih mengerjakannya dulu per irisan. Nonaktif secara bawaan."
+      },
+      "lodSelection": "Hanya untuk jenis Digabung menjadi satu objek: level detail mana dari tiap objek yang digabung, yaitu yang akan ditampilkannya pada ukuran layar yang dipilih (bawaan), atau versinya yang paling ringan. Mesh gabungan tidak pernah disederhanakan lagi sesudahnya.",
+      "lodScreenSize": "Hanya untuk jenis Digabung menjadi satu objek: porsi layar, di atas 0 dan sampai 1, yang diisi sebuah objek saat level detailnya dipilih (0,25 secara bawaan, seperempat layar).",
+      "collapseEquivalentMaterials": "Hanya untuk jenis Digabung menjadi satu objek: dua material yang sama dengan dua nama menjadi satu, sehingga penggambaran lebih ringan. Aktif secara bawaan.",
+      "mergeMaterials": "Hanya untuk jenis Digabung menjadi satu objek: jika aktif, semua material dipanggang ke dalam satu gambar dan prototipe digambar sekaligus; jika nonaktif (bawaan), tiap bagian mempertahankan material objeknya.",
+      "bakeVertexColors": "Hanya untuk jenis Digabung menjadi satu objek yang mempertahankan materialnya: prototipe mempertahankan warna yang dicat pada titik-titik objek, putih di tempat yang tidak ada. Ditolak bersama penggabungan material, yang gambarnya sudah memuatnya. Nonaktif secara bawaan.",
+      "textureSizing": "Cara ukuran gambar yang dipanggang dipilih: tetap (ukuran tekstur, bawaan), menurut jumlah piksel per meter, menurut porsi layar yang diisi, menurut jarak tempat prototipe pertama kali muncul, peta normal penuh dan warna setengah, atau tiap peta dengan ukurannya sendiri. Untuk Siluet ulang, Digabung menjadi satu objek saat menggabungkan materialnya, dan Digabung dan disederhanakan.",
+      "mapSizes": "Sisi, dalam piksel, tiap gambar yang dipanggang saat tiap peta memiliki ukurannya sendiri: dari 16 sampai 8192, dibulatkan ke atas ke pangkat dua (1024 secara bawaan). Gambar yang dikemas bersama mengambil ukuran terbesar di antaranya.",
+      "mapSizesFields": {
+        "base": "Sisi, dalam piksel, dari citra warna, saat setiap peta memiliki ukurannya sendiri; pangkat dua dari 16 hingga 8192 (bawaan 1024).",
+        "normal": "Sisi, dalam piksel, dari peta normal, saat setiap peta memiliki ukurannya sendiri; pangkat dua dari 16 hingga 8192 (bawaan 1024).",
+        "tangent": "Khusus untuk Digabung menjadi satu objek: sisi, dalam piksel, dari citra arah pantulan cahaya yang memanjang, saat setiap peta memiliki ukurannya sendiri; pangkat dua dari 16 hingga 8192 (bawaan 1024).",
+        "roughness": "Sisi, dalam piksel, dari citra kekasaran, saat setiap peta memiliki ukurannya sendiri; pangkat dua dari 16 hingga 8192 (bawaan 1024).",
+        "metallic": "Sisi, dalam piksel, dari citra logam, saat setiap peta memiliki ukurannya sendiri; pangkat dua dari 16 hingga 8192 (bawaan 1024).",
+        "anisotropy": "Khusus untuk Digabung menjadi satu objek: sisi, dalam piksel, dari citra kekuatan pantulan cahaya yang memanjang, saat setiap peta memiliki ukurannya sendiri; pangkat dua dari 16 hingga 8192 (bawaan 1024).",
+        "specular": "Sisi, dalam piksel, dari citra kekuatan pantulan cahaya, saat setiap peta memiliki ukurannya sendiri; pangkat dua dari 16 hingga 8192 (bawaan 1024).",
+        "emissive": "Sisi, dalam piksel, dari citra bagian yang memancarkan cahayanya sendiri, saat setiap peta memiliki ukurannya sendiri; pangkat dua dari 16 hingga 8192 (bawaan 1024).",
+        "opacity": "Khusus untuk Digabung menjadi satu objek dan Digabung dan disederhanakan: sisi, dalam piksel, dari citra transparansi, saat setiap peta memiliki ukurannya sendiri; pangkat dua dari 16 hingga 8192 (bawaan 1024).",
+        "opacityMask": "Khusus untuk Digabung menjadi satu objek dan Digabung dan disederhanakan: sisi, dalam piksel, dari citra yang memotong bagian kosong, seperti vegetasi, saat setiap peta memiliki ukurannya sendiri; pangkat dua dari 16 hingga 8192 (bawaan 1024).",
+        "ambientOcclusion": "Khusus untuk Digabung menjadi satu objek: sisi, dalam piksel, dari citra sudut-sudut yang digelapkan, saat setiap peta memiliki ukurannya sendiri; pangkat dua dari 16 hingga 8192 (bawaan 1024)."
+      },
+      "texelsPerMetre": "Saat ukuran tekstur mengikuti kerapatan: berapa piksel citra yang menutupi satu meter maket, dari 0,1 hingga 1024 (bawaan 5); ukuran yang dipakai adalah pangkat dua terdekat.",
+      "atlasScreenSize": "Saat ukuran tekstur mengikuti ukuran di layar: bagian, dari 0,01 hingga 1, dari tampilan 1920 piksel yang seharusnya diisi maket (bawaan 0,5).",
+      "atlasGutter": "Piksel yang disisakan di sekeliling setiap sel citra gabungan untuk Digabung menjadi satu objek (bawaan 2), atau di antara dua potongan untuk Digabung dan disederhanakan (bawaan 4), hingga 64: piksel ini mencegah warna tetangga meluber saat dilihat dari jauh.",
+      "binByTextureSize": "Khusus untuk Digabung menjadi satu objek: setiap material mendapat sel persegi di dalam citra, berukuran sesuai tekstur terbesarnya, alih-alih kisi biasa. Tidak berpengaruh jika koordinat pencahayaan tidak digunakan ulang. Nonaktif secara bawaan.",
+      "bakeOnMesh": "Aktif (bawaan): material yang tampilannya bergantung pada mesh-nya — tekstur yang berulang, warna titik, atau set koordinat kedua — dipanggang pada mesh tersebut, bukan pada persegi polos.",
+      "reuseLightmapUVs": "Khusus untuk Digabung menjadi satu objek dan Digabung dan disederhanakan: aktif (bawaan), mesh yang sudah memiliki koordinat tekstur untuk pencahayaan yang dipanggang akan menggunakannya kembali, jika tidak koordinat baru dihitung. Nonaktif, Digabung menjadi satu objek membentangkan semua mesh-nya bersama-sama dalam satu citra, tanpa sel maupun celah.",
+      "groupIdenticalMeshes": "Khusus untuk Digabung dan disederhanakan: objek yang menempatkan mesh yang sama dipanggang sekali saja, berdasarkan yang pertama. Lebih cepat dan lebih tajam, tetapi material yang bergantung pada posisinya atau pada setiap salinan akan mengambil tampilan yang pertama. Nonaktif secara bawaan.",
+      "allowVertexColors": "Khusus untuk Digabung dan disederhanakan: mesh yang disederhanakan membawa warna yang dicat pada titik-titik objek asal. Citra yang dipanggang sudah memuatnya: material yang menggambarkannya akan menampilkannya dua kali. Nonaktif secara bawaan.",
+      "uvMethod": "Khusus untuk Digabung menjadi satu objek: cara koordinat dibuat untuk mesh yang dipanggang pada segitiga-segitiganya sendiri dan tidak memiliki koordinat untuk digunakan ulang — dalam potongan yang digabung menjadi pulau (bawaan), dalam potongan yang ditumbuhkan lalu diratakan, menurut tata letak lama dari koordinat pertamanya, atau dalam potongan yang dipotong oleh analisis permukaan.",
+      "allowDoubleSided": "Khusus untuk Digabung menjadi satu objek dan Digabung dan disederhanakan: material maket boleh menggambar kedua sisi bila salah satu materialnya melakukannya, seperti daun. Aktif secara bawaan.",
+      "maps": "Untuk Digabung menjadi satu objek dan Digabung dan disederhanakan: gambar yang dipanggang selain warna — relief, kekasaran, logam, spekular, emisi, opasitas atau masker opasitas, dan untuk Digabung menjadi satu objek juga oklusi dan sorotan yang direntangkan. Secara bawaan, hanya peta relief; nilai yang tidak dipanggang mengambil kekasaran 0,5 dan logam 0.",
+      "translucency": "Cara objek transparan, misalnya kaca, dipanggang: dengan apa yang terlihat melaluinya, sehingga jendela yang jauh tetap mempertahankan rona yang dimilikinya dari dekat (bawaan), atau hanya permukaannya. Untuk Siluet yang dihitung ulang, Digabung menjadi satu objek yang menggabungkan materialnya, dan Digabung dan disederhanakan.",
+      "emptyTexels": "Isi gambar yang dipanggang di tempat tidak ada potongan yang jatuh: nilai potongan terdekat (bawaan), agar tidak ada tepi yang menggelap dari jauh, atau hitam. Untuk Siluet yang dihitung ulang dan Digabung dan disederhanakan.",
+      "clusterDag": "Untuk Siluet yang dihitung ulang, Digabung menjadi satu objek dan Digabung dan disederhanakan: jika aktif, mesh setiap maket disimpan dalam tingkat yang semakin kasar, dipilih menurut jarak; jika nonaktif (bawaan), mesh digambar utuh pada jarak apa pun.",
+      "allowDistanceField": "Membangun untuk setiap maket sebuah medan jarak, yang digunakan oleh bayangan matahari dengan medan jarak. Aktif secara bawaan untuk Siluet yang dihitung ulang, nonaktif untuk Digabung menjadi satu objek dan Digabung dan disederhanakan; tipe lain menolaknya.",
+      "disallowClusterDag": "Untuk Objek yang sama, hanya yang lebih ringan: jika aktif, setiap objek digambar dalam versi paling ringannya, utuh, alih-alih melalui tingkat detailnya yang bertahap. Nonaktif secara bawaan.",
+      "meshBuild": "Cara mesh setiap maket dibangun, setiap pengaturan pada nilai bawaannya jika tidak diubah. Digabung menjadi satu objek dan Digabung dan disederhanakan membaca tujuh yang pertama; Dalam kubus kecil (voxel) hanya membaca enam pengaturan kubus.",
+      "meshBuildFields": {
+        "keptTriangles": "Porsi, dari 0 sampai 1, dari segitiga asli yang boleh dipertahankan oleh tingkat paling halus; di bawah 1, detail paling halus dibuang (1 secara bawaan).",
+        "trimmedError": "Kesalahan yang harus dicapai tingkat paling halus, dalam persen ukuran mesh; di atas 0, detail yang lebih halus dari itu dibuang (0 secara bawaan).",
+        "dropNearCollapsed": "Jika aktif, segitiga yang dua sudutnya hampir bertemu, dalam jarak 200 nanometer, dibuang sebelum pembangunan; jika nonaktif (bawaan), hanya jika kedua sudutnya berimpit.",
+        "alwaysResidentKib": "Berapa banyak mesh tetap di memori apa pun sudut pandangnya, dalam kibibyte: tingkat paling kasarnya, per halaman 32 KiB. 0 (bawaan) menyimpan satu halaman, yang paling minimum.",
+        "shapePreservation": "Apa yang dipertahankan mesh dari bentuknya saat disederhanakan: tidak ada tambahan (bawaan), atau luas yang hilang dari tepinya.",
+        "edgeLengthBound": "Membuat penyederhanaan yang menciptakan sisi panjang menjadi lebih mahal, untuk menghindari segitiga berbentuk jarum; 0 (bawaan) tidak membatasi apa pun. Dihitung relatif terhadap ukuran rata-rata segitiga.",
+        "holdTextureCoordinates": "Jika aktif, koordinat tekstur diambil dari titik yang dipertahankan alih-alih dihitung ulang, untuk nilai yang tidak boleh bercampur. Nonaktif secara bawaan.",
+        "voxelRays": "Hanya untuk tipe Dalam kubus kecil (voxel): jumlah sinar yang dipancarkan melalui setiap kubus untuk membaca permukaan, hingga 1024 (64 secara bawaan); 0 atau 1 hanya memancarkan satu. Lebih banyak: kubus lebih akurat, tetapi lebih lama dibangun.",
+        "voxelLevel": "Mulai dari tingkat detail mana semuanya dibuat dari kubus (0 secara bawaan: hanya di tempat kubus lebih halus daripada segitiga). Tidak berpengaruh untuk Dalam kubus kecil (voxel), yang semua tingkatnya sudah demikian.",
+        "voxelBackUp": "Hanya untuk tipe Dalam kubus kecil (voxel): berapa sisi kubus setiap sinar mulai ke belakang; permukaan yang terkena dalam jarak mundur itu tidak dihitung sebagai kena maupun meleset (0 secara bawaan). Diabaikan untuk sinar yang sejajar sumbu.",
+        "voxelSeparable": "Hanya untuk tipe Dalam kubus kecil (voxel): jika aktif, sinar sebuah kubus hanya mengikuti ketiga sumbunya; nonaktif (bawaan), sinar bergerak ke segala arah.",
+        "voxelNdf": "Hanya untuk tipe Dalam kubus kecil (voxel): jika aktif (bawaan), setiap kubus mencatat seberapa menyebar arah permukaan yang terkena, dan pencahayaannya menjadi lebih kusam saat arah itu berbeda; jika nonaktif, hanya menyimpan arah rata-ratanya.",
+        "voxelOpacity": "Hanya untuk tipe Dalam kubus kecil (voxel): jika aktif, setiap kubus yang terkena sinar dipertahankan, tanpa menyerahkan cakupannya ke tetangga; nonaktif (bawaan), cakupan kubus yang dibuang berpindah ke tetangganya."
+      },
+      "sizeFilter": "Untuk objek yang sama, hanya yang lebih ringan: menyisihkan objek kecil berdasarkan kotaknya — tanpa filter (bawaan), atau menurut setengah panjang terbesarnya, luasnya, atau volumenya. Objek yang disisihkan tidak memiliki proksi jauh.",
+      "minExtent": "Dengan filter panjang: setengah panjang terkecil, dalam meter, dari kotak objek yang dipertahankan (0 secara bawaan).",
+      "minArea": "Dengan filter luas: luas terkecil, dalam meter persegi, dari kotak objek yang dipertahankan (0 secara bawaan).",
+      "minVolume": "Dengan filter volume: volume terkecil, dalam meter kubik, dari kotak objek yang dipertahankan (0 secara bawaan).",
+      "spatiallyLoaded": "Aktif (bawaan), proksi lapisan ini dimuat per sel, dalam jangkauan pandang. Nonaktif, proksi selalu tetap dimuat, dan lapisan berikutnya tidak membuat apa pun di atasnya.",
+      "cellSize": "Hanya di bawah skema “Hash spasial”: sisi, dalam meter, dari sel kisi lapisan ini (256 secara bawaan). Di bawah “Set hash”, kisi berasal dari jarak pemuatan.",
+      "loadingRange": "Hanya di bawah skema “Hash spasial”: seberapa jauh, dalam meter, tampilan memuat sel lapisan ini (512 secara bawaan). Di bawah “Set hash”, jangkauan berasal dari jarak pemuatan."
+    },
     "labels": {
       "sky": {
         "atmosphere": {
@@ -4670,6 +4810,146 @@
         "lightmapBake": "Pra-bake lightmap",
         "hairEndingPoint": "Titik akhir helai rambut",
         "hairGroups": "Grup helai rambut"
+      },
+      "compilerGrid": {
+        "name": "Nama",
+        "cellSize": "Ukuran sel (m)",
+        "loadingRange": "Jangkauan (m)",
+        "priority": "Prioritas",
+        "origin": "Titik asal (m)",
+        "blockOnSlowStreaming": "Tunggu sel terdekat",
+        "streamBounds": "Batas pemuatan",
+        "flat": "Rata di tanah",
+        "hlodGrids": "Kisi level HLOD",
+        "hlodLayers": "Lapisan HLOD dimuat per sel",
+        "hlodLayerGrids": "Kisi khusus lapisan",
+        "nestedLevels": "Level tersarang",
+        "pullCoarser": "Muat juga sel yang lebih besar",
+        "smallByCentre": "Objek kecil berdasarkan pusatnya"
+      },
+      "compilerLayer": {
+        "name": "Nama",
+        "builder": "Jenis proksi",
+        "parent": "Lapisan berikutnya (lebih jauh)",
+        "accuracy": "Akurasi (m)",
+        "deviation": "Deviasi yang diizinkan (m)",
+        "textureSize": "Ukuran tekstur (piksel)",
+        "approximation": "Siluet dihitung ulang",
+        "approximationFields": {
+          "voxelClamp": "Batas voxel",
+          "autoThicken": "Tebalkan bagian tipis",
+          "thicknessMultiplier": "Ketebalan yang ditentukan (voxel)",
+          "ignoreTinyParts": "Abaikan bagian yang sangat kecil",
+          "tinyPartMultiplier": "Ukuran bagian yang sangat kecil (voxel)",
+          "windingThreshold": "Ambang bagian dalam",
+          "fillGaps": "Tutup celah",
+          "gapDistance": "Celah terlebar (m)",
+          "occlusion": "Sisi tersembunyi dibuang",
+          "occludeFromBelow": "Lantai menutupi bagian bawah",
+          "simplification": "Sederhanakan berdasarkan",
+          "triangleCount": "Jumlah segitiga",
+          "trianglesPerSquareMetre": "Segitiga per m²",
+          "simplifyPrePass": "Pass cepat dulu",
+          "hardNormals": "Tepi tajam",
+          "hardNormalAngle": "Sudut tepi tajam (°)",
+          "uvMethod": "Pembukaan UV",
+          "uvAtlasStretch": "Peregangan yang diizinkan",
+          "initialPatches": "Potongan awal",
+          "curvatureAlignment": "Bobot kelengkungan",
+          "mergingThreshold": "Distorsi penggabungan",
+          "maxAngleDeviation": "Deviasi sudut maks. (°)",
+          "captureResolution": "Resolusi pengambilan gambar (piksel)",
+          "captureFieldOfView": "Sudut pandang pengambilan gambar (°)",
+          "nearPlane": "Bidang dekat (m)",
+          "multiSampling": "Supersampling",
+          "captureAnisotropy": "Pemfilteran anisotropik",
+          "maps": "Peta yang dipanggang",
+          "mapsFields": {
+            "normal": "Peta normal",
+            "roughness": "Kekasaran",
+            "metallic": "Logam",
+            "specular": "Spekular",
+            "emissive": "Emisi"
+          },
+          "baseCapping": "Tutup dasar",
+          "baseHeight": "Tinggi dasar (m)",
+          "baseThickness": "Ketebalan pelat (m)",
+          "groundClipping": "Pemotongan tanah",
+          "groundHeight": "Tinggi tanah (m)",
+          "useRenderLODMeshes": "Baca mesh apa adanya"
+        },
+        "simplification": "Digabung dan disederhanakan",
+        "simplificationFields": {
+          "voxel": "Ukuran voxel (m)",
+          "gapWidth": "Celah terlebar (m)",
+          "unresolvedColor": "Warna tanpa sumber",
+          "transferDistance": "Jangkauan transfer (m)",
+          "hardAngle": "Sudut tepi tajam (°)",
+          "normalMethod": "Pembobotan normal",
+          "gapSteps": "Langkah penutupan celah",
+          "transferRays": "Pilihan sinar transfer",
+          "separateFoldedWalls": "Pisahkan dinding terlipat",
+          "serialSimplify": "Sederhanakan dalam satu pass"
+        },
+        "lodSelection": "LOD sumber",
+        "lodScreenSize": "Ukuran layar",
+        "collapseEquivalentMaterials": "Gabungkan material identik",
+        "mergeMaterials": "Gabungkan material",
+        "bakeVertexColors": "Pertahankan warna titik",
+        "textureSizing": "Ukuran tekstur berdasarkan",
+        "mapSizes": "Ukuran setiap peta",
+        "mapSizesFields": {
+          "base": "Warna dasar",
+          "normal": "Normal",
+          "tangent": "Tangen",
+          "roughness": "Kekasaran",
+          "metallic": "Logam",
+          "anisotropy": "Anisotropi",
+          "specular": "Spekular",
+          "emissive": "Emisi",
+          "opacity": "Opasitas",
+          "opacityMask": "Masker opasitas",
+          "ambientOcclusion": "Oklusi ambien"
+        },
+        "texelsPerMetre": "Texel per meter",
+        "atlasScreenSize": "Porsi layar",
+        "atlasGutter": "Jarak antar potongan (piksel)",
+        "binByTextureSize": "Sel berdasarkan tekstur",
+        "bakeOnMesh": "Bake pada mesh",
+        "reuseLightmapUVs": "Gunakan ulang UV lightmap",
+        "groupIdenticalMeshes": "Bake mesh identik sekali saja",
+        "allowVertexColors": "Warna vertex",
+        "uvMethod": "Pembukaan UV",
+        "allowDoubleSided": "Izinkan dua sisi",
+        "maps": "Peta yang dipanggang",
+        "translucency": "Objek transparan",
+        "emptyTexels": "Texel kosong",
+        "clusterDag": "Detail bertahap",
+        "allowDistanceField": "Medan jarak",
+        "disallowClusterDag": "Tanpa detail bertahap",
+        "meshBuild": "Pembuatan mesh",
+        "meshBuildFields": {
+          "keptTriangles": "Porsi segitiga yang dipertahankan",
+          "trimmedError": "Galat target (%)",
+          "dropNearCollapsed": "Hapus segitiga yang hampir runtuh",
+          "alwaysResidentKib": "Selalu di memori (KiB)",
+          "shapePreservation": "Pertahankan bentuk",
+          "edgeLengthBound": "Batas panjang tepi",
+          "holdTextureCoordinates": "Pertahankan koordinat tekstur",
+          "voxelRays": "Sinar per voksel",
+          "voxelLevel": "Level voksel",
+          "voxelBackUp": "Mundur sinar (voksel)",
+          "voxelSeparable": "Sinar sejajar sumbu",
+          "voxelNdf": "Sebaran normal voksel",
+          "voxelOpacity": "Pertahankan cakupan"
+        },
+        "sizeFilter": "Filter ukuran",
+        "minExtent": "Setengah panjang minimum (m)",
+        "minArea": "Luas minimum (m²)",
+        "minVolume": "Volume minimum (m³)",
+        "spatiallyLoaded": "Dimuat per area",
+        "cellSize": "Ukuran sel (m)",
+        "loadingRange": "Jangkauan (m)"
       }
     },
     "values": {
@@ -5031,11 +5311,95 @@
           "hashSet": "Set hash",
           "spatialHash": "Hash spasial"
         },
-        "meshBuild": {
+        "meshBuildFields": {
           "displacementEdgeSplit": {
             "seams": "Pada sambungan",
             "always-duplicate": "Selalu duplikat"
           }
+        }
+      },
+      "compilerGrid": {
+        "streamBounds": {
+          "cell": "Sel",
+          "clipped": "Konten di dalam sel",
+          "content": "Isi"
+        }
+      },
+      "compilerLayer": {
+        "approximationFields": {
+          "baseCapping": {
+            "convexPolygon": "Alas datar",
+            "convexSolid": "Alas padat"
+          },
+          "groundClipping": {
+            "cut": "Potong di tanah",
+            "cutAndFill": "Potong dan isi",
+            "discard": "Buang di bawah tanah"
+          },
+          "occlusion": {
+            "visibility": "Hanya sisi yang terlihat"
+          },
+          "simplification": {
+            "fixedTriangleCount": "Jumlah segitiga tetap",
+            "geometricTolerance": "Deviasi yang diizinkan",
+            "trianglesPerArea": "Segitiga per m²"
+          },
+          "uvMethod": {
+            "charts": "Chart",
+            "patches": "Patch",
+            "uvAtlas": "Atlas spektral"
+          }
+        },
+        "builder": {
+          "approximate": "Siluet dihitung ulang",
+          "instanced": "Objek yang sama, lebih ringan",
+          "merge": "Digabung menjadi satu objek",
+          "simplify": "Digabung dan disederhanakan",
+          "voxel": "Dalam kubus kecil (voxel)"
+        },
+        "emptyTexels": {
+          "black": "Hitam",
+          "nearestChart": "Chart terdekat"
+        },
+        "lodSelection": {
+          "calculate": "Berdasarkan ukuran di layar"
+        },
+        "meshBuildFields": {
+          "shapePreservation": {
+            "area": "Pertahankan luas"
+          }
+        },
+        "simplificationFields": {
+          "normalMethod": {
+            "angleWeighted": "Berbobot sudut",
+            "areaWeighted": "Berbobot luas",
+            "equalWeighted": "Sama"
+          },
+          "transferRays": {
+            "facing": "Menghadap permukaan",
+            "nearest": "Terdekat"
+          }
+        },
+        "sizeFilter": {
+          "area": "Luas",
+          "extent": "Setengah panjang terbesar"
+        },
+        "textureSizing": {
+          "biased": "Normal dalam ukuran penuh",
+          "drawDistance": "Berdasarkan jarak kemunculan",
+          "fixed": "Ukuran tetap",
+          "screenSize": "Berdasarkan ukuran di layar",
+          "texelDensity": "Berdasarkan kepadatan texel"
+        },
+        "translucency": {
+          "seenThrough": "Terlihat tembus",
+          "surfaceOnly": "Hanya permukaan"
+        },
+        "uvMethod": {
+          "legacy": "Tata letak lama",
+          "patchBuilder": "Patch",
+          "uvAtlas": "Atlas spektral",
+          "xAtlas": "Chart (xAtlas)"
         }
       }
     },

@@ -458,11 +458,48 @@
       "apertureHint": "The lens’ opening as an f-number, 1 to 32: the larger, the more of the scene stays sharp."
     },
     "partition": {
-      "title": "HLOD and streaming",
-      "pending": "The engine cannot build the HLOD of a whole scene yet: these settings are kept with the scene, and have no effect yet.",
-      "open": "HLOD layers and grids…",
-      "openHint": "Opens this scene’s HLOD layers and streaming grids, among which each actor takes its place in its Details.",
-      "build": "Build HLOD"
+      "title": "HLOD",
+      "defaultLayer": "HLOD layer",
+      "defaultLayerHint": "The layer that makes the far model of every object that picks no other. “The engine's default chain”: its 4 layers, hlod0 to hlod3, the simple mode's. Drop an HLOD layer file here, or “+” to make some.",
+      "noLayer": "The engine's default chain",
+      "sceneLayer": "The scene's ({{name}})",
+      "layerHint": "The HLOD layer that makes this object's model when it is far. “The scene's”: the scene's default layer, else the engine's default chain. Drop an HLOD layer file here, or “+” to make some.",
+      "refused": {
+        "animated": "An animated model stays an object of its own: it does not enter loading by zones nor the HLOD yet. The engine is working on it.",
+        "scripted": "An object carrying a script or a component that moves it stays an object of its own: it does not enter loading by zones nor the HLOD yet. The engine is working on it.",
+        "moving": "An object moved by physics stays an object of its own: it does not enter loading by zones nor the HLOD yet. The engine is working on it.",
+        "graphMaterial": "Its material is a graph, which the engine cannot bake into pictures for the far model yet: the object stays apart meanwhile. The engine is working on it."
+      }
+    },
+    "hlod": {
+      "stages": {
+        "object": "Object in 3D (m)",
+        "grouped": "Grouped (m)",
+        "near": "HLOD near (m)",
+        "medium": "HLOD medium (m)",
+        "far": "HLOD far (m)",
+        "level": "Level {{level}} (m)"
+      },
+      "stageHints": {
+        "object": "How far the object is drawn itself, in metres. Its detail drops on its own with distance (the “Level of detail” view shows it). Past it, its models take over.",
+        "grouped": "How far the same objects, grouped to cost less, are drawn: no difference to the eye. By default, {{factor}} times the distance of the object in 3D.",
+        "near": "How far the first model is drawn: the objects of a cell merged into one. By default, {{factor}} times the distance of the object in 3D.",
+        "medium": "How far a simpler model, over larger cells, is drawn. By default, {{factor}} times the distance of the object in 3D.",
+        "far": "How far the simplest model is drawn; past it, nothing, unless “At any distance” is on. By default, {{factor}} times the distance of the object in 3D.",
+        "level": "How far the layer “{{name}}” of the chain set in expert mode is drawn. By default, {{factor}} times the distance of the object in 3D."
+      },
+      "forever": "At any distance",
+      "foreverHint": "On, the last model stays drawn at any distance: an object set to “Always” never goes, out to the horizon.",
+      "preview": "Preview",
+      "previewWaits": "Will show the object as it is at this stage. The engine does not make a scene's models yet: the preview comes with them.",
+      "visible": "Visible up to",
+      "visibleHint": "How far this object is seen. A distance: past it, it goes, with no model (a bin at 256 m). Otherwise it passes through the scene's models, up to the last, or always when the scene has “At any distance” on (a building).",
+      "always": "Always",
+      "expert": "Expert mode",
+      "expertHint": "Off: an object's stages, from near to far, one distance per stage. On: every setting of the engine — the simple stages are the object's loading distance, then a chain of HLOD layers, each with its range. Holds for every HLOD section.",
+      "foreverFrom": "from {{distance}} to any distance",
+      "hashSetOnly": "These stages hold only for the engine's default scheme: this scene picks another one, set it in expert mode.",
+      "untilLast": "With its models, up to {{distance}}"
     }
   }
 }

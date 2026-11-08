@@ -458,11 +458,48 @@
       "apertureHint": "L’apertura dell’obiettivo in numero f, da 1 a 32: più è grande, più la scena resta nitida."
     },
     "partition": {
-      "title": "HLOD e caricamento per zone",
-      "pending": "Il motore non sa ancora costruire l’HLOD di un’intera scena: queste impostazioni sono conservate con la scena e non hanno ancora effetto.",
-      "open": "Livelli HLOD e griglie…",
-      "openHint": "Apre i livelli HLOD e le griglie di caricamento di questa scena, tra i quali ogni attore prende il suo posto nei propri Dettagli.",
-      "build": "Costruisci gli HLOD"
+      "title": "HLOD",
+      "defaultLayer": "Strato HLOD",
+      "defaultLayerHint": "Lo strato che crea il modello lontano di ogni oggetto che non ne sceglie un altro. «Catena predefinita del motore»: i suoi 4 strati, da hlod0 a hlod3, quelli della modalità semplice. Trascina qui un file di strato HLOD, oppure «+» per crearne uno.",
+      "noLayer": "Catena predefinita del motore",
+      "sceneLayer": "Quello della scena ({{name}})",
+      "layerHint": "Lo strato HLOD che crea il modello di questo oggetto quando è lontano. «Quello della scena»: lo strato predefinito della scena, altrimenti la catena predefinita del motore. Trascina qui un file di strato HLOD, oppure «+» per crearne uno.",
+      "refused": {
+        "animated": "Un modello animato resta un oggetto a sé: non entra ancora nel caricamento per zone né nell’HLOD. Il motore ci sta lavorando.",
+        "scripted": "Un oggetto che porta uno script o un componente che lo muove resta un oggetto a sé: non entra ancora nel caricamento per zone né nell’HLOD. Il motore ci sta lavorando.",
+        "moving": "Un oggetto che la fisica muove resta un oggetto a sé: non entra ancora nel caricamento per zone né nell’HLOD. Il motore ci sta lavorando.",
+        "graphMaterial": "Il suo materiale è un grafo, che il motore non sa ancora precalcolare in immagini per il modello lontano: nel frattempo l’oggetto resta a parte. Il motore ci sta lavorando."
+      }
+    },
+    "hlod": {
+      "stages": {
+        "object": "Oggetto 3D (m)",
+        "grouped": "Raggruppati (m)",
+        "near": "HLOD vicino (m)",
+        "medium": "HLOD medio (m)",
+        "far": "HLOD lontano (m)",
+        "level": "Livello {{level}} (m)"
+      },
+      "stageHints": {
+        "object": "Fino a dove l’oggetto viene disegnato da solo, in metri. Il suo dettaglio cala da solo con la distanza (la vista «Livello di dettaglio» lo mostra). Oltre, subentrano i suoi modelli.",
+        "grouped": "Fino a dove vengono disegnati gli stessi oggetti, raggruppati per costare meno: a occhio, nessuna differenza. Di default, {{factor}} volte la distanza dell’oggetto in 3D.",
+        "near": "Fino a dove viene disegnato il primo modello: gli oggetti di una cella fusi in uno solo. Di default, {{factor}} volte la distanza dell’oggetto in 3D.",
+        "medium": "Fino a dove viene disegnato un modello più semplice, su celle più grandi. Di default, {{factor}} volte la distanza dell’oggetto in 3D.",
+        "far": "Fino a dove viene disegnato il modello più semplice; oltre, nulla, a meno che «A qualsiasi distanza» non sia attivo. Di default, {{factor}} volte la distanza dell’oggetto in 3D.",
+        "level": "Fino a dove viene disegnato il livello «{{name}}» della catena impostata in modalità esperto. Di default, {{factor}} volte la distanza dell’oggetto in 3D."
+      },
+      "forever": "A qualsiasi distanza",
+      "foreverHint": "Se attivo, l’ultimo modello resta disegnato a ogni distanza: un oggetto impostato su «Sempre» non scompare mai, fino all’orizzonte.",
+      "preview": "Anteprima",
+      "previewWaits": "Mostrerà l’oggetto così com’è in questa fase. Il motore non crea ancora i modelli di una scena: l’anteprima arriverà con essi.",
+      "visible": "Visibile fino a",
+      "visibleHint": "Fino a dove si vede questo oggetto. Una distanza: oltre, scompare, senza modello (un cestino a 256 m). Altrimenti passa per i modelli della scena, fino all’ultimo, oppure sempre se la scena ha «A qualsiasi distanza» attivo (un edificio).",
+      "always": "Sempre",
+      "expert": "Modalità esperto",
+      "expertHint": "Disattivata: le fasi di un oggetto, da vicino a lontano, con una distanza per fase. Attivata: tutte le impostazioni del motore — le fasi della modalità semplice sono la distanza di caricamento dell’oggetto, poi una catena di strati HLOD, ciascuno con la propria portata. Vale per tutte le sezioni HLOD.",
+      "foreverFrom": "da {{distance}} all’infinito",
+      "hashSetOnly": "Queste fasi valgono solo per la suddivisione predefinita del motore: questa scena ne sceglie un’altra, impostala in modalità esperto.",
+      "untilLast": "Con i suoi modelli, fino a {{distance}}"
     }
   }
 }

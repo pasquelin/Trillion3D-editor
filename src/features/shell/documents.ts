@@ -34,6 +34,7 @@ import { basename } from '@/vfs/types'
  *   `particleSystem:<path>`.
  * - `dataTable`: a data table (`.table.json`) in its editor, id `dataTable:<path>`.
  * - `skybox`: a sky (`.gltf` in the skyboxes role's folder) in ADS's sky space, id `skybox:<path>`.
+ * - `hlodLayer`: an HLOD layer (`.hlod.json`) edited as a form, id `hlodLayer:<path>`.
  * - `audio`: a sound file (`.wav`, `.mp3`, `.ogg`…) in ADS's take editor, id `audio:<path>`.
  * - `character`: a compiled model in ADS's character tab, its motions looked at and retargeted
  *   onto it, id `character:<manifest path>`.
@@ -51,6 +52,7 @@ export type DocumentKind =
   | 'particleSystem'
   | 'dataTable'
   | 'skybox'
+  | 'hlodLayer'
   | 'audio'
   | 'character'
   | 'model'
@@ -69,6 +71,7 @@ export const DOCUMENT_KINDS: readonly DocumentKind[] = [
   'particleSystem',
   'dataTable',
   'skybox',
+  'hlodLayer',
   'audio',
   'character',
   'model',

@@ -730,11 +730,37 @@ ses distances d’affichage. Tout s’enregistre dans `Models/<Nom>/.compile.jso
 modèle ; le fichier source n’est jamais modifié. **Recompiler** reconstruit le modèle avec ces
 réglages, comme le « Build HLODs ».
 
-Une scène a les mêmes réglages. **Détails** de la scène › **HLOD et chargement par zones** ouvre ses
-couches HLOD et ses grilles de chargement ; un maillage ou un modèle posé y prend sa place dans la
-section du même nom de ses Détails, seul ou à plusieurs sélectionnés. Ces réglages sont gardés avec
-la scène et suivent les copies de l’acteur, mais n’ont encore aucun effet à l’écran : le moteur ne
-sait pas construire le HLOD d’une scène entière, et **Construire les HLOD** reste grisé.
+### HLOD d’une scène
+
+Un grand monde ne tient pas tout entier dans l’ordinateur. Il dessine l’objet lui-même de près (son
+détail baisse tout seul avec la distance : vue « Niveau de détail »), puis, plus loin, des maquettes
+de plus en plus simples : c’est le **HLOD**. La section **HLOD** des Détails a deux lectures, et la
+case **Mode expert** passe de l’une à l’autre pour toutes les sections HLOD.
+
+**Simple** (par défaut) :
+
+- Détails de la scène (rien de sélectionné) : une ligne par étape, chacune avec sa distance en
+  mètres et son **Aperçu** — **Objet en 3D**, **Regroupés** (les mêmes objets, regroupés),
+  **HLOD près**, **HLOD moyen**, **HLOD loin**. Les valeurs sont celles du moteur : chaque niveau
+  va par défaut 2, 4, 8 puis 16 fois la distance de l’objet en 3D (256 m, 512 m, 1 km, 2 km, 4 km).
+  **À l’infini** garde la dernière maquette dessinée à toute distance. Sans chaîne à elle, la scène
+  prend la chaîne par défaut du moteur (`hlod0` à `hlod3`).
+- Détails d’un objet : **Visible jusqu’à** — une distance (une poubelle à 256 m : au-delà, elle
+  disparaît, sans maquette) ou **Toujours** / **Avec ses maquettes, jusqu’à 4 km** selon
+  « À l’infini » (un bâtiment).
+
+**Expert** : la couche HLOD par défaut de la scène (un fichier `.hlod.json` du dossier `HLOD`, ou la
+chaîne par défaut du moteur), les **distances de chargement** — une section repliée par distance,
+de la plus proche à la plus lointaine, sa portée et son nombre d’objets à droite, ses réglages du
+moteur dedans, **+** pour en ajouter une —, et pour un objet tous ses réglages : distance de
+chargement, couche, « Dans le HLOD », « Garder tel quel », distances d’affichage, champ lointain.
+Le **+** d’un champ de couche crée la chaîne par défaut du moteur ou une recette seule (Allégé,
+Fusionné, Simplifié, Silhouette), ouverte dans son onglet. Les explications sont dans les
+infobulles.
+
+L’**Aperçu** reste grisé tant que le moteur ne construit pas encore le HLOD d’une scène entière.
+Un modèle animé, un objet scripté, poussé par la physique ou qui porte un matériau en graphe reste
+à part pour l’instant : ses réglages sont grisés, et leur bulle dit pourquoi.
 
 ## Générer avec une IA
 

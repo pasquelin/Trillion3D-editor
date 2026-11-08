@@ -15,7 +15,8 @@ import { useProjectStore } from '@/stores/project'
 import { basename, joinPath } from '@/vfs/types'
 import { inspectModel } from './compileStore'
 import { BLOCKED } from './compileUi'
-import { NO_OPTIONS } from './hlodModel'
+import { gridName, gridsOf, NO_OPTIONS, sameGrid, type Options } from './hlodModel'
+import { ruleGrids } from './loadingDistances'
 import { compileBlock } from './compileAvailability'
 import { HlodLayers, type HlodEdits } from './HlodLayers'
 import { ModelObjects } from './ModelObjects'
@@ -34,6 +35,16 @@ const SIZE: WindowSize = { width: 960, height: 760, minWidth: 560, minHeight: 36
 export type ModelSettingsWindowProps = {
   /** The model's folder. */
   model: string
+}
+
+/**
+ * How many of a model's objects load on its grid at `at`, by their own rules; the first grid's
+ * are every object naming none, which only the source's tree could count.
+ */
+function gridCount(options: Options, at: number): number | null {
+  if (at === 0) return null
+  const name = gridName(gridsOf(options)[at] ?? {}, at)
+  return ruleGrids(options).filter(grid => sameGrid(grid, name)).length
 }
 
 /**
@@ -107,7 +118,12 @@ export function ModelSettingsWindow({ model }: ModelSettingsWindowProps) {
         {effective && loaded ? (
           <>
             <HlodLayers effective={effective} edits={layerEdits} />
-            <PartitionGrids effective={effective} edits={gridEdits} />
+            <PartitionGrids
+              effective={effective}
+              edits={gridEdits}
+              surface="window"
+              countOf={at => gridCount(effective, at)}
+            />
             <ModelObjects model={model} source={ref?.source ?? null} effective={effective} />
           </>
         ) : (

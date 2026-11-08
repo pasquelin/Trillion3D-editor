@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useLevelStore } from '@/stores/level'
 import { ModelObjectDetails } from './ModelObjectDetails'
 import type { Options } from './hlodModel'
+import { ALWAYS } from './loadingDistances'
 import type { ModelObject } from './sourceObjects'
 import { CompileWindowStart } from './CompileWindowStart'
 
@@ -46,18 +47,30 @@ describe('the Compilation window', () => {
 describe('an object of a model', () => {
   const node = { mesh: true, name: 'Arbre', namesakes: 1, index: 0 } as ModelObject // what this view reads
 
-  it('its own flag waits on the model streaming: `grid.streams` is read first', () => {
+  it('its loading waits on the model streaming: `grid.streams` is read first', () => {
     render(<ModelObjectDetails model="m" node={node} effective={{ partitionGrid: false }} />)
-    const own = document.querySelector('[data-sc$="compile.object.spatiallyLoaded"]')
-    if (!own) throw new Error('No such field')
-    greyedWith(own, 'Rétablissez d’abord le chargement par zones.')
+    const loading = document.querySelector('[data-sc$="compile.object.loading"]')
+    if (!loading) throw new Error('No such field')
+    greyedWith(loading, 'Rétablissez d’abord le chargement par zones.')
   })
 
-  it('its grid waits on « Chargé par zones »: the compiler stops before reading it', () => {
+  it('reads an object kept out of every grid as « Toujours chargé »', () => {
     const effective: Options = {
       objectSettings: { objects: [{ match: 'Arbre', spatiallyLoaded: false }] },
     }
     render(<ModelObjectDetails model="m" node={node} effective={effective} />)
-    greyedWith(screen.getByRole('combobox'), 'Activez d’abord « Chargé par zones ».')
+    const [loading] = screen.getAllByRole('combobox')
+    expect(loading).toHaveValue(ALWAYS)
+  })
+
+  it('« Garder tel quel » waits on « Dans le HLOD »', () => {
+    const effective: Options = {
+      hlod: { levels: 2 },
+      objectSettings: { objects: [{ match: 'Arbre', hlodInclude: false }] },
+    }
+    render(<ModelObjectDetails model="m" node={node} effective={effective} />)
+    const keep = document.querySelector('[data-sc$="compile.object.keepAsInstance"]')
+    if (!keep) throw new Error('No such field')
+    greyedWith(keep, 'Activez d’abord « Dans le HLOD ».')
   })
 })

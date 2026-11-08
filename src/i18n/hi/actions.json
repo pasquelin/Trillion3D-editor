@@ -38,12 +38,10 @@
       "attach": "ऐक्टर अटैच करें",
       "lockMovement": "मूवमेंट लॉक करें",
       "getPartition": "सीन का HLOD और ग्रिड पढ़ें",
-      "setHlodLayers": "सीन की HLOD लेयर सेट करें",
-      "renameHlodLayer": "सीन की एक HLOD लेयर का नाम बदलें",
       "setPartitionGrids": "सीन की स्ट्रीमिंग ग्रिड सेट करें",
       "renamePartitionGrid": "सीन की एक ग्रिड का नाम बदलें",
       "setActorPartition": "किसी ऐक्टर का HLOD और स्ट्रीमिंग सेट करें",
-      "showPartition": "सीन का HLOD और ग्रिड खोलें"
+      "setDefaultHlodLayer": "सीन की HLOD लेयर चुनें"
     },
     "project": {
       "list": "प्रोजेक्ट की सूची दें",
@@ -623,6 +621,17 @@
     "cloud": {
       "browseAccountLibrary": "रिमोट लाइब्रेरी ब्राउज़ करें",
       "pull": "रिमोट ऐसेट लाएं"
+    },
+    "hlodLayer": {
+      "list": "HLOD लेयर सूचीबद्ध करें",
+      "get": "एक HLOD लेयर पढ़ें",
+      "create": "नई HLOD लेयर",
+      "set": "HLOD लेयर बदलें",
+      "update": "HLOD लेयर संशोधित करें",
+      "save": "HLOD लेयर सहेजें",
+      "undo": "HLOD लेयर में पूर्ववत करें",
+      "redo": "HLOD लेयर में फिर से करें",
+      "createChain": "पूरी HLOD चेन बनाएं"
     }
   }
 }

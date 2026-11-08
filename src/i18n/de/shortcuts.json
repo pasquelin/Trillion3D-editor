@@ -697,6 +697,10 @@
     "canvasResetColors": {
       "title": "Standardfarben",
       "help": "Stellt Schwarz in den Vordergrund und Weiß in den Hintergrund."
+    },
+    "hlodLayerNew": {
+      "title": "Neuer HLOD-Layer",
+      "help": "Öffnet das Fenster Neues Dokument für die HLOD-Ebene: ihr Name, ihr Ausgangspunkt und ihr Ordner"
     }
   },
   "keys": {

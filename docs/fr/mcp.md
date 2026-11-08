@@ -171,7 +171,15 @@ par `package.json` (`trillion3d.repository`, construit là-bas avec `pnpm run bu
   son nœud ou par son rang `index` s’il n’a pas de nom à lui seul : couche HLOD, inclusion,
   tel quel, chargement par zones, grille, distances, champ lointain), `compile.rebuild` (le
   « Build HLODs » pour ce modèle) et `compile.showModelSettings`. Un modèle se désigne
-  par son dossier, un fichier dedans ou sa source.
+  par son dossier, un fichier dedans ou sa source. `runtimeGrid` prend aussi un palier
+  (`VeryNear`, `Near`, `Medium`, `Far`, `VeryFar`, `Horizon`, `Distant`), qui devient une grille.
+- Chargement et HLOD d’une scène : les couches HLOD sont des fichiers `.hlod.json`
+  (`hlodLayer.list`, `hlodLayer.get`, `hlodLayer.create`, `hlodLayer.set`, `hlodLayer.update`,
+  `hlodLayer.save`, `hlodLayer.undo`, `hlodLayer.redo`) ; `level.getPartition`,
+  `level.setDefaultHlodLayer` (la couche par défaut de la scène), `level.setPartitionGrids` et
+  `level.renamePartitionGrid` (ses distances de chargement), `level.setActorPartition` (la distance
+  d’un acteur, un palier compris, toujours chargé, sa couche par son chemin, ses distances
+  d’affichage).
 - Les longs travaux de l’éditeur lui-même (un export de ciel) : `skybox.export` répond en 50 s au
   plus, sinon avec `{ taskId }` ; `task.wait {taskId, seconds}` attend au plus 50 s et répond où
   en est le travail, `tasks.list` liste ceux en cours et `task.cancelLocalTask {taskId}` en arrête

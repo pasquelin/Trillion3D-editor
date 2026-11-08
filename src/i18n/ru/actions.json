@@ -38,12 +38,10 @@
       "attach": "Прикрепить акторов",
       "lockMovement": "Заблокировать перемещение",
       "getPartition": "Прочитать HLOD и сетки сцены",
-      "setHlodLayers": "Задать слои HLOD сцены",
-      "renameHlodLayer": "Переименовать слой HLOD сцены",
       "setPartitionGrids": "Задать сетки загрузки сцены",
       "renamePartitionGrid": "Переименовать сетку сцены",
       "setActorPartition": "Задать HLOD и загрузку актора",
-      "showPartition": "Открыть HLOD и сетки сцены"
+      "setDefaultHlodLayer": "Выбрать слой HLOD сцены"
     },
     "project": {
       "list": "Перечислить проекты",
@@ -623,6 +621,17 @@
     "cloud": {
       "browseAccountLibrary": "Просмотреть удалённую библиотеку",
       "pull": "Загрузить удалённые ресурсы"
+    },
+    "hlodLayer": {
+      "list": "Перечислить слои HLOD",
+      "get": "Прочитать слой HLOD",
+      "create": "Новый слой HLOD",
+      "set": "Заменить слой HLOD",
+      "update": "Изменить слой HLOD",
+      "save": "Сохранить слой HLOD",
+      "undo": "Отменить в слое HLOD",
+      "redo": "Повторить в слое HLOD",
+      "createChain": "Создать полную цепочку HLOD"
     }
   }
 }

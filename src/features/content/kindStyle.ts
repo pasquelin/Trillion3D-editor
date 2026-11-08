@@ -7,6 +7,7 @@ import {
   mdiFileOutline,
   mdiGamepadVariantOutline,
   mdiImageOutline,
+  mdiLayersTripleOutline,
   mdiMovieOpenOutline,
   mdiPanoramaVariantOutline,
   mdiRun,
@@ -54,6 +55,8 @@ export const KIND_ICON: Record<AssetKind, string> = {
   dataTable: mdiTableLarge,
   // ADS's skyboxes role.
   skybox: mdiPanoramaVariantOutline,
+  // Stacked layers: each layer builds the one above it, farther.
+  hlodLayer: mdiLayersTripleOutline,
   other: mdiFileOutline,
 }
 
@@ -80,6 +83,8 @@ export const KIND_INK: Record<AssetKind, string> = {
   particleSystem: 'text-domain-effects',
   dataTable: 'text-domain-data',
   skybox: 'text-domain-skyboxes',
+  // The models' hue: a layer is the stand-in of the models it gathers.
+  hlodLayer: 'text-domain-model',
   other: 'text-muted',
 }
 
