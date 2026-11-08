@@ -146,7 +146,9 @@
       "motorPositionTurn": "Position (°)",
       "motorPositionLength": "Position (m)",
       "motorForceTurn": "Kraft (N·m)",
-      "motorForceLength": "Kraft (N)"
+      "motorForceLength": "Kraft (N)",
+      "alphaMode": "Transparenz",
+      "alphaCutoff": "Ausschnittschwelle"
     },
     "fieldHints": {
       "name": "Der Name des Akteurs im Outliner; ein Skript findet ihn mit game.find",
@@ -253,7 +255,9 @@
       "motorPositionTurn": "Der Winkel, den der Motor zu erreichen versucht, in Grad",
       "motorPositionLength": "Die Position, die der Motor zu erreichen versucht, in Metern entlang der Achse",
       "motorForceTurn": "Das größte Drehmoment, das der Motor gibt, in N·m: zu niedrig, und er bleibt unter der Last stehen. 0 ohne Grenze",
-      "motorForceLength": "Die größte Kraft, die der Motor gibt, in Newton: zu niedrig, und er bleibt unter der Last stehen. 0 ohne Grenze"
+      "motorForceLength": "Die größte Kraft, die der Motor gibt, in Newton: zu niedrig, und er bleibt unter der Last stehen. 0 ohne Grenze",
+      "alphaMode": "Wie die Oberfläche ihren Alpha-Wert auswertet: Undurchsichtig ignoriert ihn, Ausschnitt entfernt Pixel unter einer Schwelle, Mischung lässt hindurchsehen.",
+      "alphaCutoff": "Der Alpha-Wert, unter dem ein Pixel verschwindet, von 0 bis 1."
     },
     "physicsTypes": {
       "none": "Keine",

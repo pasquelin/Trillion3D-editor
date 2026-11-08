@@ -146,7 +146,9 @@
       "motorPositionTurn": "位置（°）",
       "motorPositionLength": "位置（m）",
       "motorForceTurn": "力（N·m）",
-      "motorForceLength": "力（N）"
+      "motorForceLength": "力（N）",
+      "alphaMode": "透明度",
+      "alphaCutoff": "镂空阈值"
     },
     "fieldHints": {
       "name": "Actor 在大纲视图中的名称；脚本用 game.find 找到它",
@@ -253,7 +255,9 @@
       "motorPositionTurn": "马达试图达到的角度，单位为度",
       "motorPositionLength": "马达试图达到的位置，沿轴线方向，单位为米",
       "motorForceTurn": "马达输出的最大扭矩，单位为 N·m：过小则负载下会失速。0 表示不设上限",
-      "motorForceLength": "马达输出的最大力，单位为牛顿：过小则负载下会失速。0 表示不设上限"
+      "motorForceLength": "马达输出的最大力，单位为牛顿：过小则负载下会失速。0 表示不设上限",
+      "alphaMode": "表面如何读取其 alpha：不透明会忽略它，镂空会移除低于阈值的像素，混合则允许透过表面看到后面的内容。",
+      "alphaCutoff": "像素消失所低于的 alpha 值，范围从 0 到 1。"
     },
     "physicsTypes": {
       "none": "无",

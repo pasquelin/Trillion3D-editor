@@ -13,7 +13,10 @@
       "corrected": "Corrigez d’abord une association, une pose de référence ou une chaîne ci-dessus.",
       "otherProfile": "Enregistrez d’abord le profil d’un autre squelette.",
       "nothingToPlay": "Ce modèle n’a ni squelette ni animation : il n’a rien à jouer.",
-      "modelShown": "Attendez que le modèle soit affiché dans la vue."
+      "modelShown": "Attendez que le modèle soit affiché dans la vue.",
+      "materialSource": "Ce matériau n’a pas de place à lui dans le fichier source glTF de ce modèle, ou ce fichier a changé depuis la dernière compilation : un changement ne pourrait pas être enregistré.",
+      "maskFirst": "Choisissez d’abord la transparence « Découpe ».",
+      "blendFirst": "Choisissez d’abord la transparence « Mélange »."
     },
     "notifies": {
       "title": "Évènements",
@@ -275,12 +278,25 @@
       "bones_one": "{{count}} os",
       "bones_many": "{{count, number}} os",
       "bones_other": "{{count}} os",
-      "noMap": "Sans image"
+      "restoreOriginal": "Revenir à l’original",
+      "restoreOriginalHint": "Remet le fichier source tel qu’il était avant vos modifications enregistrées, puis recompile le modèle.",
+      "restoreTitle": "Revenir à l’original ?",
+      "restoreConfirm": "Le fichier source redevient ce qu’il était avant votre première modification enregistrée, et le modèle est recompilé. Tout ce que vous avez enregistré depuis est perdu.",
+      "restoreDo": "Revenir à l’original",
+      "staleSource": "Le fichier source a changé depuis la dernière compilation : recompilez pour revoir ses cartes et ses images."
     },
     "window": {
       "open": "Animation",
       "title": "Animation de {{name}}",
       "openHint": "Ouvre la fenêtre où choisir un mouvement, le jouer sur le personnage et l’adapter à son squelette."
+    },
+    "material": {
+      "alphaModes": {
+        "opaque": "Opaque",
+        "mask": "Découpe",
+        "blend": "Mélange"
+      },
+      "blendAfterSave": "Le passage en Mélange ou hors du Mélange s’affichera après l’enregistrement (⌘S), qui recompile le modèle."
     }
   }
 }

@@ -541,7 +541,10 @@
       "undo": "Hoàn tác một hiệu chỉnh của nhân vật",
       "redo": "Làm lại một hiệu chỉnh của nhân vật",
       "modelInfo": "Xem mô hình được làm từ những gì",
-      "openAnimation": "Mở cửa sổ Hoạt ảnh"
+      "openAnimation": "Mở cửa sổ Hoạt ảnh",
+      "save": "Lưu mô hình",
+      "setMaterial": "Sửa một vật liệu của mô hình",
+      "restoreSource": "Quay lại nguồn gốc ban đầu của mô hình"
     },
     "details": {
       "search": "Tìm trong Chi tiết",

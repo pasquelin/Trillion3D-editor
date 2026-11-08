@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { create } from 'zustand'
 import type { CompileLogLevel } from '@/mcp/protocol'
 import type { JsonValue } from '@/model/level'
@@ -129,4 +130,19 @@ export function clearFinishedJobs(): void {
 
 export function showCompileWindow(open = true): void {
   useCompileStore.setState({ windowOpen: open })
+}
+
+/**
+ * When the model at `manifest` was last compiled here, 0 if not since the page opened: what shows
+ * it again. A list of jobs cleared changes nothing.
+ */
+export function useLastCompile(manifest: string): number {
+  const last = useRef(0)
+  // The newest job stands first.
+  const finished = useCompileStore(
+    state =>
+      state.jobs.find(job => job.manifest === manifest && job.state === 'done')?.finished ?? 0,
+  )
+  last.current = Math.max(last.current, finished)
+  return last.current
 }

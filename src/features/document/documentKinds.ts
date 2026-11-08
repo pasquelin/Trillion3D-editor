@@ -5,6 +5,7 @@ import { animationGraphDocuments } from '@/features/animation/animationGraphDocu
 import { audioEdits, useAudioEdits } from '@/features/audio/audioEdits'
 import { saveAudio, savesBeside as soundSavesBeside } from '@/features/audio/saveAudio'
 import { jumpCharacter } from '@/features/character/characterMapping'
+import { materialEdits, useMaterialEdits } from '@/features/character/materialEdits'
 import { profileEdits, useProfileEdits } from '@/features/character/profileEdits'
 import {
   codeFileIsDirty,
@@ -205,7 +206,7 @@ function rewriteLevel(path: string, follow: <T>(held: T) => T, written: boolean)
 
 /** A character's tab is named by its model's manifest, which its actions take as `model`. */
 async function saveCharacterProfiles(path: string, source: ActionSource): Promise<boolean> {
-  return (await runAction('character.saveProfile', { model: path }, source)).ok
+  return (await runAction('character.save', { model: path }, source)).ok
 }
 
 export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
@@ -346,12 +347,25 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     },
   },
   // Opened from a model's menu, by its manifest. A motion is written by « Enregistrer le
-  // mouvement »; its skeleton corrections are its unsaved work, filed as the project's profiles.
+  // mouvement »; its skeleton corrections are its unsaved work, filed as the project's profiles,
+  // and its material changes, written into its source.
   character: {
     save: saveCharacterProfiles,
-    discard: path => profileEdits.forget(path),
-    held: () => Object.keys(useProfileEdits.getState().entries),
-    isDirty: path => profileEdits.isDirty(path),
+    discard: path => {
+      profileEdits.forget(path)
+      materialEdits.forget(path)
+    },
+    held: () => [
+      ...new Set([
+        ...Object.keys(useProfileEdits.getState().entries),
+        ...Object.keys(useMaterialEdits.getState().entries),
+      ]),
+    ],
+    isDirty: path => profileEdits.isDirty(path) || materialEdits.isDirty(path),
+    move: (from, to) => {
+      profileEdits.move(from, to)
+      materialEdits.move(from, to)
+    },
     history: {
       store: useProfileEdits,
       jump: jumpCharacter,

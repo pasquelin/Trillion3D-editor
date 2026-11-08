@@ -7,12 +7,15 @@ import { Toolbar } from '@/components/Toolbar/Toolbar'
 import type { ToolbarItem } from '@/components/Toolbar/tools'
 import { TIP_RIGHT } from '@/helpers/tooltip'
 import { usePreviewWorld } from '@/hooks/usePreviewWorld'
+import { useLastCompile } from '@/features/compile/compileStore'
+import { useDialogStore } from '@/features/shell/dialogStore'
 import { writeLog } from '@/stores/editor'
 import { editorAssets } from '@/vfs/projectUrls'
 import { messageOf } from '@shared/guards'
 import {
   characterViewOf,
   lookAt,
+  modelInfoOf,
   patchView,
   registerCharacterPreview,
   useCharacterView,
@@ -22,6 +25,7 @@ import { CHARACTER_KEY_SCOPES, characterKeys } from '../characterKeys'
 import { createCharacterPreview } from '../characterPreview'
 import { markDocumentModified, useFrontPath } from '@/features/shell/documents'
 import { useDocumentKeys } from '@/hooks/useDocumentKeys'
+import { materialEdits, useMaterialEdits } from '../materialEdits'
 import { profileEdits, useProfileEdits } from '../profileEdits'
 import { ENGINE_CANVAS } from '@/components/panelStyles'
 import { cn } from '@/helpers/cn'
@@ -49,11 +53,27 @@ const ANIMATION: ToolbarItem = {
 }
 
 /**
- * ⌘Z, ⇧⌘Z and ⌘S of the tab — its skeleton corrections and its motion's notifies share one
- * history — while it is in front, and its modified mark (unsaved corrections).
+ * The last compile its tab shows. Not while its Animation window stands: that window draws on the
+ * world, and goes with it. It shows once the window is closed.
+ */
+function useShownCompile(path: string): number {
+  const compiled = useLastCompile(path)
+  const windowOpen = useDialogStore(state =>
+    state.stack.some(item => item.kind === 'characterAnimation' && item.path === path),
+  )
+  const shown = useRef(compiled)
+  if (!windowOpen) shown.current = compiled
+  return shown.current
+}
+
+/**
+ * ⌘Z, ⇧⌘Z and ⌘S of the tab — its skeleton corrections, its materials and its motion's notifies
+ * share one history — while it is in front, and its modified mark (unsaved corrections or materials).
  */
 function useCharacterKeys(path: string): void {
-  const dirty = useProfileEdits(() => profileEdits.isDirty(path))
+  const corrected = useProfileEdits(() => profileEdits.isDirty(path))
+  const repainted = useMaterialEdits(() => materialEdits.isDirty(path))
+  const dirty = corrected || repainted
   useEffect(() => markDocumentModified('character', path, dirty), [dirty, path])
   const front = useFrontPath('character') === path
   const keys = useMemo(() => characterKeys(path), [path])
@@ -68,10 +88,12 @@ function useCharacterKeys(path: string): void {
 export function CharacterDocument({ path }: { path: string }) {
   const { t } = useTranslation()
   const canvas = useRef<HTMLCanvasElement>(null)
+  const compiled = useShownCompile(path)
   const { preview, status: world } = usePreviewWorld(
     canvas,
     (engine, target) => createCharacterPreview(engine, target, path, editorAssets),
-    [path],
+    // Recompiled, the model is another: its world opens on what was just written.
+    [path, compiled],
   )
   const [model, setModel] = useState<'waiting' | 'ready' | 'failed'>('waiting')
 
@@ -85,6 +107,8 @@ export function CharacterDocument({ path }: { path: string }) {
         if (gone) return
         unregister = registerCharacterPreview(preview)
         setModel('ready')
+        // Whatever panel is showing: changes held from before this world come back on it.
+        void modelInfoOf(path).catch(() => undefined)
         void preview.bones().then(bones => {
           if (!gone) patchView(path, { rigged: bones > 0, ownClips: preview.ownClips() })
         })

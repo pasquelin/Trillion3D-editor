@@ -13,7 +13,10 @@
       "corrected": "Önce yukarıdaki bir eşlemeyi, bir referans pozunu ya da bir zinciri düzeltin.",
       "otherProfile": "Önce başka bir iskeletin profilini kaydedin.",
       "nothingToPlay": "Bu modelin ne iskeleti ne de animasyonu var: oynatacak bir şeyi yok.",
-      "modelShown": "Modelin görünümde gösterilmesini bekleyin."
+      "modelShown": "Modelin görünümde gösterilmesini bekleyin.",
+      "materialSource": "Bu materyalin, bu modelin glTF kaynak dosyasında kendine ait bir yeri yok veya bu dosya son derlemeden beri değişti: bir değişiklik kaydedilemezdi.",
+      "maskFirst": "Önce “Maskeli” saydamlığını seçin.",
+      "blendFirst": "Önce “Karışım” saydamlığını seçin."
     },
     "notifies": {
       "title": "Olaylar",
@@ -275,12 +278,25 @@
       "bones_one": "{{count}} kemik",
       "bones_many": "{{count, number}} kemik",
       "bones_other": "{{count}} kemik",
-      "noMap": "Görüntü yok"
+      "restoreOriginal": "Orijinaline dön",
+      "restoreOriginalHint": "Kaynak dosyayı, kaydettiğiniz değişikliklerden önceki haline geri koyar, ardından modeli yeniden derler.",
+      "restoreTitle": "Orijinale dönülsün mü?",
+      "restoreConfirm": "Kaynak dosya, ilk kaydettiğiniz değişiklikten önceki haline döner ve model yeniden derlenir. Bundan sonra kaydettiğiniz her şey kaybolur.",
+      "restoreDo": "Orijinale dön",
+      "staleSource": "Kaynak dosya son derlemeden beri değişti: haritalarını ve görüntülerini yeniden görmek için yeniden derleyin."
     },
     "window": {
       "open": "Animasyon",
       "title": "{{name}} animasyonu",
       "openHint": "Bir hareket seçebileceğiniz, bunu karakter üzerinde oynatabileceğiniz ve karakterin iskeletine uyarlayabileceğiniz pencereyi açar."
+    },
+    "material": {
+      "alphaModes": {
+        "opaque": "Opak",
+        "mask": "Maskeli",
+        "blend": "Karışım"
+      },
+      "blendAfterSave": "Karışım’a geçiş veya karışım dışına çıkış, kaydettikten sonra (⌘S) görünür; bu da modeli yeniden derler."
     }
   }
 }

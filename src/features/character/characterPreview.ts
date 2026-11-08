@@ -1,4 +1,4 @@
-import type { Action, Clip, Mixer } from 'trillion3d'
+import type { Action, Clip, Mixer, SceneMaterialPatch } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { createPreviewStage, groundFor, MODEL_LIGHT } from '@/engine/previewStage'
 import { onceByKey } from '@/helpers/onceByKey'
@@ -211,8 +211,10 @@ export function createCharacterPreview(
     ready,
     /** How many bones the model has: the compile's number, there as soon as the model is. */
     bones: async () => bonesOf((await ready).metadata),
-    /** What the model is made of: read once, the model's materials not changing under it. */
+    /** What the model is made of, as it loaded: what its tab changed since is `materialEdits`'. */
     facts: () => (facts ??= readFacts()),
+    /** A material of the model, changed in this world only. */
+    paintMaterial: (id: string, patch: SceneMaterialPatch) => world.setMaterial(id, patch),
     /** The model's rest skeleton, once loaded. */
     skeleton: (): MotionBone[] | null => (model ? skeletonOf(model) : null),
     /** The skeleton a motion was made for — the mapping's source side; null for one of its own. */
