@@ -5,6 +5,7 @@ import { INPUT_MAP_EXTENSION } from '@shared/domain/inputMap'
 import { DEFAULT_UI_TEMPLATE } from '@shared/domain/uiTemplates'
 import { DATA_TABLE_EXTENSION } from '@/model/dataTable'
 import { FOLIAGE_TYPE_EXTENSION } from '@/model/foliageAsset'
+import { HLOD_LAYER_EXTENSION } from '@/model/hlodLayer'
 import { idsOf } from '@/model/templateFamily'
 import { MATERIAL_EXTENSION } from '@/model/materialAsset'
 import { PARTICLE_SYSTEM_EXTENSION } from '@/model/particleSystem'
@@ -30,6 +31,7 @@ export type CreatableKind =
   | 'material'
   | 'particleSystem'
   | 'dataTable'
+  | 'hlodLayer'
   | 'script'
 
 /**
@@ -153,6 +155,13 @@ const KINDS: Record<CreatableKind, KindFacts> = {
     role: 'data',
     command: 'dataTable.new',
     create: { action: 'dataTable.create', field: 'template', start: 'empty' },
+  },
+  // An HLOD layer: the recipe of the stand-in far objects become, in the editor's own `hlod` role.
+  hlodLayer: {
+    extension: HLOD_LAYER_EXTENSION,
+    role: 'hlod',
+    command: 'hlodLayer.new',
+    create: { action: 'hlodLayer.create', field: 'template', start: 'merged' },
   },
   script: {
     extension: '.ts',

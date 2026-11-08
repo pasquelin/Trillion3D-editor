@@ -458,11 +458,48 @@
       "apertureHint": "Objektifin açıklığı, f sayısı olarak, 1 ile 32 arasında: ne kadar büyükse sahnenin o kadar çoğu keskin kalır."
     },
     "partition": {
-      "title": "HLOD ve bölgelere göre yükleme",
-      "pending": "Motor henüz tüm bir sahnenin HLOD’unu oluşturamıyor: bu ayarlar sahneyle birlikte saklanır ve henüz bir etkisi yok.",
-      "open": "HLOD katmanları ve ızgaralar…",
-      "openHint": "Bu sahnenin HLOD katmanlarını ve yükleme ızgaralarını açar; her aktör bunlar arasında Ayrıntılar’daki yerini alır.",
-      "build": "HLOD’ları oluştur"
+      "title": "HLOD",
+      "defaultLayer": "HLOD katmanı",
+      "defaultLayerHint": "Katman, kendisi başka bir katman seçmeyen her nesnenin uzak modelini üretir. “Motorun varsayılan zinciri”: 4 katmanı, hlod0’dan hlod3’e kadar, basit modunkiler. Buraya bir HLOD katmanı dosyası bırakın ya da yeni katmanlar oluşturmak için “+” simgesine basın.",
+      "noLayer": "Motorun varsayılan zinciri",
+      "sceneLayer": "Sahnenin ({{name}})",
+      "layerHint": "Bu nesne uzaktayken modelini üreten HLOD katmanı. “Sahnenin”: sahnenin varsayılan katmanı, yoksa motorun varsayılan zinciri. Buraya bir HLOD katmanı dosyası bırakın ya da yeni bir katman oluşturmak için “+” simgesine basın.",
+      "refused": {
+        "animated": "Animasyonlu bir model kendi başına bir nesnedir: henüz bölgelere göre yüklemeye ve HLOD’a girmez. Motor bunun üzerinde çalışıyor.",
+        "scripted": "Bir betik taşıyan ya da onu hareket ettiren bir bileşen içeren nesne kendi başına bir nesnedir: henüz bölgelere göre yüklemeye ve HLOD’a girmez. Motor bunun üzerinde çalışıyor.",
+        "moving": "Fizik tarafından hareket ettirilen bir nesne kendi başına bir nesnedir: henüz bölgelere göre yüklemeye ve HLOD’a girmez. Motor bunun üzerinde çalışıyor.",
+        "graphMaterial": "Malzemesi bir graf; motor bunu henüz uzak model için resimlere pişiremiyor, bu yüzden nesne bu arada ayrı kalır. Motor bunun üzerinde çalışıyor."
+      }
+    },
+    "hlod": {
+      "stages": {
+        "object": "3B nesne (m)",
+        "grouped": "Gruplanmış (m)",
+        "near": "Yakın HLOD (m)",
+        "medium": "Orta HLOD (m)",
+        "far": "Uzak HLOD (m)",
+        "level": "Seviye {{level}} (m)"
+      },
+      "stageHints": {
+        "object": "Nesnenin kendisinin ne kadar uzağa çizildiği, metre cinsinden. Ayrıntısı mesafeyle kendiliğinden azalır (bunu görmek için “Ayrıntı seviyesi” görünümü). Bu mesafenin ötesinde maketleri devreye girer.",
+        "grouped": "Aynı nesnelerin, daha az maliyet için gruplanmış hâlinin ne kadar uzağa çizildiği: göze hiçbir fark yok. Varsayılan olarak, nesnenin 3B mesafesinin {{factor}} katı.",
+        "near": "İlk maketin ne kadar uzağa çizildiği: bir hücredeki nesneler tek bir nesnede birleştirilmiş. Varsayılan olarak, nesnenin 3B mesafesinin {{factor}} katı.",
+        "medium": "Daha basit bir maketin, daha büyük hücreler üzerinde, ne kadar uzağa çizildiği. Varsayılan olarak, nesnenin 3B mesafesinin {{factor}} katı.",
+        "far": "En basit maketin ne kadar uzağa çizildiği; bunun ötesinde artık hiçbir şey yok, “Sonsuz mesafede” açık değilse. Varsayılan olarak, nesnenin 3B mesafesinin {{factor}} katı.",
+        "level": "Uzman modunda ayarlanan zincirin “{{name}}” katmanının ne kadar uzağa çizildiği. Varsayılan olarak, nesnenin 3B mesafesinin {{factor}} katı."
+      },
+      "forever": "Sonsuz mesafede",
+      "foreverHint": "Açıkken, son maket her mesafede çizilmeye devam eder: “Her zaman” ayarlanmış bir nesne hiç kaybolmaz, ufka kadar görünür.",
+      "preview": "Önizleme",
+      "previewWaits": "Nesneyi bu aşamada olduğu gibi gösterir. Motor henüz bir sahnenin maketlerini üretmiyor: önizleme onlarla birlikte gelecek.",
+      "visible": "Şuraya kadar görünür",
+      "visibleHint": "Bu nesnenin ne kadar uzaktan görüldüğü. Bir mesafe: bunun ötesinde, maketi olmadan kaybolur (256 m’deki bir çöp kutusu). Aksi hâlde sahnenin maketlerinden sonuncusuna kadar geçer; sahnede “Sonsuz mesafede” açıksa her zaman görünür (bir bina).",
+      "always": "Her zaman",
+      "expert": "Uzman modu",
+      "expertHint": "Kapalıyken: bir nesnenin aşamaları, yakından uzağa, aşama başına bir mesafe. Açıkken: motorun tüm ayarları. Basit aşamalar nesnenin yükleme mesafesi, ardından her biri kendi menziliyle bir HLOD katmanları zinciridir. Tüm HLOD bölümleri için geçerlidir.",
+      "foreverFrom": "{{distance}} mesafeden her mesafeye",
+      "hashSetOnly": "Bu aşamalar yalnızca motorun varsayılan bölümleme şeması için geçerli: bu sahne başka bir şema seçmiş; uzman modunda ayarlayın.",
+      "untilLast": "Maketleriyle birlikte, {{distance}} mesafeye kadar"
     }
   }
 }

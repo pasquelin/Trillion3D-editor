@@ -94,6 +94,7 @@ describe('the old layout', () => {
       'Effects/.ai-desktop-studio-role',
       'GUI/.ai-desktop-studio-role',
       'GUI/HUD.ui.json',
+      'HLOD/.ai-desktop-studio-role',
       'Images/.ai-desktop-studio-role',
       'Images/brick.png',
       'Images/sky.hdr',
@@ -169,6 +170,7 @@ describe('the old layout', () => {
       skyboxes: 'Skyboxes',
       terrain: 'Terrain',
       data: 'Data',
+      hlod: 'HLOD',
     })
 
     await fs.write(`Levels/${ROLE_MARKER}`, await fs.read(`Scenes/${ROLE_MARKER}`))

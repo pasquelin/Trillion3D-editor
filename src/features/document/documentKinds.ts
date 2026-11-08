@@ -17,6 +17,7 @@ import {
   saveCodeFile,
 } from '@/features/code/codeModels'
 import { dataTableDocuments } from '@/features/dataTable/dataTableDocuments'
+import { hlodLayerDocuments } from '@/features/hlod/hlodLayerDocuments'
 import { rereadGui } from '@/features/gui/guiFiles'
 import {
   movePicture,
@@ -330,6 +331,7 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
   particleSystem: fileFamilyKind('particleSystem', particleDocuments),
   dataTable: fileFamilyKind('dataTable', dataTableDocuments),
   skybox: fileFamilyKind('skybox', skyboxDocuments),
+  hlodLayer: fileFamilyKind('hlodLayer', hlodLayerDocuments),
   // A sound's edits are written by « Appliquer », or as a new file where the source cannot be. A
   // take stores no path, and no game reads it: what is heard is the file.
   audio: {

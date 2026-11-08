@@ -697,6 +697,10 @@
     "canvasResetColors": {
       "title": "Varsayılan renkler",
       "help": "Siyahı ön plana, beyazı arka plana geri koyar."
+    },
+    "hlodLayerNew": {
+      "title": "Yeni HLOD katmanı",
+      "help": "Yeni belge penceresini HLOD katmanı üzerinde açar: adı, başlangıç noktası ve klasörü"
     }
   },
   "keys": {

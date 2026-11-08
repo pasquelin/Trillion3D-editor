@@ -35,6 +35,7 @@ import {
 import { compileUnavailable, pageBlock } from './compileAvailability'
 import { RUNNER, RUNNER_NOTE } from './compileRoute'
 import { jobSummary } from './jobSummary'
+import { ruleGrids, withGridsLeft, withPresetGrid } from './loadingDistances'
 import type { ModelSettings } from './modelSettings'
 import { OptionsInput, projectDefaults } from './options'
 
@@ -242,9 +243,14 @@ export const MODEL_ACTIONS: ActionDef[] = [
       const key: ObjectKey = index === undefined ? { node: node ?? '' } : { index }
       await checkObject(ref.source, key, effectiveOptions(await readModelSettings(ref.folder)))
       const settings = await changeOptions(ref.folder, (effective, current) => {
-        checkElementTargets(effective, patch, MODEL_OWNER)
+        // A preset distance no grid holds yet becomes one, in the same step.
+        const held = withPresetGrid(effective, patch.runtimeGrid)
+        checkElementTargets(held, patch, MODEL_OWNER)
         const changed: ObjectPatch = patch
-        return { ...current, options: withObjectSettings(effective, key, changed) }
+        const next = withObjectSettings(held, key, changed)
+        // And the one it left, when no object loads on it any more, in the same step.
+        const left = objectSettingsOf(effective, key).runtimeGrid
+        return { ...current, options: withGridsLeft(next, left ? [left] : [], ruleGrids(next)) }
       })
       return {
         model: ref.folder,

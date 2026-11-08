@@ -19,7 +19,8 @@
       "particleSystem": "Hệ thống hạt",
       "dataTable": "Bảng dữ liệu",
       "skybox": "Bầu trời",
-      "model": "Mô hình 3D"
+      "model": "Mô hình 3D",
+      "hlodLayer": "Lớp HLOD"
     },
     "model": {
       "compiling": "Đang biên dịch mô hình…",
@@ -43,7 +44,8 @@
       "particleSystem": "Hệ thống hạt mới",
       "dataTable": "Bảng dữ liệu mới",
       "skybox": "Bầu trời mới",
-      "texture": "Hình ảnh mới"
+      "texture": "Hình ảnh mới",
+      "hlodLayer": "Lớp HLOD mới"
     },
     "missing": "Tài liệu này không còn mở nữa.",
     "saveRefusedGuiTooNew": "Giao diện này đến từ một tệp do bản studio mới hơn ghi. Việc lưu sẽ xóa mất những gì bản này không đọc được — cập nhật studio, hoặc bắt đầu từ một giao diện mới.",
@@ -2992,6 +2994,18 @@
       "normal": "1024 × 1024 màu #8080ff: một bản đồ pháp tuyến phẳng, để đào hoặc làm nổi",
       "roughness": "1024 × 1024 màu xám trung bình: một bản đồ độ nhám để làm sáng (mờ) hoặc làm tối (bóng)",
       "mask": "1024 × 1024 màu đen: một mặt nạ để vẽ màu trắng ở nơi hiệu ứng phải hiện"
+    },
+    "hlodLayerTemplates": {
+      "light": "Nhẹ",
+      "merged": "Đã gộp",
+      "simplified": "Đơn giản hóa",
+      "silhouette": "Đường viền ở xa"
+    },
+    "hlodLayerTemplateHints": {
+      "light": "Cùng các đối tượng, nhưng nhẹ hơn: một khu rừng vẫn là rừng khi nhìn từ xa",
+      "merged": "Mọi đối tượng trong một ô trở thành một đối tượng duy nhất, với một texture duy nhất",
+      "simplified": "Được gộp thành một đối tượng, rồi làm nhẹ với ít tam giác hơn",
+      "silhouette": "Một lớp vỏ được tính lại với các texture đã chụp: nhẹ nhất, cho những gì ở xa nhất"
     }
   }
 }

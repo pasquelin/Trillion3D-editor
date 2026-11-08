@@ -38,12 +38,10 @@
       "attach": "Aktörleri iliştir",
       "lockMovement": "Hareketi kilitle",
       "getPartition": "Sahnenin HLOD ve ızgaralarını oku",
-      "setHlodLayers": "Sahnenin HLOD katmanlarını ayarla",
-      "renameHlodLayer": "Sahnenin bir HLOD katmanını yeniden adlandır",
       "setPartitionGrids": "Sahnenin yükleme ızgaralarını ayarla",
       "renamePartitionGrid": "Sahnenin bir ızgarasını yeniden adlandır",
       "setActorPartition": "Bir aktörün HLOD’unu ve yüklemesini ayarla",
-      "showPartition": "Sahnenin HLOD ve ızgaralarını aç"
+      "setDefaultHlodLayer": "Sahnenin HLOD katmanını seç"
     },
     "project": {
       "list": "Projeleri listele",
@@ -623,6 +621,17 @@
     "cloud": {
       "browseAccountLibrary": "Uzak kitaplığa göz at",
       "pull": "Uzak varlıkları getir"
+    },
+    "hlodLayer": {
+      "list": "HLOD katmanlarını listele",
+      "get": "Bir HLOD katmanını oku",
+      "create": "Yeni HLOD katmanı",
+      "set": "Bir HLOD katmanını değiştir",
+      "update": "Bir HLOD katmanını düzenle",
+      "save": "HLOD katmanını kaydet",
+      "undo": "HLOD katmanında geri al",
+      "redo": "HLOD katmanında yinele",
+      "createChain": "Tam bir HLOD zinciri oluştur"
     }
   }
 }

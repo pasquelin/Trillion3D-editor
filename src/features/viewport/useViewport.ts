@@ -15,6 +15,7 @@ import { editorAssets } from '@/vfs/projectUrls'
 import { attachViewportEffects } from '@/features/particles/viewportEffects'
 import { attachViewportAnimation } from '@/features/animation/viewportAnimation'
 import { attachViewportSounds } from '@/features/sound/viewportSounds'
+import { attachViewportLoading } from '@/features/level/viewportLoading'
 import { gizmoSnap } from './snapping'
 import { applyEngineSettings, mergedSettings } from '@/engine/engineSettings'
 import { loadEngineSchema } from '@/engine/engineSchema'
@@ -201,6 +202,8 @@ export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
   useEffect(() => (viewport ? attachViewportAnimation(viewport) : undefined), [viewport])
   // The selected sound's attenuation, and the scene's sounds while real-time audio is on.
   useEffect(() => (viewport ? attachViewportSounds(viewport) : undefined), [viewport])
+  // The selected object's loading distance, a level circle at its height.
+  useEffect(() => (viewport ? attachViewportLoading(viewport) : undefined), [viewport])
 
   // ADS's « Taille des poignées », taken at once, as ADS's `configure` does.
   useEffect(() => {

@@ -697,6 +697,10 @@
     "canvasResetColors": {
       "title": "默认颜色",
       "help": "将黑色放回前面，白色放到后面。"
+    },
+    "hlodLayerNew": {
+      "title": "新建 HLOD 层",
+      "help": "打开“新建文档”窗口，用于创建 HLOD 图层：设置其名称、起始模板及其文件夹"
     }
   },
   "keys": {

@@ -697,6 +697,10 @@
     "canvasResetColors": {
       "title": "Default colours",
       "help": "Puts black back in front and white behind."
+    },
+    "hlodLayerNew": {
+      "title": "New HLOD layer",
+      "help": "Opens the New document window on the HLOD layer: its name, its starting point and its folder"
     }
   },
   "keys": {

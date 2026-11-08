@@ -697,6 +697,10 @@
     "canvasResetColors": {
       "title": "Colores predeterminados",
       "help": "Pone el negro en primer plano y el blanco en el fondo."
+    },
+    "hlodLayerNew": {
+      "title": "Nueva capa HLOD",
+      "help": "Abre la ventana Nuevo documento en la capa HLOD: su nombre, su punto de partida y su carpeta"
     }
   },
   "keys": {

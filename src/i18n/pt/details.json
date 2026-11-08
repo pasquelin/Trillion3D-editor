@@ -458,11 +458,48 @@
       "apertureHint": "Abertura da lente em número f, de 1 a 32: quanto maior, mais da cena permanece nítida."
     },
     "partition": {
-      "title": "HLOD e carregamento por zonas",
-      "pending": "O motor ainda não consegue construir o HLOD de uma cena inteira: estas configurações são mantidas com a cena e ainda não têm efeito.",
-      "open": "Camadas HLOD e grades…",
-      "openHint": "Abre as camadas HLOD e as grades de carregamento desta cena, entre as quais cada ator ocupa seu lugar em seus Detalhes.",
-      "build": "Construir HLOD"
+      "title": "HLOD",
+      "defaultLayer": "Camada HLOD",
+      "defaultLayerHint": "A camada que fabrica o modelo distante de cada objeto que não escolhe outra. “A cadeia padrão do motor”: suas 4 camadas, hlod0 a hlod3, as do modo simples. Solte aqui um arquivo de camada HLOD, ou “+” para criar uma.",
+      "noLayer": "Cadeia padrão do motor",
+      "sceneLayer": "A da cena ({{name}})",
+      "layerHint": "A camada HLOD que fabrica o modelo deste objeto quando ele está distante. “A da cena”: a camada padrão da cena; se não houver, a cadeia padrão do motor. Solte aqui um arquivo de camada HLOD, ou “+” para criar uma.",
+      "refused": {
+        "animated": "Um modelo animado continua sendo um objeto à parte: ele ainda não entra no carregamento por zonas nem no HLOD. O motor está trabalhando nisso.",
+        "scripted": "Um objeto que carrega um script ou um componente que o move continua sendo um objeto à parte: ele ainda não entra no carregamento por zonas nem no HLOD. O motor está trabalhando nisso.",
+        "moving": "Um objeto movido pela física continua sendo um objeto à parte: ele ainda não entra no carregamento por zonas nem no HLOD. O motor está trabalhando nisso.",
+        "graphMaterial": "O material dele é um grafo, que o motor ainda não sabe transformar em imagens para o modelo distante: enquanto isso, o objeto fica à parte. O motor está trabalhando nisso."
+      }
+    },
+    "hlod": {
+      "stages": {
+        "object": "Objeto em 3D (m)",
+        "grouped": "Agrupados (m)",
+        "near": "HLOD próximo (m)",
+        "medium": "HLOD médio (m)",
+        "far": "HLOD distante (m)",
+        "level": "Nível {{level}} (m)"
+      },
+      "stageHints": {
+        "object": "Até onde o objeto é desenhado por si mesmo, em metros. Seu detalhe diminui sozinho com a distância (a vista “Nível de detalhe” mostra isso). Além disso, seus modelos assumem.",
+        "grouped": "Até onde os mesmos objetos, agrupados para custar menos, são desenhados: a olho nu, nenhuma diferença. Por padrão, {{factor}} vezes a distância do objeto em 3D.",
+        "near": "Até onde o primeiro modelo é desenhado: os objetos de uma célula fundidos em um só. Por padrão, {{factor}} vezes a distância do objeto em 3D.",
+        "medium": "Até onde um modelo mais simples, em células maiores, é desenhado. Por padrão, {{factor}} vezes a distância do objeto em 3D.",
+        "far": "Até onde o modelo mais simples é desenhado; depois disso, nada, a menos que “Em qualquer distância” esteja ativado. Por padrão, {{factor}} vezes a distância do objeto em 3D.",
+        "level": "Até onde a camada “{{name}}” da cadeia configurada no modo especialista é desenhada. Por padrão, {{factor}} vezes a distância do objeto em 3D."
+      },
+      "forever": "Em qualquer distância",
+      "foreverHint": "Ativado, o último modelo continua desenhado em qualquer distância: um objeto configurado como “Sempre” nunca desaparece, até o horizonte.",
+      "preview": "Prévia",
+      "previewWaits": "Mostrará o objeto como ele está nesta etapa. O motor ainda não gera os modelos de uma cena: a prévia virá com eles.",
+      "visible": "Visível até",
+      "visibleHint": "Até onde este objeto é visto. Uma distância: depois dela, ele desaparece, sem modelo (uma lixeira a 256 m). Senão, ele passa pelos modelos da cena, até o último, ou sempre se a cena tiver “Em qualquer distância” ativado (um prédio).",
+      "always": "Sempre",
+      "expert": "Modo especialista",
+      "expertHint": "Desativado: as etapas de um objeto, de perto a longe, uma distância por etapa. Ativado: todas as configurações do motor — as etapas do modo simples são a distância de carregamento do objeto, depois uma cadeia de camadas HLOD, cada uma com seu alcance. Vale para todas as seções HLOD.",
+      "foreverFrom": "de {{distance}} ao infinito",
+      "hashSetOnly": "Estas etapas só valem para o esquema padrão do motor: esta cena escolhe outro, defina-o no modo especialista.",
+      "untilLast": "Com seus modelos, até {{distance}}"
     }
   }
 }

@@ -2335,6 +2335,146 @@
       "hairEndingPoint": "Thêm vào mỗi đường cong của một sợi tóc (Alembic hoặc USD) một điểm điều khiển nữa, bằng một phần mười đoạn cuối của nó vượt quá đầu mút, để dải tam giác giữ được đoạn cuối này. Khi tắt, không thêm điểm nào. Mặc định: bật.",
       "hairGroups": "Cài đặt của các nhóm tóc, nhập bằng JSON và chỉ định bằng số thứ tự của chúng. Hai tùy chọn: độ ổn định raster hóa, tránh răng cưa của nhóm nhưng có thể làm nó trông dày hơn, và khuếch tán ánh sáng, làm cho tóc ngắn nhận ánh sáng của bề mặt bên dưới, như da. Mặc định: mỗi nhóm theo cài đặt của dự án."
     },
+    "compilerGrid": {
+      "name": "Tên của khoảng cách tải này, mà các vật thể chọn; không phân biệt hoa thường, và không chứa dấu hai chấm hay dấu chấm. Chỉ cái đầu tiên có thể không có tên: khi đó nó được gọi là MainPartition.",
+      "cellSize": "Cạnh, tính bằng mét, của những ô nhỏ nhất chia thế giới cho khoảng cách này; một ô tải toàn bộ ngay khi phạm vi chạm tới nó. Nhỏ hơn: tải mịn hơn, nhưng nhiều ô phải theo dõi hơn. Lớn hơn 0.",
+      "loadingRange": "Phạm vi, tính bằng mét quanh tầm nhìn, mà các ô của khoảng cách này được tải. Lớn hơn: vật thể xuất hiện từ xa hơn, nhưng nhiều thứ nằm trong bộ nhớ hơn. Lớn hơn 0.",
+      "priority": "Khi nhiều khoảng cách cần tải cùng lúc, giá trị nhỏ nhất được ưu tiên trước. Một số nguyên, mặc định là 0.",
+      "origin": "Điểm, tính bằng mét, mà lưới ô bắt đầu từ đó: x rồi z trên mặt đất, hoặc x, y và z theo kiểu chia “Tập băm” (khi đó chiều cao chỉ được tính nếu lưới không phẳng). Di chuyển nó để các cạnh ô rơi ở chỗ khác.",
+      "blockOnSlowStreaming": "Khi bật, sau khi khung hình đầu tiên được hiển thị, hình ảnh sẽ dừng lại trong khi một ô cần thiết gần tầm nhìn chưa hiển thị, để không bao giờ lộ ra một lỗ hổng. Chỉ hoạt động khi cài đặt thế giới “Chặn khi streaming chậm” đang bật; lưới HLOD không bao giờ phải chờ. Mặc định là tắt.",
+      "streamBounds": "Chỉ dưới kiểu chia “Tập băm”: hộp nào phạm vi phải chạm tới để một trong các ô nhỏ nhất được tải — hộp bao quanh các vật thể của nó, hộp riêng của ô, hay hộp đầu tiên bị cắt bởi hộp thứ hai (mặc định). Các ô lớn hơn luôn tải theo hộp của vật thể của chúng.",
+      "flat": "Chỉ áp dụng với kiểu phân chia “Tập băm”: bật (mặc định), các ô chỉ cắt mặt đất và chiều cao không được tính. Tắt, các ô cũng cắt theo chiều cao, và một ô được tải khi khung nhìn đi vào phạm vi của nó trong ba chiều: với một thế giới rất cao, một tòa tháp, các tầng.",
+      "hlodGrids": "Chỉ áp dụng với kiểu phân chia “Tập băm”: kích thước ô và phạm vi, tính bằng mét, của từng cấp proxy xa, từ cấp 0 trở lên. Cấp để trống sẽ lấy giá trị của khoảng cách này, nhân 2, rồi 4, rồi 8… từ cấp này sang cấp kế tiếp.",
+      "hlodLayers": "Chỉ áp dụng với kiểu phân chia “Tập băm”: các layer HLOD được tải theo ô trong khoảng cách này (mặc định là tất cả). Proxy của một layer không có trong danh sách vẫn được tạo, nhưng luôn được giữ tải.",
+      "hlodLayerGrids": "Chỉ áp dụng với kiểu phân chia “Tập băm”: cho một số layer HLOD một lưới riêng, với kích thước ô và phạm vi tính bằng mét, thay vì lưới của cấp của chúng. Mỗi mục nêu ít nhất một layer, một layer chỉ xuất hiện trong tối đa một mục, và kích thước để trống sẽ lấy của cấp.",
+      "nestedLevels": "Chỉ áp dụng với kiểu phân chia “Băm không gian”: bật, mỗi ô của một cấp vừa khít trong một ô của cấp phía trên. Tắt, mỗi cấp trừ cấp trên cùng có thêm một ô mỗi cạnh, lệch đi, để các cạnh của nó rơi vào giữa các cạnh của cấp lân cận. Chỉ cài đặt của khoảng cách đầu tiên được tính.",
+      "pullCoarser": "Chỉ áp dụng với kiểu phân chia “Băm không gian”: bật, một ô được yêu cầu cũng làm tải các ô lớn hơn chồng lên nó, và các ô này lại kéo theo các ô khác, khi các cấp không lồng nhau. Chỉ cài đặt của khoảng cách đầu tiên được tính.",
+      "smallByCentre": "Chỉ áp dụng với kiểu phân chia “Băm không gian”: bật (mặc định), một đối tượng trên mặt đất không lớn hơn một trong các ô nhỏ nhất sẽ thuộc ô nằm dưới tâm của nó. Tắt, nó thuộc cấp đầu tiên mà nó chỉ chạm vào một ô duy nhất. Chỉ cài đặt của khoảng cách đầu tiên được tính."
+    },
+    "compilerLayer": {
+      "name": "Tên duy nhất của layer, dùng để các đối tượng, các layer khác và khoảng cách tải gọi đến nó.",
+      "builder": "Cách layer tạo proxy xa cho các đối tượng của nó: cùng đối tượng nhưng nhẹ hơn, gộp thành một đối tượng, gộp và đơn giản hóa, một silhouette tái tạo, hoặc các khối lập phương nhỏ. Mỗi kiểu có cài đặt riêng và từ chối cài đặt của các kiểu khác.",
+      "parent": "Layer tạo, xa hơn nữa, một proxy của các proxy này; không có với layer cuối của chuỗi. Một layer kiểu “Cùng đối tượng, nhẹ hơn” hoặc “Gộp thành một đối tượng” giữ vật liệu của nó không thể đặt phía trên một layer mà proxy mang vật liệu riêng.",
+      "accuracy": "Chỉ áp dụng cho kiểu Silhouette tái tạo: kích thước, tính bằng mét, của các khối lập phương nhỏ mà hình dạng đối tượng được đọc vào trước khi khép thành một vỏ. Nhỏ hơn: silhouette trung thực hơn, nhưng tính lâu hơn. Mặc định 1 m.",
+      "deviation": "Chỉ áp dụng cho kiểu Silhouette tái tạo: vỏ đơn giản hóa có thể lệch khỏi hình dạng đã đọc bao xa, tính bằng mét. Nhỏ hơn: hình dạng trung thực hơn, nhưng nhiều tam giác hơn. Mặc định 0,1 m.",
+      "textureSize": "Cạnh, tính bằng pixel, của ảnh nơi màu sắc của proxy được nung: lũy thừa của 2 từ 16 đến 8192 (mặc định 1024). Được đọc bởi Silhouette tái tạo, bởi Gộp thành một đối tượng khi nó gộp vật liệu, và bởi Gộp và đơn giản hóa khi kích thước texture cố định hoặc theo bản đồ pháp tuyến.",
+      "approximation": "Chỉ áp dụng cho kiểu Silhouette tái tạo: các bước tạo ra nó, mỗi bước ở mặc định nếu không đụng tới. Một hệ số được tính bằng các khối lập phương nhỏ của layer.",
+      "approximationFields": {
+        "voxelClamp": "Số khối lập phương nhỏ lớn nhất trên đường chéo của vùng, từ 64 đến 1290 (mặc định 1024): nó giới hạn độ chính xác trên một ô rất lớn, để việc tính toán vẫn hợp lý.",
+        "autoThicken": "Bật (mặc định), một phần quá mỏng so với khối lập phương, như lá cây hay hàng rào, được làm dày bằng một vỏ để không biến mất khỏi silhouette.",
+        "thicknessMultiplier": "Độ dày mà một phần mỏng đạt được sau khi được làm dày, tính bằng khối lập phương nhỏ (mặc định 1,5).",
+        "ignoreTinyParts": "Bật (mặc định), một phần mỏng thật sự nhỏ xíu sẽ bị bỏ đi thay vì được làm dày: từ xa sẽ không nhìn thấy.",
+        "tinyPartMultiplier": "Kích thước, tính bằng khối lập phương nhỏ, dưới mức mà một phần mỏng được coi là nhỏ xíu (mặc định 0,05).",
+        "windingThreshold": "Từ giá trị nào, từ 0,01 đến 0,99, một điểm được tính là nằm bên trong các vật thể (mặc định 0,5). Thấp hơn: các vật thể không kín được lấp đầy tốt hơn, nhưng có nguy cơ lấp kín các hốc.",
+        "fillGaps": "Khi bật (mặc định), các khe hở nhỏ giữa các vật thể sẽ được khép lại, để có một lớp vỏ liền khối.",
+        "gapDistance": "Chiều rộng, tính bằng mét, của khe hở rộng nhất được khép lại (mặc định 0,1 m). Lớn hơn: các lối đi hẹp có thể bị lấp.",
+        "occlusion": "Những tam giác bị ẩn nào sẽ bị loại bỏ: những tam giác mà không tia nào từ bên ngoài chạm tới (mặc định), hoặc không loại bỏ tam giác nào. Loại bỏ chúng làm nhẹ mô hình thô mà không thay đổi những gì nhìn thấy của nó.",
+        "occludeFromBelow": "Khi bật (mặc định), một mặt sàn dưới lớp vỏ sẽ che những gì chỉ hướng xuống dưới, và phần đó bị loại bỏ: mặt dưới của một tòa nhà không bao giờ được nhìn thấy.",
+        "simplification": "Yếu tố quyết định số tam giác được giữ: độ lệch cho phép của lớp (mặc định), một số tam giác trên mỗi mét vuông, hoặc một số tam giác cố định.",
+        "triangleCount": "Số tam giác được giữ khi đơn giản hóa nhắm tới một số cố định, từ 16 đến hơn hai tỷ (mặc định 2000).",
+        "trianglesPerSquareMetre": "Số tam giác được giữ trên mỗi mét vuông bề mặt khi đơn giản hóa nhắm tới một mật độ, tối thiểu 0,01 (mặc định 2).",
+        "simplifyPrePass": "Khi bật (mặc định), một lượt quét nhanh làm nhẹ trước một lớp vỏ rất dày đặc, trước khi đơn giản hóa tinh.",
+        "hardNormals": "Khi bật (mặc định), hai mặt xoay lệch nhau nhiều hơn góc cạnh sắc sẽ giữ mỗi mặt có độ chiếu sáng riêng, để các góc sắc nét; khi tắt, mọi thứ được làm mượt.",
+        "hardNormalAngle": "Góc, tính bằng độ từ 0 đến 90, vượt quá đó thì hai mặt liền kề tạo thành một cạnh sắc (mặc định 60°).",
+        "uvMethod": "Cách lớp vỏ được trải phẳng để nhận hình ảnh: thành các mảnh được lan rộng rồi làm phẳng (mặc định), thành các miếng được gộp thành đảo, hoặc thành các mảnh được cắt theo phân tích bề mặt.",
+        "uvAtlasStretch": "Chỉ với trải phẳng theo phân tích bề mặt: hình ảnh được phép kéo giãn trên một mảnh bao nhiêu, từ 0 đến 1 (mặc định 0,1). Cao hơn: ít mảnh hơn, nhưng hình ảnh bị méo nhiều hơn.",
+        "initialPatches": "Chỉ với trải phẳng theo mảnh: số mảnh ban đầu, trước khi chúng gộp thành đảo (mặc định 250).",
+        "curvatureAlignment": "Chỉ với trải phẳng theo mảnh: mức độ ưu tiên dành cho các thay đổi hướng của bề mặt khi các mảnh hình thành, từ 0,01 đến 100 (mặc định 1). Cao hơn: các mảnh bám theo góc tốt hơn.",
+        "mergingThreshold": "Chỉ với trải phẳng theo mảnh: độ méo diện tích mà một đảo có thể đạt tới khi các mảnh gộp vào nó, tối thiểu 1 (mặc định 1,5). Cao hơn: ít đảo hơn, nhưng méo hơn.",
+        "maxAngleDeviation": "Chỉ với trải phẳng theo mảnh: hướng của hai mảnh được gộp có thể lệch nhau bao nhiêu độ, từ 0 đến 180 (mặc định 45°).",
+        "captureResolution": "Cạnh, tính bằng pixel, của mỗi góc nhìn mà từ đó màu sắc của vật thể được đọc để nung, tối đa 16384 (mặc định 2048); 0 lấy kích thước của texture.",
+        "captureFieldOfView": "Góc nhìn ngang của mỗi góc chụp, tính bằng độ từ 5 đến 160 (mặc định 30°).",
+        "nearPlane": "Khoảng cách, tính bằng mét, mà gần hơn thế thì góc chụp không thấy gì, từ 0,00001 đến 10 (mặc định 0,01 m).",
+        "multiSampling": "Texture được nung lớn hơn bấy nhiêu lần trên mỗi cạnh, rồi thu nhỏ lại, để các cạnh mềm hơn, tối đa 8; 0 hoặc 1 thì không làm gì (mặc định 0). Cao hơn: nung chậm hơn.",
+        "captureAnisotropy": "Số mẫu lớn nhất được lấy để đọc một texture nhìn xiên trong lúc nung, từ 1 đến 16 (mặc định 8). Cao hơn: các texture nghiêng sắc nét hơn.",
+        "maps": "Các hình ảnh được nung thêm ngoài màu sắc. Độ nhám, kim loại và phản chiếu dùng chung một hình ảnh; giá trị không được nung sẽ lấy độ nhám 0,5 và kim loại 0. Mặc định chỉ có bản đồ pháp tuyến.",
+        "mapsFields": {
+          "normal": "Nung một hình ảnh của độ nổi chi tiết, giữ các chi tiết nhỏ dưới ánh sáng. Bật theo mặc định.",
+          "roughness": "Nung một hình ảnh của những gì mờ hoặc bóng; nếu không, toàn bộ mô hình thô có độ nhám trung bình 0,5. Tắt theo mặc định.",
+          "metallic": "Nung một hình ảnh của những gì là kim loại; nếu không, không có gì là kim loại. Tắt theo mặc định.",
+          "specular": "Nung một hình ảnh của cường độ phản chiếu, được gộp cùng độ nhám và kim loại trong một hình ảnh. Tắt theo mặc định.",
+          "emissive": "Nung một hình ảnh của những gì phát sáng bằng ánh sáng riêng: màn hình, đèn, đèn neon. Tắt theo mặc định."
+        },
+        "baseCapping": "Cách đáy cảnh được khép lại trước khi đọc thể tích của nó: không khép (mặc định), bằng một nắp phẳng hướng xuống, được vẽ quanh các điểm gần điểm thấp nhất, hoặc bằng nắp đó được nâng thành một phiến dày. Hữu ích khi các vật thể mở ở phía dưới, như mặt tiền đặt trên đất.",
+        "baseHeight": "Chiều cao, tính bằng mét trên điểm thấp nhất của cảnh, mà dưới đó các điểm được dùng để vẽ nắp đáy. 0 (mặc định): gấp đôi độ chính xác của layer.",
+        "baseThickness": "Với đáy đóng thành tấm: độ dày của nó, tính bằng mét. 0 (mặc định): độ dày của các phần mỏng đã được làm dày nếu có, nếu không thì 1,25 lần độ chính xác của layer.",
+        "groundClipping": "Cách một mặt phẳng nằm ngang, ở độ cao mặt đất, cắt vỏ: không cắt chút nào (mặc định), bằng cách loại bỏ trong các mặt bị che khuất những tam giác nằm hoàn toàn bên dưới, bằng cách cắt và bỏ phần nằm bên dưới, hoặc bằng cách cắt rồi lấp từng lỗ thành phẳng. Để không phải tốn tài nguyên cho phần nằm dưới địa hình.",
+        "groundHeight": "Độ cao của mặt phẳng cắt mặt đất, tính bằng mét, dọc theo trục thẳng đứng của thế giới (mặc định 0).",
+        "useRenderLODMeshes": "Khi bật, mỗi lưới được đọc đúng như card đồ họa giữ nó, các đỉnh được tách ra ở chỗ thuộc tính khác nhau, thay vì được hàn lại theo vị trí. Mặc định tắt."
+      },
+      "simplification": "Chỉ dành cho kiểu Gộp và đơn giản hóa: các đối tượng được dựng lại từ thể tích của chúng, đơn giản hóa theo khoảng cách mà mô hình thu gọn bắt đầu hiện ra, rồi màu của chúng được chuyển sang một ảnh. Độ dài tính bằng mét.",
+      "simplificationFields": {
+        "voxel": "Kích thước, tính bằng mét, của các khối nhỏ mà đối tượng được đọc vào, tối thiểu 0,001. Để trống: suy ra từ kích thước trên màn hình mà mô hình thu gọn bắt đầu hiện ra.",
+        "gapWidth": "Chiều rộng, tính bằng mét, của khe hở lớn nhất được lấp giữa các đối tượng; 0 (mặc định) không lấp khe nào.",
+        "unresolvedColor": "Màu, dưới dạng ba giá trị từ 0 đến 255 (đỏ, lục, lam), của một điểm ảnh mà không tìm thấy đối tượng gốc nào. Mặc định là đen.",
+        "transferDistance": "Tia chuyển màu tìm đối tượng gốc đi xa đến đâu, tính bằng mét, để lấy màu của chúng. Để trống: sáu khối.",
+        "hardAngle": "Góc, tính bằng độ từ 0 đến 180, vượt quá mức đó thì hai mặt tách các đỉnh của chúng để tạo cạnh sắc. Bật mà không có giá trị: 130°; tắt (mặc định): mọi thứ được làm mịn.",
+        "normalMethod": "Cách ánh sáng tại một đỉnh trộn các mặt xung quanh nó: theo góc mà mỗi mặt tạo ra tại đó (mặc định), theo diện tích của nó, hoặc tất cả ngang nhau.",
+        "gapSteps": "Số bước tối đa, từ 0 đến 64, dành cho việc lấp khe trước khi chuyển sang lưới thô hơn (mặc định 7); 0 không lấp khe nào.",
+        "transferRays": "Đối tượng nào được giữ bởi tia chuyển màu, bắn theo cả hai chiều: gần nhất (mặc định), hoặc ưu tiên đối tượng quay về phía tia trước.",
+        "separateFoldedWalls": "Khi bật, các mặt mà việc đơn giản hóa đã gấp vào nhau sẽ được đẩy ra xa nhau một chút, mỗi mặt một phần bảy khối, để không bị trộn lẫn trên màn hình. Mặc định tắt.",
+        "serialSimplify": "Khi bật, việc đơn giản hóa quét toàn bộ lưới trong một lượt, thay vì xử lý theo từng lát trước. Mặc định tắt."
+      },
+      "lodSelection": "Chỉ dành cho kiểu Gộp thành một đối tượng: mức chi tiết nào của mỗi đối tượng được gộp — mức mà nó sẽ hiển thị ở kích thước màn hình đã chọn (mặc định), hoặc phiên bản nhẹ nhất của nó. Lưới đã gộp sau đó không bao giờ được đơn giản hóa.",
+      "lodScreenSize": "Chỉ dành cho kiểu Gộp thành một đối tượng: tỷ lệ màn hình, lớn hơn 0 và tối đa là 1, mà một đối tượng chiếm khi chọn mức chi tiết của nó (mặc định 0,25, tức một phần tư màn hình).",
+      "collapseEquivalentMaterials": "Chỉ dành cho kiểu Gộp thành một đối tượng: hai vật liệu giống hệt nhau dưới hai tên sẽ thành một, giúp nhẹ hơn khi vẽ. Mặc định bật.",
+      "mergeMaterials": "Chỉ dành cho kiểu Gộp thành một đối tượng: khi bật, mọi vật liệu được nướng vào một ảnh duy nhất và mô hình thu gọn được vẽ một lần; khi tắt (mặc định), mỗi mảnh giữ vật liệu của đối tượng của nó.",
+      "bakeVertexColors": "Chỉ dành cho kiểu Gộp thành một đối tượng giữ nguyên vật liệu của nó: mô hình thu gọn giữ các màu đã sơn trên đỉnh của đối tượng, trắng ở chỗ không có. Bị từ chối khi gộp vật liệu, vì ảnh đã chứa chúng. Mặc định tắt.",
+      "textureSizing": "Cách chọn kích thước ảnh được nướng: cố định (kích thước texture, mặc định), theo số điểm ảnh trên mét, theo tỷ lệ màn hình được lấp đầy, theo khoảng cách mà mô hình thu gọn bắt đầu hiện ra, bản đồ pháp tuyến giữ kích thước đầy đủ và màu giữ một nửa, hoặc mỗi bản đồ có kích thước riêng. Áp dụng cho Đường viền dựng lại, Gộp thành một đối tượng khi gộp vật liệu, và Gộp và đơn giản hóa.",
+      "mapSizes": "Cạnh, tính bằng điểm ảnh, của mỗi ảnh được nướng khi mỗi bản đồ có kích thước riêng: từ 16 đến 8192, làm tròn lên lũy thừa của hai (mặc định 1024). Các ảnh được xếp chung nhau lấy kích thước lớn nhất trong số đó.",
+      "mapSizesFields": {
+        "base": "Cạnh, tính bằng pixel, của ảnh màu, khi mỗi bản đồ có kích thước riêng; là lũy thừa của hai từ 16 đến 8192 (mặc định 1024).",
+        "normal": "Cạnh, tính bằng pixel, của bản đồ pháp tuyến, khi mỗi bản đồ có kích thước riêng; là lũy thừa của hai từ 16 đến 8192 (mặc định 1024).",
+        "tangent": "Chỉ dành cho Gộp thành một đối tượng: cạnh, tính bằng pixel, của ảnh hướng phản chiếu kéo dài, khi mỗi bản đồ có kích thước riêng; là lũy thừa của hai từ 16 đến 8192 (mặc định 1024).",
+        "roughness": "Cạnh, tính bằng pixel, của ảnh độ nhám, khi mỗi bản đồ có kích thước riêng; là lũy thừa của hai từ 16 đến 8192 (mặc định 1024).",
+        "metallic": "Cạnh, tính bằng pixel, của ảnh kim loại, khi mỗi bản đồ có kích thước riêng; là lũy thừa của hai từ 16 đến 8192 (mặc định 1024).",
+        "anisotropy": "Chỉ dành cho Gộp thành một đối tượng: cạnh, tính bằng pixel, của ảnh cường độ hướng phản chiếu kéo dài, khi mỗi bản đồ có kích thước riêng; là lũy thừa của hai từ 16 đến 8192 (mặc định 1024).",
+        "specular": "Cạnh, tính bằng pixel, của ảnh cường độ phản chiếu, khi mỗi bản đồ có kích thước riêng; là lũy thừa của hai từ 16 đến 8192 (mặc định 1024).",
+        "emissive": "Cạnh, tính bằng pixel, của ảnh các vùng tự phát sáng bằng chính ánh sáng của chúng, khi mỗi bản đồ có kích thước riêng; là lũy thừa của hai từ 16 đến 8192 (mặc định 1024).",
+        "opacity": "Với Gộp thành một đối tượng và Gộp và đơn giản hóa: cạnh, tính bằng pixel, của ảnh độ trong suốt, khi mỗi bản đồ có kích thước riêng; là lũy thừa của hai từ 16 đến 8192 (mặc định 1024).",
+        "opacityMask": "Với Gộp thành một đối tượng và Gộp và đơn giản hóa: cạnh, tính bằng pixel, của ảnh cắt bỏ các phần rỗng, như thảm thực vật, khi mỗi bản đồ có kích thước riêng; là lũy thừa của hai từ 16 đến 8192 (mặc định 1024).",
+        "ambientOcclusion": "Chỉ dành cho Gộp thành một đối tượng: cạnh, tính bằng pixel, của ảnh các góc khuất tối, khi mỗi bản đồ có kích thước riêng; là lũy thừa của hai từ 16 đến 8192 (mặc định 1024)."
+      },
+      "texelsPerMetre": "Khi kích thước texture theo một mật độ: số pixel ảnh phủ mỗi mét của mô hình thu gọn, từ 0,1 đến 1024 (mặc định 5); kích thước giữ lại là lũy thừa của hai gần nhất.",
+      "atlasScreenSize": "Khi kích thước texture theo kích thước trên màn hình: tỷ lệ, từ 0,01 đến 1, của khung nhìn 1920 pixel mà mô hình thu gọn được kỳ vọng lấp đầy (mặc định 0,5).",
+      "atlasGutter": "Các pixel chừa quanh mỗi ô của ảnh đã gộp với Gộp thành một đối tượng (mặc định 2), hoặc giữa hai mảnh với Gộp và đơn giản hóa (mặc định 4), tối đa 64: chúng ngăn màu lân cận lem sang nhau khi nhìn từ xa.",
+      "binByTextureSize": "Chỉ dành cho Gộp thành một đối tượng: mỗi vật liệu nhận trong ảnh một ô vuông có kích thước theo texture lớn nhất của nó, thay vì một lưới đều. Không có tác dụng nếu tọa độ ánh sáng không được tái sử dụng. Tắt theo mặc định.",
+      "bakeOnMesh": "Bật (mặc định), vật liệu có diện mạo phụ thuộc vào lưới của nó — texture lặp lại, màu đỉnh, hoặc tập tọa độ thứ hai — sẽ được nung trên lưới đó thay vì trên một hình vuông đơn giản.",
+      "reuseLightmapUVs": "Với Gộp thành một đối tượng và Gộp và đơn giản hóa: khi bật (mặc định), lưới đã có tọa độ texture cho ánh sáng nung sẵn sẽ tái sử dụng chúng, nếu không thì tính tọa độ mới. Khi tắt, Gộp thành một đối tượng trải phẳng tất cả lưới của nó cùng lúc vào một ảnh, không có ô hay khoảng đệm.",
+      "groupIdenticalMeshes": "Chỉ dành cho Gộp và đơn giản hóa: các đối tượng đặt cùng một lưới được nung một lần, theo cái đầu tiên. Nhanh hơn và rõ nét hơn, nhưng vật liệu phụ thuộc vào vị trí hoặc vào từng bản sao sẽ mang diện mạo của cái đầu tiên. Tắt theo mặc định.",
+      "allowVertexColors": "Chỉ dành cho Gộp và đơn giản hóa: lưới đơn giản mang các màu tô trên đỉnh của đối tượng gốc. Ảnh đã nung đã chứa chúng: vật liệu nào vẽ chúng sẽ hiển thị chúng hai lần. Tắt theo mặc định.",
+      "uvMethod": "Chỉ dành cho Gộp thành một đối tượng: cách tính tọa độ cho lưới được nung trên chính các tam giác của nó mà không có tọa độ nào để tái sử dụng — theo các mảng gộp thành đảo (mặc định), theo các mảnh được phồng rồi làm phẳng, theo cách bố trí cũ của tọa độ đầu tiên, hoặc theo các mảnh được cắt bởi phân tích bề mặt.",
+      "allowDoubleSided": "Với Gộp thành một đối tượng và Gộp và đơn giản hóa: vật liệu của mô hình thu gọn có thể vẽ cả hai mặt khi một trong các vật liệu của nó làm vậy, như một chiếc lá. Bật theo mặc định.",
+      "maps": "Với Gộp thành một đối tượng và Gộp và đơn giản hóa: các ảnh được nướng cùng với màu — bản đồ pháp tuyến, độ nhám, kim loại, phản xạ gương, phát xạ, độ mờ đục hoặc mặt nạ độ mờ đục, và với Gộp thành một đối tượng thêm che khuất và các điểm sáng bị kéo dài. Mặc định chỉ có bản đồ pháp tuyến; giá trị không được nướng sẽ nhận độ nhám 0,5 và kim loại 0.",
+      "translucency": "Cách một đối tượng trong suốt, chẳng hạn kính, được nướng: theo những gì nhìn thấy qua nó, để một cửa sổ ở xa vẫn giữ màu nó có khi đứng gần (mặc định), hoặc chỉ theo bề mặt của nó. Với Đường viền tính lại, Gộp thành một đối tượng khi gộp các vật liệu của nó, và Gộp và đơn giản hóa.",
+      "emptyTexels": "Nội dung của ảnh được nướng ở nơi không có mảnh nào phủ tới: giá trị của mảnh gần nhất (mặc định), để không mép nào bị tối khi nhìn từ xa, hoặc màu đen. Với Đường viền tính lại và Gộp và đơn giản hóa.",
+      "clusterDag": "Với Đường viền tính lại, Gộp thành một đối tượng và Gộp và đơn giản hóa: khi bật, lưới của mỗi mô hình thu nhỏ được lưu thành các mức thô dần, chọn theo khoảng cách; khi tắt (mặc định), nó được vẽ nguyên vẹn ở mọi khoảng cách.",
+      "allowDistanceField": "Dựng cho mỗi mô hình thu nhỏ một trường khoảng cách, mà bóng mặt trời theo trường khoảng cách sử dụng. Bật mặc định cho Đường viền tính lại, tắt cho Gộp thành một đối tượng và Gộp và đơn giản hóa; các loại khác từ chối tùy chọn này.",
+      "disallowClusterDag": "Với Cùng các đối tượng, chỉ nhẹ hơn: khi bật, mỗi đối tượng được vẽ bằng phiên bản nhẹ nhất, nguyên vẹn, thay vì qua các mức chi tiết tiến dần. Mặc định tắt.",
+      "meshBuild": "Cách lưới của mỗi mô hình thu nhỏ được dựng, mỗi cài đặt ở giá trị mặc định nếu không chạm vào. Gộp thành một đối tượng và Gộp và đơn giản hóa đọc bảy cài đặt đầu; Bằng khối nhỏ (voxel) chỉ đọc sáu cài đặt về khối.",
+      "meshBuildFields": {
+        "keptTriangles": "Phần tam giác gốc, từ 0 đến 1, mà mức mịn nhất có thể giữ lại; dưới 1, chi tiết mịn nhất bị cắt bỏ (mặc định 1).",
+        "trimmedError": "Sai số mà mức mịn nhất phải đạt, tính theo phần trăm kích thước của lưới; trên 0, chi tiết mịn hơn mức đó bị cắt bỏ (mặc định 0).",
+        "dropNearCollapsed": "Khi bật, một tam giác có hai góc gần như trùng nhau, trong vòng 200 nanômét, bị bỏ trước khi dựng; khi tắt (mặc định), chỉ bỏ khi hai góc trùng hẳn.",
+        "alwaysResidentKib": "Phần lưới nào vẫn nằm trong bộ nhớ bất kể góc nhìn, tính bằng kibibyte: các mức thô nhất của nó, theo trang 32 KiB. 0 (mặc định) giữ một trang, ít nhất.",
+        "shapePreservation": "Phần hình dạng nào của lưới được giữ khi nó đơn giản hóa: không gì thêm (mặc định), hoặc diện tích mà các đường biên của nó mất đi.",
+        "edgeLengthBound": "Làm một phép đơn giản hóa tạo ra cạnh dài tốn kém hơn, để tránh tam giác dạng kim; 0 (mặc định) không giới hạn gì. Tính tương đối so với kích thước trung bình của tam giác.",
+        "holdTextureCoordinates": "Khi bật, tọa độ texture được lấy từ các đỉnh được giữ thay vì tính lại, dành cho các giá trị không được trộn lẫn. Mặc định tắt.",
+        "voxelRays": "Chỉ với kiểu Bằng khối nhỏ (voxel): số tia bắn qua mỗi khối để đọc bề mặt, tối đa 1024 (mặc định 64); 0 hoặc 1 chỉ bắn một tia. Nhiều hơn: khối chính xác hơn, nhưng dựng lâu hơn.",
+        "voxelLevel": "Từ mức chi tiết nào thì mọi thứ được làm bằng khối (mặc định 0: chỉ ở những nơi khối mịn hơn tam giác). Không có tác dụng với Bằng khối nhỏ (voxel), vì mọi mức của nó đã là khối.",
+        "voxelBackUp": "Chỉ với kiểu Bằng khối nhỏ (voxel): mỗi tia lùi lại bao nhiêu cạnh khối trước khi bắt đầu; một bề mặt bị chạm trong quãng lùi này không được tính là trúng cũng không là trượt (mặc định 0). Bị bỏ qua khi dùng tia thẳng theo trục.",
+        "voxelSeparable": "Chỉ với kiểu Bằng khối nhỏ (voxel): khi bật, các tia của một khối chỉ chạy theo ba trục của nó; khi tắt (mặc định), chúng đi theo mọi hướng.",
+        "voxelNdf": "Chỉ với kiểu Bằng khối nhỏ (voxel): khi bật (mặc định), mỗi khối ghi nhớ mức độ các hướng của bề mặt bị chạm tỏa ra, và độ sáng của nó sẽ nhám hơn khi chúng phân kỳ; khi tắt, nó chỉ giữ hướng trung bình của chúng.",
+        "voxelOpacity": "Chỉ với kiểu Bằng khối nhỏ (voxel): khi bật, mỗi khối bị tia chạm vào được giữ lại, không khối nào nhường phần phủ của mình cho hàng xóm; khi tắt (mặc định), phần phủ của một khối bị bỏ sẽ chuyển sang các hàng xóm."
+      },
+      "sizeFilter": "Với cùng các đối tượng, chỉ bản nhẹ hơn: loại bỏ các đối tượng nhỏ theo hộp bao của chúng — không lọc (mặc định), hoặc theo nửa chiều dài lớn nhất, diện tích hoặc thể tích của chúng. Một đối tượng bị loại không có bản thay thế ở xa.",
+      "minExtent": "Với bộ lọc theo chiều dài: nửa chiều dài nhỏ nhất, tính bằng mét, của hộp một đối tượng được giữ lại (mặc định 0).",
+      "minArea": "Với bộ lọc theo diện tích: diện tích nhỏ nhất, tính bằng mét vuông, của hộp một đối tượng được giữ lại (mặc định 0).",
+      "minVolume": "Với bộ lọc theo thể tích: thể tích nhỏ nhất, tính bằng mét khối, của hộp một đối tượng được giữ lại (mặc định 0).",
+      "spatiallyLoaded": "Bật (mặc định), các bản thay thế của lớp này được tải theo ô, trong phạm vi nhìn thấy. Tắt, chúng luôn được giữ tải, và lớp kế tiếp không tạo gì phía trên chúng.",
+      "cellSize": "Chỉ với cách chia “Băm không gian”: cạnh, tính bằng mét, của các ô trong lưới của lớp này (mặc định 256). Với “Tập băm”, lưới lấy từ khoảng cách tải.",
+      "loadingRange": "Chỉ với cách chia “Băm không gian”: tầm nhìn tải một ô của lớp này từ khoảng cách nào, tính bằng mét (mặc định 512). Với “Tập băm”, phạm vi lấy từ khoảng cách tải."
+    },
     "labels": {
       "sky": {
         "atmosphere": {
@@ -4670,6 +4810,146 @@
         "lightmapBake": "Nướng lightmap",
         "hairEndingPoint": "Điểm cuối sợi tóc",
         "hairGroups": "Nhóm tóc"
+      },
+      "compilerGrid": {
+        "name": "Tên",
+        "cellSize": "Kích thước ô (m)",
+        "loadingRange": "Phạm vi (m)",
+        "priority": "Ưu tiên",
+        "origin": "Gốc tọa độ (m)",
+        "blockOnSlowStreaming": "Chờ các ô lân cận",
+        "streamBounds": "Giới hạn tải",
+        "flat": "Phẳng trên mặt đất",
+        "hlodGrids": "Lưới cấp HLOD",
+        "hlodLayers": "Lớp HLOD tải theo ô",
+        "hlodLayerGrids": "Lưới riêng cho lớp",
+        "nestedLevels": "Cấp lồng nhau",
+        "pullCoarser": "Tải cả ô lớn hơn",
+        "smallByCentre": "Đối tượng nhỏ theo tâm"
+      },
+      "compilerLayer": {
+        "name": "Tên",
+        "builder": "Loại bản thay thế",
+        "parent": "Lớp kế tiếp (xa hơn)",
+        "accuracy": "Độ chính xác (m)",
+        "deviation": "Sai lệch cho phép (m)",
+        "textureSize": "Kích thước texture (pixel)",
+        "approximation": "Hình dáng dựng lại",
+        "approximationFields": {
+          "voxelClamp": "Tối đa số khối",
+          "autoThicken": "Làm dày các phần mỏng",
+          "thicknessMultiplier": "Độ dày cố định (khối)",
+          "ignoreTinyParts": "Bỏ qua các phần rất nhỏ",
+          "tinyPartMultiplier": "Kích thước phần rất nhỏ (khối)",
+          "windingThreshold": "Ngưỡng bên trong",
+          "fillGaps": "Lấp các khe hở",
+          "gapDistance": "Khe hở rộng nhất (m)",
+          "occlusion": "Bỏ các mặt bị che khuất",
+          "occludeFromBelow": "Nền che phần dưới",
+          "simplification": "Đơn giản hóa theo",
+          "triangleCount": "Số tam giác",
+          "trianglesPerSquareMetre": "Tam giác trên m²",
+          "simplifyPrePass": "Lượt nhanh trước",
+          "hardNormals": "Cạnh sắc",
+          "hardNormalAngle": "Góc cạnh sắc (°)",
+          "uvMethod": "Trải UV",
+          "uvAtlasStretch": "Độ giãn cho phép",
+          "initialPatches": "Mảnh ban đầu",
+          "curvatureAlignment": "Trọng số độ cong",
+          "mergingThreshold": "Biến dạng khi gộp",
+          "maxAngleDeviation": "Sai lệch góc tối đa (°)",
+          "captureResolution": "Độ phân giải chụp (pixel)",
+          "captureFieldOfView": "Góc nhìn khi chụp (°)",
+          "nearPlane": "Mặt phẳng gần (m)",
+          "multiSampling": "Siêu lấy mẫu",
+          "captureAnisotropy": "Lọc dị hướng",
+          "maps": "Ảnh đã nung",
+          "mapsFields": {
+            "normal": "Bản đồ pháp tuyến",
+            "roughness": "Độ nhám",
+            "metallic": "Kim loại",
+            "specular": "Phản chiếu",
+            "emissive": "Phát xạ"
+          },
+          "baseCapping": "Đóng đáy",
+          "baseHeight": "Chiều cao đáy (m)",
+          "baseThickness": "Độ dày phiến (m)",
+          "groundClipping": "Cắt theo mặt đất",
+          "groundHeight": "Chiều cao mặt đất (m)",
+          "useRenderLODMeshes": "Đọc lưới như đã lưu"
+        },
+        "simplification": "Gộp và đơn giản hóa",
+        "simplificationFields": {
+          "voxel": "Kích thước khối (m)",
+          "gapWidth": "Khe hở rộng nhất (m)",
+          "unresolvedColor": "Màu không có nguồn",
+          "transferDistance": "Khoảng truyền (m)",
+          "hardAngle": "Góc cạnh sắc (°)",
+          "normalMethod": "Tính trọng số pháp tuyến",
+          "gapSteps": "Số bước đóng khe",
+          "transferRays": "Chọn tia truyền",
+          "separateFoldedWalls": "Tách các thành gấp",
+          "serialSimplify": "Đơn giản hóa một lượt"
+        },
+        "lodSelection": "Mức chi tiết của đối tượng",
+        "lodScreenSize": "Kích thước trên màn hình",
+        "collapseEquivalentMaterials": "Gộp vật liệu giống nhau",
+        "mergeMaterials": "Hợp nhất vật liệu",
+        "bakeVertexColors": "Giữ màu đỉnh",
+        "textureSizing": "Kích thước texture theo",
+        "mapSizes": "Kích thước của mỗi bản đồ",
+        "mapSizesFields": {
+          "base": "Màu cơ sở",
+          "normal": "Pháp tuyến",
+          "tangent": "Tiếp tuyến",
+          "roughness": "Độ nhám",
+          "metallic": "Kim loại",
+          "anisotropy": "Dị hướng",
+          "specular": "Phản chiếu",
+          "emissive": "Phát xạ",
+          "opacity": "Độ mờ đục",
+          "opacityMask": "Mặt nạ độ mờ đục",
+          "ambientOcclusion": "Che khuất xung quanh"
+        },
+        "texelsPerMetre": "Texel trên mét",
+        "atlasScreenSize": "Tỷ lệ trên màn hình",
+        "atlasGutter": "Khoảng đệm giữa các mảnh (pixel)",
+        "binByTextureSize": "Ô theo kích thước texture",
+        "bakeOnMesh": "Nướng lên lưới",
+        "reuseLightmapUVs": "Tái sử dụng UV lightmap",
+        "groupIdenticalMeshes": "Nướng các đối tượng giống nhau một lần",
+        "allowVertexColors": "Màu đỉnh",
+        "uvMethod": "Trải UV",
+        "allowDoubleSided": "Cho phép hai mặt",
+        "maps": "Ảnh đã nung",
+        "translucency": "Đối tượng trong suốt",
+        "emptyTexels": "Texel trống",
+        "clusterDag": "Chi tiết tiến dần",
+        "allowDistanceField": "Trường khoảng cách",
+        "disallowClusterDag": "Không có chi tiết tiến dần",
+        "meshBuild": "Xây dựng lưới",
+        "meshBuildFields": {
+          "keptTriangles": "Tỷ lệ tam giác được giữ",
+          "trimmedError": "Sai số mục tiêu (%)",
+          "dropNearCollapsed": "Bỏ các tam giác bị sụp",
+          "alwaysResidentKib": "Luôn nằm trong bộ nhớ (KiB)",
+          "shapePreservation": "Bảo toàn hình dạng",
+          "edgeLengthBound": "Giới hạn độ dài cạnh",
+          "holdTextureCoordinates": "Giữ tọa độ texture",
+          "voxelRays": "Tia trên mỗi voxel",
+          "voxelLevel": "Mức voxel",
+          "voxelBackUp": "Lùi tia (voxel)",
+          "voxelSeparable": "Tia theo ba trục",
+          "voxelNdf": "Độ tán xạ pháp tuyến của voxel",
+          "voxelOpacity": "Giữ độ phủ"
+        },
+        "sizeFilter": "Lọc theo kích thước",
+        "minExtent": "Nửa kích thước tối thiểu (m)",
+        "minArea": "Diện tích tối thiểu (m²)",
+        "minVolume": "Thể tích tối thiểu (m³)",
+        "spatiallyLoaded": "Tải theo vùng",
+        "cellSize": "Kích thước ô (m)",
+        "loadingRange": "Phạm vi (m)"
       }
     },
     "values": {
@@ -5031,11 +5311,95 @@
           "hashSet": "Tập băm",
           "spatialHash": "Băm không gian"
         },
-        "meshBuild": {
+        "meshBuildFields": {
           "displacementEdgeSplit": {
             "seams": "Tại đường nối",
             "always-duplicate": "Luôn nhân bản"
           }
+        }
+      },
+      "compilerGrid": {
+        "streamBounds": {
+          "cell": "Ô",
+          "clipped": "Nội dung trong ô",
+          "content": "Nội dung"
+        }
+      },
+      "compilerLayer": {
+        "approximationFields": {
+          "baseCapping": {
+            "convexPolygon": "Đáy phẳng",
+            "convexSolid": "Đáy đặc"
+          },
+          "groundClipping": {
+            "cut": "Cắt tại mặt đất",
+            "cutAndFill": "Cắt và lấp",
+            "discard": "Loại bỏ phần dưới mặt đất"
+          },
+          "occlusion": {
+            "visibility": "Chỉ các mặt nhìn thấy"
+          },
+          "simplification": {
+            "fixedTriangleCount": "Số tam giác cố định",
+            "geometricTolerance": "Sai lệch cho phép",
+            "trianglesPerArea": "Tam giác trên m²"
+          },
+          "uvMethod": {
+            "charts": "Bản đồ",
+            "patches": "Miếng vá",
+            "uvAtlas": "Atlas phổ"
+          }
+        },
+        "builder": {
+          "approximate": "Hình bóng được tính lại",
+          "instanced": "Cùng các đối tượng, nhẹ hơn",
+          "merge": "Gộp thành một đối tượng",
+          "simplify": "Gộp và đơn giản hóa",
+          "voxel": "Thành các khối nhỏ (voxel)"
+        },
+        "emptyTexels": {
+          "black": "Đen",
+          "nearestChart": "Bản đồ gần nhất"
+        },
+        "lodSelection": {
+          "calculate": "Theo kích thước trên màn hình"
+        },
+        "meshBuildFields": {
+          "shapePreservation": {
+            "area": "Giữ diện tích"
+          }
+        },
+        "simplificationFields": {
+          "normalMethod": {
+            "angleWeighted": "Trọng số theo góc",
+            "areaWeighted": "Trọng số theo diện tích",
+            "equalWeighted": "Bằng nhau"
+          },
+          "transferRays": {
+            "facing": "Hướng vào bề mặt",
+            "nearest": "Gần nhất"
+          }
+        },
+        "sizeFilter": {
+          "area": "Diện tích",
+          "extent": "Nửa kích thước lớn nhất"
+        },
+        "textureSizing": {
+          "biased": "Pháp tuyến kích thước đầy đủ",
+          "drawDistance": "Theo khoảng cách hiển thị",
+          "fixed": "Kích thước cố định",
+          "screenSize": "Theo kích thước trên màn hình",
+          "texelDensity": "Theo mật độ texel"
+        },
+        "translucency": {
+          "seenThrough": "Nhìn xuyên qua",
+          "surfaceOnly": "Chỉ bề mặt"
+        },
+        "uvMethod": {
+          "legacy": "Bố cục cũ",
+          "patchBuilder": "Miếng vá",
+          "uvAtlas": "Atlas phổ",
+          "xAtlas": "Bản đồ (xAtlas)"
         }
       }
     },

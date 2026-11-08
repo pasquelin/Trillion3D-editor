@@ -25,6 +25,7 @@ export const TEMPLATE_WORDS: Record<CreatableKind, Words> = {
   material: inDocuments('materialTemplates', 'materialTemplateHints'),
   particleSystem: inDocuments('particleTemplates', 'particleTemplateHints'),
   dataTable: inDocuments('dataTableTemplates', 'dataTableTemplateHints'),
+  hlodLayer: inDocuments('hlodLayerTemplates', 'hlodLayerTemplateHints'),
   // Made from nothing, as ADS's New window makes one: no starting point to name it after.
   skybox: inDocuments('', ''),
   texture: inDocuments('imageTemplates', 'imageTemplateHints'),

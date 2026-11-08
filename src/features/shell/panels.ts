@@ -612,6 +612,7 @@ const FILE_VIEWS: readonly DocumentKind[] = [
   'gui',
   'inputMap',
   'animationGraph',
+  'hlodLayer',
   'audio',
   'character',
 ]

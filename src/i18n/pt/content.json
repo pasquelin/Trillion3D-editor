@@ -54,7 +54,8 @@
       "dataTable": "Tabela de dados",
       "other": "Arquivo",
       "project": "Projeto",
-      "skybox": "Skybox"
+      "skybox": "Skybox",
+      "hlodLayer": "Camada HLOD"
     },
     "trashEmpty": "A lixeira está vazia.",
     "menu": {
@@ -147,7 +148,8 @@
         "particleSystem": "Sistemas de partículas",
         "dataTable": "Tabelas de dados",
         "other": "Outros arquivos",
-        "skybox": "Céus"
+        "skybox": "Céus",
+        "hlodLayer": "Camadas HLOD"
       }
     },
     "collections": {
@@ -208,7 +210,8 @@
       "levelSequence": "As sequências do jogo: cinemáticas e animações roteirizadas, que o Sequenciador abre",
       "material": "Os materiais e instâncias de material aplicados às malhas; cada um abre no editor de material",
       "particleSystem": "Os sistemas de partículas: fogo, fumaça, faíscas… um efeito de partículas reproduz um deles na cena",
-      "skybox": "Os céus: uma imagem ou um vídeo em 360°, seu sol e sua gradação de cor; cada um abre no próprio editor, e um duplo clique em uma imagem guardada aqui faz dela um céu"
+      "skybox": "Os céus: uma imagem ou um vídeo em 360°, seu sol e sua gradação de cor; cada um abre no próprio editor, e um duplo clique em uma imagem guardada aqui faz dela um céu",
+      "hlodLayer": "As camadas HLOD: as receitas dos modelos simplificados que substituem os objetos distantes; cada uma abre na sua aba"
     },
     "importing": {
       "writing": "Gravando…",
