@@ -33,9 +33,6 @@ const CharacterAnimationWindow = lazy(async () => ({
   default: (await import('@/features/character/components/CharacterAnimationWindow'))
     .CharacterAnimationWindow,
 }))
-const ScenePartitionWindow = lazy(async () => ({
-  default: (await import('@/features/level/ScenePartitionWindow')).ScenePartitionWindow,
-}))
 const BulkRenameDialog = lazy(async () => ({
   default: (await import('@/features/content/BulkRenameDialog')).BulkRenameDialog,
 }))
@@ -88,8 +85,6 @@ function DialogFor({ request }: { request: DialogRequest }) {
       return <FileInfoWindow path={request.path} onClose={() => settle(request)} />
     case 'characterAnimation':
       return <CharacterAnimationWindow path={request.path} onClose={() => settle(request)} />
-    case 'scenePartition':
-      return <ScenePartitionWindow onClose={() => settle(request)} />
     case 'bulkRename':
       return <BulkRenameDialog paths={request.paths} onClose={() => settle(request)} />
     case 'about':

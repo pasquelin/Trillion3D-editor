@@ -25,6 +25,7 @@ import { MATERIAL_ACTIONS } from '@/features/material/actions'
 import { PARTICLE_ACTIONS } from '@/features/particles/actions'
 import { SKYBOX_ACTIONS } from '@/features/skybox/actions'
 import { DATA_TABLE_ACTIONS } from '@/features/dataTable/actions'
+import { HLOD_LAYER_ACTIONS } from '@/features/hlod/actions'
 import { TERRAIN_ACTIONS } from '@/features/landscape/actions'
 import { FOLIAGE_ACTIONS } from '@/features/foliage/actions'
 import { SCULPT_ACTIONS } from '@/features/landscape/sculptActions'
@@ -75,6 +76,7 @@ export function registerAllActions(): void {
     ...PARTICLE_ACTIONS,
     ...SKYBOX_ACTIONS,
     ...DATA_TABLE_ACTIONS,
+    ...HLOD_LAYER_ACTIONS,
     ...LIBRARY_ACTIONS,
     ...AUDIO_ACTIONS,
     ...IMAGE_ACTIONS,

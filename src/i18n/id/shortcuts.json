@@ -697,6 +697,10 @@
     "canvasResetColors": {
       "title": "Warna bawaan",
       "help": "Menempatkan hitam di depan dan putih di belakang."
+    },
+    "hlodLayerNew": {
+      "title": "Lapisan HLOD baru",
+      "help": "Membuka jendela Dokumen baru pada lapisan HLOD: nama, titik awal, dan folder-nya"
     }
   },
   "keys": {

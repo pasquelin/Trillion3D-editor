@@ -333,11 +333,90 @@ triangleBudget, threads, ramBudgetMb, cache, onProgress, signal, compilerModule 
        `hlod`, `partitionGrids`) dans une fenêtre ouverte depuis les Détails de la scène, et la
        règle de chaque maillage ou modèle sur l'acteur lui-même (`Actor.partition`, sous les noms
        ci-dessus plus `hlodLayer`, `drawDistance`, `farField`), éditée dans ses Détails, seul ou à
-       plusieurs. Actions : `level.getPartition`, `level.setHlodLayers`, `level.renameHlodLayer`,
-       `level.setPartitionGrids`, `level.renamePartitionGrid`, `level.setActorPartition`,
-       `level.showPartition`. Enregistré avec la scène, sans effet à l'écran. « Construire les
+       plusieurs. Depuis le 8 novembre 2026 : les couches sont des fichiers `.hlod.json`
+       (`hlodLayer.*`), la scène en nomme une par défaut (`level.setDefaultHlodLayer`), et un
+       acteur choisit sa distance de chargement parmi des paliers qui deviennent des grilles
+       (`level.setActorPartition`, `runtimeGrid`). Actions : `level.getPartition`,
+       `level.setDefaultHlodLayer`, `level.setPartitionGrids`, `level.renamePartitionGrid`,
+       `level.setActorPartition`. Enregistré avec la scène, sans effet à l'écran. « Construire les
        HLOD » reste grisé : quand le moteur donne sa forme d'entrée, l'éditeur traduit ces
        règles (`hlodLayer` en `hlod.assign`, le reste en `objectSettings.objects`) et l'active.
+     - **Besoins de l'éditeur, transmis à la session moteur le 8 novembre 2026** (son plan en
+       six lots : 1 monde compilé depuis les sources placées, 2 squelettes, animations,
+       lumières, instances, physique, 3 contrat dans `prepareInBrowser`, 4 l'éditeur active
+       « Construire les HLOD », 5 portée par grille et événements par cellule, 6 le joueur comme
+       source) :
+       1. **Les maillages de l'éditeur n'ont pas de fichier source.** Un acteur `mesh` est une
+          forme (`box`, `sphere`, `cylinder`, `cone`, `torus`, `plane`, `capsule` et ses
+          dimensions) avec un matériau décrit (`MaterialDesc` : couleur, rugosité, métallicité,
+          émission, cartes) ou un fichier de matériau `.mtlx` (graphe). L'éditeur n'exporte pas de
+          glTF. Il faut soit une forme d'entrée qui accepte ces formes et ces matériaux, soit dire
+          à l'éditeur d'écrire un glTF par maillage dans `files` ; et dire si un matériau en graphe
+          se cuit dans un HLOD.
+       2. **Chaque nœud garde l'id de son acteur** (`Actor.id`), dans le dossier compilé et à
+          l'exécution : un clic sur un remplaçant ou un objet diffusé doit nommer l'acteur
+          (Outliner, Détails, contour), une erreur doit le nommer, les scripts le trouvent par
+          `game.find`. Une règle vise un acteur par son id, et un nœud d'un modèle placé par
+          (acteur, nœud) : deux modèles posés qui ont chacun un `Chair` ne doivent pas se mélanger.
+       3. **Les réglages propres d'un modèle** (`<dossier>/.compile.json` : ses couches, ses
+          règles par nœud) : dire si le monde de la scène les lit sous la règle de l'acteur, ou
+          les ignore.
+       4. **La règle d'un acteur, sous les noms du moteur** : `hlodLayer` (traduit en
+          `hlod.assign`), `hlodInclude`, `hlodInstance`, `spatiallyLoaded`, `runtimeGrid`,
+          `drawDistance`, `farField`. Les grilles de la scène avec `hlodLayerGrids` : déjà au
+          moteur (`f802a6fc60`), pas encore dans les fenêtres de l'éditeur.
+       5. **Reconstruire peu** : déplacer un acteur ne doit pas recuire toute la scène. Il faut
+          une clé de cache par cellule, et la liste des acteurs de chaque cellule avec
+          l'empreinte de ce qu'elle a cuit, pour que l'éditeur marque « HLOD à reconstruire »
+          les seules cellules touchées et ne relance qu'elles.
+       6. **Dans la vue d'édition**, les acteurs restent vivants (on les déplace) : il faut
+          pouvoir charger les seuls remplaçants d'un monde cuit pour les prévisualiser, sans
+          dessiner deux fois un acteur, et voir quel niveau chaque cellule affiche
+          (`diagnostic.mode = 'hlod'` est public ; une vue des cellules et de leurs grilles
+          manque).
+       7. **En jeu et à l'export**, le monde cuit remplace les acteurs statiques, mais un acteur
+          scripté, physique dynamique ou animé reste un objet à lui (une poignée par acteur,
+          que le plan dit absente) : dire ce que le moteur fait d'un acteur `hlodInclude: false`
+          ou `spatiallyLoaded: false`.
+       8. **Les sortes d'acteurs** : ce que chaque sorte devient (maillage, modèle, modèle animé
+          qui reste sans HLOD, lumière sans remplaçant, feuillage peint de `Level.foliage` en
+          instances, terrain plus tard, le reste — particules, sons, déclencheurs, caméras —
+          jamais), pour que l'éditeur grise exactement ce que le moteur refuse.
+       9. **Progression, annulation, erreurs** comme `prepareInBrowser` aujourd'hui, avec l'id
+          de l'acteur en cause ; le même dossier en natif et en WebAssembly.
+     - **Réponse du moteur, lot 1 (`40e9f9b6c0`, sur `develop`, pas encore épinglé)** : un
+       fichier monde `.t3dworld` (`{ "format": "trillion3d-world-1", "actors": [{ id, source,
+       translation, rotation, scale | matrix, settings }] }`), donné comme `main` à
+       `prepareInBrowser`, les modèles dans `files` ; les options du travail (`hlod`,
+       `partitionGrids`, `objectSettings`) ne changent pas (docs du moteur
+       `docs/compiler/input-formats.md`, « World files »). Point par point :
+       1. un `.glb` par acteur `mesh`, à la tessellation que l'éditeur dessine ; un matériau en
+          graphe (`.mtlx`) ne se compile pas : à griser ;
+       2. chaque nœud porte `extras.actor` ; la racine d'un acteur porte son id pour nom ; règle
+          `{ "extras": { "actor": id } }`, ou avec `node` pour un nœud précis ; erreurs
+          `world actor "<id>": …` ;
+       3. le `.compile.json` d'un modèle placé est ignoré ;
+       4. la couche s'écrit `hlod` dans `settings` (pas `hlodLayer`), puis `hlodInclude`,
+          `hlodInstance`, `spatiallyLoaded`, `runtimeGrid`, `drawDistance`, `farField`,
+          `skinnedInstance` ; une règle `objectSettings` l'emporte ;
+       5. et 6. clé de cache par cellule, liste des acteurs par cellule, aperçu des seuls
+          remplaçants, vue des cellules : pas encore ;
+       7. `hlodInclude: false` : diffusé dans sa cellule, sans remplaçant ; `spatiallyLoaded:
+          false` : toujours chargé ; les acteurs scriptés, physiques ou animés restent hors du
+          monde ;
+       8. maillage (en `.glb`) et modèle statique : oui ; modèle animé, à squelette ou instancié :
+          refusé (`WORLD_ACTOR_UNSUPPORTED`) ; feuillage au lot 2 ; lumières, caméras, particules,
+          sons, déclencheurs : hors du monde ;
+       9. progression et annulation comme `prepare`, même dossier en natif et en WebAssembly.
+     - **Demandé au moteur le 8 novembre 2026 : cuire un matériau en graphe en images.** Sans
+       cela, un objet qui porte un `.mtlx` reste hors du monde et du HLOD, alors que l'éditeur de
+       matériaux ne fait que des graphes. Le compilateur évalue le graphe (le même `MaterialGraph`
+       qu'au runtime, un seul mécanisme) et le cuit dans l'espace UV de la primitive : couleur,
+       normale, rugosité, métal, émission, opacité, occlusion, aux tailles des couches. Les objets
+       proches gardent leur graphe vivant ; ce qui dépend du temps ou de la caméra est figé et
+       compté dans un avertissement ; les erreurs nomment l'acteur et le nœud. **En attendant** :
+       le HLOD d'un tel objet est grisé, avec la raison. Si le moteur tarde, l'éditeur peut cuire
+       lui-même le graphe avant d'écrire le `.glb` (`capture.surface`).
 - **HLOD dans un modèle compilé (côté éditeur)** : la fenêtre Compilation reçoit des réglages
   propres à chaque modèle (préremplis depuis ceux du projet, enregistrés avec le modèle), un
   bouton « Recompiler », et la couche HLOD choisie objet par objet, écrite dans les options du

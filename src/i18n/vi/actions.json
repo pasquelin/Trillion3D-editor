@@ -38,12 +38,10 @@
       "attach": "Gắn các actor",
       "lockMovement": "Khóa di chuyển",
       "getPartition": "Đọc HLOD và lưới tải của cảnh",
-      "setHlodLayers": "Đặt các lớp HLOD của cảnh",
-      "renameHlodLayer": "Đổi tên một lớp HLOD của cảnh",
       "setPartitionGrids": "Đặt các lưới tải của cảnh",
       "renamePartitionGrid": "Đổi tên một lưới của cảnh",
       "setActorPartition": "Đặt HLOD và cách tải của một actor",
-      "showPartition": "Mở HLOD và lưới tải của cảnh"
+      "setDefaultHlodLayer": "Chọn lớp HLOD của cảnh"
     },
     "project": {
       "list": "Liệt kê các dự án",
@@ -623,6 +621,17 @@
     "cloud": {
       "browseAccountLibrary": "Duyệt thư viện từ xa",
       "pull": "Lấy về các tài nguyên từ xa"
+    },
+    "hlodLayer": {
+      "list": "Liệt kê các lớp HLOD",
+      "get": "Đọc một lớp HLOD",
+      "create": "Lớp HLOD mới",
+      "set": "Thay thế một lớp HLOD",
+      "update": "Sửa một lớp HLOD",
+      "save": "Lưu lớp HLOD",
+      "undo": "Hoàn tác trong lớp HLOD",
+      "redo": "Làm lại trong lớp HLOD",
+      "createChain": "Tạo toàn bộ chuỗi HLOD"
     }
   }
 }

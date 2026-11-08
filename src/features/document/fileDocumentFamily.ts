@@ -133,12 +133,16 @@ export function fileFamily<T>(spec: FileFamilySpec<T>) {
     documents.held(path).ahead ? { problem: typedProblem(path) } : {}
 
   /**
-   * One undoable step of the file, its tab opened; an edit that changes nothing is no step. A step
-   * of the gesture it was asked in, whatever lands during the read.
+   * One undoable step of the file, its tab opened unless `show` is false; an edit that changes
+   * nothing is no step. A step of the gesture it was asked in, whatever lands during the read.
    */
-  async function edit(path: string | undefined, next: (held: T) => T): Promise<string> {
+  async function edit(
+    path: string | undefined,
+    next: (held: T) => T,
+    show = true,
+  ): Promise<string> {
     const gesture = currentEditGesture()
-    const at = await target(path)
+    const at = await target(path, show)
     readBackTyped(at)
     inEditGesture(gesture, () => documents.change(at, next(value(at))))
     return at

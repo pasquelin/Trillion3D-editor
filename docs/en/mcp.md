@@ -167,7 +167,14 @@ compiler in `TRILLION3D_COMPILER_BIN`, then in the Trillion3D checkout named in 
   name is its own: HLOD layer, inclusion, keep as itself, spatial loading,
   runtime grid, draw distances, far field), `compile.rebuild` (Build HLODs for that
   model) and `compile.showModelSettings`. A model is named by its folder, a file inside it or its
-  source.
+  source. `runtimeGrid` also takes a preset distance (`VeryNear`, `Near`, `Medium`, `Far`,
+  `VeryFar`, `Horizon`, `Distant`), made into a grid.
+- A scene's loading and HLOD: HLOD layers are `.hlod.json` files (`hlodLayer.list`,
+  `hlodLayer.get`, `hlodLayer.create`, `hlodLayer.set`, `hlodLayer.update`, `hlodLayer.save`,
+  `hlodLayer.undo`, `hlodLayer.redo`); `level.getPartition`, `level.setDefaultHlodLayer` (the
+  scene's default layer), `level.setPartitionGrids` and `level.renamePartitionGrid` (its loading
+  distances), `level.setActorPartition` (an actor's distance, a preset included, always loaded, its
+  layer by path, its draw distances).
 - Long tasks of the editor itself (a sky export): `skybox.export` answers within 50 s, else with
   `{ taskId }`; `task.wait {taskId, seconds}` waits at most 50 s and answers the task as it
   stands, `tasks.list` lists those running and `task.cancelLocalTask {taskId}` stops one (what was

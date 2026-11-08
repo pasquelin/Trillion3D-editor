@@ -697,6 +697,10 @@
     "canvasResetColors": {
       "title": "デフォルトの色",
       "help": "前景色を黒、背景色を白に戻します。"
+    },
+    "hlodLayerNew": {
+      "title": "新規HLODレイヤー",
+      "help": "新規ドキュメント ウィンドウを開き、HLODレイヤーの名前、開始テンプレート、フォルダーを指定します"
     }
   },
   "keys": {

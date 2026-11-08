@@ -54,7 +54,8 @@
       "dataTable": "Datentabelle",
       "other": "Datei",
       "project": "Projekt",
-      "skybox": "Skybox"
+      "skybox": "Skybox",
+      "hlodLayer": "HLOD-Layer"
     },
     "trashEmpty": "Der Papierkorb ist leer.",
     "menu": {
@@ -147,7 +148,8 @@
         "particleSystem": "Partikelsysteme",
         "dataTable": "Datentabellen",
         "other": "Andere Dateien",
-        "skybox": "Himmel"
+        "skybox": "Himmel",
+        "hlodLayer": "HLOD-Layer"
       }
     },
     "collections": {
@@ -208,7 +210,8 @@
       "levelSequence": "Die Sequenzen des Spiels: Zwischensequenzen und skriptgesteuerte Animationen, die der Sequencer öffnet",
       "material": "Die Materialien und Materialinstanzen, die Meshes tragen; jedes öffnet sich im Materialeditor",
       "particleSystem": "Die Partikelsysteme: Feuer, Rauch, Funken… Ein Effekt-Akteur spielt eines davon in der Szene ab",
-      "skybox": "Die Himmel: ein Bild oder ein Video mit 360°, ihre Sonne und ihre Farbkorrektur; jeder öffnet sich in seinem eigenen Editor, und ein Doppelklick auf ein hier abgelegtes Bild macht daraus einen Himmel"
+      "skybox": "Die Himmel: ein Bild oder ein Video mit 360°, ihre Sonne und ihre Farbkorrektur; jeder öffnet sich in seinem eigenen Editor, und ein Doppelklick auf ein hier abgelegtes Bild macht daraus einen Himmel",
+      "hlodLayer": "Die HLOD-Layer: Rezepte für vereinfachte Modelle, die ferne Objekte ersetzen; jeder öffnet sich in seinem eigenen Tab"
     },
     "importing": {
       "writing": "Schreiben…",

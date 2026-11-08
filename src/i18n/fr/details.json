@@ -458,11 +458,48 @@
       "apertureHint": "Ouverture de l’objectif en nombre f, de 1 à 32 : plus elle est grande, plus la scène reste nette."
     },
     "partition": {
-      "title": "HLOD et chargement par zones",
-      "pending": "Le moteur ne sait pas encore construire le HLOD d’une scène entière : ces réglages sont gardés avec la scène, et n’ont pas encore d’effet.",
-      "open": "Couches HLOD et grilles…",
-      "openHint": "Ouvre les couches HLOD et les grilles de chargement de cette scène, parmi lesquelles chaque acteur prend sa place dans ses Détails.",
-      "build": "Construire les HLOD"
+      "title": "HLOD",
+      "defaultLayer": "Couche HLOD",
+      "defaultLayerHint": "La couche qui fabrique la maquette lointaine de chaque objet qui n’en choisit pas une autre. « Chaîne par défaut du moteur » : ses 4 couches, hlod0 à hlod3, celles du mode simple. Déposez ici un fichier de couche HLOD, ou « + » pour en créer.",
+      "noLayer": "Chaîne par défaut du moteur",
+      "sceneLayer": "Celle de la scène ({{name}})",
+      "layerHint": "La couche HLOD qui fabrique la maquette de cet objet quand il est loin. « Celle de la scène » : la couche par défaut de la scène, sinon la chaîne par défaut du moteur. Déposez ici un fichier de couche HLOD, ou « + » pour en créer.",
+      "refused": {
+        "animated": "Un modèle animé reste un objet à part : il n’entre pas encore dans le chargement par zones ni dans le HLOD. Le moteur y travaille.",
+        "scripted": "Un objet qui porte un script ou un composant qui le bouge reste un objet à part : il n’entre pas encore dans le chargement par zones ni dans le HLOD. Le moteur y travaille.",
+        "moving": "Un objet que la physique fait bouger reste un objet à part : il n’entre pas encore dans le chargement par zones ni dans le HLOD. Le moteur y travaille.",
+        "graphMaterial": "Son matériau est un graphe, que le moteur ne sait pas encore cuire en images pour la maquette lointaine : l’objet reste à part en attendant. Le moteur y travaille."
+      }
+    },
+    "hlod": {
+      "stages": {
+        "object": "Objet en 3D (m)",
+        "grouped": "Regroupés (m)",
+        "near": "HLOD près (m)",
+        "medium": "HLOD moyen (m)",
+        "far": "HLOD loin (m)",
+        "level": "Niveau {{level}} (m)"
+      },
+      "stageHints": {
+        "object": "Jusqu’où l’objet est dessiné lui-même, en mètres. Son détail baisse tout seul avec la distance (vue « Niveau de détail » pour le voir). Au-delà, ses maquettes prennent le relais.",
+        "grouped": "Jusqu’où les mêmes objets, regroupés pour coûter moins cher, sont dessinés : à l’œil, aucune différence. Par défaut, {{factor}} fois la distance de l’objet en 3D.",
+        "near": "Jusqu’où la première maquette est dessinée : les objets d’une case fusionnés en un seul. Par défaut, {{factor}} fois la distance de l’objet en 3D.",
+        "medium": "Jusqu’où une maquette plus simple, sur des cases plus grandes, est dessinée. Par défaut, {{factor}} fois la distance de l’objet en 3D.",
+        "far": "Jusqu’où la maquette la plus simple est dessinée ; au-delà, plus rien, sauf avec « À l’infini ». Par défaut, {{factor}} fois la distance de l’objet en 3D.",
+        "level": "Jusqu’où la couche « {{name}} » de la chaîne réglée en mode expert est dessinée. Par défaut, {{factor}} fois la distance de l’objet en 3D."
+      },
+      "forever": "À l’infini",
+      "foreverHint": "Activé, la dernière maquette reste dessinée à toute distance : un objet réglé « Toujours » ne disparaît jamais, jusqu’à l’horizon.",
+      "preview": "Aperçu",
+      "previewWaits": "Montrera l’objet tel qu’il est à cette étape. Le moteur ne fabrique pas encore les maquettes d’une scène : l’aperçu viendra avec elles.",
+      "visible": "Visible jusqu’à",
+      "visibleHint": "Jusqu’où on voit cet objet. Une distance : au-delà, il disparaît, sans maquette (une poubelle à 256 m). Sinon, il passe par les maquettes de la scène, jusqu’à la dernière, ou toujours si la scène a « À l’infini » (un bâtiment).",
+      "always": "Toujours",
+      "expert": "Mode expert",
+      "expertHint": "Désactivé : les étapes d’un objet, de près à loin, une distance par étape. Activé : tous les réglages du moteur — les étapes du mode simple sont la distance de chargement de l’objet, puis une chaîne de couches HLOD, chacune avec sa portée. Vaut pour toutes les sections HLOD.",
+      "foreverFrom": "de {{distance}} à l’infini",
+      "hashSetOnly": "Ces étapes ne valent que pour le découpage par défaut du moteur : cette scène en choisit un autre, réglez-la en mode expert.",
+      "untilLast": "Avec ses maquettes, jusqu’à {{distance}}"
     }
   }
 }

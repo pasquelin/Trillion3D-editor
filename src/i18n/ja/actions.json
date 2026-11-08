@@ -38,12 +38,10 @@
       "attach": "アクターをアタッチ",
       "lockMovement": "移動をロック",
       "getPartition": "シーンのHLODとグリッドを読み取る",
-      "setHlodLayers": "シーンのHLODレイヤーを設定",
-      "renameHlodLayer": "シーンのHLODレイヤーの名前を変更",
       "setPartitionGrids": "シーンのストリーミンググリッドを設定",
       "renamePartitionGrid": "シーンのグリッドの名前を変更",
       "setActorPartition": "アクターのHLODと読み込みを設定",
-      "showPartition": "シーンのHLODとグリッドを開く"
+      "setDefaultHlodLayer": "シーンのHLODレイヤーを選択"
     },
     "project": {
       "list": "プロジェクトを一覧",
@@ -623,6 +621,17 @@
     "cloud": {
       "browseAccountLibrary": "リモートのライブラリを閲覧",
       "pull": "リモートのアセットを取り込む"
+    },
+    "hlodLayer": {
+      "list": "HLODレイヤーを一覧表示",
+      "get": "HLODレイヤーを読み取る",
+      "create": "新規HLODレイヤー",
+      "set": "HLODレイヤーを置き換える",
+      "update": "HLODレイヤーを変更",
+      "save": "HLODレイヤーを保存",
+      "undo": "HLODレイヤーで取り消し",
+      "redo": "HLODレイヤーでやり直し",
+      "createChain": "完全なHLODチェーンを作成"
     }
   }
 }

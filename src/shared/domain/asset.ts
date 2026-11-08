@@ -37,6 +37,7 @@ export const ASSET_TYPES: readonly AssetType[] = [
   'particleSystem',
   'dataTable',
   'skybox',
+  'hlodLayer',
   'other',
 ]
 

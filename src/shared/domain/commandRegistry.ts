@@ -153,6 +153,13 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     defaultBinding: null,
   }),
   command({
+    id: 'hlodLayer.new',
+    scope: 'global',
+    titleKey: 'commands.hlodLayerNew.title',
+    helpKey: 'commands.hlodLayerNew.help',
+    defaultBinding: null,
+  }),
+  command({
     id: 'script.new',
     scope: 'global',
     titleKey: 'commands.scriptNew.title',

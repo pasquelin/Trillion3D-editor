@@ -199,5 +199,8 @@ Propre à l'éditeur :
   partagé, au clavier comme à la souris, nommé par le titre pour un lecteur d'écran. Sa bulle dit ce
   qu'il allume ; grisé (règle 9), elle dit d'abord quoi activer (`tipOf`). Les lignes de la section
   ne s'affichent que tant qu'il est allumé.
+- `PropertySection.tsx` et `PropertySectionHead.tsx` (`nested`) : une section dans le corps d’une
+  autre n’ajoute aucun retrait ; son titre, sa phrase et ses lignes s’alignent sur celles de la
+  section autour, à toute profondeur (demandé par l’auteur le 8 novembre 2026).
 - `PropertyControl.tsx` : sa bulle passe par `tipOf` (`fieldDisabled.ts`), comme celle de toute
   ligne grisée : la raison finit sa phrase avant l'aide.

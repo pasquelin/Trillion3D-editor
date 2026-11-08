@@ -19,7 +19,8 @@
       "particleSystem": "Particle System",
       "dataTable": "Data Table",
       "skybox": "Sky",
-      "model": "3D model"
+      "model": "3D model",
+      "hlodLayer": "HLOD layer"
     },
     "model": {
       "compiling": "Compiling the model…",
@@ -43,7 +44,8 @@
       "particleSystem": "New particle system",
       "dataTable": "New data table",
       "skybox": "New sky",
-      "texture": "New image"
+      "texture": "New image",
+      "hlodLayer": "New HLOD layer"
     },
     "missing": "This document is no longer open.",
     "saveRefusedGuiTooNew": "This interface comes from a file written by a newer build of the studio. Saving would erase what this build cannot read — update the studio, or start from a new interface.",
@@ -2992,6 +2994,18 @@
       "normal": "1024 × 1024 in #8080ff: a flat normal map, to dig or emboss",
       "roughness": "1024 × 1024 in mid grey: a roughness map to lighten (matte) or darken (glossy)",
       "mask": "1024 × 1024 in black: a mask to paint white where the effect should show"
+    },
+    "hlodLayerTemplates": {
+      "light": "Light",
+      "merged": "Merged",
+      "simplified": "Simplified",
+      "silhouette": "Silhouette"
+    },
+    "hlodLayerTemplateHints": {
+      "light": "The same objects, lighter: a forest stays a forest from afar",
+      "merged": "All the objects of a cell become one object, with one texture",
+      "simplified": "Merged into one object, then lightened with fewer triangles",
+      "silhouette": "A rebuilt hull with its textures photographed: the lightest, for the farthest"
     }
   }
 }

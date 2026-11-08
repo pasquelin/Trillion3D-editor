@@ -37,6 +37,13 @@ export type PropertySectionHeadProps = {
    * exactly — more, and the bin leaves the column every reset under it stands in.
    */
   plate?: boolean
+  /** Standing in another section's body: no inset, so it lines up with the rows around it. */
+  nested?: boolean
+  /**
+   * A short value read at the end of the heading, folded or not, in plain case: what the section
+   * stands at (« 100 m »), so a list of folded sections reads without opening any.
+   */
+  aside?: string
   scId?: string
 }
 
@@ -54,6 +61,8 @@ export function PropertySectionHead({
   actions,
   enable,
   plate,
+  nested = false,
+  aside,
   scId,
 }: PropertySectionHeadProps) {
   const { t } = useTranslation()
@@ -76,14 +85,24 @@ export function PropertySectionHead({
           onClick={toggle}
           className={cn(
             'text-text flex h-(--sc-control) w-full cursor-pointer items-center gap-2',
-            'text-tiny border-none bg-transparent px-2 text-start font-medium tracking-wide uppercase',
+            'text-tiny border-none bg-transparent text-start font-medium tracking-wide uppercase',
+            nested ? 'px-0' : 'px-2',
           )}
         >
           <UiIcon path={open ? mdiChevronDown : mdiChevronRight} size={14} />
           {title}
         </button>
       </h3>
-      {enable && <SectionSwitch title={title} enable={enable} plate={plate} scId={scId} />}
+      {aside && (
+        <span
+          className={cn('text-muted shrink-0 text-xs', !(open && actions) && !enable && 'pe-2')}
+        >
+          {aside}
+        </span>
+      )}
+      {enable && (
+        <SectionSwitch title={title} enable={enable} plate={plate || nested} scId={scId} />
+      )}
       {/* Only while unfolded: a button acting on rows nobody can see is a press with no reading.
           `FieldActions` rather than a box of its own — the end column of a property line and the
           end of its heading answer to one gauge. */}

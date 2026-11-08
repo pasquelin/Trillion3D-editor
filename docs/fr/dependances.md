@@ -35,7 +35,7 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
 - **Personnage :** échelle, reciblage, pose, profils, animation ; matériau sans place dans une source glTF, opacité hors mélange, seuil hors découpe (`materialFieldsOf`).
 - **Feuillage :** sans modèle, verrouillé, caché ; procédural ; couches ; herbe.
 - **Couche de paysage :** verrouillée ou cachée ; dispersion ; retouche, hauteurs, placement.
-- **HLOD et chargement d’un acteur :** sans couche, une note à la place des champs du HLOD ; chargé avec la scène, la grille d’exécution est grisée ; **Construire les HLOD** est grisé tant que le moteur ne sait pas construire une scène entière.
+- **Chargement et HLOD d’un acteur :** sans couche HLOD (ni la sienne ni celle de la scène), « Dans le HLOD » et « Garder tel quel » sont grisés ; « Garder tel quel » attend aussi « Dans le HLOD » ; le chargement par zones coupé (un modèle, `partitionGrid: false`) grise « Chargement » ; un acteur que la construction laisse à part (modèle animé, script ou composant, physique dynamique ou cinématique, matériau en graphe) a toute la section grisée, avec la raison (`partitionRefusal`).
 - **Son :** sans fichier ; air ; transition ; cône ; volume audio ; réverbération.
 - **Composants :** actif éteint, aller-retour, réglages de script sans fichier.
 - **Séquence :** transition, pentes, fondus, boucle, sous-piste, caméra, lecture au démarrage.

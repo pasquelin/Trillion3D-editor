@@ -38,12 +38,10 @@
       "attach": "إرفاق ممثلين",
       "lockMovement": "قفل النقل",
       "getPartition": "قراءة HLOD وشبكات المشهد",
-      "setHlodLayers": "ضبط طبقات HLOD للمشهد",
-      "renameHlodLayer": "إعادة تسمية طبقة HLOD في المشهد",
       "setPartitionGrids": "ضبط شبكات التحميل للمشهد",
       "renamePartitionGrid": "إعادة تسمية شبكة في المشهد",
       "setActorPartition": "ضبط HLOD والتحميل لممثّل",
-      "showPartition": "فتح HLOD وشبكات المشهد"
+      "setDefaultHlodLayer": "اختيار طبقة HLOD للمشهد"
     },
     "project": {
       "list": "سرد المشاريع",
@@ -623,6 +621,17 @@
     "cloud": {
       "browseAccountLibrary": "تصفّح المكتبة البعيدة",
       "pull": "جلب أصول بعيدة"
+    },
+    "hlodLayer": {
+      "list": "سرد طبقات HLOD",
+      "get": "قراءة طبقة HLOD",
+      "create": "طبقة HLOD جديدة",
+      "set": "استبدال طبقة HLOD",
+      "update": "تعديل طبقة HLOD",
+      "save": "حفظ طبقة HLOD",
+      "undo": "تراجع في طبقة HLOD",
+      "redo": "إعادة في طبقة HLOD",
+      "createChain": "إنشاء سلسلة HLOD كاملة"
     }
   }
 }

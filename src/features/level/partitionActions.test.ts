@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { beginEditGesture, endEditGesture } from '@/core/gesture'
 import { emptyLevel, meshActor, lightActor } from '@/model/factory'
@@ -11,16 +11,6 @@ import { CLIPBOARD_ACTIONS } from './clipboardActions'
 import { PARTITION_ACTIONS } from './partitionActions'
 import { actorSettingsOf } from './partitionRule'
 
-vi.mock('@/features/compile/options', () => ({
-  compilerFields: async () => ({
-    hlod: {
-      properties: {
-        layers: { items: { properties: { builder: { enum: ['instanced', 'merge'] } } } },
-      },
-    },
-  }),
-}))
-
 const box = (id: string): Actor => ({ ...meshActor('box', id), id })
 const level = () => {
   const open = useLevelStore.getState().level
@@ -28,29 +18,31 @@ const level = () => {
   return open
 }
 const actor = (id: string) => level().actors.find(one => one.id === id)
-const LAYERS = [
-  { name: 'near', builder: 'instanced', parent: 'far' },
-  { name: 'far', builder: 'merge' },
-]
+const NEAR = 'HLOD/Near.hlod.json'
+const FAR = 'HLOD/Far.hlod.json'
+const layerFile = (builder: string) =>
+  JSON.stringify({ format: 'trillion3d.hlodLayer', version: 1, builder })
 const GRIDS = [{}, { name: 'Far', cellSize: 512, loadingRange: 2048 }]
 
 beforeAll(() => registerActions([...LEVEL_ACTIONS, ...CLIPBOARD_ACTIONS, ...PARTITION_ACTIONS]))
 
 beforeEach(async () => {
-  useProjectStore.setState({ fs: memoryFileSystem() })
+  useProjectStore.setState({
+    fs: memoryFileSystem({ [NEAR]: layerFile('instanced'), [FAR]: layerFile('merge') }),
+  })
   openLevel('Scenes/Main.scene.json', {
     ...emptyLevel('Main'),
     actors: [box('a'), box('b'), { ...lightActor('point', 'Lamp'), id: 'lamp' }],
   })
-  await runAction('level.setHlodLayers', { layers: LAYERS, default: 'near' })
+  await runAction('level.setDefaultHlodLayer', { layer: NEAR })
   await runAction('level.setPartitionGrids', { grids: GRIDS })
 })
 
-describe("an actor's own HLOD and streaming", () => {
+describe("an actor's own loading and HLOD", () => {
   it('stands on the actor under the names the compiler reads', async () => {
     const done = await runAction('level.setActorPartition', {
       id: 'a',
-      hlodLayer: 'far',
+      hlodLayer: FAR,
       includeInHlod: false,
       keepAsInstance: true,
       spatiallyLoaded: false,
@@ -59,7 +51,7 @@ describe("an actor's own HLOD and streaming", () => {
 
     expect(done.ok).toBe(true)
     expect(actor('a')?.partition).toEqual({
-      hlodLayer: 'far',
+      hlodLayer: FAR,
       hlodInclude: false,
       hlodInstance: true,
       spatiallyLoaded: false,
@@ -69,14 +61,50 @@ describe("an actor's own HLOD and streaming", () => {
   })
 
   it('goes to several actors in one undo step', async () => {
-    await runAction('level.setActorPartition', { ids: ['a', 'b'], hlodLayer: 'far' })
+    await runAction('level.setActorPartition', { ids: ['a', 'b'], hlodLayer: FAR })
     expect([actor('a')?.partition, actor('b')?.partition]).toEqual([
-      { hlodLayer: 'far' },
-      { hlodLayer: 'far' },
+      { hlodLayer: FAR },
+      { hlodLayer: FAR },
     ])
 
     await runAction('level.undo')
     expect([actor('a')?.partition, actor('b')?.partition]).toEqual([undefined, undefined])
+  })
+
+  it('makes a preset distance into a grid of the scene, in the same undo step', async () => {
+    const done = await runAction('level.setActorPartition', { id: 'a', runtimeGrid: 'Horizon' })
+
+    expect(done.ok).toBe(true)
+    expect(level().partition?.partitionGrids).toEqual([
+      ...GRIDS,
+      { name: 'Horizon', cellSize: 2000, loadingRange: 4000 },
+    ])
+    expect(actor('a')?.partition).toEqual({ runtimeGrid: 'Horizon' })
+
+    await runAction('level.undo')
+    expect(level().partition?.partitionGrids).toEqual(GRIDS)
+    expect(actor('a')?.partition).toBeUndefined()
+  })
+
+  it('lets a distance go once no actor loads on it any more, in the same undo step', async () => {
+    await runAction('level.setActorPartition', { ids: ['a', 'b'], runtimeGrid: 'Horizon' })
+    await runAction('level.setActorPartition', { id: 'a', runtimeGrid: null })
+    expect(level().partition?.partitionGrids).toContainEqual(
+      expect.objectContaining({ name: 'Horizon' }),
+    )
+
+    await runAction('level.setActorPartition', {
+      id: 'b',
+      spatiallyLoaded: false,
+      runtimeGrid: null,
+    })
+    expect(level().partition?.partitionGrids).toEqual(GRIDS)
+
+    await runAction('level.undo')
+    expect(actor('b')?.partition).toEqual({ runtimeGrid: 'Horizon' })
+    expect(level().partition?.partitionGrids).toContainEqual(
+      expect.objectContaining({ name: 'Horizon' }),
+    )
   })
 
   it('leaves the other end of a draw distance alone, for each actor', async () => {
@@ -111,16 +139,9 @@ describe("an actor's own HLOD and streaming", () => {
     const steps = useLevelStore.getState().history.past.length
 
     await runAction('level.setActorPartition', { id: 'a', farField: null })
-    await runAction('level.setHlodLayers', { layers: LAYERS, default: 'near' })
+    await runAction('level.setDefaultHlodLayer', { layer: NEAR })
 
     expect(useLevelStore.getState().history.past.length).toBe(steps)
-  })
-
-  it.each([
-    ['layer', { hlodLayer: '' }],
-    ['grid', { runtimeGrid: '' }],
-  ])('refuses an empty %s name', async (_what, patch) => {
-    expect((await runAction('level.setActorPartition', { id: 'a', ...patch })).ok).toBe(false)
   })
 
   it('takes nothing with it once every setting is back to the default', async () => {
@@ -131,7 +152,10 @@ describe("an actor's own HLOD and streaming", () => {
   })
 
   it.each([
-    ['a layer the scene does not hold', { id: 'a', hlodLayer: 'nowhere' }],
+    ['an empty layer path', { id: 'a', hlodLayer: '' }],
+    ['an empty grid name', { id: 'a', runtimeGrid: '' }],
+    ['a layer file the project does not hold', { id: 'a', hlodLayer: 'HLOD/Gone.hlod.json' }],
+    ['a file that is no layer', { id: 'a', hlodLayer: 'Scenes/Main.scene.json' }],
     ['a grid the scene does not hold', { id: 'a', runtimeGrid: 'Nowhere' }],
     ['a light, which the build does not take', { id: 'lamp', spatiallyLoaded: false }],
     ['an actor the level does not hold', { id: 'gone', spatiallyLoaded: false }],
@@ -141,174 +165,115 @@ describe("an actor's own HLOD and streaming", () => {
     expect(actor('a')?.partition).toBeUndefined()
   })
 
+  it('refuses an actor the scene build leaves out, saying why', async () => {
+    openLevel('Scenes/Main.scene.json', {
+      ...emptyLevel('Main'),
+      actors: [{ ...meshActor('box', 'a'), id: 'a', physics: 'dynamic' }],
+    })
+
+    const done = await runAction('level.setActorPartition', { id: 'a', spatiallyLoaded: false })
+
+    expect(!done.ok && done.error).toContain('physics')
+  })
+
+  it('still takes back what an actor set before the build came to leave it out', async () => {
+    openLevel('Scenes/Main.scene.json', {
+      ...emptyLevel('Main'),
+      actors: [
+        { ...meshActor('box', 'a'), id: 'a', physics: 'dynamic', partition: { farField: true } },
+      ],
+    })
+
+    const done = await runAction('level.setActorPartition', { id: 'a', farField: null })
+
+    expect(done.ok).toBe(true)
+    expect(actor('a')?.partition).toBeUndefined()
+  })
+
   it('follows a copy, and goes with the actor deleted', async () => {
-    await runAction('level.setActorPartition', { id: 'a', hlodLayer: 'far' })
+    await runAction('level.setActorPartition', { id: 'a', hlodLayer: FAR })
     await runAction('level.duplicate', { ids: ['a'] })
     const copy = level().actors.at(-1)
 
     expect(copy?.id).not.toBe('a')
-    expect(copy?.partition).toEqual({ hlodLayer: 'far' })
+    expect(copy?.partition).toEqual({ hlodLayer: FAR })
 
     await runAction('level.removeActors', { ids: ['a'] })
     expect(JSON.stringify(level())).not.toContain('"id":"a"')
   })
 
-  it('follows a renamed layer and a renamed grid, whatever the case of its name', async () => {
-    await runAction('level.setActorPartition', { id: 'a', hlodLayer: 'far', runtimeGrid: 'far' })
-    await runAction('level.renameHlodLayer', { from: 'far', to: 'distant' })
+  it('follows a renamed grid, whatever the case of its name', async () => {
+    await runAction('level.setActorPartition', { id: 'a', runtimeGrid: 'far' })
     await runAction('level.renamePartitionGrid', { from: 'FAR', to: 'Distant' })
 
-    expect(actor('a')?.partition).toEqual({ hlodLayer: 'distant', runtimeGrid: 'Distant' })
-    expect(level().partition?.hlod).toMatchObject({
-      layers: [{ name: 'near', parent: 'distant' }, { name: 'distant' }],
-    })
+    expect(actor('a')?.partition).toEqual({ runtimeGrid: 'Distant' })
   })
 
-  it('reads as the default once its layer is gone, as a pasted one from another scene', async () => {
-    await runAction('level.setActorPartition', { id: 'a', hlodLayer: 'far', runtimeGrid: 'Far' })
-    await runAction('level.setHlodLayers', {
-      layers: [{ name: 'near', builder: 'instanced' }],
-      default: 'near',
-    })
+  it('reads as the default once its grid is gone, as a pasted one from another scene', async () => {
+    await runAction('level.setActorPartition', { id: 'a', runtimeGrid: 'Far' })
     await runAction('level.setPartitionGrids', { grids: [] })
 
-    const read = actorSettingsOf(actor('a')?.partition, level().partition ?? {})
-    expect([read.hlodLayer, read.runtimeGrid]).toEqual([null, null])
+    expect(actorSettingsOf(actor('a')?.partition, level().partition ?? {}).runtimeGrid).toBeNull()
   })
 })
 
-describe("a scene's layers and grids", () => {
+describe("a scene's loading and HLOD", () => {
   it('give an agent back all it needs to edit and return them', async () => {
-    const read = await runAction('level.getPartition')
+    const read = await runAction('level.getPartition', { id: 'a' })
 
     expect(read.ok && read.data).toMatchObject({
-      hlod: { layers: LAYERS, default: 'near' },
+      defaultLayer: NEAR,
       grids: [{ name: 'MainPartition' }, { name: 'Far', cellSize: 512, loadingRange: 2048 }],
+      actor: { hlodLayer: null, runtimeGrid: null },
+      refused: null,
     })
   })
 
   it('are one undo step per edit, whichever follows which', async () => {
-    await runAction('level.setHlodLayers', { layers: [...LAYERS, { name: 'c', builder: 'merge' }] })
-    await runAction('level.setHlodLayers', { layers: [...LAYERS, { name: 'd', builder: 'merge' }] })
+    await runAction('level.setDefaultHlodLayer', { layer: FAR })
+    await runAction('level.setDefaultHlodLayer', { layer: null })
 
     await runAction('level.undo')
-    expect(JSON.stringify(level().partition)).toContain('"c"')
+    expect(level().partition?.hlodLayer).toBe(FAR)
   })
 
   it('are one undo step for the steps of one gesture', async () => {
     beginEditGesture()
-    const layer = (cellSize: number) => [{ name: 'near', builder: 'instanced', cellSize }]
-    await runAction('level.setHlodLayers', { layers: layer(1) }, 'ui')
-    await runAction('level.setHlodLayers', { layers: layer(2) }, 'ui')
+    await runAction('level.setPartitionGrids', { grids: [{ loadingRange: 300 }] }, 'ui')
+    await runAction('level.setPartitionGrids', { grids: [{ loadingRange: 400 }] }, 'ui')
     endEditGesture()
 
     await runAction('level.undo')
-    expect(level().partition?.hlod).toMatchObject({ layers: LAYERS })
+    expect(level().partition?.partitionGrids).toEqual(GRIDS)
   })
 
-  it('lose a layer that others name as parent, those then top their chain', async () => {
-    const done = await runAction('level.setHlodLayers', { layers: [LAYERS[0]], default: 'near' })
-
-    expect(done.ok).toBe(true)
-    expect(level().partition?.hlod).toEqual({
-      layers: [{ name: 'near', builder: 'instanced' }],
-      default: 'near',
-    })
-  })
-
-  it('refuse a parent that never was a layer', async () => {
-    const done = await runAction('level.setHlodLayers', {
-      layers: [{ name: 'near', builder: 'instanced', parent: 'fra' }, LAYERS[1]],
-    })
+  it('refuse a default layer the project does not hold', async () => {
+    const done = await runAction('level.setDefaultHlodLayer', { layer: 'HLOD/Gone.hlod.json' })
 
     expect(done.ok).toBe(false)
+    expect(level().partition?.hlodLayer).toBe(NEAR)
   })
 
-  it('refuse parents that come back to the layer', async () => {
-    const done = await runAction('level.setHlodLayers', {
-      layers: [
-        { name: 'near', builder: 'instanced', parent: 'far' },
-        { name: 'far', builder: 'merge', parent: 'near' },
-      ],
-    })
+  it('let go of what an actor named, so a new grid of that name does not take it back', async () => {
+    await runAction('level.setActorPartition', { id: 'a', runtimeGrid: 'Far' })
 
-    expect(done.ok).toBe(false)
-  })
-
-  it('read a parent of null as none', async () => {
-    const done = await runAction('level.setHlodLayers', {
-      layers: [{ name: 'far', builder: 'merge', parent: null }],
-    })
-
-    expect(done.ok).toBe(true)
-    expect(level().partition?.hlod).toMatchObject({ layers: [{ name: 'far', builder: 'merge' }] })
-  })
-
-  it.each([
-    ['a parent no layer holds', [{ name: 'a', builder: 'instanced', parent: 'ghost' }]],
-    [
-      'parents that loop',
-      [
-        { name: 'a', builder: 'instanced', parent: 'b' },
-        { name: 'b', builder: 'merge', parent: 'a' },
-      ],
-    ],
-  ])('let an edit through past %s already stored', async (_what, stored) => {
-    openLevel('Scenes/Main.scene.json', {
-      ...emptyLevel('Main'),
-      partition: { hlod: { layers: stored } },
-    })
-
-    const done = await runAction('level.setHlodLayers', {
-      layers: [...stored, { name: 'c', builder: 'merge' }],
-    })
-
-    expect(done.ok).toBe(true)
-  })
-
-  it('refuse a blank layer name', async () => {
-    const done = await runAction('level.renameHlodLayer', { from: 'far', to: '   ' })
-
-    expect(done.ok).toBe(false)
-  })
-
-  it('let go of what an actor named, so a new one of that name does not take it back', async () => {
-    await runAction('level.setActorPartition', { id: 'a', hlodLayer: 'far', runtimeGrid: 'Far' })
-
-    await runAction('level.setHlodLayers', {
-      layers: [{ name: 'near', builder: 'instanced' }],
-      default: 'near',
-    })
     await runAction('level.setPartitionGrids', { grids: [GRIDS[0]] })
-    await runAction('level.setHlodLayers', { layers: LAYERS, default: 'near' })
     await runAction('level.setPartitionGrids', { grids: GRIDS })
 
     expect(actor('a')?.partition).toBeUndefined()
   })
 
-  it('are kept in the compiler form, and one undo takes them back', async () => {
-    expect(level().partition).toEqual({
-      hlod: { layers: LAYERS, default: 'near' },
-      partitionGrids: GRIDS,
-    })
+  it('are kept with the scene, and one undo takes them back', async () => {
+    expect(level().partition).toEqual({ hlodLayer: NEAR, partitionGrids: GRIDS })
 
     await runAction('level.undo')
     expect(level().partition?.partitionGrids).toBeUndefined()
   })
 
   it('leave nothing in the file once they are all taken away', async () => {
-    await runAction('level.setHlodLayers', { layers: [] })
+    await runAction('level.setDefaultHlodLayer', { layer: null })
     await runAction('level.setPartitionGrids', { grids: [] })
 
     expect(level().partition).toBeUndefined()
-  })
-
-  it('refuse a builder the engine does not offer, and a default no layer holds', async () => {
-    const builder = await runAction('level.setHlodLayers', {
-      layers: [{ name: 'near', builder: 'nowhere' }],
-    })
-    const fallback = await runAction('level.setHlodLayers', { layers: LAYERS, default: 'nowhere' })
-
-    expect([builder.ok, fallback.ok]).toEqual([false, false])
   })
 })

@@ -35,9 +35,14 @@ function wordsOf(scope: string, fields: Record<string, FieldSchema>, opens: bool
     const own = { label: `${labelPrefix}.${name}`, hint: `${hintPrefix}.${name}` }
     const { type, properties } = simpleOf(field)
     return opens && type === 'object' && properties
-      ? [own, ...wordsOf(`${scope}.${name}`, properties, true)]
+      ? [own, ...wordsOf(`${scope}.${name}Fields`, properties, true)]
       : [own]
   })
+}
+
+/** The fields of a list's items, as a form draws one item. */
+function itemFields(list: FieldSchema | undefined): Record<string, FieldSchema> {
+  return list?.items?.properties ?? {}
 }
 
 /**
@@ -50,6 +55,14 @@ const DRAWN: readonly Words[] = [
     wordsOf(`objects.${name}`, fields, true),
   ),
   ...Object.entries(schema.sky).flatMap(([part, fields]) => wordsOf(`sky.${part}`, fields, true)),
+  // A loading distance's and an HLOD layer's own settings, under « Avancé » (`PartitionGrids`,
+  // `HlodLayerFields`): every field of their item, as their forms open them.
+  ...wordsOf('compilerGrid', itemFields(schema.compiler.properties.partitionGrids), true),
+  ...wordsOf(
+    'compilerLayer',
+    itemFields(schema.compiler.properties.hlod?.properties?.layers),
+    true,
+  ),
 ]
 
 const text = (code: Language, key: string): string => {

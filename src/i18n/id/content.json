@@ -54,7 +54,8 @@
       "dataTable": "Tabel data",
       "other": "File",
       "project": "Proyek",
-      "skybox": "Skybox"
+      "skybox": "Skybox",
+      "hlodLayer": "Lapisan HLOD"
     },
     "trashEmpty": "Tong sampah kosong.",
     "menu": {
@@ -147,7 +148,8 @@
         "particleSystem": "Sistem partikel",
         "dataTable": "Tabel data",
         "other": "File lainnya",
-        "skybox": "Langit"
+        "skybox": "Langit",
+        "hlodLayer": "Lapisan HLOD"
       }
     },
     "collections": {
@@ -208,7 +210,8 @@
       "levelSequence": "Sekuens game: sinematik dan animasi berskrip, yang dibuka oleh Sequencer",
       "material": "Material dan instans material yang dipakai mesh; masing-masing dibuka di editor material",
       "particleSystem": "Sistem partikel: api, asap, percikan… sebuah aktor efek partikel memutarnya di adegan",
-      "skybox": "Langit: sebuah gambar atau video 360°, matahari dan penyesuaian warnanya; masing-masing dibuka di editornya sendiri, dan klik ganda pada gambar yang disimpan di sini menjadikannya langit"
+      "skybox": "Langit: sebuah gambar atau video 360°, matahari dan penyesuaian warnanya; masing-masing dibuka di editornya sendiri, dan klik ganda pada gambar yang disimpan di sini menjadikannya langit",
+      "hlodLayer": "Lapisan HLOD: resep model sederhana yang menggantikan objek jauh; masing-masing terbuka di tab-nya sendiri"
     },
     "importing": {
       "writing": "Menulis…",

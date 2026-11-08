@@ -38,12 +38,10 @@
       "attach": "Lampirkan aktor",
       "lockMovement": "Kunci gerakan",
       "getPartition": "Baca HLOD dan kisi adegan",
-      "setHlodLayers": "Atur lapisan HLOD adegan",
-      "renameHlodLayer": "Ganti nama lapisan HLOD adegan",
       "setPartitionGrids": "Atur kisi pemuatan adegan",
       "renamePartitionGrid": "Ganti nama kisi adegan",
       "setActorPartition": "Atur HLOD dan pemuatan aktor",
-      "showPartition": "Buka HLOD dan kisi adegan"
+      "setDefaultHlodLayer": "Pilih lapisan HLOD adegan"
     },
     "project": {
       "list": "Daftar proyek",
@@ -623,6 +621,17 @@
     "cloud": {
       "browseAccountLibrary": "Telusuri pustaka jarak jauh",
       "pull": "Ambil aset jarak jauh"
+    },
+    "hlodLayer": {
+      "list": "Daftar lapisan HLOD",
+      "get": "Baca lapisan HLOD",
+      "create": "Lapisan HLOD baru",
+      "set": "Ganti lapisan HLOD",
+      "update": "Ubah lapisan HLOD",
+      "save": "Simpan lapisan HLOD",
+      "undo": "Urungkan di lapisan HLOD",
+      "redo": "Ulangi di lapisan HLOD",
+      "createChain": "Buat rantai HLOD lengkap"
     }
   }
 }

@@ -1,3 +1,4 @@
+import { MERGED_LAYER } from '@/model/hlodLayer'
 import type { JsonValue } from '@/model/level'
 import { withField, withoutKey } from '@shared/collections'
 import { isPlainRecord } from '@shared/guards'
@@ -37,13 +38,6 @@ const SIMPLE_FIELDS = ['levels', 'default', 'assign']
 /** A layer's grid when it names none, metres (hlod.md). */
 export const CELL_SIZE = 256
 export const LOADING_RANGE = 512
-const MERGED_LAYER: JsonRecord = {
-  lodSelection: 'lowest',
-  mergeMaterials: true,
-  textureSizing: 'drawDistance',
-  allowDoubleSided: false,
-  maps: { normal: true, roughness: true, metallic: true, specular: true, emissive: true },
-}
 
 type HlodForm = 'none' | 'simple' | 'expert'
 
@@ -130,6 +124,28 @@ export function expertHlod(hlod: JsonValue | undefined): JsonRecord | undefined 
 /** One HLOD layer, as `hlod.layers` holds it: its name, its builder and its settings. */
 export type HlodLayer = JsonRecord
 
+/**
+ * What a layer keeps across a change of builder, which refuses another's settings: where it
+ * stands.
+ */
+export const LAYER_PLACE_FIELDS = ['name', 'parent', 'spatiallyLoaded', 'cellSize', 'loadingRange']
+
+/** A layer built by `builder`, starting bare but for where it stands and the fields `kept`. */
+export const layerWithBuilder = (
+  layer: Readonly<Record<string, JsonValue | undefined>>,
+  builder: string,
+  kept: readonly string[] = [],
+): HlodLayer => ({
+  ...Object.fromEntries(
+    Object.entries(layer).flatMap(([field, value]) =>
+      value !== undefined && (LAYER_PLACE_FIELDS.includes(field) || kept.includes(field))
+        ? [[field, value]]
+        : [],
+    ),
+  ),
+  builder,
+})
+
 export const layersOf = (options: Options): HlodLayer[] => records(expertHlod(options.hlod)?.layers)
 
 export const layerName = (layer: HlodLayer): string => text(layer.name) ?? ''
@@ -160,6 +176,9 @@ export const parentChoices = (
     .filter(
       other => other === current || (other !== name && !ancestorsOf(layers, other).includes(name)),
     )
+
+/** The engine's own default chain: the layers its compiler makes of a bare `hlod`. */
+export const ENGINE_CHAIN: readonly HlodLayer[] = layersOf({ hlod: expertHlod({}) ?? null })
 
 /** The layer an object no rule names enters; null when such an object has no HLOD. */
 export const defaultLayerOf = (options: Options): string | null =>

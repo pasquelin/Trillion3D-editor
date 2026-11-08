@@ -20,9 +20,9 @@ function collectChoices(
   for (const [field, schema] of Object.entries(fields)) {
     const simple = simpleOf(schema)
     if (simple.enum) into.push({ surface, scope, field, values: simple.enum.map(String) })
-    // A group of fields is a section of its own, its words one scope deeper (`SchemaForm`).
+    // A group of fields is a section of its own, its words under `<field>Fields` (`SchemaForm`).
     else if (simple.type === 'object' && simple.properties)
-      collectChoices(surface, `${scope}.${field}`, simple.properties, into)
+      collectChoices(surface, `${scope}.${field}Fields`, simple.properties, into)
   }
 }
 
@@ -39,5 +39,10 @@ export function engineChoices(schema: EngineSchema): EngineChoice[] {
     if (part !== 'physicsWorld') collectChoices('details', `objects.${part}`, fields, found)
   for (const [part, fields] of Object.entries(schema.sky))
     collectChoices('details', `sky.${part}`, fields, found)
+  // A loading distance's and an HLOD layer's own settings (`PartitionGrids`, `HlodLayerFields`).
+  const items = (list: FieldSchema | undefined) => list?.items?.properties ?? {}
+  const compiler = schema.compiler.properties
+  collectChoices('details', 'compilerGrid', items(compiler.partitionGrids), found)
+  collectChoices('details', 'compilerLayer', items(compiler.hlod?.properties?.layers), found)
   return found
 }

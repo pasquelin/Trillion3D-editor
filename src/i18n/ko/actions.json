@@ -38,12 +38,10 @@
       "attach": "액터 붙이기",
       "lockMovement": "이동 잠금",
       "getPartition": "씬의 HLOD와 그리드 읽기",
-      "setHlodLayers": "씬의 HLOD 레이어 설정",
-      "renameHlodLayer": "씬의 HLOD 레이어 이름 바꾸기",
       "setPartitionGrids": "씬의 스트리밍 그리드 설정",
       "renamePartitionGrid": "씬의 그리드 이름 바꾸기",
       "setActorPartition": "액터의 HLOD와 스트리밍 설정",
-      "showPartition": "씬의 HLOD와 그리드 열기"
+      "setDefaultHlodLayer": "씬의 HLOD 레이어 선택"
     },
     "project": {
       "list": "프로젝트 목록",
@@ -623,6 +621,17 @@
     "cloud": {
       "browseAccountLibrary": "원격 라이브러리 둘러보기",
       "pull": "원격 애셋 가져오기"
+    },
+    "hlodLayer": {
+      "list": "HLOD 레이어 목록 보기",
+      "get": "HLOD 레이어 읽기",
+      "create": "새 HLOD 레이어",
+      "set": "HLOD 레이어 교체",
+      "update": "HLOD 레이어 수정",
+      "save": "HLOD 레이어 저장",
+      "undo": "HLOD 레이어에서 실행 취소",
+      "redo": "HLOD 레이어에서 다시 실행",
+      "createChain": "전체 HLOD 체인 만들기"
     }
   }
 }

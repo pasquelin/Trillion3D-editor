@@ -19,7 +19,8 @@
       "particleSystem": "Parçacık sistemi",
       "dataTable": "Veri tablosu",
       "skybox": "Gökyüzü",
-      "model": "3B model"
+      "model": "3B model",
+      "hlodLayer": "HLOD katmanı"
     },
     "model": {
       "compiling": "Model derleniyor…",
@@ -43,7 +44,8 @@
       "particleSystem": "Yeni parçacık sistemi",
       "dataTable": "Yeni veri tablosu",
       "skybox": "Yeni gökyüzü",
-      "texture": "Yeni görüntü"
+      "texture": "Yeni görüntü",
+      "hlodLayer": "Yeni HLOD katmanı"
     },
     "missing": "Bu belge artık açık değil.",
     "saveRefusedGuiTooNew": "Bu arayüz, stüdyonun daha yeni bir sürümüyle yazılmış bir dosyadan geliyor. Kaydetmek, bu sürümün okuyamadıklarını siler — stüdyoyu güncelleyin ya da yeni bir arayüzle başlayın.",
@@ -2992,6 +2994,18 @@
       "normal": "#8080ff renginde 1024 × 1024: oyulmaya ya da kabartılmaya uygun düz bir normal haritası",
       "roughness": "Orta gri renkte 1024 × 1024: aydınlatılacak (mat) ya da koyulaştırılacak (parlak) bir pürüzlülük haritası",
       "mask": "Siyah renkte 1024 × 1024: efektin görüneceği yerlere beyazla boyanacak bir maske"
+    },
+    "hlodLayerTemplates": {
+      "light": "Hafif",
+      "merged": "Birleştirilmiş",
+      "simplified": "Basitleştirilmiş",
+      "silhouette": "Siluet"
+    },
+    "hlodLayerTemplateHints": {
+      "light": "Aynı nesneler, daha hafif: uzaktan bakıldığında orman hâlâ orman gibi görünür",
+      "merged": "Bir hücredeki tüm nesneler, tek bir dokuyla tek bir nesne olur",
+      "simplified": "Tek bir nesneye birleştirilip daha az üçgenle hafifletilmiş",
+      "silhouette": "Yeniden hesaplanmış, dokuları fotoğraflanmış bir gövde: en hafifi, en uzaktakiler için"
     }
   }
 }

@@ -54,7 +54,8 @@
       "dataTable": "Data table",
       "other": "File",
       "project": "Project",
-      "skybox": "Skybox"
+      "skybox": "Skybox",
+      "hlodLayer": "HLOD layer"
     },
     "trashEmpty": "The trash is empty.",
     "menu": {
@@ -147,7 +148,8 @@
         "particleSystem": "Particle systems",
         "dataTable": "Data tables",
         "other": "Other files",
-        "skybox": "Skies"
+        "skybox": "Skies",
+        "hlodLayer": "HLOD layers"
       }
     },
     "collections": {
@@ -208,7 +210,8 @@
       "levelSequence": "The game’s sequences: cinematics and scripted animation, which the Sequencer opens",
       "material": "The materials and material instances meshes wear; each opens in the material editor",
       "particleSystem": "The particle systems: fire, smoke, sparks… an effect actor plays one in the scene",
-      "skybox": "The skies: a picture or a 360° video, its sun and its grading; each opens in its own editor, and a double-click on a picture filed here makes a sky of it"
+      "skybox": "The skies: a picture or a 360° video, its sun and its grading; each opens in its own editor, and a double-click on a picture filed here makes a sky of it",
+      "hlodLayer": "The HLOD layers: the recipes of the simplified models that stand in for far objects; each opens in its tab"
     },
     "importing": {
       "writing": "Writing…",

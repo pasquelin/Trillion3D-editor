@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/helpers/cn'
 import { useSectionFold } from '@/hooks/useSectionFold'
@@ -39,7 +39,15 @@ export type PropertySectionProps = {
   defaultOpen?: boolean
   /** The handle the MCP folds this section by. Never a translated word. */
   scId?: string
+  /** A short value read at the end of the heading, folded or not (`PropertySectionHead`). */
+  aside?: string
 }
+
+/**
+ * Whether a section stands in another's body. A nested one adds no inset of its own: its heading,
+ * its sentence and its rows line up with the rows of the section around it, at any depth.
+ */
+const NestedSection = createContext(false)
 
 /** One group of properties under a heading that folds. What is open is session state. */
 export function PropertySection({
@@ -51,12 +59,15 @@ export function PropertySection({
   plate,
   defaultOpen = true,
   scId,
+  aside,
 }: PropertySectionProps) {
   const { t } = useTranslation()
   // Open under the Details search whatever its default: folded, it mounts no row to answer it.
   const searching = usePropertyFiltering()
   const { open, toggle } = useSectionFold(defaultOpen || searching)
   const off = enable !== undefined && !enable.on
+  const nested = useContext(NestedSection)
+  const inset = nested ? 'px-0' : 'px-2'
 
   return (
     <section
@@ -72,14 +83,16 @@ export function PropertySection({
         actions={actions}
         enable={enable}
         plate={plate}
+        nested={nested}
+        aside={aside}
         scId={scId}
       />
 
-      {open && description && <p className={cn(FIELD_HELP, 'm-0 px-2 pb-2')}>{description}</p>}
+      {open && description && <p className={cn(FIELD_HELP, 'm-0 pb-2', inset)}>{description}</p>}
 
       {/* An open section showing nothing reads as broken: it says why, and how to fill it. */}
       {open && off && (
-        <p className={cn(FIELD_HELP, 'm-0 px-2 pb-2')}>
+        <p className={cn(FIELD_HELP, 'm-0 pb-2', inset)}>
           {enable.blocked ?? t('inspector.sectionOff')}
         </p>
       )}
@@ -87,10 +100,12 @@ export function PropertySection({
       {/* Unmounted rather than hidden: a folded section keeps no field mounted, and a scene with
           six sections folded costs nothing to render. */}
       {open && !off && (
-        <div className={PROPERTY_BODY}>
+        <div className={cn(PROPERTY_BODY, inset)}>
           {/* The heading answers the search too: « Nuages » keeps every row of the clouds, none of
               which says the word. */}
-          <PropertyMatch label={title}>{children}</PropertyMatch>
+          <NestedSection.Provider value>
+            <PropertyMatch label={title}>{children}</PropertyMatch>
+          </NestedSection.Provider>
         </div>
       )}
     </section>
