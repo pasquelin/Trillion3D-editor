@@ -278,7 +278,6 @@
       "bones_one": "뼈 {{count}}개",
       "bones_many": "뼈 {{count, number}}개",
       "bones_other": "뼈 {{count}}개",
-      "noMap": "이미지 없음",
       "restoreOriginal": "원본으로 되돌리기",
       "restoreOriginalHint": "저장한 변경 사항 이전의 상태로 소스 파일을 되돌린 다음, 모델을 다시 컴파일합니다.",
       "restoreTitle": "원본으로 되돌릴까요?",
@@ -296,7 +295,8 @@
         "opaque": "불투명",
         "mask": "컷아웃",
         "blend": "블렌드"
-      }
+      },
+      "blendAfterSave": "블렌드로 바꾸거나 블렌드에서 빠져나가는 변경은 저장(⌘S) 후에 표시되며, 저장하면 모델이 다시 컴파일됩니다."
     }
   }
 }

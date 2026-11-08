@@ -1474,15 +1474,33 @@ et `engine.schema` les gardent : un agent peut encore les écrire, sans effet.
 - **À ajouter au moteur** : une ombre sur un objet immobile, sous un soleil immobile, qui ne dépend pas
   de la caméra au-delà de sa précision.
 
-### La boîte d'un modèle compilé est fausse
+### La boîte d'un modèle compilé est fausse — corrigé
 
-- **Constat** : sur un cube de 2 m centré, `LoadedModel.bounds` et `box3().setFromObject(model)`
-  répondent `[0, -1, 0]..[1, 1, 1]`, alors que les sommets, les pages du manifeste et la boîte de la
-  géométrie disent `[-1, -1, -1]..[1, 1, 1]`. La boîte vient de `partition.bounds`
-  (`scene/host/prepared/placed.ts`).
-- **En attendant** : l'onglet d'un modèle le cadre et le centre mal. Pas de contournement : `metadata`
-  ignore les transformations de nœuds, et `record.scene.source` est interne.
-- **À ajouter au moteur** : la boîte réelle du modèle sur `LoadedModel`.
+- Corrigé au moteur `0bb440fb97` (épingle passée le 7 novembre 2026) : la boîte est celle de ce que
+  le modèle contient. Un modèle compilé avant garde l'ancienne boîte tant qu'il n'est pas recompilé.
+
+### `pose.fromBounds` ne tient pas compte de l'angle de vue
+
+- **Constat** : `frameBounds` (`camera/framing.ts`) place l'œil à 1,9 rayon du centre quelle que
+  soit l'optique ; `fov` est seulement recopié dans la pose. À l'angle par défaut de 50°, la
+  demi-hauteur vue à cette distance vaut 0,89 rayon : la sphère de la boîte est coupée. Un cube de
+  2 m dans l'onglet d'un modèle dépasse en bas.
+- **En attendant** : rien côté éditeur ; les quatre cadrages (onglet du modèle, touche F de la vue,
+  vignettes, feuillage) passent par `pose.fromBounds`.
+- **À ajouter au moteur** : reculer l'œil selon `fov` et `aspect` (rayon ÷ sinus du plus petit
+  demi-angle).
+
+### Un matériau ne passe pas en mélange dans une vue ouverte
+
+- **Constat** : `world.setMaterial(id, { alphaMode: 'blend' })` sur un matériau opaque est refusé
+  (`MATERIAL_CLASS_CHANGE`) par `webgpu-page-raster` : « its blended clusters are laid out in their
+  forward pass when the session opens » (`frame/io/refreshMaterials.ts`). Même refus pour sortir du
+  mélange. Opaque ↔ masqué passe.
+- **En attendant** : l'onglet d'un modèle garde le choix, l'écrit au ⌘S et recompile ; une note
+  sous le matériau dit que le changement s'affichera après l'enregistrement. L'opacité n'a pas
+  d'effet visible avant.
+- **À ajouter au moteur** : faire entrer ou sortir les grappes d'un matériau de la passe de mélange
+  dans une session ouverte.
 
 ## `world.awaitPages()` ne se termine pas pendant qu'un modèle animé joue
 

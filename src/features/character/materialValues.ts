@@ -106,6 +106,13 @@ const ALPHA_MODE: PropertySpec = {
 }
 
 /**
+ * Whether a change of transparency waits for the save to be seen: an open view lays its blended
+ * materials out when it opens, and moves none in or out of them.
+ */
+export const blendWaitsForSave = (saved: MaterialValues, now: MaterialValues): boolean =>
+  now.alphaMode !== saved.alphaMode && (now.alphaMode === 'blend' || saved.alphaMode === 'blend')
+
+/**
  * The fields of a material, each resetting to what its file holds. Greyed when no change could be
  * saved, or when its transparency does not read it (glTF: opaque ignores alpha, and only a cutout
  * has a threshold).

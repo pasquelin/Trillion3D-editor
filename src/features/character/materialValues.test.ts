@@ -2,6 +2,7 @@ import type { SceneMaterial } from 'trillion3d'
 import { describe, expect, it } from 'vitest'
 import { hexToLinear } from '@shared/color'
 import {
+  blendWaitsForSave,
   materialFieldsOf,
   valuesOfEngine,
   withMaterialChanges,
@@ -132,6 +133,16 @@ describe('the fields of a material', () => {
     expect(new Set(Object.values(blockedOf(VALUES, false)))).toEqual(
       new Set(['character.needs.materialSource']),
     )
+  })
+
+  it('say a move in or out of blend waits for the save, and only that move', () => {
+    const blend: MaterialValues = { ...VALUES, alphaMode: 'blend' }
+    const mask: MaterialValues = { ...VALUES, alphaMode: 'mask' }
+
+    expect(blendWaitsForSave(VALUES, blend)).toBe(true)
+    expect(blendWaitsForSave(blend, VALUES)).toBe(true)
+    expect(blendWaitsForSave(VALUES, mask)).toBe(false)
+    expect(blendWaitsForSave(blend, { ...blend, opacity: 0.4 })).toBe(false)
   })
 
   it('reset to what the file holds', () => {

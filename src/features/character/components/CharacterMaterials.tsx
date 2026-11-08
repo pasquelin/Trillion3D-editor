@@ -1,37 +1,37 @@
 import { useTranslation } from 'react-i18next'
 import { DescriptorSection } from '@/components/DescriptorSection'
 import { PropertySection } from '@/components/PropertySection'
+import { QuietNote } from '@/components/QuietNote'
 import { act } from '@/core/actions/registry'
 import { useMaterialEdits } from '../materialEdits'
-import { materialFieldsOf, valuesOfEngine } from '../materialValues'
+import { blendWaitsForSave, materialFieldsOf, valuesOfEngine } from '../materialValues'
 import type { ModelInfo } from '../modelInfo'
 
 type CharacterMaterialProps = {
   path: string
   material: ModelInfo['materials'][number]
-  /** Its source changed since the compile: what it wears is not known, which is no « no image ». */
-  stale: boolean
 }
 
 /** One material on the rows a mesh's has, folded. Alone redrawn while its value moves. */
-function CharacterMaterial({ path, material, stale }: CharacterMaterialProps) {
+function CharacterMaterial({ path, material }: CharacterMaterialProps) {
   const { t } = useTranslation()
   const held = useMaterialEdits(state => state.entries[path]?.[material.id])
   const now = held?.now ?? valuesOfEngine(material)
+  const saved = held?.saved ?? now
   return (
     <DescriptorSection
       title={material.name}
-      description={
-        material.maps.map(map => t(`character.info.slots.${map.slot}`)).join(' · ') ||
-        (stale ? undefined : t('character.info.noMap'))
-      }
       scId={`character.material.${material.id}`}
       defaultOpen={false}
-      fields={materialFieldsOf(now, held?.saved ?? now, material.inSource)}
+      fields={materialFieldsOf(now, saved, material.inSource)}
       onChange={(name, value) =>
         act('character.setMaterial', { model: path, material: material.id, [name]: value })
       }
-    />
+    >
+      {blendWaitsForSave(saved, now) && (
+        <QuietNote>{t('character.material.blendAfterSave')}</QuietNote>
+      )}
+    </DescriptorSection>
   )
 }
 
@@ -42,11 +42,9 @@ function CharacterMaterial({ path, material, stale }: CharacterMaterialProps) {
 export function CharacterMaterials({
   path,
   materials,
-  stale,
 }: {
   path: string
   materials: ModelInfo['materials']
-  stale: boolean
 }) {
   const { t } = useTranslation()
   return (
@@ -55,7 +53,7 @@ export function CharacterMaterials({
       scId="character.materials"
     >
       {materials.map(material => (
-        <CharacterMaterial key={material.id} path={path} material={material} stale={stale} />
+        <CharacterMaterial key={material.id} path={path} material={material} />
       ))}
     </PropertySection>
   )

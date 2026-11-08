@@ -278,7 +278,6 @@
       "bones_one": "{{count}} hueso",
       "bones_many": "{{count, number}} huesos",
       "bones_other": "{{count}} huesos",
-      "noMap": "Sin imagen",
       "restoreOriginal": "Volver al original",
       "restoreOriginalHint": "Restablece el archivo fuente tal como estaba antes de tus cambios guardados y luego recompila el modelo.",
       "restoreTitle": "¿Volver al original?",
@@ -296,7 +295,8 @@
         "opaque": "Opaco",
         "mask": "Recorte",
         "blend": "Mezcla"
-      }
+      },
+      "blendAfterSave": "El cambio a Mezcla o fuera de Mezcla se mostrará tras guardar (⌘S), lo que recompila el modelo."
     }
   }
 }

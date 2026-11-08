@@ -278,7 +278,6 @@
       "bones_one": "{{count}} xương",
       "bones_many": "{{count, number}} xương",
       "bones_other": "{{count}} xương",
-      "noMap": "Không có ảnh",
       "restoreOriginal": "Quay lại bản gốc",
       "restoreOriginalHint": "Đưa tệp nguồn về như trước các thay đổi đã lưu của bạn, rồi biên dịch lại mô hình.",
       "restoreTitle": "Quay lại bản gốc?",
@@ -296,7 +295,8 @@
         "opaque": "Đục",
         "mask": "Cắt",
         "blend": "Hòa trộn"
-      }
+      },
+      "blendAfterSave": "Việc chuyển sang “Hòa trộn” hoặc thoát khỏi “Hòa trộn” sẽ hiển thị sau khi lưu (⌘S), lệnh này biên dịch lại mô hình."
     }
   }
 }

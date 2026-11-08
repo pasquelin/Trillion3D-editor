@@ -278,7 +278,6 @@
       "bones_one": "{{count}} 根骨骼",
       "bones_many": "{{count, number}} 根骨骼",
       "bones_other": "{{count}} 根骨骼",
-      "noMap": "无图像",
       "restoreOriginal": "恢复为原始版本",
       "restoreOriginalHint": "将源文件恢复为保存更改之前的状态，然后重新编译模型。",
       "restoreTitle": "恢复为原始版本？",
@@ -296,7 +295,8 @@
         "opaque": "不透明",
         "mask": "镂空",
         "blend": "混合"
-      }
+      },
+      "blendAfterSave": "进入或退出“混合”的变更会在保存（⌘S）后显示，保存时会重新编译模型。"
     }
   }
 }

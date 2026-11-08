@@ -278,7 +278,6 @@
       "bones_one": "{{count}} Knochen",
       "bones_many": "{{count, number}} Knochen",
       "bones_other": "{{count}} Knochen",
-      "noMap": "Kein Bild",
       "restoreOriginal": "Auf das Original zurücksetzen",
       "restoreOriginalHint": "Stellt die Quelldatei so wieder her, wie sie vor Ihren gespeicherten Änderungen war, und kompiliert dann das Modell neu.",
       "restoreTitle": "Auf das Original zurücksetzen?",
@@ -296,7 +295,8 @@
         "opaque": "Undurchsichtig",
         "mask": "Ausschnitt",
         "blend": "Mischung"
-      }
+      },
+      "blendAfterSave": "Der Wechsel in die Mischung oder aus ihr heraus wird nach dem Speichern (⌘S) angezeigt, das das Modell neu kompiliert."
     }
   }
 }
