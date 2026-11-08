@@ -18,6 +18,8 @@ export abstract class CanvasViewport extends CanvasLayerTree {
 
   protected abstract tuneSoftener(): void
 
+  protected abstract closeStroke(): void
+
   protected syncGroup(layer: GroupLayer, box: Size): void {
     let container = this.groups.get(layer.id)
     if (!container) {
@@ -177,6 +179,9 @@ export abstract class CanvasViewport extends CanvasLayerTree {
     // A frame belongs to the tool that placed it: leaving it up under the brush would keep ⏎
     // bound to a crop nothing on screen still explains.
     if (tool !== 'crop') this.dropCrop()
+    // A stroke belongs to the tool that began it: going on with the next one's dabs would mix two
+    // tools — a clone's copy under a brush's ink — in one entry.
+    if (tool !== this.tool) this.closeStroke()
     this.tool = tool
     this.tuneSoftener()
     // The pencil and the brush read the same settings and spread them differently: switching

@@ -21,6 +21,7 @@ const SKY_SOURCE_WORDS: FileSlotWords = {
   open: 'skybox.openSource',
   openHint: 'skybox.openSourceHint',
   action: 'files.open',
+  create: { label: 'skybox.newSource', hint: 'skybox.newSourceHint', action: 'image.create' },
 }
 
 /**
@@ -55,6 +56,7 @@ export const SkyboxDetailsSource = memo(function SkyboxDetailsSource({
           accepts: SKY_SOURCE_KINDS,
           onChange: place,
           aimAt,
+          template: 'sky',
         })}
         label={label}
         hint={HINT_LEFT(t('skybox.panoramaHint'))}

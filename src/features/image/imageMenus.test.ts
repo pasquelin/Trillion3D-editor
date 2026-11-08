@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { commandsIn } from '@shared/domain/command'
+import { commandFor, commandsIn, conflicts } from '@shared/domain/command'
 import { registerAllActions } from '@/core/actions/catalog'
 import { actionNamed } from '@/core/actions/registry'
 import {
@@ -23,7 +23,7 @@ import { useCanvasViews } from '@/stores/canvasViews'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { IMAGE_MENU, IMAGE_VIEW_ROWS } from './imageMenus'
-import { IMAGE_TOOL_IDS, toolArming } from './imageTools'
+import { engineToolOf, groupOf, IMAGE_TOOL_IDS, toolArming } from './imageTools'
 import { stackMenuRows } from './components/layerMenu'
 import { REFUSAL_KEYS } from './layerRules'
 import { PICTURE_KINDS } from './pictureKinds'
@@ -66,6 +66,44 @@ describe('the image editor in the menus', () => {
       row.type === 'action' && row.action === 'image.setTool' && row.input ? [row.input] : [],
     )
     expect(armed).toEqual(expect.arrayContaining(IMAGE_TOOL_IDS.map(tool => ({ tool }))))
+  })
+
+  // A fourth way to select, beside the marquees and the lasso, on the key common editors give it.
+  it('arms the magic wand with W, a mode of the selection button', () => {
+    expect(commandFor('KeyW', 'canvas', {})).toBe('canvas.toolSelectWand')
+    expect(conflicts({})).not.toContain('canvas.toolSelectWand')
+    expect(groupOf('selectWand')).toEqual({ group: 'region', mode: 'wand' })
+    expect(engineToolOf('selectWand')).toEqual({ tool: 'wand', selection: null, shape: null })
+  })
+
+  // S, as common editors give it; ⌘S is the save, a chord of its own.
+  it('arms the clone stamp with S, a button of its own in the column', () => {
+    expect(commandFor('KeyS', 'canvas', {})).toBe('canvas.toolClone')
+    expect(conflicts({})).not.toContain('canvas.toolClone')
+    expect(groupOf('clone')).toEqual({ group: 'clone', mode: undefined })
+    expect(engineToolOf('clone')).toEqual({ tool: 'clone', selection: null, shape: null })
+  })
+
+  // R, as common editors give it, and ⇧R for its other mode: two modes of one button.
+  it('arms the blur with R and the sharpen with ⇧R, the two modes of one button', () => {
+    expect(commandFor('KeyR', 'canvas', {})).toBe('canvas.toolBlur')
+    expect(commandFor('Shift+KeyR', 'canvas', {})).toBe('canvas.toolSharpen')
+    expect(conflicts({})).not.toContain('canvas.toolBlur')
+    expect(conflicts({})).not.toContain('canvas.toolSharpen')
+    expect(groupOf('blur')).toEqual({ group: 'retouch', mode: 'blur' })
+    expect(groupOf('sharpen')).toEqual({ group: 'retouch', mode: 'sharpen' })
+    expect(engineToolOf('sharpen')).toEqual({ tool: 'sharpen', selection: null, shape: null })
+  })
+
+  // G, as common editors give it, and ⇧G for its other mode: two modes of one button.
+  it('arms the bucket with G and the gradient with ⇧G, the two modes of one button', () => {
+    expect(commandFor('KeyG', 'canvas', {})).toBe('canvas.toolFill')
+    expect(commandFor('Shift+KeyG', 'canvas', {})).toBe('canvas.toolGradient')
+    expect(conflicts({})).not.toContain('canvas.toolFill')
+    expect(conflicts({})).not.toContain('canvas.toolGradient')
+    expect(groupOf('fill')).toEqual({ group: 'fill', mode: 'fill' })
+    expect(groupOf('gradient')).toEqual({ group: 'fill', mode: 'gradient' })
+    expect(engineToolOf('gradient')).toEqual({ tool: 'gradient', selection: null, shape: null })
   })
 
   it('offers the Image menu and the picture’s view only while a picture is in front', () => {

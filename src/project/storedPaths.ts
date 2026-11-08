@@ -3,7 +3,7 @@ import { inBatches } from '@shared/collections'
 import { isAtOrUnder, isUnder } from '@shared/domain/folder'
 import { INDEX_FOLDER } from '@shared/domain/project'
 import { isRecord } from '@shared/guards'
-import { parsedJson } from '@shared/text'
+import { eachJsonString, parsedJson } from '@shared/text'
 import { isInCompiledCache, MODEL_SETTINGS_FILE } from '@/model/compiledModel'
 import { isMaterialPath } from '@/model/materialAsset'
 import { followMaterialText, materialEditorState } from '@/model/materialMtlx'
@@ -54,13 +54,6 @@ export function rewriteJsonStrings(
   }
   const rewritten = walk(value)
   return { value: rewritten, changed }
-}
-
-/** Every string of a JSON value, in document order: the rewriters' walk, read without a copy. */
-export function eachJsonString(value: unknown, visit: (text: string) => void): void {
-  if (typeof value === 'string') visit(value)
-  else if (Array.isArray(value)) for (const item of value) eachJsonString(item, visit)
-  else if (isRecord(value)) for (const key in value) eachJsonString(value[key], visit)
 }
 
 /**
@@ -345,20 +338,33 @@ export async function followStoredPaths(
   moveSkyboxFolder(changes)
   const follow = await followerOf(fs, changes)
   if (!follow) return []
+  const rewritten = await rewriteDocuments(fs, changes, follow)
+  // Under `.index/`, which the walk leaves out: the machine's file, not a document.
+  await followRemoteAssets(fs, follow)
+  return rewritten
+}
+
+/**
+ * Every document of the project naming a path of `changes` made to name where it went (`follow`)
+ * — and nothing else: no sky folder moved, no download record followed. What a move asks, and a
+ * picture saved beside its source (`repoint`), which stays, and so does what the cloud says of it.
+ */
+export async function rewriteDocuments(
+  fs: FileSystem,
+  changes: readonly PathChange[],
+  follow: Follow,
+): Promise<string[]> {
   // Neither the thumbnails nor a compiled model's cache hold a document: not even listed.
   const walked = await walkFiles(
     fs,
     '',
     folder => folder.path !== INDEX_FOLDER && !isInCompiledCache(folder.path),
   )
-  const rewritten = await rewriteStoredPaths(
+  return rewriteStoredPaths(
     fs,
     walked.map(entry => entry.path),
     follow,
     DOCUMENT_EXTENSIONS,
     formerPathIn(changes),
   )
-  // Under `.index/`, which the walk leaves out: the machine's file, not a document.
-  await followRemoteAssets(fs, follow)
-  return rewritten
 }

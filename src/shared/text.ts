@@ -1,3 +1,5 @@
+import { isRecord } from './guards'
+
 /**
  * The shape a text is searched by: accents dropped and case folded, so `thème` answers to
  * `theme` and `Forêt` to `foret`. A search box that demands a circumflex is a search box
@@ -121,4 +123,14 @@ export function parsedJson(text: string): unknown {
   } catch {
     return undefined
   }
+}
+
+/**
+ * Every string of a JSON value, in document order, read without a copy: what names a file — a
+ * stored path — is any of them.
+ */
+export function eachJsonString(value: unknown, visit: (text: string) => void): void {
+  if (typeof value === 'string') visit(value)
+  else if (Array.isArray(value)) for (const item of value) eachJsonString(item, visit)
+  else if (isRecord(value)) for (const key in value) eachJsonString(value[key], visit)
 }

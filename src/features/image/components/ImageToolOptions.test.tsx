@@ -1,0 +1,117 @@
+// @vitest-environment jsdom
+import '@/testing/setup-fixtures'
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { fireEvent, render, screen } from '@/testing/library-fixtures'
+import { pixelLayer } from '@/engines/canvas/canvasState'
+import { useCanvasViews } from '@/stores/canvasViews'
+import type { ImageToolId } from '../imageTools'
+import {
+  control,
+  field,
+  lastInput,
+  PICTURE,
+  recordImageActions,
+  resetPictures,
+  showPicture,
+} from './imagePanels-fixtures'
+import { ImageToolOptions } from './ImageToolOptions'
+
+/**
+ * The options bar under the magic wand, the clone stamp and the blur and sharpen brushes. Expected
+ * texts are French.
+ */
+
+const armed = (tool: ImageToolId) => {
+  useCanvasViews.getState().setTool(PICTURE, tool)
+  render(<ImageToolOptions path={PICTURE} inset={0} />)
+}
+
+const tipOf = (element: HTMLElement) => element.getAttribute('data-tooltip-content') ?? ''
+
+beforeAll(recordImageActions)
+beforeEach(() => {
+  resetPictures()
+  showPicture([pixelLayer('wall', 'Mur')], 'wall')
+})
+
+describe('the magic wand’s options', () => {
+  it('offers the four ways a selection meets the last, as the marquees do', () => {
+    armed('selectWand')
+
+    expect(screen.getByRole('button', { name: /Ajouter à la sélection/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Intersection avec la sélection/ })).toBeTruthy()
+  })
+
+  it('reads its tolerance and contiguity on the bar, and explains them', () => {
+    armed('selectWand')
+    const menu = control('image.wand.menu')
+
+    expect(menu.textContent).toContain('Tolérance 32 · contiguë')
+    expect(tipOf(menu)).toMatch(/s’écarter de celle cliquée/)
+  })
+
+  it('sets them through the action an agent calls', () => {
+    armed('selectWand')
+    fireEvent.click(control('image.wand.menu'))
+
+    fireEvent.click(control('image.contiguous'))
+
+    expect(lastInput('image.setTool')).toMatchObject({ path: PICTURE, contiguous: false })
+  })
+
+  it('is not offered under a marquee, which has no tolerance', () => {
+    armed('selectRectangle')
+
+    expect(field('image.wand.menu')).toBeNull()
+  })
+})
+
+describe('the clone stamp’s options', () => {
+  it('offers the brush’s size, hardness and opacity, which it reads', () => {
+    armed('clone')
+    fireEvent.click(control('image.brush.menu'))
+
+    expect(field('image.size')).not.toBeNull()
+    expect(field('image.hardness')).not.toBeNull()
+    expect(field('image.opacity')).not.toBeNull()
+  })
+})
+
+describe('the blur and sharpen brushes’ options', () => {
+  it('offers the brush’s size and hardness and their own strength, not the opacity', () => {
+    armed('blur')
+    fireEvent.click(control('image.brush.menu'))
+
+    expect(field('image.size')).not.toBeNull()
+    expect(field('image.hardness')).not.toBeNull()
+    expect(field('image.strength')).not.toBeNull()
+    expect(field('image.opacity')).toBeNull()
+  })
+
+  it('reads the strength on the bar, and sets it through the action an agent calls', () => {
+    armed('sharpen')
+    expect(control('image.brush.menu').textContent).toContain('50')
+    fireEvent.click(control('image.brush.menu'))
+
+    fireEvent.change(control('image.strength'), { target: { value: '0.8' } })
+
+    expect(lastInput('image.setTool')).toMatchObject({ path: PICTURE, strength: 0.8 })
+  })
+
+  it('is not offered under the brush, which has an opacity instead', () => {
+    armed('brush')
+    fireEvent.click(control('image.brush.menu'))
+
+    expect(field('image.strength')).toBeNull()
+  })
+})
+
+describe('the gradient’s options', () => {
+  // Its one setting, the opacity, sat behind a menu that would not open with a single row.
+  it('opens on its opacity, the one setting it reads', () => {
+    armed('gradient')
+    fireEvent.click(control('image.brush.menu'))
+
+    expect(field('image.opacity')).toBeTruthy()
+  })
+})

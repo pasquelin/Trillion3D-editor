@@ -62,6 +62,10 @@ export type ToolChrome = {
   /** The region a drag in add, subtract or intersect is carving, ants beside the selection's. */
   marquee: CanvasSelection
   brushMark: BrushMark | null
+  /** The line a gradient drag runs along, in document units, until the hand comes up. */
+  gradient: { from: Point; to: Point } | null
+  /** Where the clone stamp reads, in document units — crosshaired; null with another tool. */
+  cloneSource: Point | null
 }
 export type OverlayScene = {
   viewport: Viewport

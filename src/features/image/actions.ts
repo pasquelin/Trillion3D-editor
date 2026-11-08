@@ -1,32 +1,41 @@
 import { z } from 'zod'
+import { defined } from '@shared/guards'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { BRUSH_SIZE, dabsAlong, resizedBrush } from '@/engines/canvas/brush'
+import { BRUSH_SIZE, dabsAlong, resizedBrush, type BrushSettings } from '@/engines/canvas/brush'
 import type { StrokeTool } from '@/engines/canvas/CanvasEngine'
+import type { RetouchEffect } from '@/engines/canvas/retouch'
+import type { PaintRefusal } from '@/engines/canvas/paintRule'
 import { layerById } from '@/engines/canvas/canvasState'
 import { MAX_SIDES, MIN_SIDES } from '@/engines/canvas/shapeGeometry'
 import { SELECTION_MODES } from '@/engines/canvas/selectionOps'
+import { templateStem, UNNAMED } from '@/features/library/templateWords'
 import { openDocument } from '@/features/shell/documents'
-import { i18n } from '@/i18n/i18n'
 import { safeFileName } from '@/model/project'
 import { writeFolderFor } from '@/project/roleFolders'
 import { canvasEntryOf, canvasSteps, isCanvasDirty, useCanvases } from '@/stores/canvases'
-import { canvasViewOf, useCanvasViews } from '@/stores/canvasViews'
+import { canvasViewOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { noProject, projectFs } from '@/stores/project'
 import { joinPath } from '@/vfs/types'
 import {
   BRUSH,
+  HARDNESS,
   brushWith,
   type BrushGiven,
   COLOUR,
   engineOf,
   held,
+  LAYER_ID,
+  layerOf,
   needActiveMask,
   openPathOf,
   pathOf,
+  POINT,
   report,
   stackOf,
+  WAND,
   withPath,
 } from './actionSupport'
+import type { CanvasHost } from './canvasHosts'
 import { ZOOM_STEPS, zoomCanvas } from './canvasView'
 import { DRAW_ACTIONS } from './drawActions'
 import {
@@ -36,6 +45,7 @@ import {
   readPictureStack,
   savePicture,
 } from './imageFiles'
+import { ImageTemplate, imageStart } from './imageTemplates'
 import { IMAGE_TOOL_IDS } from './imageTools'
 import { GESTURE_WAIT, throwRefusal } from './layerRules'
 import { filledPng } from './pictureEncoding'
@@ -99,22 +109,67 @@ function checkedStroke(path: string, points: readonly { x: number; y: number }[]
     )
 }
 
+/**
+ * A stroke by call, on the layer `layerId` names (default the active one): bounded, laid once the
+ * hand lets go of the tab, and refused naming the layer. `lay` is what the engine is asked for.
+ */
 async function stroked(
   path: string | undefined,
   points: readonly { x: number; y: number }[],
-  tool: StrokeTool,
   given: BrushGiven,
+  lay: (host: CanvasHost, brush: BrushSettings, layerId: string | null) => PaintRefusal | null,
+  layerId?: string,
 ) {
   const { host, at } = await engineOf(path)
+  const named = layerId === undefined ? null : layerOf(at(), layerId)
   const brush = brushWith(at(), given)
   checkedStroke(at(), points, brush.size)
   // A drag by hand in its tab is let finish: the stroke lands after it, a step of its own.
   await host.handsFree(GESTURE_WAIT)
-  const refused = host.strokeAlong(points, tool, brush)
+  const refused = lay(host, brush, named?.id ?? null)
   const chosen = at()
   const state = stackOf(chosen)
-  throwRefusal(refused, layerById(state, state.activeLayerId))
+  throwRefusal(refused, named ?? layerById(state, state.activeLayerId))
   return report(chosen)
+}
+
+/** A stroke of the brush, the pencil or the eraser, on the active layer. */
+const painted = (
+  path: string | undefined,
+  points: readonly { x: number; y: number }[],
+  tool: StrokeTool,
+  given: BrushGiven,
+) => stroked(path, points, given, (host, brush) => host.strokeAlong(points, tool, brush))
+
+/** How hard a blur or sharpen stroke works; what is left out is the tab’s. */
+const STRENGTH = z.number().min(0).max(1).optional()
+
+/** What `image.blurStroke` and `image.sharpenStroke` take: the brush’s disc and a strength. */
+const RETOUCH_INPUT = withPath({
+  layerId: LAYER_ID,
+  points: POINTS,
+  size: BRUSH.size,
+  hardness: HARDNESS,
+  strength: STRENGTH.describe('0 (nothing) to 1. Default: the tab’s (image.setTool strength)'),
+})
+
+/** What the blur and the sharpen strokes share, said once for both descriptions. */
+const RETOUCH_RULES =
+  'read from the layer as it was before the stroke, so going over a spot again within one call adds nothing (a second call does), written over it, cut to the selection when there is one. On the layer’s pixels — or, layerId left out, on its mask while the tab paints the mask (image.setTool mask). With the brush’s size and hardness and a strength; what is left out is the tab’s. Where the layer is transparent the result is laid over what is there, so a cut-out’s edge only spreads outwards. Refused where image.paintStroke is (pixels locked, a text, shape, group or adjustment layer…). One undo step; nothing is written until image.save.'
+
+/** A blur or sharpen stroke by call, at the strength given or the tab’s. */
+const retouched = (
+  effect: RetouchEffect,
+  { path, layerId, points, strength, ...given }: z.infer<typeof RETOUCH_INPUT>,
+) => {
+  const held = strength ?? toolOf(useCanvasViews.getState(), pathOf(path)).strength
+  return stroked(
+    path,
+    points,
+    given,
+    (host, brush, layer) => host.retouchAlong(points, effect, brush, held, layer),
+    layerId,
+  )
 }
 
 const PICTURE_ACTIONS: ActionDef[] = [
@@ -137,22 +192,36 @@ const PICTURE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'image.create',
     title: 'actions.image.create',
-    description: `Creates a new PNG picture in the project — width × height pixels (up to ${MAX_PICTURE_SIDE} a side), filled with a background colour or left transparent — under a name no file holds, nor a <name>.ora beside it, and opens it in the image editor. Returns its path and what image.get returns.`,
+    description: `Creates a new PNG picture in the project from a template — texture (1024², white), transparent (1024²), sky (4096 × 2048, the 2:1 panorama a sky hangs), screen (1920 × 1080), icon (256², transparent), texture512, texture2048, texture4096, sky8192 (8192 × 4096), and the plain maps a material reads: normal (flat, #8080ff), roughness (mid grey), mask (black) — width, height and background overriding the template's (up to ${MAX_PICTURE_SIDE} a side; background a colour or transparent). Made under a name no file holds, nor a <name>.ora beside it, and opened in the image editor. Returns its path and what image.get returns.`,
     input: z.object({
-      name: z.string().min(1).optional().describe('The file’s name, without extension'),
+      template: ImageTemplate.default('texture'),
+      name: z.string().min(1).optional().describe(`The file’s name, without extension. ${UNNAMED}`),
       folder: z.string().optional().describe('Where to create it. Default: the pictures folder'),
-      width: z.number().int().min(1).max(MAX_PICTURE_SIDE).optional().describe('Default 1024'),
-      height: z.number().int().min(1).max(MAX_PICTURE_SIDE).optional().describe('Default 1024'),
+      width: z
+        .number()
+        .int()
+        .min(1)
+        .max(MAX_PICTURE_SIDE)
+        .optional()
+        .describe('Default: the template’s'),
+      height: z
+        .number()
+        .int()
+        .min(1)
+        .max(MAX_PICTURE_SIDE)
+        .optional()
+        .describe('Default: the template’s'),
       background: z
         .union([COLOUR, z.literal('transparent')])
         .optional()
-        .describe('#rrggbb or transparent. Default #ffffff'),
+        .describe('#rrggbb or transparent. Default: the template’s'),
     }),
     risk: 'files',
     unavailable: noProject,
-    run: async ({ name, folder, width = 1024, height = 1024, background = '#ffffff' }) => {
+    run: async ({ template, name, folder, ...given }) => {
+      const { width, height, background } = { ...imageStart(template), ...defined(given) }
       const where = await writeFolderFor('image', folder)
-      const stem = safeFileName(name ?? i18n.t('image.newName'))
+      const stem = safeFileName(name ?? templateStem('texture', template))
       const path = await freePicture(joinPath(where, `${stem}.png`))
       const fill = background === 'transparent' ? null : background
       await projectFs().write(path, await filledPng(width, height, fill))
@@ -165,7 +234,7 @@ const PICTURE_ACTIONS: ActionDef[] = [
     name: 'image.get',
     title: 'actions.image.get',
     description:
-      'Describes a picture as the image editor holds it: its size in pixels, its layers bottom first (id, name, kind, visible, opacity, blend, locks, place; a group’s children, a text’s words and type, a shape’s paint, an adjustment’s values) and the active one, its guides, the box of its selection, the crop frame drawn (cropFrame: x, y, width, height, or null), whether it is open and unsaved, its undo and redo steps, where image.save writes it (over a PNG, beside any other picture) and whether a <name>.ora goes beside it, the armed tool and selection mode, the brush, the zoom and what the view shows (rulers, guides, snapping, pixel grid).',
+      'Describes a picture as the image editor holds it: its size in pixels, its layers bottom first (id, name, kind, visible, opacity, blend, locks, place; a group’s children, a text’s words and type, a shape’s paint, an adjustment’s values) and the active one, its guides, the box of its selection, the crop frame drawn (cropFrame: x, y, width, height, or null), whether it is open and unsaved, its undo and redo steps, where image.save writes it (over a PNG, beside any other picture) and whether a <name>.ora goes beside it, the armed tool and selection mode, the brush, the blur and sharpen strength, the zoom and what the view shows (rulers, guides, snapping, pixel grid).',
     input: withPath({}),
     risk: 'read',
     unavailable: noProject,
@@ -182,11 +251,11 @@ const PICTURE_ACTIONS: ActionDef[] = [
     name: 'image.setTool',
     title: 'actions.image.setTool',
     description:
-      'Arms a tool of the picture’s tab and sets its options — what its tool column and options bar set: move (drag the active layer; arrows nudge it), hand (pan the view), crop (draw a frame, then image.crop applies it), selectRectangle / selectEllipse / selectLasso (draw a selection; selectionMode says how it meets the one there: replace, add, subtract, intersect), shapeRectangle / shapeLine / shapeArrow / shapeEllipse / shapePolygon / shapeStar (draw a shape layer, sides for a polygon or a star), brush (soft edge), pencil (hard edge), text (click to type a caption), eraser, fill (the bucket: fills the layer or the selection), picker (the eyedropper: takes the colour under the pointer). The brush: size, hardness (brush only), opacity, color; resize steps the size one notch larger or smaller, as [ and ] do. mask true: the brush, pencil, eraser and bucket paint the active layer’s mask in greys (the colour’s grey; the eraser paints white, which shows) — false, its pixels again. Session state: not an undo step, not saved. Returns what image.get returns.',
+      'Arms a tool of the picture’s tab and sets its options — what its tool column and options bar set: move (drag the active layer; arrows nudge it), hand (pan the view), crop (draw a frame, then image.crop applies it), selectRectangle / selectEllipse / selectLasso (draw a selection; selectionMode says how it meets the one there: replace, add, subtract, intersect), selectWand (the magic wand: a click selects the colour under it on the active layer, within tolerance 0 to 255 on each channel, alpha included — contiguous true only what touches the click, false every such pixel of the layer; met with the selection by selectionMode too; image.selectColor selects one by call), shapeRectangle / shapeLine / shapeArrow / shapeEllipse / shapePolygon / shapeStar (draw a shape layer, sides for a polygon or a star), brush (soft edge), pencil (hard edge), text (click to type a caption), eraser, clone (the clone stamp: ⌥-click sets where it copies from, then a stroke lays the active layer’s own pixels from there under the brush, at the offset its first press took — kept for the next strokes until the next ⌥-click; image.cloneStroke clones by call), blur / sharpen (a stroke softens, or brings out the detail of, the active layer’s pixels under the brush, at strength 0 to 1 — read as they stood at the press, so going over a spot again within one stroke adds nothing, a new stroke does; image.blurStroke and image.sharpenStroke by call), fill (the bucket: fills the layer or the selection), gradient (a drag lays a gradient from the foreground to the background colour over the layer or the selection, at the brush’s opacity; Shift holds it to 45°; image.gradient lays one by call), picker (the eyedropper: takes the colour under the pointer). The brush: size, hardness (brush, clone stamp, blur and sharpen only), opacity, color; resize steps the size one notch larger or smaller, as [ and ] do. mask true: the brush, pencil, eraser, clone stamp, blur, sharpen, bucket and gradient paint the active layer’s mask in greys (the colour’s grey; the eraser paints white, which shows; the clone stamp copies the mask’s own greys, the blur and the sharpen rework them) — false, its pixels again. Session state: not an undo step, not saved. Returns what image.get returns.',
     input: withPath({
       tool: z.enum(IMAGE_TOOL_IDS).optional(),
       ...BRUSH,
-      hardness: z.number().min(0).max(1).optional().describe('0 feathered to 1 hard'),
+      hardness: HARDNESS,
       color: COLOUR.optional(),
       resize: z.enum(['larger', 'smaller']).optional(),
       selectionMode: z.enum(SELECTION_MODES).optional(),
@@ -197,16 +266,36 @@ const PICTURE_ACTIONS: ActionDef[] = [
         .max(MAX_SIDES)
         .optional()
         .describe('Polygon corners or star points'),
+      ...WAND,
+      strength: STRENGTH.describe('How hard the blur and sharpen brushes work, 0 (nothing) to 1'),
       mask: z.boolean().optional().describe('true: paint the active layer’s mask'),
     }),
     risk: 'read',
     unavailable: noProject,
-    run: ({ path, tool, resize, selectionMode, sides, mask, ...given }) => {
+    run: ({
+      path,
+      tool,
+      resize,
+      selectionMode,
+      sides,
+      tolerance,
+      contiguous,
+      strength,
+      mask,
+      ...given
+    }) => {
       const chosen = openPathOf(path)
       const views = useCanvasViews.getState()
       if (mask === true) needActiveMask(chosen)
       if (tool) views.setTool(chosen, tool)
-      views.setToolOptions(chosen, { selectionMode, sides, paintsMask: mask })
+      views.setToolOptions(chosen, {
+        selectionMode,
+        sides,
+        tolerance,
+        contiguous,
+        strength,
+        paintsMask: mask,
+      })
       const brush = brushWith(chosen, given)
       views.setBrush(chosen, resize ? resizedBrush(brush, resize) : brush)
       return report(chosen)
@@ -221,12 +310,53 @@ const PICTURE_ACTIONS: ActionDef[] = [
       points: POINTS,
       tool: z.enum(['brush', 'pencil']).optional().describe('Default brush'),
       ...BRUSH,
-      hardness: z.number().min(0).max(1).optional().describe('0 feathered to 1 hard; brush only'),
+      hardness: HARDNESS.describe('0 feathered to 1 hard; brush only'),
       color: COLOUR.optional(),
     }),
     risk: 'edit',
     unavailable: noProject,
-    run: ({ path, points, tool = 'brush', ...given }) => stroked(path, points, tool, given),
+    run: ({ path, points, tool = 'brush', ...given }) => painted(path, points, tool, given),
+  }),
+  defineAction({
+    name: 'image.cloneStroke',
+    title: 'actions.image.cloneStroke',
+    description:
+      'Clones pixels of a layer of a picture (default the active one) along one stroke, as the clone stamp does under the hand: along points (picture pixels), the first point lays what stands at source, each other what stands as far from it — read from the layer as it was before the stroke, written over it, cut to the selection when there is one. On the layer’s pixels — or, layerId left out, on its mask while the tab paints the mask (image.setTool mask), copying the mask’s own greys. With the brush’s size, hardness and opacity; what is left out is the tab’s brush. Refused where image.paintStroke is (pixels locked, a text, shape, group or adjustment layer…). One undo step; nothing is written until image.save.',
+    input: withPath({
+      layerId: LAYER_ID,
+      source: POINT.describe('Where the first point copies from, in picture pixels'),
+      points: POINTS,
+      ...BRUSH,
+      hardness: HARDNESS,
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: ({ path, layerId, source, points, ...given }) =>
+      stroked(
+        path,
+        points,
+        given,
+        (host, brush, layer) => host.cloneAlong(points, source, brush, layer),
+        layerId,
+      ),
+  }),
+  defineAction({
+    name: 'image.blurStroke',
+    title: 'actions.image.blurStroke',
+    description: `Blurs a layer of a picture (default the active one) along one stroke, as the blur brush does under the hand: the pixels under the brush along points (picture pixels) softened — spread over up to half the brush’s radius at strength 1 — ${RETOUCH_RULES}`,
+    input: RETOUCH_INPUT,
+    risk: 'edit',
+    unavailable: noProject,
+    run: input => retouched('blur', input),
+  }),
+  defineAction({
+    name: 'image.sharpenStroke',
+    title: 'actions.image.sharpenStroke',
+    description: `Sharpens a layer of a picture (default the active one) along one stroke, as the sharpen brush does under the hand: the detail of the pixels under the brush along points (picture pixels) brought out — each pixel pushed from the average of its neighbours, three times as far at strength 1 — ${RETOUCH_RULES}`,
+    input: RETOUCH_INPUT,
+    risk: 'edit',
+    unavailable: noProject,
+    run: input => retouched('sharpen', input),
   }),
   defineAction({
     name: 'image.erase',
@@ -236,7 +366,7 @@ const PICTURE_ACTIONS: ActionDef[] = [
     input: withPath({ points: POINTS, ...BRUSH }),
     risk: 'edit',
     unavailable: noProject,
-    run: ({ path, points, ...given }) => stroked(path, points, 'eraser', given),
+    run: ({ path, points, ...given }) => painted(path, points, 'eraser', given),
   }),
   defineAction({
     name: 'image.undo',
@@ -280,7 +410,7 @@ const PICTURE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'image.save',
     title: 'actions.image.save',
-    description: `Writes a picture as its tab shows it (⌘S): a PNG over itself; any other picture (${PICTURE_KINDS}) as a new PNG beside it, which its tab then follows — the source is left as it was. When the picture holds more than one plain layer (or guides, a moved or hidden layer…), its layers also go into an OpenRaster <name>.ora beside the PNG, which reopens with it; a <name>.ora there that holds another picture's layers is never written over: the PNG then goes beside too, under a name free for both. What wears the PNG (a material, a sky) follows. Returns where the picture now is (path: the new PNG once its tab followed; the source when a tab already held that PNG, which leaves the source unsaved), the PNG written (png) and the .ora (layers) — or written false when there was nothing unsaved.`,
+    description: `Writes a picture as its tab shows it (⌘S): a PNG over itself; any other picture (${PICTURE_KINDS}) as a new PNG beside it, which its tab then follows — the source is left as it was. When the picture holds more than one plain layer (or guides, a moved or hidden layer…), its layers also go into an OpenRaster <name>.ora beside the PNG, which reopens with it; a <name>.ora there that holds another picture's layers is never written over: the PNG then goes beside too, under a name free for both. What wears the picture in the scene — a mesh's map, a material file's picture, a terrain's ground, a sky — shows it at once, as it shows unsaved edits live meanwhile; a picture saved beside its source whose tab followed the new PNG makes every project file that named the source (scenes, materials, skies) name that PNG — not when a tab already held it. Returns where the picture now is (path: the new PNG once its tab followed; the source when a tab already held that PNG, which leaves the source unsaved), the PNG written (png) and the .ora (layers) — or written false when there was nothing unsaved.`,
     input: withPath({}),
     risk: 'files',
     unavailable: noProject,

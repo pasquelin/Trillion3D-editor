@@ -2,6 +2,8 @@ import { settledWithin } from '@/helpers/settledWithin'
 import type { Point } from '../core/geometry'
 import type { BrushSettings } from './brush'
 import type { CanvasTool } from './canvasTool'
+import type { BrushTarget } from './canvasEngineSupport1'
+import { samplesSurface, type RetouchEffect } from './retouch'
 import { CanvasPictures } from './CanvasPictures'
 import type { PaintRefusal } from './paintRule'
 
@@ -60,6 +62,56 @@ export class CanvasEngine extends CanvasPictures {
     tool: StrokeTool,
     brush: BrushSettings,
   ): PaintRefusal | null {
+    return this.layAlong(points, tool, brush, null)
+  }
+
+  /**
+   * A clone stroke laid by call: along `points` (document pixels), with `brush`, a layer's own
+   * pixels (null: the armed layer, where the brush aims) copied from `source` — the first point
+   * lays what stands at `source`, each other what stands as far from it — as ONE history entry.
+   * The hand's source and alignment are left as they were, as its tool and brush are. Why nothing
+   * was painted, or null.
+   */
+  cloneAlong(
+    points: readonly Point[],
+    source: Point,
+    brush: BrushSettings,
+    layerId: string | null = null,
+  ): PaintRefusal | null {
+    return this.layAlong(points, 'clone', brush, layerId, (target, first) =>
+      this.beginSampling(target, { x: source.x - first.x, y: source.y - first.y }, first),
+    )
+  }
+
+  /**
+   * A blur or sharpen stroke laid by call: along `points` (document pixels), with `brush` and
+   * `strength` (0 to 1), on a layer's own pixels (null: the armed layer, where the brush aims) —
+   * read as they were before the stroke — as ONE history entry. The hand's tool, brush and
+   * strength are left as they were. Why nothing was reworked, or null.
+   */
+  retouchAlong(
+    points: readonly Point[],
+    effect: RetouchEffect,
+    brush: BrushSettings,
+    strength: number,
+    layerId: string | null = null,
+  ): PaintRefusal | null {
+    return this.layAlong(points, effect, brush, layerId, (target, first) =>
+      this.beginSampling(target, { x: 0, y: 0 }, first, strength),
+    )
+  }
+
+  /**
+   * What a stroke by call is: armed with `tool` and `brush`, aimed at `layerId`'s pixels (null:
+   * where the brush aims), opened by `begin` — false when it cannot be — then the dabs, one entry.
+   */
+  private layAlong(
+    points: readonly Point[],
+    tool: CanvasTool,
+    brush: BrushSettings,
+    layerId: string | null,
+    begin: (target: BrushTarget, first: Point) => boolean = () => true,
+  ): PaintRefusal | null {
     const [first, ...rest] = points
     if (!first) return null
     if (this.gesture.kind !== 'none') return 'paintBusy'
@@ -68,20 +120,29 @@ export class CanvasEngine extends CanvasPictures {
     // The tool before the brush: `setBrush` tunes the softener for the tool it finds armed.
     this.tool = tool
     this.setBrush(brush)
+    let recording = false
     try {
-      const target = this.aim()
+      const target = this.aimedAt(layerId, 'pixels', () => this.aim())
       if (typeof target === 'string') return target
+      if (!begin(target, first)) return 'paintBusy'
       this.beginPixels(target)
+      recording = true
       this.dab(target, [first])
       let from = first
       for (const point of rest) {
         this.stroke(target, from, point)
         from = point
       }
-      this.endPixels()
       this.render()
       return null
     } finally {
+      // Closed even when a dab throws: left open, the next stroke's opening would throw away what
+      // this one had already written, and the undo of it.
+      if (recording) this.endPixels()
+      this.dropSampling()
+      // The copy of the whole surface is kept for the hand's next stroke only: under a tool that
+      // never reads it, it held 256 MB at 8192² until the tool changed.
+      if (!samplesSurface(held.tool)) this.dropSampleCopy()
       this.tool = held.tool
       this.setBrush(held.brush)
     }

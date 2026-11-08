@@ -4,8 +4,9 @@ import { tokenAsFont } from '../core/palette'
 import { type Rect } from './canvasState'
 import { selectionOutlines } from './canvasSelection'
 import { type Corners } from './handles'
+import type { Point } from '../core/geometry'
 import { RULER_SIZE, type OverlayScene, type PendingShape, type ToolChrome } from './CanvasOverlay'
-import { fitTo } from './viewport'
+import { fitTo, toDocument } from './viewport'
 import { shapePaint } from './shapeGeometry'
 import { RULER_FAMILY, RULER_FONT_SIZE, readColors, released } from './canvasEngineSupport2'
 import { CanvasEditing } from './CanvasEditing'
@@ -115,12 +116,36 @@ export abstract class CanvasSurface extends CanvasEditing {
     this.pendingPictures.clear()
     this.drawings.clear()
     this.dropClipping()
+    this.dropSampling()
+    this.dropSampleCopy()
     this.isolation?.destroy()
     this.isolation = null
     this.stamp.destroy()
     // The filter is not the stamp's to free: it is held here, and a destroyed Graphics takes
     // only what it made itself.
     this.softener.destroy()
+  }
+
+  /**
+   * Lets go of what a clone, blur or sharpen stroke laid its dabs with — its sprites, its disc, the
+   * pass it drew through — the stroke being over. Not of the copy it read: the next stroke pours
+   * into it again (`sampleCopy`).
+   */
+  protected dropSampling(): void {
+    const sampling = this.sampling
+    this.sampling = null
+    if (!sampling) return
+    // The copy and the disc are not the sprites' to free: the copy is kept, the disc goes below.
+    sampling.content.destroy({ children: true, texture: false, textureSource: false })
+    sampling.retouch?.cut.destroy()
+    sampling.retouch?.filter.destroy()
+    sampling.disc?.destroy(true)
+  }
+
+  /** Lets go of the copy kept between sampling strokes — see `sampleCopy`. */
+  protected dropSampleCopy(): void {
+    this.sampleCopy?.destroy(true)
+    this.sampleCopy = null
   }
 
   protected readPalette(canvas: HTMLCanvasElement): void {
@@ -160,7 +185,22 @@ export abstract class CanvasSurface extends CanvasEditing {
       selection: this.selection,
       marquee: this.marquee,
       brushMark: this.pointer && this.ringed() && !this.refuses() ? this.brushMark() : null,
+      gradient: this.gesture.kind === 'gradient' ? this.gesture : null,
+      cloneSource: this.cloneMark(),
     }
+  }
+
+  /**
+   * Where the clone stamp reads: the point read last while a stroke runs; else, once a stroke has
+   * fixed the offset, where the next press would read from under the hand; else the source.
+   */
+  private cloneMark(): Point | null {
+    if (this.tool !== 'clone') return null
+    if (this.sampling) return this.sampling.at
+    const offset = this.cloneOffset
+    if (!offset || !this.pointer) return this.cloneSource
+    const under = toDocument(this.view.viewport, this.pointer)
+    return { x: under.x + offset.x, y: under.y + offset.y }
   }
 
   protected scene(): OverlayScene | null {

@@ -89,7 +89,9 @@
       "actionBeats": "Aksiyon sahneleri",
       "lightCues": "Işık efektleri",
       "objectMoves": "Animasyonlu nesneler",
-      "gameplayLoops": "Oyun döngüleri"
+      "gameplayLoops": "Oyun döngüleri",
+      "sizes": "Boyutlar",
+      "maps": "Materyal haritaları"
     },
     "all": "Tümü",
     "notes": {

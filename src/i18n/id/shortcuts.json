@@ -368,6 +368,10 @@
       "title": "Material baru",
       "help": "Membuka jendela Dokumen baru untuk material: nama, templat awal, dan folder-nya"
     },
+    "imageNew": {
+      "title": "Gambar baru",
+      "help": "Membuka jendela Dokumen baru pada gambar: namanya, format awalnya (tekstur, langit, layar, peta material) dan foldernya; lalu gambar terbuka di editor gambar"
+    },
     "sceneIsolate": {
       "title": "Isolasi pilihan",
       "help": "Meninggalkan hanya objek yang dipilih di layar saat Anda mengerjakannya. Tidak ada yang diubah: tekan sekali lagi memberikan adegan kembali persis seperti itu, termasuk objek yang telah Anda sembunyikan sendiri."
@@ -546,6 +550,10 @@
       "title": "Laso",
       "help": "Menyiapkan laso: seleksi mengikuti gerak tangan, secara bebas."
     },
+    "canvasToolSelectWand": {
+      "title": "Tongkat ajaib",
+      "help": "Mengaktifkan tongkat ajaib: satu klik memilih, pada lapisan aktif, warna di bawah penunjuk dalam toleransi yang dipilih, dalam satu kesatuan atau di mana saja. Shift menambah, Option mengurangi, keduanya beririsan."
+    },
     "canvasToolShapeRectangle": {
       "title": "Bentuk persegi panjang",
       "help": "Menyiapkan penggambaran persegi pada lapisan aktif; Shift menjadikannya bujur sangkar."
@@ -574,9 +582,25 @@
       "title": "Alat teks",
       "help": "Mengaktifkan teks: sebuah klik meletakkan baris yang memanjang mengikuti katanya, sebuah seretan membuat kotak tempat katanya berganti baris. Ketik langsung di atas gambar."
     },
+    "canvasToolClone": {
+      "title": "Alat Stempel klon",
+      "help": "Mengaktifkan stempel: Option-klik memilih dari mana menyalin, lalu setiap goresan mereproduksi di bawah kuas piksel lapisan aktif yang diambil pada offset itu, dipertahankan dari satu goresan ke goresan berikutnya."
+    },
+    "canvasToolBlur": {
+      "title": "Alat Kabur",
+      "help": "Mengaktifkan kabur: setiap goresan melembutkan piksel lapisan aktif di bawah kuas, atau maskernya saat maskernya yang dilukis, pada intensitas yang dipilih, tanpa keluar dari pilihan."
+    },
+    "canvasToolSharpen": {
+      "title": "Alat Tajam",
+      "help": "Mengaktifkan ketajaman: setiap goresan mempertegas detail lapisan aktif di bawah kuas, atau maskernya saat maskernya yang dilukis, pada intensitas yang dipilih, tanpa keluar dari pilihan."
+    },
     "canvasToolFill": {
       "title": "Alat ember cat",
       "help": "Menyiapkan ember cat: sebuah klik mengisi lapisan, atau seleksi bila ada."
+    },
+    "canvasToolGradient": {
+      "title": "Alat Gradasi",
+      "help": "Mengaktifkan gradasi: seretan menutupi lapisan, atau pilihan, dari warna latar depan di titik awal ke warna latar belakang di titik akhir. Shift menahannya dalam langkah 45°."
     },
     "canvasToolPicker": {
       "title": "Alat pipet",

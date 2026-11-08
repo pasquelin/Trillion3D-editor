@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/helpers/cn'
-import { greyed } from './fieldDisabled'
-import { fieldHandle } from './scHandle'
-import type { MouseEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { ColorSwatch } from './ColorSwatch'
 import { PropertyLine } from './PropertyLine'
 import { ResetButton } from './ResetButton'
 import { COLOR_READOUT, type GestureProps, type FieldHandle, type FieldReset } from './styles'
@@ -24,7 +22,7 @@ export type ColorFieldProps = GestureProps &
     disabled?: boolean
   }
 
-/** A colour swatch that opens the OS picker — the input itself, which already draws its value. */
+/** A row holding a colour (`ColorSwatch`) and its hexadecimal. */
 export function ColorField({
   label,
   value,
@@ -39,7 +37,6 @@ export function ColorField({
   disabled,
 }: ColorFieldProps) {
   const { t } = useTranslation()
-  const grey = greyed(!!disabled, hint)
   return (
     <PropertyLine
       label={label}
@@ -52,33 +49,16 @@ export function ColorField({
         </>
       }
     >
-      <input
-        type="color"
-        data-sc={scId && fieldHandle(scId)}
-        // Named here rather than by the label around it: that label also holds the hexadecimal,
-        // and a swatch called "Colour #ff0000" is a swatch nobody can find.
-        aria-label={label}
+      <ColorSwatch
+        label={label}
         value={value}
-        onChange={event => {
-          if (!disabled) onChange(event.target.value)
-        }}
-        // The picker stays open and reports every colour the pointer passes over: the gesture
-        // runs from the click that opened it to the focus leaving the swatch behind.
-        onPointerDown={() => {
-          if (!disabled) onGestureStart?.()
-        }}
-        // Closed whether or not the field is greyed now: it may have been greyed while held.
-        onBlur={() => {
-          onGestureEnd?.()
-        }}
-        // The click, by the pointer, the keyboard or the name, is what opens the picker.
-        {...grey}
-        onClick={disabled ? (event: MouseEvent) => event.preventDefault() : undefined}
-        className={cn(
-          'border-border h-(--sc-control) w-8 shrink-0',
-          grey.className ?? 'cursor-pointer',
-          'rounded-(--radius-sc-sm) border bg-transparent p-0.5',
-        )}
+        onChange={onChange}
+        scId={scId}
+        hint={disabled ? hint : undefined}
+        disabled={disabled}
+        onGestureStart={onGestureStart}
+        onGestureEnd={onGestureEnd}
+        className="h-(--sc-control) w-8"
       />
 
       {/* Hidden from the accessibility tree: the swatch already announces the colour it holds,

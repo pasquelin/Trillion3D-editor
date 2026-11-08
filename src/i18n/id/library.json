@@ -89,7 +89,9 @@
       "actionBeats": "Adegan aksi",
       "lightCues": "Efek cahaya",
       "objectMoves": "Objek bergerak",
-      "gameplayLoops": "Siklus permainan"
+      "gameplayLoops": "Siklus permainan",
+      "sizes": "Ukuran",
+      "maps": "Peta material"
     },
     "all": "Semua",
     "notes": {

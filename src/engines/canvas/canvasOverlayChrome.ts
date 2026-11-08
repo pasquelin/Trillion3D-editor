@@ -155,6 +155,49 @@ function drawBrush(context: OverlayContext, scene: OverlayScene): void {
   twoTone(context, trace, scene.colors)
 }
 
+/** The radius of the rings marking a gradient's two ends, in screen pixels. */
+const GRADIENT_END = 4
+
+/**
+ * A gradient's line, ringed at both ends: where the foreground stops and the background starts,
+ * in the light-under-dark of the brush ring so it reads over any picture.
+ */
+function drawGradient(context: OverlayContext, scene: OverlayScene): void {
+  const gradient = scene.tools.gradient
+  if (!gradient) return
+  const from = toScreen(scene.viewport, gradient.from)
+  const to = toScreen(scene.viewport, gradient.to)
+  const trace = (): void => {
+    context.beginPath()
+    context.moveTo(from.x, from.y)
+    context.lineTo(to.x, to.y)
+    for (const end of [from, to]) {
+      // A sub-path of its own, or the ring would be joined to the line by a stray segment.
+      context.moveTo(end.x + GRADIENT_END, end.y)
+      context.arc(end.x, end.y, GRADIENT_END, 0, Math.PI * 2)
+    }
+  }
+  twoTone(context, trace, scene.colors)
+}
+
+/** Half the span of the clone stamp's crosshair, in screen pixels. */
+const CLONE_ARM = 6
+
+/** Where the clone stamp reads: a crosshair, light under dark as the brush ring is. */
+function drawCloneSource(context: OverlayContext, scene: OverlayScene): void {
+  const source = scene.tools.cloneSource
+  if (!source) return
+  const at = toScreen(scene.viewport, source)
+  const trace = (): void => {
+    context.beginPath()
+    context.moveTo(at.x - CLONE_ARM, at.y)
+    context.lineTo(at.x + CLONE_ARM, at.y)
+    context.moveTo(at.x, at.y - CLONE_ARM)
+    context.lineTo(at.x, at.y + CLONE_ARM)
+  }
+  twoTone(context, trace, scene.colors)
+}
+
 export function drawTools(context: OverlayContext, scene: OverlayScene, phase: number): void {
   drawSelection(context, scene, phase)
   drawPending(context, scene)
@@ -166,6 +209,8 @@ export function drawTools(context: OverlayContext, scene: OverlayScene, phase: n
   }
   drawTextOverflow(context, scene)
   drawBrush(context, scene)
+  drawGradient(context, scene)
+  drawCloneSource(context, scene)
 }
 
 function drawAxisRuler(context: OverlayContext, scene: OverlayScene, horizontal: boolean): void {

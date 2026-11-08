@@ -107,6 +107,8 @@ const NO_TOOL: ToolChrome = {
   selection: null,
   marquee: null,
   brushMark: null,
+  gradient: null,
+  cloneSource: null,
 }
 
 const RECT = { x: 10, y: 20, width: 30, height: 40 }
@@ -230,5 +232,40 @@ describe('the brush ring', () => {
     const arc = calls.findIndex(call => call.op === 'arc')
     const lastGrip = calls.map(call => call.op).lastIndexOf('fillRect')
     expect(arc).toBeGreaterThan(lastGrip)
+  })
+})
+
+describe('the gradient’s line', () => {
+  const LINE = { from: { x: 10, y: 20 }, to: { x: 60, y: 45 } }
+
+  it('draws nothing while no gradient is being dragged', () => {
+    const { context, calls } = recorder()
+    drawOverlay(context, toolScene({}))
+
+    expect(opsOf(calls, 'arc')).toHaveLength(0)
+  })
+
+  // Projected: the line is held in document units, and the view is panned and zoomed here.
+  it('runs between the two ends on screen, each ringed', () => {
+    const { context, calls } = recorder()
+    drawOverlay(context, toolScene({ gradient: LINE }))
+
+    expect(opsOf(calls, 'lineTo')).toContainEqual([127, 101])
+    expect(opsOf(calls, 'moveTo')).toContainEqual([27, 51])
+    const rings = opsOf(calls, 'arc').map(args => args.slice(0, 2))
+    expect(rings).toEqual(
+      expect.arrayContaining([
+        [27, 51],
+        [127, 101],
+      ]),
+    )
+  })
+
+  it('strokes it light under dark, so it reads over any picture', () => {
+    const { context, calls } = recorder()
+    drawOverlay(context, toolScene({ gradient: LINE }))
+
+    const inks = opsOf(calls, 'strokeStyle').map(args => args[0])
+    expect(inks.slice(-2)).toEqual(['#light', '#dark'])
   })
 })

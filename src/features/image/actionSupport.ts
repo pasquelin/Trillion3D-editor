@@ -7,6 +7,7 @@ import { settingsOf } from '@/engines/canvas/adjustmentParams'
 import type { StructurePort } from '@/engines/canvas/commandsSurfaces'
 import { BRUSH_SIZE, type BrushSettings } from '@/engines/canvas/brush'
 import { selectionBounds } from '@/engines/canvas/canvasSelection'
+import { MAX_TOLERANCE } from '@/engines/canvas/wand'
 import {
   allLayers,
   layerById,
@@ -93,6 +94,26 @@ export const BRUSH = {
     .optional()
     .describe(`Diameter in picture pixels, ${BRUSH_SIZE.min} to ${BRUSH_SIZE.max}`),
   opacity: z.number().min(0).max(1).optional().describe('0 to 1'),
+}
+
+/** How soft the edge of a disc is, for the tools that feather one; left out, the tab's. */
+export const HARDNESS = z.number().min(0).max(1).optional().describe('0 feathered to 1 hard')
+
+/** The magic wand's two options, armed by `image.setTool` and taken by `image.selectColor`. */
+export const WAND = {
+  tolerance: z
+    .number()
+    .int()
+    .min(0)
+    .max(MAX_TOLERANCE)
+    .optional()
+    .describe(
+      `How far each channel (alpha included) may differ from the clicked colour, 0 (exact) to ${MAX_TOLERANCE} (all)`,
+    ),
+  contiguous: z
+    .boolean()
+    .optional()
+    .describe('true: only what touches the clicked pixel; false: every such pixel of the layer'),
 }
 
 export const withPath = <T extends z.ZodRawShape>(shape: T) => z.object({ path: PATH, ...shape })
@@ -347,7 +368,8 @@ export async function report(path: string, read?: CanvasState) {
   const entry = canvasEntryOf(path)
   const state = entry?.state ?? read ?? (await readPictureStack(path))
   const views = useCanvasViews.getState()
-  const { armed, brush, selectionMode, sides, paintsMask } = toolOf(views, path)
+  const { armed, brush, selectionMode, sides, tolerance, contiguous, strength, paintsMask } =
+    toolOf(views, path)
   const { viewport, rulers, guides, snap, grid, maskAlone } = canvasViewOf(views, path)
   return {
     path,
@@ -368,6 +390,11 @@ export async function report(path: string, read?: CanvasState) {
     selectionMode,
     // A polygon's corners or a star's points, as the shape tool draws them.
     sides,
+    // What a click of the magic wand takes: how far a colour may stray, and whether it must touch.
+    tolerance,
+    contiguous,
+    // How hard the blur and sharpen brushes work.
+    strength,
     paintsMask,
     // The crop tool's frame, x, y, width and height in picture pixels; null when none is drawn.
     cropFrame: cropFrameOf(views, path),

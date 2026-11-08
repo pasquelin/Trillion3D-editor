@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { z } from 'zod'
 import { PICTURES } from '@shared/domain/asset'
+import { defineAction, registerActions } from '@/core/actions/registry'
 import { registerAssetPicker } from '@/features/shell/assetPicker'
 import { i18n } from '@/i18n/i18n'
 import { fileSlot, PICTURE_WORDS } from './fileSlot'
@@ -68,5 +70,38 @@ describe('the picker window a file slot opens', () => {
 
     expect(onChange).not.toHaveBeenCalled()
     expect(writeLog).not.toHaveBeenCalled()
+  })
+})
+
+describe('a new file made for a slot', () => {
+  it('is made by the slot’s action, named after it, then put in it', async () => {
+    const asked: unknown[] = []
+    registerActions([
+      defineAction({
+        name: 'image.create',
+        title: 'actions.image.create',
+        description: 'Records what a slot asks of it.',
+        input: z.object({ name: z.string(), template: z.string().optional() }),
+        risk: 'files',
+        run: async input => {
+          asked.push(input)
+          return { path: 'Images/Sky.png' }
+        },
+      }),
+    ])
+    const onChange = vi.fn()
+    const slot = fileSlot(i18n.t, PICTURE_WORDS, {
+      label: 'Sky',
+      value: null,
+      accepts: PICTURES,
+      onChange,
+      aimAt: () => () => true,
+      template: 'sky',
+    })
+
+    slot.create?.run()
+
+    await vi.waitFor(() => expect(onChange).toHaveBeenCalledWith('Images/Sky.png'))
+    expect(asked).toEqual([{ name: 'Sky', template: 'sky' }])
   })
 })

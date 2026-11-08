@@ -3,7 +3,8 @@ import { parseLevel, type Level } from '@/model/level'
 import { projectFs } from '@/stores/project'
 import { requireTemplate } from '@/templates/templates'
 import { folderFor } from './roleFolders'
-import { eachJsonString, rewriteJsonStrings } from './storedPaths'
+import { eachJsonString } from '@shared/text'
+import { rewriteJsonStrings } from './storedPaths'
 import { copyTemplateAssets } from './templateAssets'
 
 /**

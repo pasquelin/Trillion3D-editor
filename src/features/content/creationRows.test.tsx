@@ -43,12 +43,13 @@ describe('what the « + » makes', () => {
     expect(madeIn('Skyboxes')).toEqual(['skybox'])
   })
 
-  it.each(['Images', 'Audio', 'Video', 'Terrain'])(
-    'in %s, nothing to make: only Import',
-    folder => {
-      expect(keys(folder)).toEqual(['newFolder', 'import'])
-    },
-  )
+  it('in Images, a new image beside Import', () => {
+    expect(keys('Images')).toEqual(['newFolder', 'new-texture', 'import'])
+  })
+
+  it.each(['Audio', 'Video', 'Terrain'])('in %s, nothing to make: only Import', folder => {
+    expect(keys(folder)).toEqual(['newFolder', 'import'])
+  })
 
   // Read off the kinds table: a kind added there is offered in its folder, with no line here.
   it.each(CREATABLES)('offers a %s in the folder of its role', kind => {
@@ -66,7 +67,7 @@ describe('what the « + » makes', () => {
 
   it('follows the role of the folder that holds a subfolder', () => {
     expect(madeIn('Effects/Fire/Sparks')).toEqual(['particleSystem'])
-    expect(keys('Images/Icons')).toEqual(['newFolder', 'import'])
+    expect(madeIn('Images/Icons')).toEqual(['texture'])
   })
 
   // The marker is what binds a role: its name on disk says nothing.
@@ -131,11 +132,13 @@ describe('a folder’s context menu', () => {
     expect(rows).not.toContain(t('documents.newByKind.level'))
   })
 
-  it('offers nothing to make in a folder of pictures, and still imports', () => {
+  it('offers a new image in a folder of pictures, and still imports', () => {
     const rows = rowsOn('Images')
 
     expect(rows).toContain(t('content.menu.import'))
-    for (const kind of CREATABLES) expect(rows).not.toContain(t(`documents.newByKind.${kind}`))
+    expect(rows).toContain(t('documents.newByKind.texture'))
+    for (const kind of CREATABLES.filter(one => one !== 'texture'))
+      expect(rows).not.toContain(t(`documents.newByKind.${kind}`))
   })
 })
 

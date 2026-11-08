@@ -368,6 +368,10 @@
       "title": "Vật liệu mới",
       "help": "Mở cửa sổ Tài liệu mới cho vật liệu: tên, mẫu ban đầu và thư mục của nó"
     },
+    "imageNew": {
+      "title": "Hình ảnh mới",
+      "help": "Mở cửa sổ Tài liệu mới trên hình ảnh: tên, định dạng khởi đầu (texture, bầu trời, màn hình, bản đồ vật liệu) và thư mục của nó; sau đó hình ảnh mở trong trình chỉnh sửa hình ảnh"
+    },
     "sceneIsolate": {
       "title": "Cô lập vùng chọn",
       "help": "Chỉ để lại trên màn hình các đối tượng đã chọn trong lúc bạn làm việc với chúng. Không gì bị thay đổi: nhấn lần thứ hai trả lại cảnh đúng như cũ, kể cả những đối tượng chính bạn đã ẩn."
@@ -546,6 +550,10 @@
       "title": "Vòng bằng",
       "help": "Vũ trang lasso: vùng được chọn theo tay, tự do."
     },
+    "canvasToolSelectWand": {
+      "title": "Đũa thần",
+      "help": "Kích hoạt đũa thần: một lần nhấp chọn trên layer đang hoạt động màu dưới con trỏ, trong dung sai đã đặt, liền một khối hoặc ở mọi nơi. Shift thêm, Option bớt, cả hai giao nhau."
+    },
     "canvasToolShapeRectangle": {
       "title": "Hình dạng hình chữ nhật",
       "help": "Vũ trang vẽ hình chữ nhật trên layer hoạt động; Shift làm nó thành hình vuông."
@@ -574,9 +582,25 @@
       "title": "Công cụ văn bản",
       "help": "Kích hoạt văn bản: một lần nhấp đặt một dòng dài ra theo các từ, một lần kéo đặt một vùng để các từ xuống dòng. Gõ ngay lên hình ảnh."
     },
+    "canvasToolClone": {
+      "title": "Công cụ Đóng dấu nhân bản",
+      "help": "Kích hoạt đóng dấu: Option-nhấp chọn nơi sao chép, rồi mỗi nét tái tạo dưới cọ các pixel của layer đang hoạt động lấy tại độ lệch đó, được giữ từ nét này sang nét kế tiếp."
+    },
+    "canvasToolBlur": {
+      "title": "Công cụ Mờ",
+      "help": "Kích hoạt làm mờ: mỗi nét làm mềm dưới cọ các pixel của layer đang hoạt động, hoặc mặt nạ của nó khi đang vẽ lên mặt nạ, với cường độ đã chọn, mà không ra khỏi vùng chọn."
+    },
+    "canvasToolSharpen": {
+      "title": "Công cụ Độ sắc",
+      "help": "Kích hoạt làm sắc nét: mỗi nét làm nổi chi tiết dưới cọ của layer đang hoạt động, hoặc của mặt nạ của nó khi đang vẽ lên mặt nạ, với cường độ đã chọn, mà không ra khỏi vùng chọn."
+    },
     "canvasToolFill": {
       "title": "Công cụ Thùng sơn",
       "help": "Vũ trang thùng: một nhấp lấp đầy layer, hoặc vùng được chọn khi có."
+    },
+    "canvasToolGradient": {
+      "title": "Công cụ Dải chuyển màu",
+      "help": "Kích hoạt dải chuyển màu: một lần kéo phủ layer, hoặc vùng chọn, từ màu tiền cảnh ở điểm bắt đầu tới màu hậu cảnh ở điểm kết thúc. Shift giữ nó theo bước 45°."
     },
     "canvasToolPicker": {
       "title": "Công cụ Pipette",

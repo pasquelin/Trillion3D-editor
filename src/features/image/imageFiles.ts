@@ -1,4 +1,5 @@
 import { markOf } from '@/core/history'
+import { messageOf } from '@shared/guards'
 import { layersFileOf } from '@shared/domain/openRaster'
 import {
   mergedPictureOf,
@@ -419,9 +420,10 @@ export async function savePicture(path: string): Promise<SavedPicture> {
     return { path: at(), png: target, layers }
   }
   // The edits live in the new file now, and the picture follows it as it follows a rename —
-  // history, tool, colours, view and tab with it; what names the source keeps naming it, so the
-  // person is told which file holds the work. Asked here, never imported: the documents' kinds
-  // reach this file, and what a document follows its file by reaches them.
+  // history, tool, colours, view and tab with it; what named the source names it too once the
+  // tab followed (`repoint`), and the person is told which file holds the work. Asked here, never
+  // imported: the documents' kinds reach this file, and what a document follows its file by
+  // reaches them.
   const { followDocument } = await import('@/features/shell/Document/documentFollow')
   const source = at()
   // Refused when a tab or a picture already stands at the PNG: the source stays where it is,
@@ -434,7 +436,43 @@ export async function savePicture(path: string): Promise<SavedPicture> {
     'image',
     i18n.t(followed ? note.followed : note.stays, { source, path: target }),
   )
+  if (followed) {
+    // The picture is saved whatever comes of this: what failed is said, the save stands.
+    try {
+      await repoint(source, target)
+    } catch (error) {
+      writeLog(
+        'warning',
+        'image',
+        i18n.t('image.repointFailed', { source, path: target, reason: messageOf(error) }),
+      )
+    }
+  }
   return { path: followed ? target : source, png: target, layers }
+}
+
+/**
+ * What named the source names the PNG its edits went to: every document of the project and every
+ * one held, as a move rewrites them (`rewriteDocuments`, `followOpenDocuments`) — a texture saved
+ * from a JPEG shows on the meshes, materials and skies that wore the JPEG. The source stays.
+ */
+async function repoint(source: string, target: string): Promise<void> {
+  const [{ followerOf, rewriteDocuments }, { followOpenDocuments }] = await Promise.all([
+    import('@/project/storedPaths'),
+    import('@/features/shell/Document/documentFollow'),
+  ])
+  const fs = projectFs()
+  const changes = [{ from: source, to: target }]
+  const follow = await followerOf(fs, changes)
+  if (!follow) return
+  const rewritten = await rewriteDocuments(fs, changes, follow)
+  followOpenDocuments(changes, follow, rewritten)
+  if (rewritten.length > 0)
+    writeLog(
+      'info',
+      'image',
+      i18n.t('image.repointed', { count: rewritten.length, source, path: target }),
+    )
 }
 
 /** What is held of a picture — stack, history, engine, tool and view — taken to where it moved. */

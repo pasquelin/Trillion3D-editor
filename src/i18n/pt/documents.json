@@ -5,6 +5,7 @@
     "kinds": {
       "level": "Cena",
       "image": "Imagem",
+      "texture": "Imagem",
       "video": "Vídeo",
       "audio": "Áudio",
       "material": "Material",
@@ -41,7 +42,8 @@
       "foliageType": "Novo tipo de folhagem",
       "particleSystem": "Novo sistema de partículas",
       "dataTable": "Nova tabela de dados",
-      "skybox": "Novo céu"
+      "skybox": "Novo céu",
+      "texture": "Nova imagem"
     },
     "missing": "Este documento não está mais aberto.",
     "saveRefusedGuiTooNew": "Esta interface vem de um arquivo escrito por uma versão mais recente do estúdio. Salvá-la apagaria o que esta versão não sabe ler — atualize o estúdio, ou comece a partir de uma interface nova.",
@@ -2962,6 +2964,34 @@
     "templateMore": "Ver mais",
     "templateMoreHint": "Abre a biblioteca: todos os modelos deste tipo, por família, com uma prévia. O nome e a pasta permanecem aqui",
     "skyHoldsMore": "Este céu contém partes que o estúdio não sabe reescrever — {{parts}}. Ele abre somente para leitura: o salvamento é recusado enquanto elas estiverem lá.",
-    "creating": "A criação está em andamento."
+    "creating": "A criação está em andamento.",
+    "imageTemplates": {
+      "texture": "Textura",
+      "transparent": "Transparente",
+      "sky": "Céu 2:1",
+      "screen": "Tela",
+      "icon": "Ícone",
+      "texture512": "Textura 512",
+      "texture2048": "Textura 2048",
+      "texture4096": "Textura 4096",
+      "sky8192": "Céu 8K",
+      "normal": "Normal neutra",
+      "roughness": "Rugosidade média",
+      "mask": "Máscara preta"
+    },
+    "imageTemplateHints": {
+      "texture": "1024 × 1024 sobre fundo branco: o tamanho de uma textura a pintar",
+      "transparent": "1024 × 1024 sem fundo: um padrão, um decalque, um elemento de interface",
+      "sky": "4096 × 2048, o panorama 2:1 que um céu pendura atrás da cena",
+      "screen": "1920 × 1080 sobre fundo branco: uma tela de título, um cartaz, uma captura retocada",
+      "icon": "256 × 256 sem fundo: um ícone de item ou de botão",
+      "texture512": "512 × 512 sobre fundo branco: uma textura pequena, leve na memória",
+      "texture2048": "2048 × 2048 sobre fundo branco: uma textura vista de perto",
+      "texture4096": "4096 × 4096 sobre fundo branco: um terreno, um grande cenário",
+      "sky8192": "8192 × 4096: um céu nítido mesmo em tela cheia",
+      "normal": "1024 × 1024 em #8080ff: um mapa de normais plano, para escavar ou fazer relevo",
+      "roughness": "1024 × 1024 em cinza médio: um mapa de rugosidade para clarear (fosco) ou escurecer (brilhante)",
+      "mask": "1024 × 1024 em preto: uma máscara a pintar de branco onde o efeito deve aparecer"
+    }
   }
 }

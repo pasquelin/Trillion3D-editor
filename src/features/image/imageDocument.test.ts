@@ -17,9 +17,10 @@ import {
 } from '@/stores/canvases'
 import { canvasViewOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { useLogStore } from '@/stores/editor'
+import { i18n } from '@/i18n/i18n'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import type { FileSystem } from '@/vfs/types'
+import { readText, type FileSystem } from '@/vfs/types'
 import { IMAGE_ACTIONS } from './actions'
 import { fakeCanvasHost } from './canvasHost-fixtures'
 import { holdCanvasHost, type CanvasHost } from './canvasHosts'
@@ -325,6 +326,28 @@ describe('saving a PNG', () => {
 })
 
 describe('saving a picture that is not a PNG', () => {
+  // Left naming the JPEG, the scene went on showing it: the edits were in the PNG nobody wore.
+  it('has what wore the source wear the PNG, the source kept', async () => {
+    const scene = JSON.stringify({ actors: [{ material: { map: PHOTO } }] })
+    await fs.write('Scenes/Main.scene.json', scene)
+    await ensurePicture(PHOTO)
+    mountTab(PHOTO)
+    stroke(PHOTO)
+
+    await saveDocument('image', PHOTO)
+
+    const rewritten = await readText(fs, 'Scenes/Main.scene.json')
+    expect(rewritten).toContain('Textures/Photo.png')
+    expect(rewritten).not.toContain(PHOTO)
+    expect(await fs.read(PHOTO)).toEqual(picture(3, 3))
+    expect(
+      useLogStore
+        .getState()
+        .entries.map(entry => entry.text)
+        .join('\n'),
+    ).toContain(i18n.t('image.repointed', { count: 1, source: PHOTO, path: 'Textures/Photo.png' }))
+  })
+
   it('writes a PNG beside it, leaves the source alone, and says where the work went', async () => {
     await ensurePicture(PHOTO)
     mountTab(PHOTO)
@@ -567,6 +590,19 @@ describe('the image actions', () => {
     const made = decodePng(await fs.read('Textures/Sky.png'))
     expect([...made.pixels.slice(0, 4)]).toEqual([0, 255, 0, 255])
     forgetCanvas('Textures/Sky.png')
+  })
+
+  it('starts from a template, named after it, what is given overriding it', async () => {
+    const normal = await runAction('image.create', { template: 'normal', folder: 'Textures' })
+    expect(normal).toMatchObject({ ok: true, data: { width: 1024, height: 1024 } })
+    const path = (normal.ok && (normal.data as { path: string }).path) || '' // as: image.create answers its path
+    expect(path).toMatch(/^Textures\/.+\.png$/)
+    expect([...decodePng(await fs.read(path)).pixels.slice(0, 4)]).toEqual([128, 128, 255, 255])
+    forgetCanvas(path)
+
+    const sky = await runAction('image.create', { name: 'Dawn', template: 'sky', width: 8 })
+    expect(sky).toMatchObject({ ok: true, data: { width: 8, height: 2048 } })
+    forgetCanvas((sky.ok && (sky.data as { path: string }).path) || '') // as: image.create answers its path
   })
 
   it('paints a stroke through the tab’s engine with the brush named, as one undo step', async () => {

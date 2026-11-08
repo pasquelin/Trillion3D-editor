@@ -1,13 +1,14 @@
-import { Graphics, type RenderTexture } from 'pixi.js'
+import { FillGradient, Graphics, type RenderTexture } from 'pixi.js'
 import { newId } from '@/helpers/ids'
+import { inkOn, laidOn, type BrushTarget, type PaintSurface } from './canvasEngineSupport1'
 import type { Rect } from './canvasState'
-import { sameSize, type Size } from '../core/geometry'
+import { sameSize, type Point, type Size } from '../core/geometry'
+import { gradientSheet, type GradientInk } from './gradient'
 import { selectionBounds } from './canvasSelection'
 import { mapRect, NO_MAP, shiftBy } from './layerSpace'
 import type { Carries } from './reframe'
 import { grownBy } from './tiles'
 import { bytesOf, copyOf, DEPARTED_BUDGET } from './canvasEngineSupport2'
-import type { PaintSurface } from './canvasEngineSupport1'
 import type { PaintRefusal } from './paintRule'
 import { maskKey } from './compositor'
 import { paintPixelsId } from './commands'
@@ -177,10 +178,11 @@ export abstract class CanvasStructure extends CanvasPicking {
   }
 
   /**
-   * Fills a layer (null: the armed one, where the brush aims) edge to edge — or the selection,
-   * when there is one — with `color`, or clears it back to transparency with `null`: the bucket,
-   * by hand or by call, on the layer's pixels unless `surface` names its mask. One history entry.
-   * Why nothing was filled, or null when it was.
+   * Fills a layer edge to edge — or the selection, when there is one — with `color`, or clears it
+   * back to transparency with `null`: the bucket, by hand or by call. On the layer `layerId` names,
+   * its pixels unless `surface` names its mask; null, on the armed one where the brush aims. A
+   * mask takes the colour's grey, and a clear shows it whole (`laidOn`). One history entry. Why
+   * nothing was filled, or null when it was.
    */
   fillLayer(
     layerId: string | null,
@@ -191,14 +193,78 @@ export abstract class CanvasStructure extends CanvasPicking {
     if (!frame || this.gesture.kind !== 'none') return 'paintBusy'
     const target = this.aimedAt(layerId, surface, () => this.aim())
     if (typeof target === 'string') return target
+    const ink = laidOn(this.landsOn(layerId, surface), color)
+    this.flood(target, frame, sheet => {
+      sheet.rect(frame.x, frame.y, frame.width, frame.height)
+      this.ink(sheet, ink, 1)
+    })
+    return null
+  }
+
+  /**
+   * Lays a linear gradient over a layer — over the selection only, when there is one: `ink.from`
+   * at `line.from` to `ink.to` at `line.to`, each held flat past its end, at `ink.opacity` over
+   * what the layer holds. The gradient tool's release, or a call, aimed as `fillLayer` is, in the
+   * colours' greys on a mask. One history entry; a line of no length lays nothing. Why nothing was
+   * laid, or null.
+   */
+  gradientLayer(
+    layerId: string | null,
+    line: { from: Point; to: Point },
+    ink: GradientInk,
+    surface: PaintSurface = 'pixels',
+  ): PaintRefusal | null {
+    const frame = this.documentRect()
+    if (!frame || this.gesture.kind !== 'none') return 'paintBusy'
+    const target = this.aimedAt(layerId, surface, () => this.aim())
+    if (typeof target === 'string') return target
+    const laid = gradientSheet(frame, line.from, line.to)
+    if (!laid) return null
+    const on = this.landsOn(layerId, surface)
+    const gradient = new FillGradient({
+      type: 'linear',
+      start: laid.start,
+      end: laid.end,
+      colorStops: [
+        { offset: 0, color: inkOn(on, ink.from) },
+        { offset: 1, color: inkOn(on, ink.to) },
+      ],
+      // In the sheet's own units, which are the document's: `local` would stretch it to the rect.
+      textureSpace: 'global',
+    })
+    this.flood(target, frame, sheet => {
+      if (laid.mirrored) sheet.scale.set(1, -1)
+      const { x, y, width, height } = laid.rect
+      sheet.rect(x, y, width, height)
+      sheet.fill({ fill: gradient, alpha: ink.opacity })
+    })
+    gradient.destroy()
+    return null
+  }
+
+  /** The gradient tool let go: from the foreground to the background, where the brush aims. */
+  protected commitGradient(from: Point, to: Point): void {
+    this.overlay.invalidate()
+    const ink = { from: this.brush.color, to: this.background, opacity: this.brush.opacity }
+    this.gradientLayer(null, { from, to }, ink)
+  }
+
+  /** The surface a fill or a gradient lands on: the one named with a layer, else the hand's. */
+  private landsOn(layerId: string | null, surface: PaintSurface): PaintSurface {
+    return layerId === null ? this.painting : surface
+  }
+
+  /**
+   * One sheet over the whole document, cut to the selection by `commit`, as one history entry:
+   * the tiles under the selection's box, or the document's, are kept for the undo.
+   */
+  private flood(target: BrushTarget, frame: Rect, draw: (sheet: Graphics) => void): void {
     this.beginPixels(target)
     const sheet = new Graphics()
-    sheet.rect(frame.x, frame.y, frame.width, frame.height)
-    this.ink(sheet, color, 1)
+    draw(sheet)
     const box = selectionBounds(this.selection) ?? frame
     this.commit(target, [grownBy(mapRect(target.toSurface, box), 1)], sheet)
     sheet.destroy()
     this.endPixels()
-    return null
   }
 }

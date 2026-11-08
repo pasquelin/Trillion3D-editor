@@ -8,25 +8,28 @@ import {
   translateSelection,
   wholeSelection,
 } from '@/engines/canvas/selectionOps'
-import { selectionOf, useCanvasViews } from '@/stores/canvasViews'
+import { selectionOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { noProject } from '@/stores/project'
 import {
   COORDINATE,
   engineOf,
+  LAYER_ID,
+  layerOf,
   openPathOf,
   POINT,
   report,
   SIDE,
   stackOf,
+  WAND,
   withPath,
 } from './actionSupport'
 import { cleared, selectionRefusal, throwRefusal } from './layerRules'
 
 /**
- * The selection as agents drive it — the region group of the tool column and Edit's Select All,
- * Deselect and Invert. A selection bounds what the brush, the eraser and the bucket reach. It is
- * session state, as in ADS: how one is looking at the picture, not an edit of it — ⌘Z does not
- * give a marquee back, and none is saved.
+ * The selection as agents drive it — the region group of the tool column (its marquees and its
+ * magic wand) and Edit's Select All, Deselect and Invert. A selection bounds what the brush, the
+ * eraser and the bucket reach. It is session state, as in ADS: how one is looking at the picture,
+ * not an edit of it — ⌘Z does not give a marquee back, and none is saved.
  */
 
 const SELECT = withPath({
@@ -82,6 +85,39 @@ export const SELECTION_ACTIONS: ActionDef[] = [
       const { width, height } = stackOf(chosen)
       const base = selectionOf(useCanvasViews.getState(), chosen)
       return selected(chosen, combineSelections(base, drawn(shape, given), mode, { width, height }))
+    },
+  }),
+  defineAction({
+    name: 'image.selectColor',
+    title: 'actions.image.selectColor',
+    description: `Selects by colour, as the magic wand does: on a layer of a picture (default the active one), read as it shows there (placed under its groups, its mask applied; a locked layer is read too), the pixels whose colour is within tolerance of the one at x, y (picture pixels) on each channel, alpha included — with contiguous only those reached from that point through such pixels, side by side, else every one of the layer. Beyond the layer counts as transparent. It meets the selection already there by mode: replace (default), add, subtract, intersect. Default tolerance and contiguous: the tab’s wand (image.setTool; at first 32 and true). Refused on a group or an adjustment layer. Returns what image.get returns — selection, the box of what is selected, null when nothing is. Not an undo step.`,
+    input: withPath({
+      layerId: LAYER_ID,
+      x: COORDINATE,
+      y: COORDINATE,
+      ...WAND,
+      mode: z.enum(SELECTION_MODES).optional(),
+    }),
+    risk: 'read',
+    unavailable: noProject,
+    run: async ({ path, layerId, x, y, tolerance, contiguous, mode = 'replace' }) => {
+      const { host, at } = await engineOf(path)
+      const chosen = at()
+      const layer = layerOf(chosen, layerId)
+      const { width, height } = stackOf(chosen)
+      if (x < 0 || y < 0 || x >= width || y >= height)
+        throw new Error(`${x}, ${y} is off the picture, which is ${width} × ${height} pixels`)
+      const views = useCanvasViews.getState()
+      const wand = toolOf(views, chosen)
+      const region = host.wandRegion(
+        layer.id,
+        { x, y },
+        tolerance ?? wand.tolerance,
+        contiguous ?? wand.contiguous,
+      )
+      if (typeof region === 'string') throwRefusal(region, layer)
+      const base = selectionOf(views, chosen)
+      return selected(chosen, combineSelections(base, region, mode, { width, height }))
     },
   }),
   defineAction({

@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { DEFAULT_BRUSH } from './brush'
 import { DEFAULT_CANVAS, pixelLayer } from './canvasState'
+import { PixelPatches } from './PixelPatches'
 import { canvasGpu, mounted, press, release } from './canvasEngineTest-fixtures'
 
 /** A stroke laid by call, the way an agent paints (`image.paintStroke`, `image.erase`). */
@@ -37,6 +38,26 @@ describe('a stroke laid by call', () => {
     // Still the move tool: a press on the canvas paints nothing.
     press(host, 300, 300)
 
+    expect(patches).toHaveLength(1)
+  })
+
+  it('closes its history entry even when a dab fails midway', async () => {
+    const { engine, patches } = await mounted(DEFAULT_CANVAS, 'move')
+    const touch = PixelPatches.prototype.touch
+    let touches = 0
+    const failing = vi.spyOn(PixelPatches.prototype, 'touch').mockImplementation(function (
+      this: PixelPatches,
+      rect,
+    ) {
+      touches += 1
+      if (touches > 1) throw new Error('lost')
+      touch.call(this, rect)
+    })
+    onTestFinished(() => failing.mockRestore())
+
+    expect(() => engine.strokeAlong(LINE, 'brush', DEFAULT_BRUSH)).toThrow('lost')
+
+    // What the first dab wrote is one entry an undo can take back, not a recording left open.
     expect(patches).toHaveLength(1)
   })
 

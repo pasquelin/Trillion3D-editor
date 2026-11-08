@@ -1,5 +1,7 @@
 import {
   mdiArrowTopRight,
+  mdiAutoFix,
+  mdiBlur,
   mdiBrush,
   mdiCardOutline,
   mdiCheck,
@@ -14,7 +16,9 @@ import {
   mdiFormatText,
   mdiFormatTextVariant,
   mdiFountainPen,
+  mdiGradientHorizontal,
   mdiHandBackRight,
+  mdiImageFilterCenterFocus,
   mdiImagePlusOutline,
   mdiKnife,
   mdiLasso,
@@ -22,6 +26,7 @@ import {
   mdiRectangleOutline,
   mdiSelectDrag,
   mdiSelectionDrag,
+  mdiStamper,
   mdiStarOutline,
   mdiTriangleOutline,
   mdiVectorLine,
@@ -35,8 +40,9 @@ import type { CanvasTool } from '@/engines/canvas/canvasTool'
 /**
  * The image editor's tool column — AI Desktop Studio's `imageTools`, without its AI (the smart
  * selection, the comments and the model edits): what points, what frames, what selects, what
- * draws a shape, what paints, what types, then the eraser, the bucket and the eyedropper. The bar
- * itself is the shared `Toolbar`: nothing is drawn here.
+ * draws a shape, what paints, what types, then the eraser, the clone stamp, the blur and sharpen
+ * brushes, the bucket and its gradient, and the eyedropper. The bar itself is the shared
+ * `Toolbar`: nothing is drawn here.
  */
 
 /**
@@ -50,6 +56,7 @@ export type ImageToolId =
   | 'selectRectangle'
   | 'selectEllipse'
   | 'selectLasso'
+  | 'selectWand'
   | 'shapeRectangle'
   | 'shapeLine'
   | 'shapeArrow'
@@ -60,7 +67,11 @@ export type ImageToolId =
   | 'pencil'
   | 'text'
   | 'eraser'
+  | 'clone'
+  | 'blur'
+  | 'sharpen'
   | 'fill'
+  | 'gradient'
   | 'picker'
 
 /**
@@ -123,6 +134,13 @@ const TOOL_ENTRIES: readonly ToolEntry[] = [
     mode: 'lasso',
     tool: 'select',
     selection: 'lasso',
+  },
+  {
+    id: 'selectWand',
+    command: 'canvas.toolSelectWand',
+    group: 'region',
+    mode: 'wand',
+    tool: 'wand',
   },
   {
     id: 'shapeRectangle',
@@ -194,10 +212,38 @@ const TOOL_ENTRIES: readonly ToolEntry[] = [
     tool: 'eraser',
   },
   {
+    id: 'clone',
+    command: 'canvas.toolClone',
+    group: 'clone',
+    tool: 'clone',
+  },
+  {
+    id: 'blur',
+    command: 'canvas.toolBlur',
+    group: 'retouch',
+    mode: 'blur',
+    tool: 'blur',
+  },
+  {
+    id: 'sharpen',
+    command: 'canvas.toolSharpen',
+    group: 'retouch',
+    mode: 'sharpen',
+    tool: 'sharpen',
+  },
+  {
     id: 'fill',
     command: 'canvas.toolFill',
     group: 'fill',
+    mode: 'fill',
     tool: 'fill',
+  },
+  {
+    id: 'gradient',
+    command: 'canvas.toolGradient',
+    group: 'fill',
+    mode: 'gradient',
+    tool: 'gradient',
   },
   {
     id: 'picker',
@@ -232,7 +278,8 @@ export function groupOf(armed: ImageToolId): { group: string; mode?: string } {
 
 /**
  * What the engine is handed for an armed tool: its own tool, and the shape a selection or a shape
- * draws — the region group's three modes are one engine tool with three gestures.
+ * draws — the region group's three marquees are one engine tool with three gestures, and its wand
+ * a tool of its own.
  */
 export function engineToolOf(armed: ImageToolId): {
   tool: CanvasTool
@@ -380,6 +427,12 @@ export const IMAGE_TOOLS: readonly ToolbarItem[] = [
         descriptionKey: 'imageTools.selectLassoHint',
         icon: mdiLasso,
       },
+      {
+        id: 'wand',
+        labelKey: 'imageTools.selectWand',
+        descriptionKey: 'imageTools.selectWandHint',
+        icon: mdiAutoFix,
+      },
     ],
   },
   SHAPE_GROUP,
@@ -440,10 +493,50 @@ export const IMAGE_TOOLS: readonly ToolbarItem[] = [
     separatorBefore: true,
   },
   {
+    id: 'clone',
+    labelKey: 'imageTools.clone',
+    descriptionKey: 'imageTools.cloneHint',
+    icon: mdiStamper,
+  },
+  {
+    id: 'retouch',
+    labelKey: 'imageTools.retouch',
+    descriptionKey: 'imageTools.retouchHint',
+    icon: mdiBlur,
+    modes: [
+      {
+        id: 'blur',
+        labelKey: 'imageTools.blur',
+        descriptionKey: 'imageTools.blurHint',
+        icon: mdiBlur,
+      },
+      {
+        id: 'sharpen',
+        labelKey: 'imageTools.sharpen',
+        descriptionKey: 'imageTools.sharpenHint',
+        icon: mdiImageFilterCenterFocus,
+      },
+    ],
+  },
+  {
     id: 'fill',
-    labelKey: 'imageTools.fill',
-    descriptionKey: 'imageTools.fillHint',
+    labelKey: 'imageTools.fillGroup',
+    descriptionKey: 'imageTools.fillGroupHint',
     icon: mdiFormatColorFill,
+    modes: [
+      {
+        id: 'fill',
+        labelKey: 'imageTools.fill',
+        descriptionKey: 'imageTools.fillHint',
+        icon: mdiFormatColorFill,
+      },
+      {
+        id: 'gradient',
+        labelKey: 'imageTools.gradient',
+        descriptionKey: 'imageTools.gradientHint',
+        icon: mdiGradientHorizontal,
+      },
+    ],
   },
   {
     id: 'picker',
@@ -514,7 +607,7 @@ export function cursorFor(armed: ImageToolId): string {
   return 'crosshair'
 }
 
-/** White on a dark outline, readable on any picture; `crosshair` where an image cursor is refused. */
+/** White on a dark outline, readable on any picture; `crosshair` where an image cursor is not. */
 function iconCursor(path: string, hotspotX: number, hotspotY: number): string {
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24">` +

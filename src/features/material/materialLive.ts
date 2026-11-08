@@ -1,7 +1,13 @@
 import { create } from 'zustand'
 import { drawnKeyOf } from '@/model/materialDrawn'
 import type { GraphFault } from '@/runtime/materialGraph'
-import { forgetMaterials, materialChanged, onMaterialBuilt } from '@/runtime/materialFiles'
+import {
+  forgetMaterials,
+  materialChanged,
+  onMaterialBuilt,
+  pictureChanged,
+} from '@/runtime/materialFiles'
+import { onPictureLook } from '@/stores/livePictures'
 import { useProjectStore } from '@/stores/project'
 import { materialDocuments } from './materialDocuments'
 
@@ -12,6 +18,8 @@ import { materialDocuments } from './materialDocuments'
  *   a file written from outside is read again as every held document is (`documentKinds.ts`);
  * - an edit of what a document draws (`drawnKeyOf`) builds again every material whose chain
  *   holds it (`materialChanged`);
+ * - a picture written, or painted and not saved yet, builds again every material that read it
+ *   (`pictureChanged`): what the image editor paints shows on what wears it;
  * - another project lets go of the builds the last one held.
  */
 
@@ -33,6 +41,8 @@ export function startMaterialLive(): void {
         materialChanged(path)
     }
   })
+
+  onPictureLook(pictureChanged)
 
   useProjectStore.subscribe((state, previous) => {
     if (state.fs === previous.fs) return

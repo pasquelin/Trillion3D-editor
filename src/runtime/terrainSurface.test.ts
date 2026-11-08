@@ -31,6 +31,7 @@ function fakeEngine(): Engine {
     geometry: { createBuffer: (attributes: unknown) => attributes },
     material: { meshStandard: () => ({ dispose() {} }) },
     math: { color: () => ({ r: 1, g: 1, b: 1 }) },
+    loader: { texture: async (url: string) => ({ url, dispose() {} }) },
   }
   return engine as unknown as Engine // as: the few members the terrain surface reaches
 }
@@ -109,5 +110,52 @@ describe('a terrain patched by a stroke', () => {
       const normals = held?.normal.array ?? new Float32Array()
       lists.normal.array.forEach((value, at) => expect(normals[at]).toBeCloseTo(value, 6))
     }
+  })
+})
+
+describe('a terrain whose ground picture is written', () => {
+  it('reads that picture again and puts the new look on, and no other terrain’s', async () => {
+    const read: string[] = []
+    let revision = 0
+    const engine = fakeEngine()
+    const looks: unknown[] = []
+    engine.material.meshStandard = () => {
+      const look = { dispose() {} }
+      looks.push(look)
+      // as: the fake material stands for the engine's
+      return look as never
+    }
+    const files = { heightmap: () => samples } as unknown as TerrainFiles // as: the one read a built map needs
+    // as: a fake group stands for the engine node the terrains hang under
+    const surface = createTerrainSurface(engine.object.group() as never, {
+      engine,
+      assets: {
+        url: async path => {
+          read.push(`${path}?r=${revision}`)
+          return `${path}?r=${revision}`
+        },
+        read: async () => null,
+      },
+      files,
+      editor: false,
+      onChange() {},
+      warn() {},
+    })
+    const grass = { assetId: 'Images/Grass.png' }
+    surface.sync([
+      {
+        ...terrainWith(() => 0),
+        groundMaterials: [{ albedo: grass, normal: null, channel: 'r' }],
+      },
+    ])
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    surface.pictureChanged('Images/Rock.png')
+    revision = 1
+    surface.pictureChanged('Images/Grass.png')
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(read).toEqual(['Images/Grass.png?r=0', 'Images/Grass.png?r=1'])
+    expect(looks).toHaveLength(2)
   })
 })

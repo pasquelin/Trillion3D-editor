@@ -89,7 +89,9 @@
       "actionBeats": "Scene d’azione",
       "lightCues": "Effetti di luce",
       "objectMoves": "Oggetti animati",
-      "gameplayLoops": "Cicli di gioco"
+      "gameplayLoops": "Cicli di gioco",
+      "sizes": "Dimensioni",
+      "maps": "Mappe di materiale"
     },
     "all": "Tutto",
     "notes": {

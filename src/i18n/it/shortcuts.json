@@ -368,6 +368,10 @@
       "title": "Nuovo materiale",
       "help": "Apre la finestra Nuovo documento sul materiale: il suo nome, il suo modello di partenza e la sua cartella"
     },
+    "imageNew": {
+      "title": "Nuova immagine",
+      "help": "Apre la finestra Nuovo documento sull’immagine: il suo nome, il formato di partenza (texture, cielo, schermo, mappa di materiale) e la sua cartella; si apre poi nell’editor di immagini"
+    },
     "sceneIsolate": {
       "title": "Isola la selezione",
       "help": "Lascia sullo schermo solo gli oggetti scelti, il tempo di lavorarci. Nulla viene modificato: premendo una seconda volta la scena torna esattamente com’era, compresi gli oggetti che avevi nascosto tu."
@@ -546,6 +550,10 @@
       "title": "Lazo",
       "help": "Arma il lazo: la selezione segue la mano, a mano libera."
     },
+    "canvasToolSelectWand": {
+      "title": "Bacchetta magica",
+      "help": "Attiva la bacchetta magica: un clic seleziona, sul livello attivo, il colore sotto il puntatore entro la tolleranza impostata, in un pezzo solo o ovunque. Maiusc aggiunge, Opzione toglie, entrambi intersecano."
+    },
     "canvasToolShapeRectangle": {
       "title": "Forma rettangolo",
       "help": "Arma il tracciato di un rettangolo sul livello attivo; Maiusc ne fa un quadrato."
@@ -574,9 +582,25 @@
       "title": "Strumento testo",
       "help": "Arma il testo: un clic posa una riga che si allunga con le sue parole, un trascinamento una casella in cui vanno a capo. Si scrive subito sull’immagine."
     },
+    "canvasToolClone": {
+      "title": "Strumento Timbro di duplicazione",
+      "help": "Attiva il timbro: Opzione-clic sceglie da dove copiare, poi ogni tratto riproduce sotto il pennello i pixel del livello attivo presi a quello scostamento, mantenuto da un tratto all’altro."
+    },
+    "canvasToolBlur": {
+      "title": "Strumento Sfocatura",
+      "help": "Attiva la sfocatura: ogni tratto ammorbidisce sotto il pennello i pixel del livello attivo, o della sua maschera quando la si dipinge, con l’intensità scelta, senza uscire dalla selezione."
+    },
+    "canvasToolSharpen": {
+      "title": "Strumento Nitidezza",
+      "help": "Attiva la nitidezza: ogni tratto accentua sotto il pennello i dettagli del livello attivo, o della sua maschera quando la si dipinge, con l’intensità scelta, senza uscire dalla selezione."
+    },
     "canvasToolFill": {
       "title": "Strumento secchiello",
       "help": "Arma il secchiello: un clic riempie il livello, o la selezione quando ce n’è una."
+    },
+    "canvasToolGradient": {
+      "title": "Strumento Sfumatura",
+      "help": "Attiva la sfumatura: un trascinamento copre il livello, o la selezione, dal colore di primo piano all’inizio a quello di sfondo alla fine. Maiusc lo mantiene a passi di 45°."
     },
     "canvasToolPicker": {
       "title": "Strumento contagocce",

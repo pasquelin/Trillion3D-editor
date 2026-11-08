@@ -21,6 +21,7 @@ import {
   forgetMaterials,
   materialChanged,
   onMaterialBuilt,
+  pictureChanged,
   releaseDetachedMaterials,
   resolveMaterial,
   unwearMaterialFile,
@@ -507,6 +508,55 @@ describe('one material file worn by several meshes of one world', () => {
     for (const mesh of meshes) await expect.poll(() => worn(mesh)).toBe(worn(first))
     expect(made).toHaveBeenCalledTimes(1)
     made.mockRestore()
+    loads.mockRestore()
+  })
+
+  // Read at the URL it had, the picture was the same shape: written in place, the old texture kept.
+  it('reads a picture written since again and puts the new texture on all of them', async () => {
+    const ROCK_PICTURE = 'Textures/Rock.png'
+    let revision = 0
+    const revised: AssetSource = {
+      ...assets,
+      url: async path => `memory:${path}?r=${path === ROCK_PICTURE ? revision : 0}`,
+    }
+    const freed: ReturnType<typeof vi.fn>[] = []
+    const loads = vi.spyOn(testEngine.loader, 'texture').mockImplementation(async () => {
+      const texture = testEngine.texture.data(new Uint8Array(4), 1, 1)
+      const dispose = vi.fn()
+      texture.dispose = dispose
+      freed.push(dispose)
+      return texture
+    })
+    holding(
+      reading({
+        [ROCK]: { ...newMaterial(), surface: { ...newMaterial().surface, map: ROCK_PICTURE } },
+      }),
+    )
+    const { root } = level()
+    const meshes = [0, 1].map(() => {
+      const mesh = box()
+      root.add(mesh)
+      wearMaterialFile(testEngine, mesh, ROCK, false, revised)
+      return mesh
+    })
+    const [first, second] = meshes
+    if (!first || !second) throw new Error('No mesh')
+    await expect.poll(() => worn(first).map).toBeTruthy()
+    const before = worn(first).map
+
+    pictureChanged('Textures/Other.png')
+    await settle()
+    expect(worn(first).map).toBe(before)
+
+    revision = 1
+    pictureChanged(ROCK_PICTURE)
+    await expect.poll(() => worn(first).map).not.toBe(before)
+    await expect.poll(() => worn(second)).toBe(worn(first))
+    expect(loads).toHaveBeenLastCalledWith(`memory:${ROCK_PICTURE}?r=1`)
+    expect(loads).toHaveBeenCalledTimes(2)
+    // The first revision's texture is let go once both wear the second; the second is kept.
+    await expect.poll(() => freed[0]?.mock.calls.length).toBe(1)
+    expect(freed[1]).not.toHaveBeenCalled()
     loads.mockRestore()
   })
 

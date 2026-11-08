@@ -291,6 +291,8 @@
     "clearTextureHint": "이 슬롯을 비웁니다 — 이미지는 프로젝트에 남습니다",
     "openTexture": "이미지 열기",
     "openTextureHint": "더블 클릭하면 이 이미지를 편집하는 공간에서 엽니다",
+    "newPicture": "새 이미지",
+    "newPictureHint": "이 자리에 빈 이미지를 만들어 넣고 이미지 편집기에서 엽니다: 그린 내용은 씬에 바로 표시되며, 저장하기 전에도 보입니다",
     "pickPicture": "이미지 선택",
     "pickPictureHint": "프로젝트의 이미지 선택기를 엽니다. 더블 클릭하면 이 이미지를 편집하는 곳에서 엽니다",
     "browseTexture": "이미지 둘러보기",

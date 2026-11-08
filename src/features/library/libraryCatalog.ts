@@ -4,6 +4,7 @@ import { CREATABLES, type CreatableKind } from '@/features/document/creatable'
 import { ANIMATION_FAMILIES } from '@/features/animation/animationLibrary'
 import { FOLIAGE_FAMILIES } from '@/features/foliage/foliageTemplates'
 import { GUI_FAMILIES } from '@/features/gui/guiLibrary'
+import { IMAGE_FAMILIES } from '@/features/image/imageTemplates'
 import { INPUT_MAP_FAMILIES } from '@/features/input/inputLibrary'
 import { MATERIAL_FAMILIES } from '@/features/material/materialTemplates'
 import { SEQUENCE_FAMILIES } from '@/features/sequencer/sequenceLibrary'
@@ -40,6 +41,7 @@ const FAMILIES: Record<CreatableKind, readonly TemplateFamily[]> = {
   dataTable: [{ id: 'essentials', templates: DATA_TABLE_TEMPLATES }],
   // Made from nothing, as ADS's New window makes one: no starting point, so no shelf.
   skybox: [],
+  texture: IMAGE_FAMILIES,
   script: SCRIPT_FAMILIES,
 }
 

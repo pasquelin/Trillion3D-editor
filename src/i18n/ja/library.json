@@ -89,7 +89,9 @@
       "actionBeats": "アクションシーン",
       "lightCues": "照明効果",
       "objectMoves": "動くオブジェクト",
-      "gameplayLoops": "ゲームプレイ ループ"
+      "gameplayLoops": "ゲームプレイ ループ",
+      "sizes": "サイズ",
+      "maps": "マテリアルマップ"
     },
     "all": "すべて",
     "notes": {

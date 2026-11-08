@@ -1,7 +1,8 @@
 import type { TFunction } from 'i18next'
+import { isRecord } from '@shared/guards'
 import type { AssetType } from '@shared/domain/asset'
 import type { DropAim } from '@/components/AssetDropTarget'
-import { act } from '@/core/actions/registry'
+import { act, runAction } from '@/core/actions/registry'
 import { mountedAssetPicker } from '@/features/shell/assetPicker'
 import { landAimed } from '@/stores/level'
 import { basename } from '@/vfs/types'
@@ -21,6 +22,8 @@ export type FileSlotWords = {
   openHint: string
   /** The action the open press runs on the file held. */
   action: string
+  /** A new file made for the slot by `action` (`{ name, template }`), which answers its `path`. */
+  create?: { label: string; hint: string; action: string }
 }
 
 export const PICTURE_WORDS: FileSlotWords = {
@@ -34,6 +37,11 @@ export const PICTURE_WORDS: FileSlotWords = {
   open: 'inspector.openTexture',
   openHint: 'inspector.openTextureHint',
   action: 'files.open',
+  create: {
+    label: 'inspector.newPicture',
+    hint: 'inspector.newPictureHint',
+    action: 'image.create',
+  },
 }
 
 type FileSlot = Pick<
@@ -47,6 +55,7 @@ type FileSlot = Pick<
   | 'press'
   | 'browse'
   | 'open'
+  | 'create'
 >
 
 /**
@@ -66,9 +75,12 @@ export function fileSlot(
     accepts: readonly AssetType[]
     onChange: (path: string) => void
     aimAt: DropAim
+    /** What a new file made for the slot starts from: a picture's format (`image.create`). */
+    template?: string
   },
 ): FileSlot {
-  const { label, value, accepts, onChange, aimAt } = slot
+  const { label, value, accepts, onChange, aimAt, template } = slot
+  const made = words.create
   const browse = {
     label: t(words.browse),
     hint: t(words.browseHint),
@@ -91,6 +103,19 @@ export function fileSlot(
     // The picker, under the gesture a hand reaches for first — and under the browse button too.
     press: words.press && { ...browse, label: t(words.press.label), hint: t(words.press.hint) },
     browse,
+    create: made && {
+      label: t(made.label),
+      hint: t(made.hint),
+      // Named after the slot, made and opened by the action an agent runs, then put in the slot
+      // as a drop lands: where the press was aimed, one undo step.
+      run: () => {
+        const aimed = aimAt()
+        void runAction(made.action, { name: label, template }, 'ui').then(result => {
+          const path = result.ok ? pathIn(result.data) : null
+          if (path) landAimed(aimed, basename(path), () => onChange(path))
+        })
+      },
+    },
     open:
       value === null
         ? undefined
@@ -101,3 +126,7 @@ export function fileSlot(
           },
   }
 }
+
+/** The `path` an action answered, when it made a file. */
+const pathIn = (data: unknown): string | null =>
+  isRecord(data) && typeof data.path === 'string' ? data.path : null

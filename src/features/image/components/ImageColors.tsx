@@ -1,7 +1,8 @@
+import { mdiArrowTopRightBottomLeft } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
 import { colourOf } from '@shared/domain/color'
 import { commandHelpKey, commandTitleKey, type CommandId } from '@shared/domain/command'
-import { fieldHandle } from '@/components/scHandle'
+import { ColorSwatch } from '@/components/ColorSwatch'
 import { Separator } from '@/components/Separator'
 import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
@@ -11,48 +12,30 @@ import { useCommandKey } from '@/hooks/useShortcutLabel'
 import { toolOf, useCanvasViews } from '@/stores/canvasViews'
 
 /**
- * The swap's glyph, which the icon set lacks: a quarter turn with a head at each end — the curved
- * double arrow every image editor draws between its two colours. A path for `UiIcon`, on the
- * icon set's 24-unit grid.
+ * The two squares, a little under two thirds of the column each, laid corner over corner: the
+ * background shows as an L around the foreground, which a ring of the bar's own surface cuts out of
+ * it — so the pair reads at a glance, whatever the two colours.
  */
-const SWAP_GLYPH = 'M6,17A11,11 0 0,1 17,6L17,8A9,9 0 0,0 8,17ZM3,17L11,17L7,22ZM17,3L22,7L17,11Z'
+const SQUARE = 'absolute size-[calc(var(--sc-control)*0.64)] p-0'
 
-/**
- * One square of the pair: the OS picker, the same input every colour field of the editor opens,
- * the whole square its target. Three quarters of a control, the most two can take overlapping in
- * the column. A light ring outside and a dark one inside, so black and white both read on the
- * column whatever its theme.
- */
-const SQUARE = cn(
-  'absolute size-[calc(var(--sc-control)*0.75)] cursor-pointer rounded-[3px] p-0',
-  'border border-white/90 bg-transparent transition-shadow',
-  '[&::-webkit-color-swatch-wrapper]:p-0',
-  '[&::-webkit-color-swatch]:rounded-[2px] [&::-webkit-color-swatch]:border [&::-webkit-color-swatch]:border-black/70',
-  '[&::-moz-color-swatch]:border [&::-moz-color-swatch]:border-black/70',
-  'hover:ring-accent hover:ring-2 focus-visible:ring-accent focus-visible:ring-2 focus-visible:outline-none',
-)
-
-/**
- * The swap and the reset: past the corners of the squares rather than over them, each a target of
- * six tenths of a control — the column is too narrow for both beside a pair this size.
- */
-const CORNER = 'size-[calc(var(--sc-control)*0.6)] p-0'
+/** The reset and the swap, side by side under the pair: half a control each. */
+const UNDER = 'size-[calc(var(--sc-control)*0.5)] p-0'
 
 /** The reset's glyph: the pair it brings back, in miniature — black in front of white. */
 function DefaultPair() {
   return (
     <span aria-hidden className="relative size-3">
-      <span className="absolute right-0 bottom-0 size-2 rounded-[1px] border border-black/70 bg-white" />
-      <span className="absolute top-0 left-0 size-2 rounded-[1px] border border-white/90 bg-black" />
+      <span className="border-border absolute right-0 bottom-0 size-2 rounded-[1px] border bg-white" />
+      <span className="ring-surface absolute top-0 left-0 size-2 rounded-[1px] bg-black ring-1" />
     </span>
   )
 }
 
 /**
  * The colour pair at the foot of the tool column, as in every image editor: the foreground over
- * the background, the swap at its top-right (X), the reset to black on white at its bottom-left
- * (D). A square opens the picker every colour field of the editor opens. Each one is
- * `image.setColors`, `image.swapColors` or `image.resetColors`, the actions an agent calls.
+ * the background, then the reset to black on white (D) and the swap (X). A square opens the picker
+ * every colour of the editor opens (`ColorSwatch`). Each one is `image.setColors`,
+ * `image.swapColors` or `image.resetColors`, the actions an agent calls.
  */
 export function ImageColors({ path }: { path: string }) {
   const { t } = useTranslation()
@@ -72,51 +55,53 @@ export function ImageColors({ path }: { path: string }) {
   return (
     <>
       <Separator orientation="horizontal" />
-      <div className="flex w-(--sc-control) shrink-0 flex-col">
-        <ToolButton
-          icon={SWAP_GLYPH}
-          iconSize={12}
-          {...named('canvas.swapColors')}
-          tooltip={TIP_RIGHT}
-          acts
-          className={cn(CORNER, 'self-end')}
-          onClick={() => act('image.swapColors', { path }, 'ui')}
-        />
+      <div className="flex w-(--sc-control) shrink-0 flex-col gap-1 pt-0.5">
         <div className="relative size-(--sc-control)">
-          <input
-            type="color"
-            data-sc={fieldHandle('image.background')}
-            {...TIP_RIGHT(
+          <ColorSwatch
+            label={t('imageTools.background')}
+            scId="image.background"
+            hint={TIP_RIGHT(
               t('imageTools.background'),
               undefined,
               t('imageTools.backgroundHint', { hex: back }),
             )}
             value={back}
-            onChange={event => set('background', event.target.value)}
+            onChange={hex => set('background', hex)}
             className={cn(SQUARE, 'right-0 bottom-0')}
           />
-          <input
-            type="color"
-            data-sc={fieldHandle('image.foreground')}
-            {...TIP_RIGHT(
+          <ColorSwatch
+            label={t('imageTools.foreground')}
+            scId="image.foreground"
+            hint={TIP_RIGHT(
               t('imageTools.foreground'),
               undefined,
               t('imageTools.foregroundHint', { hex: front }),
             )}
             value={front}
-            onChange={event => set('foreground', event.target.value)}
-            className={cn(SQUARE, 'top-0 left-0')}
+            onChange={hex => set('foreground', hex)}
+            className={cn(SQUARE, 'ring-surface top-0 left-0 ring-2')}
           />
         </div>
-        <ToolButton
-          {...named('canvas.resetColors')}
-          tooltip={TIP_RIGHT}
-          acts
-          className={cn(CORNER, 'self-start')}
-          onClick={() => act('image.resetColors', { path }, 'ui')}
-        >
-          <DefaultPair />
-        </ToolButton>
+        <div className="flex justify-between">
+          <ToolButton
+            {...named('canvas.resetColors')}
+            tooltip={TIP_RIGHT}
+            acts
+            className={UNDER}
+            onClick={() => act('image.resetColors', { path }, 'ui')}
+          >
+            <DefaultPair />
+          </ToolButton>
+          <ToolButton
+            icon={mdiArrowTopRightBottomLeft}
+            iconSize={12}
+            {...named('canvas.swapColors')}
+            tooltip={TIP_RIGHT}
+            acts
+            className={UNDER}
+            onClick={() => act('image.swapColors', { path }, 'ui')}
+          />
+        </div>
       </div>
     </>
   )

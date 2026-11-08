@@ -33,6 +33,8 @@ import {
 } from '@/engines/canvas/commands'
 import { cropKeeping, resizeCanvasKeeping } from '@/engines/canvas/commandsSurfaces'
 import { cropRect } from '@/engines/canvas/crop'
+import type { PaintSurface } from '@/engines/canvas/canvasEngineSupport1'
+import type { PaintRefusal } from '@/engines/canvas/paintRule'
 import { newId } from '@/helpers/ids'
 import { cropFrameOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { noProject } from '@/stores/project'
@@ -53,6 +55,7 @@ import {
   together,
   withPath,
 } from './actionSupport'
+import type { CanvasHost } from './canvasHosts'
 import { newCaption, shapeName } from './components/layerWords'
 import { MAX_PICTURE_SIDE } from './imageFiles'
 import { cleared, GESTURE_WAIT, namesOf, nudgedSelection, throwRefusal } from './layerRules'
@@ -142,28 +145,73 @@ const colorsOf = (path: string) => {
   return { path, foreground: colourOf(brush.color), background: colourOf(background) }
 }
 
+/** Where a fill or a gradient by call lands: the layer, and its pixels or its mask. */
+type Poured = { layerId: string; surface: PaintSurface }
+
+/**
+ * What the bucket and the gradient by call share: the layer named (default the active one)
+ * refused as a fill is, the hand let go of the tab — the call lands after its drag, a step of its
+ * own — then `lay`, refused naming the layer. Unnamed, the layer's mask while the tab paints it,
+ * as the tools do by hand.
+ */
+async function poured(
+  path: string | undefined,
+  layerId: string | undefined,
+  lay: (host: CanvasHost, chosen: string, aim: Poured) => PaintRefusal | null,
+) {
+  const { host, at } = await engineOf(path)
+  const layer = layerOf(at(), layerId)
+  const named = layerId === undefined ? {} : { layer }
+  const { surface } = cleared('fill', at(), stackOf(at()), named)
+  await host.handsFree(GESTURE_WAIT)
+  const chosen = at()
+  throwRefusal(lay(host, chosen, { layerId: layer.id, surface }), layer)
+  return report(chosen)
+}
+
 export const DRAW_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'image.fill',
     title: 'actions.image.fill',
     description:
-      'Fills a layer of a picture (default the active one) with a colour — the selection only, when there is one, else the whole layer, as the paint bucket does — or clears it back to transparency with color transparent. Default colour: the brush’s. One undo step, laid once a drag by hand under way in its tab has ended.',
+      'Fills a layer of a picture (default the active one) with a colour — the selection only, when there is one, else the whole layer, as the paint bucket does — or clears it back to transparency with color transparent. On the layer’s pixels — or, layerId left out, on its mask while the tab paints the mask (image.setTool mask): the colour’s grey there, and transparent makes it white, which shows. Default colour: the brush’s. One undo step, laid once a drag by hand under way in its tab has ended.',
     input: withPath({
       layerId: LAYER_ID,
       color: z.union([COLOUR, z.literal('transparent')]).optional(),
     }),
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, layerId, color }) => {
-      const { host, at } = await engineOf(path)
-      const layer = layerOf(at(), layerId)
-      cleared('fill', at(), stackOf(at()), { layer })
-      // A drag by hand in its tab is let finish: the fill lands after it, a step of its own.
-      await host.handsFree(GESTURE_WAIT)
-      const chosen = at()
-      const ink = color === 'transparent' ? null : brushWith(chosen, { color }).color
-      throwRefusal(host.fillLayer(layer.id, ink), layer)
-      return report(chosen)
+    run: ({ path, layerId, color }) =>
+      poured(path, layerId, (host, chosen, aim) => {
+        const ink = color === 'transparent' ? null : brushWith(chosen, { color }).color
+        return host.fillLayer(aim.layerId, ink, aim.surface)
+      }),
+  }),
+  defineAction({
+    name: 'image.gradient',
+    title: 'actions.image.gradient',
+    description:
+      'Lays a linear gradient over a layer of a picture (default the active one) — the selection only, when there is one, else the whole layer, as the gradient tool does: the foreground colour at from, the background colour at to (picture pixels), each held flat past its end, at opacity over what the layer holds. On the layer’s pixels — or, layerId left out, on its mask while the tab paints the mask (image.setTool mask), in the colours’ greys. Default colours: the tab’s foreground and background (image.setColors); default opacity: the brush’s. Refused where image.fill is. One undo step, laid once a drag by hand under way in its tab has ended.',
+    input: withPath({
+      layerId: LAYER_ID,
+      from: POINT.describe('Where the foreground colour stands'),
+      to: POINT.describe('Where the background colour stands'),
+      foreground: COLOUR.optional().describe('Default: the tab’s foreground colour'),
+      background: COLOUR.optional().describe('Default: the tab’s background colour'),
+      opacity: z.number().min(0).max(1).optional().describe('0 to 1. Default: the brush’s'),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, layerId, from, to, foreground, background, opacity }) => {
+      if (from.x === to.x && from.y === to.y)
+        throw new Error('from and to are the same point: a gradient needs two ends to run between')
+      return poured(path, layerId, (host, chosen, aim) => {
+        const brush = brushWith(chosen, { color: foreground, opacity })
+        const given = background === undefined ? null : packedColour(background)
+        const back = given ?? toolOf(useCanvasViews.getState(), chosen).background
+        const ink = { from: brush.color, to: back, opacity: brush.opacity }
+        return host.gradientLayer(aim.layerId, { from, to }, ink, aim.surface)
+      })
     },
   }),
   defineAction({
@@ -191,7 +239,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
     name: 'image.setColors',
     title: 'actions.image.setColors',
     description:
-      'Sets the foreground colour (what the brush, the pencil, the shapes, the text and the bucket paint with) and the background colour of a picture’s tab — the pair at the foot of its tool column. What is left out is kept. Session state: not an undo step.',
+      'Sets the foreground colour (what the brush, the pencil, the shapes, the text and the bucket paint with) and the background colour (where a gradient ends) of a picture’s tab — the pair at the foot of its tool column. What is left out is kept. Session state: not an undo step.',
     input: withPath({ foreground: COLOUR.optional(), background: COLOUR.optional() }),
     risk: 'read',
     unavailable: noProject,
@@ -421,7 +469,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
       const asked = framing
         ? cropFrameOf(useCanvasViews.getState(), chosen)
         : { x, y, width, height }
-      // Held inside the picture in whole pixels, as the crop tool's frame is: a crop never grows it.
+      // In whole pixels inside the picture, as the crop tool's frame is: a crop never grows it.
       const rect =
         asked &&
         cropRect(asked, { x: asked.x + asked.width, y: asked.y + asked.height }, state, false)

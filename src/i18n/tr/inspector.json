@@ -291,6 +291,8 @@
     "clearTextureHint": "Bu yuvayı boşaltır — görüntü projede kalır",
     "openTexture": "Görüntüyü aç",
     "openTextureHint": "Bu görüntüyü düzenlendiği alanda açmak için çift tıklayın",
+    "newPicture": "Yeni görüntü",
+    "newPictureHint": "Bu yuva için boş bir görüntü oluşturur, oraya yerleştirir ve görüntü düzenleyicide açar: boyadığınız şey kaydetmeden önce bile sahnede hemen görünür",
     "pickPicture": "Bir görüntü seç",
     "pickPictureHint": "Projenin görüntü seçicisini açar. Çift tıklamak bunu düzenlendiği yerde açar",
     "browseTexture": "Görüntülere göz at",

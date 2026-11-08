@@ -5,6 +5,7 @@ import { ToggleMenu } from '@/components/ToggleMenu/ToggleMenu'
 import { act } from '@/core/actions/registry'
 import { HINT_RIGHT, tipFor } from '@/helpers/tooltip'
 import { EDITOR_MODES, useEditorStore, type EditorMode } from '@/stores/editor'
+import { widestOf } from '@/helpers/widest'
 
 const MODE_ICONS: Record<EditorMode, string> = {
   select: mdiSelectionDrag,
@@ -29,9 +30,7 @@ export function ViewportModeControl() {
       description={t('viewport.mode')}
       tooltip={tipFor('horizontal')}
       value={t(`viewport.editorModes.${mode}`)}
-      widest={EDITOR_MODES.map(one => t(`viewport.editorModes.${one}`)).reduce((longest, label) =>
-        label.length > longest.length ? label : longest,
-      )}
+      widest={widestOf(EDITOR_MODES.map(one => t(`viewport.editorModes.${one}`)))}
       valueName={t('viewport.modeName')}
       rowCount={EDITOR_MODES.length}
       rows={close => (

@@ -52,7 +52,7 @@ export function TitleBarSelect({
   onOpen,
   width,
 }: TitleBarSelectProps) {
-  const flyout = useHoverFlyout(rowCount, onOpen)
+  const flyout = useHoverFlyout(rowCount, { onShow: onOpen })
 
   return (
     <div {...flyout.wrapProps} className="contents">

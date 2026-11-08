@@ -89,7 +89,9 @@
       "actionBeats": "Action beats",
       "lightCues": "Light cues",
       "objectMoves": "Moving objects",
-      "gameplayLoops": "Gameplay loops"
+      "gameplayLoops": "Gameplay loops",
+      "sizes": "Sizes",
+      "maps": "Material maps"
     },
     "all": "All",
     "notes": {

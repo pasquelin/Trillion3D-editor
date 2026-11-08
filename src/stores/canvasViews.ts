@@ -16,6 +16,8 @@ import {
   type TextLayer,
 } from '@/engines/canvas/canvasState'
 import type { SelectionMode } from '@/engines/canvas/selectionOps'
+import { DEFAULT_WAND } from '@/engines/canvas/wand'
+import { DEFAULT_STRENGTH } from '@/engines/canvas/retouch'
 import {
   DEFAULT_VIEW,
   sameViewport,
@@ -41,14 +43,21 @@ type CanvasToolState = {
   selectionMode: SelectionMode
   /** The corners of the next polygon, the points of the next star. */
   sides: number
+  /** How far a colour may stray, channel by channel, from the one the magic wand clicks. */
+  tolerance: number
+  /** Whether the wand takes only what touches the click, or every such colour of the layer. */
+  contiguous: boolean
+  /** How hard the blur and sharpen brushes work, 0 to 1. */
+  strength: number
   /**
    * The background colour, beside the brush's (the foreground): the pair at the foot of the tool
    * column swaps and resets them, as every image editor's does.
    */
   background: number
   /**
-   * Whether the brush, the pencil, the eraser and the bucket paint the active layer's mask rather
-   * than its pixels — in greys, as a mask holds. Read only while that layer has a mask.
+   * Whether the brush, the pencil, the eraser, the clone stamp, the blur and sharpen brushes, the
+   * bucket and the gradient paint the active layer's mask rather than its pixels — in greys, as a
+   * mask holds. Read only while that layer has a mask.
    */
   paintsMask: boolean
 }
@@ -63,6 +72,8 @@ const DEFAULT_TOOL: CanvasToolState = {
   brush: DEFAULT_BRUSH,
   selectionMode: 'replace',
   sides: DEFAULT_SHAPE_SIDES,
+  ...DEFAULT_WAND,
+  strength: DEFAULT_STRENGTH,
   background: WHITE,
   paintsMask: false,
 }
@@ -108,7 +119,12 @@ type CanvasViewsState = {
   /** What a call leaves out is kept: an option written `undefined` is not an option set. */
   setToolOptions: (
     path: string,
-    options: Partial<Pick<CanvasToolState, 'selectionMode' | 'sides' | 'paintsMask'>>,
+    options: Partial<
+      Pick<
+        CanvasToolState,
+        'selectionMode' | 'sides' | 'tolerance' | 'contiguous' | 'strength' | 'paintsMask'
+      >
+    >,
   ) => void
   /** The foreground (the brush's colour) or the background of the colour pair. */
   setColor: (path: string, which: 'foreground' | 'background', color: number) => void

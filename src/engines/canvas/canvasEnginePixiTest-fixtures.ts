@@ -128,8 +128,23 @@ class Graphics extends Container {
     gpu.stamps.push({ x, y, width, height })
     return this
   }
-  fill(): this {
+  fill(style?: unknown): this {
+    gpu.fills.push(style)
     return this
+  }
+}
+
+/** What a gradient sheet is filled with: built from its options, which a case reads back. */
+class FillGradient {
+  private readonly built: { options: Record<string, unknown>; destroyed: boolean }
+
+  constructor(options: Record<string, unknown>) {
+    this.built = { options, destroyed: false }
+    gpu.gradients.push(this.built)
+  }
+
+  destroy(): void {
+    this.built.destroyed = true
   }
 }
 
@@ -157,7 +172,7 @@ const pixiDouble = {
         pixels: (options: { frame?: { x: number; y: number; width: number; height: number } }) => {
           gpu.drawing?.()
           if (options.frame) gpu.sampled.push(options.frame)
-          return { pixels: gpu.pixels }
+          return { pixels: Uint8ClampedArray.from(gpu.pixels) }
         },
         /**
          * What the engine extracts through now: a canvas, then a blob, never a string.
@@ -194,10 +209,12 @@ const pixiDouble = {
   defaultFilterVert: '',
   Filter: {
     defaultOptions: { resolution: 1 },
-    // What `Filter.from` builds, reduced to what the engine writes into it and how it lets go.
-    from: () => {
+    // What `Filter.from` builds, reduced to what the engine writes into it, what it was built
+    // from — a sharpen pass's amount is in its options — and how it lets go.
+    from: (options: { resources?: Record<string, unknown> }) => {
       const leaving: (() => void)[] = []
       return {
+        options,
         resources: { adjustUniforms: { uniforms: {} } },
         once: (_event: string, listener: () => void) => void leaving.push(listener),
         destroy: () => {
@@ -224,11 +241,18 @@ const pixiDouble = {
   AlphaFilter: class {
     destroy(): void {}
   },
-  /** What softens the edge of a dab: the engine writes a strength and a padding into it. */
+  /**
+   * What softens the edge of a dab, and what the blur brush draws through: the engine writes a
+   * strength, a padding and whether the edge repeats into it.
+   */
   BlurFilter: class {
     strength = 0
     padding = 0
-    destroy(): void {}
+    repeatEdgePixels = false
+    destroyed = false
+    destroy(): void {
+      this.destroyed = true
+    }
   },
   /** What inverts a mask: it only has to be hung, and let go. */
   ColorMatrixFilter: class {
@@ -236,11 +260,16 @@ const pixiDouble = {
     destroy(): void {}
   },
   Container,
+  FillGradient,
   Graphics,
   Matrix,
   Sprite: class extends Container {
-    constructor() {
+    /** What it draws: which surface, copy or tile a sprite was cut from is a case's question. */
+    texture: unknown
+
+    constructor(texture?: unknown) {
       super()
+      this.texture = texture ?? null
       // The world is private, so this registry is the only way a test can read what the
       // engine wrote onto a layer's sprite.
       gpu.sprites.push(this)
@@ -263,13 +292,35 @@ const pixiDouble = {
   // Carries its four numbers: the eyedropper's whole point is which frame it asks for.
   Rectangle: class {
     constructor(
-      readonly x: number,
-      readonly y: number,
-      readonly width: number,
-      readonly height: number,
+      public x: number,
+      public y: number,
+      public width: number,
+      public height: number,
     ) {}
   },
-  Texture: class {},
+  /**
+   * A cut of a texture: what it was cut from, where, how often it was told its frame moved, and
+   * whether it was let go.
+   */
+  Texture: class {
+    readonly source: unknown
+    readonly frame: unknown
+    updates = 0
+    destroyed = false
+
+    constructor(options: { source?: unknown; frame?: unknown } = {}) {
+      this.source = options.source ?? null
+      this.frame = options.frame ?? null
+    }
+
+    update(): void {
+      this.updates += 1
+    }
+
+    destroy(): void {
+      this.destroyed = true
+    }
+  },
   RenderTexture: {
     create: (options: { width: number; height: number }) => {
       const id = gpu.texturesCreated
@@ -278,6 +329,7 @@ const pixiDouble = {
         id,
         width: options.width,
         height: options.height,
+        destroyed: false,
         // A stable object, which the patch store lifts sub-frames off. Its style counts its
         // updates: in Pixi 8.19 a sampling written without one never reaches the GPU.
         source: {
@@ -291,6 +343,7 @@ const pixiDouble = {
         },
         destroy: () => {
           gpu.texturesDestroyed += 1
+          texture.destroyed = true
         },
       }
       gpu.textures.push(texture)

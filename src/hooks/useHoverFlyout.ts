@@ -3,7 +3,10 @@ import { useForgettableTimeout } from './useForgettableTimeout'
 import { useLatest } from './useLatest'
 
 export type HoverFlyout = {
-  /** A single row is not a menu: the button acts directly, as map3D's toolbar does. */
+  /**
+   * A single row is not a menu: the button acts directly, as map3D's toolbar does. A panel of
+   * `fields` is, from one row on.
+   */
   hasFlyout: boolean
   showing: boolean
   /** What the menu hangs from — the element `triggerProps` was spread on. */
@@ -80,15 +83,24 @@ const opensWith = (event: KeyboardEvent<HTMLElement>): boolean =>
   event.key === 'ArrowDown' && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
 
 /**
- * `onShow` fires each time the rows go up, however they were asked for. Held through a ref rather
- * than read as a dependency: two mountings had written the same effect, and a caller's inline
- * arrow re-asks on every paint the menu survives — including the paints its own answer causes.
+ * What a mounting may add to its row count. `onShow` fires each time the rows go up, however they
+ * were asked for. Held through a ref rather than read as a dependency: two mountings had written
+ * the same effect, and a caller's inline arrow re-asks on every paint the menu survives —
+ * including the paints its own answer causes.
+ *
+ * `fields` says the rows are settings changed in place — sliders, toggles — rather than choices: a
+ * lone slider is still worth opening, where a list of one choice is not.
  */
-export function useHoverFlyout(rowCount: number, onShow?: () => void): HoverFlyout {
+type HoverFlyoutOptions = { onShow?: () => void; fields?: boolean }
+
+export function useHoverFlyout(
+  rowCount: number,
+  { onShow, fields = false }: HoverFlyoutOptions = {},
+): HoverFlyout {
   const [openedBy, setOpenedBy] = useState<Opening>(null)
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const timeout = useForgettableTimeout()
-  const hasFlyout = rowCount > 1
+  const hasFlyout = rowCount > (fields ? 0 : 1)
   const shown = useLatest(onShow)
   const showing = hasFlyout && openedBy !== null
 

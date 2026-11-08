@@ -26,6 +26,7 @@ export type CreatableKind =
   | 'levelSequence'
   | 'foliageType'
   | 'skybox'
+  | 'texture'
   | 'material'
   | 'particleSystem'
   | 'dataTable'
@@ -124,6 +125,14 @@ const KINDS: Record<CreatableKind, KindFacts> = {
     command: 'skybox.new',
     create: { action: 'skybox.create', field: 'template', start: '' },
   },
+  // A picture to paint — a texture, a sky's panorama, a map a material reads —, opened in the
+  // image editor. Its file is a PNG, under the pictures' role.
+  texture: {
+    extension: '.png',
+    role: 'image',
+    command: 'image.new',
+    create: { action: 'image.create', field: 'template', start: 'texture' },
+  },
   // ADS's materials role and format: a material, or a material instance.
   material: {
     extension: MATERIAL_EXTENSION,
@@ -160,7 +169,7 @@ export const kindFacts = (kind: CreatableKind): KindFacts => KINDS[kind]
 
 /**
  * What a folder of `role` is for, read off the kinds table: a folder of no role takes them all,
- * so nothing is out of reach, and a role of files only brought in (pictures, sounds) takes none.
+ * so nothing is out of reach, and a role of files only brought in (sounds, films) takes none.
  */
 export const creatablesOfRole = (role: FolderRole | null): readonly CreatableKind[] =>
   role === null ? CREATABLES : CREATABLES.filter(kind => KINDS[kind].role === role)

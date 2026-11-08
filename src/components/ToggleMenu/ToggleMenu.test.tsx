@@ -171,4 +171,22 @@ describe('ToggleMenu', () => {
     expect(screen.queryByRole('button', { name: /Grid snap/ })).toBeNull()
     expect(screen.getByRole('button', { name: /Camera speed/ })).toBeInTheDocument()
   })
+
+  it('leaves a list of one choice shut, its value half inert', async () => {
+    const { user } = setUp({ rowCount: 1 })
+    const value = screen.getByRole('button', { name: /Grid step/ })
+
+    await user.hover(value)
+
+    expect(value).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.queryByRole('radiogroup')).toBeNull()
+  })
+
+  it('opens a panel of one field, which is still worth opening', async () => {
+    const { user } = setUp({ rowCount: 1, fields: true })
+
+    await user.hover(screen.getByRole('button', { name: /Grid step/ }))
+
+    expect(screen.getByRole('radiogroup')).toBeInTheDocument()
+  })
 })

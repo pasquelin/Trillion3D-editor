@@ -89,7 +89,9 @@
       "actionBeats": "Scènes d’action",
       "lightCues": "Effets de lumière",
       "objectMoves": "Objets animés",
-      "gameplayLoops": "Boucles de jeu"
+      "gameplayLoops": "Boucles de jeu",
+      "sizes": "Tailles",
+      "maps": "Cartes de matière"
     },
     "all": "Tout",
     "notes": {

@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js'
+import { type Container, Graphics } from 'pixi.js'
 import { isGroup, layerById, type Layer, type Rect } from './canvasState'
 import { type CanvasSelection } from './canvasSelection'
 import { invert, levelOf, NO_MAP, placementOf, type Affine } from './layerSpace'
@@ -8,7 +8,7 @@ import type { Size } from '../core/geometry'
 import { shapeOf } from './canvasEngineSupport1'
 import type { LayerSurface, BrushTarget, PaintSurface } from './canvasEngineSupport1'
 import { WRITING_TOOLS } from './canvasEngineSupport2'
-import { paintRefusal, type PaintRefusal } from './paintRule'
+import { paintRefusal, readRefusal, type PaintRefusal } from './paintRule'
 import { CanvasPointerStart } from './CanvasPointerStart'
 
 export abstract class CanvasInteraction extends CanvasPointerStart {
@@ -16,7 +16,7 @@ export abstract class CanvasInteraction extends CanvasPointerStart {
 
   protected abstract ink(sheet: Graphics, color: number | null, alpha: number): void
 
-  protected abstract commit(target: BrushTarget, covered: readonly Rect[], sheet: Graphics): void
+  protected abstract commit(target: BrushTarget, covered: readonly Rect[], sheet: Container): void
 
   protected abstract endPixels(): void
 
@@ -140,6 +140,9 @@ export abstract class CanvasInteraction extends CanvasPointerStart {
       const layer = this.activeLayer()
       return !layer || layer.locked.position
     }
+    // The wand reads the layer rather than writing it: a padlock does not stop it.
+    if (this.tool === 'wand')
+      return !this.state || readRefusal(this.state, this.activeLayer()) !== null
 
     return WRITING_TOOLS.has(this.tool) && this.paintRefused() !== null
   }

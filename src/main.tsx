@@ -13,6 +13,7 @@ import { startProjectUrls } from '@/vfs/projectUrls'
 import { restoreLastProject } from '@/project/projects'
 import { loadEngineSchema } from '@/engine/engineSchema'
 import { startMaterialLive } from '@/features/material/materialLive'
+import { startLivePictures } from '@/features/image/livePublisher'
 import { startDocumentKinds } from '@/features/document/documentKinds'
 import { startFoliageAssetSync } from '@/features/foliage/foliageAssetSync'
 import { guardUnsavedWork } from '@/features/shell/Document/unsavedDocuments'
@@ -22,6 +23,7 @@ import { App } from './App'
 registerAllActions()
 // Before a level is built: its meshes read their material files through the editor's documents.
 startMaterialLive()
+startLivePictures()
 startDocumentKinds()
 startDocumentsMemory()
 startFoliageAssetSync()

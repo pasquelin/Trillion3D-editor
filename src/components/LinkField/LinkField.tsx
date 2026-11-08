@@ -37,6 +37,8 @@ export type LinkFieldProps = {
   open?: LinkPress
   press?: LinkPress
   browse?: LinkPress
+  /** A new file made for the slot, put in it and opened: a picture to paint. */
+  create?: LinkPress
   busy?: boolean
   busyLabel?: string
   scId?: string
@@ -76,7 +78,13 @@ const TAKES_NOTHING: readonly AssetType[] = []
 const TAKE_NOTHING = (): void => {}
 
 const hasLinkMenu = (props: LinkFieldViewProps): boolean =>
-  Boolean(props.browse || (props.chosen && props.open) || props.clearing || props.menuExtra)
+  Boolean(
+    props.browse ||
+    props.create ||
+    (props.chosen && props.open) ||
+    props.clearing ||
+    props.menuExtra,
+  )
 
 function linkFieldView(props: LinkFieldViewProps) {
   const {
@@ -142,13 +150,14 @@ function linkFieldView(props: LinkFieldViewProps) {
 }
 
 function linkMenu(props: LinkFieldViewProps) {
-  const { browse, chosen, clearHint, clearLabel, clearing, menu, menuExtra, open } = props
+  const { browse, chosen, clearHint, clearLabel, clearing, create, menu, menuExtra, open } = props
   if (!menu.at) return null
   return (
     <LinkFieldMenu
       at={menu.at}
       onClose={menu.close}
       browse={browse}
+      create={create}
       open={chosen && open}
       clear={clearing && { label: clearLabel, hint: clearHint, run: clearing }}
       extra={menuExtra?.(menu.close)}

@@ -291,6 +291,8 @@
     "clearTextureHint": "Vide ce slot — l’image reste dans le projet",
     "openTexture": "Ouvrir l’image",
     "openTextureHint": "Double-cliquer pour ouvrir cette image dans l’espace qui l’édite",
+    "newPicture": "Nouvelle image",
+    "newPictureHint": "Crée une image vierge pour cet emplacement, l’y place et l’ouvre dans l’éditeur d’images : ce que vous y peignez s’affiche aussitôt sur la scène, avant même d’enregistrer",
     "pickPicture": "Choisir une image",
     "pickPictureHint": "Ouvre le sélecteur d’images du projet. Double-cliquer ouvre celle-ci là où elle s’édite",
     "browseTexture": "Parcourir les images",

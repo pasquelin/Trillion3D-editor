@@ -7,9 +7,11 @@ import {
   Matrix,
   type RenderTexture,
 } from 'pixi.js'
-import { type CanvasState, type Rect, type ShapeKind } from './canvasState'
+import { type CanvasState, type Rect, type ShapeKind, WHITE } from './canvasState'
 import { type CanvasSelection, type SelectionShape } from './canvasSelection'
 import { type SelectionMode } from './selectionOps'
+import { DEFAULT_WAND, type WandOptions } from './wand'
+import { DEFAULT_STRENGTH } from './retouch'
 import { type Corners, type HandleHit } from './handles'
 import type { OverlayColors, OverlayScene } from './CanvasOverlay'
 import { CanvasOverlay } from './CanvasOverlay'
@@ -27,7 +29,7 @@ import type {
   AdjustPass,
 } from './canvasEngineSupport1'
 import { NO_GESTURE, FALLBACK_COLORS, FALLBACK_RULER_FONT } from './canvasEngineSupport2'
-import type { ClipProxy, Gesture } from './canvasEngineSupport2'
+import type { ClipProxy, Gesture, Sampling } from './canvasEngineSupport2'
 
 export abstract class CanvasStateBinding {
   protected abstract scene(): OverlayScene | null
@@ -167,6 +169,9 @@ export abstract class CanvasStateBinding {
 
   protected brush: BrushSettings = DEFAULT_BRUSH
 
+  /** The background colour, where a gradient ends: the brush's colour is where it starts. */
+  protected background = WHITE
+
   protected state: CanvasState | null = null
 
   protected view: CanvasView = DEFAULT_VIEW
@@ -226,6 +231,33 @@ export abstract class CanvasStateBinding {
 
   /** How a drag meets the selection already there, when no key at the press says otherwise. */
   protected selectionMode: SelectionMode = 'replace'
+
+  /** What a click of the magic wand takes. Pushed in by the bar, like the selection mode. */
+  protected wand: WandOptions = DEFAULT_WAND
+
+  /** Where the clone stamp copies from, in document pixels: set by ⌥-click, null until then. */
+  protected cloneSource: Point | null = null
+
+  /**
+   * How far from the hand the clone stamp reads: the source less the first press after it was
+   * set. Kept across strokes until the next ⌥-click, so the copy stays aligned with the picture
+   * however many strokes it takes — the "aligned" clone of professional editors.
+   */
+  protected cloneOffset: Point | null = null
+
+  /** How hard the blur and sharpen brushes work, 0 to 1. Pushed in by the bar, like the wand's. */
+  protected strength = DEFAULT_STRENGTH
+
+  /** The stroke under way that reads its own surface, if any — see `Sampling`. */
+  protected sampling: Sampling | null = null
+
+  /**
+   * The copy a sampling stroke reads, kept from one stroke to the next while the surface keeps
+   * its size and poured again at each press: a fresh one per press is a whole surface allocated
+   * each time — 256 MB at 8192². Let go when the tool changes, the window loses the hand, or the
+   * engine goes.
+   */
+  protected sampleCopy: RenderTexture | null = null
 
   /**
    * The region a drag in add, subtract or intersect is carving. Kept apart from `selection`,

@@ -43,12 +43,21 @@ export const BRUSH_SETTINGS_BY_TOOL: Readonly<Record<CanvasTool, readonly BrushS
   // Hard by definition, and that is the whole of what tells it from the brush.
   pencil: ['size', 'opacity'],
   eraser: ['size', 'opacity'],
+  // The brush's disc, laid over pixels copied from elsewhere rather than over a colour.
+  clone: ['size', 'hardness', 'opacity'],
+  // The brush's disc again; how hard they work is their strength, a setting of their own.
+  blur: ['size', 'hardness'],
+  sharpen: ['size', 'hardness'],
   // `size` is the stroke's width here rather than a disc's diameter.
   shape: ['size', 'opacity'],
   fill: [],
+  // Laid at the brush's opacity: a half-opaque gradient fades the layer under it.
+  gradient: ['opacity'],
   // A caption's colour and size live on the layer and are edited in the inspector.
   text: [],
   select: [],
+  // Its tolerance and contiguity are its own, not the brush's.
+  wand: [],
   move: [],
   hand: [],
   crop: [],
@@ -111,7 +120,7 @@ export function resizedBrush(brush: BrushSettings, towards: 'larger' | 'smaller'
   return { ...brush, size: clamp(stepped, BRUSH_SIZE.min, BRUSH_SIZE.max) }
 }
 
-/** How far apart a stroke lays its dabs, in document pixels: a quarter of the brush, never under one. */
+/** How far apart a stroke lays its dabs, in document pixels: a quarter of the brush, at least 1. */
 export function dabSpacing(size: number): number {
   return Math.max(1, size / 4)
 }

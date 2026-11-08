@@ -110,6 +110,8 @@ const NO_TOOL: ToolChrome = {
   selection: null,
   marquee: null,
   brushMark: null,
+  gradient: null,
+  cloneSource: null,
 }
 
 const RECT = { x: 10, y: 20, width: 30, height: 40 }

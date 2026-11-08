@@ -154,17 +154,31 @@ function blendFields(file: MaterialFile): Record<string, MaterialParameterValue>
  */
 export type TextureShelf = Map<string, Promise<Texture>>
 
-async function textureOf(
+/**
+ * Pictures of earlier revisions taken off a shelf: freed once the wearers that read them have
+ * been built again from the new one (`pictureChanged`) — freed sooner, a material still drawn
+ * would sample nothing for a frame.
+ */
+const retired: Promise<Texture>[] = []
+
+/** `url` is the one the build was shaped by (`buildMaterialFile`): the two never disagree. */
+function textureOf(
   engine: Engine,
-  assets: AssetSource,
   shelf: TextureShelf,
   path: string,
+  url: string,
   linear: boolean,
 ): Promise<Texture> {
-  const url = await assets.url(path)
-  const key = `${textureKey(path, linear)}@${url}`
+  const picture = `${textureKey(path, linear)}@`
+  const key = `${picture}${url}`
   let loading = shelf.get(key)
   if (!loading) {
+    // An earlier revision of the picture is no one's to read again once this one is asked for.
+    for (const [held, old] of shelf)
+      if (held.startsWith(picture)) {
+        shelf.delete(held)
+        retired.push(old)
+      }
     loading = engine.loader.texture(url).then(texture => {
       texture.wrapS = 'repeat'
       texture.wrapT = 'repeat'
@@ -186,6 +200,8 @@ type MaterialBuild = {
   /** The fields written into the material, the graph's values beside them. */
   fields: Record<string, MaterialParameterValue>
   values: [string, number | number[]][]
+  /** The pictures it reads, read or not: one written builds it again (`pictureChanged`). */
+  pictures: string[]
 }
 
 /**
@@ -251,12 +267,18 @@ export async function buildMaterialFile(
   ]
   const loaded = new Map<string, Texture>()
   const faults: GraphFault[] = []
-  await Promise.all(
+  // Each picture by the URL it was read at, which carries its file's revision: a picture written
+  // since is another shape, so the material is put on again rather than written in place — the
+  // in-place write leaves its textures as they were.
+  const urls = await Promise.all(
     wanted.map(async ({ path, linear }) => {
       try {
-        loaded.set(textureKey(path, linear), await textureOf(engine, assets, shelf, path, linear))
+        const url = await assets.url(path)
+        loaded.set(textureKey(path, linear), await textureOf(engine, shelf, path, url, linear))
+        return url
       } catch {
         faults.push({ node: null, output: null, message: `${path} could not be read` })
+        return null
       }
     }),
   )
@@ -279,8 +301,10 @@ export async function buildMaterialFile(
     fields: fieldsShape(fields),
     graph: built?.shape ?? null,
     maps,
+    urls,
   })
-  return { material, faults, shape, fields, values: built?.values ?? [] }
+  const pictures = wanted.map(({ path }) => path)
+  return { material, faults, shape, fields, values: built?.values ?? [], pictures }
 }
 
 /**
@@ -635,13 +659,45 @@ export function releaseDetachedMaterials(): void {
 export function forgetMaterials(): void {
   generation += 1
   for (const wearer of [...wearers]) drop(wearer)
+  freeRetired()
+}
+
+/** The pictures of earlier revisions, freed: nothing built reads them any more. */
+function freeRetired(): void {
+  for (const old of retired.splice(0))
+    void old.then(
+      texture => texture.dispose(),
+      () => {},
+    )
+}
+
+/** Every wearer `reads` picks, built again — a build under way is no one's to join. */
+function rebuildWhere(reads: (wearer: Wearer) => boolean): Promise<unknown> {
+  generation += 1
+  releaseDetachedMaterials()
+  return Promise.allSettled([...wearers].filter(reads).map(wearer => rebuild(wearer)))
 }
 
 /** A material file changed: every wearer whose chain holds it is built again, once per scene. */
 export function materialChanged(path: string): void {
-  generation += 1
-  releaseDetachedMaterials()
-  for (const wearer of wearers) if (wearer.chain.includes(path)) void rebuild(wearer)
+  void rebuildWhere(wearer => wearer.chain.includes(path))
+}
+
+/**
+ * A picture changed — written, or painted and not saved yet: every wearer whose last build read it
+ * is built again, its textures read at the picture's new URL — what is painted shows on what
+ * wears the material.
+ */
+export function pictureChanged(path: string): void {
+  // One whose first build is still under way may have read it already: built again too.
+  const reads = (wearer: Wearer) => wearer.built?.pictures.includes(path) ?? true
+  if (![...wearers].some(reads)) return freeRetired()
+  const settling = rebuildWhere(reads)
+  const asked = generation
+  // A newer change asked builds of its own since: the last one to settle frees what they left.
+  void settling.then(() => {
+    if (generation === asked) freeRetired()
+  })
 }
 
 /**

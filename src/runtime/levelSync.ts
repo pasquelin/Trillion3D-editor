@@ -10,6 +10,7 @@ import {
   buildActor,
   loadModel,
   meshGeometry,
+  letGoOwnMaterial,
   meshMaterial,
   poseOf,
   wearActorFile,
@@ -18,6 +19,7 @@ import {
 } from './build'
 import { drawable, dressMesh, type Look } from './dress'
 import { drawnChange } from './drawnChange'
+import { drawsFile } from './fileUse'
 import { releaseDetachedMaterials, unwearMaterialFile } from './materialFiles'
 import { uvPlacement, type UvPlacement } from './uvTiling'
 
@@ -26,10 +28,17 @@ type Entry = {
   object: Object3D
   /** A mesh's own material: written in place, worn unless a material file covers it. */
   own: Material | null
+  /**
+   * Own materials a newer one replaced, with the slots their pictures sit in: freed once the mesh
+   * no longer wears them (`sweep`) — never while drawn, never twice.
+   */
+  stale: Map<Material, readonly string[]>
   shape: string
   transform: string
   /** A new object on its way: the one drawn stays, and the newest actor is read once it lands. */
   building: boolean
+  /** Bumped by every new object asked: only the last one asked takes the place of the one drawn. */
+  turn: number
   /** Where the file a mesh wears places its maps, once read and if it says; else its own material. */
   filePlacement: UvPlacement | null
   /** What the geometry it wears was placed by (`placedKey`). */
@@ -176,9 +185,11 @@ export function createLevelSync(
       actor,
       object,
       own: ownOf(object),
+      stale: new Map(),
       shape,
       transform,
       building: false,
+      turn: 0,
       filePlacement: null,
       placed: builtKey(actor),
       onWorld: readsWorld(actor),
@@ -227,10 +238,17 @@ export function createLevelSync(
       return replace(entry, object, own, actor)
     }
     entry.building = true
+    const turn = ++entry.turn
     object.visible = false
     ;(entry.object.parent ?? root).add(object)
     track(
       Promise.all([load, drawable(ready)]).then(() => {
+        // Overtaken by a newer one — a picture painted twice: it lands in its place, not this one.
+        if (entry.turn !== turn) {
+          object.removeFromParent()
+          left = true
+          return
+        }
         entry.building = false
         if (entries.get(actor.id) !== entry) {
           object.removeFromParent()
@@ -252,15 +270,7 @@ export function createLevelSync(
     const { object } = entry
     if (to.kind === 'mesh' && isMesh(object)) {
       if (change.geometry) fit(entry)
-      if (change.material) {
-        const made = meshMaterial(engine, to, assets, options.editor)
-        entry.own = made.material
-        // Under a material file, the own material waits out of sight for the file to go.
-        if (!to.materialFile)
-          void made.loaded.then(() => {
-            if (entry.own === made.material) dress(object, { material: made.material })
-          })
-      }
+      if (change.material) refreshOwn(entry, to, object)
       if (change.file) {
         unwearMaterialFile(object)
         // Another file keeps the geometry until it is read; none gives the mesh's own back.
@@ -273,6 +283,39 @@ export function createLevelSync(
       }
     }
     applyValues(object, to, entry.own)
+  }
+
+  /** The own materials `mesh` no longer wears, freed with their pictures. */
+  const sweep = (entry: Entry, mesh: Mesh) => {
+    for (const [material, slots] of entry.stale)
+      if (material !== mesh.material) {
+        entry.stale.delete(material)
+        letGoOwnMaterial(material, slots)
+      }
+  }
+
+  /**
+   * A mesh's own material built again — an edit of it, or its pictures at their new URL — and put
+   * on once they are in: no blink, no new geometry. Under a material file it waits out of sight.
+   * The one it replaces is freed once no longer worn; one overtaken meanwhile, too.
+   */
+  const refreshOwn = (entry: Entry, actor: ActorOf<'mesh'>, mesh: Mesh) => {
+    const made = meshMaterial(engine, actor, assets, options.editor)
+    if (entry.own) entry.stale.set(entry.own, made.slots)
+    entry.own = made.material
+    const covered = () => entry.actor.kind === 'mesh' && entry.actor.materialFile !== undefined
+    if (covered()) return sweep(entry, mesh)
+    void made.loaded.then(() => {
+      // Overtaken, rebuilt whole, or covered by a file since: what it replaced is all that goes.
+      if (entry.own !== made.material || entry.object !== mesh || covered()) {
+        if (entry.own !== made.material) entry.stale.set(made.material, made.slots)
+        return sweep(entry, mesh)
+      }
+      dressMesh(engine, mesh, { material: made.material }, options.ready, () => {
+        sweep(entry, mesh)
+        tell()
+      })
+    })
   }
 
   const sync = (level: Level) => {
@@ -334,6 +377,29 @@ export function createLevelSync(
     clear() {
       for (const id of [...entries.keys()]) remove(id)
       letGo()
+    },
+    /**
+     * A file changed — written, or a picture painted and not saved yet (`live`): a mesh whose own
+     * material reads it reads it again (`refreshOwn`); any other actor that draws it (`drawsFile`)
+     * is built again, the object drawn kept until the new one lands.
+     * A material file's pictures are `materialFiles`'s.
+     */
+    fileChanged(path: string, live = false) {
+      for (const entry of entries.values()) {
+        const { actor, object } = entry
+        // A new object on its way read the picture as it was: it is built again instead.
+        if (entry.building) {
+          if (drawsFile(actor, path, !live)) rebuild(entry, actor)
+        } else if (
+          actor.kind === 'mesh' &&
+          isMesh(object) &&
+          drawsFile(actor.material, path, false)
+        )
+          refreshOwn(entry, actor, object)
+        // A glTF reads its pictures relative to its own URL, never a picture being painted: it is
+        // loaded again for a file written alone (`live` false).
+        else if (drawsFile(actor, path, !live)) rebuild(entry, actor)
+      }
     },
     /** Settles once every model asked for so far has loaded, or failed (which the log reports). */
     async idle() {

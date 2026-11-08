@@ -4,6 +4,7 @@ import { Assets, type RenderTexture } from 'pixi.js'
 import { allLayers, isRedrawn, layerById, type ShapeKind } from './canvasState'
 import { type CanvasSelection, type SelectionShape } from './canvasSelection'
 import { type SelectionMode } from './selectionOps'
+import type { WandOptions } from './wand'
 import { maskKey } from './compositor'
 import type { LayerSurface, PaintSurface, LayerPixels } from './canvasEngineSupport1'
 import { copyOf, released } from './canvasEngineSupport2'
@@ -195,6 +196,16 @@ export abstract class CanvasEditing extends CanvasPixels {
   /** Replace, add, subtract or intersect — what a drag does when no key is held at its press. */
   setSelectionMode(mode: SelectionMode): void {
     this.selectionMode = mode
+  }
+
+  /** How far a colour may stray from the one clicked, and whether it must touch it. */
+  setWand(options: WandOptions): void {
+    this.wand = options
+  }
+
+  /** How hard the blur and sharpen brushes work, 0 to 1 — read at the press of each stroke. */
+  setStrength(strength: number): void {
+    this.strength = strength
   }
 
   /** Rectangle, line, arrow, ellipse, polygon or star — the six the bar offers. */

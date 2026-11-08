@@ -22,6 +22,8 @@ type Placed = {
   size: { width: number; height: number } | null
   destroyed: boolean
   matrix: { a: number; b: number; c: number; d: number; tx: number; ty: number } | null
+  /** A sprite's texture; absent on any other container. */
+  texture?: unknown
 }
 
 /** What the faked renderer hands back from an extraction: bytes, as the real one now does. */
@@ -49,6 +51,10 @@ const gpu: {
   painted: number[]
   /** Every rectangle a sheet drew, in order — the box a fill or a mask was laid over. */
   stamps: Rect[]
+  /** Every style a sheet was filled with, in order — the gradient a sheet carried, its alpha. */
+  fills: unknown[]
+  /** Every gradient built, with what it was asked for and whether it was let go after. */
+  gradients: { options: Record<string, unknown>; destroyed: boolean }[]
   /** What the engine asked the asset loader for, so the parser it forces can be asserted. */
   loaded: { src: string; parser?: string }[]
   /** Set by the one test that needs a load to fail: an asset whose file is gone. */
@@ -68,7 +74,13 @@ const gpu: {
   /** What reached the screen, in order: a `clear` of it, a `frame` of the stage drawn on it. */
   screen: ('clear' | 'frame')[]
   /** Every texture built, with the sampling the engine wrote on it and whether it pushed it. */
-  textures: { source: { scaleMode: string; style: { updates: number } } }[]
+  textures: {
+    id: number
+    width: number
+    height: number
+    destroyed: boolean
+    source: { scaleMode: string; style: { updates: number } }
+  }[]
   /** Run at every render and extraction: what a case reads the tree through as it is drawn. */
   drawing: (() => void) | null
 } = {
@@ -85,6 +97,8 @@ const gpu: {
   containers: [],
   painted: [],
   stamps: [],
+  fills: [],
+  gradients: [],
   loaded: [],
   refuseLoad: false,
   unloaded: [],

@@ -89,7 +89,9 @@
       "actionBeats": "مشاهد الحركة",
       "lightCues": "تأثيرات الضوء",
       "objectMoves": "أجسام متحركة",
-      "gameplayLoops": "حلقات اللعب"
+      "gameplayLoops": "حلقات اللعب",
+      "sizes": "الأحجام",
+      "maps": "خرائط الخامات"
     },
     "all": "الكل",
     "notes": {
