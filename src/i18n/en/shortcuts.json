@@ -216,6 +216,34 @@
       "title": "Actual size",
       "help": "One image pixel per screen pixel: the only scale at which sharpness can be judged."
     },
+    "canvasToolMove": {
+      "title": "Move tool",
+      "help": "Arms the pointer: a drag moves the active layer, and its handles resize or turn it."
+    },
+    "canvasToolHand": {
+      "title": "Hand tool",
+      "help": "Arms the hand: a drag pans the view without touching the document. Holding space does the same without changing tool."
+    },
+    "canvasToolBrush": {
+      "title": "Brush tool",
+      "help": "Arms the brush, with a softened edge: it paints on the active layer, in the colour and size of the options bar."
+    },
+    "canvasToolPencil": {
+      "title": "Pencil tool",
+      "help": "Arms the pencil, with a hard edge: the same gesture as the brush, without the softening."
+    },
+    "canvasToolEraser": {
+      "title": "Eraser tool",
+      "help": "Arms the eraser: it clears back to transparency where the hand passes."
+    },
+    "canvasBrushSmaller": {
+      "title": "Smaller brush",
+      "help": "Narrows the brush, the pencil and the eraser by one step of the scale."
+    },
+    "canvasBrushLarger": {
+      "title": "Larger brush",
+      "help": "Widens the brush, the pencil and the eraser by one step of the scale."
+    },
     "appNew": {
       "title": "New…",
       "help": "Opens the window that makes a project or a document, from any screen"
@@ -501,6 +529,150 @@
     "skyboxProbes": {
       "title": "Light probes",
       "help": "Shows or hides the witness spheres. A sky is judged by what it lights, not by its own image."
+    },
+    "canvasToolCrop": {
+      "title": "Crop tool",
+      "help": "Arms the crop frame. Draw a frame, then ⏎ to crop or ⎋ to drop it."
+    },
+    "canvasToolSelectRectangle": {
+      "title": "Rectangular selection",
+      "help": "Arms the rectangular selection. What is selected bounds the brush, the eraser and the bucket."
+    },
+    "canvasToolSelectEllipse": {
+      "title": "Elliptical selection",
+      "help": "Arms the elliptical selection: a drag inscribes the ellipse in the rectangle swept, and Shift makes it a circle."
+    },
+    "canvasToolSelectLasso": {
+      "title": "Lasso",
+      "help": "Arms the lasso: the selection follows the hand, freehand."
+    },
+    "canvasToolShapeRectangle": {
+      "title": "Rectangle shape",
+      "help": "Arms drawing a rectangle on the active layer; Shift makes it a square."
+    },
+    "canvasToolShapeLine": {
+      "title": "Line shape",
+      "help": "Arms drawing a line. Same group as the rectangle, hence its key with Shift added."
+    },
+    "canvasToolShapeArrow": {
+      "title": "Arrow shape",
+      "help": "Arms drawing an arrow, from where the drag began to where the hand lets go."
+    },
+    "canvasToolShapeEllipse": {
+      "title": "Ellipse shape",
+      "help": "Arms drawing an ellipse on the active layer; Shift makes it a circle."
+    },
+    "canvasToolShapePolygon": {
+      "title": "Polygon shape",
+      "help": "Arms drawing a regular polygon, whose number of sides is set in the options bar before drawing."
+    },
+    "canvasToolShapeStar": {
+      "title": "Star shape",
+      "help": "Arms drawing a star, whose number of points is set in the options bar before drawing."
+    },
+    "canvasToolText": {
+      "title": "Text tool",
+      "help": "Arms text: a click places a line that grows with its words, a drag a box they wrap in. Type straight onto the picture."
+    },
+    "canvasToolFill": {
+      "title": "Paint bucket tool",
+      "help": "Arms the bucket: a click fills the layer, or the selection when there is one."
+    },
+    "canvasToolPicker": {
+      "title": "Eyedropper tool",
+      "help": "Arms the eyedropper: a click takes the colour under the pointer and hands it to the brush."
+    },
+    "canvasCropApply": {
+      "title": "Apply the crop",
+      "help": "Crops the document to the frame. ⌘Z gives back the frame and the pixels cut away."
+    },
+    "canvasCropCancel": {
+      "title": "Abandon the crop",
+      "help": "Takes the crop frame away without trimming anything at all."
+    },
+    "canvasRulers": {
+      "title": "Rulers",
+      "help": "Shows or hides the two graduated rulers, at the top and on the left. Guides are pulled off them."
+    },
+    "canvasGuides": {
+      "title": "Guides",
+      "help": "Shows or hides the guides laid on the image. Hiding them does not remove them."
+    },
+    "canvasGrid": {
+      "title": "Pixel grid",
+      "help": "Shows or hides the pixel grid, which only appears once the picture is zoomed in far enough to tell one pixel from the next."
+    },
+    "canvasSnap": {
+      "title": "Snap",
+      "help": "Makes what is dragged stick to guides, to the image edges and to its centre, within a few pixels."
+    },
+    "canvasClearGuides": {
+      "title": "Clear guides",
+      "help": "Removes every guide from the image. Undoable, like any other edit."
+    },
+    "canvasMergeDown": {
+      "title": "Merge layers",
+      "help": "One layer selected: merges it into the one just below, which keeps its name. Several: merges them into one, where the topmost stood and under its name."
+    },
+    "canvasFlatten": {
+      "title": "Flatten image",
+      "help": "Reduces the whole stack to a single layer: hidden layers are dropped, not merged."
+    },
+    "canvasNewLayer": {
+      "title": "New layer",
+      "help": "Adds a transparent layer just above the active one, and arms it."
+    },
+    "canvasInvertSelection": {
+      "title": "Invert selection",
+      "help": "Selects what was not selected, and deselects the rest."
+    },
+    "canvasFill": {
+      "title": "Fill",
+      "help": "Fills the active layer with the brush colour, or only the selection when there is one."
+    },
+    "canvasClear": {
+      "title": "Clear",
+      "help": "Makes the active layer transparent, or only the selection when there is one."
+    },
+    "canvasNudgeLeft": {
+      "title": "Nudge left",
+      "help": "Moves the active layer one pixel left, or the selection when a selection tool is armed."
+    },
+    "canvasNudgeRight": {
+      "title": "Nudge right",
+      "help": "Moves the active layer one pixel right, or the selection when a selection tool is armed."
+    },
+    "canvasNudgeUp": {
+      "title": "Nudge up",
+      "help": "Moves the active layer one pixel up, or the selection when a selection tool is armed."
+    },
+    "canvasNudgeDown": {
+      "title": "Nudge down",
+      "help": "Moves the active layer one pixel down, or the selection when a selection tool is armed."
+    },
+    "canvasNudgeLeftFar": {
+      "title": "Nudge 10 left",
+      "help": "Moves the active layer ten pixels left, or the selection when a selection tool is armed."
+    },
+    "canvasNudgeRightFar": {
+      "title": "Nudge 10 right",
+      "help": "Moves the active layer ten pixels right, or the selection when a selection tool is armed."
+    },
+    "canvasNudgeUpFar": {
+      "title": "Nudge 10 up",
+      "help": "Moves the active layer ten pixels up, or the selection when a selection tool is armed."
+    },
+    "canvasNudgeDownFar": {
+      "title": "Nudge 10 down",
+      "help": "Moves the active layer ten pixels down, or the selection when a selection tool is armed."
+    },
+    "canvasSwapColors": {
+      "title": "Swap colours",
+      "help": "Brings the background colour to the front, and the foreground to the back."
+    },
+    "canvasResetColors": {
+      "title": "Default colours",
+      "help": "Puts black back in front and white behind."
     }
   },
   "keys": {

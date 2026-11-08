@@ -3,7 +3,7 @@ import { commandFor } from '@shared/domain/command'
 import { signatureOf } from '@shared/domain/shortcut'
 import { act } from '@/core/actions/registry'
 import { IS_MAC } from '@/helpers/platform'
-import { isTyping } from '@/helpers/typing'
+import { takesKey } from '@/helpers/typing'
 import { currentOverrides } from '@/stores/bindings'
 import { newId } from '@/model/factory'
 import type { Level } from '@/model/level'
@@ -382,7 +382,7 @@ export function createFoliageView(
    * click of Paint into one instance.
    */
   const key = (event: KeyboardEvent) => {
-    if (useEditorStore.getState().mode !== 'foliage' || isTyping(event.target)) return
+    if (useEditorStore.getState().mode !== 'foliage' || takesKey(event)) return
     const state = useFoliageStore.getState()
     const { radius } = FOLIAGE_BRUSH
     const grown = (factor: number) => clamp(state.radius * factor, radius.min, radius.max)

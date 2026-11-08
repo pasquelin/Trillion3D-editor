@@ -30,6 +30,29 @@ export const EMBEDDED_FONTS: readonly EmbeddedFont[] = [
 /** What a text is set in until someone says otherwise. Embedded, so a default never goes missing. */
 export const DEFAULT_FONT: FontRef = Object.freeze({ source: 'embedded', family: 'Lato' })
 
+/** The faces' folder: `public/fonts/` in the editor, `fonts/` in an exported game. */
+export const FONTS_DIR = 'fonts'
+
+/**
+ * The faces' folder the editor serves (`public/fonts/`), under the base it is served at — an
+ * exported game has its own. Kept relative, not `editorUrl`: read when the module loads, where a
+ * test has no page `location`.
+ */
+export const EDITOR_FONTS = `${import.meta.env.BASE_URL}${FONTS_DIR}/`
+
+/** Where the page fetches an embedded face from. */
+export function embeddedFontUrl(file: string): string {
+  return `${EDITOR_FONTS}${file}`
+}
+
+/**
+ * One string naming a face, for a cache key. Source and family both: a machine with Lato installed
+ * offers a face under the same name as the one the editor ships, and they are not the same file.
+ */
+export function fontKey(font: FontRef): string {
+  return `${font.source}:${font.family}`
+}
+
 export function embeddedFontOf(family: string): EmbeddedFont | null {
   return EMBEDDED_FONTS.find(font => font.family === family) ?? null
 }

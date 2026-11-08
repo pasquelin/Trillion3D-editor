@@ -2,7 +2,7 @@
 import { createDockview } from 'dockview-react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { documentId, openDocument, openDocumentIds, setDocumentsApi } from '../documents'
-import { followOpenDocuments } from './documentFollow'
+import { followDocument, followOpenDocuments } from './documentFollow'
 
 // Dockview watches its host's size; jsdom has no observer, and nothing here is measured.
 globalThis.ResizeObserver ??= class {
@@ -64,5 +64,34 @@ describe('a file thrown away', () => {
 
     expect(openDocumentIds()).toContain(documentId('image', moved))
     expect(openDocumentIds()).not.toContain(documentId('image', IMAGE))
+  })
+})
+
+describe('one document following its file', () => {
+  const PHOTO = 'Images/Photo.jpg'
+  const PNG = 'Images/Photo.png'
+
+  beforeEach(() => {
+    setDocumentsApi(
+      createDockview(document.createElement('div'), {
+        createComponent: () => ({ element: document.createElement('div'), init: () => undefined }),
+      }),
+    )
+    openDocument('image', PHOTO)
+  })
+
+  // A picture saved as a PNG beside it goes there as a renamed one does.
+  it('takes its tab to the new path', () => {
+    expect(followDocument('image', PHOTO, PNG)).toBe(true)
+
+    expect(openDocumentIds()).toEqual([documentId('image', PNG)])
+  })
+
+  it('stays where it is when a tab is already open at the new path', () => {
+    openDocument('image', PNG)
+
+    expect(followDocument('image', PHOTO, PNG)).toBe(false)
+
+    expect(openDocumentIds()).toEqual([documentId('image', PHOTO), documentId('image', PNG)])
   })
 })

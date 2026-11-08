@@ -91,6 +91,8 @@ const FORM_CONTROLS = new Set([
   'Input',
   'Select',
   'SelectField',
+  // A `SelectField` whose options are read through its `prefix`: the value is the option's id.
+  'ChoiceRow',
   'ColorField',
 ])
 

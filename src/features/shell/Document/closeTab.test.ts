@@ -2,7 +2,10 @@ import type { DockviewApi } from 'dockview-react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ActionResult } from '@/core/actions/registry'
 import type { CloseChoice } from '../dialogStore'
-import { documentId, setDocumentsApi } from '../documents'
+import { paintPixels } from '@/engines/canvas/commands'
+import { DEFAULT_CANVAS } from '@/engines/canvas/canvasState'
+import { forgetCanvas, holdCanvas, runCanvasCommand } from '@/stores/canvases'
+import { documentId, moveDocumentTab, openDocumentIds, setDocumentsApi } from '../documents'
 import { noteModified } from '@/stores/documentModified'
 import { closeTabAsking } from './closeTab'
 
@@ -119,5 +122,93 @@ describe('closing a tab', () => {
     await expect(closeTabAsking('level')).resolves.toBe(true)
     expect(closed).toEqual(['level'])
     expect(closeLevel).toHaveBeenCalled()
+  })
+})
+
+describe('closing a picture whose save moved it', () => {
+  const PHOTO = 'Textures/Photo.jpg'
+  const PNG = 'Textures/Photo.png'
+
+  /** A centre able to lay a tab down again under a moved file, as `moveDocumentTab` does. */
+  function movableCentre() {
+    const closed: string[] = []
+    type Panel = { id: string; title: string; params: { path: string }; group: object; api: object }
+    const panels: Panel[] = []
+    const group = { panels, activePanel: undefined }
+    const panel = (id: string, path: string): Panel => ({
+      id,
+      title: path,
+      params: { path },
+      group,
+      api: {
+        close: () => {
+          closed.push(id)
+          panels.splice(
+            panels.findIndex(one => one.id === id),
+            1,
+          )
+        },
+        setActive: () => undefined,
+      },
+    })
+    panels.push(panel(documentId('image', PHOTO), PHOTO))
+    // `as`: the members `documents.ts` reads, the move's `addPanel` among them.
+    const api = {
+      panels,
+      activePanel: undefined,
+      getPanel: (id: string) => panels.find(one => one.id === id),
+      addPanel: ({ id, params }: { id: string; params: { path: string } }) =>
+        panels.push(panel(id, params.path)),
+      onDidActivePanelChange: () => ({ dispose: () => undefined }),
+      onDidRemovePanel: () => ({ dispose: () => undefined }),
+    } as unknown as DockviewApi
+    setDocumentsApi(api)
+    return closed
+  }
+
+  it('closes the tab the save left under the PNG, which would otherwise come back', async () => {
+    const closed = movableCentre()
+    holdCanvas(PHOTO, DEFAULT_CANVAS, [])
+    runCanvasCommand(PHOTO, paintPixels('p', { restore: () => true, lost: () => undefined }))
+    noteModified(documentId('image', PHOTO), true)
+    ask.mockResolvedValueOnce('save')
+    // What `image.save` does to a JPEG: a PNG written beside it, its tab moved there, and the
+    // path it now lives at answered — which the close goes by.
+    runAction.mockImplementationOnce(async () => {
+      moveDocumentTab(documentId('image', PHOTO), PNG)
+      return { ok: true, data: { path: PNG, written: true } }
+    })
+
+    await expect(closeTabAsking(documentId('image', PHOTO))).resolves.toBe(true)
+
+    expect(runAction).toHaveBeenCalledWith('image.save', { path: PHOTO }, 'ui')
+    expect(closed).toContain(documentId('image', PNG))
+    expect(openDocumentIds()).toEqual([])
+    forgetCanvas(PHOTO)
+  })
+
+  // A tab already held the PNG, so the picture stayed: the save answers the source, whose tab
+  // closes — never the other document's tab standing on the PNG.
+  it('closes the source when the save could not move it, and no other tab', async () => {
+    const closed = movableCentre()
+    noteModified(documentId('image', PHOTO), true)
+    ask.mockResolvedValueOnce('save')
+    runAction.mockResolvedValueOnce({ ok: true, data: { path: PHOTO, written: true } })
+
+    await expect(closeTabAsking(documentId('image', PHOTO))).resolves.toBe(true)
+
+    expect(closed).toEqual([documentId('image', PHOTO)])
+  })
+
+  it('answers false when the save moved the document but its tab stayed open', async () => {
+    const closed = movableCentre()
+    noteModified(documentId('image', PHOTO), true)
+    ask.mockResolvedValueOnce('save')
+    runAction.mockResolvedValueOnce({ ok: true, data: { path: PNG, written: true } })
+
+    await expect(closeTabAsking(documentId('image', PHOTO))).resolves.toBe(false)
+
+    expect(closed).toEqual([])
+    expect(openDocumentIds()).toEqual([documentId('image', PHOTO)])
   })
 })

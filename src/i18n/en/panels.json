@@ -19,7 +19,9 @@
     "palette": "Palette",
     "stats": "Stats",
     "generator": "Generation",
-    "library": "Library"
+    "library": "Library",
+    "layers": "Layers",
+    "text": "Text"
   },
   "place": {
     "category": "Category",
@@ -210,9 +212,9 @@
   },
   "undoHistory": {
     "noLevel": "No scene or document is open: the undo history of the one in front will show here.",
-    "empty": "Nothing to undo yet: every change to the scene will be listed here, and a click on one brings you back to it.",
+    "empty": "Nothing to undo yet: every change to the document in front will be listed here, and a click on one brings you back to it.",
     "start": "Scene opened",
-    "startHint": "Go back to the scene as it was opened: every step below is undone, and can be redone",
+    "startHint": "Go back to the document as it was opened: every step below is undone, and can be redone",
     "trimmed": "Oldest step kept",
     "trimmedHint": "Go back as far as the history reaches: older steps were dropped past the limit",
     "undoToHint": "Go back to just after this step: the ones after it are undone and stay redoable until the next change",
@@ -221,7 +223,7 @@
     "andMore_many": "{{names}} and {{count, number}} others",
     "andMore_other": "{{names}} and {{count, number}} others",
     "clear": "Discard History",
-    "clearHint": "Forgets every undo step of the scene: it stays as it is, unsaved changes included, but nothing before now can be undone",
+    "clearHint": "Forgets every undo step of the document in front: it stays as it is, unsaved changes included, but nothing before now can be undone",
     "clearNone": "The history is empty: there is nothing to discard",
     "kinds": {
       "move": "Move with the handles",
@@ -229,7 +231,14 @@
       "foliage": "Paint foliage",
       "sequencer": "Edit a sequence",
       "files": "Follow a moved file",
-      "edit": "Change"
+      "pixels": "Paint the picture",
+      "layer": "Change a layer",
+      "guide": "Place a guide",
+      "edit": "Change",
+      "layerAdd": "Add a layer",
+      "layerMove": "Move a layer",
+      "layerText": "Type in a caption",
+      "layerBox": "Resize a caption’s box"
     },
     "startOf": "{{name}} opened",
     "codeOwn": "The code editor keeps its own history: ⌘Z and ⇧⌘Z in the text. Below, the scene’s."

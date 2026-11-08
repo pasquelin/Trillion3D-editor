@@ -95,7 +95,9 @@
         "palette": "Opens or closes the Palette: the nodes the graph can hold, by family, to drag onto the graph",
         "stats": "Opens or closes the Stats: what the material’s graph costs, and what the engine refuses in it",
         "generator": "Opens or closes Generation: a 3D model, a picture, a material or a sky made by a cloud AI, filed in the project",
-        "library": "Opens or closes the Library: every starting point, by kind and family, to make or to drag onto the scene"
+        "library": "Opens or closes the Library: every starting point, by kind and family, to make or to drag onto the scene",
+        "layers": "Opens or closes Layers: the picture’s stack, to reorder, hide, lock, merge",
+        "text": "Opens or closes Text: the font, size, colour and layout of the active text"
       },
       "licences": "The whole licence text of every piece of software the editor ships with",
       "save": "Writes the document in front to the project: the level, a material, an interface… Until it is saved, a dot on its tab says so.",
@@ -104,6 +106,8 @@
       "copy": "Keeps what is selected in the tab in front, to paste it later, here or in another document of the same kind. This clipboard is the studio’s own: the system’s is left alone.",
       "paste": "Lays what was copied into the tab in front, and selects it. Pasting twice lays two separate copies.",
       "delete": "Takes away everything selected in the tab in front. Nothing is lost for good: ⌘Z brings it back.",
+      "group": "Puts what is selected in the tab in front under one group: the level’s actors, a picture’s layers. ⌘Z takes the grouping back.",
+      "ungroup": "Takes apart the groups selected in the tab in front; what they held stays where it is, unmoved.",
       "selectAll": "Selects everything the tab in front holds: the level’s actors, a material’s nodes…"
     },
     "showFlags": {

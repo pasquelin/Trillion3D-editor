@@ -131,6 +131,6 @@ export async function saveDocuments(
 ): Promise<UnsavedDocument[]> {
   const failed: UnsavedDocument[] = []
   for (const document of documents)
-    if (!(await saveDocument(document.kind, document.path, source))) failed.push(document)
+    if ((await saveDocument(document.kind, document.path, source)) === null) failed.push(document)
   return failed
 }

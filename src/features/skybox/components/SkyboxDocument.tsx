@@ -2,7 +2,7 @@ import { mdiAlertCircleOutline, mdiCubeOutline } from '@mdi/js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { clampElevation } from '@shared/domain/angles'
-import { bindingOf, type CommandScope } from '@shared/domain/command'
+import type { CommandScope } from '@shared/domain/command'
 import type { SkyboxContent } from '@shared/domain/skybox'
 import { AssetDropTarget } from '@/components/AssetDropTarget'
 import { EmptyState } from '@/components/EmptyState'
@@ -16,10 +16,9 @@ import { cn } from '@/helpers/cn'
 import { useDocumentKeys, type DocumentKeys } from '@/hooks/useDocumentKeys'
 import { useFileDocument } from '@/hooks/useFileDocument'
 import { usePreviewWorld } from '@/hooks/usePreviewWorld'
-import { useShortcutLabel } from '@/hooks/useShortcutLabel'
+import { useCommandKey } from '@/hooks/useShortcutLabel'
 import { isSkyVideo, SKY_SOURCE_KINDS } from '@/model/skybox'
 import type { PanoramaProblem } from '@/runtime/sky/hungPanorama'
-import { useBindingOverrides } from '@/stores/bindings'
 import { writeLog } from '@/stores/editor'
 import { projectFs } from '@/stores/project'
 import { nextSkyboxView, skyboxViewOf, useSkyboxViews } from '@/stores/skyboxViews'
@@ -41,8 +40,7 @@ function SkyboxView({ path, content }: { path: string; content: SkyboxContent })
   const drag = useRef<EditGesture | null>(null)
   const { view, fieldOfView, probes } = useSkyboxViews(state => skyboxViewOf(state, path))
   const front = useFrontPath('skybox') === path
-  const bindings = useBindingOverrides()
-  const label = useShortcutLabel()
+  const keyOf = useCommandKey()
   const [problem, setProblem] = useState<PanoramaProblem | null>(null)
 
   const { preview: stage, status } = usePreviewWorld(
@@ -88,11 +86,11 @@ function SkyboxView({ path, content }: { path: string; content: SkyboxContent })
       SKYBOX_TOOLS.map(tool => ({
         ...tool,
         // Read off the registry rather than written on the button: a key remapped moves here too.
-        shortcut: label(bindingOf(tool.command, bindings)),
+        shortcut: keyOf(tool.command),
         activeMode: tool.id === 'view' ? view : undefined,
         pressed: tool.id === 'probes' ? probes : undefined,
       })),
-    [view, probes, bindings, label],
+    [view, probes, keyOf],
   )
 
   return (

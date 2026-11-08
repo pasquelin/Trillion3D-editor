@@ -95,7 +95,9 @@
         "palette": "Apre o chiude la Palette: i nodi che il grafo può contenere, per famiglia, da trascinare sul grafo",
         "stats": "Apre o chiude le Statistiche: ciò che costa il grafo del materiale e ciò che il motore vi rifiuta",
         "generator": "Apre o chiude la Generazione: un modello 3D, un’immagine, un materiale o un cielo creati da un’IA cloud, archiviati nel progetto",
-        "library": "Apre o chiude la Libreria: tutti i punti di partenza, per tipo e famiglia, da creare o trascinare nella scena"
+        "library": "Apre o chiude la Libreria: tutti i punti di partenza, per tipo e famiglia, da creare o trascinare nella scena",
+        "layers": "Apre o chiude Livelli: la pila dell’immagine, da riordinare, nascondere, bloccare, unire",
+        "text": "Apre o chiude Testo: il carattere, il corpo, il colore e l’impaginazione del testo attivo"
       },
       "licences": "Il testo completo della licenza di ogni software distribuito con l’editor",
       "save": "Scrive nel progetto il documento in primo piano: la scena, un materiale, un’interfaccia… Finché non è salvato, un punto sulla sua scheda lo segnala.",
@@ -104,6 +106,8 @@
       "copy": "Memorizza ciò che è selezionato nella scheda in primo piano, per incollarlo poi, qui o in un altro documento dello stesso tipo. Gli appunti sono quelli dello studio: non toccano quelli del sistema.",
       "paste": "Incolla ciò che è stato copiato nella scheda in primo piano, e lo seleziona. Incollare due volte produce due copie separate.",
       "delete": "Toglie tutto ciò che è selezionato nella scheda in primo piano. Non si perde nulla in modo definitivo: ⌘Z lo riporta indietro.",
+      "group": "Raggruppa sotto un unico gruppo ciò che è selezionato nella scheda in primo piano: gli attori della scena, i livelli di un’immagine. ⌘Z annulla il raggruppamento.",
+      "ungroup": "Scioglie i gruppi selezionati nella scheda in primo piano; ciò che contenevano resta al suo posto, senza spostarsi.",
       "selectAll": "Seleziona tutto ciò che contiene la scheda in primo piano: gli attori della scena, i nodi di un materiale…"
     },
     "showFlags": {

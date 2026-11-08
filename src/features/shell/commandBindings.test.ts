@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { COMMAND_REGISTRY } from '@shared/domain/command'
 import { registerAllActions } from '@/core/actions/catalog'
 import { isolating, NOTHING_ISOLATED } from '@/engines/scene/isolation'
 import { outlinerMenuRows } from '@/features/outliner/outlinerMenu'
@@ -63,5 +64,13 @@ describe('a command’s binding, wherever it is asked from', () => {
       const menu = rows.find(row => 'binding' in row && row.binding === key)
       expect(outlinerRow(key).icon, key).toBe(menu?.icon)
     }
+  })
+
+  // `stepBrush` steps the size, the strength and the falloff alike: held, each steps on.
+  it('steps every brush knob on while its key is held, as the size does', () => {
+    const steps = COMMAND_REGISTRY.filter(one => one.id.startsWith('landscape.'))
+
+    expect(steps).toHaveLength(6)
+    for (const step of steps) expect(step.repeats, step.id).toBe(true)
   })
 })

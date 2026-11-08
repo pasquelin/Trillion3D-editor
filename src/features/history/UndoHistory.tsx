@@ -18,20 +18,6 @@ import { basename } from '@/vfs/types'
 import { useFrontHistory } from './historySources'
 import { stepFacts, type StepFacts } from './historyLabels'
 
-/** The step kinds no action names — a drag of the handles, a brush stroke — by their command id. */
-const KIND_TITLES: Record<string, string> = {
-  move: 'undoHistory.kinds.move',
-  terrain: 'undoHistory.kinds.terrain',
-  foliage: 'undoHistory.kinds.foliage',
-  sequencer: 'undoHistory.kinds.sequencer',
-  'files.move': 'undoHistory.kinds.files',
-}
-
-function stepTitle(step: Pick<StepFacts, 'title' | 'kind'>, t: TFunction): string {
-  if (step.title) return t(step.title)
-  return t(KIND_TITLES[step.kind] ?? 'undoHistory.kinds.edit')
-}
-
 /** The actors a step named, by their names today; « +2 » past two. */
 function actorsText(ids: readonly string[], level: Level | null, t: TFunction): string {
   const byId = level ? actorsById(level) : null
@@ -98,7 +84,7 @@ export function UndoHistory() {
           applied={index + 1}
           done={index < applied}
           current={index === applied - 1}
-          facts={stepFacts(command)}
+          facts={stepFacts(command, source.titles)}
           ref={index === applied - 1 ? current : undefined}
         />
       ))}
@@ -188,7 +174,7 @@ const StepRow = memo(function StepRow({
       )}
     >
       <span className={cn(ROW_SUBJECT, 'flex-none shrink-0', !done && 'text-muted')}>
-        {stepTitle(facts, t)}
+        {t(facts.title ?? 'undoHistory.kinds.edit')}
       </span>
       <span className="text-muted min-w-0 flex-1 truncate text-xs">{actors}</span>
       {facts.at !== null && (

@@ -3,14 +3,15 @@ import '@/testing/setup-fixtures'
 import { act, fireEvent, render, screen, within } from '@/testing/library-fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
-import { frontVerb } from '@/features/shell/frontVerbs'
+import { frontRefusal, frontVerb } from '@/features/shell/frontVerbs'
 import { documentId, useFrontDocument } from '@/features/shell/documents'
+import { i18n } from '@/i18n/i18n'
 import type { DataTable } from '@/model/dataTable'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { DATA_TABLE_ACTIONS } from '../actions'
 import { dataTableDocuments } from '../dataTableDocuments'
-import { pickRow } from '../dataTableEditor'
+import { pickRow, useRowClipboard } from '../dataTableEditor'
 import { DataTableDetails } from './DataTableDetails'
 import { DataTableDocument } from './DataTableDocument'
 
@@ -176,6 +177,17 @@ describe('the table in the centre', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Table' }))
     await settle()
     expect(screen.getByRole('table')).toBeTruthy()
+  })
+
+  // Coller is the table's own from the start: greyed saying to copy a row, not « not in front ».
+  it('greys Coller until a row is copied, saying so', async () => {
+    useRowClipboard.setState({ row: null })
+    render(<DataTableDocument path={PATH} />)
+    await settle()
+
+    expect(frontRefusal('paste')).toBe(i18n.t('dataTable.menu.nothingToPaste'))
+    frontVerb('copy')?.()
+    expect(frontRefusal('paste')).toBeNull()
   })
 
   it('answers the Edit verbs while in front, each an action', async () => {

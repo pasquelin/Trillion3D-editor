@@ -1,0 +1,100 @@
+// @vitest-environment jsdom
+import '@/testing/setup-fixtures'
+import { createElement, Profiler } from 'react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, render } from '@/testing/library-fixtures'
+import { DEFAULT_BRUSH } from '@/engines/canvas/brush'
+import { pixelLayer } from '@/engines/canvas/canvasState'
+import { useCanvasViews } from '@/stores/canvasViews'
+import { PICTURE, resetPictures, showPicture } from './imagePanels-fixtures'
+import { ImageEditor } from './ImageEditor'
+
+/** What the tab pushes into its engine, which jsdom cannot build: counted, never drawn. */
+const pushed = vi.hoisted(() => ({ views: 0, brushes: 0 }))
+const fakeEngine = vi.hoisted(() => {
+  const nothing = (): void => undefined
+  const counted = (key: 'views' | 'brushes') => (): void => {
+    pushed[key] += 1
+  }
+  return new Proxy(
+    {},
+    {
+      get: (_, key) =>
+        key === 'setView' ? counted('views') : key === 'setBrush' ? counted('brushes') : nothing,
+    },
+  )
+})
+vi.mock('../imageEngines', () => ({ attachEngine: () => undefined, engineAt: () => fakeEngine }))
+
+/** The tool column drawn: it draws again whenever the tab around it does. */
+const columns = vi.hoisted(() => ({ drawn: 0 }))
+vi.mock('@/components/Toolbar/Toolbar', async real => {
+  const { Toolbar } = await real<typeof import('@/components/Toolbar/Toolbar')>()
+  return {
+    Toolbar: (props: Parameters<typeof Toolbar>[0]) => {
+      columns.drawn += 1
+      return createElement(Toolbar, props)
+    },
+  }
+})
+
+beforeEach(() => {
+  resetPictures()
+  pushed.views = 0
+  pushed.brushes = 0
+})
+
+/** The tab drawn once, and every count started from there. */
+function shown(): { renders: () => number } {
+  showPicture([pixelLayer('bg', 'Fond')], 'bg')
+  let renders = 0
+  render(
+    <Profiler id="tab" onRender={() => (renders += 1)}>
+      <ImageEditor path={PICTURE} />
+    </Profiler>,
+  )
+  renders = 0
+  pushed.views = 0
+  pushed.brushes = 0
+  columns.drawn = 0
+  return { renders: () => renders }
+}
+
+describe('the picture’s tab while the view moves', () => {
+  it('pushes every frame of a pan to the engine without drawing the tab again', () => {
+    const tab = shown()
+
+    // Sixty frames of a pan: the scale stands still, so nothing the tab shows changes. Before the
+    // engine was fed from the stores directly, each frame drew the whole tab again — 60 of 60.
+    for (let frame = 1; frame <= 60; frame += 1)
+      act(() => useCanvasViews.getState().setViewport(PICTURE, { x: frame, y: 0, scale: 1 }))
+
+    expect(pushed.views).toBe(60)
+    expect(tab.renders()).toBe(0)
+  })
+
+  // A wheel or a pinch zooms up to sixty times a second: only the zoom bar's readout follows.
+  it('draws only the zoom bar again on every step of a zoom', () => {
+    shown()
+
+    for (let frame = 1; frame <= 60; frame += 1)
+      act(() =>
+        useCanvasViews.getState().setViewport(PICTURE, { x: 0, y: 0, scale: 1 + frame / 10 }),
+      )
+
+    expect(pushed.views).toBe(60)
+    expect(columns.drawn).toBe(0)
+    expect(document.body.textContent).toContain('700')
+  })
+
+  // A size slider dragged steps the brush on every move: the options bar follows, the column not.
+  it('pushes every step of the brush to the engine without drawing the tool column again', () => {
+    shown()
+
+    for (let size = 1; size <= 20; size += 1)
+      act(() => useCanvasViews.getState().setBrush(PICTURE, { ...DEFAULT_BRUSH, size }))
+
+    expect(pushed.brushes).toBe(20)
+    expect(columns.drawn).toBe(0)
+  })
+})

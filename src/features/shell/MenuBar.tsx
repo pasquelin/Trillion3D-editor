@@ -1,7 +1,14 @@
 import { usePanels } from '@pasquelin/panels'
-import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
-import { useShallow } from 'zustand/react/shallow'
 import { Flyout } from '@/components/Flyout'
 import { MenuRow } from '@/components/MenuRow'
 import { PANEL_GROUP_LABEL } from '@/components/panelStyles'
@@ -11,21 +18,22 @@ import { TITLE_BAR_GHOST } from '@/components/styles'
 import { KIND_INK } from '@/features/content/kindStyle'
 import { cn } from '@/helpers/cn'
 import { HINT_RIGHT } from '@/helpers/tooltip'
-import { bindingOf } from '@shared/domain/command'
-import { useShortcutLabel } from '@/hooks/useShortcutLabel'
+import { useCommandKey } from '@/hooks/useShortcutLabel'
 import { useSubmenus } from '@/hooks/useSubmenus'
-import { useBindingOverrides } from '@/stores/bindings'
 import { useEditorStore } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import {
   entryHelpKey,
+  entryLabelKey,
+  menuRows,
   shownMenus,
   type MenuDef,
   type MenuEntry,
   type MenuSubmenuEntry,
 } from './menus'
-import { entryChecked, entryUnavailable, menuTicks, runEntry } from './menuRunner'
+import { followAll, type Followed } from './frontVerbs'
+import { entryChecked, entryFollows, entryUnavailable, runEntry } from './menuRunner'
 import { usePanelState, type PanelId } from './panels'
 
 /**
@@ -121,6 +129,26 @@ export function MenuBar() {
   )
 }
 
+/** The stores the editor's own rows read: Stop and `compile.*`, New file ▸, the level's verbs. */
+const SHELL_STORES: readonly Followed[] = [useEditorStore, useProjectStore, useLevelStore]
+
+/**
+ * What an open menu shows that its stores can change under it — each row's tick and why it is
+ * greyed —, followed in the stores its rows read (`entryFollows`), each once: an agent's
+ * `image.setView` ticks the open menu as a click would, and a picture's rows wake once it has
+ * loaded. Drawn again only when one of them reads otherwise: not on every line of the log.
+ */
+function useFollowed(menu: MenuDef): void {
+  const rows = useMemo(() => menuRows(menu), [menu])
+  const subscribe = useCallback(
+    (listener: () => void) => followAll([...SHELL_STORES, ...rows.flatMap(entryFollows)], listener),
+    [rows],
+  )
+  useSyncExternalStore(subscribe, () =>
+    rows.map(row => `${entryChecked(row) ?? ''}:${entryUnavailable(row) ?? ''}`).join('\n'),
+  )
+}
+
 /** One menu's rows, hung under its title. */
 function OpenMenu({
   menu,
@@ -134,11 +162,7 @@ function OpenMenu({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  // Re-render on the states the rows read: every toggle's tick (`menuTicks`), availability
-  // (`play.stop`, the bridge behind `compile.*`). Not the whole editor store: every log line is in it.
-  useEditorStore(useShallow(state => [...menuTicks(state), state.play, state.bridge]))
-  useProjectStore(state => state.fs)
-  useLevelStore(state => state.level)
+  useFollowed(menu)
   const submenus = useSubmenus()
 
   return (
@@ -186,8 +210,7 @@ function Entry({
   onDone: () => void
 }): ReactNode {
   const { t } = useTranslation()
-  const bindings = useBindingOverrides()
-  const chord = useShortcutLabel()
+  const keyOf = useCommandKey()
   const { isShown } = usePanels<PanelId>()
   if (entry.type === 'separator')
     return <Separator orientation="horizontal" className="self-center" />
@@ -196,17 +219,14 @@ function Entry({
   const unavailable = entryUnavailable(entry)
   const checked = entry.type === 'panel' ? isShown(entry.panel) : entryChecked(entry)
   // The key comes from the active keymap: a remap or another preset moves it here too.
-  const shortcut =
-    'binding' in entry && entry.binding
-      ? chord(bindingOf(entry.binding, bindings)) || undefined
-      : undefined
+  const shortcut = 'binding' in entry ? keyOf(entry.binding) : undefined
   const help = entryHelpKey(entry)
   const select = () => {
     onDone()
     runEntry(entry)
   }
   const row = {
-    label: t(entry.label),
+    label: t(entryLabelKey(entry)),
     icon: entry.icon,
     // File › New file ▸: each kind in the colour the Content Browser gives it.
     ink: entry.type === 'create' ? KIND_INK[entry.kind] : undefined,

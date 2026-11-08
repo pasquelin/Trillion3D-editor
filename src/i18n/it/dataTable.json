@@ -41,6 +41,7 @@
       "copyHint": "Conserva questa riga per incollarla qui o in un’altra tabella",
       "paste": "Incolla",
       "pasteHint": "Aggiunge in fondo la riga copiata, con i valori che questa tabella può accettare",
+      "nothingToPaste": "Copia prima una riga.",
       "remove": "Elimina",
       "removeHint": "Rimuove questa riga dalla tabella"
     },

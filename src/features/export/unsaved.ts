@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { isPersonSource, type ActionSource } from '@/core/actions/registry'
-import { savesBeside } from '@/features/audio/saveAudio'
+import { DOCUMENT_KIND_SPECS } from '@/features/document/documentKinds'
 import { askCloseChoice } from '@/features/shell/dialogStore'
 import {
   saveDocuments,
@@ -33,17 +33,20 @@ export async function settleUnsavedBeforeExport(
 ): Promise<boolean> {
   const unsaved = unsavedDocuments()
   if (unsaved.length === 0 || ignoreUnsaved) return true
-  // Saved as a new WAV beside them (`saveAudio`): the game keeps playing the file it names.
-  const beside = unsaved.filter(document => document.kind === 'audio' && savesBeside(document.path))
+  // Saved as a new file beside them — a compressed sound as a WAV, a JPEG as a PNG: the game keeps
+  // reading the file it names.
+  const beside = unsaved.filter(
+    ({ kind, path }) => DOCUMENT_KIND_SPECS[kind].savesBeside?.(path) === true,
+  )
   let save = saveFirst
   if (!save) {
     if (!isPersonSource(source))
       throw new Error(
-        `Not exported: the export reads the saved files, and ${unsaved.length} document(s) hold unsaved work: ${unsavedList(unsaved)}. Pass saveFirst: true to save them first (what ⌘S writes), or ignoreUnsaved: true to export the files as they are saved.${beside.length ? ` ${unsavedList(beside)}: a compressed sound cannot be written back, its edits are saved as a new .wav beside it and the exported game still plays the original.` : ''}`,
+        `Not exported: the export reads the saved files, and ${unsaved.length} document(s) hold unsaved work: ${unsavedList(unsaved)}. Pass saveFirst: true to save them first (what ⌘S writes), or ignoreUnsaved: true to export the files as they are saved.${beside.length ? ` ${unsavedList(beside)}: their format is not written back (a compressed sound, a picture that is not a PNG), their edits are saved as a new file beside each (a .wav, a .png) and the exported game still uses the original.` : ''}`,
       )
     const body = i18n.t('export.unsaved.body', { files: unsavedList(unsaved) })
     const note = beside.length
-      ? i18n.t('export.unsaved.compressed', { files: unsavedList(beside) })
+      ? i18n.t('export.unsaved.beside', { files: unsavedList(beside) })
       : ''
     const choice = await askCloseChoice(
       i18n.t('export.unsaved.title'),

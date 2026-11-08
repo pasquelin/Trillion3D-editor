@@ -1,0 +1,532 @@
+// @vitest-environment jsdom
+import '@/testing/setup-fixtures'
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { mdiStarOutline } from '@mdi/js'
+import { act, fireEvent, render, screen, waitFor, within } from '@/testing/library-fixtures'
+import { dragTransfer } from '@/helpers/drag-fixtures'
+import { i18n } from '@/i18n/i18n'
+import {
+  groupLayer,
+  layerById,
+  pixelLayer,
+  shapeLayer,
+  textLayer,
+  WHITE,
+} from '@/engines/canvas/canvasState'
+import { removeLayer } from '@/engines/canvas/commands'
+import { canvasEntryOf, runCanvasCommand, useCanvases } from '@/stores/canvases'
+import { typingOf, useCanvasViews } from '@/stores/canvasViews'
+import {
+  calls,
+  lastInput,
+  PICTURE,
+  recordImageActions,
+  resetPictures,
+  showPicture,
+} from './imagePanels-fixtures'
+import { LayersPanel, LayersPanelActions } from './LayersPanel'
+
+/** The Layers panel and its title row over a held picture. Expected texts are French. */
+
+const t = (key: string, options?: Record<string, unknown>) => i18n.t(key, options)
+
+const background = pixelLayer('bg', 'Fond', WHITE)
+const paint = pixelLayer('paint', 'Peinture')
+const ink = pixelLayer('ink', 'Encre')
+
+/** The row of the layer named `name`, as the tree draws it. */
+function rowOf(name: string): HTMLElement {
+  const row = screen.getByText(name).closest<HTMLElement>('[role="treeitem"]')
+  if (!row) throw new Error(`no row for ${name}`)
+  return row
+}
+
+const names = () =>
+  screen.getAllByRole('treeitem').map(row => within(row).getAllByText(/./)[0]?.textContent)
+
+/** A row of the open menu, by its words. */
+const menuRow = (label: string) =>
+  within(screen.getByRole('menu')).getByText(label).closest('button')
+
+beforeAll(recordImageActions)
+beforeEach(resetPictures)
+
+describe('the Layers panel', () => {
+  it('says to open a picture while none is in front', () => {
+    render(<LayersPanel />)
+    expect(screen.queryByText(t('layers.noDocument'))).not.toBeNull()
+  })
+
+  it('lists the stack top first, the armed layer picked', () => {
+    showPicture([background, paint, ink], 'paint')
+    render(<LayersPanel />)
+
+    expect(names()).toEqual(['Encre', 'Peinture', 'Fond'])
+    expect(rowOf('Peinture').getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('arms the row it is pressed on', () => {
+    showPicture([background, paint], 'bg')
+    render(<LayersPanel />)
+
+    fireEvent.pointerDown(rowOf('Peinture'))
+    expect(lastInput('image.selectLayers')).toEqual({ path: PICTURE, layerIds: ['paint'] })
+  })
+
+  it('hides a layer from its eye, without arming it', () => {
+    showPicture([background, paint], 'bg')
+    render(<LayersPanel />)
+
+    fireEvent.click(within(rowOf('Peinture')).getByRole('button', { name: t('layers.visible') }))
+    expect(calls).toEqual([
+      { name: 'image.setLayer', input: { path: PICTURE, layerIds: ['paint'], visible: false } },
+    ])
+  })
+
+  it('aims the brush at a layer’s mask from its chip, and shows the mask alone with ⌥', () => {
+    const masked = { ...paint, mask: { enabled: true, linked: true } }
+    showPicture([background, masked], 'paint')
+    render(<LayersPanel />)
+    const chip = within(rowOf('Peinture')).getByRole('button', { name: t('layers.mask') })
+
+    fireEvent.click(chip)
+    fireEvent.click(chip, { altKey: true })
+
+    expect(calls).toEqual([
+      { name: 'image.setTool', input: { path: PICTURE, mask: true } },
+      { name: 'image.setView', input: { path: PICTURE, maskAlone: true } },
+    ])
+    expect(within(rowOf('Fond')).queryByRole('button', { name: t('layers.mask') })).toBeNull()
+  })
+
+  it('arms a layer from its mask chip before aiming the brush at the mask', async () => {
+    const masked = { ...paint, mask: { enabled: true, linked: true } }
+    showPicture([background, masked], 'bg')
+    render(<LayersPanel />)
+
+    fireEvent.click(within(rowOf('Peinture')).getByRole('button', { name: t('layers.mask') }))
+
+    await waitFor(() =>
+      expect(calls).toEqual([
+        { name: 'image.selectLayers', input: { path: PICTURE, layerIds: ['paint'] } },
+        { name: 'image.setTool', input: { path: PICTURE, mask: true } },
+      ]),
+    )
+  })
+
+  it('shows a shape layer with the glyph of the tool that drew it', () => {
+    const star = shapeLayer(
+      'star',
+      'Étoile',
+      { x: 0, y: 0 },
+      {
+        shape: 'star',
+        from: { x: 0, y: 0 },
+        to: { x: 10, y: 10 },
+        sides: 5,
+        fill: WHITE,
+        stroke: null,
+      },
+    )
+    showPicture([background, star], 'star')
+    render(<LayersPanel />)
+
+    expect(rowOf('Étoile').querySelector(`path[d="${mdiStarOutline}"]`)).not.toBeNull()
+  })
+
+  it('renames a layer typed over where it reads', () => {
+    showPicture([background, paint], 'paint')
+    render(<LayersPanel />)
+
+    fireEvent.dblClick(screen.getByText('Peinture'))
+    const typed = screen.getByRole('textbox', { name: t('layers.rename') })
+    fireEvent.change(typed, { target: { value: 'Ombres' } })
+    fireEvent.keyDown(typed, { key: 'Enter' })
+
+    expect(lastInput('image.renameLayer')).toEqual({
+      path: PICTURE,
+      layerId: 'paint',
+      name: 'Ombres',
+    })
+  })
+
+  it('locks a padlock from the row’s menu', () => {
+    showPicture([background, paint], 'paint')
+    render(<LayersPanel />)
+
+    fireEvent.click(within(rowOf('Peinture')).getByRole('button', { name: t('layers.locks') }))
+    fireEvent.click(screen.getByRole('menuitemcheckbox', { name: t('imageDetails.lock_position') }))
+
+    expect(lastInput('image.setLayer')).toEqual({
+      path: PICTURE,
+      layerIds: ['paint'],
+      locked: { position: true },
+    })
+  })
+
+  it('folds and opens a group without a step of the history', () => {
+    const group = { ...groupLayer('g', 'Dossier', [paint]), collapsed: true }
+    showPicture([background, group], 'bg')
+    render(<LayersPanel />)
+    expect(screen.queryByText('Peinture')).toBeNull()
+
+    const chevron = rowOf('Dossier').querySelector('[data-chevron]')
+    if (!chevron) throw new Error('no chevron')
+    fireEvent.pointerDown(chevron)
+
+    expect(screen.queryByText('Peinture')).not.toBeNull()
+    expect(calls).toEqual([])
+    expect(useCanvases.getState().entries[PICTURE]?.history.past).toHaveLength(0)
+  })
+})
+
+describe('a drag in the stack', () => {
+  it('moves a layer between two others, counted from the bottom', () => {
+    showPicture([background, paint, ink], 'ink')
+    render(<LayersPanel />)
+    const dataTransfer = dragTransfer()
+
+    fireEvent.dragStart(rowOf('Fond'), { dataTransfer })
+    // Above the top row: jsdom lays nothing out, so a pointer above the row is « before » it.
+    fireEvent.dragOver(rowOf('Encre'), { dataTransfer, clientY: -1 })
+    fireEvent.drop(rowOf('Encre'), { dataTransfer, clientY: -1 })
+
+    expect(lastInput('image.moveLayer')).toEqual({
+      path: PICTURE,
+      layerIds: ['bg'],
+      parentId: null,
+      index: 2,
+    })
+  })
+
+  it('drops a layer into a group, at its top, and opens it', () => {
+    const group = { ...groupLayer('g', 'Dossier', [ink]), collapsed: true }
+    showPicture([background, paint, group], 'paint')
+    render(<LayersPanel />)
+    const dataTransfer = dragTransfer()
+
+    fireEvent.dragStart(rowOf('Peinture'), { dataTransfer })
+    fireEvent.dragOver(rowOf('Dossier'), { dataTransfer })
+    fireEvent.drop(rowOf('Dossier'), { dataTransfer })
+
+    // No index: the action lands them on top of the group.
+    expect(lastInput('image.moveLayer')).toEqual({
+      path: PICTURE,
+      layerIds: ['paint'],
+      parentId: 'g',
+    })
+    const state = useCanvases.getState().entries[PICTURE]?.state
+    const folded = state ? layerById(state, 'g') : null
+    expect(folded?.kind === 'group' && folded.collapsed).toBe(false)
+  })
+})
+
+describe('the right-click menu of a row', () => {
+  it('runs on the layer it was opened on', () => {
+    showPicture([background, paint], 'bg')
+    render(<LayersPanel />)
+
+    fireEvent.contextMenu(rowOf('Peinture'))
+    const duplicate = menuRow(t('layers.duplicate'))
+    if (!duplicate) throw new Error('no duplicate row')
+    fireEvent.click(duplicate)
+
+    expect(lastInput('image.duplicateLayer')).toEqual({ path: PICTURE, layerIds: ['paint'] })
+  })
+
+  it('greys what cannot run, its tooltip saying why', () => {
+    showPicture([background], 'bg')
+    render(<LayersPanel />)
+
+    fireEvent.contextMenu(rowOf('Fond'))
+    const refused = {
+      [t('layers.ungroup')]: t('layers.ungroupNone'),
+      [t('commands.canvasMergeDown.title')]: t('layers.mergeDownNone'),
+      [t('layers.remove')]: t('layers.removeLast'),
+    }
+    for (const [label, reason] of Object.entries(refused)) {
+      const row = menuRow(label)
+      expect(row?.getAttribute('aria-disabled'), label).toBe('true')
+      expect(row?.getAttribute('data-tooltip-content'), label).toBe(reason)
+    }
+    expect(menuRow(t('layers.group'))?.getAttribute('aria-disabled')).toBeNull()
+
+    const remove = menuRow(t('layers.remove'))
+    if (!remove) throw new Error('no delete row')
+    fireEvent.click(remove)
+    expect(lastInput('image.removeLayer')).toBeUndefined()
+  })
+
+  it('does not merge a group, and groups a layer wherever it hangs', () => {
+    showPicture([background, groupLayer('g', 'Dossier', [paint])], 'paint')
+    render(<LayersPanel />)
+
+    fireEvent.contextMenu(rowOf('Peinture'))
+    expect(menuRow(t('layers.group'))?.getAttribute('aria-disabled')).toBeNull()
+    fireEvent.contextMenu(rowOf('Dossier'))
+    expect(menuRow(t('commands.canvasMergeDown.title'))?.getAttribute('data-tooltip-content')).toBe(
+      t('layers.mergeDownPixels'),
+    )
+    expect(menuRow(t('layers.ungroup'))?.getAttribute('aria-disabled')).toBeNull()
+  })
+})
+
+describe('the Layers panel’s title row', () => {
+  it('shows nothing while no picture is in front', () => {
+    const { container } = render(<LayersPanelActions />)
+    expect(container.childElementCount).toBe(0)
+  })
+
+  it('adds a layer and an adjustment layer', () => {
+    showPicture([background], 'bg')
+    render(<LayersPanelActions />)
+
+    fireEvent.click(screen.getByRole('button', { name: t('layers.add') }))
+    expect(lastInput('image.addLayer')).toEqual({ path: PICTURE })
+
+    fireEvent.click(screen.getByRole('button', { name: t('adjustment.add') }))
+    fireEvent.click(screen.getByRole('menuitem', { name: t('adjustment.exposure') }))
+    expect(lastInput('image.addLayer')).toEqual({ path: PICTURE, adjustment: 'exposure' })
+  })
+
+  it('refuses to delete the last layer to paint on, saying so', () => {
+    showPicture([background], 'bg')
+    render(<LayersPanelActions />)
+    const remove = screen.getByRole('button', { name: t('layers.remove') })
+
+    expect(remove.getAttribute('aria-disabled')).toBe('true')
+    expect(remove.getAttribute('data-tooltip-content')).toBe(t('layers.removeLast'))
+    fireEvent.click(remove)
+    expect(calls).toEqual([])
+  })
+
+  // A caption typed holds no key the stack needs (`reachesFromField`): the panel's buttons stay
+  // live under it, and a caption taken from under its field is no longer typed.
+  it('keeps adding and deleting while a caption is typed, and lets the caption go with its layer', () => {
+    const words = textLayer('words', 'Bonjour', { x: 0, y: 0 })
+    showPicture([background, words], 'words')
+    act(() => useCanvasViews.getState().setTyping(PICTURE, 'words'))
+    render(<LayersPanelActions />)
+    const remove = () => screen.getByRole('button', { name: t('layers.remove') })
+    const add = () => screen.getByRole('button', { name: t('layers.add') })
+
+    expect(add().getAttribute('aria-disabled')).toBeNull()
+    expect(remove().getAttribute('aria-disabled')).toBeNull()
+    fireEvent.click(remove())
+    expect(lastInput('image.removeLayer')).toEqual({ path: PICTURE, layerIds: ['words'] })
+
+    // Taken by an agent while the field is up: nothing is typed any more.
+    act(() => void runCanvasCommand(PICTURE, removeLayer('words')))
+    const stack = canvasEntryOf(PICTURE)?.state
+    expect(typingOf(useCanvasViews.getState(), PICTURE, stack)).toBeNull()
+    expect(remove().getAttribute('data-tooltip-content')).toBe(t('layers.removeLast'))
+  })
+
+  it('deletes the armed layer, and offers its operations and the flatten', () => {
+    showPicture([background, paint], 'paint')
+    render(<LayersPanelActions />)
+
+    fireEvent.click(screen.getByRole('button', { name: t('layers.remove') }))
+    expect(lastInput('image.removeLayer')).toEqual({ path: PICTURE, layerIds: ['paint'] })
+
+    const choose = (label: string) => {
+      fireEvent.click(screen.getByRole('button', { name: t('layers.operations') }))
+      const row = menuRow(label)
+      if (!row) throw new Error(`no row ${label}`)
+      fireEvent.click(row)
+    }
+    // The rows carry their chord too (⌘E), so they are found by their words.
+    choose(t('commands.canvasMergeDown.title'))
+    expect(lastInput('image.mergeDown')).toEqual({ path: PICTURE, layerIds: ['paint'] })
+    choose(t('commands.canvasFlatten.title'))
+    expect(lastInput('image.flatten')).toEqual({ path: PICTURE })
+  })
+})
+
+/** `ids` picked in the panel, the last one armed — as `image.selectLayers` leaves them. */
+function pick(ids: string[]): void {
+  const armed = ids.at(-1) ?? null
+  useCanvases.setState(state => {
+    const entry = state.entries[PICTURE]
+    return entry
+      ? {
+          entries: {
+            ...state.entries,
+            [PICTURE]: { ...entry, state: { ...entry.state, activeLayerId: armed } },
+          },
+        }
+      : state
+  })
+  useCanvasViews.getState().setPickedLayers(PICTURE, ids)
+}
+
+describe('several layers picked', () => {
+  it('adds a layer with ⌘, a range with ⇧, from the armed one', () => {
+    showPicture([background, paint, ink], 'ink')
+    render(<LayersPanel />)
+
+    fireEvent.pointerDown(rowOf('Fond'), { metaKey: true })
+    expect(lastInput('image.selectLayers')).toEqual({ path: PICTURE, layerIds: ['ink', 'bg'] })
+
+    fireEvent.pointerDown(rowOf('Fond'), { shiftKey: true })
+    expect(lastInput('image.selectLayers')).toEqual({
+      path: PICTURE,
+      layerIds: ['ink', 'paint', 'bg'],
+    })
+  })
+
+  it('shows every picked row selected, the armed one marked apart', () => {
+    showPicture([background, paint, ink], 'ink')
+    pick(['bg', 'ink'])
+    render(<LayersPanel />)
+
+    expect(rowOf('Fond').getAttribute('aria-selected')).toBe('true')
+    expect(rowOf('Encre').getAttribute('aria-selected')).toBe('true')
+    expect(rowOf('Peinture').getAttribute('aria-selected')).toBe('false')
+    expect(screen.getByText('Encre').closest('.font-semibold')).not.toBeNull()
+    expect(screen.getByText('Fond').closest('.font-semibold')).toBeNull()
+  })
+
+  it('keeps one layer armed: ⌘ on the only one picked does nothing', () => {
+    showPicture([background, paint], 'paint')
+    render(<LayersPanel />)
+
+    fireEvent.pointerDown(rowOf('Peinture'), { metaKey: true })
+    expect(calls).toEqual([])
+  })
+
+  it('extends the pick with ⇧ and an arrow, and takes it back walking back', () => {
+    showPicture([background, paint, ink], 'ink')
+    render(<LayersPanel />)
+
+    fireEvent.keyDown(rowOf('Encre'), { key: 'ArrowDown', shiftKey: true })
+    expect(lastInput('image.selectLayers')).toEqual({ path: PICTURE, layerIds: ['ink', 'paint'] })
+
+    act(() => pick(['ink', 'paint']))
+    fireEvent.keyDown(rowOf('Peinture'), { key: 'ArrowUp', shiftKey: true })
+    expect(lastInput('image.selectLayers')).toEqual({ path: PICTURE, layerIds: ['ink'] })
+  })
+
+  // The range runs from the layer picked, not from the row the focus walked to without ⇧.
+  it('extends with ⇧ and an arrow from where the pick started, however far the focus walked', () => {
+    showPicture([background, paint, ink, pixelLayer('top', 'Dessus')], 'top')
+    render(<LayersPanel />)
+
+    fireEvent.keyDown(rowOf('Dessus'), { key: 'ArrowDown' })
+    fireEvent.keyDown(rowOf('Encre'), { key: 'ArrowDown' })
+    fireEvent.keyDown(rowOf('Peinture'), { key: 'ArrowDown', shiftKey: true })
+    expect(lastInput('image.selectLayers')).toEqual({
+      path: PICTURE,
+      layerIds: ['top', 'ink', 'paint', 'bg'],
+    })
+
+    act(() => pick(['top', 'ink', 'paint', 'bg']))
+    fireEvent.keyDown(rowOf('Fond'), { key: 'ArrowUp', shiftKey: true })
+    expect(lastInput('image.selectLayers')).toEqual({
+      path: PICTURE,
+      layerIds: ['top', 'ink', 'paint'],
+    })
+  })
+
+  it('picks every layer with ⌘A in the panel, leaving the canvas its own ⌘A', () => {
+    showPicture([background, paint], 'paint')
+    render(<LayersPanel />)
+
+    fireEvent.keyDown(rowOf('Peinture'), { key: 'a', code: 'KeyA', metaKey: true })
+    expect(calls).toEqual([{ name: 'image.selectLayers', input: { path: PICTURE, mode: 'all' } }])
+  })
+
+  it('hides, locks and acts on all of them from one of their rows, on one alone from another', () => {
+    showPicture([background, paint, ink], 'ink')
+    pick(['paint', 'ink'])
+    render(<LayersPanel />)
+
+    fireEvent.click(within(rowOf('Peinture')).getByRole('button', { name: t('layers.visible') }))
+    expect(lastInput('image.setLayer')).toEqual({
+      path: PICTURE,
+      layerIds: ['paint', 'ink'],
+      visible: false,
+    })
+
+    fireEvent.contextMenu(rowOf('Encre'))
+    const remove = menuRow(t('layers.remove'))
+    if (!remove) throw new Error('no delete row')
+    fireEvent.click(remove)
+    expect(lastInput('image.removeLayer')).toEqual({ path: PICTURE, layerIds: ['paint', 'ink'] })
+
+    fireEvent.click(within(rowOf('Fond')).getByRole('button', { name: t('layers.visible') }))
+    expect(lastInput('image.setLayer')).toEqual({
+      path: PICTURE,
+      layerIds: ['bg'],
+      visible: false,
+    })
+  })
+
+  it('drags the picked rows as one block, one action', () => {
+    showPicture([background, paint, ink], 'ink')
+    pick(['paint', 'ink'])
+    render(<LayersPanel />)
+    const dataTransfer = dragTransfer()
+
+    fireEvent.dragStart(rowOf('Encre'), { dataTransfer })
+    // Below the bottom row: past the middle of a row jsdom lays out at zero height.
+    fireEvent.dragOver(rowOf('Fond'), { dataTransfer, clientY: 1 })
+    fireEvent.drop(rowOf('Fond'), { dataTransfer, clientY: 1 })
+
+    expect(calls.filter(call => call.name === 'image.moveLayer')).toEqual([
+      {
+        name: 'image.moveLayer',
+        input: { path: PICTURE, layerIds: ['ink', 'paint'], parentId: null, index: 0 },
+      },
+    ])
+  })
+
+  it('deletes and merges every picked layer from the title row', () => {
+    showPicture([background, paint, ink], 'ink')
+    pick(['paint', 'ink'])
+    render(<LayersPanelActions />)
+
+    fireEvent.click(screen.getByRole('button', { name: t('layers.remove') }))
+    expect(lastInput('image.removeLayer')).toEqual({ path: PICTURE, layerIds: ['paint', 'ink'] })
+
+    fireEvent.click(screen.getByRole('button', { name: t('layers.operations') }))
+    const merge = menuRow(t('commands.canvasMergeDown.title'))
+    if (!merge) throw new Error('no merge row')
+    fireEvent.click(merge)
+    expect(lastInput('image.mergeDown')).toEqual({ path: PICTURE, layerIds: ['paint', 'ink'] })
+  })
+
+  it('greys an ungroup naming why when a picked layer is not a group', () => {
+    showPicture([background, groupLayer('g', 'Dossier', [paint]), ink], 'ink')
+    pick(['g', 'ink'])
+    render(<LayersPanelActions />)
+
+    fireEvent.click(screen.getByRole('button', { name: t('layers.operations') }))
+    const ungroup = menuRow(t('layers.ungroup'))
+    expect(ungroup?.getAttribute('aria-disabled')).toBe('true')
+    expect(ungroup?.getAttribute('data-tooltip-content')).toBe(t('layers.ungroupNone'))
+  })
+})
+
+describe('the thumbnails of a layer', () => {
+  it('shows the pixels and the mask, the one the brush paints outlined; ⇧ switches the mask', () => {
+    const masked = { ...paint, mask: { enabled: false, linked: true } }
+    showPicture([background, masked], 'paint')
+    useCanvasViews.getState().setThumbnails(PICTURE, {
+      paint: { pixels: 'data:image/png;base64,AA==', mask: 'data:image/png;base64,AA==' },
+    })
+    render(<LayersPanel />)
+    const row = within(rowOf('Peinture'))
+    const pixels = row.getByRole('button', { name: t('layers.pixels') })
+    const mask = row.getByRole('button', { name: t('layers.mask') })
+
+    expect(pixels.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(mask, { shiftKey: true })
+    fireEvent.click(pixels)
+
+    expect(calls).toEqual([
+      { name: 'image.setMask', input: { path: PICTURE, layerId: 'paint', enabled: true } },
+      { name: 'image.setTool', input: { path: PICTURE, mask: false } },
+    ])
+  })
+})

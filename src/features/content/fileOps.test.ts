@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ROLE_MARKER } from '@shared/domain/folderRole'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { onDisk } from '@/project/fileOps'
 import { readText } from '@/vfs/types'
 import {
   browsableListing,
@@ -53,17 +54,17 @@ describe('free names', () => {
   })
 
   it('keeps a name nothing holds', async () => {
-    expect(await freePath(fs, 'Images/stone.png')).toBe('Images/stone.png')
+    expect(await freePath(onDisk(fs), 'Images/stone.png')).toBe('Images/stone.png')
   })
 
   it('numbers a taken name, after the numbers already taken', async () => {
-    expect(await freePath(fs, 'Images/brick.png')).toBe('Images/brick 3.png')
-    expect(await freePath(fs, 'Images/brick 2.png')).toBe('Images/brick 3.png')
+    expect(await freePath(onDisk(fs), 'Images/brick.png')).toBe('Images/brick 3.png')
+    expect(await freePath(onDisk(fs), 'Images/brick 2.png')).toBe('Images/brick 3.png')
   })
 
   it('numbers a scene before its double extension, and a folder by its name', async () => {
-    expect(await freePath(fs, 'Scenes/Main.scene.json')).toBe('Scenes/Main 2.scene.json')
-    expect(await freePath(fs, 'Models/Robot')).toBe('Models/Robot 2')
+    expect(await freePath(onDisk(fs), 'Scenes/Main.scene.json')).toBe('Scenes/Main 2.scene.json')
+    expect(await freePath(onDisk(fs), 'Models/Robot')).toBe('Models/Robot 2')
   })
 })
 
@@ -126,6 +127,21 @@ describe('the trash', () => {
     expect(await fs.stat('Images/brick.png')).toBeNull()
     expect(await readText(fs, '.trash/2026-11-05_14-03-22/Scripts/Old/Thing.ts')).toBe('old')
     expect(await readText(fs, 'Scripts/Spin.ts')).toBe('code')
+  })
+
+  it('takes a picture’s layers file to the trash with it, and back with it', async () => {
+    const fs = memoryFileSystem({ 'Images/wall.png': 'pixels', 'Images/wall.ora': 'layers' })
+    const trashed = await moveToTrash(fs, ['Images/wall.png'], now)
+
+    expect(await readText(fs, '.trash/2026-11-05_14-03-22/Images/wall.ora')).toBe('layers')
+    expect(await fs.stat('Images/wall.ora')).toBeNull()
+
+    await fs.write('Images/wall.png', 'a newer picture')
+    const back = trashed.done.find(change => change.to.endsWith('wall.png'))?.to ?? ''
+    await restoreFromTrash(fs, [back])
+
+    expect(await readText(fs, 'Images/wall 2.ora')).toBe('layers')
+    expect(await readText(fs, 'Images/wall 2.png')).toBe('pixels')
   })
 
   it('is left out of listings unless asked for', async () => {

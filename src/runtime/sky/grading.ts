@@ -1,5 +1,9 @@
-import { toLinear, toSrgb } from '@shared/domain/color'
-import { NEUTRAL_ADJUSTMENTS, type AdjustmentStack } from '@shared/domain/adjustments'
+import { LUMA_WEIGHTS, toLinear, toSrgb } from '@shared/domain/color'
+import {
+  adjustUniformsOf,
+  NEUTRAL_ADJUSTMENTS,
+  type AdjustmentStack,
+} from '@shared/domain/adjustments'
 import { addByteRow, addRow, meanGrid, meanPicture, type MeanGrid } from '@shared/domain/meanGrid'
 import type { LinearPanorama, PanoramaImage } from './panorama'
 
@@ -12,16 +16,10 @@ import type { LinearPanorama, PanoramaImage } from './panorama'
  * the row (`turnOf`).
  */
 
-/** How far a full swing of the temperature or tint slider pushes a channel. */
-const TEMPERATURE_GAIN = 0.25
-const TINT_GAIN = 0.15
-
 /** Middle grey in linear light: 0.5 would be nearly white once the source is out of sRGB. */
 const PIVOT = 0.18
 
-const LUMA_RED = 0.2126
-const LUMA_GREEN = 0.7152
-const LUMA_BLUE = 0.0722
+const [LUMA_RED, LUMA_GREEN, LUMA_BLUE] = LUMA_WEIGHTS
 
 /** How far a blur of 1 reaches, as a share of the picture's width: a sixteenth of a full turn. */
 const BLUR_REACH = 1 / 16
@@ -51,23 +49,21 @@ type GradeTerms = {
   saturation: number
 }
 
+/** The channel gains a stack becomes, from the uniforms the image editor's pass is handed too. */
 function termsOf(stack: AdjustmentStack): GradeTerms {
-  // Stops are doublings: +1 EV means twice the light, not one more unit of it.
-  const exposure = 2 ** stack.exposure
-  const temperature = stack.temperature * TEMPERATURE_GAIN
-  const tint = stack.tint * TINT_GAIN
+  const { exposure, temperature, tint, contrast, saturation } = adjustUniformsOf(stack)
   return {
     red: exposure * (1 + temperature),
     green: exposure * (1 - tint),
     blue: exposure * (1 - temperature),
-    contrast: stack.contrast,
-    saturation: stack.saturation,
+    contrast,
+    saturation,
   }
 }
 
 /** What a turn of the horizon is along a row: a full turn is the whole width. */
 export function turnOf(stack: AdjustmentStack): number {
-  return stack.rotationY / (Math.PI * 2)
+  return adjustUniformsOf(stack).offsetU
 }
 
 /** Whether two stacks light the same: the blur only softens the picture, never what it lights. */

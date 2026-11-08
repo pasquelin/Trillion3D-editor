@@ -19,7 +19,9 @@
     "palette": "Knotenpalette",
     "stats": "Statistiken",
     "generator": "Generierung",
-    "library": "Bibliothek"
+    "library": "Bibliothek",
+    "layers": "Ebenen",
+    "text": "Text"
   },
   "place": {
     "category": "Kategorie",
@@ -210,9 +212,9 @@
   },
   "undoHistory": {
     "noLevel": "Keine Szene und kein Dokument geöffnet: Hier erscheint der Rückgängig-Verlauf der Szene oder des Dokuments im Vordergrund.",
-    "empty": "Noch nichts zum Rückgängigmachen: Jede Änderung der Szene erscheint hier, und ein Klick auf eine davon bringt Sie dorthin zurück.",
+    "empty": "Noch nichts zum Rückgängigmachen: Jede Änderung am Dokument im Vordergrund wird hier aufgeführt, und ein Klick auf eine davon bringt Sie zu ihr zurück.",
     "start": "Szene geöffnet",
-    "startHint": "Zur Szene zurückkehren, wie sie geöffnet wurde: alle Schritte unten werden rückgängig gemacht und können wiederholt werden",
+    "startHint": "Zum Dokument zurückkehren, wie es geöffnet wurde: alle Schritte unten werden rückgängig gemacht und können wiederholt werden",
     "trimmed": "Ältester gespeicherter Schritt",
     "trimmedHint": "Bis zum ältesten Punkt zurückgehen, den der Verlauf erfasst: ältere Schritte wurden über die Grenze hinaus vergessen",
     "undoToHint": "Zurück zu dem Stand direkt nach diesem Schritt: die folgenden werden rückgängig gemacht und bleiben bis zur nächsten Änderung wiederholbar",
@@ -221,7 +223,7 @@
     "andMore_many": "{{names}} und {{count, number}} weitere",
     "andMore_other": "{{names}} und {{count, number}} weitere",
     "clear": "Rückgängig-Verlauf löschen",
-    "clearHint": "Vergisst alle Rückgängig-Schritte der Szene: Die Szene bleibt, wie sie ist, nicht gespeicherte Änderungen eingeschlossen, aber nichts von davor kann mehr rückgängig gemacht werden",
+    "clearHint": "Vergisst alle Rückgängig-Schritte des Dokuments im Vordergrund: Es bleibt, wie es ist, nicht gespeicherte Änderungen eingeschlossen, aber nichts von davor kann mehr rückgängig gemacht werden",
     "clearNone": "Der Verlauf ist leer: Es gibt nichts zu löschen",
     "kinds": {
       "move": "Mit den Griffen verschieben",
@@ -229,7 +231,14 @@
       "foliage": "Blattwerk malen",
       "sequencer": "Sequenz ändern",
       "files": "Verschobene Datei verfolgen",
-      "edit": "Änderung"
+      "pixels": "Bild malen",
+      "layer": "Ebene ändern",
+      "guide": "Hilfslinie setzen",
+      "edit": "Änderung",
+      "layerAdd": "Eine Ebene hinzufügen",
+      "layerMove": "Ebene verschieben",
+      "layerText": "In einen Text schreiben",
+      "layerBox": "Größe des Textrahmens ändern"
     },
     "startOf": "{{name}} geöffnet",
     "codeOwn": "Der Codeeditor führt seinen eigenen Verlauf: ⌘Z und ⇧⌘Z im Text. Unten steht der Verlauf der Szene."

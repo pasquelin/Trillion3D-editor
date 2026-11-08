@@ -1,42 +1,34 @@
 import { useEffect } from 'react'
-import { commandFor, type CommandId, type CommandScope } from '@shared/domain/command'
-import { signatureOf } from '@shared/domain/shortcut'
-import { act } from '@/core/actions/registry'
+import type { CommandId, CommandScope } from '@shared/domain/command'
+import { act, type ActionSource } from '@/core/actions/registry'
 import {
   holdFrontVerbs,
   reachesVerbPageWide,
   verbOfCommand,
+  type Followed,
+  type FrontRefusals,
   type FrontVerbs,
 } from '@/features/shell/frontVerbs'
-import { keyboardElsewhere, keysQuiet } from '@/features/shell/shortcuts'
-import { IS_MAC } from '@/helpers/platform'
-import { currentOverrides } from '@/stores/bindings'
+import { hearKey, keysQuiet, type KeyAnswer } from '@/features/shell/shortcuts'
 
-/** What a document does on a key: an action, handed the document's path beside `input`. */
-export type DocumentKeys = Partial<Record<CommandId, { action: string; input?: object }>>
+/**
+ * What a document does on a key: an action, handed the document's path beside `input`. A verb's
+ * `refuses` says why it cannot now, which greys its menu row — and its key does nothing, the
+ * page-wide listener asking the row.
+ */
+type DocumentKey = { action: string; input?: object; refuses?: (path: string) => string | null }
 
-function commandAmong(
-  event: KeyboardEvent,
-  scopes: readonly CommandScope[],
+export type DocumentKeys = Partial<Record<CommandId, DocumentKey>>
+
+/** What a document's key does: its action, or nothing for a key it does not have. */
+function answerOf(
+  path: string,
   keys: DocumentKeys,
-): CommandId | null {
-  const signature = signatureOf(event, IS_MAC)
-  const overrides = currentOverrides()
-  for (const scope of scopes) {
-    const command = commandFor(signature, scope, overrides)
-    if (command && keys[command]) return command
-  }
-  return null
-}
-
-/** What is left for a tab to hear: the keys of the menus' verbs reach it through the menus. */
-function commandOf(
-  event: KeyboardEvent,
-  scopes: readonly CommandScope[],
-  keys: DocumentKeys,
-): CommandId | null {
-  const command = commandAmong(event, scopes, keys)
-  return command && !reachesVerbPageWide(command) ? command : null
+  command: CommandId,
+  source: ActionSource,
+): KeyAnswer {
+  const key = keys[command]
+  return key ? () => act(key.action, { path, ...key.input }, source) : null
 }
 
 /**
@@ -48,33 +40,47 @@ export function windowKeys(
   scopes: readonly CommandScope[],
   keys: DocumentKeys,
 ): (event: KeyboardEvent) => void {
-  return event => {
-    if (keyboardElsewhere(event)) return
-    const command = commandAmong(event, scopes, keys)
-    const run = command ? keys[command] : undefined
-    if (!run) return
-    event.preventDefault()
-    act(run.action, { path, ...run.input }, 'ui')
-  }
+  return event => void hearKey(event, scopes, command => answerOf(path, keys, command, 'ui'))
 }
 
 /** The keys that name a verb of the menus (⌘Z, ⌘S…), each as the menu row runs it. */
-function verbsOf(path: string, keys: DocumentKeys): FrontVerbs {
+function verbsOf(path: string, keys: DocumentKeys, follows?: readonly Followed[]): FrontVerbs {
   const verbs: FrontVerbs = {}
-  for (const [command, run] of Object.entries(keys)) {
+  const refuses: FrontRefusals = {}
+  for (const [command, key] of Object.entries(keys)) {
     // `as`: `Object.entries` widens the keys to string; they are `keys`' own command ids.
     const verb = verbOfCommand(command as CommandId)
-    if (verb && run) verbs[verb] = () => act(run.action, { path, ...run.input }, 'menu')
+    if (!verb || !key) continue
+    verbs[verb] = () => act(key.action, { path, ...key.input }, 'menu')
+    const why = key.refuses
+    if (why) refuses[verb] = () => why(path)
   }
-  return verbs
+  return { ...verbs, refuses, follows }
+}
+
+/**
+ * The keys of a document that name a verb of the menus, its tab's rows while `active`: Édition ›
+ * Annuler undoes it, and the page-wide listener brings their key there. `follows` holds the stores
+ * their refusals read, which an open menu follows. Hand the same objects from one render to the
+ * next, or each render holds them again.
+ */
+export function useDocumentVerbs(
+  active: boolean,
+  path: string,
+  keys: DocumentKeys,
+  follows?: readonly Followed[],
+): void {
+  useEffect(
+    () => (active ? holdFrontVerbs(verbsOf(path, keys, follows)) : undefined),
+    [active, path, keys, follows],
+  )
 }
 
 /**
  * The keys a document answers while its tab is in front, read off the command registry so a
- * remapped key moves here too, each one the action an agent would call. The keys that name a verb
- * of the menus are that tab's rows: Édition › Annuler undoes it, and the page-wide listener brings
- * their key there. What is left is heard here, `scopes` asked in order: a document's own first, so
- * its ⌘Z wins over the level's.
+ * remapped key moves here too, each one the action an agent would call: its verbs as its tab's rows
+ * (`useDocumentVerbs`), and what is left heard here, `scopes` asked in order — a document's own
+ * first, so its ⌘Z wins over the level's.
  */
 export function useDocumentKeys(
   active: boolean,
@@ -82,31 +88,24 @@ export function useDocumentKeys(
   scopes: readonly CommandScope[],
   keys: DocumentKeys,
 ): void {
+  useDocumentVerbs(active, path, keys)
   useEffect(() => {
-    if (!active) return
-    const letGo = holdFrontVerbs(verbsOf(path, keys))
     // A key table of verbs alone has nothing left to hear.
     const own = Object.keys(keys).some(
       // `as`: `Object.keys` widens the keys to string; they are `keys`' own command ids.
       command => !reachesVerbPageWide(command as CommandId),
     )
-    if (!own) return letGo
+    if (!active || !own) return
     const onKey = (event: KeyboardEvent) => {
-      // A field keeps its keys.
-      if (keysQuiet(event) || keyboardElsewhere(event)) return
-      const command = commandOf(event, scopes, keys)
-      const run = command ? keys[command] : undefined
-      if (!run) return
-      event.preventDefault()
-      if (!event.repeat) act(run.action, { path, ...run.input }, 'shortcut')
+      if (keysQuiet(event)) return
+      hearKey(event, scopes, command =>
+        reachesVerbPageWide(command) ? null : answerOf(path, keys, command, 'shortcut'),
+      )
     }
     // On the document, bubbling: after a panel that hears its own keys (the Content Browser),
     // before the page-wide listener on the window, which skips a key already taken — the level's
     // ⌘Z is not reached from here.
     document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      letGo()
-    }
+    return () => document.removeEventListener('keydown', onKey)
   }, [active, keys, path, scopes])
 }

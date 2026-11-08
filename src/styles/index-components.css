@@ -139,7 +139,6 @@
 
   /* Restated identically, for the marching ants' reason: ruled over the same document. */
   --color-grid-cell: #8080808c;
-  --color-grid-pixel: #80808047;
   /*
    * Lighter than its dark counterpart: on a light document the same black would read as a hole
    * rather than as a dimmed part of the picture.

@@ -216,6 +216,34 @@
       "title": "实际尺寸",
       "help": "一个图像像素对应一个屏幕像素：只有在这个比例下才能判断锐度。"
     },
+    "canvasToolMove": {
+      "title": "移动工具",
+      "help": "启用指针：拖动可以移动当前图层，拖它的控制柄可以调整尺寸或旋转。"
+    },
+    "canvasToolHand": {
+      "title": "抓手工具",
+      "help": "启用抓手：拖动会平移视图，不会动到文档。按住空格键效果相同，而且不用切换工具。"
+    },
+    "canvasToolBrush": {
+      "title": "画笔工具",
+      "help": "启用画笔，边缘柔化：它在当前图层上绘制，颜色和大小取自选项栏。"
+    },
+    "canvasToolPencil": {
+      "title": "铅笔工具",
+      "help": "启用铅笔，边缘硬朗：和画笔是同样的动作，只是不做边缘柔化。"
+    },
+    "canvasToolEraser": {
+      "title": "橡皮擦工具",
+      "help": "启用橡皮擦：手经过的地方会被擦除为透明。"
+    },
+    "canvasBrushSmaller": {
+      "title": "缩小画笔",
+      "help": "按比例将画笔、铅笔和橡皮擦的直径缩小一级。"
+    },
+    "canvasBrushLarger": {
+      "title": "放大画笔",
+      "help": "按比例将画笔、铅笔和橡皮擦的直径放大一级。"
+    },
     "appNew": {
       "title": "新建…",
       "help": "在任何界面上打开用于新建项目或文档的窗口"
@@ -501,6 +529,150 @@
     "skyboxProbes": {
       "title": "光照探针",
       "help": "显示或隐藏参照球。评判一片天空要看它照亮了什么，而不是看它本身的图像。"
+    },
+    "canvasToolCrop": {
+      "title": "裁剪工具",
+      "help": "启用裁剪框。画出一个框，然后按 ⏎ 裁剪，或按 ⎋ 放弃。"
+    },
+    "canvasToolSelectRectangle": {
+      "title": "矩形选区",
+      "help": "启用矩形选区。选中的范围会限定画笔、橡皮擦和油漆桶的作用区域。"
+    },
+    "canvasToolSelectEllipse": {
+      "title": "椭圆选区",
+      "help": "启用椭圆选区：拖动会把椭圆内接在划过的矩形里，按住 Shift 则得到正圆。"
+    },
+    "canvasToolSelectLasso": {
+      "title": "套索",
+      "help": "启用套索：选区随手而动，自由绘制。"
+    },
+    "canvasToolShapeRectangle": {
+      "title": "矩形形状",
+      "help": "启用在当前图层上绘制矩形；按住 Shift 则得到正方形。"
+    },
+    "canvasToolShapeLine": {
+      "title": "直线形状",
+      "help": "启用绘制直线。它和矩形属于同一组，所以快捷键是在矩形的基础上加了 Shift。"
+    },
+    "canvasToolShapeArrow": {
+      "title": "箭头形状",
+      "help": "启用绘制箭头，从拖动起点指向松手的位置。"
+    },
+    "canvasToolShapeEllipse": {
+      "title": "椭圆形状",
+      "help": "启用在当前图层上绘制椭圆；按住 Shift 则得到正圆。"
+    },
+    "canvasToolShapePolygon": {
+      "title": "多边形形状",
+      "help": "启用绘制正多边形，边数在绘制前于选项栏中设定。"
+    },
+    "canvasToolShapeStar": {
+      "title": "星形形状",
+      "help": "启用绘制星形，角数在绘制前于选项栏中设定。"
+    },
+    "canvasToolText": {
+      "title": "文字工具",
+      "help": "启用文字：单击即可放置一行随文字增长的文字，拖动则放置一个文本框，文字在其中自动换行。直接在图像上键入。"
+    },
+    "canvasToolFill": {
+      "title": "油漆桶工具",
+      "help": "启用油漆桶：点击即可填充图层，若存在选区则填充选区。"
+    },
+    "canvasToolPicker": {
+      "title": "吸管工具",
+      "help": "启用吸管：点击会取走指针下方的颜色，并把它交给画笔。"
+    },
+    "canvasCropApply": {
+      "title": "应用裁剪",
+      "help": "将文档裁剪到所绘制的框。⌘Z 会还原该框以及被裁去的像素。"
+    },
+    "canvasCropCancel": {
+      "title": "放弃裁剪",
+      "help": "移走裁剪框，完全不做任何裁剪。"
+    },
+    "canvasRulers": {
+      "title": "标尺",
+      "help": "显示或隐藏顶部和左侧那两条带刻度的标尺。参考线就是从标尺上拉出来的。"
+    },
+    "canvasGuides": {
+      "title": "参考线",
+      "help": "显示或隐藏放在图像上的参考线。隐藏并不会删除它们。"
+    },
+    "canvasGrid": {
+      "title": "像素栅格",
+      "help": "显示或隐藏像素栅格，只有当图像放大到足以区分相邻像素时才会出现。"
+    },
+    "canvasSnap": {
+      "title": "吸附",
+      "help": "让拖动的对象在几个像素的范围内吸附到参考线、图像边缘和图像中心。"
+    },
+    "canvasClearGuides": {
+      "title": "清除参考线",
+      "help": "从图像上移除所有参考线。和其他任何修改一样可以撤销。"
+    },
+    "canvasMergeDown": {
+      "title": "合并图层",
+      "help": "选中一个图层时：将其与紧邻下方的图层合并，合并后保留下方图层的名称。选中多个时：将它们合并为一个，位于最上层图层的位置，并沿用最上层的名称。"
+    },
+    "canvasFlatten": {
+      "title": "拼合图像",
+      "help": "把整叠图层压成一个图层：隐藏的图层会被丢弃，而不是合并进来。"
+    },
+    "canvasNewLayer": {
+      "title": "新建图层",
+      "help": "在当前图层正上方添加一个透明图层，并将其设为当前图层。"
+    },
+    "canvasInvertSelection": {
+      "title": "反转选区",
+      "help": "选中原先未选中的部分，并取消选中其余部分。"
+    },
+    "canvasFill": {
+      "title": "填充",
+      "help": "用画笔颜色填充当前图层；若有选区，则只填充选区。"
+    },
+    "canvasClear": {
+      "title": "清除",
+      "help": "使当前图层变为透明；若有选区，则只清除选区。"
+    },
+    "canvasNudgeLeft": {
+      "title": "向左微移",
+      "help": "将当前图层向左移动一个像素；选择工具启用时则移动选区。"
+    },
+    "canvasNudgeRight": {
+      "title": "向右微移",
+      "help": "将当前图层向右移动一个像素；选择工具启用时则移动选区。"
+    },
+    "canvasNudgeUp": {
+      "title": "向上微移",
+      "help": "将当前图层向上移动一个像素；选择工具启用时则移动选区。"
+    },
+    "canvasNudgeDown": {
+      "title": "向下微移",
+      "help": "将当前图层向下移动一个像素；选择工具启用时则移动选区。"
+    },
+    "canvasNudgeLeftFar": {
+      "title": "向左微移 10 像素",
+      "help": "将当前图层向左移动十个像素；选择工具启用时则移动选区。"
+    },
+    "canvasNudgeRightFar": {
+      "title": "向右微移 10 像素",
+      "help": "将当前图层向右移动十个像素；选择工具启用时则移动选区。"
+    },
+    "canvasNudgeUpFar": {
+      "title": "向上微移 10 像素",
+      "help": "将当前图层向上移动十个像素；选择工具启用时则移动选区。"
+    },
+    "canvasNudgeDownFar": {
+      "title": "向下微移 10 像素",
+      "help": "将当前图层向下移动十个像素；选择工具启用时则移动选区。"
+    },
+    "canvasSwapColors": {
+      "title": "交换颜色",
+      "help": "将背景色调到前面，前景色则调到后面。"
+    },
+    "canvasResetColors": {
+      "title": "默认颜色",
+      "help": "将黑色放回前面，白色放到后面。"
     }
   },
   "keys": {

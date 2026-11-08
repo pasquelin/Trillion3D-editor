@@ -15,6 +15,8 @@ import {
   useSequenceDetails,
 } from '@/features/sequencer/components/SequenceDetails'
 import { useFrontPath } from '@/features/shell/documents'
+import { ImageDetails } from '@/features/image/components/ImageDetails'
+import { useFrontPicture } from '@/features/image/components/frontPicture'
 import { Outliner } from '@/features/outliner/Outliner'
 import { OutlinerActions } from '@/features/outliner/OutlinerActions'
 import { useEditorStore } from '@/stores/editor'
@@ -51,6 +53,8 @@ export function DetailsPanel() {
   const character = useFrontPath('character')
   // A model still compiling has no details of its own, and shows no one else's.
   const compiling = useFrontPath('model')
+  // A picture's tab in front: the picture, then its armed layer.
+  const picture = useFrontPicture()
   // In Landscape mode the armed world layer is the selection the Details show.
   const landscape = useEditorStore(state => state.mode === 'landscape')
   const layer = useLandscapeDetails()
@@ -75,6 +79,8 @@ export function DetailsPanel() {
     <DataTableDetails key={dataTable} path={dataTable} />
   ) : character ? (
     <CharacterDetails key={character} path={character} />
+  ) : picture ? (
+    <ImageDetails key={picture} path={picture} />
   ) : foliage && foliageShown ? (
     <FoliageDetails />
   ) : landscape && layer ? (

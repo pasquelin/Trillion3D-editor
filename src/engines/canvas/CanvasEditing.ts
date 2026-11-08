@@ -1,0 +1,236 @@
+import { isPng } from '@shared/domain/png'
+import { orElse } from '@shared/promises'
+import { Assets, type RenderTexture } from 'pixi.js'
+import { allLayers, isRedrawn, layerById, type ShapeKind } from './canvasState'
+import { type CanvasSelection, type SelectionShape } from './canvasSelection'
+import { type SelectionMode } from './selectionOps'
+import { maskKey } from './compositor'
+import type { LayerSurface, PaintSurface, LayerPixels } from './canvasEngineSupport1'
+import { copyOf, released } from './canvasEngineSupport2'
+import { CanvasPixels } from './CanvasPixels'
+
+/**
+ * A surface as a save took it (`pixelSnapshots`): the bytes it already has, or a copy of its
+ * pixels to encode, with the version they are of.
+ */
+type Snapshot = Omit<LayerPixels, 'data'> & { key: string; version: number } & (
+    { data: Uint8Array<ArrayBuffer>; copy?: undefined } | { data: null; copy: RenderTexture }
+  )
+
+export abstract class CanvasEditing extends CanvasPixels {
+  protected abstract render(): void
+
+  /**
+   * Each surface's PNG as last written or read — at a save, or the PNG a saved layer was loaded
+   * from — and the version of the pixels it holds (`versions`). Encoding a 2048² layer costs about
+   * a second, and ⌘S after one stroke paid it for every layer and mask of the picture. Let go as
+   * soon as the surface is written: they would only be encoded again.
+   */
+  private readonly encoded = new Map<string, { version: number; data: Uint8Array<ArrayBuffer> }>()
+
+  /**
+   * Every surface's pixels, for saving the document, as they stand at the call: taken in its one
+   * turn, with the stack and the flatten a save takes beside them, so a stroke landing while the
+   * bytes are made is in none of them. Those painted on since they were last read or saved are
+   * copied on the card then — a blit each, held only until its turn to be encoded, one at a time —
+   * the others are the bytes they already have. The textures rather than the sprites: a surface is
+   * document-sized and the transform lives in the state, so extracting a placed sprite would bake
+   * in a move `place` applies again on the way back. A caption's and a shape's are left out — they
+   * are drawn again from the state, and a reading drops them (`drawnPixels`) — but not their
+   * masks, which are painted.
+   *
+   * Keyed by layer rather than by file name — what these are called on disk is the document
+   * layer's business, not the engine's.
+   */
+  pixelSnapshots(): Promise<LayerPixels[]> {
+    const renderer = this.app?.renderer
+    if (!renderer || !this.state) return Promise.resolve([])
+
+    const taken: Snapshot[] = []
+    for (const layer of allLayers(this.state.layers)) {
+      for (const mask of [false, true]) {
+        if (!mask && isRedrawn(layer)) continue
+        const key = mask ? maskKey(layer.id) : layer.id
+        const surface = this.surfaces.get(key)
+        if (!surface) continue
+        const version = this.versions.get(key) ?? 0
+        const held = this.encoded.get(key)
+        const one = { layerId: layer.id, mask, key, version }
+        taken.push(
+          held?.version === version
+            ? { ...one, data: held.data }
+            : { ...one, data: null, copy: copyOf(renderer, surface.texture) },
+        )
+      }
+    }
+    const kept = new Set(taken.map(one => one.key))
+    for (const key of this.encoded.keys()) if (!kept.has(key)) this.encoded.delete(key)
+    return this.encodedSnapshots(taken)
+  }
+
+  /** The copies taken encoded in turn, each let go once read — the rest at once, on a failure. */
+  private async encodedSnapshots(taken: readonly Snapshot[]): Promise<LayerPixels[]> {
+    const pixels: LayerPixels[] = []
+    let at = 0
+    try {
+      for (; at < taken.length; at += 1) {
+        const one = taken[at]
+        if (!one) continue
+        const data = one.copy ? await this.encodedOf(one.copy) : one.data
+        // A surface the engine HAS and cannot hand over is a loss, not an absence — the engine
+        // going down mid-loop is the ordinary way here. Skipping it wrote the container without
+        // that layer and called the save a success.
+        if (!data) throw new Error(`The pixels of layer ${one.layerId} could not be read`)
+        one.copy?.destroy(true)
+        // Kept only while they are the surface's: bytes a stroke overtook would only be made again.
+        const { key, version } = one
+        if ((this.versions.get(key) ?? 0) === version) this.encoded.set(key, { version, data })
+        pixels.push({ layerId: one.layerId, mask: one.mask, data })
+      }
+      return pixels
+    } finally {
+      for (const { copy } of taken.slice(at)) copy?.destroy(true)
+    }
+  }
+
+  /**
+   * Draws saved pixels back into a layer's surface. Through `loadInto`, which contains what it
+   * is given inside the document — a `.png` edited by hand to another size is put back framed
+   * rather than spilling over the layers under it.
+   */
+  async restoreSnapshot(pixels: LayerPixels): Promise<void> {
+    const key = pixels.mask ? maskKey(pixels.layerId) : pixels.layerId
+    const surface = this.surfaces.get(key)
+
+    // Held rather than dropped when the surface is not there yet: `loadInto` returns in silence
+    // on a missing one, and a document would reopen with its stack and none of its pixels. The
+    // claim below is then made by the drain, which runs before the surface can reload `source`.
+    if (!surface) {
+      this.pendingSnapshots.set(key, pixels.data)
+      return
+    }
+    // Marked before the await, so a reload of `source` in flight cannot slip in front of it.
+    surface.fromDocument = true
+    try {
+      await this.loadPixelsInto(key, pixels.data)
+    } catch (error) {
+      // Given back, and the asset drawn in its place — see `fallBackToSource`.
+      this.fallBackToSource(key, surface)
+      throw error
+    }
+  }
+
+  protected pixelsWritten(key: string): void {
+    this.encoded.delete(key)
+    super.pixelsWritten(key)
+  }
+
+  /**
+   * Saved pixels into a surface, through a blob URL the loader forgets afterwards.
+   *
+   * The cache is keyed on the WHOLE source string, so a data URL of a 4K layer would be held for
+   * the life of the window — the very megabytes this stopped putting in a string. `unload` and
+   * `revokeObjectURL` give the BYTES back; Pixi's resolver keeps its own entry per URL string,
+   * which nothing public clears — a few hundred bytes per surface restored, for the session.
+   *
+   * Cleared, unlike a placed picture: the surface was born filled — white, for the base layer —
+   * and compositing over that would bring a hole the user erased back as white rather than as
+   * the transparency the file holds.
+   */
+  protected async loadPixelsInto(key: string, bytes: Uint8Array<ArrayBuffer>): Promise<void> {
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }))
+    try {
+      // Laid pixel for pixel, a PNG IS the surface until it is painted on: a save keeps it. Only a
+      // PNG: a photo's JPEG bytes kept here went into the `.ora` as `data/….png`, which Krita and
+      // GIMP cannot read.
+      const version = await this.loadInto(key, url, true)
+      if (version !== null && isPng(bytes)) this.encoded.set(key, { version, data: bytes })
+    } finally {
+      // Given back here already, so `dispose` has nothing left to give back for this one. A blob
+      // URL is this engine's alone, so no other holder can be waiting on it.
+      if (this.loaded.delete(url)) released(url)
+      await orElse(Assets.unload(url), undefined)
+      URL.revokeObjectURL(url)
+    }
+  }
+
+  /** Pours the saved pixels held for a surface into it, once it exists. */
+  protected drainPendingSnapshot(key: string, surface: LayerSurface): void {
+    const png = this.pendingSnapshots.get(key)
+    if (!png) return
+    this.pendingSnapshots.delete(key)
+    // Claimed BEFORE the load, because the guard in `syncLayer` reads it on the very next line:
+    // set on success it would always be too late, and the asset would be drawn over these pixels
+    // every time. Given back below if the load turns out not to arrive.
+    surface.fromDocument = true
+    // Nothing is rethrown: this runs inside `reconcile`, which has nowhere to report to.
+    void this.loadPixelsInto(key, png).catch(() => this.fallBackToSource(key, surface))
+  }
+
+  /**
+   * Draws the asset a layer names, after its own saved pixels failed to.
+   *
+   * A surface inside the container can be truncated or corrupt, and before the claim existed
+   * the layer was drawn from `urlOf(source)` regardless — so a bad one cost nothing visible.
+   * The claim would now leave that layer empty and silent, and the next ⌘S would write the empty
+   * layer over the asset. The claim is given back and the asset drawn, which is what it did.
+   */
+  protected fallBackToSource(key: string, surface: LayerSurface): void {
+    surface.fromDocument = false
+
+    const layer = this.state && layerById(this.state, key)
+    if (!layer || layer.kind !== 'pixel' || layer.source === undefined) return
+
+    const { source } = layer
+    void this.loadInto(key, this.options.urlOf(source)).catch(error =>
+      this.options.onProblem(source, error),
+    )
+  }
+
+  /** Rectangle, ellipse or lasso: three gestures behind one tool, as the bar offers them. */
+  setSelectionShape(shape: SelectionShape): void {
+    this.selectionShape = shape
+  }
+
+  /** Replace, add, subtract or intersect — what a drag does when no key is held at its press. */
+  setSelectionMode(mode: SelectionMode): void {
+    this.selectionMode = mode
+  }
+
+  /** Rectangle, line, arrow, ellipse, polygon or star — the six the bar offers. */
+  setShape(kind: ShapeKind, sides = this.shapeSides): void {
+    this.shapeKind = kind
+    this.shapeSides = sides
+  }
+
+  /**
+   * The caption a field is typing elsewhere. Its sprite steps aside for as long as that lasts, so
+   * the words are drawn once and by one thing — never twice, half a pixel apart.
+   *
+   * Session state, like the selection: nothing about the document changes, so `visible` is left
+   * alone and ⌘Z gives back no layer nobody hid.
+   */
+  setEditingText(layerId: string | null): void {
+    if (this.editing === layerId) return
+    this.editing = layerId
+    this.reconcile()
+    this.render()
+  }
+
+  /** Session state, so React owns it: the engine draws it and clips strokes to it. */
+  setSelection(selection: CanvasSelection): void {
+    // Another region, or none: the hand may no longer rest on one a press would drag, and the
+    // cursor must not go on promising it — a ⌘D under a still hand left the arrows up.
+    if (selection !== this.selection) this.forgetHover()
+    this.selection = selection
+    this.overlay.invalidate()
+  }
+
+  /**
+   * Aims the brush at the layer's pixels or at its mask. A mask is painted with the same tools as
+   * anything else — that is the point of it being a surface like the others.
+   */
+  setPaintTarget(target: PaintSurface): void {
+    this.painting = target
+  }
+}

@@ -90,8 +90,9 @@ Le `risk` dit ce qu'une action peut faire :
   d'animation, un son (`features/history/historySources.ts`, qui lit chacun par la même forme). Chaque
   pas est nommé d'après l'action qui l'a poussé (`actionInProgress` du registre : celle dont le
   `run` est en cours, sinon la dernière action d'édition qui attend sa réponse, pour un document
-  écrit après la lecture de son fichier), un pas sans action (un glisser des poignées) d'après son
-  id. `history.list`, `history.undoTo` (un seul passage dans le store, quel que soit le nombre de
+  écrit après la lecture de son fichier), un pas sans action (un glisser des poignées, un calque
+  tracé sur la toile) d'après l'opération que dit son id (`stepFacts`), que `history.list` rend
+  aussi. `history.list`, `history.undoTo` (un seul passage dans le store, quel que soit le nombre de
   pas franchis), `history.clear` (l'état modifié reste juste), chacune avec un `path` facultatif.
 
 ## Le moteur
@@ -226,6 +227,221 @@ lecteur (`sequencePlayer.ts`, `animateFrame`) les remet à `modelAnimator.sequen
 (`features/animation/viewportAnimation.ts`, `sequenceViewportModel`), en mode Jeu et dans le jeu
 exporté. Dans le `.otio`, chaque sous-piste est une piste de clips (rôle `skeletalAnimation`), chaque
 bloc un clip qui renvoie à son fichier de mouvement, sa vitesse un `LinearTimeWarp`.
+
+## L'éditeur d'images
+
+Le moteur de toile d'AI Desktop Studio est porté sans son IA dans `src/engines/canvas/` : Pixi.js 8
+sur WebGL (`engines/core/mount.ts`, avec `pixi.js/unsafe-eval` et les modes de fusion avancés), une
+chaîne de classes de `CanvasStateBinding` à `CanvasEngine`. Le document est une pile de calques en
+données pures (`canvasState.ts`, `canvasLayers.ts`) ; les pixels vivent dans une texture par
+calque, et l'annulation d'un trait rejoue des tuiles GPU d'avant et d'après (`tiles.ts`,
+`PixelPatches.ts`), l'historique ne tenant qu'un identifiant de patch (`commands.ts`,
+`paintPixels`). `CanvasPixels.flatten` compose la pile en PNG — le document seul (`asDocument`) :
+la vue d'un masque seul écartée, le texte qu'on tape dessiné — et rend ses octets de la fois
+d'avant tant que rien de ce qui se dessine n'a changé (un nom, un verrou, un repère ne comptent
+pas ; en PNG seulement, quelle que soit la qualité demandée : ⌘S et l'export PNG partagent les
+mêmes octets) ; `oraDocument.ts` et `shared/domain/openRasterFile.ts` écrivent et lisent
+l'OpenRaster dans la page — l'écriture à la main (`zipOf`), chaque en-tête portant son CRC, gardé
+par octets d'une sauvegarde à l'autre (`crcOf`) : un calque qu'on n'a pas repeint n'est pas relu ;
+la lecture par fflate.
+`strokeAlong` est l'ajout de l'éditeur : un trait posé par appel, pour les agents.
+
+Côté éditeur (`features/image/`), une image est tenue par chemin tant que son onglet est ouvert
+(`stores/canvases.ts` : pile, historique, octets lus jusqu'à ce que le moteur les tienne, et une
+génération par lecture du fichier ; `stores/canvasViews.ts` : vue, outil, pinceau). Le moteur
+vit à part de l'onglet (`imageEngines.ts`), un par génération : l'onglet (`ImageEditor`,
+`hooks/useImageEngine.ts`) l'affiche dans son élément, et quand le fichier bouge, l'entrée garde
+sa génération et le même moteur passe dans l'onglet reposé (`CanvasEngine.rehost`). Un seul
+registre, `canvasHosts.ts`, tient sa vie par génération, de sa construction à son arrêt quand sa
+génération n'est plus tenue ; il le trouve et attend qu'il tienne tous les pixels avant une
+sauvegarde ou un trait. Les ports (`pixelPort`, `guidePort`,
+`layerPort`) changent ses gestes en commandes. Un geste (un glisser, un texte qu'on tape) est un
+geste d'édition (`newEditGesture`, `core/gesture.ts`) ; `runCanvasCommand` (`stores/canvases.ts`)
+ne fusionne une commande que dans l'entrée que le même geste vient de pousser, tant qu'elle est
+la dernière : un ⌘-glisser du bloc ou un ⌘Z au milieu de la frappe ne coupe pas la frappe en une
+étape par touche. Un réglage partiel (`setLayerText`,
+`setLayerShape`) porte dans son id les champs qu'il règle, pour ne jamais fusionner avec un autre
+champ. Enregistrer un JPG ou un WebP écrit un PNG à côté, et l'image le suit comme un renommage
+(`followDocument`, le pas même d'un déplacement de fichiers) : historique, outil, couleurs, vue et
+onglet compris ; `image.save` répond le chemin où elle vit — la source quand un onglet tient déjà
+le PNG —, que lit la fermeture de l'onglet (`saveDocument`), et l'enregistrement suit l'image
+(`followPicture`) après chaque attente, comme toute action : un renommage pendant qu'il attend
+l'emmène. `imageFiles.ts` lit (la taille d'un PNG, d'un JPEG ou d'un WebP dans son
+en-tête, `pictureSize.ts`, sans rien décoder ; le `.ora` à côté d'un PNG quand son
+`mergedimage.png`, lu seul, est le PNG même), enregistre (et retire le `.ora` devenu périmé ; le
+PNG n'est pas réécrit quand ses octets sont ceux qu'il a écrits là et que le fichier n'a pas bougé
+depuis, sans quoi tout ce qui le porte le rechargerait) et relit ; le genre `image` de
+`documentKinds.ts` expose l'enregistrement (`image.save`), l'abandon, l'état modifié, le
+déplacement, la relecture et l'historique. Le `.ora` voyage avec son PNG dans le seul
+déplacement de fichiers (`project/fileOps.ts`, `withCompanions`) : renommer, déplacer, la
+corbeille et le retour ; et dans la copie (`copyWithCompanions`). Une seule règle dit si la place
+est libre (`firstTaken`), lue sur le disque tel que le lot le laisse : un `.ora` qui attend déjà
+là refuse tout le déplacement ou la copie, plutôt que de laisser les calques derrière ; une copie
+dans un dossier prend un nom libre pour les deux. Un lot part par vagues (`inWaves`) : un fichier
+qui arrive là où un autre du lot part attend qu'il soit parti (`B→C` puis `A→B`), chaque vague
+notée, faite et suivie à part. `image.get` d'une image fermée ne dézippe que la pile du `.ora`
+(`openRasterStackOf`).
+
+Un seul genre de document, `image`, ouvre à la fois les images que l'éditeur peint (PNG, JPEG,
+WebP, GIF, AVIF : `DECODED_PICTURE_EXTENSIONS`) et celles qu'il montre seulement (un film, un
+`.ktx2`, un panorama `.hdr`). Un genre `picture` à part demanderait de partager entre deux genres
+l'onglet, le Navigateur de contenu qui l'ouvre, les identifiants d'onglet déjà enregistrés et
+l'aperçu : c'est remis à plus tard. En attendant, `isDecodedPicture` (`model/project.ts`) décide
+en un seul endroit, lu par les points qui séparent les deux : l'onglet (`DocumentArea.tsx` :
+l'éditeur ou la visionneuse), l'enregistrement et l'état modifié (`documentKinds.ts`), les
+panneaux Calques, Détails et Texte (`panels.ts`, `frontPicture.ts`), les actions `image.*`
+(`actionSupport.ts`, qui refusent une image qu'elles ne peignent pas) et la vignette du
+Navigateur de contenu, qui est l'image même (`thumbnails.ts`).
+
+Les masques (lot 3, `maskActions.ts`) suivent le même chemin : donner, appliquer et supprimer un
+masque sont des commandes à moitié pixels (`commandsSurfaces.ts`) — le remplissage refait au
+rétablissement, les surfaces gardées pour l'annulation, puisque le moteur ne garde pas un masque
+parti — et l'inversion est un trait enregistré (`CanvasMasks.ts`). Le moteur peint le masque quand
+l'outil le vise (`paintsMask`, `setPaintTarget`), en gris (`greyOf`), la gomme en blanc ; la vue
+« afficher seul » est un sprite du masque posé sur l'image, sous les groupes du calque comme le
+masque qu'il porte (`surfaceMatrix`). Les modes de fusion sont ceux que
+Pixi dessine, plus la teinte, que le moteur ajoute (`hueBlend.ts`) ; leur nom OpenRaster est dans
+`canvasBlend.ts`.
+
+Les calques de réglage vont plus loin qu'ADS, qui n'avait que quatre curseurs. Un réglage est un
+filtre posé sur ce qui est dessous (`CanvasLayerTree.syncAdjustment`) : `layerFilters.ts` donne
+le sien à chaque genre (`gradingFor`, selon sa famille dans `KIND_PASS`, la seule table qui les
+range) — les quatre curseurs par `createAdjustFilter`, Niveaux,
+Courbes, Inverser, Seuil et Postériser par une table de 256 tons (`toneTable`,
+`adjustmentParams.ts`) lue dans le shader, Teinte/Saturation et Noir et blanc par leur shader ; les
+uniformes ne sont réécrits que quand les réglages que le genre lit changent. Les réglages, les
+quatre curseurs compris (de -100 à 100, l'exposition en IL), sont une seule donnée du calque
+(`params`, lus par `readParams`, gardés dans le `.ora` ; un curseur enregistré avant dans la pile
+d'ADS, `values`, y est relu) et une seule commande (`setLayerAdjustment`), que règle
+`image.setAdjustment` (`adjustmentActions.ts`) pour tous les genres. `KIND_SETTINGS` dit ce que
+chaque genre lit : le passage ne se redessine que sur eux, l'action refuse les autres champs,
+`image.get` les rend (`settings`) et Détails les montre (`AdjustmentSettings.tsx`) ; l'éditeur de
+courbe est le composant partagé `components/CurveField.tsx`, celui des particules et du feuillage.
+Le gris d'une couleur, celui du Seuil comme celui d'un pinceau sur un masque (`greyOf`), est pesé
+par `LUMA_WEIGHTS` (`color.ts`).
+
+Plusieurs calques se choisissent comme les acteurs de l'Outliner : le même `Tree` et les mêmes
+règles (`helpers/selection.ts`), ⇧ + flèche compris, que `Tree` porte pour toutes les listes. Le
+choix est un état de session (`layers` de la session, `stores/canvasViews.ts`), jamais une étape :
+`picksOf` le lit contre la pile et ne le garde que tant que son dernier calque est l'actif — un
+ajout, une suppression ou un `image.selectLayers` d'un seul calque le ramène à l'actif seul ; le
+même tableau revient tant que le choix ne change pas, si bien qu'une ligne de Calques ne se
+redessine que pour elle-même. Les actions sur la
+pile prennent `layerIds` (ou les calques choisis) et font une seule commande : plusieurs commandes
+d'un calque réunies (`composed`), ou les commandes de plusieurs de `commandsStructure.ts` —
+`groupLayers` d'où qu'ils viennent, `mergeLayers` (le moteur dessine chacun dans le plus bas,
+`mergeLayersKeeping`), `moveBlock` pour un glisser de plusieurs lignes. `pickedInOrderOf` les met
+dans l'ordre du dessin et laisse à un groupe choisi ce qu'il contient. Les refus de `layerRules.ts`
+prennent l'ensemble et nomment le calque en cause (`Refused`) ; le menu Image les lit sur les
+calques choisis. L'outil Déplacer emporte les calques choisis (`layerPort`) et les flèches les
+décalent (`image.nudge`) du même pas dans l'image, chacun pris dans l'espace de ses groupes
+(`movedBy`) : sous un groupe tourné, un pas à droite n'est pas un pas le long de son `x`. Un calque
+verrouillé en position parmi eux, et rien ne bouge (`moveRefusal`, une seule phrase pour les deux).
+
+Pivoter, retourner et rééchantillonner (`transformActions.ts`) passent par les commandes de
+`commandsStructure.ts` : un quart de tour fait tourner les pixels par le moteur (`turnQuarter`,
+port `turn`) et conjugue la place de chaque calque, groupes et calques des groupes compris — un
+texte et une forme, redessinés depuis leur état, gardent leurs pixels et prennent le quart dans
+leur angle, à tous les niveaux ; un demi-tour et une symétrie sont des échelles négatives posées sur le premier niveau (exactes, sans
+rééchantillonnage) ; Taille de l'image redessine chaque surface à la nouvelle taille
+(`resampleSurfaces`, `resampleKeeping`) et ne garde dans l'état que les positions ; les repères
+suivent (`guidesThrough`). Un calque qui change de groupe garde sa place à l'écran : `hungUnder`
+recompose sa transformation avec celles des groupes qu'il quitte et qu'il rejoint
+(`levelMatrix`, `rehung`, `transformOf` dans `layerSpace.ts`). La grille de pixel art, la
+densité, le mode colorimétrique et la profondeur d'ADS sont retirés : une texture de jeu n'en a
+pas besoin.
+
+Les vignettes de Calques viennent du moteur (`CanvasPictures.ts`) : chaque surface porte une
+version, montée à chaque écriture de pixels (`wrote`) ; après un trait fini, un retour de pixels ou
+une commande, il attend 200 ms de calme puis réduit à 48 px les seules surfaces écrites depuis
+(`onThumbnails`) — les autres vignettes gardent le même objet. ⌘S lit la même version : une
+surface que rien n'a touchée garde ses octets déjà encodés (`pixelSnapshots`), lâchés dès qu'elle
+est écrite — un PNG seulement : un calque lu d'un JPEG est encodé, jamais rangé tel quel en
+`data/….png`. Un texte et une forme, redessinés depuis leur état, n'y sont pas ; leurs masques si.
+`stores/canvasViews.ts` garde les vignettes avec le reste de la session de l'image (`sessions` :
+vue, outil, sélection, couleurs, vignettes).
+
+L'export (`exportActions.ts`, `exportPicture.ts`) écrit à côté de l'image sous un nom libre : PNG,
+JPEG et WebP sont encodés par le navigateur depuis la toile que le moteur extrait (`flatten`,
+`encodedOf`), jamais en passant par un PNG, et le `.psd` est écrit sans bibliothèque (`shared/domain/psdDocument.ts` :
+en-tête, calques en PackBits, nom unicode `luni`, clé de fusion de chacun des 24 modes, l'image
+composée en dernier). Ses calques viennent du moteur (`layerPictures`, un générateur) : chacun placé
+sous ses groupes (`placementOf`, le même placement que le pinceau, le champ de texte et le cadre
+de l'outil Déplacement, dont une poignée tirée est ramenée sous les groupes du calque), coupé
+par son masque (`maskedPixels`), lu sur la seule zone qu'il couvre dans le cadre, puis emballé
+avant que le suivant soit lu ; l'image composée n'est lue qu'après eux, et les morceaux ne sont
+joints qu'une fois, à la fin. Les groupes
+sont dépliés, un calque de réglage n'est que dans la composition.
+
+Les outils et les opérations (lot 2) suivent le même chemin. Chaque capacité est une action
+`image.*` (`features/image/actions.ts`, `layerActions.ts`, `selectionActions.ts`,
+`drawActions.ts`, l'aide commune dans `actionSupport.ts`) ; une modification est une commande, donc
+une étape d'annulation. Une action prend le geste d'un champ (`editStep`) avant sa première
+attente : un curseur tiré dans un panneau fait une seule étape. Les opérations dont les pixels
+changent avec la pile — fusionner, aplatir, dupliquer, recadrer, redimensionner — sont l'ajout de
+l'éditeur (`commandsSurfaces.ts`, `CanvasStructure.ts`, `structurePort.ts`) : la commande copie
+d'abord les surfaces qu'elle va changer et les rend à l'annulation, et refait sa moitié pixels au
+rétablissement ; chaque entrée a son propre id (son genre et un jeton), au nom duquel sont
+gardées ses copies. Elles partent, avec les tuiles d'un trait, quand l'entrée quitte l'historique
+sans être annulée — Abandonner l'historique, la limite de 100 pas (`releaseSteps`,
+`canvasHosts.ts`) ; un calque retiré retrouve ses pixels par les surfaces que le moteur garde déjà.
+Le cadre de recadrage part avec le moteur où il est tracé : une image relue n'en a plus.
+ADS faisait la moitié pixels hors de l'historique : ⌘Z rendait le cadre d'un recadrage, pas ses
+pixels. Un recadrage et une taille de zone de travail recoupent chaque surface là où se trouve sa
+partie visible (`reframe.ts`) : un calque déplacé, ou dans un groupe déplacé, tourné ou mis à
+l'échelle, garde exactement ce que le cadre montrait — par un décalage en pixels entiers quand il
+suffit, sinon redessiné tel qu'il est vu ; un groupe garde sa place, sauf s'il porte un masque non
+lié. Les sélections se combinent sur une grille (`selectionOps.ts` : ajouter, soustraire,
+intersecter, inverser, déplacer), posée sur la seule zone que la combinaison peut changer — un
+pixel par case jusqu'à 2048² cases, si bien qu'un petit cadre sur une image 8K reste au pixel près ;
+elles restent un état de session, hors historique.
+
+La colonne d'outils (`imageTools.ts`) et la barre d'options (`ImageToolOptions.tsx`) sont le
+`Toolbar` partagé ; un outil armé est un identifiant (`selectEllipse`, `shapeStar`…) que
+`engineToolOf` traduit pour le moteur. Le menu Image et les lignes de la fenêtre
+(`imageMenus.ts`) portent chaque outil et chaque opération avec sa commande (`canvas.*`,
+`commandRegistry.ts`) : l'onglet d'image tient la portée `canvas` (`holdFrontScope`) dès qu'il
+est devant — pendant que l'image s'ouvre et qu'un texte se tape aussi : ⌘= zoome l'image, pas la
+page —, que le seul écouteur de la page (`useGlobalShortcuts`) parcourt avant celles du niveau, et
+ses touches passent par ces lignes (`commandAnswer`) : elles ne font rien là où la ligne est grisée.
+Chaque opération sur la pile est écrite une fois avec son action et la règle par laquelle l'action
+refuse (`PICTURE_OPERATIONS`, `layerRules.ts`) ; le menu Image, les verbes d'Édition d'une image
+(`imageKeys.ts` : Dupliquer, Grouper, Dégrouper, Supprimer…) et le panneau Calques, ses boutons
+comme ses menus, se grisent tous par `refusalAt` (`imageMenus.ts`) : d'abord l'image ouverte et
+aucun texte en saisie — le texte en saisie ne compte que tant que son calque en est un de la pile
+(`typingOf`) —, puis la règle. Annuler et Rétablir se grisent sur l'historique devant, lu
+une fois (`frontHistory`, `historySources.ts`) : celui du document qui en garde un, celui de la
+scène sur son onglet. Un genre porte aussi les titres de ses pas qu'aucune action ne nomme
+(`DocumentHistory.titles` : un trait de pinceau, un calque tracé sur la toile). Toute touche,
+quel que soit l'écouteur (la page, un document, une fenêtre, un panneau), suit un seul chemin,
+`hearKey` (`shell/shortcuts.ts`) : les portées dans l'ordre, ce que garde le contrôle qui a le
+focus, la répétition, puis la commande. Une touche simple agit depuis n'importe où sauf du
+contrôle qui l'utilise : `takesKey` (`helpers/typing.ts`) donne toutes les touches à un champ de
+texte ou une liste, Entrée et Espace à un bouton, une case, un carré de couleur, les flèches à un
+curseur, un groupe radio, un arbre, un menu, Échap à un menu ouvert ; B depuis une ligne de
+Calques arme le pinceau, mais les flèches de Calques ne déplacent jamais le calque. Une ligne
+grisée laisse sa touche simple à la page (Entrée appuie le bouton qui a le focus) et ne garde que
+son accord ⌘ (⌘R ne recharge pas la page). Un champ ne laisse passer que les accords dont il n'a
+que faire (`reachesFromField`) : ceux de l'éditeur (⌘S) et ceux que leur commande déclare
+(`fromField` : le zoom, les règles, les repères, le magnétisme et la grille d'une image) ; ⌘Z y
+reste l'annulation du champ, et ⌘E n'y fusionne aucun calque. Une commande qui se répète tant
+que sa touche est tenue le déclare (`repeats` : les décalages, les pas du pinceau, une image du
+Sequencer) ; les autres partent une fois, ⌘D tenu dans le Navigateur de contenu compris. Chaque bascule des menus
+porte sa coche, le store qu'elle lit, l'action et le champ qui la basculent (`MenuToggle`) ; une
+ligne qui se grise déclare de même les stores que lit son refus (`follows`), et les surfaces de
+l'onglet devant ceux de leurs verbes. Un menu ouvert suit ces stores (`entryFollows`) : une coche
+bouge quand un agent la change, qu'elle soit de l'éditeur, du dock (Agrandir la vue) ou de la vue
+d'une image (règles, repères, magnétisme, grille), le menu Image se réveille quand l'image a fini
+de se lire, et Annuler après la modification d'un agent. Les panneaux
+Calques, Détails (l'image puis le calque actif) et Texte sont déclarés pour une image
+(`pictureDocument`, `panels.ts`) ; le panneau Texte vient devant quand l'outil Texte ou un calque
+de texte est armé. Un texte se tape dans un champ posé sur la toile (`ImageText.tsx`).
+Les couleurs de premier plan et d'arrière-plan sont un état de l'outil (`stores/canvasViews.ts`),
+réglées au pied de la colonne (`ImageColors.tsx`). L'écran ne montre que le rectangle de l'image :
+le monde est sous un conteneur masqué par ce rectangle (`screenClip`, `frameMask`), que
+l'aplatissement ne traverse pas. Un texte ou une forme se dessine depuis son état : leur copie
+dans un `.ora` n'est pas reversée à l'ouverture (`imageEngines.ts`), et un recadrage déplace leur
+place avec le cadre (`reframed`).
 
 ## Les sons
 
@@ -393,9 +609,11 @@ traduction.
 garde, pour chaque ligne, l'empreinte courte (6 caractères du SHA-256) de l'anglais et du français
 dont ses traductions ont été faites. À chaque assemblage, une ligne prend, dans l'ordre :
 
-1. la traduction d'AI Desktop Studio, quand ADS a la même clé avec le même anglais et le même
-   français (ISO : rien ne passe devant) ;
-2. sa traduction actuelle, quand l'empreinte enregistrée est celle d'aujourd'hui ;
+1. sa traduction actuelle, quand l'empreinte enregistrée est celle d'aujourd'hui : une ligne
+   corrigée à la main garde sa correction ;
+2. la traduction d'AI Desktop Studio, quand ADS a la même clé avec le même anglais et le même
+   français — un point de départ pour une ligne nouvelle, plus une règle (l'éditeur suit sa
+   propre voie) ;
 3. la traduction d'ADS du même couple anglais + français, sous une autre clé ;
 4. la sortie vérifiée d'un traducteur, quand une passe est appliquée ;
 5. sinon l'anglais, noté « en attente » (`pending`) : `allLanguages.test.ts` le signale.

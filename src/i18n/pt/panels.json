@@ -19,7 +19,9 @@
     "palette": "Paleta",
     "stats": "Estatísticas",
     "generator": "Geração",
-    "library": "Biblioteca"
+    "library": "Biblioteca",
+    "layers": "Camadas",
+    "text": "Texto"
   },
   "place": {
     "category": "Categoria",
@@ -210,9 +212,9 @@
   },
   "undoHistory": {
     "noLevel": "Nenhuma cena nem documento aberto: o histórico de desfazer do que está em primeiro plano aparecerá aqui.",
-    "empty": "Nada a desfazer por enquanto: cada alteração da cena aparecerá aqui, e um clique em uma delas volta a ela.",
+    "empty": "Nada a desfazer por enquanto: cada alteração do documento em primeiro plano aparecerá aqui, e um clique em uma delas leva de volta a ela.",
     "start": "Abertura da cena",
-    "startHint": "Voltar à cena como foi aberta: todas as etapas abaixo são desfeitas, e podem ser refeitas",
+    "startHint": "Voltar ao documento como foi aberto: todas as etapas abaixo são desfeitas, e podem ser refeitas",
     "trimmed": "Etapa mais antiga mantida",
     "trimmedHint": "Voltar até onde o histórico chega: as etapas mais antigas foram esquecidas, além do limite",
     "undoToHint": "Voltar logo após esta etapa: as que vêm depois são desfeitas e continuam refazíveis até a próxima alteração",
@@ -221,7 +223,7 @@
     "andMore_many": "{{names}} e {{count, number}} outros",
     "andMore_other": "{{names}} e {{count, number}} outros",
     "clear": "Apagar o histórico",
-    "clearHint": "Esquece todas as etapas de desfazer da cena: ela continua como está, alterações não salvas incluídas, mas nada anterior a isso pode ser desfeito",
+    "clearHint": "Esquece todas as etapas de desfazer do documento em primeiro plano: ele continua como está, alterações não salvas incluídas, mas nada anterior a isso pode ser desfeito",
     "clearNone": "O histórico está vazio: não há nada a apagar",
     "kinds": {
       "move": "Mover com as alças",
@@ -229,7 +231,14 @@
       "foliage": "Pintar a vegetação",
       "sequencer": "Modificar uma sequência",
       "files": "Acompanhar um arquivo movido",
-      "edit": "Alteração"
+      "pixels": "Pintar a imagem",
+      "layer": "Alterar uma camada",
+      "guide": "Posicionar uma guia",
+      "edit": "Alteração",
+      "layerAdd": "Adicionar uma camada",
+      "layerMove": "Mover uma camada",
+      "layerText": "Escrever em um texto",
+      "layerBox": "Redimensionar a moldura de um texto"
     },
     "startOf": "Abertura de {{name}}",
     "codeOwn": "O editor de código mantém seu próprio histórico: ⌘Z e ⇧⌘Z no texto. Abaixo, o da cena."

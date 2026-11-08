@@ -216,6 +216,34 @@
       "title": "Ukuran asli",
       "help": "Satu piksel gambar untuk satu piksel layar: satu-satunya skala tempat ketajaman bisa dinilai."
     },
+    "canvasToolMove": {
+      "title": "Alat Pindahkan",
+      "help": "Menyiapkan penunjuk: seretan memindahkan lapisan aktif, dan pegangannya mengubah ukuran atau memutarnya."
+    },
+    "canvasToolHand": {
+      "title": "Alat tangan",
+      "help": "Menyiapkan tangan: seretan menggeser tampilan tanpa menyentuh dokumen. Menahan tombol spasi melakukan hal yang sama tanpa mengganti alat."
+    },
+    "canvasToolBrush": {
+      "title": "Alat kuas",
+      "help": "Mengaktifkan kuas dengan tepi lembut: ia melukis pada lapisan aktif, dengan warna dan ukuran dari bilah opsi."
+    },
+    "canvasToolPencil": {
+      "title": "Alat pensil",
+      "help": "Menyiapkan pensil, dengan tepi yang tegas: gerakan yang sama seperti kuas, tanpa pelembutan tepi."
+    },
+    "canvasToolEraser": {
+      "title": "Alat penghapus",
+      "help": "Mengaktifkan penghapus: ia menghapus hingga transparan di tempat tangan melintas."
+    },
+    "canvasBrushSmaller": {
+      "title": "Perkecil kuas",
+      "help": "Mempersempit diameter kuas, pensil, dan penghapus satu langkah skala."
+    },
+    "canvasBrushLarger": {
+      "title": "Perbesar kuas",
+      "help": "Memperlebar diameter kuas, pensil, dan penghapus satu langkah skala."
+    },
     "appNew": {
       "title": "Baru…",
       "help": "Membuka jendela yang membuat proyek atau dokumen, dari layar apa pun"
@@ -501,6 +529,150 @@
     "skyboxProbes": {
       "title": "Probe cahaya",
       "help": "Menampilkan atau menyembunyikan bola penguji. Sebuah langit dinilai dari apa yang diteranginya, bukan dari gambarnya sendiri."
+    },
+    "canvasToolCrop": {
+      "title": "Alat pangkas",
+      "help": "Menyiapkan bingkai pangkas. Buat bingkai, lalu ⏎ untuk memangkas atau ⎋ untuk membatalkannya."
+    },
+    "canvasToolSelectRectangle": {
+      "title": "Seleksi persegi panjang",
+      "help": "Menyiapkan seleksi persegi. Apa yang terpilih membatasi kuas, penghapus dan ember cat."
+    },
+    "canvasToolSelectEllipse": {
+      "title": "Seleksi elips",
+      "help": "Menyiapkan seleksi elips: seretan menuliskan elips di dalam persegi yang disapu, dan Shift menjadikannya lingkaran."
+    },
+    "canvasToolSelectLasso": {
+      "title": "Laso",
+      "help": "Menyiapkan laso: seleksi mengikuti gerak tangan, secara bebas."
+    },
+    "canvasToolShapeRectangle": {
+      "title": "Bentuk persegi panjang",
+      "help": "Menyiapkan penggambaran persegi pada lapisan aktif; Shift menjadikannya bujur sangkar."
+    },
+    "canvasToolShapeLine": {
+      "title": "Bentuk garis",
+      "help": "Menyiapkan penggambaran garis. Berada dalam grup yang sama dengan persegi, karena itu tombolnya ditambah Shift."
+    },
+    "canvasToolShapeArrow": {
+      "title": "Bentuk panah",
+      "help": "Menyiapkan penggambaran panah, dari titik awal seretan sampai tempat tangan melepasnya."
+    },
+    "canvasToolShapeEllipse": {
+      "title": "Bentuk elips",
+      "help": "Menyiapkan penggambaran elips pada lapisan aktif; Shift menjadikannya lingkaran."
+    },
+    "canvasToolShapePolygon": {
+      "title": "Bentuk poligon",
+      "help": "Mengaktifkan penggambaran poligon beraturan, yang jumlah sisinya diatur di bilah opsi sebelum menggambar."
+    },
+    "canvasToolShapeStar": {
+      "title": "Bentuk bintang",
+      "help": "Mengaktifkan penggambaran bintang, yang jumlah sudutnya diatur di bilah opsi sebelum menggambar."
+    },
+    "canvasToolText": {
+      "title": "Alat teks",
+      "help": "Mengaktifkan teks: sebuah klik meletakkan baris yang memanjang mengikuti katanya, sebuah seretan membuat kotak tempat katanya berganti baris. Ketik langsung di atas gambar."
+    },
+    "canvasToolFill": {
+      "title": "Alat ember cat",
+      "help": "Menyiapkan ember cat: sebuah klik mengisi lapisan, atau seleksi bila ada."
+    },
+    "canvasToolPicker": {
+      "title": "Alat pipet",
+      "help": "Menyiapkan pipet: sebuah klik mengambil warna di bawah penunjuk dan memberikannya kepada kuas."
+    },
+    "canvasCropApply": {
+      "title": "Terapkan pangkasan",
+      "help": "Memangkas dokumen sesuai bingkai yang dipasang. ⌘Z mengembalikan bingkai dan piksel yang terpotong."
+    },
+    "canvasCropCancel": {
+      "title": "Batalkan pangkasan",
+      "help": "Menghilangkan bingkai pangkas tanpa memangkas apa pun."
+    },
+    "canvasRulers": {
+      "title": "Penggaris",
+      "help": "Menampilkan atau menyembunyikan dua penggaris berskala, di atas dan di kiri. Dari penggaris inilah garis bantu ditarik."
+    },
+    "canvasGuides": {
+      "title": "Garis bantu",
+      "help": "Menampilkan atau menyembunyikan garis bantu yang diletakkan pada gambar. Menyembunyikannya tidak menghapusnya."
+    },
+    "canvasGrid": {
+      "title": "Kisi piksel",
+      "help": "Menampilkan atau menyembunyikan kisi piksel, yang hanya muncul saat gambar diperbesar cukup untuk membedakan satu piksel dari piksel berikutnya."
+    },
+    "canvasSnap": {
+      "title": "Magnet",
+      "help": "Membuat apa yang diseret menempel pada garis bantu, pada tepi gambar dan pada titik tengahnya, dalam jarak beberapa piksel."
+    },
+    "canvasClearGuides": {
+      "title": "Hapus garis bantu",
+      "help": "Menghapus semua garis bantu dari gambar. Bisa diurungkan, seperti perubahan lainnya."
+    },
+    "canvasMergeDown": {
+      "title": "Gabungkan lapisan",
+      "help": "Satu lapisan dipilih: digabungkan ke lapisan tepat di bawahnya, yang mempertahankan namanya. Beberapa: digabungkan menjadi satu, di tempat dan dengan nama lapisan paling atas."
+    },
+    "canvasFlatten": {
+      "title": "Ratakan gambar",
+      "help": "Menyusutkan seluruh tumpukan menjadi satu lapisan: lapisan yang disembunyikan dibuang, bukan digabungkan."
+    },
+    "canvasNewLayer": {
+      "title": "Lapisan baru",
+      "help": "Menambahkan lapisan transparan tepat di atas lapisan aktif, dan mengaktifkannya."
+    },
+    "canvasInvertSelection": {
+      "title": "Balikkan pilihan",
+      "help": "Memilih yang tadinya tidak dipilih, dan membatalkan pilihan untuk sisanya."
+    },
+    "canvasFill": {
+      "title": "Isi",
+      "help": "Mengisi lapisan aktif dengan warna kuas, atau hanya pilihan jika ada."
+    },
+    "canvasClear": {
+      "title": "Hapus",
+      "help": "Membuat lapisan aktif transparan, atau hanya pilihan jika ada."
+    },
+    "canvasNudgeLeft": {
+      "title": "Geser ke kiri",
+      "help": "Menggeser lapisan aktif satu piksel ke kiri, atau pilihan saat alat pilih aktif."
+    },
+    "canvasNudgeRight": {
+      "title": "Geser ke kanan",
+      "help": "Menggeser lapisan aktif satu piksel ke kanan, atau pilihan saat alat pilih aktif."
+    },
+    "canvasNudgeUp": {
+      "title": "Geser ke atas",
+      "help": "Menggeser lapisan aktif satu piksel ke atas, atau pilihan saat alat pilih aktif."
+    },
+    "canvasNudgeDown": {
+      "title": "Geser ke bawah",
+      "help": "Menggeser lapisan aktif satu piksel ke bawah, atau pilihan saat alat pilih aktif."
+    },
+    "canvasNudgeLeftFar": {
+      "title": "Geser 10 ke kiri",
+      "help": "Menggeser lapisan aktif sepuluh piksel ke kiri, atau pilihan saat alat pilih aktif."
+    },
+    "canvasNudgeRightFar": {
+      "title": "Geser 10 ke kanan",
+      "help": "Menggeser lapisan aktif sepuluh piksel ke kanan, atau pilihan saat alat pilih aktif."
+    },
+    "canvasNudgeUpFar": {
+      "title": "Geser 10 ke atas",
+      "help": "Menggeser lapisan aktif sepuluh piksel ke atas, atau pilihan saat alat pilih aktif."
+    },
+    "canvasNudgeDownFar": {
+      "title": "Geser 10 ke bawah",
+      "help": "Menggeser lapisan aktif sepuluh piksel ke bawah, atau pilihan saat alat pilih aktif."
+    },
+    "canvasSwapColors": {
+      "title": "Tukar warna",
+      "help": "Memindahkan warna latar belakang ke depan, dan warna latar depan ke belakang."
+    },
+    "canvasResetColors": {
+      "title": "Warna bawaan",
+      "help": "Menempatkan hitam di depan dan putih di belakang."
     }
   },
   "keys": {

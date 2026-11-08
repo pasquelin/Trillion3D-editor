@@ -42,7 +42,11 @@ export function colourOf(packed: number): string {
   return `#${clamp(Math.trunc(packed), 0, 0xffffff).toString(16).padStart(6, '0')}`
 }
 
-const CHANNEL_WEIGHTS = [0.2126, 0.7152, 0.0722]
+/**
+ * Rec. 709's weights of red, green and blue in one grey: WCAG's luminance, and every grey the
+ * image editor makes of a colour — its grading passes (`adjustFilter.ts`) and a brush on a mask.
+ */
+export const LUMA_WEIGHTS: readonly [number, number, number] = [0.2126, 0.7152, 0.0722]
 
 /** A tuple rather than an array: `#rrggbb` has exactly three, and a caller that reads them by
  *  index otherwise carries a fallback branch nothing can ever reach. */
@@ -83,7 +87,7 @@ export function relativeLuminance(colour: string): number {
   return channels(colour)
     .map(value => value / 255)
     .map(value => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
-    .reduce((sum, value, index) => sum + (CHANNEL_WEIGHTS[index] ?? 0) * value, 0)
+    .reduce((sum, value, index) => sum + (LUMA_WEIGHTS[index] ?? 0) * value, 0)
 }
 
 /** The WCAG contrast ratio of two colours, from 1 (identical) to 21 (black on white). */

@@ -19,7 +19,7 @@ const Path = z
   )
 
 /** The steps as an agent reads them: in English, by action name, the scene's actors by name. */
-function stepsRead({ kind, path, history }: HistorySource) {
+function stepsRead({ kind, path, history, titles }: HistorySource) {
   const level = useLevelStore.getState().level
   return {
     kind,
@@ -28,9 +28,9 @@ function stepsRead({ kind, path, history }: HistorySource) {
     limit: HISTORY_LIMIT,
     // Older steps fell off: undoing everything listed is not the file as it was opened.
     trimmed: history.dropped !== null,
-    steps: historySteps(history).map(step => ({
+    steps: historySteps(history, titles).map(step => ({
       step: step.applied,
-      action: step.action ?? step.kind,
+      action: step.action ?? step.operation,
       actors: step.actors.map(id => (level && actorById(level, id)?.name) ?? id),
       applied: step.done,
       at: step.at === null ? null : new Date(step.at).toISOString(),
@@ -44,7 +44,7 @@ export const HISTORY_ACTIONS: ActionDef[] = [
     name: 'history.list',
     title: 'actions.history.list',
     description:
-      "Lists the undo steps of the scene or of an open document, oldest first, as the Undo History panel lists them: for each, `step` (how many steps are applied once it is), the `action` that made it (or the edit's kind for one no action ran, e.g. a viewport drag `move`; `replace` for a document edit made outside any action), the scene's actors it named, whether it is applied (false: undone, redo brings it back) and when. `applied` is how many are applied now; `trimmed` says older steps fell off the limit. Changes nothing.",
+      "Lists the undo steps of the scene or of an open document, oldest first, as the Undo History panel lists them: for each, `step` (how many steps are applied once it is), the `action` that made it (or, for one no action ran, the edit its command names, as the panel titles it: a viewport drag `move`, a picture's stroke `pixels`, a caption typed `layer:text`, a layer drawn on the canvas `layer:add`; `replace` for a document edit made outside any action), the scene's actors it named, whether it is applied (false: undone, redo brings it back) and when. `applied` is how many are applied now; `trimmed` says older steps fell off the limit. Changes nothing.",
     input: z.object({ path: Path }),
     risk: 'read',
     unavailable: noProject,

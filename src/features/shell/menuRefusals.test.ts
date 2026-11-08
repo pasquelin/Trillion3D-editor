@@ -13,10 +13,10 @@ import { documentId, useFrontDocument } from './documents'
 import { runCommand } from './commandRunner'
 import { entryUnavailable } from './menuRunner'
 import { REFUSALS_IN_WORDS } from './menuRefusals'
-import { menuRows, MENUS, type MenuRowEntry } from './menus'
+import { entryLabelKey, menuRows, MENUS, type MenuRowEntry } from './menus'
 
 const rowLabelled = (label: string): MenuRowEntry => {
-  const row = MENUS.flatMap(menuRows).find(one => one.label === label)
+  const row = MENUS.flatMap(menuRows).find(one => entryLabelKey(one) === label)
   if (!row) throw new Error(`No row ${label}`)
   return row
 }

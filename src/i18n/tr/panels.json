@@ -19,7 +19,9 @@
     "palette": "Palet",
     "stats": "İstatistikler",
     "generator": "Üretim",
-    "library": "Kitaplık"
+    "library": "Kitaplık",
+    "layers": "Katmanlar",
+    "text": "Metin"
   },
   "place": {
     "category": "Kategori",
@@ -210,9 +212,9 @@
   },
   "undoHistory": {
     "noLevel": "Açık sahne ya da belge yok: önde olanın geri alma geçmişi burada görünecek.",
-    "empty": "Henüz geri alınacak bir şey yok: sahnedeki her değişiklik burada listelenecek ve bunlardan birine tıklamak sizi o noktaya geri getirir.",
+    "empty": "Henüz geri alınacak bir şey yok: önplandaki belgedeki her değişiklik burada listelenir ve birine tıklamak sizi o noktaya geri götürür.",
     "start": "Sahnenin açılışı",
-    "startHint": "Sahneyi açıldığı haline döndürür: aşağıdaki adımların hepsi geri alınır ve yeniden uygulanabilir.",
+    "startHint": "Belgeyi açıldığı haliyle geri getirir: aşağıdaki adımların hepsi geri alınır ve yeniden uygulanabilir",
     "trimmed": "En eski tutulan adım",
     "trimmedHint": "Geçmişin ulaşabildiği en uzak noktaya döner: daha eski adımlar, sınırın ötesinde unutuldu.",
     "undoToHint": "Bu adımdan hemen sonrasına döner: ondan sonraki adımlar geri alınır ve bir sonraki değişikliğe kadar yeniden uygulanabilir.",
@@ -221,7 +223,7 @@
     "andMore_many": "{{names}} ve {{count, number}} diğer",
     "andMore_other": "{{names}} ve {{count, number}} diğer",
     "clear": "Geçmişi temizle",
-    "clearHint": "Sahnenin tüm geri alma adımlarını unutur: sahne olduğu gibi kalır, kaydedilmemiş değişiklikler dahil; ama bundan öncesine ait hiçbir şey geri alınamaz.",
+    "clearHint": "Önplandaki belgenin bütün geri alma adımlarını unutur: belge olduğu gibi kalır, kaydedilmemiş değişiklikler dahil, ama bu andan önceki hiçbir şey geri alınamaz",
     "clearNone": "Geçmiş boş: temizlenecek bir şey yok.",
     "kinds": {
       "move": "İşleyicilerle taşıma",
@@ -229,7 +231,14 @@
       "foliage": "Bitki örtüsünü boyama",
       "sequencer": "Sekansı değiştirme",
       "files": "Taşınan dosyayı izleme",
-      "edit": "Değişiklik"
+      "pixels": "Görüntüyü boya",
+      "layer": "Bir katmanı değiştirme",
+      "guide": "Bir kılavuz yerleştir",
+      "edit": "Değişiklik",
+      "layerAdd": "Katman ekle",
+      "layerMove": "Bir katmanı taşıma",
+      "layerText": "Bir metne yazma",
+      "layerBox": "Bir metnin çerçevesini yeniden boyutlandırma"
     },
     "startOf": "{{name}} açılışı",
     "codeOwn": "Kod düzenleyicinin kendi geçmişi var: metinde ⌘Z ve ⇧⌘Z. Aşağıda sahnenin geçmişi."

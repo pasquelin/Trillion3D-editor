@@ -35,7 +35,6 @@ export const DOCUMENT_INDEXES = {
   dataTable: 'tables.json',
   data: 'data.json',
 }
-export const FONTS_DIR = 'fonts'
 /** Every runtime folder lists its files here (`scripts/build-engine.ts`, `build-player.ts`). */
 export const FILE_LIST = 'files.json'
 

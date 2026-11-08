@@ -19,6 +19,8 @@ import {
   mdiHistory,
   mdiFileTreeOutline,
   mdiFolderMultipleOutline,
+  mdiFormatText,
+  mdiLayersOutline,
   mdiPaletteOutline,
   mdiShapePlusOutline,
   mdiSpeedometer,
@@ -29,6 +31,8 @@ import {
   mdiTuneVariant,
 } from '@mdi/js'
 import { act } from '@/core/actions/registry'
+import { PICTURE_KINDS } from '@/features/image/pictureKinds'
+import { isDecodedPicture } from '@/model/project'
 import { materialDocuments } from '@/features/material/materialDocuments'
 import { settledWithin } from '@/helpers/settledWithin'
 import { useEditorStore, type EditorMode } from '@/stores/editor'
@@ -52,6 +56,8 @@ const PanelIdSchema = z.enum([
   'preview',
   'palette',
   'stats',
+  'layers',
+  'text',
 ])
 export const PANEL_IDS = PanelIdSchema.options
 export type PanelId = z.infer<typeof PanelIdSchema>
@@ -71,6 +77,7 @@ export type PanelId = z.infer<typeof PanelIdSchema>
  * - `skybox`: a sky, whose centre is the sky itself.
  * - `openDocument`: any tab. With none, the centre is the template library (the start screen),
  *   which the band's Library would show a second time.
+ * - `pictureDocument`: a picture the image editor paints on, whose centre is its canvas.
  */
 export type PanelRequirement =
   | 'openDocument'
@@ -82,6 +89,7 @@ export type PanelRequirement =
   | 'particleSystem'
   | 'dataTable'
   | 'skybox'
+  | 'pictureDocument'
 
 /** The chassis' zones but its top strip, which no panel is declared in. */
 type Zone = Exclude<ChassisZone, 'top'>
@@ -128,6 +136,8 @@ const PANELS: Record<PanelId, { icon: string; modes?: readonly EditorMode[] }> =
   log: { icon: mdiTextBoxOutline },
   problems: { icon: mdiAlertCircleOutline },
   history: { icon: mdiHistory },
+  layers: { icon: mdiLayersOutline },
+  text: { icon: mdiFormatText },
 }
 
 /**
@@ -233,6 +243,27 @@ const PANEL_PLACEMENTS: readonly PanelPlacement[] = [
     slot: 'secondary',
     requires: 'detailedDocument',
   },
+  // A picture's stack where the level lists its actors, the picture and the armed layer read and
+  // set under it, as the level's Details are under its Outliner.
+  {
+    id: 'layers',
+    zone: 'right',
+    slot: 'primary',
+    requires: 'pictureDocument',
+  },
+  {
+    id: 'details',
+    zone: 'right',
+    slot: 'secondary',
+    requires: 'pictureDocument',
+  },
+  // How a caption is set, beside Details: brought up when the text tool or a caption is armed.
+  {
+    id: 'text',
+    zone: 'right',
+    slot: 'secondary',
+    requires: 'pictureDocument',
+  },
   // Render Quality, the engine's scalability settings, by Details: closed until asked for.
   {
     id: 'quality',
@@ -303,6 +334,8 @@ export type PanelState = {
   documentKind: DocumentKind | null
   /** What the material file in front is, once read; null for any other tab, or one being read. */
   materialType: 'material' | 'instance' | 'function' | null
+  /** Whether the tab in front is a picture the image editor paints on (not a film, not a KTX2). */
+  picture?: boolean
 }
 
 type MaterialType = PanelState['materialType']
@@ -314,7 +347,8 @@ function panelStateFrom(
 ): PanelState {
   const front = documentIdParts(frontId)
   const path = front?.kind === 'material' ? front.path : null
-  return { documentKind: front?.kind ?? null, materialType: path ? typeOf(path) : null }
+  const picture = front?.kind === 'image' && front.path !== null && isDecodedPicture(front.path)
+  return { documentKind: front?.kind ?? null, materialType: path ? typeOf(path) : null, picture }
 }
 
 /** What the material file `path` is, once read. */
@@ -365,6 +399,7 @@ export function meets(requires: PanelRequirement | undefined, state: PanelState)
   if (requires === 'particleSystem') return kind === 'particleSystem'
   if (requires === 'dataTable') return kind === 'dataTable'
   if (requires === 'skybox') return kind === 'skybox'
+  if (requires === 'pictureDocument') return state.picture === true
   return true
 }
 
@@ -416,6 +451,7 @@ const REFUSAL_WORDS: Record<PanelRequirement, string> = {
   particleSystem: 'a particle system',
   dataTable: 'a data table',
   skybox: 'a sky',
+  pictureDocument: `a picture (${PICTURE_KINDS})`,
 }
 
 /**
@@ -596,6 +632,12 @@ const START_VIEW = 'startScreen'
 
 const START_OPEN: OpenByZone<PanelId> = { bottomLeft: { primary: 'content' } }
 
+/** A picture's own: its stack on the right over Details, the files below. */
+const IMAGE_OPEN: OpenByZone<PanelId> = {
+  right: { primary: 'layers', secondary: 'details' },
+  bottomLeft: { primary: 'content' },
+}
+
 /** Where the maximised viewport stands: a view whose zones hold nothing (`maximize.ts`). */
 export const MAXIMIZED_VIEW = 'maximized'
 
@@ -608,6 +650,7 @@ const OPEN_BY_VIEW: Readonly<Record<string, OpenByZone<PanelId>>> = {
   [DATA_TABLE_VIEW]: DATA_TABLE_OPEN,
   [SKYBOX_VIEW]: SKYBOX_OPEN,
   ...Object.fromEntries(FILE_VIEWS.map(view => [view, FILE_OPEN])),
+  image: IMAGE_OPEN,
   [MAXIMIZED_VIEW]: {},
 }
 
@@ -636,9 +679,11 @@ const OPENS_BY_VIEW: Readonly<Record<string, SizesByZone>> = {
   [PARTICLE_VIEW]: DETAILS_RIGHT,
   [DATA_TABLE_VIEW]: DETAILS_RIGHT,
   [SKYBOX_VIEW]: DETAILS_RIGHT,
-  // The two file views with a right column: a GUI's, the Outliner's; a character's, Details alone.
+  // The file views with a right column: a GUI's, the Outliner's; a character's, Details alone; a
+  // picture's, its Layers over Details, whose rows want the same room.
   gui: OUTLINED_WIDTHS,
   character: DETAILS_RIGHT,
+  image: DETAILS_RIGHT,
 }
 
 export const openOfView = (view: string): OpenByZone<PanelId> => OPEN_BY_VIEW[view] ?? DEFAULT_OPEN

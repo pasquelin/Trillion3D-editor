@@ -264,3 +264,36 @@ describe('a change of case', () => {
     expect(answer.ok).toBe(false)
   })
 })
+
+describe('a layered picture copied', () => {
+  const layered = async () => {
+    const fs = project()
+    await fs.write('Images/brick.ora', PIXELS.slice().reverse())
+    await fs.write('Library/brick.ora', 'theirs')
+    return fs
+  }
+
+  // Copied beside someone else's `.ora`, the copy reopened flat, or with their layers.
+  it('takes a name free for the picture and its layers file in a folder', async () => {
+    const fs = await layered()
+
+    const answer = await runAction('files.copy', { from: 'Images/brick.png', to: 'Library' }, 'ui')
+
+    expect(answer.ok && answer.data).toMatchObject({ path: 'Library/brick 2.png' })
+    expect(await fs.read('Library/brick 2.ora')).toEqual(PIXELS.slice().reverse())
+    expect(await fs.stat('Library/brick.png')).toBeNull()
+  })
+
+  it('refuses a path whose layers file is taken, copying nothing', async () => {
+    const fs = await layered()
+
+    const answer = await runAction(
+      'files.copy',
+      { from: 'Images/brick.png', to: 'Library/brick.png' },
+      'ui',
+    )
+
+    expect(answer.ok).toBe(false)
+    expect(await fs.stat('Library/brick.png')).toBeNull()
+  })
+})

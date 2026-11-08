@@ -6,9 +6,12 @@ import {
   useFrontDocument,
   type DocumentKind,
 } from '@/features/shell/documents'
+import { followAll, type Followed, type FrontVerb } from '@/features/shell/frontVerbs'
+import { needs } from '@/features/shell/menuRefusals'
+import { meets, panelStateOf } from '@/features/shell/panels'
 import { clearLevelHistory, jumpLevelHistory, useLevelStore } from '@/stores/level'
 import { normalizePath } from '@/vfs/types'
-import { nameTop, type HistoryLike } from './historyLabels'
+import { nameTop, OPERATION_TITLES, type HistoryLike, type StepTitles } from './historyLabels'
 
 /**
  * Every undo history the editor keeps — the scene's, and one per open document of each kind that
@@ -16,13 +19,20 @@ import { nameTop, type HistoryLike } from './historyLabels'
  * in whichever is in front: the steps of the editor in hand.
  */
 
-/** A kind of document with a history per file, and that history's store and moves. */
-type Family = { kind: DocumentKind } & DocumentHistory
+/** A kind of document with a history per file: that history's store, moves and step titles. */
+type Family = { kind: DocumentKind; titles: StepTitles } & DocumentHistory
 
 const FAMILIES: readonly Family[] = DOCUMENT_KINDS.flatMap(kind => {
   const { history } = DOCUMENT_KIND_SPECS[kind]
-  return history ? [{ kind, ...history }] : []
+  return history ? [{ kind, ...history, titles: { ...OPERATION_TITLES, ...history.titles } }] : []
 })
+
+/** Every store a history in front is read from: what follows one follows these. */
+export const HISTORY_STORES: readonly Followed[] = [
+  useLevelStore,
+  useFrontDocument,
+  ...FAMILIES.map(family => family.store),
+]
 
 /** Names the steps of every history from the first edit on, whether or not the panel is open. */
 export function nameAllSteps(): void {
@@ -42,6 +52,8 @@ export type HistorySource = {
   /** The scene's file, or the document's: what the actions name it by. */
   path: string | null
   history: HistoryLike
+  /** What its steps no action ran are called (`stepFacts`). */
+  titles: StepTitles
   jump: (applied: number) => boolean
   clear: () => void
 }
@@ -49,7 +61,14 @@ export type HistorySource = {
 function levelSource(): HistorySource | null {
   const { level, history, path } = useLevelStore.getState()
   if (!level) return null
-  return { kind: 'level', path, history, jump: jumpLevelHistory, clear: clearLevelHistory }
+  return {
+    kind: 'level',
+    path,
+    history,
+    titles: OPERATION_TITLES,
+    jump: jumpLevelHistory,
+    clear: clearLevelHistory,
+  }
 }
 
 function familySource(family: Family, path: string): HistorySource | null {
@@ -59,17 +78,45 @@ function familySource(family: Family, path: string): HistorySource | null {
     kind: family.kind,
     path,
     history,
+    titles: family.titles,
     jump: applied => family.jump(path, applied),
     clear: () => family.clear(path),
   }
 }
 
-/** The document in front with a history of its own; the scene for any other tab. */
-function frontSource(): HistorySource | null {
+/**
+ * Which history is in front: the document's own where its kind keeps one, the scene's on the
+ * level's tab, none on another — the code editor's undo is in its text, and answers for itself.
+ */
+function frontHistory(): { family: Family; path: string } | 'level' | null {
   const front = documentIdParts(useFrontDocument.getState().id)
   const family = FAMILIES.find(one => one.kind === front?.kind)
-  const held = family && front?.path ? familySource(family, front.path) : null
+  if (family && front?.path) return { family, path: front.path }
+  return meets('levelDocument', panelStateOf()) ? 'level' : null
+}
+
+/** The history in front, once its document holds one; the scene's for any other tab. */
+function frontSource(): HistorySource | null {
+  const front = frontHistory()
+  const held = front && front !== 'level' ? familySource(front.family, front.path) : null
   return held ?? levelSource()
+}
+
+/**
+ * Why Annuler or Rétablir has nothing to do on the history in front (`frontHistory`) — a document
+ * still opening has none yet. Null for any other verb, and on a tab that answers for itself.
+ */
+export function frontStepRefusal(verb: FrontVerb): string | null {
+  if (verb !== 'undo' && verb !== 'redo') return null
+  const front = frontHistory()
+  if (!front) return null
+  const history =
+    front === 'level'
+      ? useLevelStore.getState().history
+      : front.family.store.getState().entries[front.path]?.history
+  return verb === 'undo'
+    ? needs((history?.past.length ?? 0) > 0, 'menus.needs.nothingToUndo')
+    : needs((history?.future.length ?? 0) > 0, 'menus.needs.nothingToRedo')
 }
 
 /**
@@ -92,14 +139,7 @@ export function historySource(path?: string): HistorySource {
   throw new Error(`${clean} is not open: only the scene and open documents keep an undo history`)
 }
 
-const subscribeAll = (listener: () => void): (() => void) => {
-  const stops = [
-    useLevelStore.subscribe(listener),
-    useFrontDocument.subscribe(listener),
-    ...FAMILIES.map(family => family.store.subscribe(listener)),
-  ]
-  return () => stops.forEach(stop => stop())
-}
+const subscribeAll = (listener: () => void): (() => void) => followAll(HISTORY_STORES, listener)
 
 /** The history in front, read again whenever it or the front moves. */
 export function useFrontHistory(): HistorySource | null {

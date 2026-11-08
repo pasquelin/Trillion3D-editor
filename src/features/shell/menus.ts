@@ -81,6 +81,7 @@ import {
   mdiVolumeHigh,
 } from '@mdi/js'
 import { KIND_ICON } from '@/features/content/kindStyle'
+import { IMAGE_EXPORT_MENU, IMAGE_MENU, IMAGE_VIEW_ROWS } from '@/features/image/imageMenus'
 import { SHOW_FLAGS, type ShowFlag } from '@/features/viewport/showFlags'
 import { bookmarkMissing } from '@/features/viewport/bookmarkRows'
 import {
@@ -95,24 +96,26 @@ import {
   noGame,
   nothingHidden,
   nothingSelected,
-  nothingToRedo,
-  nothingToUndo,
 } from './menuRefusals'
 import { CREATABLES, kindFacts, type CreatableKind } from '@/features/document/creatable'
 import type { LightType, Shape } from '@/model/level'
 import {
   BOOKMARK_DIGITS,
-  commandDescriptor,
+  commandHelpKey,
+  commandTitleKey,
   type CommandId as KeyCommandId,
 } from '@shared/domain/command'
 import { FACE_SIZES } from '@shared/domain/skybox'
 import { skyExportRefusal } from '@/features/skybox/skyboxDocuments'
+import { useEditorStore } from '@/stores/editor'
 import type { CommandId } from './commands'
-import type { FrontVerb } from './frontVerbs'
+import type { Followed, FrontVerb } from './frontVerbs'
+import { isMaximized } from './maximize'
 import {
   meets,
   PANELS_ONCE,
   panelRefusal,
+  panelsStore,
   panelSpec,
   type PanelId,
   type PanelRequirement,
@@ -123,59 +126,77 @@ import {
  * The menu bar, as data: the same entries feed the menus, the shortcuts and the command list.
  * An entry runs an action (agents reach the very same thing) or a command (a dialog first).
  * `binding` names the keyboard command it is the row of: its key is read from the active keymap
- * (`stores/bindings.ts`), never written here, and its explanation is the command's own.
- * `help` is the explanation of a row no command carries — every row has one or the other, as
- * every row of the studio's menus has a tooltip (`menus.test.ts`).
+ * (`stores/bindings.ts`), never written here, and its name and explanation are the command's own.
+ * `label` and `help` name and explain a row no command carries, or one that says it otherwise —
+ * every row has a tooltip, as every row of the studio's menus has (`menus.test.ts`).
  * `requires` is the tab a row, a submenu or a whole menu acts on, as a panel's placement says it
  * (`panels.ts`): with another tab in front it is not shown, and its key does nothing — ADS's
  * `sceneEditItems`, empty outside a scene.
  */
 type MenuRowFields = {
-  label: string
   icon?: string
   help?: string
   requires?: PanelRequirement
   /** Why this row cannot run now beyond what its action says: a bookmark slot left empty. */
   refuses?: () => string | null
+  /**
+   * The stores its refusal reads beyond the editor's, the project's and the level's, which an open
+   * menu follows (`entryFollows`): a picture's rows wake once its pixels are read.
+   */
+  follows?: readonly Followed[]
 }
 
-/** What a toggle row ticks: the editor's own switches, the Game View and the show flags. */
-export type ToggleSetting =
-  | 'grid'
-  | 'snapping'
-  | 'local'
-  | 'stats'
-  | 'realtimeAudio'
-  | 'realtime'
-  | 'gameView'
-  | 'immersive'
-  | 'following'
-  | 'projection'
-  | 'maximized'
-  | `show:${ShowFlag}`
+/**
+ * The switch a toggle row ticks and flips: what ticks it, the store that holds it — an open menu
+ * ticks again when it changes, whoever changed it (an agent's call) — and the action that flips
+ * it, `{ [field]: !checked() }`, or the matching one of `values` where the field names a state
+ * rather than a switch. A row and its key reach the action log and the action's own refusals, as an
+ * agent's call does.
+ */
+export type MenuToggle = {
+  checked: () => boolean
+  store: Followed
+  action: string
+  field: string
+  values?: readonly [off: string, on: string]
+}
+
+type Editor = ReturnType<typeof useEditorStore.getState>
+
+/** A switch of the editor's own store. */
+const editorSwitch = (
+  on: (state: Editor) => boolean,
+  action: string,
+  field: string,
+  values?: MenuToggle['values'],
+): MenuToggle => ({
+  checked: () => on(useEditorStore.getState()),
+  store: useEditorStore,
+  action,
+  field,
+  values,
+})
+
+/** A row's name: its own `label`, or the title of the keyboard command it is the row of. */
+type Named = { label: string; binding?: KeyCommandId } | { label?: string; binding: KeyCommandId }
 
 export type MenuRowEntry = MenuRowFields &
   (
-    | {
+    | ({
         type: 'action'
         action: string
         input?: unknown
-        binding?: KeyCommandId
         /**
          * What the row does on any tab: that tab's own command (`frontVerbs.ts`), `action` being
          * the level's. Greyed, saying so, on a tab that has none.
          */
         front?: FrontVerb
-      }
-    | { type: 'command'; command: CommandId; binding?: KeyCommandId }
+      } & Named)
+    | ({ type: 'command'; command: CommandId } & Named)
     /** A kind of document, made in the « Nouveau document » window opened on its section. */
-    | { type: 'create'; kind: CreatableKind; binding?: KeyCommandId }
-    | { type: 'panel'; panel: PanelId }
-    | {
-        type: 'toggle'
-        setting: ToggleSetting
-        binding?: KeyCommandId
-      }
+    | ({ type: 'create'; kind: CreatableKind } & Named)
+    | { type: 'panel'; panel: PanelId; label: string }
+    | ({ type: 'toggle' } & MenuToggle & Named)
   )
 
 /**
@@ -212,10 +233,14 @@ export function menuRows(menu: MenuDef): MenuRowEntry[] {
   )
 }
 
+/** The key of a row's name: its own, or its keyboard command's title. */
+export const entryLabelKey = (entry: MenuRowEntry): string =>
+  entry.label ?? ('binding' in entry && entry.binding ? commandTitleKey(entry.binding) : '')
+
 /** The key of what a row does, for its tooltip: its own, or its keyboard command's. */
 export function entryHelpKey(entry: MenuRowEntry): string | undefined {
   if (entry.help) return entry.help
-  return 'binding' in entry && entry.binding ? commandDescriptor(entry.binding)?.helpKey : undefined
+  return 'binding' in entry && entry.binding ? commandHelpKey(entry.binding) : undefined
 }
 
 export type MenuDef = {
@@ -433,6 +458,7 @@ export const MENUS: MenuDef[] = [
           },
         ],
       },
+      IMAGE_EXPORT_MENU,
       sep,
       {
         type: 'command',
@@ -449,7 +475,6 @@ export const MENUS: MenuDef[] = [
     entries: [
       {
         type: 'action',
-        refuses: nothingToUndo,
         front: 'undo',
         help: 'menus.hints.undo',
         label: 'menus.items.undo',
@@ -459,7 +484,6 @@ export const MENUS: MenuDef[] = [
       },
       {
         type: 'action',
-        refuses: nothingToRedo,
         front: 'redo',
         label: 'menus.items.redo',
         action: 'level.redo',
@@ -473,7 +497,6 @@ export const MENUS: MenuDef[] = [
         refuses: needsSelection,
         front: 'cut',
         help: 'menus.hints.cut',
-        label: 'commands.sceneCut.title',
         action: 'level.cut',
         icon: mdiContentCut,
         binding: 'scene.cut',
@@ -483,7 +506,6 @@ export const MENUS: MenuDef[] = [
         refuses: needsSelection,
         front: 'copy',
         help: 'menus.hints.copy',
-        label: 'commands.sceneCopy.title',
         action: 'level.copy',
         icon: mdiClipboardOutline,
         binding: 'scene.copy',
@@ -492,7 +514,6 @@ export const MENUS: MenuDef[] = [
         type: 'action',
         front: 'paste',
         help: 'menus.hints.paste',
-        label: 'commands.scenePaste.title',
         action: 'level.paste',
         icon: mdiContentPaste,
         binding: 'scene.paste',
@@ -506,12 +527,13 @@ export const MENUS: MenuDef[] = [
         icon: mdiContentCopy,
         binding: 'scene.duplicate',
       },
-      // ADS's Edit menu, its title and glyph (`sceneNodeMenu.ts`); also what fires ⌘G.
+      // ADS's Edit menu, its title and glyph (`sceneNodeMenu.ts`); also what fires ⌘G — on the
+      // level's actors, or on the selected layers of a picture.
       {
         type: 'action',
         refuses: needsSelection,
-        requires: SCENE,
-        label: 'commands.sceneGroup.title',
+        front: 'group',
+        help: 'menus.hints.group',
         action: 'level.group',
         icon: mdiFolderPlusOutline,
         binding: 'scene.group',
@@ -519,8 +541,8 @@ export const MENUS: MenuDef[] = [
       {
         type: 'action',
         refuses: needsGroup,
-        requires: SCENE,
-        label: 'commands.sceneUngroup.title',
+        front: 'ungroup',
+        help: 'menus.hints.ungroup',
         action: 'level.ungroup',
         icon: mdiFolderRemoveOutline,
         binding: 'scene.ungroup',
@@ -529,7 +551,6 @@ export const MENUS: MenuDef[] = [
         type: 'action',
         refuses: needsAttachment,
         requires: SCENE,
-        label: 'commands.sceneAttach.title',
         action: 'level.attach',
         icon: mdiLinkVariant,
         binding: 'scene.attach',
@@ -538,7 +559,6 @@ export const MENUS: MenuDef[] = [
         type: 'action',
         refuses: needsSelection,
         requires: SCENE,
-        label: 'commands.sceneSnapToFloor.title',
         action: 'viewport.snapToFloor',
         icon: mdiArrowCollapseDown,
         binding: 'scene.snapToFloor',
@@ -547,7 +567,6 @@ export const MENUS: MenuDef[] = [
         type: 'action',
         refuses: needsSelection,
         requires: SCENE,
-        label: 'commands.sceneSnapToView.title',
         action: 'viewport.snapToView',
         icon: mdiCameraMarkerOutline,
         binding: 'scene.snapToView',
@@ -556,7 +575,6 @@ export const MENUS: MenuDef[] = [
         type: 'action',
         refuses: needsSelection,
         requires: SCENE,
-        label: 'commands.sceneLockMovement.title',
         action: 'level.lockMovement',
         icon: mdiLockOutline,
         binding: 'scene.lockMovement',
@@ -586,7 +604,6 @@ export const MENUS: MenuDef[] = [
         type: 'action',
         refuses: needsChildren,
         requires: SCENE,
-        label: 'commands.sceneSelectChildren.title',
         action: 'level.selectChildren',
         icon: mdiFileTreeOutline,
         binding: 'scene.selectChildren',
@@ -595,7 +612,6 @@ export const MENUS: MenuDef[] = [
         type: 'action',
         refuses: needsChildren,
         requires: SCENE,
-        label: 'commands.sceneSelectDescendants.title',
         action: 'level.selectChildren',
         input: { recursive: true },
         icon: mdiFileTree,
@@ -605,7 +621,6 @@ export const MENUS: MenuDef[] = [
         type: 'action',
         refuses: needsSelection,
         requires: SCENE,
-        label: 'commands.sceneSelectSameKind.title',
         action: 'level.selectSameKind',
         icon: mdiSelectGroup,
         binding: 'scene.selectSameKind',
@@ -623,7 +638,6 @@ export const MENUS: MenuDef[] = [
       {
         type: 'action',
         requires: SCENE,
-        label: 'commands.sceneFindInContentBrowser.title',
         action: 'content.findActorAssets',
         icon: mdiFolderSearchOutline,
         binding: 'scene.findInContentBrowser',
@@ -638,6 +652,8 @@ export const MENUS: MenuDef[] = [
       },
     ],
   },
+  // A picture's tools and operations, while one is in front.
+  IMAGE_MENU,
   {
     id: 'actor',
     label: 'menus.actor',
@@ -737,6 +753,8 @@ export const MENUS: MenuDef[] = [
         return { type: 'panel', label: title, panel: id, icon, help: hint }
       }),
       sep,
+      // A picture's zoom and what its tab shows over it, where the level keeps its view.
+      ...IMAGE_VIEW_ROWS,
       {
         type: 'action',
         requires: SCENE,
@@ -748,8 +766,7 @@ export const MENUS: MenuDef[] = [
       {
         type: 'toggle',
         requires: SCENE,
-        label: 'commands.sceneFrameFollow.title',
-        setting: 'following',
+        ...editorSwitch(state => state.following, 'viewport.follow', 'on'),
         icon: mdiCrosshairsGps,
         binding: 'scene.frameFollow',
       },
@@ -757,7 +774,6 @@ export const MENUS: MenuDef[] = [
         type: 'action',
         refuses: needsPilotTarget,
         requires: SCENE,
-        label: 'commands.scenePilot.title',
         action: 'viewport.pilot',
         icon: mdiAirplane,
         binding: 'scene.pilot',
@@ -765,8 +781,12 @@ export const MENUS: MenuDef[] = [
       {
         type: 'toggle',
         requires: SCENE,
-        label: 'commands.sceneProjection.title',
-        setting: 'projection',
+        ...editorSwitch(
+          state => state.projection === 'orthographic',
+          'viewport.setProjection',
+          'projection',
+          ['perspective', 'orthographic'],
+        ),
         icon: mdiPerspectiveLess,
         binding: 'scene.projection',
       },
@@ -775,7 +795,6 @@ export const MENUS: MenuDef[] = [
         type: 'action',
         refuses: needsIsolationTarget,
         requires: SCENE,
-        label: 'commands.sceneIsolate.title',
         action: 'viewport.isolate',
         icon: mdiEyeCheckOutline,
         binding: 'scene.isolate',
@@ -784,7 +803,6 @@ export const MENUS: MenuDef[] = [
         type: 'action',
         refuses: needsSelection,
         requires: SCENE,
-        label: 'commands.sceneHide.title',
         action: 'viewport.hide',
         icon: mdiEyeOffOutline,
         binding: 'scene.hide',
@@ -793,7 +811,6 @@ export const MENUS: MenuDef[] = [
         type: 'action',
         refuses: nothingHidden,
         requires: SCENE,
-        label: 'commands.sceneShowAll.title',
         action: 'viewport.showAll',
         icon: mdiEyeOutline,
         binding: 'scene.showAll',
@@ -838,7 +855,10 @@ export const MENUS: MenuDef[] = [
         type: 'toggle',
         requires: SCENE,
         label: 'menus.items.localSpace',
-        setting: 'local',
+        ...editorSwitch(state => state.gizmoSpace === 'local', 'viewport.setTool', 'space', [
+          'world',
+          'local',
+        ]),
         icon: mdiAxisArrowLock,
         binding: 'scene.space',
       },
@@ -846,7 +866,7 @@ export const MENUS: MenuDef[] = [
         type: 'toggle',
         requires: SCENE,
         label: 'menus.items.snapping',
-        setting: 'snapping',
+        ...editorSwitch(state => state.snapping, 'viewport.setTool', 'snapping'),
         icon: mdiMagnet,
         binding: 'scene.snap',
       },
@@ -854,7 +874,7 @@ export const MENUS: MenuDef[] = [
         type: 'toggle',
         requires: SCENE,
         label: 'menus.items.realtimeAudio',
-        setting: 'realtimeAudio',
+        ...editorSwitch(state => state.realtimeAudio, 'sound.setRealtime', 'on'),
         icon: mdiVolumeHigh,
         help: 'menus.items.realtimeAudioHint',
       },
@@ -862,7 +882,7 @@ export const MENUS: MenuDef[] = [
         type: 'toggle',
         requires: SCENE,
         label: 'menus.items.realtime',
-        setting: 'realtime',
+        ...editorSwitch(state => state.realtime, 'viewport.setRealtime', 'on'),
         icon: mdiMotionPlayOutline,
         help: 'menus.items.realtimeHint',
       },
@@ -875,22 +895,23 @@ export const MENUS: MenuDef[] = [
         entries: [
           {
             type: 'toggle',
-            label: 'commands.sceneGameView.title',
-            setting: 'gameView',
+            ...editorSwitch(state => state.gameView, 'viewport.setGameView', 'on'),
             icon: mdiGamepadVariantOutline,
             binding: 'scene.gameView',
           },
           {
             type: 'toggle',
-            label: 'commands.sceneImmersive.title',
-            setting: 'immersive',
+            ...editorSwitch(state => state.immersive, 'viewport.setImmersive', 'on'),
             icon: mdiFullscreen,
             binding: 'scene.immersive',
           },
           {
             type: 'toggle',
-            label: 'commands.sceneMaximize.title',
-            setting: 'maximized',
+            // The dock's own state, not the editor's.
+            checked: isMaximized,
+            store: panelsStore,
+            action: 'viewport.setMaximized',
+            field: 'on',
             icon: mdiArrowExpandAll,
             binding: 'scene.maximize',
           },
@@ -898,21 +919,21 @@ export const MENUS: MenuDef[] = [
             type: 'toggle',
             refuses: needsEditorView,
             label: 'menus.items.grid',
-            setting: 'grid',
+            ...editorSwitch(state => state.gridVisible, 'viewport.setTool', 'grid'),
             icon: mdiGrid,
             binding: 'scene.grid',
           },
           {
             type: 'toggle',
             label: 'menus.items.stats',
-            setting: 'stats',
+            ...editorSwitch(state => state.engineStats, 'engine.debug', 'stats'),
             icon: mdiChartLine,
             binding: 'scene.stats',
           },
           ...SHOW_FLAGS.map((flag): MenuRowEntry => ({
             type: 'toggle',
             label: `menus.showFlags.${flag}`,
-            setting: `show:${flag}`,
+            ...editorSwitch(state => state.showFlags[flag], 'viewport.setShowFlags', flag),
             refuses: GAME_VIEW_DROPS.has(flag) ? needsEditorView : undefined,
             icon: SHOW_FLAG_ICONS[flag],
             help: `menus.showFlags.${flag}Hint`,
@@ -927,7 +948,6 @@ export const MENUS: MenuDef[] = [
         icon: mdiBookmarkPlusOutline,
         entries: BOOKMARK_DIGITS.map(digit => ({
           type: 'action',
-          label: `commands.sceneBookmarkSet${digit}.title`,
           action: 'viewport.setBookmark',
           input: { slot: Number(digit) },
           icon: mdiBookmarkOutline,
@@ -942,7 +962,6 @@ export const MENUS: MenuDef[] = [
         entries: [
           ...BOOKMARK_DIGITS.map((digit): MenuRowEntry => ({
             type: 'action',
-            label: `commands.sceneBookmarkJump${digit}.title`,
             action: 'viewport.jumpToBookmark',
             input: { slot: Number(digit) },
             icon: mdiBookmarkOutline,

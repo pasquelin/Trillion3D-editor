@@ -1,0 +1,226 @@
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useTranslation } from 'react-i18next'
+import { messageOf } from '@shared/guards'
+import { PANE_TOOLBAR_COLUMN, TRANSPARENCY_CHECKER, VIEWPORT_READOUT } from '@/components/styles'
+import { Toolbar } from '@/components/Toolbar/Toolbar'
+import { act } from '@/core/actions/registry'
+import { markOf } from '@/core/history'
+import { RULER_SIZE } from '@/engines/canvas/CanvasOverlay'
+import { layerById, type TextLayer } from '@/engines/canvas/canvasState'
+import { addLayerId, removeLayer } from '@/engines/canvas/commands'
+import { DocumentsMessage } from '@/features/shell/Documents/DocumentsMessage'
+import { holdFrontScope } from '@/features/shell/frontVerbs'
+import { markDocumentModified, useFrontPath } from '@/features/shell/documents'
+import { isShownIn, panelsStore } from '@/features/shell/panels'
+import { cn } from '@/helpers/cn'
+import { useDocumentVerbs } from '@/hooks/useDocumentKeys'
+import { useImageEngine } from '@/hooks/useImageEngine'
+import { useCommandKey } from '@/hooks/useShortcutLabel'
+import {
+  canvasEntryOf,
+  discardLastCanvasStep,
+  isCanvasDirty,
+  runCanvasCommand,
+  useCanvases,
+} from '@/stores/canvases'
+import {
+  canvasViewOf,
+  toolOf,
+  typedCaptionOf,
+  typingOf,
+  useCanvasViews,
+} from '@/stores/canvasViews'
+import { ZoomBar } from '../ZoomBar'
+import { ensurePicture, keepPicture, releasePicture, savesBeside } from '../imageFiles'
+import { IMAGE_KEYS } from '../imageKeys'
+import { onPictureChange, PICTURE_STORES } from '../imageMenus'
+import { armedBy, armingCommand, cursorFor, groupOf, IMAGE_TOOLS } from '../imageTools'
+import { ImageColors } from './ImageColors'
+import { ImageText } from './ImageText'
+import { ImageToolOptions } from './ImageToolOptions'
+
+/** The caption of a picture being typed, read back from its stack: the field edits it. */
+const typedCaption = (path: string): TextLayer | null =>
+  typedCaptionOf(useCanvasViews.getState(), path, canvasEntryOf(path)?.state)
+
+/**
+ * The caption on screen, followed in both stores. One deleted under its field — by an agent, by an
+ * undo — is let go of too: a ⌘Z bringing it back must not open its field again and take the keys
+ * from the page.
+ */
+function useTypedCaption(path: string): TextLayer | null {
+  const caption = useSyncExternalStore(onPictureChange, () => typedCaption(path))
+  useEffect(() => {
+    if (!caption) useCanvasViews.getState().setTyping(path, null)
+  }, [path, caption])
+  return caption
+}
+
+/**
+ * Ends typing a caption: one left empty goes — and leaves no step behind when it was born in this
+ * session and never typed into. Only while it is still the caption on screen: a click elsewhere
+ * opens the NEXT one before this blur is delivered.
+ */
+function endTyping(path: string, closed: string): void {
+  const views = useCanvasViews.getState()
+  const entry = canvasEntryOf(path)
+  const typed = typingOf(views, path, entry?.state)
+  const layer = entry ? layerById(entry.state, closed) : null
+  if (entry && layer?.kind === 'text' && layer.text.trim() === '') {
+    if (markOf(entry.history)?.id === addLayerId(closed)) discardLastCanvasStep(path)
+    else runCanvasCommand(path, removeLayer(closed))
+  }
+  if (typed === closed) views.setTyping(path, null)
+}
+
+/**
+ * The Text panel comes up while the text tool or a caption is armed, and Details comes back once
+ * neither is — a caption's type is set while it is typed.
+ */
+function useTextPanelFollow(path: string, front: boolean): void {
+  const armed = useCanvasViews(state => toolOf(state, path).armed)
+  const caption = useCanvases(state => {
+    const stack = state.entries[path]?.state
+    return stack ? layerById(stack, stack.activeLayerId)?.kind === 'text' : false
+  })
+  const wanted = front && (armed === 'text' || caption)
+  useEffect(() => {
+    if (!front) return
+    const panels = panelsStore.getState()
+    if (wanted && !isShownIn(panels, 'text')) panels.show('text')
+    if (!wanted && isShownIn(panels, 'text')) panels.show('details')
+  }, [front, wanted])
+}
+
+/** The canvas of a held picture: the engine's surface, the tool column, the options and the zoom. */
+function ImageStage({ path, front }: { path: string; front: boolean }) {
+  const { t } = useTranslation()
+  const host = useRef<HTMLDivElement>(null)
+  useImageEngine(path, host)
+  // What the tab draws of the view and the tool, and nothing else: a pan or a zoom rewrites the
+  // viewport every frame, a slider the brush on every step, and the engine is handed both directly
+  // (`useImageEngine`); the zoom bar reads its scale itself (`PictureZoom`).
+  const rulers = useCanvasViews(state => canvasViewOf(state, path).rulers)
+  const armed = useCanvasViews(state => toolOf(state, path).armed)
+  const modes = useCanvasViews(state => toolOf(state, path).modes)
+  const caption = useTypedCaption(path)
+  const width = useCanvases(state => state.entries[path]?.state.width ?? 0)
+  const height = useCanvases(state => state.entries[path]?.state.height ?? 0)
+  const keyOf = useCommandKey()
+  // What the rulers take from the top and the left when they are on, and nothing when they are off.
+  const inset = rulers ? RULER_SIZE : 0
+
+  useTextPanelFollow(path, front)
+
+  const tools = useMemo(
+    () =>
+      IMAGE_TOOLS.map(entry => ({
+        ...entry,
+        activeMode: modes[entry.id],
+        shortcut: keyOf(armingCommand(entry.id, modes[entry.id])),
+        modes: entry.modes?.map(mode => ({
+          ...mode,
+          shortcut: keyOf(armingCommand(entry.id, mode.id)),
+        })),
+      })),
+    [modes, keyOf],
+  )
+
+  const arm = (group: string, mode?: string): void => {
+    const tool = armedBy(group, mode)
+    if (tool) act('image.setTool', { path, tool }, 'ui')
+  }
+  // A group's own button arms the mode it already shows.
+  const press = (group: string): void => arm(group, modes[group])
+
+  return (
+    <div className="flex h-full min-h-0">
+      <div className={cn('relative min-w-0 flex-1 overflow-hidden', TRANSPARENCY_CHECKER)}>
+        <div ref={host} className="absolute inset-0" style={{ cursor: cursorFor(armed) }} />
+        {caption && (
+          <ImageText
+            key={caption.id}
+            path={path}
+            layer={caption}
+            label={t('imageTools.textEditing')}
+            onDone={closed => endTyping(path, closed)}
+          />
+        )}
+        <Toolbar
+          className={PANE_TOOLBAR_COLUMN}
+          style={{ marginTop: inset, marginLeft: inset }}
+          label={t('imageTools.tools')}
+          tools={tools}
+          activeTool={groupOf(armed).group}
+          onTool={press}
+          onMode={arm}
+          extras={<ImageColors path={path} />}
+        />
+        <ImageToolOptions path={path} inset={inset} />
+        <div className={cn(VIEWPORT_READOUT, 'bottom-2 left-2 tabular-nums')}>
+          {[
+            t('content.image.pixels', { width, height }),
+            savesBeside(path) && t('image.savesBeside'),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </div>
+        <PictureZoom path={path} />
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The picture's zoom bar, on its own: a wheel or a pinch changes the scale up to sixty times a
+ * second, and only the readout has anything to draw for it.
+ */
+function PictureZoom({ path }: { path: string }) {
+  const scale = useCanvasViews(state => canvasViewOf(state, path).viewport.scale)
+  return <ZoomBar scale={scale} onZoom={zoom => act('image.zoom', { path, zoom }, 'ui')} />
+}
+
+/**
+ * A picture of the project, open for painting — AI Desktop Studio's image document without its
+ * AI: its canvas on the transparency checker, the tool column, the options bar and the zoom bar.
+ * The picture is read when the tab opens and let go when it closes: its pixels live in its engine.
+ */
+export function ImageEditor({ path }: { path: string }) {
+  const { t } = useTranslation()
+  const [failure, setFailure] = useState<string | null>(null)
+  const held = useCanvases(state => state.entries[path] !== undefined)
+  const dirty = useCanvases(state => isCanvasDirty(state, path))
+  // Unreadable, it has nothing to answer: Édition and the picture's keys go back to the page.
+  const front = useFrontPath('image') === path && failure === null
+
+  // Édition's verbs on the picture, and its own keys — the Image and Window menus' rows — heard
+  // page-wide before the level's, as its rows run them, from the moment the tab is in front: while
+  // it opens too, ⌘= zooms the picture, not the page, and what needs its pixels says it waits.
+  useDocumentVerbs(front, path, IMAGE_KEYS, PICTURE_STORES)
+  useEffect(() => (front ? holdFrontScope('canvas') : undefined), [front])
+
+  // Held for as long as the tab shows it — a tab laid down again under a moved file keeps it.
+  useEffect(() => {
+    keepPicture(path)
+    return () => releasePicture(path)
+  }, [path])
+
+  // Read when the tab opens, and again when its edits were thrown away under it.
+  useEffect(() => {
+    if (held) return
+    let alive = true
+    setFailure(null)
+    ensurePicture(path).catch((error: unknown) => {
+      if (alive) setFailure(messageOf(error))
+    })
+    return () => {
+      alive = false
+    }
+  }, [path, held])
+
+  useEffect(() => markDocumentModified('image', path, dirty), [path, dirty])
+
+  if (failure) return <DocumentsMessage message={t('image.unreadable', { message: failure })} />
+  if (!held) return <DocumentsMessage message={t('image.loading')} />
+  return <ImageStage path={path} front={front} />
+}

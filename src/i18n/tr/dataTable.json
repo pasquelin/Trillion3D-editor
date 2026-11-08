@@ -41,6 +41,7 @@
       "copyHint": "Bu satırı, buraya ya da başka bir tabloya yapıştırmak için tutar",
       "paste": "Yapıştır",
       "pasteHint": "Kopyalanan satırı, bu tablonun alabileceği değerlerle sonuna ekler",
+      "nothingToPaste": "Önce bir satır kopyalayın.",
       "remove": "Sil",
       "removeHint": "Bu satırı tablodan çıkarır"
     },

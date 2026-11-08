@@ -16,6 +16,7 @@ import { freePath, splitName } from '@/features/content/fileOps'
 import { frontPathOf, openDocument } from '@/features/shell/documents'
 import { i18n } from '@/i18n/i18n'
 import { AUDIO_EXTENSIONS, isSoundPath, safeFileName } from '@/model/project'
+import { onDisk } from '@/project/fileOps'
 import { folderFor } from '@/project/roleFolders'
 import { noProject, projectFs } from '@/stores/project'
 import { basename, extname, joinPath, normalizePath } from '@/vfs/types'
@@ -281,7 +282,7 @@ export const AUDIO_ACTIONS: ActionDef[] = [
       const stem = splitName(basename(held.path))[0]
       const chosen = safeFileName(name ?? i18n.t('audio.copyName', { name: stem }))
       const folder = await folderFor('audio')
-      const written = await freePath(projectFs(), joinPath(folder, `${chosen}${WRITABLE}`))
+      const written = await freePath(onDisk(projectFs()), joinPath(folder, `${chosen}${WRITABLE}`))
       await projectFs().write(written, rendered(held))
       return { path: written, source: held.path }
     },

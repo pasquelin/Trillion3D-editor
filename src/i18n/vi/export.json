@@ -7,7 +7,7 @@
       "body": "Việc xuất lấy các tệp đúng như đã lưu. Các tài liệu này có thay đổi chưa được lưu: {{files}}",
       "saveAll": "Lưu tất cả",
       "exportAnyway": "Xuất mà không lưu",
-      "compressed": "Một âm thanh nén ({{files}}) không thể ghi lại: các chỉnh sửa của nó sẽ đi vào một tệp WAV mới, và game đã xuất vẫn chạy bản gốc."
+      "beside": "Các tệp này không được ghi lại theo định dạng của chúng ({{files}}) — âm thanh nén, hình ảnh không phải PNG: các chỉnh sửa của chúng sẽ được lưu vào một tệp mới đặt cạnh mỗi tệp (WAV, PNG), còn trò chơi đã xuất vẫn dùng bản gốc."
     },
     "player": {
       "loading": "Đang tải…",

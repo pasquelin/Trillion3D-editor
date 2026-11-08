@@ -1,53 +1,39 @@
 import { TRANSPARENCY_CHECKER } from '@/components/styles'
 import type { IDockviewPanelProps } from 'dockview-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { bindingOf, commandFor, type CommandId } from '@shared/domain/command'
 import { isUnder } from '@shared/domain/folder'
-import { signatureOf } from '@shared/domain/shortcut'
 import { VIEWPORT_READOUT } from '@/components/styles'
-import type { Size } from '@/engines/core/geometry'
+import { sameSize, type Size } from '@/engines/core/geometry'
 import {
-  centerOn,
   fitTo,
-  nextZoom,
-  previousZoom,
   zoomCanvasAt,
+  zoomedViewport,
   type Viewport,
+  type ZoomStep,
   WHEEL_PER_DOUBLING,
 } from '@/engines/canvas/viewport'
+import { ZOOM_COMMANDS, ZOOM_STEPS } from '@/features/image/canvasView'
 import { ZoomBar } from '@/features/image/ZoomBar'
 import { DocumentsMessage } from '@/features/shell/Documents/DocumentsMessage'
 import { useFrontPath, type DocumentParams } from '@/features/shell/documents'
-import { keyboardElsewhere, keysQuiet } from '@/features/shell/shortcuts'
+import { hearKey, keysQuiet } from '@/features/shell/shortcuts'
 import { cn } from '@/helpers/cn'
 import { formatBytes } from '@/helpers/format'
-import { IS_MAC } from '@/helpers/platform'
 import { useFilesSettled } from '@/hooks/useFilesSettled'
-import { useShortcutLabel } from '@/hooks/useShortcutLabel'
 import { assetKindOf } from '@/model/project'
-import { currentOverrides, useBindingOverrides } from '@/stores/bindings'
 import type { FileChange } from '@/stores/project'
 import type { FileEntry } from '@/vfs/types'
 import { useProjectFileUrl } from './useProjectFileUrl'
 
-type ZoomCommand = Extract<CommandId, `canvas.zoom${string}`>
-
 /** What the view is measured against: the panel, and the picture once it has decoded. */
 type Sizes = { host: Size; picture: Size | null; framedFor: Size | null }
 
-const sameSize = (a: Size, b: Size) => a.width === b.width && a.height === b.height
-
-const isZoomCommand = (id: CommandId | null): id is ZoomCommand =>
-  id === 'canvas.zoomIn' ||
-  id === 'canvas.zoomOut' ||
-  id === 'canvas.zoomFit' ||
-  id === 'canvas.zoomActual'
-
 /**
- * A picture of the project, in AI Desktop Studio's image document frame without its tools: the
- * checker under the whole surface, the zoom bar in the corner, no scrollbar — the wheel moves the
- * picture, ⌘/Ctrl + wheel or a pinch zooms it, ⌘= ⌘- ⌘0 ⌘1 while its tab is in front.
+ * What the image editor does not paint — a KTX2, an HDR —, in AI Desktop Studio's image document
+ * frame without its tools: the checker under the whole surface, the zoom bar in the corner, no
+ * scrollbar — the wheel moves the picture, ⌘/Ctrl + wheel or a pinch zooms it, ⌘= ⌘- ⌘0 ⌘1 while
+ * its tab is in front. A picture the editor paints opens in `ImageEditor` instead.
  *
  * A film has no document of its own (ADS opens one in its montage, which the editor has not): here
  * it gets the browser's player, fitted to the frame, with no zoom to fight its controls.
@@ -67,8 +53,6 @@ export function ImageDocument({ params }: IDockviewPanelProps<DocumentParams>) {
   const url = useProjectFileUrl(entry ? path : null, entry?.modified ?? 0)
   const film = assetKindOf(path) === 'video'
   const front = useFrontPath('image') === path
-  const bindings = useBindingOverrides()
-  const label = useShortcutLabel()
   // The surface exists only while the file does: the listeners below re-attach when it returns.
   const missing = entry === null
 
@@ -112,25 +96,11 @@ export function ImageDocument({ params }: IDockviewPanelProps<DocumentParams>) {
     return () => observer.disconnect()
   }, [frame, missing])
 
-  /** The four zoom commands, from the bar or a key: one place, so both centre the same way. */
-  const zoom = useCallback((command: ZoomCommand) => {
+  /** The four zoom steps, from the bar or a key: the image editor's own (`zoomedViewport`). */
+  const zoom = useCallback((step: ZoomStep) => {
     const { host: room, picture } = sizes.current
     if (!picture || room.width === 0 || room.height === 0) return
-    // A key has no pointer to zoom towards: the middle of what is seen.
-    const middle = { x: room.width / 2, y: room.height / 2 }
-    setViewport(held => {
-      if (!held) return held
-      switch (command) {
-        case 'canvas.zoomIn':
-          return zoomCanvasAt(held, nextZoom(held.scale), middle)
-        case 'canvas.zoomOut':
-          return zoomCanvasAt(held, previousZoom(held.scale), middle)
-        case 'canvas.zoomFit':
-          return fitTo(picture, room)
-        case 'canvas.zoomActual':
-          return centerOn(picture, room, 1)
-      }
-    })
+    setViewport(held => held && zoomedViewport(step, held, picture, room))
   }, [])
 
   // Not React's `onWheel`, which is passive: ⌘ + wheel and a pinch must zoom the picture, not the
@@ -158,31 +128,21 @@ export function ImageDocument({ params }: IDockviewPanelProps<DocumentParams>) {
     return () => node.removeEventListener('wheel', onWheel)
   }, [missing])
 
-  // The `canvas` scope, heard while this tab is in front: on the document, bubbling, ahead of the
-  // page-wide listener on the window, which skips a key already taken.
+  // The `canvas` scope's zoom keys, heard while this tab is in front — ⌘= and ⌘- would zoom the
+  // whole page otherwise: on the document, bubbling, ahead of the page-wide listener on the
+  // window, which skips a key already taken.
   useEffect(() => {
     if (!front) return
     const onKey = (event: KeyboardEvent) => {
-      if (keysQuiet(event) || keyboardElsewhere(event)) return
-      const command = commandFor(signatureOf(event, IS_MAC), 'canvas', currentOverrides())
-      if (!isZoomCommand(command)) return
-      // ⌘= and ⌘- would zoom the whole page otherwise.
-      event.preventDefault()
-      zoom(command)
+      if (keysQuiet(event)) return
+      hearKey(event, ['canvas'], command => {
+        const step = ZOOM_STEPS.find(one => ZOOM_COMMANDS[one] === command)
+        return step ? () => zoom(step) : null
+      })
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [front, zoom])
-
-  const shortcuts = useMemo(
-    () => ({
-      zoomIn: label(bindingOf('canvas.zoomIn', bindings)),
-      zoomOut: label(bindingOf('canvas.zoomOut', bindings)),
-      fit: label(bindingOf('canvas.zoomFit', bindings)),
-      actual: label(bindingOf('canvas.zoomActual', bindings)),
-    }),
-    [bindings, label],
-  )
 
   if (missing) return <DocumentsMessage message={t('documents.missing')} />
   if (undrawable)
@@ -253,16 +213,7 @@ export function ImageDocument({ params }: IDockviewPanelProps<DocumentParams>) {
             {facts.join(' · ')}
           </div>
         )}
-        {viewport && (
-          <ZoomBar
-            scale={viewport.scale}
-            shortcuts={shortcuts}
-            onZoomIn={() => zoom('canvas.zoomIn')}
-            onZoomOut={() => zoom('canvas.zoomOut')}
-            onFit={() => zoom('canvas.zoomFit')}
-            onActual={() => zoom('canvas.zoomActual')}
-          />
-        )}
+        {viewport && <ZoomBar scale={viewport.scale} onZoom={zoom} />}
       </div>
     </div>
   )

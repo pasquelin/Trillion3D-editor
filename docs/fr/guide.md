@@ -455,6 +455,138 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
 - Ce que le moteur ne dit pas encore (le coût en instructions) est dans `ecarts-moteur.md`,
   « Coût d'un graphe ».
 
+## L'éditeur d'images
+
+- Une image du projet (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.avif`) s'ouvre d'un double-clic
+  dans l'**éditeur d'images** : la toile sur le damier de transparence, les règles, la colonne
+  d'outils à gauche, la barre d'options à côté et la barre de zoom en bas à droite. Un film, une
+  `.ktx2` ou une `.hdr` restent dans la visionneuse.
+- **Outils**, dans la colonne de gauche ; un groupe montre ses variantes au survol, et chaque bulle
+  dit ce que fait l'outil et sa touche :
+  - **Curseur** : V le **Déplacement** (le calque actif ; les flèches le décalent d'un pixel, ⇧ de
+    dix), H la **Main** (la barre d'espace aussi, quel que soit l'outil) ;
+  - **Cadre** : C le **Recadrage** ; pendant qu'un cadre est posé, ✓ et ✕ apparaissent dans la
+    barre d'options : ⏎ ou ✓ rogne, Échap ou ✕ abandonne. ⌘Z rend le cadre et les pixels
+    retirés. Section et Découpe sont grisées : pas encore là ;
+  - **Sélection** : M le **Rectangle**, l'**Ellipse**, L le **Lasso**. La barre d'options choisit
+    nouvelle, ajouter, soustraire ou intersection ; ⇧ au départ ajoute, ⌥ soustrait, les deux
+    intersectent. Glisser dans la sélection la déplace, les flèches aussi. ⌘A tout, Échap rien,
+    ⇧⌘I inverse. Le pinceau, la gomme et le pot restent dans la sélection ;
+  - **Forme** : U le **Rectangle**, ⇧U le **Trait**, A la **Flèche**, O l'**Ellipse**, le
+    **Polygone** et l'**Étoile** (leurs pointes dans la barre d'options). Une forme est un calque
+    qui reste modifiable (Détails). « Image… » est grisée : pas encore là ;
+  - **Dessin** : B le **Pinceau**, ⇧B le **Crayon** ; la Plume est grisée ;
+  - **Texte** : T ; un clic pose une ligne, un glissement une zone, et on tape aussitôt sur
+    l'image ; Échap ou un clic ailleurs termine. Le texte sur chemin est grisé ;
+  - E la **Gomme**, G le **Pot de peinture** (remplit le calque, ou la sélection), I la
+    **Pipette** (prend la couleur sous le pointeur ; avec ⌥, celle d'arrière-plan).
+  - En bas de la colonne, les **couleurs** comme dans Photoshop : le premier plan devant
+    l'arrière-plan, un clic sur un carré ouvre le sélecteur (sa bulle donne la valeur) ; la
+    double flèche au-dessus les échange (X), les deux petits carrés en dessous remettent noir sur
+    blanc (D). Le pinceau, le crayon, les formes, le texte et le pot peignent avec le premier
+    plan.
+    La barre d'options règle ce que lit l'outil armé, et disparaît quand il n'a rien à régler ; [
+    et ] changent la taille.
+- **Bords** : ce qui dépasse de l'image reste dans son calque (on peut le ramener) mais ne
+  s'affiche pas et ne part pas dans le PNG ; le cadre de transformation, lui, peut dépasser.
+- **Panneaux** : à droite **Calques** au-dessus de **Détails**. Calques liste la pile, le haut en
+  premier : un clic active, l'œil masque, un glisser réordonne ou range dans un groupe, un
+  double-clic renomme, le cadenas verrouille ; le clic droit et la ligne de titre ajoutent,
+  suppriment, dupliquent, groupent, fusionnent, aplatissent, ajoutent un réglage.
+- **Plusieurs calques** : comme dans l'Outliner, ⌘-clic ajoute ou retire un calque, ⇧-clic prend
+  tout l'intervalle, ⇧ + flèche l'étend depuis le calque choisi en premier, même après avoir
+  descendu le focus sans ⇧ ; ⌘A dans Calques les prend tous (Image › Sélectionner tous
+  les calques ; sur la toile, ⌘A sélectionne les pixels). Le dernier cliqué est le calque actif,
+  marqué en gras : Détails et le pinceau agissent sur lui. Supprimer (⌫), Dupliquer (⌘D), Grouper
+  (⌘G, à la place du plus haut, d'où qu'ils viennent), Dégrouper (⇧⌘G), Fusionner (⌘E : plusieurs
+  calques deviennent un seul, à la place et sous le nom du plus haut ; un seul descend dans celui du
+  dessous), l'œil et le cadenas d'une ligne choisie, le glisser, l'outil Déplacer et les flèches
+  agissent sur tous, chaque fois en une étape d'annulation. Détails règle la fusion et les
+  opacités de tous, et dit « Valeurs multiples » quand ils diffèrent. Un calque verrouillé en
+  position parmi eux bloque les flèches et l'outil Déplacer, qui disent lequel. Un calque sorti d'un
+  groupe déplacé (ou mis dans un autre) reste où on le voit ; une fusion garde le masque de chaque
+  calque. Choisir n'est pas une étape d'annulation. Détails montre
+  l'image (sa taille) puis le calque actif (fusion, opacité, verrous, forme, position). Le panneau
+  **Texte** (police, corps, interligne, approche, couleur, alignement, zone) vient devant quand
+  l'outil Texte ou un calque de texte est actif.
+- **Taille** : dans Détails › Image, Largeur et Hauteur changent le cadre (rien n'est mis à
+  l'échelle) ; avec **Rééchantillonner**, elles changent la taille de l'image elle-même, ses
+  pixels mis à l'échelle et l'autre côté suivant en proportion. Pivoter d'un quart de tour fait
+  tourner les pixels sans perte, et les repères avec.
+- **Fusion** : la liste de Détails porte les 24 modes que dessine la toile, dans l'ordre des
+  éditeurs d'images (Obscurcir, Produit, Densité couleur +, Densité linéaire +, Éclaircir,
+  Superposition, Densité couleur -, Densité linéaire -, Incrustation, les lumières, Mélange
+  maximal, Différence, Exclusion, Soustraction, Division, Teinte, Saturation, Couleur,
+  Luminosité). Le PNG enregistré les compose comme l'écran ; le `.ora` les garde.
+- **Masques** : la section **Masque** de Détails ajoute un masque à un calque de pixels, de texte
+  ou de forme (tout montrer, tout masquer, ou depuis la sélection), puis le règle : activé, lié au
+  calque, peindre (le pinceau, le crayon, le pot peignent en gris, la gomme en blanc : noir cache,
+  blanc montre), afficher seul ; et ses opérations : inverser, appliquer (coupe les pixels pour de
+  bon), supprimer. Chacune est une étape d'annulation.
+- **Vignettes** : chaque ligne de Calques montre ses pixels, et son masque à côté quand il en a
+  un ; elles se mettent à jour quand un trait est fini, pas à chaque touche du pinceau. Un clic
+  sur la vignette du masque le fait peindre (elle s'encadre), un clic sur celle des pixels revient
+  aux pixels ; ⌥-clic affiche le masque seul, ⇧-clic le désactive (la vignette est barrée).
+- **Réglages** : Calques › Nouveau calque de réglage et le menu **Image › Réglages** ajoutent un
+  calque qui retouche tout ce qui est dessous sans toucher un pixel : Exposition, Contraste,
+  Saturation, Température (un seul curseur), Luminosité/Contraste, Teinte/Saturation (avec
+  Coloriser), Niveaux et Courbes (sur les trois couches ensemble ou une à une), Inverser, Noir et
+  blanc (la clarté de chaque famille de couleurs), Seuil, Postériser. Détails montre ses réglages ;
+  un curseur tiré est une seule étape d'annulation. Le `.ora` les garde ; le PNG enregistré les
+  compose comme l'écran.
+- **Exporter** : Fichier › **Exporter l'image** écrit, à côté de l'image et sous un nom libre (rien
+  n'est écrasé), un PNG, un JPEG (100, 90 ou 70 %, le transparent sur blanc), un WebP (90 ou
+  70 %) ou un `.psd` Photoshop avec ses calques (nom, opacité, fusion, visibilité, écrêtage, le
+  masque déjà appliqué ; les groupes dépliés). Un `.psd` ne garde pas un calque de réglage : il
+  n'est que dans l'image composée, et le journal le dit. L'image et son enregistrement ne changent
+  pas.
+- **Menus** : le menu **Image** porte tous les outils, Nouveau calque, **Rotation et symétrie**
+  (pivoter de 90° à gauche ou à droite, de 180°, symétrie de l'image ou des calques choisis),
+  **Taille de l'image** (50 %, 200 %), Sélectionner tous les calques, Fusionner les calques (⌘E),
+  Aplatir, Inverser la sélection, Remplir, Effacer, Décaler, Appliquer et Abandonner le
+  recadrage, Effacer les repères ; une ligne qui ne peut pas agir (remplir un calque verrouillé,
+  un texte ou un groupe, aplatir un seul calque simple…) est grisée et dit pourquoi, et sa touche
+  ne fait rien. Les touches simples (lettres, flèches) agissent sur l'image depuis n'importe où,
+  comme celles du niveau depuis l'Outliner, sauf dans un champ qui s'en sert (texte, liste,
+  flèches d'un curseur) ; les flèches de Calques parcourent la liste et ne déplacent jamais le
+  calque. **Fenêtre** porte le zoom et l'affichage : Règles (⌘R), Repères (⌘;), Magnétisme (⇧⌘;), Grille
+  de pixels (⌘', visible une fois assez agrandi). Édition › Dupliquer (⌘D), Grouper (⌘G),
+  Dégrouper (⇧⌘G) et Supprimer agissent sur les calques choisis ; Annuler est grisé tant qu'il n'y
+  a rien à annuler (dans tout onglet qui garde son propre historique), Supprimer sur le dernier
+  calque. Pendant que l'image s'ouvre ou qu'un texte se tape, ce qui changerait les calques — le
+  menu Image, ces lignes d'Édition, les boutons et les menus de Calques — attend et le dit ; le zoom
+  et l'affichage répondent toujours (⌘= zoome l'image, pas la page).
+- **Vue** : la molette fait défiler, ⌘ + molette ou un pincement zoome, ⌘= ⌘- ⌘0 (ajuster) ⌘1
+  (taille réelle). Une règle tirée pose un repère ; relâché sur sa règle, il disparaît.
+- **⌘Z / ⇧⌘Z** annulent et rétablissent dans l'image, une étape par opération, pixels compris ;
+  l'historique d'annulation la suit quand son onglet est devant. La sélection n'est pas une étape.
+- **⌘S** réécrit un `.png` ; une autre image est enregistrée en PNG du même nom à côté (la source
+  ne change pas), et l'onglet passe sur ce PNG — le journal le dit. Ce qu'un PNG ne garde pas
+  (plusieurs calques, un calque déplacé ou masqué, des repères) part aussi dans un `<nom>.ora`
+  (OpenRaster) à côté du PNG, qui se rouvre avec lui tant que le PNG n'a pas été repeint ailleurs.
+  Ce `.ora` suit le PNG quand on le renomme, le déplace, le copie, le jette ou le restaure, et
+  disparaît quand l'image redevient un seul calque simple ; un `.ora` d'une autre image qui
+  attend déjà à l'arrivée bloque le geste plutôt que d'y laisser les calques. Une matière ou un
+  ciel qui porte le PNG suit l'enregistrement — et ne le recharge pas quand rien de ce qui se
+  voit n'a changé.
+- Renommer ou déplacer une image ouverte garde ses retouches, son historique et sa vue. Fermer un
+  onglet modifié demande d'enregistrer. L'éditeur n'a pas d'IA : ni sélection intelligente, ni
+  régénération.
+- Un agent fait de même par les actions `image.*` : ouvrir, créer, lire (`image.get`), outils
+  (`image.setTool`), traits (`image.paintStroke`, `image.erase`), calques (`image.addLayer`,
+  `removeLayer`, `duplicateLayer`, `renameLayer`, `moveLayer`, `setLayer`,
+  `mergeDown`, `flatten`, `groupLayers`, `ungroupLayer`, `selectLayers` ; `layerIds` pour
+  plusieurs, les calques choisis par défaut, `selectedLayerIds` dans `image.get`), sélection
+  (`image.select`, `selectAll`,
+  `deselect`, `invertSelection`, `moveSelection`), couleurs (`image.setColors`, `swapColors`,
+  `resetColors`), dessin (`image.fill`, `pickColor`, `nudge`,
+  `addText`, `setText`, `addShape`, `setShape`), cadre (`image.crop`, `cancelCrop`,
+  `resizeCanvas`, `clearGuides`), masques (`image.addMask`, `setMask`, `invertMask`,
+  `applyMask`, `deleteMask`), réglages (`image.addLayer` avec `adjustment`, `image.setAdjustment`),
+  vue (`image.zoom`, `setView`), rotation, symétrie et taille (`image.rotate`, `flip`,
+  `resizeImage`), `image.undo`, `image.redo`, `image.save`, export (`image.exportPng`,
+  `exportJpeg`, `exportWebp`, `exportPsd`).
+
 ## Les sons
 
 - Un son du projet (dossier **Audio**) s'ouvre d'un double-clic dans l'**éditeur de prise** : son

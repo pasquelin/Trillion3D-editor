@@ -1,4 +1,3 @@
-import { canRedo, canUndo } from '@/core/history'
 import { isolating } from '@/engines/scene/isolation'
 import { attachMoves } from '@/features/level/relativesActions'
 import { isPlaying } from '@/features/play/play'
@@ -61,12 +60,6 @@ export const nothingSelected = () => needs(selection().length > 0, 'menus.needs.
 
 export const nothingHidden = () =>
   needs(isolating(useEditorStore.getState().isolation), 'menus.needs.nothingHidden')
-
-export const nothingToUndo = () =>
-  needs(canUndo(useLevelStore.getState().history), 'menus.needs.nothingToUndo')
-
-export const nothingToRedo = () =>
-  needs(canRedo(useLevelStore.getState().history), 'menus.needs.nothingToRedo')
 
 export const noGame = () => needs(isPlaying(), 'menus.needs.noGame')
 

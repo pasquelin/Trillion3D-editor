@@ -7,7 +7,7 @@
       "body": "The export takes the files as they are saved. These documents have unsaved changes: {{files}}",
       "saveAll": "Save all",
       "exportAnyway": "Export without saving",
-      "compressed": "A compressed sound ({{files}}) cannot be written back: its edits go to a new WAV file, and the exported game still plays the original."
+      "beside": "These files are not written back in their format ({{files}}) — a compressed sound, a picture that is not a PNG: their edits go to a new file beside each (a WAV, a PNG), and the exported game still uses the original."
     },
     "player": {
       "loading": "Loading…",

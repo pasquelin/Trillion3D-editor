@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { messageOf } from '@shared/guards'
 import { runAction, type ActionSource } from '@/core/actions/registry'
 import { DOCUMENT_KIND_SPECS } from '@/features/document/documentKinds'
@@ -7,6 +8,7 @@ import { writeLog } from '@/stores/editor'
 import { askCloseChoice } from '../dialogStore'
 import {
   closePanel,
+  documentId,
   documentIdParts,
   documentOf,
   tabTitleOf,
@@ -20,16 +22,28 @@ import {
  * ⌘S writes.
  */
 
-/** Saves a document as ⌘S and a close's Save do; whether it was written. */
+/** Where a save action says the document now lives: the path it answers, when it names one. */
+const Saved = z.object({ path: z.string() })
+
+/**
+ * Saves a document as ⌘S and a close's Save do: where it now lives — a save action that moved it
+ * (a picture saved as a PNG beside its file) answers the new path — or null when it could not be
+ * written.
+ */
 export async function saveDocument(
   kind: DocumentKind,
   path: string,
   source: ActionSource = 'ui',
-): Promise<boolean> {
+): Promise<string | null> {
   const io = DOCUMENT_KIND_SPECS[kind]
-  if (io.action) return (await runAction(io.action, { path }, source)).ok
+  if (io.action) {
+    const result = await runAction(io.action, { path }, source)
+    if (!result.ok) return null
+    return Saved.safeParse(result.data).data?.path ?? path
+  }
   // A save of its own writes edits: a clean sound would be copied beside itself.
-  return io.save && io.isDirty?.(path) ? io.save(path, source) : true
+  if (!io.save || !io.isDirty?.(path)) return path
+  return (await io.save(path, source)) ? path : null
 }
 
 /**
@@ -40,8 +54,8 @@ export function frontSave(): (() => void) | null {
   const front = documentIdParts(useFrontDocument.getState().id)
   if (!front?.path) return null
   const { kind, path } = front
-  const { action, save } = DOCUMENT_KIND_SPECS[kind]
-  if (!action && !save) return null
+  const { action, save, saves } = DOCUMENT_KIND_SPECS[kind]
+  if ((!action && !save) || saves?.(path) === false) return null
   return () =>
     void saveDocument(kind, path, 'menu').catch(error =>
       writeLog('error', 'documents', `${path} could not be saved: ${messageOf(error)}`),
@@ -64,17 +78,26 @@ export async function closeTabAsking(tabId: string): Promise<boolean> {
   }
   const io = DOCUMENT_KIND_SPECS[document.kind]
 
+  // The save may have moved the file, and its tab with it: a picture saved as a PNG beside it.
+  let closing = tabId
   if (documentIsMarkedModified(tabId)) {
     const title = i18n.t('documents.saveTitle', { title: tabTitleOf(tabId) ?? document.path })
     const choice = await askCloseChoice(title, i18n.t('documents.saveBody'))
     if (choice === 'cancel') return false
-    if (choice === 'save' && !(await saveDocument(document.kind, document.path))) return false
+    if (choice === 'save') {
+      const saved = await saveDocument(document.kind, document.path)
+      if (saved === null) return false
+      // Where the save says the document is now, never where it meant to go: a move refused
+      // leaves it where it was, and the tab there may be another document's.
+      closing = documentId(document.kind, saved)
+    }
     if (choice === 'discard') io.discard?.(document.path)
   }
 
-  closePanel(tabId)
+  closePanel(closing)
   io.closed?.()
-  return true
+  // Saved elsewhere while its own tab stayed open: that tab was not closed, and holds work still.
+  return closing === tabId || documentOf(tabId) === null
 }
 
 /**

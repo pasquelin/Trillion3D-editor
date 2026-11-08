@@ -50,6 +50,38 @@ export function readAdjustments(raw: unknown): AdjustmentStack {
   }
 }
 
+/** How far a full swing of the temperature or tint slider pushes a channel. */
+const TEMPERATURE_GAIN = 0.25
+const TINT_GAIN = 0.15
+
+const TWO_PI = Math.PI * 2
+
+/**
+ * The uniforms a stack becomes — ADS's `adjustUniformsOf`: the one grading contract of the editor,
+ * which the image editor's pass (`adjustFilter.ts`) and the sky's pixels (`runtime/sky/grading.ts`)
+ * both read. Pure arithmetic, so the two conversions that are not identities — stops into a
+ * multiplier, radians into a texture offset — are testable without a GL context.
+ */
+export function adjustUniformsOf(stack: AdjustmentStack): {
+  exposure: number
+  contrast: number
+  saturation: number
+  temperature: number
+  tint: number
+  offsetU: number
+} {
+  return {
+    // Stops are doublings, which is what makes +1 EV mean "twice the light".
+    exposure: 2 ** stack.exposure,
+    contrast: stack.contrast,
+    saturation: stack.saturation,
+    temperature: stack.temperature * TEMPERATURE_GAIN,
+    tint: stack.tint * TINT_GAIN,
+    // A full turn is the whole width of an equirectangular picture.
+    offsetU: stack.rotationY / TWO_PI,
+  }
+}
+
 /** The bounds and step of each dial, as data: the panel and an agent's input read the same ranges. */
 type AdjustmentField = {
   key: keyof AdjustmentStack

@@ -3,6 +3,7 @@ import { isFinished, type Job } from '@shared/domain/job'
 import { REMOTE_ASSETS_FILE } from '@shared/domain/project'
 import { aimAtProject, currentProject, ProjectChanged, type ProjectAim } from '@/stores/project'
 import { freePathAmong } from '@/features/content/fileOps'
+import { onDisk } from '@/project/fileOps'
 import { heldRemoteAssets } from '@/project/remoteAssets'
 import {
   accountOf,
@@ -628,7 +629,7 @@ describe('a generation collected while its project changed', () => {
         return new Uint8Array([1])
       },
       folderOf: async () => 'Models',
-      freePath: freePathAmong,
+      freePath: (fs, path, claimed) => freePathAmong(onDisk(fs), path, claimed),
     })
     let notes: PersistedJob[] = []
     const account = accountOf(runner, collect)

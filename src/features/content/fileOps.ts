@@ -16,7 +16,7 @@ import {
   compiledSourceIn,
   isCompiledManifest,
 } from '@/model/compiledModel'
-import { moveFiles, type MoveOutcome } from '@/project/fileOps'
+import { goingWith, moveFiles, takenFor, type MoveOutcome, type Standing } from '@/project/fileOps'
 import { folderFor } from '@/project/roleFolders'
 import type { FileChange } from '@/stores/project'
 import { documentFace } from './kindStyle'
@@ -120,17 +120,20 @@ export function renamedFileName(name: string, kind: EntryKind, typed: string): s
   return renamed === name ? null : renamed
 }
 
-/** A path nothing occupies yet: `path` itself, else `brick 2.png`, `brick 3.png`… */
-export async function freePath(fs: FileSystem, path: string): Promise<string> {
+/**
+ * A path nothing occupies yet: `path` itself, else `brick 2.png`, `brick 3.png`… — `taken` says
+ * what occupies one: a file on the disk (`onDisk`), or one landing beside it with it (`takenFor`).
+ */
+export async function freePath(taken: Standing, path: string): Promise<string> {
   const clean = normalizePath(path)
-  if (!(await fs.stat(clean))) return clean
+  if (!(await taken(clean))) return clean
   const [stem, extension] = splitName(basename(clean))
   const numbered = /^(.*) (\d+)$/.exec(stem)
   const base = numbered?.[1] ?? stem
   let count = numbered ? Number(numbered[2]) + 1 : 2
   for (;;) {
     const candidate = joinPath(dirname(clean), `${base} ${count}${extension}`)
-    if (!(await fs.stat(candidate))) return candidate
+    if (!(await taken(candidate))) return candidate
     count += 1
   }
 }
@@ -501,18 +504,11 @@ function trashStamp(now: Date): string {
  * for not being written yet. The name found joins `claimed`.
  */
 export async function freePathAmong(
-  fs: FileSystem,
+  taken: Standing,
   path: string,
   claimed: Set<string>,
 ): Promise<string> {
-  const landing: FileSystem = {
-    ...fs,
-    stat: async one =>
-      claimed.has(normalizePath(one))
-        ? { path: one, name: basename(one), kind: 'file', size: 0, modified: 0 }
-        : fs.stat(one),
-  }
-  const free = await freePath(landing, path)
+  const free = await freePath(async one => claimed.has(one) || (await taken(one)), path)
   claimed.add(free)
   return free
 }
@@ -530,7 +526,8 @@ export async function moveToTrash(
   const changes: PathChange[] = []
   for (const from of outermost(paths)) {
     if (!(await fs.stat(from))) throw new Error(`Nothing at ${from}`)
-    changes.push({ from, to: await freePath(fs, joinPath(TRASH, stamp, from)) })
+    const to = await freePath(takenFor(fs, goingWith(fs, from)), joinPath(TRASH, stamp, from))
+    changes.push({ from, to })
   }
   return moveFiles(fs, changes)
 }
@@ -541,18 +538,26 @@ export function originalPathOf(trashed: string): string | null {
   return parts[0] === TRASH && parts.length > 2 ? parts.slice(2).join('/') : null
 }
 
-/** Removes the trash folders a restore left empty: they held only what went back. */
+/**
+ * Removes the trash folders a restore left empty: they held only what went back. One already gone
+ * was pruned by an entry restored beside it — a picture and its layers file.
+ */
 async function pruneTrash(fs: FileSystem, from: string): Promise<void> {
   let dir = dirname(from)
-  while (dir !== TRASH && isInTrash(dir) && !(await fs.list(dir)).length) {
+  while (
+    dir !== TRASH &&
+    isInTrash(dir) &&
+    (await fs.stat(dir))?.kind === 'folder' &&
+    !(await fs.list(dir)).length
+  ) {
     await fs.remove(dir)
     dir = dirname(dir)
   }
 }
 
 /**
- * Puts trashed entries back where they were, under a free name when that place is taken again,
- * through the editor's one move.
+ * Puts trashed entries back where they were, under a free name when that place is taken again —
+ * free for the files that come back with each too (`takenFor`) — through the editor's one move.
  */
 export async function restoreFromTrash(
   fs: FileSystem,
@@ -563,7 +568,8 @@ export async function restoreFromTrash(
   for (const from of outermost(paths)) {
     const original = originalPathOf(from)
     if (!original) throw new Error(`${from} is not an entry of the trash`)
-    changes.push({ from, to: await freePathAmong(fs, original, claimed) })
+    const to = await freePathAmong(takenFor(fs, goingWith(fs, from)), original, claimed)
+    changes.push({ from, to })
   }
   const outcome = await moveFiles(fs, changes)
   for (const { from } of outcome.done) await pruneTrash(fs, from)

@@ -21,7 +21,8 @@ import { basename } from '@/vfs/types'
  * Document kinds and the component each opens (`DocumentArea.tsx`):
  * - `level`: the level viewport; one tab, id `level`.
  * - `code`: any text file in the code editor, id `code:<path>`.
- * - `image`: a picture viewer, or a player for a film, id `image:<path>`.
+ * - `image`: a picture in the image editor (`.png`, `.jpg`, `.webp`…), or a viewer for what it does
+ *   not paint — a film, a KTX2, an HDR —, id `image:<path>`.
  * - `gui`: a game interface in the GUI editor, id `gui:<path>`.
  * - `inputMap`, `animationGraph`: ADS's two file views — a control map (`.input.json`) and an
  *   animation graph (`.anim.json`) edited as forms, ids `inputMap:<path>`, `animationGraph:<path>`.

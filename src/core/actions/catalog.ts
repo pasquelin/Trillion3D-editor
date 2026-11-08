@@ -12,6 +12,7 @@ import { NOTIFY_ACTIONS } from '@/features/character/notifyActions'
 import { ACCOUNT_ACTIONS } from '@/features/generation/accountActions'
 import { GENERATION_ACTIONS } from '@/features/generation/actions'
 import { GUI_ACTIONS } from '@/features/gui/actions'
+import { IMAGE_ACTIONS } from '@/features/image/actions'
 import { INPUT_MAP_ACTIONS } from '@/features/input/actions'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
 import { PARTITION_ACTIONS } from '@/features/level/partitionActions'
@@ -76,6 +77,7 @@ export function registerAllActions(): void {
     ...DATA_TABLE_ACTIONS,
     ...LIBRARY_ACTIONS,
     ...AUDIO_ACTIONS,
+    ...IMAGE_ACTIONS,
     ...SOUND_ACTIONS,
     ...PLAY_ACTIONS,
     ...EXPORT_ACTIONS,

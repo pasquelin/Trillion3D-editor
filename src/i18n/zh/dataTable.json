@@ -41,6 +41,7 @@
       "copyHint": "保留此行，以便粘贴到此处或其他表中",
       "paste": "粘贴",
       "pasteHint": "在末尾添加已复制的行，其值为此表可接受的值。",
+      "nothingToPaste": "请先复制一行。",
       "remove": "删除",
       "removeHint": "将此行从表中移除"
     },

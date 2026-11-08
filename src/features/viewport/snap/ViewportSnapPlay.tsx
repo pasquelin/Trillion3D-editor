@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
 import { tipFor } from '@/helpers/tooltip'
-import { useShortcutLabel } from '@/hooks/useShortcutLabel'
-import { useBinding } from '@/stores/bindings'
+import { useCommandKey } from '@/hooks/useShortcutLabel'
 import { useEditorStore } from '@/stores/editor'
 import { lastAddressable } from './faults'
 
@@ -20,8 +19,7 @@ export function ViewportSnapPlay() {
   const playing = useEditorStore(state => state.play === 'playing')
   const paused = useEditorStore(state => state.playPaused)
   const faults = useEditorStore(state => state.faults)
-  const chord = useShortcutLabel()
-  const playKey = chord(useBinding('scene.play'))
+  const keyOf = useCommandKey()
   const addressable = lastAddressable(faults)
 
   return (
@@ -32,7 +30,7 @@ export function ViewportSnapPlay() {
         tone="success"
         label={t('game.play.start')}
         description={t('game.play.startHint')}
-        shortcut={playKey || undefined}
+        shortcut={keyOf('scene.play')}
         tooltip={tipFor('horizontal')}
         // A paused game is resumed by Play, as ADS's `startOrResumePlay` does.
         disabled={playing && !paused}

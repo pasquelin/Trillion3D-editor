@@ -7,18 +7,17 @@ import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { rereadSettled } from '@/features/document/documentKinds'
 import { parseLevel } from '@/model/level'
 import { TRASH, assetKindOf } from '@/model/project'
-import { moveFiles, type MoveOutcome } from '@/project/fileOps'
+import {
+  copyWithCompanions,
+  goingWith,
+  moveFiles,
+  onDisk,
+  takenFor,
+  type MoveOutcome,
+} from '@/project/fileOps'
 import { isLevelDirty, useLevelStore } from '@/stores/level'
 import { noProject, projectFs } from '@/stores/project'
-import {
-  basename,
-  copyPath,
-  encoder,
-  joinPath,
-  normalizePath,
-  walkFiles,
-  type FileSystem,
-} from '@/vfs/types'
+import { basename, encoder, joinPath, normalizePath, walkFiles, type FileSystem } from '@/vfs/types'
 import { base64ToBytes } from './bytes'
 import { renamedPaths } from './bulkRename'
 import {
@@ -290,7 +289,7 @@ export const FILE_WRITE_ACTIONS: ActionDef[] = [
     name: 'files.copy',
     title: 'actions.files.copy',
     description:
-      'Copies a file or a folder with everything in it. to is the new path; when to is an existing folder, the copy goes into it under a free name ("brick 2.png" if needed). Refused when to is an existing file. Returns the path of the copy.',
+      'Copies a file or a folder with everything in it — a PNG with the layers file kept beside it (Wall.ora), under the copy’s name. to is the new path; when to is an existing folder, the copy goes into it under a name free for the file and its layers file ("brick 2.png" if needed). Refused when to is an existing file, or when a layers file already stands where the copy’s would land. Returns the path of the copy.',
     input: z.object({ from: z.string().min(1), to: z.string() }),
     risk: 'files',
     unavailable: noProject,
@@ -299,15 +298,16 @@ export const FILE_WRITE_ACTIONS: ActionDef[] = [
       const source = editablePath(from)
       if (!(await fs.stat(source))) throw nothingAt(source)
       const clean = normalizePath(to)
-      const there = clean ? await fs.stat(clean) : null
-      const into = !clean || there?.kind === 'folder'
-      if (there && !into) throw new Error(`${clean} already exists`)
+      const into = !clean || (await fs.stat(clean))?.kind === 'folder'
+      // A layered picture keeps its layers: its `.ora` comes along under the copy's name — found
+      // once, for every name tried — and nothing is copied when a file stands where either lands.
+      const going = goingWith(fs, source)
       const target = into
-        ? await freePath(fs, editablePath(joinPath(clean, basename(source))))
+        ? await freePath(takenFor(fs, going), editablePath(joinPath(clean, basename(source))))
         : editablePath(clean)
       refuseTrash(target)
       if (isInside(target, source)) throw new Error('A folder cannot be copied into itself')
-      await copyPath(fs, source, target)
+      await copyWithCompanions(fs, source, target, going)
       return { from: source, path: target }
     },
   }),
@@ -391,7 +391,7 @@ export const FILE_WRITE_ACTIONS: ActionDef[] = [
       const clean = editablePath(wanted)
       refuseTrash(clean)
       const fs = projectFs()
-      const target = await freePath(fs, clean)
+      const target = await freePath(onDisk(fs), clean)
       const bytes = base64ToBytes(base64)
       await fs.write(target, bytes)
       return { path: target, size: bytes.byteLength }

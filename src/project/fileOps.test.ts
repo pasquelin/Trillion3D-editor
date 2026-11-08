@@ -3,7 +3,7 @@ import { PENDING_FILES_FILE } from '@shared/domain/project'
 import { caseFoldingFileSystem, memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { readJson, readText, walkEntries, walkFiles, type FileSystem } from '@/vfs/types'
 import { appendMoves } from './fileJournal'
-import { finishMoves, moveFiles } from './fileOps'
+import { copyWithCompanions, finishMoves, goingWith, moveFiles } from './fileOps'
 
 const PIXELS = new Uint8Array([137, 80, 78, 71, 0, 255, 1, 2])
 const PAGE = new Uint8Array(512).map((_, at) => (at * 7) % 256)
@@ -251,6 +251,139 @@ describe('a move', () => {
     expect(scene).toContain('"map":"Textures/brick.png"')
     expect(scene).toContain('Models/Robot/native/full/manifest.json')
     expect(await fs.stat(PENDING_FILES_FILE)).toBeNull()
+  })
+})
+
+describe('a picture and the layers kept beside it', () => {
+  const layered = () =>
+    memoryFileSystem({
+      'Images/wall.png': PIXELS,
+      'Images/wall.ora': PAGE,
+      'Images/other.ora': 'x',
+    })
+
+  it('takes its layers file to the same name beside the renamed picture', async () => {
+    const fs = layered()
+
+    const outcome = await moveFiles(fs, [{ from: 'Images/wall.png', to: 'Images/brick.png' }])
+
+    expect(outcome.done).toContainEqual({ from: 'Images/wall.ora', to: 'Images/brick.ora' })
+    expect(await fs.read('Images/brick.ora')).toEqual(PAGE)
+    expect(await fs.stat('Images/wall.ora')).toBeNull()
+    expect(await fs.stat('Images/other.ora')).not.toBeNull()
+  })
+
+  it('moves it once when the batch names it too', async () => {
+    const fs = layered()
+
+    const outcome = await moveFiles(fs, [
+      { from: 'Images/wall.png', to: 'Textures/wall.png' },
+      { from: 'Images/wall.ora', to: 'Textures/wall.ora' },
+    ])
+
+    expect(outcome.done).toHaveLength(2)
+    expect(await fs.read('Textures/wall.ora')).toEqual(PAGE)
+  })
+
+  // Moved without them, the picture would reopen flat: its layers lost, and nothing said.
+  it('refuses the move, naming the clash, when a layers file stands where the picture lands', async () => {
+    const fs = layered()
+    await fs.write('Textures/wall.ora', 'theirs')
+
+    await expect(
+      moveFiles(fs, [{ from: 'Images/wall.png', to: 'Textures/wall.png' }]),
+    ).rejects.toThrow('Textures/wall.ora already exists')
+
+    expect(await readText(fs, 'Textures/wall.ora')).toBe('theirs')
+    expect(await fs.read('Images/wall.png')).toEqual(PIXELS)
+    expect(await fs.read('Images/wall.ora')).toEqual(PAGE)
+    expect(await fs.stat('Textures/wall.png')).toBeNull()
+  })
+
+  it('refuses a trashed picture’s way back when a layers file took its place', async () => {
+    const fs = layered()
+    await moveFiles(fs, [{ from: 'Images/wall.png', to: '.trash/1/Images/wall.png' }])
+    await fs.write('Images/wall.ora', 'theirs')
+
+    await expect(
+      moveFiles(fs, [{ from: '.trash/1/Images/wall.png', to: 'Images/wall.png' }]),
+    ).rejects.toThrow('Images/wall.ora already exists')
+
+    expect(await fs.read('.trash/1/Images/wall.png')).toEqual(PIXELS)
+    expect(await fs.read('.trash/1/Images/wall.ora')).toEqual(PAGE)
+  })
+
+  it('goes with a copy, under the copy’s name, and never over a file already there', async () => {
+    const fs = layered()
+
+    await copyWithCompanions(
+      fs,
+      'Images/wall.png',
+      'Images/wall 2.png',
+      goingWith(fs, 'Images/wall.png'),
+    )
+    expect(await fs.read('Images/wall 2.png')).toEqual(PIXELS)
+    expect(await fs.read('Images/wall 2.ora')).toEqual(PAGE)
+
+    // Copied without it, the copy would reopen flat beside someone else's layers.
+    await fs.write('Images/brick.ora', 'theirs')
+    await expect(
+      copyWithCompanions(
+        fs,
+        'Images/wall.png',
+        'Images/brick.png',
+        goingWith(fs, 'Images/wall.png'),
+      ),
+    ).rejects.toThrow('Images/brick.ora already exists: Images/wall.ora goes with its picture')
+    expect(await readText(fs, 'Images/brick.ora')).toBe('theirs')
+    expect(await fs.stat('Images/brick.png')).toBeNull()
+  })
+
+  // The files of a batch move side by side, not in turn: no move may land where another leaves.
+  it('refuses a rename chain whose layers land where another leaves, nothing moved', async () => {
+    const fs = memoryFileSystem({
+      'Images/A.png': PIXELS,
+      'Images/A.ora': PAGE,
+      'Images/B.png': PAGE,
+      'Images/B.ora': PIXELS,
+    })
+
+    await expect(
+      moveFiles(fs, [
+        { from: 'Images/B.png', to: 'Images/C.png' },
+        { from: 'Images/A.png', to: 'Images/B.png' },
+      ]),
+    ).rejects.toThrow('Images/B.ora already exists: Images/A.ora goes with its picture')
+
+    expect(await fs.read('Images/A.png')).toEqual(PIXELS)
+    expect(await fs.read('Images/A.ora')).toEqual(PAGE)
+    expect(await fs.read('Images/B.png')).toEqual(PAGE)
+    expect(await fs.read('Images/B.ora')).toEqual(PIXELS)
+    expect(await fs.stat('Images/C.png')).toBeNull()
+    expect(await fs.stat(PENDING_FILES_FILE)).toBeNull()
+  })
+
+  it('refuses a batch landing two layers files on one place', async () => {
+    const fs = layered()
+
+    await expect(
+      moveFiles(fs, [
+        { from: 'Images/wall.png', to: 'Textures/wall.png' },
+        { from: 'Images/other.ora', to: 'Textures/wall.ora' },
+      ]),
+    ).rejects.toThrow('Textures/wall.ora already exists')
+
+    expect(await fs.read('Images/wall.png')).toEqual(PIXELS)
+    expect(await fs.stat('Textures/wall.ora')).toBeNull()
+  })
+
+  it('goes to the trash and back with its picture', async () => {
+    const fs = layered()
+
+    await moveFiles(fs, [{ from: 'Images/wall.png', to: '.trash/1/Images/wall.png' }])
+    expect(await fs.stat('.trash/1/Images/wall.ora')).not.toBeNull()
+    await moveFiles(fs, [{ from: '.trash/1/Images/wall.png', to: 'Images/wall.png' }])
+    expect(await fs.read('Images/wall.ora')).toEqual(PAGE)
   })
 })
 

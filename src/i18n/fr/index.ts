@@ -15,6 +15,7 @@ import exporting from './export.json'
 import foliage from './foliage.json'
 import generation from './generation.json'
 import gui from './gui.json'
+import image from './image.json'
 import imageView from './imageView.json'
 import inspector from './inspector.json'
 import landscape from './landscape.json'
@@ -58,6 +59,7 @@ export const fr = {
   ...foliage,
   ...generation,
   ...gui,
+  ...image,
   ...imageView,
   ...inspector,
   ...landscape,

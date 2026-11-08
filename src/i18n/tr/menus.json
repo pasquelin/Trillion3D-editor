@@ -95,7 +95,9 @@
         "palette": "Palet’i açar veya kapatır: grafiğe sürüklenebilecek, ailelere göre düzenlenmiş düğümler",
         "stats": "İstatistikleri açar veya kapatır: materyal grafiğinin ne kadara mal olduğu ve motorun orada neyi reddettiği",
         "generator": "Üretim’i açar veya kapatır: bulut yapay zekâsının yaptığı bir 3B model, görüntü, materyal ya da gökyüzü; projeye kaydedilir.",
-        "library": "Kitaplığı açar ya da kapatır: tüm başlangıç noktaları, tür ve aileye göre; oluşturmak ya da sahneye sürüklemek için"
+        "library": "Kitaplığı açar ya da kapatır: tüm başlangıç noktaları, tür ve aileye göre; oluşturmak ya da sahneye sürüklemek için",
+        "layers": "Katmanlar’ı açar veya kapatır: görüntünün yığını; yeniden sıralamak, gizlemek, kilitlemek, birleştirmek için",
+        "text": "Metin’i açar veya kapatır: etkin metnin yazı tipi, boyu, rengi ve yerleşimi"
       },
       "licences": "Düzenleyicinin içerdiği her yazılımın lisans metninin tamamı",
       "save": "Ön plandaki belgeyi projeye yazar: sahne, materyal, arayüz… Kaydedilene kadar sekmesindeki bir nokta bunu belirtir.",
@@ -104,6 +106,8 @@
       "copy": "Ön plandaki sekmede seçili olanı, daha sonra burada ya da aynı türden başka bir belgede yapıştırmak üzere alıkoyar. Bu pano stüdyonun kendi panosudur: sistemin panosuna dokunmaz.",
       "paste": "Kopyalanmış olanı ön plandaki sekmeye yerleştirir ve seçer. İki kez yapıştırmak iki ayrı kopya yerleştirir.",
       "delete": "Ön plandaki sekmede seçili olan her şeyi kaldırır. Kalıcı olarak kaybolmaz: ⌘Z onu geri getirir.",
+      "group": "Önplandaki sekmede seçili olanı tek bir grup altında toplar: sahnenin aktörlerini, bir resmin katmanlarını. ⌘Z gruplamayı geri alır.",
+      "ungroup": "Önplandaki sekmede seçili grupları çözer; grupların içindekiler yerlerinde, kıpırdamadan kalır.",
       "selectAll": "Ön plandaki sekmenin tuttuğu her şeyi seçer: sahnenin aktörleri, bir materyalin düğümleri…"
     },
     "showFlags": {

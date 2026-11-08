@@ -7,7 +7,7 @@
       "body": "Ekspor mengambil file seperti yang tersimpan. Dokumen-dokumen ini punya perubahan yang belum disimpan: {{files}}",
       "saveAll": "Simpan semua",
       "exportAnyway": "Ekspor tanpa menyimpan",
-      "compressed": "Suara terkompresi ({{files}}) tidak dapat ditulis ulang: suntingannya akan masuk ke file WAV baru, dan game yang diekspor tetap memainkan aslinya."
+      "beside": "File-file ini tidak ditulis ulang dalam formatnya ({{files}}) — suara terkompresi, gambar yang bukan PNG: suntingannya akan masuk ke file baru di sebelah masing-masing (WAV, PNG), dan game yang diekspor tetap memakai file asli."
     },
     "player": {
       "loading": "Memuat…",

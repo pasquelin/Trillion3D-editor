@@ -7,15 +7,18 @@ import { useEditorStore } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
 import { documentId, useFrontDocument, type DocumentKind } from './documents'
 import { entryUnavailable, runEntry } from './menuRunner'
-import { menuRows, MENUS, type MenuRowEntry, type ToggleSetting } from './menus'
+import { entryLabelKey, menuRows, MENUS, type MenuRowEntry } from './menus'
 
 /** A switch of the menus is its action: the log hears it, and what the action refuses is greyed. */
 
 const tick = () => new Promise(resolve => setTimeout(resolve, 0))
 
-function toggle(setting: ToggleSetting): MenuRowEntry {
-  const row = MENUS.flatMap(menuRows).find(one => one.type === 'toggle' && one.setting === setting)
-  if (!row) throw new Error(`No toggle row ${setting}`)
+/** The switch whose row reads `label`. */
+function toggle(label: string): MenuRowEntry {
+  const row = MENUS.flatMap(menuRows).find(
+    one => one.type === 'toggle' && entryLabelKey(one) === label,
+  )
+  if (!row) throw new Error(`No toggle row ${label}`)
   return row
 }
 
@@ -39,8 +42,14 @@ beforeEach(() => {
 
 describe('the menus’ switches', () => {
   it('run the action each one names, and the view follows it', async () => {
-    const chosen: ToggleSetting[] = ['grid', 'gameView', 'projection', 'local', 'show:fog']
-    for (const setting of chosen) runEntry(toggle(setting))
+    const chosen = [
+      'menus.items.grid',
+      'commands.sceneGameView.title',
+      'commands.sceneProjection.title',
+      'menus.items.localSpace',
+      'menus.showFlags.fog',
+    ]
+    for (const label of chosen) runEntry(toggle(label))
     await tick()
 
     expect(ran).toEqual([
@@ -61,8 +70,8 @@ describe('the menus’ switches', () => {
 
   it('are greyed while their action cannot run: Follow, with no view to follow in', () => {
     useLevelStore.setState({ selection: [] })
-    expect(entryUnavailable(toggle('following'))).toBeTruthy()
-    expect(entryUnavailable(toggle('grid'))).toBeNull()
+    expect(entryUnavailable(toggle('commands.sceneFrameFollow.title'))).toBeTruthy()
+    expect(entryUnavailable(toggle('menus.items.grid'))).toBeNull()
   })
 })
 
@@ -118,7 +127,8 @@ describe('File › Save', () => {
   })
 
   it('stays greyed on a tab with nothing to save', () => {
-    inFront('image', 'Textures/a.png')
+    // A picture is painted and saved; a film opened in the same kind of tab is only shown.
+    inFront('image', 'Videos/a.mp4')
 
     expect(entryUnavailable(saveRow())).toBeTruthy()
     useFrontDocument.setState({ id: null })

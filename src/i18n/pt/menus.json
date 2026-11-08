@@ -95,7 +95,9 @@
         "palette": "Abre ou fecha a Paleta: os nós que o grafo pode conter, por família, para arrastar sobre o grafo",
         "stats": "Abre ou fecha as Estatísticas: o custo do grafo do material, e o que o motor recusa nele",
         "generator": "Abre ou fecha a Geração: um modelo 3D, uma imagem, um material ou um céu criados por uma IA em nuvem, guardados no projeto",
-        "library": "Abre ou fecha a Biblioteca: todos os pontos de partida, por tipo e por família, para criar ou arrastar para a cena"
+        "library": "Abre ou fecha a Biblioteca: todos os pontos de partida, por tipo e por família, para criar ou arrastar para a cena",
+        "layers": "Abre ou fecha Camadas: a pilha da imagem, para reordenar, ocultar, bloquear e mesclar",
+        "text": "Abre ou fecha Texto: a fonte, o corpo, a cor e a disposição do texto ativo"
       },
       "licences": "O texto completo da licença de cada software distribuído com o editor",
       "save": "Salva no projeto o documento em primeiro plano: a cena, um material, uma interface… Enquanto não estiver salvo, um ponto na aba indica isso.",
@@ -104,6 +106,8 @@
       "copy": "Guarda o que está selecionado na aba em primeiro plano para colar depois, aqui ou em outro documento do mesmo tipo. Esta área de transferência é a do estúdio: não altera a do sistema.",
       "paste": "Coloca o que foi copiado na aba em primeiro plano e o seleciona. Colar duas vezes coloca duas cópias distintas.",
       "delete": "Remove tudo o que está selecionado na aba em primeiro plano. Nada é perdido de forma definitiva: ⌘Z o traz de volta.",
+      "group": "Agrupa sob um mesmo grupo o que está selecionado na aba em primeiro plano: os atores da cena, as camadas de uma imagem. ⌘Z desfaz o agrupamento.",
+      "ungroup": "Desfaz os grupos selecionados na aba em primeiro plano; o que eles continham fica no lugar, sem se mover.",
       "selectAll": "Seleciona tudo o que a aba em primeiro plano contém: os atores da cena, os nós de um material…"
     },
     "showFlags": {

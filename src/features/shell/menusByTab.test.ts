@@ -4,7 +4,7 @@ import { registerAllActions } from '@/core/actions/catalog'
 import { onAction } from '@/core/actions/registry'
 import { runCommand } from './commandRunner'
 import { documentId, useFrontDocument } from './documents'
-import { menuRows, shownMenus, type MenuDef } from './menus'
+import { entryLabelKey, menuRows, shownMenus, type MenuDef } from './menus'
 import type { PanelState } from './panels'
 
 const LEVEL: PanelState = { documentKind: 'level', materialType: null }
@@ -13,7 +13,9 @@ const MATERIAL: PanelState = { documentKind: 'material', materialType: 'material
 /** What a menu bar offers: its menus' ids, and every row's action or command. */
 const offered = (menus: MenuDef[]) => ({
   menus: menus.map(menu => menu.id),
-  rows: menus.flatMap(menuRows).map(row => (row.type === 'action' ? row.action : row.label)),
+  rows: menus
+    .flatMap(menuRows)
+    .map(row => (row.type === 'action' ? row.action : entryLabelKey(row))),
 })
 
 const ran: string[] = []

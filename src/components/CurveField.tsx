@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
-import { greyed } from '@/components/fieldDisabled'
-import { PropertyLine } from '@/components/PropertyLine'
-import { ResetButton } from '@/components/ResetButton'
+import { greyed } from './fieldDisabled'
+import { PropertyLine } from './PropertyLine'
+import { ResetButton } from './ResetButton'
 import { beginEditGesture, endEditGesture } from '@/core/gesture'
 import { paintOn } from '@/engines/core/canvas2d'
 import { memoPalette, rootColour } from '@/engines/core/palette'
 import { cn } from '@/helpers/cn'
 import { useRepaintOnResize } from '@/hooks/useRepaintOnResize'
-import type { CurvePoint } from '@/model/particleSystem'
+import type { CurvePoint } from '@/model/curve'
 import {
   hitPoint,
   insertPoint,
@@ -19,7 +19,7 @@ import {
   xOf,
   yOf,
   type CurveBox,
-} from '../curveGeometry'
+} from './curveGeometry'
 
 const PAD = 6
 
@@ -30,7 +30,7 @@ const readPalette = memoPalette(() => ({
   point: rootColour('--color-text'),
 }))
 
-type ParticleCurveFieldProps = {
+type CurveFieldProps = {
   label: string
   /** Tooltip attributes already resolved, worn by the label. */
   hint?: Record<string, string>
@@ -45,11 +45,12 @@ type ParticleCurveFieldProps = {
 }
 
 /**
- * A multiplier over the loop, drawn as a curve editor draws a float curve: points joined by
- * straight lines (the engine plays it linearly), dragged to change, a double-click on the line
- * adding one and on a point removing it. The line at 1 is the value unchanged.
+ * A curve, drawn as a curve editor draws a float curve: points joined by straight lines, dragged to
+ * change, a double-click on the line adding one and on a point removing it. Shared by the particles
+ * (a multiplier over the loop, the line at 1 the value unchanged), the foliage and the image
+ * editor's Curves (tones in to tones out, held to the square with `top`).
  */
-export function ParticleCurveField({
+export function CurveField({
   label,
   hint,
   disabled,
@@ -58,7 +59,7 @@ export function ParticleCurveField({
   onReset,
   scId,
   top,
-}: ParticleCurveFieldProps) {
+}: CurveFieldProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const held = useRef(points)
   const dragged = useRef<number | null>(null)

@@ -41,6 +41,7 @@
       "copyHint": "Giữ dòng này để dán ở đây hoặc trong một bảng khác",
       "paste": "Dán",
       "pasteHint": "Thêm dòng đã sao chép vào cuối, với các giá trị mà bảng này có thể nhận",
+      "nothingToPaste": "Hãy sao chép một dòng trước.",
       "remove": "Xóa",
       "removeHint": "Bỏ dòng này khỏi bảng"
     },

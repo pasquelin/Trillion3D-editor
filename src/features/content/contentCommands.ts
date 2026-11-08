@@ -3,6 +3,7 @@ import { askConfirm } from '@/features/shell/dialogStore'
 import { i18n } from '@/i18n/i18n'
 import { placedModel } from '@/model/compiledModel'
 import { opensAsSky } from '@/model/skybox'
+import { onDisk } from '@/project/fileOps'
 import { roleFolderOf } from '@/project/roleFolders'
 import { writeLog } from '@/stores/editor'
 import { projectFs } from '@/stores/project'
@@ -68,7 +69,7 @@ export async function placeModel(manifest: string): Promise<void> {
 }
 
 export async function createFolder(parent: string): Promise<void> {
-  const path = await freePath(projectFs(), joinPath(parent, t('explorer.newFolderName')))
+  const path = await freePath(onDisk(projectFs()), joinPath(parent, t('explorer.newFolderName')))
   if (!(await run('files.mkdir', { path })).ok) return
   selectEntries([path])
   startRename(path)

@@ -38,17 +38,20 @@ export function DataTableDocument({ path }: { path: string }) {
     },
   })
   // Édition's Copier, Coller, Dupliquer and Supprimer on the picked row while this tab is in front;
-  // Coller only once something is copied, so its row is greyed before.
-  const copied = useRowClipboard(state => state.row !== null)
+  // Coller only once something is copied: its row is greyed before, saying so.
   const verbs = useMemo((): FrontVerbs => {
     const rows = rowCommands(path, 'menu')
     return {
       copy: rows.copy,
-      ...(copied ? { paste: rows.paste } : {}),
+      paste: rows.paste,
       duplicate: rows.duplicate,
       delete: rows.remove,
+      refuses: {
+        paste: () =>
+          useRowClipboard.getState().row === null ? t('dataTable.menu.nothingToPaste') : null,
+      },
     }
-  }, [copied, path])
+  }, [path, t])
   useFrontVerbs(documentId('dataTable', path), verbs)
   const table = file.value
   // Said of the table as it stood, in that view: past either, it speaks of nothing on screen.

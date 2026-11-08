@@ -1,13 +1,13 @@
 import { clamp } from '@shared/numeric'
+import type { Rect } from './canvasState'
 import type { Point, Size } from '../core/geometry'
 
 /**
- * Where a page sits on screen — AI Desktop Studio's canvas viewport (`engines/canvas/viewport.ts`),
- * the part the interface editor and the image viewer zoom and frame with. `x` and `y` are the
- * screen position of the page's top-left corner in CSS pixels; `scale` is how many screen pixels
- * one page pixel takes.
+ * Where the document sits on screen. `x` and `y` are the screen position of the document's
+ * top-left corner in CSS pixels; `scale` is how many screen pixels one document pixel takes.
  *
- * Session state, not document state: it is never serialized, and ⌘Z does not give a zoom back.
+ * Session state, not document state: it is never serialized with the canvas, and ⌘Z does not
+ * give a zoom back.
  */
 export type Viewport = { x: number; y: number; scale: number }
 
@@ -23,6 +23,31 @@ export const WHEEL_PER_DOUBLING = 250
 
 export const IDENTITY_VIEWPORT: Viewport = { x: 0, y: 0, scale: 1 }
 
+/**
+ * Everything about how a document is looked at rather than what it holds. Kept out of
+ * `CanvasState` deliberately: none of it belongs in a saved file, and none of it belongs in the
+ * undo stack — ⌘Z after a pan has to give a brush stroke back, not a scroll position.
+ */
+export type CanvasView = {
+  viewport: Viewport
+  rulers: boolean
+  guides: boolean
+  snap: boolean
+  /** The pixel grid, drawn once zoomed in far enough for one pixel to be told from the next. */
+  grid: boolean
+  /** The active layer's mask shown alone, in greys, in place of the picture. */
+  maskAlone: boolean
+}
+
+export const DEFAULT_VIEW: CanvasView = {
+  viewport: IDENTITY_VIEWPORT,
+  rulers: true,
+  guides: true,
+  snap: true,
+  grid: true,
+  maskAlone: false,
+}
+
 export function sameViewport(a: Viewport, b: Viewport): boolean {
   return a.x === b.x && a.y === b.y && a.scale === b.scale
 }
@@ -30,6 +55,20 @@ export function sameViewport(a: Viewport, b: Viewport): boolean {
 export function clampCanvasScale(scale: number): number {
   if (!Number.isFinite(scale)) return 1
   return clamp(scale, CANVAS_MIN_SCALE, CANVAS_MAX_SCALE)
+}
+
+/**
+ * Half-pixel offset, or a one-pixel line spreads over two and comes out grey. Here rather than
+ * with the painters: the overlay, the crop chrome and the grips all snap to the same grid, and
+ * the convention belongs beside the screen-space maths it applies to.
+ */
+export function crisp(value: number): number {
+  return Math.round(value) + 0.5
+}
+
+/** The same convention on a DEVICE pixel, for a hairline one device pixel wide. */
+export function crispOn(value: number, resolution: number): number {
+  return (Math.round(value * resolution) + 0.5) / resolution
 }
 
 export function toScreen(viewport: Viewport, point: Point): Point {
@@ -50,21 +89,49 @@ export function zoomCanvasAt(viewport: Viewport, scale: number, anchor: Point): 
   return { scale: next, x: anchor.x - point.x * next, y: anchor.y - point.y * next }
 }
 
-/** The whole document visible and centred — never magnified. */
-export function fitTo(document: Size, host: Size): Viewport {
-  const width = Math.max(1, host.width - FIT_PADDING * 2)
-  const height = Math.max(1, host.height - FIT_PADDING * 2)
+/**
+ * The whole document visible and centred — never magnified.
+ *
+ * `inset` is what the chrome eats off the top and left — the ruler bands. Without it a document
+ * barely smaller than the panel is centred with its first rows under an opaque band, where they
+ * cannot be seen and cannot be painted.
+ */
+export function fitTo(document: Size, host: Size, inset: number = 0): Viewport {
+  const width = Math.max(1, host.width - inset - FIT_PADDING * 2)
+  const height = Math.max(1, host.height - inset - FIT_PADDING * 2)
   const room = Math.min(width / Math.max(1, document.width), height / Math.max(1, document.height))
-  return centerOn(document, host, clampCanvasScale(Math.min(1, room)))
+  return centerOn(document, host, clampCanvasScale(Math.min(1, room)), inset)
+}
+
+/**
+ * A picture laid inside a box, centred, shrunk to fit but never magnified — the rule `fitTo`
+ * keeps for a photograph, in document units rather than screen ones. Magnifying an imported picture to fill the
+ * canvas would blur it on arrival, with no way back to its own pixels.
+ */
+export function containIn(source: Size, box: Size): Rect {
+  const scale = Math.min(
+    1,
+    box.width / Math.max(1, source.width),
+    box.height / Math.max(1, source.height),
+  )
+  const width = source.width * scale
+  const height = source.height * scale
+
+  return {
+    x: Math.round((box.width - width) / 2),
+    y: Math.round((box.height - height) / 2),
+    width,
+    height,
+  }
 }
 
 /** Same framing as `fitTo`, at a scale the caller chose — ⌘1 lands here. */
-export function centerOn(document: Size, host: Size, scale: number): Viewport {
+export function centerOn(document: Size, host: Size, scale: number, inset: number = 0): Viewport {
   const next = clampCanvasScale(scale)
   return {
     scale: next,
-    x: Math.round((host.width - document.width * next) / 2),
-    y: Math.round((host.height - document.height * next) / 2),
+    x: inset + Math.round((host.width - inset - document.width * next) / 2),
+    y: inset + Math.round((host.height - inset - document.height * next) / 2),
   }
 }
 
@@ -81,9 +148,45 @@ const ZOOM_STOPS: readonly number[] = [
 const EPSILON = 1e-6
 
 export function nextZoom(scale: number): number {
+  // The ladder's own top, not the canvas bound: a ladder that ended elsewhere would put a step
+  // off itself, and the next step back would jump.
   return ZOOM_STOPS.find(stop => stop > scale + EPSILON) ?? ZOOM_STOPS.at(-1) ?? CANVAS_MAX_SCALE
 }
 
 export function previousZoom(scale: number): number {
   return ZOOM_STOPS.findLast(stop => stop < scale - EPSILON) ?? ZOOM_STOPS[0] ?? CANVAS_MIN_SCALE
+}
+
+/** The four ways the zoom bar, the keys and an agent move a view. */
+export type ZoomStep = 'in' | 'out' | 'fit' | 'actual'
+
+/**
+ * A view moved one way: in or out by one stop around the middle of what is seen — a key has no
+ * pointer to zoom towards, and the middle of the panel is not the middle of the view when the
+ * rulers' `inset` takes a bite out of it —, the whole document fitted, or one document pixel per
+ * screen pixel, centred: what ⌘1 means in every editor.
+ */
+export function zoomedViewport(
+  step: ZoomStep,
+  viewport: Viewport,
+  document: Size,
+  host: Size,
+  inset: number = 0,
+): Viewport {
+  if (step === 'fit') return fitTo(document, host, inset)
+  if (step === 'actual') return centerOn(document, host, 1, inset)
+  const middle = { x: (inset + host.width) / 2, y: (inset + host.height) / 2 }
+  const scale = step === 'in' ? nextZoom(viewport.scale) : previousZoom(viewport.scale)
+  return zoomCanvasAt(viewport, scale, middle)
+}
+
+/**
+ * The rectangle of the document that is currently on screen, in document coordinates. Rulers and
+ * grids draw from it rather than walking the whole document: at 2% a 4096² canvas would emit
+ * thousands of ticks nobody can see.
+ */
+export function visibleRect(viewport: Viewport, host: Size): Rect {
+  const start = toDocument(viewport, { x: 0, y: 0 })
+  const end = toDocument(viewport, { x: host.width, y: host.height })
+  return { x: start.x, y: start.y, width: end.x - start.x, height: end.y - start.y }
 }

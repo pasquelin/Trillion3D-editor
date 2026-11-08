@@ -6,7 +6,7 @@ import { PROJECT_ROLES } from '@/model/project'
 import { SEQUENCE_EXTENSION } from '@/model/sequence'
 import { sequenceFromOtio } from '@/model/sequenceOtio'
 import { joinPath, readJson, walkEntries, type FileSystem } from '@/vfs/types'
-import { moveFiles, type MoveOutcome } from './fileOps'
+import { moveFiles, onDisk, type MoveOutcome } from './fileOps'
 import type { RoleFolders } from '@shared/domain/folderRole'
 import { resolveRoleFolders, writeRoleCache } from './folderRoles'
 import { NOISE } from './layoutMigration'
@@ -86,7 +86,7 @@ async function moveSequences(
   const changes: PathChange[] = []
   for (const file of files) {
     const target = joinPath(sequences, file.path.slice(video.length + 1))
-    changes.push({ from: file.path, to: await freePathAmong(fs, target, claimed) })
+    changes.push({ from: file.path, to: await freePathAmong(onDisk(fs), target, claimed) })
   }
   return { moved: await moveFiles(fs, changes), kept: null }
 }

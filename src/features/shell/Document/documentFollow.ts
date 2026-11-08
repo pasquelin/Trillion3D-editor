@@ -8,6 +8,7 @@ import {
   documentIdParts,
   moveDocumentTab,
   openDocumentIds,
+  type DocumentKind,
 } from '../documents'
 import { dropTab } from './closeTab'
 
@@ -38,11 +39,33 @@ function landing(path: string, changes: readonly PathChange[]): string | null {
   return carried ? `${carried.to}${path.slice(carried.from.length)}` : null
 }
 
+/** The paths a document of `kind` stands at: one it holds, or one its tab is open on. */
+function placesOf(kind: DocumentKind): Set<string> {
+  const tabs = openDocumentIds().flatMap(id => {
+    const parts = documentIdParts(id)
+    return parts?.kind === kind && parts.path ? [parts.path] : []
+  })
+  return new Set([...(DOCUMENT_KIND_SPECS[kind].held?.() ?? []), ...tabs])
+}
+
+/**
+ * A document follows its file from `from` to `to`: what it holds, edits and history, then its tab.
+ * Not onto a place already taken — a tab open there, a document held there —, which keeps both
+ * where they are; false then.
+ */
+export function followDocument(kind: DocumentKind, from: string, to: string): boolean {
+  if (placesOf(kind).has(to)) return false
+  // What it holds first: the tab laid down at `to` reads it there, rather than the file.
+  DOCUMENT_KIND_SPECS[kind].move?.(from, to)
+  moveDocumentTab(documentId(kind, from), to)
+  return true
+}
+
 /**
  * After a batch of moves, every document the editor holds follows its file as the open scene
- * does: what it holds, edits and history, goes to the new path, its tab with it, and the paths it
- * stores follow as its file's did on disk (`written`: the files the move rewrote). A place already
- * taken — a tab open there, a document held there — keeps both where they are.
+ * does (`followDocument`), and the paths it stores follow as its file's did on disk (`written`:
+ * the files the move rewrote). The places taken are read before any moves: a document never
+ * lands where another stood when the batch began.
  */
 export function followOpenDocuments(
   changes: readonly PathChange[],
@@ -50,23 +73,14 @@ export function followOpenDocuments(
   written: readonly string[],
 ): void {
   dropTabsOfTrashed(changes)
-  const tabs = openDocumentIds().flatMap(id => {
-    const parts = documentIdParts(id)
-    return parts?.path ? [{ kind: parts.kind, path: parts.path }] : []
-  })
-  const held = heldPaths()
   const moves = DOCUMENT_KINDS.flatMap(kind => {
-    const taken = new Set([...held, ...tabs].filter(one => one.kind === kind).map(one => one.path))
+    const taken = placesOf(kind)
     return [...taken].flatMap(from => {
       const to = landing(from, changes)
       return to && !taken.has(to) ? [{ kind, from, to }] : []
     })
   })
-  for (const { kind, from, to } of moves) {
-    // What it holds first: the tab laid down at `to` reads it there, rather than the file.
-    DOCUMENT_KIND_SPECS[kind].move?.(from, to)
-    moveDocumentTab(documentId(kind, from), to)
-  }
+  for (const { kind, from, to } of moves) followDocument(kind, from, to)
   if (!follow) return
   // Held again: the moves above changed the paths.
   for (const { path, spec } of heldPaths()) {

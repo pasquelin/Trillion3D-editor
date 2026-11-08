@@ -12,7 +12,10 @@ export type CommandScope =
   | 'global'
   | 'scene'
   | 'explorer'
-  /** A picture in its viewer: the zoom keys, which the GUI page answers too under its own scope. */
+  /**
+   * A picture in its tab: the zoom keys, which the GUI page answers too under its own scope, and
+   * the image editor's tools and brush size, which the level's own letters must not take.
+   */
   | 'canvas'
   /**
    * An interface. Its own scope and not `scene`'s, as in AI Desktop Studio: ⌘Z in a GUI tab must
@@ -137,6 +140,49 @@ export type CommandId =
   | 'canvas.zoomOut'
   | 'canvas.zoomFit'
   | 'canvas.zoomActual'
+  | 'canvas.toolMove'
+  | 'canvas.toolHand'
+  | 'canvas.toolBrush'
+  | 'canvas.toolPencil'
+  | 'canvas.toolEraser'
+  | 'canvas.brushSmaller'
+  | 'canvas.brushLarger'
+  | 'canvas.swapColors'
+  | 'canvas.resetColors'
+  | 'canvas.toolCrop'
+  | 'canvas.toolSelectRectangle'
+  | 'canvas.toolSelectEllipse'
+  | 'canvas.toolSelectLasso'
+  | 'canvas.toolShapeRectangle'
+  | 'canvas.toolShapeLine'
+  | 'canvas.toolShapeArrow'
+  | 'canvas.toolShapeEllipse'
+  | 'canvas.toolShapePolygon'
+  | 'canvas.toolShapeStar'
+  | 'canvas.toolText'
+  | 'canvas.toolFill'
+  | 'canvas.toolPicker'
+  | 'canvas.cropApply'
+  | 'canvas.cropCancel'
+  | 'canvas.rulers'
+  | 'canvas.guides'
+  | 'canvas.snap'
+  | 'canvas.grid'
+  | 'canvas.clearGuides'
+  | 'canvas.newLayer'
+  | 'canvas.mergeDown'
+  | 'canvas.flatten'
+  | 'canvas.invertSelection'
+  | 'canvas.fill'
+  | 'canvas.clear'
+  | 'canvas.nudgeLeft'
+  | 'canvas.nudgeRight'
+  | 'canvas.nudgeUp'
+  | 'canvas.nudgeDown'
+  | 'canvas.nudgeLeftFar'
+  | 'canvas.nudgeRightFar'
+  | 'canvas.nudgeUpFar'
+  | 'canvas.nudgeDownFar'
   | 'gui.undo'
   | 'gui.redo'
   | 'sequencer.addKey'
@@ -168,6 +214,18 @@ export type CommandDescriptor = {
   helpKey: string
   /** What it ships with. `null` is legitimate: listed, searchable, waiting for a key. */
   defaultBinding: Signature | null
+  /**
+   * Runs again on every repeat of a held key, as a nudge or a brush's size steps on while held.
+   * Absent: one press is one command, however long the key is held.
+   */
+  repeats?: true
+  /**
+   * Its chord reaches it from a focused field, which has no use for it: a picture's zoom, rulers,
+   * guides, snap and grid, from its caption or from a number typed in Details. Absent, the chord
+   * is the field's — ⌘Z undoes its typing, ⌘A picks its words, ⌘E merges no layer under the caret
+   * —, unless the command is `global`, the editor's own (`reachesFromField`).
+   */
+  fromField?: true
 }
 
 /** The six commands that name a side of the level. */

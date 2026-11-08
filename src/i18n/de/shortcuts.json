@@ -216,6 +216,34 @@
       "title": "Tatsächliche Größe",
       "help": "Ein Bildpixel pro Bildschirmpixel: der einzige Maßstab, auf dem sich die Schärfe beurteilen lässt."
     },
+    "canvasToolMove": {
+      "title": "Verschieben-Werkzeug",
+      "help": "Aktiviert den Zeiger: ein Ziehen verschiebt die aktive Ebene, und ihre Griffe ändern ihre Größe oder drehen sie."
+    },
+    "canvasToolHand": {
+      "title": "Handwerkzeug",
+      "help": "Aktiviert die Hand: ein Ziehen verschiebt die Ansicht, ohne das Dokument anzurühren. Die Leertaste gedrückt zu halten tut dasselbe, ohne das Werkzeug zu wechseln."
+    },
+    "canvasToolBrush": {
+      "title": "Pinselwerkzeug",
+      "help": "Aktiviert den Pinsel mit weichem Rand: Er malt auf der aktiven Ebene, in der Farbe und Größe der Optionsleiste."
+    },
+    "canvasToolPencil": {
+      "title": "Buntstift-Werkzeug",
+      "help": "Aktiviert den Bleistift mit hartem Rand: dieselbe Geste wie beim Pinsel, ohne die weiche Kante."
+    },
+    "canvasToolEraser": {
+      "title": "Radiergummi-Werkzeug",
+      "help": "Aktiviert den Radiergummi: Er löscht bis zur Transparenz dort, wo die Hand vorbeigeht."
+    },
+    "canvasBrushSmaller": {
+      "title": "Pinsel verkleinern",
+      "help": "Verkleinert den Durchmesser von Pinsel, Buntstift und Radiergummi um eine Stufe der Skala."
+    },
+    "canvasBrushLarger": {
+      "title": "Pinsel vergrößern",
+      "help": "Vergrößert den Durchmesser von Pinsel, Buntstift und Radiergummi um eine Stufe der Skala."
+    },
     "appNew": {
       "title": "Neu…",
       "help": "Öffnet das Fenster, das ein Projekt oder ein Dokument erstellt, von jedem Bildschirm aus"
@@ -501,6 +529,150 @@
     "skyboxProbes": {
       "title": "Lichtsonden",
       "help": "Zeigt oder verbirgt die Prüfkugeln. Ein Himmel wird danach beurteilt, was er beleuchtet, nicht nach seinem eigenen Bild."
+    },
+    "canvasToolCrop": {
+      "title": "Zuschneiden-Werkzeug",
+      "help": "Aktiviert den Zuschnittrahmen. Einen Rahmen ziehen, dann ⏎ zum Zuschneiden oder ⎋ zum Verwerfen."
+    },
+    "canvasToolSelectRectangle": {
+      "title": "Rechteckige Auswahl",
+      "help": "Aktiviert die rechteckige Auswahl. Das Ausgewählte begrenzt den Pinsel, den Radierer und die Füllung."
+    },
+    "canvasToolSelectEllipse": {
+      "title": "Elliptische Auswahl",
+      "help": "Aktiviert die elliptische Auswahl: ein Ziehen schreibt die Ellipse in das überstrichene Rechteck ein, und Umschalt macht daraus einen Kreis."
+    },
+    "canvasToolSelectLasso": {
+      "title": "Lasso",
+      "help": "Aktiviert das Lasso: die Auswahl folgt der Hand, freihändig."
+    },
+    "canvasToolShapeRectangle": {
+      "title": "Rechteckform",
+      "help": "Aktiviert das Zeichnen eines Rechtecks auf der aktiven Ebene; Umschalt macht daraus ein Quadrat."
+    },
+    "canvasToolShapeLine": {
+      "title": "Linienform",
+      "help": "Aktiviert das Zeichnen einer Linie. In derselben Gruppe wie das Rechteck, daher seine Taste mit zusätzlichem Umschalt."
+    },
+    "canvasToolShapeArrow": {
+      "title": "Pfeilform",
+      "help": "Aktiviert das Zeichnen eines Pfeils, vom Beginn des Ziehens bis dorthin, wo die Hand loslässt."
+    },
+    "canvasToolShapeEllipse": {
+      "title": "Ellipsenform",
+      "help": "Aktiviert das Zeichnen einer Ellipse auf der aktiven Ebene; Umschalt macht daraus einen Kreis."
+    },
+    "canvasToolShapePolygon": {
+      "title": "Polygonform",
+      "help": "Aktiviert das Zeichnen eines regelmäßigen Vielecks, dessen Seitenzahl vor dem Zeichnen in der Optionsleiste eingestellt wird."
+    },
+    "canvasToolShapeStar": {
+      "title": "Sternform",
+      "help": "Aktiviert das Zeichnen eines Sterns, dessen Anzahl an Zacken vor dem Zeichnen in der Optionsleiste eingestellt wird."
+    },
+    "canvasToolText": {
+      "title": "Textwerkzeug",
+      "help": "Aktiviert den Text: Ein Klick setzt eine Zeile, die mit ihren Wörtern wächst, ein Ziehen eine Zone, in der sie umbrechen. Man tippt sofort auf das Bild."
+    },
+    "canvasToolFill": {
+      "title": "Farbeimer-Werkzeug",
+      "help": "Aktiviert die Füllung: ein Klick füllt die Ebene oder die Auswahl, wenn es eine gibt."
+    },
+    "canvasToolPicker": {
+      "title": "Pipettenwerkzeug",
+      "help": "Aktiviert die Pipette: ein Klick nimmt die Farbe unter dem Zeiger auf und gibt sie an den Pinsel weiter."
+    },
+    "canvasCropApply": {
+      "title": "Zuschnitt anwenden",
+      "help": "Beschneidet das Dokument auf den gesetzten Rahmen. ⌘Z gibt den Rahmen und die abgeschnittenen Pixel zurück."
+    },
+    "canvasCropCancel": {
+      "title": "Zuschnitt verwerfen",
+      "help": "Nimmt den Zuschnittrahmen weg, ohne überhaupt etwas zu beschneiden."
+    },
+    "canvasRulers": {
+      "title": "Lineale",
+      "help": "Zeigt oder verbirgt die beiden Maßlineale oben und links. Von ihnen werden die Hilfslinien herausgezogen."
+    },
+    "canvasGuides": {
+      "title": "Hilfslinien",
+      "help": "Zeigt oder verbirgt die auf dem Bild liegenden Hilfslinien. Sie zu verbergen löscht sie nicht."
+    },
+    "canvasGrid": {
+      "title": "Pixelraster",
+      "help": "Zeigt oder verbirgt das Pixelraster, das erst erscheint, wenn das Bild weit genug vergrößert ist, um ein Pixel vom nächsten zu unterscheiden."
+    },
+    "canvasSnap": {
+      "title": "Einrasten",
+      "help": "Lässt das Gezogene an den Hilfslinien, an den Bildrändern und an der Bildmitte einrasten, auf wenige Pixel genau."
+    },
+    "canvasClearGuides": {
+      "title": "Hilfslinien entfernen",
+      "help": "Entfernt alle Hilfslinien vom Bild. Rückgängig zu machen wie jede andere Änderung."
+    },
+    "canvasMergeDown": {
+      "title": "Ebenen zusammenführen",
+      "help": "Vereint eine ausgewählte Ebene mit der direkt darunter liegenden zu einer einzigen, die den Namen der unteren behält. Mehrere: Sie werden zu einer einzigen vereint, an der Stelle und unter dem Namen der obersten."
+    },
+    "canvasFlatten": {
+      "title": "Auf eine Ebene reduzieren",
+      "help": "Reduziert den ganzen Stapel auf eine einzige Ebene: verborgene Ebenen gehen verloren, sie werden nicht vereint."
+    },
+    "canvasNewLayer": {
+      "title": "Neue Ebene",
+      "help": "Fügt direkt über der aktiven Ebene eine transparente Ebene hinzu und aktiviert sie."
+    },
+    "canvasInvertSelection": {
+      "title": "Auswahl umkehren",
+      "help": "Wählt aus, was nicht ausgewählt war, und hebt die Auswahl des Übrigen auf."
+    },
+    "canvasFill": {
+      "title": "Füllen",
+      "help": "Füllt die aktive Ebene mit der Pinselfarbe, oder nur die Auswahl, falls eine vorhanden ist."
+    },
+    "canvasClear": {
+      "title": "Löschen",
+      "help": "Macht die aktive Ebene transparent, oder nur die Auswahl, falls eine vorhanden ist."
+    },
+    "canvasNudgeLeft": {
+      "title": "Nach links verschieben",
+      "help": "Verschiebt die aktive Ebene um einen Pixel nach links, oder die Auswahl, wenn ein Auswahlwerkzeug aktiviert ist."
+    },
+    "canvasNudgeRight": {
+      "title": "Nach rechts verschieben",
+      "help": "Verschiebt die aktive Ebene um einen Pixel nach rechts, oder die Auswahl, wenn ein Auswahlwerkzeug aktiviert ist."
+    },
+    "canvasNudgeUp": {
+      "title": "Nach oben verschieben",
+      "help": "Verschiebt die aktive Ebene um einen Pixel nach oben, oder die Auswahl, wenn ein Auswahlwerkzeug aktiviert ist."
+    },
+    "canvasNudgeDown": {
+      "title": "Nach unten verschieben",
+      "help": "Verschiebt die aktive Ebene um einen Pixel nach unten, oder die Auswahl, wenn ein Auswahlwerkzeug aktiviert ist."
+    },
+    "canvasNudgeLeftFar": {
+      "title": "Um 10 nach links verschieben",
+      "help": "Verschiebt die aktive Ebene um zehn Pixel nach links, oder die Auswahl, wenn ein Auswahlwerkzeug aktiviert ist."
+    },
+    "canvasNudgeRightFar": {
+      "title": "Um 10 nach rechts verschieben",
+      "help": "Verschiebt die aktive Ebene um zehn Pixel nach rechts, oder die Auswahl, wenn ein Auswahlwerkzeug aktiviert ist."
+    },
+    "canvasNudgeUpFar": {
+      "title": "Um 10 nach oben verschieben",
+      "help": "Verschiebt die aktive Ebene um zehn Pixel nach oben, oder die Auswahl, wenn ein Auswahlwerkzeug aktiviert ist."
+    },
+    "canvasNudgeDownFar": {
+      "title": "Um 10 nach unten verschieben",
+      "help": "Verschiebt die aktive Ebene um zehn Pixel nach unten, oder die Auswahl, wenn ein Auswahlwerkzeug aktiviert ist."
+    },
+    "canvasSwapColors": {
+      "title": "Farben tauschen",
+      "help": "Bringt die Hintergrundfarbe nach vorn und die Vordergrundfarbe nach hinten."
+    },
+    "canvasResetColors": {
+      "title": "Standardfarben",
+      "help": "Stellt Schwarz in den Vordergrund und Weiß in den Hintergrund."
     }
   },
   "keys": {

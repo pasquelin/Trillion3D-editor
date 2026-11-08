@@ -1,4 +1,4 @@
-import { EMBEDDED_FONTS } from '@shared/domain/font'
+import { EMBEDDED_FONTS, FONTS_DIR } from '@shared/domain/font'
 import { inBatches } from '@shared/collections'
 import { messageOf } from '@shared/guards'
 import { editorUrl, servedFolder } from '@/engine/loadEngine'
@@ -13,7 +13,6 @@ import { decoder, encoder } from '@/vfs/types'
 import {
   DOCUMENT_INDEXES,
   ENGINE_DIR,
-  FONTS_DIR,
   GAME_DIR,
   GAME_MANIFEST,
   PLAYER_DIR,

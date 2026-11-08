@@ -65,23 +65,27 @@ const OFF_MENU: Partial<Record<CommandId, () => void>> = {
 }
 
 /**
- * Whether a command can run now; a row greyed in its menu is just as unreachable by its key, and
- * a row not shown for the tab in front does nothing there, quietly — the level's keys among them.
+ * What a command's key does now: its menu row, run as a click runs it, on the tab in front unless
+ * `target` says the level — or refused where the row is greyed, and where it is not shown for the
+ * tab in front, the level's keys among them.
  */
-function commandAvailable(id: CommandId, target: RowTarget): boolean {
+export function commandAnswer(
+  id: CommandId,
+  target: RowTarget = 'front',
+): (() => void) | 'refused' {
   const entry = ENTRY_OF.get(id)
-  if (entry) return entryShown(entry, panelStateOf()) && entryUnavailable(entry, target) === null
-  return OFF_MENU[id] !== undefined && meets('levelDocument', panelStateOf())
+  if (entry)
+    return entryShown(entry, panelStateOf()) && entryUnavailable(entry, target) === null
+      ? () => runEntry(entry, target)
+      : 'refused'
+  const run = OFF_MENU[id]
+  return run && meets('levelDocument', panelStateOf()) ? run : 'refused'
 }
 
-/**
- * Runs a keyboard command the way its menu row would, on the tab in front unless `target` says the
- * level. False when nothing answers it here.
- */
+/** Runs a keyboard command the way its menu row would. False when nothing answers it here. */
 export function runCommand(id: CommandId, target: RowTarget = 'front'): boolean {
-  if (!commandAvailable(id, target)) return false
-  const entry = ENTRY_OF.get(id)
-  if (entry) runEntry(entry, target)
-  else OFF_MENU[id]?.()
+  const answer = commandAnswer(id, target)
+  if (answer === 'refused') return false
+  answer()
   return true
 }

@@ -19,7 +19,9 @@
     "palette": "Paleta",
     "stats": "Estadísticas",
     "generator": "Generación",
-    "library": "Biblioteca"
+    "library": "Biblioteca",
+    "layers": "Capas",
+    "text": "Texto"
   },
   "place": {
     "category": "Categoría",
@@ -210,9 +212,9 @@
   },
   "undoHistory": {
     "noLevel": "No hay ninguna escena ni documento abierto: el historial de deshacer del que está en primer plano se mostrará aquí.",
-    "empty": "Nada que deshacer por ahora: cada cambio en la escena aparecerá aquí, y un clic en uno de ellos vuelve a él.",
+    "empty": "Nada que deshacer por ahora: cada cambio en el documento en primer plano aparecerá aquí, y un clic en uno de ellos vuelve a ese punto.",
     "start": "Apertura de la escena",
-    "startHint": "Vuelve a la escena tal como se abrió: todos los pasos de abajo se deshacen y pueden rehacerse",
+    "startHint": "Vuelve al documento tal como se abrió: todos los pasos de abajo se deshacen y pueden rehacerse",
     "trimmed": "Paso más antiguo conservado",
     "trimmedHint": "Vuelve hasta el punto más lejano al que llega el historial: los pasos más antiguos se olvidaron, más allá del límite",
     "undoToHint": "Vuelve justo después de este paso: los que siguen se deshacen y pueden rehacerse hasta el próximo cambio",
@@ -221,7 +223,7 @@
     "andMore_many": "{{names}} y {{count, number}} otros",
     "andMore_other": "{{names}} y {{count, number}} otros",
     "clear": "Borrar el historial",
-    "clearHint": "Olvida todos los pasos de deshacer de la escena: queda tal cual, con los cambios sin guardar incluidos, pero ya no se puede deshacer nada de antes",
+    "clearHint": "Olvida todos los pasos de deshacer del documento en primer plano: queda tal cual, con los cambios sin guardar incluidos, pero ya no se puede deshacer nada de antes",
     "clearNone": "El historial está vacío: no hay nada que borrar",
     "kinds": {
       "move": "Mover con los manipuladores",
@@ -229,7 +231,14 @@
       "foliage": "Pintar el follaje",
       "sequencer": "Editar una secuencia",
       "files": "Seguir un archivo movido",
-      "edit": "Modificación"
+      "pixels": "Pintar la imagen",
+      "layer": "Modificar una capa",
+      "guide": "Colocar una guía",
+      "edit": "Modificación",
+      "layerAdd": "Añadir una capa",
+      "layerMove": "Mover una capa",
+      "layerText": "Escribir en un texto",
+      "layerBox": "Redimensionar el marco de un texto"
     },
     "startOf": "Apertura de {{name}}",
     "codeOwn": "El editor de código conserva su propio historial: ⌘Z y ⇧⌘Z dentro del texto. Abajo, el de la escena."

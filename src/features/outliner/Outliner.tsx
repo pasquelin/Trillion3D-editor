@@ -15,7 +15,7 @@ import { act, actionNamed } from '@/core/actions/registry'
 import { LIST_ONLY, type CollectionState } from '@/helpers/collectionState'
 import { IS_MAC } from '@/helpers/platform'
 import { foldTreeBranch } from '@/helpers/treeExpansion'
-import { isTyping } from '@/helpers/typing'
+import { takesKey } from '@/helpers/typing'
 import { useLatest } from '@/hooks/useLatest'
 import { usePointerMenu } from '@/hooks/usePointerMenu'
 import { actorById, isWithin } from '@/model/hierarchy'
@@ -157,7 +157,7 @@ function OutlinerTree() {
 
   // F2 renames while the Outliner holds the focus: the name is typed here.
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
-    if (isTyping(event.target)) return
+    if (takesKey(event)) return
     const signature = signatureOf(event.nativeEvent, IS_MAC)
     const anchor = useLevelStore.getState().selection.at(-1)
     if (commandFor(signature, 'scene', currentOverrides()) !== 'scene.rename' || !anchor) return

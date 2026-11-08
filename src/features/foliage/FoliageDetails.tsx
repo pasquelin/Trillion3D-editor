@@ -33,7 +33,7 @@ import {
   type FoliageVolume,
 } from '@/model/foliage'
 import { needOn, needSentence } from '@/features/details/fieldNeeds'
-import { ParticleCurveField } from '@/features/particles/components/ParticleCurveField'
+import { CurveField } from '@/components/CurveField'
 import { GROUND_MATERIAL_CHANNELS, type GroundMaterialChannel } from '@/model/world'
 import { QuietButton } from '@/features/landscape/QuietButton'
 import {
@@ -562,7 +562,7 @@ function UnitCurveField({
   disabled?: boolean
 }) {
   return (
-    <ParticleCurveField
+    <CurveField
       label={label}
       hint={hint}
       disabled={disabled}

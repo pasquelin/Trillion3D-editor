@@ -3,16 +3,17 @@
  * author writes, and keeps `sources.json`, the record that makes the built files the translation
  * memory. Each line takes, in this order:
  *
- * 1. AI Desktop Studio's translation when ADS has the same key with the same English and French
- *    (ISO: nothing outranks it);
- * 2. its current translation when the English + French it was made from (its hash in
- *    `sources.json`) are today's, or one set aside when they changed (`stale`), now they are back;
- * 3. ADS's translation of the same English + French under another key;
- * 4. a translator's checked output, when a round is applied (`apply.ts`);
- * 5. otherwise the English, listed as pending: `allLanguages.test.ts` flags it, a round takes it.
+ * 1. its current translation when the English + French it was made from (its hash in
+ *    `sources.json`) are today's: a line corrected by hand keeps its correction;
+ * 2. AI Desktop Studio's translation when ADS has the same key with the same English and French —
+ *    a starting point for a new line, no longer a rule over the editor's own (AGENTS.md);
+ * 3. one set aside when its English or French changed (`stale`), now they are back;
+ * 4. ADS's translation of the same English + French under another key;
+ * 5. a translator's checked output, when a round is applied (`apply.ts`);
+ * 6. otherwise the English, listed as pending: `allLanguages.test.ts` flags it, a round takes it.
  *
  * A line a review sent back (`round.ts --keys`) is the exception: its checked output replaces its
- * current translation (2 and 3), never ADS's identical line (1), and is recorded like any other.
+ * current translation, and is recorded like any other.
  *
  * A translation whose English or French changed is set aside (`stale`): the next round shows it to
  * the translator, and the line gets it back if its source returns.
@@ -220,15 +221,17 @@ export function assemble(options: AssembleOptions = {}) {
       const text = current.get(key)
       const from =
         text === undefined ? undefined : madeFrom(key, recorded.get(key), readsEnglish(key))
-      const fromAds = adsLang.get(key)
-      if (same(adsEn.get(key), english) && same(adsFr.get(key), french) && fromAds !== undefined)
-        return fromAds
       const redone = round?.redo?.get(key)
       if (redone !== undefined && redone.hash === hash) {
         taken += 1
         return redone.text
       }
       if (from === hash && text !== undefined) return text
+      // A starting point, no longer a rule: the editor goes its own way (AGENTS.md), and a line
+      // corrected by hand keeps its correction over ADS's.
+      const fromAds = adsLang.get(key)
+      if (same(adsEn.get(key), english) && same(adsFr.get(key), french) && fromAds !== undefined)
+        return fromAds
       const back = hash === undefined ? undefined : memory.stale[key]?.[hash]?.[lang]
       if (typeof back === 'string') return back
       const counts = new Map<string, number>()

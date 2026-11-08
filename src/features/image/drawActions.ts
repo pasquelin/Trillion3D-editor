@@ -1,0 +1,504 @@
+import { z } from 'zod'
+import { colourOf, packedColour } from '@shared/domain/color'
+import { defined } from '@shared/guards'
+import { EMBEDDED_FONTS } from '@shared/domain/font'
+import { defineAction, type ActionDef } from '@/core/actions/registry'
+import {
+  isOpenShape,
+  localShape,
+  MAX_SIDES,
+  MIN_SIDES,
+  shapePaint,
+} from '@/engines/canvas/shapeGeometry'
+import { DEFAULT_BRUSH } from '@/engines/canvas/brush'
+import { levelOf, movedBy } from '@/engines/canvas/layerSpace'
+import {
+  layerById,
+  PARAGRAPH_BOX,
+  SHAPE_KINDS,
+  shapeLayer,
+  TEXT_ALIGNS,
+  TEXT_RANGE,
+  WHITE,
+  type ShapeKind,
+  type ShapeLayer,
+  type TextLayer,
+} from '@/engines/canvas/canvasState'
+import {
+  addLayer,
+  clearGuides,
+  setLayerShape,
+  setLayerText,
+  translateLayer,
+} from '@/engines/canvas/commands'
+import { cropKeeping, resizeCanvasKeeping } from '@/engines/canvas/commandsSurfaces'
+import { cropRect } from '@/engines/canvas/crop'
+import { newId } from '@/helpers/ids'
+import { cropFrameOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
+import { noProject } from '@/stores/project'
+import {
+  brushWith,
+  COLOUR,
+  COORDINATE,
+  editing,
+  engineOf,
+  LAYER_ID,
+  layerOf,
+  needActiveMask,
+  openPathOf,
+  POINT,
+  report,
+  SIDE,
+  stackOf,
+  together,
+  withPath,
+} from './actionSupport'
+import { newCaption, shapeName } from './components/layerWords'
+import { MAX_PICTURE_SIDE } from './imageFiles'
+import { cleared, GESTURE_WAIT, namesOf, nudgedSelection, throwRefusal } from './layerRules'
+import { movedSelection } from './selectionActions'
+
+/**
+ * What the drawing tools do, as agents drive them — the bucket, the eyedropper, the move tool's
+ * nudge, the text and shape tools, the crop, the picture's size, and the view's switches. Each
+ * edit is ONE undo step of the picture; the view and the eyedropper are not edits.
+ */
+
+const FONT_FAMILIES = EMBEDDED_FONTS.map(font => font.family)
+
+const FONT = z
+  .enum(FONT_FAMILIES)
+  .optional()
+  .describe(`The typeface, one the editor ships with: ${FONT_FAMILIES.join(', ')}`)
+
+/** How a caption is set, each value optional: what is left out is kept (or the default). */
+const TEXT_STYLE = z.object({
+  font: FONT,
+  size: z.number().min(1).max(MAX_PICTURE_SIDE).optional().describe('Body size in picture pixels'),
+  color: COLOUR.optional(),
+  align: z.enum(TEXT_ALIGNS).optional(),
+  lineHeight: z
+    .number()
+    .min(TEXT_RANGE.lineHeight.min)
+    .max(TEXT_RANGE.lineHeight.max)
+    .optional()
+    .describe('A multiple of the size'),
+  tracking: z
+    .number()
+    .min(TEXT_RANGE.tracking.min)
+    .max(TEXT_RANGE.tracking.max)
+    .optional()
+    .describe('Thousandths of an em'),
+})
+
+const STROKE = z.object({ color: COLOUR, width: z.number().min(1).max(MAX_PICTURE_SIDE) })
+
+/** The fields of a caption a call sets, in the layer's own terms. */
+function textChanges(
+  given: z.infer<typeof TEXT_STYLE> & { text?: string },
+): Partial<
+  Pick<TextLayer, 'text' | 'font' | 'size' | 'color' | 'align' | 'lineHeight' | 'tracking'>
+> {
+  const { font, color, ...rest } = given
+  const packed = color === undefined ? null : packedColour(color)
+  return defined({
+    ...rest,
+    font: font === undefined ? undefined : { source: 'embedded', family: font },
+    color: packed ?? undefined,
+  })
+}
+
+/**
+ * What a shape may be painted with, one rule for the two actions that paint one: something drawn,
+ * and no inside filled on a line or an arrow, which has none.
+ */
+function throwUnpainted(shape: ShapeKind, paint: Pick<ShapeLayer, 'fill' | 'stroke'>): void {
+  if (paint.fill === null && paint.stroke === null)
+    throw new Error('A shape with neither fill nor stroke paints nothing: give it one')
+  if (isOpenShape(shape) && paint.fill !== null)
+    throw new Error(`A ${shape} has no inside to fill: set its stroke`)
+}
+
+/** A shape's paint as a call gives it: a colour, none (null), or the layer's own (absent). */
+function paintOf(
+  fill: string | null | undefined,
+  stroke: { color: string; width: number } | null | undefined,
+): Partial<Pick<ShapeLayer, 'fill' | 'stroke'>> {
+  const packed = (hex: string) => packedColour(hex) ?? 0
+  return {
+    ...(fill === undefined ? {} : { fill: fill === null ? null : packed(fill) }),
+    ...(stroke === undefined
+      ? {}
+      : { stroke: stroke === null ? null : { color: packed(stroke.color), width: stroke.width } }),
+  }
+}
+
+/** One of the pair: the foreground is the brush's colour, the background the tab's other one. */
+const setColor = (path: string, which: 'foreground' | 'background', color: number): void =>
+  useCanvasViews.getState().setColor(path, which, color)
+
+const colorsOf = (path: string) => {
+  const { brush, background } = toolOf(useCanvasViews.getState(), path)
+  return { path, foreground: colourOf(brush.color), background: colourOf(background) }
+}
+
+export const DRAW_ACTIONS: ActionDef[] = [
+  defineAction({
+    name: 'image.fill',
+    title: 'actions.image.fill',
+    description:
+      'Fills a layer of a picture (default the active one) with a colour — the selection only, when there is one, else the whole layer, as the paint bucket does — or clears it back to transparency with color transparent. Default colour: the brush’s. One undo step, laid once a drag by hand under way in its tab has ended.',
+    input: withPath({
+      layerId: LAYER_ID,
+      color: z.union([COLOUR, z.literal('transparent')]).optional(),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, layerId, color }) => {
+      const { host, at } = await engineOf(path)
+      const layer = layerOf(at(), layerId)
+      cleared('fill', at(), stackOf(at()), { layer })
+      // A drag by hand in its tab is let finish: the fill lands after it, a step of its own.
+      await host.handsFree(GESTURE_WAIT)
+      const chosen = at()
+      const ink = color === 'transparent' ? null : brushWith(chosen, { color }).color
+      throwRefusal(host.fillLayer(layer.id, ink), layer)
+      return report(chosen)
+    },
+  }),
+  defineAction({
+    name: 'image.pickColor',
+    title: 'actions.image.pickColor',
+    description:
+      'Takes the colour of the active layer of a picture at a point (picture pixels) — the eyedropper — and makes it the foreground colour, or with into background the background colour (⌥ with the eyedropper). Returns it, or null where the layer is transparent (the colours are then kept). Not an undo step.',
+    input: withPath({
+      x: COORDINATE,
+      y: COORDINATE,
+      into: z.enum(['foreground', 'background']).optional().describe('Default foreground'),
+    }),
+    risk: 'read',
+    unavailable: noProject,
+    run: async ({ path, x, y, into = 'foreground' }) => {
+      const { host, at } = await engineOf(path)
+      const chosen = at()
+      const picked = host.colorAt({ x, y })
+      if (picked === null) return { path: chosen, color: null }
+      setColor(chosen, into, picked)
+      return { path: chosen, color: colourOf(picked) }
+    },
+  }),
+  defineAction({
+    name: 'image.setColors',
+    title: 'actions.image.setColors',
+    description:
+      'Sets the foreground colour (what the brush, the pencil, the shapes, the text and the bucket paint with) and the background colour of a picture’s tab — the pair at the foot of its tool column. What is left out is kept. Session state: not an undo step.',
+    input: withPath({ foreground: COLOUR.optional(), background: COLOUR.optional() }),
+    risk: 'read',
+    unavailable: noProject,
+    run: ({ path, foreground, background }) => {
+      const chosen = openPathOf(path)
+      const front = foreground === undefined ? null : packedColour(foreground)
+      const back = background === undefined ? null : packedColour(background)
+      if (front !== null) setColor(chosen, 'foreground', front)
+      if (back !== null) setColor(chosen, 'background', back)
+      return colorsOf(chosen)
+    },
+  }),
+  defineAction({
+    name: 'image.swapColors',
+    title: 'actions.image.swapColors',
+    description:
+      'Swaps the foreground and background colours of a picture’s tab (X). Session state: not an undo step.',
+    input: withPath({}),
+    risk: 'read',
+    unavailable: noProject,
+    run: ({ path }) => {
+      const chosen = openPathOf(path)
+      const { brush, background } = toolOf(useCanvasViews.getState(), chosen)
+      setColor(chosen, 'foreground', background)
+      setColor(chosen, 'background', brush.color)
+      return colorsOf(chosen)
+    },
+  }),
+  defineAction({
+    name: 'image.resetColors',
+    title: 'actions.image.resetColors',
+    description:
+      'Puts the colours of a picture’s tab back to black on white: black foreground, white background (D). Session state: not an undo step.',
+    input: withPath({}),
+    risk: 'read',
+    unavailable: noProject,
+    run: ({ path }) => {
+      const chosen = openPathOf(path)
+      setColor(chosen, 'foreground', DEFAULT_BRUSH.color)
+      setColor(chosen, 'background', WHITE)
+      return colorsOf(chosen)
+    },
+  }),
+  defineAction({
+    name: 'image.nudge',
+    title: 'actions.image.nudge',
+    description:
+      'Moves by dx, dy picture pixels what the arrows of a picture’s tab move (⇧ moves 10): the selection’s outline when a selection tool is armed and something is selected (as image.moveSelection, not an undo step), else the selected layers together (one undo step; refused, naming it, when one of them has its position locked).',
+    input: withPath({ dx: COORDINATE, dy: COORDINATE }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, dx, dy }) => {
+      const edit = await editing(path)
+      const chosen = edit.at()
+      const selection = nudgedSelection(chosen)
+      if (selection) return movedSelection(chosen, selection, dx, dy)
+      const { layers } = cleared('nudge', chosen, edit.stack())
+      // Where they stand when the step is written, not before its await: two nudges in flight —
+      // an arrow held, an agent's calls back to back — would both start from the same place.
+      edit.step(
+        state =>
+          together(
+            'layer:nudge',
+            layers,
+            layers.map(layer => {
+              // Picture pixels, whatever the groups it hangs in do to a step of its own.
+              const at = layerById(state, layer.id)?.transform ?? layer.transform
+              const to = movedBy(levelOf(state, layer.id), at, { x: dx, y: dy })
+              return translateLayer(layer.id, to.x, to.y)
+            }),
+          ),
+        `${namesOf(layers)} did not move`,
+      )
+      return report(edit.at())
+    },
+  }),
+  defineAction({
+    name: 'image.addText',
+    title: 'actions.image.addText',
+    description:
+      'Adds a text layer to a picture, above the active layer, its top-left corner at x, y (picture pixels): a single line that grows with its words, or with width and height a paragraph box its lines wrap in. Default colour: the brush’s. One undo step. Returns its id.',
+    input: withPath({
+      text: z.string().min(1),
+      x: COORDINATE,
+      y: COORDINATE,
+      width: SIDE.optional(),
+      height: SIDE.optional(),
+      name: z.string().min(1).optional().describe('Default « Text »'),
+      ...TEXT_STYLE.shape,
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, text, x, y, width, height, name, ...style }) => {
+      const edit = await editing(path)
+      const id = newId()
+      const box = width !== undefined && height !== undefined ? { width, height } : null
+      const color = brushWith(edit.at(), { color: style.color }).color
+      const layer: TextLayer = {
+        ...newCaption(id, text, { x, y }, box, color),
+        ...textChanges({ ...style, color: undefined }),
+        ...defined({ name }),
+      }
+      edit.step(() => addLayer(layer), 'The text could not be added')
+      return { layerId: id, ...(await report(edit.at())) }
+    },
+  }),
+  defineAction({
+    name: 'image.setText',
+    title: 'actions.image.setText',
+    description:
+      'Sets a text layer of a picture (default the active one): its words, typeface, size, colour, alignment, line height, tracking, and its box — width and height for a paragraph, point true to make it a single line again. What is left out is kept. One undo step.',
+    input: withPath({
+      layerId: LAYER_ID,
+      text: z.string().optional(),
+      width: SIDE.optional(),
+      height: SIDE.optional(),
+      point: z.boolean().optional().describe('true: no box, a single line'),
+      ...TEXT_STYLE.shape,
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, layerId, width, height, point, ...given }) => {
+      const edit = await editing(path)
+      const chosen = edit.at()
+      const layer = layerOf(chosen, layerId)
+      if (layer.kind !== 'text') throw new Error(`${layer.name} is not a text layer`)
+      const sized =
+        point === true
+          ? { box: null }
+          : width !== undefined || height !== undefined
+            ? {
+                box: {
+                  width: width ?? layer.box?.width ?? PARAGRAPH_BOX.width,
+                  height: height ?? layer.box?.height ?? PARAGRAPH_BOX.height,
+                },
+              }
+            : {}
+      const changes = { ...textChanges(given), ...sized }
+      if (Object.keys(changes).length === 0) return report(edit.at())
+      edit.step(() => setLayerText(layer.id, changes), `${layer.name} did not change`)
+      return report(edit.at())
+    },
+  }),
+  defineAction({
+    name: 'image.addShape',
+    title: 'actions.image.addShape',
+    description: `Adds a shape layer to a picture, above the active layer — ${SHAPE_KINDS.join(', ')} — drawn from one point to another in picture pixels (the box of a closed shape, the two ends of a line or an arrow), with sides for a polygon or a star. Its paint: fill (a colour or null) and stroke ({ color, width } or null); default, a closed shape filled and a line stroked with the brush’s colour. It stays editable (image.setShape). One undo step. Returns its id.`,
+    input: withPath({
+      shape: z.enum(SHAPE_KINDS),
+      from: POINT,
+      to: POINT,
+      sides: z.number().int().min(MIN_SIDES).max(MAX_SIDES).optional(),
+      fill: COLOUR.nullable().optional(),
+      stroke: STROKE.nullable().optional(),
+      name: z.string().min(1).optional(),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, shape, from, to, sides, fill, stroke, name }) => {
+      const edit = await editing(path)
+      const chosen = edit.at()
+      const held = toolOf(useCanvasViews.getState(), chosen)
+      const corners = sides ?? held.sides
+      const paint = {
+        ...shapePaint(shape, held.brush.color, held.brush.size),
+        ...paintOf(fill, stroke),
+      }
+      throwUnpainted(shape, paint)
+      const local = localShape(shape, from, to, corners, paint.stroke?.width ?? 0)
+      const id = newId()
+      const layer = shapeLayer(id, name ?? shapeName(shape), local.at, {
+        shape,
+        from: local.from,
+        to: local.to,
+        sides: corners,
+        ...paint,
+      })
+      edit.step(() => addLayer(layer), 'The shape could not be added')
+      return { layerId: id, ...(await report(edit.at())) }
+    },
+  }),
+  defineAction({
+    name: 'image.setShape',
+    title: 'actions.image.setShape',
+    description:
+      'Sets the paint of a shape layer of a picture (default the active one): fill (a colour, or null for none — lines and arrows have none), stroke ({ color, width }, or null), sides of a polygon or a star. A shape keeps a fill or a stroke. One undo step.',
+    input: withPath({
+      layerId: LAYER_ID,
+      fill: COLOUR.nullable().optional(),
+      stroke: STROKE.nullable().optional(),
+      sides: z.number().int().min(MIN_SIDES).max(MAX_SIDES).optional(),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, layerId, fill, stroke, sides }) => {
+      const edit = await editing(path)
+      const chosen = edit.at()
+      const layer = layerOf(chosen, layerId)
+      if (layer.kind !== 'shape') throw new Error(`${layer.name} is not a shape layer`)
+      const changes = { ...paintOf(fill, stroke), ...(sides === undefined ? {} : { sides }) }
+      throwUnpainted(layer.shape, { fill: layer.fill, stroke: layer.stroke, ...changes })
+      if (Object.keys(changes).length === 0) return report(edit.at())
+      edit.step(() => setLayerShape(layer.id, changes), `${layer.name} did not change`)
+      return report(edit.at())
+    },
+  }),
+  defineAction({
+    name: 'image.crop',
+    title: 'actions.image.crop',
+    description:
+      'Crops a picture to a rectangle (x, y, width, height in picture pixels, held inside the picture), or without one to the frame drawn with the crop tool (⏎; image.get cropFrame), which goes. ⌘Z gives back the pixels cut away. One undo step.',
+    input: withPath({
+      x: COORDINATE.optional(),
+      y: COORDINATE.optional(),
+      width: SIDE.optional(),
+      height: SIDE.optional(),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, x, y, width, height }) => {
+      const edit = await editing(path)
+      const chosen = edit.at()
+      const state = edit.stack()
+      const framing =
+        x === undefined || y === undefined || width === undefined || height === undefined
+      if (framing) cleared('crop', chosen, state)
+      const asked = framing
+        ? cropFrameOf(useCanvasViews.getState(), chosen)
+        : { x, y, width, height }
+      // Held inside the picture in whole pixels, as the crop tool's frame is: a crop never grows it.
+      const rect =
+        asked &&
+        cropRect(asked, { x: asked.x + asked.width, y: asked.y + asked.height }, state, false)
+      if (!rect)
+        throw new Error(`That rectangle is outside ${chosen} (${state.width} × ${state.height})`)
+      edit.step(() => cropKeeping(rect, edit.port), `${chosen} is already that size`)
+      // The frame is spent; the engine drops it too, and says so a frame later.
+      useCanvasViews.getState().setCropFrame(edit.at(), null)
+      return report(edit.at())
+    },
+  }),
+  defineAction({
+    name: 'image.cancelCrop',
+    title: 'actions.image.cancelCrop',
+    description:
+      'Takes the crop frame off a picture without cropping anything (Esc with the crop tool); refused when none is drawn. Not an undo step.',
+    input: withPath({}),
+    risk: 'read',
+    unavailable: noProject,
+    run: ({ path }) => {
+      const chosen = openPathOf(path)
+      cleared('cancelCrop', chosen, stackOf(chosen))
+      useCanvasViews.getState().setCropFrame(chosen, null)
+      return report(chosen)
+    },
+  }),
+  defineAction({
+    name: 'image.resizeCanvas',
+    title: 'actions.image.resizeCanvas',
+    description: `Changes the size of a picture’s frame (width, height in pixels, up to ${MAX_PICTURE_SIDE}) without scaling anything: the picture keeps its top-left corner, a larger frame adds transparent room on the right and at the bottom, a smaller one cuts there. ⌘Z gives back what was cut. One undo step.`,
+    input: withPath({ width: SIDE.int(), height: SIDE.int() }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, width, height }) => {
+      const edit = await editing(path)
+      const chosen = edit.at()
+      edit.step(
+        () => resizeCanvasKeeping(width, height, edit.port),
+        `${chosen} is already ${width} × ${height}`,
+      )
+      return report(edit.at())
+    },
+  }),
+  defineAction({
+    name: 'image.clearGuides',
+    title: 'actions.image.clearGuides',
+    description: 'Removes every guide of a picture. One undo step.',
+    input: withPath({}),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path }) => {
+      const edit = await editing(path)
+      cleared('clearGuides', edit.at(), edit.stack())
+      edit.step(() => clearGuides(), 'The guides could not be removed')
+      return report(edit.at())
+    },
+  }),
+  defineAction({
+    name: 'image.setView',
+    title: 'actions.image.setView',
+    description:
+      'Switches what a picture’s tab shows over it: the rulers (guides are pulled from them), the guides, snapping to the guides and the picture’s edges and centre, the pixel grid (seen once zoomed in far enough), and maskAlone, the active layer’s mask alone in greys in place of the picture. Session state: not an undo step, not saved.',
+    input: withPath({
+      rulers: z.boolean().optional(),
+      guides: z.boolean().optional(),
+      snap: z.boolean().optional(),
+      grid: z.boolean().optional(),
+      maskAlone: z.boolean().optional(),
+    }),
+    risk: 'read',
+    unavailable: noProject,
+    run: ({ path, rulers, guides, snap, grid, maskAlone }) => {
+      const chosen = openPathOf(path)
+      if (maskAlone === true) needActiveMask(chosen)
+      // What is left out is kept: the store writes the defined fields only.
+      useCanvasViews.getState().setView(chosen, { rulers, guides, snap, grid, maskAlone })
+      return report(chosen)
+    },
+  }),
+]

@@ -216,6 +216,34 @@
       "title": "Taille réelle",
       "help": "Un pixel de l’image pour un pixel d’écran : la seule échelle où l’on juge la netteté."
     },
+    "canvasToolMove": {
+      "title": "Outil Déplacement",
+      "help": "Arme le pointeur : un glissement déplace le calque actif, et ses poignées le redimensionnent ou le font tourner."
+    },
+    "canvasToolHand": {
+      "title": "Outil Main",
+      "help": "Arme la main : un glissement fait défiler la vue sans rien toucher au document. La barre d’espace fait la même chose sans changer d’outil."
+    },
+    "canvasToolBrush": {
+      "title": "Outil Pinceau",
+      "help": "Arme le pinceau, aux bords adoucis : il peint sur le calque actif, à la couleur et à la taille de la barre d’options."
+    },
+    "canvasToolPencil": {
+      "title": "Outil Crayon",
+      "help": "Arme le crayon, aux bords nets : le même geste que le pinceau, sans l’adoucissement des bords."
+    },
+    "canvasToolEraser": {
+      "title": "Outil Gomme",
+      "help": "Arme la gomme : elle efface vers la transparence là où la main passe."
+    },
+    "canvasBrushSmaller": {
+      "title": "Réduire le pinceau",
+      "help": "Rétrécit d’un cran le diamètre du pinceau, du crayon et de la gomme."
+    },
+    "canvasBrushLarger": {
+      "title": "Agrandir le pinceau",
+      "help": "Élargit d’un cran le diamètre du pinceau, du crayon et de la gomme."
+    },
     "appNew": {
       "title": "Nouveau…",
       "help": "Ouvre la fenêtre qui crée un projet ou un document, quel que soit l’écran"
@@ -501,6 +529,150 @@
     "skyboxProbes": {
       "title": "Sondes de lumière",
       "help": "Montre ou cache les sphères témoins. Un ciel se juge à ce qu’il éclaire, pas à sa propre image."
+    },
+    "canvasToolCrop": {
+      "title": "Outil Recadrage",
+      "help": "Arme le cadre de recadrage. Poser un cadre, puis ⏎ pour rogner ou ⎋ pour abandonner."
+    },
+    "canvasToolSelectRectangle": {
+      "title": "Sélection rectangulaire",
+      "help": "Arme la sélection rectangulaire. Ce qui est sélectionné borne le pinceau, la gomme et le pot."
+    },
+    "canvasToolSelectEllipse": {
+      "title": "Sélection elliptique",
+      "help": "Arme la sélection elliptique : un glissement inscrit l’ellipse dans le rectangle parcouru, et MAJ en fait un cercle."
+    },
+    "canvasToolSelectLasso": {
+      "title": "Lasso",
+      "help": "Arme le lasso : la sélection suit la main, à main levée."
+    },
+    "canvasToolShapeRectangle": {
+      "title": "Forme Rectangle",
+      "help": "Arme le tracé d’un rectangle sur le calque actif ; MAJ en fait un carré."
+    },
+    "canvasToolShapeLine": {
+      "title": "Forme Trait",
+      "help": "Arme le tracé d’un trait. Dans le même groupe que le rectangle, d’où sa touche augmentée de MAJ."
+    },
+    "canvasToolShapeArrow": {
+      "title": "Forme Flèche",
+      "help": "Arme le tracé d’une flèche, de son point de départ vers l’endroit où la main relâche."
+    },
+    "canvasToolShapeEllipse": {
+      "title": "Forme Ellipse",
+      "help": "Arme le tracé d’une ellipse sur le calque actif ; MAJ en fait un cercle."
+    },
+    "canvasToolShapePolygon": {
+      "title": "Forme Polygone",
+      "help": "Arme le tracé d’un polygone régulier, dont le nombre de côtés se règle dans la barre d’options avant de tracer."
+    },
+    "canvasToolShapeStar": {
+      "title": "Forme Étoile",
+      "help": "Arme le tracé d’une étoile, dont le nombre de branches se règle dans la barre d’options avant de tracer."
+    },
+    "canvasToolText": {
+      "title": "Outil Texte",
+      "help": "Arme le texte : un clic pose une ligne qui s’allonge avec ses mots, un glissement une zone où ils passent à la ligne. On tape aussitôt sur l’image."
+    },
+    "canvasToolFill": {
+      "title": "Outil Pot de peinture",
+      "help": "Arme le pot : un clic remplit le calque, ou la sélection s’il y en a une."
+    },
+    "canvasToolPicker": {
+      "title": "Outil Pipette",
+      "help": "Arme la pipette : un clic prend la couleur sous le pointeur et la donne au pinceau."
+    },
+    "canvasCropApply": {
+      "title": "Appliquer le recadrage",
+      "help": "Rogne le document au cadre posé. ⌘Z rend le cadre et les pixels retirés."
+    },
+    "canvasCropCancel": {
+      "title": "Abandonner le recadrage",
+      "help": "Retire le cadre de recadrage sans rien rogner du tout."
+    },
+    "canvasRulers": {
+      "title": "Règles",
+      "help": "Affiche ou masque les deux règles graduées, en haut et à gauche. C’est d’elles qu’on tire les repères."
+    },
+    "canvasGuides": {
+      "title": "Repères",
+      "help": "Affiche ou masque les repères posés sur l’image. Les masquer ne les efface pas."
+    },
+    "canvasGrid": {
+      "title": "Grille de pixels",
+      "help": "Affiche ou masque la grille des pixels, qui n’apparaît qu’une fois l’image assez agrandie pour distinguer un pixel du suivant."
+    },
+    "canvasSnap": {
+      "title": "Magnétisme",
+      "help": "Fait coller ce qu’on déplace aux repères, aux bords de l’image et à son centre, à quelques pixels près."
+    },
+    "canvasClearGuides": {
+      "title": "Effacer les repères",
+      "help": "Retire tous les repères de l’image. Annulable, comme toute autre modification."
+    },
+    "canvasMergeDown": {
+      "title": "Fusionner les calques",
+      "help": "Un calque sélectionné : le fond dans celui juste en dessous, qui garde son nom. Plusieurs : les fond en un seul, à la place et sous le nom du plus haut."
+    },
+    "canvasFlatten": {
+      "title": "Aplatir l’image",
+      "help": "Réduit toute la pile à un seul calque : les calques masqués sont perdus, pas fusionnés."
+    },
+    "canvasNewLayer": {
+      "title": "Nouveau calque",
+      "help": "Ajoute un calque transparent juste au-dessus du calque actif, et l’arme."
+    },
+    "canvasInvertSelection": {
+      "title": "Inverser la sélection",
+      "help": "Sélectionne ce qui ne l’était pas, et désélectionne le reste."
+    },
+    "canvasFill": {
+      "title": "Remplir",
+      "help": "Remplit le calque actif de la couleur du pinceau, ou seulement la sélection s’il y en a une."
+    },
+    "canvasClear": {
+      "title": "Effacer",
+      "help": "Rend transparent le calque actif, ou seulement la sélection s’il y en a une."
+    },
+    "canvasNudgeLeft": {
+      "title": "Décaler à gauche",
+      "help": "Décale d’un pixel vers la gauche le calque actif, ou la sélection quand un outil de sélection est armé."
+    },
+    "canvasNudgeRight": {
+      "title": "Décaler à droite",
+      "help": "Décale d’un pixel vers la droite le calque actif, ou la sélection quand un outil de sélection est armé."
+    },
+    "canvasNudgeUp": {
+      "title": "Décaler vers le haut",
+      "help": "Décale d’un pixel vers le haut le calque actif, ou la sélection quand un outil de sélection est armé."
+    },
+    "canvasNudgeDown": {
+      "title": "Décaler vers le bas",
+      "help": "Décale d’un pixel vers le bas le calque actif, ou la sélection quand un outil de sélection est armé."
+    },
+    "canvasNudgeLeftFar": {
+      "title": "Décaler de 10 à gauche",
+      "help": "Décale de dix pixels vers la gauche le calque actif, ou la sélection quand un outil de sélection est armé."
+    },
+    "canvasNudgeRightFar": {
+      "title": "Décaler de 10 à droite",
+      "help": "Décale de dix pixels vers la droite le calque actif, ou la sélection quand un outil de sélection est armé."
+    },
+    "canvasNudgeUpFar": {
+      "title": "Décaler de 10 vers le haut",
+      "help": "Décale de dix pixels vers le haut le calque actif, ou la sélection quand un outil de sélection est armé."
+    },
+    "canvasNudgeDownFar": {
+      "title": "Décaler de 10 vers le bas",
+      "help": "Décale de dix pixels vers le bas le calque actif, ou la sélection quand un outil de sélection est armé."
+    },
+    "canvasSwapColors": {
+      "title": "Échanger les couleurs",
+      "help": "Fait passer la couleur d’arrière-plan au premier plan, et l’inverse."
+    },
+    "canvasResetColors": {
+      "title": "Couleurs par défaut",
+      "help": "Remet le noir au premier plan et le blanc à l’arrière-plan."
     }
   },
   "keys": {

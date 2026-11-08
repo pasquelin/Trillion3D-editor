@@ -41,6 +41,7 @@
       "copyHint": "Conserva esta fila para pegarla aquí o en otra tabla",
       "paste": "Pegar",
       "pasteHint": "Añade al final la fila copiada, con los valores que puede recibir esta tabla",
+      "nothingToPaste": "Copia primero una fila.",
       "remove": "Eliminar",
       "removeHint": "Retira esta fila de la tabla"
     },
