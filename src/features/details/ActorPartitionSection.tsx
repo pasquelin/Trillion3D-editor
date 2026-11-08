@@ -37,6 +37,7 @@ import {
 } from '@/features/compile/loadingDistances'
 import { DEFAULT_CHOICE, ObjectPartitionFields } from '@/features/compile/ObjectPartitionFields'
 import { PartitionGrids, type GridEdits } from '@/features/compile/PartitionGrids'
+import { engineChainIn } from '@/features/hlod/engineChain'
 import { hlodLayerDocuments } from '@/features/hlod/hlodLayerDocuments'
 import { HlodLayerFileField, layerTitle } from '@/features/hlod/HlodLayerFileField'
 import { useLayerChain } from '@/features/hlod/useLayerChain'
@@ -123,6 +124,24 @@ function PreviewButton() {
 }
 
 /**
+ * The far end of the engine's default chain the scene takes for its own: one already in the
+ * project, as an undone choice leaves it, else one made; null when neither could be.
+ */
+async function engineChainEnd(): Promise<string | null> {
+  const listed = await runAction('hlodLayer.list', {}, 'ui')
+  const layers = listed.ok && isRecord(listed.data) ? listed.data.layers : null
+  const found = Array.isArray(layers) ? engineChainIn(layers) : null
+  if (found?.[0]) {
+    const taken = await runAction('level.setDefaultHlodLayer', { layer: found[0] }, 'ui')
+    return taken.ok ? (found.at(-1) ?? null) : null
+  }
+  const made = await runAction('hlodLayer.createChain', {}, 'ui')
+  const paths = made.ok && isRecord(made.data) ? made.data.paths : null
+  const end = Array.isArray(paths) ? paths.at(-1) : null
+  return typeof end === 'string' ? end : null
+}
+
+/**
  * The scene's stages in Simple: the object itself, then each HLOD level, each out to its range, a
  * stage never nearer than the one before, and the last one out to its range or at any distance.
  * Its layers are the scene's chain, or the engine's default one while it has none.
@@ -141,19 +160,15 @@ function SceneStages({ options }: { options: Options }) {
   const named = paths.length === 0
   const setGrids = (next: Options) => GRID_EDITS.setGrids(gridsOf(next))
 
-  // The last layer at any distance is a setting of its file: made with the engine's chain when the
-  // scene has none, then saved at once — unless its tab holds changes of its own, saved there.
+  // The last layer at any distance is a setting of its file: taken back from the project, or made,
+  // as the engine's chain when the scene has none, then saved at once — unless its tab holds
+  // changes of its own, saved there.
   const setForever = async (on: boolean) => {
     if (busy.current || !complete) return
     busy.current = true
     try {
       let path = last
-      if (path === null) {
-        const made = await runAction('hlodLayer.createChain', {}, 'ui')
-        const madePaths = made.ok && isRecord(made.data) ? made.data.paths : null
-        const end = Array.isArray(madePaths) ? madePaths.at(-1) : null
-        path = typeof end === 'string' ? end : null
-      }
+      if (path === null) path = await engineChainEnd()
       if (path === null) return
       const read = await runAction('hlodLayer.get', { path }, 'ui')
       const dirty = read.ok && isRecord(read.data) && read.data.dirty === true

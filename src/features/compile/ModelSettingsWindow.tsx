@@ -15,8 +15,18 @@ import { useProjectStore } from '@/stores/project'
 import { basename, joinPath } from '@/vfs/types'
 import { inspectModel } from './compileStore'
 import { BLOCKED } from './compileUi'
-import { gridName, gridsOf, NO_OPTIONS, sameGrid, type Options } from './hlodModel'
-import { ruleGrids } from './loadingDistances'
+import {
+  gridName,
+  gridsOf,
+  isRecord,
+  NO_OPTIONS,
+  objectSettingsOf,
+  sameGrid,
+  sceneFlag,
+  type Options,
+} from './hlodModel'
+import { gridOf, ruleGrids } from './loadingDistances'
+import { objectKeyOf, useModelObjects, type ModelObject } from './sourceObjects'
 import { compileBlock } from './compileAvailability'
 import { HlodLayers, type HlodEdits } from './HlodLayers'
 import { ModelObjects } from './ModelObjects'
@@ -38,13 +48,35 @@ export type ModelSettingsWindowProps = {
 }
 
 /**
- * How many of a model's objects load on its grid at `at`, by their own rules; the first grid's
- * are every object naming none, which only the source's tree could count.
+ * How many of a model's objects load on each of its grids: each object of its source by its own
+ * rule, else the model's own setting for every object. While the source is not listed, the rules
+ * alone are counted, and the first grid's objects — every one naming none — are not known.
  */
-function gridCount(options: Options, at: number): number | null {
-  if (at === 0) return null
-  const name = gridName(gridsOf(options)[at] ?? {}, at)
-  return ruleGrids(options).filter(grid => sameGrid(grid, name)).length
+function gridCounts(options: Options, nodes: readonly ModelObject[] | null) {
+  if (!nodes)
+    return (at: number): number | null => {
+      if (at === 0) return null
+      const name = gridName(gridsOf(options)[at] ?? {}, at)
+      return ruleGrids(options).filter(grid => sameGrid(grid, name)).length
+    }
+  const every = isRecord(options.objectSettings) ? options.objectSettings : {}
+  const counts = gridsOf(options).map(() => 0)
+  if (!counts.length) counts.push(0)
+  for (const node of nodes) {
+    if (!node.mesh) continue
+    const own = objectSettingsOf(options, objectKeyOf(node))
+    const at = gridOf(
+      {
+        ...own,
+        spatiallyLoaded: own.spatiallyLoaded ?? sceneFlag(options, 'spatiallyLoaded'),
+        runtimeGrid:
+          own.runtimeGrid ?? (typeof every.runtimeGrid === 'string' ? every.runtimeGrid : null),
+      },
+      options,
+    )
+    if (at !== null) counts[at] = (counts[at] ?? 0) + 1
+  }
+  return (at: number): number | null => counts[at] ?? 0
 }
 
 /**
@@ -61,6 +93,11 @@ export function ModelSettingsWindow({ model }: ModelSettingsWindowProps) {
   const defaults = useProjectStore(state => state.project?.compiler) ?? NO_OPTIONS
   const own = loaded?.settings.options
   const effective = useMemo(() => (own ? { ...defaults, ...own } : null), [defaults, own])
+  const objects = useModelObjects(effective ? (ref?.source ?? null) : null, effective ?? NO_OPTIONS)
+  const countOf = useMemo(
+    () => gridCounts(effective ?? NO_OPTIONS, objects.nodes),
+    [effective, objects.nodes],
+  )
   const layerEdits: HlodEdits = {
     setLayers: (layers, fallback) =>
       act('compile.setHlodLayers', {
@@ -122,7 +159,7 @@ export function ModelSettingsWindow({ model }: ModelSettingsWindowProps) {
               effective={effective}
               edits={gridEdits}
               surface="window"
-              countOf={at => gridCount(effective, at)}
+              countOf={countOf}
             />
             <ModelObjects model={model} source={ref?.source ?? null} effective={effective} />
           </>
