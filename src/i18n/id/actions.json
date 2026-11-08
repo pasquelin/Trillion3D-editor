@@ -461,6 +461,7 @@
       "renameLayer": "Ganti nama lapisan gambar",
       "moveLayer": "Pindahkan lapisan dalam tumpukan",
       "setLayer": "Atur lapisan gambar",
+      "foldLayer": "Lipat atau buka grup lapisan",
       "selectLayers": "Pilih lapisan yang dipilih",
       "mergeDown": "Gabungkan lapisan ke bawah",
       "flatten": "Ratakan gambar",

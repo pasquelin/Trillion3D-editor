@@ -441,7 +441,7 @@ function mirrored(transform: Transform, axis: FlipAxis): Transform {
   }
 }
 
-export type FlipAxis = 'horizontal' | 'vertical'
+type FlipAxis = 'horizontal' | 'vertical'
 
 /**
  * Mirrors the whole document. A negative scale rather than rewritten pixels: the layers keep

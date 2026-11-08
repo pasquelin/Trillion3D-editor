@@ -94,10 +94,17 @@ export function line(
   context.stroke()
 }
 
+/**
+ * A line that reads over any picture: a wide light one under a thin dark one. Drawn at the same
+ * width, the dark covered the light whole, and a brush ring vanished over dark pixels.
+ */
 export function twoTone(context: OverlayContext, trace: () => void, colors: OverlayColors): void {
+  const width = context.lineWidth
+  context.lineWidth = width * 3
   context.strokeStyle = colors.marqueeLight
   trace()
   context.stroke()
+  context.lineWidth = width
   context.strokeStyle = colors.marqueeDark
   trace()
   context.stroke()

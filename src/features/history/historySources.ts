@@ -1,4 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react'
+import { canRedo, canUndo } from '@/core/history'
 import { DOCUMENT_KIND_SPECS, type DocumentHistory } from '@/features/document/documentKinds'
 import {
   DOCUMENT_KINDS,
@@ -115,8 +116,8 @@ export function frontStepRefusal(verb: FrontVerb): string | null {
       ? useLevelStore.getState().history
       : front.family.store.getState().entries[front.path]?.history
   return verb === 'undo'
-    ? needs((history?.past.length ?? 0) > 0, 'menus.needs.nothingToUndo')
-    : needs((history?.future.length ?? 0) > 0, 'menus.needs.nothingToRedo')
+    ? needs(!!history && canUndo(history), 'menus.needs.nothingToUndo')
+    : needs(!!history && canRedo(history), 'menus.needs.nothingToRedo')
 }
 
 /**

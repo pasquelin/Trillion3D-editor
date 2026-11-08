@@ -461,6 +461,7 @@
       "renameLayer": "Rename a layer of a picture",
       "moveLayer": "Move a layer in the stack",
       "setLayer": "Set a layer of a picture",
+      "foldLayer": "Fold or open a layer group",
       "selectLayers": "Choose the selected layers",
       "mergeDown": "Merge a layer down",
       "flatten": "Flatten a picture",

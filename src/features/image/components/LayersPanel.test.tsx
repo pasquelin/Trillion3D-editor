@@ -5,14 +5,7 @@ import { mdiStarOutline } from '@mdi/js'
 import { act, fireEvent, render, screen, waitFor, within } from '@/testing/library-fixtures'
 import { dragTransfer } from '@/helpers/drag-fixtures'
 import { i18n } from '@/i18n/i18n'
-import {
-  groupLayer,
-  layerById,
-  pixelLayer,
-  shapeLayer,
-  textLayer,
-  WHITE,
-} from '@/engines/canvas/canvasState'
+import { groupLayer, pixelLayer, shapeLayer, textLayer, WHITE } from '@/engines/canvas/canvasState'
 import { removeLayer } from '@/engines/canvas/commands'
 import { canvasEntryOf, runCanvasCommand, useCanvases } from '@/stores/canvases'
 import { typingOf, useCanvasViews } from '@/stores/canvasViews'
@@ -164,7 +157,7 @@ describe('the Layers panel', () => {
     })
   })
 
-  it('folds and opens a group without a step of the history', () => {
+  it('opens a folded group through the action an agent runs', () => {
     const group = { ...groupLayer('g', 'Dossier', [paint]), collapsed: true }
     showPicture([background, group], 'bg')
     render(<LayersPanel />)
@@ -174,9 +167,7 @@ describe('the Layers panel', () => {
     if (!chevron) throw new Error('no chevron')
     fireEvent.pointerDown(chevron)
 
-    expect(screen.queryByText('Peinture')).not.toBeNull()
-    expect(calls).toEqual([])
-    expect(useCanvases.getState().entries[PICTURE]?.history.past).toHaveLength(0)
+    expect(lastInput('image.foldLayer')).toEqual({ path: PICTURE, layerId: 'g', collapsed: false })
   })
 })
 
@@ -215,9 +206,7 @@ describe('a drag in the stack', () => {
       layerIds: ['paint'],
       parentId: 'g',
     })
-    const state = useCanvases.getState().entries[PICTURE]?.state
-    const folded = state ? layerById(state, 'g') : null
-    expect(folded?.kind === 'group' && folded.collapsed).toBe(false)
+    expect(lastInput('image.foldLayer')).toEqual({ path: PICTURE, layerId: 'g', collapsed: false })
   })
 })
 

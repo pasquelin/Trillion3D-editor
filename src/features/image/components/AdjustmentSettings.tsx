@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PropertySection } from '@/components/PropertySection'
-import { fieldHandle } from '@/components/scHandle'
 import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { act } from '@/core/actions/registry'
@@ -112,7 +111,7 @@ export function AdjustmentSettings({ path, layer }: SettingsProps) {
             hint={HINT_LEFT(t(PARAM_WORDS.curve.hint))}
             points={params.curves[channel]}
             top={1}
-            scId={fieldHandle(`image.adjustment.curve.${channel}`)}
+            scId={`image.adjustment.curve.${channel}`}
             // Held to the square: a point dragged above the top edge is white, not past it.
             onChange={points =>
               set({

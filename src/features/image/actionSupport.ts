@@ -308,7 +308,8 @@ function layerReport(layer: Layer): Record<string, unknown> {
     y: layer.transform.y,
     mask: layer.mask ?? null,
   }
-  if (layer.kind === 'group') return { ...base, children: layer.children.map(layerReport) }
+  if (layer.kind === 'group')
+    return { ...base, collapsed: layer.collapsed, children: layer.children.map(layerReport) }
   if (layer.kind === 'text')
     return {
       ...base,

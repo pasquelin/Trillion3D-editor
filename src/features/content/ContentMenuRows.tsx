@@ -19,7 +19,7 @@ import {
 import type { TFunction } from 'i18next'
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
-import { commandDescriptor } from '@shared/domain/command'
+import { commandHelpKey } from '@shared/domain/command'
 import { renderMenuRows, type MenuRowSpec } from '@/components/menuRows'
 import { closingRow } from '@/components/closingRow'
 import { act } from '@/core/actions/registry'
@@ -118,7 +118,7 @@ function makers(folder: string, t: TFunction) {
         KIND_ICON[kind],
         {
           label: t(`documents.newByKind.${kind}`),
-          hint: t(commandDescriptor(kindFacts(kind).command)?.helpKey ?? ''),
+          hint: t(commandHelpKey(kindFacts(kind).command)),
         },
         () => void createDocumentOfKind(kind, folder),
         { refused },

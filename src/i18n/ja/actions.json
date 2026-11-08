@@ -461,6 +461,7 @@
       "renameLayer": "画像のレイヤー名を変更",
       "moveLayer": "スタック内でレイヤーを移動",
       "setLayer": "画像のレイヤーを設定",
+      "foldLayer": "レイヤー グループを折りたたむ／開く",
       "selectLayers": "選択したレイヤーを選択",
       "mergeDown": "レイヤーを下と統合",
       "flatten": "画像を統合",

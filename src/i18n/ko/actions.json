@@ -461,6 +461,7 @@
       "renameLayer": "이미지의 레이어 이름 바꾸기",
       "moveLayer": "스택에서 레이어 이동",
       "setLayer": "이미지의 레이어 설정",
+      "foldLayer": "레이어 그룹 접기 또는 펼치기",
       "selectLayers": "선택한 레이어 고르기",
       "mergeDown": "레이어 아래로 병합",
       "flatten": "이미지 병합",

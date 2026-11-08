@@ -40,6 +40,7 @@ import {
 import { applySelection, deselectAll, rangeBetween } from '@/helpers/selection'
 import { newId } from '@/helpers/ids'
 import { i18n } from '@/i18n/i18n'
+import { foldCanvasLayer } from '@/stores/canvases'
 import { noProject } from '@/stores/project'
 import {
   editing,
@@ -363,6 +364,22 @@ export const LAYER_ACTIONS: ActionDef[] = [
           'A picture keeps one layer active: select another before leaving this one out',
         )
       pickLayers(chosen, next)
+      return report(chosen)
+    },
+  }),
+  defineAction({
+    name: 'image.foldLayer',
+    title: 'actions.image.foldLayer',
+    description:
+      'Folds a group of a picture in the Layers panel, hiding its layers from the list, or opens it (collapsed: false) — what its arrow does. Nothing drawn changes: the layers inside still show on the picture. image.get says whether each group is folded (collapsed). Not an undo step.',
+    input: withPath({ layerId: LAYER_ID, collapsed: z.boolean() }),
+    risk: 'read',
+    unavailable: noProject,
+    run: async ({ path, layerId, collapsed }) => {
+      const chosen = (await engineOf(path)).at()
+      const layer = layerOf(chosen, layerId)
+      if (!isGroup(layer)) throw new Error(`${layer.name} is not a group: only a group folds`)
+      foldCanvasLayer(chosen, layer.id, collapsed)
       return report(chosen)
     },
   }),

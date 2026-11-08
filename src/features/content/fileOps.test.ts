@@ -144,6 +144,22 @@ describe('the trash', () => {
     expect(await readText(fs, 'Images/wall 2.png')).toBe('pixels')
   })
 
+  // Chosen together, the layers file kept its own name while the picture took a free one.
+  it('brings a picture and its layers file chosen together back side by side', async () => {
+    const fs = memoryFileSystem({ 'Images/wall.png': 'pixels', 'Images/wall.ora': 'layers' })
+    const trashed = await moveToTrash(fs, ['Images/wall.png', 'Images/wall.ora'], now)
+    await fs.write('Images/wall.png', 'a newer picture')
+
+    await restoreFromTrash(
+      fs,
+      trashed.done.map(change => change.to),
+    )
+
+    expect(await readText(fs, 'Images/wall 2.png')).toBe('pixels')
+    expect(await readText(fs, 'Images/wall 2.ora')).toBe('layers')
+    expect(await fs.stat('Images/wall.ora')).toBeNull()
+  })
+
   it('is left out of listings unless asked for', async () => {
     const fs = memoryFileSystem({ 'a.png': 'a' })
     await moveToTrash(fs, ['a.png'], now)

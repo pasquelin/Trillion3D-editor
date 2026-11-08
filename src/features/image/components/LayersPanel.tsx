@@ -15,7 +15,6 @@ import { hearKey } from '@/features/shell/shortcuts'
 import { actedOn, applySelection } from '@/helpers/selection'
 import { HINT_RIGHT, TIP_BOTTOM } from '@/helpers/tooltip'
 import { usePointerMenu } from '@/hooks/usePointerMenu'
-import { foldCanvasLayer } from '@/stores/canvases'
 import { ADJUSTMENT_ENTRIES, onPictureChange, refusalAt } from '../imageMenus'
 import { layerNodes, stackIndex, type LayerNode } from '../layerNodes'
 import { pictureOperation } from '../layerRules'
@@ -80,7 +79,8 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
       'ui',
     )
     // Opened, or a layer dropped into a folded group vanishes from the list.
-    if (parentId !== null) foldCanvasLayer(path, parentId, false)
+    if (parentId !== null)
+      act('image.foldLayer', { path, layerId: parentId, collapsed: false }, 'ui')
   }
 
   // ⌘A here picks every layer — the picture's own ⌘A, its marquee, stays the canvas's.
@@ -102,7 +102,9 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
         selectedIds={picked}
         expandedIds={expandedIds}
         expandable={node => isGroup(node.layer)}
-        onToggle={id => foldCanvasLayer(path, id, expandedIds.has(id))}
+        onToggle={id =>
+          act('image.foldLayer', { path, layerId: id, collapsed: expandedIds.has(id) }, 'ui')
+        }
         // A picture keeps one layer armed: a click in the void, or ⌘ on the last one, keeps it.
         onSelect={(ids, mode) => {
           const next = applySelection(picked, ids, mode)

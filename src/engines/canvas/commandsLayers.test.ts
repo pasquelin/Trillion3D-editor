@@ -3,22 +3,24 @@ import { emptyHistory, run, undo } from '@/core/history'
 import type { Command } from '@/core/history'
 import {
   addLayer,
-  cropToRect,
-  duplicateLayer,
-  flatten,
   groupLayers,
-  mergeDown,
-  mergeLayers,
   moveBlock,
   removeLayer,
   renameLayer,
-  resizeCanvas,
-  resizeImage,
   selectLayer,
   setLayerOpacity,
   setLayerVisible,
   ungroupLayer,
 } from './commands'
+import {
+  cropToRect,
+  duplicateLayer,
+  flatten,
+  mergeDown,
+  mergeLayers,
+  resizeCanvas,
+  resizeImage,
+} from './commandsStructure'
 import { layerFixture } from './canvas-fixtures'
 import {
   allLayers,

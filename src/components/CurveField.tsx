@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, type MouseEvent, type PointerEvent } fr
 import { greyed } from './fieldDisabled'
 import { PropertyLine } from './PropertyLine'
 import { ResetButton } from './ResetButton'
+import { windowFieldHandle } from './scHandle'
 import { beginEditGesture, endEditGesture } from '@/core/gesture'
 import { paintOn } from '@/engines/core/canvas2d'
 import { memoPalette, rootColour } from '@/engines/core/palette'
@@ -164,7 +165,7 @@ export function CurveField({
     >
       <canvas
         ref={canvas}
-        data-sc={scId}
+        data-sc={windowFieldHandle(scId)}
         aria-label={label}
         {...grey}
         className={cn(

@@ -24,6 +24,10 @@ import { restructure } from './commandsStructure'
 /** The history id of the step that added layer `id` — what tells a caption just opened apart. */
 export const addLayerId = (id: string): string => commandId('layer:add', [id])
 
+/** The history ids of a guide laid down and of a guide dragged — what a drop on its ruler undoes. */
+export const addGuideId = (id: string): string => commandId('guide:add', [id])
+export const moveGuideId = (id: string): string => commandId('guide:move', [id])
+
 /**
  * Layer edits, on the same Command model as the scene ones. `engines/core/history` runs them —
  * it is generic and shared, never duplicated per engine.
@@ -320,7 +324,7 @@ export function translateLayer(id: string, x: number, y: number): Command<Canvas
 }
 
 /** What the engine will be asked to paint back when this entry is stepped over. */
-export type PixelPort = {
+type PixelPort = {
   /** `false` when the patch has been thrown away, and the entry can no longer be replayed. */
   restore: (patchId: string, side: 'before' | 'after') => boolean
   /**
@@ -366,7 +370,7 @@ export function addGuide(guide: Guide): Command<CanvasState> {
   let replaced: Guide | null = null
 
   return {
-    id: `guide:add:${guide.id}`,
+    id: addGuideId(guide.id),
     apply: state => {
       // Applied over a guide that already carries this id, the inverse is a move back, not a
       // removal — and one gesture reaching this branch is enough to lose a guide on ⌘Z.
@@ -389,7 +393,7 @@ export function moveGuide(id: string, position: number): Command<CanvasState> {
   let previous: number | null = null
 
   return {
-    id: `guide:move:${id}`,
+    id: moveGuideId(id),
     apply: state => {
       previous = state.guides.find(guide => guide.id === id)?.position ?? null
       return withGuide(state, id, position)
@@ -455,22 +459,14 @@ export function selectLayer(state: CanvasState, id: string | null): CanvasState 
  * Restructuring commands — grouping, merging, flattening — revert by putting the stack back.
  *
  * A stack is metadata: ids, names, opacities. The pixels are not in it, they live in the
- * engine's textures, so this is not the full-snapshot history CLAUDE.md forbids. Inverting a
- * regroup by hand would mean rebuilding a tree from a path, and getting it subtly wrong.
+ * engine's textures, so this is not a full snapshot of the picture. Inverting a regroup by hand
+ * would mean rebuilding a tree from a path, and getting it subtly wrong.
  */
 export {
-  cropToRect,
-  duplicateLayer,
-  flatten,
   flipImage,
   flipLayer,
   groupLayers,
-  mergeDown,
-  mergeLayers,
   moveBlock,
-  resizeCanvas,
-  resizeImage,
   rotateImage,
   ungroupLayer,
-  type TurnPort,
 } from './commandsStructure'

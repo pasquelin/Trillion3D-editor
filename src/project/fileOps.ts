@@ -329,7 +329,7 @@ export const takenWith =
  * destination (`companionChanges`). A folder carries its own. Each is looked for once, however
  * many destinations are tried — a copy asks `Wall 2.png`, then `Wall 3.png`…
  */
-export type Going = (to: string) => Promise<PathChange[]>
+type Going = (to: string) => Promise<PathChange[]>
 
 export function goingWith(fs: FileSystem, from: string): Going {
   const files = new Map<string, Promise<boolean>>()
@@ -359,10 +359,13 @@ function clashError(place: string, companions: readonly PathChange[], gesture: s
 
 /**
  * `changes` with the files that go wherever one of them goes: each companion standing beside a
- * file of the batch is moved with it to the same name beside its destination — unless the batch
- * moves it already (it, or a folder holding it). The whole batch is refused when one cannot land
- * (`firstTaken`): on a file, or where another move of the batch lands too. No move of a batch
- * lands where another leaves — each gesture refuses a place taken — so the disk is read as it is.
+ * file of the batch is moved with it to the same name beside its destination. One the batch names
+ * goes there too, whatever the batch said: a restore giving the picture a free name while its
+ * layers file kept its own left the picture flat. One a folder of the batch holds is moved by
+ * name all the same — the folder would carry it under its old name beside a renamed picture. The
+ * whole batch is refused when one cannot land (`firstTaken`): on a file, or where another move of
+ * the batch lands too. No move of a batch lands where another leaves — each gesture refuses a
+ * place taken — so the disk is read as it is.
  */
 async function withCompanions(
   fs: FileSystem,
@@ -372,12 +375,15 @@ async function withCompanions(
   const found = await Promise.all(
     changes.map(({ from, to }) => (to ? goingWith(fs, from)(to) : [])),
   )
-  const companions = found
-    .flat()
-    .filter(companion => !changes.some(change => isAtOrUnder(companion.from, change.from)))
-  const batch = [...changes, ...companions]
+  const going = found.flat()
+  const led = changes.map(change => going.find(one => one.from === change.from) ?? change)
+  const companions = going.filter(one => !changes.some(change => change.from === one.from))
+  const batch = [...led, ...companions]
   // A change of case lands on the file itself.
-  const landing = companions.filter(({ from, to }) => !isSameFileName(from, to))
+  const landing = [
+    ...companions,
+    ...led.filter((change, at) => change.to !== changes[at]?.to),
+  ].filter(({ from, to }) => !isSameFileName(from, to))
   const landsTwice = (path: string) =>
     batch.filter(({ to }) => foldForFileName(to) === foldForFileName(path)).length > 1
   const clash = await firstTaken(

@@ -461,6 +461,7 @@
       "renameLayer": "Renommer un calque de l’image",
       "moveLayer": "Déplacer un calque dans la pile",
       "setLayer": "Régler un calque de l’image",
+      "foldLayer": "Plier ou ouvrir un groupe de calques",
       "selectLayers": "Choisir les calques sélectionnés",
       "mergeDown": "Fusionner un calque vers le bas",
       "flatten": "Aplatir l’image",

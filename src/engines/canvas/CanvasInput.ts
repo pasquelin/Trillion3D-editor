@@ -154,9 +154,10 @@ export abstract class CanvasInput extends CanvasPointerTracking {
     // What the pointer was over was left standing while space held the cursor. Dropped rather
     // than kept: the hover is only recomputed when it *changes*, so a grip the hand never left
     // would compare equal on the next move and its arrow would never come back. Same for the
-    // refusal, which is weighed the same way.
+    // refusal and the selection under the hand, which are weighed the same way.
     this.hover = null
     this.refused = false
+    this.overSelection = false
     this.overlay.invalidate()
   }
 

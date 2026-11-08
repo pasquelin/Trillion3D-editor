@@ -20,6 +20,7 @@ import {
   type ListedEntry,
 } from './fileOps'
 import type { ContentViewChange } from './viewActions'
+import { withoutCompanions } from '@shared/domain/companions'
 import { messageOf } from '@shared/guards'
 
 /**
@@ -86,7 +87,7 @@ export async function renameEntry(entry: ListedEntry, typed: string): Promise<vo
 
 export async function duplicateEntries(paths: readonly string[]): Promise<void> {
   const copies: string[] = []
-  for (const from of paths) {
+  for (const from of withoutCompanions(paths)) {
     const result = await run('files.copy', { from, to: dirname(from) })
     if (result.ok && typeof result.data === 'object' && result.data && 'path' in result.data)
       copies.push(String(result.data.path))

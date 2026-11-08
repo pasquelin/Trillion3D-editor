@@ -377,6 +377,20 @@ describe('a picture and the layers kept beside it', () => {
     expect(await fs.stat('Textures/wall.ora')).toBeNull()
   })
 
+  // Left to the folder, the layers file kept its old name beside the renamed picture.
+  it('renames its layers file with it when the batch moves the folder holding both', async () => {
+    const fs = memoryFileSystem({ 'Props/wall.png': PIXELS, 'Props/wall.ora': PAGE })
+
+    await moveFiles(fs, [
+      { from: 'Props', to: 'old_Props' },
+      { from: 'Props/wall.png', to: 'old_Props/old_wall.png' },
+    ])
+
+    expect(await fs.read('old_Props/old_wall.png')).toEqual(PIXELS)
+    expect(await fs.read('old_Props/old_wall.ora')).toEqual(PAGE)
+    expect(await fs.stat('old_Props/wall.ora')).toBeNull()
+  })
+
   it('goes to the trash and back with its picture', async () => {
     const fs = layered()
 

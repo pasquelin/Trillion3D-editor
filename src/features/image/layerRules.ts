@@ -24,7 +24,7 @@ import { sizeWanted } from './pictureSize'
  * menu and the Layers menu grey their row with it — a row offered is a row whose action runs, and
  * its key does nothing when it is greyed (`commandAnswer`).
  */
-export type LayerRefusal =
+type LayerRefusal =
   | PaintRefusal
   | 'mergeNone'
   | 'mergeNoPixels'
@@ -68,7 +68,7 @@ export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
 }
 
 /** Why an edit of several layers cannot run, and whom it names: one of them, all, or none. */
-export type Refused = { refusal: LayerRefusal; layer: Layer | readonly Layer[] | null }
+type Refused = { refusal: LayerRefusal; layer: Layer | readonly Layer[] | null }
 
 /** No layer to act on: what every rule of one layer or of several answers first. */
 const NO_LAYER: Refused = { refusal: 'noLayer', layer: null }
