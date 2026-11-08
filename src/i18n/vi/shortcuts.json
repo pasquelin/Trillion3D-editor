@@ -216,6 +216,34 @@
       "title": "Kích thước thực tế",
       "help": "Một pixel hình ảnh cho mỗi pixel màn hình: cái duy nhất tại đó độ sắc nét có thể được đánh giá."
     },
+    "canvasToolMove": {
+      "title": "Công cụ di chuyển",
+      "help": "Vũ trang con trỏ: một kéo di chuyển layer hoạt động, và các tay cầm của nó đổi kích thước hoặc xoay nó."
+    },
+    "canvasToolHand": {
+      "title": "Công cụ Bàn tay",
+      "help": "Vũ trang tay: một kéo quét chế độ xem mà không chạm gì đến tài liệu. Giữ dấu cách làm điều tương tự mà không thay đổi công cụ."
+    },
+    "canvasToolBrush": {
+      "title": "Công cụ cọ",
+      "help": "Kích hoạt cọ, với cạnh mềm: nó vẽ trên layer đang hoạt động, theo màu và kích thước của thanh tùy chọn."
+    },
+    "canvasToolPencil": {
+      "title": "Công cụ bút chì",
+      "help": "Vũ trang bút chì, với cạnh cứng: cùng một cử chỉ với cọ, không có làm mềm."
+    },
+    "canvasToolEraser": {
+      "title": "Công cụ tẩy",
+      "help": "Kích hoạt tẩy: nó xóa về trong suốt tại nơi tay đi qua."
+    },
+    "canvasBrushSmaller": {
+      "title": "Cọ nhỏ hơn",
+      "help": "Thu hẹp cọ, bút chì và tẩy một nấc trên thang kích thước."
+    },
+    "canvasBrushLarger": {
+      "title": "Cọ lớn hơn",
+      "help": "Mở rộng cọ, bút chì và tẩy một nấc trên thang kích thước."
+    },
     "appNew": {
       "title": "Mới…",
       "help": "Mở cửa sổ tạo một dự án hoặc một tài liệu, từ bất kỳ màn hình nào"
@@ -501,6 +529,150 @@
     "skyboxProbes": {
       "title": "Đầu dò ánh sáng",
       "help": "Hiển thị hoặc ẩn các quả cầu chứng thực. Một bầu trời được đánh giá bằng những gì nó chiếu sáng, không phải hình ảnh của nó."
+    },
+    "canvasToolCrop": {
+      "title": "Công cụ Cắt xén",
+      "help": "Vũ trang khung crop. Vẽ một khung, rồi ⏎ để crop hoặc ⎋ để bỏ nó."
+    },
+    "canvasToolSelectRectangle": {
+      "title": "Vùng chọn hình chữ nhật",
+      "help": "Vũ trang vùng chọn hình chữ nhật. Những gì được chọn ràng buộc cọ, tẩy và thùng."
+    },
+    "canvasToolSelectEllipse": {
+      "title": "Vùng chọn hình elip",
+      "help": "Vũ trang vùng chọn hình elip: một kéo ghi hình elip vào hình chữ nhật được quét, và Shift làm nó thành hình tròn."
+    },
+    "canvasToolSelectLasso": {
+      "title": "Vòng bằng",
+      "help": "Vũ trang lasso: vùng được chọn theo tay, tự do."
+    },
+    "canvasToolShapeRectangle": {
+      "title": "Hình dạng hình chữ nhật",
+      "help": "Vũ trang vẽ hình chữ nhật trên layer hoạt động; Shift làm nó thành hình vuông."
+    },
+    "canvasToolShapeLine": {
+      "title": "Hình dạng dòng",
+      "help": "Vũ trang vẽ một dòng. Cùng nhóm với hình chữ nhật, do đó phím của nó được thêm Shift."
+    },
+    "canvasToolShapeArrow": {
+      "title": "Hình dạng mũi tên",
+      "help": "Vũ trang vẽ một mũi tên, từ nơi kéo bắt đầu đến nơi tay buông."
+    },
+    "canvasToolShapeEllipse": {
+      "title": "Dạng Hình elip",
+      "help": "Vũ trang vẽ hình elip trên layer hoạt động; Shift làm nó thành hình tròn."
+    },
+    "canvasToolShapePolygon": {
+      "title": "Hình dạng đa giác",
+      "help": "Kích hoạt việc vẽ một đa giác đều, có số cạnh được đặt trên thanh tùy chọn trước khi vẽ."
+    },
+    "canvasToolShapeStar": {
+      "title": "Hình dạng sao",
+      "help": "Kích hoạt việc vẽ một ngôi sao, có số điểm được đặt trên thanh tùy chọn trước khi vẽ."
+    },
+    "canvasToolText": {
+      "title": "Công cụ văn bản",
+      "help": "Kích hoạt văn bản: một lần nhấp đặt một dòng dài ra theo các từ, một lần kéo đặt một vùng để các từ xuống dòng. Gõ ngay lên hình ảnh."
+    },
+    "canvasToolFill": {
+      "title": "Công cụ Thùng sơn",
+      "help": "Vũ trang thùng: một nhấp lấp đầy layer, hoặc vùng được chọn khi có."
+    },
+    "canvasToolPicker": {
+      "title": "Công cụ Pipette",
+      "help": "Vũ trang thuốc nhỏ: một nhấp lấy màu dưới con trỏ và đưa nó cho cọ."
+    },
+    "canvasCropApply": {
+      "title": "Áp dụng crop",
+      "help": "Cắt tài liệu theo khung đã đặt. ⌘Z trả lại khung và các pixel đã cắt đi."
+    },
+    "canvasCropCancel": {
+      "title": "Hủy bỏ crop",
+      "help": "Lấy khung crop đi mà không cắt bất cứ gì."
+    },
+    "canvasRulers": {
+      "title": "Thước",
+      "help": "Hiển thị hoặc ẩn hai thước chia độ, ở trên cùng và bên trái. Các hướng dẫn được kéo ra từ chúng."
+    },
+    "canvasGuides": {
+      "title": "Hướng dẫn",
+      "help": "Hiển thị hoặc ẩn các hướng dẫn được đặt trên hình ảnh. Ẩn chúng không loại bỏ chúng."
+    },
+    "canvasGrid": {
+      "title": "Lưới pixel",
+      "help": "Hiển thị hoặc ẩn lưới pixel; lưới chỉ xuất hiện khi hình ảnh được phóng to đủ để phân biệt pixel này với pixel kế tiếp."
+    },
+    "canvasSnap": {
+      "title": "Từ tính",
+      "help": "Làm cho những gì được kéo bám vào các hướng dẫn, các cạnh hình ảnh và trung tâm của nó, trong vài pixel."
+    },
+    "canvasClearGuides": {
+      "title": "Xóa hướng dẫn",
+      "help": "Loại bỏ mọi hướng dẫn khỏi hình ảnh. Có thể hoàn tác, như bất kỳ chỉnh sửa nào khác."
+    },
+    "canvasMergeDown": {
+      "title": "Gộp các layer",
+      "help": "Khi chọn một layer: gộp nó vào layer ngay bên dưới, giữ tên của layer đó. Khi chọn nhiều: gộp chúng thành một, ở chỗ layer cao nhất đứng và dưới tên của nó."
+    },
+    "canvasFlatten": {
+      "title": "Sáp nhập hình ảnh",
+      "help": "Giảm toàn bộ ngăn xếp thành một layer: các layer ẩn bị loại bỏ, không được nhập."
+    },
+    "canvasNewLayer": {
+      "title": "Layer mới",
+      "help": "Thêm một layer trong suốt ngay trên layer đang hoạt động, và kích hoạt nó."
+    },
+    "canvasInvertSelection": {
+      "title": "Đảo ngược vùng chọn",
+      "help": "Chọn những gì chưa được chọn, và bỏ chọn phần còn lại."
+    },
+    "canvasFill": {
+      "title": "Điền",
+      "help": "Tô layer đang hoạt động bằng màu cọ, hoặc chỉ vùng chọn nếu có vùng chọn."
+    },
+    "canvasClear": {
+      "title": "Xóa",
+      "help": "Làm trong suốt layer đang hoạt động, hoặc chỉ vùng chọn nếu có vùng chọn."
+    },
+    "canvasNudgeLeft": {
+      "title": "Dịch sang trái",
+      "help": "Dịch layer đang hoạt động sang trái một pixel, hoặc vùng chọn khi một công cụ chọn đang được kích hoạt."
+    },
+    "canvasNudgeRight": {
+      "title": "Dịch sang phải",
+      "help": "Dịch layer đang hoạt động sang phải một pixel, hoặc vùng chọn khi một công cụ chọn đang được kích hoạt."
+    },
+    "canvasNudgeUp": {
+      "title": "Dịch lên trên",
+      "help": "Dịch layer đang hoạt động lên trên một pixel, hoặc vùng chọn khi một công cụ chọn đang được kích hoạt."
+    },
+    "canvasNudgeDown": {
+      "title": "Dịch xuống dưới",
+      "help": "Dịch layer đang hoạt động xuống dưới một pixel, hoặc vùng chọn khi một công cụ chọn đang được kích hoạt."
+    },
+    "canvasNudgeLeftFar": {
+      "title": "Dịch 10 sang trái",
+      "help": "Dịch layer đang hoạt động sang trái mười pixel, hoặc vùng chọn khi một công cụ chọn đang được kích hoạt."
+    },
+    "canvasNudgeRightFar": {
+      "title": "Dịch 10 sang phải",
+      "help": "Dịch layer đang hoạt động sang phải mười pixel, hoặc vùng chọn khi một công cụ chọn đang được kích hoạt."
+    },
+    "canvasNudgeUpFar": {
+      "title": "Dịch 10 lên trên",
+      "help": "Dịch layer đang hoạt động lên trên mười pixel, hoặc vùng chọn khi một công cụ chọn đang được kích hoạt."
+    },
+    "canvasNudgeDownFar": {
+      "title": "Dịch 10 xuống dưới",
+      "help": "Dịch layer đang hoạt động xuống dưới mười pixel, hoặc vùng chọn khi một công cụ chọn đang được kích hoạt."
+    },
+    "canvasSwapColors": {
+      "title": "Hoán đổi màu",
+      "help": "Đưa màu nền lên phía trước, và đưa màu nền trước ra phía sau."
+    },
+    "canvasResetColors": {
+      "title": "Màu mặc định",
+      "help": "Đặt màu đen ở phía trước và màu trắng ở phía sau."
     }
   },
   "keys": {

@@ -19,7 +19,9 @@
     "palette": "Bảng nút",
     "stats": "Thống kê",
     "generator": "Tạo sinh",
-    "library": "Thư viện"
+    "library": "Thư viện",
+    "layers": "Layer",
+    "text": "Văn bản"
   },
   "place": {
     "category": "Loại",
@@ -210,9 +212,9 @@
   },
   "undoHistory": {
     "noLevel": "Chưa mở cảnh hay tài liệu nào: lịch sử hoàn tác của mục đang ở phía trước sẽ hiện ở đây.",
-    "empty": "Chưa có gì để hoàn tác: mọi thay đổi trong cảnh sẽ được liệt kê ở đây, và một cú nhấp vào một thay đổi sẽ đưa bạn trở lại đó.",
+    "empty": "Chưa có gì để hoàn tác: mỗi thay đổi của tài liệu đang ở phía trước sẽ được liệt kê ở đây, và một cú nhấp vào một mục sẽ đưa bạn trở lại thời điểm đó.",
     "start": "Cảnh được mở",
-    "startHint": "Quay lại cảnh như lúc được mở: mọi bước bên dưới đều bị hoàn tác, và có thể làm lại",
+    "startHint": "Quay lại tài liệu như lúc được mở: mọi bước bên dưới đều bị hoàn tác, và có thể làm lại",
     "trimmed": "Bước cũ nhất còn giữ",
     "trimmedHint": "Quay lại xa nhất mà lịch sử với tới: các bước cũ hơn đã bị bỏ qua, vượt quá giới hạn",
     "undoToHint": "Quay lại ngay sau bước này: các bước đứng sau nó bị hoàn tác và vẫn làm lại được cho đến khi có thay đổi tiếp theo",
@@ -221,7 +223,7 @@
     "andMore_many": "{{names}} và {{count, number}} thứ khác",
     "andMore_other": "{{names}} và {{count, number}} thứ khác",
     "clear": "Xóa lịch sử",
-    "clearHint": "Quên mọi bước hoàn tác của cảnh: cảnh vẫn giữ nguyên, kể cả các thay đổi chưa lưu, nhưng không thể hoàn tác gì trước lúc này nữa",
+    "clearHint": "Quên mọi bước hoàn tác của tài liệu đang ở phía trước: tài liệu giữ nguyên, kể cả các thay đổi chưa lưu, nhưng không còn có thể hoàn tác bất cứ thứ gì trước thời điểm này",
     "clearNone": "Lịch sử đang trống: không có gì để xóa",
     "kinds": {
       "move": "Di chuyển bằng gizmo",
@@ -229,7 +231,14 @@
       "foliage": "Vẽ thảm thực vật",
       "sequencer": "Sửa một chuỗi",
       "files": "Theo dõi một tệp đã di chuyển",
-      "edit": "Thay đổi"
+      "pixels": "Vẽ hình ảnh",
+      "layer": "Sửa layer",
+      "guide": "Đặt đường hỗ trợ",
+      "edit": "Thay đổi",
+      "layerAdd": "Thêm một layer",
+      "layerMove": "Di chuyển layer",
+      "layerText": "Nhập chữ vào một khung chữ",
+      "layerBox": "Đổi kích thước khung của một khung chữ"
     },
     "startOf": "Đã mở {{name}}",
     "codeOwn": "Trình soạn thảo mã có lịch sử riêng: ⌘Z và ⇧⌘Z trong văn bản. Bên dưới là lịch sử của cảnh."

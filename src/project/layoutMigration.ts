@@ -12,7 +12,7 @@ import {
   SCENE_EXTENSION,
 } from '@/model/project'
 import { joinPath, normalizePath, readJson, walkEntries, type FileSystem } from '@/vfs/types'
-import { moveFiles, sameBytes } from './fileOps'
+import { moveFiles, onDisk, sameBytes } from './fileOps'
 import { resolveRoleFolders, writeRoleCache } from './folderRoles'
 import { layProjectRoles } from './roleFolders'
 import { isPathLike, rewriteStoredPaths } from './storedPaths'
@@ -184,7 +184,7 @@ export async function migrateProjectLayout(fs: FileSystem): Promise<LayoutMigrat
       const copied =
         there?.kind === 'file' && sameBytes(await fs.read(target), await fs.read(entry.path))
       const free = !there && !claimed.has(target)
-      const to = free || copied ? target : await freePathAmong(fs, target, claimed)
+      const to = free || copied ? target : await freePathAmong(onDisk(fs), target, claimed)
       claimed.add(to)
       changes.push({ from: entry.path, to })
       continue

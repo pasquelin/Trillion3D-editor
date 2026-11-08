@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { paintPixels } from '@/engines/canvas/commands'
+import { DEFAULT_CANVAS } from '@/engines/canvas/canvasState'
 import { emptyLevel } from '@/model/factory'
+import { forgetCanvas, holdCanvas, runCanvasCommand } from '@/stores/canvases'
 import { i18n } from '@/i18n/i18n'
 import { closeLevel, editLevel, openLevel } from '@/stores/level'
 import { settleUnsavedBeforeExport } from './unsaved'
@@ -11,7 +14,7 @@ import { settleUnsavedBeforeExport } from './unsaved'
 
 const hooks = vi.hoisted(() => ({
   ask: vi.fn<() => Promise<'save' | 'discard' | 'cancel'>>(),
-  save: vi.fn<(kind: string, path: string, source: string) => Promise<boolean>>(),
+  save: vi.fn<(kind: string, path: string, source: string) => Promise<string | null>>(),
 }))
 
 vi.mock('@/features/shell/dialogStore', () => ({ askCloseChoice: hooks.ask }))
@@ -22,7 +25,7 @@ const SAID = { saveFirst: false, ignoreUnsaved: false }
 
 beforeEach(() => {
   hooks.ask.mockReset()
-  hooks.save.mockReset().mockResolvedValue(true)
+  hooks.save.mockReset().mockImplementation(async (_kind, path) => path)
   openLevel(SCENE, emptyLevel('Main'))
   editLevel('rename', level => ({ ...level, name: 'Renamed' }))
 })
@@ -62,7 +65,7 @@ describe('an export with unsaved documents', () => {
   })
 
   it('does not happen when a document could not be saved', async () => {
-    hooks.save.mockResolvedValue(false)
+    hooks.save.mockResolvedValue(null)
     await expect(settleUnsavedBeforeExport('mcp', { ...SAID, saveFirst: true })).rejects.toThrow(
       /could not be saved/,
     )
@@ -72,5 +75,35 @@ describe('an export with unsaved documents', () => {
     closeLevel()
     await expect(settleUnsavedBeforeExport('menu', SAID)).resolves.toBe(true)
     expect(hooks.ask).not.toHaveBeenCalled()
+  })
+})
+
+describe('an export with an edited picture that is not a PNG', () => {
+  const PHOTO = 'Textures/Photo.jpg'
+
+  beforeEach(() => {
+    closeLevel()
+    holdCanvas(PHOTO, DEFAULT_CANVAS, [])
+    runCanvasCommand(PHOTO, paintPixels('p', { restore: () => true, lost: () => undefined }))
+  })
+
+  afterEach(() => forgetCanvas(PHOTO))
+
+  it('tells an agent the export still ships the original, its edits going to a PNG beside it', async () => {
+    await expect(settleUnsavedBeforeExport('mcp', SAID)).rejects.toThrow(
+      /Photo\.jpg: their format is not written back/,
+    )
+  })
+
+  it('tells a person the same before asking', async () => {
+    hooks.ask.mockResolvedValueOnce('cancel')
+
+    await settleUnsavedBeforeExport('menu', SAID)
+
+    expect(hooks.ask).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.stringContaining(i18n.t('export.unsaved.beside', { files: PHOTO })),
+      expect.anything(),
+    )
   })
 })

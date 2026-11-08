@@ -41,6 +41,7 @@
       "copyHint": "Keeps this row, to paste here or in another table",
       "paste": "Paste",
       "pasteHint": "Adds the copied row at the end, with the values this table can hold",
+      "nothingToPaste": "Copy a row first.",
       "remove": "Remove",
       "removeHint": "Takes this row out of the table"
     },

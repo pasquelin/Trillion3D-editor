@@ -54,9 +54,6 @@ const Seconds = z.number().min(0)
 const Positive = z.number().positive()
 const Share = z.number().min(0).max(1)
 
-/** A point of a curve over the loop: `t` the share of the loop, `value` a multiplier. */
-export { CurvePoint }
-
 /** How the emitter's life loops. */
 export const LoopBehavior = z.enum(['infinite', 'multiple', 'once'])
 export type LoopBehavior = z.infer<typeof LoopBehavior>

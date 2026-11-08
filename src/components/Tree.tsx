@@ -1,6 +1,7 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
-import { pickFrom, type Modifiers } from '@/helpers/selection'
+import { sameMembers } from '@shared/collections'
+import { pickFrom, rangeBetween, type Modifiers } from '@/helpers/selection'
 import { useRemeasure } from '@/hooks/useRemeasure'
 import { useRowHeight } from '@/hooks/useRowHeight'
 import { rowDrag } from './rowDrag'
@@ -63,6 +64,8 @@ export function Tree<T extends TreeNode>(props: TreeProps<T>) {
   const [dragged, setDragged] = useState<readonly T[] | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const reducing = useRef<string | null>(null)
+  /** Where the last ⇧ range started, and what it drew (`range`). */
+  const origin = useRef<{ from: string; drew: ReadonlySet<string> } | null>(null)
   const rows = useMemo(
     () => flattenTree(nodes, expandedIds, expandable),
     [nodes, expandedIds, expandable],
@@ -167,15 +170,27 @@ export function Tree<T extends TreeNode>(props: TreeProps<T>) {
     const insertion = insertionAt(row, aim.target.zone)
     if (insertion) onInsert?.(carried, insertion.parentId, insertion.index)
   }
+  const reachable = (): string[] =>
+    rows.flatMap(row => ((selectable?.(row.node) ?? true) ? [row.node.id] : []))
+  /**
+   * The rows from where the range starts to `to`, `to` last — the one read out. The range starts
+   * at the row picked last without ⇧, and stays there for as long as the selection is the range
+   * it drew: ⇧↓ walked on, or a ⇧-click after it, still runs from it. Anything else that changed
+   * the selection — a click, the viewport — starts it again at the selection's anchor.
+   */
+  const range = (to: T): void => {
+    const kept = origin.current
+    const standing = kept !== null && sameMembers(kept.drew, selected)
+    const from = standing ? kept.from : anchor
+    const ids = rangeBetween(reachable(), from, to.id)
+    origin.current = from === undefined ? null : { from, drew: new Set(ids) }
+    props.onSelect(ids, 'replace')
+  }
   const pick = (node: T, modifiers: Modifiers): void => {
     if (selectable && !selectable(node)) return props.onSelect([], 'replace')
-    const reachable = rows.map(row => row.node).filter(candidate => selectable?.(candidate) ?? true)
-    const answer = pickFrom(
-      reachable.map(candidate => candidate.id),
-      anchor,
-      node.id,
-      modifiers,
-    )
+    if (modifiers.shiftKey && !modifiers.metaKey && !modifiers.ctrlKey) return range(node)
+    origin.current = null
+    const answer = pickFrom(reachable(), anchor, node.id, modifiers)
     props.onSelect(answer.ids, answer.mode)
   }
   const onRowKeyDown = (
@@ -190,11 +205,21 @@ export function Tree<T extends TreeNode>(props: TreeProps<T>) {
         count: slots.length,
         attribute: 'data-row',
       })
+    const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
+    // An arrow that does nothing here — on a leaf, on a folded branch — is still the tree's: no
+    // shortcut takes it from a row (`takesKey`), so it never moves the picture's layer.
     if (event.key === 'ArrowRight' && row.hasChildren && !row.expanded) props.onToggle(row.node.id)
     else if (event.key === 'ArrowLeft' && row.expanded) props.onToggle(row.node.id)
-    else if (event.key === 'ArrowDown') focus(Math.min(index + 1, slots.length - 1))
-    else if (event.key === 'ArrowUp') focus(Math.max(index - 1, 0))
-    else if ((event.key === 'Enter' || event.key === ' ') && event.target === event.currentTarget) {
+    else if (step !== 0) {
+      const next = Math.max(0, Math.min(index + step, slots.length - 1))
+      focus(next)
+      const target = slots[next]?.node
+      if (event.shiftKey && target && target.id !== row.node.id && (selectable?.(target) ?? true))
+        range(target)
+    } else if (
+      (event.key === 'Enter' || event.key === ' ') &&
+      event.target === event.currentTarget
+    ) {
       if (event.key === 'Enter' && props.onActivate) props.onActivate(row.node)
       else pick(row.node, event)
     } else return

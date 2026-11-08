@@ -18,7 +18,7 @@ export const I18N = resolve(ROOT, 'src/i18n')
 export const MEMORY = resolve(import.meta.dirname, 'sources.json')
 /** A round in progress: what translators read and write. Temporary, never committed. */
 export const ROUND = resolve(ROOT, '.i18n-round')
-/** AI Desktop Studio's bundles, the reference for every word (`AGENTS.md`, ISO). */
+/** AI Desktop Studio's bundles: the words a new line starts from, when ADS already said it. */
 export const ADS_I18N =
   process.env.ADS_I18N ?? resolve(ROOT, '../AI Desktop Studio/src/shared/i18n')
 

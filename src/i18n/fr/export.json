@@ -7,7 +7,7 @@
       "body": "L’export prend les fichiers tels qu’ils sont enregistrés. Ces documents ont des modifications non enregistrées : {{files}}",
       "saveAll": "Enregistrer tout",
       "exportAnyway": "Exporter sans enregistrer",
-      "compressed": "Un son compressé ({{files}}) ne peut pas être réécrit : ses retouches iront dans un nouveau fichier WAV, et le jeu exporté jouera toujours l’original."
+      "beside": "Ces fichiers ne sont pas réécrits dans leur format ({{files}}) — un son compressé, une image qui n’est pas un PNG : leurs retouches iront dans un nouveau fichier à côté (un WAV, un PNG), et le jeu exporté utilisera toujours l’original."
     },
     "player": {
       "loading": "Chargement…",

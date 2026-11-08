@@ -30,6 +30,7 @@ import {
   SUN_INTENSITY,
 } from '@/model/skybox'
 import { CALL_WAIT_SECONDS } from '@/mcp/protocol'
+import { onDisk } from '@/project/fileOps'
 import { folderFor, roleFolderOf } from '@/project/roleFolders'
 import { writeLog } from '@/stores/editor'
 import { useJobs } from '@/stores/jobs'
@@ -332,7 +333,7 @@ const EDIT_ACTIONS: ActionDef[] = [
         const { renderSkyboxFiles } = await import('./skyboxExport')
         const files = await renderSkyboxFiles(content, name, command, file => out.read(file), watch)
         watch.signal?.throwIfAborted()
-        const folder = await freePath(out, joinPath(await folderFor('skyboxes', out), name))
+        const folder = await freePath(onDisk(out), joinPath(await folderFor('skyboxes', out), name))
         // One file at a time, the stop heard before each: a stopped export writes nothing more.
         // The first write lays the folder.
         const paths: string[] = []

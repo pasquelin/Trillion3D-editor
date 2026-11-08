@@ -8,7 +8,6 @@ import { loadEngine } from '@/engine/loadEngine'
 import {
   DOCUMENT_INDEXES,
   ENGINE_DIR,
-  FONTS_DIR,
   GAME_DIR,
   GAME_MANIFEST,
   PAGE,
@@ -31,6 +30,7 @@ import tr from '@/i18n/tr/export.json'
 import vi from '@/i18n/vi/export.json'
 import zh from '@/i18n/zh/export.json'
 import { parseLevel, type Level } from '@/model/level'
+import { FONTS_DIR } from '@shared/domain/font'
 import { messageOf } from '@shared/guards'
 import { LANGUAGES, preferredLanguage, type Language } from '@shared/i18n/languages'
 import { orElse } from '@shared/promises'

@@ -41,6 +41,7 @@
       "copyHint": "Behält diese Zeile, um sie hier oder in einer anderen Tabelle einzufügen",
       "paste": "Einfügen",
       "pasteHint": "Fügt die kopierte Zeile am Ende hinzu, mit den Werten, die diese Tabelle aufnehmen kann",
+      "nothingToPaste": "Kopieren Sie zuerst eine Zeile.",
       "remove": "Löschen",
       "removeHint": "Entfernt diese Zeile aus der Tabelle"
     },

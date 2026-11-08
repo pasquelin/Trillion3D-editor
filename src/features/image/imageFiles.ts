@@ -1,0 +1,464 @@
+import { markOf } from '@/core/history'
+import { layersFileOf } from '@shared/domain/openRaster'
+import {
+  mergedPictureOf,
+  openRasterStackOf,
+  packOpenRaster,
+  unpackOpenRaster,
+} from '@shared/domain/openRasterFile'
+import type { LayerPixels } from '@/engines/canvas/CanvasEngine'
+import { DEFAULT_CANVAS, pixelLayer, type CanvasState } from '@/engines/canvas/canvasState'
+import { canvasFromOra, oraStackOf, oraSurfacesOf } from '@/engines/canvas/oraDocument'
+import type { Size } from '@/engines/core/geometry'
+import { freePath, splitName } from '@/features/content/fileOps'
+import { onDisk, sameBytes, takenWith } from '@/project/fileOps'
+import { i18n } from '@/i18n/i18n'
+import {
+  canvasEntryOf,
+  forgetCanvas,
+  holdCanvas,
+  isCanvasDirty,
+  markCanvasSaved,
+  moveCanvas,
+  useCanvases,
+} from '@/stores/canvases'
+import { useCanvasViews } from '@/stores/canvasViews'
+import { writeLog } from '@/stores/editor'
+import { fileRevision, projectFs } from '@/stores/project'
+import { basename, dirname, extname, joinPath, type FileEntry, type FileSystem } from '@/vfs/types'
+import { followPicture, readyCanvasHost } from './canvasHosts'
+import { drawsPlain } from './layerRules'
+import { pictureSizeOf } from './pictureSize'
+
+/**
+ * A picture of the project as the image editor reads and writes it. ADS keeps an image document
+ * apart from the picture it edits; here the picture IS the document: ⌘S writes it back as a PNG,
+ * so what wears it — a material, a sky, a GUI — follows, and what a PNG cannot hold (layers,
+ * guides, a moved layer) goes into an OpenRaster `<name>.ora` beside it, which reopens with it.
+ */
+
+/** Whether ⌘S writes a PNG beside the picture rather than over it: only a PNG is written back. */
+export const savesBeside = (path: string): boolean => extname(path) !== '.png'
+
+/**
+ * A picture's file name without its extension: what its one layer is called when it is read flat,
+ * and the name a file written beside it starts from.
+ */
+export const stemOf = (path: string): string => splitName(basename(path))[0]
+
+/**
+ * `path`, or the first name after it, where a new picture can be written: no file there, nor where
+ * the layers it may keep beside it go (`layersFileOf`) — a `.ora` standing there is someone else's,
+ * which its first layered save would write over.
+ */
+export const freePicture = (path: string): Promise<string> =>
+  freePath(
+    takenWith(onDisk(projectFs()), async place => {
+      const layers = layersFileOf(place)
+      return layers ? [layers] : []
+    }),
+    path,
+  )
+
+/**
+ * A path beside `path`, under its name with `extension`, where a new picture can be written
+ * (`freePicture`): `Wall.jpg` saved is `Wall.png`, exported `Wall 2.png` when that one is taken.
+ */
+export const freeBeside = (path: string, extension: string): Promise<string> =>
+  freePicture(joinPath(dirname(path), `${stemOf(path)}${extension}`))
+
+/**
+ * The largest side a picture opens at — ADS's `MAX_PICTURE_SIDE`. A surface is picture-sized and
+ * there is one per layer, so a 12000² photo would ask the GPU for 576 MB before the second layer.
+ * Refused rather than shrunk: a smaller copy saved over the original would lose its resolution.
+ */
+export const MAX_PICTURE_SIDE = 8192
+
+/**
+ * A picture's size off its header, without decoding a pixel (`pictureSizeOf`); a GIF, an AVIF or a
+ * header it cannot read through the browser.
+ */
+async function measurePicture(bytes: Uint8Array<ArrayBuffer>): Promise<Size> {
+  const read = pictureSizeOf(bytes)
+  if (read) return read
+  const bitmap = await createImageBitmap(new Blob([bytes]))
+  const size = { width: bitmap.width, height: bitmap.height }
+  bitmap.close()
+  return size
+}
+
+/**
+ * A file as a save or a reading of ours left it: in which project's files, where, the editor's
+ * count of its writes, its size and its time.
+ */
+type Stamp = { fs: FileSystem; path: string; revision: number; size: number; modified: number }
+
+const stampOf = (fs: FileSystem, path: string, { size, modified }: FileEntry): Stamp => ({
+  fs,
+  path,
+  revision: fileRevision(path),
+  size,
+  modified,
+})
+
+/** `path` stamped as it stands now, once it was written. */
+async function stampNow(fs: FileSystem, path: string): Promise<Stamp | null> {
+  const entry = await fs.stat(path)
+  return entry?.kind === 'file' ? stampOf(fs, path, entry) : null
+}
+
+/** Whether `entry`, what stands at `path`, is still the file `stamp` was taken of. */
+const stillStamped = (
+  stamp: Stamp | undefined,
+  fs: FileSystem,
+  path: string,
+  entry: FileEntry | null,
+): boolean =>
+  entry?.kind === 'file' &&
+  stamp?.fs === fs &&
+  stamp.path === path &&
+  stamp.revision === fileRevision(path) &&
+  stamp.size === entry.size &&
+  stamp.modified === entry.modified
+
+/**
+ * The layers files that are pictures' own, by path: written by a save of ours, or read as the
+ * layers of the PNG beside them — a save writes over or takes away only those (`layersThere`).
+ */
+const ownLayers = new Map<string, Stamp>()
+
+/** The layers file beside `path`, and what stands there; null when nothing does. */
+async function layersBeside(path: string): Promise<{ file: string; entry: FileEntry } | null> {
+  const file = layersFileOf(path)
+  const entry = file ? await projectFs().stat(file) : null
+  return file && entry ? { file, entry } : null
+}
+
+/**
+ * The container at `file` (`entry`) when it describes `png`, the picture beside it: the flatten a
+ * save writes into the container is the PNG's own bytes, so a PNG painted over since — by another
+ * tool, an agent, a generator — no longer matches, and the container describes a picture not
+ * there. Its flatten alone is unzipped to tell. One that matches is the picture's own.
+ */
+async function matching(
+  file: string,
+  entry: FileEntry,
+  png: Uint8Array,
+): Promise<Uint8Array | null> {
+  const fs = projectFs()
+  const container = await fs.read(file)
+  const merged = mergedPictureOf(container)
+  if (!merged || !sameBytes(merged, png)) return null
+  ownLayers.set(file, stampOf(fs, file, entry))
+  return container
+}
+
+/** What a picture's file reads as: its stack, and the pixels its engine will draw. */
+type ReadPicture = { state: CanvasState; pixels: LayerPixels[] }
+
+/**
+ * The layers kept beside a PNG, when they are what the PNG shows (`matching`) — without their
+ * pixels when `stackOnly`, which unzips the stack alone.
+ */
+async function layeredBeside(
+  path: string,
+  bytes: Uint8Array,
+  stackOnly: boolean,
+): Promise<ReadPicture | null> {
+  const beside = await layersBeside(path)
+  const container =
+    beside?.entry.kind === 'file' ? await matching(beside.file, beside.entry, bytes) : null
+  if (!container) return null
+  try {
+    return canvasFromOra(
+      stackOnly
+        ? { stack: openRasterStackOf(container), surfaces: [] }
+        : unpackOpenRaster(container),
+    )
+  } catch {
+    // A container nothing can read is no reason to refuse the picture it sits beside.
+    return null
+  }
+}
+
+/**
+ * The stack alone of a picture's file — what `image.get` answers of one not open: every layer's
+ * pixels are left zipped in its `.ora`.
+ */
+export async function readPictureStack(path: string): Promise<CanvasState> {
+  return (await readPicture(path, true)).state
+}
+
+/** A picture's file read as a stack: its layers when a matching `.ora` sits beside, else one layer. */
+async function readPicture(path: string, stackOnly = false): Promise<ReadPicture> {
+  // On a buffer of its own, as a `Blob` the engine makes of them takes: copied only off a shared one.
+  const file = await projectFs().read(path)
+  const bytes =
+    file.buffer instanceof ArrayBuffer
+      ? new Uint8Array(file.buffer, file.byteOffset, file.byteLength)
+      : new Uint8Array(file)
+  const layered = await layeredBeside(path, bytes, stackOnly)
+  if (layered) return layered
+
+  const { width, height } = await measurePicture(bytes)
+  if (width > MAX_PICTURE_SIDE || height > MAX_PICTURE_SIDE)
+    throw new Error(
+      `${path} is ${width} × ${height}: the image editor opens pictures up to ${MAX_PICTURE_SIDE} pixels a side`,
+    )
+  const layer = pixelLayer('layer-1', stemOf(path))
+  return {
+    state: { ...DEFAULT_CANVAS, width, height, layers: [layer], activeLayerId: layer.id },
+    pixels: [{ layerId: layer.id, mask: false, data: bytes }],
+  }
+}
+
+/** The openings under way, by path: two callers asking at once read the file once. */
+const opening = new Map<string, Promise<void>>()
+
+/** The pictures whose tab went while their file was being read: nothing is left to hold them for. */
+const letGo = new Set<string>()
+
+/** Holds `path` as its file says, unless it is held already. */
+export function ensurePicture(path: string): Promise<void> {
+  letGo.delete(path)
+  if (canvasEntryOf(path)) return Promise.resolve()
+  const known = opening.get(path)
+  if (known) return known
+  const read = (async () => {
+    const { state, pixels } = await readPicture(path)
+    if (!letGo.has(path)) holdCanvas(path, state, pixels)
+  })()
+  opening.set(path, read)
+  void read.finally(() => opening.delete(path)).catch(() => undefined)
+  return read
+}
+
+/** The pictures whose tab went in this commit: let go once it is over. */
+const leaving = new Set<string>()
+
+/**
+ * The picture's tab went: the stack and its engine are let go — the file is read again the next
+ * time it is opened. Once the commit is over, not at once: a tab mounted again in the same commit
+ * (React mounts an effect twice in development) or laid down again under its moved file keeps it.
+ */
+export function releasePicture(path: string): void {
+  leaving.add(path)
+  queueMicrotask(() => {
+    if (!leaving.delete(path)) return
+    letGo.add(path)
+    forgetCanvas(path)
+    useCanvasViews.getState().forget(path)
+  })
+}
+
+/** A tab shows the picture again before its release ran: it keeps it. */
+export function keepPicture(path: string): void {
+  leaving.delete(path)
+  letGo.delete(path)
+}
+
+/**
+ * Whether a save to `path` needs the `.ora` beside the PNG: unless the PNG alone gives the stack
+ * back as it is (`readPicture`) — one plain layer, unlocked, named after the file, no guides.
+ * Anything else would be lost on reopening.
+ */
+export function needsLayers(state: CanvasState, path: string): boolean {
+  const [only, ...rest] = state.layers
+  const asRead =
+    only !== undefined &&
+    rest.length === 0 &&
+    drawsPlain(only) &&
+    only.name === stemOf(path) &&
+    !Object.values(only.locked).some(Boolean)
+  return !asRead || state.guides.length > 0
+}
+
+/** The files a save of the editor's own is writing, while it writes: not read back over the work. */
+const writing = new Set<string>()
+
+/**
+ * What each save wrote, by the bytes it wrote: the flatten's own, handed back by its cache while
+ * nothing drawn changes (`flatten`) — and let go with them.
+ */
+const written = new WeakMap<Uint8Array, Stamp>()
+
+/**
+ * Whether `path` still holds `bytes` as a save of ours wrote them: written again, the same picture
+ * would send every material, sky and GUI wearing it to load it again, and its thumbnail with them.
+ */
+const stillHolds = async (fs: FileSystem, path: string, bytes: Uint8Array): Promise<boolean> =>
+  stillStamped(written.get(bytes), fs, path, await fs.stat(path))
+
+/**
+ * Whose the layers file beside a PNG is, read before a save writes the PNG over: none; the
+ * picture's own — written or read by us and untouched since (`ownLayers`), or one whose flatten is
+ * the PNG there (`matching`); or someone else's, which a save neither writes over nor takes away.
+ */
+async function layersThere(png: string): Promise<'none' | 'own' | 'theirs'> {
+  const beside = await layersBeside(png)
+  if (!beside) return 'none'
+  const { file, entry } = beside
+  const fs = projectFs()
+  if (stillStamped(ownLayers.get(file), fs, file, entry)) return 'own'
+  if (entry.kind !== 'file' || (await fs.stat(png))?.kind !== 'file') return 'theirs'
+  return (await matching(file, entry, await fs.read(png))) ? 'own' : 'theirs'
+}
+
+/**
+ * Why a save writes a PNG beside the picture rather than over it: the picture is not a PNG, or its
+ * layers would go over someone else's `.ora`.
+ */
+type Beside = 'format' | 'layers'
+
+/** Where a save of a picture lands before its stack is taken: the PNG, and the `.ora` there. */
+type SavePlace = { path: string; beside: Beside | null; layers: 'none' | 'own' | 'theirs' }
+
+/** Over a PNG, or beside any other picture under a name free for the PNG and its layers alike. */
+async function savePlace(path: string): Promise<SavePlace> {
+  if (!savesBeside(path)) return { path, beside: null, layers: await layersThere(path) }
+  return { path: await freeBeside(path, '.png'), beside: 'format', layers: 'none' }
+}
+
+/** What a save writes: the PNG, the `.ora` beside it when a PNG cannot hold the stack, and why beside. */
+type PlannedSave = {
+  path: string
+  layers: string | null
+  beside: Beside | null
+  /** The layers file the picture's last save left, which a flat save takes away. */
+  stale: string | null
+}
+
+/**
+ * What a save at `place` writes, its stack in layers or not: a flat one takes away the layers file
+ * its last save wrote, or reopening would bring back the layers and guides just thrown away.
+ * Layers that would go over someone else's `.ora` send the PNG beside `source`, under a name free
+ * for both.
+ */
+async function plannedAt(place: SavePlace, source: string, layered: boolean): Promise<PlannedSave> {
+  if (layered && place.layers === 'theirs') {
+    const path = await freeBeside(source, '.png')
+    return { path, layers: layersFileOf(path), beside: 'layers', stale: null }
+  }
+  const layers = layersFileOf(place.path)
+  return {
+    path: place.path,
+    layers: layered ? layers : null,
+    beside: place.beside,
+    stale: !layered && place.layers === 'own' ? layers : null,
+  }
+}
+
+/**
+ * Where a save of `path` holding `state` lands — the PNG itself, or a PNG beside it under a name no
+ * file holds yet — and the `.ora` it writes beside that PNG when `state` needs one.
+ */
+export async function plannedSave(path: string, state: CanvasState): Promise<PlannedSave> {
+  const place = await savePlace(path)
+  return plannedAt(place, path, needsLayers(state, place.path))
+}
+
+/** Where a saved picture is held now, the PNG written, and the `.ora` beside it when one was. */
+type SavedPicture = { path: string; png: string; layers: string | null }
+
+/** What the log says of a save beside, by why, as it followed the PNG or stayed. */
+const BESIDE_NOTES: Record<Beside, { followed: string; stays: string }> = {
+  format: { followed: 'image.savedBeside', stays: 'image.savedBesideStays' },
+  layers: { followed: 'image.savedBesideLayers', stays: 'image.savedBesideLayersStays' },
+}
+
+/**
+ * Writes what the tab shows. A PNG is written over; any other picture gets a PNG beside it, which
+ * the tab then follows — a JPEG is never written back, its compression would eat the edit — as a
+ * PNG does whose layers would go over someone else's `.ora`. Waits for the tab's engine to hold
+ * every layer: a picture still loading is never written. Answers where the picture is held once
+ * saved (`path`) and what was written (`png`, `layers`).
+ *
+ * The disk is asked first; then the stack, its place in the history, the flatten and every
+ * layer's pixels are taken in one turn, so an edit landing while the bytes are made is in none of
+ * them and stays unsaved. The picture is followed after every wait: a rename landing meanwhile
+ * moves it, and the save is planned, marked and followed from where it went — read at the path it
+ * was asked for, the save failed as « not open », or wrote the PNG back where nothing holds it.
+ */
+export async function savePicture(path: string): Promise<SavedPicture> {
+  const at = followPicture(path)
+  const host = await readyCanvasHost(path)
+  const asked = at()
+  let place = await savePlace(asked)
+
+  const entry = canvasEntryOf(at())
+  if (!entry) throw new Error(`${path} is not open in the image editor`)
+  const mark = markOf(entry.history)
+  const { state } = entry
+  const layered = needsLayers(state, place.path)
+  const [merged, pixels] = await Promise.all([host.flatten(), layered ? host.pixelSnapshots() : []])
+  if (!merged) throw new Error(`${at()} could not be drawn: its tab has not finished opening`)
+  if (at() !== asked) place = await savePlace(at())
+  const { path: target, layers, beside, stale } = await plannedAt(place, at(), layered)
+
+  const fs = projectFs()
+  writing.add(target)
+  try {
+    if (stale) await fs.remove(stale)
+    if (!(await stillHolds(fs, target, merged))) {
+      await fs.write(target, merged)
+      const stamp = await stampNow(fs, target)
+      if (stamp) written.set(merged, stamp)
+    }
+    if (layers) {
+      const surfaces = oraSurfacesOf(pixels, merged)
+      await fs.write(layers, packOpenRaster({ stack: oraStackOf(state, surfaces), surfaces }))
+      const stamp = await stampNow(fs, layers)
+      if (stamp) ownLayers.set(layers, stamp)
+    }
+  } finally {
+    writing.delete(target)
+  }
+
+  if (!beside) {
+    markCanvasSaved(at(), mark)
+    return { path: at(), png: target, layers }
+  }
+  // The edits live in the new file now, and the picture follows it as it follows a rename —
+  // history, tool, colours, view and tab with it; what names the source keeps naming it, so the
+  // person is told which file holds the work. Asked here, never imported: the documents' kinds
+  // reach this file, and what a document follows its file by reaches them.
+  const { followDocument } = await import('@/features/shell/Document/documentFollow')
+  const source = at()
+  // Refused when a tab or a picture already stands at the PNG: the source stays where it is,
+  // unsaved, and that is what is answered.
+  const followed = followDocument('image', source, target)
+  if (followed) markCanvasSaved(target, mark)
+  const note = BESIDE_NOTES[beside]
+  writeLog(
+    followed ? 'info' : 'warning',
+    'image',
+    i18n.t(followed ? note.followed : note.stays, { source, path: target }),
+  )
+  return { path: followed ? target : source, png: target, layers }
+}
+
+/** What is held of a picture — stack, history, engine, tool and view — taken to where it moved. */
+export function movePicture(from: string, to: string): void {
+  moveCanvas(from, to)
+  useCanvasViews.getState().move(from, to)
+}
+
+/** Whether `path` is held with nothing unsaved and no save of ours writing it: read it again. */
+const rereadable = (path: string): boolean =>
+  canvasEntryOf(path) !== null && !isCanvasDirty(useCanvases.getState(), path) && !writing.has(path)
+
+/**
+ * Its file written from outside — an agent's `files.write`, a generator: read again when nothing is
+ * unsaved, and the tab's engine rebuilt on it (`holdCanvas` bumps the generation).
+ */
+export async function rereadPicture(path: string): Promise<void> {
+  if (!rereadable(path)) return
+  let read: ReadPicture
+  try {
+    read = await readPicture(path)
+  } catch {
+    // Broken or gone from outside: the picture stays as it is shown.
+    return
+  }
+  if (rereadable(path)) holdCanvas(path, read.state, read.pixels)
+}

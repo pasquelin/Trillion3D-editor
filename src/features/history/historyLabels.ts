@@ -44,8 +44,31 @@ function actorsOfCommand(id: string, level: Level): string[] {
   return ids.split(',').filter(one => byId.has(one))
 }
 
-/** The kind of edit a command id says: its first segment, `move`, `update`, `terrain`. */
-const commandKind = (id: string): string => id.split(':')[0] ?? id
+/**
+ * What the steps no action names — a drag of the handles, a brush stroke — are called, by the edit
+ * their command id says (`operationOf`), each its title's key.
+ */
+export type StepTitles = Readonly<Record<string, string>>
+
+/** The titles any history may need; a kind adds its own (`DocumentHistory.titles`). */
+export const OPERATION_TITLES: StepTitles = {
+  move: 'undoHistory.kinds.move',
+  terrain: 'undoHistory.kinds.terrain',
+  foliage: 'undoHistory.kinds.foliage',
+  sequencer: 'undoHistory.kinds.sequencer',
+  'files.move': 'undoHistory.kinds.files',
+}
+
+/**
+ * The edit a command id says: its kind and the word after it where `titles` names them as an
+ * operation of their own — a picture's `layer:add:<id>` —, else its kind alone — `move:<actors>:3`,
+ * `terrain`.
+ */
+function operationOf(id: string, titles: StepTitles): string {
+  const [kind = id, word] = id.split(':')
+  const named = `${kind}:${word}`
+  return word !== undefined && named in titles ? named : kind
+}
 
 /**
  * Names the entry that has just landed on top of `history`, after the action that ran it. A step
@@ -66,9 +89,10 @@ export function nameTop(history: HistoryLike, previous: HistoryLike | undefined,
 
 /** What one step of a stack says, wherever it stands in it. */
 export type StepFacts = {
-  /** The command id's first segment, what names a step no action ran. */
-  kind: string
+  /** What names a step no action ran (`operationOf`): `move`, `layer:add`. */
+  operation: string
   action: string | null
+  /** Its title's key: its action's, else its operation's (`StepTitles`); null for neither. */
   title: string | null
   actors: readonly string[]
   at: number | null
@@ -77,14 +101,15 @@ export type StepFacts = {
 const FACTS = new WeakMap<object, StepFacts>()
 
 /**
- * A step's facts, the same object for one named command: a row fed them holds while the stack
- * moves around it — a drag replaces only its own step.
+ * A step's facts, titled by `titles`, the same object for one named command: a row fed them holds
+ * while the stack moves around it — a drag replaces only its own step.
  */
-export function stepFacts(command: { id: string }): StepFacts {
-  const kind = commandKind(command.id)
+export function stepFacts(command: { id: string }, titles: StepTitles): StepFacts {
+  const operation = operationOf(command.id, titles)
+  const named = titles[operation] ?? null
   const label = LABELS.get(command)
-  if (!label) return { kind, action: null, title: null, actors: [], at: null }
-  return cachedOn(FACTS, label, () => ({ kind, ...label }))
+  if (!label) return { operation, action: null, title: named, actors: [], at: null }
+  return cachedOn(FACTS, label, () => ({ operation, ...label, title: label.title ?? named }))
 }
 
 /** One step of a document's stack, read with its name. */
@@ -97,11 +122,11 @@ type HistoryStep = StepFacts & {
   current: boolean
 }
 
-/** The stack oldest first, the undone entries after the applied ones. */
-export function historySteps(history: HistoryLike): HistoryStep[] {
+/** The stack oldest first, the undone entries after the applied ones, titled by `titles`. */
+export function historySteps(history: HistoryLike, titles: StepTitles): HistoryStep[] {
   const applied = history.past.length
   return [...history.past, ...history.future].map((command, index) => ({
-    ...stepFacts(command),
+    ...stepFacts(command, titles),
     applied: index + 1,
     done: index < applied,
     current: index === applied - 1,

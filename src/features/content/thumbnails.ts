@@ -7,14 +7,14 @@ import { cachedToken } from '@/engines/core/palette'
 import { FILES_BURST_MS } from '@/hooks/useFilesSettled'
 import { isCompiledManifest, isInCompiledCache } from '@/model/compiledModel'
 import { parseFoliageTypeAsset } from '@/model/foliageAsset'
-import { assetKindOf } from '@/model/project'
+import { assetKindOf, isDecodedPicture } from '@/model/project'
 import { THUMBNAIL_GROUND } from '@/engine/thumbnailGround'
 import { createThumbnailCache, type ThumbnailCache } from '@/project/thumbnailCache'
 import { currentProject, fileRevision, onFileChange, useProjectStore } from '@/stores/project'
 import { documentStrings } from '@/project/references'
 import { isPathLike } from '@/project/storedPaths'
 import { projectUrl } from '@/vfs/projectUrls'
-import { extname, normalizePath, readText, type FileEntry, type FileSystem } from '@/vfs/types'
+import { normalizePath, readText, type FileEntry, type FileSystem } from '@/vfs/types'
 
 /**
  * Which files the Content Browser draws a picture of, and how — one renderer per kind: a
@@ -305,13 +305,6 @@ function tellLanded(): void {
   })
 }
 
-/** The pictures an `<img>` decodes: a KTX2 or HDR texture keeps its glyph. */
-const DECODED = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif'])
-
-/** Whether a file is its own picture: an image the page decodes. */
-const isOwnPicture = (path: string): boolean =>
-  assetKindOf(path) === 'texture' && DECODED.has(extname(path))
-
 /**
  * The project file whose picture stands for the file at `path`, wherever one is shown — a tile of
  * the browser, a slot, the picker: an image the page decodes is its own, a kind a renderer draws is
@@ -320,7 +313,7 @@ const isOwnPicture = (path: string): boolean =>
  */
 function pictureOf(path: string): string | null {
   const state = useThumbnails.getState()
-  if (isOwnPicture(path)) {
+  if (isDecodedPicture(path)) {
     // A picked folder can change an image unseen: its time is read once per stamp, to compare.
     const revision = fileRevision(path)
     if (inPickedFolder())
@@ -356,7 +349,7 @@ export function noteListed(entries: readonly FileEntry[], since: number): void {
   if (state.returns !== since || !inPickedFolder()) return
   const moved: Record<string, number> = {}
   for (const { path, kind, modified } of entries) {
-    if (kind !== 'file' || !isOwnPicture(path)) continue
+    if (kind !== 'file' || !isDecodedPicture(path)) continue
     asked.set(path, thumbnailStamp(path, state))
     const time = movedTime(path, modified, fileRevision(path))
     if (time !== undefined) moved[path] = time

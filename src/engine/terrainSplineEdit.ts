@@ -1,5 +1,5 @@
 import { act, runAction } from '@/core/actions/registry'
-import { isTyping } from '@/helpers/typing'
+import { takesKey } from '@/helpers/typing'
 import { newId } from '@/model/factory'
 import { splinesOn } from '@/model/landscapeEdits'
 import { useLevelStore } from '@/stores/level'
@@ -144,7 +144,7 @@ export function createSplineEditing() {
     },
     /** Delete, End and Escape on the picked point; true when the key was the tool's. */
     key(event: KeyboardEvent): boolean {
-      if (isTyping(event.target) || event.ctrlKey || event.metaKey || event.altKey) return false
+      if (takesKey(event) || event.ctrlKey || event.metaKey || event.altKey) return false
       const { splineId, point } = useSplineSelection.getState()
       if (event.key === 'Escape' && splineId) {
         selectSpline(null)

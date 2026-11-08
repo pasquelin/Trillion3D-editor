@@ -4,6 +4,7 @@ import { askConfirm } from '@/features/shell/dialogStore'
 import { wasKept } from '@/features/shell/Document/unsavedDocuments'
 import { i18n } from '@/i18n/i18n'
 import { assetKindOf, type AssetKind } from '@/model/project'
+import { onDisk } from '@/project/fileOps'
 import { writeLog } from '@/stores/editor'
 import { useProjectStore } from '@/stores/project'
 import { joinPath, type FileSystem } from '@/vfs/types'
@@ -71,12 +72,12 @@ async function landAll(
     const [top] = source.path.split('/')
     if (!source.path.includes('/') || !top) {
       const base = folder ?? (await landingOf(assetKindOf(source.path)))
-      await land(fs, source, () => freePath(fs, joinPath(base, source.path)), out)
+      await land(fs, source, () => freePath(onDisk(fs), joinPath(base, source.path)), out)
     } else groups.set(top, [...(groups.get(top) ?? []), source])
   }
   for (const [top, members] of groups) {
     const base = folder ?? (await groupLandingFolder(members.map(member => member.path)))
-    const root = await freePath(fs, joinPath(base, top))
+    const root = await freePath(onDisk(fs), joinPath(base, top))
     for (const member of members) {
       const path = joinPath(root, member.path.slice(top.length + 1))
       await land(fs, member, async () => path, out)

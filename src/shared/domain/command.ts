@@ -36,6 +36,24 @@ export function commandDescriptor(id: string): CommandDescriptor | null {
   return COMMAND_REGISTRY.find(descriptor => descriptor.id === id) ?? null
 }
 
+/** What a command is called, as its menu row, its button and the settings name it. */
+export const commandTitleKey = (id: CommandId): string => commandDescriptor(id)?.titleKey ?? id
+
+/**
+ * What a command does, for its tooltip, wherever it is offered. Empty for an id the registry lacks:
+ * a tooltip saying nothing rather than a raw id.
+ */
+export const commandHelpKey = (id: CommandId): string => commandDescriptor(id)?.helpKey ?? ''
+
+/**
+ * Whether a command's chord reaches it from a focused field: the editor's own (`global`) and what
+ * the field has no use for (`fromField`). A bare key never does, being the field's text.
+ */
+export function reachesFromField(id: CommandId): boolean {
+  const descriptor = commandDescriptor(id)
+  return descriptor?.scope === 'global' || descriptor?.fromField === true
+}
+
 export function isCommandId(id: string): id is CommandId {
   return commandDescriptor(id) !== null
 }

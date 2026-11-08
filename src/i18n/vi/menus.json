@@ -95,7 +95,9 @@
         "palette": "Mở hoặc đóng Bảng nút: các nút mà đồ thị có thể chứa, theo họ, để kéo lên đồ thị",
         "stats": "Mở hoặc đóng Thống kê: đồ thị của vật liệu tốn kém gì, và những gì động cơ từ chối trong đó",
         "generator": "Mở hoặc đóng Tạo sinh: một mô hình 3D, một hình ảnh, một vật liệu hoặc một bầu trời do AI đám mây tạo ra, được lưu vào dự án",
-        "library": "Mở hoặc đóng Thư viện: mọi điểm khởi đầu, theo loại và nhóm, để tạo hoặc kéo vào cảnh"
+        "library": "Mở hoặc đóng Thư viện: mọi điểm khởi đầu, theo loại và nhóm, để tạo hoặc kéo vào cảnh",
+        "layers": "Mở hoặc đóng Layer: ngăn xếp của hình ảnh, để sắp xếp lại, ẩn, khóa, gộp",
+        "text": "Mở hoặc đóng Văn bản: font, kích thước, màu và bố cục của văn bản đang hoạt động"
       },
       "licences": "Toàn bộ văn bản giấy phép của từng phần mềm đi kèm trình chỉnh sửa",
       "save": "Ghi tài liệu ở phía trước vào dự án : cảnh, vật liệu, giao diện… Khi chưa được lưu, một chấm trên tab của nó báo điều đó.",
@@ -104,6 +106,8 @@
       "copy": "Giữ lại phần đang chọn trong tab ở phía trước để dán sau đó, ở đây hoặc trong một tài liệu khác cùng loại. Bộ nhớ tạm này là của studio : bộ nhớ tạm của hệ thống không bị ảnh hưởng.",
       "paste": "Đặt những gì đã sao chép vào tab ở phía trước, và chọn nó. Dán hai lần sẽ đặt hai bản sao riêng biệt.",
       "delete": "Gỡ mọi thứ đang chọn trong tab ở phía trước. Không có gì mất hẳn : ⌘Z sẽ đưa nó trở lại.",
+      "group": "Gom những gì đang chọn trong tab ở trên cùng vào một nhóm: các actor của cảnh, các lớp của một ảnh. ⌘Z hoàn tác việc gom nhóm.",
+      "ungroup": "Tách các nhóm đang chọn trong tab ở trên cùng; những gì chúng chứa vẫn ở nguyên vị trí, không bị dịch chuyển.",
       "selectAll": "Chọn mọi thứ tab ở phía trước đang giữ: các actor của cảnh, các nút của một vật liệu…"
     },
     "showFlags": {

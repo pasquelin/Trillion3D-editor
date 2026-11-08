@@ -186,14 +186,13 @@
   --color-marquee-dark: #000000;
 
   /*
-   * The pixel-art grid, and it does not swap with the theme for the marching ants' reason: it is
-   * drawn over the document. A mid grey at two alphas rather than the ants' two passes — three
-   * hundred lines stroked twice per frame, redrawn on every pixel of a pan, is the 16 ms budget.
-   * At 55 % a mid grey shifts white and black alike by about a quarter, which is what lets ONE
-   * value read over any picture; the finer level sits under it, at half.
+   * The pixel grid, and it does not swap with the theme for the marching ants' reason: it is
+   * drawn over the document. A mid grey rather than the ants' two passes — three hundred lines
+   * stroked twice per frame, redrawn on every pixel of a pan, is the 16 ms budget. At 55 % a mid
+   * grey shifts white and black alike by about a quarter, which is what lets ONE value read over
+   * any picture.
    */
   --color-grid-cell: #8080808c;
-  --color-grid-pixel: #80808047;
 
   /*
    * The 3D viewport is neither a panel surface nor the chassis: it is a working space, and it

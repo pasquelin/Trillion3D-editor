@@ -41,6 +41,7 @@
       "copyHint": "Menyimpan baris ini untuk ditempel di sini atau di tabel lain",
       "paste": "Tempel",
       "pasteHint": "Menambahkan baris yang disalin di akhir, dengan nilai yang dapat diterima tabel ini",
+      "nothingToPaste": "Salin baris dulu.",
       "remove": "Hapus",
       "removeHint": "Mengeluarkan baris ini dari tabel"
     },

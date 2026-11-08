@@ -95,6 +95,14 @@ const PANELS: Record<PanelId, PanelDefinition> = {
       'MaterialPaletteActions',
     ),
   },
+  layers: {
+    Content: loaded(() => import('@/features/image/components/LayersPanel'), 'LayersPanel'),
+    Actions: loaded(() => import('@/features/image/components/LayersPanel'), 'LayersPanelActions'),
+  },
+  text: {
+    Content: loaded(() => import('@/features/image/components/TextPanel'), 'TextPanel'),
+    Actions: FOLD_SECTIONS,
+  },
   stats: {
     Content: loaded(
       () => import('@/features/material/components/MaterialStatsPanel'),

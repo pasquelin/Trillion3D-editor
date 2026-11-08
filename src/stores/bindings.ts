@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { create } from 'zustand'
 import {
-  bindingOf,
   isCommandId,
   platformDefaults,
   type BindingOverrides,
@@ -195,13 +194,6 @@ export function resolveBindings(
 /** The resolved bindings, for whatever shows a key. */
 export function useBindingOverrides(): BindingOverrides {
   return useBindings(state => withPlatformDefaults(state.overrides, state.preset, state.custom))
-}
-
-/** The key one command answers to, for a tooltip or a toolbar. */
-export function useBinding(id: CommandId): Signature | null {
-  return useBindings(state =>
-    bindingOf(id, withPlatformDefaults(state.overrides, state.preset, state.custom)),
-  )
 }
 
 /** Read outside React, on a keydown: subscribing per event would be a subscription per frame. */

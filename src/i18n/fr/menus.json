@@ -95,7 +95,9 @@
         "palette": "Ouvre ou referme la Palette : les nœuds que le graphe peut tenir, par famille, à glisser sur le graphe",
         "stats": "Ouvre ou referme les Statistiques : ce que coûte le graphe de la matière, et ce que le moteur y refuse",
         "generator": "Ouvre ou referme la Génération : un modèle 3D, une image, une matière ou un ciel créés par une IA cloud, rangés dans le projet",
-        "library": "Ouvre ou referme la Bibliothèque : tous les modèles de départ, par type et par famille, à créer ou à glisser dans la scène"
+        "library": "Ouvre ou referme la Bibliothèque : tous les modèles de départ, par type et par famille, à créer ou à glisser dans la scène",
+        "layers": "Ouvre ou referme Calques : la pile de l’image, à réordonner, masquer, verrouiller, fusionner",
+        "text": "Ouvre ou referme Texte : la police, le corps, la couleur et la mise en page du texte actif"
       },
       "licences": "Le texte entier de la licence de chaque logiciel livré avec l’éditeur",
       "save": "Écrit dans le projet le document au premier plan : la scène, une matière, une interface… Tant qu’il n’est pas enregistré, un point le signale sur son onglet.",
@@ -104,6 +106,8 @@
       "copy": "Retient ce qui est sélectionné dans l’onglet au premier plan pour le coller ensuite, ici ou dans un autre document du même genre. Ce presse-papiers est celui du studio : il ne touche pas à celui du système.",
       "paste": "Pose ce qui a été copié dans l’onglet au premier plan, et le sélectionne. Coller deux fois pose deux copies distinctes.",
       "delete": "Retire tout ce qui est sélectionné dans l’onglet au premier plan. Rien n’est perdu pour de bon : ⌘Z le fait revenir.",
+      "group": "Range sous un même groupe ce qui est sélectionné dans l’onglet au premier plan : les acteurs de la scène, les calques d’une image. ⌘Z défait le rangement.",
+      "ungroup": "Défait les groupes sélectionnés dans l’onglet au premier plan ; ce qu’ils tenaient reste à sa place, sans bouger.",
       "selectAll": "Sélectionne tout ce que tient l’onglet au premier plan : les acteurs de la scène, les nœuds d’une matière…"
     },
     "showFlags": {

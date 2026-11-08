@@ -22,7 +22,7 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-  server: { port: 5199, strictPort: true, headers: ISOLATION },
+  server: { port: Number(process.env.T3D_PORT ?? 5199), strictPort: true, headers: ISOLATION },
   preview: { port: 5199, strictPort: true, headers: ISOLATION },
   worker: { format: 'es' },
   build: {

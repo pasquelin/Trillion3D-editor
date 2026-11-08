@@ -16,6 +16,7 @@ import type * as frExport from '../fr/export.json'
 import type * as frFoliage from '../fr/foliage.json'
 import type * as frGeneration from '../fr/generation.json'
 import type * as frGui from '../fr/gui.json'
+import type * as frImage from '../fr/image.json'
 import type * as frImageView from '../fr/imageView.json'
 import type * as frInspector from '../fr/inspector.json'
 import type * as frLandscape from '../fr/landscape.json'
@@ -49,6 +50,7 @@ import exporting from './export.json'
 import foliage from './foliage.json'
 import generation from './generation.json'
 import gui from './gui.json'
+import image from './image.json'
 import imageView from './imageView.json'
 import inspector from './inspector.json'
 import landscape from './landscape.json'
@@ -92,6 +94,7 @@ export const en = {
   ...(foliage satisfies Section<keyof typeof frFoliage>),
   ...(generation satisfies Section<keyof typeof frGeneration>),
   ...(gui satisfies Section<keyof typeof frGui>),
+  ...(image satisfies Section<keyof typeof frImage>),
   ...(imageView satisfies Section<keyof typeof frImageView>),
   ...(inspector satisfies Section<keyof typeof frInspector>),
   ...(landscape satisfies Section<keyof typeof frLandscape>),

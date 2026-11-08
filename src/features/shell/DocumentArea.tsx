@@ -4,6 +4,7 @@ import { AssetDropTarget } from '@/components/AssetDropTarget'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { openEntry } from '@/features/content/contentCommands'
 import { OPENABLE } from '@/features/document/documentKinds'
+import { isDecodedPicture } from '@/model/project'
 import { LevelDocument } from '@/features/viewport/LevelDocument'
 import { isLevelDirty, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
@@ -32,6 +33,9 @@ const CodeDocument = lazy(async () => ({
 }))
 const ImageDocument = lazy(async () => ({
   default: (await import('@/features/content/ImageDocument')).ImageDocument,
+}))
+const ImageEditor = lazy(async () => ({
+  default: (await import('@/features/image/components/ImageEditor')).ImageEditor,
 }))
 const GuiDocument = lazy(async () => ({
   default: (await import('@/features/gui/GuiDocument')).GuiDocument,
@@ -121,11 +125,17 @@ function panelFor(Document: DocumentPanel): DocumentPanel {
   )
 }
 
+/** A picture the editor paints opens in the image editor; a film, a KTX2 or an HDR is only shown. */
+function ImagePanel(props: IDockviewPanelProps<DocumentParams>) {
+  const { path } = props.params
+  return isDecodedPicture(path) ? <ImageEditor path={path} /> : <ImageDocument {...props} />
+}
+
 /** Document components handed to Dockview, keyed by `DocumentKind`. */
 const DOCUMENT_COMPONENTS: Record<DocumentKind, DocumentPanel> = {
   level: panelFor(LevelDocument),
   code: panelFor(CodeDocument),
-  image: panelFor(ImageDocument),
+  image: panelFor(ImagePanel),
   gui: panelFor(GuiDocument),
   inputMap: panelFor(InputMapDocument),
   animationGraph: panelFor(AnimationGraphDocument),

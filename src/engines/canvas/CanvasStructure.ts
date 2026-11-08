@@ -1,0 +1,204 @@
+import { Graphics, type RenderTexture } from 'pixi.js'
+import { newId } from '@/helpers/ids'
+import type { Rect } from './canvasState'
+import { sameSize, type Size } from '../core/geometry'
+import { selectionBounds } from './canvasSelection'
+import { mapRect, NO_MAP, shiftBy } from './layerSpace'
+import type { Carries } from './reframe'
+import { grownBy } from './tiles'
+import { bytesOf, copyOf, DEPARTED_BUDGET } from './canvasEngineSupport2'
+import type { PaintSurface } from './canvasEngineSupport1'
+import type { PaintRefusal } from './paintRule'
+import { maskKey } from './compositor'
+import { paintPixelsId } from './commands'
+import { CanvasPicking } from './CanvasPicking'
+
+/**
+ * What an edit kept: each surface's copy, and where each picture sat in its surface — a crop moves
+ * them, and the grips of a picture layer follow those rects — for the history entry `owner` names.
+ */
+type Kept = { owner: string; copies: Map<string, RenderTexture>; contents: Map<string, Rect> }
+
+/**
+ * The editor's addition to ADS's engine: the pixel half of the edits that change the stack's
+ * structure — a merge, a flatten, a duplicate, a crop, a canvas resized — so that each one is ONE
+ * undo step that gives the pixels back. ADS ran the pixel half before the command and never undid
+ * it: ⌘Z after a crop gave the frame back and lost what it cut, a merge undone left the lower
+ * layer merged.
+ *
+ * The commands keep the surfaces they are about to change (`keepSurfaces`) and pour them back on
+ * undo (`restoreSurfaces`). What is kept is bounded like the layers held for an undo: past the
+ * budget the oldest go, and the command that cannot pour its pixels back says so (`false`).
+ */
+export abstract class CanvasStructure extends CanvasPicking {
+  /** The surfaces each structural edit kept, oldest first — a `Map` keeps insertion order. */
+  private readonly keeps = new Map<string, Kept>()
+  private keptBytes = 0
+
+  /**
+   * Copies the surfaces of `layerIds` (null: every surface, masks included) for the history entry
+   * `owner`, and returns the token that pours them back. Null with no renderer, where nothing
+   * would ever need pouring back.
+   */
+  keepSurfaces(layerIds: readonly string[] | null, owner: string): string | null {
+    const renderer = this.app?.renderer
+    if (!renderer) return null
+    const copies = new Map<string, RenderTexture>()
+    const keys = layerIds ?? [...this.surfaces.keys()]
+    for (const key of keys) {
+      const surface = this.surfaces.get(key)
+      if (!surface) continue
+      const copy = copyOf(renderer, surface.texture)
+      copies.set(key, copy)
+      this.keptBytes += bytesOf(copy)
+    }
+    const token = newId()
+    this.keeps.set(token, { owner, copies, contents: new Map(this.contents) })
+    this.trimKeeps(token)
+    return token
+  }
+
+  /**
+   * Lets go of what the history entries `ids` hold on the GPU — a structural edit's kept surfaces,
+   * a stroke's tiles: they left the history without being undone (Discard History, the step limit,
+   * a step forgotten) and nothing will pour them back. A 4096² crop of five layers otherwise held
+   * 320 MiB of the GPU until the budget evicted it.
+   */
+  releaseSteps(ids: readonly string[]): void {
+    const leaving = new Set(ids)
+    for (const [token, kept] of this.keeps)
+      if (leaving.has(kept.owner)) this.dropKeep(token, kept.copies)
+    this.patches?.release(patchId => leaving.has(paintPixelsId(patchId)))
+  }
+
+  /**
+   * Pours the surfaces kept under `token` back, each at the size it was kept at — a crop undone
+   * grows its surfaces back before the state that says so arrives, and the `apply` that follows
+   * finds them already the right size. A layer not on the stage yet (an undo puts it back) gets
+   * its pixels the moment its surface is built. `false` when the copies are gone.
+   */
+  restoreSurfaces(token: string): boolean {
+    const kept = this.keeps.get(token)
+    if (!this.app || !kept) return false
+    // Poured back once: a redo keeps afresh, and a dead keep left here would evict live ones.
+    this.keeps.delete(token)
+    for (const copy of kept.copies.values()) this.keptBytes -= bytesOf(copy)
+    for (const [key, copy] of kept.copies) {
+      // Handed over rather than copied: nothing else holds this copy now. A surface there takes
+      // it at once, at its size; one coming back takes it the moment it is built.
+      this.dropPending(key)
+      this.pendingPictures.set(key, copy)
+      const surface = this.surfaces.get(key)
+      if (!surface) continue
+      if (!sameSize(surface.texture, copy)) this.retexture(key, surface, copy)
+      this.pourPending(key, surface)
+    }
+    for (const [key, rect] of kept.contents) if (kept.copies.has(key)) this.contents.set(key, rect)
+    this.render()
+    return true
+  }
+
+  dispose(): void {
+    for (const [token, kept] of this.keeps) this.dropKeep(token, kept.copies)
+    super.dispose()
+  }
+
+  /** The oldest kept surfaces go first once the pool is past its budget — never the newest. */
+  private trimKeeps(newest: string): void {
+    for (const [token, kept] of this.keeps) {
+      if (this.keptBytes <= DEPARTED_BUDGET || token === newest) return
+      this.dropKeep(token, kept.copies)
+    }
+  }
+
+  private dropKeep(token: string, copies: Map<string, RenderTexture>): void {
+    for (const copy of copies.values()) {
+      this.keptBytes -= bytesOf(copy)
+      copy.destroy(true)
+    }
+    this.keeps.delete(token)
+  }
+
+  /**
+   * Gives the layer `targetId`, about to be born as a duplicate of `sourceId`, a copy of its
+   * pixels and of its mask's — each poured in when its surface is built, as a flatten's picture
+   * is. Without the mask's, the copy claimed a mask and showed a blank one, and a save wrote it.
+   */
+  copyInto(sourceId: string, targetId: string): void {
+    const renderer = this.app?.renderer
+    if (!renderer) return
+    const pairs: readonly [from: string, to: string][] = [
+      [sourceId, targetId],
+      [maskKey(sourceId), maskKey(targetId)],
+    ]
+    for (const [from, to] of pairs) {
+      const source = this.surfaces.get(from)
+      if (!source) continue
+      this.dropPending(to)
+      this.pendingPictures.set(to, copyOf(renderer, source.texture))
+    }
+  }
+
+  /**
+   * Recuts every surface to `rect` — the pixel half of a crop, each surface where `carries` says
+   * its visible part lies. The marquee goes: it is placed in a document the crop moves the picture
+   * under, and would stencil the wrong pixels.
+   */
+  cropSurfaces(rect: Rect, carries: Carries): void {
+    this.dropCrop()
+    this.publishSelection(null)
+    this.recutSurfaces(rect, carries)
+  }
+
+  /**
+   * Every surface recut to the size of `frame`, a rectangle of the document as it stands: each
+   * one as `carries` says, one it does not name at the frame's corner. Before the command that
+   * reports the new frame, so `resurface` then finds them at that size — a crop, a canvas resized.
+   */
+  recutSurfaces(frame: Rect, carries: Carries): void {
+    const corner = shiftBy(-frame.x, -frame.y)
+    this.resurface({ width: frame.width, height: frame.height }, key => carries.get(key) ?? corner)
+    this.render()
+  }
+
+  /**
+   * Every surface drawn again at `size`, its pixels resampled — Image size. Before the command
+   * that reports the new size, as a crop recuts first: `resurface` then finds them at that size.
+   */
+  resampleSurfaces(size: Size): void {
+    this.dropCrop()
+    this.publishSelection(null)
+    this.resurface(size, (_, old) => ({
+      ...NO_MAP,
+      a: size.width / old.width,
+      d: size.height / old.height,
+    }))
+    this.render()
+  }
+
+  /**
+   * Fills a layer (null: the armed one, where the brush aims) edge to edge — or the selection,
+   * when there is one — with `color`, or clears it back to transparency with `null`: the bucket,
+   * by hand or by call, on the layer's pixels unless `surface` names its mask. One history entry.
+   * Why nothing was filled, or null when it was.
+   */
+  fillLayer(
+    layerId: string | null,
+    color: number | null,
+    surface: PaintSurface = 'pixels',
+  ): PaintRefusal | null {
+    const frame = this.documentRect()
+    if (!frame || this.gesture.kind !== 'none') return 'paintBusy'
+    const target = this.aimedAt(layerId, surface, () => this.aim())
+    if (typeof target === 'string') return target
+    this.beginPixels(target)
+    const sheet = new Graphics()
+    sheet.rect(frame.x, frame.y, frame.width, frame.height)
+    this.ink(sheet, color, 1)
+    const box = selectionBounds(this.selection) ?? frame
+    this.commit(target, [grownBy(mapRect(target.toSurface, box), 1)], sheet)
+    sheet.destroy()
+    this.endPixels()
+    return null
+  }
+}

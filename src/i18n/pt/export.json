@@ -7,7 +7,7 @@
       "body": "A exportação usa os arquivos como estão salvos. Estes documentos têm alterações não salvas: {{files}}",
       "saveAll": "Salvar tudo",
       "exportAnyway": "Exportar sem salvar",
-      "compressed": "Um som comprimido ({{files}}) não pode ser gravado de volta: suas edições irão para um novo arquivo WAV, e o jogo exportado continuará tocando o original."
+      "beside": "Estes arquivos não são regravados no seu formato ({{files}}) — um som comprimido, uma imagem que não é PNG: as edições delas vão para um novo arquivo ao lado de cada um (um WAV, um PNG), e o jogo exportado continua usando o original."
     },
     "player": {
       "loading": "Carregando…",

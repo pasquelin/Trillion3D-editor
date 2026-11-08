@@ -4,13 +4,17 @@ import { z } from 'zod'
 import type { CommandId, CommandScope } from '@shared/domain/command'
 import { defineAction, onAction, registerActions } from '@/core/actions/registry'
 import { COMMAND_REGISTRY } from '@shared/domain/command'
+import { particleDocuments } from '@/features/particles/particleDocuments'
 import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { reachesVerbPageWide, verbOfCommand } from '@/features/shell/frontVerbs'
+import { entryUnavailable } from '@/features/shell/menuRunner'
 import { menuRows, MENUS } from '@/features/shell/menus'
 import { useGlobalShortcuts } from '@/features/shell/useGlobalShortcuts'
 import { IS_MAC } from '@/helpers/platform'
+import { i18n } from '@/i18n/i18n'
+import { emptyParticleSystem } from '@/model/particleSystem'
 import { renderHook } from '@/testing/library-fixtures'
-import { useDocumentKeys, type DocumentKeys } from './useDocumentKeys'
+import { useDocumentKeys, windowKeys, type DocumentKeys } from './useDocumentKeys'
 
 /** A document's key is one road to one answer, whichever surface hears it. */
 
@@ -36,7 +40,8 @@ beforeAll(() => {
 beforeEach(() => {
   vi.clearAllMocks()
   heard.length = 0
-  useFrontDocument.setState({ id: documentId('inputMap', PATH) })
+  // A kind that keeps no history of its own: its keys alone say whether Annuler runs.
+  useFrontDocument.setState({ id: documentId('model', PATH) })
 })
 
 /** The two listeners a page has, and the keys of the tab in front. */
@@ -102,6 +107,101 @@ describe('a document’s keys', () => {
     expect(heard).toEqual(['kind.undo shortcut', 'kind.duplicate menu'])
     unmount()
   })
+
+  // The Sequencer plays on Space: a tick, a radio or a colour square focused in a panel keeps it.
+  it('leave Space to a focused tick, which it ticks, and play from anywhere else', async () => {
+    const unmount = mount(['sequencer'], { 'sequencer.play': { action: 'kind.undo' } })
+    const space = (target: EventTarget, init: KeyboardEventInit = {}) => {
+      const event = new KeyboardEvent('keydown', {
+        code: 'Space',
+        key: ' ',
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      })
+      target.dispatchEvent(event)
+      return event
+    }
+    const tick = document.body.appendChild(document.createElement('input'))
+    tick.type = 'checkbox'
+
+    const onTick = space(tick)
+    space(document.body)
+    await flush()
+
+    expect(onTick.defaultPrevented).toBe(false)
+    expect(heard).toEqual(['kind.undo shortcut'])
+    tick.remove()
+    unmount()
+  })
+
+  // A frame step repeats while its key is held; Play does not start again on every repeat.
+  it('run again on a held key only the commands that step on while held', async () => {
+    const unmount = mount(['sequencer'], {
+      'sequencer.play': { action: 'kind.undo' },
+      'sequencer.nextFrame': { action: 'kind.duplicate' },
+    })
+    const held = (code: string, key: string) =>
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', { code, key, repeat: true, bubbles: true, cancelable: true }),
+      )
+
+    held('Space', ' ')
+    held('ArrowRight', 'ArrowRight')
+    await flush()
+
+    expect(heard).toEqual(['kind.duplicate shortcut'])
+    unmount()
+  })
+})
+
+describe('a window’s keys', () => {
+  // A window holds the keyboard: its keys are heard by its own handler, on the same road.
+  it('run once for a held ⌘Z, the repeats kept from the page', async () => {
+    const onKey = windowKeys(PATH, ['scene'], { 'scene.undo': { action: 'kind.undo' } })
+    const chord = (repeat: boolean) => {
+      const event = new KeyboardEvent('keydown', {
+        code: 'KeyZ',
+        key: 'z',
+        metaKey: IS_MAC,
+        ctrlKey: !IS_MAC,
+        repeat,
+        cancelable: true,
+      })
+      onKey(event)
+      return event.defaultPrevented
+    }
+
+    const taken = [chord(false), chord(true), chord(true)]
+    await flush()
+
+    expect(taken).toEqual([true, true, true])
+    expect(heard).toEqual(['kind.undo ui'])
+  })
+})
+
+describe('a key the document refuses now', () => {
+  // Annuler with nothing to undo: its row says why, and neither the row nor the key runs it.
+  it('greys its row saying why, and takes its key without running it', async () => {
+    let why: string | null = 'Nothing to undo yet'
+    const unmount = mount(['global', 'scene'], {
+      'scene.undo': { action: 'kind.undo', refuses: path => (path === PATH ? why : null) },
+    })
+    const undo = MENUS.flatMap(menuRows).find(one => 'front' in one && one.front === 'undo')
+    if (!undo) throw new Error('no Édition › Annuler')
+
+    expect(entryUnavailable(undo)).toBe('Nothing to undo yet')
+    press('KeyZ')
+    await flush()
+    expect(heard).toEqual([])
+
+    why = null
+    expect(entryUnavailable(undo)).toBeNull()
+    press('KeyZ')
+    await flush()
+    expect(heard).toEqual(['kind.undo menu'])
+    unmount()
+  })
 })
 
 describe('the verbs of the keymap', () => {
@@ -127,5 +227,38 @@ describe('the verbs of the keymap', () => {
       const row = rows.find(entry => 'binding' in entry && entry.binding === id)
       expect(row && 'front' in row ? row.front : null, id).toBe(verbOfCommand(id))
     }
+  })
+})
+
+describe('Annuler and Rétablir on a document that keeps its own history', () => {
+  const FIRE = 'Effects/Fire.particles.json'
+  const verbRow = (verb: string) => {
+    const row = MENUS.flatMap(menuRows).find(one => 'front' in one && one.front === verb)
+    if (!row) throw new Error(`no Édition row for ${verb}`)
+    return row
+  }
+
+  // Every kind alike — an interface, a material, a sound —, read off its own history.
+  it('are greyed while it has no step to take, saying so, and its keys run nothing', async () => {
+    particleDocuments.hold(FIRE, emptyParticleSystem())
+    useFrontDocument.setState({ id: documentId('particleSystem', FIRE) })
+    const unmount = mount(['global', 'scene'], {
+      'scene.undo': { action: 'kind.undo' },
+      'scene.redo': { action: 'kind.undo' },
+    })
+
+    expect(entryUnavailable(verbRow('undo'))).toBe(i18n.t('menus.needs.nothingToUndo'))
+    expect(entryUnavailable(verbRow('redo'))).toBe(i18n.t('menus.needs.nothingToRedo'))
+    press('KeyZ')
+    await flush()
+    expect(heard).toEqual([])
+
+    particleDocuments.change(FIRE, {
+      ...emptyParticleSystem(),
+      parameters: [{ name: 'Rate', type: 'float', value: 2 }],
+    })
+    expect(entryUnavailable(verbRow('undo'))).toBeNull()
+    unmount()
+    particleDocuments.forget(FIRE)
   })
 })

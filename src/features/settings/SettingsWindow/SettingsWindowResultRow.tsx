@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { bindingOf } from '@shared/domain/command'
-import { useShortcutLabel } from '@/hooks/useShortcutLabel'
+import { useCommandKey } from '@/hooks/useShortcutLabel'
 import { HINT_RIGHT } from '@/helpers/tooltip'
-import { useBindingOverrides } from '@/stores/bindings'
 import { WINDOW_HELP, WINDOW_ROW_BUTTON } from '@/components/windowStyles'
 import { cn } from '@/helpers/cn'
 import type { SearchHit } from '../search'
@@ -10,13 +8,12 @@ import type { SearchHit } from '../search'
 /** A hit that is not edited in place: a button, a command with the key it answers to, a line. */
 export function SettingsWindowResultRow({ hit, onGo }: { hit: SearchHit; onGo: () => void }) {
   const { t } = useTranslation()
-  const label = useShortcutLabel()
-  const overrides = useBindingOverrides()
+  const keyOf = useCommandKey()
 
   if (hit.kind === 'setting' || hit.kind === 'fields') return null
 
   const entry = hit.kind === 'action' ? hit.action : hit.kind === 'command' ? hit.command : hit
-  const key = hit.kind === 'command' ? label(bindingOf(hit.command.id, overrides)) : ''
+  const key = hit.kind === 'command' ? keyOf(hit.command.id) : undefined
 
   return (
     <button

@@ -11,6 +11,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
   en: [],
   de: [
     'accounts.name',
+    'adjustment.channel_rgb',
     'animation.fps',
     'assetTypes.mesh',
     'assetTypes.video',
@@ -58,6 +59,13 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'gui.sections.element',
     'guiTools.types.panel',
     'guiTools.types.text',
+    'imageDetails.compositing',
+    'imageDetails.layerKind_text',
+    'imageDetails.name',
+    'imageTools.hand',
+    'imageTools.shapePolygon',
+    'imageTools.text',
+    'imageTools.textName',
     'inspector.fields.emissive',
     'inspector.fields.motor',
     'inspector.material',
@@ -73,6 +81,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'outliner.columnName',
     'panels.details',
     'panels.outliner',
+    'panels.text',
     'particles.actor.system',
     'particles.document.view.system',
     'particles.emitter.name',
@@ -102,7 +111,9 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'world.splineName',
   ],
   es: [
+    'adjustment.channel_rgb',
     'animation.fps',
+    'blend.color',
     'capabilities.rig',
     'content.kinds.material',
     'details.engineTargets.material',
@@ -134,6 +145,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'world.groundNormal',
   ],
   hi: [
+    'adjustment.channel_rgb',
     'animation.fps',
     'play.stopShortcut',
     'settings.navigationGestures.shift',
@@ -144,6 +156,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
   id: [
     'actions.terrain.sculpt',
     'activity.topics.game',
+    'adjustment.channel_rgb',
     'animation.fps',
     'assetTypes.mesh',
     'assetTypes.video',
@@ -224,6 +237,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'sound.actor.sound',
     'sound.curves.linear',
     'sound.playback.loop',
+    'text.font',
     'units.gibibyte',
     'units.kibibyte',
     'units.mebibyte',
@@ -238,6 +252,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'world.sculpt',
   ],
   it: [
+    'adjustment.channel_rgb',
     'animation.fps',
     'assetTypes.mesh',
     'assetTypes.video',
@@ -287,6 +302,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'settings.rendering',
     'skybox.seed',
     'sound.actor.sound',
+    'text.font',
     'units.gibibyte',
     'units.kibibyte',
     'units.mebibyte',
@@ -294,6 +310,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'world.seed',
   ],
   ja: [
+    'adjustment.channel_rgb',
     'keys.Backspace',
     'keys.Delete',
     'keys.End',
@@ -310,6 +327,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'units.mebibyte',
   ],
   ko: [
+    'adjustment.channel_rgb',
     'animation.fps',
     'play.stopShortcut',
     'settings.navigationGestures.shift',
@@ -318,6 +336,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'units.mebibyte',
   ],
   pt: [
+    'adjustment.channel_rgb',
     'animation.fps',
     'capabilities.rig',
     'content.kinds.material',
@@ -364,6 +383,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'world.seed',
   ],
   ru: [
+    'adjustment.channel_rgb',
     'animation.fps',
     'keys.Backspace',
     'keys.Delete',
@@ -376,6 +396,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'settings.navigationGestures.shift',
   ],
   tr: [
+    'adjustment.channel_rgb',
     'assetTypes.mesh',
     'assetTypes.video',
     'content.kinds.video',
@@ -413,6 +434,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
   ],
   vi: [
     'activity.topics.game',
+    'adjustment.channel_rgb',
     'animation.fps',
     'assetTypes.mesh',
     'assetTypes.video',
@@ -427,9 +449,11 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'families.video',
     'game.window.framePerformance',
     'gui.fields.font',
+    'imageDetails.layer',
     'inspector.actor',
     'inspector.camera',
     'keys.Backspace',
+    'layers.untitled',
     'menus.actor',
     'panels.outliner',
     'particles.emitter.seed',
@@ -439,6 +463,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'sequencer.key',
     'settings.navigationGestures.shift',
     'skybox.viewEquirect',
+    'text.font',
     'units.gibibyte',
     'units.kibibyte',
     'units.mebibyte',
@@ -446,6 +471,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'world.seed',
   ],
   zh: [
+    'adjustment.channel_rgb',
     'animation.fps',
     'inspector.actor',
     'keys.Delete',
@@ -461,5 +487,10 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'units.kibibyte',
     'units.mebibyte',
   ],
-  ar: ['animation.fps', 'play.stopShortcut', 'settings.navigationGestures.shift'],
+  ar: [
+    'adjustment.channel_rgb',
+    'animation.fps',
+    'play.stopShortcut',
+    'settings.navigationGestures.shift',
+  ],
 }

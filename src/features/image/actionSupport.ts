@@ -1,0 +1,377 @@
+import { z } from 'zod'
+import { colourOf, HEX_COLOR, packedColour } from '@shared/domain/color'
+import { defined } from '@shared/guards'
+import { currentEditGesture, inEditGesture } from '@/core/gesture'
+import { commandId, composed, type Command } from '@/core/history'
+import { settingsOf } from '@/engines/canvas/adjustmentParams'
+import type { StructurePort } from '@/engines/canvas/commandsSurfaces'
+import { BRUSH_SIZE, type BrushSettings } from '@/engines/canvas/brush'
+import { selectionBounds } from '@/engines/canvas/canvasSelection'
+import {
+  allLayers,
+  layerById,
+  pickedInOrder,
+  type CanvasState,
+  type Layer,
+} from '@/engines/canvas/canvasState'
+import { documentId, frontPathOf, openDocument, openDocumentIds } from '@/features/shell/documents'
+import {
+  armCanvasLayer,
+  canvasEntryOf,
+  isCanvasDirty,
+  runCanvasCommand,
+  useCanvases,
+} from '@/stores/canvases'
+import {
+  canvasViewOf,
+  cropFrameOf,
+  picksOf,
+  selectionOf,
+  toolOf,
+  useCanvasViews,
+} from '@/stores/canvasViews'
+import { isDecodedPicture } from '@/model/project'
+import { projectFs } from '@/stores/project'
+import { normalizePath } from '@/vfs/types'
+import { followPicture, readyCanvasHost, type CanvasHost } from './canvasHosts'
+import { ensurePicture, MAX_PICTURE_SIDE, readPictureStack } from './imageFiles'
+import { cleared, maskRefusal, throwRefusal, type PictureOperationId } from './layerRules'
+import { structurePort } from './structurePort'
+import { PICTURE_KINDS } from './pictureKinds'
+
+/**
+ * What every image action shares: which picture it means, how it waits for its engine, how it
+ * runs one undo step, and what it answers. The actions themselves are in `actions.ts` (the
+ * picture, the brush, the view), `layerActions.ts`, `selectionActions.ts` and `drawActions.ts`.
+ */
+
+const PATH = z
+  .string()
+  .optional()
+  .describe(
+    `A picture of the project (\`Textures/Wall.png\`; ${PICTURE_KINDS}). Default: the picture whose tab is in front.`,
+  )
+
+export const COLOUR = z.string().regex(HEX_COLOR, 'a colour as #rrggbb')
+
+/** A position in picture pixels, bounded as no picture can need more. */
+export const COORDINATE = z
+  .number()
+  .min(-MAX_PICTURE_SIDE)
+  .max(2 * MAX_PICTURE_SIDE)
+
+/** A point in picture pixels. */
+export const POINT = z.object({ x: COORDINATE, y: COORDINATE })
+
+/** A length in picture pixels: at least one, at most the largest picture. */
+export const SIDE = z.number().min(1).max(MAX_PICTURE_SIDE)
+
+export const LAYER_ID = z
+  .string()
+  .optional()
+  .describe('A layer’s id (image.get lists them). Default: the active layer')
+
+/**
+ * The layers of an action on several: one, several in one undo step, or — both left out — the
+ * selected ones (`image.get` selectedLayerIds: the active layer alone unless more are picked).
+ */
+export const SOME_LAYERS = {
+  layerId: z.string().optional().describe('One layer’s id (image.get lists them)'),
+  layerIds: z
+    .array(z.string())
+    .min(1)
+    .optional()
+    .describe('Several layers’ ids, acted on together in one undo step'),
+}
+
+/** The brush an agent may set, each value optional: what it leaves out is the tab’s own. */
+export const BRUSH = {
+  size: z
+    .number()
+    .min(BRUSH_SIZE.min)
+    .max(BRUSH_SIZE.max)
+    .optional()
+    .describe(`Diameter in picture pixels, ${BRUSH_SIZE.min} to ${BRUSH_SIZE.max}`),
+  opacity: z.number().min(0).max(1).optional().describe('0 to 1'),
+}
+
+export const withPath = <T extends z.ZodRawShape>(shape: T) => z.object({ path: PATH, ...shape })
+
+/** The picture an action means: the one named, or the picture tab in front. */
+export function pathOf(path: string | undefined): string {
+  const chosen = path ? normalizePath(path) : frontPathOf('image')
+  if (!chosen)
+    throw new Error('No picture tab is in front: pass path (a picture of the project, Textures/…)')
+  if (!isDecodedPicture(chosen))
+    throw new Error(`${chosen} is not a picture the image editor opens (${PICTURE_KINDS})`)
+  return chosen
+}
+
+/**
+ * The picture an action of its tab's session means — its tool, colours, view and zoom: one held
+ * open, never a path the editor holds nothing for, whose state would outlive every tab.
+ */
+export function openPathOf(path: string | undefined): string {
+  const chosen = pathOf(path)
+  if (!canvasEntryOf(chosen)) throw new Error(`${chosen} is not open: image.open it first`)
+  return chosen
+}
+
+/** The picture read and held, as its tab will show it: what opening and painting start from. */
+export async function held(path: string): Promise<void> {
+  if ((await projectFs().stat(path))?.kind !== 'file') throw new Error(`No picture at ${path}`)
+  await ensurePicture(path)
+}
+
+/** A picture's engine holding every pixel, and where the picture is now (`at`). */
+type PictureEngine = {
+  /** Its engine, holding every pixel. */
+  host: CanvasHost
+  /** Where the picture is now: a save beside or a rename may move it while a caller waits. */
+  at: () => string
+}
+
+/**
+ * The engine holding the pixels of the picture an action means (`pathOf`): its tab opened when
+ * none is — left where it is when one is, an agent's edit does not pull a background tab forward —
+ * and its pixels waited for. Every edit goes through it: an edit lands in the tab that shows it,
+ * and its pixels may change with it.
+ */
+export async function engineOf(path?: string): Promise<PictureEngine> {
+  const chosen = pathOf(path)
+  // Held already, its file is not looked for again: a save beside landing during that look would
+  // leave the source unheld, and it would be read back in as a picture of its own.
+  if (!canvasEntryOf(chosen)) await held(chosen)
+  // Bound once held, never before: a picture follows its file by its reading, which one not read
+  // yet does not have — bound earlier, every path read after the wait was the first one.
+  const at = followPicture(chosen)
+  if (!openDocumentIds().includes(documentId('image', at()))) openDocument('image', at())
+  return { host: await readyCanvasHost(at()), at }
+}
+
+/** The stack of a held picture. */
+export function stackOf(path: string): CanvasState {
+  const state = canvasEntryOf(path)?.state
+  if (!state) throw new Error(`${path} is not open: image.open it first`)
+  return state
+}
+
+/** The active layer's mask, which painting it and showing it alone both need: refused without. */
+export function needActiveMask(path: string): void {
+  const state = stackOf(path)
+  const active = layerById(state, state.activeLayerId)
+  throwRefusal(maskRefusal(active), active)
+}
+
+/** The layer an action names, or the active one; said with the ids there are when missing. */
+export function layerOf(path: string, layerId: string | undefined): Layer {
+  const state = stackOf(path)
+  const id = layerId ?? state.activeLayerId
+  const layer = layerById(state, id)
+  if (layer) return layer
+  const ids = allLayers(state.layers)
+    .map(one => `${one.id} (${one.name})`)
+    .join(', ')
+  throw new Error(
+    id === null
+      ? `No layer is active in ${path}: pass layerId (${ids})`
+      : `No layer ${id} in ${path}: its layers are ${ids}`,
+  )
+}
+
+/** The layers picked in a held picture's Layers panel, the active one last (`picksOf`). */
+export function pickedOf(path: string): readonly string[] {
+  return picksOf(useCanvasViews.getState(), path, stackOf(path))
+}
+
+/** Picks layers of a held picture, arming the last: what Details and the brush then act on. */
+export function pickLayers(path: string, layerIds: readonly string[]): void {
+  const armed = layerIds.at(-1)
+  if (armed === undefined) return
+  armCanvasLayer(path, armed)
+  useCanvasViews.getState().setPickedLayers(path, layerIds)
+}
+
+/**
+ * The layers an action on several names — `layerIds`, else `layerId` alone, else those picked —
+ * as named. An id the picture does not hold is refused with the ids it does.
+ */
+export function namedLayers(
+  path: string,
+  layerId: string | undefined,
+  layerIds: readonly string[] | undefined,
+): Layer[] {
+  if (layerId !== undefined && layerIds !== undefined)
+    throw new Error('Pass layerId for one layer or layerIds for several, not both')
+  const ids = layerIds ?? (layerId === undefined ? pickedOf(path) : [layerId])
+  return ids.map(id => layerOf(path, id))
+}
+
+/**
+ * The same bottom first as they are drawn, one inside a group named with it left to the group:
+ * deleting, copying or moving both would do it twice.
+ */
+export function layersOf(
+  path: string,
+  layerId: string | undefined,
+  layerIds: readonly string[] | undefined,
+): Layer[] {
+  return pickedInOrder(
+    stackOf(path),
+    namedLayers(path, layerId, layerIds).map(layer => layer.id),
+  )
+}
+
+/**
+ * The layers an operation of the stack acts on, of those an action names (`namedLayers`) — taken
+ * and refused as its rows are greyed (`cleared`).
+ */
+export const operands = (
+  operation: PictureOperationId,
+  path: string,
+  layerId: string | undefined,
+  layerIds: readonly string[] | undefined,
+): readonly Layer[] =>
+  cleared(operation, path, stackOf(path), { layers: namedLayers(path, layerId, layerIds) }).layers
+
+/** The commands of several layers as one undo step: the command itself when there is one. */
+export function together(
+  kind: string,
+  layers: readonly Layer[],
+  parts: readonly Command<CanvasState>[],
+): Command<CanvasState> {
+  const [only] = parts
+  if (only && parts.length === 1) return only
+  const ids = layers.map(layer => layer.id)
+  return composed(commandId(kind, ids), parts)
+}
+
+/** What an edit of a picture works with, once its engine holds every pixel (`editing`). */
+type Editing = PictureEngine & {
+  /** Its stack now. */
+  stack: () => CanvasState
+  /** The engine's half of a structural edit, following the picture. */
+  port: StructurePort
+  /**
+   * Its one undo step, built from the stack as it stands when it is written; refused — nothing
+   * pushed — with the sentence an agent reads.
+   */
+  step: (command: (state: CanvasState) => Command<CanvasState>, refusal: string) => void
+}
+
+/**
+ * How an edit starts, called at the very top of its `run`: a field's gesture (a slider dragged in
+ * Details) is held by the registry only until the run's first await, so it is taken before this
+ * waits for the picture's engine — once. Written inside that gesture, the steps of one drag merge
+ * into one ⌘Z.
+ */
+export async function editing(path: string | undefined): Promise<Editing> {
+  const gesture = currentEditGesture()
+  const { host, at } = await engineOf(path)
+  return {
+    at,
+    host,
+    stack: () => stackOf(at()),
+    port: structurePort(at),
+    step: (command, refusal) => {
+      const now = at()
+      const state = canvasEntryOf(now)?.state
+      const pushed =
+        state !== undefined && inEditGesture(gesture, () => runCanvasCommand(now, command(state)))
+      if (!pushed) throw new Error(refusal)
+    },
+  }
+}
+
+/** What a call may lay over the tab's brush: any of its settings, the colour as #rrggbb. */
+export type BrushGiven = Partial<Omit<BrushSettings, 'color'>> & { color?: string }
+
+/** The tab's brush with what the call names laid over it. */
+export function brushWith(path: string, given: BrushGiven): BrushSettings {
+  const held = toolOf(useCanvasViews.getState(), path).brush
+  const { color, ...rest } = given
+  const packed = color === undefined ? null : packedColour(color)
+  return { ...held, ...defined({ ...rest, color: packed ?? undefined }) }
+}
+
+/** A layer as an agent reads it: what every kind has, then what its own kind adds. */
+function layerReport(layer: Layer): Record<string, unknown> {
+  const base = {
+    id: layer.id,
+    name: layer.name,
+    kind: layer.kind,
+    visible: layer.visible,
+    opacity: layer.opacity,
+    blend: layer.blend,
+    locked: layer.locked,
+    x: layer.transform.x,
+    y: layer.transform.y,
+    mask: layer.mask ?? null,
+  }
+  if (layer.kind === 'group') return { ...base, children: layer.children.map(layerReport) }
+  if (layer.kind === 'text')
+    return {
+      ...base,
+      text: layer.text,
+      font: layer.font.family,
+      size: layer.size,
+      color: colourOf(layer.color),
+      align: layer.align,
+      box: layer.box,
+    }
+  if (layer.kind === 'shape')
+    return {
+      ...base,
+      shape: layer.shape,
+      sides: layer.sides,
+      fill: layer.fill === null ? null : colourOf(layer.fill),
+      stroke: layer.stroke && { color: colourOf(layer.stroke.color), width: layer.stroke.width },
+    }
+  if (layer.kind === 'adjustment')
+    // The settings its kind reads, by `image.setAdjustment`'s names: levels and curves by
+    // channel, the black & white mix by hue.
+    return {
+      ...base,
+      adjustment: layer.adjustment,
+      settings: settingsOf(layer.adjustment, layer.params),
+    }
+  return base
+}
+
+/**
+ * What `image.get` answers, and every edit after its step. `read`: the stack of a picture not
+ * open, when the caller has read its file already — the file and its `.ora`'s stack are read once.
+ */
+export async function report(path: string, read?: CanvasState) {
+  const entry = canvasEntryOf(path)
+  const state = entry?.state ?? read ?? (await readPictureStack(path))
+  const views = useCanvasViews.getState()
+  const { armed, brush, selectionMode, sides, paintsMask } = toolOf(views, path)
+  const { viewport, rulers, guides, snap, grid, maskAlone } = canvasViewOf(views, path)
+  return {
+    path,
+    width: state.width,
+    height: state.height,
+    // Bottom first, the order they are drawn in and the order `index` counts in.
+    layers: state.layers.map(layerReport),
+    activeLayer: state.activeLayerId,
+    // The layers picked in the Layers panel, the active one last.
+    selectedLayerIds: picksOf(views, path, state),
+    guides: state.guides,
+    selection: selectionBounds(selectionOf(views, path)),
+    open: entry !== null,
+    unsaved: isCanvasDirty(useCanvases.getState(), path),
+    undoSteps: entry?.history.past.length ?? 0,
+    redoSteps: entry?.history.future.length ?? 0,
+    tool: armed,
+    selectionMode,
+    // A polygon's corners or a star's points, as the shape tool draws them.
+    sides,
+    paintsMask,
+    // The crop tool's frame, x, y, width and height in picture pixels; null when none is drawn.
+    cropFrame: cropFrameOf(views, path),
+    brush: { ...brush, color: colourOf(brush.color) },
+    zoom: viewport.scale,
+    view: { rulers, guides, snap, grid, maskAlone },
+  }
+}

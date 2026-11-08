@@ -216,6 +216,34 @@
       "title": "Tamaño real",
       "help": "Un píxel de la imagen por píxel de pantalla: la única escala en la que se juzga la nitidez."
     },
+    "canvasToolMove": {
+      "title": "Herramienta Mover",
+      "help": "Activa el puntero: al arrastrar se mueve la capa activa, y sus tiradores la redimensionan o la giran."
+    },
+    "canvasToolHand": {
+      "title": "Herramienta Mano",
+      "help": "Activa la mano: al arrastrar se desplaza la vista sin tocar el documento. Mantener la barra espaciadora hace lo mismo sin cambiar de herramienta."
+    },
+    "canvasToolBrush": {
+      "title": "Herramienta Pincel",
+      "help": "Activa el pincel, de borde suavizado: pinta sobre la capa activa, con el color y el tamaño de la barra de opciones."
+    },
+    "canvasToolPencil": {
+      "title": "Herramienta Lápiz",
+      "help": "Activa el lápiz, de borde duro: el mismo gesto que el pincel, sin el suavizado."
+    },
+    "canvasToolEraser": {
+      "title": "Herramienta Borrador",
+      "help": "Activa el borrador: limpia hasta la transparencia por donde pasa la mano."
+    },
+    "canvasBrushSmaller": {
+      "title": "Reducir el pincel",
+      "help": "Reduce un paso de la escala el diámetro del pincel, del lápiz y del borrador."
+    },
+    "canvasBrushLarger": {
+      "title": "Aumentar el pincel",
+      "help": "Aumenta un paso de la escala el diámetro del pincel, del lápiz y del borrador."
+    },
     "appNew": {
       "title": "Nuevo…",
       "help": "Abre la ventana que crea un proyecto o un documento, desde cualquier pantalla"
@@ -501,6 +529,150 @@
     "skyboxProbes": {
       "title": "Sondas de luz",
       "help": "Muestra u oculta las esferas testigo. Un cielo se juzga por lo que ilumina, no por su propia imagen."
+    },
+    "canvasToolCrop": {
+      "title": "Herramienta Recortar",
+      "help": "Activa el marco de recorte. Dibuja un marco, y después ⏎ para recortar o ⎋ para abandonarlo."
+    },
+    "canvasToolSelectRectangle": {
+      "title": "Selección rectangular",
+      "help": "Activa la selección rectangular. Lo que está seleccionado limita el pincel, el borrador y el bote."
+    },
+    "canvasToolSelectEllipse": {
+      "title": "Selección elíptica",
+      "help": "Activa la selección elíptica: al arrastrar, la elipse se inscribe en el rectángulo recorrido, y Mayús la convierte en círculo."
+    },
+    "canvasToolSelectLasso": {
+      "title": "Lazo",
+      "help": "Activa el lazo: la selección sigue la mano, a mano alzada."
+    },
+    "canvasToolShapeRectangle": {
+      "title": "Forma Rectángulo",
+      "help": "Activa el trazado de un rectángulo sobre la capa activa; Mayús lo convierte en cuadrado."
+    },
+    "canvasToolShapeLine": {
+      "title": "Forma Línea",
+      "help": "Activa el trazado de una línea. Mismo grupo que el rectángulo, de ahí su tecla con Mayús añadido."
+    },
+    "canvasToolShapeArrow": {
+      "title": "Forma Flecha",
+      "help": "Activa el trazado de una flecha, desde donde empezó el arrastre hasta donde la mano suelta."
+    },
+    "canvasToolShapeEllipse": {
+      "title": "Forma Elipse",
+      "help": "Activa el trazado de una elipse sobre la capa activa; Mayús la convierte en círculo."
+    },
+    "canvasToolShapePolygon": {
+      "title": "Forma Polígono",
+      "help": "Activa el trazado de un polígono regular, cuyo número de lados se ajusta en la barra de opciones antes de trazar."
+    },
+    "canvasToolShapeStar": {
+      "title": "Forma Estrella",
+      "help": "Activa el trazado de una estrella, cuyo número de puntas se ajusta en la barra de opciones antes de trazar."
+    },
+    "canvasToolText": {
+      "title": "Herramienta Texto",
+      "help": "Activa el texto: un clic coloca una línea que crece con sus palabras, un arrastre una zona en la que saltan de línea. Se escribe directamente sobre la imagen."
+    },
+    "canvasToolFill": {
+      "title": "Herramienta Bote de pintura",
+      "help": "Activa el bote: un clic rellena la capa, o la selección cuando la hay."
+    },
+    "canvasToolPicker": {
+      "title": "Herramienta Cuentagotas",
+      "help": "Activa el cuentagotas: un clic toma el color que hay bajo el puntero y se lo da al pincel."
+    },
+    "canvasCropApply": {
+      "title": "Aplicar el recorte",
+      "help": "Recorta el documento al marco colocado. ⌘Z devuelve el marco y los píxeles recortados."
+    },
+    "canvasCropCancel": {
+      "title": "Abandonar el recorte",
+      "help": "Retira el marco de recorte sin recortar absolutamente nada."
+    },
+    "canvasRulers": {
+      "title": "Reglas",
+      "help": "Muestra u oculta las dos reglas graduadas, arriba y a la izquierda. Las guías se sacan de ellas."
+    },
+    "canvasGuides": {
+      "title": "Guías",
+      "help": "Muestra u oculta las guías puestas sobre la imagen. Ocultarlas no las elimina."
+    },
+    "canvasGrid": {
+      "title": "Cuadrícula de píxeles",
+      "help": "Muestra u oculta la cuadrícula de píxeles, que solo aparece cuando la imagen está lo bastante ampliada para distinguir un píxel del siguiente."
+    },
+    "canvasSnap": {
+      "title": "Magnetismo",
+      "help": "Hace que lo que se arrastra se pegue a las guías, a los bordes de la imagen y a su centro, con unos pocos píxeles de margen."
+    },
+    "canvasClearGuides": {
+      "title": "Borrar las guías",
+      "help": "Retira todas las guías de la imagen. Se puede deshacer, como cualquier otra modificación."
+    },
+    "canvasMergeDown": {
+      "title": "Fusionar capas",
+      "help": "Une una capa seleccionada y la que está justo debajo en una sola, que conserva el nombre de la de abajo. Varias: se unen en una sola, en el lugar y bajo el nombre de la más alta."
+    },
+    "canvasFlatten": {
+      "title": "Acoplar la imagen",
+      "help": "Reduce toda la pila a una sola capa: las capas ocultas se pierden, no se combinan."
+    },
+    "canvasNewLayer": {
+      "title": "Capa nueva",
+      "help": "Añade una capa transparente justo encima de la capa activa, y la activa."
+    },
+    "canvasInvertSelection": {
+      "title": "Invertir la selección",
+      "help": "Selecciona lo que no estaba seleccionado, y deselecciona el resto."
+    },
+    "canvasFill": {
+      "title": "Relleno",
+      "help": "Rellena la capa activa con el color del pincel, o solo la selección si hay una."
+    },
+    "canvasClear": {
+      "title": "Borrar",
+      "help": "Vuelve transparente la capa activa, o solo la selección si hay una."
+    },
+    "canvasNudgeLeft": {
+      "title": "Desplazar a la izquierda",
+      "help": "Desplaza la capa activa un píxel hacia la izquierda, o la selección cuando hay una herramienta de selección activada."
+    },
+    "canvasNudgeRight": {
+      "title": "Desplazar a la derecha",
+      "help": "Desplaza la capa activa un píxel hacia la derecha, o la selección cuando hay una herramienta de selección activada."
+    },
+    "canvasNudgeUp": {
+      "title": "Desplazar hacia arriba",
+      "help": "Desplaza la capa activa un píxel hacia arriba, o la selección cuando hay una herramienta de selección activada."
+    },
+    "canvasNudgeDown": {
+      "title": "Desplazar hacia abajo",
+      "help": "Desplaza la capa activa un píxel hacia abajo, o la selección cuando hay una herramienta de selección activada."
+    },
+    "canvasNudgeLeftFar": {
+      "title": "Desplazar 10 a la izquierda",
+      "help": "Desplaza la capa activa diez píxeles hacia la izquierda, o la selección cuando hay una herramienta de selección activada."
+    },
+    "canvasNudgeRightFar": {
+      "title": "Desplazar 10 a la derecha",
+      "help": "Desplaza la capa activa diez píxeles hacia la derecha, o la selección cuando hay una herramienta de selección activada."
+    },
+    "canvasNudgeUpFar": {
+      "title": "Desplazar 10 hacia arriba",
+      "help": "Desplaza la capa activa diez píxeles hacia arriba, o la selección cuando hay una herramienta de selección activada."
+    },
+    "canvasNudgeDownFar": {
+      "title": "Desplazar 10 hacia abajo",
+      "help": "Desplaza la capa activa diez píxeles hacia abajo, o la selección cuando hay una herramienta de selección activada."
+    },
+    "canvasSwapColors": {
+      "title": "Intercambiar los colores",
+      "help": "Pasa el color de fondo al primer plano, y viceversa."
+    },
+    "canvasResetColors": {
+      "title": "Colores predeterminados",
+      "help": "Pone el negro en primer plano y el blanco en el fondo."
     }
   },
   "keys": {

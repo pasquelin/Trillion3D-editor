@@ -41,6 +41,7 @@
       "copyHint": "Mantém esta linha para colá-la aqui ou em outra tabela",
       "paste": "Colar",
       "pasteHint": "Adiciona ao final a linha copiada, com os valores que esta tabela pode receber",
+      "nothingToPaste": "Copie primeiro uma linha.",
       "remove": "Remover",
       "removeHint": "Remove esta linha da tabela"
     },

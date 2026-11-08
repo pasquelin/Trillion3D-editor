@@ -309,7 +309,7 @@ describe('the panels a tab in front uses', () => {
 
   it.each<[string, string]>([
     ['code', 'code:Scripts/Game.ts'],
-    ['image', 'image:Images/a.png'],
+    ['film', 'image:Videos/a.mp4'],
     ['audio', 'audio:Audio/a.wav'],
     ['control map', 'inputMap:Controls/a.input.json'],
     ['animation graph', 'animationGraph:Animations/a.anim.json'],
@@ -322,6 +322,14 @@ describe('the panels a tab in front uses', () => {
     expect(shownIn(state, 'bottomLeft').primary).toBe('content')
     expect(railOffers()).toContain('generator')
     expect(isShown('generator')).toBe(false)
+  })
+
+  it('gives a picture its stack over Details on the right, the left closed', () => {
+    useFrontDocument.setState({ id: 'image:Images/a.png' })
+
+    const state = panelsStore.getState()
+    expect(shownIn(state, 'left')).toEqual({})
+    expect(shownIn(state, 'right')).toEqual({ primary: 'layers', secondary: 'details' })
   })
 
   it('opens Génération on a click, and only on that tab’s arrangement', () => {

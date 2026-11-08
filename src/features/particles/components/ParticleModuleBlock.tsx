@@ -17,7 +17,7 @@ import {
   type ParticleSystem,
 } from '@/model/particleSystem'
 import type { FieldValue, PropertySpec } from '@shared/domain/propertySpec'
-import { FLAT_CURVE } from '../curveGeometry'
+import { FLAT_CURVE } from '@/components/curveGeometry'
 import {
   fallbackOf,
   fieldValue,
@@ -28,7 +28,7 @@ import {
   playedEnd,
   type ModuleField,
 } from '../moduleFields'
-import { ParticleCurveField } from './ParticleCurveField'
+import { CurveField } from '@/components/CurveField'
 import { ParticleGradientField } from './ParticleGradientField'
 import { ParticleLinkButton, ParticleLinkedRow } from './ParticleLink'
 
@@ -233,7 +233,7 @@ function FieldRow({ field, system, emitter, module, edits, scId }: FieldRowProps
           onChange={on => edits.set({ curve: on ? FLAT_CURVE : null })}
         />
         {curve && (
-          <ParticleCurveField
+          <CurveField
             label={t('particles.fields.curvePoints')}
             hint={tipOf(t('particles.fieldHints.curvePoints'), blocked)}
             disabled={blocked !== undefined}

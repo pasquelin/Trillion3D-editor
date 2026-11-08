@@ -19,7 +19,9 @@
     "palette": "Palette",
     "stats": "Statistik",
     "generator": "Pembuatan",
-    "library": "Pustaka"
+    "library": "Pustaka",
+    "layers": "Lapisan",
+    "text": "Teks"
   },
   "place": {
     "category": "Kategori",
@@ -210,9 +212,9 @@
   },
   "undoHistory": {
     "noLevel": "Tidak ada adegan atau dokumen yang terbuka: riwayat urung dari yang ada di depan akan tampil di sini.",
-    "empty": "Belum ada yang bisa diurungkan: setiap perubahan pada adegan akan tercatat di sini, dan satu klik pada salah satunya membawa kembali ke titik itu.",
+    "empty": "Belum ada yang bisa diurungkan: setiap perubahan pada dokumen yang sedang aktif akan tercatat di sini, dan satu klik padanya membawa kembali ke titik itu.",
     "start": "Adegan dibuka",
-    "startHint": "Kembali ke adegan seperti saat dibuka: semua langkah di bawah diurungkan, dan bisa diulangi",
+    "startHint": "Kembali ke dokumen seperti saat dibuka: semua langkah di bawah diurungkan, dan bisa diulangi",
     "trimmed": "Langkah tertua yang disimpan",
     "trimmedHint": "Kembali sejauh riwayat ini menjangkau: langkah yang lebih lama sudah dibuang melewati batas",
     "undoToHint": "Kembali ke tepat setelah langkah ini: langkah-langkah sesudahnya diurungkan dan tetap bisa diulangi sampai perubahan berikutnya",
@@ -221,7 +223,7 @@
     "andMore_many": "{{names}} dan {{count, number}} lainnya",
     "andMore_other": "{{names}} dan {{count, number}} lainnya",
     "clear": "Hapus riwayat urung",
-    "clearHint": "Menghapus semua langkah urung adegan: adegan tetap seperti sekarang, termasuk perubahan yang belum disimpan, tetapi tidak ada yang sebelumnya bisa diurungkan",
+    "clearHint": "Menghapus semua langkah urung dokumen yang sedang aktif: dokumen tetap seperti sekarang, termasuk perubahan yang belum disimpan, tetapi tidak ada yang sebelumnya bisa diurungkan",
     "clearNone": "Riwayatnya kosong: tidak ada yang perlu dihapus",
     "kinds": {
       "move": "Pindahkan dengan gagang",
@@ -229,7 +231,14 @@
       "foliage": "Cat vegetasi",
       "sequencer": "Ubah sekuens",
       "files": "Ikuti file yang dipindahkan",
-      "edit": "Perubahan"
+      "pixels": "Lukis gambar",
+      "layer": "Ubah lapisan",
+      "guide": "Pasang panduan",
+      "edit": "Perubahan",
+      "layerAdd": "Tambah lapisan",
+      "layerMove": "Pindahkan lapisan",
+      "layerText": "Ketik di teks",
+      "layerBox": "Ubah ukuran bingkai teks"
     },
     "startOf": "{{name}} dibuka",
     "codeOwn": "Editor kode punya riwayatnya sendiri: ⌘Z dan ⇧⌘Z di dalam teks. Di bawah, riwayat adegannya."

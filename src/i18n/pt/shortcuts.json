@@ -216,6 +216,34 @@
       "title": "Tamanho real",
       "help": "Um pixel da imagem por pixel de tela: a única escala em que se julga a nitidez."
     },
+    "canvasToolMove": {
+      "title": "Ferramenta Mover",
+      "help": "Arma o ponteiro: um arraste move a camada ativa, e suas alças a redimensionam ou a giram."
+    },
+    "canvasToolHand": {
+      "title": "Ferramenta Mão",
+      "help": "Arma a mão: um arraste desloca a vista sem tocar no documento. Manter a barra de espaço faz o mesmo sem mudar de ferramenta."
+    },
+    "canvasToolBrush": {
+      "title": "Ferramenta Pincel",
+      "help": "Ativa o pincel, de borda suavizada: ele pinta na camada ativa, na cor e no tamanho da barra de opções."
+    },
+    "canvasToolPencil": {
+      "title": "Ferramenta Lápis",
+      "help": "Arma o lápis, de borda dura: o mesmo gesto do pincel, sem a suavização."
+    },
+    "canvasToolEraser": {
+      "title": "Ferramenta Borracha",
+      "help": "Ativa a borracha: ela apaga até a transparência por onde a mão passa."
+    },
+    "canvasBrushSmaller": {
+      "title": "Reduzir o pincel",
+      "help": "Reduz em um passo da escala o diâmetro do pincel, do lápis e da borracha."
+    },
+    "canvasBrushLarger": {
+      "title": "Aumentar o pincel",
+      "help": "Aumenta em um passo da escala o diâmetro do pincel, do lápis e da borracha."
+    },
     "appNew": {
       "title": "Novo…",
       "help": "Abre a janela que cria um projeto ou um documento, a partir de qualquer tela"
@@ -501,6 +529,150 @@
     "skyboxProbes": {
       "title": "Sondas de luz",
       "help": "Mostra ou oculta as esferas de referência. Um céu se julga pelo que ilumina, não pela sua própria imagem."
+    },
+    "canvasToolCrop": {
+      "title": "Ferramenta Corte",
+      "help": "Arma o quadro de corte. Desenhe um quadro, depois ⏎ para cortar ou ⎋ para abandoná-lo."
+    },
+    "canvasToolSelectRectangle": {
+      "title": "Seleção retangular",
+      "help": "Arma a seleção retangular. O que está selecionado limita o pincel, a borracha e a lata de tinta."
+    },
+    "canvasToolSelectEllipse": {
+      "title": "Seleção elíptica",
+      "help": "Arma a seleção elíptica: um arraste inscreve a elipse no retângulo percorrido, e Shift faz dela um círculo."
+    },
+    "canvasToolSelectLasso": {
+      "title": "Laço",
+      "help": "Arma o laço: a seleção segue a mão, à mão livre."
+    },
+    "canvasToolShapeRectangle": {
+      "title": "Forma Retângulo",
+      "help": "Arma o desenho de um retângulo na camada ativa; Shift faz dele um quadrado."
+    },
+    "canvasToolShapeLine": {
+      "title": "Forma Linha",
+      "help": "Arma o desenho de uma linha. Mesmo grupo do retângulo, daí sua tecla acrescida de Shift."
+    },
+    "canvasToolShapeArrow": {
+      "title": "Forma Seta",
+      "help": "Arma o desenho de uma seta, de onde o arraste começou até onde a mão solta."
+    },
+    "canvasToolShapeEllipse": {
+      "title": "Forma Elipse",
+      "help": "Arma o desenho de uma elipse na camada ativa; Shift faz dela um círculo."
+    },
+    "canvasToolShapePolygon": {
+      "title": "Forma Polígono",
+      "help": "Ativa o desenho de um polígono regular, cujo número de lados se define na barra de opções antes de desenhar."
+    },
+    "canvasToolShapeStar": {
+      "title": "Forma Estrela",
+      "help": "Ativa o desenho de uma estrela, cujo número de pontas se define na barra de opções antes de desenhar."
+    },
+    "canvasToolText": {
+      "title": "Ferramenta Texto",
+      "help": "Ativa o texto: um clique posiciona uma linha que cresce com as suas palavras, um arrasto posiciona uma área onde elas quebram. Digite direto sobre a imagem."
+    },
+    "canvasToolFill": {
+      "title": "Ferramenta Lata de tinta",
+      "help": "Arma a lata de tinta: um clique preenche a camada, ou a seleção quando há uma."
+    },
+    "canvasToolPicker": {
+      "title": "Ferramenta Conta-gotas",
+      "help": "Arma o conta-gotas: um clique pega a cor sob o ponteiro e a entrega ao pincel."
+    },
+    "canvasCropApply": {
+      "title": "Aplicar o corte",
+      "help": "Corta o documento no quadro posicionado. ⌘Z devolve o quadro e os pixels cortados."
+    },
+    "canvasCropCancel": {
+      "title": "Abandonar o corte",
+      "help": "Retira o quadro de corte sem cortar coisa alguma."
+    },
+    "canvasRulers": {
+      "title": "Réguas",
+      "help": "Mostra ou oculta as duas réguas graduadas, no topo e à esquerda. É delas que se puxam as guias."
+    },
+    "canvasGuides": {
+      "title": "Guias",
+      "help": "Mostra ou oculta as guias postas sobre a imagem. Ocultá-las não as remove."
+    },
+    "canvasGrid": {
+      "title": "Grade de pixels",
+      "help": "Mostra ou oculta a grade dos pixels, que só aparece quando a imagem está ampliada o bastante para distinguir um pixel do seguinte."
+    },
+    "canvasSnap": {
+      "title": "Magnetismo",
+      "help": "Faz o que é arrastado grudar nas guias, nas bordas da imagem e no seu centro, a poucos pixels de distância."
+    },
+    "canvasClearGuides": {
+      "title": "Limpar as guias",
+      "help": "Remove todas as guias da imagem. Pode ser desfeito, como qualquer outra alteração."
+    },
+    "canvasMergeDown": {
+      "title": "Mesclar camadas",
+      "help": "Uma camada selecionada: reúne-a com a logo abaixo dela em uma só, que mantém o nome da de baixo. Várias: reúne-as em uma só, no lugar da mais alta, sob o nome dela."
+    },
+    "canvasFlatten": {
+      "title": "Achatar a imagem",
+      "help": "Reduz toda a pilha a uma única camada: as camadas ocultas são descartadas, não mescladas."
+    },
+    "canvasNewLayer": {
+      "title": "Nova camada",
+      "help": "Adiciona uma camada transparente logo acima da camada ativa e a ativa."
+    },
+    "canvasInvertSelection": {
+      "title": "Inverter seleção",
+      "help": "Seleciona o que não estava selecionado e desseleciona o resto."
+    },
+    "canvasFill": {
+      "title": "Preencher",
+      "help": "Preenche a camada ativa com a cor do pincel, ou só a seleção quando há uma."
+    },
+    "canvasClear": {
+      "title": "Apagar",
+      "help": "Torna transparente a camada ativa, ou só a seleção quando há uma."
+    },
+    "canvasNudgeLeft": {
+      "title": "Deslocar para a esquerda",
+      "help": "Desloca a camada ativa um pixel para a esquerda, ou a seleção quando uma ferramenta de seleção está ativa."
+    },
+    "canvasNudgeRight": {
+      "title": "Deslocar para a direita",
+      "help": "Desloca a camada ativa um pixel para a direita, ou a seleção quando uma ferramenta de seleção está ativa."
+    },
+    "canvasNudgeUp": {
+      "title": "Deslocar para cima",
+      "help": "Desloca a camada ativa um pixel para cima, ou a seleção quando uma ferramenta de seleção está ativa."
+    },
+    "canvasNudgeDown": {
+      "title": "Deslocar para baixo",
+      "help": "Desloca a camada ativa um pixel para baixo, ou a seleção quando uma ferramenta de seleção está ativa."
+    },
+    "canvasNudgeLeftFar": {
+      "title": "Deslocar 10 para a esquerda",
+      "help": "Desloca a camada ativa dez pixels para a esquerda, ou a seleção quando uma ferramenta de seleção está ativa."
+    },
+    "canvasNudgeRightFar": {
+      "title": "Deslocar 10 para a direita",
+      "help": "Desloca a camada ativa dez pixels para a direita, ou a seleção quando uma ferramenta de seleção está ativa."
+    },
+    "canvasNudgeUpFar": {
+      "title": "Deslocar 10 para cima",
+      "help": "Desloca a camada ativa dez pixels para cima, ou a seleção quando uma ferramenta de seleção está ativa."
+    },
+    "canvasNudgeDownFar": {
+      "title": "Deslocar 10 para baixo",
+      "help": "Desloca a camada ativa dez pixels para baixo, ou a seleção quando uma ferramenta de seleção está ativa."
+    },
+    "canvasSwapColors": {
+      "title": "Trocar as cores",
+      "help": "Leva a cor de fundo para o primeiro plano, e a do primeiro plano para o fundo."
+    },
+    "canvasResetColors": {
+      "title": "Cores padrão",
+      "help": "Põe o preto no primeiro plano e o branco no fundo."
     }
   },
   "keys": {

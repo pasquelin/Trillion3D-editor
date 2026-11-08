@@ -216,6 +216,34 @@
       "title": "Dimensione reale",
       "help": "Un pixel dell’immagine per un pixel dello schermo: l’unica scala a cui si giudica la nitidezza."
     },
+    "canvasToolMove": {
+      "title": "Strumento spostamento",
+      "help": "Arma il puntatore: un trascinamento sposta il livello attivo, e le sue maniglie lo ridimensionano o lo fanno ruotare."
+    },
+    "canvasToolHand": {
+      "title": "Strumento mano",
+      "help": "Arma la mano: un trascinamento fa scorrere la vista senza toccare il documento. Tenere premuta la barra spaziatrice fa lo stesso senza cambiare strumento."
+    },
+    "canvasToolBrush": {
+      "title": "Strumento pennello",
+      "help": "Attiva il pennello, dai bordi sfumati: dipinge sul livello attivo, con il colore e la dimensione della barra delle opzioni."
+    },
+    "canvasToolPencil": {
+      "title": "Strumento matita",
+      "help": "Arma la matita, dai bordi netti: lo stesso gesto del pennello, senza la sfumatura dei bordi."
+    },
+    "canvasToolEraser": {
+      "title": "Strumento gomma",
+      "help": "Attiva la gomma: cancella verso la trasparenza dove passa la mano."
+    },
+    "canvasBrushSmaller": {
+      "title": "Riduci pennello",
+      "help": "Riduce di un passo il diametro del pennello, della matita e della gomma."
+    },
+    "canvasBrushLarger": {
+      "title": "Ingrandisci pennello",
+      "help": "Aumenta di un passo il diametro del pennello, della matita e della gomma."
+    },
     "appNew": {
       "title": "Nuovo…",
       "help": "Apre la finestra che crea un progetto o un documento, da qualunque schermata"
@@ -501,6 +529,150 @@
     "skyboxProbes": {
       "title": "Sonde di luce",
       "help": "Mostra o nasconde le sfere testimone. Un cielo si giudica da ciò che illumina, non dalla sua immagine."
+    },
+    "canvasToolCrop": {
+      "title": "Strumento ritaglio",
+      "help": "Arma il riquadro di ritaglio. Traccia un riquadro, poi ⏎ per ritagliare o ⎋ per abbandonarlo."
+    },
+    "canvasToolSelectRectangle": {
+      "title": "Selezione rettangolare",
+      "help": "Arma la selezione rettangolare. Ciò che è selezionato delimita il pennello, la gomma e il secchiello."
+    },
+    "canvasToolSelectEllipse": {
+      "title": "Selezione ellittica",
+      "help": "Arma la selezione ellittica: un trascinamento inscrive l’ellisse nel rettangolo percorso, e Maiusc ne fa un cerchio."
+    },
+    "canvasToolSelectLasso": {
+      "title": "Lazo",
+      "help": "Arma il lazo: la selezione segue la mano, a mano libera."
+    },
+    "canvasToolShapeRectangle": {
+      "title": "Forma rettangolo",
+      "help": "Arma il tracciato di un rettangolo sul livello attivo; Maiusc ne fa un quadrato."
+    },
+    "canvasToolShapeLine": {
+      "title": "Forma linea",
+      "help": "Arma il tracciato di una linea. Stesso gruppo del rettangolo, da cui il suo tasto con Maiusc in più."
+    },
+    "canvasToolShapeArrow": {
+      "title": "Forma freccia",
+      "help": "Arma il tracciato di una freccia, da dove il trascinamento è iniziato fino a dove la mano lascia."
+    },
+    "canvasToolShapeEllipse": {
+      "title": "Forma ellisse",
+      "help": "Arma il tracciato di un’ellisse sul livello attivo; Maiusc ne fa un cerchio."
+    },
+    "canvasToolShapePolygon": {
+      "title": "Forma poligono",
+      "help": "Arma il tracciato di un poligono regolare, il cui numero di lati si imposta nella barra delle opzioni prima di tracciare."
+    },
+    "canvasToolShapeStar": {
+      "title": "Forma stella",
+      "help": "Arma il tracciato di una stella, il cui numero di punte si imposta nella barra delle opzioni prima di tracciare."
+    },
+    "canvasToolText": {
+      "title": "Strumento testo",
+      "help": "Arma il testo: un clic posa una riga che si allunga con le sue parole, un trascinamento una casella in cui vanno a capo. Si scrive subito sull’immagine."
+    },
+    "canvasToolFill": {
+      "title": "Strumento secchiello",
+      "help": "Arma il secchiello: un clic riempie il livello, o la selezione quando ce n’è una."
+    },
+    "canvasToolPicker": {
+      "title": "Strumento contagocce",
+      "help": "Arma il contagocce: un clic prende il colore sotto il puntatore e lo passa al pennello."
+    },
+    "canvasCropApply": {
+      "title": "Applica il ritaglio",
+      "help": "Ritaglia il documento sul riquadro posato. ⌘Z restituisce il riquadro e i pixel tagliati."
+    },
+    "canvasCropCancel": {
+      "title": "Abbandona il ritaglio",
+      "help": "Toglie il riquadro di ritaglio senza ritagliare proprio niente."
+    },
+    "canvasRulers": {
+      "title": "Righelli",
+      "help": "Mostra o nasconde i due righelli graduati, in alto e a sinistra. È da lì che si tirano le guide."
+    },
+    "canvasGuides": {
+      "title": "Guide",
+      "help": "Mostra o nasconde le guide posate sull’immagine. Nasconderle non le elimina."
+    },
+    "canvasGrid": {
+      "title": "Griglia dei pixel",
+      "help": "Mostra o nasconde la griglia dei pixel, che compare solo quando l’immagine è ingrandita abbastanza da distinguere un pixel dal successivo."
+    },
+    "canvasSnap": {
+      "title": "Magnetismo",
+      "help": "Fa aderire ciò che si trascina alle guide, ai bordi dell’immagine e al suo centro, a pochi pixel di distanza."
+    },
+    "canvasClearGuides": {
+      "title": "Cancella guide",
+      "help": "Toglie ogni guida dall’immagine. Annullabile, come qualsiasi altra modifica."
+    },
+    "canvasMergeDown": {
+      "title": "Unisci livelli",
+      "help": "Un solo livello selezionato: lo unisce a quello appena sotto, che conserva il proprio nome. Più livelli: li unisce in uno solo, nella posizione e con il nome di quello più in alto."
+    },
+    "canvasFlatten": {
+      "title": "Appiattisci immagine",
+      "help": "Riduce l’intera pila a un solo livello: i livelli nascosti vengono persi, non uniti."
+    },
+    "canvasNewLayer": {
+      "title": "Nuovo livello",
+      "help": "Aggiunge un livello trasparente subito sopra quello attivo, e lo attiva."
+    },
+    "canvasInvertSelection": {
+      "title": "Inverti selezione",
+      "help": "Seleziona ciò che non lo era, e deseleziona il resto."
+    },
+    "canvasFill": {
+      "title": "Riempi",
+      "help": "Riempie il livello attivo con il colore del pennello, o solo la selezione se ce n’è una."
+    },
+    "canvasClear": {
+      "title": "Cancella",
+      "help": "Rende trasparente il livello attivo, o solo la selezione se ce n’è una."
+    },
+    "canvasNudgeLeft": {
+      "title": "Sposta a sinistra",
+      "help": "Sposta di un pixel a sinistra il livello attivo, o la selezione quando è armato uno strumento di selezione."
+    },
+    "canvasNudgeRight": {
+      "title": "Sposta a destra",
+      "help": "Sposta di un pixel a destra il livello attivo, o la selezione quando è armato uno strumento di selezione."
+    },
+    "canvasNudgeUp": {
+      "title": "Sposta in alto",
+      "help": "Sposta di un pixel in alto il livello attivo, o la selezione quando è armato uno strumento di selezione."
+    },
+    "canvasNudgeDown": {
+      "title": "Sposta in basso",
+      "help": "Sposta di un pixel in basso il livello attivo, o la selezione quando è armato uno strumento di selezione."
+    },
+    "canvasNudgeLeftFar": {
+      "title": "Sposta di 10 a sinistra",
+      "help": "Sposta di dieci pixel a sinistra il livello attivo, o la selezione quando è armato uno strumento di selezione."
+    },
+    "canvasNudgeRightFar": {
+      "title": "Sposta di 10 a destra",
+      "help": "Sposta di dieci pixel a destra il livello attivo, o la selezione quando è armato uno strumento di selezione."
+    },
+    "canvasNudgeUpFar": {
+      "title": "Sposta di 10 in alto",
+      "help": "Sposta di dieci pixel in alto il livello attivo, o la selezione quando è armato uno strumento di selezione."
+    },
+    "canvasNudgeDownFar": {
+      "title": "Sposta di 10 in basso",
+      "help": "Sposta di dieci pixel in basso il livello attivo, o la selezione quando è armato uno strumento di selezione."
+    },
+    "canvasSwapColors": {
+      "title": "Scambia colori",
+      "help": "Porta il colore di sfondo in primo piano, e il colore di primo piano sullo sfondo."
+    },
+    "canvasResetColors": {
+      "title": "Colori predefiniti",
+      "help": "Rimette il nero in primo piano e il bianco sullo sfondo."
     }
   },
   "keys": {

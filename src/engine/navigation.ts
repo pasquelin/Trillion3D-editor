@@ -1,6 +1,6 @@
 import type { Object3D, World } from 'trillion3d'
 import type { MotionId } from '@shared/domain/shortcut'
-import { isTyping } from '@/helpers/typing'
+import { takesKey } from '@/helpers/typing'
 import { modalOpen } from '@/hooks/useEscapeClose'
 import { currentScheme, FLY_SPEED, motionFor, useBindings } from '@/stores/bindings'
 import { useEditorStore } from '@/stores/editor'
@@ -343,9 +343,9 @@ export function attachNavigation(
     frame = requestAnimationFrame(tick)
   }
 
-  /** A modal, a field, a running game: the keyboard is theirs. */
+  /** A modal, a field using the key, a running game: the keyboard is theirs. */
   const keyboardElsewhere = (event: KeyboardEvent): boolean =>
-    playing() || isTyping(event.target) || modalOpen()
+    playing() || takesKey(event) || modalOpen()
 
   const onFlightKeyDown = (event: KeyboardEvent): void => {
     if (!flying() || keyboardElsewhere(event)) return

@@ -20,14 +20,14 @@ moteur de jeu implémente et que l'éditeur lit.
 
 ## Cycle de vie
 
-| Fonction | Quand |
-|---|---|
-| `onStart(self, game)` | Au lancement du jeu |
-| `onUpdate(self, game, dt)` | À chaque image ; `dt` en secondes |
-| `onTriggerEnter(self, game, other)` / `onTriggerLeave` | Le joueur entre dans / sort d'un déclencheur |
-| `onCollision(self, game, other)` | Le corps physique de l'acteur en touche un autre (`other` vaut `null` pour un corps sans acteur) |
-| `onDestroy(self, game)` | L'acteur est retiré du jeu |
-| `onUiAction(self, game, évènement)` | Un élément d'interface a été actionné (bouton, case, glissière, Entrée dans un champ) |
+| Fonction                                               | Quand                                                                                            |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `onStart(self, game)`                                  | Au lancement du jeu                                                                              |
+| `onUpdate(self, game, dt)`                             | À chaque image ; `dt` en secondes                                                                |
+| `onTriggerEnter(self, game, other)` / `onTriggerLeave` | Le joueur entre dans / sort d'un déclencheur                                                     |
+| `onCollision(self, game, other)`                       | Le corps physique de l'acteur en touche un autre (`other` vaut `null` pour un corps sans acteur) |
+| `onDestroy(self, game)`                                | L'acteur est retiré du jeu                                                                       |
+| `onUiAction(self, game, évènement)`                    | Un élément d'interface a été actionné (bouton, case, glissière, Entrée dans un champ)            |
 
 `props` donne les valeurs par défaut. Le panneau Détails permet de les changer acteur par acteur.
 
@@ -65,27 +65,27 @@ Sur un modèle : `self.anim`, ce qu'il joue (voir [Les animations](#les-animatio
 
 ## Le jeu : `game`
 
-| Membre | Rôle |
-|---|---|
-| `time` | Secondes depuis le début |
-| `input` | `down`, `pressed` et `released` sur une touche ; `axis('KeyA', 'KeyD')` ; les actions nommées `axis('steer')`, `axis2('move')`, `button('jump')` ; `pushContext`, `popContext` ; `mouseDown`, `mousePressed` |
-| `ui` | `text(id, texte, ancre)`, `message(texte, secondes)`, `clear(id?)`, et les interfaces : `open`, `close`, `isOpen`, `set`, `get`, `setVisible`, `setEnabled` (voir plus bas) |
-| `player` | `getPosition`, `setPosition`, `respawn()` : le personnage, ou le véhicule ou l'avion joué |
-| `post` | `exposure`, `vignette`, `sharpness`, `bloom` (`intensity`, `threshold`, `sizeScale`) et `depthOfField` (`focusDistance`, `aperture`), en direct |
-| `state` | Un état partagé par tous les scripts (score, clé trouvée…) |
-| `data` | Les tables de données et les fichiers JSON du dossier `Data`, en lecture : `table(nom)`, `json(nom)`, voir plus bas |
-| `find(nom)`, `findAll(tag)` | Retrouver des acteurs |
-| `spawn(forme, options)` | Créer un acteur en jeu, avec physique, masse, couleur, taille |
-| `log(...)` | Écrit dans le Journal de sortie |
-| `emit(évènement, données)`, `on(évènement, écouteur)` | Messages entre scripts |
-| `after(secondes, rappel)` | Retarder une action |
-| `sequence(nom)` | Une séquence du Sequencer (`Sequences/Intro.otio` : `'Intro'`), voir plus bas |
-| `effect(nom)`, `spawnEffect(système, options)` | Un effet de particules de la scène, ou un système joué à un endroit, voir plus bas |
-| `sound(nom)`, `playSound(son, options)`, `audio` | Un son ambiant de la scène, un son joué à un endroit, sur un acteur ou partout, et les volumes des classes de son, voir plus bas |
-| `surfaceAt(x, z)` | Le sol en un point d'un terrain : `terrain`, `height`, la couche de peinture la plus peinte (`layer`, `weight`) et son `physicalMaterial` (l'info de couche du mode Paysage), ou `null` hors des terrains ; pour le son d'un pas ou l'adhérence d'un pneu |
-| `restart()` | Relancer la scène (une partie en pause repart) |
-| `pause()`, `resume()`, `paused` | Mettre la partie en pause, la reprendre, savoir si elle l'est (voir plus bas) |
-| `world`, `engine` | Le monde et le module Trillion3D, en accès direct |
+| Membre                                                | Rôle                                                                                                                                                                                                                                                      |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `time`                                                | Secondes depuis le début                                                                                                                                                                                                                                  |
+| `input`                                               | `down`, `pressed` et `released` sur une touche ; `axis('KeyA', 'KeyD')` ; les actions nommées `axis('steer')`, `axis2('move')`, `button('jump')` ; `pushContext`, `popContext` ; `mouseDown`, `mousePressed`                                              |
+| `ui`                                                  | `text(id, texte, ancre)`, `message(texte, secondes)`, `clear(id?)`, et les interfaces : `open`, `close`, `isOpen`, `set`, `get`, `setVisible`, `setEnabled` (voir plus bas)                                                                               |
+| `player`                                              | `getPosition`, `setPosition`, `respawn()` : le personnage, ou le véhicule ou l'avion joué                                                                                                                                                                 |
+| `post`                                                | `exposure`, `vignette`, `sharpness`, `bloom` (`intensity`, `threshold`, `sizeScale`) et `depthOfField` (`focusDistance`, `aperture`), en direct                                                                                                           |
+| `state`                                               | Un état partagé par tous les scripts (score, clé trouvée…)                                                                                                                                                                                                |
+| `data`                                                | Les tables de données et les fichiers JSON du dossier `Data`, en lecture : `table(nom)`, `json(nom)`, voir plus bas                                                                                                                                       |
+| `find(nom)`, `findAll(tag)`                           | Retrouver des acteurs                                                                                                                                                                                                                                     |
+| `spawn(forme, options)`                               | Créer un acteur en jeu, avec physique, masse, couleur, taille                                                                                                                                                                                             |
+| `log(...)`                                            | Écrit dans le Journal de sortie                                                                                                                                                                                                                           |
+| `emit(évènement, données)`, `on(évènement, écouteur)` | Messages entre scripts                                                                                                                                                                                                                                    |
+| `after(secondes, rappel)`                             | Retarder une action                                                                                                                                                                                                                                       |
+| `sequence(nom)`                                       | Une séquence du Sequencer (`Sequences/Intro.otio` : `'Intro'`), voir plus bas                                                                                                                                                                             |
+| `effect(nom)`, `spawnEffect(système, options)`        | Un effet de particules de la scène, ou un système joué à un endroit, voir plus bas                                                                                                                                                                        |
+| `sound(nom)`, `playSound(son, options)`, `audio`      | Un son ambiant de la scène, un son joué à un endroit, sur un acteur ou partout, et les volumes des classes de son, voir plus bas                                                                                                                          |
+| `surfaceAt(x, z)`                                     | Le sol en un point d'un terrain : `terrain`, `height`, la couche de peinture la plus peinte (`layer`, `weight`) et son `physicalMaterial` (l'info de couche du mode Paysage), ou `null` hors des terrains ; pour le son d'un pas ou l'adhérence d'un pneu |
+| `restart()`                                           | Relancer la scène (une partie en pause repart)                                                                                                                                                                                                            |
+| `pause()`, `resume()`, `paused`                       | Mettre la partie en pause, la reprendre, savoir si elle l'est (voir plus bas)                                                                                                                                                                             |
+| `world`, `engine`                                     | Le monde et le module Trillion3D, en accès direct                                                                                                                                                                                                         |
 
 ## La pause
 
@@ -199,12 +199,12 @@ export default defineScript({
 })
 ```
 
-| Membre | Rôle |
-|---|---|
-| `play()`, `pause()`, `stop()` | Lire, figer, revenir au début en rendant la caméra |
-| `seek(secondes)` | Aller à un instant et l'afficher |
-| `time`, `duration`, `playing`, `loop` | L'horloge, la durée de la plage, l'état, la boucle |
-| `onFinished(rappel)` | Appelé à chaque fin sans boucle ; renvoie de quoi ne plus écouter |
+| Membre                                | Rôle                                                              |
+| ------------------------------------- | ----------------------------------------------------------------- |
+| `play()`, `pause()`, `stop()`         | Lire, figer, revenir au début en rendant la caméra                |
+| `seek(secondes)`                      | Aller à un instant et l'afficher                                  |
+| `time`, `duration`, `playing`, `loop` | L'horloge, la durée de la plage, l'état, la boucle                |
+| `onFinished(rappel)`                  | Appelé à chaque fin sans boucle ; renvoie de quoi ne plus écouter |
 
 ## Les matières
 
@@ -234,17 +234,17 @@ export default defineScript({
 })
 ```
 
-| Membre | Rôle |
-|---|---|
-| `file` | Le fichier porté, `Materials/Rock.mtlx` |
-| `parameters` | Les noms de ses paramètres : les nœuds paramètres du graphe (et des fonctions qu'il appelle), ou les attributs d'une matière sans graphe (`color`, `roughness`…) ; vide tant que le fichier n'est pas lu, un instant après le début du jeu |
-| `get(nom)` | La valeur que l'acteur dessine : un nombre, `'#rrggbb'`, `[r, g, b, a]`, un chemin d'image, un booléen |
-| `setScalar(nom, nombre)` | Un paramètre scalaire |
-| `setVector(nom, [r, g, b, a])` | Un paramètre vecteur, en valeurs linéaires |
-| `setColor(nom, '#rrggbb')` | La couleur d'un paramètre vecteur (son alpha gardé), ou la couleur d'une matière sans graphe |
-| `setTexture(nom, chemin)` | L'image d'un paramètre texture, une image du projet |
-| `setSwitch(nom, booléen)` | Un commutateur statique : la matière est recompilée |
-| `reset()` | Rend chaque paramètre au fichier |
+| Membre                         | Rôle                                                                                                                                                                                                                                       |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `file`                         | Le fichier porté, `Materials/Rock.mtlx`                                                                                                                                                                                                    |
+| `parameters`                   | Les noms de ses paramètres : les nœuds paramètres du graphe (et des fonctions qu'il appelle), ou les attributs d'une matière sans graphe (`color`, `roughness`…) ; vide tant que le fichier n'est pas lu, un instant après le début du jeu |
+| `get(nom)`                     | La valeur que l'acteur dessine : un nombre, `'#rrggbb'`, `[r, g, b, a]`, un chemin d'image, un booléen                                                                                                                                     |
+| `setScalar(nom, nombre)`       | Un paramètre scalaire                                                                                                                                                                                                                      |
+| `setVector(nom, [r, g, b, a])` | Un paramètre vecteur, en valeurs linéaires                                                                                                                                                                                                 |
+| `setColor(nom, '#rrggbb')`     | La couleur d'un paramètre vecteur (son alpha gardé), ou la couleur d'une matière sans graphe                                                                                                                                               |
+| `setTexture(nom, chemin)`      | L'image d'un paramètre texture, une image du projet                                                                                                                                                                                        |
+| `setSwitch(nom, booléen)`      | Un commutateur statique : la matière est recompilée                                                                                                                                                                                        |
+| `reset()`                      | Rend chaque paramètre au fichier                                                                                                                                                                                                           |
 
 Un nombre ou une couleur d'un paramètre du graphe est écrit tout de suite dans la matière de
 l'acteur et ne coûte rien : on peut l'animer à chaque image. Une image, un commutateur ou un
@@ -281,14 +281,14 @@ export default defineScript({
 })
 ```
 
-| Membre | Rôle |
-|---|---|
-| `activate(reset?)`, `deactivate()` | Produire des particules ; arrêter (celles déjà nées finissent leur vie). `activate(true)` efface tout et reprend chaque boucle |
-| `setParameter(nom, valeur)`, `getParameter(nom)` | Un paramètre utilisateur du système : un nombre, `[x, y, z]` ou `'#rrggbb'` |
-| `burst(nombre, émetteur?)` | Fait naître des particules tout de suite, dans chaque émetteur ou dans celui nommé |
-| `getPosition()`, `setPosition(x, y, z)` | Sa place ; déplacé, l'effet repart d'un nouveau pool (voir les écarts du moteur) |
-| `active`, `finished`, `name`, `system` | Produit-il, est-il fini, son nom, son système |
-| `destroy()` | Le retire du jeu, tout de suite |
+| Membre                                           | Rôle                                                                                                                           |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `activate(reset?)`, `deactivate()`               | Produire des particules ; arrêter (celles déjà nées finissent leur vie). `activate(true)` efface tout et reprend chaque boucle |
+| `setParameter(nom, valeur)`, `getParameter(nom)` | Un paramètre utilisateur du système : un nombre, `[x, y, z]` ou `'#rrggbb'`                                                    |
+| `burst(nombre, émetteur?)`                       | Fait naître des particules tout de suite, dans chaque émetteur ou dans celui nommé                                             |
+| `getPosition()`, `setPosition(x, y, z)`          | Sa place ; déplacé, l'effet repart d'un nouveau pool (voir les écarts du moteur)                                               |
+| `active`, `finished`, `name`, `system`           | Produit-il, est-il fini, son nom, son système                                                                                  |
+| `destroy()`                                      | Le retire du jeu, tout de suite                                                                                                |
 
 Les options de `spawnEffect` : `position`, `rotation` (en degrés, elle oriente les cônes),
 `parameters` (`{ Rate: 50 }`), `autoActivate` (vrai par défaut), `autoDestroy` (vrai par défaut).
@@ -302,17 +302,17 @@ d'animation (`.anim.json`). `self.anim` le pilote, comme le `self.anim` d'AI Des
 du modèle (`'Walk'`), un mouvement du projet (`'Animations/Run.glb'`), ou un clip de la
 bibliothèque de l'éditeur (`'TurnLeft'`), adapté au squelette du modèle.
 
-| Membre | Ce qu'il fait |
-|---|---|
-| `play(nom, options?)` | Joue un clip ; en mode graphe, l'id d'un état le force jusqu'à `stop()` |
-| `crossfade(nom, secondes, options?)` | Joue un clip, celui d'avant s'effaçant pendant `secondes` |
-| `stop(fondu?)` | Arrête le clip (vers la pose de repos en `fondu` secondes) ; en mode graphe, rend le corps au graphe |
-| `pause()`, `resume()` | Garde la pose, puis repart |
-| `seek(secondes)` | Va à un instant du clip joué |
-| `speed` | Multiplie toutes les vitesses (lecture et écriture), 1 par défaut |
-| `set(paramètre, valeur)` | Écrit un paramètre du graphe (un des siens) ; il reste écrit |
-| `state`, `time`, `playing` | Le clip joué (ou l'état du graphe), l'instant en secondes, s'il joue |
-| `clips` | Les clips du modèle lui-même |
+| Membre                               | Ce qu'il fait                                                                                        |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `play(nom, options?)`                | Joue un clip ; en mode graphe, l'id d'un état le force jusqu'à `stop()`                              |
+| `crossfade(nom, secondes, options?)` | Joue un clip, celui d'avant s'effaçant pendant `secondes`                                            |
+| `stop(fondu?)`                       | Arrête le clip (vers la pose de repos en `fondu` secondes) ; en mode graphe, rend le corps au graphe |
+| `pause()`, `resume()`                | Garde la pose, puis repart                                                                           |
+| `seek(secondes)`                     | Va à un instant du clip joué                                                                         |
+| `speed`                              | Multiplie toutes les vitesses (lecture et écriture), 1 par défaut                                    |
+| `set(paramètre, valeur)`             | Écrit un paramètre du graphe (un des siens) ; il reste écrit                                         |
+| `state`, `time`, `playing`           | Le clip joué (ou l'état du graphe), l'instant en secondes, s'il joue                                 |
+| `clips`                              | Les clips du modèle lui-même                                                                         |
 
 Les options de `play` : `loop` (vrai par défaut), `rate` (0 à 4), `start` (en secondes), `fade`.
 
@@ -364,16 +364,16 @@ export default defineScript({
 })
 ```
 
-| Membre d'un son | Rôle |
-|---|---|
-| `play(départ?)`, `stop()` | Le joue depuis `départ` secondes (son propre départ par défaut), recommencé s'il jouait ; l'arrête |
-| `fadeIn(secondes, niveau?, départ?, courbe?)` | Le démarre muet et le monte jusqu'à `niveau` (1) |
-| `fadeOut(secondes, niveau?, courbe?)` | Le descend jusqu'à `niveau` (0), puis l'arrête |
-| `adjustVolume(secondes, niveau, courbe?)` | Le mène à `niveau` sans l'arrêter |
-| `volume`, `pitch` | Multiplicateurs de volume (1) et de hauteur (0,125 à 4 ; 2 joue une octave plus haut), en direct |
-| `getPosition()`, `setPosition(x, y, z)` | D'où il s'entend (`null` en 2D) ; déplace l'acteur du son ambiant, ou le point où il a été joué |
-| `onFinished(écouteur)` | Appelé à chaque fin ou arrêt ; le résultat arrête d'écouter |
-| `playing`, `name`, `sound`, `group` | Joue-t-il (ou se charge-t-il), son nom, son fichier, sa classe |
+| Membre d'un son                               | Rôle                                                                                               |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `play(départ?)`, `stop()`                     | Le joue depuis `départ` secondes (son propre départ par défaut), recommencé s'il jouait ; l'arrête |
+| `fadeIn(secondes, niveau?, départ?, courbe?)` | Le démarre muet et le monte jusqu'à `niveau` (1)                                                   |
+| `fadeOut(secondes, niveau?, courbe?)`         | Le descend jusqu'à `niveau` (0), puis l'arrête                                                     |
+| `adjustVolume(secondes, niveau, courbe?)`     | Le mène à `niveau` sans l'arrêter                                                                  |
+| `volume`, `pitch`                             | Multiplicateurs de volume (1) et de hauteur (0,125 à 4 ; 2 joue une octave plus haut), en direct   |
+| `getPosition()`, `setPosition(x, y, z)`       | D'où il s'entend (`null` en 2D) ; déplace l'acteur du son ambiant, ou le point où il a été joué    |
+| `onFinished(écouteur)`                        | Appelé à chaque fin ou arrêt ; le résultat arrête d'écouter                                        |
+| `playing`, `name`, `sound`, `group`           | Joue-t-il (ou se charge-t-il), son nom, son fichier, sa classe                                     |
 
 Les courbes des fondus : `linear`, `logarithmic`, `sCurve`, `sin`. Les options
 de `playSound` : `position`, `attachTo`, `volume`, `pitch`, `startTime`, `loop` (faux par défaut),
@@ -411,18 +411,18 @@ export default defineScript({
 })
 ```
 
-| Membre | Rôle |
-|---|---|
+| Membre       | Rôle                                                                                     |
+| ------------ | ---------------------------------------------------------------------------------------- |
 | `table(nom)` | La table de ce nom (le nom de son fichier, ou son chemin dans le projet), ou `undefined` |
-| `json(nom)` | Un fichier JSON du dossier `Data`, déjà lu, ou `undefined` |
+| `json(nom)`  | Un fichier JSON du dossier `Data`, déjà lu, ou `undefined`                               |
 
 Une table répond à :
 
-| Membre | Rôle |
-|---|---|
-| `rows()` | Toutes ses lignes, dans l'ordre de la table |
-| `row(clé)` | La ligne de ce nom, ou `undefined` |
-| `keys()` | Le nom de chaque ligne, dans l'ordre de la table |
+| Membre     | Rôle                                             |
+| ---------- | ------------------------------------------------ |
+| `rows()`   | Toutes ses lignes, dans l'ordre de la table      |
+| `row(clé)` | La ligne de ce nom, ou `undefined`               |
+| `keys()`   | Le nom de chaque ligne, dans l'ordre de la table |
 
 Une ligne est un objet : sa clé sous `Name`, puis un champ par colonne (`epee.Price`, ou
 `epee['Prix de vente']` si le nom de la colonne a une espace). Un nombre est un nombre, un booléen

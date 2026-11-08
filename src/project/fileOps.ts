@@ -1,11 +1,21 @@
 import type { PathChange } from '@shared/domain/fileOp'
-import { isSameFileName } from '@shared/domain/fileName'
+import { foldForFileName, isSameFileName } from '@shared/domain/fileName'
+import { companionChanges } from '@shared/domain/companions'
 import { isAtOrUnder, isUnder } from '@shared/domain/folder'
 import { PENDING_FILES_FILE } from '@shared/domain/project'
 import { inBatches } from '@shared/collections'
 import { messageOf } from '@shared/guards'
+import { kept } from '@/helpers/format'
 import { keyedQueue } from '@/helpers/keyedQueue'
-import { basename, dirname, joinPath, walkEntries, walkFiles, type FileSystem } from '@/vfs/types'
+import {
+  basename,
+  copyPath,
+  dirname,
+  joinPath,
+  walkEntries,
+  walkFiles,
+  type FileSystem,
+} from '@/vfs/types'
 import { appendMoves, applyJournal, clearJournal } from './fileJournal'
 import { followStoredPaths } from './storedPaths'
 
@@ -281,6 +291,121 @@ async function follow(
   return { done, failed, followed, rewritten }
 }
 
+/** Whether something stands at a path: on the disk, or named already by a gesture under way. */
+export type Standing = (path: string) => Promise<boolean>
+
+/** What stands on the disk now. */
+export const onDisk =
+  (fs: FileSystem): Standing =>
+  async path =>
+    (await fs.stat(path)) !== null
+
+/**
+ * THE rule of a free place for a file and the files that go with it (`companionChanges`), read
+ * by every gesture that lands one — a move, a copy, a restore, a picture saved: the first of
+ * `places` something stands on. A file there is never written over, and a picture never lands
+ * without its companions — a PNG beside someone else's `.ora`, or without its own, reopens with
+ * the wrong layers, or flat.
+ */
+async function firstTaken(
+  places: readonly string[],
+  standing: Standing,
+): Promise<string | undefined> {
+  const taken = await Promise.all(places.map(standing))
+  return places[taken.indexOf(true)]
+}
+
+/**
+ * Whether a place is taken for a file and what lands beside it with it (`firstTaken`): what
+ * `freePath` asks before it names a copy, a restore or a picture.
+ */
+export const takenWith =
+  (standing: Standing, beside: (place: string) => Promise<readonly string[]>): Standing =>
+  async place =>
+    (await firstTaken([place, ...(await beside(place))], standing)) !== undefined
+
+/**
+ * What goes with `from` wherever it lands: each companion standing beside it, named after the
+ * destination (`companionChanges`). A folder carries its own. Each is looked for once, however
+ * many destinations are tried — a copy asks `Wall 2.png`, then `Wall 3.png`…
+ */
+export type Going = (to: string) => Promise<PathChange[]>
+
+export function goingWith(fs: FileSystem, from: string): Going {
+  const files = new Map<string, Promise<boolean>>()
+  const isFile = (path: string) =>
+    kept(files, path, async () => (await fs.stat(path))?.kind === 'file')
+  return async to => {
+    const changes = companionChanges(from, to)
+    if (!changes.length || !(await isFile(from))) return []
+    const found = await Promise.all(changes.map(change => isFile(change.from)))
+    return changes.filter((_, at) => found[at])
+  }
+}
+
+/** A place taken for a file and what goes with it (`goingWith`), on the disk as it stands. */
+export const takenFor = (fs: FileSystem, going: Going): Standing =>
+  takenWith(onDisk(fs), async place => (await going(place)).map(change => change.to))
+
+/** Why nothing was done: a file stands at `place`, where the file or one going with it lands. */
+function clashError(place: string, companions: readonly PathChange[], gesture: string): Error {
+  const going = companions.find(companion => companion.to === place)
+  return new Error(
+    going
+      ? `${place} already exists: ${going.from} goes with its picture and cannot land there, so nothing was ${gesture}`
+      : `${place} already exists`,
+  )
+}
+
+/**
+ * `changes` with the files that go wherever one of them goes: each companion standing beside a
+ * file of the batch is moved with it to the same name beside its destination — unless the batch
+ * moves it already (it, or a folder holding it). The whole batch is refused when one cannot land
+ * (`firstTaken`): on a file, or where another move of the batch lands too. No move of a batch
+ * lands where another leaves — each gesture refuses a place taken — so the disk is read as it is.
+ */
+async function withCompanions(
+  fs: FileSystem,
+  changes: readonly PathChange[],
+): Promise<PathChange[]> {
+  // Each looked for at once: a batch of a hundred PNGs is a hundred stats, not a hundred turns.
+  const found = await Promise.all(
+    changes.map(({ from, to }) => (to ? goingWith(fs, from)(to) : [])),
+  )
+  const companions = found
+    .flat()
+    .filter(companion => !changes.some(change => isAtOrUnder(companion.from, change.from)))
+  const batch = [...changes, ...companions]
+  // A change of case lands on the file itself.
+  const landing = companions.filter(({ from, to }) => !isSameFileName(from, to))
+  const landsTwice = (path: string) =>
+    batch.filter(({ to }) => foldForFileName(to) === foldForFileName(path)).length > 1
+  const clash = await firstTaken(
+    landing.map(({ to }) => to),
+    async path => landsTwice(path) || (await onDisk(fs)(path)),
+  )
+  if (clash !== undefined) throw clashError(clash, landing, 'moved')
+  return batch
+}
+
+/**
+ * A file copied with what goes with it (`going`, the one a free name was looked for with), each
+ * laid beside the copy under its name; refused, nothing copied, when one would land on a file
+ * already there (`firstTaken`). A folder carries its own.
+ */
+export async function copyWithCompanions(
+  fs: FileSystem,
+  from: string,
+  to: string,
+  going: Going,
+): Promise<void> {
+  const companions = await going(to)
+  const clash = await firstTaken([to, ...companions.map(companion => companion.to)], onDisk(fs))
+  if (clash !== undefined) throw clashError(clash, companions, 'copied')
+  await copyPath(fs, from, to)
+  await Promise.all(companions.map(companion => copyPath(fs, companion.from, companion.to)))
+}
+
 const batches = keyedQueue()
 
 /**
@@ -291,7 +416,8 @@ const inTurn = <T>(work: () => Promise<T>): Promise<T> => batches(PENDING_FILES_
 
 /**
  * THE move: `changes` written down, made, and followed by every document — ADS's `run`. A partial
- * result is the ordinary one: a file that cannot move stays where it was, and says why.
+ * result is the ordinary one: a file that cannot move stays where it was, and says why. The files
+ * that travel with one of them go too (`withCompanions`).
  */
 export function moveFiles(
   fs: FileSystem,
@@ -299,8 +425,9 @@ export function moveFiles(
   pathsChanged: PathsChanged = followStoredPaths,
 ): Promise<MoveOutcome> {
   return inTurn(async () => {
-    await appendMoves(fs, changes)
-    return follow(fs, await apply(fs, changes), pathsChanged)
+    const batch = await withCompanions(fs, changes)
+    await appendMoves(fs, batch)
+    return follow(fs, await apply(fs, batch), pathsChanged)
   })
 }
 

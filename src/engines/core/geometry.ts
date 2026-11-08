@@ -16,3 +16,7 @@
 export type Size = { width: number; height: number }
 
 export type Point = { x: number; y: number }
+
+/** Whether two sizes are the same: a texture that already fits, a size asked again. */
+export const sameSize = (one: Size, other: Size): boolean =>
+  one.width === other.width && one.height === other.height

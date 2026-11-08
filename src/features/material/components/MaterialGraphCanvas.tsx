@@ -797,14 +797,15 @@ export const MaterialGraphCanvas = memo(function MaterialGraphCanvas({
   // Édition's Copier, Coller, Dupliquer, Supprimer and Tout sélectionner, and their keys, on this
   // graph while its tab is in front (`frontVerbs.ts`), each the action an agent calls. Coller only
   // once something is copied: its row is greyed before, saying so.
-  const copied = useGraphClipboard(state => state.clip !== null)
   const verbs = useLatest({ copy, paste, duplicate, remove, select, graph })
   const frontVerbs = useMemo(
     (): FrontVerbs => ({
       copy: () => verbs.current.copy(),
-      ...(copied
-        ? { paste: () => verbs.current.paste() }
-        : { refused: { paste: t('material.nothingToPaste') } }),
+      paste: () => verbs.current.paste(),
+      refuses: {
+        paste: () =>
+          useGraphClipboard.getState().clip === null ? t('material.nothingToPaste') : null,
+      },
       duplicate: () => verbs.current.duplicate(),
       delete: () => verbs.current.remove('menu'),
       selectAll: () => {
@@ -813,7 +814,7 @@ export const MaterialGraphCanvas = memo(function MaterialGraphCanvas({
       },
       deselect: () => verbs.current.select([]),
     }),
-    [copied, t, verbs],
+    [t, verbs],
   )
   useFrontVerbs(documentId('material', path), frontVerbs)
 

@@ -19,7 +19,9 @@
     "palette": "Palette",
     "stats": "Statistiques",
     "generator": "Génération",
-    "library": "Bibliothèque"
+    "library": "Bibliothèque",
+    "layers": "Calques",
+    "text": "Texte"
   },
   "place": {
     "category": "Catégorie",
@@ -210,9 +212,9 @@
   },
   "undoHistory": {
     "noLevel": "Aucune scène ni document ouvert : l’historique d’annulation de celui qui est au premier plan s’affichera ici.",
-    "empty": "Rien à annuler pour l’instant : chaque modification de la scène s’inscrira ici, et un clic sur l’une d’elles y ramène.",
+    "empty": "Rien à annuler pour l’instant : chaque modification du document au premier plan s’inscrira ici, et un clic sur l’une d’elles y ramène.",
     "start": "Ouverture de la scène",
-    "startHint": "Revenir à la scène telle qu’elle a été ouverte : toutes les étapes ci-dessous sont annulées, et peuvent être rétablies",
+    "startHint": "Revenir au document tel qu’il a été ouvert : toutes les étapes ci-dessous sont annulées, et peuvent être rétablies",
     "trimmed": "Plus ancienne étape gardée",
     "trimmedHint": "Revenir au plus loin que l’historique remonte : les étapes plus anciennes ont été oubliées, au-delà de la limite",
     "undoToHint": "Revenir juste après cette étape : celles qui suivent sont annulées et restent rétablissables jusqu’à la prochaine modification",
@@ -221,7 +223,7 @@
     "andMore_many": "{{names}} et {{count, number}} autres",
     "andMore_other": "{{names}} et {{count, number}} autres",
     "clear": "Effacer l’historique",
-    "clearHint": "Oublie toutes les étapes d’annulation de la scène : elle reste telle quelle, modifications non enregistrées comprises, mais plus rien d’avant ne peut être annulé",
+    "clearHint": "Oublie toutes les étapes d’annulation du document au premier plan : il reste tel quel, modifications non enregistrées comprises, mais plus rien d’avant ne peut être annulé",
     "clearNone": "L’historique est vide : il n’y a rien à effacer",
     "kinds": {
       "move": "Déplacer avec les poignées",
@@ -229,7 +231,14 @@
       "foliage": "Peindre la végétation",
       "sequencer": "Modifier une séquence",
       "files": "Suivre un fichier déplacé",
-      "edit": "Modification"
+      "pixels": "Peindre l’image",
+      "layer": "Modifier un calque",
+      "guide": "Placer un repère",
+      "edit": "Modification",
+      "layerAdd": "Ajouter un calque",
+      "layerMove": "Déplacer un calque",
+      "layerText": "Écrire dans un texte",
+      "layerBox": "Redimensionner le cadre d’un texte"
     },
     "startOf": "Ouverture de {{name}}",
     "codeOwn": "L’éditeur de code garde son propre historique : ⌘Z et ⇧⌘Z dans le texte. Ci-dessous, celui de la scène."

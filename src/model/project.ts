@@ -173,7 +173,22 @@ export const KIND_ROLES: Partial<Record<AssetKind, FolderRole>> = {
  * The one list of each kind's file formats: what the importer files, the pickers offer, the
  * Content Browser shows and filters, the export ships and the compiler takes all read these.
  */
-const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.ktx2', '.hdr']
+/** The pictures a page decodes — what an `<img>` shows and the image editor paints. */
+export const DECODED_PICTURE_EXTENSIONS: readonly string[] = [
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.webp',
+  '.gif',
+  '.avif',
+]
+/**
+ * Whether a file is one of those: its own picture in the Content Browser, painted by the image
+ * editor. A film, a KTX2 or an HDR is shown, not edited.
+ */
+export const isDecodedPicture = (path: string): boolean =>
+  DECODED_PICTURE_EXTENSIONS.includes(extname(path))
+const IMAGE_EXTENSIONS = [...DECODED_PICTURE_EXTENSIONS, '.ktx2', '.hdr']
 /** What the model compiler reads (docs/compiler/input-formats.md of the engine). */
 export const MODEL_EXTENSIONS = [
   '.gltf',

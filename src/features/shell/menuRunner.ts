@@ -1,75 +1,18 @@
 import { act, actionNamed } from '@/core/actions/registry'
-import { SHOW_FLAGS, type ShowFlag } from '@/features/viewport/showFlags'
 import { i18n } from '@/i18n/i18n'
-import { useEditorStore } from '@/stores/editor'
 import { createDocumentOfKind } from '@/features/document/newDocument'
+import { frontStepRefusal, HISTORY_STORES } from '@/features/history/historySources'
 import { useProjectStore } from '@/stores/project'
 import { COMMANDS } from './commands'
 import { frontSave } from './Document/closeTab'
-import { frontRefusal, frontVerb } from './frontVerbs'
+import { FRONT_SURFACES, frontRefusal, frontVerb, type Followed } from './frontVerbs'
 import { refusalInWords } from './menuRefusals'
-import type { MenuEntry, MenuRowEntry, ToggleSetting } from './menus'
-import { isMaximized } from './maximize'
+import type { MenuEntry, MenuRowEntry, MenuToggle } from './menus'
 import { meets, panelStateOf, togglePanel } from './panels'
 
-type Editor = ReturnType<typeof useEditorStore.getState>
-
-/**
- * A switch of the menus: what ticks it, and the action that flips it — `{ [field]: !on }`, or the
- * matching one of `values` where the field names a state rather than a switch — so a menu row and
- * its key reach the action log and the action's own refusals, as an agent's call does.
- */
-type Toggle = {
-  on: (state: Editor) => boolean
-  action: string
-  field: string
-  values?: readonly [off: string, on: string]
-}
-
-/** Each toggle of the menus once, read for its tick and run when chosen. */
-const TOGGLES: Record<ToggleSetting, Toggle> = {
-  grid: { on: state => state.gridVisible, action: 'viewport.setTool', field: 'grid' },
-  snapping: { on: state => state.snapping, action: 'viewport.setTool', field: 'snapping' },
-  local: {
-    on: state => state.gizmoSpace === 'local',
-    action: 'viewport.setTool',
-    field: 'space',
-    values: ['world', 'local'],
-  },
-  stats: { on: state => state.engineStats, action: 'engine.debug', field: 'stats' },
-  realtimeAudio: { on: state => state.realtimeAudio, action: 'sound.setRealtime', field: 'on' },
-  realtime: { on: state => state.realtime, action: 'viewport.setRealtime', field: 'on' },
-  gameView: { on: state => state.gameView, action: 'viewport.setGameView', field: 'on' },
-  immersive: { on: state => state.immersive, action: 'viewport.setImmersive', field: 'on' },
-  following: { on: state => state.following, action: 'viewport.follow', field: 'on' },
-  projection: {
-    on: state => state.projection === 'orthographic',
-    action: 'viewport.setProjection',
-    field: 'projection',
-    values: ['perspective', 'orthographic'],
-  },
-  // The dock's own state, not the editor's.
-  maximized: { on: () => isMaximized(), action: 'viewport.setMaximized', field: 'on' },
-  ...showFlagToggles(),
-}
-
-/** One toggle per show flag, each a field of `viewport.setShowFlags`. */
-function showFlagToggles(): Record<`show:${ShowFlag}`, Toggle> {
-  const entries = SHOW_FLAGS.map((flag): [`show:${ShowFlag}`, Toggle] => [
-    `show:${flag}`,
-    { on: state => state.showFlags[flag], action: 'viewport.setShowFlags', field: flag },
-  ])
-  // `as`: `fromEntries` widens its keys to string; the entries above are one per flag.
-  return Object.fromEntries(entries) as Record<`show:${ShowFlag}`, Toggle>
-}
-
-/** Every tick a menu can draw, as they stand: what an open menu re-renders on. */
-export const menuTicks = (state: Editor): boolean[] =>
-  Object.values(TOGGLES).map(toggle => toggle.on(state))
-
 /** What flipping a toggle asks of its action. */
-function flipped(toggle: Toggle): Record<string, unknown> {
-  const on = !toggle.on(useEditorStore.getState())
+function flipped(toggle: MenuToggle): Record<string, unknown> {
+  const on = !toggle.checked()
   return { [toggle.field]: toggle.values ? toggle.values[on ? 1 : 0] : on }
 }
 
@@ -110,11 +53,9 @@ export function runEntry(entry: MenuEntry, target: RowTarget = 'front'): void {
     case 'panel':
       togglePanel(entry.panel)
       return
-    case 'toggle': {
-      const toggle = TOGGLES[entry.setting]
-      act(toggle.action, flipped(toggle), 'menu')
+    case 'toggle':
+      act(entry.action, flipped(entry), 'menu')
       return
-    }
     default:
       return
   }
@@ -127,19 +68,33 @@ export function entryUnavailable(entry: MenuEntry, target: RowTarget = 'front'):
     return useProjectStore.getState().project ? null : i18n.t('project.none')
   if (entry.type === 'command') return entry.refuses?.() ?? null
   if (entry.type !== 'action' && entry.type !== 'toggle') return null
+  // Annuler and Rétablir with no step to take back in the history in front, the scene's included.
+  const verb = entry.type === 'action' && target === 'front' ? entry.front : undefined
+  const stepless = verb ? frontStepRefusal(verb) : null
   if (entry.type === 'action') {
     const run = frontRun(entry, target)
-    if (run === null)
-      return (entry.front ? frontRefusal(entry.front) : null) ?? i18n.t('menus.notInFront')
-    // The tab's own command answers for itself, as its key does.
-    if (run !== 'level') return null
+    // The tab's own command answers for itself, as its key does: greyed where the tab says why.
+    const refused = verb && run !== 'level' ? (frontRefusal(verb) ?? stepless) : null
+    if (run === null) return refused ?? i18n.t('menus.notInFront')
+    if (run !== 'level') return refused
   }
-  const action = actionNamed(entry.type === 'action' ? entry.action : TOGGLES[entry.setting].action)
+  const action = actionNamed(entry.action)
   if (!action) return i18n.t('menus.notBuilt')
-  return refusalInWords(action.unavailable?.()) ?? entry.refuses?.() ?? null
+  return refusalInWords(action.unavailable?.()) ?? stepless ?? entry.refuses?.() ?? null
 }
 
-export function entryChecked(entry: MenuEntry): boolean | undefined {
-  if (entry.type !== 'toggle') return undefined
-  return TOGGLES[entry.setting].on(useEditorStore.getState())
+export const entryChecked = (entry: MenuEntry): boolean | undefined =>
+  entry.type === 'toggle' ? entry.checked() : undefined
+
+/**
+ * The stores what a row shows reads, beyond the editor's, the project's and the level's: its
+ * tick's, those its refusal declares, and for a row of the tab in front, that tab's surfaces' and
+ * the histories Annuler steps.
+ */
+export function entryFollows(entry: MenuRowEntry): readonly Followed[] {
+  return [
+    ...(entry.type === 'toggle' ? [entry.store] : []),
+    ...(entry.follows ?? []),
+    ...(entry.type === 'action' && entry.front ? [FRONT_SURFACES, ...HISTORY_STORES] : []),
+  ]
 }

@@ -3,7 +3,7 @@ import { messageOf } from '@shared/guards'
 import { runAction, type ActionSource } from '@/core/actions/registry'
 import { animationGraphDocuments } from '@/features/animation/animationGraphDocuments'
 import { audioEdits, useAudioEdits } from '@/features/audio/audioEdits'
-import { saveAudio } from '@/features/audio/saveAudio'
+import { saveAudio, savesBeside as soundSavesBeside } from '@/features/audio/saveAudio'
 import { jumpCharacter } from '@/features/character/characterMapping'
 import { profileEdits, useProfileEdits } from '@/features/character/profileEdits'
 import {
@@ -17,7 +17,12 @@ import {
 } from '@/features/code/codeModels'
 import { dataTableDocuments } from '@/features/dataTable/dataTableDocuments'
 import { rereadGui } from '@/features/gui/guiFiles'
-import type { HistoryLike } from '@/features/history/historyLabels'
+import {
+  movePicture,
+  rereadPicture,
+  savesBeside as pictureSavesBeside,
+} from '@/features/image/imageFiles'
+import type { HistoryLike, StepTitles } from '@/features/history/historyLabels'
 import { inputMapDocuments } from '@/features/input/inputMapDocuments'
 import { materialDocuments } from '@/features/material/materialDocuments'
 import { particleDocuments } from '@/features/particles/particleDocuments'
@@ -25,7 +30,7 @@ import { stopPlay } from '@/features/play/play'
 import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
 import { skyboxDocuments } from '@/features/skybox/skyboxDocuments'
 import { DOCUMENT_KINDS, openDocument, type DocumentKind } from '@/features/shell/documents'
-import { assetKindOf, type AssetKind } from '@/model/project'
+import { assetKindOf, isDecodedPicture, type AssetKind } from '@/model/project'
 import { documentOfText } from '@/runtime/assetRead'
 import type { FileDocuments } from '@/stores/fileDocuments'
 import {
@@ -49,6 +54,7 @@ import {
   revertLevel,
   useLevelStore,
 } from '@/stores/level'
+import { canvasSteps, forgetCanvas, isCanvasDirty, useCanvases } from '@/stores/canvases'
 import { writeLog } from '@/stores/editor'
 import { onFileChange, useProjectStore } from '@/stores/project'
 import type { CreatableKind } from './creatable'
@@ -70,11 +76,15 @@ type HistoryStore = {
   subscribe(listener: (state: Histories, previous: Histories) => void): () => void
 }
 
-/** The undo history a kind keeps per file: the store, and the Undo History panel's two moves. */
+/**
+ * The undo history a kind keeps per file: the store, the Undo History panel's two moves, and the
+ * titles of the steps of its own that no action names, beside those every history shares.
+ */
 export type DocumentHistory = {
   store: HistoryStore
   jump(path: string, applied: number): boolean
   clear(path: string): void
+  titles?: StepTitles
 }
 
 export type DocumentKindSpec = {
@@ -82,13 +92,26 @@ export type DocumentKindSpec = {
   opens?: readonly AssetKind[]
   /** What the New window offers first while this kind's tab is in front. */
   creates?: CreatableKind
-  /** The action that saves it, handed `{ path }`: what ⌘S and a close's Save run. */
+  /**
+   * The action that saves it, handed `{ path }`: what ⌘S and a close's Save run. One that writes
+   * the document elsewhere and moves it there answers the new `path` (`image.save`).
+   */
   action?: string
   /**
-   * A save of its own, where no action exists, run for `source` as the action would be. Neither:
-   * there is nothing to save.
+   * A save of its own, where no action exists, run for `source` as the action would be; whether it
+   * was written. Neither: there is nothing to save.
    */
   save?(path: string, source: ActionSource): Promise<boolean>
+  /**
+   * Whether `path` is a file it writes, for a kind that opens some files only to show them — a
+   * picture is painted and saved, a film beside it is not. Absent: every file it opens.
+   */
+  saves?(path: string): boolean
+  /**
+   * Whether a save of `path` writes a new file beside it rather than over it — a compressed sound,
+   * a picture that is not a PNG — so what names the file (a game exported) keeps the original.
+   */
+  savesBeside?(path: string): boolean
   /** Its edits thrown away: the file is read again the next time it is opened. */
   discard?(path: string): void
   /** What closing its tab takes down besides the tab. */
@@ -240,9 +263,42 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     move: moveCodeModel,
     rewrite: (path, follow, written) => rewriteCodeModel(path, follow, written),
   },
-  // A viewer holds nothing of its own: its tab alone follows its file.
-  // A film has no document of its own: the picture's tab shows it in a player (`ImageDocument`).
-  image: { opens: ['texture', 'video'] },
+  // A picture is painted in its tab (`ImageEditor`) and written back by `image.save` — a JPEG as
+  // a PNG beside it, where its tab goes; a film is shown in a player, a KTX2 or an HDR in the
+  // viewer (`ImageDocument`), and they hold nothing. A picture is held while its tab is open; when
+  // its file moves, the stack, history, view and engine follow it there.
+  image: {
+    opens: ['texture', 'video'],
+    action: 'image.save',
+    saves: isDecodedPicture,
+    savesBeside: pictureSavesBeside,
+    discard: forgetCanvas,
+    held: () => Object.keys(useCanvases.getState().entries),
+    isDirty: path => isCanvasDirty(useCanvases.getState(), path),
+    move: movePicture,
+    // Only a picture held for painting is read again (`rereadPicture`): a film holds nothing.
+    reread: rereadPicture,
+    history: {
+      store: useCanvases,
+      jump: (path, applied) => canvasSteps.jump(path, applied),
+      // What the steps held on the GPU goes with them (`canvasHosts.ts`).
+      clear: path => canvasSteps.clear(path),
+      // Its steps no action runs (`engines/canvas/commands.ts`): a stroke, a layer drawn on the
+      // canvas, dragged or typed in, a guide pulled. Their ids name the operation after the kind,
+      // `layer:add:<id>`; any other `layer:…` is a layer's edit.
+      titles: {
+        pixels: 'undoHistory.kinds.pixels',
+        layer: 'undoHistory.kinds.layer',
+        'layer:add': 'undoHistory.kinds.layerAdd',
+        'layer:drag': 'undoHistory.kinds.layerMove',
+        'layer:translate': 'undoHistory.kinds.layerMove',
+        'layer:move': 'undoHistory.kinds.layerMove',
+        'layer:text': 'undoHistory.kinds.layerText',
+        'layer:caption-box': 'undoHistory.kinds.layerBox',
+        guide: 'undoHistory.kinds.guide',
+      },
+    },
+  },
   // Nothing to save: a model is seen on its tab, and its file is not edited there.
   model: { opens: ['model'] },
   gui: {
@@ -278,6 +334,7 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
   audio: {
     opens: ['audio'],
     save: saveAudio,
+    savesBeside: soundSavesBeside,
     discard: path => audioEdits.forget(path),
     held: () => audioEdits.paths(),
     isDirty: path => audioEdits.isDirty(path),

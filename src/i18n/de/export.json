@@ -7,7 +7,7 @@
       "body": "Der Export übernimmt die Dateien so, wie sie gespeichert sind. Diese Dokumente haben ungespeicherte Änderungen: {{files}}",
       "saveAll": "Alles speichern",
       "exportAnyway": "Ohne Speichern exportieren",
-      "compressed": "Ein komprimierter Ton ({{files}}) kann nicht zurückgeschrieben werden: Seine Änderungen gehen in eine neue WAV-Datei, und das exportierte Spiel spielt weiterhin das Original ab."
+      "beside": "Diese Dateien werden nicht in ihrem Format zurückgeschrieben ({{files}}) — ein komprimierter Ton, ein Bild, das kein PNG ist: Ihre Bearbeitungen gehen in eine neue Datei daneben (eine WAV, ein PNG), und das exportierte Spiel verwendet weiterhin das Original."
     },
     "player": {
       "loading": "Wird geladen…",

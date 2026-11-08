@@ -3,6 +3,18 @@ import '@/testing/setup-fixtures'
 import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
+import { DEFAULT_CANVAS, pixelLayer } from '@/engines/canvas/canvasState'
+import {
+  addGuide,
+  addLayer,
+  paintPixelsId,
+  resizeCaption,
+  setLayerOpacity,
+  setLayerText,
+  translateLayer,
+} from '@/engines/canvas/commands'
+import { moveBlock } from '@/engines/canvas/commandsStructure'
+import { DOCUMENT_KIND_SPECS } from '@/features/document/documentKinds'
 import { audioEdits, useAudioEdits } from '@/features/audio/audioEdits'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
 import { particleDocuments } from '@/features/particles/particleDocuments'
@@ -10,6 +22,7 @@ import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { emptyParticleSystem } from '@/model/particleSystem'
 import { emptyLevel, meshActor } from '@/model/factory'
 import { setTransforms } from '@/model/edits'
+import { commandId } from '@/core/history'
 import type { Actor } from '@/model/level'
 import {
   editLevel,
@@ -19,10 +32,11 @@ import {
   openLevel,
   useLevelStore,
 } from '@/stores/level'
+import { forgetCanvas, holdCanvas, runCanvasCommand } from '@/stores/canvases'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { HISTORY_ACTIONS } from './actions'
-import { historySteps } from './historyLabels'
+import { historySteps, OPERATION_TITLES } from './historyLabels'
 import { UndoHistory } from './UndoHistory'
 
 /** The Undo History over the open scene. The expected texts are French, from the bundle. */
@@ -58,7 +72,7 @@ describe('the steps of the history', () => {
   it('are named after the action that pushed them, with the actors it named', async () => {
     await runAction('level.updateActor', { id: 'crate', patch: { size: { width: 2 } } })
 
-    const [step] = historySteps(useLevelStore.getState().history)
+    const [step] = historySteps(useLevelStore.getState().history, OPERATION_TITLES)
     expect(step).toMatchObject({ action: 'level.updateActor', actors: ['crate'], done: true })
     expect(step?.title).toBe('actions.level.updateActor')
   })
@@ -72,8 +86,8 @@ describe('the steps of the history', () => {
       ),
     )
 
-    const [step] = historySteps(useLevelStore.getState().history)
-    expect(step).toMatchObject({ action: null, kind: 'move', actors: ['crate'] })
+    const [step] = historySteps(useLevelStore.getState().history, OPERATION_TITLES)
+    expect(step).toMatchObject({ action: null, operation: 'move', actors: ['crate'] })
   })
 })
 
@@ -186,6 +200,53 @@ describe('the history of the document in front', () => {
 
     expect(result.ok && result.data).toMatchObject({ kind: 'particleSystem', applied: 0 })
     expect(useLevelStore.getState().history.past).toHaveLength(3)
+  })
+})
+
+describe('the history of a picture', () => {
+  const path = 'Textures/Wall.png'
+
+  afterEach(() => {
+    useFrontDocument.setState({ id: null })
+    forgetCanvas(path)
+  })
+
+  // A layer drawn on the canvas runs no action: its command id names the operation.
+  it('names a step no action ran by its operation, the same in the panel and to an agent', async () => {
+    holdCanvas(path, { ...DEFAULT_CANVAS, layers: [pixelLayer('wall', 'Wall')] }, [])
+    runCanvasCommand(path, addLayer(pixelLayer('ink', 'Ink')))
+    useFrontDocument.setState({ id: documentId('image', path) })
+    render(<UndoHistory />)
+
+    const result = await runAction('history.list', { path })
+    expect(result.ok && result.data).toMatchObject({ steps: [{ action: 'layer:add' }] })
+    expect(screen.getAllByRole('listitem')[1]?.textContent).toContain('Ajouter un calque')
+  })
+
+  // The titles travel with the kind: each names the steps the canvas commands push, no other.
+  it('titles every step a picture pushes outside any action by the command that pushed it', () => {
+    const titles = DOCUMENT_KIND_SPECS.image.history?.titles ?? {}
+    const pushed: Record<string, string> = {
+      [paintPixelsId('stroke')]: 'pixels',
+      [setLayerOpacity('ink', 0.5).id]: 'layer',
+      [addLayer(pixelLayer('ink', 'Ink')).id]: 'layer:add',
+      // As `layerPort.ts` names a drag of several layers at once.
+      [commandId('layer:drag', ['ink', 'wall'])]: 'layer:drag',
+      [translateLayer('ink', 4, 2).id]: 'layer:translate',
+      [moveBlock(['ink'], null, 0).id]: 'layer:move',
+      [setLayerText('words', { text: 'Hi' }).id]: 'layer:text',
+      [resizeCaption('words', { width: 9, height: 3 }, { x: 0, y: 0 }).id]: 'layer:caption-box',
+      [addGuide({ id: 'g', axis: 'x', position: 4 }).id]: 'guide',
+    }
+    const steps = Object.keys(pushed).map(id => ({ id }))
+    const read = historySteps(
+      { past: steps, future: [], dropped: null },
+      { ...OPERATION_TITLES, ...titles },
+    )
+
+    expect(read.map(step => step.operation)).toEqual(Object.values(pushed))
+    expect(read.every(step => step.title === titles[step.operation])).toBe(true)
+    expect(new Set(Object.values(pushed))).toEqual(new Set(Object.keys(titles)))
   })
 })
 

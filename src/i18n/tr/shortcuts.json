@@ -216,6 +216,34 @@
       "title": "Gerçek boyut",
       "help": "Görüntünün bir pikseline ekranın bir pikseli: keskinliğin yargılanabileceği tek ölçek."
     },
+    "canvasToolMove": {
+      "title": "Taşıma aracı",
+      "help": "İşaretçiyi hazırlar: bir sürükleme etkin katmanı taşır, tutamakları da onu yeniden boyutlandırır ya da döndürür."
+    },
+    "canvasToolHand": {
+      "title": "El aracı",
+      "help": "Eli hazırlar: bir sürükleme, belgeye dokunmadan görüntülemeyi kaydırır. Boşluk çubuğunu basılı tutmak, araç değiştirmeden aynısını yapar."
+    },
+    "canvasToolBrush": {
+      "title": "Fırça aracı",
+      "help": "Yumuşak kenarlı fırçayı etkinleştirir: etkin katmana, seçenekler çubuğundaki renk ve boyutta boyar."
+    },
+    "canvasToolPencil": {
+      "title": "Kalem aracı",
+      "help": "Sert kenarlı kalemi hazırlar: fırçayla aynı hareket, kenar yumuşatması olmadan."
+    },
+    "canvasToolEraser": {
+      "title": "Silgi aracı",
+      "help": "Silgiyi etkinleştirir: el geçen yerleri saydamlığa kadar siler."
+    },
+    "canvasBrushSmaller": {
+      "title": "Fırçayı küçült",
+      "help": "Fırçanın, kalemin ve silginin çapını ölçekte bir kademe daraltır."
+    },
+    "canvasBrushLarger": {
+      "title": "Fırçayı büyüt",
+      "help": "Fırçanın, kalemin ve silginin çapını ölçekte bir kademe genişletir."
+    },
     "appNew": {
       "title": "Yeni…",
       "help": "Hangi ekranda olunursa olunsun, bir proje ya da belge oluşturan pencereyi açar"
@@ -501,6 +529,150 @@
     "skyboxProbes": {
       "title": "Işık sondaları",
       "help": "Tanık kürelerini gösterir ya da gizler. Bir gökyüzü, kendi görüntüsüyle değil, aydınlattığı şeyle yargılanır."
+    },
+    "canvasToolCrop": {
+      "title": "Kırpma aracı",
+      "help": "Kırpma çerçevesini hazırlar. Bir çerçeve çizin, sonra kırpmak için ⏎, vazgeçmek için ⎋."
+    },
+    "canvasToolSelectRectangle": {
+      "title": "Dikdörtgen seçim",
+      "help": "Dikdörtgen seçimi hazırlar. Seçili olan; fırçayı, silgiyi ve kovayı sınırlar."
+    },
+    "canvasToolSelectEllipse": {
+      "title": "Eliptik seçim",
+      "help": "Elips seçimi hazırlar: bir sürükleme, elipsi taranan dikdörtgenin içine yerleştirir, Shift ise onu daireye çevirir."
+    },
+    "canvasToolSelectLasso": {
+      "title": "Kement",
+      "help": "Kementi hazırlar: seçim, serbest elle eli izler."
+    },
+    "canvasToolShapeRectangle": {
+      "title": "Dikdörtgen şekli",
+      "help": "Etkin katmana dikdörtgen çizmeyi hazırlar; Shift onu kareye çevirir."
+    },
+    "canvasToolShapeLine": {
+      "title": "Çizgi şekli",
+      "help": "Çizgi çizmeyi hazırlar. Dikdörtgenle aynı grupta olduğundan tuşuna Shift eklenmiştir."
+    },
+    "canvasToolShapeArrow": {
+      "title": "Ok şekli",
+      "help": "Sürüklemenin başladığı yerden elin bıraktığı yere ok çizmeyi hazırlar."
+    },
+    "canvasToolShapeEllipse": {
+      "title": "Elips şekli",
+      "help": "Etkin katmana elips çizmeyi hazırlar; Shift onu daireye çevirir."
+    },
+    "canvasToolShapePolygon": {
+      "title": "Çokgen şekli",
+      "help": "Çizimden önce seçenek çubuğunda kenar sayısı ayarlanan düzgün bir çokgenin çizimini hazırlar."
+    },
+    "canvasToolShapeStar": {
+      "title": "Yıldız şekli",
+      "help": "Çizimden önce seçenek çubuğunda nokta sayısı ayarlanan bir yıldızın çizimini hazırlar."
+    },
+    "canvasToolText": {
+      "title": "Metin aracı",
+      "help": "Metni hazırlar: bir tıklama, sözcükleri ile birlikte uzayan bir satır koyar; bir sürükleme, sözcüklerin alt satıra geçtiği bir alan. Doğrudan görüntünün üzerine yazın."
+    },
+    "canvasToolFill": {
+      "title": "Boya kovası aracı",
+      "help": "Kovayı hazırlar: bir tıklama katmanı, seçim varsa seçimi doldurur."
+    },
+    "canvasToolPicker": {
+      "title": "Damlalık aracı",
+      "help": "Damlalığı hazırlar: bir tıklama, işaretçinin altındaki rengi alıp fırçaya verir."
+    },
+    "canvasCropApply": {
+      "title": "Kırpmayı uygula",
+      "help": "Belgeyi konulan çerçeveye göre kırpar. ⌘Z çerçeveyi ve kesilen pikselleri geri getirir."
+    },
+    "canvasCropCancel": {
+      "title": "Kırpmadan vazgeç",
+      "help": "Kırpma çerçevesini, hiçbir şeyi budamadan kaldırır."
+    },
+    "canvasRulers": {
+      "title": "Cetveller",
+      "help": "Üstteki ve soldaki iki dereceli cetveli gösterir ya da gizler. Kılavuzlar onlardan çekilir."
+    },
+    "canvasGuides": {
+      "title": "Kılavuzlar",
+      "help": "Görüntünün üzerine konmuş kılavuzları gösterir ya da gizler. Onları gizlemek silmez."
+    },
+    "canvasGrid": {
+      "title": "Piksel ızgarası",
+      "help": "Piksel ızgarasını gösterir ya da gizler; ızgara yalnızca görüntü, bir pikseli bir sonrakinden ayırt edecek kadar yakınlaştırıldığında görünür."
+    },
+    "canvasSnap": {
+      "title": "Yapışma",
+      "help": "Sürüklenen şeyin, birkaç piksellik yakınlıkta kılavuzlara, görüntünün kenarlarına ve merkezine yapışmasını sağlar."
+    },
+    "canvasClearGuides": {
+      "title": "Kılavuzları temizle",
+      "help": "Görüntüdeki her kılavuzu kaldırır. Diğer düzenlemeler gibi geri alınabilir."
+    },
+    "canvasMergeDown": {
+      "title": "Katmanları birleştir",
+      "help": "Tek bir katman seçiliyse onu hemen altındakiyle birleştirir; alttakinin adı korunur. Birden çok seçiliyse hepsini, en üstteki katmanın yerine ve adıyla tek bir katmanda birleştirir."
+    },
+    "canvasFlatten": {
+      "title": "Görüntüyü düzleştir",
+      "help": "Tüm yığını tek bir katmana indirger: gizli katmanlar birleştirilmez, atılır."
+    },
+    "canvasNewLayer": {
+      "title": "Yeni katman",
+      "help": "Etkin katmanın hemen üstüne saydam bir katman ekler ve onu etkinleştirir."
+    },
+    "canvasInvertSelection": {
+      "title": "Seçimi ters çevir",
+      "help": "Seçili olmayanı seçer, geri kalanın seçimini kaldırır."
+    },
+    "canvasFill": {
+      "title": "Doldur",
+      "help": "Etkin katmanı fırça rengiyle doldurur ya da bir seçim varsa yalnızca seçimi doldurur."
+    },
+    "canvasClear": {
+      "title": "Sil",
+      "help": "Etkin katmanı saydam yapar, ya da bir seçim varsa yalnızca seçimi."
+    },
+    "canvasNudgeLeft": {
+      "title": "Sola kaydır",
+      "help": "Etkin katmanı bir piksel sola taşır, ya da bir seçim aracı etkinse seçimi."
+    },
+    "canvasNudgeRight": {
+      "title": "Sağa kaydır",
+      "help": "Etkin katmanı bir piksel sağa taşır, ya da bir seçim aracı etkinse seçimi."
+    },
+    "canvasNudgeUp": {
+      "title": "Yukarı kaydır",
+      "help": "Etkin katmanı bir piksel yukarı taşır, ya da bir seçim aracı etkinse seçimi."
+    },
+    "canvasNudgeDown": {
+      "title": "Aşağı kaydır",
+      "help": "Etkin katmanı bir piksel aşağı taşır, ya da bir seçim aracı etkinse seçimi."
+    },
+    "canvasNudgeLeftFar": {
+      "title": "10 sola kaydır",
+      "help": "Etkin katmanı on piksel sola taşır, ya da bir seçim aracı etkinse seçimi."
+    },
+    "canvasNudgeRightFar": {
+      "title": "10 sağa kaydır",
+      "help": "Etkin katmanı on piksel sağa taşır, ya da bir seçim aracı etkinse seçimi."
+    },
+    "canvasNudgeUpFar": {
+      "title": "10 yukarı kaydır",
+      "help": "Etkin katmanı on piksel yukarı taşır, ya da bir seçim aracı etkinse seçimi."
+    },
+    "canvasNudgeDownFar": {
+      "title": "10 aşağı kaydır",
+      "help": "Etkin katmanı on piksel aşağı taşır, ya da bir seçim aracı etkinse seçimi."
+    },
+    "canvasSwapColors": {
+      "title": "Renkleri değiştir",
+      "help": "Arka plan rengini öne, ön plan rengini arkaya getirir."
+    },
+    "canvasResetColors": {
+      "title": "Varsayılan renkler",
+      "help": "Siyahı ön plana, beyazı arka plana geri koyar."
     }
   },
   "keys": {

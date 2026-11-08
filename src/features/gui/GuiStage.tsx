@@ -2,6 +2,7 @@ import { TRANSPARENCY_CHECKER } from '@/components/styles'
 import { cn } from '@/helpers/cn'
 import { useEffect, useMemo, useReducer, useRef, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { EDITOR_FONTS } from '@shared/domain/font'
 import type { UiBoxes, UiElement } from '@shared/domain/ui'
 import {
   clampCanvasScale,
@@ -25,7 +26,6 @@ import { useProjectStore } from '@/stores/project'
 import { projectUrl, startProjectUrls } from '@/vfs/projectUrls'
 import { holdGuiBoxes } from './guiBoxes'
 import { GuiSelectionFrame } from './GuiSelectionFrame'
-import { EDITOR_FONTS } from './projectGuis'
 import { fitGuiToPanel } from './guiView'
 
 /** Screen pixels a press travels before it is a drag rather than a click. */

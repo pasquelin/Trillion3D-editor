@@ -1,0 +1,357 @@
+import {
+  mdiArrowCollapseDown,
+  mdiArrowDown,
+  mdiArrowLeft,
+  mdiArrowRight,
+  mdiArrowUp,
+  mdiBrush,
+  mdiCircleHalfFull,
+  mdiCheck,
+  mdiClose,
+  mdiEraserVariant,
+  mdiFlipHorizontal,
+  mdiFlipVertical,
+  mdiFormatColorFill,
+  mdiImageSizeSelectLarge,
+  mdiImageSizeSelectSmall,
+  mdiGrid,
+  mdiLayersPlus,
+  mdiLayersTripleOutline,
+  mdiMagnet,
+  mdiPanHorizontal,
+  mdiRotate3dVariant,
+  mdiRotateLeft,
+  mdiRotateRight,
+  mdiRuler,
+  mdiSelectAll,
+  mdiSelectInverse,
+  mdiSwapHorizontal,
+  mdiToolboxOutline,
+  mdiTune,
+  mdiVectorLine,
+  mdiBorderNoneVariant,
+  mdiExport,
+} from '@mdi/js'
+import type { CommandId } from '@shared/domain/command'
+import { ADJUSTMENT_KINDS, layerById } from '@/engines/canvas/canvasState'
+import { frontPathOf } from '@/features/shell/documents'
+import { followAll, type Followed } from '@/features/shell/frontVerbs'
+import type { MenuDef, MenuEntry, MenuRowEntry, MenuSubmenuEntry } from '@/features/shell/menus'
+import { needs } from '@/features/shell/menuRefusals'
+import { canvasEntryOf, useCanvases } from '@/stores/canvases'
+import { canvasViewOf, useCanvasViews } from '@/stores/canvasViews'
+import { ADJUSTMENT_WORDS } from './components/layerWords'
+import { ZOOM_COMMANDS, ZOOM_ICONS, ZOOM_STEPS } from './canvasView'
+import { toolArming } from './imageTools'
+import {
+  heldFor,
+  pictureOperation,
+  refusalTip,
+  refusedBy,
+  type PictureOperationId,
+} from './layerRules'
+
+/**
+ * The image editor's rows of the menu bar — ADS's « Image tools » and « Image » menus: every tool
+ * and every operation of a picture, each the action an agent calls and the key it answers to. The
+ * view's switches go to the Window menu, where the level keeps its own. Offered only while a
+ * picture is in front (`pictureDocument`), and greyed saying what to do first.
+ */
+
+const PICTURE = 'pictureDocument'
+
+const front = () => frontPathOf('image')
+
+const views = () => useCanvasViews.getState()
+
+/**
+ * Why the picture at `path` cannot run `operation` now, in the words of a tooltip. First the wait
+ * every operation on its stack shares — its pixels still being read: an edit asked now would wait,
+ * and land after whatever is done meanwhile. Then the rule its action refuses by (`layerRules.ts`),
+ * read off its stack, its active layer and the layers named — `layerIds`, a menu's, else the
+ * selected ones — as its action reads them. The Image menu, Édition's verbs, the Layers panel and
+ * Details' mask buttons all ask here, as a store snapshot on every frame: nothing is worked out
+ * that the rule does not read.
+ */
+export function refusalAt(
+  path: string,
+  operation: PictureOperationId,
+  layerIds?: readonly string[],
+): string | null {
+  const entry = canvasEntryOf(path)
+  const busy = needs(entry?.ready === true, 'imageMenu.needs.loading')
+  if (busy || !entry || !pictureOperation(operation).rule) return busy
+  const { state } = entry
+  const layers = layerIds?.flatMap(id => layerById(state, id) ?? [])
+  const refused = refusedBy(operation, heldFor(operation, path, state, { layers }))
+  return refused && refusalTip(refused)
+}
+
+/** What `refusalAt` reads: the stacks in one store, the sessions in the other. */
+export const PICTURE_STORES: readonly Followed[] = [useCanvases, useCanvasViews]
+
+/** Follows what `refusalAt` reads. */
+export const onPictureChange = (listener: () => void): (() => void) =>
+  followAll(PICTURE_STORES, listener)
+
+/** `refusalAt` for the picture in front. */
+const refusedInFront = (operation: PictureOperationId) => (): string | null => {
+  const path = front()
+  return path && refusalAt(path, operation)
+}
+
+type ActionRow = Extract<MenuRowEntry, { type: 'action' }>
+
+/** The row of a command no rule of the stack greys: named, explained and keyed by the command. */
+const commandRow = (
+  binding: CommandId,
+  action: string,
+  icon: string | undefined,
+  extra: Partial<Omit<ActionRow, 'type' | 'label'>> = {},
+): ActionRow => ({ type: 'action', action, icon, binding, ...extra })
+
+/** What a row of the stack says: its command, or its own words, and what it adds to the input. */
+type OperationFace = ({ binding: CommandId } | { label: string; help: string }) & {
+  icon: string
+  input?: object
+}
+
+/** A row of an operation: its face as handed, and what runs it and greys it. */
+type OperationRow<Face> = Face & {
+  type: 'action'
+  action: string
+  input: object
+  refuses: () => string | null
+  follows: readonly Followed[]
+}
+
+/**
+ * A row of an operation on the stack: its action and input, greyed as `refusalAt` says, and woken
+ * in an open menu as the picture changes. Its face comes back as handed: the Layers panel draws
+ * the adjustments' rows from their words and input.
+ */
+function operationRow<Face extends OperationFace>(
+  operation: PictureOperationId,
+  face: Face,
+): OperationRow<Face> {
+  const { action, input: always } = pictureOperation(operation)
+  return {
+    ...face,
+    type: 'action',
+    action,
+    input: { ...always, ...face.input },
+    refuses: refusedInFront(operation),
+    follows: PICTURE_STORES,
+  }
+}
+
+/** Each tool's row, its glyph the one its button wears in the column. */
+const toolRows = (): MenuRowEntry[] =>
+  toolArming().map(({ command, icon, tool }) =>
+    commandRow(command, 'image.setTool', icon, { input: { tool } }),
+  )
+
+const nudge = (binding: CommandId, icon: string, dx: number, dy: number): MenuRowEntry =>
+  operationRow('nudge', { binding, icon, input: { dx, dy } })
+
+const turnRow = (
+  label: string,
+  help: string,
+  icon: string,
+  turn: 'left' | 'right' | 'half',
+): MenuRowEntry => operationRow('rotate', { label, help, icon, input: { turn } })
+
+const flipRow = (
+  operation: 'flipPicture' | 'flipLayers',
+  label: string,
+  icon: string,
+  axis: 'horizontal' | 'vertical',
+): MenuRowEntry =>
+  operationRow(operation, {
+    label,
+    help: operation === 'flipLayers' ? 'imageMenu.flipLayersHint' : 'imageMenu.flipPictureHint',
+    icon,
+    input: { axis },
+  })
+
+/** How far ⇧ and an arrow move, as in every image editor. */
+const FAR = 10
+
+const sep = { type: 'separator' } satisfies MenuEntry
+
+/**
+ * One row per kind of adjustment, each laying that layer over the active one: Image › Adjustments,
+ * and the Layers panel's « Add an adjustment », which draws these same rows.
+ */
+export const ADJUSTMENT_ENTRIES = ADJUSTMENT_KINDS.map(kind =>
+  operationRow('addLayer', {
+    label: ADJUSTMENT_WORDS[kind].label,
+    help: ADJUSTMENT_WORDS[kind].hint,
+    icon: mdiTune,
+    input: { adjustment: kind },
+  }),
+)
+
+export const IMAGE_MENU: MenuDef = {
+  id: 'image',
+  label: 'imageMenu.title',
+  requires: PICTURE,
+  entries: [
+    {
+      type: 'submenu',
+      label: 'imageMenu.tools',
+      icon: mdiToolboxOutline,
+      entries: [
+        ...toolRows(),
+        commandRow('canvas.brushSmaller', 'image.setTool', mdiBrush, {
+          input: { resize: 'smaller' },
+        }),
+        commandRow('canvas.brushLarger', 'image.setTool', mdiBrush, {
+          input: { resize: 'larger' },
+        }),
+        commandRow('canvas.swapColors', 'image.swapColors', mdiSwapHorizontal),
+        commandRow('canvas.resetColors', 'image.resetColors', mdiCircleHalfFull),
+      ],
+    },
+    sep,
+    // Every row from here changes the stack: each waits for the picture, then its own rule.
+    operationRow('addLayer', { binding: 'canvas.newLayer', icon: mdiLayersPlus }),
+    // Each a layer above the active one, grading what is under it — as Layers › New adjustment.
+    {
+      type: 'submenu',
+      label: 'imageMenu.adjustments',
+      icon: mdiTune,
+      entries: [...ADJUSTMENT_ENTRIES],
+    },
+    // The whole picture turned or mirrored; the selected layers mirrored, each in place.
+    {
+      type: 'submenu',
+      label: 'imageMenu.transform',
+      icon: mdiRotateRight,
+      entries: [
+        turnRow('imageMenu.rotateLeft', 'imageMenu.rotateLeftHint', mdiRotateLeft, 'left'),
+        turnRow('imageMenu.rotateRight', 'imageMenu.rotateRightHint', mdiRotateRight, 'right'),
+        turnRow('imageMenu.rotateHalf', 'imageMenu.rotateHalfHint', mdiRotate3dVariant, 'half'),
+        flipRow('flipPicture', 'imageMenu.flipPictureH', mdiFlipHorizontal, 'horizontal'),
+        flipRow('flipPicture', 'imageMenu.flipPictureV', mdiFlipVertical, 'vertical'),
+        flipRow('flipLayers', 'imageMenu.flipLayersH', mdiFlipHorizontal, 'horizontal'),
+        flipRow('flipLayers', 'imageMenu.flipLayersV', mdiFlipVertical, 'vertical'),
+      ],
+    },
+    // A size typed exactly is Details › Image with « Rééchantillonner » on.
+    {
+      type: 'submenu',
+      label: 'imageMenu.imageSize',
+      icon: mdiImageSizeSelectLarge,
+      entries: [
+        operationRow('scaleHalf', {
+          label: 'imageMenu.scaleHalf',
+          help: 'imageMenu.scaleHint',
+          icon: mdiImageSizeSelectSmall,
+        }),
+        operationRow('scaleDouble', {
+          label: 'imageMenu.scaleDouble',
+          help: 'imageMenu.scaleHint',
+          icon: mdiImageSizeSelectLarge,
+        }),
+      ],
+    },
+    // ⌘A in the Layers panel; on the canvas ⌘A selects its pixels.
+    operationRow('selectLayers', {
+      label: 'imageMenu.selectAllLayers',
+      help: 'imageMenu.selectAllLayersHint',
+      icon: mdiSelectAll,
+      input: { mode: 'all' },
+    }),
+    operationRow('mergeDown', { binding: 'canvas.mergeDown', icon: mdiArrowCollapseDown }),
+    operationRow('flatten', { binding: 'canvas.flatten', icon: mdiLayersTripleOutline }),
+    sep,
+    operationRow('invertSelection', { binding: 'canvas.invertSelection', icon: mdiSelectInverse }),
+    operationRow('fill', { binding: 'canvas.fill', icon: mdiFormatColorFill }),
+    operationRow('fill', {
+      binding: 'canvas.clear',
+      icon: mdiEraserVariant,
+      input: { color: 'transparent' },
+    }),
+    {
+      type: 'submenu',
+      label: 'imageMenu.nudge',
+      icon: mdiPanHorizontal,
+      entries: [
+        nudge('canvas.nudgeLeft', mdiArrowLeft, -1, 0),
+        nudge('canvas.nudgeRight', mdiArrowRight, 1, 0),
+        nudge('canvas.nudgeUp', mdiArrowUp, 0, -1),
+        nudge('canvas.nudgeDown', mdiArrowDown, 0, 1),
+        nudge('canvas.nudgeLeftFar', mdiArrowLeft, -FAR, 0),
+        nudge('canvas.nudgeRightFar', mdiArrowRight, FAR, 0),
+        nudge('canvas.nudgeUpFar', mdiArrowUp, 0, -FAR),
+        nudge('canvas.nudgeDownFar', mdiArrowDown, 0, FAR),
+      ],
+    },
+    sep,
+    operationRow('crop', { binding: 'canvas.cropApply', icon: mdiCheck }),
+    operationRow('cancelCrop', { binding: 'canvas.cropCancel', icon: mdiClose }),
+    operationRow('clearGuides', { binding: 'canvas.clearGuides', icon: mdiBorderNoneVariant }),
+  ],
+}
+
+/** What the tab shows over the picture, each a field of `image.setView` with its key and glyph. */
+const VIEW_SWITCHES: readonly [
+  field: 'rulers' | 'guides' | 'snap' | 'grid',
+  command: CommandId,
+  icon: string,
+][] = [
+  ['rulers', 'canvas.rulers', mdiRuler],
+  ['guides', 'canvas.guides', mdiVectorLine],
+  ['snap', 'canvas.snap', mdiMagnet],
+  ['grid', 'canvas.grid', mdiGrid],
+]
+
+/**
+ * The picture's rows of the Window menu: its zoom, then what its tab shows over it — switches of
+ * its own view, ticked from the picture in front and followed in its store while the menu is open.
+ */
+export const IMAGE_VIEW_ROWS: readonly MenuEntry[] = [
+  ...ZOOM_STEPS.map(zoom =>
+    commandRow(ZOOM_COMMANDS[zoom], 'image.zoom', ZOOM_ICONS[zoom], {
+      requires: PICTURE,
+      input: { zoom },
+    }),
+  ),
+  ...VIEW_SWITCHES.map(([field, command, icon]): MenuRowEntry => ({
+    type: 'toggle',
+    requires: PICTURE,
+    checked: () => canvasViewOf(views(), front() ?? '')[field],
+    store: useCanvasViews,
+    action: 'image.setView',
+    field,
+    icon,
+    binding: command,
+  })),
+]
+
+/** File › Export the picture: its label, its action, what it does, and the quality it asks. */
+const PICTURE_EXPORTS: readonly [string, string, string, number?][] = [
+  ['image.exportPng', 'image.exportPng', 'image.exportPngHint'],
+  ['image.exportJpegMax', 'image.exportJpeg', 'image.exportJpegHint', 1],
+  ['image.exportJpegHigh', 'image.exportJpeg', 'image.exportJpegHint', 0.9],
+  ['image.exportJpegLight', 'image.exportJpeg', 'image.exportJpegHint', 0.7],
+  ['image.exportWebpHigh', 'image.exportWebp', 'image.exportWebpHint', 0.9],
+  ['image.exportWebpLight', 'image.exportWebp', 'image.exportWebpHint', 0.7],
+  ['image.exportPsd', 'image.exportPsd', 'image.exportPsdHint'],
+]
+
+/** File › Export, a picture's formats while one is in front: written beside it, never over anything. */
+export const IMAGE_EXPORT_MENU: MenuSubmenuEntry = {
+  type: 'submenu',
+  requires: PICTURE,
+  label: 'image.exportMenu',
+  icon: mdiExport,
+  entries: PICTURE_EXPORTS.map(([label, action, help, quality]): MenuRowEntry => ({
+    type: 'action',
+    label,
+    action,
+    help,
+    ...(quality === undefined ? {} : { input: { quality } }),
+  })),
+}

@@ -20,6 +20,7 @@ import { currentProject, fileRevision, useProjectStore, type ProjectAim } from '
 import { freePathAmong, landingFolder } from '@/features/content/fileOps'
 import type { AssetKind } from '@/model/project'
 import type { FileSystem } from '@/vfs/types'
+import { onDisk } from '@/project/fileOps'
 import { heldRemoteAssets, rememberRemoteAssets } from '@/project/remoteAssets'
 import { folderFor } from '@/project/roleFolders'
 import {
@@ -99,7 +100,8 @@ const cloudDeps = {
   note,
   revisionOf: fileRevision,
   folderOf: generatedFolder,
-  freePath: freePathAmong,
+  freePath: (fs: FileSystem, path: string, claimed: Set<string>) =>
+    freePathAmong(onDisk(fs), path, claimed),
   // Signed URLs served with CORS, read without credentials as `COEP: credentialless` asks.
   download: (url: string) => fetchBytes(url, { credentials: 'omit' }),
 }

@@ -13,7 +13,7 @@ import { closeLevel, editLevel, openLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore, watchedFileSystem } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import type { FileSystem } from '@/vfs/types'
-import { rereadSettled, startDocumentKinds } from './documentKinds'
+import { DOCUMENT_KIND_SPECS, rereadSettled, startDocumentKinds } from './documentKinds'
 
 const HUD = 'GUI/HUD.ui.json'
 const INTRO = 'Sequences/Intro.otio'
@@ -107,5 +107,19 @@ describe('the documents the editor holds', () => {
 
     expect(particleDocuments.entryOf(FIRE)).toBeNull()
     expect(useGuis.getState().entries).toEqual({})
+  })
+})
+
+describe('a kind that saves beside its file', () => {
+  // What an export warns of: the game it ships still names the file the edits did not go into.
+  it('says so for a compressed sound and a picture that is not a PNG, and only for those', () => {
+    const beside = (kind: 'audio' | 'image', path: string) =>
+      DOCUMENT_KIND_SPECS[kind].savesBeside?.(path) === true
+
+    expect(beside('audio', 'Sounds/Hit.mp3')).toBe(true)
+    expect(beside('audio', 'Sounds/Hit.wav')).toBe(false)
+    expect(beside('image', 'Textures/Photo.jpg')).toBe(true)
+    expect(beside('image', 'Textures/Wall.png')).toBe(false)
+    expect(DOCUMENT_KIND_SPECS.gui.savesBeside).toBeUndefined()
   })
 })

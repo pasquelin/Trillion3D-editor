@@ -95,7 +95,9 @@
         "palette": "Membuka atau menutup Palette: simpul yang dapat dimuat graf, per keluarga, untuk diseret ke graf",
         "stats": "Membuka atau menutup Statistik: biaya graf material, dan apa yang ditolak mesin di dalamnya",
         "generator": "Membuka atau menutup Pembuatan: model 3D, gambar, material, atau langit yang dibuat oleh AI cloud, disimpan di proyek",
-        "library": "Membuka atau menutup Pustaka: semua titik awal, per jenis dan keluarga, untuk dibuat atau diseret ke adegan"
+        "library": "Membuka atau menutup Pustaka: semua titik awal, per jenis dan keluarga, untuk dibuat atau diseret ke adegan",
+        "layers": "Membuka atau menutup Lapisan: tumpukan gambar, untuk mengurutkan ulang, menyembunyikan, mengunci, dan menggabungkan",
+        "text": "Membuka atau menutup Teks: font, ukuran, warna, dan tata letak teks aktif"
       },
       "licences": "Teks lengkap lisensi setiap perangkat lunak yang disertakan dengan editor",
       "save": "Menyimpan ke proyek dokumen di depan: adegan, material, antarmuka… Selama belum disimpan, sebuah titik pada tabnya menandakannya.",
@@ -104,6 +106,8 @@
       "copy": "Menyimpan yang dipilih di tab di depan untuk ditempel nanti, di sini atau di dokumen lain dengan jenis yang sama. Papan klip ini milik studio: papan klip sistem tidak diubah.",
       "paste": "Menempatkan yang sudah disalin ke tab di depan, dan memilihnya. Menempel dua kali menempatkan dua salinan terpisah.",
       "delete": "Menghapus semua yang dipilih di tab di depan. Tidak ada yang hilang untuk selamanya: ⌘Z mengembalikannya.",
+      "group": "Mengelompokkan yang dipilih di tab paling depan ke dalam satu grup: aktor-aktor adegan, lapisan-lapisan gambar. ⌘Z membatalkan pengelompokan.",
+      "ungroup": "Membubarkan grup yang dipilih di tab paling depan; isinya tetap di tempatnya, tidak berpindah.",
       "selectAll": "Memilih semua yang dimuat tab di depan: aktor adegan, simpul material…"
     },
     "showFlags": {

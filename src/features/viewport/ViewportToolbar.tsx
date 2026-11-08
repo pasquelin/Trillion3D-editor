@@ -4,7 +4,7 @@ import { Toolbar } from '@/components/Toolbar/Toolbar'
 import { act } from '@/core/actions/registry'
 import { litTool, useLandscapeStore } from '@/features/landscape/landscapeStore'
 import { useFoliageStore } from '@/features/foliage/foliageStore'
-import { isTyping } from '@/helpers/typing'
+import { takesKey } from '@/helpers/typing'
 import { useEditorStore } from '@/stores/editor'
 import { runViewportMode, runViewportTool } from './runViewportTool'
 import { ViewportEngineViews } from './ViewportEngineViews'
@@ -37,7 +37,7 @@ export function ViewportToolbar({ onWidth }: ViewportToolbarProps) {
   useEffect(() => {
     if (mode !== 'landscape' && mode !== 'foliage') return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || isTyping(event.target)) return
+      if (event.key !== 'Escape' || takesKey(event)) return
       if (mode === 'foliage') {
         if (useFoliageStore.getState().tool) act('foliage.setTool', { tool: null }, 'ui')
         return

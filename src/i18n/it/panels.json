@@ -19,7 +19,9 @@
     "palette": "Palette",
     "stats": "Statistiche",
     "generator": "Generazione",
-    "library": "Libreria"
+    "library": "Libreria",
+    "layers": "Livelli",
+    "text": "Testo"
   },
   "place": {
     "category": "Categoria",
@@ -210,9 +212,9 @@
   },
   "undoHistory": {
     "noLevel": "Nessuna scena né documento aperto: la cronologia di annullamento di quello in primo piano verrà mostrata qui.",
-    "empty": "Niente da annullare per ora: ogni modifica della scena verrà elencata qui, e un clic su una di esse vi riporta.",
+    "empty": "Niente da annullare per ora: ogni modifica del documento in primo piano verrà elencata qui, e un clic su una di esse vi riporta.",
     "start": "Apertura della scena",
-    "startHint": "Torna alla scena com’era all’apertura: tutti i passaggi qui sotto vengono annullati e possono essere ripristinati",
+    "startHint": "Torna al documento com’era all’apertura: tutti i passaggi qui sotto vengono annullati e possono essere ripristinati",
     "trimmed": "Passaggio più vecchio conservato",
     "trimmedHint": "Torna indietro fino al limite della cronologia: i passaggi più vecchi sono stati dimenticati, oltre il limite",
     "undoToHint": "Torna subito dopo questo passaggio: quelli successivi vengono annullati e restano ripristinabili fino alla prossima modifica",
@@ -221,7 +223,7 @@
     "andMore_many": "{{names}} e {{count, number}} altri",
     "andMore_other": "{{names}} e {{count, number}} altri",
     "clear": "Cancella la cronologia",
-    "clearHint": "Dimentica ogni passaggio di annullamento della scena: resta com’è, modifiche non salvate comprese, ma nulla di prima può più essere annullato",
+    "clearHint": "Dimentica ogni passaggio di annullamento del documento in primo piano: resta com’è, modifiche non salvate comprese, ma nulla di prima può più essere annullato",
     "clearNone": "La cronologia è vuota: non c’è nulla da cancellare",
     "kinds": {
       "move": "Sposta con le maniglie",
@@ -229,7 +231,14 @@
       "foliage": "Dipingi il fogliame",
       "sequencer": "Modifica una sequenza",
       "files": "Segui un file spostato",
-      "edit": "Modifica"
+      "pixels": "Dipingi l’immagine",
+      "layer": "Modifica un livello",
+      "guide": "Posiziona una guida",
+      "edit": "Modifica",
+      "layerAdd": "Aggiungi un livello",
+      "layerMove": "Sposta un livello",
+      "layerText": "Scrivi nel testo",
+      "layerBox": "Ridimensiona il riquadro di un testo"
     },
     "startOf": "Apertura di {{name}}",
     "codeOwn": "L’editor di codice ha una propria cronologia: ⌘Z e ⇧⌘Z nel testo. Qui sotto, quella della scena."

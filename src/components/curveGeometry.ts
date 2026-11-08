@@ -1,4 +1,4 @@
-import type { CurvePoint } from '@/model/particleSystem'
+import type { CurvePoint } from '@/model/curve'
 
 /**
  * The curve editor's arithmetic, pure: where a point of the curve lands in the box, which point a

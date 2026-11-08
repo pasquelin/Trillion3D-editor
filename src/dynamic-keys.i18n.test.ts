@@ -105,6 +105,7 @@ import {
   UI_TEXT_ALIGNS,
 } from '@shared/domain/ui'
 import { UI_RESOLUTION_IDS } from '@shared/domain/uiResolution'
+import { TEXT_ALIGNS } from '@/engines/canvas/canvasState'
 import { UI_TEMPLATE_IDS } from '@shared/domain/uiTemplates'
 import { isRecord } from '@shared/guards'
 import { HUMANOID_ROLES } from '@shared/domain/humanoid'
@@ -210,6 +211,9 @@ const COMPOSED_KEYS: readonly string[] = [
   ...UI_ANCHORS.map(anchor => `gui.anchors.${anchor}`),
   ...UI_CURSORS.map(cursor => `gui.cursors.${cursor}`),
   ...UI_TEXT_ALIGNS.map(align => `gui.textAligns.${align}`),
+  // A caption's paragraph in the image editor, chosen in the same rows as a GUI text.
+  ...TEXT_ALIGNS.map(align => `text.aligns.${align}`),
+  ...['point', 'box'].map(flow => `text.flows.${flow}`),
   ...UI_RESOLUTION_IDS.map(id => `guiTools.resolutionHints.${id}`),
   ...UI_FITS.flatMap(fit => [`gui.fits.${fit}`, `gui.fits.${fit}Hint`]),
   ...UI_ALIGNS.flatMap(align => [`gui.aligns.${align}`, `gui.aligns.${align}Hint`]),
