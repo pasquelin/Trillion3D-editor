@@ -610,6 +610,22 @@
       "title": "Ferramenta Conta-gotas",
       "help": "Arma o conta-gotas: um clique pega a cor sob o ponteiro e a entrega ao pincel."
     },
+    "canvasToolPen": {
+      "title": "Ferramenta Caneta",
+      "help": "Arma a caneta: um clique põe um ponto de canto do caminho ativo, um arrasto um ponto liso e suas alças; um clique no primeiro ponto fecha o subcaminho, Esc o termina."
+    },
+    "canvasToolSlice": {
+      "title": "Ferramenta Fatia",
+      "help": "Arma a fatia: um arrasto desenha uma fatia, suas alças a redimensionam e seu interior a move. Arquivo › Exportar a imagem › Fatias e atlas grava cada uma no seu PNG."
+    },
+    "canvasToolTextPath": {
+      "title": "Ferramenta Texto no caminho",
+      "help": "Arma o texto no caminho: um clique em um caminho põe texto que segue sua curva, digitado de imediato."
+    },
+    "canvasPlaceImage": {
+      "title": "Colocar uma imagem…",
+      "help": "Escolhe uma imagem do projeto e a coloca em uma nova camada, reduzida para caber na imagem se for maior, depois arma a ferramenta Mover para posicioná-la."
+    },
     "canvasCropApply": {
       "title": "Aplicar o corte",
       "help": "Corta o documento no quadro posicionado. ⌘Z devolve o quadro e os pixels cortados."

@@ -610,6 +610,22 @@
       "title": "Strumento contagocce",
       "help": "Arma il contagocce: un clic prende il colore sotto il puntatore e lo passa al pennello."
     },
+    "canvasToolPen": {
+      "title": "Strumento Penna",
+      "help": "Arma la penna: un clic posa un punto d’angolo del percorso attivo, un trascinamento un punto liscio e le sue maniglie; un clic sul primo punto chiude il sottopercorso, Esc lo termina."
+    },
+    "canvasToolSlice": {
+      "title": "Strumento Suddivisione",
+      "help": "Arma la suddivisione: un trascinamento disegna una fetta, le sue maniglie la ridimensionano e il suo interno la sposta. File › Esporta l’immagine › Fette e atlas le scrive ciascuna nel proprio PNG."
+    },
+    "canvasToolTextPath": {
+      "title": "Strumento Testo su percorso",
+      "help": "Arma il testo su percorso: un clic su un percorso vi pone del testo che ne segue la curva, digitato subito."
+    },
+    "canvasPlaceImage": {
+      "title": "Posiziona un’immagine…",
+      "help": "Sceglie un’immagine del progetto e la posiziona su un nuovo livello, ridotta per stare nell’immagine se è più grande, poi arma lo strumento Spostamento per posizionarla."
+    },
     "canvasCropApply": {
       "title": "Applica il ritaglio",
       "help": "Ritaglia il documento sul riquadro posato. ⌘Z restituisce il riquadro e i pixel tagliati."

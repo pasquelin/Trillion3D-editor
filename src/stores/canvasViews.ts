@@ -143,6 +143,13 @@ type PictureSession = {
    * or the part leaves it (`letGoOfStalePicks`).
    */
   part?: PartPick
+  /**
+   * The vector path the pen draws on and the path operations act on — the row chosen in
+   * Photoshop's Paths panel. A way of choosing too, out of the history.
+   */
+  path?: string
+  /** The slice the slice tool pulls and Details sets. */
+  slice?: string
 }
 
 /** A part of a layer its row in the Layers panel picks: an adjustment by its id, a style by kind. */
@@ -194,6 +201,10 @@ type CanvasViewsState = {
   setPickedLayers: (path: string, layerIds: readonly string[]) => void
   /** An adjustment or a style of the active layer picked, or none. */
   setPickedPart: (path: string, part: PartPick | null) => void
+  /** The active vector path, or null for none. */
+  setActivePath: (path: string, pathId: string | null) => void
+  /** The active slice, or null for none. */
+  setActiveSlice: (path: string, sliceId: string | null) => void
   /** The picture's tab closed: how it was looked at goes with it. */
   forget: (path: string) => void
   /** Its file moved: the view, the tool and the brush follow it. */
@@ -307,6 +318,10 @@ export const useCanvasViews = create<CanvasViewsState>()(set => {
             : { ...session, part },
       ),
 
+    setActivePath: (path, pathId) => write(path, session => chosen(session, 'path', pathId)),
+
+    setActiveSlice: (path, sliceId) => write(path, session => chosen(session, 'slice', sliceId)),
+
     forget: path => set(state => ({ sessions: withoutKey(state.sessions, path) })),
 
     move: (from, to) =>
@@ -318,6 +333,12 @@ export const useCanvasViews = create<CanvasViewsState>()(set => {
       }),
   }
 })
+
+/** A session with one of its choices set — taken away for null — or as it was when unchanged. */
+function chosen(session: PictureSession, key: 'path' | 'slice', id: string | null): PictureSession {
+  if ((session[key] ?? null) === id) return session
+  return id === null ? withoutKey(session, key) : { ...session, [key]: id }
+}
 
 type Readable = Pick<CanvasViewsState, 'sessions'>
 
@@ -374,6 +395,37 @@ export function thumbnailsOf(
   path: string,
 ): Readonly<Record<string, LayerThumbnails>> {
   return state.sessions[path]?.thumbnails ?? NO_THUMBNAILS
+}
+
+/**
+ * The vector path chosen in `path`'s session, as it holds it — what the engine is handed: one the
+ * pen has just started is chosen a moment before the stack holds it.
+ */
+export const chosenPathOf = (state: Readable, path: string): string | null =>
+  state.sessions[path]?.path ?? null
+
+/** The slice chosen in `path`'s session, as it holds it — as `chosenPathOf`. */
+export const chosenSliceOf = (state: Readable, path: string): string | null =>
+  state.sessions[path]?.slice ?? null
+
+/** The active vector path of `path`'s stack: the session's, while the stack still holds it. */
+export function activePathOf(
+  state: Readable,
+  path: string,
+  stack: Pick<CanvasState, 'paths'> | undefined,
+): string | null {
+  const held = chosenPathOf(state, path)
+  return held !== null && stack?.paths.some(one => one.id === held) ? held : null
+}
+
+/** The active slice of `path`'s stack: the session's, while the stack still holds it. */
+export function activeSliceOf(
+  state: Readable,
+  path: string,
+  stack: Pick<CanvasState, 'slices'> | undefined,
+): string | null {
+  const held = chosenSliceOf(state, path)
+  return held !== null && stack?.slices.some(one => one.id === held) ? held : null
 }
 
 type PickedStack = Pick<CanvasState, 'layers' | 'activeLayerId'>

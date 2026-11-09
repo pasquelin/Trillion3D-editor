@@ -1,5 +1,5 @@
 import { registerActions } from '@/core/actions/registry'
-import { DEFAULT_CANVAS, type Layer } from '@/engines/canvas/canvasState'
+import { DEFAULT_CANVAS, type CanvasState, type Layer } from '@/engines/canvas/canvasState'
 import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { canvasEntryOf, holdCanvas, markCanvasReady, useCanvases } from '@/stores/canvases'
 import { useCanvasViews } from '@/stores/canvasViews'
@@ -40,11 +40,15 @@ export function resetPictures(): void {
 }
 
 /**
- * A picture whose stack is `layers` (bottom first), `active` armed, its tab in front and its pixels
- * read — what the panels' operations wait for.
+ * A picture whose stack is `layers` (bottom first), `active` armed, and what `more` sets — its
+ * paths, its slices — its tab in front and its pixels read: what the panels' operations wait for.
  */
-export function showPicture(layers: Layer[], active: string | null): void {
-  holdCanvas(PICTURE, { ...DEFAULT_CANVAS, layers, activeLayerId: active }, [])
+export function showPicture(
+  layers: Layer[],
+  active: string | null,
+  more: Partial<Pick<CanvasState, 'paths' | 'slices'>> = {},
+): void {
+  holdCanvas(PICTURE, { ...DEFAULT_CANVAS, layers, activeLayerId: active, ...more }, [])
   markCanvasReady(canvasEntryOf(PICTURE)?.generation ?? 0)
   useFrontDocument.setState({ id: documentId('image', PICTURE) })
 }

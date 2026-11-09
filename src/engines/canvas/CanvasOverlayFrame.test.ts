@@ -38,6 +38,12 @@ function recorder(): { context: OverlayContext; calls: Call[] } {
     fillRect: record('fillRect'),
     strokeRect: record('strokeRect'),
     fillText: record('fillText'),
+    // Six pixels a character: what a slice's tag is measured by, the same every run.
+    measureText: (text: string) => {
+      calls.push({ op: 'measureText', args: [text] })
+      // `as`: the overlay reads a measure's width alone, of the dozen fields a browser gives.
+      return { width: text.length * 6 } as TextMetrics
+    },
     setLineDash: record('setLineDash'),
     textAlign: 'left',
     textBaseline: 'top',
@@ -109,6 +115,8 @@ const NO_TOOL: ToolChrome = {
   brushMark: null,
   gradient: null,
   cloneSource: null,
+  paths: [],
+  slices: [],
 }
 
 const RECT = { x: 10, y: 20, width: 30, height: 40 }

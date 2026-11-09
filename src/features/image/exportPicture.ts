@@ -15,8 +15,14 @@ import type { PictureEncoding } from '@/engines/canvas/canvasEngineSupport1'
 import { freeBeside } from './imageFiles'
 import { cleared, type PictureOperationId } from './layerRules'
 
-/** What a picture is exported as, by the operation that does it (`PICTURE_OPERATIONS`). */
-export type ExportOperation = Extract<PictureOperationId, `export${string}`>
+/**
+ * What a picture is exported as, by the operation that does it (`PICTURE_OPERATIONS`): the
+ * picture whole — its slices are cut out apart (`sliceActions.ts`).
+ */
+export type ExportOperation = Exclude<
+  Extract<PictureOperationId, `export${string}`>,
+  'exportSlices'
+>
 
 /** Each export's extension, and the encoding the browser writes a flat one in. */
 const EXPORTS: Record<

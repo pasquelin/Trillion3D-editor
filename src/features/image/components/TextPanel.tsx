@@ -12,9 +12,11 @@ import {
   DEFAULT_TEXT_SIZE,
   layerById,
   TEXT_RANGE,
+  TEXT_SIDES,
+  type TextAlong,
   type TextLayer,
 } from '@/engines/canvas/canvasState'
-import { ColorRow, NumberRow } from '@/features/details/fields'
+import { ChoiceRow, ColorRow, NumberRow } from '@/features/details/fields'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { MAX_PICTURE_SIDE } from '../imageFiles'
@@ -40,9 +42,9 @@ export function TextPanel() {
       <EmptyState
         icon={mdiFormatText}
         message={t('text.noCaption')}
-        // The way out, while the tool that draws one is not already armed.
+        // The way out, while a tool that sets one is not already armed.
         action={
-          tool === 'text'
+          tool === 'text' || tool === 'textPath'
             ? undefined
             : {
                 label: t('text.armTool'),
@@ -56,8 +58,52 @@ export function TextPanel() {
   return (
     <div className={PANEL_SCROLL}>
       <CharacterSection path={path} layer={armed} />
-      <TextParagraphSection path={path} layer={armed} />
+      {/* Words on a path run on one line along it: they have no box, and wrap nowhere. */}
+      {armed.along ? (
+        <TextAlongSection path={path} layer={armed} along={armed.along} />
+      ) : (
+        <TextParagraphSection path={path} layer={armed} />
+      )}
     </div>
+  )
+}
+
+/** Where words on a path run: how far along it they start, and which side they stand on. */
+function TextAlongSection({
+  path,
+  layer,
+  along,
+}: {
+  path: string
+  layer: TextLayer
+  along: TextAlong
+}) {
+  const { t } = useTranslation()
+  const set = (fields: Record<string, unknown>) =>
+    act('image.setText', { path, layerId: layer.id, ...fields }, 'ui')
+
+  return (
+    <PropertySection title={t('text.along')} scId="text.along">
+      <NumberRow
+        label={t('text.offset')}
+        hint={t('text.offsetHint')}
+        value={along.offset}
+        fallback={0}
+        min={0}
+        step={1}
+        scId="text.offset"
+        onChange={offset => set({ offset })}
+      />
+      <ChoiceRow
+        label={t('text.side')}
+        hint={t('text.sideHint')}
+        value={along.side}
+        options={TEXT_SIDES}
+        prefix="text.sides"
+        scId="text.side"
+        onChange={side => set({ side })}
+      />
+    </PropertySection>
   )
 }
 

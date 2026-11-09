@@ -4,7 +4,7 @@ import type { BrushSettings } from './brush'
 import type { CanvasTool } from './canvasTool'
 import type { DabTool } from './canvasEngineSupport2'
 import type { RetouchEffect } from './retouch'
-import { CanvasFilters } from './CanvasFilters'
+import { CanvasVectors } from './CanvasVectors'
 import type { PaintRefusal } from './paintRule'
 
 export { BLEND_BY_MODE } from './canvasEngineSupport1'
@@ -12,6 +12,8 @@ export { OVERLAY_TOKENS } from './canvasEngineSupport2'
 export { FALLBACK_COLORS } from './canvasEngineSupport2'
 export type { GuidePort } from './canvasEngineSupport1'
 export type { LayerPort } from './canvasEngineSupport1'
+export type { PathPort } from './canvasEngineSupport1'
+export type { SlicePort } from './canvasEngineSupport1'
 export type { LayerPixels } from './canvasEngineSupport1'
 
 /** The tools a stroke can be laid with by call: the three that lay a disc where the hand goes. */
@@ -23,7 +25,7 @@ export type StrokeTool = Extract<CanvasTool, 'brush' | 'pencil' | 'eraser'>
  */
 const DABS_A_PASS = 256
 
-export class CanvasEngine extends CanvasFilters {
+export class CanvasEngine extends CanvasVectors {
   /**
    * Moves the engine's surface — its canvas, its overlay, what the pointer and the wheel tell it —
    * into another element, its textures untouched. The editor's addition: a picture's tab is laid
@@ -66,7 +68,21 @@ export class CanvasEngine extends CanvasFilters {
     tool: StrokeTool,
     brush: BrushSettings,
   ): PaintRefusal | null {
-    return this.layAlong(points, tool, brush, null)
+    return this.layAlong([points], tool, brush, null)
+  }
+
+  /**
+   * Several strokes laid by call as ONE history entry — a path's subpaths, stroked as Photoshop's
+   * Stroke Path strokes them: each run of `runs` (document pixels) a drag of `tool` with `brush`,
+   * on a layer's own pixels (null: where the brush aims). Why nothing was painted, or null.
+   */
+  strokeRuns(
+    runs: readonly (readonly Point[])[],
+    tool: StrokeTool,
+    brush: BrushSettings,
+    layerId: string | null = null,
+  ): PaintRefusal | null {
+    return this.layAlong(runs, tool, brush, layerId)
   }
 
   /**
@@ -81,7 +97,7 @@ export class CanvasEngine extends CanvasFilters {
     brush: BrushSettings,
     layerId: string | null = null,
   ): PaintRefusal | null {
-    return this.layAlong(points, 'clone', brush, layerId, { source })
+    return this.layAlong([points], 'clone', brush, layerId, { source })
   }
 
   /**
@@ -97,23 +113,24 @@ export class CanvasEngine extends CanvasFilters {
     strength: number,
     layerId: string | null = null,
   ): PaintRefusal | null {
-    return this.layAlong(points, effect, brush, layerId, { strength })
+    return this.layAlong([points], effect, brush, layerId, { strength })
   }
 
   /**
    * What a stroke by call is: aimed at `layerId`'s pixels (null: where the brush aims), opened with
    * `tool`, `brush` and what `given` adds — the clone stamp's source, the retouch's strength — then
-   * the dabs, spaced as a hand's are, as one entry. The stroke holds what it lays with: the hand's
-   * tool, brush and strength are never touched, so a call cannot re-arm the bar.
+   * the dabs of each run, spaced as a hand's are, all of them one entry. The stroke holds what it
+   * lays with: the hand's tool, brush and strength are never touched, so a call cannot re-arm the
+   * bar.
    */
   private layAlong(
-    points: readonly Point[],
+    runs: readonly (readonly Point[])[],
     tool: DabTool,
     brush: BrushSettings,
     layerId: string | null,
     given: { source?: Point; strength?: number } = {},
   ): PaintRefusal | null {
-    const [first, ...rest] = points
+    const first = runs.find(run => run.length > 0)?.[0]
     if (!first) return null
     if (this.gesture.kind !== 'none') return 'paintBusy'
     const target = this.aimedAt(layerId, 'pixels', () => this.aim())
@@ -127,21 +144,26 @@ export class CanvasEngine extends CanvasFilters {
     // Ended even when a dab throws: left open, the next stroke's opening would find it in the way,
     // and its recording would never close. The screen is drawn once, for the whole stroke.
     try {
-      this.dab([first])
-      // The clone stamp reads its source a move at a time, so what it lays can be cloned in turn:
-      // laid all at once, no dab would read what the dabs before it laid. The others lay the same
-      // pixels whatever the order, their coverage piled in `max` — in a few passes.
-      if (tool === 'clone') {
-        let from = first
-        for (const point of rest) {
-          this.stroke(from, point)
-          from = point
+      for (const [start, ...rest] of runs) {
+        if (!start) continue
+        // Each run a drag of its own: a dab where it starts, the spacing counted from there.
+        this.restartRun()
+        this.dab([start])
+        // The clone stamp reads its source a move at a time, so what it lays can be cloned in
+        // turn: laid all at once, no dab would read what the dabs before it laid. The others lay
+        // the same pixels whatever the order, their coverage piled in `max` — in a few passes.
+        if (tool === 'clone') {
+          let from = start
+          for (const point of rest) {
+            this.stroke(from, point)
+            from = point
+          }
+          continue
         }
-        return null
+        const dabs = this.dabsThrough([start, ...rest])
+        for (let at = 0; at < dabs.length; at += DABS_A_PASS)
+          this.dab(dabs.slice(at, at + DABS_A_PASS))
       }
-      const dabs = this.dabsThrough(points)
-      for (let at = 0; at < dabs.length; at += DABS_A_PASS)
-        this.dab(dabs.slice(at, at + DABS_A_PASS))
       return null
     } finally {
       this.endStroke()

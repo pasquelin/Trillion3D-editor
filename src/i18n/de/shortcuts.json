@@ -610,6 +610,22 @@
       "title": "Pipettenwerkzeug",
       "help": "Aktiviert die Pipette: ein Klick nimmt die Farbe unter dem Zeiger auf und gibt sie an den Pinsel weiter."
     },
+    "canvasToolPen": {
+      "title": "Zeichenstift-Werkzeug",
+      "help": "Aktiviert den Zeichenstift: Ein Klick setzt einen Eckpunkt des aktiven Pfads, ein Ziehen einen glatten Punkt mit seinen Griffen; ein Klick auf den ersten Punkt schließt den Unterpfad, Esc beendet ihn."
+    },
+    "canvasToolSlice": {
+      "title": "Zerschneiden-Werkzeug",
+      "help": "Aktiviert das Zerschneiden-Werkzeug: Ein Ziehen zeichnet einen Slice, seine Griffe ändern seine Größe und sein Inneres verschiebt ihn. Datei › Bild exportieren › Slices und Atlas schreibt jeden in seine eigene PNG-Datei."
+    },
+    "canvasToolTextPath": {
+      "title": "Text-auf-Pfad-Werkzeug",
+      "help": "Aktiviert Text auf Pfad: Ein Klick auf einen Pfad setzt dort Text, der seiner Kurve folgt, und er wird sofort getippt."
+    },
+    "canvasPlaceImage": {
+      "title": "Bild platzieren…",
+      "help": "Wählt ein Bild des Projekts und platziert es auf einer neuen Ebene, verkleinert, damit es ins Bild passt, falls es größer ist; danach aktiviert es das Verschieben-Werkzeug, um es zu platzieren."
+    },
     "canvasCropApply": {
       "title": "Zuschnitt anwenden",
       "help": "Beschneidet das Dokument auf den gesetzten Rahmen. ⌘Z gibt den Rahmen und die abgeschnittenen Pixel zurück."

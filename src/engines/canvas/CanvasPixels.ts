@@ -424,6 +424,16 @@ export abstract class CanvasPixels extends CanvasBrush {
     return data
   }
 
+  /**
+   * A rectangle of the picture as its tab shows it — a slice of a sprite sheet — as the bytes of a
+   * PNG of that size, extracted as `flatten` extracts the whole: no PNG of the whole decoded.
+   */
+  async flattenRegion(rect: Rect): Promise<Uint8Array<ArrayBuffer> | null> {
+    if (!this.state || rect.width < 1 || rect.height < 1) return null
+    const canvas = this.asDocument(() => this.extracted(this.world, PNG, rectangleOf(rect)))
+    return canvas && (await this.encode(canvas, PNG))
+  }
+
   /** The PNG `flatten` made last, and what it was made of (`flattenKey`). */
   private flattened: { key: string; data: Uint8Array<ArrayBuffer> } | null = null
 

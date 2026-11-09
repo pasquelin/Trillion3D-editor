@@ -12,10 +12,12 @@ import type {
   LayerAdjustment,
   LayerBase,
   LayerLocks,
+  LayerShape,
   PixelLayer,
   ShapeKind,
   ShapeLayer,
   TextAlign,
+  TextSide,
   TextLayer,
   Transform,
 } from './canvasLayers'
@@ -149,6 +151,9 @@ export const folded = (layer: Layer): boolean =>
 
 export const TEXT_ALIGNS: readonly TextAlign[] = ['left', 'center', 'right', 'justify']
 
+/** The two sides a caption on a path stands on — see `TextSide`. */
+export const TEXT_SIDES: readonly TextSide[] = ['above', 'below']
+
 export const DEFAULT_TEXT_SIZE = 48
 
 export const DEFAULT_LINE_HEIGHT = 1.2
@@ -210,6 +215,9 @@ export const SHAPE_KINDS: readonly ShapeKind[] = [
   'star',
 ]
 
+/** Every shape a layer holds: the shape tool's, then a vector path made a shape. */
+export const LAYER_SHAPES: readonly LayerShape[] = [...SHAPE_KINDS, 'path']
+
 export const DEFAULT_SHAPE_SIDES = 5
 
 export function shapeLayer(id: string, name: string, at: Point, drawn: DrawnShape): ShapeLayer {
@@ -270,6 +278,8 @@ export const DEFAULT_CANVAS: CanvasState = {
   layers: [BASE_LAYER],
   activeLayerId: BASE_LAYER.id,
   guides: [],
+  paths: [],
+  slices: [],
 }
 
 /**

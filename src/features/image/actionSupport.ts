@@ -23,6 +23,7 @@ import {
   type CanvasState,
   type Layer,
   type LayerAdjustment,
+  type VectorPath,
 } from '@/engines/canvas/canvasState'
 import { stylesReport } from '@/engines/canvas/layerStyles'
 import { documentId, frontPathOf, openDocument, openDocumentIds } from '@/features/shell/documents'
@@ -37,6 +38,8 @@ import {
   type CanvasMove,
 } from '@/stores/canvases'
 import {
+  activePathOf,
+  activeSliceOf,
   canvasViewOf,
   cropFrameOf,
   filteringOf,
@@ -238,6 +241,28 @@ export function layerOf(path: string, layerId: string | undefined): Layer {
     id === null
       ? `No layer is active in ${path}: pass layerId (${ids})`
       : `No layer ${id} in ${path}: its layers are ${ids}`,
+  )
+}
+
+export const PATH_ID = z
+  .string()
+  .optional()
+  .describe('A vector path’s id (image.get lists paths). Default: the active path (activePath)')
+
+/**
+ * The vector path an action names, or the active one; said with the ids there are when missing.
+ * Read off the stack as it stands, so a call after an edit reads the edit.
+ */
+export function vectorPathOf(path: string, pathId: string | undefined): VectorPath {
+  const state = stackOf(path)
+  const id = pathId ?? activePathOf(useCanvasViews.getState(), path, state)
+  const found = state.paths.find(one => one.id === id)
+  if (found) return found
+  const ids = state.paths.map(one => `${one.id} (${one.name})`).join(', ') || 'none'
+  throw new Error(
+    id === null
+      ? `No vector path is active in ${path}: pass pathId (its paths: ${ids}), or draw one with the pen`
+      : `No vector path ${id} in ${path}: its paths are ${ids}`,
   )
 }
 
@@ -485,6 +510,8 @@ function layerReport(layer: Layer): Record<string, unknown> {
       color: colourOf(layer.color),
       align: layer.align,
       box: layer.box,
+      // The path its words run along, in its own space, from `offset` on its `side`; null: straight.
+      along: layer.along ?? null,
     }
   if (layer.kind === 'shape')
     return {
@@ -493,6 +520,8 @@ function layerReport(layer: Layer): Record<string, unknown> {
       sides: layer.sides,
       fill: layer.fill === null ? null : colourOf(layer.fill),
       stroke: layer.stroke && { color: colourOf(layer.stroke.color), width: layer.stroke.width },
+      // A path made a shape: its outline, in the layer's own space.
+      ...(layer.subpaths && { subpaths: layer.subpaths }),
     }
   if (layer.kind === 'adjustment')
     // The settings its kind reads, by `image.setAdjustment`'s names: levels and curves by
@@ -537,6 +566,13 @@ export async function report(path: string, read?: CanvasState) {
     selectedAdjustment: pickedAdjustmentId(views, path, state),
     selectedStyle: pickedStyleOf(views, path, state)?.kind ?? null,
     guides: state.guides,
+    // Its vector paths, anchors and handles in picture pixels, and the one the pen and the path
+    // operations act on.
+    paths: state.paths,
+    activePath: activePathOf(views, path, state),
+    // Its slices, x, y, width and height in picture pixels, and the one the slice tool pulls.
+    slices: state.slices,
+    activeSlice: activeSliceOf(views, path, state),
     selection: selectionBounds(selection),
     // Whether the selection takes some pixels only partly (feathered, anti-aliased): a stroke, a
     // fill or a clear fades along its edge rather than stopping at it.

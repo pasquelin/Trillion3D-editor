@@ -18,11 +18,14 @@ export {
   ants,
   antPhase,
   RULER_SIZE,
+  type AnchorChrome,
   type BrushMark,
   type OverlayContext,
   type OverlayColors,
   type OverlayScene,
+  type PathChrome,
   type PendingShape,
+  type SliceChrome,
   type ToolChrome,
 } from './canvasOverlayPrimitives'
 import { antPhase, line, type OverlayContext, type OverlayScene } from './canvasOverlayPrimitives'

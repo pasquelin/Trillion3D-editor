@@ -15,6 +15,7 @@ import {
   type CanvasState,
   type Layer,
   type LayerStyleKind,
+  type VectorPath,
 } from '@/engines/canvas/canvasState'
 import {
   groupRelooks,
@@ -23,6 +24,7 @@ import {
   mergeRelooks,
   ungroupRelooks,
 } from '@/engines/canvas/commandsStructure'
+import { contoursOf, regionsOf } from '@/engines/canvas/vectorPath'
 import type { PaintSurface } from '@/engines/canvas/canvasEngineSupport1'
 import {
   composedRule,
@@ -40,6 +42,8 @@ import { sameSize, type Size } from '@/engines/core/geometry'
 import { sameValues } from '@/helpers/objects'
 import { i18n } from '@/i18n/i18n'
 import {
+  activePathOf,
+  activeSliceOf,
   cropFrameOf,
   filteringOf,
   pickedAdjustmentOf,
@@ -89,6 +93,11 @@ type LayerRefusal =
   | 'styleOn'
   | 'unstyled'
   | 'styleMissing'
+  | 'noPath'
+  | 'pathOpen'
+  | 'pathPoint'
+  | 'noSlice'
+  | 'noSlices'
 
 /** What a menu's tooltip says of each, in the words of what to do first. */
 export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
@@ -136,6 +145,11 @@ export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
   styleOn: 'layers.styleOn',
   unstyled: 'layers.unstyled',
   styleMissing: 'layers.styleMissing',
+  noPath: 'imageMenu.needs.path',
+  pathOpen: 'imageMenu.needs.pathInside',
+  pathPoint: 'imageMenu.needs.pathSegment',
+  noSlice: 'imageMenu.needs.slice',
+  noSlices: 'imageMenu.needs.slices',
 }
 
 /** Why an edit of several layers cannot run, and whom it names: one of them, all, or none. */
@@ -210,6 +224,14 @@ function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer[] | nu
     styleOn: `${name} already draws that style: set its fields with image.setLayerStyle`,
     unstyled: `${name} has no style: add one first (image.setLayerStyle)`,
     styleMissing: `${name} has no such style: image.get lists each layer’s styles`,
+    noPath:
+      'No vector path is active: draw one with the pen (image.setTool pen), make one (image.addPath), or choose one (image.selectPath; image.get lists paths)',
+    pathOpen:
+      'The path encloses nothing: it needs a subpath of three anchors at least — a closed one, or an open one its fill closes',
+    pathPoint: 'The path has no segment: it needs a subpath of two anchors at least',
+    noSlice:
+      'No slice is chosen: draw one with the slice tool, or choose one (image.selectSlice; image.get lists slices)',
+    noSlices: 'The picture has no slice: draw one with the slice tool, or add one (image.addSlice)',
   }
   return said[refusal]
 }
@@ -393,6 +415,28 @@ export const selectionRefusal = (path: string): LayerRefusal | null =>
 /** The crop tool's frame, which `image.crop` without a rectangle and `image.cancelCrop` act on. */
 const cropRefusal = (path: string): LayerRefusal | null =>
   cropFrameOf(useCanvasViews.getState(), path) ? null : 'noCropFrame'
+
+/**
+ * What an operation on a vector path needs of it — the active one, or the one named: a path at
+ * all; an inside to fill or select (`inside`); a segment to stroke, shape or set words on
+ * (`segment`).
+ */
+export function pathRefusal(
+  path: VectorPath | null,
+  needs: 'any' | 'inside' | 'segment',
+): LayerRefusal | null {
+  if (!path) return 'noPath'
+  if (needs === 'inside') return regionsOf(contoursOf(path.subpaths)).length > 0 ? null : 'pathOpen'
+  if (needs === 'segment')
+    return path.subpaths.some(subpath => subpath.anchors.length > 1) ? null : 'pathPoint'
+  return null
+}
+
+/** The active vector path of a held picture, which its operations act on. */
+const activePath = (path: string, state: CanvasState): VectorPath | null => {
+  const id = activePathOf(useCanvasViews.getState(), path, state)
+  return state.paths.find(one => one.id === id) ?? null
+}
 
 /** `image.resizeImage`: a size a picture can have (1 to the largest side), other than its own. */
 export function resizeRefusal(now: Size, size: Size): LayerRefusal | null {
@@ -666,6 +710,39 @@ const PICTURE_OPERATIONS = {
     action: 'image.removeLayerStyle',
     input: { all: true },
     rule: ({ layer }) => naming(layer, unstyleRefusal(layer)),
+  },
+  placeImage: { action: 'image.placeImage' },
+  addPath: { action: 'image.addPath' },
+  // The active path's: what Details' Paths section acts on.
+  removePath: {
+    action: 'image.removePath',
+    rule: ({ path, state }) => pathRefusal(activePath(path, state), 'any'),
+  },
+  pathToSelection: {
+    action: 'image.pathToSelection',
+    rule: ({ path, state }) => pathRefusal(activePath(path, state), 'inside'),
+  },
+  // Laid as the bucket and the brush lay: where they may land, on the layer or its mask.
+  fillPath: {
+    action: 'image.fillPath',
+    rule: held => pathRefusal(activePath(held.path, held.state), 'inside') ?? landingRule()(held),
+  },
+  strokePath: {
+    action: 'image.strokePath',
+    rule: held => pathRefusal(activePath(held.path, held.state), 'segment') ?? landingRule()(held),
+  },
+  pathToShape: {
+    action: 'image.pathToShape',
+    rule: ({ path, state }) => pathRefusal(activePath(path, state), 'segment'),
+  },
+  removeSlice: {
+    action: 'image.removeSlice',
+    rule: ({ path, state }) =>
+      activeSliceOf(useCanvasViews.getState(), path, state) ? null : 'noSlice',
+  },
+  exportSlices: {
+    action: 'image.exportSlices',
+    rule: ({ state }) => (state.slices.length > 0 ? null : 'noSlices'),
   },
 } satisfies Record<string, PictureOperation>
 

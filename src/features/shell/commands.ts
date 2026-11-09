@@ -1,6 +1,7 @@
 import { act, allActions } from '@/core/actions/registry'
 import { createDocumentOfKind } from '@/features/document/newDocument'
 import { pickAndImportFiles, pickAndImportProjectZip } from '@/features/content/importFiles'
+import { placeChosenPicture } from '@/features/image/placeActions'
 import { i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
@@ -33,6 +34,8 @@ export const COMMANDS = {
     if (name) act('level.saveAs', { name }, 'menu')
   },
   importAssets: () => void pickAndImportFiles(),
+  // A picture of the project chosen in the picker, placed as a layer of the picture in front.
+  placeImage: () => void placeChosenPicture(),
   resetLayout,
   projectSettings: () => void showSettings(),
   about: () => void showInfo('about'),

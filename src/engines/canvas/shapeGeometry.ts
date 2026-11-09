@@ -6,8 +6,9 @@
  * is now — so one gesture describes them all.
  */
 import { clamp } from '@shared/numeric'
-import type { DrawnShape, Rect, ShapeKind } from './canvasState'
+import type { DrawnShape, LayerShape, Rect, ShapeKind } from './canvasState'
 import type { Point } from '../core/geometry'
+import { regionsOf, type Contour } from './vectorPath'
 
 export type ShapeGeometry =
   | { kind: 'rectangle'; x: number; y: number; width: number; height: number }
@@ -16,6 +17,8 @@ export type ShapeGeometry =
   | { kind: 'arrow'; from: Point; to: Point; head: [Point, Point] }
   | { kind: 'polygon'; points: Point[] }
   | { kind: 'star'; points: Point[] }
+  /** A vector path made a shape: its subpaths as polylines, filled as `regionsOf` has it. */
+  | { kind: 'path'; contours: Contour[] }
 
 type ShapeOptions = {
   /** Vertex count for the polygon, and point count for the star. */
@@ -31,12 +34,12 @@ export const MAX_SIDES = 12
  * Whether the shape has no inside. `paintShape` leaves these two open, so a fill on one paints
  * nothing at all — which is why the panel hides the switch and `layer.editShapeLayer` refuses it.
  */
-export function isOpenShape(kind: ShapeKind): boolean {
+export function isOpenShape(kind: LayerShape): boolean {
   return kind === 'line' || kind === 'arrow'
 }
 
 /** A ring — a polygon's corners, a star's points: what `sides` counts, set before it is drawn. */
-export function takesSides(kind: ShapeKind): boolean {
+export function takesSides(kind: LayerShape): boolean {
   return kind === 'polygon' || kind === 'star'
 }
 
@@ -61,7 +64,7 @@ function strokeWidth(brushSize: number): number {
  * the brush, so a shape takes its colour and its size.
  */
 export function shapePaint(
-  kind: ShapeKind,
+  kind: LayerShape,
   color: number,
   brushSize: number,
 ): Pick<DrawnShape, 'fill' | 'stroke'> {
@@ -152,6 +155,8 @@ export function shapeOutline(shape: ShapeGeometry): Point[] {
     case 'polygon':
     case 'star':
       return [...shape.points]
+    case 'path':
+      return shape.contours.flatMap(contour => contour.points)
   }
 }
 
@@ -221,8 +226,39 @@ export type ShapePath = {
   lineTo: (x: number, y: number) => unknown
 }
 
-/** `false` when the shape has no vertex at all, so a caller can leave its brush alone. */
+/**
+ * What a path shape's inside is drawn by: a polygon laid whole, filled, and a hole cut out of what
+ * was filled last — Pixi's `poly`, `fill` and `cut`.
+ */
+export type RegionPath = {
+  poly: (points: Point[], close: boolean) => unknown
+  fill: (style: { color: number }) => unknown
+  cut: () => unknown
+}
+
+/**
+ * A path shape's inside, region by region: each outline filled, then its holes cut out of it at
+ * once — cut one by one, Pixi hangs the second on the region filled before.
+ */
+export function fillRegions(path: RegionPath, contours: readonly Contour[], color: number): void {
+  for (const { outer, holes } of regionsOf(contours)) {
+    path.poly(outer, true)
+    path.fill({ color })
+    if (holes.length === 0) continue
+    for (const hole of holes) path.poly(hole, true)
+    path.cut()
+  }
+}
+
+/**
+ * `false` when the shape has no vertex at all, so a caller can leave its brush alone. A path
+ * shape's subpaths are traced in one path, for one stroke over them all.
+ */
 export function paintShape(path: ShapePath, shape: ShapeGeometry): boolean {
+  if (shape.kind === 'path') {
+    for (const { points, closed } of shape.contours) traceOutline(path, points, closed)
+    return shape.contours.length > 0
+  }
   const outline = shapeOutline(shape)
   const first = outline[0]
   if (!first) return false
@@ -233,6 +269,14 @@ export function paintShape(path: ShapePath, shape: ShapeGeometry): boolean {
   // that do have an inside one to fill.
   if (shape.kind !== 'line' && shape.kind !== 'arrow') path.lineTo(first.x, first.y)
   return true
+}
+
+function traceOutline(path: ShapePath, points: readonly Point[], closed: boolean): void {
+  const [first, ...rest] = points
+  if (!first) return
+  path.moveTo(first.x, first.y)
+  for (const point of rest) path.lineTo(point.x, point.y)
+  if (closed) path.lineTo(first.x, first.y)
 }
 
 /** Normalised so width and height are never negative: dragging up-left is still a rectangle. */

@@ -610,6 +610,22 @@
       "title": "Damlalık aracı",
       "help": "Damlalığı hazırlar: bir tıklama, işaretçinin altındaki rengi alıp fırçaya verir."
     },
+    "canvasToolPen": {
+      "title": "Kalem aracı",
+      "help": "Kalemi etkinleştirir: bir tıklama etkin yolun bir köşe noktasını koyar, bir sürükleme düzgün bir noktayı ve tutamaklarını; ilk noktaya tıklamak alt yolu kapatır, Esc onu bitirir."
+    },
+    "canvasToolSlice": {
+      "title": "Dilim aracı",
+      "help": "Dilim aracını etkinleştirir: bir sürükleme bir dilim çizer, tutamakları onu yeniden boyutlandırır ve içi onu taşır. Dosya › Görüntüyü dışa aktar › Dilimler ve atlas, her birini kendi PNG dosyasına yazar."
+    },
+    "canvasToolTextPath": {
+      "title": "Yol üzerinde metin aracı",
+      "help": "Yol üzerinde metin aracını etkinleştirir: bir yola tıklamak, eğrisini izleyen ve hemen yazılan bir metin yerleştirir."
+    },
+    "canvasPlaceImage": {
+      "title": "Bir görüntü yerleştir…",
+      "help": "Projenin bir görüntüsünü seçer ve yeni bir katmana yerleştirir; görüntüden büyükse içine sığacak kadar küçültülür, ardından onu yerleştirmek için Taşıma aracını etkinleştirir."
+    },
     "canvasCropApply": {
       "title": "Kırpmayı uygula",
       "help": "Belgeyi konulan çerçeveye göre kırpar. ⌘Z çerçeveyi ve kesilen pikselleri geri getirir."

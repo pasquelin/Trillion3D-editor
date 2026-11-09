@@ -18,6 +18,8 @@ import { usePickedPart, usePictureStack, type PictureStack } from './frontPictur
 import { LayerAdjustmentDetails } from './LayerAdjustmentDetails'
 import { LayerDetails } from './LayerDetails'
 import { LayerStyleDetails } from './LayerStyleDetails'
+import { PathsSection } from './PathsSection'
+import { SlicesSection } from './SlicesSection'
 
 /**
  * The Details face of a picture in front: the filter being set on it first, when one is, then the
@@ -34,6 +36,8 @@ export function ImageDetails({ path }: { path: string }) {
     <div className={cn(PANEL_SCROLL, 'overflow-x-hidden')}>
       <FilterSection path={path} picture={state} />
       <PictureSection path={path} width={state.width} height={state.height} />
+      <PathsSection path={path} />
+      <SlicesSection path={path} />
       <ArmedDetails path={path} state={state} />
     </div>
   )

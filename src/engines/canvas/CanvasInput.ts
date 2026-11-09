@@ -20,6 +20,20 @@ export abstract class CanvasInput extends CanvasPointerTracking {
 
   protected abstract endQuick(): void
 
+  /** The end of a press of the pen or the slice tool and its drag. */
+  protected abstract endVector(
+    gesture: Extract<typeof this.gesture, { kind: 'pen' | 'slice' }>,
+  ): void
+
+  /**
+   * What the pen or the slice tool says of where the hand rests — the cursor, and what it lights —
+   * in place of the grips a transform box offers. False with another tool.
+   */
+  protected abstract hoverVector(
+    point: Point,
+    keys: { shiftKey: boolean; altKey: boolean; metaKey: boolean },
+  ): boolean
+
   /** Who waits for the hand to let go (`handsFree`): told each time a gesture closes. */
   protected readonly letGo = new Set<() => void>()
 
@@ -41,6 +55,7 @@ export abstract class CanvasInput extends CanvasPointerTracking {
     if (gesture.kind === 'shape') this.commitShape(gesture.from, gesture.to)
     if (gesture.kind === 'text') this.commitText(gesture.from, gesture.to)
     if (gesture.kind === 'gradient') this.commitGradient(gesture.from, gesture.to)
+    if (gesture.kind === 'pen' || gesture.kind === 'slice') this.endVector(gesture)
     if (gesture.kind === 'select') this.endSelection(gesture.mode)
     if (gesture.kind === 'quickSelect') this.endQuick()
     // A click on the selection that never became a drag deselects, as a click anywhere else does.
@@ -78,8 +93,12 @@ export abstract class CanvasInput extends CanvasPointerTracking {
    * Space held wins over everything — it is a pan in waiting, and `releaseSpace` gives the
    * cursor back.
    */
-  protected hovering(host: Point, keys: { shiftKey: boolean; altKey: boolean }): void {
+  protected hovering(
+    host: Point,
+    keys: { shiftKey: boolean; altKey: boolean; metaKey: boolean },
+  ): void {
     const point = toDocument(this.view.viewport, host)
+    if (!this.spacing && this.hoverVector(point, keys)) return
     const box = this.spacing ? null : this.hoverBox()
     const next = box && this.chromeAt(box, point)
     // Weighed alongside the grip, never behind it: a refusing tool holds no chrome, so both
