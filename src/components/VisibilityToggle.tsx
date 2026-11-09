@@ -6,8 +6,6 @@ export type VisibilityToggleProps = {
   visible: boolean
   label: string
   description?: string
-  /** Greyed, `description` saying why: a press and a double-click still stay on the eye. */
-  disabled?: boolean
   onToggle: () => void
 }
 
@@ -18,13 +16,7 @@ export type VisibilityToggleProps = {
  * double-click renames, which is a THIRD event the two above do not carry. Left through, hitting
  * the eye twice flipped the row twice, put two entries in the history and opened the name.
  */
-export function VisibilityToggle({
-  visible,
-  label,
-  description,
-  disabled,
-  onToggle,
-}: VisibilityToggleProps) {
+export function VisibilityToggle({ visible, label, description, onToggle }: VisibilityToggleProps) {
   return (
     <ToolButton
       icon={visible ? mdiEye : mdiEyeOffOutline}
@@ -32,7 +24,6 @@ export function VisibilityToggle({
       description={description}
       tooltip={TIP_RIGHT}
       variant="row"
-      disabled={disabled}
       // Announced, not painted: the icon is the whole of what a sighted eye reads here and a
       // screen reader hears none of it — see `ToolButton.told`.
       told={visible}

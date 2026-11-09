@@ -59,6 +59,11 @@ export type CompileJob = {
   error: string | null
   /** Failed, why in an agent's words: the compiler's or the editor's English (`finish`). */
   cause?: string
+  /**
+   * Its compile over, it waits to write its files while an export packs a game (`holdPacking`): a
+   * short wait, its computing done.
+   */
+  waitingToWrite?: boolean
   /** Failed by no fault of its own — its project left, the bridge gone —: a scene's opening tries
    *  it again, where a stop or a compiler's failure stays as it is (`prepareModels`). */
   interrupted?: boolean

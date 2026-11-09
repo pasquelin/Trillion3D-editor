@@ -1,5 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineAction, registerActions } from '@/core/actions/registry'
+import { defineAction, RefusalForPerson, registerActions } from '@/core/actions/registry'
+import type { PageBlock } from '@/features/compile/compileRoute'
+import { BLOCKED } from '@/features/compile/compileUi'
 import { failedSaveLine, saveDocument } from '@/features/shell/Document/closeTab'
 import { i18n } from '@/i18n/i18n'
 import { parseContainer } from '@/runtime/gltfContainer'
@@ -35,6 +37,14 @@ function glbFile(material = 'Wood'): Uint8Array {
 }
 
 const rebuilt = vi.fn()
+
+/** Why the page cannot compile now, as the test holds it. */
+const page = vi.hoisted((): { block: PageBlock | null } => ({ block: null }))
+// What reaches the bridge as it loads: the page's block alone, as the test holds it.
+vi.mock('@/features/compile/compileAvailability', () => ({
+  compileBlock: () => page.block,
+  pageBlockNow: () => page.block,
+}))
 
 /** The line a person reads of a save that failed. */
 const failedLine = (saving: Awaited<ReturnType<typeof saveDocument>>): string | null =>
@@ -179,18 +189,38 @@ describe("a model's edits, written into its source", () => {
   })
 
   // ⌘S in the character tab: the person reads it in their language, not the agent's sentence.
+  // A French person reads French: why in their words, never the agent's English sentence.
   it('tell a person whose ⌘S found its own model not recompiled, in their words, with why', async () => {
+    const was = i18n.language
+    await i18n.changeLanguage('fr')
     rebuilt.mockImplementation(() => {
       throw new Error('no compiler here')
     })
 
     const line = failedLine(await saveDocument('character', MODEL, 'menu'))
+    page.block = 'notIsolated'
+    const blocked = failedLine(await saveDocument('character', MODEL, 'menu'))
+    page.block = null
 
-    const reason = 'Source written, not recompiled (compile.rebuild asks again): no compiler here'
-    expect(line).toContain(i18n.t('character.material.notRecompiled', { model: MODEL, reason }))
-    expect(line).not.toMatch(/compile\.wait/)
+    expect(line).toContain(i18n.t('character.material.notRecompiled', { model: MODEL }))
+    expect(line).toContain(i18n.t('character.material.compileNotStarted'))
+    expect(line).not.toMatch(/Source written|no compiler here|compile\.wait/)
     // No other model made from that source: none said to compile.
     expect(line).not.toContain(i18n.t('character.material.othersRecompiled'))
+    // A page that cannot compile says why, as the Compilation window does.
+    expect(blocked).toContain(i18n.t(BLOCKED.notIsolated))
+    await i18n.changeLanguage(was)
+  })
+
+  it('tell a person the lines the compile’s refusal gave them, when it did', async () => {
+    rebuilt.mockImplementation(() => {
+      throw new RefusalForPerson('agent words', ['la ligne de la personne'])
+    })
+
+    const line = failedLine(await saveDocument('character', MODEL, 'menu'))
+
+    expect(line).toContain('la ligne de la personne')
+    expect(line).not.toMatch(/agent words/)
   })
 
   it('tell the person the other models compile again, when one does', async () => {

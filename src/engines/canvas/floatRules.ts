@@ -1,4 +1,5 @@
 import type { BlendMode } from '@shared/domain/canvasBlend'
+import type { PixelDepth } from '@shared/domain/floatPicture'
 import { isDialKind, type AdjustmentKind } from './adjustmentParams'
 import type { LayerStyleKind, LayerStyles } from './canvasLayers'
 import { ADJUSTMENT_KINDS } from './canvasState'
@@ -27,23 +28,27 @@ export const FLOAT_BLENDS: readonly BlendMode[] = [
   'subtract',
 ]
 
-export const blendsFloat = (blend: BlendMode): boolean => FLOAT_BLENDS.includes(blend)
+const blendsFloat = (blend: BlendMode): boolean => FLOAT_BLENDS.includes(blend)
+
+/** Whether `blend` would cut the light past 1 of a picture of `depth`: a float one's. */
+export const blendCutsFloat = (depth: PixelDepth | undefined, blend: BlendMode): boolean =>
+  depth !== undefined && !blendsFloat(blend)
 
 /**
- * The style of `after` that brings in a blend a float picture's light would be cut by — one added
- * with it, its mode changed to it, or switched on with it —, or null. One of `before` that held it
- * already keeps it through any other edit, switched off or removed: a picture that came with one
- * is never stuck with it.
+ * The style of `after` that would cut the light past 1 of a picture of `depth`, a float one's, by
+ * the blend it brings in — one added with it, or its mode changed to it —, or null. Switched on
+ * or off, edited otherwise or removed, a style brings none: a picture that came with one is never
+ * stuck with it.
  */
-export function styleCuttingIn(
+export function styleCutsFloat(
+  depth: PixelDepth | undefined,
   before: LayerStyles | undefined,
   after: LayerStyles | undefined,
 ): LayerStyleKind | null {
+  if (depth === undefined) return null
   for (const [kind, style] of heldStyles(after)) {
-    if (!style.enabled || !STYLE_FIELDS[kind].includes('blend') || blendsFloat(style.blend))
-      continue
-    const was = before?.[kind]
-    if (!was?.enabled || was.blend !== style.blend) return kind
+    if (!STYLE_FIELDS[kind].includes('blend') || blendsFloat(style.blend)) continue
+    if (before?.[kind]?.blend !== style.blend) return kind
   }
   return null
 }

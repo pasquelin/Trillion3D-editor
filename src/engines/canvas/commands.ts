@@ -1,5 +1,5 @@
 import type { BlendMode } from '@shared/domain/canvasBlend'
-import { blendsFloat, styleCuttingIn } from './floatRules'
+import { blendCutsFloat, styleCutsFloat } from './floatRules'
 import { commandId, fieldsId, replaceField, type Command } from '@/core/history'
 import type { Point, Size } from '../core/geometry'
 import { readParams, type AdjustmentParams } from './adjustmentParams'
@@ -118,14 +118,13 @@ const refusing = (
 })
 
 /**
- * A layer's blend — never, on a float picture, one that reads tones under 1 (`blendsFloat`): it
+ * A layer's blend — never, on a float picture, one that reads tones under 1 (`blendCutsFloat`): it
  * would cut its light past 1, however the command came — an action, a step replayed. An action
  * refuses it first, saying why (`blendRefusal`).
  */
 export function setLayerBlend(id: string, blend: BlendMode): Command<CanvasState> {
-  return refusing(
-    patch(`layer:blend:${id}`, id, { blend }),
-    state => state.depth !== undefined && !blendsFloat(blend),
+  return refusing(patch(`layer:blend:${id}`, id, { blend }), state =>
+    blendCutsFloat(state.depth, blend),
   )
 }
 
@@ -284,7 +283,7 @@ export function setLayerShape(
  * A layer's styles, whole — what adding, setting or removing one leaves. Named by the kind and the
  * fields it sets (`fieldsId`): a slider dragged merges into itself, never into another field. The
  * fold of its rows goes with the last of them (`carrying`). Never, on a float picture, styles that
- * bring in a blend reading tones under 1 — a colour overlay put in screen (`styleCuttingIn`) —, as
+ * bring in a blend reading tones under 1 — a colour overlay put in screen (`styleCutsFloat`) —, as
  * `setLayerBlend` holds a layer's: an action refuses it first, saying why.
  */
 export function setLayerStyles(
@@ -298,8 +297,7 @@ export function setLayerStyles(
   )
   return refusing(
     set,
-    state =>
-      state.depth !== undefined && styleCuttingIn(layerById(state, id)?.styles, styles) !== null,
+    state => styleCutsFloat(state.depth, layerById(state, id)?.styles, styles) !== null,
   )
 }
 

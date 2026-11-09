@@ -418,15 +418,22 @@ async function download(id: string, event: Extract<BridgeEvent, { type: 'compile
   const link = bridgeLink()
   const job = jobById(id)
   if (!link || !job) return
-  patchJob(id, {
-    state: 'writing',
-    phase: 'write',
-    ratio: 1,
-    completed: 0,
-    total: event.files.length,
-    triangles: event.triangles,
-    compileMs: event.ms,
+  const writes = await afterPacking(id, () => {
+    // Failed while it waited — the bridge gone, its project left —: nothing comes down.
+    const now = jobById(id)
+    if (!now || isFinal(now)) return false
+    patchJob(id, {
+      state: 'writing',
+      phase: 'write',
+      ratio: 1,
+      completed: 0,
+      total: event.files.length,
+      triangles: event.triangles,
+      compileMs: event.ms,
+    })
+    return true
   })
+  if (!writes) return void (await release(link, id))
   try {
     const out = jobFiles(job.project)
     const native = joinPath(job.target, NATIVE_FOLDER)
@@ -482,10 +489,13 @@ async function landed(job: CompileJob, manifest: string, files: number, bytes: n
 const pageQueues: Record<'model' | 'world', (() => Promise<void>)[]> = { model: [], world: [] }
 let pageBusy = false
 
-/** `task` in the page's turn, in the queue of `kind`: what it answers once its turn has come. */
-function inPageTurn<T>(kind: 'model' | 'world', task: () => Promise<T>): Promise<T> {
+/**
+ * `task` in the page's turn, in the queue of `kind`: what it answers once its turn has come. One
+ * that throws at once rejects as one that rejects, and the queue goes on.
+ */
+export function inPageTurn<T>(kind: 'model' | 'world', task: () => Promise<T>): Promise<T> {
   return new Promise((resolve, reject) => {
-    pageQueues[kind].push(() => task().then(resolve, reject))
+    pageQueues[kind].push(() => Promise.resolve().then(task).then(resolve, reject))
     void nextInPage()
   })
 }
@@ -507,9 +517,9 @@ async function nextInPage(): Promise<void> {
 const packing = new Set<Promise<void>>()
 
 /**
- * Held by an export from its last look at the compiles to the end of its build: a scene's build
- * that ends its compile meanwhile writes none of its files until it is let go, so the game never
- * packs half an HLOD. Answers the release.
+ * Held by an export from its last look at the compiles to the end of its build: a compile that
+ * ends meanwhile — a model's or a scene's, packed or not — writes none of its files until it is let
+ * go (`afterPacking`), so the game never packs half a model or half an HLOD. Answers the release.
  */
 export function holdPacking(): () => void {
   let release: () => void = () => undefined
@@ -521,9 +531,17 @@ export function holdPacking(): () => void {
   }
 }
 
-/** Once no export packs — asked again on waking: one that began meanwhile is waited for too. */
-async function packingOver(): Promise<void> {
+/**
+ * `then` — job `id` drawn as writing — once no export packs a game, the job parked meanwhile, its
+ * compile over (`waitingToWrite`). The last look and `then` run with no await between: an export
+ * that takes the hold just after finds the job writing, and waits for it.
+ */
+async function afterPacking<T>(id: string, then: () => T): Promise<T> {
+  const parked = packing.size > 0
+  if (parked) patchJob(id, { waitingToWrite: true })
   while (packing.size > 0) await Promise.all(packing)
+  if (parked) patchJob(id, { waitingToWrite: false })
+  return then()
 }
 
 function queueInPage(job: CompileJob) {
@@ -628,34 +646,54 @@ export function listSourceNodes(
   })
 }
 
-/** A page failure in the reader's words: what happened, then the compiler's own id, message,
- *  cause and action, which its catalogue gives in English. */
+/**
+ * A page failure as both readers are told it: what kind it is, then the compiler's own id and
+ * message, its cause and its action, which its catalogue gives in English.
+ */
+const failureParts = ({ kind, id, message, cause, action }: PageFailure) => ({
+  kind,
+  said: id ? `${id}: ${message}` : message,
+  cause,
+  action,
+})
+
+/** In the reader's words: its kind and the labels translated, the compiler's own parts as given. */
 function failureText(failure: PageFailure, bridgeReady: boolean): string {
-  const lead = i18n.t(PAGE_FAILURES[failure.kind])
+  const { kind, said, cause, action } = failureParts(failure)
   const hint =
-    failure.kind === 'memory' && !bridgeReady
+    kind === 'memory' && !bridgeReady
       ? i18n.t('compile.page.memoryHint', { max: PAGE_RAM_MB })
       : null
   return [
-    lead,
-    failure.id ? `${failure.id} : ${failure.message}` : failure.message,
-    failure.cause && i18n.t('compile.page.cause', { cause: failure.cause }),
-    failure.action && i18n.t('compile.page.action', { action: failure.action }),
+    i18n.t(PAGE_FAILURES[kind]),
+    said,
+    cause && i18n.t('compile.page.cause', { cause }),
+    action && i18n.t('compile.page.action', { action }),
     hint,
   ]
     .filter(part => part)
     .join(' — ')
 }
 
-/** The same in the compiler's own English, the reader's words left out: what an agent reads. */
-const failureCause = (failure: PageFailure): string =>
-  [
-    failure.id ? `${failure.id}: ${failure.message}` : failure.message,
-    failure.cause && `cause: ${failure.cause}`,
-    failure.action && `action: ${failure.action}`,
-  ]
+/** In an agent's: the same in English, its kind kept — out of memory, the GPU. */
+function failureCause(failure: PageFailure): string {
+  const { kind, said, cause, action } = failureParts(failure)
+  return [FAILURE_KINDS[kind], said, cause && `cause: ${cause}`, action && `action: ${action}`]
     .filter(part => part)
     .join(' — ')
+}
+
+/** Each kind of page failure, as an agent reads it. */
+const FAILURE_KINDS: Record<PageFailure['kind'], string> = {
+  cancelled: 'the compile was cancelled',
+  memory: 'the page does not have enough memory to compile this model',
+  gpu: 'the page’s GPU could not build this model’s HLODs',
+  module: 'the page’s compiler could not be loaded',
+  platform: 'this browser cannot compile in the page',
+  options: 'a compile option is refused',
+  source: 'the source file could not be read',
+  other: 'the compile failed',
+}
 
 const PAGE_FAILURES: Record<PageFailure['kind'], string> = {
   cancelled: 'compile.cancelled',
@@ -714,12 +752,7 @@ async function compileJobInPage(id: string, controller: AbortController) {
     } finally {
       patchJob(id, { peakBytes: events.end() })
     }
-    // A scene's build writes nothing while a game is packed: it would take half an HLOD.
-    if (job.world !== undefined) await packingOver()
-    // Stopped as the compile ended: its folder is not written, nor the job drawn as writing. Then
-    // no await before the job is drawn as writing (`writeInPage`): an export that looks now sees it.
-    signal.throwIfAborted()
-    await writeInPage(job, result, cache)
+    await writeInPage(job, result, cache, signal)
   } catch (error) {
     const failure = pageFailure(error)
     if (signal.aborted || failure.kind === 'cancelled')
@@ -744,11 +777,12 @@ async function compileJobInPage(id: string, controller: AbortController) {
 }
 
 /** The page's folder into the project, as the bridge's lands: what changed written, what is gone
- *  removed, the compiler's own files left out. */
+ *  removed, the compiler's own files left out — none while a game is packed (`afterPacking`). */
 async function writeInPage(
   job: CompileJob,
   result: BrowserCompilation,
   previous: ReadonlyMap<string, Uint8Array>,
+  signal: AbortSignal,
 ) {
   // The pointer is where the module wrote it, in the cache folder it was handed (`/cache`).
   const manifest = result.pointer.replace(/^\/cache\//, '')
@@ -758,14 +792,19 @@ async function writeInPage(
   const metrics = result.metrics
   const wallMs =
     isPlainRecord(metrics) && typeof metrics.wallMs === 'number' ? metrics.wallMs : null
-  patchJob(job.id, {
-    state: 'writing',
-    phase: 'write',
-    ratio: 1,
-    completed: 0,
-    total: write.length,
-    triangles: result.selectedTriangles,
-    compileMs: wallMs === null ? null : Math.round(wallMs),
+  await afterPacking(job.id, () => {
+    // Stopped as the compile ended, or while it waited: its folder is not written, nor the job
+    // drawn as writing.
+    signal.throwIfAborted()
+    patchJob(job.id, {
+      state: 'writing',
+      phase: 'write',
+      ratio: 1,
+      completed: 0,
+      total: write.length,
+      triangles: result.selectedTriangles,
+      compileMs: wallMs === null ? null : Math.round(wallMs),
+    })
   })
   let done = 0
   const writeOne = async ([path, bytes]: [string, Uint8Array]) => {

@@ -13,9 +13,11 @@ import {
   jobById,
   openProjectJobs,
   useCompileStore,
+  type CompileJob,
 } from './compileStore'
 import {
   holdPacking,
+  inPageTurn,
   listSourceNodes,
   retryCompile,
   startCompile,
@@ -406,18 +408,51 @@ describe('the page queue', () => {
   })
 
   // Its files, then its manifest, then the old ones removed: a game packed meanwhile would take
-  // half of it.
-  it('writes no scene’s build while an export packs the game', async () => {
-    const release = holdPacking()
+  // half of it — a scene's build or a model, one no scene names too.
+  for (const [what, start] of [
+    ['a scene’s build', sceneBuild],
+    ['a model', () => startCompile({ source: SOURCE, target: TARGET })],
+  ] satisfies [string, () => Promise<CompileJob>][])
+    it(`writes nothing of ${what} while an export packs the game, parked meanwhile`, async () => {
+      const release = holdPacking()
+      const job = await start()
+      await vi.waitFor(() => expect(mains()).toHaveLength(1))
+      held[0]?.end()
+
+      await vi.waitFor(() => expect(jobById(job.id)?.waitingToWrite).toBe(true))
+      await new Promise(resolve => setTimeout(resolve, 10))
+      expect(jobById(job.id)?.state).toBe('compiling')
+      release()
+
+      expect(await finished(job.id)).toMatchObject({ state: 'done', waitingToWrite: false })
+    })
+
+  // The hold taken in the very turn its compile ends: it writes after the game is packed.
+  it('writes no scene’s build that ends its compile as an export takes the hold', async () => {
     const building = await sceneBuild()
     await vi.waitFor(() => expect(mains()).toEqual(['scene.t3dworld']))
+
     held[0]?.end()
+    const release = holdPacking()
 
     await new Promise(resolve => setTimeout(resolve, 10))
-    expect(jobById(building.id)?.state).toBe('compiling')
+    expect(jobById(building.id)).toMatchObject({ state: 'compiling', waitingToWrite: true })
     release()
-
     expect(await finished(building.id)).toMatchObject({ state: 'done' })
+  })
+
+  // A task that throws at once is a refusal, and the next one runs.
+  it('goes on past a task that throws at once', async () => {
+    await expect(
+      inPageTurn('model', () => {
+        throw new Error('at once')
+      }),
+    ).rejects.toThrow('at once')
+
+    const model = await startCompile({ source: SOURCE, target: TARGET })
+    await vi.waitFor(() => expect(mains()).toEqual(['Robot.glb']))
+    held[0]?.end()
+    expect(await finished(model.id)).toMatchObject({ state: 'done' })
   })
 
   it('starts a scene’s build once no model compile is queued or running', async () => {

@@ -1,6 +1,7 @@
 import type { SceneMaterial, SceneMaterialPatch } from 'trillion3d'
 import { create } from 'zustand'
 import { RefusalForPerson } from '@/core/actions/registry'
+import { BLOCKED } from '@/features/compile/compileUi'
 import { jobIdIn } from '@/features/compile/jobSummary'
 import { i18n } from '@/i18n/i18n'
 import { withGltfJson } from '@/runtime/gltfContainer'
@@ -246,21 +247,37 @@ export const materialEdits = {
 /**
  * Its own model's recompile refused, though its materials are written into its source: the
  * agent's sentence names the jobs the other models made from it started, to wait on each
- * (`compile.wait`); the person reads it in their language, with why, and that the others compile
- * when one does — ⌘S trying again.
+ * (`compile.wait`); the person reads it in their language — `why`, the refusal's own lines for
+ * them or `notCompiledWhy`, then that the others compile when one does —, ⌘S trying again.
  */
-function ownRefused(model: string, error: string, others: readonly Recompiled[]): RefusalForPerson {
+function ownRefused(
+  own: Recompiled & { error: string },
+  others: readonly Recompiled[],
+  why: readonly string[],
+): RefusalForPerson {
   const started = others.flatMap(other => {
     const id = jobIdIn(other.job)
     return id ? [`${other.model} (job ${id})`] : []
   })
-  const notRecompiled = i18n.t('character.material.notRecompiled', { model, reason: error })
-  return started.length
-    ? new RefusalForPerson(
-        `${error}. The other models made from that source compile again: ${started.join(', ')} — compile.wait each`,
-        [notRecompiled, i18n.t('character.material.othersRecompiled')],
-      )
-    : new RefusalForPerson(error, [notRecompiled])
+  const toPerson = [
+    i18n.t('character.material.notRecompiled', { model: own.model }),
+    ...why,
+    ...(started.length ? [i18n.t('character.material.othersRecompiled')] : []),
+  ]
+  return new RefusalForPerson(
+    started.length
+      ? `${own.error}. The other models made from that source compile again: ${started.join(', ')} — compile.wait each`
+      : own.error,
+    toPerson,
+  )
+}
+
+/** Why no compile started, in the person's words: the page's own block, else that it did not. */
+async function notCompiledWhy(): Promise<string> {
+  // Fetched with a refusal alone: it reaches the bridge as it loads.
+  const { compileBlock, pageBlockNow } = await import('@/features/compile/compileAvailability')
+  const block = compileBlock(pageBlockNow())
+  return i18n.t(block ? BLOCKED[block] : 'character.material.compileNotStarted')
 }
 
 /**
@@ -281,7 +298,12 @@ export const saveMaterials = (manifest: string) =>
     // Not before: its own recompile refused leaves it unsaved, and the next save asks again —
     // the others compiled all the same, their jobs named so an agent can wait on them.
     const [own, ...others] = compiles
-    if (own?.error) throw ownRefused(own.model, own.error, others)
+    if (own?.error)
+      throw ownRefused(
+        { ...own, error: own.error },
+        others,
+        own.toPerson ?? [await notCompiledWhy()],
+      )
     materialEdits.markSaved(manifest, written)
     return { source, materials: [...changes.keys()], compiles }
   })

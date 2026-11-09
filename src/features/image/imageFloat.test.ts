@@ -315,7 +315,7 @@ describe('what a float picture refuses', () => {
   })
 
   // A sky that came with one is never stuck with it: only a change bringing one in is refused.
-  it('lets an old style in screen be edited around, switched off and removed', async () => {
+  it('lets an old style in screen be edited, switched off and on, and removed', async () => {
     await opened(SKY)
     const blend: BlendMode = 'screen'
     const screen = { ...defaultStyle('colorOverlay'), blend }
@@ -331,12 +331,13 @@ describe('what a float picture refuses', () => {
 
     await act('image.setLayerStyle', { path: SKY, style: 'dropShadow', distance: 8 })
     await act('image.setLayerStyle', { path: SKY, style: 'colorOverlay', enabled: false })
-    // Greyed where it would be switched back on, saying why: Image › Layer styles, and its eye.
-    expect(refusalAt(SKY, 'styleColorOverlay')).toBe(refusalWords('floatBlend'))
+    await act('image.setLayerStyle', { path: SKY, style: 'colorOverlay', enabled: true })
+    expect(styles()?.colorOverlay).toMatchObject({ blend: 'screen', enabled: true })
+    // Another mode that cuts is brought in: refused, the way out named.
     expect(
-      await refused('image.setLayerStyle', { path: SKY, style: 'colorOverlay', enabled: true }),
+      await refused('image.setLayerStyle', { path: SKY, style: 'colorOverlay', blend: 'overlay' }),
     ).toMatch(
-      /colorOverlay would blend in screen.*\(blend\), or remove it \(image\.removeLayerStyle\)/,
+      /tones between 0 and 1.*for its colorOverlay, or remove the colorOverlay \(image\.removeLayerStyle\)/,
     )
     await act('image.removeLayerStyle', { path: SKY, style: 'colorOverlay' })
 

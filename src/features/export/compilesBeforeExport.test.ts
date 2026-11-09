@@ -211,12 +211,64 @@ describe('an export with compiles under way', () => {
     expect(steps).toEqual(['held', 'built', 'released'])
   })
 
-  it('lets go of the hold when it refuses after its last look', async () => {
+  // Its sources read before: a refusal never holds a compile from writing.
+  it('refuses before it takes the hold', async () => {
     holding({ ...CRATE, state: 'failed' })
 
     await expect(exported()).rejects.toBeInstanceOf(RefusalForPerson)
 
-    expect(steps).toEqual(['held', 'released'])
+    expect(steps).toEqual([])
+  })
+
+  // No compile writes once the hold is taken; one writing already ends first.
+  it('waits, once it holds, for a write under way of a model no scene names', async () => {
+    holding(compileJob('spare', 'writing', { source: 'Models/Spare.glb', target: 'Models/Spare' }))
+
+    const waiting = exported()
+    await vi.waitFor(() => expect(steps).toEqual(['held']))
+    expect(await settled(waiting)).toBe(false)
+    patchJob('spare', { state: 'done' })
+
+    await expect(waiting).resolves.toEqual(QUIET)
+    expect(steps).toEqual(['held', 'built', 'released'])
+  })
+
+  // Its compiles start one by one after the page's checks: read again at each turn.
+  it('sees a preparation begun while it waits, and waits for its compiles', async () => {
+    holding(CRATE)
+    const waiting = exported()
+    await vi.waitFor(() => expect(logged()).toHaveLength(1))
+
+    let started: () => void = () => undefined
+    preparing.done = new Promise(resolve => (started = () => resolve()))
+    patchJob('crate', { state: 'done' })
+    expect(await settled(waiting)).toBe(false)
+    holding(LAMP, { ...CRATE, state: 'done' })
+    started()
+
+    expect(await settled(waiting)).toBe(false)
+    patchJob('lamp', { state: 'done' })
+    await expect(waiting).resolves.toEqual(QUIET)
+    expect(steps).toEqual(['held', 'built', 'released'])
+  })
+
+  // Done computing, it waits to write while another export packs: a short wait, nothing to stop.
+  it('waits for a scene’s HLOD that waits to write while another export packs, never refused', async () => {
+    let first: () => void = () => undefined
+    const packing = buildAfterCompiles(
+      () => new Promise<void>(resolve => (first = () => resolve())),
+    )
+    await vi.waitFor(() => expect(steps).toEqual(['held']))
+    holding({ ...HLOD, waitingToWrite: true }, { ...LAMP, runner: 'page', state: 'queued' })
+
+    const second = exported()
+    expect(await settled(second)).toBe(false)
+    first()
+    await packing
+    patchJob('hlod', { state: 'done', waitingToWrite: false })
+    patchJob('lamp', { state: 'done' })
+
+    await expect(second).resolves.toEqual(QUIET)
   })
 
   // A model no scene places, or one whose source is gone, holds the game back for nothing.

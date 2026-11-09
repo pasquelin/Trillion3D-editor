@@ -305,7 +305,8 @@
         "blend": "Blend"
       },
       "blendAfterSave": "A move into or out of Blend shows after saving (⌘S), which recompiles the model.",
-      "notRecompiled": "{{model}} was not compiled again ({{reason}}): its materials are written into its source, but the scene and exported games keep the old model until its next compile. ⌘S tries again.",
+      "notRecompiled": "{{model}} was not compiled again: its materials are written into its source, but the scene and exported games keep the old model until its next compile. ⌘S tries again.",
+      "compileNotStarted": "Its compile could not start.",
       "othersRecompiled": "The other models made from that source are compiled again."
     }
   }
