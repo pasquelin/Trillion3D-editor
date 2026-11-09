@@ -6,6 +6,7 @@ import { GreyedGroup } from '@/components/GreyedGroup'
 import { Separator } from '@/components/Separator'
 import { PANE_TOOLBAR_ASIDE } from '@/components/styles'
 import { ToggleMenu } from '@/components/ToggleMenu/ToggleMenu'
+import { besideColumn } from '@/components/Toolbar/paneColumn'
 import { Toolbar } from '@/components/Toolbar/Toolbar'
 import { act } from '@/core/actions/registry'
 import { cn } from '@/helpers/cn'
@@ -92,22 +93,9 @@ export function ViewportSnapBar({ after, overGame }: ViewportSnapBarProps) {
       orientation="horizontal"
       label={t('snapBar.title')}
       // On a viewport narrower than the bar, its controls wrap inside it rather than run past
-      // the edge — the editor's one departure, as for the column. `max-w` stops at the pane's
-      // own inset on the far side.
-      className={cn(
-        PANE_TOOLBAR_ASIDE,
-        'max-w-[calc(100%-var(--sc-pane-aside)-0.5rem)] flex-wrap',
-        overGame && 'z-40',
-      )}
-      // The column's start inset and the gap between the two bars, both `0.5rem`.
-      style={
-        after === undefined
-          ? undefined
-          : {
-              insetInlineStart: `calc(${after}px + 1rem)`,
-              maxWidth: `calc(100% - ${after}px - 1.5rem)`,
-            }
-      }
+      // the edge — the editor's one departure, as for the column (`PANE_TOOLBAR_ASIDE`).
+      className={cn(PANE_TOOLBAR_ASIDE, overGame && 'z-40')}
+      style={besideColumn(after)}
       extras={
         <>
           <GreyedGroup reason={said(waits.bar)} hint={HINT_BOTTOM} className="flex items-center">

@@ -39,6 +39,7 @@ import {
 } from './canvasState'
 import { allLayers, clampOpacity, isGroup } from './canvasStateTree'
 import { readStyles } from './layerStyles'
+import { sideCount } from './shapeGeometry'
 
 const GROUP_ISOLATIONS: readonly GroupIsolation[] = ['pass-through', 'isolate']
 function reviveGroup(
@@ -93,7 +94,9 @@ function reviveShape(source: Record<string, unknown>, base: LayerBase): ShapeLay
     shape,
     from: revivePoint(source.from),
     to: revivePoint(source.to),
-    sides: typeof source.sides === 'number' ? source.sides : DEFAULT_SHAPE_SIDES,
+    // A count out of range, written by hand, becomes the one the ring is drawn with (`sideCount`):
+    // the field that edits it then reads what the picture shows.
+    sides: typeof source.sides === 'number' ? sideCount(source.sides) : DEFAULT_SHAPE_SIDES,
     fill: typeof source.fill === 'number' ? source.fill : null,
     stroke: reviveStroke(source.stroke),
     ...(shape === 'path' ? { subpaths: reviveSubpaths(source.subpaths) } : {}),

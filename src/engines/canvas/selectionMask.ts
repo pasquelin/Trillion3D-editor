@@ -1,4 +1,5 @@
-import { BufferImageSource, defaultFilterVert, Filter, Sprite, Texture } from 'pixi.js'
+import { defaultFilterVert, Filter, Sprite, type Texture } from 'pixi.js'
+import { premultipliedTexture } from './canvasEngineSupport2'
 import type { RasterSelection } from './canvasSelection'
 import { FRAGMENT_PRELUDE } from './shaderPrelude'
 
@@ -13,15 +14,7 @@ export function selectionSprite(selection: RasterSelection): Sprite {
   // A cell's byte in all four channels at once: 0x01010101 spreads one byte over a word.
   const words = new Uint32Array(resource.buffer)
   for (let at = 0; at < alpha.length; at += 1) words[at] = alpha[at] * 0x01010101
-  // Already premultiplied: multiplied again on its way up, a half-taken cell would lay a quarter.
-  const source = new BufferImageSource({
-    resource,
-    width,
-    height,
-    format: 'rgba8unorm',
-    alphaMode: 'premultiplied-alpha',
-  })
-  const sprite = new Sprite(new Texture({ source }))
+  const sprite = new Sprite(premultipliedTexture(resource, width, height))
   sprite.position.set(bounds.x, bounds.y)
   sprite.scale.set(bounds.width / width, bounds.height / height)
   return sprite

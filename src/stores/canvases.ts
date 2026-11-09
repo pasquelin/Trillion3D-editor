@@ -14,7 +14,7 @@ import { currentEditGesture, mergesInto, type EditGesture } from '@/core/gesture
 import { createKeyedHistory, reached } from '@/core/historySteps'
 import type { LayerPixels } from '@/engines/canvas/CanvasEngine'
 import type { CanvasState } from '@/engines/canvas/canvasState'
-import { collapseLayer, revealLayer, selectLayer } from '@/engines/canvas/commands'
+import { collapseLayers, revealLayer, selectLayer } from '@/engines/canvas/commands'
 import { i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
 
@@ -208,9 +208,20 @@ export function armCanvasLayer(path: string, layerId: string): void {
   )
 }
 
-/** Folds a group of the stack, or opens it — a way of looking, out of the history too. */
-export function foldCanvasLayer(path: string, layerId: string, collapsed: boolean): void {
-  patchEntry(path, entry => ({ ...entry, state: collapseLayer(entry.state, layerId, collapsed) }))
+/**
+ * Folds groups of the stack, or layers' adjustments, or opens them — a way of looking, out of the
+ * history too. Several in one change and one pass: the panel's Fold all redraws the list once.
+ * None to change, and the store is left alone.
+ */
+export function foldCanvasLayers(
+  path: string,
+  layerIds: readonly string[],
+  collapsed: boolean,
+): void {
+  patchEntry(path, entry => {
+    const state = collapseLayers(entry.state, new Set(layerIds), collapsed)
+    return state === entry.state ? entry : { ...entry, state }
+  })
 }
 
 /** Opens what hides a layer's rows in the Layers panel (`revealLayer`), out of the history too. */

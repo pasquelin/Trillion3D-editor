@@ -1,8 +1,11 @@
 {
   "imageView": {
     "zoom": "{{value}}——实际大小",
+    "zoomBar": "视图缩放",
     "zoomIn": "放大视图",
+    "zoomInHint": "放大视图一档，以其中心为准",
     "zoomOut": "缩小视图",
+    "zoomOutHint": "缩小视图一档，以其中心为准",
     "fit": "适应",
     "fitHint": "让图像适应窗口",
     "actualHint": "实际大小——图像的一个像素对应屏幕的一个像素"

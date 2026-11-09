@@ -13,6 +13,10 @@ const DECIMALS = 2
  */
 const EXACT_DECIMALS = 20
 
+/** A value as the number beside a track reads it — the rule a bar's summary of it follows too. */
+export const readingOf = (value: number, language: string): string =>
+  formatDecimal(value, language, { digits: DECIMALS })
+
 /**
  * The number beside a track, cut to what the layout can hold.
  *
@@ -23,9 +27,7 @@ const EXACT_DECIMALS = 20
  */
 export function Readout({ values }: { values: readonly number[] }) {
   const { i18n } = useTranslation()
-  const shown = values
-    .map(value => formatDecimal(value, i18n.language, { digits: DECIMALS }))
-    .join('–')
+  const shown = values.map(value => readingOf(value, i18n.language)).join('–')
   // Exact, and in the reader's language too: the tooltip is the same number said in full, not
   // another number — and it is what a screen reader speaks.
   const exact = values

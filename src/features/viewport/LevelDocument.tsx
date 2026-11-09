@@ -1,10 +1,11 @@
 import { mdiCubeOutline } from '@mdi/js'
 import type { IDockviewPanelProps } from 'dockview-react'
-import { useRef, useState, useSyncExternalStore } from 'react'
+import { useRef, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { act } from '@/core/actions/registry'
 import { EmptyState } from '@/components/EmptyState'
+import { useColumnWidth } from '@/components/Toolbar/paneColumn'
 import { PlayOverlay } from '@/features/play/PlayOverlay'
 import type { DocumentParams } from '@/features/shell/documents'
 import { formatDecimal } from '@/helpers/format'
@@ -47,7 +48,8 @@ export function LevelDocument(_props: IDockviewPanelProps<DocumentParams>) {
     const [id = '', name = ''] = entry.split('\u0000')
     return { id, name }
   })
-  const [column, setColumn] = useState<number | undefined>(undefined)
+  // The column's width, so the snap bar starts past it once it wraps into two.
+  const column = useColumnWidth()
 
   return (
     <div
@@ -101,7 +103,9 @@ export function LevelDocument(_props: IDockviewPanelProps<DocumentParams>) {
           game runs the column stays mounted, as ADS keeps it, but under the game and `inert`;
           the snap bar stays over the game, so Stop sits exactly where Play was. In ADS's order,
           the four views' names between the two: over the snap bar, under the column. */}
-      {viewport && <ViewportSnapBar after={playing ? undefined : column} overGame={playing} />}
+      {viewport && (
+        <ViewportSnapBar after={playing ? undefined : column.width} overGame={playing} />
+      )}
       {viewport && quad && (
         <ViewportPaneGrid
           views={panes}
@@ -110,8 +114,9 @@ export function LevelDocument(_props: IDockviewPanelProps<DocumentParams>) {
         />
       )}
       {viewport && (
-        <div className="contents" inert={playing}>
-          <ViewportToolbar onWidth={setColumn} />
+        // `contents`: a handle on the column for its measure, with no box of its own.
+        <div ref={column.holder} className="contents" inert={playing}>
+          <ViewportToolbar />
         </div>
       )}
       {navigating && !playing && <ViewportNavigationHint />}

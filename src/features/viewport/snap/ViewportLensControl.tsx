@@ -2,8 +2,10 @@ import { mdiCameraIris } from '@mdi/js'
 import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SliderField } from '@/components/SliderField'
+import { FLYOUT_FORM } from '@/components/styles'
 import { ToggleMenu } from '@/components/ToggleMenu/ToggleMenu'
 import { act } from '@/core/actions/registry'
+import { cn } from '@/helpers/cn'
 import { currentViewport, watchViewport } from '@/engine/viewportRegistry'
 import { formatDecimal } from '@/helpers/format'
 import { resetTo } from '@/helpers/resetTo'
@@ -46,7 +48,7 @@ export function ViewportLensControl() {
       valueName={t('snapBar.lensSettings')}
       rowCount={2}
       rows={() => (
-        <div className="flex w-96 flex-col gap-2 p-1 pr-2">
+        <div className={cn(FLYOUT_FORM, 'w-96')}>
           <SliderField
             label={t('snapBar.lensFov')}
             scId="snapBar.lensFov"

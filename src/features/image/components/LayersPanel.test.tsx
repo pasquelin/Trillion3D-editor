@@ -499,6 +499,33 @@ describe('the Layers panel’s title row', () => {
     expect(container.childElementCount).toBe(0)
   })
 
+  // As every panel holding a tree: one button, its word following what there is to do.
+  it('folds every group while one is open, and unfolds them all once none is', () => {
+    showPicture([background, groupLayer('g', 'Dossier', [paint])], 'bg')
+    const { unmount } = render(<LayersPanelActions />)
+
+    fireEvent.click(screen.getByRole('button', { name: t('inspector.foldAll') }))
+    expect(lastInput('image.foldLayer')).toEqual({ path: PICTURE, all: true, collapsed: true })
+    unmount()
+
+    showPicture([background, { ...groupLayer('g', 'Dossier', [paint]), collapsed: true }], 'bg')
+    render(<LayersPanelActions />)
+    fireEvent.click(screen.getByRole('button', { name: t('inspector.unfoldAll') }))
+    expect(lastInput('image.foldLayer')).toEqual({ path: PICTURE, all: true, collapsed: false })
+  })
+
+  // Rule 9: greyed, its tooltip saying what folds, rather than doing nothing under a click.
+  it('greys Fold all on a stack where nothing folds, and says what would', () => {
+    showPicture([background, paint], 'paint')
+    render(<LayersPanelActions />)
+
+    const fold = screen.getByRole('button', { name: t('inspector.unfoldAll') })
+    expect(fold.getAttribute('aria-disabled')).toBe('true')
+    expect(fold.getAttribute('data-tooltip-content')).toContain(t('layers.nothingToFold'))
+    fireEvent.click(fold)
+    expect(lastInput('image.foldLayer')).toBeUndefined()
+  })
+
   it('adds a layer, and an adjustment to the active layer rather than a layer', () => {
     showPicture([background], 'bg')
     render(<LayersPanelActions />)

@@ -39,7 +39,7 @@ import {
 import { applySelection, deselectAll, rangeBetween } from '@/helpers/selection'
 import { newId } from '@/helpers/ids'
 import { i18n } from '@/i18n/i18n'
-import { foldCanvasLayer } from '@/stores/canvases'
+import { foldCanvasLayers } from '@/stores/canvases'
 import { noProject } from '@/stores/project'
 import {
   editing,
@@ -59,7 +59,7 @@ import {
 } from './actionSupport'
 import { stemOf } from './imageFiles'
 import { layerNodes, levelIndexOf, levelSize } from './layerNodes'
-import { cleared, namesOf } from './layerRules'
+import { cleared, namesOf, throwRefusal } from './layerRules'
 
 /**
  * The Layers panel as agents drive it — ADS's layer stack: add, delete, duplicate, rename,
@@ -378,18 +378,27 @@ export const LAYER_ACTIONS: ActionDef[] = [
     name: 'image.foldLayer',
     title: 'actions.image.foldLayer',
     description:
-      'Folds a group of a picture in the Layers panel, hiding its layers and adjustments from the list, or a layer’s adjustments, or opens them (collapsed: false) — what its arrow does. Nothing drawn changes: what is folded still shows on the picture. image.get says whether each is folded (collapsed). Not an undo step.',
-    input: withPath({ layerId: LAYER_ID, collapsed: z.boolean() }),
+      'Folds a group of a picture in the Layers panel, hiding its layers, adjustments and styles from the list, or a layer’s adjustments and styles, or opens them (collapsed: false) — what its arrow does. all true, without layerId: every group and every layer with adjustments or styles at once — the panel’s Fold all / Unfold all; those already so are left alone, and a picture where none folds is refused. Nothing drawn changes: what is folded still shows on the picture. image.get says whether each is folded (collapsed). Not an undo step.',
+    input: withPath({
+      layerId: LAYER_ID,
+      collapsed: z.boolean(),
+      all: z.boolean().optional().describe('true: every layer that folds, at once'),
+    }).refine(input => !(input.all && input.layerId !== undefined), {
+      message: 'Give layerId, or all: true, not both: all folds every layer that folds',
+    }),
     risk: 'read',
     unavailable: noProject,
-    run: async ({ path, layerId, collapsed }) => {
+    run: async ({ path, layerId, collapsed, all }) => {
       const chosen = (await engineOf(path)).at()
-      const layer = layerOf(chosen, layerId)
-      if (!folds(layer))
-        throw new Error(
-          `${layer.name} has nothing under it to fold: only a group, or a layer with adjustments, folds`,
-        )
-      foldCanvasLayer(chosen, layer.id, collapsed)
+      const one = all ? null : layerOf(chosen, layerId)
+      const layers = one ? [one] : allLayers(stackOf(chosen).layers)
+      // The panel greys its Fold all then, and its tooltip says the same.
+      throwRefusal(layers.some(folds) ? null : 'nothingFolds', one)
+      foldCanvasLayers(
+        chosen,
+        layers.map(layer => layer.id),
+        collapsed,
+      )
       return report(chosen)
     },
   }),

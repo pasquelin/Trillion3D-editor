@@ -105,7 +105,7 @@ describe('the pen’s options', () => {
     showPicture([wall], 'wall')
     useCanvasViews.getState().setTool(PICTURE, 'pen')
     const { container, rerender } = render(<ImageToolOptions path={PICTURE} inset={0} />)
-    expect(field('image.brush.menu')).not.toBeNull()
+    expect(field('image.toolSettings.menu')).not.toBeNull()
 
     act(() => useCanvasViews.getState().setTool(PICTURE, 'slice'))
     rerender(<ImageToolOptions path={PICTURE} inset={0} />)
