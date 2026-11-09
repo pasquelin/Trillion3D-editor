@@ -305,7 +305,8 @@
         "blend": "Mesclagem"
       },
       "blendAfterSave": "A passagem para Mesclagem ou para fora dela aparecerá após salvar (⌘S), que recompila o modelo.",
-      "notRecompiled": "{{model}} não foi recompilado ({{reason}}): os materiais dele são gravados na fonte, mas a cena e os jogos exportados mantêm o modelo antigo até a próxima compilação. ⌘S tenta de novo.",
+      "notRecompiled": "{{model}} não foi recompilado: os materiais dele são gravados na fonte, mas a cena e os jogos exportados mantêm o modelo antigo até a próxima compilação. ⌘S tenta de novo.",
+      "compileNotStarted": "A compilação dele não pôde começar.",
       "othersRecompiled": "Os outros modelos feitos dessa fonte são recompilados."
     }
   }

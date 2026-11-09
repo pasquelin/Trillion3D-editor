@@ -1,5 +1,4 @@
-import { messageOf } from '@shared/guards'
-import { actionNamed, runAction } from '@/core/actions/registry'
+import { actionNamed, RefusalForPerson, refusalOf, runAction } from '@/core/actions/registry'
 import { modelsCompiledFrom } from '@/features/compile/sourceModels'
 import { keyedQueue } from '@/helpers/keyedQueue'
 import { keptOriginalIn, modelFolderOfManifest } from '@/model/compiledModel'
@@ -70,13 +69,23 @@ async function recompile(manifest: string): Promise<unknown> {
     { model: modelFolderOfManifest(manifest) },
     'ui',
   )
-  if (!rebuilt.ok)
-    throw new Error(`Source written, not recompiled (compile.rebuild asks again): ${rebuilt.error}`)
+  if (!rebuilt.ok) {
+    const said = `Source written, not recompiled (compile.rebuild asks again): ${rebuilt.error}`
+    throw rebuilt.toPerson ? new RefusalForPerson(said, rebuilt.toPerson) : new Error(said)
+  }
   return rebuilt.data
 }
 
-/** A model compiled again, or why not: what an edit answers of each model of its source. */
-export type Recompiled = { model: string; job: unknown; error: string | null }
+/**
+ * A model compiled again, or why not: what an edit answers of each model of its source — and,
+ * when the refusal gave them, its lines in a person's words (`toPerson`).
+ */
+export type Recompiled = {
+  model: string
+  job: unknown
+  error: string | null
+  toPerson?: readonly string[]
+}
 
 /**
  * Each model compiled again, a refusal answered in its place rather than thrown: the source is
@@ -87,7 +96,10 @@ const recompileEach = (manifests: readonly string[]): Promise<Recompiled[]> =>
     manifests.map(model =>
       recompile(model).then(
         (job): Recompiled => ({ model, job, error: null }),
-        (error: unknown): Recompiled => ({ model, job: null, error: messageOf(error) }),
+        (thrown: unknown): Recompiled => {
+          const { error, toPerson } = refusalOf(thrown)
+          return { model, job: null, error, ...(toPerson ? { toPerson } : {}) }
+        },
       ),
     ),
   )

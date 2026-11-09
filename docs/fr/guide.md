@@ -810,28 +810,30 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   quelle à une exposition de 0 (les couleurs les plus sombres, sous 1/255 une fois linéaires,
   donnent du noir), et une image ordinaire placée dessus garde les couleurs qu'elle montre.
   Ce qui lit des tons entre 0 et 1 couperait la lumière au-delà de 1 et est grisé, la bulle disant
-  pourquoi : les réglages Niveaux, Courbes, Inverser, Postériser, Seuil, Teinte/Saturation et Noir et
-  blanc ; les filtres autres que les flous, la mosaïque et le décalage ; les modes de fusion autres
-  que Normal, Produit, Obscurcir, Éclaircir, Différence et Soustraction (les autres sont grisés) ; l'export en PNG, JPEG, WebP et PSD. **⌘S** réécrit le fichier dans son format (un `.hdr`
-  en RGBE, un `.exr` en OpenEXR compressé tel qu'il a été lu : mêmes canaux, chacun dans son type,
-  même fenêtre ; les canaux que l'éditeur ne lit pas, une profondeur par exemple, ne sont pas gardés et
-  le journal les nomme) ; ses calques y sont fusionnés, ce que le journal dit, car ni l'un ni l'autre
-  ne garde de calques, et ses tracés et ses tranches n'y sont pas gardés, ce que le journal dit
-  aussi : ils restent dans l'onglet tant qu'il est ouvert. C'est l'image qui décide, pas son nom :
-  un ciel renommé en `.png`, ou une image ordinaire renommée en `.hdr`, refuse d'être enregistré en
-  disant pourquoi ; redonnez-lui un nom de sa sorte. L'écriture se fait en arrière-plan : la page ne
-  gèle pas, même pour un ciel 8K. Une image en flottants pèse deux ou quatre fois une image
-  ordinaire (128 Mio par calque pour un ciel de 4096 × 2048 en 32 bits) : la mémoire gardée pour
-  annuler la compte ainsi, et tient donc moins de traits. Le ciel qui porte l'image — celui de la
-  scène, ou l'onglet du ciel — suit chaque retouche en direct, avant tout enregistrement : sa
-  lumière au-delà de 1 éclaire la scène, et le fond du ciel la montre coupée au blanc
-  (`ecarts-moteur.md`). Une image qu'aucun ciel ne porte ne coûte rien tant qu'elle n'est pas
-  enregistrée. Sur une carte graphique sans flottants (WebGL 2 et ses tampons flottants), l'image
-  s'affiche coupée à 1, mais rien n'y est peint ni enregistré, et le journal le dit ; sans mélange
-  de flottants 32 bits, elle est tenue en 16 bits. Des pixels effacés jusqu'à la transparence
-  ajoutent un canal alpha à un `.exr` qui n'en avait pas ; un `.hdr` n'en tient pas, et le journal
-  dit que la transparence est perdue. Les modes de fusion qui couperaient la lumière sont grisés
-  dans Détails, ceux d'un calque comme celui d'un style, la bulle disant pourquoi.
+  pourquoi : les réglages Niveaux, Courbes, Inverser, Postériser, Seuil, Teinte/Saturation et Noir
+  et blanc ; les filtres autres que les flous, la mosaïque et le décalage ; les modes de fusion
+  autres que Normal, Produit, Obscurcir, Éclaircir, Différence et Soustraction (les autres sont
+  grisés), pour un calque comme pour un style — un style arrivé avec l'un d'eux, dans un `.exr`,
+  s'éteint et se rallume librement ; l'export en PNG, JPEG, WebP et PSD. **⌘S** réécrit le fichier
+  dans son format (un `.hdr` en RGBE, un `.exr` en OpenEXR compressé tel qu'il a été lu : mêmes
+  canaux, chacun dans son type, même fenêtre ; les canaux que l'éditeur ne lit pas, une profondeur
+  par exemple, ne sont pas gardés et le journal les nomme) ; ses calques y sont fusionnés, ce que le
+  journal dit, car ni l'un ni l'autre ne garde de calques, et ses tracés et ses tranches n'y sont
+  pas gardés, ce que le journal dit aussi : ils restent dans l'onglet tant qu'il est ouvert. C'est
+  l'image qui décide, pas son nom : un ciel renommé en `.png`, ou une image ordinaire renommée en
+  `.hdr`, refuse d'être enregistré en disant pourquoi ; redonnez-lui un nom de sa sorte. L'écriture
+  se fait en arrière-plan : la page ne gèle pas, même pour un ciel 8K. Une image en flottants pèse
+  deux ou quatre fois une image ordinaire (128 Mio par calque pour un ciel de 4096 × 2048 en 32
+  bits) : la mémoire gardée pour annuler la compte ainsi, et tient donc moins de traits. Le ciel qui
+  porte l'image — celui de la scène, ou l'onglet du ciel — suit chaque retouche en direct, avant
+  tout enregistrement : sa lumière au-delà de 1 éclaire la scène, et le fond du ciel la montre
+  coupée au blanc (`ecarts-moteur.md`). Une image qu'aucun ciel ne porte ne coûte rien tant qu'elle
+  n'est pas enregistrée. Sur une carte graphique sans flottants (WebGL 2 et ses tampons flottants),
+  l'image s'affiche coupée à 1, mais rien n'y est peint ni enregistré, et le journal le dit ; sans
+  mélange de flottants 32 bits, elle est tenue en 16 bits. Des pixels effacés jusqu'à la
+  transparence ajoutent un canal alpha à un `.exr` qui n'en avait pas ; un `.hdr` n'en tient pas, et
+  le journal dit que la transparence est perdue. Les modes de fusion qui couperaient la lumière sont
+  grisés dans Détails, ceux d'un calque comme celui d'un style, la bulle disant pourquoi.
 - **Nouvelle image** : Fichier › Nouveau, le **+** du Navigateur de contenu dans le dossier des
   images, ou le menu clic droit d'un emplacement de texture (« Nouvelle image ») ou de la source
   d'un ciel (« Nouvelle image de ciel ») : une image vierge d'un format de départ — texture
