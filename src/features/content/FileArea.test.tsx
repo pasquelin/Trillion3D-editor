@@ -161,3 +161,23 @@ describe('a narrow list', () => {
     expect(shownColumns(36, true)).toEqual(['folder', 'type', 'size'])
   })
 })
+
+describe('an empty folder in the list view', () => {
+  it('takes a file of the disk dropped on it, as the grid does', () => {
+    render(<FileArea listing={{ ...listing(), folders: [], entries: [] }} />)
+    // A drag from the disk names its files only at the drop: at hover it carries the type alone.
+    const dataTransfer = {
+      types: ['Files'],
+      items: [],
+      files: [],
+      dropEffect: 'none',
+      getData: () => '',
+    }
+    const blank = screen.getByText('Ce dossier ne contient rien.')
+
+    // `fireEvent` answers false when the handler took the drop (`preventDefault`).
+    expect(fireEvent.dragOver(blank, { dataTransfer })).toBe(false)
+    expect(dataTransfer.dropEffect).toBe('copy')
+    expect(fireEvent.drop(blank, { dataTransfer })).toBe(false)
+  })
+})
