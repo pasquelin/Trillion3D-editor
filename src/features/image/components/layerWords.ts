@@ -1,5 +1,16 @@
 import type { ToneChannel } from '@/engines/canvas/adjustmentParams'
-import { mdiFolderOutline, mdiFormatText, mdiImageOutline, mdiTune } from '@mdi/js'
+import {
+  mdiBorderOutside,
+  mdiBoxShadow,
+  mdiBrightness6,
+  mdiFlare,
+  mdiFolderOutline,
+  mdiFormatColorFill,
+  mdiFormatText,
+  mdiImageOutline,
+  mdiShimmer,
+  mdiTune,
+} from '@mdi/js'
 import type { BlendMode } from '@shared/domain/canvasBlend'
 import {
   textLayer,
@@ -7,9 +18,11 @@ import {
   type Layer,
   type LayerKind,
   type LayerLocks,
+  type LayerStyleKind,
   type ShapeKind,
   type TextLayer,
 } from '@/engines/canvas/canvasState'
+import type { StyleField } from '@/engines/canvas/layerStyles'
 import type { Point, Size } from '@/engines/core/geometry'
 import { i18n } from '@/i18n/i18n'
 import { shapeTool } from '../imageTools'
@@ -137,6 +150,56 @@ export const ADJUSTMENT_WORDS: Record<AdjustmentKind, { label: string; hint: str
   posterize: { label: 'adjustment.posterize', hint: 'adjustment.posterizeHint' },
   threshold: { label: 'adjustment.threshold', hint: 'adjustment.thresholdHint' },
 }
+
+/** Each layer style: its name, what it draws, and its glyph in the menus. */
+export const STYLE_WORDS: Record<LayerStyleKind, { label: string; hint: string; icon: string }> = {
+  dropShadow: {
+    label: 'layerStyle.dropShadow',
+    hint: 'layerStyle.dropShadowHint',
+    icon: mdiBoxShadow,
+  },
+  innerShadow: {
+    label: 'layerStyle.innerShadow',
+    hint: 'layerStyle.innerShadowHint',
+    icon: mdiBrightness6,
+  },
+  outerGlow: { label: 'layerStyle.outerGlow', hint: 'layerStyle.outerGlowHint', icon: mdiFlare },
+  innerGlow: { label: 'layerStyle.innerGlow', hint: 'layerStyle.innerGlowHint', icon: mdiShimmer },
+  stroke: { label: 'layerStyle.stroke', hint: 'layerStyle.strokeHint', icon: mdiBorderOutside },
+  colorOverlay: {
+    label: 'layerStyle.colorOverlay',
+    hint: 'layerStyle.colorOverlayHint',
+    icon: mdiFormatColorFill,
+  },
+}
+
+/** Each setting of a style, with what it does. */
+const STYLE_FIELD_WORDS: Record<StyleField, { label: string; hint: string }> = {
+  color: { label: 'layerStyle.color', hint: 'layerStyle.colorHint' },
+  opacity: { label: 'layerStyle.opacity', hint: 'layerStyle.opacityHint' },
+  angle: { label: 'layerStyle.angle', hint: 'layerStyle.angleHint' },
+  distance: { label: 'layerStyle.distance', hint: 'layerStyle.distanceHint' },
+  spread: { label: 'layerStyle.spread', hint: 'layerStyle.spreadHint' },
+  size: { label: 'layerStyle.size', hint: 'layerStyle.sizeHint' },
+  position: { label: 'layerStyle.position', hint: 'layerStyle.positionHint' },
+  source: { label: 'layerStyle.source', hint: 'layerStyle.sourceHint' },
+  blend: { label: 'layerStyle.blend', hint: 'layerStyle.blendHint' },
+}
+
+/** Where a kind names a setting its own way: an inner effect chokes, a stroke's size is its width. */
+const OWN_FIELD_WORDS: Partial<
+  Record<LayerStyleKind, Partial<Record<StyleField, { label: string; hint: string }>>>
+> = {
+  innerShadow: { spread: { label: 'layerStyle.choke', hint: 'layerStyle.chokeHint' } },
+  innerGlow: { spread: { label: 'layerStyle.choke', hint: 'layerStyle.chokeHint' } },
+  stroke: { size: { label: 'layerStyle.width', hint: 'layerStyle.widthHint' } },
+}
+
+/** What `field` of a style of `kind` is called, and what it does. */
+export const styleFieldWords = (
+  kind: LayerStyleKind,
+  field: StyleField,
+): { label: string; hint: string } => OWN_FIELD_WORDS[kind]?.[field] ?? STYLE_FIELD_WORDS[field]
 
 export const KIND_NAMES: Record<LayerKind, string> = {
   pixel: 'imageDetails.layerKind_pixel',

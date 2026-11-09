@@ -56,8 +56,9 @@ async function open(layers: Layer[] = STACK): Promise<void> {
       },
       flattenedPixels: () => image([10, 20, 30, 255]),
       layerPictures: () => [
-        { layerId: 'layer-1', left: 0, top: 0, image: image([255, 0, 0, 255]) },
-        { layerId: 'ink', left: 0, top: 0, image: image([0, 0, 0, 0]) },
+        { layerId: 'layer-1', left: 0, top: 0, image: image([255, 0, 0, 255]), styled: false },
+        // Its look: the engine drew its styles into it.
+        { layerId: 'ink', left: 0, top: 0, image: image([0, 0, 0, 0]), styled: true },
       ],
     }),
   )
@@ -107,7 +108,12 @@ describe('exporting a picture', () => {
   it('writes a .psd with a layer for each layer, groups unfolded, an adjustment left out', async () => {
     const answer = await exported('image.exportPsd')
 
-    expect(answer).toMatchObject({ path: 'Textures/Wall.psd', skipped: ['Warm'] })
+    // A styled layer's effects are drawn into its pixels, and said so.
+    expect(answer).toMatchObject({
+      path: 'Textures/Wall.psd',
+      skipped: ['Warm'],
+      rasterized: ['Encre'],
+    })
     const bytes = await fs.read('Textures/Wall.psd')
     const view = new DataView(bytes.buffer, bytes.byteOffset)
     expect(new TextDecoder().decode(bytes.subarray(0, 4))).toBe('8BPS')

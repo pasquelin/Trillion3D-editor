@@ -51,21 +51,24 @@ type LayerPictures = Exclude<ReturnType<CanvasHost['layerPictures']>, null>
 /**
  * The engine's pictures as the file's layers, with what their groups lay over them — taken as they
  * are read, so each is packed before the next is: one layer's pixels are held at a time. `drawn`
- * notes every layer taken.
+ * notes every layer taken, `styled` those whose styles are drawn into their pixels — a `.psd`
+ * written here carries no effect of its own, and the look already holds the fill.
  */
 function* psdLayers(
   pictures: LayerPictures,
   placed: ReadonlyMap<string, Placed>,
   drawn: Set<string>,
+  styled: Set<string>,
 ): Generator<PsdLayer> {
-  for (const { layerId, left, top, image } of pictures) {
+  for (const { layerId, left, top, image, styled: look } of pictures) {
     const one = placed.get(layerId)
     if (!one) continue
     drawn.add(layerId)
+    if (look) styled.add(layerId)
     const { layer, hidden, opacity } = one
     yield {
       name: layer.name,
-      opacity: opacity * layer.fillOpacity,
+      opacity: opacity * (look ? 1 : layer.fillOpacity),
       hidden,
       blend: layer.blend,
       clipped: layer.clipped,
@@ -88,27 +91,27 @@ function psdOf(path: string, host: CanvasHost, { width, height, layers }: Canvas
   if (!pictures) throw unready(path)
   const placed = placedLayers(layers)
   const drawn = new Set<string>()
+  const styled = new Set<string>()
   const byLayer = new Map(placed.map(one => [one.layer.id, one]))
   const merged = () => {
     const image = host.flattenedPixels()
     if (!image) throw unready(path)
     return image
   }
-  const bytes = psdBytesOf(psdLayers(pictures, byLayer, drawn), { width, height }, merged)
+  const bytes = psdBytesOf(psdLayers(pictures, byLayer, drawn, styled), { width, height }, merged)
   // Only a group whose adjustments showed: shown, under groups all shown.
   const ungraded = shownLayers(layers).filter(layer => isGroup(layer) && showsAdjustments(layer))
-  const skipped = [
-    ...placed.filter(one => !drawn.has(one.layer.id)).map(one => one.layer),
-    ...ungraded,
-  ].map(layer => layer.name)
-  return { bytes, skipped }
+  const named = (taken: (id: string) => boolean) =>
+    placed.filter(one => taken(one.layer.id)).map(one => one.layer.name)
+  const skipped = [...named(id => !drawn.has(id)), ...ungraded.map(layer => layer.name)]
+  return { bytes, skipped, rasterized: named(id => styled.has(id)) }
 }
 
 /** A flat picture, encoded by the browser from what the engine draws, at a quality for the lossy. */
 async function flatOf(path: string, host: CanvasHost, encoding: PictureEncoding) {
   const bytes = await host.flatten(encoding)
   if (!bytes) throw unready(path)
-  return { bytes, skipped: [] }
+  return { bytes, skipped: [], rasterized: [] }
 }
 
 /**
@@ -119,7 +122,7 @@ export async function exportPicture(
   path: string | undefined,
   operation: ExportOperation,
   quality: number,
-): Promise<{ path: string; skipped: string[] }> {
+): Promise<{ path: string; skipped: string[]; rasterized: string[] }> {
   const { host, at } = await engineOf(path)
   const { extension, type } = EXPORTS[operation]
   // Refused as its row in File › Export is greyed: a flat one as a flatten is (`composedRule`), a
@@ -130,5 +133,5 @@ export async function exportPicture(
   const target = await freeBeside(source, extension)
   await projectFs().write(target, made.bytes)
   writeLog('info', 'image', i18n.t('image.exported', { source, path: target }))
-  return { path: target, skipped: made.skipped }
+  return { path: target, skipped: made.skipped, rasterized: made.rasterized }
 }

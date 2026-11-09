@@ -9,7 +9,17 @@ import {
   type CanvasState,
   type Layer,
 } from './canvasState'
-import { invert, placementOf } from './layerSpace'
+import { invert, NO_MAP, placementOf, type Affine } from './layerSpace'
+import { hasStyles } from './layerStyles'
+
+/** Whether two maps are the same, to the last digit: a styled layer's look goes in only exactly. */
+const sameMap = (one: Affine, other: Affine): boolean =>
+  one.a === other.a &&
+  one.b === other.b &&
+  one.c === other.c &&
+  one.d === other.d &&
+  one.tx === other.tx &&
+  one.ty === other.ty
 
 /**
  * Why a stroke or a fill cannot land — the engine's own answer (`paintRefused`), which the actions
@@ -37,6 +47,11 @@ export type PaintRefusal =
   | 'gradeNoWebGL'
   /** A merge into a layer whose look depends on what is under it: its blend is not normal. */
   | 'mergeBlend'
+  /**
+   * A merge into a styled layer whose pixels do not map the picture one to one: its look, drawn in
+   * the picture's space, would not go into them exactly.
+   */
+  | 'mergeStyled'
   /** A normal map's: it reads a layer's colours as height, and a mask holds none. */
   | 'filterMask'
   /** A filter whose shaders did not compile on this GPU: nothing was drawn, nor written. */
@@ -79,11 +94,12 @@ export function readRefusal(
 }
 
 /**
- * Whether drawing `layer` runs a grading pass: its shown adjustments, or itself, a shown adjustment
- * layer of the old kind.
+ * Whether drawing `layer` runs a grading pass — its shown adjustments, or itself, a shown
+ * adjustment layer of the old kind — or the passes of its styles (`LayerStyler`), as much GLSL ES
+ * 3.00 as a grading's.
  */
 export const runsGrading = (layer: Layer): boolean =>
-  layer.kind === 'adjustment' ? layer.visible : showsAdjustments(layer)
+  layer.kind === 'adjustment' ? layer.visible : showsAdjustments(layer) || hasStyles(layer)
 
 /**
  * Why `layers` cannot be drawn into pixels or read as they show: their grading passes are GLSL ES
@@ -112,6 +128,8 @@ export const psdReads = (state: Pick<CanvasState, 'layers'>): Layer[] => [
  * - its pixels locked: the merge, and the bake of its look, both write into them;
  * - in another blend than normal: its look depends on what is under it, which the pixels its look
  *   is baked into cannot keep (`keptByMerge`);
+ * - styled, but moved, turned or scaled — or in a group that is: its look is drawn in the picture's
+ *   space, and goes into its pixels exactly only where they map the picture one to one;
  * - a grading the page cannot compile (`gradesPixels`, the tab's capability, which never changes).
  */
 export function mergeRule(
@@ -125,6 +143,7 @@ export function mergeRule(
   if (!invert(placementOf(state, below))) return 'paintCrushed'
   if (below.locked.pixels) return 'paintLocked'
   if (below.blend !== 'normal') return 'mergeBlend'
+  if (hasStyles(below) && !sameMap(placementOf(state, below), NO_MAP)) return 'mergeStyled'
   return gradeRefusal([below, ...aboveIds.flatMap(id => layerById(state, id) ?? [])], gradesPixels)
 }
 

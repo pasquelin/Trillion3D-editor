@@ -32,6 +32,7 @@ const { straighteningPass } = await import('./readback')
 const { createSoftCut } = await import('./selectionMask')
 const { FilterKit } = await import('./filterPasses')
 const { SOURCE } = await import('./filterPlan')
+const { STYLE_FRAGMENTS } = await import('./styleShaders')
 
 /** Every pass of the Filter menu, each named once: a pass added there is a key missing here. */
 const FILTER_PASSES: Record<PassName, true> = {
@@ -90,7 +91,9 @@ describe('the passes of the canvas', () => {
     buildEveryPass()
 
     expect(programs.length).toBeGreaterThan(0)
-    for (const { vertex, fragment } of programs) {
+    // The layer styles' passes are meshes, each with a shader of its own: their sources as written.
+    const styles = Object.values(STYLE_FRAGMENTS).map(fragment => ({ vertex: '', fragment }))
+    for (const { vertex, fragment } of [...programs, ...styles]) {
       expect(fragment.startsWith(FRAGMENT_PRELUDE)).toBe(true)
       for (const source of [vertex, fragment]) {
         expect(source).not.toMatch(/\b(gl_FragColor|texture2D|varying|attribute)\b/)
@@ -100,7 +103,7 @@ describe('the passes of the canvas', () => {
 
   it('are built only by the modules this guard builds', () => {
     const building = Object.entries(SOURCES)
-      .filter(([, source]) => source.includes('Filter.from('))
+      .filter(([, source]) => source.includes('Filter.from(') || source.includes('Shader.from('))
       .map(([path]) => path.replace('./', ''))
       .sort()
 
@@ -113,6 +116,7 @@ describe('the passes of the canvas', () => {
       'readback.ts',
       'retouchFilter.ts',
       'selectionMask.ts',
+      'stylePasses.ts',
     ])
   })
 })

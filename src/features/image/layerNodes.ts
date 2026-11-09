@@ -2,16 +2,24 @@ import {
   adjustmentsOf,
   isGroup,
   layerById,
+  wearsStyles,
   type CanvasState,
   type Layer,
   type LayerAdjustment,
+  type LayerStyle,
+  type LayerStyleKind,
 } from '@/engines/canvas/canvasState'
+import { heldStyles } from '@/engines/canvas/layerStyles'
+import type { PartPick } from '@/stores/canvasViews'
 
 /**
  * Something a layer carries that the Layers panel lists as a row under it, apart from a group's
- * layers: its adjustments. One shape for every such part, so another kind lists the same way.
+ * layers: its styles and its adjustments. One shape for every such part, so each kind lists, picks
+ * and shows its eye the same way.
  */
-export type LayerPart = { kind: 'adjustment'; adjustment: LayerAdjustment }
+export type LayerPart =
+  | { kind: 'adjustment'; adjustment: LayerAdjustment }
+  | { kind: 'style'; style: LayerStyleKind; settings: LayerStyle }
 
 /** A layer as the tree walks it: `Tree` reads `id` and `parentId`, the row reads the layer. */
 export type LayerNode = {
@@ -23,15 +31,23 @@ export type LayerNode = {
   part?: LayerPart
 }
 
+/** What picks a part: its kind and its id among its layer's — a style's kind, an adjustment's id. */
+export const pickOf = (part: LayerPart): PartPick =>
+  part.kind === 'style'
+    ? { kind: 'style', id: part.style }
+    : { kind: 'adjustment', id: part.adjustment.id }
+
 /** The row id of a part: apart from every layer's, whose ids carry no `::`. */
-const partNodeId = (layerId: string, part: LayerPart): string =>
-  `${layerId}::${part.kind}:${part.adjustment.id}`
+const partNodeId = (layerId: string, part: LayerPart): string => {
+  const { kind, id } = pickOf(part)
+  return `${layerId}::${kind}:${id}`
+}
 
 /**
  * The stack as one flat list, top of the list first — what the eye sees on top is what the hand
  * reaches first, and every editor lays it out that way. The state stores it the other way round,
- * bottom first, because that is the order it is drawn in. `parts`: each layer's adjustments too, as
- * rows under it before a group's layers — the Layers panel's list.
+ * bottom first, because that is the order it is drawn in. `parts`: each layer's styles and
+ * adjustments too, as rows under it before a group's layers — the Layers panel's list.
  *
  * Folding is not decided here: a layer keeps its fold (`folded`) and `Tree` hides the subtree,
  * so the same list serves whether a group is open or shut.
@@ -55,22 +71,36 @@ export function layerNodes(
   return nodes
 }
 
-/** A layer's parts as rows under it, top first like the stack: the last one to grade first. */
+/**
+ * A layer's parts as rows under it, top first like the stack — the last drawn first: its styles,
+ * drawn from what its adjustments leave, in Photoshop's list order, then its adjustments, the last
+ * to grade first.
+ */
 function partNodes(layer: Layer): LayerNode[] {
-  return adjustmentsOf(layer)
-    .toReversed()
-    .map(adjustment => {
-      const part: LayerPart = { kind: 'adjustment', adjustment }
-      return { id: partNodeId(layer.id, part), parentId: layer.id, layer, part }
-    })
+  const parts: LayerPart[] = [
+    ...stylesListed(layer).map(([style, settings]): LayerPart => ({
+      kind: 'style',
+      style,
+      settings,
+    })),
+    ...adjustmentsOf(layer)
+      .toReversed()
+      .map((adjustment): LayerPart => ({ kind: 'adjustment', adjustment })),
+  ]
+  return parts.map(part => ({ id: partNodeId(layer.id, part), parentId: layer.id, layer, part }))
 }
+
+/** The styles listed under a layer: none on one that wears none (`wearsStyles`). */
+const stylesListed = (layer: Layer) => (wearsStyles(layer) ? heldStyles(layer.styles) : [])
 
 /**
  * The index `image.moveAdjustment` takes, from the one the list reports for an adjustment dropped
- * among its layer's: the two count from opposite ends, and the list's leaves the moved one out.
+ * among its layer's: the two count from opposite ends, the list's leaves the moved one out, and
+ * counts the styles listed above the adjustments.
  */
 export function partIndex(layer: Layer, index: number): number {
-  return Math.max(0, adjustmentsOf(layer).length - 1 - index)
+  const among = index - stylesListed(layer).length
+  return Math.max(0, adjustmentsOf(layer).length - 1 - among)
 }
 
 /**

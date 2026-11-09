@@ -1,4 +1,6 @@
 import {
+  mdiAutoFix,
+  mdiCloseCircleOutline,
   mdiArrowCollapseDown,
   mdiArrowDown,
   mdiArrowLeft,
@@ -43,6 +45,7 @@ import {
 } from '@mdi/js'
 import type { CommandId } from '@shared/domain/command'
 import { ADJUSTMENT_KINDS, layerById } from '@/engines/canvas/canvasState'
+import { STYLE_KINDS } from '@/engines/canvas/layerStyles'
 import type { PictureFilterId } from '@/engines/canvas/pictureFilter'
 import type { Refinement } from '@/engines/canvas/selectionRefine'
 import { frontPathOf } from '@/features/shell/documents'
@@ -50,8 +53,13 @@ import { followAll, type Followed } from '@/features/shell/frontVerbs'
 import type { MenuDef, MenuEntry, MenuRowEntry, MenuSubmenuEntry } from '@/features/shell/menus'
 import { needs } from '@/features/shell/menuRefusals'
 import { canvasEntryOf, useCanvases } from '@/stores/canvases'
-import { canvasViewOf, pickedAdjustmentOf, useCanvasViews } from '@/stores/canvasViews'
-import { ADJUSTMENT_WORDS } from './components/layerWords'
+import {
+  canvasViewOf,
+  pickedAdjustmentOf,
+  pickedStyleOf,
+  useCanvasViews,
+} from '@/stores/canvasViews'
+import { ADJUSTMENT_WORDS, STYLE_WORDS } from './components/layerWords'
 import { FILTER_FAMILIES, FILTER_WORDS } from './components/filterWords'
 import { useFilterMemory } from './filterMemory'
 import { SETTABLE_FILTERS } from './filterSettings'
@@ -63,6 +71,7 @@ import {
   pictureOperation,
   refusalTip,
   refusedBy,
+  STYLE_OPERATIONS,
   type PictureOperationId,
 } from './layerRules'
 
@@ -102,14 +111,18 @@ export function refusalAt(
   return refused && refusalTip(refused)
 }
 
+/** What Delete takes: the selected layers, or the style or the adjustment picked under one. */
+export type Removal = Extract<PictureOperationId, 'remove' | 'removeStyle' | 'removeAdjustment'>
+
 /**
- * What Delete and the Layers panel's bin take on the picture at `path`: the adjustment picked in
- * the panel while one is, else the selected layers.
+ * What Delete and the Layers panel's bin take on the picture at `path`: the style or adjustment
+ * picked in the panel while one is, else the selected layers.
  */
-export function removalOf(path: string): PictureOperationId {
+export function removalOf(path: string): Removal {
   const state = canvasEntryOf(path)?.state
-  const picked = state && pickedAdjustmentOf(useCanvasViews.getState(), path, state)
-  return picked ? 'removeAdjustment' : 'remove'
+  const views = useCanvasViews.getState()
+  if (state && pickedStyleOf(views, path, state)) return 'removeStyle'
+  return state && pickedAdjustmentOf(views, path, state) ? 'removeAdjustment' : 'remove'
 }
 
 /** What `refusalAt` reads: the stacks in one store, the sessions in the other. */
@@ -213,16 +226,32 @@ const FAR = 10
 
 const sep = { type: 'separator' } satisfies MenuEntry
 
+/** A row adding something to the active layer, in an Image submenu and in the Layers panel. */
+export type AddEntry = OperationRow<{ label: string; help: string; icon: string }>
+
 /**
  * One row per kind of adjustment, each adding it to the active layer, which it grades alone: Image
  * › Adjustments, and the Layers panel's « Add an adjustment », which draws these same rows.
  */
-export const ADJUSTMENT_ENTRIES = ADJUSTMENT_KINDS.map(kind =>
+export const ADJUSTMENT_ENTRIES: readonly AddEntry[] = ADJUSTMENT_KINDS.map(kind =>
   operationRow('addAdjustment', {
     label: ADJUSTMENT_WORDS[kind].label,
     help: ADJUSTMENT_WORDS[kind].hint,
     icon: mdiTune,
     input: { kind },
+  }),
+)
+
+/**
+ * One row per layer style, each adding it to the active layer — or switching it on —, greyed where
+ * it is drawn already: Image › Layer Styles, and the Layers panel's « Add a style », which draws
+ * these same rows.
+ */
+export const STYLE_ENTRIES: readonly AddEntry[] = STYLE_KINDS.map(kind =>
+  operationRow(STYLE_OPERATIONS[kind], {
+    label: STYLE_WORDS[kind].label,
+    help: STYLE_WORDS[kind].hint,
+    icon: STYLE_WORDS[kind].icon,
   }),
 )
 
@@ -256,6 +285,21 @@ export const IMAGE_MENU: MenuDef = {
       label: 'imageMenu.adjustments',
       icon: mdiTune,
       entries: [...ADJUSTMENT_ENTRIES],
+    },
+    // Each an effect drawn around or over the active layer — a row under it in the Layers panel —,
+    // then one clearing them all.
+    {
+      type: 'submenu',
+      label: 'imageMenu.layerStyles',
+      icon: mdiAutoFix,
+      entries: [
+        ...STYLE_ENTRIES,
+        operationRow('clearStyles', {
+          label: 'imageMenu.clearStyles',
+          help: 'imageMenu.clearStylesHint',
+          icon: mdiCloseCircleOutline,
+        }),
+      ],
     },
     // The whole picture turned or mirrored; the selected layers mirrored, each in place.
     {

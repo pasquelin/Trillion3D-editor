@@ -45,6 +45,8 @@ type Drawn = {
   tint: number | null
   /** The passes it was drawn through, as they were hung then. */
   filters: object[]
+  /** The node that cut it then, if one did. */
+  mask: object | null
   /** Its children, as they were drawn then: the nodes are reused, and changed, by the next pass. */
   inner: Drawn[]
 }
@@ -75,6 +77,8 @@ const gpu: {
   texturesDestroyed: number
   /** How many grading filters were let go — each holds shaders, and a tone table its texture. */
   filtersDestroyed: number
+  /** How many style passes' shaders were let go. */
+  shadersDestroyed: number
   /** Every attach and detach: the cost a restack pays, and the one a repaint must not. */
   mutations: number
   /** What the engine asked the renderer for, so the options it depends on can be asserted. */
@@ -96,6 +100,8 @@ const gpu: {
     children: Placed[]
     drawn: Drawn[]
     clear: boolean
+    /** A style pass's shader: its fragment, and its uniforms and textures as they stood then. */
+    shader: { fragment: string; resources: Record<string, unknown> } | null
   }[]
   /** Every rectangle a sheet drew, in order — the box a fill or a mask was laid over. */
   stamps: Rect[]
@@ -140,6 +146,7 @@ const gpu: {
   texturesCreated: 0,
   texturesDestroyed: 0,
   filtersDestroyed: 0,
+  shadersDestroyed: 0,
   mutations: 0,
   init: {},
   sprites: [],

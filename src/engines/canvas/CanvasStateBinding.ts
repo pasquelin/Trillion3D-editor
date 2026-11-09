@@ -18,6 +18,7 @@ import { type Corners, type HandleHit } from './handles'
 import type { OverlayColors, OverlayScene } from './CanvasOverlay'
 import { CanvasOverlay } from './CanvasOverlay'
 import { type PixelPatches } from './PixelPatches'
+import { type LayerStyler } from './layerStyler'
 import { type ShapeGeometry } from './shapeGeometry'
 import type { Point, Size } from '../core/geometry'
 import { DEFAULT_BRUSH, type BrushSettings } from './brush'
@@ -188,6 +189,9 @@ export abstract class CanvasStateBinding {
 
   /** Built with the renderer, in `mount`: a tile is a texture, and there is none before then. */
   protected patches: PixelPatches | null = null
+
+  /** What draws each styled layer's look, built with the renderer as the tiles are. */
+  protected styler: LayerStyler | null = null
 
   protected resizer: ResizeObserver | null = null
 

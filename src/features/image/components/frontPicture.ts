@@ -1,9 +1,15 @@
-import type { CanvasState, LayerAdjustment } from '@/engines/canvas/canvasState'
+import type { CanvasState } from '@/engines/canvas/canvasState'
 import { useFrontPath } from '@/features/shell/documents'
 import { useShallow } from 'zustand/react/shallow'
 import { isDecodedPicture } from '@/model/project'
 import { useCanvases } from '@/stores/canvases'
-import { pickedAdjustmentOf, picksOf, useCanvasViews } from '@/stores/canvasViews'
+import {
+  pickedAdjustmentOf,
+  pickedStyleOf,
+  picksOf,
+  useCanvasViews,
+  type PartPick,
+} from '@/stores/canvasViews'
 
 /**
  * The picture whose tab is in front, when the editor paints it — a film or an HDR is shown, not
@@ -46,8 +52,13 @@ export const usePickedLayers = (path: string, stack: PictureStack): readonly str
   useCanvasViews(useShallow(views => picksOf(views, path, stack)))
 
 /**
- * The adjustment picked under the active layer in the Layers panel (`pickedAdjustmentOf`), or null.
- * The adjustment the stack holds, so the same object while nothing about it changes.
+ * The style or adjustment picked under the active layer in the Layers panel, as its row names it,
+ * while the stack backs it (`pickedAdjustmentOf`, `pickedStyleOf`); else null. The pick the
+ * session holds, so the same object while it stays.
  */
-export const usePickedAdjustment = (path: string, stack: PictureStack): LayerAdjustment | null =>
-  useCanvasViews(views => pickedAdjustmentOf(views, path, stack)?.adjustment ?? null)
+export const usePickedPart = (path: string, stack: PictureStack): PartPick | null =>
+  useCanvasViews(views => {
+    const part = views.sessions[path]?.part
+    const backed = pickedAdjustmentOf(views, path, stack) ?? pickedStyleOf(views, path, stack)
+    return part && backed ? part : null
+  })

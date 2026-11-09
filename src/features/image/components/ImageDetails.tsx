@@ -6,7 +6,7 @@ import { NumberField } from '@/components/NumberField'
 import { PANEL_SCROLL } from '@/components/panelStyles'
 import { PropertySection } from '@/components/PropertySection'
 import { act } from '@/core/actions/registry'
-import { layerById } from '@/engines/canvas/canvasState'
+import { adjustmentsOf, layerById } from '@/engines/canvas/canvasState'
 import { sameSize, type Size } from '@/engines/core/geometry'
 import { cn } from '@/helpers/cn'
 import { HINT_LEFT } from '@/helpers/tooltip'
@@ -14,15 +14,16 @@ import { ToggleRow } from '@/features/details/fields'
 import { MAX_PICTURE_SIDE } from '../imageFiles'
 import { sizeWanted } from '../pictureSize'
 import { FilterSection } from './FilterSection'
-import { usePickedAdjustment, usePictureStack, type PictureStack } from './frontPicture'
+import { usePickedPart, usePictureStack, type PictureStack } from './frontPicture'
 import { LayerAdjustmentDetails } from './LayerAdjustmentDetails'
 import { LayerDetails } from './LayerDetails'
+import { LayerStyleDetails } from './LayerStyleDetails'
 
 /**
  * The Details face of a picture in front: the filter being set on it first, when one is, then the
  * picture itself, then the layer armed in its stack — AI Desktop Studio's `CanvasInspector` (its
- * size) and `LayerInspector` — or the adjustment of it picked in the Layers panel. Every control
- * calls the action an agent would.
+ * size) and `LayerInspector` — or the style or adjustment of it picked in the Layers panel. Every
+ * control calls the action an agent would.
  */
 export function ImageDetails({ path }: { path: string }) {
   const { t } = useTranslation()
@@ -38,13 +39,20 @@ export function ImageDetails({ path }: { path: string }) {
   )
 }
 
-/** The armed layer, or the adjustment of it picked in the Layers panel. */
+/** The armed layer, or the style or adjustment of it picked in the Layers panel. */
 function ArmedDetails({ path, state }: { path: string; state: PictureStack }) {
-  const picked = usePickedAdjustment(path, state)
+  const picked = usePickedPart(path, state)
   const layer = layerById(state, state.activeLayerId)
   if (!layer) return null
-  return picked ? (
-    <LayerAdjustmentDetails key={picked.id} path={path} layer={layer} adjustment={picked} />
+  const style = picked?.kind === 'style' ? layer.styles?.[picked.id] : undefined
+  if (picked?.kind === 'style' && style)
+    return (
+      <LayerStyleDetails key={picked.id} path={path} layer={layer} kind={picked.id} style={style} />
+    )
+  const adjustment =
+    picked?.kind === 'adjustment' && adjustmentsOf(layer).find(one => one.id === picked.id)
+  return adjustment ? (
+    <LayerAdjustmentDetails key={adjustment.id} path={path} layer={layer} adjustment={adjustment} />
   ) : (
     <LayerDetails path={path} state={state} layer={layer} />
   )

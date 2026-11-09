@@ -641,6 +641,36 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   Sur un calque à transparence verrouillée, les couleurs changent et chaque pixel garde sa
   transparence.
 
+- **Styles de calque** : un calque de pixels, de texte ou de forme porte les effets de Photoshop,
+  dessinés autour et par-dessus ses pixels sans les toucher : **Ombre portée** et **Ombre interne**
+  (couleur, opacité, angle d'où vient la lumière — 120°, d'en haut à gauche, par défaut —,
+  distance, grossi ou maigri, taille), **Lueur externe** (couleur, opacité, grossi, taille),
+  **Lueur interne** (la même, partant du bord ou du centre), **Contour** (taille, à l'extérieur, à
+  l'intérieur ou au centre du bord, couleur, opacité) et **Incrustation couleur** (couleur, mode de
+  fusion, opacité). Le bouton **Ajouter un style** du titre de Calques et le menu **Image › Styles
+  de calque** en ajoutent un au calque sélectionné ; le menu les efface aussi tous. Comme les
+  réglages, ils se rangent sous leur calque, en retrait et en gris clair, au-dessus de ses
+  réglages et dans l'ordre de Photoshop (contour, ombre interne, lueur interne, incrustation,
+  lueur externe, ombre portée), et se replient avec sa flèche ; leur ordre est fixe. Un clic sur
+  l'un le choisit : Détails montre alors ses réglages, un curseur tiré étant une seule étape
+  d'annulation. Son œil, dans sa ligne, l'éteint en gardant ses réglages (la ligne est barrée) ;
+  la corbeille du titre ou Suppr le retire. Le style ajouté est choisi d'office. Ils se dessinent
+  sur les pixels du calque une fois ses réglages appliqués (un contour garde sa couleur sous un
+  Négatif), découpés par son masque, en direct pendant qu'on peint ou qu'on tire un curseur ; sous
+  le calque l'ombre portée puis la lueur externe, sur ses pixels l'incrustation, la lueur interne,
+  l'ombre interne puis le contour ; l'ombre portée et la lueur externe ne passent pas sous le
+  calque. La fusion et l'opacité du calque s'appliquent au tout, l'**opacité du fond** à ses
+  pixels seuls (à 0, il ne reste que les effets). Sa vignette montre les pixels seuls, comme dans
+  Photoshop. Le PNG enregistré, l'aperçu dans la scène et les exports les dessinent ; le `.ora` les
+  garde, et l'image se rouvre avec ; un `.psd` reçoit le calque stylé déjà dessiné, effets
+  compris. Fusionner un calque stylé dans celui du dessous y peint ses effets ; Aplatir aussi.
+  Fusionner dans un calque stylé y inscrit d'abord ses propres effets, qui ne s'ajoutent donc pas
+  autour de ce qu'on y fusionne : c'est exact tant que ce calque n'est ni déplacé, ni tourné, ni
+  mis à l'échelle (lui et ses groupes) ; sinon la fusion est refusée, sa bulle disant de le
+  remettre en place ou de retirer ses styles. Sans WebGL 2, les styles ne s'inscrivent pas dans des
+  pixels (fusion, aplatissement, export), le menu disant pourquoi. Taille de l'image (Image ›
+  Moitié, Double) met leurs tailles et distances à l'échelle avec les pixels. Pendant qu'on tape un
+  texte, ses effets se cachent et reviennent quand on valide.
 - **Exporter** : Fichier › **Exporter l'image** écrit, à côté de l'image et sous un nom libre (rien
   n'est écrasé), un PNG, un JPEG (100, 90 ou 70 %, le transparent sur blanc), un WebP (90 ou
   70 %) ou un `.psd` Photoshop avec ses calques (nom, opacité, fusion, visibilité, écrêtage, le
@@ -673,12 +703,12 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
 - **⌘S** réécrit un `.png` ; une autre image est enregistrée en PNG du même nom à côté (la source
   ne change pas), et l'onglet passe sur ce PNG — le journal le dit ; ce qui utilisait la source
   dans le projet (scènes, matières, ciels) utilise alors ce PNG, et le journal compte les fichiers
-  réécrits. Ce qu'un PNG ne garde pas
-  (plusieurs calques, un calque déplacé ou masqué, des repères) part aussi dans un `<nom>.ora`
-  (OpenRaster) à côté du PNG, qui se rouvre avec lui tant que le PNG n'a pas été repeint ailleurs.
-  Ce `.ora` suit le PNG quand on le renomme, le déplace, le copie, le jette ou le restaure, et
-  disparaît quand l'image redevient un seul calque simple ; un `.ora` d'une autre image qui
-  attend déjà à l'arrivée bloque le geste plutôt que d'y laisser les calques.
+  réécrits. Ce qu'un PNG ne garde pas (plusieurs calques, un calque déplacé, masqué ou stylé, des
+  repères) part aussi dans un `<nom>.ora` (OpenRaster) à côté du PNG, qui se rouvre avec lui tant
+  que le PNG n'a pas été repeint ailleurs. Ce `.ora` suit le PNG quand on le renomme, le déplace, le
+  copie, le jette ou le restaure, et disparaît quand l'image redevient un seul calque simple ; un
+  `.ora` d'une autre image qui attend déjà à l'arrivée bloque le geste plutôt que d'y laisser les
+  calques.
 - **Dans la scène, en direct** : ce que l'on peint s'affiche sur ce qui porte l'image — la carte
   d'un maillage, une image d'un fichier de matière, le sol d'un terrain, un ciel — un quart de
   seconde après chaque étape (un trait, une annulation, un calque masqué), sans enregistrer. Après
@@ -708,7 +738,11 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   `resizeCanvas`, `clearGuides`), masques (`image.addMask`, `setMask`, `invertMask`,
   `applyMask`, `deleteMask`), réglages d’un calque (`image.addAdjustment`, `setAdjustment`,
   `removeAdjustment`, `moveAdjustment`, `selectAdjustment`), vue (`image.zoom`, `setView`), rotation, symétrie et taille (`image.rotate`, `flip`,
-  `resizeImage`), filtres (`image.applyFilter` : le filtre et ses réglages, chacun à son défaut
+  `resizeImage`), styles de calque (`image.setLayerStyle` : un style ajouté ou réglé, chaque
+  réglage avec son intervalle et sa valeur par défaut, le style ajouté choisi ;
+  `image.removeLayerStyle` : le style nommé, sinon celui choisi, ou tous avec `all` ;
+  `image.selectLayerStyle` le choisit comme un clic sur sa ligne ; `image.get` rend les styles
+  de chaque calque), filtres (`image.applyFilter` : le filtre et ses réglages, chacun à son défaut
   quand il manque, ou sans filtre celui en cours de réglage ; `repeatFilter` ; `showFilter` le
   règle comme une personne, `setFilter` change ses réglages, `cancelFilter` l'abandonne),
   `image.undo`, `image.redo`, `image.save`, export (`image.exportPng`,

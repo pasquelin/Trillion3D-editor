@@ -269,6 +269,8 @@ export function needsLayers(state: CanvasState, path: string): boolean {
     only !== undefined &&
     rest.length === 0 &&
     drawsPlain(only) &&
+    // A style switched off draws nothing, and a PNG would keep nothing of it either.
+    only.styles === undefined &&
     only.name === stemOf(path) &&
     !Object.values(only.locked).some(Boolean)
   return !asRead || state.guides.length > 0

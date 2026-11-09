@@ -1,4 +1,4 @@
-import { packedColour } from '@shared/domain/color'
+import { channelOf, packedColour } from '@shared/domain/color'
 import { clamp } from '@shared/numeric'
 import type { Us } from '@shared/domain/time'
 import type { CameraCut, Sequence, SequenceEvent, TrackProperty } from '@/model/sequence'
@@ -95,10 +95,6 @@ export function eventsBetween(events: readonly SequenceEvent[], from: Us, to: Us
   return events.slice(firstAfter(events, from), firstAfter(events, to))
 }
 
-/** One channel of a packed `0xrrggbb`, from 0 to 1: red is 0. */
-const channelOf = (packed: number, index: number): number =>
-  ((packed >> (16 - index * 8)) & 255) / 255
-
 /**
  * The colour three channels make, `0xrrggbb` for an engine colour's `setHex`, which reads it as
  * sRGB as it reads `#rrggbb`. A channel with no key keeps the fallback's.
@@ -111,10 +107,3 @@ export function packedOfChannels(values: ChannelValues, fallback: string): numbe
   }
   return packed
 }
-
-/** `0xrrggbb` as the three channels a colour track keys, from 0 to 1. */
-export const channelsOfPacked = (packed: number): [number, number, number] => [
-  channelOf(packed, 0),
-  channelOf(packed, 1),
-  channelOf(packed, 2),
-]

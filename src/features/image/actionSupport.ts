@@ -17,17 +17,20 @@ import {
   folds,
   holdsAdjustments,
   isGroup,
+  holdsPixels,
   layerById,
   pickedInOrder,
   type CanvasState,
   type Layer,
   type LayerAdjustment,
 } from '@/engines/canvas/canvasState'
+import { stylesReport } from '@/engines/canvas/layerStyles'
 import { documentId, frontPathOf, openDocument, openDocumentIds } from '@/features/shell/documents'
 import {
   armCanvasLayer,
   canvasEntryOf,
   isCanvasDirty,
+  revealCanvasLayer,
   runCanvasCommand,
   stoppedWords,
   useCanvases,
@@ -38,10 +41,12 @@ import {
   cropFrameOf,
   filteringOf,
   pickedAdjustmentOf,
+  pickedStyleOf,
   picksOf,
   selectionOf,
   toolOf,
   useCanvasViews,
+  type PartPick,
 } from '@/stores/canvasViews'
 import { isDecodedPicture } from '@/model/project'
 import { projectFs } from '@/stores/project'
@@ -214,6 +219,12 @@ export function needActiveMask(path: string): void {
   throwRefusal(maskRefusal(active), active)
 }
 
+/** The fields a call names that its kind does not read — what it is refused for, by name. */
+export const strayFields = (given: Record<string, unknown>, reads: readonly string[]): string[] =>
+  Object.entries(given)
+    .filter(([key, value]) => value !== undefined && !reads.includes(key))
+    .map(([key]) => key)
+
 /** The layer an action names, or the active one; said with the ids there are when missing. */
 export function layerOf(path: string, layerId: string | undefined): Layer {
   const state = stackOf(path)
@@ -237,7 +248,7 @@ export function pickedOf(path: string): readonly string[] {
 
 /**
  * Picks layers of a held picture, arming the last: what Details and the brush then act on — the
- * layer itself, not an adjustment of it a click had picked before.
+ * layer itself, not a style or an adjustment of it a click had picked before.
  */
 export function pickLayers(path: string, layerIds: readonly string[]): void {
   const armed = layerIds.at(-1)
@@ -245,7 +256,17 @@ export function pickLayers(path: string, layerIds: readonly string[]): void {
   armCanvasLayer(path, armed)
   const views = useCanvasViews.getState()
   views.setPickedLayers(path, layerIds)
-  views.setPickedAdjustment(path, null)
+  views.setPickedPart(path, null)
+}
+
+/**
+ * A style or an adjustment of `layerId` picked, its layer armed alone: what Details then shows, as
+ * a click on its row does — its row shown, every fold over it opened.
+ */
+export function pickPart(path: string, layerId: string, part: PartPick): void {
+  pickLayers(path, [layerId])
+  revealCanvasLayer(path, layerId)
+  useCanvasViews.getState().setPickedPart(path, part)
 }
 
 /**
@@ -439,6 +460,7 @@ function layerReport(layer: Layer): Record<string, unknown> {
     kind: layer.kind,
     visible: layer.visible,
     opacity: layer.opacity,
+    fillOpacity: layer.fillOpacity,
     blend: layer.blend,
     locked: layer.locked,
     x: layer.transform.x,
@@ -449,6 +471,8 @@ function layerReport(layer: Layer): Record<string, unknown> {
       adjustments: adjustmentsOf(layer).map(adjustmentReport),
       ...(folds(layer) && !isGroup(layer) && { collapsed: folded(layer) }),
     }),
+    // Its styles by kind, each with its switch and the settings it reads (image.setLayerStyle).
+    ...(holdsPixels(layer) ? { styles: stylesReport(layer.styles) } : {}),
   }
   if (layer.kind === 'group')
     return { ...base, collapsed: layer.collapsed, children: layer.children.map(layerReport) }
@@ -508,8 +532,10 @@ export async function report(path: string, read?: CanvasState) {
     activeLayer: state.activeLayerId,
     // The layers picked in the Layers panel, the active one last.
     selectedLayerIds: picksOf(views, path, state),
-    // The adjustment picked under the active layer, which Details shows; null when none is.
+    // The style or the adjustment picked under the active layer, which Details shows; null when
+    // none is.
     selectedAdjustment: pickedAdjustmentId(views, path, state),
+    selectedStyle: pickedStyleOf(views, path, state)?.kind ?? null,
     guides: state.guides,
     selection: selectionBounds(selection),
     // Whether the selection takes some pixels only partly (feathered, anti-aliased): a stroke, a

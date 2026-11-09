@@ -4,6 +4,7 @@ import { onPaletteChange } from '../core/palette'
 import { type CanvasState } from './canvasState'
 import { PixelPatches } from './PixelPatches'
 import { registerStrokeBlends } from './strokeBlends'
+import { LayerStyler } from './layerStyler'
 import { sameSize, type Size } from '../core/geometry'
 import { pour } from './canvasEngineSupport2'
 import { mapRect, NO_MAP, type Affine } from './layerSpace'
@@ -83,6 +84,9 @@ export abstract class CanvasDocument extends CanvasStateBinding {
     this.strokeBlends = registerStrokeBlends(app.renderer)
     if (!this.strokeBlends) this.options.onNoWebGL()
     this.patches = new PixelPatches(app.renderer, this.options.onPixelsDropped)
+    this.styler = new LayerStyler(app.renderer, error =>
+      this.options.onProblem('layer styles', error),
+    )
     this.screenClip.addChild(this.world)
     this.screenClip.mask = this.frameMask
     app.stage.addChild(this.screenClip, this.frameMask)

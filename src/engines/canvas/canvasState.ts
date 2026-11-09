@@ -88,34 +88,43 @@ export const carriesAdjustments = (layer: Layer): boolean => adjustmentsOf(layer
 export const showsAdjustments = (layer: Layer): boolean =>
   adjustmentsOf(layer).some(one => one.visible)
 
+/**
+ * Whether a layer wears styles, which the Layers panel lists under it: one with pixels of its own
+ * holding one at least, drawn or switched off.
+ */
+export const wearsStyles = (layer: Layer): boolean =>
+  holdsPixels(layer) && Object.keys(layer.styles ?? {}).length > 0
+
 /** What a layer carries of its adjustments: the list, and whether its rows are folded. */
 export type CarriedAdjustments = Pick<LayerBase, 'adjustments' | 'adjustmentsFolded'>
 
 /**
- * What a layer holds of `carried`: neither key while the list is empty, the fold only while it
- * folds — a fold of no row left would fold the next adjustment added out of sight, and the `.ora`
- * would write both for nothing.
+ * What a layer holds of `carried`: no list while it is empty, the fold only while there is a row
+ * to fold — an adjustment, or a style it wears (`styled`). A fold of no row left would fold the
+ * next one added out of sight, and the `.ora` would write both for nothing.
  */
-export function adjustmentKeys({
-  adjustments,
-  adjustmentsFolded,
-}: CarriedAdjustments): CarriedAdjustments {
-  if (!adjustments || adjustments.length === 0) return {}
-  return adjustmentsFolded ? { adjustments, adjustmentsFolded } : { adjustments }
+export function adjustmentKeys(
+  { adjustments, adjustmentsFolded }: CarriedAdjustments,
+  styled = false,
+): CarriedAdjustments {
+  const listed = adjustments !== undefined && adjustments.length > 0
+  const list = listed ? { adjustments } : {}
+  return adjustmentsFolded && (listed || styled) ? { ...list, adjustmentsFolded } : list
 }
 
 /** `layer` carrying `carried` instead of what it did (`adjustmentKeys`). */
 export function carrying(layer: Layer, carried: CarriedAdjustments): Layer {
   const { adjustments: _list, adjustmentsFolded: _fold, ...bare } = layer
-  return { ...bare, ...adjustmentKeys(carried) }
+  return { ...bare, ...adjustmentKeys(carried, wearsStyles(layer)) }
 }
 
 /**
  * What a merge keeps of the layer it draws into: pixels of its own, whatever it was — a caption
  * or a shape redrawn from its settings would wipe what was laid into it — where it shows, its look
  * baked into those pixels (`mergeInto`): its mask cut in, its adjustments graded, its opacity and
- * fill in their alpha. So it keeps none of them — what is laid over it would be cut or faded by
- * them —, nor the fold of its adjustments: at full opacity, unmasked, it looks as it did. Every key
+ * fill in their alpha, its styles drawn round them. So it keeps none of them — what is laid over it
+ * would be cut or faded by them —, nor the fold of its adjustments: at full opacity, unmasked,
+ * unstyled, it looks as it did. Every key
  * of `LayerBase` but those, and nothing of the kind it was. Its blend is normal: a merge into a
  * layer in another is refused (`mergeRule`).
  */
@@ -123,12 +132,16 @@ export function keptByMerge(layer: Layer): Layer {
   const { id, name, visible, locked, blend, clipped, transform } = layer
   const kept = { id, name, visible, locked, blend, clipped, transform, opacity: 1, fillOpacity: 1 }
   if (isRedrawn(layer)) return { ...kept, kind: 'pixel' }
-  const { mask: _mask, ...rest } = carrying(layer, {})
+  const { mask: _mask, styles: _styles, ...rest } = carrying(layer, {})
   return { ...rest, ...kept }
 }
 
-/** Whether a layer has rows under it in the Layers panel to fold: a group's, or its adjustments. */
-export const folds = (layer: Layer): boolean => isGroup(layer) || carriesAdjustments(layer)
+/**
+ * Whether a layer has rows under it in the Layers panel to fold: a group's, or its adjustments and
+ * its styles.
+ */
+export const folds = (layer: Layer): boolean =>
+  isGroup(layer) || carriesAdjustments(layer) || wearsStyles(layer)
 
 /** Whether those rows are folded away. */
 export const folded = (layer: Layer): boolean =>

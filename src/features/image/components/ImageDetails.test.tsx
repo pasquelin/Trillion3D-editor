@@ -274,7 +274,9 @@ describe('an adjustment picked in the Layers panel', () => {
 
   it('shows it in place of its layer: its opacity and its settings', () => {
     showPicture([graded], 'bg')
-    act(() => useCanvasViews.getState().setPickedAdjustment(PICTURE, 'curves'))
+    act(() =>
+      useCanvasViews.getState().setPickedPart(PICTURE, { kind: 'adjustment', id: 'curves' }),
+    )
     render(<ImageDetails path={PICTURE} />)
 
     expect(field('image.adjustment.curve.rgb')).not.toBeNull()
@@ -287,7 +289,9 @@ describe('an adjustment picked in the Layers panel', () => {
   // Its eye is its row's in the Layers panel, never a second control here.
   it('sets its opacity on it, not on its layer', () => {
     showPicture([graded], 'bg')
-    act(() => useCanvasViews.getState().setPickedAdjustment(PICTURE, 'curves'))
+    act(() =>
+      useCanvasViews.getState().setPickedPart(PICTURE, { kind: 'adjustment', id: 'curves' }),
+    )
     render(<ImageDetails path={PICTURE} />)
 
     const row = control('image.adjustmentOpacity').closest('label')

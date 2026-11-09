@@ -24,7 +24,6 @@ import {
   removeLayerAdjustment,
 } from '@/engines/canvas/commandsAdjustments'
 import { newId } from '@/helpers/ids'
-import { revealCanvasLayer } from '@/stores/canvases'
 import { pickedAdjustmentOf, useCanvasViews } from '@/stores/canvasViews'
 import { noProject } from '@/stores/project'
 import {
@@ -32,7 +31,7 @@ import {
   engineOf,
   LAYER_ID,
   layerOf,
-  pickLayers,
+  pickPart,
   report,
   stackOf,
   withPath,
@@ -174,15 +173,9 @@ function adjustmentOf(path: string, layer: Layer, adjustmentId: string | undefin
   )
 }
 
-/**
- * An adjustment picked, its layer armed: what Details then shows, as a click on its row does — its
- * row shown, every fold over it opened.
- */
-function pickAdjustment(path: string, layer: Layer, adjustment: LayerAdjustment): void {
-  pickLayers(path, [layer.id])
-  revealCanvasLayer(path, layer.id)
-  useCanvasViews.getState().setPickedAdjustment(path, adjustment.id)
-}
+/** An adjustment picked, its layer armed (`pickPart`). */
+const pickAdjustment = (path: string, layer: Layer, adjustment: LayerAdjustment): void =>
+  pickPart(path, layer.id, { kind: 'adjustment', id: adjustment.id })
 
 export const ADJUSTMENT_ACTIONS: ActionDef[] = [
   defineAction({

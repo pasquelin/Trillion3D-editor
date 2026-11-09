@@ -1,6 +1,9 @@
-import { Container, Graphics, Text } from 'pixi.js'
+import { Container, Graphics, type RenderTexture, type Sprite, Text } from 'pixi.js'
 import { familyStack } from './canvasFonts'
+import type { LayerStyler } from './layerStyler'
 import {
+  adjustmentsOf,
+  layerById,
   type CanvasState,
   type Layer,
   type ShapeLayer,
@@ -8,13 +11,24 @@ import {
   type Transform,
   WHITE,
 } from './canvasState'
+import { shownLayers } from './canvasStateTree'
 import { maskKey } from './compositor'
+import { hasStyles } from './layerStyles'
 import { paintShape } from './shapeGeometry'
 import type { Size } from '../core/geometry'
 import { BLEND_BY_MODE, alignedIn, shapeOf, drawingKey } from './canvasEngineSupport1'
-import { surfaceTransform } from './layerSpace'
+import { compose, invert, levelOf, shiftBy, surfaceTransform, type Affine } from './layerSpace'
 import type { LayerSurface } from './canvasEngineSupport1'
+import { matrixOf } from './CanvasDocument'
 import { CanvasSurface } from './CanvasSurface'
+
+/** The looks on screen: their layer shown, and every group holding it — a hidden group hides all. */
+function shownLooks(state: CanvasState, styler: LayerStyler): string[] {
+  const shown = styler.held().filter(id => styler.shown(id)?.visible)
+  if (shown.length === 0) return shown
+  const drawn = new Set(shownLayers(state.layers).map(layer => layer.id))
+  return shown.filter(id => drawn.has(id))
+}
 
 export abstract class CanvasLayerDrawing extends CanvasSurface {
   protected abstract buildSurface(key: string, fill?: number): LayerSurface | null
@@ -63,6 +77,8 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
     }
     const app = this.app
     if (!app) return
+    // First: a look composes into textures of its own, which leaves its target bound.
+    this.refreshStyles()
     const { renderer } = app
     renderer.renderTarget.bind({ target: renderer.view.renderTarget, clear: true })
     renderer.render(app.stage)
@@ -87,16 +103,124 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
     if (born && layer.kind === 'pixel' && layer.source !== undefined && !surface.fromDocument)
       void this.loadBornPixel(layer.id, layer.source)
 
-    surface.sprite.visible = layer.visible && layer.id !== this.editing
-    // `fillOpacity` is meant to fade the pixels while leaving the effects drawn around them at
-    // full strength. No layer effect exists yet, so for now the two simply multiply.
+    const shown = layer.visible && layer.id !== this.editing
+    surface.sprite.visible = shown
+    // Without styles, fading the pixels and fading the layer are the same; with them, the look
+    // fades its pixels alone (`LayerStyler`) and the layer's opacity takes the whole.
     surface.sprite.alpha = layer.opacity * layer.fillOpacity
     this.place(surface.sprite, layer.transform, surface.texture)
 
     this.syncMask(layer)
     // After its mask, which a layer drawn apart is cut by in a pass: its mask, its adjustments and
     // its blend are then the node's around it (`hangLayerPasses`), its sprite laid normal in there.
-    surface.sprite.blendMode = BLEND_BY_MODE[this.hangLayerPasses(layer)]
+    const blend = BLEND_BY_MODE[this.hangLayerPasses(layer)]
+    surface.sprite.blendMode = blend
+    this.syncLook(layer, shown, blend)
+  }
+
+  /**
+   * A styled layer's look, held and dressed as the layer — shown as it is, in `blend` (normal in a
+   * node whose pass blends it), at its opacity: the look already holds the fill — and set back
+   * under its groups, as it is drawn in the picture's own space. Let go once the layer draws no
+   * style.
+   */
+  private syncLook(layer: Layer, shown: boolean, blend: Sprite['blendMode']): void {
+    const look = hasStyles(layer) ? this.styler?.hold(layer.id) : null
+    if (!look) {
+      this.styler?.forget(layer.id)
+      return
+    }
+    const back = this.state ? invert(levelOf(this.state, layer.id)) : null
+    look.visible = shown && back !== null
+    look.alpha = layer.opacity
+    look.blendMode = blend
+    if (back) look.setFromMatrix(matrixOf(back))
+  }
+
+  /** What the shown looks were last composed against: nothing drawn changed since, none is redone. */
+  private refreshed: { state: CanvasState; writes: number; looks: string } | null = null
+
+  /**
+   * The looks shown — or `only`'s, shown or not, for a read of it — composed again where what they
+   * are drawn from changed: the layer's pixels or its mask's (their versions), where they are
+   * placed, the picture's size, its styles, its fill. Before every frame and every read of the
+   * picture; a hidden layer's look waits until it is shown or read.
+   */
+  protected refreshStyles(only?: string): void {
+    const { styler, state } = this
+    if (!styler || !state) return
+    const ids = only === undefined ? shownLooks(state, styler) : [only]
+    const mark = { state, writes: this.writes, looks: ids.join(' ') }
+    const last = this.refreshed
+    // A pan, a zoom, a hover: every frame of them comes through here, and none changes a look —
+    // unless one was never composed, or failed to be.
+    const fresh =
+      only === undefined &&
+      last?.state === state &&
+      last.writes === mark.writes &&
+      last.looks === mark.looks &&
+      ids.every(id => styler.picture(id))
+    if (fresh) return
+    for (const id of ids) this.refreshLook(id, state, styler)
+    if (only === undefined) this.refreshed = mark
+  }
+
+  /**
+   * `id`'s look painted again where what it is drawn from changed: what its sprites show — its
+   * pixels, a filter's preview standing in (`CanvasFilters`) — its mask's, where both are placed,
+   * the adjustments graded into it, the picture's size.
+   */
+  private refreshLook(id: string, state: CanvasState, styler: LayerStyler): void {
+    const layer = layerById(state, id)
+    const surface = this.surfaces.get(id)
+    if (!layer?.styles || !surface) return
+    const mask = layer.mask?.enabled ? this.surfaces.get(maskKey(id)) : undefined
+    const placed = this.surfaceMatrix(layer, false, surface)
+    const masked = mask ? { mask, placed: this.surfaceMatrix(layer, true, mask) } : null
+    const sourceKey = [
+      this.versions.get(id),
+      surface.sprite.texture === surface.texture,
+      masked && this.versions.get(maskKey(id)),
+      masked && masked.mask.sprite.texture === masked.mask.texture,
+      JSON.stringify(placed),
+      JSON.stringify(masked?.placed ?? null),
+      JSON.stringify(adjustmentsOf(layer).filter(adjustment => adjustment.visible)),
+      state.width,
+      state.height,
+    ].join('|')
+    styler.paint(id, {
+      sourceKey,
+      styles: layer.styles,
+      fill: layer.fillOpacity,
+      size: state,
+      drawSource: (into, margin) =>
+        this.drawStyleSource(into, margin, { layer, surface, placed, masked }),
+    })
+  }
+
+  /**
+   * What a look is drawn from: a layer's pixels as they show — its mask cut in as the tree cuts
+   * it, its adjustments graded in, so a stroke or a shadow round them keeps its own colour —
+   * placed in the picture, `margin` in.
+   */
+  private drawStyleSource(
+    into: RenderTexture,
+    margin: number,
+    from: {
+      layer: Layer
+      surface: LayerSurface
+      placed: Affine
+      masked: { mask: LayerSurface; placed: Affine } | null
+    },
+  ): void {
+    const { layer, surface, placed, masked } = from
+    const room = shiftBy(margin, margin)
+    this.drawMasked(
+      into,
+      { texture: surface.sprite.texture, at: compose(room, placed) },
+      masked && { texture: masked.mask.sprite.texture, at: compose(room, masked.placed) },
+      this.gradingsOf(layer),
+    )
   }
 
   private restorePending(layerId: string, surface: LayerSurface): void {

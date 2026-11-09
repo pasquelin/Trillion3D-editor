@@ -32,6 +32,7 @@ import {
   type Transform,
 } from './canvasState'
 import { allLayers, clampOpacity, isGroup } from './canvasStateTree'
+import { readStyles } from './layerStyles'
 
 const GROUP_ISOLATIONS: readonly GroupIsolation[] = ['pass-through', 'isolate']
 function reviveGroup(
@@ -78,6 +79,7 @@ function reviveShape(source: Record<string, unknown>, base: LayerBase): ShapeLay
 
 function reviveBase(source: Record<string, unknown>): LayerBase | null {
   if (typeof source.id !== 'string') return null
+  const styles = readStyles(source.styles)
   return {
     id: source.id,
     name: typeof source.name === 'string' ? source.name : source.id,
@@ -89,18 +91,21 @@ function reviveBase(source: Record<string, unknown>): LayerBase | null {
     clipped: source.clipped === true,
     transform: reviveTransform(source.transform),
     mask: reviveMask(source.mask),
-    ...reviveAdjustments(source),
+    ...reviveAdjustments(source, styles !== undefined && source.kind !== 'group'),
+    styles,
   }
 }
 
 /**
  * A layer's adjustments and their fold, read back: a kind this build does not know dropped, an id
  * met twice kept once — the passes are keyed by it. None on an adjustment layer, a grading itself.
+ * `styled`: it wears styles, rows the fold folds too.
  */
-function reviveAdjustments(source: Record<string, unknown>): CarriedAdjustments {
-  if (source.kind === 'adjustment' || !Array.isArray(source.adjustments)) return {}
+function reviveAdjustments(source: Record<string, unknown>, styled: boolean): CarriedAdjustments {
+  if (source.kind === 'adjustment') return {}
   const seen = new Set<string>()
-  const adjustments = source.adjustments.flatMap((raw): LayerAdjustment[] => {
+  const listed = Array.isArray(source.adjustments) ? source.adjustments : []
+  const adjustments = listed.flatMap((raw): LayerAdjustment[] => {
     const kind = isRecord(raw) ? ADJUSTMENT_KINDS.find(one => one === raw.kind) : undefined
     if (!isRecord(raw) || !kind || typeof raw.id !== 'string' || seen.has(raw.id)) return []
     seen.add(raw.id)
@@ -114,7 +119,10 @@ function reviveAdjustments(source: Record<string, unknown>): CarriedAdjustments 
       },
     ]
   })
-  return adjustmentKeys({ adjustments, adjustmentsFolded: source.adjustmentsFolded === true })
+  return adjustmentKeys(
+    { adjustments, adjustmentsFolded: source.adjustmentsFolded === true },
+    styled,
+  )
 }
 
 function reviveLayer(raw: unknown, seen: Set<string>): Layer | null {

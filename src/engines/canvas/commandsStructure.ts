@@ -2,6 +2,7 @@ import { clamp } from '@shared/numeric'
 import { commandId, type Command } from '@/core/history'
 import { sameSize, type Point, type Size } from '../core/geometry'
 import { anchoredAt, applyTo, layerMatrix, levelMatrix, levelOf, rehung } from './layerSpace'
+import { scaledStyles } from './layerStyles'
 import { reframed } from './reframe'
 import { clipBases, clipLink, groupLook, lookChains } from './compositor'
 import {
@@ -609,6 +610,9 @@ export function resizeImage(width: number, height: number): Command<CanvasState>
         guides: guidesThrough(state.guides, scaled),
         layers: mapLayers(state.layers, layer => ({
           ...resampledDrawing(layer, scaleX, scaleY),
+          // Its styles' sizes with its pixels', or the effects would look heavier on a picture
+          // halved.
+          ...(layer.styles && { styles: scaledStyles(layer.styles, Math.sqrt(scaleX * scaleY)) }),
           transform: { ...layer.transform, ...scaled(layer.transform) },
         })),
       }

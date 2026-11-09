@@ -20,7 +20,7 @@ import { HINT_RIGHT, TIP_RIGHT } from '@/helpers/tooltip'
 import { useCanvases } from '@/stores/canvases'
 import { canvasViewOf, thumbnailsOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
 import type { LayerPart } from '../layerNodes'
-import { ADJUSTMENT_WORDS, layerIcon, LOCK_WORDS } from './layerWords'
+import { ADJUSTMENT_WORDS, layerIcon, LOCK_WORDS, STYLE_WORDS } from './layerWords'
 
 type LayerRowProps = {
   path: string
@@ -229,11 +229,11 @@ export const LayerRow = memo(function LayerRow({
 })
 
 /**
- * A part a layer carries, as a row under it — an adjustment: its glyph and its name in the quiet
- * ink of a row that is read rather than a layer of the stack (`ROW_QUIET`), struck through while it
- * is switched off. `Tree` indents it under its layer, first under a group, before its layers, and
- * pins its eye at the end of the line; its tooltip says whom it grades and what a click and a drag
- * do.
+ * A part a layer carries, as a row under it — a style or an adjustment: its glyph and its name in
+ * the quiet ink of a row that is read rather than a layer of the stack (`ROW_QUIET`), struck
+ * through while it is switched off. `Tree` indents it under its layer, first under a group, before its layers,
+ * and pins its eye at the end of the line; its tooltip says whom it belongs to and what a click
+ * and a drag do.
  */
 export const LayerPartRow = memo(function LayerPartRow({
   layer,
@@ -243,16 +243,29 @@ export const LayerPartRow = memo(function LayerPartRow({
   part: LayerPart
 }) {
   const { t } = useTranslation()
-  const { adjustment } = part
+  const face =
+    part.kind === 'style'
+      ? {
+          icon: STYLE_WORDS[part.style].icon,
+          label: STYLE_WORDS[part.style].label,
+          hint: 'layerStyle.rowHint',
+          on: part.settings.enabled,
+        }
+      : {
+          icon: mdiTune,
+          label: ADJUSTMENT_WORDS[part.adjustment.kind].label,
+          hint: 'adjustment.rowHint',
+          on: part.adjustment.visible,
+        }
   return (
     <div className={ROW_WRAPPER}>
       <Row
-        icon={mdiTune}
+        icon={face.icon}
         iconInk={ROW_QUIET}
-        title={t(ADJUSTMENT_WORDS[adjustment.kind].label)}
-        hint={t('adjustment.rowHint', { layer: layer.name })}
+        title={t(face.label)}
+        hint={t(face.hint, { layer: layer.name })}
         quiet
-        muted={!adjustment.visible}
+        muted={!face.on}
       />
     </div>
   )

@@ -16,6 +16,7 @@ import type { PaintRefusal } from './paintRule'
 import { readsHeight, type PictureFilter } from './pictureFilter'
 import { KEEPING_ALPHA, REPLACING } from './strokeBlends'
 import { coveredBy, grownBy } from './tiles'
+import { isMaskKey, maskWearer } from './compositor'
 import { matrixOf } from './CanvasDocument'
 import { CanvasRegions } from './CanvasRegions'
 
@@ -36,7 +37,13 @@ type Filtering = {
  * the filtered surface itself, or `copy` — and `copy`, the layer with the filter laid over it,
  * made only where some of the old pixels stay: outside a selection, or under a locked alpha.
  */
-type Preview = { surface: LayerSurface; shown: Texture | null; copy: RenderTexture | null }
+type Preview = {
+  /** The layer the surface is drawn for: its look, should it be styled, wears the preview too. */
+  layerId: string
+  surface: LayerSurface
+  shown: Texture | null
+  copy: RenderTexture | null
+}
 
 /**
  * The Filter menu's half in the engine: a filter run over a layer's pixels — or its mask — on the
@@ -137,7 +144,7 @@ export abstract class CanvasFilters extends CanvasRegions {
       if (!sprite.destroyed && sprite.texture === preview.shown)
         sprite.texture = preview.surface.texture
       preview.copy?.destroy(true)
-      this.showsChanged()
+      this.showsChanged(preview)
       // Its write under a soft selection kept what it fades with: no gesture is open to need it.
       if (this.gesture.kind === 'none') this.dropSoftScratch()
     }
@@ -147,15 +154,20 @@ export abstract class CanvasFilters extends CanvasRegions {
 
   /** A file holds the layer's own pixels, never the filter shown over them. */
   protected asDocument<T>(draw: () => T): T {
-    const shown = this.preview?.shown
-    const surface = this.preview?.surface
-    if (!shown || !surface || surface.sprite.texture !== shown) return super.asDocument(draw)
+    const preview = this.preview
+    const shown = preview?.shown
+    if (!preview || !shown || preview.surface.sprite.texture !== shown)
+      return super.asDocument(draw)
+    const { surface } = preview
     surface.sprite.texture = surface.texture
+    // A styled layer's look is drawn again from its own pixels, then from the preview again.
+    this.styler?.stale(preview.layerId)
     this.refreshClips()
     try {
       return super.asDocument(draw)
     } finally {
       surface.sprite.texture = shown
+      this.styler?.stale(preview.layerId)
       this.refreshClips()
     }
   }
@@ -235,7 +247,8 @@ export abstract class CanvasFilters extends CanvasRegions {
     if (held?.surface === surface && (!held.copy || sameSize(held.copy, surface.texture)))
       return held
     this.endFilterPreview()
-    const made = { surface, shown: null, copy: null }
+    const layerId = isMaskKey(target.key) ? maskWearer(target.key) : target.key
+    const made = { layerId, surface, shown: null, copy: null }
     this.preview = made
     return made
   }
@@ -250,15 +263,19 @@ export abstract class CanvasFilters extends CanvasRegions {
   private show(preview: Preview, texture: Texture): null {
     preview.shown = texture
     preview.surface.sprite.texture = texture
-    this.showsChanged()
+    this.showsChanged(preview)
     this.render()
     return null
   }
 
-  /** What draws a surface beside its own sprite follows it: the clipped layers' stencils, the mask alone. */
-  private showsChanged(): void {
+  /**
+   * What draws a surface beside its own sprite follows it: the clipped layers' stencils, the mask
+   * alone, and the look of a styled layer, drawn from what its sprites show (`refreshLook`).
+   */
+  private showsChanged(preview: Preview): void {
     this.refreshClips()
     this.showMaskAlone()
+    this.styler?.stale(preview.layerId)
   }
 }
 
