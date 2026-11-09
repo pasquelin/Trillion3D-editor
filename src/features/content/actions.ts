@@ -34,7 +34,7 @@ const ZIP_ACTIONS: ActionDef[] = [
     name: 'project.exportZip',
     title: 'actions.project.exportZip',
     description:
-      'Packs the whole open project (its manifest .project.json and every folder beside it, with their role markers; the trash and .index/ left out) into <project name>.zip and downloads it in the browser. With base64: true (and download: false if the file is not wanted) the zip comes back as base64 too, up to 25 MB. Returns the file name, its size in bytes and how many files it holds.',
+      'Packs the whole open project (its manifest .project.json and every folder beside it, with their role markers; the trash, .index/ and the image editor’s .ai/ left out) into <project name>.zip and downloads it in the browser. With base64: true (and download: false if the file is not wanted) the zip comes back as base64 too, up to 25 MB. Returns the file name, its size in bytes and how many files it holds.',
     input: z.object({
       download: z.boolean().default(true),
       base64: z.boolean().default(false),

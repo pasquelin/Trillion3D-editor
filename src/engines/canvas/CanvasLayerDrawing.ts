@@ -14,6 +14,7 @@ import {
   layerById,
   type CanvasState,
   type Layer,
+  type PixelLayer,
   type ShapeLayer,
   type TextAlong,
   type TextLayer,
@@ -114,7 +115,7 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
 
     // Never over pixels the document filled in — see `LayerSurface.fromDocument`.
     if (born && layer.kind === 'pixel' && layer.source !== undefined && !surface.fromDocument)
-      void this.loadBornPixel(layer.id, layer.source, layer.fit !== false)
+      void this.loadBornPixel(layer.id, layer.source, layer.fit)
 
     // A caption typed over the canvas stands aside for its field; one on a path stays, typed in
     // Details as it runs along its curve.
@@ -265,7 +266,11 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
     if (layer.kind === 'shape') this.drawShape(surface, layer)
   }
 
-  private async loadBornPixel(layerId: string, source: string, fit: boolean): Promise<void> {
+  private async loadBornPixel(
+    layerId: string,
+    source: string,
+    fit: PixelLayer['fit'],
+  ): Promise<void> {
     try {
       await this.loadInto(layerId, this.options.urlOf(source), false, fit)
     } catch (error) {

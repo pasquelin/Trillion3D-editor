@@ -183,7 +183,7 @@ export abstract class CanvasEditing extends CanvasPixels {
       const surface = this.surfaces.get(key)
       const renderer = this.app?.renderer
       if (!surface || !renderer) throw new Error(`No surface to hold the pixels of ${key}`)
-      this.drawLoadedTexture(key, texture, { clear: true, fit: true }, renderer, surface)
+      this.drawLoadedTexture(key, texture, { clear: true }, renderer, surface)
     } finally {
       texture.destroy(true)
     }
@@ -217,7 +217,7 @@ export abstract class CanvasEditing extends CanvasPixels {
     if (!layer || layer.kind !== 'pixel' || layer.source === undefined) return
 
     const { source } = layer
-    void this.loadInto(key, this.options.urlOf(source), false, layer.fit !== false).catch(error =>
+    void this.loadInto(key, this.options.urlOf(source), false, layer.fit).catch(error =>
       this.options.onProblem(source, error),
     )
   }

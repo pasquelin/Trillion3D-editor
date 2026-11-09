@@ -4,6 +4,7 @@ import {
   centerOn,
   clampCanvasScale,
   containIn,
+  laidIn,
   fitTo,
   CANVAS_MAX_SCALE,
   CANVAS_MIN_SCALE,
@@ -114,6 +115,20 @@ describe('viewport', () => {
       const laid = containIn({ width: 4000, height: 2000 }, { width: 1000, height: 1000 })
 
       expect(laid).toEqual({ x: 0, y: 250, width: 1000, height: 500 })
+    })
+
+    // A model's answer redraws the picture it was handed: smaller or larger, it covers it.
+    it('stretches one over the whole document as a layer’s fill says, smaller or larger', () => {
+      const box = { width: 1000, height: 800 }
+      for (const source of [
+        { width: 512, height: 512 },
+        { width: 4000, height: 2000 },
+      ])
+        expect(laidIn(source, box, 'fill')).toEqual({ x: 0, y: 0, width: 1000, height: 800 })
+      expect(laidIn({ width: 400, height: 200 }, box, undefined)).toEqual(
+        containIn({ width: 400, height: 200 }, box),
+      )
+      expect(laidIn({ width: 4000, height: 2000 }, box, false).width).toBe(4000)
     })
   })
 })

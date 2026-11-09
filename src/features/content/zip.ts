@@ -1,6 +1,6 @@
 import { unzip, zip, type ZipOptions, type Zippable } from 'fflate'
 import { inBatches } from '@shared/collections'
-import { INDEX_FOLDER } from '@shared/domain/project'
+import { AI_FOLDER, INDEX_FOLDER } from '@shared/domain/project'
 import { LEGACY_PROJECT_FILE, PROJECT_FILE, Project } from '@/model/project'
 import { decoder, dirname, extname, joinPath, projectPathOf, type FileSystem } from '@/vfs/types'
 import { isInside, isInTrash, listEntries } from './fileOps'
@@ -53,8 +53,9 @@ const unzipAsync = (bytes: Uint8Array) =>
 export async function zipFolder(fs: FileSystem): Promise<{ bytes: Uint8Array; count: number }> {
   const files = new Map<string, Uint8Array>()
   let count = 0
+  // The editor's own machinery stays home: its index, and what it handed a model.
   const entries = (await listEntries(fs, '', { recursive: true, includePrivate: true })).filter(
-    entry => !isInside(entry.path, INDEX_FOLDER),
+    entry => !isInside(entry.path, INDEX_FOLDER) && !isInside(entry.path, AI_FOLDER),
   )
   const parents = new Set(entries.map(entry => dirname(entry.path)))
   for (const entry of entries) {

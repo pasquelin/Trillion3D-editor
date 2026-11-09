@@ -22,10 +22,12 @@ vi.mock('@/features/compile/sourceObjects', watched('compile/sourceObjects'))
 vi.mock('@/features/compile/modelTarget', watched('compile/modelTarget'))
 vi.mock('@/runtime/game', watched('runtime/game'))
 
+// Every action's module loaded at once: a few seconds alone, past the default 10 s of a hook
+// when the whole suite loads the machine — given its own time, never a timeout under load.
 beforeAll(async () => {
   const { registerAllActions } = await import('./catalog')
   registerAllActions()
-})
+}, 60_000)
 
 describe('the action catalogue', () => {
   it('lists every action with its description and input, its runner left for its first call', async () => {

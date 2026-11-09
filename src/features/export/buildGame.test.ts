@@ -28,6 +28,7 @@ describe('buildGame', () => {
         'Scripts/Move.ts': 'export default { onUpdate(): void {} }',
         'Scripts/game.d.ts': 'declare const x: number',
         'Images/brick.png': 'png',
+        '.ai/brick regenerate.png': 'png',
       }),
     })
   })
@@ -64,10 +65,11 @@ describe('buildGame', () => {
     expect(build.files.has('game/Scripts/Spin.js')).toBe(false)
   })
 
-  it('ships content as it is and leaves declaration files out', async () => {
+  it('ships content as it is and leaves declaration files and the AI inputs out', async () => {
     const build = await buildGame()
     expect(build.files.has('game/Images/brick.png')).toBe(true)
     expect([...build.files.keys()].some(path => path.endsWith('game.d.ts'))).toBe(false)
+    expect([...build.files.keys()].some(path => path.includes('.ai/'))).toBe(false)
   })
 })
 
