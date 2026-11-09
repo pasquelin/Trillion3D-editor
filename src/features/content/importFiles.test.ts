@@ -1,9 +1,20 @@
 import { zipSync } from 'fflate'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { encoder, readText, type FileSystem } from '@/vfs/types'
 import { importFiles, importIncoming } from './importFiles'
+
+const askZipImport = vi.hoisted(() => vi.fn())
+vi.mock('@/features/shell/dialogStore', async original => ({
+  ...(await original<typeof import('@/features/shell/dialogStore')>()),
+  askZipImport,
+}))
+const runQuietly = vi.hoisted(() => vi.fn())
+vi.mock('@/core/actions/registry', async original => ({
+  ...(await original<typeof import('@/core/actions/registry')>()),
+  runQuietly,
+}))
 
 let fs: FileSystem
 
@@ -68,5 +79,42 @@ describe('importing files of the disk', () => {
     const paths = await importFiles([file('walls.zip', bytes)])
 
     expect(paths.sort()).toEqual(['Images/walls/a.png', 'Images/walls/b.png'])
+  })
+})
+
+describe('a dropped project zip', () => {
+  const project = zipSync({
+    '.project.json': encoder.encode('{}'),
+    'Models/a.glb': encoder.encode('a'),
+  })
+  const drop = () => importIncoming([{ file: file('Lamps.zip', project), path: 'Lamps.zip' }])
+
+  beforeEach(() => {
+    askZipImport.mockReset()
+    runQuietly.mockReset().mockResolvedValue({ ok: true, data: { added: 1, renamed: [] } })
+  })
+
+  it('asks where it goes while a project is open, and goes there', async () => {
+    askZipImport.mockResolvedValue('open')
+    await drop()
+
+    expect(askZipImport).toHaveBeenCalledWith('Lamps.zip')
+    expect(runQuietly).toHaveBeenCalledWith('project.importZip', { bytes: project, into: 'open' })
+  })
+
+  it('brings nothing in when the question is let be', async () => {
+    askZipImport.mockResolvedValue(null)
+
+    expect(await drop()).toEqual([])
+    expect(runQuietly).not.toHaveBeenCalled()
+  })
+
+  it('opens as a new project, unasked, with none open', async () => {
+    useProjectStore.setState({ fs: null })
+    runQuietly.mockResolvedValue({ ok: true, data: { name: 'Lamps' } })
+    await drop()
+
+    expect(askZipImport).not.toHaveBeenCalled()
+    expect(runQuietly).toHaveBeenCalledWith('project.importZip', { bytes: project, into: 'new' })
   })
 })

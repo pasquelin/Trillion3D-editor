@@ -36,6 +36,9 @@ const CharacterAnimationWindow = lazy(async () => ({
 const BulkRenameDialog = lazy(async () => ({
   default: (await import('@/features/content/BulkRenameDialog')).BulkRenameDialog,
 }))
+const ZipImportDialog = lazy(async () => ({
+  default: (await import('@/features/content/ZipImportDialog')).ZipImportDialog,
+}))
 
 /**
  * Every window and question open, oldest first. The whole stack rather than its top: a question
@@ -87,6 +90,8 @@ function DialogFor({ request }: { request: DialogRequest }) {
       return <CharacterAnimationWindow path={request.path} onClose={() => settle(request)} />
     case 'bulkRename':
       return <BulkRenameDialog paths={request.paths} onClose={() => settle(request)} />
+    case 'zipImport':
+      return <ZipImportDialog name={request.name} onAnswer={into => settle(request, into)} />
     case 'about':
       return <AboutDialog request={request} />
   }

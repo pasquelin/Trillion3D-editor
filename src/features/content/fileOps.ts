@@ -121,18 +121,33 @@ export function renamedFileName(name: string, kind: EntryKind, typed: string): s
 }
 
 /**
+ * How a copy of `name` is numbered: the first number it takes — `brick` 2, `brick 2` 3 — and its
+ * name at a number, `brick 3.png`. A folder's name (`file` false) has no extension.
+ */
+export function numbering(
+  name: string,
+  file = true,
+): { first: number; at: (count: number) => string } {
+  const [stem, extension] = file ? splitName(name) : [name, '']
+  const held = /^(.*) (\d+)$/.exec(stem)
+  const base = held?.[1] ?? stem
+  return {
+    first: held ? Number(held[2]) + 1 : 2,
+    at: count => `${base} ${count}${extension}`,
+  }
+}
+
+/**
  * A path nothing occupies yet: `path` itself, else `brick 2.png`, `brick 3.png`… — `taken` says
  * what occupies one: a file on the disk (`onDisk`), or one landing beside it with it (`takenFor`).
  */
 export async function freePath(taken: Standing, path: string): Promise<string> {
   const clean = normalizePath(path)
   if (!(await taken(clean))) return clean
-  const [stem, extension] = splitName(basename(clean))
-  const numbered = /^(.*) (\d+)$/.exec(stem)
-  const base = numbered?.[1] ?? stem
-  let count = numbered ? Number(numbered[2]) + 1 : 2
+  const { first, at } = numbering(basename(clean))
+  let count = first
   for (;;) {
-    const candidate = joinPath(dirname(clean), `${base} ${count}${extension}`)
+    const candidate = joinPath(dirname(clean), at(count))
     if (!(await taken(candidate))) return candidate
     count += 1
   }
