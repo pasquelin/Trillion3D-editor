@@ -160,6 +160,12 @@ const ENTRIES: readonly ContractEntry[] = [
     capability: 'img2skybox',
     inputs: [PROMPT, source('image')],
   },
+
+  // Retouch: the three the image editor's AI menu reaches. No prompt: none of them is told what to
+  // make, the picture is all they take.
+  { family: 'retouch', capability: 'upscale', inputs: [source('image')] },
+  { family: 'retouch', capability: 'cutout', inputs: [source('image')] },
+  { family: 'retouch', capability: 'vectorize', inputs: [source('image')] },
 ]
 
 /**
@@ -190,7 +196,8 @@ function requiredInputsOf(contract: CapabilityContract): readonly CapabilityInpu
  * A `source` also answers a `reference`: they differ in what the model does with the picture,
  * never in where it came from.
  *
- * Nothing emits `mask` today, so `inpaint` and `outpaint` are reached only by choosing them.
+ * Only the image editor's model edits emit a `mask` — Regenerate's selection, Extend's new border
+ * (`image.prepareAiEdit`) —, so a picked file never makes `inpaint` or `outpaint` reachable.
  */
 export type AvailableInput = { role: 'source' | 'mask'; kind: CapabilityMedium }
 

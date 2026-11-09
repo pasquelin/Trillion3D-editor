@@ -79,6 +79,8 @@ const SCENARIO_EXTENSIONS: Readonly<Record<string, string>> = {
   'image/png': '.png',
   'image/jpeg': '.jpg',
   'image/webp': '.webp',
+  // A vectorizer's drawing: brought back as pixels where it lands in a picture (`aiLanding.ts`).
+  'image/svg+xml': '.svg',
   'image/vnd.radiance': '.hdr',
   'image/x-exr': '.exr',
   'audio/mpeg': '.mp3',

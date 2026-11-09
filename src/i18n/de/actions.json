@@ -540,7 +540,8 @@
       "repeatFilter": "Den letzten Filter erneut anwenden",
       "showFilter": "Einen Filter für ein Bild einstellen",
       "setFilter": "Die Einstellungen des laufenden Filters ändern",
-      "cancelFilter": "Den laufenden Filter verwerfen"
+      "cancelFilter": "Den laufenden Filter verwerfen",
+      "prepareAiEdit": "Eine KI-Retusche vorbereiten"
     },
     "sound": {
       "setRealtime": "Echtzeit-Audio",
@@ -609,7 +610,8 @@
       "aim": "Die Familie und den Vorgang des Generators wählen",
       "prepare": "Eine Generierung vorbereiten",
       "readArmedGeneration": "Lesen, was angewählt ist",
-      "submit": "Die vorbereitete Generierung starten"
+      "submit": "Die vorbereitete Generierung starten",
+      "usePicture": "Das geöffnete Bild an den Generator geben"
     },
     "cost": {
       "estimate": "Schätzen, was eine Generierung kosten würde"
