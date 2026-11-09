@@ -41,6 +41,26 @@ describe('input map creation', () => {
     expect(await readJson(fs, path)).toMatchObject({ id: 'character-2' })
   })
 
+  it('walks past a map of the same name in another folder: one context, one name', async () => {
+    fsHolding(['Input/character.input.json'])
+
+    const { path } = await createInputMapFile({ preset: 'character' })
+
+    expect(path).toBe('Controls/character-2.input.json')
+    await expect(createInputMapFile({ preset: 'vehicle', name: 'character' })).rejects.toThrow(
+      'already exists',
+    )
+  })
+
+  it('gives two maps made at once in two folders two names', async () => {
+    const made = await Promise.all([
+      createInputMapFile({ preset: 'character', folder: 'Controls' }),
+      createInputMapFile({ preset: 'character', folder: 'Input' }),
+    ])
+
+    expect(made.map(one => one.map.id).sort()).toEqual(['character', 'character-2'])
+  })
+
   it('refuses a name already taken rather than writing over it', async () => {
     fsHolding(['Controls/hero.input.json'])
 

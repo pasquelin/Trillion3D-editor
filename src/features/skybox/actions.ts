@@ -34,7 +34,7 @@ import { onDisk } from '@/project/fileOps'
 import { folderFor, roleFolderOf } from '@/project/roleFolders'
 import { writeLog } from '@/stores/editor'
 import { useJobs } from '@/stores/jobs'
-import { aimAtProject, noProject, useProjectStore, writableWhileOpen } from '@/stores/project'
+import { aimAtProject, noProject, openProjectId, writableWhileOpen } from '@/stores/project'
 import { skyboxViewOf, useSkyboxViews } from '@/stores/skyboxViews'
 import { startTask, waitForTask } from '@/stores/tasks'
 import { basename, dirname, joinPath, normalizePath } from '@/vfs/types'
@@ -86,7 +86,7 @@ async function step(path: string | undefined, change: (content: SkyboxContent) =
  */
 function provenanceOf(path: string | null): SkyboxContent['generation'] {
   if (!path) return undefined
-  const project = useProjectStore.getState().record?.id
+  const project = openProjectId()
   const job = useJobs
     .getState()
     .jobs.find(one => one.projectPath === project && one.assetIds.includes(path))

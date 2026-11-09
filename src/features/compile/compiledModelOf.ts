@@ -2,26 +2,21 @@ import { isRecord } from '@shared/guards'
 import { runAction } from '@/core/actions/registry'
 import { compiledManifestIn } from '@/model/compiledModel'
 import { projectFs } from '@/stores/project'
-import { isFinal, jobById, openProjectJobs, useCompileStore, type CompileJob } from './compileStore'
+import { isFinal, jobById, newestCompileOf, useCompileStore, type CompileJob } from './compileStore'
+import { modelFolderOf } from './modelSource'
 
 /** The longest one wait lasts before the job is read again. */
 const WAIT_MS = 50_000
-
-/**
- * The newest compile of `source` this session knows in the open project, or none: another
- * project's model at the same path is another model, which this one never places.
- */
-const newestCompileOf = (source: string): CompileJob | null =>
-  openProjectJobs(useCompileStore.getState().jobs).find(job => job.source === source) ?? null
 
 /** The job `compile.model` answered it started (`jobSummary`), or none. */
 const startedJobOf = (answer: unknown): CompileJob | null =>
   isRecord(answer) && typeof answer.id === 'string' ? (jobById(answer.id) ?? null) : null
 
 async function findOrCompile(source: string): Promise<string | null> {
-  let job = newestCompileOf(source)
+  // Another project's model at the same path is another model, which this one never places.
+  let job = newestCompileOf(useCompileStore.getState().jobs, one => one.source === source)
   if (job?.state === 'done') return job.manifest
-  const { modelFolderOf, waitForJob } = await import('./jobs')
+  const { waitForJob } = await import('./jobs')
   if (!job || isFinal(job)) {
     const held = await compiledManifestIn(projectFs(), modelFolderOf(source))
     if (held) return held.path

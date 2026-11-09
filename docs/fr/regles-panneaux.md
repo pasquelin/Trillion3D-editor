@@ -241,6 +241,20 @@ Propre à l'éditeur :
   ne s'affichent que tant qu'il est allumé.
 - `PropertySection.tsx` et `PropertySectionHead.tsx` (`nested`) : une section dans le corps d’une
   autre n’ajoute aucun retrait ; son titre, sa phrase et ses lignes s’alignent sur celles de la
-  section autour, à toute profondeur (demandé par l’auteur le 8 novembre 2026).
+  section autour, à toute profondeur (demandé par l’auteur le 8 novembre 2026). `aside` : une
+  courte valeur au bout du titre, pliée ou non (« 100 m »), pour qu’une liste de sections pliées
+  se lise sans en ouvrir aucune.
+- `SpanField.tsx` : un intervalle sur une ligne, « de [256] m à [512] m », chaque bout tapé ou
+  glissé sur place, ou un mot grisé (« infinie ») pour un bout sans fin, l’unité gardant sa place.
+  Une liste de ces lignes se lit comme une seule échelle (les étapes HLOD de la scène et d’un
+  acteur, demandé par l’auteur les 8 et 9 novembre 2026).
+- `NumberField.tsx` (`follows`) : une valeur que le champ ne tient pas en propre — un défaut, qui
+  peut bouger avec un autre champ — s’écrit en gris (`text-muted`, pas l’opacité d’un champ
+  désactivé) ; tapée ou glissée, elle devient la sienne et passe en blanc (demandé par l’auteur
+  le 9 novembre 2026).
 - `PropertyControl.tsx` : sa bulle passe par `tipOf` (`fieldDisabled.ts`), comme celle de toute
   ligne grisée : la raison finit sa phrase avant l'aide.
+- `EmptyState.tsx` (`progress`) : une attente qui se mesure montre, sous sa phrase, la
+  `ProgressBar` partagée et son pourcentage dessous, pour que rien ne bouge de côté quand il
+  grandit. Sans mesure, pas de barre. L'onglet d'un modèle qui compile (demandé par l'auteur le
+  8 novembre 2026).

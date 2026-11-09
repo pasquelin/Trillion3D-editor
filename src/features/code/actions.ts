@@ -3,7 +3,7 @@ import { templateStem, UNNAMED } from '@/features/library/templateWords'
 import { defineAction, runPart, type ActionDef } from '@/core/actions/registry'
 import { openDocument } from '@/features/shell/documents'
 import { isScriptPath, safeFileName } from '@/model/project'
-import { newDocumentPath } from '@/project/documentPaths'
+import { making, newDocumentPath } from '@/project/documentPaths'
 import { movedHint } from '@/project/layoutMigration'
 import { writeFolderFor } from '@/project/roleFolders'
 import { formatCompileErrors } from '@/runtime/compileErrors'
@@ -57,13 +57,15 @@ export const CODE_ACTIONS: ActionDef[] = [
     risk: 'files',
     unavailable: noProject,
     run: async ({ name, template, folder, open }) => {
+      const files = projectFs()
       const path = await newDocumentPath({
         name: name && safeFileName(name).replace(/\.(ts|js)$/i, ''),
         stem: templateStem('script', template),
         folder: await writeFolderFor('code', folder),
         extension: '.ts',
+        files,
       })
-      await projectFs().write(path, SCRIPT_TEMPLATES[template])
+      await making(path, () => files.write(path, SCRIPT_TEMPLATES[template]))
       if (open) openDocument('code', path)
       return { path }
     },

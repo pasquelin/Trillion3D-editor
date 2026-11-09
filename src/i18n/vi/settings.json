@@ -101,6 +101,12 @@
       "ctrlMiddle": "Ctrl + nút giữa",
       "rightOntoLeft": "Nhấp phải khi đang giữ nút trái"
     },
+    "navigationCustomLeftDrag": {
+      "title": "Kéo bằng chuột trái",
+      "help": "Chuột trái kéo làm gì trong khung nhìn phối cảnh, ngoài các gizmo. “Di chuyển camera”: kéo chuột lên hoặc xuống thì đi tới hoặc lùi lại sát mặt đất, trái và phải thì xoay đầu; khi đó khung chọn chuyển sang Ctrl + Alt + kéo chuột trái. Một cú nhấp không kéo vẫn chọn, và khung nhìn trực giao luôn vẽ khung chọn.",
+      "walk": "Di chuyển camera",
+      "select": "Vẽ khung chọn"
+    },
     "navigationCustomFly": {
       "title": "Phím di chuyển",
       "help": "Khi WASD thuộc về camera. Nếu luôn được giữ, các chữ cái này không còn dùng được cho các lệnh của cảnh — đó là lý do Unity và Unreal đòi phải giữ một nút.",
@@ -125,7 +131,10 @@
       "ctrl": "Ctrl",
       "ontoLeft": "{{button}}, khi đã giữ nút trái",
       "or": " hoặc ",
-      "title": "Cử chỉ chuột"
+      "title": "Cử chỉ chuột",
+      "walk": "Đi tới và xoay theo mặt đất",
+      "marquee": "Khung chọn",
+      "marqueeFlat": "{{chords}}; nhấp chuột trái trong khung nhìn trực giao"
     },
     "orbitAroundSelection": {
       "title": "Xoay quanh vùng chọn",
@@ -323,6 +332,7 @@
       "orbitAroundSelection": "Không có tác dụng khi “Xoay quanh vùng chọn” tìm thấy một vùng chọn: hãy bỏ chọn, hoặc tắt nó đi.",
       "soundLimit": "Hãy chọn trước số âm thanh đồng thời, ở dòng phía trên.",
       "navigationCustom": "Hãy chọn “Tùy chỉnh” trong “Sơ đồ điều hướng” trước.",
+      "navigationLeftOrbit": "Không có tác dụng khi “Xoay bằng” đang ở nhấp trái: phép xoay dùng kéo trái, còn khung chuyển sang Ctrl + Alt + kéo trái.",
       "levelOverrides": "Không có tác dụng với cảnh đang mở: cảnh này đặt giá trị riêng của nó. Hãy đổi nó trong “Chỉ cảnh này”, ở đầu cửa sổ này."
     }
   },

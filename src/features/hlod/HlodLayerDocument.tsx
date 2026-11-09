@@ -1,15 +1,22 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FileEditor } from '@/components/FileEditor/FileEditor'
 import { JsonSource } from '@/components/JsonSource'
 import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
 import { act } from '@/core/actions/registry'
+import { LAYER_ITEM } from '@/features/compile/compilerItems'
+import { walkChain } from '@/features/compile/hlodModel'
 import { HlodLayerFields } from '@/features/compile/HlodLayerFields'
+import { fieldLabel } from '@/features/settings/fieldWords'
+import { DocumentsMessage } from '@/features/shell/Documents/DocumentsMessage'
+import { documentId, openDocumentIds } from '@/features/shell/documents'
 import { useFileDocument } from '@/hooks/useFileDocument'
+import { writeLog } from '@/stores/editor'
+import { documentStemOf } from '@/model/project'
 import { hlodLayerDocuments } from './hlodLayerDocuments'
-import { HlodLayerFileField, layerTitle } from './HlodLayerFileField'
-import { useLayerChain } from './useLayerChain'
+import { HlodLayerFileField } from './HlodLayerFileField'
+import { useLayerChain, useProjectLayers } from './useLayerChain'
 
 type HlodLayerView = 'simple' | 'json'
 
@@ -36,14 +43,20 @@ export function HlodLayerDocument({ path }: { path: string }) {
     },
   })
 
-  const chain = useLayerChain(path).paths
+  const chain = useLayerChain(path).chain.map(link => link.path)
+  // The parent offered leaves out the layers whose stored chain comes back here: it would loop.
+  const layers = useProjectLayers()
+  const looping = useMemo(
+    () => [
+      path,
+      ...[...layers.keys()].filter(at =>
+        walkChain(at, one => layers.get(one)).chain.includes(path),
+      ),
+    ],
+    [layers, path],
+  )
   const layer = file.value
-  if (!layer)
-    return (
-      <div role="status" className="text-muted flex size-full items-center justify-center text-xs">
-        {file.error ?? t('compile.hlodFile.loading')}
-      </div>
-    )
+  if (!layer) return <DocumentsMessage message={file.error ?? t('compile.hlodFile.loading')} />
 
   return (
     <FileEditor
@@ -70,7 +83,7 @@ export function HlodLayerDocument({ path }: { path: string }) {
           >
             <QuietNote>
               {t('compile.hlodFile.chainLine', {
-                chain: chain.map(layerTitle).join(' → '),
+                chain: chain.map(documentStemOf).join(' → '),
                 count: chain.length,
               })}
             </QuietNote>
@@ -80,14 +93,25 @@ export function HlodLayerDocument({ path }: { path: string }) {
               id="hlodLayer"
               parent={
                 <HlodLayerFileField
-                  label={t('compile.inspector.parent')}
+                  label={fieldLabel(t, 'parent', LAYER_ITEM.words)}
                   hint={t('compile.hlodFile.parentHint')}
                   value={layer.parent ?? null}
                   noneLabel={t('compile.inspector.chainTop')}
                   scId="hlodLayer.parent"
-                  except={path}
-                  // Through the action, which refuses a chain coming back to this layer.
-                  onChange={parent => act('hlodLayer.update', { path, parent }, 'ui')}
+                  except={looping}
+                  // Through the action, which refuses a chain coming back to this layer; the tab
+                  // of a layer just made stays in front, its recipe in sight. One made after this
+                  // tab was closed is left as it is — nobody sets this layer any more —, said.
+                  onChange={parent => {
+                    if (openDocumentIds().includes(documentId('hlodLayer', path)))
+                      act('hlodLayer.update', { path, parent, open: false }, 'ui')
+                    else if (parent !== null)
+                      writeLog(
+                        'warning',
+                        'hlod',
+                        t('compile.hlodFile.parentMissed', { name: documentStemOf(parent) }),
+                      )
+                  }}
                 />
               }
               onBuilder={builder => act('hlodLayer.update', { path, builder }, 'ui')}

@@ -2,26 +2,28 @@ import { z } from 'zod'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { currentEditGesture, inEditGesture, newEditGesture } from '@/core/gesture'
 import {
-  checkElementTargets,
+  checkGrid,
   checkGrids,
   ElementSettingsInput,
   GridsInput,
   withGridRenamed,
-  type PartitionOwner,
 } from '@/features/compile/hlodInput'
 import {
+  everyObjectBesides,
   gridName,
-  gridsOf,
+  gridNamesIn,
+  heldGrids,
+  ruleAmongGrids,
   ruleGridRenamed,
   withGrids,
   type Options,
 } from '@/features/compile/hlodModel'
-import { withGridsLeft, withPresetGrid } from '@/features/compile/loadingDistances'
-import { checkLayerFile } from '@/features/hlod/layerFiles'
+import { ruleGrids, withGridsLeft, withPresetGrid } from '@/features/compile/loadingDistances'
+import { checkLayerFile } from '@/features/hlod/layerFamily'
 import { HLOD_LAYER_EXTENSION } from '@/model/hlodLayer'
-import { actorById } from '@/model/hierarchy'
+import { actorById, actorsById } from '@/model/hierarchy'
 import type { Actor, JsonValue, Level } from '@/model/level'
-import { editLevel, noLevel, requireLevel } from '@/stores/level'
+import { aimAtLevel, editLevel, noLevel, requireAimed, requireLevel } from '@/stores/level'
 import { withField } from '@shared/collections'
 import { isPlainRecord } from '@shared/guards'
 import {
@@ -29,7 +31,6 @@ import {
   entersPartition,
   partitionOf,
   partitionRefusal,
-  ruleAmongGrids,
   sceneLayerOf,
   withActorSettings,
   withRule,
@@ -42,12 +43,6 @@ import {
  * compiler's names. A layer is a `.hlod.json` file (`hlodLayer.*`), named by its path. Saved and
  * undone with the scene; the scene's build comes next (`ecarts-moteur.md`).
  */
-
-const SCENE_OWNER: PartitionOwner = {
-  word: 'scene',
-  setLayers: 'hlodLayer.create',
-  setGrids: 'level.setPartitionGrids',
-}
 
 /** Why the build leaves an actor out, in words an agent acts on. */
 const REFUSED: Record<PartitionRefusal, string> = {
@@ -67,16 +62,34 @@ const clearsOnly = (patch: Record<string, unknown>): boolean =>
       (isPlainRecord(value) && Object.values(value).every(end => end === null)),
   )
 
-/**
- * An edit as its own undo step, unless a field's gesture holds it: that gesture's steps are one,
- * and `editLevel` would merge two edits of the same id that carry none, two clicks on « Add ».
- */
-const asStep = <T>(edit: () => T): T =>
-  inEditGesture(currentEditGesture() ?? newEditGesture(), edit)
-
 /** Whether `actors` are the level's own: an edit that changes nothing leaves no undo step. */
 const sameActors = (level: Level, actors: readonly Actor[]) =>
   actors.every((actor, at) => actor === level.actors[at])
+
+/**
+ * The level holding `options` and `actors`: itself when that changes nothing, its own list of
+ * actors kept when none of them changed — what keys on that list (the grass, the indexes) is not
+ * redone at each step of a drag. One undo step of `gesture`, or of its own: `editLevel` would
+ * merge two edits of the same id that carry none, two clicks on « Add ».
+ */
+function commitPartition(
+  label: string,
+  options: Options,
+  actors: readonly Actor[],
+  gesture = currentEditGesture(),
+): Level {
+  const level = requireLevel()
+  const same = sameActors(level, actors)
+  if (same && JSON.stringify(options) === JSON.stringify(partitionOf(level))) return level
+  const kept = same ? level.actors : [...actors]
+  return inEditGesture(gesture ?? newEditGesture(), () =>
+    editLevel(`partition:${label}`, current => ({
+      ...current,
+      partition: Object.keys(options).length ? options : undefined,
+      actors: kept,
+    })),
+  )
+}
 
 /** `follow`: what a rule on an actor becomes, when the edit changes what rules name. */
 function editPartition(
@@ -85,21 +98,12 @@ function editPartition(
   follow?: (rule: Options) => Options,
 ): Level {
   const level = requireLevel()
-  const before = partitionOf(level)
-  const next = change(before)
   const actors = follow
     ? level.actors.map(actor =>
         actor.partition ? withRule(actor, follow(actor.partition)) : actor,
       )
     : level.actors
-  if (JSON.stringify(next) === JSON.stringify(before) && sameActors(level, actors)) return level
-  return asStep(() =>
-    editLevel(`partition:${label}`, current => ({
-      ...current,
-      partition: Object.keys(next).length ? next : undefined,
-      actors,
-    })),
-  )
+  return commitPartition(label, change(partitionOf(level)), actors)
 }
 
 /** What a scene's partition comes to, whole: what an agent edits and gives back. */
@@ -107,7 +111,8 @@ const described = (level: Level) => {
   const options = partitionOf(level)
   return {
     defaultLayer: sceneLayerOf(options),
-    grids: gridsOf(options).map((grid, at) => ({ ...grid, name: gridName(grid, at) })),
+    // The default grid, unwritten, by the name an actor or a rename gives it.
+    grids: heldGrids(options).map((grid, at) => ({ ...grid, name: gridName(grid, at) })),
   }
 }
 
@@ -143,9 +148,11 @@ export const PARTITION_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noLevel,
     run: async ({ layer }) => {
-      // Taken before the await, which leaves it (`inEditGesture`).
+      // Taken before the await, which leaves it (`inEditGesture`), with the scene it is asked of.
       const gesture = currentEditGesture()
+      const aimed = aimAtLevel()
       const path = layer === null ? null : await checkLayerFile(layer)
+      requireAimed(aimed, 'the HLOD layer was read')
       return inEditGesture(gesture, () =>
         described(
           editPartition('layer', options => withField<JsonValue>(options, 'hlodLayer', path)),
@@ -157,13 +164,14 @@ export const PARTITION_ACTIONS: ActionDef[] = [
     name: 'level.setPartitionGrids',
     title: 'actions.level.setPartitionGrids',
     description:
-      "Sets the open scene's streaming grids — its loading distances —, replacing the list, in the form of a compiled model's (`compile.setPartitionGrids`). The first is the default an actor loads on; an actor that names a grid no longer listed goes back to it.",
+      "Sets the open scene's streaming grids — its loading distances —, replacing the list, in the form of a compiled model's (`compile.setPartitionGrids`). The first is the default an actor loads on; an actor that names a grid no longer listed goes back to it. While loading by zones is off, only an empty list is taken: it turns it back on with the one default grid.",
     input: z.object({ grids: GridsInput }),
     risk: 'edit',
     unavailable: noLevel,
     run: ({ grids }) => {
       checkGrids(grids)
-      const names = grids.map(gridName)
+      // No grid given brings back the default one: an actor naming it keeps it.
+      const names = gridNamesIn(grids)
       return described(
         editPartition(
           'grids',
@@ -203,6 +211,7 @@ export const PARTITION_ACTIONS: ActionDef[] = [
     unavailable: noLevel,
     run: async ({ id, ids, ...given }) => {
       const gesture = currentEditGesture()
+      const aimed = aimAtLevel()
       const chosen = new Set(ids ?? (id ? [id] : []))
       if (chosen.size === 0) throw new Error('Give id or ids')
       if (Object.keys(given).length === 0) throw new Error('Give at least one setting')
@@ -210,9 +219,11 @@ export const PARTITION_ACTIONS: ActionDef[] = [
         typeof given.hlodLayer === 'string'
           ? { ...given, hlodLayer: await checkLayerFile(given.hlodLayer) }
           : given
+      requireAimed(aimed, 'the HLOD layer was read')
       const level = requireLevel()
+      const byId = actorsById(level)
       for (const one of chosen) {
-        const actor = actorById(level, one)
+        const actor = byId.get(one)
         if (!actor) throw new Error(`No actor "${one}" in the open level`)
         if (!entersPartition(actor))
           throw new Error(
@@ -225,9 +236,12 @@ export const PARTITION_ACTIONS: ActionDef[] = [
       }
       // A preset distance no grid holds yet becomes one, in the same step.
       const held = withPresetGrid(partitionOf(level), patch.runtimeGrid)
-      checkElementTargets(held, { ...patch, hlodLayer: undefined }, SCENE_OWNER)
+      checkGrid(held, patch, 'scene')
+      const besides = everyObjectBesides(held)
       const actors = level.actors.map(actor =>
-        chosen.has(actor.id) ? withRule(actor, withActorSettings(actor.partition, patch)) : actor,
+        chosen.has(actor.id)
+          ? withRule(actor, withActorSettings(actor.partition, patch, besides))
+          : actor,
       )
       // And one the actors left that no actor loads on any more goes, in the same step.
       const gridsOfActors = (from: readonly Actor[]) =>
@@ -237,21 +251,15 @@ export const PARTITION_ACTIONS: ActionDef[] = [
       const options = withGridsLeft(
         held,
         gridsOfActors(level.actors.filter(actor => chosen.has(actor.id))),
-        gridsOfActors(actors),
+        // Named by an actor still, or by the scene's own setting for every object and its rules.
+        [...gridsOfActors(actors), ...ruleGrids(held)],
       )
-      const same = sameActors(level, actors) && options === partitionOf(level)
-      const next = same
-        ? level
-        : inEditGesture(gesture ?? newEditGesture(), () =>
-            editLevel(
-              `partition:actors:${[...chosen].join(',')}:${Object.keys(patch).join(',')}`,
-              current => ({
-                ...current,
-                partition: Object.keys(options).length ? options : undefined,
-                actors,
-              }),
-            ),
-          )
+      const next = commitPartition(
+        `actors:${[...chosen].join(',')}:${Object.keys(patch).join(',')}`,
+        options,
+        actors,
+        gesture,
+      )
       return {
         grids: described(next).grids,
         actors: next.actors

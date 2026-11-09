@@ -41,7 +41,9 @@
       "setPartitionGrids": "设置场景的加载栅格",
       "renamePartitionGrid": "重命名场景的加载栅格",
       "setActorPartition": "设置 Actor 的 HLOD 与加载",
-      "setDefaultHlodLayer": "选择场景的 HLOD 层"
+      "setDefaultHlodLayer": "选择场景的 HLOD 层",
+      "setHlodForever": "以无限距离绘制最后一个 HLOD 模型",
+      "buildHlod": "构建场景的 HLOD"
     },
     "project": {
       "list": "列出项目",
@@ -74,6 +76,7 @@
       "isolate": "在视图中隔离",
       "showAll": "在视图中全部显示",
       "setGameView": "游戏视图",
+      "showHlodLevel": "显示一个 HLOD 级别",
       "setProjection": "投影",
       "setShowFlags": "显示标记",
       "setLens": "相机镜头",
@@ -203,6 +206,7 @@
     },
     "compile": {
       "model": "编译模型",
+      "prepare": "准备缺失的模型",
       "jobs": "编译任务",
       "wait": "等待编译",
       "cancel": "取消编译",

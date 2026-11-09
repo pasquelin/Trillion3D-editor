@@ -40,6 +40,11 @@ export type CompileJob = {
   /** Where it runs (`compileRoute.ts`), and where it was asked to: null let the editor choose. */
   runner: Runner
   asked: Runner | null
+  /**
+   * A scene's build (`startWorldCompile`): the world file it compiles, every model read from its
+   * source; none for a model's own compile.
+   */
+  world?: string
   state: CompileJobState
   /** The compiler's phase (`import`, `primitive`, `textures`…), or the editor's own step. */
   phase: string
@@ -49,6 +54,9 @@ export type CompileJob = {
   total: number | null
   log: CompileLogLine[]
   error: string | null
+  /** Failed by no fault of its own — its project left, the bridge gone —: a scene's opening tries
+   *  it again, where a stop or a compiler's failure stays as it is (`prepareModels`). */
+  interrupted?: boolean
   /** The compiled model's manifest, the `source` of a model actor, once written. */
   manifest: string | null
   files: number
@@ -139,6 +147,22 @@ export const finishedJob = (id: string): Promise<CompileJob | undefined> =>
 export const openProjectJobs = (jobs: readonly CompileJob[]): CompileJob[] =>
   jobs.filter(job => isOpenProject(job.project))
 
+/**
+ * The newest compile among `jobs` in the open project that `test` takes — of a source, of a model
+ * folder —, or none: another project's model at the same path is another model. The newest stands
+ * first.
+ */
+export const newestCompileOf = (
+  jobs: readonly CompileJob[],
+  test: (job: CompileJob) => boolean,
+): CompileJob | null =>
+  // Found, not filtered: it runs at each progress tick of every job.
+  jobs.find(job => test(job) && isOpenProject(job.project)) ?? null
+
+/** The same, followed: what a model's tab shows of its compile while it waits on it. */
+export const useNewestCompile = (source: string): CompileJob | null =>
+  useCompileStore(state => newestCompileOf(state.jobs, job => job.source === source))
+
 /** Forgets the finished jobs of the list (`openProjectJobs`); the running ones stay. */
 export function clearFinishedJobs(): void {
   useCompileStore.setState(state => ({
@@ -164,35 +188,3 @@ export function useLastCompile(manifest: string): number {
   last.current = Math.max(last.current, finished)
   return last.current
 }
-
-/**
- * Told each compile of the open project that has just finished writing its model, once: one seen
- * under way, then done — not one listed done already, nor again on a later change of the list.
- */
-export function onModelCompiled(listen: (job: CompileJob) => void): () => void {
-  // The jobs seen under way; one that failed is let go of.
-  const running = new Set(
-    useCompileStore
-      .getState()
-      .jobs.filter(job => !isFinal(job))
-      .map(job => job.id),
-  )
-  return useCompileStore.subscribe((state, previous) => {
-    if (state.jobs === previous.jobs) return
-    for (const job of state.jobs) {
-      if (!isFinal(job)) running.add(job.id)
-      else if (running.delete(job.id) && job.state === 'done' && isOpenProject(job.project))
-        listen(job)
-    }
-  })
-}
-
-/**
- * Told the manifest of each model compiled again — after an edit of its source, or asked —, once
- * that compile is done: an actor drawing it loads it again. Not a compile that places a new actor,
- * which loads it.
- */
-export const onModelRecompiled = (listen: (manifest: string) => void): (() => void) =>
-  onModelCompiled(job => {
-    if (job.manifest && !job.place) listen(job.manifest)
-  })

@@ -2,7 +2,7 @@ import type { GameLogLevel } from '@/runtime/contract'
 import type { RunningGame } from '@/runtime/game'
 import { listeners } from '@/helpers/listeners'
 import { settledWithin } from '@/helpers/settledWithin'
-import { useEditorStore, writeLog } from '@/stores/editor'
+import { NO_HLOD_VIEW, useEditorStore, writeLog } from '@/stores/editor'
 import { openDocument } from '@/features/shell/documents'
 import { useLevelStore } from '@/stores/level'
 
@@ -35,7 +35,8 @@ export function startPlay(): void {
   if (isPlaying()) return void pausePlay(false)
   if (!useLevelStore.getState().level) throw new Error('No scene is open; open one with level.open')
   run = { started: Date.now(), game: null, ready: false, settled: false, errors: [] }
-  useEditorStore.setState({ play: 'playing', faults: [] })
+  // The stage an eye forced is let go: the game draws by its own distances.
+  useEditorStore.setState({ play: 'playing', faults: [], hlodView: NO_HLOD_VIEW })
   // The game runs in the level's tab: brought forward from an interface or a script.
   const { path, level } = useLevelStore.getState()
   if (path && level) openDocument('level', path, level.name)

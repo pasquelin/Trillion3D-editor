@@ -41,7 +41,9 @@
       "setPartitionGrids": "Đặt các lưới tải của cảnh",
       "renamePartitionGrid": "Đổi tên một lưới của cảnh",
       "setActorPartition": "Đặt HLOD và cách tải của một actor",
-      "setDefaultHlodLayer": "Chọn lớp HLOD của cảnh"
+      "setDefaultHlodLayer": "Chọn lớp HLOD của cảnh",
+      "setHlodForever": "Vẽ mô hình HLOD cuối cùng ở mọi khoảng cách",
+      "buildHlod": "Xây dựng HLOD của cảnh"
     },
     "project": {
       "list": "Liệt kê các dự án",
@@ -74,6 +76,7 @@
       "isolate": "Cô lập trong khung nhìn",
       "showAll": "Hiện tất cả trong khung nhìn",
       "setGameView": "Khung nhìn game",
+      "showHlodLevel": "Hiện một mức HLOD",
       "setProjection": "Phép chiếu",
       "setShowFlags": "Cờ hiển thị",
       "setLens": "Ống kính camera",
@@ -203,6 +206,7 @@
     },
     "compile": {
       "model": "Biên dịch một mô hình",
+      "prepare": "Chuẩn bị các mô hình còn thiếu",
       "jobs": "Các tác vụ biên dịch",
       "wait": "Chờ một lần biên dịch",
       "cancel": "Hủy biên dịch",

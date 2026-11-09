@@ -2,7 +2,7 @@ import { unzip, zip, type ZipOptions, type Zippable } from 'fflate'
 import { inBatches } from '@shared/collections'
 import { INDEX_FOLDER } from '@shared/domain/project'
 import { LEGACY_PROJECT_FILE, PROJECT_FILE, Project } from '@/model/project'
-import { decoder, dirname, extname, joinPath, normalizePath, type FileSystem } from '@/vfs/types'
+import { decoder, dirname, extname, joinPath, projectPathOf, type FileSystem } from '@/vfs/types'
 import { isInside, isInTrash, listEntries } from './fileOps'
 
 /** Zips of project files, both ways. fflate's async calls run in workers: the UI keeps going. */
@@ -72,6 +72,10 @@ export async function zipFolder(fs: FileSystem): Promise<{ bytes: Uint8Array; co
 const isNoise = (path: string) =>
   path.startsWith('__MACOSX/') || /(^|\/)(\.DS_Store|Thumbs\.db)$/.test(path)
 
+/** An entry's project path; none for archiver noise, or a `../` entry that would write outside
+ *  the project: dropped, never followed. */
+const entryPath = (name: string): string | null => (isNoise(name) ? null : projectPathOf(name))
+
 export type Unzipped = { files: Map<string, Uint8Array>; folders: string[] }
 
 /** A zip's files by path, and its folder entries; archiver noise and paths climbing out left out. */
@@ -79,20 +83,27 @@ async function unzipArchive(bytes: Uint8Array): Promise<Unzipped> {
   const files = new Map<string, Uint8Array>()
   const folders: string[] = []
   for (const [path, data] of Object.entries(await unzipAsync(bytes))) {
-    if (isNoise(path)) continue
-    try {
-      const clean = normalizePath(path)
-      if (clean && path.endsWith('/')) folders.push(clean)
-      else if (clean) files.set(clean, data)
-    } catch {
-      // A `../` entry would write outside the project: such an entry is dropped, never followed.
-      continue
-    }
+    const clean = entryPath(path)
+    if (clean && path.endsWith('/')) folders.push(clean)
+    else if (clean) files.set(clean, data)
   }
   return { files, folders }
 }
 
 export const unzipFiles = async (bytes: Uint8Array) => (await unzipArchive(bytes)).files
+
+/** A zip's file paths as `unzipFiles` keys them, nothing inflated: what tells a project's zip. */
+export function zipFilePaths(bytes: Uint8Array): Promise<string[]> {
+  const paths: string[] = []
+  const filter = ({ name }: { name: string }) => {
+    const clean = entryPath(name)
+    if (clean && !name.endsWith('/')) paths.push(clean)
+    return false
+  }
+  return new Promise((resolve, reject) =>
+    unzip(bytes, { filter }, error => (error ? reject(error) : resolve(paths))),
+  )
+}
 
 /** The one folder every path starts with, or null when they do not share one. */
 export function commonTopFolder(paths: readonly string[]): string | null {

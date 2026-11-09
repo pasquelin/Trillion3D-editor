@@ -23,7 +23,11 @@
       "hlodLayer": "HLOD-Layer"
     },
     "model": {
+      "reading": "Modell wird gelesen…",
+      "uploading": "Modell wird an die MCP-Brücke gesendet…",
+      "queued": "Das Modell wartet auf seine Reihe bei der Kompilierung…",
       "compiling": "Modell wird kompiliert…",
+      "writing": "Kompiliertes Modell wird geschrieben…",
       "notCompiled": "Dieses Modell konnte nicht kompiliert werden: Das Ausgabeprotokoll nennt den Grund.",
       "details": "Die Details werden angezeigt, sobald das Modell kompiliert wurde."
     },

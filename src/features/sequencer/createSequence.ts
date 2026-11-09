@@ -1,8 +1,9 @@
 import type { Level } from '@/model/level'
 import { SEQUENCE_EXTENSION, type Sequence } from '@/model/sequence'
 import { templateStem } from '@/features/library/templateWords'
-import { newDocumentPath } from '@/project/documentPaths'
+import { making, newDocumentPath } from '@/project/documentPaths'
 import { writeFolderFor } from '@/project/roleFolders'
+import { projectFs } from '@/stores/project'
 import { sequenceDocuments } from './sequenceDocuments'
 import { presetSequence, type SequencePreset } from './sequenceLibrary'
 
@@ -27,13 +28,18 @@ export async function createSequenceFile(options: {
   name?: string
   folder?: string
 }): Promise<{ path: string; sequence: Sequence }> {
+  const files = projectFs()
   const path = await newDocumentPath({
     name: options.name,
     stem: templateStem('levelSequence', options.template),
     folder: await writeFolderFor('sequences', options.folder),
     extension: SEQUENCE_EXTENSION,
+    files,
   })
-  const sequence = templateSequence(options.template, options.level, options.selection)
-  await sequenceDocuments.create(path, sequence)
+  const sequence = await making(path, async () => {
+    const made = templateSequence(options.template, options.level, options.selection)
+    await sequenceDocuments.create(path, made)
+    return made
+  })
   return { path, sequence }
 }

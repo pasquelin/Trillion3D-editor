@@ -28,13 +28,11 @@ import { ModelManifest, motionSourceOf, MotionSourceInput } from './motionSource
 import {
   importLibraryClip,
   libraryNames,
-  freeMotionPath,
+  writeNewMotion,
   ownClipsOf,
   projectMotions,
   storedClip,
-  useMotionList,
 } from './motionLibrary'
-import { projectFs } from '@/stores/project'
 import { CHAIN_NAMES } from '@/runtime/animation/retargetChains'
 import { HUMANOID_ROLES } from '@shared/domain/humanoid'
 import {
@@ -632,17 +630,14 @@ export const CHARACTER_ACTIONS: ActionDef[] = [
     run: async ({ name, bytes, folder }) => {
       const data = Uint8Array.from(bytes)
       readMotion(data)
-      const path = await freeMotionPath(name, folder)
-      await projectFs().write(path, data)
-      useMotionList.getState().refresh()
-      return { path }
+      return { path: await writeNewMotion(name, folder, data) }
     },
   }),
   defineAction({
     name: 'viewport.setRealtime',
     title: 'actions.viewport.setRealtime',
     description:
-      "The viewport's Realtime: on (the default), the level viewport plays the model actors' animations live while editing; off, each holds its pose. Kept for this visit. Returns the state.",
+      "The viewport's Realtime animations: on, the level viewport plays the model actors' animations live while editing; off (the default), each holds its pose. Play mode always plays them. Kept for this visit. Returns the state.",
     input: z.object({ on: z.boolean() }),
     risk: 'read',
     run: ({ on }) => {

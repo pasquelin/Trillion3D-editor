@@ -2,9 +2,10 @@ import { PanelHeader, Surface } from '@pasquelin/panels'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ModalWindow, type WindowSize } from '@/components/ModalWindow'
-import { PANEL_SCROLL } from '@/components/panelStyles'
+import { PANEL_SCROLL, TRANSPARENCY_CHECKER } from '@/components/panelStyles'
 import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
+import { cn } from '@/helpers/cn'
 import { windowKeys } from '@/hooks/useDocumentKeys'
 import { modelNameOf } from '@/model/compiledModel'
 import { characterPreviewFor, useCharacterView } from '../characterDocs'
@@ -77,7 +78,8 @@ export function CharacterAnimationWindow({ path, onClose }: { path: string; onCl
           <CharacterMotionPicker path={path} rigged={rigged} />
         </Surface>
         <Surface className="flex min-w-0 flex-1 flex-col">
-          <div ref={stage} className="bg-monitor relative min-h-0 flex-1" />
+          {/* The tab's ground, until its canvas lands here. */}
+          <div ref={stage} className={cn('relative min-h-0 flex-1', TRANSPARENCY_CHECKER)} />
           {view.source && (
             <>
               <div className="flex flex-col gap-2 p-2">

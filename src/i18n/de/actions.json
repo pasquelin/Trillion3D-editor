@@ -41,7 +41,9 @@
       "setPartitionGrids": "Streaming-Raster der Szene einstellen",
       "renamePartitionGrid": "Raster der Szene umbenennen",
       "setActorPartition": "HLOD und Streaming eines Akteurs einstellen",
-      "setDefaultHlodLayer": "HLOD-Layer der Szene wählen"
+      "setDefaultHlodLayer": "HLOD-Layer der Szene wählen",
+      "setHlodForever": "Das letzte HLOD-Modell in jeder Entfernung zeichnen",
+      "buildHlod": "HLODs der Szene erstellen"
     },
     "project": {
       "list": "Projekte auflisten",
@@ -74,6 +76,7 @@
       "isolate": "In der Ansicht isolieren",
       "showAll": "In der Ansicht alle anzeigen",
       "setGameView": "Spielansicht",
+      "showHlodLevel": "HLOD-Stufe anzeigen",
       "setProjection": "Projektion",
       "setShowFlags": "Anzeigeflags",
       "setLens": "Kameraobjektiv",
@@ -203,6 +206,7 @@
     },
     "compile": {
       "model": "Modell kompilieren",
+      "prepare": "Fehlende Modelle vorbereiten",
       "jobs": "Kompilieraufträge",
       "wait": "Auf eine Kompilierung warten",
       "cancel": "Kompilierung abbrechen",

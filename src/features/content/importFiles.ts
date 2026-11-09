@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { runQuietly } from '@/core/actions/registry'
-import { askConfirm } from '@/features/shell/dialogStore'
+import { askZipImport, type ZipInto } from '@/features/shell/dialogStore'
 import { wasKept } from '@/features/shell/Document/unsavedDocuments'
 import { i18n } from '@/i18n/i18n'
 import { assetKindOf, type AssetKind } from '@/model/project'
@@ -12,7 +12,7 @@ import { pickDiskFiles, type IncomingFile } from './dropFiles'
 import { freePath, groupLandingFolder, landingFolder, splitName } from './fileOps'
 import { endImport, queueImports, startImport } from './ImportProgress/importQueue'
 import { messageOf } from '@shared/guards'
-import { commonTopFolder, projectRootOf, unzipFiles } from './zip'
+import { commonTopFolder, projectRootOf, unzipFiles, zipFilePaths } from './zip'
 
 /**
  * Files of the user's disk into the project. Each lands in the folder of its kind's role (pictures
@@ -22,10 +22,9 @@ import { commonTopFolder, projectRootOf, unzipFiles } from './zip'
 
 /** Bytes to land, by their path among what arrived. */
 type Source = { path: string; read: () => Promise<Uint8Array> }
-/** Its files kept beside its bytes: declined as a project, it is unpacked from them. */
-type ProjectZip = { name: string; bytes: Uint8Array; files: ReadonlyMap<string, Uint8Array> }
+type ProjectZip = { name: string; bytes: Uint8Array }
 
-const t = (key: string, options?: Record<string, string>) => i18n.t(key, options)
+const t = (key: string, options?: Record<string, string | number>) => i18n.t(key, options)
 const isZip = (path: string) => !path.includes('/') && path.toLowerCase().endsWith('.zip')
 const readFile = (file: File) => async () => new Uint8Array(await file.arrayBuffer())
 
@@ -98,16 +97,29 @@ function zipSources(name: string, files: ReadonlyMap<string, Uint8Array>): Sourc
 }
 
 const Imported = z.object({ name: z.string() })
+const Merged = z.object({ added: z.number() })
+
+/** Where the project zip `name` goes: asked while a project is open, a new project otherwise. */
+const intoOf = (name: string): Promise<ZipInto | null> =>
+  useProjectStore.getState().fs ? askZipImport(name) : Promise.resolve('new')
 
 /**
- * Opens a project zip as a new project, by the action an agent calls. Says the outcome itself,
- * under the file's name; true when it opened.
+ * Brings a project zip in by the action an agent calls, where the person says (`intoOf`): a new
+ * project opened in place of this one, or laid into the open one. Says the outcome itself, under
+ * the file's name; true when it opened as a new project — the editor shows another project then.
  */
-async function openProjectZip(name: string, read: () => Promise<Uint8Array>): Promise<boolean> {
+async function bringProjectZip(name: string, read: () => Promise<Uint8Array>): Promise<boolean> {
+  const into = await intoOf(name)
+  if (!into) return false
   try {
-    const result = await runQuietly('project.importZip', { bytes: await read() })
+    const result = await runQuietly('project.importZip', { bytes: await read(), into })
     if (!result.ok) throw new Error(result.error)
     if (wasKept(result.data)) return false
+    if (into === 'open') {
+      const { added } = Merged.parse(result.data)
+      writeLog('info', 'content', t('content.log.zipMerged', { count: added, file: name }))
+      return false
+    }
     const project = Imported.parse(result.data).name
     writeLog('info', 'content', t('content.log.projectImported', { name: project, file: name }))
     return true
@@ -119,7 +131,8 @@ async function openProjectZip(name: string, read: () => Promise<Uint8Array>): Pr
 
 /**
  * Imports what arrived: files, dropped folders (their paths carry the folder) and zips. A zip
- * holding a project offers to open it as a new project; any other zip is unpacked as a folder.
+ * holding a project asks whether it opens as a new project or goes into the open one (`intoOf`);
+ * any other zip is unpacked as a folder.
  */
 export async function importIncoming(
   items: readonly IncomingFile[],
@@ -134,9 +147,9 @@ export async function importIncoming(
     }
     try {
       const bytes = new Uint8Array(await file.arrayBuffer())
-      const files = await unzipFiles(bytes)
-      if (projectRootOf([...files.keys()]) !== null) projectZips.push({ name: path, bytes, files })
-      else sources.push(...zipSources(path, files))
+      // Inflated here only when its files land: a project's is read again by its import.
+      if (projectRootOf(await zipFilePaths(bytes)) !== null) projectZips.push({ name: path, bytes })
+      else sources.push(...zipSources(path, await unzipFiles(bytes)))
     } catch (error) {
       writeLog('error', 'content', t('content.log.failed', { name: path, error: messageOf(error) }))
     }
@@ -148,17 +161,8 @@ export async function importIncoming(
     else writeLog('warning', 'content', t('content.log.noProject'))
   }
   for (const zip of projectZips) {
-    const asProject =
-      !fs ||
-      (await askConfirm(
-        t('content.zipProject.title'),
-        t('content.zipProject.message', { name: zip.name }),
-        t('content.zipProject.confirm'),
-      ))
-    if (asProject) {
-      // The editor now shows another project: the zips still waiting belong to none.
-      if (await openProjectZip(zip.name, async () => zip.bytes)) break
-    } else if (fs) out.push(...(await landAll(fs, zipSources(zip.name, zip.files), folder)))
+    // The editor now shows another project: the zips still waiting belong to none.
+    if (await bringProjectZip(zip.name, async () => zip.bytes)) break
   }
   return out
 }
@@ -177,8 +181,8 @@ export async function pickAndImportFiles(folder?: string): Promise<string[]> {
   return files.length ? importFiles(files, folder) : []
 }
 
-/** Asks for a project zip, then opens it as a new project. */
+/** Asks for a project zip, then where it goes, and brings it in. */
 export async function pickAndImportProjectZip(): Promise<void> {
   const [file] = await pickDiskFiles('.zip,application/zip', false)
-  if (file) await openProjectZip(file.name, readFile(file))
+  if (file) await bringProjectZip(file.name, readFile(file))
 }

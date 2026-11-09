@@ -15,8 +15,16 @@ import { useProjectStore } from '@/stores/project'
 import { basename, joinPath } from '@/vfs/types'
 import { inspectModel } from './compileStore'
 import { BLOCKED } from './compileUi'
-import { gridName, gridsOf, NO_OPTIONS, sameGrid, type Options } from './hlodModel'
-import { ruleGrids } from './loadingDistances'
+import {
+  NO_OPTIONS,
+  objectRulesOf,
+  type ObjectSettings,
+  type Options,
+  type SettingFields,
+} from './hlodModel'
+import { gridCountsOf } from './loadingDistances'
+import { useModelObjects, type ModelObject } from './sourceObjects'
+import { useGridNames } from './useGridNames'
 import { compileBlock } from './compileAvailability'
 import { HlodLayers, type HlodEdits } from './HlodLayers'
 import { ModelObjects } from './ModelObjects'
@@ -37,14 +45,31 @@ export type ModelSettingsWindowProps = {
   model: string
 }
 
+/** Where an object loads: the two settings a count reads. */
+const LOADING: SettingFields = ['spatiallyLoaded', 'runtimeGrid']
+
 /**
- * How many of a model's objects load on its grid at `at`, by their own rules; the first grid's
- * are every object naming none, which only the source's tree could count.
+ * How many of a model's objects load on each of its grids, each as the compiler resolves its rules;
+ * none known while its source is not listed, nor while a rule names objects by what a listing
+ * does not give (a mesh's or a material's name, `extras`) and moves them.
  */
-function gridCount(options: Options, at: number): number | null {
-  if (at === 0) return null
-  const name = gridName(gridsOf(options)[at] ?? {}, at)
-  return ruleGrids(options).filter(grid => sameGrid(grid, name)).length
+function gridCounts(
+  names: readonly string[],
+  objectSettings: Options['objectSettings'],
+  nodes: readonly ModelObject[] | null,
+): (at: number) => number | null {
+  const unknown = () => null
+  if (!nodes) return unknown
+  const rules = objectRulesOf(objectSettings)
+  const loading: ObjectSettings[] = []
+  for (const node of nodes) {
+    if (!node.mesh) continue
+    const read = rules.of(node, LOADING)
+    if (read.unsure) return unknown
+    loading.push(read.settings)
+  }
+  const counts = gridCountsOf(names, loading)
+  return at => counts[at] ?? 0
 }
 
 /**
@@ -61,6 +86,15 @@ export function ModelSettingsWindow({ model }: ModelSettingsWindowProps) {
   const defaults = useProjectStore(state => state.project?.compiler) ?? NO_OPTIONS
   const own = loaded?.settings.options
   const effective = useMemo(() => (own ? { ...defaults, ...own } : null), [defaults, own])
+  const objects = useModelObjects(effective ? (ref?.source ?? null) : null, effective ?? NO_OPTIONS)
+  // Counted again when the grids' names, the objects' rules or the source's objects change: an
+  // index of the rules makes it one pass over the objects.
+  const counted = effective ?? NO_OPTIONS
+  const names = useGridNames(counted)
+  const countOf = useMemo(
+    () => gridCounts(names, counted.objectSettings, objects.nodes),
+    [names, counted.objectSettings, objects.nodes],
+  )
   const layerEdits: HlodEdits = {
     setLayers: (layers, fallback) =>
       act('compile.setHlodLayers', {
@@ -122,9 +156,14 @@ export function ModelSettingsWindow({ model }: ModelSettingsWindowProps) {
               effective={effective}
               edits={gridEdits}
               surface="window"
-              countOf={at => gridCount(effective, at)}
+              countOf={countOf}
             />
-            <ModelObjects model={model} source={ref?.source ?? null} effective={effective} />
+            <ModelObjects
+              model={model}
+              source={ref?.source ?? null}
+              read={objects}
+              effective={effective}
+            />
           </>
         ) : (
           <Spinner label={t('common.loading')} />

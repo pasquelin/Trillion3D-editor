@@ -9,6 +9,15 @@ import { NOTHING_ISOLATED, type Isolation } from '@/engines/scene/isolation'
 
 /** The editor's own state: tools, play mode and the Output Log. Nothing here is saved in a project. */
 
+/**
+ * The HLOD stage an eye shows (`EditorState.hlodView`): its level, its row, and the actor whose
+ * stand-in it shows alone — none for the scene's eyes, which force the level everywhere.
+ */
+export type HlodView = { level: number; stage: number | null; actor: string | null }
+
+/** No stage shown: each level where its distance puts it. */
+export const NO_HLOD_VIEW: HlodView = { level: -1, stage: null, actor: null }
+
 /** AI Desktop Studio's three levels. An agent's line or a game's is `info` about its topic. */
 export type LogLevel = 'info' | 'warn' | 'error'
 
@@ -98,8 +107,8 @@ type EditorState = {
    */
   realtimeAudio: boolean
   /**
-   * Realtime: the viewport plays the models' animations live while editing; off, each holds its
-   * pose (`viewport.setRealtime`).
+   * Realtime: the viewport plays the models' animations live while editing; off by default, each
+   * holds its pose, as an editor's view stands still until asked (`viewport.setRealtime`).
    */
   realtime: boolean
   /**
@@ -110,6 +119,13 @@ type EditorState = {
   isolation: Isolation
   /** Game View (`scene.gameView`): the view without the grid, the icons and the handles. */
   gameView: boolean
+  /**
+   * The HLOD stage the edit view shows (`viewport.showHlodLevel`): a level wherever the view
+   * reaches — 0 the objects, n level n's stand-ins, -1 each where its distance puts it — or one
+   * actor's stand-in alone; and the row that asked, the one eye lit — two rows may show one level.
+   * A way of looking, for the visit: never saved, let go when a scene opens or a game starts.
+   */
+  hlodView: HlodView
   /** Immersive View (`scene.immersive`): the level viewport over the whole window. */
   immersive: boolean
   /** ADS's « Suivre la sélection » (`scene.frameFollow`): the view travels with what is chosen. */
@@ -159,9 +175,10 @@ export const useEditorStore = create<EditorState>(() => ({
   play: 'editing',
   playPaused: false,
   realtimeAudio: false,
-  realtime: true,
+  realtime: false,
   isolation: NOTHING_ISOLATED,
   gameView: false,
+  hlodView: NO_HLOD_VIEW,
   immersive: false,
   following: false,
   piloting: null,

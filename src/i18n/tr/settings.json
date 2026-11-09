@@ -101,6 +101,12 @@
       "ctrlMiddle": "Ctrl + orta düğme",
       "rightOntoLeft": "Sağ tıkla, sol zaten tutulmuş"
     },
+    "navigationCustomLeftDrag": {
+      "title": "Sol tıkla sürükle",
+      "help": "Perspektif görünümde, tutamaçların dışında, sol tıklayıp sürüklemenin ne yaptığı. “Kamerayı taşı”: fareyi yukarı ya da aşağı hareket ettirmek zemin boyunca ileri ya da geri gider, sol ve sağ bakışı çevirir; seçim dikdörtgeni o zaman Ctrl + Alt + sol tıklayıp sürükleme ile çizilir. Sürüklemeden yapılan tıklama yine seçer, ortografik görünüm ise her zaman dikdörtgeni çizer.",
+      "walk": "Kamerayı taşı",
+      "select": "Seçim dikdörtgeni çiz"
+    },
     "navigationCustomFly": {
       "title": "Taşıma tuşları",
       "help": "WASD kameraya ait olunca. Tutulmuş, harf sahne komutlarına kullanılabilir durdu — bu Unity ve Unreal düğme istemesi nedenidir.",
@@ -125,7 +131,10 @@
       "ctrl": "Ctrl",
       "ontoLeft": "{{button}}, sol zaten basılı",
       "or": " veya ",
-      "title": "Fare hareketleri"
+      "title": "Fare hareketleri",
+      "walk": "Zemin boyunca ilerle ve dön",
+      "marquee": "Seçim dikdörtgeni",
+      "marqueeFlat": "{{chords}}; ortografik görünümde sol tıklama"
     },
     "orbitAroundSelection": {
       "title": "Seçimi orbitla",
@@ -323,6 +332,7 @@
       "orbitAroundSelection": "“Seçimin etrafında döndür” bir seçim bulduğu sürece etkisiz: seçimi kaldırın ya da kapatın.",
       "soundLimit": "Önce yukarıdaki satırda eşzamanlı ses sayısını seçin.",
       "navigationCustom": "Önce “Navigasyon şeması” içinde “Özel”i seçin.",
+      "navigationLeftOrbit": "“İle döndür” sol tıkta olduğu sürece etkisiz: döndürme sol sürüklemeyi alır ve dikdörtgen Ctrl + Alt + sol sürüklemeye geçer.",
       "levelOverrides": "Açık sahne üzerinde etkisiz: sahne kendi değerini belirler. Bu pencerenin üstündeki “Yalnızca bu sahne”de değiştirin."
     }
   },

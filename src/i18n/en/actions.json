@@ -41,7 +41,9 @@
       "setPartitionGrids": "Set the scene’s streaming grids",
       "renamePartitionGrid": "Rename a scene grid",
       "setActorPartition": "Set an actor’s HLOD and streaming",
-      "setDefaultHlodLayer": "Pick the scene's HLOD layer"
+      "setDefaultHlodLayer": "Pick the scene's HLOD layer",
+      "setHlodForever": "Draw the last HLOD model at any distance",
+      "buildHlod": "Build the scene's HLODs"
     },
     "project": {
       "list": "List",
@@ -74,6 +76,7 @@
       "isolate": "Isolate in the view",
       "showAll": "Show all in the view",
       "setGameView": "Game view",
+      "showHlodLevel": "Show an HLOD level",
       "setProjection": "Projection",
       "setShowFlags": "Show flags",
       "setLens": "Camera lens",
@@ -203,6 +206,7 @@
     },
     "compile": {
       "model": "Compile a model",
+      "prepare": "Prepare the missing models",
       "jobs": "Compile jobs",
       "wait": "Wait for a compile",
       "cancel": "Cancel compile",

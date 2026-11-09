@@ -129,8 +129,6 @@
     "twoSidedHint": "Cũng vẽ mặt sau của các mặt, cho một chiếc lá hoặc một tấm vải được nhìn từ hai phía",
     "opacityMaskClipValue": "Ngưỡng cắt mặt nạ",
     "opacityMaskClipValueHint": "Được che: một điểm ảnh có mặt nạ độ đục (hoặc alpha của ảnh) dưới ngưỡng này sẽ không được vẽ: ngưỡng càng cao, bề mặt càng có nhiều lỗ thủng",
-    "backToParent": "Cha",
-    "backToParentHint": "Trả thuộc tính này về cho cha: phiên bản vật liệu ngừng ghi đè nó",
     "parametersDescription": "Các tham số của đồ thị: những gì một phiên bản vật liệu có thể thay đổi mà không cần biên dịch lại",
     "overridesDescription": "Thay đổi một tham số sẽ ghi đè nó; nút đặt lại trả nó về cho cha",
     "noParameters": "Chưa có tham số: đặt tên cho một nút tham số của đồ thị để một phiên bản vật liệu có thể thay đổi nó",

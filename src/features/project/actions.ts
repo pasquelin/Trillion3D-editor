@@ -14,7 +14,7 @@ import {
   updateProject,
 } from '@/project/projects'
 import { useLevelStore, isLevelDirty } from '@/stores/level'
-import { noProject, useProjectStore } from '@/stores/project'
+import { noProject, openProjectId, useProjectStore } from '@/stores/project'
 import { TEMPLATES } from '@/templates/templates'
 import { canPickFolder } from '@/vfs/handleFs'
 import { englishReady, i18n } from '@/i18n/i18n'
@@ -187,7 +187,7 @@ export const PROJECT_ACTIONS: ActionDef[] = [
         throw new Error(
           `${record.name} is a folder of the disk: the editor never erases one. project.forget removes it from the list and leaves its files.`,
         )
-      const open = useProjectStore.getState().record?.id === id
+      const open = openProjectId() === id
       if (open && !(await settleLeaving(source, answer))) return KEPT
       await deleteProject(record)
       return { deleted: id }

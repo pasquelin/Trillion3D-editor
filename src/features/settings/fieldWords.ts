@@ -23,8 +23,8 @@ export type FieldWords = {
 const scopes = new Map<string, FieldWords>()
 
 /**
- * One object per scope, a field's own fields under `<scope>.<field>Fields`: a memoised form handed
- * a new one at each render would redraw whole.
+ * One object per scope, a field's own fields under `childScope`: a memoised form handed a new one
+ * at each render would redraw whole.
  */
 export function fieldWords(scope: string): FieldWords {
   const held = scopes.get(scope)
@@ -40,6 +40,9 @@ export function fieldWords(scope: string): FieldWords {
   scopes.set(scope, words)
   return words
 }
+
+/** Where the fields of a field holding fields find their words: `<scope>.<field>Fields`. */
+export const childScope = (scope: string, field: string): string => `${scope}.${field}Fields`
 
 /** `bloomScreenPercentage` → `Bloom screen percentage`: a property name spelled out as words. */
 export function labelOf(name: string): string {

@@ -10,7 +10,14 @@ import { parseFoliageTypeAsset } from '@/model/foliageAsset'
 import { assetKindOf, isDecodedPicture } from '@/model/project'
 import { THUMBNAIL_GROUND } from '@/engine/thumbnailGround'
 import { createThumbnailCache, type ThumbnailCache } from '@/project/thumbnailCache'
-import { currentProject, fileRevision, onFileChange, useProjectStore } from '@/stores/project'
+import {
+  currentProject,
+  fileRevision,
+  onFileChange,
+  onOpenProjectChange,
+  openProjectId,
+  useProjectStore,
+} from '@/stores/project'
 import { documentStrings } from '@/project/references'
 import { isPathLike } from '@/project/storedPaths'
 import { projectUrl } from '@/vfs/projectUrls'
@@ -241,10 +248,10 @@ function ask<T>(
 ): void {
   if (asked.get(path) === stamp) return
   asked.set(path, stamp)
-  const project = useProjectStore.getState().record?.id
+  const project = openProjectId()
   void read().then(answer => {
     // Read for a project closed since, or overtaken by a newer stamp, whose answer is the one to show.
-    if (useProjectStore.getState().record?.id === project && asked.get(path) === stamp) tell(answer)
+    if (openProjectId() === project && asked.get(path) === stamp) tell(answer)
   })
 }
 
@@ -457,10 +464,7 @@ if (typeof window !== 'undefined')
   })
 
 // Another project's stamps name other files: what was drawn for them is forgotten.
-let shownProject = useProjectStore.getState().record?.id
-useProjectStore.subscribe(state => {
-  if (state.record?.id === shownProject) return
-  shownProject = state.record?.id
+onOpenProjectChange(() => {
   asked.clear()
   landed.clear()
   seenMoved.clear()

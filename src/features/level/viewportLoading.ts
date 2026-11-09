@@ -1,12 +1,13 @@
 import { arcSegments, createGuideSet } from '@/engine/viewAids'
 import type { Viewport } from '@/engine/viewport'
+import { asBuilt } from '@/features/compile/hlodModel'
 import { loadingRangeOf } from '@/features/compile/loadingDistances'
 import { poseOf } from '@/runtime/build'
 import { useEditorStore } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
-import { actorById } from '@/model/hierarchy'
+import { actorsById } from '@/model/hierarchy'
 import type { V3 } from '@shared/vec3'
-import { actorSettingsOf, entersPartition, partitionOf, partitionRefusal } from './partitionRule'
+import { actorSettingsOf, partitionOf, streamedActor } from './partitionRule'
 
 /** A calm blue, apart from the sound's orange: how far the selected object stays loaded. */
 const RANGE_COLOUR = '#4da3ff'
@@ -27,10 +28,13 @@ export function attachViewportLoading(viewport: Viewport): () => void {
     const { level, selection } = useLevelStore.getState()
     const editing = useEditorStore.getState().play === 'editing'
     const options = partitionOf(level)
-    const rings = (editing && level ? selection : []).flatMap(id => {
-      const actor = level && actorById(level, id)
-      if (!actor || !entersPartition(actor) || partitionRefusal(actor)) return []
-      const range = loadingRangeOf(actorSettingsOf(actor.partition, options), options)
+    const built = asBuilt(options)
+    // Indexed only when there is a ring to draw: a drag changes the actors at every step.
+    const byId = editing && level && selection.length ? actorsById(level) : null
+    const rings = (byId ? selection : []).flatMap(id => {
+      const actor = byId?.get(id)
+      if (!actor || !streamedActor(actor)) return []
+      const range = loadingRangeOf(built(actorSettingsOf(actor.partition, options)), options)
       const object = viewport.objectOf(actor.id)
       if (range === null || !object) return []
       // The world matrix's translation: where the object stands.

@@ -7,7 +7,7 @@ import {
 } from '@/model/compiledModel'
 import { projectFiles, untilFilesChange } from '@/project/untilFilesChange'
 import { projectFs } from '@/stores/project'
-import { basename, dirname, type FileSystem, normalizedOrNull } from '@/vfs/types'
+import { basename, dirname, type FileSystem, projectPathOf } from '@/vfs/types'
 
 /**
  * The models of a project by the source each is compiled from, wherever a compile put them — a
@@ -27,7 +27,7 @@ const isModelSettings = (path: string): boolean =>
 /** The source a model folder's settings name, normalized; null when they name none. */
 async function sourceNamedIn(fs: FileSystem, folder: string): Promise<string | null> {
   const source = await compiledSourceIn(fs, folder)
-  return source === undefined ? null : normalizedOrNull(source)
+  return source === undefined ? null : projectPathOf(source)
 }
 
 /**
@@ -69,7 +69,7 @@ const settingsOf = untilFilesChange(
 /** The manifests of the models compiled from `source`, wherever they are in the project, sorted. */
 export async function modelsCompiledFrom(source: string): Promise<string[]> {
   const fs = projectFs()
-  const wanted = normalizedOrNull(source)
+  const wanted = projectPathOf(source)
   const folders = [...(await settingsOf(fs))]
     .filter(([, named]) => named === wanted)
     .map(([folder]) => folder)

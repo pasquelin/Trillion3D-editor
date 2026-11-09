@@ -7,7 +7,12 @@ import { newId } from '@/model/factory'
 import { manifestPathIn, PROJECT_FILE, Project, safeFileName } from '@/model/project'
 import { writeLog } from '@/stores/editor'
 import { closeLevel } from '@/stores/level'
-import { useProjectStore, watchedFileSystem, type ProjectRecord } from '@/stores/project'
+import {
+  openProjectId,
+  useProjectStore,
+  watchedFileSystem,
+  type ProjectRecord,
+} from '@/stores/project'
 import { MAIN, requireTemplate, templateById, TEMPLATES } from '@/templates/templates'
 import { STORES, dbAll, dbDelete, dbGet, dbPut } from '@/vfs/database'
 import {
@@ -295,7 +300,7 @@ async function openRecord(record: ProjectRecord, reached?: FileSystem): Promise<
   // counted, each file moved would have that project's panels read their listings again.
   await settleFiles(store, record.name)
   const settled = await settleRoles(store, record.name)
-  const fs = watchedFileSystem(store)
+  const fs = watchedFileSystem(store, record)
   // The old name too: a manifest the migration could not move is still the project's.
   const project = Project.parse(await readJson(fs, (await manifestPathIn(fs)) ?? PROJECT_FILE))
   // The settlement's own answer: read again only when it failed.
@@ -321,7 +326,7 @@ export function closeProject(): void {
 /** Forgets a project; one in the browser's storage loses its files too. */
 export async function deleteProject(record: ProjectRecord): Promise<void> {
   const { id } = record
-  if (useProjectStore.getState().record?.id === id) closeProject()
+  if (openProjectId() === id) closeProject()
   if (record.storage === 'opfs') {
     const projects = await (await opfsRoot()).getDirectoryHandle(OPFS_PROJECTS, { create: true })
     await projects.removeEntry(id, { recursive: true })

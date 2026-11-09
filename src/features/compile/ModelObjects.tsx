@@ -10,7 +10,7 @@ import { WindowNote } from '@/components/WindowNote'
 import { foldTreeBranch } from '@/helpers/treeExpansion'
 import { objectSettingsOf, type Options } from './hlodModel'
 import { ModelObjectDetails } from './ModelObjectDetails'
-import { objectKeyOf, useModelObjects, type ModelObject } from './sourceObjects'
+import { objectKeyOf, type ModelObject, type ObjectsRead } from './sourceObjects'
 
 /** Past this many nodes, the tree opens on its roots alone. */
 const OPEN_ALL = 300
@@ -20,6 +20,8 @@ type ObjectItem = TreeNode & { node: ModelObject }
 type ModelObjectsProps = {
   model: string
   source: string | null
+  /** The source's objects as the window reads them (`useModelObjects`), once for the window. */
+  read: ObjectsRead
   effective: Options
 }
 
@@ -28,9 +30,8 @@ type ModelObjectsProps = {
  * them, whatever the format, children under their parent — and the selected one's details beside
  * them, as Details sits beside the Outliner. Read from the source and never written to it.
  */
-export function ModelObjects({ model, source, effective }: ModelObjectsProps) {
+export function ModelObjects({ model, source, read, effective }: ModelObjectsProps) {
   const { t } = useTranslation()
-  const read = useModelObjects(source, effective)
   const nodes = read.nodes
   const items = useMemo<ObjectItem[]>(
     () =>

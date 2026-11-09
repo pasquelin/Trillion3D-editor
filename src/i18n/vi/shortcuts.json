@@ -426,7 +426,7 @@
     },
     "sceneGameView": {
       "title": "Khung nhìn game",
-      "help": "Hiện cảnh như trò chơi sẽ hiện: không lưới, không biểu tượng đèn và camera, không khối, không viền hay gizmo. Gọi lại, nó trả lại các phần trợ giúp."
+      "help": "Hiện cảnh như trò chơi sẽ hiện: không lưới, không biểu tượng đèn và camera, không khối, không viền hay gizmo, và được tải ở các khoảng cách của trò chơi (ngoài cảnh, khi chỉnh sửa thì tải xa hơn khi camera lùi ra). Gọi lại, nó trả lại các phần trợ giúp."
     },
     "sceneImmersive": {
       "title": "Khung nhìn đắm chìm",

@@ -9,6 +9,7 @@ import type { MotionBone } from '@/runtime/animation/motion'
 import type { RetargetProfiles } from '@/runtime/animation/retarget'
 import type { HumanoidRole } from '@shared/domain/humanoid'
 import { messageOf } from '@shared/guards'
+import { projectFs, requireOpenProject } from '@/stores/project'
 import { materialEdits } from './materialEdits'
 import type {
   CharacterPreview,
@@ -19,7 +20,7 @@ import type {
 import { motionNameOf } from '@/runtime/animation/motionPath'
 import { joinModelInfo, type ModelInfo } from './modelInfo'
 import { readModelSource } from './modelSource'
-import { freeMotionPath, writeMotionFile } from './motionLibrary'
+import { writeNewMotion } from './motionLibrary'
 import { sourceKey } from './motionSource'
 import { profileEdits, readSavedProfiles } from './profileEdits'
 import type { MappingSide, RetargetMappingSide } from './retargetMappingSide'
@@ -262,6 +263,7 @@ export function letGo(manifest: string): void {
  * and is retargeted onto any other.
  */
 export async function saveShown(manifest: string, name?: string, folder?: string) {
+  const files = projectFs()
   const preview = await characterPreviewFor(manifest)
   const view = characterViewOf(manifest)
   const clip = view.shown?.clip
@@ -270,9 +272,8 @@ export async function saveShown(manifest: string, name?: string, folder?: string
     throw new Error('No retargeted motion is shown: a clip of its own needs no file')
   const label =
     (name ?? view.label).trim() || sourceLabel(view.source ?? { kind: 'own', name: 'Motion' })
-  const path = await freeMotionPath(label, folder)
-  await writeMotionFile(path, { bones, clips: [{ ...clip, name: label }] })
-  return { path }
+  const motion = { bones, clips: [{ ...clip, name: label }] }
+  return { path: await writeNewMotion(label, folder, motion, files) }
 }
 
 /** Several motions retargeted and written at once: a batch export of the retarget. */
@@ -282,6 +283,8 @@ export async function retargetMany(
   settings: RetargetSettings,
   folder?: string,
 ) {
+  // One project for the whole batch, refused once it is left.
+  const files = projectFs()
   const preview = await characterPreviewFor(manifest)
   const bones = preview.skeleton()
   if (!bones) throw new Error(`${manifest} has no skeleton loaded`)
@@ -289,6 +292,7 @@ export async function retargetMany(
   await readSavedProfiles()
   const written: { path: string; fit: ShownMotion['fit']; duration: number }[] = []
   for (const { source, name } of sources) {
+    requireOpenProject(files)
     if (source.kind === 'own') throw new Error(`${source.name} is a clip of the model's own`)
     const from = await preview.sourceSkeleton(source)
     // Each motion through its own skeleton's correction, and the character's.
@@ -299,8 +303,8 @@ export async function retargetMany(
     const { clip, fit, duration } = await preview.adapt(source, { ...settings, profiles })
     if (!clip) continue
     const label = name?.trim() || `${modelNameOf(manifest)}_${sourceLabel(source)}`
-    const path = await freeMotionPath(label, folder)
-    await writeMotionFile(path, { bones, clips: [{ ...clip, name: label }] })
+    const motion = { bones, clips: [{ ...clip, name: label }] }
+    const path = await writeNewMotion(label, folder, motion, files)
     written.push({ path, fit, duration })
   }
   return written

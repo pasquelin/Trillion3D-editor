@@ -426,7 +426,7 @@
     },
     "sceneGameView": {
       "title": "Tampilan game",
-      "help": "Menampilkan adegan seperti yang akan ditampilkan game: tanpa kisi, tanpa ikon lampu dan kamera, tanpa volume, tanpa garis tepi atau pegangan. Jika dipanggil lagi, bantuan kembali."
+      "help": "Menampilkan adegan seperti yang akan ditampilkan game: tanpa kisi, tanpa ikon lampu dan kamera, tanpa volume, tanpa garis tepi atau pegangan, dan dimuat pada jarak game (di luar itu, edit memuat lebih jauh seiring kamera mundur). Jika dipanggil lagi, bantuan kembali."
     },
     "sceneImmersive": {
       "title": "Tampilan imersif",

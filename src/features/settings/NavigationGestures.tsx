@@ -32,10 +32,19 @@ export function NavigationGestures() {
   const { t } = useTranslation()
   const [preset, custom] = useStagedNavigation()
   const scheme = useMemo(() => schemeFor(preset, custom), [preset, custom])
+  const marquee = chordsText(scheme.marquee, t)
+  const walks = scheme.walk.length > 0
+  const walk: [string, string][] = walks ? [['walk', chordsText(scheme.walk, t)]] : []
   const rows: [string, string][] = [
     ['orbit', chordsText(scheme.orbit, t)],
     ['pan', chordsText(scheme.pan, t)],
     ['dolly', chordsText(scheme.dolly, t)],
+    ...walk,
+    // A flat view, which a walk cannot move, draws the rectangle on the walk's chord.
+    [
+      'marquee',
+      walks ? t('settings.navigationGestures.marqueeFlat', { chords: marquee }) : marquee,
+    ],
     ['wheel', t('settings.navigationGestures.wheelValue')],
     ['look', t('settings.navigationGestures.lookValue')],
     ['fly', t(`settings.navigationCustomFly.${scheme.fly}`)],

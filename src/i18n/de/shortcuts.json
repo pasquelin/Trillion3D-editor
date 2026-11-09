@@ -426,7 +426,7 @@
     },
     "sceneGameView": {
       "title": "Spielansicht",
-      "help": "Zeigt die Szene so, wie das Spiel sie zeigen wird: ohne Raster, ohne Symbole der Lichter und Kameras, ohne Volumen, ohne Umriss und Griffe. Erneut aktiviert, gibt sie die Hilfen zurück."
+      "help": "Zeigt die Szene so, wie das Spiel sie zeigen wird: ohne Raster, ohne Symbole der Lichter und Kameras, ohne Volumen, ohne Umriss und Griffe, und geladen mit den Entfernungen des Spiels (außerhalb davon lädt die Bearbeitung weiter, je weiter die Kamera zurückgeht). Beim erneuten Aufruf gibt sie die Hilfen zurück."
     },
     "sceneImmersive": {
       "title": "Immersive Ansicht",

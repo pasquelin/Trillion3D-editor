@@ -117,7 +117,7 @@ describe('a field that waits on another option', () => {
     resetIsInert()
   })
 
-  it('menu: greyed, says why, opens no list and refuses a choice', () => {
+  it('menu: greyed, says why, opens no list, refuses a choice and its reset', () => {
     const onChange = vi.fn()
     render(
       <SelectField
@@ -130,6 +130,8 @@ describe('a field that waits on another option', () => {
         hint={hint}
         disabled
         onChange={onChange}
+        resettable
+        onReset={() => undefined}
       />,
     )
     const box = screen.getByRole('combobox')
@@ -142,6 +144,7 @@ describe('a field that waits on another option', () => {
     fireEvent.change(box, { target: { value: 'b' } })
 
     expect(onChange).not.toHaveBeenCalled()
+    resetIsInert()
   })
 
   it('menu with pictures: greyed, says why, opens no list', () => {

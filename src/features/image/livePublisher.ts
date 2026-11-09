@@ -6,7 +6,7 @@ import {
   widestHung,
 } from '@/stores/livePictures'
 import { isCanvasDirty, useCanvases } from '@/stores/canvases'
-import { useProjectStore } from '@/stores/project'
+import { onProjectChange } from '@/stores/project'
 import { i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
 import { PNG } from '@/engines/canvas/canvasEngineSupport1'
@@ -137,8 +137,7 @@ export function startLivePictures(): void {
     for (const path of showing.keys()) if (!(path in state.entries)) stop(path)
     for (const path of toldUngraded) if (!(path in state.entries)) toldUngraded.delete(path)
   })
-  useProjectStore.subscribe((state, previous) => {
-    if (state.fs === previous.fs) return
+  onProjectChange(() => {
     for (const path of [...showing.keys()]) stop(path)
   })
   // A sky starting to hang a float picture painted unsaved shows it as painted.

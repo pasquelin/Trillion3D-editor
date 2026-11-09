@@ -41,7 +41,9 @@
       "setPartitionGrids": "सीन की स्ट्रीमिंग ग्रिड सेट करें",
       "renamePartitionGrid": "सीन की एक ग्रिड का नाम बदलें",
       "setActorPartition": "किसी ऐक्टर का HLOD और स्ट्रीमिंग सेट करें",
-      "setDefaultHlodLayer": "सीन की HLOD लेयर चुनें"
+      "setDefaultHlodLayer": "सीन की HLOD लेयर चुनें",
+      "setHlodForever": "आख़िरी HLOD मॉडल को किसी भी दूरी पर दिखाएं",
+      "buildHlod": "सीन के HLOD बिल्ड करें"
     },
     "project": {
       "list": "प्रोजेक्ट की सूची दें",
@@ -74,6 +76,7 @@
       "isolate": "व्यू में अलग करें",
       "showAll": "व्यू में सब दिखाएं",
       "setGameView": "गेम व्यू",
+      "showHlodLevel": "एक HLOD स्तर दिखाएं",
       "setProjection": "प्रोजेक्शन",
       "setShowFlags": "शो फ़्लैग",
       "setLens": "कैमरा लेंस",
@@ -203,6 +206,7 @@
     },
     "compile": {
       "model": "मॉडल कंपाइल करें",
+      "prepare": "गायब मॉडल तैयार करें",
       "jobs": "कंपाइल के काम",
       "wait": "कंपाइल की प्रतीक्षा करें",
       "cancel": "कंपाइल रद्द करें",

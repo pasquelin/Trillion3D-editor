@@ -129,8 +129,6 @@
     "twoSidedHint": "Também desenha o verso das faces, para uma folha ou um tecido vistos dos dois lados",
     "opacityMaskClipValue": "Limiar de recorte",
     "opacityMaskClipValueHint": "Um pixel cuja máscara de opacidade (ou o alfa da imagem) está abaixo deste limiar não é desenhado: quanto mais alto, mais furos a superfície tem",
-    "backToParent": "Pai",
-    "backToParentHint": "Devolve esta propriedade ao pai: a instância deixa de substituí-la",
     "parametersDescription": "Os parâmetros do grafo: o que uma instância pode alterar sem recompilar",
     "overridesDescription": "Alterar um parâmetro o substitui; o botão de redefinição o devolve ao pai",
     "noParameters": "Nenhum parâmetro: nomeie um nó de parâmetro do grafo para que uma instância o altere",

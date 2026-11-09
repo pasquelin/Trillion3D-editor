@@ -23,7 +23,7 @@ export const WINDOW_GATES: readonly Gate[] = [
     when: editor('surfaceSnapArmed'),
     reason: reason('surfaceSnap'),
   },
-  // `src/engine/navigation.ts`: `sessionFlySpeed ?? useBindings.getState().flySpeed`.
+  // `src/stores/bindings.ts`: `flySpeedNow`, the session's speed before the setting.
   {
     source: 'line',
     fields: ['three.flySpeed'],
@@ -51,9 +51,17 @@ export const WINDOW_GATES: readonly Gate[] = [
       'three.navigationCustomOrbit',
       'three.navigationCustomPan',
       'three.navigationCustomDolly',
+      'three.navigationCustomLeftDrag',
       'three.navigationCustomFly',
     ],
     when: lineIs('three.navigationPreset', { equals: 'custom' }),
     reason: reason('navigationCustom'),
+  },
+  // `schemeFor`: an orbit on the plain left button leaves the left drag nothing to choose.
+  {
+    source: 'line',
+    fields: ['three.navigationCustomLeftDrag'],
+    when: not(lineIs('three.navigationCustomOrbit', { equals: 'left' })),
+    reason: reason('navigationLeftOrbit'),
   },
 ]

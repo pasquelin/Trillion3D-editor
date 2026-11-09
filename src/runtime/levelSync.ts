@@ -50,6 +50,11 @@ type Entry = {
 export type SyncOptions = BuildOptions & {
   /** A look or an object put on after the sync that asked for it: the view draws again. */
   landed?: () => void
+  /**
+   * A model actor something else draws — the scene's built world —: its object stays, to be
+   * picked and moved, its model is not loaded.
+   */
+  skipsModel?: (id: string) => boolean
 }
 
 const placedKey = (
@@ -195,7 +200,7 @@ export function createLevelSync(
       onWorld: readsWorld(actor),
     }
     entries.set(actor.id, entry)
-    track(loadModel(scene, object, assets))
+    if (!options.skipsModel?.(actor.id)) track(loadModel(scene, object, assets))
     return entry
   }
 
@@ -231,7 +236,9 @@ export function createLevelSync(
   const rebuild = (entry: Entry, actor: Actor) => {
     const object = buildActor(engine, actor, assets, building)
     const own = ownOf(object)
-    const load = loadModel(scene, object, assets)
+    const load = options.skipsModel?.(actor.id)
+      ? Promise.resolve()
+      : loadModel(scene, object, assets)
     const { ready } = options
     if (!ready) {
       track(load)
@@ -400,6 +407,13 @@ export function createLevelSync(
         // A glTF reads its pictures relative to its own URL, never a picture being painted: it is
         // loaded again for a file written there (`exact` false).
         else if (drawsFile(actor, path, !exact)) rebuild(entry, actor)
+      }
+    },
+    /** The actors `ids` built again: what draws their models changed (`skipsModel`). */
+    rebuildActors(ids: Iterable<string>) {
+      for (const id of ids) {
+        const entry = entries.get(id)
+        if (entry) rebuild(entry, entry.actor)
       }
     },
     /** Settles once every model asked for so far has loaded, or failed (which the log reports). */

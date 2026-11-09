@@ -7,7 +7,7 @@ import { newId } from '@/helpers/ids'
 import { i18n } from '@/i18n/i18n'
 import { GUI_EXTENSION } from '@/model/project'
 import { guiEntryOf, holdGui, isGuiDirty, markGuiSaved, useGuis } from '@/stores/gui'
-import { projectFs } from '@/stores/project'
+import { projectFs, takeBackUnlessOpen } from '@/stores/project'
 import { normalizePath, readText } from '@/vfs/types'
 import { guiFromLibrary, type GuiTemplate } from './guiLibrary'
 
@@ -87,11 +87,16 @@ export async function saveGui(path: string): Promise<void> {
   markGuiSaved(path, stamp)
 }
 
-/** A new file from a template, at a path `claimedPath` answered. */
+/**
+ * A new file from a template, at a path a picker gave out (`newDocumentPath`); written, then taken
+ * back and refused once another project opened meanwhile, as `createFile` is.
+ */
 export async function createGuiFile(path: string, template: GuiTemplate): Promise<void> {
   const document = guiFromLibrary(template, newId, i18n.t('gui.controls'))
   const stamp = stampOf({})
-  await projectFs().write(path, guiFileText(document, stamp))
+  const files = projectFs()
+  await files.write(path, guiFileText(document, stamp))
+  await takeBackUnlessOpen(files, path)
   holdGui(path, { document, selectedIds: [] }, null, stamp)
 }
 

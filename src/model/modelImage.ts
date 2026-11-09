@@ -1,7 +1,7 @@
 import type { PictureEncoding } from '@/engines/canvas/canvasEngineSupport1'
 import { uploadMimeTypeOf } from '@shared/domain/assetMime'
 import { PICTURE_MIMES } from '@shared/domain/pictureKind'
-import { basename, dirname, normalizedOrNull } from '@/vfs/types'
+import { basename, dirname, projectPathOf } from '@/vfs/types'
 
 /**
  * An image a glTF model carries — in its `.glb`'s binary, in a data address of its `.gltf`, or in a
@@ -97,7 +97,7 @@ export const modelImageFile = (path: string): string => modelImageOf(path)?.mode
 
 /** The project file a `.gltf` names beside it; null for an address that climbs out of the project. */
 export const besideModel = (model: string, uri: string): string | null =>
-  normalizedOrNull(`${dirname(model)}/${uri}`)
+  projectPathOf(`${dirname(model)}/${uri}`)
 
 /** A model image's name on its tab: the model's file, and which of its images — `Car.glb › 2`. */
 export function modelImageTitle(path: string): string | null {

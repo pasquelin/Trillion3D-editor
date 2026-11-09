@@ -101,6 +101,12 @@
       "ctrlMiddle": "Ctrl + botão do meio",
       "rightOntoLeft": "Clique direito, com o esquerdo já pressionado"
     },
+    "navigationCustomLeftDrag": {
+      "title": "Arrastar com o clique esquerdo",
+      "help": "O que faz arrastar com o clique esquerdo em uma vista em perspectiva, fora das alças. “Mover a câmera”: subir ou descer o mouse avança ou recua rente ao chão, a esquerda e a direita giram o olhar; o retângulo de seleção passa então para Ctrl + Alt + arrastar com o clique esquerdo. Um clique sem arrasto continua selecionando, e uma vista ortográfica sempre desenha o retângulo.",
+      "walk": "Mover a câmera",
+      "select": "Traçar um retângulo de seleção"
+    },
     "navigationCustomFly": {
       "title": "Teclas de deslocamento",
       "help": "Quando WASD pertencem à câmera. Mantidas o tempo todo, as letras deixam de estar disponíveis para os comandos da cena — é por isso que Unity e Unreal exigem um botão.",
@@ -125,7 +131,10 @@
       "ctrl": "Ctrl",
       "ontoLeft": "{{button}}, com o esquerdo já pressionado",
       "or": " ou ",
-      "title": "Gestos do mouse"
+      "title": "Gestos do mouse",
+      "walk": "Avançar e girar no chão",
+      "marquee": "Retângulo de seleção",
+      "marqueeFlat": "{{chords}}; clique esquerdo em uma vista ortográfica"
     },
     "orbitAroundSelection": {
       "title": "Orbitar ao redor da seleção",
@@ -323,6 +332,7 @@
       "orbitAroundSelection": "Sem efeito enquanto “Orbitar ao redor da seleção” encontrar uma seleção: desselecione, ou desative-o.",
       "soundLimit": "Escolha primeiro um número de sons simultâneos, na linha acima.",
       "navigationCustom": "Escolha primeiro “Personalizado” em “Esquema de navegação”.",
+      "navigationLeftOrbit": "Sem efeito enquanto “Girar com” estiver no clique esquerdo: a rotação assume o arrastar esquerdo, e o retângulo passa para Ctrl + Alt + arrastar esquerdo.",
       "levelOverrides": "Sem efeito na cena aberta: ela impõe o seu próprio valor. Altere-o em “Somente esta cena”, no topo desta janela."
     }
   },

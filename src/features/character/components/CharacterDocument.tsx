@@ -1,7 +1,7 @@
 import { mdiCropFree, mdiRun } from '@mdi/js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PANE_TOOLBAR } from '@/components/styles'
+import { PANE_TOOLBAR, TRANSPARENCY_CHECKER } from '@/components/styles'
 import { act } from '@/core/actions/registry'
 import { Toolbar } from '@/components/Toolbar/Toolbar'
 import type { ToolbarItem } from '@/components/Toolbar/tools'
@@ -29,8 +29,9 @@ import { materialEdits, useMaterialEdits } from '../materialEdits'
 import { profileEdits, useProfileEdits } from '../profileEdits'
 import { ENGINE_CANVAS } from '@/components/panelStyles'
 import { cn } from '@/helpers/cn'
+import { formatPercent } from '@/helpers/format'
 
-type Status = 'starting' | 'waiting' | 'ready' | 'unsupported' | 'failed'
+type Status = 'starting' | 'waiting' | 'loading' | 'ready' | 'unsupported' | 'failed'
 
 /** Puts the whole character back in view. */
 const FRAME: ToolbarItem = {
@@ -86,7 +87,7 @@ function useCharacterKeys(path: string): void {
  * there only when it has something to play.
  */
 export function CharacterDocument({ path }: { path: string }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const canvas = useRef<HTMLCanvasElement>(null)
   const compiled = useShownCompile(path)
   const { preview, status: world } = usePreviewWorld(
@@ -95,18 +96,31 @@ export function CharacterDocument({ path }: { path: string }) {
     // Recompiled, the model is another: its world opens on what was just written.
     [path, compiled],
   )
-  const [model, setModel] = useState<'waiting' | 'ready' | 'failed'>('waiting')
+  const [model, setModel] = useState<'waiting' | 'loading' | 'ready' | 'failed'>('waiting')
+  /** The share of the model's pages in while they arrive; null before them and once all are in. */
+  const [pages, setPages] = useState<number | null>(null)
 
   useEffect(() => {
     if (!preview) return
     setModel('waiting')
+    setPages(null)
     let gone = false
     let unregister = () => {}
     preview.ready
       .then(() => {
         if (gone) return
         unregister = registerCharacterPreview(preview)
-        setModel('ready')
+        // Shown once drawn: its pages arrive seconds after the manifest is read.
+        setModel('loading')
+        // A whole percent, what the line shows: a page landing within it draws nothing again. None
+        // before the first pages, nor once all are in: the first image is still being made.
+        const share = (completed: number, total: number) => {
+          const part = Math.floor((100 * completed) / total) / 100
+          if (!gone) setPages(part > 0 && part < 1 ? part : null)
+        }
+        // Shown either way: a world closed before its pages were in has gone, or been replaced.
+        const shown = () => !gone && setModel('ready')
+        preview.drawn(share).then(shown, shown)
         // Whatever panel is showing: changes held from before this world come back on it.
         void modelInfoOf(path).catch(() => undefined)
         void preview.bones().then(bones => {
@@ -132,7 +146,14 @@ export function CharacterDocument({ path }: { path: string }) {
   useEffect(() => patchView(path, { worldFailed }), [path, worldFailed])
 
   return (
-    <div className="bg-monitor relative flex size-full min-h-0 min-w-0 flex-col overflow-hidden">
+    // The checker under the engine's opaque image shows only where there is none: lent to the
+    // Animation window, or not drawn yet. Black there read as a broken view.
+    <div
+      className={cn(
+        'relative flex size-full min-h-0 min-w-0 flex-col overflow-hidden',
+        TRANSPARENCY_CHECKER,
+      )}
+    >
       <div className="relative min-h-0 flex-1">
         <canvas
           ref={canvas}
@@ -153,7 +174,13 @@ export function CharacterDocument({ path }: { path: string }) {
             role="status"
             className="text-muted absolute inset-0 m-0 flex items-center justify-center text-xs"
           >
-            {t(`character.document.${status}`)}
+            {status !== 'loading'
+              ? t(`character.document.${status}`)
+              : pages === null
+                ? t('common.loading')
+                : t('character.document.loadingShare', {
+                    percent: formatPercent(pages, i18n.language),
+                  })}
           </p>
         )}
       </div>

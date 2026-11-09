@@ -94,9 +94,13 @@
       "confirm": "Vider la corbeille"
     },
     "zipProject": {
-      "title": "Ouvrir comme nouveau projet ?",
-      "message": "« {{name}} » contient un projet entier. L’ouvrir comme nouveau projet, ou importer ses fichiers dans celui-ci ?",
-      "confirm": "Ouvrir comme projet"
+      "title": "Importer un projet",
+      "message": "« {{name}} » contient un projet entier. L’ouvrir comme un nouveau projet, ou ajouter ses fichiers au projet ouvert ?",
+      "newProject": "Nouveau projet",
+      "newProjectHint": "Crée un projet à part avec ce zip et l’ouvre à la place de celui-ci, avec sa scène de départ et ses réglages. Le travail non enregistré d’ici est réglé d’abord.",
+      "intoOpen": "Ajouter au projet ouvert",
+      "intoOpenHint": "Range les scènes, modèles, images… du zip dans les dossiers de ce projet, qui reste ouvert avec ses réglages. Rien n’est écrasé : un nom déjà pris reçoit un numéro, et les scènes du zip suivent.",
+      "projectChanged": "Le projet a été fermé ou changé pendant l’import : le reste du zip n’a pas été ajouté."
     },
     "log": {
       "imported": "{{path}} importé",
@@ -109,7 +113,13 @@
       "dropNotCompiled": "« {{name}} » n’a pas été placé : il n’a pas pu être compilé. Le fichier reste dans le projet pour un autre essai.",
       "dropMissed": "« {{name}} » n’a pas été placé : la scène a changé pendant sa préparation, ou l’acteur sur lequel il a été déposé n’y est plus. Il reste dans le projet, prêt à être déposé de nouveau.",
       "pullProjectBack": "Le projet a été fermé ou changé pendant le téléchargement, puis rouvert : les ressources pas encore téléchargées à ce moment-là restent dans la bibliothèque.",
-      "pullProjectChanged": "Le projet a été fermé ou changé pendant le téléchargement : les ressources pas encore téléchargées restent dans la bibliothèque, et rien n’a été compilé."
+      "pullProjectChanged": "Le projet a été fermé ou changé pendant le téléchargement : les ressources pas encore téléchargées restent dans la bibliothèque, et rien n’a été compilé.",
+      "zipMerged_one": "Un fichier de {{file}} ajouté au projet",
+      "zipMerged_many": "{{count}} fichiers de {{file}} ajoutés au projet",
+      "zipMerged_other": "{{count}} fichiers de {{file}} ajoutés au projet",
+      "zipRenamed_one": "Un élément du zip a reçu un numéro : son nom était déjà pris dans le projet",
+      "zipRenamed_many": "{{count}} éléments du zip ont reçu un numéro : leur nom était déjà pris dans le projet",
+      "zipRenamed_other": "{{count}} éléments du zip ont reçu un numéro : leur nom était déjà pris dans le projet"
     },
     "image": {
       "pixels": "{{width}} × {{height}} px",

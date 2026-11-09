@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { SCHEME_OF, schemeFor, DEFAULT_CUSTOM } from '@shared/domain/navigationPreset'
+import {
+  CUSTOM_LEFT_DRAGS,
+  DEFAULT_CUSTOM,
+  SCHEME_OF,
+  schemeFor,
+} from '@shared/domain/navigationPreset'
 import { distance, normalize, rotate, sub, type V3 } from '@shared/vec3'
 import {
   DOLLY_FLOOR,
@@ -14,6 +19,7 @@ import {
   panBy,
   PIVOT_AHEAD,
   pivotFor,
+  walkBy,
 } from './navigationMath'
 
 const close = (a: V3, b: V3) => expect(distance(a, b)).toBeLessThan(1e-9)
@@ -26,8 +32,48 @@ const press = (button: number, held: { alt?: boolean; shift?: boolean; ctrl?: bo
 })
 
 describe('reading a gesture off a press', () => {
-  it('leaves the bare left button to the selection under every preset', () => {
-    for (const scheme of Object.values(SCHEME_OF)) expect(gestureOf(press(0), scheme)).toBeNull()
+  it('walks on the bare left button by default and in the Unreal scheme, the rectangle on Ctrl+Alt', () => {
+    for (const scheme of [SCHEME_OF.studio, SCHEME_OF.unreal]) {
+      expect(gestureOf(press(0), scheme)).toBe('walk')
+      expect(gestureOf(press(0, { ctrl: true }), scheme)).toBe('walk')
+      expect(gestureOf(press(0, { ctrl: true, alt: true }), scheme)).toBe('marquee')
+      // Shift adds to the selection: the rectangle still answers.
+      expect(gestureOf(press(0, { ctrl: true, alt: true, shift: true }), scheme)).toBe('marquee')
+      expect(gestureOf(press(0, { alt: true }), scheme)).toBe('orbit')
+    }
+  })
+
+  it('draws the rectangle on the walk’s chord in a flat view', () => {
+    expect(gestureOf(press(0), SCHEME_OF.studio, true)).toBe('marquee')
+    expect(gestureOf(press(0, { alt: true }), SCHEME_OF.studio, true)).toBe('orbit')
+  })
+
+  it('leaves the bare left button to the rectangle under Unity, Blender and Roblox', () => {
+    for (const scheme of [SCHEME_OF.unity, SCHEME_OF.blender, SCHEME_OF.roblox]) {
+      expect(gestureOf(press(0), scheme)).toBe('marquee')
+      expect(gestureOf(press(0, { shift: true }), scheme)).toBe('marquee')
+    }
+    expect(gestureOf(press(0, { alt: true }), SCHEME_OF.unity)).toBe('orbit')
+  })
+
+  it('walks or selects on the left drag of one’s own scheme, as chosen', () => {
+    const walks = schemeFor('custom', DEFAULT_CUSTOM)
+    expect(gestureOf(press(0), walks)).toBe('walk')
+    expect(gestureOf(press(0, { ctrl: true, alt: true }), walks)).toBe('marquee')
+    const selects = schemeFor('custom', { ...DEFAULT_CUSTOM, leftDrag: 'select' })
+    expect(gestureOf(press(0), selects)).toBe('marquee')
+    expect(gestureOf(press(0, { alt: true }), selects)).toBe('orbit')
+    // Nothing else on Alt+left: the rectangle takes it too, as any left press nothing claims.
+    const middle = schemeFor('custom', { ...DEFAULT_CUSTOM, orbit: 'middle', leftDrag: 'select' })
+    expect(gestureOf(press(0, { alt: true }), middle)).toBe('marquee')
+  })
+
+  it('keeps the rectangle within reach when one’s own orbit takes the left button', () => {
+    for (const leftDrag of CUSTOM_LEFT_DRAGS) {
+      const scheme = schemeFor('custom', { ...DEFAULT_CUSTOM, orbit: 'left', leftDrag })
+      expect(gestureOf(press(0), scheme)).toBe('orbit')
+      expect(gestureOf(press(0, { ctrl: true, alt: true }), scheme)).toBe('marquee')
+    }
   })
 
   it('orbits on Alt and the left button, dollies on Alt and the right one, in the Unreal scheme', () => {
@@ -83,6 +129,33 @@ describe('moving the camera', () => {
     const moved = panBy({ position, quaternion }, pivot, 100, 0, 1000, 60)
     close(sub(moved.position, position), sub(moved.pivot, pivot))
     expect(moved.position.x).toBeLessThan(0)
+  })
+
+  it('walks forward along the ground when the mouse goes up, whatever the pitch', () => {
+    const down = lookRotation(normalize({ x: 0, y: -1, z: -1 }))
+    const pivot = { x: 0, y: 0, z: 8 }
+    const walked = walkBy({ position, quaternion: down }, pivot, 0, -100, 4)
+    expect(walked.pose.position.y).toBeCloseTo(position.y, 9)
+    expect(walked.pose.position.z).toBeLessThan(position.z)
+    // The view keeps its pitch, and what it looks at comes along.
+    close(gazeOf(walked.pose.quaternion), gazeOf(down))
+    close(sub(walked.pivot, pivot), sub(walked.pose.position, position))
+  })
+
+  it('turns the head to the right on a drag to the right, without moving', () => {
+    const walked = walkBy({ position, quaternion }, { x: 0, y: 2, z: 0 }, 100, 0, 4)
+    close(walked.pose.position, position)
+    expect(gazeOf(walked.pose.quaternion).x).toBeGreaterThan(0)
+    // The pivot turns with the head, at the same distance.
+    expect(distance(walked.pivot, position)).toBeCloseTo(10, 9)
+    expect(walked.pivot.x).toBeGreaterThan(0)
+  })
+
+  it('walks the way the top of the screen points when looking straight down', () => {
+    const top = lookRotation({ x: 0, y: -1, z: 0 })
+    const walked = walkBy({ position, quaternion: top }, { x: 0, y: 0, z: 10 }, 0, -100, 4)
+    expect(walked.pose.position.y).toBeCloseTo(position.y, 9)
+    expect(distance(walked.pose.position, position)).toBeGreaterThan(0)
   })
 
   it('keeps a floor on the dolly, so closing in never stalls', () => {

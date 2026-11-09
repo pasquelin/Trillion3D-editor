@@ -16,6 +16,7 @@ import { IMAGE_ACTIONS } from '@/features/image/actions'
 import { INPUT_MAP_ACTIONS } from '@/features/input/actions'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
 import { PARTITION_ACTIONS } from '@/features/level/partitionActions'
+import { BUILD_HLOD_ACTIONS } from '@/features/level/buildHlodAction'
 import { LIBRARY_ACTIONS } from '@/features/library/actions'
 import { DETAILS_ACTIONS } from '@/features/details/actions'
 import { HISTORY_ACTIONS } from '@/features/history/actions'
@@ -51,6 +52,7 @@ export function registerAllActions(): void {
     ...PROJECT_ACTIONS,
     ...LEVEL_ACTIONS,
     ...PARTITION_ACTIONS,
+    ...BUILD_HLOD_ACTIONS,
     ...HISTORY_ACTIONS,
     ...DETAILS_ACTIONS,
     ...CLIPBOARD_ACTIONS,

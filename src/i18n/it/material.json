@@ -129,8 +129,6 @@
     "twoSidedHint": "Disegna anche il retro delle facce, per una foglia o un tessuto visti da entrambi i lati",
     "opacityMaskClipValue": "Soglia di ritaglio",
     "opacityMaskClipValueHint": "Un pixel la cui maschera di opacità (o l’alfa dell’immagine) è sotto questa soglia non viene disegnato: più la soglia è alta, più la superficie è forata",
-    "backToParent": "Genitore",
-    "backToParentHint": "Riporta questa proprietà al genitore: l’istanza smette di sovrascriverla",
     "parametersDescription": "I parametri del grafo: ciò che un’istanza può cambiare senza ricompilare",
     "overridesDescription": "Cambiare un parametro lo sovrascrive; il pulsante di ripristino lo riporta al genitore",
     "noParameters": "Nessun parametro: dai un nome a un nodo parametro del grafo perché un’istanza lo possa cambiare",

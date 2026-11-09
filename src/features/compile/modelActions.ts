@@ -1,36 +1,40 @@
 import { z } from 'zod'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { sameValues } from '@/helpers/objects'
 import { isModelSource, MODEL_EXTENSIONS } from '@/model/project'
 import { noProject, projectFs } from '@/stores/project'
 import { joinPath } from '@/vfs/types'
 import { chooseSource, inspectModel } from './compileStore'
 import {
   defaultLayerOf,
-  gridName,
-  gridsOf,
+  gridNamesOf,
   hlodForm,
   keyText,
   layerName,
   layersOf,
+  objectRulesOf,
   objectSettingsOf,
+  othersMaySet,
   withGrids,
   withObjectSettings,
+  writtenDistance,
+  type Besides,
+  type DrawDistancePatch,
   type HlodLayer,
   type ObjectKey,
-  type ObjectPatch,
   type Options,
 } from './hlodModel'
 import {
-  checkElementTargets,
+  checkGrid,
   checkGrids,
   checkLayers,
+  checkModelLayer,
   ElementSettingsInput,
   GridsInput,
   LayersInput,
   withCheckedLayers,
   withGridRenamed,
   withLayerRenamed,
-  type PartitionOwner,
 } from './hlodInput'
 import { compileUnavailable, pageBlock } from './compileAvailability'
 import { RUNNER, RUNNER_NOTE } from './compileRoute'
@@ -38,6 +42,7 @@ import { jobSummary } from './jobSummary'
 import { ruleGrids, withGridsLeft, withPresetGrid } from './loadingDistances'
 import type { ModelSettings } from './modelSettings'
 import { OptionsInput, projectDefaults } from './options'
+import type { ModelObject } from './sourceObjects'
 
 /**
  * Each model's own compile settings, as agents reach them: its HLOD layers, its streaming grids and
@@ -74,12 +79,6 @@ async function modelOf(model: string) {
 
 const names = (layers: readonly HlodLayer[]) => layers.map(layerName)
 
-const MODEL_OWNER: PartitionOwner = {
-  word: 'model',
-  setLayers: 'compile.setHlodLayers',
-  setGrids: 'compile.setPartitionGrids',
-}
-
 /** What a model's settings come to: what an agent reads before changing them. */
 async function described(folder: string, settings: ModelSettings, source: string | null) {
   const { COMPILE_FILE, effectiveOptions } = await import('./modelSettings')
@@ -101,21 +100,68 @@ async function described(folder: string, settings: ModelSettings, source: string
       })),
       default: defaultLayerOf(effective),
     },
-    grids: gridsOf(effective).map(gridName),
+    // The default grid, unwritten, by the name an object or a rename gives it.
+    grids: gridNamesOf(effective),
   }
 }
 
-/** Refuses an object the source does not hold, when the page can list the source's nodes. */
-async function checkObject(source: string | null, key: ObjectKey, options: Options) {
-  if (!source || (await pageBlock())) return
+/**
+ * The objects `key` names in the model's listing, refused when it holds none; null when no listing
+ * can be read here.
+ */
+async function checkObject(
+  source: string | null,
+  key: ObjectKey,
+  options: Options,
+): Promise<ModelObject[] | null> {
+  if (!source || (await pageBlock())) return null
   const { readModelObjects } = await import('./sourceObjects')
-  const found = await readModelObjects(source, options)
-  const held =
-    'index' in key
-      ? found.some(one => one.index === key.index)
-      : found.some(one => one.name === key.node)
-  if (!held)
+  const found = (await readModelObjects(source, options)).filter(one =>
+    'index' in key ? one.index === key.index : one.name === key.node,
+  )
+  if (!found.length)
     throw new Error(`${source} holds no ${keyText(key)} (compile.listObjects lists its objects)`)
+  return found
+}
+
+/**
+ * What the objects `key` names take besides its rule, whose distance ends named build on: refused
+ * when the write would give them different distances, as a name reaches every node holding it, or
+ * when an end named alone would build on rules it cannot read, the model's objects not listed.
+ */
+function besidesOf(
+  options: Options,
+  key: ObjectKey,
+  objects: readonly ModelObject[] | null,
+  change: DrawDistancePatch,
+): Besides | undefined {
+  const alone = change.min === undefined || change.max === undefined
+  if (!objects) {
+    if (alone && othersMaySet(options, key, 'drawDistance'))
+      throw new Error(
+        `The model's objects cannot be listed here, nor the rules that may set the draw distance of ${keyText(key)} read: give both ends`,
+      )
+    // Both ends named, or no rule but its own sets it: the setting for every object serves.
+    return undefined
+  }
+  const rules = objectRulesOf(options.objectSettings)
+  // A group holds no mesh: nothing of it is drawn, at any distance.
+  const found = objects
+    .filter(one => one.mesh)
+    .map(one => rules.inherited(one, key, ['drawDistance']))
+  const [first, ...namesakes] = found
+  if (!first) return undefined
+  if (alone && found.some(one => one.unsure))
+    throw new Error(
+      `A rule naming objects by what the listing does not show (mesh, material, extras) may set the draw distance of ${keyText(key)}: give both ends`,
+    )
+  const own = objectSettingsOf(options, key)
+  const written = writtenDistance(own, change, first)
+  if (namesakes.some(one => !sameValues(writtenDistance(own, change, one), written)))
+    throw new Error(
+      `The nodes named by ${keyText(key)} would keep different draw distances: ${alone ? 'give both ends, or ' : ''}set each by its index (compile.listObjects)`,
+    )
+  return first
 }
 
 export const MODEL_ACTIONS: ActionDef[] = [
@@ -203,7 +249,7 @@ export const MODEL_ACTIONS: ActionDef[] = [
         source: ref.source,
         layers: names(layersOf(effective)),
         defaultLayer: defaultLayerOf(effective),
-        grids: gridsOf(effective).map(gridName),
+        grids: gridNamesOf(effective),
         objects: nodes.slice(0, limit).map(node => {
           const key = objectKeyOf(node)
           return {
@@ -220,7 +266,7 @@ export const MODEL_ACTIONS: ActionDef[] = [
     name: 'compile.setObjectSettings',
     title: 'actions.compile.setObjectSettings',
     description:
-      "Sets one object's HLOD and streaming settings inside a model, whatever its source's format. Name it by node (its node's exact name: every node of that name) or by index (its rank in compile.listObjects: that node alone, named or not — the way to reach an unnamed node or one sharing its name; compile.listObjects gives each object's key). Fields: hlodLayer (the HLOD layer it enters: a layer of the model; null for its default layer), includeInHlod (false keeps it out of every HLOD layer), keepAsInstance (it stands as itself in every HLOD actor its chain builds, never merged in), spatiallyLoaded (true loads it with its cell, within view range; false with the scene, always drawn), runtimeGrid (the grid it loads on: a grid of compile.setPartitionGrids), drawDistance and farField. Each field left out stays; null takes it back to the default (the scene's objectSettings, then the node's own extras). They are written as the model's compiler options — an hlod.assign rule and an objectSettings.objects rule matching that object, put first so they win; a simple HLOD keeps its form, the rule joining its assign. Returns the object's settings.",
+      "Sets one object's HLOD and streaming settings inside a model, whatever its source's format. Name it by node (its node's exact name: every node of that name) or by index (its rank in compile.listObjects: that node alone, named or not — the way to reach an unnamed node or one sharing its name; compile.listObjects gives each object's key). Fields: hlodLayer (the HLOD layer it enters: a layer of the model; null takes its own rule away, so another hlod.assign rule naming it, else the default layer, decides — name the default layer to beat such a rule), includeInHlod (false keeps it out of every HLOD layer), keepAsInstance (it stands as itself in every HLOD actor its chain builds, never merged in), spatiallyLoaded (true loads it with its cell, within view range; false with the scene, always drawn), runtimeGrid (the grid it loads on: a grid of compile.setPartitionGrids), drawDistance and farField. Each field left out stays; null takes it back to the default (the model's objectSettings for every object, then the node's own extras). A drawDistance naming one end keeps the other end the object draws at: refused when that cannot be read (its objects not listed here, or a rule matching by mesh, material or extras may set it) — give both ends then. They are written as the model's compiler options — an hlod.assign rule and an objectSettings.objects rule matching that object, put first so they win; a simple HLOD keeps its form, the rule joining its assign. Returns the object's settings.",
     input: z
       .object({
         model: MODEL,
@@ -241,13 +287,22 @@ export const MODEL_ACTIONS: ActionDef[] = [
     run: async ({ model, node, index, ...patch }) => {
       const { ref, effectiveOptions, readModelSettings, changeOptions } = await modelOf(model)
       const key: ObjectKey = index === undefined ? { node: node ?? '' } : { index }
-      await checkObject(ref.source, key, effectiveOptions(await readModelSettings(ref.folder)))
+      const objects = await checkObject(
+        ref.source,
+        key,
+        effectiveOptions(await readModelSettings(ref.folder)),
+      )
       const settings = await changeOptions(ref.folder, (effective, current) => {
         // A preset distance no grid holds yet becomes one, in the same step.
         const held = withPresetGrid(effective, patch.runtimeGrid)
-        checkElementTargets(held, patch, MODEL_OWNER)
-        const changed: ObjectPatch = patch
-        const next = withObjectSettings(held, key, changed)
+        checkModelLayer(held, patch)
+        checkGrid(held, patch, 'model')
+        // What it draws at besides its own rule, which an end typed alone keeps: from the rules
+        // naming it when it is listed, else from the setting for every object (the default).
+        const besides = patch.drawDistance
+          ? besidesOf(held, key, objects, patch.drawDistance)
+          : undefined
+        const next = withObjectSettings(held, key, patch, besides)
         // And the one it left, when no object loads on it any more, in the same step.
         const left = objectSettingsOf(effective, key).runtimeGrid
         return { ...current, options: withGridsLeft(next, left ? [left] : [], ruleGrids(next)) }
@@ -302,7 +357,7 @@ export const MODEL_ACTIONS: ActionDef[] = [
     name: 'compile.setPartitionGrids',
     title: 'actions.compile.setPartitionGrids',
     description:
-      'Sets one model\'s streaming grids, the grids its objects load on by cells, replacing the list (the compiler\'s partitionGrids, never beside partitionGrid). Each grid: name (the first may go without: MainPartition; no : or .; case does not count), cellSize and loadingRange in metres, priority (lower loads sooner), and any other grid setting (compile.options { field: "partitionGrids" }: origin, flat, streamBounds, hlodGrids, hlodLayers…). An object streams on the first grid unless its runtimeGrid names another (compile.setObjectSettings). An object rule naming a grid no longer listed lets go of it. An empty list goes back to the one default grid.',
+      'Sets one model\'s streaming grids, the grids its objects load on by cells, replacing the list (the compiler\'s partitionGrids, never beside partitionGrid). Each grid: name (the first may go without: MainPartition; no : or .; case does not count), cellSize and loadingRange in metres, priority (lower loads sooner), and any other grid setting (compile.options { field: "partitionGrids" }: origin, flat, streamBounds, hlodGrids, hlodLayers…). An object streams on the first grid unless its runtimeGrid names another (compile.setObjectSettings). An object rule naming a grid no longer listed lets go of it. An empty list goes back to the one default grid, and is the only list taken while loading by zones is off (partitionGrid false), turning it back on.',
     input: z.object({
       model: MODEL,
       grids: GridsInput,

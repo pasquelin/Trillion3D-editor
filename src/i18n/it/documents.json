@@ -23,7 +23,11 @@
       "hlodLayer": "Strato HLOD"
     },
     "model": {
+      "reading": "Lettura del modello…",
+      "uploading": "Invio del modello al ponte MCP…",
+      "queued": "Il modello attende il suo turno di compilazione…",
       "compiling": "Compilazione del modello…",
+      "writing": "Scrittura del modello compilato…",
       "notCompiled": "Questo modello non è stato compilato: l’Output Log indica il motivo.",
       "details": "I dettagli compaiono una volta compilato il modello."
     },

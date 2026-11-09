@@ -482,11 +482,9 @@ laisse toutes aller. Une image à côté du `.gltf` est écrite par-dessus, le `
 (`editSource` ne copie rien quand l'édition rend `null`), puis l'onglet de cette image, ou celui
 d'un autre modèle qui la nomme, la relit. Le moteur ne remplaçant pas l'image d'un
 modèle compilé (`ecarts-moteur.md`), rien n'est publié en direct pour elle (`livePublisher.ts`) : la
-scène la montre quand la compilation finit : `onModelRecompiled` (`compileStore.ts`, sur
-`onModelCompiled`, une fois par travail vu en cours puis fini) dit chaque compilation qui ne pose
-pas d'acteur — après une modification de la source, ou demandée —, et la vue recharge les acteurs
-qui portent ce manifeste, trouvés par son chemin seul
-(`levelSync.fileChanged`, `exact`). Une écriture du modèle, ou de
+scène la montre quand la compilation finit : le manifeste écrit, dernier fichier d'une
+compilation, dans cet onglet ou un autre (`drawnFiles`, `useViewport.ts`), la vue recharge les
+acteurs qui le portent (`levelSync.fileChanged`). Une écriture du modèle, ou de
 l'image à côté, venue d'ailleurs la relit quand rien n'est modifié : `heldIn` d'un genre de document
 (`modelPicturesIn` pour les images) dit les documents qu'un fichier porte, `startDocumentKinds` les
 relit, jamais pendant une sauvegarde de l'éditeur (`writing`). `modelReads` retient, pour chaque

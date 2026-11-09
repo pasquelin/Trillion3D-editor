@@ -70,6 +70,8 @@
       "label": "Aperçu du personnage",
       "starting": "Démarrage du moteur…",
       "waiting": "En attente du personnage…",
+      "loading": "Lecture et adaptation du mouvement…",
+      "loadingShare": "Chargement du modèle… {{percent}}",
       "unsupported": "Ce navigateur n’a pas WebGPU : l’aperçu ne peut pas s’afficher.",
       "failed": "Ce personnage n’a pas pu être chargé.",
       "origins": {
@@ -88,7 +90,6 @@
       "otherModelHint": "Un autre modèle compilé du projet : ses clips sont adaptés au squelette de ce personnage.",
       "noModel": "Aucun",
       "noOtherModel": "Aucun autre modèle compilé dans ce projet.",
-      "loading": "Lecture et adaptation du mouvement…",
       "positionHint": "L’instant du mouvement montré dans la vue ; déplacer le curseur met l’aperçu en pause pour regarder une pose.",
       "rootHint": "Sur place : le bassin garde sa position au sol, seule sa hauteur bouge ; pour un personnage que le jeu fait marcher. Avec déplacement (root motion) : il avance comme dans le mouvement, dans l’aperçu et le fichier enregistré ; un acteur du niveau joue toujours un fichier sur place.",
       "autoScaleHint": "Adapte le déplacement du bassin à la taille du personnage, d’après le rapport des troncs, du bassin à la tête. Décoché, ce rapport se règle à la main.",

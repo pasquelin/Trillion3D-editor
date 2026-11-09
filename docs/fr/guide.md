@@ -141,8 +141,16 @@ le menu **Fenêtre**.
   éclairage seul, ombres, matériaux, clusters, LOD).
 - **Barre de droite** : déplacer (W), tourner (E), mettre à l'échelle (R), axes monde ou local,
   aimantation (G), grille, statistiques du moteur (FPS, temps, mémoire), cadrer la sélection (F).
-- **Clic** : sélectionner. **Maj ou Cmd + clic** : ajouter à la sélection.
-- **Navigation** : le profil choisi dans les réglages.
+- **Clic** : sélectionner. **Maj ou Cmd + clic** : ajouter à la sélection. Un clic pendant
+  lequel la caméra bouge — un vol au clavier, bouton tenu — déplace la vue et ne sélectionne rien.
+- **Glisser gauche** : par défaut, comme dans les éditeurs professionnels, il déplace la caméra —
+  monter ou descendre la souris avance ou recule au ras du sol, la gauche et la droite tournent la
+  tête. Le **rectangle de sélection** est alors sur **Ctrl + Alt + glisser gauche** (Maj l'ajoute à
+  la sélection) ; il prend ce qu'il touche. Dans une vue orthographique (dessus, face, côté), le
+  glisser gauche trace toujours le rectangle. Les profils Unity, Blender et Roblox gardent le
+  rectangle sur le glisser gauche ; le profil Personnalisé laisse choisir (réglage « Glisser au
+  clic gauche »).
+- **Navigation** : le profil choisi dans les réglages ; la fenêtre Réglages montre ses gestes.
 
 ## Le paysage (mode Paysage)
 
@@ -943,8 +951,17 @@ les HLOD se cuisent sur la carte graphique. La barre suit la compilation, **Annu
 et une recompilation garde ce qui n'a pas changé. Le modèle compilé, écrit dans
 `Models/<Nom>/`, se place comme un acteur.
 
+Une scène qui nomme un modèle pas encore compilé (un projet importé en zip n'apporte que les
+sources) le compile toute seule à son ouverture : la fenêtre **Préparation des modèles** montre
+l'avancée de l'ensemble, le modèle en cours et ce qui a échoué, et chaque modèle apparaît dans la
+scène dès qu'il est compilé, les plus utilisés d'abord. **Continuer en arrière-plan** ferme la
+fenêtre sans rien arrêter (la barre d'état garde l'avancée et un bouton pour arrêter) ;
+**Tout arrêter** arrête ce qui n'est pas fini.
+
 Un double-clic sur le fichier source d'un modèle ouvre son onglet : il attend la compilation si elle
-reste à faire, puis devient l'onglet **Personnage**, à la même place. Un fichier, un onglet ; mettre
+reste à faire, en disant son étape (lecture, envoi au pont MCP, file d'attente, compilation,
+écriture) avec sa barre et son pourcentage, les mêmes que la fenêtre Compilation, puis devient
+l'onglet **Personnage**, à la même place. Un fichier, un onglet ; mettre
 le fichier à la corbeille ferme l'onglet, et le renommer renomme le dossier du modèle. **Détails** y
 dit de quoi le modèle est fait : squelette, triangles, sommets, parties dessinées, mémoire des images,
 ses matériaux et ses textures. Une section vide n'apparaît pas. Les noms et les images viennent de la
@@ -978,26 +995,68 @@ case **Mode expert** passe de l’une à l’autre pour toutes les sections HLOD
 
 **Simple** (par défaut) :
 
-- Détails de la scène (rien de sélectionné) : une ligne par étape, chacune avec sa distance en
-  mètres et son **Aperçu** — **Objet en 3D**, **Regroupés** (les mêmes objets, regroupés),
-  **HLOD près**, **HLOD moyen**, **HLOD loin**. Les valeurs sont celles du moteur : chaque niveau
+- Détails de la scène (rien de sélectionné) : une ligne par étape, « de … m à … m », et son
+  **Aperçu** — **Objet en 3D**, **Regroupés** (les mêmes objets, regroupés), **HLOD près**,
+  **HLOD moyen**, **HLOD loin**. Chaque étape commence où la précédente s’arrête : changer un début
+  change la fin de la ligne du dessus. Les valeurs sont celles du moteur : chaque niveau
   va par défaut 2, 4, 8 puis 16 fois la distance de l’objet en 3D (256 m, 512 m, 1 km, 2 km, 4 km).
+  Une valeur qui suit ainsi s’écrit en gris et bouge avec la première étape ; tapée, elle passe en
+  blanc et ne bouge plus (sa flèche de remise la rend à la règle).
   **À l’infini** garde la dernière maquette dessinée à toute distance. Sans chaîne à elle, la scène
-  prend la chaîne par défaut du moteur (`hlod0` à `hlod3`).
+  prend la chaîne par défaut du moteur (`hlod0` à `hlod3`) ; « À l’infini » étant un réglage de sa
+  dernière couche, il écrit alors cette chaîne en fichiers dans le dossier `HLOD`, ou reprend celle
+  qu’il y a déjà écrite.
 - Détails d’un objet : **Visible jusqu’à** — une distance (une poubelle à 256 m : au-delà, elle
   disparaît, sans maquette) ou **Toujours** / **Avec ses maquettes, jusqu’à 4 km** selon
-  « À l’infini » (un bâtiment).
+  « À l’infini » (un bâtiment). Cette distance se lit sur la grille de l’objet : chaque grille a
+  les distances de ses propres étapes. Avec ses maquettes, l’objet montre en dessous les étapes
+  qu’il traverse — celles de sa couche, sur sa grille — avec les mêmes champs que la scène, et
+  combien d’objets les suivent : les changer là les change pour tous ces objets. Un objet mis
+  « Toujours chargé » en Expert reste affiché comme tel : il est dessiné lui-même à toute distance,
+  sans maquette.
 
 **Expert** : la couche HLOD par défaut de la scène (un fichier `.hlod.json` du dossier `HLOD`, ou la
 chaîne par défaut du moteur), les **distances de chargement** — une section repliée par distance,
 de la plus proche à la plus lointaine, sa portée et son nombre d’objets à droite, ses réglages du
 moteur dedans, **+** pour en ajouter une —, et pour un objet tous ses réglages : distance de
 chargement, couche, « Dans le HLOD », « Garder tel quel », distances d’affichage, champ lointain.
-Le **+** d’un champ de couche crée la chaîne par défaut du moteur ou une recette seule (Allégé,
-Fusionné, Simplifié, Silhouette), ouverte dans son onglet. Les explications sont dans les
+Ce qu’un objet ne règle pas lui-même s’affiche tel que le compilateur le lira : les autres règles
+qui le désignent (par son nom ou une expression régulière), puis le réglage commun du modèle ou
+de la scène. Une règle par maillage, matériau ou `extras`, que la liste des nœuds ne montre pas,
+rend les comptes d’un modèle inconnus et l’objet le dit par une note. Le **+** d’un champ de
+couche crée la chaîne par défaut du moteur ou une recette seule (Allégé, Fusionné, Simplifié,
+Silhouette), ouverte dans son onglet. Les explications sont dans les
 infobulles.
 
-L’**Aperçu** reste grisé tant que le moteur ne construit pas encore le HLOD d’une scène entière.
+**Construire › Construire les HLOD** compile les modèles de la scène en un seul monde : un seul
+découpage en cellules et une seule chaîne de maquettes pour tous les bâtiments, selon les étapes
+ci-dessus (les maquettes de bâtiments voisins se fondent dans une même cellule). La fenêtre
+Compilation suit le travail ; le résultat s’écrit à côté de la scène, dans `<nom>_HLOD`, et la vue
+d’édition le dessine aussitôt à la place des modèles. Un objet posé à la main, animé, scripté ou
+caché n’y entre pas encore. Dès qu’un modèle change (déplacé, réglé, changé de modèle), les objets
+se redessinent eux-mêmes et une note dit de reconstruire ; annuler le changement rend le monde
+construit.
+
+L’œil **Aperçu** d’une étape la montre quelle que soit la distance (`viewport.showHlodLevel`) :
+la maquette cuite à ce niveau se voit sans reculer (**Objet en 3D** et **Regroupés** montrent les
+objets eux-mêmes). Seul l’œil cliqué s’allume ; un second clic rend chaque étape à sa distance,
+ouvrir une scène, lancer le jeu ou passer en Expert aussi, et rien n’est enregistré.
+
+- Dans les Détails de la scène, l’étape s’affiche partout dans la vue. Une fois les HLOD
+  construits, ce sont ceux de toute la scène ; avant, le moteur ne dessine que les maquettes du
+  premier modèle chargé avec HLOD, et l’œil d’un niveau qu’aucun modèle ne construit est grisé.
+- Dans les Détails d’un objet (un seul sélectionné), l’œil montre ce seul bâtiment à l’étape
+  choisie, sa cellule seule : les autres cellules ne s’affichent pas pendant ce temps, les
+  lumières et les objets hors cellule restent. Les bâtiments d’une même cellule partagent leur
+  maquette et s’affichent ensemble. L’œil est grisé, et sa bulle dit pourquoi, tant que les HLOD
+  de la scène ne sont pas construits ou plus à jour, ou pour un objet qui n’y est pas.
+
+En édition, tant que les HLOD de la scène ne sont pas construits, la vue dessine la scène entière,
+d’où qu’on la regarde — en vol comme en dézoomant —, même au-delà des distances de chargement des
+modèles. Une fois construits, elle charge autour de la caméra et les maquettes prennent le relais
+au loin, comme en jeu. La **Vue jeu** (⇧G) rend les distances du jeu,
+pour voir ce que le joueur verra et où les maquettes prennent le relais.
+
 Un modèle animé, un objet scripté, poussé par la physique ou qui porte un matériau en graphe reste
 à part pour l’instant : ses réglages sont grisés, et leur bulle dit pourquoi.
 
@@ -1089,8 +1148,9 @@ Un modèle placé joue ses animations, comme un Skeletal Mesh : sa section **Ani
 (Détails) choisit le mode (**Une animation** ou **Un graphe d’animation**), le **Clip** — un des
 siens, un mouvement du projet (`Animations/*.glb`) ou un clip de la bibliothèque d’AI Desktop
 Studio, adapté à son squelette —, **En boucle**, la **Vitesse**, **Lecture auto**, **Départ (s)**,
-et les **évènements** que les scripts entendent (`game.on`). Le viewport les joue en
-direct ; **Fenêtre › Temps réel** les fige. Ils jouent aussi en jeu et dans le jeu exporté, et un
+et les **évènements** que les scripts entendent (`game.on`). Pendant l’édition, chacun garde sa
+pose ; **Fenêtre › Animations en temps réel** les joue en direct dans la vue. Ils jouent toujours
+en jeu et dans le jeu exporté, et un
 script les pilote par `self.anim` (voir `scripts.md`).
 
 Un modèle et le fichier dont il est compilé ne font qu’une ligne dans le Navigateur de contenu : le fichier reste en coulisses pour recompiler, et part à la corbeille avec le modèle (s’il n’en sert pas un autre). Double-cliquer sur la ligne ouvre le modèle dans son onglet ; **Placer**, dans son menu, ou un glisser-déposer le pose dans la scène.
@@ -1101,7 +1161,9 @@ mouvements. À gauche, ce qu’il peut jouer : ses clips, la bibliothèque, les 
 fichier importé ou les clips d’un autre modèle ; un clic le fait jouer. Au milieu, le personnage, la
 lecture et les évènements. À droite, l’adaptation à son squelette : le déplacement de la racine,
 l’échelle, la correspondance des os, les poses de référence, les chaînes et les profils, puis
-**Enregistrer le mouvement** dans `Animations/`. Fermer la fenêtre remet le personnage au repos. Un
+**Enregistrer le mouvement** dans `Animations/`. La fenêtre emprunte la vue de l’onglet : derrière
+elle, l’onglet montre le damier de transparence, comme une vue pas encore dessinée. Fermer la
+fenêtre remet le personnage au repos et rend la vue à l’onglet. Un
 modèle sans squelette ne joue que ses propres clips, et n’a rien à adapter ; sans clip non plus, il
 n’a rien à jouer, et l’outil Animation n’apparaît pas.
 Un état d’un graphe d’animation peut mélanger plusieurs clips le
@@ -1145,3 +1207,11 @@ qui porte le nom et le fichier. Un agent fait de même avec `model.listImages`, 
 **Construire › Exporter le jeu** produit une archive HTML/JS jouable hors de l'éditeur, avec le
 moteur, les scènes et les scripts compilés. Le README joint explique comment la servir.
 **Fichier › Exporter le projet** produit une archive `.zip` du projet, réimportable.
+**Fichier › Importer un projet (.zip)**, ou un zip de projet déposé dans le Content Browser, demande
+où il va quand un projet est ouvert : **Nouveau projet** en fait un projet à part, ouvert à la
+place de celui-ci (le travail non enregistré est réglé d'abord) ; **Ajouter au projet ouvert**
+range ses scènes, modèles, images… dans les dossiers du même rôle de ce projet, qui reste ouvert
+avec ses réglages. Rien n'est écrasé : un nom déjà pris reçoit un numéro (`lamp 2.glb`, et son
+modèle `lamp 2`), et les scènes du zip suivent. Le Journal de sortie dit combien de fichiers sont
+arrivés et ce qui a été renommé. Dans les deux cas, les modèles que les scènes nomment et qui ne
+sont pas encore compilés le sont ensuite, sous la fenêtre de préparation des modèles.

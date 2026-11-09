@@ -4,13 +4,14 @@ import { compiledModelOf } from './compiledModelOf'
 const { runAction } = vi.hoisted(() => ({ runAction: vi.fn() }))
 
 vi.mock('@/core/actions/registry', () => ({ runAction }))
-vi.mock('./jobs', () => ({ modelFolderOf: () => 'Models/Chest', waitForJob: vi.fn() }))
+vi.mock('./jobs', () => ({ waitForJob: vi.fn() }))
+vi.mock('./modelSource', () => ({ modelFolderOf: () => 'Models/Chest' }))
 vi.mock('@/model/compiledModel', () => ({ compiledManifestIn: async () => null }))
 vi.mock('@/stores/project', () => ({ projectFs: () => ({}) }))
 vi.mock('./compileStore', () => ({
   isFinal: () => true,
   jobById: () => null,
-  openProjectJobs: () => [],
+  newestCompileOf: () => null,
   useCompileStore: { getState: () => ({ jobs: [] }) },
 }))
 

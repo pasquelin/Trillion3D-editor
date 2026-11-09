@@ -52,21 +52,20 @@ beforeAll(async () => {
 afterEach(cleanup)
 
 describe('the resolution modes', () => {
-  // The engine draws no fixed resolution under half the view: this one draws as Performance does.
-  it('offers no mode the engine draws as another', () => {
+  it('offers every mode, each at the share the engine draws it, the coarsest a third', () => {
     render(<QualityResolutionSection section={sectionOf({}, MODES)} />)
 
-    expect(modes()).toContain('fast')
-    expect(modes()).not.toContain('turbo')
+    expect(modes()).toEqual(['standard', 'native', 'sharp', 'mixed', 'fast', 'turbo'])
+    expect(modeLabel('turbo')).toMatch(/33/)
   })
 
-  it('keeps the mode a project holds, at the share the engine draws it', () => {
-    render(
-      <QualityResolutionSection section={sectionOf({ resolution: { mode: 'turbo' } }, MODES)} />,
-    )
+  it('shows the engine’s own made dynamic as « Selon la vue », dynamic', () => {
+    const auto: QualitySection['quality'] = {
+      resolution: { mode: 'native', standard: true, dynamic: true },
+    }
+    render(<QualityResolutionSection section={sectionOf(auto, MODES)} />)
 
-    expect(modes()).toContain('turbo')
-    expect(modeLabel('turbo')).toMatch(/50/)
+    expect(screen.getByRole('combobox')).toHaveProperty('value', 'standard')
   })
 
   it('takes nothing away before the engine has said what each mode draws', () => {

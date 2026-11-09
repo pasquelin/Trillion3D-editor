@@ -100,6 +100,41 @@ export function skeletonOf(model: LoadedModelLike): MotionBone[] {
 }
 
 /**
+ * Puts the nodes of `model` back as `skeletonOf` read them, before anything posed them: a stopped
+ * clip leaves its last pose on the bones. A model of its own tree, node by node in the order it
+ * was read. A compiled model's, only the nodes it holds: they are built apart from its loader's
+ * graph when a clip first looks one up by name, so those are the ones a clip moved — matched by
+ * name, the first of each name as a lookup finds it.
+ */
+export function restoreRest(model: LoadedModelLike): void {
+  const rest = skeletonOf(model)
+  const put = (node: Object3D, bone: MotionBone | undefined) => {
+    if (!bone) return
+    node.position.set(...bone.t)
+    node.quaternion.set(...bone.q)
+    node.scale.set(...bone.s)
+  }
+  // Its own tree in the order `skeletonOf` read it, pre-order; a compiled model's by name.
+  const compiled = Boolean(model.record?.scene.nodes?.length)
+  const byName = new Map<string, MotionBone>()
+  if (compiled)
+    for (const bone of rest) if (bone.name && !byName.has(bone.name)) byName.set(bone.name, bone)
+  let at = 0
+  model.traverse(node => {
+    if (node === model) return
+    if (!compiled) {
+      // A node the tree gained since it was read shifts nothing it does not name.
+      const bone = rest[at++]
+      return put(node, bone?.name === node.name ? bone : undefined)
+    }
+    // The first of a name alone, the one a clip's lookup found and moved.
+    const bone = byName.get(node.name)
+    byName.delete(node.name)
+    put(node, bone)
+  })
+}
+
+/**
  * The nodes of a model that draw a mesh: what a bone list leaves out for a person to choose from,
  * the skeleton itself keeping them — its signature is the whole graph's, as the game reads it.
  */

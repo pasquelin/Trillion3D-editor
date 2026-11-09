@@ -30,7 +30,7 @@ import {
 import { skyPartWaitsOn } from '@/model/skyDrawn'
 import { fieldsOf, isOn, partsOf, type SkyPart } from '@/model/skyParts'
 import { useLevelStore } from '@/stores/level'
-import { ScenePartitionSection } from './ActorPartitionSection'
+import { ScenePartitionSection } from './ScenePartitionSection'
 import { backdropOf, backdropPatch, BACKDROPS, skyboxHidesColor, type Backdrop } from './backdrop'
 import { useWorldFacts } from './engineWorld'
 import { ColorRow, ChoiceRow, NumberRow } from './fields'

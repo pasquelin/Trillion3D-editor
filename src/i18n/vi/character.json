@@ -70,6 +70,8 @@
       "label": "Xem trước nhân vật",
       "starting": "Đang khởi động engine…",
       "waiting": "Đang chờ nhân vật…",
+      "loading": "Đang đọc và điều chỉnh chuyển động…",
+      "loadingShare": "Đang tải mô hình… {{percent}}",
       "unsupported": "Trình duyệt này không có WebGPU: không thể hiển thị xem trước.",
       "failed": "Không thể tải nhân vật này.",
       "origins": {
@@ -88,7 +90,6 @@
       "otherModelHint": "Một mô hình đã biên dịch khác của dự án: các clip của nó được điều chỉnh theo bộ xương của nhân vật này.",
       "noModel": "Không",
       "noOtherModel": "Không có mô hình nào khác đã biên dịch trong dự án này.",
-      "loading": "Đang đọc và điều chỉnh chuyển động…",
       "positionHint": "Thời điểm của chuyển động đang hiển thị, tính bằng giây; kéo thanh trượt sẽ tạm dừng xem trước.",
       "rootHint": "Tại chỗ: hông giữ nguyên vị trí trên mặt đất, chỉ chiều cao của nó thay đổi; dùng cho một nhân vật mà game cho đi bộ. Có di chuyển (root motion): nhân vật di chuyển như trong chuyển động, trong xem trước và trong tệp đã lưu; một actor của cảnh luôn phát một tệp tại chỗ.",
       "autoScaleHint": "Biên độ sải chân theo tỉ lệ thân người, từ hông đến đầu; bỏ chọn thì dùng một tỉ lệ đặt bằng tay.",

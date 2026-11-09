@@ -2,7 +2,8 @@
 // The settings' runs come with the window's registry, which reads the page's address.
 import { describe, expect, it } from 'vitest'
 import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
-import { fieldWords } from '@/features/settings/fieldWords'
+import { COMPILER_ITEMS } from '@/features/compile/compilerItems'
+import { childScope, fieldWords } from '@/features/settings/fieldWords'
 import { simpleOf } from '@/features/settings/SchemaForm'
 import { schemaRuns } from '@/features/settings/search'
 import { TRANSLATIONS } from '@/i18n'
@@ -35,14 +36,9 @@ function wordsOf(scope: string, fields: Record<string, FieldSchema>, opens: bool
     const own = { label: `${labelPrefix}.${name}`, hint: `${hintPrefix}.${name}` }
     const { type, properties } = simpleOf(field)
     return opens && type === 'object' && properties
-      ? [own, ...wordsOf(`${scope}.${name}Fields`, properties, true)]
+      ? [own, ...wordsOf(childScope(scope, name), properties, true)]
       : [own]
   })
-}
-
-/** The fields of a list's items, as a form draws one item. */
-function itemFields(list: FieldSchema | undefined): Record<string, FieldSchema> {
-  return list?.items?.properties ?? {}
 }
 
 /**
@@ -55,13 +51,10 @@ const DRAWN: readonly Words[] = [
     wordsOf(`objects.${name}`, fields, true),
   ),
   ...Object.entries(schema.sky).flatMap(([part, fields]) => wordsOf(`sky.${part}`, fields, true)),
-  // A loading distance's and an HLOD layer's own settings, under « Avancé » (`PartitionGrids`,
-  // `HlodLayerFields`): every field of their item, as their forms open them.
-  ...wordsOf('compilerGrid', itemFields(schema.compiler.properties.partitionGrids), true),
-  ...wordsOf(
-    'compilerLayer',
-    itemFields(schema.compiler.properties.hlod?.properties?.layers),
-    true,
+  // A loading distance's and an HLOD layer's fields (`PartitionGrids`, `HlodLayerFields`): every
+  // field of their item, as their forms open them, those drawn on their own included.
+  ...COMPILER_ITEMS.flatMap(({ words, fieldsOf }) =>
+    wordsOf(words.scope, fieldsOf(schema.compiler.properties), true),
   ),
 ]
 

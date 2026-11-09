@@ -459,7 +459,6 @@
     },
     "partition": {
       "title": "HLOD",
-      "defaultLayer": "Lớp HLOD",
       "defaultLayerHint": "Lớp tạo ra mô hình ở xa của mọi vật thể không chọn lớp nào khác. “Chuỗi mặc định của engine”: gồm 4 lớp, hlod0 đến hlod3, của chế độ đơn giản. Thả một tệp lớp HLOD vào đây, hoặc nhấn “+” để tạo lớp.",
       "noLayer": "Chuỗi mặc định của engine",
       "sceneLayer": "Của cảnh ({{name}})",
@@ -473,12 +472,12 @@
     },
     "hlod": {
       "stages": {
-        "object": "Vật thể 3D (m)",
-        "grouped": "Các vật thể gom nhóm (m)",
-        "near": "HLOD gần (m)",
-        "medium": "HLOD trung bình (m)",
-        "far": "HLOD xa (m)",
-        "level": "Cấp {{level}} (m)"
+        "object": "Vật thể 3D",
+        "grouped": "Các vật thể gom nhóm",
+        "near": "HLOD gần",
+        "medium": "HLOD trung bình",
+        "far": "HLOD xa",
+        "level": "Cấp {{level}}"
       },
       "stageHints": {
         "object": "Vật thể được vẽ tới đâu, tính bằng mét. Mức chi tiết của nó tự giảm theo khoảng cách (chế độ xem “Mức chi tiết” cho thấy điều này). Vượt quá đó, các mô hình của nó sẽ thay thế.",
@@ -491,15 +490,35 @@
       "forever": "Ở mọi khoảng cách",
       "foreverHint": "Khi bật, mô hình cuối cùng vẫn được vẽ ở mọi khoảng cách: vật thể đặt “Luôn luôn” thì không bao giờ biến mất, tới tận chân trời.",
       "preview": "Xem trước",
-      "previewWaits": "Sẽ hiển thị vật thể như nó đang có ở giai đoạn này. Động cơ chưa tạo các mô hình của một cảnh: bản xem trước sẽ đi cùng chúng.",
+      "previewNothing": "Không có gì được dựng ở bước này: không mô hình nào của cảnh có bản thay thế ở mức này (biên dịch không có HLOD, hoặc có ít mức hơn), và các actor đặt bằng tay chỉ có một bản khi engine nướng cảnh. Để xem một bản: nhấp chuột phải một mô hình trong Trình duyệt nội dung › Cài đặt biên dịch…, các lớp HLOD, rồi Biên dịch lại.",
+      "previewHint": "Hiển thị bước này ở mọi nơi trong khung chỉnh sửa, bất kể khoảng cách: bản thay thế được nướng ở mức này được nhìn thấy mà không cần lùi xa (Vật thể 3D và Các vật thể gom nhóm hiển thị chính các vật thể). Khi HLOD của cảnh đã được xây dựng (Xây dựng › Xây dựng HLOD), đó là HLOD của toàn bộ cảnh; trước đó, động cơ chỉ vẽ HLOD của mô hình đầu tiên được tải với HLOD, còn các mô hình khác không vẽ gì từ đó. Nhấp lần thứ hai sẽ trả lại khoảng cách cho mỗi bước. Không có gì được lưu.",
+      "previewActorHint": "Chỉ hiển thị tòa nhà này ở bước này, bất kể khoảng cách: bản thay thế của nó được nướng ở mức này trong HLOD của cảnh (chính các vật thể của nó với Vật thể 3D và Các vật thể gom nhóm). Các tòa nhà trong cùng một ô dùng chung bản thay thế và hiển thị cùng với nó; các ô khác không được hiển thị trong lúc đó. Nhấp lần thứ hai sẽ trả lại khoảng cách cho mỗi bước. Không có gì được lưu.",
+      "previewNotBuilt": "HLOD của cảnh chưa được xây dựng: hãy xây dựng chúng trước (Xây dựng › Xây dựng HLOD). Bản xem trước của một vật thể hiển thị bản thay thế được nướng cho toàn bộ cảnh.",
+      "previewStale": "HLOD của cảnh không còn cập nhật: có vật thể đã thay đổi kể từ khi chúng được xây dựng. Hãy xây dựng lại (Xây dựng › Xây dựng HLOD).",
+      "previewOutside": "Vật thể này không nằm trong HLOD đã xây dựng: vật thể đặt bằng tay, có hoạt ảnh, có script, bị ẩn, hoặc được thêm sau khi xây dựng thì không nằm trong đó.",
+      "previewNoStage": "Không có gì được xây dựng ở bước này cho vật thể này, hoặc HLOD của cảnh vẫn đang tải.",
+      "builtStale_one": "HLOD đã xây dựng không còn cập nhật: {{count}} vật thể đã thay đổi từ đó. Các vật thể được vẽ như chính chúng cho đến lần xây dựng tiếp theo (Xây dựng › Xây dựng HLOD).",
+      "builtStale_many": "HLOD đã xây dựng không còn cập nhật: {{count}} vật thể đã thay đổi từ đó. Các vật thể được vẽ như chính chúng cho đến lần xây dựng tiếp theo (Xây dựng › Xây dựng HLOD).",
+      "builtStale_other": "HLOD đã xây dựng không còn cập nhật: {{count}} vật thể đã thay đổi từ đó. Các vật thể được vẽ như chính chúng cho đến lần xây dựng tiếp theo (Xây dựng › Xây dựng HLOD).",
       "visible": "Hiển thị tới",
-      "visibleHint": "Tới đâu thì còn thấy vật thể này. Một khoảng cách: vượt quá đó, nó biến mất, không có mô hình (một thùng rác ở 256 m). Ngược lại, nó đi qua các mô hình của cảnh, tới mô hình cuối cùng, hoặc luôn hiển thị nếu cảnh bật “Ở mọi khoảng cách” (một tòa nhà).",
+      "visibleHint": "Tới đâu thì còn thấy vật thể này. Một khoảng cách: vượt quá đó, nó biến mất, không có mô hình (một thùng rác ở 256 m). Ngược lại, nó đi qua các mô hình của lớp HLOD của nó (của cảnh theo mặc định), tới mô hình cuối cùng, hoặc luôn hiển thị khi bước cuối cùng là “Ở mọi khoảng cách” (một tòa nhà).",
       "always": "Luôn luôn",
       "expert": "Chế độ chuyên gia",
       "expertHint": "Tắt: các giai đoạn của một vật thể, từ gần tới xa, mỗi giai đoạn một khoảng cách. Bật: mọi cài đặt của động cơ — các giai đoạn của chế độ đơn giản là khoảng cách tải của vật thể, rồi một chuỗi lớp HLOD, mỗi lớp với phạm vi của nó. Áp dụng cho mọi mục HLOD.",
-      "foreverFrom": "từ {{distance}} tới ở mọi khoảng cách",
+      "infinite": "vô hạn",
+      "from": "từ",
+      "to": "tới",
+      "fromCamera": "Ngay từ camera: ở gần sát, chính vật thể được vẽ.",
+      "fromPrevious": "Nơi giai đoạn này bắt đầu: chỗ “{{previous}}” kết thúc, mà trường này cũng đặt luôn.",
+      "chainBroken": "Chuỗi lớp của cảnh không đi hết: một lớp không đọc được, hoặc quay lại một lớp khác. Hãy sửa trong chế độ chuyên gia.",
+      "infiniteHint": "Được vẽ không giới hạn khi “Ở mọi khoảng cách” đang bật: tắt đi để nó lại có điểm kết thúc.",
+      "infiniteHintActor": "Được vẽ không giới hạn: lớp cuối cùng của chuỗi vẫn được tải. Để đặt giới hạn cho nó, chuyển sang chế độ chuyên gia hoặc mở tệp của lớp đó.",
       "hashSetOnly": "Các giai đoạn này chỉ áp dụng cho cách chia mặc định của engine: cảnh này chọn cách khác, hãy đặt ở chế độ chuyên gia.",
-      "untilLast": "Cùng với mô hình của nó, tới {{distance}}"
+      "untilLast": "Cùng với mô hình của nó, tới {{distance}}",
+      "withModels": "Cùng với mô hình của nó",
+      "sharedStages_one": "{{count, number}} vật thể theo các bước này, kể cả vật thể này: đổi chúng ở đây sẽ đổi cho mọi vật thể theo sau chúng.",
+      "sharedStages_many": "{{count, number}} vật thể theo các bước này, kể cả vật thể này: đổi chúng ở đây sẽ đổi cho tất cả.",
+      "sharedStages_other": "{{count, number}} vật thể theo các bước này, kể cả vật thể này: đổi chúng ở đây sẽ đổi cho tất cả."
     }
   }
 }

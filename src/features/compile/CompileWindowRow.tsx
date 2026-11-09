@@ -16,6 +16,7 @@ import { placedModel } from '@/model/compiledModel'
 import { useLevelStore } from '@/stores/level'
 import { basename } from '@/vfs/types'
 import { isFinal, type CompileJob, type CompileJobState, type CompileLogLine } from './compileStore'
+import { stepProgress } from './jobProgress'
 
 /**
  * AI Desktop Studio's job words (`jobs.status`) wherever a compile job is in a state a generation
@@ -36,11 +37,6 @@ const TONE: Partial<Record<CompileJobState, 'success' | 'error'>> = {
   done: 'success',
   failed: 'error',
 }
-
-/** The steps that report a fraction: queued has none, and a finished bar would freeze. */
-const MEASURED: readonly CompileJobState[] = ['reading', 'uploading', 'compiling', 'writing']
-/** The steps counted in files rather than in the compiler's estimate. */
-const COUNTED: readonly CompileJobState[] = ['reading', 'uploading', 'writing']
 
 const LOG_INK: Record<CompileLogLine['level'], string> = {
   info: '',
@@ -126,8 +122,7 @@ export function CompileWindowRow({ job, now }: CompileWindowRowProps) {
   // A failure opens on its log: what the compiler said is the reason.
   const [open, setOpen] = useState(job.state === 'failed')
   const status = t(STATUS[job.state])
-  const counted = COUNTED.includes(job.state) && job.total !== null
-  const ratio = counted && job.total ? (job.completed ?? 0) / job.total : job.ratio
+  const progress = stepProgress(job)
   const facts = [
     // The page is where a compile runs unless said otherwise: only the bridge is named.
     job.runner === 'bridge' ? t('compile.ui.onBridge') : null,
@@ -157,13 +152,16 @@ export function CompileWindowRow({ job, now }: CompileWindowRowProps) {
           </p>
           <p className={cn(WINDOW_CAPTION, 'm-0 truncate')}>{facts.join(' · ')}</p>
         </div>
-        {MEASURED.includes(job.state) && (
+        {progress && (
           <>
-            <ProgressBar ratio={ratio} label={status} className="w-24 shrink-0" />
+            <ProgressBar ratio={progress.ratio} label={status} className="w-24 shrink-0" />
             <span className={cn(WINDOW_CAPTION, 'shrink-0 tabular-nums')}>
-              {counted
-                ? t('compile.ui.count', { completed: job.completed ?? 0, count: job.total })
-                : formatPercent(ratio, i18n.language)}
+              {progress.count
+                ? t('compile.ui.count', {
+                    completed: progress.count.completed,
+                    count: progress.count.total,
+                  })
+                : formatPercent(progress.ratio, i18n.language)}
             </span>
           </>
         )}
