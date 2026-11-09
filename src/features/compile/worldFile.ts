@@ -14,6 +14,9 @@ const WORLD_FORMAT = 'trillion3d-world-1'
 /** The world a scene's build compiled, kept beside the engine's cache in the build's folder. */
 export const BUILT_WORLD_FILE = 'world.t3dworld'
 
+/** Beside it, the scene's HLOD settings it was built with: what tells the stages changed since. */
+export const BUILT_SETTINGS_FILE = 'scene-settings.json'
+
 const Triple = z.tuple([z.number(), z.number(), z.number()])
 
 /** One actor of a world as the editor writes it: its source, its place, its rule. */
