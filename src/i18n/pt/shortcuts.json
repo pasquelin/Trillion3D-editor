@@ -632,7 +632,11 @@
     },
     "canvasCropCancel": {
       "title": "Abandonar o corte",
-      "help": "Retira o quadro de corte sem cortar coisa alguma."
+      "help": "Retira o quadro de corte sem cortar coisa alguma. Esc faz o mesmo quando nada vem antes dele."
+    },
+    "canvasEndSubpath": {
+      "title": "Terminar o subcaminho",
+      "help": "Termina o subcaminho que a caneta traça: seu próximo clique começa outro no mesmo caminho, que permanece como está. Esc faz o mesmo quando nenhum filtro está sendo ajustado."
     },
     "canvasRulers": {
       "title": "Réguas",

@@ -1,14 +1,6 @@
-import {
-  defaultFilterVert,
-  Filter,
-  type GlProgram,
-  Graphics,
-  RenderTexture,
-  type Renderer,
-  Texture,
-} from 'pixi.js'
-import { sameSize, type Size } from '../core/geometry'
+import type { RenderTexture, Renderer, Texture } from 'pixi.js'
 import { LUMA } from './adjustFilter'
+import { f32, MeshPasses, vec2, vec3, type MeshPass, type Uniform } from './meshPasses'
 import { FRAGMENT_PRELUDE } from './shaderPrelude'
 import {
   CLOUD_OCTAVES,
@@ -24,10 +16,9 @@ import {
 } from './filterPlan'
 
 /**
- * The shaders of the Filter menu and what runs a plan of them (`filterPlan.ts`). Each pass draws a
- * quad over the texture it writes and reads its sources itself, by their own pixels: one pass may
- * halve a picture, the next read it back at its size, and none relies on the pooled texture Pixi
- * hands a filter, whose spare room past the picture is transparent or stale.
+ * The shaders of the Filter menu and what runs a plan of them (`filterPlan.ts`). Each pass is a
+ * mesh over the whole texture it writes (`meshPasses.ts`) and reads its sources itself, by their
+ * own pixels: one pass may halve a picture, the next read it back at its size.
  *
  * Every read is held at the source's edge — repeated — or wrapped round it, for a pass that tiles.
  * The pixels are premultiplied: a pass that works on colour rather than on light (a sharpen, a
@@ -393,96 +384,75 @@ void main(void) {
 }`,
 }
 
-type UniformKind = 'f32' | 'vec2' | 'vec3'
+/** What every pass reads beside its own: its source's size, and whether its reads wrap. */
+const SOURCE_UNIFORMS = { uSourceSize: vec2(), uWrap: f32() }
 
-/** The uniforms each pass declares beyond the prelude's: what a plan's step sets. */
-const UNIFORMS: Record<PassName, Record<string, UniformKind>> = {
-  half: {},
-  gauss: { uAxis: 'vec2', uSigma: 'f32', uReach: 'f32' },
-  up: { uFactor: 'f32' },
-  comb: { uStep: 'vec2', uCount: 'f32' },
-  detail: { uKeep: 'f32', uGain: 'f32', uBase: 'f32', uThreshold: 'f32' },
-  noise: { uAmount: 'f32', uGaussian: 'f32', uMono: 'f32', uSeed: 'f32' },
-  median: { uRadius: 'f32', uAxis: 'vec2' },
-  cells: { uAxis: 'vec2', uCell: 'f32' },
-  spread: { uCell: 'f32' },
-  emboss: { uOffset: 'vec2', uAmount: 'f32' },
-  edges: {},
-  offset: { uShift: 'vec2', uClear: 'f32' },
-  clouds: { uCells: 'vec2', uOctaves: 'f32', uSeed: 'f32', uFrom: 'vec3', uTo: 'vec3' },
-  normal: { uStrength: 'f32', uInvert: 'f32' },
-  opaque: {},
-}
+/** One pass of the Filter menu: the prelude and its own part, reading `uSource` and `also`. */
+const pass = (
+  name: PassName,
+  own: Readonly<Record<string, Uniform>> = {},
+  also: readonly string[] = [],
+): MeshPass => ({
+  fragment: `${PRELUDE}${FRAGMENTS[name]}`,
+  uniforms: { ...SOURCE_UNIFORMS, ...own },
+  textures: ['uSource', ...also],
+})
 
-/** A uniform as Pixi declares one, at nought: every run sets it before drawing. */
-const uniformOf = (kind: UniformKind) =>
-  kind === 'f32'
-    ? { value: 0, type: 'f32' }
-    : { value: kind === 'vec2' ? [0, 0] : [0, 0, 0], type: `${kind}<f32>` }
-
-/** The textures a pass reads beyond `uSource`, each named in a plan's `also`. */
-const SAMPLERS: Partial<Record<PassName, readonly string[]>> = {
-  detail: ['uBlurred'],
-  normal: ['uOriginal'],
+/**
+ * Every pass of the Filter menu, with the uniforms a plan's step sets and the textures it reads
+ * beside `uSource`, each named in the step's `also`. The layer styles blur their mattes through
+ * `half` and `gauss` too (`stylePasses.ts`).
+ */
+export const FILTER_PASSES: Record<PassName, MeshPass> = {
+  half: pass('half'),
+  gauss: pass('gauss', { uAxis: vec2(), uSigma: f32(), uReach: f32() }),
+  up: pass('up', { uFactor: f32() }),
+  comb: pass('comb', { uStep: vec2(), uCount: f32() }),
+  detail: pass('detail', { uKeep: f32(), uGain: f32(), uBase: f32(), uThreshold: f32() }, [
+    'uBlurred',
+  ]),
+  noise: pass('noise', { uAmount: f32(), uGaussian: f32(), uMono: f32(), uSeed: f32() }),
+  median: pass('median', { uRadius: f32(), uAxis: vec2() }),
+  cells: pass('cells', { uAxis: vec2(), uCell: f32() }),
+  spread: pass('spread', { uCell: f32() }),
+  emboss: pass('emboss', { uOffset: vec2(), uAmount: f32() }),
+  edges: pass('edges'),
+  offset: pass('offset', { uShift: vec2(), uClear: f32() }),
+  clouds: pass('clouds', {
+    uCells: vec2(),
+    uOctaves: f32(),
+    uSeed: f32(),
+    uFrom: vec3(),
+    uTo: vec3(),
+  }),
+  normal: pass('normal', { uStrength: f32(), uInvert: f32() }, ['uOriginal']),
+  opaque: pass('opaque'),
 }
 
 /** The textures a step reads. */
 const readsOf = (step: PassStep): string[] => [step.read, ...Object.values(step.also ?? {})]
 
-/** The samplers a pass binds a texture to: `uSource`, and those it reads beside. */
-const samplersOf = (name: PassName): string[] => ['uSource', ...(SAMPLERS[name] ?? [])]
-
 /**
- * Whether `program`, as Pixi hands it to the GPU, compiles and links here. Pixi only logs a shader
- * that does not: drawn, it writes nothing, and a filter laid in place of a layer would empty it.
- */
-function links(renderer: Renderer, program: GlProgram | undefined): boolean {
-  if (!program?.vertex || !program.fragment || !('gl' in renderer)) return false
-  const { gl } = renderer
-  const vertex = gl.createShader(gl.VERTEX_SHADER)
-  const fragment = gl.createShader(gl.FRAGMENT_SHADER)
-  const linked = gl.createProgram()
-  if (!vertex || !fragment || !linked) return false
-  gl.shaderSource(vertex, program.vertex)
-  gl.shaderSource(fragment, program.fragment)
-  gl.compileShader(vertex)
-  gl.compileShader(fragment)
-  gl.attachShader(linked, vertex)
-  gl.attachShader(linked, fragment)
-  gl.linkProgram(linked)
-  const sound = gl.getProgramParameter(linked, gl.LINK_STATUS) === true
-  gl.deleteProgram(linked)
-  gl.deleteShader(vertex)
-  gl.deleteShader(fragment)
-  return sound
-}
-
-/**
- * Runs filter plans on one renderer: its passes compiled once each, at their first use, and the
- * textures they write kept between runs — a filter being set runs a plan on every move of a
- * slider — until `release`. A run's result stays valid until the next run or `release`.
+ * Runs filter plans on one renderer, through its passes (`MeshPasses`): the textures a run writes
+ * kept for the next — a filter being set runs a plan on every move of a slider — until `release`.
+ * A run's result stays valid until the next run or `release`.
  */
 export class FilterKit {
-  private readonly passes = new Map<PassName, Filter>()
-  /** Whether each pass compiled and linked, probed once at its first use (`links`). */
-  private readonly sound = new Map<PassName, boolean>()
-  /** Textures free to be written, of any size: a step takes one of its size or makes one. */
-  private readonly spare: RenderTexture[] = []
-  /** The last run's result, given back to `spare` when the next one starts. */
+  private readonly passes: MeshPasses<PassName>
+  /** The last run's result, handed back when the next one starts. */
   private result: RenderTexture | null = null
-  /** What each pass is drawn over: a quad the size of the texture it writes. */
-  private readonly quad = new Graphics()
-  private quadSize: Size | null = null
 
-  constructor(private readonly renderer: Renderer) {}
+  constructor(renderer: Renderer) {
+    this.passes = new MeshPasses(renderer, FILTER_PASSES)
+  }
 
   /**
    * `source` filtered as `plan` says, in a texture of the kit's at the size of its last step — or
    * null, nothing drawn, when one of its passes does not compile on this GPU.
    */
   run(source: Texture, plan: FilterPlan): RenderTexture | null {
-    if (!plan.steps.every(step => this.compiles(step.pass, source))) return null
-    if (this.result) this.spare.push(this.result)
+    if (plan.steps.some(step => this.passes.failureOf(step.pass) !== null)) return null
+    if (this.result) this.passes.giveBack(this.result)
     this.result = null
     const lastRead = new Map<string, number>()
     plan.steps.forEach((step, at) => {
@@ -496,13 +466,22 @@ export class FilterKit {
     }
 
     plan.steps.forEach((step, at) => {
-      const into = this.take(step.size)
-      this.draw(step, textureOf, into)
+      const into = this.passes.borrow(step.size)
+      const read = textureOf(step.read)
+      const also = Object.entries(step.also ?? {}).map(([name, ref]) => [name, textureOf(ref)])
+      this.passes.run(step.pass, into, {
+        uniforms: {
+          ...step.uniforms,
+          uSourceSize: [read.width, read.height],
+          uWrap: step.wrap ? 1 : 0,
+        },
+        textures: { uSource: read, ...Object.fromEntries(also) },
+      })
       made.set(step.into, into)
       // A texture no later step reads is free for the next one to write.
       for (const ref of new Set(readsOf(step))) {
         const done = made.get(ref)
-        if (done && ref !== plan.result && lastRead.get(ref) === at) this.spare.push(done)
+        if (done && ref !== plan.result && lastRead.get(ref) === at) this.passes.giveBack(done)
       }
     })
     const result = made.get(plan.result)
@@ -510,88 +489,19 @@ export class FilterKit {
     this.result = result
     // Kept only at the sizes this plan wrote: a mosaic scrubbed through its cells writes new ones
     // at every value, and the next run of the same settings needs these alone.
-    for (const texture of [...this.spare]) {
-      if (plan.steps.some(step => sameSize(step.size, texture))) continue
-      this.spare.splice(this.spare.indexOf(texture), 1)
-      texture.destroy(true)
-    }
+    this.passes.keepOnly(plan.steps.map(step => step.size))
     return result
   }
 
   /** Lets go of every texture the runs kept: the next run makes them again. */
   release(): void {
-    // Unbound first: a texture destroyed while a pass still holds it is torn out of its bind group.
-    for (const [name, pass] of this.passes)
-      for (const sampler of samplersOf(name)) pass.resources[sampler] = Texture.EMPTY.source
-    for (const texture of this.spare) texture.destroy(true)
-    this.spare.length = 0
+    this.passes.release()
     this.result?.destroy(true)
     this.result = null
   }
 
   destroy(): void {
     this.release()
-    for (const pass of this.passes.values()) pass.destroy()
-    this.passes.clear()
-    this.quad.destroy()
-  }
-
-  /** Whether the pass `name` compiles here, built with `first` if it is not yet. */
-  private compiles(name: PassName, first: Texture): boolean {
-    const known = this.sound.get(name)
-    if (known !== undefined) return known
-    const sound = links(this.renderer, this.passOf(name, first).glProgram)
-    this.sound.set(name, sound)
-    return sound
-  }
-
-  /** A free texture of `size`, or a new one. */
-  private take(size: Size): RenderTexture {
-    const at = this.spare.findIndex(one => sameSize(one, size))
-    const [found] = at >= 0 ? this.spare.splice(at, 1) : []
-    return found ?? RenderTexture.create({ width: size.width, height: size.height, resolution: 1 })
-  }
-
-  /** One step: its pass aimed at what it reads, drawn over the whole of `into`. */
-  private draw(step: PassStep, textureOf: (ref: string) => Texture, into: RenderTexture): void {
-    const read = textureOf(step.read)
-    const pass = this.passOf(step.pass, read)
-    pass.resources.uSource = read.source
-    for (const [name, ref] of Object.entries(step.also ?? {}))
-      pass.resources[name] = textureOf(ref).source
-    const shared = pass.resources.sourceUniforms.uniforms
-    shared.uSourceSize = [read.width, read.height]
-    shared.uWrap = step.wrap ? 1 : 0
-    const own = pass.resources.passUniforms?.uniforms
-    if (own) Object.assign(own, step.uniforms)
-
-    const { width, height } = into
-    if (!this.quadSize || !sameSize(this.quadSize, into)) {
-      this.quad.clear()
-      this.quad.rect(0, 0, width, height)
-      this.quad.fill({ color: 0xffffff })
-      this.quadSize = { width, height }
-    }
-    this.quad.filters = [pass]
-    this.renderer.render({ container: this.quad, target: into, clear: true })
-  }
-
-  /** The pass `name`, compiled at its first use with `first` as every texture it reads. */
-  private passOf(name: PassName, first: Texture): Filter {
-    const held = this.passes.get(name)
-    if (held) return held
-    const own = Object.entries(UNIFORMS[name]).map(([uniform, kind]) => [uniform, uniformOf(kind)])
-    const pass = Filter.from({
-      gl: { vertex: defaultFilterVert, fragment: `${PRELUDE}${FRAGMENTS[name]}` },
-      resources: {
-        // Pixi binds a sampler only if it meets a texture there when it first draws the pass.
-        ...Object.fromEntries(samplersOf(name).map(sampler => [sampler, first.source])),
-        sourceUniforms: { uSourceSize: uniformOf('vec2'), uWrap: uniformOf('f32') },
-        // A group of nothing is left out: Pixi would lay out a block for it.
-        ...(own.length > 0 ? { passUniforms: Object.fromEntries(own) } : {}),
-      },
-    })
-    this.passes.set(name, pass)
-    return pass
+    this.passes.dispose()
   }
 }

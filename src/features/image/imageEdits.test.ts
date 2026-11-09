@@ -364,10 +364,13 @@ describe('the selection of a picture', () => {
     await expect(act('image.invertSelection')).rejects.toThrow(/Nothing is selected/)
   })
 
-  it('drops a crop frame on Deselect too', async () => {
-    useCanvasViews.getState().setCropFrame(WALL, { x: 0, y: 0, width: 4, height: 2 })
+  // Esc takes the frame off before it deselects (`IN_TURN`); Deselect itself leaves it.
+  it('keeps a crop frame through Deselect, which only deselects', async () => {
+    const frame = { x: 0, y: 0, width: 4, height: 2 }
+    useCanvasViews.getState().setCropFrame(WALL, frame)
 
-    expect(await act('image.deselect')).toMatchObject({ cropFrame: null })
+    expect(await act('image.deselect')).toMatchObject({ cropFrame: frame })
+    expect(await act('image.cancelCrop')).toMatchObject({ cropFrame: null })
   })
 
   // A marquee left in place would stencil pixels other than those it was drawn around.

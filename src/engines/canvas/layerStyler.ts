@@ -4,7 +4,6 @@ import { sameSize, type Size } from '../core/geometry'
 import type { LayerStyle, LayerStyleKind, LayerStyles } from './canvasLayers'
 import {
   blurPlan,
-  blurRadius,
   distanceReach,
   drawOrder,
   jumpSteps,
@@ -14,7 +13,8 @@ import {
   styleMargin,
 } from './layerStyles'
 import { blendIndex } from './styleShaders'
-import { StylePasses } from './stylePasses'
+import type { MeshPasses } from './meshPasses'
+import { stylePasses, type StylePassName } from './stylePasses'
 
 /**
  * What a styled layer's look is drawn from, as the engine hands it over: what its source is made
@@ -116,7 +116,7 @@ const ink = ({ color, opacity }: LayerStyle): number[] => [...channelsOfPacked(c
  * a pixel apart; and the composite. Each kept while what made it holds (`Look`).
  */
 export class LayerStyler {
-  private readonly passes: StylePasses
+  private readonly passes: MeshPasses<StylePassName>
   private readonly looks = new Map<string, Look>()
   private told = false
 
@@ -124,7 +124,7 @@ export class LayerStyler {
     renderer: Renderer,
     private readonly onProblem: (error: Error) => void,
   ) {
-    this.passes = new StylePasses(renderer)
+    this.passes = stylePasses(renderer)
   }
 
   /**
@@ -325,32 +325,28 @@ export class LayerStyler {
       const smaller = target(level + 1)
       const from = sizes[level] ?? size
       this.passes.run('half', smaller, {
-        uniforms: { uLevelSize: [from.width, from.height] },
-        textures: { uLevel: drawn },
+        uniforms: { uSourceSize: [from.width, from.height] },
+        textures: { uSource: drawn },
       })
       this.passes.giveBack(drawn)
       drawn = smaller
       level += 1
     }
-    if (plan.sigma > 0) this.blur(texture, plan.sigma)
+    if (plan.sigma > 0) this.blur(texture, plan)
     return { texture, level: plan.level, stale: false }
   }
 
   /** A Gaussian over `texture`, across into a spare, then down back into it. */
-  private blur(texture: RenderTexture, sigma: number): void {
+  private blur(texture: RenderTexture, { sigma, reach }: { sigma: number; reach: number }): void {
     const spare = this.passes.borrow(texture)
-    const uniforms = {
-      uLevelSize: [texture.width, texture.height],
-      uSigma: sigma,
-      uRadius: blurRadius(sigma),
-    }
-    this.passes.run('blur', spare, {
+    const uniforms = { uSourceSize: [texture.width, texture.height], uSigma: sigma, uReach: reach }
+    this.passes.run('gauss', spare, {
       uniforms: { ...uniforms, uAxis: [1, 0] },
-      textures: { uLevel: texture },
+      textures: { uSource: texture },
     })
-    this.passes.run('blur', texture, {
+    this.passes.run('gauss', texture, {
       uniforms: { ...uniforms, uAxis: [0, 1] },
-      textures: { uLevel: spare },
+      textures: { uSource: spare },
     })
     this.passes.giveBack(spare)
   }

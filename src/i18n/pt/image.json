@@ -522,6 +522,7 @@
       "room": "Dobrada, a imagem passaria de 8192 pixels de lado, o maior que uma imagem pode ter.",
       "sameSize": "Reduzida à metade, uma imagem de 1 × 1 pixel continua igual: não há nada a reamostrar.",
       "path": "Desenhe primeiro um caminho com a caneta, ou escolha um.",
+      "subpath": "A caneta não está traçando nenhum subcaminho neste momento.",
       "pathInside": "O caminho não envolve nada: ele precisa de um subcaminho de pelo menos três pontos.",
       "pathSegment": "O caminho não tem segmento: ele precisa de pelo menos dois pontos.",
       "slice": "Desenhe primeiro uma fatia com a ferramenta Fatia, ou escolha uma.",

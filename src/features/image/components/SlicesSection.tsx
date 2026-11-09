@@ -11,13 +11,10 @@ import { act } from '@/core/actions/registry'
 import type { Slice } from '@/engines/canvas/canvasState'
 import { NumberRow, TextRow, Vec2Field } from '@/features/details/fields'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
-import { activeSliceOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
+import { activeOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { onPictureChange, refusalAt } from '../imageMenus'
 import { MAX_PICTURE_SIDE } from '../imageFiles'
-import { usePictureVectors, type PictureVectors } from './frontPicture'
-
-/** A picture not read yet holds none: the section waits as Details does. */
-const NOTHING: PictureVectors = { paths: [], slices: [] }
+import { usePictureVectors } from './frontPicture'
 
 /** The list's entry for no active slice. */
 const NO_SLICE = '-'
@@ -36,9 +33,9 @@ const SIZE: readonly { key: 'width' | 'height'; label: string; hint: string }[] 
  */
 export function SlicesSection({ path }: { path: string }) {
   const { t } = useTranslation()
-  const state = usePictureVectors(path) ?? NOTHING
+  const state = usePictureVectors(path)
   const armed = useCanvasViews(views => toolOf(views, path).armed)
-  const active = useCanvasViews(views => activeSliceOf(views, path, state))
+  const active = useCanvasViews(views => activeOf(views, path, 'slices', state))
   const refusal = useSyncExternalStore(onPictureChange, () => refusalAt(path, 'removeSlice'))
   if (state.slices.length === 0 && armed !== 'slice') return null
   const chosen = state.slices.find(one => one.id === active)

@@ -632,7 +632,11 @@
     },
     "canvasCropCancel": {
       "title": "Hủy bỏ crop",
-      "help": "Lấy khung crop đi mà không cắt bất cứ gì."
+      "help": "Lấy khung crop đi mà không cắt bất cứ gì. Esc làm điều tương tự khi không có gì đứng trước nó."
+    },
+    "canvasEndSubpath": {
+      "title": "Kết thúc đường con",
+      "help": "Kết thúc đường con mà bút đang vẽ: lần nhấp kế tiếp sẽ bắt đầu một đường con khác trong cùng đường dẫn, đường dẫn đó giữ nguyên như hiện tại. Esc làm điều tương tự khi không có bộ lọc nào đang được chỉnh."
     },
     "canvasRulers": {
       "title": "Thước",

@@ -1,7 +1,7 @@
 import type { Point } from '../core/geometry'
 import { HALF } from './canvasSelection'
 import { FULL } from './selectionOps'
-import type { WandPicture } from './wand'
+import { meanOfNine, type WandPicture } from './wand'
 
 /**
  * The quick selection brush: each dab takes the cells under it and grows from each of them into
@@ -38,38 +38,10 @@ const STEP_SHARE = 0.5
  * stroke, or once for several while unchanged.
  */
 export function quickPicture(picture: WandPicture): QuickPicture {
-  const { width, height } = picture
-  const colours = Uint8Array.from(picture.pixels)
-  return { width, height, raw: colours, soft: softened(colours, width, height) }
-}
-
-/** Each channel the mean of the nine cells about it, edge cells repeated past the picture. */
-function softened(colours: Uint8Array, width: number, height: number): Uint8Array {
-  const across = new Uint16Array(colours.length)
-  for (let row = 0; row < height; row += 1) {
-    for (let column = 0; column < width; column += 1) {
-      const at = (row * width + column) * 4
-      const left = column > 0 ? at - 4 : at
-      const right = column < width - 1 ? at + 4 : at
-      for (let channel = 0; channel < 4; channel += 1)
-        across[at + channel] =
-          colours[left + channel] + colours[at + channel] + colours[right + channel]
-    }
-  }
-  const soft = new Uint8Array(colours.length)
-  const line = width * 4
-  for (let row = 0; row < height; row += 1) {
-    for (let column = 0; column < width; column += 1) {
-      const at = (row * width + column) * 4
-      const above = row > 0 ? at - line : at
-      const below = row < height - 1 ? at + line : at
-      for (let channel = 0; channel < 4; channel += 1)
-        soft[at + channel] = Math.round(
-          (across[above + channel] + across[at + channel] + across[below + channel]) / 9,
-        )
-    }
-  }
-  return soft
+  const { width, height, pixels } = picture
+  // Its own already — the read-back is fresh, and kept by nobody else: wrapped, never copied.
+  const raw = new Uint8Array(pixels.buffer, pixels.byteOffset, pixels.byteLength)
+  return { width, height, raw, soft: meanOfNine(raw, width, 4) }
 }
 
 /**

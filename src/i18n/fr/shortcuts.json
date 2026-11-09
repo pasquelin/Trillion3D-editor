@@ -632,7 +632,11 @@
     },
     "canvasCropCancel": {
       "title": "Abandonner le recadrage",
-      "help": "Retire le cadre de recadrage sans rien rogner du tout."
+      "help": "Retire le cadre de recadrage sans rien rogner du tout. Échap fait de même quand rien ne passe avant lui."
+    },
+    "canvasEndSubpath": {
+      "title": "Terminer le sous-tracé",
+      "help": "Termine le sous-tracé que la plume trace : son prochain clic en commence un autre dans le même tracé, qui reste tel quel. Échap fait de même quand aucun filtre n’est en réglage."
     },
     "canvasRulers": {
       "title": "Règles",

@@ -4,10 +4,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { isRecord } from '@shared/guards'
 import { groupLayer, IDENTITY, pixelLayer, type LayerStyles, type PixelLayer } from './canvasState'
 import { defaultStyle } from './layerStyles'
-import { STYLE_FRAGMENTS } from './styleShaders'
 import { canvasGpu, drawsTexture, mounted, stacked, type Placed } from './canvasEngineTest-fixtures'
 
+// After the double: the passes are built with its `Shader` and `Mesh`.
 const { LayerStyler } = await import('./layerStyler')
+const { STYLE_PASSES } = await import('./stylePasses')
 
 /**
  * Layer styles against the Pixi double: which passes a styled layer's look is drawn through, in
@@ -16,12 +17,12 @@ const { LayerStyler } = await import('./layerStyler')
  */
 
 const NAMES = new Map<string, string>(
-  Object.entries(STYLE_FRAGMENTS).map(([name, glsl]) => [glsl, name]),
+  Object.entries(STYLE_PASSES).map(([name, pass]) => [pass.fragment, name]),
 )
 
 /** A pass's uniforms as it ran. */
 function uniformsOf(resources: Record<string, unknown>): Record<string, unknown> {
-  const group = resources.styleUniforms
+  const group = resources.passUniforms
   return isRecord(group) && isRecord(group.uniforms) ? group.uniforms : {}
 }
 
@@ -79,8 +80,8 @@ describe('a styled layer', () => {
       'jump',
       'jump',
       'matte',
-      'blur',
-      'blur',
+      'gauss',
+      'gauss',
       'composite',
     ])
     expect(
@@ -113,7 +114,7 @@ describe('a styled layer', () => {
 
     engine.dispose()
     // All seven, built at once to be probed before the first was drawn.
-    expect(canvasGpu().shadersDestroyed).toBe(Object.keys(STYLE_FRAGMENTS).length)
+    expect(canvasGpu().shadersDestroyed).toBe(Object.keys(STYLE_PASSES).length)
   })
 
   it('shows its look in its place, at its opacity and in its blend, its fill in the look', async () => {
@@ -161,7 +162,7 @@ describe('a styled layer', () => {
     from = at()
     const wider = { ...recoloured, dropShadow: { ...defaultStyle('dropShadow'), size: 6 } }
     engine.apply(stacked([styled(wider)]))
-    expect(names(from)).toEqual(['matte', 'blur', 'blur', 'composite'])
+    expect(names(from)).toEqual(['matte', 'gauss', 'gauss', 'composite'])
 
     // Drawn again with nothing changed: nothing.
     from = at()
@@ -179,8 +180,8 @@ describe('a styled layer', () => {
       'jump',
       'jump',
       'matte',
-      'blur',
-      'blur',
+      'gauss',
+      'gauss',
       'composite',
     ])
   })

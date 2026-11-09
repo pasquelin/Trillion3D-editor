@@ -522,6 +522,7 @@
       "room": "İkiye katlanırsa görüntü, bir görüntünün sahip olabileceği en büyük boyut olan 8192 pikselin bir kenarını aşardı.",
       "sameSize": "Yarıya indirilirse 1 × 1 piksellik bir görüntü aynı kalır: yeniden örneklenecek bir şey yok.",
       "path": "Önce kalemle bir yol çizin ya da bir yol seçin.",
+      "subpath": "Kalem şu anda hiçbir alt yol çizmiyor.",
       "pathInside": "Yol hiçbir şeyi çevrelemiyor: en az üç noktalı bir alt yol gerekir.",
       "pathSegment": "Yolun bir kenarı yok: en az iki noktası olmalı.",
       "slice": "Önce Dilim aracıyla bir dilim çizin ya da birini seçin.",

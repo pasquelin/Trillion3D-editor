@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { groupLayer, pixelLayer, type LayerStyle, type LayerStyles } from './canvasState'
 import {
   blurPlan,
-  blurRadius,
   defaultStyle,
   distanceReach,
   drawOrder,
@@ -48,18 +47,20 @@ describe('a matte', () => {
   })
 
   it('blurs small at full size, wide on a halved picture', () => {
-    expect(blurPlan(0)).toEqual({ level: 0, sigma: 0 })
-    expect(blurPlan(2.5)).toEqual({ level: 0, sigma: 2.5 })
-    expect(blurPlan(4).level).toBe(1)
+    expect(blurPlan(0)).toEqual({ level: 0, sigma: 0, reach: 0 })
+    expect(blurPlan(2.5)).toEqual({ level: 0, sigma: 2.5, reach: 8 })
+    expect(blurPlan(4).level).toBe(0)
+    expect(blurPlan(4.5).level).toBe(1)
     expect(blurPlan(125).level).toBe(5)
   })
 
   // What halving and growing back blur already is taken off: the whole spreads as asked.
   it('keeps the whole blur at the deviation asked, whatever the level', () => {
-    for (const sigma of [4, 9, 30, 125]) {
+    for (const sigma of [4.5, 9, 30, 125]) {
       const { level, sigma: left } = blurPlan(sigma)
       const scale = 2 ** level
       const already = (4 ** level - 1) / 12 + (scale * scale) / 6
+      expect(level).toBeGreaterThan(0)
       expect(Math.sqrt((left * scale) ** 2 + already)).toBeCloseTo(sigma, 6)
     }
   })
@@ -67,8 +68,7 @@ describe('a matte', () => {
   // A blur whose taps are spread wider than a pixel combs: none is, at any size a style takes.
   it('never takes more than a dozen taps a side, a pixel apart', () => {
     for (let size = 0; size <= STYLE_RANGE.size.max; size += 1) {
-      const { sigma } = blurPlan(matteOf({ size, spread: 0 }).sigma)
-      expect(blurRadius(sigma)).toBeLessThanOrEqual(12)
+      expect(blurPlan(matteOf({ size, spread: 0 }).sigma).reach).toBeLessThanOrEqual(12)
     }
   })
 })

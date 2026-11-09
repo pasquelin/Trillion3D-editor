@@ -515,6 +515,7 @@
       "removePath": "Einen Pfad des Bilds löschen",
       "selectPath": "Den aktiven Pfad des Bilds wählen",
       "pathToSelection": "Das Innere eines Pfads auswählen",
+      "endSubpath": "Unterpfad des Zeichenstifts beenden",
       "fillPath": "Einen Pfad füllen",
       "strokePath": "Den Pinsel entlang eines Pfads führen",
       "pathToShape": "Aus einem Pfad eine Formebene machen",

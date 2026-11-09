@@ -522,6 +522,7 @@
       "room": "Raddoppiata, l’immagine supererebbe gli 8192 pixel per lato, la dimensione massima di un’immagine.",
       "sameSize": "Dimezzata, un’immagine di 1 × 1 pixel resta uguale: non c’è nulla da ricampionare.",
       "path": "Disegna prima un percorso con la penna, o scegline uno.",
+      "subpath": "La penna non sta tracciando alcun sottopercorso in questo momento.",
       "pathInside": "Il percorso non racchiude nulla: gli serve un sottopercorso di almeno tre punti.",
       "pathSegment": "Il percorso non ha segmenti: gli servono almeno due punti.",
       "slice": "Disegna prima una fetta con lo strumento Suddivisione, o scegline una.",

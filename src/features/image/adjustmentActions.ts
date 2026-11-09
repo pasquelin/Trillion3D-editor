@@ -24,6 +24,7 @@ import {
   removeLayerAdjustment,
 } from '@/engines/canvas/commandsAdjustments'
 import { newId } from '@/helpers/ids'
+import { strayFields } from '@/helpers/objects'
 import { pickedAdjustmentOf, useCanvasViews } from '@/stores/canvasViews'
 import { noProject } from '@/stores/project'
 import {
@@ -125,9 +126,7 @@ const KINDS_READ = ADJUSTMENT_KINDS.map(
 /** Refuses a field `kind` does not read, saying what it reads: a setting set on nothing. */
 function readsOnly(kind: AdjustmentKind, given: Given, who: string): void {
   const reads = KIND_SETTINGS[kind].flatMap(inputsOf)
-  const stray = Object.entries(given)
-    .filter(([key, value]) => value !== undefined && !reads.includes(key))
-    .map(([key]) => key)
+  const stray = strayFields(given, reads)
   if (stray.length > 0)
     throw new Error(
       `${who}, an adjustment of kind ${kind}, reads ${reads.join(', ') || 'no setting'}, not ${stray.join(', ')}`,

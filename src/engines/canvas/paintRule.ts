@@ -9,17 +9,9 @@ import {
   type CanvasState,
   type Layer,
 } from './canvasState'
-import { invert, NO_MAP, placementOf, type Affine } from './layerSpace'
+import { sameValues } from '@/helpers/objects'
+import { invert, NO_MAP, placementOf } from './layerSpace'
 import { hasStyles } from './layerStyles'
-
-/** Whether two maps are the same, to the last digit: a styled layer's look goes in only exactly. */
-const sameMap = (one: Affine, other: Affine): boolean =>
-  one.a === other.a &&
-  one.b === other.b &&
-  one.c === other.c &&
-  one.d === other.d &&
-  one.tx === other.tx &&
-  one.ty === other.ty
 
 /**
  * Why a stroke or a fill cannot land — the engine's own answer (`paintRefused`), which the actions
@@ -143,7 +135,8 @@ export function mergeRule(
   if (!invert(placementOf(state, below))) return 'paintCrushed'
   if (below.locked.pixels) return 'paintLocked'
   if (below.blend !== 'normal') return 'mergeBlend'
-  if (hasStyles(below) && !sameMap(placementOf(state, below), NO_MAP)) return 'mergeStyled'
+  // To the last digit: a styled layer's look goes into its pixels only exactly.
+  if (hasStyles(below) && !sameValues(placementOf(state, below), NO_MAP)) return 'mergeStyled'
   return gradeRefusal([below, ...aboveIds.flatMap(id => layerById(state, id) ?? [])], gradesPixels)
 }
 
@@ -155,3 +148,19 @@ export const composedRule = (
   state: Pick<CanvasState, 'layers'>,
   gradesPixels: boolean,
 ): PaintRefusal | null => gradeRefusal(shownLayers(state.layers), gradesPixels)
+
+/**
+ * Why the colours a selection grows from cannot be read — the magic wand, the quick selection,
+ * Image › Grow and Similar: with `sampleAll`, the picture as it is seen (`composedRule`); else
+ * `layer` as it shows, a layer with pixels of its own that a map can undo (`readRefusal`), its
+ * gradings compiled on WebGL 2 alone. A padlock does not stop a read.
+ */
+export function colourReadRule(
+  state: Pick<CanvasState, 'layers' | 'width' | 'height'>,
+  layer: Layer | null,
+  sampleAll: boolean,
+  gradesPixels: boolean,
+): PaintRefusal | null {
+  if (sampleAll) return composedRule(state, gradesPixels)
+  return readRefusal(state, layer) ?? gradeRefusal(layer ? [layer] : [], gradesPixels)
+}

@@ -1,7 +1,7 @@
-import { ColorMatrixFilter, Container, Graphics, Sprite } from 'pixi.js'
+import { ColorMatrixFilter, Container, Graphics, Sprite, type Texture } from 'pixi.js'
 import { layerById } from './canvasState'
-import { maskKey } from './compositor'
-import type { MaskFill } from './canvasEngineSupport1'
+import { isMaskKey, maskKey, maskWearer } from './compositor'
+import type { LayerSurface, MaskFill } from './canvasEngineSupport1'
 import type { CanvasView } from './viewport'
 import { matrixOf } from './CanvasDocument'
 import { CanvasStructure } from './CanvasStructure'
@@ -117,6 +117,18 @@ export abstract class CanvasMasks extends CanvasStructure {
    * the mask's texture: the one the layer wears is a stencil, which Pixi never draws. Built once
    * and moved along: a drag reconciles every frame.
    */
+  /**
+   * What `surface` — `key`'s, a layer's or its mask's — shows: `texture` in place of its own pixels,
+   * a filter's preview, or its own again (null). What draws from what a sprite shows follows it:
+   * the clipped layers' stencils, the mask shown alone, a styled layer's look (`refreshLook`).
+   */
+  protected showOnSurface(surface: LayerSurface, key: string, texture: Texture | null): void {
+    if (!surface.sprite.destroyed) surface.sprite.texture = texture ?? surface.texture
+    this.refreshClips()
+    this.showMaskAlone()
+    this.styler?.stale(isMaskKey(key) ? maskWearer(key) : key)
+  }
+
   protected showMaskAlone(): void {
     const state = this.state
     const layer = state && state.activeLayerId ? layerById(state, state.activeLayerId) : null

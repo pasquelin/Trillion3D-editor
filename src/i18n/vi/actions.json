@@ -515,6 +515,7 @@
       "removePath": "Xóa một đường dẫn của hình ảnh",
       "selectPath": "Chọn đường dẫn đang hoạt động của hình ảnh",
       "pathToSelection": "Chọn phần bên trong của một đường dẫn",
+      "endSubpath": "Kết thúc đường con của bút",
       "fillPath": "Điền một đường dẫn",
       "strokePath": "Chạy cọ dọc theo một đường dẫn",
       "pathToShape": "Biến một đường dẫn thành layer hình dạng",

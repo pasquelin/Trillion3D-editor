@@ -108,14 +108,36 @@ export function bindingOf(id: CommandId, overrides: BindingOverrides): Signature
 const KEY_ALIASES: Partial<Record<Signature, Signature>> = { Backspace: 'Delete' }
 
 /**
- * Commands of one surface that share a chord because they never answer at once: a crop frame and
- * a filter being set are never both pending, so ⏎ applies whichever is.
+ * Commands that share a chord and take turns on it, in this order, the first that answers taking
+ * it: a crop frame and a filter being set are never both pending, so ⏎ applies whichever is; Esc
+ * lets go of the filter being set, else ends the pen's subpath, else takes the crop frame off,
+ * else deselects — a turn passing from the picture's scope to the level's Deselect.
  */
-const IN_TURN: readonly (readonly CommandId[])[] = [['canvas.cropApply', 'canvas.filterApply']]
+const IN_TURN: readonly (readonly CommandId[])[] = [
+  ['canvas.cropApply', 'canvas.filterApply'],
+  ['canvas.filterCancel', 'canvas.endSubpath', 'canvas.cropCancel', 'scene.deselect'],
+]
 
-/** Whether two commands of one surface may share a chord, never answering at once. */
+/** Whether two commands may share a chord, never answering at once. */
 export const inTurn = (one: CommandId, other: CommandId): boolean =>
   IN_TURN.some(group => group.includes(one) && group.includes(other))
+
+/** A command's place among those it takes turns with; -1 for one that takes no turn. */
+const turnOf = (id: CommandId): number => {
+  for (const group of IN_TURN) if (group.includes(id)) return group.indexOf(id)
+  return -1
+}
+
+/**
+ * Whether a refused `id` leaves its chord to a command of another scope it takes turns with — Esc
+ * with nothing pending on the picture deselects — rather than to the page.
+ */
+export const passesTurn = (id: CommandId): boolean => {
+  const scope = commandDescriptor(id)?.scope
+  return IN_TURN.some(
+    group => group.includes(id) && group.some(other => commandDescriptor(other)?.scope !== scope),
+  )
+}
 
 /**
  * The commands a signature fires on one surface, scoped because only one surface listens: one, or
@@ -131,10 +153,12 @@ export function commandsFor(
       descriptor => descriptor.scope === scope && bindingOf(descriptor.id, overrides) === wanted,
     ).map(descriptor => descriptor.id)
 
-  // The alias is tried second, so a scope that binds the pressed key outright still wins.
+  // The alias is tried second, so a scope that binds the pressed key outright still wins. Those
+  // taking turns are asked in their turn's order (`IN_TURN`).
   const own = bound(signature)
   const alias = KEY_ALIASES[signature]
-  return own.length > 0 || !alias ? own : bound(alias)
+  const heard = own.length > 0 || !alias ? own : bound(alias)
+  return heard.toSorted((one, other) => turnOf(one) - turnOf(other))
 }
 
 /** The first command a signature fires on one surface. */

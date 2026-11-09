@@ -60,7 +60,7 @@ describe('the Paths section', () => {
     fireEvent.change(control('image.activePath'), { target: { value: 'p' } })
     expect(lastInput('image.selectPath')).toEqual({ path: PICTURE, pathId: 'p' })
 
-    act(() => useCanvasViews.getState().setActivePath(PICTURE, 'p'))
+    act(() => useCanvasViews.getState().setActive(PICTURE, 'paths', 'p'))
     fireEvent.click(control('image.path.stroke'))
     expect(lastInput('image.strokePath')).toEqual({ path: PICTURE })
     fireEvent.click(control('image.path.shape'))
@@ -70,7 +70,7 @@ describe('the Paths section', () => {
 
   it('greys a fill and a selection of a path that encloses nothing, not its stroke', () => {
     showPicture([wall], 'wall', { paths: [{ id: 'p', name: 'Trait', subpaths: [line] }] })
-    useCanvasViews.getState().setActivePath(PICTURE, 'p')
+    useCanvasViews.getState().setActive(PICTURE, 'paths', 'p')
     render(<ImageDetails path={PICTURE} />)
 
     expect(greyed('image.path.selection')).toBe(true)
@@ -83,7 +83,7 @@ describe('the Slices section', () => {
   it('sets the active slice’s name and box through the action an agent calls', () => {
     const slices = [{ id: 's', name: 'coin', x: 1, y: 2, width: 3, height: 4 }]
     showPicture([wall], 'wall', { slices })
-    useCanvasViews.getState().setActiveSlice(PICTURE, 's')
+    useCanvasViews.getState().setActive(PICTURE, 'slices', 's')
     render(<ImageDetails path={PICTURE} />)
 
     fireEvent.change(control('image.slice.width'), { target: { value: '16' } })

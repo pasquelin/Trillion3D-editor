@@ -632,7 +632,11 @@
     },
     "canvasCropCancel": {
       "title": "Abandonar el recorte",
-      "help": "Retira el marco de recorte sin recortar absolutamente nada."
+      "help": "Retira el marco de recorte sin recortar absolutamente nada. Esc hace lo mismo cuando no hay nada antes que él."
+    },
+    "canvasEndSubpath": {
+      "title": "Terminar el subtrazado",
+      "help": "Termina el subtrazado que traza la pluma: su siguiente clic empieza otro en el mismo trazado, que se queda como está. Esc hace lo mismo cuando no se está ajustando ningún filtro."
     },
     "canvasRulers": {
       "title": "Reglas",

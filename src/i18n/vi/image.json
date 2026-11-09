@@ -522,6 +522,7 @@
       "room": "Nếu nhân đôi, hình ảnh sẽ vượt quá 8192 pixel mỗi cạnh, kích thước lớn nhất mà một hình ảnh có thể có.",
       "sameSize": "Khi giảm một nửa, hình ảnh 1 × 1 pixel vẫn giữ nguyên: không có gì để lấy mẫu lại.",
       "path": "Trước hết hãy vẽ một đường dẫn bằng bút, hoặc chọn một đường dẫn.",
+      "subpath": "Lúc này bút không vẽ đường con nào.",
       "pathInside": "Đường dẫn không bao quanh gì cả: nó cần một đường con có ít nhất ba điểm.",
       "pathSegment": "Đường dẫn không có đoạn nào: nó cần ít nhất hai điểm.",
       "slice": "Trước hết hãy vẽ một lát cắt bằng công cụ Cắt lát, hoặc chọn một lát cắt.",

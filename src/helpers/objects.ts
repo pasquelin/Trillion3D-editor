@@ -19,3 +19,9 @@ export function sameValues(left: unknown, right: unknown): boolean {
 
   return ours.every(([name, value]) => theirs.has(name) && sameValues(value, theirs.get(name)))
 }
+
+/** The fields of `given` set to something that `reads` does not name: a call's stray settings. */
+export const strayFields = (given: object, reads: readonly string[]): string[] =>
+  Object.entries(given)
+    .filter(([key, value]) => value !== undefined && !reads.includes(key))
+    .map(([key]) => key)

@@ -522,6 +522,7 @@
       "room": "Doubled, the picture would pass 8192 pixels a side, the largest a picture can be.",
       "sameSize": "Halved, a picture of 1 × 1 pixel stays the same: there is nothing to resample.",
       "path": "Draw a path with the pen first, or choose one.",
+      "subpath": "The pen is drawing no subpath right now.",
       "pathInside": "The path encloses nothing: it needs a subpath of three points at least.",
       "pathSegment": "The path has no segment: it needs two points at least.",
       "slice": "Draw a slice with the Slice tool first, or choose one.",

@@ -14,6 +14,7 @@ import {
   texturesFromHere,
   type Placed,
 } from './canvasEngineTest-fixtures'
+import { FILTER_PASSES } from './filterPasses'
 import type { PictureFilter } from './pictureFilter'
 import { FRAGMENT_PRELUDE } from './shaderPrelude'
 import { KEEPING_ALPHA, REPLACING } from './strokeBlends'
@@ -54,9 +55,12 @@ const laidLast = (id: number): Placed[] =>
     .passes.filter(pass => pass.target === id)
     .at(-1)?.children[0]?.children ?? []
 
-/** The renders of a filter's own passes: a quad drawn through one, into a texture of its own. */
+/** The fragments of the Filter menu's passes, as `filterPasses.ts` writes them. */
+const FILTER_FRAGMENTS = new Set(Object.values(FILTER_PASSES).map(pass => pass.fragment))
+
+/** The renders of a filter's own passes: a mesh drawn through one, into a texture of its own. */
 const filterPasses = () =>
-  canvasGpu().passes.filter(pass => pass.container.filters.length > 0 && pass.target !== 0)
+  canvasGpu().passes.filter(pass => FILTER_FRAGMENTS.has(pass.shader?.fragment ?? ''))
 
 /** The undo tiles the last write kept, by their frame on the surface: each one copied before. */
 const tilesKept = () =>
@@ -77,13 +81,13 @@ describe('a filter applied', () => {
   it('runs on the GPU, then lays its result in place of the layer’s pixels, as one entry', async () => {
     const { engine, patches } = await mounted(DEFAULT_CANVAS, 'move')
     texturesFromHere()
-    // What the sheet lays at each render, read then: it lets go of it once written.
-    const laying: unknown[] = []
+    // What the sheet lays at each render, as it stood then: it lets go of its texture once written.
+    const laying: Placed[] = []
     canvasGpu().drawing = () =>
       laying.push(
         ...canvasGpu()
           .sprites.filter(one => one.blendMode === REPLACING)
-          .map(one => one.texture),
+          .map(one => ({ ...one })),
       )
 
     expect(engine.filterLayer(null, BLUR)).toBeNull()
@@ -93,11 +97,8 @@ describe('a filter applied', () => {
     expect(readsAndWrites()).toEqual(['write'])
     // The filtered pixels in place of the old ones: replaced, not drawn over.
     expect(blendsWritten()).toEqual([REPLACING])
-    const result = filterPasses().at(-1)?.target
-    const [laid] = laidLast(0)
-    expect(
-      laying.some(texture => drawsTexture({ ...(laid as Placed), texture }, result ?? -1)),
-    ).toBe(true)
+    const result = filterPasses().at(-1)?.target ?? -1
+    expect(laying.some(sheet => drawsTexture(sheet, result))).toBe(true)
     expect(patches).toHaveLength(1)
   })
 
@@ -137,16 +138,8 @@ describe('a filter applied', () => {
       { filter: 'clouds', seed: 1, foreground: 0, background: 0xffffff },
       { ...NORMALS, blur: 2 },
     ]
-    // Read as each pass is drawn: the quad they are drawn over carries one pass at a time. The
-    // filters' own, each reading its source by its pixels — never the canvas's other passes.
-    canvasGpu().drawing = () => {
-      for (const container of canvasGpu().containers)
-        for (const pass of container.filters as { options?: { gl?: { fragment: string } } }[]) {
-          const fragment = pass.options?.gl?.fragment
-          if (fragment?.includes('uniform vec2 uSourceSize;')) sources.add(fragment)
-        }
-    }
     for (const filter of filters) engine.filterLayer(null, filter)
+    for (const pass of filterPasses()) sources.add(pass.shader?.fragment ?? '')
 
     // One source per pass of `filterPasses.ts`.
     expect(sources.size).toBe(14)
@@ -203,17 +196,11 @@ describe('a filter applied', () => {
     const locked: CanvasState = stacked([layerFixture({ locked: { ...UNLOCKED, alpha: true } })])
     const { engine } = await mounted(locked, 'move')
     texturesFromHere()
-    const sources: string[] = []
-    canvasGpu().drawing = () => {
-      for (const container of canvasGpu().containers)
-        for (const pass of container.filters as { options?: { gl?: { fragment: string } } }[])
-          sources.push(pass.options?.gl?.fragment ?? '')
-    }
 
     expect(engine.filterLayer(null, BLUR)).toBeNull()
 
     expect(filterPasses()).toHaveLength(3)
-    expect(sources.at(-1)).toContain('vec4(pixel.rgb / pixel.a, 1.0)')
+    expect(filterPasses().at(-1)?.shader?.fragment).toContain('vec4(pixel.rgb / pixel.a, 1.0)')
     expect(readsAndWrites()).toEqual(['write'])
     expect(blendsWritten()).toEqual([KEEPING_ALPHA])
   })

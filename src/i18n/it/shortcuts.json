@@ -632,7 +632,11 @@
     },
     "canvasCropCancel": {
       "title": "Abbandona il ritaglio",
-      "help": "Toglie il riquadro di ritaglio senza ritagliare proprio niente."
+      "help": "Toglie il riquadro di ritaglio senza ritagliare proprio niente. Esc fa lo stesso se non c’è nulla prima di lui."
+    },
+    "canvasEndSubpath": {
+      "title": "Termina il sottopercorso",
+      "help": "Termina il sottopercorso che la penna sta tracciando: il suo prossimo clic ne inizia un altro nello stesso percorso, che resta com’è. Esc fa lo stesso quando nessun filtro è in regolazione."
     },
     "canvasRulers": {
       "title": "Righelli",

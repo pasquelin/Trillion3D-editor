@@ -24,7 +24,7 @@ import {
   mergeRelooks,
   ungroupRelooks,
 } from '@/engines/canvas/commandsStructure'
-import { contoursOf, regionsOf } from '@/engines/canvas/vectorPath'
+import { enclosesSomething } from '@/engines/canvas/vectorPath'
 import type { PaintSurface } from '@/engines/canvas/canvasEngineSupport1'
 import {
   composedRule,
@@ -32,7 +32,7 @@ import {
   mergeRule,
   paintRefusal,
   psdReads,
-  readRefusal,
+  colourReadRule,
   runsGrading,
   type PaintRefusal,
 } from '@/engines/canvas/paintRule'
@@ -42,8 +42,7 @@ import { sameSize, type Size } from '@/engines/core/geometry'
 import { sameValues } from '@/helpers/objects'
 import { i18n } from '@/i18n/i18n'
 import {
-  activePathOf,
-  activeSliceOf,
+  activeOf,
   cropFrameOf,
   filteringOf,
   pickedAdjustmentOf,
@@ -52,7 +51,7 @@ import {
   toolOf,
   useCanvasViews,
 } from '@/stores/canvasViews'
-import { gradesPixelsAt } from './canvasHosts'
+import { canvasHost, gradesPixelsAt } from './canvasHosts'
 import { useFilterMemory } from './filterMemory'
 import { MAX_PICTURE_SIDE } from './imageFiles'
 import { engineToolOf } from './imageTools'
@@ -94,6 +93,7 @@ type LayerRefusal =
   | 'unstyled'
   | 'styleMissing'
   | 'noPath'
+  | 'noSubpath'
   | 'pathOpen'
   | 'pathPoint'
   | 'noSlice'
@@ -146,6 +146,7 @@ export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
   unstyled: 'layers.unstyled',
   styleMissing: 'layers.styleMissing',
   noPath: 'imageMenu.needs.path',
+  noSubpath: 'imageMenu.needs.subpath',
   pathOpen: 'imageMenu.needs.pathInside',
   pathPoint: 'imageMenu.needs.pathSegment',
   noSlice: 'imageMenu.needs.slice',
@@ -226,6 +227,8 @@ function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer[] | nu
     styleMissing: `${name} has no such style: image.get lists each layer’s styles`,
     noPath:
       'No vector path is active: draw one with the pen (image.setTool pen), make one (image.addPath), or choose one (image.selectPath; image.get lists paths)',
+    noSubpath:
+      'The pen draws no subpath in this picture’s tab: there is none to end — a path is made whole by call (image.addPath, image.setPath)',
     pathOpen:
       'The path encloses nothing: it needs a subpath of three anchors at least — a closed one, or an open one its fill closes',
     pathPoint: 'The path has no segment: it needs a subpath of two anchors at least',
@@ -426,7 +429,7 @@ export function pathRefusal(
   needs: 'any' | 'inside' | 'segment',
 ): LayerRefusal | null {
   if (!path) return 'noPath'
-  if (needs === 'inside') return regionsOf(contoursOf(path.subpaths)).length > 0 ? null : 'pathOpen'
+  if (needs === 'inside') return enclosesSomething(path.subpaths) ? null : 'pathOpen'
   if (needs === 'segment')
     return path.subpaths.some(subpath => subpath.anchors.length > 1) ? null : 'pathPoint'
   return null
@@ -434,7 +437,7 @@ export function pathRefusal(
 
 /** The active vector path of a held picture, which its operations act on. */
 const activePath = (path: string, state: CanvasState): VectorPath | null => {
-  const id = activePathOf(useCanvasViews.getState(), path, state)
+  const id = activeOf(useCanvasViews.getState(), path, 'paths', state)
   return state.paths.find(one => one.id === id) ?? null
 }
 
@@ -637,15 +640,14 @@ const PICTURE_OPERATIONS = {
   // its gradings either way, which compile on WebGL 2 alone.
   growSelection: {
     action: 'image.growSelection',
-    rule: held =>
-      selectionRefusal(held.path) ??
-      (toolOf(useCanvasViews.getState(), held.path).sampleAll
-        ? composedRefusal(held)
-        : naming(
-            held.layer,
-            readRefusal(held.state, held.layer) ??
-              (held.layer && gradeRefusal([held.layer], gradesPixelsAt(held.path))),
-          )),
+    rule: ({ path, state, layer }) => {
+      const { sampleAll } = toolOf(useCanvasViews.getState(), path)
+      const refused = colourReadRule(state, layer, sampleAll, gradesPixelsAt(path))
+      return (
+        selectionRefusal(path) ??
+        (sampleAll ? ruled(refused, shownLayers(state.layers)) : naming(layer, refused))
+      )
+    },
   },
   fill: { action: 'image.fill', rule: landingRule() },
   nudge: {
@@ -731,6 +733,11 @@ const PICTURE_OPERATIONS = {
     action: 'image.strokePath',
     rule: held => pathRefusal(activePath(held.path, held.state), 'segment') ?? landingRule()(held),
   },
+  // The subpath the pen draws in the tab, which only the hand holds.
+  endSubpath: {
+    action: 'image.endSubpath',
+    rule: ({ path }) => (canvasHost(path)?.penDrawing() ? null : 'noSubpath'),
+  },
   pathToShape: {
     action: 'image.pathToShape',
     rule: ({ path, state }) => pathRefusal(activePath(path, state), 'segment'),
@@ -738,11 +745,12 @@ const PICTURE_OPERATIONS = {
   removeSlice: {
     action: 'image.removeSlice',
     rule: ({ path, state }) =>
-      activeSliceOf(useCanvasViews.getState(), path, state) ? null : 'noSlice',
+      activeOf(useCanvasViews.getState(), path, 'slices', state) ? null : 'noSlice',
   },
+  // Read as the flat exports read the picture: refused where they are.
   exportSlices: {
     action: 'image.exportSlices',
-    rule: ({ state }) => (state.slices.length > 0 ? null : 'noSlices'),
+    rule: held => (held.state.slices.length > 0 ? composedRefusal(held) : 'noSlices'),
   },
 } satisfies Record<string, PictureOperation>
 

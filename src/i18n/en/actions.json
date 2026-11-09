@@ -515,6 +515,7 @@
       "removePath": "Delete a path of the picture",
       "selectPath": "Choose the picture’s active path",
       "pathToSelection": "Select the inside of a path",
+      "endSubpath": "End the pen’s subpath",
       "fillPath": "Fill a path",
       "strokePath": "Run the brush along a path",
       "pathToShape": "Make a path a shape layer",

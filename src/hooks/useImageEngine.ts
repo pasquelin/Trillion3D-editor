@@ -5,8 +5,7 @@ import { layerById } from '@/engines/canvas/canvasState'
 import { canvasEntryOf, useCanvases } from '@/stores/canvases'
 import {
   canvasViewOf,
-  chosenPathOf,
-  chosenSliceOf,
+  chosenOf,
   cropFrameOf,
   filteringOf,
   selectionOf,
@@ -65,9 +64,9 @@ function pushSession(path: string, now: Views, before: Views | null): void {
   // After the tool: a frame is held under the crop tool only.
   const frame = changed(cropFrameOf)
   if (frame !== undefined) engine.setCropFrame(frame)
-  const chosenPath = changed(chosenPathOf)
+  const chosenPath = changed((views, at) => chosenOf(views, at, 'paths'))
   if (chosenPath !== undefined) engine.setActivePath(chosenPath)
-  const chosenSlice = changed(chosenSliceOf)
+  const chosenSlice = changed((views, at) => chosenOf(views, at, 'slices'))
   if (chosenSlice !== undefined) engine.setActiveSlice(chosenSlice)
   // The caption being typed steps aside on the canvas: its field draws the words meanwhile. Told
   // every time, the engine keeping the same one: read against the stack, the caption typed changes

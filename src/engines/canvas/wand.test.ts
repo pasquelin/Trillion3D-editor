@@ -132,7 +132,7 @@ describe('the wand’s anti-aliasing', () => {
   })
 
   it('softens the edge a pixel either side, every cell kept on its side of half', () => {
-    const soft = antiAliased(BLOCK, 6, 6)
+    const soft = antiAliased(BLOCK, 6)
 
     // Taken: still more than half, though no longer whole; beside it: less than half, not nothing.
     expect(soft[2 * 6 + 2]).toBeGreaterThanOrEqual(128)
@@ -146,7 +146,7 @@ describe('the wand’s anti-aliasing', () => {
   it('leaves the ants where the hard mask had them', () => {
     const size = { width: 6, height: 6 }
     const hard = selectionOfCells(BLOCK, size)
-    const soft = selectionOfCells(antiAliased(BLOCK, 6, 6), size)
+    const soft = selectionOfCells(antiAliased(BLOCK, 6), size)
 
     expect(soft?.bounds).toEqual({ x: 1, y: 1, width: 4, height: 4 })
     expect(selectionOutlines(soft)).toEqual(selectionOutlines(hard))
@@ -156,7 +156,7 @@ describe('the wand’s anti-aliasing', () => {
     const lone = new Uint8Array(9)
     lone[4] = 255
 
-    expect(antiAliased(lone, 3, 3)[4]).toBe(128)
+    expect(antiAliased(lone, 3)[4]).toBe(128)
   })
 })
 

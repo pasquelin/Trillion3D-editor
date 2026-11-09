@@ -522,6 +522,7 @@
       "room": "Doublée, l’image dépasserait 8192 pixels de côté, la plus grande qu’une image peut avoir.",
       "sameSize": "Réduite de moitié, une image de 1 × 1 pixel reste la même : il n’y a rien à rééchantillonner.",
       "path": "Tracez d’abord un chemin avec la plume, ou choisissez un tracé.",
+      "subpath": "La plume ne trace aucun sous-tracé en ce moment.",
       "pathInside": "Le tracé n’entoure rien : il lui faut un sous-tracé d’au moins trois points.",
       "pathSegment": "Le tracé n’a pas de segment : il lui faut au moins deux points.",
       "slice": "Tracez d’abord une tranche avec l’outil Découpe, ou choisissez-en une.",

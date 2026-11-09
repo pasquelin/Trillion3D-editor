@@ -376,8 +376,8 @@ const pixiDouble = {
       },
       view: { renderTarget: { id: -1 } },
       /**
-       * The WebGL calls a filter probes its program with, which compile whatever they are given —
-       * or nothing, where a case refuses it (`refuseCompile`).
+       * The WebGL calls a pass probes its program with, which compile whatever they are given —
+       * or nothing, where a case refuses it (`refuseCompile`), saying no more.
        */
       gl: {
         VERTEX_SHADER: 0x8b31,
@@ -390,6 +390,8 @@ const pixiDouble = {
         attachShader: () => undefined,
         linkProgram: () => undefined,
         getProgramParameter: () => !gpu.refuseCompile,
+        getShaderInfoLog: () => '',
+        getProgramInfoLog: () => '',
         deleteProgram: () => undefined,
         deleteShader: () => undefined,
       },

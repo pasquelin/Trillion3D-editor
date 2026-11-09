@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BLEND_MODES } from '@shared/domain/canvasBlend'
-import { blendIndex, STYLE_FRAGMENTS, STYLE_PASSES } from './styleShaders'
+import { STYLE_PASSES } from './stylePasses'
+import { blendIndex, STYLE_FRAGMENTS } from './styleShaders'
 
 describe('the fragments of the layer styles', () => {
   // Without it Pixi compiles a filter as GLSL ES 1.00, where `texelFetch` and a loop bounded by a
@@ -12,8 +13,9 @@ describe('the fragments of the layer styles', () => {
     expect(glsl).not.toMatch(/gl_FragColor|texture2D|varying/)
   })
 
-  it('are every pass the styles draw through, and no other', () => {
-    expect([...STYLE_PASSES].sort()).toEqual(Object.keys(STYLE_FRAGMENTS).sort())
+  it('are each drawn through a pass of the styles', () => {
+    const drawn = Object.values(STYLE_PASSES).map(pass => pass.fragment)
+    for (const glsl of Object.values(STYLE_FRAGMENTS)) expect(drawn).toContain(glsl)
   })
 
   it('offer the colour overlay every blend mode a layer has, each its own case', () => {

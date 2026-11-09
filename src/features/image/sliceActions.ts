@@ -1,20 +1,21 @@
 import { z } from 'zod'
 import { defined } from '@shared/guards'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { removeSlice, setSlice } from '@/engines/canvas/commands'
+import { removeEntry, setEntry } from '@/engines/canvas/commands'
 import type { Rect, Slice } from '@/engines/canvas/canvasState'
 import { cropRect, keptInside } from '@/engines/canvas/crop'
 import type { Size } from '@/engines/core/geometry'
 import { newId } from '@/helpers/ids'
 import { i18n } from '@/i18n/i18n'
 import { safeFileName } from '@/model/project'
-import { activeSliceOf, useCanvasViews } from '@/stores/canvasViews'
+import { useCanvasViews } from '@/stores/canvasViews'
 import { writeLog } from '@/stores/editor'
 import { noProject, projectFs } from '@/stores/project'
 import { basename, dirname, encoder, joinPath, normalizePath } from '@/vfs/types'
 import {
   COORDINATE,
   editing,
+  entryOf,
   engineOf,
   openPathOf,
   report,
@@ -45,20 +46,6 @@ const NAME = z
   .max(120)
   .describe('Its name, which names its file on export: unique among the picture’s slices')
 
-/** The slice a call names, or the active one; said with the ids there are when missing. */
-function sliceOf(path: string, sliceId: string | undefined): Slice {
-  const state = stackOf(path)
-  const id = sliceId ?? activeSliceOf(useCanvasViews.getState(), path, state)
-  const found = state.slices.find(one => one.id === id)
-  if (found) return found
-  const ids = state.slices.map(one => `${one.id} (${one.name})`).join(', ') || 'none'
-  throw new Error(
-    id === null
-      ? `No slice is chosen in ${path}: pass sliceId (its slices: ${ids})`
-      : `No slice ${id} in ${path}: its slices are ${ids}`,
-  )
-}
-
 /** A box as a slice holds one: whole pixels, inside the picture — refused when none is left. */
 function boxIn(rect: Rect, size: Size, path: string): Rect {
   const box = cropRect(
@@ -74,10 +61,31 @@ function boxIn(rect: Rect, size: Size, path: string): Rect {
   return box
 }
 
-/** Refuses a name another slice of the picture has: two would be exported to one file. */
+/**
+ * The file a slice's name is exported to, as two names are told apart: what `safeFileName` keeps
+ * of it, in any case — « a/b » and « a:b » are one file, and so are « Coin » and « coin » on a
+ * folder that ignores case.
+ */
+const fileKey = (name: string): string => safeFileName(name).toLowerCase()
+
+/** Refuses a name that would export to the file of another slice of the picture. */
 function throwTaken(slices: readonly Slice[], name: string, self?: string): void {
-  if (slices.some(one => one.id !== self && one.name === name))
-    throw new Error(`Another slice is named ${name}: each names the file it is exported to`)
+  const taken = slices.find(one => one.id !== self && fileKey(one.name) === fileKey(name))
+  if (taken)
+    throw new Error(
+      `${taken.name === name ? 'Another slice is named' : `The slice ${taken.name} exports to the file of`} ${name}: each names the file it is exported to`,
+    )
+}
+
+/** Two slices of `slices` that export to one file — read from a file, they were never checked. */
+function sharedFile(slices: readonly Slice[]): [Slice, Slice] | null {
+  const seen = new Map<string, Slice>()
+  for (const slice of slices) {
+    const other = seen.get(fileKey(slice.name))
+    if (other) return [other, slice]
+    seen.set(fileKey(slice.name), slice)
+  }
+  return null
 }
 
 /** What a slice is written as in the atlas: where it lies in the picture, and its own file. */
@@ -92,6 +100,11 @@ async function exportSlices(path: string | undefined, folder: string | undefined
   const { host, at } = await engineOf(path)
   const source = at()
   const state = cleared('exportSlices', source, stackOf(source)).state
+  const shared = sharedFile(state.slices)
+  if (shared)
+    throw new Error(
+      `The slices ${shared[0].name} and ${shared[1].name} would be written to one file: rename one first (image.setSlice name). Nothing was exported`,
+    )
   const where = folder === undefined ? dirname(source) : normalizePath(folder)
   const stem = stemOf(source)
   const slices: Record<string, AtlasEntry> = {}
@@ -134,8 +147,11 @@ export const SLICE_ACTIONS: ActionDef[] = [
       const named = name ?? numberedName('imageTools.sliceName', state.slices)
       throwTaken(state.slices, named)
       const id = newId()
-      edit.step(() => setSlice({ id, name: named, ...box }), 'The slice could not be added')
-      useCanvasViews.getState().setActiveSlice(edit.at(), id)
+      edit.step(
+        () => setEntry('slices', { id, name: named, ...box }),
+        'The slice could not be added',
+      )
+      useCanvasViews.getState().setActive(edit.at(), 'slices', id)
       return { sliceId: id, ...(await report(edit.at())) }
     },
   }),
@@ -157,7 +173,7 @@ export const SLICE_ACTIONS: ActionDef[] = [
     run: async ({ path, sliceId, name, ...given }) => {
       const edit = await editing(path)
       const state = edit.stack()
-      const held = sliceOf(edit.at(), sliceId)
+      const held = entryOf('slices', edit.at(), sliceId)
       if (name !== undefined) throwTaken(state.slices, name, held.id)
       const asked = { ...held, ...defined(given) }
       // A slice only moved keeps its size, carried inside the picture; one resized is cut to it.
@@ -165,7 +181,7 @@ export const SLICE_ACTIONS: ActionDef[] = [
       const box = resized ? boxIn(asked, state, edit.at()) : keptInside(asked, state)
       const next = { ...held, ...box, ...defined({ name }) }
       if (JSON.stringify(next) !== JSON.stringify(held))
-        edit.step(() => setSlice(next), `${held.name} did not change`)
+        edit.step(() => setEntry('slices', next), `${held.name} did not change`)
       return report(edit.at())
     },
   }),
@@ -179,8 +195,8 @@ export const SLICE_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: async ({ path, sliceId }) => {
       const edit = await editing(path)
-      const held = sliceOf(edit.at(), sliceId)
-      edit.step(() => removeSlice(held.id), `${held.name} could not be deleted`)
+      const held = entryOf('slices', edit.at(), sliceId)
+      edit.step(() => removeEntry('slices', held.id), `${held.name} could not be deleted`)
       return report(edit.at())
     },
   }),
@@ -196,8 +212,8 @@ export const SLICE_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: ({ path, sliceId }) => {
       const chosen = openPathOf(path)
-      if (sliceId !== null) sliceOf(chosen, sliceId)
-      useCanvasViews.getState().setActiveSlice(chosen, sliceId)
+      if (sliceId !== null) entryOf('slices', chosen, sliceId)
+      useCanvasViews.getState().setActive(chosen, 'slices', sliceId)
       return report(chosen)
     },
   }),

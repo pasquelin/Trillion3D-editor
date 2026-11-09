@@ -632,7 +632,11 @@
     },
     "canvasCropCancel": {
       "title": "Abandon the crop",
-      "help": "Takes the crop frame away without trimming anything at all."
+      "help": "Takes the crop frame away without trimming anything at all. Esc does the same when nothing comes before it."
+    },
+    "canvasEndSubpath": {
+      "title": "End the subpath",
+      "help": "Ends the subpath the pen is drawing: its next click starts another in the same path, which stays as it is. Esc does the same when no filter is being set."
     },
     "canvasRulers": {
       "title": "Rulers",

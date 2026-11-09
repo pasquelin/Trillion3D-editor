@@ -32,12 +32,15 @@ import type { LayerSurface } from './canvasEngineSupport1'
 import { matrixOf } from './CanvasDocument'
 import { CanvasSurface } from './CanvasSurface'
 
-/** The looks on screen: their layer shown, and every group holding it — a hidden group hides all. */
-function shownLooks(state: CanvasState, styler: LayerStyler): string[] {
-  const shown = styler.held().filter(id => styler.shown(id)?.visible)
-  if (shown.length === 0) return shown
+/** The looks held and shown as their layer is: what may be on screen, before its groups say. */
+const lookedAt = (styler: LayerStyler): string[] =>
+  styler.held().filter(id => styler.shown(id)?.visible)
+
+/** Of `looks`, those on screen: every group holding their layer shown too — a hidden one hides all. */
+function onScreen(state: CanvasState, looks: string[]): string[] {
+  if (looks.length === 0) return looks
   const drawn = new Set(shownLayers(state.layers).map(layer => layer.id))
-  return shown.filter(id => drawn.has(id))
+  return looks.filter(id => drawn.has(id))
 }
 
 export abstract class CanvasLayerDrawing extends CanvasSurface {
@@ -150,7 +153,12 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
   }
 
   /** What the shown looks were last composed against: nothing drawn changed since, none is redone. */
-  private refreshed: { state: CanvasState; writes: number; looks: string } | null = null
+  private refreshed: {
+    state: CanvasState
+    writes: number
+    looks: string
+    ids: readonly string[]
+  } | null = null
 
   /**
    * The looks shown — or `only`'s, shown or not, for a read of it — composed again where what they
@@ -161,20 +169,21 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
   protected refreshStyles(only?: string): void {
     const { styler, state } = this
     if (!styler || !state) return
-    const ids = only === undefined ? shownLooks(state, styler) : [only]
-    const mark = { state, writes: this.writes, looks: ids.join(' ') }
+    const looks = only === undefined ? lookedAt(styler) : [only]
     const last = this.refreshed
     // A pan, a zoom, a hover: every frame of them comes through here, and none changes a look —
-    // unless one was never composed, or failed to be.
+    // unless one was never composed, or failed to be. Told before the stack is walked.
     const fresh =
       only === undefined &&
       last?.state === state &&
-      last.writes === mark.writes &&
-      last.looks === mark.looks &&
-      ids.every(id => styler.picture(id))
+      last.writes === this.writes &&
+      last.looks === looks.join(' ') &&
+      last.ids.every(id => styler.picture(id))
     if (fresh) return
+    const ids = only === undefined ? onScreen(state, looks) : looks
     for (const id of ids) this.refreshLook(id, state, styler)
-    if (only === undefined) this.refreshed = mark
+    if (only === undefined)
+      this.refreshed = { state, writes: this.writes, looks: looks.join(' '), ids }
   }
 
   /**
@@ -348,11 +357,20 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
       letterSpacing: (layer.tracking / 1000) * layer.size,
     })
     const letters = [...layer.text.replace(/\s*\n\s*/g, ' ')]
-    // Each letter as wide as it widens the words so far: the pairs a face kerns keep their gap.
-    const reached = letters.map(
-      (_, at) => CanvasTextMetrics.measureText(letters.slice(0, at + 1).join(''), style).width,
-    )
-    const advances = reached.map((width, at) => width - (reached[at - 1] ?? 0))
+    // Each letter as wide as it widens the one before it — the pairs a face kerns keep their gap —
+    // measured a pair at a time, each width once: the caption is drawn again at every keystroke.
+    const widths = new Map<string, number>()
+    const width = (text: string): number => {
+      const held = widths.get(text)
+      if (held !== undefined) return held
+      const measured = CanvasTextMetrics.measureText(text, style).width
+      widths.set(text, measured)
+      return measured
+    }
+    const advances = letters.map((letter, at) => {
+      const before = letters[at - 1]
+      return before === undefined ? width(letter) : width(before + letter) - width(before)
+    })
     const { ascent, descent } = CanvasTextMetrics.measureText(
       layer.text || ' ',
       style,

@@ -6,6 +6,7 @@ import {
   type ICanvas,
   type Texture,
 } from 'pixi.js'
+import { cachedOn } from '../core/cachedOn'
 import type { BlendMode } from '@shared/domain/canvasBlend'
 import { LUMA_WEIGHTS } from '@shared/domain/color'
 import { fontKey } from '@shared/domain/font'
@@ -326,6 +327,17 @@ export function shapeOf(layer: ShapeLayer): ShapeGeometry {
   })
 }
 
+/** A number per object, the same while it lives (`identityOf`). */
+const IDENTITIES = new WeakMap<object, number>()
+let identities = 0
+
+/**
+ * A number standing for `value` in a key: the stack's data is never changed in place, so the same
+ * object is the same content — keyed by identity, a path of thousands of anchors is not written
+ * out as text at every reconcile. A copy of equal content (a file read again) costs one redraw.
+ */
+const identityOf = (value: object): number => cachedOn(IDENTITIES, value, () => (identities += 1))
+
 /**
  * What a drawn layer's texture was last rasterized from — an unchanged key costs no redraw.
  * `null` for a layer that holds its own pixels, which no state can redraw.
@@ -342,7 +354,7 @@ export function drawingKey(layer: Layer): string | null {
       layer.align,
       layer.lineHeight,
       layer.tracking,
-      layer.along && JSON.stringify(layer.along),
+      layer.along && identityOf(layer.along),
     ].join('|')
   }
   if (layer.kind !== 'shape') return null
@@ -357,7 +369,7 @@ export function drawingKey(layer: Layer): string | null {
     layer.fill,
     layer.stroke?.color,
     layer.stroke?.width,
-    layer.subpaths && JSON.stringify(layer.subpaths),
+    layer.subpaths && identityOf(layer.subpaths),
   ].join('|')
 }
 

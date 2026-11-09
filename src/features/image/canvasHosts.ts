@@ -53,6 +53,7 @@ export type CanvasHost = Pick<
   | 'fillPath'
   | 'strokeRuns'
   | 'endPenPath'
+  | 'penDrawing'
 >
 
 /**
