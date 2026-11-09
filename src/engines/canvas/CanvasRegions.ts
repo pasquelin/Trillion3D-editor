@@ -282,7 +282,7 @@ export abstract class CanvasRegions extends CanvasPictures {
       height: cells.height,
       resolution: 1,
     })
-    this.unpanned(1, 1, () =>
+    this.unpanned(() =>
       this.asDocument(() => {
         // The world alone carries no view: the screen's is hung for this read only.
         this.throughView(this.world, () =>

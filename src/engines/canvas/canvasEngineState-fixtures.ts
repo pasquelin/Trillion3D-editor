@@ -178,7 +178,7 @@ const gpu: {
    * Every float read (`readFloat`): its frame, whether it drew a texture or a container, and the
    * format it drew in.
    */
-  floatReads: { frame: Frame; texture: boolean; format: string; resolution?: number }[]
+  floatReads: { frame: Frame; texture: boolean; format: string }[]
   /** What a float read hands back, pixel after pixel, straight RGBA: a case names the light. */
   floatPixels: number[]
 } = {

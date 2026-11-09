@@ -124,9 +124,9 @@ export type CanvasEngineOptions = {
    */
   urlOf: (source: string) => string
   /**
-   * The picture a pixel layer names, decoded already reduced when it is past the largest side a
-   * picture has — never held whole on the card —, or null to load it as it is (`urlOf`). Absent,
-   * every picture loads as it is.
+   * The picture a pixel layer names, decoded from the one reading of its file — already reduced when
+   * it is past the largest side a picture has, never held whole on the card —, or null to load it
+   * as it is (`urlOf`). Absent, every picture loads as it is.
    */
   fitted?: (source: string) => Promise<ImageBitmap | null>
   /** A picture or a face that would not load: told, never thrown — the stack draws without it. */
@@ -307,9 +307,9 @@ export function laidOn(target: BrushTarget, color: number | null, background: nu
 /**
  * One surface's pixels, on their way to a file or back — a PNG, as bytes.
  *
- * Never base64. A 4K stack of ten layers is hundreds of megabytes of text, held at the same
- * instant by the window that encoded it and the process that decodes it — and a data URL of one
- * would be kept for the session by the loader's cache, which is keyed on the whole string.
+ * Never base64. A 2048² stack of ten layers is up to two hundred megabytes of text, held at the
+ * same instant by the window that encoded it and the process that decodes it — and a data URL of
+ * one would be kept for the session by the loader's cache, which is keyed on the whole string.
  */
 export type LayerPixels = {
   layerId: string
@@ -317,7 +317,7 @@ export type LayerPixels = {
   mask: boolean
   /**
    * Over an `ArrayBuffer` and not an `ArrayBufferLike`, which is what makes it a `BlobPart`:
-   * spelt loosely, restoring a 4K layer copied the whole of it only to narrow the type.
+   * spelt loosely, restoring a 2048² layer copied the whole of it only to narrow the type.
    */
   data: Uint8Array<ArrayBuffer>
 }

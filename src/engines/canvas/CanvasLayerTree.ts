@@ -15,28 +15,23 @@ export abstract class CanvasLayerTree extends CanvasReconciliation {
   /** The node a layer drawn apart is in (`drawnApart`), carrying its passes. */
   protected abstract apartHolder(layerId: string): Container
 
-  /** When each departed surface was held, among the steps of every picture (`stepOrder`). */
-  protected readonly heldSince = new Map<string, number>()
-
   /**
    * Keeps a departed surface against the undo that may bring its layer back — weighed with every
-   * other thing held for an undo, in one budget of the card (`CanvasStructure`, `cardBudget.ts`).
-   * The edits that take layers off the stack (a merge, a flatten, a delete) have their keep take
-   * these surfaces, and their undo stops honestly once it is gone; one held here for anything else
-   * goes, oldest first, like the rest.
+   * other thing held for an undo, in one budget of the card (`CanvasStructure`, `cardBudget.ts`),
+   * as held at `order` among the steps of every picture. The edits that take layers off the stack
+   * (a merge, a flatten, a delete) have their keep take these surfaces, and their undo stops
+   * honestly once it is gone; one held here for anything else goes, oldest first, like the rest.
    */
-  protected hold(key: string, surface: LayerSurface): void {
+  protected hold(key: string, surface: LayerSurface, order = stepOrder()): void {
     this.dropHeld(key)
-    this.departed.set(key, surface)
-    this.heldSince.set(key, stepOrder())
+    this.departed.set(key, { surface, order })
   }
 
   /** The surface held for `key`, taken back off the held ones: its layer is back. */
   protected takeHeld(key: string): LayerSurface | undefined {
     const held = this.departed.get(key)
     this.departed.delete(key)
-    this.heldSince.delete(key)
-    return held
+    return held?.surface
   }
 
   /** Lets go of the surface held under `key`, if any. */
@@ -50,9 +45,8 @@ export abstract class CanvasLayerTree extends CanvasReconciliation {
    * — and until then they sit on the card for nothing.
    */
   protected forgetHeld(): void {
-    for (const held of this.departed.values()) this.drop(held)
+    for (const { surface } of this.departed.values()) this.drop(surface)
     this.departed.clear()
-    this.heldSince.clear()
   }
 
   protected drop(surface: LayerSurface | undefined): void {

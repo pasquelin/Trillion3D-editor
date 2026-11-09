@@ -66,7 +66,7 @@ import { canvasHost, gradesPixelsAt } from './canvasHosts'
 import { FILTER_WORDS } from './components/filterWords'
 import { ADJUSTMENT_WORDS, BLEND_NAMES } from './components/layerWords'
 import { useFilterMemory } from './filterMemory'
-import { MAX_PICTURE_SIDE } from './imageFiles'
+import { MAX_PICTURE_SIDE, tooLarge } from './imageFiles'
 import { engineToolOf } from './imageTools'
 import { sizeWanted } from './pictureSize'
 import type { AiEdit } from './aiEdits'
@@ -511,8 +511,7 @@ const activePath = (path: string, state: CanvasState): VectorPath | null => {
 
 /** `image.resizeImage`: a size a picture can have (1 to the largest side), other than its own. */
 export function resizeRefusal(now: Size, size: Size): LayerRefusal | null {
-  if (Math.max(size.width, size.height) > MAX_PICTURE_SIDE || Math.min(size.width, size.height) < 1)
-    return 'sizeRange'
+  if (tooLarge(size) || Math.min(size.width, size.height) < 1) return 'sizeRange'
   return sameSize(size, now) ? 'sizeSame' : null
 }
 
