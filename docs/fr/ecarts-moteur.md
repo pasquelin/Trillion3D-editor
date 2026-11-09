@@ -556,17 +556,14 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
 
 ## Pose de repos d'un modèle compilé
 
-- **Constat** : les nœuds d'un `LoadedModel` sont bâtis à la demande (`getObjectByName`) : ses
-  `children` ne listent que ceux qu'une page a demandés, et un nœud qu'un mixeur a posé a perdu sa
-  pose de repos. Aucune API publique ne donne le squelette d'un modèle (noms, parents, repos), ni
-  ses matrices de liaison.
-- **En attendant** : `skeletonOf` (`src/runtime/animation/modelClips.ts`) lit le graphe du
-  chargeur, `model.record.scene.nodes`, qu'aucun mixeur n'écrit : un membre public mais interne.
-- **À ajouter au moteur** : `model.skeleton()` (ou `model.restPose`) : chaque nœud du fichier, son
-  parent et sa pose de repos, et les `inverseBindMatrices` de ses peaux ; un os public où accrocher
-  un objet qui suit l'animation (les sockets de l'éditeur de référence, `model.bone(name)` stable), et
-  `helper.skeleton(model)` pour l'afficher (vérifié au commit épinglé `8a3e074b` : aucun des trois
-  n'existe, l'éditeur n'a donc ni affichage du squelette ni sockets).
+- **Fait au moteur** (`deccb72f0c`, `627c5bf4f8`, épingle `9f38adb9b2`) : `model.skeleton` (chaque
+  nœud du fichier par rang, son parent, sa pose de repos, les `inverseBindMatrices` des peaux),
+  `model.bone(rang | nom)` (un os stable qui suit l'animation du placement) et
+  `helper.skeleton(model)`.
+- **Fait dans l'éditeur** : `skeletonOf` (`src/runtime/animation/modelClips.ts`) lit
+  `model.skeleton` ; le graphe du chargeur ne sert plus qu'à dire quels nœuds portent un maillage.
+- **Reste à l'éditeur** : l'affichage du squelette et les sockets (une interface à montrer
+  d'abord).
 
 ## Masques d'os, montages et root motion
 
@@ -806,13 +803,16 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
   de la page ; la conversion qu'il laisse est donnée en `cache` à la compilation suivante de la
   même source, qui ne reconvertit pas. Un ancien `.compile.json` avec `marks` est relu en règles,
   écrites ainsi à la modification suivante.
-- **En attendant** : sous `hashSet`, le découpage par défaut, `cellSize` et `loadingRange` d'une
-  couche ne sont pas lus : la grille de chaque niveau vient des `hlodGrids` de la grille de
-  chargement, là où l'éditeur de référence donne sa grille à chaque HLOD Layer. La fenêtre le dit dans l'aide de
-  ces deux champs.
-- **À ajouter au moteur** : sous `hashSet`, une grille par couche HLOD (`cellSize`,
-  `loadingRange`), comme la HLOD Layer de l'éditeur de référence (demande 5, ouverte). `match: { path }` (un nœud
-  par son chemin, plus stable qu'un rang quand la source change) reste une piste.
+- **Fait au moteur** (`76e876893b`) : sous `hashSet`, une couche a sa grille : son entrée de
+  `hlodLayerGrids`, sinon les `hlodGrids` de la grille principale pour son niveau, sinon son propre
+  `cellSize` / `loadingRange`, sinon la grille principale doublée à chaque niveau. L'aide des deux
+  champs le dit.
+- **Reste à l'éditeur** : l'échelle des étapes (`hlodStages.ts`) ne lit que les portées des
+  grilles, pas celle qu'une couche se donne (les modèles de couche n'en donnent pas) ni
+  `hlodLayerGrids`, que l'éditeur n'écrit pas : la lire demande ses bornes, ses remises à zéro et
+  une échelle par chaîne.
+- **À ajouter au moteur** : `match: { path }` (un nœud par son chemin, plus stable qu'un rang quand
+  la source change) reste une piste.
 
 ## Paramètres de matériau qu'un matériau de page ne lit pas
 
@@ -1004,18 +1004,12 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
 
 ## Graphe de matériau : vérifier un graphe et nommer le nœud refusé
 
-- **Constat** : le compilateur des graphes (`compileGraph`, `sdk-browser/src/materials/graph`) n’est
-  pas public, ni `validateGraph`. Une erreur de type (« arithmetic between float3 and float2 »,
-  « Can't append float3 to float2 ») ne dit pas son nœud (`details` vide), et un graphe refusé au
-  rendu n’est nommé qu’une fois (`material-graph-refused`), par son message seul. Les tables des
-  nœuds et des sorties (`NODE_SPECS`, `GRAPH_OUTPUTS`, `DOMAIN_OUTPUTS`) ne sont pas publiées.
-- **En attendant** : `scripts/engine-material-graph.ts` écrit `public/engine/material-graph.json`
-  depuis ces tables et empaquette le compilateur du moteur pour la page
-  (`public/engine/material-check.js`) ; une erreur sans nœud est trouvée en compilant chaque nœud
-  seul dans l’émission (`engine/materialCheck.ts`).
-- **À ajouter au moteur** : `material.check(graph, { blend, lit })` public, qui rend
-  `[{ node, output, message }]` ; `details.node` sur toute erreur `INVALID_MATERIAL` ; la table des
-  nœuds (entrées, propriétés, sorties, description) dans le schéma publié.
+- **Fait au moteur** (`065f6423b0`, épingle `9f38adb9b2`) : `material.check(graph, { blend, lit })`
+  rend chaque nœud refusé (`{ node, output, message }`), et toute erreur `INVALID_MATERIAL` porte
+  `details.node`. L'éditeur s'en sert (`engine/materialCheck.ts`) sur le graphe même qu'un monde
+  construit ; il n'empaquette plus de compilateur à lui.
+- **Reste au moteur** : la table des nœuds (entrées, propriétés, sorties, description) dans le
+  schéma publié ; en attendant, `scripts/engine-material-graph.ts` l'écrit depuis `NODE_SPECS`.
 
 ## Instances de matière et collections de paramètres
 
@@ -1563,20 +1557,15 @@ et `engine.schema` les gardent : un agent peut encore les écrire, sans effet.
 
 ## Ce que la liste des nœuds d'un modèle ne dit pas
 
-- **Constat** : `listSourceNodes` (`CompiledNode`) donne de chaque nœud son rang, son nom, son
-  parent et s'il porte un maillage, rien d'autre. Une règle d'objet (`objectSettings.objects`,
-  `hlod.assign`) peut aussi désigner un nœud par le nom de son maillage, celui d'un de ses
-  matériaux ou une valeur de ses `extras` (`name_match.rs`), et un nœud règle lui-même ses
-  réglages dans ses `extras` (troisième source, après les règles et le réglage commun du modèle,
-  `objects.rs`). L'éditeur ne peut donc pas dire d'un nœud ce que ces règles-là lui font.
-- **En attendant** : l'éditeur lit les règles comme le compilateur pour ce qu'il connaît (rang,
-  nom exact ou expression régulière, ordre des règles, réglage commun du modèle :
-  `objectRulesOf`). Une règle par maillage, matériau ou `extras` qui touche au chargement rend les
-  comptes de la fenêtre de compilation inconnus, et le volet d'un objet le dit par une note. Les
-  `extras` propres d'un nœud ne sont pas lus.
-- **À ajouter au moteur** : dans `CompiledNode`, le nom du maillage, les noms des matériaux de ses
-  primitives et ses `extras`, ou mieux, les réglages résolus de chaque nœud (`ObjectSetting`) tels
-  que le compilateur les lira, pour que l'éditeur n'ait plus à refaire sa résolution.
+- **Fait au moteur** (`9e0295776e`, `ea38c01644`, épingle `9f38adb9b2`) : `CompiledNode` donne le
+  nom du maillage (`meshName`), les noms des matériaux de ses primitives (`materials`), ses
+  `extras`, et les réglages que le compilateur lui résout (`settings`, `refusal`).
+- **Fait dans l'éditeur** : une règle par maillage, matériau ou `extras` se lit comme le
+  compilateur la lit (`namesOf`, `src/features/compile/hlodModel.ts`) : les comptes ne sont plus
+  inconnus pour elle.
+- **Reste à l'éditeur** : les réglages qu'un nœud porte dans ses propres `extras` (troisième
+  source, après les règles et le réglage commun) ne sont pas lus ; les `settings` résolus le
+  diraient pour les options enregistrées, l'éditeur gardant sa résolution pour celles qu'on édite.
 
 ## Deux géométries sur les mêmes nombres
 

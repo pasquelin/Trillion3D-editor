@@ -2476,8 +2476,8 @@
       "minArea": "Con el filtro por superficie: la menor superficie, en metros cuadrados, de la caja delimitadora de un objeto conservado (0 por defecto).",
       "minVolume": "Con el filtro por volumen: el menor volumen, en metros cúbicos, de la caja delimitadora de un objeto conservado (0 por defecto).",
       "spatiallyLoaded": "Activado (por defecto), las maquetas de esta capa se cargan por celdas, dentro del alcance de la vista. Desactivado, permanecen siempre cargadas, y la capa siguiente no genera nada encima de ellas.",
-      "cellSize": "Solo con el esquema «Hash espacial»: el lado, en metros, de las celdas de la cuadrícula de esta capa (256 por defecto). Con «Conjunto con hash», la cuadrícula viene de las distancias de carga.",
-      "loadingRange": "Solo con el esquema «Hash espacial»: hasta dónde, en metros, la vista hace cargar una celda de esta capa (512 por defecto). Con «Conjunto con hash», el alcance viene de las distancias de carga."
+      "cellSize": "El lado, en metros, de las celdas de la cuadrícula de esta capa. Con «Hash espacial», 256 por defecto; con «Conjunto con hash», vale para su nivel mientras la cuadrícula de la escena no dé uno; si no, el de la cuadrícula de la escena, doblado en cada nivel.",
+      "loadingRange": "Hasta dónde, en metros, la vista hace cargar una celda de esta capa. Con «Hash espacial», 512 por defecto; con «Conjunto con hash», vale para su nivel mientras la cuadrícula de la escena no dé uno; si no, el de la cuadrícula de la escena, doblado en cada nivel."
     },
     "labels": {
       "sky": {

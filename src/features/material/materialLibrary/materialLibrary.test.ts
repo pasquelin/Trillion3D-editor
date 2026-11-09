@@ -1,3 +1,4 @@
+import type { GraphProblem, GraphReadingOptions, MaterialGraph } from 'trillion3d'
 import { describe, expect, it, vi } from 'vitest'
 import { checkMaterial } from '@/engine/materialCheck'
 import {
@@ -16,10 +17,28 @@ import {
   templateDomain,
 } from '../materialTemplates'
 
-/** The engine's own compiler, bundled beside the engine, read here from the disk. */
-vi.mock('@/engine/loadEngine', () => ({
-  editorUrl: (path: string) => new URL(`../../../../public/${path}`, import.meta.url).href,
-}))
+/** The engine's own check, from its pinned sources, with no GPU: what `material.check` runs. */
+vi.mock('@/engine/loadEngine', async () => {
+  const graphApi = '#engine/packages/sdk-core/src/world/material/graph/api.ts'
+  const check = '#engine/packages/sdk-browser/src/materials/graph/graphCode.ts'
+  const { Texture } = await import('#engine/packages/sdk-core/src/world/texture/texture.ts')
+  // Named through a variable, these keep the engine's browser sources out of the typecheck.
+  const { MaterialGraph: Graph } = (await import(/* @vite-ignore */ graphApi)) as {
+    MaterialGraph: new (domain: string) => MaterialGraph
+  }
+  const { checkGraph } = (await import(/* @vite-ignore */ check)) as {
+    checkGraph: (graph: MaterialGraph, reading: GraphReadingOptions) => GraphProblem[]
+  }
+  const engine = {
+    material: {
+      graph: (domain: string) => new Graph(domain),
+      check: async (graph: MaterialGraph, options: GraphReadingOptions = {}) =>
+        checkGraph(graph, options),
+    },
+    texture: { data: () => new Texture() },
+  }
+  return { loadEngine: async () => engine }
+})
 
 const TABLE = MaterialNodeTable.parse(materialTableJson)
 

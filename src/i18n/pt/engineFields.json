@@ -2476,8 +2476,8 @@
       "minArea": "Com o filtro por área: a menor área, em metros quadrados, da caixa de um objeto mantido (0 por padrão).",
       "minVolume": "Com o filtro por volume: o menor volume, em metros cúbicos, da caixa de um objeto mantido (0 por padrão).",
       "spatiallyLoaded": "Ativado (padrão), as maquetes desta camada carregam por células, dentro do alcance da vista. Desativado, elas ficam sempre carregadas, e a camada seguinte não cria nada acima delas.",
-      "cellSize": "Apenas com o esquema “Hash espacial”: o lado, em metros, das células da grade desta camada (256 por padrão). Com “Conjunto de hash”, a grade vem das distâncias de carregamento.",
-      "loadingRange": "Apenas com o esquema “Hash espacial”: até onde, em metros, a vista faz carregar uma célula desta camada (512 por padrão). Com “Conjunto de hash”, o alcance vem das distâncias de carregamento."
+      "cellSize": "O lado, em metros, das células da grade desta camada. Com “Hash espacial”, 256 por padrão; com “Conjunto com hash”, vale para seu nível enquanto a grade da cena não der um; senão, o da grade da cena, dobrado a cada nível.",
+      "loadingRange": "Até onde, em metros, a vista faz carregar uma célula desta camada. Com “Hash espacial”, 512 por padrão; com “Conjunto com hash”, vale para seu nível enquanto a grade da cena não der um; senão, o da grade da cena, dobrado a cada nível."
     },
     "labels": {
       "sky": {
