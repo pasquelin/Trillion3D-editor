@@ -1,6 +1,8 @@
 import type { BlendMode } from '@shared/domain/canvasBlend'
 import { isDialKind, type AdjustmentKind } from './adjustmentParams'
+import type { LayerStyleKind, LayerStyles } from './canvasLayers'
 import { ADJUSTMENT_KINDS } from './canvasState'
+import { heldStyles, STYLE_FIELDS } from './layerStyles'
 import type { PictureFilterId } from './pictureFilter'
 
 /**
@@ -26,6 +28,25 @@ export const FLOAT_BLENDS: readonly BlendMode[] = [
 ]
 
 export const blendsFloat = (blend: BlendMode): boolean => FLOAT_BLENDS.includes(blend)
+
+/**
+ * The style of `after` that brings in a blend a float picture's light would be cut by — one added
+ * with it, its mode changed to it, or switched on with it —, or null. One of `before` that held it
+ * already keeps it through any other edit, switched off or removed: a picture that came with one
+ * is never stuck with it.
+ */
+export function styleCuttingIn(
+  before: LayerStyles | undefined,
+  after: LayerStyles | undefined,
+): LayerStyleKind | null {
+  for (const [kind, style] of heldStyles(after)) {
+    if (!style.enabled || !STYLE_FIELDS[kind].includes('blend') || blendsFloat(style.blend))
+      continue
+    const was = before?.[kind]
+    if (!was?.enabled || was.blend !== style.blend) return kind
+  }
+  return null
+}
 
 /**
  * The adjustments in light: the dials — exposure a multiplier of linear light, contrast about its

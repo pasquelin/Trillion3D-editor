@@ -14,8 +14,9 @@ import {
   openProjectJobs,
   useCompileStore,
 } from './compileStore'
-import { JobGone, listSourceNodes, retryCompile, startCompile, waitForJob } from './jobs'
+import { listSourceNodes, retryCompile, startCompile, startWorldCompile, waitForJob } from './jobs'
 import { jobSummary } from './jobSummary'
+import { worldFileOf } from './worldFile'
 
 const mocks = vi.hoisted(() => ({
   compileInPage: vi.fn(),
@@ -332,15 +333,83 @@ describe('a bridge compile writing its files when the bridge goes', () => {
 })
 
 describe('waiting on a job', () => {
-  // As last seen, it would read as still running.
+  // As last seen, it would read as still running: compile.wait says it is gone instead.
   it('is refused, saying so, for a job that leaves the list unfinished', async () => {
     useCompileStore.setState({ jobs: [compileJob('crate', 'compiling')] })
     const waiting = waitForJob('crate')
 
     useCompileStore.setState({ jobs: [] })
 
-    await expect(waiting).rejects.toBeInstanceOf(JobGone)
     await expect(waiting).rejects.toThrow(/left the list before it finished/)
+  })
+})
+
+describe('the page queue', () => {
+  /** Each page compile asked, held until let go: what it compiles (`main`), then its end. */
+  const held: { main: string; end: () => void }[] = []
+  const compiled = {
+    pointer: `/cache/${MANIFEST}`,
+    files: new Map([[MANIFEST, new TextEncoder().encode('{}')]]),
+    metrics: null,
+    selectedTriangles: 1,
+  }
+  const mains = () => held.map(one => one.main)
+  const sceneBuild = () =>
+    startWorldCompile({
+      scene: 'Scenes/Main.scene.json',
+      world: worldFileOf([]),
+      settings: '{}',
+      target: 'Scenes/Main_HLOD',
+      options: {},
+    })
+
+  beforeEach(() => {
+    held.length = 0
+    openInStore(memoryFileSystem({ [SOURCE]: 'a source' }), 'a')
+    mocks.compileInPage.mockImplementation(
+      (run: { main: string }) =>
+        new Promise<BrowserCompilation>(resolve =>
+          // `as`: the job reads the pointer, the files, the metrics and the triangles alone.
+          held.push({
+            main: run.main,
+            end: () => resolve(compiled as unknown as BrowserCompilation),
+          }),
+        ),
+    )
+  })
+
+  // A scene's build may run half an hour: a model saved meanwhile compiles at once.
+  it('runs a model beside a scene’s build under way, never behind it', async () => {
+    const building = await sceneBuild()
+    await vi.waitFor(() => expect(mains()).toEqual(['scene.t3dworld']))
+
+    const model = await startCompile({ source: SOURCE, target: TARGET })
+    await vi.waitFor(() => expect(mains()).toEqual(['scene.t3dworld', 'Robot.glb']))
+    held[1]?.end()
+
+    expect(await finished(model.id)).toMatchObject({ state: 'done' })
+    expect(jobById(building.id)?.state).toBe('compiling')
+    held[0]?.end()
+    expect(await finished(building.id)).toMatchObject({ state: 'done' })
+  })
+
+  it('starts a scene’s build once no model compile is queued or running', async () => {
+    const first = await startCompile({ source: SOURCE, target: TARGET })
+    await vi.waitFor(() => expect(mains()).toEqual(['Robot.glb']))
+    const building = await sceneBuild()
+    const second = await startCompile({ source: SOURCE, target: `${TARGET}2` })
+
+    held[0]?.end()
+    await finished(first.id)
+    // The model asked after the build goes first.
+    await vi.waitFor(() => expect(mains()).toEqual(['Robot.glb', 'Robot.glb']))
+    expect(jobById(building.id)?.state).toBe('queued')
+    held[1]?.end()
+    await finished(second.id)
+
+    await vi.waitFor(() => expect(mains()).toEqual(['Robot.glb', 'Robot.glb', 'scene.t3dworld']))
+    held[2]?.end()
+    expect(await finished(building.id)).toMatchObject({ state: 'done' })
   })
 })
 

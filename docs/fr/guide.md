@@ -1035,10 +1035,10 @@ là, `level.buildHlod` la lance à la demande. Les modèles de la scène forment
 découpage en cellules et une seule chaîne de maquettes pour tous les bâtiments, selon les étapes
 ci-dessus (les maquettes de bâtiments voisins se fondent dans une même cellule). Une ligne de la
 barre d'état suit le travail et l'arrête ; le résultat s’écrit à côté de la scène, dans `<nom>_HLOD`, et la vue
-d’édition le dessine aussitôt à la place des modèles. Un objet posé à la main, animé, scripté ou
-caché n’y entre pas encore. Dès qu’un modèle change (déplacé, réglé, changé de modèle), les objets
-se redessinent eux-mêmes et une note dit de reconstruire ; annuler le changement rend le monde
-construit.
+d’édition le dessine aussitôt à la place des modèles. Un modèle à compiler pendant ce temps passe
+devant : il n'attend pas la fin du HLOD. Un objet posé à la main, animé, scripté ou caché n’y entre
+pas encore. Dès qu’un modèle change (déplacé, réglé, changé de modèle), les objets se redessinent
+eux-mêmes et une note dit de reconstruire ; annuler le changement rend le monde construit.
 
 L’œil **Aperçu** d’une étape la montre quelle que soit la distance (`viewport.showHlodLevel`) :
 la maquette cuite à ce niveau se voit sans reculer (**Objet en 3D** et **Regroupés** montrent les
@@ -1208,11 +1208,12 @@ qui porte le nom et le fichier. Un agent fait de même avec `model.listImages`, 
 ## Exporter
 
 **Construire › Exporter le jeu** produit une archive HTML/JS jouable hors de l'éditeur, avec le
-moteur, les scènes et les scripts compilés. Le README joint explique comment la servir. Une
-compilation de modèle encore en cours est attendue d'abord, et le journal dit lesquelles ; si la
-dernière compilation d'un modèle a échoué ou a été arrêtée, l'export est annulé en nommant le
-modèle : recompilez-le, puis exportez. Le HLOD d'une scène en construction n'est pas attendu (il
-peut prendre une demi-heure) : le jeu prend le dernier HLOD fini de la scène, et le journal le dit.
+moteur, les scènes et les scripts compilés. Le README joint explique comment la servir. La
+compilation encore en cours d'un modèle qu'une scène place est attendue d'abord, et le journal dit
+lesquelles ; si la dernière compilation d'un tel modèle a échoué ou a été arrêtée, l'export est
+annulé en nommant le modèle : recompilez-le, puis exportez. Le HLOD d'une scène en construction
+n'est attendu que pendant qu'il écrit ses fichiers : tant qu'il calcule (parfois une demi-heure),
+le jeu prend le dernier HLOD fini de la scène, et le journal le dit.
 **Fichier › Exporter le projet** produit une archive `.zip` du projet, réimportable.
 **Fichier › Importer un projet (.zip)**, ou un zip de projet déposé dans le Content Browser, demande
 où il va quand un projet est ouvert : **Nouveau projet** en fait un projet à part, ouvert à la

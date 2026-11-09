@@ -11,6 +11,7 @@ import { openInStore } from '@/testing/project-fixtures'
 import { patchJob, useCompileStore } from './compileStore'
 import {
   batchProgress,
+  modelsPrepared,
   modelsToMake,
   namedModels,
   prepareModels,
@@ -216,5 +217,34 @@ describe('preparing a project', () => {
       refused: [],
     })
     expect(usePreparing.getState().batch).toBeNull()
+  })
+})
+
+describe('an export waiting on the preparations', () => {
+  // Each compile waits on the page's checks before it is listed: an export reading the list at
+  // once would find the scene's models missing.
+  it('settles once every model a preparation compiles is listed, however slowly each starts', async () => {
+    openInStore(memoryFileSystem({ 'Models/lamp.glb': 'glb', 'Models/tree.glb': 'glb' }))
+    openLevel('Scenes/Main.scene.json', sceneOf(LAMP, TREE))
+    let checked: () => void = () => undefined
+    const checks = new Promise<void>(resolve => (checked = () => resolve()))
+    const laid = startCompile.getMockImplementation()
+    startCompile.mockImplementation(async (model: { source: string; target: string }) => {
+      await checks
+      return laid?.(model)
+    })
+
+    const preparing = prepareModels({ scope: 'level', retry: true })
+    const prepared = modelsPrepared()
+    let done = false
+    void prepared.then(() => (done = true))
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(done).toBe(false)
+    checked()
+    await prepared
+
+    const targets = useCompileStore.getState().jobs.map(job => job.target)
+    expect(targets.sort()).toEqual(['Models/lamp', 'Models/tree'])
+    await preparing
   })
 })
