@@ -22,7 +22,7 @@ import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { readText, type FileSystem } from '@/vfs/types'
 import { IMAGE_ACTIONS } from './actions'
-import { fakeCanvasHost } from './canvasHost-fixtures'
+import { fakeCanvasHost, picture } from './canvasHost-fixtures'
 import { holdCanvasHost, type CanvasHost } from './canvasHosts'
 import { editing } from './actionSupport'
 import { ensurePicture, movePicture, needsLayers, rereadPicture } from './imageFiles'
@@ -37,13 +37,6 @@ vi.mock('./pictureEncoding', () => ({
     return new Uint8Array(encodePng({ width, height, pixels }))
   },
 }))
-
-/** A picture of `width` × `height`, every pixel `red`. */
-function picture(width: number, height: number, red = 255): Uint8Array<ArrayBuffer> {
-  const pixels = new Uint8ClampedArray(width * height * 4)
-  for (let at = 0; at < pixels.length; at += 4) pixels.set([red, 0, 0, 255], at)
-  return new Uint8Array(encodePng({ width, height, pixels }))
-}
 
 const WALL = 'Textures/Wall.png'
 const BRICK = 'Textures/Brick.png'
@@ -80,7 +73,7 @@ function mountTab(path: string): void {
 
 /** A stroke, as the history holds one: the pixels are the engine's, the entry is the patch. */
 const stroke = (path: string, id = 'p1') =>
-  runCanvasCommand(path, paintPixels(id, { restore: () => true, lost: () => undefined }))
+  runCanvasCommand(path, paintPixels(id, { sync: () => undefined, restore: () => true }))
 
 beforeAll(() => registerActions(IMAGE_ACTIONS))
 
@@ -392,7 +385,7 @@ describe('saving a picture that is not a PNG', () => {
     expect(canvasViewOf(useCanvasViews.getState(), png).rulers).toBe(false)
     expect(useCanvasViews.getState().sessions[PHOTO]).toBeUndefined()
     // ⌘Z after ⌘S undoes the stroke the save wrote, and the PNG is modified again.
-    expect(canvasSteps.undo(png)).toBe(true)
+    expect(canvasSteps.undo(png)).toBe('moved')
     expect(spec.isDirty?.(png)).toBe(true)
   })
 
@@ -645,14 +638,15 @@ describe('the image actions', () => {
   })
 
   it('refuses a stroke that would lay more dabs than one call lays, and says how many it may', async () => {
-    await fs.write(WALL, picture(4000, 4000))
+    // Two rows are enough to zigzag across: a tall picture only made the test slow to encode.
+    await fs.write(WALL, picture(4000, 2))
     await ensurePicture(WALL)
     mountTab(WALL)
-    const zigzag = Array.from({ length: 40 }, (_, at) => ({ x: at % 2 ? 4000 : 0, y: at * 100 }))
+    const zigzag = Array.from({ length: 40 }, (_, at) => ({ x: at % 2 ? 4000 : 0, y: at % 2 }))
 
     const result = await runAction('image.paintStroke', { path: WALL, points: zigzag, size: 1 })
 
-    expect(result).toMatchObject({ ok: false, error: expect.stringContaining('at most 50000') })
+    expect(result).toMatchObject({ ok: false, error: expect.stringContaining('more than 50000') })
     expect(strokes).toEqual([])
   })
 

@@ -5,19 +5,37 @@ import {
   RenderTexture,
   Sprite,
   type ICanvas,
+  type Renderer,
   type Texture,
 } from 'pixi.js'
 import { layerById, type CanvasState, type Layer, type Rect, WHITE } from './canvasState'
 import { drawSelectionStencil } from './selectionStencil'
 import type { CanvasSelection } from './canvasSelection'
 import { compose, invert, type Affine } from './layerSpace'
-import { maskKey } from './compositor'
+import { clipBases, maskKey } from './compositor'
 import { BLEND_BY_MODE, blobOf, PNG, type PictureEncoding } from './canvasEngineSupport1'
-import { pour } from './canvasEngineSupport2'
+import { copyOf, pour } from './canvasEngineSupport2'
+import type { PaintRefusal } from './paintRule'
 import type { RgbaImage } from '@shared/domain/png'
 import type { LayerSurface, MaskFill } from './canvasEngineSupport1'
 import { CanvasBrush } from './CanvasBrush'
 import { matrixOf } from './CanvasDocument'
+
+/** A layer's pixels as they show, and what lets go of what was made for them (`shownPixels`). */
+type ShownPixels = { texture: Texture; free: () => void }
+
+/** What layers clipped on a merge's lower one are cut to, and what each is drawn alone in. */
+type Clip = { stencil: RenderTexture; alone: RenderTexture }
+
+/** What a merge draws with, read once (`mergePlan`). */
+type MergePlan = {
+  renderer: Renderer
+  below: LayerSurface
+  belowLayer: Layer
+  toBelow: Affine
+  /** Each upper layer, its surface, and whether it is clipped on the lower one (`clipBases`). */
+  above: { layer: Layer; surface: LayerSurface; clippedOnBelow: boolean }[]
+}
 
 export abstract class CanvasPixels extends CanvasBrush {
   protected abstract surfaceMatrix(layer: Layer, mask: boolean, surface: LayerSurface): Affine
@@ -29,45 +47,163 @@ export abstract class CanvasPixels extends CanvasBrush {
   protected abstract documentRect(): Rect | null
 
   /**
-   * Draws one layer's pixels into the one below it, before `mergeDown` drops it from the stack.
-   * The lower layer keeps its own texture — that is what the command records — so this is the
-   * only moment the upper one's pixels can be saved.
-   *
-   * Both surfaces already exist, so nothing is held back: the picture is composed straight away.
-   * The upper layer is carried through the document and back into the lower layer's own pixels,
-   * which is what makes a merge right when either of them has been moved or turned.
+   * What a merge of `aboveIds` into `belowId` draws with, read once: the renderer, the lower
+   * surface and the map back into its pixels, each upper layer and its surface — or why the
+   * engine cannot: a surface not up (`readBusy`), the lower layer crushed onto a line. The rules
+   * of the edit are the stack's (`mergeRule`); this is the engine's own readiness.
    */
-  mergeInto(belowId: string, aboveId: string): void {
+  private mergePlan(belowId: string, aboveIds: readonly string[]): MergePlan | PaintRefusal {
     const renderer = this.app?.renderer
     const state = this.state
     const below = this.surfaces.get(belowId)
-    const above = this.surfaces.get(aboveId)
-    if (!renderer || !state || !below || !above) return
-
-    const aboveLayer = layerById(state, aboveId)
-    const belowLayer = layerById(state, belowId)
-    if (!aboveLayer || !belowLayer) return
-
+    const belowLayer = state && layerById(state, belowId)
+    if (!renderer || !state || !below || !belowLayer) return 'readBusy'
     const toBelow = invert(this.surfaceMatrix(belowLayer, false, below))
-    if (!toBelow) return
+    if (!toBelow) return 'paintCrushed'
+    const bases = clipBases(state.layers)
+    const above: MergePlan['above'] = []
+    for (const id of aboveIds) {
+      const layer = layerById(state, id)
+      const surface = this.surfaces.get(id)
+      if (!layer || !surface) return 'readBusy'
+      above.push({ layer, surface, clippedOnBelow: bases.get(id) === belowId })
+    }
+    return { renderer, below, belowLayer, toBelow, above }
+  }
 
-    // What the eye saw of the upper layer, which is what a merge promises to keep: its mask cut
-    // in, its opacity, its blend.
-    const cut = aboveLayer.mask?.enabled ? this.maskedPixels(aboveLayer, above) : null
-    const carried = new Sprite(cut ?? above.texture)
-    carried.alpha = aboveLayer.opacity * aboveLayer.fillOpacity
-    carried.blendMode = BLEND_BY_MODE[aboveLayer.blend]
+  /** Why the engine cannot draw `aboveIds` into `belowId` now (`mergePlan`), or null. */
+  mergeReady(belowId: string, aboveIds: readonly string[]): PaintRefusal | null {
+    const plan = this.mergePlan(belowId, aboveIds)
+    return typeof plan === 'string' ? plan : null
+  }
 
-    const placement = compose(toBelow, this.surfaceMatrix(aboveLayer, false, above))
-    renderer.render({
-      container: this.inSurfaceSpace(placement, carried),
-      target: below.texture,
-      clear: false,
-    })
-    carried.destroy({ texture: false, textureSource: false })
-    cut?.destroy(true)
+  /**
+   * Draws layers' pixels into the one below them, bottom up, before `mergeDown` or `mergeLayers`
+   * drops them from the stack. The lower layer keeps its own texture — that is what the command
+   * records — so this is the only moment the upper ones' pixels can be saved.
+   *
+   * Every surface already exists, so nothing is held back: the picture is composed straight away.
+   * Each upper layer is carried through the document and back into the lower layer's own pixels,
+   * which is what makes a merge right when any of them has been moved or turned; one clipped on
+   * the lower layer is cut to it as the stage cuts it. Refused as `mergePlan` says, nothing
+   * written.
+   */
+  mergeInto(belowId: string, aboveIds: readonly string[]): PaintRefusal | null {
+    const plan = this.mergePlan(belowId, aboveIds)
+    if (typeof plan === 'string') return plan
+    const { renderer, below, belowLayer, toBelow, above } = plan
+
+    const clip = above.some(one => one.clippedOnBelow)
+      ? this.clipOf(renderer, belowLayer, below)
+      : null
+    this.bakeLook(renderer, belowLayer, below)
+    for (const { layer, surface, clippedOnBelow } of above) {
+      // What the eye saw of it, which is what a merge promises to keep: its mask cut in, its
+      // adjustments, its opacity, its blend — the adjustments in its pixels before it is laid, so
+      // the blend reads it graded. One at a time: ten graded layers of 4096² held at once are
+      // 640 MiB of the card.
+      const shown = this.shownPixels(layer, surface)
+      const carried = new Sprite(shown.texture)
+      carried.alpha = layer.opacity * layer.fillOpacity
+      const placement = compose(toBelow, this.surfaceMatrix(layer, false, surface))
+      if (clip && clippedOnBelow) this.layClipped(renderer, placement, carried, clip, layer, below)
+      else {
+        carried.blendMode = BLEND_BY_MODE[layer.blend]
+        renderer.render({
+          container: this.inSurfaceSpace(placement, carried),
+          target: below.texture,
+          clear: false,
+        })
+      }
+      carried.destroy({ texture: false, textureSource: false })
+      shown.free()
+    }
+    clip?.stencil.destroy(true)
+    clip?.alone.destroy(true)
     this.wrote(belowId)
-    this.render()
+    return null
+  }
+
+  /**
+   * The lower layer's own look drawn into its pixels — its mask cut in, its adjustments graded,
+   * its opacity and fill in their alpha —, so that kept at full opacity and unmasked
+   * (`keptByMerge`) it looks as it did, and nothing laid over it is cut or faded by it. Nothing is
+   * drawn when it already looks as its pixels do.
+   */
+  private bakeLook(renderer: Renderer, layer: Layer, surface: LayerSurface): void {
+    const fade = layer.opacity * layer.fillOpacity
+    const shown = this.shownPixels(layer, surface)
+    if (shown.texture === surface.texture && fade === 1) return
+    // A texture is never read while it is written: its own pixels are copied first.
+    const source = shown.texture === surface.texture ? copyOf(renderer, surface.texture) : null
+    pour(renderer, source ?? shown.texture, surface.texture, carried => {
+      carried.alpha = fade
+    })
+    source?.destroy(true)
+    shown.free()
+    this.wrote(layer.id)
+  }
+
+  /**
+   * What the layers clipped on the lower one are cut to, as the stage's stencil cuts them: the
+   * lower layer's own pixels — before its mask and its adjustments, which the stencil does not
+   * read — faded by its opacity and fill, as the stencil is (`refreshClips`); taken before its
+   * look goes into them. With the one texture each clipped layer is drawn alone in.
+   */
+  private clipOf(renderer: Renderer, layer: Layer, surface: LayerSurface): Clip {
+    const stencil = copyOf(renderer, surface.texture, carried => {
+      carried.alpha = layer.opacity * layer.fillOpacity
+    })
+    const { width, height } = surface.texture
+    return { stencil, alone: RenderTexture.create({ width, height, resolution: 1 }) }
+  }
+
+  /**
+   * An upper layer clipped on the lower one, laid as the stage shows it: drawn alone where it is
+   * placed, cut on the alpha of `clip`'s stencil as the stage's stencil cuts it — the same mask —,
+   * then laid in its blend.
+   */
+  private layClipped(
+    renderer: Renderer,
+    placement: Affine,
+    carried: Sprite,
+    clip: Clip,
+    layer: Layer,
+    below: LayerSurface,
+  ): void {
+    const stencil = new Sprite(clip.stencil)
+    const cut = new Container()
+    cut.setMask({ mask: stencil, channel: 'alpha' })
+    // The paint space is shared: taken back before what holds it goes.
+    const placed = this.inSurfaceSpace(placement, carried)
+    cut.addChild(stencil, placed)
+    const holder = new Container()
+    holder.addChild(cut)
+    renderer.render({ container: holder, target: clip.alone, clear: true })
+    cut.removeChild(placed)
+    // Cleared first: `destroy` drops the effect without handing it back to Pixi's pool.
+    cut.mask = null
+    holder.destroy({ children: true, texture: false, textureSource: false })
+    const clipped = new Sprite(clip.alone)
+    clipped.blendMode = BLEND_BY_MODE[layer.blend]
+    const laying = new Container()
+    laying.addChild(clipped)
+    renderer.render({ container: laying, target: below.texture, clear: false })
+    laying.destroy({ children: true, texture: false, textureSource: false })
+  }
+
+  /**
+   * A layer's pixels as they show before they are placed: its mask cut in, then its adjustments
+   * graded in — what a merge lays, and what a `.psd` and the wand read. `free` lets go of what
+   * was made for it, never of the layer's own texture.
+   */
+  protected shownPixels(layer: Layer, surface: LayerSurface): ShownPixels {
+    const cut = layer.mask?.enabled ? this.maskedPixels(layer, surface) : null
+    const graded = this.gradedPixels(layer, cut ?? surface.texture)
+    // Graded, what was cut is read already: let go at once rather than held beside it.
+    if (graded) cut?.destroy(true)
+    const made = graded ?? cut
+    return { texture: made ?? surface.texture, free: () => made?.destroy(true) }
   }
 
   /**
@@ -235,10 +371,9 @@ export abstract class CanvasPixels extends CanvasBrush {
     const frame = this.documentRect()
     const renderer = this.app?.renderer
     if (!frame || !renderer) return null
-    const read = this.asDocument(() =>
-      renderer.extract.pixels({ target: this.world, frame: rectangleOf(frame), resolution: 1 }),
+    return this.asDocument(() =>
+      this.readStraight(renderer, { target: this.world, frame: rectangleOf(frame), resolution: 1 }),
     )
-    return { width: read.width, height: read.height, pixels: read.pixels }
   }
 
   /** A surface's pixels as the bytes of a PNG — what a `.ora` keeps of each. */
@@ -262,7 +397,11 @@ export abstract class CanvasPixels extends CanvasBrush {
     const renderer = this.app?.renderer
     if (!renderer) return null
 
-    const canvas = renderer.extract.canvas({ target, ...(frame ? { frame } : {}), resolution: 1 })
+    const canvas = this.canvasStraight(renderer, {
+      target,
+      ...(frame ? { frame } : {}),
+      resolution: 1,
+    })
     // A JPEG holds no transparency: what had none lands on white, as every editor exports it.
     if (encoding.type === 'image/jpeg') {
       const context = canvas.getContext('2d')
@@ -293,7 +432,10 @@ export abstract class CanvasPixels extends CanvasBrush {
   }
 }
 
-/** What a layer holds that changes nothing drawn: how it is called, locked, folded in Layers. */
-const UNDRAWN = new Set(['name', 'locked', 'collapsed'])
+/**
+ * What a layer holds that changes nothing drawn: how it is called, locked, folded in Layers — a
+ * group, or the adjustments under a layer.
+ */
+const UNDRAWN = new Set(['name', 'locked', 'collapsed', 'adjustmentsFolded'])
 
 const rectangleOf = ({ x, y, width, height }: Rect): Rectangle => new Rectangle(x, y, width, height)

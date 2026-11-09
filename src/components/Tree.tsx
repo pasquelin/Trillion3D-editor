@@ -145,7 +145,7 @@ export function Tree<T extends TreeNode>(props: TreeProps<T>) {
     if (
       onInsert === undefined ||
       !(selectable?.(row.node) ?? true) ||
-      !(props.insertable?.(row.node) ?? true)
+      !(props.insertable?.(row.node, dragged ?? []) ?? true)
     )
       return into ? { zone: 'into' } : null
     const box = event.currentTarget.getBoundingClientRect()

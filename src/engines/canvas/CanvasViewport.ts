@@ -1,13 +1,12 @@
-import { AlphaFilter, Assets, Container, Sprite, type Texture } from 'pixi.js'
+import { Assets, Container, Sprite, type Texture } from 'pixi.js'
 import { type GroupLayer, type Transform } from './canvasState'
 import { sameSize, type Size } from '../core/geometry'
 import type { CanvasTool } from './canvasTool'
 import { containIn, sameViewport, type CanvasView, type Viewport } from './viewport'
-import { BLEND_BY_MODE } from './canvasEngineSupport1'
-import { lease } from './canvasEngineSupport2'
-import { CanvasLayerTree } from './CanvasLayerTree'
+import { hangPasses, lease } from './canvasEngineSupport2'
+import { CanvasLayerGradings } from './CanvasLayerGradings'
 
-export abstract class CanvasViewport extends CanvasLayerTree {
+export abstract class CanvasViewport extends CanvasLayerGradings {
   protected abstract place(target: Container, transform: Transform, box: Size): void
 
   protected abstract render(): void
@@ -15,8 +14,6 @@ export abstract class CanvasViewport extends CanvasLayerTree {
   protected abstract forgetHover(): void
 
   public abstract dropCrop(): void
-
-  protected abstract tuneSoftener(): void
 
   protected abstract closeStroke(): void
 
@@ -28,28 +25,26 @@ export abstract class CanvasViewport extends CanvasLayerTree {
     }
 
     container.visible = layer.visible
-    container.alpha = layer.opacity
-    container.blendMode = BLEND_BY_MODE[layer.blend]
     // A group composites on itself before the stack sees it, which is what an offscreen pass
-    // does — and a neutral filter is the only way v8 offers to ask for one. Without it a
-    // container's `blendMode` is merely inherited, and every child overwrites it with its own;
-    // its `alpha` multiplies per child, so two overlapping layers show through each other.
+    // does — and a pass is the only way v8 offers to ask for one. Without it a container's
+    // `blendMode` is merely inherited, and every child overwrites it with its own.
     //
     // Only where it would show, because the pass costs a render target per group.
-    const composed = layer.isolation === 'isolate' || layer.blend !== 'normal' || layer.opacity < 1
-    // Written only when it turns: Pixi copies and freezes the array on every assignment, and
-    // this runs for every group of the document on every state it is handed.
-    if (composed !== (container.filters ?? []).length > 0) {
-      container.filters = composed ? [this.isolationPass()] : []
-    }
+    const composed = layer.isolation === 'isolate' || layer.blend !== 'normal'
+    // Its adjustments grade what it composes, its opacity fades the composite, and its blend lays
+    // it over what is under it — passes, since Pixi lays a node's passes in the passes' own blend
+    // and never in the node's. Each is that offscreen pass already. Neither its blend nor its
+    // opacity is written on the node: the nodes inside that inherit its blend — a clip's host, a
+    // layer drawn apart — would take it, and its alpha multiplies into each child, so two
+    // overlapping layers of a group at 50 % showed through each other.
+    container.alpha = 1
+    const graded = this.gradingsOf(layer)
+    const fade = this.fadeOf(layer)
+    const blend = this.blendPassOf(layer.blend)
+    const own = [...graded, ...(fade ? [fade] : []), ...(blend ? [blend] : [])]
+    hangPasses(container, own.length > 0 ? own : composed ? [this.isolationPass()] : [])
     // A group holds no texture, so the document is the box its origin is a fraction of.
     this.place(container, layer.transform, box)
-  }
-
-  protected isolationPass(): AlphaFilter {
-    // One per engine, shared by every isolated group: a filter carries no per-object state.
-    this.isolation ??= new AlphaFilter()
-    return this.isolation
   }
 
   /**
@@ -179,13 +174,10 @@ export abstract class CanvasViewport extends CanvasLayerTree {
     // A frame belongs to the tool that placed it: leaving it up under the brush would keep ⏎
     // bound to a crop nothing on screen still explains.
     if (tool !== 'crop') this.dropCrop()
-    // A stroke belongs to the tool that began it: going on with the next one's dabs would mix two
-    // tools — a clone's copy under a brush's ink — in one entry.
+    // A stroke belongs to the tool that began it: it would go on laying that tool's dabs — the
+    // clone stamp's copy, say — under a bar that shows another.
     if (tool !== this.tool) this.closeStroke()
     this.tool = tool
-    this.tuneSoftener()
-    // The pencil and the brush read the same settings and spread them differently: switching
-    // between them changes the edge with nothing else moving.
     // The chrome belongs to the tool that draws it: without this the move tool's grips stayed on
     // screen under the brush until something else happened to invalidate.
     this.forgetHover()

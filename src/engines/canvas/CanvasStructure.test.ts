@@ -57,6 +57,43 @@ describe('keeping surfaces for an undo', () => {
     expect(canvasGpu().texturesCreated).toBe(before + 2)
   })
 
+  /** Two layers of 4096²: one keep of both is twice the budget. */
+  const BIG: CanvasState = { ...TWO_LAYERS, width: 4096, height: 4096 }
+
+  // Two parts of one entry, each a whole budget: the second evicted the first, which the entry's
+  // own rollback, or the ⌘Z after it, then could not pour back.
+  it('spares what every part of the step being made kept, until the step is over', async () => {
+    const { engine } = await mounted(BIG)
+    const entry = engine.holdStep()
+    const firstPart = engine.holdStep()
+    const first = engine.keepSurfaces(['layer-1'], 'part:1')
+    firstPart()
+    const secondPart = engine.holdStep()
+    const second = engine.keepSurfaces(['ink'], 'part:2')
+    secondPart()
+
+    expect(first && engine.holdsSurfaces(first)).toBe(true)
+    expect(second && engine.holdsSurfaces(second)).toBe(true)
+    entry()
+  })
+
+  // Spared until the move was over, ten crops of a large picture jumped over kept gigabytes.
+  it('keeps no more than the budget and one step across a jump of several', async () => {
+    const { engine } = await mounted(BIG)
+    const tokens: (string | null)[] = []
+    for (let n = 0; n < 3; n += 1) {
+      const step = engine.holdStep()
+      tokens.push(engine.keepSurfaces(null, `crop:${n}`))
+      step()
+    }
+
+    expect(tokens.map(token => token !== null && engine.holdsSurfaces(token))).toEqual([
+      false,
+      false,
+      true,
+    ])
+  })
+
   // An entry that left the history without being undone: nothing will ever pour its copies back.
   it('lets go of what the entries named kept, and of nothing else', async () => {
     const { engine } = await mounted(TWO_LAYERS)
@@ -95,6 +132,22 @@ describe('a duplicate’s pixels', () => {
     engine.copyInto('missing', 'other')
 
     expect(canvasGpu().texturesCreated).toBe(before + 1)
+  })
+
+  // The step that brought the copy not done, what is held for it would wait for good — and a
+  // surface it left ate the room real undos are kept in.
+  it('lets go of what is held for a copy that will not come back', async () => {
+    const withCopy = { ...TWO_LAYERS, layers: [...TWO_LAYERS.layers, pixelLayer('copy', 'Copy')] }
+    const { engine } = await mounted(withCopy)
+    const copy = canvasGpu().textures.at(-1)
+    engine.apply(TWO_LAYERS)
+    engine.copyInto('ink', 'copy')
+    const held = canvasGpu().textures.at(-1)
+
+    engine.dropPictures(['copy'])
+
+    expect(copy?.destroyed).toBe(true)
+    expect(held?.destroyed).toBe(true)
   })
 
   // Without it the copy claimed a mask and showed a blank one, which a save then wrote.

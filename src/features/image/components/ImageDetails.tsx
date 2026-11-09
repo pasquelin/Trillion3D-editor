@@ -13,25 +13,37 @@ import { HINT_LEFT } from '@/helpers/tooltip'
 import { ToggleRow } from '@/features/details/fields'
 import { MAX_PICTURE_SIDE } from '../imageFiles'
 import { sizeWanted } from '../pictureSize'
-import { usePictureStack } from './frontPicture'
+import { usePickedAdjustment, usePictureStack, type PictureStack } from './frontPicture'
+import { LayerAdjustmentDetails } from './LayerAdjustmentDetails'
 import { LayerDetails } from './LayerDetails'
 
 /**
  * The Details face of a picture in front: the picture itself, then the layer armed in its stack —
- * AI Desktop Studio's `CanvasInspector` (its size) and `LayerInspector`. Every control calls the
- * action an agent would.
+ * AI Desktop Studio's `CanvasInspector` (its size) and `LayerInspector` — or the adjustment of it
+ * picked in the Layers panel. Every control calls the action an agent would.
  */
 export function ImageDetails({ path }: { path: string }) {
   const { t } = useTranslation()
   const state = usePictureStack(path)
   if (!state) return <EmptyState icon={mdiImageOutline} message={t('image.loading')} />
 
-  const layer = layerById(state, state.activeLayerId)
   return (
     <div className={cn(PANEL_SCROLL, 'overflow-x-hidden')}>
       <PictureSection path={path} width={state.width} height={state.height} />
-      {layer && <LayerDetails path={path} state={state} layer={layer} />}
+      <ArmedDetails path={path} state={state} />
     </div>
+  )
+}
+
+/** The armed layer, or the adjustment of it picked in the Layers panel. */
+function ArmedDetails({ path, state }: { path: string; state: PictureStack }) {
+  const picked = usePickedAdjustment(path, state)
+  const layer = layerById(state, state.activeLayerId)
+  if (!layer) return null
+  return picked ? (
+    <LayerAdjustmentDetails key={picked.id} path={path} layer={layer} adjustment={picked} />
+  ) : (
+    <LayerDetails path={path} state={state} layer={layer} />
   )
 }
 

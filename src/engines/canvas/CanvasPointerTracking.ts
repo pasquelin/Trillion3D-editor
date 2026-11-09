@@ -13,13 +13,13 @@ import { box, constrainedTo, shapeGeometry } from './shapeGeometry'
 import type { Point } from '../core/geometry'
 import { onWholePixels } from './pixelGrid'
 import { toDocument } from './viewport'
-import type { BrushTarget } from './canvasEngineSupport1'
+import { isDabTool } from './canvasEngineSupport2'
 import { CanvasPainting } from './CanvasPainting'
 
 export abstract class CanvasPointerTracking extends CanvasPainting {
   protected abstract hovering(host: Point, keys: { shiftKey: boolean; altKey: boolean }): void
 
-  protected abstract stroke(target: BrushTarget, from: Point, to: Point): void
+  protected abstract stroke(from: Point, to: Point): boolean
 
   protected abstract setCropping(rect: Rect | null): void
 
@@ -31,7 +31,7 @@ export abstract class CanvasPointerTracking extends CanvasPainting {
     // Two things follow the pointer without a gesture: the rulers echo it, and the brush ring
     // rides on it. Either one makes an idle move cost one overlay frame; neither armed, and it
     // costs none.
-    if (this.view.rulers || this.ringed()) this.overlay.invalidate()
+    if (this.view.rulers || isDabTool(this.tool)) this.overlay.invalidate()
 
     const gesture = this.gesture
     if (gesture.kind === 'none') return this.hovering(host, event)
@@ -108,9 +108,10 @@ export abstract class CanvasPointerTracking extends CanvasPainting {
     if (to) this.options.layers.translate(gesture.id, to.x, to.y)
   }
 
+  /** One move of a stroke: the screen drawn again once for its dabs, when they wrote. */
   private trackPaint(gesture: Extract<typeof this.gesture, { kind: 'paint' }>, point: Point): void {
-    this.stroke(gesture.target, gesture.from, point)
-    this.gesture = { kind: 'paint', from: point, target: gesture.target }
+    if (this.stroke(gesture.from, point)) this.render()
+    this.gesture = { kind: 'paint', from: point }
   }
 
   /**

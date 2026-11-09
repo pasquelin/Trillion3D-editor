@@ -2,7 +2,7 @@ import type { History } from '@/core/history'
 import type { CanvasEngine } from '@/engines/canvas/CanvasEngine'
 import type { CanvasState } from '@/engines/canvas/canvasState'
 import { settledWithin } from '@/helpers/settledWithin'
-import { canvasEntryOf, canvasPathOf, useCanvases } from '@/stores/canvases'
+import { canvasEntryOf, canvasPathOf, handEnginesWith, useCanvases } from '@/stores/canvases'
 
 /**
  * What the rest of the editor asks of a tab's engine: its pixels for a save, a patch replayed for
@@ -20,10 +20,16 @@ export type CanvasHost = Pick<
   | 'handsFree'
   | 'keepSurfaces'
   | 'restoreSurfaces'
+  | 'holdsSurfaces'
+  | 'holdStep'
   | 'releaseSteps'
+  | 'stepTo'
+  | 'mergeReady'
   | 'mergeInto'
+  | 'flattenReady'
   | 'flattenInto'
   | 'copyInto'
+  | 'dropPictures'
   | 'cropSurfaces'
   | 'recutSurfaces'
   | 'resampleSurfaces'
@@ -37,6 +43,7 @@ export type CanvasHost = Pick<
   | 'invertMask'
   | 'layerPictures'
   | 'flattenedPixels'
+  | 'gradesPixels'
 >
 
 /**
@@ -80,6 +87,17 @@ export function canvasHost(path: string): CanvasHost | null {
   return entry ? (held.get(entry.generation)?.host ?? null) : null
 }
 
+// A stack the store hands an engine without writing it — the same again after a step that failed
+// half through (`rehand`): brought there as a step brings it.
+handEnginesWith((path, state) => canvasHost(path)?.stepTo(state))
+
+/**
+ * Whether the picture's page compiles the gradings' passes: its engine's capability, which never
+ * changes. With no engine yet nothing is drawn, and the edits that would draw them wait for one —
+ * so allowed, as an engine not mounted yet answers.
+ */
+export const gradesPixelsAt = (path: string): boolean => canvasHost(path)?.gradesPixels() ?? true
+
 /** The engine of a generation and where it is shown, when an engine and not a double holds it. */
 export const shownEngine = (generation: number): ShownEngine | null =>
   held.get(generation)?.shown ?? null
@@ -104,11 +122,18 @@ useCanvases.subscribe((state, previous) => {
  * Discard History, past the step limit, a step forgotten: nothing will replay it.
  */
 function sweepSteps(state: Canvases, previous: Canvases): void {
-  const before = new Map(
-    Object.values(previous.entries).map(entry => [entry.generation, entry.history]),
-  )
-  for (const { generation, history } of Object.values(state.entries)) {
-    const was = before.get(generation)
+  // By generation only for a picture that moved: the map is built for it alone, once.
+  let byGeneration: Map<number, History<CanvasState>> | null = null
+  const wasOf = (path: string, generation: number): History<CanvasState> | undefined => {
+    const there = previous.entries[path]
+    if (there?.generation === generation) return there.history
+    byGeneration ??= new Map(
+      Object.values(previous.entries).map(entry => [entry.generation, entry.history]),
+    )
+    return byGeneration.get(generation)
+  }
+  for (const [path, { generation, history }] of Object.entries(state.entries)) {
+    const was = wasOf(path, generation)
     if (!was || was === history) continue
     const gone = idsLeaving(was, history)
     if (gone.length) held.get(generation)?.host.releaseSteps(gone)
@@ -117,53 +142,23 @@ function sweepSteps(state: Canvases, previous: Canvases): void {
 
 type Step = History<CanvasState>['past'][number]
 
-/** How many entries a history holds, done and undone. */
-const sizeOf = ({ past, future }: History<CanvasState>): number => past.length + future.length
+/**
+ * The ids an entry holds things under: its own, and each of its parts' (`composed`) — a part keeps
+ * its pixels under its own id, never let go otherwise.
+ */
+const ownersOf = (step: Step): string[] => [step.id, ...(step.parts ?? []).flatMap(ownersOf)]
 
-/** A history's entry at `at`, oldest first: what is done, then what would be redone. */
-const entryAt = ({ past, future }: History<CanvasState>, at: number): Step | undefined =>
-  past[at] ?? future[at - past.length]
-
-/** The ids of `history`'s entries from `from` up to `to`. */
-function idsIn(history: History<CanvasState>, from: number, to: number): string[] {
-  const ids: string[] = []
-  for (let at = from; at < to; at += 1) {
-    const id = entryAt(history, at)?.id
-    if (id !== undefined) ids.push(id)
-  }
-  return ids
-}
-
-/** Where `entry` is in `history`, looked for from its end down to `from`; -1 when it is not. */
-function lastIndexIn(history: History<CanvasState>, entry: Step | undefined, from: number): number {
-  for (let at = sizeOf(history) - 1; at >= from; at -= 1)
-    if (entryAt(history, at) === entry) return at
-  return -1
-}
+/** The ids of a history's entries, done and undone, their parts' with them. */
+const idsOf = ({ past, future }: History<CanvasState>): string[] =>
+  [...past, ...future].flatMap(ownersOf)
 
 /**
- * The ids `was` held and `now` holds nowhere — an entry undone stays, to be redone. Only what can
- * leave is looked at: a history changes at its ends — its oldest entries dropped past the limit
- * or forgotten, the future a new step clears, the top a tick of a drag replaces with one of the
- * same id — while an undo, a redo or a jump moves entries across. By id: an id two entries share
- * is gone only once both are.
+ * The ids `was` held and `now` holds nowhere — an entry undone stays, to be redone. By id: an id
+ * two entries share is gone only once both are. A few hundred ids at most, cheap at every tick.
  */
 function idsLeaving(was: History<CanvasState>, now: History<CanvasState>): string[] {
-  const size = sizeOf(was)
-  const kept = sizeOf(now)
-  const first = entryAt(now, 0)
-  const top = entryAt(now, kept - 1)
-  let start = 0
-  while (start < size && entryAt(was, start) !== first) start += 1
-  // Past `now`'s top when that one is new: a step run, or a tick replacing the last.
-  let end = lastIndexIn(was, top, start) + 1
-  if (end === 0) end = lastIndexIn(was, entryAt(now, kept - 2), start) + 1
-  const gone = [...idsIn(was, 0, start), ...idsIn(was, Math.max(start, end), size)].filter(
-    id => id !== top?.id,
-  )
-  if (!gone.length) return gone
-  const staying = new Set(idsIn(now, 0, kept))
-  return [...new Set(gone)].filter(id => !staying.has(id))
+  const staying = new Set(idsOf(now))
+  return [...new Set(idsOf(was))].filter(id => !staying.has(id))
 }
 
 /** How long an engine may take to come up — a first visit compiles its shaders. */

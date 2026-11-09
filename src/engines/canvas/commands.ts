@@ -1,14 +1,18 @@
 import type { BlendMode } from '@shared/domain/canvasBlend'
-import { commandId, replaceField, type Command } from '@/core/history'
+import { commandId, fieldsId, replaceField, type Command } from '@/core/history'
 import type { Point, Size } from '../core/geometry'
 import { readParams, type AdjustmentParams } from './adjustmentParams'
 import {
   allLayers,
   canRemoveLayer,
   clampOpacity,
+  folded,
+  folds,
   isGroup,
   layerById,
+  mapLayer,
   mapLayers,
+  parentIdOf,
   updateSiblings,
   wholeBox,
   type CanvasState,
@@ -19,7 +23,7 @@ import {
   type TextLayer,
   type Transform,
 } from './canvasState'
-import { restructure } from './commandsStructure'
+import { collapseLayer, restructure } from './commandsStructure'
 
 /** The history id of the step that added layer `id` — what tells a caption just opened apart. */
 export const addLayerId = (id: string): string => commandId('layer:add', [id])
@@ -67,9 +71,7 @@ export function removeLayer(id: string): Command<CanvasState> {
   // would put back at the right depth.
   return restructure(
     `layer:remove:${id}`,
-    // Guarded here as well as in `refuses`: a redo replays `apply` against whatever state the
-    // stack has reached, which is not the one the command was pushed against.
-    state => (refusesRemoval(state, id) ? state : withoutLayer(state, id)),
+    state => withoutLayer(state, id),
     state => refusesRemoval(state, id),
   )
 }
@@ -169,14 +171,6 @@ export function setLayerAdjustment(id: string, given: AdjustmentParams): Command
     }),
   }
 }
-
-/**
- * What a partial patch is called: its layer AND the fields it sets. Two entries merge on their id
- * keeping the last one's apply, which is exact only when both set the same fields — a size merged
- * into the words being typed came back on ⇧⌘Z without the words.
- */
-const fieldsId = (label: string, changes: object): string =>
-  commandId(label, Object.keys(changes).sort())
 
 /** The words of a caption, and how they are set. Its own command, like the grading values. */
 export function setLayerText(
@@ -289,17 +283,6 @@ function patch(
   }
 }
 
-function mapLayer(
-  state: CanvasState,
-  id: string,
-  change: (layer: Layer) => Layer | undefined,
-): CanvasState {
-  return {
-    ...state,
-    layers: mapLayers(state.layers, layer => (layer.id === id ? (change(layer) ?? layer) : layer)),
-  }
-}
-
 /**
  * Where the moved layer ends up, as an absolute position rather than a step: commands merged
  * into one gesture keep the first one's `revert` and the last one's `apply`, so a relative one
@@ -325,13 +308,17 @@ export function translateLayer(id: string, x: number, y: number): Command<Canvas
 
 /** What the engine will be asked to paint back when this entry is stepped over. */
 type PixelPort = {
-  /** `false` when the patch has been thrown away, and the entry can no longer be replayed. */
-  restore: (patchId: string, side: 'before' | 'after') => boolean
   /**
-   * Told when a replay found nothing. The tiles can go without anyone hearing — a resurface
-   * drops them all — and the entry left behind is a ⌘Z that visibly does nothing.
+   * Brings the engine to the stack a replay starts from: a redo or a jump reaches it before the
+   * store hands it over, and the layer the tiles go back on may not be drawn yet.
    */
-  lost: (patchId: string) => void
+  sync: (state: CanvasState) => void
+  /**
+   * `false` when the patch has been thrown away — a resurface drops every tile without anyone
+   * hearing — and the entry can no longer be replayed: it says so (`failed`), and the history
+   * takes it out rather than keep a ⌘Z that visibly does nothing.
+   */
+  restore: (patchId: string, side: 'before' | 'after') => boolean
 }
 
 /** The history id of the stroke whose tiles the engine keeps under `patchId`. */
@@ -346,16 +333,24 @@ export function paintPixels(patchId: string, port: PixelPort): Command<CanvasSta
   // The layer already holds the "after" pixels when the entry is pushed; blitting them back on
   // that first apply would be a GPU pass for a texture that is already right.
   let recorded = true
+  // A replay with no tiles to lay is not done (`failed`).
+  let failed = false
 
   return {
     id: paintPixelsId(patchId),
+    failed: () => failed,
     apply: state => {
+      failed = false
       if (recorded) recorded = false
-      else if (!port.restore(patchId, 'after')) port.lost(patchId)
+      else {
+        port.sync(state)
+        failed = !port.restore(patchId, 'after')
+      }
       return state
     },
     revert: state => {
-      if (!port.restore(patchId, 'before')) port.lost(patchId)
+      port.sync(state)
+      failed = !port.restore(patchId, 'before')
       return state
     },
   }
@@ -438,16 +433,16 @@ export function clearGuides(): Command<CanvasState> {
 }
 
 /**
- * Folds a group, or opens it. Adds no history entry, like the selection — though an undo of the
- * edit before it does put the fold back, since a command reverts the whole layer it patched.
+ * Every row up to layer `id`'s own shown in the Layers panel, and its own: the groups above it
+ * opened, and its folded rows — a group's, or its adjustments. Out of the history, as a fold is.
  */
-export function collapseLayer(state: CanvasState, id: string, collapsed: boolean): CanvasState {
-  return {
-    ...state,
-    layers: mapLayers(state.layers, layer =>
-      layer.id === id && isGroup(layer) ? { ...layer, collapsed } : layer,
-    ),
+export function revealLayer(state: CanvasState, id: string): CanvasState {
+  let next = state
+  for (let at: string | null = id; at !== null; at = parentIdOf(next, at)) {
+    const layer = layerById(next, at)
+    if (layer && folds(layer) && folded(layer)) next = collapseLayer(next, at, false)
   }
+  return next
 }
 
 /** Selection stays out of the history: nobody wants ⌘Z to give them back a selected layer. */
@@ -463,6 +458,7 @@ export function selectLayer(state: CanvasState, id: string | null): CanvasState 
  * would mean rebuilding a tree from a path, and getting it subtly wrong.
  */
 export {
+  collapseLayer,
   flipImage,
   flipLayer,
   groupLayers,

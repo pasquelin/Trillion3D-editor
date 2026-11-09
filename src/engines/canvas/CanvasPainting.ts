@@ -5,6 +5,7 @@ import { layerMatrix, placementOf, surfaceTransform, type Affine } from './layer
 import { guideNear, GUIDE_GRAB, type Axis } from './guides'
 import type { Point } from '../core/geometry'
 import type { LayerSurface, BrushTarget } from './canvasEngineSupport1'
+import { matrixOf } from './CanvasDocument'
 import { CanvasInteraction } from './CanvasInteraction'
 
 export abstract class CanvasPainting extends CanvasInteraction {
@@ -26,15 +27,7 @@ export abstract class CanvasPainting extends CanvasInteraction {
   protected inSurfaceSpace(toSurface: Affine, content: Container): Container {
     this.paintSpace.removeChildren()
     this.paintSpace.addChild(content)
-    this.paintMatrix.set(
-      toSurface.a,
-      toSurface.b,
-      toSurface.c,
-      toSurface.d,
-      toSurface.tx,
-      toSurface.ty,
-    )
-    this.paintSpace.setFromMatrix(this.paintMatrix)
+    this.paintSpace.setFromMatrix(matrixOf(toSurface, this.paintMatrix))
     return this.paintSpace
   }
 
@@ -44,20 +37,29 @@ export abstract class CanvasPainting extends CanvasInteraction {
   }
 
   /**
-   * Opens a recording and hands back the surface's own rectangle, which the bucket then dirties
-   * whole. Counted against the texture rather than the document: tiles index the surface being
-   * written to, and the two only happen to share a size.
+   * Opens a recording on `target`'s surface, its grid counted against the texture rather than the
+   * document: tiles index the surface being written to, and the two only happen to share a size.
    */
-  protected beginPixels(target: BrushTarget): Rect {
+  protected beginPixels(target: BrushTarget): void {
+    // A new recording throws the open one away, and with it what a stroke under way lays back.
+    this.abandonStroke()
     const { width, height } = target.surface.texture
     this.patches?.begin(newId(), target.key, target.surface.texture, { width, height })
-    return { x: 0, y: 0, width, height }
   }
 
+  /** Closes the recording `beginPixels` opened: one history entry for what it wrote, if any. */
   protected endPixels(): void {
-    this.dropLocking()
     const patchId = this.patches?.end() ?? null
     if (patchId) this.options.onPixels(patchId)
+  }
+
+  /**
+   * Ends the stroke under way — the paint gesture let go, or a stroke by call laid: what it laid
+   * with let go, and its recording closed. The one end a stroke has, the engine's going aside.
+   */
+  protected endStroke(): void {
+    this.dropStroke()
+    this.endPixels()
   }
 
   /** The guide under the pointer, tested in screen pixels so it stays grabbable at any zoom. */

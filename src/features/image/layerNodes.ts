@@ -1,4 +1,17 @@
-import { isGroup, layerById, type CanvasState, type Layer } from '@/engines/canvas/canvasState'
+import {
+  adjustmentsOf,
+  isGroup,
+  layerById,
+  type CanvasState,
+  type Layer,
+  type LayerAdjustment,
+} from '@/engines/canvas/canvasState'
+
+/**
+ * Something a layer carries that the Layers panel lists as a row under it, apart from a group's
+ * layers: its adjustments. One shape for every such part, so another kind lists the same way.
+ */
+export type LayerPart = { kind: 'adjustment'; adjustment: LayerAdjustment }
 
 /** A layer as the tree walks it: `Tree` reads `id` and `parentId`, the row reads the layer. */
 export type LayerNode = {
@@ -6,17 +19,28 @@ export type LayerNode = {
   /** `null` at the root of the stack. */
   parentId: string | null
   layer: Layer
+  /** The part of `layer` this row stands for; absent, the row is the layer itself. */
+  part?: LayerPart
 }
+
+/** The row id of a part: apart from every layer's, whose ids carry no `::`. */
+const partNodeId = (layerId: string, part: LayerPart): string =>
+  `${layerId}::${part.kind}:${part.adjustment.id}`
 
 /**
  * The stack as one flat list, top of the list first — what the eye sees on top is what the hand
  * reaches first, and every editor lays it out that way. The state stores it the other way round,
- * bottom first, because that is the order it is drawn in.
+ * bottom first, because that is the order it is drawn in. `parts`: each layer's adjustments too, as
+ * rows under it before a group's layers — the Layers panel's list.
  *
- * Folding is not decided here: a group keeps its `collapsed` flag and `Tree` hides the subtree,
+ * Folding is not decided here: a layer keeps its fold (`folded`) and `Tree` hides the subtree,
  * so the same list serves whether a group is open or shut.
  */
-export function layerNodes(layers: readonly Layer[], parentId: string | null = null): LayerNode[] {
+export function layerNodes(
+  layers: readonly Layer[],
+  parentId: string | null = null,
+  parts = false,
+): LayerNode[] {
   const nodes: LayerNode[] = []
 
   for (let index = layers.length - 1; index >= 0; index -= 1) {
@@ -24,10 +48,29 @@ export function layerNodes(layers: readonly Layer[], parentId: string | null = n
     if (!layer) continue
 
     nodes.push({ id: layer.id, parentId, layer })
-    if (isGroup(layer)) nodes.push(...layerNodes(layer.children, layer.id))
+    if (parts) nodes.push(...partNodes(layer))
+    if (isGroup(layer)) nodes.push(...layerNodes(layer.children, layer.id, parts))
   }
 
   return nodes
+}
+
+/** A layer's parts as rows under it, top first like the stack: the last one to grade first. */
+function partNodes(layer: Layer): LayerNode[] {
+  return adjustmentsOf(layer)
+    .toReversed()
+    .map(adjustment => {
+      const part: LayerPart = { kind: 'adjustment', adjustment }
+      return { id: partNodeId(layer.id, part), parentId: layer.id, layer, part }
+    })
+}
+
+/**
+ * The index `image.moveAdjustment` takes, from the one the list reports for an adjustment dropped
+ * among its layer's: the two count from opposite ends, and the list's leaves the moved one out.
+ */
+export function partIndex(layer: Layer, index: number): number {
+  return Math.max(0, adjustmentsOf(layer).length - 1 - index)
 }
 
 /**
@@ -49,8 +92,11 @@ export function stackIndex(
   const level = levelOf(state, parentId)
   const moved = new Set(movedIds)
   const size = level.filter(layer => !moved.has(layer.id)).length
+  // A group's adjustments are listed above its layers: the list counts them, the stack does not.
+  const parent = parentId === null ? null : layerById(state, parentId)
+  const parts = parent ? adjustmentsOf(parent).length : 0
 
-  return Math.max(0, size - index)
+  return Math.max(0, size - Math.max(0, index - parts))
 }
 
 /**

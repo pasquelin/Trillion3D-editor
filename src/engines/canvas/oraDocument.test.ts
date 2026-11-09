@@ -3,14 +3,8 @@ import '@/testing/setup-fixtures'
 import { describe, expect, it } from 'vitest'
 import { ORA_MERGED_PATH, type OraDocument } from '@shared/domain/openRaster'
 import type { LayerPixels } from './CanvasEngine'
-import {
-  DEFAULT_CANVAS,
-  adjustmentLayer,
-  groupLayer,
-  pixelLayer,
-  type CanvasState,
-  type Layer,
-} from './canvasState'
+import { DEFAULT_CANVAS, groupLayer, pixelLayer, type CanvasState, type Layer } from './canvasState'
+import { adjustmentLayer } from './canvas-fixtures'
 import { canvasFromOra, oraStackOf, oraSurfacesOf } from './oraDocument'
 
 const PNG = Uint8Array.from([137, 80, 78, 71])

@@ -1,4 +1,4 @@
-import { isGroup, type Layer } from './canvasState'
+import { adjustmentsOf, allLayers, isGroup, showsAdjustments, type Layer } from './canvasState'
 
 /**
  * What the engine has to build, as plain data: one node per layer, groups nesting.
@@ -16,12 +16,14 @@ export type CompositeNode =
       maskedBy: string | null
       /** Whether that mask hides anything: unticking the box keeps its pixels on the GPU. */
       maskEnabled: boolean
+      /** Whether it is drawn in a node of its own (`drawnApart`, `attachSurface`). */
+      apart: boolean
     }
   | { kind: 'group'; id: string; children: CompositeNode[] }
   /**
-   * A grading pass over what it covers. Photoshop's rule: everything below it in its parent, or
-   * the single layer below when it is clipped — so `children` is what the filter wraps, not what
-   * the layer contains.
+   * A grading pass over what it covers. Photoshop's rule: everything below it in its parent, or,
+   * clipped, its clipping group — the base and every layer clipped onto it under the grading —
+   * so `children` is what the filter wraps, not what the layer contains.
    */
   | { kind: 'adjust'; id: string; children: CompositeNode[] }
 
@@ -40,16 +42,42 @@ export function isMaskKey(key: string): boolean {
   return key.endsWith(MASK_SUFFIX)
 }
 
+/** The layer wearing the mask a mask key names. */
+export const maskWearer = (key: string): string => key.slice(0, -MASK_SUFFIX.length)
+
+/**
+ * Whether a layer that draws is drawn in a node of its own, its sprite laid normal inside, which
+ * carries its mask, its adjustments and its blend as passes, the blend last, over the stack: an
+ * adjustment of it shows, or its blend is not normal while its mask or its clip cuts it. Pixi lays
+ * a cut in a pass of its own, and a sprite's blend inside a pass reads the pass's empty texture,
+ * not the stack. A plain layer keeps the cheap path: its sprite blends itself.
+ */
+export function drawnApart(layer: Layer): boolean {
+  if (isGroup(layer) || layer.kind === 'adjustment') return false
+  if (showsAdjustments(layer)) return true
+  return layer.blend !== 'normal' && (layer.mask?.enabled === true || layer.clipped)
+}
+
 /** Bottom first, like the stack itself: the last node is the one the eye sees on top. */
 export function composite(layers: readonly Layer[]): CompositeNode[] {
   let base: string | null = null
+  // Where the clipping group on top of the level starts: its base's node, everything after it
+  // clipped onto it. Taking the last node alone graded a layer clipped onto the base without the
+  // base under it.
+  let group = 0
   const nodes: CompositeNode[] = []
   for (const layer of layers) {
     if (layer.kind === 'adjustment') {
-      const covered = layer.clipped ? nodes.splice(-1) : nodes.splice(0)
+      // Unclipped, it covers the whole level, and its pass becomes what a clipped one wraps next.
+      if (!layer.clipped) group = 0
+      // The pass takes the place of what it covers: a chain of clipped gradings nests, each one
+      // over the previous, and none reaches past the base.
+      const covered = nodes.splice(group)
       if (covered.length > 0) nodes.push({ kind: 'adjust', id: layer.id, children: covered })
       continue
     }
+
+    if (!layer.clipped) group = nodes.length
 
     if (isGroup(layer)) {
       if (!layer.clipped) base = layer.id
@@ -66,9 +94,70 @@ export function composite(layers: readonly Layer[]): CompositeNode[] {
       clippedBy,
       maskedBy: layer.mask ? layer.id : null,
       maskEnabled: layer.mask?.enabled === true,
+      apart: drawnApart(layer),
     })
   }
   return nodes
+}
+
+/**
+ * What a group does to what it holds besides its adjustments, as a link of `lookChains`: hidden,
+ * faded, blended, masked, isolated. A group doing none of it — a new one — adds nothing.
+ */
+export function groupLook(group: Layer): string {
+  const isolated = isGroup(group) && group.isolation === 'isolate'
+  const look = [
+    group.visible ? '' : 'hidden',
+    group.opacity === 1 ? '' : `opacity ${group.opacity}`,
+    group.blend === 'normal' ? '' : group.blend,
+    group.mask?.enabled ? 'mask' : '',
+    isolated ? 'isolate' : '',
+  ].filter(one => one !== '')
+  return look.length === 0 ? '' : `${group.id}[${look.join(',')}]|`
+}
+
+/**
+ * What each layer with pixels of its own is seen through, by id, innermost first, read off the
+ * tree the engine draws (`composite`) so the two never part: the base it is clipped to, each shown
+ * grading pass over it — an adjustment layer of the old kind over its level or, clipped, over its
+ * clipping group alone — and each group holding it, by its shown adjustments and what else it
+ * does to them (`groupLook`). A merge, a group or an ungroup that changes one changes how that
+ * layer is seen. One walk.
+ */
+export function lookChains(layers: readonly Layer[]): Map<string, string> {
+  const byId = new Map(allLayers(layers).map(layer => [layer.id, layer]))
+  const chains = new Map<string, string>()
+  const walk = (nodes: readonly CompositeNode[], outer: string): void => {
+    for (const node of nodes) {
+      const layer = byId.get(node.id)
+      if (node.kind === 'surface')
+        chains.set(node.id, (node.clippedBy === null ? '' : clipLink(node.clippedBy)) + outer)
+      else if (node.kind === 'adjust')
+        walk(node.children, layer?.visible ? `${node.id}|${outer}` : outer)
+      else {
+        const own = layer ? adjustmentsOf(layer).filter(one => one.visible) : []
+        const look = layer ? groupLook(layer) : ''
+        walk(node.children, `${own.map(one => `${node.id}/${one.id}|`).join('')}${look}${outer}`)
+      }
+    }
+  }
+  walk(composite(layers), '')
+  return chains
+}
+
+/** The link of `lookChains` a layer clipped to `baseId` starts with. */
+export const clipLink = (baseId: string): string => `clip ${baseId}|`
+
+/** The base each clipped layer is cut to, by id, as the engine draws it (`composite`). */
+export function clipBases(layers: readonly Layer[]): Map<string, string> {
+  const bases = new Map<string, string>()
+  const walk = (nodes: readonly CompositeNode[]): void => {
+    for (const node of nodes)
+      if (node.kind !== 'surface') walk(node.children)
+      else if (node.clippedBy !== null) bases.set(node.id, node.clippedBy)
+  }
+  walk(composite(layers))
+  return bases
 }
 
 /**
@@ -79,7 +168,7 @@ export function placement(nodes: readonly CompositeNode[]): string {
   return nodes
     .map(node =>
       node.kind === 'surface'
-        ? `${node.id}:${node.clippedBy ?? ''}:${node.maskedBy ?? ''}${node.maskEnabled ? '!' : ''}`
+        ? `${node.id}:${node.clippedBy ?? ''}:${node.maskedBy ?? ''}${node.maskEnabled ? '!' : ''}${node.apart ? '%' : ''}`
         : `${node.id}${node.kind === 'adjust' ? '~' : ''}(${placement(node.children)})`,
     )
     .join(' ')

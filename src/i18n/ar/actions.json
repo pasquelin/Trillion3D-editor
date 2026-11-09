@@ -499,7 +499,11 @@
       "exportJpeg": "تصدير صورة بصيغة JPEG",
       "exportWebp": "تصدير صورة بصيغة WebP",
       "exportPsd": "تصدير صورة بصيغة PSD",
-      "setAdjustment": "ضبط طبقة تعديل",
+      "setAdjustment": "ضبط تعديل لطبقة",
+      "addAdjustment": "إضافة ضبط إلى طبقة",
+      "removeAdjustment": "حذف ضبط من طبقة",
+      "moveAdjustment": "نقل ضبط من طبقة",
+      "selectAdjustment": "تحديد ضبط من طبقة",
       "rotate": "تدوير صورة",
       "flip": "قلب صورة أو طبقات",
       "resizeImage": "تغيير حجم صورة (إعادة أخذ العينات)"

@@ -1,14 +1,15 @@
 import { DEFAULT_FONT } from '@shared/domain/font'
 import type { Point, Size } from '../core/geometry'
 import { neutralParams } from './adjustmentParams'
+import { isGroup } from './canvasStateTree'
 import type {
   AdjustmentKind,
-  AdjustmentLayer,
   CanvasState,
   DrawnShape,
   GroupLayer,
   Guide,
   Layer,
+  LayerAdjustment,
   LayerBase,
   LayerLocks,
   PixelLayer,
@@ -63,18 +64,75 @@ export const ADJUSTMENT_KINDS: readonly AdjustmentKind[] = [
   'threshold',
 ]
 
-export function adjustmentLayer(
-  id: string,
-  name: string,
-  adjustment: AdjustmentKind,
-): AdjustmentLayer {
-  return {
-    ...layerBase(id, name),
-    kind: 'adjustment',
-    adjustment,
-    params: neutralParams(),
-  }
+/** An adjustment of `kind` as it is added to a layer: shown, at full strength, settings neutral. */
+export function layerAdjustment(id: string, kind: AdjustmentKind): LayerAdjustment {
+  return { id, kind, params: neutralParams(), visible: true, opacity: 1 }
 }
+
+/**
+ * Whether a layer carries adjustments: every one that draws — pixels, a caption, a shape, a group,
+ * which they grade as one — never an adjustment layer of the old kind, a grading itself.
+ */
+export const holdsAdjustments = (layer: Layer): boolean => layer.kind !== 'adjustment'
+
+const NO_ADJUSTMENTS: readonly LayerAdjustment[] = []
+
+/** The adjustments a layer carries, bottom first: none when it holds none. */
+export const adjustmentsOf = (layer: Layer): readonly LayerAdjustment[] =>
+  layer.adjustments ?? NO_ADJUSTMENTS
+
+/** Whether a layer carries adjustments at all, shown or not: rows under it in the Layers panel. */
+export const carriesAdjustments = (layer: Layer): boolean => adjustmentsOf(layer).length > 0
+
+/** Whether a layer's own adjustments grade it now: one of them at least shown. */
+export const showsAdjustments = (layer: Layer): boolean =>
+  adjustmentsOf(layer).some(one => one.visible)
+
+/** What a layer carries of its adjustments: the list, and whether its rows are folded. */
+export type CarriedAdjustments = Pick<LayerBase, 'adjustments' | 'adjustmentsFolded'>
+
+/**
+ * What a layer holds of `carried`: neither key while the list is empty, the fold only while it
+ * folds — a fold of no row left would fold the next adjustment added out of sight, and the `.ora`
+ * would write both for nothing.
+ */
+export function adjustmentKeys({
+  adjustments,
+  adjustmentsFolded,
+}: CarriedAdjustments): CarriedAdjustments {
+  if (!adjustments || adjustments.length === 0) return {}
+  return adjustmentsFolded ? { adjustments, adjustmentsFolded } : { adjustments }
+}
+
+/** `layer` carrying `carried` instead of what it did (`adjustmentKeys`). */
+export function carrying(layer: Layer, carried: CarriedAdjustments): Layer {
+  const { adjustments: _list, adjustmentsFolded: _fold, ...bare } = layer
+  return { ...bare, ...adjustmentKeys(carried) }
+}
+
+/**
+ * What a merge keeps of the layer it draws into: pixels of its own, whatever it was — a caption
+ * or a shape redrawn from its settings would wipe what was laid into it — where it shows, its look
+ * baked into those pixels (`mergeInto`): its mask cut in, its adjustments graded, its opacity and
+ * fill in their alpha. So it keeps none of them — what is laid over it would be cut or faded by
+ * them —, nor the fold of its adjustments: at full opacity, unmasked, it looks as it did. Every key
+ * of `LayerBase` but those, and nothing of the kind it was. Its blend is normal: a merge into a
+ * layer in another is refused (`mergeRule`).
+ */
+export function keptByMerge(layer: Layer): Layer {
+  const { id, name, visible, locked, blend, clipped, transform } = layer
+  const kept = { id, name, visible, locked, blend, clipped, transform, opacity: 1, fillOpacity: 1 }
+  if (isRedrawn(layer)) return { ...kept, kind: 'pixel' }
+  const { mask: _mask, ...rest } = carrying(layer, {})
+  return { ...rest, ...kept }
+}
+
+/** Whether a layer has rows under it in the Layers panel to fold: a group's, or its adjustments. */
+export const folds = (layer: Layer): boolean => isGroup(layer) || carriesAdjustments(layer)
+
+/** Whether those rows are folded away. */
+export const folded = (layer: Layer): boolean =>
+  isGroup(layer) ? layer.collapsed : layer.adjustmentsFolded === true
 
 export const TEXT_ALIGNS: readonly TextAlign[] = ['left', 'center', 'right', 'justify']
 
@@ -228,9 +286,11 @@ export {
   layerBelow,
   layerById,
   levelHolding,
+  mapLayer,
   mapLayers,
   parentIdOf,
   pickedInOrder,
   serializeCanvas,
+  shownLayers,
   updateSiblings,
 } from './canvasStateTree'

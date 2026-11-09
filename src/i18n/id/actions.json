@@ -499,7 +499,11 @@
       "exportJpeg": "Ekspor gambar sebagai JPEG",
       "exportWebp": "Ekspor gambar sebagai WebP",
       "exportPsd": "Ekspor gambar sebagai PSD",
-      "setAdjustment": "Atur lapisan penyesuaian",
+      "setAdjustment": "Atur penyesuaian lapisan",
+      "addAdjustment": "Tambahkan penyesuaian ke lapisan",
+      "removeAdjustment": "Hapus penyesuaian lapisan",
+      "moveAdjustment": "Pindahkan penyesuaian lapisan",
+      "selectAdjustment": "Pilih penyesuaian lapisan",
       "rotate": "Putar gambar",
       "flip": "Balik gambar atau lapisan",
       "resizeImage": "Ubah ukuran gambar (cuplik ulang)"

@@ -1,9 +1,10 @@
 import {
-  type AlphaFilter,
   type Application,
   Container,
   Graphics,
+  type ICanvas,
   Matrix,
+  type Renderer,
   type RenderTexture,
 } from 'pixi.js'
 import { type CanvasState, type Rect, type ShapeKind, WHITE } from './canvasState'
@@ -29,7 +30,11 @@ import type {
   AdjustPass,
 } from './canvasEngineSupport1'
 import { NO_GESTURE, FALLBACK_COLORS, FALLBACK_RULER_FONT } from './canvasEngineSupport2'
-import type { ClipProxy, Gesture, Locking, Sampling } from './canvasEngineSupport2'
+import type { ClipProxy, Gesture, Stroke, Tip, Working } from './canvasEngineSupport2'
+import { footprinting } from './footprint'
+import { SpareTiles } from './strokeBuffer'
+import { straightCanvas, straighteningPass, straightPixels, type ReadOptions } from './readback'
+import type { RgbaImage } from '@shared/domain/png'
 
 export abstract class CanvasStateBinding {
   protected abstract scene(): OverlayScene | null
@@ -104,14 +109,11 @@ export abstract class CanvasStateBinding {
   /** One per clipped layer, keyed by it: a run of three on one base takes three proxies. */
   protected readonly clips = new Map<string, ClipProxy>()
 
-  /** Built on the first isolated group, and only then: most documents never hold one. */
-  protected isolation: AlphaFilter | null = null
-
   /**
    * The stencil pass in flight, the selection it was cut from, and the stencil it owns. Held as
    * the triple because they are not the same thing to free: the holder's other children are
-   * borrowed — the brush's stamp lives as long as the engine — and only the stencil is the
-   * pass's own. `of` keeps it while that very selection object is still the one.
+   * borrowed — a stroke's stamps, a fill's sheet — and only the stencil is the pass's own. `of`
+   * keeps it while that very selection object is still the one.
    */
   protected clipping: { of: CanvasSelection; holder: Container; stencil: Graphics } | null = null
 
@@ -134,24 +136,52 @@ export abstract class CanvasStateBinding {
    */
   protected readonly pendingSnapshots = new Map<string, Uint8Array<ArrayBuffer>>()
 
-  protected readonly stamp = new Graphics()
+  /** The disc a tip is drawn from (`tipFor`), softened by `softener` when the tip is soft. */
+  protected readonly disc = new Graphics()
 
   /**
-   * What softens the edge of a dab. One instance, tuned when the brush changes and never per
-   * dab: a filter rebuilt inside a `pointermove` would recompile a shader hundreds of times
-   * across one stroke.
+   * What softens the edge of a tip. One instance, tuned when a tip is drawn and never per dab: a
+   * filter rebuilt inside a `pointermove` would recompile a shader hundreds of times across one
+   * stroke.
    */
   protected readonly softener = gaussianPasses()
-
-  /** The spread currently hung on the stamp, in document pixels. `dab` reads it rather than
-   * asking again: the number that sets the filter and the number that sizes the undo box are
-   * the same number, and two callers of one formula are two chances to disagree. */
-  protected spread = 0
 
   /** Carries the map back into a surface's own pixels — see `inSurfaceSpace`. */
   protected readonly paintSpace = new Container()
 
+  /**
+   * What `inSurfaceSpace` and a stroke's nodes are placed by (`matrixOf`): one for every dab, each
+   * node copying the one it is placed by.
+   */
   protected readonly paintMatrix = new Matrix()
+
+  /**
+   * A move's dabs made whole (`footprinting`): where the clone stamp reads its source again. One
+   * pass, hung once, as the softener is.
+   */
+  protected readonly footprint = new Container()
+
+  /** Where a stroke's tiles come from and go back to — see `SpareTiles`. */
+  protected readonly spares = new SpareTiles()
+
+  /** What a read back is made straight through on WebGL 2 (`straightPixels`), held as the softener is. */
+  protected readonly straightening = straighteningPass()
+
+  /** What `options` draws, read back straight through the engine's own pass (`straightPixels`). */
+  protected readStraight(renderer: Renderer, options: ReadOptions): RgbaImage {
+    return straightPixels(renderer, options, this.straightening)
+  }
+
+  /** The same, as a canvas the browser encodes (`straightCanvas`). */
+  protected canvasStraight(renderer: Renderer, options: ReadOptions): ICanvas {
+    return straightCanvas(renderer, options, this.straightening)
+  }
+
+  /**
+   * Whether the renderer took the blends and the GLSL ES 3.00 passes the strokes write with
+   * (`registerStrokeBlends`): WebGL 2. Without them, every write is refused (`paintNoWebGL`).
+   */
+  protected strokeBlends = false
 
   protected readonly overlay = new CanvasOverlay(() => this.scene())
 
@@ -248,11 +278,17 @@ export abstract class CanvasStateBinding {
   /** How hard the blur and sharpen brushes work, 0 to 1. Pushed in by the bar, like the wand's. */
   protected strength = DEFAULT_STRENGTH
 
-  /** The stroke under way that reads its own surface, if any — see `Sampling`. */
-  protected sampling: Sampling | null = null
+  /** The stroke under way, if any — see `Stroke`. */
+  protected stroking: Stroke | null = null
 
-  /** What the writes of a gesture on locked transparency put the alpha back with — `Locking`. */
-  protected locking: Locking | null = null
+  /** The tips strokes stamped last, the latest first — see `tipFor`. */
+  protected tips: Tip[] = []
+
+  /** What strokes read the surface into, kept from one to the next — see `Working`. */
+  protected reading: Working | null = null
+
+  /** What the clone stamp draws a move's footprint into, kept as `reading` is. */
+  protected shaping: Working | null = null
 
   /**
    * The region a drag in add, subtract or intersect is carving. Kept apart from `selection`,
@@ -316,7 +352,9 @@ export abstract class CanvasStateBinding {
    */
   protected mounting = 0
 
-  constructor(protected readonly options: CanvasEngineOptions) {}
+  constructor(protected readonly options: CanvasEngineOptions) {
+    this.footprint.filters = [footprinting()]
+  }
 
   /** Says the pixels of surface `key` were written, at a version of their own. */
   protected wrote(key: string): number {

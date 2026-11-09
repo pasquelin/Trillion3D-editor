@@ -1,6 +1,7 @@
 import { defaultFilterVert, Filter } from 'pixi.js'
 import { adjustUniformsOf, type AdjustmentStack } from '@shared/domain/adjustments'
 import { LUMA_WEIGHTS } from '@shared/domain/color'
+import { FRAGMENT_PRELUDE } from './shaderPrelude'
 
 /** Rec. 709's luma weights as GLSL: what every grading pass weighs a colour into one grey with. */
 export const LUMA = /* glsl */ `const vec3 LUMA = vec3(${LUMA_WEIGHTS.join(', ')});`
@@ -14,16 +15,13 @@ export const LUMA = /* glsl */ `const vec3 LUMA = vec3(${LUMA_WEIGHTS.join(', ')
  * way to the screen, and no layer is ever rewritten — which is what makes an adjustment free to
  * change and free to undo.
  */
-const FRAGMENT = /* glsl */ `
-in vec2 vTextureCoord;
-out vec4 finalColor;
-
-uniform sampler2D uTexture;
+const FRAGMENT = /* glsl */ `${FRAGMENT_PRELUDE}
 uniform float uExposure;
 uniform float uContrast;
 uniform float uSaturation;
 uniform float uTemperature;
 uniform float uTint;
+uniform float uAmount;
 
 ${LUMA}
 
@@ -51,9 +49,27 @@ void main(void) {
   color = mix(vec3(luma), color, uSaturation);
 
   color = max(color, vec3(0.0));
-  finalColor = vec4(color * source.a, source.a);
+  // Over the source by the adjustment's opacity, both premultiplied by the same alpha.
+  finalColor = mix(source, vec4(color * source.a, source.a), uAmount);
 }
 `
+
+/**
+ * How much of a pass's graded colour is laid over what it grades — an adjustment's opacity — as the
+ * uniform group every grading pass carries beside its own.
+ */
+export const amountUniforms = () => ({ uAmount: { value: 1, type: 'f32' } })
+
+/** Writes a pass's amount, 0 to 1, only when it changes. */
+export function mixAmountOf(filter: Filter): (amount: number) => void {
+  let said = 1
+  return amount => {
+    const uniforms = filter.resources.amountUniforms?.uniforms
+    if (!uniforms || amount === said) return
+    said = amount
+    uniforms.uAmount = amount
+  }
+}
 
 type AdjustFilter = Filter & {
   /** Pushes a stack into the pass. Uniforms only: nothing is rebuilt, nothing is reallocated. */
@@ -73,6 +89,7 @@ export function createAdjustFilter(): AdjustFilter {
         uTemperature: { value: 0, type: 'f32' },
         uTint: { value: 0, type: 'f32' },
       },
+      amountUniforms: amountUniforms(),
     },
   })
 

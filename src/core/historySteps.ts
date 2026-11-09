@@ -1,9 +1,17 @@
+import { clampAtLeast } from '@shared/numeric'
 import { markOf, redo, undo, type History } from './history'
 
 /**
- * The two moves of the Undo History panel, over `history.ts`'s commands — beside it rather than in
- * it, as that file stays ADS's own, line for line.
+ * The moves a store of documents makes along a history — the Undo History panel's jump and
+ * « Discard History », and the keyed history every store of several documents writes once per move
+ * — over `history.ts`'s steps, which know nothing of stores.
  */
+
+/** `applied` held within what `history` holds: from no step applied to every one, undone ones too. */
+const within = (
+  history: { past: readonly unknown[]; future: readonly unknown[] },
+  applied: number,
+) => clampAtLeast(applied, 0, history.past.length + history.future.length)
 
 /**
  * Undone or redone until `applied` steps stand, as one result: the caller writes it once, so what
@@ -11,11 +19,14 @@ import { markOf, redo, undo, type History } from './history'
  * moved.
  */
 export function jumpTo<S>(state: S, history: History<S>, applied: number): [S, History<S>] {
-  const target = Math.max(0, Math.min(applied, history.past.length + history.future.length))
+  const target = within(history, applied)
   let at = state
   let steps = history
-  while (steps.past.length > target) [at, steps] = undo(at, steps)
-  while (steps.past.length < target) [at, steps] = redo(at, steps)
+  // One way only: a step that could not be undone takes the rest of the past with it, one that
+  // could not be redone the rest of the future (`failed`), and the jump stops there — never to
+  // redo what it has just undone.
+  if (steps.past.length > target) while (steps.past.length > target) [at, steps] = undo(at, steps)
+  else while (steps.past.length < target && steps.future.length > 0) [at, steps] = redo(at, steps)
   return [at, steps]
 }
 
@@ -31,9 +42,24 @@ export function cleared<S>(history: History<S>): History<S> {
 export type HeldHistory<S> = { state: S; history: History<S> }
 
 /**
+ * Whether a move to `applied` steps got there: a step on the way that could not be undone or
+ * redone stops it short (`failed`), the history then standing on another mark than the one asked.
+ */
+export function reached<T>(
+  before: { past: readonly T[]; future: readonly T[]; dropped: T | null },
+  after: { past: readonly T[]; dropped: T | null },
+  applied: number,
+): boolean {
+  const at = within(before, applied) - 1
+  const { past, future, dropped } = before
+  const asked = at < 0 ? dropped : at < past.length ? past[at] : future[at - past.length]
+  return markOf(after) === asked
+}
+
+/**
  * The moves along a history every store of documents makes — ⌘Z, ⇧⌘Z, the Undo History's jump
  * and « Discard History » —, over how it reads the document of `key` (null when none is held)
- * and writes one back. Each writes once; the first three answer whether anything moved.
+ * and writes one back. Each writes once; the first three answer whether the history moved.
  */
 export function createKeyedHistory<K, S>(
   read: (key: K) => HeldHistory<S> | null,

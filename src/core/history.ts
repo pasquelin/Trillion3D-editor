@@ -18,6 +18,48 @@ export type Command<S> = {
    * step — a stroke lives in the engine's tiles, not in the document.
    */
   refuses?: (state: S) => boolean
+  /**
+   * Asked right after `apply` or `revert`: true when that move could not do what the command
+   * records — the pixels it lays or gives back gone, its rule refusing the state a redo hands it.
+   * The state then stays as it was. Not applied, it never stands in the history: not pushed, or,
+   * redone, dropped with every step recorded after it, made on a state it no longer gives. Not
+   * reverted, it stays done, and leaves with every step under it, which no undo can reach now —
+   * the future stays: the steps above it were undone cleanly and remain redoable. Asked at once
+   * rather than reported later: a jump would otherwise go on replaying the steps beyond it onto
+   * the wrong state.
+   */
+  failed?: () => boolean
+  /**
+   * Lets go of what its last apply holds for the entry — pixels kept for an undo, a picture waiting
+   * for a layer to come — when that entry will never stand in the history: a `composed` one whose
+   * other part could not be done.
+   */
+  discard?: () => void
+  /**
+   * Whether its revert can be done now — false when what it pours back is gone: the pixels kept
+   * for it, past the engine's budget. Asked by a `composed` entry of every part before it undoes
+   * any, so that it is undone whole or not at all. Required only of a command that can be a part:
+   * a stroke never is, and has none.
+   */
+  canRevert?: () => boolean
+  /**
+   * Holds what the command keeps out of the engine's budget until the release it returns is
+   * called. A `composed` entry holds its parts for the whole of its apply or revert: a later part
+   * would otherwise evict what an earlier one kept, which the rollback or the ⌘Z after it pours
+   * back.
+   */
+  hold?: () => () => void
+  /**
+   * Whether its apply moves the state by a step — a turn, a flip, an invert — rather than setting
+   * a value: two in a row are two steps, never merged into one (`runCoalescing`), whose undo would
+   * take back only one of them.
+   */
+  relative?: true
+  /**
+   * What a `composed` entry is made of. Each part holds what it keeps under its own id, which goes
+   * when the entry leaves the history.
+   */
+  parts?: readonly Command<S>[]
 }
 
 export type History<S> = {
@@ -47,7 +89,7 @@ export function emptyHistory<S>(): History<S> {
  * when nothing is left. Identity, never a count — undoing back to where the file was written
  * makes the document clean again, which a counter would keep calling modified.
  */
-export function markOf<S>(history: History<S>): Command<S> | null {
+export function markOf<T>(history: { past: readonly T[]; dropped: T | null }): T | null {
   return history.past.at(-1) ?? history.dropped
 }
 
@@ -63,11 +105,13 @@ export function canRedo(history: { future: readonly unknown[] }): boolean {
 export function run<S>(state: S, history: History<S>, command: Command<S>): [S, History<S>] {
   if (command.refuses?.(state)) return [state, history]
 
+  const next = command.apply(state)
+  if (command.failed?.()) return [state, history]
   const kept = [...history.past, command]
   const past = kept.slice(-HISTORY_LIMIT)
   // What fell off this time, or what had already fallen off before it.
   const dropped = kept.at(-HISTORY_LIMIT - 1) ?? history.dropped
-  return [command.apply(state), { past, future: [], dropped }]
+  return [next, { past, future: [], dropped }]
 }
 
 /**
@@ -80,22 +124,93 @@ export function commandId(label: string, ids: readonly string[]): string {
 }
 
 /**
- * Several commands as ONE entry in the history: applied in order, reverted in reverse.
- *
- * What the user did in one gesture is one ⌘Z — three nodes nudged together, a take laid down as
- * a picture and a sound. Here rather than in an engine because two of them compose already and
- * a third writes the same four lines the day it needs to.
+ * What a partial patch is called: its label AND the fields it sets. Two entries merge on their id
+ * keeping the last one's apply, which is exact only when both set the same fields — a size merged
+ * into the words being typed came back on redo without the words.
+ */
+export const fieldsId = (label: string, changes: object): string =>
+  commandId(label, Object.keys(changes).sort())
+
+/**
+ * Several commands as ONE entry in the history: applied in order, reverted in reverse — what the
+ * user did in one gesture is one ⌘Z: three nodes nudged together, layers merged as one step. Done
+ * or undone whole, never half (`canRevert`), its parts held as one step meanwhile (`hold`).
  */
 export function composed<S>(id: string, parts: readonly Command<S>[]): Command<S> {
+  let failed = false
+  const canRevert = () => parts.every(part => part.canRevert?.() !== false)
+  // Held only when a part holds anything: a drag of several layers makes one per pointer move.
+  const held = parts.some(part => part.hold)
+    ? () => {
+        const releases = parts.map(part => part.hold?.())
+        return () => releases.forEach(release => release?.())
+      }
+    : undefined
+  // What a part has, the whole carries — no more: a gesture of plain parts still merges
+  // (`runCoalescing`), and what no part holds is never held.
+  const any = (has: (part: Command<S>) => unknown): boolean => parts.some(has)
   return {
     id,
-    apply: state => parts.reduce((current, part) => part.apply(current), state),
-    revert: state => parts.reduceRight((current, part) => part.revert(current), state),
+    // A part not done is the whole not done: the parts done before it are undone — what they have
+    // just kept is there, so they can be — and let go of what they hold for an entry that will
+    // never stand.
+    apply: state =>
+      holding(held, () => {
+        failed = false
+        let current = state
+        for (const [at, part] of parts.entries()) {
+          current = part.apply(current)
+          if (!part.failed?.()) continue
+          failed = true
+          for (let back = at - 1; back >= 0; back -= 1) {
+            const done = parts[back]
+            current = done.revert(current)
+            if (done.failed?.())
+              throw new Error(`${done.id} could not be undone just after it was done`)
+            done.discard?.()
+          }
+          return state
+        }
+        return current
+      }),
+    // Every part asked first (`canRevert`): one that cannot be undone leaves the whole done, none
+    // undone — never half.
+    revert: state =>
+      holding(held, () => {
+        failed = !canRevert()
+        if (failed) return state
+        let current = state
+        for (let at = parts.length - 1; at >= 0; at -= 1) {
+          const part = parts[at]
+          current = part.revert(current)
+          if (part.failed?.())
+            throw new Error(`${part.id} could not be undone though it said it could`)
+        }
+        return current
+      }),
+    canRevert: any(part => part.canRevert) ? canRevert : undefined,
+    hold: held,
+    failed: any(part => part.failed || part.canRevert) ? () => failed : undefined,
+    relative: any(part => part.relative) ? true : undefined,
+    // What its parts hold, they hold under their own ids, released with it: named only when a
+    // part holds anything, so that a gesture of plain parts stays plain.
+    parts: any(part => part.discard || part.parts) ? parts : undefined,
+    discard: any(part => part.discard) ? () => parts.forEach(part => part.discard?.()) : undefined,
     // Refused only when EVERY part refuses: a gesture where one of three nodes cannot move is
     // still a gesture, and it is the whole that is pushed. Carried at all because a `composed`
     // that ignored its parts' refusals would push an entry doing nothing — the very thing
     // `refuses` was added to stop, silently defeated by the combinator of its own module.
     refuses: state => parts.every(part => part.refuses?.(state) === true),
+  }
+}
+
+/** `move` run with what `hold` holds held until it is over, thrown or not (`Command.hold`). */
+export function holding<T>(hold: (() => () => void) | undefined, move: () => T): T {
+  const release = hold?.()
+  try {
+    return move()
+  } finally {
+    release?.()
   }
 }
 
@@ -141,7 +256,10 @@ export function runCoalescing<S>(
   if (command.refuses?.(state)) return [state, history]
 
   const last = history.past.at(-1)
-  if (!last || last.id !== command.id) return run(state, history, command)
+  // Only plain commands merge: the entry keeps the first one's revert and the last one's apply,
+  // and nothing else — a failure, a keep, a hold or a part would be lost with the rest.
+  if (!last || last.id !== command.id || ![command, last].every(plain))
+    return run(state, history, command)
 
   return [
     command.apply(state),
@@ -152,6 +270,18 @@ export function runCoalescing<S>(
     },
   ]
 }
+
+/**
+ * Whether a command is its apply and its revert, nothing else to keep with it, and sets a value
+ * rather than moving by a step (`relative`).
+ */
+const plain = <S>(command: Command<S>): boolean =>
+  !command.canRevert &&
+  !command.failed &&
+  !command.hold &&
+  !command.discard &&
+  !command.parts &&
+  !command.relative
 
 /**
  * Applies where the gesture has got to, reverts where it began: the first command captured the
@@ -165,8 +295,12 @@ function coalesce<S>(first: Command<S>, second: Command<S>): Command<S> {
 export function undo<S>(state: S, history: History<S>): [S, History<S>] {
   const command = history.past.at(-1)
   if (!command) return [state, history]
+  const back = command.revert(state)
+  // Not undone, it stays done — the one the history now stands on (`dropped`) — and every step
+  // under it leaves with it (`failed`); a jump stops there.
+  if (command.failed?.()) return [state, { ...history, past: [], dropped: command }]
   return [
-    command.revert(state),
+    back,
     { ...history, past: history.past.slice(0, -1), future: [command, ...history.future] },
   ]
 }
@@ -199,13 +333,16 @@ export function forget<S>(history: History<S>, commandId: string): History<S> {
  * where `undo` would leave ⌘Y able to resurrect what the user just threw away.
  */
 export function discardLast<S>(state: S, history: History<S>): [S, History<S>] {
-  const command = history.past.at(-1)
-  if (!command) return [state, history]
-  return [command.revert(state), { ...history, past: history.past.slice(0, -1) }]
+  const [back, undone] = undo(state, history)
+  // Not undone, it stays done, as `undo` leaves it; undone, nothing waits for ⇧⌘Z.
+  return [back, undone === history ? history : { ...undone, future: history.future }]
 }
 
 export function redo<S>(state: S, history: History<S>): [S, History<S>] {
   const [command, ...rest] = history.future
   if (!command) return [state, history]
-  return [command.apply(state), { ...history, past: [...history.past, command], future: rest }]
+  const next = command.apply(state)
+  // Not redone: it and every step recorded after it leave (`failed`), the state as it was.
+  if (command.failed?.()) return [state, { ...history, future: [] }]
+  return [next, { ...history, past: [...history.past, command], future: rest }]
 }

@@ -203,9 +203,13 @@ export abstract class CanvasEditing extends CanvasPixels {
     this.wand = options
   }
 
-  /** How hard the blur and sharpen brushes work, 0 to 1 — read at the press of each stroke. */
+  /**
+   * How hard the blur and sharpen brushes work, 0 to 1 — a stroke under way follows it from its
+   * next dab, as it follows the brush.
+   */
   setStrength(strength: number): void {
     this.strength = strength
+    if (this.stroking) this.stroking.settings.strength = strength
   }
 
   /** Rectangle, line, arrow, ellipse, polygon or star — the six the bar offers. */

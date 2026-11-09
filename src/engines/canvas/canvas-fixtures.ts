@@ -1,4 +1,11 @@
-import { pixelLayer, type PixelLayer } from './canvasState'
+import { neutralParams } from './adjustmentParams'
+import {
+  layerBase,
+  pixelLayer,
+  type AdjustmentKind,
+  type AdjustmentLayer,
+  type PixelLayer,
+} from './canvasState'
 
 /**
  * A layer for tests. Declared once so a new required field on `Layer` breaks in one place rather
@@ -10,4 +17,16 @@ import { pixelLayer, type PixelLayer } from './canvasState'
  */
 export function layerFixture(overrides: Partial<PixelLayer> = {}): PixelLayer {
   return { ...pixelLayer('layer-2', 'Paint'), ...overrides }
+}
+
+/**
+ * An adjustment layer of the old kind (`AdjustmentLayer`): what a picture saved then holds. Only
+ * read now — no edit makes one — so only the tests of that reading build one.
+ */
+export function adjustmentLayer(
+  id: string,
+  name: string,
+  adjustment: AdjustmentKind,
+): AdjustmentLayer {
+  return { ...layerBase(id, name), kind: 'adjustment', adjustment, params: neutralParams() }
 }

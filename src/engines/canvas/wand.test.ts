@@ -2,22 +2,18 @@ import { describe, expect, it } from 'vitest'
 import { cellsOver, selectionOfCells } from './selectionOps'
 import { wandMask, type WandPicture } from './wand'
 
-/** RGBA, straight as a person reads it; `picture` premultiplies it as the GPU hands it back. */
+/** RGBA, straight as a person reads it, and as the engine hands the wand a read. */
 type Colour = [number, number, number, number]
 
 const RED: Colour = [255, 0, 0, 255]
 const BLUE: Colour = [0, 0, 255, 255]
 const CLEAR: Colour = [0, 0, 0, 0]
 
-/** A picture from rows of colours, premultiplied as `extract.pixels` returns one. */
+/** A picture from rows of colours. */
 function picture(rows: readonly (readonly Colour[])[]): WandPicture {
   const height = rows.length
   const width = rows[0]?.length ?? 0
-  const pixels = new Uint8ClampedArray(width * height * 4)
-  rows.flat().forEach(([r, g, b, a], at) => {
-    pixels.set([(r * a) / 255, (g * a) / 255, (b * a) / 255, a], at * 4)
-  })
-  return { width, height, pixels }
+  return { width, height, pixels: Uint8ClampedArray.from(rows.flat().flat()) }
 }
 
 /** The mask as rows of 1 and 0, to compare against a drawing of it. */
@@ -72,9 +68,8 @@ describe('the magic wand', () => {
     expect(drawn(wandMask(fading, { x: 0, y: 0 }, 30, false), 3)).toEqual(['110'])
   })
 
-  // Premultiplied, a half-transparent red and a half-transparent black differ by 128 on red
-  // alone; a faint red and a faint black by almost nothing, which a premultiplied test would take.
-  it('compares colours straight, the GPU’s premultiplied bytes undone', () => {
+  // Premultiplied, a faint red and a faint black would differ by almost nothing.
+  it('tells a faint red from a faint black', () => {
     const faint = picture([
       [
         [255, 0, 0, 20],
@@ -86,7 +81,8 @@ describe('the magic wand', () => {
     expect(drawn(wandMask(faint, { x: 0, y: 0 }, 32, false), 3)).toEqual(['101'])
   })
 
-  it('reads every transparent pixel as the same colour, whatever its bytes', () => {
+  // Straight reads hand a transparent pixel back all nought (`straightPixels`): every one alike.
+  it('takes the transparent pixels together, and nothing opaque with them', () => {
     const empty = picture([[CLEAR, CLEAR, RED, CLEAR]])
 
     expect(drawn(wandMask(empty, { x: 0, y: 0 }, 0, true), 4)).toEqual(['1100'])

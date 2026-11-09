@@ -44,7 +44,6 @@ export abstract class CanvasMasks extends CanvasStructure {
     pour(renderer, cut, surface.texture)
     cut.destroy(true)
     this.wrote(layerId)
-    this.render()
   }
 
   /**

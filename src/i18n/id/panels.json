@@ -241,6 +241,7 @@
       "layerBox": "Ubah ukuran bingkai teks"
     },
     "startOf": "{{name}} dibuka",
-    "codeOwn": "Editor kode punya riwayatnya sendiri: ⌘Z dan ⇧⌘Z di dalam teks. Di bawah, riwayat adegannya."
+    "codeOwn": "Editor kode punya riwayatnya sendiri: ⌘Z dan ⇧⌘Z di dalam teks. Di bawah, riwayat adegannya.",
+    "stopped": "{{path}}: sebuah langkah tidak dapat diurungkan atau diulangi; langkah-langkah di luar langkah itu telah dikeluarkan."
   }
 }

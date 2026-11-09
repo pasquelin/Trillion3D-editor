@@ -1,4 +1,5 @@
-import { Container, Graphics, Rectangle, RenderTexture, Sprite, Texture } from 'pixi.js'
+import { Container, Rectangle, RenderTexture, Sprite, Texture } from 'pixi.js'
+import { dropReader, readerOf, type Reader } from './canvasEngineSupport1'
 import type { Rect } from './canvasState'
 import { tileBytes, tileKey, tilesCovering, type Tile } from './tiles'
 import type { Size } from '../core/geometry'
@@ -52,6 +53,9 @@ export const PATCH_BUDGET = 256 * 1024 * 1024
 export class PixelPatches {
   /** Insertion order is age order, which is the order they are thrown away in. */
   private readonly patches = new Map<string, Patch>()
+
+  /** What lays a tile back in place of what is there (`copyIn`), built at the first. */
+  private laying: Reader | null = null
   private recording: Recording | null = null
   private bytes = 0
 
@@ -69,6 +73,15 @@ export class PixelPatches {
 
   get recordingId(): string | null {
     return this.recording?.id ?? null
+  }
+
+  /**
+   * What `tile` held before the open recording first wrote on it, or null when it has not touched
+   * it. The same photograph serves twice: an undo puts it back, and a stroke lays its buffer over
+   * it (`StrokeBuffer`) — what the surface held at the press, only where the stroke has reached.
+   */
+  before(tile: Tile): RenderTexture | null {
+    return this.recording?.captured.get(tileKey(tile))?.before ?? null
   }
 
   /**
@@ -115,7 +128,9 @@ export class PixelPatches {
       bytes,
     })
     this.bytes += bytes
-    this.evict()
+    // Never itself: heavier than the whole budget, a stroke would be pushed with no tiles, and its
+    // first ⌘Z would empty the past. The budget gives way for the one step; the older ones go.
+    this.evict(recording.id)
     return recording.id
   }
 
@@ -176,9 +191,16 @@ export class PixelPatches {
     for (const patch of this.patches.values()) this.destroyPatch(patch)
     this.patches.clear()
     this.bytes = 0
+    if (this.laying) dropReader(this.laying)
+    this.laying = null
   }
 
-  private cancel(): void {
+  /**
+   * Throws the open recording away, its photographs with it, and records nothing: what it wrote
+   * stays, with no entry to take it back — a stroke cut short by its surfaces being rebuilt
+   * (`abandonStroke`), whose tiles name places the new surface does not have.
+   */
+  cancel(): void {
     const recording = this.recording
     this.recording = null
     if (!recording) return
@@ -204,32 +226,27 @@ export class PixelPatches {
   }
 
   /**
-   * A tile painted back over the surface. `erase` first, then the tile: compositing it on top would
-   * blend the old stroke with the new one instead of replacing what is there.
+   * A tile painted back over the surface, in place of what is there: composited on top, it would
+   * blend the old stroke with the new one instead of replacing it.
    */
   private copyIn(source: RenderTexture, tile: Tile, target: RenderTexture): void {
-    const hole = new Graphics()
-    hole.rect(tile.x, tile.y, tile.width, tile.height)
-    hole.fill({ color: 0xffffff })
-    hole.blendMode = 'erase'
-
-    const sprite = new Sprite(source)
-    sprite.position.set(tile.x, tile.y)
-
-    const container = new Container()
-    container.addChild(hole)
-    container.addChild(sprite)
-    this.renderer.render({ container, target, clear: false })
-    // Children only: the tile texture is the store's, and is replayed again on every redo.
-    container.destroy({ children: true })
+    const laying = (this.laying ??= readerOf())
+    laying.sprite.texture = source
+    laying.sprite.position.set(tile.x, tile.y)
+    this.renderer.render({ container: laying.holder, target, clear: false })
   }
 
-  /** Oldest first, and never the one being recorded: a gesture in flight has nothing to undo to. */
-  private evict(): void {
+  /**
+   * Oldest first, and never the one being recorded — a gesture in flight has nothing to undo to —
+   * nor `newest`, the patch just closed. A stroke heavier than the whole budget stays undoable while
+   * it is the newest step; the next one may evict it, and the history then stops there, with the
+   * steps under it.
+   */
+  private evict(newest?: string): void {
     const inFlight = this.recording ? weightOf(this.recording.captured.values()) : 0
 
     for (const [id, patch] of this.patches) {
-      if (this.bytes + inFlight <= this.budget) return
+      if (this.bytes + inFlight <= this.budget || id === newest) return
 
       this.destroyPatch(patch)
       this.patches.delete(id)

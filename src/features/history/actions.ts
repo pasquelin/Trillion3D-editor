@@ -1,8 +1,10 @@
 import { z } from 'zod'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { HISTORY_LIMIT } from '@/core/history'
+import { reached } from '@/core/historySteps'
 import { revealPanel } from '@/features/shell/panels'
 import { actorById } from '@/model/hierarchy'
+import { stoppedWords } from '@/stores/canvases'
 import { noProject } from '@/stores/project'
 import { useLevelStore } from '@/stores/level'
 import { historySource, nameAllSteps, type HistorySource } from './historySources'
@@ -54,18 +56,22 @@ export const HISTORY_ACTIONS: ActionDef[] = [
     name: 'history.undoTo',
     title: 'actions.history.undoTo',
     description:
-      "Jumps the undo history of the scene or of an open document to a step, as a click in the Undo History panel: undoes or redoes every step in between, in one go. `step` is a `step` of history.list (0: before the first one listed). Undone steps stay redoable until the next edit. Returns history.list's answer.",
+      "Jumps the undo history of the scene or of an open document to a step, as a click in the Undo History panel: undoes or redoes every step in between, in one go. `step` is a `step` of history.list (0: before the first one listed). Undone steps stay redoable until the next edit. Returns history.list's answer — with `stopped` when a step on the way could not be undone or redone (a picture's step whose kept pixels are gone): the jump stops there (`applied` says where), and that step leaves the list with the ones it put out of reach.",
     input: z.object({
       path: Path,
       step: z.number().int().min(0).describe('How many steps stay applied (history.list › step)'),
     }),
     risk: 'edit',
     unavailable: noProject,
-    run: ({ path, step }, source) => {
+    run: async ({ path, step }, source) => {
       const held = historySource(path)
+      await held.handsOff?.()
       held.jump(step)
       if (source !== 'ui') revealPanel('history')
-      return stepsRead(historySource(held.path ?? undefined))
+      const now = historySource(held.path ?? undefined)
+      const read = stepsRead(now)
+      if (reached(held.history, now.history, step)) return read
+      return { ...read, stopped: stoppedWords(now.path ?? now.kind, 'en') }
     },
   }),
   defineAction({

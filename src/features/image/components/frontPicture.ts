@@ -1,9 +1,9 @@
-import type { CanvasState } from '@/engines/canvas/canvasState'
+import type { CanvasState, LayerAdjustment } from '@/engines/canvas/canvasState'
 import { useFrontPath } from '@/features/shell/documents'
 import { useShallow } from 'zustand/react/shallow'
 import { isDecodedPicture } from '@/model/project'
 import { useCanvases } from '@/stores/canvases'
-import { picksOf, useCanvasViews } from '@/stores/canvasViews'
+import { pickedAdjustmentOf, picksOf, useCanvasViews } from '@/stores/canvasViews'
 
 /**
  * The picture whose tab is in front, when the editor paints it — a film or an HDR is shown, not
@@ -44,3 +44,10 @@ export const usePictureStack = (path: string | null): PictureStack | null =>
  */
 export const usePickedLayers = (path: string, stack: PictureStack): readonly string[] =>
   useCanvasViews(useShallow(views => picksOf(views, path, stack)))
+
+/**
+ * The adjustment picked under the active layer in the Layers panel (`pickedAdjustmentOf`), or null.
+ * The adjustment the stack holds, so the same object while nothing about it changes.
+ */
+export const usePickedAdjustment = (path: string, stack: PictureStack): LayerAdjustment | null =>
+  useCanvasViews(views => pickedAdjustmentOf(views, path, stack)?.adjustment ?? null)

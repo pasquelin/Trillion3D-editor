@@ -1,4 +1,3 @@
-import { type Container, Graphics } from 'pixi.js'
 import { isGroup, layerById, type Layer, type Rect } from './canvasState'
 import { type CanvasSelection } from './canvasSelection'
 import { invert, levelOf, NO_MAP, placementOf, type Affine } from './layerSpace'
@@ -12,14 +11,6 @@ import { paintRefusal, readRefusal, type PaintRefusal } from './paintRule'
 import { CanvasPointerStart } from './CanvasPointerStart'
 
 export abstract class CanvasInteraction extends CanvasPointerStart {
-  protected abstract beginPixels(target: BrushTarget): Rect
-
-  protected abstract ink(sheet: Graphics, color: number | null, alpha: number): void
-
-  protected abstract commit(target: BrushTarget, covered: readonly Rect[], sheet: Container): void
-
-  protected abstract endPixels(): void
-
   protected abstract activeSurface(): LayerSurface | null
 
   protected abstract surfaceMatrix(layer: Layer, mask: boolean, surface: LayerSurface): Affine
@@ -193,12 +184,18 @@ export abstract class CanvasInteraction extends CanvasPointerStart {
     if (refused) return refused
     const surface = this.activeSurface()
     if (!surface) return 'paintBusy'
-    const toSurface = invert(this.surfaceMatrix(layer, mask, surface))
+    // Laid without the blends and the GLSL ES 3.00 passes it is written with, a write corrupts
+    // the layer: they come with WebGL 2 alone (`registerStrokeBlends`).
+    if (!this.strokeBlends) return 'paintNoWebGL'
+    const toDocument = this.surfaceMatrix(layer, mask, surface)
+    const toSurface = invert(toDocument)
     if (!toSurface) return 'paintCrushed'
     return {
       key: this.paintKey(layer.id),
       surface,
       toSurface,
+      toDocument,
+      paints: this.painting,
       keepsAlpha: !mask && layer.locked.alpha,
     }
   }

@@ -7,9 +7,9 @@ import { applyTo, invert, placementOf } from './layerSpace'
 import { box, localShape, shapePaint } from './shapeGeometry'
 import type { Point } from '../core/geometry'
 import { MIN_TEXT_DRAG } from './canvasEngineSupport1'
-import { CanvasSelectionDrawing } from './CanvasSelectionDrawing'
+import { CanvasStrokes } from './CanvasStrokes'
 
-export abstract class CanvasPicking extends CanvasSelectionDrawing {
+export abstract class CanvasPicking extends CanvasStrokes {
   /**
    * The frame the session holds, pushed in as the selection is (`setSelection`): an engine built
    * afresh for a picture read again shows the frame its tab had, and an agent's Cancel takes it
@@ -134,7 +134,8 @@ export abstract class CanvasPicking extends CanvasSelectionDrawing {
     const x = Math.floor(local.x)
     const y = Math.floor(local.y)
     if (x < 0 || y < 0 || x >= surface.texture.width || y >= surface.texture.height) return null
-    const pixels = renderer.extract.pixels({
+    // Straight: on a half-transparent pixel the eyedropper takes its colour, not a darker one.
+    const pixels = this.readStraight(renderer, {
       target: surface.sprite,
       frame: new Rectangle(x, y, 1, 1),
     })

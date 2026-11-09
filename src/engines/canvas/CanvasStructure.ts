@@ -1,6 +1,6 @@
 import { FillGradient, Graphics, type RenderTexture } from 'pixi.js'
 import { newId } from '@/helpers/ids'
-import { inkOn, laidOn, type BrushTarget, type PaintSurface } from './canvasEngineSupport1'
+import { blendOf, inkOn, laidOn, type BrushTarget, type PaintSurface } from './canvasEngineSupport1'
 import type { Rect } from './canvasState'
 import { sameSize, type Point, type Size } from '../core/geometry'
 import { gradientSheet, type GradientInk } from './gradient'
@@ -35,6 +35,15 @@ export abstract class CanvasStructure extends CanvasPicking {
   /** The surfaces each structural edit kept, oldest first — a `Map` keeps insertion order. */
   private readonly keeps = new Map<string, Kept>()
   private keptBytes = 0
+  /** How many holds of a step are open (`holdStep`): one entry being applied or reverted. */
+  private stepsOpen = 0
+  /**
+   * What the step being made has kept — every part of one entry —, spared by the budget until it is
+   * over. Evicted by a later part of the same step, an earlier part's copies were gone for the
+   * step's own rollback, and for the ⌘Z after it. One step only: a jump across ten crops of a
+   * large picture spared them all, gigabytes kept before anything was let go.
+   */
+  private readonly taking = new Set<string>()
 
   /**
    * Copies the surfaces of `layerIds` (null: every surface, masks included) for the history entry
@@ -55,7 +64,9 @@ export abstract class CanvasStructure extends CanvasPicking {
     }
     const token = newId()
     this.keeps.set(token, { owner, copies, contents: new Map(this.contents) })
-    this.trimKeeps(token)
+    this.taking.add(token)
+    this.trimKeeps()
+    if (this.stepsOpen === 0) this.taking.clear()
     return token
   }
 
@@ -70,6 +81,11 @@ export abstract class CanvasStructure extends CanvasPicking {
     for (const [token, kept] of this.keeps)
       if (leaving.has(kept.owner)) this.dropKeep(token, kept.copies)
     this.patches?.release(patchId => leaving.has(paintPixelsId(patchId)))
+  }
+
+  /** Whether the surfaces kept under `token` are still there to pour back (`restoreSurfaces`). */
+  holdsSurfaces(token: string): boolean {
+    return this.app !== null && this.keeps.has(token)
   }
 
   /**
@@ -95,7 +111,7 @@ export abstract class CanvasStructure extends CanvasPicking {
       this.pourPending(key, surface)
     }
     for (const [key, rect] of kept.contents) if (kept.copies.has(key)) this.contents.set(key, rect)
-    this.render()
+    // Drawn once the store hands the engine the stack the step returns.
     return true
   }
 
@@ -104,11 +120,32 @@ export abstract class CanvasStructure extends CanvasPicking {
     super.dispose()
   }
 
-  /** The oldest kept surfaces go first once the pool is past its budget — never the newest. */
-  private trimKeeps(newest: string): void {
+  /**
+   * Holds a step open — an entry's apply or revert — until the release it returns: what it keeps
+   * is spared by the budget until the last hold is let go. Held again from inside (a part of a
+   * held entry), it is still one step. Let go, the budget is weighed, the step just made left
+   * whole: a jump never keeps more than the budget and one step. One step heavier than the whole
+   * budget stays undoable while it is the newest; the next step's keep may evict it, and the
+   * history then stops there, with the steps under it.
+   */
+  holdStep(): () => void {
+    this.stepsOpen += 1
+    return () => {
+      this.stepsOpen -= 1
+      if (this.stepsOpen > 0) return
+      this.trimKeeps()
+      this.taking.clear()
+    }
+  }
+
+  /**
+   * The oldest kept surfaces go first once the pool is past its budget — never what the step being
+   * made kept (`taking`).
+   */
+  private trimKeeps(): void {
     for (const [token, kept] of this.keeps) {
-      if (this.keptBytes <= DEPARTED_BUDGET || token === newest) return
-      this.dropKeep(token, kept.copies)
+      if (this.keptBytes <= DEPARTED_BUDGET) return
+      if (!this.taking.has(token)) this.dropKeep(token, kept.copies)
     }
   }
 
@@ -141,6 +178,18 @@ export abstract class CanvasStructure extends CanvasPicking {
   }
 
   /**
+   * Lets go of what is held for these layers and their masks — a picture waiting for them
+   * (`copyInto`), a surface left when they went: the step that brought them was not done, and they
+   * will not come back. Held, a copy's surface ate the room real undos are kept in.
+   */
+  dropPictures(layerIds: readonly string[]): void {
+    for (const key of layerIds.flatMap(id => [id, maskKey(id)])) {
+      this.dropPending(key)
+      this.dropHeld(key)
+    }
+  }
+
+  /**
    * Recuts every surface to `rect` — the pixel half of a crop, each surface where `carries` says
    * its visible part lies. The marquee goes: it is placed in a document the crop moves the picture
    * under, and would stencil the wrong pixels.
@@ -159,7 +208,6 @@ export abstract class CanvasStructure extends CanvasPicking {
   recutSurfaces(frame: Rect, carries: Carries): void {
     const corner = shiftBy(-frame.x, -frame.y)
     this.resurface({ width: frame.width, height: frame.height }, key => carries.get(key) ?? corner)
-    this.render()
   }
 
   /**
@@ -174,7 +222,6 @@ export abstract class CanvasStructure extends CanvasPicking {
       a: size.width / old.width,
       d: size.height / old.height,
     }))
-    this.render()
   }
 
   /**
@@ -194,10 +241,10 @@ export abstract class CanvasStructure extends CanvasPicking {
     if (!frame || this.gesture.kind !== 'none') return 'paintBusy'
     const target = this.aimedAt(layerId, surface, () => this.aim())
     if (typeof target === 'string') return target
-    const ink = laidOn(this.landsOn(layerId, surface), color, this.background, target.keepsAlpha)
+    const ink = laidOn(target, color, this.background)
     this.flood(target, frame, sheet => {
-      sheet.rect(frame.x, frame.y, frame.width, frame.height)
-      this.ink(sheet, ink, 1)
+      sheet.rect(frame.x, frame.y, frame.width, frame.height).fill({ color: ink.color })
+      sheet.blendMode = ink.blend
     })
     return null
   }
@@ -221,7 +268,7 @@ export abstract class CanvasStructure extends CanvasPicking {
     if (typeof target === 'string') return target
     const laid = gradientSheet(frame, line.from, line.to)
     if (!laid) return null
-    const on = this.landsOn(layerId, surface)
+    const on = target.paints
     const gradient = new FillGradient({
       type: 'linear',
       start: laid.start,
@@ -233,13 +280,16 @@ export abstract class CanvasStructure extends CanvasPicking {
       // In the sheet's own units, which are the document's: `local` would stretch it to the rect.
       textureSpace: 'global',
     })
-    this.flood(target, frame, sheet => {
-      if (laid.mirrored) sheet.scale.set(1, -1)
-      const { x, y, width, height } = laid.rect
-      sheet.rect(x, y, width, height)
-      sheet.fill({ fill: gradient, alpha: ink.opacity })
-    })
-    gradient.destroy()
+    try {
+      this.flood(target, frame, sheet => {
+        if (laid.mirrored) sheet.scale.set(1, -1)
+        const { x, y, width, height } = laid.rect
+        sheet.rect(x, y, width, height).fill({ fill: gradient, alpha: ink.opacity })
+        sheet.blendMode = blendOf(target)
+      })
+    } finally {
+      gradient.destroy()
+    }
     return null
   }
 
@@ -250,22 +300,26 @@ export abstract class CanvasStructure extends CanvasPicking {
     this.gradientLayer(null, { from, to }, ink)
   }
 
-  /** The surface a fill or a gradient lands on: the one named with a layer, else the hand's. */
-  private landsOn(layerId: string | null, surface: PaintSurface): PaintSurface {
-    return layerId === null ? this.painting : surface
-  }
-
   /**
-   * One sheet over the whole document, cut to the selection by `commit`, as one history entry:
-   * the tiles under the selection's box, or the document's, are kept for the undo.
+   * One sheet over the whole document, cut to the selection, laid in one pass as one history entry:
+   * the tiles under the selection's box, or the document's, are kept for the undo. `draw` traces
+   * the sheet and sets the blend it lays in — on locked transparency, atop: its colour at each
+   * pixel's own alpha.
    */
   private flood(target: BrushTarget, frame: Rect, draw: (sheet: Graphics) => void): void {
     this.beginPixels(target)
     const sheet = new Graphics()
-    draw(sheet)
-    const box = selectionBounds(this.selection) ?? frame
-    this.commit(target, [grownBy(mapRect(target.toSurface, box), 1)], sheet)
-    sheet.destroy()
-    this.endPixels()
+    // Closed even when the pass throws: left open, the next gesture's opening would throw away
+    // what this one had already written, and the undo of it.
+    try {
+      draw(sheet)
+      const box = selectionBounds(this.selection) ?? frame
+      if (!this.layDown(target, grownBy(mapRect(target.toSurface, box), 1), sheet)) return
+      this.wrote(target.key)
+      this.render()
+    } finally {
+      sheet.destroy()
+      this.endPixels()
+    }
   }
 }

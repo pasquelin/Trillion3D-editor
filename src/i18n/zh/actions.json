@@ -499,7 +499,11 @@
       "exportJpeg": "将图像导出为 JPEG",
       "exportWebp": "将图像导出为 WebP",
       "exportPsd": "将图像导出为 PSD",
-      "setAdjustment": "设置调整图层",
+      "setAdjustment": "设置图层的调整",
+      "addAdjustment": "为图层添加调整",
+      "removeAdjustment": "删除图层的调整",
+      "moveAdjustment": "移动图层的调整",
+      "selectAdjustment": "选择图层的调整",
       "rotate": "旋转图像",
       "flip": "翻转图像或图层",
       "resizeImage": "调整图像大小（重新采样）"

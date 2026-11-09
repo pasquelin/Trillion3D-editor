@@ -499,7 +499,11 @@
       "exportJpeg": "Export a picture as JPEG",
       "exportWebp": "Export a picture as WebP",
       "exportPsd": "Export a picture as PSD",
-      "setAdjustment": "Set an adjustment layer",
+      "setAdjustment": "Set an adjustment of a layer",
+      "addAdjustment": "Add an adjustment to a layer",
+      "removeAdjustment": "Delete an adjustment of a layer",
+      "moveAdjustment": "Move an adjustment of a layer",
+      "selectAdjustment": "Select an adjustment of a layer",
       "rotate": "Rotate a picture",
       "flip": "Flip a picture or layers",
       "resizeImage": "Resize a picture (resample)"

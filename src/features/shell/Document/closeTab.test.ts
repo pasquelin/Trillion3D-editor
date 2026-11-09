@@ -169,7 +169,7 @@ describe('closing a picture whose save moved it', () => {
   it('closes the tab the save left under the PNG, which would otherwise come back', async () => {
     const closed = movableCentre()
     holdCanvas(PHOTO, DEFAULT_CANVAS, [])
-    runCanvasCommand(PHOTO, paintPixels('p', { restore: () => true, lost: () => undefined }))
+    runCanvasCommand(PHOTO, paintPixels('p', { sync: () => undefined, restore: () => true }))
     noteModified(documentId('image', PHOTO), true)
     ask.mockResolvedValueOnce('save')
     // What `image.save` does to a JPEG: a PNG written beside it, its tab moved there, and the

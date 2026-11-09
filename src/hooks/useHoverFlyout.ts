@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useState, type KeyboardEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type KeyboardEvent,
+} from 'react'
 import { useForgettableTimeout } from './useForgettableTimeout'
 import { useLatest } from './useLatest'
 
@@ -60,11 +67,38 @@ export type HoverFlyout = {
 }
 
 /**
- * Milliseconds the menu survives the pointer leaving. The menu is portalled to the document
- * root and sits a few pixels off the bar, so the pointer is briefly over neither — without
- * this grace period the rows close before they can be reached, every time.
+ * Milliseconds the menu survives the pointer leaving. The menu is portalled to the document root
+ * and sits a few pixels off the bar, so the pointer is briefly over neither on its way to the
+ * rows: the grace covers that gap, which a hand crosses in a few milliseconds, and no more — a
+ * menu left behind closes almost at once, and one the pointer moves on to in the same bar closes
+ * it at once (`shownMenus`).
  */
-const GRACE = 220
+const GRACE = 50
+
+/**
+ * What a menu's trigger sits in: the nearest toolbar, menu bar or menu — a menu raised from a row
+ * of another sits in that one — or nothing: a trigger in none has no neighbours to put away.
+ */
+const BARS = '[role="toolbar"], [role="menubar"], [role="menu"]'
+
+const barOf = (anchor: HTMLElement | null): Element | null => anchor?.closest(BARS) ?? null
+
+/** A menu on screen: the bar its trigger sits in, how it opened, what puts it away. */
+type ShownMenu = {
+  bar: Element | null
+  openedBy: Opening
+  close: () => void
+}
+
+/**
+ * The menus on screen. One that opens puts away, at once, the others of its bar — sliding down a
+ * tool column otherwise showed a menu per button crossed, each waiting out its grace — and those
+ * alone: a bar elsewhere in the window keeps its own. A menu asked for — clicked or keyed — stays
+ * through a mere hover of another trigger, which the pointer crosses on its way to its rows; only
+ * another asked for in its bar, or its dismissal, puts it away. Never the menus it was raised from:
+ * one opened from a row of another sits in that menu, a bar of its own, and keeps it up.
+ */
+const shownMenus = new Set<ShownMenu>()
 
 /**
  * What put the menu on screen, which is the whole state — three booleans made eight combinations
@@ -98,6 +132,7 @@ export function useHoverFlyout(
   { onShow, fields = false }: HoverFlyoutOptions = {},
 ): HoverFlyout {
   const [openedBy, setOpenedBy] = useState<Opening>(null)
+  // Set as the trigger mounts, long before an event can open the menu it hangs from.
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const timeout = useForgettableTimeout()
   const hasFlyout = rowCount > (fields ? 0 : 1)
@@ -134,6 +169,23 @@ export function useHoverFlyout(
     timeout.forget()
     setOpenedBy(null)
   }, [timeout])
+
+  // Before the paint, so the menu left behind is never on screen beside the new one. Again when a
+  // hovered menu is clicked: asked for now, it puts away what was asked for before it.
+  useLayoutEffect(() => {
+    if (!showing) return
+    const bar = barOf(anchor)
+    const asked = openedBy !== 'pointer'
+    for (const other of bar === null ? [] : shownMenus) {
+      if (other.bar !== bar) continue
+      if (asked || other.openedBy === 'pointer') other.close()
+    }
+    const mine = { bar, openedBy, close }
+    shownMenus.add(mine)
+    return () => {
+      shownMenus.delete(mine)
+    }
+  }, [anchor, close, openedBy, showing])
 
   /**
    * Wrapped rather than handed `ask` with a default: a caller passing it straight to `onClick`

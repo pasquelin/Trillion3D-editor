@@ -3,6 +3,7 @@ import { mountApplication } from '../core/mount'
 import { onPaletteChange } from '../core/palette'
 import { type CanvasState } from './canvasState'
 import { PixelPatches } from './PixelPatches'
+import { registerStrokeBlends } from './strokeBlends'
 import { sameSize, type Size } from '../core/geometry'
 import { pour } from './canvasEngineSupport2'
 import { mapRect, NO_MAP, type Affine } from './layerSpace'
@@ -44,6 +45,8 @@ export abstract class CanvasDocument extends CanvasStateBinding {
 
   protected abstract forgetHeld(): void
 
+  protected abstract dropStroke(): void
+
   async mount(host: HTMLElement): Promise<void> {
     const mounting = (this.mounting += 1)
     const app = await mountApplication(
@@ -59,6 +62,8 @@ export abstract class CanvasDocument extends CanvasStateBinding {
         // The advanced blend modes read the back buffer. Without it WebGL warns once and
         // composites every one of them as `normal`.
         useBackBuffer: true,
+        // Asked for by name: the blends the strokes write with exist on WebGL alone.
+        preference: 'webgl',
       },
       // The mount counter rather than `disposed`: it also catches a remount onto the same
       // engine, where the first `init` resolves after the second has claimed the element.
@@ -75,6 +80,8 @@ export abstract class CanvasDocument extends CanvasStateBinding {
     canvas.style.height = '100%'
 
     this.app = app
+    this.strokeBlends = registerStrokeBlends(app.renderer)
+    if (!this.strokeBlends) this.options.onNoWebGL()
     this.patches = new PixelPatches(app.renderer, this.options.onPixelsDropped)
     this.screenClip.addChild(this.world)
     this.screenClip.mask = this.frameMask
@@ -199,7 +206,7 @@ export abstract class CanvasDocument extends CanvasStateBinding {
     }
 
     if (recut) {
-      this.patches?.dropAll()
+      this.dropRecordings()
       this.forgetHeld()
       // A caption and a shape are drawn again from their state at their own place, which a crop
       // moves with the frame (`reframed`): the recut copy of their old drawing is not kept.
@@ -219,6 +226,7 @@ export abstract class CanvasDocument extends CanvasStateBinding {
   ): void {
     const renderer = this.app?.renderer
     if (!renderer) return
+    this.abandonStroke()
     const texture = RenderTexture.create({ width: size.width, height: size.height, resolution: 1 })
     if (carry) pour(renderer, surface.texture, texture, carry)
     surface.sprite.texture = texture
@@ -226,14 +234,37 @@ export abstract class CanvasDocument extends CanvasStateBinding {
     surface.texture = texture
     this.wrote(key)
   }
+
+  /**
+   * Cuts the stroke under way short before a surface is rebuilt under it — a crop, a resample, a
+   * quarter turn, an undo of one: its coverage and its recording name tiles of the old surface,
+   * which is let go, and laid again over the new one they wrote those tiles in the wrong place.
+   * What it laid is carried with the surface. Its recording is thrown away rather than ended: ended,
+   * it would add an entry from inside the edit being applied, over tiles of a texture let go. The
+   * hand's later moves lay nothing, and its release records nothing.
+   */
+  protected abandonStroke(): void {
+    if (!this.stroking) return
+    this.dropStroke()
+    this.patches?.cancel()
+  }
+
+  /**
+   * Throws every recording away (`PixelPatches.dropAll`), the stroke under way cut short first:
+   * its buffer lays the open recording's photographs back, and they go with it.
+   */
+  protected dropRecordings(): void {
+    this.abandonStroke()
+    this.patches?.dropAll()
+  }
 }
 
 /**
- * A plain map as the matrix Pixi places a node by. Here rather than beside `Affine`: `layerSpace`
+ * A plain map as the matrix Pixi places a node by — written into `into` when given: a node copies
+ * the matrix it is placed by, so a dab reuses one. Here rather than beside `Affine`: `layerSpace`
  * is arithmetic the menus read too, and must not pull Pixi in with it.
  */
-export function matrixOf(map: Affine): Matrix {
-  const matrix = new Matrix()
-  matrix.set(map.a, map.b, map.c, map.d, map.tx, map.ty)
-  return matrix
+export function matrixOf(map: Affine, into = new Matrix()): Matrix {
+  into.set(map.a, map.b, map.c, map.d, map.tx, map.ty)
+  return into
 }

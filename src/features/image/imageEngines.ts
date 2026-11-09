@@ -29,6 +29,9 @@ import { pixelPort } from './pixelPort'
  * the picture let go, or its file read again.
  */
 
+/** Whether the log has said the page gave no WebGL: once a session, every engine meeting it. */
+let toldNoWebGL = false
+
 /** What an engine tells the stores, at the path its picture is held at when it says it. */
 function optionsOf(generation: number): ConstructorParameters<typeof CanvasEngine>[0] {
   const path = (): string => canvasPathOf(generation) ?? ''
@@ -57,6 +60,11 @@ function optionsOf(generation: number): ConstructorParameters<typeof CanvasEngin
     urlOf: projectUrl,
     onProblem: (subject, error) =>
       writeLog('warning', 'image', `${path()} — ${subject}: ${messageOf(error)}`),
+    onNoWebGL: () => {
+      if (toldNoWebGL) return
+      toldNoWebGL = true
+      writeLog('error', 'image', i18n.t('image.noWebgl'))
+    },
     // A caption clicked is typed into again; a fresh one is born empty in the brush's colour,
     // above the active layer as `image.addText` adds one, and typed into at once.
     onText: asked =>

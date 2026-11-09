@@ -1,10 +1,25 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { encodePng } from '@shared/domain/png'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { inEditGesture, newEditGesture } from '@/core/gesture'
-import { allLayers, layerById, PARAGRAPH_BOX, type CanvasState } from '@/engines/canvas/canvasState'
+import { composed, type Command } from '@/core/history'
+import {
+  allLayers,
+  folded,
+  layerById,
+  PARAGRAPH_BOX,
+  parentIdOf,
+  type AdjustmentKind,
+  type CanvasState,
+} from '@/engines/canvas/canvasState'
+import { adjustmentLayer } from '@/engines/canvas/canvas-fixtures'
 import type { RasterSelection } from '@/engines/canvas/canvasSelection'
-import { addGuide, setLayerText } from '@/engines/canvas/commands'
+import {
+  addGuide,
+  addLayer,
+  renameLayer,
+  setLayerText,
+  setLayerTransform,
+} from '@/engines/canvas/commands'
 import { applyTo, placementOf } from '@/engines/canvas/layerSpace'
 import type { Point } from '@/engines/core/geometry'
 import {
@@ -20,19 +35,13 @@ import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { DOCUMENT_KIND_SPECS } from '@/features/document/documentKinds'
 import { IMAGE_ACTIONS } from './actions'
-import { fakeCanvasHost, type HostCalls } from './canvasHost-fixtures'
+import { fakeCanvasHost, picture, type HostCalls } from './canvasHost-fixtures'
 import { holdCanvasHost, type CanvasHost } from './canvasHosts'
 import { ensurePicture } from './imageFiles'
-import { refusalAt } from './imageMenus'
+import { refusalAt, removalOf } from './imageMenus'
 import { layerPort } from './layerPort'
+import { drawsPlain } from './layerRules'
 import { i18n } from '@/i18n/i18n'
-
-/** A picture of `width` × `height`, every pixel red. */
-function picture(width: number, height: number): Uint8Array<ArrayBuffer> {
-  const pixels = new Uint8ClampedArray(width * height * 4)
-  for (let at = 0; at < pixels.length; at += 4) pixels.set([255, 0, 0, 255], at)
-  return new Uint8Array(encodePng({ width, height, pixels }))
-}
 
 const WALL = 'Textures/Wall.png'
 
@@ -53,6 +62,16 @@ const stack = (): CanvasState => {
 }
 
 const names = () => stack().layers.map(layer => layer.name)
+
+/**
+ * An adjustment layer of the old kind laid over the active layer and armed, as a picture saved
+ * before adjustments belonged to a layer holds one — nothing in the editor makes one any more.
+ */
+function oldAdjustmentLayer(kind: AdjustmentKind): string {
+  const id = `old-${kind}`
+  runCanvasCommand(WALL, addLayer(adjustmentLayer(id, kind, kind)))
+  return id
+}
 const steps = () => canvasEntryOf(WALL)?.history.past.length ?? 0
 const called = (name: string) => calls.filter(call => call.name === name).map(call => call.args)
 
@@ -91,7 +110,7 @@ describe('the layers of a picture', () => {
     expect(await folded()).toBe(false)
     expect(steps()).toBe(before)
     await expect(act('image.foldLayer', { layerId: 'layer-1', collapsed: true })).rejects.toThrow(
-      'only a group folds',
+      'nothing under it to fold',
     )
   })
 
@@ -105,10 +124,16 @@ describe('the layers of a picture', () => {
     expect(names()).toEqual(['Wall'])
   })
 
-  it('names an adjustment layer after its kind', async () => {
-    await act('image.addLayer', { adjustment: 'exposure' })
+  // A grading is a layer's adjustment now (image.addAdjustment): the stack gets none of its own.
+  // It once took `adjustment`: an agent still passing it learns where it went, nothing added.
+  it('adds a pixel layer, and sends an adjustment to image.addAdjustment', async () => {
+    await expect(act('image.addLayer', { adjustment: 'exposure' })).rejects.toThrow(
+      /image\.addAdjustment/,
+    )
+    expect(stack().layers).toHaveLength(1)
 
-    expect(stack().layers[1]).toMatchObject({ kind: 'adjustment', adjustment: 'exposure' })
+    await act('image.addLayer')
+    expect(stack().layers[1]).toMatchObject({ kind: 'pixel' })
   })
 
   it('never deletes the last layer with pixels, and gives a deleted one back on undo', async () => {
@@ -240,16 +265,16 @@ describe('the layers of a picture', () => {
     expect(steps()).toBe(before)
   })
 
-  it('merges a layer down, keeping the lower one’s pixels for the undo', async () => {
+  it('merges a layer down, keeping the lower one’s pixels and its mask’s for the undo', async () => {
     const { layerId } = (await act('image.addLayer', { name: 'Ink' })) as { layerId: string }
 
     await act('image.mergeDown')
 
     expect(names()).toEqual(['Wall'])
     expect(called('keepSurfaces')).toEqual([
-      [['layer-1'], expect.stringMatching(`^layer:merge-down:${layerId}:`)],
+      [['layer-1', 'layer-1:mask'], expect.stringMatching(`^layer:merge-down:${layerId}:`)],
     ])
-    expect(called('mergeInto')).toEqual([['layer-1', layerId]])
+    expect(called('mergeInto')).toEqual([['layer-1', [layerId]]])
     canvasSteps.undo(WALL)
     expect(names()).toEqual(['Wall', 'Ink'])
     expect(called('restoreSurfaces')).toEqual([['kept']])
@@ -284,6 +309,29 @@ describe('the layers of a picture', () => {
 
     await act('image.ungroupLayer', { layerId })
     expect(names()).toEqual(['Wall'])
+  })
+})
+
+describe('a step that can no longer be undone', () => {
+  // Answered « undone: false » alone, it read as nothing to undo while the list emptied.
+  it('is told by image.undo as the log tells it', async () => {
+    const layerId = stack().layers[0]?.id ?? ''
+    const rename = renameLayer(layerId, 'Paint')
+    let failed = false
+    const lost: Command<CanvasState> = {
+      ...rename,
+      revert: state => ((failed = true), state),
+      failed: () => failed,
+    }
+    runCanvasCommand(WALL, lost)
+
+    const answer = await act('image.undo')
+
+    expect(answer).toMatchObject({
+      undone: false,
+      stopped: i18n.t('undoHistory.stopped', { path: WALL, lng: 'en' }),
+    })
+    expect(names()).toEqual(['Paint'])
   })
 })
 
@@ -734,6 +782,22 @@ describe('what the drawing tools do', () => {
     expect(called('releaseSteps')).toEqual([[expect.arrayContaining([owner])]])
   })
 
+  // A part keeps under its own id: swept by the entry's alone, what a step of several parts kept
+  // stayed on the GPU for good.
+  it('lets go of what each part of a step of several kept once the step leaves', () => {
+    // Parts that keep something, as a structural edit's do: only those are named.
+    const part = (id: string): Command<CanvasState> => ({
+      ...renameLayer('layer-1', id),
+      id,
+      discard: () => undefined,
+    })
+    runCanvasCommand(WALL, composed('both', [part('part:a'), part('part:b')]))
+
+    DOCUMENT_KIND_SPECS.image.history?.clear(WALL)
+
+    expect(called('releaseSteps')).toEqual([[['both', 'part:a', 'part:b']]])
+  })
+
   // Two crops shared one id: a later crop staying kept the older one's surfaces, and a lost keep
   // cut the history at the first crop rather than at its own.
   it('owns what each crop kept by its own step', async () => {
@@ -1000,15 +1064,33 @@ describe('the mask of a layer', () => {
   })
 })
 
-describe('an adjustment layer', () => {
+describe('an adjustment layer of the old kind, as a picture saved before holds one', () => {
   const graded = () => {
     const layer = stack().layers.find(one => one.kind === 'adjustment')
     if (layer?.kind !== 'adjustment') throw new Error('no adjustment layer')
     return layer
   }
 
+  // Clipped on Ink, it grades Ink alone: merged down, the wall would be graded with it.
+  it('keeps a layer it is clipped on from merging down, saying why', async () => {
+    const { layerId: ink } = (await act('image.addLayer', { name: 'Ink' })) as { layerId: string }
+    const old = oldAdjustmentLayer('invert')
+    await act('image.setLayer', { layerIds: [old], clipped: true })
+    const before = steps()
+
+    await expect(act('image.mergeDown', { layerId: ink })).rejects.toThrow(
+      /^Wall, Ink: these layers are not seen the same way/,
+    )
+    expect(refusalAt(WALL, 'mergeDown', [ink])).toBe(i18n.t('layers.mergeLook'))
+    expect(steps()).toBe(before)
+
+    await act('image.setLayer', { layerIds: [old], clipped: false })
+    await act('image.mergeDown', { layerId: ink })
+    expect(names()).toEqual(['Wall', 'invert'])
+  })
+
   it('sets one channel of its levels as one undo step, the others kept', async () => {
-    await act('image.addLayer', { adjustment: 'levels' })
+    oldAdjustmentLayer('levels')
     const before = steps()
 
     await act('image.setAdjustment', { channel: 'red', inputWhite: 128, gamma: 1.5 })
@@ -1021,7 +1103,7 @@ describe('an adjustment layer', () => {
   })
 
   it('turns one of the four dials within its range, a slider dragged being one undo step', async () => {
-    await act('image.addLayer', { adjustment: 'contrast' })
+    oldAdjustmentLayer('contrast')
     const before = steps()
     await expect(act('image.setAdjustment', { contrast: 150 })).rejects.toThrow()
 
@@ -1035,25 +1117,25 @@ describe('an adjustment layer', () => {
   })
 
   it('refuses a field its kind does not read, saying what it reads', async () => {
-    await act('image.addLayer', { adjustment: 'threshold' })
+    oldAdjustmentLayer('threshold')
     await expect(act('image.setAdjustment', { gamma: 2 })).rejects.toThrow(
       /reads threshold, not gamma/,
     )
     await act('image.setAdjustment', { threshold: 90 })
     expect(graded().params.threshold).toBe(90)
 
-    await act('image.addLayer', { adjustment: 'exposure' })
+    oldAdjustmentLayer('exposure')
     await expect(act('image.setAdjustment', { threshold: 3 })).rejects.toThrow(
       /reads exposure, not threshold/,
     )
     const wall = stack().layers[0]?.id
     await expect(act('image.setAdjustment', { layerId: wall, exposure: 1 })).rejects.toThrow(
-      /not an adjustment layer/,
+      /has no adjustment/,
     )
   })
 
   it('takes a curve of points', async () => {
-    await act('image.addLayer', { adjustment: 'curves' })
+    oldAdjustmentLayer('curves')
     const curve = [
       { t: 0, value: 0.1 },
       { t: 0.5, value: 0.7 },
@@ -1066,8 +1148,7 @@ describe('an adjustment layer', () => {
   })
 
   it('reads back with image.get what was set, by kind', async () => {
-    const added = async (adjustment: string) =>
-      ((await act('image.addLayer', { adjustment })) as { layerId: string }).layerId
+    const added = oldAdjustmentLayer
     const levels = await added('levels')
     await act('image.setAdjustment', { layerId: levels, channel: 'blue', gamma: 2 })
     const curves = await added('curves')
@@ -1090,6 +1171,317 @@ describe('an adjustment layer', () => {
     expect(settingsOf(curves)).toMatchObject({ curves: { red: curve } })
     expect(settingsOf(hue)).toEqual({ hue: 120, saturation: 0, lightness: 0, colorize: true })
     expect(settingsOf(posterize)).toEqual({ tones: 6 })
+  })
+})
+
+describe('the adjustments of a layer', () => {
+  type Reported = {
+    adjustmentId?: string
+    selectedAdjustment: { layerId: string; adjustmentId: string } | null
+    layers: { id: string; adjustments?: Record<string, unknown>[]; collapsed?: boolean }[]
+  }
+  // `as`: actions answer `unknown`; `image.get` reports a picture as `Reported` reads it.
+  const get = async () => (await act('image.get')) as Reported
+  const wall = () => stack().layers[0]
+  const kinds = () => (wall()?.adjustments ?? []).map(one => one.kind)
+  const add = async (input: Record<string, unknown>) =>
+    // `as`: `image.addAdjustment` answers what `image.get` does, its new adjustment's id beside.
+    ((await act('image.addAdjustment', input)) as Reported).adjustmentId ?? ''
+  // `as`: an action that makes a layer answers its id (`layerId`) beside what `image.get` does.
+  const made = async (name: string, input: Record<string, unknown> = {}) =>
+    ((await act(name, input)) as { layerId: string }).layerId
+
+  it('adds one to the active layer — no layer in the stack — and selects it, as one undo step', async () => {
+    const id = await add({ kind: 'curves' })
+
+    expect(stack().layers).toHaveLength(1)
+    expect(wall()?.adjustments).toEqual([
+      expect.objectContaining({ id, kind: 'curves', visible: true, opacity: 1 }),
+    ])
+    expect((await get()).selectedAdjustment).toEqual({ layerId: wall()?.id, adjustmentId: id })
+    expect(steps()).toBe(1)
+    canvasSteps.undo(WALL)
+    expect(kinds()).toEqual([])
+  })
+
+  it('takes its settings as it is added, refusing one its kind does not read', async () => {
+    await add({ kind: 'threshold', threshold: 90 })
+    expect(wall()?.adjustments?.[0]?.params.threshold).toBe(90)
+
+    await expect(add({ kind: 'exposure', gamma: 2 })).rejects.toThrow(/reads exposure, not gamma/)
+  })
+
+  it('sets the one selected — its settings, eye and opacity — a slider dragged being one step', async () => {
+    await add({ kind: 'exposure' })
+    await act('image.setAdjustment', { exposure: 1 })
+    const before = steps()
+    const gesture = newEditGesture()
+    for (const opacity of [0.2, 0.4, 0.6]) await act('image.setAdjustment', { opacity }, gesture)
+    await act('image.setAdjustment', { visible: false })
+
+    expect(steps() - before).toBe(2)
+    expect((await get()).layers[0]?.adjustments).toEqual([
+      expect.objectContaining({
+        kind: 'exposure',
+        opacity: 0.6,
+        visible: false,
+        settings: { exposure: 1 },
+      }),
+    ])
+  })
+
+  it('asks which one when the layer has several and none is selected', async () => {
+    await add({ kind: 'curves' })
+    const contrast = await add({ kind: 'contrast' })
+    await act('image.selectLayers', { layerIds: [wall()?.id] })
+
+    expect((await get()).selectedAdjustment).toBeNull()
+    await expect(act('image.setAdjustment', { contrast: 10 })).rejects.toThrow(
+      /several adjustments/,
+    )
+    await act('image.setAdjustment', { adjustmentId: contrast, contrast: 10 })
+    expect(wall()?.adjustments?.[1]?.params.contrast).toBe(10)
+  })
+
+  it('chains them in their order, moves and deletes one, each one step that ⌘Z takes back', async () => {
+    await add({ kind: 'curves' })
+    await add({ kind: 'contrast' })
+    const invert = await add({ kind: 'invert' })
+    expect(kinds()).toEqual(['curves', 'contrast', 'invert'])
+
+    await act('image.moveAdjustment', { adjustmentId: invert, index: 0 })
+    expect(kinds()).toEqual(['invert', 'curves', 'contrast'])
+    // The one selected, which the Delete key takes.
+    await act('image.removeAdjustment')
+    expect(kinds()).toEqual(['curves', 'contrast'])
+    expect((await get()).selectedAdjustment).toBeNull()
+
+    canvasSteps.undo(WALL)
+    expect(kinds()).toEqual(['invert', 'curves', 'contrast'])
+  })
+
+  it('refuses a setting it already has, pushing no step', async () => {
+    await add({ kind: 'exposure' })
+    const before = steps()
+
+    await expect(act('image.setAdjustment', { visible: true })).rejects.toThrow(/already is so/)
+    await expect(act('image.setAdjustment', { opacity: 1 })).rejects.toThrow(/already is so/)
+    expect(steps()).toBe(before)
+  })
+
+  it('keeps the one selected when another of the layer is deleted', async () => {
+    const curves = await add({ kind: 'curves' })
+    const invert = await add({ kind: 'invert' })
+    await act('image.selectAdjustment', { adjustmentId: curves })
+
+    await act('image.removeAdjustment', { adjustmentId: invert })
+
+    expect((await get()).selectedAdjustment).toEqual({
+      layerId: wall()?.id,
+      adjustmentId: curves,
+    })
+  })
+
+  // Picked under the layer armed then: armed again by an undo, the layer is what is picked.
+  it('lets go of the one selected once another layer is armed, an undo arming its own again', async () => {
+    await add({ kind: 'invert' })
+    await act('image.addLayer', { name: 'Ink' })
+    expect((await get()).selectedAdjustment).toBeNull()
+
+    canvasSteps.undo(WALL)
+
+    expect(stack().activeLayerId).toBe(wall()?.id)
+    expect((await get()).selectedAdjustment).toBeNull()
+  })
+
+  // They grade what the group composes: taken apart, its layers would no longer show them.
+  it('keeps a group that carries one from being ungrouped, saying why', async () => {
+    const group = await made('image.groupLayers')
+    await add({ layerId: group, kind: 'invert' })
+    const before = steps()
+
+    await expect(act('image.ungroupLayer', { layerId: group })).rejects.toThrow(
+      /changes how its layers are seen/,
+    )
+    expect(refusalAt(WALL, 'ungroup', [group])).toBe(i18n.t('layers.ungroupLook'))
+    expect(steps()).toBe(before)
+
+    // Switched off, it grades nothing: taken apart, the picture is the same.
+    await act('image.setAdjustment', { layerId: group, visible: false })
+    expect(refusalAt(WALL, 'ungroup', [group])).toBeNull()
+  })
+
+  it('refuses an adjustment layer of the old kind, and greys the row saying why', async () => {
+    oldAdjustmentLayer('exposure')
+
+    await expect(add({ kind: 'curves' })).rejects.toThrow(/adjustment layer, a grading itself/)
+    expect(refusalAt(WALL, 'addAdjustment')).toBe(i18n.t('adjustment.noneOn'))
+  })
+
+  it('sends Delete to the adjustment selected, and to the layers otherwise', async () => {
+    expect(removalOf(WALL)).toBe('remove')
+    expect(refusalAt(WALL, 'removeAdjustment')).toBe(i18n.t('adjustment.noneSelected'))
+
+    await add({ kind: 'invert' })
+
+    expect(removalOf(WALL)).toBe('removeAdjustment')
+    expect(refusalAt(WALL, 'removeAdjustment')).toBeNull()
+  })
+
+  it('folds under its layer, and is reported folded', async () => {
+    await add({ kind: 'invert' })
+    await act('image.foldLayer', { layerId: wall()?.id, collapsed: true })
+
+    expect((await get()).layers[0]?.collapsed).toBe(true)
+  })
+
+  // A picture saved flat would lose them: a layer that carries one needs the layered save.
+  it('keeps a layer with one from being saved as a plain picture', async () => {
+    const layer = wall()
+    if (!layer) throw new Error('no wall')
+    expect(drawsPlain(layer)).toBe(true)
+
+    await add({ kind: 'invert' })
+    expect(drawsPlain(wall() ?? layer)).toBe(false)
+  })
+
+  it('merges into the layer below with their grading baked, the merged layer keeping none', async () => {
+    await add({ kind: 'invert' })
+    const ink = await made('image.addLayer', { name: 'Ink' })
+    await add({ kind: 'curves' })
+    expect(kinds()).toEqual(['invert'])
+
+    await act('image.mergeDown')
+
+    expect(stack().layers).toHaveLength(1)
+    expect(wall()?.adjustments).toBeUndefined()
+    expect(called('mergeInto')).toEqual([[wall()?.id, [ink]]])
+  })
+
+  // A group's adjustments grade what it composes: no member's pixels carry them.
+  it('refuses to merge a layer out from under a graded group, saying why', async () => {
+    const ink = await made('image.addLayer', { name: 'Ink' })
+    const group = await made('image.groupLayers', { layerIds: [ink] })
+    await add({ layerId: group, kind: 'blackWhite' })
+    const ids = [wall()?.id ?? '', ink]
+    const before = steps()
+
+    await expect(act('image.mergeDown', { layerIds: ids })).rejects.toThrow(
+      /these layers are not seen the same way/,
+    )
+    expect(refusalAt(WALL, 'mergeDown', ids)).toBe(i18n.t('layers.mergeLook'))
+    expect(steps()).toBe(before)
+
+    // Switched off, it grades nothing: the merge loses nothing.
+    await act('image.setAdjustment', { layerId: group, visible: false })
+    expect(refusalAt(WALL, 'mergeDown', ids)).toBeNull()
+  })
+
+  describe('on a page without WebGL 2', () => {
+    beforeEach(() => {
+      const entry = canvasEntryOf(WALL)
+      if (!entry) throw new Error('not held')
+      releases.push(
+        holdCanvasHost(entry.generation, fakeCanvasHost(calls, { gradesPixels: () => false })),
+      )
+    })
+
+    // Their passes are GLSL ES 3.00: a bake there would write the layer wrong and drop them.
+    it('refuses what would draw them into pixels — merges, a flatten, a .psd — saying why', async () => {
+      await add({ kind: 'invert' })
+      const ink = await made('image.addLayer', { name: 'Ink' })
+      const both = [wall()?.id ?? '', ink]
+      const noWebGL = i18n.t('layers.gradeNoWebGL')
+
+      await expect(act('image.mergeDown')).rejects.toThrow(/no WebGL 2/)
+      await expect(act('image.mergeDown', { layerIds: both })).rejects.toThrow(/no WebGL 2/)
+      await expect(act('image.flatten')).rejects.toThrow(/no WebGL 2/)
+      await expect(act('image.exportPsd')).rejects.toThrow(/no WebGL 2/)
+      expect(refusalAt(WALL, 'mergeDown')).toBe(noWebGL)
+      expect(refusalAt(WALL, 'flatten')).toBe(noWebGL)
+      expect(refusalAt(WALL, 'exportPsd')).toBe(noWebGL)
+      expect(called('mergeInto')).toEqual([])
+    })
+
+    // A `.psd` reads every layer alone, hidden ones too, through its adjustments.
+    it('refuses a .psd while a hidden layer carries a shown adjustment', async () => {
+      const ink = await made('image.addLayer', { name: 'Ink' })
+      await add({ layerId: ink, kind: 'invert' })
+      await act('image.setLayer', { layerIds: [ink], visible: false })
+
+      expect(refusalAt(WALL, 'exportPsd')).toBe(i18n.t('layers.gradeNoWebGL'))
+      expect(refusalAt(WALL, 'flatten')).toBeNull()
+      // Named once, though a .psd reads it alone and in the picture too.
+      await expect(act('image.exportPsd')).rejects.toThrow(/^Ink carries adjustments/)
+    })
+
+    // A flat export is the picture as the screen composes it, its gradings drawn in.
+    it('refuses a flat export of a graded picture, drawing nothing', async () => {
+      await add({ kind: 'invert' })
+
+      expect(refusalAt(WALL, 'exportJpeg')).toBe(i18n.t('layers.gradeNoWebGL'))
+      await expect(act('image.exportPng')).rejects.toThrow(/no WebGL 2/)
+      expect(called('flatten')).toEqual([])
+    })
+
+    it('lets the same merge run once nothing is graded', async () => {
+      await act('image.addLayer', { name: 'Ink' })
+
+      await act('image.mergeDown')
+
+      expect(stack().layers).toHaveLength(1)
+    })
+  })
+
+  // The new group lands where the topmost stood: a layer taken from under a graded group there
+  // would lose its grading, which a drag by hand may do, never a group made of a selection.
+  it('refuses to group a layer out from under a graded group, saying why', async () => {
+    const ink = await made('image.addLayer', { name: 'Ink' })
+    const graded = await made('image.groupLayers', { layerIds: [ink] })
+    await add({ layerId: graded, kind: 'hueSaturation' })
+    const sky = await made('image.addLayer', { name: 'Sky', above: graded })
+    const ids = [ink, sky]
+    const before = steps()
+
+    await expect(act('image.groupLayers', { layerIds: ids })).rejects.toThrow(
+      /these layers are not seen the same way/,
+    )
+    expect(refusalAt(WALL, 'group', ids)).toBe(i18n.t('layers.groupLook'))
+    expect(steps()).toBe(before)
+    // Moved out by hand, it is the hand's choice.
+    await act('image.moveLayer', { layerIds: [ink], parentId: null })
+    expect(parentIdOf(stack(), ink)).toBeNull()
+  })
+
+  // Added under a folded group, its new row is shown: the one picked, which Details shows.
+  it('opens every fold over the one it adds', async () => {
+    const ink = await made('image.addLayer', { name: 'Ink' })
+    const outer = await made('image.groupLayers', { layerIds: [ink] })
+    await act('image.addAdjustment', { layerId: ink, kind: 'invert' })
+    await act('image.foldLayer', { layerId: ink, collapsed: true })
+    await act('image.foldLayer', { layerId: outer, collapsed: true })
+
+    await act('image.addAdjustment', { layerId: ink, kind: 'curves' })
+
+    const folds = (id: string) => {
+      const layer = layerById(stack(), id)
+      return layer && folded(layer)
+    }
+    expect(folds(outer)).toBe(false)
+    expect(folds(ink)).toBe(false)
+  })
+
+  // Read back from the stack, a redo would bring back the pick its undo had left behind.
+  it('lets go of the one selected once an undo takes it away, a redo leaving none', async () => {
+    await add({ kind: 'invert' })
+    expect((await get()).selectedAdjustment).not.toBeNull()
+
+    canvasSteps.undo(WALL)
+    expect((await get()).selectedAdjustment).toBeNull()
+    canvasSteps.redo(WALL)
+
+    expect(kinds()).toEqual(['invert'])
+    expect((await get()).selectedAdjustment).toBeNull()
   })
 })
 
@@ -1219,7 +1611,7 @@ describe('several layers picked', () => {
     await act('image.mergeDown')
     expect(names()).toEqual(['Ink', 'Sky'])
     expect(stack().layers[1]?.id).toBe(wall)
-    expect(called('mergeInto')).toEqual([[wall, sky]])
+    expect(called('mergeInto')).toEqual([[wall, [sky]]])
     expect(steps()).toBe(before + 1)
     canvasSteps.undo(WALL)
     expect(stack().layers.map(layer => layer.id)).toEqual([wall, ink, sky])
@@ -1227,13 +1619,79 @@ describe('several layers picked', () => {
 
   it('refuses to merge a group or an adjustment among them, naming it', async () => {
     const { ink } = await threeLayers()
-    const { layerId: grade } = (await act('image.addLayer', { adjustment: 'invert' })) as {
-      layerId: string
-    }
+    const grade = oldAdjustmentLayer('invert')
 
     await expect(act('image.mergeDown', { layerIds: [ink, grade] })).rejects.toThrow(
       /is a group or an adjustment layer/,
     )
+  })
+
+  // Merged, a hidden layer would show, or leave the stack unseen: it stays where it is, as it is.
+  it('leaves a hidden one out of the merge, in the stack as it was', async () => {
+    const { wall, ink, sky } = await threeLayers()
+    await act('image.setLayer', { layerIds: [sky], visible: false })
+
+    await act('image.mergeDown', { layerIds: [wall, ink, sky] })
+
+    expect(stack().layers.map(layer => [layer.id, layer.visible])).toEqual([
+      [wall, true],
+      [sky, false],
+    ])
+    expect(called('mergeInto')).toEqual([[wall, [ink]]])
+  })
+
+  it('refuses a merge with fewer than two shown, saying why', async () => {
+    const { wall, ink } = await threeLayers()
+    await act('image.setLayer', { layerIds: [ink], visible: false })
+    const before = steps()
+
+    await expect(act('image.mergeDown', { layerIds: [wall, ink] })).rejects.toThrow(
+      /a hidden one never goes into it/,
+    )
+    await expect(act('image.mergeDown', { layerId: ink })).rejects.toThrow(
+      /a hidden one never goes into it/,
+    )
+    expect(refusalAt(WALL, 'mergeDown', [ink])).toBe(i18n.t('layers.mergeHidden'))
+    expect(steps()).toBe(before)
+    expect(called('mergeInto')).toEqual([])
+  })
+
+  it('refuses to merge into a layer whose pixels are locked, naming it', async () => {
+    const { wall, ink } = await threeLayers()
+    await act('image.setLayer', { layerIds: [wall], locked: { pixels: true } })
+
+    await expect(act('image.mergeDown', { layerId: ink })).rejects.toThrow(
+      /^Wall, the layer the merge draws into, has its pixels locked/,
+    )
+    expect(refusalAt(WALL, 'mergeDown', [ink])).toBe(i18n.t('layers.mergeLocked'))
+    expect(called('mergeInto')).toEqual([])
+  })
+
+  // Its look depends on what is under it, which the pixels its look is baked into cannot keep.
+  it('refuses to merge into a layer in another blend, naming it', async () => {
+    const { wall, ink } = await threeLayers()
+    await act('image.setLayer', { layerIds: [wall], blend: 'multiply' })
+
+    await expect(act('image.mergeDown', { layerId: ink })).rejects.toThrow(
+      /^Wall, the layer the merge draws into, is in a blend other than normal/,
+    )
+    expect(refusalAt(WALL, 'mergeDown', [ink])).toBe(i18n.t('layers.mergeBlend'))
+    expect(called('mergeInto')).toEqual([])
+  })
+
+  // Its pixels drawn into a line, the merge would have nowhere to lay the others.
+  it('refuses to merge into a layer scaled to nothing, naming it', async () => {
+    const { wall, ink } = await threeLayers()
+    const crushed = layerById(stack(), wall)
+    if (!crushed) throw new Error('no wall')
+    runCanvasCommand(WALL, setLayerTransform(wall, { ...crushed.transform, scaleY: 0 }))
+
+    await expect(act('image.mergeDown', { layerId: ink })).rejects.toThrow(
+      /^Wall, the layer the merge draws into, .*scaled to nothing/,
+    )
+    await expect(act('image.mergeDown', { layerIds: [wall, ink] })).rejects.toThrow(/^Wall, the/)
+    expect(refusalAt(WALL, 'mergeDown', [ink])).toBe(i18n.t('layers.mergeCrushed'))
+    expect(called('mergeInto')).toEqual([])
   })
 
   it('sets a field on all of them as one step', async () => {

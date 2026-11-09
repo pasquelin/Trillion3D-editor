@@ -9,11 +9,17 @@ import { BRUSH_SIZE, type BrushSettings } from '@/engines/canvas/brush'
 import { selectionBounds } from '@/engines/canvas/canvasSelection'
 import { MAX_TOLERANCE } from '@/engines/canvas/wand'
 import {
+  adjustmentsOf,
   allLayers,
+  folded,
+  folds,
+  holdsAdjustments,
+  isGroup,
   layerById,
   pickedInOrder,
   type CanvasState,
   type Layer,
+  type LayerAdjustment,
 } from '@/engines/canvas/canvasState'
 import { documentId, frontPathOf, openDocument, openDocumentIds } from '@/features/shell/documents'
 import {
@@ -21,11 +27,14 @@ import {
   canvasEntryOf,
   isCanvasDirty,
   runCanvasCommand,
+  stoppedWords,
   useCanvases,
+  type CanvasMove,
 } from '@/stores/canvases'
 import {
   canvasViewOf,
   cropFrameOf,
+  pickedAdjustmentOf,
   picksOf,
   selectionOf,
   toolOf,
@@ -34,9 +43,15 @@ import {
 import { isDecodedPicture } from '@/model/project'
 import { projectFs } from '@/stores/project'
 import { normalizePath } from '@/vfs/types'
-import { followPicture, readyCanvasHost, type CanvasHost } from './canvasHosts'
+import { canvasHost, followPicture, readyCanvasHost, type CanvasHost } from './canvasHosts'
 import { ensurePicture, MAX_PICTURE_SIDE, readPictureStack } from './imageFiles'
-import { cleared, maskRefusal, throwRefusal, type PictureOperationId } from './layerRules'
+import {
+  cleared,
+  GESTURE_WAIT,
+  maskRefusal,
+  throwRefusal,
+  type PictureOperationId,
+} from './layerRules'
 import { structurePort } from './structurePort'
 import { PICTURE_KINDS } from './pictureKinds'
 
@@ -205,12 +220,17 @@ export function pickedOf(path: string): readonly string[] {
   return picksOf(useCanvasViews.getState(), path, stackOf(path))
 }
 
-/** Picks layers of a held picture, arming the last: what Details and the brush then act on. */
+/**
+ * Picks layers of a held picture, arming the last: what Details and the brush then act on — the
+ * layer itself, not an adjustment of it a click had picked before.
+ */
 export function pickLayers(path: string, layerIds: readonly string[]): void {
   const armed = layerIds.at(-1)
   if (armed === undefined) return
   armCanvasLayer(path, armed)
-  useCanvasViews.getState().setPickedLayers(path, layerIds)
+  const views = useCanvasViews.getState()
+  views.setPickedLayers(path, layerIds)
+  views.setPickedAdjustment(path, null)
 }
 
 /**
@@ -289,6 +309,7 @@ type Editing = PictureEngine & {
 export async function editing(path: string | undefined): Promise<Editing> {
   const gesture = currentEditGesture()
   const { host, at } = await engineOf(path)
+  await handsOff(at())
   return {
     at,
     host,
@@ -304,6 +325,27 @@ export async function editing(path: string | undefined): Promise<Editing> {
   }
 }
 
+/**
+ * Why a move of `path`'s history stopped short, as the log says it, for an agent's answer: a ⌘Z
+ * that only emptied the list would read as one with nothing to undo.
+ */
+export const stoppedBy = (path: string, moved: CanvasMove): { stopped?: string } =>
+  moved === 'stopped' ? { stopped: stoppedWords(path, 'en') } : {}
+
+/**
+ * Waits for the hand to let go of `path`'s tab (`handsFree`) — refused once `GESTURE_WAIT` is over
+ * —, as a stroke by call waits: a move along the history or a structural edit run over a stroke
+ * under way had the stroke lay its press-time pixels back over what it changed, the undone stroke
+ * showing again under the brush.
+ */
+export async function handsOff(path: string): Promise<void> {
+  const host = canvasHost(path)
+  if (host && !(await host.handsFree(GESTURE_WAIT)))
+    throw new Error(
+      `${path}: a gesture by hand in its tab was still under way after ${GESTURE_WAIT / 1000} s — try again once it is over`,
+    )
+}
+
 /** What a call may lay over the tab's brush: any of its settings, the colour as #rrggbb. */
 export type BrushGiven = Partial<Omit<BrushSettings, 'color'>> & { color?: string }
 
@@ -314,6 +356,25 @@ export function brushWith(path: string, given: BrushGiven): BrushSettings {
   const packed = color === undefined ? null : packedColour(color)
   return { ...held, ...defined({ ...rest, color: packed ?? undefined }) }
 }
+
+/** The adjustment picked in the Layers panel, as `image.setAdjustment` names it. */
+function pickedAdjustmentId(
+  views: Parameters<typeof pickedAdjustmentOf>[0],
+  path: string,
+  state: CanvasState,
+): { layerId: string; adjustmentId: string } | null {
+  const picked = pickedAdjustmentOf(views, path, state)
+  return picked && { layerId: picked.layer.id, adjustmentId: picked.adjustment.id }
+}
+
+/** An adjustment as an agent reads it: its kind's settings, by `image.setAdjustment`'s names. */
+const adjustmentReport = ({ id, kind, visible, opacity, params }: LayerAdjustment) => ({
+  id,
+  kind,
+  visible,
+  opacity,
+  settings: settingsOf(kind, params),
+})
 
 /** A layer as an agent reads it: what every kind has, then what its own kind adds. */
 function layerReport(layer: Layer): Record<string, unknown> {
@@ -328,6 +389,11 @@ function layerReport(layer: Layer): Record<string, unknown> {
     x: layer.transform.x,
     y: layer.transform.y,
     mask: layer.mask ?? null,
+    // Its adjustments bottom first, the order they grade it in, folded in the Layers panel or not.
+    ...(holdsAdjustments(layer) && {
+      adjustments: adjustmentsOf(layer).map(adjustmentReport),
+      ...(folds(layer) && !isGroup(layer) && { collapsed: folded(layer) }),
+    }),
   }
   if (layer.kind === 'group')
     return { ...base, collapsed: layer.collapsed, children: layer.children.map(layerReport) }
@@ -380,6 +446,8 @@ export async function report(path: string, read?: CanvasState) {
     activeLayer: state.activeLayerId,
     // The layers picked in the Layers panel, the active one last.
     selectedLayerIds: picksOf(views, path, state),
+    // The adjustment picked under the active layer, which Details shows; null when none is.
+    selectedAdjustment: pickedAdjustmentId(views, path, state),
     guides: state.guides,
     selection: selectionBounds(selectionOf(views, path)),
     open: entry !== null,

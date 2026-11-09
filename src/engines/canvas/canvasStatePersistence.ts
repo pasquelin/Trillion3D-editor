@@ -4,6 +4,7 @@ import { readFontRef } from '@shared/domain/font'
 import { isRecord, oneOf } from '@shared/guards'
 import type { Point, Size } from '../core/geometry'
 import {
+  adjustmentKeys,
   ADJUSTMENT_KINDS,
   DEFAULT_CANVAS,
   DEFAULT_LINE_HEIGHT,
@@ -17,10 +18,12 @@ import {
   UNLOCKED,
   type AdjustmentKind,
   type CanvasState,
+  type CarriedAdjustments,
   type Guide,
   type GroupIsolation,
   type GroupLayer,
   type Layer,
+  type LayerAdjustment,
   type LayerBase,
   type LayerLocks,
   type ShapeLayer,
@@ -86,7 +89,32 @@ function reviveBase(source: Record<string, unknown>): LayerBase | null {
     clipped: source.clipped === true,
     transform: reviveTransform(source.transform),
     mask: reviveMask(source.mask),
+    ...reviveAdjustments(source),
   }
+}
+
+/**
+ * A layer's adjustments and their fold, read back: a kind this build does not know dropped, an id
+ * met twice kept once — the passes are keyed by it. None on an adjustment layer, a grading itself.
+ */
+function reviveAdjustments(source: Record<string, unknown>): CarriedAdjustments {
+  if (source.kind === 'adjustment' || !Array.isArray(source.adjustments)) return {}
+  const seen = new Set<string>()
+  const adjustments = source.adjustments.flatMap((raw): LayerAdjustment[] => {
+    const kind = isRecord(raw) ? ADJUSTMENT_KINDS.find(one => one === raw.kind) : undefined
+    if (!isRecord(raw) || !kind || typeof raw.id !== 'string' || seen.has(raw.id)) return []
+    seen.add(raw.id)
+    return [
+      {
+        id: raw.id,
+        kind,
+        params: readParams(raw.params),
+        visible: raw.visible !== false,
+        opacity: typeof raw.opacity === 'number' ? clampOpacity(raw.opacity) : 1,
+      },
+    ]
+  })
+  return adjustmentKeys({ adjustments, adjustmentsFolded: source.adjustmentsFolded === true })
 }
 
 function reviveLayer(raw: unknown, seen: Set<string>): Layer | null {

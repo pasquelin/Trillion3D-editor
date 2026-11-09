@@ -19,6 +19,7 @@ import {
 import { dataTableDocuments } from '@/features/dataTable/dataTableDocuments'
 import { hlodLayerDocuments } from '@/features/hlod/hlodLayerDocuments'
 import { rereadGui } from '@/features/gui/guiFiles'
+import { handsOff } from '@/features/image/actionSupport'
 import {
   movePicture,
   rereadPicture,
@@ -84,8 +85,13 @@ type HistoryStore = {
  */
 export type DocumentHistory = {
   store: HistoryStore
-  jump(path: string, applied: number): boolean
+  jump(path: string, applied: number): void
   clear(path: string): void
+  /**
+   * Waits for a gesture by hand in the document's tab to be over, refused past a while: a jump run
+   * over a stroke under way had the stroke lay its press-time pixels back over what it undid.
+   */
+  handsOff?(path: string): Promise<void>
   titles?: StepTitles
 }
 
@@ -282,7 +288,8 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     reread: rereadPicture,
     history: {
       store: useCanvases,
-      jump: (path, applied) => canvasSteps.jump(path, applied),
+      jump: canvasSteps.jump,
+      handsOff,
       // What the steps held on the GPU goes with them (`canvasHosts.ts`).
       clear: path => canvasSteps.clear(path),
       // Its steps no action runs (`engines/canvas/commands.ts`): a stroke, a layer drawn on the

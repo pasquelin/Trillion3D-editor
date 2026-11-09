@@ -1,12 +1,19 @@
-import type { DocumentKeys } from '@/hooks/useDocumentKeys'
-import { refusalAt } from './imageMenus'
+import type { DocumentKey, DocumentKeys } from '@/hooks/useDocumentKeys'
+import { refusalAt, removalOf } from './imageMenus'
 import { pictureOperation, type PictureOperationId } from './layerRules'
 
-/** A verb of Édition on the picture: its operation's action, refused where `refusalAt` says. */
-const verb = (operation: PictureOperationId) => ({
-  action: pictureOperation(operation).action,
-  refuses: (path: string) => refusalAt(path, operation),
-})
+/**
+ * A verb of Édition on the picture: its operation's action — or the one `aim` reads off the
+ * picture as the key is pressed — refused where `refusalAt` says.
+ */
+const verb = (aim: PictureOperationId | ((path: string) => PictureOperationId)): DocumentKey => {
+  if (typeof aim !== 'function')
+    return { action: pictureOperation(aim).action, refuses: path => refusalAt(path, aim) }
+  return {
+    aims: path => pictureOperation(aim(path)).action,
+    refuses: path => refusalAt(path, aim(path)),
+  }
+}
 
 /**
  * Édition's verbs a picture's tab answers, each the action an agent would call: ⌘Z and ⇧⌘Z of its
@@ -23,7 +30,7 @@ export const IMAGE_KEYS: DocumentKeys = {
   'scene.selectAll': verb('selectAll'),
   'scene.deselect': verb('deselect'),
   'scene.duplicate': verb('duplicate'),
-  'scene.delete': verb('remove'),
+  'scene.delete': verb(removalOf),
   'scene.group': verb('group'),
   'scene.ungroup': verb('ungroup'),
 }

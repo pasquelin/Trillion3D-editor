@@ -1,5 +1,5 @@
 import { BufferImageSource, defaultFilterVert, Filter } from 'pixi.js'
-import { createAdjustFilter, LUMA } from './adjustFilter'
+import { amountUniforms, createAdjustFilter, LUMA, mixAmountOf } from './adjustFilter'
 import {
   dialStack,
   isDialKind,
@@ -13,31 +13,40 @@ import {
   type DialKind,
   type ToneKind,
 } from './adjustmentParams'
-import type { AdjustmentKind, AdjustmentLayer } from './canvasState'
+import type { AdjustmentKind } from './canvasState'
+import { FRAGMENT_PRELUDE } from './shaderPrelude'
 
 /**
- * The GPU pass of each adjustment layer: ADS's grading for its four dials, and the editor's own
- * for the rest — a tone table looked up per channel (brightness and contrast, levels, curves,
- * invert, threshold, posterize), hue/saturation/lightness, and black & white. Each reads the
- * layer's settings when they change, never on every frame of a drag.
+ * The GPU pass of each grading — an adjustment of a layer, or an adjustment layer of the old kind:
+ * ADS's grading for its four dials, and the editor's own for the rest — a tone table looked up per
+ * channel (brightness and contrast, levels, curves, invert, threshold, posterize),
+ * hue/saturation/lightness, and black & white. Each reads its settings when they change, never on
+ * every frame of a drag, and lays its result over what it grades by `mixAmount`, 0 to 1.
  */
-export type LayerGrading = Filter & { gradeLayer: (layer: AdjustmentLayer) => void }
+export type LayerGrading = Filter & {
+  gradeLayer: (graded: { params: AdjustmentParams }) => void
+  mixAmount: (amount: number) => void
+}
 
-/** Straight alpha in, straight alpha out: the pass reads premultiplied pixels. */
-const STRAIGHT = /* glsl */ `
-in vec2 vTextureCoord;
-out vec4 finalColor;
-uniform sampler2D uTexture;
+/**
+ * Straight alpha in, straight alpha out: the pass reads premultiplied pixels. `mixed` lays the
+ * graded colour over the source by the adjustment's opacity, both premultiplied by the same alpha.
+ */
+const STRAIGHT = /* glsl */ `${FRAGMENT_PRELUDE}
 ${LUMA}
+uniform float uAmount;
 
 vec4 straight() {
   vec4 source = texture(uTexture, vTextureCoord);
   return vec4(source.a > 0.0 ? source.rgb / source.a : source.rgb, source.a);
 }
+
+vec4 mixed(vec3 color, float alpha) {
+  return mix(texture(uTexture, vTextureCoord), vec4(color * alpha, alpha), uAmount);
+}
 `
 
-const TONES = /* glsl */ `
-${STRAIGHT}
+const TONES = /* glsl */ `${STRAIGHT}
 uniform sampler2D uTones;
 uniform float uLuma;
 
@@ -53,12 +62,11 @@ void main(void) {
   // The threshold reads the grey of a colour, never its channels apart.
   if (uLuma > 0.5) color = vec3(dot(color, LUMA));
   color = vec3(looked(color.r, 0), looked(color.g, 1), looked(color.b, 2));
-  finalColor = vec4(color * source.a, source.a);
+  finalColor = mixed(color, source.a);
 }
 `
 
-const HSL = /* glsl */ `
-${STRAIGHT}
+const HSL = /* glsl */ `${STRAIGHT}
 uniform float uHue;
 uniform float uSaturation;
 uniform float uLightness;
@@ -104,7 +112,7 @@ void main(void) {
   }
   vec3 color = rgbOf(hsl);
   color = uLightness >= 0.0 ? mix(color, vec3(1.0), uLightness) : mix(color, vec3(0.0), -uLightness);
-  finalColor = vec4(color * source.a, source.a);
+  finalColor = mixed(color, source.a);
 }
 `
 
@@ -112,8 +120,7 @@ void main(void) {
 const mixerUniform = (hue: (typeof MIXER_HUES)[number]): string =>
   `u${hue.charAt(0).toUpperCase()}${hue.slice(1)}`
 
-const MIXER = /* glsl */ `
-${STRAIGHT}
+const MIXER = /* glsl */ `${STRAIGHT}
 ${MIXER_HUES.map(hue => `uniform float ${mixerUniform(hue)};`).join('\n')}
 
 void main(void) {
@@ -127,7 +134,7 @@ void main(void) {
   float primary = high == c.r ? uReds : high == c.g ? uGreens : uBlues;
   float secondary = low == c.b ? uYellows : low == c.r ? uCyans : uMagentas;
   float grey = clamp(low + (middle - low) * secondary + (high - middle) * primary, 0.0, 1.0);
-  finalColor = vec4(vec3(grey) * source.a, source.a);
+  finalColor = mixed(vec3(grey), source.a);
 }
 `
 
@@ -143,7 +150,7 @@ function graded(
   let seen: AdjustmentParams | null = null
   let said = ''
   return Object.assign(filter, {
-    gradeLayer: ({ params }: AdjustmentLayer) => {
+    gradeLayer: ({ params }: { params: AdjustmentParams }) => {
       if (params === seen) return
       seen = params
       const now = JSON.stringify(KIND_SETTINGS[kind].map(key => params[key]))
@@ -151,6 +158,7 @@ function graded(
       said = now
       write(params)
     },
+    mixAmount: mixAmountOf(filter),
   })
 }
 
@@ -167,6 +175,7 @@ function toneGrading(kind: ToneKind): LayerGrading {
     resources: {
       uTones: source,
       toneUniforms: { uLuma: { value: kind === 'threshold' ? 1 : 0, type: 'f32' } },
+      amountUniforms: amountUniforms(),
     },
   })
   // A filter's `destroy` leaves the sources handed to it, and nothing ever collects this one.
@@ -187,6 +196,7 @@ function hslGrading(): LayerGrading {
         uLightness: { value: 0, type: 'f32' },
         uColorize: { value: 0, type: 'f32' },
       },
+      amountUniforms: amountUniforms(),
     },
   })
   return graded(filter, 'hueSaturation', ({ hue, saturation, lightness, colorize }) => {
@@ -207,6 +217,7 @@ function mixerGrading(): LayerGrading {
       mixerUniforms: Object.fromEntries(
         MIXER_HUES.map(hue => [mixerUniform(hue), { value: neutral[hue] / 100, type: 'f32' }]),
       ),
+      amountUniforms: amountUniforms(),
     },
   })
   return graded(filter, 'blackWhite', ({ mixer }) => {

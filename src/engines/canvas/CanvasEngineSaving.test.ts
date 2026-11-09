@@ -2,7 +2,6 @@
 import '@/testing/setup-fixtures'
 import { describe, expect, it } from 'vitest'
 import {
-  adjustmentLayer,
   DEFAULT_CANVAS,
   pixelLayer,
   shapeLayer,
@@ -10,6 +9,7 @@ import {
   type CanvasState,
   type DrawnShape,
 } from './canvasState'
+import { adjustmentLayer } from './canvas-fixtures'
 import { DEFAULT_VIEW } from './viewport'
 import { canvasGpu, mounted, press, release, stacked } from './canvasEngineTest-fixtures'
 

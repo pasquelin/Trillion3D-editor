@@ -1,136 +1,242 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { describe, expect, it } from 'vitest'
-import { DEFAULT_BRUSH } from './brush'
-import { layerFixture } from './canvas-fixtures'
-import { IDENTITY, UNLOCKED, type CanvasState } from './canvasState'
-import type { CanvasTool } from './canvasTool'
+// First: it doubles Pixi before the undo store below pulls it in.
 import {
+  alphaLocked,
+  altPress,
+  blendsWritten,
   canvasGpu,
-  drag,
   mounted,
   press,
-  readsAndWrites,
   regionsRead,
   release,
+  reworkedIn,
   stacked,
   strokeBy,
+  strokesLaid,
   texturesFromHere,
+  tilesRecorded,
   type Placed,
 } from './canvasEngineTest-fixtures'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
+import { DEFAULT_BRUSH } from './brush'
+import { layerFixture } from './canvas-fixtures'
+import { IDENTITY, type Rect } from './canvasState'
+import type { CanvasTool } from './canvasTool'
+import type { RetouchEffect } from './retouch'
+import { PixelPatches } from './PixelPatches'
+import { KEEPING_ALPHA, REPLACING } from './strokeBlends'
 
 /**
- * Photoshop's « Lock transparent pixels » against the Pixi double: every tool that writes pixels
- * writes as it always has, then each pixel's alpha is put back as it was — never what lands on a
- * real GPU.
+ * Photoshop's « Lock transparent pixels » against the Pixi double: every write on a locked layer
+ * keeps the alpha each pixel had, in the write itself, nothing read back before or after — laid
+ * atop, its colour at that alpha, or, for the blur and the sharpen, worked out so by their last
+ * pass and laid in place. What is drawn where, and what the undo records, never what lands on a
+ * GPU.
  */
 
-/** One pixel layer whose transparency is locked, maybe moved; its pixels are texture 0. */
-const alphaLocked = (transform = IDENTITY): CanvasState =>
-  stacked([layerFixture({ locked: { ...UNLOCKED, alpha: true }, transform })])
-
-/** What the last pass putting the alpha back laid: the hole, what was kept, the colour under it. */
-function lastPutBack(): { hole: Placed; kept: Placed; colour: Placed } {
-  const pass = canvasGpu()
-    .passes.filter(({ children: [, kept, colour] }) => kept && colour?.mask === kept)
-    .at(-1)
-  const [hole, kept, colour] = pass?.children ?? []
-  if (!hole || !kept || !colour) throw new Error('no alpha put back')
-  return { hole, kept, colour }
+/** The last pass a blur or a sharpen drew through, as the double builds one. */
+type LastPass = {
+  blendMode: string
+  resources: {
+    uTip: unknown
+    uOld?: unknown
+    weighUniforms: { uniforms: { uStraight: number; uWeight: number } }
+  }
 }
 
-/** How many writes the surface took, and how many of them had their alpha put back after. */
-function writesKept(): { writes: number; kept: number } {
-  const order = readsAndWrites()
-  let kept = 0
-  for (const [at, kind] of order.entries())
-    // Read before, written, read after, put back.
-    if (kind === 'alpha' && order.slice(at - 3, at).join() === 'read,write,read') kept += 1
-  return { writes: order.filter(kind => kind === 'write').length, kept }
+/** The last of the passes `node` is drawn through. */
+const lastPassOf = (node: Placed | undefined) =>
+  // `as`: the double's filters are the plain objects `Filter.from` built, holding what was written.
+  node?.filters.at(-1) as LastPass | undefined
+
+/**
+ * Whether every write on the surface came after the undo had photographed what it covers: each
+ * write is preceded, since the one before, by a touch of tiles the undo then held.
+ */
+function photographedFirst(touched: { rect: Rect; at: number }[]): boolean {
+  const tiles = tilesRecorded()
+  const inside = (x: number, y: number) =>
+    tiles.some(
+      tile => x >= tile.x && x < tile.x + tile.width && y >= tile.y && y < tile.y + tile.height,
+    )
+  const covered = ({ x, y, width, height }: Rect) =>
+    inside(x, y) && inside(x + width - 1, y + height - 1)
+  const writes = canvasGpu()
+    .passes.map((pass, at) => (pass.target === 0 ? at : -1))
+    .filter(at => at >= 0)
+  return writes.every((at, index) => {
+    const since = writes[index - 1] ?? -1
+    const before = touched.filter(touch => touch.at > since && touch.at <= at)
+    return before.length > 0 && before.every(touch => covered(touch.rect))
+  })
 }
 
-/** Each tool's gesture by hand on a locked layer. */
-const BY_HAND: [CanvasTool, (host: HTMLElement) => void][] = [
-  ['brush', host => strokeBy(host, [100, 100], [140, 100])],
-  ['pencil', host => strokeBy(host, [100, 100], [140, 100])],
-  ['fill', host => strokeBy(host, [100, 100], [100, 100])],
-  ['gradient', host => strokeBy(host, [100, 100], [300, 100])],
+/** Every region the undo was asked to photograph, and how many passes had been drawn by then. */
+function touchesFromHere(): { rect: Rect; at: number }[] {
+  const touched: { rect: Rect; at: number }[] = []
+  const touch = PixelPatches.prototype.touch
+  const spy = vi.spyOn(PixelPatches.prototype, 'touch').mockImplementation(function (
+    this: PixelPatches,
+    rect,
+  ) {
+    touched.push({ rect, at: canvasGpu().passes.length })
+    touch.call(this, rect)
+  })
+  onTestFinished(() => spy.mockRestore())
+  return touched
+}
+
+/** ⌥-click: the clone stamp's source. */
+const cloneFrom = (host: HTMLElement) => {
+  altPress(host, 300, 200)
+  release(300, 200)
+}
+
+/**
+ * Each tool's gesture by hand on a locked layer, how often it reads the surface into a texture of
+ * its own, and the blend it writes in: atop, or in place for the blur and the sharpen, whose last
+ * pass keeps the alpha itself.
+ */
+const BY_HAND: [CanvasTool, (host: HTMLElement) => void, number, string][] = [
+  ['brush', host => strokeBy(host, [100, 100], [140, 100]), 0, KEEPING_ALPHA],
+  ['pencil', host => strokeBy(host, [100, 100], [140, 100]), 0, KEEPING_ALPHA],
+  ['eraser', host => strokeBy(host, [100, 100], [140, 100]), 0, KEEPING_ALPHA],
+  ['fill', host => strokeBy(host, [100, 100], [100, 100]), 0, KEEPING_ALPHA],
+  ['gradient', host => strokeBy(host, [100, 100], [300, 100]), 0, KEEPING_ALPHA],
   [
     'clone',
     host => {
-      host.dispatchEvent(
-        new PointerEvent('pointerdown', { clientX: 300, clientY: 200, altKey: true }),
-      )
-      release(300, 200)
+      cloneFrom(host)
       strokeBy(host, [100, 100], [140, 100])
     },
+    // Its source, at the press and along the move.
+    2,
+    KEEPING_ALPHA,
   ],
-  ['blur', host => strokeBy(host, [100, 100], [140, 100])],
-  ['sharpen', host => strokeBy(host, [100, 100], [140, 100])],
+  // What lies under each dab: the press's, and one every 6 pixels to 140. The sharpen shows the
+  // surface itself, and reads nothing into a texture.
+  ['blur', host => strokeBy(host, [100, 100], [140, 100]), 7, REPLACING],
+  ['sharpen', host => strokeBy(host, [100, 100], [140, 100]), 0, REPLACING],
 ]
 
 describe('a layer whose transparency is locked', () => {
-  it.each(BY_HAND)('has its alpha put back after every write of the %s', async (tool, gesture) => {
-    const { host, patches } = await mounted(alphaLocked(), tool)
-    texturesFromHere()
+  it.each(BY_HAND)(
+    'lays every write of the %s keeping each pixel’s alpha, in the write itself',
+    async (tool, gesture, reads, blend) => {
+      const { host, patches } = await mounted(alphaLocked(), tool)
+      texturesFromHere()
+      const touched = touchesFromHere()
 
-    gesture(host)
+      gesture(host)
 
-    const { writes, kept } = writesKept()
-    expect(writes).toBeGreaterThan(0)
-    expect(kept).toBe(writes)
-    expect(patches).toHaveLength(1)
-  })
+      const blends = blendsWritten()
+      expect(blends.length).toBeGreaterThan(0)
+      expect(new Set(blends)).toEqual(new Set([blend]))
+      // Nothing read back to put an alpha back: only what the tool itself reads.
+      expect(regionsRead(0)).toHaveLength(reads)
+      expect(photographedFirst(touched)).toBe(true)
+      expect(patches).toHaveLength(1)
+    },
+  )
 
-  it('has its alpha put back after every write laid by call', async () => {
+  it('lays every write laid by call keeping each pixel’s alpha', async () => {
     const { engine } = await mounted(alphaLocked(), 'move')
     const line = [
       { x: 100, y: 100 },
       { x: 200, y: 100 },
     ]
     const ink = { from: 0xff0000, to: 0x0000ff, opacity: 1 }
-    const calls = [
-      () => engine.strokeAlong(line, 'brush', DEFAULT_BRUSH),
-      () => engine.fillLayer(null, 0xff0000),
-      () => engine.gradientLayer(null, { from: line[0], to: line[1] }, ink),
-      () => engine.cloneAlong(line, { x: 300, y: 300 }, DEFAULT_BRUSH),
-      () => engine.retouchAlong(line, 'blur', DEFAULT_BRUSH, 1),
-      () => engine.retouchAlong(line, 'sharpen', DEFAULT_BRUSH, 1),
+    const calls: [() => unknown, string][] = [
+      [() => engine.strokeAlong(line, 'brush', DEFAULT_BRUSH), KEEPING_ALPHA],
+      [() => engine.strokeAlong(line, 'eraser', DEFAULT_BRUSH), KEEPING_ALPHA],
+      [() => engine.fillLayer(null, 0xff0000), KEEPING_ALPHA],
+      [() => engine.gradientLayer(null, { from: line[0], to: line[1] }, ink), KEEPING_ALPHA],
+      [() => engine.cloneAlong(line, { x: 300, y: 300 }, DEFAULT_BRUSH), KEEPING_ALPHA],
+      [() => engine.retouchAlong(line, 'blur', DEFAULT_BRUSH, 1), REPLACING],
+      [() => engine.retouchAlong(line, 'sharpen', DEFAULT_BRUSH, 1), REPLACING],
     ]
 
-    for (const call of calls) {
+    for (const [call, blend] of calls) {
       texturesFromHere()
       expect(call()).toBeNull()
-      const { writes, kept } = writesKept()
-      expect(writes).toBeGreaterThan(0)
-      expect(kept).toBe(writes)
+      expect(new Set(blendsWritten())).toEqual(new Set([blend]))
     }
   })
 
-  it('lays back the colour written, at full coverage, under the alpha read before it', async () => {
-    const { host } = await mounted(alphaLocked(), 'brush')
-    texturesFromHere()
+  // Erased then added back, a pixel's alpha dropped for a moment, and its colour with it on 8 bits.
+  it.each<RetouchEffect>(['blur', 'sharpen'])(
+    'erases nothing under the %s: it lays the straight colour at the old alpha, in place',
+    async tool => {
+      const { engine } = await mounted(alphaLocked(), 'move')
+      texturesFromHere()
 
-    press(host, 100, 100)
-    release(100, 100)
+      engine.retouchAlong([{ x: 100, y: 100 }], tool, DEFAULT_BRUSH, 0.5)
 
-    // The dab's box — 24 across, a pixel of rim, 3 of softened edge — read before and after.
-    const [before, after] = regionsRead(0)
-    const { hole, kept, colour } = lastPutBack()
-    expect(before).toMatchObject({ x: 84, y: 84 })
-    expect(after).toMatchObject({ x: 84, y: 84 })
-    expect(before?.into).not.toBe(after?.into)
-    expect(canvasGpu().stamps.at(-1)).toEqual({ x: 84, y: 84, width: 32, height: 32 })
-    expect(hole.blendMode).toBe('erase')
-    expect(kept).toMatchObject({ texture: { id: before?.into }, position: { x: 84, y: 84 } })
-    expect(colour).toMatchObject({ texture: { id: after?.into }, position: { x: 84, y: 84 } })
-    expect(colour.maskChannel).toBe('alpha')
-    // Pixi's pass unpremultiplies, then premultiplies by the alpha its matrix gives: one.
-    const [pass] = colour.filters as { matrix?: number[] }[]
-    expect(pass?.matrix).toEqual([1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1])
+      const writes = canvasGpu().passes.filter(pass => pass.target === 0)
+      expect(writes).toHaveLength(1)
+      const [write] = writes
+      if (!write) throw new Error('no write')
+      const reworked = reworkedIn(write)
+      // The reworked sprite alone: no eraser before it.
+      expect(write.children).toEqual([reworked])
+      const last = lastPassOf(reworked)
+      expect(last?.blendMode).toBe(REPLACING)
+      expect(last?.resources.weighUniforms.uniforms).toMatchObject({ uStraight: 1, uWeight: 0.5 })
+    },
+  )
+
+  // Erased by the tip, then the reworked colour added, a pixel was rounded to 8 bits twice.
+  it('lays an unlocked layer’s blur in place, mixed with what it read by the same tip', async () => {
+    const { engine } = await mounted(stacked([layerFixture()]), 'move')
+    const textures = texturesFromHere()
+
+    engine.retouchAlong([{ x: 100, y: 100 }], 'blur', DEFAULT_BRUSH, 0.5)
+
+    const passes = canvasGpu().passes
+    const [write] = passes.filter(pass => pass.target === 0)
+    if (!write) throw new Error('no write')
+    const reworked = reworkedIn(write)
+    expect(write.children).toEqual([reworked])
+    const last = lastPassOf(reworked)
+    expect(last?.blendMode).toBe(REPLACING)
+    expect(last?.resources.weighUniforms.uniforms.uStraight).toBe(0)
+    // The tip it weighs by is the one the stroke drew first; what it mixes with, what it read.
+    const sourceOf = (id: number | undefined) => textures.find(texture => texture.id === id)?.source
+    const [read] = regionsRead(0)
+    expect(last?.resources.uTip).toBe(sourceOf(passes[0]?.target))
+    expect(last?.resources.uOld).toBe(sourceOf(read?.into))
   })
 
-  it('reads and puts back in the layer’s own pixels when it is scaled', async () => {
+  // The lock used to read the region before the write and after it, into textures as large.
+  it('builds nothing as large as the surface to keep the alpha with', async () => {
+    const { engine } = await mounted(alphaLocked(), 'move')
+    const textures = texturesFromHere()
+
+    engine.fillLayer(null, 0xff0000)
+
+    // The undo's tiles alone, before and after: four of them for the whole of 1024².
+    expect(textures).toHaveLength(8)
+    expect(textures.every(({ width, height }) => width <= 512 && height <= 512)).toBe(true)
+  })
+
+  // A box ending half a pixel past a tile's edge rewrites a pixel of the next tile: the undo must
+  // have photographed that tile too.
+  it('records every pixel it rewrites, a fraction past a tile’s edge included', async () => {
+    const { engine } = await mounted(alphaLocked(), 'move')
+    texturesFromHere()
+    const touched = touchesFromHere()
+
+    // 24 across, a pixel of rim, no softened edge: the dab's box ends at 512.5.
+    engine.strokeAlong([{ x: 499.5, y: 100 }], 'pencil', DEFAULT_BRUSH)
+
+    expect(strokesLaid().map(({ region }) => region)).toEqual([
+      { x: 486, y: 87, width: 27, height: 26 },
+    ])
+    expect(photographedFirst(touched)).toBe(true)
+  })
+
+  it('lays the stroke in the layer’s own pixels when it is scaled', async () => {
     const { host } = await mounted(alphaLocked({ ...IDENTITY, scaleX: 0.5, scaleY: 0.5 }), 'brush')
     texturesFromHere()
 
@@ -138,41 +244,38 @@ describe('a layer whose transparency is locked', () => {
     press(host, 500, 500)
     release(500, 500)
 
-    // 26 document pixels are 52 of its own, and the softened edge 3 of them on each side.
-    expect(regionsRead(0)[0]).toMatchObject({ x: 459, y: 459 })
-    expect(lastPutBack().colour.position).toMatchObject({ x: 459, y: 459 })
+    // 26 document pixels are 52 of its own, and its softened edge — 1.2 document pixels of spread,
+    // 2.4 of its own — 5 of them on each side.
+    expect(strokesLaid().map(({ region }) => region)).toEqual([
+      { x: 457, y: 457, width: 62, height: 62 },
+    ])
   })
 
-  it('puts the alpha back under a selection too, the write itself cut to it', async () => {
-    const { engine, host } = await mounted(alphaLocked(), 'brush')
+  it('cuts a fill to the selection, laid atop all the same', async () => {
+    const { engine } = await mounted(alphaLocked(), 'move')
     engine.setSelection({ kind: 'rect', rect: { x: 0, y: 0, width: 110, height: 110 } })
     texturesFromHere()
 
-    strokeBy(host, [100, 100], [140, 100])
+    engine.fillLayer(null, 0xff0000)
 
-    const { writes, kept } = writesKept()
-    // The write goes through the selection's stencil; the put-back needs none.
-    expect(canvasGpu().passes.some(pass => pass.target === 0 && pass.children[0]?.mask)).toBe(true)
-    expect(kept).toBe(writes)
+    const [write] = canvasGpu().passes.filter(pass => pass.target === 0)
+    const holder = write?.children[0]
+    expect(holder?.mask).toBeTruthy()
+    expect(holder?.children[1]?.blendMode).toBe(KEEPING_ALPHA)
   })
 
-  it('builds what it puts back with once per stroke, and lets it go at its end', async () => {
-    const { host } = await mounted(alphaLocked(), 'brush')
-    const textures = texturesFromHere()
+  it('closes a fill whose pass fails, its step recorded', async () => {
+    const { engine, patches } = await mounted(alphaLocked(), 'move')
+    canvasGpu().drawing = target => {
+      if (target === 0) throw new Error('lost context')
+    }
 
-    press(host, 100, 100)
-    // A longer move first: what it reads into is grown to it once.
-    drag(host, 160, 100)
-    const built = canvasGpu().texturesCreated
-    const nodes = canvasGpu().containers.length
-    drag(host, 180, 100)
-    drag(host, 200, 100)
-    const after = { textures: canvasGpu().texturesCreated, nodes: canvasGpu().containers.length }
-    const read = regionsRead(0).map(pass => pass.into)
-    release(200, 100)
+    expect(() => engine.fillLayer(null, 0xff0000)).toThrow('lost context')
+    canvasGpu().drawing = null
 
-    expect(read.length).toBeGreaterThan(0)
-    expect(after).toEqual({ textures: built, nodes })
-    expect(textures.filter(texture => read.includes(texture.id)).every(t => t.destroyed)).toBe(true)
+    expect(patches).toHaveLength(1)
+    // The next gesture opens a step of its own.
+    expect(engine.fillLayer(null, 0x00ff00)).toBeNull()
+    expect(patches).toHaveLength(2)
   })
 })

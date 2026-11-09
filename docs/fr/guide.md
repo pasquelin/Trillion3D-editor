@@ -480,16 +480,19 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   - **Forme** : U le **Rectangle**, ⇧U le **Trait**, A la **Flèche**, O l'**Ellipse**, le
     **Polygone** et l'**Étoile** (leurs pointes dans la barre d'options). Une forme est un calque
     qui reste modifiable (Détails). « Image… » est grisée : pas encore là ;
-  - **Dessin** : B le **Pinceau**, ⇧B le **Crayon** ; la Plume est grisée ;
+  - **Dessin** : B le **Pinceau**, ⇧B le **Crayon** — il peint des pixels entiers, sans lissage,
+    comme celui de Photoshop : à 1 px, le pixel sous le pointeur, ce que le pixel art demande ; la
+    Plume est grisée ;
   - **Texte** : T ; un clic pose une ligne, un glissement une zone, et on tape aussitôt sur
     l'image ; Échap ou un clic ailleurs termine. Le texte sur chemin est grisé ;
-  - E la **Gomme** (vers la transparence ; sur un masque, elle peint le gris de la couleur
+  - E la **Gomme** (en pixels entiers, comme le crayon ; vers la transparence ; sur un masque, elle peint le gris de la couleur
     d'arrière-plan, et sur un calque à transparence verrouillée la couleur d'arrière-plan, là où
     il y a de la matière, sans toucher à la transparence ; la commande Effacer fait de même) ;
     S le **Tampon de duplication** : ⌥-clic choisit d'où copier (une croix le marque), puis un
     trait reproduit sous le pinceau (taille, dureté, opacité) les pixels du calque actif pris à
-    ce décalage, ou les gris de son masque quand on peint le masque. Ils sont lus tels qu'ils sont
-    à chaque touche du pinceau : ce que le trait vient de poser peut être recopié. Le décalage
+    ce décalage, ou les gris de son masque quand on peint le masque. Chaque pixel prend ce que sa
+    source tenait quand le pinceau est passé dessus pour la dernière fois, ce que le trait a déjà
+    posé compris (il peut être recopié), et le garde ensuite. Le décalage
     fixé au premier trait reste pour les suivants jusqu'au prochain ⌥-clic ; sans source, rien
     n'est peint et le journal le dit ; **Flou et netteté** : R le **Flou**, ⇧R la **Netteté** :
     un trait adoucit, ou accentue, sous le pinceau (taille, dureté, **intensité** 0 à 100 %, le
@@ -507,7 +510,10 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
     (X). Le pinceau, le crayon, les formes, le texte et le pot peignent avec le premier
     plan ; le dégradé va du premier plan à l'arrière-plan.
     La barre d'options règle ce que lit l'outil armé, et disparaît quand il n'a rien à régler ; [
-    et ] changent la taille.
+    et ] changent la taille. Un trait du pinceau, du crayon, de la gomme ou du tampon ne dépasse
+    jamais son opacité, même là où il repasse sur lui-même ou quand la main ralentit ; une
+    opacité changée pendant le trait vaut pour la suite, comme l'intensité du flou et de la
+    netteté. Les touches sont espacées d'un quart de la taille, quelle que soit la vitesse.
 - **Bords** : ce qui dépasse de l'image reste dans son calque (on peut le ramener) mais ne
   s'affiche pas et ne part pas dans le PNG ; le cadre de transformation, lui, peut dépasser.
 - **Panneaux** : à droite **Calques** au-dessus de **Détails**. Calques liste la pile, le haut en
@@ -527,7 +533,12 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   marqué en gras : Détails et le pinceau agissent sur lui. Supprimer (⌫), Dupliquer (⌘D), Grouper
   (⌘G, à la place du plus haut, d'où qu'ils viennent), Dégrouper (⇧⌘G), Fusionner (⌘E : plusieurs
   calques deviennent un seul, à la place et sous le nom du plus haut ; un seul descend dans celui du
-  dessous), l'œil et le cadenas d'une ligne choisie, le glisser, l'outil Déplacer et les flèches
+  dessous ; un calque qui ne se voit pas — masqué, ou dans un groupe masqué — n'entre jamais dans
+  une fusion : choisi avec d'autres, il reste où il est, tel qu'il est ; un calque écrêté fusionné
+  dans sa base y reste découpé comme on le voyait ; le calque du dessous garde son aspect, son
+  masque et son opacité passés dans ses pixels, et ressort à 100 % sans masque — ⌘Z lui rend son
+  masque tel qu'il était ; dans un autre mode que Normal, aux pixels verrouillés, ou masqué sous un
+  calque écrêté qui reste hors de la fusion, la fusion est refusée et le menu dit pourquoi), l'œil et le cadenas d'une ligne choisie, le glisser, l'outil Déplacer et les flèches
   agissent sur tous, chaque fois en une étape d'annulation. Détails règle la fusion et les
   opacités de tous, et dit « Valeurs multiples » quand ils diffèrent. Un calque verrouillé en
   position parmi eux bloque les flèches et l'outil Déplacer, qui disent lequel. Un calque sorti d'un
@@ -555,19 +566,37 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   un ; elles se mettent à jour quand un trait est fini, pas à chaque touche du pinceau. Un clic
   sur la vignette du masque le fait peindre (elle s'encadre), un clic sur celle des pixels revient
   aux pixels ; ⌥-clic affiche le masque seul, ⇧-clic le désactive (la vignette est barrée).
-- **Réglages** : Calques › Nouveau calque de réglage et le menu **Image › Réglages** ajoutent un
-  calque qui retouche tout ce qui est dessous sans toucher un pixel : Exposition, Contraste,
-  Saturation, Température (un seul curseur), Luminosité/Contraste, Teinte/Saturation (avec
-  Coloriser), Niveaux et Courbes (sur les trois couches ensemble ou une à une), Inverser, Noir et
-  blanc (la clarté de chaque famille de couleurs), Seuil, Postériser. Détails montre ses réglages ;
-  un curseur tiré est une seule étape d'annulation. Le `.ora` les garde ; le PNG enregistré les
-  compose comme l'écran.
+- **Réglages** : un réglage appartient à un calque, comme un effet, et ne règle que lui (un groupe :
+  tout ce qu'il compose). Le bouton **Ajouter un réglage** du titre de Calques et le menu **Image ›
+  Réglages** en ajoutent un au calque sélectionné, sans calque de plus dans la pile : Exposition,
+  Contraste, Saturation, Température (un seul curseur), Luminosité/Contraste, Teinte/Saturation
+  (avec Coloriser), Niveaux et Courbes (sur les trois couches ensemble ou une à une), Inverser,
+  Noir et blanc (la clarté de chaque famille de couleurs), Seuil, Postériser. Ils se rangent sous
+  leur calque, en retrait et en gris clair — sous un groupe, juste sous lui, avant ses calques —,
+  le dernier ajouté en haut, et se replient avec sa flèche ; ils
+  s'appliquent de bas en haut, et un glisser parmi eux change cet ordre. Un clic sur l'un le
+  choisit : Détails montre alors son **Opacité** (combien du calque réglé se pose sur le calque
+  tel qu'il était) et ses réglages (sa courbe…) ; un curseur tiré est une seule étape
+  d'annulation. Son œil, dans sa ligne, le coupe sans le supprimer ; la corbeille du titre ou
+  Suppr le supprime. Ils suivent leur calque partout : déplacé, dupliqué, masqué, supprimé ;
+  fusionné, ils passent dans ses pixels — un texte ou une forme dans lequel on fusionne devient
+  un calque de pixels. Une fusion, un groupement ou un dégroupement qui changerait la façon dont
+  un calque est vu (les réglages, l'opacité, le mode de fusion, le masque ou la visibilité d'un
+  groupe, un ancien calque de réglage au-dessus de lui ou écrêté sur lui, la base où il est
+  écrêté) est refusé ;
+  un réglage masqué ne compte pas, et déplacer un calque à la main reste permis. Sans WebGL 2, ce
+  qui inscrit des réglages dans des pixels (fusion, aplatissement, export, `.psd`, baguette
+  magique sur un calque réglé) est refusé, le menu disant pourquoi, et la scène garde l'image
+  enregistrée. Le `.ora` les garde ; le PNG
+  enregistré les compose comme l'écran. Une image enregistrée avant garde ses anciens calques de
+  réglage, qui règlent encore tout ce qui est dessous, se règlent comme avant et se dosent par
+  leur opacité.
 - **Exporter** : Fichier › **Exporter l'image** écrit, à côté de l'image et sous un nom libre (rien
   n'est écrasé), un PNG, un JPEG (100, 90 ou 70 %, le transparent sur blanc), un WebP (90 ou
   70 %) ou un `.psd` Photoshop avec ses calques (nom, opacité, fusion, visibilité, écrêtage, le
-  masque déjà appliqué ; les groupes dépliés). Un `.psd` ne garde pas un calque de réglage : il
-  n'est que dans l'image composée, et le journal le dit. L'image et son enregistrement ne changent
-  pas.
+  masque déjà appliqué, ses réglages pris dans ses pixels ; les groupes dépliés). Un `.psd` ne
+  garde ni les réglages d'un groupe ni un ancien calque de réglage : ils ne sont que dans l'image
+  composée, et le journal le dit. L'image et son enregistrement ne changent pas.
 - **Menus** : le menu **Image** porte tous les outils, Nouveau calque, **Rotation et symétrie**
   (pivoter de 90° à gauche ou à droite, de 180°, symétrie de l'image ou des calques choisis),
   **Taille de l'image** (50 %, 200 %), Sélectionner tous les calques, Fusionner les calques (⌘E),
@@ -588,6 +617,9 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   (taille réelle). Une règle tirée pose un repère ; relâché sur sa règle, il disparaît.
 - **⌘Z / ⇧⌘Z** annulent et rétablissent dans l'image, une étape par opération, pixels compris ;
   l'historique d'annulation la suit quand son onglet est devant. La sélection n'est pas une étape.
+  Une étape dont les pixels gardés ne sont plus là (au-delà de la mémoire gardée pour annuler) ne
+  peut plus être annulée ni rétablie : elle quitte l'historique avec les étapes qu'elle met hors
+  d'atteinte, l'image reste telle qu'on la voit, et le journal le dit.
 - **⌘S** réécrit un `.png` ; une autre image est enregistrée en PNG du même nom à côté (la source
   ne change pas), et l'onglet passe sur ce PNG — le journal le dit ; ce qui utilisait la source
   dans le projet (scènes, matières, ciels) utilise alors ce PNG, et le journal compte les fichiers
@@ -623,8 +655,8 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   `resetColors`), dessin (`image.fill`, `gradient`, `pickColor`, `nudge`,
   `addText`, `setText`, `addShape`, `setShape`), cadre (`image.crop`, `cancelCrop`,
   `resizeCanvas`, `clearGuides`), masques (`image.addMask`, `setMask`, `invertMask`,
-  `applyMask`, `deleteMask`), réglages (`image.addLayer` avec `adjustment`, `image.setAdjustment`),
-  vue (`image.zoom`, `setView`), rotation, symétrie et taille (`image.rotate`, `flip`,
+  `applyMask`, `deleteMask`), réglages d’un calque (`image.addAdjustment`, `setAdjustment`,
+  `removeAdjustment`, `moveAdjustment`, `selectAdjustment`), vue (`image.zoom`, `setView`), rotation, symétrie et taille (`image.rotate`, `flip`,
   `resizeImage`), `image.undo`, `image.redo`, `image.save`, export (`image.exportPng`,
   `exportJpeg`, `exportWebp`, `exportPsd`).
 

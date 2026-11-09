@@ -13,7 +13,7 @@ import { inEditGesture, newEditGesture, type EditGesture } from '@/core/gesture'
 import { useFrontPath } from '@/features/shell/documents'
 import { DocumentsMessage } from '@/features/shell/Documents/DocumentsMessage'
 import { cn } from '@/helpers/cn'
-import { useDocumentKeys, type DocumentKeys } from '@/hooks/useDocumentKeys'
+import { runKey, useDocumentKeys, type DocumentKeys } from '@/hooks/useDocumentKeys'
 import { useFileDocument } from '@/hooks/useFileDocument'
 import { usePreviewWorld } from '@/hooks/usePreviewWorld'
 import { useCommandKey } from '@/hooks/useShortcutLabel'
@@ -185,7 +185,7 @@ function SkyboxView({ path, content }: { path: string; content: SkyboxContent })
         onTool={id => {
           const command = SKYBOX_TOOLS.find(tool => tool.id === id)?.command
           const run = command && keys[command]
-          if (run) act(run.action, { path, ...run.input }, 'ui')
+          if (run) runKey(run, path, 'ui')
         }}
         onMode={(_tool, mode) => {
           const chosen = skyboxViewFrom(mode)

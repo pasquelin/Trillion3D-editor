@@ -1,6 +1,9 @@
 import { endLivePicture, showLivePicture } from '@/stores/livePictures'
 import { isCanvasDirty, useCanvases } from '@/stores/canvases'
 import { useProjectStore } from '@/stores/project'
+import { i18n } from '@/i18n/i18n'
+import { writeLog } from '@/stores/editor'
+import { composedRule } from '@/engines/canvas/paintRule'
 import { canvasHost } from './canvasHosts'
 
 /**
@@ -20,6 +23,12 @@ type Showing = {
 
 const showing = new Map<string, Showing>()
 
+/**
+ * The pictures the log was told cannot be shown live without WebGL 2: once each, for as long as
+ * that lasts — their gradings gone, or the picture closed, the next time is said again.
+ */
+const toldUngraded = new Set<string>()
+
 /** Shows the picture at `path` as its tab draws it, while it is unsaved; else its file again. */
 async function show(path: string, at: Showing): Promise<void> {
   at.timer = null
@@ -30,6 +39,16 @@ async function show(path: string, at: Showing): Promise<void> {
   const host = canvasHost(path)
   const entry = useCanvases.getState().entries[path]
   if (!host || !entry?.ready || !isCanvasDirty(useCanvases.getState(), path)) return
+  // Drawn without the gradings it shows, the scene would take a picture the tab does not: its
+  // file instead, a live picture shown before let go, said once.
+  if (composedRule(entry.state, host.gradesPixels()) === 'gradeNoWebGL') {
+    if (!toldUngraded.has(path)) writeLog('warning', 'image', i18n.t('layers.gradeNoWebGL'))
+    toldUngraded.add(path)
+    at.shown = null
+    endLivePicture(path)
+    return
+  }
+  toldUngraded.delete(path)
   at.making = true
   try {
     // The flatten a save writes, kept by the engine: the save that follows encodes nothing more.
@@ -91,6 +110,7 @@ export function startLivePictures(): void {
       if (entry.history !== before?.history || (entry.ready && !before.ready)) schedule(path)
     }
     for (const path of showing.keys()) if (!(path in state.entries)) stop(path)
+    for (const path of toldUngraded) if (!(path in state.entries)) toldUngraded.delete(path)
   })
   useProjectStore.subscribe((state, previous) => {
     if (state.fs === previous.fs) return

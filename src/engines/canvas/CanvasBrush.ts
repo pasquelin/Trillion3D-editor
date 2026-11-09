@@ -1,17 +1,12 @@
-import { RenderTexture } from 'pixi.js'
+import { RenderTexture, type Renderer } from 'pixi.js'
+import type { CanvasState } from './canvasState'
 import { type CanvasSelection } from './canvasSelection'
 import { type BrushMark } from './CanvasOverlay'
-import { blurRadius, BRUSH_SETTINGS_BY_TOOL, type BrushSettings } from './brush'
+import type { BrushSettings } from './brush'
 import type { LayerSurface } from './canvasEngineSupport1'
-import { RINGED_TOOLS } from './canvasEngineSupport2'
+import { isDabTool } from './canvasEngineSupport2'
+import type { PaintRefusal } from './paintRule'
 import { CanvasViewport } from './CanvasViewport'
-import { tuneGaussian } from './gaussian'
-
-/**
- * How far past the disc a softened dab is drawn, in the pixels the softener works in: twice the
- * spread, rounded up — a fractional padding would lose its last pixel of fringe. Zero for none.
- */
-const softPadding = (spread: number): number => Math.ceil(spread * 2)
 
 export abstract class CanvasBrush extends CanvasViewport {
   protected abstract setCursor(cursor: string): void
@@ -51,12 +46,17 @@ export abstract class CanvasBrush extends CanvasViewport {
     this.overlay.invalidate()
   }
 
+  /**
+   * The brush the hand paints with. A stroke under way follows it from its next dab — its opacity,
+   * its size, its edge — as a slider moved mid-stroke does in every editor: the stroke under way is
+   * the hand's, a call's opening and closing within the call.
+   */
   setBrush(settings: BrushSettings): void {
     this.brush = settings
-    this.tuneSoftener()
+    if (this.stroking) this.stroking.settings.brush = settings
     // The ring is drawn from this size: without a repaint it would keep the old footprint until
     // the hand next moved, and a size slider would look disconnected from what it sets.
-    if (this.ringed()) this.overlay.invalidate()
+    if (isDabTool(this.tool)) this.overlay.invalidate()
   }
 
   /**
@@ -67,66 +67,21 @@ export abstract class CanvasBrush extends CanvasViewport {
     this.background = color
   }
 
-  /**
-   * How far the edge of a dab is spread, in document pixels — zero for every tool that does not
-   * feather.
-   *
-   * Asked of `BRUSH_SETTINGS_BY_TOOL`, which the bar reads too, so slider and softener cannot
-   * drift.
-   *
-   * The pencil is hard by definition, and that is the whole of what tells it from the brush. The
-   * eraser is hard for a reason of Pixi's: a filtered container is drawn into a texture of its
-   * own, cleared to nothing, and composed back with the FILTER's blend mode rather than the
-   * stamp's — so an `erase` stamp under a filter rubs out against an empty texture and takes
-   * nothing away. Softening it would mean moving the blend onto the filter, which no test here
-   * can check: there is no GPU under vitest, and this is the one path where being wrong means
-   * the eraser silently stops erasing.
-   */
-  protected softness(): number {
-    const feathers = BRUSH_SETTINGS_BY_TOOL[this.tool].includes('hardness')
-    return feathers ? blurRadius(this.brush) : 0
-  }
-
-  /**
-   * How far the softened edge reaches past the disc, in SURFACE pixels — which is the space a
-   * filter works in. Zero when nothing is hung, so a hard brush records the box it always did.
-   */
-  protected fringe(): number {
-    return softPadding(this.spread)
-  }
-
-  /**
-   * The filter is hung on the stamp only while it has something to do. Left in place at zero
-   * strength it would still cost a render pass and a framebuffer bind on every dab of a hard
-   * brush, which is the common case.
-   */
-  protected tuneSoftener(): void {
-    const spread = this.softness()
-    if (spread === this.spread) return
-
-    this.spread = spread
-    if (spread === 0) {
-      this.stamp.filters = []
-      return
-    }
-
-    // Half the spread a deviation: three of them reach a spread and a half, inside the padding.
-    tuneGaussian(this.softener, spread / 2)
-    // On the first pass alone: Pixi adds up the padding of every pass it chains.
-    const [across, down] = this.softener
-    if (across) across.padding = softPadding(spread)
-    if (down) down.padding = 0
-    this.stamp.filters = this.softener
-  }
-
   /** What the next dab covers: the disc the size names. */
   protected brushMark(): BrushMark {
     return { radius: this.brush.size / 2 }
   }
 
-  /** Whether the armed tool stamps a disc, and so whether the ring stands for anything. */
-  protected ringed(): boolean {
-    return RINGED_TOOLS.has(this.tool)
+  /** What the picture is composed with, or why it cannot be now: nothing drawn yet (`readBusy`). */
+  private flattenPlan(): { renderer: Renderer; state: CanvasState } | PaintRefusal {
+    const renderer = this.app?.renderer
+    return renderer && this.state ? { renderer, state: this.state } : 'readBusy'
+  }
+
+  /** Why the picture cannot be composed now (`flattenPlan`), or null. */
+  flattenReady(): PaintRefusal | null {
+    const plan = this.flattenPlan()
+    return typeof plan === 'string' ? plan : null
   }
 
   /**
@@ -135,15 +90,18 @@ export abstract class CanvasBrush extends CanvasViewport {
    * every texture the picture is made of.
    *
    * The layer it is held for does not exist yet — the command that creates it runs on the React
-   * side, and its surface follows on the next `apply`. Same shape as `fillMask`.
+   * side, and its surface follows on the next `apply`. Same shape as `fillMask`. Refused only
+   * before the engine is up (`flattenReady`); the rules of the edit are the stack's
+   * (`composedRule`).
    */
-  flattenInto(layerId: string): void {
-    const renderer = this.app?.renderer
-    if (!renderer || !this.state) return
+  flattenInto(layerId: string): PaintRefusal | null {
+    const plan = this.flattenPlan()
+    if (typeof plan === 'string') return plan
+    const { renderer, state } = plan
 
     const picture = RenderTexture.create({
-      width: this.state.width,
-      height: this.state.height,
+      width: state.width,
+      height: state.height,
       resolution: 1,
     })
 
@@ -159,5 +117,6 @@ export abstract class CanvasBrush extends CanvasViewport {
 
     this.dropPending(layerId)
     this.pendingPictures.set(layerId, picture)
+    return null
   }
 }

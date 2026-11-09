@@ -25,7 +25,7 @@ type StepLabel = {
 export type HistoryLike = {
   past: readonly { id: string }[]
   future: readonly { id: string }[]
-  dropped: unknown
+  dropped: { id: string } | null
 }
 
 const LABELS = new WeakMap<object, StepLabel>()

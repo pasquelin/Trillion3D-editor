@@ -499,7 +499,11 @@
       "exportJpeg": "Xuất hình ảnh ra JPEG",
       "exportWebp": "Xuất hình ảnh ra WebP",
       "exportPsd": "Xuất hình ảnh ra PSD",
-      "setAdjustment": "Đặt một layer điều chỉnh",
+      "setAdjustment": "Đặt một điều chỉnh của layer",
+      "addAdjustment": "Thêm điều chỉnh vào một layer",
+      "removeAdjustment": "Xóa một điều chỉnh của layer",
+      "moveAdjustment": "Di chuyển một điều chỉnh của layer",
+      "selectAdjustment": "Chọn một điều chỉnh của layer",
       "rotate": "Xoay một hình ảnh",
       "flip": "Lật hình ảnh hoặc các layer",
       "resizeImage": "Đổi kích thước hình ảnh (lấy mẫu lại)"

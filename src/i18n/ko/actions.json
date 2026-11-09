@@ -499,7 +499,11 @@
       "exportJpeg": "이미지를 JPEG로 내보내기",
       "exportWebp": "이미지를 WebP로 내보내기",
       "exportPsd": "이미지를 PSD로 내보내기",
-      "setAdjustment": "조정 레이어 설정",
+      "setAdjustment": "레이어의 조정 설정",
+      "addAdjustment": "레이어에 조정 추가",
+      "removeAdjustment": "레이어의 조정 삭제",
+      "moveAdjustment": "레이어의 조정 이동",
+      "selectAdjustment": "레이어의 조정 선택",
       "rotate": "이미지 회전",
       "flip": "이미지 또는 레이어 뒤집기",
       "resizeImage": "이미지 크기 변경 (리샘플링)"

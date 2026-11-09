@@ -17,7 +17,7 @@ import {
   LOCK_KEYS,
   type Layer,
 } from '@/engines/canvas/canvasState'
-import { NumberRow, ToggleRow } from '@/features/details/fields'
+import { NumberRow, ToggleRow, Vec2Field } from '@/features/details/fields'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { AdjustmentSettings } from './AdjustmentSettings'
@@ -144,7 +144,14 @@ export function LayerDetails({ path, state, layer }: LayerDetailsProps) {
 
       {layer.kind === 'shape' && <LayerShapeSection path={path} layer={layer} />}
 
-      {layer.kind === 'adjustment' && <AdjustmentSettings path={path} layer={layer} />}
+      {layer.kind === 'adjustment' && (
+        <AdjustmentSettings
+          path={path}
+          kind={layer.adjustment}
+          params={layer.params}
+          target={{ layerId: layer.id }}
+        />
+      )}
 
       <TransformSection layer={layer} set={set} />
     </>
@@ -154,6 +161,8 @@ export function LayerDetails({ path, state, layer }: LayerDetailsProps) {
 /**
  * Where the layer sits, in picture pixels and degrees. A group has no pixels of its own but it
  * has a place: it carries its children. A locked position greys the lot, saying where to open it.
+ * The pairs are the level's vector fields, each axis in its colour: a coordinate reads the same
+ * in both editors.
  */
 function TransformSection({
   layer,
@@ -167,23 +176,15 @@ function TransformSection({
   const blocked = layer.locked.position ? t('imageDetails.positionLocked') : undefined
   return (
     <PropertySection title={t('imageDetails.transform')} scId="image.transform">
-      <NumberRow
-        label={t('imageDetails.x')}
-        hint={t('imageDetails.xHint')}
-        blocked={blocked}
-        value={transform.x}
+      <Vec2Field
+        label={t('imageDetails.position')}
+        value={{ x: transform.x, y: transform.y }}
+        defaults={{ x: IDENTITY.x, y: IDENTITY.y }}
         step={1}
-        scId="image.x"
-        onChange={x => set({ x })}
-      />
-      <NumberRow
-        label={t('imageDetails.y')}
-        hint={t('imageDetails.yHint')}
         blocked={blocked}
-        value={transform.y}
-        step={1}
-        scId="image.y"
-        onChange={y => set({ y })}
+        hint={t('imageDetails.positionHint')}
+        scId="image.position"
+        onChange={set}
       />
       <NumberRow
         label={t('imageDetails.rotation')}
@@ -195,25 +196,18 @@ function TransformSection({
         scId="image.rotation"
         onChange={rotation => set({ rotation })}
       />
-      <NumberRow
-        label={t('imageDetails.scaleX')}
-        hint={t('imageDetails.scaleXHint')}
-        blocked={blocked}
-        value={transform.scaleX}
-        fallback={IDENTITY.scaleX}
+      <Vec2Field
+        label={t('imageDetails.scale')}
+        value={{ x: transform.scaleX, y: transform.scaleY }}
+        defaults={{ x: IDENTITY.scaleX, y: IDENTITY.scaleY }}
         step={0.1}
-        scId="image.scaleX"
-        onChange={scaleX => set({ scaleX })}
-      />
-      <NumberRow
-        label={t('imageDetails.scaleY')}
-        hint={t('imageDetails.scaleYHint')}
         blocked={blocked}
-        value={transform.scaleY}
-        fallback={IDENTITY.scaleY}
-        step={0.1}
-        scId="image.scaleY"
-        onChange={scaleY => set({ scaleY })}
+        hint={t('imageDetails.scaleHint')}
+        scId="image.scale"
+        onChange={({ x, y }) => set({ scaleX: x, scaleY: y })}
+        // The one pair a link belongs on, as in the level: linking a position would drag the
+        // layer along a diagonal through the corner.
+        lockable
       />
       {isGroup(layer) && (
         <PropertyRow label={t('imageDetails.children')}>{layer.children.length}</PropertyRow>

@@ -1,10 +1,21 @@
-import { holdsPixels, isGroup, isRedrawn, type CanvasState, type Layer } from './canvasState'
+import {
+  allLayers,
+  holdsPixels,
+  isGroup,
+  layerById,
+  isRedrawn,
+  showsAdjustments,
+  shownLayers,
+  type CanvasState,
+  type Layer,
+} from './canvasState'
 import { invert, placementOf } from './layerSpace'
 
 /**
  * Why a stroke or a fill cannot land — the engine's own answer (`paintRefused`), which the actions
  * throw and the menus grey their rows with: one rule, never restated. `paintBusy` is the engine's
- * alone: a stroke under way in the tab, or a surface it has not built yet.
+ * alone: a stroke under way in the tab, or a surface it has not built yet. So is `paintNoWebGL`:
+ * a page that gave no WebGL 2 has neither the blends nor the passes every write is laid with.
  */
 export type PaintRefusal =
   | 'noLayer'
@@ -16,8 +27,16 @@ export type PaintRefusal =
   | 'paintDrawn'
   | 'paintCrushed'
   | 'paintBusy'
-  /** The magic wand's busy: the layer's pixels are not up in its tab yet. */
+  | 'paintNoWebGL'
+  /**
+   * The engine not up to it yet: a layer's pixels not up in its tab — the wand's read, a merge's
+   * (`mergeReady`) —, or no renderer at all — a flatten (`flattenReady`), no engine for the port.
+   */
   | 'readBusy'
+  /** Adjustments drawn into pixels or read as they show, on a page without WebGL 2. */
+  | 'gradeNoWebGL'
+  /** A merge into a layer whose look depends on what is under it: its blend is not normal. */
+  | 'mergeBlend'
 
 /**
  * Whether `layer` of `state` takes paint, on its pixels or on its mask: never a group, nothing
@@ -54,3 +73,62 @@ export function readRefusal(
   if (!holdsPixels(layer)) return 'readNoPixels'
   return invert(placementOf(state, layer)) ? null : 'paintCrushed'
 }
+
+/**
+ * Whether drawing `layer` runs a grading pass: its shown adjustments, or itself, a shown adjustment
+ * layer of the old kind.
+ */
+export const runsGrading = (layer: Layer): boolean =>
+  layer.kind === 'adjustment' ? layer.visible : showsAdjustments(layer)
+
+/**
+ * Why `layers` cannot be drawn into pixels or read as they show: their grading passes are GLSL ES
+ * 3.00, which WebGL 2 alone compiles (`gradesPixels` false). The engine refuses rather than write a
+ * layer wrong, and the menus grey the same rows, from the same layers.
+ */
+export const gradeRefusal = (
+  layers: readonly Layer[],
+  gradesPixels: boolean,
+): PaintRefusal | null => (!gradesPixels && layers.some(runsGrading) ? 'gradeNoWebGL' : null)
+
+/**
+ * What a `.psd` draws (`layerPictures`): each layer with pixels of its own, hidden ones too, then
+ * the picture as it shows — the composite, groups and adjustment layers of the old kind with it.
+ */
+export const psdReads = (state: Pick<CanvasState, 'layers'>): Layer[] => [
+  ...allLayers(state.layers).filter(holdsPixels),
+  ...shownLayers(state.layers).filter(layer => !holdsPixels(layer)),
+]
+
+/**
+ * Why `aboveIds` — the layers a merge lays, as `mergedOf` takes them — cannot be merged into
+ * `belowId` on `state`, as the edit is asked and at every apply (a redo, a jump in the history):
+ * - the lower layer gone, or crushed onto a line, with no way back into its pixels — the map
+ *   `surfaceMatrix` inverts, a surface being document-sized;
+ * - its pixels locked: the merge, and the bake of its look, both write into them;
+ * - in another blend than normal: its look depends on what is under it, which the pixels its look
+ *   is baked into cannot keep (`keptByMerge`);
+ * - a grading the page cannot compile (`gradesPixels`, the tab's capability, which never changes).
+ */
+export function mergeRule(
+  state: Pick<CanvasState, 'layers' | 'width' | 'height'>,
+  belowId: string,
+  aboveIds: readonly string[],
+  gradesPixels: boolean,
+): PaintRefusal | null {
+  const below = layerById(state, belowId)
+  if (!below) return 'noLayer'
+  if (!invert(placementOf(state, below))) return 'paintCrushed'
+  if (below.locked.pixels) return 'paintLocked'
+  if (below.blend !== 'normal') return 'mergeBlend'
+  return gradeRefusal([below, ...aboveIds.flatMap(id => layerById(state, id) ?? [])], gradesPixels)
+}
+
+/**
+ * Why the picture cannot be composed as it shows on `state` — a flatten, a flat export, the
+ * scene's live picture: a grading the page cannot compile.
+ */
+export const composedRule = (
+  state: Pick<CanvasState, 'layers'>,
+  gradesPixels: boolean,
+): PaintRefusal | null => gradeRefusal(shownLayers(state.layers), gradesPixels)

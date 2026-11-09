@@ -2,7 +2,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { encodePng } from '@shared/domain/png'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { PNG, type PictureEncoding } from '@/engines/canvas/canvasEngineSupport1'
-import { adjustmentLayer, groupLayer, pixelLayer } from '@/engines/canvas/canvasState'
+import { groupLayer, layerAdjustment, pixelLayer, type Layer } from '@/engines/canvas/canvasState'
+import { adjustmentLayer } from '@/engines/canvas/canvas-fixtures'
 import { canvasEntryOf, forgetCanvas, holdCanvas, markCanvasReady } from '@/stores/canvases'
 import { useCanvasViews } from '@/stores/canvasViews'
 import { useProjectStore } from '@/stores/project'
@@ -32,22 +33,18 @@ const FLAT = picture([10, 20, 30, 255])
 let fs: FileSystem
 let release = () => {}
 
-async function open(): Promise<void> {
+/** A wall, a group holding an ink layer at half, and an adjustment layer of the old kind. */
+const STACK: Layer[] = [
+  pixelLayer('layer-1', 'Wall'),
+  groupLayer('group', 'Group', [{ ...pixelLayer('ink', 'Encre'), opacity: 0.5 }]),
+  adjustmentLayer('warm', 'Warm', 'temperature'),
+]
+
+async function open(layers: Layer[] = STACK): Promise<void> {
   await ensurePicture(WALL)
   const entry = canvasEntryOf(WALL)
   if (!entry) throw new Error('not held')
-  holdCanvas(
-    WALL,
-    {
-      ...entry.state,
-      layers: [
-        pixelLayer('layer-1', 'Wall'),
-        groupLayer('group', 'Group', [{ ...pixelLayer('ink', 'Encre'), opacity: 0.5 }]),
-        adjustmentLayer('warm', 'Warm', 'temperature'),
-      ],
-    },
-    [],
-  )
+  holdCanvas(WALL, { ...entry.state, layers }, [])
   const held = canvasEntryOf(WALL)
   if (!held) throw new Error('not held')
   release = holdCanvasHost(
@@ -117,5 +114,24 @@ describe('exporting a picture', () => {
     expect([view.getUint32(14), view.getUint32(18)]).toEqual([2, 4])
     // Header 26, two empty sections of 4, the section length 4 and the info length 4.
     expect(view.getInt16(26 + 8 + 8)).toBe(-2)
+  })
+
+  // A group's adjustments, which a .psd written here cannot carry: left out only where they showed.
+  it('names the graded groups that show among what it left out, never a hidden one', async () => {
+    release()
+    forgetCanvas(WALL)
+    const graded = (id: string, visible = true, children: Layer[] = []): Layer => ({
+      ...groupLayer(id, id, children),
+      visible,
+      adjustments: [layerAdjustment(`${id}-invert`, 'invert')],
+    })
+    await open([
+      pixelLayer('layer-1', 'Wall'),
+      graded('Shown'),
+      graded('Hidden', false),
+      { ...groupLayer('Off', 'Off', [graded('Inside')]), visible: false },
+    ])
+
+    expect(await exported('image.exportPsd')).toMatchObject({ skipped: ['Shown'] })
   })
 })

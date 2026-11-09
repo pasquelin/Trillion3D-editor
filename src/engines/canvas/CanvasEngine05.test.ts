@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { describe, expect, it } from 'vitest'
-import { adjustmentLayer, pixelLayer, type CanvasState } from './canvasState'
+import { pixelLayer, type CanvasState } from './canvasState'
+import { adjustmentLayer } from './canvas-fixtures'
 
 /**
  * jsdom has no WebGL context, so Pixi is doubled. What is tested here is what the engine
@@ -58,6 +59,21 @@ describe('adjustment layers', () => {
     const pass = groupContainer('grade')
     expect(pass?.filters).toEqual([])
     expect(pass?.visible).toBe(true)
+  })
+
+  // Its opacity is set as any layer's (`image.setLayer`): how much of its grade it mixes in.
+  it('mixes its grade in by its opacity', async () => {
+    const layer = { ...adjustmentLayer('grade', 'Exposure', 'exposure'), opacity: 0.4 }
+    const { engine } = await mounted(stacked([pixelLayer('layer-1', 'Background'), layer]))
+    const mixing = (amount: number) => ({
+      resources: { amountUniforms: { uniforms: { uAmount: amount } } },
+    })
+
+    expect(groupContainer('grade')?.filters[0]).toMatchObject(mixing(0.4))
+
+    engine.apply(stacked([pixelLayer('layer-1', 'Background'), { ...layer, opacity: 1 }]))
+
+    expect(groupContainer('grade')?.filters[0]).toMatchObject(mixing(1))
   })
 
   it('lets the pass go when the layer leaves the stack', async () => {

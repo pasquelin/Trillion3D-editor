@@ -11,10 +11,9 @@ import { type Axis } from './guides'
 import type { Point, Size } from '../core/geometry'
 import { toDocument } from './viewport'
 import { sizeOf } from './canvasEngineSupport1'
-import { isRetouch } from './retouch'
 import type { BrushTarget, PaintSurface } from './canvasEngineSupport1'
 import type { PaintRefusal } from './paintRule'
-import type { HoverBox } from './canvasEngineSupport2'
+import { isDabTool, type DabTool, type HoverBox, type StrokeSettings } from './canvasEngineSupport2'
 import type { Affine } from './layerSpace'
 import { CanvasHitArea } from './CanvasHitArea'
 
@@ -32,8 +31,6 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
   protected abstract paintTarget(): BrushTarget | null
 
   protected abstract paintRefused(): PaintRefusal | null
-
-  protected abstract beginPixels(target: BrushTarget): Rect
 
   protected abstract activeLayer(): Layer | null
 
@@ -53,9 +50,15 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
 
   protected abstract documentSize(): Size
 
-  protected abstract dab(target: BrushTarget, points: readonly Point[]): void
+  protected abstract dab(points: readonly Point[]): boolean
 
-  protected abstract beginSampling(target: BrushTarget, offset: Point, from: Point): boolean
+  protected abstract openStroke(
+    target: BrushTarget,
+    from: Point,
+    tool: DabTool,
+    settings: StrokeSettings,
+    offset: Point | null,
+  ): boolean
 
   public abstract fillLayer(
     layerId: string | null,
@@ -127,7 +130,7 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
     else if (this.tool === 'crop') this.startCrop(point)
     else if (this.tool === 'select') this.startSelect(event, point)
     else if (this.tool === 'wand') this.selectColor(event, point)
-    else this.startPaint(point)
+    else if (isDabTool(this.tool)) this.startPaint(this.tool, point)
   }
 
   /**
@@ -288,15 +291,19 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
     }
   }
 
-  private startPaint(point: Point): void {
+  /**
+   * The press of a tool that lays dabs: its stroke, with the hand's settings, and its first dab —
+   * the screen drawn again when it wrote.
+   */
+  private startPaint(tool: DabTool, point: Point): void {
     const target = this.paintTarget()
     if (!target) return
-    if (this.tool === 'clone' && !this.startClone(target, point)) return
-    // The blur and the sharpen rework what lies under the brush, read as each dab finds it.
-    if (isRetouch(this.tool) && !this.beginSampling(target, { x: 0, y: 0 }, point)) return
-    this.beginPixels(target)
-    this.gesture = { kind: 'paint', from: point, target }
-    this.dab(target, [point])
+    const offset = tool === 'clone' ? this.cloneOffsetAt(point) : null
+    const settings = { brush: this.brush, strength: this.strength }
+    if (!this.openStroke(target, point, tool, settings, offset)) return
+    if (offset) this.cloneOffset = offset
+    this.gesture = { kind: 'paint', from: point }
+    if (this.dab([point])) this.render()
   }
 
   /** ⌥-click with the clone stamp: where it copies from, until the next ⌥-click. */
@@ -308,18 +315,16 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
   }
 
   /**
-   * The clone stamp's press: it reads at the offset the first press after the ⌥-click set, kept
-   * from then on. With no source yet nothing is painted, and the session is told to set one.
+   * How far from a press at `point` the clone stamp reads: the offset the first press after the
+   * ⌥-click set, kept from then on. With no source yet, none — nothing is painted, and the session
+   * is told to set one.
    */
-  private startClone(target: BrushTarget, point: Point): boolean {
+  private cloneOffsetAt(point: Point): Point | null {
     const source = this.cloneSource
     if (!source) {
       this.options.onCloneUnset()
-      return false
+      return null
     }
-    const offset = this.cloneOffset ?? { x: source.x - point.x, y: source.y - point.y }
-    if (!this.beginSampling(target, offset, point)) return false
-    this.cloneOffset = offset
-    return true
+    return this.cloneOffset ?? { x: source.x - point.x, y: source.y - point.y }
   }
 }

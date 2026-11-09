@@ -31,6 +31,10 @@ const movedGroup = (ink: Layer = pixelLayer('ink', 'Ink')): CanvasState => ({
   activeLayerId: 'ink',
 })
 
+/** What `layerPictures` hands, taken whole: none before the engine is up. */
+const readAll = (pictures: ReturnType<InstanceType<typeof CanvasEngine>['layerPictures']>) =>
+  pictures ? [...pictures] : []
+
 // `withThumbnails` fakes the timers: left on, they would stall every test after it.
 afterEach(() => {
   vi.useRealTimers()
@@ -55,7 +59,7 @@ describe('a layer under a moved group', () => {
     const { engine } = await mounted(movedGroup())
     canvasGpu().sampled = []
 
-    const pictures = [...(engine.layerPictures() ?? [])]
+    const pictures = readAll(engine.layerPictures())
 
     expect(pictures.map(picture => [picture.layerId, picture.left, picture.top])).toEqual([
       ['layer-1', 0, 0],
@@ -69,7 +73,7 @@ describe('a layer under a moved group', () => {
     const { engine } = await mounted(movedGroup(gone))
     canvasGpu().sampled = []
 
-    const [, ink] = [...(engine.layerPictures() ?? [])]
+    const [, ink] = readAll(engine.layerPictures())
 
     expect(ink?.image.width).toBe(0)
     expect(canvasGpu().sampled).toHaveLength(1)
@@ -79,7 +83,8 @@ describe('a layer under a moved group', () => {
     const { engine } = await mounted(movedGroup())
     canvasGpu().sampled = []
 
-    const pictures = engine.layerPictures()?.[Symbol.iterator]()
+    const read = engine.layerPictures()
+    const pictures = read && typeof read !== 'string' ? read[Symbol.iterator]() : null
     pictures?.next()
 
     expect(canvasGpu().sampled).toHaveLength(1)

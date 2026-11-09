@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
+import { CANVAS_CORNER_BAR } from '@/components/styles'
 import { ToolButton } from '@/components/ToolButton'
+import { cn } from '@/helpers/cn'
 import { formatPercent } from '@/helpers/format'
 import { TIP_TOP } from '@/helpers/tooltip'
 import { CANVAS_MAX_SCALE, CANVAS_MIN_SCALE, type ZoomStep } from '@/engines/canvas/viewport'
@@ -32,7 +34,7 @@ export function ZoomBar({ scale, onZoom }: ZoomBarProps) {
   const reading = zoomLabel(scale, i18n.language)
 
   return (
-    <div className="bg-surface border-border absolute right-2 bottom-2 flex items-center gap-0.5 rounded-(--radius-sc-md) border p-0.5">
+    <div className={cn(CANVAS_CORNER_BAR, 'bg-surface border-border right-2 bottom-2')}>
       <ToolButton
         icon={ZOOM_ICONS.out}
         label={t('imageView.zoomOut')}
