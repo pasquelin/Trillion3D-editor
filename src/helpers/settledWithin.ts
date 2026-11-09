@@ -11,13 +11,10 @@ export function settledWithin<T>(
   check: () => T | undefined,
   late: () => T,
 ): Promise<T> {
-  try {
-    const now = check()
-    if (now !== undefined) return Promise.resolve(now)
-  } catch (error) {
-    return Promise.reject(error)
-  }
+  // In the executor, whose throw rejects.
   return new Promise((resolve, reject) => {
+    const now = check()
+    if (now !== undefined) return resolve(now)
     const stopWaiting = () => {
       stop()
       clearTimeout(timer)

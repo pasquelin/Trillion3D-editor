@@ -1,11 +1,5 @@
 import { z } from 'zod'
-import { messageOf } from '@shared/guards'
-import {
-  isPersonSource,
-  RefusalForPerson,
-  runPart,
-  type ActionSource,
-} from '@/core/actions/registry'
+import { isPersonSource, refusalOf, runPart, type ActionSource } from '@/core/actions/registry'
 import { DOCUMENT_KIND_SPECS } from '@/features/document/documentKinds'
 import { i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
@@ -63,9 +57,9 @@ export async function saveDocument(
   source: ActionSource,
 ): Promise<Saving> {
   const io = DOCUMENT_KIND_SPECS[kind]
-  const failed = (error: string, beside = false): Saving => ({
+  const failed = (error: string, beside = false, toPerson?: readonly string[]): Saving => ({
     saved: false,
-    failure: { document: { kind, path }, error, beside },
+    failure: { document: { kind, path }, error, beside, ...(toPerson ? { toPerson } : {}) },
   })
   try {
     if (io.action) {
@@ -82,11 +76,9 @@ export async function saveDocument(
     // A save of its own writes edits only: a clean sound would be copied beside itself.
     if (io.save && io.isDirty?.(path)) await io.save(path, source)
     return { saved: true, path }
-  } catch (error) {
-    const said = failed(messageOf(error))
-    return error instanceof RefusalForPerson && !said.saved
-      ? { ...said, failure: { ...said.failure, toPerson: error.toPerson } }
-      : said
+  } catch (thrown) {
+    const { error, toPerson } = refusalOf(thrown)
+    return failed(error, false, toPerson)
   }
 }
 

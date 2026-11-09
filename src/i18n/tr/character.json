@@ -305,7 +305,8 @@
         "blend": "Karışım"
       },
       "blendAfterSave": "Karışım’a geçiş veya karışım dışına çıkış, kaydettikten sonra (⌘S) görünür; bu da modeli yeniden derler.",
-      "notRecompiled": "{{model}} yeniden derlenmedi: materyalleri kaynağına yazılı, ancak sahne ve dışa aktarılan oyunlar eski modeli tutmaya devam ediyor. Aynı kaynaktan yapılan diğer modeller yeniden derleniyor; ⌘S yeniden dener."
+      "notRecompiled": "{{model}} yeniden derlenmedi ({{reason}}): materyalleri kaynağına yazılı, ancak sahne ve dışa aktarılan oyunlar bir sonraki derlemesine kadar eski modeli tutmaya devam ediyor. ⌘S yeniden dener.",
+      "othersRecompiled": "Bu kaynaktan yapılan diğer modeller yeniden derleniyor."
     }
   }
 }

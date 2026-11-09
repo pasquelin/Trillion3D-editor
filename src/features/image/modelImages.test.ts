@@ -619,8 +619,10 @@ describe('a game exported with a model image unsaved', () => {
   /** What the model's compiled manifest held when the game was packed. */
   let packed: string | null = null
 
-  beforeEach(() => {
+  beforeEach(async () => {
     packed = null
+    // A scene of the project places the model: the game packs it.
+    await fs.write('Scenes/Main.scene.json', JSON.stringify({ actors: [{ source: MANIFEST }] }))
     useProjectStore.setState({
       record: { id: 'project', name: 'project', storage: fs.storage, created: 0, opened: 0 },
     })
@@ -644,11 +646,14 @@ describe('a game exported with a model image unsaved', () => {
     useCompileStore.setState({ jobs: [] })
   })
 
-  // Saved first, its model compiles again: the game packs it once that compile has written it.
-  for (const [action, input] of [
+  /** Each export, asked to save first. */
+  const EXPORTS: [string, Record<string, unknown>][] = [
     ['export.game', { saveFirst: true, download: false }],
     ['export.gameToFolder', { saveFirst: true }],
-  ] as const) {
+  ]
+
+  // Saved first, its model compiles again: the game packs it once that compile has written it.
+  for (const [action, input] of EXPORTS) {
     it(`waits, in ${action}, for the compile its save started, and packs the new model`, async () => {
       await opened(PNG_PATH)
       stroke(PNG_PATH)

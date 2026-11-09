@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BlendMode } from '@shared/domain/canvasBlend'
-import { emptyHistory, run, undo } from '@/core/history'
+import { emptyHistory, redo, run, runCoalescing, undo } from '@/core/history'
 import type { Command } from '@/core/history'
 import {
   addLayer,
@@ -586,5 +586,64 @@ describe('the blend of a layer of a float picture', () => {
     const bytes = { ...sky, depth: undefined }
     const screened = setLayerStyles('sky', overlay('screen'), 'colorOverlay', {}).apply(bytes)
     expect(screened.layers[0]?.styles?.colorOverlay?.blend).toBe('screen')
+  })
+
+  // A picture that came with one — opened so — is never stuck with it.
+  it('lets an old style in screen be edited around, switched off and removed, never brought back', () => {
+    const blend: BlendMode = 'screen'
+    const screen = { ...defaultStyle('colorOverlay'), blend }
+    const old: CanvasState = {
+      ...DEFAULT_CANVAS,
+      layers: [{ ...pixelLayer('sky', 'Sky'), styles: { colorOverlay: screen } }],
+      activeLayerId: 'sky',
+      depth: 'float',
+    }
+    const refuses = (styles: Parameters<typeof setLayerStyles>[1]) =>
+      setLayerStyles('sky', styles, 'colorOverlay', {}).refuses?.(old)
+
+    expect(refuses({ colorOverlay: screen, dropShadow: defaultStyle('dropShadow') })).toBe(false)
+    expect(refuses({ colorOverlay: { ...screen, opacity: 0.5 } })).toBe(false)
+    expect(refuses({ colorOverlay: { ...screen, enabled: false } })).toBe(false)
+    expect(refuses(undefined)).toBe(false)
+    expect(refuses({ colorOverlay: { ...screen, blend: 'color-dodge' } })).toBe(true)
+    const off = {
+      ...old,
+      layers: [
+        { ...pixelLayer('sky', 'Sky'), styles: { colorOverlay: { ...screen, enabled: false } } },
+      ],
+    }
+    expect(setLayerStyles('sky', { colorOverlay: screen }, 'colorOverlay', {}).refuses?.(off)).toBe(
+      true,
+    )
+  })
+
+  // Refused as it is asked, never an entry: no ⌘Z doing nothing, no gesture rewound past its start.
+  it('leaves no step for a refused blend, so ⌘Z undoes the step before it', () => {
+    const sky: CanvasState = {
+      ...DEFAULT_CANVAS,
+      layers: [pixelLayer('sky', 'Sky')],
+      activeLayerId: 'sky',
+      depth: 'float',
+    }
+    const overlay = (blend: BlendMode) => ({
+      colorOverlay: { ...defaultStyle('colorOverlay'), blend },
+    })
+    let [state, history] = run(sky, emptyHistory<CanvasState>(), setLayerOpacity('sky', 0.5))
+
+    for (const refused of [
+      setLayerBlend('sky', 'screen'),
+      setLayerStyles('sky', overlay('screen'), 'colorOverlay', { blend: 'screen' }),
+    ])
+      expect(run(state, history, refused)).toEqual([state, history])
+    ;[state, history] = undo(state, history)
+    expect(state.layers[0]?.opacity).toBe(1)
+
+    // A blend picked in a gesture, then one refused: the gesture keeps its first pick.
+    const pick = (blend: BlendMode) =>
+      setLayerStyles('sky', overlay(blend), 'colorOverlay', { blend })
+    ;[state, history] = runCoalescing(sky, emptyHistory<CanvasState>(), pick('multiply'))
+    ;[state, history] = runCoalescing(state, history, pick('screen'))
+    ;[state, history] = redo(...undo(state, history))
+    expect(state.layers[0]?.styles?.colorOverlay?.blend).toBe('multiply')
   })
 })

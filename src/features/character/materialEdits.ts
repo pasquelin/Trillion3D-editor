@@ -246,19 +246,21 @@ export const materialEdits = {
 /**
  * Its own model's recompile refused, though its materials are written into its source: the
  * agent's sentence names the jobs the other models made from it started, to wait on each
- * (`compile.wait`); the person reads it in their language, ⌘S trying again.
+ * (`compile.wait`); the person reads it in their language, with why, and that the others compile
+ * when one does — ⌘S trying again.
  */
 function ownRefused(model: string, error: string, others: readonly Recompiled[]): RefusalForPerson {
   const started = others.flatMap(other => {
     const id = jobIdIn(other.job)
     return id ? [`${other.model} (job ${id})`] : []
   })
-  return new RefusalForPerson(
-    started.length
-      ? `${error}. The other models made from that source compile again: ${started.join(', ')} — compile.wait each`
-      : error,
-    [i18n.t('character.material.notRecompiled', { model })],
-  )
+  const notRecompiled = i18n.t('character.material.notRecompiled', { model, reason: error })
+  return started.length
+    ? new RefusalForPerson(
+        `${error}. The other models made from that source compile again: ${started.join(', ')} — compile.wait each`,
+        [notRecompiled, i18n.t('character.material.othersRecompiled')],
+      )
+    : new RefusalForPerson(error, [notRecompiled])
 }
 
 /**

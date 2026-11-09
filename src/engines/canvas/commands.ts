@@ -1,6 +1,5 @@
 import type { BlendMode } from '@shared/domain/canvasBlend'
-import { blendsFloat } from './floatRules'
-import { heldStyles, STYLE_FIELDS } from './layerStyles'
+import { blendsFloat, styleCuttingIn } from './floatRules'
 import { commandId, fieldsId, replaceField, type Command } from '@/core/history'
 import type { Point, Size } from '../core/geometry'
 import { readParams, type AdjustmentParams } from './adjustmentParams'
@@ -106,13 +105,28 @@ function withoutLayer(state: CanvasState, id: string): CanvasState {
 }
 
 /**
+ * `command`, refused on a state `rule` refuses: no step, and a gesture never merges it (`refuses`,
+ * which a `composed` asks of the whole alone — there, the part leaves the state as it is).
+ */
+const refusing = (
+  command: Command<CanvasState>,
+  rule: (state: CanvasState) => boolean,
+): Command<CanvasState> => ({
+  ...command,
+  refuses: rule,
+  apply: state => (rule(state) ? state : command.apply(state)),
+})
+
+/**
  * A layer's blend — never, on a float picture, one that reads tones under 1 (`blendsFloat`): it
  * would cut its light past 1, however the command came — an action, a step replayed. An action
  * refuses it first, saying why (`blendRefusal`).
  */
 export function setLayerBlend(id: string, blend: BlendMode): Command<CanvasState> {
-  const set = patch(`layer:blend:${id}`, id, { blend })
-  return { ...set, apply: state => (state.depth && !blendsFloat(blend) ? state : set.apply(state)) }
+  return refusing(
+    patch(`layer:blend:${id}`, id, { blend }),
+    state => state.depth !== undefined && !blendsFloat(blend),
+  )
 }
 
 export function setLayerLocks(id: string, locks: LayerLocks): Command<CanvasState> {
@@ -269,9 +283,9 @@ export function setLayerShape(
 /**
  * A layer's styles, whole — what adding, setting or removing one leaves. Named by the kind and the
  * fields it sets (`fieldsId`): a slider dragged merges into itself, never into another field. The
- * fold of its rows goes with the last of them (`carrying`). Never, on a float picture, a style
- * whose own blend reads tones under 1 — a colour overlay in screen —, as `setLayerBlend` holds a
- * layer's: an action refuses it first, saying why.
+ * fold of its rows goes with the last of them (`carrying`). Never, on a float picture, styles that
+ * bring in a blend reading tones under 1 — a colour overlay put in screen (`styleCuttingIn`) —, as
+ * `setLayerBlend` holds a layer's: an action refuses it first, saying why.
  */
 export function setLayerStyles(
   id: string,
@@ -282,14 +296,12 @@ export function setLayerStyles(
   const set = remap(fieldsId(`layer:style:${kind}:${id}`, changes), id, layer =>
     carrying({ ...layer, styles }, layer),
   )
-  return { ...set, apply: state => (state.depth && cutsLight(styles) ? state : set.apply(state)) }
-}
-
-/** Whether a style of `styles` blends in a way a float picture's light would be cut by. */
-const cutsLight = (styles: LayerStyles | undefined): boolean =>
-  heldStyles(styles).some(
-    ([kind, style]) => STYLE_FIELDS[kind].includes('blend') && !blendsFloat(style.blend),
+  return refusing(
+    set,
+    state =>
+      state.depth !== undefined && styleCuttingIn(layerById(state, id)?.styles, styles) !== null,
   )
+}
 
 /** The whole transform at once: the inspector's fields all write into the same object. */
 export function setLayerTransform(id: string, transform: Transform): Command<CanvasState> {

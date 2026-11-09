@@ -150,13 +150,20 @@ export async function modelsToMake(
   return { toMake, unsourced }
 }
 
-/** Counts into `named` what every other scene of the project names, as its file holds it. */
-async function nameProjectModels(fs: FileSystem, named: Map<string, number>): Promise<void> {
-  const open = useLevelStore.getState().path
-  const scenes = await projectPathsWhere(fs, path => assetKindOf(path) === 'level' && path !== open)
+/**
+ * Counts into `named` what the project's scenes name, as their files hold them — `skip` left out:
+ * a preparation counts the open one as it stands, unsaved edits included; an export, as saved.
+ */
+export async function nameSceneModels(
+  fs: FileSystem,
+  named = new Map<string, number>(),
+  skip: string | null = null,
+): Promise<Map<string, number>> {
+  const scenes = await projectPathsWhere(fs, path => assetKindOf(path) === 'level' && path !== skip)
   await inBatches(scenes, READ_AT_ONCE, async scene => {
     namedModels(await readJson(fs, scene).catch(() => null), named)
   })
+  return named
 }
 
 type Prepared = Pick<PrepareBatch, 'jobs' | 'unsourced' | 'refused'> & {
@@ -173,7 +180,7 @@ async function prepareNow({ scope, retry }: PrepareAsk): Promise<Prepared> {
   const fs = projectFs()
   // The open scene as it stands, unsaved edits included.
   const named = namedModels(useLevelStore.getState().level)
-  if (scope === 'project') await nameProjectModels(fs, named)
+  if (scope === 'project') await nameSceneModels(fs, named, useLevelStore.getState().path)
   const { toMake, unsourced } = await modelsToMake(fs, named)
   if (!isOpenProject(project)) throw new ProjectChanged()
   if (unsourced.length)
@@ -232,12 +239,25 @@ let blockedSaid = ''
 /** One preparation at a time: two openings asking together never start one model twice. */
 const queue = keyedQueue()
 
+/** The preparation asked last, settled however it went: those before it settled first. */
+let lastPrepared: Promise<unknown> = Promise.resolve()
+
 /**
  * Compiles what the open scene — or every scene of the project (`project`) — names and the project
  * holds no compile of, the compiles already running joined.
  */
-export const prepareModels = (ask: PrepareAsk): Promise<Prepared> =>
-  queue('prepare', () => prepareNow(ask))
+export function prepareModels(ask: PrepareAsk): Promise<Prepared> {
+  const prepared = queue('prepare', () => prepareNow(ask))
+  lastPrepared = prepared.catch(() => undefined)
+  return prepared
+}
+
+/**
+ * Settles once every preparation asked so far has listed its compiles — each waits on the page's
+ * checks (`pageBlock`, `pageHasGpu`) before its job is listed, one model after another: what an
+ * export waits for before it reads the list.
+ */
+export const modelsPrepared = async (): Promise<void> => void (await lastPrepared)
 
 const union = (one: readonly string[], other: readonly string[]) => [...new Set([...one, ...other])]
 
