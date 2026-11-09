@@ -257,24 +257,22 @@ describe('loading a picture into a layer', () => {
   it('draws what a layer carries as soon as it builds its surface', async () => {
     const laid = { ...pixelLayer('a', 'A'), source: 'asset-7' }
     const { engine } = await mounted()
-    canvasGpu().loaded = []
 
     engine.apply(stacked([pixelLayer('layer-1', 'Background'), laid]))
     await flushMicrotasks()
 
-    expect(canvasGpu().loaded).toEqual([
-      { src: '/@project/test-project/asset-7', parser: 'texture' },
-    ])
+    expect(canvasGpu().decoded).toEqual(['asset-7'])
+    expect(canvasGpu().sprites.at(-1)).toMatchObject({ size: { width: 200, height: 100 } })
   })
 
-  // Past the largest side, a picture is decoded already reduced (`fitted`): never loaded whole.
+  // Decoded by the page (`decode`), reduced past the largest side: never loaded whole by URL.
   it('draws a picture decoded reduced from its bitmap, then lets the bitmap go', async () => {
     let closed = 0
     const bitmap = { width: 2048, height: 512, close: () => void (closed += 1) }
     const laid = { ...pixelLayer('a', 'A'), source: 'asset-7' }
     // `as`: the engine reads a bitmap's size and closes it, all this one has.
-    const fitted = async () => bitmap as unknown as ImageBitmap
-    const { engine } = await mounted(DEFAULT_CANVAS, 'brush', undefined, { fitted })
+    const decode = async () => bitmap as unknown as ImageBitmap
+    const { engine } = await mounted(DEFAULT_CANVAS, 'brush', undefined, { decode })
     canvasGpu().loaded = []
 
     engine.apply(stacked([pixelLayer('layer-1', 'Background'), laid]))
@@ -294,12 +292,12 @@ describe('loading a picture into a layer', () => {
     const laid = { ...pixelLayer('a', 'A'), source: 'asset-7' }
     const { engine } = await mounted(stacked([laid]))
     await flushMicrotasks()
-    canvasGpu().loaded = []
+    canvasGpu().decoded = []
 
     engine.apply(stacked([{ ...laid, opacity: 0.5 }]))
     await flushMicrotasks()
 
-    expect(canvasGpu().loaded).toEqual([])
+    expect(canvasGpu().decoded).toEqual([])
   })
 
   // The race, and the loop behind it, are written out at `LayerSurface.fromDocument`.
@@ -314,6 +312,7 @@ describe('loading a picture into a layer', () => {
 
     expect(canvasGpu().loaded).toHaveLength(1)
     expect(canvasGpu().loaded[0]?.src.startsWith('blob:')).toBe(true)
+    expect(canvasGpu().decoded).toEqual([])
   })
 
   /**
@@ -326,7 +325,6 @@ describe('loading a picture into a layer', () => {
     const laid = { ...pixelLayer('a', 'A'), source: 'asset-7' }
     const { engine } = await mounted()
     await engine.restoreSnapshot({ layerId: 'a', mask: false, data: SAVED })
-    canvasGpu().loaded = []
     canvasGpu().refuseLoad = true
     onTestFinished(() => {
       canvasGpu().refuseLoad = false
@@ -335,7 +333,7 @@ describe('loading a picture into a layer', () => {
     engine.apply(stacked([laid]))
     await flushMicrotasks()
 
-    expect(canvasGpu().loaded.map(asked => asked.src)).toContain('/@project/test-project/asset-7')
+    expect(canvasGpu().decoded).toEqual(['asset-7'])
   })
 
   // Same fallback on the other path: a surface that already exists takes its pixels directly,
@@ -344,7 +342,7 @@ describe('loading a picture into a layer', () => {
     const laid = { ...pixelLayer('a', 'A'), source: 'asset-7' }
     const { engine } = await mounted(stacked([laid]))
     await flushMicrotasks()
-    canvasGpu().loaded = []
+    canvasGpu().decoded = []
     canvasGpu().refuseLoad = true
     onTestFinished(() => {
       canvasGpu().refuseLoad = false
@@ -355,7 +353,7 @@ describe('loading a picture into a layer', () => {
     ).rejects.toThrow()
     await flushMicrotasks()
 
-    expect(canvasGpu().loaded.map(asked => asked.src)).toContain('/@project/test-project/asset-7')
+    expect(canvasGpu().decoded).toEqual(['asset-7'])
   })
 
   /**
@@ -376,6 +374,7 @@ describe('loading a picture into a layer', () => {
     await flushMicrotasks()
 
     expect(canvasGpu().loaded).toEqual([])
+    expect(canvasGpu().decoded).toEqual([])
   })
 
   it('does nothing at all for a layer it does not hold', async () => {

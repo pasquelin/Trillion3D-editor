@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished } from 'vitest'
 import { registerActions } from '@/core/actions/registry'
 import { DEFAULT_COLLECTION_STATE } from '@/helpers/collectionState'
 import { useProjectStore } from '@/stores/project'
@@ -9,6 +9,8 @@ import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { ContentBrowserActions } from './ContentBrowserActions'
 import { useContentStore } from './contentStore'
 import { FileArea } from './FileArea'
+import { FOLDER_WALK_START, walkInto } from './folderWalk'
+import { TRASH } from '@/model/project'
 import { shownColumns } from './fileColumns'
 import type { ListedEntry } from './fileOps'
 import type { ContentListing } from './useContentListing'
@@ -179,5 +181,24 @@ describe('an empty folder in the list view', () => {
     expect(fireEvent.dragOver(blank, { dataTransfer })).toBe(false)
     expect(dataTransfer.dropEffect).toBe('copy')
     expect(fireEvent.drop(blank, { dataTransfer })).toBe(false)
+  })
+
+  // The trash takes no file of the disk: the cursor offered a copy, and the drop did nothing.
+  it('refuses a file of the disk over the empty trash, in the refusal’s tone', () => {
+    useContentStore.setState({ walk: walkInto(FOLDER_WALK_START, TRASH) })
+    onTestFinished(() => void useContentStore.setState({ walk: FOLDER_WALK_START }))
+    render(<FileArea listing={{ ...listing(), folders: [], entries: [] }} />)
+    const dataTransfer = {
+      types: ['Files'],
+      items: [],
+      files: [],
+      dropEffect: 'copy',
+      getData: () => '',
+    }
+
+    expect(fireEvent.dragOver(screen.getByText('La corbeille est vide.'), { dataTransfer })).toBe(
+      false,
+    )
+    expect(dataTransfer.dropEffect).toBe('none')
   })
 })

@@ -207,12 +207,19 @@ export function FileArea({ listing }: { listing: ContentListing }) {
           />
         </div>
       ) : nodes.length === 0 ? (
-        // Empty, the list still takes what the grid's blank takes: files of the disk, an asset.
+        // Empty, the list still takes what the grid's blank takes: files of the disk, an asset —
+        // refused, in the refusal's tone, where the folder takes none (the trash), as the tree's is.
         <div
           {...dropFrame}
           onDragOver={event => {
             dropFrame.onDragOver(event)
-            offerBlankDrop(event, { copies: fromElsewhere(event, carried), moves: false })
+            const elsewhere = fromElsewhere(event, carried)
+            const takes = folderAccepts(folder)
+            offerBlankDrop(event, {
+              copies: elsewhere && takes,
+              refuses: elsewhere && !takes,
+              moves: false,
+            })
           }}
           onDrop={event => {
             if (!fromElsewhere(event, carried)) return

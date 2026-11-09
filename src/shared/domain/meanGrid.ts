@@ -61,7 +61,8 @@ export function addRow(grid: MeanGrid, y: number, row: Float32Array): void {
 /**
  * Source row `y`, RGBA bytes from `start` in `pixels`, each read through `linearOf` and added in
  * the same loop: no row of floats is made between, which an 8-bit picture would pay on every row.
- * The sums land as `addRow` lands them from that row in floats.
+ * The colours land as `addRow` lands them from that row in floats; the alpha is not read — a
+ * picture of bytes is reduced opaque, a sky.
  */
 export function addByteRow(
   grid: MeanGrid,
@@ -78,51 +79,36 @@ export function addByteRow(
     sums[to] += linearOf[pixels[from]]
     sums[to + 1] += linearOf[pixels[from + 1]]
     sums[to + 2] += linearOf[pixels[from + 2]]
-    sums[to + 3] += pixels[from + 3] / 255
     counts[cell]++
   }
 }
 
-/** The means, RGBA, opaque, made in place of the grid's sums: the grid is spent. */
-export function meanPicture(grid: MeanGrid): {
-  width: number
-  height: number
-  pixels: Float32Array<ArrayBuffer>
-} {
-  const { width, height, sums, counts } = grid
-  for (let cell = 0; cell < counts.length; cell++) {
-    const count = counts[cell] || 1
-    const at = cell * 4
-    sums[at] /= count
-    sums[at + 1] /= count
-    sums[at + 2] /= count
-    sums[at + 3] = 1
-  }
-  return { width, height, pixels: sums }
-}
+/**
+ * How a reduction's alpha comes out: `opaque`, read nowhere — a sky —, or `straight`: the colours
+ * of floats were added premultiplied, as OpenEXR holds them, and come out of the averaged alpha
+ * again, so a transparent pixel's colour weighs nothing in the cell it shares.
+ */
+export type MeanAlpha = 'opaque' | 'straight'
 
 /**
- * The means, RGBA, of a picture whose colours were added premultiplied — as OpenEXR holds them —,
- * its alpha averaged and each colour made straight again out of it: a transparent pixel's colour
- * weighs nothing in the cell it shares. A cell of no alpha keeps its colours' mean. Made in place
- * of the grid's sums: the grid is spent.
+ * The means, RGBA, made in place of the grid's sums — the grid is spent —, their alpha as `alpha`
+ * says. Straight, a cell of no alpha keeps its colours' mean.
  */
-export function meanStraight(grid: MeanGrid): {
-  width: number
-  height: number
-  pixels: Float32Array<ArrayBuffer>
-} {
+export function meanPicture(
+  grid: MeanGrid,
+  alpha: MeanAlpha = 'opaque',
+): { width: number; height: number; pixels: Float32Array<ArrayBuffer> } {
   const { width, height, sums, counts } = grid
   for (let cell = 0; cell < counts.length; cell++) {
     const count = counts[cell] || 1
     const at = cell * 4
-    const alpha = sums[at + 3]
-    // The colours' sum over the alpha's is their mean over the mean alpha.
-    const over = alpha > 0 ? alpha : count
+    const covered = sums[at + 3]
+    // Straight, the colours' sum over the alpha's is their mean over the mean alpha.
+    const over = alpha === 'straight' && covered > 0 ? covered : count
     sums[at] /= over
     sums[at + 1] /= over
     sums[at + 2] /= over
-    sums[at + 3] = alpha / count
+    sums[at + 3] = alpha === 'straight' ? covered / count : 1
   }
   return { width, height, pixels: sums }
 }

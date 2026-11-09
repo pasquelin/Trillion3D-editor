@@ -209,7 +209,7 @@ async function mounted(
       onPixelsDropped: patchId => dropped.push(patchId),
       onViewport: viewport => viewports.push(viewport),
       onSelection: selection => selections.push(selection),
-      urlOf: pictureUrl,
+      decode: decodedPicture,
       onProblem: subject => problems.push(subject),
       onPressRefused: refusal => pressesRefused.push(refusal),
       onNoWebGL: () => {
@@ -311,8 +311,20 @@ async function finishMount(harness: Harness, state: CanvasState, tool: CanvasToo
   harness.viewports.length = 0
 }
 
-/** Where a layer's picture is fetched from: the project's file URL, as the page serves it. */
-const pictureUrl = (source: string): string => `/@project/test-project/${source}`
+/**
+ * A layer's picture as the page decodes it, recorded: a bitmap of 200 × 100, all a sprite reads of
+ * one — its size, and its `close` —, refused as a load is (`refuseLoad`): a file gone.
+ */
+function decodedPicture(source: string): Promise<ImageBitmap> {
+  gpu.decoded.push(source)
+  if (gpu.refuseLoad) return Promise.reject(new Error('gone'))
+  // `as`: the double reads a bitmap's size and closes it, all this one has.
+  return Promise.resolve({
+    width: 200,
+    height: 100,
+    close: () => undefined,
+  } as unknown as ImageBitmap)
+}
 
 /** 1:1 and unpanned, so a screen coordinate in a test is a document coordinate. */
 const VIEW_1_1 = { ...DEFAULT_VIEW, viewport: { x: 0, y: 0, scale: 1 } }
@@ -486,6 +498,7 @@ beforeEach(() => {
   gpu.strokes = []
   gpu.gradients = []
   gpu.loaded = []
+  gpu.decoded = []
   gpu.extracted = []
   gpu.refuseCompile = false
   gpu.sampled = []
@@ -514,7 +527,7 @@ function silentOptions(): ConstructorParameters<typeof CanvasEngine>[0] {
     onPixelsDropped: nothing,
     onViewport: nothing,
     onSelection: nothing,
-    urlOf: pictureUrl,
+    decode: decodedPicture,
     onProblem: nothing,
     onPressRefused: nothing,
     onNoWebGL: nothing,

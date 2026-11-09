@@ -247,16 +247,47 @@ describe('the card’s budget', () => {
   })
 
   it('never throws away the gesture in flight, which has nothing to fall back on', () => {
+    const first = store()
+    const second = store()
+    const layer = surface()
+    first.patches.begin('p1', 'layer-1', layer, HUGE)
+    first.patches.touch({ x: 0, y: 0, ...HUGE })
+
+    record(second.patches, 'p2', layer)
+
+    expect(first.patches.end()).toBe('p1')
+    expect(first.dropped).toEqual([])
+    expect(first.patches.restore('p1', 'before', layer)).toBe(true)
+  })
+
+  // Every holding of every picture was gathered and sorted at each tile a stroke photographed.
+  it('weighs a gesture once it ends, not at each tile it photographs', () => {
     const { patches, dropped } = store()
     const layer = surface()
+    record(patches, 'p0', layer)
     record(patches, 'p1', layer)
 
     patches.begin('p2', 'layer-1', layer, HUGE)
     patches.touch({ x: 0, y: 0, ...HUGE })
+    expect(dropped).toEqual([])
+    patches.end()
 
-    expect(dropped).toEqual(['p1'])
-    expect(patches.recordingId).toBe('p2')
-    expect(patches.end()).toBe('p2')
+    expect([...dropped].sort()).toEqual(['p0', 'p1'])
+  })
+
+  // A press clipped whole by the selection records nothing: the stroke before stays the last step,
+  // where it lost its place and another picture's next step pushed it out.
+  it('keeps the last stroke spared through a press that records nothing', () => {
+    const first = store()
+    const second = store()
+    const layer = surface()
+    record(first.patches, 'p1', layer, WIDE)
+
+    first.patches.begin('nothing', 'layer-1', layer, DOCUMENT)
+    expect(first.patches.end()).toBeNull()
+    record(second.patches, 'p2', layer, WIDE)
+
+    expect(first.dropped).toEqual([])
   })
 
   // Pushed with its own tiles thrown away, its first ⌘Z failed and emptied the past.

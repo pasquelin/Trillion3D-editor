@@ -23,6 +23,7 @@ import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { stubOffscreenCanvas } from '@/testing/offscreenCanvas-fixtures'
 import { readText, type FileSystem } from '@/vfs/types'
+import type { Size } from '@/engines/core/geometry'
 import { IMAGE_ACTIONS } from './actions'
 import { fakeCanvasHost, picture } from './canvasHost-fixtures'
 import { holdCanvasHost, type CanvasHost } from './canvasHosts'
@@ -642,6 +643,27 @@ describe('a picture past the largest side', () => {
   it('is decoded reduced for a layer born from it, and one that fits as it is', async () => {
     expect(await fittedPicture(BIG)).toMatchObject(REDUCED)
     expect(await fittedPicture(WALL)).toMatchObject({ width: 4, height: 2 })
+  })
+
+  // A GIF or an AVIF says no size a header reader knows: it loaded whole, a 4000 px one past it.
+  it('is reduced once decoded when its header does not say its size', async () => {
+    const ANIMATED = 'Textures/Wide.gif'
+    await fs.write(ANIMATED, new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]))
+    const closed: number[] = []
+    /** The browser's decode: 4000 × 1000 from the file, resized from a bitmap when asked. */
+    const decode = async (from: Blob | Size, options?: ImageBitmapOptions) => {
+      const size = from instanceof Blob ? { width: 4000, height: 1000 } : from
+      const width = options?.resizeWidth ?? size.width
+      return {
+        width,
+        height: options?.resizeHeight ?? size.height,
+        close: () => closed.push(width),
+      }
+    }
+    vi.stubGlobal('createImageBitmap', decode)
+
+    expect(await fittedPicture(ANIMATED)).toMatchObject({ width: 2048, height: 512 })
+    expect(closed).toEqual([4000])
   })
 
   it('written from outside past it, is read again reduced, unsaved, and said', async () => {

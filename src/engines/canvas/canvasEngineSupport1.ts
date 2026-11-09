@@ -119,16 +119,11 @@ export type CanvasEngineOptions = {
   /** So is the selection: the engine carves it out, React holds it. */
   onSelection: (selection: CanvasSelection) => void
   /**
-   * Where the picture a pixel layer names (`PixelLayer.source`, a project path) is fetched from.
-   * Injected: the engine knows no file system, and the page serves project files under its own URL.
+   * The picture a pixel layer names (`PixelLayer.source`, a project path), decoded from one reading
+   * of its file — reduced when it is past the largest side a picture has, never held whole on the
+   * card. Injected: the engine knows no file system.
    */
-  urlOf: (source: string) => string
-  /**
-   * The picture a pixel layer names, decoded from the one reading of its file — already reduced when
-   * it is past the largest side a picture has, never held whole on the card —, or null to load it
-   * as it is (`urlOf`). Absent, every picture loads as it is.
-   */
-  fitted?: (source: string) => Promise<ImageBitmap | null>
+  decode: (source: string) => Promise<ImageBitmap>
   /** A picture or a face that would not load: told, never thrown — the stack draws without it. */
   onProblem: (subject: string, error: unknown) => void
   /**
@@ -222,17 +217,20 @@ export type LayerSurface = {
   texture: RenderTexture
   sprite: Sprite
   /**
-   * Whether the document filled this surface itself, which makes it the authority over the
+   * Whether the surface holds the layer's own pixels — filled by the document, or come back with
+   * its layer on ⌘Z, painted on since it was born —, which makes it the authority over the
    * layer's `source`.
    *
    * `source` names where a pixel layer CAME FROM, and the engine reloads it when the surface is
    * born. That is right until the document carries the layer's own pixels — and ⌘S is what makes
    * the two diverge: it writes the flattened stack into that very asset, so a reload would fold
    * the whole picture back into the layer it came from and draw the upper layers over it a
-   * second time, further at every open.
+   * second time, further at every open. A placed layer deleted and brought back had its picture
+   * drawn again over every stroke laid on it.
    *
-   * Held on the surface rather than in a set beside it, so it dies with the texture: a layer
-   * that comes back on ⌘Z has no pixels left and its asset is the only picture to draw.
+   * Held on the surface rather than in a set beside it, so it dies with the texture: a layer that
+   * comes back with no surface left — one let go past the card's budget — has its asset as the only
+   * picture to draw.
    */
   fromDocument: boolean
 }
