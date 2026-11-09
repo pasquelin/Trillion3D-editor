@@ -5,6 +5,7 @@ import { Collection } from '@/components/Collection/Collection'
 import { ContextMenu } from '@/components/ContextMenu'
 import { Tree } from '@/components/Tree'
 import { TREE_COLUMNS_BODY, TreeColumnCell, TreeColumnHead } from '@/components/TreeColumns'
+import { offerBlankDrop } from '@/helpers/drag'
 import { headerSort, sortedColumn } from '@/helpers/folderSort'
 import { applySelection } from '@/helpers/selection'
 import { useExternalDropFrame } from '@/hooks/useExternalDropFrame'
@@ -76,7 +77,7 @@ export function FileArea({ listing }: { listing: ContentListing }) {
   // What this list picked up — ADS's `carried`: its own drag rides `rowDrag`, another's arrives
   // through `foreign`, and a folder tile answers `accepts` from it during the hover.
   const [carried, setCarried] = useState<readonly string[] | null>(null)
-  const gridDropFrame = useExternalDropFrame(event => diskDropTone(event, folder))
+  const dropFrame = useExternalDropFrame(event => diskDropTone(event, folder))
   const area = useRef<HTMLDivElement>(null)
   const shown = useShownColumns(area, listing.scattered, collection.view === 'list')
   const columns = useMemo(() => treeColumns(shown, t), [shown, t])
@@ -154,7 +155,7 @@ export function FileArea({ listing }: { listing: ContentListing }) {
       onDragEnd={release}
     >
       {collection.view === 'grid' ? (
-        <div {...gridDropFrame}>
+        <div {...dropFrame}>
           <Collection<ContentNode>
             items={nodes}
             state={collection}
@@ -206,7 +207,21 @@ export function FileArea({ listing }: { listing: ContentListing }) {
           />
         </div>
       ) : nodes.length === 0 ? (
-        emptyState
+        // Empty, the list still takes what the grid's blank takes: files of the disk, an asset.
+        <div
+          {...dropFrame}
+          onDragOver={event => {
+            dropFrame.onDragOver(event)
+            offerBlankDrop(event, { copies: fromElsewhere(event, carried), moves: false })
+          }}
+          onDrop={event => {
+            if (!fromElsewhere(event, carried)) return
+            event.preventDefault()
+            foreignInto(event, folder)
+          }}
+        >
+          {emptyState}
+        </div>
       ) : (
         <div className="flex h-full min-h-0 flex-col">
           <TreeColumnHead
