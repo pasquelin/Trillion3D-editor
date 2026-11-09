@@ -1,6 +1,5 @@
 import { isPng } from '@shared/domain/png'
-import { orElse } from '@shared/promises'
-import { Assets, type RenderTexture } from 'pixi.js'
+import { type RenderTexture } from 'pixi.js'
 import { allLayers, isRedrawn, layerById, type PixelLayer, type ShapeKind } from './canvasState'
 import { type CanvasSelection, type SelectionShape } from './canvasSelection'
 import { type SelectionMode } from './selectionOps'
@@ -8,7 +7,7 @@ import type { WandOptions } from './wand'
 import type { GradientStyle } from './gradient'
 import { maskKey } from './compositor'
 import type { LayerSurface, PaintSurface, LayerPixels } from './canvasEngineSupport1'
-import { copyOf, released } from './canvasEngineSupport2'
+import { copyOf } from './canvasEngineSupport2'
 import { CanvasPixels } from './CanvasPixels'
 import { decodeOffThread } from './floatWorker'
 import { textureOfPixels } from './surfaceFormat'
@@ -130,12 +129,10 @@ export abstract class CanvasEditing extends CanvasPixels {
   }
 
   /**
-   * Saved pixels into a surface, through a blob URL the loader forgets afterwards.
-   *
-   * The cache is keyed on the WHOLE source string, so a data URL of a 2048² layer would be held for
-   * the life of the window — the very megabytes this stopped putting in a string. `unload` and
-   * `revokeObjectURL` give the BYTES back; Pixi's resolver keeps its own entry per URL string,
-   * which nothing public clears — a few hundred bytes per surface restored, for the session.
+   * Saved pixels into a surface, decoded by the page as a layer's `source` is (`drawBitmap`): no
+   * loader's cache, keyed on a URL, holds them — nor any URL made for them. Throws when they will
+   * not decode. Dropped when, during the decode, the engine was mounted again or the surface
+   * rebuilt.
    *
    * Cleared, unlike a placed picture: the surface was born filled — white, for the base layer —
    * and compositing over that would bring a hole the user erased back as white rather than as
@@ -144,20 +141,15 @@ export abstract class CanvasEditing extends CanvasPixels {
   protected async loadPixelsInto(key: string, bytes: Uint8Array<ArrayBuffer>): Promise<void> {
     // A float picture's pixels are its file's light (`CanvasState.depth`).
     if (this.state?.depth) return this.loadFloatInto(key, bytes)
-    const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }))
-    try {
-      // Laid pixel for pixel, a PNG IS the surface until it is painted on: a save keeps it. Only a
-      // PNG: a photo's JPEG bytes kept here went into the `.ora` as `data/….png`, which Krita and
-      // GIMP cannot read.
-      const version = await this.loadInto(key, url, true)
-      if (version !== null && isPng(bytes)) this.encoded.set(key, { version, data: bytes })
-    } finally {
-      // Given back here already, so `dispose` has nothing left to give back for this one. A blob
-      // URL is this engine's alone, so no other holder can be waiting on it.
-      if (this.loaded.delete(url)) released(url)
-      await orElse(Assets.unload(url), undefined)
-      URL.revokeObjectURL(url)
-    }
+    const mounting = this.mounting
+    const surface = this.surfaces.get(key)
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
+    if (mounting !== this.mounting || this.surfaces.get(key) !== surface) return bitmap.close()
+    // Laid pixel for pixel, a PNG IS the surface until it is painted on: a save keeps it. Only a
+    // PNG: a photo's JPEG bytes kept here went into the `.ora` as `data/….png`, which Krita and
+    // GIMP cannot read.
+    const version = this.drawBitmap(key, bitmap, { clear: true })
+    if (version !== null && isPng(bytes)) this.encoded.set(key, { version, data: bytes })
   }
 
   /**
@@ -220,9 +212,12 @@ export abstract class CanvasEditing extends CanvasPixels {
 
   /**
    * Draws the picture `source` names into the layer `layerId`, laid as `fit` says — decoded by the
-   * page (`decode`), never past the largest side a picture has. Told, never thrown: the stack draws
-   * without it. Dropped when the engine was mounted again, or the layer's surface rebuilt, during
-   * the decode: what stands now has been asked afresh.
+   * page (`decode`), never past the largest side a picture has — and claims the surface once drawn
+   * (`fromDocument`): it holds the layer's pixels from then on, and a ⌘Z that brings the layer back
+   * never draws the picture over what was painted on it. Told, never thrown: the stack draws
+   * without it. Dropped when, during the decode, the engine was mounted again or the layer's
+   * surface rebuilt — what stands now has been asked afresh — or the document's own pixels
+   * claimed it (`restoreSnapshot`): drawn after them, the picture lay over a saved layer.
    */
   protected async loadSource(
     layerId: string,
@@ -231,11 +226,13 @@ export abstract class CanvasEditing extends CanvasPixels {
   ): Promise<void> {
     const mounting = this.mounting
     const surface = this.surfaces.get(layerId)
+    if (!surface) return
     try {
       const bitmap = await this.options.decode(source)
-      if (mounting === this.mounting && this.surfaces.get(layerId) === surface)
-        this.drawBitmap(layerId, bitmap, fit)
-      else bitmap.close()
+      const stale = mounting !== this.mounting || this.surfaces.get(layerId) !== surface
+      if (stale || surface.fromDocument) return bitmap.close()
+      this.drawBitmap(layerId, bitmap, { fit })
+      surface.fromDocument = true
     } catch (error) {
       this.options.onProblem(source, error)
     }

@@ -62,8 +62,6 @@ export abstract class CanvasHitArea extends CanvasLayerDrawing {
     const held = this.takeHeld(key)
     if (held) {
       if (sameSize(held.texture, this.state)) {
-        // Its pixels, not the asset it was born from, are the layer's (`fromDocument`).
-        held.fromDocument = true
         this.surfaces.set(key, held)
         // Its pixels are the ones it left with: their version stands, and the bytes a save
         // already encoded for it with them (`pixelSnapshots`).

@@ -312,18 +312,20 @@ async function finishMount(harness: Harness, state: CanvasState, tool: CanvasToo
 }
 
 /**
- * A layer's picture as the page decodes it, recorded: a bitmap of 200 × 100, all a sprite reads of
- * one — its size, and its `close` —, refused as a load is (`refuseLoad`): a file gone.
+ * A picture as the page decodes it: a bitmap of 200 × 100, all a sprite reads of one — its size,
+ * and its `close` —, refused as a load is (`refuseLoad`): a file gone, saved bytes that will not
+ * decode.
  */
+async function bitmapDouble(): Promise<ImageBitmap> {
+  if (gpu.refuseLoad) throw new Error('gone')
+  // `as`: the double reads a bitmap's size and closes it, all this one has.
+  return { width: 200, height: 100, close: () => undefined } as unknown as ImageBitmap
+}
+
+/** A layer's picture as the page decodes it (`decode`), recorded. */
 function decodedPicture(source: string): Promise<ImageBitmap> {
   gpu.decoded.push(source)
-  if (gpu.refuseLoad) return Promise.reject(new Error('gone'))
-  // `as`: the double reads a bitmap's size and closes it, all this one has.
-  return Promise.resolve({
-    width: 200,
-    height: 100,
-    close: () => undefined,
-  } as unknown as ImageBitmap)
+  return bitmapDouble()
 }
 
 /** 1:1 and unpanned, so a screen coordinate in a test is a document coordinate. */
@@ -476,6 +478,8 @@ afterEach(() => {
 })
 
 beforeEach(() => {
+  // Saved pixels, decoded by the page (`loadPixelsInto`): jsdom has no `createImageBitmap`.
+  vi.stubGlobal('createImageBitmap', bitmapDouble)
   gpu.renders = 0
   gpu.screen = []
   gpu.masked = 0
@@ -497,7 +501,6 @@ beforeEach(() => {
   gpu.cuts = 0
   gpu.strokes = []
   gpu.gradients = []
-  gpu.loaded = []
   gpu.decoded = []
   gpu.extracted = []
   gpu.refuseCompile = false

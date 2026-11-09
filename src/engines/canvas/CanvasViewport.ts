@@ -1,9 +1,9 @@
-import { Assets, Container, Sprite, Texture } from 'pixi.js'
+import { Container, Sprite, Texture } from 'pixi.js'
 import { type GroupLayer, type PixelLayer, type Transform } from './canvasState'
 import { sameSize, type Size } from '../core/geometry'
 import type { CanvasTool } from './canvasTool'
 import { laidIn, sameViewport, type CanvasView, type Viewport } from './viewport'
-import { hangPasses, lease } from './canvasEngineSupport2'
+import { hangPasses } from './canvasEngineSupport2'
 import { CanvasLayerGradings } from './CanvasLayerGradings'
 import { isMaskKey } from './compositor'
 import { BYTES, formatOf } from './surfaceFormat'
@@ -50,53 +50,25 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
   }
 
   /**
-   * Draws a picture into a layer's texture, laid inside the document without deforming it.
-   *
-   * `url` is a project file (`/@project/<project id>/<path>`, which the page's service worker
-   * answers from that project) or a blob URL of saved pixels: the engine knows no file system of its
-   * own.
-   *
-   * The version it wrote when the picture filled the surface pixel for pixel — a saved layer read
-   * back, whose bytes then stand for it until it is painted on — else null. `fit` is the layer's
-   * (`laidIn`): shrunk to fit, at its own size, or stretched over the whole document.
+   * A picture already decoded drawn into a layer's surface, then let go: no cache holds it — a
+   * layer's `source` (`decode`, reduced past the largest side a picture has), laid inside the
+   * document as `fit` says (`laidIn`: shrunk to fit, at its own size, or stretched over the whole
+   * document); or a layer's saved pixels, `clear`, at its corner in place of what is there. The
+   * version written when the picture filled the surface pixel for pixel — a saved layer read back,
+   * whose bytes then stand for it until it is painted on — else null.
    */
-  async loadInto(
+  protected drawBitmap(
     layerId: string,
-    url: string,
-    clear = false,
-    fit?: PixelLayer['fit'],
-  ): Promise<number | null> {
-    const mounting = this.mounting
-    const surface = this.surfaces.get(layerId)
-    if (!surface || !this.app || !this.state) return null
-
-    // The scheme carries no extension, so nothing in the URL tells Pixi what to make of it.
-    const texture = await Assets.load({ src: url, parser: 'texture' })
-    // Leased only by a mounting still up: one disposed during the load released its leases
-    // already, and a lease taken now would keep the window's cache holding it for good.
-    if (mounting !== this.mounting) return null
-    if (!this.loaded.has(url)) {
-      this.loaded.add(url)
-      lease(url)
-    }
-    if (this.surfaces.get(layerId) !== surface) return null
-    const renderer = this.app?.renderer
-    if (!renderer || !this.state) return null
-    return this.drawLoadedTexture(layerId, texture, { clear, fit }, renderer, surface)
-  }
-
-  /**
-   * A picture already decoded (`decode`) — reduced past the largest side a picture has — drawn into
-   * a layer's surface as `loadInto` lays one, then let go: no cache holds it.
-   */
-  protected drawBitmap(layerId: string, bitmap: ImageBitmap, fit: PixelLayer['fit']): void {
+    bitmap: ImageBitmap,
+    { clear = false, fit }: { clear?: boolean; fit?: PixelLayer['fit'] } = {},
+  ): number | null {
     const surface = this.surfaces.get(layerId)
     const renderer = this.app?.renderer
     try {
-      if (!surface || !renderer) return
+      if (!surface || !renderer) return null
       const texture = Texture.from(bitmap, true)
       try {
-        this.drawLoadedTexture(layerId, texture, { clear: false, fit }, renderer, surface)
+        return this.drawLoadedTexture(layerId, texture, { clear, fit }, renderer, surface)
       } finally {
         texture.destroy(true)
       }
@@ -106,9 +78,9 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
   }
 
   /**
-   * Draws a loaded picture into a layer's surface, laid as `loadInto` says — on a float picture's
-   * light, bytes in sRGB laid as the light they show. The version written when it filled the
-   * surface pixel for pixel, else null.
+   * Draws a decoded picture into a layer's surface, laid as `drawBitmap` says — on a float
+   * picture's light, bytes in sRGB laid as the light they show. The version written when it filled
+   * the surface pixel for pixel, else null.
    */
   protected drawLoadedTexture(
     layerId: string,

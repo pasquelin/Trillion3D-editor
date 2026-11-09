@@ -217,9 +217,9 @@ export type LayerSurface = {
   texture: RenderTexture
   sprite: Sprite
   /**
-   * Whether the surface holds the layer's own pixels — filled by the document, or come back with
-   * its layer on ⌘Z, painted on since it was born —, which makes it the authority over the
-   * layer's `source`.
+   * Whether the surface holds the layer's own pixels — filled by the document, or by its `source`
+   * once drawn (`loadSource`), painted on since —, which makes it the authority over the layer's
+   * `source`.
    *
    * `source` names where a pixel layer CAME FROM, and the engine reloads it when the surface is
    * born. That is right until the document carries the layer's own pixels — and ⌘S is what makes
@@ -228,9 +228,10 @@ export type LayerSurface = {
    * second time, further at every open. A placed layer deleted and brought back had its picture
    * drawn again over every stroke laid on it.
    *
-   * Held on the surface rather than in a set beside it, so it dies with the texture: a layer that
-   * comes back with no surface left — one let go past the card's budget — has its asset as the only
-   * picture to draw.
+   * Held on the surface rather than in a set beside it, so it comes back with the surface on ⌘Z —
+   * one undone before its picture landed is still unclaimed, and draws it then — and dies with the
+   * texture: a layer that comes back with no surface left — one let go past the card's budget —
+   * has its asset as the only picture to draw.
    */
   fromDocument: boolean
 }

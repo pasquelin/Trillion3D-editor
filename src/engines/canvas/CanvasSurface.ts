@@ -1,4 +1,3 @@
-import { Assets } from 'pixi.js'
 import { colourOf } from '@shared/domain/color'
 import { tokenAsFont } from '../core/palette'
 import { type Rect } from './canvasState'
@@ -20,7 +19,6 @@ import {
   RULER_FAMILY,
   RULER_FONT_SIZE,
   readColors,
-  released,
   sourceOf,
 } from './canvasEngineSupport2'
 import { takesSource } from './canvasTool'
@@ -91,27 +89,11 @@ export abstract class CanvasSurface extends CanvasEditing {
     this.abandonStroke()
     this.patches?.dispose()
     this.patches = null
-    this.releaseLoadedPictures()
     this.disposeSurfaces()
     this.disposeCanvasState()
     this.app?.destroy({ removeView: true }, { children: true, texture: true, textureSource: true })
     this.app = null
     this.host = null
-  }
-
-  private releaseLoadedPictures(): void {
-    for (const url of this.loaded) {
-      if (released(url)) void this.releasePicture(url)
-    }
-    this.loaded.clear()
-  }
-
-  private async releasePicture(url: string): Promise<void> {
-    try {
-      await Assets.unload(url)
-    } catch (error) {
-      this.options.onProblem(url, error)
-    }
   }
 
   private disposeSurfaces(): void {

@@ -97,9 +97,6 @@ export abstract class CanvasStateBinding {
   /** The pointer this panel holds for the length of a gesture — see `capture`. */
   protected captured: number | null = null
 
-  /** Every URL this engine put in the window's asset cache, so `dispose` can take them back. */
-  protected readonly loaded = new Set<string>()
-
   /** The viewport the world was last moved to — see `applyViewport`. `null` until the first one. */
   protected applied: Viewport | null = null
 
@@ -107,7 +104,7 @@ export abstract class CanvasStateBinding {
    * Where the picture actually landed inside each layer's surface — what `containIn` worked out
    * when it was drawn, kept so the handles can grip the photo rather than the document.
    *
-   * Derived, never stored: `loadInto` fills it from `layer.source` on every mount, every undo and
+   * Derived, never stored: `drawBitmap` fills it from `layer.source` on every mount, every undo and
    * every detach, so a document rebuilt from its manifest arrives with the same answer. Invariant
    * 3 holds — nothing here is a fact the state does not already carry.
    */

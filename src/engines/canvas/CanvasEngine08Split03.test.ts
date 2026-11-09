@@ -2,7 +2,7 @@
 import '@/testing/setup-fixtures'
 import { describe, expect, it } from 'vitest'
 import type { CanvasEngine } from './CanvasEngine'
-import { DEFAULT_CANVAS, type Rect } from './canvasState'
+import { DEFAULT_CANVAS, pixelLayer, type Rect } from './canvasState'
 import { reframed } from './reframe'
 
 /**
@@ -14,7 +14,16 @@ import { reframed } from './reframe'
  * at all. A guard added to `apply` then silently stopped a freshly opened document from ever
  * building a texture, and nothing caught it.
  */
-import { canvasGpu, drag, mounted, press, release, toldFrame } from './canvasEngineTest-fixtures'
+import {
+  canvasGpu,
+  drag,
+  flushMicrotasks,
+  mounted,
+  press,
+  release,
+  stacked,
+  toldFrame,
+} from './canvasEngineTest-fixtures'
 
 /** The pixel half of a crop to `frame`, as the crop's command asks it of the engine. */
 function cropped(engine: CanvasEngine, frame: Rect | null): void {
@@ -75,9 +84,12 @@ describe('the crop tool', () => {
   })
 
   it('moves the picture’s grips with the pixels when the document is cropped', async () => {
-    const { engine, host, layers, cropFrames } = await mounted(DEFAULT_CANVAS, 'crop')
+    const { engine, host, layers, cropFrames } = await mounted(
+      stacked([{ ...pixelLayer('layer-1', 'Background'), source: 'take-1' }]),
+      'crop',
+    )
     // 200 × 100 centred in 1024²: the picture sits at 412,462.
-    await engine.loadInto('layer-1', '/@project/take-1')
+    await flushMicrotasks()
 
     press(host, 400, 450)
     drag(host, 700, 600)

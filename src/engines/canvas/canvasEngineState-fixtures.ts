@@ -125,14 +125,10 @@ const gpu: {
   strokes: unknown[]
   /** Every gradient built, with what it was asked for and whether it was let go after. */
   gradients: { options: Record<string, unknown>; destroyed: boolean }[]
-  /** What the engine asked the asset loader for, so the parser it forces can be asserted. */
-  loaded: { src: string; parser?: string }[]
   /** The pictures a layer's `source` names that the engine asked the page to decode (`decode`). */
   decoded: string[]
   /** Set by the tests that need a load or a decode to fail: an asset whose file is gone. */
   refuseLoad: boolean
-  /** Every URL the loader was told to forget — a blob URL held for the session is a leak. */
-  unloaded: string[]
   /** Set by the cases that need an extraction to fail: a canvas that hands back no blob. */
   refuseEncode: boolean
   /** Set by the cases that need a shader not to compile: every program then fails to link. */
@@ -205,10 +201,8 @@ const gpu: {
   cuts: 0,
   strokes: [],
   gradients: [],
-  loaded: [],
   decoded: [],
   refuseLoad: false,
-  unloaded: [],
   refuseEncode: false,
   refuseCompile: false,
   extracted: [],

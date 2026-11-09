@@ -334,27 +334,17 @@ describe('saving and restoring the pixels', () => {
     await expect(engine.flatten()).rejects.toThrow()
   })
 
-  it('draws a saved picture back into the surface it came from', async () => {
+  // Decoded by the page, as a layer's picture is: no URL made for it, no loader's cache keeps it.
+  it('draws a saved picture back into the surface it came from, at its corner', async () => {
     const { engine } = await mounted(masked())
-    canvasGpu().loaded.length = 0
+    canvasGpu().painted = []
 
     await engine.restoreSnapshot({ layerId: 'layer-1', mask: true, data: SAVED })
 
-    expect(canvasGpu().loaded[0]?.src.startsWith('blob:')).toBe(true)
-    expect(canvasGpu().loaded[0]?.parser).toBe('texture')
-  })
-
-  /**
-   * The loader's cache is keyed on the WHOLE source string and lives for the session. A data URL
-   * of a 2048² layer sat in it for good — the very megabytes this stopped putting in a string — so
-   * the blob URL that replaced it has to be given back, both to the loader and to the document.
-   */
-  it('tells the loader to forget the blob URL a restore went in through', async () => {
-    const { engine } = await mounted(masked())
-    canvasGpu().unloaded.length = 0
-
-    await engine.restoreSnapshot({ layerId: 'layer-1', mask: true, data: SAVED })
-
-    expect(canvasGpu().unloaded).toEqual([canvasGpu().loaded[canvasGpu().loaded.length - 1]?.src])
+    expect(canvasGpu().painted).toHaveLength(1)
+    expect(canvasGpu().sprites.at(-1)).toMatchObject({
+      size: { width: 200, height: 100 },
+      position: { x: 0, y: 0 },
+    })
   })
 })

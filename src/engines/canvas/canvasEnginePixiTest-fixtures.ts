@@ -624,19 +624,6 @@ const pixiDouble = {
       gpu.sprites.push(this)
     }
   },
-  Assets: {
-    load: (options: { src: string; parser?: string }) => {
-      gpu.loaded.push(options)
-      if (gpu.refuseLoad) return Promise.reject(new Error('gone'))
-      return Promise.resolve({ width: 200, height: 100 })
-    },
-    // Saved pixels go in through a blob URL the loader is then told to forget: its cache is
-    // keyed on the whole source string, and a data URL of a 2048² layer would sit in it for good.
-    unload: (src: string) => {
-      gpu.unloaded.push(src)
-      return Promise.resolve()
-    },
-  },
   Text: class extends Container {
     readonly text: string
     constructor(options: { text?: string } = {}) {

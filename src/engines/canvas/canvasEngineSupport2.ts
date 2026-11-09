@@ -545,27 +545,3 @@ export function copyOf(
   pour(renderer, texture, copy, setUp)
   return copy
 }
-
-/**
- * How many engines of this window hold each asset URL.
- *
- * `Assets` is a singleton of the WINDOW, so an engine unloading on its own dispose took the
- * texture away from every other tab still drawing that same picture — the survivor then reloaded
- * and re-decoded it. Counted here because that is where the cache lives: at the module.
- */
-const leases = new Map<string, number>()
-
-export function lease(url: string): void {
-  leases.set(url, (leases.get(url) ?? 0) + 1)
-}
-
-/** Whether that was the LAST holder — the only moment the window's cache may let it go. */
-export function released(url: string): boolean {
-  const held = (leases.get(url) ?? 1) - 1
-  if (held > 0) {
-    leases.set(url, held)
-    return false
-  }
-  leases.delete(url)
-  return true
-}

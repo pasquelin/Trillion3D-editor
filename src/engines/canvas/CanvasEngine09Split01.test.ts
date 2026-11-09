@@ -12,7 +12,14 @@ import { IDENTITY, pixelLayer } from './canvasState'
  * at all. A guard added to `apply` then silently stopped a freshly opened document from ever
  * building a texture, and nothing caught it.
  */
-import { cursorOn, drag, mounted, press, stacked } from './canvasEngineTest-fixtures'
+import {
+  cursorOn,
+  drag,
+  flushMicrotasks,
+  mounted,
+  press,
+  stacked,
+} from './canvasEngineTest-fixtures'
 
 describe('the transform grips', () => {
   const armed = async () => {
@@ -38,8 +45,12 @@ describe('the transform grips', () => {
   })
 
   it('puts the grips on the picture the layer holds, not on the surface around it', async () => {
-    const { host, engine, layers } = await armed()
-    await engine.loadInto('layer-1', '/@project/take-1')
+    // A picture of 200 × 100, centred in the 1024² document: at 412,462.
+    const { host, engine, layers } = await mounted(
+      stacked([{ ...pixelLayer('layer-1', 'Background'), source: 'take-1' }]),
+    )
+    engine.setTool('move')
+    await flushMicrotasks()
 
     press(host, 612, 562)
     drag(host, 812, 662)
