@@ -59,10 +59,11 @@ export abstract class CanvasHitArea extends CanvasLayerDrawing {
 
     // A layer coming back from an undo takes its own pixels again. Only when the surface still
     // matches the frame: one held across a crop or a turn holds the sides the document dropped.
-    const held = this.takeHeld(key)
+    const { surface: held, laid } = this.takeHeld(key) ?? {}
     if (held) {
       if (sameSize(held.texture, this.state)) {
         this.surfaces.set(key, held)
+        if (laid) this.contents.set(key, laid)
         // Its pixels are the ones it left with: their version stands, and the bytes a save
         // already encoded for it with them (`pixelSnapshots`).
         this.surfaceReturned(key)
