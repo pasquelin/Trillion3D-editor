@@ -353,7 +353,10 @@ describe("a picture's kind, told by its bytes when the file does not say it", ()
     expect(of(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)).toBe('image/png')
     expect(of(0xff, 0xd8, 0xff, 0xe0)).toBe('image/jpeg')
     expect(imageMime(unnamed, new TextEncoder().encode('RIFF\0\0\0\0WEBPVP8 '))).toBe('image/webp')
-    expect(of(0xab, 0x4b, 0x54, 0x58, 0x20, 0x32, 0x30, 0xbb)).toBe('image/ktx2')
+    // KTX2's whole identifier: «KTX 20», then a line ending.
+    expect(of(0xab, 0x4b, 0x54, 0x58, 0x20, 0x32, 0x30, 0xbb, 0x0d, 0x0a, 0x1a, 0x0a)).toBe(
+      'image/ktx2',
+    )
     expect(of(1, 2, 3, 4, 5, 6, 7, 8)).toBeNull()
   })
 

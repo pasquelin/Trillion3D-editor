@@ -1,5 +1,4 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { encodePng } from '@shared/domain/png'
 import { registerActions, runAction } from '@/core/actions/registry'
 import type { RasterSelection } from '@/engines/canvas/canvasSelection'
 import { canvasEntryOf, forgetCanvas, markCanvasReady } from '@/stores/canvases'
@@ -7,7 +6,7 @@ import { selectionOf, useCanvasViews } from '@/stores/canvasViews'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { IMAGE_ACTIONS } from './actions'
-import { fakeCanvasHost, type HostCalls } from './canvasHost-fixtures'
+import { fakeCanvasHost, picture, type HostCalls } from './canvasHost-fixtures'
 import { holdCanvasHost, type CanvasHost } from './canvasHosts'
 import { ensurePicture } from './imageFiles'
 import { refusalAt } from './imageMenus'
@@ -18,13 +17,6 @@ import { refusalAt } from './imageMenus'
  */
 
 const WALL = 'Textures/Wall.png'
-
-/** A 40 × 20 picture, every pixel red. */
-function picture(): Uint8Array<ArrayBuffer> {
-  const pixels = new Uint8ClampedArray(40 * 20 * 4)
-  for (let at = 0; at < pixels.length; at += 4) pixels.set([255, 0, 0, 255], at)
-  return new Uint8Array(encodePng({ width: 40, height: 20, pixels }))
-}
 
 let calls: HostCalls = []
 let releases: (() => void)[] = []
@@ -57,7 +49,7 @@ const LEFT: RasterSelection = {
 beforeAll(() => registerActions(IMAGE_ACTIONS))
 
 beforeEach(async () => {
-  useProjectStore.setState({ fs: memoryFileSystem({ [WALL]: picture() }), roles: {} })
+  useProjectStore.setState({ fs: memoryFileSystem({ [WALL]: picture(40, 20) }), roles: {} })
   calls = []
   await ensurePicture(WALL)
   const entry = canvasEntryOf(WALL)

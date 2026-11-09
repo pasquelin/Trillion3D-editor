@@ -1,4 +1,4 @@
-import { isHiddenEntry } from '@shared/domain/folder'
+import { isAtOrUnder, isPrivatePath } from '@shared/domain/folder'
 import {
   compiledManifestIn,
   compiledSourceIn,
@@ -7,7 +7,7 @@ import {
 } from '@/model/compiledModel'
 import { projectFiles, untilFilesChange } from '@/project/untilFilesChange'
 import { projectFs } from '@/stores/project'
-import { basename, dirname, normalizePath, type FileSystem } from '@/vfs/types'
+import { basename, dirname, type FileSystem, normalizedOrNull } from '@/vfs/types'
 
 /**
  * The models of a project by the source each is compiled from, wherever a compile put them — a
@@ -18,51 +18,58 @@ import { basename, dirname, normalizePath, type FileSystem } from '@/vfs/types'
  * need.
  */
 
-/** A path as a settings file may write it, or null for one that climbs out of the project. */
-function normalized(path: string): string | null {
-  try {
-    return normalizePath(path)
-  } catch {
-    return null
-  }
+/** A model folder's settings file, as the walk reads it: not in a compiled cache, nor a dot. */
+const isModelSettings = (path: string): boolean =>
+  basename(path) === MODEL_SETTINGS_FILE &&
+  !isPrivatePath(dirname(path)) &&
+  !isInCompiledCache(path)
+
+/** The source a model folder's settings name, normalized; null when they name none. */
+async function sourceNamedIn(fs: FileSystem, folder: string): Promise<string | null> {
+  const source = await compiledSourceIn(fs, folder)
+  return source === undefined ? null : normalizedOrNull(source)
 }
 
-const isHiddenPath = (path: string): boolean => path.split('/').some(isHiddenEntry)
-
 /**
- * Each model folder's source, normalized — kept until a settings file is written or an entry
- * removed (a move, the trash): a folder laid or any other file written changes nothing of it.
+ * Each model folder's source, normalized — patched as files change: a settings file written reads
+ * its folder again, an entry removed (a move, the trash) drops the folders at or under it; a folder
+ * laid or any other file written changes nothing of it.
  */
 const settingsOf = untilFilesChange(
   async (fs: FileSystem): Promise<ReadonlyMap<string, string>> => {
-    const files = (await projectFiles(fs)).filter(
-      file =>
-        file.name === MODEL_SETTINGS_FILE &&
-        !isHiddenPath(dirname(file.path)) &&
-        !isInCompiledCache(file.path),
-    )
+    const files = (await projectFiles(fs)).filter(file => isModelSettings(file.path))
     const found = await Promise.all(
       files.map(async ({ path }): Promise<[string, string][]> => {
         const folder = dirname(path)
-        const source = await compiledSourceIn(fs, folder)
-        const named = source === undefined ? null : normalized(source)
+        const named = await sourceNamedIn(fs, folder)
         return named ? [[folder, named]] : []
       }),
     )
     return new Map(found.flat())
   },
-  (kept, changes) =>
-    changes.some(({ path, kind }) => kind === 'remove' || basename(path) === MODEL_SETTINGS_FILE)
-      ? null
-      : kept,
+  async (kept, changes, fs) => {
+    const next = new Map(kept)
+    const written = new Set<string>()
+    for (const { path, kind } of changes)
+      if (kind === 'remove') {
+        for (const folder of next.keys()) if (isAtOrUnder(folder, path)) next.delete(folder)
+      } else if (kind === 'write' && isModelSettings(path)) written.add(dirname(path))
+    // Read once every change was made: a settings file written then removed is gone either way.
+    await Promise.all(
+      [...written].map(async folder => {
+        const named = await sourceNamedIn(fs, folder)
+        if (named) next.set(folder, named)
+        else next.delete(folder)
+      }),
+    )
+    return next
+  },
 )
 
-/** The manifests of the models compiled from `source`, wherever they stand in the project, sorted. */
-export async function modelsCompiledFrom(
-  source: string,
-  fs: FileSystem = projectFs(),
-): Promise<string[]> {
-  const wanted = normalized(source)
+/** The manifests of the models compiled from `source`, wherever they are in the project, sorted. */
+export async function modelsCompiledFrom(source: string): Promise<string[]> {
+  const fs = projectFs()
+  const wanted = normalizedOrNull(source)
   const folders = [...(await settingsOf(fs))]
     .filter(([, named]) => named === wanted)
     .map(([folder]) => folder)

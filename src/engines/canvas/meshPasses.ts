@@ -1,6 +1,7 @@
-import { Geometry, Mesh, RenderTexture, Shader, Texture, type Renderer } from 'pixi.js'
-import { sameSize, type Size } from '../core/geometry'
-import { BYTES, formatOf, textureIn, type SurfaceFormat } from './surfaceFormat'
+import { Geometry, Mesh, type RenderTexture, Shader, Texture, type Renderer } from 'pixi.js'
+import type { Size } from '../core/geometry'
+import { BYTES, type SurfaceFormat } from './surfaceFormat'
+import { TextureSpares } from './textureSpares'
 
 /**
  * What runs the canvas's own GPU passes on one renderer — the layer styles' (`stylePasses.ts`) and
@@ -112,14 +113,16 @@ export class MeshPasses<Name extends string> {
   private readonly built = new Map<Name, { mesh: Mesh<Geometry, Shader>; shader: Shader }>()
   private readonly failures = new Map<Name, string | null>()
   private geometry: Geometry | null = null
-  private readonly spare: RenderTexture[] = []
+  private readonly spares: TextureSpares
 
-  /** `spares`: how many textures handed back are kept, the oldest first to go past it. */
+  /** `room`: how many bytes of textures handed back are kept, the oldest first to go past it. */
   constructor(
     private readonly renderer: Renderer,
     private readonly passes: Readonly<Record<Name, MeshPass>>,
-    private readonly spares = Infinity,
-  ) {}
+    room = Infinity,
+  ) {
+    this.spares = new TextureSpares(room)
+  }
 
   /** Why pass `name` cannot draw here, in its compiler's words, or null — probed once. */
   failureOf(name: Name): string | null {
@@ -165,30 +168,22 @@ export class MeshPasses<Name extends string> {
    * passes never write through bytes.
    */
   borrow(size: Size, format: SurfaceFormat = BYTES): RenderTexture {
-    const at = this.spare.findIndex(one => sameSize(one, size) && formatOf(one) === format)
-    const [kept] = at < 0 ? [] : this.spare.splice(at, 1)
-    return kept ?? textureIn(size, format)
+    return this.spares.take(size, format)
   }
 
-  /** A borrowed texture back, kept for the next run — the oldest let go past `spares`. */
+  /** A borrowed texture back, kept for the next run — the oldest let go past the room. */
   giveBack(texture: RenderTexture): void {
-    this.spare.push(texture)
-    if (this.spare.length > this.spares) this.spare.shift()?.destroy(true)
+    this.spares.give(texture)
   }
 
   /** Lets go of the spare textures of no size in `sizes`: what the next runs will not take. */
   keepOnly(sizes: readonly Size[]): void {
-    for (const texture of [...this.spare]) {
-      if (sizes.some(size => sameSize(size, texture))) continue
-      this.spare.splice(this.spare.indexOf(texture), 1)
-      texture.destroy(true)
-    }
+    this.spares.keepOnly(sizes)
   }
 
   /** Lets go of every spare texture: none may be written for a long while. */
   release(): void {
-    for (const texture of this.spare) texture.destroy(true)
-    this.spare.length = 0
+    this.spares.release()
   }
 
   dispose(): void {
@@ -215,7 +210,8 @@ export class MeshPasses<Name extends string> {
     const shader = Shader.from({
       gl: { vertex: MESH_VERTEX, fragment },
       resources: {
-        passUniforms: { ...declared, uInputSize: vec4() },
+        // Its frame's corner at 0: the pass covers its whole target (`PIXEL_HERE`).
+        passUniforms: { ...declared, uInputSize: vec4(), uOutputFrame: vec4() },
         ...Object.fromEntries(textures.map(key => [key, Texture.WHITE.source])),
       },
     })

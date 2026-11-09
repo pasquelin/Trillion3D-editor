@@ -44,7 +44,7 @@ import { useCanvasViews } from '@/stores/canvasViews'
 import { writeLog } from '@/stores/editor'
 import { fileRevision, projectFs } from '@/stores/project'
 import { basename, dirname, extname, joinPath, type FileEntry, type FileSystem } from '@/vfs/types'
-import { fileOfDocument, isModelImage, modelImageOf } from '@/model/modelImage'
+import { modelImageFile, isModelImage, modelImageOf } from '@/model/modelImage'
 import { followPicture, readyCanvasHost } from './canvasHosts'
 import { drawsPlain } from './layerRules'
 import type { Recompiled } from '@/features/character/sourceFile'
@@ -137,10 +137,18 @@ export const freePicture = (path: string): Promise<string> =>
  * (`freePicture`): `Wall.jpg` saved is `Wall.png`, exported `Wall 2.png` when that one is taken.
  */
 export function freeBeside(path: string, extension: string): Promise<string> {
-  // A model's image is no file: what is made of it lands beside its model, named after both.
+  const { folder, stem } = madeBeside(path)
+  return freePicture(joinPath(folder, `${stem}${extension}`))
+}
+
+/**
+ * Where what is made of a picture lands, and the stem it is named after: beside it, after it — a
+ * model's image, which is no file, beside its model, named after both.
+ */
+export function madeBeside(path: string): { folder: string; stem: string } {
   const image = modelImageOf(path)
-  const stem = image ? `${stemOf(image.model)} ${image.index}` : stemOf(path)
-  return freePicture(joinPath(dirname(image?.model ?? path), `${stem}${extension}`))
+  if (!image) return { folder: dirname(path), stem: stemOf(path) }
+  return { folder: dirname(image.model), stem: `${stemOf(image.model)} ${image.index}` }
 }
 
 /**
@@ -268,10 +276,11 @@ export async function readPictureStack(path: string): Promise<CanvasState> {
 /**
  * What a model image held for painting was last read or saved as: the picture beside a `.gltf`
  * that keeps it, when one does — a write of it from outside reads the image again
- * (`modelPicturesIn`), as a write of the model does —, and the digest of its bytes: a write of the
- * model that leaves them as they were (a material saved) does not read it again over its undo steps.
+ * (`modelPicturesIn`), as a write of the model does —, the digest of its bytes: a write of the
+ * model that leaves them as they were (a material saved) does not read it again over its undo
+ * steps — and the name its model gives it, which its one layer takes (`flatLayerName`).
  */
-type ModelRead = { beside: string | null; digest: string }
+type ModelRead = { beside: string | null; digest: string; name: string }
 
 const modelReads = new Map<string, ModelRead>()
 
@@ -281,9 +290,28 @@ type Read = ReadPicture & { model: ModelRead | null }
 /** A model's image read out of its model now, with what tells a later read whether it changed. */
 async function readModelImage(path: string) {
   const picture = await readModelPicture(path)
-  const model: ModelRead = { beside: picture.beside, digest: await hexDigest(picture.bytes) }
+  const model: ModelRead = {
+    beside: picture.beside,
+    digest: await hexDigest(picture.bytes),
+    name: picture.name ?? stemOf(path),
+  }
   return { picture, model }
 }
+
+/** A model's image as a stack: one layer holding its bytes, named as its model names it. */
+async function modelStack(
+  path: string,
+  bytes: Uint8Array<ArrayBuffer>,
+  model: ModelRead,
+): Promise<Read> {
+  return { ...(await flatStack(path, bytes, model.name)), model }
+}
+
+/**
+ * The name a picture's one layer takes, as reading its file names it: a model's image as its model
+ * names it, any other picture after its file.
+ */
+export const flatLayerName = (path: string): string => modelReads.get(path)?.name ?? stemOf(path)
 
 /** A picture file's bytes, on a buffer of their own, as a `Blob` the engine makes of them takes. */
 async function fileBytes(path: string): Promise<Uint8Array<ArrayBuffer>> {
@@ -333,7 +361,7 @@ async function flatStack(
 async function readPicture(path: string, stackOnly = false): Promise<Read> {
   if (isModelImage(path)) {
     const { picture, model } = await readModelImage(path)
-    return { ...(await flatStack(path, picture.bytes, picture.name ?? stemOf(path))), model }
+    return modelStack(path, picture.bytes, model)
   }
   const bytes = await fileBytes(path)
   const layered = await layeredBeside(path, bytes, stackOnly)
@@ -390,10 +418,11 @@ export function keepPicture(path: string): void {
 
 /** Whether the stack is one plain layer and no guides, paths or slices: what a flat picture holds. */
 const isOnePlainLayer = (state: CanvasState): boolean =>
-  plainLayerOf(state) !== null &&
-  state.guides.length === 0 &&
-  state.paths.length === 0 &&
-  state.slices.length === 0
+  plainLayerOf(state) !== null && holdsNoMore(state)
+
+/** Whether the stack holds nothing past its layers — no guide, path or slice. */
+const holdsNoMore = ({ guides, paths, slices }: CanvasState): boolean =>
+  guides.length === 0 && paths.length === 0 && slices.length === 0
 
 /**
  * Whether a save to `path` needs the `.ora` beside the PNG: unless the PNG alone gives the stack
@@ -404,8 +433,8 @@ const isOnePlainLayer = (state: CanvasState): boolean =>
 export function needsLayers(state: CanvasState, path: string): boolean {
   const only = plainLayerOf(state)
   const asRead =
-    isOnePlainLayer(state) &&
     only !== null &&
+    holdsNoMore(state) &&
     only.name === stemOf(path) &&
     !Object.values(only.locked).some(Boolean)
   return !asRead
@@ -413,9 +442,10 @@ export function needsLayers(state: CanvasState, path: string): boolean {
 
 /**
  * What a float picture's save changed or left out, said: its layers merged in its file, one layer
- * of light, which keeps nothing apart; the channels of its `.exr` the editor does not read (a
- * depth, a render pass), which it cannot write back; its transparency — an `A` channel its `.exr`
- * gained, or lost in a `.hdr`, which holds none.
+ * of light, which keeps nothing apart; its paths and slices, which neither file holds and no `.ora`
+ * keeps beside it; the channels of its `.exr` the editor does not read (a depth, a render pass),
+ * which it cannot write back; its transparency — an `A` channel its `.exr` gained, or lost in a
+ * `.hdr`, which holds none.
  */
 function toldFloatSave(
   state: CanvasState,
@@ -424,6 +454,8 @@ function toldFloatSave(
   file: FloatFile | null,
 ): void {
   if (!plainLayerOf(state)) writeLog('info', 'image', i18n.t('image.savedFlatFloat', { path }))
+  if (state.paths.length > 0 || state.slices.length > 0)
+    writeLog('warning', 'image', i18n.t('image.savedWithoutVectors', { path }))
   const dropped = format === 'exr' ? (state.exr?.dropped ?? []) : []
   if (dropped.length > 0)
     writeLog(
@@ -595,14 +627,16 @@ async function saveModelPicture(path: string): Promise<SavedPicture> {
   if (!isOnePlainLayer(entry.state))
     writeLog('info', 'image', i18n.t('image.modelImageFlat', { path: at() }))
   const target = at()
-  const model = fileOfDocument(target)
-  const beside = modelReads.get(target)?.beside
+  const model = modelImageFile(target)
+  const held = modelReads.get(target)
+  const beside = held?.beside
   const compiles = await whileWriting([target, model, ...(beside ? [beside] : [])], () =>
     writeModelPicture(target, bytes, () => markCanvasSaved(at(), mark)),
   )
   // What the model holds now is what was saved: a write around it later reads nothing again.
   const digest = await hexDigest(bytes)
-  if (canvasEntryOf(at())) modelReads.set(at(), { beside: beside ?? null, digest })
+  const name = held?.name ?? stemOf(at())
+  if (canvasEntryOf(at())) modelReads.set(at(), { beside: beside ?? null, digest, name })
   // The picture beside a `.gltf` was written while marked ours: its own tab, and another model's
   // image of it, read it now — they would show, and save back, what it held before.
   if (beside)
@@ -763,7 +797,7 @@ export async function rereadPicture(path: string): Promise<void> {
       // A model written around an image left as it was: its tab stays as it is, undo steps and
       // all — nothing decoded.
       if (model.digest === modelReads.get(path)?.digest) return
-      read = { ...(await flatStack(path, picture.bytes, picture.name ?? stemOf(path))), model }
+      read = await modelStack(path, picture.bytes, model)
     } else read = await readPicture(path)
   } catch {
     // Broken or gone from outside: the picture stays as it is shown.

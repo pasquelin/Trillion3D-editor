@@ -22,7 +22,6 @@ import {
   texturesFromHere,
   writesOf,
 } from './canvasEngineTest-fixtures'
-import type { SourcedTool } from './canvasTool'
 import { PixelPatches } from './PixelPatches'
 import { REPLACING } from './strokeBlends'
 
@@ -53,6 +52,7 @@ type HealPass = {
         uRing: number
         uSamples: number
         uAhead: number[]
+        uLight: number
       }
     }
   }
@@ -175,18 +175,15 @@ describe('the healing brush', () => {
     expect(textures).toEqual([])
   })
 
-  it('paints nothing without a source, and says so naming itself', async () => {
-    const unset: SourcedTool[] = []
-    const { host, patches } = await mounted(DEFAULT_CANVAS, 'heal', undefined, {
-      onSourceUnset: tool => unset.push(tool),
-    })
+  it('paints nothing without a source, and says so', async () => {
+    const { host, patches, pressesRefused } = await mounted(DEFAULT_CANVAS, 'heal')
     const textures = texturesFromHere()
 
     strokeBy(host, [100, 100], [140, 100])
 
     expect(patches).toEqual([])
     expect(textures).toEqual([])
-    expect(unset).toEqual(['heal'])
+    expect(pressesRefused).toEqual(['sourceUnset'])
   })
 
   // Photoshop's two share their clone source: set with one, it serves the other.
@@ -231,6 +228,16 @@ describe('the healing brush', () => {
     expect(patches).toHaveLength(1)
   })
 
+  // Its repair held to bytes' range there would cut the sky's light at 1.
+  it('keeps a float picture’s light past 1 in what it heals', async () => {
+    const { host } = await mounted({ ...DEFAULT_CANVAS, depth: 'float' }, 'heal')
+    sourceFrom(host)
+
+    dabBy(host, 100, 100)
+
+    expect(healPass()?.resources.healUniforms?.uniforms.uLight).toBe(1)
+  })
+
   it('aims its pass at the dab: its tip, its ring, its read and its source, at full strength', async () => {
     const { host } = await mounted(DEFAULT_CANVAS, 'heal')
     sourceFrom(host)
@@ -263,6 +270,7 @@ describe('the healing brush', () => {
       uAhead: NONE,
       uSourceFrame: [81, 81, 1 / sourcing.width, 1 / sourcing.height],
       uReadBox: [81.5, 81.5, 118.5, 118.5],
+      uLight: 0,
     })
     // Read, never chosen: no pass of the spot healing brush's.
     expect(spotPass('scoreUniforms')).toBeNull()
@@ -426,7 +434,7 @@ describe('the healing brush', () => {
     const moved = stacked([
       { ...pixelLayer('layer-1', 'Background'), transform: { ...IDENTITY, x: 500 } },
     ])
-    const { engine, host, patches, sourcesOff } = await mounted(moved, 'heal')
+    const { engine, host, patches, pressesRefused } = await mounted(moved, 'heal')
 
     // The layer's pixels from 500 across: a source at 300 finds none of them; one at 1400, past
     // the picture, lies on them.
@@ -438,7 +446,7 @@ describe('the healing brush', () => {
     // By hand: told, and nothing laid.
     sourceFrom(host, 300, 200)
     strokeBy(host, [600, 200], [640, 200])
-    expect(sourcesOff.count).toBe(1)
+    expect(pressesRefused).toEqual(['sourceOff'])
     expect(patches).toHaveLength(1)
   })
 
@@ -491,7 +499,7 @@ describe('the healing brush', () => {
 
 describe('the spot healing brush', () => {
   it('heals a click with no source: its ring and its patch read in one pass, then written', async () => {
-    const { host, patches, sourcesUnset } = await mounted(DEFAULT_CANVAS, 'spotHeal')
+    const { host, patches, pressesRefused } = await mounted(DEFAULT_CANVAS, 'spotHeal')
     const textures = texturesFromHere()
     const touched = vi.spyOn(PixelPatches.prototype, 'touch')
 
@@ -516,7 +524,7 @@ describe('the spot healing brush', () => {
     touched.mockRestore()
     expect(readsAndWrites()).toEqual(['write'])
     expect(patches).toHaveLength(1)
-    expect(sourcesUnset.count).toBe(0)
+    expect(pressesRefused).toEqual([])
   })
 
   // The choice, once — a pixel a patch — rather than eight patches weighed again at every pixel of
@@ -809,13 +817,13 @@ describe('a healing stroke laid by call', () => {
   })
 
   it('leaves the hand’s source unset, and its tool armed', async () => {
-    const { engine, host, sourcesUnset, patches } = await mounted(DEFAULT_CANVAS, 'heal')
+    const { engine, host, pressesRefused, patches } = await mounted(DEFAULT_CANVAS, 'heal')
 
     engine.healAlong(LINE, { x: 150, y: 300 }, DEFAULT_BRUSH)
     engine.spotHealAlong(LINE, DEFAULT_BRUSH)
     strokeBy(host, [300, 300], [320, 300])
 
-    expect(sourcesUnset.count).toBe(1)
+    expect(pressesRefused).toEqual(['sourceUnset'])
     expect(patches).toHaveLength(2)
   })
 

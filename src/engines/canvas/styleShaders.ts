@@ -1,6 +1,6 @@
 import { hslgl } from 'pixi.js'
 import { BLEND_MODES, type BlendMode } from '@shared/domain/canvasBlend'
-import { FRAGMENT_PRELUDE } from './shaderPrelude'
+import { FRAGMENT_PRELUDE, PIXEL_HERE } from './shaderPrelude'
 
 /**
  * The fragments that draw layer styles (`stylePasses.ts`), as GLSL ES 3.00.
@@ -19,12 +19,10 @@ import { FRAGMENT_PRELUDE } from './shaderPrelude'
 const HEAD = /* glsl */ `${FRAGMENT_PRELUDE}
 precision highp int;
 precision highp sampler2D;
-
-uniform highp vec4 uInputSize;
-
-// The target's pixel this fragment writes: the quad covers the target, whose size uInputSize is.
+${PIXEL_HERE}
+// The target's pixel this fragment writes.
 ivec2 written() {
-  return ivec2(floor(vTextureCoord * uInputSize.xy));
+  return ivec2(floor(here()));
 }
 `
 

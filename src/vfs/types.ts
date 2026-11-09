@@ -51,6 +51,15 @@ export function normalizePath(path: string): string {
   return out.join('/')
 }
 
+/** `path` made clean (`normalizePath`), or null for one that climbs above the project. */
+export function normalizedOrNull(path: string): string | null {
+  try {
+    return normalizePath(path)
+  } catch {
+    return null
+  }
+}
+
 export const dirname = (path: string) => normalizePath(path).split('/').slice(0, -1).join('/')
 export const basename = (path: string) => normalizePath(path).split('/').at(-1) ?? ''
 

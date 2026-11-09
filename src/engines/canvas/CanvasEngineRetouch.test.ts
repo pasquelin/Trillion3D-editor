@@ -7,6 +7,7 @@ import {
   canvasGpu,
   dabBy,
   drag,
+  type FilterPass,
   mounted,
   padlocked,
   photographsOf,
@@ -32,21 +33,11 @@ import { REPLACING } from './strokeBlends'
  */
 
 /** What a pass hung on a dab is, as the doubles build them: a blur's axis, or a sharpen. */
-type Pass = {
-  clipToViewport?: boolean
-  resolution?: number
-  blendMode?: string
-  options?: { gl?: { fragment?: string } }
-  resources: {
-    blurUniforms?: { uniforms: { uCentre: number; uTaps: Float32Array; uPairs: number } }
-    sharpenUniforms?: { uniforms: { uAmount: number } }
-    weighUniforms?: {
-      uniforms: { uTipFrame: number[]; uOldFrame: number[]; uWeight: number; uStraight: number }
-    }
-    uTip?: unknown
-    uOld?: unknown
-  }
-}
+type Pass = FilterPass<{
+  blurUniforms: { uCentre: number; uTaps: Float32Array; uPairs: number }
+  sharpenUniforms: { uAmount: number }
+  weighUniforms: { uTipFrame: number[]; uOldFrame: number[]; uWeight: number; uStraight: number }
+}>
 
 /** The passes the dabs read through, in order. */
 // `as`: the double's filters are the plain objects `Filter.from` built, holding what was written.

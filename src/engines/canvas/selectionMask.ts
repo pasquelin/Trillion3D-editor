@@ -1,7 +1,7 @@
 import { defaultFilterVert, Filter, Sprite, type Texture } from 'pixi.js'
-import { premultipliedTexture } from './canvasEngineSupport2'
 import type { RasterSelection } from './canvasSelection'
-import { FRAGMENT_PRELUDE } from './shaderPrelude'
+import { FRAGMENT_PRELUDE, PIXEL_HERE } from './shaderPrelude'
+import { textureOfPixels } from './surfaceFormat'
 
 /**
  * A soft selection as the GPU reads it: a texture of its cells, white, each cell's share its
@@ -14,7 +14,9 @@ export function selectionSprite(selection: RasterSelection): Sprite {
   // A cell's byte in all four channels at once: 0x01010101 spreads one byte over a word.
   const words = new Uint32Array(resource.buffer)
   for (let at = 0; at < alpha.length; at += 1) words[at] = alpha[at] * 0x01010101
-  const sprite = new Sprite(premultipliedTexture(resource, width, height))
+  const sprite = new Sprite(
+    textureOfPixels(resource, { width, height }, 'rgba8unorm', 'premultiplied-alpha'),
+  )
   sprite.position.set(bounds.x, bounds.y)
   sprite.scale.set(bounds.width / width, bounds.height / height)
   return sprite
@@ -31,17 +33,18 @@ export function dropSelectionSprite(sprite: Sprite): void {
  * did: a brush laid, an eraser's `erase`, a blur's patch. `uTexture` is the region after the write;
  * `uBefore` the same region before it and `uCut` the selection laid over it, each in the corner of
  * a scratch texture `uBeforeSize` and `uCutSize` pixels big. The filter draws exactly the region
- * (no padding), so a fragment's place in it is `vTextureCoord` times the input's size.
+ * (no padding), so a fragment's place in it is where it writes less the region's corner.
  */
 const SOFT_CUT = /* glsl */ `${FRAGMENT_PRELUDE}
+${PIXEL_HERE}
 uniform sampler2D uBefore;
 uniform sampler2D uCut;
-uniform highp vec4 uInputSize;
 uniform vec2 uBeforeSize;
 uniform vec2 uCutSize;
 
 void main(void) {
-  vec2 at = vTextureCoord * uInputSize.xy;
+  // From the region's corner, where the scratch textures hold it.
+  vec2 at = here() - uOutputFrame.xy;
   float share = texture(uCut, at / uCutSize).a;
   finalColor = mix(texture(uBefore, at / uBeforeSize), texture(uTexture, vTextureCoord), share);
 }

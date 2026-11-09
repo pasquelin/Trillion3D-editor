@@ -10,7 +10,7 @@ import { ToolButton } from '@/components/ToolButton'
 import { UiIcon } from '@/components/UiIcon'
 import { languageOf } from '@/features/code/codeModels'
 import { documentFace, KIND_ICON } from '@/features/content/kindStyle'
-import { documentFileOf } from '@/features/document/documentKinds'
+import { isHeldElsewhere } from '@/features/document/documentKinds'
 import { cn } from '@/helpers/cn'
 import { HINT_BOTTOM, TIP_BOTTOM } from '@/helpers/tooltip'
 import { useContextMenu } from '@/hooks/useContextMenu'
@@ -94,7 +94,7 @@ export function DocumentTab(props: IDockviewPanelHeaderProps) {
   // A document held in another file (an image a model carries) is named by that file: its tab has
   // no name of its own to change.
   const held = documentOf(props.api.id)
-  const renamable = !held || documentFileOf(held.kind, held.path) === held.path
+  const renamable = !held || !isHeldElsewhere(held.kind, held.path)
 
   // A double-click whose second click found the tab gone from under it (`documents.ts`).
   useEffect(() => {

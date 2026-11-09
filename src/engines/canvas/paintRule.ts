@@ -52,6 +52,8 @@ export type PaintRefusal =
   | 'filterBroken'
   /** A filter that reads tones between 0 and 1, on a float picture's light (`filtersFloat`). */
   | 'filterFloat'
+  /** A press of the clone stamp or the healing brush before ⌥-click gave it a source. */
+  | 'sourceUnset'
   /**
    * The healing brush's source off the layer's pixels at the press: the box its first dab's ring
    * reads there leaves the surface (`CanvasStrokes.openStroke`).

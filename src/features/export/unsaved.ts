@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { isPersonSource, type ActionSource } from '@/core/actions/registry'
+import { finishedJob } from '@/features/compile/compileStore'
 import { DOCUMENT_KIND_SPECS } from '@/features/document/documentKinds'
 import { askCloseChoice, type CloseChoice } from '@/features/shell/dialogStore'
 import {
@@ -31,8 +32,9 @@ export type UnsavedAnswer = z.infer<typeof UnsavedAnswer>
  * are settled before it packages. A person is asked — Save all, Export without saving, Cancel —;
  * an agent is refused at once with the list, unless it said what to do. Saved, what is unsaved is
  * read again until nothing is: a person is asked again about work that came meanwhile, an agent's
- * new work on what it saved refused — its answer was about the work before. In turn with every
- * other settling of unsaved work (`inTurn`). Answers whether the export goes on.
+ * new work on what it saved refused — its answer was about the work before. A model's image saved
+ * compiles its model again: those compiles are waited for, so the game packs the new picture. In
+ * turn with every other settling of unsaved work (`inTurn`). Answers whether the export goes on.
  */
 export async function settleUnsavedBeforeExport(
   source: ActionSource,
@@ -44,14 +46,20 @@ export async function settleUnsavedBeforeExport(
   if (!saveFirst && !isPersonSource(source)) throw unsaidExport(now)
   return inTurn(async () => {
     const saved: HeldDocument[] = []
+    const compiling: string[] = []
     for (let unsaved = unsavedDocuments(); unsaved.length; unsaved = unsavedDocuments()) {
       if (!saveFirst) {
         const choice = await askToExport(unsaved, saved)
         if (choice === 'cancel') return false
-        if (choice === 'discard') return true
+        if (choice === 'discard') break
       }
-      await saveRound(unsaved, saved, source, { said: saveFirst, lead: 'Not exported: ' })
+      compiling.push(
+        ...(await saveRound(unsaved, saved, source, { said: saveFirst, lead: 'Not exported: ' })),
+      )
     }
+    // The game packs the compiled models: a model's image saved is in its model once its
+    // compiles are done, never a half-written one.
+    for (const job of compiling) await finishedJob(job)
     return true
   })
 }

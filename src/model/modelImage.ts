@@ -1,6 +1,7 @@
 import type { PictureEncoding } from '@/engines/canvas/canvasEngineSupport1'
 import { uploadMimeTypeOf } from '@shared/domain/assetMime'
-import { basename, dirname, joinPath } from '@/vfs/types'
+import { PICTURE_MIMES } from '@shared/domain/pictureKind'
+import { basename, dirname, normalizedOrNull } from '@/vfs/types'
 
 /**
  * An image a glTF model carries — in its `.glb`'s binary, in a data address of its `.gltf`, or in a
@@ -16,7 +17,10 @@ const MARK = '#images/'
 const MODEL_IMAGE = /^(.+\.(?:glb|gltf))#images\/(\d+)(\.[a-z0-9]+)$/i
 
 /** The kinds a glTF image may be that the shared table leaves out: compressed for the graphics card. */
-const COMPRESSED: Record<string, string> = { '.ktx2': 'image/ktx2', '.dds': 'image/vnd-ms.dds' }
+const COMPRESSED: Record<string, string> = {
+  '.ktx2': PICTURE_MIMES.ktx2,
+  '.dds': PICTURE_MIMES.dds,
+}
 
 /** The extension an image's document takes, by its kind: the first of these that names it. */
 const DOCUMENT_EXTENSIONS = ['.png', '.jpg', '.webp', '.ktx2', '.dds']
@@ -39,7 +43,7 @@ export function mimeOfExtension(extension: string): string | null {
 /** The kinds the image editor writes back: those the browser encodes. */
 export type PaintedKind = PictureEncoding['type']
 
-const PAINTED: readonly string[] = ['image/png', 'image/jpeg', 'image/webp']
+const PAINTED: readonly string[] = [PICTURE_MIMES.png, PICTURE_MIMES.jpeg, PICTURE_MIMES.webp]
 
 export const isPaintedKind = (mime: string | null): mime is PaintedKind =>
   mime !== null && PAINTED.includes(mime)
@@ -56,13 +60,13 @@ export type ModelImageRefusal = KindRefusal | 'unwritable'
 /** Why an image of kind `mime` cannot be painted, by its kind alone; null when it can. */
 export function kindRefusal(mime: string | null): KindRefusal | null {
   if (isPaintedKind(mime)) return null
-  return mime === 'image/ktx2' || mime === 'image/vnd-ms.dds' ? 'compressed' : 'unknown'
+  return mime !== null && Object.values(COMPRESSED).includes(mime) ? 'compressed' : 'unknown'
 }
 
 /** Why an image of kind `mime` cannot be painted, in words an agent can act on. */
 export function kindWords(mime: string | null): string {
   return kindRefusal(mime) === 'compressed'
-    ? `it is compressed for the graphics card (${mime === 'image/ktx2' ? 'KTX2, Basis Universal' : 'DDS'}), which the image editor neither decodes nor encodes: export the model with PNG or JPEG textures to paint them`
+    ? `it is compressed for the graphics card (${mime === PICTURE_MIMES.ktx2 ? 'KTX2, Basis Universal' : 'DDS'}), which the image editor neither decodes nor encodes: export the model with PNG or JPEG textures to paint them`
     : `it is of a kind the image editor does not paint (${mime ?? 'unknown'}): PNG, JPEG and WebP are`
 }
 
@@ -89,16 +93,11 @@ export function modelImageOf(path: string): ModelImageRef | null {
 export const isModelImage = (path: string): boolean => modelImageOf(path) !== null
 
 /** The project file a document is held in: a model's image in its model, any other in itself. */
-export const fileOfDocument = (path: string): string => modelImageOf(path)?.model ?? path
+export const modelImageFile = (path: string): string => modelImageOf(path)?.model ?? path
 
 /** The project file a `.gltf` names beside it; null for an address that climbs out of the project. */
-export function besideModel(model: string, uri: string): string | null {
-  try {
-    return joinPath(dirname(model), uri)
-  } catch {
-    return null
-  }
-}
+export const besideModel = (model: string, uri: string): string | null =>
+  normalizedOrNull(`${dirname(model)}/${uri}`)
 
 /** A model image's name on its tab: the model's file, and which of its images — `Car.glb › 2`. */
 export function modelImageTitle(path: string): string | null {

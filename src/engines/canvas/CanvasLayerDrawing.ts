@@ -214,6 +214,7 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
       styles: layer.styles,
       fill: layer.fillOpacity,
       size: state,
+      format: this.surfaceFormat,
       drawSource: (into, margin) =>
         this.drawStyleSource(into, margin, { layer, surface, placed, masked }),
     })

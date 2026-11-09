@@ -13,7 +13,7 @@ import { modelImageTitle } from '@/model/modelImage'
 import { assetKindOf } from '@/model/project'
 import { DOUBLE_CLICK_WINDOW } from '@/hooks/useDeferredPress'
 import { documentIsMarkedModified, forgetModified, noteModified } from '@/stores/documentModified'
-import { basename, normalizePath } from '@/vfs/types'
+import { basename, normalizedOrNull, normalizePath } from '@/vfs/types'
 
 /**
  * The documents open in the centre, as Dockview tabs: the level viewport, and one tab per file
@@ -228,13 +228,7 @@ export function documentId(kind: DocumentKind, path: string): string {
   return kind === 'level' ? 'level' : `${kind}:${tabPath(path)}`
 }
 
-function tabPath(path: string): string {
-  try {
-    return normalizePath(path)
-  } catch {
-    return path
-  }
-}
+const tabPath = (path: string): string => normalizedOrNull(path) ?? path
 
 /**
  * `documentId` read backwards: the kind a tab's id names and the path it carries —

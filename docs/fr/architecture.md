@@ -311,9 +311,10 @@ d'affichage ; les canaux qu'il ne lit pas, `dropped`), pour que l'enregistrement
 qu'il a été lu. Le fichier reste les octets de la pile (`LayerPixels`) jusqu'au moteur, qui le décode
 lui-même, hors du fil de la page (`loadFloatInto`, `decodeOffThread` : le worker des images en
 flottants, `floatWorker.ts`, reçoit une copie des octets et rend les pixels, transférés), et le verse
-texel pour texel dans la surface (`floatTextureOf` : flottants 32 bits, échantillonnés au plus
-proche). OpenEXR range chaque couleur multipliée par son alpha, comme une surface la tient : rien
-n'est multiplié à la lecture, et l'écriture remultiplie la lumière lue droite (`encodeFloatPicture`).
+texel pour texel dans la surface (`textureOfPixels`, le seul faiseur d'une texture de pixels de la
+page : flottants 32 bits, échantillonnés au plus proche). OpenEXR range chaque couleur multipliée
+par son alpha, comme une surface la tient : rien n'est multiplié à la lecture, et l'écriture
+remultiplie la lumière lue droite (`encodeFloatPicture`).
 Un worker qui meurt (script non chargé, mémoire épuisée) refuse chaque travail en attente, et le
 suivant en démarre un autre : un enregistrement n'attend jamais une réponse qui ne viendra pas.
 
@@ -321,7 +322,7 @@ Le format d'une surface est celui de l'image (`surfaceFormatOf` : `bgra8unorm`, 
 `rgba16float`, `rgba32float`, ou celui que la page sait tenir, `surfaceFormat`), et tout ce qui est
 fait d'une surface prend le sien, par un seul faiseur (`textureIn`, `textureLike`,
 `surfaceFormat.ts`) : une tuile d'annulation (`PixelPatches`, pesée par sa texture, `weightOf`), une
-copie (`copyOf`), ce qu'un trait lit (`workingFor`), la copie du tampon (`SpareTiles.take`), les
+copie (`copyOf`), ce qu'un trait lit (`workingFor`), la copie du tampon (`TextureSpares.take`), les
 passes d'un filtre (`FilterKit`), l'aperçu, ce que lit une sélection adoucie, l'image aplatie
 (`flattenInto`). La couverture d'un trait et la pointe restent en octets : ce sont des opacités.
 
@@ -365,7 +366,11 @@ qui baguait un dégradé sombre : un trait, un remplissage et un dégradé sont 
 — blanc pour une couverture, de blanc à noir pour la rampe d'un dégradé — et une passe pose la
 lumière en flottants (`Ink.light`, `inkPass`, `inkFilter.ts`), dans le mode de fusion de l'encre.
 Un texte et une forme, que Pixi dessine lui-même, gardent une couleur linéaire sur un octet
-(`inkOn`, `linearOf`). La lumière se lit par
+(`inkOn`, `linearOf`). Un remplissage, celui d'un tracé compris, passe par `flood`, qui pose sa
+feuille par `inked` : jamais le blanc de la couverture écrit comme lumière. Une image en octets
+posée sur une image en flottants — une image placée, le PNG d'un calque — est décodée en lumière
+linéaire au moment où elle est dessinée dans la surface (`drawLoadedTexture`, `linearPass`), comme
+la vue la réencode : un gris sRGB 128 devient 0,216, jamais 0,502 délavé. La lumière se lit par
 `readLight` (`readFloat`) : ce qui est montré, dessiné dans une texture du format de l'image, rendu
 droit sur le GPU par la passe des lectures en octets (`straightened`), lu par `readPixels` en
 flottants 32 bits. Un pixel opaque revient tel qu'il est tenu ; un pixel translucide en flottants
@@ -460,22 +465,27 @@ mouvement ou un retour à l'original), refusant sans rien écrire une image d'un
 l'ouverture (le modèle remplacé entre-temps). Les modèles compilés depuis ce fichier se trouvent
 dans tout le projet, quel que soit le dossier visé, par la source que nomme leur `.compile.json` —
 qu'un déplacement réécrit —
-(`modelsCompiledFrom`, `compile/sourceModels.ts`, sur `projectFiles` et `untilFilesChange`, oublié
-à l'écriture d'un `.compile.json` ou à une suppression). Toute écriture d'une source passe par
-`editSource(source, models, edit)` : chaque modèle garde la copie `.original.<ext>` du fichier tel
-qu'il était d'abord, refusé avant toute écriture quand aucune compilation ne peut tourner ; puis
-`recompileEach` les recompile tous et rend, pour chacun, son travail ou l'erreur qui l'a arrêté —
-la même forme (`compiles`) pour `image.save`, `character.save` et `character.restoreSource`, un
-échec étant aussi dit au journal pour une image. `restoreOriginal` remet le fichier depuis la copie
-de n'importe lequel (un modèle compilé après la première modification n'en a pas) et les laisse
-toutes aller. Une image à côté du `.gltf` est écrite par-dessus, le `.gltf` inchangé (`editSource`
-ne copie rien quand l'édition rend `null`), puis l'onglet de cette image, ou celui d'un autre
-modèle qui la nomme, la relit. Le moteur ne remplaçant pas l'image d'un
+(`modelsCompiledFrom`, `compile/sourceModels.ts`, sur `projectFiles` et `untilFilesChange`, tenu à
+jour : l'écriture d'un `.compile.json` relit son dossier, une suppression oublie les dossiers qui
+étaient dessous). Toute écriture d'une source passe par `rewriteSource(source, first, write)` : les
+modèles compilés depuis elle, `write` — `editSource(source, models, edit)`, où chaque modèle garde
+la copie `.original.<ext>` du fichier tel qu'il était d'abord (lue seulement pour un modèle qui n'a
+pas la sienne), refusé avant toute écriture quand aucune compilation ne peut tourner, ou
+`restoreOriginal` —, puis la recompilation de chacun, qui rend son travail ou l'erreur qui l'a
+arrêté — la même forme (`compiles`) pour `image.save`, `character.save` et
+`character.restoreSource`, un échec étant aussi dit au journal pour une image. Un export qui
+enregistre d'abord (`saveFirst`, ou « Tout enregistrer ») attend ces compilations avant de
+construire le jeu (`settleUnsavedBeforeExport`, `finishedJob`) : l'archive porte la nouvelle image,
+jamais l'ancienne ni une compilation à moitié écrite. `restoreOriginal` remet le fichier depuis la
+copie de n'importe lequel (un modèle compilé après la première modification n'en a pas) et les
+laisse toutes aller. Une image à côté du `.gltf` est écrite par-dessus, le `.gltf` inchangé
+(`editSource` ne copie rien quand l'édition rend `null`), puis l'onglet de cette image, ou celui
+d'un autre modèle qui la nomme, la relit. Le moteur ne remplaçant pas l'image d'un
 modèle compilé (`ecarts-moteur.md`), rien n'est publié en direct pour elle (`livePublisher.ts`) : la
-scène la montre quand la compilation finit : `onSourceRecompiled` (`sourceFile.ts`, sur
-`onModelCompiled` de `compileStore.ts`, une fois par travail vu en cours puis fini) ne dit que les
-compilations lancées après une modification de la source — pas celle qui pose un nouvel acteur —,
-et la vue recharge les acteurs qui portent ce manifeste, trouvés par son chemin seul
+scène la montre quand la compilation finit : `onModelRecompiled` (`compileStore.ts`, sur
+`onModelCompiled`, une fois par travail vu en cours puis fini) dit chaque compilation qui ne pose
+pas d'acteur — après une modification de la source, ou demandée —, et la vue recharge les acteurs
+qui portent ce manifeste, trouvés par son chemin seul
 (`levelSync.fileChanged`, `exact`). Une écriture du modèle, ou de
 l'image à côté, venue d'ailleurs la relit quand rien n'est modifié : `heldIn` d'un genre de document
 (`modelPicturesIn` pour les images) dit les documents qu'un fichier porte, `startDocumentKinds` les
@@ -526,24 +536,25 @@ se recouvrent. La couverture suit la grille des tuiles de l'annulation, et les t
 touche par touche (`reach`) : chaque tuile qu'une touche atteint, avec la part que les touches du
 mouvement y couvrent ; un long mouvement en diagonale ne touche que les tuiles proches de ses
 touches, jamais les coins de sa boîte. Une passe d'empilement par tuile atteinte, une passe sur la
-surface par mouvement. Les textures des tuiles viennent de réserves du moteur (`SpareTiles`) : 16 Mio
-au plus sont gardés d'un trait à l'autre (seize tuiles d'octets ; une copie du tampon d'une image en
-flottants pèse dans son format), les autres rendues à la fin du trait — le pool
-de Pixi garderait tout pour toujours. En RGBA et non sur un canal : la couverture est posée teintée,
-et un sprite multiplie sa couleur par sa teinte. La sélection découpe les touches au moment où elles
-s'empilent. Chaque touche est une pointe (`tipFor`) posée en sprite, dessinée une fois pour une
-forme dans les pixels de la surface. Une pointe dure porte un bord d'un texel, calculé sur la page
-(`smoothDisc`) : la couverture de chaque texel tirée de sa distance au bord de l'ellipse, comptée en
-texels quelle que soit l'échelle du calque — un disque tracé par le GPU n'aurait que sa règle de
-remplissage, chaque texel du bord plein ou vide. Le crayon et la gomme, qui ne lisent aucune dureté
-(`paintsWholePixels`), posent des pixels entiers : une pointe des texels dont le centre tombe dans
-leur disque (`wholeDisc`, une course par rangée), son centre sur la grille des texels de la surface
-(`onTexelGrid` : le centre d'un texel pour une taille impaire, un coin pour une paire) ; un disque
-lisse de 1 centré entre deux rangées n'en peindrait aucune. Une pointe douce est le disque (`disc`)
-adouci : son étalement compte des pixels du document (`spreadOf`), porté sur la surface comme son
-disque (`surfaceSpread`). Le moteur garde les deux dernières pointes dessinées (`tips`), la plus
-récente d'abord : celle de la main et celle d'un appel tiennent ensemble ; une pointe plus grande
-qu'une tuile part avec son trait.
+surface par mouvement. Les textures des tuiles viennent d'une réserve du moteur (`TextureSpares`,
+`textureSpares.ts`, rangée par taille et par format, bornée en octets, la même que celle des passes
+des filtres et des styles) : 16 Mio au plus sont gardés d'un trait à l'autre (seize tuiles
+d'octets ; une copie du tampon d'une image en flottants pèse dans son format), les plus anciennes
+rendues au-delà — le pool de Pixi garderait tout pour toujours. En RGBA et non sur un canal : la
+couverture est posée teintée, et un sprite multiplie sa couleur par sa teinte. La sélection découpe
+les touches au moment où elles s'empilent. Chaque touche est une pointe (`tipFor`) posée en sprite,
+dessinée une fois pour une forme dans les pixels de la surface. Une pointe dure porte un bord d'un
+texel, calculé sur la page (`smoothDisc`) : la couverture de chaque texel tirée de sa distance au
+bord de l'ellipse, comptée en texels quelle que soit l'échelle du calque — un disque tracé par le
+GPU n'aurait que sa règle de remplissage, chaque texel du bord plein ou vide. Le crayon et la gomme,
+qui ne lisent aucune dureté (`paintsWholePixels`), posent des pixels entiers : une pointe des texels
+dont le centre tombe dans leur disque (`wholeDisc`, une course par rangée), son centre sur la grille
+des texels de la surface (`onTexelGrid` : le centre d'un texel pour une taille impaire, un coin pour
+une paire) ; un disque lisse de 1 centré entre deux rangées n'en peindrait aucune. Une pointe douce
+est le disque (`disc`) adouci : son étalement compte des pixels du document (`spreadOf`), porté sur
+la surface comme son disque (`surfaceSpread`). Le moteur garde les deux dernières pointes dessinées
+(`tips`), la plus récente d'abord : celle de la main et celle d'un appel tiennent ensemble ; une
+pointe plus grande qu'une tuile part avec son trait.
 
 Le tampon garde sa copie, tuile par tuile (`copyOf`) : à chaque mouvement, il lit la surface au
 décalage (ce que le trait a posé avant compris), sous l'empreinte des touches de ce mouvement
@@ -625,13 +636,16 @@ l'appui, la boîte que l'anneau de la première touche lit à la source doit ten
 surface du calque visé, à travers sa place et ses groupes (`sourceFits`, dans `openStroke`) :
 au-delà, la lecture était tenue au bord — sa dernière rangée étalée sur la source, en rayures —, ou
 ne trouvait rien, et le trait corrigeait sans grain. Le trait est alors refusé (`sourceOff`), à la
-main comme par un appel : la main l'apprend par le journal (`onSourceOff`), l'agent par le refus de
-`image.healStroke`. Les touches suivantes qui sortent gardent la retenue au bord. Le correcteur
-partage la source et le décalage du tampon (`sourcePoint`, `sourceOffset`, `takesSource`) ; le
-trait la tient dans sa part (`Cloning`, `Sourcing`), avec sa croix. Les passes des deux correcteurs
-sont gardées d'un trait à l'autre, comme l'adoucisseur (`heals`), et réglées pour chaque trait
-(`Heal.start`) : épousseter une image clic après clic les créait et les libérait à chaque clic —
-200 clics du correcteur localisé passent de 305–312 à 276–284 ms.
+main comme par un appel : la main l'apprend par le journal (`onPressRefused`, qui dit aussi un
+appui sans source, `sourceUnset`, avec les mots de la table des refus), l'agent par le refus de
+`image.healStroke`. Sur une image en flottants, la réparation garde la lumière au-delà de 1
+(`uLight`) : sur des octets seulement, une couleur est tenue sous son alpha. Les touches suivantes
+qui sortent gardent la retenue au bord. Le correcteur partage la source et le décalage du tampon
+(`sourcePoint`, `sourceOffset`, `takesSource`) ; le trait la tient dans sa part (`Cloning`,
+`Sourcing`), avec sa croix. Les passes des deux correcteurs sont gardées d'un trait à l'autre, comme
+l'adoucisseur (`heals`), et réglées pour chaque trait (`Heal.start`) : épousseter une image clic
+après clic les créait et les libérait à chaque clic — 200 clics du correcteur localisé passent de
+305–312 à 276–284 ms.
 
 Le correcteur localisé n'a pas de source : il prend le grain d'un de huit morceaux autour de la
 touche, à deux anneaux d'elle aux points du compas, en pixels entiers (`patchesAround`). Le choix
@@ -1016,12 +1030,18 @@ Sans WebGL 2, les styles comptent parmi ce qui ne s'inscrit pas dans des pixels 
 Les sept passes (`styleShaders.ts`, et `half` et `gauss` de `filterPasses.ts`, réunies dans
 `stylePasses.ts`) passent, comme celles du menu Filtre, par `MeshPasses` (`meshPasses.ts`) : des
 maillages Pixi (`Mesh`), un quadrilatère à la taille de leur cible et un shader chacun, et une
-réserve de textures par taille — un filtre Pixi tracerait d'abord son nœud dans une texture de la
-réserve de Pixi, arrondie à la puissance de deux (une source de 4128 pixels en garderait une de
-8192², 256 Mio) et la remplirait à chaque passe : chaque fragment est en GLSL ES 3.00
-(`#version 300 es` en tête, sans quoi Pixi le compile en GLSL ES 1.00), lit chaque texture à sa
-propre taille et travaille en couleur droite, la source prémultipliée divisée par son alpha. Leur
-tête est le `FRAGMENT_PRELUDE` de toutes les passes, que `shaderPrelude.test.ts` vérifie. Toutes
+réserve de textures par taille et par format (`TextureSpares`, 192 Mio au plus pour les styles) —
+un filtre Pixi tracerait d'abord son nœud dans une texture de la réserve de Pixi, arrondie à la
+puissance de deux (une source de 4128 pixels en garderait une de 8192², 256 Mio) et la remplirait à
+chaque passe : chaque fragment est en GLSL ES 3.00 (`#version 300 es` en tête, sans quoi Pixi le
+compile en GLSL ES 1.00), lit chaque texture à sa propre taille et travaille en couleur droite, la
+source prémultipliée divisée par son alpha. Leur tête est le `FRAGMENT_PRELUDE` de toutes les
+passes, que `shaderPrelude.test.ts` vérifie, et le pixel qu'une passe écrit se trouve d'une seule
+façon (`PIXEL_HERE`, la coordonnée dans son entrée plus le coin de son cadre de sortie, nul pour un
+maillage qui couvre sa cible). Sur une image en flottants, la source d'un look et le look lui-même
+sont dans le format de l'image, ses couleurs en lumière linéaire : la lumière au-delà de 1 traverse
+les styles (un éclat intérieur sur une lumière de 4 en garde plus de 3) ; la distance et les caches,
+qui ne tiennent pas de lumière, restent en octets. Toutes
 sont compilées et liées une fois sur le GPU avant la première (`failure`) : une qui échoue, et les
 calques se dessinent sans leurs styles, le journal disant pourquoi avec les mots du compilateur —
 jamais un calque vidé. Le `.psd` ne porte pas les effets de Photoshop (`lfx2`) : un calque stylé y

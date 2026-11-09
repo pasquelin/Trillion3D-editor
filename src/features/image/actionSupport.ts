@@ -53,7 +53,7 @@ import {
   type PartPick,
 } from '@/stores/canvasViews'
 import { isPaintedPicture } from '@/model/project'
-import { fileOfDocument, isModelImage } from '@/model/modelImage'
+import { modelImageFile, isModelImage } from '@/model/modelImage'
 import { projectFs } from '@/stores/project'
 import { normalizePath } from '@/vfs/types'
 import { canvasHost, followPicture, readyCanvasHost, type CanvasHost } from './canvasHosts'
@@ -185,7 +185,7 @@ export function openPathOf(path: string | undefined): string {
 export async function held(path: string): Promise<void> {
   // A model's image stands with its model: the image in it is looked for as it is read, which
   // says what is wrong (`readModelPicture`).
-  if ((await projectFs().stat(fileOfDocument(path)))?.kind !== 'file')
+  if ((await projectFs().stat(modelImageFile(path)))?.kind !== 'file')
     throw new Error(`No picture at ${path}`)
   await ensurePicture(path)
 }

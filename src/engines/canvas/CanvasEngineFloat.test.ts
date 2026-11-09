@@ -10,6 +10,7 @@ import {
 import { encodeRgbe } from '@shared/domain/rgbe'
 import {
   canvasGpu,
+  type FilterPass,
   mounted,
   nextFrame,
   press,
@@ -20,6 +21,8 @@ import {
 // After the fixtures, which double Pixi before the passes pull it in.
 import { layerAdjustment, pixelLayer, type CanvasState } from './canvasState'
 import { linearOf } from './canvasEngineSupport1'
+import type { Subpath } from './canvasLayers'
+import { contoursOf, cornerAt } from './vectorPath'
 import { gradingFor } from './layerFilters'
 import { createRetouch } from './retouchFilter'
 
@@ -45,10 +48,43 @@ const formatsOf = (textures: ReturnType<typeof texturesFromHere>) =>
   new Set(textures.map(texture => texture.source.format))
 
 /** What a pass hung on a node is, as the double's `Filter.from` builds it. */
-type Pass = {
-  options?: { gl?: { fragment?: string } }
-  resources: Record<string, { uniforms: Record<string, number | number[]> } | undefined>
-}
+type Pass = FilterPass
+
+/** The passes hung on what the engine drew into its textures since render `from`. */
+const passesSince = (from: number): Pass[] =>
+  gpu.passes
+    .slice(from)
+    .flatMap(pass => pass.drawn)
+    .flatMap(node => [node, ...node.inner])
+    .flatMap(node => node.filters)
+    // `as`: the double's filters are the plain objects `Filter.from` built.
+    .map(filter => filter as Pass)
+
+/** The light each ink pass laid since render `from` (`inkPass`). */
+const inksSince = (from: number): Record<string, unknown>[] =>
+  passesSince(from).flatMap(pass => {
+    const ink = pass.resources.inkUniforms?.uniforms
+    return ink ? [ink] : []
+  })
+
+/** Whether a picture laid since sprite `from` was laid as linear light (`linearPass`). */
+const linearizedSince = (from: number): boolean =>
+  gpu.sprites
+    .slice(from)
+    .flatMap(sprite => sprite.filters ?? [])
+    // `as`: as above.
+    .some(filter => (filter as Pass).options?.gl?.fragment?.includes('0.04045') === true)
+
+/** A square path's one closed subpath. */
+const square = (side: number): Subpath => ({
+  anchors: [
+    cornerAt({ x: 0, y: 0 }),
+    cornerAt({ x: side, y: 0 }),
+    cornerAt({ x: side, y: side }),
+    cornerAt({ x: 0, y: side }),
+  ],
+  closed: true,
+})
 
 /** The pass the screen is shown through, hung on the clip around the world. */
 function viewPass(): Pass | undefined {
@@ -153,13 +189,10 @@ describe('a float picture', () => {
     // The coverage drawn white, its light laid by the ink pass hung on it.
     expect(drawn.map(node => node.tint)).not.toContain(0x0a0a0a)
     expect(drawn.map(node => node.tint)).not.toContain(linearOf(0x0a0a0a))
-    const inked = drawn
-      .flatMap(node => node.filters)
-      // `as`: the double's filters are the plain objects `Filter.from` built.
-      .map(filter => (filter as Pass).resources.inkUniforms?.uniforms)
-      .find(Boolean)
     // sRGB 10 is linear 0.003035 — not a byte's 1/255.
-    expect(inked?.uFrom).toEqual([0.003035269835488375, 0.003035269835488375, 0.003035269835488375])
+    expect(inksSince(from)[0]?.uFrom).toEqual([
+      0.003035269835488375, 0.003035269835488375, 0.003035269835488375,
+    ])
   })
 
   it('lays a gradient’s ends in floats, its ramp from white to black between them', async () => {
@@ -176,18 +209,43 @@ describe('a float picture', () => {
       },
     )
 
-    const inks = gpu.passes
-      .slice(from)
-      .flatMap(pass => pass.drawn)
-      .flatMap(node => [node, ...node.inner])
-      .flatMap(node => node.filters)
-      // `as`: as above.
-      .map(filter => (filter as Pass).resources.inkUniforms?.uniforms)
-      .filter(Boolean)
-    expect(inks[0]).toMatchObject({
+    expect(inksSince(from)[0]).toMatchObject({
       uFrom: [0.003035269835488375, 0.003035269835488375, 0.003035269835488375],
       uTo: [0, 0, 0],
     })
+  })
+
+  // Its white coverage alone would write white 1.0 for a red path.
+  it('fills a path in its light, in floats, as a fill of the layer', async () => {
+    const { engine } = await mounted(floating())
+    const from = gpu.passes.length
+
+    expect(engine.fillPath(null, contoursOf([square(4)]), 0xff0000)).toBeNull()
+
+    expect(inksSince(from).map(ink => ink.uFrom)).toEqual([[1, 0, 0]])
+  })
+
+  // Its sRGB bytes poured as they are would show washed out.
+  it('lays a picture of bytes placed on it as the light it shows', async () => {
+    const { engine } = await mounted(floating())
+    const from = gpu.sprites.length
+
+    await engine.loadInto('sky', '/@project/Textures/Wall.png')
+
+    expect(linearizedSince(from)).toBe(true)
+  })
+
+  it('lays its own file’s light as it is, and a picture of bytes in bytes', async () => {
+    const hdr = await mounted(floating())
+    const from = gpu.sprites.length
+    const light = encodeRgbe(new Float32Array(8 * 4 * 4).fill(2), 8, 4)
+    await hdr.engine.restoreSnapshot({ layerId: 'sky', mask: false, data: light })
+    expect(linearizedSince(from)).toBe(false)
+
+    const png = await mounted(stacked([pixelLayer('wall', 'Wall')]))
+    const since = gpu.sprites.length
+    await png.engine.loadInto('wall', '/@project/Textures/Wall.png')
+    expect(linearizedSince(since)).toBe(false)
   })
 
   it('is held in halves on a page whose full floats neither blend nor filter, and painted', async () => {

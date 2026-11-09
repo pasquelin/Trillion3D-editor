@@ -1,4 +1,4 @@
-import { isPng } from '@shared/domain/png'
+import { PICTURE_MIMES, pictureKindOf } from '@shared/domain/pictureKind'
 import type { Size } from '@/engines/core/geometry'
 
 /**
@@ -9,9 +9,18 @@ import type { Size } from '@/engines/core/geometry'
  */
 export function pictureSizeOf(bytes: Uint8Array): Size | null {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  if (isPng(bytes))
-    return view.byteLength >= 24 ? sized(view.getUint32(16), view.getUint32(20)) : null
-  return jpegSize(view) ?? webpSize(view) ?? ktx2Size(view)
+  switch (pictureKindOf(bytes)) {
+    case PICTURE_MIMES.png:
+      return view.byteLength >= 24 ? sized(view.getUint32(16), view.getUint32(20)) : null
+    case PICTURE_MIMES.jpeg:
+      return jpegSize(view)
+    case PICTURE_MIMES.webp:
+      return webpSize(view)
+    case PICTURE_MIMES.ktx2:
+      return ktx2Size(view)
+    default:
+      return null
+  }
 }
 
 /** A size worth answering: a header that says zero leaves the decoder to tell. */
@@ -28,7 +37,6 @@ const standsAlone = (marker: number): boolean =>
 
 /** A JPEG's segments walked up to its frame header: precision, then height, then width. */
 function jpegSize(view: DataView): Size | null {
-  if (view.byteLength < 4 || view.getUint16(0) !== 0xffd8) return null
   let at = 2
   while (at + 4 <= view.byteLength) {
     if (view.getUint8(at) !== 0xff) return null
@@ -58,7 +66,7 @@ const uint24 = (view: DataView, at: number): number =>
  * two 14-bit sizes less one), or a lossy key frame's (VP8, two 14-bit sizes after its start code).
  */
 function webpSize(view: DataView): Size | null {
-  if (view.byteLength < 30 || fourCc(view, 0) !== 'RIFF' || fourCc(view, 8) !== 'WEBP') return null
+  if (view.byteLength < 30) return null
   const chunk = fourCc(view, 12)
   if (chunk === 'VP8X') return sized(uint24(view, 24) + 1, uint24(view, 27) + 1)
   if (chunk === 'VP8L') {
@@ -71,14 +79,9 @@ function webpSize(view: DataView): Size | null {
   return null
 }
 
-/** KTX2's identifier, its first twelve bytes: «KTX 20», then a line ending. */
-const KTX2 = [0xab, 0x4b, 0x54, 0x58, 0x20, 0x32, 0x30, 0xbb, 0x0d, 0x0a, 0x1a, 0x0a]
-
 /** A KTX2's size, which its header says after the identifier and the format: bytes 20 and 24. */
-function ktx2Size(view: DataView): Size | null {
-  if (view.byteLength < 28 || KTX2.some((byte, at) => view.getUint8(at) !== byte)) return null
-  return sized(view.getUint32(20, true), view.getUint32(24, true))
-}
+const ktx2Size = (view: DataView): Size | null =>
+  view.byteLength < 28 ? null : sized(view.getUint32(20, true), view.getUint32(24, true))
 
 /** A side worked out in proportion: whole pixels, never less than one. */
 const proportional = (side: number, by: number, of: number): number =>

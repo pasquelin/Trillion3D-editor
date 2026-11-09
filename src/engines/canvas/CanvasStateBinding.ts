@@ -36,7 +36,8 @@ import type {
 import { NO_GESTURE, FALLBACK_COLORS, FALLBACK_RULER_FONT } from './canvasEngineSupport2'
 import type { ClipProxy, Gesture, Stroke, Tip, Working } from './canvasEngineSupport2'
 import { footprinting } from './footprint'
-import { SpareTiles } from './strokeBuffer'
+import { TILE_SPARE_BYTES } from './strokeBuffer'
+import { TextureSpares } from './textureSpares'
 import {
   readFloat,
   straightCanvas,
@@ -174,8 +175,8 @@ export abstract class CanvasStateBinding {
    */
   protected readonly footprint = new Container()
 
-  /** Where a stroke's tiles come from and go back to — see `SpareTiles`. */
-  protected readonly spares = new SpareTiles()
+  /** Where a stroke's tiles come from and go back to (`TILE_SPARE_BYTES`). */
+  protected readonly spares = new TextureSpares(TILE_SPARE_BYTES)
 
   /** What a read back is made straight through on WebGL 2 (`straightPixels`), held as the softener is. */
   protected readonly straightening = straighteningPass()

@@ -1,5 +1,4 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { encodePng } from '@shared/domain/png'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { layerById, type CanvasState, type Subpath } from '@/engines/canvas/canvasState'
 import { cornerAt } from '@/engines/canvas/vectorPath'
@@ -9,18 +8,11 @@ import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { decoder } from '@/vfs/types'
 import { IMAGE_ACTIONS } from './actions'
-import { fakeCanvasHost, type HostCalls } from './canvasHost-fixtures'
+import { fakeCanvasHost, picture, type HostCalls } from './canvasHost-fixtures'
 import { holdCanvasHost } from './canvasHosts'
 import { ensurePicture } from './imageFiles'
 import { refusalAt } from './imageMenus'
 import { slicePort } from './vectorPorts'
-
-/** A picture of `width` × `height`, every pixel red. */
-function picture(width: number, height: number): Uint8Array<ArrayBuffer> {
-  const pixels = new Uint8ClampedArray(width * height * 4)
-  for (let at = 0; at < pixels.length; at += 4) pixels.set([255, 0, 0, 255], at)
-  return new Uint8Array(encodePng({ width, height, pixels }))
-}
 
 const SHEET = 'Sprites/Sheet.png'
 const COIN = 'Sprites/Coin.png'

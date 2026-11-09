@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fileOfDocument, modelImageOf, modelImagePath, modelImageTitle } from './modelImage'
+import { modelImageFile, modelImageOf, modelImagePath, modelImageTitle } from './modelImage'
 
 describe("an image a model carries, as a document's path", () => {
   it('names the model, the index and the kind, and reads back the same', () => {
@@ -24,8 +24,8 @@ describe("an image a model carries, as a document's path", () => {
   it('stands in its model: the file it is held in, its title', () => {
     const path = 'Models/Car.glb#images/2.png'
 
-    expect(fileOfDocument(path)).toBe('Models/Car.glb')
-    expect(fileOfDocument('Textures/Wall.png')).toBe('Textures/Wall.png')
+    expect(modelImageFile(path)).toBe('Models/Car.glb')
+    expect(modelImageFile('Textures/Wall.png')).toBe('Textures/Wall.png')
     expect(modelImageTitle(path)).toBe('Car.glb › 2')
   })
 })

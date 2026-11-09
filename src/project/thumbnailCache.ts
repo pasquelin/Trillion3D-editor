@@ -2,7 +2,7 @@ import { hexDigest } from '@shared/bytes'
 import { THUMBNAILS_FOLDER, THUMBNAILS_MAX_BYTES } from '@shared/domain/project'
 import { orElse } from '@shared/promises'
 import { boundedPool } from '@/helpers/boundedPool'
-import { joinPath, normalizePath, type FileSystem } from '@/vfs/types'
+import { type FileSystem, joinPath, normalizedOrNull } from '@/vfs/types'
 
 /**
  * AI Desktop Studio's `main/project/thumbnailCache.ts`, on the project's own file system: the
@@ -53,15 +53,6 @@ async function keyOf(
   return hexDigest(text, 'SHA-1')
 }
 
-/** The path a caller names, or null when it walks out of the project. */
-function insideProject(relative: string): string | null {
-  try {
-    return normalizePath(relative)
-  } catch {
-    return null
-  }
-}
-
 /**
  * Previews of the files a project holds, rendered once and kept under `.index/`. ADS touches an
  * entry on every read so its eviction drops the unlooked-at; a file here keeps the time it was
@@ -100,7 +91,7 @@ export function createThumbnailCache(deps: ThumbnailCacheDeps): ThumbnailCache {
   return {
     of: async asked => {
       const project = deps.project()
-      const relative = insideProject(asked)
+      const relative = normalizedOrNull(asked)
       if (!project || relative === null) return null
       const { fs, root } = project
 

@@ -11,7 +11,7 @@ import {
   PROJECT_FILE,
   SCENE_EXTENSION,
 } from '@/model/project'
-import { joinPath, normalizePath, readJson, walkEntries, type FileSystem } from '@/vfs/types'
+import { type FileSystem, joinPath, normalizedOrNull, readJson, walkEntries } from '@/vfs/types'
 import { moveFiles, onDisk, sameBytes } from './fileOps'
 import { resolveRoleFolders, writeRoleCache } from './folderRoles'
 import { layProjectRoles } from './roleFolders'
@@ -57,21 +57,12 @@ function splitTrash(path: string): [string, string] {
   return original === null ? ['', path] : [path.slice(0, path.length - original.length), original]
 }
 
-/** `path` made clean, or `null` for one climbing out of the project: it names nothing in it. */
-function cleanPath(path: string): string | null {
-  try {
-    return normalizePath(path)
-  } catch {
-    return null
-  }
-}
-
 /**
  * Where `path` is in today's layout, or `null` when it names nothing of the old one. `Content`
  * itself is the root (`''`); a role's folder is wherever that role lives in `roles`.
  */
 export function migratedPath(path: string, roles: RoleFolders): string | null {
-  const clean = cleanPath(path)
+  const clean = normalizedOrNull(path)
   if (clean === null) return null
   const [trash, rest] = splitTrash(clean)
   let moved = rest
@@ -92,7 +83,7 @@ export function migratedPath(path: string, roles: RoleFolders): string | null {
  * « Content/ » is never taken for one.
  */
 function isLegacyPath(text: string): boolean {
-  const clean = isPathLike(text) ? cleanPath(text) : null
+  const clean = isPathLike(text) ? normalizedOrNull(text) : null
   if (clean === null) return false
   const [, rest] = splitTrash(clean)
   return isUnder(rest, LEGACY_CONTENT) || rest.toLowerCase().endsWith(LEGACY_SCENE_EXTENSION)
@@ -202,7 +193,7 @@ export async function migrateProjectLayout(fs: FileSystem): Promise<LayoutMigrat
   const outcome = await moveFiles(fs, changes, async (_, followed) => {
     const moved = new Map(followed.map(({ from, to }) => [from, to]))
     const follow = (text: string): string | undefined => {
-      const clean = isLegacyPath(text) ? cleanPath(text) : null
+      const clean = isLegacyPath(text) ? normalizedOrNull(text) : null
       if (clean === null) return undefined
       const known = moved.get(clean)
       if (known !== undefined) return known
@@ -240,7 +231,7 @@ export async function migrateProjectLayout(fs: FileSystem): Promise<LayoutMigrat
  * (a folder someone named `Content` today) is never refused.
  */
 export function movedHint(path: string, roles: RoleFolders): string {
-  const clean = cleanPath(path)
+  const clean = normalizedOrNull(path)
   if (clean === null || (clean !== LEGACY_CONTENT && !isLegacyPath(clean))) return ''
   const now = migratedPath(clean, roles)
   if (now === null) return ''

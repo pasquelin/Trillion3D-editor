@@ -34,7 +34,6 @@ import {
   dropWorking,
   framedView,
   frameTo,
-  premultipliedTexture,
   type Healing,
   readInto,
   type Reworking,
@@ -52,6 +51,7 @@ import {
   type Working,
   workingFor,
 } from './canvasEngineSupport2'
+import { textureOfPixels } from './surfaceFormat'
 import { matrixOf } from './CanvasDocument'
 import { gaussianReach, tuneGaussian } from './gaussian'
 import { type Laid, type Reached, StrokeBuffer } from './strokeBuffer'
@@ -549,7 +549,7 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
    */
   private hardTip(renderer: Renderer, shape: TipShape): Tip {
     const { width, height, pixels } = smoothDisc(shape.radius, shape)
-    const drawn = premultipliedTexture(pixels, width, height)
+    const drawn = textureOfPixels(pixels, { width, height }, 'rgba8unorm', 'premultiplied-alpha')
     const carried = new Sprite(drawn)
     const tip = this.tipInto(
       renderer,
@@ -911,7 +911,7 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
     this.reading = null
     dropWorking(this.aside)
     this.aside = null
-    this.spares.dispose()
+    this.spares.release()
     this.disc.destroy()
     // The passes are not the nodes' to free: they are held here, and a destroyed Graphics takes
     // only what it made itself.

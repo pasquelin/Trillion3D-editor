@@ -1,5 +1,6 @@
 import { type Renderer, RendererType, type RenderTexture } from 'pixi.js'
-import { copyOf, premultipliedTexture } from './canvasEngineSupport2'
+import { copyOf } from './canvasEngineSupport2'
+import { textureOfPixels } from './surfaceFormat'
 
 /**
  * A surface's copy moved off the card into the page's memory (`CanvasStructure`): its bytes,
@@ -62,7 +63,7 @@ export function backOnCard(
   renderer: Renderer,
   { pixels, width, height }: HeldPixels,
 ): RenderTexture {
-  const picture = premultipliedTexture(pixels, width, height)
+  const picture = textureOfPixels(pixels, { width, height }, 'rgba8unorm', 'premultiplied-alpha')
   const copy = copyOf(renderer, picture)
   picture.destroy(true)
   return copy

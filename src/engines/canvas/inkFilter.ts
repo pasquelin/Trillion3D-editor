@@ -40,3 +40,23 @@ export function inkPass(
     blendMode: blend,
   })
 }
+
+/**
+ * Bytes in sRGB — a picture placed, a layer's PNG — laid on a float picture's light: each colour
+ * taken out of its alpha, decoded to linear light as the view encodes it back (`viewTransform`),
+ * and its alpha put back. A swatch's bytes then show as the swatch at an exposure of 0, never
+ * washed out.
+ */
+const LINEARIZING = /* glsl */ `${FRAGMENT_PRELUDE}
+void main(void) {
+  vec4 pixel = texture(uTexture, vTextureCoord);
+  vec3 colour = pixel.a > 0.0 ? pixel.rgb / pixel.a : vec3(0.0);
+  vec3 low = colour / 12.92;
+  vec3 high = pow((colour + 0.055) / 1.055, vec3(2.4));
+  finalColor = vec4(mix(low, high, step(vec3(0.04045), colour)) * pixel.a, pixel.a);
+}
+`
+
+/** The pass that lays bytes in sRGB as linear light (`LINEARIZING`). */
+export const linearPass = (): Filter =>
+  Filter.from({ gl: { vertex: defaultFilterVert, fragment: LINEARIZING }, resources: {} })

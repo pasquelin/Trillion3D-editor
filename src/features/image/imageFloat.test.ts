@@ -4,7 +4,7 @@ import { encodeFloatPicture } from '@shared/domain/floatPicture'
 import { exrFromPicture, plainExrLayout, type ExrLayout } from '@shared/domain/openExr'
 import { encodeRgbe } from '@shared/domain/rgbe'
 import { registerActions, runAction } from '@/core/actions/registry'
-import { addLayer } from '@/engines/canvas/commands'
+import { addLayer, setEntry } from '@/engines/canvas/commands'
 import { pixelLayer } from '@/engines/canvas/canvasState'
 import { DOCUMENT_KIND_SPECS } from '@/features/document/documentKinds'
 import { i18n } from '@/i18n/i18n'
@@ -155,6 +155,21 @@ describe('saving a float picture', () => {
     // Its two layers merged in the file, and said so.
     const said = useLogStore.getState().entries.map(entry => entry.text)
     expect(said).toContain(i18n.t('image.savedFlatFloat', { path: SKY }))
+  })
+
+  // A path and a slice are kept by the `.ora` beside a PNG: a float picture has none, so it says so.
+  it('says its paths and slices are not kept in its file', async () => {
+    await opened(SKY)
+    runCanvasCommand(SKY, setEntry('paths', { id: 'p', name: 'Horizon', subpaths: [] }))
+    runCanvasCommand(
+      SKY,
+      setEntry('slices', { id: 's', name: 'Sun', x: 0, y: 0, width: 2, height: 2 }),
+    )
+
+    await savePicture(SKY)
+
+    const said = useLogStore.getState().entries.map(entry => entry.text)
+    expect(said).toContain(i18n.t('image.savedWithoutVectors', { path: SKY }))
   })
 
   it('writes an .exr as an .exr, in the depth it was read in', async () => {
