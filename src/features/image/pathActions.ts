@@ -1,0 +1,336 @@
+import { z } from 'zod'
+import { defined } from '@shared/guards'
+import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { addLayer, removePath, setPath } from '@/engines/canvas/commands'
+import {
+  DEFAULT_SHAPE_SIDES,
+  layerById,
+  shapeLayer,
+  TEXT_SIDES,
+  type PathAnchor,
+  type Subpath,
+  type TextLayer,
+} from '@/engines/canvas/canvasState'
+import { pathSelection, SELECTION_MODES, combineSelections } from '@/engines/canvas/selectionOps'
+import { shapePaint } from '@/engines/canvas/shapeGeometry'
+import { contourBounds, contoursOf, mapSubpaths, regionsOf } from '@/engines/canvas/vectorPath'
+import { newId } from '@/helpers/ids'
+import { selectionOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
+import { noProject } from '@/stores/project'
+import {
+  BRUSH,
+  brushWith,
+  COLOUR,
+  COORDINATE,
+  editing,
+  engineOf,
+  HARDNESS,
+  LAYER_ID,
+  layerOf,
+  openPathOf,
+  PATH_ID,
+  POINT,
+  report,
+  stackOf,
+  vectorPathOf,
+  withPath,
+} from './actionSupport'
+import { captionAlong, numberedName } from './components/layerWords'
+import { poured, TEXT_STYLE, textChanges } from './drawActions'
+import { GESTURE_WAIT, pathRefusal, throwRefusal } from './layerRules'
+import { selected } from './selectionActions'
+
+/**
+ * The picture's vector paths as agents drive them — Photoshop's Paths panel and its pen: a path
+ * made, set or deleted by call, anchors and handles in picture pixels; then what a path is for —
+ * a selection, a fill, a stroke of the brush, a shape layer, words along it. Each edit of a path or
+ * of the stack is ONE undo step; choosing the active path and making a selection are not.
+ */
+
+/** The most anchors one subpath, and the most subpaths one path, takes by call. */
+const MAX_ANCHORS = 4_000
+const MAX_SUBPATHS = 200
+
+const ANCHOR = z.object({
+  x: COORDINATE,
+  y: COORDINATE,
+  in: POINT.nullable()
+    .optional()
+    .describe(
+      'The handle bending the segment that arrives at this anchor, in picture pixels; left out or null, that end of it is straight',
+    ),
+  out: POINT.nullable().optional().describe('The handle bending the segment that leaves it'),
+  smooth: z
+    .boolean()
+    .optional()
+    .describe(
+      'Whether its two handles stay in one line, as a smooth point: pulling one with the pen turns the other. Default: true when it has both',
+    ),
+})
+
+const SUBPATHS = z
+  .array(
+    z.object({
+      anchors: z.array(ANCHOR).min(1).max(MAX_ANCHORS),
+      closed: z.boolean().optional().describe('true: its last anchor joins its first'),
+    }),
+  )
+  .max(MAX_SUBPATHS)
+  .describe(
+    `The path's subpaths, each a run of anchors joined by cubic Bézier segments — from an anchor by its out handle and the next one's in handle to it; an anchor with no handles is a corner, and a segment between two of them a straight line. At most ${MAX_SUBPATHS} subpaths of ${MAX_ANCHORS} anchors`,
+  )
+
+type GivenSubpaths = z.infer<typeof SUBPATHS>
+
+/** Subpaths as a call gives them, in the path's own terms. */
+function subpathsOf(given: GivenSubpaths): Subpath[] {
+  return given.map(({ anchors, closed }) => ({
+    closed: closed === true && anchors.length > 1,
+    anchors: anchors.map((anchor): PathAnchor => ({
+      x: anchor.x,
+      y: anchor.y,
+      in: anchor.in ?? null,
+      out: anchor.out ?? null,
+      smooth: anchor.smooth ?? (anchor.in != null && anchor.out != null),
+    })),
+  }))
+}
+
+/** A path's subpaths as runs a stroke follows, a closed one back to its start. */
+const runsOf = (subpaths: readonly Subpath[]) =>
+  contoursOf(subpaths).map(({ points, closed }) => {
+    const [first] = points
+    return closed && first ? [...points, first] : points
+  })
+
+export const PATH_ACTIONS: ActionDef[] = [
+  defineAction({
+    name: 'image.addPath',
+    title: 'actions.image.addPath',
+    description:
+      'Adds a vector path to a picture — a row of Photoshop’s Paths panel, what its pen draws — named (default « Path n »), with the subpaths given or none yet, and makes it the active path, which the pen goes on drawing on and the path operations act on. Saved with the picture’s layers (.ora). One undo step. Returns its id.',
+    input: withPath({
+      name: z.string().min(1).optional(),
+      subpaths: SUBPATHS.optional(),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, name, subpaths = [] }) => {
+      const edit = await editing(path)
+      const id = newId()
+      const named = name ?? numberedName('imageTools.pathName', edit.stack().paths)
+      edit.step(
+        () => setPath({ id, name: named, subpaths: subpathsOf(subpaths) }),
+        'The path could not be added',
+      )
+      useCanvasViews.getState().setActivePath(edit.at(), id)
+      return { pathId: id, ...(await report(edit.at())) }
+    },
+  }),
+  defineAction({
+    name: 'image.setPath',
+    title: 'actions.image.setPath',
+    description:
+      'Sets a vector path of a picture (default the active one): its name, and its subpaths given whole in place of the ones it has — anchors and handles in picture pixels, as image.get reads them. What is left out is kept. One undo step.',
+    input: withPath({
+      pathId: PATH_ID,
+      name: z.string().min(1).optional(),
+      subpaths: SUBPATHS.optional(),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, pathId, name, subpaths }) => {
+      const edit = await editing(path)
+      const held = vectorPathOf(edit.at(), pathId)
+      const next = {
+        ...held,
+        ...defined({ name, subpaths: subpaths && subpathsOf(subpaths) }),
+      }
+      // Pushed only when it changes: `setPath` refuses the path it already is.
+      if (JSON.stringify(next) !== JSON.stringify(held))
+        edit.step(() => setPath(next), `${held.name} did not change`)
+      return report(edit.at())
+    },
+  }),
+  defineAction({
+    name: 'image.removePath',
+    title: 'actions.image.removePath',
+    description:
+      'Deletes a vector path of a picture (default the active one). What was made from it — a selection, a fill, a shape, words along it — stays. One undo step.',
+    input: withPath({ pathId: PATH_ID }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, pathId }) => {
+      const edit = await editing(path)
+      const held = vectorPathOf(edit.at(), pathId)
+      edit.step(() => removePath(held.id), `${held.name} could not be deleted`)
+      return report(edit.at())
+    },
+  }),
+  defineAction({
+    name: 'image.selectPath',
+    title: 'actions.image.selectPath',
+    description:
+      'Makes a vector path of a picture the active one — what the pen draws on, the overlay shows and the path operations act on by default — or, pathId null, none: the pen’s next press then starts a new path. Session state: not an undo step.',
+    input: withPath({
+      pathId: z.string().nullable().describe('A path’s id (image.get lists paths), or null'),
+    }),
+    risk: 'read',
+    unavailable: noProject,
+    run: ({ path, pathId }) => {
+      const chosen = openPathOf(path)
+      if (pathId !== null) vectorPathOf(chosen, pathId)
+      useCanvasViews.getState().setActivePath(chosen, pathId)
+      return report(chosen)
+    },
+  }),
+  defineAction({
+    name: 'image.pathToSelection',
+    title: 'actions.image.pathToSelection',
+    description: `Makes a selection of a vector path’s inside (default the active path), as Photoshop’s Make Selection: every subpath closed — an open one by a straight line back to its start — one inside another a hole, one inside that hole selected again; two that only overlap both selected. mode says how it meets the selection already there: replace (default), add, subtract, intersect (${SELECTION_MODES.join(', ')}). Hard-edged, as every selection of the editor is. Not an undo step.`,
+    input: withPath({ pathId: PATH_ID, mode: z.enum(SELECTION_MODES).optional() }),
+    risk: 'read',
+    unavailable: noProject,
+    run: async ({ path, pathId, mode = 'replace' }) => {
+      const chosen = (await engineOf(path)).at()
+      const held = vectorPathOf(chosen, pathId)
+      throwRefusal(pathRefusal(held, 'inside'), null)
+      const { width, height } = stackOf(chosen)
+      const made = pathSelection(contoursOf(held.subpaths), { width, height })
+      const was = selectionOf(useCanvasViews.getState(), chosen)
+      return selected(chosen, combineSelections(was, made, mode, { width, height }))
+    },
+  }),
+  defineAction({
+    name: 'image.fillPath',
+    title: 'actions.image.fillPath',
+    description:
+      'Fills the inside of a vector path (default the active path) on a layer (default the active one), as Photoshop’s Fill Path: its inside as image.pathToSelection takes it, cut to the selection when there is one, with a colour — default the brush’s — or back to transparency with transparent. On the layer’s pixels, or, layerId left out, on its mask while the tab paints the mask. Refused where image.fill is. One undo step.',
+    input: withPath({
+      pathId: PATH_ID,
+      layerId: LAYER_ID,
+      color: z.union([COLOUR, z.literal('transparent')]).optional(),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, pathId, layerId, color }) => {
+      const { at } = await engineOf(path)
+      const held = vectorPathOf(at(), pathId)
+      throwRefusal(pathRefusal(held, 'inside'), null)
+      const contours = contoursOf(held.subpaths)
+      return poured(at(), layerId, (host, chosen, aim) => {
+        const ink = color === 'transparent' ? null : brushWith(chosen, { color }).color
+        return host.fillPath(aim.layerId, contours, ink, aim.surface)
+      })
+    },
+  }),
+  defineAction({
+    name: 'image.strokePath',
+    title: 'actions.image.strokePath',
+    description:
+      'Strokes a vector path (default the active path) on a layer (default the active one) with a brush, as Photoshop’s Stroke Path: each subpath a drag of the tool — brush (soft edge, by hardness, default), pencil (hard) or eraser — along its curves, a closed one back to its start, with the brush’s size, hardness, opacity and colour, what is left out the tab’s. Cut to the selection when there is one. Refused where image.paintStroke is (pixels locked, a text, shape, group or adjustment layer…). One undo step.',
+    input: withPath({
+      pathId: PATH_ID,
+      layerId: LAYER_ID,
+      tool: z.enum(['brush', 'pencil', 'eraser']).optional().describe('Default brush'),
+      ...BRUSH,
+      hardness: HARDNESS,
+      color: COLOUR.optional(),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, pathId, layerId, tool = 'brush', ...given }) => {
+      const { host, at } = await engineOf(path)
+      const held = vectorPathOf(at(), pathId)
+      throwRefusal(pathRefusal(held, 'segment'), null)
+      const named = layerId === undefined ? null : layerOf(at(), layerId)
+      const brush = brushWith(at(), given)
+      // A drag by hand in its tab is let finish: the stroke lands after it, a step of its own.
+      await host.handsFree(GESTURE_WAIT)
+      const refused = host.strokeRuns(runsOf(held.subpaths), tool, brush, named?.id ?? null)
+      const state = stackOf(at())
+      throwRefusal(refused, named ?? layerById(state, state.activeLayerId))
+      return report(at())
+    },
+  }),
+  defineAction({
+    name: 'image.pathToShape',
+    title: 'actions.image.pathToShape',
+    description:
+      'Makes a vector path (default the active path) a shape layer above the active layer, named after it unless named: its inside filled with the brush’s colour, as image.fillPath fills it — or, a path that encloses nothing, its line stroked with the brush’s colour at a quarter of its size. Its paint stays editable as any shape’s (image.setShape); the path stays as it is. One undo step. Returns the layer’s id.',
+    input: withPath({ pathId: PATH_ID, name: z.string().min(1).optional() }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, pathId, name }) => {
+      const edit = await editing(path)
+      const held = vectorPathOf(edit.at(), pathId)
+      throwRefusal(pathRefusal(held, 'segment'), null)
+      const contours = contoursOf(held.subpaths)
+      const bounds = contourBounds(contours)
+      if (!bounds) throw new Error(`${held.name} has no anchor to make a shape of`)
+      const { brush } = toolOf(useCanvasViews.getState(), edit.at())
+      const fills = regionsOf(contours).length > 0
+      const paint = fills
+        ? { fill: brush.color, stroke: null }
+        : shapePaint('line', brush.color, brush.size)
+      // Drawn from its box's corner, as every shape is, with room for its stroke.
+      const margin = Math.max(1, paint.stroke?.width ?? 0)
+      const at = { x: bounds.x - margin, y: bounds.y - margin }
+      const id = newId()
+      const layer = shapeLayer(id, name ?? held.name, at, {
+        shape: 'path',
+        from: { x: 0, y: 0 },
+        to: { x: bounds.width + margin * 2, y: bounds.height + margin * 2 },
+        sides: DEFAULT_SHAPE_SIDES,
+        ...paint,
+        subpaths: mapSubpaths(held.subpaths, point => ({ x: point.x - at.x, y: point.y - at.y })),
+      })
+      edit.step(() => addLayer(layer), 'The shape could not be added')
+      return { layerId: id, ...(await report(edit.at())) }
+    },
+  }),
+  defineAction({
+    name: 'image.addTextOnPath',
+    title: 'actions.image.addTextOnPath',
+    description:
+      'Adds a text layer to a picture whose words run along a vector path (default the active path), above the active layer — Photoshop’s type on a path: along subpath subpath (default the first), its first letter offset pixels along it (default 0), standing on its side — above reads the way the path runs, below the other side read the other way (Photoshop’s flip). On one line; what the path leaves no room for is not drawn. The caption keeps a copy of the subpath: the path can change or go, the words stay. Edited as any caption (image.setText, its offset and side included). Default colour: the brush’s. One undo step. Returns its id.',
+    input: withPath({
+      pathId: PATH_ID,
+      subpath: z.number().int().min(0).optional().describe('Which subpath, from 0. Default 0'),
+      text: z.string().min(1),
+      offset: z.number().min(0).max(1_000_000).optional().describe('Pixels along the path'),
+      side: z.enum(TEXT_SIDES).optional().describe('Default above'),
+      name: z.string().min(1).optional().describe('Default « Text »'),
+      ...TEXT_STYLE.shape,
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({
+      path,
+      pathId,
+      subpath = 0,
+      text,
+      offset = 0,
+      side = 'above',
+      name,
+      ...style
+    }) => {
+      const edit = await editing(path)
+      const held = vectorPathOf(edit.at(), pathId)
+      const run = held.subpaths[subpath]
+      if (!run || run.anchors.length < 2)
+        throw new Error(
+          `${held.name} has no subpath ${subpath} with a segment to run along: it has ${held.subpaths.length} subpath(s)`,
+        )
+      const id = newId()
+      const color = brushWith(edit.at(), { color: style.color }).color
+      const layer: TextLayer = {
+        ...captionAlong(id, text, run, { offset, side }, color),
+        ...textChanges({ ...style, color: undefined }),
+        ...defined({ name }),
+      }
+      edit.step(() => addLayer(layer), 'The text could not be added')
+      return { layerId: id, ...(await report(edit.at())) }
+    },
+  }),
+]

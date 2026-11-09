@@ -3,6 +3,7 @@ import { cornersOfRect, gripRects, HANDLE_IDS } from './handles'
 import { rulerStep, tickLabel, ticks } from './rulers'
 import { shapeOutline } from './shapeGeometry'
 import { crisp, toScreen, visibleRect } from './viewport'
+import { HANDLE_ENDS } from './vectorPath'
 import {
   ants,
   line,
@@ -10,6 +11,7 @@ import {
   twoTone,
   type OverlayContext,
   type OverlayScene,
+  type PathChrome,
 } from './canvasOverlayPrimitives'
 
 function tracePoints(
@@ -198,7 +200,108 @@ function drawCloneSource(context: OverlayContext, scene: OverlayScene): void {
   twoTone(context, trace, scene.colors)
 }
 
+/** Half the side of an anchor's square, and the radius of a handle's dot, in screen pixels. */
+const ANCHOR_HALF = 3.5
+const HANDLE_DOT = 3
+
+/**
+ * A line in the accent over a wider light one, so a path reads over any picture — the pixels it
+ * runs across are as likely dark as light.
+ */
+function accented(context: OverlayContext, scene: OverlayScene, trace: () => void): void {
+  context.lineWidth = 3
+  context.strokeStyle = scene.colors.marqueeLight
+  trace()
+  context.stroke()
+  context.lineWidth = 1
+  context.strokeStyle = scene.colors.accent
+  trace()
+  context.stroke()
+}
+
+/**
+ * A vector path: its curves, then the segment the next press would lay, dashed; then the handles,
+ * a line out to a dot, and the anchors, squares — the one under the hand filled, as Photoshop
+ * marks a selected anchor.
+ */
+function drawPath(context: OverlayContext, scene: OverlayScene, path: PathChrome): void {
+  accented(context, scene, () => {
+    context.beginPath()
+    for (const contour of path.contours)
+      traceContour(context, scene, contour.points, contour.closed, false)
+  })
+  const next = path.next
+  if (next) {
+    context.setLineDash([4, 3])
+    accented(context, scene, () => tracePoints(context, scene, [next.from, next.to], false, false))
+    context.setLineDash([])
+  }
+  path.anchors.forEach((anchor, index) => {
+    const at = toScreen(scene.viewport, anchor.at)
+    for (const end of HANDLE_ENDS) {
+      const handle = anchor[end]
+      if (!handle) continue
+      const tip = toScreen(scene.viewport, handle)
+      context.strokeStyle = scene.colors.accent
+      line(context, at.x, at.y, tip.x, tip.y)
+      const lit = path.lit?.anchor === index && path.lit.end === end
+      context.beginPath()
+      context.arc(tip.x, tip.y, lit ? HANDLE_DOT + 1 : HANDLE_DOT, 0, Math.PI * 2)
+      context.fillStyle = scene.colors.accent
+      context.fill()
+    }
+  })
+  path.anchors.forEach((anchor, index) => {
+    const at = toScreen(scene.viewport, anchor.at)
+    const lit = path.lit?.anchor === index && path.lit.end === null
+    const left = Math.round(at.x - ANCHOR_HALF)
+    const top = Math.round(at.y - ANCHOR_HALF)
+    const side = ANCHOR_HALF * 2
+    context.fillStyle = lit ? scene.colors.accent : scene.colors.marqueeLight
+    context.fillRect(left, top, side, side)
+    context.strokeStyle = scene.colors.accent
+    context.strokeRect(left + 0.5, top + 0.5, side - 1, side - 1)
+  })
+}
+
+/** How far a slice's name sits in from its corner, and how tall its tag is, in screen pixels. */
+const SLICE_INSET = 2
+const SLICE_TAG = 14
+
+/**
+ * The slices: each box, in the guides' colour and the one being set in the accent, its name on a
+ * tag in its corner — the sprites a sheet will be cut into, named as the atlas names them.
+ */
+function drawSlices(context: OverlayContext, scene: OverlayScene): void {
+  context.font = scene.rulerFont
+  context.textAlign = 'left'
+  context.textBaseline = 'top'
+  for (const { rect, name, active } of scene.tools.slices) {
+    const from = toScreen(scene.viewport, rect)
+    const to = toScreen(scene.viewport, { x: rect.x + rect.width, y: rect.y + rect.height })
+    const ink = active ? scene.colors.accent : scene.colors.guide
+    context.strokeStyle = ink
+    context.strokeRect(
+      crisp(from.x),
+      crisp(from.y),
+      Math.round(to.x - from.x),
+      Math.round(to.y - from.y),
+    )
+    // The one being set wears the crop frame's grips, which pull it the same way.
+    if (active) drawGrips(context, scene, cornersOfRect(rect))
+    // The tag stays inside the box it names, cut at its width.
+    const width = Math.min(to.x - from.x, context.measureText(name).width + SLICE_INSET * 2)
+    if (width <= SLICE_INSET * 2) continue
+    context.fillStyle = ink
+    context.fillRect(Math.round(from.x), Math.round(from.y), Math.round(width), SLICE_TAG)
+    context.fillStyle = scene.colors.marqueeLight
+    context.fillText(name, Math.round(from.x) + SLICE_INSET, Math.round(from.y) + SLICE_INSET)
+  }
+}
+
 export function drawTools(context: OverlayContext, scene: OverlayScene, phase: number): void {
+  drawSlices(context, scene)
+  for (const path of scene.tools.paths) drawPath(context, scene, path)
   drawSelection(context, scene, phase)
   drawPending(context, scene)
   drawTextBox(context, scene, phase)

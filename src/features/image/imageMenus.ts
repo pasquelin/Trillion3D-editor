@@ -31,6 +31,8 @@ import {
   mdiVectorLine,
   mdiBorderNoneVariant,
   mdiExport,
+  mdiImagePlusOutline,
+  mdiKnife,
 } from '@mdi/js'
 import type { CommandId } from '@shared/domain/command'
 import { ADJUSTMENT_KINDS, layerById } from '@/engines/canvas/canvasState'
@@ -216,6 +218,15 @@ export const IMAGE_MENU: MenuDef = {
     sep,
     // Every row from here changes the stack: each waits for the picture, then its own rule.
     operationRow('addLayer', { binding: 'canvas.newLayer', icon: mdiLayersPlus }),
+    // The picker first, then the action: a person chooses the picture placed.
+    {
+      type: 'command',
+      command: 'placeImage',
+      binding: 'canvas.placeImage',
+      icon: mdiImagePlusOutline,
+      refuses: refusedInFront('placeImage'),
+      follows: PICTURE_STORES,
+    },
     // Each a layer above the active one, grading what is under it — as Layers › New adjustment.
     {
       type: 'submenu',
@@ -347,11 +358,19 @@ export const IMAGE_EXPORT_MENU: MenuSubmenuEntry = {
   requires: PICTURE,
   label: 'image.exportMenu',
   icon: mdiExport,
-  entries: PICTURE_EXPORTS.map(([label, action, help, quality]): MenuRowEntry => ({
-    type: 'action',
-    label,
-    action,
-    help,
-    ...(quality === undefined ? {} : { input: { quality } }),
-  })),
+  entries: [
+    ...PICTURE_EXPORTS.map(([label, action, help, quality]): MenuRowEntry => ({
+      type: 'action',
+      label,
+      action,
+      help,
+      ...(quality === undefined ? {} : { input: { quality } }),
+    })),
+    // Its slices cut out, each a PNG of its own with the atlas that names them.
+    operationRow('exportSlices', {
+      label: 'image.exportSlices',
+      help: 'image.exportSlicesHint',
+      icon: mdiKnife,
+    }),
+  ],
 }

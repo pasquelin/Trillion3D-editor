@@ -37,6 +37,18 @@ export const usePictureStack = (path: string | null): PictureStack | null =>
     }),
   )
 
+/** Its vector paths and slices, apart from the stack: a pen's drag rewrites them every frame. */
+export type PictureVectors = Pick<CanvasState, 'paths' | 'slices'>
+
+/** Its paths and slices, once its file is read; null before. Compared field by field too. */
+export const usePictureVectors = (path: string): PictureVectors | null =>
+  useCanvases(
+    useShallow(state => {
+      const held = state.entries[path]?.state
+      return held ? { paths: held.paths, slices: held.slices } : null
+    }),
+  )
+
 /**
  * The layers picked in the Layers panel, the active one last (`picksOf`). The same array while
  * they stay the same: a drag or a slider rewrites the stack every frame, and a new array each time

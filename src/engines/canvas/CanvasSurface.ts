@@ -5,7 +5,14 @@ import { type Rect } from './canvasState'
 import { selectionOutlines } from './canvasSelection'
 import { type Corners } from './handles'
 import type { Point } from '../core/geometry'
-import { RULER_SIZE, type OverlayScene, type PendingShape, type ToolChrome } from './CanvasOverlay'
+import {
+  RULER_SIZE,
+  type OverlayScene,
+  type PathChrome,
+  type PendingShape,
+  type SliceChrome,
+  type ToolChrome,
+} from './CanvasOverlay'
 import { fitTo, toDocument } from './viewport'
 import { shapePaint } from './shapeGeometry'
 import { RULER_FAMILY, RULER_FONT_SIZE, readColors, released } from './canvasEngineSupport2'
@@ -39,6 +46,11 @@ export abstract class CanvasSurface extends CanvasEditing {
   protected abstract activeCorners(): Corners | null
 
   protected abstract refuses(): boolean
+
+  /** The paths the overlay shows, with the anchors of the one the pen edits. */
+  protected abstract pathChrome(): PathChrome[]
+
+  protected abstract sliceChrome(): SliceChrome[]
 
   /**
    * The first sight of a document, and the reframing a resized frame calls for. ⌘0 does NOT come
@@ -197,6 +209,8 @@ export abstract class CanvasSurface extends CanvasEditing {
       brushMark: this.pointer && this.ringed() && !this.refuses() ? this.brushMark() : null,
       gradient: this.gesture.kind === 'gradient' ? this.gesture : null,
       cloneSource: this.cloneMark(),
+      paths: this.pathChrome(),
+      slices: this.sliceChrome(),
     }
   }
 

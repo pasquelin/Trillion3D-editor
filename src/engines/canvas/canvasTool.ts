@@ -39,6 +39,15 @@ export type CanvasTool =
   | 'gradient'
   | 'picker'
   | 'hand'
+  /**
+   * The pen: a click lays a corner anchor of the active vector path, a drag a smooth one with its
+   * handles; it edits anchors and handles too, as Photoshop's pen does with ⌥ and ⌘.
+   */
+  | 'pen'
+  /** Draws the picture's slices, and pulls them by their grips. */
+  | 'slice'
+  /** A click on a vector path sets a caption along it, Photoshop's type on a path. */
+  | 'textPath'
 
 /**
  * Whether a tool makes selections — what the options bar offers the four ways to combine for, and

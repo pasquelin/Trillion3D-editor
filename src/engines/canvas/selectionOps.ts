@@ -7,6 +7,7 @@ import {
   type CanvasSelection,
   type RasterSelection,
 } from './canvasSelection'
+import { regionsOf, type Contour } from './vectorPath'
 
 /** How a fresh region meets the selection already there — the four every image editor offers. */
 export type SelectionMode = 'replace' | 'add' | 'subtract' | 'intersect'
@@ -115,6 +116,22 @@ function merge(
   if (mode === 'add') for (let at = 0; at < count; at += 1) cells[at] |= other[at]
   else if (mode === 'intersect') for (let at = 0; at < count; at += 1) cells[at] &= other[at]
   else for (let at = 0; at < count; at += 1) cells[at] &= ~other[at]
+}
+
+/**
+ * What a vector path selects, as Photoshop's Make Selection makes it: its inside as a fill finds
+ * it (`regionsOf`) — one region with no hole stays the exact lasso it is, the rest are laid on the
+ * raster a combine makes. Null when it encloses nothing.
+ */
+export function pathSelection(contours: readonly Contour[], size: Size): CanvasSelection {
+  let selected: CanvasSelection = null
+  for (const { outer, holes } of regionsOf(contours)) {
+    let region: CanvasSelection = { kind: 'lasso', points: outer }
+    for (const hole of holes)
+      region = combineSelections(region, { kind: 'lasso', points: hole }, 'subtract', size)
+    selected = selected ? combineSelections(selected, region, 'add', size) : region
+  }
+  return selected
 }
 
 /** Everything the selection leaves out, inside the document. Nothing selected has no inverse. */

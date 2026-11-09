@@ -893,6 +893,35 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     helpKey: 'commands.canvasToolPicker.help',
     defaultBinding: 'KeyI',
   }),
+  // Photoshop's: P the pen; the frame's and the type's second tools on ⇧, as the column's others.
+  command({
+    id: 'canvas.toolPen',
+    scope: 'canvas',
+    titleKey: 'commands.canvasToolPen.title',
+    helpKey: 'commands.canvasToolPen.help',
+    defaultBinding: 'KeyP',
+  }),
+  command({
+    id: 'canvas.toolSlice',
+    scope: 'canvas',
+    titleKey: 'commands.canvasToolSlice.title',
+    helpKey: 'commands.canvasToolSlice.help',
+    defaultBinding: 'Shift+KeyC',
+  }),
+  command({
+    id: 'canvas.toolTextPath',
+    scope: 'canvas',
+    titleKey: 'commands.canvasToolTextPath.title',
+    helpKey: 'commands.canvasToolTextPath.help',
+    defaultBinding: 'Shift+KeyT',
+  }),
+  command({
+    id: 'canvas.placeImage',
+    scope: 'canvas',
+    titleKey: 'commands.canvasPlaceImage.title',
+    helpKey: 'commands.canvasPlaceImage.help',
+    defaultBinding: null,
+  }),
   command({
     id: 'canvas.cropApply',
     scope: 'canvas',

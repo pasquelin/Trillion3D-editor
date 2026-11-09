@@ -16,8 +16,10 @@ import {
   type Layer,
   type LayerLocks,
   type ShapeLayer,
+  type Slice,
   type TextLayer,
   type Transform,
+  type VectorPath,
 } from './canvasState'
 import { restructure } from './commandsStructure'
 
@@ -184,7 +186,7 @@ export function setLayerText(
   changes: Partial<
     Pick<
       TextLayer,
-      'text' | 'font' | 'size' | 'color' | 'box' | 'align' | 'lineHeight' | 'tracking'
+      'text' | 'font' | 'size' | 'color' | 'box' | 'align' | 'lineHeight' | 'tracking' | 'along'
     >
   >,
 ): Command<CanvasState> {
@@ -435,6 +437,64 @@ export function removeGuide(id: string): Command<CanvasState> {
 
 export function clearGuides(): Command<CanvasState> {
   return replaceField('guide:clear', 'guides', () => [])
+}
+
+/** The history id of a path's edits: one gesture of the pen — a click and its drag — is one step. */
+export const pathEditId = (id: string): string => commandId('path:edit', [id])
+
+/** `entry` in place of the one with its id, or at the end of the list when none has it. */
+const upserted = <T extends { id: string }>(list: readonly T[], entry: T): T[] =>
+  list.some(one => one.id === entry.id)
+    ? list.map(one => (one.id === entry.id ? entry : one))
+    : [...list, entry]
+
+/** Whether `list` holds `entry` already, field for field: writing it again is no step. */
+const holds = <T extends { id: string }>(list: readonly T[], entry: T): boolean =>
+  JSON.stringify(list.find(one => one.id === entry.id)) === JSON.stringify(entry)
+
+/**
+ * A path written whole, made at the end of the list when none holds its id. Absolute, as a layer's
+ * translate is: the steps of one gesture of the pen merge, and only the last one survives — the
+ * first one's undo takes a path it made away again.
+ */
+export function setPath(path: VectorPath): Command<CanvasState> {
+  return {
+    ...replaceField<CanvasState, 'paths'>(pathEditId(path.id), 'paths', paths =>
+      upserted(paths, path),
+    ),
+    refuses: state => holds(state.paths, path),
+  }
+}
+
+export function removePath(id: string): Command<CanvasState> {
+  return {
+    ...replaceField<CanvasState, 'paths'>(commandId('path:remove', [id]), 'paths', paths =>
+      paths.filter(path => path.id !== id),
+    ),
+    refuses: state => !state.paths.some(path => path.id === id),
+  }
+}
+
+/** The history id of a slice's edits: drawing one, or pulling a grip, is one step. */
+export const sliceEditId = (id: string): string => commandId('slice:edit', [id])
+
+/** A slice written whole, made at the end of the list when none holds its id — as `setPath`. */
+export function setSlice(slice: Slice): Command<CanvasState> {
+  return {
+    ...replaceField<CanvasState, 'slices'>(sliceEditId(slice.id), 'slices', slices =>
+      upserted(slices, slice),
+    ),
+    refuses: state => holds(state.slices, slice),
+  }
+}
+
+export function removeSlice(id: string): Command<CanvasState> {
+  return {
+    ...replaceField<CanvasState, 'slices'>(commandId('slice:remove', [id]), 'slices', slices =>
+      slices.filter(slice => slice.id !== id),
+    ),
+    refuses: state => !state.slices.some(slice => slice.id === id),
+  }
 }
 
 /**

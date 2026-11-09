@@ -11,6 +11,7 @@ import {
   type DrawnShape,
   type Layer,
   type Rect,
+  type Subpath,
   UNLOCKED,
 } from './canvasState'
 import type { CanvasTool } from './canvasTool'
@@ -86,6 +87,16 @@ type Harness = {
   problems: string[]
   /** How many presses of the clone stamp were refused for want of a source. */
   clonesUnset: { count: number }
+  /**
+   * The ends of each drag of the pen and of the slice tool, and every path or slice made (`new:`)
+   * or taken (`select:`), in order. What they write is laid on the engine's stack at once, as the
+   * document does: the next press reads the path the last one left.
+   */
+  vectors: string[]
+  /** Every caption the text on path tool asked for. */
+  alongs: { pathId: string; subpath: number; offset: number }[]
+  /** The stack as the ports last left it — what the engine was handed back. */
+  stack: () => CanvasState
 }
 
 /**
@@ -114,6 +125,19 @@ async function mounted(
   const backgroundPicks: number[] = []
   const problems: string[] = []
   const clonesUnset = { count: 0 }
+  const vectors: string[] = []
+  const alongs: Harness['alongs'] = []
+  let held = state
+  // What the document does with what the ports write: the stack changed, and handed back.
+  const laid = (next: CanvasState): void => {
+    held = next
+    harness.engine.apply(next)
+  }
+  const upserted = <T extends { id: string }>(list: readonly T[], entry: T): T[] =>
+    list.some(one => one.id === entry.id)
+      ? list.map(one => (one.id === entry.id ? entry : one))
+      : [...list, entry]
+  let made = 0
   const harness: Harness = {
     engine: new CanvasEngine({
       onPick: (color, background) => (background ? backgroundPicks : picks).push(color),
@@ -130,7 +154,35 @@ async function mounted(
       onTextBox: (layerId, box, at) => boxes.push({ layerId, box, at }),
       onShape: (at, drawn) => shapes.push({ at, drawn }),
       onCropFrame: frame => cropFrames.push(frame),
+      onTextAlong: asked => alongs.push(asked),
       onHost: () => undefined,
+      paths: {
+        create: () => {
+          made += 1
+          vectors.push(`new:path-${made}`)
+          return `path-${made}`
+        },
+        write: (id, subpaths: readonly Subpath[]) => {
+          const path = held.paths.find(one => one.id === id) ?? { id, name: id, subpaths: [] }
+          laid({ ...held, paths: upserted(held.paths, { ...path, subpaths: [...subpaths] }) })
+        },
+        beginDrag: () => vectors.push('begin'),
+        endDrag: () => vectors.push('end'),
+      },
+      slices: {
+        create: () => {
+          made += 1
+          vectors.push(`new:slice-${made}`)
+          return `slice-${made}`
+        },
+        write: (id, rect) => {
+          const slice = held.slices.find(one => one.id === id) ?? { id, name: id }
+          laid({ ...held, slices: upserted(held.slices, { ...slice, ...rect }) })
+        },
+        select: id => vectors.push(`select:${id}`),
+        beginDrag: () => vectors.push('begin'),
+        endDrag: () => vectors.push('end'),
+      },
       guides: {
         add: (axis, position) => {
           calls.push(`add:${axis}:${Math.round(position)}`)
@@ -168,6 +220,9 @@ async function mounted(
     backgroundPicks,
     problems,
     clonesUnset,
+    vectors,
+    alongs,
+    stack: () => held,
   }
   await finishMount(harness, state, tool)
   return harness
@@ -246,6 +301,7 @@ function overlayRecorder(): { fills: number[][]; rings: number[][]; corners: num
     stroke: ignore,
     strokeRect: ignore,
     fillText: ignore,
+    measureText: (text: string) => ({ width: text.length * 6 }),
     setLineDash: ignore,
     arc: (x: number, y: number, radius: number): void => {
       rings.push([x, y, radius])
@@ -336,6 +392,9 @@ beforeEach(() => {
   gpu.passes = []
   gpu.stamps = []
   gpu.fills = []
+  gpu.polygons = []
+  gpu.cuts = 0
+  gpu.strokes = []
   gpu.gradients = []
   gpu.loaded = []
   gpu.extracted = []
@@ -363,8 +422,17 @@ function silentOptions(): ConstructorParameters<typeof CanvasEngine>[0] {
     onText: nothing,
     onTextBox: nothing,
     onShape: nothing,
+    onTextAlong: nothing,
     guides: { add: () => '', move: nothing, remove: nothing, beginDrag: nothing, endDrag: nothing },
     layers: { translate: nothing, transform: nothing, beginDrag: nothing, endDrag: nothing },
+    paths: { create: () => '', write: nothing, beginDrag: nothing, endDrag: nothing },
+    slices: {
+      create: () => '',
+      write: nothing,
+      select: nothing,
+      beginDrag: nothing,
+      endDrag: nothing,
+    },
   }
 }
 

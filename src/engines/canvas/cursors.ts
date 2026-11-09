@@ -1,5 +1,6 @@
 import { TO_DEGREES } from '@shared/vec3'
 import { handleDirection, type CornerId, type Corners, type HandleId } from './handles'
+import type { PenMark } from './penEdits'
 
 /**
  * What the pointer becomes over a transform box.
@@ -93,3 +94,45 @@ function rotateSvg(degrees: number): string {
 
   return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}") 12 12, pointer`
 }
+
+/** What the pen's cursor says a press would do, beside its nib — Photoshop's pen cursors. */
+type PenCursorMark = Exclude<PenMark, 'direct'>
+
+/** Each mark, drawn in the corner below the nib's right — a plus, a minus, a ring, a slash. */
+const PEN_MARKS: Record<Exclude<PenCursorMark, null>, string> = {
+  start: 'M15 19.5h6M18 16.5v6M15.9 17.4l4.2 4.2M20.1 17.4l-4.2 4.2',
+  add: 'M15 19.5h6M18 16.5v6',
+  remove: 'M15 19.5h6',
+  close: 'M20.5 19.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0',
+  resume: 'M15.5 22l5-5',
+  convert: 'M15 21.5l3-4l3 4',
+}
+
+const pens = new Map<PenCursorMark, string>()
+
+/**
+ * The pen: a nib, its tip the hotspot, white on a dark outline as the rotation cursor is, and the
+ * mark of what a press would do there. Drawn once per mark.
+ */
+export function penCursor(mark: PenCursorMark): string {
+  const cached = pens.get(mark)
+  if (cached !== undefined) return cached
+  const stroked = (d: string, ink: string, width: number): string =>
+    `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${width}" stroke-linejoin="round"/>`
+  const sign = mark ? PEN_MARKS[mark] : null
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">` +
+    stroked(PEN_NIB, '#000', 2.5) +
+    (sign ? stroked(sign, '#000', 3.5) : '') +
+    `<path d="${PEN_NIB}" fill="#fff"/>` +
+    stroked(PEN_SLIT, '#000', 1) +
+    (sign ? stroked(sign, '#fff', 1.5) : '') +
+    `</svg>`
+  const cursor = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}") 2 22, crosshair`
+  pens.set(mark, cursor)
+  return cursor
+}
+
+/** The nib, its tip at the hotspot in the bottom left corner, and the slit up its middle. */
+const PEN_NIB = 'M2 22l3-9l7-7l6 6l-7 7z'
+const PEN_SLIT = 'M2 22l6.5-6.5'

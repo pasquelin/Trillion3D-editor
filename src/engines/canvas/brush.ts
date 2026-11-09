@@ -62,6 +62,10 @@ export const BRUSH_SETTINGS_BY_TOOL: Readonly<Record<CanvasTool, readonly BrushS
   hand: [],
   crop: [],
   picker: [],
+  // What « Stroke the path » lays along it: the brush's disc, as Photoshop strokes a path.
+  pen: ['size', 'hardness', 'opacity'],
+  slice: [],
+  textPath: [],
 }
 
 /**

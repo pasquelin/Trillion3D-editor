@@ -606,6 +606,22 @@
       "title": "Strumento contagocce",
       "help": "Arma il contagocce: un clic prende il colore sotto il puntatore e lo passa al pennello."
     },
+    "canvasToolPen": {
+      "title": "Pen tool",
+      "help": "Arms the pen: a click lays a corner point of the active path, a drag a smooth point and its handles; a click on the first point closes the subpath, Esc ends it."
+    },
+    "canvasToolSlice": {
+      "title": "Slice tool",
+      "help": "Arms the slice tool: a drag draws a slice, its grips resize it and its inside moves it. File › Export the picture › Slices and atlas writes each to its own PNG."
+    },
+    "canvasToolTextPath": {
+      "title": "Text on path tool",
+      "help": "Arms text on path: a click on a path sets text that follows its curve, typed at once."
+    },
+    "canvasPlaceImage": {
+      "title": "Place a picture…",
+      "help": "Chooses a picture of the project and places it on a new layer, shrunk to fit inside the picture if it is larger, then arms the Move tool to place it."
+    },
     "canvasCropApply": {
       "title": "Applica il ritaglio",
       "help": "Ritaglia il documento sul riquadro posato. ⌘Z restituisce il riquadro e i pixel tagliati."

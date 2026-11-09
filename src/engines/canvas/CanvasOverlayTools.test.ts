@@ -7,6 +7,7 @@ import {
   drawOverlay,
   type OverlayContext,
   type OverlayScene,
+  type PathChrome,
   type ToolChrome,
 } from './CanvasOverlay'
 import { CanvasOverlay } from './CanvasOverlay'
@@ -41,6 +42,12 @@ function recorder(): { context: OverlayContext; calls: Call[] } {
     fillRect: record('fillRect'),
     strokeRect: record('strokeRect'),
     fillText: record('fillText'),
+    // Six pixels a character: what a slice's tag is measured by, the same every run.
+    measureText: (text: string) => {
+      calls.push({ op: 'measureText', args: [text] })
+      // `as`: the overlay reads a measure's width alone, of the dozen fields a browser gives.
+      return { width: text.length * 6 } as TextMetrics
+    },
     setLineDash: record('setLineDash'),
     textAlign: 'left',
     textBaseline: 'top',
@@ -112,6 +119,8 @@ const NO_TOOL: ToolChrome = {
   brushMark: null,
   gradient: null,
   cloneSource: null,
+  paths: [],
+  slices: [],
 }
 
 const RECT = { x: 10, y: 20, width: 30, height: 40 }
@@ -463,5 +472,69 @@ describe('the tool chrome', () => {
     // Twelve for the crop — four bands and eight grips — then the layer's own eight.
     expect(fills).toHaveLength(20)
     expect(fills[0]).toEqual([7, 11, 200, 40])
+  })
+})
+
+describe('a vector path and the slices', () => {
+  const path: PathChrome = {
+    contours: [
+      {
+        points: [
+          { x: 0, y: 0 },
+          { x: 10, y: 0 },
+        ],
+        closed: false,
+      },
+    ],
+    anchors: [
+      { at: { x: 0, y: 0 }, in: null, out: null },
+      { at: { x: 10, y: 0 }, in: { x: 5, y: 5 }, out: { x: 15, y: -5 } },
+    ],
+    lit: { anchor: 1, end: null },
+    next: { from: { x: 10, y: 0 }, to: { x: 20, y: 10 } },
+  }
+
+  it('draws its anchors as squares on screen, the lit one filled in the accent', () => {
+    const { context, calls } = recorder()
+    drawOverlay(context, toolScene({ paths: [path] }))
+
+    // Projected: (10, 0) at a scale of 2 from (7, 11) is (27, 11).
+    expect(opsOf(calls, 'fillRect')).toEqual([
+      [4, 8, 7, 7],
+      [24, 8, 7, 7],
+    ])
+    const inks = opsOf(calls, 'fillStyle').map(([ink]) => ink)
+    expect(inks.at(-1)).toBe('#accent')
+    expect(inks.at(-2)).toBe('#light')
+  })
+
+  it('draws each handle as a dot at the end of a line, and dashes the segment to come', () => {
+    const { context, calls } = recorder()
+    drawOverlay(context, toolScene({ paths: [path] }))
+
+    expect(opsOf(calls, 'arc').map(([x, y]) => [x, y])).toEqual([
+      [17, 21],
+      [37, 1],
+    ])
+    expect(opsOf(calls, 'setLineDash')).toContainEqual([[4, 3]])
+  })
+
+  it('names each slice on a tag in its corner, the active one in the accent with its grips', () => {
+    const { context, calls } = recorder()
+    drawOverlay(
+      context,
+      toolScene({
+        slices: [
+          { rect: { x: 0, y: 0, width: 40, height: 20 }, name: 'coin', active: true },
+          { rect: { x: 50, y: 0, width: 10, height: 10 }, name: 'gem', active: false },
+        ],
+      }),
+    )
+
+    expect(opsOf(calls, 'fillText')).toContainEqual(['coin', 9, 13])
+    // The tag of the second, cut to the box it names: 20 screen pixels wide at a scale of 2.
+    expect(opsOf(calls, 'fillRect')).toContainEqual([107, 11, 20, 14])
+    // The tag, then the eight grips of the active one, then the second's tag.
+    expect(opsOf(calls, 'fillRect')).toHaveLength(10)
   })
 })

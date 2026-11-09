@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { messageOf } from '@shared/guards'
+import { PICTURES } from '@shared/domain/asset'
+import { AssetDropTarget } from '@/components/AssetDropTarget'
 import { PANE_TOOLBAR_COLUMN, TRANSPARENCY_CHECKER, VIEWPORT_READOUT } from '@/components/styles'
 import { Toolbar } from '@/components/Toolbar/Toolbar'
 import { act } from '@/core/actions/registry'
@@ -9,6 +11,7 @@ import { RULER_SIZE } from '@/engines/canvas/CanvasOverlay'
 import { layerById, type TextLayer } from '@/engines/canvas/canvasState'
 import { addLayerId, removeLayer } from '@/engines/canvas/commands'
 import { DocumentsMessage } from '@/features/shell/Documents/DocumentsMessage'
+import { runCommand } from '@/features/shell/commandRunner'
 import { holdFrontScope } from '@/features/shell/frontVerbs'
 import { markDocumentModified, useFrontPath } from '@/features/shell/documents'
 import { isShownIn, panelsStore } from '@/features/shell/panels'
@@ -34,7 +37,15 @@ import { ZoomBar } from '../ZoomBar'
 import { ensurePicture, keepPicture, releasePicture, savesBeside } from '../imageFiles'
 import { IMAGE_KEYS } from '../imageKeys'
 import { onPictureChange, PICTURE_STORES } from '../imageMenus'
-import { armedBy, armingCommand, cursorFor, groupOf, IMAGE_TOOLS } from '../imageTools'
+import {
+  armedBy,
+  armingCommand,
+  cursorFor,
+  groupOf,
+  IMAGE_TOOLS,
+  PLACE_IMAGE,
+  placesImage,
+} from '../imageTools'
 import { ImageColors } from './ImageColors'
 import { ImageText } from './ImageText'
 import { ImageToolOptions } from './ImageToolOptions'
@@ -74,7 +85,7 @@ function endTyping(path: string, closed: string): void {
 }
 
 /**
- * The Text panel comes up while the text tool or a caption is armed, and Details comes back once
+ * The Text panel comes up while a type tool or a caption is armed, and Details comes back once
  * neither is — a caption's type is set while it is typed.
  */
 function useTextPanelFollow(path: string, front: boolean): void {
@@ -83,7 +94,7 @@ function useTextPanelFollow(path: string, front: boolean): void {
     const stack = state.entries[path]?.state
     return stack ? layerById(stack, stack.activeLayerId)?.kind === 'text' : false
   })
-  const wanted = front && (armed === 'text' || caption)
+  const wanted = front && (armed === 'text' || armed === 'textPath' || caption)
   useEffect(() => {
     if (!front) return
     const panels = panelsStore.getState()
@@ -127,6 +138,8 @@ function ImageStage({ path, front }: { path: string; front: boolean }) {
   )
 
   const arm = (group: string, mode?: string): void => {
+    // « Image… » arms nothing: it asks for a picture to place, as its menu row does.
+    if (placesImage(group, mode)) return void runCommand(PLACE_IMAGE)
     const tool = armedBy(group, mode)
     if (tool) act('image.setTool', { path, tool }, 'ui')
   }
@@ -136,7 +149,16 @@ function ImageStage({ path, front }: { path: string; front: boolean }) {
   return (
     <div className="flex h-full min-h-0">
       <div className={cn('relative min-w-0 flex-1 overflow-hidden', TRANSPARENCY_CHECKER)}>
-        <div ref={host} className="absolute inset-0" style={{ cursor: cursorFor(armed) }} />
+        {/* A picture dropped from the Content Browser is placed as a layer, as « Image… » places it. */}
+        <AssetDropTarget
+          accepts={PICTURES}
+          filesAreInternal
+          outlined={false}
+          onDrop={asset => act('image.placeImage', { path, source: asset.id }, 'ui')}
+          className="absolute inset-0"
+        >
+          <div ref={host} className="absolute inset-0" style={{ cursor: cursorFor(armed) }} />
+        </AssetDropTarget>
         {caption && (
           <ImageText
             key={caption.id}

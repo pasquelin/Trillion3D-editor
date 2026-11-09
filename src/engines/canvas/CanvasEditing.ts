@@ -183,7 +183,7 @@ export abstract class CanvasEditing extends CanvasPixels {
     if (!layer || layer.kind !== 'pixel' || layer.source === undefined) return
 
     const { source } = layer
-    void this.loadInto(key, this.options.urlOf(source)).catch(error =>
+    void this.loadInto(key, this.options.urlOf(source), false, layer.fit !== false).catch(error =>
       this.options.onProblem(source, error),
     )
   }

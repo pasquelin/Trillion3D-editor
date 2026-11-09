@@ -4,7 +4,7 @@ import type { BrushSettings } from './brush'
 import type { CanvasTool } from './canvasTool'
 import type { BrushTarget } from './canvasEngineSupport1'
 import type { RetouchEffect } from './retouch'
-import { CanvasPictures } from './CanvasPictures'
+import { CanvasVectors } from './CanvasVectors'
 import type { PaintRefusal } from './paintRule'
 
 export { BLEND_BY_MODE } from './canvasEngineSupport1'
@@ -12,12 +12,14 @@ export { OVERLAY_TOKENS } from './canvasEngineSupport2'
 export { FALLBACK_COLORS } from './canvasEngineSupport2'
 export type { GuidePort } from './canvasEngineSupport1'
 export type { LayerPort } from './canvasEngineSupport1'
+export type { PathPort } from './canvasEngineSupport1'
+export type { SlicePort } from './canvasEngineSupport1'
 export type { LayerPixels } from './canvasEngineSupport1'
 
 /** The tools a stroke can be laid with by call: the three that lay a disc where the hand goes. */
 export type StrokeTool = Extract<CanvasTool, 'brush' | 'pencil' | 'eraser'>
 
-export class CanvasEngine extends CanvasPictures {
+export class CanvasEngine extends CanvasVectors {
   /**
    * Moves the engine's surface — its canvas, its overlay, what the pointer and the wheel tell it —
    * into another element, its textures untouched. The editor's addition: a picture's tab is laid
@@ -62,7 +64,21 @@ export class CanvasEngine extends CanvasPictures {
     tool: StrokeTool,
     brush: BrushSettings,
   ): PaintRefusal | null {
-    return this.layAlong(points, tool, brush, null)
+    return this.layAlong([points], tool, brush, null)
+  }
+
+  /**
+   * Several strokes laid by call as ONE history entry — a path's subpaths, stroked as Photoshop's
+   * Stroke Path strokes them: each run of `runs` (document pixels) a drag of `tool` with `brush`,
+   * on a layer's own pixels (null: where the brush aims). Why nothing was painted, or null.
+   */
+  strokeRuns(
+    runs: readonly (readonly Point[])[],
+    tool: StrokeTool,
+    brush: BrushSettings,
+    layerId: string | null = null,
+  ): PaintRefusal | null {
+    return this.layAlong(runs, tool, brush, layerId)
   }
 
   /**
@@ -78,7 +94,7 @@ export class CanvasEngine extends CanvasPictures {
     brush: BrushSettings,
     layerId: string | null = null,
   ): PaintRefusal | null {
-    return this.layAlong(points, 'clone', brush, layerId, (target, first) =>
+    return this.layAlong([points], 'clone', brush, layerId, (target, first) =>
       this.beginSampling(target, { x: source.x - first.x, y: source.y - first.y }, first),
     )
   }
@@ -96,23 +112,24 @@ export class CanvasEngine extends CanvasPictures {
     strength: number,
     layerId: string | null = null,
   ): PaintRefusal | null {
-    return this.layAlong(points, effect, brush, layerId, (target, first) =>
+    return this.layAlong([points], effect, brush, layerId, (target, first) =>
       this.beginSampling(target, { x: 0, y: 0 }, first, strength),
     )
   }
 
   /**
    * What a stroke by call is: armed with `tool` and `brush`, aimed at `layerId`'s pixels (null:
-   * where the brush aims), opened by `begin` — false when it cannot be — then the dabs, one entry.
+   * where the brush aims), opened by `begin` — false when it cannot be — then the dabs of each
+   * run, all of them one entry.
    */
   private layAlong(
-    points: readonly Point[],
+    runs: readonly (readonly Point[])[],
     tool: CanvasTool,
     brush: BrushSettings,
     layerId: string | null,
     begin: (target: BrushTarget, first: Point) => boolean = () => true,
   ): PaintRefusal | null {
-    const [first, ...rest] = points
+    const first = runs.find(run => run.length > 0)?.[0]
     if (!first) return null
     if (this.gesture.kind !== 'none') return 'paintBusy'
 
@@ -127,11 +144,14 @@ export class CanvasEngine extends CanvasPictures {
       if (!begin(target, first)) return 'paintBusy'
       this.beginPixels(target)
       recording = true
-      this.dab(target, [first])
-      let from = first
-      for (const point of rest) {
-        this.stroke(target, from, point)
-        from = point
+      for (const [start, ...rest] of runs) {
+        if (!start) continue
+        this.dab(target, [start])
+        let from = start
+        for (const point of rest) {
+          this.stroke(target, from, point)
+          from = point
+        }
       }
       this.render()
       return null

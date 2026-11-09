@@ -3,6 +3,8 @@ import { commandId, type Command } from '@/core/history'
 import { sameSize, type Point, type Size } from '../core/geometry'
 import { anchoredAt, applyTo, layerMatrix, levelMatrix, levelOf, rehung } from './layerSpace'
 import { reframed } from './reframe'
+import { coveredBy } from './tiles'
+import { mapSubpaths } from './vectorPath'
 import {
   allLayers,
   canMoveLayer,
@@ -22,7 +24,9 @@ import {
   type Guide,
   type Layer,
   type Rect,
+  type Slice,
   type Transform,
+  type VectorPath,
 } from './canvasState'
 
 /**
@@ -296,6 +300,37 @@ function guidesThrough(guides: readonly Guide[], map: (point: Point) => Point): 
   })
 }
 
+/** The paths carried through a map of the whole document: every anchor and every handle. */
+const pathsThrough = (paths: readonly VectorPath[], map: (point: Point) => Point): VectorPath[] =>
+  paths.map(path => ({ ...path, subpaths: mapSubpaths(path.subpaths, map) }))
+
+/**
+ * The slices carried through a map of the whole document — a turn, a mirror, a resample: two
+ * opposite corners mapped, which a mirror swaps, and the box between them.
+ */
+function slicesThrough(slices: readonly Slice[], map: (point: Point) => Point): Slice[] {
+  return slices.map(slice => {
+    const one = map({ x: slice.x, y: slice.y })
+    const two = map({ x: slice.x + slice.width, y: slice.y + slice.height })
+    const x = Math.min(one.x, two.x)
+    const y = Math.min(one.y, two.y)
+    return { ...slice, x, y, width: Math.max(one.x, two.x) - x, height: Math.max(one.y, two.y) - y }
+  })
+}
+
+/**
+ * The slices as a new frame `frame` sees them — a crop, a canvas size: moved with its corner and
+ * cut to it, whole pixels; what it leaves out is no more of the picture, and one left with
+ * nothing goes.
+ */
+function slicesIn(slices: readonly Slice[], frame: Rect): Slice[] {
+  const size = { width: sided(frame.width), height: sided(frame.height) }
+  return slices.flatMap(slice => {
+    const kept = coveredBy({ ...slice, x: slice.x - frame.x, y: slice.y - frame.y }, size)
+    return kept.width > 0 && kept.height > 0 ? [{ ...slice, ...kept }] : []
+  })
+}
+
 /**
  * Every layer carried through a map of the whole document. The caller writes the linear half —
  * the scales, the angles — and this solves `x`/`y` so the content lands where the map sends it.
@@ -333,6 +368,8 @@ function remapped(
     width: size.width,
     height: size.height,
     guides: guidesThrough(state.guides, map),
+    paths: pathsThrough(state.paths, map),
+    slices: slicesThrough(state.slices, map),
     layers: levels === 'top' ? state.layers.map(moved) : mapLayers(state.layers, moved),
   }
 }
@@ -350,6 +387,7 @@ export function resizeCanvas(width: number, height: number): Command<CanvasState
       ...state,
       width: sided(width),
       height: sided(height),
+      slices: slicesIn(state.slices, { x: 0, y: 0, width, height }),
       layers: reframed(state, { x: 0, y: 0, width, height }).layers,
     }),
     state => sizedAt(state, width, height),
@@ -373,6 +411,17 @@ function resampledDrawing(layer: Layer, scaleX: number, scaleY: number): Layer {
       ...layer,
       size: layer.size * even,
       box: layer.box && { width: layer.box.width * scaleX, height: layer.box.height * scaleY },
+      ...(layer.along && {
+        along: {
+          ...layer.along,
+          offset: layer.along.offset * even,
+          subpath:
+            mapSubpaths([layer.along.subpath], point => ({
+              x: point.x * scaleX,
+              y: point.y * scaleY,
+            }))[0] ?? layer.along.subpath,
+        },
+      }),
     }
   if (layer.kind === 'shape')
     return {
@@ -380,6 +429,12 @@ function resampledDrawing(layer: Layer, scaleX: number, scaleY: number): Layer {
       from: { x: layer.from.x * scaleX, y: layer.from.y * scaleY },
       to: { x: layer.to.x * scaleX, y: layer.to.y * scaleY },
       stroke: layer.stroke && { ...layer.stroke, width: layer.stroke.width * even },
+      ...(layer.subpaths && {
+        subpaths: mapSubpaths(layer.subpaths, point => ({
+          x: point.x * scaleX,
+          y: point.y * scaleY,
+        })),
+      }),
     }
   return layer
 }
@@ -404,6 +459,8 @@ export function resizeImage(width: number, height: number): Command<CanvasState>
         ...state,
         ...size,
         guides: guidesThrough(state.guides, scaled),
+        paths: pathsThrough(state.paths, scaled),
+        slices: slicesThrough(state.slices, scaled),
         layers: mapLayers(state.layers, layer => ({
           ...resampledDrawing(layer, scaleX, scaleY),
           transform: { ...layer.transform, ...scaled(layer.transform) },
@@ -546,6 +603,9 @@ export function cropToRect(rect: Rect): Command<CanvasState> {
       })).filter(
         guide => guide.position >= 0 && guide.position <= (guide.axis === 'x' ? width : height),
       ),
+      // A path keeps what passes the edge — it is drawn past the picture's edge too.
+      paths: pathsThrough(state.paths, point => ({ x: point.x - rect.x, y: point.y - rect.y })),
+      slices: slicesIn(state.slices, rect),
       layers: reframed(state, rect).layers,
     }),
     state => sizedAt(state, rect.width, rect.height) && rect.x === 0 && rect.y === 0,

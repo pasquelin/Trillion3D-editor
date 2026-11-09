@@ -40,10 +40,13 @@ export abstract class CanvasBrush extends CanvasViewport {
   protected forgetHover(): void {
     // The refusal is dropped alongside the grip: a refusing tool holds no chrome, so a guard on
     // the grip alone left `not-allowed` on screen after arming a tool that refuses nothing.
-    if (!this.hover && !this.refused && !this.overSelection) return
+    if (!this.hover && !this.refused && !this.overSelection && !this.penLit && !this.vectorCursor)
+      return
     this.hover = null
     this.refused = false
     this.overSelection = false
+    this.penLit = null
+    this.vectorCursor = null
     // Never over a cursor something else owns: a gesture holds its own for as long as it runs —
     // a pan keeps `grabbing` across every frame it moves the view by — and space held is a pan
     // in waiting that `releaseSpace` will give back.

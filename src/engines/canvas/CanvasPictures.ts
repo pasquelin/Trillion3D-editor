@@ -46,7 +46,7 @@ const NOTHING: RgbaImage = { width: 0, height: 0, pixels: new Uint8ClampedArray(
  * `.psd`) carries, where the `.ora` keeps the surfaces themselves. And the thumbnails of the
  * Layers rows, drawn again for the surfaces written since they were last drawn.
  */
-export class CanvasPictures extends CanvasMasks {
+export abstract class CanvasPictures extends CanvasMasks {
   /**
    * Every layer with pixels of its own (a group and an adjustment have none), bottom first, each
    * read back only as it is taken: a caller that packs one before asking for the next holds one

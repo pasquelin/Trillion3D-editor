@@ -22,8 +22,16 @@ import { canvasEntryOf, forgetCanvas, holdCanvas, markCanvasReady } from '@/stor
 import { useCanvasViews } from '@/stores/canvasViews'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import { IMAGE_MENU, IMAGE_VIEW_ROWS } from './imageMenus'
-import { engineToolOf, groupOf, IMAGE_TOOL_IDS, toolArming } from './imageTools'
+import { IMAGE_EXPORT_MENU, IMAGE_MENU, IMAGE_VIEW_ROWS } from './imageMenus'
+import {
+  armingCommand,
+  engineToolOf,
+  groupOf,
+  IMAGE_TOOL_IDS,
+  IMAGE_TOOLS,
+  placesImage,
+  toolArming,
+} from './imageTools'
 import { stackMenuRows } from './components/layerMenu'
 import { REFUSAL_KEYS } from './layerRules'
 import { PICTURE_KINDS } from './pictureKinds'
@@ -104,6 +112,48 @@ describe('the image editor in the menus', () => {
     expect(groupOf('fill')).toEqual({ group: 'fill', mode: 'fill' })
     expect(groupOf('gradient')).toEqual({ group: 'fill', mode: 'gradient' })
     expect(engineToolOf('gradient')).toEqual({ tool: 'gradient', selection: null, shape: null })
+  })
+
+  // Photoshop's P, and the second tool of the frame's and the type's buttons on ⇧, as the others.
+  it('arms the pen with P, the slices with ⇧C and words on a path with ⇧T, modes of their buttons', () => {
+    expect(commandFor('KeyP', 'canvas', {})).toBe('canvas.toolPen')
+    expect(commandFor('Shift+KeyC', 'canvas', {})).toBe('canvas.toolSlice')
+    expect(commandFor('Shift+KeyT', 'canvas', {})).toBe('canvas.toolTextPath')
+    for (const id of ['canvas.toolPen', 'canvas.toolSlice', 'canvas.toolTextPath'])
+      expect(conflicts({})).not.toContain(id)
+    expect(groupOf('pen')).toEqual({ group: 'paint', mode: 'pen' })
+    expect(groupOf('slice')).toEqual({ group: 'frame', mode: 'slice' })
+    expect(groupOf('textPath')).toEqual({ group: 'text', mode: 'path' })
+    expect(engineToolOf('textPath')).toEqual({ tool: 'textPath', selection: null, shape: null })
+  })
+
+  it('greys no tool of the column, and has no Section', () => {
+    const modes = IMAGE_TOOLS.flatMap(tool => tool.modes ?? [])
+    expect(modes.filter(mode => mode.disabled)).toEqual([])
+    expect(modes.map(mode => mode.id)).not.toContain('section')
+  })
+
+  it('places a picture from « Image… » and from Image › Place a picture, one command', () => {
+    expect(placesImage('shape', 'image')).toBe(true)
+    expect(placesImage('shape', 'star')).toBe(false)
+    expect(armingCommand('shape', 'image')).toBe('canvas.placeImage')
+    const row = menuRows(IMAGE_MENU).find(
+      one => 'binding' in one && one.binding === 'canvas.placeImage',
+    )
+    expect(row).toMatchObject({ type: 'command', command: 'placeImage' })
+  })
+
+  it('exports the slices from File › Export the picture, greyed while there are none', () => {
+    useProjectStore.setState({ fs: memoryFileSystem({}), roles: {} })
+    holdCanvas(WALL, DEFAULT_CANVAS, [])
+    markCanvasReady(canvasEntryOf(WALL)?.generation ?? 0)
+    useFrontDocument.setState({ id: documentId('image', WALL) })
+    const row = IMAGE_EXPORT_MENU.entries.find(
+      one => one.type === 'action' && one.action === 'image.exportSlices',
+    )
+    if (row?.type !== 'action') throw new Error('no row')
+
+    expect(row.refuses?.()).toBe(i18n.t(REFUSAL_KEYS.noSlices))
   })
 
   it('offers the Image menu and the picture’s view only while a picture is in front', () => {

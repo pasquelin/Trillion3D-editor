@@ -12,8 +12,9 @@ import {
   GUIDE_AXES,
   IDENTITY,
   isDialKind,
-  SHAPE_KINDS,
+  LAYER_SHAPES,
   TEXT_ALIGNS,
+  TEXT_SIDES,
   UNLOCKED,
   type AdjustmentKind,
   type CanvasState,
@@ -23,10 +24,15 @@ import {
   type Layer,
   type LayerBase,
   type LayerLocks,
+  type PathAnchor,
   type ShapeLayer,
   type ShapeStroke,
+  type Slice,
+  type Subpath,
+  type TextAlong,
   type TextLayer,
   type Transform,
+  type VectorPath,
 } from './canvasState'
 import { allLayers, clampOpacity, isGroup } from './canvasStateTree'
 
@@ -57,21 +63,98 @@ function reviveText(source: Record<string, unknown>, base: LayerBase): TextLayer
     align: oneOf(TEXT_ALIGNS, source.align, 'left'),
     lineHeight: typeof source.lineHeight === 'number' ? source.lineHeight : DEFAULT_LINE_HEIGHT,
     tracking: typeof source.tracking === 'number' ? source.tracking : 0,
+    ...reviveAlong(source.along),
+  }
+}
+
+/** A caption's path, kept only when it still has a segment to run along. */
+function reviveAlong(raw: unknown): { along?: TextAlong } {
+  if (!isRecord(raw)) return {}
+  const [subpath] = reviveSubpaths([raw.subpath])
+  if (!subpath || subpath.anchors.length < 2) return {}
+  return {
+    along: {
+      subpath,
+      offset: typeof raw.offset === 'number' ? raw.offset : 0,
+      side: oneOf(TEXT_SIDES, raw.side, 'above'),
+    },
   }
 }
 
 function reviveShape(source: Record<string, unknown>, base: LayerBase): ShapeLayer {
+  const shape = oneOf(LAYER_SHAPES, source.shape, 'rectangle')
   return {
     ...base,
     kind: 'shape',
-    shape: oneOf(SHAPE_KINDS, source.shape, 'rectangle'),
+    shape,
     from: revivePoint(source.from),
     to: revivePoint(source.to),
     sides: typeof source.sides === 'number' ? source.sides : DEFAULT_SHAPE_SIDES,
     fill: typeof source.fill === 'number' ? source.fill : null,
     stroke: reviveStroke(source.stroke),
+    ...(shape === 'path' ? { subpaths: reviveSubpaths(source.subpaths) } : {}),
   }
 }
+
+/** A handle, or none: anything that is not a point is no handle. */
+function reviveHandle(raw: unknown): { x: number; y: number } | null {
+  if (!isRecord(raw) || typeof raw.x !== 'number' || typeof raw.y !== 'number') return null
+  return { x: raw.x, y: raw.y }
+}
+
+function reviveAnchor(raw: unknown): PathAnchor[] {
+  if (!isRecord(raw) || typeof raw.x !== 'number' || typeof raw.y !== 'number') return []
+  return [
+    {
+      x: raw.x,
+      y: raw.y,
+      in: reviveHandle(raw.in),
+      out: reviveHandle(raw.out),
+      smooth: raw.smooth === true,
+    },
+  ]
+}
+
+/** A path's runs of anchors; one with none is no run, and one closed needs two to join. */
+function reviveSubpaths(raw: unknown): Subpath[] {
+  if (!Array.isArray(raw)) return []
+  return raw.flatMap(entry => {
+    if (!isRecord(entry) || !Array.isArray(entry.anchors)) return []
+    const anchors = entry.anchors.flatMap(reviveAnchor)
+    return anchors.length > 0
+      ? [{ anchors, closed: entry.closed === true && anchors.length > 1 }]
+      : []
+  })
+}
+
+/** Ids unique across the list, as the layers' are: two paths sharing one would edit together. */
+function reviveNamed<T extends { id: string }>(
+  raw: unknown,
+  revive: (source: Record<string, unknown>, id: string, name: string) => T | null,
+): T[] {
+  if (!Array.isArray(raw)) return []
+  const seen = new Set<string>()
+  return raw.flatMap(entry => {
+    if (!isRecord(entry) || typeof entry.id !== 'string' || seen.has(entry.id)) return []
+    const name = typeof entry.name === 'string' ? entry.name : entry.id
+    const revived = revive(entry, entry.id, name)
+    if (!revived) return []
+    seen.add(entry.id)
+    return [revived]
+  })
+}
+
+const revivePaths = (raw: unknown): VectorPath[] =>
+  reviveNamed(raw, (source, id, name) => ({ id, name, subpaths: reviveSubpaths(source.subpaths) }))
+
+/** A slice keeps a size: one of nothing is no picture to cut. */
+const reviveSlices = (raw: unknown): Slice[] =>
+  reviveNamed(raw, (source, id, name) => {
+    const { x, y, width, height } = source
+    if (typeof x !== 'number' || typeof y !== 'number') return null
+    if (typeof width !== 'number' || typeof height !== 'number') return null
+    return width > 0 && height > 0 ? { id, name, x, y, width, height } : null
+  })
 
 function reviveBase(source: Record<string, unknown>): LayerBase | null {
   if (typeof source.id !== 'string') return null
@@ -110,6 +193,7 @@ function reviveLayer(raw: unknown, seen: Set<string>): Layer | null {
     kind: 'pixel',
     fill: typeof source.fill === 'number' ? source.fill : undefined,
     source: typeof source.source === 'string' ? source.source : undefined,
+    ...(source.fit === false ? { fit: false } : {}),
   }
 }
 
@@ -252,6 +336,8 @@ export function deserializeCanvas(raw: string): CanvasState {
           ? active
           : (allLayers(layers).find(layer => !isGroup(layer))?.id ?? null),
       guides: reviveGuides(source.guides),
+      paths: revivePaths(source.paths),
+      slices: reviveSlices(source.slices),
     }
   } catch {
     return DEFAULT_CANVAS

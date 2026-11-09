@@ -502,7 +502,22 @@
       "setAdjustment": "Régler un calque de réglage",
       "rotate": "Faire pivoter une image",
       "flip": "Retourner une image ou des calques",
-      "resizeImage": "Changer la taille d’une image (rééchantillonner)"
+      "resizeImage": "Changer la taille d’une image (rééchantillonner)",
+      "addPath": "Ajouter un tracé à l’image",
+      "setPath": "Modifier un tracé de l’image",
+      "removePath": "Supprimer un tracé de l’image",
+      "selectPath": "Choisir le tracé actif de l’image",
+      "pathToSelection": "Sélectionner l’intérieur d’un tracé",
+      "fillPath": "Remplir un tracé",
+      "strokePath": "Passer le pinceau le long d’un tracé",
+      "pathToShape": "Faire d’un tracé un calque de forme",
+      "addTextOnPath": "Poser du texte le long d’un tracé",
+      "addSlice": "Ajouter une tranche à l’image",
+      "setSlice": "Modifier une tranche de l’image",
+      "removeSlice": "Supprimer une tranche de l’image",
+      "selectSlice": "Choisir la tranche active de l’image",
+      "exportSlices": "Exporter les tranches de l’image",
+      "placeImage": "Placer une image sur un nouveau calque"
     },
     "sound": {
       "setRealtime": "Son en temps réel",
