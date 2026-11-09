@@ -521,7 +521,10 @@
       "sharedStages_other": "{{count, number}} oggetti seguono queste fasi, compreso questo: modificarle qui le cambia per tutti.",
       "build": "Genera gli HLOD",
       "rebuild": "Rigenera gli HLOD",
-      "rebuildHint": "Rifà i modelli della scena visti da lontano, con queste distanze. Avviene in background: puoi continuare a lavorare, la riga in fondo allo schermo mostra l’avanzamento."
+      "rebuildHint": "Rifà i modelli della scena visti da lontano, con queste distanze. Avviene in background: puoi continuare a lavorare, la riga in fondo allo schermo mostra l’avanzamento.",
+      "buildRow": "HLOD della scena",
+      "buildRunning": "Una generazione è già in corso: la riga in fondo allo schermo mostra l’avanzamento.",
+      "builtUpToDate": "Gli HLOD sono aggiornati. Cambia una distanza o sposta un edificio per poterli rigenerare."
     }
   }
 }

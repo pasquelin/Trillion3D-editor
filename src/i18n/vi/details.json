@@ -521,7 +521,10 @@
       "sharedStages_other": "{{count, number}} vật thể theo các bước này, kể cả vật thể này: đổi chúng ở đây sẽ đổi cho tất cả.",
       "build": "Tạo HLOD",
       "rebuild": "Tạo lại HLOD",
-      "rebuildHint": "Làm lại các mô hình nhìn từ xa của cảnh với các khoảng cách này. Chạy ở chế độ nền: bạn có thể tiếp tục làm việc, dòng ở cuối màn hình cho biết tiến độ."
+      "rebuildHint": "Làm lại các mô hình nhìn từ xa của cảnh với các khoảng cách này. Chạy ở chế độ nền: bạn có thể tiếp tục làm việc, dòng ở cuối màn hình cho biết tiến độ.",
+      "buildRow": "HLOD của cảnh",
+      "buildRunning": "Một lần tạo đang chạy: dòng ở cuối màn hình cho biết tiến độ.",
+      "builtUpToDate": "HLOD đã được cập nhật. Hãy đổi một khoảng cách hoặc di chuyển một tòa nhà để tạo lại."
     }
   }
 }
