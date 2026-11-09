@@ -398,7 +398,7 @@ Un texte et une forme, que Pixi dessine lui-même, gardent une couleur linéaire
 (`inkOn`, `linearOf`). Un remplissage, celui d'un tracé compris, passe par `flood`, qui pose sa
 feuille par `inked` : jamais le blanc de la couverture écrit comme lumière. Une image en octets
 posée sur une image en flottants — une image placée, le PNG d'un calque — est décodée en lumière
-linéaire au moment où elle est dessinée dans la surface (`drawLoadedTexture`, `linearizing`, une
+linéaire au moment où elle est dessinée dans la surface (`drawTexture`, `linearizing`, une
 passe que le moteur tient comme `straightening`), comme la vue la réencode : un gris sRGB 128
 devient 0,216, jamais 0,502 délavé. La lumière se lit par
 `readLight` (`readFloat`) : ce qui est montré, dessiné dans une texture du format de l'image, rendu
@@ -1331,8 +1331,12 @@ placée est un calque de pixels qui nomme son image (`source`), dessinée à sa 
 fois dessinée, la surface est à elle (`fromDocument`) : un ⌘Z qui la rend ne redessine pas l'image
 sur ce qu'on y a peint, mais un calque défait avant que son image arrive la reçoit à son retour ;
 et une image décodée après les pixels enregistrés du calque, à la réouverture, n'est pas posée
-dessus. Les pixels enregistrés se décodent comme elle, par la page (`createImageBitmap`,
-`drawBitmap` en `clear`) : aucune URL, aucun cache de chargeur de Pixi ;
+dessus. Le double d'un calque placé garde sa `source` : la copie de ses pixels porte sa
+revendication (`claimedPictures`, `copyInto`), et l'image n'est pas redessinée sur la copie. Les
+pixels enregistrés se décodent comme elle, par la page (`createImageBitmap`, `drawBitmap` en
+`clear`, `drawTexture`) : aucune URL, aucun cache de chargeur de Pixi. Chaque décodage — une
+source, des pixels enregistrés, la lumière d'une image en flottants — passe par `afterDecode` :
+remonté ou sa surface refaite entre-temps, ce qu'il a décodé est lâché, jamais posé ailleurs ;
 « Image… » et Image › Placer une image… passent par le sélecteur des emplacements de fichiers
 (`mountedAssetPicker`, `placeChosenPicture`), et un dépôt depuis le Navigateur de contenu sur la
 toile par `AssetDropTarget`. L'export des tranches lit chaque rectangle tel que l'onglet le montre

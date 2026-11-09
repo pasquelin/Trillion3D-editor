@@ -326,6 +326,23 @@ describe('a float picture', () => {
     expect(noFloat.reasons).toEqual(['library'])
   })
 
+  // Decoded off the page's thread with no guard, it was poured into whatever surface stood there
+  // once it came back — a surface built afresh by the mount that followed.
+  it('pours nothing once the engine was mounted again during the decode', async () => {
+    const { engine } = await mounted(floating())
+    const light = encodeRgbe(new Float32Array(8 * 4 * 4).fill(2), 8, 4)
+    gpu.floatUploads.length = 0
+    const pouring = engine.restoreSnapshot({ layerId: 'sky', mask: false, data: light })
+    engine.dispose()
+    const second = document.createElement('div')
+    document.body.appendChild(second)
+    await engine.mount(second)
+
+    await pouring
+
+    expect(gpu.floatUploads).toEqual([])
+  })
+
   it('decodes its file into its surface, its light past 1 kept', async () => {
     const pixels = new Float32Array(8 * 4 * 4).fill(1)
     pixels[0] = 4000
