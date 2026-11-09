@@ -463,6 +463,18 @@ triangleBudget, threads, ramBudgetMb, cache, onProgress, signal, compilerModule 
          `level.buildHlod`) ; la construction tourne dans la page seule.
        - **À ajouter au moteur** : cacher un acteur d'un monde chargé (ou le remplacer par son
          modèle à jour) sans recompiler, pour garder le monde affiché quand un seul acteur change.
+     - **Construction à l'enregistrement (épingle `d9ad1546c9`)** :
+       - **Fait au moteur** (`50b37ca5fa`) : un atlas automatique s'arrête à 1024, et tout atlas
+         est réduit pour tenir dans 2 Go (`hlod-atlas-lowered`). Avant, la construction d'une
+         ville prenait une demi-heure et dépassait la mémoire de la page : l'éditeur la relance
+         donc de nouveau à chaque enregistrement qui change le monde de la scène.
+         `hlodCellInfo` et `hlodCellsOf` répondent maintenant par une promesse.
+       - **Constat** (session moteur, 9 novembre 2026) : la cuisson d'une couche `approximate` dont
+         `approximation.multiSampling` vaut 3, 5, 6 ou 7 n'est pas sûre à cette épingle.
+       - **En attendant** : `level.buildHlod` refuse une telle couche, en la nommant, et dit de
+         prendre 0, 2, 4 ou 8.
+       - **À ajouter au moteur** : la correction, déjà en cours dans la session moteur ; à
+         l'épingle suivante, retirer ce refus (`buildHlodAction.ts`).
 - **HLOD dans un modèle compilé (côté éditeur)** : la fenêtre Compilation reçoit des réglages
   propres à chaque modèle (préremplis depuis ceux du projet, enregistrés avec le modèle), un
   bouton « Recompiler », et la couche HLOD choisie objet par objet, écrite dans les options du
@@ -792,22 +804,6 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
 - **À ajouter au moteur** : un rayon et une largeur de roue donnés en option, et un couple moteur
   absolu à côté du couple par kilogramme.
 
-## Profondeur de champ animée
-
-- **Constat** : changer l'objectif d'une passe `depthOfField` déjà dessinée (`focusDistance`,
-  `aperture`) peut lever « Cannot set properties of undefined (setting 'steps') » et arrêter le
-  rendu du monde. Cause lue dans le moteur : `bindIdentity.ts` range la première identité dans la
-  case 1, la case 0 reste vide tant que les entrées de la passe ne changent pas, et
-  `dofHeld.ts` (`for (const made of held.made) made.steps = undefined`, quand le plan change mais
-  pas ses groupes) parcourt ce tableau troué. Mesuré sur le modèle `postProcessing` : le plan
-  `Shot` (mise au point de 15 à 2 m) arrête le jeu à 0,3 s ; sans l'écriture de la mise au point,
-  il joue. Une passe fixe, elle, tient : la vue de l'éditeur navigue sans arrêt avec la sienne.
-- **En attendant** : rien de sûr côté page (remplacer la passe à chaque changement échoue aussi,
-  le moteur replanifiant seul). La démonstration `postProcessing` s'arrête au
-  début de sa mise au point.
-- **À ajouter au moteur** : sauter les cases vides dans `dofHeld.ts`
-  (`if (made) made.steps = undefined`), ou ne pas laisser de trou dans `held.made`.
-
 ## Modes d'affichage du viewport (ceux d'AI Desktop Studio)
 
 - **Constat** : le viewport porte les dix modes d'ADS (`src/engine/displayMode.ts`), mais quatre
@@ -1132,6 +1128,11 @@ Mesures : `docs/fr/audit-performances.md`.
   sont à faire.
 - **À ajouter au moteur** : `material.instance(parent, values)`, `material.parameterCollection`, un
   nœud d’appel de sous-graphe.
+- **Fait au moteur** (vu à l’épingle `d9ad1546c9`, `nodeSpecs.ts`) : son graphe a ses propres nœuds
+  d’appel de fonction (`call`, et `functionInput` typé, avec sa valeur d’aperçu par défaut) et de
+  paramètre de collection (`collectionParameter`). L’éditeur les nomme mais ne les offre pas
+  encore dans la palette : il résout toujours les siens avant le moteur. Les lui confier est un lot
+  à part.
 
 ## Un matériau porté dans deux mondes
 
@@ -1198,18 +1199,6 @@ Mesures : `docs/fr/audit-performances.md`.
 - **À ajouter au moteur** : des sous-graphes nommés (entrées, sorties) dans `MaterialGraph`, une
   promesse « compilé » par matériau (ou une capture qui attend les programmes du monde), et un
   aperçu d’un nœud de graphe sans monde.
-
-## Volumes et matériaux de post-process
-
-- **Constat** : un matériau de volume ne se voit que si le brouillard du ciel a un volume
-  (`heightFog.volumetric`), sans avertissement sinon ; un matériau de post-process porté par un
-  maillage est dessiné avec le matériau par défaut, sans message. Les emplacements
-  `translucencyAfterDof`, `ssrInput` et `replacingTonemapper` sont acceptés mais jamais dessinés.
-- **En attendant** : l’aperçu d’un volume allume le brouillard volumétrique ; le post-process est
-  porté par les Réglages du monde (`settings.post.materials`), pas par un maillage ; l’éditeur
-  n’offre que les quatre emplacements dessinés.
-- **À ajouter au moteur** : un avertissement pour un volume sans brouillard volumétrique et pour un
-  domaine porté par ce qui ne le dessine pas, les trois emplacements manquants.
 
 ## Particules
 
@@ -1767,3 +1756,12 @@ et `engine.schema` les gardent : un agent peut encore les écrire, sans effet.
 - **À ajouter au moteur** : tenir les pages par géométrie, pas par tableau, ou compter les
   géométries qui tiennent un même tableau. L'éditeur pourrait alors partager une géométrie par
   bloc entre les nœuds qui le dessinent.
+- **Constat** (épingle `d9ad1546c9`, vu le 2026-11-09) : même avec une copie par géométrie, une
+  géométrie lâchée pendant que la session du monde s'ouvre la fait échouer pour de bon
+  (`PAGE_STREAM_FAILED: held:222 … HELD_PAGE_RELEASED`). Les maillages ajoutés ensuite sont dans
+  la scène mais jamais dessinés. Vu sur `block-1.glb` restauré au chargement de la page : ni cadres
+  ni vitres. Le rouvrir ensuite marche.
+- **En attendant** : fermer l'onglet du modèle et le rouvrir.
+- **À ajouter au moteur** : en cours dans la session moteur, sans règle d'ordre pour la page :
+  oublier les pages d'une géométrie lâchée, laisser de côté une géométrie dont le flux échoue,
+  et ouvrir une session pour les maillages ajoutés après un échec.

@@ -428,7 +428,12 @@
       "source": "ソース",
       "address": "アドレス指定",
       "attributes": "属性",
-      "function": "マテリアル関数"
+      "function": "マテリアル関数",
+      "outputs": "出力",
+      "type": "種類",
+      "usePreviewValueAsDefault": "プレビューを既定値に",
+      "called": "呼び出し済み",
+      "collection": "コレクション"
     },
     "propHints": {
       "value": "ノードの値。パラメーターでは、インスタンスがオーバーライドする値",
@@ -490,7 +495,12 @@
       "attributes": "2つの属性テクスチャのうち、どちらを読み込むか",
       "function": "このノードが計算するマテリアル関数ファイル（.mtlx）。選び直すと、そのピンを読み直します",
       "pinName": "ピンの名前。関数の呼び出し側に表示され、そこで接続される名前です",
-      "pinValue": "呼び出し側がこの入力に何も接続しないときの値"
+      "pinValue": "呼び出し側がこの入力に何も接続しないときの値",
+      "outputs": "関数呼び出しが返す値の数。値ごとに出力ピンが 1 つ",
+      "type": "入力の値の種類：数値、2・3・4 成分のベクトル、またはテクスチャ。広い値は切り詰められ、数値は繰り返されます",
+      "usePreviewValueAsDefault": "呼び出しがこの入力に何もつながないとき、プレビュー値を読みます。オフにすると、そのような呼び出しは拒否されます",
+      "called": "エンジンが呼び出しを展開するときに設定します。入力はプレビューではなく、呼び出しがつないだものを読みます",
+      "collection": "このノードが名前付きの値を読むパラメーターコレクション。そこで変更すると、それを読むすべてのマテリアルが変わります"
     },
     "outputInactive": "このブレンドモードでは効果がありません — {{hint}}",
     "functionDescription": "他のマテリアルが呼び出すグラフです。「関数入力」ノードは呼び出し側が入力するピン、「関数出力」ノードは呼び出しが返すピンです。",
@@ -516,11 +526,14 @@
       "fromMaterialExpression": "グラフから"
     },
     "blendableLocation": "場所",
-    "blendableLocationHint": "マテリアルが画像に合流する位置：被写界深度の前後、ブルームの前、またはトーンマッピングの後",
+    "blendableLocationHint": "マテリアルが画像に加わる位置：被写界深度の前または後、その後の半透明の上、スクリーン反射が読む画像、ブルームの前、トーンマッピングの代わり、またはその後",
     "blendableLocations": {
       "sceneColorBeforeDof": "被写界深度の前",
       "sceneColorAfterDof": "被写界深度の後",
+      "translucencyAfterDof": "半透明の上、被写界深度の後",
+      "ssrInput": "スクリーン反射が読む画像",
       "sceneColorBeforeBloom": "ブルームの前",
+      "replacingTonemapper": "トーンマッピングの代わり",
       "sceneColorAfterTonemapping": "トーンマッピングの後"
     },
     "blendablePriority": "優先度",

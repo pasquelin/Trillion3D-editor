@@ -7495,7 +7495,10 @@
      "customDepthStencilValue": "747d16",
      "name": "3bb662",
      "matrixAutoUpdate": "4f0b01",
-     "matrixWorldNeedsUpdate": "76c587"
+     "matrixWorldNeedsUpdate": "76c587",
+     "visibleInReflections": "db3e4d",
+     "visibleInRayTracing": "6ebaad",
+     "affectIndirectLighting": "4c65a8"
     },
     "object": {
      "type": "b41109",
@@ -7525,7 +7528,11 @@
      "customDepthStencilValue": "c7107f",
      "name": "534a01",
      "matrixAutoUpdate": "5a4410",
-     "matrixWorldNeedsUpdate": "fd96b8"
+     "matrixWorldNeedsUpdate": "fd96b8",
+     "visibleInReflections": "458902",
+     "visibleInRayTracing": "4dbf9d",
+     "affectIndirectLighting": "bd4f9d",
+     "maxDrawDistance": "efda9a"
     },
     "body": {
      "type": "01e16f",
@@ -7535,7 +7542,9 @@
      "ccd": "796bef",
      "decorative": "f18da2",
      "friction": "1b8039",
-     "restitution": "ca1dbb"
+     "restitution": "ca1dbb",
+     "maxAngularVelocity": "a7bd89",
+     "startAwake": "12f76d"
     },
     "physicsWorld": {
      "simulationRange": "45bdd0",
@@ -9972,7 +9981,10 @@
       "customDepthStencilValue": "fac8dd",
       "name": "c62a23",
       "matrixAutoUpdate": "2d5999",
-      "matrixWorldNeedsUpdate": "68885d"
+      "matrixWorldNeedsUpdate": "68885d",
+      "visibleInReflections": "b424ca",
+      "visibleInRayTracing": "6d1791",
+      "affectIndirectLighting": "997d1c"
      },
      "object": {
       "type": "a67ea2",
@@ -10002,7 +10014,11 @@
       "customDepthStencilValue": "40cff1",
       "name": "c62a23",
       "matrixAutoUpdate": "2d5999",
-      "matrixWorldNeedsUpdate": "68885d"
+      "matrixWorldNeedsUpdate": "68885d",
+      "visibleInReflections": "b424ca",
+      "visibleInRayTracing": "6d1791",
+      "affectIndirectLighting": "997d1c",
+      "maxDrawDistance": "06b44b"
      },
      "body": {
       "type": "3265bf",
@@ -10012,7 +10028,9 @@
       "ccd": "a6d165",
       "decorative": "cbef1b",
       "friction": "4f1c8a",
-      "restitution": "1a083b"
+      "restitution": "1a083b",
+      "maxAngularVelocity": "1fdb6c",
+      "startAwake": "3636e9"
      },
      "physicsWorld": {
       "simulationRange": "56f5dd",
@@ -10218,7 +10236,8 @@
       },
       "domain": {
        "lightFunction": "570799",
-       "postProcess": "ffe09d"
+       "postProcess": "ffe09d",
+       "deferredDecal": "9cac17"
       }
      },
      "object": {
@@ -14714,7 +14733,12 @@
     "source": "53dbe1",
     "address": "da7167",
     "attributes": "68a037",
-    "function": "ec3b45"
+    "function": "ec3b45",
+    "outputs": "579a7c",
+    "type": "766d64",
+    "usePreviewValueAsDefault": "19ec1b",
+    "called": "6d5cc4",
+    "collection": "087c0b"
    },
    "propHints": {
     "value": "d8c452",
@@ -14776,7 +14800,12 @@
     "attributes": "7abc40",
     "function": "366c4b",
     "pinName": "5895f8",
-    "pinValue": "1c32f5"
+    "pinValue": "1c32f5",
+    "outputs": "caea6e",
+    "type": "0c1636",
+    "usePreviewValueAsDefault": "5d3ca4",
+    "called": "c1d735",
+    "collection": "c9e28f"
    },
    "outputInactive": "d26887",
    "functionDescription": "8fa6b0",
@@ -14802,11 +14831,14 @@
     "fromMaterialExpression": "2c89c4"
    },
    "blendableLocation": "c10fef",
-   "blendableLocationHint": "8852aa",
+   "blendableLocationHint": "e743a1",
    "blendableLocations": {
     "sceneColorBeforeDof": "b79301",
     "sceneColorAfterDof": "8463b2",
+    "translucencyAfterDof": "323c14",
+    "ssrInput": "1dbcc6",
     "sceneColorBeforeBloom": "f399d3",
+    "replacingTonemapper": "214d59",
     "sceneColorAfterTonemapping": "86bdc9"
    },
    "blendablePriority": "776ec9",

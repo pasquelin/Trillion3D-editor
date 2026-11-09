@@ -15,10 +15,20 @@ export function useStandIns(id: string | null): readonly number[] {
   useEffect(() => {
     if (id === null) return
     let asked = 0
+    let latest = 0
+    let live = true
     let stopFrames = () => {}
     const ask = () => {
-      const found = currentViewport()?.hlodLevelsOf(id) ?? []
-      setLevels(held => (held.join() === found.join() ? held : found))
+      const turn = ++latest
+      // The last question's answer only, and none once the actor is no longer shown; a view
+      // closing answers nothing.
+      void (currentViewport()?.hlodLevelsOf(id) ?? Promise.resolve([])).then(
+        found => {
+          if (live && turn === latest)
+            setLevels(held => (held.join() === found.join() ? held : found))
+        },
+        () => undefined,
+      )
     }
     const follow = () => {
       stopFrames()
@@ -34,6 +44,7 @@ export function useStandIns(id: string | null): readonly number[] {
     follow()
     const stopViewport = watchViewport(follow)
     return () => {
+      live = false
       stopViewport()
       stopFrames()
     }

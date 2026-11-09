@@ -52,7 +52,6 @@ export { COLLISION_CHANNELS, COLLISION_PROFILES, ENABLED, RESPONSE, defaultProfi
 /** Tables the engine keeps module-private: exported for this build only, so their fields can be
  *  listed without asking the engine to publish them (an engine gap, `docs/fr/ecarts-moteur.md`). */
 const PRIVATE_TABLES: Record<string, string> = {
-  'modules/sky/sunPart.ts': 'SUN_LIGHT_RULES',
   'scene/core/atmosphere.ts': 'ATMOSPHERE_DEFAULTS',
   'physics/collisionChannels.ts': 'ENABLED',
 }
