@@ -18,6 +18,9 @@ import {
   unpackOpenRaster,
 } from './openRasterFile'
 
+/** A container unpacked whole, its stack read first, as a caller reads it. */
+const unpacked = (bytes: Uint8Array) => unpackOpenRaster(bytes, openRasterStackOf(bytes))
+
 // AI Desktop Studio's `main/assets/openRasterFile.test.ts`, for the half the page carries: the
 // container written and read whole. The streamed head and the tile reads stay in ADS.
 
@@ -252,7 +255,7 @@ describe('reading an OpenRaster container back', () => {
   it('gives back the stack it was handed, the flatten left zipped', () => {
     const written = document()
 
-    expect(unpackOpenRaster(packOpenRaster(written))).toEqual(readBack(written))
+    expect(unpacked(packOpenRaster(written))).toEqual(readBack(written))
   })
 
   it('gives back a nested group with its children', () => {
@@ -278,7 +281,7 @@ describe('reading an OpenRaster container back', () => {
       ],
     })
 
-    expect(unpackOpenRaster(packOpenRaster(written))).toEqual(readBack(written))
+    expect(unpacked(packOpenRaster(written))).toEqual(readBack(written))
   })
 
   /**
@@ -286,7 +289,7 @@ describe('reading an OpenRaster container back', () => {
    * opening it must give back what it DOES hold rather than refusing.
    */
   it('reads a container written without any studio state', () => {
-    const read = unpackOpenRaster(packOpenRaster(document({ stack: stack({ studio: '' }) })))
+    const read = unpacked(packOpenRaster(document({ stack: stack({ studio: '' }) })))
 
     expect(read.stack.studio).toBe('')
     expect(read.stack.nodes).toHaveLength(2)
@@ -299,7 +302,7 @@ describe('reading an OpenRaster container back', () => {
   it('carries back the pixels no layer element names', () => {
     const written = document({ surfaces: surfaces([{ path: 'data/m_a.png', png: PNG }]) })
 
-    expect(unpackOpenRaster(packOpenRaster(written)).surfaces).toContainEqual({
+    expect(unpacked(packOpenRaster(written)).surfaces).toContainEqual({
       path: 'data/m_a.png',
       png: PNG,
     })
@@ -316,7 +319,7 @@ const foreign = (stack: string): Uint8Array =>
 
 describe('reading foreign OpenRaster containers', () => {
   it('reads an attribute whose name ends another one, whatever the order', () => {
-    const read = unpackOpenRaster(
+    const read = unpacked(
       foreign(
         `<image version="0.0.3" w="64" h="32"><stack>` +
           `<layer composite-op="svg:src-over" name="Ink" opacity="0.25" src="data/ink.png" ` +
@@ -340,7 +343,7 @@ describe('reading foreign OpenRaster containers', () => {
     ['1.5', 1],
     ['-2', 0],
   ])('reads an opacity of %s as %s rather than as a number nothing can draw', (written, read) => {
-    const stack = unpackOpenRaster(
+    const stack = unpacked(
       foreign(
         `<image version="0.0.3" w="64" h="32"><stack>` +
           `<layer src="data/ink.png" name="Ink" x="0" y="0" opacity="${written}" ` +
@@ -362,7 +365,7 @@ describe('reading foreign OpenRaster containers', () => {
    * It needs GIMP installed, so it is written in `.claude/etat-formats-ouverts.md` instead.
    */
   it('reads the stack an installed GIMP actually wrote', () => {
-    const read = unpackOpenRaster(
+    const read = unpacked(
       foreign(
         `<image w="64" h="32"><stack>` +
           `<layer src="data/000.png" name="Encre GIMP" x="0" y="0" opacity="0.4" ` +
@@ -390,7 +393,7 @@ describe('reading foreign OpenRaster containers', () => {
    * defaults are the whole of what is on trial here, and `groups` is declared interchange.
    */
   it('reads a group an installed GIMP actually wrote, defaults and all', () => {
-    const read = unpackOpenRaster(
+    const read = unpacked(
       foreign(
         `<image w="64" h="32"><stack>` +
           `<stack name="Groupe GIMP" opacity="0.6" visibility="visible" ` +
@@ -418,7 +421,7 @@ describe('reading foreign OpenRaster containers', () => {
    * « has no name » imported such a file as ONE group wrapping the whole document.
    */
   it('takes the root stack for the image itself, even when it is named', () => {
-    const read = unpackOpenRaster(
+    const read = unpacked(
       foreign(
         `<image version="0.0.3" w="64" h="32">` +
           `<stack name="root" opacity="1" visibility="visible" composite-op="svg:src-over">` +
@@ -433,7 +436,7 @@ describe('reading foreign OpenRaster containers', () => {
   })
 
   it('refuses bytes that are not an OpenRaster container', () => {
-    expect(() => unpackOpenRaster(packOpenRaster(document()).slice(0, 20))).toThrow()
+    expect(() => unpacked(packOpenRaster(document()).slice(0, 20))).toThrow()
   })
 })
 

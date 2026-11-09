@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mergedPictureOf, unpackOpenRaster } from '@shared/domain/openRasterFile'
+import { mergedPictureOf, openRasterStackOf } from '@shared/domain/openRasterFile'
 import { decodePng } from '@shared/domain/png'
 import { registerActions, runAction } from '@/core/actions/registry'
 import type { LayerPixels } from '@/engines/canvas/CanvasEngine'
@@ -201,7 +201,7 @@ describe('saving a PNG', () => {
     await saveDocument('image', WALL, 'ui')
 
     const container = await fs.read('Textures/Wall.ora')
-    expect(unpackOpenRaster(container).stack.nodes.map(node => node.name)).toEqual(['Ink', 'Wall'])
+    expect(openRasterStackOf(container).nodes.map(node => node.name)).toEqual(['Ink', 'Wall'])
     expect(mergedPictureOf(container)).toEqual(FLAT)
     expect(await fs.read(WALL)).toEqual(FLAT)
   })

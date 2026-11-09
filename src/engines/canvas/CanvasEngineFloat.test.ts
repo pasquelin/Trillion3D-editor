@@ -11,6 +11,7 @@ import { encodeRgbe } from '@shared/domain/rgbe'
 import {
   canvasGpu,
   type FilterPass,
+  flushMicrotasks,
   mounted,
   nextFrame,
   press,
@@ -230,9 +231,17 @@ describe('a float picture', () => {
   it('lays a picture of bytes placed on it as the light it shows', async () => {
     const { engine } = await mounted(floating())
     const from = gpu.sprites.length
+    const placed = (id: string, source: string) => ({ ...pixelLayer(id, id), source })
 
-    await engine.loadInto('sky', '/@project/Textures/Wall.png')
-    await engine.loadInto('sky', '/@project/Textures/Roof.png')
+    engine.apply({
+      ...floating(),
+      layers: [
+        pixelLayer('sky', 'Sky'),
+        placed('wall', 'Textures/Wall.png'),
+        placed('roof', 'Textures/Roof.png'),
+      ],
+    })
+    await flushMicrotasks()
 
     expect(linearizedSince(from)).toBe(true)
     // One pass the engine holds, as its straightening is: none built per picture.
@@ -247,9 +256,10 @@ describe('a float picture', () => {
     await hdr.engine.restoreSnapshot({ layerId: 'sky', mask: false, data: light })
     expect(linearizedSince(from)).toBe(false)
 
-    const png = await mounted(stacked([pixelLayer('wall', 'Wall')]))
     const since = gpu.sprites.length
-    await png.engine.loadInto('wall', '/@project/Textures/Wall.png')
+    await mounted(stacked([{ ...pixelLayer('wall', 'Wall'), source: 'Textures/Wall.png' }]))
+    await flushMicrotasks()
+    expect(gpu.decoded).toEqual(['Textures/Wall.png'])
     expect(linearizedSince(since)).toBe(false)
   })
 
@@ -326,7 +336,6 @@ describe('a float picture', () => {
     const [poured] = gpu.floatUploads
     expect(poured).toMatchObject({ width: 8, height: 4 })
     expect(poured?.pixels[0]).toBeGreaterThan(3900)
-    expect(gpu.loaded).toEqual([])
   })
 
   // OpenEXR stores colours multiplied by their alpha, as a surface holds them: never twice.

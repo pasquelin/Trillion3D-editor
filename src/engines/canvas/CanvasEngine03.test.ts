@@ -218,30 +218,11 @@ describe('painting into a mask', () => {
 })
 
 describe('loading a picture into a layer', () => {
-  const URL = '/@project/test-project/take-1'
-
-  it('draws it into the texture of the layer it names', async () => {
-    const { engine } = await mounted(stacked([pixelLayer('a', 'A'), pixelLayer('b', 'B')]))
-    canvasGpu().painted = []
-
-    await engine.loadInto('b', URL)
-
-    expect(canvasGpu().painted).toEqual([1])
-  })
-
-  // The scheme carries no extension, so nothing in the URL tells Pixi what to make of it.
-  it('names the parser, which the scheme cannot tell Pixi by itself', async () => {
-    const { engine } = await mounted()
-
-    await engine.loadInto('layer-1', URL)
-
-    expect(canvasGpu().loaded).toEqual([{ src: URL, parser: 'texture' }])
-  })
-
   it('lays it inside the document without deforming it', async () => {
     const { engine } = await mounted()
 
-    await engine.loadInto('layer-1', URL)
+    engine.apply(stacked([{ ...pixelLayer('a', 'A'), source: 'take-1' }]))
+    await flushMicrotasks()
 
     // 200×100 in a 1024² document: it already fits, so it keeps its size and is centred.
     const laid = canvasGpu().sprites.at(-1)
@@ -273,12 +254,10 @@ describe('loading a picture into a layer', () => {
     // `as`: the engine reads a bitmap's size and closes it, all this one has.
     const decode = async () => bitmap as unknown as ImageBitmap
     const { engine } = await mounted(DEFAULT_CANVAS, 'brush', undefined, { decode })
-    canvasGpu().loaded = []
 
     engine.apply(stacked([pixelLayer('layer-1', 'Background'), laid]))
     await flushMicrotasks()
 
-    expect(canvasGpu().loaded).toEqual([])
     // 2048 × 512 shrunk into the 1024² document, its proportions kept, and centred.
     expect(canvasGpu().sprites.at(-1)).toMatchObject({
       size: { width: 1024, height: 256 },
@@ -305,14 +284,61 @@ describe('loading a picture into a layer', () => {
     const laid = { ...pixelLayer('a', 'A'), source: 'asset-7' }
     const { engine } = await mounted()
     await engine.restoreSnapshot({ layerId: 'a', mask: false, data: SAVED })
-    canvasGpu().loaded = []
 
     engine.apply(stacked([pixelLayer('layer-1', 'Background'), laid]))
     await flushMicrotasks()
 
-    expect(canvasGpu().loaded).toHaveLength(1)
-    expect(canvasGpu().loaded[0]?.src.startsWith('blob:')).toBe(true)
     expect(canvasGpu().decoded).toEqual([])
+  })
+
+  /** A decode the case resolves by hand, each in turn, and what each bitmap became. */
+  function decodedByHand() {
+    const waiting: (() => void)[] = []
+    const closed: number[] = []
+    const decode = (source: string) =>
+      new Promise<ImageBitmap>(resolve => {
+        const made = canvasGpu().decoded.push(source) - 1
+        // `as`: the engine reads a bitmap's size and closes it, all this one has.
+        const bitmap = { width: 200, height: 100, close: () => void closed.push(made) }
+        waiting.push(() => resolve(bitmap as unknown as ImageBitmap))
+      })
+    return { decode, land: () => waiting.shift()?.(), closed }
+  }
+
+  // Its saved pixels in first, the picture decoded after them lay over the saved layer.
+  it('never draws a layer’s picture over the saved pixels that claimed it during the decode', async () => {
+    const { decode, land } = decodedByHand()
+    const laid = { ...pixelLayer('a', 'A'), source: 'asset-7' }
+    const { engine } = await mounted(stacked([laid]), 'brush', undefined, { decode })
+    await engine.restoreSnapshot({ layerId: 'a', mask: false, data: SAVED })
+    canvasGpu().painted = []
+
+    land()
+    await flushMicrotasks()
+
+    expect(canvasGpu().decoded).toEqual(['asset-7'])
+    expect(canvasGpu().painted).toEqual([])
+  })
+
+  // Undone while its picture was decoding, the layer came back claimed, and stayed empty.
+  it('draws the picture of a layer brought back before it ever landed', async () => {
+    const { decode, land, closed } = decodedByHand()
+    const background = pixelLayer('layer-1', 'Background')
+    const laid = { ...pixelLayer('a', 'A'), source: 'anim.gif' }
+    const { engine } = await mounted(stacked([background]), 'brush', undefined, { decode })
+    engine.apply(stacked([background, laid]))
+    engine.apply(stacked([background]))
+    land()
+    await flushMicrotasks()
+
+    engine.apply(stacked([background, laid]))
+    canvasGpu().painted = []
+    land()
+    await flushMicrotasks()
+
+    expect(canvasGpu().decoded).toEqual(['anim.gif', 'anim.gif'])
+    expect(closed).toEqual([0, 1])
+    expect(canvasGpu().painted).toHaveLength(1)
   })
 
   /**
@@ -369,31 +395,24 @@ describe('loading a picture into a layer', () => {
     await flushMicrotasks()
 
     engine.apply(stacked([pixelLayer('layer-1', 'Background')]))
-    canvasGpu().loaded = []
     engine.apply(stacked([laid]))
     await flushMicrotasks()
 
-    expect(canvasGpu().loaded).toEqual([])
     expect(canvasGpu().decoded).toEqual([])
-  })
-
-  it('does nothing at all for a layer it does not hold', async () => {
-    const { engine } = await mounted()
-    canvasGpu().painted = []
-
-    await expect(engine.loadInto('never-built', URL)).resolves.toBeNull()
-    expect(canvasGpu().painted).toEqual([])
   })
 
   // Drawing into a texture the GPU has already freed is an error, not a no-op.
   it('drops the picture when the document closed while it was in flight', async () => {
-    const { engine } = await mounted()
-    const loading = engine.loadInto('layer-1', URL)
+    const { decode, land, closed } = decodedByHand()
+    const { engine } = await mounted(DEFAULT_CANVAS, 'brush', undefined, { decode })
+    engine.apply(stacked([{ ...pixelLayer('a', 'A'), source: 'take-1' }]))
     engine.dispose()
     canvasGpu().painted = []
 
-    await loading
+    land()
+    await flushMicrotasks()
 
     expect(canvasGpu().painted).toEqual([])
+    expect(closed).toEqual([0])
   })
 })

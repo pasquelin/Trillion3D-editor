@@ -1327,8 +1327,12 @@ depuis la précédente de ce que mesure leur paire, crénage compris (`CanvasTex
 par paire et non par début de mot), pied au milieu sur le tracé et tournée comme lui ; le champ de
 saisie reste transparent et la courbe dessine les mots pendant la frappe, `standsAside`). L'image
 placée est un calque de pixels qui nomme son image (`source`), dessinée à sa naissance par
-`loadSource`, réduite pour tenir dans l'image ou, `fit: false`, à sa taille (`containIn`), et
-jamais à nouveau sur une surface qui revient au ⌘Z avec ce qu'on y a peint (`fromDocument`) ;
+`loadSource`, réduite pour tenir dans l'image ou, `fit: false`, à sa taille (`containIn`). Une
+fois dessinée, la surface est à elle (`fromDocument`) : un ⌘Z qui la rend ne redessine pas l'image
+sur ce qu'on y a peint, mais un calque défait avant que son image arrive la reçoit à son retour ;
+et une image décodée après les pixels enregistrés du calque, à la réouverture, n'est pas posée
+dessus. Les pixels enregistrés se décodent comme elle, par la page (`createImageBitmap`,
+`drawBitmap` en `clear`) : aucune URL, aucun cache de chargeur de Pixi ;
 « Image… » et Image › Placer une image… passent par le sélecteur des emplacements de fichiers
 (`mountedAssetPicker`, `placeChosenPicture`), et un dépôt depuis le Navigateur de contenu sur la
 toile par `AssetDropTarget`. L'export des tranches lit chaque rectangle tel que l'onglet le montre
