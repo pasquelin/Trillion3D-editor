@@ -583,11 +583,11 @@ describe('a picture past the largest side', () => {
     expect(spec.isDirty?.(BIG)).toBe(false)
   })
 
-  it('is refused layered too, and opens reduced as the picture it shows, its .ora left alone', async () => {
+  /** Big saved in layers at its own size, 2100 × 50, then let go: its `.ora`'s bytes. */
+  async function savedInLayers(): Promise<Uint8Array> {
     await ensurePicture(BIG, true)
     const { state } = canvasEntryOf(BIG) ?? { state: null }
     if (!state) throw new Error('not held')
-    // Its layers as a save keeps them beside it, at the size the picture was: 2100 × 50.
     holdCanvas(
       BIG,
       { ...state, width: 2100, height: 50, layers: [...state.layers, pixelLayer('ink', 'Ink')] },
@@ -609,6 +609,11 @@ describe('a picture past the largest side', () => {
     await saveDocument('image', BIG, 'ui')
     const container = await fs.read('Textures/Big.ora')
     forgetCanvas(BIG)
+    return container
+  }
+
+  it('is refused layered too, and opens reduced as the picture it shows, its .ora left alone', async () => {
+    const container = await savedInLayers()
 
     await expect(ensurePicture(BIG)).rejects.toThrow('2100 × 50')
     await ensurePicture(BIG, true)
@@ -618,9 +623,25 @@ describe('a picture past the largest side', () => {
     expect(await fs.read('Textures/Big.ora')).toEqual(container)
   })
 
+  // Its .ora holds every layer at the file's own size: a flat save took it for the stale layers of
+  // the picture, and away.
+  it('saved reduced, flat, leaves its .ora as it is, at its first save and after', async () => {
+    const container = await savedInLayers()
+    await ensurePicture(BIG, true)
+    mountTab(BIG)
+
+    expect(await runAction('image.save', { path: BIG }, 'mcp')).toMatchObject({ ok: true })
+    stroke(BIG)
+    expect(await runAction('image.save', { path: BIG }, 'mcp')).toMatchObject({ ok: true })
+
+    expect(await fs.read(BIG)).toEqual(FLAT)
+    expect(await fs.read('Textures/Big.ora')).toEqual(container)
+  })
+
+  // Decoded from the bytes read for its header: the engine loads nothing more.
   it('is decoded reduced for a layer born from it, and one that fits as it is', async () => {
     expect(await fittedPicture(BIG)).toMatchObject(REDUCED)
-    expect(await fittedPicture(WALL)).toBeNull()
+    expect(await fittedPicture(WALL)).toMatchObject({ width: 4, height: 2 })
   })
 
   it('written from outside past it, is read again reduced, unsaved, and said', async () => {

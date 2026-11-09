@@ -631,7 +631,7 @@ const pixiDouble = {
       return Promise.resolve({ width: 200, height: 100 })
     },
     // Saved pixels go in through a blob URL the loader is then told to forget: its cache is
-    // keyed on the whole source string, and a data URL of a 4K layer would sit in it for good.
+    // keyed on the whole source string, and a data URL of a 2048² layer would sit in it for good.
     unload: (src: string) => {
       gpu.unloaded.push(src)
       return Promise.resolve()

@@ -86,7 +86,7 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
   }
 
   /**
-   * A picture already decoded — reduced past the largest side a picture has (`fitted`) — drawn into
+   * A picture already decoded (`fitted`) — reduced past the largest side a picture has — drawn into
    * a layer's surface as `loadInto` lays one, then let go: no cache holds it.
    */
   protected drawBitmap(layerId: string, bitmap: ImageBitmap, fit: PixelLayer['fit']): void {

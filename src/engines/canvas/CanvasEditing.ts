@@ -132,7 +132,7 @@ export abstract class CanvasEditing extends CanvasPixels {
   /**
    * Saved pixels into a surface, through a blob URL the loader forgets afterwards.
    *
-   * The cache is keyed on the WHOLE source string, so a data URL of a 4K layer would be held for
+   * The cache is keyed on the WHOLE source string, so a data URL of a 2048² layer would be held for
    * the life of the window — the very megabytes this stopped putting in a string. `unload` and
    * `revokeObjectURL` give the BYTES back; Pixi's resolver keeps its own entry per URL string,
    * which nothing public clears — a few hundred bytes per surface restored, for the session.
