@@ -15,20 +15,32 @@ type CarSpec = {
   /** The full-lock radius the engine reads its steering from, `wheelbase / sin(lock)`. */
   turnRadius: number
   suspensionTravel: number
-  /** Absent when the body's mass is the engine's to weigh: its own machine's torque then. */
+  /** ADS's peak torque, N·m, whatever the body weighs; the engine takes none at 0, only a ratio. */
+  maxTorque?: number
   torquePerKg?: number
+  /** Metres as the wheels are drawn: ADS's sizes on the body's scale, as its wheels stand. */
+  wheelRadius: number
+  wheelWidth: number
 }
 
 /** A lock of nothing: a radius so large the engine's `asin(wheelbase / radius)` is nought. */
 const STRAIGHT = 1e6
 
-export function carSpecOf(settings: VehicleSettings, wheelbase: number, mass?: number): CarSpec {
+export function carSpecOf(
+  settings: VehicleSettings,
+  wheelbase: number,
+  scale: { x: number; y: number },
+): CarSpec {
   const lock = settings.maxSteerAngle * DEG
   return {
     drive: settings.drive,
     turnRadius: lock > 0 && wheelbase > 0 ? wheelbase / Math.sin(lock) : STRAIGHT,
     suspensionTravel: settings.suspensionLength,
-    ...(mass !== undefined && mass > 0 ? { torquePerKg: settings.maxTorque / mass } : {}),
+    // A cart nobody drives: no torque, which the engine says as a share of nothing per kilogram.
+    ...(settings.maxTorque > 0 ? { maxTorque: settings.maxTorque } : { torquePerKg: 0 }),
+    // The engine reads a wheel's radius across its height and its width along x (`sizeOf`).
+    wheelRadius: settings.wheelRadius * Math.abs(scale.y),
+    wheelWidth: settings.wheelWidth * Math.abs(scale.x),
   }
 }
 

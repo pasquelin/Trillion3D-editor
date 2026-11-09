@@ -145,7 +145,7 @@ describe('the material graph edits', () => {
     expect(kinds[0]).toBe(STATIC_SWITCH)
     expect(kinds).toContain('lerp')
     expect(kinds).not.toContain('sceneTexture')
-    expect(kinds).not.toContain('vertexColor')
+    expect(kinds).toContain('vertexColor')
     expect(kinds).toContain(REROUTE)
     expect(paletteKinds(table, 'postProcess')).toContain('sceneTexture')
   })
