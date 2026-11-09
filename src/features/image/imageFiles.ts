@@ -49,7 +49,7 @@ import { followPicture, readyCanvasHost } from './canvasHosts'
 import { drawsPlain } from './layerRules'
 import type { Recompiled } from '@/features/character/sourceFile'
 import { modelPictureKind, readModelPicture, writeModelPicture } from './modelPictures'
-import { LOSSY_QUALITY } from './pictureEncoding'
+import { LOSSY_QUALITY } from '@/helpers/pictureEncoding'
 import { pictureSizeOf } from './pictureSize'
 
 /**

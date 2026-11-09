@@ -413,6 +413,12 @@ async function writeManifestLast<T>(
   for (const file of manifests) await write(file)
 }
 
+/** Job `id` drawn as writing its compile's `total` files, none written yet. */
+const startWriting = (
+  id: string,
+  compiled: Pick<CompileJob, 'total' | 'triangles' | 'compileMs'>,
+): void => patchJob(id, { state: 'writing', phase: 'write', ratio: 1, completed: 0, ...compiled })
+
 /** The compiled cache, into the project; the previous compile of that model replaced. */
 async function download(id: string, event: Extract<BridgeEvent, { type: 'compileDone' }>) {
   const link = bridgeLink()
@@ -422,15 +428,7 @@ async function download(id: string, event: Extract<BridgeEvent, { type: 'compile
     // Failed while it waited — the bridge gone, its project left —: nothing comes down.
     const now = jobById(id)
     if (!now || isFinal(now)) return false
-    patchJob(id, {
-      state: 'writing',
-      phase: 'write',
-      ratio: 1,
-      completed: 0,
-      total: event.files.length,
-      triangles: event.triangles,
-      compileMs: event.ms,
-    })
+    startWriting(id, { total: event.files.length, triangles: event.triangles, compileMs: event.ms })
     return true
   })
   if (!writes) return void (await release(link, id))
@@ -493,7 +491,7 @@ let pageBusy = false
  * `task` in the page's turn, in the queue of `kind`: what it answers once its turn has come. One
  * that throws at once rejects as one that rejects, and the queue goes on.
  */
-export function inPageTurn<T>(kind: 'model' | 'world', task: () => Promise<T>): Promise<T> {
+function inPageTurn<T>(kind: 'model' | 'world', task: () => Promise<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     pageQueues[kind].push(() => Promise.resolve().then(task).then(resolve, reject))
     void nextInPage()
@@ -796,11 +794,7 @@ async function writeInPage(
     // Stopped as the compile ended, or while it waited: its folder is not written, nor the job
     // drawn as writing.
     signal.throwIfAborted()
-    patchJob(job.id, {
-      state: 'writing',
-      phase: 'write',
-      ratio: 1,
-      completed: 0,
+    startWriting(job.id, {
       total: write.length,
       triangles: result.selectedTriangles,
       compileMs: wallMs === null ? null : Math.round(wallMs),

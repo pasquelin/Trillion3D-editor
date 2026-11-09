@@ -29,7 +29,7 @@ import { editing } from './actionSupport'
 import { ensurePicture, movePicture, needsLayers, rereadPicture } from './imageFiles'
 
 // The browser's canvas fills a new picture; jsdom has none, so the same pixels are encoded here.
-vi.mock('./pictureEncoding', () => ({
+vi.mock('@/helpers/pictureEncoding', () => ({
   LOSSY_QUALITY: 0.9,
   filledPng: async (width: number, height: number, color: string | null) => {
     const pixels = new Uint8ClampedArray(width * height * 4)

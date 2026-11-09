@@ -13,6 +13,13 @@ import {
 } from '@/generation/generationInputs'
 import { GeneratorPicture } from './GeneratorPicture'
 
+/** Where each source was taken from, written out: a key built from the origin is one no search finds. */
+const FROM: Record<GenerationInput['origin'], string> = {
+  explorer: 'generation.sourceFrom_explorer',
+  picture: 'generation.sourceFrom_picture',
+  result: 'generation.sourceFrom_result',
+}
+
 export type GeneratorSourcesProps = {
   inputs: readonly GenerationInput[]
   /** Takes one input back off, where it was picked. */
@@ -38,11 +45,7 @@ export function GeneratorSources({ inputs, onWithdraw }: GeneratorSourcesProps) 
           key={`${input.path}:${input.origin}`}
           media={<FilePicture path={input.path} />}
           title={input.label}
-          subtitle={
-            input.role === 'mask'
-              ? t('generation.sourceMask')
-              : t(`generation.sourceFrom_${input.origin}`)
-          }
+          subtitle={input.role === 'mask' ? t('generation.sourceMask') : t(FROM[input.origin])}
           actions={
             !isWithdrawable(input) ? undefined : (
               <ToolButton

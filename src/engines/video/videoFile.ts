@@ -1,4 +1,5 @@
 import { THUMBNAIL_SIZE } from '@shared/domain/project'
+import { pngOf } from '@/helpers/pictureEncoding'
 
 /**
  * A film of the project in the page: what a sky plays and what its Content Browser tile shows. The
@@ -73,9 +74,7 @@ export async function videoThumbnail(bytes: Uint8Array): Promise<Uint8Array | nu
   const { video, release } = loaded
   try {
     const canvas = firstFrame(video, THUMBNAIL_SIZE)
-    if (!canvas) return null
-    const blob = await canvas.convertToBlob({ type: 'image/png' })
-    return new Uint8Array(await blob.arrayBuffer())
+    return canvas && (await pngOf(canvas))
   } finally {
     release()
   }
