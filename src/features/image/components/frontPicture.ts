@@ -46,12 +46,15 @@ export const usePictureStack = (path: string | null): PictureStack | null =>
 /** Its vector paths and slices, apart from the stack: a pen's drag rewrites them every frame. */
 export type PictureVectors = Pick<CanvasState, 'paths' | 'slices'>
 
-/** Its paths and slices, once its file is read; null before. Compared field by field too. */
-export const usePictureVectors = (path: string): PictureVectors | null =>
+/** What a picture not read yet holds: no path, no slice — one object, a stable snapshot. */
+const NO_VECTORS: PictureVectors = { paths: [], slices: [] }
+
+/** Its paths and slices — none before its file is read. Compared field by field too. */
+export const usePictureVectors = (path: string): PictureVectors =>
   useCanvases(
     useShallow(state => {
       const held = state.entries[path]?.state
-      return held ? { paths: held.paths, slices: held.slices } : null
+      return held ? { paths: held.paths, slices: held.slices } : NO_VECTORS
     }),
   )
 

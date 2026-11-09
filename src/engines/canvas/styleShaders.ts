@@ -8,8 +8,9 @@ import { FRAGMENT_PRELUDE } from './shaderPrelude'
  * Each starts with the canvas's own prelude (`FRAGMENT_PRELUDE`), `#version 300 es` first: without
  * it Pixi compiles a program as GLSL ES 1.00 (`GlProgram`), whose loops cannot run to a bound read
  * from a uniform and which has no `texelFetch`. Each pass is a mesh over its whole target
- * (`STYLE_VERTEX`), so the pixel a fragment writes is `written()`, and each reads what it needs with
- * `texelFetch`, a texel at a time from a texture bound by name, at its own size.
+ * (`meshPasses.ts`), so the pixel a fragment writes is `written()`, and each reads what it needs with
+ * `texelFetch`, a texel at a time from a texture bound by name, at its own size. The mattes are
+ * halved and blurred through the Filter menu's own passes (`stylePasses.ts`).
  *
  * The layer's pixels come in premultiplied, as the GPU holds them: a pass that works on colour
  * divides it out first.
@@ -24,24 +25,6 @@ uniform highp vec4 uInputSize;
 // The target's pixel this fragment writes: the quad covers the target, whose size uInputSize is.
 ivec2 written() {
   return ivec2(floor(vTextureCoord * uInputSize.xy));
-}
-`
-
-/**
- * Every pass's vertex: the unit quad its mesh is scaled to the target by, placed as Pixi places a
- * mesh (its globals and its own transform), and where in the quad each fragment lies.
- */
-export const STYLE_VERTEX = /* glsl */ `in vec2 aPosition;
-out vec2 vTextureCoord;
-
-uniform mat3 uProjectionMatrix;
-uniform mat3 uWorldTransformMatrix;
-uniform mat3 uTransformMatrix;
-
-void main(void) {
-  mat3 placed = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
-  gl_Position = vec4((placed * vec3(aPosition, 1.0)).xy, 0.0, 1.0);
-  vTextureCoord = aPosition;
 }
 `
 
@@ -182,50 +165,6 @@ void main(void) {
     for (int x = 0; x <= 1; x++) sum += matteAt(min(corner + ivec2(x, y), last));
   }
   finalColor = vec4(sum / 4.0);
-}
-`
-
-/** A matte, or any one-channel level, halved again: each pixel the mean of its four. */
-const HALF_FRAGMENT = /* glsl */ `${HEAD}
-uniform sampler2D uLevel;
-uniform vec2 uLevelSize;
-
-void main(void) {
-  ivec2 corner = written() * 2;
-  ivec2 last = ivec2(uLevelSize) - 1;
-  float sum = 0.0;
-  for (int y = 0; y <= 1; y++) {
-    for (int x = 0; x <= 1; x++) sum += texelFetch(uLevel, min(corner + ivec2(x, y), last), 0).r;
-  }
-  finalColor = vec4(sum / 4.0);
-}
-`
-
-/**
- * One axis of a Gaussian over a level, its taps a pixel apart — never spread wider, which combs:
- * a wide blur runs on a smaller level (`blurPlan`). Each tap held to the level's edge.
- */
-const BLUR_FRAGMENT = /* glsl */ `${HEAD}
-uniform sampler2D uLevel;
-uniform vec2 uLevelSize;
-uniform vec2 uAxis;
-uniform float uSigma;
-uniform float uRadius;
-
-void main(void) {
-  ivec2 p = written();
-  ivec2 last = ivec2(uLevelSize) - 1;
-  ivec2 axis = ivec2(uAxis);
-  int radius = int(uRadius);
-  float sum = 0.0;
-  float total = 0.0;
-  for (int i = -radius; i <= radius; i++) {
-    float t = float(i) / uSigma;
-    float weight = exp(-0.5 * t * t);
-    sum += texelFetch(uLevel, clamp(p + axis * i, ivec2(0), last), 0).r * weight;
-    total += weight;
-  }
-  finalColor = vec4(sum / total);
 }
 `
 
@@ -402,26 +341,11 @@ void main(void) {
 }
 `
 
-/** Every fragment of the styles, by the pass that draws it — what `stylePasses.ts` builds. */
+/** Every fragment of the styles' own, by the pass that draws it (`stylePasses.ts`). */
 export const STYLE_FRAGMENTS = {
   seed: SEED_FRAGMENT,
   jump: JUMP_FRAGMENT,
   matte: MATTE_FRAGMENT,
   matteHalf: MATTE_HALF_FRAGMENT,
-  half: HALF_FRAGMENT,
-  blur: BLUR_FRAGMENT,
   composite: COMPOSITE_FRAGMENT,
 }
-
-export type StylePassName = keyof typeof STYLE_FRAGMENTS
-
-/** Every pass, in the order a layer's styles are drawn through them: what is probed first. */
-export const STYLE_PASSES: readonly StylePassName[] = [
-  'seed',
-  'jump',
-  'matte',
-  'matteHalf',
-  'half',
-  'blur',
-  'composite',
-]

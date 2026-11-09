@@ -522,6 +522,7 @@
       "room": "Duplicada, la imagen superaría los 8192 píxeles de lado, el tamaño máximo que puede tener una imagen.",
       "sameSize": "Reducida a la mitad, una imagen de 1 × 1 píxel sigue igual: no hay nada que remuestrear.",
       "path": "Dibuja primero un trazado con la pluma, o elige uno.",
+      "subpath": "La pluma no traza ningún subtrazado en este momento.",
       "pathInside": "El trazado no encierra nada: necesita un subtrazado de al menos tres puntos.",
       "pathSegment": "El trazado no tiene segmento: necesita al menos dos puntos.",
       "slice": "Dibuja primero un sector con la herramienta Sector, o elige uno.",

@@ -47,6 +47,11 @@ export const PLACE_ACTIONS: ActionDef[] = [
         throw new Error(`No picture at ${placed}`)
       // Where the engine will lay it, so a corner asked lands there: read off its header alone.
       const size = pictureSizeOf(await projectFs().read(placed))
+      // Laid centred until its pixels arrive, a corner asked cannot be honoured without its size.
+      if (!size && (x !== undefined || y !== undefined))
+        throw new Error(
+          `${placed} does not say its size in its header, which x and y are counted from: place it centred (leave x and y out), then move it (image.setLayer x, y)`,
+        )
       const edit = await editing(path)
       const laid = size && containIn(size, edit.stack(), fit)
       const shift = {

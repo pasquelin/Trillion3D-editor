@@ -9,6 +9,7 @@
 import { clamp } from '@shared/numeric'
 import type { Point } from '../core/geometry'
 import type { PathAnchor, Rect, Subpath, TextSide } from './canvasLayers'
+import { cachedOn } from '../core/cachedOn'
 
 /** A cubic segment: from its first point, by its two handles, to its last. */
 export type Cubic = readonly [Point, Point, Point, Point]
@@ -109,15 +110,46 @@ export function contoursOf(subpaths: readonly Subpath[], step = FLATTEN_STEP): C
   })
 }
 
+/** Each subpaths array's polylines at the one step last asked: an edit replaces the array. */
+const FLATTENED = new WeakMap<readonly Subpath[], { step: number; contours: Contour[] }>()
+
+/**
+ * `contoursOf`, kept per subpaths array for the step last asked — what the overlay draws every
+ * frame at the zoom's step, the path itself only replaced by an edit.
+ */
+export function cachedContours(subpaths: readonly Subpath[], step: number): Contour[] {
+  const held = FLATTENED.get(subpaths)
+  if (held?.step === step) return held.contours
+  const contours = contoursOf(subpaths, step)
+  FLATTENED.set(subpaths, { step, contours })
+  return contours
+}
+
+/** Whether each subpaths array fills anything (`enclosesSomething`), read once per array. */
+const ENCLOSING = new WeakMap<readonly Subpath[], boolean>()
+
+/**
+ * Whether a path fills anything as `regionsOf` fills it — what a selection of its inside, or a fill
+ * of it, needs. Read once per subpaths array: the rules of a pen's drag ask at every move.
+ */
+export const enclosesSomething = (subpaths: readonly Subpath[]): boolean =>
+  cachedOn(ENCLOSING, subpaths, () => regionsOf(contoursOf(subpaths)).length > 0)
+
 /** The box polylines fill — a path's curves, not its handles — or null for none with a point. */
 export function contourBounds(contours: readonly Contour[]): Rect | null {
-  const points = contours.flatMap(contour => contour.points)
-  if (points.length === 0) return null
-  const xs = points.map(point => point.x)
-  const ys = points.map(point => point.y)
-  const x = Math.min(...xs)
-  const y = Math.min(...ys)
-  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y }
+  // A loop, never a spread: a path of a hundred thousand points overflows the call's arguments.
+  let left = Infinity
+  let top = Infinity
+  let right = -Infinity
+  let bottom = -Infinity
+  for (const { points } of contours)
+    for (const { x, y } of points) {
+      left = Math.min(left, x)
+      top = Math.min(top, y)
+      right = Math.max(right, x)
+      bottom = Math.max(bottom, y)
+    }
+  return left > right ? null : { x: left, y: top, width: right - left, height: bottom - top }
 }
 
 /** A path carried through a map of its space — a turn, a resample, a crop: every point mapped. */

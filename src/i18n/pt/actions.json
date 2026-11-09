@@ -515,6 +515,7 @@
       "removePath": "Excluir um caminho da imagem",
       "selectPath": "Escolher o caminho ativo da imagem",
       "pathToSelection": "Selecionar o interior de um caminho",
+      "endSubpath": "Terminar o subcaminho da caneta",
       "fillPath": "Preencher um caminho",
       "strokePath": "Passar o pincel ao longo de um caminho",
       "pathToShape": "Transformar um caminho em uma camada de forma",

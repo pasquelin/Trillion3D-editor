@@ -15,11 +15,14 @@ import {
   markCanvasReady,
   runCanvasCommand,
 } from '@/stores/canvases'
-import { toolOf, useCanvasViews } from '@/stores/canvasViews'
+import { selectionOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { fakeCanvasHost } from '@/features/image/canvasHost-fixtures'
 import { holdCanvasHost } from '@/features/image/canvasHosts'
+import { PICTURE_STORES } from '@/features/image/imageMenus'
+import { IMAGE_KEYS } from '@/features/image/imageKeys'
+import { useDocumentVerbs } from '@/hooks/useDocumentKeys'
 import { holdFrontScope } from './frontVerbs'
 import { useGlobalShortcuts } from './useGlobalShortcuts'
 
@@ -196,6 +199,45 @@ describe('the keys of a picture’s tab, heard page-wide', () => {
 
     expect(enter.defaultPrevented).toBe(true)
     expect(ran).toEqual(['image.crop', 'image.applyFilter'])
+  })
+
+  // Esc takes turns as ⏎ does: what is pending on the picture first, in its order, then Deselect.
+  it('lets go on Esc of the filter set, then the pen’s subpath, then the crop, then the selection', async () => {
+    renderHook(() => useDocumentVerbs(true, WALL, IMAGE_KEYS, PICTURE_STORES))
+    let drawing = true
+    releaseHost()
+    releaseHost = holdCanvasHost(
+      canvasEntryOf(WALL)?.generation ?? 0,
+      fakeCanvasHost([], {
+        penDrawing: () => drawing,
+        endPenPath: () => {
+          drawing = false
+          return true
+        },
+      }),
+    )
+    const views = useCanvasViews.getState()
+    views.setSelection(WALL, { kind: 'rect', rect: { x: 0, y: 0, width: 4, height: 4 } })
+    views.setCropFrame(WALL, { x: 0, y: 0, width: 4, height: 4 })
+    views.setFiltering(WALL, {
+      filter: 'median',
+      settings: { radius: 1 },
+      layerId: 'layer-1',
+      surface: 'pixels',
+    })
+
+    for (let step = 0; step < 4; step += 1) {
+      expect(press('Escape').defaultPrevented).toBe(true)
+      await settled()
+    }
+
+    expect(ran).toEqual([
+      'image.cancelFilter',
+      'image.endSubpath',
+      'image.cancelCrop',
+      'image.deselect',
+    ])
+    expect(selectionOf(useCanvasViews.getState(), WALL)).toBeNull()
   })
 
   it('nudges the layer on an arrow from the canvas or a tick, never from a tree or a radio', async () => {

@@ -23,10 +23,8 @@ import {
   type LayerStyleKind,
   type LayerStyles,
   type ShapeLayer,
-  type Slice,
   type TextLayer,
   type Transform,
-  type VectorPath,
 } from './canvasState'
 import { collapseLayer, restructure } from './commandsStructure'
 
@@ -462,8 +460,14 @@ export function clearGuides(): Command<CanvasState> {
   return replaceField('guide:clear', 'guides', () => [])
 }
 
-/** The history id of a path's edits: one gesture of the pen — a click and its drag — is one step. */
-export const pathEditId = (id: string): string => commandId('path:edit', [id])
+/** A picture's lists of named entries — its vector paths, its slices — by the field holding each. */
+export type EntryField = 'paths' | 'slices'
+
+/** What a list holds: a path, a slice. */
+export type EntryOf<F extends EntryField> = CanvasState[F][number]
+
+/** The word a list's history ids are made of: one gesture of the pen, or of the slice tool, a step. */
+const ENTRY_WORDS: Record<EntryField, string> = { paths: 'path', slices: 'slice' }
 
 /** `entry` in place of the one with its id, or at the end of the list when none has it. */
 const upserted = <T extends { id: string }>(list: readonly T[], entry: T): T[] =>
@@ -476,47 +480,33 @@ const holds = <T extends { id: string }>(list: readonly T[], entry: T): boolean 
   JSON.stringify(list.find(one => one.id === entry.id)) === JSON.stringify(entry)
 
 /**
- * A path written whole, made at the end of the list when none holds its id. Absolute, as a layer's
- * translate is: the steps of one gesture of the pen merge, and only the last one survives — the
- * first one's undo takes a path it made away again.
+ * An entry of a picture's list written whole — a path, a slice —, made at the end of the list when
+ * none holds its id. Absolute, as a layer's translate is: the steps of one gesture of the pen or of
+ * the slice tool merge, and only the last one survives — the first one's undo takes an entry it
+ * made away again.
  */
-export function setPath(path: VectorPath): Command<CanvasState> {
+export function setEntry<F extends EntryField>(field: F, entry: EntryOf<F>): Command<CanvasState> {
   return {
-    ...replaceField<CanvasState, 'paths'>(pathEditId(path.id), 'paths', paths =>
-      upserted(paths, path),
+    ...replaceField<CanvasState, F>(
+      commandId(`${ENTRY_WORDS[field]}:edit`, [entry.id]),
+      field,
+      // `as`: each field's list holds its `EntryOf`, which a generic key does not carry through.
+      list => upserted<EntryOf<F>>(list, entry) as CanvasState[F],
     ),
-    refuses: state => holds(state.paths, path),
+    refuses: state => holds<EntryOf<F>>(state[field], entry),
   }
 }
 
-export function removePath(id: string): Command<CanvasState> {
+/** An entry of a picture's list taken away; no step when the list does not hold it. */
+export function removeEntry<F extends EntryField>(field: F, id: string): Command<CanvasState> {
   return {
-    ...replaceField<CanvasState, 'paths'>(commandId('path:remove', [id]), 'paths', paths =>
-      paths.filter(path => path.id !== id),
+    ...replaceField<CanvasState, F>(
+      commandId(`${ENTRY_WORDS[field]}:remove`, [id]),
+      field,
+      // `as`: as `setEntry`'s, a list kept of its own kind, which a generic key does not carry.
+      list => list.filter((one: EntryOf<F>) => one.id !== id) as CanvasState[F],
     ),
-    refuses: state => !state.paths.some(path => path.id === id),
-  }
-}
-
-/** The history id of a slice's edits: drawing one, or pulling a grip, is one step. */
-export const sliceEditId = (id: string): string => commandId('slice:edit', [id])
-
-/** A slice written whole, made at the end of the list when none holds its id — as `setPath`. */
-export function setSlice(slice: Slice): Command<CanvasState> {
-  return {
-    ...replaceField<CanvasState, 'slices'>(sliceEditId(slice.id), 'slices', slices =>
-      upserted(slices, slice),
-    ),
-    refuses: state => holds(state.slices, slice),
-  }
-}
-
-export function removeSlice(id: string): Command<CanvasState> {
-  return {
-    ...replaceField<CanvasState, 'slices'>(commandId('slice:remove', [id]), 'slices', slices =>
-      slices.filter(slice => slice.id !== id),
-    ),
-    refuses: state => !state.slices.some(slice => slice.id === id),
+    refuses: state => !state[field].some((one: EntryOf<F>) => one.id === id),
   }
 }
 

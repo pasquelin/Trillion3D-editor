@@ -176,6 +176,7 @@ export type CommandId =
   | 'canvas.placeImage'
   | 'canvas.cropApply'
   | 'canvas.cropCancel'
+  | 'canvas.endSubpath'
   | 'canvas.rulers'
   | 'canvas.guides'
   | 'canvas.snap'

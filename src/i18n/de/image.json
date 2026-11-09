@@ -522,6 +522,7 @@
       "room": "Verdoppelt würde das Bild die Seitenlänge von 8192 Pixeln überschreiten, der größten Größe, die ein Bild haben kann.",
       "sameSize": "Halbiert bleibt ein Bild von 1 × 1 Pixel gleich: Es gibt nichts neu abzutasten.",
       "path": "Zeichnen Sie zuerst mit dem Zeichenstift einen Pfad, oder wählen Sie einen aus.",
+      "subpath": "Der Zeichenstift zeichnet im Moment keinen Unterpfad.",
       "pathInside": "Der Pfad umschließt nichts: Er braucht einen Unterpfad mit mindestens drei Punkten.",
       "pathSegment": "Der Pfad hat kein Segment: Er braucht mindestens zwei Punkte.",
       "slice": "Zeichnen Sie zuerst mit dem Zerschneiden-Werkzeug einen Slice, oder wählen Sie einen aus.",

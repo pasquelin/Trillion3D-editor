@@ -937,12 +937,21 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     helpKey: 'commands.canvasCropApply.help',
     defaultBinding: 'Enter',
   }),
+  // Esc takes turns, as ⏎ does (`IN_TURN`): the filter being set, the pen's subpath, the crop
+  // frame, then Deselect's — the first pending of them answers it.
   command({
     id: 'canvas.cropCancel',
     scope: 'canvas',
     titleKey: 'commands.canvasCropCancel.title',
     helpKey: 'commands.canvasCropCancel.help',
-    defaultBinding: null,
+    defaultBinding: 'Escape',
+  }),
+  command({
+    id: 'canvas.endSubpath',
+    scope: 'canvas',
+    titleKey: 'commands.canvasEndSubpath.title',
+    helpKey: 'commands.canvasEndSubpath.help',
+    defaultBinding: 'Escape',
   }),
   // What the picture's tab shows over it: no field has a use for these chords.
   command({
@@ -1100,7 +1109,8 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     defaultBinding: 'Ctrl+Alt+KeyF',
   }),
   // A filter being set (`image.showFilter`) is answered as a crop frame is: ⏎ applies it — the
-  // crop's key, the two never pending at once (`commandsFor`) — and Esc, Deselect's, cancels it.
+  // crop's key, the two never pending at once (`commandsFor`) — and Esc, first of its turns,
+  // cancels it.
   command({
     id: 'canvas.filterApply',
     scope: 'canvas',
@@ -1113,7 +1123,7 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     scope: 'canvas',
     titleKey: 'commands.canvasFilterCancel.title',
     helpKey: 'commands.canvasFilterCancel.help',
-    defaultBinding: null,
+    defaultBinding: 'Escape',
   }),
   // ⌘Z has to follow the DOCUMENT in front, not the level: an interface keeps its own history.
   command({

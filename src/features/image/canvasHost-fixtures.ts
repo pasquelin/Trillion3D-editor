@@ -67,6 +67,7 @@ export function fakeCanvasHost(calls: HostCalls = [], over: Partial<CanvasHost> 
     fillPath: note('fillPath', null),
     strokeRuns: note('strokeRuns', null),
     endPenPath: note('endPenPath', false),
+    penDrawing: note('penDrawing', false),
     ...over,
   }
 }

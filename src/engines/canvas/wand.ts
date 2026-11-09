@@ -29,7 +29,7 @@ export const DEFAULT_WAND: WandOptions = {
 }
 
 /** RGBA bytes row by row, straight (`straightPixels`): a half-transparent red is 255, 0, 0, 128. */
-export type WandPicture = { width: number; height: number; pixels: ArrayLike<number> }
+export type WandPicture = { width: number; height: number; pixels: Uint8ClampedArray }
 
 /**
  * The pixels the wand takes from a click on `seed`: those whose colour is within `tolerance` of
@@ -106,30 +106,38 @@ function likeSeed(picture: WandPicture, seed: number, tolerance: number): Uint8A
  * at least half taken, one left out stays under — so the ants do not move, and a write fades over
  * the pixel either side of them. Past the edge of the picture the edge cells are repeated.
  */
-export function antiAliased(mask: Uint8Array, width: number, height: number): Uint8Array {
-  const across = new Uint16Array(mask.length)
-  for (let row = 0; row < height; row += 1) {
-    const start = row * width
-    for (let column = 0; column < width; column += 1) {
-      const left = column > 0 ? column - 1 : 0
-      const right = column < width - 1 ? column + 1 : column
-      across[start + column] = mask[start + left] + mask[start + column] + mask[start + right]
-    }
-  }
-  const soft = new Uint8Array(mask.length)
-  for (let row = 0; row < height; row += 1) {
-    const above = (row > 0 ? row - 1 : 0) * width
-    const below = (row < height - 1 ? row + 1 : row) * width
-    const start = row * width
-    for (let column = 0; column < width; column += 1) {
-      const mean = Math.round(
-        (across[above + column] + across[start + column] + across[below + column]) / 9,
-      )
-      soft[start + column] =
-        mask[start + column] >= HALF ? Math.max(HALF, mean) : Math.min(HALF - 1, mean)
-    }
-  }
+export function antiAliased(mask: Uint8Array, width: number): Uint8Array {
+  const soft = meanOfNine(mask, width, 1)
+  for (let at = 0; at < mask.length; at += 1)
+    soft[at] = mask[at] >= HALF ? Math.max(HALF, soft[at]) : Math.min(HALF - 1, soft[at])
   return soft
+}
+
+/**
+ * Each value of `values` — `channels` of them a cell, `width` cells a row — the rounded mean of the
+ * nine about it on its own channel, the edge cells repeated past the picture: a 3×3 box blur.
+ *
+ * One flat loop a pass: nested, the browser's compiler swapped in a fast copy of the inner loop
+ * alone and fell back to the slow code at the end of every row — a 4096-pixel quick selection
+ * read in 530 to 850 ms instead of 87.
+ */
+export function meanOfNine(values: Uint8Array, width: number, channels: number): Uint8Array {
+  const line = width * channels
+  const across = new Uint16Array(values.length)
+  let start = 0
+  for (let at = 0; at < values.length; at += 1) {
+    if (at - start === line) start = at
+    const left = at - channels < start ? at : at - channels
+    const right = at + channels < start + line ? at + channels : at
+    across[at] = values[left] + values[at] + values[right]
+  }
+  const mean = new Uint8Array(values.length)
+  for (let at = 0; at < values.length; at += 1) {
+    const above = at < line ? at : at - line
+    const below = at + line < values.length ? at + line : at
+    mean[at] = Math.round((across[above] + across[at] + across[below]) / 9)
+  }
+  return mean
 }
 
 /**
@@ -228,5 +236,5 @@ export function antiAliasedSelection(selection: CanvasSelection, size: Size): Ca
   const cells = cellsOfSelection(selection, size)
   const grid = cellsOver(size)
   if (!selection || !cells || !grid) return selection
-  return selectionOfCells(antiAliased(cells, grid.width, grid.height), size)
+  return selectionOfCells(antiAliased(cells, grid.width), size)
 }

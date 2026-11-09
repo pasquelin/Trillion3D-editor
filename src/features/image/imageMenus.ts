@@ -29,6 +29,7 @@ import {
   mdiSelectInverse,
   mdiSwapHorizontal,
   mdiToolboxOutline,
+  mdiVectorPolyline,
   mdiTune,
   mdiVectorLine,
   mdiBorderNoneVariant,
@@ -403,6 +404,7 @@ export const IMAGE_MENU: MenuDef = {
     sep,
     operationRow('crop', { binding: 'canvas.cropApply', icon: mdiCheck }),
     operationRow('cancelCrop', { binding: 'canvas.cropCancel', icon: mdiClose }),
+    operationRow('endSubpath', { binding: 'canvas.endSubpath', icon: mdiVectorPolyline }),
     operationRow('clearGuides', { binding: 'canvas.clearGuides', icon: mdiBorderNoneVariant }),
   ],
 }

@@ -246,13 +246,22 @@ describe('what a path is for', () => {
     )
   })
 
-  it('lets Esc end the subpath the pen draws before it drops the selection', async () => {
-    const pen = fakeCanvasHost(calls, { endPenPath: () => true })
+  it('ends the subpath the pen draws, refused when it draws none, the selection kept', async () => {
+    let drawing = true
+    const pen = fakeCanvasHost(calls, {
+      penDrawing: () => drawing,
+      endPenPath: () => {
+        drawing = false
+        return true
+      },
+    })
     releases.push(holdCanvasHost(canvasEntryOf(SHEET)?.generation ?? 0, pen))
     await act('image.select', { shape: 'rectangle', x: 0, y: 0, width: 8, height: 8 })
 
-    await act('image.deselect')
+    await act('image.endSubpath')
+    expect(drawing).toBe(false)
     expect(selectionOf(useCanvasViews.getState(), SHEET)).not.toBeNull()
+    await expect(act('image.endSubpath')).rejects.toThrow('The pen draws no subpath')
   })
 })
 

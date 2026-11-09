@@ -515,6 +515,7 @@
       "removePath": "Görüntünün bir yolunu sil",
       "selectPath": "Görüntünün etkin yolunu seç",
       "pathToSelection": "Bir yolun içini seç",
+      "endSubpath": "Kalemin alt yolunu bitir",
       "fillPath": "Bir yolu doldur",
       "strokePath": "Fırçayı bir yol boyunca çalıştır",
       "pathToShape": "Bir yolu şekil katmanı yap",

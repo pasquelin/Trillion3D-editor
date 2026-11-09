@@ -2,6 +2,7 @@ import { clamp } from '@shared/numeric'
 import { DEG } from '@shared/vec3'
 import type { Point, Size } from '../core/geometry'
 import { vectorBy, type Affine } from './layerSpace'
+import { halvingBlur } from './halvingBlur'
 import type { PictureFilter } from './pictureFilter'
 
 /**
@@ -128,22 +129,17 @@ class Steps {
 
   /** A Gaussian blur of deviation `sigma` (surface pixels) of `from`, at the surface's size. */
   gaussian(from: string, sigma: number, wrap: boolean): string {
-    let level = from
+    const plan = halvingBlur(sigma, SIGMA_LIMIT)
+    let read = from
     let size = this.size
-    let factor = 1
-    while (sigma / factor > SIGMA_LIMIT) {
+    for (let halved = 0; halved < plan.level; halved += 1) {
       size = { width: Math.ceil(size.width / 2), height: Math.ceil(size.height / 2) }
-      level = this.add('half', level, {}, { size, wrap })
-      factor *= 2
+      read = this.add('half', read, {}, { size, wrap })
     }
-    // What halving blurs by already — a box of `factor` pixels — and growing back, a tent as wide:
-    // taken off what is left, so a large blur is as wide as one run whole.
-    const spread =
-      factor === 1 ? sigma : Math.sqrt(sigma ** 2 - (3 * factor ** 2 - 1) / 12) / factor
-    const blur = { uSigma: spread, uReach: Math.ceil(3 * spread) }
-    const across = this.add('gauss', level, { uAxis: [1, 0], ...blur }, { size, wrap })
+    const blur = { uSigma: plan.sigma, uReach: plan.reach }
+    const across = this.add('gauss', read, { uAxis: [1, 0], ...blur }, { size, wrap })
     const down = this.add('gauss', across, { uAxis: [0, 1], ...blur }, { size, wrap })
-    return factor === 1 ? down : this.add('up', down, { uFactor: factor }, { wrap })
+    return plan.level === 0 ? down : this.add('up', down, { uFactor: 2 ** plan.level }, { wrap })
   }
 
   /** An even run of `length` pixels along `direction` (a unit vector), in stages. */

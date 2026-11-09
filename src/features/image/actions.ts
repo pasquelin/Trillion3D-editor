@@ -1,11 +1,9 @@
 import { z } from 'zod'
 import { defined } from '@shared/guards'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { BRUSH_SIZE, dabsAlong, resizedBrush, type BrushSettings } from '@/engines/canvas/brush'
+import { BRUSH_SIZE, resizedBrush } from '@/engines/canvas/brush'
 import type { StrokeTool } from '@/engines/canvas/CanvasEngine'
 import type { RetouchEffect } from '@/engines/canvas/retouch'
-import type { PaintRefusal } from '@/engines/canvas/paintRule'
-import { layerById } from '@/engines/canvas/canvasState'
 import { MAX_SIDES, MIN_SIDES } from '@/engines/canvas/shapeGeometry'
 import { SELECTION_MODES } from '@/engines/canvas/selectionOps'
 import { GRADIENT_KINDS } from '@/engines/canvas/gradient'
@@ -24,22 +22,21 @@ import {
   brushWith,
   type BrushGiven,
   COLOUR,
-  engineOf,
   held,
   LAYER_ID,
-  layerOf,
+  MAX_STROKE_DABS,
+  MAX_STROKE_POINTS,
   needActiveMask,
   openPathOf,
   pathOf,
   POINT,
   report,
-  stackOf,
   handsOff,
   stoppedBy,
+  stroked,
   WAND,
   withPath,
 } from './actionSupport'
-import type { CanvasHost } from './canvasHosts'
 import { ZOOM_STEPS, zoomCanvas } from './canvasView'
 import { DRAW_ACTIONS } from './drawActions'
 import { FILTER_ACTIONS } from './filterActions'
@@ -52,7 +49,6 @@ import {
 } from './imageFiles'
 import { ImageTemplate, imageStart } from './imageTemplates'
 import { IMAGE_TOOL_IDS } from './imageTools'
-import { GESTURE_WAIT, throwRefusal } from './layerRules'
 import { filledPng } from './pictureEncoding'
 import { PICTURE_KINDS } from './pictureKinds'
 import { LAYER_ACTIONS } from './layerActions'
@@ -73,10 +69,6 @@ import { PLACE_ACTIONS } from './placeActions'
  * opens the tab when it is not, and waits for its pixels.
  */
 
-/** The most points one stroke may run through, and the most dabs it may lay along them. */
-const MAX_STROKE_POINTS = 10_000
-const MAX_STROKE_DABS = 50_000
-
 /**
  * A point of a stroke, bounded as no picture can need more: the largest picture, and a brush's
  * width past either edge — a disc centred off the edge still paints it. Each picture then holds
@@ -95,59 +87,13 @@ const POINTS = z
     `The stroke’s path in picture pixels, (0, 0) the top-left corner: dabs are laid along each segment, as a drag lays them. Each point within the picture, or past its edge by no more than the brush’s size; at most ${MAX_STROKE_POINTS} points and ${MAX_STROKE_DABS} dabs (a dab every quarter of the size) per call — split a longer stroke`,
   )
 
-/**
- * Refuses a stroke the picture cannot take: a point further past its edge than the brush reaches,
- * or more dabs than one call lays — each is work on the page's own thread, and a point a billion
- * pixels away would freeze it. Said with what is accepted, so the agent can split it.
- */
-function checkedStroke(path: string, points: readonly { x: number; y: number }[], size: number) {
-  const state = canvasEntryOf(path)?.state
-  if (!state) return
-  const { width, height } = state
-  const stray = points.find(
-    ({ x, y }) => x < -size || y < -size || x > width + size || y > height + size,
-  )
-  if (stray)
-    throw new Error(
-      `The point (${stray.x}, ${stray.y}) is outside ${path}: it is ${width} × ${height}, and a stroke may reach ${size} pixels (the brush size) past its edges — x from ${-size} to ${width + size}, y from ${-size} to ${height + size}`,
-    )
-  if (dabsAlong(points, size, MAX_STROKE_DABS) > MAX_STROKE_DABS)
-    throw new Error(
-      `This stroke would lay more than ${MAX_STROKE_DABS} dabs (one every quarter of the brush size, ${size} px), the most one call lays. Split it into several calls, or paint with a larger size`,
-    )
-}
-
-/**
- * A stroke by call, on the layer `layerId` names (default the active one): bounded, laid once the
- * hand lets go of the tab, and refused naming the layer. `lay` is what the engine is asked for.
- */
-async function stroked(
-  path: string | undefined,
-  points: readonly { x: number; y: number }[],
-  given: BrushGiven,
-  lay: (host: CanvasHost, brush: BrushSettings, layerId: string | null) => PaintRefusal | null,
-  layerId?: string,
-) {
-  const { host, at } = await engineOf(path)
-  const named = layerId === undefined ? null : layerOf(at(), layerId)
-  const brush = brushWith(at(), given)
-  checkedStroke(at(), points, brush.size)
-  // A drag by hand in its tab is let finish: the stroke lands after it, a step of its own.
-  await host.handsFree(GESTURE_WAIT)
-  const refused = lay(host, brush, named?.id ?? null)
-  const chosen = at()
-  const state = stackOf(chosen)
-  throwRefusal(refused, named ?? layerById(state, state.activeLayerId))
-  return report(chosen)
-}
-
 /** A stroke of the brush, the pencil or the eraser, on the active layer. */
 const painted = (
   path: string | undefined,
   points: readonly { x: number; y: number }[],
   tool: StrokeTool,
   given: BrushGiven,
-) => stroked(path, points, given, (host, brush) => host.strokeAlong(points, tool, brush))
+) => stroked(path, [points], given, (host, brush) => host.strokeAlong(points, tool, brush))
 
 /** How hard a blur or sharpen stroke works; what is left out is the tab’s. */
 const STRENGTH = z.number().min(0).max(1).optional()
@@ -173,7 +119,7 @@ const retouched = (
   const held = strength ?? toolOf(useCanvasViews.getState(), pathOf(path)).strength
   return stroked(
     path,
-    points,
+    [points],
     given,
     (host, brush, layer) => host.retouchAlong(points, effect, brush, held, layer),
     layerId,
@@ -363,7 +309,7 @@ const PICTURE_ACTIONS: ActionDef[] = [
     run: ({ path, layerId, source, points, ...given }) =>
       stroked(
         path,
-        points,
+        [points],
         given,
         (host, brush, layer) => host.cloneAlong(points, source, brush, layer),
         layerId,

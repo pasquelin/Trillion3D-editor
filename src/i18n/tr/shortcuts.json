@@ -632,7 +632,11 @@
     },
     "canvasCropCancel": {
       "title": "Kırpmadan vazgeç",
-      "help": "Kırpma çerçevesini, hiçbir şeyi budamadan kaldırır."
+      "help": "Kırpma çerçevesini, hiçbir şeyi budamadan kaldırır. Önünde bir şey yoksa Esc de aynısını yapar."
+    },
+    "canvasEndSubpath": {
+      "title": "Alt yolu bitir",
+      "help": "Kalemin çizdiği alt yolu bitirir: bir sonraki tıklaması aynı yolda başka bir alt yol başlatır, o yol olduğu gibi kalır. Hiçbir süzgeç ayarlanmıyorken Esc de aynısını yapar."
     },
     "canvasRulers": {
       "title": "Cetveller",

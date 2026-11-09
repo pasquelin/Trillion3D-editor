@@ -283,18 +283,15 @@ describe('a filter set as a person sets it', () => {
     await expect(act('image.cancelFilter')).rejects.toThrow('No filter is being set')
   })
 
-  // Esc is Deselect's key: it takes off what is on top first, and the selection the filter is cut
-  // to stays for the next one.
-  it('is let go by Deselect, which keeps the selection for a second press', async () => {
+  // Esc lets the filter go first (its turn, `IN_TURN`); an agent's Deselect only deselects: the
+  // filter stays, shown on the whole layer now.
+  it('stays pending through an agent’s Deselect, which drops the selection alone', async () => {
     await act('image.select', { shape: 'rectangle', x: 0, y: 0, width: 4, height: 2 })
     await act('image.showFilter', { filter: 'median' })
 
     await act('image.deselect')
-    expect(pending()).toBeNull()
-    expect(selectionOf(useCanvasViews.getState(), WALL)).not.toBeNull()
-
-    await act('image.deselect')
     expect(selectionOf(useCanvasViews.getState(), WALL)).toBeNull()
+    expect(pending()).not.toBeNull()
   })
 
   it('is let go, never applied, by another tool, the mask, or an edit of the picture', async () => {

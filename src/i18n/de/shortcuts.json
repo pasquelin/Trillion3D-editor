@@ -632,7 +632,11 @@
     },
     "canvasCropCancel": {
       "title": "Zuschnitt verwerfen",
-      "help": "Nimmt den Zuschnittrahmen weg, ohne überhaupt etwas zu beschneiden."
+      "help": "Nimmt den Zuschnittrahmen weg, ohne überhaupt etwas zu beschneiden. Esc tut dasselbe, wenn vorher nichts anderes ansteht."
+    },
+    "canvasEndSubpath": {
+      "title": "Unterpfad beenden",
+      "help": "Beendet den Unterpfad, den der Zeichenstift gerade zeichnet. Der nächste Klick beginnt einen weiteren Unterpfad im selben Pfad, der so bleibt, wie er ist. Esc tut dasselbe, wenn gerade kein Filter eingestellt wird."
     },
     "canvasRulers": {
       "title": "Lineale",

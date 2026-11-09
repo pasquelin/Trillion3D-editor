@@ -17,7 +17,7 @@ import {
   translateSelection,
   wholeSelection,
 } from '@/engines/canvas/selectionOps'
-import { filteringOf, selectionOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
+import { selectionOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { noProject } from '@/stores/project'
 import {
   BRUSH,
@@ -33,7 +33,6 @@ import {
   WAND,
   withPath,
 } from './actionSupport'
-import { canvasHost } from './canvasHosts'
 import { cleared, selectionRefusal, throwRefusal } from './layerRules'
 
 /**
@@ -159,23 +158,11 @@ export const SELECTION_ACTIONS: ActionDef[] = [
     name: 'image.deselect',
     title: 'actions.image.deselect',
     description:
-      'Drops the selection of a picture, and the crop frame when one is drawn (Esc in its tab): the brush reaches the whole layer again. While a filter is being set (image.showFilter), lets go of that filter alone, as image.cancelFilter does, and keeps the selection it was cut to. While the pen draws a subpath, it only ends that subpath, as Esc does in Photoshop: the next press of the pen starts another, and the selection stays. Not an undo step.',
+      'Drops the selection of a picture: the brush reaches the whole layer again; a filter being set (image.showFilter) is shown on the whole layer. Esc in its tab does it once nothing comes before it — the filter being set (image.cancelFilter), the pen’s subpath (image.endSubpath), the crop frame (image.cancelCrop). Not an undo step.',
     input: withPath({}),
     risk: 'read',
     unavailable: noProject,
-    run: ({ path }) => {
-      const chosen = openPathOf(path)
-      const views = useCanvasViews.getState()
-      // Esc takes off what is on top first: the filter being set over its selection, then the
-      // subpath the pen is drawing.
-      if (filteringOf(views, chosen)) {
-        views.setFiltering(chosen, null)
-        return report(chosen)
-      }
-      if (canvasHost(chosen)?.endPenPath() === true) return report(chosen)
-      views.setCropFrame(chosen, null)
-      return selected(chosen, null)
-    },
+    run: ({ path }) => selected(openPathOf(path), null),
   }),
   defineAction({
     name: 'image.invertSelection',

@@ -7,7 +7,7 @@ import type { Size } from '../core/geometry'
 import { shapeOf } from './canvasEngineSupport1'
 import type { LayerSurface, BrushTarget, PaintSurface } from './canvasEngineSupport1'
 import { WRITING_TOOLS } from './canvasEngineSupport2'
-import { paintRefusal, readRefusal, type PaintRefusal } from './paintRule'
+import { colourReadRule, paintRefusal, type PaintRefusal } from './paintRule'
 import { CanvasPointerStart } from './CanvasPointerStart'
 
 export abstract class CanvasInteraction extends CanvasPointerStart {
@@ -131,12 +131,12 @@ export abstract class CanvasInteraction extends CanvasPointerStart {
       const layer = this.activeLayer()
       return !layer || layer.locked.position
     }
-    // The wand and the quick selection read the layer rather than write it: a padlock does not
-    // stop them, and reading the picture as seen, no layer does.
+    // The wand and the quick selection read rather than write: as `readCells` reads them.
     if (this.tool === 'wand' || this.tool === 'quickSelect')
       return (
         !this.state ||
-        (!this.wand.sampleAll && readRefusal(this.state, this.activeLayer()) !== null)
+        colourReadRule(this.state, this.activeLayer(), this.wand.sampleAll, this.gradesPixels()) !==
+          null
       )
 
     return WRITING_TOOLS.has(this.tool) && this.paintRefused() !== null

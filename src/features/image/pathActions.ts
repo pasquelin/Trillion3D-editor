@@ -1,10 +1,10 @@
 import { z } from 'zod'
 import { defined } from '@shared/guards'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { addLayer, removePath, setPath } from '@/engines/canvas/commands'
+import type { BrushSettings } from '@/engines/canvas/brush'
+import { addLayer, removeEntry, setEntry } from '@/engines/canvas/commands'
 import {
   DEFAULT_SHAPE_SIDES,
-  layerById,
   shapeLayer,
   TEXT_SIDES,
   type PathAnchor,
@@ -28,19 +28,20 @@ import {
   engineOf,
   HARDNESS,
   LAYER_ID,
-  layerOf,
   openPathOf,
   PATH_ID,
   POINT,
   poured,
   report,
   stackOf,
-  vectorPathOf,
+  stroked,
+  entryOf,
   withPath,
 } from './actionSupport'
 import { captionAlong, numberedName } from './components/layerWords'
 import { TEXT_STYLE, textChanges } from './drawActions'
-import { GESTURE_WAIT, pathRefusal, throwRefusal } from './layerRules'
+import { canvasHost, type CanvasHost } from './canvasHosts'
+import { cleared, pathRefusal, throwRefusal } from './layerRules'
 import { selected } from './selectionActions'
 
 /**
@@ -123,10 +124,10 @@ export const PATH_ACTIONS: ActionDef[] = [
       const id = newId()
       const named = name ?? numberedName('imageTools.pathName', edit.stack().paths)
       edit.step(
-        () => setPath({ id, name: named, subpaths: subpathsOf(subpaths) }),
+        () => setEntry('paths', { id, name: named, subpaths: subpathsOf(subpaths) }),
         'The path could not be added',
       )
-      useCanvasViews.getState().setActivePath(edit.at(), id)
+      useCanvasViews.getState().setActive(edit.at(), 'paths', id)
       return { pathId: id, ...(await report(edit.at())) }
     },
   }),
@@ -144,14 +145,14 @@ export const PATH_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: async ({ path, pathId, name, subpaths }) => {
       const edit = await editing(path)
-      const held = vectorPathOf(edit.at(), pathId)
+      const held = entryOf('paths', edit.at(), pathId)
       const next = {
         ...held,
         ...defined({ name, subpaths: subpaths && subpathsOf(subpaths) }),
       }
       // Pushed only when it changes: `setPath` refuses the path it already is.
       if (JSON.stringify(next) !== JSON.stringify(held))
-        edit.step(() => setPath(next), `${held.name} did not change`)
+        edit.step(() => setEntry('paths', next), `${held.name} did not change`)
       return report(edit.at())
     },
   }),
@@ -165,8 +166,8 @@ export const PATH_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: async ({ path, pathId }) => {
       const edit = await editing(path)
-      const held = vectorPathOf(edit.at(), pathId)
-      edit.step(() => removePath(held.id), `${held.name} could not be deleted`)
+      const held = entryOf('paths', edit.at(), pathId)
+      edit.step(() => removeEntry('paths', held.id), `${held.name} could not be deleted`)
       return report(edit.at())
     },
   }),
@@ -182,8 +183,8 @@ export const PATH_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: ({ path, pathId }) => {
       const chosen = openPathOf(path)
-      if (pathId !== null) vectorPathOf(chosen, pathId)
-      useCanvasViews.getState().setActivePath(chosen, pathId)
+      if (pathId !== null) entryOf('paths', chosen, pathId)
+      useCanvasViews.getState().setActive(chosen, 'paths', pathId)
       return report(chosen)
     },
   }),
@@ -209,7 +210,7 @@ export const PATH_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: async ({ path, pathId, mode = 'replace', antiAlias = false, feather = 0 }) => {
       const chosen = (await engineOf(path)).at()
-      const held = vectorPathOf(chosen, pathId)
+      const held = entryOf('paths', chosen, pathId)
       throwRefusal(pathRefusal(held, 'inside'), null)
       const { width, height } = stackOf(chosen)
       const size = { width, height }
@@ -234,7 +235,7 @@ export const PATH_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: async ({ path, pathId, layerId, color }) => {
       const { at } = await engineOf(path)
-      const held = vectorPathOf(at(), pathId)
+      const held = entryOf('paths', at(), pathId)
       throwRefusal(pathRefusal(held, 'inside'), null)
       const contours = contoursOf(held.subpaths)
       // Refused where the bucket is: the path it fills was checked above, the one named.
@@ -260,17 +261,29 @@ export const PATH_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path, pathId, layerId, tool = 'brush', ...given }) => {
-      const { host, at } = await engineOf(path)
-      const held = vectorPathOf(at(), pathId)
+      const chosen = (await engineOf(path)).at()
+      const held = entryOf('paths', chosen, pathId)
       throwRefusal(pathRefusal(held, 'segment'), null)
-      const named = layerId === undefined ? null : layerOf(at(), layerId)
-      const brush = brushWith(at(), given)
-      // A drag by hand in its tab is let finish: the stroke lands after it, a step of its own.
-      await host.handsFree(GESTURE_WAIT)
-      const refused = host.strokeRuns(runsOf(held.subpaths), tool, brush, named?.id ?? null)
-      const state = stackOf(at())
-      throwRefusal(refused, named ?? layerById(state, state.activeLayerId))
-      return report(at())
+      const runs = runsOf(held.subpaths)
+      // A path may run past the picture's edge, where its stroke is cut: bounded by count alone.
+      const lay = (host: CanvasHost, brush: BrushSettings, layer: string | null) =>
+        host.strokeRuns(runs, tool, brush, layer)
+      return stroked(chosen, runs, given, lay, layerId, false)
+    },
+  }),
+  defineAction({
+    name: 'image.endSubpath',
+    title: 'actions.image.endSubpath',
+    description:
+      'Ends the subpath the pen is drawing in a picture’s tab, as Esc does there (Photoshop’s): its next click starts another subpath of the same path, which stays as it is. Refused when the pen draws none. Not an undo step.',
+    input: withPath({}),
+    risk: 'read',
+    unavailable: noProject,
+    run: ({ path }) => {
+      const chosen = openPathOf(path)
+      cleared('endSubpath', chosen, stackOf(chosen))
+      canvasHost(chosen)?.endPenPath()
+      return report(chosen)
     },
   }),
   defineAction({
@@ -283,7 +296,7 @@ export const PATH_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: async ({ path, pathId, name }) => {
       const edit = await editing(path)
-      const held = vectorPathOf(edit.at(), pathId)
+      const held = entryOf('paths', edit.at(), pathId)
       throwRefusal(pathRefusal(held, 'segment'), null)
       const contours = contoursOf(held.subpaths)
       const bounds = contourBounds(contours)
@@ -336,7 +349,7 @@ export const PATH_ACTIONS: ActionDef[] = [
       ...style
     }) => {
       const edit = await editing(path)
-      const held = vectorPathOf(edit.at(), pathId)
+      const held = entryOf('paths', edit.at(), pathId)
       const run = held.subpaths[subpath]
       if (!run || run.anchors.length < 2)
         throw new Error(

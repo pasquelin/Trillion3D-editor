@@ -515,6 +515,7 @@
       "removePath": "画像のパスを削除",
       "selectPath": "画像のアクティブなパスを選ぶ",
       "pathToSelection": "パスの内側を選択",
+      "endSubpath": "ペンのサブパスを終了",
       "fillPath": "パスを塗りつぶす",
       "strokePath": "パスに沿ってブラシを走らせる",
       "pathToShape": "パスをシェイプレイヤーにする",

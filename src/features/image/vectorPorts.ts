@@ -1,57 +1,59 @@
 import type { PathPort, SlicePort } from '@/engines/canvas/CanvasEngine'
-import { setPath, setSlice } from '@/engines/canvas/commands'
+import type { Rect, Subpath } from '@/engines/canvas/canvasState'
+import { setEntry, type EntryField, type EntryOf } from '@/engines/canvas/commands'
 import { newId } from '@/helpers/ids'
 import { canvasEntryOf } from '@/stores/canvases'
 import { useCanvasViews } from '@/stores/canvasViews'
 import { canvasDrag } from './canvasDrag'
 import { numberedName } from './components/layerWords'
 
+/** What a new entry of each list is named after: « Path n », « Slice n ». */
+const NEW_NAMES: Record<EntryField, 'imageTools.pathName' | 'imageTools.sliceName'> = {
+  paths: 'imageTools.pathName',
+  slices: 'imageTools.sliceName',
+}
+
 /**
- * What the pen may do to the vector paths of one picture — the same line as `guidePort`: the
- * engine knows where the hand went, the picture's history knows what that means. A press and its
- * drag are one gesture, every step the whole path, so they merge into one entry.
+ * What a tool may do to one of a picture's lists — the pen to its vector paths, the slice tool to
+ * its slices — on the same line as `guidePort`: the engine knows where the hand went, the
+ * picture's history knows what that means. A press and its drag are one gesture, every step the
+ * whole entry, so they merge into one history entry; an entry made is the session's active one.
  *
  * `path` is read at each call: the picture's file can move under its engine.
  */
-export function pathPort(path: () => string): PathPort {
+function entryPort<F extends EntryField, Drawn>(
+  path: () => string,
+  field: F,
+  made: (id: string, name: string, drawn: Drawn) => EntryOf<F>,
+) {
   const drag = canvasDrag(path)
-  return {
-    create: () => {
-      const id = newId()
-      useCanvasViews.getState().setActivePath(path(), id)
-      return id
-    },
-    write: (id, subpaths) => {
-      const paths = canvasEntryOf(path())?.state.paths
-      if (!paths) return
-      const name =
-        paths.find(one => one.id === id)?.name ?? numberedName('imageTools.pathName', paths)
-      drag.run(setPath({ id, name, subpaths: [...subpaths] }))
-    },
-    beginDrag: drag.begin,
-    endDrag: drag.end,
-  }
-}
-
-/** What the slice tool may do to the slices of one picture — as `pathPort`. */
-export function slicePort(path: () => string): SlicePort {
-  const drag = canvasDrag(path)
-  const select = (id: string): void => useCanvasViews.getState().setActiveSlice(path(), id)
+  const select = (id: string): void => useCanvasViews.getState().setActive(path(), field, id)
   return {
     create: () => {
       const id = newId()
       select(id)
       return id
     },
-    write: (id, rect) => {
-      const slices = canvasEntryOf(path())?.state.slices
-      if (!slices) return
-      const name =
-        slices.find(one => one.id === id)?.name ?? numberedName('imageTools.sliceName', slices)
-      drag.run(setSlice({ id, name, ...rect }))
+    write: (id: string, drawn: Drawn) => {
+      const list: readonly EntryOf<F>[] | undefined = canvasEntryOf(path())?.state[field]
+      if (!list) return
+      const name = list.find(one => one.id === id)?.name ?? numberedName(NEW_NAMES[field], list)
+      drag.run(setEntry(field, made(id, name, drawn)))
     },
     select,
     beginDrag: drag.begin,
     endDrag: drag.end,
   }
 }
+
+/** What the pen may do to the vector paths of one picture (`entryPort`). */
+export const pathPort = (path: () => string): PathPort =>
+  entryPort(path, 'paths', (id, name, subpaths: readonly Subpath[]) => ({
+    id,
+    name,
+    subpaths: [...subpaths],
+  }))
+
+/** What the slice tool may do to the slices of one picture (`entryPort`). */
+export const slicePort = (path: () => string): SlicePort =>
+  entryPort(path, 'slices', (id, name, rect: Rect) => ({ id, name, ...rect }))

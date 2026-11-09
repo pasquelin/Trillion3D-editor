@@ -632,7 +632,11 @@
     },
     "canvasCropCancel": {
       "title": "Batalkan pangkasan",
-      "help": "Menghilangkan bingkai pangkas tanpa memangkas apa pun."
+      "help": "Menghilangkan bingkai pangkas tanpa memangkas apa pun. Esc melakukan hal yang sama bila tidak ada yang mendahuluinya."
+    },
+    "canvasEndSubpath": {
+      "title": "Akhiri sub-lintasan",
+      "help": "Mengakhiri sub-lintasan yang sedang digambar pena: klik berikutnya memulai sub-lintasan lain dalam lintasan yang sama, yang tetap apa adanya. Esc melakukan hal yang sama bila tidak ada filter yang sedang diatur."
     },
     "canvasRulers": {
       "title": "Penggaris",

@@ -17,10 +17,10 @@ import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
 import { TextRow } from '@/features/details/fields'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
-import { activePathOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
+import { activeOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { onPictureChange, refusalAt } from '../imageMenus'
 import { pictureOperation, type PictureOperationId } from '../layerRules'
-import { usePictureVectors, type PictureVectors } from './frontPicture'
+import { usePictureVectors } from './frontPicture'
 import { PATH_WORDS, type PathWord } from './layerWords'
 
 type PathOperation = Extract<
@@ -38,9 +38,6 @@ const OPERATIONS: readonly { key: PathWord; icon: string; operation: PathOperati
   { key: 'delete', icon: mdiTrashCanOutline, operation: 'removePath' },
 ]
 
-/** A picture not read yet holds none: the section waits as Details does. */
-const NOTHING: PictureVectors = { paths: [], slices: [] }
-
 /** The list's entry for no active path: the pen's next press starts one. */
 const NO_PATH = '-'
 
@@ -57,9 +54,9 @@ const useRefusal = (path: string, operation: PathOperation): string | null =>
  */
 export function PathsSection({ path }: { path: string }) {
   const { t } = useTranslation()
-  const state = usePictureVectors(path) ?? NOTHING
+  const state = usePictureVectors(path)
   const armed = useCanvasViews(views => toolOf(views, path).armed)
-  const active = useCanvasViews(views => activePathOf(views, path, state))
+  const active = useCanvasViews(views => activeOf(views, path, 'paths', state))
   const refusals: Record<PathOperation, string | null> = {
     addPath: useRefusal(path, 'addPath'),
     pathToSelection: useRefusal(path, 'pathToSelection'),

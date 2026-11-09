@@ -5,7 +5,7 @@ import type { Point, Size } from '../core/geometry'
 import { dabSpacing } from './brush'
 import type { CanvasTool } from './canvasTool'
 import { compose, mapRect, NO_MAP } from './layerSpace'
-import { composedRule, gradeRefusal, readRefusal, type PaintRefusal } from './paintRule'
+import { colourReadRule, type PaintRefusal } from './paintRule'
 import {
   quickDab,
   quickPicture,
@@ -82,7 +82,7 @@ export abstract class CanvasRegions extends CanvasPictures {
       y: Math.floor((point.y * cells.height) / state.height),
     }
     const mask = wandMask(picture, seed, options.tolerance, options.contiguous)
-    const laid = options.antiAlias ? antiAliased(mask, cells.width, cells.height) : mask
+    const laid = options.antiAlias ? antiAliased(mask, cells.width) : mask
     return selectionOfCells(laid, state)
   }
 
@@ -243,19 +243,17 @@ export abstract class CanvasRegions extends CanvasPictures {
     const renderer = this.app?.renderer
     const cells = state && cellsOver(state)
     if (!state) return 'noLayer'
+    const layer = sampleAll ? null : layerById(state, layerId ?? state.activeLayerId)
+    const refused = colourReadRule(state, layer, sampleAll, this.gradesPixels())
+    if (refused) return refused
     if (sampleAll) {
-      const ungraded = composedRule(state, this.gradesPixels())
-      if (ungraded) return ungraded
       // A picture still pouring into its layers would be read blank, and kept so.
       const pouring = this.pendingSnapshots.size > 0 || this.pendingPictures.size > 0
       if (!renderer || pouring) return 'readBusy'
       if (!cells || !wanted) return null
       return { cells, picture: { ...cells, pixels: this.seenPixels(renderer, state, cells) } }
     }
-    const layer = layerById(state, layerId ?? state.activeLayerId)
     if (!layer) return 'noLayer'
-    const refused = readRefusal(state, layer) ?? gradeRefusal([layer], this.gradesPixels())
-    if (refused) return refused
     const surface = this.surfaces.get(layer.id)
     if (!renderer || !surface) return 'readBusy'
     if (!cells || !wanted) return null

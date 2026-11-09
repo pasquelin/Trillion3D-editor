@@ -178,8 +178,6 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
     // A stroke belongs to the tool that began it: it would go on laying that tool's dabs — the
     // clone stamp's copy, say — under a bar that shows another.
     if (tool !== this.tool) this.closeStroke()
-    // A subpath under way belongs to the pen: armed again, it starts another.
-    if (tool !== 'pen') this.penOpen = null
     this.tool = tool
     // The chrome belongs to the tool that draws it: without this the move tool's grips stayed on
     // screen under the brush until something else happened to invalidate.

@@ -1,7 +1,7 @@
 import { BLEND_MODES } from '@shared/domain/canvasBlend'
 import { colourOf } from '@shared/domain/color'
 import { isRecord, oneOf, readBoolean, readNumber } from '@shared/guards'
-import { bound, clamp } from '@shared/numeric'
+import { bound } from '@shared/numeric'
 import type {
   GlowSource,
   Layer,
@@ -11,6 +11,7 @@ import type {
   StrokePosition,
 } from './canvasLayers'
 import { holdsPixels } from './canvasState'
+import { halvingBlur } from './halvingBlur'
 
 /**
  * Layer styles as plain data and arithmetic: their defaults and ranges, the order they are drawn
@@ -174,8 +175,12 @@ export const drawOrder = (styles: LayerStyles | undefined): Held[] =>
 export const drawnStyles = (layer: Layer): Held[] =>
   holdsPixels(layer) ? drawOrder(layer.styles) : []
 
-/** Whether a layer draws any style: one with pixels of its own, one style switched on at least. */
-export const hasStyles = (layer: Layer): boolean => drawnStyles(layer).length > 0
+/**
+ * Whether a layer draws any style: one with pixels of its own, one style switched on at least —
+ * asked for every layer at every reconcile, so read without building a list.
+ */
+export const hasStyles = (layer: Layer): boolean =>
+  holdsPixels(layer) && STYLE_KINDS.some(kind => layer.styles?.[kind]?.enabled === true)
 
 /**
  * `styles` at `factor` times their size — the picture resampled: how far a shadow falls and
@@ -216,29 +221,18 @@ export function matteOf(style: Pick<LayerStyle, 'size' | 'spread'>): {
   return { dilate: style.size * style.spread, sigma: (style.size * (1 - style.spread)) / 2 }
 }
 
-/** The deviation a blur keeps at the scale it runs at, in that scale's pixels: two to four. */
-const LEVEL_SIGMA = 2
+/** The widest deviation a matte is blurred by at the scale it runs at, in that scale's pixels. */
+const LEVEL_SIGMA = 4
 
 /** The smallest scale a matte is blurred at: 1/64, which a 250-pixel shadow does not reach. */
 const MAX_LEVEL = 6
 
 /**
- * Where a blur of `sigma` picture pixels runs, so its taps stay a pixel apart whatever its size:
- * on the matte halved `level` times, with `sigma` left to blur there. A wide blur on the full
- * picture would need hundreds of taps or taps spread apart, which combs; halving it first costs a
- * quarter each time. What halving and growing back already blur — the 2×2 boxes, (4^L − 1) / 12,
- * and the bilinear tent of 2^L, (2^L)² / 6 — is taken off, so the whole spreads as asked.
+ * Where a blur of `sigma` picture pixels runs (`halvingBlur`): on the matte halved `level` times,
+ * with `sigma` left to blur there, `reach` taps a side — a dozen at most, a pixel apart.
  */
-export function blurPlan(sigma: number): { level: number; sigma: number } {
-  if (sigma <= 0) return { level: 0, sigma: 0 }
-  const level = clamp(Math.floor(Math.log2(sigma / LEVEL_SIGMA)), 0, MAX_LEVEL)
-  const scale = 2 ** level
-  const already = level === 0 ? 0 : (4 ** level - 1) / 12 + (scale * scale) / 6
-  return { level, sigma: Math.sqrt(Math.max(sigma * sigma - already, 0)) / scale }
-}
-
-/** How many taps a blur of `sigma` takes on each side: three deviations hold all but a hundredth. */
-export const blurRadius = (sigma: number): number => Math.ceil(3 * sigma)
+export const blurPlan = (sigma: number): { level: number; sigma: number; reach: number } =>
+  halvingBlur(sigma, LEVEL_SIGMA, MAX_LEVEL)
 
 /**
  * How far from the layer's pixels its effects can reach — a shadow cast, a glow blurred, a stroke

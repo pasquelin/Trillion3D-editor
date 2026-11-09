@@ -515,6 +515,7 @@
       "removePath": "Hapus lintasan gambar",
       "selectPath": "Pilih lintasan aktif gambar",
       "pathToSelection": "Pilih bagian dalam lintasan",
+      "endSubpath": "Akhiri sub-lintasan pena",
       "fillPath": "Isi lintasan",
       "strokePath": "Jalankan kuas sepanjang lintasan",
       "pathToShape": "Jadikan lintasan sebagai lapisan bentuk",

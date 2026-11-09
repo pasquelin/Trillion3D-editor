@@ -515,6 +515,7 @@
       "removePath": "이미지의 패스 삭제",
       "selectPath": "이미지의 활성 패스 선택",
       "pathToSelection": "패스 안쪽 선택",
+      "endSubpath": "펜 서브패스 끝내기",
       "fillPath": "패스 채우기",
       "strokePath": "패스를 따라 브러시 긋기",
       "pathToShape": "패스를 도형 레이어로 만들기",

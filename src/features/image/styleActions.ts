@@ -16,6 +16,7 @@ import {
   styleWith,
   stylesWithout,
 } from '@/engines/canvas/layerStyles'
+import { strayFields } from '@/helpers/objects'
 import { pickedStyleOf, useCanvasViews } from '@/stores/canvasViews'
 import { noProject } from '@/stores/project'
 import {
@@ -27,7 +28,6 @@ import {
   pickPart,
   report,
   stackOf,
-  strayFields,
   withPath,
 } from './actionSupport'
 import { styleRefusal, throwRefusal, unstyleRefusal } from './layerRules'

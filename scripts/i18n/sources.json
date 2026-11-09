@@ -518,6 +518,7 @@
     "removePath": "1b6a64",
     "selectPath": "60d391",
     "pathToSelection": "2bd9f9",
+    "endSubpath": "0dbbc0",
     "fillPath": "cec0d8",
     "strokePath": "ab54d4",
     "pathToShape": "dbd8c2",
@@ -12986,6 +12987,7 @@
     "room": "0358a9",
     "sameSize": "de4c1e",
     "path": "fedcc1",
+    "subpath": "58b5e7",
     "pathInside": "d14fc4",
     "pathSegment": "ac61a5",
     "slice": "b8faaa",
@@ -16946,7 +16948,11 @@
    },
    "canvasCropCancel": {
     "title": "2f5c19",
-    "help": "e245eb"
+    "help": "4db92c"
+   },
+   "canvasEndSubpath": {
+    "title": "9e2ebd",
+    "help": "8880d8"
    },
    "canvasRulers": {
     "title": "ea005d",

@@ -14,7 +14,7 @@ import {
   type VectorPath,
 } from './canvasState'
 import { deserializeCanvas } from './canvasStatePersistence'
-import { removePath, removeSlice, setPath, setSlice } from './commands'
+import { removeEntry, setEntry } from './commands'
 import { cropToRect, flipImage, resizeImage, rotateImage } from './commandsStructure'
 import { pathSelection } from './selectionOps'
 import { contoursOf, cornerAt } from './vectorPath'
@@ -116,8 +116,8 @@ describe('one step of undo each', () => {
   it('merges a path drawn and pulled in one gesture, and takes it away on one ⌘Z', () => {
     const drawn = { id: 'n', name: 'New', subpaths: [square(0, 0, 10)] }
     const pulled = { ...drawn, subpaths: [square(0, 0, 20)] }
-    const [first, history] = run(DEFAULT_CANVAS, emptyHistory(), setPath(drawn))
-    const [second, merged] = runCoalescing(first, history, setPath(pulled))
+    const [first, history] = run(DEFAULT_CANVAS, emptyHistory(), setEntry('paths', drawn))
+    const [second, merged] = runCoalescing(first, history, setEntry('paths', pulled))
 
     expect(second.paths).toEqual([pulled])
     expect(merged.past).toHaveLength(1)
@@ -125,26 +125,26 @@ describe('one step of undo each', () => {
   })
 
   it('pushes nothing for a path written as it already is', () => {
-    const [, history] = run(picture, emptyHistory(), setPath(path))
+    const [, history] = run(picture, emptyHistory(), setEntry('paths', path))
     expect(history.past).toHaveLength(0)
   })
 
   it('deletes a path and a slice, and gives them back where they were', () => {
-    const [gone, history] = run(picture, emptyHistory(), removePath('p'))
+    const [gone, history] = run(picture, emptyHistory(), removeEntry('paths', 'p'))
     expect(gone.paths).toEqual([])
     expect(undo(gone, history)[0].paths).toEqual([path])
 
-    const [cut, sliced] = run(picture, emptyHistory(), removeSlice('s'))
+    const [cut, sliced] = run(picture, emptyHistory(), removeEntry('slices', 's'))
     expect(cut.slices).toEqual([])
     expect(undo(cut, sliced)[0].slices).toEqual(picture.slices)
-    expect(run(picture, emptyHistory(), removeSlice('nope'))[1].past).toHaveLength(0)
+    expect(run(picture, emptyHistory(), removeEntry('slices', 'nope'))[1].past).toHaveLength(0)
   })
 
   it('writes a slice whole, made when none has its id', () => {
     const [added] = run(
       picture,
       emptyHistory(),
-      setSlice({ id: 't', name: 'gem', x: 0, y: 0, width: 8, height: 8 }),
+      setEntry('slices', { id: 't', name: 'gem', x: 0, y: 0, width: 8, height: 8 }),
     )
     expect(added.slices.map(one => one.name)).toEqual(['coin', 'gem'])
   })

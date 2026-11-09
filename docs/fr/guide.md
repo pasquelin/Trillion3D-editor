@@ -486,7 +486,9 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
     repartir de rien). La barre d'options choisit nouvelle, ajouter, soustraire ou intersection ;
     ⇧ au départ ajoute, ⌥ soustrait, les deux intersectent. Glisser dans la sélection la déplace
     (sauf à la baguette et à la sélection rapide, qui sélectionnent toujours), les flèches aussi.
-    ⌘A tout, Échap rien, ⇧⌘I inverse. Le pinceau, la gomme, le tampon, le flou, la netteté, le pot,
+    ⌘A tout, Échap rien, ⇧⌘I inverse. Échap fait une chose à la fois, dans cet ordre : abandonner
+    un filtre en attente, terminer le sous-tracé de la plume, abandonner le recadrage, et
+    seulement ensuite désélectionner. Le pinceau, la gomme, le tampon, le flou, la netteté, le pot,
     le dégradé et Effacer restent dans la sélection. Une sélection **adoucie** (contour progressif,
     lissage) les estompe le long de son bord ; ses fourmis suivent la ligne des pixels
     sélectionnés à moitié ;
@@ -769,7 +771,8 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   `mergeDown`, `flatten`, `groupLayers`, `ungroupLayer`, `selectLayers` ; `layerIds` pour
   plusieurs, les calques choisis par défaut, `selectedLayerIds` dans `image.get`), sélection
   (`image.select`, `selectColor` avec `antiAlias` et `sampleAll`, `quickSelect`, `selectAll`,
-  `deselect`, `invertSelection`, `moveSelection`, `modifySelection`, `growSelection` ;
+  `deselect` — qui ne fait que désélectionner : un filtre ou un recadrage en attente le reste —,
+  `invertSelection`, `moveSelection`, `modifySelection`, `growSelection` ;
   `softSelection` dans `image.get` dit si la sélection est adoucie), couleurs (`image.setColors`, `swapColors`,
   `resetColors`), dessin (`image.fill`, `gradient`, `pickColor`, `nudge`,
   `addText`, `setText`, `addShape`, `setShape` ; `gradient` prend `kind` et `reverse`), cadre (`image.crop`, `cancelCrop`,
@@ -778,7 +781,8 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   `removeAdjustment`, `moveAdjustment`, `selectAdjustment`), vue (`image.zoom`, `setView`), rotation, symétrie et taille (`image.rotate`, `flip`,
   `resizeImage`), tracés (`image.addPath`, `setPath` — points et poignées en pixels de l'image —,
   `removePath`, `selectPath`, `pathToSelection`, `fillPath`, `strokePath`, `pathToShape`,
-  `addTextOnPath`, `paths` et `activePath` dans `image.get`), image placée (`image.placeImage`),
+  `addTextOnPath`, `endSubpath` comme Échap sous la plume, `paths` et `activePath` dans
+  `image.get`), image placée (`image.placeImage`),
   tranches (`image.addSlice`, `setSlice`, `removeSlice`, `selectSlice`, `exportSlices`),
   styles de calque (`image.setLayerStyle` : un style ajouté ou réglé, chaque
   réglage avec son intervalle et sa valeur par défaut, le style ajouté choisi ;

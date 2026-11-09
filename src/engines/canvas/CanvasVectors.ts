@@ -1,4 +1,5 @@
 import type { Point } from '../core/geometry'
+import type { CanvasTool } from './canvasTool'
 import type { Rect, Slice, VectorPath } from './canvasState'
 import { CanvasFilters } from './CanvasFilters'
 import type { AnchorChrome, PathChrome, SliceChrome } from './CanvasOverlay'
@@ -7,7 +8,7 @@ import { penCursor, resizeCursor, UPRIGHT } from './cursors'
 import { cornersOfRect, HANDLE_GRAB, hitTest } from './handles'
 import { penDrag, penMark, penPress, type PenKeys } from './penEdits'
 import { toDocument } from './viewport'
-import { contoursOf, hitPath, nearestAlong, type PathHit } from './vectorPath'
+import { cachedContours, hitPath, nearestAlong, type PathHit } from './vectorPath'
 
 /** How far a press may stray, in screen pixels, and still be a click: the pen's corner. */
 const CLICK_SLOP = 2
@@ -42,6 +43,12 @@ export abstract class CanvasVectors extends CanvasFilters {
     this.overlay.invalidate()
   }
 
+  setTool(tool: CanvasTool): void {
+    // A subpath under way belongs to the pen: armed again, it starts another.
+    if (tool !== 'pen') this.penOpen = null
+    super.setTool(tool)
+  }
+
   /** The slice the slice tool pulls and the overlay lights — the session's too. */
   setActiveSlice(id: string | null): void {
     if (id === this.activeSlice) return
@@ -54,10 +61,15 @@ export abstract class CanvasVectors extends CanvasFilters {
    * there and open: one an undo closed or took away leaves Esc to drop the selection.
    */
   endPenPath(): boolean {
-    const drawing = this.penOpen && this.openOn(this.pathNamed(this.penOpen.pathId)) !== null
+    const drawing = this.penDrawing()
     this.penOpen = null
     if (drawing) this.overlay.invalidate()
-    return drawing === true
+    return drawing
+  }
+
+  /** Whether the pen draws a subpath — still there and open — that Esc would end. */
+  penDrawing(): boolean {
+    return this.penOpen !== null && this.openOn(this.pathNamed(this.penOpen.pathId)) !== null
   }
 
   private pathNamed(id: string | null): VectorPath | null {
@@ -248,7 +260,7 @@ export abstract class CanvasVectors extends CanvasFilters {
     if (!state) return []
     const step = SCREEN_STEP / this.view.viewport.scale
     const curves = (path: VectorPath): PathChrome => ({
-      contours: contoursOf(path.subpaths, step),
+      contours: cachedContours(path.subpaths, step),
       anchors: [],
       lit: null,
       next: null,

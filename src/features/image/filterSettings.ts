@@ -10,6 +10,7 @@ import {
   type PictureFilterId,
 } from '@/engines/canvas/pictureFilter'
 import { withinBounds } from '@shared/numeric'
+import { strayFields } from '@/helpers/objects'
 import { MAX_PICTURE_SIDE } from './imageFiles'
 
 /**
@@ -173,7 +174,7 @@ export type PendingFilter = {
 }
 
 /** `settings` with one of them set: a name of the union written through its own key. */
-export function withSetting<Name extends SettingName>(
+function withSetting<Name extends SettingName>(
   settings: FilterSettings,
   name: Name,
   value: FilterSettings[Name],
@@ -233,9 +234,7 @@ export function settingReaders(name: SettingName): string {
 export function settingsRefusal(filter: PictureFilterId, given: FilterSettings): string | null {
   const specs = FILTER_SETTINGS[filter]
   const reads = specs.map(spec => spec.name)
-  const stray = Object.entries(given)
-    .filter(([name, value]) => value !== undefined && !reads.some(read => read === name))
-    .map(([name]) => name)
+  const stray = strayFields(given, reads)
   if (stray.length > 0)
     return `${filter} reads ${reads.join(', ') || 'no setting'}, not ${stray.join(', ')}`
   for (const spec of specs) {

@@ -20,6 +20,7 @@ import {
   type Rect,
   type TextLayer,
 } from '@/engines/canvas/canvasState'
+import type { EntryField } from '@/engines/canvas/commands'
 import type { SelectionMode } from '@/engines/canvas/selectionOps'
 import { DEFAULT_WAND } from '@/engines/canvas/wand'
 import { DEFAULT_GRADIENT, type GradientKind } from '@/engines/canvas/gradient'
@@ -201,10 +202,8 @@ type CanvasViewsState = {
   setPickedLayers: (path: string, layerIds: readonly string[]) => void
   /** An adjustment or a style of the active layer picked, or none. */
   setPickedPart: (path: string, part: PartPick | null) => void
-  /** The active vector path, or null for none. */
-  setActivePath: (path: string, pathId: string | null) => void
-  /** The active slice, or null for none. */
-  setActiveSlice: (path: string, sliceId: string | null) => void
+  /** The active entry of one of the picture's lists — its vector path, its slice —, or none. */
+  setActive: (path: string, field: EntryField, id: string | null) => void
   /** The picture's tab closed: how it was looked at goes with it. */
   forget: (path: string) => void
   /** Its file moved: the view, the tool and the brush follow it. */
@@ -318,9 +317,7 @@ export const useCanvasViews = create<CanvasViewsState>()(set => {
             : { ...session, part },
       ),
 
-    setActivePath: (path, pathId) => write(path, session => chosen(session, 'path', pathId)),
-
-    setActiveSlice: (path, sliceId) => write(path, session => chosen(session, 'slice', sliceId)),
+    setActive: (path, field, id) => write(path, session => chosen(session, CHOSEN_KEY[field], id)),
 
     forget: path => set(state => ({ sessions: withoutKey(state.sessions, path) })),
 
@@ -397,35 +394,26 @@ export function thumbnailsOf(
   return state.sessions[path]?.thumbnails ?? NO_THUMBNAILS
 }
 
+/** The session key choosing the active entry of each of a picture's lists. */
+const CHOSEN_KEY: Record<EntryField, 'path' | 'slice'> = { paths: 'path', slices: 'slice' }
+
 /**
- * The vector path chosen in `path`'s session, as it holds it — what the engine is handed: one the
- * pen has just started is chosen a moment before the stack holds it.
+ * The entry of a list — a vector path, a slice — chosen in `path`'s session, as it holds it: what
+ * the engine is handed, as the pen has just started a path a moment before the stack holds it.
  */
-export const chosenPathOf = (state: Readable, path: string): string | null =>
-  state.sessions[path]?.path ?? null
+export const chosenOf = (state: Readable, path: string, field: EntryField): string | null =>
+  state.sessions[path]?.[CHOSEN_KEY[field]] ?? null
 
-/** The slice chosen in `path`'s session, as it holds it — as `chosenPathOf`. */
-export const chosenSliceOf = (state: Readable, path: string): string | null =>
-  state.sessions[path]?.slice ?? null
-
-/** The active vector path of `path`'s stack: the session's, while the stack still holds it. */
-export function activePathOf(
+/** The active entry of a list of `path`'s stack: the session's, while the stack still holds it. */
+export function activeOf(
   state: Readable,
   path: string,
-  stack: Pick<CanvasState, 'paths'> | undefined,
+  field: EntryField,
+  stack: Pick<CanvasState, EntryField> | undefined,
 ): string | null {
-  const held = chosenPathOf(state, path)
-  return held !== null && stack?.paths.some(one => one.id === held) ? held : null
-}
-
-/** The active slice of `path`'s stack: the session's, while the stack still holds it. */
-export function activeSliceOf(
-  state: Readable,
-  path: string,
-  stack: Pick<CanvasState, 'slices'> | undefined,
-): string | null {
-  const held = chosenSliceOf(state, path)
-  return held !== null && stack?.slices.some(one => one.id === held) ? held : null
+  const held = chosenOf(state, path, field)
+  const list: readonly { id: string }[] = stack?.[field] ?? []
+  return held !== null && list.some(one => one.id === held) ? held : null
 }
 
 type PickedStack = Pick<CanvasState, 'layers' | 'activeLayerId'>

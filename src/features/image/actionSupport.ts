@@ -6,8 +6,9 @@ import { commandId, composed, type Command } from '@/core/history'
 import { settingsOf } from '@/engines/canvas/adjustmentParams'
 import type { StructurePort } from '@/engines/canvas/commandsSurfaces'
 import type { PaintSurface } from '@/engines/canvas/canvasEngineSupport1'
+import type { Point } from '@/engines/core/geometry'
 import type { PaintRefusal } from '@/engines/canvas/paintRule'
-import { BRUSH_SIZE, type BrushSettings } from '@/engines/canvas/brush'
+import { BRUSH_SIZE, dabsAlong, type BrushSettings } from '@/engines/canvas/brush'
 import { isSoftSelection, selectionBounds } from '@/engines/canvas/canvasSelection'
 import { MAX_TOLERANCE } from '@/engines/canvas/wand'
 import {
@@ -23,8 +24,8 @@ import {
   type CanvasState,
   type Layer,
   type LayerAdjustment,
-  type VectorPath,
 } from '@/engines/canvas/canvasState'
+import type { EntryField, EntryOf } from '@/engines/canvas/commands'
 import { stylesReport } from '@/engines/canvas/layerStyles'
 import { documentId, frontPathOf, openDocument, openDocumentIds } from '@/features/shell/documents'
 import {
@@ -38,8 +39,7 @@ import {
   type CanvasMove,
 } from '@/stores/canvases'
 import {
-  activePathOf,
-  activeSliceOf,
+  activeOf,
   canvasViewOf,
   cropFrameOf,
   filteringOf,
@@ -222,12 +222,6 @@ export function needActiveMask(path: string): void {
   throwRefusal(maskRefusal(active), active)
 }
 
-/** The fields a call names that its kind does not read — what it is refused for, by name. */
-export const strayFields = (given: Record<string, unknown>, reads: readonly string[]): string[] =>
-  Object.entries(given)
-    .filter(([key, value]) => value !== undefined && !reads.includes(key))
-    .map(([key]) => key)
-
 /** The layer an action names, or the active one; said with the ids there are when missing. */
 export function layerOf(path: string, layerId: string | undefined): Layer {
   const state = stackOf(path)
@@ -249,20 +243,32 @@ export const PATH_ID = z
   .optional()
   .describe('A vector path’s id (image.get lists paths). Default: the active path (activePath)')
 
+/** How an action speaks of each list's entries: one of them, its id's field, how one is made. */
+const ENTRY_WORDS: Record<EntryField, { one: string; many: string; key: string; made: string }> = {
+  paths: { one: 'vector path', many: 'paths', key: 'pathId', made: 'draw one with the pen' },
+  slices: { one: 'slice', many: 'slices', key: 'sliceId', made: 'draw one with the slice tool' },
+}
+
 /**
- * The vector path an action names, or the active one; said with the ids there are when missing.
- * Read off the stack as it stands, so a call after an edit reads the edit.
+ * The entry of a list an action names — a vector path, a slice — or the active one; said with the
+ * ids there are when missing. Read off the stack as it stands, so a call after an edit reads it.
  */
-export function vectorPathOf(path: string, pathId: string | undefined): VectorPath {
+export function entryOf<F extends EntryField>(
+  field: F,
+  path: string,
+  id: string | undefined,
+): EntryOf<F> {
   const state = stackOf(path)
-  const id = pathId ?? activePathOf(useCanvasViews.getState(), path, state)
-  const found = state.paths.find(one => one.id === id)
+  const wanted = id ?? activeOf(useCanvasViews.getState(), path, field, state)
+  const list: readonly EntryOf<F>[] = state[field]
+  const found = list.find(one => one.id === wanted)
   if (found) return found
-  const ids = state.paths.map(one => `${one.id} (${one.name})`).join(', ') || 'none'
+  const { one, many, key, made } = ENTRY_WORDS[field]
+  const ids = list.map(entry => `${entry.id} (${entry.name})`).join(', ') || 'none'
   throw new Error(
-    id === null
-      ? `No vector path is active in ${path}: pass pathId (its paths: ${ids}), or draw one with the pen`
-      : `No vector path ${id} in ${path}: its paths are ${ids}`,
+    wanted === null
+      ? `No ${one} is active in ${path}: pass ${key} (its ${many}: ${ids}), or ${made}`
+      : `No ${one} ${wanted} in ${path}: its ${many} are ${ids}`,
   )
 }
 
@@ -443,6 +449,68 @@ export function brushWith(path: string, given: BrushGiven): BrushSettings {
   return { ...held, ...defined({ ...rest, color: packed ?? undefined }) }
 }
 
+/** The most points one stroke by call may run through, and the most dabs it may lay along them. */
+export const MAX_STROKE_POINTS = 10_000
+export const MAX_STROKE_DABS = 50_000
+
+/** The runs of one stroke by call: a drag each — one for a stroke, a path's subpaths for it. */
+type Runs = readonly (readonly Point[])[]
+
+/**
+ * Refuses a stroke the picture cannot take: more points or more dabs than one call lays — each is
+ * work on the page's own thread — or, `withinReach`, a point further past its edge than the brush
+ * reaches, which no hand gives. Said with what is accepted, so the agent can split it.
+ */
+function checkedStroke(path: string, runs: Runs, size: number, withinReach: boolean): void {
+  const state = canvasEntryOf(path)?.state
+  if (!state) return
+  const points = runs.reduce((count, run) => count + run.length, 0)
+  if (points > MAX_STROKE_POINTS)
+    throw new Error(
+      `This stroke runs through ${points} points, more than the ${MAX_STROKE_POINTS} one call takes. Split it into several calls`,
+    )
+  const { width, height } = state
+  const outside = ({ x, y }: Point): boolean =>
+    x < -size || y < -size || x > width + size || y > height + size
+  const stray = withinReach ? runs.flat().find(outside) : undefined
+  if (stray)
+    throw new Error(
+      `The point (${stray.x}, ${stray.y}) is outside ${path}: it is ${width} × ${height}, and a stroke may reach ${size} pixels (the brush size) past its edges — x from ${-size} to ${width + size}, y from ${-size} to ${height + size}`,
+    )
+  let dabs = 0
+  for (const run of runs) dabs += dabsAlong(run, size, MAX_STROKE_DABS + 1 - dabs)
+  if (dabs > MAX_STROKE_DABS)
+    throw new Error(
+      `This stroke would lay more than ${MAX_STROKE_DABS} dabs (one every quarter of the brush size, ${size} px), the most one call lays. Split it into several calls, or paint with a larger size`,
+    )
+}
+
+/**
+ * A stroke by call, on the layer `layerId` names (default the active one): bounded
+ * (`checkedStroke`; `withinReach` for points a call gives, not a path's curves), laid once the hand
+ * lets go of the tab, and refused naming the layer. `lay` is what the engine is asked for.
+ */
+export async function stroked(
+  path: string | undefined,
+  runs: Runs,
+  given: BrushGiven,
+  lay: (host: CanvasHost, brush: BrushSettings, layerId: string | null) => PaintRefusal | null,
+  layerId?: string,
+  withinReach = true,
+) {
+  const { host, at } = await engineOf(path)
+  const named = layerId === undefined ? null : layerOf(at(), layerId)
+  const brush = brushWith(at(), given)
+  checkedStroke(at(), runs, brush.size, withinReach)
+  // A drag by hand in its tab is let finish: the stroke lands after it, a step of its own.
+  await host.handsFree(GESTURE_WAIT)
+  const refused = lay(host, brush, named?.id ?? null)
+  const chosen = at()
+  const state = stackOf(chosen)
+  throwRefusal(refused, named ?? layerById(state, state.activeLayerId))
+  return report(chosen)
+}
+
 /** The adjustment picked in the Layers panel, as `image.setAdjustment` names it. */
 function pickedAdjustmentId(
   views: Parameters<typeof pickedAdjustmentOf>[0],
@@ -569,10 +637,10 @@ export async function report(path: string, read?: CanvasState) {
     // Its vector paths, anchors and handles in picture pixels, and the one the pen and the path
     // operations act on.
     paths: state.paths,
-    activePath: activePathOf(views, path, state),
+    activePath: activeOf(views, path, 'paths', state),
     // Its slices, x, y, width and height in picture pixels, and the one the slice tool pulls.
     slices: state.slices,
-    activeSlice: activeSliceOf(views, path, state),
+    activeSlice: activeOf(views, path, 'slices', state),
     selection: selectionBounds(selection),
     // Whether the selection takes some pixels only partly (feathered, anti-aliased): a stroke, a
     // fill or a clear fades along its edge rather than stopping at it.
