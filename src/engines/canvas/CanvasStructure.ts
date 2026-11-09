@@ -251,7 +251,7 @@ export abstract class CanvasStructure extends CanvasPicking {
   }
 
   /** The surface a fill or a gradient lands on: the one named with a layer, else the hand's. */
-  private landsOn(layerId: string | null, surface: PaintSurface): PaintSurface {
+  protected landsOn(layerId: string | null, surface: PaintSurface): PaintSurface {
     return layerId === null ? this.painting : surface
   }
 

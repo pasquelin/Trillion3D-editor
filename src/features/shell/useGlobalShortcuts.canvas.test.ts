@@ -180,6 +180,24 @@ describe('the keys of a picture’s tab, heard page-wide', () => {
     expect(ran).toEqual([])
   })
 
+  // The crop and a filter being set take turns on Enter: never both pending, each answers it alone.
+  it('applies on Enter whichever of a crop frame and a filter being set is pending', async () => {
+    useCanvasViews.getState().setCropFrame(WALL, { x: 0, y: 0, width: 4, height: 4 })
+    press('Enter')
+    await settled()
+    useCanvasViews.getState().setFiltering(WALL, {
+      filter: 'median',
+      settings: { radius: 1 },
+      layerId: 'layer-1',
+      surface: 'pixels',
+    })
+    const enter = press('Enter')
+    await settled()
+
+    expect(enter.defaultPrevented).toBe(true)
+    expect(ran).toEqual(['image.crop', 'image.applyFilter'])
+  })
+
   it('nudges the layer on an arrow from the canvas or a tick, never from a tree or a radio', async () => {
     const radio = element('input', 'radio')
     const fromTree = press('ArrowRight', treeRow())

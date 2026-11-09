@@ -25,6 +25,7 @@ import {
 } from '@/stores/canvases'
 import {
   canvasViewOf,
+  filteringOf,
   toolOf,
   typedCaptionOf,
   typingOf,
@@ -103,6 +104,8 @@ function ImageStage({ path, front }: { path: string; front: boolean }) {
   const rulers = useCanvasViews(state => canvasViewOf(state, path).rulers)
   const armed = useCanvasViews(state => toolOf(state, path).armed)
   const modes = useCanvasViews(state => toolOf(state, path).modes)
+  // A filter being set leaves the canvas to the hand (`useImageEngine`), and the cursor says so.
+  const filtering = useCanvasViews(state => filteringOf(state, path) !== null)
   const caption = useTypedCaption(path)
   const width = useCanvases(state => state.entries[path]?.state.width ?? 0)
   const height = useCanvases(state => state.entries[path]?.state.height ?? 0)
@@ -136,7 +139,11 @@ function ImageStage({ path, front }: { path: string; front: boolean }) {
   return (
     <div className="flex h-full min-h-0">
       <div className={cn('relative min-w-0 flex-1 overflow-hidden', TRANSPARENCY_CHECKER)}>
-        <div ref={host} className="absolute inset-0" style={{ cursor: cursorFor(armed) }} />
+        <div
+          ref={host}
+          className="absolute inset-0"
+          style={{ cursor: cursorFor(filtering ? 'hand' : armed) }}
+        />
         {caption && (
           <ImageText
             key={caption.id}

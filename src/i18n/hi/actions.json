@@ -502,7 +502,12 @@
       "setAdjustment": "एडजस्टमेंट लेयर सेट करें",
       "rotate": "इमेज घुमाएं",
       "flip": "इमेज या लेयरें फ़्लिप करें",
-      "resizeImage": "इमेज का आकार बदलें (रीसैंपल करें)"
+      "resizeImage": "इमेज का आकार बदलें (रीसैंपल करें)",
+      "applyFilter": "Apply a filter to a picture",
+      "repeatFilter": "Apply the last filter again",
+      "showFilter": "Set a filter on a picture",
+      "setFilter": "Change the settings of the filter being set",
+      "cancelFilter": "Abandon the filter being set"
     },
     "sound": {
       "setRealtime": "रियल-टाइम ध्वनि",

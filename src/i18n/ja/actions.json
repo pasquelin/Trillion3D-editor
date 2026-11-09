@@ -502,7 +502,12 @@
       "setAdjustment": "調整レイヤーを設定",
       "rotate": "画像を回転",
       "flip": "画像またはレイヤーを反転",
-      "resizeImage": "画像のサイズを変更（再サンプル）"
+      "resizeImage": "画像のサイズを変更（再サンプル）",
+      "applyFilter": "Apply a filter to a picture",
+      "repeatFilter": "Apply the last filter again",
+      "showFilter": "Set a filter on a picture",
+      "setFilter": "Change the settings of the filter being set",
+      "cancelFilter": "Abandon the filter being set"
     },
     "sound": {
       "setRealtime": "リアルタイム音声",

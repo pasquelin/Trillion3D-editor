@@ -502,7 +502,12 @@
       "setAdjustment": "Ajustar una capa de ajuste",
       "rotate": "Girar una imagen",
       "flip": "Voltear una imagen o capas",
-      "resizeImage": "Cambiar el tamaño de una imagen (remuestrear)"
+      "resizeImage": "Cambiar el tamaño de una imagen (remuestrear)",
+      "applyFilter": "Apply a filter to a picture",
+      "repeatFilter": "Apply the last filter again",
+      "showFilter": "Set a filter on a picture",
+      "setFilter": "Change the settings of the filter being set",
+      "cancelFilter": "Abandon the filter being set"
     },
     "sound": {
       "setRealtime": "Sonido en tiempo real",

@@ -3,9 +3,11 @@ import '@/testing/setup-fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { fireEvent, render, screen } from '@/testing/library-fixtures'
 import { pixelLayer } from '@/engines/canvas/canvasState'
+import { i18n } from '@/i18n/i18n'
 import { useCanvasViews } from '@/stores/canvasViews'
 import type { ImageToolId } from '../imageTools'
 import {
+  calls,
   control,
   field,
   lastInput,
@@ -17,8 +19,8 @@ import {
 import { ImageToolOptions } from './ImageToolOptions'
 
 /**
- * The options bar under the magic wand, the clone stamp and the blur and sharpen brushes. Expected
- * texts are French.
+ * The options bar under the magic wand, the clone stamp and the blur and sharpen brushes, and
+ * while a filter is being set. Expected texts are French.
  */
 
 const armed = (tool: ImageToolId) => {
@@ -113,5 +115,53 @@ describe('the gradient’s options', () => {
     fireEvent.click(control('image.brush.menu'))
 
     expect(field('image.opacity')).toBeTruthy()
+  })
+})
+
+describe('the options bar while a filter is being set', () => {
+  // Armed first: arming another tool lets a filter being set go.
+  const filtering = (tool: ImageToolId) => {
+    useCanvasViews.getState().setTool(PICTURE, tool)
+    useCanvasViews.getState().setFiltering(PICTURE, {
+      filter: 'gaussianBlur',
+      settings: { radius: 2 },
+      layerId: 'wall',
+      surface: 'pixels',
+    })
+    render(<ImageToolOptions path={PICTURE} inset={0} />)
+  }
+  const apply = () => screen.getByRole('button', { name: /Appliquer le filtre/ })
+  const cancel = () => screen.getByRole('button', { name: /Abandonner le filtre/ })
+
+  it('offers ✓ and ✕ alone, whatever the tool: the canvas only pans meanwhile', () => {
+    filtering('brush')
+
+    expect(apply()).toBeTruthy()
+    expect(cancel()).toBeTruthy()
+    expect(field('image.brush.menu')).toBeNull()
+    expect(screen.queryByRole('button', { name: /Ajouter à la sélection/ })).toBeNull()
+  })
+
+  it('explains each, with its key', () => {
+    filtering('move')
+
+    expect(tipOf(apply())).toContain(i18n.t('commands.canvasFilterApply.help'))
+    expect(tipOf(apply())).toContain('Entrée')
+    expect(tipOf(cancel())).toContain(i18n.t('commands.canvasFilterCancel.help'))
+  })
+
+  it('runs their rows of the Filter menu: the filter applied, or let go', () => {
+    filtering('move')
+
+    fireEvent.click(apply())
+    fireEvent.click(cancel())
+
+    expect(calls.map(call => call.name)).toEqual(['image.applyFilter', 'image.cancelFilter'])
+  })
+
+  it('is gone with no filter being set', () => {
+    armed('move')
+
+    expect(screen.queryByRole('button', { name: /Appliquer le filtre/ })).toBeNull()
   })
 })

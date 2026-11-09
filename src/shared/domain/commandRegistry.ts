@@ -1053,6 +1053,31 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     defaultBinding: 'Shift+ArrowDown',
     repeats: true,
   }),
+  // Photoshop's Last Filter, with the keys Ctrl+Alt+F is pressed with everywhere: ⌃⌥F on a Mac,
+  // where ⌃⌘F is full screen and no page hears it (`platformDefaults`).
+  command({
+    id: 'canvas.lastFilter',
+    scope: 'canvas',
+    titleKey: 'commands.canvasLastFilter.title',
+    helpKey: 'commands.canvasLastFilter.help',
+    defaultBinding: 'Ctrl+Alt+KeyF',
+  }),
+  // A filter being set (`image.showFilter`) is answered as a crop frame is: ⏎ applies it — the
+  // crop's key, the two never pending at once (`commandsFor`) — and Esc, Deselect's, cancels it.
+  command({
+    id: 'canvas.filterApply',
+    scope: 'canvas',
+    titleKey: 'commands.canvasFilterApply.title',
+    helpKey: 'commands.canvasFilterApply.help',
+    defaultBinding: 'Enter',
+  }),
+  command({
+    id: 'canvas.filterCancel',
+    scope: 'canvas',
+    titleKey: 'commands.canvasFilterCancel.title',
+    helpKey: 'commands.canvasFilterCancel.help',
+    defaultBinding: null,
+  }),
   // ⌘Z has to follow the DOCUMENT in front, not the level: an interface keeps its own history.
   command({
     id: 'gui.undo',

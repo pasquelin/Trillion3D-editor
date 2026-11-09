@@ -321,10 +321,11 @@ export abstract class CanvasSelectionDrawing extends CanvasInput {
   }
 
   /**
-   * `commit` without telling anyone: a run of dabs tells once, after the last. On a layer whose
+   * `commit` without telling anyone: a run of dabs tells once, after the last; a filter's preview
+   * (`CanvasFilters`), aimed at a texture its layer only shows, never tells. On a layer whose
    * transparency is locked, every pixel's alpha is put back as it was once the write is done.
    */
-  private layDown(target: BrushTarget, covered: readonly Rect[], sheet: Container): boolean {
+  protected layDown(target: BrushTarget, covered: readonly Rect[], sheet: Container): boolean {
     const renderer = this.app?.renderer
     if (!renderer) return false
 

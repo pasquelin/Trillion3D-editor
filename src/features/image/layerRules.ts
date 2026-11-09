@@ -1,4 +1,5 @@
 import type { CanvasSelection } from '@/engines/canvas/canvasSelection'
+import { readsHeight, type PictureFilterId } from '@/engines/canvas/pictureFilter'
 import {
   canRemoveLayers,
   holdsPixels,
@@ -16,7 +17,15 @@ import { selectsWith } from '@/engines/canvas/canvasTool'
 import { sameSize, type Size } from '@/engines/core/geometry'
 import { sameValues } from '@/helpers/objects'
 import { i18n } from '@/i18n/i18n'
-import { cropFrameOf, picksOf, selectionOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
+import {
+  cropFrameOf,
+  filteringOf,
+  picksOf,
+  selectionOf,
+  toolOf,
+  useCanvasViews,
+} from '@/stores/canvasViews'
+import { useFilterMemory } from './filterMemory'
 import { MAX_PICTURE_SIDE } from './imageFiles'
 import { engineToolOf } from './imageTools'
 import { sizeWanted } from './pictureSize'
@@ -42,6 +51,8 @@ type LayerRefusal =
   | 'removeLast'
   | 'notGroup'
   | 'mergeKind'
+  | 'noLastFilter'
+  | 'noFilterSet'
 
 /** What a menu's tooltip says of each, in the words of what to do first. */
 export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
@@ -69,6 +80,10 @@ export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
   removeLast: 'layers.removeLast',
   notGroup: 'layers.ungroupNone',
   mergeKind: 'layers.mergeKind',
+  filterMask: 'imageFilter.needs.pixels',
+  filterBroken: 'imageFilter.needs.shader',
+  noLastFilter: 'imageFilter.needs.last',
+  noFilterSet: 'imageFilter.needs.pending',
 }
 
 /** Why an edit of several layers cannot run, and whom it names: one of them, all, or none. */
@@ -122,9 +137,19 @@ function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer[] | nu
     removeLast: `Deleting ${name} would leave no layer to paint on: a picture keeps at least one`,
     notGroup: `${name} is not a group: only groups are taken apart`,
     mergeKind: `${name} is a group or an adjustment layer: only pixel, text and shape layers merge`,
+    filterMask: `${name}’s mask is being painted: a normal map reads a layer’s colours as height, and a mask holds greys — paint the layer’s pixels (image.setTool mask: false), or name the layer (layerId)`,
+    noLastFilter: 'No filter has been applied yet: apply one first (image.applyFilter)',
+    noFilterSet: 'No filter is being set on this picture: start one first (image.showFilter)',
+    filterBroken: `${name} was left as it was: this filter’s shaders did not compile on this GPU (the console says why)`,
   }
   return said[refusal]
 }
+
+/** The refusal as an action throws it, naming whom. */
+export const refusalError = (
+  refusal: LayerRefusal,
+  layer: Layer | readonly Layer[] | null,
+): Error => new Error(refusalText(refusal, layer))
 
 /**
  * The refusal, thrown as an action answers it; nothing when the rule lets it run — and past the
@@ -134,7 +159,7 @@ export function throwRefusal(
   refusal: LayerRefusal | null,
   layer: Layer | readonly Layer[] | null,
 ): asserts refusal is null {
-  if (refusal) throw new Error(refusalText(refusal, layer))
+  if (refusal) throw refusalError(refusal, layer)
 }
 
 /** The same for a rule of several layers. */
@@ -242,6 +267,36 @@ export const drawsPlain = (layer: Layer): boolean =>
   !layer.clipped &&
   sameValues(layer.transform, IDENTITY)
 
+/**
+ * A paint of the one layer — a fill, a filter applied or set: where a stroke may land
+ * on the layer, or its mask while the tab paints it (`paintRefusal`) — and, `heightOnly` for a
+ * filter that reads colour as height (`readsHeight`), never on a mask.
+ */
+const landingRule =
+  (heightOnly = false) =>
+  ({ state, layer, surface }: Held): Refused | null =>
+    naming(
+      layer,
+      paintRefusal(state, layer, surface === 'mask') ??
+        (heightOnly && surface === 'mask' ? 'filterMask' : null),
+    )
+
+/** The filter being set, which ✓ applies and ✕ lets go. */
+const settingRefusal = (path: string): LayerRefusal | null =>
+  filteringOf(useCanvasViews.getState(), path) ? null : 'noFilterSet'
+
+/** ✓ of a filter being set: one is, landing where it was set. */
+function pendingRefusal(held: Held): Refused | LayerRefusal | null {
+  const pending = filteringOf(useCanvasViews.getState(), held.path)
+  return pending ? landingRule(readsHeight(pending.filter))(held) : 'noFilterSet'
+}
+
+/** Last filter: one applied already, landing where it would land again. */
+function repeatRefusal(held: Held): Refused | LayerRefusal | null {
+  const last = useFilterMemory.getState().last
+  return last ? landingRule(readsHeight(last.filter))(held) : 'noLastFilter'
+}
+
 /** `image.flatten`: anything but the one plain layer it would leave. */
 function flattenRefusal(state: Pick<CanvasState, 'layers'>): LayerRefusal | null {
   const [only, ...rest] = state.layers
@@ -344,11 +399,7 @@ const PICTURE_OPERATIONS = {
   },
   flatten: { action: 'image.flatten', rule: ({ state }) => flattenRefusal(state) },
   invertSelection: { action: 'image.invertSelection', rule: ({ path }) => selectionRefusal(path) },
-  fill: {
-    action: 'image.fill',
-    rule: ({ state, layer, surface }) =>
-      naming(layer, paintRefusal(state, layer, surface === 'mask')),
-  },
+  fill: { action: 'image.fill', rule: landingRule() },
   nudge: {
     action: 'image.nudge',
     rule: ({ path, layers }) => (nudgedSelection(path) ? null : moveRefusal(layers)),
@@ -378,11 +429,26 @@ const PICTURE_OPERATIONS = {
     action: 'image.deleteMask',
     rule: ({ layer }) => naming(layer, maskRefusal(layer)),
   },
+  // The Filter menu: each filter applied, or set in Details — the normal map apart, as it reads
+  // colour as height (`readsHeight`) — then the one being set applied or let go.
+  filter: { action: 'image.applyFilter', rule: landingRule() },
+  showFilter: { action: 'image.showFilter', rule: landingRule() },
+  normalMap: { action: 'image.applyFilter', rule: landingRule(true) },
+  showNormalMap: { action: 'image.showFilter', rule: landingRule(true) },
+  repeatFilter: { action: 'image.repeatFilter', rule: repeatRefusal },
+  applyPending: { action: 'image.applyFilter', rule: pendingRefusal },
+  cancelFilter: { action: 'image.cancelFilter', rule: ({ path }) => settingRefusal(path) },
 } satisfies Record<string, PictureOperation>
 
 export type PictureOperationId = keyof typeof PICTURE_OPERATIONS
 
 export const pictureOperation = (id: PictureOperationId): PictureOperation => PICTURE_OPERATIONS[id]
+
+/** The operation of `filter` applied — or, `setting`, set in Details: the normal map apart. */
+export function filterOperation(filter: PictureFilterId, setting = false): PictureOperationId {
+  if (readsHeight(filter)) return setting ? 'showNormalMap' : 'normalMap'
+  return setting ? 'showFilter' : 'filter'
+}
 
 /** Whom an operation is asked of: the one layer named, and the layers named. */
 type Named = { layer?: Layer | null; layers?: readonly Layer[] }

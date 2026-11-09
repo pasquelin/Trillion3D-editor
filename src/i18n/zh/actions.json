@@ -502,7 +502,12 @@
       "setAdjustment": "设置调整图层",
       "rotate": "旋转图像",
       "flip": "翻转图像或图层",
-      "resizeImage": "调整图像大小（重新采样）"
+      "resizeImage": "调整图像大小（重新采样）",
+      "applyFilter": "Apply a filter to a picture",
+      "repeatFilter": "Apply the last filter again",
+      "showFilter": "Set a filter on a picture",
+      "setFilter": "Change the settings of the filter being set",
+      "cancelFilter": "Abandon the filter being set"
     },
     "sound": {
       "setRealtime": "实时声音",

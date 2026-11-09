@@ -13,13 +13,14 @@ import { HINT_LEFT } from '@/helpers/tooltip'
 import { ToggleRow } from '@/features/details/fields'
 import { MAX_PICTURE_SIDE } from '../imageFiles'
 import { sizeWanted } from '../pictureSize'
+import { FilterSection } from './FilterSection'
 import { usePictureStack } from './frontPicture'
 import { LayerDetails } from './LayerDetails'
 
 /**
- * The Details face of a picture in front: the picture itself, then the layer armed in its stack —
- * AI Desktop Studio's `CanvasInspector` (its size) and `LayerInspector`. Every control calls the
- * action an agent would.
+ * The Details face of a picture in front: the filter being set on it first, when one is, then the
+ * picture itself, then the layer armed in its stack — AI Desktop Studio's `CanvasInspector` (its
+ * size) and `LayerInspector`. Every control calls the action an agent would.
  */
 export function ImageDetails({ path }: { path: string }) {
   const { t } = useTranslation()
@@ -29,6 +30,7 @@ export function ImageDetails({ path }: { path: string }) {
   const layer = layerById(state, state.activeLayerId)
   return (
     <div className={cn(PANEL_SCROLL, 'overflow-x-hidden')}>
+      <FilterSection path={path} picture={state} />
       <PictureSection path={path} width={state.width} height={state.height} />
       {layer && <LayerDetails path={path} state={state} layer={layer} />}
     </div>

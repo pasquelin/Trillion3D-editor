@@ -701,6 +701,18 @@
     "hlodLayerNew": {
       "title": "Nouvelle couche HLOD",
       "help": "Ouvre la fenêtre Nouveau document sur la couche HLOD : son nom, son modèle de départ et son dossier"
+    },
+    "canvasLastFilter": {
+      "title": "Dernier filtre",
+      "help": "Applique de nouveau le dernier filtre, avec les mêmes réglages, au calque actif ou à la sélection."
+    },
+    "canvasFilterApply": {
+      "title": "Appliquer le filtre",
+      "help": "Applique le filtre en cours de réglage, tel que l’image le montre, au calque actif ou à la sélection, en une étape d’annulation."
+    },
+    "canvasFilterCancel": {
+      "title": "Abandonner le filtre",
+      "help": "Retire le filtre en cours de réglage sans rien changer : le calque reprend ses pixels, la sélection reste. Échap fait de même."
     }
   },
   "keys": {

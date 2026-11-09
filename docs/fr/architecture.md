@@ -339,6 +339,47 @@ courbe est le composant partagé `components/CurveField.tsx`, celui des particul
 Le gris d'une couleur, celui du Seuil comme celui d'un pinceau sur un masque (`greyOf`), est pesé
 par `LUMA_WEIGHTS` (`color.ts`).
 
+Le menu Filtre est l'ajout de l'éditeur. Un filtre est d'abord une donnée : `pictureFilter.ts` le
+dit avec chacun de ses réglages résolus, comme le moteur le fait tourner ; `filterSettings.ts`, côté
+éditeur, dit ses réglages tels qu'on les donne (ce qu'il lit, bornes, défauts) : une seule table,
+que lisent le schéma de `image.applyFilter`, ses refus, les lignes de Détails et ses défauts.
+`filterPlan.ts` change un filtre en passes GPU, en données, sans Pixi, et donc testé sans GPU :
+chaque passe est un shader de `filterPasses.ts`, avec ses uniformes, la texture qu'elle lit et celle
+qu'elle écrit. Une passe dessine un quad sur sa texture et lit ses sources elle-même, par leurs
+pixels, bornées au bord ou repliées (`uWrap`, pour le Décalage et une carte de normales sans
+couture), jamais par la texture du pool que Pixi donne à un filtre. Elle lit des pixels
+prémultipliés : celles qui travaillent la couleur (netteté, bruit, estampage, normales) la
+reprennent d'abord en couleur pure. Le flou gaussien divise l'image par deux tant que l'écart
+dépasse 6 pixels, puis la regrandit : ses prises restent à un pixel l'une de l'autre, et un grand
+flou ne fait pas de peigne. Un flou rectangulaire ou directionnel va par étages de 32 prises au
+plus, chaque étage espacé de la longueur du précédent. La médiane trie le carré entier jusqu'à
+5 × 5, puis une ligne et une colonne. Chaque passe commence par `#version 300 es` : sans
+cette ligne, Pixi compile le fragment en GLSL ES 1.00, où `texelFetch` et les entiers n'existent
+pas. `FilterKit` exécute un plan et garde ses textures d'un aperçu à l'autre ; il vérifie d'abord
+que chaque programme se lie sur la carte : sinon rien n'est dessiné ni écrit, et l'action le dit
+(`filterBroken`), au lieu de vider le calque. `CanvasFilters.filterLayer` pose le résultat à la
+place de l'ancien par la seule écriture de tous les outils (`layDown`) : `erase` puis `add`, comme
+une touche de flou, sous le pochoir de la
+sélection ; les tuiles de la boîte de la sélection, ou du calque entier, sont gardées pour
+l'annulation, et le verrou de transparence remet l'alpha au même endroit que pour les outils
+(`keepAlpha`, `putAlphaBack`). `previewFilter` montre la même chose sur le sprite du calque, à la place
+de ses pixels : le résultat du filtre tel quel quand rien de l'ancien ne reste, sinon une copie du
+calque où il est posé (une sélection, une transparence verrouillée). Rien n'est écrit, aucune étape ;
+les pochoirs des calques écrêtés et la vue du masque seul suivent ce que le sprite montre, et
+`asDocument` le retire le temps d'un enregistrement. Un filtre qu'on règle n'a pas de fenêtre : il
+est un état de session de l'image (`filtering`, `stores/canvasViews.ts`), comme le cadre de
+recadrage. `image.showFilter` le commence, `image.setFilter` change ses réglages (la section en tête
+de Détails, `FilterSection.tsx`, faite des lignes partagées), `image.applyFilter` sans filtre
+l'applique et `image.cancelFilter` l'abandonne — ✓ et ✕ de la barre d'options, comme le
+recadrage. `filterSession.ts` suit les stores : un aperçu par image d'affichage quand ses réglages,
+la sélection ou les couleurs des Nuages changent, et l'abandon quand un autre outil est armé, que le
+masque change ou que l'image ou son historique bouge. Pendant ce temps la toile est à la main
+(`useImageEngine`). ⏎ est la touche du recadrage et du filtre à la fois : les deux ne sont jamais en
+attente ensemble, et `commandsFor` rend les commandes qui se partagent une touche (`IN_TURN`,
+`command.ts`), dont la première qui répond la prend. Échap passe par Désélectionner, qui retire
+d'abord le filtre en attente et garde la sélection. `filterMemory.ts` garde le dernier filtre
+(`image.repeatFilter`, ⌃⌥F sur Mac, Ctrl+Alt+F ailleurs) et les derniers réglages de chacun.
+
 Plusieurs calques se choisissent comme les acteurs de l'Outliner : le même `Tree` et les mêmes
 règles (`helpers/selection.ts`), ⇧ + flèche compris, que `Tree` porte pour toutes les listes. Le
 choix est un état de session (`layers` de la session, `stores/canvasViews.ts`), jamais une étape :

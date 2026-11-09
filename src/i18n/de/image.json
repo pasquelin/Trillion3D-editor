@@ -449,5 +449,148 @@
     "scaleHalf": "Halbieren (50 %)",
     "scaleDouble": "Verdoppeln (200 %)",
     "scaleHint": "Tastet das gesamte Bild und jede Ebene neu ab: Die Pixel selbst werden skaliert, nichts wird abgeschnitten. Für eine genaue Größe: Details › Bild, mit aktiviertem Neu abtasten."
+  },
+  "imageFilter": {
+    "title": "Filter",
+    "families": {
+      "threeD": "3D",
+      "blur": "Blur",
+      "noise": "Noise",
+      "pixelate": "Pixelate",
+      "render": "Render",
+      "sharpen": "Sharpen",
+      "stylize": "Stylize",
+      "other": "Other"
+    },
+    "filters": {
+      "normalMap": "Normal map from height",
+      "gaussianBlur": "Gaussian blur",
+      "motionBlur": "Motion blur",
+      "boxBlur": "Box blur",
+      "addNoise": "Add noise",
+      "median": "Median",
+      "mosaic": "Mosaic",
+      "clouds": "Clouds",
+      "unsharpMask": "Unsharp mask",
+      "sharpen": "Sharpen",
+      "emboss": "Emboss",
+      "findEdges": "Find edges",
+      "highPass": "High pass",
+      "offset": "Offset"
+    },
+    "rows": {
+      "normalMap": "Normal map from height…",
+      "gaussianBlur": "Gaussian blur…",
+      "motionBlur": "Motion blur…",
+      "boxBlur": "Box blur…",
+      "addNoise": "Add noise…",
+      "median": "Median…",
+      "mosaic": "Mosaic…",
+      "clouds": "Clouds…",
+      "unsharpMask": "Unsharp mask…",
+      "emboss": "Emboss…",
+      "highPass": "High pass…",
+      "offset": "Offset…"
+    },
+    "hints": {
+      "normalMap": "Reads the layer’s grey as height and turns it into a normal map for a material: light rises, a flat area gives #8080ff.",
+      "gaussianBlur": "Softens the layer evenly in every direction; the radius says how far each pixel blends into its neighbours.",
+      "motionBlur": "Stretches the layer into streaks in one direction, like a photo taken on the move.",
+      "boxBlur": "Makes each pixel the average of a square around it: a harder blur, with square shapes.",
+      "addNoise": "Adds a random grain to the colours, without touching the transparency.",
+      "median": "Gives each pixel the middle value of its neighbours: takes out specks and noise, keeps the edges sharp.",
+      "mosaic": "Cuts the layer into squares, each the average colour of what it covers.",
+      "clouds": "Replaces the layer with clouds between the foreground and background colours. They join up at the edges: the texture repeats without a seam.",
+      "unsharpMask": "Brings out detail by pushing each pixel away from the blur of its neighbours; the threshold spares smooth areas.",
+      "sharpen": "Brings out fine detail a little, at once, with nothing to set.",
+      "emboss": "Turns the layer into a grey relief lit from one side: what rises towards the light brightens, the edges keep their colour.",
+      "findEdges": "Draws dark lines, on white, where the colour changes.",
+      "highPass": "Keeps only the detail, over middle grey: set to Overlay above the picture, it sharpens it.",
+      "offset": "Moves the layer’s pixels; what leaves one side comes back on the other. Offset by half, a texture shows its seams in the middle, where they can be painted out."
+    },
+    "settings": {
+      "radius": "Radius (px)",
+      "amount": "Amount (%)",
+      "threshold": "Threshold (levels)",
+      "angle": "Angle (°)",
+      "distance": "Distance (px)",
+      "cell": "Cell size (px)",
+      "height": "Height (px)",
+      "horizontal": "Horizontal (px)",
+      "vertical": "Vertical (px)",
+      "strength": "Strength (px)",
+      "blur": "Softening (px)",
+      "seed": "Seed",
+      "monochromatic": "Monochromatic",
+      "invert": "Invert height",
+      "wrap": "Seamless",
+      "distribution": "Distribution",
+      "edges": "Edges"
+    },
+    "settingHints": {
+      "normalMap": {
+        "strength": "How high white stands above black, in pixels: the larger, the deeper the relief.",
+        "blur": "Softens the height before reading it: fewer bumps, and smoother. 0 keeps every detail.",
+        "invert": "Dark rises instead of light: for a picture whose hollows are light.",
+        "wrap": "Reads past the edges as if the picture repeated: no seam on a texture that tiles."
+      },
+      "gaussianBlur": {
+        "radius": "How far each pixel blends into its neighbours, in pixels: 0.1 barely softens it, 250 wipes out every shape."
+      },
+      "motionBlur": {
+        "angle": "The direction of the streaks, in degrees: 0 horizontal, 90 vertical.",
+        "distance": "How long the streaks are, in pixels."
+      },
+      "boxBlur": {
+        "radius": "How far the averaged square reaches on each side of the pixel, in pixels."
+      },
+      "addNoise": {
+        "amount": "How far a colour may stray, as a percentage of the whole range.",
+        "distribution": "Uniform: the changes are spread evenly. Gaussian: most pixels change a little, a few a lot.",
+        "monochromatic": "The same change on red, green and blue: a grey grain, no coloured specks.",
+        "seed": "Picks the draw of the grain: the same seed gives the same grain again."
+      },
+      "median": {
+        "radius": "The size of the neighbourhood each pixel takes the middle value of: the larger, the more detail it wipes out."
+      },
+      "mosaic": {
+        "cell": "The side of each square, in pixels."
+      },
+      "clouds": {
+        "seed": "Picks the draw of the clouds: the same seed gives the same clouds again."
+      },
+      "unsharpMask": {
+        "amount": "How much detail is added: at 100%, each pixel’s difference from its neighbours doubles.",
+        "radius": "The size of the detail brought out: small for fine grain, large for shapes.",
+        "threshold": "The difference, in levels of 255, below which a pixel is not sharpened: keeps a sky or skin smooth."
+      },
+      "emboss": {
+        "angle": "Where the light comes from, in degrees: 0 from the right, 90 from above.",
+        "height": "How far apart the two compared pixels are, in pixels: further, thicker edges.",
+        "amount": "How deep the relief is: past 100%, the edges stand out more."
+      },
+      "highPass": {
+        "radius": "The size of the detail kept: small for fine outlines, large for shapes."
+      },
+      "offset": {
+        "horizontal": "How many pixels the layer moves right; negative, left. Half the width brings the side seams to the middle.",
+        "vertical": "How many pixels the layer moves down; negative, up. Half the height brings the top and bottom seams to the middle.",
+        "edges": "What shows at the uncovered edges: what left by the other side, the edge pixels stretched, or transparency."
+      }
+    },
+    "choices": {
+      "uniform": "Uniform",
+      "gaussian": "Gaussian",
+      "wrap": "What leaves the other side",
+      "repeat": "Edge pixels stretched",
+      "transparent": "Transparent"
+    },
+    "needs": {
+      "pixels": "A normal map is made from the layer’s colours: paint its pixels rather than its mask.",
+      "last": "Apply a filter first: Last filter applies it again with the same settings.",
+      "shader": "This filter’s shaders do not compile on this graphics card: nothing was changed (the console says why).",
+      "pending": "First choose a filter to set in the Filter menu."
+    },
+    "pending": "Shown on the picture as it will be applied, nothing written yet: ✓ in the options bar applies it, ✕ abandons it. Arming another tool or editing the picture abandons it too."
   }
 }

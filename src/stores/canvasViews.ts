@@ -25,6 +25,7 @@ import {
   type Viewport,
 } from '@/engines/canvas/viewport'
 import { sameSize, type Size } from '@/engines/core/geometry'
+import type { PendingFilter } from '@/features/image/filterSettings'
 import { DEFAULT_MODES, groupOf, type ImageToolId } from '@/features/image/imageTools'
 import { samePicks } from '@/helpers/selection'
 
@@ -97,6 +98,11 @@ type PictureSession = {
    * the marquee is, so it outlives the engine drawing it — a picture read again keeps its frame.
    */
   cropFrame?: Rect
+  /**
+   * The filter being set, its settings in Details and its result on the canvas until ✓ or ✕
+   * (`filterSession.ts`). Here, as the crop frame is: its tab keeps it while another is in front.
+   */
+  filtering?: PendingFilter
   /** The caption being typed, its field laid over the canvas; absent, none. */
   typing?: string
   /** Each layer's small pictures, by layer id (`onThumbnails`). */
@@ -131,6 +137,8 @@ type CanvasViewsState = {
   setView: (path: string, view: Partial<Omit<CanvasView, 'viewport'>>) => void
   /** The crop frame drawn, or null when none is. */
   setCropFrame: (path: string, frame: Rect | null) => void
+  /** The filter being set, or null when none is. */
+  setFiltering: (path: string, pending: PendingFilter | null) => void
   /** The caption typed into, or null when typing stops. */
   setTyping: (path: string, layerId: string | null) => void
   setThumbnails: (path: string, thumbnails: Readonly<Record<string, LayerThumbnails>>) => void
@@ -214,6 +222,15 @@ export const useCanvasViews = create<CanvasViewsState>()(set => {
             : { ...session, cropFrame: frame },
       ),
 
+    setFiltering: (path, pending) =>
+      write(path, session =>
+        (session.filtering ?? null) === pending
+          ? session
+          : pending === null
+            ? withoutKey(session, 'filtering')
+            : { ...session, filtering: pending },
+      ),
+
     // Guarded like the viewport: the tab lets go of a caption whenever none is on screen.
     setTyping: (path, layerId) =>
       write(path, session =>
@@ -266,6 +283,10 @@ export function toolOf(state: Readable, path: string): CanvasToolState {
 
 export function cropFrameOf(state: Readable, path: string): Rect | null {
   return state.sessions[path]?.cropFrame ?? null
+}
+
+export function filteringOf(state: Readable, path: string): PendingFilter | null {
+  return state.sessions[path]?.filtering ?? null
 }
 
 /**
