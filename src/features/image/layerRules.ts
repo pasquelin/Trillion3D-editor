@@ -82,6 +82,7 @@ type LayerRefusal =
   | 'mergeLocked'
   | 'noLastFilter'
   | 'noFilterSet'
+  | 'nothingFolds'
 
 /** What a menu's tooltip says of each, in the words of what to do first. */
 export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
@@ -124,6 +125,7 @@ export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
   filterBroken: 'imageFilter.needs.shader',
   noLastFilter: 'imageFilter.needs.last',
   noFilterSet: 'imageFilter.needs.pending',
+  nothingFolds: 'layers.nothingToFold',
 }
 
 /** Why an edit of several layers cannot run, and whom it names: one of them, all, or none. */
@@ -193,6 +195,7 @@ function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer[] | nu
     noLastFilter: 'No filter has been applied yet: apply one first (image.applyFilter)',
     noFilterSet: 'No filter is being set on this picture: start one first (image.showFilter)',
     filterBroken: `${name} was left as it was: this filter’s shaders did not compile on this GPU (the console says why)`,
+    nothingFolds: `${name} has nothing to fold: only a group, or a layer carrying adjustments, folds`,
   }
   return said[refusal]
 }

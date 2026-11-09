@@ -1,8 +1,11 @@
 {
   "imageView": {
     "zoom": "{{value}} — tatsächliche Größe",
+    "zoomBar": "Ansichtszoom",
     "zoomIn": "Vergrößern",
+    "zoomInHint": "Vergrößert die Ansicht um eine Stufe rund um ihre Mitte",
     "zoomOut": "Verkleinern",
+    "zoomOutHint": "Verkleinert die Ansicht um eine Stufe rund um ihre Mitte",
     "fit": "Einpassen",
     "fitHint": "Das Bild in das Fenster einpassen",
     "actualHint": "Tatsächliche Größe — ein Bildpixel pro Bildschirmpixel"

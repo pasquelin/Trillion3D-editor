@@ -24,6 +24,22 @@ function scrollers(source: string): string[] {
   return source.split('\n').filter(line => SCROLLS.test(line) && !/^\s*(\*|\/\/|\/\*)/.test(line))
 }
 
+/**
+ * A form a bar's flyout holds wears `FLYOUT_FORM` (`panelStyles.ts`): its end inset written once, so
+ * the room its resets lean into cannot drift from one bar to the next, nor back to a physical side.
+ */
+const FLYOUT_FORM_SPELLED = /flex-col gap-2 p-1 p[er]-2/
+
+describe('the forms of the bars’ flyouts', () => {
+  it('wear the shared inset rather than spelling it again', () => {
+    const spelling = Object.entries(SOURCES)
+      .filter(([path, source]) => !path.includes('.test.') && FLYOUT_FORM_SPELLED.test(source))
+      .map(([path]) => path)
+
+    expect(spelling).toEqual([])
+  })
+})
+
 describe('every scroller keeps room for its scrollbar', () => {
   const files = Object.entries(SOURCES).filter(([path]) => !path.includes('.test.'))
 

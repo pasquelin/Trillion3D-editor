@@ -1,9 +1,11 @@
-import { TRANSPARENCY_CHECKER } from '@/components/styles'
 import type { IDockviewPanelProps } from 'dockview-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isUnder } from '@shared/domain/folder'
-import { VIEWPORT_READOUT } from '@/components/styles'
+import { CanvasReadout } from '@/components/CanvasReadout'
+import { TRANSPARENCY_CHECKER } from '@/components/styles'
+import { ZoomBar } from '@/components/ZoomBar'
+import { ZOOM_COMMANDS, ZOOM_STEPS } from '@/components/zoomSteps'
 import { sameSize, type Size } from '@/engines/core/geometry'
 import {
   fitTo,
@@ -13,8 +15,6 @@ import {
   type ZoomStep,
   WHEEL_PER_DOUBLING,
 } from '@/engines/canvas/viewport'
-import { ZOOM_COMMANDS, ZOOM_STEPS } from '@/features/image/canvasView'
-import { ZoomBar } from '@/features/image/ZoomBar'
 import { DocumentsMessage } from '@/features/shell/Documents/DocumentsMessage'
 import { useFrontPath, type DocumentParams } from '@/features/shell/documents'
 import { hearKey, keysQuiet } from '@/features/shell/shortcuts'
@@ -155,7 +155,7 @@ export function ImageDocument({ params }: IDockviewPanelProps<DocumentParams>) {
   const facts = [
     natural && t('content.image.pixels', { width: natural.width, height: natural.height }),
     entry && formatBytes(entry.size, unit => t(`units.${unit}`), i18n.language),
-  ].filter(Boolean)
+  ]
 
   return (
     <div className="flex h-full min-h-0">
@@ -200,6 +200,7 @@ export function ImageDocument({ params }: IDockviewPanelProps<DocumentParams>) {
                   }
                 : undefined
             }
+            // From the top LEFT in every language: the view's offset counts from there.
             className={cn(
               'absolute top-0 left-0 block max-w-none origin-top-left select-none',
               !viewport && 'invisible',
@@ -208,11 +209,7 @@ export function ImageDocument({ params }: IDockviewPanelProps<DocumentParams>) {
             )}
           />
         )}
-        {facts.length > 0 && (
-          <div className={cn(VIEWPORT_READOUT, 'bottom-2 left-2 tabular-nums')}>
-            {facts.join(' · ')}
-          </div>
-        )}
+        <CanvasReadout facts={facts} />
         {viewport && <ZoomBar scale={viewport.scale} onZoom={zoom} />}
       </div>
     </div>

@@ -41,7 +41,7 @@ const NO_HOST: Size = { width: 0, height: 0 }
  * the brush — ADS keeps them in its document's React state; here in the store, so an agent arms
  * the same tool a click does (`image.setTool`).
  */
-type CanvasToolState = {
+export type CanvasToolState = {
   armed: ImageToolId
   modes: Readonly<Record<string, string>>
   brush: BrushSettings
@@ -85,7 +85,7 @@ type CanvasToolState = {
  * The pointer, not the brush: a picture opens on the tool that inspects rather than the one that
  * writes, so the first click on a freshly opened picture cannot leave a mark on it.
  */
-const DEFAULT_TOOL: CanvasToolState = {
+export const DEFAULT_TOOL: CanvasToolState = {
   armed: 'move',
   modes: DEFAULT_MODES,
   brush: DEFAULT_BRUSH,

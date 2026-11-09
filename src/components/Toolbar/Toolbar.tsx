@@ -10,7 +10,7 @@ export type ToolbarProps = {
    * Tools rendered, in order. Empty for a bar whose whole content is `extras` — the snap bar,
    * whose controls are each two zones and so cannot be a `ToolbarItem`.
    */
-  tools?: ToolbarItem[]
+  tools?: readonly ToolbarItem[]
   activeTool?: string
   onTool?: (id: string) => void
   /**

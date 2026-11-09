@@ -33,13 +33,18 @@ const fakeEngine = vi.hoisted(() => {
 })
 vi.mock('../imageEngines', () => ({ attachEngine: () => undefined, engineAt: () => fakeEngine }))
 
-/** The tool column drawn: it draws again whenever the tab around it does. */
-const columns = vi.hoisted(() => ({ drawn: 0 }))
+/**
+ * The tool column drawn — it draws again whenever the tab around it does — and the options bar, each
+ * by its name: the zoom bar is a toolbar too.
+ */
+const columns = vi.hoisted(() => ({ drawn: 0, options: 0 }))
 vi.mock('@/components/Toolbar/Toolbar', async real => {
   const { Toolbar } = await real<typeof import('@/components/Toolbar/Toolbar')>()
+  const { i18n } = await import('@/i18n/i18n')
   return {
     Toolbar: (props: Parameters<typeof Toolbar>[0]) => {
-      columns.drawn += 1
+      if (props.label === i18n.t('imageTools.tools')) columns.drawn += 1
+      if (props.label === i18n.t('imageTools.options')) columns.options += 1
       return createElement(Toolbar, props)
     },
   }
@@ -104,6 +109,20 @@ describe('the picture’s tab while the view moves', () => {
 
     expect(pushed.brushes).toBe(20)
     expect(columns.drawn).toBe(0)
+  })
+
+  // The colour lives in the hand beside the brush's settings: the bar reads none of it.
+  it('draws the options bar again for its own settings only, not for a colour dragged', () => {
+    act(() => useCanvasViews.getState().setTool(PICTURE, 'brush'))
+    shown()
+    columns.options = 0
+
+    for (let color = 1; color <= 20; color += 1)
+      act(() => useCanvasViews.getState().setColor(PICTURE, 'foreground', color))
+    expect(columns.options).toBe(0)
+
+    act(() => useCanvasViews.getState().setBrush(PICTURE, { ...DEFAULT_BRUSH, size: 80 }))
+    expect(columns.options).toBe(1)
   })
 })
 

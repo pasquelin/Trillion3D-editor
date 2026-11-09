@@ -25,8 +25,8 @@ const UNDER = 'size-[calc(var(--sc-control)*0.5)] p-0'
 function DefaultPair() {
   return (
     <span aria-hidden className="relative size-3">
-      <span className="border-border absolute right-0 bottom-0 size-2 rounded-[1px] border bg-white" />
-      <span className="ring-surface absolute top-0 left-0 size-2 rounded-[1px] bg-black ring-1" />
+      <span className="border-border absolute end-0 bottom-0 size-2 rounded-[1px] border bg-white" />
+      <span className="ring-surface absolute start-0 top-0 size-2 rounded-[1px] bg-black ring-1" />
     </span>
   )
 }
@@ -67,7 +67,7 @@ export function ImageColors({ path }: { path: string }) {
             )}
             value={back}
             onChange={hex => set('background', hex)}
-            className={cn(SQUARE, 'right-0 bottom-0')}
+            className={cn(SQUARE, 'end-0 bottom-0')}
           />
           <ColorSwatch
             label={t('imageTools.foreground')}
@@ -79,7 +79,7 @@ export function ImageColors({ path }: { path: string }) {
             )}
             value={front}
             onChange={hex => set('foreground', hex)}
-            className={cn(SQUARE, 'ring-surface top-0 left-0 ring-2')}
+            className={cn(SQUARE, 'ring-surface start-0 top-0 ring-2')}
           />
         </div>
         <div className="flex justify-between">

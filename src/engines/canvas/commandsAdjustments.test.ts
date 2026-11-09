@@ -15,7 +15,6 @@ import {
 } from './canvasState'
 import { adjustmentLayer } from './canvas-fixtures'
 import { deserializeCanvas } from './canvasStatePersistence'
-import { collapseLayer } from './commands'
 import {
   addLayerAdjustment,
   changeLayerAdjustment,
@@ -23,6 +22,7 @@ import {
   removeLayerAdjustment,
 } from './commandsAdjustments'
 import {
+  collapseLayers,
   duplicateLayer,
   groupLayers,
   mergeDown,
@@ -86,7 +86,7 @@ describe('the adjustments of a layer', () => {
   // A fold of no row left would fold the next one added out of sight.
   it('leaves neither list nor fold once the last goes, and gives both back on undo', () => {
     const command = removeLayerAdjustment('wall', 'curves')
-    const after = command.apply(collapseLayer(picture([curves]), 'wall', true))
+    const after = command.apply(collapseLayers(picture([curves]), new Set(['wall']), true))
     const bare = layerById(after, 'wall') ?? pixelLayer('x', 'x')
 
     expect('adjustments' in bare || 'adjustmentsFolded' in bare).toBe(false)
@@ -141,7 +141,7 @@ describe('a layer’s adjustments through the stack’s other edits', () => {
 
   // The merge bakes them into the kept layer's pixels (`mergeInto`): left on, they grade twice.
   it('leaves none on the layer a merge keeps, nor their fold', () => {
-    const under = { ...collapseLayer(picture(), 'wall', true), activeLayerId: 'ink' }
+    const under = { ...collapseLayers(picture(), new Set(['wall']), true), activeLayerId: 'ink' }
     const merged = mergeDown('ink').apply(under)
     const several = mergeLayers(['wall', 'ink']).apply(under)
 
@@ -249,8 +249,8 @@ describe('a layer’s adjustments through the stack’s other edits', () => {
   })
 
   it('folds a layer’s adjustments, and nothing on a layer without', () => {
-    const folding = collapseLayer(picture(), 'wall', true)
-    const bare = collapseLayer(picture(), 'ink', true)
+    const folding = collapseLayers(picture(), new Set(['wall']), true)
+    const bare = collapseLayers(picture(), new Set(['ink']), true)
 
     expect(folded(layerById(folding, 'wall') ?? pixelLayer('x', 'x'))).toBe(true)
     expect(folded(layerById(bare, 'ink') ?? pixelLayer('x', 'x'))).toBe(false)

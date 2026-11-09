@@ -1,13 +1,18 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { messageOf } from '@shared/guards'
-import {
-  CANVAS_CORNER_BAR,
-  PANE_TOOLBAR_COLUMN,
-  TRANSPARENCY_CHECKER,
-  VIEWPORT_READOUT,
-} from '@/components/styles'
+import { CanvasReadout } from '@/components/CanvasReadout'
+import { PANE_TOOLBAR_COLUMN, TRANSPARENCY_CHECKER } from '@/components/styles'
+import { useColumnWidth } from '@/components/Toolbar/paneColumn'
 import { Toolbar } from '@/components/Toolbar/Toolbar'
+import { ZoomBar } from '@/components/ZoomBar'
 import { act } from '@/core/actions/registry'
 import { RULER_SIZE } from '@/engines/canvas/CanvasOverlay'
 import { layerById, type TextLayer } from '@/engines/canvas/canvasState'
@@ -35,7 +40,6 @@ import {
   typingOf,
   useCanvasViews,
 } from '@/stores/canvasViews'
-import { ZoomBar } from '../ZoomBar'
 import { ensurePicture, keepPicture, releasePicture, savesBeside } from '../imageFiles'
 import { IMAGE_KEYS } from '../imageKeys'
 import { onPictureChange, PICTURE_STORES } from '../imageMenus'
@@ -115,7 +119,13 @@ function ImageStage({ path, front }: { path: string; front: boolean }) {
   const height = useCanvases(state => state.entries[path]?.state.height ?? 0)
   const keyOf = useCommandKey()
   // What the rulers take from the top and the left when they are on, and nothing when they are off.
+  // The LEFT in every language: the canvas draws them there, so a margin-left clears them for
+  // whatever sits on that side — the column, its options and the readout in LTR, the zoom bar in
+  // RTL — and moves nothing anchored to the right.
   const inset = rulers ? RULER_SIZE : 0
+  const ruled = { marginLeft: inset }
+  // The column's width, so the options bar starts past it once it wraps into two.
+  const column = useColumnWidth()
 
   useTextPanelFollow(path, front)
 
@@ -157,37 +167,28 @@ function ImageStage({ path, front }: { path: string; front: boolean }) {
             onDone={closed => endTyping(path, closed)}
           />
         )}
-        <Toolbar
-          className={PANE_TOOLBAR_COLUMN}
-          style={{ marginTop: inset, marginLeft: inset }}
-          label={t('imageTools.tools')}
-          tools={tools}
-          activeTool={groupOf(armed).group}
-          onTool={press}
-          onMode={arm}
-          extras={<ImageColors path={path} />}
-        />
-        <ImageToolOptions path={path} inset={inset} />
-        {/* Past the left ruler, as the tool column is, and the zoom bar's box across from it —
-            its line a control tall — so the two corners read as one bar. */}
-        <div
-          className={cn(
-            VIEWPORT_READOUT,
-            CANVAS_CORNER_BAR,
-            'bottom-2 left-2 border-transparent px-2 tabular-nums',
-          )}
-          style={{ marginLeft: inset }}
-        >
-          <span className="flex h-(--sc-control) items-center">
-            {[
-              t('content.image.pixels', { width, height }),
-              savesBeside(path) && t('image.savesBeside'),
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </span>
+        {/* `contents`: a handle on the column for its measure, with no box of its own. */}
+        <div ref={column.holder} className="contents">
+          <Toolbar
+            className={PANE_TOOLBAR_COLUMN}
+            style={{ ...ruled, marginTop: inset }}
+            label={t('imageTools.tools')}
+            tools={tools}
+            activeTool={groupOf(armed).group}
+            onTool={press}
+            onMode={arm}
+            extras={<ImageColors path={path} />}
+          />
         </div>
-        <PictureZoom path={path} />
+        <ImageToolOptions path={path} inset={inset} column={column.width} />
+        <CanvasReadout
+          facts={[
+            t('content.image.pixels', { width, height }),
+            savesBeside(path) && t('image.savesBeside'),
+          ]}
+          style={ruled}
+        />
+        <PictureZoom path={path} style={ruled} />
       </div>
     </div>
   )
@@ -197,9 +198,11 @@ function ImageStage({ path, front }: { path: string; front: boolean }) {
  * The picture's zoom bar, on its own: a wheel or a pinch changes the scale up to sixty times a
  * second, and only the readout has anything to draw for it.
  */
-function PictureZoom({ path }: { path: string }) {
+function PictureZoom({ path, style }: { path: string; style: CSSProperties }) {
   const scale = useCanvasViews(state => canvasViewOf(state, path).viewport.scale)
-  return <ZoomBar scale={scale} onZoom={zoom => act('image.zoom', { path, zoom }, 'ui')} />
+  return (
+    <ZoomBar scale={scale} onZoom={zoom => act('image.zoom', { path, zoom }, 'ui')} style={style} />
+  )
 }
 
 /**

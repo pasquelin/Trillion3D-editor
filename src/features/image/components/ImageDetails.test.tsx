@@ -62,6 +62,16 @@ const greyed = (handle: string) => control(handle).getAttribute('aria-disabled')
 const type = (handle: string, value: string) =>
   fireEvent.change(control(handle), { target: { value } })
 
+/** The reset at the end of the row whose control is `handle`. */
+function resetOf(handle: string): HTMLElement {
+  const reset = { name: t('inspector.reset') }
+  for (let row = control(handle).parentElement; row; row = row.parentElement) {
+    const found = within(row).queryAllByRole('button', reset)
+    if (found.length === 1 && found[0]) return found[0]
+  }
+  throw new Error(`no reset for ${handle}`)
+}
+
 beforeAll(recordImageActions)
 beforeEach(resetPictures)
 
@@ -358,6 +368,65 @@ describe('a shape layer', () => {
     show([background, shape('star', { shape: 'star' })], 'star')
     type('image.shapeSides', '7')
     expect(lastInput('image.setShape')).toEqual({ path: PICTURE, layerId: 'star', sides: 7 })
+  })
+
+  it('puts a star’s points back to a fresh tab’s with its reset', () => {
+    show([background, shape('star', { shape: 'star', sides: 9 })], 'star')
+
+    expect(control('image.shapeSides')).toHaveProperty('value', '9')
+    fireEvent.click(resetOf('image.shapeSides'))
+    expect(lastInput('image.setShape')).toEqual({ path: PICTURE, layerId: 'star', sides: 5 })
+  })
+
+  it('names the points as the options bar does', () => {
+    show([background, shape('star', { shape: 'star' })], 'star')
+
+    expect(screen.getByText(t('imageTools.sides'))).toBeTruthy()
+  })
+})
+
+describe('how the armed selection tool takes pixels', () => {
+  const armed = (tool: 'selectWand' | 'selectQuick' | 'selectLasso' | 'brush') => {
+    useCanvasViews.getState().setTool(PICTURE, tool)
+    return show([background], 'bg')
+  }
+
+  it('offers the wand’s contiguity, edge, sampling and the modify radius in its own section', () => {
+    armed('selectWand')
+
+    expect(screen.getByText(t('imageDetails.selection'))).toBeTruthy()
+    for (const handle of ['contiguous', 'antiAlias', 'sampleAll', 'modifyBy'])
+      expect(field(`image.${handle}`)).not.toBeNull()
+    expect(field('image.tolerance')).toBeNull()
+  })
+
+  it('offers the quick selection its sampling, and a marquee the radius alone', () => {
+    armed('selectQuick')
+    expect(field('image.sampleAll')).not.toBeNull()
+    expect(field('image.contiguous')).toBeNull()
+
+    resetPictures()
+    document.body.replaceChildren()
+    armed('selectLasso')
+    expect(field('image.modifyBy')).not.toBeNull()
+    expect(field('image.sampleAll')).toBeNull()
+  })
+
+  it('sets them through the action an agent calls, and puts them back with their resets', () => {
+    useCanvasViews.getState().setToolOptions(PICTURE, { contiguous: false })
+    armed('selectWand')
+
+    fireEvent.click(control('image.antiAlias'))
+    expect(lastInput('image.setTool')).toMatchObject({ path: PICTURE, antiAlias: false })
+    fireEvent.click(resetOf('image.contiguous'))
+    expect(lastInput('image.setTool')).toMatchObject({ path: PICTURE, contiguous: true })
+  })
+
+  it('is gone under a tool that does not select', () => {
+    armed('brush')
+
+    expect(screen.queryByText(t('imageDetails.selection'))).toBeNull()
+    expect(field('image.modifyBy')).toBeNull()
   })
 })
 

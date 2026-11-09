@@ -42,6 +42,7 @@ import {
   mdiSquareRoundedOutline,
 } from '@mdi/js'
 import type { CommandId } from '@shared/domain/command'
+import { ZOOM_COMMANDS, ZOOM_ICONS, ZOOM_STEPS } from '@/components/zoomSteps'
 import { ADJUSTMENT_KINDS, layerById } from '@/engines/canvas/canvasState'
 import type { PictureFilterId } from '@/engines/canvas/pictureFilter'
 import type { Refinement } from '@/engines/canvas/selectionRefine'
@@ -55,7 +56,6 @@ import { ADJUSTMENT_WORDS } from './components/layerWords'
 import { FILTER_FAMILIES, FILTER_WORDS } from './components/filterWords'
 import { useFilterMemory } from './filterMemory'
 import { SETTABLE_FILTERS } from './filterSettings'
-import { ZOOM_COMMANDS, ZOOM_ICONS, ZOOM_STEPS } from './canvasView'
 import { toolArming } from './imageTools'
 import {
   filterOperation,

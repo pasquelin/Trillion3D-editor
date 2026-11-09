@@ -6,8 +6,6 @@ import {
   allLayers,
   canRemoveLayer,
   clampOpacity,
-  folded,
-  folds,
   isGroup,
   layerById,
   mapLayer,
@@ -23,7 +21,7 @@ import {
   type TextLayer,
   type Transform,
 } from './canvasState'
-import { collapseLayer, restructure } from './commandsStructure'
+import { collapseLayers, restructure } from './commandsStructure'
 
 /** The history id of the step that added layer `id` — what tells a caption just opened apart. */
 export const addLayerId = (id: string): string => commandId('layer:add', [id])
@@ -437,12 +435,10 @@ export function clearGuides(): Command<CanvasState> {
  * opened, and its folded rows — a group's, or its adjustments. Out of the history, as a fold is.
  */
 export function revealLayer(state: CanvasState, id: string): CanvasState {
-  let next = state
-  for (let at: string | null = id; at !== null; at = parentIdOf(next, at)) {
-    const layer = layerById(next, at)
-    if (layer && folds(layer) && folded(layer)) next = collapseLayer(next, at, false)
-  }
-  return next
+  const line = new Set<string>()
+  for (let at: string | null = id; at !== null; at = parentIdOf(state, at)) line.add(at)
+  // One pass: a layer open already, or with nothing under it, is left as it is.
+  return collapseLayers(state, line, false)
 }
 
 /** Selection stays out of the history: nobody wants ⌘Z to give them back a selected layer. */
@@ -458,7 +454,7 @@ export function selectLayer(state: CanvasState, id: string | null): CanvasState 
  * would mean rebuilding a tree from a path, and getting it subtly wrong.
  */
 export {
-  collapseLayer,
+  collapseLayers,
   flipImage,
   flipLayer,
   groupLayers,

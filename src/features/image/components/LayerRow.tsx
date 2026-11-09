@@ -5,6 +5,7 @@ import { InlineRename } from '@/components/InlineRename'
 import { MenuButton } from '@/components/MenuButton'
 import { MenuRow } from '@/components/MenuRow'
 import { Row } from '@/components/Row'
+import { ToolButton } from '@/components/ToolButton'
 import {
   MEDIA_FRAME,
   ROW_MEDIA_CONTROL,
@@ -74,19 +75,23 @@ function LayerThumbnail({ url, label, description, targeted, off, onPress }: Lay
     </span>
   )
   if (!onPress) return picture
+  // The shared button for its name, its tooltip and its pressed state, at the picture's own size
+  // rather than a gauge's: the outline says which surface the brush paints, and no fill of its own
+  // shows behind a picture that covers it whole.
   return (
-    <button
-      type="button"
-      aria-pressed={targeted}
-      {...TIP_RIGHT(label, undefined, description)}
-      className="shrink-0 cursor-pointer rounded-(--radius-sc-sm) p-0"
+    <ToolButton
+      label={label}
+      description={description}
+      tooltip={TIP_RIGHT}
+      told={targeted}
+      className="size-auto rounded-(--radius-sc-sm) p-0 hover:bg-transparent"
       onClick={event => {
         event.stopPropagation()
         onPress(event)
       }}
     >
       {picture}
-    </button>
+    </ToolButton>
   )
 }
 

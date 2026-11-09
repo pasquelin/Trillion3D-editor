@@ -1,4 +1,5 @@
 import {
+  BufferImageSource,
   Container,
   Rectangle,
   RenderTexture,
@@ -344,6 +345,26 @@ export function readColors(element: HTMLElement): OverlayColors {
 }
 
 export const bytesOf = (texture: RenderTexture): number => texture.width * texture.height * 4
+
+/**
+ * `pixels`, already premultiplied, as a texture to draw with — a copy read off the card, a soft
+ * selection's cells, a hard tip's coverage: multiplied again on its way up, a half-covered pixel
+ * would lay a quarter. Its caller lets it go, source and all.
+ */
+export function premultipliedTexture(
+  pixels: Uint8Array | Uint8ClampedArray,
+  width: number,
+  height: number,
+): Texture {
+  const source = new BufferImageSource({
+    resource: pixels,
+    width,
+    height,
+    format: 'rgba8unorm',
+    alphaMode: 'premultiplied-alpha',
+  })
+  return new Texture({ source })
+}
 
 /**
  * Draws `source` into `target`, cleared first — what copying a surface, pouring one back, recutting
