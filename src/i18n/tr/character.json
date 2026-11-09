@@ -304,7 +304,8 @@
         "mask": "Maskeli",
         "blend": "Karışım"
       },
-      "blendAfterSave": "Karışım’a geçiş veya karışım dışına çıkış, kaydettikten sonra (⌘S) görünür; bu da modeli yeniden derler."
+      "blendAfterSave": "Karışım’a geçiş veya karışım dışına çıkış, kaydettikten sonra (⌘S) görünür; bu da modeli yeniden derler.",
+      "notRecompiled": "{{model}} yeniden derlenmedi: materyalleri kaynağına yazılı, ancak sahne ve dışa aktarılan oyunlar eski modeli tutmaya devam ediyor. Aynı kaynaktan yapılan diğer modeller yeniden derleniyor; ⌘S yeniden dener."
     }
   }
 }

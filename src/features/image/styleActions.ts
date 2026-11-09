@@ -30,7 +30,7 @@ import {
   stackOf,
   withPath,
 } from './actionSupport'
-import { styleRefusal, throwRefusal, unstyleRefusal } from './layerRules'
+import { blendRefusal, styleRefusal, throwRefusal, unstyleRefusal } from './layerRules'
 
 /**
  * Layer styles as agents drive them: what Details shows of the style picked under its layer in the
@@ -122,13 +122,17 @@ export const STYLE_ACTIONS: ActionDef[] = [
     run: async ({ path, layerId, style, ...given }) => {
       const edit = await editing(path)
       const layer = layerOf(edit.at(), layerId)
-      throwRefusal(styleRefusal(layer, edit.stack(), given.blend), layer)
       const reads = STYLE_FIELDS[style]
       const stray = strayFields(given, [...reads, 'enabled'])
       if (stray.length > 0)
         throw new Error(
           `A ${style} reads ${reads.join(', ')}, not ${stray.join(', ')}: ${layer.name} was left as it was`,
         )
+      // The style's own blend held to what the picture takes, as the layer's is (`setLayerStyles`).
+      throwRefusal(
+        styleRefusal(layer) ?? (given.blend ? blendRefusal(edit.stack(), given.blend) : null),
+        layer,
+      )
       // The schema holds every kind's sizes; a stroke of no width would draw nothing.
       const sized = styleRange(style, 'size')
       if (given.size !== undefined && given.size < sized.min)

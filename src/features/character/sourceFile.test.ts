@@ -1,5 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineAction, registerActions } from '@/core/actions/registry'
+import { failedSaveLine, saveDocument } from '@/features/shell/Document/closeTab'
+import { i18n } from '@/i18n/i18n'
 import { parseContainer } from '@/runtime/gltfContainer'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
@@ -46,6 +48,15 @@ beforeAll(() => {
       risk: 'files',
       unavailable: () => refusal,
       run: ({ model }) => rebuilt(model),
+    }),
+    // What ⌘S runs in a character's tab, as far as its materials go.
+    defineAction({
+      name: 'character.save',
+      title: 'actions.character.save',
+      description: 'Saves.',
+      input: z.object({ model: z.string() }),
+      risk: 'files',
+      run: ({ model }) => saveMaterials(model),
     }),
   ])
 })
@@ -161,6 +172,19 @@ describe("a model's edits, written into its source", () => {
     ])
     expect(materialEdits.isDirty(MODEL)).toBe(true)
     await fs.remove('Levels/CrateHi')
+  })
+
+  // ⌘S in the character tab: the person reads it in their language, not the agent's sentence.
+  it('tell a person whose ⌘S found its own model not recompiled, in their words', async () => {
+    rebuilt.mockImplementation(() => {
+      throw new Error('no compiler here')
+    })
+
+    const saving = await saveDocument('character', MODEL, 'menu')
+
+    const line = saving.saved ? null : failedSaveLine(saving.failure)
+    expect(line).toContain(i18n.t('character.material.notRecompiled', { model: MODEL }))
+    expect(line).not.toMatch(/compile\.wait/)
   })
 
   it('write nothing when the source no longer holds the material', async () => {

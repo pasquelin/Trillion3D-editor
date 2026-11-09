@@ -28,12 +28,24 @@ import {
   useCanvases,
 } from '@/stores/canvases'
 import { useProjectStore, watchedFileSystem } from '@/stores/project'
+import { jobById, patchJob, useCompileStore } from '@/features/compile/compileStore'
+import { EXPORT_ACTIONS } from '@/features/export/actions'
+import { compileJob } from '@/testing/compileJob-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import type { FileSystem } from '@/vfs/types'
+import { decoder, type FileSystem } from '@/vfs/types'
 import { IMAGE_ACTIONS } from './actions'
 import { fakeCanvasHost, picture } from './canvasHost-fixtures'
 import { holdCanvasHost } from './canvasHosts'
 import { LOSSY_QUALITY } from './pictureEncoding'
+
+const exporting = vi.hoisted(() => ({ buildGame: vi.fn(), folder: vi.fn() }))
+
+// The game's build stands for the packing: what it reads of the model when it is called.
+vi.mock('@/features/export/buildGame', () => ({ buildGame: exporting.buildGame }))
+vi.mock('@/vfs/handleFs', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/vfs/handleFs')>()),
+  handleFileSystem: exporting.folder,
+}))
 
 const SOURCE = 'Models/Crate.glb'
 const MANIFEST = 'Models/Crate/native/full/manifest.json'
@@ -142,6 +154,7 @@ async function opened(path: string): Promise<void> {
 beforeAll(() => {
   registerActions([
     ...IMAGE_ACTIONS,
+    ...EXPORT_ACTIONS.filter(action => action.name.startsWith('export.')),
     defineAction({
       name: 'compile.rebuild',
       title: 'actions.compile.rebuild',
@@ -600,4 +613,55 @@ describe("a model's image in the image editor", () => {
     expect(canvasEntryOf(PNG_PATH)).toBeNull()
     expect(DOCUMENT_KIND_SPECS.image.isDirty?.('Models/Box.glb#images/0.png')).toBe(true)
   })
+})
+
+describe('a game exported with a model image unsaved', () => {
+  /** What the model's compiled manifest held when the game was packed. */
+  let packed: string | null = null
+
+  beforeEach(() => {
+    packed = null
+    useProjectStore.setState({
+      record: { id: 'project', name: 'project', storage: fs.storage, created: 0, opened: 0 },
+    })
+    useCompileStore.setState({ jobs: [] })
+    // The model's compile starts, as compile.rebuild starts one; the test ends it.
+    rebuilt.mockImplementation((model: string) => {
+      const job = compileJob('job-1', 'compiling', { source: SOURCE, target: model })
+      useCompileStore.setState(state => ({ jobs: [job, ...state.jobs] }))
+      return { id: job.id }
+    })
+    exporting.buildGame.mockReset().mockImplementation(async () => {
+      packed = decoder.decode(await fs.read(MANIFEST))
+      return { files: new Map(), scripts: [], content: 0, runtime: 0 }
+    })
+    exporting.folder.mockReset().mockReturnValue(memoryFileSystem())
+    vi.stubGlobal('showDirectoryPicker', async () => ({ name: 'Out' }))
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    useCompileStore.setState({ jobs: [] })
+  })
+
+  // Saved first, its model compiles again: the game packs it once that compile has written it.
+  for (const [action, input] of [
+    ['export.game', { saveFirst: true, download: false }],
+    ['export.gameToFolder', { saveFirst: true }],
+  ] as const) {
+    it(`waits, in ${action}, for the compile its save started, and packs the new model`, async () => {
+      await opened(PNG_PATH)
+      stroke(PNG_PATH)
+
+      const exported = runAction(action, input, 'mcp')
+      await vi.waitFor(() => expect(jobById('job-1')).toBeDefined())
+      await new Promise(resolve => setTimeout(resolve, 0))
+      expect(exporting.buildGame).not.toHaveBeenCalled()
+      await fs.write(MANIFEST, '{"new":true}')
+      patchJob('job-1', { state: 'done' })
+
+      expect(await exported).toMatchObject({ ok: true })
+      expect(packed).toBe('{"new":true}')
+    })
+  }
 })

@@ -1209,8 +1209,10 @@ qui porte le nom et le fichier. Un agent fait de même avec `model.listImages`, 
 
 **Construire › Exporter le jeu** produit une archive HTML/JS jouable hors de l'éditeur, avec le
 moteur, les scènes et les scripts compilés. Le README joint explique comment la servir. Une
-compilation de modèle encore en cours est attendue d'abord, et le journal dit lesquelles ; une
-compilation qui échoue ou qu'on arrête annule l'export en nommant le modèle.
+compilation de modèle encore en cours est attendue d'abord, et le journal dit lesquelles ; si la
+dernière compilation d'un modèle a échoué ou a été arrêtée, l'export est annulé en nommant le
+modèle : recompilez-le, puis exportez. Le HLOD d'une scène en construction n'est pas attendu (il
+peut prendre une demi-heure) : le jeu prend le dernier HLOD fini de la scène, et le journal le dit.
 **Fichier › Exporter le projet** produit une archive `.zip` du projet, réimportable.
 **Fichier › Importer un projet (.zip)**, ou un zip de projet déposé dans le Content Browser, demande
 où il va quand un projet est ouvert : **Nouveau projet** en fait un projet à part, ouvert à la

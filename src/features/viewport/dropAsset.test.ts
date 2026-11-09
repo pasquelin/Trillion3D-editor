@@ -44,7 +44,10 @@ vi.mock('@/stores/project', async importOriginal => ({
   ...(await importOriginal<typeof import('@/stores/project')>()),
   projectFs: () => ({}),
 }))
-vi.mock('@/features/compile/jobs', () => ({ waitForJob: mocks.waitForJob }))
+vi.mock('@/features/compile/jobs', () => ({
+  JobGone: class extends Error {},
+  waitForJob: mocks.waitForJob,
+}))
 vi.mock('@/features/compile/modelSource', () => ({
   modelFolderOf: (source: string) => source.replace(/\.[^.]+$/, ''),
 }))

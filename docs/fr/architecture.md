@@ -476,30 +476,38 @@ qui n'a pas la sienne), refusé avant toute écriture quand aucune compilation n
 arrêté — la même forme (`compiles`) pour `image.save`, `character.save` et
 `character.restoreSource`, un échec étant aussi dit au journal pour une image ; sa propre
 recompilation refusée, `character.save` le dit en nommant les travaux des autres modèles, que
-`compile.wait` attend. Un export attend, juste avant de construire le jeu, chaque compilation du
-projet encore en cours, qui que soit qui l'a lancée — un enregistrement, `compile.rebuild`, les
-modèles qu'une scène prépare (`compilesBeforeExport`, sur `waitForJob` sans limite) — et le dit une
-fois au journal : l'archive porte la nouvelle image, jamais l'ancienne ni une compilation à moitié
-écrite. Une compilation échouée ou arrêtée, ou dont le pont s'en va, refuse l'export en nommant le
-modèle. `restoreOriginal` remet le fichier depuis la
-copie de n'importe lequel (un modèle compilé après la première modification n'en a pas) et les
-laisse toutes aller. Une image à côté du `.gltf` est écrite par-dessus, le `.gltf` inchangé
-(`editSource` ne copie rien quand l'édition rend `null`), puis l'onglet de cette image, ou celui
-d'un autre modèle qui la nomme, la relit. Le moteur ne remplaçant pas l'image d'un
-modèle compilé (`ecarts-moteur.md`), rien n'est publié en direct pour elle (`livePublisher.ts`) : la
-scène la montre quand la compilation finit : le manifeste écrit, dernier fichier d'une
-compilation, dans cet onglet ou un autre (`drawnFiles`, `useViewport.ts`), la vue recharge les
-acteurs qui le portent (`levelSync.fileChanged`). Une écriture du modèle, ou de
-l'image à côté, venue d'ailleurs la relit quand rien n'est modifié : `heldIn` d'un genre de document
-(`modelPicturesIn` pour les images) dit les documents qu'un fichier porte, `startDocumentKinds` les
-relit, jamais pendant une sauvegarde de l'éditeur (`writing`). `modelReads` retient, pour chaque
-image lue, l'image à côté qui la garde et l'empreinte de ses octets, comparée dès la lecture : une
-écriture du modèle qui les laisse tels quels (un matériau enregistré) ne décode rien, ne reconstruit
-pas l'onglet et garde son historique. Le cas d'un document qui n'est pas un fichier tient dans un
-seul crochet du genre de document, `fileOf` (`documentKinds.ts`, lu par `documentFileOf`) : l'image
-suit son modèle quand il bouge et part avec lui à la corbeille (`documentFollow.ts`), son onglet se
-rouvre tant que le modèle est là (`documentsMemory.ts`), et ne se renomme ni ne se supprime
-(`DocumentTab.tsx`, `documentTabMenu.ts`) : le modèle est son fichier.
+`compile.wait` attend, et ⌘S dans l'onglet du personnage le dit à la personne avec ses mots
+(`RefusalForPerson`, `character.material.notRecompiled`), jamais avec la ligne de l'agent. Un export
+attend, juste avant de construire le jeu, chaque compilation de modèle du projet encore en cours,
+qui que soit qui l'a lancée — un enregistrement, `compile.rebuild`, les modèles qu'une scène prépare
+un à un (`compilesBeforeExport`, sur `waitForJob` sans limite, qui regarde de nouveau jusqu'à ce
+qu'aucune ne tourne) — et le dit une fois au journal : l'archive porte la nouvelle image, jamais
+l'ancienne ni une compilation à moitié écrite. Le HLOD d'une scène, qui peut prendre une demi-heure,
+n'est pas attendu : le journal et les notes de la réponse disent que le jeu prend le dernier HLOD
+fini de la scène. La dernière compilation d'un modèle dans la session, échouée ou arrêtée, avant
+l'attente ou pendant, refuse l'export en nommant le modèle et `compile.rebuild` : le jeu livrerait
+un modèle qui ne correspond plus à sa source. Le pont qui s'en va fait échouer ses travaux
+(`onBridgeLink`), et un travail qui écrit ses fichiers échoue si son téléchargement casse. Un
+travail sorti de la liste avant de finir compte pour fini ; `waitForJob` le refuse alors
+(`JobGone`), et `compile.wait` le dit au lieu de répondre `compiling`. `restoreOriginal` remet le
+fichier depuis la copie de n'importe lequel (un modèle compilé après la première modification n'en a
+pas) et les laisse toutes aller. Une image à côté du `.gltf` est écrite par-dessus, le `.gltf`
+inchangé (`editSource` ne copie rien quand l'édition rend `null`), puis l'onglet de cette image, ou
+celui d'un autre modèle qui la nomme, la relit. Le moteur ne remplaçant pas l'image d'un modèle
+compilé (`ecarts-moteur.md`), rien n'est publié en direct pour elle (`livePublisher.ts`) : la scène
+la montre quand la compilation finit : le manifeste écrit, dernier fichier d'une compilation, dans
+cet onglet ou un autre (`drawnFiles`, `useViewport.ts`), la vue recharge les acteurs qui le portent
+(`levelSync.fileChanged`). Une écriture du modèle, ou de l'image à côté, venue d'ailleurs la relit
+quand rien n'est modifié : `heldIn` d'un genre de document (`modelPicturesIn` pour les images) dit
+les documents qu'un fichier porte, `startDocumentKinds` les relit, jamais pendant une sauvegarde de
+l'éditeur (`writing`). `modelReads` retient, pour chaque image lue, l'image à côté qui la garde et
+l'empreinte de ses octets, comparée dès la lecture : une écriture du modèle qui les laisse tels
+quels (un matériau enregistré) ne décode rien, ne reconstruit pas l'onglet et garde son historique.
+Le cas d'un document qui n'est pas un fichier tient dans un seul crochet du genre de document,
+`fileOf` (`documentKinds.ts`, lu par `documentFileOf`) : l'image suit son modèle quand il bouge et
+part avec lui à la corbeille (`documentFollow.ts`), son onglet se rouvre tant que le modèle est là
+(`documentsMemory.ts`), et ne se renomme ni ne se supprime (`DocumentTab.tsx`,
+`documentTabMenu.ts`) : le modèle est son fichier.
 
 Les masques (lot 3, `maskActions.ts`) suivent le même chemin : donner, appliquer et supprimer un
 masque sont des commandes à moitié pixels (`commandsSurfaces.ts`) — le remplissage refait au
@@ -644,13 +652,14 @@ appui sans source, `sourceUnset`, avec les mots de la table des refus — après
 le curseur montre), l'agent par le refus de `image.healStroke`. Sur une image en flottants, la
 réparation garde la lumière au-delà de 1 (`uLight`) : sur des octets seulement, une couleur est
 tenue sous son alpha ; et le correcteur localisé note ses morceaux sur la lumière ramenée sous 1,
-`x / (1 + x)` par canal — sur un soleil, chaque écart dépassait la note la plus haute, et tous les
-morceaux se valaient. Les touches suivantes qui sortent gardent la retenue au bord. Le correcteur
-partage la source et le décalage du tampon (`sourcePoint`, `sourceOffset`, `takesSource`) ; le trait
-la tient dans sa part (`Cloning`, `Sourcing`), avec sa croix. Les passes des deux correcteurs sont
-gardées d'un trait à l'autre, comme l'adoucisseur (`heals`), et réglées pour chaque trait
-(`Heal.start`) : épousseter une image clic après clic les créait et les libérait à chaque clic — 200
-clics du correcteur localisé passent de 305–312 à 276–284 ms.
+`x / (1 + x)` par canal, tenue à 0 par en dessous (un `.exr` peut tenir −1, où `1 + x` diviserait
+par zéro) — sur un soleil, chaque écart dépassait la note la plus haute, et tous les morceaux se
+valaient. Les touches suivantes qui sortent gardent la retenue au bord. Le correcteur partage la
+source et le décalage du tampon (`sourcePoint`, `sourceOffset`, `takesSource`) ; le trait la tient
+dans sa part (`Cloning`, `Sourcing`), avec sa croix. Les passes des deux correcteurs sont gardées
+d'un trait à l'autre, comme l'adoucisseur (`heals`), et réglées pour chaque trait (`Heal.start`) :
+épousseter une image clic après clic les créait et les libérait à chaque clic — 200 clics du
+correcteur localisé passent de 305–312 à 276–284 ms.
 
 Le correcteur localisé n'a pas de source : il prend le grain d'un de huit morceaux autour de la
 touche, à deux anneaux d'elle aux points du compas, en pixels entiers (`patchesAround`). Le choix
@@ -1047,13 +1056,14 @@ maillage qui couvre sa cible). Sur une image en flottants, la source d'un look e
 sont dans le format de l'image, ses couleurs en lumière linéaire : la lumière au-delà de 1 traverse
 les styles (un éclat intérieur sur une lumière de 4 en garde plus de 3) ; la distance et les caches,
 qui ne tiennent pas de lumière, restent en octets. Le mode de fusion d'un style (celui de la
-superposition de couleur) suit la règle des calques (`styleRefusal`, `blendRefusal`) : grisé, avec
-sa raison, quand il couperait la lumière. Toutes
-sont compilées et liées une fois sur le GPU avant la première (`failure`) : une qui échoue, et les
-calques se dessinent sans leurs styles, le journal disant pourquoi avec les mots du compilateur —
-jamais un calque vidé. Le `.psd` ne porte pas les effets de Photoshop (`lfx2`) : un calque stylé y
-est son look, opacité du fond comprise, sur ce que ses effets couvrent (`styleReach` ;
-`LayerPicture.styled`, `rasterized` dans la réponse d'`image.exportPsd`).
+superposition de couleur) suit la règle des calques (`blendRefusal`) : grisé, avec sa raison, quand
+il couperait la lumière, et `setLayerStyles` le garde comme `setLayerBlend` garde celui d'un calque,
+si bien qu'un style collé ou rejoué n'en coupe pas davantage. Toutes sont compilées et liées une
+fois sur le GPU avant la première (`failure`) : une qui échoue, et les calques se dessinent sans
+leurs styles, le journal disant pourquoi avec les mots du compilateur — jamais un calque vidé. Le
+`.psd` ne porte pas les effets de Photoshop (`lfx2`) : un calque stylé y est son look, opacité du
+fond comprise, sur ce que ses effets couvrent (`styleReach` ; `LayerPicture.styled`, `rasterized`
+dans la réponse d'`image.exportPsd`).
 
 Plusieurs calques se choisissent comme les acteurs de l'Outliner : le même `Tree` et les mêmes
 règles (`helpers/selection.ts`), ⇧ + flèche compris, que `Tree` porte pour toutes les listes. Le

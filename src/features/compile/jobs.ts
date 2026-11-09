@@ -803,25 +803,35 @@ export function retryCompile(id: string): Promise<CompileJob> {
   })
 }
 
+/** A compile job that left the list before it finished — its project's list cleared. */
+export class JobGone extends Error {
+  constructor(readonly id: string) {
+    super(`Compile job ${id} left the list before it finished: compile.jobs no longer lists it`)
+  }
+}
+
 /**
  * Resolves once the job is finished — given `ms`, after that long with the job as it stands, else
- * however long it takes. A job no longer listed answers as it was last seen. Rejects for one never
- * listed.
+ * however long it takes. Rejects for one never listed, and with `JobGone` for one that leaves the
+ * list unfinished: what it was last seen as would read as still running.
  */
 export function waitForJob(id: string, ms?: number): Promise<CompileJob> {
-  const first = jobById(id)
-  if (!first) return Promise.reject(new Error(`No compile job ${id} (compile.jobs lists them)`))
-  let seen: CompileJob = first
-  /** The job as it stands — as last seen, once no longer listed. */
-  const now = (): CompileJob => (seen = jobById(id) ?? seen)
+  if (!jobById(id))
+    return Promise.reject(new Error(`No compile job ${id} (compile.jobs lists them)`))
+  /** The job as it stands, thrown once it leaves the list. */
+  const listed = (): CompileJob => {
+    const job = jobById(id)
+    if (!job) throw new JobGone(id)
+    return job
+  }
   return settledWithin(
     ms ?? null,
     listener => useCompileStore.subscribe(listener),
     () => {
-      const job = now()
-      return isFinal(job) || !jobById(id) ? job : undefined
+      const job = listed()
+      return isFinal(job) ? job : undefined
     },
-    now,
+    listed,
   )
 }
 

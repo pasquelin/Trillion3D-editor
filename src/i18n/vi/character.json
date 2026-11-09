@@ -304,7 +304,8 @@
         "mask": "Cắt",
         "blend": "Hòa trộn"
       },
-      "blendAfterSave": "Việc chuyển sang “Hòa trộn” hoặc thoát khỏi “Hòa trộn” sẽ hiển thị sau khi lưu (⌘S), lệnh này biên dịch lại mô hình."
+      "blendAfterSave": "Việc chuyển sang “Hòa trộn” hoặc thoát khỏi “Hòa trộn” sẽ hiển thị sau khi lưu (⌘S), lệnh này biên dịch lại mô hình.",
+      "notRecompiled": "{{model}} chưa được biên dịch lại: các vật liệu của nó được viết trong nguồn, nhưng cảnh và các game đã xuất vẫn giữ mô hình cũ. Các mô hình khác được tạo từ nguồn này sẽ được biên dịch lại; ⌘S sẽ thử lại."
     }
   }
 }

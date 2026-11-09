@@ -304,7 +304,8 @@
         "mask": "Cutout",
         "blend": "Blend"
       },
-      "blendAfterSave": "A move into or out of Blend shows after saving (⌘S), which recompiles the model."
+      "blendAfterSave": "A move into or out of Blend shows after saving (⌘S), which recompiles the model.",
+      "notRecompiled": "{{model}} was not compiled again: its materials are written into its source, but the scene and exported games keep the old model. The other models made from that source are compiled again; ⌘S tries again."
     }
   }
 }

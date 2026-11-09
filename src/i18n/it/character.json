@@ -304,7 +304,8 @@
         "mask": "Ritaglio",
         "blend": "Fusione"
       },
-      "blendAfterSave": "Il passaggio in Fusione o fuori da Fusione sarà visualizzato dopo il salvataggio (⌘S), che ricompila il modello."
+      "blendAfterSave": "Il passaggio in Fusione o fuori da Fusione sarà visualizzato dopo il salvataggio (⌘S), che ricompila il modello.",
+      "notRecompiled": "{{model}} non è stato ricompilato: i suoi materiali sono scritti nella sua sorgente, ma la scena e i giochi esportati mantengono il vecchio modello. Gli altri modelli fatti da questa sorgente vengono ricompilati; ⌘S riprova."
     }
   }
 }

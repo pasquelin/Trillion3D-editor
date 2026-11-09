@@ -3,9 +3,9 @@
     "done": "Gioco esportato: {{file}} ({{files}} file, {{size}})",
     "doneFolder": "Gioco esportato nella cartella {{folder}} ({{files}} file)",
     "waitingCompiles": "L’export attende la fine delle compilazioni in corso prima di costruire il gioco: {{models}}.",
-    "compileFailed": "Gioco non esportato: la compilazione di {{model}} è fallita, e il gioco avrebbe mantenuto il suo modello com’era prima. Ricompila il modello, poi esporta.",
-    "compileCancelled": "Gioco non esportato: la compilazione di {{model}} è stata interrotta, e il gioco avrebbe mantenuto il suo modello com’era prima. Ricompila il modello, poi esporta.",
-    "compileBridgeLost": "Gioco non esportato: il ponte MCP si è fermato durante la compilazione di {{models}}. Riavvia il ponte e ricompila, poi esporta.",
+    "hlodBuilding": "L’HLOD di {{scenes}} è ancora in costruzione: l’export prende l’ultimo HLOD completato di ogni scena.",
+    "compileFailed": "Gioco non esportato: l’ultima compilazione di {{model}} non è riuscita ({{reason}}), e il gioco fornirebbe un modello che non corrisponde più alla sua sorgente. Ricompila il modello, poi esporta.",
+    "compileCancelled": "Gioco non esportato: l’ultima compilazione di {{model}} è stata interrotta, e il gioco fornirebbe un modello che non corrisponde più alla sua sorgente. Ricompila il modello, poi esporta.",
     "unsaved": {
       "title": "Salvare prima di esportare?",
       "body": "L’esportazione prende i file così come sono salvati. Questi documenti hanno modifiche non salvate: {{files}}",

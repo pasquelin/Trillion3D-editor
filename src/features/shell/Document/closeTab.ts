@@ -1,6 +1,11 @@
 import { z } from 'zod'
 import { messageOf } from '@shared/guards'
-import { isPersonSource, runPart, type ActionSource } from '@/core/actions/registry'
+import {
+  isPersonSource,
+  RefusalForPerson,
+  runPart,
+  type ActionSource,
+} from '@/core/actions/registry'
 import { DOCUMENT_KIND_SPECS } from '@/features/document/documentKinds'
 import { i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
@@ -32,9 +37,15 @@ const Saved = z.object({ path: z.string(), png: z.string().optional() })
 
 /**
  * A document a save could not write, and why — `beside` when the save wrote the work into another
- * file, as it was made to, and said so itself in the Output Log.
+ * file, as it was made to, and said so itself in the Output Log; `toPerson`, the reason in the
+ * person's own words, when the save gave them (`RefusalForPerson`).
  */
-export type SaveFailure = { document: HeldDocument; error: string; beside: boolean }
+export type SaveFailure = {
+  document: HeldDocument
+  error: string
+  beside: boolean
+  toPerson?: readonly string[]
+}
 
 /** How a save went: done, the document held at `path` now; or not, and why. */
 type Saving = { saved: true; path: string } | { saved: false; failure: SaveFailure }
@@ -72,7 +83,10 @@ export async function saveDocument(
     if (io.save && io.isDirty?.(path)) await io.save(path, source)
     return { saved: true, path }
   } catch (error) {
-    return failed(messageOf(error))
+    const said = failed(messageOf(error))
+    return error instanceof RefusalForPerson && !said.saved
+      ? { ...said, failure: { ...said.failure, toPerson: error.toPerson } }
+      : said
   }
 }
 
@@ -85,11 +99,11 @@ export const failedSaid = (failed: readonly SaveFailure[]): string =>
  * whose tab stays open —; null for work written beside, which the save itself said.
  */
 export function failedSaveLine(
-  { document, error, beside }: SaveFailure,
+  { document, error, beside, toPerson }: SaveFailure,
   tabStays = false,
 ): string | null {
   if (beside) return null
-  const said = { path: document.path, error }
+  const said = { path: document.path, error: toPerson?.join(' ') ?? error }
   return tabStays ? i18n.t('documents.closeSaveFailed', said) : i18n.t('documents.saveFailed', said)
 }
 
