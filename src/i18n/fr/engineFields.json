@@ -2268,7 +2268,10 @@
         "customDepthStencilValue": "Valeur, de 0 à 255, que les pixels de l’objet écrivent dans le stencil personnalisé, lorsque la profondeur personnalisée écrit ce stencil en mode 3. 0 par défaut.",
         "name": "Sert à retrouver le nœud dans la scène. Par défaut, le moteur choisit.",
         "matrixAutoUpdate": "Laisse le moteur recomposer la matrice du nœud. Désactivé, la matrice est la pose elle-même et rien ne la recompose. Par défaut, le moteur choisit.",
-        "matrixWorldNeedsUpdate": "Signale que la matrice locale a changé sans que la matrice monde l’ait suivie. C’est ainsi qu’une écriture directe dans les éléments de la matrice, ou dans un stockage propre, est annoncée : elle est comptée et la surveillance de la scène la voit. Par défaut, le moteur choisit."
+        "matrixWorldNeedsUpdate": "Signale que la matrice locale a changé sans que la matrice monde l’ait suivie. C’est ainsi qu’une écriture directe dans les éléments de la matrice, ou dans un stockage propre, est annoncée : elle est comptée et la surveillance de la scène la voit. Par défaut, le moteur choisit.",
+        "visibleInReflections": "Pour un objet dessiné : le montre dans les captures de reflets et la scène que capte la lumière du ciel. Une lumière ne dessine rien : ce réglage ne la change pas.",
+        "visibleInRayTracing": "Pour un objet dessiné : laisse les rayons tracés dans la scène le rencontrer. Une lumière n’a pas de triangles : ce réglage ne la change pas.",
+        "affectIndirectLighting": "Pour un objet dessiné : lui donne une place dans le cache de surfaces, d’où il renvoie sa lumière. Une lumière ne dessine rien : ce réglage ne la change pas."
       },
       "object": {
         "type": "Nature du nœud de la scène : « Mesh » pour un maillage, « Group » pour un simple groupe de nœuds enfants. Par défaut, le moteur choisit.",
@@ -2298,7 +2301,11 @@
         "customDepthStencilValue": "Numéro que l’objet inscrit à côté de sa profondeur à part, pour qu’un post-traitement distingue les objets, par exemple un contour rouge pour 1, vert pour 2. Demande le mode 3 de la profondeur à part dans le projet.",
         "name": "Nom qui permet de retrouver le nœud dans la scène. Par défaut, le moteur choisit.",
         "matrixAutoUpdate": "Désactivé, la matrice du nœud est sa pose et plus rien ne la recompose : à utiliser quand la pose est fixée directement. Par défaut, le moteur choisit.",
-        "matrixWorldNeedsUpdate": "Signale que la matrice locale a changé sans que la matrice monde ait suivi. L’activer annonce les valeurs écrites directement dans les éléments de la matrice, ou dans un stockage propre ; ces écritures sont comptées et lues par le suivi de la scène. Par défaut, le moteur choisit."
+        "matrixWorldNeedsUpdate": "Signale que la matrice locale a changé sans que la matrice monde ait suivi. L’activer annonce les valeurs écrites directement dans les éléments de la matrice, ou dans un stockage propre ; ces écritures sont comptées et lues par le suivi de la scène. Par défaut, le moteur choisit.",
+        "visibleInReflections": "Montre l’objet dans les captures de la scène qui l’éclairent : les captures de reflets et la scène que capte la lumière du ciel. Décoché, il n’y apparaît plus, sans rien coûter de plus. Coché par défaut.",
+        "visibleInRayTracing": "Laisse les rayons tracés dans les triangles de la scène rencontrer l’objet, comme ceux des reflets miroir. Décoché, ces reflets le traversent. Coché par défaut.",
+        "affectIndirectLighting": "Donne à l’objet sa place dans le cache de surfaces : il renvoie sa lumière sur ce qui l’entoure et se voit dans ce que les rayons lisent de la scène. Décoché, il n’éclaire plus rien indirectement. Coché par défaut.",
+        "maxDrawDistance": "Au-delà de cette distance de la caméra, l’objet n’est plus dessiné, ni dans les ombres ni dans les rayons, pour alléger l’image. À 0, aucune limite."
       },
       "body": {
         "type": "Comment le corps bouge : « Statique » pour un élément fixe, « Dynamique » pour un corps simulé par la physique, « Cinématique » pour un corps que le jeu déplace. Par défaut, « Dynamique ».",
@@ -2308,7 +2315,9 @@
         "ccd": "Empêche un petit corps très rapide de traverser un mur fin (détection de collision continue, CCD). À réserver à ces corps : le calcul coûte plus cher.",
         "decorative": "Pour un petit débris : il ne heurte que le décor statique et n’est simulé que près de la caméra et dans le champ, ce qui permet d’en avoir beaucoup. Un corps statique ou piloté ainsi marqué ne bloque plus les autres.",
         "friction": "Adhérence de ce corps, de 0 (glisse) à 1 et plus (accroche), à la place de celle de sa matière. Un contact prend la moyenne des deux corps : à 0 sur un sol à 1, il garde 0,5.",
-        "restitution": "Part de la vitesse rendue au rebond, de 0 (mort) à 1, à la place de celle de sa matière. Un contact prend la moyenne des deux corps : pour rebondir franchement, il faut un sol qui rebondit aussi."
+        "restitution": "Part de la vitesse rendue au rebond, de 0 (mort) à 1, à la place de celle de sa matière. Un contact prend la moyenne des deux corps : pour rebondir franchement, il faut un sol qui rebondit aussi.",
+        "maxAngularVelocity": "La vitesse de rotation la plus haute que la simulation laisse au corps, en radians par seconde : une roue ou une hélice rapide en demande plus. Par défaut 20π, dix tours par seconde.",
+        "startAwake": "Le corps est simulé dès le début du jeu. Décoché, il reste immobile jusqu’à ce que quelque chose le touche ou le pousse, ce qui épargne la simulation d’un tas d’objets posés."
       },
       "physicsWorld": {
         "simulationRange": "Distance, en mètres autour de la caméra, dans laquelle les corps sont simulés ; au-delà, ils ne le sont pas. Par défaut, elle suit la distance de fin de la caméra.",
@@ -4745,7 +4754,10 @@
           "customDepthStencilValue": "Valeur du stencil",
           "name": "Nom",
           "matrixAutoUpdate": "Recalcul de la matrice",
-          "matrixWorldNeedsUpdate": "Matrice monde en retard"
+          "matrixWorldNeedsUpdate": "Matrice monde en retard",
+          "visibleInReflections": "Dans les reflets captés",
+          "visibleInRayTracing": "Touché par les rayons",
+          "affectIndirectLighting": "Éclairage indirect"
         },
         "object": {
           "type": "Type de nœud",
@@ -4775,7 +4787,11 @@
           "customDepthStencilValue": "Valeur de stencil",
           "name": "Nom",
           "matrixAutoUpdate": "Recalcul de la matrice",
-          "matrixWorldNeedsUpdate": "Matrice monde en retard"
+          "matrixWorldNeedsUpdate": "Matrice monde en retard",
+          "visibleInReflections": "Dans les reflets captés",
+          "visibleInRayTracing": "Touché par les rayons",
+          "affectIndirectLighting": "Éclairage indirect",
+          "maxDrawDistance": "Distance max (m)"
         },
         "body": {
           "type": "Type de corps",
@@ -4785,7 +4801,9 @@
           "ccd": "Anti-traversée",
           "decorative": "Débris",
           "friction": "Frottement",
-          "restitution": "Rebond"
+          "restitution": "Rebond",
+          "maxAngularVelocity": "Rotation max (rad/s)",
+          "startAwake": "Réveillé au départ"
         },
         "physicsWorld": {
           "simulationRange": "Portée de simulation",
@@ -4991,7 +5009,8 @@
           },
           "domain": {
             "lightFunction": "Fonction de lumière",
-            "postProcess": "Post-traitement"
+            "postProcess": "Post-traitement",
+            "deferredDecal": "Décalque différé"
           }
         },
         "object": {

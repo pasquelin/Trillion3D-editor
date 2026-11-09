@@ -428,7 +428,12 @@
       "source": "Sumber",
       "address": "Pengalamatan",
       "attributes": "Atribut",
-      "function": "Fungsi"
+      "function": "Fungsi",
+      "outputs": "Keluaran",
+      "type": "Jenis",
+      "usePreviewValueAsDefault": "Pratinjau sebagai default",
+      "called": "Dipanggil",
+      "collection": "Koleksi"
     },
     "propHints": {
       "value": "Nilai simpul; untuk parameter, nilai yang ditimpa instans",
@@ -490,7 +495,12 @@
       "attributes": "Dari dua tekstur atribut, yang mana yang dibaca",
       "function": "File fungsi material (.mtlx) yang dihitung simpul ini; memilihnya lagi akan membaca ulang pin-pinnya",
       "pinName": "Nama pin, seperti yang ditampilkan dan dihubungkan oleh pemanggilan fungsi",
-      "pinValue": "Nilai input saat pemanggilan tidak menghubungkan apa pun ke dalamnya"
+      "pinValue": "Nilai input saat pemanggilan tidak menghubungkan apa pun ke dalamnya",
+      "outputs": "Berapa banyak nilai yang diberikan panggilan fungsi, masing-masing satu pin keluaran",
+      "type": "Jenis nilai masukan: angka, vektor dua, tiga, atau empat komponen, atau tekstur; nilai yang lebih lebar dipotong, angka diulang",
+      "usePreviewValueAsDefault": "Jika sebuah panggilan tidak menghubungkan apa pun ke masukan ini, masukan membaca nilai pratinjaunya; jika tidak dicentang, panggilan seperti itu ditolak",
+      "called": "Diatur oleh mesin saat membuka sebuah panggilan: masukan lalu membaca apa yang dihubungkan panggilan, bukan pratinjaunya",
+      "collection": "Koleksi parameter tempat simpul ini membaca nilai bernama: mengubahnya di sana mengubah setiap material yang membacanya"
     },
     "outputInactive": "Tidak berpengaruh dalam mode campur ini — {{hint}}",
     "functionDescription": "Graf yang dipanggil material lain: simpul Input fungsi-nya adalah pin yang diisi oleh pemanggilan, simpul Output fungsi-nya adalah pin yang dikembalikannya.",
@@ -516,11 +526,14 @@
       "fromMaterialExpression": "Dari graf"
     },
     "blendableLocation": "Lokasi",
-    "blendableLocationHint": "Tempat material bergabung dengan gambar: sebelum atau sesudah kedalaman bidang, sebelum halo cahaya, atau setelah pemetaan nada",
+    "blendableLocationHint": "Tempat material bergabung dengan gambar: sebelum atau sesudah kedalaman bidang, di atas transparansi sesudahnya, pada gambar yang dibaca pantulan layar, sebelum halo cahaya, menggantikan pemetaan nada, atau sesudahnya",
     "blendableLocations": {
       "sceneColorBeforeDof": "Sebelum kedalaman bidang",
       "sceneColorAfterDof": "Sesudah kedalaman bidang",
+      "translucencyAfterDof": "Di atas transparansi, sesudah kedalaman bidang",
+      "ssrInput": "Gambar yang dibaca pantulan layar",
       "sceneColorBeforeBloom": "Sebelum halo cahaya",
+      "replacingTonemapper": "Menggantikan pemetaan nada",
       "sceneColorAfterTonemapping": "Sesudah pemetaan nada"
     },
     "blendablePriority": "Prioritas",

@@ -2268,7 +2268,10 @@
         "customDepthStencilValue": "物体像素写入自定义模板缓冲的值，范围 0 到 255，仅当自定义深度以模式 3 写入该模板时生效。默认 0。",
         "name": "用于在场景中找回该节点。默认由引擎决定。",
         "matrixAutoUpdate": "让引擎重新组合该节点的矩阵。禁用后，矩阵就是姿态本身，不会被任何东西重新组合。默认由引擎决定。",
-        "matrixWorldNeedsUpdate": "标记局部矩阵已变化，而世界矩阵尚未跟随。直接写入矩阵元素或自有存储时就是以此声明的：这些写入会被计数，并被场景监视器看到。默认由引擎决定。"
+        "matrixWorldNeedsUpdate": "标记局部矩阵已变化，而世界矩阵尚未跟随。直接写入矩阵元素或自有存储时就是以此声明的：这些写入会被计数，并被场景监视器看到。默认由引擎决定。",
+        "visibleInReflections": "用于被绘制的物体：在反射捕获和天空光捕获的场景中显示它。灯光不绘制任何东西：此设置不会改变它。",
+        "visibleInRayTracing": "用于被绘制的物体：让在场景中追踪的光线能碰到它。灯光没有三角形：此设置不会改变它。",
+        "affectIndirectLighting": "用于被绘制的物体：在表面缓存中给它一个位置，由此反弹其光。灯光不绘制任何东西：此设置不会改变它。"
       },
       "object": {
         "type": "节点在场景中的性质：“Mesh”表示网格，“Group”表示仅包含子节点的普通分组。默认由引擎决定。",
@@ -2298,7 +2301,11 @@
         "customDepthStencilValue": "物体与其单独深度一同写入的编号，使后期处理能区分不同物体，例如编号 1 显示红色轮廓，编号 2 显示绿色轮廓。需要项目中自定义深度的模式 3。",
         "name": "用于在场景中找回该节点的名称。默认由引擎决定。",
         "matrixAutoUpdate": "禁用后，节点的矩阵就是其姿态，不再被任何东西重新组合：适用于直接固定姿态的情况。默认由引擎决定。",
-        "matrixWorldNeedsUpdate": "标记局部矩阵已变化，而世界矩阵尚未跟随。启用后，即声明直接写入矩阵元素或自有存储的值；这些写入会被计数，并由场景监视器读取。默认由引擎决定。"
+        "matrixWorldNeedsUpdate": "标记局部矩阵已变化，而世界矩阵尚未跟随。启用后，即声明直接写入矩阵元素或自有存储的值；这些写入会被计数，并由场景监视器读取。默认由引擎决定。",
+        "visibleInReflections": "在照亮该物体的场景捕获中显示它：反射捕获以及天空光捕获的场景。取消勾选后，它不再出现在其中，且没有额外开销。默认勾选。",
+        "visibleInRayTracing": "让在场景三角形中追踪的光线（如镜面反射的光线）能碰到该物体。取消勾选后，这些反射会穿过它。默认勾选。",
+        "affectIndirectLighting": "让物体在表面缓存中占有位置：它把光反弹到周围，并出现在光线从场景读取的内容中。取消勾选后，它不再间接照亮任何东西。默认勾选。",
+        "maxDrawDistance": "超过离相机的这个距离后，物体不再绘制，阴影和光线中也不再出现，以减轻画面负担。为 0 时不限。"
       },
       "body": {
         "type": "物体如何运动：“静态”用于固定元素，“动态”用于由物理模拟的刚体，“运动学”用于由游戏移动的刚体。默认“动态”。",
@@ -2308,7 +2315,9 @@
         "ccd": "防止很小且很快的刚体穿过薄墙（连续碰撞检测，CCD）。只用于此类刚体：其计算开销更大。",
         "decorative": "用于小碎片：它只与静态世界碰撞，且仅在相机附近和视野内才被模拟，因此可以同时运行很多。如此标记的静态或运动学刚体不再阻挡其他刚体。",
         "friction": "此刚体的摩擦力（抓地力），从 0（滑动）到 1 及以上（抓住），替代其材质的值（默认使用材质的摩擦力）。接触时取两个刚体的平均值：一个为 0 的物体放在一个为 1 的地面上，接触时为 0.5。",
-        "restitution": "反弹时返还的速度比例，从 0（不弹）到 1，替代其材质的值（默认使用材质的弹性）。接触时取两个刚体的平均值：要弹得好，地面也必须会弹。"
+        "restitution": "反弹时返还的速度比例，从 0（不弹）到 1，替代其材质的值（默认使用材质的弹性）。接触时取两个刚体的平均值：要弹得好，地面也必须会弹。",
+        "maxAngularVelocity": "模拟允许该刚体的最高旋转速度，单位为弧度每秒：快速的车轮或螺旋桨需要更高。默认 20π，即每秒十圈。",
+        "startAwake": "刚体从游戏开始就被模拟。取消勾选后，它保持静止，直到有东西碰到或推动它，从而让模拟省去一堆静置的物体。"
       },
       "physicsWorld": {
         "simulationRange": "相机周围的距离，以米为单位；在此范围内的刚体会被模拟，超出则不模拟。默认跟随相机的远裁剪距离。",
@@ -4745,7 +4754,10 @@
           "customDepthStencilValue": "模板值",
           "name": "名称",
           "matrixAutoUpdate": "矩阵自动更新",
-          "matrixWorldNeedsUpdate": "世界矩阵待更新"
+          "matrixWorldNeedsUpdate": "世界矩阵待更新",
+          "visibleInReflections": "在捕获的反射中",
+          "visibleInRayTracing": "被光线击中",
+          "affectIndirectLighting": "间接光照"
         },
         "object": {
           "type": "节点类型",
@@ -4775,7 +4787,11 @@
           "customDepthStencilValue": "模板值",
           "name": "名称",
           "matrixAutoUpdate": "矩阵自动更新",
-          "matrixWorldNeedsUpdate": "世界矩阵待更新"
+          "matrixWorldNeedsUpdate": "世界矩阵待更新",
+          "visibleInReflections": "在捕获的反射中",
+          "visibleInRayTracing": "被光线击中",
+          "affectIndirectLighting": "间接光照",
+          "maxDrawDistance": "最大距离 (m)"
         },
         "body": {
           "type": "刚体类型",
@@ -4785,7 +4801,9 @@
           "ccd": "连续碰撞检测",
           "decorative": "碎片",
           "friction": "摩擦力",
-          "restitution": "弹性"
+          "restitution": "弹性",
+          "maxAngularVelocity": "最大旋转 (rad/s)",
+          "startAwake": "开始时唤醒"
         },
         "physicsWorld": {
           "simulationRange": "模拟范围",
@@ -4991,7 +5009,8 @@
           },
           "domain": {
             "lightFunction": "光源函数",
-            "postProcess": "后期处理"
+            "postProcess": "后期处理",
+            "deferredDecal": "延迟贴花"
           }
         },
         "object": {

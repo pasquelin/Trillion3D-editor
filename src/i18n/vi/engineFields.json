@@ -2268,7 +2268,10 @@
         "customDepthStencilValue": "Giá trị từ 0 đến 255 mà các pixel của vật ghi vào stencil tùy chỉnh, khi độ sâu tùy chỉnh ghi stencil ở chế độ 3. Mặc định: 0.",
         "name": "Tên để tìm nút trong cảnh. Mặc định do engine chọn.",
         "matrixAutoUpdate": "Để engine tính lại ma trận của nút. Khi tắt, ma trận chính là tư thế và không gì tính lại nó. Mặc định do engine chọn.",
-        "matrixWorldNeedsUpdate": "Báo rằng ma trận cục bộ đã đổi mà ma trận thế giới chưa theo kịp. Đó là cách một lần ghi trực tiếp vào các phần tử ma trận, hoặc vào một vùng lưu trữ riêng, được thông báo: nó được đếm và trình theo dõi cảnh nhận ra. Mặc định do engine chọn."
+        "matrixWorldNeedsUpdate": "Báo rằng ma trận cục bộ đã đổi mà ma trận thế giới chưa theo kịp. Đó là cách một lần ghi trực tiếp vào các phần tử ma trận, hoặc vào một vùng lưu trữ riêng, được thông báo: nó được đếm và trình theo dõi cảnh nhận ra. Mặc định do engine chọn.",
+        "visibleInReflections": "Với một vật được vẽ: hiện nó trong ảnh chụp phản chiếu và cảnh mà ánh sáng bầu trời chụp. Đèn không vẽ gì: thiết lập này không thay đổi nó.",
+        "visibleInRayTracing": "Với một vật được vẽ: cho các tia dò qua cảnh gặp nó. Đèn không có tam giác: thiết lập này không thay đổi nó.",
+        "affectIndirectLighting": "Với một vật được vẽ: cho nó một chỗ trong bộ nhớ đệm bề mặt, từ đó nó dội ánh sáng. Đèn không vẽ gì: thiết lập này không thay đổi nó."
       },
       "object": {
         "type": "Loại nút của cảnh: “Mesh” cho lưới, “Group” cho một nhóm nút con đơn giản. Mặc định do engine chọn.",
@@ -2298,7 +2301,11 @@
         "customDepthStencilValue": "Số mà vật ghi cạnh độ sâu riêng của nó, để hậu xử lý phân biệt các vật: đường viền đỏ cho 1, xanh lục cho 2. Cần chế độ 3 của độ sâu riêng trong dự án.",
         "name": "Tên để tìm nút trong cảnh. Mặc định do engine chọn.",
         "matrixAutoUpdate": "Khi tắt, ma trận của nút là tư thế của nó và không gì tính lại nó: dùng khi tư thế được đặt trực tiếp. Mặc định do engine chọn.",
-        "matrixWorldNeedsUpdate": "Báo rằng ma trận cục bộ đã đổi mà ma trận thế giới chưa theo kịp. Bật lên để thông báo các giá trị ghi trực tiếp vào phần tử ma trận, hoặc vào một vùng lưu trữ riêng; các lần ghi này được đếm và trình theo dõi cảnh đọc. Mặc định do engine chọn."
+        "matrixWorldNeedsUpdate": "Báo rằng ma trận cục bộ đã đổi mà ma trận thế giới chưa theo kịp. Bật lên để thông báo các giá trị ghi trực tiếp vào phần tử ma trận, hoặc vào một vùng lưu trữ riêng; các lần ghi này được đếm và trình theo dõi cảnh đọc. Mặc định do engine chọn.",
+        "visibleInReflections": "Hiện vật trong các ảnh chụp cảnh chiếu sáng nó: ảnh chụp phản chiếu và cảnh mà ánh sáng bầu trời chụp. Bỏ chọn thì vật không còn xuất hiện ở đó, không tốn thêm gì. Mặc định được chọn.",
+        "visibleInRayTracing": "Cho các tia được dò qua các tam giác của cảnh gặp vật, như tia của phản chiếu gương. Bỏ chọn thì các phản chiếu đó xuyên qua nó. Mặc định được chọn.",
+        "affectIndirectLighting": "Cho vật chỗ của nó trong bộ nhớ đệm bề mặt: nó dội ánh sáng lên xung quanh và hiện trong những gì các tia đọc từ cảnh. Bỏ chọn thì nó không còn chiếu sáng gián tiếp gì nữa. Mặc định được chọn.",
+        "maxDrawDistance": "Quá khoảng cách này tính từ camera, vật không còn được vẽ, cả trong bóng lẫn trong tia, để nhẹ hình ảnh. Bằng 0 thì không giới hạn."
       },
       "body": {
         "type": "Cách thân di chuyển: “Tĩnh” cho một phần tử cố định, “Động” cho một thân được vật lý mô phỏng, “Động học” cho một thân do trò chơi di chuyển. Mặc định: “Động”.",
@@ -2308,7 +2315,9 @@
         "ccd": "Giữ một thân nhỏ và rất nhanh khỏi xuyên qua một bức tường mỏng (phát hiện va chạm liên tục, CCD). Dành cho các thân như vậy: nó tốn hơn.",
         "decorative": "Cho một mảnh vỡ nhỏ: nó chỉ va vào thế giới tĩnh và chỉ được mô phỏng gần camera và trong khung nhìn, nhờ đó có thể có rất nhiều. Một thân tĩnh hoặc điều khiển được đánh dấu như vậy không còn chặn các thân khác.",
         "friction": "Độ bám của thân này, từ 0 (trượt) đến 1 trở lên (giữ chặt), thay cho độ bám của vật liệu của nó. Một tiếp xúc lấy trung bình của hai thân: ở 0 trên một sàn ở 1, nó giữ 0,5.",
-        "restitution": "Phần tốc độ được trả lại khi nảy, từ 0 (chết) đến 1, thay cho của vật liệu. Một tiếp xúc lấy trung bình của hai thân: để nảy tốt, sàn cũng phải nảy."
+        "restitution": "Phần tốc độ được trả lại khi nảy, từ 0 (chết) đến 1, thay cho của vật liệu. Một tiếp xúc lấy trung bình của hai thân: để nảy tốt, sàn cũng phải nảy.",
+        "maxAngularVelocity": "Tốc độ quay cao nhất mà mô phỏng cho phép vật thể, tính bằng radian mỗi giây: bánh xe hay cánh quạt nhanh cần nhiều hơn. Mặc định 20π, mười vòng mỗi giây.",
+        "startAwake": "Vật thể được mô phỏng ngay từ đầu trò chơi. Bỏ chọn thì nó đứng yên cho đến khi có gì chạm hoặc đẩy nó, giúp mô phỏng khỏi phải tính một đống vật đang nằm yên."
       },
       "physicsWorld": {
         "simulationRange": "Khoảng cách, tính bằng mét quanh máy quay, trong đó các thân được mô phỏng; vượt quá, chúng không được mô phỏng. Mặc định: theo khoảng cách kết thúc của máy quay.",
@@ -4745,7 +4754,10 @@
           "customDepthStencilValue": "Giá trị stencil",
           "name": "Tên",
           "matrixAutoUpdate": "Tự cập nhật ma trận",
-          "matrixWorldNeedsUpdate": "Ma trận thế giới chưa cập nhật"
+          "matrixWorldNeedsUpdate": "Ma trận thế giới chưa cập nhật",
+          "visibleInReflections": "Trong phản chiếu được chụp",
+          "visibleInRayTracing": "Bị tia chạm",
+          "affectIndirectLighting": "Chiếu sáng gián tiếp"
         },
         "object": {
           "type": "Loại nút",
@@ -4775,7 +4787,11 @@
           "customDepthStencilValue": "Giá trị stencil",
           "name": "Tên",
           "matrixAutoUpdate": "Tự cập nhật ma trận",
-          "matrixWorldNeedsUpdate": "Ma trận thế giới chưa cập nhật"
+          "matrixWorldNeedsUpdate": "Ma trận thế giới chưa cập nhật",
+          "visibleInReflections": "Trong phản chiếu được chụp",
+          "visibleInRayTracing": "Bị tia chạm",
+          "affectIndirectLighting": "Chiếu sáng gián tiếp",
+          "maxDrawDistance": "Khoảng cách tối đa (m)"
         },
         "body": {
           "type": "Loại thân",
@@ -4785,7 +4801,9 @@
           "ccd": "Chống xuyên qua",
           "decorative": "Mảnh vỡ",
           "friction": "Ma sát",
-          "restitution": "Độ nảy"
+          "restitution": "Độ nảy",
+          "maxAngularVelocity": "Quay tối đa (rad/s)",
+          "startAwake": "Thức khi bắt đầu"
         },
         "physicsWorld": {
           "simulationRange": "Phạm vi mô phỏng",
@@ -4991,7 +5009,8 @@
           },
           "domain": {
             "lightFunction": "Hàm ánh sáng",
-            "postProcess": "Hậu xử lý"
+            "postProcess": "Hậu xử lý",
+            "deferredDecal": "Decal trì hoãn"
           }
         },
         "object": {

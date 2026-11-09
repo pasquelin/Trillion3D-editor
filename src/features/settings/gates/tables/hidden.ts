@@ -52,19 +52,13 @@ const NEVER_READ: readonly string[] = [
   // `modules/sky/clouds/materialWgsl.ts`: `cloudMaterialEmptySpace` answers 1.0, corners or not.
   'cloudEmptySpaceSkippingCorners',
 
-  // Declared, and no line of code reads them (`contracts/customDepthOptions.ts`).
-  'customDepthOrder',
-  'customDepthEnableFastClear',
-
   // Declared, and no line of code reads them (`contracts/shadowOptions.ts`).
-  'shadowFarDistanceOverride',
   'shadowCsmSplitPenumbraScale',
   'shadowTransitionScale',
   // `contracts/sunCascades.ts`: `return { edge }`, and no line reads `SunCascades.edge`.
   'farShadowCulling',
   'shadowOverlapScale',
   'shadowFarField',
-  'shadowMaxFarCascades',
   'shadowNearLevels',
 
   // Copied into `settings.directLighting`, which nothing reads.

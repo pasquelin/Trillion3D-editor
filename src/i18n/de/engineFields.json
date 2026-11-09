@@ -2268,7 +2268,10 @@
         "customDepthStencilValue": "Wert von 0 bis 255, den die Pixel des Objekts in den benutzerdefinierten Stencil schreiben, wenn die benutzerdefinierte Tiefe diesen Stencil im Modus 3 schreibt. Standardmäßig 0.",
         "name": "Dient dazu, den Knoten in der Szene wiederzufinden. Standardmäßig wählt die Engine.",
         "matrixAutoUpdate": "Lässt die Engine die Matrix des Knotens neu zusammensetzen. Ausgeschaltet ist die Matrix die Pose selbst, und nichts setzt sie neu zusammen. Standardmäßig wählt die Engine.",
-        "matrixWorldNeedsUpdate": "Meldet, dass sich die lokale Matrix geändert hat, ohne dass die Welt-Matrix nachgezogen wurde. So wird ein direktes Schreiben in die Elemente der Matrix oder in einen eigenen Speicher angekündigt: Es wird gezählt, und die Überwachung der Szene erfasst es. Standardmäßig wählt die Engine."
+        "matrixWorldNeedsUpdate": "Meldet, dass sich die lokale Matrix geändert hat, ohne dass die Welt-Matrix nachgezogen wurde. So wird ein direktes Schreiben in die Elemente der Matrix oder in einen eigenen Speicher angekündigt: Es wird gezählt, und die Überwachung der Szene erfasst es. Standardmäßig wählt die Engine.",
+        "visibleInReflections": "Für ein gezeichnetes Objekt: zeigt es in den Reflexionsaufnahmen und der Szene, die das Himmelslicht aufnimmt. Ein Licht zeichnet nichts: Diese Einstellung ändert es nicht.",
+        "visibleInRayTracing": "Für ein gezeichnetes Objekt: lässt die durch die Szene verfolgten Strahlen es treffen. Ein Licht hat keine Dreiecke: Diese Einstellung ändert es nicht.",
+        "affectIndirectLighting": "Für ein gezeichnetes Objekt: gibt ihm einen Platz im Oberflächen-Cache, von dem aus es sein Licht zurückwirft. Ein Licht zeichnet nichts: Diese Einstellung ändert es nicht."
       },
       "object": {
         "type": "Art des Knotens der Szene: „Mesh“ für ein Mesh, „Group“ für eine einfache Gruppe aus Kindknoten. Standardmäßig wählt die Engine.",
@@ -2298,7 +2301,11 @@
         "customDepthStencilValue": "Nummer, die das Objekt neben seiner eigenen Tiefe einträgt, damit eine Nachbearbeitung Objekte unterscheiden kann, etwa eine rote Kontur für 1, eine grüne für 2. Verlangt Modus 3 der eigenen Tiefe im Projekt.",
         "name": "Name, mit dem sich der Knoten in der Szene wiederfinden lässt. Standardmäßig wählt die Engine.",
         "matrixAutoUpdate": "Ausgeschaltet ist die Matrix des Knotens gleich seiner Pose, und nichts setzt sie mehr neu zusammen: zu verwenden, wenn die Pose direkt festgelegt wird. Standardmäßig wählt die Engine.",
-        "matrixWorldNeedsUpdate": "Meldet, dass sich die lokale Matrix geändert hat, ohne dass die Welt-Matrix nachgezogen wurde. Aktiviert man es, werden die direkt in die Elemente der Matrix oder in einen eigenen Speicher geschriebenen Werte angekündigt; diese Schreibvorgänge werden gezählt und von der Überwachung der Szene gelesen. Standardmäßig wählt die Engine."
+        "matrixWorldNeedsUpdate": "Meldet, dass sich die lokale Matrix geändert hat, ohne dass die Welt-Matrix nachgezogen wurde. Aktiviert man es, werden die direkt in die Elemente der Matrix oder in einen eigenen Speicher geschriebenen Werte angekündigt; diese Schreibvorgänge werden gezählt und von der Überwachung der Szene gelesen. Standardmäßig wählt die Engine.",
+        "visibleInReflections": "Zeigt das Objekt in den Szenenaufnahmen, die es beleuchten: den Reflexionsaufnahmen und der Szene, die das Himmelslicht aufnimmt. Abgewählt erscheint es dort nicht mehr, ohne Mehrkosten. Standardmäßig aktiviert.",
+        "visibleInRayTracing": "Lässt die durch die Dreiecke der Szene verfolgten Strahlen das Objekt treffen, etwa die der Spiegelreflexionen. Abgewählt gehen diese Reflexionen durch es hindurch. Standardmäßig aktiviert.",
+        "affectIndirectLighting": "Gibt dem Objekt seinen Platz im Oberflächen-Cache: Es wirft sein Licht auf seine Umgebung und erscheint in dem, was die Strahlen von der Szene lesen. Abgewählt beleuchtet es nichts mehr indirekt. Standardmäßig aktiviert.",
+        "maxDrawDistance": "Jenseits dieser Entfernung von der Kamera wird das Objekt nicht mehr gezeichnet, auch nicht in Schatten oder Strahlen, um das Bild zu entlasten. Bei 0 keine Grenze."
       },
       "body": {
         "type": "Wie sich der Körper bewegt: „Statisch“ für ein festes Element, „Dynamisch“ für einen von der Physik simulierten Körper, „Kinematisch“ für einen Körper, den das Spiel bewegt. Standardmäßig „Dynamisch“.",
@@ -2308,7 +2315,9 @@
         "ccd": "Hindert einen kleinen, sehr schnellen Körper daran, eine dünne Wand zu durchqueren (kontinuierliche Kollisionserkennung, CCD). Nur für solche Körper verwenden: Die Berechnung kostet mehr.",
         "decorative": "Für ein kleines Trümmerteil: Es stößt nur auf die statische Welt und wird nur nahe der Kamera und im Blickfeld simuliert, sodass es viele davon geben kann. Ein statischer oder kinematischer Körper mit dieser Markierung blockiert andere nicht mehr.",
         "friction": "Haftung dieses Körpers, von 0 (rutscht) bis 1 und mehr (haftet), anstelle der seines Materials. Ein Kontakt nimmt den Mittelwert beider Körper: bei 0 auf einem Boden mit 1 bleiben 0,5.",
-        "restitution": "Anteil der Geschwindigkeit, der beim Rückprall zurückgegeben wird, von 0 (tot) bis 1, anstelle des Anteils seines Materials. Ein Kontakt nimmt den Mittelwert beider Körper: Um deutlich abzuprallen, muss auch der Boden abprallen."
+        "restitution": "Anteil der Geschwindigkeit, der beim Rückprall zurückgegeben wird, von 0 (tot) bis 1, anstelle des Anteils seines Materials. Ein Kontakt nimmt den Mittelwert beider Körper: Um deutlich abzuprallen, muss auch der Boden abprallen.",
+        "maxAngularVelocity": "Die höchste Drehgeschwindigkeit, die die Simulation dem Körper erlaubt, in Radiant pro Sekunde: Ein schnelles Rad oder ein Propeller braucht mehr. Standardmäßig 20π, zehn Umdrehungen pro Sekunde.",
+        "startAwake": "Der Körper wird ab Spielbeginn simuliert. Abgewählt bleibt er still, bis ihn etwas berührt oder stößt, was der Simulation einen Haufen ruhender Objekte erspart."
       },
       "physicsWorld": {
         "simulationRange": "Entfernung in Metern rund um die Kamera, in der die Körper simuliert werden; darüber hinaus nicht. Standardmäßig folgt sie der Endentfernung der Kamera.",
@@ -4745,7 +4754,10 @@
           "customDepthStencilValue": "Stencil-Wert",
           "name": "Name",
           "matrixAutoUpdate": "Matrix-Neuberechnung",
-          "matrixWorldNeedsUpdate": "Welt-Matrix veraltet"
+          "matrixWorldNeedsUpdate": "Welt-Matrix veraltet",
+          "visibleInReflections": "In erfassten Reflexionen",
+          "visibleInRayTracing": "Von Strahlen getroffen",
+          "affectIndirectLighting": "Indirekte Beleuchtung"
         },
         "object": {
           "type": "Knotentyp",
@@ -4775,7 +4787,11 @@
           "customDepthStencilValue": "Stencil-Wert",
           "name": "Name",
           "matrixAutoUpdate": "Matrix-Neuberechnung",
-          "matrixWorldNeedsUpdate": "Welt-Matrix veraltet"
+          "matrixWorldNeedsUpdate": "Welt-Matrix veraltet",
+          "visibleInReflections": "In erfassten Reflexionen",
+          "visibleInRayTracing": "Von Strahlen getroffen",
+          "affectIndirectLighting": "Indirekte Beleuchtung",
+          "maxDrawDistance": "Max. Entfernung (m)"
         },
         "body": {
           "type": "Körpertyp",
@@ -4785,7 +4801,9 @@
           "ccd": "Durchdringungsschutz",
           "decorative": "Trümmer",
           "friction": "Reibung",
-          "restitution": "Rückprall"
+          "restitution": "Rückprall",
+          "maxAngularVelocity": "Max. Drehung (rad/s)",
+          "startAwake": "Wach beim Start"
         },
         "physicsWorld": {
           "simulationRange": "Simulationsreichweite",
@@ -4991,7 +5009,8 @@
           },
           "domain": {
             "lightFunction": "Lichtfunktion",
-            "postProcess": "Nachbearbeitung"
+            "postProcess": "Nachbearbeitung",
+            "deferredDecal": "Verzögerter Decal"
           }
         },
         "object": {

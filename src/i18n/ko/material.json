@@ -428,7 +428,12 @@
       "source": "소스",
       "address": "주소 지정",
       "attributes": "속성",
-      "function": "머티리얼 함수"
+      "function": "머티리얼 함수",
+      "outputs": "출력",
+      "type": "종류",
+      "usePreviewValueAsDefault": "미리보기를 기본값으로",
+      "called": "호출됨",
+      "collection": "컬렉션"
     },
     "propHints": {
       "value": "노드의 값입니다. 매개변수라면 인스턴스가 오버라이드하는 값입니다.",
@@ -490,7 +495,12 @@
       "attributes": "두 속성 텍스처 중 어느 것을 읽을지",
       "function": "이 노드가 계산하는 머티리얼 함수 파일(.mtlx). 다시 선택하면 핀을 다시 읽습니다",
       "pinName": "핀 이름. 함수 호출이 표시하고 연결하는 이름과 같습니다",
-      "pinValue": "호출이 아무것도 연결하지 않을 때 이 입력의 값"
+      "pinValue": "호출이 아무것도 연결하지 않을 때 이 입력의 값",
+      "outputs": "함수 호출이 주는 값의 개수, 값마다 출력 핀 하나",
+      "type": "입력 값의 종류: 숫자, 2·3·4성분 벡터 또는 텍스처. 더 넓은 값은 잘리고 숫자는 반복됩니다",
+      "usePreviewValueAsDefault": "호출이 이 입력에 아무것도 연결하지 않으면 미리보기 값을 읽습니다. 끄면 그런 호출은 거부됩니다",
+      "called": "엔진이 호출을 펼칠 때 설정합니다. 입력은 미리보기가 아니라 호출이 연결한 것을 읽습니다",
+      "collection": "이 노드가 이름 붙은 값을 읽는 파라미터 컬렉션. 거기서 바꾸면 그것을 읽는 모든 머티리얼이 바뀝니다"
     },
     "outputInactive": "이 블렌드 모드에서는 효과가 없습니다 — {{hint}}",
     "functionDescription": "다른 머티리얼이 호출하는 그래프입니다. 함수 입력 노드는 호출이 값을 넣는 핀이고, 함수 출력 노드는 호출이 돌려주는 핀입니다.",
@@ -516,11 +526,14 @@
       "fromMaterialExpression": "그래프에서"
     },
     "blendableLocation": "위치",
-    "blendableLocationHint": "머티리얼이 이미지에 합쳐지는 위치입니다: 피사계 심도 전후, 블룸 전, 또는 톤 매핑 후",
+    "blendableLocationHint": "머티리얼이 이미지에 합류하는 위치: 피사계 심도 이전 또는 이후, 그 이후의 반투명 위, 화면 반사가 읽는 이미지, 블룸 이전, 톤 매핑 대신, 또는 그 이후",
     "blendableLocations": {
       "sceneColorBeforeDof": "피사계 심도 이전",
       "sceneColorAfterDof": "피사계 심도 이후",
+      "translucencyAfterDof": "반투명 위, 피사계 심도 이후",
+      "ssrInput": "화면 반사가 읽는 이미지",
       "sceneColorBeforeBloom": "블룸 이전",
+      "replacingTonemapper": "톤 매핑 대신",
       "sceneColorAfterTonemapping": "톤 매핑 이후"
     },
     "blendablePriority": "우선순위",

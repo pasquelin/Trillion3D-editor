@@ -1,17 +1,31 @@
 // @vitest-environment jsdom
 // The list comes with the compile jobs, whose bridge client reads the page's address.
+import type { CompiledNode } from 'trillion3d'
 import { describe, expect, it } from 'vitest'
 import { objectKeyOf, publishedObjects } from './sourceObjects'
+
+/** A node as the list gives it, with nothing the objects read beyond its place and mesh. */
+const node = (index: number, name: string | null, parent: number | null, mesh: boolean) =>
+  ({
+    index,
+    name,
+    parent,
+    mesh,
+    meshName: null,
+    materials: [],
+    extras: null,
+    settings: null,
+  }) satisfies CompiledNode
 
 /** A list as `listNodesInBrowser` answers it: a node no root reaches is in it, unpublished. */
 const LIST = {
   nodes: [
-    { index: 0, name: 'House', parent: null, mesh: false },
-    { index: 1, name: 'Wall', parent: 0, mesh: true },
-    { index: 2, name: 'Lost', parent: null, mesh: true },
-    { index: 3, name: null, parent: null, mesh: true },
-    { index: 4, name: 'Wall', parent: 0, mesh: true },
-    { index: 5, name: 'Door', parent: 4, mesh: true },
+    node(0, 'House', null, false),
+    node(1, 'Wall', 0, true),
+    node(2, 'Lost', null, true),
+    node(3, null, null, true),
+    node(4, 'Wall', 0, true),
+    node(5, 'Door', 4, true),
   ],
   roots: [3, 0],
 }

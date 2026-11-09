@@ -638,6 +638,12 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     },
     // `mobilityState.ts:102`: a shadow cache's word; a mesh without a shadow is in no cache.
     { place: 'rendering', fields: ['mobility'], needs: [CASTING_MESH] },
+    // `offsetSwitches.ts:69`: who sees the object beyond the views.
+    {
+      place: 'rendering',
+      fields: ['visibleInReflections', 'visibleInRayTracing', 'affectIndirectLighting'],
+    },
+    { place: 'performance', fields: ['maxDrawDistance'] },
   ],
   material: [
     // `plan.ts:41`: a transmissive surface takes no other blending; the frame would refuse it.
@@ -830,6 +836,8 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     { place: 'physics', fields: ['friction', 'restitution'], needs: [NOT_SENSOR] },
     // `collisionChannels.ts:316`: on a body that stays put, moving ones would pass through it.
     { place: 'physics', fields: ['decorative'], when: dynamicBody },
+    // `bodyInstance.ts:4`: the simulation spins and wakes what it moves.
+    { place: 'physics', fields: ['maxAngularVelocity', 'startAwake'], when: dynamicBody },
     { place: 'collision', fields: ['sensor'] },
     { place: 'collision', fields: ['ccd'], when: dynamicBody, needs: [NOT_SENSOR] },
   ],
@@ -884,6 +892,10 @@ const HIDDEN: Record<EngineTarget, ReadonlySet<string>> = {
     'onlyOwnerSee',
     'renderCustomDepth',
     'customDepthStencilValue',
+    // `offsetSwitches.ts:69`: what sees a drawn object; a light draws none.
+    'visibleInReflections',
+    'visibleInRayTracing',
+    'affectIndirectLighting',
     'matrixAutoUpdate',
     'matrixWorldNeedsUpdate',
   ]),

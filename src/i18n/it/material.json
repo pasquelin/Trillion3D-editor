@@ -428,7 +428,12 @@
       "source": "Sorgente",
       "address": "Indirizzamento",
       "attributes": "Attributi",
-      "function": "Funzione"
+      "function": "Funzione",
+      "outputs": "Uscite",
+      "type": "Tipo",
+      "usePreviewValueAsDefault": "Anteprima come predefinito",
+      "called": "Chiamata",
+      "collection": "Collezione"
     },
     "propHints": {
       "value": "Il valore del nodo; di un parametro, quello che un’istanza sovrascrive",
@@ -490,7 +495,12 @@
       "attributes": "Quale delle due texture di attributi viene letta",
       "function": "Il file di funzione di materiale (.mtlx) che questo nodo calcola; sceglierlo di nuovo rilegge i suoi pin",
       "pinName": "Il nome del pin, così come una chiamata della funzione lo mostra e lo collega",
-      "pinValue": "Il valore dell’input quando la chiamata non vi collega nulla"
+      "pinValue": "Il valore dell’input quando la chiamata non vi collega nulla",
+      "outputs": "Quanti valori dà la chiamata di funzione, un pin di uscita ciascuno",
+      "type": "Il tipo di valore dell’ingresso: un numero, un vettore di due, tre o quattro componenti, o una texture; un valore più ampio viene tagliato, un numero ripetuto",
+      "usePreviewValueAsDefault": "Quando una chiamata non collega nulla a questo ingresso, legge il suo valore di anteprima; deselezionato, tale chiamata viene rifiutata",
+      "called": "Impostato dal motore quando espande una chiamata: l’ingresso legge allora ciò che la chiamata gli collega, non la sua anteprima",
+      "collection": "La collezione di parametri da cui questo nodo legge il valore con nome: cambiarlo lì cambia tutti i materiali che lo leggono"
     },
     "outputInactive": "Senza effetto in questa modalità fusione — {{hint}}",
     "functionDescription": "Un grafo che altri materiali chiamano: i suoi nodi Input di funzione sono i pin che una chiamata alimenta, i suoi nodi Output di funzione quelli che restituisce.",
@@ -516,11 +526,14 @@
       "fromMaterialExpression": "Dal grafo"
     },
     "blendableLocation": "Posizione",
-    "blendableLocationHint": "Dove il materiale si unisce all’immagine: prima o dopo la profondità di campo, prima del bagliore, o dopo la mappatura dei toni",
+    "blendableLocationHint": "Dove il materiale si unisce all’immagine: prima o dopo la profondità di campo, sulla trasparenza dopo di essa, sull’immagine letta dai riflessi dello schermo, prima del bagliore, al posto della mappatura dei toni o dopo di essa",
     "blendableLocations": {
       "sceneColorBeforeDof": "Prima della profondità di campo",
       "sceneColorAfterDof": "Dopo la profondità di campo",
+      "translucencyAfterDof": "Sulla trasparenza, dopo la profondità di campo",
+      "ssrInput": "Immagine letta dai riflessi dello schermo",
       "sceneColorBeforeBloom": "Prima del bagliore",
+      "replacingTonemapper": "Al posto della mappatura dei toni",
       "sceneColorAfterTonemapping": "Dopo la mappatura dei toni"
     },
     "blendablePriority": "Priorità",

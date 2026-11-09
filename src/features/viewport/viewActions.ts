@@ -99,7 +99,7 @@ export const VIEW_ACTIONS: ActionDef[] = [
       actor: z.string().min(1).optional().describe('A model actor id (level.get lists them)'),
     }),
     risk: 'read',
-    run: ({ level, stage, actor }) => {
+    run: async ({ level, stage, actor }) => {
       if (level < 0) {
         useEditorStore.setState({ hlodView: NO_HLOD_VIEW })
         return { hlodLevel: -1, stage: null, actor: null, standIn: null }
@@ -110,7 +110,7 @@ export const VIEW_ACTIONS: ActionDef[] = [
         throw new Error(`${actor} is no model actor of the open scene: only a model has stand-ins`)
       const view = { level, stage: stage ?? (level === 0 ? 0 : level + 1), actor: actor ?? null }
       useEditorStore.setState({ hlodView: view })
-      const levels = actor === undefined ? null : currentViewport()?.hlodLevelsOf(actor)
+      const levels = actor === undefined ? null : await currentViewport()?.hlodLevelsOf(actor)
       return {
         hlodLevel: level,
         stage: view.stage,

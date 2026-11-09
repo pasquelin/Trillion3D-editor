@@ -2268,7 +2268,10 @@
         "customDepthStencilValue": "The value, from 0 to 255, the object’s pixels write into the custom stencil (the `customDepth` mode that writes it, 3); 0 by default.",
         "name": "A name to find the node by.",
         "matrixAutoUpdate": "False when `matrix` IS the pose and nothing recomposes it.",
-        "matrixWorldNeedsUpdate": "Set when the local matrix changed and the world matrix has not followed. Setting it is how numbers written straight into a `matrix.elements` kept from an earlier read, or into storage of its own, are announced: the write is counted (`nodeWrites`), and the scene watch reads it."
+        "matrixWorldNeedsUpdate": "Set when the local matrix changed and the world matrix has not followed. Setting it is how numbers written straight into a `matrix.elements` kept from an earlier read, or into storage of its own, are announced: the write is counted (`nodeWrites`), and the scene watch reads it.",
+        "visibleInReflections": "For a drawn object: shows it in the reflection captures and the scene the sky light captures. A light draws nothing: this setting does not change it.",
+        "visibleInRayTracing": "For a drawn object: lets the rays traced through the scene meet it. A light has no triangles: this setting does not change it.",
+        "affectIndirectLighting": "For a drawn object: gives it a place in the surface cache, from which it bounces its light. A light draws nothing: this setting does not change it."
       },
       "object": {
         "type": "The kind of node: `'Mesh'`, `'Group'`…",
@@ -2298,7 +2301,11 @@
         "customDepthStencilValue": "The number the object writes beside its custom depth, so a post-process can tell objects apart: a red outline for 1, green for 2. Needs the project’s custom depth mode 3.",
         "name": "A name to find the node by.",
         "matrixAutoUpdate": "False when `matrix` IS the pose and nothing recomposes it.",
-        "matrixWorldNeedsUpdate": "Set when the local matrix changed and the world matrix has not followed. Setting it is how numbers written straight into a `matrix.elements` kept from an earlier read, or into storage of its own, are announced: the write is counted (`nodeWrites`), and the scene watch reads it."
+        "matrixWorldNeedsUpdate": "Set when the local matrix changed and the world matrix has not followed. Setting it is how numbers written straight into a `matrix.elements` kept from an earlier read, or into storage of its own, are announced: the write is counted (`nodeWrites`), and the scene watch reads it.",
+        "visibleInReflections": "Shows the object in the scene captures that light it: the reflection captures and the scene the sky light captures. Unchecked, it no longer appears there, at no extra cost. Checked by default.",
+        "visibleInRayTracing": "Lets rays traced through the scene’s triangles meet the object, such as those of mirror reflections. Unchecked, those reflections pass through it. Checked by default.",
+        "affectIndirectLighting": "Gives the object its place in the surface cache: it bounces its light onto what surrounds it and shows in what the rays read of the scene. Unchecked, it no longer lights anything indirectly. Checked by default.",
+        "maxDrawDistance": "Past this distance from the camera, the object is no longer drawn, nor in shadows or rays, to lighten the image. At 0, no limit."
       },
       "body": {
         "type": "How the body moves.",
@@ -2308,7 +2315,9 @@
         "ccd": "Keeps a small, very fast body from passing through a thin wall (continuous collision detection, CCD). Keep it for such bodies: it costs more.",
         "decorative": "For a small piece of debris: it meets the static world alone and is simulated only near the camera and in view, so many can run. A static or kinematic body marked so no longer blocks others.",
         "friction": "This body’s grip, from 0 (slides) to 1 and up (holds), in place of its material’s. A contact takes the mean of both bodies: at 0 on a floor at 1, it keeps 0.5.",
-        "restitution": "The share of speed given back at a bounce, from 0 (dead) to 1, in place of its material’s. A contact takes the mean of both bodies: to bounce well, the floor must bounce too."
+        "restitution": "The share of speed given back at a bounce, from 0 (dead) to 1, in place of its material’s. A contact takes the mean of both bodies: to bounce well, the floor must bounce too.",
+        "maxAngularVelocity": "The fastest spin the simulation allows the body, in radians per second: a fast wheel or propeller needs more. 20π by default, ten turns a second.",
+        "startAwake": "The body is simulated from the start of the game. Unchecked, it stays still until something touches or pushes it, which spares the simulation a pile of resting objects."
       },
       "physicsWorld": {
         "simulationRange": "Metres around the camera within which bodies are simulated (`world.physics.simulationRange`); `null` follows `camera.far`.",
@@ -4745,7 +4754,10 @@
           "customDepthStencilValue": "Custom Depth Stencil Value",
           "name": "Node Name",
           "matrixAutoUpdate": "Matrix Auto Update",
-          "matrixWorldNeedsUpdate": "Matrix World Needs Update"
+          "matrixWorldNeedsUpdate": "Matrix World Needs Update",
+          "visibleInReflections": "In captured reflections",
+          "visibleInRayTracing": "Hit by rays",
+          "affectIndirectLighting": "Indirect lighting"
         },
         "object": {
           "type": "Type",
@@ -4775,7 +4787,11 @@
           "customDepthStencilValue": "Stencil Value",
           "name": "Node Name",
           "matrixAutoUpdate": "Matrix Auto Update",
-          "matrixWorldNeedsUpdate": "Matrix World Needs Update"
+          "matrixWorldNeedsUpdate": "Matrix World Needs Update",
+          "visibleInReflections": "In captured reflections",
+          "visibleInRayTracing": "Hit by rays",
+          "affectIndirectLighting": "Indirect lighting",
+          "maxDrawDistance": "Max distance (m)"
         },
         "body": {
           "type": "Body Type",
@@ -4785,7 +4801,9 @@
           "ccd": "Anti-Tunnelling",
           "decorative": "Debris",
           "friction": "Friction",
-          "restitution": "Bounciness"
+          "restitution": "Bounciness",
+          "maxAngularVelocity": "Max spin (rad/s)",
+          "startAwake": "Awake at start"
         },
         "physicsWorld": {
           "simulationRange": "Simulation Range",
@@ -4991,7 +5009,8 @@
           },
           "domain": {
             "lightFunction": "Light function",
-            "postProcess": "Post-process"
+            "postProcess": "Post-process",
+            "deferredDecal": "Deferred decal"
           }
         },
         "object": {
