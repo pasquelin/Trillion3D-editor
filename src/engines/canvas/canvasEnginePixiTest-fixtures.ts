@@ -194,6 +194,14 @@ function drawnNow(node: Placed): Drawn {
 const targetOf = (target: { id?: number; source?: { id?: number } }): number =>
   target.id ?? target.source?.id ?? -1
 
+/** The size a texture double reads off its frame or its source, when they carry one. */
+function sizeOf(box: unknown): { width: number; height: number } | null {
+  if (typeof box !== 'object' || box === null) return null
+  const width = 'width' in box ? box.width : undefined
+  const height = 'height' in box ? box.height : undefined
+  return typeof width === 'number' && typeof height === 'number' ? { width, height } : null
+}
+
 /** A render texture of `width` × `height`, counted and listed as every built one is. */
 function builtTexture(width: number, height: number): BuiltTexture {
   const id = gpu.texturesCreated
@@ -271,6 +279,9 @@ const pixiDouble = {
     readonly canvas = document.createElement('canvas')
     readonly stage = new Container()
     readonly renderer = {
+      get type(): number | undefined {
+        return gpu.rendererType
+      },
       render: (options?: {
         target?: { id?: number; source?: { id?: number } }
         container?: Placed
@@ -327,10 +338,20 @@ const pixiDouble = {
         },
       },
       extract: {
-        pixels: (options: { frame?: { x: number; y: number; width: number; height: number } }) => {
+        pixels: (options: {
+          frame?: { x: number; y: number; width: number; height: number }
+          target?: { width?: number; height?: number }
+        }) => {
           gpu.drawing?.()
           if (options.frame) gpu.sampled.push(options.frame)
-          return { pixels: Uint8ClampedArray.from(gpu.pixels) }
+          else gpu.reads += 1
+          // At the size read, as Pixi hands it back: the frame's, else the whole target's.
+          const box = options.frame ?? options.target
+          return {
+            pixels: Uint8ClampedArray.from(gpu.pixels),
+            width: box?.width ?? 0,
+            height: box?.height ?? 0,
+          }
         },
         /**
          * What the engine extracts through now: a canvas, then a blob, never a string.
@@ -366,7 +387,8 @@ const pixiDouble = {
   },
   // A source of some text: a filter whose program has none is one that never compiled.
   defaultFilterVert: 'void main(void) {}',
-  // The double's renderer names no type: its reads are taken as already straight, as WebGPU's are.
+  // The double's renderer names no type unless a case asks (`gpu.rendererType`): its reads are
+  // then taken as already straight, as WebGPU's are.
   RendererType: { WEBGL: 1, WEBGPU: 2 },
   Filter: {
     defaultOptions: { resolution: 1 },
@@ -396,12 +418,25 @@ const pixiDouble = {
       }
     },
   },
-  /** What an adjustment's tone table is uploaded through: each update is one upload. */
+  /**
+   * What an adjustment's tone table is uploaded through — each update is one upload — and what a
+   * picture of bytes is laid on the card through: each one built is listed with what it was given.
+   */
   BufferImageSource: class {
     resource: Uint8Array
+    readonly width: number
+    readonly height: number
     readonly style = { scaleMode: 'nearest' }
-    constructor(options: { resource: Uint8Array }) {
+    constructor(options: {
+      resource: Uint8Array
+      alphaMode?: string
+      width?: number
+      height?: number
+    }) {
       this.resource = options.resource
+      this.width = options.width ?? 0
+      this.height = options.height ?? 0
+      gpu.buffers.push({ resource: options.resource, alphaMode: options.alphaMode ?? null })
     }
     update(): void {
       gpu.tones.push(this.resource)
@@ -488,12 +523,18 @@ const pixiDouble = {
 
     readonly source: unknown
     readonly frame: unknown
+    /** As Pixi sizes a texture: its frame's, or the whole of its source's. */
+    readonly width: number
+    readonly height: number
     updates = 0
     destroyed = false
 
     constructor(options: { source?: unknown; frame?: unknown } = {}) {
       this.source = options.source ?? null
       this.frame = options.frame ?? null
+      const box = sizeOf(options.frame) ?? sizeOf(options.source)
+      this.width = box?.width ?? 0
+      this.height = box?.height ?? 0
     }
 
     update(): void {

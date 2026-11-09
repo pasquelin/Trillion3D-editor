@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { colourOf } from '@shared/domain/color'
 import { PropertySection } from '@/components/PropertySection'
 import { act } from '@/core/actions/registry'
-import type { ShapeLayer } from '@/engines/canvas/canvasState'
+import { DEFAULT_SHAPE_SIDES, type ShapeLayer } from '@/engines/canvas/canvasState'
 import {
   DEFAULT_STROKE_WIDTH,
   isOpenShape,
@@ -88,10 +88,12 @@ export function LayerShapeSection({ path, layer }: { path: string; layer: ShapeL
         </>
       )}
       {takesSides(layer.shape) && (
+        // Named as the options bar names it; its reset gives a fresh tab's count.
         <NumberRow
-          label={t('imageDetails.shapeSides')}
+          label={t('imageTools.sides')}
           hint={t('imageDetails.shapeSidesHint')}
           value={layer.sides}
+          fallback={DEFAULT_SHAPE_SIDES}
           min={MIN_SIDES}
           max={MAX_SIDES}
           step={1}

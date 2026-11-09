@@ -18,7 +18,6 @@ import {
   layerBelow,
   layerById,
   levelHolding,
-  mapLayer,
   mapLayers,
   parentIdOf,
   pickedInOrder,
@@ -75,7 +74,7 @@ export function restructure(
 /**
  * `before`, the stack the step was applied on, with what was written outside the history since it
  * returned `after` — `now` armed another layer, folded or opened one (`selectLayer`,
- * `collapseLayer`): kept as it stands, as `replaceField` keeps it. What the step itself armed or
+ * `collapseLayers`): kept as it stands, as `replaceField` keeps it. What the step itself armed or
  * folded goes back with it.
  */
 function kept(before: CanvasState, after: CanvasState, now: CanvasState): CanvasState {
@@ -85,7 +84,7 @@ function kept(before: CanvasState, after: CanvasState, now: CanvasState): Canvas
     const then = layerById(after, layer.id)
     if (!since || !then || !folds(layer) || !folds(since)) continue
     if (folded(since) !== folded(then) && folded(since) !== folded(layer))
-      next = collapseLayer(next, layer.id, folded(since))
+      next = collapseLayers(next, new Set([layer.id]), folded(since))
   }
   const armed = now.activeLayerId
   const armedSince = armed !== after.activeLayerId && layerById(before, armed) !== null
@@ -93,17 +92,26 @@ function kept(before: CanvasState, after: CanvasState, now: CanvasState): Canvas
 }
 
 /**
- * Folds a group — its layers and its adjustments — or another layer's adjustments, or opens them.
+ * Folds the groups of `ids` — their layers and their adjustments — and the other layers'
+ * adjustments, or opens them, in one pass over the stack: a row's arrow, or the Layers panel's Fold
+ * all. A layer already so, or with nothing under it, is left as it is: its row has nothing to draw
+ * again; and with none to change, the state is handed back as it was, which no store writes again.
  * Adds no history entry, like the selection — though an undo of the edit before it does put the
  * fold back, since a command reverts the whole layer it patched.
  */
-export function collapseLayer(state: CanvasState, id: string, collapsed: boolean): CanvasState {
-  return mapLayer(state, id, layer => {
+export function collapseLayers(
+  state: CanvasState,
+  ids: ReadonlySet<string>,
+  collapsed: boolean,
+): CanvasState {
+  let changed = false
+  const layers = mapLayers(state.layers, layer => {
+    if (!ids.has(layer.id) || !folds(layer) || folded(layer) === collapsed) return layer
+    changed = true
     if (isGroup(layer)) return { ...layer, collapsed }
-    return folds(layer)
-      ? carrying(layer, { adjustments: layer.adjustments, adjustmentsFolded: collapsed })
-      : undefined
+    return carrying(layer, { adjustments: layer.adjustments, adjustmentsFolded: collapsed })
   })
+  return changed ? { ...state, layers } : state
 }
 
 /**

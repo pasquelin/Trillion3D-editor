@@ -6,7 +6,7 @@
  * is now — so one gesture describes them all.
  */
 import { clamp } from '@shared/numeric'
-import type { DrawnShape, Rect, ShapeKind } from './canvasState'
+import { DEFAULT_SHAPE_SIDES, type DrawnShape, type Rect, type ShapeKind } from './canvasState'
 import type { Point } from '../core/geometry'
 
 export type ShapeGeometry =
@@ -111,8 +111,14 @@ export function shapeGeometry(
   }
 }
 
-function sideCount(sides: number): number {
-  return Math.round(clamp(sides, MIN_SIDES, MAX_SIDES))
+/**
+ * The points a ring is drawn with: `sides` rounded into its range — and, not a number at all, the
+ * count a fresh tab draws. A picture read from a file holds this count (`reviveShape`).
+ */
+export function sideCount(sides: number): number {
+  return Number.isFinite(sides)
+    ? Math.round(clamp(sides, MIN_SIDES, MAX_SIDES))
+    : DEFAULT_SHAPE_SIDES
 }
 
 /**

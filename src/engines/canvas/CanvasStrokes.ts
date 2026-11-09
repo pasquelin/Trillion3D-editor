@@ -1,12 +1,4 @@
-import {
-  BufferImageSource,
-  Container,
-  type Filter,
-  type Renderer,
-  RenderTexture,
-  Sprite,
-  Texture,
-} from 'pixi.js'
+import { Container, type Filter, type Renderer, RenderTexture, Sprite, Texture } from 'pixi.js'
 import { type Rect, WHITE } from './canvasState'
 import { applyTo, compose, mapRect, NO_MAP, shiftBy, vectorBy } from './layerSpace'
 import type { Point, Size } from '../core/geometry'
@@ -29,6 +21,7 @@ import {
   dropWorking,
   framedView,
   frameTo,
+  premultipliedTexture,
   readInto,
   type Reworking,
   sameTip,
@@ -405,13 +398,7 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
    */
   private hardTip(renderer: Renderer, shape: TipShape): Tip {
     const { width, height, pixels } = smoothDisc(shape.radius, shape)
-    const resource = { resource: pixels, width, height }
-    const coverage = new BufferImageSource({
-      ...resource,
-      format: 'rgba8unorm',
-      alphaMode: 'premultiplied-alpha',
-    })
-    const drawn = new Texture({ source: coverage })
+    const drawn = premultipliedTexture(pixels, width, height)
     const carried = new Sprite(drawn)
     const tip = this.tipInto(
       renderer,

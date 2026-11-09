@@ -110,8 +110,41 @@ describe('the layers of a picture', () => {
     expect(await folded()).toBe(false)
     expect(steps()).toBe(before)
     await expect(act('image.foldLayer', { layerId: 'layer-1', collapsed: true })).rejects.toThrow(
-      'nothing under it to fold',
+      'Wall has nothing to fold',
     )
+  })
+
+  // The Layers panel's Fold all: every group at once, a layer with nothing under it left alone.
+  it('folds every group at once with all, and opens them all again', async () => {
+    await act('image.addLayer', { name: 'Ink' })
+    await act('image.groupLayers')
+    await act('image.addLayer', { name: 'Paint' })
+    await act('image.groupLayers')
+    const before = steps()
+    const groups = () =>
+      allLayers(stack().layers)
+        .filter(layer => layer.kind === 'group')
+        .map(folded)
+
+    await act('image.foldLayer', { all: true, collapsed: true })
+    expect(groups()).toEqual([true, true])
+    await act('image.foldLayer', { all: true, collapsed: false })
+    expect(groups()).toEqual([false, false])
+    expect(steps()).toBe(before)
+    // All open already: the stack is not written again, and no row draws again for nothing.
+    const open = stack()
+    await act('image.foldLayer', { all: true, collapsed: false })
+    expect(stack()).toBe(open)
+  })
+
+  // Fold all on a stack of plain layers did nothing, and said it had folded.
+  it('refuses to fold all where nothing folds, and a layer named beside all', async () => {
+    await expect(act('image.foldLayer', { all: true, collapsed: true })).rejects.toThrow(
+      'The picture has nothing to fold',
+    )
+    await expect(
+      act('image.foldLayer', { all: true, layerId: 'layer-1', collapsed: true }),
+    ).rejects.toThrow('not both')
   })
 
   it('adds a layer above the active one, arms it, as one undo step', async () => {

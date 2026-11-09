@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { DEFAULT_SETTINGS, SURFACE_OFFSET } from '@shared/domain/settings'
 import { SliderField } from '@/components/SliderField'
+import { FLYOUT_FORM } from '@/components/styles'
 import { ToggleField } from '@/components/ToggleField'
 import { act } from '@/core/actions/registry'
+import { cn } from '@/helpers/cn'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { useSettings } from '@/stores/appearance'
@@ -28,7 +30,7 @@ export function ViewportSnapSurfaceMenu({ armed }: ViewportSnapSurfaceMenuProps)
   const offset = useSettings(state => state.settings.three.snapSurfaceOffset)
 
   return (
-    <div className="flex w-80 flex-col gap-2 p-1 pr-2">
+    <div className={cn(FLYOUT_FORM, 'w-80')}>
       <ToggleField
         label={t('snapBar.surfaceAlign')}
         scId="snapBar.surfaceAlign"

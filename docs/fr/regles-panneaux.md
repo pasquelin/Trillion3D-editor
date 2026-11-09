@@ -55,10 +55,40 @@ d'être écrit.
 
 ## Écarts encore ouverts
 
-| Panneau           | Écart                                                               | Règle | Correction proposée                                                  |
-| ----------------- | ------------------------------------------------------------------- | ----- | -------------------------------------------------------------------- |
-| Feuillage         | Phrase libre sous la barre, hors section ; boutons empilés à droite | 4     | À aligner sur Détails après lecture d'AI Desktop Studio              |
-| Journal de sortie | Filtres faits à la main dans le titre                               | 2     | `CollectionBar` en `layout="header"`, comme le Navigateur de contenu |
+| Panneau             | Écart                                                                                               | Règle | Correction proposée                                                             |
+| ------------------- | --------------------------------------------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------- |
+| Feuillage           | Phrase libre sous la barre, hors section ; boutons empilés à droite                                 | 4     | À aligner sur Détails après lecture d'AI Desktop Studio                         |
+| Journal de sortie   | Filtres faits à la main dans le titre                                                               | 2     | `CollectionBar` en `layout="header"`, comme le Navigateur de contenu            |
+| Éditeur d'interface | Zoom avant, arrière, ajuster et taille réelle sont des outils de sa barre, pas le `ZoomBar` partagé | —     | Adopter `ZoomBar` dans un coin du canevas, avec ses commandes `gui.*` (à faire) |
+| Calques             | Pas de recherche : `Tree` n'en offre pas                                                            | 2     | À décider : filtrer les nœuds avant `Tree`, comme l'Organiseur                  |
+
+## Corrigé le 9 novembre 2026 (éditeur d'image)
+
+- Barre d'options : chaque réglage d'un outil vient d'une table (`toolOptions.ts`) et se dessine par
+  `ToolOptionRows` ; plus de lignes recopiées outil par outil. Un seul menu « Réglages de l'outil »
+  (`image.toolSettings`), dont la bulle dit, outil par outil, ce qu'il règle (la baguette comprise).
+  Chaque ligne a son retour à la valeur par défaut, comme une ligne de Détails.
+- Lectures de la barre en décimales, par la règle des champs partagés (`readingOf`, `Readout`) :
+  « 24 px · 0,8 · 1 », plus de « 80 % ». Chaque lecture est isolée pour l'arabe (`joinReadings`),
+  celles du coin aussi.
+- « Inverser » du dégradé : un `ToolbarItem` enfoncé, après les cinq sortes, plus une case du menu.
+- Un filet (`Separator`) entre les modes d'un outil et son menu, comme la barre de magnétisme.
+- Réglages de sélection (contiguë, lissage, échantillonnage, rayon de Modifier la sélection) : section
+  « Sélection » de Détails (`SelectionSection`, `PropertySection`) tant qu'un outil de sélection est
+  armé. La barre garde le mode, la tolérance de la baguette et la taille de la sélection rapide.
+- Pointes d'un polygone ou d'une étoile : même nom dans la barre et dans Détails, reset vers 5 ; un
+  nombre hors limites, dans un fichier écrit à la main, devient à la lecture celui que la forme
+  dessine (`sideCount` dans `reviveShape`).
+- Barre d'options : suit la colonne d'outils quand elle passe sur deux colonnes, par la même mesure
+  que la vue 3D (`useColumnWidth`, `besideColumn`), et passe à la ligne si la vue est étroite.
+- Calques : « Tout replier / Tout déplier » (`TreeFoldButton`) dans le titre, par
+  `image.foldLayer { all: true }` ; grisé quand rien ne se replie, sa bulle disant ce qui se replie
+  (règle 9, `refusal`). Les vignettes pixels et masque sont des `ToolButton`.
+- Zoom et lecture « 512 × 512 px » : `ZoomBar` (sur `Toolbar`) et `CanvasReadout`, partagés par
+  l'éditeur d'image et la visionneuse, sur une même ligne (le coin, le bord et la marge de la
+  barre) ; chaque bouton du zoom a une bulle qui l'explique.
+- Droite à gauche : début et fin partout (paire de couleurs, coins, `ROW_ACTIONS`). Seules les
+  règles du canevas restent à gauche, une marge en code (`marginLeft`) les dégage.
 
 ## Corrigé le 7 novembre 2026
 
@@ -186,7 +216,17 @@ Propre à l'éditeur :
   d'annulation à lui (`landAimed`, `stores/level.ts`), sinon le journal dit qu'il n'a pas été posé.
   Aucun champ ne fait plus passer de prop pour cela.
 - `panelStyles.ts` : `PANEL_FOOT`, `UNCHOSEN` et `STATUS_FLYOUT_LIST`, que les panneaux de l'éditeur
-  partagent.
+  partagent ; `FLYOUT_FORM`, le formulaire d'un menu de barre (sa marge de fin en `pe-2`), que portent
+  les menus de la barre d'options de l'image et ceux de la barre de magnétisme
+  (`src/scroll-room.test.ts`) ; `PANE_TOOLBAR_ASIDE` passe à la ligne et s'arrête avant le
+  bord ; `ROW_ACTIONS` mord sur la marge de fin (`-me-`), plus de la droite.
+- `ZoomBar.tsx` (sortie de `features/image`) : la barre de zoom d'un canevas, sur le `Toolbar`
+  partagé, avec les commandes de son hôte (`commands`) ; `CanvasReadout.tsx`, la lecture du coin
+  d'en face, à la même hauteur. Image et visionneuse les partagent.
+- `TreeFoldButton.tsx` : `refusal`, pour griser le bouton quand l'arbre ne tient rien qui se replie,
+  sa bulle disant pourquoi (règle 9).
+- `Toolbar/paneColumn.ts` : `useColumnWidth` mesure la colonne d'outils d'un volet, `besideColumn`
+  place la barre d'à côté ; la vue 3D et l'image n'ont plus qu'une mesure.
 - `NumberField.tsx` : le nom d'un champ ne change plus sa valeur, on glisse sur le champ lui-même
   (demandé par l'auteur le 6 novembre 2026).
 - `PropertySection.tsx` : la recherche des Détails lit aussi le titre d'une section, qui reste alors

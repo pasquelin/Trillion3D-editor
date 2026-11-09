@@ -47,6 +47,18 @@ export function formatList(items: readonly string[], language: string, join: Lis
   ).format(items)
 }
 
+/**
+ * Facts read side by side — a size, a weight, a brush's settings —, joined by a dot, what is falsy
+ * left out. Each is isolated (U+2068 … U+2069): in Arabic a number, its unit and the dot between
+ * two of them otherwise run into one another and read in the wrong order.
+ */
+export function joinReadings(readings: readonly (string | false | null | undefined)[]): string {
+  return readings
+    .filter(Boolean)
+    .map(one => `\u2068${one}\u2069`)
+    .join(' · ')
+}
+
 const PERCENTS = new Map<string, Intl.NumberFormat>()
 
 /**

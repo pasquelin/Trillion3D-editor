@@ -9,6 +9,7 @@ import {
   type LanguagePreference,
 } from '@shared/i18n/languages'
 import { PSEUDO_LANGUAGE, pseudoLocalize, type Bundle } from '@shared/i18n/pseudo'
+import { whenIdle } from '@/helpers/idle'
 import { readStored, writeStored } from '@/helpers/storage'
 
 /**
@@ -167,11 +168,8 @@ export const i18nReady: Promise<void> = load(initial).catch((error: unknown) =>
 export const englishReady = (): Promise<void> =>
   load('en').catch((error: unknown) => console.warn('[i18n] English did not load', error))
 
-if (onPage)
-  void i18nReady.then(() => {
-    if ('requestIdleCallback' in window) requestIdleCallback(wantFieldWords, { timeout: 10000 })
-    else setTimeout(wantFieldWords, 3000)
-  })
+// Once the page is idle — ten seconds at most —, or three seconds in where it has no idle callback.
+if (onPage) void i18nReady.then(() => whenIdle(wantFieldWords, 10000, 3000))
 
 function apply(): void {
   if (pseudo) return

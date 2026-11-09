@@ -536,13 +536,15 @@ n'est demandé qu'à ce qui peut être une partie : un trait ne l'est jamais et 
 partie qui échouerait quand même serait une erreur de programme, levée comme toute autre.
 Chaque entrée appliquée ou défaite est un pas pour le budget des copies (`holdStep`, le
 `hold` du port de `withPixels`), et un pas composé tient ses parties d'un bout à l'autre
-(`holding`) : ce qu'elles gardent échappe au budget jusqu'à la fin de l'entrée — évincées par une
-partie suivante, les copies d'une partie manquaient à son retour en arrière et au ⌘Z d'après —,
-puis le pas qui vient de finir reste entier et les plus anciens partent. Un saut ne garde ainsi
-jamais plus que le budget et un pas. Un pas plus lourd que tout le budget, copies ou tuiles d'un
-trait (`PixelPatches.end`), reste annulable tant qu'il est le dernier ; le pas suivant peut
-l'évincer, et l'historique s'arrête alors là, avec les pas sous lui. Ses parties gardent sous
-leur propre identifiant, et `sweepSteps` les lâche avec lui (`parts`, les identifiants de ce qui
+(`holding`) : ce qu'elles gardent reste sur la carte jusqu'au pas suivant (`taking`) — sorties de
+la carte par une partie suivante, les copies d'une partie manquaient à son retour en arrière et au
+⌘Z d'après —, et les plus anciens partent. Un saut, dont les pas se suivent d'un trait, est pesé à
+chaque pas : la carte n'y garde jamais plus que son budget et un pas. Un pas plus lourd que tout
+le budget de la carte reste annulable tant qu'il est le dernier. Le pas suivant peut évincer les
+tuiles d'un trait (`PixelPatches.end`) ; les copies d'une modification de structure, il les fait
+passer dans la mémoire de la page, et n'en fait partir que celles plus lourdes que son budget (plus
+bas) : l'historique s'arrête alors là, avec les pas sous lui. Ses parties gardent sous leur propre
+identifiant, et `sweepSteps` les lâche avec lui (`parts`, les identifiants de ce qui
 reste comparés à ceux de ce qui était). Un pas qui échoue à moitié redonne au moteur la pile d'où
 il partait (`rehand`, l'hôte appelé directement), que le magasin, la voyant inchangée, ne lui
 aurait jamais rendue. Un ⌘Z, un ⇧⌘Z ou un saut qui s'arrête ainsi avant le pas demandé
@@ -568,6 +570,39 @@ et l'écran attend la fin du déplacement (`stepTo`) — un saut par-dessus soix
 dessine une fois, non soixante ; ce que lit un pas est dans les textures des calques, écrites tout
 de suite. Ce qu'une application précédente avait gardé n'est jamais rendu par l'annulation d'une
 application qui n'a rien fait.
+
+Les copies d'une modification de structure (recadrage, taille de l'image ou du canevas, fusion,
+masque supprimé ou appliqué) ne partent pas tout de suite. Celles du dernier pas restent sur la
+carte jusqu'au pas suivant, et la plus récente toujours, par sa place et non son poids (une copie de
+rien, un groupe, faisait passer celle d'avant pour la plus récente) ; passé le budget de la carte
+(`DEPARTED_BUDGET`, 64 Mio), les autres sont pesées (`settleKeeps`, `leaving`) : de la première qui
+n'y tient plus, ou qui est déjà dans la page, toutes les plus anciennes quittent la carte, même
+légères. Après une seule modification, une fois la page au repos (`whenIdle`, `helpers/idle.ts`),
+hors du chemin de la modification : relire 80 Mio coûtait 50 ms à chaque recadrage après le
+premier ; une copie n'est lue que si le temps que la page laisse la contient (`IdleDeadline`,
+`READ_PER_MS` : un Mio la milliseconde), le reste redemandé ; l'attente passée (`IDLE_LIMIT`,
+500 ms), une est lue quel que soit le temps qui reste — sans `requestIdleCallback` (Safari), au bout
+de 500 ms, puis une par tour. Rien n'est lu pendant un trait ou un geste à la main (`handBusy`) : un
+trait ne tient aucun pas, et une lecture entre deux de ses mouvements le figeait quelque 50 ms. Rien
+n'est demandé quand aucune copie ne quitterait la carte. Pendant un saut, dont les pas se suivent
+sans que la page ait tourné (`inARow`), à chaque pas : dix recadrages d'une image de 2048² gardaient
+sinon 800 Mio sur la carte jusqu'à la fin du saut. Les copies qui partent sont relues dans la
+mémoire de la page (`spill.ts`, `heldInPage`) — les octets prémultipliés tels que la carte les
+tient, que `backOnCard` repose à l'identique au ⌘Z. En WebGL seulement (`spillsOn`) : Pixi relit une
+texture WebGPU par un canevas d'un autre format, qui peut revenir vide ; là, une copie de trop part,
+comme avant. La mémoire de la page a un seul budget pour toutes les images ouvertes (`roomInPage`,
+`pageBudget`) : le quart de ce que l'appareil annonce (`navigator.deviceMemory`), au plus 1 Gio,
+512 Mio quand le navigateur ne dit rien (Safari, Firefox). La place y est faite pour une copie à la
+fois, juste avant de la lire : faite pour toutes celles qui partaient, elle chassait l'historique
+d'une autre image pour des copies jamais lues. Au-delà du budget, les copies partent strictement de
+la plus ancienne, quelle que soit son image (`stepOrder`). Quand une copie part, toutes les plus
+anciennes de la même image partent avec elle (`loseFrom`) : l'annulation s'arrête à son pas, et rien
+sous lui ne serait plus atteint. Une copie qui n'y entre pas — plus lourde que tout ce budget, ou
+plus ancienne que ce qui le remplit — n'en fait sortir aucune : elle part sans être relue, avec les
+plus anciennes de son image. `holdsSurfaces` répond oui sur la carte comme dans la page :
+`canRevert` dit vrai. Un recadrage d'une image de 2048² à cinq calques pèse 80 Mio, plus que la
+carte n'en garde : seul le dernier s'annulait ; six se défont maintenant un à un, au pixel près
+(mesuré sur GPU).
 
 Le menu Filtre est l'ajout de l'éditeur. Un filtre est d'abord une donnée : `pictureFilter.ts` le
 dit avec chacun de ses réglages résolus, comme le moteur le fait tourner ; `filterSettings.ts`, côté

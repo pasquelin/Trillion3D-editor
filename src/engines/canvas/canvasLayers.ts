@@ -67,7 +67,7 @@ export type LayerBase = {
   adjustments?: LayerAdjustment[]
   /**
    * Its adjustments folded in the Layers panel — a group's fold with its layers (`collapsed`). A
-   * way of looking, out of the history (`collapseLayer`).
+   * way of looking, out of the history (`collapseLayers`).
    */
   adjustmentsFolded?: boolean
 }
