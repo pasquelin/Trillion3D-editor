@@ -69,8 +69,10 @@
     "closeHint": "把标签页从标签栏上撤下；文档留在项目里",
     "closeOthersHint": "逐个关闭其他所有标签页",
     "renameHint": "在写有文档名称的所有地方一并更改——包括它的文件",
+    "renameModelImage": "存入模型的图像以模型命名：请在内容浏览器中重命名模型。",
     "deleteHint": "把文档从项目中移除，包括它的文件",
     "deleteOpenLevel": "无法删除当前打开的场景：请先打开另一个场景",
+    "deleteModelImage": "存入模型的图像会随模型一起删除：请在内容浏览器中删除模型，或直接在图像上重新绘制。",
     "nameField": "名称",
     "templateField": "起始模板",
     "templates": {

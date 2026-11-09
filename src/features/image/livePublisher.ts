@@ -4,6 +4,7 @@ import { useProjectStore } from '@/stores/project'
 import { i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
 import { composedRule } from '@/engines/canvas/paintRule'
+import { isModelImage } from '@/model/modelImage'
 import { canvasHost } from './canvasHosts'
 
 /**
@@ -101,6 +102,9 @@ export function startLivePictures(): void {
   useCanvases.subscribe((state, previous) => {
     if (state.entries === previous.entries) return
     for (const [path, entry] of Object.entries(state.entries)) {
+      // Nothing draws a model's image by its path: the scene draws the model's compile, which only
+      // a save and a compile change (`ecarts-moteur.md`, « Image d'un modèle compilé »).
+      if (isModelImage(path)) continue
       if (!isCanvasDirty(state, path)) {
         if (showing.has(path)) stop(path)
         continue

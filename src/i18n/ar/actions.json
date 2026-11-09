@@ -523,7 +523,8 @@
     },
     "model": {
       "setAnimation": "ضبط حركة نموذج",
-      "listClips": "سرد مقاطع نموذج"
+      "listClips": "سرد مقاطع نموذج",
+      "listImages": "سرد صور نموذج"
     },
     "animation": {
       "library": "سرد مكتبة الحركات",

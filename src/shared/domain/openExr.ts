@@ -8,6 +8,7 @@
  */
 
 import { unzlibSync, zlibSync } from 'fflate'
+import { concatBytes } from '../bytes'
 import type { HeightmapSamples } from './heightmap'
 import { addRow, meanGrid, meanPicture } from './meanGrid'
 
@@ -634,12 +635,12 @@ function writtenHeader(
   compression: number,
   names: readonly string[],
 ): Uint8Array {
-  const window = concat(i32(0), i32(0), i32(width - 1), i32(height - 1))
-  const channels = concat(
-    ...names.map(name => concat(cstr(name), i32(FLOAT), new Uint8Array(4), i32(1), i32(1))),
+  const window = concatBytes([i32(0), i32(0), i32(width - 1), i32(height - 1)])
+  const channels = concatBytes([
+    ...names.map(name => concatBytes([cstr(name), i32(FLOAT), new Uint8Array(4), i32(1), i32(1)])),
     new Uint8Array(1),
-  )
-  return concat(
+  ])
+  return concatBytes([
     u32(MAGIC),
     u32(VERSION),
     attribute('channels', 'chlist', channels),
@@ -648,14 +649,14 @@ function writtenHeader(
     attribute('displayWindow', 'box2i', window),
     attribute('lineOrder', 'lineOrder', Uint8Array.of(INCREASING_Y)),
     attribute('pixelAspectRatio', 'float', f32(1)),
-    attribute('screenWindowCenter', 'v2f', concat(f32(0), f32(0))),
+    attribute('screenWindowCenter', 'v2f', concatBytes([f32(0), f32(0)])),
     attribute('screenWindowWidth', 'float', f32(1)),
     new Uint8Array(1),
-  )
+  ])
 }
 
 function attribute(name: string, type: string, value: Uint8Array): Uint8Array {
-  return concat(cstr(name), cstr(type), i32(value.byteLength), value)
+  return concatBytes([cstr(name), cstr(type), i32(value.byteLength), value])
 }
 
 function cstr(text: string): Uint8Array {
@@ -679,15 +680,5 @@ function i32(value: number): Uint8Array {
 function f32(value: number): Uint8Array {
   const out = new Uint8Array(4)
   new DataView(out.buffer).setFloat32(0, value, true)
-  return out
-}
-
-function concat(...parts: Uint8Array[]): Uint8Array {
-  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.byteLength, 0))
-  let at = 0
-  for (const part of parts) {
-    out.set(part, at)
-    at += part.byteLength
-  }
   return out
 }

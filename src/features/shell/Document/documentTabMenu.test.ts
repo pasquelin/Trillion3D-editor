@@ -76,3 +76,24 @@ describe('the menu of a character tab', () => {
     expect(hasAnimationRow()).toBe(false)
   })
 })
+
+describe('the menu of an image a model carries', () => {
+  const IMAGE = 'Models/Crate.glb#images/2.png'
+  const imageRow = (key: string) => {
+    openDocument('image', IMAGE)
+    const found = documentTabMenuRows({
+      documentId: documentId('image', IMAGE),
+      t,
+      onRename: () => {},
+    }).find(one => one.key === key)
+    if (!found) throw new Error(`no row ${key}`)
+    return found
+  }
+
+  it('neither renames nor trashes it, and says the model is the file to name or trash', () => {
+    expect(imageRow('rename')).toMatchObject({ disabled: true })
+    expect(imageRow('delete')).toMatchObject({ disabled: true })
+    expect(JSON.stringify(imageRow('rename').tip)).toContain('documents.renameModelImage')
+    expect(JSON.stringify(imageRow('delete').tip)).toContain('documents.deleteModelImage')
+  })
+})

@@ -4,6 +4,7 @@ import { noProject } from '@/stores/project'
 import { withPath } from './actionSupport'
 import { exportPicture, type ExportOperation } from './exportPicture'
 import { pictureOperation } from './layerRules'
+import { LOSSY_QUALITY } from './pictureEncoding'
 
 /**
  * File › Export for a picture — ADS's `exportPicture` and `imageExportFiles`, written into the
@@ -16,7 +17,7 @@ const QUALITY = z
   .min(0.1)
   .max(1)
   .optional()
-  .describe('0.1 small and rough to 1 best; default 0.9')
+  .describe(`0.1 small and rough to 1 best; default ${LOSSY_QUALITY}`)
 
 /** Where it lands, said once for the four. */
 const LANDS =
@@ -40,7 +41,7 @@ function exporting({ operation, title, what, withQuality }: Export): ActionDef {
     risk: 'files',
     unavailable: noProject,
     run: async ({ path, quality }: { path?: string; quality?: number }) =>
-      exportPicture(path, operation, quality ?? 0.9),
+      exportPicture(path, operation, quality ?? LOSSY_QUALITY),
   })
 }
 

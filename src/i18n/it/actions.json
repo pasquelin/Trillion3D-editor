@@ -523,7 +523,8 @@
     },
     "model": {
       "setAnimation": "Imposta l’animazione di un modello",
-      "listClips": "Elenca le clip di un modello"
+      "listClips": "Elenca le clip di un modello",
+      "listImages": "Elenca le immagini di un modello"
     },
     "animation": {
       "library": "Elenca la libreria di animazioni",

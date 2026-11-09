@@ -1,4 +1,4 @@
-import { mdiImageOutline } from '@mdi/js'
+import { mdiImageEditOutline, mdiImageOutline } from '@mdi/js'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/Button'
@@ -9,14 +9,16 @@ import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
 import { Row } from '@/components/Row'
 import { Thumbnail } from '@/components/Thumbnail'
+import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
 import { askConfirm } from '@/features/shell/dialogStore'
-import { HINT_LEFT } from '@/helpers/tooltip'
+import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import { formatDecimal } from '@/helpers/format'
 import { useBytes } from '@/hooks/useBytes'
 import { useFilesAnswer } from '@/hooks/useFilesAnswer'
 import { useSectionFold } from '@/hooks/useSectionFold'
 import { isKeptOriginal, modelNameOf } from '@/model/compiledModel'
+import type { ModelImageRefusal } from '@/model/modelImage'
 import { writeLog } from '@/stores/editor'
 import { projectUrl } from '@/vfs/projectUrls'
 import { messageOf } from '@shared/guards'
@@ -74,20 +76,56 @@ function InfoRows({ title, scId, children }: { title: string; scId: string; chil
   )
 }
 
-/** One of them: the row of those panels, with nothing to press. */
+/** One of them: the row of those panels, and what it opens, if anything. */
 function InfoRow({
   media,
   title,
   subtitle,
+  actions,
 }: {
   media: ReactNode
   title: string
   subtitle: string
+  actions?: ReactNode
 }) {
   return (
     <div role="listitem">
-      <Row media={media} title={title} subtitle={subtitle} />
+      <Row media={media} title={title} subtitle={subtitle} actions={actions} />
     </div>
+  )
+}
+
+/** Why a picture the image editor cannot paint is greyed, by why it is refused. */
+const REFUSED: Record<ModelImageRefusal, string> = {
+  compressed: 'character.info.editImageCompressed',
+  unknown: 'character.info.editImageUnknown',
+  unwritable: 'character.info.editImageUnwritable',
+}
+
+/**
+ * The image editor, opened on a picture of the model's source: painted there, saved into the
+ * source, and the model compiled again. Greyed, it says why: no glTF source, a source changed since
+ * the compile, a picture the image editor cannot paint or write back.
+ */
+function EditImage({ source, stale }: { source: SourceImage | null; stale: boolean }) {
+  const { t } = useTranslation()
+  const reason = stale
+    ? t('character.info.editImageStale')
+    : !source
+      ? t('character.info.editImageNoSource')
+      : source.refusal
+        ? t(REFUSED[source.refusal.kind])
+        : null
+  return (
+    <ToolButton
+      icon={mdiImageEditOutline}
+      label={t('character.info.editImage')}
+      description={[reason, t('character.info.editImageHint')].filter(Boolean).join(' ')}
+      tooltip={TIP_LEFT}
+      variant="row"
+      disabled={reason !== null}
+      onClick={() => source && act('image.open', { path: source.path })}
+    />
   )
 }
 
@@ -183,6 +221,7 @@ export function CharacterModelInfo({ path }: { path: string }) {
               subtitle={[t('character.info.size', { width, height }), slotWords(slots)]
                 .filter(Boolean)
                 .join(' · ')}
+              actions={<EditImage source={source} stale={info?.stale ?? false} />}
             />
           ))}
         </InfoRows>

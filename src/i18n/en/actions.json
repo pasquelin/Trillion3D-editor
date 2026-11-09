@@ -523,7 +523,8 @@
     },
     "model": {
       "setAnimation": "Set a model’s animation",
-      "listClips": "List a model’s clips"
+      "listClips": "List a model’s clips",
+      "listImages": "List the images of a model"
     },
     "animation": {
       "library": "List the animation library",

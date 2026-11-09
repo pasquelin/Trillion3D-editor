@@ -523,7 +523,8 @@
     },
     "model": {
       "setAnimation": "Atur animasi model",
-      "listClips": "Daftar klip model"
+      "listClips": "Daftar klip model",
+      "listImages": "Daftar gambar model"
     },
     "animation": {
       "library": "Daftar pustaka animasi",

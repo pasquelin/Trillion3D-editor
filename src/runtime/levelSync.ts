@@ -379,17 +379,18 @@ export function createLevelSync(
       letGo()
     },
     /**
-     * A file changed — written, or a picture painted and not saved yet (`live`): a mesh whose own
-     * material reads it reads it again (`refreshOwn`); any other actor that draws it (`drawsFile`)
-     * is built again, the object drawn kept until the new one lands.
-     * A material file's pictures are `materialFiles`'s.
+     * A file changed — written, a picture painted and not saved yet, a model compiled again: a mesh
+     * whose own material reads it reads it again (`refreshOwn`); any other actor that draws it
+     * (`drawsFile`) is built again, the object drawn kept until the new one lands. `exact`: found by
+     * its own path alone — a picture being painted, a manifest —, not by the folder a glTF reads
+     * its pictures from. A material file's pictures are `materialFiles`'s.
      */
-    fileChanged(path: string, live = false) {
+    fileChanged(path: string, exact = false) {
       for (const entry of entries.values()) {
         const { actor, object } = entry
         // A new object on its way read the picture as it was: it is built again instead.
         if (entry.building) {
-          if (drawsFile(actor, path, !live)) rebuild(entry, actor)
+          if (drawsFile(actor, path, !exact)) rebuild(entry, actor)
         } else if (
           actor.kind === 'mesh' &&
           isMesh(object) &&
@@ -397,8 +398,8 @@ export function createLevelSync(
         )
           refreshOwn(entry, actor, object)
         // A glTF reads its pictures relative to its own URL, never a picture being painted: it is
-        // loaded again for a file written alone (`live` false).
-        else if (drawsFile(actor, path, !live)) rebuild(entry, actor)
+        // loaded again for a file written there (`exact` false).
+        else if (drawsFile(actor, path, !exact)) rebuild(entry, actor)
       }
     },
     /** Settles once every model asked for so far has loaded, or failed (which the log reports). */

@@ -523,7 +523,8 @@
     },
     "model": {
       "setAnimation": "Chỉnh hoạt ảnh của một mô hình",
-      "listClips": "Liệt kê các clip của một mô hình"
+      "listClips": "Liệt kê các clip của một mô hình",
+      "listImages": "Liệt kê các hình ảnh của một mô hình"
     },
     "animation": {
       "library": "Liệt kê thư viện hoạt ảnh",

@@ -146,3 +146,25 @@ export function useLastCompile(manifest: string): number {
   last.current = Math.max(last.current, finished)
   return last.current
 }
+
+/**
+ * Told each compile of the open project that has just finished writing its model, once: one seen
+ * under way, then done — not one listed done already, nor again on a later change of the list.
+ */
+export function onModelCompiled(listen: (job: CompileJob) => void): () => void {
+  // The jobs seen under way; one that failed is let go of.
+  const running = new Set(
+    useCompileStore
+      .getState()
+      .jobs.filter(job => !isFinal(job))
+      .map(job => job.id),
+  )
+  return useCompileStore.subscribe((state, previous) => {
+    if (state.jobs === previous.jobs) return
+    for (const job of state.jobs) {
+      if (!isFinal(job)) running.add(job.id)
+      else if (running.delete(job.id) && job.state === 'done' && isOpenProject(job.project))
+        listen(job)
+    }
+  })
+}

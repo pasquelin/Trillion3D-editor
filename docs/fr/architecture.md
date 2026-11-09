@@ -293,6 +293,74 @@ panneaux Calques, Détails et Texte (`panels.ts`, `frontPicture.ts`), les action
 (`actionSupport.ts`, qui refusent une image qu'elles ne peignent pas) et la vignette du
 Navigateur de contenu, qui est l'image même (`thumbnails.ts`).
 
+Une image qu'un modèle glTF porte est un document du même genre, sous un chemin à elle :
+`<modèle>#images/<rang><extension>` (`Models/Car.glb#images/2.png`, `model/modelImage.ts`, les
+formats lus dans `shared/domain/assetMime.ts`, KTX2 et DDS en plus). Le modèle et le rang la
+trouvent, quel que soit son nom ; l'extension dit son format, que `isDecodedPicture` lit comme celui
+d'un fichier, si bien que l'onglet, l'historique, l'état modifié et les actions `image.*` la
+prennent sans rien savoir d'autre. `runtime/gltfContainer.ts` ouvre le fichier (`openGltf` : le
+JSON et les morceaux d'un `.glb`, ou le texte d'un `.gltf`, sa marque d'ordre des octets comprise),
+dit où chaque buffer garde ses octets (`bufferPlace`, `heldBuffer`, une adresse `data:` décodée une
+fois) et le réécrit (`rewritten` : le JSON gardé octet pour octet quand il n'a pas changé, le texte
+d'un `.gltf` avec son retrait, ses fins de ligne et sa marque, les autres morceaux d'un `.glb`
+gardés, chaque morceau écrit par pièces — une seule copie du fichier). `runtime/gltfImages.ts` lit
+et écrit ses images : dans une vue de buffer (le morceau binaire d'un `.glb`, un buffer du `.gltf`
+en adresse `data:`), dans une adresse `data:` à elle, ou dans une image que le `.gltf` nomme à côté.
+Une image de même longueur prend la place de l'ancienne, le JSON intact ; une autre longueur refait
+le buffer autour d'elle, ce qui la suit décalé d'un multiple de quatre (l'alignement des accesseurs
+tient), sa vue, les vues suivantes et la longueur du buffer réécrites, une vue compressée
+(`EXT_meshopt_compression`) comprise. Une seule règle (`writableView`) dit ce qui ne s'écrit pas,
+pour le bouton, `model.listImages` et la sauvegarde ensemble : un buffer que le `.gltf` garde dans
+un fichier `.bin` (réécrire les deux fichiers ensemble laisserait, sur une écriture interrompue,
+des maillages lisant de mauvais octets), une vue qui dépasse son buffer, une vue dont plusieurs
+images sont lues, une vue qui partage ses octets ; une adresse `data:` qui n'est pas en base64 est
+refusée aussi.
+Dans un `.gltf`, une adresse `data:` est remplacée là où elle est écrite, le reste du texte intact.
+`gltfMaterials` donne la table des cartes de chaque matériau, la source propre de la texture avant
+celle d'une extension ; les `uses` d'une image en sont le regroupement, et les Détails la prennent
+telle quelle. `character/modelSource.ts` lit les noms, les cartes et les images d'une source par ce
+même module, et `imageFacts` dit d'une image ce que les Détails et `model.listImages` en disent
+ensemble (format lu au besoin dans l'image à côté, chemin, refus). `features/image/modelPictures.ts`
+fait le lien avec le projet : `model.listImages` (rang, nom, format, taille, rangement, cartes qui
+la montrent, chemin à ouvrir, refus par genre — `compressed`, `unknown`, `unwritable` — et en mots),
+`modelFileOf` par `resolveModel`, la lecture (`imageFiles.ts` la prend par `pictureBytes`, sans
+`.ora` : le modèle ne garde que l'image, nommant son calque ; les onglets d'un même modèle relus
+ensemble le lisent une fois), et l'écriture : ⌘S aplatit dans le format du chemin (`flatten` en PNG,
+JPEG ou WebP à `LOSSY_QUALITY`, 90 %), refuse ce que le navigateur a encodé dans un autre format
+(`pictureKindOf`), puis `writeModelPicture` réécrit le fichier dans le tour de sa source
+(`inSourceTurn`, `sourceFile.ts`, la même clé pour une image, des matériaux, les notifies d'un
+mouvement ou un retour à l'original), refusant sans rien écrire une image d'un autre format depuis
+l'ouverture (le modèle remplacé entre-temps). Les modèles compilés depuis ce fichier se trouvent
+dans tout le projet, quel que soit le dossier visé, par la source que nomme leur `.compile.json` —
+qu'un déplacement réécrit —
+(`modelsCompiledFrom`, `compile/sourceModels.ts`, sur `projectFiles` et `untilFilesChange`, oublié
+à l'écriture d'un `.compile.json` ou à une suppression). Toute écriture d'une source passe par
+`editSource(source, models, edit)` : chaque modèle garde la copie `.original.<ext>` du fichier tel
+qu'il était d'abord, refusé avant toute écriture quand aucune compilation ne peut tourner ; puis
+`recompileEach` les recompile tous et rend, pour chacun, son travail ou l'erreur qui l'a arrêté —
+la même forme (`compiles`) pour `image.save`, `character.save` et `character.restoreSource`, un
+échec étant aussi dit au journal pour une image. `restoreOriginal` remet le fichier depuis la copie
+de n'importe lequel (un modèle compilé après la première modification n'en a pas) et les laisse
+toutes aller. Une image à côté du `.gltf` est écrite par-dessus, le `.gltf` inchangé (`editSource`
+ne copie rien quand l'édition rend `null`), puis l'onglet de cette image, ou celui d'un autre
+modèle qui la nomme, la relit. Le moteur ne remplaçant pas l'image d'un
+modèle compilé (`ecarts-moteur.md`), rien n'est publié en direct pour elle (`livePublisher.ts`) : la
+scène la montre quand la compilation finit : `onSourceRecompiled` (`sourceFile.ts`, sur
+`onModelCompiled` de `compileStore.ts`, une fois par travail vu en cours puis fini) ne dit que les
+compilations lancées après une modification de la source — pas celle qui pose un nouvel acteur —,
+et la vue recharge les acteurs qui portent ce manifeste, trouvés par son chemin seul
+(`levelSync.fileChanged`, `exact`). Une écriture du modèle, ou de
+l'image à côté, venue d'ailleurs la relit quand rien n'est modifié : `heldIn` d'un genre de document
+(`modelPicturesIn` pour les images) dit les documents qu'un fichier porte, `startDocumentKinds` les
+relit, jamais pendant une sauvegarde de l'éditeur (`writing`). `modelReads` retient, pour chaque
+image lue, l'image à côté qui la garde et l'empreinte de ses octets, comparée dès la lecture : une
+écriture du modèle qui les laisse tels quels (un matériau enregistré) ne décode rien, ne reconstruit
+pas l'onglet et garde son historique. Le cas d'un document qui n'est pas un fichier tient dans un
+seul crochet du genre de document, `fileOf` (`documentKinds.ts`, lu par `documentFileOf`) : l'image
+suit son modèle quand il bouge et part avec lui à la corbeille (`documentFollow.ts`), son onglet se
+rouvre tant que le modèle est là (`documentsMemory.ts`), et ne se renomme ni ne se supprime
+(`DocumentTab.tsx`, `documentTabMenu.ts`) : le modèle est son fichier.
+
 Les masques (lot 3, `maskActions.ts`) suivent le même chemin : donner, appliquer et supprimer un
 masque sont des commandes à moitié pixels (`commandsSurfaces.ts`) — le remplissage refait au
 rétablissement, les surfaces gardées pour l'annulation, puisque le moteur ne garde pas un masque

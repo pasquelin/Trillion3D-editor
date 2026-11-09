@@ -24,7 +24,9 @@
     "repointed_one": "{{count, number}} tệp của dự án từng dùng {{source}} (cảnh, vật liệu, bầu trời…) giờ dùng {{path}}",
     "repointed_many": "{{count, number}} tệp của dự án từng dùng {{source}} (cảnh, vật liệu, bầu trời…) giờ dùng {{path}}",
     "repointed_other": "{{count, number}} tệp của dự án từng dùng {{source}} (cảnh, vật liệu, bầu trời…) giờ dùng {{path}}",
-    "repointFailed": "{{path}} đã được lưu, nhưng các tệp từng dùng {{source}} không thể cập nhật ({{reason}}): chúng vẫn hiển thị {{source}}."
+    "repointFailed": "{{path}} đã được lưu, nhưng các tệp từng dùng {{source}} không thể cập nhật ({{reason}}): chúng vẫn hiển thị {{source}}.",
+    "modelImageFlat": "{{path}} được ghi phẳng vào mô hình của nó: các layer vẫn nằm trong tab khi tab còn mở, mô hình chỉ giữ lại hình ảnh.",
+    "modelImageNotCompiled": "{{path}} đã được ghi vào mô hình của nó, nhưng mô hình không thể biên dịch lại ({{reason}}): cảnh sẽ hiển thị hình cũ cho đến lần biên dịch tiếp theo."
   },
   "imageTools": {
     "tools": "Công cụ hình ảnh",

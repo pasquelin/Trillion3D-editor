@@ -24,7 +24,9 @@
     "repointed_one": "{{count, number}} file del progetto che usava {{source}} (scena, materiale, cielo…) ora usa {{path}}",
     "repointed_many": "{{count, number}} file del progetto che usavano {{source}} (scene, materiali, cieli…) ora usano {{path}}",
     "repointed_other": "{{count, number}} file del progetto che usavano {{source}} (scene, materiali, cieli…) ora usano {{path}}",
-    "repointFailed": "{{path}} è salvato, ma i file che usavano {{source}} non hanno potuto essere aggiornati ({{reason}}): mostrano ancora {{source}}."
+    "repointFailed": "{{path}} è salvato, ma i file che usavano {{source}} non hanno potuto essere aggiornati ({{reason}}): mostrano ancora {{source}}.",
+    "modelImageFlat": "{{path}} viene salvata appiattita nel suo modello: i suoi livelli restano nella scheda finché è aperta, il modello conserva solo l’immagine.",
+    "modelImageNotCompiled": "{{path}} viene salvata nel suo modello, ma il modello non ha potuto essere ricompilato ({{reason}}): la scena mostra la vecchia immagine fino alla prossima compilazione."
   },
   "imageTools": {
     "tools": "Strumenti dell’immagine",

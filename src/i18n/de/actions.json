@@ -523,7 +523,8 @@
     },
     "model": {
       "setAnimation": "Die Animation eines Modells einstellen",
-      "listClips": "Clips eines Modells auflisten"
+      "listClips": "Clips eines Modells auflisten",
+      "listImages": "Die Bilder eines Modells auflisten"
     },
     "animation": {
       "library": "Die Animationsbibliothek auflisten",

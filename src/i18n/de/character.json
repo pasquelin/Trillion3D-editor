@@ -266,6 +266,13 @@
       "textures": "Texturen ({{count}})",
       "size": "{{width}} × {{height}} px",
       "textureAt": "Textur {{rank}}",
+      "editImage": "Bild bearbeiten",
+      "editImageHint": "Öffnet das Bild im Bildeditor. ⌘S schreibt es in die Quelldatei des Modells, in deren eigenem Format, und kompiliert das Modell danach neu: Die Szene zeigt es, sobald die Kompilierung abgeschlossen ist.",
+      "editImageNoSource": "Dieses Modell hat keine glTF-Quelle, in die das Bild geschrieben werden kann.",
+      "editImageStale": "Die Quelle hat sich seit der Kompilierung geändert: Warten Sie, bis die Kompilierung abgeschlossen ist, oder kompilieren Sie das Modell neu.",
+      "editImageCompressed": "Dieses Bild ist für die Grafikkarte komprimiert (KTX2 oder DDS): Der Bildeditor kann es weder lesen noch schreiben.",
+      "editImageUnknown": "Dieses Bild hat ein Format, das der Bildeditor nicht bemalt oder das sich aus der Modelldatei nicht lesen lässt: Er bemalt PNG, JPEG und WebP.",
+      "editImageUnwritable": "Dieses Bild liegt in einer .bin-Datei, die die .gltf-Datei mit ihren Meshes teilt: Das Neuschreiben würde beide Dateien gemeinsam ändern. Speichern Sie das Modell als einzelne .glb-Datei, um es zu bemalen.",
       "slots": {
         "baseColor": "Grundfarbe",
         "normal": "Normalen",

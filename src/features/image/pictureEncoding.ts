@@ -17,3 +17,6 @@ export async function filledPng(
   const blob = await canvas.convertToBlob({ type: 'image/png' })
   return new Uint8Array(await blob.arrayBuffer())
 }
+
+/** The quality a JPEG or a WebP is encoded at when none is asked: an export's, a model image's. */
+export const LOSSY_QUALITY = 0.9

@@ -69,8 +69,10 @@
     "closeHint": "Takes the tab off the bar; the document stays in the project",
     "closeOthersHint": "Closes every other tab, one after another",
     "renameHint": "Changes the document’s name everywhere it is written — its file included",
+    "renameModelImage": "An image stored in a model is named by the model: rename the model in the Content Browser",
     "deleteHint": "Removes the document from the project, its file included",
     "deleteOpenLevel": "The open scene cannot be deleted: open another one first",
+    "deleteModelImage": "An image stored in a model goes with it: delete the model in the Content Browser, or paint the image over",
     "nameField": "Name",
     "templateField": "Starting template",
     "templates": {

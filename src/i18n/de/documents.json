@@ -69,8 +69,10 @@
     "closeHint": "Nimmt den Tab aus der Leiste; das Dokument bleibt im Projekt",
     "closeOthersHint": "Schließt alle anderen Tabs, einen nach dem anderen",
     "renameHint": "Ändert den Namen des Dokuments überall, wo er steht — seine Datei eingeschlossen",
+    "renameModelImage": "Ein Bild, das in einem Modell abgelegt ist, trägt den Namen des Modells: Benennen Sie das Modell im Inhaltsbrowser um",
     "deleteHint": "Entfernt das Dokument aus dem Projekt, seine Datei eingeschlossen",
     "deleteOpenLevel": "Die geöffnete Szene lässt sich nicht löschen: Öffnen Sie zuerst eine andere",
+    "deleteModelImage": "Ein Bild, das in einem Modell abgelegt ist, wird mit ihm entfernt: Löschen Sie das Modell im Inhaltsbrowser, oder übermalen Sie das Bild",
     "nameField": "Name",
     "templateField": "Ausgangsvorlage",
     "templates": {

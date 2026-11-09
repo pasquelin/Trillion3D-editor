@@ -24,7 +24,9 @@
     "repointed_one": "{{count, number}} arquivo do projeto que usava {{source}} (cena, material, céu…) agora usa {{path}}",
     "repointed_many": "{{count, number}} arquivos do projeto que usavam {{source}} (cenas, materiais, céus…) agora usam {{path}}",
     "repointed_other": "{{count, number}} arquivos do projeto que usavam {{source}} (cenas, materiais, céus…) agora usam {{path}}",
-    "repointFailed": "{{path}} foi salvo, mas os arquivos que usavam {{source}} não puderam ser atualizados ({{reason}}): eles ainda mostram {{source}}."
+    "repointFailed": "{{path}} foi salvo, mas os arquivos que usavam {{source}} não puderam ser atualizados ({{reason}}): eles ainda mostram {{source}}.",
+    "modelImageFlat": "{{path}} é salva achatada no seu modelo: as camadas continuam na aba enquanto ela estiver aberta, o modelo guarda só a imagem.",
+    "modelImageNotCompiled": "{{path}} é salva no seu modelo, mas o modelo não pôde ser recompilado ({{reason}}): a cena mostra a imagem antiga até a próxima compilação."
   },
   "imageTools": {
     "tools": "Ferramentas da imagem",
