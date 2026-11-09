@@ -27,7 +27,7 @@ import { IMAGE_ACTIONS } from './actions'
 import { fakeCanvasHost, picture } from './canvasHost-fixtures'
 import { holdCanvasHost, type CanvasHost } from './canvasHosts'
 import { editing } from './actionSupport'
-import { ensurePicture, movePicture, needsLayers, rereadPicture } from './imageFiles'
+import { ensurePicture, fittedPicture, movePicture, needsLayers, rereadPicture } from './imageFiles'
 
 const WALL = 'Textures/Wall.png'
 const BRICK = 'Textures/Brick.png'
@@ -539,6 +539,105 @@ describe('the file written from outside', () => {
   })
 })
 
+describe('a picture past the largest side', () => {
+  const BIG = 'Textures/Big.png'
+  /** 2100 × 50, reduced to fit 2048 a side: its proportions kept, 50 × 2048 / 2100 ≈ 49. */
+  const REDUCED = { width: 2048, height: 49 }
+
+  beforeEach(() => fs.write(BIG, picture(2100, 50)))
+  afterEach(() => forgetCanvas(BIG))
+
+  it('is refused as it opens, saying its size, the limit, and how to open it reduced', async () => {
+    const result = await runAction('image.open', { path: BIG }, 'mcp')
+
+    expect(result).toMatchObject({
+      ok: false,
+      error: expect.stringContaining(`${BIG} is 2100 × 50`),
+      toPerson: [i18n.t('image.tooLarge', { width: 2100, height: 50, max: 2048 })],
+    })
+    expect(result.ok || result.error).toContain(`image.open { path: "${BIG}", reduce: true }`)
+    expect(canvasEntryOf(BIG)).toBeNull()
+  })
+
+  it('opens reduced when asked, decoded at the size that fits, unsaved, its file untouched', async () => {
+    expect(await runAction('image.open', { path: BIG, reduce: true }, 'mcp')).toMatchObject({
+      ok: true,
+    })
+
+    const entry = canvasEntryOf(BIG)
+    expect(entry?.state).toMatchObject(REDUCED)
+    expect(decodePng(entry?.pixels[0]?.data ?? new Uint8Array())).toMatchObject(REDUCED)
+    expect(spec.isDirty?.(BIG)).toBe(true)
+    expect(await fs.read(BIG)).toEqual(picture(2100, 50))
+  })
+
+  it('is written by a save alone, clean after', async () => {
+    await runAction('image.open', { path: BIG, reduce: true }, 'mcp')
+    mountTab(BIG)
+
+    expect(await runAction('image.save', { path: BIG }, 'mcp')).toMatchObject({
+      ok: true,
+      data: { written: true },
+    })
+    expect(await fs.read(BIG)).toEqual(FLAT)
+    expect(spec.isDirty?.(BIG)).toBe(false)
+  })
+
+  it('is refused layered too, and opens reduced as the picture it shows, its .ora left alone', async () => {
+    await ensurePicture(BIG, true)
+    const { state } = canvasEntryOf(BIG) ?? { state: null }
+    if (!state) throw new Error('not held')
+    // Its layers as a save keeps them beside it, at the size the picture was: 2100 × 50.
+    holdCanvas(
+      BIG,
+      { ...state, width: 2100, height: 50, layers: [...state.layers, pixelLayer('ink', 'Ink')] },
+      [],
+    )
+    const flat = picture(2100, 50, 30)
+    releases.push(
+      holdCanvasHost(
+        canvasEntryOf(BIG)?.generation ?? 0,
+        fakeCanvasHost([], {
+          flatten: async () => flat,
+          pixelSnapshots: async () =>
+            ['layer-1', 'ink'].map(layerId => ({ layerId, mask: false, data: picture(4, 2) })),
+        }),
+      ),
+    )
+    markCanvasReady(canvasEntryOf(BIG)?.generation ?? 0)
+    stroke(BIG)
+    await saveDocument('image', BIG, 'ui')
+    const container = await fs.read('Textures/Big.ora')
+    forgetCanvas(BIG)
+
+    await expect(ensurePicture(BIG)).rejects.toThrow('2100 × 50')
+    await ensurePicture(BIG, true)
+
+    expect(canvasEntryOf(BIG)?.state).toMatchObject({ ...REDUCED, layers: [{ name: 'Big' }] })
+    expect(spec.isDirty?.(BIG)).toBe(true)
+    expect(await fs.read('Textures/Big.ora')).toEqual(container)
+  })
+
+  it('is decoded reduced for a layer born from it, and one that fits as it is', async () => {
+    expect(await fittedPicture(BIG)).toMatchObject(REDUCED)
+    expect(await fittedPicture(WALL)).toBeNull()
+  })
+
+  it('written from outside past it, is read again reduced, unsaved, and said', async () => {
+    await ensurePicture(WALL)
+    useLogStore.setState({ entries: [] })
+    await fs.write(WALL, picture(2100, 50))
+
+    await rereadPicture(WALL)
+
+    expect(canvasEntryOf(WALL)?.state).toMatchObject(REDUCED)
+    expect(spec.isDirty?.(WALL)).toBe(true)
+    expect(useLogStore.getState().entries.map(entry => entry.text)).toContain(
+      i18n.t('image.rereadReduced', { path: WALL, width: 2100, height: 50, max: 2048 }),
+    )
+  })
+})
+
 describe('what a PNG cannot hold', () => {
   const flat = { ...pixelLayer('a', 'Wall') }
   const needs = (state: CanvasState) => needsLayers(state, WALL)
@@ -597,7 +696,7 @@ describe('the image actions', () => {
     forgetCanvas(path)
 
     const sky = await runAction('image.create', { name: 'Dawn', template: 'sky', width: 8 })
-    expect(sky).toMatchObject({ ok: true, data: { width: 8, height: 2048 } })
+    expect(sky).toMatchObject({ ok: true, data: { width: 8, height: 1024 } })
     forgetCanvas((sky.ok && (sky.data as { path: string }).path) || '') // as: image.create answers its path
   })
 
@@ -642,10 +741,10 @@ describe('the image actions', () => {
 
   it('refuses a stroke that would lay more dabs than one call lays, and says how many it may', async () => {
     // Two rows are enough to zigzag across: a tall picture only made the test slow to encode.
-    await fs.write(WALL, picture(4000, 2))
+    await fs.write(WALL, picture(2048, 2))
     await ensurePicture(WALL)
     mountTab(WALL)
-    const zigzag = Array.from({ length: 40 }, (_, at) => ({ x: at % 2 ? 4000 : 0, y: at % 2 }))
+    const zigzag = Array.from({ length: 40 }, (_, at) => ({ x: at % 2 ? 2048 : 0, y: at % 2 }))
 
     const result = await runAction('image.paintStroke', { path: WALL, points: zigzag, size: 1 })
 

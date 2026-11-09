@@ -2,6 +2,10 @@
   "image": {
     "loading": "正在打开图像…",
     "unreadable": "此图像无法在编辑器中打开：{{message}}",
+    "tooLarge": "此图像尺寸为 {{width}} × {{height}} 像素：图像编辑器最多支持每边 {{max}} 像素的图像。缩小后，它将以能容纳的最大尺寸打开，保持比例，且未保存：按 ⌘S 之前，文件不会被写入任何内容。",
+    "reduce": "缩小到 {{max}} px",
+    "reduceHint": "将图像缩小到最长边 {{max}} 像素，保持比例。在你保存（⌘S）之前，文件保持不变；保存时才会以新尺寸写入。",
+    "rereadReduced": "{{path}} 已被重写为 {{width}} × {{height}}，超过了图像每边最多 {{max}} px 的限制：它以缩小后的状态显示，未保存，文件在按 ⌘S 之前保持不变。",
     "noWebgl": "图像编辑器使用 WebGL 绘制，而此浏览器未能提供：笔触和填充将无法正确呈现。请开启硬件加速，或在支持 WebGL 2 的浏览器中打开编辑器。",
     "savedBeside": "{{source}} 不是 PNG：其编辑内容将保存到 {{path}}，并在其位置打开。源文件保持原样。",
     "savedBesideStays": "{{source}} 不是 PNG：其编辑将保存到 {{path}}，但该路径已被一个标签页占用。{{source}} 保持打开，仍为已修改状态。",
@@ -817,7 +821,8 @@
     "needs": {
       "key": "请先添加 Scenario API 密钥（设置 › API 密钥）。",
       "float": "此图像的光线以浮点数保存（.hdr、.exr）：模型接收和输出的是字节格式的图像，超过 1 的光线会被截断。",
-      "pixels": "当前图层是组或调整图层：它没有可交给模型的像素。请选择像素、文字或形状图层。"
+      "pixels": "当前图层是组或调整图层：它没有可交给模型的像素。请选择像素、文字或形状图层。",
+      "upscaleRoom": "图像的一边已经是 {{max}} 像素，这是图像能达到的最大尺寸：放大不会增加任何像素。"
     },
     "layerRegenerate": "重新生成",
     "layerExtend": "扩展",
@@ -827,6 +832,7 @@
     "landedAside": "“{{name}}”没有回到其图像中，因为该图像已关闭：结果保留在项目中（{{files}}）。",
     "landFailed": "{{file}} 无法放入 {{picture}}：它保留在项目中。",
     "landedMoved": "{{name}}：图像 {{picture}} 自修图准备以来已发生变化；结果按当时的尺寸和位置放置，未被拉伸。",
+    "landedFitted": "{{name}}：模型返回了 {{width}} × {{height}} px，超过了图像每边最多 {{max}} px 的限制；图像放大到 {{grownWidth}} × {{grownHeight}}，结果缩小以覆盖它。",
     "notLanded": "{{name}}：结果无法放置到图像中；其文件仍保留在项目中。",
     "changedWhilePrepared": "图像在准备“扩展图像”期间改变了尺寸，因此没有被放大。请重新执行“扩展图像”。",
     "extendTitle": "扩展图像",

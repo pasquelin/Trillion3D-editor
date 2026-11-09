@@ -5199,8 +5199,6 @@
     "icon": "20bc62",
     "texture512": "b368d7",
     "texture2048": "13a0d2",
-    "texture4096": "92ae2c",
-    "sky8192": "b4ac56",
     "normal": "a3f295",
     "roughness": "ca2aa7",
     "mask": "0b4833"
@@ -5208,13 +5206,11 @@
    "imageTemplateHints": {
     "texture": "977e42",
     "transparent": "174e43",
-    "sky": "c63520",
+    "sky": "0a411c",
     "screen": "5909f6",
     "icon": "fec3a6",
     "texture512": "3b6010",
     "texture2048": "abac64",
-    "texture4096": "4e3e1f",
-    "sky8192": "38d357",
     "normal": "6afcff",
     "roughness": "a7b312",
     "mask": "b7c32d"
@@ -12555,6 +12551,10 @@
   "image": {
    "loading": "257edb",
    "unreadable": "727395",
+   "tooLarge": "8b0553",
+   "reduce": "2d12c1",
+   "reduceHint": "e06144",
+   "rereadReduced": "ab43f0",
    "noWebgl": "8dee62",
    "savedBeside": "0e3760",
    "savedBesideStays": "ddac55",
@@ -13370,7 +13370,8 @@
    "needs": {
     "key": "548785",
     "float": "6ced2d",
-    "pixels": "bea8cd"
+    "pixels": "bea8cd",
+    "upscaleRoom": "145cc7"
    },
    "layerRegenerate": "3d42cd",
    "layerExtend": "5660ee",
@@ -13380,6 +13381,7 @@
    "landedAside": "9e08e5",
    "landFailed": "e7bbfb",
    "landedMoved": "9a250a",
+   "landedFitted": "ea7f35",
    "notLanded": "200c32",
    "changedWhilePrepared": "3010b8",
    "extendTitle": "ff48eb",
@@ -17309,7 +17311,7 @@
    "openSource": "c34fa2",
    "openSourceHint": "44064c",
    "newSource": "693930",
-   "newSourceHint": "beeddc",
+   "newSourceHint": "fe6ba9",
    "generate": "c24aa6",
    "generateHint": "f5c650",
    "sourceGone": "b09f95",

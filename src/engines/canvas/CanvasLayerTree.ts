@@ -4,10 +4,10 @@ import { layerById, type AdjustmentLayer, type Transform } from './canvasState'
 import { maskKey, type CompositeNode } from './compositor'
 import type { Size } from '../core/geometry'
 import type { LayerSurface } from './canvasEngineSupport1'
-import { DEPARTED_BUDGET, hangPasses } from './canvasEngineSupport2'
+import { hangPasses } from './canvasEngineSupport2'
+import { stepOrder } from './cardBudget'
 import type { ClipProxy } from './canvasEngineSupport2'
 import { CanvasReconciliation } from './CanvasReconciliation'
-import { weightOf } from './surfaceFormat'
 
 export abstract class CanvasLayerTree extends CanvasReconciliation {
   protected abstract place(target: Container, transform: Transform, box: Size): void
@@ -15,40 +15,33 @@ export abstract class CanvasLayerTree extends CanvasReconciliation {
   /** The node a layer drawn apart is in (`drawnApart`), carrying its passes. */
   protected abstract apartHolder(layerId: string): Container
 
+  /** When each departed surface was held, among the steps of every picture (`stepOrder`). */
+  protected readonly heldSince = new Map<string, number>()
+
   /**
-   * Keeps a departed surface against the undo that may bring its layer back, evicting the least
-   * recently held once what is kept passes `DEPARTED_BUDGET`.
-   *
-   * BLIND SPOT, and it is the price of holding anything at all: an eviction tells nobody. The
-   * history entry stays on the stack, and undoing back past an evicted surface gives the layer
-   * back EMPTY — which is what happened to every one of them before this existed, so the bargain
-   * is a smaller version of the same one `PixelPatches` already makes with its tiles. What it
-   * does not have is `PixelPatches`'s `onDropped`, which takes the dead entry off the stack.
+   * Keeps a departed surface against the undo that may bring its layer back — weighed with every
+   * other thing held for an undo, in one budget of the card (`CanvasStructure`, `cardBudget.ts`).
+   * The edits that take layers off the stack (a merge, a flatten, a delete) have their keep take
+   * these surfaces, and their undo stops honestly once it is gone; one held here for anything else
+   * goes, oldest first, like the rest.
    */
   protected hold(key: string, surface: LayerSurface): void {
-    const replaced = this.departed.get(key)
-    if (replaced) this.kept -= weightOf(replaced.texture)
-    this.drop(replaced)
-    this.departed.delete(key)
-
+    this.dropHeld(key)
     this.departed.set(key, surface)
-    this.kept += weightOf(surface.texture)
-
-    // Never the one just kept: a layer past the budget alone — an 8192² one — would be dropped
-    // as it is held, and its undo would give it back empty.
-    for (const oldest of this.departed.keys()) {
-      if (this.kept <= DEPARTED_BUDGET || oldest === key) break
-      this.dropHeld(oldest)
-    }
+    this.heldSince.set(key, stepOrder())
   }
 
-  /** Lets go of the surface held under `key`, if any, and of its bytes in what is kept. */
-  protected dropHeld(key: string): void {
+  /** The surface held for `key`, taken back off the held ones: its layer is back. */
+  protected takeHeld(key: string): LayerSurface | undefined {
     const held = this.departed.get(key)
-    if (!held) return
-    this.kept -= weightOf(held.texture)
-    this.drop(held)
     this.departed.delete(key)
+    this.heldSince.delete(key)
+    return held
+  }
+
+  /** Lets go of the surface held under `key`, if any. */
+  protected dropHeld(key: string): void {
+    this.drop(this.takeHeld(key))
   }
 
   /**
@@ -59,7 +52,7 @@ export abstract class CanvasLayerTree extends CanvasReconciliation {
   protected forgetHeld(): void {
     for (const held of this.departed.values()) this.drop(held)
     this.departed.clear()
-    this.kept = 0
+    this.heldSince.clear()
   }
 
   protected drop(surface: LayerSurface | undefined): void {

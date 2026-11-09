@@ -20,6 +20,7 @@ import { onProjectChange, projectFs, useProjectStore } from '@/stores/project'
 import { extname, type FileSystem } from '@/vfs/types'
 import { editing } from './actionSupport'
 import { AI_EDITS, type AiEdit } from './aiEdits'
+import { fittedSize, MAX_PICTURE_SIDE } from './imageFiles'
 import { resizeRefusal } from './layerRules'
 import { setPictureOffer, usePictureOffer, type PictureOffer } from './pictureOffer'
 import { placedLayer } from './placeActions'
@@ -117,13 +118,26 @@ function landingOf(
 }
 
 /**
+ * The size an upscale's result grows the picture `now` to: the result's own `size`, reduced to the
+ * largest that fits a picture (`fittedSize`) — a model may hand back more pixels than a picture
+ * holds. Null for another edit, a result no larger in either direction, or no change.
+ */
+function grownTo(offer: PictureOffer, fit: PixelLayer['fit'], size: Size | null, now: Size) {
+  if (fit !== 'fill' || offer.edit === null || !AI_EDITS[offer.edit].grows || !size) return null
+  const fitted = fittedSize(size)
+  if (fitted.width < now.width || fitted.height < now.height) return null
+  return resizeRefusal(now, fitted) === null ? fitted : null
+}
+
+/**
  * Lands the picture `path` in the picture held at `at` as a new layer named `name`, one undo step.
  * An edit's result covers the picture exactly, whatever size the model gave it (`fit: 'fill'`) —
- * an upscale's after the picture is resampled to the result's size, in that same step, its pixels
- * otherwise shrunk back; regenerate's is masked by the selection it was prepared with, so the
- * model's drift outside it does not show. The picture changed since the edit was prepared, the
- * result and its mask land where the prepared frame stands (`landingOf`). A plain generation's is
- * placed as Place lays a picture. Answers whether it landed moved.
+ * an upscale's after the picture is resampled to the result's size (`grownTo`), in that same step,
+ * its pixels otherwise shrunk back, a result past the largest side said in the log; regenerate's
+ * is masked by the selection it was prepared with, so the model's drift outside it does not show.
+ * The picture changed since the edit was prepared, the result and its mask land where the
+ * prepared frame stands (`landingOf`). A plain generation's is placed as Place lays a picture.
+ * Answers whether it landed moved.
  */
 async function landResult(at: string, path: string, name: string, offer: PictureOffer) {
   const work = await editing(at)
@@ -132,20 +146,12 @@ async function landResult(at: string, path: string, name: string, offer: Picture
   // A drawing is laid in pixels at the size it lands at: the prepared frame's, or the picture's.
   const source = isVector(path) ? await rasterized(path, typeof fit === 'object' ? fit : now) : path
   const size = pictureSizeOf(await projectFs().read(source))
-  const larger =
-    fit === 'fill' &&
-    offer.edit !== null &&
-    AI_EDITS[offer.edit].grows &&
-    size !== null &&
-    !sameSize(size, now) &&
-    size.width >= now.width &&
-    size.height >= now.height &&
-    resizeRefusal(now, size) === null
+  const grown = grownTo(offer, fit, size, now)
   const layer = placedLayer(source, name, { fit })
   const selection =
     offer.selection && translateSelection(offer.selection, moved?.x ?? 0, moved?.y ?? 0)
   const parts = [
-    ...(larger && size ? [resampleKeeping(size.width, size.height, work.port)] : []),
+    ...(grown ? [resampleKeeping(grown.width, grown.height, work.port)] : []),
     addLayer(layer),
     ...(selection ? [addMaskKeeping(layer.id, selection, work.port)] : []),
   ]
@@ -154,6 +160,19 @@ async function landResult(at: string, path: string, name: string, offer: Picture
     () => (parts.length === 1 && only ? only : composed(commandId('ai:land', [layer.id]), parts)),
     `${source} could not be placed in ${work.at()}`,
   )
+  if (grown && size && !sameSize(grown, size))
+    writeLog(
+      'info',
+      'generator',
+      i18n.t('imageAi.landedFitted', {
+        name,
+        width: size.width,
+        height: size.height,
+        max: MAX_PICTURE_SIDE,
+        grownWidth: grown.width,
+        grownHeight: grown.height,
+      }),
+    )
   return moved !== null
 }
 

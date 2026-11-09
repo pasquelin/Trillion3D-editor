@@ -76,7 +76,7 @@ function drawPixelGrid(context: OverlayContext, scene: OverlayScene): void {
 
   const visible = visibleRect(viewport, host)
   // Bounded to the document, or the lines bleed over the checkerboard around it; and to the host,
-  // or every line of a 4096 document is emitted thirty times longer than the part on screen.
+  // or every line of a 2048 document is emitted many times longer than the part on screen.
   const left = clamp(visible.x, 0, size.width)
   const right = clamp(visible.x + visible.width, 0, size.width)
   const top = clamp(visible.y, 0, size.height)

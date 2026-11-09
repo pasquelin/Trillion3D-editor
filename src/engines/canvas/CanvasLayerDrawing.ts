@@ -272,7 +272,9 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
     fit: PixelLayer['fit'],
   ): Promise<void> {
     try {
-      await this.loadInto(layerId, this.options.urlOf(source), false, fit)
+      const fitted = await this.options.fitted?.(source)
+      if (fitted) this.drawBitmap(layerId, fitted, fit)
+      else await this.loadInto(layerId, this.options.urlOf(source), false, fit)
     } catch (error) {
       this.options.onProblem(source, error)
     }

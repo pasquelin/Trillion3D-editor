@@ -2986,8 +2986,6 @@
       "icon": "Ikon",
       "texture512": "Tekstur 512",
       "texture2048": "Tekstur 2048",
-      "texture4096": "Tekstur 4096",
-      "sky8192": "Langit 8K",
       "normal": "Normal datar",
       "roughness": "Kekasaran sedang",
       "mask": "Masker hitam"
@@ -2995,13 +2993,11 @@
     "imageTemplateHints": {
       "texture": "1024 × 1024 dengan latar putih: ukuran tekstur untuk dilukis",
       "transparent": "1024 × 1024 tanpa latar: sebuah pola, decal, atau elemen antarmuka",
-      "sky": "4096 × 2048, panorama 2:1 tempat langit tergantung di belakang adegan",
+      "sky": "2048 × 1024, panorama 2:1 tempat langit tergantung di belakang adegan",
       "screen": "1920 × 1080 dengan latar putih: layar judul, poster, atau tangkapan layar yang diretus",
       "icon": "256 × 256 tanpa latar: ikon objek atau tombol",
       "texture512": "512 × 512 dengan latar putih: tekstur kecil, ringan di memori",
       "texture2048": "2048 × 2048 dengan latar putih: tekstur yang dilihat dari dekat",
-      "texture4096": "4096 × 4096 dengan latar putih: medan, dekorasi besar",
-      "sky8192": "8192 × 4096: langit yang tetap tajam saat layar penuh",
       "normal": "1024 × 1024 dengan #8080ff: peta normal datar, untuk digali atau dibuat timbul",
       "roughness": "1024 × 1024 dengan abu-abu sedang: peta kekasaran untuk dibuat lebih terang (doff) atau lebih gelap (mengkilap)",
       "mask": "1024 × 1024 dengan hitam: masker untuk dilukis putih di tempat efek harus tampak"

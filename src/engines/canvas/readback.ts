@@ -38,9 +38,10 @@ export const straighteningPass = (): Filter =>
 /**
  * What `options` draws, laid into a texture of its own made straight on the GPU through `pass`:
  * laid onto a cleared texture, the straight colour lands as it is, nothing blended. On the GPU
- * because a loop over every byte on the page's thread walks a quarter of a gigabyte at each save of
- * a layer of 8192². Both textures in `format`: a float picture's light is read in its own floats
- * (`readFloat`). What it drew is let go, unless it is the target itself.
+ * because a loop over every byte on the page's thread took twice the pass and its read together at
+ * each save of a layer of 2048² (28 ms against 15). Both textures in `format`: a float picture's
+ * light is read in its own floats (`readFloat`). What it drew is let go, unless it is the target
+ * itself.
  */
 function straightened(
   renderer: Renderer,
@@ -125,11 +126,8 @@ export function straightCanvas(renderer: Renderer, options: ReadOptions, pass: F
   return canvas
 }
 
-/**
- * What a float read draws: a container — a layer's sprite, the world — over a frame of it, at
- * `resolution` pixels a pixel: 1 unless the read is reduced on the way, as a sky's look is.
- */
-export type FloatRead = { target: Container; frame: Rectangle; resolution?: number }
+/** What a float read draws: a container — a layer's sprite, the world — over a frame of it. */
+export type FloatRead = { target: Container; frame: Rectangle }
 
 /**
  * What `read` draws, read back as full floats, straight — what a save of a float picture writes,
@@ -141,12 +139,12 @@ export type FloatRead = { target: Container; frame: Rectangle; resolution?: numb
  */
 export function readFloat(
   renderer: Renderer,
-  { resolution = 1, ...read }: FloatRead,
+  read: FloatRead,
   pass: Filter,
   format: SurfaceFormat,
 ): FloatImage | null {
   if (!isWebGL2(renderer)) return null
-  const straight = straightened(renderer, { ...read, resolution }, pass, format)
+  const straight = straightened(renderer, { ...read, resolution: 1 }, pass, format)
   try {
     const { pixelWidth: width, pixelHeight: height } = straight.source
     const pixels = new Float32Array(width * height * 4)

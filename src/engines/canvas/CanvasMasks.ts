@@ -48,7 +48,7 @@ export abstract class CanvasMasks extends CanvasStructure {
 
   /**
    * Swaps what a mask shows and hides. Its own undo: the history runs it again rather than keeping
-   * the mask before and after (`invertMaskStep`), which at 4096² was 128 MiB an invert. `false`
+   * the mask before and after (`invertMaskStep`), which at 2048² was 32 MiB an invert. `false`
    * when the layer has no mask to reach.
    */
   invertMask(layerId: string): boolean {

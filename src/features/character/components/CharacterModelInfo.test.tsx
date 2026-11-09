@@ -58,6 +58,7 @@ const INFO: ModelInfo = {
         picture: { bytes: new Uint8Array(4) },
         path: 'Models/Crate.glb#images/3.png',
         refusal: null,
+        size: null,
       },
     },
   ],

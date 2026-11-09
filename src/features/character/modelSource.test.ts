@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
+import { pictureHeader } from '@/features/image/canvasHost-fixtures'
+import { useProjectStore } from '@/stores/project'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { modelSourceFacts } from './modelSource'
 
 const JSON_CHUNK = 0x4e4f534a
@@ -50,6 +53,7 @@ describe('a glTF source, read for what its compile keeps by number', () => {
       picture: { bytes: new Uint8Array([3, 4, 5, 6]) },
       path: 'Models/Crate.glb#images/0.jpg',
       refusal: null,
+      size: null,
     })
   })
 
@@ -125,6 +129,21 @@ describe('a glTF source, read for what its compile keeps by number', () => {
       name: 'Wood Base.png',
       picture: { path: 'Imports/Chest/maps/Wood Base.png' },
     })
+  })
+
+  // Past the largest side the image editor opens it only reduced: said before it is opened.
+  it('gives the size of a picture beside the source, off its header', async () => {
+    useProjectStore.setState({
+      fs: memoryFileSystem({ 'Imports/Chest/maps/Wood.png': pictureHeader(4096, 2048) }),
+    })
+    onTestFinished(() => useProjectStore.setState({ fs: null }))
+
+    const facts = await modelSourceFacts(
+      gltfText({ images: [{ uri: 'maps/Wood.png' }] }),
+      'Imports/Chest/Chest.gltf',
+    )
+
+    expect(facts?.images[0]?.size).toEqual({ width: 4096, height: 2048 })
   })
 
   it('reads the names of a .gltf whose buffer is in another file, and its pictures beside it', async () => {

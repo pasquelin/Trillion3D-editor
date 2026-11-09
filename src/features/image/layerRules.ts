@@ -117,6 +117,7 @@ type LayerRefusal =
   | 'floatGrade'
   | 'floatExport'
   | 'floatAi'
+  | 'upscaleFull'
   | 'sendNoPixels'
 
 /** What a menu's tooltip says of each, in the words of what to do first. */
@@ -180,6 +181,7 @@ export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
   floatGrade: 'adjustment.floatRefused',
   floatExport: 'imageMenu.needs.bytes',
   floatAi: 'imageAi.needs.float',
+  upscaleFull: 'imageAi.needs.upscaleRoom',
   sendNoPixels: 'imageAi.needs.pixels',
 }
 
@@ -294,6 +296,7 @@ export function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer
       'This picture holds light in floats (.hdr, .exr): a PNG, JPEG, WebP or PSD holds bytes and would cut the light past 1 — save it as it is (image.save)',
     floatAi:
       'This picture holds light in floats (.hdr, .exr): the models take and give pictures in bytes, which would cut its light past 1 — hand them a picture of bytes (.png, .jpg, .webp)',
+    upscaleFull: `The picture is already ${MAX_PICTURE_SIDE} pixels on a side, the largest a picture has: an upscale has no room left to add a pixel`,
     sendNoPixels: `${name} is a group or an adjustment layer, with no pixels of its own to hand a model: arm a pixel, text or shape layer, or hand the whole picture (from: picture)`,
     sourceUnset: `Nothing was painted on ${name}: the clone stamp and the healing brush copy from a source, and none was given — give one (source)`,
     sourceOff: `Nothing was healed on ${name}: at the first point, the healing brush reads its source — the brush’s disc and the ring of pixels just around it — and there it leaves ${name}’s pixels; give a source further from the layer’s edges, where the brush and its ring lie wholly on the layer, best a clean place with the same texture as the flaw’s`,
@@ -658,6 +661,10 @@ const flatBytesRefusal = (held: Held): Refused | LayerRefusal | null =>
 const modelRefusal = (held: Held): Refused | LayerRefusal | null =>
   (held.state.depth ? 'floatAi' : null) ?? composedRefusal(held)
 
+/** Whether an upscale has room to add pixels: none once the picture is at the largest side. */
+const upscaleRefusal = ({ width, height }: Size): LayerRefusal | null =>
+  Math.max(width, height) >= MAX_PICTURE_SIDE ? 'upscaleFull' : null
+
 /** A model edit of the picture (`image.prepareAiEdit`): `edit` handed to its action. */
 const aiEditing = (
   edit: AiEdit,
@@ -829,7 +836,8 @@ const PICTURE_OPERATIONS = {
   aiRegenerate: aiEditing('regenerate', held => modelRefusal(held) ?? selectionRefusal(held.path)),
   aiExtend: aiEditing('extend'),
   aiCutout: aiEditing('cutout'),
-  aiUpscale: aiEditing('upscale'),
+  // Already at the largest side, it would gain no pixel: refused, greyed with the reason.
+  aiUpscale: aiEditing('upscale', held => modelRefusal(held) ?? upscaleRefusal(held.state)),
   aiVectorize: aiEditing('vectorize'),
   // The Generator's « Open picture » row: what of it a generation is handed.
   sendPicture: { action: 'generator.usePicture', input: { from: 'picture' }, rule: modelRefusal },

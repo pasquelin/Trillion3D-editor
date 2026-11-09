@@ -304,8 +304,13 @@ describe('the layers of a picture', () => {
     await act('image.mergeDown')
 
     expect(names()).toEqual(['Wall'])
+    // The upper layer leaves the stack: its surface goes to the merge's keep as it leaves.
     expect(called('keepSurfaces')).toEqual([
-      [['layer-1', 'layer-1:mask'], expect.stringMatching(`^layer:merge-down:${layerId}:`)],
+      [
+        ['layer-1', 'layer-1:mask'],
+        expect.stringMatching(`^layer:merge-down:${layerId}:`),
+        [layerId],
+      ],
     ])
     expect(called('mergeInto')).toEqual([['layer-1', [layerId]]])
     canvasSteps.undo(WALL)
@@ -863,14 +868,14 @@ describe('what the drawing tools do', () => {
     await act('image.crop', { x: 2, y: 1, width: 100, height: 2 })
 
     expect(stack()).toMatchObject({ width: 6, height: 2 })
-    expect(called('keepSurfaces')).toEqual([[null, expect.stringMatching(/^canvas:crop:/)]])
+    expect(called('keepSurfaces')).toEqual([[null, expect.stringMatching(/^canvas:crop:/), []]])
     expect(called('cropSurfaces')).toEqual([[{ x: 2, y: 1, width: 6, height: 2 }, expect.any(Map)]])
     canvasSteps.undo(WALL)
     expect(stack()).toMatchObject({ width: 8, height: 4 })
     expect(called('restoreSurfaces')).toEqual([['kept']])
   })
 
-  // A crop of five 4096² layers keeps 320 MiB of the GPU: nothing undoes it once its entry is gone.
+  // A crop of five 2048² layers keeps 80 MiB of the GPU: nothing undoes it once its entry is gone.
   it('lets go of what a crop kept once its entry leaves the history, and not before', async () => {
     await act('image.crop', { x: 2, y: 1, width: 4, height: 2 })
     await act('image.addLayer', { name: 'Ink' })
@@ -1987,7 +1992,7 @@ describe('turning, mirroring and resampling a picture', () => {
 
     await act('image.resizeImage', { scale: 0.5 })
     expect([stack().width, stack().height]).toEqual([8, 4])
-    await expect(act('image.resizeImage', { scale: 10000 })).rejects.toThrow(/1 to 8192/)
+    await expect(act('image.resizeImage', { scale: 10000 })).rejects.toThrow(/1 to 2048/)
     await expect(act('image.resizeImage', {})).rejects.toThrow(/Name the new size/)
   })
 

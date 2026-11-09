@@ -123,6 +123,12 @@ export type CanvasEngineOptions = {
    * Injected: the engine knows no file system, and the page serves project files under its own URL.
    */
   urlOf: (source: string) => string
+  /**
+   * The picture a pixel layer names, decoded already reduced when it is past the largest side a
+   * picture has — never held whole on the card —, or null to load it as it is (`urlOf`). Absent,
+   * every picture loads as it is.
+   */
+  fitted?: (source: string) => Promise<ImageBitmap | null>
   /** A picture or a face that would not load: told, never thrown — the stack draws without it. */
   onProblem: (subject: string, error: unknown) => void
   /**

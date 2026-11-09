@@ -1481,8 +1481,9 @@ Mesures : `docs/fr/audit-performances.md`.
   sans dire si un `Float32Array` donne une texture en flottants (la voie `hdr` du moteur,
   `rgba16float` ou `rgba32float`) qu'une carte de `meshBasic({ sky: true })` peut porter et changer
   en place : non mesuré. Chaque retouche réécrit aussi l'image entière (relue, décodée et étalonnée
-  sur la page) : mesuré dans l'éditeur, enregistrer un ciel de 4096 × 2048 en RGBE (lecture des
-  flottants, encodage) prend 248 ms, avant la relecture du ciel.
+  sur la page) : mesuré dans l'éditeur, enregistrer un ciel en RGBE (lecture des flottants,
+  encodage) prenait 248 ms quand un ciel avait quatre fois les pixels d'aujourd'hui ; à 2048 × 1024,
+  le travail est quatre fois moindre (non remesuré), avant la relecture du ciel.
 - **En attendant** : le fond du ciel montre la lumière coupée au blanc après son étalonnage ; la
   lumière du ciel et les reflets ont la lumière entière. L'éditeur publie au plus une image par
   quart de seconde de calme (`SETTLE_MS`).

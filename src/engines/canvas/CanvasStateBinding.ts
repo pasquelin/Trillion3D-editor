@@ -88,14 +88,10 @@ export abstract class CanvasStateBinding {
    * removing a layer are all undoable, and the tree an undo restores says nothing about pixels:
    * destroyed here, a layer came back holding its fill and nothing that had been painted on it.
    *
-   * Oldest evicted first, under the same budget as the undo tiles. What eviction costs is the
-   * undo of a very old merge on a very large document, which is the same bargain `PixelPatches`
-   * already makes — and the alternative is holding every departed texture for the session.
+   * Oldest let go first, in the card's one budget for an undo (`cardBudget.ts`): the alternative is
+   * holding every departed texture for the session.
    */
   protected readonly departed = new Map<string, LayerSurface>()
-
-  /** What `departed` holds, in bytes — kept running rather than re-summed on every insert. */
-  protected kept = 0
 
   /** The pointer this panel holds for the length of a gesture — see `capture`. */
   protected captured: number | null = null

@@ -2,6 +2,10 @@
   "image": {
     "loading": "Abrindo a imagem…",
     "unreadable": "Esta imagem não abre no editor: {{message}}",
+    "tooLarge": "Esta imagem tem {{width}} × {{height}} pixels: o editor de imagens aceita imagens de até {{max}} pixels de lado. Reduzida, ela abre no maior tamanho que cabe, mantendo as proporções, e sem ser salva: nada é gravado no arquivo antes de ⌘S.",
+    "reduce": "Reduzir para {{max}} px",
+    "reduceHint": "Abre a imagem reduzida a {{max}} pixels no seu maior lado, mantendo as proporções. O arquivo permanece como está até que você salve (⌘S), o que o grava no novo tamanho.",
+    "rereadReduced": "{{path}} foi reescrito em {{width}} × {{height}}, mais que os {{max}} px que uma imagem pode ter de lado: ela é mostrada reduzida, não salva, com o arquivo intacto até ⌘S.",
     "noWebgl": "O editor de imagens desenha com WebGL, que este navegador não lhe forneceu: os traços e os preenchimentos não serão aplicados como deveriam. Ative a aceleração por hardware ou abra o editor em um navegador com WebGL 2.",
     "savedBeside": "{{source}} não é um PNG: as edições são salvas em {{path}}, que é aberto no lugar dele. O original fica como estava.",
     "savedBesideStays": "{{source}} não é um PNG: as suas edições são salvas em {{path}}, mas uma aba já guarda esse caminho. {{source}} continua aberto, ainda modificado.",
@@ -817,7 +821,8 @@
     "needs": {
       "key": "Adicione primeiro uma chave de API Scenario (Configurações › Chaves de API).",
       "float": "Esta imagem guarda luz em ponto flutuante (.hdr, .exr): os modelos recebem e devolvem imagens em bytes, o que cortaria a luz acima de 1.",
-      "pixels": "A camada ativa é um grupo ou uma camada de ajuste: ela não tem pixels para dar ao modelo. Escolha uma camada de pixels, de texto ou de forma."
+      "pixels": "A camada ativa é um grupo ou uma camada de ajuste: ela não tem pixels para dar ao modelo. Escolha uma camada de pixels, de texto ou de forma.",
+      "upscaleRoom": "A imagem já tem {{max}} pixels de lado, o maior tamanho que uma imagem pode ter: uma ampliação não acrescentaria nenhum pixel."
     },
     "layerRegenerate": "Regeneração",
     "layerExtend": "Extensão",
@@ -827,6 +832,7 @@
     "landedAside": "“{{name}}” não volta à sua imagem, que foi fechada desde então: o resultado fica no projeto ({{files}}).",
     "landFailed": "{{file}} não pôde ser colocado em {{picture}}: ele fica no projeto.",
     "landedMoved": "{{name}}: a imagem {{picture}} mudou desde que o retoque foi preparado; o resultado foi aplicado no tamanho e no lugar que tinha então, sem ser esticado.",
+    "landedFitted": "{{name}}: o modelo devolveu {{width}} × {{height}} px, mais que os {{max}} px que uma imagem pode ter de lado; a imagem é ampliada para {{grownWidth}} × {{grownHeight}}, e o resultado, reduzido para cobri-la.",
     "notLanded": "{{name}}: o resultado não pôde ser aplicado na imagem; seus arquivos continuam no projeto.",
     "changedWhilePrepared": "A imagem mudou de tamanho durante a preparação de Estender: ela não foi ampliada. Execute Estender novamente.",
     "extendTitle": "Estender a imagem",

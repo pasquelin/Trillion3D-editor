@@ -262,7 +262,31 @@ describe('loading a picture into a layer', () => {
     engine.apply(stacked([pixelLayer('layer-1', 'Background'), laid]))
     await flushMicrotasks()
 
-    expect(canvasGpu().loaded).toEqual([{ src: '/@project/test-project/asset-7', parser: 'texture' }])
+    expect(canvasGpu().loaded).toEqual([
+      { src: '/@project/test-project/asset-7', parser: 'texture' },
+    ])
+  })
+
+  // Past the largest side, a picture is decoded already reduced (`fitted`): never loaded whole.
+  it('draws a picture decoded reduced from its bitmap, then lets the bitmap go', async () => {
+    let closed = 0
+    const bitmap = { width: 2048, height: 512, close: () => void (closed += 1) }
+    const laid = { ...pixelLayer('a', 'A'), source: 'asset-7' }
+    // `as`: the engine reads a bitmap's size and closes it, all this one has.
+    const fitted = async () => bitmap as unknown as ImageBitmap
+    const { engine } = await mounted(DEFAULT_CANVAS, 'brush', undefined, { fitted })
+    canvasGpu().loaded = []
+
+    engine.apply(stacked([pixelLayer('layer-1', 'Background'), laid]))
+    await flushMicrotasks()
+
+    expect(canvasGpu().loaded).toEqual([])
+    // 2048 × 512 shrunk into the 1024² document, its proportions kept, and centred.
+    expect(canvasGpu().sprites.at(-1)).toMatchObject({
+      size: { width: 1024, height: 256 },
+      position: { x: 0, y: 384 },
+    })
+    expect(closed).toBe(1)
   })
 
   // Once, when it is born: redrawing on every state would repaint over what has been painted.

@@ -26,13 +26,12 @@ describe('a picture of range opened for a viewer', () => {
     )
   })
 
-  it('is a picture painted unsaved hung as painted: reduced as a file is, and opaque', () => {
+  it('is a picture painted unsaved hung as painted, at its own size, and opaque', () => {
     const clear = Float32Array.from(PIXELS, (value, at) => (at % 4 === 3 ? 0.5 : value))
-    const { image } = paintedPanorama({ width: WIDTH, height: HEIGHT, pixels: clear }, 24)
-    const opaque = Float32Array.from(PIXELS)
+    const { image } = paintedPanorama({ width: WIDTH, height: HEIGHT, pixels: clear })
 
-    expect(image).toEqual(reduceLinear({ width: WIDTH, height: HEIGHT, pixels: opaque }, 24))
-    const small = paintedPanorama({ width: 1, height: 1, pixels: Float32Array.of(5, 4, 3, 0) }, 24)
+    expect(image).toEqual({ width: WIDTH, height: HEIGHT, pixels: Float32Array.from(PIXELS) })
+    const small = paintedPanorama({ width: 1, height: 1, pixels: Float32Array.of(5, 4, 3, 0) })
     expect([...small.image.pixels]).toEqual([5, 4, 3, 1])
   })
 

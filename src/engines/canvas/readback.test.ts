@@ -159,7 +159,7 @@ describe('reading the GPU back', () => {
     expect(filter?.fragment).toContain('colour.rgb / colour.a')
   })
 
-  // On the page's thread, every byte of an 8192² layer is a quarter of a gigabyte a save.
+  // On the page's thread, a loop over every byte of a 2048² layer took twice the pass and its read.
   it('makes WebGL 2’s straight on the GPU, in one pass through the engine’s own', () => {
     const { handed, drawn } = renderer(1)
     const straightening = pass()

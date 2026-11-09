@@ -32,7 +32,8 @@ const MEDIAN_MOST = Math.max((2 * MEDIAN_SQUARE + 1) ** 2, 2 * MEDIAN_LINE + 1)
 /**
  * What every pass shares, after the canvas's own prelude (`FRAGMENT_PRELUDE`): GLSL ES 3.00 from the
  * first line — without it Pixi compiles a fragment as ES 1.00: no `texelFetch`, no unsigned or
- * integer arithmetic — at full precision, as a 4096-pixel texture needs to address a pixel.
+ * integer arithmetic — at full precision, as a 2048-pixel texture needs to address a pixel's
+ * centre.
  */
 const PRELUDE = /* glsl */ `${FRAGMENT_PRELUDE}
 ${PIXEL_HERE}

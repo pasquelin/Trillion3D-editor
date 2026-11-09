@@ -58,15 +58,16 @@ describe('the mask of Regenerate', () => {
     ])
   })
 
-  it('covers the whole picture past the selection’s cell cap, each cell a block of pixels', async () => {
-    const size = { width: 4096, height: 2048 }
+  // The largest picture, a pixel a cell: the selection's edge where it is, to the pixel.
+  it('covers the largest picture, its edge on the very pixel', async () => {
+    const size = { width: 2048, height: 1024 }
     const mask = await selectionMask(
-      { kind: 'rect', rect: { x: 0, y: 0, width: 2048, height: 2048 } },
+      { kind: 'rect', rect: { x: 0, y: 0, width: 1024, height: 1024 } },
       size,
     )
-    expect(mask.pixels.length).toBe(4096 * 2048 * 4)
+    expect(mask.pixels.length).toBe(2048 * 1024 * 4)
     const grey = (x: number, y: number) => mask.pixels[(y * size.width + x) * 4]
-    expect([grey(0, 0), grey(2040, 1000), grey(2060, 1000), grey(4095, 2047)]).toEqual([
+    expect([grey(0, 0), grey(1023, 500), grey(1024, 500), grey(2047, 1023)]).toEqual([
       255, 255, 0, 0,
     ])
   })

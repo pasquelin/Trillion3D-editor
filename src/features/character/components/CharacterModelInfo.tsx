@@ -223,7 +223,11 @@ export function CharacterModelInfo({ path }: { path: string }) {
                 )
               }
               title={source?.name ?? t('character.info.textureAt', { rank: at + 1 })}
-              subtitle={[t('character.info.size', { width, height }), slotWords(slots)]
+              // The source's own size, what the image editor opens, else the compiled one.
+              subtitle={[
+                t('character.info.size', source?.size ?? { width, height }),
+                slotWords(slots),
+              ]
                 .filter(Boolean)
                 .join(' · ')}
               actions={<EditImage source={source} stale={info?.stale ?? false} />}

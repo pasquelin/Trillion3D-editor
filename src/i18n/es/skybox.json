@@ -60,7 +60,7 @@
     "openSource": "Abrir el archivo",
     "openSourceHint": "Haz doble clic para ver esta imagen o este vídeo tal cual",
     "newSource": "Nueva imagen de cielo",
-    "newSourceHint": "Crea un panorama en blanco de 4096 × 2048 (el formato 2:1 de un cielo), lo cuelga de este cielo y lo abre en el editor de imágenes: lo que pintes redibuja al instante el cielo de la escena, incluso antes de guardar",
+    "newSourceHint": "Crea un panorama en blanco de 2048 × 1024 (el formato 2:1 de un cielo), lo cuelga de este cielo y lo abre en el editor de imágenes: lo que pintes redibuja al instante el cielo de la escena, incluso antes de guardar",
     "generate": "Generar un cielo",
     "generateHint": "Abre el panel Generación en la familia Cielo. El panorama se archivará en Skyboxes y podrás colgarlo aquí cuando quieras",
     "sourceGone": "El archivo de este cielo ya no está en el proyecto: se ha movido o se ha eliminado.",

@@ -9,7 +9,7 @@ import { toDocument } from './viewport'
 import type { LayerSurface } from './canvasEngineSupport1'
 import { invert, isShift, movedBy, type Affine } from './layerSpace'
 import { CanvasLayerDrawing } from './CanvasLayerDrawing'
-import { textureIn, weightOf } from './surfaceFormat'
+import { textureIn } from './surfaceFormat'
 
 export abstract class CanvasHitArea extends CanvasLayerDrawing {
   protected abstract captionAt(point: Point): TextLayer | null
@@ -59,13 +59,8 @@ export abstract class CanvasHitArea extends CanvasLayerDrawing {
 
     // A layer coming back from an undo takes its own pixels again. Only when the surface still
     // matches the frame: one held across a crop or a turn holds the sides the document dropped.
-    const held = this.departed.get(key)
+    const held = this.takeHeld(key)
     if (held) {
-      // Its bytes leave the pool with it, or `kept` only ever climbs: a dozen merge-then-undo
-      // cycles then put it past the budget with `departed` empty, and the next departure evicts
-      // the surface it was just handed — the layer comes back blank, which is the whole defect.
-      this.kept -= weightOf(held.texture)
-      this.departed.delete(key)
       if (sameSize(held.texture, this.state)) {
         this.surfaces.set(key, held)
         // Its pixels are the ones it left with: their version stands, and the bytes a save

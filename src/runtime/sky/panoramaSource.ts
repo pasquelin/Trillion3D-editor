@@ -5,7 +5,7 @@ import { meanGrid, meanPicture } from '@shared/domain/meanGrid'
 import { decodeRgbe, isRgbe } from '@shared/domain/rgbe'
 import { loadedVideo } from '@/engines/video/videoFile'
 import { isSkyVideo } from '@/model/skybox'
-import { addRowsLinear, encodeBytes, reduceLinear } from './grading'
+import { addRowsLinear, encodeBytes } from './grading'
 import type { PanoramaImage } from './panorama'
 
 /**
@@ -131,13 +131,10 @@ export async function openPicture(
 
 /**
  * A float picture being painted, hung as it stands: its light straight from the image editor, no
- * file written and read between — read back already as wide as the widest dome hanging it, reduced
- * further only for a narrower one (`reduceLinear`), and opaque, as a sky reads a file. Its pixels
- * are the sky's from then on.
+ * file written and read between — at most 2048 wide, as every picture the editor paints, no wider
+ * than any dome — and opaque, as a sky reads a file. Its pixels are the sky's from then on.
  */
-export function paintedPanorama(light: FloatImage, maxWidth: number): PanoramaPicture {
-  if (light.width > maxWidth)
-    return { kind: 'picture', image: reduceLinear(light, maxWidth), release: () => undefined }
+export function paintedPanorama(light: FloatImage): PanoramaPicture {
   for (let at = 3; at < light.pixels.length; at += 4) light.pixels[at] = 1
   return { kind: 'picture', image: light, release: () => undefined }
 }

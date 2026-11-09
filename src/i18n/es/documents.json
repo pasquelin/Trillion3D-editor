@@ -2986,8 +2986,6 @@
       "icon": "Icono",
       "texture512": "Textura 512",
       "texture2048": "Textura 2048",
-      "texture4096": "Textura 4096",
-      "sky8192": "Cielo 8K",
       "normal": "Normal neutra",
       "roughness": "Rugosidad media",
       "mask": "Máscara negra"
@@ -2995,13 +2993,11 @@
     "imageTemplateHints": {
       "texture": "1024 × 1024 sobre fondo blanco: el tamaño de una textura para pintar",
       "transparent": "1024 × 1024 sin fondo: un patrón, una calcomanía, un elemento de interfaz",
-      "sky": "4096 × 2048, el panorama 2:1 que un cielo cuelga detrás de la escena",
+      "sky": "2048 × 1024, el panorama 2:1 que un cielo cuelga detrás de la escena",
       "screen": "1920 × 1080 sobre fondo blanco: una pantalla de título, un cartel, una captura retocada",
       "icon": "256 × 256 sin fondo: un icono de objeto o de botón",
       "texture512": "512 × 512 sobre fondo blanco: una textura pequeña, ligera en memoria",
       "texture2048": "2048 × 2048 sobre fondo blanco: una textura vista de cerca",
-      "texture4096": "4096 × 4096 sobre fondo blanco: un terreno, un gran decorado",
-      "sky8192": "8192 × 4096: un cielo nítido incluso a pantalla completa",
       "normal": "1024 × 1024 en #8080ff: un mapa de normales plano, para excavar o repujar",
       "roughness": "1024 × 1024 en gris medio: un mapa de rugosidad para aclarar (mate) u oscurecer (brillante)",
       "mask": "1024 × 1024 en negro: una máscara para pintar de blanco donde debe aparecer el efecto"
