@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BLEND_MODES, type BlendMode } from '@shared/domain/canvasBlend'
+import type { BlendMode } from '@shared/domain/canvasBlend'
 import { snap } from '@shared/numeric'
 import { TO_DEGREES } from '@shared/vec3'
 import { PropertyRow } from '@/components/PropertyRow'
@@ -20,12 +20,12 @@ import {
 import { NumberRow, ToggleRow, Vec2Field } from '@/features/details/fields'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT } from '@/helpers/tooltip'
-import { blendRefusal, refusalWords } from '../layerRules'
 import { AdjustmentSettings } from './AdjustmentSettings'
+import { blendHint, blendOptions } from './blendOptions'
 import { usePickedLayers, type PictureStack } from './frontPicture'
 import { LayerMaskSection } from './LayerMaskSection'
 import { LayerShapeSection } from './LayerShapeSection'
-import { BLEND_NAMES, KIND_NAMES, LOCK_WORDS } from './layerWords'
+import { KIND_NAMES, LOCK_WORDS } from './layerWords'
 
 type LayerDetailsProps = { path: string; state: PictureStack; layer: Layer }
 
@@ -80,22 +80,10 @@ export function LayerDetails({ path, state, layer }: LayerDetailsProps) {
       <PropertySection title={t('imageDetails.compositing')} scId="image.compositing">
         <SelectField<BlendMode>
           label={t('imageDetails.blend')}
-          hint={HINT_LEFT(
-            [t('imageDetails.blendHint'), state.depth && refusalWords('floatBlend')]
-              .filter(Boolean)
-              .join(' '),
-          )}
+          hint={HINT_LEFT(blendHint(t('imageDetails.blendHint'), state))}
           value={mixedBlend ? null : layer.blend}
           unnamedLabel={t('details.multipleValues')}
-          // On a float picture, the blends that read tones under 1 greyed, saying why (rule 9).
-          options={BLEND_MODES.map(mode => {
-            const refused = blendRefusal(state, mode)
-            return {
-              value: mode,
-              label: t(BLEND_NAMES[mode]),
-              ...(refused ? { disabled: true, tip: refusalWords(refused) } : {}),
-            }
-          })}
+          options={blendOptions(state, t)}
           scId="image.blend"
           onChange={blend => setAll({ blend })}
         />

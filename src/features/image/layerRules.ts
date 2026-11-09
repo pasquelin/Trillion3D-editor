@@ -433,9 +433,20 @@ const pickedAdjustmentRefusal = (path: string, state: CanvasState): LayerRefusal
 export const maskRefusal = (layer: Layer | null): LayerRefusal | null =>
   !layer ? 'noLayer' : layer.mask ? null : 'noMask'
 
-/** `image.setLayerStyle`: a layer with pixels of its own — a group or an adjustment wears none. */
-export const styleRefusal = (layer: Layer | null): LayerRefusal | null =>
-  !layer ? 'noLayer' : holdsPixels(layer) ? null : 'styleless'
+/**
+ * `image.setLayerStyle`: a layer with pixels of its own — a group or an adjustment wears none —,
+ * and a style's own blend (`blend`, the colour overlay's) one the picture takes: on a float
+ * picture's light, a blend that reads tones under 1 would cut it (`blendRefusal`).
+ */
+export function styleRefusal(
+  layer: Layer | null,
+  state?: Pick<CanvasState, 'depth'>,
+  blend?: BlendMode,
+): LayerRefusal | null {
+  if (!layer) return 'noLayer'
+  if (!holdsPixels(layer)) return 'styleless'
+  return state && blend ? blendRefusal(state, blend) : null
+}
 
 /**
  * A style asked for with nothing else — Image › Layer styles: added, or switched on; where it is

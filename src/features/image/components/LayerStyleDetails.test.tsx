@@ -4,6 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { fireEvent, render, screen } from '@/testing/library-fixtures'
 import { i18n } from '@/i18n/i18n'
 import {
+  DEFAULT_CANVAS,
   pixelLayer,
   WHITE,
   type Layer,
@@ -11,6 +12,7 @@ import {
   type LayerStyles,
 } from '@/engines/canvas/canvasState'
 import { defaultStyle, STYLE_FIELDS } from '@/engines/canvas/layerStyles'
+import { canvasEntryOf, holdCanvas, markCanvasReady } from '@/stores/canvases'
 import { useCanvasViews } from '@/stores/canvasViews'
 import {
   calls,
@@ -86,6 +88,28 @@ describe('the style picked in the Layers panel', () => {
     expect(field('image.style.colorOverlay.blend')).not.toBeNull()
     expect(screen.queryByRole('switch', { name: t('layerStyle.colorOverlay') })).toBeNull()
     expect(calls).toEqual([])
+  })
+
+  // Rule 9: what would cut a float picture's light is offered greyed, saying why.
+  it('greys the blends a float picture refuses, as the layer’s own are', () => {
+    holdCanvas(
+      PICTURE,
+      {
+        ...DEFAULT_CANVAS,
+        layers: [wearing({ colorOverlay: defaultStyle('colorOverlay') })],
+        activeLayerId: 'paint',
+        depth: 'float',
+      },
+      [],
+    )
+    markCanvasReady(canvasEntryOf(PICTURE)?.generation ?? 0)
+    useCanvasViews.getState().setPickedPart(PICTURE, { kind: 'style', id: 'colorOverlay' })
+    render(<ImageDetails path={PICTURE} />)
+
+    const options = [...control('image.style.colorOverlay.blend').querySelectorAll('option')]
+    const disabled = (mode: string) => options.find(option => option.value === mode)?.disabled
+    expect(disabled('screen')).toBe(true)
+    expect(disabled('multiply')).toBe(false)
   })
 
   it('offers the colour overlay every blend a layer has', () => {

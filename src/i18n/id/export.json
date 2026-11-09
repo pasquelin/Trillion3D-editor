@@ -2,6 +2,10 @@
   "export": {
     "done": "Game diekspor: {{file}} ({{files}} file, {{size}})",
     "doneFolder": "Game diekspor ke folder {{folder}} ({{files}} file)",
+    "waitingCompiles": "Ekspor menunggu kompilasi yang sedang berjalan sebelum membangun game: {{models}}.",
+    "compileFailed": "Game tidak diekspor: kompilasi {{model}} gagal, dan game akan tetap memakai model seperti sebelumnya. Kompilasi ulang, lalu ekspor.",
+    "compileCancelled": "Game tidak diekspor: kompilasi {{model}} dihentikan, dan game akan tetap memakai model seperti sebelumnya. Kompilasi ulang, lalu ekspor.",
+    "compileBridgeLost": "Game tidak diekspor: jembatan MCP berhenti saat mengompilasi {{models}}. Hidupkan ulang jembatan dan kompilasi ulang, lalu ekspor.",
     "unsaved": {
       "title": "Simpan sebelum mengekspor?",
       "body": "Ekspor mengambil file seperti yang tersimpan. Dokumen-dokumen ini punya perubahan yang belum disimpan: {{files}}",

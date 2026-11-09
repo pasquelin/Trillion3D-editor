@@ -1,13 +1,11 @@
 import { Geometry, Mesh, type RenderTexture, Shader, Texture, type Renderer } from 'pixi.js'
-import type { Size } from '../core/geometry'
-import { BYTES, type SurfaceFormat } from './surfaceFormat'
 import { TextureSpares } from './textureSpares'
 
 /**
  * What runs the canvas's own GPU passes on one renderer — the layer styles' (`stylePasses.ts`) and
  * the Filter menu's (`filterPasses.ts`): each pass a mesh over a unit quad with its own shader,
  * built at its first use and probed before it draws (`failureOf`), and the textures the runs write
- * into kept for the next (`borrow`, `giveBack`).
+ * into kept for the next (`spares`).
  *
  * A mesh rather than a filter: a filter draws its node into a texture of Pixi's pool first, rounded
  * up to a power of two — a 4128-pixel source then borrows and keeps an 8192² texture, 256 MiB — and
@@ -113,7 +111,11 @@ export class MeshPasses<Name extends string> {
   private readonly built = new Map<Name, { mesh: Mesh<Geometry, Shader>; shader: Shader }>()
   private readonly failures = new Map<Name, string | null>()
   private geometry: Geometry | null = null
-  private readonly spares: TextureSpares
+  /**
+   * The textures the runs write into, kept for the next (`take`, `give`) — a float picture's passes
+   * take them in its format, and never write through bytes.
+   */
+  readonly spares: TextureSpares
 
   /** `room`: how many bytes of textures handed back are kept, the oldest first to go past it. */
   constructor(
@@ -163,29 +165,6 @@ export class MeshPasses<Name extends string> {
     for (const key of textures) resources[key] = Texture.WHITE.source
   }
 
-  /**
-   * A texture of `size` to write into, until it is handed back — in `format`: a float picture's
-   * passes never write through bytes.
-   */
-  borrow(size: Size, format: SurfaceFormat = BYTES): RenderTexture {
-    return this.spares.take(size, format)
-  }
-
-  /** A borrowed texture back, kept for the next run — the oldest let go past the room. */
-  giveBack(texture: RenderTexture): void {
-    this.spares.give(texture)
-  }
-
-  /** Lets go of the spare textures of no size in `sizes`: what the next runs will not take. */
-  keepOnly(sizes: readonly Size[]): void {
-    this.spares.keepOnly(sizes)
-  }
-
-  /** Lets go of every spare texture: none may be written for a long while. */
-  release(): void {
-    this.spares.release()
-  }
-
   dispose(): void {
     for (const { mesh, shader } of this.built.values()) {
       shader.destroy()
@@ -194,7 +173,7 @@ export class MeshPasses<Name extends string> {
     this.built.clear()
     this.geometry?.destroy()
     this.geometry = null
-    this.release()
+    this.spares.release()
   }
 
   private pass(name: Name): { mesh: Mesh<Geometry, Shader>; shader: Shader } {

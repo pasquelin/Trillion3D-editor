@@ -1,4 +1,4 @@
-import { messageOf } from '@shared/guards'
+import { isRecord, messageOf } from '@shared/guards'
 import { actionNamed, runAction } from '@/core/actions/registry'
 import { modelsCompiledFrom } from '@/features/compile/sourceModels'
 import { keyedQueue } from '@/helpers/keyedQueue'
@@ -49,7 +49,7 @@ const originalOf = (manifest: string, source: string): string =>
  * Every model compiled from `source`, `first` first when given — by its folder, which a compiled
  * cache may name by another manifest.
  */
-export async function modelsOf(source: string, first?: string): Promise<string[]> {
+async function modelsOf(source: string, first?: string): Promise<string[]> {
   const found = await modelsCompiledFrom(source)
   if (first === undefined) return found
   const own = normalizePath(first)
@@ -77,6 +77,10 @@ async function recompile(manifest: string): Promise<unknown> {
 
 /** A model compiled again, or why not: what an edit answers of each model of its source. */
 export type Recompiled = { model: string; job: unknown; error: string | null }
+
+/** The id of the job a recompile started (`compile.wait` waits on it), or null for none. */
+export const jobIdOf = ({ job }: Recompiled): string | null =>
+  isRecord(job) && typeof job.id === 'string' ? job.id : null
 
 /**
  * Each model compiled again, a refusal answered in its place rather than thrown: the source is
@@ -124,10 +128,7 @@ export async function editSource(
   // Before anything is written: an edit that refuses leaves no trace.
   const edited = await edit(bytes)
   if (edited === null) return
-  const kept = await keptOriginals(source, models)
-  const missing = models
-    .map(model => originalOf(model, source))
-    .filter(path => !kept.includes(path))
+  const { kept, missing } = await keptOriginals(source, models)
   // Read only for a model that lacks its copy: the first copy is a whole model file.
   if (missing.length) {
     const [first] = kept
@@ -137,12 +138,18 @@ export async function editSource(
   await fs.write(source, edited)
 }
 
-/** The copies of `source` as it first was that its models keep. */
-async function keptOriginals(source: string, models: readonly string[]): Promise<string[]> {
+/** Where `models` keep `source` as it first was: the copies there, and where one is missing. */
+async function keptOriginals(
+  source: string,
+  models: readonly string[],
+): Promise<{ kept: string[]; missing: string[] }> {
   const fs = projectFs()
   const paths = models.map(model => originalOf(model, source))
-  const kept = await Promise.all(paths.map(async path => (await fs.stat(path)) !== null))
-  return paths.filter((_, at) => kept[at])
+  const there = await Promise.all(paths.map(async path => (await fs.stat(path)) !== null))
+  return {
+    kept: paths.filter((_, at) => there[at]),
+    missing: paths.filter((_, at) => !there[at]),
+  }
 }
 
 /** Whether the model's source was changed by an edit, so it can go back — from any of its models. */
@@ -150,7 +157,8 @@ export async function hasOriginal(manifest: string): Promise<boolean> {
   try {
     const source = await gltfSourceOf(manifest)
     return (
-      source !== null && (await keptOriginals(source, await modelsOf(source, manifest))).length > 0
+      source !== null &&
+      (await keptOriginals(source, await modelsOf(source, manifest))).kept.length > 0
     )
   } catch {
     return false
@@ -163,7 +171,7 @@ export async function hasOriginal(manifest: string): Promise<boolean> {
  */
 export async function restoreOriginal(source: string, models: readonly string[]): Promise<void> {
   refuseWithoutCompile()
-  const kept = await keptOriginals(source, models)
+  const { kept } = await keptOriginals(source, models)
   const [first] = kept
   if (!first)
     throw new Error(`${source} has not been changed by an edit: there is nothing to go back to`)

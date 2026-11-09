@@ -5,9 +5,10 @@ import { createActor, emptyLevel } from '@/model/factory'
 import type { Level } from '@/model/level'
 import { openLevel } from '@/stores/level'
 import { useTasks } from '@/stores/tasks'
+import { compileJob } from '@/testing/compileJob-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { openInStore } from '@/testing/project-fixtures'
-import { patchJob, useCompileStore, type CompileJob } from './compileStore'
+import { patchJob, useCompileStore } from './compileStore'
 import {
   batchProgress,
   modelsToMake,
@@ -45,12 +46,7 @@ beforeEach(() => {
   // A queued job in the store, as the runner lays one.
   startCompile.mockImplementation(
     async ({ source, target }: { source: string; target: string }) => {
-      const job = { id: `job-${++jobCount}`, source, target, state: 'queued', ratio: 0 }
-      // Only the fields the preparation reads: the rest is the runner's.
-      const laid = {
-        ...job,
-        project: { id: 'project', storage: 'memory' },
-      } as unknown as CompileJob
+      const laid = compileJob(`job-${++jobCount}`, 'queued', { source, target })
       useCompileStore.setState(state => ({ jobs: [laid, ...state.jobs] }))
       return laid
     },

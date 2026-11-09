@@ -46,6 +46,7 @@ import {
   type FloatRead,
   type ReadOptions,
 } from './readback'
+import { linearPass } from './inkFilter'
 import type { RgbaImage } from '@shared/domain/png'
 import { isFloatFormat, surfaceFormatOf, type SurfaceFormat } from './surfaceFormat'
 import type { ViewTransform } from './viewTransform'
@@ -180,6 +181,9 @@ export abstract class CanvasStateBinding {
 
   /** What a read back is made straight through on WebGL 2 (`straightPixels`), held as the softener is. */
   protected readonly straightening = straighteningPass()
+
+  /** What a picture of bytes is laid through on a float picture's light (`drawLoadedTexture`). */
+  protected readonly linearizing = linearPass()
 
   /** What `options` draws, read back straight through the engine's own pass (`straightPixels`). */
   protected readStraight(renderer: Renderer, options: ReadOptions): RgbaImage {

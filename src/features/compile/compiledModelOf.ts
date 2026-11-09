@@ -5,9 +5,6 @@ import { projectFs } from '@/stores/project'
 import { isFinal, jobById, newestCompileOf, useCompileStore, type CompileJob } from './compileStore'
 import { modelFolderOf } from './modelSource'
 
-/** The longest one wait lasts before the job is read again. */
-const WAIT_MS = 50_000
-
 /** The job `compile.model` answered it started (`jobSummary`), or none. */
 const startedJobOf = (answer: unknown): CompileJob | null =>
   isRecord(answer) && typeof answer.id === 'string' ? (jobById(answer.id) ?? null) : null
@@ -24,7 +21,7 @@ async function findOrCompile(source: string): Promise<string | null> {
     const started = await runAction('compile.model', { path: source }, 'ui')
     job = started.ok ? startedJobOf(started.data) : null
   }
-  while (job && !isFinal(job)) job = await waitForJob(job.id, WAIT_MS)
+  if (job && !isFinal(job)) job = await waitForJob(job.id)
   return job?.state === 'done' ? job.manifest : null
 }
 

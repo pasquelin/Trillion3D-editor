@@ -203,7 +203,7 @@ export class LayerStyler {
     for (const texture of [look.output, look.source, look.seeds]) texture?.destroy(true)
     for (const matte of look.mattes.values()) matte.texture.destroy(true)
     // The last look gone, the spares would sit on the card for nothing.
-    if (this.looks.size === 0) this.passes.release()
+    if (this.looks.size === 0) this.passes.spares.release()
   }
 
   dispose(): void {
@@ -263,7 +263,7 @@ export class LayerStyler {
    */
   private flood(look: Look, source: RenderTexture, reach: number): void {
     let into = sized(look.seeds, source)
-    let spare = this.passes.borrow(source)
+    let spare = this.passes.spares.take(source)
     this.passes.run('seed', into, { textures: { uSource: source } })
     for (const step of jumpSteps(reach)) {
       this.passes.run('jump', spare, {
@@ -272,7 +272,7 @@ export class LayerStyler {
       })
       ;[into, spare] = [spare, into]
     }
-    this.passes.giveBack(spare)
+    this.passes.spares.give(spare)
     look.seeds = into
     look.seedsReach = reach
   }
@@ -327,14 +327,14 @@ export class LayerStyler {
       textures: { uSource: source, ...(look.seeds ? { uSeeds: look.seeds } : {}) },
     }
     const target = (level: number): RenderTexture =>
-      level === plan.level ? texture : this.passes.borrow(sizes[level] ?? size)
+      level === plan.level ? texture : this.passes.spares.take(sizes[level] ?? size)
     let level = plan.level === 0 ? 0 : 1
     let drawn = target(level)
     this.passes.run(level === 0 ? 'matte' : 'matteHalf', drawn, cut)
     while (level < plan.level) {
       const smaller = target(level + 1)
       this.passes.run('half', smaller, { textures: { uSource: drawn } })
-      this.passes.giveBack(drawn)
+      this.passes.spares.give(drawn)
       drawn = smaller
       level += 1
     }
@@ -344,7 +344,7 @@ export class LayerStyler {
 
   /** A Gaussian over `texture`, across into a spare, then down back into it. */
   private blur(texture: RenderTexture, { sigma, reach }: { sigma: number; reach: number }): void {
-    const spare = this.passes.borrow(texture)
+    const spare = this.passes.spares.take(texture)
     const uniforms = { uSigma: sigma, uReach: reach }
     this.passes.run('gauss', spare, {
       uniforms: { ...uniforms, uAxis: [1, 0] },
@@ -354,7 +354,7 @@ export class LayerStyler {
       uniforms: { ...uniforms, uAxis: [0, 1] },
       textures: { uSource: spare },
     })
-    this.passes.giveBack(spare)
+    this.passes.spares.give(spare)
   }
 
   /** The look itself: the layer's pixels and each effect, in Photoshop's order (`styleShaders`). */

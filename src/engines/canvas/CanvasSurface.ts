@@ -147,6 +147,7 @@ export abstract class CanvasSurface extends CanvasEditing {
     // A stroke still open when the engine goes: what it holds is freed, and nothing is recorded.
     this.disposeStrokes()
     this.straightening.destroy()
+    this.linearizing.destroy()
     // Its sprites draw surfaces, which are not theirs to free.
     this.cutting?.holder.destroy({ children: true, texture: false, textureSource: false })
     this.cutting = null
