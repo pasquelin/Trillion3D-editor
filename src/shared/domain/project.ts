@@ -21,6 +21,13 @@ export const THUMBNAIL_SIZE = 208
 export const INDEX_FOLDER = '.index'
 
 /**
+ * Where the image editor writes what it hands a model — a picture, a mask —, uploaded the moment a
+ * generation is sent: the editor's own, dotted, so the Content Browser does not show it. Never in
+ * a game, nor in a project's zip.
+ */
+export const AI_FOLDER = '.ai'
+
+/**
  * Where a move that is under way writes down what it has already done.
  *
  * Moving three hundred files is not one operation the store can undo: it is three hundred, and a

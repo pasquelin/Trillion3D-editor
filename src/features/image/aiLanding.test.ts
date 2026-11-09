@@ -2,6 +2,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { aiRoleId } from '@shared/domain/aiRole'
 import type { Job } from '@shared/domain/job'
 import { registerActions, runAction } from '@/core/actions/registry'
+import type { CanvasSelection } from '@/engines/canvas/canvasSelection'
 import { allLayers, type Layer, type PixelLayer } from '@/engines/canvas/canvasState'
 import { i18n } from '@/i18n/i18n'
 import { canvasEntryOf, forgetCanvas, markCanvasReady } from '@/stores/canvases'
@@ -11,11 +12,11 @@ import { useJobs } from '@/stores/jobs'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { IMAGE_ACTIONS } from './actions'
-import { claimForPicture, connectPictureLanding } from './aiLanding'
-import { fakeCanvasHost, picture } from './canvasHost-fixtures'
+import { claimForPicture, connectPictureLanding, sweepAiFolder } from './aiLanding'
+import { fakeCanvasHost, picture, type HostCalls } from './canvasHost-fixtures'
 import { holdCanvasHost } from './canvasHosts'
 import { ensurePicture } from './imageFiles'
-import { setPictureOffer, type PictureOffer } from './pictureOffer'
+import { setPictureOffer, usePictureOffer, type PictureOffer } from './pictureOffer'
 
 const WALL = 'Textures/Wall.png'
 const INPAINT = aiRoleId('image', 'inpaint')
@@ -24,6 +25,7 @@ const IMG2IMG = aiRoleId('image', 'img2img')
 
 let release = (): void => undefined
 let stop = (): void => undefined
+let calls: HostCalls = []
 
 const stack = () => {
   const state = canvasEntryOf(WALL)?.state
@@ -39,7 +41,7 @@ const job = (status: Job['status'], assetIds: string[] = []) =>
   ({ id: 'job-1', status, assetIds }) as Job
 
 /** The offer of the wall, as an edit or a plain source leaves it. */
-function offered(edit: PictureOffer['edit']): PictureOffer {
+function offered(edit: PictureOffer['edit'], more: Partial<PictureOffer> = {}): PictureOffer {
   const generation = canvasEntryOf(WALL)?.generation
   if (generation === undefined) throw new Error('not held')
   const offer: PictureOffer = {
@@ -48,9 +50,17 @@ function offered(edit: PictureOffer['edit']): PictureOffer {
     edit,
     image: '.ai/Wall.png',
     mask: null,
+    ...more,
   }
   setPictureOffer(offer)
   return offer
+}
+
+/** The project's files. */
+const files = () => {
+  const fs = useProjectStore.getState().fs
+  if (!fs) throw new Error('no project')
+  return fs
 }
 
 /** The job sent with `body`, running, then finished as `status` with `files`. */
@@ -72,6 +82,8 @@ beforeEach(async () => {
       'Images/out.png': picture(8, 4),
       'Images/out 2.png': picture(8, 4),
       'Images/big.png': picture(16, 8),
+      '.ai/Wall.png': picture(8, 4),
+      '.ai/Wall mask.png': picture(8, 4),
     }),
     roles: {},
   })
@@ -79,7 +91,8 @@ beforeEach(async () => {
   await ensurePicture(WALL)
   const entry = canvasEntryOf(WALL)
   if (!entry) throw new Error('not held')
-  release = holdCanvasHost(entry.generation, fakeCanvasHost())
+  calls = []
+  release = holdCanvasHost(entry.generation, fakeCanvasHost(calls))
   markCanvasReady(entry.generation)
   stop = connectPictureLanding()
 })
@@ -166,5 +179,81 @@ describe('a result landing in the picture it was made from', () => {
       expect(useLogStore.getState().entries.map(entry => entry.text)).toContain(said),
     )
     expect(await useProjectStore.getState().fs?.stat('Images/out.png')).not.toBeNull()
+  })
+})
+
+describe('an edit’s result landing', () => {
+  // The model's answer, whatever its size, is the picture redrawn: it covers it exactly.
+  it('covers the picture exactly, of another size than it', async () => {
+    offered('cutout')
+    runs(SENT)('succeeded', ['Images/big.png'])
+
+    await vi.waitFor(() => expect(steps()).toBe(1))
+    expect(stack()).toMatchObject({ width: 8, height: 4 })
+    expect(stack().layers.at(-1)).toMatchObject({ source: 'Images/big.png', fit: 'fill' })
+  })
+
+  // Outside the selection the model drifts: the selection it was prepared with masks it.
+  it('masks regenerate’s layer by the selection it was prepared with, in the same step', async () => {
+    const kept: Exclude<CanvasSelection, null> = {
+      kind: 'ellipse',
+      rect: { x: 1, y: 1, width: 4, height: 2 },
+    }
+    offered('regenerate', { selection: kept })
+    // Selected otherwise since: what was prepared is what lands.
+    useCanvasViews.getState().setSelection(WALL, null)
+    runs(SENT)('succeeded', ['Images/out.png'])
+
+    await vi.waitFor(() => expect(steps()).toBe(1))
+    const landed = stack().layers.at(-1)
+    expect(landed?.mask).toMatchObject({ enabled: true })
+    expect(calls.filter(call => call.name === 'fillMask').map(call => call.args)).toEqual([
+      [landed?.id, kept],
+    ])
+
+    await runAction('image.undo', { path: WALL }, 'mcp')
+    expect(steps()).toBe(0)
+  })
+})
+
+describe('the files an edit hands a model', () => {
+  it('go once its job lands, fails or is cancelled, the edit’s offer with them', async () => {
+    for (const status of ['succeeded', 'failed', 'cancelled'] satisfies Job['status'][]) {
+      await files().write('.ai/Wall.png', picture(8, 4))
+      await files().write('.ai/Wall mask.png', picture(8, 4))
+      offered('regenerate', { mask: '.ai/Wall mask.png' })
+      runs(SENT)(status, status === 'succeeded' ? ['Images/out.png'] : [])
+
+      await vi.waitFor(async () => expect(await files().stat('.ai/Wall.png')).toBeNull())
+      expect(await files().stat('.ai/Wall mask.png')).toBeNull()
+      expect(usePictureOffer.getState().offer).toBeNull()
+    }
+  })
+
+  it('stay while a newer offer names them, or for a plain source', async () => {
+    offered('cutout')
+    const finish = runs(SENT)
+    // Prepared again meanwhile: the same file, now the newer offer's.
+    const newer = offered('cutout')
+    finish('failed')
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(await files().stat('.ai/Wall.png')).not.toBeNull()
+    expect(usePictureOffer.getState().offer).toBe(newer)
+
+    offered(null)
+    runs(SENT, IMG2IMG)('succeeded', ['Images/out.png'])
+    await vi.waitFor(() => expect(steps()).toBe(1))
+    expect(await files().stat('.ai/Wall.png')).not.toBeNull()
+  })
+
+  // An edit prepared and never sent leaves them: an opening clears what a day has left.
+  it('are swept as a project opens once a day old, and not before', async () => {
+    expect(await sweepAiFolder(files())).toBe(0)
+    expect(await files().stat('.ai/Wall.png')).not.toBeNull()
+
+    const tomorrow = Date.now() + 25 * 60 * 60 * 1000
+    expect(await sweepAiFolder(files(), tomorrow)).toBe(2)
+    expect(await files().stat('.ai/Wall.png')).toBeNull()
+    expect(await files().stat(WALL)).not.toBeNull()
   })
 })

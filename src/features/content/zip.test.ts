@@ -20,7 +20,7 @@ const PROJECT: Project = {
 const PICTURE = new Uint8Array([137, 80, 78, 71, 0, 255, 1, 2])
 
 describe('project zips', () => {
-  it('come back whole from an export, empty folders and role markers kept, the trash and the cache left out', async () => {
+  it('come back whole from an export, empty folders and role markers kept, the trash, the cache and the AI inputs left out', async () => {
     const source = memoryFileSystem({
       '.project.json': JSON.stringify(PROJECT),
       'Scenes/Main.scene.json': '{"name":"Main"}',
@@ -29,6 +29,7 @@ describe('project zips', () => {
       'Images/brick.png': PICTURE,
       '.index/folder-roles.json': '{}',
       '.trash/2026-11-05_10-00-00/old.png': PICTURE,
+      '.ai/brick regenerate.png': PICTURE,
     })
     await source.mkdir('Audio')
 
@@ -51,6 +52,7 @@ describe('project zips', () => {
     expect((await target.stat('Audio'))?.kind).toBe('folder')
     expect(await target.stat('.trash')).toBeNull()
     expect(await target.stat('.index')).toBeNull()
+    expect(await target.stat('.ai')).toBeNull()
   })
 
   it('are read from the one top folder a zipping tool wrapped them in', async () => {

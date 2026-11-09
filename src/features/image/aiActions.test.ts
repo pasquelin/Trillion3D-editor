@@ -145,7 +145,12 @@ describe('Regenerate', () => {
     ])
     // What the panel then pours into the model's fields, as project files uploaded at submit.
     const offer = usePictureOffer.getState().offer
-    expect(offer).toMatchObject({ edit: 'regenerate', generation: canvasEntryOf(WALL)?.generation })
+    // The selection kept with it: the result is masked by it, whatever is selected since.
+    expect(offer).toMatchObject({
+      edit: 'regenerate',
+      generation: canvasEntryOf(WALL)?.generation,
+      selection: { kind: 'rect', rect: { x: 2, y: 1, width: 3, height: 2 } },
+    })
     const fields = [
       field({ key: 'prompt' }),
       field({ key: 'image', kind: 'image' }),

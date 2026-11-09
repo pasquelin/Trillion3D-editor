@@ -1,5 +1,7 @@
 import { create } from 'zustand'
+import { AI_FOLDER } from '@shared/domain/project'
 import { encodePng, type RgbaImage } from '@shared/domain/png'
+import type { CanvasSelection } from '@/engines/canvas/canvasSelection'
 import { layerById, type CanvasState } from '@/engines/canvas/canvasState'
 import type { Size } from '@/engines/core/geometry'
 import { splitName } from '@/features/content/fileOps'
@@ -18,13 +20,6 @@ import { readyCanvasHost, type CanvasHost } from './canvasHosts'
  * Generator only while that picture is in front.
  */
 
-/**
- * Where those files go: the editor's own folder — dotted, so the Content Browser does not show it
- * (`isPrivatePath`) and Images keeps only what the person made. One file per picture and per use,
- * written over by the next: they are uploaded the moment a generation is sent.
- */
-export const AI_FOLDER = '.ai'
-
 /** Which pixels of a picture are handed over: the whole as it shows, or its active layer alone. */
 export type PictureSource = 'picture' | 'layer'
 
@@ -40,6 +35,11 @@ export type PictureOffer = {
   image: string
   /** White where the model repaints, a project path; null when the whole picture is handed. */
   mask: string | null
+  /**
+   * Regenerate's: the selection its mask was drawn from, feather and all — the landed layer's
+   * mask, as prepared, whatever is selected since.
+   */
+  selection?: Exclude<CanvasSelection, null>
 }
 
 export const usePictureOffer = create<{ offer: PictureOffer | null }>(() => ({ offer: null }))
@@ -84,7 +84,11 @@ export function dropOfferedFile(path: string): boolean {
   return true
 }
 
-/** Where the file `what` of the picture at `picture` is written: `.ai/Wall regenerate mask.png`. */
+/**
+ * Where the file `what` of the picture at `picture` is written (`AI_FOLDER`, which Images never
+ * lists): `.ai/Wall regenerate mask.png`. One file per picture and per use, written over by the
+ * next: they are uploaded the moment a generation is sent.
+ */
 export const offerFile = (picture: string, what: string): string =>
   joinPath(AI_FOLDER, `${splitName(basename(picture))[0]} ${what}.png`)
 

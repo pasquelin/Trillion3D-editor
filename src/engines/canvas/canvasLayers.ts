@@ -146,9 +146,11 @@ export type PixelLayer = LayerBase & {
   source?: string
   /**
    * `false`: that picture is laid at its own size, centred, what passes the picture's edges cut
-   * away. Absent, one larger than the picture is shrunk to fit inside it — Photoshop's Place.
+   * away. `'fill'`: stretched over the whole picture, whatever its size — a model's answer to the
+   * picture it was handed (`aiLanding.ts`), which must cover it exactly. Absent, one larger than
+   * the picture is shrunk to fit inside it — Photoshop's Place.
    */
-  fit?: false
+  fit?: false | 'fill'
 }
 
 /** `pass-through` lets an adjustment inside the group reach what is under the group. */

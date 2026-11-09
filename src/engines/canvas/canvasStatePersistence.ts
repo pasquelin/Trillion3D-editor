@@ -232,7 +232,7 @@ function reviveLayer(raw: unknown, seen: Set<string>): Layer | null {
     kind: 'pixel',
     fill: typeof source.fill === 'number' ? source.fill : undefined,
     source: typeof source.source === 'string' ? source.source : undefined,
-    ...(source.fit === false ? { fit: false } : {}),
+    ...(source.fit === false || source.fit === 'fill' ? { fit: source.fit } : {}),
   }
 }
 

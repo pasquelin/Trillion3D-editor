@@ -3,6 +3,7 @@ import { activeProvidersOf } from '@shared/domain/account'
 import { servesFamily } from '@shared/domain/aiCloud'
 import { partsOfRole, type AiRoleId } from '@shared/domain/aiRole'
 import { encodePng } from '@shared/domain/png'
+import { AI_FOLDER } from '@shared/domain/project'
 import { defineAction, runPart, type ActionDef, type ActionSource } from '@/core/actions/registry'
 import { cropKeeping } from '@/engines/canvas/commandsSurfaces'
 import { openDocument } from '@/features/shell/documents'
@@ -25,7 +26,6 @@ import {
 import { MAX_PICTURE_SIDE } from './imageFiles'
 import { cleared, resizeRefusal, throwRefusal, type PictureOperationId } from './layerRules'
 import {
-  AI_FOLDER,
   offerFile,
   PICTURE_SOURCES,
   setPictureOffer,
@@ -115,7 +115,7 @@ export const AI_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'image.prepareAiEdit',
     title: 'actions.image.prepareAiEdit',
-    description: `Prepares a model edit of a picture, as Image › AI edits does, and stops before anything is spent: regenerate repaints the selection (inpaint: the selection is the mask, white repainted, its feather kept as greys); extend grows the canvas by margins — one undo step — and has the new border painted (outpaint); cutout removes the background; upscale adds pixels, by the factor the model offers; vectorize redraws it in flat shapes, brought back as pixels. Writes the flattened picture, and regenerate’s or extend’s mask, as PNGs in the project’s ${AI_FOLDER} folder (the editor’s own, hidden from the Content Browser); points the Generator at the edit’s operation (${AI_EDIT_IDS.map(edit => `${edit}: ${AI_EDITS[edit].role}`).join(', ')}), pours those files into its picture field and the field that masks it as "project:<path>", and shows it. With a model chosen for the operation (models.select), answers what generator.readArmedGeneration reads once the form is filled; without, says so and leaves the Generator on its model picker, the files waiting — never a model picked for you. Nothing is sent: cost.estimate prices it, generator.submit runs it. ${LANDING} An upscale also resamples the picture to its result’s size in that same step. Refused without an API key for the operation, on a float picture (.hdr, .exr: models take and give bytes), and for regenerate without a selection.`,
+    description: `Prepares a model edit of a picture, as Image › AI edits does, and stops before anything is spent: regenerate repaints the selection (inpaint: the selection is the mask, white repainted, its feather kept as greys); extend grows the canvas by margins — one undo step — and has the new border painted (outpaint); cutout removes the background; upscale adds pixels, by the factor the model offers; vectorize redraws it in flat shapes, brought back as pixels. Writes the flattened picture, and regenerate’s or extend’s mask, as PNGs in the project’s ${AI_FOLDER} folder (the editor’s own, hidden from the Content Browser); points the Generator at the edit’s operation (${AI_EDIT_IDS.map(edit => `${edit}: ${AI_EDITS[edit].role}`).join(', ')}), pours those files into its picture field and the field that masks it as "project:<path>", and shows it. With a model chosen for the operation (models.select), answers what generator.readArmedGeneration reads once the form is filled; without, says so and leaves the Generator on its model picker, the files waiting — never a model picked for you. Nothing is sent: cost.estimate prices it, generator.submit runs it. ${LANDING} An edit’s result covers the picture exactly, whatever size the model gave it; an upscale first resamples the picture to its result’s size, in that same step; regenerate’s layer is masked by the selection it was prepared with, feather kept, whatever is selected since. The edit’s ${AI_FOLDER} files are removed once its job lands, fails or is cancelled. Refused without an API key for the operation, on a float picture (.hdr, .exr: models take and give bytes), and for regenerate without a selection.`,
     input: withPath({ edit: z.enum(AI_EDIT_IDS), margins: MARGINS.optional() }),
     risk: 'files',
     unavailable: noProject,
@@ -140,17 +140,25 @@ export const AI_ACTIONS: ActionDef[] = [
       const files = projectFs()
       const image = offerFile(at, edit)
       await files.write(image, await snapshotOf(work.host, state, 'picture'))
-      const masked =
-        mask === 'selection'
-          ? selectionMask(selectionOf(useCanvasViews.getState(), at), state)
-          : mask === 'border' && margins
-            ? borderMask(before, margins)
-            : null
+      // Read once: the mask is drawn from it, and the result lands masked by it, as prepared.
+      const selection = mask === 'selection' ? selectionOf(useCanvasViews.getState(), at) : null
+      const masked = selection
+        ? selectionMask(selection, state)
+        : mask === 'border' && margins
+          ? borderMask(before, margins)
+          : null
       const maskFile = masked && offerFile(at, `${edit} mask`)
       if (masked && maskFile) await files.write(maskFile, encodePng(masked))
       const generation = canvasEntryOf(at)?.generation
       if (generation === undefined) throw new Error(`${at} was closed while it was prepared`)
-      setPictureOffer({ generation, from: 'picture', edit, image, mask: maskFile })
+      setPictureOffer({
+        generation,
+        from: 'picture',
+        edit,
+        image,
+        mask: maskFile,
+        ...(selection ? { selection } : {}),
+      })
       openDocument('image', at)
       return { image, mask: maskFile, ...(await armGenerator(role, source)) }
     },

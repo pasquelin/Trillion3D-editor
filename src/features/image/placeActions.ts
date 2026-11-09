@@ -26,17 +26,18 @@ import { pictureSizeOf } from './pictureSize'
 
 /**
  * A new pixel layer drawing the project's picture `source`, named `name`, moved by `shift` from
- * where the engine lays it — centred, shrunk to fit inside the picture unless `fit` is false.
- * What Place adds, and a generation's result landing in a picture (`aiLanding.ts`).
+ * where the engine lays it — centred, shrunk to fit inside the picture unless `fit` is false, or
+ * stretched over the whole picture (`'fill'`). What Place adds, and a generation's result landing
+ * in a picture (`aiLanding.ts`).
  */
 export const placedLayer = (
   source: string,
   name: string,
-  { fit = true, shift = { x: 0, y: 0 } }: { fit?: boolean; shift?: Point } = {},
+  { fit = true, shift = { x: 0, y: 0 } }: { fit?: boolean | 'fill'; shift?: Point } = {},
 ): PixelLayer => ({
   ...pixelLayer(newId(), name),
   source,
-  ...(fit ? {} : { fit: false }),
+  ...(fit === true ? {} : { fit }),
   transform: { ...IDENTITY, ...shift },
 })
 
