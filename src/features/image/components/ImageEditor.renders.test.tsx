@@ -1,13 +1,21 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { createElement, Profiler } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, render } from '@/testing/library-fixtures'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen, waitFor } from '@/testing/library-fixtures'
+import { registerActions, runAction } from '@/core/actions/registry'
 import { DEFAULT_BRUSH } from '@/engines/canvas/brush'
 import { pixelLayer } from '@/engines/canvas/canvasState'
 import { documentId, useFrontDocument } from '@/features/shell/documents'
+import { i18n } from '@/i18n/i18n'
+import { canvasEntryOf, forgetCanvas, isCanvasDirty, useCanvases } from '@/stores/canvases'
 import { useCanvasViews } from '@/stores/canvasViews'
-import { PICTURE, resetPictures, showPicture } from './imagePanels-fixtures'
+import { useProjectStore } from '@/stores/project'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { stubOffscreenCanvas } from '@/testing/offscreenCanvas-fixtures'
+import { IMAGE_ACTIONS } from '../actions'
+import { picture } from '../canvasHost-fixtures'
+import { PICTURE, resetPictures, showPicture, tipOf } from './imagePanels-fixtures'
 import { ImageEditor } from './ImageEditor'
 
 /**
@@ -137,5 +145,50 @@ describe('the picture’s tab behind another', () => {
     act(() => useCanvasViews.getState().setColor(PICTURE, 'background', 0x123456))
 
     expect(pushed.backgrounds).toEqual([0x123456])
+  })
+})
+
+describe('a picture past the largest side, in its tab', () => {
+  const BIG = 'Textures/Big.png'
+
+  beforeAll(() => registerActions(IMAGE_ACTIONS))
+
+  beforeEach(() => {
+    stubOffscreenCanvas()
+    useProjectStore.setState({ fs: memoryFileSystem({ [BIG]: picture(2100, 50) }), roles: {} })
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    forgetCanvas(BIG)
+  })
+
+  it('says its size and offers to open it reduced, which holds it so, unsaved', async () => {
+    render(<ImageEditor path={BIG} />)
+
+    const said = i18n.t('image.tooLarge', { width: 2100, height: 50, max: 2048 })
+    await waitFor(() => expect(document.body.textContent).toContain(said))
+    const reduce = screen.getByRole('button', { name: i18n.t('image.reduce', { max: 2048 }) })
+    expect(tipOf(reduce)).toBe(i18n.t('image.reduceHint', { max: 2048 }))
+
+    fireEvent.click(reduce)
+
+    await waitFor(() =>
+      expect(canvasEntryOf(BIG)?.state).toMatchObject({ width: 2048, height: 49 }),
+    )
+    expect(isCanvasDirty(useCanvases.getState(), BIG)).toBe(true)
+    expect(document.body.textContent).not.toContain(said)
+  })
+
+  it('shows the picture an agent opened reduced while the tab said it could not', async () => {
+    render(<ImageEditor path={BIG} />)
+    const said = i18n.t('image.tooLarge', { width: 2100, height: 50, max: 2048 })
+    await waitFor(() => expect(document.body.textContent).toContain(said))
+
+    await act(async () => {
+      await runAction('image.open', { path: BIG, reduce: true }, 'mcp')
+    })
+
+    expect(document.body.textContent).not.toContain(said)
   })
 })

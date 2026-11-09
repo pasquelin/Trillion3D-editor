@@ -290,6 +290,22 @@ qui arrive là où un autre du lot part attend qu'il soit parti (`B→C` puis `A
 notée, faite et suivie à part. `image.get` d'une image fermée ne dézippe que la pile du `.ora`
 (`openRasterStackOf`).
 
+Une image a 2048 pixels de côté au plus (`MAX_PICTURE_SIDE`). Une plus grande est refusée à
+l'ouverture par un refus typé qui porte sa taille (`PictureTooLarge`) : l'onglet montre l'état vide
+partagé (`EmptyState`) avec un bouton « Réduire à 2048 px », l'agent lit la taille, la limite et
+`image.open { path, reduce: true }`. Réduite, elle est décodée déjà réduite à la plus grande taille
+qui tient (`fittedSize`, `reducedBytes`) : des octets par le navigateur en la décodant
+(`createImageBitmap`, `resizeWidth`, `resizeHeight`), des flottants décodés puis moyennés en
+lumière linéaire (`reduceLinear`, à la hauteur demandée) et réécrits dans leur format. Elle est
+tenue non enregistrée (`holdCanvas` et `unsaved`) : seul ⌘S écrit le fichier. Un `.ora` trop grand
+est refusé de même ; réduit, il s'ouvre comme l'image qu'il montre, le `.ora` laissé tel quel. Un
+fichier réécrit du dehors au-delà de la limite est relu réduit, non enregistré, et le journal le
+dit (`rereadPicture`). Une image de modèle glTF suit le même chemin ; sa taille est un fait de
+`listModelImages` et d'`ImageFacts`, montré avant de l'ouvrir. Un calque né d'une source plus
+grande (Placer, le résultat d'un modèle) la décode déjà réduite (`fittedPicture`, l'option `fitted`
+du moteur) ; un agrandissement par un modèle s'arrête à la limite (`grownTo`, `landedFitted`), et
+une image déjà à 2048 sur un côté ne s'agrandit plus (`upscaleFull`).
+
 Un seul genre de document, `image`, ouvre à la fois les images que l'éditeur peint (PNG, JPEG,
 WebP, GIF, AVIF : `DECODED_PICTURE_EXTENSIONS` ; et en flottants `.hdr`, `.exr` :
 `FLOAT_PICTURE_EXTENSIONS`, `isPaintedPicture`) et celles qu'il montre seulement (un film, un
@@ -421,9 +437,9 @@ touché.
 Une image en flottants n'est montrée vivante que dans un ciel qui la pend (`livePublisher.ts`) : le
 dôme d'un niveau et l'onglet d'un ciel tiennent les chemins qu'ils pendent (`PAINTED_SKIES.hang`,
 `stores/livePictures.ts`), et une image que nul ne pend ne coûte aucune lecture. Pendue, sa lumière
-est lue à chaque étape, réduite sur le GPU à la largeur du dôme le plus large qui la pend
-(`widestHung`, `lightPicture(width)`), et remise telle quelle au ciel (`showLiveLight`,
-`paintedPanorama`), sans fichier écrit puis relu entre les deux. Le moteur garde la dernière
+est lue à chaque étape, à sa taille (2048 × 1024 au plus : rien à réduire pour le dôme,
+`lightPicture`), et remise telle quelle au ciel (`showLiveLight`, `paintedPanorama`), sans fichier
+écrit puis relu entre les deux. Le moteur garde la dernière
 lecture tant que rien de dessiné ne change : une étape qui ne dessine rien (un nom, un verrou, un
 repère) rend le même objet, et l'éditeur n'envoie rien ; un ciel qui se met à
 la pendre la reçoit aussitôt (`onSkyHang`). Une fois enregistrée, le ciel relit son fichier. Le
@@ -745,9 +761,9 @@ un tableau constant ou une boucle sur un tableau d'uniformes échoue, et la pass
 pleine précision, et ce qu'une passe reçoit. `shaderPrelude.test.ts` construit chacune et le
 vérifie. La relecture d'une surface (`readback.ts` : enregistrer, la pipette, la baguette) la rend
 droite sur le GPU, par la passe que le moteur garde (`straighteningPass`), dans une texture à elle,
-avant de la lire : une boucle sur chaque octet, sur le fil de la page, parcourrait un quart de
-gigaoctet à chaque enregistrement d'un calque de 8192². WebGL 1, qui ne compile pas le GLSL ES 3.00,
-la rend droite sur la page ; WebGPU la rend déjà droite.
+avant de la lire : une boucle sur chaque octet, sur le fil de la page, prenait deux fois la passe
+et sa lecture ensemble à chaque enregistrement d'un calque de 2048² (28 ms contre 15). WebGL 1, qui
+ne compile pas le GLSL ES 3.00, la rend droite sur la page ; WebGPU la rend déjà droite.
 
 Le verrou de transparence (`locked.alpha`, `keepsAlpha` sur la cible) se fait dans l'écriture même :
 toute écriture sur la cible a le même mode (`blendOf`), `source-atop`
@@ -804,7 +820,7 @@ aspect dépend de ce qui est sous lui, que ses pixels ne peuvent pas garder ; au
 aussi (`paintLocked`) ; masqué, tant qu'un calque laissé hors de la fusion reste écrêté sur lui
 (`mergeLook`) : la scène découpe celui-là par les pixels de sa base, masque ou pas, et la fusion
 y passe le masque. Chaque calque du dessus est lu tel qu'on le voit puis lâché, l'un après
-l'autre : dix calques réglés de 4096² tenus ensemble font 640 Mio de la carte. Un calque qui ne se voit
+l'autre : dix calques réglés de 2048² tenus ensemble font 160 Mio. Un calque qui ne se voit
 pas — masqué, ou dans un groupe masqué — n'entre jamais dans une fusion, et n'en sort pas sans être
 vu : choisi avec d'autres, il reste où il est, tel qu'il est (`mergedOf`, `mergedDown`, sur
 `shownLayers`). Un calque écrêté sur celui où il est fusionné y est posé découpé comme la scène le
@@ -890,9 +906,9 @@ la carte par une partie suivante, les copies d'une partie manquaient à son reto
 ⌘Z d'après —, et les plus anciens partent. Un saut, dont les pas se suivent d'un trait, est pesé à
 chaque pas : la carte n'y garde jamais plus que son budget et un pas. Un pas plus lourd que tout
 le budget de la carte reste annulable tant qu'il est le dernier. Le pas suivant peut évincer les
-tuiles d'un trait (`PixelPatches.end`) ; les copies d'une modification de structure, il les fait
-passer dans la mémoire de la page, et n'en fait partir que celles plus lourdes que son budget (plus
-bas) : l'historique s'arrête alors là, avec les pas sous lui. Ses parties gardent sous leur propre
+tuiles d'un trait (`PixelPatches.end`) et les copies d'une modification de structure qui ne tiennent
+plus dans le budget de la carte (plus bas) : l'historique s'arrête alors là, avec les pas sous
+lui. Ses parties gardent sous leur propre
 identifiant, et `sweepSteps` les lâche avec lui (`parts`, les identifiants de ce qui
 reste comparés à ceux de ce qui était). Un pas qui échoue à moitié redonne au moteur la pile d'où
 il partait (`rehand`, l'hôte appelé directement), que le magasin, la voyant inchangée, ne lui
@@ -921,37 +937,29 @@ de suite. Ce qu'une application précédente avait gardé n'est jamais rendu par
 application qui n'a rien fait.
 
 Les copies d'une modification de structure (recadrage, taille de l'image ou du canevas, fusion,
-masque supprimé ou appliqué) ne partent pas tout de suite. Celles du dernier pas restent sur la
-carte jusqu'au pas suivant, et la plus récente toujours, par sa place et non son poids (une copie de
-rien, un groupe, faisait passer celle d'avant pour la plus récente) ; passé le budget de la carte
-(`DEPARTED_BUDGET`, 64 Mio), les autres sont pesées (`settleKeeps`, `leaving`) : de la première qui
-n'y tient plus, ou qui est déjà dans la page, toutes les plus anciennes quittent la carte, même
-légères. Après une seule modification, une fois la page au repos (`whenIdle`, `helpers/idle.ts`),
-hors du chemin de la modification : relire 80 Mio coûtait 50 ms à chaque recadrage après le
-premier ; une copie n'est lue que si le temps que la page laisse la contient (`IdleDeadline`,
-`READ_PER_MS` : un Mio la milliseconde), le reste redemandé ; l'attente passée (`IDLE_LIMIT`,
-500 ms), une est lue quel que soit le temps qui reste — sans `requestIdleCallback` (Safari), au bout
-de 500 ms, puis une par tour. Rien n'est lu pendant un trait ou un geste à la main (`handBusy`) : un
-trait ne tient aucun pas, et une lecture entre deux de ses mouvements le figeait quelque 50 ms. Rien
-n'est demandé quand aucune copie ne quitterait la carte. Pendant un saut, dont les pas se suivent
-sans que la page ait tourné (`inARow`), à chaque pas : dix recadrages d'une image de 2048² gardaient
-sinon 800 Mio sur la carte jusqu'à la fin du saut. Les copies qui partent sont relues dans la
-mémoire de la page (`spill.ts`, `heldInPage`) — les octets prémultipliés tels que la carte les
-tient, que `backOnCard` repose à l'identique au ⌘Z. En WebGL seulement (`spillsOn`) : Pixi relit une
-texture WebGPU par un canevas d'un autre format, qui peut revenir vide ; là, une copie de trop part,
-comme avant. La mémoire de la page a un seul budget pour toutes les images ouvertes (`roomInPage`,
-`pageBudget`) : le quart de ce que l'appareil annonce (`navigator.deviceMemory`), au plus 1 Gio,
-512 Mio quand le navigateur ne dit rien (Safari, Firefox). La place y est faite pour une copie à la
-fois, juste avant de la lire : faite pour toutes celles qui partaient, elle chassait l'historique
-d'une autre image pour des copies jamais lues. Au-delà du budget, les copies partent strictement de
-la plus ancienne, quelle que soit son image (`stepOrder`). Quand une copie part, toutes les plus
-anciennes de la même image partent avec elle (`loseFrom`) : l'annulation s'arrête à son pas, et rien
-sous lui ne serait plus atteint. Une copie qui n'y entre pas — plus lourde que tout ce budget, ou
-plus ancienne que ce qui le remplit — n'en fait sortir aucune : elle part sans être relue, avec les
-plus anciennes de son image. `holdsSurfaces` répond oui sur la carte comme dans la page :
-`canRevert` dit vrai. Un recadrage d'une image de 2048² à cinq calques pèse 80 Mio, plus que la
-carte n'en garde : seul le dernier s'annulait ; six se défont maintenant un à un, au pixel près
-(mesuré sur GPU).
+aplatissement, masque supprimé ou appliqué, calque supprimé) tiennent dans un seul budget de la
+carte, pour toutes les images ouvertes : 768 Mio (`CARD_BUDGET`, `cardBudget.ts`). Une image a
+2048 pixels de côté au plus (`MAX_PICTURE_SIDE`) : 16 Mio un calque en octets, 64 en flottants.
+Chaque moteur y inscrit ce qu'il garde (`holdOnCard`, `holdings`), et la carte est pesée à la fin
+de chaque pas, tout de suite (`weighCard`) : rien n'est relu, rien n'attend que la page soit au
+repos, et WebGPU, WebGL et les flottants passent par le même chemin. Du plus récent au plus ancien,
+quelle que soit l'image (`stepOrder`) : la copie la plus récente reste toujours, par sa place et
+non son poids (une copie de rien, un groupe, faisait passer celle d'avant pour la plus récente), et
+celles du dernier pas restent jusqu'au pas suivant (`taking`). De la première qui n'y tient plus,
+toutes les plus anciennes de son image partent avec elle, même légères (`loseFrom`) :
+l'annulation s'arrête à son pas, et rien sous lui ne serait plus atteint. `holdsSurfaces` dit si
+les copies d'un pas sont encore là, et `canRevert` le dit à l'historique, qui s'arrête plutôt que
+de rendre un calque vide.
+
+Les calques qu'un pas ôte de la pile (aplatir, fusionner, supprimer : `departingOf`) ne sont pas
+copiés : leur surface même passe aux copies de ce pas (`keepSurfaces` et ses `departing`, `hold`),
+pesée avec elles, et revient au ⌘Z. Tenues à part, dans un petit budget à elles (64 Mio, quatre
+calques de 2048²), ces surfaces partaient sans rien dire : vingt calques aplatis puis
+l'aplatissement annulé en rendaient seize vides. Une surface qu'aucun pas ne réclame (un calque de
+texte resté vide, ôté par l'éditeur) est pesée seule, la plus récente gardée. Un recadrage d'une
+image de 2048² à cinq calques pèse 80 Mio : six se défont un à un ; vingt calques aplatis reviennent
+tous, chacun avec sa surface ; cinquante aplatis puis recadrés, le recadrage se défait, puis
+l'historique s'arrête à l'aplatissement (`imageCropUndo.test.ts`).
 
 Le menu Filtre est l'ajout de l'éditeur. Un filtre est d'abord une donnée : `pictureFilter.ts` le
 dit avec chacun de ses réglages résolus, comme le moteur le fait tourner ; `filterSettings.ts`, côté
@@ -1069,10 +1077,11 @@ Sans WebGL 2, les styles comptent parmi ce qui ne s'inscrit pas dans des pixels 
 Les sept passes (`styleShaders.ts`, et `half` et `gauss` de `filterPasses.ts`, réunies dans
 `stylePasses.ts`) passent, comme celles du menu Filtre, par `MeshPasses` (`meshPasses.ts`) : des
 maillages Pixi (`Mesh`), un quadrilatère à la taille de leur cible et un shader chacun, et une
-réserve de textures par taille et par format (`TextureSpares`, 192 Mio au plus pour les styles) —
-un filtre Pixi tracerait d'abord son nœud dans une texture de la réserve de Pixi, arrondie à la
-puissance de deux (une source de 4128 pixels en garderait une de 8192², 256 Mio) et la remplirait à
-chaque passe : chaque fragment est en GLSL ES 3.00 (`#version 300 es` en tête, sans quoi Pixi le
+réserve de textures par taille et par format (`TextureSpares`) : celle des styles ne garde que les
+tailles de la dernière passe (`keepOnly`, comme les filtres) — un filtre Pixi tracerait d'abord son
+nœud dans une texture de la réserve de Pixi, arrondie à la puissance de deux (un calque de 2048² et
+la marge d'un style en garderaient une de 4096², quatre fois sa taille) et la remplirait à chaque
+passe : chaque fragment est en GLSL ES 3.00 (`#version 300 es` en tête, sans quoi Pixi le
 compile en GLSL ES 1.00), lit chaque texture à sa propre taille et travaille en couleur droite, la
 source prémultipliée divisée par son alpha. Leur tête est le `FRAGMENT_PRELUDE` de toutes les
 passes, que `shaderPrelude.test.ts` vérifie, et le pixel qu'une passe écrit se trouve d'une seule
@@ -1080,7 +1089,10 @@ façon (`PIXEL_HERE`, la coordonnée dans son entrée plus le coin de son cadre 
 maillage qui couvre sa cible). Sur une image en flottants, la source d'un look et le look lui-même
 sont dans le format de l'image, ses couleurs en lumière linéaire : la lumière au-delà de 1 traverse
 les styles (un éclat intérieur sur une lumière de 4 en garde plus de 3) ; la distance et les caches,
-qui ne tiennent pas de lumière, restent en octets. Le mode de fusion d'un style (celui de la
+qui ne tiennent pas de lumière, restent en octets. Un calque stylé ne garde que son look composé
+(`Look`) : la source, la distance et les caches sont empruntés à la réserve pour le dessiner et lui
+sont rendus — gardés par calque, ils pesaient cinq images un calque stylé, 82 Mio à 2048² en
+octets et 230 en flottants. Le mode de fusion d'un style (celui de la
 superposition de couleur) suit la règle des calques (`blendRefusal`) : grisé, avec sa raison, quand
 il couperait la lumière. `setLayerStyles` refuse, comme `setLayerBlend` pour un calque, un
 changement qui en fait entrer un — un style ajouté avec lui, ou un mode changé pour lui —, si bien
@@ -1169,9 +1181,9 @@ partie visible (`reframe.ts`) : un calque déplacé, ou dans un groupe déplacé
 l'échelle, garde exactement ce que le cadre montrait — par un décalage en pixels entiers quand il
 suffit, sinon redessiné tel qu'il est vu ; un groupe garde sa place, sauf s'il porte un masque non
 lié. Les sélections se combinent sur une grille (`selectionOps.ts` : ajouter, soustraire,
-intersecter, inverser, déplacer), posée sur la seule zone que la combinaison peut changer — un
-pixel par case jusqu'à 2048² cases, si bien qu'un petit cadre sur une image 8K reste au pixel près ;
-elles restent un état de session, hors historique.
+intersecter, inverser, déplacer), posée sur la seule zone que la combinaison peut changer, une case
+par pixel — une image a 2048 de côté au plus, quatre millions de cases ; elles restent un état de
+session, hors historique.
 
 Une case de sélection va de 0 à 255 : entre les deux, le pixel est pris en partie (un contour
 progressif, le lissage de la baguette). Les combinaisons gardent ce fondu (le plus pris pour
@@ -1184,7 +1196,7 @@ transformée de distance exacte (Felzenszwalb), Lisser une majorité sur un carr
 linéaire en cases, quel que soit le rayon (de 0,1 à 0,7 s pour 2048² cases). La baguette
 (`wand.ts`) lisse son bord en moyennant chaque case sur ses huit voisines (`meanOfNine`, que la
 sélection rapide prend aussi), tenue de son côté de la moitié, et lit l'image vue (`sampleAll`) en
-dessinant le monde à l'échelle des cases (`CanvasRegions.ts`, qui tient la baguette, Étendre,
+dessinant le monde au pixel, une case par pixel (`CanvasRegions.ts`, qui tient la baguette, Étendre,
 Généraliser et la sélection rapide). Ce qu'elle peut lire, une seule règle le dit
 (`colourReadRule`, `paintRule.ts`) : la règle de l'image composée pour l'image vue, celle du calque
 et de ses réglages sinon ; la lecture la suit, l'outil avant l'appui, et le menu Étendre.
@@ -1316,9 +1328,9 @@ chacune, d'où vient son masque, si l'image grandit à l'arrivée) et une action
 calques (`aiRegenerate`… dans `PICTURE_OPERATIONS` : une image en flottants, `floatAi` ; pas de
 sélection pour Régénérer ; l'image composée que la page ne sait pas dessiner), et par l'absence de
 clé, que le menu lit aussi (`aiKeyHeld`, `keyServes`). L'image aplatie (`flatten`) et le masque
-(`selectionMaskPng` : la grille des cellules de la sélection posée par `putImageData`, puis tirée
-sur toute l'image sans lissage, contour progressif compris ; `borderMaskPng` : deux `fillRect`) sont
-encodés en PNG par le navigateur, jamais pixel par pixel en script : 0,3 s à 8192² au lieu de 4 s.
+(`selectionMaskPng` : les cases de la sélection, une par pixel, posées par `putImageData`, contour
+progressif compris ; `borderMaskPng` : deux `fillRect`) sont encodés en PNG par le navigateur,
+jamais pixel par pixel en script, plus de dix fois plus lent.
 `src/helpers/pictureEncoding.ts` est le seul encodeur d'un canevas (`encodePicture`, dont `pngOf`
 n'est que la forme PNG ; le moteur de toile, une exportation, une vignette de son passent par lui),
 et `imageDataOf` y prête des pixels à un canevas sans les copier. Ils sont écrits dans `.ai/`

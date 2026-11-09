@@ -2,7 +2,7 @@ import { aiRoleId, type AiRoleId } from '@shared/domain/aiRole'
 import type { RgbaImage } from '@shared/domain/png'
 import type { CanvasSelection } from '@/engines/canvas/canvasSelection'
 import type { Rect } from '@/engines/canvas/canvasState'
-import { cellsOfSelection, cellsOver } from '@/engines/canvas/selectionOps'
+import { cellsOfSelection } from '@/engines/canvas/selectionOps'
 import type { Size } from '@/engines/core/geometry'
 import { drawingOf, imageDataOf, pngOf } from '@/helpers/pictureEncoding'
 
@@ -69,32 +69,23 @@ export const grownFrame = (size: Size, margins: Margins): Rect => ({
  * Regenerate's mask, as a PNG: the selection over the whole picture, white where it takes a pixel
  * whole, black where it leaves it out, and the greys of a feathered or anti-aliased edge in
  * between — the model blends there as a stroke fades along it. Its cells (`cellsOfSelection`, one
- * per pixel up to their cap, past which each cell covers a few pixels) laid as a picture of their
- * grid, drawn over the whole picture by the browser, unsmoothed.
+ * a pixel) laid as the picture's pixels, encoded by the browser.
  */
 export async function selectionMaskPng(
   selection: CanvasSelection,
   size: Size,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const { canvas, context } = drawingOf(size.width, size.height)
-  context.fillStyle = '#000000'
-  context.fillRect(0, 0, size.width, size.height)
-  const cells = cellsOfSelection(selection, size)
-  const grid = cellsOver(size)
-  if (cells && grid) {
-    const pixels = new Uint8ClampedArray(grid.width * grid.height * 4)
-    for (let at = 0; at < cells.length; at += 1) {
-      const grey = cells[at] ?? 0
-      pixels[at * 4] = grey
-      pixels[at * 4 + 1] = grey
-      pixels[at * 4 + 2] = grey
-      pixels[at * 4 + 3] = 255
-    }
-    const laid = drawingOf(grid.width, grid.height)
-    laid.context.putImageData(new ImageData(pixels, grid.width, grid.height), 0, 0)
-    context.imageSmoothingEnabled = false
-    context.drawImage(laid.canvas, 0, 0, size.width, size.height)
+  const cells = cellsOfSelection(selection, size) ?? new Uint8Array(size.width * size.height)
+  const pixels = new Uint8ClampedArray(cells.length * 4)
+  for (let at = 0; at < cells.length; at += 1) {
+    const grey = cells[at] ?? 0
+    pixels[at * 4] = grey
+    pixels[at * 4 + 1] = grey
+    pixels[at * 4 + 2] = grey
+    pixels[at * 4 + 3] = 255
   }
+  context.putImageData(new ImageData(pixels, size.width, size.height), 0, 0)
   return pngOf(canvas)
 }
 

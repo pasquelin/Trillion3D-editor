@@ -15,7 +15,7 @@ import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { stubOffscreenCanvas } from '@/testing/offscreenCanvas-fixtures'
 import { IMAGE_ACTIONS } from './actions'
 import { claimForPicture, connectPictureLanding, sweepAiFolder } from './aiLanding'
-import { fakeCanvasHost, picture, type HostCalls } from './canvasHost-fixtures'
+import { fakeCanvasHost, picture, pictureHeader, type HostCalls } from './canvasHost-fixtures'
 import { holdCanvasHost } from './canvasHosts'
 import { ensurePicture } from './imageFiles'
 import { setPictureOffer, usePictureOffer, type PictureOffer } from './pictureOffer'
@@ -160,6 +160,26 @@ describe('a result landing in the picture it was made from', () => {
     await runAction('image.undo', { path: WALL }, 'mcp')
     expect(stack()).toMatchObject({ width: 8, height: 4 })
     expect(steps()).toBe(0)
+  })
+
+  it('grows the picture no further than the largest side, the result reduced, and says so', async () => {
+    await files().write('Images/huge.png', pictureHeader(4100, 2050))
+    useLogStore.setState({ entries: [] })
+    offered('upscale')
+    runs(UPSCALE)('succeeded', ['Images/huge.png'])
+
+    await vi.waitFor(() => expect(steps()).toBe(1))
+    expect(stack()).toMatchObject({ width: 2048, height: 1024 })
+    expect(logged()).toContain(
+      i18n.t('imageAi.landedFitted', {
+        name: i18n.t('imageAi.layerUpscale'),
+        width: 4100,
+        height: 2050,
+        max: 2048,
+        grownWidth: 2048,
+        grownHeight: 1024,
+      }),
+    )
   })
 
   it('lands nothing for a job failed or cancelled', async () => {

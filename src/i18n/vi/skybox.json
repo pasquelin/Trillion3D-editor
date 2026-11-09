@@ -60,7 +60,7 @@
     "openSource": "Mở tệp",
     "openSourceHint": "Nhấp đúp để xem chính ảnh hoặc video này.",
     "newSource": "Hình ảnh bầu trời mới",
-    "newSourceHint": "Tạo một toàn cảnh trống 4096 × 2048 (định dạng 2:1 của bầu trời), treo nó lên bầu trời này và mở nó trong trình chỉnh sửa hình ảnh: những gì bạn vẽ sẽ vẽ lại ngay bầu trời của cảnh, trước cả khi lưu",
+    "newSourceHint": "Tạo một panorama trống 2048 × 1024 (định dạng 2:1 của bầu trời), gắn nó vào bầu trời này và mở nó trong trình chỉnh sửa hình ảnh: những gì bạn vẽ lên đó sẽ vẽ lại ngay bầu trời của cảnh, ngay cả trước khi bạn lưu",
     "generate": "Tạo bầu trời",
     "generateHint": "Mở bảng Tạo sinh ở họ Bầu trời. Panorama sẽ được xếp vào Skyboxes, để bạn gắn vào đây bất cứ lúc nào.",
     "sourceGone": "Tệp của bầu trời này không còn trong dự án: nó đã bị di chuyển hoặc xóa.",

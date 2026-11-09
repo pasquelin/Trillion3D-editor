@@ -14,7 +14,7 @@ import { useCanvasViews } from '@/stores/canvasViews'
 import { noProject, projectFs } from '@/stores/project'
 import { normalizePath } from '@/vfs/types'
 import { COORDINATE, editing, report, withPath } from './actionSupport'
-import { stemOf } from './imageFiles'
+import { fittedSize, MAX_PICTURE_SIDE, stemOf } from './imageFiles'
 import { PICTURE_KINDS } from './pictureKinds'
 import { pictureSizeOf } from './pictureSize'
 
@@ -45,7 +45,7 @@ export const PLACE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'image.placeImage',
     title: 'actions.image.placeImage',
-    description: `Places a picture of the project (source: ${PICTURE_KINDS}) in a picture as a new pixel layer above the active one, named after its file — Photoshop’s Place: centred, or its top-left corner at x, y (picture pixels); fit true (default) shrinks one larger than the picture to fit inside it, its proportions kept, false keeps it at its own size, what passes the picture’s edges cut away. Then arms the move tool, whose box moves, scales and turns it. One undo step. Returns its id.`,
+    description: `Places a picture of the project (source: ${PICTURE_KINDS}) in a picture as a new pixel layer above the active one, named after its file — Photoshop’s Place: centred, or its top-left corner at x, y (picture pixels); fit true (default) shrinks one larger than the picture to fit inside it, its proportions kept, false keeps it at its own size, what passes the picture’s edges cut away. A source past ${MAX_PICTURE_SIDE} pixels a side is decoded already reduced to fit that, never held whole. Then arms the move tool, whose box moves, scales and turns it. One undo step. Returns its id.`,
     input: withPath({
       source: z
         .string()
@@ -71,7 +71,8 @@ export const PLACE_ACTIONS: ActionDef[] = [
           `${placed} does not say its size in its header, which x and y are counted from: place it centred (leave x and y out), then move it (image.setLayer x, y)`,
         )
       const edit = await editing(path)
-      const laid = size && containIn(size, edit.stack(), fit)
+      // Laid at the size the engine decodes it at: past the largest side, reduced to fit it.
+      const laid = size && containIn(fittedSize(size), edit.stack(), fit)
       const shift = {
         x: x !== undefined && laid ? x - laid.x : 0,
         y: y !== undefined && laid ? y - laid.y : 0,

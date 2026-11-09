@@ -3,7 +3,7 @@ import {
   onSkyHang,
   showLiveLight,
   showLivePicture,
-  widestHung,
+  isHung,
 } from '@/stores/livePictures'
 import { isCanvasDirty, useCanvases } from '@/stores/canvases'
 import { onProjectChange } from '@/stores/project'
@@ -50,11 +50,10 @@ async function show(path: string, at: Showing): Promise<void> {
   const host = canvasHost(path)
   const entry = useCanvases.getState().entries[path]
   if (!host || !entry?.ready || !isCanvasDirty(useCanvases.getState(), path)) return
-  // A float picture shows live in a sky alone, which reads its light as painted, as wide as its
-  // widest dome: one nothing hangs costs nothing.
-  const width = widestHung(path)
+  // A float picture shows live in a sky alone, which reads its light as painted: one nothing hangs
+  // costs nothing.
   const light = entry.state.depth !== undefined
-  if (light && width === null) return
+  if (light && !isHung(path)) return
   // Drawn without the gradings it shows, the scene would take a picture the tab does not: its
   // file instead, a live picture shown before let go, said once.
   if (composedRule(entry.state, host.gradesPixels()) === 'gradeNoWebGL') {
@@ -70,8 +69,8 @@ async function show(path: string, at: Showing): Promise<void> {
   const current = () => showing.get(path) === at && isCanvasDirty(useCanvases.getState(), path)
   try {
     if (light) {
-      // Its light, past 1, reduced on the GPU and handed to the skies as it is.
-      const painted = host.lightPicture(width ?? undefined)
+      // Its light, past 1, handed to the skies as it is.
+      const painted = host.lightPicture()
       if (painted && painted !== at.shown && current()) {
         at.shown = painted
         showLiveLight(path, painted)

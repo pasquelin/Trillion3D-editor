@@ -6,8 +6,8 @@ import { meanOfNine, type WandPicture } from './wand'
 /**
  * The quick selection brush: each dab takes the cells under it and grows from each of them into
  * the cells of like colour around, stopping at an edge — Photoshop's tool, by region growing
- * rather than its graph cut. It works on the cells the wand reads a picture at (`cellsOver`), so a
- * 4096² picture is grown on 2048² cells.
+ * rather than its graph cut. It works on the cells the wand reads a picture at (`cellsOver`): one a
+ * pixel.
  */
 
 /** Whether a stroke adds what it reaches to the selection or takes it away. */

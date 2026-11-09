@@ -8,9 +8,9 @@ import { TextureSpares } from './textureSpares'
  * into kept for the next (`spares`).
  *
  * A mesh rather than a filter: a filter draws its node into a texture of Pixi's pool first, rounded
- * up to a power of two — a 4128-pixel source then borrows and keeps an 8192² texture, 256 MiB — and
- * fills it before its fragment runs. A mesh writes its target directly, its fragment the target's
- * pixels one by one.
+ * up to a power of two — a 2048² layer with a style's margin then borrows and keeps a 4096²
+ * texture, four times its size — and fills it before its fragment runs. A mesh writes its target
+ * directly, its fragment the target's pixels one by one.
  */
 
 /** A uniform as Pixi declares one: a number, or the two to four of a vector. */
@@ -117,13 +117,12 @@ export class MeshPasses<Name extends string> {
    */
   readonly spares: TextureSpares
 
-  /** `room`: how many bytes of textures handed back are kept, the oldest first to go past it. */
+  /** The textures handed back are kept at the sizes the caller keeps (`TextureSpares.keepOnly`). */
   constructor(
     private readonly renderer: Renderer,
     private readonly passes: Readonly<Record<Name, MeshPass>>,
-    room = Infinity,
   ) {
-    this.spares = new TextureSpares(room)
+    this.spares = new TextureSpares()
   }
 
   /** Why pass `name` cannot draw here, in its compiler's words, or null — probed once. */

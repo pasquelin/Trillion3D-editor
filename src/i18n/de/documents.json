@@ -2986,8 +2986,6 @@
       "icon": "Symbol",
       "texture512": "Textur 512",
       "texture2048": "Textur 2048",
-      "texture4096": "Textur 4096",
-      "sky8192": "Himmel 8K",
       "normal": "Flache Normale",
       "roughness": "Mittlere Rauheit",
       "mask": "Schwarze Maske"
@@ -2995,13 +2993,11 @@
     "imageTemplateHints": {
       "texture": "1024 × 1024 auf Weiß: die Größe einer zu malenden Textur",
       "transparent": "1024 × 1024 ohne Hintergrund: ein Muster, ein Decal, ein Interface-Element",
-      "sky": "4096 × 2048, das 2:1-Panorama, das ein Himmel hinter der Szene aufhängt",
+      "sky": "2048 × 1024, das 2:1-Panorama, das ein Himmel hinter der Szene aufhängt",
       "screen": "1920 × 1080 auf Weiß: ein Titelbildschirm, ein Plakat, eine retuschierte Aufnahme",
       "icon": "256 × 256 ohne Hintergrund: ein Gegenstands- oder Schaltflächensymbol",
       "texture512": "512 × 512 auf Weiß: eine kleine, speicherschonende Textur",
       "texture2048": "2048 × 2048 auf Weiß: eine aus der Nähe gesehene Textur",
-      "texture4096": "4096 × 4096 auf Weiß: ein Gelände, ein großes Bühnenbild",
-      "sky8192": "8192 × 4096: ein Himmel, der auch im Vollbild scharf bleibt",
       "normal": "1024 × 1024 in #8080ff: eine flache Normal-Map zum Eingraben oder Prägen",
       "roughness": "1024 × 1024 in mittlerem Grau: eine Rauheitskarte zum Aufhellen (matt) oder Abdunkeln (glänzend)",
       "mask": "1024 × 1024 in Schwarz: eine Maske, die dort weiß zu malen ist, wo der Effekt sichtbar werden soll"

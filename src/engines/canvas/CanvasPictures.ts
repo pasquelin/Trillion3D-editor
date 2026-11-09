@@ -10,7 +10,7 @@ import {
 import type { RgbaImage } from '@shared/domain/png'
 import type { LayerSurface, LayerThumbnails } from './canvasEngineSupport1'
 import { maskKey } from './compositor'
-import { compose, mapRect, NO_MAP, type Affine } from './layerSpace'
+import { mapRect } from './layerSpace'
 import { styleReach } from './layerStyles'
 import { matrixOf } from './CanvasDocument'
 import { CanvasMasks } from './CanvasMasks'
@@ -20,7 +20,7 @@ import { coveredBy, grownBy } from './tiles'
 /**
  * One layer as an export takes it: its pixels over the part of the picture it covers, straight,
  * that part's corner at `left`, `top` — a `.psd` layer record holds its own bounds, and reading
- * every layer over the whole picture held ten 4096² layers at once. `styled`: its look, its styles
+ * every layer over the whole picture held every layer whole at once. `styled`: its look, its styles
  * drawn into it with its fill, as far as they reach — what a file that cannot carry them gets.
  */
 type LayerPicture = {
@@ -110,22 +110,19 @@ export abstract class CanvasPictures extends CanvasMasks {
   /**
    * One layer's pixels over `frame` of the picture, as it shows there — placed, turned and scaled
    * under its groups, its mask cut in, its adjustments graded in, and a float picture's light as
-   * its screen shows it (`viewing`), bytes being all a read of this kind holds — straight. `view`
-   * maps the picture into the space `frame` is read in: a shrink, for a picture read at fewer
-   * pixels.
+   * its screen shows it (`viewing`), bytes being all a read of this kind holds — straight.
    */
   protected placedPixels(
     layer: Layer,
     surface: LayerSurface,
     renderer: Renderer,
     frame: Rect,
-    view: Affine = NO_MAP,
   ): Uint8ClampedArray {
     // The mask cut in where the layer's own pixels are, as a merge draws it, then the whole
     // placed as the screen shows it.
     const shown = this.shownPixels(layer, surface)
     const pixels = new Sprite(shown.texture)
-    pixels.setFromMatrix(matrixOf(compose(view, this.surfaceMatrix(layer, false, surface))))
+    pixels.setFromMatrix(matrixOf(this.surfaceMatrix(layer, false, surface)))
     const read = this.readPlaced(pixels, renderer, frame)
     shown.free()
     return read
@@ -133,15 +130,13 @@ export abstract class CanvasPictures extends CanvasMasks {
 
   /**
    * What `pixels` shows over `frame` of the picture, straight, let go once read — read as pixels,
-   * never through a PNG: encoding each layer to decode it again cost a `.psd` of ten 4096² layers
-   * some 700 MB at its peak. Held in a container: Pixi reads a texture handed alone whole, its
-   * frame ignored.
+   * never through a PNG: encoding each layer to decode it again cost a `.psd` its pixels' weight
+   * again at its peak. Held in a container: Pixi reads a texture handed alone whole, its frame
+   * ignored.
    */
   private readPlaced(pixels: Sprite, renderer: Renderer, frame: Rect): Uint8ClampedArray {
     const holder = new Container()
     holder.addChild(pixels)
-    // Read as pixels, never through a PNG: encoding each layer to decode it again cost a
-    // `.psd` of ten 4096² layers some 700 MB at its peak.
     const read = this.throughView(holder, () =>
       this.readStraight(renderer, {
         target: holder,

@@ -19,7 +19,6 @@ import {
   addLayer,
   groupLayers,
   moveBlock,
-  removeLayer,
   renameLayer,
   setLayerBlend,
   setLayerClipped,
@@ -35,6 +34,7 @@ import {
   flattenKeeping,
   mergeDownKeeping,
   mergeLayersKeeping,
+  removeLayerKeeping,
 } from '@/engines/canvas/commandsSurfaces'
 import { applySelection, deselectAll, rangeBetween } from '@/helpers/selection'
 import { newId } from '@/helpers/ids'
@@ -200,7 +200,7 @@ export const LAYER_ACTIONS: ActionDef[] = [
           together(
             'layer:remove',
             layers,
-            layers.map(layer => removeLayer(layer.id)),
+            layers.map(layer => removeLayerKeeping(layer.id, edit.port)),
           ),
         `${namesOf(layers)} could not be deleted`,
       )

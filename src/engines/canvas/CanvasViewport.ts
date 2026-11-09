@@ -1,4 +1,4 @@
-import { Assets, Container, Sprite, type Texture } from 'pixi.js'
+import { Assets, Container, Sprite, Texture } from 'pixi.js'
 import { type GroupLayer, type PixelLayer, type Transform } from './canvasState'
 import { sameSize, type Size } from '../core/geometry'
 import type { CanvasTool } from './canvasTool'
@@ -83,6 +83,26 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
     const renderer = this.app?.renderer
     if (!renderer || !this.state) return null
     return this.drawLoadedTexture(layerId, texture, { clear, fit }, renderer, surface)
+  }
+
+  /**
+   * A picture already decoded — reduced past the largest side a picture has (`fitted`) — drawn into
+   * a layer's surface as `loadInto` lays one, then let go: no cache holds it.
+   */
+  protected drawBitmap(layerId: string, bitmap: ImageBitmap, fit: PixelLayer['fit']): void {
+    const surface = this.surfaces.get(layerId)
+    const renderer = this.app?.renderer
+    try {
+      if (!surface || !renderer) return
+      const texture = Texture.from(bitmap, true)
+      try {
+        this.drawLoadedTexture(layerId, texture, { clear: false, fit }, renderer, surface)
+      } finally {
+        texture.destroy(true)
+      }
+    } finally {
+      bitmap.close()
+    }
   }
 
   /**

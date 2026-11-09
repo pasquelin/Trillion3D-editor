@@ -365,24 +365,23 @@ describe('a float picture', () => {
     expect(gpu.floatReads).toHaveLength(2)
   })
 
-  // A sky's look at each step: read once while nothing drawn changes, reduced to its widest dome.
-  it('hands a sky its light reduced on the GPU, the same object while nothing drawn changes', async () => {
+  // A sky's look at each step: read once while nothing drawn changes, whole.
+  it('hands a sky its light whole, the same object while nothing drawn changes', async () => {
     const state = floating()
     const { engine } = await mounted(state)
 
-    const light = engine.lightPicture(4)
-    expect(light).toMatchObject({ width: 4, height: 2 })
-    expect(gpu.floatReads.at(-1)?.resolution).toBe(0.5)
+    const light = engine.lightPicture()
+    expect(light).toMatchObject({ width: state.width, height: state.height })
     // A name draws nothing.
     engine.apply({ ...state, layers: state.layers.map(layer => ({ ...layer, name: 'Dusk' })) })
-    expect(engine.lightPicture(4)).toBe(light)
+    expect(engine.lightPicture()).toBe(light)
     engine.strokeAlong([{ x: 2, y: 2 }], 'brush', {
       size: 2,
       hardness: 1,
       opacity: 1,
       color: 0xffffff,
     })
-    expect(engine.lightPicture(4)).not.toBe(light)
+    expect(engine.lightPicture()).not.toBe(light)
     expect(gpu.floatReads).toHaveLength(2)
   })
 

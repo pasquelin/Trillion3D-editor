@@ -2,6 +2,10 @@
   "image": {
     "loading": "Đang mở hình ảnh…",
     "unreadable": "Hình ảnh này không mở được trong trình chỉnh sửa: {{message}}",
+    "tooLarge": "Hình ảnh này có kích thước {{width}} × {{height}} pixel: trình chỉnh sửa hình ảnh chỉ giữ các hình ảnh tối đa {{max}} pixel mỗi cạnh. Khi được giảm, hình ảnh mở ra ở kích thước lớn nhất vừa khít, giữ nguyên tỉ lệ, và chưa lưu: không có gì được ghi vào tệp trước khi nhấn ⌘S.",
+    "reduce": "Giảm xuống {{max}} px",
+    "reduceHint": "Mở hình ảnh đã giảm còn {{max}} pixel ở cạnh lớn nhất, giữ nguyên tỉ lệ. Tệp giữ nguyên cho đến khi bạn lưu (⌘S), lúc đó tệp được ghi ở kích thước mới.",
+    "rereadReduced": "{{path}} đã được ghi lại với kích thước {{width}} × {{height}}, vượt quá {{max}} px mà một hình ảnh có thể có ở một cạnh: hình ảnh được hiển thị ở dạng đã giảm, chưa lưu, tệp còn nguyên vẹn cho đến khi nhấn ⌘S.",
     "noWebgl": "Trình chỉnh sửa hình ảnh vẽ bằng WebGL, nhưng trình duyệt này không cung cấp WebGL cho nó: các nét và vùng tô sẽ không hiển thị đúng. Hãy bật tăng tốc phần cứng, hoặc mở trình chỉnh sửa trong một trình duyệt có WebGL 2.",
     "savedBeside": "{{source}} không phải PNG: các chỉnh sửa của nó được lưu vào {{path}}, và tệp này sẽ mở thay cho nó. Tệp gốc vẫn giữ nguyên.",
     "savedBesideStays": "{{source}} không phải PNG: các chỉnh sửa của nó được lưu vào {{path}}, nhưng một tab đã giữ đường dẫn đó. {{source}} vẫn mở, và vẫn còn thay đổi chưa lưu.",
@@ -817,7 +821,8 @@
     "needs": {
       "key": "Hãy thêm trước một khóa API Scenario (Cài đặt › Khóa API).",
       "float": "Hình ảnh này chứa ánh sáng dưới dạng số thực (.hdr, .exr): các mô hình nhận và trả hình ảnh dưới dạng byte, sẽ cắt ánh sáng vượt quá 1.",
-      "pixels": "Layer đang hoạt động là nhóm hoặc layer điều chỉnh: nó không có pixel để đưa cho mô hình. Hãy chọn một layer pixel, văn bản hoặc hình dạng."
+      "pixels": "Layer đang hoạt động là nhóm hoặc layer điều chỉnh: nó không có pixel để đưa cho mô hình. Hãy chọn một layer pixel, văn bản hoặc hình dạng.",
+      "upscaleRoom": "Hình ảnh đã có {{max}} pixel ở một cạnh, kích thước lớn nhất mà một hình ảnh có thể có: tăng kích thước sẽ không thêm được pixel nào."
     },
     "layerRegenerate": "Tái tạo",
     "layerExtend": "Mở rộng",
@@ -827,6 +832,7 @@
     "landedAside": "“{{name}}” không trở lại trong hình ảnh của nó, vì đã đóng từ trước: kết quả vẫn nằm trong dự án ({{files}}).",
     "landFailed": "{{file}} không thể đặt vào {{picture}}: nó vẫn nằm trong dự án.",
     "landedMoved": "{{name}}: hình {{picture}} đã thay đổi kể từ khi chỉnh sửa được chuẩn bị; kết quả được đặt đúng kích thước và vị trí lúc đó, không bị kéo giãn.",
+    "landedFitted": "{{name}}: mô hình trả về {{width}} × {{height}} px, vượt quá {{max}} px mà một hình ảnh có thể có ở một cạnh; hình ảnh được phóng to thành {{grownWidth}} × {{grownHeight}}, kết quả được giảm lại để che phủ hình ảnh.",
     "notLanded": "{{name}}: kết quả không thể đặt vào hình ảnh; các tệp của nó vẫn nằm trong dự án.",
     "changedWhilePrepared": "Hình ảnh đã đổi kích thước trong lúc chuẩn bị Mở rộng: nó không được mở rộng. Hãy chạy lại Mở rộng.",
     "extendTitle": "Mở rộng hình ảnh",
