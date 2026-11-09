@@ -2,7 +2,13 @@
 import '@/testing/setup-fixtures'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_CANVAS, pixelLayer, UNLOCKED, type CanvasState } from './canvasState'
-import { canvasGpu, mounted, nextFrame } from './canvasEngineTest-fixtures'
+import {
+  canvasGpu,
+  flushMicrotasks,
+  mounted,
+  nextFrame,
+  stacked,
+} from './canvasEngineTest-fixtures'
 import type { BuiltTexture } from './canvasEngineState-fixtures'
 
 type Engine = Awaited<ReturnType<typeof mounted>>['engine']
@@ -206,6 +212,29 @@ describe('keeping surfaces for an undo', () => {
 
     expect(surfaces).toHaveLength(16)
     expect(surfaces.filter(texture => texture.destroyed)).toEqual([])
+  })
+
+  // A copy poured into a surface built afresh — the one the layer left with let go meanwhile — came
+  // unclaimed: the layer's picture was drawn again over the pixels the undo gave back.
+  it('pours a placed layer’s copy back as its own pixels, its picture not drawn over them', async () => {
+    const background = pixelLayer('layer-1', 'Background')
+    const laid = { ...pixelLayer('a', 'A'), source: 'asset-7' }
+    const { engine } = await mounted(stacked([background, laid]))
+    await flushMicrotasks()
+    const step = engine.holdStep()
+    const token = engine.keepSurfaces(null, 'image:flatten', ['a'])
+    step()
+    engine.apply(stacked([background]))
+    engine.dropPictures(['a'])
+    canvasGpu().decoded = []
+
+    const undo = engine.holdStep()
+    expect(token && engine.restoreSurfaces(token)).toBe(true)
+    undo()
+    engine.apply(stacked([background, laid]))
+    await flushMicrotasks()
+
+    expect(canvasGpu().decoded).toEqual([])
   })
 
   // An entry that left the history without being undone: nothing will ever pour its copies back.

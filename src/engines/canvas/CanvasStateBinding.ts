@@ -90,9 +90,12 @@ export abstract class CanvasStateBinding {
    *
    * Oldest let go first, in the card's one budget for an undo (`cardBudget.ts`): the alternative is
    * holding every departed texture for the session. Each with when it was held, among the steps of
-   * every picture (`stepOrder`).
+   * every picture (`stepOrder`), and where its picture lay in it (`contents`), which it takes back.
    */
-  protected readonly departed = new Map<string, { surface: LayerSurface; order: number }>()
+  protected readonly departed = new Map<
+    string,
+    { surface: LayerSurface; order: number; laid: Rect | undefined }
+  >()
 
   /** The pointer this panel holds for the length of a gesture — see `capture`. */
   protected captured: number | null = null
@@ -109,6 +112,13 @@ export abstract class CanvasStateBinding {
    * 3 holds — nothing here is a fact the state does not already carry.
    */
   protected readonly contents = new Map<string, Rect>()
+
+  /**
+   * The layers laid whole from their saved pixels, where what they show lies in them not known
+   * yet (`contents`): framed by their pixels' own bounds, read back the first time their box is
+   * asked for (`frameOf`) — never at open.
+   */
+  protected readonly unbounded = new Set<string>()
 
   /** Families already asked of the page, whether they arrived or not — see `registerFace`. */
   protected readonly faces = new Set<string>()
@@ -135,15 +145,16 @@ export abstract class CanvasStateBinding {
   /** Fills asked of masks that did not exist yet — see `fillMask`. */
   protected readonly pendingMaskFills = new Map<string, MaskFill>()
 
-  /** Pictures composed for layers that do not exist yet — see `flattenInto`. */
-  protected readonly pendingPictures = new Map<string, RenderTexture>()
-
   /**
-   * The pending pictures that carry their layer's claim (`LayerSurface.fromDocument`): a copy of a
-   * surface that held its layer's own pixels (`copyInto`), poured into a duplicate its `source`
-   * must not be drawn over.
+   * Pictures composed for layers that do not exist yet — see `flattenInto` —, each with whether it
+   * carries its layer's claim (`LayerSurface.fromDocument`): the layer's own pixels, which its
+   * `source` must not be drawn over once poured — a flatten, a duplicate's copy of a claimed
+   * surface (`copyInto`), an undo's copy of one (`restoreSurfaces`).
    */
-  protected readonly claimedPictures = new Set<string>()
+  protected readonly pendingPictures = new Map<
+    string,
+    { picture: RenderTexture; claimed: boolean }
+  >()
 
   /**
    * Saved pixels waiting for the surface they belong to. The document layer writes the stack into

@@ -1,6 +1,6 @@
 import { Container, Sprite } from 'pixi.js'
 import { gradingFor } from './layerFilters'
-import { layerById, type AdjustmentLayer, type Transform } from './canvasState'
+import { layerById, type AdjustmentLayer, type Rect, type Transform } from './canvasState'
 import { maskKey, type CompositeNode } from './compositor'
 import type { Size } from '../core/geometry'
 import type { LayerSurface } from './canvasEngineSupport1'
@@ -21,22 +21,24 @@ export abstract class CanvasLayerTree extends CanvasReconciliation {
    * as held at `order` among the steps of every picture. The edits that take layers off the stack
    * (a merge, a flatten, a delete) have their keep take these surfaces, and their undo stops
    * honestly once it is gone; one held here for anything else goes, oldest first, like the rest.
+   * Where its picture lay in it goes with it (`contents`): a placed layer undone, then redone,
+   * framed the whole document.
    */
   protected hold(key: string, surface: LayerSurface, order = stepOrder()): void {
     this.dropHeld(key)
-    this.departed.set(key, { surface, order })
+    this.departed.set(key, { surface, order, laid: this.contents.get(key) })
   }
 
-  /** The surface held for `key`, taken back off the held ones: its layer is back. */
-  protected takeHeld(key: string): LayerSurface | undefined {
+  /** The surface held for `key`, and where its picture lay, taken back: its layer is back. */
+  protected takeHeld(key: string): { surface: LayerSurface; laid: Rect | undefined } | undefined {
     const held = this.departed.get(key)
     this.departed.delete(key)
-    return held?.surface
+    return held
   }
 
   /** Lets go of the surface held under `key`, if any. */
   protected dropHeld(key: string): void {
-    this.drop(this.takeHeld(key))
+    this.drop(this.takeHeld(key)?.surface)
   }
 
   /**

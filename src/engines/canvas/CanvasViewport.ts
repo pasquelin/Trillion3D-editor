@@ -88,7 +88,16 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
       const laid = clear
         ? { x: 0, y: 0, width: texture.width, height: texture.height }
         : laidIn(texture, { width: this.state.width, height: this.state.height }, fit)
-      this.contents.set(layerId, laid)
+      // Saved pixels laid whole say nothing of where their picture lies in them: their box is read
+      // off them once it is asked for (`unbounded`). Framed by their surface, a placed layer
+      // reopened framed the whole picture, offset by its own move.
+      if (clear) {
+        this.contents.delete(layerId)
+        if (!isMaskKey(layerId)) this.unbounded.add(layerId)
+      } else {
+        this.contents.set(layerId, laid)
+        this.unbounded.delete(layerId)
+      }
       this.corners = { of: null, tool: null, box: null }
       this.overlay.invalidate()
       const sprite = new Sprite(texture)

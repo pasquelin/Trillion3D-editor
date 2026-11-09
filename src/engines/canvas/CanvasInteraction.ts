@@ -3,6 +3,7 @@ import { type CanvasSelection } from './canvasSelection'
 import { invert, levelOf, NO_MAP, placementOf, type Affine } from './layerSpace'
 import { layerCornersOf, wholeOf, type Corners } from './handles'
 import { shapeBounds } from './shapeGeometry'
+import { shownBox } from './readback'
 import type { Size } from '../core/geometry'
 import { shapeOf } from './canvasEngineSupport1'
 import type { LayerSurface, BrushTarget, PaintSurface } from './canvasEngineSupport1'
@@ -59,10 +60,26 @@ export abstract class CanvasInteraction extends CanvasPointerStart {
     // frame drawn on the words would sit around what nobody can see.
     if (layer.kind === 'text' && layer.box) return { x: 0, y: 0, ...layer.box }
 
-    const laid = this.contents.get(layer.id)
+    const laid = this.contents.get(layer.id) ?? this.shownBounds(layer.id)
     if (laid) return laid
     if (layer.kind === 'shape') return shapeBounds(shapeOf(layer), layer.stroke?.width ?? 0)
     return wholeOf(this.documentSize())
+  }
+
+  /**
+   * Where what a layer laid whole from its saved pixels shows lies in it (`unbounded`): the box of
+   * its pixels whose alpha is past 0 (`shownBox`), read back once — that layer's surface alone —
+   * and kept as its content (`contents`). Null for any other layer, and for one showing nothing,
+   * framed whole as a layer painted by hand is.
+   */
+  private shownBounds(layerId: string): Rect | null {
+    const surface = this.surfaces.get(layerId)
+    const renderer = this.app?.renderer
+    if (!surface || !renderer || !this.unbounded.delete(layerId)) return null
+    const { pixels, width, height } = this.readStraight(renderer, { target: surface.texture })
+    const bounds = shownBox(pixels, width, height)
+    if (bounds) this.contents.set(layerId, bounds)
+    return bounds
   }
 
   /**
