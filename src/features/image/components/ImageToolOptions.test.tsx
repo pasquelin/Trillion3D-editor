@@ -17,6 +17,7 @@ import {
   recordImageActions,
   resetPictures,
   showPicture,
+  tipOf,
 } from './imagePanels-fixtures'
 import { ImageToolOptions } from './ImageToolOptions'
 
@@ -30,8 +31,6 @@ const armed = (tool: ImageToolId) => {
   useCanvasViews.getState().setTool(PICTURE, tool)
   render(<ImageToolOptions path={PICTURE} inset={0} />)
 }
-
-const tipOf = (element: HTMLElement) => element.getAttribute('data-tooltip-content') ?? ''
 
 /** What a control reads, without the marks that keep each reading apart in Arabic. */
 const readOf = (element: HTMLElement) => element.textContent?.replace(/[\u2068\u2069]/g, '') ?? ''
@@ -151,6 +150,32 @@ describe('the clone stamp’s options', () => {
 
     expect(readOf(control('image.toolSettings.menu'))).toContain('24 px · 0,8 · 1')
     expect(tipOf(control('image.toolSettings.menu'))).toMatch(/tampon/)
+  })
+})
+
+describe('the healing brushes’ options', () => {
+  // A heal takes its tone from around each dab: no opacity to dose it, no strength to set.
+  it.each<ImageToolId>(['heal', 'spotHeal'])(
+    'offers the %s the brush’s size and hardness alone',
+    tool => {
+      armed(tool)
+      expect(readOf(control('image.toolSettings.menu'))).toContain('24 px · 0,8')
+      fireEvent.click(control('image.toolSettings.menu'))
+
+      expect(field('image.size')).not.toBeNull()
+      expect(field('image.hardness')).not.toBeNull()
+      expect(field('image.opacity')).toBeNull()
+      expect(field('image.strength')).toBeNull()
+    },
+  )
+
+  it('sets the hardness through the action an agent calls', () => {
+    armed('spotHeal')
+    fireEvent.click(control('image.toolSettings.menu'))
+
+    fireEvent.change(control('image.hardness'), { target: { value: '0.5' } })
+
+    expect(lastInput('image.setTool')).toMatchObject({ path: PICTURE, hardness: 0.5 })
   })
 })
 

@@ -555,15 +555,15 @@ source est lue à un nombre entier de pixels : à une fraction près, elle serai
 là où elle recouvre ce que le trait a déjà recopié, floutée un peu plus à chaque génération. Toutes
 les lectures d'un mouvement passent avant sa première écriture ; puis, part par part, la copie est
 découpée selon la couverture (mode `destination-in`) dans la texture de travail du moteur
-(`reading`), et posée par-dessus ce que la surface tenait à l'appui. `reading` et `shaping`
-(l'empreinte) sont agrandies quand il le faut et gardées d'un trait à l'autre tant qu'elles ne
-dépassent pas une tuile (`keptSmall`). Le lecteur y pose la surface à la place de ce qui y est
-(`copy`), sans effacer d'abord : un effacement prend toute la texture, quelle que soit la vue ; il
-n'efface que quand la source du tampon sort de la surface. Le sprite qui lit est tenu par un
-conteneur (`readerOf`) : Pixi pose en `normal` le nœud qu'on lui donne à dessiner, quel que soit son
-mode, et une lecture donnée seule se poserait par-dessus ce que la texture tenait de son usage
-précédent. La doublure de Pixi des tests refuse un tel rendu. Une tuile de l'annulation se repose de
-même : un sprite en `copy` dans un conteneur (`PixelPatches.copyIn`).
+(`reading`), et posée par-dessus ce que la surface tenait à l'appui. `reading` et `aside`
+(l'empreinte ; la source du correcteur) sont agrandies quand il le faut et gardées d'un trait à
+l'autre tant qu'elles ne dépassent pas une tuile (`keptSmall`). Le lecteur y pose la surface à la
+place de ce qui y est (`copy`), sans effacer d'abord : un effacement prend toute la texture, quelle
+que soit la vue ; il n'efface que quand la source du tampon sort de la surface. Le sprite qui lit
+est tenu par un conteneur (`readerOf`) : Pixi pose en `normal` le nœud qu'on lui donne à dessiner,
+quel que soit son mode, et une lecture donnée seule se poserait par-dessus ce que la texture tenait
+de son usage précédent. La doublure de Pixi des tests refuse un tel rendu. Une tuile de l'annulation
+se repose de même : un sprite en `copy` dans un conteneur (`PixelPatches.copyIn`).
 
 Le flou et la netteté travaillent touche par touche, et s'accumulent donc : la région sous la
 touche, et autour aussi loin que leurs passes lisent, passe par leurs filtres (`retouchFilter.ts`).
@@ -585,6 +585,106 @@ Au-delà d'un écart type de 32 texels, les passes travaillent à une résolutio
 nombre entier de fois (`coarserOf`) : Pixi arrondit à ce grain la boîte où une passe écrit, et la
 région lue l'est aussi (`alignedTo`), sans quoi la dernière passe écrirait au-delà de ce que
 l'annulation a photographié.
+
+Le correcteur et le correcteur localisé (`heal`, `spotHeal`) travaillent aussi touche par touche et
+sur place, comme le flou (`healAll`, `healDab`, `healFilter.ts`) : chaque touche est une petite
+réparation de Poisson, résolue exactement sur son disque. Elle pose la source, plus la membrane : la
+seule fonction harmonique dans l'anneau qui vaut, sur l'anneau, ce qui s'y trouve moins la source à
+cet endroit. Le grain de la source reste, la lumière et la couleur sont celles du pourtour. Sur un
+disque, cette fonction a une forme close, l'intégrale de Poisson : la moyenne des valeurs de
+l'anneau, chacune pesée par l'inverse du carré de sa distance au pixel — le numérateur du noyau, le
+même pour tout l'anneau, part dans la normalisation. Une seule passe, sans itération, exacte à
+l'échantillonnage de l'anneau près : un point par pixel du cercle, de 16 à 256. Le dénominateur est
+toujours adouci du quart du carré de l'écart entre deux points : lu à un point par pixel (un anneau
+d'une quarantaine de pixels au plus), cela fait un quart de pixel carré, qui ne change rien de
+visible ; au-delà, l'anneau est lu plus clairsemé, et sans cet adoucissement le bord d'une grande
+touche prendrait le point le plus proche seul et montrerait les points comme des perles. Chaque
+pixel de la touche lit les mêmes points de l'anneau, que le GPU sert de son cache : calculés une
+fois par touche dans une rangée de demi-flottants (une passe de plus), un trait de touches de 60 px
+a été mesuré 5 % plus lent, des touches douces de 512 px au mieux un sixième plus rapides ; ce n'est
+donc pas fait. Une relaxation demanderait des milliers de passes pour converger sur un disque de
+quelques centaines de pixels ; une séparation par fréquences (le détail de la source sur le ton
+flouté de l'endroit) laisserait le défaut lui-même déteindre dans sa réparation, quand l'intégrale
+ne lit que l'anneau, hors de lui. L'anneau passe un pixel au-delà de la plus longue portée de la
+pointe (`ringOf` : son disque étiré par la carte du calque — sa plus grande valeur singulière —, son
+pixel de bord, son bord adouci), là où la touche ne change rien. La passe pèse ensuite le pixel par
+la pointe, à pleine intensité : `mix(ancien, réparé, k)` ; sous le verrou de transparence, la
+couleur réparée droite à l'alpha de l'ancien pixel, comme le flou : la dernière passe pesée est la
+même pour les trois (`weighedPass.ts`). En alpha prémultiplié, la transparence se répare avec la
+couleur, et le résultat est ramené à un pixel valide (couleur ≤ alpha). La touche lit la boîte de
+son anneau, et deux pixels pour l'échantillonneur, dans `reading` — et le correcteur sa source dans
+`aside`, au décalage arrondi au pixel comme le tampon (`sourceRegion`), son bord relu au-delà de la
+surface plutôt que le vide qu'une lecture y trouve (`onSurface`, `uSourceBox`) —, mais seule la
+boîte de la pointe est dessinée et écrite : l'annulation ne garde qu'elle. Le correcteur lit sa
+source telle qu'elle était à l'appui : sur la lecture de la surface, les tuiles que le trait a déjà
+écrites et qu'elle atteint sont reposées telles que l'annulation les a photographiées
+(`pressedOver`, `PixelPatches.before`), dans la même passe, après le sprite du lecteur. Décalée le
+long du trait et plus courte que lui, la source relisait les touches du trait lui-même, bords
+compris : un arc à chaque décalage. Le tampon, lui, garde sa règle (il recopie ce qu'il a posé). À
+l'appui, la boîte que l'anneau de la première touche lit à la source doit tenir entière sur la
+surface du calque visé, à travers sa place et ses groupes (`sourceFits`, dans `openStroke`) :
+au-delà, la lecture était tenue au bord — sa dernière rangée étalée sur la source, en rayures —, ou
+ne trouvait rien, et le trait corrigeait sans grain. Le trait est alors refusé (`sourceOff`), à la
+main comme par un appel : la main l'apprend par le journal (`onSourceOff`), l'agent par le refus de
+`image.healStroke`. Les touches suivantes qui sortent gardent la retenue au bord. Le correcteur
+partage la source et le décalage du tampon (`sourcePoint`, `sourceOffset`, `takesSource`) ; le
+trait la tient dans sa part (`Cloning`, `Sourcing`), avec sa croix. Les passes des deux correcteurs
+sont gardées d'un trait à l'autre, comme l'adoucisseur (`heals`), et réglées pour chaque trait
+(`Heal.start`) : épousseter une image clic après clic les créait et les libérait à chaque clic —
+200 clics du correcteur localisé passent de 305–312 à 276–284 ms.
+
+Le correcteur localisé n'a pas de source : il prend le grain d'un de huit morceaux autour de la
+touche, à deux anneaux d'elle aux points du compas, en pixels entiers (`patchesAround`). Le choix
+est fait sur le GPU, sans rien relire côté page : une passe écrit une rangée de huit pixels
+(`SCORING`), un par morceau, côte à côte — dans un seul pixel, le GPU lirait l'anneau neuf fois de
+suite, un point après l'autre, et une touche de 200 px coûtait le double de celle du correcteur.
+Chaque pixel note son morceau par la variation totale de son écart avec la touche le long de
+l'anneau — ce qu'un écart de ton constant ne change pas —, le tour fermé (du dernier point au
+premier), un point tous les deux pixels du cercle, de 32 à 256 ; la moyenne par pas est écrite sur
+seize bits (rouge, vert), et dans le bleu si le morceau peut être pris. Lesquels le peuvent, la
+page le sait (`usableOf`) et le passe en masque (`uUsable`) : pas un morceau dont l'anneau sort de
+la surface, ni celui qui est devant la touche sur la direction du trait, à 30° près ; celui de
+derrière reste permis — il est sur ce que le trait a déjà corrigé, et près d'un bord c'est souvent
+le seul propre. Le choix tient pour le trait : noté à l'appui, de nouveau à la deuxième touche, qui
+connaît la direction, puis seulement quand les morceaux permis changent — le long d'un bord, quand
+leurs anneaux entrent sur l'image (`Heal.aim`, `scoredFor`) ; la première touche reprise à la
+fin du trait suit la même règle. Un morceau repris à chaque touche laissait un arc pâle là où
+chaque touche rencontrait la précédente. Une seconde passe (`PLACING`) copie, texel pour texel, la
+boîte de l'anneau de la surface et pose à côté, à droite, le morceau le moins noté, comme s'il
+était à la place de la touche : la réparation l'y lit comme le correcteur lit sa source
+(`besideOf`, `uSourceFrame`). Elle ne lit donc que l'anneau et un morceau, une texture de deux
+boîtes d'anneau, dans une tuile jusqu'à des touches d'environ 330 px ; sans morceau à prendre, la
+membrane seule remplit la touche. Chaque lecture est tenue aux centres des texels lus
+(`uReadBox`, `uSourceBox`) : au-delà, une texture de travail plus grande tient ce qu'un usage
+précédent y a laissé.
+
+Le long d'un trait, le défaut continue devant chaque touche — on suit une rayure : une touche qui
+connaît la direction du trait (`wayOf`, depuis la touche d'avant) laisse hors de ses sommes l'arc de
+l'anneau devant elle, à 45° de part et d'autre, encore à corriger, et le correcteur localisé ne
+prend pas le morceau devant elle sur cette direction : celui dont l'anneau ressemblait le plus était
+la rayure elle-même, qu'il recopiait. La dernière touche garde cette règle : un trait
+qui s'arrête avant la fin du défaut — un relâchement au milieu d'une rayure, un trait d'agent coupé
+en plusieurs appels — trouve encore le défaut devant elle, et la reprendre avec tout son anneau
+posait une tache à chaque raccord. La première touche, elle, ne connaissait pas la direction à
+l'appui : elle lisait le défaut devant elle et en prenait le ton, en tête de chaque trait. Elle est
+corrigée de nouveau à la fin du trait, pour les deux outils, avec tout son anneau — les touches
+suivantes ont corrigé ce qui était devant — et, pour le correcteur localisé, sans le morceau devant
+(`settleHeal`, par `finishStroke`, ce que chaque genre de trait fait en finissant, comme `dab` pour
+ses touches : à la fin de tout trait gardé, relâchement, changement d'outil ou panoramique, comme à
+la fin d'un appel, dans son étape d'annulation — une touche de plus, pour la touche qu'on voit en
+premier) ; un clic seul ne l'est qu'une fois. Un appel dont une touche lève une erreur ferme son
+trait sans le finir : la reprise pourrait lever à son tour et cacher l'erreur qui l'a interrompu ;
+l'écran est redessiné quoi qu'il arrive. Mesuré sur un GPU (Chrome, Metal) : un point sombre de 6 px
+sur un dégradé, jusqu'à un niveau par pixel, revient à un niveau au plus du dégradé, rien ne bouge
+hors de la touche ; une rayure blanche de 3 px sur du grain, suivie d'un trait, revient à un niveau
+de l'image propre en moyenne, et coupée en deux appels, pas plus de raccord qu'en un seul ; la tête
+d'un trait du correcteur sur une rayure sombre revient à un demi niveau du propre, quand l'appui
+seul la noircissait de cinq ; un grain soigné depuis une moitié non éclairée garde l'écart type de
+la source à la moyenne de l'endroit (corrélation 0,999 avec la source). Sur un nuage lisse sans
+défaut, un trait de touches de 24 px (dureté 80 %) devrait rendre le nuage : la rugosité (moyenne
+|laplacien| sur la bande, 0,755 pour le nuage) passe de 1,02 à 0,97 pour le correcteur localisé,
+dont les croissants à chaque changement de morceau ont disparu, et de 1,25 à 0,95 pour le correcteur
+à source 30 px derrière, qui ne recopie plus ses propres arcs.
 
 Toutes les passes de la toile s'ouvrent sur le même prélude (`FRAGMENT_PRELUDE`,
 `shaderPrelude.ts`) : GLSL ES 3.00, nommé en première ligne — sans lui, Pixi compile en ES 1.00, où

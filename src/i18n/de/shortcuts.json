@@ -590,6 +590,14 @@
       "title": "Klonstempel-Werkzeug",
       "help": "Aktiviert den Klonstempel: Option-Klick wählt die Quelle, dann reproduziert jeder Strich unter dem Pinsel die Pixel der aktiven Ebene an diesem Versatz, der von einem Strich zum nächsten erhalten bleibt."
     },
+    "canvasToolHeal": {
+      "title": "Reparaturpinsel-Werkzeug",
+      "help": "Aktiviert den Reparaturpinsel: Option-Klick wählt die Quelle, dann gibt jeder Strich unter dem Pinsel die Körnung der Pixel der aktiven Ebene wieder, die an diesem Versatz liegen, im Licht und in der Farbe der reparierten Stelle."
+    },
+    "canvasToolSpotHeal": {
+      "title": "Bereichsreparaturpinsel-Werkzeug",
+      "help": "Aktiviert den Bereichsreparaturpinsel: Jeder Strich entfernt unter dem Pinsel Staub, Flecken und Kratzer der aktiven Ebene, oder ihrer Maske, wenn diese gemalt wird, und füllt sie mit der Umgebung, ohne die Auswahl zu verlassen."
+    },
     "canvasToolBlur": {
       "title": "Weichzeichner-Werkzeug",
       "help": "Aktiviert das Weichzeichnen: Jeder Strich macht unter dem Pinsel die Pixel der aktiven Ebene weicher, oder ihre Maske, wenn diese gemalt wird, mit der gewählten Stärke, ohne die Auswahl zu verlassen."

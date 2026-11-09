@@ -101,6 +101,35 @@ export class CanvasEngine extends CanvasVectors {
   }
 
   /**
+   * A healing stroke laid by call: along `points` (document pixels), with `brush`, a layer's own
+   * pixels (null: the armed layer, where the brush aims) healed from `source` — the first point's
+   * dab takes its detail from what stands at `source`, each other from what stands as far from it,
+   * and its tone from the ring around it — as ONE history entry. The hand's source and alignment
+   * are left as they were. Why nothing was healed, or null.
+   */
+  healAlong(
+    points: readonly Point[],
+    source: Point,
+    brush: BrushSettings,
+    layerId: string | null = null,
+  ): PaintRefusal | null {
+    return this.layAlong([points], 'heal', brush, layerId, { source })
+  }
+
+  /**
+   * A spot healing stroke laid by call: along `points` (document pixels), with `brush`, on a
+   * layer's own pixels (null: the armed layer, where the brush aims) — each dab filling what it
+   * covers from its surroundings — as ONE history entry. Why nothing was healed, or null.
+   */
+  spotHealAlong(
+    points: readonly Point[],
+    brush: BrushSettings,
+    layerId: string | null = null,
+  ): PaintRefusal | null {
+    return this.layAlong([points], 'spotHeal', brush, layerId)
+  }
+
+  /**
    * A blur or sharpen stroke laid by call: along `points` (document pixels), with `brush` and
    * `strength` (0 to 1), on a layer's own pixels (null: the armed layer, where the brush aims) —
    * each dab reworking what the one before left — as ONE history entry. Why nothing was reworked,
@@ -118,10 +147,10 @@ export class CanvasEngine extends CanvasVectors {
 
   /**
    * What a stroke by call is: aimed at `layerId`'s pixels (null: where the brush aims), opened with
-   * `tool`, `brush` and what `given` adds — the clone stamp's source, the retouch's strength — then
-   * the dabs of each run, spaced as a hand's are, all of them one entry. The stroke holds what it
-   * lays with: the hand's tool, brush and strength are never touched, so a call cannot re-arm the
-   * bar.
+   * `tool`, `brush` and what `given` adds — the clone stamp's and the healing brush's source, the
+   * retouch's strength — then the dabs of each run, spaced as a hand's are, all of them one entry.
+   * The stroke holds what it lays with: the hand's tool, brush and strength are never touched, so a
+   * call cannot re-arm the bar.
    */
   private layAlong(
     runs: readonly (readonly Point[])[],
@@ -138,11 +167,11 @@ export class CanvasEngine extends CanvasVectors {
     const { source } = given
     const settings = { brush, strength: given.strength ?? this.strength }
     const offset = source ? { x: source.x - first.x, y: source.y - first.y } : null
-    // No renderer at all is no WebGL, which waiting never brings: said so, never « busy ».
-    if (!this.openStroke(target, first, tool, settings, offset))
-      return this.app?.renderer ? 'paintBusy' : 'paintNoWebGL'
+    const refused = this.openStroke(target, first, tool, settings, offset)
+    if (refused) return refused
     // Ended even when a dab throws: left open, the next stroke's opening would find it in the way,
-    // and its recording would never close. The screen is drawn once, for the whole stroke.
+    // and its recording would never close — but not finished then (`finishStroke`), so the dab's
+    // error is the one told. The screen is drawn once, for the whole stroke, whatever happens.
     try {
       for (const [start, ...rest] of runs) {
         if (!start) continue
@@ -151,7 +180,9 @@ export class CanvasEngine extends CanvasVectors {
         this.dab([start])
         // The clone stamp reads its source a move at a time, so what it lays can be cloned in
         // turn: laid all at once, no dab would read what the dabs before it laid. The others lay
-        // the same pixels whatever the order, their coverage piled in `max` — in a few passes.
+        // the same pixels whatever the order, their coverage piled in `max` — in a few passes —
+        // or, the blur, the sharpen and the healing brushes, read what lies under each dab as
+        // they come to it.
         if (tool === 'clone') {
           let from = start
           for (const point of rest) {
@@ -164,10 +195,14 @@ export class CanvasEngine extends CanvasVectors {
         for (let at = 0; at < dabs.length; at += DABS_A_PASS)
           this.dab(dabs.slice(at, at + DABS_A_PASS))
       }
+      this.finishStroke()
       return null
     } finally {
-      this.endStroke()
-      this.render()
+      try {
+        this.endStroke()
+      } finally {
+        this.render()
+      }
     }
   }
 }

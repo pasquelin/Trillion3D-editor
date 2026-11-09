@@ -16,6 +16,7 @@ import {
   recordImageActions,
   resetPictures,
   showPicture,
+  tipOf,
 } from './imagePanels-fixtures'
 import { ImageDetails } from './ImageDetails'
 
@@ -25,8 +26,6 @@ import { ImageDetails } from './ImageDetails'
  */
 
 const t = (key: string) => i18n.t(key)
-
-const tipOf = (element: Element | null) => element?.getAttribute('data-tooltip-content') ?? ''
 
 /** `filter` being set on the picture with `settings`, its Details drawn. */
 function setting(filter: PendingFilter['filter'], settings: FilterSettings) {

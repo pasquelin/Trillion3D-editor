@@ -356,15 +356,18 @@ export abstract class CanvasStateBinding {
   /** Which gradient the tool lays, and whether its colours run the other way. */
   protected gradient: GradientStyle = DEFAULT_GRADIENT
 
-  /** Where the clone stamp copies from, in document pixels: set by ⌥-click, null until then. */
-  protected cloneSource: Point | null = null
+  /**
+   * Where the tools that copy (`takesSource`) copy from, in document pixels: set by ⌥-click, null
+   * until then.
+   */
+  protected sourcePoint: Point | null = null
 
   /**
-   * How far from the hand the clone stamp reads: the source less the first press after it was
-   * set. Kept across strokes until the next ⌥-click, so the copy stays aligned with the picture
-   * however many strokes it takes — the "aligned" clone of professional editors.
+   * How far from the hand they read: the source less the first press after it was set. Kept across
+   * strokes until the next ⌥-click, so the copy stays aligned with the picture however many
+   * strokes it takes — the "aligned" clone of professional editors.
    */
-  protected cloneOffset: Point | null = null
+  protected sourceOffset: Point | null = null
 
   /** How hard the blur and sharpen brushes work, 0 to 1. Pushed in by the bar, like the wand's. */
   protected strength = DEFAULT_STRENGTH
@@ -378,8 +381,11 @@ export abstract class CanvasStateBinding {
   /** What strokes read the surface into, kept from one to the next — see `Working`. */
   protected reading: Working | null = null
 
-  /** What the clone stamp draws a move's footprint into, kept as `reading` is. */
-  protected shaping: Working | null = null
+  /**
+   * What a stroke reads into beside `reading`, kept as it is: the clone stamp a move's footprint,
+   * the healing brush its source — never both in one stroke.
+   */
+  protected aside: Working | null = null
 
   /**
    * The region a drag in add, subtract or intersect is carving. Kept apart from `selection`,

@@ -590,6 +590,14 @@
       "title": "Çoğaltma damgası aracı",
       "help": "Damgayı etkinleştirir: Option ile tıklama nereden kopyalanacağını seçer, sonra her çizgi fırçanın altında, bu kaydırmada alınmış etkin katman piksellerini yeniden üretir; kaydırma bir çizgiden diğerine korunur."
     },
+    "canvasToolHeal": {
+      "title": "Onarım fırçası aracı",
+      "help": "Onarım fırçasını etkinleştirir: Option-tıklama kopyalanacak yeri seçer; ardından her çizgi, etkin katmanın bu kaydırmada alınan piksellerinin dokusunu fırçanın altına, onarılan yerin ışığı ve rengiyle yeniden üretir."
+    },
+    "canvasToolSpotHeal": {
+      "title": "Yerel onarım fırçası aracı",
+      "help": "Yerel onarım fırçasını etkinleştirir: her çizgi, fırçanın altındaki toz, leke ve çizikleri etkin katmandan siler — ya da maske boyandığında onun maskesinden — ve çevrelerindekilerle doldurur, seçimin dışına çıkmadan."
+    },
     "canvasToolBlur": {
       "title": "Bulanıklık aracı",
       "help": "Bulanıklaştırmayı etkinleştirir: her çizgi, fırçanın altındaki etkin katmanın piksellerini — ya da maske boyanırken maskesini — seçilen yoğunlukta yumuşatır, seçimin dışına çıkmadan."

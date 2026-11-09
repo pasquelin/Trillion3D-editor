@@ -156,6 +156,7 @@ export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
   gradeNoWebGL: 'layers.gradeNoWebGL',
   filterMask: 'imageFilter.needs.pixels',
   filterBroken: 'imageFilter.needs.shader',
+  sourceOff: 'imageTools.healOff',
   noLastFilter: 'imageFilter.needs.last',
   noFilterSet: 'imageFilter.needs.pending',
   styleless: 'layers.styleless',
@@ -281,6 +282,7 @@ function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer[] | nu
     floatGrade: `${name} is in a picture of floats (.hdr, .exr): this adjustment reads tones between 0 and 1 and would cut the light past 1 — use ${FLOAT_GRADES.join(', ')} (exposure in stops, on the light itself)`,
     floatExport:
       'This picture holds light in floats (.hdr, .exr): a PNG, JPEG, WebP or PSD holds bytes and would cut the light past 1 — save it as it is (image.save)',
+    sourceOff: `Nothing was healed on ${name}: at the first point, the healing brush reads its source — the brush’s disc and the ring of pixels just around it — and there it leaves ${name}’s pixels; give a source further from the layer’s edges, where the brush and its ring lie wholly on the layer, best a clean place with the same texture as the flaw’s`,
   }
   return said[refusal]
 }

@@ -20,6 +20,8 @@ export abstract class CanvasInput extends CanvasPointerTracking {
 
   protected abstract endQuick(): void
 
+  protected abstract finishStroke(): void
+
   /** The end of a press of the pen or the slice tool and its drag. */
   protected abstract endVector(
     gesture: Extract<typeof this.gesture, { kind: 'pen' | 'slice' }>,
@@ -51,7 +53,7 @@ export abstract class CanvasInput extends CanvasPointerTracking {
 
     // One history entry per gesture: a command per dab, or per pointer move, would make ⌘Z useless.
     if (LAYER_DRAGS.has(gesture.kind)) this.options.layers.endDrag()
-    if (gesture.kind === 'paint') this.endStroke()
+    if (gesture.kind === 'paint') this.endPaint()
     if (gesture.kind === 'shape') this.commitShape(gesture.from, gesture.to)
     if (gesture.kind === 'text') this.commitText(gesture.from, gesture.to)
     if (gesture.kind === 'gradient') this.commitGradient(gesture.from, gesture.to)
@@ -60,6 +62,19 @@ export abstract class CanvasInput extends CanvasPointerTracking {
     if (gesture.kind === 'quickSelect') this.endQuick()
     // A click on the selection that never became a drag deselects, as a click anywhere else does.
     if (gesture.kind === 'selectMove' && !gesture.moved) this.publishSelection(null)
+  }
+
+  /**
+   * A stroke by hand let go: finished as its kind finishes (`finishStroke`), ended whatever that
+   * throws — left open, it would refuse every stroke after it — and shown.
+   */
+  private endPaint(): void {
+    try {
+      this.finishStroke()
+    } finally {
+      this.endStroke()
+    }
+    this.render()
   }
 
   /** No gesture any more: the pointer given back, and whoever waits on the hand told. */

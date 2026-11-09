@@ -194,6 +194,7 @@ function drawnNow(node: Placed): Drawn {
     frame: frame && { x: frame.x, y: frame.y, width: frame.width, height: frame.height },
     rects: 'rects' in node && Array.isArray(node.rects) ? [...node.rects] : [],
     alpha: node.alpha,
+    visible: node.visible,
     blendMode: node.blendMode,
     tint: 'tint' in node && typeof node.tint === 'number' ? node.tint : null,
     filters: [...node.filters],
@@ -637,18 +638,24 @@ const pixiDouble = {
 
     readonly source: unknown
     readonly frame: unknown
-    /** As Pixi sizes a texture: its frame's, or the whole of its source's. */
-    readonly width: number
-    readonly height: number
     updates = 0
     destroyed = false
 
     constructor(options: { source?: unknown; frame?: unknown } = {}) {
       this.source = options.source ?? null
       this.frame = options.frame ?? null
-      const box = sizeOf(options.frame) ?? sizeOf(options.source)
-      this.width = box?.width ?? 0
-      this.height = box?.height ?? 0
+    }
+
+    /**
+     * As Pixi sizes a texture: its frame's — as it stands now, a view being framed again and again
+     * — or the whole of its source's.
+     */
+    get width(): number {
+      return (sizeOf(this.frame) ?? sizeOf(this.source))?.width ?? 0
+    }
+
+    get height(): number {
+      return (sizeOf(this.frame) ?? sizeOf(this.source))?.height ?? 0
     }
 
     update(): void {

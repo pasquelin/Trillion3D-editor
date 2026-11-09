@@ -450,6 +450,8 @@
       "setTool": "Görüntünün aracını ve fırçasını seç",
       "paintStroke": "Görüntüye bir çizgi boya",
       "cloneStroke": "Bir fırça çizgisi boyunca bir katmanın piksellerini çoğalt",
+      "healStroke": "Bir çizgi boyunca bir katmanı, bir kaynaktan onar",
+      "spotHealStroke": "Bir çizgi boyunca bir katmanın kusurlarını gider",
       "blurStroke": "Bir fırça çizgisi boyunca bir katmanı bulanıklaştır",
       "sharpenStroke": "Bir fırça çizgisi boyunca bir katmanın keskinliğini artır",
       "erase": "Görüntüde sil",

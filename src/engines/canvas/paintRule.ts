@@ -52,6 +52,11 @@ export type PaintRefusal =
   | 'filterBroken'
   /** A filter that reads tones between 0 and 1, on a float picture's light (`filtersFloat`). */
   | 'filterFloat'
+  /**
+   * The healing brush's source off the layer's pixels at the press: the box its first dab's ring
+   * reads there leaves the surface (`CanvasStrokes.openStroke`).
+   */
+  | 'sourceOff'
 
 /**
  * Whether `layer` of `state` takes paint, on its pixels or on its mask: never a group, nothing

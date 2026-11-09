@@ -27,6 +27,8 @@ export function fakeCanvasHost(calls: HostCalls = [], over: Partial<CanvasHost> 
     restorePixels: note('restorePixels', true),
     strokeAlong: note('strokeAlong', null),
     cloneAlong: note('cloneAlong', null),
+    healAlong: note('healAlong', null),
+    spotHealAlong: note('spotHealAlong', null),
     retouchAlong: note('retouchAlong', null),
     handsFree: async () => true,
     keepSurfaces: note('keepSurfaces', 'kept'),

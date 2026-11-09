@@ -162,6 +162,13 @@ const SET_TOOL = withPath({
 /** The options `image.setTool` sets, as the options bar and Details hand them over. */
 export type ToolOptionsPatch = Omit<z.input<typeof SET_TOOL>, 'path'>
 
+/** What the two healing strokes take: the brush’s disc alone, a heal having no strength. */
+const HEAL_INPUT = RETOUCH_INPUT.omit({ strength: true })
+
+/** What the two healing strokes share, said once for both descriptions. */
+const HEAL_RULES =
+  'Each dab heals what lies under it as the layer stands then, what the dabs before it healed included — along a stroke, leaving out of its surroundings what lies just ahead of it, where the flaw it follows goes on, the first dab healed again from all around once the stroke is laid — laid in its place at full strength — transparency healed with the colour, or on a layer whose transparency is locked the colour alone, each pixel keeping its alpha — and cut to the selection when there is one (fading along a feathered edge). On the layer’s pixels — or, layerId left out, on its mask while the tab paints the mask (image.setTool mask), healing its greys. With the brush’s size and hardness; what is left out is the tab’s brush. Refused where image.paintStroke is (pixels locked, a text, shape, group or adjustment layer…). One undo step; nothing is written until image.save.'
+
 const PICTURE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'image.open',
@@ -245,7 +252,7 @@ const PICTURE_ACTIONS: ActionDef[] = [
     name: 'image.setTool',
     title: 'actions.image.setTool',
     description:
-      'Arms a tool of the picture’s tab and sets its options — what its tool column and options bar set: move (drag the active layer; arrows nudge it), hand (pan the view), crop (draw a frame, then image.crop applies it), selectRectangle / selectEllipse / selectLasso (draw a selection; selectionMode says how it meets the one there: replace, add, subtract, intersect), selectWand (the magic wand: a click selects the colour under it on the active layer — or, sampleAll true, on the picture as it is seen — within tolerance 0 to 255 on each channel, alpha included — contiguous true only what touches the click, false every such pixel of the layer; antiAlias true softens its edge a pixel wide; met with the selection by selectionMode too; image.selectColor selects one by call), selectQuick (the quick selection brush: a stroke grows the selection to the regions of like colour under the brush — of size — up to their edges, ⌥ or selectionMode subtract taking them away; sampleAll as the wand’s; image.quickSelect by call), shapeRectangle / shapeLine / shapeArrow / shapeEllipse / shapePolygon / shapeStar (draw a shape layer, sides for a polygon or a star), brush (soft edge), pencil (whole pixels, aliased: a 1 px pencil paints the pixel under the point), text (click to type a caption), eraser, clone (the clone stamp: ⌥-click sets where it copies from, then a stroke lays the active layer’s own pixels from there under the brush, at the offset its first press took — kept for the next strokes until the next ⌥-click; image.cloneStroke clones by call), blur / sharpen (a stroke softens, or brings out the detail of, the active layer’s pixels under the brush, each dab weighed by strength 0 to 1 — read as they stand at each dab, so going over a spot again keeps adding; image.blurStroke and image.sharpenStroke by call), fill (the bucket: fills the layer or the selection), gradient (a drag lays a gradient from the foreground to the background colour over the layer or the selection, at the brush’s opacity — gradient says which: linear, radial, angle, reflected, diamond; reverse true runs it from the background to the foreground; Shift holds it to 45°; image.gradient lays one by call), picker (the eyedropper: takes the colour under the pointer), pen (draws the active vector path as Photoshop’s pen: a click lays a corner anchor, a drag a smooth one pulling its handles — ⌥ during the drag breaks them —, a click on the subpath’s first anchor closes it, Esc ends it; with none under way a click on a segment adds an anchor, on an anchor deletes it, on the last anchor of an open subpath draws on from it; ⌥ on an anchor makes it a corner or pulls fresh handles, ⌘ drags an anchor or a handle; ⇧ holds to 45°; image.addPath and image.setPath by call; stroked with the brush’s size, hardness and opacity by image.strokePath), slice (draws a slice, pulls the active one by its grips, moves one by its inside; image.addSlice by call), textPath (a click on a vector path sets a caption along it, typed at once; image.addTextOnPath by call). modifyBy: how far Image › Modify the selection reaches, in picture pixels (image.modifySelection by). The brush: size, hardness (brush, clone stamp, blur and sharpen only), opacity, color; resize steps the size one notch larger or smaller, as [ and ] do. mask true: the brush, pencil, eraser, clone stamp, blur, sharpen, bucket and gradient paint the active layer’s mask in greys (the colour’s grey; the eraser paints the background colour’s grey — white, which shows, by default; the clone stamp copies the mask’s own greys, the blur and the sharpen rework them) — false, its pixels again. Session state: not an undo step, not saved. Returns what image.get returns.',
+      'Arms a tool of the picture’s tab and sets its options — what its tool column and options bar set: move (drag the active layer; arrows nudge it), hand (pan the view), crop (draw a frame, then image.crop applies it), selectRectangle / selectEllipse / selectLasso (draw a selection; selectionMode says how it meets the one there: replace, add, subtract, intersect), selectWand (the magic wand: a click selects the colour under it on the active layer — or, sampleAll true, on the picture as it is seen — within tolerance 0 to 255 on each channel, alpha included — contiguous true only what touches the click, false every such pixel of the layer; antiAlias true softens its edge a pixel wide; met with the selection by selectionMode too; image.selectColor selects one by call), selectQuick (the quick selection brush: a stroke grows the selection to the regions of like colour under the brush — of size — up to their edges, ⌥ or selectionMode subtract taking them away; sampleAll as the wand’s; image.quickSelect by call), shapeRectangle / shapeLine / shapeArrow / shapeEllipse / shapePolygon / shapeStar (draw a shape layer, sides for a polygon or a star), brush (soft edge), pencil (whole pixels, aliased: a 1 px pencil paints the pixel under the point), text (click to type a caption), eraser, clone (the clone stamp: ⌥-click sets where it copies from, then a stroke lays the active layer’s own pixels from there under the brush, at the offset its first press took — kept for the next strokes until the next ⌥-click; image.cloneStroke clones by call), heal (the healing brush: the same ⌥-click source and offset as the clone stamp’s, shared with it, but each dab takes only the detail from there and the light and colour of the ring around it, so the repair melts in; image.healStroke by call), spotHeal (the spot healing brush: no source, each dab fills dust, a spot or a scratch from its surroundings; image.spotHealStroke by call), blur / sharpen (a stroke softens, or brings out the detail of, the active layer’s pixels under the brush, each dab weighed by strength 0 to 1 — read as they stand at each dab, so going over a spot again keeps adding; image.blurStroke and image.sharpenStroke by call), fill (the bucket: fills the layer or the selection), gradient (a drag lays a gradient from the foreground to the background colour over the layer or the selection, at the brush’s opacity — gradient says which: linear, radial, angle, reflected, diamond; reverse true runs it from the background to the foreground; Shift holds it to 45°; image.gradient lays one by call), picker (the eyedropper: takes the colour under the pointer), pen (draws the active vector path as Photoshop’s pen: a click lays a corner anchor, a drag a smooth one pulling its handles — ⌥ during the drag breaks them —, a click on the subpath’s first anchor closes it, Esc ends it; with none under way a click on a segment adds an anchor, on an anchor deletes it, on the last anchor of an open subpath draws on from it; ⌥ on an anchor makes it a corner or pulls fresh handles, ⌘ drags an anchor or a handle; ⇧ holds to 45°; image.addPath and image.setPath by call; stroked with the brush’s size, hardness and opacity by image.strokePath), slice (draws a slice, pulls the active one by its grips, moves one by its inside; image.addSlice by call), textPath (a click on a vector path sets a caption along it, typed at once; image.addTextOnPath by call). modifyBy: how far Image › Modify the selection reaches, in picture pixels (image.modifySelection by). The brush: size, hardness (brush, clone stamp, healing brushes, blur and sharpen only), opacity (not the healing brushes, blur or sharpen), color; resize steps the size one notch larger or smaller, as [ and ] do. mask true: the brush, pencil, eraser, clone stamp, healing brushes, blur, sharpen, bucket and gradient paint the active layer’s mask in greys (the colour’s grey; the eraser paints the background colour’s grey — white, which shows, by default; the clone stamp copies the mask’s own greys, the healing brushes heal them, the blur and the sharpen rework them) — false, its pixels again. Session state: not an undo step, not saved. Returns what image.get returns.',
     input: SET_TOOL,
     risk: 'read',
     unavailable: noProject,
@@ -324,6 +331,42 @@ const PICTURE_ACTIONS: ActionDef[] = [
         [points],
         given,
         (host, brush, layer) => host.cloneAlong(points, source, brush, layer),
+        { layerId },
+      ),
+  }),
+  defineAction({
+    name: 'image.healStroke',
+    title: 'actions.image.healStroke',
+    description: `Heals a layer of a picture (default the active one) along one stroke from a source, as the healing brush does under the hand: along points (picture pixels), the first point’s dab takes its detail — grain, texture, lines — from what stands at source, each other from what stands as far from it — as it stood before the stroke, never what the stroke itself laid there — and its light and colour from the ring of pixels just around it, so the repair melts into the place it covers (each dab a Poisson repair: the source plus the smooth correction that meets its surroundings). To hide a blemish on skin, a stain on a wall, a seam: source a clean place of the same texture. ${HEAL_RULES}`,
+    input: HEAL_INPUT.extend({
+      source: POINT.describe(
+        'Where the first point takes its detail from, in picture pixels — the brush there and the ring of pixels just around it must lie wholly on the layer’s pixels',
+      ),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: ({ path, layerId, source, points, ...given }) =>
+      stroked(
+        path,
+        [points],
+        given,
+        (host, brush, layer) => host.healAlong(points, source, brush, layer),
+        { layerId },
+      ),
+  }),
+  defineAction({
+    name: 'image.spotHealStroke',
+    title: 'actions.image.spotHealStroke',
+    description: `Removes small flaws — dust, spots, specks, scratches, a stray hair — from a layer of a picture (default the active one) along one stroke, as the spot healing brush does under the hand, with no source to give: each dab along points (picture pixels) is filled from its surroundings — the light and colour of the ring of pixels just around it, the grain of the nearby patch whose own ring looks most like it (one of eight, a brush’s width or so away, within the picture, never the one ahead on the stroke’s way, where a scratch it follows would be copied back; chosen at the first dabs and kept along the stroke). One point removes one spot: give a size a little larger than the flaw; give a scratch one stroke along it, its points along the scratch. ${HEAL_RULES}`,
+    input: HEAL_INPUT,
+    risk: 'edit',
+    unavailable: noProject,
+    run: ({ path, layerId, points, ...given }) =>
+      stroked(
+        path,
+        [points],
+        given,
+        (host, brush, layer) => host.spotHealAlong(points, brush, layer),
         { layerId },
       ),
   }),

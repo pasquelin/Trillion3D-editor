@@ -12,6 +12,7 @@ import {
   recordImageActions,
   resetPictures,
   showPicture,
+  tipOf,
 } from './imagePanels-fixtures'
 
 /** The colour pair at the foot of the tool column. Expected texts are French. */
@@ -19,8 +20,6 @@ import {
 const t = (key: string) => i18n.t(key)
 
 const draw = () => render(<ImageColors path={PICTURE} />)
-
-const tipOf = (element: HTMLElement) => element.getAttribute('data-tooltip-content') ?? ''
 
 beforeAll(recordImageActions)
 beforeEach(() => {

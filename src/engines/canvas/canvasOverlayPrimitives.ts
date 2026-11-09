@@ -85,8 +85,11 @@ export type ToolChrome = {
   brushMark: BrushMark | null
   /** The line a gradient drag runs along, in document units, until the hand comes up. */
   gradient: { from: Point; to: Point } | null
-  /** Where the clone stamp reads, in document units — crosshaired; null with another tool. */
-  cloneSource: Point | null
+  /**
+   * Where the clone stamp or the healing brush reads, in document units — crosshaired; null with
+   * another tool.
+   */
+  source: Point | null
   /** The vector paths the pen or the text on path tool shows; none with another tool. */
   paths: readonly PathChrome[]
   /** The slices, while the slice tool is armed. */

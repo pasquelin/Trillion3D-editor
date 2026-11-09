@@ -450,6 +450,8 @@
       "setTool": "Choose the picture’s tool and brush",
       "paintStroke": "Paint a stroke on the picture",
       "cloneStroke": "Clone a layer’s pixels along a stroke",
+      "healStroke": "Heal a layer along a stroke, from a source",
+      "spotHealStroke": "Remove flaws from a layer along a stroke",
       "blurStroke": "Blur a layer along a stroke",
       "sharpenStroke": "Sharpen a layer along a stroke",
       "erase": "Erase on the picture",

@@ -1,6 +1,7 @@
 import {
   BufferImageSource,
   Container,
+  type DestroyOptions,
   Rectangle,
   RenderTexture,
   type Filter,
@@ -17,12 +18,13 @@ import { type Axis } from './guides'
 import type { Affine } from './layerSpace'
 import { PATCH_BUDGET } from './PixelPatches'
 import type { Point, Size } from '../core/geometry'
-import type { CanvasTool } from './canvasTool'
+import type { CanvasTool, HealTool } from './canvasTool'
 import type { BrushTarget, Reader } from './canvasEngineSupport1'
 import type { CanvasSelection } from './canvasSelection'
 import type { SelectionMode } from './selectionOps'
 import type { Rework } from './retouchFilter'
 import type { RetouchEffect } from './retouch'
+import type { Heal } from './healFilter'
 import type { BrushSettings } from './brush'
 import type { StrokeBuffer } from './strokeBuffer'
 import type { PenEdit } from './penEdits'
@@ -65,11 +67,14 @@ export const sameTip = (drawn: TipShape, wanted: TipShape): boolean =>
 /** The tools whose stroke lays a dab where the hand goes: the ones `openStroke` opens. */
 export type DabTool = Extract<
   CanvasTool,
-  'brush' | 'pencil' | 'eraser' | 'clone' | 'blur' | 'sharpen'
+  'brush' | 'pencil' | 'eraser' | 'clone' | 'heal' | 'spotHeal' | 'blur' | 'sharpen'
 >
 
-/** The four that lay what they pile up (`StrokeBuffer`), where the blur and the sharpen rework. */
-type LayingTool = Exclude<DabTool, RetouchEffect>
+/**
+ * The four that lay what they pile up (`StrokeBuffer`), where the blur and the sharpen rework and
+ * the healing brushes heal.
+ */
+type LayingTool = Exclude<DabTool, RetouchEffect | HealTool>
 
 /**
  * What a stroke lays with, held on it from its press — the hand's, or what a call names: its brush
@@ -78,20 +83,53 @@ type LayingTool = Exclude<DabTool, RetouchEffect>
  */
 export type StrokeSettings = { brush: BrushSettings; strength: number }
 
-/** Sprites a stroke stamps its tip with, one per dab of a move, and the layer holding them. */
-type Stamps = { layer: Container; sprites: Sprite[] }
+/**
+ * Sprites a stroke draws, one an item — its tip stamped at each dab of a move, the photographs
+ * laid over a read — and the layer holding those drawn this time: made as they are first needed,
+ * and kept for the stroke (`spriteAt`).
+ */
+export type Sprites = { layer: Container; sprites: Sprite[] }
+
+/** A sprite showing nothing yet, laid in `blend`. */
+export function spriteIn(blend: Sprite['blendMode']): Sprite {
+  const sprite = new Sprite()
+  sprite.blendMode = blend
+  return sprite
+}
+
+/** The `at`-th sprite of `pool`, made the first time in `blend`, laid last in its layer. */
+export function spriteAt(pool: Sprites, at: number, blend: Sprite['blendMode']): Sprite {
+  let sprite = pool.sprites[at]
+  if (!sprite) {
+    sprite = spriteIn(blend)
+    pool.sprites.push(sprite)
+  }
+  pool.layer.addChild(sprite)
+  return sprite
+}
+
+/** `pool` let go, each node once, as `node` says — never what its sprites show. */
+export function dropSprites(pool: Sprites, node: DestroyOptions): void {
+  pool.layer.destroy(node)
+  for (const sprite of pool.sprites) sprite.destroy(node)
+}
 
 /**
- * The clone stamp's part of a stroke: how far from the hand it reads (document pixels), and the
- * point it read last — the overlay marks it. Then its nodes, each over what strokes read into
- * (`Working`): what reads the surface (`reader`), holding after its sprite the footprint that cuts
- * the read to itself in the same pass (`cut`), the pass laying the read into the copy where the
- * footprint is — the footprint erased (`erased`), the read added (`added`) — and the sprite laying
- * the copy, cut to the coverage, over the press (`shown`).
+ * Where a stroke copies from — the clone stamp's and the healing brush's source: how far from the
+ * hand (document pixels), and the point it read last, which the overlay marks.
+ */
+export type Source = { offset: Point; at: Point }
+
+/**
+ * The clone stamp's part of a stroke: where it reads from (`Source`), and its nodes, each over
+ * what strokes read into (`Working`): what reads the surface (`reader`),
+ * holding after its sprite the footprint that cuts the read to itself in the same pass (`cut`),
+ * the pass laying the read into the copy where the footprint is — the footprint erased
+ * (`erased`), the read added (`added`) — and the sprite laying the copy, cut to the coverage, over
+ * the press (`shown`).
  */
 export type Cloning = {
-  offset: Point
-  at: Point
+  source: Source
   reader: Reader
   cut: Sprite
   take: Container
@@ -113,23 +151,63 @@ export type Reworking = {
   source: { kind: 'read'; reader: Reader } | { kind: 'surface'; view: Texture }
 }
 
+/** A heal's first dab, and the stroke's way there: a unit vector of the surface, none yet. */
+type HealedDab = { point: Point; along: Point | null }
+
+/**
+ * The healing brush's source, what reads the surface — for its dabs and for that source — and the
+ * tiles the source's read reaches that the stroke has written already, laid over that read as the
+ * press found them (`PixelPatches.before`), in a layer the reader draws after its own sprite.
+ */
+export type Sourcing = { source: Source; reader: Reader; pressed: Sprites }
+
+/**
+ * The healing brushes' part: their passes, kept from stroke to stroke (`Heal`); the healing
+ * brush's source (`Sourcing`) — none for the spot healing brush, whose passes read the surface
+ * themselves; then the first dab and the last dab's point: the way to a dab is the one from the
+ * dab before, and the first is healed again as the stroke ends, its way known (`settleHeal`).
+ */
+export type Healing = {
+  heal: Heal
+  sourcing: Sourcing | null
+  first: HealedDab | null
+  last: Point | null
+}
+
 /**
  * A stroke under way, from its press to its release (`openStroke`): the surface it lays on, how
  * far along the next move its next dab lies (`dabsBetween`), and what it lays with.
  */
-type StrokeBase = { target: BrushTarget; toNext: number; settings: StrokeSettings }
+type StrokeBase = {
+  target: BrushTarget
+  toNext: number
+  settings: StrokeSettings
+}
 
 /**
  * What its kind of stroke holds. The brush, the pencil, the eraser and the clone stamp pile their
  * dabs into a coverage laid over what the surface held at the press (`StrokeBuffer`), stamped by
  * the sprites in `stamps` when the tip is soft — and the clone stamp lays its copy rather than an
- * ink. The blur and the sharpen rework what lies under each dab.
+ * ink. The blur and the sharpen rework what lies under each dab, the healing brushes heal it.
  */
 export type Stroke = StrokeBase &
   (
-    | { kind: 'lay'; tool: LayingTool; buffer: StrokeBuffer; stamps: Stamps; clone: Cloning | null }
+    | {
+        kind: 'lay'
+        tool: LayingTool
+        buffer: StrokeBuffer
+        stamps: Sprites
+        clone: Cloning | null
+      }
     | { kind: 'rework'; tool: RetouchEffect; rework: Reworking }
+    | { kind: 'heal'; tool: HealTool; heal: Healing }
   )
+
+/** Where `stroke` copies from: the clone stamp's or the healing brush's source; none else. */
+export function sourceOf(stroke: Stroke): Source | null {
+  if (stroke.kind === 'lay') return stroke.clone?.source ?? null
+  return stroke.kind === 'heal' ? (stroke.heal.sourcing?.source ?? null) : null
+}
 
 /** What the pointer is doing, if anything: the gestures are exclusive by construction. */
 export type Gesture =
@@ -224,6 +302,8 @@ const DAB_TOOLS: ReadonlySet<CanvasTool> = new Set<DabTool>([
   'pencil',
   'eraser',
   'clone',
+  'heal',
+  'spotHeal',
   'blur',
   'sharpen',
 ])
@@ -249,6 +329,8 @@ export const WRITING_TOOLS: ReadonlySet<CanvasTool> = new Set([
   'pencil',
   'eraser',
   'clone',
+  'heal',
+  'spotHeal',
   'blur',
   'sharpen',
   'fill',
