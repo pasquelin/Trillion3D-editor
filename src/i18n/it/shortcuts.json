@@ -57,8 +57,7 @@
       "help": "Rimette i pannelli dell’editor dov’erano all’inizio."
     },
     "appSettings": {
-      "title": "Impostazioni",
-      "help": "Apre la finestra delle impostazioni, questa stessa: il progetto, il rendering, l’editor, le scorciatoie e il mouse."
+      "help": "Apre le impostazioni: l’immagine, il progetto, l’editor, le scorciatoie da tastiera e il mouse."
     },
     "appShortcuts": {
       "title": "Scorciatoie e mouse",

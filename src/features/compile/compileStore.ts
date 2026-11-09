@@ -45,6 +45,8 @@ export type CompileJob = {
    * source; none for a model's own compile.
    */
   world?: string
+  /** A scene's build: the scene's HLOD settings it was built with, kept beside its world. */
+  worldSettings?: string
   state: CompileJobState
   /** The compiler's phase (`import`, `primitive`, `textures`…), or the editor's own step. */
   phase: string

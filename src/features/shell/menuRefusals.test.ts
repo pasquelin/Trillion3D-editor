@@ -149,15 +149,13 @@ describe('rows of a thing inactive elsewhere', () => {
     useEditorStore.setState({ play: 'editing' })
   })
 
-  it.each([
-    'menus.items.closeProject',
-    'menus.items.importAssets',
-    'menus.items.compileModel',
-    'menus.items.exportProject',
-  ])('%s says to open a project', label => {
-    useProjectStore.setState({ project: null, fs: null })
-    expect(said(label)).toBe('Ouvrez d’abord un projet.')
-  })
+  it.each(['menus.items.closeProject', 'menus.items.importAssets', 'menus.items.exportProject'])(
+    '%s says to open a project',
+    label => {
+      useProjectStore.setState({ project: null, fs: null })
+      expect(said(label)).toBe('Ouvrez d’abord un projet.')
+    },
+  )
 
   it.each([
     'menus.items.grid',

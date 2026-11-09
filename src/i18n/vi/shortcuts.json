@@ -57,8 +57,7 @@
       "help": "Đưa các bảng của trình chỉnh sửa về đúng chỗ ban đầu."
     },
     "appSettings": {
-      "title": "Cài đặt",
-      "help": "Mở cửa sổ cài đặt — chính cửa sổ này: dự án, kết xuất, trình chỉnh sửa, phím tắt và chuột."
+      "help": "Mở cài đặt: hình ảnh, dự án, trình chỉnh sửa, phím tắt và chuột."
     },
     "appShortcuts": {
       "title": "Phím tắt và chuột",
