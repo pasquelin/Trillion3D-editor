@@ -57,8 +57,7 @@
       "help": "Puts the editor’s panels back where they started."
     },
     "appSettings": {
-      "title": "Settings",
-      "help": "Opens the settings window — this one: the project, the rendering, the editor, the shortcuts and the mouse."
+      "help": "Opens the settings: the picture, the project, the editor, keyboard shortcuts and the mouse."
     },
     "appShortcuts": {
       "title": "Shortcuts & mouse",

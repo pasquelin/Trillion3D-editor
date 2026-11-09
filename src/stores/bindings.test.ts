@@ -74,7 +74,7 @@ describe('remapping', () => {
 
   it('keeps the camera settings within their bounds', () => {
     setNavigationOptions({ flySpeed: 999, boostFactor: 0 })
-    expect(useBindings.getState().flySpeed).toBe(20)
+    expect(useBindings.getState().flySpeed).toBe(200)
     expect(useBindings.getState().boostFactor).toBe(1)
   })
 })

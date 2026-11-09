@@ -36,8 +36,8 @@ function useNow(active: boolean): number {
   return now
 }
 
-/** The Compilation window: start a model compile, follow the open project's jobs, cancel or retry
- *  one. */
+/** The Compilation window: follow the open project's jobs, cancel or retry one, start a model
+ *  compile. */
 export function CompileWindow() {
   const { t } = useTranslation()
   const all = useCompileStore(state => state.jobs)
@@ -80,8 +80,8 @@ export function CompileWindow() {
             {t(BLOCKED[blocked])}
           </p>
         )}
-        <CompileWindowStart blocked={blocked && t(BLOCKED[blocked])} />
-        <CompileWindowModel blocked={blocked !== null} />
+        {/* What runs first: a build started from a menu (the scene's HLOD) is followed here, and
+            below the start form it went unseen. */}
         <PropertySection
           title={t('compile.ui.jobs')}
           description={t('compile.ui.jobsNote')}
@@ -98,6 +98,8 @@ export function CompileWindow() {
             </ul>
           )}
         </PropertySection>
+        <CompileWindowStart blocked={blocked && t(BLOCKED[blocked])} />
+        <CompileWindowModel blocked={blocked !== null} />
       </div>
     </ModalWindow>
   )

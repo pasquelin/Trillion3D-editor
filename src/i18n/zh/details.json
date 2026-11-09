@@ -518,7 +518,10 @@
       "withModels": "连同其模型",
       "sharedStages_one": "{{count, number}} 个对象遵循这些阶段，包括这一个：在此更改，将同时更改之后遵循这些阶段的任何对象。",
       "sharedStages_many": "{{count, number}} 个对象遵循这些阶段，包括这一个：在此更改，将同时更改所有对象。",
-      "sharedStages_other": "{{count, number}} 个对象遵循这些阶段，包括这一个：在此更改，将同时更改所有对象。"
+      "sharedStages_other": "{{count, number}} 个对象遵循这些阶段，包括这一个：在此更改，将同时更改所有对象。",
+      "build": "生成 HLOD",
+      "rebuild": "重新生成 HLOD",
+      "rebuildHint": "用这些距离重新制作场景的远景模型。在后台运行：您可以继续工作，屏幕底部的那一行显示进度。"
     }
   }
 }
