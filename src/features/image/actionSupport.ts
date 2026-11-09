@@ -44,10 +44,12 @@ import {
   useCanvasViews,
 } from '@/stores/canvasViews'
 import { isDecodedPicture } from '@/model/project'
+import { fileOfDocument, isModelImage } from '@/model/modelImage'
 import { projectFs } from '@/stores/project'
 import { normalizePath } from '@/vfs/types'
 import { canvasHost, followPicture, readyCanvasHost, type CanvasHost } from './canvasHosts'
 import { ensurePicture, MAX_PICTURE_SIDE, readPictureStack } from './imageFiles'
+import { modelPictureKind } from './modelPictures'
 import {
   cleared,
   GESTURE_WAIT,
@@ -68,7 +70,7 @@ const PATH = z
   .string()
   .optional()
   .describe(
-    `A picture of the project (\`Textures/Wall.png\`; ${PICTURE_KINDS}). Default: the picture whose tab is in front.`,
+    `A picture of the project (\`Textures/Wall.png\`; ${PICTURE_KINDS}), or an image inside a glTF model by the path model.listImages gives (\`Models/Car.glb#images/0.png\`). Default: the picture whose tab is in front.`,
   )
 
 export const COLOUR = z.string().regex(HEX_COLOR, 'a colour as #rrggbb')
@@ -153,6 +155,8 @@ export function pathOf(path: string | undefined): string {
   const chosen = path ? normalizePath(path) : frontPathOf('image')
   if (!chosen)
     throw new Error('No picture tab is in front: pass path (a picture of the project, Textures/…)')
+  // A model's image of a kind it cannot paint says why (`modelPictureKind`).
+  if (isModelImage(chosen)) modelPictureKind(chosen)
   if (!isDecodedPicture(chosen))
     throw new Error(`${chosen} is not a picture the image editor opens (${PICTURE_KINDS})`)
   return chosen
@@ -170,7 +174,10 @@ export function openPathOf(path: string | undefined): string {
 
 /** The picture read and held, as its tab will show it: what opening and painting start from. */
 export async function held(path: string): Promise<void> {
-  if ((await projectFs().stat(path))?.kind !== 'file') throw new Error(`No picture at ${path}`)
+  // A model's image stands with its model: the image in it is looked for as it is read, which
+  // says what is wrong (`readModelPicture`).
+  if ((await projectFs().stat(fileOfDocument(path)))?.kind !== 'file')
+    throw new Error(`No picture at ${path}`)
   await ensurePicture(path)
 }
 

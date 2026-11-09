@@ -69,8 +69,10 @@
     "closeHint": "탭을 막대에서 제거합니다",
     "closeOthersHint": "다른 모든 탭을 하나씩 닫습니다",
     "renameHint": "문서의 이름을 모든 곳에서 변경합니다",
+    "renameModelImage": "모델에 들어 있는 이미지는 모델의 이름을 따릅니다: 콘텐츠 브라우저에서 모델의 이름을 바꾸세요",
     "deleteHint": "문서를 프로젝트에서 제거합니다",
     "deleteOpenLevel": "열려 있는 씬은 삭제할 수 없습니다. 먼저 다른 씬을 여세요",
+    "deleteModelImage": "모델에 들어 있는 이미지는 모델과 함께 삭제됩니다: 콘텐츠 브라우저에서 모델을 삭제하거나, 이미지 위에 덧칠하세요",
     "nameField": "이름",
     "templateField": "시작 템플릿",
     "templates": {

@@ -963,6 +963,28 @@ caché dans le dossier du modèle, et **Revenir à l’original** le remet en pl
 glTF, ou un matériau dont le nom est porté par plusieurs, ne peut pas être enregistré : ses lignes restent
 grisées et disent pourquoi.
 
+Les images d'un modèle glTF se peignent dans l'éditeur d'images. Dans les Détails de son onglet,
+section **Textures**, le bouton au bout de chaque image (**Modifier l'image**) l'ouvre dans un
+onglet à elle, nommé d'après le modèle et le rang de l'image (`Crate.glb › 0`) : calques, pinceaux,
+filtres, ⌘Z / ⇧⌘Z, tout y marche comme sur une image du projet. ⌘S l'écrit dans le fichier du
+modèle, qu'elle soit rangée dans le `.glb`, dans une adresse `data:` du `.gltf`, ou dans une image
+que le `.gltf` nomme à côté, et dans son format : un PNG reste un PNG, un JPEG ou un WebP est
+réencodé tel quel (en qualité 90 %), et les calques sont aplatis — le modèle ne garde que l'image.
+Le modèle — et tout autre modèle compilé depuis ce fichier, où qu'il ait été compilé — est alors
+recompilé, et la scène montre la nouvelle image dès la fin de la compilation (moins d'une seconde
+pour un petit modèle). Tant qu'elle n'est pas enregistrée, la scène garde l'ancienne : le moteur ne
+sait pas encore changer l'image d'un modèle compilé en place (`ecarts-moteur.md`). Comme pour les
+matériaux, chaque modèle compilé depuis ce fichier garde caché le `.glb` ou le `.gltf` d'avant la
+première modification, et **Revenir à l'original**, depuis n'importe lequel, le remet et les
+recompile tous ; une image rangée à côté du `.gltf` est, elle, écrite par-dessus comme toute image
+du projet. Un navigateur qui ne sait pas encoder le format de l'image (Safari pour le WebP) refuse
+l'enregistrement plutôt que d'écrire un autre format. Le bouton est grisé, et dit pourquoi, pour
+une image compressée pour la carte graphique (KTX2, Basis, DDS), d'un format inconnu, ou rangée
+dans un fichier `.bin` que le `.gltf` partage avec ses maillages (enregistrez alors le modèle en un
+seul `.glb`). Un onglet d'image de modèle ne se renomme pas et ne se supprime pas : c'est le modèle
+qui porte le nom et le fichier. Un agent fait de même avec `model.listImages`, puis `image.open` et
+`image.save` sur le chemin qu'elle donne.
+
 ## Exporter
 
 **Construire › Exporter le jeu** produit une archive HTML/JS jouable hors de l'éditeur, avec le

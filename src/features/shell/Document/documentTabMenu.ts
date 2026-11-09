@@ -15,6 +15,7 @@ import { animationWaitsOn } from '@/features/character/characterNeeds'
 import { deleteEntries } from '@/features/content/contentCommands'
 import { renamedFileName } from '@/features/content/fileOps'
 import { HINT_RIGHT } from '@/helpers/tooltip'
+import { documentFileOf } from '@/features/document/documentKinds'
 import { modelFolderOfManifest } from '@/model/compiledModel'
 import { assetKindOf } from '@/model/project'
 import { writeLog } from '@/stores/editor'
@@ -46,6 +47,10 @@ export function documentTabMenuRows({
 }: DocumentTabMenuProps): MenuRowSpec[] {
   const document = documentOf(documentId)
   const level = document?.kind === 'level'
+  // A document held in another file (an image a model carries) has no file of its own to rename
+  // or to trash: that file is another's.
+  const carried =
+    document !== null && documentFileOf(document.kind, document.path) !== document.path
   const character = document?.kind === 'character' ? document.path : null
   const view = character === null ? null : characterViewOf(character)
   // Nothing to play: no row, as the tab's own tool leaves its bar.
@@ -70,8 +75,8 @@ export function documentTabMenuRows({
         key: 'rename',
         label: t('documents.rename'),
         icon: mdiRenameOutline,
-        tip: HINT_RIGHT(t('documents.renameHint')),
-        disabled: !document,
+        tip: HINT_RIGHT(t(carried ? 'documents.renameModelImage' : 'documents.renameHint')),
+        disabled: !document || carried,
       },
       onRename,
     ),
@@ -103,8 +108,16 @@ export function documentTabMenuRows({
         label: t('documents.delete'),
         icon: mdiTrashCanOutline,
         // The open level is the one file the project refuses to delete: say why, not what.
-        tip: HINT_RIGHT(t(level ? 'documents.deleteOpenLevel' : 'documents.deleteHint')),
-        disabled: !document || level,
+        tip: HINT_RIGHT(
+          t(
+            level
+              ? 'documents.deleteOpenLevel'
+              : carried
+                ? 'documents.deleteModelImage'
+                : 'documents.deleteHint',
+          ),
+        ),
+        disabled: !document || level || carried,
       },
       () => {
         if (!document) return
@@ -133,7 +146,7 @@ async function closeOthers(keptId: string): Promise<void> {
  */
 export async function renameDocument(documentId: string, typed: string): Promise<void> {
   const document = documentOf(documentId)
-  if (!document) return
+  if (!document || documentFileOf(document.kind, document.path) !== document.path) return
   // A character's tab holds the compile's manifest, which the engine finds by name: it is the
   // model that is renamed, its folder.
   const model = document.kind === 'character'

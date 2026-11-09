@@ -24,7 +24,9 @@
     "repointed_one": "{{count, number}} archivo del proyecto que usaba {{source}} (escena, material, cielo…) ahora usa {{path}}",
     "repointed_many": "{{count, number}} archivos del proyecto que usaban {{source}} (escenas, materiales, cielos…) ahora usan {{path}}",
     "repointed_other": "{{count, number}} archivos del proyecto que usaban {{source}} (escenas, materiales, cielos…) ahora usan {{path}}",
-    "repointFailed": "{{path}} está guardado, pero los archivos que usaban {{source}} no han podido actualizarse ({{reason}}): todavía muestran {{source}}."
+    "repointFailed": "{{path}} está guardado, pero los archivos que usaban {{source}} no han podido actualizarse ({{reason}}): todavía muestran {{source}}.",
+    "modelImageFlat": "{{path}} se guarda aplanada en su modelo: sus capas se mantienen en la pestaña mientras esté abierta, el modelo solo conserva la imagen.",
+    "modelImageNotCompiled": "{{path}} se guarda en su modelo, pero el modelo no pudo recompilarse ({{reason}}): la escena muestra la imagen anterior hasta la próxima compilación."
   },
   "imageTools": {
     "tools": "Herramientas de la imagen",

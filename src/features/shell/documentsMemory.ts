@@ -1,4 +1,5 @@
 import { readStored, readStoredJson, writeStored } from '@/helpers/storage'
+import { documentFileOf } from '@/features/document/documentKinds'
 import { projectFs, useProjectStore } from '@/stores/project'
 import { dropTab } from './Document/closeTab'
 import {
@@ -79,8 +80,9 @@ export async function reopenDocuments(projectId: string): Promise<void> {
     if (!here()) return
     const parts = typeof id === 'string' ? documentIdParts(id) : null
     if (!parts?.path || parts.kind === 'level') continue
+    // A document held in another file (an image a model carries) stands as long as that file does.
     const entry = await projectFs()
-      .stat(parts.path)
+      .stat(documentFileOf(parts.kind, parts.path))
       .catch(() => null)
     if (entry?.kind !== 'file' || !here()) continue
     openDocumentBehind(parts.kind, parts.path)

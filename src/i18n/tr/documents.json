@@ -69,8 +69,10 @@
     "closeHint": "Sekmeyi çubuktan alır; belge projede kalır",
     "closeOthersHint": "Diğer tüm sekmeleri birer birer kapatır",
     "renameHint": "Belgenin adını yazıldığı her yerde değiştirir — dosyası dahil",
+    "renameModelImage": "Modelin içinde saklanan bir görüntünün adını model belirler: modeli İçerik Tarayıcısı’nda yeniden adlandırın",
     "deleteHint": "Belgeyi projeden kaldırır, dosyası dahil",
     "deleteOpenLevel": "Açık sahne silinemez: önce başka bir sahne açın",
+    "deleteModelImage": "Modelin içinde saklanan bir görüntü onunla birlikte gider: modeli İçerik Tarayıcısı’nda silin ya da görüntünün üzerini boyayın",
     "nameField": "Ad",
     "templateField": "Başlangıç şablonu",
     "templates": {

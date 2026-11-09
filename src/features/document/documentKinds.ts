@@ -21,6 +21,7 @@ import { hlodLayerDocuments } from '@/features/hlod/hlodLayerDocuments'
 import { rereadGui } from '@/features/gui/guiFiles'
 import { handsOff } from '@/features/image/actionSupport'
 import {
+  modelPicturesIn,
   movePicture,
   rereadPicture,
   savesBeside as pictureSavesBeside,
@@ -33,6 +34,7 @@ import { stopPlay } from '@/features/play/play'
 import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
 import { skyboxDocuments } from '@/features/skybox/skyboxDocuments'
 import { DOCUMENT_KINDS, openDocument, type DocumentKind } from '@/features/shell/documents'
+import { fileOfDocument } from '@/model/modelImage'
 import { assetKindOf, isDecodedPicture, type AssetKind } from '@/model/project'
 import { documentOfText } from '@/runtime/assetRead'
 import type { FileDocuments } from '@/stores/fileDocuments'
@@ -141,6 +143,18 @@ export type DocumentKindSpec = {
   rewrite?(path: string, follow: <T>(held: T) => T, written: boolean): void
   /** Its file written from outside — an agent's `files.write`: read again when nothing is unsaved. */
   reread?(path: string): Promise<void>
+  /**
+   * The documents it holds under paths of their own whose content `file` keeps — the images a
+   * model carries —, read again with it (`reread`) when it is written from outside.
+   */
+  heldIn?(file: string): readonly string[]
+  /**
+   * The project file a document is held in, when its path names no file of its own — an image a
+   * model carries is in its model (`Models/Car.glb#images/2.png`): it follows that file when it
+   * moves or goes to the trash, reopens while it stands, and its tab is neither renamed nor
+   * deleted, the file being another's (`documentFileOf`). Itself for any other document.
+   */
+  fileOf?(path: string): string
   history?: DocumentHistory
 }
 
@@ -286,6 +300,8 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     move: movePicture,
     // Only a picture held for painting is read again (`rereadPicture`): a film holds nothing.
     reread: rereadPicture,
+    heldIn: modelPicturesIn,
+    fileOf: fileOfDocument,
     history: {
       store: useCanvases,
       jump: canvasSteps.jump,
@@ -383,6 +399,10 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
   },
 }
 
+/** The project file a document of `kind` at `path` is held in: itself, unless its kind says another. */
+export const documentFileOf = (kind: DocumentKind, path: string): string =>
+  DOCUMENT_KIND_SPECS[kind].fileOf?.(path) ?? path
+
 /** The kind a file of the project opens as, or null for one no tab opens. */
 function kindOfFile(path: string): DocumentKind | null {
   const asset = assetKindOf(path)
@@ -479,6 +499,10 @@ export function startDocumentKinds(): void {
     // Each `reread` lets go at once of a file it does not hold.
     const reread = opens ? DOCUMENT_KIND_SPECS[opens].reread?.(path) : undefined
     if (reread) holdReread(path, reread)
+    for (const kind of DOCUMENT_KINDS) {
+      const { heldIn, reread: again } = DOCUMENT_KIND_SPECS[kind]
+      for (const held of heldIn?.(path) ?? []) if (again) holdReread(held, again(held))
+    }
   })
   useProjectStore.subscribe((state, previous) => {
     if (state.fs === previous.fs) return

@@ -24,7 +24,9 @@
     "repointed_one": "{{count, number}} berkas proyek yang memakai {{source}} (adegan, material, langit…) sekarang memakai {{path}}",
     "repointed_many": "{{count, number}} berkas proyek yang memakai {{source}} (adegan, material, langit…) sekarang memakai {{path}}",
     "repointed_other": "{{count, number}} berkas proyek yang memakai {{source}} (adegan, material, langit…) sekarang memakai {{path}}",
-    "repointFailed": "{{path}} disimpan, tetapi berkas yang memakai {{source}} tidak dapat diperbarui ({{reason}}): mereka masih menampilkan {{source}}."
+    "repointFailed": "{{path}} disimpan, tetapi berkas yang memakai {{source}} tidak dapat diperbarui ({{reason}}): mereka masih menampilkan {{source}}.",
+    "modelImageFlat": "{{path}} disimpan dalam keadaan diratakan ke dalam modelnya: lapisannya tetap ada di tab selama tab itu terbuka, model hanya menyimpan gambarnya saja.",
+    "modelImageNotCompiled": "{{path}} disimpan ke dalam modelnya, tetapi model tidak dapat dikompilasi ulang ({{reason}}): adegan menampilkan gambar lama hingga kompilasi berikutnya."
   },
   "imageTools": {
     "tools": "Alat gambar",

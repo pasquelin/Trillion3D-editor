@@ -54,7 +54,7 @@ import {
 import { materialEdits, saveMaterials } from './materialEdits'
 import { AlphaMode } from './materialValues'
 import { profileEdits, readSavedProfiles } from './profileEdits'
-import { inTurn, recompile, restoreOriginal } from './sourceFile'
+import { inModelSourceTurn, modelsOf, recompileEach, restoreOriginal } from './sourceFile'
 
 const Unit = z.number().min(0).max(1)
 
@@ -309,7 +309,7 @@ const MAPPING_ACTIONS: ActionDef[] = [
     name: 'character.save',
     title: 'actions.character.save',
     description:
-      "⌘S in a model's character tab: files its skeleton corrections as character.saveProfile does, writes its material changes into the model's source file (keeping it once as it was: character.restoreSource) and recompiles the model.",
+      "⌘S in a model's character tab: files its skeleton corrections as character.saveProfile does, writes its material changes into the model's source file (each model compiled from it keeping it once as it was: character.restoreSource) and recompiles the model and every other model compiled from that source (materials.compiles: each model with its job, or the error that kept it from compiling, this model first).",
     input: z.object({ model: Model }),
     risk: 'files',
     unavailable: noProject,
@@ -322,15 +322,16 @@ const MAPPING_ACTIONS: ActionDef[] = [
     name: 'character.restoreSource',
     title: 'actions.character.restoreSource',
     description:
-      "Puts a model's source file back as it was before its first saved edit, drops its unsaved material changes, and recompiles it. What was saved since is lost, with no undo.",
+      "Puts a model's source file back as it was before its first saved edit (an image saved into it, its materials), drops its unsaved material changes, and recompiles it and every other model compiled from that source, which wears it too (compiles: each model with its job, or the error that kept it from compiling, this model first). Works from any of those models, one compiled after the first edit too. What was saved since is lost, with no undo.",
     input: z.object({ model: Model }),
     risk: 'destructive',
     unavailable: noProject,
     run: ({ model }) =>
-      inTurn(model, async () => {
-        const restored = await restoreOriginal(model)
+      inModelSourceTurn(model, async source => {
+        const models = await modelsOf(source, model)
+        await restoreOriginal(source, models)
         materialEdits.forget(model)
-        return { ...restored, job: await recompile(model) }
+        return { source, compiles: await recompileEach(models) }
       }),
   }),
   defineAction({

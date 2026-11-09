@@ -266,6 +266,13 @@
       "textures": "텍스처 ({{count}})",
       "size": "{{width}} × {{height}} px",
       "textureAt": "텍스처 {{rank}}",
+      "editImage": "이미지 편집",
+      "editImageHint": "이미지를 이미지 편집기에서 엽니다. ⌘S를 누르면 이미지를 모델의 원본 파일에 그 형식대로 쓰고, 모델을 다시 컴파일합니다. 컴파일이 끝나면 씬에 이미지가 나타납니다.",
+      "editImageNoSource": "이 모델에는 이미지를 기록할 glTF 원본이 없습니다.",
+      "editImageStale": "컴파일 이후 원본이 바뀌었습니다. 컴파일이 끝날 때까지 기다리거나 모델을 다시 컴파일하세요.",
+      "editImageCompressed": "이 이미지는 그래픽 카드용으로 압축되어 있습니다(KTX2 또는 DDS). 이미지 편집기는 읽지도 쓰지도 못합니다.",
+      "editImageUnknown": "이 이미지는 이미지 편집기가 칠하지 않는 형식이거나, 모델 파일에서 읽을 수 없는 형식입니다. 편집기는 PNG, JPEG, WebP 이미지를 칠할 수 있습니다.",
+      "editImageUnwritable": "이 이미지는 .gltf가 메시와 함께 쓰는 .bin 파일 안에 들어 있습니다. 이를 다시 쓰면 두 파일이 함께 바뀝니다. 칠하려면 모델을 하나의 .glb 파일로 저장하세요.",
       "slots": {
         "baseColor": "기본 색상",
         "normal": "노멀",

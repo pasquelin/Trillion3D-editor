@@ -61,6 +61,7 @@ import { EXPORT_ACTIONS } from './exportActions'
 import { TRANSFORM_ACTIONS } from './transformActions'
 import { ADJUSTMENT_ACTIONS } from './adjustmentActions'
 import { SELECTION_ACTIONS } from './selectionActions'
+import { MODEL_IMAGE_ACTIONS } from './modelImageActions'
 
 /**
  * AI Desktop Studio's image editor as agents drive it, without its AI: a picture of the project
@@ -180,9 +181,13 @@ const PICTURE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'image.open',
     title: 'actions.image.open',
-    description: `Opens a picture of the project (${PICTURE_KINDS}) in its tab in the image editor, brought to the front: its layers when a matching <name>.ora sits beside a PNG, else one layer holding the picture. Returns what image.get returns.`,
+    description: `Opens a picture of the project (${PICTURE_KINDS}) in its tab in the image editor, brought to the front: its layers when a matching <name>.ora sits beside a PNG, else one layer holding the picture. Also an image a glTF model carries, by the path model.listImages gives (\`Models/Car.glb#images/2.png\`): read out of the model, painted like any picture, and written back into it by image.save. Returns what image.get returns.`,
     input: z.object({
-      path: z.string().describe('A picture of the project (`Textures/Wall.png`)'),
+      path: z
+        .string()
+        .describe(
+          'A picture of the project (`Textures/Wall.png`), or an image of a glTF model (`Models/Car.glb#images/2.png`, model.listImages)',
+        ),
     }),
     risk: 'read',
     unavailable: noProject,
@@ -440,7 +445,7 @@ const PICTURE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'image.save',
     title: 'actions.image.save',
-    description: `Writes a picture as its tab shows it (⌘S): a PNG over itself; any other picture (${PICTURE_KINDS}) as a new PNG beside it, which its tab then follows — the source is left as it was. When the picture holds more than one plain layer (or guides, a moved or hidden layer…), its layers also go into an OpenRaster <name>.ora beside the PNG, which reopens with it; a <name>.ora there that holds another picture's layers is never written over: the PNG then goes beside too, under a name free for both. What wears the picture in the scene — a mesh's map, a material file's picture, a terrain's ground, a sky — shows it at once, as it shows unsaved edits live meanwhile; a picture saved beside its source whose tab followed the new PNG makes every project file that named the source (scenes, materials, skies) name that PNG — not when a tab already held it. Returns where the picture now is (path: the new PNG once its tab followed; the source when a tab already held that PNG, which leaves the source unsaved), the PNG written (png) and the .ora (layers) — or written false when there was nothing unsaved.`,
+    description: `Writes a picture as its tab shows it (⌘S): a PNG over itself; any other picture (${PICTURE_KINDS}) as a new PNG beside it, which its tab then follows — the source is left as it was. When the picture holds more than one plain layer (or guides, a moved or hidden layer…), its layers also go into an OpenRaster <name>.ora beside the PNG, which reopens with it; a <name>.ora there that holds another picture's layers is never written over: the PNG then goes beside too, under a name free for both. What wears the picture in the scene — a mesh's map, a material file's picture, a terrain's ground, a sky — shows it at once, as it shows unsaved edits live meanwhile; a picture saved beside its source whose tab followed the new PNG makes every project file that named the source (scenes, materials, skies) name that PNG — not when a tab already held it. Returns where the picture now is (path: the new PNG once its tab followed; the source when a tab already held that PNG, which leaves the source unsaved), the PNG written (png) and the .ora (layers) — or written false when there was nothing unsaved. An image of a glTF model (\`Models/Car.glb#images/2.png\`) is written back into its model in its own kind — a PNG as a PNG, a JPEG or a WebP re-encoded as such —, its layers flattened (the model holds the picture alone): the .glb packed again around it (every other byte kept), a .gltf's data address or buffer rewritten, or the picture the .gltf names beside it written over, as any picture of the project is (an image kept in a .bin file the .gltf's meshes share is refused: model.listImages says which). Refused, nothing written, when the image is no longer of the kind its path says (the model replaced meanwhile), or when the browser encodes another kind than the one asked (Safari answers a PNG for a WebP). Every model compiled from that file, wherever it was compiled to, keeps its .glb or .gltf as it first was (character.restoreSource on any of them takes it back; a picture beside it is not kept) — refused before anything is written when no compile can run —, and is compiled again; a material or a motion's notify saved into the same file at once waits its turn: the scene shows the new picture once those compiles are done (compile.wait), the engine having no way to change a compiled model's picture in place. Returns path, the model file written (model) and compiles: one per model compiled from that file, its manifest (model) with the job started for compile.wait (job), or the error that kept it from compiling (error) — empty when no model is compiled from the file.`,
     input: withPath({}),
     risk: 'files',
     unavailable: noProject,
@@ -462,4 +467,5 @@ export const IMAGE_ACTIONS: ActionDef[] = [
   ...DRAW_ACTIONS,
   ...FILTER_ACTIONS,
   ...TRANSFORM_ACTIONS,
+  ...MODEL_IMAGE_ACTIONS,
 ]

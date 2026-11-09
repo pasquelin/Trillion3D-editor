@@ -10,6 +10,7 @@ import { ToolButton } from '@/components/ToolButton'
 import { UiIcon } from '@/components/UiIcon'
 import { languageOf } from '@/features/code/codeModels'
 import { documentFace, KIND_ICON } from '@/features/content/kindStyle'
+import { documentFileOf } from '@/features/document/documentKinds'
 import { cn } from '@/helpers/cn'
 import { HINT_BOTTOM, TIP_BOTTOM } from '@/helpers/tooltip'
 import { useContextMenu } from '@/hooks/useContextMenu'
@@ -91,13 +92,17 @@ export function DocumentTab(props: IDockviewPanelHeaderProps) {
   const menu = useContextMenu()
   const glyph = glyphOf(props.api.id, t)
   const askedToRename = useTabToRename(state => state.id === props.api.id)
+  // A document held in another file (an image a model carries) is named by that file: its tab has
+  // no name of its own to change.
+  const held = documentOf(props.api.id)
+  const renamable = !held || documentFileOf(held.kind, held.path) === held.path
 
   // A double-click whose second click found the tab gone from under it (`documents.ts`).
   useEffect(() => {
     if (!askedToRename) return
     useTabToRename.setState({ id: null })
-    setRenaming(true)
-  }, [askedToRename])
+    if (renamable) setRenaming(true)
+  }, [askedToRename, renamable])
 
   // Dockview owns the title and says when it changes: a level saved under a new name, a file
   // renamed from its tab.
@@ -153,7 +158,7 @@ export function DocumentTab(props: IDockviewPanelHeaderProps) {
       <span
         data-document-title
         className="flex min-w-0 flex-1 items-center gap-0.5 px-1"
-        onDoubleClick={() => setRenaming(true)}
+        onDoubleClick={() => renamable && setRenaming(true)}
       >
         <span className={cn('min-w-0 truncate', modified && 'font-semibold')}>{title}</span>
         {modified ? <span className="text-accent-ink shrink-0">*</span> : null}

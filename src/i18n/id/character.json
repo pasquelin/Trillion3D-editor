@@ -266,6 +266,13 @@
       "textures": "Tekstur ({{count}})",
       "size": "{{width}} × {{height}} px",
       "textureAt": "Tekstur {{rank}}",
+      "editImage": "Ubah gambar",
+      "editImageHint": "Membuka gambar di editor gambar. ⌘S menulisnya ke berkas sumber model, dalam formatnya sendiri, lalu mengompilasi ulang model: adegan menampilkannya setelah kompilasi selesai.",
+      "editImageNoSource": "Model ini tidak memiliki sumber glTF tempat gambar bisa ditulis.",
+      "editImageStale": "Sumber telah berubah sejak kompilasi: tunggu kompilasi selesai, atau kompilasi ulang model.",
+      "editImageCompressed": "Gambar ini dikompresi untuk kartu grafis (KTX2 atau DDS): editor gambar tidak dapat membacanya maupun menulisnya.",
+      "editImageUnknown": "Gambar ini berformat yang tidak dapat dicat oleh editor gambar, atau tidak dapat dibaca dari file model: editor ini hanya mengecat PNG, JPEG, dan WebP.",
+      "editImageUnwritable": "Gambar ini tersimpan dalam file .bin yang dipakai bersama oleh .gltf dan mesh-nya: menulis ulang gambar ini akan mengubah kedua file sekaligus. Simpan model sebagai satu file .glb agar gambar ini bisa dicat.",
       "slots": {
         "baseColor": "Warna dasar",
         "normal": "Normal",

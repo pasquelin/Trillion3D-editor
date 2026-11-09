@@ -1,7 +1,7 @@
 import { withoutKey } from '@shared/collections'
 import { STUDIO_METADATA_KEY } from '@shared/domain/studioMetadata'
 import { isRecord } from '@shared/guards'
-import { glb, parseContainer, sameContainer } from '../gltfContainer'
+import { glb, openGltf, parseContainer, rewritten } from '../gltfContainer'
 import { decompose, IDENTITY_TURN, ONE, ZERO, type Quat, type Vec } from './quat'
 import type {
   Motion,
@@ -209,20 +209,23 @@ export function withNotifies(
   clipIndex: number,
   notifies: readonly MotionNotify[],
 ): Uint8Array {
-  const parsed = parsedMotion(bytes)
-  const animations = parsed.json.animations ?? []
+  // Opened once, its buffer left undecoded: only the JSON is written again.
+  const file = openGltf(bytes)
+  // `as`: a motion file's JSON read as one, as `parsedMotion` reads it.
+  const gltf = file.json as Gltf
+  const animations = gltf.animations ?? []
   const animation = animations[clipIndex]
   if (!animation) throw new MotionFileError(`the file holds no clip ${clipIndex + 1}`)
   const sorted = [...notifies].sort((a, b) => a.time - b.time)
   const extras = withNotifyExtras(animation.extras, sorted)
   const { extras: _extras, ...rest } = animation
   const json: Gltf = {
-    ...parsed.json,
+    ...gltf,
     animations: animations.map((one, at) =>
       at === clipIndex ? { ...rest, ...(extras ? { extras } : {}) } : one,
     ),
   }
-  return sameContainer(bytes, json, parsed.bin)
+  return rewritten(file, json)
 }
 
 /** A `.glb` or a `.gltf` (its buffer inside) read as a motion; refuses one with no animation. */
@@ -302,5 +305,5 @@ export function writeMotion(motion: Motion): Uint8Array {
     bufferViews: views,
     buffers: [{ byteLength: length }],
   }
-  return glb(json, chunks, length)
+  return glb(json, chunks)
 }

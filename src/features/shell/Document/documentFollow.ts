@@ -1,5 +1,5 @@
 import type { PathChange } from '@shared/domain/fileOp'
-import { DOCUMENT_KIND_SPECS, heldPaths } from '@/features/document/documentKinds'
+import { DOCUMENT_KIND_SPECS, documentFileOf, heldPaths } from '@/features/document/documentKinds'
 import { isInside, isInTrash } from '@/features/content/fileOps'
 import { storedPathCodec, type Follow } from '@/project/storedPaths'
 import {
@@ -20,21 +20,31 @@ import { dropTab } from './closeTab'
  */
 
 /**
+ * Whether the document of `kind` at `path` goes where `from` goes: the file it is held in
+ * (`documentFileOf`: itself, or the model that carries an image) is `from` or lies in it.
+ */
+const goesWith = (kind: DocumentKind, path: string, from: string): boolean =>
+  isInside(documentFileOf(kind, path), from)
+
+/**
  * The tabs of what went to the trash go with it, their edits too: a tab over a file that is gone
  * shows nothing. The author's choice, where ADS keeps the tab. A restore does not bring them back.
  */
 function dropTabsOfTrashed(changes: readonly PathChange[]): void {
   const trashed = changes.filter(({ from, to }) => to && isInTrash(to) && !isInTrash(from))
   for (const id of openDocumentIds()) {
-    const path = documentIdParts(id)?.path
-    if (path && trashed.some(({ from }) => isInside(path, from))) dropTab(id)
+    const parts = documentIdParts(id)
+    const path = parts?.path
+    if (parts && path && trashed.some(({ from }) => goesWith(parts.kind, path, from))) dropTab(id)
   }
 }
 
 /** Where `path` is after `changes`, or `null` when it stays: nothing follows a file to the trash. */
-function landing(path: string, changes: readonly PathChange[]): string | null {
+function landing(kind: DocumentKind, path: string, changes: readonly PathChange[]): string | null {
   const carried = changes
-    .filter(({ from, to }) => to && isInside(path, from) && (!isInTrash(to) || isInTrash(from)))
+    .filter(
+      ({ from, to }) => to && goesWith(kind, path, from) && (!isInTrash(to) || isInTrash(from)),
+    )
     .sort((one, other) => other.from.length - one.from.length)[0]
   return carried ? `${carried.to}${path.slice(carried.from.length)}` : null
 }
@@ -76,7 +86,7 @@ export function followOpenDocuments(
   const moves = DOCUMENT_KINDS.flatMap(kind => {
     const taken = placesOf(kind)
     return [...taken].flatMap(from => {
-      const to = landing(from, changes)
+      const to = landing(kind, from, changes)
       return to && !taken.has(to) ? [{ kind, from, to }] : []
     })
   })

@@ -12,7 +12,7 @@ import {
   type MaterialValues,
 } from './materialValues'
 import { dropCharacterSteps, pushCharacterStep } from './profileEdits'
-import { editSource, inTurn, recompile } from './sourceFile'
+import { editSource, inModelSourceTurn, modelsOf, recompile, recompileEach } from './sourceFile'
 
 /**
  * The materials a character's tab changed: live in its world, undone with the tab's other edits
@@ -240,17 +240,23 @@ export const materialEdits = {
   },
 }
 
-/** Writes the tab's changes into the model's source, and recompiles it. Nothing left: nothing. */
+/**
+ * Writes the tab's changes into the model's source, and recompiles it — and the other models made
+ * from that source, which wear its materials too (`compiles`, this model first). Nothing left:
+ * nothing.
+ */
 export const saveMaterials = (manifest: string) =>
-  inTurn(manifest, async () => {
+  inModelSourceTurn(manifest, async source => {
     const written = heldOf(manifest)
     const changes = materialEdits.changes(manifest)
     if (changes.size === 0) return { materials: [] }
-    const source = await editSource(manifest, bytes =>
+    const [own = manifest, ...others] = await modelsOf(source, manifest)
+    await editSource(source, [own, ...others], bytes =>
       withGltfJson(bytes, json => withMaterialChanges(json, changes)),
     )
-    const job = await recompile(manifest)
+    const job = await recompile(own)
     // Not before: a refused recompile leaves it unsaved, and the next save asks again.
     materialEdits.markSaved(manifest, written)
-    return { source, materials: [...changes.keys()], job }
+    const compiles = [{ model: own, job, error: null }, ...(await recompileEach(others))]
+    return { source, materials: [...changes.keys()], compiles }
   })

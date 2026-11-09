@@ -1,12 +1,12 @@
 import { create } from 'zustand'
 import { noteMotionFileWritten } from '@/features/animation/motionFiles'
 import { newId } from '@/helpers/ids'
-import { keyedQueue } from '@/helpers/keyedQueue'
 import type { MotionNotify } from '@/runtime/animation/motion'
 import { readMotion, withNotifies } from '@/runtime/animation/motionGlb'
 import { projectFs } from '@/stores/project'
 import { clamp } from '@shared/numeric'
 import { pushCharacterStep } from './profileEdits'
+import { inSourceTurn } from './sourceFile'
 
 /**
  * The notifies of a motion — events at a time of a clip — kept in the motion's own file
@@ -26,12 +26,12 @@ export const useMotionNotifies = create<{ byFile: Readonly<Record<string, ClipNo
 const put = (path: string, clips: ClipNotifies[]) =>
   useMotionNotifies.setState(state => ({ byFile: { ...state.byFile, [path]: clips } }))
 
-/** A file's reads and writes in the order they were asked: an undo never lands before its edit. */
-const inTurn = keyedQueue()
+// A file's reads and writes take its turn as a source (`inSourceTurn`): an undo never lands before
+// its edit, and an image or a material saved into the same file at once is not lost.
 
 /** The file's clips and their notifies, read from the project once its writes have landed. */
 export function readClipNotifies(path: string): Promise<ClipNotifies[]> {
-  return inTurn(path, async () => {
+  return inSourceTurn(path, async () => {
     const fs = projectFs()
     if ((await fs.stat(path))?.kind !== 'file')
       throw new Error(`No motion file at ${path} (character.preview lists the project's)`)
@@ -52,7 +52,7 @@ function write(path: string, clip: number, notifies: readonly MotionNotify[]): P
       held.map((one, at) => (at === clip ? { ...one, notifies } : one)),
     )
   const fs = projectFs()
-  return inTurn(path, async () => {
+  return inSourceTurn(path, async () => {
     await fs.write(path, withNotifies(await fs.read(path), clip, notifies))
     // The models playing the clip read it again, its notifies with it.
     noteMotionFileWritten(path)

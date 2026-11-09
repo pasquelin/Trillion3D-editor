@@ -266,6 +266,13 @@
       "textures": "贴图（{{count}}）",
       "size": "{{width}} × {{height}} 像素",
       "textureAt": "贴图 {{rank}}",
+      "editImage": "编辑图像",
+      "editImageHint": "在图像编辑器中打开图像。⌘S 会把它写入模型的源文件（保持其格式），然后重新编译模型：编译完成后，场景会显示新图像。",
+      "editImageNoSource": "此模型没有可写入图像的 glTF 源文件。",
+      "editImageStale": "自编译以来源文件已更改：请等待编译完成，或重新编译模型。",
+      "editImageCompressed": "此图像已为显卡压缩（KTX2 或 DDS）：图像编辑器既无法读取，也无法写入。",
+      "editImageUnknown": "此图像的格式是图像编辑器无法绘制的，或无法从模型文件中读取：编辑器只能绘制 PNG、JPEG 和 WebP。",
+      "editImageUnwritable": "此图像存放在 .gltf 与其网格共享的 .bin 文件中：重写它会同时改动两个文件。请将模型保存为单个 .glb 文件，以便绘制它。",
       "slots": {
         "baseColor": "基础色",
         "normal": "法线",

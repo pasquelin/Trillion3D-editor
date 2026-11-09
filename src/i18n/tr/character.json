@@ -266,6 +266,13 @@
       "textures": "Dokular ({{count}})",
       "size": "{{width}} × {{height}} px",
       "textureAt": "Doku {{rank}}",
+      "editImage": "Görüntüyü düzenle",
+      "editImageHint": "Görüntüyü görüntü düzenleyicide açar. ⌘S, onu modelin kaynak dosyasına, kendi biçiminde yazar, ardından modeli yeniden derler: sahne, derleme bittiğinde görüntüyü gösterir.",
+      "editImageNoSource": "Bu modelin, görüntünün yazılacağı bir glTF kaynağı yok.",
+      "editImageStale": "Kaynak derlemeden sonra değişti: derlemenin bitmesini bekleyin ya da modeli yeniden derleyin.",
+      "editImageCompressed": "Bu görüntü ekran kartı için sıkıştırılmış (KTX2 ya da DDS): görüntü düzenleyici onu ne okuyabilir ne de yazabilir.",
+      "editImageUnknown": "Bu görüntünün biçimi, görüntü düzenleyicinin boyayamadığı ya da model dosyasından okunamadığı bir biçim: düzenleyici yalnızca PNG, JPEG ve WebP’yi boyar.",
+      "editImageUnwritable": "Bu görüntü, .gltf’in meshleriyle paylaştığı bir .bin dosyasında duruyor: onu yeniden yazmak iki dosyayı birlikte değiştirirdi. Boyamak için modeli tek bir .glb olarak kaydedin.",
       "slots": {
         "baseColor": "Temel renk",
         "normal": "Normaller",

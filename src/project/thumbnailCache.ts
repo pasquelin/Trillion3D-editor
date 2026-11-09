@@ -1,3 +1,4 @@
+import { hexDigest } from '@shared/bytes'
 import { THUMBNAILS_FOLDER, THUMBNAILS_MAX_BYTES } from '@shared/domain/project'
 import { orElse } from '@shared/promises'
 import { boundedPool } from '@/helpers/boundedPool'
@@ -49,8 +50,7 @@ async function keyOf(
   look: string,
 ): Promise<string> {
   const text = new TextEncoder().encode(`${root}:${relative}:${size}:${modified}:${look}`)
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-1', text))
-  return [...digest].map(byte => byte.toString(16).padStart(2, '0')).join('')
+  return hexDigest(text, 'SHA-1')
 }
 
 /** The path a caller names, or null when it walks out of the project. */
