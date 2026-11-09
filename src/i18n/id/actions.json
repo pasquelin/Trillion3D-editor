@@ -502,7 +502,9 @@
       "setAdjustment": "Atur lapisan penyesuaian",
       "rotate": "Putar gambar",
       "flip": "Balik gambar atau lapisan",
-      "resizeImage": "Ubah ukuran gambar (cuplik ulang)"
+      "resizeImage": "Ubah ukuran gambar (cuplik ulang)",
+      "setLayerStyle": "Set a layer style",
+      "removeLayerStyle": "Remove a layer style"
     },
     "sound": {
       "setRealtime": "Suara real-time",

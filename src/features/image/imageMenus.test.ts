@@ -11,6 +11,7 @@ import {
   type CanvasState,
   type Layer,
 } from '@/engines/canvas/canvasState'
+import { defaultStyle, STYLE_KINDS } from '@/engines/canvas/layerStyles'
 import { runCommand } from '@/features/shell/commandRunner'
 import { entryChecked } from '@/features/shell/menuRunner'
 import { menuRows, MENUS, shownMenus, type MenuRowEntry } from '@/features/shell/menus'
@@ -283,5 +284,61 @@ describe('the rows of the Image menu an action would refuse', () => {
 
     expect(runCommand('canvas.flatten')).toBe(false)
     expect(runCommand('canvas.mergeDown')).toBe(false)
+  })
+})
+
+describe('Image › Layer styles', () => {
+  /** The submenu's rows, as the menu bar shows them. */
+  const styleRows = () => {
+    const submenu = IMAGE_MENU.entries.find(
+      entry => entry.type === 'submenu' && entry.label === 'imageMenu.layerStyles',
+    )
+    if (submenu?.type !== 'submenu') throw new Error('no Layer styles submenu')
+    return submenu.entries
+  }
+
+  it('adds each style, switched on, in Photoshop’s list order, then clears them all', () => {
+    const rows = styleRows()
+
+    expect(rows.map(row => row.type === 'action' && row.input)).toEqual([
+      ...STYLE_KINDS.map(style => ({ style, enabled: true })),
+      {},
+    ])
+    expect(rows.map(row => row.type === 'action' && row.action)).toEqual([
+      ...STYLE_KINDS.map(() => 'image.setLayerStyle'),
+      'image.removeLayerStyle',
+    ])
+    // Each row says what its style draws, in a sentence of its own.
+    expect(new Set(rows.map(row => row.help)).size).toBe(rows.length)
+  })
+
+  it('greys a style drawn already, Clear on a layer with none, and all of them on a group', () => {
+    const stroke = { ...defaultStyle('stroke') }
+    useProjectStore.setState({ fs: memoryFileSystem({}), roles: {} })
+    hold({
+      ...DEFAULT_CANVAS,
+      layers: [{ ...pixelLayer('wall', 'Wall'), styles: { stroke } }],
+      activeLayerId: 'wall',
+    })
+    useFrontDocument.setState({ id: documentId('image', WALL) })
+    const why = (style: string) =>
+      styleRows()
+        .find(row => row.type === 'action' && JSON.stringify(row.input).includes(style))
+        ?.refuses?.() ?? null
+
+    expect(why('"stroke"')).toBe(i18n.t(REFUSAL_KEYS.styleOn))
+    expect(why('"dropShadow"')).toBeNull()
+
+    forgetCanvas(WALL)
+    hold({ ...DEFAULT_CANVAS, layers: [pixelLayer('wall', 'Wall')], activeLayerId: 'wall' })
+    expect(styleRows().at(-1)?.refuses?.()).toBe(i18n.t(REFUSAL_KEYS.unstyled))
+
+    forgetCanvas(WALL)
+    hold({
+      ...DEFAULT_CANVAS,
+      layers: [groupLayer('g', 'G', [pixelLayer('wall', 'Wall')])],
+      activeLayerId: 'g',
+    })
+    expect(why('"dropShadow"')).toBe(i18n.t(REFUSAL_KEYS.styleless))
   })
 })

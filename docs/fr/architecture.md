@@ -339,6 +339,57 @@ courbe est le composant partagé `components/CurveField.tsx`, celui des particul
 Le gris d'une couleur, celui du Seuil comme celui d'un pinceau sur un masque (`greyOf`), est pesé
 par `LUMA_WEIGHTS` (`color.ts`).
 
+Les styles de calque sont l'ajout de l'éditeur (ADS n'en avait pas) : une donnée du calque
+(`styles`, `LayerStyles` dans `canvasLayers.ts`), un style par genre, chacun portant tous les champs
+et ne lisant que les siens (`STYLE_FIELDS`), comme les réglages ; leurs défauts, leurs intervalles
+et le calcul des passes sont purs (`layerStyles.ts`). Une seule commande (`setLayerStyles`, nommée
+par le genre et les champs réglés : un curseur tiré se fond en une étape), que posent
+`image.setLayerStyle` et `image.removeLayerStyle` (`styleActions.ts`) ; les refus sont dans
+`layerRules.ts` (`styleless`, `styleOn`, `unstyled`, `styleMissing`), lus par l'action, le menu
+Image › Styles de calque et Détails › Styles (`LayerStylesSection.tsx`). Le `.ora` les garde dans
+`studio`, relus champ par champ dans leurs bornes (`readStyles`) ; un style tracé rend un calque non
+« simple » (`drawsPlain`), et un style éteint garde le `.ora` à ⌘S (`needsLayers`) : un PNG n'en
+garderait rien.
+
+Le moteur dessine le « look » de chaque calque stylé (`layerStyler.ts`) : une texture à la taille de
+l'image, ses pixels et ses effets, que l'arbre montre à la place du sprite du calque (`attach`, le
+nœud `styled` de `compositor.ts`), sous la fusion et l'opacité du calque. Dans l'espace de l'image
+et non à l'écran : une ombre tombe du même côté quel que soit le calque tourné, et ⌘S, une fusion,
+un aplatissement et le `.psd` lisent les pixels mêmes que l'écran montre. Il part de la source du
+calque — ses pixels placés dans l'image, son masque découpé comme l'arbre le découpe, avec une marge
+autour de l'image pour ce qui en dépasse (`styleMargin`, plafonnée à 512) — puis, selon les styles :
+la distance de chaque pixel au bord du calque, par un remplissage par sauts (jump flood : les pixels
+du bord marqués, puis log2 de la portée passes de 9 lectures, `jumpSteps`), que lisent le contour et
+le grossi ; les caches (`matteOf` : la part de la taille grossie net, le reste flouté, d'un écart de
+la moitié, comme le « Copier le CSS » de Photoshop), coupées à pleine taille ou déjà à demi-taille,
+réduites de moitié jusqu'au niveau où le flou garde des prises espacées d'un pixel (`blurPlan` : un
+écart de 2 à 4 pixels de ce niveau, ce que les réductions et l'agrandissement bilinéaire floutent
+déjà retranché), floutées en travers puis en long ; enfin la composition, en une passe, dans l'ordre
+de Photoshop. Elle compose deux régions séparées par l'alpha du calque, chacune relative à
+elle-même, puis les additionne : dedans, les pixels à l'opacité du fond puis l'incrustation (les 24
+modes de fusion du calque), la lueur interne, l'ombre interne et le contour intérieur ; dehors,
+l'ombre portée, la lueur externe et le contour extérieur. Un pixel couvert à moitié reçoit la moitié
+de chacune : un bord lissé garde sa couverture, sans l'anneau pâle que laisseraient le contour et
+les pixels posés l'un sur l'autre. Chaque partie est gardée tant que ce qui l'a faite tient (`Look`)
+: une couleur réglée ne refait que la composition, un trait refait tout, dans les textures déjà
+tenues. Le moteur compose avant chaque image et chaque lecture (`refreshStyles` dans `render` et
+`asDocument`, `lookOf` pour une fusion et le `.psd`), et ne refait rien tant que ni la pile ni un
+pixel n'a changé (`refreshed`) : un panoramique, un zoom, un survol ne coûtent rien. Le look d'un
+calque caché, ou dans un groupe caché, attend d'être montré ou lu. Taille de l'image met les tailles
+et distances des styles à l'échelle (`scaledStyles`).
+
+Les sept passes (`styleShaders.ts`, `stylePasses.ts`) sont des maillages Pixi (`Mesh`), un
+quadrilatère à la taille de leur cible et un shader chacun — un filtre tracerait d'abord son nœud
+dans une texture de la réserve de Pixi, arrondie à la puissance de deux (une source de 4128 pixels
+en garderait une de 8192², 256 Mio) : chaque fragment est en GLSL ES 3.00 (`#version 300 es` en
+tête, sans quoi Pixi le compile en GLSL ES 1.00), lit chaque texture par `texelFetch` à sa propre
+taille et travaille en couleur droite, la source prémultipliée divisée par son alpha. Toutes sont
+compilées et liées une fois sur le GPU avant la première (`failure`) : une qui échoue, et les
+calques se dessinent sans leurs styles, le journal disant pourquoi avec les mots du compilateur —
+jamais un calque vidé. Le `.psd` ne porte pas les effets de Photoshop (`lfx2`) : un calque stylé y
+est son look, opacité du fond comprise, sur ce que ses effets couvrent (`styleReach` ;
+`LayerPicture.styled`, `rasterized` dans la réponse d'`image.exportPsd`).
+
 Plusieurs calques se choisissent comme les acteurs de l'Outliner : le même `Tree` et les mêmes
 règles (`helpers/selection.ts`), ⇧ + flèche compris, que `Tree` porte pour toutes les listes. Le
 choix est un état de session (`layers` de la session, `stores/canvasViews.ts`), jamais une étape :

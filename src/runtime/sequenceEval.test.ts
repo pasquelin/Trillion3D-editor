@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { emptySequence, type Sequence } from '@/model/sequence'
 import { newKey } from './sequenceCurve'
-import { channelsOfPacked, cutAt, eventsBetween, frameAt, packedOfChannels } from './sequenceEval'
+import { channelsOfPacked } from '@shared/domain/color'
+import { cutAt, eventsBetween, frameAt, packedOfChannels } from './sequenceEval'
 
 const sequence = (change: Partial<Sequence>): Sequence => ({
   ...emptySequence('custom', 'level'),

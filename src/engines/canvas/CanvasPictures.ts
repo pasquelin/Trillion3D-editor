@@ -20,25 +20,51 @@ import type { LayerSurface, LayerThumbnails } from './canvasEngineSupport1'
 import { pour } from './canvasEngineSupport2'
 import { maskKey } from './compositor'
 import { compose, mapRect, NO_MAP, type Affine } from './layerSpace'
+import { styleReach } from './layerStyles'
 import { readRefusal, type PaintRefusal } from './paintRule'
 import { cellsOver, selectionOfCells } from './selectionOps'
 import { wandMask } from './wand'
 import type { Point } from '../core/geometry'
 import { matrixOf } from './CanvasDocument'
 import { CanvasMasks } from './CanvasMasks'
-import { coveredBy } from './tiles'
+import { coveredBy, grownBy } from './tiles'
 
 /**
  * One layer as an export takes it: its pixels over the part of the picture it covers, straight,
  * that part's corner at `left`, `top` — a `.psd` layer record holds its own bounds, and reading
- * every layer over the whole picture held ten 4096² layers at once.
+ * every layer over the whole picture held ten 4096² layers at once. `styled`: its look, its styles
+ * drawn into it with its fill, as far as they reach — what a file that cannot carry them gets.
  */
-type LayerPicture = { layerId: string; left: number; top: number; image: RgbaImage }
+type LayerPicture = {
+  layerId: string
+  left: number
+  top: number
+  image: RgbaImage
+  styled: boolean
+}
 
 /** The renderer the engine draws and reads back with. */
 type Renderer = Application['renderer']
 
 const NOTHING: RgbaImage = { width: 0, height: 0, pixels: new Uint8ClampedArray(0) }
+
+/**
+ * What `pixels` shows over `frame` of the picture, let go once read — read as pixels, never
+ * through a PNG: encoding each layer to decode it again cost a `.psd` of ten 4096² layers some
+ * 700 MB at its peak. Held in a container: Pixi reads a texture handed alone whole, its frame
+ * ignored.
+ */
+function framedPixels(pixels: Sprite, renderer: Renderer, frame: Rect): Uint8ClampedArray {
+  const holder = new Container()
+  holder.addChild(pixels)
+  const read = renderer.extract.pixels({
+    target: holder,
+    frame: new Rectangle(frame.x, frame.y, frame.width, frame.height),
+    resolution: 1,
+  })
+  holder.destroy({ children: true, texture: false, textureSource: false })
+  return read.pixels
+}
 
 /**
  * Each layer drawn alone — placed, turned and scaled as it shows under its groups, its mask
@@ -75,17 +101,26 @@ export class CanvasPictures extends CanvasMasks {
   ): LayerPicture {
     const placement = this.surfaceMatrix(layer, false, surface)
     const { width, height } = surface.texture
-    // What it covers of the picture, in whole pixels.
-    const covered = coveredBy(mapRect(placement, { x: 0, y: 0, width, height }), state)
+    const look = this.lookOf(layer)
+    // What it covers of the picture, in whole pixels — its look, as far as its effects reach.
+    const reach = look ? styleReach(layer.styles) : 0
+    const covered = coveredBy(
+      grownBy(mapRect(placement, { x: 0, y: 0, width, height }), reach),
+      state,
+    )
+    const styled = look !== null
     if (covered.width === 0 || covered.height === 0)
-      return { layerId: layer.id, left: 0, top: 0, image: NOTHING }
+      return { layerId: layer.id, left: 0, top: 0, image: NOTHING, styled }
 
-    const pixels = this.placedPixels(layer, surface, renderer, covered)
+    const pixels = look
+      ? framedPixels(new Sprite(look), renderer, covered)
+      : this.placedPixels(layer, surface, renderer, covered)
     return {
       layerId: layer.id,
       left: covered.x,
       top: covered.y,
       image: { width: covered.width, height: covered.height, pixels },
+      styled,
     }
   }
 
@@ -106,18 +141,9 @@ export class CanvasPictures extends CanvasMasks {
     const cut = layer.mask?.enabled ? this.maskedPixels(layer, surface) : null
     const pixels = new Sprite(cut ?? surface.texture)
     pixels.setFromMatrix(matrixOf(compose(view, this.surfaceMatrix(layer, false, surface))))
-    const holder = new Container()
-    holder.addChild(pixels)
-    // Read as pixels, never through a PNG: encoding each layer to decode it again cost a
-    // `.psd` of ten 4096² layers some 700 MB at its peak.
-    const read = renderer.extract.pixels({
-      target: holder,
-      frame: new Rectangle(frame.x, frame.y, frame.width, frame.height),
-      resolution: 1,
-    })
-    holder.destroy({ children: true, texture: false, textureSource: false })
+    const read = framedPixels(pixels, renderer, frame)
     cut?.destroy(true)
-    return read.pixels
+    return read
   }
 
   /**

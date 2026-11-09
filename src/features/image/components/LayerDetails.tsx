@@ -24,6 +24,7 @@ import { AdjustmentSettings } from './AdjustmentSettings'
 import { usePickedLayers, type PictureStack } from './frontPicture'
 import { LayerMaskSection } from './LayerMaskSection'
 import { LayerShapeSection } from './LayerShapeSection'
+import { LayerStylesSection } from './LayerStylesSection'
 import { BLEND_NAMES, KIND_NAMES, LOCK_WORDS } from './layerWords'
 
 type LayerDetailsProps = { path: string; state: PictureStack; layer: Layer }
@@ -141,6 +142,8 @@ export function LayerDetails({ path, state, layer }: LayerDetailsProps) {
       </PropertySection>
 
       <LayerMaskSection path={path} layer={layer} />
+
+      <LayerStylesSection path={path} layer={layer} />
 
       {layer.kind === 'shape' && <LayerShapeSection path={path} layer={layer} />}
 

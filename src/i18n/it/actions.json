@@ -502,7 +502,9 @@
       "setAdjustment": "Imposta un livello di regolazione",
       "rotate": "Ruota un’immagine",
       "flip": "Ribalta un’immagine o dei livelli",
-      "resizeImage": "Cambia la dimensione di un’immagine (ricampiona)"
+      "resizeImage": "Cambia la dimensione di un’immagine (ricampiona)",
+      "setLayerStyle": "Set a layer style",
+      "removeLayerStyle": "Remove a layer style"
     },
     "sound": {
       "setRealtime": "Suono in tempo reale",

@@ -15,6 +15,8 @@ import {
   type Guide,
   type Layer,
   type LayerLocks,
+  type LayerStyleKind,
+  type LayerStyles,
   type ShapeLayer,
   type TextLayer,
   type Transform,
@@ -261,6 +263,19 @@ export function setLayerShape(
       layers: mapLayers(state.layers, layer => (layer.id === id && previous ? previous : layer)),
     }),
   }
+}
+
+/**
+ * A layer's styles, whole — what adding, setting or removing one leaves. Named by the kind and the
+ * fields it sets (`fieldsId`): a slider dragged merges into itself, never into another field.
+ */
+export function setLayerStyles(
+  id: string,
+  styles: LayerStyles | undefined,
+  kind: LayerStyleKind | 'all',
+  changes: object,
+): Command<CanvasState> {
+  return patch(fieldsId(`layer:style:${kind}:${id}`, changes), id, { styles })
 }
 
 /** The whole transform at once: the inspector's fields all write into the same object. */

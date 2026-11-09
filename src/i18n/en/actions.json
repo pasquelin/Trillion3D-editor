@@ -502,7 +502,9 @@
       "setAdjustment": "Set an adjustment layer",
       "rotate": "Rotate a picture",
       "flip": "Flip a picture or layers",
-      "resizeImage": "Resize a picture (resample)"
+      "resizeImage": "Resize a picture (resample)",
+      "setLayerStyle": "Set a layer style",
+      "removeLayerStyle": "Remove a layer style"
     },
     "sound": {
       "setRealtime": "Real-time audio",

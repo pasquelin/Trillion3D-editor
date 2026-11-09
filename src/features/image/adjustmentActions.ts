@@ -10,7 +10,7 @@ import {
 import { ADJUSTMENT_KINDS } from '@/engines/canvas/canvasState'
 import { setLayerAdjustment } from '@/engines/canvas/commands'
 import { noProject } from '@/stores/project'
-import { editing, LAYER_ID, layerOf, report, withPath } from './actionSupport'
+import { editing, LAYER_ID, layerOf, report, strayFields, withPath } from './actionSupport'
 
 /**
  * The settings of an adjustment layer as agents drive them: what the layer's Details shows, field
@@ -112,9 +112,7 @@ export const ADJUSTMENT_ACTIONS: ActionDef[] = [
       if (layer.kind !== 'adjustment')
         throw new Error(`${layer.name} is not an adjustment layer: it has no settings to set`)
       const reads = KIND_SETTINGS[layer.adjustment].flatMap(inputsOf)
-      const stray = Object.entries(given)
-        .filter(([key, value]) => value !== undefined && !reads.includes(key))
-        .map(([key]) => key)
+      const stray = strayFields(given, reads)
       if (stray.length > 0)
         throw new Error(
           `${layer.name}, an adjustment of kind ${layer.adjustment}, reads ${reads.join(', ') || 'no setting'}, not ${stray.join(', ')}`,

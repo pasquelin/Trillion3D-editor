@@ -69,7 +69,7 @@ export const EXPORT_ACTIONS: ActionDef[] = [
     name: 'image.exportPsd',
     title: 'actions.image.exportPsd',
     format: 'psd',
-    what: 'as a Photoshop .psd with its layers — each placed and masked as it shows, with its name, opacity, blend, visibility and clip; groups unfolded into their layers; adjustment layers, which a .psd written here cannot carry, only in the composite (their names come back as skipped)',
+    what: 'as a Photoshop .psd with its layers — each placed and masked as it shows, with its name, opacity, blend, visibility and clip; groups unfolded into their layers; adjustment layers, which a .psd written here cannot carry, only in the composite (their names come back as skipped); a layer’s styles, which it cannot carry as effects either, drawn into that layer’s pixels with its fill opacity (their names come back as rasterized)',
     withQuality: false,
   }),
 ]

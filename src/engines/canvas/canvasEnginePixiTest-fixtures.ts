@@ -1,3 +1,4 @@
+import { isRecord } from '@shared/guards'
 import { EXTRACTED, gpu, type Placed } from './canvasEngineState-fixtures'
 
 class Matrix {
@@ -148,6 +149,52 @@ class FillGradient {
   }
 }
 
+/** What `Shader.from` builds, reduced to what a style pass writes into it and how it lets go. */
+type ShaderDouble = {
+  glProgram: { vertex: string; fragment: string }
+  resources: Record<string, unknown>
+  destroy: () => void
+}
+
+/**
+ * A resource as Pixi's `Shader` holds it: a group of `{ value }` entries becomes a `UniformGroup`,
+ * a value per name; a texture's source is kept as it is.
+ */
+function resourceOf(value: unknown): unknown {
+  if (!isRecord(value)) return value
+  const entries = Object.entries(value)
+  const group = entries.length > 0 && entries.every(([, at]) => isRecord(at) && 'value' in at)
+  return group
+    ? { uniforms: Object.fromEntries(entries.map(([key, at]) => [key, isRecord(at) && at.value])) }
+    : value
+}
+
+/** A style pass: a quad drawn with a shader of its own, which the renderer reads as it draws. */
+class Mesh extends Container {
+  readonly shader: ShaderDouble
+
+  constructor(options: { shader: ShaderDouble }) {
+    super()
+    this.shader = options.shader
+  }
+}
+
+/**
+ * A mesh's shader as the pass drew with it: its uniforms and textures copied then, as the next pass
+ * through the same mesh changes them.
+ */
+function drawnWith(node: object): { fragment: string; resources: Record<string, unknown> } | null {
+  if (!(node instanceof Mesh)) return null
+  const resources = Object.fromEntries(
+    Object.entries(node.shader.resources).map(([name, value]) =>
+      isRecord(value) && isRecord(value.uniforms)
+        ? [name, { uniforms: { ...value.uniforms } }]
+        : [name, value],
+    ),
+  )
+  return { fragment: node.shader.glProgram.fragment, resources }
+}
+
 const pixiDouble = {
   Application: class {
     readonly canvas = document.createElement('canvas')
@@ -167,6 +214,7 @@ const pixiDouble = {
               at: { x: position.x, y: position.y },
               children: [...children],
               clear: options.clear ?? false,
+              shader: drawnWith(options.container),
             })
           }
         } else gpu.screen.push('frame')
@@ -181,9 +229,13 @@ const pixiDouble = {
         },
       },
       extract: {
-        pixels: (options: { frame?: { x: number; y: number; width: number; height: number } }) => {
+        pixels: (options: {
+          target?: object
+          frame?: { x: number; y: number; width: number; height: number }
+        }) => {
           gpu.drawing?.()
-          if (options.frame) gpu.sampled.push(options.frame)
+          // As Pixi reads: a texture handed alone is read whole, its frame ignored.
+          if (options.frame && options.target instanceof Container) gpu.sampled.push(options.frame)
           return { pixels: Uint8ClampedArray.from(gpu.pixels) }
         },
         /**
@@ -268,6 +320,27 @@ const pixiDouble = {
   FillGradient,
   Graphics,
   Matrix,
+  Mesh,
+  /** The quad a style pass is drawn over: built once, let go with the passes. */
+  Geometry: class {
+    destroy(): void {}
+  },
+  Shader: {
+    from: (options: {
+      gl: { vertex: string; fragment: string }
+      resources: Record<string, unknown>
+    }): ShaderDouble => ({
+      glProgram: options.gl,
+      resources: Object.fromEntries(
+        Object.entries(options.resources).map(([name, value]) => [name, resourceOf(value)]),
+      ),
+      destroy: () => {
+        gpu.shadersDestroyed += 1
+      },
+    }),
+  },
+  /** Pixi's colour-space helpers in GLSL, which a style's overlay blends through: none run here. */
+  hslgl: '',
   Sprite: class extends Container {
     /** What it draws: which surface, copy or tile a sprite was cut from is a case's question. */
     texture: unknown
@@ -308,6 +381,9 @@ const pixiDouble = {
    * whether it was let go.
    */
   Texture: class {
+    /** Pixi's white: what a pass draws its quad with, and binds where it reads nothing. */
+    static readonly WHITE = { source: { label: 'white' }, width: 1, height: 1 }
+
     readonly source: unknown
     readonly frame: unknown
     updates = 0

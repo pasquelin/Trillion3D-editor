@@ -502,7 +502,9 @@
       "setAdjustment": "एडजस्टमेंट लेयर सेट करें",
       "rotate": "इमेज घुमाएं",
       "flip": "इमेज या लेयरें फ़्लिप करें",
-      "resizeImage": "इमेज का आकार बदलें (रीसैंपल करें)"
+      "resizeImage": "इमेज का आकार बदलें (रीसैंपल करें)",
+      "setLayerStyle": "Set a layer style",
+      "removeLayerStyle": "Remove a layer style"
     },
     "sound": {
       "setRealtime": "रियल-टाइम ध्वनि",

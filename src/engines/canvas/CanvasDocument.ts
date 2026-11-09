@@ -3,6 +3,7 @@ import { mountApplication } from '../core/mount'
 import { onPaletteChange } from '../core/palette'
 import { type CanvasState } from './canvasState'
 import { PixelPatches } from './PixelPatches'
+import { LayerStyler } from './layerStyler'
 import { sameSize, type Size } from '../core/geometry'
 import { pour } from './canvasEngineSupport2'
 import { mapRect, NO_MAP, type Affine } from './layerSpace'
@@ -76,6 +77,9 @@ export abstract class CanvasDocument extends CanvasStateBinding {
 
     this.app = app
     this.patches = new PixelPatches(app.renderer, this.options.onPixelsDropped)
+    this.styler = new LayerStyler(app.renderer, error =>
+      this.options.onProblem('layer styles', error),
+    )
     this.screenClip.addChild(this.world)
     this.screenClip.mask = this.frameMask
     app.stage.addChild(this.screenClip, this.frameMask)

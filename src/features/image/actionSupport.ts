@@ -10,11 +10,13 @@ import { selectionBounds } from '@/engines/canvas/canvasSelection'
 import { MAX_TOLERANCE } from '@/engines/canvas/wand'
 import {
   allLayers,
+  holdsPixels,
   layerById,
   pickedInOrder,
   type CanvasState,
   type Layer,
 } from '@/engines/canvas/canvasState'
+import { stylesReport } from '@/engines/canvas/layerStyles'
 import { documentId, frontPathOf, openDocument, openDocumentIds } from '@/features/shell/documents'
 import {
   armCanvasLayer,
@@ -184,6 +186,12 @@ export function needActiveMask(path: string): void {
   throwRefusal(maskRefusal(active), active)
 }
 
+/** The fields a call names that its kind does not read — what it is refused for, by name. */
+export const strayFields = (given: Record<string, unknown>, reads: readonly string[]): string[] =>
+  Object.entries(given)
+    .filter(([key, value]) => value !== undefined && !reads.includes(key))
+    .map(([key]) => key)
+
 /** The layer an action names, or the active one; said with the ids there are when missing. */
 export function layerOf(path: string, layerId: string | undefined): Layer {
   const state = stackOf(path)
@@ -323,11 +331,14 @@ function layerReport(layer: Layer): Record<string, unknown> {
     kind: layer.kind,
     visible: layer.visible,
     opacity: layer.opacity,
+    fillOpacity: layer.fillOpacity,
     blend: layer.blend,
     locked: layer.locked,
     x: layer.transform.x,
     y: layer.transform.y,
     mask: layer.mask ?? null,
+    // Its styles by kind, each with its switch and the settings it reads (image.setLayerStyle).
+    ...(holdsPixels(layer) ? { styles: stylesReport(layer.styles) } : {}),
   }
   if (layer.kind === 'group')
     return { ...base, collapsed: layer.collapsed, children: layer.children.map(layerReport) }

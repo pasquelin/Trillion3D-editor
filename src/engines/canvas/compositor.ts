@@ -1,4 +1,5 @@
 import { isGroup, type Layer } from './canvasState'
+import { hasStyles } from './layerStyles'
 
 /**
  * What the engine has to build, as plain data: one node per layer, groups nesting.
@@ -16,6 +17,11 @@ export type CompositeNode =
       maskedBy: string | null
       /** Whether that mask hides anything: unticking the box keeps its pixels on the GPU. */
       maskEnabled: boolean
+      /**
+       * Whether it draws styles: the tree then shows its look (`LayerStyler`), its pixels with what
+       * is drawn around them, its mask already cut in, rather than its pixels under their mask.
+       */
+      styled: boolean
     }
   | { kind: 'group'; id: string; children: CompositeNode[] }
   /**
@@ -66,6 +72,7 @@ export function composite(layers: readonly Layer[]): CompositeNode[] {
       clippedBy,
       maskedBy: layer.mask ? layer.id : null,
       maskEnabled: layer.mask?.enabled === true,
+      styled: hasStyles(layer),
     })
   }
   return nodes
@@ -79,7 +86,7 @@ export function placement(nodes: readonly CompositeNode[]): string {
   return nodes
     .map(node =>
       node.kind === 'surface'
-        ? `${node.id}:${node.clippedBy ?? ''}:${node.maskedBy ?? ''}${node.maskEnabled ? '!' : ''}`
+        ? `${node.id}:${node.clippedBy ?? ''}:${node.maskedBy ?? ''}${node.maskEnabled ? '!' : ''}${node.styled ? '*' : ''}`
         : `${node.id}${node.kind === 'adjust' ? '~' : ''}(${placement(node.children)})`,
     )
     .join(' ')

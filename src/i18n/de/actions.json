@@ -502,7 +502,9 @@
       "setAdjustment": "Eine Einstellungsebene einstellen",
       "rotate": "Ein Bild drehen",
       "flip": "Ein Bild oder Ebenen spiegeln",
-      "resizeImage": "Die Größe eines Bilds ändern (neu abtasten)"
+      "resizeImage": "Die Größe eines Bilds ändern (neu abtasten)",
+      "setLayerStyle": "Set a layer style",
+      "removeLayerStyle": "Remove a layer style"
     },
     "sound": {
       "setRealtime": "Echtzeit-Audio",

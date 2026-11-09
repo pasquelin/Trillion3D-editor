@@ -502,7 +502,9 @@
       "setAdjustment": "Definir uma camada de ajuste",
       "rotate": "Girar uma imagem",
       "flip": "Espelhar uma imagem ou camadas",
-      "resizeImage": "Redimensionar uma imagem (reamostrar)"
+      "resizeImage": "Redimensionar uma imagem (reamostrar)",
+      "setLayerStyle": "Set a layer style",
+      "removeLayerStyle": "Remove a layer style"
     },
     "sound": {
       "setRealtime": "Som em tempo real",

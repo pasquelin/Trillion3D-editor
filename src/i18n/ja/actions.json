@@ -502,7 +502,9 @@
       "setAdjustment": "調整レイヤーを設定",
       "rotate": "画像を回転",
       "flip": "画像またはレイヤーを反転",
-      "resizeImage": "画像のサイズを変更（再サンプル）"
+      "resizeImage": "画像のサイズを変更（再サンプル）",
+      "setLayerStyle": "Set a layer style",
+      "removeLayerStyle": "Remove a layer style"
     },
     "sound": {
       "setRealtime": "リアルタイム音声",

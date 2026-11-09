@@ -55,6 +55,7 @@ import { MASK_ACTIONS } from './maskActions'
 import { EXPORT_ACTIONS } from './exportActions'
 import { TRANSFORM_ACTIONS } from './transformActions'
 import { ADJUSTMENT_ACTIONS } from './adjustmentActions'
+import { STYLE_ACTIONS } from './styleActions'
 import { SELECTION_ACTIONS } from './selectionActions'
 
 /**
@@ -428,6 +429,7 @@ export const IMAGE_ACTIONS: ActionDef[] = [
   ...MASK_ACTIONS,
   ...EXPORT_ACTIONS,
   ...ADJUSTMENT_ACTIONS,
+  ...STYLE_ACTIONS,
   ...SELECTION_ACTIONS,
   ...DRAW_ACTIONS,
   ...TRANSFORM_ACTIONS,
