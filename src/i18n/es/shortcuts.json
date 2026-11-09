@@ -57,8 +57,7 @@
       "help": "Devuelve los paneles del editor a donde estaban al principio."
     },
     "appSettings": {
-      "title": "Ajustes",
-      "help": "Abre la ventana de ajustes, esta misma: el proyecto, el renderizado, el editor, los atajos y el ratón."
+      "help": "Abre los ajustes: la imagen, el proyecto, el editor, los atajos de teclado y el ratón."
     },
     "appShortcuts": {
       "title": "Atajos y ratón",
