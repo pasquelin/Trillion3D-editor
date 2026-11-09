@@ -2201,7 +2201,10 @@
     "withModels": "87b9b7",
     "sharedStages_one": "c7bbe7",
     "sharedStages_many": "c7bbe7",
-    "sharedStages_other": "c7bbe7"
+    "sharedStages_other": "c7bbe7",
+    "build": "a721d4",
+    "rebuild": "4bce2d",
+    "rebuildHint": "524bb4"
    }
   },
   "documents": {
@@ -14887,11 +14890,7 @@
     "shapes": "5377b6",
     "lights": "d3b576",
     "gameplay": "469c7c",
-    "projectSettings": "318b98",
     "stats": "382ace",
-    "compileModel": "4f40f7",
-    "compilerOptions": "ae2318",
-    "buildHlod": "d43b15",
     "exportGameToFolder": "c4d142",
     "learn": "20cd10",
     "apiReference": "f53f1b",
@@ -14922,9 +14921,6 @@
     "stop": "fb9e68",
     "mcpSetup": "981d2b",
     "listActions": "5e8559",
-    "compileModel": "735a19",
-    "compilerOptions": "382088",
-    "buildHlod": "1ba30d",
     "exportGameToFolder": "45a9f6",
     "learn": "8911ca",
     "apiReference": "2742fb",
@@ -16493,8 +16489,7 @@
     "help": "8a4069"
    },
    "appSettings": {
-    "title": "9d88e4",
-    "help": "b5ec81"
+    "help": "8ecdb3"
    },
    "appShortcuts": {
     "title": "15dfb6",

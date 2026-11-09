@@ -437,7 +437,7 @@ triangleBudget, threads, ramBudgetMb, cache, onProgress, signal, compilerModule 
          (`f1b7362967`). 3 : `hit.hlod` au clic (`9b40c38615`, corrigé en `b67e0aa233`),
          `world.diagnostic.hlodCellInfo(cell)` et `world.diagnostic.hlodCellsOf(actorId, level?)`
          (`e066aa33d1`), les cellules d'un acteur d'un monde, lues dans sa chaîne.
-       - **Fait dans l'éditeur** : « Construire les HLOD » (`level.buildHlod`, menu Construire)
+       - **Fait dans l'éditeur** : « Construire les HLOD » (`level.buildHlod`, relancé à l’enregistrement de la scène)
          écrit les acteurs modèles de la scène en un monde `.t3dworld` (chaque acteur par sa source,
          sous son id, à sa pose dans le monde, avec sa règle sous les noms du moteur ; la couche
          HLOD en `hlod`), les grilles de la scène et sa chaîne de couches en options, et le compile

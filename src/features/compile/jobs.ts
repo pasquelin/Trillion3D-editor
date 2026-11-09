@@ -57,7 +57,7 @@ import { settledWithin } from '@/helpers/settledWithin'
 import { bridgeCompiler, pageBlock } from './compileAvailability'
 import { routeCompile, type BridgeReason, type Runner } from './compileRoute'
 import { checkHlod, hlodForm } from './hlodModel'
-import { BUILT_WORLD_FILE, worldSources } from './worldFile'
+import { BUILT_SETTINGS_FILE, BUILT_WORLD_FILE, worldSources } from './worldFile'
 import { COMPILE_FILE, readModelSettings, updateModelSettings } from './modelSettings'
 import { projectDefaults } from './options'
 import {
@@ -259,6 +259,8 @@ type WorldRequest = {
   scene: string
   /** The world file's text (`trillion3d-world-1`): every actor's source a project path. */
   world: string
+  /** The scene's HLOD settings, as Details edits them: kept beside the build once it lands. */
+  settings: string
   target: string
   options: Record<string, JsonValue>
 }
@@ -284,6 +286,7 @@ export async function startWorldCompile(request: WorldRequest): Promise<CompileJ
   const job: CompileJob = {
     ...newJob(request.scene, normalizePath(request.target), project, options),
     world: request.world,
+    worldSettings: request.settings,
     asked: 'page',
   }
   useCompileStore.setState(state => ({ jobs: [job, ...state.jobs] }))
@@ -453,8 +456,11 @@ async function download(id: string, event: Extract<BridgeEvent, { type: 'compile
  *  lands in the scene when asked. */
 async function landed(job: CompileJob, manifest: string, files: number, bytes: number) {
   // A scene's build keeps the world it compiled: what tells which actors changed since.
-  if (job.world !== undefined)
-    await jobFiles(job.project).write(joinPath(job.target, BUILT_WORLD_FILE), job.world)
+  if (job.world !== undefined) {
+    const files = jobFiles(job.project)
+    await files.write(joinPath(job.target, BUILT_WORLD_FILE), job.world)
+    await files.write(joinPath(job.target, BUILT_SETTINGS_FILE), job.worldSettings ?? '{}')
+  }
   patchJob(job.id, { manifest, files, bytes })
   finish(job.id, 'done', null)
   // A model remembers its source; a scene's build has none of its own.
@@ -784,6 +790,7 @@ export function retryCompile(id: string): Promise<CompileJob> {
     return startWorldCompile({
       scene: job.source,
       world: job.world,
+      settings: job.worldSettings ?? '{}',
       target: job.target,
       options: job.options,
     })

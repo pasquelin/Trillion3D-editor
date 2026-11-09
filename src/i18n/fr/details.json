@@ -518,7 +518,10 @@
       "withModels": "Avec ses maquettes",
       "sharedStages_one": "{{count, number}} objet suit ces étapes, celui-ci compris : les changer ici les change pour tout objet qui les suivra.",
       "sharedStages_other": "{{count, number}} objets suivent ces étapes, celui-ci compris : les changer ici les change pour tous.",
-      "sharedStages_many": "{{count, number}} objets suivent ces étapes, celui-ci compris : les changer ici les change pour tous."
+      "sharedStages_many": "{{count, number}} objets suivent ces étapes, celui-ci compris : les changer ici les change pour tous.",
+      "build": "Générer les HLOD",
+      "rebuild": "Régénérer les HLOD",
+      "rebuildHint": "Refait les maquettes de la scène vues de loin, avec ces distances. Ça tourne en arrière-plan : vous pouvez continuer à travailler, la ligne en bas de l’écran montre où ça en est."
     }
   }
 }
