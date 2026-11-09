@@ -2268,7 +2268,10 @@
         "customDepthStencilValue": "Nesnenin piksellerinin özel stencile yazdığı değer, 0 ile 255 arasında; özel derinlik bu stencili 3 modunda yazdığında geçerlidir. Varsayılan 0.",
         "name": "Düğümü sahnede bulmaya yarar. Varsayılan olarak motor seçer.",
         "matrixAutoUpdate": "Motorun düğümün matrisini yeniden oluşturmasına izin verir. Kapalıysa matris poza eşittir ve hiçbir şey onu yeniden oluşturmaz. Varsayılan olarak motor seçer.",
-        "matrixWorldNeedsUpdate": "Yerel matrisin değiştiğini, ama dünya matrisinin bunu izlemediğini bildirir. Matrisin öğelerine doğrudan yazılan ya da özel bir depoya yazılan değerler böyle bildirilir: sayılır ve sahne izleyicisi onları görür. Varsayılan olarak motor seçer."
+        "matrixWorldNeedsUpdate": "Yerel matrisin değiştiğini, ama dünya matrisinin bunu izlemediğini bildirir. Matrisin öğelerine doğrudan yazılan ya da özel bir depoya yazılan değerler böyle bildirilir: sayılır ve sahne izleyicisi onları görür. Varsayılan olarak motor seçer.",
+        "visibleInReflections": "Çizilen bir nesne için: onu yansıma yakalamalarında ve gökyüzü ışığının yakaladığı sahnede gösterir. Bir ışık hiçbir şey çizmez: bu ayar onu değiştirmez.",
+        "visibleInRayTracing": "Çizilen bir nesne için: sahne boyunca izlenen ışınların ona çarpmasına izin verir. Bir ışığın üçgeni yoktur: bu ayar onu değiştirmez.",
+        "affectIndirectLighting": "Çizilen bir nesne için: ona yüzey önbelleğinde ışığını yansıttığı bir yer verir. Bir ışık hiçbir şey çizmez: bu ayar onu değiştirmez."
       },
       "object": {
         "type": "Sahne düğümünün türü: mesh için « Mesh », yalnızca alt düğümleri olan basit bir grup için « Group ». Varsayılan olarak motor seçer.",
@@ -2298,7 +2301,11 @@
         "customDepthStencilValue": "Nesnenin özel derinliğinin yanına yazdığı numara; son işlemenin nesneleri ayırt edebilmesi için: 1 için kırmızı, 2 için yeşil bir kontur. Projede özel derinlik modu 3 gerektirir.",
         "name": "Düğümü sahnede bulmaya yarayan ad. Varsayılan olarak motor seçer.",
         "matrixAutoUpdate": "Kapalıysa düğümün matrisi pozdur ve artık hiçbir şey onu yeniden oluşturmaz: poz doğrudan sabitlendiğinde kullanılır. Varsayılan olarak motor seçer.",
-        "matrixWorldNeedsUpdate": "Yerel matrisin değiştiğini, ama dünya matrisinin buna uymadığını bildirir. Açılması, matrisin öğelerine doğrudan ya da özel bir depoya yazılan değerleri bildirir; bu yazmalar sayılır ve sahne izleyicisi tarafından okunur. Varsayılan olarak motor seçer."
+        "matrixWorldNeedsUpdate": "Yerel matrisin değiştiğini, ama dünya matrisinin buna uymadığını bildirir. Açılması, matrisin öğelerine doğrudan ya da özel bir depoya yazılan değerleri bildirir; bu yazmalar sayılır ve sahne izleyicisi tarafından okunur. Varsayılan olarak motor seçer.",
+        "visibleInReflections": "Nesneyi onu aydınlatan sahne yakalamalarında gösterir: yansıma yakalamaları ve gökyüzü ışığının yakaladığı sahne. İşaretsizken orada artık görünmez, ek maliyet olmadan. Varsayılan olarak işaretli.",
+        "visibleInRayTracing": "Sahnenin üçgenleri boyunca izlenen ışınların nesneye çarpmasına izin verir, ayna yansımalarınınki gibi. İşaretsizken bu yansımalar içinden geçer. Varsayılan olarak işaretli.",
+        "affectIndirectLighting": "Nesneye yüzey önbelleğinde yerini verir: ışığını çevresine yansıtır ve ışınların sahneden okuduğu şeyde görünür. İşaretsizken artık hiçbir şeyi dolaylı olarak aydınlatmaz. Varsayılan olarak işaretli.",
+        "maxDrawDistance": "Kameradan bu uzaklığın ötesinde nesne artık çizilmez, ne gölgelerde ne ışınlarda; görüntü hafifler. 0’da sınır yok."
       },
       "body": {
         "type": "Gövdenin nasıl hareket ettiği: sabit bir öğe için “Statik”, fizikle simüle edilen bir gövde için “Dinamik”, oyunun hareket ettirdiği bir gövde için “Yönlendirilen”. Varsayılan “Dinamik”.",
@@ -2308,7 +2315,9 @@
         "ccd": "Çok hızlı ve küçük bir gövdenin ince bir duvarın içinden geçmesini önler (sürekli çarpışma algılama, CCD). Yalnızca bu gövdeler için ayırın: hesaplama daha pahalıya gelir.",
         "decorative": "Küçük bir enkaz parçası için: yalnızca statik dünyaya çarpar ve yalnızca kameraya yakın ve görüş alanında simüle edilir; böylece çok sayıda olabilir. Bu şekilde işaretlenmiş statik ya da yönlendirilen bir gövde artık diğerlerini engellemez.",
         "friction": "Bu gövdenin tutuşu: 0 (kayar) ile 1 ve üstü (tutar) arasında, malzemesinin yerine. Bir temas iki gövdenin ortalamasını alır: 1’lik bir zeminde 0 iken 0,5 kalır.",
-        "restitution": "Sekmede geri verilen hızın payı: 0 (ölü) ile 1 arasında, malzemesinin yerine. Bir temas iki gövdenin ortalamasını alır: iyi sekmek için zemin de sekmelidir."
+        "restitution": "Sekmede geri verilen hızın payı: 0 (ölü) ile 1 arasında, malzemesinin yerine. Bir temas iki gövdenin ortalamasını alır: iyi sekmek için zemin de sekmelidir.",
+        "maxAngularVelocity": "Simülasyonun cisme izin verdiği en yüksek dönüş hızı, saniyede radyan cinsinden: hızlı bir tekerlek ya da pervane daha fazlasını ister. Varsayılan 20π, saniyede on tur.",
+        "startAwake": "Cisim oyunun başından itibaren simüle edilir. İşaretsizken bir şey ona dokunana ya da onu itene kadar hareketsiz kalır; bu, simülasyonu bir yığın duran nesneden kurtarır."
       },
       "physicsWorld": {
         "simulationRange": "Kameranın etrafında, gövdelerin simüle edildiği metre cinsinden mesafe; ötesinde simüle edilmezler. Varsayılan olarak kameranın bitiş mesafesini izler.",
@@ -4745,7 +4754,10 @@
           "customDepthStencilValue": "Stencil değeri",
           "name": "Ad",
           "matrixAutoUpdate": "Matrisi yeniden hesapla",
-          "matrixWorldNeedsUpdate": "Dünya matrisi geride"
+          "matrixWorldNeedsUpdate": "Dünya matrisi geride",
+          "visibleInReflections": "Yakalanan yansımalarda",
+          "visibleInRayTracing": "Işınlarca vurulur",
+          "affectIndirectLighting": "Dolaylı aydınlatma"
         },
         "object": {
           "type": "Düğüm türü",
@@ -4775,7 +4787,11 @@
           "customDepthStencilValue": "Stencil değeri",
           "name": "Ad",
           "matrixAutoUpdate": "Matrisi yeniden hesapla",
-          "matrixWorldNeedsUpdate": "Dünya matrisi geride"
+          "matrixWorldNeedsUpdate": "Dünya matrisi geride",
+          "visibleInReflections": "Yakalanan yansımalarda",
+          "visibleInRayTracing": "Işınlarca vurulur",
+          "affectIndirectLighting": "Dolaylı aydınlatma",
+          "maxDrawDistance": "Maks. uzaklık (m)"
         },
         "body": {
           "type": "Gövde türü",
@@ -4785,7 +4801,9 @@
           "ccd": "Tünel önleme",
           "decorative": "Enkaz",
           "friction": "Sürtünme",
-          "restitution": "Geri sekme"
+          "restitution": "Geri sekme",
+          "maxAngularVelocity": "Maks. dönüş (rad/s)",
+          "startAwake": "Başlangıçta uyanık"
         },
         "physicsWorld": {
           "simulationRange": "Simülasyon menzili",
@@ -4991,7 +5009,8 @@
           },
           "domain": {
             "lightFunction": "Işık fonksiyonu",
-            "postProcess": "Son işleme"
+            "postProcess": "Son işleme",
+            "deferredDecal": "Ertelenmiş çıkartma"
           }
         },
         "object": {

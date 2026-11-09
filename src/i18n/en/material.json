@@ -428,7 +428,12 @@
       "source": "Source",
       "address": "Address",
       "attributes": "Attributes",
-      "function": "Function"
+      "function": "Function",
+      "outputs": "Outputs",
+      "type": "Type",
+      "usePreviewValueAsDefault": "Preview as default",
+      "called": "Called",
+      "collection": "Collection"
     },
     "propHints": {
       "value": "The node’s value; of a parameter, the one an instance overrides",
@@ -490,7 +495,12 @@
       "attributes": "Which of the two attribute textures is read",
       "function": "The material function file (.mtlx) this node computes; picking it again reads its pins again",
       "pinName": "The pin’s name, as a call of the function shows and wires it",
-      "pinValue": "What the input is worth when the call wires nothing into it"
+      "pinValue": "What the input is worth when the call wires nothing into it",
+      "outputs": "How many values the function call gives, one output pin each",
+      "type": "The input’s kind of value: a number, a vector of two, three or four components, or a texture; a wider value is cut, a number repeated",
+      "usePreviewValueAsDefault": "When a call wires nothing to this input, it reads its preview value; unchecked, such a call is refused",
+      "called": "Set by the engine when it unfolds a call: the input then reads what the call wires to it, not its preview",
+      "collection": "The parameter collection this node reads the named value from: changing it there changes every material that reads it"
     },
     "outputInactive": "No effect in this blend mode — {{hint}}",
     "functionDescription": "A graph other materials call: its Function Input nodes are the pins a call feeds, its Function Output nodes the ones it gives.",
@@ -516,11 +526,14 @@
       "fromMaterialExpression": "From the graph"
     },
     "blendableLocation": "Location",
-    "blendableLocationHint": "Where the material joins the image: before or after the depth of field, before the bloom, or after the tone mapping",
+    "blendableLocationHint": "Where the material joins the image: before or after the depth of field, over the translucency after it, on the image the screen reflections read, before the bloom, in place of the tone mapping or after it",
     "blendableLocations": {
       "sceneColorBeforeDof": "Before depth of field",
       "sceneColorAfterDof": "After depth of field",
+      "translucencyAfterDof": "Over translucency, after depth of field",
+      "ssrInput": "Image the screen reflections read",
       "sceneColorBeforeBloom": "Before bloom",
+      "replacingTonemapper": "Replacing tone mapping",
       "sceneColorAfterTonemapping": "After tone mapping"
     },
     "blendablePriority": "Priority",
