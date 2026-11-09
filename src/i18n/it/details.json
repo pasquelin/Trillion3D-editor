@@ -459,7 +459,6 @@
     },
     "partition": {
       "title": "HLOD",
-      "defaultLayer": "Strato HLOD",
       "defaultLayerHint": "Lo strato che crea il modello lontano di ogni oggetto che non ne sceglie un altro. «Catena predefinita del motore»: i suoi 4 strati, da hlod0 a hlod3, quelli della modalità semplice. Trascina qui un file di strato HLOD, oppure «+» per crearne uno.",
       "noLayer": "Catena predefinita del motore",
       "sceneLayer": "Quello della scena ({{name}})",
@@ -473,12 +472,12 @@
     },
     "hlod": {
       "stages": {
-        "object": "Oggetto 3D (m)",
-        "grouped": "Raggruppati (m)",
-        "near": "HLOD vicino (m)",
-        "medium": "HLOD medio (m)",
-        "far": "HLOD lontano (m)",
-        "level": "Livello {{level}} (m)"
+        "object": "Oggetto 3D",
+        "grouped": "Raggruppati",
+        "near": "HLOD vicino",
+        "medium": "HLOD medio",
+        "far": "HLOD lontano",
+        "level": "Livello {{level}}"
       },
       "stageHints": {
         "object": "Fino a dove l’oggetto viene disegnato da solo, in metri. Il suo dettaglio cala da solo con la distanza (la vista «Livello di dettaglio» lo mostra). Oltre, subentrano i suoi modelli.",
@@ -491,15 +490,35 @@
       "forever": "A qualsiasi distanza",
       "foreverHint": "Se attivo, l’ultimo modello resta disegnato a ogni distanza: un oggetto impostato su «Sempre» non scompare mai, fino all’orizzonte.",
       "preview": "Anteprima",
-      "previewWaits": "Mostrerà l’oggetto così com’è in questa fase. Il motore non crea ancora i modelli di una scena: l’anteprima arriverà con essi.",
+      "previewNothing": "In questa fase non viene costruito nulla: nessun modello della scena ha un proxy a questo livello (compilato senza HLOD, o con meno livelli), e gli attori posizionati a mano ne avranno uno solo quando il motore cuocerà la scena. Per vederne uno: clic destro su un modello nel Content Browser › Impostazioni di compilazione…, strati HLOD, poi Ricompila.",
+      "previewHint": "Mostra questa fase ovunque nella vista di modifica, a qualsiasi distanza: il proxy cotto a questo livello si vede senza allontanarsi (Oggetto 3D e Raggruppati mostrano gli oggetti stessi). Una volta costruiti gli HLOD della scena (Costruisci › Costruisci HLOD), sono quelli dell’intera scena; prima, il motore disegna solo quelli del primo modello caricato con HLOD, e gli altri modelli non disegnano nulla di questo. Un secondo clic riporta ogni fase alla sua distanza. Nulla viene salvato.",
+      "previewActorHint": "Mostra questo solo edificio a questa fase, a qualsiasi distanza: il suo proxy cotto a questo livello negli HLOD della scena (i suoi oggetti stessi per Oggetto 3D e Raggruppati). Gli edifici di una stessa cella condividono il proxy e si mostrano con esso; le altre celle non si mostrano nel frattempo. Un secondo clic riporta ogni fase alla sua distanza. Nulla viene salvato.",
+      "previewNotBuilt": "Gli HLOD della scena non sono costruiti: costruiscili prima (Costruisci › Costruisci HLOD). L’anteprima di un oggetto mostra il proxy cotto per tutta la scena.",
+      "previewStale": "Gli HLOD della scena non sono più aggiornati: alcuni oggetti sono cambiati dalla loro costruzione. Ricostruiscili (Costruisci › Costruisci HLOD).",
+      "previewOutside": "Questo oggetto non è negli HLOD costruiti: un oggetto posizionato a mano, animato, con script, nascosto o aggiunto dopo la costruzione non vi entra.",
+      "previewNoStage": "Non è costruito nulla a questa fase per questo oggetto, oppure gli HLOD della scena si stanno ancora caricando.",
+      "builtStale_one": "Gli HLOD costruiti non sono più aggiornati: {{count}} oggetto è cambiato da allora. Gli oggetti si disegnano da soli fino alla prossima costruzione (Costruisci › Costruisci HLOD).",
+      "builtStale_many": "Gli HLOD costruiti non sono più aggiornati: {{count}} oggetti sono cambiati da allora. Gli oggetti si disegnano da soli fino alla prossima costruzione (Costruisci › Costruisci HLOD).",
+      "builtStale_other": "Gli HLOD costruiti non sono più aggiornati: {{count}} oggetti sono cambiati da allora. Gli oggetti si disegnano da soli fino alla prossima costruzione (Costruisci › Costruisci HLOD).",
       "visible": "Visibile fino a",
-      "visibleHint": "Fino a dove si vede questo oggetto. Una distanza: oltre, scompare, senza modello (un cestino a 256 m). Altrimenti passa per i modelli della scena, fino all’ultimo, oppure sempre se la scena ha «A qualsiasi distanza» attivo (un edificio).",
+      "visibleHint": "Fino a dove si vede questo oggetto. Una distanza: oltre, scompare, senza modello (un cestino a 256 m). Altrimenti passa per i modelli del suo strato HLOD (quello predefinito della scena), fino all’ultimo, oppure sempre se la sua ultima tappa è «A qualsiasi distanza» (un edificio).",
       "always": "Sempre",
       "expert": "Modalità esperto",
       "expertHint": "Disattivata: le fasi di un oggetto, da vicino a lontano, con una distanza per fase. Attivata: tutte le impostazioni del motore — le fasi della modalità semplice sono la distanza di caricamento dell’oggetto, poi una catena di strati HLOD, ciascuno con la propria portata. Vale per tutte le sezioni HLOD.",
-      "foreverFrom": "da {{distance}} all’infinito",
+      "infinite": "infinita",
+      "from": "da",
+      "to": "a",
+      "fromCamera": "Dalla camera: da molto vicino, viene disegnato l’oggetto stesso.",
+      "fromPrevious": "Dove inizia questa tappa: dove finisce «{{previous}}», che anche questo campo imposta.",
+      "chainBroken": "La catena di strati della scena non arriva fino in fondo: uno strato non si legge, oppure torna su un altro. Correggila in modalità esperto.",
+      "infiniteHint": "Disegnata senza fine finché «A qualsiasi distanza» è attivo: disattivalo per darle di nuovo una fine.",
+      "infiniteHintActor": "Disegnata senza fine: l’ultimo livello della sua catena resta caricato. Per dargliene una, passa alla modalità esperto o apri il file di quel livello.",
       "hashSetOnly": "Queste fasi valgono solo per la suddivisione predefinita del motore: questa scena ne sceglie un’altra, impostala in modalità esperto.",
-      "untilLast": "Con i suoi modelli, fino a {{distance}}"
+      "untilLast": "Con i suoi modelli, fino a {{distance}}",
+      "withModels": "Con i suoi modelli",
+      "sharedStages_one": "{{count, number}} oggetto segue queste fasi, compreso questo: modificarle qui le cambia per qualsiasi oggetto che le segua.",
+      "sharedStages_many": "{{count, number}} oggetti seguono queste fasi, compreso questo: modificarle qui le cambia per tutti.",
+      "sharedStages_other": "{{count, number}} oggetti seguono queste fasi, compreso questo: modificarle qui le cambia per tutti."
     }
   }
 }

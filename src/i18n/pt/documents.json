@@ -23,7 +23,11 @@
       "hlodLayer": "Camada HLOD"
     },
     "model": {
+      "reading": "Lendo o modelo…",
+      "uploading": "Enviando o modelo para a ponte MCP…",
+      "queued": "O modelo aguarda sua vez de compilar…",
       "compiling": "Compilando o modelo…",
+      "writing": "Gravando o modelo compilado…",
       "notCompiled": "Este modelo não pôde ser compilado: o registro de saída indica o motivo.",
       "details": "Os detalhes aparecem quando o modelo terminar de compilar."
     },

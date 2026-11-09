@@ -101,6 +101,12 @@
       "ctrlMiddle": "Ctrl + tombol tengah",
       "rightOntoLeft": "Klik kanan, kiri sudah dipegang"
     },
+    "navigationCustomLeftDrag": {
+      "title": "Seret dengan klik kiri",
+      "help": "Yang dilakukan seretan klik kiri di tampilan perspektif, di luar gagang. “Gerakkan kamera”: mouse ke atas atau bawah berjalan maju atau mundur di atas tanah, kiri dan kanan memutar pandangan; persegi pilih kemudian pindah ke Ctrl + Alt + seret kiri. Klik tanpa seret tetap memilih, dan tampilan ortografis selalu menggambar persegi pilih.",
+      "walk": "Gerakkan kamera",
+      "select": "Tarik persegi pilih"
+    },
     "navigationCustomFly": {
       "title": "Tombol gerakan",
       "help": "Ketika WASD milik kamera. Diadakan selalu, huruf berhenti tersedia untuk perintah adegan — itulah sebabnya Unity dan Unreal meminta tombol.",
@@ -125,7 +131,10 @@
       "ctrl": "Ctrl",
       "ontoLeft": "{{button}}, kiri sudah dipegang",
       "or": " atau ",
-      "title": "Gestur mouse"
+      "title": "Gestur mouse",
+      "walk": "Maju dan putar di sepanjang tanah",
+      "marquee": "Persegi pilih",
+      "marqueeFlat": "{{chords}}; klik kiri dalam tampilan ortografis"
     },
     "orbitAroundSelection": {
       "title": "Orbit di sekitar seleksi",
@@ -323,6 +332,7 @@
       "orbitAroundSelection": "Tidak berpengaruh selama “Orbit di sekitar seleksi” menemukan seleksi: batalkan pilihan, atau nonaktifkan.",
       "soundLimit": "Pilih dulu jumlah suara bersamaan, pada baris di atas.",
       "navigationCustom": "Pilih dulu “Kustom” di “Skema navigasi”.",
+      "navigationLeftOrbit": "Tidak berpengaruh selama “Belok dengan” ada di klik kiri: putaran mengambil seret kiri, dan persegi panjang pindah ke Ctrl + Alt + seret kiri.",
       "levelOverrides": "Tidak berpengaruh pada adegan yang terbuka: adegan menetapkan nilainya sendiri. Ubah di “Hanya adegan ini”, di bagian atas jendela ini."
     }
   },

@@ -94,9 +94,13 @@
       "confirm": "Dọn sạch thùng rác"
     },
     "zipProject": {
-      "title": "Mở như một dự án mới?",
-      "message": "“{{name}}” chứa trọn một dự án. Mở nó như một dự án mới, hay nhập các tệp của nó vào dự án này?",
-      "confirm": "Mở như dự án"
+      "title": "Nhập một dự án",
+      "message": "“{{name}}” chứa trọn một dự án. Mở nó như một dự án mới, hay thêm các tệp của nó vào dự án đang mở?",
+      "newProject": "Dự án mới",
+      "newProjectHint": "Tạo một dự án riêng từ tệp zip này và mở nó thay cho dự án hiện tại, với cảnh khởi đầu và các cài đặt của nó. Công việc chưa lưu ở đây sẽ được xử lý trước.",
+      "intoOpen": "Thêm vào dự án đang mở",
+      "intoOpenHint": "Xếp các cảnh, mô hình, hình ảnh… của tệp zip vào các thư mục của dự án này; dự án vẫn mở với các cài đặt của nó. Không có gì bị ghi đè: tên đã có sẽ nhận một số, và các cảnh của zip đi theo tên mới đó.",
+      "projectChanged": "Dự án đã bị đóng hoặc thay đổi trong lúc nhập: phần còn lại của zip chưa được thêm vào."
     },
     "log": {
       "imported": "Đã nhập {{path}}",
@@ -109,7 +113,13 @@
       "dropNotCompiled": "“{{name}}” chưa được đặt: không thể biên dịch nó. Tệp vẫn ở trong dự án để thử lại lần khác.",
       "dropMissed": "“{{name}}” chưa được đặt: cảnh đã thay đổi trong lúc chuẩn bị, hoặc actor mà nó được thả lên không còn ở đó. Tệp vẫn ở trong dự án, sẵn sàng được thả lại.",
       "pullProjectBack": "Dự án đã bị đóng hoặc thay đổi trong lúc tải xuống, rồi được mở lại: các tài nguyên chưa tải xuống tới lúc đó vẫn nằm trong thư viện.",
-      "pullProjectChanged": "Dự án đã bị đóng hoặc thay đổi trong lúc tải xuống: các tài nguyên chưa tải xuống vẫn nằm trong thư viện, và không có gì được biên dịch."
+      "pullProjectChanged": "Dự án đã bị đóng hoặc thay đổi trong lúc tải xuống: các tài nguyên chưa tải xuống vẫn nằm trong thư viện, và không có gì được biên dịch.",
+      "zipMerged_one": "Đã thêm một tệp từ {{file}} vào dự án",
+      "zipMerged_many": "Đã thêm {{count}} tệp từ {{file}} vào dự án",
+      "zipMerged_other": "Đã thêm {{count}} tệp từ {{file}} vào dự án",
+      "zipRenamed_one": "Một mục của zip đã nhận một số: tên của nó đã có trong dự án",
+      "zipRenamed_many": "{{count}} mục của zip đã nhận một số: tên của chúng đã có trong dự án",
+      "zipRenamed_other": "{{count}} mục của zip đã nhận một số: tên của chúng đã có trong dự án"
     },
     "image": {
       "pixels": "{{width}} × {{height}} px",

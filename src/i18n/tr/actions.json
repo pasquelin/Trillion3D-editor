@@ -41,7 +41,9 @@
       "setPartitionGrids": "Sahnenin yükleme ızgaralarını ayarla",
       "renamePartitionGrid": "Sahnenin bir ızgarasını yeniden adlandır",
       "setActorPartition": "Bir aktörün HLOD’unu ve yüklemesini ayarla",
-      "setDefaultHlodLayer": "Sahnenin HLOD katmanını seç"
+      "setDefaultHlodLayer": "Sahnenin HLOD katmanını seç",
+      "setHlodForever": "Son HLOD maketini sonsuz mesafede çiz",
+      "buildHlod": "Sahnenin HLOD’larını oluştur"
     },
     "project": {
       "list": "Projeleri listele",
@@ -74,6 +76,7 @@
       "isolate": "Görünümde yalıt",
       "showAll": "Görünümde tümünü göster",
       "setGameView": "Oyun görünümü",
+      "showHlodLevel": "HLOD düzeyini göster",
       "setProjection": "İzdüşüm",
       "setShowFlags": "Gösterim bayrakları",
       "setLens": "Kamera objektifi",
@@ -202,6 +205,7 @@
     },
     "compile": {
       "model": "Model derle",
+      "prepare": "Eksik modelleri hazırla",
       "jobs": "Derleme işleri",
       "wait": "Derlemeyi bekle",
       "cancel": "Derlemeyi iptal et",

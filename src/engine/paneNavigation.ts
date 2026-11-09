@@ -1,7 +1,8 @@
 import type { Camera, World } from 'trillion3d'
-import { currentScheme } from '@/stores/bindings'
+import { currentScheme, flySpeedNow } from '@/stores/bindings'
 import { useEditorStore } from '@/stores/editor'
 import { add, scale, type V3 } from '@shared/vec3'
+import { withinClick } from './marqueeSelection'
 import {
   dollyTo,
   dragNotchesOf,
@@ -14,6 +15,7 @@ import {
   panBy,
   rightOf,
   upOf,
+  walkBy,
   DOLLY_RATE,
   cameraPoseOf,
   type CameraPose,
@@ -123,6 +125,11 @@ export function attachPaneNavigation(world: World, canvas: HTMLCanvasElement, ri
       write(camera, { position: slid.position, quaternion: now.quaternion })
       return setTarget(slid.pivot)
     }
+    if (kind === 'walk') {
+      const walked = walkBy(now, target(), deltaX, deltaY, flySpeedNow())
+      setTarget(walked.pivot)
+      return write(camera, walked.pose)
+    }
     const notches = dragNotchesOf(deltaX, deltaY)
     if (flat) return zoomBox(camera, notches)
     const gaze = gazeOf(now.quaternion)
@@ -141,8 +148,10 @@ export function attachPaneNavigation(world: World, canvas: HTMLCanvasElement, ri
   const onPointerDown = (event: PointerEvent) => {
     if (!rig.live() || event.pointerType === 'touch') return
     if (useEditorStore.getState().play === 'playing') return
-    const kind = gestureOf(event, currentScheme())
-    if (!kind || (kind === 'orbit' && !rig.turns())) return
+    const flat = rig.camera().projection === 'orthographic'
+    const kind = gestureOf(event, currentScheme(), flat)
+    // The rectangle is the viewport's to draw — a side view's walk chord too, flat as it is.
+    if (!kind || kind === 'marquee' || (kind === 'orbit' && !rig.turns())) return
     // The middle button would start the browser's autoscroll.
     if (event.button === 1) event.preventDefault()
     end()
@@ -167,6 +176,8 @@ export function attachPaneNavigation(world: World, canvas: HTMLCanvasElement, ri
     if ((event.buttons & maskOf(held.button)) === 0) return end()
     const deltaX = event.clientX - held.x
     const deltaY = event.clientY - held.y
+    // A walk waits for the pointer to leave a click's reach, as the main view's.
+    if (held.kind === 'walk' && !moved && withinClick(deltaX, deltaY)) return
     held.x = event.clientX
     held.y = event.clientY
     if (deltaX === 0 && deltaY === 0) return

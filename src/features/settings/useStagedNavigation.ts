@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import {
   CUSTOM_DOLLIES,
+  CUSTOM_LEFT_DRAGS,
   CUSTOM_ORBITS,
   CUSTOM_PANS,
   FLY_MODES,
@@ -36,10 +37,18 @@ export function useStagedNavigation(): [NavigationPreset, CustomNavigation] {
     useDraftValue('three.navigationCustomDolly', null),
     custom.dolly,
   )
+  const leftDrag = pick(
+    CUSTOM_LEFT_DRAGS,
+    useDraftValue('three.navigationCustomLeftDrag', null),
+    custom.leftDrag,
+  )
   const fly = pick(FLY_MODES, useDraftValue('three.navigationCustomFly', null), custom.fly)
 
   // Memoised here rather than at the caller: a fresh object per render is a dependency that
   // never settles, and every consumer of this would recompute its merge on every keystroke.
-  const staged = useMemo(() => ({ orbit, pan, dolly, fly }), [orbit, pan, dolly, fly])
+  const staged = useMemo(
+    () => ({ orbit, pan, dolly, leftDrag, fly }),
+    [orbit, pan, dolly, leftDrag, fly],
+  )
   return [preset, staged]
 }

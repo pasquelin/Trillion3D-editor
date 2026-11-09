@@ -459,7 +459,6 @@
     },
     "partition": {
       "title": "HLOD",
-      "defaultLayer": "HLOD layer",
       "defaultLayerHint": "The layer that makes the far model of every object that picks no other. “The engine's default chain”: its 4 layers, hlod0 to hlod3, the simple mode's. Drop an HLOD layer file here, or “+” to make some.",
       "noLayer": "The engine's default chain",
       "sceneLayer": "The scene's ({{name}})",
@@ -473,12 +472,12 @@
     },
     "hlod": {
       "stages": {
-        "object": "Object in 3D (m)",
-        "grouped": "Grouped (m)",
-        "near": "HLOD near (m)",
-        "medium": "HLOD medium (m)",
-        "far": "HLOD far (m)",
-        "level": "Level {{level}} (m)"
+        "object": "Object in 3D",
+        "grouped": "Grouped",
+        "near": "HLOD near",
+        "medium": "HLOD medium",
+        "far": "HLOD far",
+        "level": "Level {{level}}"
       },
       "stageHints": {
         "object": "How far the object is drawn itself, in metres. Its detail drops on its own with distance (the “Level of detail” view shows it). Past it, its models take over.",
@@ -491,15 +490,35 @@
       "forever": "At any distance",
       "foreverHint": "On, the last model stays drawn at any distance: an object set to “Always” never goes, out to the horizon.",
       "preview": "Preview",
-      "previewWaits": "Will show the object as it is at this stage. The engine does not make a scene's models yet: the preview comes with them.",
+      "previewNothing": "Nothing is built at this stage: no model of the scene has a stand-in at this level (compiled without HLOD, or with fewer levels), and actors placed by hand get one only once the engine bakes the scene. To see one: right-click a model in the Content Browser › Compile settings…, HLOD layers, then Recompile.",
+      "previewHint": "Shows this stage everywhere in the edit view, whatever the distance: the stand-in baked at this level is seen without backing away (Object in 3D and Grouped show the objects themselves). Once the scene's HLODs are built (Build › Build HLODs), those of the whole scene; before, the engine draws only those of the first model loaded with HLOD, the other models drawing nothing of it. A second click gives each stage back its distance. Nothing is saved.",
+      "previewActorHint": "Shows this building alone at this stage, whatever the distance: its stand-in baked at this level in the scene's HLODs (its objects themselves for Object in 3D and Grouped). Buildings in one cell share their stand-in and show with it; the other cells are not shown meanwhile. A second click gives each stage back its distance. Nothing is saved.",
+      "previewNotBuilt": "The scene's HLODs are not built: build them first (Build › Build HLODs). An object's preview shows the stand-in baked for the whole scene.",
+      "previewStale": "The scene's HLODs are out of date: objects changed since they were built. Build them again (Build › Build HLODs).",
+      "previewOutside": "This object is not in the built HLODs: a hand-placed, animated, scripted or hidden object, or one added since the build, does not go in.",
+      "previewNoStage": "Nothing is built at this stage for this object, or the scene's HLODs are still loading.",
+      "builtStale_one": "The built HLODs are out of date: {{count}} object changed since. Objects draw as themselves until the next build (Build › Build HLODs).",
+      "builtStale_other": "The built HLODs are out of date: {{count}} objects changed since. Objects draw as themselves until the next build (Build › Build HLODs).",
+      "builtStale_many": "The built HLODs are out of date: {{count}} objects changed since. Objects draw as themselves until the next build (Build › Build HLODs).",
       "visible": "Visible up to",
-      "visibleHint": "How far this object is seen. A distance: past it, it goes, with no model (a bin at 256 m). Otherwise it passes through the scene's models, up to the last, or always when the scene has “At any distance” on (a building).",
+      "visibleHint": "How far this object is seen. A distance: past it, it goes, with no model (a bin at 256 m). Otherwise it passes through the models of its HLOD layer (the scene’s by default), up to the last, or always when that last stage is “At any distance” (a building).",
       "always": "Always",
       "expert": "Expert mode",
       "expertHint": "Off: an object's stages, from near to far, one distance per stage. On: every setting of the engine — the simple stages are the object's loading distance, then a chain of HLOD layers, each with its range. Holds for every HLOD section.",
-      "foreverFrom": "from {{distance}} to any distance",
+      "infinite": "infinite",
+      "from": "from",
+      "to": "to",
+      "fromCamera": "From the camera: up close, the object itself is drawn.",
+      "fromPrevious": "Where this stage starts: where “{{previous}}” stops, which this field sets too.",
+      "chainBroken": "The scene’s chain of layers does not reach its end: a layer does not read, or comes back to another. Fix it in expert mode.",
+      "infiniteHint": "Drawn with no end while “At any distance” is on: turn it off to give it an end again.",
+      "infiniteHintActor": "Drawn with no end: the last layer of its chain stays loaded. To give it an end, switch to expert mode or open that layer's file.",
       "hashSetOnly": "These stages hold only for the engine's default scheme: this scene picks another one, set it in expert mode.",
-      "untilLast": "With its models, up to {{distance}}"
+      "untilLast": "With its models, up to {{distance}}",
+      "withModels": "With its models",
+      "sharedStages_one": "{{count, number}} object follows these stages, this one included: changing them here changes them for any object that follows them.",
+      "sharedStages_other": "{{count, number}} objects follow these stages, this one included: changing them here changes them for all.",
+      "sharedStages_many": "{{count, number}} objects follow these stages, this one included: changing them here changes them for all."
     }
   }
 }

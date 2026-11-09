@@ -2,10 +2,11 @@ import type { Object3D, World } from 'trillion3d'
 import type { MotionId } from '@shared/domain/shortcut'
 import { takesKey } from '@/helpers/typing'
 import { modalOpen } from '@/hooks/useEscapeClose'
-import { currentScheme, FLY_SPEED, motionFor, useBindings } from '@/stores/bindings'
+import { currentScheme, FLY_SPEED, flySpeedNow, motionFor, useBindings } from '@/stores/bindings'
 import { useEditorStore } from '@/stores/editor'
 import { add, dot, length, normalize, rotate, scale, sub, type V3 } from '@shared/vec3'
 import type { Engine } from './loadEngine'
+import { withinClick } from './marqueeSelection'
 import {
   anglesFromDirection,
   directionFromAngles,
@@ -28,6 +29,7 @@ import {
   cameraPoseOf,
   speedAfterWheel,
   turnBy,
+  walkBy,
   type CameraPose,
   type Gesture,
   type SphericalAngles,
@@ -54,6 +56,10 @@ type NavigationHost = {
 type Navigation = {
   /** The persistent walk mode: pointer captured, the mouse is the head, the keys fly. */
   readonly navigating: boolean
+  /** How many times a gesture of the person's moved the camera: a click or a rectangle during
+   *  which it grew moved the view, and selects nothing. A camera moved by the editor — a focus, a
+   *  follow — is not counted. */
+  readonly moves: number
   setNavigating(on: boolean): void
   /** The session speed, as the snap bar's speed menu sets it: the one the wheel writes in flight. */
   setFlySpeed(speed: number): void
@@ -105,7 +111,6 @@ export function attachNavigation(
   let captured = false
   let look: SphericalAngles = LEVEL
   const held = new Set<MotionId>()
-  let sessionFlySpeed: number | null = null
   let wheelAim: WheelAim | null = null
   let wheelSettling: ReturnType<typeof setTimeout> | null = null
   const touches = new Map<number, Point>()
@@ -117,7 +122,9 @@ export function attachNavigation(
   let settled: { pivot: V3; position: V3 } | null = null
 
   const pose = (): CameraPose => cameraPoseOf(camera)
+  let moves = 0
   const write = ({ position, quaternion }: CameraPose): void => {
+    moves += 1
     camera.position.set(position.x, position.y, position.z)
     camera.quaternion.set(quaternion.x, quaternion.y, quaternion.z, quaternion.w)
     camera.updateMatrixWorld()
@@ -153,7 +160,6 @@ export function attachNavigation(
    *  gestures then drive it (`paneNavigation.ts`): either way the editor's eye is not on screen. */
   const playing = (): boolean =>
     useEditorStore.getState().play === 'playing' || world.camera !== camera
-  const flySpeed = (): number => sessionFlySpeed ?? useBindings.getState().flySpeed
 
   /** The world ray through a canvas point, from the camera's own optics. */
   const rayAt = (x: number, y: number): { origin: V3; direction: V3 } => {
@@ -242,6 +248,11 @@ export function attachNavigation(
       write({ position: moved.position, quaternion: now.quaternion })
       return setTarget(moved.pivot)
     }
+    if (kind === 'walk') {
+      const walked = walkBy(now, target(), deltaX, deltaY, flySpeedNow())
+      write(walked.pose)
+      return setTarget(walked.pivot)
+    }
     // The chord dolly: along the line of sight, towards what the view looks at.
     const gaze = gazeOf(now.quaternion)
     const move = dollyTo(now.position, gaze, target(), dragNotchesOf(deltaX, deltaY))
@@ -273,6 +284,9 @@ export function attachNavigation(
     if ((event.buttons & maskOf(current.button)) === 0) return endDrag()
     const deltaX = event.clientX - current.x
     const deltaY = event.clientY - current.y
+    // A walk waits for the pointer to leave a click's reach: a hand that shakes on a click still
+    // selects. The first step then covers the whole way from the press.
+    if (current.kind === 'walk' && !current.moved && withinClick(deltaX, deltaY)) return
     current.x = event.clientX
     current.y = event.clientY
     if (deltaX === 0 && deltaY === 0) return
@@ -327,7 +341,7 @@ export function attachNavigation(
     const seconds = Math.min(Math.max(now - lastTick, 0) / 1000, 0.1)
     lastTick = now
     const { boostFactor } = useBindings.getState()
-    const speed = flySpeed() * (held.has('boost') ? boostFactor : 1)
+    const speed = flySpeedNow() * (held.has('boost') ? boostFactor : 1)
     const current = pose()
     const step = flightStep(held, current.quaternion, seconds, speed)
     if (length(step) > 0) {
@@ -383,8 +397,9 @@ export function attachNavigation(
 
   const press = (event: PointerEvent): void => {
     const scheme = currentScheme()
-    const kind = gestureOf(event, scheme)
-    if (kind) {
+    const kind = gestureOf(event, scheme, camera.projection === 'orthographic')
+    // The rectangle is the viewport's to draw (`viewport.ts`).
+    if (kind && kind !== 'marquee') {
       endDrag()
       startDrag(kind, event)
       try {
@@ -475,7 +490,7 @@ export function attachNavigation(
     const notches = notchesOf(event.deltaY, event.deltaMode)
     // The wheel means speed in the walk mode and under the flying right button.
     if (navigating || flight?.button === 2) {
-      navigation.setFlySpeed(speedAfterWheel(flySpeed(), notches, FLY_SPEED.min, FLY_SPEED.max))
+      navigation.setFlySpeed(speedAfterWheel(flySpeedNow(), notches, FLY_SPEED.min, FLY_SPEED.max))
       return
     }
     const held = wheelAim ?? aimWheel(event)
@@ -570,6 +585,9 @@ export function attachNavigation(
     get navigating() {
       return navigating
     },
+    get moves() {
+      return moves
+    },
     setNavigating(on: boolean) {
       if (on === navigating) return
       if (on) {
@@ -594,8 +612,9 @@ export function attachNavigation(
       captured = false
     },
     setFlySpeed(speed: number) {
-      sessionFlySpeed = Math.min(FLY_SPEED.max, Math.max(FLY_SPEED.min, speed))
-      useEditorStore.setState({ flySpeed: sessionFlySpeed })
+      useEditorStore.setState({
+        flySpeed: Math.min(FLY_SPEED.max, Math.max(FLY_SPEED.min, speed)),
+      })
     },
     dispose() {
       navigation.setNavigating(false)

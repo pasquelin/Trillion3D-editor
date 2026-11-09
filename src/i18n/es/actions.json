@@ -41,7 +41,9 @@
       "setPartitionGrids": "Ajustar las cuadrículas de carga de la escena",
       "renamePartitionGrid": "Renombrar una cuadrícula de la escena",
       "setActorPartition": "Ajustar el HLOD y la carga de un actor",
-      "setDefaultHlodLayer": "Elegir la capa HLOD de la escena"
+      "setDefaultHlodLayer": "Elegir la capa HLOD de la escena",
+      "setHlodForever": "Dibujar el último modelo HLOD a cualquier distancia",
+      "buildHlod": "Construir los HLOD de la escena"
     },
     "project": {
       "list": "Listar los proyectos",
@@ -74,6 +76,7 @@
       "isolate": "Aislar en la vista",
       "showAll": "Mostrar todo en la vista",
       "setGameView": "Vista del juego",
+      "showHlodLevel": "Mostrar un nivel HLOD",
       "setProjection": "Proyección",
       "setShowFlags": "Indicadores de visualización",
       "setLens": "Objetivo de la cámara",
@@ -202,6 +205,7 @@
     },
     "compile": {
       "model": "Compilar un modelo",
+      "prepare": "Preparar los modelos que faltan",
       "jobs": "Trabajos de compilación",
       "wait": "Esperar una compilación",
       "cancel": "Cancelar la compilación",

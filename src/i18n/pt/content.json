@@ -94,9 +94,13 @@
       "confirm": "Esvaziar a lixeira"
     },
     "zipProject": {
-      "title": "Abrir como novo projeto?",
-      "message": "“{{name}}” contém um projeto inteiro. Abri-lo como novo projeto, ou importar seus arquivos neste?",
-      "confirm": "Abrir como projeto"
+      "title": "Importar um projeto",
+      "message": "“{{name}}” contém um projeto inteiro. Abri-lo como novo projeto, ou adicionar seus arquivos ao projeto aberto?",
+      "newProject": "Novo projeto",
+      "newProjectHint": "Cria um projeto separado a partir deste zip e o abre no lugar do atual, com a cena de início e as configurações dele. O trabalho não salvo aqui é resolvido antes.",
+      "intoOpen": "Adicionar ao projeto aberto",
+      "intoOpenHint": "Organiza as cenas, modelos, imagens… do zip nas pastas deste projeto, que continua aberto com as suas configurações. Nada é substituído: um nome já usado recebe um número, e as cenas do zip acompanham.",
+      "projectChanged": "O projeto foi fechado ou trocado durante a importação: o restante do zip não foi adicionado."
     },
     "log": {
       "imported": "{{path}} importado",
@@ -109,7 +113,13 @@
       "dropNotCompiled": "“{{name}}” não foi posicionado: não pôde ser compilado. O arquivo permanece no projeto para outra tentativa.",
       "dropMissed": "“{{name}}” não foi posicionado: a cena mudou durante a preparação, ou o ator sobre o qual ele foi solto não está mais lá. Ele permanece no projeto, pronto para ser solto de novo.",
       "pullProjectBack": "O projeto foi fechado ou alterado durante o download, depois reaberto: os recursos ainda não baixados até esse momento permanecem na biblioteca.",
-      "pullProjectChanged": "O projeto foi fechado ou alterado durante o download: os recursos ainda não baixados permanecem na biblioteca, e nada foi compilado."
+      "pullProjectChanged": "O projeto foi fechado ou alterado durante o download: os recursos ainda não baixados permanecem na biblioteca, e nada foi compilado.",
+      "zipMerged_one": "Um arquivo de {{file}} adicionado ao projeto",
+      "zipMerged_many": "{{count}} arquivos de {{file}} adicionados ao projeto",
+      "zipMerged_other": "{{count}} arquivos de {{file}} adicionados ao projeto",
+      "zipRenamed_one": "Um item do zip recebeu um número: o nome dele já estava em uso no projeto",
+      "zipRenamed_many": "{{count}} itens do zip receberam um número: o nome deles já estava em uso no projeto",
+      "zipRenamed_other": "{{count}} itens do zip receberam um número: o nome deles já estava em uso no projeto"
     },
     "image": {
       "pixels": "{{width}} × {{height}} px",
