@@ -1,5 +1,8 @@
 import type { SceneMaterial, SceneMaterialPatch } from 'trillion3d'
 import { create } from 'zustand'
+import { RefusalForPerson } from '@/core/actions/registry'
+import { jobIdIn } from '@/features/compile/jobSummary'
+import { i18n } from '@/i18n/i18n'
 import { withGltfJson } from '@/runtime/gltfContainer'
 import { writeLog } from '@/stores/editor'
 import { withoutKey } from '@shared/collections'
@@ -12,13 +15,7 @@ import {
   type MaterialValues,
 } from './materialValues'
 import { dropCharacterSteps, pushCharacterStep } from './profileEdits'
-import {
-  editSource,
-  inModelSourceTurn,
-  jobIdOf,
-  rewriteSource,
-  type Recompiled,
-} from './sourceFile'
+import { editSource, inModelSourceTurn, rewriteSource, type Recompiled } from './sourceFile'
 
 /**
  * The materials a character's tab changed: live in its world, undone with the tab's other edits
@@ -247,21 +244,28 @@ export const materialEdits = {
 }
 
 /**
+ * Its own model's recompile refused, though its materials are written into its source: the
+ * agent's sentence names the jobs the other models made from it started, to wait on each
+ * (`compile.wait`); the person reads it in their language, ⌘S trying again.
+ */
+function ownRefused(model: string, error: string, others: readonly Recompiled[]): RefusalForPerson {
+  const started = others.flatMap(other => {
+    const id = jobIdIn(other.job)
+    return id ? [`${other.model} (job ${id})`] : []
+  })
+  return new RefusalForPerson(
+    started.length
+      ? `${error}. The other models made from that source compile again: ${started.join(', ')} — compile.wait each`
+      : error,
+    [i18n.t('character.material.notRecompiled', { model })],
+  )
+}
+
+/**
  * Writes the tab's changes into the model's source, and recompiles it — and the other models made
  * from that source, which wear its materials too (`compiles`, this model first). Nothing left:
  * nothing.
  */
-/** Its own model's recompile refused, with the jobs the others' started: `compile.wait` each. */
-function ownRefused(error: string, others: readonly Recompiled[]): string {
-  const started = others.flatMap(other => {
-    const id = jobIdOf(other)
-    return id ? [`${other.model} (job ${id})`] : []
-  })
-  return started.length
-    ? `${error}. The other models made from that source compile again: ${started.join(', ')} — compile.wait each`
-    : error
-}
-
 export const saveMaterials = (manifest: string) =>
   inModelSourceTurn(manifest, async source => {
     const written = heldOf(manifest)
@@ -275,7 +279,7 @@ export const saveMaterials = (manifest: string) =>
     // Not before: its own recompile refused leaves it unsaved, and the next save asks again —
     // the others compiled all the same, their jobs named so an agent can wait on them.
     const [own, ...others] = compiles
-    if (own?.error) throw new Error(ownRefused(own.error, others))
+    if (own?.error) throw ownRefused(own.model, own.error, others)
     materialEdits.markSaved(manifest, written)
     return { source, materials: [...changes.keys()], compiles }
   })

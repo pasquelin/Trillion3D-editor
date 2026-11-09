@@ -3,9 +3,9 @@
     "done": "Spiel exportiert: {{file}} ({{files}} Dateien, {{size}})",
     "doneFolder": "Spiel in den Ordner {{folder}} exportiert ({{files}} Dateien)",
     "waitingCompiles": "Der Export wartet auf das Ende der laufenden Kompilierungen, bevor er das Spiel erstellt: {{models}}.",
-    "compileFailed": "Spiel nicht exportiert: Die Kompilierung von {{model}} ist fehlgeschlagen, und das Spiel hätte sein Modell so behalten, wie es vorher war. Kompilieren Sie es erneut und exportieren Sie dann.",
-    "compileCancelled": "Spiel nicht exportiert: Die Kompilierung von {{model}} wurde abgebrochen, und das Spiel hätte sein Modell so behalten, wie es vorher war. Kompilieren Sie es erneut und exportieren Sie dann.",
-    "compileBridgeLost": "Spiel nicht exportiert: Die MCP-Brücke wurde während der Kompilierung von {{models}} beendet. Starten Sie die Brücke neu, kompilieren Sie erneut und exportieren Sie dann.",
+    "hlodBuilding": "Das HLOD von {{scenes}} wird noch erstellt: Der Export nimmt das zuletzt fertiggestellte HLOD jeder Szene.",
+    "compileFailed": "Spiel nicht exportiert: Die Kompilierung von {{model}} ist fehlgeschlagen ({{reason}}), und das Spiel würde ein Modell ausliefern, das nicht mehr zu seiner Quelle passt. Kompilieren Sie es erneut und exportieren Sie dann.",
+    "compileCancelled": "Spiel nicht exportiert: Die Kompilierung von {{model}} wurde abgebrochen, und das Spiel würde ein Modell ausliefern, das nicht mehr zu seiner Quelle passt. Kompilieren Sie es erneut und exportieren Sie dann.",
     "unsaved": {
       "title": "Vor dem Exportieren speichern?",
       "body": "Der Export übernimmt die Dateien so, wie sie gespeichert sind. Diese Dokumente haben ungespeicherte Änderungen: {{files}}",

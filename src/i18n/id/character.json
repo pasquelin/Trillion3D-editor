@@ -304,7 +304,8 @@
         "mask": "Potong",
         "blend": "Campuran"
       },
-      "blendAfterSave": "Perpindahan masuk atau keluar dari Campuran akan ditampilkan setelah disimpan (⌘S), yang mengompilasi ulang model."
+      "blendAfterSave": "Perpindahan masuk atau keluar dari Campuran akan ditampilkan setelah disimpan (⌘S), yang mengompilasi ulang model.",
+      "notRecompiled": "{{model}} belum dikompilasi ulang: materialnya ditulis di sumbernya, tetapi adegan dan game yang diekspor tetap memakai model lama. Model lain yang dibuat dari sumber ini dikompilasi ulang; ⌘S mencoba lagi."
     }
   }
 }

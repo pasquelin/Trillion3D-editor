@@ -1,19 +1,21 @@
-import { isRecord } from '@shared/guards'
 import { runAction } from '@/core/actions/registry'
 import { compiledManifestIn } from '@/model/compiledModel'
 import { projectFs } from '@/stores/project'
 import { isFinal, jobById, newestCompileOf, useCompileStore, type CompileJob } from './compileStore'
+import { jobIdIn } from './jobSummary'
 import { modelFolderOf } from './modelSource'
 
 /** The job `compile.model` answered it started (`jobSummary`), or none. */
-const startedJobOf = (answer: unknown): CompileJob | null =>
-  isRecord(answer) && typeof answer.id === 'string' ? (jobById(answer.id) ?? null) : null
+const startedJobOf = (answer: unknown): CompileJob | null => {
+  const id = jobIdIn(answer)
+  return id === null ? null : (jobById(id) ?? null)
+}
 
 async function findOrCompile(source: string): Promise<string | null> {
   // Another project's model at the same path is another model, which this one never places.
   let job = newestCompileOf(useCompileStore.getState().jobs, one => one.source === source)
   if (job?.state === 'done') return job.manifest
-  const { waitForJob } = await import('./jobs')
+  const { JobGone, waitForJob } = await import('./jobs')
   if (!job || isFinal(job)) {
     const held = await compiledManifestIn(projectFs(), modelFolderOf(source))
     if (held) return held.path
@@ -21,7 +23,12 @@ async function findOrCompile(source: string): Promise<string | null> {
     const started = await runAction('compile.model', { path: source }, 'ui')
     job = started.ok ? startedJobOf(started.data) : null
   }
-  if (job && !isFinal(job)) job = await waitForJob(job.id)
+  // One that left the list unfinished compiled nothing to place.
+  if (job && !isFinal(job))
+    job = await waitForJob(job.id).catch((error: unknown) => {
+      if (error instanceof JobGone) return null
+      throw error
+    })
   return job?.state === 'done' ? job.manifest : null
 }
 

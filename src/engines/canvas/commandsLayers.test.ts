@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { BlendMode } from '@shared/domain/canvasBlend'
 import { emptyHistory, run, undo } from '@/core/history'
 import type { Command } from '@/core/history'
 import {
@@ -9,6 +10,7 @@ import {
   renameLayer,
   selectLayer,
   setLayerBlend,
+  setLayerStyles,
   setLayerOpacity,
   setLayerVisible,
   ungroupLayer,
@@ -23,6 +25,7 @@ import {
   resizeImage,
 } from './commandsStructure'
 import { layerFixture } from './canvas-fixtures'
+import { defaultStyle } from './layerStyles'
 import {
   allLayers,
   DEFAULT_CANVAS,
@@ -563,5 +566,25 @@ describe('the blend of a layer of a float picture', () => {
     expect(setLayerBlend('sky', 'darken').apply(sky).layers[0]?.blend).toBe('darken')
     const bytes = { ...sky, depth: undefined }
     expect(setLayerBlend('sky', 'screen').apply(bytes).layers[0]?.blend).toBe('screen')
+  })
+
+  // A colour overlay in screen, pasted or replayed, would cut the light as the layer's would.
+  it('takes no style whose own blend would cut its light', () => {
+    const sky: CanvasState = {
+      ...DEFAULT_CANVAS,
+      layers: [pixelLayer('sky', 'Sky')],
+      activeLayerId: 'sky',
+      depth: 'float',
+    }
+    const overlay = (blend: BlendMode) => ({
+      colorOverlay: { ...defaultStyle('colorOverlay'), blend },
+    })
+
+    expect(setLayerStyles('sky', overlay('screen'), 'colorOverlay', {}).apply(sky)).toBe(sky)
+    const kept = setLayerStyles('sky', overlay('multiply'), 'colorOverlay', {}).apply(sky)
+    expect(kept.layers[0]?.styles?.colorOverlay?.blend).toBe('multiply')
+    const bytes = { ...sky, depth: undefined }
+    const screened = setLayerStyles('sky', overlay('screen'), 'colorOverlay', {}).apply(bytes)
+    expect(screened.layers[0]?.styles?.colorOverlay?.blend).toBe('screen')
   })
 })

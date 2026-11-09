@@ -1,4 +1,4 @@
-import { isRecord, messageOf } from '@shared/guards'
+import { messageOf } from '@shared/guards'
 import { actionNamed, runAction } from '@/core/actions/registry'
 import { modelsCompiledFrom } from '@/features/compile/sourceModels'
 import { keyedQueue } from '@/helpers/keyedQueue'
@@ -77,10 +77,6 @@ async function recompile(manifest: string): Promise<unknown> {
 
 /** A model compiled again, or why not: what an edit answers of each model of its source. */
 export type Recompiled = { model: string; job: unknown; error: string | null }
-
-/** The id of the job a recompile started (`compile.wait` waits on it), or null for none. */
-export const jobIdOf = ({ job }: Recompiled): string | null =>
-  isRecord(job) && typeof job.id === 'string' ? job.id : null
 
 /**
  * Each model compiled again, a refusal answered in its place rather than thrown: the source is
