@@ -37,6 +37,7 @@ import {
   editLevel,
   holdAxis,
   noLevel,
+  noScene,
   redoLevel,
   requireLevel,
   selectActors,
@@ -526,7 +527,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     description: 'Saves the open scene to its file.',
     input: z.object({}),
     risk: 'files',
-    unavailable: noLevel,
+    unavailable: noScene,
     run: async () => ({ path: await saveLevel() }),
   }),
   defineAction({
@@ -536,7 +537,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
       'Saves the open scene under a new name, as <name>.scene.json in the folder of the scenes role (Scenes by default, found by its role marker), and switches to it.',
     input: z.object({ name: z.string().min(1) }),
     risk: 'files',
-    unavailable: noLevel,
+    unavailable: noScene,
     run: async ({ name }) => ({ path: await saveLevelAs(name) }),
   }),
   defineAction({

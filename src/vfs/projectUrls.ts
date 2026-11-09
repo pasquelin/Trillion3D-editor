@@ -2,6 +2,7 @@ import { livePictureUrl } from '@/stores/livePictures'
 import { z } from 'zod'
 import { fileRevision, openProjectId, projectFs } from '@/stores/project'
 import type { AssetSource } from '@/runtime/build'
+import { modelImageFile, modelImageOf } from '@/model/modelImage'
 import { documentOfText } from '@/runtime/assetRead'
 import { extname, normalizePath, readText } from './types'
 
@@ -74,6 +75,16 @@ type FileQuestion = z.infer<typeof FileQuestion>
 
 const isFileQuestion = (data: unknown): data is FileQuestion => FileQuestion.safeParse(data).success
 
+/** A file's bytes and kind: a picture inside a model (`Models/Car.glb#images/2.png`) out of it. */
+export async function projectFileBytes(path: string): Promise<{ bytes: Uint8Array; type: string }> {
+  const inModel = modelImageOf(path)
+  if (!inModel) return { bytes: await projectFs().read(path), type: contentTypeOf(path) }
+  // Asked when read, never imported: the image feature reaches the project, which reaches this.
+  const { readModelPicture } = await import('@/features/image/modelPictures')
+  const { bytes } = await readModelPicture(path)
+  return { bytes, type: inModel.mime ?? contentTypeOf(path) }
+}
+
 /**
  * Answers the worker's question over `port`, echoing the project asked: 404 at once for another
  * project's file; for the open project's, « mine » at once, then the bytes once read — the worker
@@ -86,9 +97,9 @@ async function answer({ project, path }: FileQuestion, port: MessagePort): Promi
   if (project !== undefined) port.postMessage({ status: 'mine', project })
   try {
     if (open === undefined) throw new Error('No project is open')
-    const bytes = await projectFs().read(normalizePath(path))
+    const { bytes, type } = await projectFileBytes(normalizePath(path))
     const copy = bytes.slice().buffer
-    port.postMessage({ status: 200, bytes: copy, type: contentTypeOf(path), project }, [copy])
+    port.postMessage({ status: 200, bytes: copy, type, project }, [copy])
   } catch {
     port.postMessage({ status: 404, project })
   }
@@ -96,15 +107,16 @@ async function answer({ project, path }: FileQuestion, port: MessagePort): Promi
 
 /**
  * The URL of a file of project `project` — the open one unless told —, its own revision in the
- * query so an edited file is fetched again. Null with no project: no page serves a file of none,
- * and a URL naming none would be fetched for nothing. A caller that keeps the URL keeps the
- * project's id with it, or a project opened since breaks its picture.
+ * query so an edited file is fetched again (a picture inside a model, its model's). Null with no
+ * project: no page serves a file of none, and a URL naming none would be fetched for nothing. A
+ * caller that keeps the URL keeps the project's id with it, or a project opened since breaks its
+ * picture.
  */
 export function projectUrl(path: string, project = openProjectId()): string | null {
   if (project === undefined) return null
   const encoded = normalizePath(path).split('/').map(encodeURIComponent).join('/')
   const base = `${location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}${PROJECT_PREFIX}`
-  return `${base}${encodeURIComponent(project)}/${encoded}?r=${fileRevision(path)}`
+  return `${base}${encodeURIComponent(project)}/${encoded}?r=${fileRevision(modelImageFile(path))}`
 }
 
 /** The URL of a file of the open project, for a reader that cannot do without: none, refused. */

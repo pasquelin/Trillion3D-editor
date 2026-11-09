@@ -28,7 +28,9 @@
       "compiling": "Modell wird kompiliert…",
       "writing": "Kompiliertes Modell wird geschrieben…",
       "notCompiled": "Dieses Modell konnte nicht kompiliert werden: Das Ausgabeprotokoll nennt den Grund.",
-      "details": "Die Details werden angezeigt, sobald das Modell kompiliert wurde."
+      "details": "Die Details werden angezeigt, sobald das Modell kompiliert wurde.",
+      "notOpened": "Dieses Modell lässt sich nicht öffnen: Das Ausgabeprotokoll nennt den Grund.",
+      "leftOut": "{{path}}: Die Datei behält {{names}} nicht so, wie sie sind — ein Licht oder eine Kamera wird an ihrer Stelle zu einem leeren Knoten, Komponenten bleiben nur in der geöffneten Szene."
     },
     "new": "Neues Dokument",
     "newKinds": "Dokumenttypen",

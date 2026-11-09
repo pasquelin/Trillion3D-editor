@@ -12,7 +12,6 @@ import { SelectField } from '@/components/SelectField'
 import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
 import { isRecord } from '@shared/guards'
-import { missingLayer } from '@/features/compile/HlodLayers'
 import { fileChoice } from '@/features/content/FilePicture'
 import { KIND_ICON } from '@/features/content/kindStyle'
 import { entriesOf } from '@/features/library/libraryCatalog'
@@ -76,7 +75,13 @@ export function HlodLayerFileField({
         .map(path => ({ ...fileChoice(path, documentStemOf(path)), value: choiceOf(path) })),
       ...(value === null || layers.includes(value)
         ? []
-        : [{ value: choiceOf(value), label: missingLayer(t)(layerNameOf(value)) }]),
+        : // A layer the list names but no file holds stays seen, to be kept or put right.
+          [
+            {
+              value: choiceOf(value),
+              label: t('compile.hlodFile.missing', { name: layerNameOf(value) }),
+            },
+          ]),
     ],
     [except, layers, noneLabel, t, value],
   )

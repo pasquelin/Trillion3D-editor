@@ -3,12 +3,20 @@ import { createActor, emptyLevel } from '@/model/factory'
 import {
   aimAtActors,
   aimAtLevel,
+  closeLevelDocument,
+  closeLevelDocuments,
   editLevel,
   isLevelDirty,
+  levelDocumentState,
   markLevelSaved,
+  modelDocumentKey,
   openLevel,
+  parkLevelDocument,
   rebaseLevel,
   revertLevel,
+  SCENE_DOCUMENT,
+  scenePathOf,
+  showLevelDocument,
   undoLevel,
   useLevelStore,
 } from './level'
@@ -118,5 +126,63 @@ describe('what a drop that lands later is aimed at', () => {
     withActors('a')
 
     expect(aimed()).toBe(false)
+  })
+})
+
+describe('a model open as a scene beside the scene', () => {
+  const MODEL = 'Models/Car.glb'
+  const key = modelDocumentKey(MODEL)
+  const open = () => {
+    closeLevelDocuments()
+    openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
+    parkLevelDocument(key, MODEL, emptyLevel('Car'))
+  }
+
+  it('waits parked until its tab comes forward, the scene edited meanwhile', () => {
+    open()
+    expect(useLevelStore.getState().document).toBe(SCENE_DOCUMENT)
+    expect(levelDocumentState(key)?.level?.name).toBe('Car')
+  })
+
+  it('keeps its own edits and history, the scene keeping its own', () => {
+    open()
+    rename('Scene edited')
+    showLevelDocument(key)
+    rename('Car edited')
+    undoLevel()
+    expect(useLevelStore.getState().level?.name).toBe('Car')
+
+    showLevelDocument(SCENE_DOCUMENT)
+
+    expect(useLevelStore.getState().level?.name).toBe('Scene edited')
+    expect(isLevelDirty(useLevelStore.getState())).toBe(true)
+  })
+
+  it('names the scene while the model is edited', () => {
+    open()
+    showLevelDocument(key)
+    expect(useLevelStore.getState().path).toBe(MODEL)
+    expect(scenePathOf(useLevelStore.getState())).toBe('Scenes/Main.scene.json')
+  })
+
+  it('gives the scene back once closed while edited', () => {
+    open()
+    showLevelDocument(key)
+
+    closeLevelDocument(key)
+
+    expect(useLevelStore.getState().document).toBe(SCENE_DOCUMENT)
+    expect(useLevelStore.getState().level?.name).toBe('Main')
+    expect(levelDocumentState(key)).toBeNull()
+  })
+
+  it('takes in a scene opened while it is edited, without leaving it', () => {
+    open()
+    showLevelDocument(key)
+
+    openLevel('Scenes/Other.scene.json', emptyLevel('Other'))
+
+    expect(useLevelStore.getState().document).toBe(key)
+    expect(levelDocumentState(SCENE_DOCUMENT)?.level?.name).toBe('Other')
   })
 })

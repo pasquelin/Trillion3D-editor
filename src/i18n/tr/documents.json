@@ -28,7 +28,9 @@
       "compiling": "Model derleniyor…",
       "writing": "Derlenmiş model yazılıyor…",
       "notCompiled": "Bu model derlenemedi: nedenini Çıktı Günlüğü açıklıyor.",
-      "details": "Ayrıntılar, model derlendikten sonra görünür."
+      "details": "Ayrıntılar, model derlendikten sonra görünür.",
+      "notOpened": "Bu model açılamıyor: nedenini Çıktı Günlüğü açıklıyor.",
+      "leftOut": "{{path}}: dosya {{names}} öğelerini olduğu gibi tutmaz — bir ışık ya da kamera yerinde boş bir düğüme dönüşür, bileşenler yalnızca açık sahnede kalır."
     },
     "new": "Yeni belge",
     "newKinds": "Belge türleri",

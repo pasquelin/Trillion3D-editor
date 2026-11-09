@@ -21,7 +21,6 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'character.actor.graph',
     'character.info.name',
     'character.info.slots.emissive',
-    'compile.inspector.layerName',
     'content.columns.name',
     'content.kinds.material',
     'content.kinds.text',

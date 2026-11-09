@@ -1753,3 +1753,17 @@ et `engine.schema` les gardent : un agent peut encore les écrire, sans effet.
   morphes que les vues d'ombre retiennent et que la caméra n'a pas déformées dans cette image (la
   liste `DEFORM` que le décodage des ombres remplit déjà), ou faire prendre aux vues d'ombre les
   grappes de l'image pour un objet qui se déforme.
+
+## Deux géométries sur les mêmes nombres
+
+- **Constat** (moteur `57294dc642`, vu le 2026-11-09 sur un modèle ouvert comme une scène) : deux
+  `Geometry` faites de `BufferAttribute` posés sur le même `Float32Array` partagent leurs pages
+  tenues. En lâcher une (un maillage redessiné, une pièce séparée) lâche aussi les pages de
+  l'autre. La session du monde échoue alors (`PAGE_STREAM_FAILED … HELD_PAGE_RELEASED`), et la
+  vue ne dessine plus rien jusqu'à ce que son onglet soit caché puis remontré.
+- **En attendant** : `engineGeometry` (`src/runtime/geometryBlocks.ts`) donne à chaque géométrie sa
+  propre copie des nombres du bloc. N nœuds qui dessinent un même maillage en tiennent donc N
+  copies, et chaque reconstruction en fait une de plus.
+- **À ajouter au moteur** : tenir les pages par géométrie, pas par tableau, ou compter les
+  géométries qui tiennent un même tableau. L'éditeur pourrait alors partager une géométrie par
+  bloc entre les nœuds qui le dessinent.

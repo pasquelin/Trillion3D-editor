@@ -17,12 +17,11 @@ import type { Level } from '@/model/level'
 import { writeLog } from '@/stores/editor'
 import { noProject } from '@/stores/project'
 
-/**
- * The open level: its document, its undo history and its selection. One level at a time is
- * edited; scripts and other files open beside it as documents.
- */
-type LevelState = {
-  /** Project path of the open scene, `Scenes/Main.scene.json`. */
+/** One level document: its file, its level, its undo history and its selection. */
+type DocumentState = {
+  /** Which document this is: the scene (`SCENE_DOCUMENT`), or a model open as one. */
+  document: string
+  /** Project path of its file: the scene's, `Scenes/Main.scene.json`, or the model's `.glb`. */
   path: string | null
   level: Level | null
   history: History<Level>
@@ -36,10 +35,30 @@ type LevelState = {
   opening: number
 }
 
+/** A document waiting to be edited again, as it was left, with what its file holds. */
+type ParkedDocument = { state: DocumentState; saved: Level | null }
+
+/**
+ * The level being edited, at the top: one at a time — the scene, or a model open as a scene beside
+ * it (`model:<path>`) —; the others wait `parked`, each with its own history (`showLevelDocument`).
+ */
+type LevelState = DocumentState & { parked: Readonly<Record<string, ParkedDocument>> }
+
 let openings = 0
 
+/** The scene's document key: a model open as a scene is `model:<path>` (`modelDocumentKey`). */
+export const SCENE_DOCUMENT = 'level'
+
+/** The document key of the model `path` open as a scene: its tab's id. */
+export const modelDocumentKey = (path: string): string => `model:${path}`
+
 /** A level as just opened (or none): a fresh history, nothing picked, clean, no axis held. */
-const fresh = (path: string | null, level: Level | null): LevelState => ({
+const fresh = (
+  path: string | null,
+  level: Level | null,
+  document = SCENE_DOCUMENT,
+): DocumentState => ({
+  document,
   path,
   level,
   history: emptyHistory(),
@@ -49,7 +68,7 @@ const fresh = (path: string | null, level: Level | null): LevelState => ({
   opening: ++openings,
 })
 
-export const useLevelStore = create<LevelState>(() => fresh(null, null))
+export const useLevelStore = create<LevelState>(() => ({ ...fresh(null, null), parked: {} }))
 
 const get = useLevelStore.getState
 const set = useLevelStore.setState
@@ -77,15 +96,192 @@ let savedLevel: Level | null = null
 /** Each save under way, by what it will have written: `savedLevel` to be, taking in the same. */
 const writing = new Set<{ level: Level }>()
 
-export function openLevel(path: string, level: Level): void {
-  savedLevel = level
-  set(fresh(path, level))
+/** What document `key` holds in `state`: its own while edited, else as it was parked. */
+export const documentIn = (state: LevelState, key: string): DocumentState | null =>
+  state.document === key ? state : (state.parked[key]?.state ?? null)
+
+/** What document `key` holds now: the store's while it is edited, else as it was parked. */
+export const levelDocumentState = (key: string): DocumentState | null => documentIn(get(), key)
+
+/**
+ * Whether the document edited is a model open as a scene: a piece of a scene, which the scene's
+ * own settings, game, modes and gameplay leave alone.
+ */
+export const editsModel = (state: LevelState): boolean => state.document !== SCENE_DOCUMENT
+
+/** The files of the models open as scenes, edited or parked. */
+export function openModelPaths(): string[] {
+  const state = get()
+  return [state, ...Object.values(state.parked).map(one => one.state)].flatMap(one =>
+    one.document !== SCENE_DOCUMENT && one.path !== null ? [one.path] : [],
+  )
 }
 
-export function closeLevel(): void {
-  savedLevel = null
-  set(fresh(null, null))
+/** The scene's file, whether it is edited or waits behind a model; null with none open. */
+export const scenePathOf = (state: LevelState): string | null =>
+  documentIn(state, SCENE_DOCUMENT)?.path ?? null
+
+/** Whether document `key` holds edits its file lacks, edited or parked. */
+export function isDocumentDirty(state: LevelState, key: string): boolean {
+  const held = documentIn(state, key)
+  return held !== null && isLevelDirty(held)
 }
+
+/** The documents parked, the one edited among them unless it holds nothing. */
+function withEditedParked(state: LevelState): Record<string, ParkedDocument> {
+  const { parked, ...edited } = state
+  return edited.level
+    ? { ...parked, [edited.document]: { state: edited, saved: savedLevel } }
+    : parked
+}
+
+/** `next` edited, its file holding `saved`, the others parked as `parked` says. */
+function beEdited(
+  next: DocumentState,
+  saved: Level | null,
+  parked: Readonly<Record<string, ParkedDocument>>,
+): void {
+  savedLevel = saved
+  lastGesture = null
+  const { [next.document]: _edited, ...others } = parked
+  set({ ...next, parked: others }, true)
+}
+
+/**
+ * Brings document `key` forward to be edited, the one edited parked as it stands: the Outliner,
+ * Details, the actions and ⌘Z then work on it. False when no such document is open.
+ */
+export function showLevelDocument(key: string): boolean {
+  const state = get()
+  if (state.document === key) return true
+  const next = state.parked[key]
+  if (!next) return false
+  beEdited(next.state, next.saved, withEditedParked(state))
+  return true
+}
+
+/** Document `key` changed by `change` where it is: in the store's top while edited, else parked. */
+function changeDocument(key: string, change: (held: DocumentState) => DocumentState): void {
+  const state = get()
+  if (state.document === key) return set(change(state))
+  const waiting = state.parked[key]
+  if (waiting)
+    set({ parked: { ...state.parked, [key]: { ...waiting, state: change(waiting.state) } } })
+}
+
+/**
+ * `change` on document `key` as one undo step of its own history, edited or parked — a scene's
+ * paths rewritten while a model is in front —; marked saved again when `stillSaved` and it was.
+ */
+export function editLevelDocument(
+  key: string,
+  id: string,
+  change: (level: Level) => Level,
+  stillSaved: boolean,
+): void {
+  const held = documentIn(get(), key)
+  if (!held?.level) return
+  const clean = !isLevelDirty(held)
+  if (get().document === key) editLevel(id, change)
+  else
+    changeDocument(key, waiting => {
+      if (!waiting.level) return waiting
+      const [level, history] = run(waiting.level, waiting.history, levelEdit(id, change))
+      return { ...waiting, level, history, selection: kept(level, waiting.selection) }
+    })
+  const after = documentIn(get(), key)
+  if (clean && stillSaved && after?.level)
+    markLevelDocumentSaved(key, after.level, markOf(after.history))
+}
+
+/** Document `key` showing what its file holds again, with a fresh history (« Don't save »). */
+export function revertLevelDocument(key: string): void {
+  if (get().document === key) return revertLevel()
+  const waiting = get().parked[key]
+  if (!waiting?.saved || !isLevelDirty(waiting.state)) return
+  const saved = waiting.saved
+  changeDocument(key, held => ({
+    ...held,
+    level: saved,
+    history: emptyHistory(),
+    savedMark: null,
+    selection: kept(saved, held.selection),
+  }))
+}
+
+/** Document `key`'s file moved to `path`; a model's, whose key names its file, keyed anew. */
+export function moveLevelDocument(key: string, path: string): void {
+  const next = key === SCENE_DOCUMENT ? key : modelDocumentKey(path)
+  const state = get()
+  if (state.document === key) return set({ document: next, path })
+  const waiting = state.parked[key]
+  if (!waiting) return
+  const { [key]: _moved, ...others } = state.parked
+  set({
+    parked: {
+      ...others,
+      [next]: { ...waiting, state: { ...waiting.state, document: next, path } },
+    },
+  })
+}
+
+/** Document `key`, the file `path` holds read as `level`: edited at once if it is the edited one. */
+function holdOpened(key: string, path: string, level: Level): void {
+  const state = get()
+  if (state.document === key) return beEdited(fresh(path, level, key), level, state.parked)
+  set({ parked: { ...state.parked, [key]: { state: fresh(path, level, key), saved: level } } })
+}
+
+/**
+ * The scene `path` holds opened in place of the scene open before: edited at once, or waiting
+ * behind the model edited until its tab comes forward.
+ */
+export const openLevel = (path: string, level: Level): void =>
+  holdOpened(SCENE_DOCUMENT, path, level)
+
+/** Document `key`, the file `path` holds read as `level`, parked until it is shown to be edited. */
+export const parkLevelDocument = (key: string, path: string, level: Level): void =>
+  holdOpened(key, path, level)
+
+/**
+ * Document `key` written to its file as `level` stood at history mark `mark`: saved as it was
+ * handed over, an edit made during the write staying unsaved — edited now or parked meanwhile.
+ */
+export function markLevelDocumentSaved(
+  key: string,
+  level: Level,
+  mark: Command<Level> | null,
+): void {
+  const state = get()
+  if (state.document === key) {
+    savedLevel = level
+    return set({ savedMark: mark })
+  }
+  const waiting = state.parked[key]
+  if (waiting)
+    set({
+      parked: {
+        ...state.parked,
+        [key]: { state: { ...waiting.state, savedMark: mark }, saved: level },
+      },
+    })
+}
+
+/** Closes document `key`; the scene goes back to being edited when the one closed was. */
+export function closeLevelDocument(key: string): void {
+  const state = get()
+  const { [key]: _closed, ...parked } = state.parked
+  if (state.document !== key) return set({ parked })
+  const scene = key === SCENE_DOCUMENT ? undefined : parked[SCENE_DOCUMENT]
+  if (scene) beEdited(scene.state, scene.saved, parked)
+  else beEdited(fresh(null, null), null, parked)
+}
+
+/** Closes the scene; a model open beside it stays, to be shown again from its tab. */
+export const closeLevel = (): void => closeLevelDocument(SCENE_DOCUMENT)
+
+/** Closes every document — the scene and the models open as scenes —, as a project goes. */
+export const closeLevelDocuments = (): void => beEdited(fresh(null, null), null, {})
 
 /** Holds one axis still, or lets it go: a way of editing, so ⌘Z does not take it back. */
 export function holdAxis(lock: AxisLock, held: boolean): void {
@@ -95,6 +291,16 @@ export function holdAxis(lock: AxisLock, held: boolean): void {
 /** An action's `unavailable` when it works on the open level. */
 export const noLevel = (): string | null =>
   noProject() ?? (get().level ? null : 'No scene is open; call level.open')
+
+/**
+ * An action's `unavailable` when it works on the scene itself — its file, its game, its HLOD —, not
+ * on a model open as one.
+ */
+export const noScene = (): string | null =>
+  noLevel() ??
+  (get().document === SCENE_DOCUMENT
+    ? null
+    : "A model is edited as a scene: bring the scene's tab forward first")
 
 /** The open level, for an action whose `unavailable` is `noLevel`. */
 export function requireLevel(): Level {
@@ -242,9 +448,8 @@ export function markLevelSaved(): void {
  * opened meanwhile has a saved state of its own.
  */
 export async function writeOpenLevel(write: (level: Level) => Promise<void>): Promise<void> {
-  const { level, history } = get()
+  const { level, history, document, opening } = get()
   if (!level) throw new Error('No scene is open')
-  const aimed = aimAtLevel()
   const mark = markOf(history)
   const save = { level }
   writing.add(save)
@@ -253,9 +458,9 @@ export async function writeOpenLevel(write: (level: Level) => Promise<void>): Pr
   } finally {
     writing.delete(save)
   }
-  if (!aimed()) return
-  savedLevel = save.level
-  set({ savedMark: mark })
+  // Its own document, edited or parked behind another meanwhile; not one opened in its place.
+  if (documentIn(get(), document)?.opening === opening)
+    markLevelDocumentSaved(document, save.level, mark)
 }
 
 /**
@@ -304,7 +509,7 @@ export function landAimed<T>(aimed: () => boolean, name: string, land: () => T):
 export const sayDropMissed = (name: string): void =>
   writeLog('warning', 'level', i18n.t('content.log.dropMissed', { name }))
 
-export const isLevelDirty = (state: LevelState): boolean =>
+export const isLevelDirty = (state: DocumentState): boolean =>
   state.level !== null && markOf(state.history) !== state.savedMark
 
 /** Don't save: the open scene shows what its file holds again, with a fresh history. */

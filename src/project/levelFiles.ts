@@ -7,6 +7,7 @@ import {
   editLevel,
   markLevelSaved,
   openLevel,
+  scenePathOf,
   useLevelStore,
   writeOpenLevel,
 } from '@/stores/level'
@@ -46,7 +47,7 @@ export async function openLevelFile(
   const read = await readLevelFile(path)
   if (!(await leave())) return null
   // Reopening the open scene: its file may be what the answer has just saved.
-  const level = useLevelStore.getState().path === path ? await readLevelFile(path) : read
+  const level = scenePathOf(useLevelStore.getState()) === path ? await readLevelFile(path) : read
   openLevel(path, level)
   return level
 }
@@ -61,6 +62,20 @@ let saving: string | null = null
 export const isSavingLevel = (path: string): boolean => saving === path
 
 /** Saves the open scene where it was read from, with the editor camera where it stands. */
+/**
+ * The scene as its file holds it: a part of a model pasted into it keeps neither the geometry nor
+ * the shared material its model's document holds — ids of this visit —, and draws its box.
+ */
+const asSceneFile = (level: Level): Level => ({
+  ...level,
+  actors: level.actors.map(actor => {
+    if (actor.kind !== 'mesh' || (actor.geometry === undefined && !actor.materialShare))
+      return actor
+    const { geometry: _geometry, materialShare: _share, ...kept } = actor
+    return kept
+  }),
+})
+
 export async function saveLevel(): Promise<string> {
   const { path } = useLevelStore.getState()
   if (!path) throw new Error('No scene is open')
@@ -68,7 +83,11 @@ export async function saveLevel(): Promise<string> {
   saving = path
   try {
     await writeOpenLevel(level =>
-      writeJson(projectFs(), path, camera ? { ...level, editorCamera: camera } : level),
+      writeJson(
+        projectFs(),
+        path,
+        asSceneFile(camera ? { ...level, editorCamera: camera } : level),
+      ),
     )
   } finally {
     saving = null
@@ -84,7 +103,7 @@ export async function saveLevelAs(name: string): Promise<string> {
   const files = projectFs()
   const path = await claimedPath(name, await writeFolderFor('scenes'), SCENE_EXTENSION, { files })
   const copy = { ...level, name }
-  await making(path, () => writeJson(files, path, copy), { keep: true })
+  await making(path, () => writeJson(files, path, asSceneFile(copy)), { keep: true })
   const now = useLevelStore.getState()
   // Another scene opened during the write: the copy is written, and that scene stays open.
   if (!aimed() || !now.level) return path

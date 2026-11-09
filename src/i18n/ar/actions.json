@@ -43,7 +43,8 @@
       "setActorPartition": "ضبط HLOD والتحميل لممثّل",
       "setDefaultHlodLayer": "اختيار طبقة HLOD للمشهد",
       "setHlodForever": "رسم آخر نموذج بديل HLOD على أي مسافة",
-      "buildHlod": "بناء HLOD للمشهد"
+      "buildHlod": "بناء HLOD للمشهد",
+      "separate": "فصل إلى قطع"
     },
     "project": {
       "list": "سرد المشاريع",
@@ -225,8 +226,7 @@
       "setHlodLayers": "تحديد طبقات HLOD لنموذج",
       "renameHlodLayer": "إعادة تسمية طبقة HLOD",
       "setPartitionGrids": "تحديد شبكات التحميل لنموذج",
-      "renameGrid": "إعادة تسمية شبكة تحميل",
-      "showModelSettings": "إعدادات التصريف…"
+      "renameGrid": "إعادة تسمية شبكة تحميل"
     },
     "gui": {
       "list": "سرد الواجهات",
@@ -551,7 +551,9 @@
     "model": {
       "setAnimation": "ضبط حركة نموذج",
       "listClips": "سرد مقاطع نموذج",
-      "listImages": "سرد صور نموذج"
+      "listImages": "سرد صور نموذج",
+      "open": "فتح نموذج",
+      "save": "حفظ نموذج"
     },
     "animation": {
       "library": "سرد مكتبة الحركات",

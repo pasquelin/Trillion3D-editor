@@ -67,8 +67,6 @@
       "openHint": "Bir sahne görünüm alanında, bir betik kod düzenleyicide, bir görüntü ya da video bir görüntüleyicide açılır; Skyboxes altında duran bir görüntü ise oluşturduğu gökyüzünde açılır",
       "place": "Sahneye yerleştir",
       "placeHint": "Modeli açık sahneye, orijine ekler; görünüm alanına sürükleyin ve bıraktığınız yere konur",
-      "compileSettings": "Derleme ayarları…",
-      "compileSettingsHint": "Bu modelin derleme ayarlarını açar: HLOD katmanları, akış ızgaraları ve her bir nesnesi; ardından Yeniden derle",
       "reveal": "Klasörde göster",
       "revealHint": "Onu içeren klasöre göz atar",
       "copyPath": "Yolu kopyala",
@@ -264,7 +262,6 @@
       "oneFile": "Tek bir dosya seçin.",
       "twoFiles": "En az iki dosya seçin.",
       "fileOnly": "Yalnızca dosyalar için: bir tane seçin.",
-      "modelsOnly": "Yalnızca modeller için.",
       "unused": "Sahnedeki hiçbir aktör onu kullanmıyor.",
       "searchOnly": "Zaten gösterilen klasörde: bir aramadan işe yarar.",
       "fixed": "Projenin bu klasörü yerinde kalır."

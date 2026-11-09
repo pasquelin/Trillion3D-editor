@@ -33,7 +33,7 @@ describe('a selection opened', () => {
   it('opens a compiled model in its tab, and leaves the scene alone', async () => {
     await openEntry({ path: 'Models/Hero', asset: 'model', manifest: MANIFEST })
 
-    expect(runAction).toHaveBeenCalledWith('character.open', { model: MANIFEST })
+    expect(runAction).toHaveBeenCalledWith('model.open', { model: MANIFEST })
     expect(runAction).toHaveBeenCalledOnce()
   })
 
@@ -50,7 +50,7 @@ describe('a selection opened', () => {
       { path: 'Images/Moss.png', asset: 'texture' },
     ])
 
-    expect(runAction.mock.calls.map(([name]) => name)).toEqual(['character.open', 'files.open'])
+    expect(runAction.mock.calls.map(([name]) => name)).toEqual(['model.open', 'files.open'])
   })
 
   it('enters a folder alone, and the last of several', async () => {

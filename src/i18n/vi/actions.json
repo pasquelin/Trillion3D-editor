@@ -43,7 +43,8 @@
       "setActorPartition": "Đặt HLOD và cách tải của một actor",
       "setDefaultHlodLayer": "Chọn lớp HLOD của cảnh",
       "setHlodForever": "Vẽ mô hình HLOD cuối cùng ở mọi khoảng cách",
-      "buildHlod": "Xây dựng HLOD của cảnh"
+      "buildHlod": "Xây dựng HLOD của cảnh",
+      "separate": "Tách thành mảnh"
     },
     "project": {
       "list": "Liệt kê các dự án",
@@ -225,8 +226,7 @@
       "setHlodLayers": "Đặt các layer HLOD của một mô hình",
       "renameHlodLayer": "Đổi tên một layer HLOD",
       "setPartitionGrids": "Đặt các lưới tải của một mô hình",
-      "renameGrid": "Đổi tên một lưới tải",
-      "showModelSettings": "Cài đặt biên dịch…"
+      "renameGrid": "Đổi tên một lưới tải"
     },
     "gui": {
       "list": "Liệt kê các giao diện",
@@ -551,7 +551,9 @@
     "model": {
       "setAnimation": "Chỉnh hoạt ảnh của một mô hình",
       "listClips": "Liệt kê các clip của một mô hình",
-      "listImages": "Liệt kê các hình ảnh của một mô hình"
+      "listImages": "Liệt kê các hình ảnh của một mô hình",
+      "open": "Mở một mô hình",
+      "save": "Lưu một mô hình"
     },
     "animation": {
       "library": "Liệt kê thư viện hoạt ảnh",

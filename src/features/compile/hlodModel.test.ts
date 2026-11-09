@@ -3,7 +3,6 @@ import schemaText from '../../../public/engine/schema.json?raw'
 import type { JsonValue } from '@/model/level'
 import {
   ancestorsOf,
-  assignOf,
   expertHlod,
   hlodRefusal,
   loopsBack,
@@ -11,7 +10,6 @@ import {
   objectRulesOf,
   objectSettingsOf,
   othersMaySet,
-  parentChoices,
   renameGrid,
   renameLayer,
   withGrids,
@@ -414,25 +412,6 @@ describe('the layers above a layer', () => {
   })
 })
 
-describe('what a layer may name as parent', () => {
-  const chain: HlodLayer[] = [{ name: 'a', parent: 'b' }, { name: 'b', parent: 'c' }, { name: 'c' }]
-
-  it('is neither itself nor what stands under it', () => {
-    expect(parentChoices(chain, 'b', 'c')).toEqual(['c'])
-    expect(parentChoices(chain, 'c', '')).toEqual([])
-    expect(parentChoices(chain, 'a', 'b')).toEqual(['b', 'c'])
-  })
-
-  it('keeps its current one in a stored loop, from where it is repaired', () => {
-    const loop: HlodLayer[] = [
-      { name: 'a', parent: 'b' },
-      { name: 'b', parent: 'a' },
-    ]
-
-    expect(parentChoices(loop, 'a', 'b')).toEqual(['b'])
-  })
-})
-
 describe('the rules of a model’s objects', () => {
   it('read a pattern as the compiler does, and doubt only what no rule before settles', () => {
     const rules = objectRulesOf({
@@ -492,43 +471,6 @@ describe('the rules of a model’s objects', () => {
     expect(after.of({ index: 0, name: 'Tree' }).unsure).toBe(false)
   })
 
-  it('put an object in the layer of the first assign rule naming it, as the compiler does', () => {
-    const options: Options = {
-      hlod: {
-        layers: [{ name: 'A' }, { name: 'B' }],
-        default: 'A',
-        assign: [
-          { match: { node: { regex: '^Ro' } }, layer: 'A' },
-          { match: 'Rock', layer: 'B' },
-        ],
-      },
-    }
-
-    expect(assignOf(options, { index: 0, name: 'Rock' }, { node: 'Rock' })).toEqual({
-      shown: 'A',
-      besides: 'A',
-      unsure: false,
-    })
-  })
-
-  it('say the layer under its own rule is unsure when a rule after it may name the object', () => {
-    const options: Options = {
-      hlod: {
-        layers: [{ name: 'A' }, { name: 'B' }],
-        assign: [
-          { match: { node: 'Tree' }, layer: 'A' },
-          { match: { mesh: 'Leaves' }, layer: 'B' },
-        ],
-      },
-    }
-
-    expect(assignOf(options, { index: 0, name: 'Tree' }, { node: 'Tree' })).toEqual({
-      shown: 'A',
-      besides: null,
-      unsure: true,
-    })
-  })
-
   it('take an object out of a simple form the compiler refuses, and say why none goes in', () => {
     const refused: Options = {
       hlod: { levels: 0, assign: [{ match: { node: 'A' }, layer: 'hlod1' }] },
@@ -557,24 +499,6 @@ describe('the rules of a model’s objects', () => {
     // Its default, refused, names no layer of the new list.
     expect(withLayers({ hlod: { default: 'hlod0' } }, [{ name: 'hlod0' }]).hlod).toEqual({
       layers: [{ name: 'hlod0' }],
-    })
-  })
-
-  it('count every rule naming the object as its own, as a write of its layer takes them all', () => {
-    const options: Options = {
-      hlod: {
-        layers: [{ name: 'A' }, { name: 'B' }],
-        assign: [
-          { match: { node: 'Rock' }, layer: 'A' },
-          { match: { node: 'Rock' }, layer: 'B' },
-        ],
-      },
-    }
-
-    expect(assignOf(options, { index: 0, name: 'Rock' }, { node: 'Rock' })).toEqual({
-      shown: 'A',
-      besides: null,
-      unsure: false,
     })
   })
 })

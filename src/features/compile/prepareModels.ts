@@ -12,7 +12,7 @@ import {
 import { assetKindOf } from '@/model/project'
 import { READ_AT_ONCE } from '@/project/storedPaths'
 import { writeLog } from '@/stores/editor'
-import { useLevelStore } from '@/stores/level'
+import { SCENE_DOCUMENT, scenePathOf, useLevelStore } from '@/stores/level'
 import {
   aimAtProject,
   isOpenProject,
@@ -180,7 +180,7 @@ async function prepareNow({ scope, retry }: PrepareAsk): Promise<Prepared> {
   const fs = projectFs()
   // The open scene as it stands, unsaved edits included.
   const named = namedModels(useLevelStore.getState().level)
-  if (scope === 'project') await nameSceneModels(fs, named, useLevelStore.getState().path)
+  if (scope === 'project') await nameSceneModels(fs, named, scenePathOf(useLevelStore.getState()))
   const { toMake, unsourced } = await modelsToMake(fs, named)
   if (!isOpenProject(project)) throw new ProjectChanged()
   if (unsourced.length)
@@ -355,8 +355,11 @@ function untilCompiled(task: () => string | null, watch: TaskWatch): Promise<Pre
  * stopped with it (`jobs.ts`).
  */
 export function startModelPreparing(): () => void {
-  const stopLevel = useLevelStore.subscribe((state, previous) => {
-    if (state.opening === previous.opening || !state.level) return
+  // The scene's opening prepared last: coming back to it from a model's tab prepares nothing again.
+  let prepared: number | null = null
+  const stopLevel = useLevelStore.subscribe(state => {
+    if (state.document !== SCENE_DOCUMENT || state.opening === prepared || !state.level) return
+    prepared = state.opening
     void prepareModels({ scope: 'level', retry: false }).catch(error => {
       if (!(error instanceof ProjectChanged)) writeLog('error', 'compile', messageOf(error))
     })

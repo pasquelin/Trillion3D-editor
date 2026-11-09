@@ -43,7 +43,8 @@
       "setActorPartition": "Imposta HLOD e caricamento di un attore",
       "setDefaultHlodLayer": "Scegli lo strato HLOD della scena",
       "setHlodForever": "Disegna l’ultimo modello HLOD a qualsiasi distanza",
-      "buildHlod": "Costruisci gli HLOD della scena"
+      "buildHlod": "Costruisci gli HLOD della scena",
+      "separate": "Separa in pezzi"
     },
     "project": {
       "list": "Elenca i progetti",
@@ -225,8 +226,7 @@
       "setHlodLayers": "Imposta gli strati HLOD di un modello",
       "renameHlodLayer": "Rinomina uno strato HLOD",
       "setPartitionGrids": "Imposta le griglie di caricamento di un modello",
-      "renameGrid": "Rinomina una griglia di caricamento",
-      "showModelSettings": "Impostazioni di compilazione…"
+      "renameGrid": "Rinomina una griglia di caricamento"
     },
     "gui": {
       "list": "Elenca le interfacce",
@@ -551,7 +551,9 @@
     "model": {
       "setAnimation": "Imposta l’animazione di un modello",
       "listClips": "Elenca le clip di un modello",
-      "listImages": "Elenca le immagini di un modello"
+      "listImages": "Elenca le immagini di un modello",
+      "open": "Apri un modello",
+      "save": "Salva un modello"
     },
     "animation": {
       "library": "Elenca la libreria di animazioni",

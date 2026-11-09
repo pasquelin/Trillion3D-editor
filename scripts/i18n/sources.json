@@ -46,7 +46,8 @@
     "setActorPartition": "ece135",
     "setDefaultHlodLayer": "22654e",
     "setHlodForever": "47c605",
-    "buildHlod": "92461d"
+    "buildHlod": "92461d",
+    "separate": "849f4c"
    },
    "project": {
     "list": "c671bf",
@@ -228,8 +229,7 @@
     "setHlodLayers": "884592",
     "renameHlodLayer": "15cf16",
     "setPartitionGrids": "3b8410",
-    "renameGrid": "6517c0",
-    "showModelSettings": "5b8179"
+    "renameGrid": "6517c0"
    },
    "gui": {
     "list": "a7709a",
@@ -554,7 +554,9 @@
    "model": {
     "setAnimation": "b44f26",
     "listClips": "093872",
-    "listImages": "5b2443"
+    "listImages": "5b2443",
+    "open": "64bd2f",
+    "save": "8fd22d"
    },
    "animation": {
     "library": "20eb91",
@@ -820,16 +822,16 @@
     "openGraphHint": "a3fa42"
    },
    "document": {
-    "tools": "cc330d",
+    "tools": "d68642",
     "frame": "36fdf5",
-    "frameHint": "bd0972",
-    "label": "61a231",
+    "frameHint": "97baab",
+    "label": "cf93a6",
     "starting": "d02e89",
-    "waiting": "6a020d",
+    "waiting": "265d51",
     "loading": "615814",
     "loadingShare": "b4cfc7",
     "unsupported": "d29309",
-    "failed": "b7a10c",
+    "failed": "7b6948",
     "origins": {
      "library": "598f35",
      "import": "1a405f",
@@ -1042,11 +1044,6 @@
     "bones_one": "5435ef",
     "bones_many": "5435ef",
     "bones_other": "5435ef",
-    "restoreOriginal": "865e90",
-    "restoreOriginalHint": "a74173",
-    "restoreTitle": "eaf354",
-    "restoreConfirm": "7e95ab",
-    "restoreDo": "865e90",
     "staleSource": "ca349e"
    },
    "window": {
@@ -1295,8 +1292,6 @@
     "openHint": "5590c2",
     "place": "af4609",
     "placeHint": "e2948a",
-    "compileSettings": "5b8179",
-    "compileSettingsHint": "a8b4e6",
     "reveal": "1dfc7b",
     "revealHint": "c8ed30",
     "copyPath": "ab64bb",
@@ -1492,7 +1487,6 @@
     "oneFile": "3a9cc5",
     "twoFiles": "711604",
     "fileOnly": "6fdda3",
-    "modelsOnly": "9ad4ea",
     "unused": "458a87",
     "searchOnly": "7b776d",
     "fixed": "540ce7"
@@ -2227,7 +2221,6 @@
     "material": "e7d4ff",
     "script": "588789",
     "gui": "5c435d",
-    "character": "c2d73d",
     "inputMap": "41fce4",
     "animationGraph": "b3becf",
     "levelSequence": "791584",
@@ -2245,7 +2238,9 @@
     "compiling": "0435a5",
     "writing": "1c3f3d",
     "notCompiled": "420312",
-    "details": "3a9a75"
+    "details": "3a9a75",
+    "notOpened": "11d35d",
+    "leftOut": "f4257f"
    },
    "new": "676e98",
    "newKinds": "de52cc",
@@ -11523,70 +11518,26 @@
     "lowered": "9aa5a6"
    },
    "inspector": {
-    "title": "5d614e",
     "modelSection": "6484b5",
     "modelSectionNote": "5f590a",
     "savedIn": "415512",
     "noneOverridden": "744b0a",
     "overridden": "9af14e",
     "overriddenHint": "4c3bf0",
-    "open": "1a2c05",
-    "openHint": "6f2d0b",
+    "open": "a155de",
+    "openHint": "a0e3b9",
     "rebuild": "a5c888",
-    "rebuildHint": "d316ae",
+    "rebuildHint": "0c77b7",
     "rebuildBlocked": "249fe2",
     "rebuildNoSource": "c925d9",
     "rebuildNotCompiled": "5828e0",
-    "allOptions": "d7528e",
-    "allOptionsHint": "6d513a",
-    "sourceIs": "6933cb",
-    "noSource": "0fbd15",
-    "layers": "10301a",
-    "layersNote": "001e2b",
-    "noHlod": "c62825",
-    "createChain": "7e53c7",
-    "createChainHint": "b79ceb",
-    "simpleForm_one": "3ce65e",
-    "simpleForm_many": "3ce65e",
-    "simpleForm_other": "3ce65e",
-    "hlodRefused": {
-     "mixed": "04af2b",
-     "field": "b62a13",
-     "levels": "227ce3",
-     "default": "947d88"
-    },
-    "addLayer": "f3cb6b",
-    "addLayerHint": "a9a19b",
-    "defaultLayer": "2345cd",
-    "defaultLayerHint": "2015da",
-    "noLayer": "4c7e35",
-    "layerName": "eb2c90",
-    "layerNameHint": "480db1",
-    "parentHint": "fcd752",
     "chainTop": "32ec03",
-    "removeLayer": "521c21",
-    "removeLayerHint": "509894",
     "grids": "47a4ef",
     "gridsNote": "aa02da",
     "streamingOff": "dc39f7",
     "restoreStreaming": "6f47ff",
     "restoreStreamingHint": "12446d",
-    "objects": "7ce3fc",
-    "objectsNote": "adc9ff",
-    "objectsTree": "48b155",
-    "objectsBlocked": "1f390d",
-    "objectsFailed": "b283ad",
-    "noObjects": "377b43",
-    "unnamed": "8b20af",
-    "noSelection": "ce2f02",
-    "group": "f6e9fd",
-    "byIndex": "7648cb",
-    "ruleUnsure": "eb991a",
     "objectLayer": "cc2280",
-    "objectLayerHint": "2ed7d8",
-    "objectDefaultLayer": "094050",
-    "objectNoDefaultLayer": "78e40a",
-    "objectLayerHeld": "4c80ea",
     "include": "61310a",
     "includeHint": "7a8124",
     "keep": "1959ef",
@@ -11597,12 +11548,7 @@
     "drawMaxHint": "5642e9",
     "farField": "b0321d",
     "farFieldHint": "445e5a",
-    "noHlodForObject": "53912d",
-    "excluded": "148621",
-    "kept": "c9f6e4",
-    "alwaysLoaded": "e69e0d",
     "openNotRead": "5e423e",
-    "sourceLost": "f8da32",
     "restoreStreamingFirst": "428616",
     "advanced": "0a061d",
     "includeFirst": "a98a93",
@@ -11619,7 +11565,8 @@
     "allGrids": "9ac1de",
     "addThisGridHint": "e3f46e",
     "removeGrid": "8aee26",
-    "removeGridHint": "53b424"
+    "removeGridHint": "53b424",
+    "rebuildRunning": "5a8108"
    },
    "ui": {
     "title": "cf9c1c",
@@ -14971,7 +14918,8 @@
     "bookmarkSet": "eccc07",
     "bookmarkJump": "d08b3e",
     "bookmarkClear": "3dcb1a",
-    "bookmarkClearHint": "71a58a"
+    "bookmarkClearHint": "71a58a",
+    "separate": "849f4c"
    },
    "actor": "b7e773",
    "window": "46dc3a",
@@ -15017,7 +14965,8 @@
     "delete": "e4a3ad",
     "group": "be32f0",
     "ungroup": "6be1f8",
-    "selectAll": "021cda"
+    "selectAll": "021cda",
+    "separate": "29ebdf"
    },
    "showFlags": {
     "icons": "3523d1",
@@ -15041,7 +14990,8 @@
     "nothingToRedo": "4fcd2a",
     "noGame": "38ca12",
     "editorView": "216dcc",
-    "copyFirst": "7741d2"
+    "copyFirst": "7741d2",
+    "selectPart": "e24d2a"
    }
   },
   "menu": {

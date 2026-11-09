@@ -13,7 +13,7 @@ import {
   renameProject,
   updateProject,
 } from '@/project/projects'
-import { useLevelStore, isLevelDirty } from '@/stores/level'
+import { isDocumentDirty, SCENE_DOCUMENT, scenePathOf, useLevelStore } from '@/stores/level'
 import { noProject, openProjectId, useProjectStore } from '@/stores/project'
 import { TEMPLATES } from '@/templates/templates'
 import { canPickFolder } from '@/vfs/handleFs'
@@ -110,12 +110,13 @@ export const PROJECT_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: () => {
       const { project, record } = useProjectStore.getState()
+      // The scene's, edited or waiting behind a model open as a scene.
       const levelState = useLevelStore.getState()
       return {
         ...project,
         storage: record?.storage,
-        openLevel: levelState.path,
-        unsaved: isLevelDirty(levelState),
+        openLevel: scenePathOf(levelState),
+        unsaved: isDocumentDirty(levelState, SCENE_DOCUMENT),
       }
     },
   }),
