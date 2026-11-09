@@ -1,6 +1,6 @@
 import { create } from 'zustand'
+import type { RgbaImage } from '@shared/domain/png'
 import { AI_FOLDER } from '@shared/domain/project'
-import { RefusalForPerson } from '@/core/actions/registry'
 import type { CanvasSelection } from '@/engines/canvas/canvasSelection'
 import { layerById, type CanvasState, type Rect } from '@/engines/canvas/canvasState'
 import type { Size } from '@/engines/core/geometry'
@@ -8,14 +8,14 @@ import { splitName } from '@/features/content/fileOps'
 import type { GenerationInput } from '@/generation/generationInputs'
 import { projectPathsOf } from '@/services/provider/assetInputs'
 import { useFrontPath } from '@/features/shell/documents'
-import { drawingOf, pngOf } from '@/helpers/pictureEncoding'
+import { drawingOf, imageDataOf, pngOf } from '@/helpers/pictureEncoding'
 import { newId } from '@/helpers/ids'
 import { canvasEntryOf, canvasPathOf, useCanvases } from '@/stores/canvases'
 import { projectFs } from '@/stores/project'
 import { basename, joinPath } from '@/vfs/types'
 import type { AiEdit } from './aiEdits'
 import { readyCanvasHost, type CanvasHost } from './canvasHosts'
-import { heldFor, refusalText, refusalTip, refusedBy } from './layerRules'
+import { cleared } from './layerRules'
 
 /**
  * What a picture hands the Generator: its pixels, written as a file the generation names
@@ -59,6 +59,7 @@ export const offerId = (): string => newId().slice(0, 8)
 
 export const usePictureOffer = create<{ offer: PictureOffer | null }>(() => ({ offer: null }))
 
+/** The offer standing, `offer` — the one it replaces has its files removed (`aiLanding.ts`). */
 export const setPictureOffer = (offer: PictureOffer | null): void =>
   usePictureOffer.setState({ offer })
 
@@ -111,6 +112,16 @@ export function dropOfferedFile(path: string): boolean {
 export const offerFile = (picture: string, what: string, id: string): string =>
   joinPath(AI_FOLDER, `${splitName(basename(picture))[0]} ${what} ${id}.png`)
 
+/** What is said of a picture the engine has not drawn yet: nothing of it can be handed over. */
+const notOpened = () => new Error('The picture has not finished opening: nothing was handed over')
+
+/** The picture as its tab shows it, as straight pixels, read once: what Extend lays in its frame. */
+export function picturePixelsOf(host: CanvasHost): RgbaImage {
+  const flat = host.flattenedPixels()
+  if (!flat) throw notOpened()
+  return flat
+}
+
 /**
  * The pixels handed over, as a PNG: the picture as its tab shows it, or the active layer alone as
  * it shows — placed, masked and graded, read alone (`layerPicture`) — laid by the browser over a
@@ -121,25 +132,19 @@ export async function snapshotOf(
   state: CanvasState,
   from: PictureSource,
 ): Promise<Uint8Array> {
-  const unready = new Error('The picture has not finished opening: nothing was handed over')
   if (from === 'picture') {
     const flat = await host.flatten()
-    if (!flat) throw unready
+    if (!flat) throw notOpened()
     return flat
   }
   const { canvas, context } = drawingOf(state.width, state.height)
   const active = layerById(state, state.activeLayerId)
   if (active) {
     const picture = host.layerPicture(active.id)
-    if (!picture) throw unready
+    if (!picture) throw notOpened()
     const { image, left, top } = picture
     // Drawn nowhere — nothing painted on it yet: what is handed is what it shows, nothing.
-    if (image.width > 0 && image.height > 0)
-      context.putImageData(
-        new ImageData(image.pixels.slice(), image.width, image.height),
-        left,
-        top,
-      )
+    if (image.width > 0 && image.height > 0) context.putImageData(imageDataOf(image), left, top)
   }
   return pngOf(canvas)
 }
@@ -147,9 +152,9 @@ export async function snapshotOf(
 /**
  * The offer a generation sending `body` hands over, as it is sent: a plain source's pixels taken
  * again — the picture as it is when Generate is pressed, not as it was when it was chosen —, a
- * model edit's left as prepared, its mask drawn for those pixels. Refused for an active layer that
- * can no longer be handed — a group or an adjustment armed since —, whose transparent picture a
- * model would be paid for. Answers the offer sent, which its job is claimed for
+ * model edit's left as prepared, its mask drawn for those pixels. Refused as `generator.usePicture`
+ * is (`cleared`) — an active layer that can no longer be handed, a group or an adjustment armed
+ * since, whose transparent picture a model would be paid for. Answers the offer sent, which its job is claimed for
  * (`claimForPicture`) — read before the send: another may stand once it is over —, or null for a
  * body that names none.
  */
@@ -161,12 +166,7 @@ export async function refreshOffer(body: Record<string, unknown>): Promise<Pictu
   const host = await readyCanvasHost(at)
   const state = canvasEntryOf(at)?.state
   if (!state) return offer
-  const refused =
-    offer.from === 'layer' ? refusedBy('sendLayer', heldFor('sendLayer', at, state)) : null
-  if (refused)
-    throw new RefusalForPerson(`Not sent: ${refusalText(refused.refusal, refused.layer)}`, [
-      refusalTip(refused),
-    ])
+  cleared(offer.from === 'picture' ? 'sendPicture' : 'sendLayer', at, state)
   await projectFs().write(offer.image, await snapshotOf(host, state, offer.from))
   return offer
 }

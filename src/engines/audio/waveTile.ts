@@ -1,5 +1,6 @@
 import { THUMBNAIL_SIZE } from '@shared/domain/project'
 import { decodeSoundBytes } from '@/helpers/audioDecode'
+import { pngOf } from '@/helpers/pictureEncoding'
 import { tileColumns, type WaveColumn } from '@/engines/timeline/waveform'
 import { frameCount, peaksFromSamples, type AudioData } from './audioData'
 
@@ -65,6 +66,5 @@ export async function soundThumbnail(
   context.fillRect(0, 0, THUMBNAIL_SIZE, THUMBNAIL_SIZE)
   context.fillStyle = ink
   for (const bar of bars) context.fillRect(bar.x, bar.y, 1, bar.height)
-  const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'))
-  return blob ? new Uint8Array(await blob.arrayBuffer()) : null
+  return pngOf(canvas)
 }

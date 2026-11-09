@@ -138,14 +138,14 @@ describe('the asset picker', () => {
 
   /** The tile showed the `.mtlx` itself as a picture, which no browser decodes: « no image ». */
   it('draws a material by the Content Browser’s thumbnail, alone on its ground', async () => {
-    drawn.set(RUST, '/@project/Saved/Thumbnails/rouille.png')
+    drawn.set(RUST, '/@project/p1/Saved/Thumbnails/rouille.png')
     render(<AssetPicker />)
     void ask({ accepts: ['material'], label: 'Matière parente' })
 
     const tile = await screen.findByRole('button', { name: /Rouille/ })
 
     const picture = tile.querySelector('img')
-    expect(picture?.getAttribute('src')).toBe('/@project/Saved/Thumbnails/rouille.png')
+    expect(picture?.getAttribute('src')).toBe('/@project/p1/Saved/Thumbnails/rouille.png')
     expect(picture?.className).toContain('object-contain')
   })
 

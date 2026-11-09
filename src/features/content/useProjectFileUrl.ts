@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { listeners } from '@/helpers/listeners'
 import { writeLog } from '@/stores/editor'
+import { useProjectStore } from '@/stores/project'
 import { projectUrl, startProjectUrls } from '@/vfs/projectUrls'
 import { messageOf } from '@shared/guards'
 
@@ -43,6 +44,11 @@ export function useProjectUrlsReady(): boolean {
  */
 export function useProjectFileUrl(path: string | null, version: number): string | null {
   const ready = useProjectUrlsReady()
-  // `version` is in the list on purpose: `projectUrl` stamps the file's revision into the URL.
-  return useMemo(() => (ready && path ? projectUrl(path) : null), [ready, path, version])
+  // The URL names the project: one opened since is another URL, for a file of the same path.
+  const project = useProjectStore(state => state.record?.id)
+  return useMemo(
+    // `version` is in the list on purpose: `projectUrl` stamps the file's revision into the URL.
+    () => (ready && path ? projectUrl(path, project) : null),
+    [ready, path, version, project],
+  )
 }

@@ -1,11 +1,4 @@
-import {
-  Container,
-  type RenderTexture,
-  Sprite,
-  type BLEND_MODES,
-  type ICanvas,
-  type Texture,
-} from 'pixi.js'
+import { Container, type RenderTexture, Sprite, type BLEND_MODES, type Texture } from 'pixi.js'
 import { cachedOn } from '../core/cachedOn'
 import type { BlendMode } from '@shared/domain/canvasBlend'
 import {
@@ -427,28 +420,6 @@ export function drawingKey(layer: Layer): string | null {
     layer.stroke?.width,
     layer.subpaths && identityOf(layer.subpaths),
   ].join('|')
-}
-
-/** How a picture is encoded: PNG, or JPEG and WebP at a quality from 0 to 1. */
-export type PictureEncoding = { type: 'image/png' | 'image/jpeg' | 'image/webp'; quality?: number }
-
-export const PNG: PictureEncoding = { type: 'image/png' }
-
-/**
- * A canvas as the bytes of a picture file, PNG unless asked otherwise. Two spellings and no way
- * round it: a window's canvas answers through a callback, a worker's through a promise, and Pixi
- * publishes both as optional.
- */
-export async function blobOf(
-  canvas: ICanvas,
-  { type, quality }: PictureEncoding = PNG,
-): Promise<Blob | null> {
-  if (canvas.convertToBlob) return await canvas.convertToBlob({ type, quality })
-  const { toBlob } = canvas
-  if (!toBlob) return null
-  return await new Promise(resolve => {
-    toBlob.call(canvas, resolve, type, quality)
-  })
 }
 
 /** A grading pass: the container the filter runs over, and the filter itself. */

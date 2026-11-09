@@ -18,7 +18,7 @@ import {
   unpackOpenRaster,
 } from '@shared/domain/openRasterFile'
 import type { LayerPixels } from '@/engines/canvas/CanvasEngine'
-import { PNG, type PictureEncoding } from '@/engines/canvas/canvasEngineSupport1'
+import { PNG, type PictureEncoding } from '@/helpers/pictureEncoding'
 import {
   DEFAULT_CANVAS,
   pixelLayer,
