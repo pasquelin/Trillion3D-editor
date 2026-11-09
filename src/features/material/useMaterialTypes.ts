@@ -3,7 +3,7 @@ import { create } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import { orElse } from '@shared/promises'
 import type { MaterialAsset } from '@/model/materialAsset'
-import { fileRevision, onFileChange, useProjectStore } from '@/stores/project'
+import { fileRevision, onFileChange, onProjectChange, readStart } from '@/stores/project'
 import { materialDocuments } from './materialDocuments'
 
 /** What a `.mtlx` holds: a material, an instance of one, or a function a graph calls. */
@@ -32,19 +32,14 @@ const useUnread = create<Readonly<Record<string, true>>>(() => ({}))
 function ask(path: string): void {
   const key = keyOf(path)
   if (materialDocuments.entryOf(path) || useUnread.getState()[key]) return
-  const files = useProjectStore.getState().fs
+  const { sameProject } = readStart(path)
   void orElse(materialDocuments.ensure(path), null).then(entry => {
-    if (!entry && useProjectStore.getState().fs === files) useUnread.setState({ [key]: true })
+    if (!entry && sameProject()) useUnread.setState({ [key]: true })
   })
 }
 
 // Another project's paths name other files: what did not read of them says nothing here.
-let shownFiles = useProjectStore.getState().fs
-useProjectStore.subscribe(state => {
-  if (state.fs === shownFiles) return
-  shownFiles = state.fs
-  useUnread.setState({}, true)
-})
+onProjectChange(() => useUnread.setState({}, true))
 
 /** The type of the material file at `path`, read if it is not held yet; null when it does not read. */
 export async function materialTypeAt(path: string): Promise<MaterialType | null> {

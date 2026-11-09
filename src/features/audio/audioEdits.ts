@@ -5,7 +5,7 @@ import { createKeyedHistory } from '@/core/historySteps'
 import type { AudioData } from '@/engines/audio/audioData'
 import { UNTOUCHED_TAKE, type TakeEdit } from '@/engines/audio/edits'
 import { forgetAllSounds, forgetSound, soundData } from '@/runtime/audio/soundBuffers'
-import { projectFs, useProjectStore } from '@/stores/project'
+import { onProjectChange, projectFs } from '@/stores/project'
 import { projectUrl } from '@/vfs/projectUrls'
 
 /**
@@ -45,8 +45,7 @@ function forgetSource(path: string): void {
 }
 
 // Another project's sounds are other files, whatever their paths.
-useProjectStore.subscribe((state, previous) => {
-  if (state.fs === previous.fs) return
+onProjectChange(() => {
   sources.clear()
   forgetAllSounds()
 })

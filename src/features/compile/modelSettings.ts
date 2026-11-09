@@ -9,13 +9,15 @@ import {
   holdsOpenProject,
   onFileChange,
   onProjectChange,
-  ProjectChanged,
   projectFs,
+  readStart,
+  throwIfProjectChanged,
   useProjectStore,
 } from '@/stores/project'
 import { joinPath, normalizePath, type FileSystem } from '@/vfs/types'
+import { isAtOrUnder } from '@shared/domain/folder'
 import { messageOf } from '@shared/guards'
-import { withObjectSettings, type Options } from './hlodModel'
+import { oddObjectSettings, withObjectSettings, type Options } from './hlodModel'
 import { checkOptionNames, projectDefaults } from './options'
 
 /**
@@ -56,6 +58,8 @@ const EMPTY: ModelSettings = { options: {} }
  *  objects writes them (`changeOptions`). */
 function withMarksAsRules(own: Options, marks: z.infer<typeof OldMarks>): Options {
   const before = effectiveOptions({ options: own })
+  // Rules of a form it does not read take no mark: the file still reads, to be put right.
+  if (oddObjectSettings(before.objectSettings)) return own
   let after = before
   for (const [node, mark] of Object.entries(marks))
     after = withObjectSettings(
@@ -96,16 +100,18 @@ export async function readModelSettings(
 ): Promise<ModelSettings> {
   const folder = normalizePath(model)
   const path = fileOf(folder)
-  const revision = fileRevision(path)
-  let loaded: Loaded = { settings: EMPTY, revision, error: null }
+  const read = readStart(path, fs)
+  let loaded: Loaded = { settings: EMPTY, revision: read.revision, error: null }
   try {
     loaded = { ...loaded, settings: settingsOf(await readJsonFile(path, { fs })) }
   } catch (error) {
     // The guard refusing: its project is gone, which says nothing of the file.
-    if (error instanceof ProjectChanged) throw error
+    throwIfProjectChanged(error)
     loaded = { ...loaded, error: `${path} does not read: ${messageOf(error)}` }
   }
-  if (holdsOpenProject(fs))
+  // A change told since has a read or a write of its own, holding what the file holds now: this
+  // one, ending after it, would put older settings back.
+  if (read.sameProject() && read.unchanged())
     useModelSettingsStore.setState(state => ({ byModel: { ...state.byModel, [folder]: loaded } }))
   if (loaded.error) throw new Error(loaded.error)
   return loaded.settings
@@ -122,6 +128,12 @@ function settingsOf(raw: unknown): ModelSettings {
 }
 
 /**
+ * The revision each settings file reaches once this tab's write in turn lands: told from inside
+ * that write, before `written` holds it in the store, the change is not read back.
+ */
+const landing = new Map<string, number>()
+
+/**
  * Reads, changes and writes the model's settings in one step, in turn with every other change of
  * the file (`editJsonFile`): started together — two quick edits, an agent's parallel calls, a
  * compile recording its source — the second write would drop the first. The store follows, so
@@ -135,6 +147,7 @@ export async function updateModelSettings(
   const folder = normalizePath(model)
   const path = fileOf(folder)
   let next = EMPTY
+  let lands = -1
   await editJsonFile(
     path,
     current => {
@@ -145,6 +158,8 @@ export async function updateModelSettings(
         throw new Error(`${path} does not read: ${messageOf(error)}`)
       }
       next = change(settings)
+      lands = fileRevision(path) + 1
+      landing.set(path, lands)
       return { ...(next.source ? { source: next.source } : {}), options: next.options }
     },
     {
@@ -159,7 +174,10 @@ export async function updateModelSettings(
         }))
       },
     },
-  )
+  ).finally(() => {
+    // Written or refused, it lands no more; a later write in turn has set its own.
+    if (landing.get(path) === lands) landing.delete(path)
+  })
   return next
 }
 
@@ -240,18 +258,24 @@ export function useModelSettings(model: string | null): Loaded | null {
   const folder = model === null ? null : normalizePath(model)
   const loaded = useModelSettingsStore(state => (folder === null ? null : state.byModel[folder]))
   const fs = useProjectStore(state => state.fs)
-  const known = loaded !== undefined
   useEffect(() => {
     if (folder === null || fs === null) return
     const path = fileOf(folder)
     const read = () => void readModelSettings(folder).catch(() => undefined)
-    if (!known) read()
+    // Whether what is held is older than the file: none held, changed while no window listened, or
+    // since — a removal, of the file or a folder above it, moves its revision too. A write of ours
+    // lands in the store at the revision it reaches (`landing`).
+    const behind = () => {
+      const revision = fileRevision(path)
+      return (
+        landing.get(path) !== revision &&
+        useModelSettingsStore.getState().byModel[folder]?.revision !== revision
+      )
+    }
+    if (behind()) read()
     return onFileChange(change => {
-      // A write of ours is in the store already, at the revision it left.
-      const written = useModelSettingsStore.getState().byModel[folder]?.revision
-      const reached = change.path === path || path.startsWith(`${change.path}/`)
-      if (reached && (change.kind === 'remove' || written !== fileRevision(path))) read()
+      if (isAtOrUnder(path, change.path) && behind()) read()
     })
-  }, [folder, fs, known])
+  }, [folder, fs])
   return loaded ?? null
 }

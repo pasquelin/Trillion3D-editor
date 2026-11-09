@@ -9,11 +9,12 @@ import { LIBRARY_FOLDER, libraryPath } from '@/runtime/animation/modelClips'
 import { writeMotion } from '@/runtime/animation/motionGlb'
 import type { Motion } from '@/runtime/animation/motion'
 import { documentPathFor } from '@/model/project'
-import { availableDocumentPath } from '@/project/documentPaths'
+import { availableDocumentPath, making } from '@/project/documentPaths'
 import { folderFor, roleFolderOf } from '@/project/roleFolders'
-import { projectFs } from '@/stores/project'
+import { projectFs, requireOpenProject } from '@/stores/project'
 import { isUnder } from '@shared/domain/folder'
 import { orElse } from '@shared/promises'
+import type { FileSystem } from '@/vfs/types'
 
 /**
  * Where a motion comes from, for the editor's pickers: AI Desktop Studio's library the app serves
@@ -45,26 +46,45 @@ export const libraryClipBytes = (name: string): Promise<Uint8Array> =>
 
 const MOTION_EXTENSION = '.glb'
 
-/** The path a new motion called `name` is written at, in the animations role's folder. */
-async function motionPathFor(name: string, folder?: string): Promise<string> {
-  return documentPathFor(name, folder ?? (await folderFor('animations')), MOTION_EXTENSION)
-}
+/** Where a motion goes in `files`: `folder`, else the animations role's folder. */
+const motionFolder = async (folder: string | undefined, files: FileSystem): Promise<string> =>
+  folder ?? (await folderFor('animations', files))
 
-/** Where a new motion goes without replacing one: `name`, then `name-2`, `name-3`… */
-export async function freeMotionPath(name: string, folder?: string): Promise<string> {
-  return availableDocumentPath(name, folder ?? (await folderFor('animations')), MOTION_EXTENSION)
+/**
+ * A new motion, written without replacing one — `name`, then `name-2`, `name-3`… — in the
+ * animations role's folder or `folder` of `files`, the project it is asked in (refused once
+ * another is open); its path. Its bytes as given, or a motion written as a `.glb`.
+ */
+export async function writeNewMotion(
+  name: string,
+  folder: string | undefined,
+  motion: Motion | Uint8Array,
+  files: FileSystem = projectFs(),
+): Promise<string> {
+  const into = await motionFolder(folder, files)
+  const path = await availableDocumentPath(name, into, MOTION_EXTENSION, { files })
+  await making(path, () =>
+    files.write(path, motion instanceof Uint8Array ? motion : writeMotion(motion)),
+  )
+  // Written: the models playing it read it again.
+  noteMotionFileWritten(path)
+  useMotionList.getState().refresh()
+  return path
 }
 
 /**
  * A library clip copied into the project as it is (`Animations/<Name>.glb`), so the game the
- * project exports carries it; the copy already there is kept.
+ * project exports carries it; the copy already there is kept. Into the project it is asked in,
+ * refused once another is open.
  */
 export async function importLibraryClip(name: string, folder?: string): Promise<string> {
-  if (!(await libraryNames()).includes(name)) throw new Error(`The library has no clip ${name}`)
-  const path = await motionPathFor(name, folder)
   const fs = projectFs()
+  if (!(await libraryNames()).includes(name)) throw new Error(`The library has no clip ${name}`)
+  const path = documentPathFor(name, await motionFolder(folder, fs), MOTION_EXTENSION)
   if (await fs.stat(path)) return path
-  await fs.write(path, await libraryClipBytes(name))
+  const bytes = await libraryClipBytes(name)
+  requireOpenProject(fs)
+  await fs.write(path, bytes)
   useMotionList.getState().refresh()
   return path
 }
@@ -82,13 +102,6 @@ export async function storedClip(actorId: string, clip: string): Promise<string 
   if (ownClipsOf(actorId).some(one => one.name === clip)) return clip
   if ((await libraryNames()).includes(clip)) return importLibraryClip(clip)
   return null
-}
-
-/** A motion written as a `.glb`; the models playing it read it again. */
-export async function writeMotionFile(path: string, motion: Motion): Promise<void> {
-  await projectFs().write(path, writeMotion(motion))
-  noteMotionFileWritten(path)
-  useMotionList.getState().refresh()
 }
 
 /** The project's motions and the library's, read again whenever one is written. */

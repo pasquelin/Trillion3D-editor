@@ -108,13 +108,7 @@ export function fileSlot(
       hint: t(made.hint),
       // Named after the slot, made and opened by the action an agent runs, then put in the slot
       // as a drop lands: where the press was aimed, one undo step.
-      run: () => {
-        const aimed = aimAt()
-        void runAction(made.action, { name: label, template }, 'ui').then(result => {
-          const path = result.ok ? pathIn(result.data) : null
-          if (path) landAimed(aimed, basename(path), () => onChange(path))
-        })
-      },
+      run: () => void landMade(aimAt, made.action, { name: label, template }, onChange),
     },
     open:
       value === null
@@ -128,5 +122,23 @@ export function fileSlot(
 }
 
 /** The `path` an action answered, when it made a file. */
-const pathIn = (data: unknown): string | null =>
+const madePath = (data: unknown): string | null =>
   isRecord(data) && typeof data.path === 'string' ? data.path : null
+
+/**
+ * A file made by an action for a field, put in it as a drop lands: where the press was aimed
+ * (`aimAt`, the field's `DropAimContext`), as its own undo step (`landAimed`), the answer coming
+ * late. `pathOf` reads the made file's path from the action's answer.
+ */
+export async function landMade(
+  aimAt: DropAim,
+  action: string,
+  input: Record<string, unknown>,
+  onChange: (path: string) => void,
+  pathOf: (data: unknown) => string | null = madePath,
+): Promise<void> {
+  const aimed = aimAt()
+  const result = await runAction(action, input, 'ui')
+  const path = result.ok ? pathOf(result.data) : null
+  if (path) landAimed(aimed, basename(path), () => onChange(path))
+}

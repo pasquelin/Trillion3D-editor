@@ -58,7 +58,7 @@ import {
 } from '@/stores/level'
 import { canvasSteps, forgetCanvas, isCanvasDirty, useCanvases } from '@/stores/canvases'
 import { writeLog } from '@/stores/editor'
-import { onFileChange, useProjectStore } from '@/stores/project'
+import { onFileChange, onProjectChange } from '@/stores/project'
 import type { CreatableKind } from './creatable'
 
 /**
@@ -473,8 +473,7 @@ export function startDocumentKinds(): void {
     const reread = opens ? DOCUMENT_KIND_SPECS[opens].reread?.(path) : undefined
     if (reread) holdReread(path, reread)
   })
-  useProjectStore.subscribe((state, previous) => {
-    if (state.fs === previous.fs) return
+  onProjectChange(() => {
     for (const { path, spec } of heldPaths()) spec.discard?.(path)
   })
 }

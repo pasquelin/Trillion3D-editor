@@ -268,6 +268,14 @@ export function aimAtLevel(): () => boolean {
 }
 
 /**
+ * Refuses an action that waited — a file read, files written — once the scene it was asked of is
+ * no longer the one open (`aimAtLevel`): what it would write would land in another.
+ */
+export function requireAimed(aimed: () => boolean, waited: string): void {
+  if (!aimed()) throw new Error(`Another scene was opened while ${waited}: call again`)
+}
+
+/**
  * `aimed` (`aimAtLevel`), and the actors `ids` too: what lands later lands only while their level
  * is the one open and every one of them is still in it.
  */

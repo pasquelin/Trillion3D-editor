@@ -1,7 +1,7 @@
 import { PARTICLE_SYSTEM_EXTENSION, type ParticleSystem } from '@/model/particleSystem'
 import { particleTemplate, type ParticleTemplate } from '@/model/particleTemplates'
 import { templateStem } from '@/features/library/templateWords'
-import { newDocumentPath } from '@/project/documentPaths'
+import { making, newDocumentPath } from '@/project/documentPaths'
 import { writeFolderFor } from '@/project/roleFolders'
 import { projectFs } from '@/stores/project'
 import { particleDocuments } from './particleDocuments'
@@ -15,15 +15,15 @@ export async function createParticleSystemFile(options: {
   name?: string
   folder?: string
 }): Promise<{ path: string; system: ParticleSystem }> {
-  const folder = await writeFolderFor('effects', options.folder)
-  await projectFs().mkdir(folder)
+  const files = projectFs()
   const path = await newDocumentPath({
     name: options.name,
     stem: templateStem('particleSystem', options.template),
-    folder,
+    folder: await writeFolderFor('effects', options.folder),
     extension: PARTICLE_SYSTEM_EXTENSION,
+    files,
   })
   const system = particleTemplate(options.template)
-  await particleDocuments.create(path, system)
+  await making(path, () => particleDocuments.create(path, system))
   return { path, system }
 }

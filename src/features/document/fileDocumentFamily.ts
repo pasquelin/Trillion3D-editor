@@ -6,7 +6,7 @@ import { currentEditGesture, inEditGesture } from '@/core/gesture'
 import { frontPathOf, openDocument, type DocumentKind } from '@/features/shell/documents'
 import { sameValues } from '@/helpers/objects'
 import type { FileDocuments } from '@/stores/fileDocuments'
-import { noProject, projectFs } from '@/stores/project'
+import { noProject, projectFs, requireOpenProject, throwIfProjectChanged } from '@/stores/project'
 import { projectPathsWhere } from '@/features/content/fileOps'
 import { normalizePath } from '@/vfs/types'
 
@@ -69,12 +69,17 @@ export function fileFamily<T>(spec: FileFamilySpec<T>) {
   async function target(path: string | undefined, show = true): Promise<string> {
     const chosen = pathOf(path)
     if (!documents.entryOf(chosen)) {
-      const entry = await projectFs().stat(chosen)
+      const files = projectFs()
+      const entry = await files.stat(chosen)
+      // Another project opened meanwhile: what was looked at is the last one's file.
+      requireOpenProject(files)
       if (entry?.kind !== 'file')
         throw new Error(`No ${noun} at ${chosen}. Make one with ${kind}.create.`)
       try {
         await documents.ensure(chosen)
       } catch (error) {
+        // Another project opened during the read: said as that, never as a file to rewrite.
+        throwIfProjectChanged(error)
         throw new Error(
           `${chosen} is not a valid ${noun} (${messageOf(error)}): replace it whole with ${kind}.set, or fix it with files.write`,
         )
@@ -84,26 +89,28 @@ export function fileFamily<T>(spec: FileFamilySpec<T>) {
     return chosen
   }
 
-  /** Every file of the family in the project, the trash left out. */
-  async function paths(): Promise<string[]> {
-    return projectPathsWhere(projectFs(), isOurs)
-  }
-
   /** The file as held, unsaved edits included; refused when it is not open. */
   function value(path: string): T {
     return documents.held(path).value
   }
 
   /**
-   * What `<kind>.list` answers for each file of the family: its path, what `summary` says of it
-   * and whether a tab holds unsaved changes — or the problem a file that cannot be read has.
+   * What `<kind>.list` answers for each file of the family in the project, the trash left out:
+   * its path, what `summary` says of it and whether a tab holds unsaved changes — or the problem a
+   * file that cannot be read has.
    */
   async function list<S extends object>(summary: (value: T) => S) {
+    const files = projectFs()
+    const listed = await projectPathsWhere(files, isOurs)
+    // Listed in the last project: what this one holds at those paths is not what was listed. The
+    // files are asked for in one turn, before any other project can open.
+    requireOpenProject(files)
     return Promise.all(
-      (await paths()).map(async path => {
+      listed.map(async path => {
         try {
           await target(path, false)
         } catch (error) {
+          throwIfProjectChanged(error)
           return { path, problem: messageOf(error) }
         }
         return { path, ...summary(value(path)), dirty: documents.isDirty(documents.held(path)) }
@@ -168,7 +175,9 @@ export function fileFamily<T>(spec: FileFamilySpec<T>) {
     const chosen = pathOf(path)
     try {
       await target(chosen)
-    } catch {
+    } catch (error) {
+      // Another project opened during the read: its file at that path is no one's to replace.
+      throwIfProjectChanged(error)
       documents.hold(chosen, whole)
       const written = await documents.save(chosen)
       if (!written.ok) {
@@ -253,5 +262,5 @@ export function fileFamily<T>(spec: FileFamilySpec<T>) {
     ]
   }
 
-  return { target, list, edit, replace, held, value, checked, open, historyActions }
+  return { target, list, edit, replace, save, held, value, checked, open, historyActions }
 }

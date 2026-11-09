@@ -7,7 +7,7 @@ import {
   type CollectionState,
 } from '@/helpers/collectionState'
 import type { LibrarySource } from '@/features/cloud/facets'
-import { useProjectStore } from '@/stores/project'
+import { onOpenProjectChange } from '@/stores/project'
 import { FOLDER_ROOT } from '@shared/domain/folder'
 import { dirname, normalizePath } from '@/vfs/types'
 import {
@@ -208,9 +208,4 @@ function resetContentBrowser(): void {
 
 // Reset as the project changes, not after React renders it: an agent that opens a project and
 // reveals a file in the next call must not see its reveal undone by a late effect.
-let shownProject = useProjectStore.getState().record?.id
-useProjectStore.subscribe(state => {
-  if (state.record?.id === shownProject) return
-  shownProject = state.record?.id
-  resetContentBrowser()
-})
+onOpenProjectChange(resetContentBrowser)
