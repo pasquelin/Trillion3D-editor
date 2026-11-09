@@ -863,11 +863,16 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
 
   Le résultat revient toujours en **nouveau calque** au-dessus du calque actif, nommé d'après la
   retouche (« Régénération », « Extension »…) ; il ne remplace aucun pixel et un ⌘Z l'enlève.
-  Plusieurs images rendues font plusieurs calques, numérotés. Agrandir fait d'abord prendre à
-  l'image la taille du résultat, dans la même étape. Une image fermée entre-temps ne reçoit rien :
-  le résultat reste dans `Images/` et le journal le dit. Grisées, ces lignes disent pourquoi : pas
-  de clé, une image en flottants (.hdr, .exr : les modèles prennent et rendent des octets), pas de
-  sélection pour Régénérer.
+  Plusieurs images rendues font plusieurs calques, numérotés. Plus petit ou plus grand que l'image,
+  le résultat est étiré pour la couvrir exactement ; Agrandir fait d'abord prendre à l'image la
+  taille du résultat, dans la même étape. Le calque de Régénérer reçoit en masque la sélection d'au
+  moment de la préparation, contour progressif compris : ce que le modèle a changé hors d'elle ne se
+  voit pas, même si la sélection a changé depuis. Les fichiers de `.ai/` d'une retouche sont effacés
+  quand son travail se termine, réussi ou non ; ceux d'une retouche jamais envoyée le sont à
+  l'ouverture du projet, après un jour. Ni le jeu exporté ni le zip du projet ne les emportent. Une
+  image fermée entre-temps ne reçoit rien : le résultat reste dans `Images/` et le journal le dit.
+  Grisées, ces lignes disent pourquoi : pas de clé, une image en flottants (.hdr, .exr : les modèles
+  prennent et rendent des octets), pas de sélection pour Régénérer.
 - Avec une image au premier plan, la section **Sources** du panneau Génération a une ligne **Image
   ouverte** : Aucune, **L'image entière** (aplatie, telle qu'elle s'affiche) ou **Le calque actif**
   seul, pour une image vers image, une référence ou un guidage. Elle est reprise au moment de

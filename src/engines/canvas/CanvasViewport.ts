@@ -1,8 +1,8 @@
 import { Assets, Container, Sprite, type Texture } from 'pixi.js'
-import { type GroupLayer, type Transform } from './canvasState'
+import { type GroupLayer, type PixelLayer, type Transform } from './canvasState'
 import { sameSize, type Size } from '../core/geometry'
 import type { CanvasTool } from './canvasTool'
-import { containIn, sameViewport, type CanvasView, type Viewport } from './viewport'
+import { laidIn, sameViewport, type CanvasView, type Viewport } from './viewport'
 import { hangPasses, lease } from './canvasEngineSupport2'
 import { CanvasLayerGradings } from './CanvasLayerGradings'
 import { isMaskKey } from './compositor'
@@ -56,10 +56,15 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
    * project) or a blob URL of saved pixels: the engine knows no file system of its own.
    *
    * The version it wrote when the picture filled the surface pixel for pixel — a saved layer read
-   * back, whose bytes then stand for it until it is painted on — else null. `fit` false lays a
-   * picture larger than the document at its own size, centred, rather than shrunk to fit.
+   * back, whose bytes then stand for it until it is painted on — else null. `fit` is the layer's
+   * (`laidIn`): shrunk to fit, at its own size, or stretched over the whole document.
    */
-  async loadInto(layerId: string, url: string, clear = false, fit = true): Promise<number | null> {
+  async loadInto(
+    layerId: string,
+    url: string,
+    clear = false,
+    fit?: PixelLayer['fit'],
+  ): Promise<number | null> {
     const mounting = this.mounting
     const surface = this.surfaces.get(layerId)
     if (!surface || !this.app || !this.state) return null
@@ -87,14 +92,14 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
   protected drawLoadedTexture(
     layerId: string,
     texture: Texture,
-    { clear, fit }: { clear: boolean; fit: boolean },
+    { clear, fit }: { clear: boolean; fit?: PixelLayer['fit'] },
     renderer: NonNullable<NonNullable<typeof this.app>['renderer']>,
     surface: NonNullable<ReturnType<typeof this.surfaces.get>>,
   ): number | null {
     if (!this.state) return null
     const laid = clear
       ? { x: 0, y: 0, width: texture.width, height: texture.height }
-      : containIn(texture, { width: this.state.width, height: this.state.height }, fit)
+      : laidIn(texture, { width: this.state.width, height: this.state.height }, fit)
     this.contents.set(layerId, laid)
     this.corners = { of: null, tool: null, box: null }
     this.overlay.invalidate()
