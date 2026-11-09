@@ -1,9 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerActions } from '@/core/actions/registry'
-import { patchJob, useCompileStore } from '@/features/compile/compileStore'
 import { emptyLevel } from '@/model/factory'
 import { forgetCanvas } from '@/stores/canvases'
-import { compileJob } from '@/testing/compileJob-fixtures'
 import { paintedPicture } from '@/testing/picture-fixtures'
 import { sceneSaveEditedMeanwhile } from '@/testing/scene-fixtures'
 import { i18n } from '@/i18n/i18n'
@@ -33,10 +31,10 @@ const SCENE = 'Scenes/Main.scene.json'
 async function savedClean(
   kind: DocumentKind,
   path: string,
-): Promise<{ saved: true; path: string; compiling: string[] }> {
+): Promise<{ saved: true; path: string }> {
   if (kind === 'level') markLevelSaved()
   else forgetCanvas(path)
-  return { saved: true, path, compiling: [] }
+  return { saved: true, path }
 }
 const SAID = { saveFirst: false, ignoreUnsaved: false }
 
@@ -111,7 +109,7 @@ describe('an export with unsaved documents', () => {
   it('asks a person again about work that came while Save all wrote', async () => {
     hooks.save.mockImplementationOnce(async (_kind, path) => {
       editLevel('rename', level => ({ ...level, name: 'Again' }))
-      return { saved: true, path, compiling: [] }
+      return { saved: true, path }
     })
     hooks.ask.mockResolvedValueOnce('save').mockResolvedValueOnce('discard')
 
@@ -124,7 +122,7 @@ describe('an export with unsaved documents', () => {
   it('tells a person asked again which work was saved already', async () => {
     hooks.save.mockImplementationOnce(async (_kind, path) => {
       editLevel('rename', level => ({ ...level, name: 'Again' }))
-      return { saved: true, path, compiling: [] }
+      return { saved: true, path }
     })
     hooks.ask.mockResolvedValueOnce('save').mockResolvedValueOnce('cancel')
 
@@ -150,27 +148,6 @@ describe('an export with unsaved documents', () => {
     expect(hooks.save).toHaveBeenCalledWith('level', SCENE, 'menu')
     expect(hooks.save).toHaveBeenCalledWith('image', LATE, 'menu')
     forgetCanvas(LATE)
-  })
-
-  // The game packs the compiled models: a model's image saved is in it once its compile is done.
-  it('waits for the compiles its saves started before it goes on', async () => {
-    useCompileStore.setState({ jobs: [compileJob('job-1', 'compiling')] })
-    hooks.save.mockImplementationOnce(async (kind, path) => ({
-      ...(await savedClean(kind, path)),
-      compiling: ['job-1'],
-    }))
-    let settled = false
-    const settling = settleUnsavedBeforeExport('mcp', { ...SAID, saveFirst: true }).then(
-      going => ((settled = true), going),
-    )
-
-    await vi.waitFor(() => expect(hooks.save).toHaveBeenCalled())
-    await new Promise(resolve => setTimeout(resolve, 0))
-    expect(settled).toBe(false)
-
-    patchJob('job-1', { state: 'done' })
-    await expect(settling).resolves.toBe(true)
-    useCompileStore.setState({ jobs: [] })
   })
 
   it('asks nothing when everything is saved', async () => {
@@ -202,7 +179,7 @@ describe('an export with an edited picture that is not a PNG', () => {
     hooks.save.mockImplementationOnce(async () => {
       forgetCanvas(PHOTO)
       paintedPicture(PNG)
-      return { saved: true, path: PNG, compiling: [] }
+      return { saved: true, path: PNG }
     })
 
     await expect(settleUnsavedBeforeExport('mcp', { ...SAID, saveFirst: true })).rejects.toThrow(
@@ -215,7 +192,7 @@ describe('an export with an edited picture that is not a PNG', () => {
   it('tells a person asked again that Save all writes another file beside', async () => {
     hooks.save.mockImplementationOnce(async (_kind, path) => {
       paintedPicture(path)
-      return { saved: true, path, compiling: [] }
+      return { saved: true, path }
     })
     hooks.ask.mockResolvedValueOnce('save').mockResolvedValueOnce('cancel')
 

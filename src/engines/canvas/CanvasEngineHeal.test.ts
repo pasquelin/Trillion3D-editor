@@ -495,6 +495,15 @@ describe('the healing brush', () => {
     expect(patches).toEqual([])
     expect(textures).toEqual([])
   })
+
+  // The layer's own refusal first: a source set there would only meet the padlock.
+  it('asks for no source on a padlocked layer', async () => {
+    const { host, pressesRefused } = await mounted(padlocked(), 'heal')
+
+    strokeBy(host, [100, 100], [140, 100])
+
+    expect(pressesRefused).toEqual([])
+  })
 })
 
 describe('the spot healing brush', () => {

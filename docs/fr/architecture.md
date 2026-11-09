@@ -369,8 +369,9 @@ Un texte et une forme, que Pixi dessine lui-même, gardent une couleur linéaire
 (`inkOn`, `linearOf`). Un remplissage, celui d'un tracé compris, passe par `flood`, qui pose sa
 feuille par `inked` : jamais le blanc de la couverture écrit comme lumière. Une image en octets
 posée sur une image en flottants — une image placée, le PNG d'un calque — est décodée en lumière
-linéaire au moment où elle est dessinée dans la surface (`drawLoadedTexture`, `linearPass`), comme
-la vue la réencode : un gris sRGB 128 devient 0,216, jamais 0,502 délavé. La lumière se lit par
+linéaire au moment où elle est dessinée dans la surface (`drawLoadedTexture`, `linearizing`, une
+passe que le moteur tient comme `straightening`), comme la vue la réencode : un gris sRGB 128
+devient 0,216, jamais 0,502 délavé. La lumière se lit par
 `readLight` (`readFloat`) : ce qui est montré, dessiné dans une texture du format de l'image, rendu
 droit sur le GPU par la passe des lectures en octets (`straightened`), lu par `readPixels` en
 flottants 32 bits. Un pixel opaque revient tel qu'il est tenu ; un pixel translucide en flottants
@@ -466,17 +467,21 @@ l'ouverture (le modèle remplacé entre-temps). Les modèles compilés depuis ce
 dans tout le projet, quel que soit le dossier visé, par la source que nomme leur `.compile.json` —
 qu'un déplacement réécrit —
 (`modelsCompiledFrom`, `compile/sourceModels.ts`, sur `projectFiles` et `untilFilesChange`, tenu à
-jour : l'écriture d'un `.compile.json` relit son dossier, une suppression oublie les dossiers qui
-étaient dessous). Toute écriture d'une source passe par `rewriteSource(source, first, write)` : les
-modèles compilés depuis elle, `write` — `editSource(source, models, edit)`, où chaque modèle garde
-la copie `.original.<ext>` du fichier tel qu'il était d'abord (lue seulement pour un modèle qui n'a
-pas la sienne), refusé avant toute écriture quand aucune compilation ne peut tourner, ou
+jour : un `.compile.json` écrit ou supprimé relit son dossier, une suppression oublie les dossiers
+qui étaient dessous). Toute écriture d'une source passe par `rewriteSource(source, first, write)` :
+les modèles compilés depuis elle, `write` — `editSource(source, models, edit)`, où chaque modèle
+garde la copie `.original.<ext>` du fichier tel qu'il était d'abord (lue seulement pour un modèle
+qui n'a pas la sienne), refusé avant toute écriture quand aucune compilation ne peut tourner, ou
 `restoreOriginal` —, puis la recompilation de chacun, qui rend son travail ou l'erreur qui l'a
 arrêté — la même forme (`compiles`) pour `image.save`, `character.save` et
-`character.restoreSource`, un échec étant aussi dit au journal pour une image. Un export qui
-enregistre d'abord (`saveFirst`, ou « Tout enregistrer ») attend ces compilations avant de
-construire le jeu (`settleUnsavedBeforeExport`, `finishedJob`) : l'archive porte la nouvelle image,
-jamais l'ancienne ni une compilation à moitié écrite. `restoreOriginal` remet le fichier depuis la
+`character.restoreSource`, un échec étant aussi dit au journal pour une image ; sa propre
+recompilation refusée, `character.save` le dit en nommant les travaux des autres modèles, que
+`compile.wait` attend. Un export attend, juste avant de construire le jeu, chaque compilation du
+projet encore en cours, qui que soit qui l'a lancée — un enregistrement, `compile.rebuild`, les
+modèles qu'une scène prépare (`compilesBeforeExport`, sur `waitForJob` sans limite) — et le dit une
+fois au journal : l'archive porte la nouvelle image, jamais l'ancienne ni une compilation à moitié
+écrite. Une compilation échouée ou arrêtée, ou dont le pont s'en va, refuse l'export en nommant le
+modèle. `restoreOriginal` remet le fichier depuis la
 copie de n'importe lequel (un modèle compilé après la première modification n'en a pas) et les
 laisse toutes aller. Une image à côté du `.gltf` est écrite par-dessus, le `.gltf` inchangé
 (`editSource` ne copie rien quand l'édition rend `null`), puis l'onglet de cette image, ou celui
@@ -635,15 +640,17 @@ surface du calque visé, à travers sa place et ses groupes (`sourceFits`, dans 
 au-delà, la lecture était tenue au bord — sa dernière rangée étalée sur la source, en rayures —, ou
 ne trouvait rien, et le trait corrigeait sans grain. Le trait est alors refusé (`sourceOff`), à la
 main comme par un appel : la main l'apprend par le journal (`onPressRefused`, qui dit aussi un
-appui sans source, `sourceUnset`, avec les mots de la table des refus), l'agent par le refus de
-`image.healStroke`. Sur une image en flottants, la réparation garde la lumière au-delà de 1
-(`uLight`) : sur des octets seulement, une couleur est tenue sous son alpha. Les touches suivantes
-qui sortent gardent la retenue au bord. Le correcteur partage la source et le décalage du tampon
-(`sourcePoint`, `sourceOffset`, `takesSource`) ; le trait la tient dans sa part (`Cloning`,
-`Sourcing`), avec sa croix. Les passes des deux correcteurs sont gardées d'un trait à l'autre, comme
-l'adoucisseur (`heals`), et réglées pour chaque trait (`Heal.start`) : épousseter une image clic
-après clic les créait et les libérait à chaque clic — 200 clics du correcteur localisé passent de
-305–312 à 276–284 ms.
+appui sans source, `sourceUnset`, avec les mots de la table des refus — après ceux du calque, que
+le curseur montre), l'agent par le refus de `image.healStroke`. Sur une image en flottants, la
+réparation garde la lumière au-delà de 1 (`uLight`) : sur des octets seulement, une couleur est
+tenue sous son alpha ; et le correcteur localisé note ses morceaux sur la lumière ramenée sous 1,
+`x / (1 + x)` par canal — sur un soleil, chaque écart dépassait la note la plus haute, et tous les
+morceaux se valaient. Les touches suivantes qui sortent gardent la retenue au bord. Le correcteur
+partage la source et le décalage du tampon (`sourcePoint`, `sourceOffset`, `takesSource`) ; le trait
+la tient dans sa part (`Cloning`, `Sourcing`), avec sa croix. Les passes des deux correcteurs sont
+gardées d'un trait à l'autre, comme l'adoucisseur (`heals`), et réglées pour chaque trait
+(`Heal.start`) : épousseter une image clic après clic les créait et les libérait à chaque clic — 200
+clics du correcteur localisé passent de 305–312 à 276–284 ms.
 
 Le correcteur localisé n'a pas de source : il prend le grain d'un de huit morceaux autour de la
 touche, à deux anneaux d'elle aux points du compas, en pixels entiers (`patchesAround`). Le choix
@@ -1039,7 +1046,9 @@ façon (`PIXEL_HERE`, la coordonnée dans son entrée plus le coin de son cadre 
 maillage qui couvre sa cible). Sur une image en flottants, la source d'un look et le look lui-même
 sont dans le format de l'image, ses couleurs en lumière linéaire : la lumière au-delà de 1 traverse
 les styles (un éclat intérieur sur une lumière de 4 en garde plus de 3) ; la distance et les caches,
-qui ne tiennent pas de lumière, restent en octets. Toutes
+qui ne tiennent pas de lumière, restent en octets. Le mode de fusion d'un style (celui de la
+superposition de couleur) suit la règle des calques (`styleRefusal`, `blendRefusal`) : grisé, avec
+sa raison, quand il couperait la lumière. Toutes
 sont compilées et liées une fois sur le GPU avant la première (`failure`) : une qui échoue, et les
 calques se dessinent sans leurs styles, le journal disant pourquoi avec les mots du compilateur —
 jamais un calque vidé. Le `.psd` ne porte pas les effets de Photoshop (`lfx2`) : un calque stylé y

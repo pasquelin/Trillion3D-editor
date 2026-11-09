@@ -796,18 +796,25 @@ export function retryCompile(id: string): Promise<CompileJob> {
   })
 }
 
-/** Resolves once the job is finished, or after `ms` with the job as it stands. */
-export function waitForJob(id: string, ms: number): Promise<CompileJob> {
-  const current = jobById(id)
-  if (!current) return Promise.reject(new Error(`No compile job ${id} (compile.jobs lists them)`))
+/**
+ * Resolves once the job is finished — given `ms`, after that long with the job as it stands, else
+ * however long it takes. A job no longer listed answers as it was last seen. Rejects for one never
+ * listed.
+ */
+export function waitForJob(id: string, ms?: number): Promise<CompileJob> {
+  const first = jobById(id)
+  if (!first) return Promise.reject(new Error(`No compile job ${id} (compile.jobs lists them)`))
+  let seen: CompileJob = first
+  /** The job as it stands — as last seen, once no longer listed. */
+  const now = (): CompileJob => (seen = jobById(id) ?? seen)
   return settledWithin(
-    ms,
+    ms ?? null,
     listener => useCompileStore.subscribe(listener),
     () => {
-      const job = jobById(id)
-      return job && isFinal(job) ? job : undefined
+      const job = now()
+      return isFinal(job) || !jobById(id) ? job : undefined
     },
-    () => jobById(id) ?? current,
+    now,
   )
 }
 

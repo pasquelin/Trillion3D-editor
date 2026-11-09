@@ -166,12 +166,14 @@ vec4 texelAt(vec2 at) {
 
 /**
  * The spot healing brush's choice, a pixel a patch (`uPatches`, the pixel's column): a patch the
- * page says it may take (`uUsable`, a bit a patch) weighed by how its ring differs from the dab's along the turn —
- * the difference's change from point to point, which a constant gap of tone does not move — the
- * turn closed, last point to first, where neither is left out. Its mean a step, over `STEP_MOST`,
- * is written on sixteen bits — the high byte in red, the low in green — and in blue whether the
- * patch may be taken at all. A pixel a patch, so the eight run side by side: in one pixel, the
- * GPU would read the whole ring nine times over, one point after the other.
+ * page says it may take (`uUsable`, a bit a patch) weighed by how its ring differs from the dab's
+ * along the turn — the difference's change from point to point, which a constant gap of tone does
+ * not move — the turn closed, last point to first, where neither is left out. Its mean a step, over
+ * `STEP_MOST`, is written on sixteen bits — the high byte in red, the low in green — and in blue
+ * whether the patch may be taken at all. A float picture's light is read pressed under 1 first,
+ * `x / (1 + x)` a channel (`uLight`): steps of a sun's light would fill `STEP_MOST` whatever the
+ * patch, and every patch score the same. A pixel a patch, so the eight run side by side: in one
+ * pixel, the GPU would read the whole ring nine times over, one point after the other.
  */
 const SCORING = /* glsl */ `${FRAGMENT_PRELUDE}
 ${PIXEL_HERE}
@@ -179,8 +181,13 @@ uniform vec2 uCentre;
 uniform float uRing;
 uniform float uScoreSamples;
 uniform int uUsable;
+uniform float uLight;
 ${SURFACE_READ}
 ${WALKING}
+vec4 scored(vec2 at) {
+  vec4 read = surfaceAt(at);
+  return uLight > 0.5 ? vec4(read.rgb / (1.0 + read.rgb), read.a) : read;
+}
 void main(void) {
   // Not \`patch\`, which GLSL ES 3.00 reserves: the pass would not compile, and choose nothing.
   int candidate = int(here().x);
@@ -203,7 +210,7 @@ void main(void) {
     if (ahead(dir)) chained = false;
     else {
       vec2 point = uCentre + dir * uRing;
-      vec4 gap = surfaceAt(point) - surfaceAt(point + shift);
+      vec4 gap = scored(point) - scored(point + shift);
       if (chained) {
         score += dot(abs(gap - last), vec4(1.0));
         steps += 1.0;
@@ -405,6 +412,7 @@ function createSpot(): Spot {
         uScoreSamples: { value: LEAST_SCORE, type: 'f32' },
         uAhead: { value: [0, 0], type: 'vec2<f32>' },
         uUsable: { value: 0, type: 'i32' },
+        uLight: { value: 0, type: 'f32' },
       },
     },
   })
@@ -434,6 +442,7 @@ function startSpot(spot: Spot, surface: Texture): void {
   const score = uniformsOf(spot.scoring, 'scoreUniforms')
   const place = uniformsOf(spot.placing, 'placeUniforms')
   for (const uniforms of [score, place]) if (uniforms) uniforms.uSurfaceSize = size
+  if (score) score.uLight = isFloatFormat(formatOf(surface)) ? 1 : 0
 }
 
 /** Sets the passes for a ring of `tuned.ring`: what a patch was scored for no longer holds. */

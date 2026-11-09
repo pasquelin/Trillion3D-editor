@@ -10,12 +10,11 @@ import {
   rereadSettled,
   startDocumentKinds,
 } from '@/features/document/documentKinds'
-import { saveDocument } from '@/features/shell/Document/closeTab'
 import { followOpenDocuments } from '@/features/shell/Document/documentFollow'
 import { gltfImages, heldImage } from '@/runtime/gltfImages'
 import { materialEdits, saveMaterials } from '@/features/character/materialEdits'
 import { modelSourceFacts } from '@/features/character/modelSource'
-import { modelsOf, restoreOriginal } from '@/features/character/sourceFile'
+import { restoreOriginal, rewriteSource } from '@/features/character/sourceFile'
 import { followStoredPaths } from '@/project/storedPaths'
 import { addNotify } from '@/features/character/motionNotifies'
 import { libraryWalk } from '@/runtime/animation/motion-fixtures'
@@ -308,18 +307,6 @@ describe("a model's image in the image editor", () => {
     expect(canvasEntryOf(PNG_PATH)?.history.past).toHaveLength(1)
   })
 
-  // What an export waits for before it packs the game (`settleUnsavedBeforeExport`).
-  it('tells ⌘S and a close the compiles its save started', async () => {
-    await opened(PNG_PATH)
-    stroke(PNG_PATH)
-
-    expect(await saveDocument('image', PNG_PATH, 'ui')).toEqual({
-      saved: true,
-      path: PNG_PATH,
-      compiling: ['job-1'],
-    })
-  })
-
   it('keeps its kind: a JPEG is encoded back as a JPEG', async () => {
     await opened(JPEG_PATH)
     stroke(JPEG_PATH)
@@ -381,10 +368,14 @@ describe("a model's image in the image editor", () => {
     await fs.write('Levels/Props/CrateHi/.compile.json', JSON.stringify({ source: SOURCE }))
     await fs.write('Levels/Props/CrateHi/native/full/manifest.json', '{}')
 
-    const models = await modelsOf(SOURCE, HI)
-    await restoreOriginal(SOURCE, models)
+    let models: readonly string[] = []
+    const compiles = await rewriteSource(SOURCE, HI, async told => {
+      models = told
+      await restoreOriginal(SOURCE, told)
+    })
 
     expect(models).toEqual([HI, MANIFEST])
+    expect(compiles.map(({ model }) => model)).toEqual([HI, MANIFEST])
     expect(await fs.read(SOURCE)).toEqual(before)
     expect(await fs.stat('Models/Crate/.original.glb')).toBeNull()
   })

@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next'
-import { BLEND_MODES } from '@shared/domain/canvasBlend'
+import type { BlendMode } from '@shared/domain/canvasBlend'
 import { colourOf } from '@shared/domain/color'
 import { PropertyRow } from '@/components/PropertyRow'
 import { PropertySection } from '@/components/PropertySection'
+import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
-import type { Layer, LayerStyle, LayerStyleKind } from '@/engines/canvas/canvasState'
+import type { CanvasState, Layer, LayerStyle, LayerStyleKind } from '@/engines/canvas/canvasState'
 import {
   defaultStyle,
   GLOW_SOURCES,
@@ -19,9 +20,17 @@ import {
 import { ChoiceRow, ColorRow } from '@/features/details/fields'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT } from '@/helpers/tooltip'
+import { blendHint, blendOptions } from './blendOptions'
 import { STYLE_WORDS, styleFieldWords } from './layerWords'
 
-type Props = { path: string; layer: Layer; kind: LayerStyleKind; style: LayerStyle }
+type Props = {
+  path: string
+  /** The picture's depth: on a float picture, the blends that would cut its light are greyed. */
+  state: Pick<CanvasState, 'depth'>
+  layer: Layer
+  kind: LayerStyleKind
+  style: LayerStyle
+}
 
 /** The step each number's slider takes. */
 const STEPS: Record<StyleNumber, number> = {
@@ -39,7 +48,7 @@ const STEPS: Record<StyleNumber, number> = {
  * its row's, and Delete or the panel's bin removes it — as an adjustment picked there shows
  * (`LayerAdjustmentDetails`). Shown switched off too: its settings are kept for when it is back.
  */
-export function LayerStyleDetails({ path, layer, kind, style }: Props) {
+export function LayerStyleDetails({ path, state, layer, kind, style }: Props) {
   const { t } = useTranslation()
   const set = (fields: Partial<Record<keyof LayerStyle, unknown>>) =>
     act('image.setLayerStyle', { path, layerId: layer.id, style: kind, ...fields }, 'ui')
@@ -80,7 +89,17 @@ export function LayerStyleDetails({ path, layer, kind, style }: Props) {
       case 'source':
         return choice(style.source, GLOW_SOURCES, 'layerStyle.sources')
       case 'blend':
-        return choice(style.blend, BLEND_MODES, 'blend')
+        return (
+          <SelectField<BlendMode>
+            key={field}
+            label={label}
+            hint={HINT_LEFT(blendHint(hint, state))}
+            value={style.blend}
+            options={blendOptions(state, t)}
+            scId={handle}
+            onChange={blend => set({ blend })}
+          />
+        )
       default: {
         const range = styleRange(kind, field)
         return (
