@@ -43,7 +43,8 @@
       "setActorPartition": "किसी ऐक्टर का HLOD और स्ट्रीमिंग सेट करें",
       "setDefaultHlodLayer": "सीन की HLOD लेयर चुनें",
       "setHlodForever": "आख़िरी HLOD मॉडल को किसी भी दूरी पर दिखाएं",
-      "buildHlod": "सीन के HLOD बिल्ड करें"
+      "buildHlod": "सीन के HLOD बिल्ड करें",
+      "separate": "टुकड़ों में अलग करें"
     },
     "project": {
       "list": "प्रोजेक्ट की सूची दें",
@@ -225,8 +226,7 @@
       "setHlodLayers": "मॉडल की HLOD लेयर सेट करें",
       "renameHlodLayer": "HLOD लेयर का नाम बदलें",
       "setPartitionGrids": "मॉडल की स्ट्रीमिंग ग्रिड सेट करें",
-      "renameGrid": "स्ट्रीमिंग ग्रिड का नाम बदलें",
-      "showModelSettings": "कंपाइल सेटिंग…"
+      "renameGrid": "स्ट्रीमिंग ग्रिड का नाम बदलें"
     },
     "gui": {
       "list": "इंटरफ़ेस की सूची दें",
@@ -551,7 +551,9 @@
     "model": {
       "setAnimation": "मॉडल का एनिमेशन सेट करें",
       "listClips": "मॉडल की क्लिप सूचीबद्ध करें",
-      "listImages": "मॉडल की इमेज सूचीबद्ध करें"
+      "listImages": "मॉडल की इमेज सूचीबद्ध करें",
+      "open": "मॉडल खोलें",
+      "save": "मॉडल सहेजें"
     },
     "animation": {
       "library": "एनिमेशन लाइब्रेरी सूचीबद्ध करें",

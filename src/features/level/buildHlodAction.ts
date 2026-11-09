@@ -1,16 +1,16 @@
 import { z } from 'zod'
-import { defineAction, runQuietly, type ActionDef } from '@/core/actions/registry'
+import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { compileUnavailable } from '@/features/compile/compileAvailability'
-import { isFinal, jobById, newestCompileOf, useCompileStore } from '@/features/compile/compileStore'
+import { isFinal, newestCompileOf, useCompileStore } from '@/features/compile/compileStore'
+import { followInStatusLine } from '@/features/compile/followJobs'
 import { jobSummary } from '@/features/compile/jobSummary'
 import { sceneWorldOf } from '@/features/compile/sceneWorld'
 import { BUILT_WORLD_FILE, sceneHlodFolder } from '@/features/compile/worldFile'
 import { partitionOf } from '@/features/level/partitionRule'
 import { i18n } from '@/i18n/i18n'
 import type { Level } from '@/model/level'
-import { noLevel, requireLevel, useLevelStore } from '@/stores/level'
+import { noScene, requireLevel, useLevelStore } from '@/stores/level'
 import { projectFs } from '@/stores/project'
-import { startTask } from '@/stores/tasks'
 import { decoder, joinPath } from '@/vfs/types'
 
 /**
@@ -18,39 +18,6 @@ import { decoder, joinPath } from '@/vfs/types'
  * over all of them, into a folder beside the scene; what the edit view then draws in their place.
  * Saving the scene asks for it (`buildHlodOnSave`): nobody has to think of it.
  */
-
-/**
- * A build's row in the status line, with its Stop: it runs while the author goes on editing, and
- * says what was asked — the HLOD —, never the compile under it.
- */
-function followInStatusLine(jobId: string): void {
-  startTask(
-    i18n.t('actions.level.buildHlod'),
-    watch =>
-      new Promise<null>(resolve => {
-        let unfollow = () => {}
-        const end = () => {
-          unfollow()
-          resolve(null)
-        }
-        const check = () => {
-          const job = jobById(jobId)
-          if (!job || isFinal(job)) return end()
-          watch.onStep?.(job.ratio, 1)
-        }
-        unfollow = useCompileStore.subscribe(check)
-        watch.signal?.addEventListener(
-          'abort',
-          () => {
-            void runQuietly('compile.cancel', { jobId })
-            end()
-          },
-          { once: true },
-        )
-        check()
-      }),
-  )
-}
 
 /** The world the scene's last build was made from, or null before any. */
 async function keptWorld(scene: string): Promise<string | null> {
@@ -74,7 +41,7 @@ const BUILD_HLOD: ActionDef = defineAction({
     background: z.boolean().default(false),
   }),
   risk: 'files',
-  unavailable: () => noLevel() ?? compileUnavailable(),
+  unavailable: () => noScene() ?? compileUnavailable(),
   run: async ({ ifChanged, background }) => {
     const level = requireLevel()
     const scene = useLevelStore.getState().path
@@ -121,7 +88,7 @@ async function startBuild(
     target: sceneHlodFolder(scene),
     options: threads === null ? built.options : { ...built.options, threads },
   })
-  followInStatusLine(job.id)
+  followInStatusLine(i18n.t('actions.level.buildHlod'), [job.id])
   return { ...jobSummary(job), actors: built.actors.length, leftOut: built.leftOut }
 }
 

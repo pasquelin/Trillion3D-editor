@@ -119,7 +119,7 @@ export const imageMime = (image: GltfImage, bytes: Uint8Array | null): string | 
  * The images each texture shows: its own source, and those an extension gives (WebP, KTX2…), by
  * the extension's name — a reader that knows the extension shows that one, any other the source.
  */
-function textureImages(json: Json): { image: number; via: string | null }[][] {
+export function textureImages(json: Json): { image: number; via: string | null }[][] {
   return listOf(json, 'textures').map(texture => {
     if (!isRecord(texture)) return []
     const own = numberOf(texture.source)

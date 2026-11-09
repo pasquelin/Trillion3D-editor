@@ -20,17 +20,32 @@ import { useFrontPicture } from '@/features/image/components/frontPicture'
 import { Outliner } from '@/features/outliner/Outliner'
 import { OutlinerActions } from '@/features/outliner/OutlinerActions'
 import { useEditorStore } from '@/stores/editor'
+import { documentIn, modelDocumentKey, useLevelStore } from '@/stores/level'
 import { GuiDetails } from './GuiDetails'
 import { GuiOutliner } from './GuiOutliner'
 
 /**
- * The Outliner and the Details panel answer for the document in front: the level's actors, or
- * the tree and the properties of the interface whose tab is up (ADS's `GuiTree` dock tool).
+ * A model's tab in front whose scene is not open — read still, or waiting for its compile, for one
+ * with a skeleton —: the panels show nothing of the scene behind it.
+ */
+function useModelWaiting(): boolean {
+  const model = useFrontPath('model')
+  return useLevelStore(
+    state => model !== null && documentIn(state, modelDocumentKey(model)) === null,
+  )
+}
+
+/**
+ * The Outliner and the Details panel answer for the document in front: the actors of the level —
+ * the scene, or a model open as one —, or the tree and the properties of the interface whose tab
+ * is up (ADS's `GuiTree` dock tool).
  */
 export function OutlinerPanel() {
   const gui = useFrontPath('gui')
+  const waiting = useModelWaiting()
   // `key`: the tree's fold state opens on the root's id, which differs per interface.
-  return gui ? <GuiOutliner key={gui} documentId={gui} /> : <Outliner />
+  if (gui) return <GuiOutliner key={gui} documentId={gui} />
+  return waiting ? null : <Outliner />
 }
 
 /** The level's folder and fold buttons; nothing while an interface is in front. */
@@ -52,7 +67,7 @@ export function DetailsPanel() {
   // A character's tab in front: what the model is made of.
   const character = useFrontPath('character')
   // A model still compiling has no details of its own, and shows no one else's.
-  const compiling = useFrontPath('model')
+  const compiling = useModelWaiting()
   // A picture's tab in front: the picture, then its armed layer.
   const picture = useFrontPicture()
   // In Landscape mode the armed world layer is the selection the Details show.

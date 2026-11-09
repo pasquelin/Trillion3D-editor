@@ -174,10 +174,12 @@ export function CharacterDocument({ path }: { path: string }) {
             role="status"
             className="text-muted absolute inset-0 m-0 flex items-center justify-center text-xs"
           >
-            {status !== 'loading'
+            {/* Reading the model and receiving its pages are one wait to the reader: one sentence,
+                its share once known. */}
+            {status !== 'loading' && status !== 'waiting'
               ? t(`character.document.${status}`)
               : pages === null
-                ? t('common.loading')
+                ? t('character.document.waiting')
                 : t('character.document.loadingShare', {
                     percent: formatPercent(pages, i18n.language),
                   })}

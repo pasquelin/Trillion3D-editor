@@ -22,7 +22,8 @@ import { actorById, isWithin } from '@/model/hierarchy'
 import type { Actor } from '@/model/level'
 import { samePosesAside } from '@/model/sameButPose'
 import { currentOverrides } from '@/stores/bindings'
-import { useLevelStore } from '@/stores/level'
+import { KIND_ICON } from '@/features/content/kindStyle'
+import { editsModel, useLevelStore } from '@/stores/level'
 import { useTreeFolds } from '@/stores/treeFolds'
 import { useEditorStore } from '@/stores/editor'
 import { useActorClipboard } from '@/features/level/clipboardActions'
@@ -54,6 +55,8 @@ export function Outliner() {
 function OutlinerTree() {
   const { t, i18n } = useTranslation()
   const language = i18n.language
+  // The model's name, when a model open as a scene is edited: its tree's root.
+  const model = useLevelStore(state => (editsModel(state) ? (state.level?.name ?? '') : null))
   const actors = useActorsPosesAside()
   const selection = useLevelStore(state => state.selection)
   const renaming = useOutlinerRename(state => state.renaming)
@@ -275,6 +278,9 @@ function OutlinerTree() {
                   />
                 ))}
               </>
+            ) : model ? (
+              // A model open as a scene is no scene: its root is the model, by its name.
+              <Row icon={KIND_ICON.model} title={model} />
             ) : (
               <Row icon={mdiCubeOutline} title={t('outliner.root')} />
             )

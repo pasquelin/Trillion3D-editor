@@ -1,18 +1,7 @@
-import { useEffect, useState } from 'react'
 import type { CompiledNode, CompiledNodeList } from 'trillion3d'
 import { cachedOn } from '@/engines/core/cachedOn'
-import { useLatest } from '@/hooks/useLatest'
-import {
-  aimAtProject,
-  fileRevision,
-  onFileChange,
-  projectFs,
-  useProjectStore,
-  type ProjectAim,
-} from '@/stores/project'
+import { aimAtProject, fileRevision, projectFs, type ProjectAim } from '@/stores/project'
 import type { FileSystem } from '@/vfs/types'
-import { isAtOrUnder } from '@shared/domain/folder'
-import { messageOf } from '@shared/guards'
 import { PAGE_BLOCKS } from './compileRoute'
 import type { ObjectKey, Options } from './hlodModel'
 import { listSourceNodes } from './jobs'
@@ -108,49 +97,4 @@ export async function readModelObjects(source: string, options: Options): Promis
   const oldest = made.keys().next().value
   if (made.size > KEPT && oldest !== undefined) made.delete(oldest)
   return listed
-}
-
-export type ObjectsRead = {
-  nodes: ModelObject[] | null
-  error: string | null
-  /** The page cannot run its compiler, which lists the nodes. */
-  blocked: boolean
-}
-
-/** The source's objects, listed again whenever the editor writes or removes the source, or an
- *  option a listing reads changes. */
-export function useModelObjects(source: string | null, options: Options): ObjectsRead {
-  const [read, setRead] = useState<ObjectsRead & { source: string | null }>({
-    nodes: null,
-    error: null,
-    blocked: false,
-    source: null,
-  })
-  const fs = useProjectStore(state => state.fs)
-  const [revision, setRevision] = useState(0)
-  const latest = useLatest(options)
-  const listing = JSON.stringify(listingOptions(options))
-  useEffect(() => {
-    if (source === null) return
-    return onFileChange(change => {
-      if (isAtOrUnder(source, change.path)) setRevision(count => count + 1)
-    })
-  }, [source])
-  useEffect(() => {
-    if (source === null || fs === null) return
-    let live = true
-    const settle = (next: ObjectsRead) => live && setRead({ ...next, source })
-    void pageBlock().then(block =>
-      block
-        ? settle({ nodes: null, error: null, blocked: true })
-        : readModelObjects(source, latest.current).then(
-            nodes => settle({ nodes, error: null, blocked: false }),
-            (error: unknown) => settle({ nodes: null, error: messageOf(error), blocked: false }),
-          ),
-    )
-    return () => {
-      live = false
-    }
-  }, [source, fs, revision, listing, latest])
-  return read.source === source ? read : { nodes: null, error: null, blocked: false }
 }

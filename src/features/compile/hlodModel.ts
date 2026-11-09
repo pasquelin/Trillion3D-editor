@@ -53,7 +53,7 @@ export function hlodForm(options: Options): HlodForm {
  * (`hlodRefusal`). A field set to null counts as left out, as the compiler reads it; the expert
  * form's layers are the compiler's to check.
  */
-export type HlodProblem =
+type HlodProblem =
   | { reason: 'mixed' }
   | { reason: 'field'; field: string }
   | { reason: 'levels'; value: string; min: number; max: number }
@@ -61,7 +61,7 @@ export type HlodProblem =
 
 const present = (value: unknown) => value !== undefined && value !== null
 
-export function hlodProblem(hlod: unknown): HlodProblem | null {
+function hlodProblem(hlod: unknown): HlodProblem | null {
   if (!isPlainRecord(hlod)) return null
   if ('layers' in hlod) return present(hlod.levels) ? { reason: 'mixed' } : null
   const unknown = Object.keys(hlod).find(field => !SIMPLE_FIELDS.includes(field))
@@ -185,21 +185,6 @@ export const ancestorsOf = (layers: readonly HlodLayer[], name: string): string[
 /** Whether `name`'s parents come back to it. */
 export const loopsBack = (layers: readonly HlodLayer[], name: string): boolean =>
   walkChain(name, byName(layers)).next === name
-
-/**
- * What a layer may name as parent: neither itself nor what stands under it, whose parents would
- * come back to it. Its current one stays listed, even in a stored loop: from there it is repaired.
- */
-export const parentChoices = (
-  layers: readonly HlodLayer[],
-  name: string,
-  current: string | null,
-): string[] =>
-  layers
-    .map(layerName)
-    .filter(
-      other => other === current || (other !== name && !ancestorsOf(layers, other).includes(name)),
-    )
 
 /** The engine's own default chain: the layers its compiler makes of a bare `hlod`. */
 export const ENGINE_CHAIN: readonly HlodLayer[] = layersOf({ hlod: {} })
@@ -531,38 +516,6 @@ const assignRules = (options: Options): JsonRecord[] => records(rawAssign(option
 
 const ownAssign = (options: Options, key: ObjectKey): JsonRecord | undefined =>
   assignRules(options).find(rule => namesObject(rule.match, key))
-
-/**
- * The layer the compiler puts an object in (`hlod.assign`, the first rule naming it in order —
- * its own among them, put first as the editor writes it —, none for the default layer), the one
- * the other rules alone would, and whether a rule that may name it before that leaves it unsure.
- */
-export function assignOf(
-  options: Options,
-  object: ObjectNames,
-  own: ObjectKey,
-): { shown: string | null; besides: string | null; unsure: boolean } {
-  let shown: string | null | undefined
-  let besides: string | null | undefined
-  let unsure = false
-  for (const rule of assignRules(options)) {
-    // Every rule naming its key is its own: a write of its layer takes them all away.
-    const isOwn = namesObject(rule.match, own)
-    const named = isOwn || namesOf(rule.match)(object)
-    // Unsure: a rule that may name it stands before the layer it takes besides its own.
-    if (named === null) unsure = true
-    else if (named) {
-      const layer = text(rule.layer)
-      if (shown === undefined) shown = layer
-      if (!isOwn) {
-        // Read: no rule after it changes what the object shows or takes besides its own.
-        besides = layer
-        break
-      }
-    }
-  }
-  return { shown: shown ?? null, besides: besides ?? null, unsure }
-}
 
 function ownRule(options: Options, key: ObjectKey): JsonRecord | undefined {
   const settings = options.objectSettings

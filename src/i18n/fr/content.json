@@ -67,8 +67,6 @@
       "openHint": "Une scène s’ouvre dans la vue, un script dans l’éditeur de code, une image ou une vidéo dans une visionneuse, et une image rangée sous Skyboxes dans le ciel qu’elle fait",
       "place": "Placer dans la scène",
       "placeHint": "Ajoute le modèle à la scène ouverte, à l’origine ; glissez-le dans la vue pour le poser là où vous le lâchez",
-      "compileSettings": "Réglages de compilation…",
-      "compileSettingsHint": "Ouvre les réglages de compilation de ce modèle : ses couches HLOD, ses grilles de chargement et chacun de ses objets, puis Recompiler",
       "reveal": "Afficher dans le dossier",
       "revealHint": "Parcourir le dossier qui le contient",
       "copyPath": "Copier le chemin",
@@ -264,7 +262,6 @@
       "oneFile": "Sélectionnez un seul fichier.",
       "twoFiles": "Sélectionnez au moins deux fichiers.",
       "fileOnly": "Réservé aux fichiers : sélectionnez-en un.",
-      "modelsOnly": "Réservé aux modèles.",
       "unused": "Aucun acteur de la scène ne l’utilise.",
       "searchOnly": "Il est déjà dans le dossier affiché : utile depuis une recherche.",
       "fixed": "Ce dossier du projet reste à sa place."

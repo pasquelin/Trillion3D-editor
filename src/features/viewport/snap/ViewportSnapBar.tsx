@@ -14,6 +14,7 @@ import { HINT_BOTTOM, tipFor } from '@/helpers/tooltip'
 import { widestOf } from '@/helpers/widest'
 import { useSettings } from '@/stores/appearance'
 import { useEditorStore } from '@/stores/editor'
+import { editsModel, useLevelStore } from '@/stores/level'
 import { snapArmed, type SnapKind } from '../snapping'
 import { SNAP_STEP_CONTROLS, useSnapReading } from './snapControls'
 import { snapBarWaits, viewIsFlat } from './snapBarWaits'
@@ -48,6 +49,7 @@ type ViewportSnapBarProps = {
  */
 export function ViewportSnapBar({ after, overGame }: ViewportSnapBarProps) {
   const { t } = useTranslation()
+  const model = useLevelStore(editsModel)
   const snap = useEditorStore(
     useShallow(state => ({
       snapping: state.snapping,
@@ -98,11 +100,21 @@ export function ViewportSnapBar({ after, overGame }: ViewportSnapBarProps) {
       style={besideColumn(after)}
       extras={
         <>
-          <GreyedGroup reason={said(waits.bar)} hint={HINT_BOTTOM} className="flex items-center">
-            <ViewportModeControl />
-          </GreyedGroup>
+          {/* Landscape and foliage are the scene's: a model has Select alone, and nothing to
+              choose until it can be sculpted. */}
+          {!model && (
+            <>
+              <GreyedGroup
+                reason={said(waits.bar)}
+                hint={HINT_BOTTOM}
+                className="flex items-center"
+              >
+                <ViewportModeControl />
+              </GreyedGroup>
 
-          <Separator />
+              <Separator />
+            </>
+          )}
 
           <GreyedGroup reason={said(waits.speed)} hint={HINT_BOTTOM} className="flex items-center">
             <ViewportSpeedControl />
@@ -176,9 +188,14 @@ export function ViewportSnapBar({ after, overGame }: ViewportSnapBarProps) {
           ))}
 
           {/* Last, behind its own rule: starting a game is not one of the things one changes
-              WHILE manipulating, and it is the only control of this bar that leaves the editor. */}
-          <Separator />
-          <ViewportSnapPlay />
+              WHILE manipulating, and it is the only control of this bar that leaves the editor.
+              A game is played in the scene: a model has none. */}
+          {!model && (
+            <>
+              <Separator />
+              <ViewportSnapPlay />
+            </>
+          )}
         </>
       }
     />

@@ -64,16 +64,16 @@
       "openGraphHint": "Abre este grafo en el editor de grafos de animación"
     },
     "document": {
-      "tools": "Herramientas del personaje",
+      "tools": "Herramientas del modelo",
       "frame": "Encuadrar",
-      "frameHint": "Vuelve a encuadrar todo el personaje en la vista",
-      "label": "Vista previa del personaje",
+      "frameHint": "Vuelve a encuadrar todo el modelo",
+      "label": "Vista previa del modelo",
       "starting": "Iniciando el motor…",
-      "waiting": "Esperando al personaje…",
+      "waiting": "Cargando el modelo…",
       "loading": "Leyendo y adaptando el movimiento…",
       "loadingShare": "Cargando el modelo… {{percent}}",
       "unsupported": "Este navegador no tiene WebGPU: la vista previa no se puede mostrar.",
-      "failed": "No se ha podido cargar este personaje.",
+      "failed": "No se pudo cargar este modelo.",
       "origins": {
         "library": "Biblioteca",
         "import": "Importación",
@@ -286,11 +286,6 @@
       "bones_one": "{{count}} hueso",
       "bones_many": "{{count, number}} huesos",
       "bones_other": "{{count}} huesos",
-      "restoreOriginal": "Volver al original",
-      "restoreOriginalHint": "Restablece el archivo fuente tal como estaba antes de tus cambios guardados y luego recompila el modelo.",
-      "restoreTitle": "¿Volver al original?",
-      "restoreConfirm": "El archivo fuente vuelve a ser como era antes de tu primer cambio guardado, y el modelo se recompila. Todo lo que hayas guardado desde entonces se perderá.",
-      "restoreDo": "Volver al original",
       "staleSource": "El archivo de origen ha cambiado desde la última compilación: recompile para volver a ver sus mapas e imágenes."
     },
     "window": {

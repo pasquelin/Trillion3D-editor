@@ -64,16 +64,16 @@
       "openGraphHint": "Bu grafiği animasyon grafiği düzenleyicisinde açar"
     },
     "document": {
-      "tools": "Karakter araçları",
+      "tools": "Model araçları",
       "frame": "Çerçevele",
-      "frameHint": "Tüm karakteri yeniden görüntüye getirir",
-      "label": "Karakter önizlemesi",
+      "frameHint": "Modelin tamamını yeniden görünüme getirir",
+      "label": "Model önizlemesi",
       "starting": "Motor başlatılıyor…",
-      "waiting": "Karakter bekleniyor…",
+      "waiting": "Model yükleniyor…",
       "loading": "Hareket okunuyor ve uyarlanıyor…",
       "loadingShare": "Model yükleniyor… {{percent}}",
       "unsupported": "Bu tarayıcıda WebGPU yok: önizleme gösterilemiyor.",
-      "failed": "Bu karakter yüklenemedi.",
+      "failed": "Bu model yüklenemedi.",
       "origins": {
         "library": "Kitaplık",
         "import": "İçe aktarma",
@@ -286,11 +286,6 @@
       "bones_one": "{{count}} kemik",
       "bones_many": "{{count, number}} kemik",
       "bones_other": "{{count}} kemik",
-      "restoreOriginal": "Orijinaline dön",
-      "restoreOriginalHint": "Kaynak dosyayı, kaydettiğiniz değişikliklerden önceki haline geri koyar, ardından modeli yeniden derler.",
-      "restoreTitle": "Orijinale dönülsün mü?",
-      "restoreConfirm": "Kaynak dosya, ilk kaydettiğiniz değişiklikten önceki haline döner ve model yeniden derlenir. Bundan sonra kaydettiğiniz her şey kaybolur.",
-      "restoreDo": "Orijinale dön",
       "staleSource": "Kaynak dosya son derlemeden beri değişti: haritalarını ve görüntülerini yeniden görmek için yeniden derleyin."
     },
     "window": {

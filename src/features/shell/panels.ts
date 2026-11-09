@@ -65,9 +65,13 @@ export type PanelId = z.infer<typeof PanelIdSchema>
 /**
  * What the tab in front must be for a placement to be offered — ADS's `ToolPlacement.requires`.
  * Absent rather than greyed: its rail icon goes, and the half it held falls back.
- * - `levelDocument`: the level, or a sequence docked under its viewport — what the level's own
- *   panels act on. No tab at all reads as the level: the editor opens on it.
- * - `outlinedDocument`: what the Outliner lists, a level or an interface (`OutlinerPanel`).
+ * - `levelDocument`: the level, a sequence docked under its viewport, or a model open as a scene —
+ *   what the scene editor's own panels act on. No tab at all reads as the level: the editor opens
+ *   on it.
+ * - `sceneDocument`: the level or one of its sequences, never a model: what only a scene holds —
+ *   its terrain, its foliage, how its image is rendered.
+ * - `outlinedDocument`: what the Outliner lists, a level (a model open as one) or an interface
+ *   (`OutlinerPanel`).
  * - `detailedDocument`: what the column's Details reads, a level's actor, an interface's element or
  *   a character's motion. A code, picture, sound, control map or animation graph tab has nothing
  *   there: Details would read out the scene's selected actor, which says nothing of that file.
@@ -82,6 +86,7 @@ export type PanelId = z.infer<typeof PanelIdSchema>
 export type PanelRequirement =
   | 'openDocument'
   | 'levelDocument'
+  | 'sceneDocument'
   | 'outlinedDocument'
   | 'detailedDocument'
   | 'materialGraph'
@@ -163,14 +168,14 @@ const PANEL_PLACEMENTS: readonly PanelPlacement[] = [
     id: 'landscape',
     zone: 'left',
     slot: 'primary',
-    requires: 'levelDocument',
+    requires: 'sceneDocument',
   },
   // Foliage mode's palette and brush, in Place Actors' place too.
   {
     id: 'foliage',
     zone: 'left',
     slot: 'primary',
-    requires: 'levelDocument',
+    requires: 'sceneDocument',
   },
   // The material in front, lit on its shape, in the corner the level gives Place Actors: the
   // centre is the graph's. Not an instance's, whose centre is this preview already.
@@ -269,7 +274,7 @@ const PANEL_PLACEMENTS: readonly PanelPlacement[] = [
     id: 'quality',
     zone: 'right',
     slot: 'secondary',
-    requires: 'levelDocument',
+    requires: 'sceneDocument',
   },
   // What the graph costs and what the engine refuses in it, across the band like every list read
   // a row at a time, beside the Content Browser rather than taking turns with it.
@@ -386,11 +391,12 @@ export function meets(requires: PanelRequirement | undefined, state: PanelState)
   const kind = state.documentKind
   if (kind === null) return requires === undefined
   if (requires === 'openDocument') return true
-  const level = kind === 'level' || kind === 'levelSequence'
+  // A model open as a scene is worked in the scene editor, with the scene's own panels.
+  const level = kind === 'level' || kind === 'levelSequence' || kind === 'model'
   if (requires === 'levelDocument') return level
+  if (requires === 'sceneDocument') return level && kind !== 'model'
   if (requires === 'outlinedDocument') return level || kind === 'gui'
-  if (requires === 'detailedDocument')
-    return level || kind === 'gui' || kind === 'character' || kind === 'model'
+  if (requires === 'detailedDocument') return level || kind === 'gui' || kind === 'character'
   // A material still being read counts as one with a graph, the commonest: an instance's panels
   // then go once it is read, rather than every material's arriving late.
   const instance = state.materialType === 'instance'
@@ -443,8 +449,9 @@ export function panelRefusal(id: PanelId, state: PanelState = panelStateOf()): s
  */
 const REFUSAL_WORDS: Record<PanelRequirement, string> = {
   openDocument: 'any document',
-  levelDocument: 'the level (or one of its sequences)',
-  outlinedDocument: 'the level or an interface',
+  levelDocument: 'the level (or one of its sequences), or a model open as a scene',
+  sceneDocument: 'the level (or one of its sequences)',
+  outlinedDocument: 'the level (or a model open as a scene) or an interface',
   detailedDocument: 'the level (or one of its sequences), an interface or a character',
   materialGraph: 'a material or a material function',
   materialInstance: 'a material instance',
@@ -738,8 +745,6 @@ function documentView({ documentKind: kind }: PanelState): string {
   if (kind === 'particleSystem') return PARTICLE_VIEW
   if (kind === 'dataTable') return DATA_TABLE_VIEW
   if (kind === 'skybox') return SKYBOX_VIEW
-  // A model waiting for its compile, in what its character tab is worked in: nothing moves then.
-  if (kind === 'model') return 'character'
   return FILE_VIEWS.includes(kind) ? kind : DEFAULT_VIEW
 }
 

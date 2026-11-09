@@ -57,7 +57,8 @@
       "bookmarkSet": "Yer imi ekle",
       "bookmarkJump": "Yer imine git",
       "bookmarkClear": "Yer imlerini temizle",
-      "bookmarkClearHint": "Sahnedeki tüm yer imlerini kaldırır. ⌘Z bunları geri getirir."
+      "bookmarkClearHint": "Sahnedeki tüm yer imlerini kaldırır. ⌘Z bunları geri getirir.",
+      "separate": "Parçalara ayır"
     },
     "actor": "Aktör",
     "window": "Pencere",
@@ -103,7 +104,8 @@
       "delete": "Ön plandaki sekmede seçili olan her şeyi kaldırır. Kalıcı olarak kaybolmaz: ⌘Z onu geri getirir.",
       "group": "Önplandaki sekmede seçili olanı tek bir grup altında toplar: sahnenin aktörlerini, bir resmin katmanlarını. ⌘Z gruplamayı geri alır.",
       "ungroup": "Önplandaki sekmede seçili grupları çözer; grupların içindekiler yerlerinde, kıpırdamadan kalır.",
-      "selectAll": "Ön plandaki sekmenin tuttuğu her şeyi seçer: sahnenin aktörleri, bir materyalin düğümleri…"
+      "selectAll": "Ön plandaki sekmenin tuttuğu her şeyi seçer: sahnenin aktörleri, bir materyalin düğümleri…",
+      "separate": "Seçili her model parçasını kopuk parçalarına böler, her biri aynı malzemeyi taşıyan bir nesne olur; ⌘Z onları yeniden birleştirir."
     },
     "showFlags": {
       "icons": "Simgeler",
@@ -127,7 +129,8 @@
       "nothingToRedo": "Yinelenecek bir şey yok.",
       "noGame": "Hiçbir oyun başlatılmadı.",
       "editorView": "Önce Oyun görünümünden çıkın.",
-      "copyFirst": "Önce bir aktör kopyalayın."
+      "copyFirst": "Önce bir aktör kopyalayın.",
+      "selectPart": "Önce sahne olarak açılmış bir modelin parçasını seçin."
     }
   },
   "menu": {

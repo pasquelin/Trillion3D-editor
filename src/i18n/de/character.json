@@ -64,16 +64,16 @@
       "openGraphHint": "Öffnet diesen Animationsgraphen im Animationsgraph-Editor"
     },
     "document": {
-      "tools": "Charakterwerkzeuge",
+      "tools": "Modellwerkzeuge",
       "frame": "Einrahmen",
-      "frameHint": "Bringt den gesamten Charakter wieder in die Ansicht",
-      "label": "Vorschau des Charakters",
+      "frameHint": "Bringt das ganze Modell wieder ins Bild",
+      "label": "Modellvorschau",
       "starting": "Engine wird gestartet…",
-      "waiting": "Warten auf den Charakter…",
+      "waiting": "Modell wird geladen…",
       "loading": "Lesen und Anpassen der Bewegung…",
       "loadingShare": "Modell wird geladen… {{percent}}",
       "unsupported": "Dieser Browser hat kein WebGPU: Die Vorschau kann nicht angezeigt werden.",
-      "failed": "Dieser Charakter konnte nicht geladen werden.",
+      "failed": "Dieses Modell konnte nicht geladen werden.",
       "origins": {
         "library": "Bibliothek",
         "import": "Import",
@@ -286,11 +286,6 @@
       "bones_one": "{{count}} Knochen",
       "bones_many": "{{count, number}} Knochen",
       "bones_other": "{{count}} Knochen",
-      "restoreOriginal": "Auf das Original zurücksetzen",
-      "restoreOriginalHint": "Stellt die Quelldatei so wieder her, wie sie vor Ihren gespeicherten Änderungen war, und kompiliert dann das Modell neu.",
-      "restoreTitle": "Auf das Original zurücksetzen?",
-      "restoreConfirm": "Die Quelldatei kehrt in den Zustand vor Ihrer ersten gespeicherten Änderung zurück, und das Modell wird neu kompiliert. Alles, was Sie seitdem gespeichert haben, geht verloren.",
-      "restoreDo": "Auf das Original zurücksetzen",
       "staleSource": "Die Quelldatei hat sich seit der letzten Kompilierung geändert: Kompilieren Sie sie neu, um ihre Karten und Bilder erneut anzuzeigen."
     },
     "window": {

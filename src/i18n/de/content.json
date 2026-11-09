@@ -67,8 +67,6 @@
       "openHint": "Eine Szene öffnet sich im Viewport, ein Skript im Code-Editor, ein Bild oder ein Video in einem Betrachter, und ein unter Skyboxes abgelegtes Bild im Himmel, den es ergibt",
       "place": "In der Szene platzieren",
       "placeHint": "Fügt das Modell der geöffneten Szene am Ursprung hinzu; ziehen Sie es in den Viewport, um es dort abzulegen, wo Sie es loslassen",
-      "compileSettings": "Kompilierungseinstellungen…",
-      "compileSettingsHint": "Öffnet die Kompilierungseinstellungen dieses Modells: seine HLOD-Layer, seine Streaming-Raster und jedes seiner Objekte, danach Neu kompilieren",
       "reveal": "Im Ordner anzeigen",
       "revealHint": "Den Ordner durchsuchen, der es enthält",
       "copyPath": "Pfad kopieren",
@@ -264,7 +262,6 @@
       "oneFile": "Wählen Sie eine einzelne Datei aus.",
       "twoFiles": "Wählen Sie mindestens zwei Dateien aus.",
       "fileOnly": "Nur für Dateien: Wählen Sie eine aus.",
-      "modelsOnly": "Nur für Modelle.",
       "unused": "Kein Akteur der Szene verwendet es.",
       "searchOnly": "Es ist bereits im angezeigten Ordner: nützlich aus einer Suche heraus.",
       "fixed": "Dieser Projektordner bleibt an seinem Platz."

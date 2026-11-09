@@ -64,16 +64,16 @@
       "openGraphHint": "Mở đồ thị này trong trình chỉnh sửa đồ thị hoạt ảnh"
     },
     "document": {
-      "tools": "Công cụ của nhân vật",
+      "tools": "Công cụ mô hình",
       "frame": "Căn khung",
-      "frameHint": "Đưa toàn bộ nhân vật trở lại khung nhìn",
-      "label": "Xem trước nhân vật",
+      "frameHint": "Đưa toàn bộ mô hình trở lại khung nhìn",
+      "label": "Xem trước mô hình",
       "starting": "Đang khởi động engine…",
-      "waiting": "Đang chờ nhân vật…",
+      "waiting": "Đang nạp mô hình…",
       "loading": "Đang đọc và điều chỉnh chuyển động…",
       "loadingShare": "Đang tải mô hình… {{percent}}",
       "unsupported": "Trình duyệt này không có WebGPU: không thể hiển thị xem trước.",
-      "failed": "Không thể tải nhân vật này.",
+      "failed": "Không thể tải mô hình này.",
       "origins": {
         "library": "Thư viện",
         "import": "Nhập",
@@ -286,11 +286,6 @@
       "bones_one": "{{count}} xương",
       "bones_many": "{{count, number}} xương",
       "bones_other": "{{count}} xương",
-      "restoreOriginal": "Quay lại bản gốc",
-      "restoreOriginalHint": "Đưa tệp nguồn về như trước các thay đổi đã lưu của bạn, rồi biên dịch lại mô hình.",
-      "restoreTitle": "Quay lại bản gốc?",
-      "restoreConfirm": "Tệp nguồn sẽ trở về trạng thái trước thay đổi đầu tiên mà bạn đã lưu, và mô hình được biên dịch lại. Mọi thứ bạn đã lưu từ đó đến nay sẽ bị mất.",
-      "restoreDo": "Quay lại bản gốc",
       "staleSource": "Tệp nguồn đã thay đổi từ lần biên dịch gần nhất: hãy biên dịch lại để xem lại các bản đồ và hình ảnh của nó."
     },
     "window": {

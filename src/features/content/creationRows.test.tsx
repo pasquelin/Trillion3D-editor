@@ -177,11 +177,6 @@ describe('what a greyed row of the Content Browser says', () => {
     expect(tipOf('Renommer en masse')).toBe('Sélectionnez au moins deux fichiers.')
   })
 
-  it('reserves the compile settings for models', () => {
-    groups([{ path: 'a.png', kind: 'file', asset: 'texture', name: 'a.png' }])
-    expect(tipOf('Réglages de compilation')).toBe('Réservé aux modèles.')
-  })
-
   it('says to open a scene, then that no actor uses it', () => {
     useLevelStore.setState({ level: null })
     groups([{ path: 'a.png', kind: 'file', asset: 'texture', name: 'a.png' }])

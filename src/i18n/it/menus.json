@@ -57,7 +57,8 @@
       "bookmarkSet": "Posiziona un segnalibro",
       "bookmarkJump": "Vai al segnalibro",
       "bookmarkClear": "Cancella tutti i segnalibri",
-      "bookmarkClearHint": "Rimuove tutti i segnalibri della scena. ⌘Z li restituisce."
+      "bookmarkClearHint": "Rimuove tutti i segnalibri della scena. ⌘Z li restituisce.",
+      "separate": "Separa in pezzi"
     },
     "actor": "Attore",
     "window": "Finestra",
@@ -103,7 +104,8 @@
       "delete": "Toglie tutto ciò che è selezionato nella scheda in primo piano. Non si perde nulla in modo definitivo: ⌘Z lo riporta indietro.",
       "group": "Raggruppa sotto un unico gruppo ciò che è selezionato nella scheda in primo piano: gli attori della scena, i livelli di un’immagine. ⌘Z annulla il raggruppamento.",
       "ungroup": "Scioglie i gruppi selezionati nella scheda in primo piano; ciò che contenevano resta al suo posto, senza spostarsi.",
-      "selectAll": "Seleziona tutto ciò che contiene la scheda in primo piano: gli attori della scena, i nodi di un materiale…"
+      "selectAll": "Seleziona tutto ciò che contiene la scheda in primo piano: gli attori della scena, i nodi di un materiale…",
+      "separate": "Taglia ogni parte selezionata di un modello nei suoi pezzi staccati, ognuno un oggetto con lo stesso materiale; ⌘Z li riunisce."
     },
     "showFlags": {
       "icons": "Icone",
@@ -127,7 +129,8 @@
       "nothingToRedo": "Niente da ripristinare.",
       "noGame": "Nessun gioco è in esecuzione.",
       "editorView": "Esci prima dalla Vista del gioco.",
-      "copyFirst": "Copia prima un attore."
+      "copyFirst": "Copia prima un attore.",
+      "selectPart": "Seleziona prima una parte di un modello aperto come scena."
     }
   },
   "menu": {

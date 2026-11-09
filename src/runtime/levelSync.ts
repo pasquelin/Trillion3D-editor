@@ -61,7 +61,11 @@ const placedKey = (
   actor: ActorOf<'mesh'>,
   placement: UvPlacement,
   pose: ArrayLike<number> | null,
-): string => JSON.stringify([actor.shape, actor.size, placement, pose && Array.from(pose)])
+): string =>
+  // A part's own geometry lies its maps on its own coordinates: placement and pose change nothing.
+  actor.geometry
+    ? JSON.stringify([actor.geometry])
+    : JSON.stringify([actor.shape, actor.size, placement, pose && Array.from(pose)])
 
 /** What a mesh just built from `actor` wears, a pose it read aside: a parent's is yet to come. */
 const builtKey = (actor: Actor): string =>

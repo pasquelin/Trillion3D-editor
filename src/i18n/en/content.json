@@ -67,8 +67,6 @@
       "openHint": "A scene opens in the viewport, a script in the code editor, a picture or a video in a viewer, and a picture filed under Skyboxes in the sky it makes",
       "place": "Place in scene",
       "placeHint": "Adds the model to the open scene, at the origin; drag it into the viewport to set it down where you let go",
-      "compileSettings": "Compile settings…",
-      "compileSettingsHint": "Opens this model’s compile settings: its HLOD layers, its streaming grids and each of its objects, then Recompile",
       "reveal": "Show in folder",
       "revealHint": "Browse the folder that holds it",
       "copyPath": "Copy path",
@@ -264,7 +262,6 @@
       "oneFile": "Select a single file.",
       "twoFiles": "Select at least two files.",
       "fileOnly": "Files only: select one.",
-      "modelsOnly": "Models only.",
       "unused": "No actor of the scene uses it.",
       "searchOnly": "It is already in the folder shown: useful from a search.",
       "fixed": "This project folder stays in place."

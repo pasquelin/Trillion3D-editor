@@ -57,7 +57,8 @@
       "bookmarkSet": "Pasang bookmark",
       "bookmarkJump": "Lompat ke bookmark",
       "bookmarkClear": "Hapus semua bookmark",
-      "bookmarkClearHint": "Menghapus semua bookmark adegan. ⌘Z mengembalikannya."
+      "bookmarkClearHint": "Menghapus semua bookmark adegan. ⌘Z mengembalikannya.",
+      "separate": "Pisahkan menjadi potongan"
     },
     "actor": "Aktor",
     "window": "Jendela",
@@ -103,7 +104,8 @@
       "delete": "Menghapus semua yang dipilih di tab di depan. Tidak ada yang hilang untuk selamanya: ⌘Z mengembalikannya.",
       "group": "Mengelompokkan yang dipilih di tab paling depan ke dalam satu grup: aktor-aktor adegan, lapisan-lapisan gambar. ⌘Z membatalkan pengelompokan.",
       "ungroup": "Membubarkan grup yang dipilih di tab paling depan; isinya tetap di tempatnya, tidak berpindah.",
-      "selectAll": "Memilih semua yang dimuat tab di depan: aktor adegan, simpul material…"
+      "selectAll": "Memilih semua yang dimuat tab di depan: aktor adegan, simpul material…",
+      "separate": "Memotong setiap bagian model yang dipilih menjadi potongan-potongan lepasnya, masing-masing objek dengan material yang sama; ⌘Z menyatukannya kembali."
     },
     "showFlags": {
       "icons": "Ikon",
@@ -127,7 +129,8 @@
       "nothingToRedo": "Tidak ada yang bisa diulangi.",
       "noGame": "Tidak ada game yang berjalan.",
       "editorView": "Keluar dulu dari Tampilan game.",
-      "copyFirst": "Salin dulu sebuah aktor."
+      "copyFirst": "Salin dulu sebuah aktor.",
+      "selectPart": "Pilih dulu bagian dari model yang dibuka sebagai adegan."
     }
   },
   "menu": {
