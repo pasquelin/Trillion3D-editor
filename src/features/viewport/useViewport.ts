@@ -10,20 +10,38 @@ import { editLevel, selectActors, useLevelStore } from '@/stores/level'
 import { duplicateActors, setTransforms } from '@/model/edits'
 import { NOTHING_ISOLATED } from '@/engines/scene/isolation'
 import { useSettings } from '@/stores/appearance'
-import { useEditorStore, writeLog } from '@/stores/editor'
+import { NO_HLOD_VIEW, useEditorStore, writeLog } from '@/stores/editor'
 import { editorAssets } from '@/vfs/projectUrls'
 import { attachViewportEffects } from '@/features/particles/viewportEffects'
 import { attachViewportAnimation } from '@/features/animation/viewportAnimation'
 import { attachViewportSounds } from '@/features/sound/viewportSounds'
 import { attachViewportLoading } from '@/features/level/viewportLoading'
+import { followBuiltWorld, useBuiltWorld } from '@/features/level/builtWorld'
 import { gizmoSnap } from './snapping'
 import { applyEngineSettings, mergedSettings } from '@/engine/engineSettings'
 import { loadEngineSchema } from '@/engine/engineSchema'
+import { isCompiledManifest } from '@/model/compiledModel'
 import { onPictureLook } from '@/stores/livePictures'
-import { useProjectStore } from '@/stores/project'
+import { onFileChange, useProjectStore } from '@/stores/project'
 import type { Level } from '@/model/level'
 import { messageOf } from '@shared/guards'
 import { listeners } from '@/helpers/listeners'
+
+/**
+ * What the scene draws that changed: a picture's look, and a compiled model's manifest written —
+ * the last file of its compile, in this tab or another —, which a model named before it existed
+ * waits for.
+ */
+function drawnFiles(listen: (path: string, live: boolean) => void): () => void {
+  const pictures = onPictureLook(listen)
+  const models = onFileChange(({ path, kind }) => {
+    if (kind === 'write' && isCompiledManifest(path)) listen(path, false)
+  })
+  return () => {
+    pictures()
+    models()
+  }
+}
 
 /**
  * The rectangle being dragged over the canvas, in its CSS pixels, or `null`. Read through
@@ -90,7 +108,7 @@ export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
           onDuplicateDrag: (ids, gesture) =>
             editLevel(gesture, level => duplicateActors(level, ids).level),
           watchSky: onSkyChange,
-          watchFiles: onPictureLook,
+          watchFiles: drawnFiles,
         })
         setViewportStatus('ready', made)
         setViewport(made)
@@ -125,12 +143,15 @@ export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
         placed.current = path
         const editor = useEditorStore.getState()
         const flat = editor.projection !== 'perspective'
-        if (editor.isolation !== NOTHING_ISOLATED || editor.following || editor.piloting || flat)
+        const looking =
+          editor.isolation !== NOTHING_ISOLATED || editor.following || editor.piloting !== null
+        if (looking || flat || editor.hlodView !== NO_HLOD_VIEW)
           useEditorStore.setState({
             isolation: NOTHING_ISOLATED,
             following: false,
             piloting: null,
             projection: 'perspective',
+            hlodView: NO_HLOD_VIEW,
           })
         if (level.editorCamera)
           viewport.placeCamera(level.editorCamera.position, level.editorCamera.target)
@@ -167,6 +188,7 @@ export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
         state.following,
         state.piloting,
         state.projection,
+        state.hlodView,
       ]
       // The store also holds the log and the agent's activity: a line written redraws nothing.
       if (shown && sameOrder(shown, fields)) return
@@ -185,6 +207,7 @@ export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
       viewport.setFollowing(state.following)
       viewport.setPilot(state.piloting)
       viewport.setProjection(state.projection)
+      viewport.setHlodView(state.hlodView)
       // What each view shows first, so four views open already aimed. A game is played in one.
       viewport.setPaneViews(state.panes)
       viewport.setLayout(state.quad && state.play !== 'playing' ? 'quad' : 'single')
@@ -204,6 +227,26 @@ export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
   useEffect(() => (viewport ? attachViewportSounds(viewport) : undefined), [viewport])
   // The selected object's loading distance, a level circle at its height.
   useEffect(() => (viewport ? attachViewportLoading(viewport) : undefined), [viewport])
+  // The scene's built HLOD, drawn in place of its model actors while none of them changed since.
+  useEffect(() => {
+    if (!viewport) return
+    const stopFollowing = followBuiltWorld()
+    const apply = () => {
+      const { built } = useBuiltWorld.getState()
+      const shown = built && built.stale.length === 0 ? built : null
+      viewport.showBuiltWorld(shown)
+      // An actor's stand-in is the built world's: gone with it, its eye is let go.
+      if (!shown && useEditorStore.getState().hlodView.actor !== null)
+        useEditorStore.setState({ hlodView: NO_HLOD_VIEW })
+    }
+    apply()
+    const stopBuilt = useBuiltWorld.subscribe(apply)
+    return () => {
+      stopBuilt()
+      stopFollowing()
+      useBuiltWorld.setState({ built: null })
+    }
+  }, [viewport])
 
   // ADS's « Taille des poignées », taken at once, as ADS's `configure` does.
   useEffect(() => {
@@ -256,6 +299,7 @@ export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
       if (left) return
       const refused = applyEngineSettings(viewport.world, schema, settings)
       for (const reason of refused) writeLog('warning', 'engine', reason)
+      viewport.settingsApplied(settings.values ?? {})
     }
     void apply()
     const offLevel = useLevelStore.subscribe(() => void apply())

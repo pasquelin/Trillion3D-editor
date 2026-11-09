@@ -1,11 +1,16 @@
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { PropertySection } from '@/components/PropertySection'
+import { choiceOf, chosen, namedChoices } from '@/components/selectChoice'
 import { SelectField } from '@/components/SelectField'
 import { WindowFailure } from '@/components/WindowFailure'
 import { WindowNote } from '@/components/WindowNote'
+import { fieldLabel } from '@/features/settings/fieldWords'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { uniqueName } from '@/model/factory'
-import { withField } from '@shared/collections'
+import type { JsonValue } from '@/model/level'
+import { withField, withItemAt } from '@shared/collections'
+import { LAYER_ITEM } from './compilerItems'
 import { HlodLayerFields } from './HlodLayerFields'
 import {
   layerWithBuilder,
@@ -36,8 +41,15 @@ const REFUSED: Record<HlodProblem['reason'], string> = {
   default: 'compile.inspector.hlodRefused.default',
 }
 
-/** The value of a list's « none » entry: a layer's name is trimmed, so none starts with a space. */
-const NONE = ' '
+/** What a list says of a layer it holds but no layer is called: seen, to be kept or put right. */
+export const missingLayer = (t: TFunction) => (name: string) =>
+  t('compile.hlodFile.missing', { name })
+
+/** Why the compiler would refuse the model's HLOD, in the window's words; null when it takes it. */
+export function hlodRefusedWords(t: TFunction, hlod: JsonValue | undefined): string | null {
+  const problem = hlodProblem(hlod)
+  return problem && t(REFUSED[problem.reason], { ...problem })
+}
 
 type LayerProps = {
   onRename: (from: string, to: string) => void
@@ -52,7 +64,7 @@ function LayerSection({ onRename, layer, at, layers, onChange, onRemove }: Layer
   const { t } = useTranslation()
   const name = layerName(layer)
   const id = `compile.layer.${at}`
-  const parent = typeof layer.parent === 'string' ? layer.parent : NONE
+  const parent = typeof layer.parent === 'string' ? layer.parent : null
 
   return (
     <PropertySection
@@ -82,15 +94,17 @@ function LayerSection({ onRename, layer, at, layers, onChange, onRemove }: Layer
         id={id}
         parent={
           <SelectField<string>
-            label={t('compile.inspector.parent')}
-            value={parent}
-            options={[
-              { value: NONE, label: t('compile.inspector.chainTop') },
-              ...parentChoices(layers, name, parent).map(other => ({ value: other, label: other })),
-            ]}
+            label={fieldLabel(t, 'parent', LAYER_ITEM.words)}
+            value={choiceOf(parent)}
+            options={namedChoices(
+              { label: t('compile.inspector.chainTop') },
+              parentChoices(layers, name, parent),
+              parent,
+              missingLayer(t),
+            )}
             hint={HINT_LEFT(t('compile.inspector.parentHint'))}
             scId={`${id}.parent`}
-            onChange={value => onChange(withField(layer, 'parent', value === NONE ? null : value))}
+            onChange={value => onChange(withField(layer, 'parent', chosen(value)))}
           />
         }
         // A builder refuses another's settings: a new type starts from its own defaults.
@@ -117,7 +131,7 @@ export function HlodLayers({ effective, edits }: HlodLayersProps) {
   const { t } = useTranslation()
   const form = hlodForm(effective)
   // A simple form the compiler refuses stands for no layers: its refusal is said instead.
-  const problem = hlodProblem(effective.hlod)
+  const refused = hlodRefusedWords(t, effective.hlod)
   const layers = layersOf(effective)
   const fallback = defaultLayerOf(effective)
 
@@ -162,21 +176,23 @@ export function HlodLayers({ effective, edits }: HlodLayersProps) {
           </div>
         </>
       )}
-      {problem && <WindowFailure>{t(REFUSED[problem.reason], { ...problem })}</WindowFailure>}
-      {form === 'simple' && !problem && (
+      {refused && <WindowFailure>{refused}</WindowFailure>}
+      {form === 'simple' && !refused && (
         <WindowNote>{t('compile.inspector.simpleForm', { count: layers.length })}</WindowNote>
       )}
       {layers.length > 0 && (
         <SelectField<string>
           label={t('compile.inspector.defaultLayer')}
-          value={fallback ?? NONE}
-          options={[
-            { value: NONE, label: t('compile.inspector.noLayer') },
-            ...layers.map(layer => ({ value: layerName(layer), label: layerName(layer) })),
-          ]}
+          value={choiceOf(fallback)}
+          options={namedChoices(
+            { label: t('compile.inspector.noLayer') },
+            layers.map(layerName),
+            fallback,
+            missingLayer(t),
+          )}
           hint={HINT_LEFT(t('compile.inspector.defaultLayerHint'))}
           scId="compile.layers.default"
-          onChange={value => set(layers, value === NONE ? null : value)}
+          onChange={value => set(layers, chosen(value))}
         />
       )}
       {layers.map((layer, at) => (
@@ -186,8 +202,8 @@ export function HlodLayers({ effective, edits }: HlodLayersProps) {
           layer={layer}
           at={at}
           layers={layers}
-          onChange={next => set(layers.map((one, index) => (index === at ? next : one)))}
-          onRemove={() => set(layers.filter((_, index) => index !== at))}
+          onChange={next => set(withItemAt(layers, at, next))}
+          onRemove={() => set(withItemAt(layers, at, null))}
         />
       ))}
     </PropertySection>

@@ -1,6 +1,7 @@
 import type { Mesh, Object3D, World } from 'trillion3d'
 import type { ParticleSystem } from '@/model/particleSystem'
 import { framingOf, planSystem } from '@/runtime/particles/plan'
+import { createEditStreaming } from './editStreaming'
 import { followEngineStats, watchFrames } from './frameReadout'
 import type { Engine } from './loadEngine'
 import { poseTriple } from './poseTriple'
@@ -130,6 +131,10 @@ export function createPreviewStage(
   options: PreviewStageOptions,
 ): PreviewStage {
   const world: World = engine.createWorld(canvas, { controls: 'orbit' })
+  // A preview shows its subject whole: a compiled model's cells past its loading range — a tower
+  // framed from 400 m — still draw as the camera turns round it, or their stand-ins once it has
+  // HLOD.
+  createEditStreaming(world, { gameView: () => false })
   world.scene.sky = false
   world.scene.background = engine.math.color(options.background ?? BACKGROUND)
   if (options.exposure !== undefined) world.exposure = options.exposure

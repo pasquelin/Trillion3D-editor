@@ -1,19 +1,18 @@
 import { z } from 'zod'
 import {
-  gridName,
-  gridsOf,
+  gridNamesOf,
+  hasGrid,
   NO_OPTIONS,
   ruleFields,
   ruleWith,
-  sameGrid,
   settingsOfRule,
+  type Besides,
   type ObjectPatch,
   type ObjectSettings,
   type Options,
 } from '@/features/compile/hlodModel'
 import type { Actor, ActorOf, Level } from '@/model/level'
 import { useLevelStore } from '@/stores/level'
-import { withoutKey } from '@shared/collections'
 
 /**
  * A scene's loading and HLOD, as a level holds them: its grids — the loading distances — in the
@@ -62,39 +61,50 @@ export function partitionRefusal(actor: Actor): PartitionRefusal | null {
   return null
 }
 
+/** Whether the scene's build streams an actor: one it takes and does not leave out. */
+export const streamedActor = (actor: Actor): boolean =>
+  entersPartition(actor) && partitionRefusal(actor) === null
+
 /**
  * What an actor sets for itself, among the scene's `options`: a grid the scene does not hold,
  * removed since or left behind in the scene it was pasted from, reads as the default.
  */
-export function actorSettingsOf(rule: Options | undefined, options: Options): ObjectSettings {
+export const actorSettingsOf = (rule: Options | undefined, options: Options): ObjectSettings =>
+  actorSettingsAmong(rule, gridNamesOf(options))
+
+/** The same, among the grids `names`: what a count keyed on the names alone reads. */
+export function actorSettingsAmong(
+  rule: Options | undefined,
+  names: readonly string[],
+): ObjectSettings {
   const own = settingsOfRule(rule)
   const grid = own.runtimeGrid
   return {
     ...own,
     runtimeGrid:
-      grid !== null && gridsOf(options).some((one, at) => sameGrid(gridName(one, at), grid))
-        ? grid
-        : null,
+      // The default grid, unwritten, is one too: named to leave a grid the scene sets for all.
+      grid !== null && hasGrid(names, grid) ? grid : null,
   }
 }
 
-/** An actor's rule with `patch` applied. */
-export function withActorSettings(rule: Options | undefined, patch: ObjectPatch): Options {
-  const fields = ruleFields(rule, patch)
+/**
+ * An actor's rule with `patch` applied, `besides` what the scene sets for every object
+ * (`everyObjectBesides`): no rule of the scene stands before an actor's own.
+ */
+export function withActorSettings(
+  rule: Options | undefined,
+  patch: ObjectPatch,
+  besides: Besides,
+): Options {
+  const fields = ruleFields(rule, patch, besides)
   if (patch.hlodLayer !== undefined) fields.hlodLayer = patch.hlodLayer
   return ruleWith(rule ?? NO_OPTIONS, fields)
 }
 
-/** An actor's rule once `names` are the scene's grids: a grid gone is let go of. */
-export function ruleAmongGrids(rule: Options, names: readonly string[]): Options {
-  const grid = rule.runtimeGrid
-  return typeof grid === 'string' && !names.some(name => sameGrid(name, grid))
-    ? withoutKey(rule, 'runtimeGrid')
-    : rule
-}
-
 /** The actor holding `rule`: itself when that changes nothing, no field for an empty rule. */
 export function withRule(actor: Actor, rule: Options): Actor {
+  // An edit that leaves the rule as it was hands it back: no actor of hundreds to compare.
+  if (rule === actor.partition) return actor
   const kept = Object.keys(rule).length ? rule : undefined
   return JSON.stringify(kept) === JSON.stringify(actor.partition)
     ? actor

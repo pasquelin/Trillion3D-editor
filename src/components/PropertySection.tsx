@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/helpers/cn'
 import { useSectionFold } from '@/hooks/useSectionFold'
 import { PropertyMatch, usePropertyFiltering } from './propertyFilter'
-import { PropertySectionHead, type SectionEnable } from './PropertySectionHead'
+import { PropertySectionHead, sectionInset, type SectionEnable } from './PropertySectionHead'
 import { FIELD_HELP, PROPERTY_BODY } from './styles'
 
 export type PropertySectionProps = {
@@ -67,7 +67,7 @@ export function PropertySection({
   const { open, toggle } = useSectionFold(defaultOpen || searching)
   const off = enable !== undefined && !enable.on
   const nested = useContext(NestedSection)
-  const inset = nested ? 'px-0' : 'px-2'
+  const inset = sectionInset(nested)
 
   return (
     <section

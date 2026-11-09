@@ -5,18 +5,19 @@ import { MenuButton } from '@/components/MenuButton'
 import { MenuRow } from '@/components/MenuRow'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
-import { fieldWords } from '@/features/settings/fieldWords'
 import { SchemaForm } from '@/features/settings/SchemaForm'
-import { HINT_LEFT, HINT_RIGHT, TIP_LEFT } from '@/helpers/tooltip'
-import { useEngineSchema } from '@/hooks/useEngineSchema'
+import { HINT_RIGHT, TIP_LEFT } from '@/helpers/tooltip'
 import { EDIT_GESTURE } from '@/core/gesture'
-import { JsonValue } from '@/model/level'
-import { withField } from '@shared/collections'
+import type { FieldSchema } from '@/engine/engineSchema'
+import type { JsonValue } from '@/model/level'
+import { withField, withItemAt } from '@shared/collections'
+import { readNumber } from '@shared/guards'
+import { GRID_ITEM, ownFieldWords, useItemFields, useSettingChange } from './compilerItems'
 import {
   GRID_CELL_SIZE,
   gridName,
   gridsOf,
-  sameGrid,
+  heldGrids,
   streamingOff,
   type Options,
   type PartitionGrid,
@@ -24,13 +25,13 @@ import {
 import {
   distanceText,
   gridLabel,
-  gridOfDistance,
   gridRange,
   MAX_LOADING_RANGE,
-  OFFERED_PRESETS,
+  missingPresets,
+  withPresetGrid,
 } from './loadingDistances'
 import { NameField } from './NameField'
-import { BodyButton, RemoveButton, SurfaceNote, type Surface } from './surfaceParts'
+import { RemoveButton, StreamingOffNote, type Surface } from './surfaceParts'
 
 /**
  * Loading distances — the engine's streaming grids —, a compiled model's or a scene's: one folded
@@ -41,9 +42,6 @@ import { BodyButton, RemoveButton, SurfaceNote, type Surface } from './surfacePa
 
 /** The fields drawn on their own; the rest of a grid's schema follows them, folded. */
 const OWN_FIELDS = ['name', 'cellSize', 'loadingRange', 'priority']
-
-/** Where the grid's other fields find their words (`engineFields.labels.compilerGrid`). */
-const GRID_WORDS = fieldWords('compilerGrid')
 
 /** Where the grids are kept: a compiled model's settings, or a scene. */
 export type GridEdits = {
@@ -62,21 +60,39 @@ type PartitionGridsProps = {
 
 type Listed = { grid: PartitionGrid; at: number; count: number | null }
 
+/** A grid's other settings, as the engine's schema gives them; stable, so a scrub redraws a row. */
+function GridSettings({
+  grid,
+  at,
+  fields,
+  put,
+}: {
+  grid: PartitionGrid
+  at: number
+  fields: Record<string, FieldSchema>
+  put: (at: number, field: string, value: JsonValue | null) => void
+}) {
+  const onChange = useSettingChange((field, value) => put(at, field, value))
+  return (
+    <SchemaForm
+      fields={fields}
+      values={grid}
+      scId={`compile.grid.${at}.settings.fields`}
+      words={GRID_ITEM.words}
+      onChange={onChange}
+    />
+  )
+}
+
 export function PartitionGrids({ effective, edits, surface, countOf }: PartitionGridsProps) {
   const { t, i18n } = useTranslation()
-  const schema = useEngineSchema()
-  const item = schema?.compiler.properties.partitionGrids?.items
-  const settings = item?.properties
-    ? Object.fromEntries(
-        Object.entries(item.properties).filter(([field]) => !OWN_FIELDS.includes(field)),
-      )
-    : null
-  const grids = gridsOf(effective)
+  const { fields, settings } = useItemFields(GRID_ITEM, OWN_FIELDS)
+  const words = (field: string) => ownFieldWords(t, field, fields, GRID_ITEM.words)
   const off = streamingOff(effective)
   // The default grid, unwritten, is written by its first change.
-  const held = grids.length ? grids : [{}]
+  const held = heldGrids(effective)
   const put = (at: number, field: string, value: JsonValue | null) =>
-    edits.setGrids(held.map((grid, index) => (index === at ? withField(grid, field, value) : grid)))
+    edits.setGrids(withItemAt(held, at, withField(held[at] ?? {}, field, value)))
   // Nearest first, as one reads distances; each keeps its rank, which the engine reads. The order
   // holds still while a range is dragged, a section moving under the pointer would end the drag.
   const [dragging, setDragging] = useState(false)
@@ -89,10 +105,8 @@ export function PartitionGrids({ effective, edits, surface, countOf }: Partition
     const grid = held[at]
     return grid ? [{ grid, at, count: countOf(at) }] : []
   })
-  // The presets the grids do not hold yet: what « add » offers, from near to far.
-  const addable = OFFERED_PRESETS.filter(
-    preset => !held.some((grid, at) => sameGrid(gridName(grid, at), preset.name)),
-  )
+  // What « add » offers, from near to far: the distances a list of objects offers beside them.
+  const addable = missingPresets(held)
   return (
     <PropertySection
       title={t('compile.inspector.grids')}
@@ -127,7 +141,7 @@ export function PartitionGrids({ effective, edits, surface, countOf }: Partition
                 })}
                 tip={HINT_RIGHT(t('compile.inspector.addThisGridHint'))}
                 onSelect={() => {
-                  edits.setGrids([...held, gridOfDistance(preset.name, preset.range)])
+                  edits.setGrids(gridsOf(withPresetGrid(effective, preset.name)))
                   close()
                 }}
               />
@@ -137,23 +151,12 @@ export function PartitionGrids({ effective, edits, surface, countOf }: Partition
       }
     >
       {off ? (
-        <>
-          <SurfaceNote surface={surface}>{t('compile.inspector.streamingOff')}</SurfaceNote>
-          <div>
-            <BodyButton
-              surface={surface}
-              label={t('compile.inspector.restoreStreaming')}
-              hint={t('compile.inspector.restoreStreamingHint')}
-              onClick={() => edits.setGrids([])}
-            />
-          </div>
-        </>
+        <StreamingOffNote surface={surface} onRestore={() => edits.setGrids([])} />
       ) : (
         <>
           {listed.map(({ grid, at, count }) => {
             const id = `compile.grid.${at}`
             const distance = distanceText(t, gridRange(grid), i18n.language)
-            const number = (field: string) => (typeof grid[field] === 'number' ? grid[field] : null)
             const reset = (field: string) =>
               field in grid ? () => put(at, field, null) : undefined
             return (
@@ -170,7 +173,7 @@ export function PartitionGrids({ effective, edits, surface, countOf }: Partition
                       surface={surface}
                       label={t('compile.inspector.removeGrid')}
                       hint={t('compile.inspector.removeGridHint')}
-                      onClick={() => edits.setGrids(held.filter((_, index) => index !== at))}
+                      onClick={() => edits.setGrids(withItemAt(held, at, null))}
                     />
                   )
                 }
@@ -184,61 +187,43 @@ export function PartitionGrids({ effective, edits, surface, countOf }: Partition
                     EDIT_GESTURE.onGestureEnd()
                     setDragging(false)
                   }}
-                  label={t('compile.inspector.gridRange')}
+                  {...words('loadingRange')}
                   value={gridRange(grid)}
                   min={1}
                   max={MAX_LOADING_RANGE}
                   step={1}
-                  hint={HINT_LEFT(t('compile.inspector.gridRangeHint'))}
                   scId={`${id}.loadingRange`}
                   onReset={reset('loadingRange')}
                   onChange={value => put(at, 'loadingRange', value)}
                 />
                 <NameField
-                  label={t('compile.inspector.gridName')}
+                  {...words('name')}
                   value={gridName(grid, at)}
-                  hint={HINT_LEFT(t('compile.inspector.gridNameHint'))}
                   scId={`${id}.name`}
-                  onCommit={to =>
-                    grids.length
-                      ? edits.renameGrid(gridName(grid, at), to)
-                      : edits.setGrids([{ name: to }])
-                  }
+                  // The default grid, unwritten, renames as any other: written down with its name.
+                  onCommit={to => edits.renameGrid(gridName(grid, at), to)}
                 />
                 <NumberField
                   {...EDIT_GESTURE}
-                  label={t('compile.inspector.gridCell')}
-                  value={number('cellSize') ?? GRID_CELL_SIZE}
+                  {...words('cellSize')}
+                  value={readNumber(grid, 'cellSize', GRID_CELL_SIZE)}
                   min={1}
                   step={1}
-                  hint={HINT_LEFT(t('compile.inspector.gridCellHint'))}
                   scId={`${id}.cellSize`}
                   onReset={reset('cellSize')}
                   onChange={value => put(at, 'cellSize', value)}
                 />
                 <NumberField
                   {...EDIT_GESTURE}
-                  label={t('compile.inspector.priority')}
-                  value={number('priority') ?? 0}
+                  {...words('priority')}
+                  value={readNumber(grid, 'priority', 0)}
                   min={0}
                   step={1}
-                  hint={HINT_LEFT(t('compile.inspector.priorityHint'))}
                   scId={`${id}.priority`}
                   onReset={reset('priority')}
                   onChange={value => put(at, 'priority', Math.round(value))}
                 />
-                {settings && (
-                  <SchemaForm
-                    fields={settings}
-                    values={grid}
-                    scId={`${id}.settings.fields`}
-                    words={GRID_WORDS}
-                    onChange={(field, value) => {
-                      const parsed = JsonValue.safeParse(value)
-                      put(at, field, parsed.success ? parsed.data : null)
-                    }}
-                  />
-                )}
+                {settings && <GridSettings grid={grid} at={at} fields={settings} put={put} />}
               </PropertySection>
             )
           })}

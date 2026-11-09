@@ -5,42 +5,25 @@ import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
 import { ToggleField } from '@/components/ToggleField'
 import { EDIT_GESTURE } from '@/core/gesture'
-import { fieldWords } from '@/features/settings/fieldWords'
+import { fieldChoice } from '@/features/settings/fieldWords'
 import { SchemaForm } from '@/features/settings/SchemaForm'
-import { HINT_LEFT } from '@/helpers/tooltip'
-import { useEngineSchema } from '@/hooks/useEngineSchema'
-import { JsonValue } from '@/model/level'
+import type { JsonValue } from '@/model/level'
+import { readNumber } from '@shared/guards'
+import {
+  buildersOf,
+  LAYER_ITEM,
+  ownFieldWords,
+  useItemFields,
+  useSettingChange,
+} from './compilerItems'
 import { CELL_SIZE, LAYER_PLACE_FIELDS, LOADING_RANGE } from './hlodModel'
 import { SurfaceNote, type Surface } from './surfaceParts'
 
 /** The fields drawn on their own; the rest of a layer's schema is its builder's settings. */
 const OWN_FIELDS = ['builder', ...LAYER_PLACE_FIELDS]
 
-/** Where the builder's settings find their words (`engineFields.labels.compilerLayer`). */
-const LAYER_WORDS = fieldWords('compilerLayer')
-
-/** The builders the editor has words for; another reads as the engine's word. */
+/** The builders whose stand-ins the editor says in a sentence (`builderNotes`). */
 export const BUILDERS = ['instanced', 'merge', 'simplify', 'approximate', 'voxel']
-
-const asJson = (value: unknown): JsonValue | null => {
-  const parsed = JsonValue.safeParse(value)
-  return parsed.success ? parsed.data : null
-}
-
-/** The builders the engine's schema allows, and every other setting it gives a layer. */
-function useLayerSchema() {
-  const schema = useEngineSchema()
-  const item = schema?.compiler.properties.hlod?.properties?.layers?.items
-  const builders = (item?.properties?.builder?.enum ?? []).filter(
-    value => typeof value === 'string',
-  )
-  const settings = item?.properties
-    ? Object.fromEntries(
-        Object.entries(item.properties).filter(([field]) => !OWN_FIELDS.includes(field)),
-      )
-    : null
-  return { builders, settings }
-}
 
 type HlodLayerFieldsProps = {
   surface: Surface
@@ -69,25 +52,22 @@ export function HlodLayerFields({
   onField,
 }: HlodLayerFieldsProps) {
   const { t } = useTranslation()
-  const { builders, settings } = useLayerSchema()
+  const { fields, settings } = useItemFields(LAYER_ITEM, OWN_FIELDS)
+  const words = (field: string) => ownFieldWords(t, field, fields, LAYER_ITEM.words)
+  const onSetting = useSettingChange(onField)
   const builder = typeof layer.builder === 'string' ? layer.builder : null
-  const number = (field: string) => {
-    const value = layer[field]
-    return typeof value === 'number' ? value : null
-  }
   const reset = (field: string) => (field in layer ? () => onField(field, null) : undefined)
   const known = builder !== null && BUILDERS.includes(builder)
 
   return (
     <>
       <SelectField<string>
-        label={t('compile.inspector.builder')}
+        {...words('builder')}
         value={builder}
-        options={builders.map(one => ({
+        options={buildersOf(fields).map(one => ({
           value: one,
-          label: BUILDERS.includes(one) ? t(`compile.inspector.builders.${one}`) : one,
+          label: fieldChoice(t, 'builder', one, LAYER_ITEM.words),
         }))}
-        hint={HINT_LEFT(t('compile.inspector.builderHint'))}
         scId={`${id}.builder`}
         onChange={onBuilder}
       />
@@ -104,31 +84,28 @@ export function HlodLayerFields({
         defaultOpen={false}
       >
         <ToggleField
-          label={t('compile.inspector.layerLoaded')}
+          {...words('spatiallyLoaded')}
           value={layer.spatiallyLoaded !== false}
-          hint={HINT_LEFT(t('compile.inspector.layerLoadedHint'))}
           scId={`${id}.spatiallyLoaded`}
           onReset={reset('spatiallyLoaded')}
           onChange={value => onField('spatiallyLoaded', value)}
         />
         <NumberField
           {...EDIT_GESTURE}
-          label={t('compile.inspector.cellSize')}
-          value={number('cellSize') ?? CELL_SIZE}
+          {...words('cellSize')}
+          value={readNumber(layer, 'cellSize', CELL_SIZE)}
           min={1}
           step={1}
-          hint={HINT_LEFT(t('compile.inspector.cellSizeHint'))}
           scId={`${id}.cellSize`}
           onReset={reset('cellSize')}
           onChange={value => onField('cellSize', value)}
         />
         <NumberField
           {...EDIT_GESTURE}
-          label={t('compile.inspector.loadingRange')}
-          value={number('loadingRange') ?? LOADING_RANGE}
+          {...words('loadingRange')}
+          value={readNumber(layer, 'loadingRange', LOADING_RANGE)}
           min={1}
           step={1}
-          hint={HINT_LEFT(t('compile.inspector.loadingRangeHint'))}
           scId={`${id}.loadingRange`}
           onReset={reset('loadingRange')}
           onChange={value => onField('loadingRange', value)}
@@ -138,8 +115,8 @@ export function HlodLayerFields({
             fields={settings}
             values={layer}
             scId={`${id}.settings.fields`}
-            words={LAYER_WORDS}
-            onChange={(field, value) => onField(field, asJson(value))}
+            words={LAYER_ITEM.words}
+            onChange={onSetting}
           />
         )}
       </PropertySection>

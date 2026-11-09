@@ -117,7 +117,8 @@ export function expertHlod(hlod: JsonValue | undefined): JsonRecord | undefined 
     ...(level === 0 ? {} : MERGED_LAYER),
   }))
   const expert: JsonRecord = hlod.default === 'none' ? { layers } : { layers, default: 'hlod0' }
-  if (Array.isArray(hlod.assign)) expert.assign = hlod.assign
+  // Carried whole, read or not: a rule of a form it does not read is never lost to a change.
+  if (hlod.assign !== undefined) expert.assign = hlod.assign
   return expert
 }
 
@@ -150,17 +151,40 @@ export const layersOf = (options: Options): HlodLayer[] => records(expertHlod(op
 
 export const layerName = (layer: HlodLayer): string => text(layer.name) ?? ''
 
-/** The layers above `name`, nearest first, each once: a loop ends the walk. */
-export function ancestorsOf(layers: readonly HlodLayer[], name: string): string[] {
-  const parents = new Map(layers.map(layer => [layerName(layer), layer.parent]))
-  const above: string[] = []
-  let at = parents.get(name)
-  while (typeof at === 'string' && parents.has(at) && !above.includes(at)) {
-    above.push(at)
-    at = parents.get(at)
+/**
+ * A layer and the layers that build it again farther, nearest first, by `layerOf` (undefined: a
+ * layer it does not know) — a model's layers by name, a project's layer files by path. `next` is
+ * where the walk stopped: null past the top, one of `chain` when it comes back to it, else the
+ * layer not known.
+ */
+export function walkChain(
+  start: string,
+  layerOf: (key: string) => { parent?: JsonValue } | undefined,
+): { chain: string[]; next: string | null } {
+  const chain: string[] = []
+  let next: string | null = start
+  while (next !== null && !chain.includes(next)) {
+    const layer = layerOf(next)
+    if (!layer) break
+    chain.push(next)
+    next = text(layer.parent)
   }
-  return above
+  return { chain, next }
 }
+
+/** A model's layers by name, as `walkChain` reads them. */
+const byName = (layers: readonly HlodLayer[]) => {
+  const named = new Map(layers.map(layer => [layerName(layer), layer]))
+  return (name: string) => named.get(name)
+}
+
+/** The layers above `name`, nearest first, each once: a loop ends the walk. */
+export const ancestorsOf = (layers: readonly HlodLayer[], name: string): string[] =>
+  walkChain(name, byName(layers)).chain.slice(1)
+
+/** Whether `name`'s parents come back to it. */
+export const loopsBack = (layers: readonly HlodLayer[], name: string): boolean =>
+  walkChain(name, byName(layers)).next === name
 
 /**
  * What a layer may name as parent: neither itself nor what stands under it, whose parents would
@@ -169,7 +193,7 @@ export function ancestorsOf(layers: readonly HlodLayer[], name: string): string[
 export const parentChoices = (
   layers: readonly HlodLayer[],
   name: string,
-  current: string,
+  current: string | null,
 ): string[] =>
   layers
     .map(layerName)
@@ -178,7 +202,7 @@ export const parentChoices = (
     )
 
 /** The engine's own default chain: the layers its compiler makes of a bare `hlod`. */
-export const ENGINE_CHAIN: readonly HlodLayer[] = layersOf({ hlod: expertHlod({}) ?? null })
+export const ENGINE_CHAIN: readonly HlodLayer[] = layersOf({ hlod: {} })
 
 /** The layer an object no rule names enters; null when such an object has no HLOD. */
 export const defaultLayerOf = (options: Options): string | null =>
@@ -200,6 +224,23 @@ function gridsKeeping(options: Options, names: ReadonlySet<string>): Options {
   return next
 }
 
+/** `hlod.assign` as written, of either form, read or not. */
+const rawAssign = (options: Options): JsonValue | undefined =>
+  isRecord(options.hlod) ? options.hlod.assign : undefined
+
+/**
+ * `hlod.assign` with each rule through `edit`, null dropping one, as the fields it stands in: none
+ * for no rule left. Rules of a form it does not read stay as they are, never lost to an edit.
+ */
+function assignEdited(
+  assign: JsonValue | undefined,
+  edit: (rule: JsonRecord) => JsonRecord | null,
+): JsonRecord {
+  if (assign !== undefined && oddList(assign)) return { assign }
+  const kept = records(assign).flatMap(rule => edit(rule) ?? [])
+  return kept.length ? { assign: kept } : {}
+}
+
 /**
  * `options` with these layers, in the expert form: a parent, a rule, the default or a grid's
  * list naming a layer no longer there let go of it. `fallback` sets the default layer, null for
@@ -211,19 +252,18 @@ export function withLayers(
   fallback?: string | null,
 ): Options {
   const names = new Set(layers.map(layerName))
-  const current = expertHlod(options.hlod) ?? {}
   const kept = layers.map(layer =>
     layer.parent === null || (typeof layer.parent === 'string' && !names.has(layer.parent))
       ? withoutKey(layer, 'parent')
       : layer,
   )
-  const assign = records(current.assign).filter(
-    rule => typeof rule.layer === 'string' && names.has(rule.layer),
-  )
-  const wanted = fallback === undefined ? text(current.default) : fallback
+  // A simple form the compiler refuses names no default, but its rules are kept all the same.
+  const wanted = fallback === undefined ? defaultLayerOf(options) : fallback
   const hlod: JsonRecord = {
     layers: kept,
-    ...(assign.length ? { assign } : {}),
+    ...assignEdited(rawAssign(options), rule =>
+      typeof rule.layer === 'string' && names.has(rule.layer) ? rule : null,
+    ),
     ...(wanted !== null && names.has(wanted) ? { default: wanted } : {}),
   }
   return gridsKeeping({ ...options, hlod }, names)
@@ -239,13 +279,10 @@ export function renameLayer(options: Options, from: string, to: string): Options
     name: named(layer.name) ?? '',
     ...(layer.parent === from ? { parent: to } : {}),
   }))
-  const assign = records(current.assign).map(rule =>
-    rule.layer === from ? { ...rule, layer: to } : rule,
-  )
   const hlod: JsonRecord = {
-    ...current,
+    ...withoutKey(current, 'assign'),
     layers,
-    ...(assign.length ? { assign } : {}),
+    ...assignEdited(current.assign, rule => (rule.layer === from ? { ...rule, layer: to } : rule)),
     ...(current.default === from ? { default: to } : {}),
   }
   const rename = (grid: JsonRecord): JsonRecord =>
@@ -280,8 +317,50 @@ export function gridsOf(options: Options): PartitionGrid[] {
   return isRecord(options.partitionGrid) ? [options.partitionGrid] : []
 }
 
+/** The grid of rank `rank`, the engine's default grid when none is written there. */
+export const gridAt = (options: Options, rank: number): PartitionGrid =>
+  gridsOf(options)[rank] ?? {}
+
+/** `grids`, the default grid, unwritten, standing first when none is: an empty list brings it. */
+const orDefaultGrid = (grids: readonly PartitionGrid[]): PartitionGrid[] =>
+  grids.length ? [...grids] : [{}]
+
+/** The grids as one edits them: the default grid, unwritten, stands first when none is. */
+export const heldGrids = (options: Options): PartitionGrid[] => orDefaultGrid(gridsOf(options))
+
+/** The names of `grids`, by rank: the default grid's when the list is empty. */
+export const gridNamesIn = (grids: readonly PartitionGrid[]): string[] =>
+  orDefaultGrid(grids).map(gridName)
+
+/** The grids' names, by rank: all an object's grid is read by. */
+export const gridNamesOf = (options: Options): string[] => gridNamesIn(gridsOf(options))
+
+/** Where `name` stands among the grids `names`, case aside; -1 when none is called so. */
+export const rankOf = (names: readonly string[], name: string): number =>
+  names.findIndex(one => sameGrid(one, name))
+
+/** Whether `names` holds a grid called `name`, case aside. */
+export const hasGrid = (names: readonly string[], name: string): boolean => rankOf(names, name) >= 0
+
+/**
+ * Whether the options hold a grid called `name`: the default one, written or not, among them; none
+ * while loading by zones is off.
+ */
+export const holdsGrid = (options: Options, name: string): boolean =>
+  !streamingOff(options) && hasGrid(gridNamesOf(options), name)
+
 /** Whether two names are the same grid: case does not count (the-partitions-grids.md). */
 export const sameGrid = (one: string, other: string) => one.toLowerCase() === other.toLowerCase()
+
+/** A rule once `names` are the grids: a grid gone is let go of. */
+export const ruleAmongGrids = (rule: JsonRecord, names: readonly string[]): JsonRecord =>
+  typeof rule.runtimeGrid === 'string' && !hasGrid(names, rule.runtimeGrid)
+    ? withoutKey(rule, 'runtimeGrid')
+    : rule
+
+/** Why no grid can be set nor named while loading by zones is off, and what turns it back on. */
+export const STREAMING_OFF =
+  'loading by zones is off (partitionGrid false): an empty grid list turns it back on'
 
 /** A rule after grid `from` became `to`. */
 export const ruleGridRenamed = (rule: JsonRecord, from: string, to: string): JsonRecord =>
@@ -292,45 +371,88 @@ export const ruleGridRenamed = (rule: JsonRecord, from: string, to: string): Jso
 /** The object rules, each with `edit` applied, a rule left with no setting dropped. */
 function editRules(options: Options, edit: (rule: JsonRecord) => JsonRecord): Options {
   const settings = options.objectSettings
-  if (!isRecord(settings) || !Array.isArray(settings.objects)) return options
-  const objects = records(settings.objects)
-    .map(edit)
-    .filter(rule => Object.keys(rule).some(key => key !== 'match'))
-  return {
-    ...options,
-    objectSettings: objects.length ? { ...settings, objects } : withoutKey(settings, 'objects'),
-  }
+  // Rules of a form it does not read stay as they are, never lost to an edit of grids.
+  if (!isRecord(settings) || oddList(settings.objects)) return options
+  // The setting for every object is a rule too, matching all: it follows the same edit.
+  const { objects: listed, ...every } = settings
+  return withObjectRules(options, edit(every), records(listed).map(edit))
+}
+
+/** Whether rules (`objects`, `assign`) are no list: the compiler refuses them, the editor keeps. */
+const oddList = (rules: JsonValue | undefined): boolean =>
+  rules != null && (!Array.isArray(rules) || rules.some(rule => !isRecord(rule)))
+
+/** Whether `objectSettings` is of a form the editor does not read: written by hand. */
+export const oddObjectSettings = (settings: JsonValue | undefined): boolean =>
+  settings != null && (!isRecord(settings) || oddList(settings.objects))
+
+/**
+ * Whether a draw distance is none the compiler reads (`draw_distance.rs`): false, or its `min` and
+ * `max` in metres and `perInstance`, each left out or null for its default.
+ */
+const oddDistance = (value: JsonValue | undefined): boolean =>
+  value != null &&
+  value !== false &&
+  !(
+    isRecord(value) &&
+    Object.entries(value).every(([field, at]) =>
+      field === 'perInstance'
+        ? at === null || typeof at === 'boolean'
+        : (field === 'min' || field === 'max') &&
+          (at === null || (typeof at === 'number' && at >= 0)),
+    )
+  )
+
+/** Refuses to write over what it does not read: put right by hand, it is never lost. */
+function refuseOdd(odd: boolean, what: string, form = 'a list of rules'): void {
+  if (odd) throw new Error(`${what} is not ${form}: put it right in the JSON first`)
+}
+
+/**
+ * `options` with `objectSettings` written from the setting for every object and the rules, in
+ * order: a rule left with no setting dropped, an empty list or setting gone.
+ */
+function withObjectRules(options: Options, every: JsonRecord, rules: JsonRecord[]): Options {
+  const objects = rules.filter(rule => Object.keys(rule).some(key => key !== 'match'))
+  const next: JsonRecord = objects.length ? { ...every, objects } : every
+  return withField<JsonValue>(options, 'objectSettings', Object.keys(next).length ? next : null)
 }
 
 /**
  * `options` streaming on these grids (`partitionGrids`, never beside `partitionGrid`; none for
- * the one default grid): a rule sending an object to a grid no longer listed lets go of it.
+ * the one default grid, also when it is the only grid, back to the engine's own settings): a rule
+ * sending an object to a grid no longer listed lets go of it.
  */
 export function withGrids(options: Options, grids: readonly PartitionGrid[]): Options {
-  const names = grids.map(gridName)
+  // Grids written then would turn it back on unasked: it is turned on first, on purpose, by the
+  // one default grid (« Restore »: no grid given).
+  if (streamingOff(options) && grids.length) throw new Error(`No grid can be set: ${STREAMING_OFF}`)
   const rest = withoutKey(withoutKey(options, 'partitionGrid'), 'partitionGrids')
-  const next: Options = grids.length ? { ...rest, partitionGrids: [...grids] } : rest
-  return editRules(next, rule =>
-    typeof rule.runtimeGrid === 'string' &&
-    !names.some(name => sameGrid(name, text(rule.runtimeGrid) ?? ''))
-      ? withoutKey(rule, 'runtimeGrid')
-      : rule,
-  )
+  const bare = grids.length === 1 && Object.keys(grids[0] ?? {}).length === 0
+  const next: Options = grids.length && !bare ? { ...rest, partitionGrids: [...grids] } : rest
+  // No grid given brings back the default one: a rule naming it keeps it.
+  const names = gridNamesIn(grids)
+  return editRules(next, rule => ruleAmongGrids(rule, names))
 }
 
 /** `options` with grid `from` called `to`, the objects streaming on it following it. */
 export function renameGrid(options: Options, from: string, to: string): Options {
-  const grids = gridsOf(options).map((grid, at) =>
+  // The default grid, unwritten, is written down once it has a name of its own.
+  const grids = heldGrids(options).map((grid, at) =>
     sameGrid(gridName(grid, at), from) ? { ...grid, name: to } : grid,
   )
-  const renamed = Array.isArray(options.partitionGrids)
-    ? { ...options, partitionGrids: grids }
-    : withGrids(options, grids)
-  return editRules(renamed, rule => ruleGridRenamed(rule, from, to))
+  // The rules first: grids set before would let go of every rule still naming the old name.
+  const named = editRules(options, rule => ruleGridRenamed(rule, from, to))
+  return Array.isArray(options.partitionGrids)
+    ? { ...named, partitionGrids: grids }
+    : withGrids(named, grids)
 }
 
-/** A draw distance an object names: its two ends, metres, 0 for none at that end. */
-type DrawDistance = { min?: number; max?: number }
+/**
+ * A draw distance an object names: its two ends, metres, 0 for none at that end, and whether it is
+ * tested at its bounds' centre, as one instance of an instanced mesh (`perInstance`).
+ */
+type DrawDistance = { min?: number; max?: number; perInstance?: boolean }
 
 /**
  * What an object of the model sets for itself, its HLOD and streaming settings: null where it
@@ -354,6 +476,9 @@ export type ObjectSettings = {
   farField: boolean | null
 }
 
+/** Some of an object's settings, by name: what a count or a check reads of it. */
+export type SettingFields = readonly (keyof ObjectSettings)[]
+
 /**
  * How the rules the editor writes for one object name it: its node's exact name, which reaches
  * every node of that name, or its rank in the scene the compile publishes (`match.index`, the
@@ -368,15 +493,76 @@ const matchOf = (key: ObjectKey): JsonRecord =>
 export const keyText = (key: ObjectKey): string =>
   'index' in key ? `node ${key.index}` : `node named ${key.node}`
 
-/** Whether a match names exactly the object `key`: the rule the editor writes for that object. */
-function namesObject(match: JsonValue | undefined, key: ObjectKey): boolean {
-  if ('node' in key && match === key.node) return true
-  if (!isRecord(match) || Object.keys(match).length !== 1) return false
-  return 'index' in key ? match.index === key.index : match.node === key.node
+/** The one object a match names, as a key: a node's name or its rank; null for another match. */
+function matchKey(match: JsonValue | undefined): string | null {
+  if (typeof match === 'string') return `node:${match}`
+  if (!isRecord(match) || Object.keys(match).length !== 1) return null
+  if (typeof match.node === 'string') return `node:${match.node}`
+  return typeof match.index === 'number' ? `index:${match.index}` : null
 }
 
+const objectKeyText = (key: ObjectKey): string =>
+  'index' in key ? `index:${key.index}` : `node:${key.node}`
+
+/**
+ * Whether a rule besides the object's own may set `field` of the object `key` names, read with no
+ * listing: any setting it but an exact rule naming another object the same way, by another name
+ * or another rank.
+ */
+export function othersMaySet(options: Options, key: ObjectKey, field: keyof ObjectSettings) {
+  const settings = options.objectSettings
+  if (!isRecord(settings)) return false
+  const own = ownRule(options, key)
+  const mine = objectKeyText(key)
+  const kind = 'index' in key ? 'index:' : 'node:'
+  return records(settings.objects).some(rule => {
+    if (rule === own || settingsOfRule(rule)[field] === null) return false
+    const other = matchKey(rule.match)
+    return other === null || !other.startsWith(kind) || other === mine
+  })
+}
+
+/** Whether a match names exactly the object `key`: the rule the editor writes for that object. */
+const namesObject = (match: JsonValue | undefined, key: ObjectKey): boolean =>
+  matchKey(match) === objectKeyText(key)
+
+/** The `hlod.assign` rules, of either form: a simple form the compiler refuses holds them too. */
+const assignRules = (options: Options): JsonRecord[] => records(rawAssign(options))
+
 const ownAssign = (options: Options, key: ObjectKey): JsonRecord | undefined =>
-  records(expertHlod(options.hlod)?.assign).find(rule => namesObject(rule.match, key))
+  assignRules(options).find(rule => namesObject(rule.match, key))
+
+/**
+ * The layer the compiler puts an object in (`hlod.assign`, the first rule naming it in order —
+ * its own among them, put first as the editor writes it —, none for the default layer), the one
+ * the other rules alone would, and whether a rule that may name it before that leaves it unsure.
+ */
+export function assignOf(
+  options: Options,
+  object: ObjectNames,
+  own: ObjectKey,
+): { shown: string | null; besides: string | null; unsure: boolean } {
+  let shown: string | null | undefined
+  let besides: string | null | undefined
+  let unsure = false
+  for (const rule of assignRules(options)) {
+    // Every rule naming its key is its own: a write of its layer takes them all away.
+    const isOwn = namesObject(rule.match, own)
+    const named = isOwn || namesOf(rule.match)(object)
+    // Unsure: a rule that may name it stands before the layer it takes besides its own.
+    if (named === null) unsure = true
+    else if (named) {
+      const layer = text(rule.layer)
+      if (shown === undefined) shown = layer
+      if (!isOwn) {
+        // Read: no rule after it changes what the object shows or takes besides its own.
+        besides = layer
+        break
+      }
+    }
+  }
+  return { shown: shown ?? null, besides: besides ?? null, unsure }
+}
 
 function ownRule(options: Options, key: ObjectKey): JsonRecord | undefined {
   const settings = options.objectSettings
@@ -388,16 +574,14 @@ function ownRule(options: Options, key: ObjectKey): JsonRecord | undefined {
 const flag = (value: JsonValue | undefined): boolean | null =>
   typeof value === 'boolean' ? value : null
 
-/** What `objectSettings` sets for every object, under each object's own rule. */
-export const sceneFlag = (options: Options, field: string): boolean | null =>
-  isRecord(options.objectSettings) ? flag(options.objectSettings[field]) : null
-
 function distanceOf(value: JsonValue | undefined): DrawDistance | false | null {
   if (value === false) return false
-  if (!isRecord(value)) return null
+  // One the compiler does not read reads as none: no distance is taken, nor shadowed, from it.
+  if (!isRecord(value) || oddDistance(value)) return null
   return {
     ...(typeof value.min === 'number' ? { min: value.min } : {}),
     ...(typeof value.max === 'number' ? { max: value.max } : {}),
+    ...(typeof value.perInstance === 'boolean' ? { perInstance: value.perInstance } : {}),
   }
 }
 
@@ -418,38 +602,255 @@ export const settingsOfRule = (
 export const objectSettingsOf = (options: Options, key: ObjectKey): ObjectSettings =>
   settingsOfRule(ownRule(options, key), text(ownAssign(options, key)?.layer))
 
+/** What a listed object is named by, as far as a listing says: its rank and its node's name. */
+type ObjectNames = { index: number; name: string | null }
+
+/** Whether an object is named by a rule: null when it may be, by what a listing does not give. */
+type Names = (object: ObjectNames) => boolean | null
+
+/** An object a rule may name, or not: what a rule the compiler would refuse says of every one. */
+const MAYBE = () => null
+
+/** A letter past ASCII: what the compiler's case folding and classes do not reach. */
+const PAST_ASCII = /[^\x00-\x7f]/
+
+/**
+ * A pattern as the compiler reads one (`name_match.rs`): the exact text, or a regular expression
+ * `{ regex, flags }`, compiled here once. A name none is never named. One the compiler refuses —
+ * a flag past i, m, s, g, u, y, `i` on a source past ASCII, a key past `regex` and `flags` — or
+ * that this runtime reads otherwise may name anything: null.
+ */
+function patternOf(pattern: JsonValue | undefined): (name: string | null) => boolean | null {
+  if (typeof pattern === 'string') return name => name === pattern
+  if (!isRecord(pattern) || typeof pattern.regex !== 'string') return MAYBE
+  if (Object.keys(pattern).some(key => key !== 'regex' && key !== 'flags')) return MAYBE
+  if (pattern.flags != null && typeof pattern.flags !== 'string') return MAYBE
+  // The compiler honours i, m and s, as flags or set inline at the start (`(?i)`), which this
+  // runtime only takes as flags; g, u and y mean nothing to a single test.
+  const inline = /^\(\?([ims]+)\)/.exec(pattern.regex)
+  const source = pattern.regex.slice(inline?.[0].length ?? 0)
+  // What `regex_lite` refuses — looking around, a group named again or by number, a Unicode
+  // class — this runtime takes: the compiler would refuse the whole option.
+  if (/\(\?<?[=!]|\\k<|\\[1-9]|\\[pP]\{/.test(source)) return MAYBE
+  const letters = new Set([...(text(pattern.flags) ?? ''), ...(inline?.[1] ?? '')])
+  if ([...letters].some(letter => !'imsguy'.includes(letter))) return MAYBE
+  if (letters.has('i') && PAST_ASCII.test(source)) return MAYBE
+  let regex: RegExp
+  try {
+    // `u`: an escape this runtime does not know (`\A`, `\z`) is refused, never read as a letter.
+    const flags = [...letters].filter(letter => 'ims'.includes(letter)).join('')
+    regex = new RegExp(source, `${flags}u`)
+  } catch {
+    return MAYBE
+  }
+  // `\s` takes every Unicode space here, ASCII's alone in the compiler: past ASCII, either may be.
+  const spaces = /\\[sS]/.test(source)
+  return name => {
+    if (name === null) return false
+    if (spaces && PAST_ASCII.test(name)) return null
+    return regex.test(name)
+  }
+}
+
+/** What a match may name an object by (`name_match.rs`). */
+const MATCH_FIELDS = ['index', 'node', 'mesh', 'material', 'extras']
+
+/**
+ * A rule's match as the compiler reads it, against what a listing says of an object. One naming
+ * nothing, or by a field it does not know, the compiler refuses: it may name anything.
+ */
+function namesOf(match: JsonValue | undefined): Names {
+  if (typeof match === 'string' || (isRecord(match) && typeof match.regex === 'string')) {
+    const node = patternOf(match)
+    return object => node(object.name)
+  }
+  // No match at all the compiler refuses too (`match is required`).
+  if (!isRecord(match)) return MAYBE
+  const keys = Object.keys(match).filter(key => match[key] != null)
+  if (!keys.length || keys.some(key => !MATCH_FIELDS.includes(key))) return MAYBE
+  // A field of the wrong kind the compiler refuses, the whole option with it.
+  const index = match.index ?? null
+  if (index !== null && !(typeof index === 'number' && Number.isSafeInteger(index) && index >= 0))
+    return MAYBE
+  const node = match.node == null ? null : patternOf(match.node)
+  // A mesh's or a material's name, `extras`: not in a listing.
+  const unlisted = match.mesh != null || match.material != null || match.extras != null
+  return object => {
+    if (index !== null && index !== object.index) return false
+    const named = node ? node(object.name) : true
+    if (named === false) return false
+    return named === null || unlisted ? null : true
+  }
+}
+
+/** No setting named: what an object with no rule sets for itself. */
+export const NO_SETTINGS: ObjectSettings = settingsOfRule(undefined)
+
+/** Each setting from `own` where it names one, else from `under`: the compiler's precedence. */
+const settingsOver = (own: ObjectSettings, under: ObjectSettings): ObjectSettings => ({
+  hlodLayer: own.hlodLayer ?? under.hlodLayer,
+  includeInHlod: own.includeInHlod ?? under.includeInHlod,
+  keepAsInstance: own.keepAsInstance ?? under.keepAsInstance,
+  spatiallyLoaded: own.spatiallyLoaded ?? under.spatiallyLoaded,
+  runtimeGrid: own.runtimeGrid ?? under.runtimeGrid,
+  drawDistance: own.drawDistance ?? under.drawDistance,
+  farField: own.farField ?? under.farField,
+})
+
+/** What `objectSettings` sets for every object, under each object's rules. */
+export const everyObjectOf = (options: Options): ObjectSettings =>
+  settingsOfRule(isRecord(options.objectSettings) ? options.objectSettings : undefined)
+
+/**
+ * An actor as the build reads it, among the scene's `options`: what it sets, else what the scene
+ * sets for every object. Read once per `options`, then for each actor.
+ */
+export function asBuilt(options: Options): (own: ObjectSettings) => ObjectSettings {
+  const besides = everyObjectBesides(options)
+  return own => resolvedWith(own, besides)
+}
+
+/** The settings `settings` names, by field. */
+const namedFields = (settings: ObjectSettings) =>
+  Object.entries(settings).flatMap(([field, value]) => (value === null ? [] : [field]))
+
+/**
+ * `objectSettings` read once, as the compiler resolves it for each object (`objects.rs`): each
+ * setting from the first rule naming the object, in order — its own rule, which the editor writes
+ * first —, then the one for every object. Each rule's match is compiled once: a model of thousands
+ * of objects is counted at each step of a drag. A node's own `extras`, read after, are not in a
+ * listing.
+ */
+export function objectRulesOf(objectSettings: JsonValue | undefined) {
+  const settings = isRecord(objectSettings) ? objectSettings : undefined
+  const every = settingsOfRule(settings)
+  // Each rule read once, with the fields it names: the counts only read them.
+  const rules = records(settings?.objects).map(rule => {
+    const named = settingsOfRule(rule)
+    return {
+      key: matchKey(rule.match),
+      names: namesOf(rule.match),
+      settings: named,
+      fields: namedFields(named),
+    }
+  })
+  // Each object's own rule, by its key, the first one as `ownRule` finds it.
+  const owns = new Map<string, number>()
+  rules.forEach(({ key }, at) => {
+    if (key !== null && !owns.has(key)) owns.set(key, at)
+  })
+
+  /**
+   * What the object takes besides its own rule (`ownAt`), in the compiler's order: `over`, from the
+   * rules before it, which win over it — the editor writes its own first, a hand may not —, and
+   * `settings`, from those after, under it. `unsure`: a rule that may name the object leaves one
+   * of `fields` (every one by default) open, no rule before it having settled that one.
+   */
+  function besides(
+    object: ObjectNames,
+    ownAt: number | undefined,
+    fields?: SettingFields,
+  ): Besides & { unsure: boolean } {
+    const settled = new Set<string>()
+    let over = NO_SETTINGS
+    let taken = NO_SETTINGS
+    let unsure = false
+    rules.forEach((rule, at) => {
+      const named = at === ownAt || rule.names(object)
+      if (named === null)
+        unsure ||= rule.fields.some(
+          field => !settled.has(field) && (!fields || fields.some(one => one === field)),
+        )
+      else if (named) {
+        if (ownAt !== undefined && at < ownAt) over = settingsOver(over, rule.settings)
+        else if (at !== ownAt) taken = settingsOver(taken, rule.settings)
+        // Its own rule settles nothing it takes besides: a Reset shows what lies under it.
+        if (at !== ownAt) for (const field of rule.fields) settled.add(field)
+      }
+    })
+    return { settings: settingsOver(taken, every), over, unsure }
+  }
+
+  return {
+    /**
+     * What the object takes besides its own rule, `own` its key as the editor writes it; unsure
+     * of `fields` alone when named.
+     */
+    inherited: (object: ObjectNames, own: ObjectKey, fields?: SettingFields) =>
+      besides(object, owns.get(objectKeyText(own)), fields),
+    /**
+     * The object's settings as the compiler resolves them: every rule naming it in order, its own
+     * among them — an exact match, which names it as any other rule does.
+     */
+    of: (object: ObjectNames, fields?: SettingFields) => besides(object, undefined, fields),
+  }
+}
+
 /** A change to the draw distances: an end named changes, null takes it away, the other stays. */
-type DrawDistancePatch = { min?: number | null; max?: number | null }
+export type DrawDistancePatch = { min?: number | null; max?: number | null }
 
 /** A change to one object's settings: a value sets it, null takes it back to the default. */
 export type ObjectPatch = {
   [K in Exclude<keyof ObjectSettings, 'drawDistance'>]?: ObjectSettings[K] | null
 } & { drawDistance?: DrawDistancePatch | false | null }
 
-/** A draw distance as the rule writes it: its ends named, none when neither is. */
-function distanceJson(
-  current: JsonValue | undefined,
+/**
+ * The draw distance an object's own rule holds once `change` is written, built on the one it draws
+ * at (from `own`, and what it takes `besides`): its ends named, none when neither is. The compiler
+ * takes a draw distance whole, from the first rule naming one: an end named alone keeps the other
+ * end drawn, whichever rule gives it.
+ */
+export function writtenDistance(
+  own: ObjectSettings,
   change: DrawDistancePatch | false | null,
+  besides: Besides,
 ): JsonValue {
   if (change === null || change === false) return change
-  let ends: JsonRecord = isRecord(current) ? current : {}
+  const drawn = resolvedWith(own, besides).drawDistance
+  // Its other keys (`perInstance`) stay with it: no end typed changes how it is tested. Both ends
+  // taken away, it names no distance of its own, nor how one is tested: the rules after it decide.
+  let ends: JsonRecord = drawn ? { ...drawn } : {}
   if (change.min !== undefined) ends = withField(ends, 'min', change.min)
   if (change.max !== undefined) ends = withField(ends, 'max', change.max)
-  if (Object.keys(ends).length) return ends
+  if ('min' in ends || 'max' in ends) return ends
   // An end taken away from « at every distance » leaves it so.
-  return current === false ? false : null
+  return drawn === false ? false : null
 }
 
+/**
+ * What an object takes besides its own rule: `settings` under it, the other rules naming it then
+ * the setting for every object, and `over`, the rules before it, which win over it.
+ */
+export type Besides = { settings: ObjectSettings; over: ObjectSettings }
+
+/** What an object no rule names takes besides its own: the setting for every object, a scene's. */
+export const everyObjectBesides = (options: Options): Besides => ({
+  settings: everyObjectOf(options),
+  over: NO_SETTINGS,
+})
+
+/** An object's settings as the build resolves them: the rules before its own, its own, the rest. */
+export const resolvedWith = (own: ObjectSettings, besides: Besides): ObjectSettings =>
+  settingsOver(besides.over, settingsOver(own, besides.settings))
+
 /** The fields of a rule `patch` changes, under the compiler's names; null takes one away. */
-export function ruleFields(rule: JsonRecord | undefined, patch: ObjectPatch): JsonRecord {
+export function ruleFields(
+  rule: JsonRecord | undefined,
+  patch: ObjectPatch,
+  besides: Besides,
+): JsonRecord {
   const fields: JsonRecord = {}
   if (patch.includeInHlod !== undefined) fields.hlodInclude = patch.includeInHlod
   if (patch.keepAsInstance !== undefined) fields.hlodInstance = patch.keepAsInstance
   if (patch.spatiallyLoaded !== undefined) fields.spatiallyLoaded = patch.spatiallyLoaded
   if (patch.runtimeGrid !== undefined) fields.runtimeGrid = patch.runtimeGrid
   if (patch.farField !== undefined) fields.farField = patch.farField
-  if (patch.drawDistance !== undefined)
-    fields.drawDistance = distanceJson(rule?.drawDistance, patch.drawDistance)
+  if (patch.drawDistance !== undefined) {
+    // Ends named build on the distance there: one it does not read is put right, or set whole.
+    if (patch.drawDistance)
+      refuseOdd(oddDistance(rule?.drawDistance), 'drawDistance', 'min and max metres, or false')
+    fields.drawDistance = writtenDistance(settingsOfRule(rule), patch.drawDistance, besides)
+  }
   return fields
 }
 
@@ -462,10 +863,13 @@ export const ruleWith = (rule: JsonRecord, fields: JsonRecord): JsonRecord =>
  */
 function withAssign(options: Options, key: ObjectKey, layer: string | null): Options {
   const current = options.hlod
-  if (!isRecord(current) || !expertHlod(current)) {
+  if (!isRecord(current)) {
     if (layer === null) return options
     throw new Error(`No HLOD is built: name its layers before putting ${keyText(key)} in ${layer}`)
   }
+  // A form the compiler refuses still holds its rules: one is taken away, none is added.
+  if (layer !== null) checkHlod(current)
+  refuseOdd(oddList(current.assign), 'hlod.assign')
   const others = records(current.assign).filter(rule => !namesObject(rule.match, key))
   const assign = layer === null ? others : [{ match: matchOf(key), layer }, ...others]
   const rest = withoutKey(current, 'assign')
@@ -474,24 +878,27 @@ function withAssign(options: Options, key: ObjectKey, layer: string | null): Opt
 
 /** `options` with the object's own rule holding `fields`, first so it wins. */
 function withRule(options: Options, key: ObjectKey, fields: JsonRecord): Options {
-  const settings = isRecord(options.objectSettings) ? options.objectSettings : {}
+  const held = options.objectSettings
+  refuseOdd(oddObjectSettings(held), 'objectSettings')
+  const settings = isRecord(held) ? held : {}
   const current = ownRule(options, key)
   const rule = ruleWith(current ?? { match: matchOf(key) }, fields)
   const others = records(settings.objects).filter(other => other !== current)
-  const objects = Object.keys(rule).some(key => key !== 'match') ? [rule, ...others] : others
-  const next = objects.length ? { ...settings, objects } : withoutKey(settings, 'objects')
-  return Object.keys(next).length
-    ? { ...options, objectSettings: next }
-    : withoutKey(options, 'objectSettings')
+  return withObjectRules(options, withoutKey(settings, 'objects'), [rule, ...others])
 }
 
 /**
  * The options with one object's settings changed, as its own rules — `hlod.assign` and
  * `objectSettings.objects`, matching that object alone (`ObjectKey`).
  */
-export function withObjectSettings(options: Options, key: ObjectKey, patch: ObjectPatch): Options {
+export function withObjectSettings(
+  options: Options,
+  key: ObjectKey,
+  patch: ObjectPatch,
+  besides: Besides = everyObjectBesides(options),
+): Options {
   let next = options
   if (patch.hlodLayer !== undefined) next = withAssign(next, key, patch.hlodLayer)
-  const fields = ruleFields(ownRule(next, key), patch)
+  const fields = ruleFields(ownRule(next, key), patch, besides)
   return Object.keys(fields).length ? withRule(next, key, fields) : next
 }

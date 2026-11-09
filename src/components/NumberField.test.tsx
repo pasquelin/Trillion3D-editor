@@ -31,6 +31,20 @@ function drag(from: Element) {
 
 /** A name only names: a press aimed at its tooltip must never change a value. */
 describe('NumberField', () => {
+  it('greys a value that follows others until it is typed', () => {
+    render(<NumberField label="Regroupés" value={602} step={1} follows onChange={() => {}} />)
+    const box = screen.getByRole('spinbutton')
+    expect(box.className).toContain('text-muted')
+
+    fireEvent.change(box, { target: { value: '650' } })
+    expect(box.className).not.toContain('text-muted')
+  })
+
+  it('reads a value of its own as typed', () => {
+    render(<NumberField label="Regroupés" value={650} step={1} onChange={() => {}} />)
+    expect(screen.getByRole('spinbutton').className).not.toContain('text-muted')
+  })
+
   it('changes nothing when its name is dragged', () => {
     const { onChange, onGestureStart } = field('row')
     drag(screen.getByText('Largeur'))

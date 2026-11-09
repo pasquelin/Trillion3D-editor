@@ -10,6 +10,9 @@ import { sectionHandle } from './scHandle'
 import { Toggle } from './Toggle'
 import { UiIcon } from './UiIcon'
 
+/** A section's side inset: none for one standing in another's body, lined up with its rows. */
+export const sectionInset = (nested: boolean): string => (nested ? 'px-0' : 'px-2')
+
 /** The switch of a section whose rows are one thing that is on or off: a part of the sky, say. */
 export type SectionEnable = {
   on: boolean
@@ -86,7 +89,7 @@ export function PropertySectionHead({
           className={cn(
             'text-text flex h-(--sc-control) w-full cursor-pointer items-center gap-2',
             'text-tiny border-none bg-transparent text-start font-medium tracking-wide uppercase',
-            nested ? 'px-0' : 'px-2',
+            sectionInset(nested),
           )}
         >
           <UiIcon path={open ? mdiChevronDown : mdiChevronRight} size={14} />
@@ -101,7 +104,7 @@ export function PropertySectionHead({
         </span>
       )}
       {enable && (
-        <SectionSwitch title={title} enable={enable} plate={plate || nested} scId={scId} />
+        <SectionSwitch title={title} enable={enable} flush={plate || nested} scId={scId} />
       )}
       {/* Only while unfolded: a button acting on rows nobody can see is a press with no reading.
           `FieldActions` rather than a box of its own — the end column of a property line and the
@@ -118,19 +121,19 @@ export function PropertySectionHead({
 function SectionSwitch({
   title,
   enable,
-  plate,
+  flush,
   scId,
 }: {
   title: string
   enable: SectionEnable
-  plate?: boolean
+  /** On a plate or nested, the head's end is already where rows end: no inset of its own. */
+  flush?: boolean
   scId?: string
 }) {
   const blocked = enable.blocked !== undefined
   const tip = tipOf(enable.hint, enable.blocked)
   return (
-    // Off a plate the head has no end inset: the body's own, so the switch ends where rows do.
-    <span className={cn('flex shrink-0 items-center', !plate && 'pe-2')}>
+    <span className={cn('flex shrink-0 items-center', !flush && 'pe-2')}>
       <Toggle
         role="switch"
         aria-label={title}

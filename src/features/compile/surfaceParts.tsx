@@ -1,5 +1,6 @@
 import { mdiTrashCanOutline } from '@mdi/js'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/Button'
 import { QuietNote } from '@/components/QuietNote'
 import { ToolButton } from '@/components/ToolButton'
@@ -35,6 +36,30 @@ export function BodyButton({ surface, label, hint, onClick }: ButtonProps & { su
     <Button {...HINT_LEFT(hint)} onClick={onClick}>
       {label}
     </Button>
+  )
+}
+
+/** Loading by zones off, said with the way back: the one default grid (`onRestore`). */
+export function StreamingOffNote({
+  surface,
+  onRestore,
+}: {
+  surface: Surface
+  onRestore: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <SurfaceNote surface={surface}>{t('compile.inspector.streamingOff')}</SurfaceNote>
+      <div>
+        <BodyButton
+          surface={surface}
+          label={t('compile.inspector.restoreStreaming')}
+          hint={t('compile.inspector.restoreStreamingHint')}
+          onClick={onRestore}
+        />
+      </div>
+    </>
   )
 }
 

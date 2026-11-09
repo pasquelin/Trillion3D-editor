@@ -1,15 +1,20 @@
 import { z } from 'zod'
 import { JsonValue } from '@/model/level'
 import { withoutKey } from '@shared/collections'
+import { buildersOf, LAYER_ITEM } from './compilerItems'
 import {
-  ancestorsOf,
+  checkHlod,
   gridName,
+  gridNamesOf,
   gridsOf,
+  hasGrid,
   layerName,
   layersOf,
+  loopsBack,
   renameGrid,
   renameLayer,
-  sameGrid,
+  STREAMING_OFF,
+  streamingOff,
   withLayers,
   type HlodLayer,
   type ObjectPatch,
@@ -40,10 +45,20 @@ export const GridsInput = z
 const DRAW_DISTANCE = z
   .union([
     z.literal(false),
-    z.object({
-      min: z.number().min(0).nullable().optional().describe('Not drawn nearer than this, metres'),
-      max: z.number().min(0).nullable().optional().describe('Not drawn farther than this, metres'),
-    }),
+    z
+      .object({
+        min: z.number().min(0).nullable().optional().describe('Not drawn nearer than this, metres'),
+        max: z
+          .number()
+          .min(0)
+          .nullable()
+          .optional()
+          .describe('Not drawn farther than this, metres'),
+      })
+      // Naming no end would copy the distance it inherits into its own, changing nothing drawn.
+      .refine(ends => ends.min !== undefined || ends.max !== undefined, {
+        message: 'Name min or max (null takes that end away)',
+      }),
   ])
   .nullable()
   .optional()
@@ -66,17 +81,33 @@ export const ElementSettingsInput = {
     .nullable()
     .optional()
     .describe(
-      `The grid it loads on, which sets how far: a grid's name, or a preset distance made into a grid if none holds it yet (${OFFERED_PRESETS.map(preset => `${preset.name} ${preset.range} m`).join(', ')}); null for the first grid`,
+      `The grid it loads on, which sets how far: a grid's name, or a preset distance made into a grid if none holds it yet (${OFFERED_PRESETS.map(preset => `${preset.name} ${preset.range} m`).join(', ')}); null takes its own away, so the setting for every object (or another rule naming it), else the first grid, decides — name the first grid to beat it`,
     ),
   drawDistance: DRAW_DISTANCE,
   farField: z.boolean().nullable().optional(),
 }
 
 /** The builders the engine's schema allows a layer, read from it. */
-export async function hlodBuilders(): Promise<string[]> {
-  const fields = await compilerFields()
-  const builder = fields.hlod?.properties?.layers?.items?.properties?.builder
-  return (builder?.enum ?? []).filter(value => typeof value === 'string')
+const hlodBuilders = async (): Promise<string[]> =>
+  buildersOf(LAYER_ITEM.fieldsOf(await compilerFields()))
+
+const builderRefusal = (builder: unknown, allowed: readonly string[]): string | null =>
+  typeof builder === 'string' && allowed.includes(builder)
+    ? null
+    : `builder must be one of ${allowed.join(', ')}, got ${String(builder)}`
+
+/** Refuses a builder the engine's schema does not list. */
+export async function checkBuilder(builder: string): Promise<void> {
+  const refusal = builderRefusal(builder, await hlodBuilders())
+  if (refusal) throw new Error(refusal)
+}
+
+/** Refuses a setting the engine's schema gives no layer: the compiler would refuse the build. */
+export async function checkLayerSettings(fields: readonly string[]): Promise<void> {
+  const known = LAYER_ITEM.fieldsOf(await compilerFields())
+  const unknown = fields.filter(field => !Object.hasOwn(known, field))
+  if (unknown.length)
+    throw new Error(`No HLOD layer setting ${unknown.join(', ')}: ${Object.keys(known).join(', ')}`)
 }
 
 export async function checkLayers(layers: readonly HlodLayer[]): Promise<void> {
@@ -87,8 +118,8 @@ export async function checkLayers(layers: readonly HlodLayer[]): Promise<void> {
     if (!name.trim()) throw new Error('Every HLOD layer needs a name')
     if (seen.has(name)) throw new Error(`Two HLOD layers are named ${name}`)
     seen.add(name)
-    if (typeof layer.builder !== 'string' || !allowed.includes(layer.builder))
-      throw new Error(`Layer ${name}: builder must be one of ${allowed.join(', ')}`)
+    const refusal = builderRefusal(layer.builder, allowed)
+    if (refusal) throw new Error(`Layer ${name}: ${refusal}`)
   }
   for (const layer of layers)
     if (layer.parent !== undefined && layer.parent !== null && typeof layer.parent !== 'string')
@@ -96,7 +127,7 @@ export async function checkLayers(layers: readonly HlodLayer[]): Promise<void> {
 }
 
 const looping = (layers: readonly HlodLayer[]) =>
-  layers.map(layerName).filter(name => ancestorsOf(layers, name).includes(name))
+  layers.map(layerName).filter(name => loopsBack(layers, name))
 
 /** The compiler's rule for a grid's name (the-partitions-grids.md). */
 export function checkGrids(grids: readonly PartitionGrid[]): void {
@@ -150,32 +181,37 @@ export function withLayerRenamed(options: Options, from: string, to: string): Op
 }
 
 export function withGridRenamed(options: Options, from: string, to: string): Options {
-  const grids = gridsOf(options).map(gridName)
-  if (!grids.some(grid => sameGrid(grid, from)))
-    throw new Error(`No grid ${from} (${grids.join(', ')})`)
+  if (streamingOff(options)) throw new Error(`No grid to rename: ${STREAMING_OFF}`)
+  // The default grid, unwritten, is one too: named, it is written down with its new name.
+  const names = gridNamesOf(options)
+  if (!hasGrid(names, from)) throw new Error(`No grid ${from} (${names.join(', ')})`)
   const next = renameGrid(options, from, to)
   checkGrids(gridsOf(next))
   return next
 }
 
-/** What holds the layers and grids, as a refusal names it and says how to make them. */
-export type PartitionOwner = { word: string; setLayers: string; setGrids: string }
-
-/** Refuses a layer or a grid `options` does not hold, before an element is put in it. */
-export function checkElementTargets(
-  options: Options,
-  patch: ObjectPatch,
-  owner: PartitionOwner,
-): void {
+/**
+ * Refuses a layer of its own a model does not hold, before an object is put in it: none is, in an
+ * HLOD the compiler refuses, which is said first.
+ */
+export function checkModelLayer(options: Options, patch: ObjectPatch): void {
+  if (typeof patch.hlodLayer !== 'string') return
+  checkHlod(options.hlod)
   const layers = layersOf(options).map(layerName)
-  if (typeof patch.hlodLayer === 'string' && !layers.includes(patch.hlodLayer))
+  if (!layers.includes(patch.hlodLayer))
     throw new Error(
-      `${patch.hlodLayer} is none of this ${owner.word}'s HLOD layers (${layers.join(', ') || `none: ${owner.setLayers} makes them`})`,
+      `${patch.hlodLayer} is none of this model's HLOD layers (${layers.join(', ') || 'none: compile.setHlodLayers makes them'})`,
     )
-  const grids = gridsOf(options).map(gridName)
+}
+
+/** Refuses a grid `options` does not hold, before an element is put on it; `owner` holds them. */
+export function checkGrid(options: Options, patch: ObjectPatch, owner: string): void {
   const grid = patch.runtimeGrid
-  if (typeof grid === 'string' && !grids.some(one => sameGrid(one, grid)))
-    throw new Error(
-      `${grid} is none of this ${owner.word}'s grids (${grids.join(', ') || `none: ${owner.setGrids} makes them`})`,
-    )
+  if (typeof grid !== 'string') return
+  if (streamingOff(options))
+    throw new Error(`No grid for this ${owner}'s elements to load on: ${STREAMING_OFF}`)
+  // The default grid, unwritten, is one too: an element names it to leave a grid it inherits.
+  const names = gridNamesOf(options)
+  if (!hasGrid(names, grid))
+    throw new Error(`${grid} is none of this ${owner}'s grids (${names.join(', ')})`)
 }

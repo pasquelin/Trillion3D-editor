@@ -13,6 +13,7 @@ import { greyed } from './fieldDisabled'
 import { Flyout } from './Flyout'
 import { MenuRow } from './MenuRow'
 import { PropertyLine } from './PropertyLine'
+import { ResetButton } from './ResetButton'
 import { fieldHandle } from './scHandle'
 import { Select } from './Select'
 import { Thumbnail } from './Thumbnail'
@@ -45,8 +46,14 @@ export type SelectFieldProps<V extends string> = {
   className?: string
   /** Greyed, with no list opening; `hint` says what it waits on (`fieldDisabled`). */
   disabled?: boolean
+  /** A Reset drawn after `actions`, as every field's; none drawn without it. */
+  resettable?: boolean
+  /** What puts the choice back; absent at its default, the Reset drawn inert, as while greyed. */
+  onReset?: () => void
 }
+/** What the select holds while the elements edited together disagree: « Multiple Values ». */
 const UNNAMED = ''
+
 type OptionRun<V extends string> = {
   group?: string
   run: SelectOption<V>[]
@@ -284,6 +291,8 @@ export function SelectField<V extends string>({
   scId,
   className,
   disabled,
+  resettable,
+  onReset,
 }: SelectFieldProps<V>) {
   const id = useId()
   const unnamed =
@@ -313,7 +322,14 @@ export function SelectField<V extends string>({
     layout,
     hint,
     leading,
-    actions,
+    actions: resettable ? (
+      <>
+        {actions}
+        <ResetButton onReset={disabled ? undefined : onReset} />
+      </>
+    ) : (
+      actions
+    ),
     compactActions,
     className,
     id,
