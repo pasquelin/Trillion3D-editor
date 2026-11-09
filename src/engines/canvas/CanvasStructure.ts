@@ -266,6 +266,9 @@ export abstract class CanvasStructure extends CanvasPicking {
    * Gives the layer `targetId`, about to be born as a duplicate of `sourceId`, a copy of its
    * pixels and of its mask's — each poured in when its surface is built, as a flatten's picture
    * is. Without the mask's, the copy claimed a mask and showed a blank one, and a save wrote it.
+   * The copy carries the source's claim (`claimedPictures`): a duplicate of a placed layer keeps
+   * its `source`, which was drawn again over the copied pixels; one made while the original was
+   * still decoding draws the picture itself.
    */
   copyInto(sourceId: string, targetId: string): void {
     const renderer = this.app?.renderer
@@ -279,6 +282,7 @@ export abstract class CanvasStructure extends CanvasPicking {
       if (!source) continue
       this.dropPending(to)
       this.pendingPictures.set(to, copyOf(renderer, source.texture))
+      if (source.fromDocument) this.claimedPictures.add(to)
     }
   }
 

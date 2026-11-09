@@ -124,6 +124,7 @@ export abstract class CanvasSurface extends CanvasEditing {
     this.pendingSnapshots.clear()
     for (const picture of this.pendingPictures.values()) picture.destroy(true)
     this.pendingPictures.clear()
+    this.claimedPictures.clear()
     this.drawings.clear()
     this.dropClipping()
     // A stroke still open when the engine goes: what it holds is freed, and nothing is recorded.
