@@ -31,7 +31,15 @@
     "family": "Famille",
     "familyHint": "Ce que la génération va créer : un modèle 3D, une image, une texture, un ciel…",
     "randomSeedHint": "Tire un nombre au hasard : la même graine et les mêmes réglages redonnent la même image",
-    "removeViewHint": "Retire cette vue de la liste : le modèle ne la recevra pas"
+    "removeViewHint": "Retire cette vue de la liste : le modèle ne la recevra pas",
+    "picture": "Image ouverte",
+    "pictureHint": "Ce que la génération reçoit de l’image au premier plan : rien, l’image entière telle qu’elle s’affiche, ou son calque actif seul. Elle est reprise au moment de Générer, et le résultat revient en nouveau calque de cette image.",
+    "pictureNone": "Aucune",
+    "pictureWhole": "L’image entière",
+    "pictureLayer": "Le calque actif",
+    "sourceFrom_picture": "Tirée de l’image ouverte",
+    "sourceMask": "Masque : le blanc est repeint",
+    "dropPictureHint": "Ne donne plus l’image ouverte à la génération, ni son masque"
   },
   "models": {
     "planLocked": "Hors abonnement",
@@ -43,7 +51,8 @@
     "3d": "3D",
     "audio": "Audio",
     "texture": "Texture",
-    "skybox": "Ciel"
+    "skybox": "Ciel",
+    "retouch": "Retouche d’image"
   },
   "capabilities": {
     "txt2img": "Texte vers image",
@@ -68,7 +77,10 @@
     "controlnet_texture": "Guidage de texture",
     "reference_texture": "Texture de référence",
     "txt2skybox": "Texte vers panorama",
-    "img2skybox": "Image vers panorama"
+    "img2skybox": "Image vers panorama",
+    "upscale": "Agrandissement",
+    "cutout": "Détourage",
+    "vectorize": "Vectorisation"
   },
   "accounts": {
     "name": "Nom",

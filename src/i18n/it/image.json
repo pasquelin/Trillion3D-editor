@@ -604,7 +604,8 @@
     "scaleHint": "Ricampiona l’intera immagine e ogni livello: i pixel stessi cambiano scala, nulla viene tagliato. Per una dimensione precisa, Dettagli › Immagine con Ricampiona attivo.",
     "layerStyles": "Stili del livello",
     "clearStyles": "Cancella gli stili",
-    "clearStylesHint": "Rimuove tutti gli stili del livello attivo, con le loro impostazioni, in un unico passo di annullamento; i suoi pixel non cambiano"
+    "clearStylesHint": "Rimuove tutti gli stili del livello attivo, con le loro impostazioni, in un unico passo di annullamento; i suoi pixel non cambiano",
+    "ai": "Ritocchi con IA"
   },
   "layerStyle": {
     "add": "Aggiungi uno stile",
@@ -801,5 +802,43 @@
       "float": "Questo filtro legge toni tra 0 e 1: su un’immagine in float (.hdr, .exr), taglierebbe la luce oltre 1. Questi filtri la conservano: {{names}}."
     },
     "pending": "Mostrato sull’immagine come verrà applicato, senza scrivere ancora nulla: ✓ nella barra delle opzioni lo applica, ✕ lo abbandona. Scegliere un altro strumento o modificare l’immagine lo abbandona anche."
+  },
+  "imageAi": {
+    "regenerate": "Rigenera la selezione",
+    "regenerateHint": "Fa ridipingere la selezione dal modello scelto per il ritocco interno: la selezione diventa la maschera (il bianco viene ridipinto, il contorno sfumato viene conservato). Prepara il generatore, niente viene addebitato prima di Genera; il risultato arriva come nuovo livello sopra il livello attivo.",
+    "extend": "Estendi l’immagine…",
+    "extendHint": "Ingrandisce il riquadro dei margini scelti, poi prepara il modello di estensione per dipingere il nuovo bordo. Niente viene addebitato prima di Genera; il risultato arriva come nuovo livello sopra il livello attivo.",
+    "cutout": "Scontorna",
+    "cutoutHint": "Prepara il modello di rimozione dello sfondo sull’immagine appiattita: restituisce il soggetto su uno sfondo trasparente. Niente viene addebitato prima di Genera; il risultato arriva come nuovo livello sopra il livello attivo.",
+    "upscale": "Ingrandisci i pixel",
+    "upscaleHint": "Prepara il modello di ingrandimento sull’immagine appiattita, al fattore che propone. Niente viene addebitato prima di Genera; all’arrivo, l’immagine prende la dimensione del risultato e questo si aggiunge come nuovo livello sopra il livello attivo, in un solo passo di annullamento.",
+    "vectorize": "Vettorializza",
+    "vectorizeHint": "Prepara il modello di vettorializzazione sull’immagine appiattita: la ridisegna in campiture piatte e nette, resa in pixel. Niente viene addebitato prima di Genera; il risultato arriva come nuovo livello sopra il livello attivo.",
+    "needs": {
+      "key": "Aggiungi prima una chiave API Scenario (Impostazioni › Chiavi API).",
+      "float": "Questa immagine contiene luce in virgola mobile (.hdr, .exr): i modelli ricevono e restituiscono immagini in byte, che taglierebbero la luce oltre 1.",
+      "pixels": "Il livello attivo è un gruppo o un livello di regolazione: non ha pixel da dare al modello. Scegli un livello di pixel, di testo o di forma."
+    },
+    "layerRegenerate": "Rigenerazione",
+    "layerExtend": "Estensione",
+    "layerCutout": "Rimozione sfondo",
+    "layerUpscale": "Ingrandimento",
+    "layerVectorize": "Vettorializzazione",
+    "landedAside": "«{{name}}» non torna nella sua immagine, chiusa nel frattempo: il risultato resta nel progetto ({{files}}).",
+    "landFailed": "{{file}} non ha potuto essere inserito in {{picture}}: resta nel progetto.",
+    "extendTitle": "Estendi l’immagine",
+    "marginTop": "In alto",
+    "marginTopHint": "Quanti pixel il modello aggiunge sopra l’immagine",
+    "marginRight": "A destra",
+    "marginRightHint": "Quanti pixel il modello aggiunge a destra dell’immagine",
+    "marginBottom": "In basso",
+    "marginBottomHint": "Quanti pixel il modello aggiunge sotto l’immagine",
+    "marginLeft": "A sinistra",
+    "marginLeftHint": "Quanti pixel il modello aggiunge a sinistra dell’immagine",
+    "grownSize": "{{from}} → {{to}}",
+    "needsMargin": "Dai un margine ad almeno un lato.",
+    "tooLarge": "Estesa, l’immagine supererebbe {{max}} pixel per lato, il massimo consentito per un’immagine.",
+    "prepare": "Prepara",
+    "prepareHint": "Ingrandisce il riquadro (un passo di annullamento) e apre il generatore sul modello di estensione, con l’immagine e la maschera del bordo già riempiti. Niente viene addebitato prima di Genera."
   }
 }

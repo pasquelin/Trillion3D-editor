@@ -31,7 +31,15 @@
     "family": "Famiglia",
     "familyHint": "Ciò che la generazione creerà: un modello 3D, un’immagine, una texture, un cielo…",
     "randomSeedHint": "Estrae un numero a caso: lo stesso seed e le stesse impostazioni restituiscono la stessa immagine",
-    "removeViewHint": "Rimuove questa vista dall’elenco: il modello non la riceverà"
+    "removeViewHint": "Rimuove questa vista dall’elenco: il modello non la riceverà",
+    "picture": "Immagine aperta",
+    "pictureHint": "Ciò che la generazione riceve dell’immagine in primo piano: niente, l’intera immagine così come appare, oppure il suo solo livello attivo. Viene ripresa al momento di Genera, e il risultato torna come nuovo livello di questa immagine.",
+    "pictureNone": "Nessuna",
+    "pictureWhole": "L’intera immagine",
+    "pictureLayer": "Il livello attivo",
+    "sourceFrom_picture": "Presa dall’immagine aperta",
+    "sourceMask": "Maschera: il bianco viene ridipinto",
+    "dropPictureHint": "Non dà più l’immagine aperta alla generazione, né la sua maschera"
   },
   "models": {
     "planLocked": "Fuori abbonamento",
@@ -43,7 +51,8 @@
     "3d": "3D",
     "audio": "Audio",
     "texture": "Texture",
-    "skybox": "Cielo"
+    "skybox": "Cielo",
+    "retouch": "Ritocco d’immagine"
   },
   "capabilities": {
     "txt2img": "Da testo a immagine",
@@ -68,7 +77,10 @@
     "controlnet_texture": "Guida di texture",
     "reference_texture": "Texture di riferimento",
     "txt2skybox": "Da testo a panorama",
-    "img2skybox": "Da immagine a panorama"
+    "img2skybox": "Da immagine a panorama",
+    "upscale": "Upscale",
+    "cutout": "Rimozione sfondo",
+    "vectorize": "Vettorializzazione"
   },
   "accounts": {
     "name": "Nome",

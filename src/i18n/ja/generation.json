@@ -31,7 +31,15 @@
     "family": "ファミリー",
     "familyHint": "生成で作られるもの：3Dモデル、画像、テクスチャ、空…",
     "randomSeedHint": "ランダムな数値を1つ選びます：同じシードと同じ設定なら、同じ画像が再び得られます。",
-    "removeViewHint": "このビューをリストから外します。モデルはこのビューを受け取りません。"
+    "removeViewHint": "このビューをリストから外します。モデルはこのビューを受け取りません。",
+    "picture": "開いている画像",
+    "pictureHint": "生成が受け取る前面の画像：何も渡さない、表示どおりの画像全体、またはアクティブレイヤーのみ。生成ボタンを押すたびに取り直され、結果はこの画像の新しいレイヤーとして戻ります。",
+    "pictureNone": "なし",
+    "pictureWhole": "画像全体",
+    "pictureLayer": "アクティブレイヤー",
+    "sourceFrom_picture": "開いている画像から取得",
+    "sourceMask": "マスク：白が塗り直される",
+    "dropPictureHint": "開いている画像を生成に渡すのをやめ、そのマスクも一緒に外す"
   },
   "models": {
     "planLocked": "プラン対象外",
@@ -43,7 +51,8 @@
     "3d": "3D",
     "audio": "オーディオ",
     "texture": "テクスチャ",
-    "skybox": "空"
+    "skybox": "空",
+    "retouch": "画像修正"
   },
   "capabilities": {
     "txt2img": "テキストから画像",
@@ -68,7 +77,10 @@
     "controlnet_texture": "テクスチャの誘導",
     "reference_texture": "参照テクスチャ",
     "txt2skybox": "テキストからパノラマ",
-    "img2skybox": "画像からパノラマ"
+    "img2skybox": "画像からパノラマ",
+    "upscale": "アップスケール",
+    "cutout": "背景除去",
+    "vectorize": "ベクター化"
   },
   "accounts": {
     "name": "名前",

@@ -604,7 +604,8 @@
     "scaleHint": "Resamples the whole picture and every layer: the pixels themselves are scaled, nothing is cut. For an exact size, Details › Image with Resample on.",
     "layerStyles": "Layer styles",
     "clearStyles": "Clear styles",
-    "clearStylesHint": "Removes every style of the active layer, their settings with them, as one undo step; its pixels do not change"
+    "clearStylesHint": "Removes every style of the active layer, their settings with them, as one undo step; its pixels do not change",
+    "ai": "AI edits"
   },
   "layerStyle": {
     "add": "Add a style",
@@ -801,5 +802,43 @@
       "float": "This filter reads tones between 0 and 1: on a picture of floats (.hdr, .exr), it would cut the light past 1. These keep it: {{names}}."
     },
     "pending": "Shown on the picture as it will be applied, nothing written yet: ✓ in the options bar applies it, ✕ abandons it. Arming another tool or editing the picture abandons it too."
+  },
+  "imageAi": {
+    "regenerate": "Regenerate the selection",
+    "regenerateHint": "Has the model chosen for inpainting repaint the selection: the selection becomes the mask (white is repainted, a feathered edge is kept). Prepares the Generator, nothing is billed before Generate; the result arrives as a new layer above the active one.",
+    "extend": "Extend the picture…",
+    "extendHint": "Grows the frame by the margins you choose, then prepares the outpainting model to paint the new border. Nothing is billed before Generate; the result arrives as a new layer above the active one.",
+    "cutout": "Cut out",
+    "cutoutHint": "Prepares the background-removal model on the flattened picture: it gives the subject back on a transparent background. Nothing is billed before Generate; the result arrives as a new layer above the active one.",
+    "upscale": "Upscale",
+    "upscaleHint": "Prepares the upscaling model on the flattened picture, at the factor it offers. Nothing is billed before Generate; when it arrives, the picture takes the result’s size and the result lands as a new layer above the active one, in a single undo step.",
+    "vectorize": "Vectorize",
+    "vectorizeHint": "Prepares the vectorizing model on the flattened picture: it redraws it in clean flat shapes, brought back as pixels. Nothing is billed before Generate; the result arrives as a new layer above the active one.",
+    "needs": {
+      "key": "Add a Scenario API key first (Settings › API keys).",
+      "float": "This picture holds light in floats (.hdr, .exr): models take and give pictures in bytes, which would cut the light past 1.",
+      "pixels": "The active layer is a group or an adjustment layer: it has no pixels to give the model. Choose a pixel, text or shape layer."
+    },
+    "layerRegenerate": "Regenerated",
+    "layerExtend": "Extended",
+    "layerCutout": "Cutout",
+    "layerUpscale": "Upscaled",
+    "layerVectorize": "Vectorized",
+    "landedAside": "“{{name}}” does not come back into its picture, closed since: the result stays in the project ({{files}}).",
+    "landFailed": "{{file}} could not be placed in {{picture}}: it stays in the project.",
+    "extendTitle": "Extend the picture",
+    "marginTop": "Top",
+    "marginTopHint": "How many pixels the model adds above the picture",
+    "marginRight": "Right",
+    "marginRightHint": "How many pixels the model adds to the right of the picture",
+    "marginBottom": "Bottom",
+    "marginBottomHint": "How many pixels the model adds below the picture",
+    "marginLeft": "Left",
+    "marginLeftHint": "How many pixels the model adds to the left of the picture",
+    "grownSize": "{{from}} → {{to}}",
+    "needsMargin": "Give at least one side a margin.",
+    "tooLarge": "Extended, the picture would pass {{max}} pixels a side, the largest a picture can be.",
+    "prepare": "Prepare",
+    "prepareHint": "Grows the frame (one undo step) and opens the Generator on the outpainting model, the picture and the border’s mask already filled in. Nothing is billed before Generate."
   }
 }
