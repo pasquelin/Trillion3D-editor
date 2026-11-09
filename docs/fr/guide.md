@@ -562,12 +562,36 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   blanc (la clarté de chaque famille de couleurs), Seuil, Postériser. Détails montre ses réglages ;
   un curseur tiré est une seule étape d'annulation. Le `.ora` les garde ; le PNG enregistré les
   compose comme l'écran.
+- **Styles de calque** : la section **Styles** de Détails donne à un calque de pixels, de texte ou
+  de forme les effets de Photoshop, dessinés autour et par-dessus ses pixels sans les toucher :
+  **Ombre portée** et **Ombre interne** (couleur, opacité, angle d'où vient la lumière — 120°, d'en
+  haut à gauche, par défaut —, distance, grossi ou maigri, taille), **Lueur externe** (couleur,
+  opacité, grossi, taille), **Lueur interne** (la même, partant du bord ou du centre), **Contour**
+  (taille, à l'extérieur, à l'intérieur ou au centre du bord, couleur, opacité) et **Incrustation
+  couleur** (couleur, mode de fusion, opacité). « Ajouter un style » en ajoute un ; chacun est une
+  section avec son interrupteur dans son titre (éteint, il garde ses réglages) et sa corbeille ;
+  Image › **Styles de calque** les ajoute aussi, et les efface tous. Plusieurs à la fois, dans
+  l'ordre de Photoshop : sous le calque l'ombre portée puis la lueur externe, sur ses pixels
+  l'incrustation, la lueur interne, l'ombre interne puis le contour ; l'ombre portée et la lueur
+  externe ne passent pas sous le calque. Ils suivent ses pixels et son masque, en direct pendant
+  qu'on peint ou qu'on tire un curseur ; la fusion et l'opacité du calque s'appliquent au tout,
+  l'**opacité du fond** à ses pixels seuls (à 0, il ne reste que les effets). Un curseur tiré est
+  une étape d'annulation. Une ligne de Calques qui porte un style le dit d'un « fx » après son nom,
+  sa bulle les nomme ; sa vignette montre les pixels seuls, comme dans Photoshop. Le PNG enregistré,
+  l'aperçu dans la scène et les exports les dessinent ; le `.ora` les garde, et l'image se rouvre
+  avec. Fusionner un calque stylé dans celui du dessous y peint ses effets ; Aplatir aussi. Taille
+  de l'image (Image › Moitié, Double) met leurs tailles et distances à l'échelle avec les pixels.
+  Pendant qu'on tape un texte, ses effets se cachent et reviennent quand on valide. Fusionner dans
+  un calque stylé lui laisse ses propres styles, qui entourent alors aussi ce qu'on y a fusionné.
 - **Exporter** : Fichier › **Exporter l'image** écrit, à côté de l'image et sous un nom libre (rien
-  n'est écrasé), un PNG, un JPEG (100, 90 ou 70 %, le transparent sur blanc), un WebP (90 ou
-  70 %) ou un `.psd` Photoshop avec ses calques (nom, opacité, fusion, visibilité, écrêtage, le
-  masque déjà appliqué ; les groupes dépliés). Un `.psd` ne garde pas un calque de réglage : il
-  n'est que dans l'image composée, et le journal le dit. L'image et son enregistrement ne changent
-  pas.
+  n'est écrasé), un PNG, un JPEG (100, 90 ou 70 %, le transparent sur blanc), un WebP (90 ou 70 %)
+  ou un `.psd` Photoshop avec ses calques (nom, opacité, fusion, visibilité, écrêtage, le masque
+  déjà appliqué ; les groupes dépliés). Un `.psd` ne garde pas un calque de réglage : il n'est que
+  dans l'image composée, et le journal le dit. Il ne garde pas non plus les styles comme effets
+  modifiables : ceux d'un calque y sont peints dans ses pixels, avec son opacité du fond (le calque
+  y garde son opacité et sa fusion), et `image.exportPsd` nomme ces calques (`rasterized`). Un
+  calque écrêté sur un calque stylé s'y écrête alors sur ses effets aussi (l'ombre, le contour), et
+  non sur ses seuls pixels comme à l'écran. L'image et son enregistrement ne changent pas.
 - **Menus** : le menu **Image** porte tous les outils, Nouveau calque, **Rotation et symétrie**
   (pivoter de 90° à gauche ou à droite, de 180°, symétrie de l'image ou des calques choisis),
   **Taille de l'image** (50 %, 200 %), Sélectionner tous les calques, Fusionner les calques (⌘E),
@@ -591,12 +615,12 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
 - **⌘S** réécrit un `.png` ; une autre image est enregistrée en PNG du même nom à côté (la source
   ne change pas), et l'onglet passe sur ce PNG — le journal le dit ; ce qui utilisait la source
   dans le projet (scènes, matières, ciels) utilise alors ce PNG, et le journal compte les fichiers
-  réécrits. Ce qu'un PNG ne garde pas
-  (plusieurs calques, un calque déplacé ou masqué, des repères) part aussi dans un `<nom>.ora`
-  (OpenRaster) à côté du PNG, qui se rouvre avec lui tant que le PNG n'a pas été repeint ailleurs.
-  Ce `.ora` suit le PNG quand on le renomme, le déplace, le copie, le jette ou le restaure, et
-  disparaît quand l'image redevient un seul calque simple ; un `.ora` d'une autre image qui
-  attend déjà à l'arrivée bloque le geste plutôt que d'y laisser les calques.
+  réécrits. Ce qu'un PNG ne garde pas (plusieurs calques, un calque déplacé, masqué ou stylé, des
+  repères) part aussi dans un `<nom>.ora` (OpenRaster) à côté du PNG, qui se rouvre avec lui tant
+  que le PNG n'a pas été repeint ailleurs. Ce `.ora` suit le PNG quand on le renomme, le déplace, le
+  copie, le jette ou le restaure, et disparaît quand l'image redevient un seul calque simple ; un
+  `.ora` d'une autre image qui attend déjà à l'arrivée bloque le geste plutôt que d'y laisser les
+  calques.
 - **Dans la scène, en direct** : ce que l'on peint s'affiche sur ce qui porte l'image — la carte
   d'un maillage, une image d'un fichier de matière, le sol d'un terrain, un ciel — un quart de
   seconde après chaque étape (un trait, une annulation, un calque masqué), sans enregistrer. Après
@@ -624,6 +648,9 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   `addText`, `setText`, `addShape`, `setShape`), cadre (`image.crop`, `cancelCrop`,
   `resizeCanvas`, `clearGuides`), masques (`image.addMask`, `setMask`, `invertMask`,
   `applyMask`, `deleteMask`), réglages (`image.addLayer` avec `adjustment`, `image.setAdjustment`),
+  styles de calque (`image.setLayerStyle` : un style ajouté ou réglé, chaque réglage avec son
+  intervalle et sa valeur par défaut ; `image.removeLayerStyle` : un style, ou tous ; `image.get`
+  rend les styles de chaque calque),
   vue (`image.zoom`, `setView`), rotation, symétrie et taille (`image.rotate`, `flip`,
   `resizeImage`), `image.undo`, `image.redo`, `image.save`, export (`image.exportPng`,
   `exportJpeg`, `exportWebp`, `exportPsd`).

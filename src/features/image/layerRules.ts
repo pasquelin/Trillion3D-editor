@@ -9,9 +9,11 @@ import {
   pickedInOrder,
   type CanvasState,
   type Layer,
+  type LayerStyleKind,
 } from '@/engines/canvas/canvasState'
 import type { PaintSurface } from '@/engines/canvas/canvasEngineSupport1'
 import { paintRefusal, type PaintRefusal } from '@/engines/canvas/paintRule'
+import { hasStyles } from '@/engines/canvas/layerStyles'
 import { selectsWith } from '@/engines/canvas/canvasTool'
 import { sameSize, type Size } from '@/engines/core/geometry'
 import { sameValues } from '@/helpers/objects'
@@ -42,6 +44,10 @@ type LayerRefusal =
   | 'removeLast'
   | 'notGroup'
   | 'mergeKind'
+  | 'styleless'
+  | 'styleOn'
+  | 'unstyled'
+  | 'styleMissing'
 
 /** What a menu's tooltip says of each, in the words of what to do first. */
 export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
@@ -69,6 +75,10 @@ export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
   removeLast: 'layers.removeLast',
   notGroup: 'layers.ungroupNone',
   mergeKind: 'layers.mergeKind',
+  styleless: 'layers.styleless',
+  styleOn: 'layers.styleOn',
+  unstyled: 'layers.unstyled',
+  styleMissing: 'layers.styleMissing',
 }
 
 /** Why an edit of several layers cannot run, and whom it names: one of them, all, or none. */
@@ -122,6 +132,10 @@ function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer[] | nu
     removeLast: `Deleting ${name} would leave no layer to paint on: a picture keeps at least one`,
     notGroup: `${name} is not a group: only groups are taken apart`,
     mergeKind: `${name} is a group or an adjustment layer: only pixel, text and shape layers merge`,
+    styleless: `${name} is a group or an adjustment layer: only pixel, text and shape layers wear styles`,
+    styleOn: `${name} already draws that style: set its fields with image.setLayerStyle`,
+    unstyled: `${name} has no style: add one first (image.setLayerStyle)`,
+    styleMissing: `${name} has no such style: image.get lists each layer’s styles`,
   }
   return said[refusal]
 }
@@ -202,6 +216,24 @@ function addMaskRefusal(layer: Layer | null): LayerRefusal | null {
 export const maskRefusal = (layer: Layer | null): LayerRefusal | null =>
   !layer ? 'noLayer' : layer.mask ? null : 'noMask'
 
+/** `image.setLayerStyle`: a layer with pixels of its own — a group or an adjustment wears none. */
+export const styleRefusal = (layer: Layer | null): LayerRefusal | null =>
+  !layer ? 'noLayer' : holdsPixels(layer) ? null : 'styleless'
+
+/**
+ * A style asked for with nothing else — Image › Layer styles: added, or switched on; where it is
+ * drawn already there is nothing to do, and Details › Styles is where it is set.
+ */
+const addStyleRefusal = (layer: Layer | null, kind: LayerStyleKind): LayerRefusal | null =>
+  styleRefusal(layer) ?? (layer?.styles?.[kind]?.enabled ? 'styleOn' : null)
+
+/** `image.removeLayerStyle`: the style named, or any one for all of them. */
+export function unstyleRefusal(layer: Layer | null, kind?: LayerStyleKind): LayerRefusal | null {
+  if (!layer) return 'noLayer'
+  if (!layer.styles) return 'unstyled'
+  return kind === undefined || layer.styles[kind] ? null : 'styleMissing'
+}
+
 /** A move of layers, by `image.nudge` or the move tool: each one with its position free. */
 export const moveRefusal = (layers: readonly Layer[]): Refused | null =>
   firstRefused(layers, layer => (layer.locked.position ? 'positionLocked' : null))
@@ -229,11 +261,13 @@ export function nudgedSelection(path: string): CanvasSelection {
 }
 
 /**
- * A layer drawn as a flat picture shows it: shown, opaque, normal, unmasked, unclipped, unmoved.
- * What it is called and what it locks are not drawn — a save asks those apart (`needsLayers`).
+ * A layer drawn as a flat picture shows it: shown, opaque, normal, unmasked, unclipped, unmoved,
+ * no style drawn. What it is called, what it locks and the styles it keeps switched off are not
+ * drawn — a save asks those apart (`needsLayers`).
  */
 export const drawsPlain = (layer: Layer): boolean =>
   layer.kind === 'pixel' &&
+  !hasStyles(layer) &&
   layer.visible &&
   layer.opacity === 1 &&
   layer.fillOpacity === 1 &&
@@ -298,6 +332,13 @@ type PictureOperation = {
   /** A bare refusal is the picture's; a layer's names it (`naming`). */
   rule?: (held: Held) => LayerRefusal | Refused | null
 }
+
+/** A style added to the active layer, or switched on — Image › Layer styles. */
+const styling = (style: LayerStyleKind): PictureOperation => ({
+  action: 'image.setLayerStyle',
+  input: { style, enabled: true },
+  rule: ({ layer }) => naming(layer, addStyleRefusal(layer, style)),
+})
 
 /** Image size by a factor, refused as `image.resizeImage` refuses the size it would ask for. */
 const scaling = (scale: number): PictureOperation => ({
@@ -378,9 +419,29 @@ const PICTURE_OPERATIONS = {
     action: 'image.deleteMask',
     rule: ({ layer }) => naming(layer, maskRefusal(layer)),
   },
+  styleDropShadow: styling('dropShadow'),
+  styleInnerShadow: styling('innerShadow'),
+  styleOuterGlow: styling('outerGlow'),
+  styleInnerGlow: styling('innerGlow'),
+  styleStroke: styling('stroke'),
+  styleColorOverlay: styling('colorOverlay'),
+  clearStyles: {
+    action: 'image.removeLayerStyle',
+    rule: ({ layer }) => naming(layer, unstyleRefusal(layer)),
+  },
 } satisfies Record<string, PictureOperation>
 
 export type PictureOperationId = keyof typeof PICTURE_OPERATIONS
+
+/** The operation that adds each style, which its rows in the menu and in Details grey by. */
+export const STYLE_OPERATIONS: Record<LayerStyleKind, PictureOperationId> = {
+  dropShadow: 'styleDropShadow',
+  innerShadow: 'styleInnerShadow',
+  outerGlow: 'styleOuterGlow',
+  innerGlow: 'styleInnerGlow',
+  stroke: 'styleStroke',
+  colorOverlay: 'styleColorOverlay',
+}
 
 export const pictureOperation = (id: PictureOperationId): PictureOperation => PICTURE_OPERATIONS[id]
 

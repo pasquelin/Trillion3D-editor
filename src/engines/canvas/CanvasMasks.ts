@@ -92,6 +92,8 @@ export abstract class CanvasMasks extends CanvasStructure {
       this.syncLayer(typed)
     }
     if (shown) shown.visible = false
+    // Composed now, the caption typed included: the picture is read straight off the tree.
+    this.refreshStyles()
     try {
       return draw()
     } finally {

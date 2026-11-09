@@ -160,6 +160,8 @@ export abstract class CanvasReconciliation extends CanvasDocument {
       // one — the smaller of the two wrongs, and the only one the state can tell apart.
       if (isMaskKey(id)) this.drop(surface)
       else this.hold(id, surface)
+      // Its look is drawn again from those pixels should the layer come back.
+      this.styler?.forget(id)
       this.surfaces.delete(id)
       this.contents.delete(id)
     }

@@ -14,11 +14,12 @@ import {
 import { cn } from '@/helpers/cn'
 import { act, runAction } from '@/core/actions/registry'
 import { LOCK_KEYS, type Layer } from '@/engines/canvas/canvasState'
+import { drawnStyles } from '@/engines/canvas/layerStyles'
 import { actedOn } from '@/helpers/selection'
 import { HINT_RIGHT, TIP_RIGHT } from '@/helpers/tooltip'
 import { useCanvases } from '@/stores/canvases'
 import { canvasViewOf, thumbnailsOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
-import { layerIcon, LOCK_WORDS } from './layerWords'
+import { layerIcon, LOCK_WORDS, STYLE_WORDS } from './layerWords'
 
 type LayerRowProps = {
   path: string
@@ -128,6 +129,11 @@ export const LayerRow = memo(function LayerRow({
 
   const locked = LOCK_KEYS.some(key => layer.locked[key])
   const pixels = thumbnails?.pixels
+  // The styles it draws, topmost first: the mark after its name, and what its tip lists.
+  const drawn = drawnStyles(layer)
+    .reverse()
+    .map(([kind]) => t(STYLE_WORDS[kind].label))
+    .join(', ')
   // The layer armed first: the brush and the view read the ACTIVE layer's mask.
   const onArmed = (run: () => void): void => {
     if (armed) return run()
@@ -181,6 +187,8 @@ export const LayerRow = memo(function LayerRow({
           )
         }
         title={layer.name}
+        suffix={drawn ? t('layerStyle.mark') : undefined}
+        hint={drawn ? t('layerStyle.markHint', { styles: drawn }) : undefined}
         muted={!layer.visible}
         actions={
           // A quick second press on the padlocks is not a rename.

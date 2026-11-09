@@ -96,6 +96,15 @@ export abstract class CanvasLayerTree extends CanvasReconciliation {
     const clip = node.clippedBy === null ? null : this.clipProxy(node.id, node.clippedBy)
     const holder = clip ?? parent
 
+    // A styled layer shows its look: its pixels, its mask cut in, and its styles around them.
+    const look = node.styled ? this.styler?.shown(node.id) : null
+    if (look) {
+      surface.sprite.mask = null
+      holder.addChild(look)
+      if (clip) parent.addChild(clip)
+      return
+    }
+
     const mask =
       node.maskedBy === null || !node.maskEnabled
         ? null

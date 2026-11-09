@@ -22,6 +22,7 @@ import {
   pixelLayer,
   type CanvasState,
 } from './canvasState'
+import { defaultStyle } from './layerStyles'
 
 const stack = (...names: string[]): CanvasState => ({
   ...DEFAULT_CANVAS,
@@ -175,6 +176,27 @@ describe('operating inside a group', () => {
 })
 
 // The revert used to restore the layers and keep the new frame, and the test only read layers.
+describe('resampling a styled layer', () => {
+  // Left at their sizes, the effects of a picture halved looked twice as heavy beside its pixels.
+  it('scales its styles with its pixels, each held to its range', () => {
+    const styled = {
+      ...pixelLayer('a', 'a'),
+      styles: {
+        dropShadow: { ...defaultStyle('dropShadow'), distance: 20, size: 20 },
+        stroke: { ...defaultStyle('stroke'), size: 1 },
+      },
+    }
+    const before = { ...stack('a'), layers: [styled], width: 200, height: 200 }
+
+    const [after] = roundTrip(before, resizeImage(100, 100))
+
+    const styles = layerById(after, 'a')?.styles
+    expect(styles?.dropShadow).toMatchObject({ distance: 10, size: 10, opacity: 0.75 })
+    // A stroke keeps a pixel at least: one of none would draw nothing.
+    expect(styles?.stroke?.size).toBe(1)
+  })
+})
+
 describe('undoing a frame change', () => {
   it('gives the frame back, not just the layers', () => {
     const before = { ...stack('a'), width: 100, height: 100 }

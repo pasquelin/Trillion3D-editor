@@ -502,7 +502,9 @@
       "setAdjustment": "设置调整图层",
       "rotate": "旋转图像",
       "flip": "翻转图像或图层",
-      "resizeImage": "调整图像大小（重新采样）"
+      "resizeImage": "调整图像大小（重新采样）",
+      "setLayerStyle": "Set a layer style",
+      "removeLayerStyle": "Remove a layer style"
     },
     "sound": {
       "setRealtime": "实时声音",

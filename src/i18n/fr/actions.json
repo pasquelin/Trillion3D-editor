@@ -502,7 +502,9 @@
       "setAdjustment": "Régler un calque de réglage",
       "rotate": "Faire pivoter une image",
       "flip": "Retourner une image ou des calques",
-      "resizeImage": "Changer la taille d’une image (rééchantillonner)"
+      "resizeImage": "Changer la taille d’une image (rééchantillonner)",
+      "setLayerStyle": "Régler un style de calque",
+      "removeLayerStyle": "Retirer un style de calque"
     },
     "sound": {
       "setRealtime": "Son en temps réel",

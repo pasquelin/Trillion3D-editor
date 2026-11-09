@@ -107,6 +107,8 @@ export abstract class CanvasSurface extends CanvasEditing {
     this.adjustments.clear()
     for (const clip of this.clips.values()) this.destroyClip(clip)
     this.clips.clear()
+    this.styler?.dispose()
+    this.styler = null
   }
 
   private disposeCanvasState(): void {
@@ -118,6 +120,9 @@ export abstract class CanvasSurface extends CanvasEditing {
     this.dropClipping()
     this.dropSampling()
     this.dropLocking()
+    // Its sprites draw surfaces, which are not theirs to free.
+    this.cutting?.holder.destroy({ children: true, texture: false, textureSource: false })
+    this.cutting = null
     this.isolation?.destroy()
     this.isolation = null
     this.stamp.destroy()

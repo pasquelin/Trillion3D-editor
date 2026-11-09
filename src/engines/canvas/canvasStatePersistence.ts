@@ -29,6 +29,7 @@ import {
   type Transform,
 } from './canvasState'
 import { allLayers, clampOpacity, isGroup } from './canvasStateTree'
+import { readStyles } from './layerStyles'
 
 const GROUP_ISOLATIONS: readonly GroupIsolation[] = ['pass-through', 'isolate']
 function reviveGroup(
@@ -86,6 +87,7 @@ function reviveBase(source: Record<string, unknown>): LayerBase | null {
     clipped: source.clipped === true,
     transform: reviveTransform(source.transform),
     mask: reviveMask(source.mask),
+    styles: readStyles(source.styles),
   }
 }
 

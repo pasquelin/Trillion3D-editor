@@ -502,7 +502,9 @@
       "setAdjustment": "Bir düzeltme katmanını ayarla",
       "rotate": "Bir görüntüyü döndür",
       "flip": "Bir görüntüyü veya katmanları aynala",
-      "resizeImage": "Bir görüntünün boyutunu değiştir (yeniden örnekle)"
+      "resizeImage": "Bir görüntünün boyutunu değiştir (yeniden örnekle)",
+      "setLayerStyle": "Set a layer style",
+      "removeLayerStyle": "Remove a layer style"
     },
     "sound": {
       "setRealtime": "Gerçek zamanlı ses",

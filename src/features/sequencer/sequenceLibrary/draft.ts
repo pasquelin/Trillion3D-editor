@@ -1,4 +1,4 @@
-import { packedColour } from '@shared/domain/color'
+import { channelsOfPacked, packedColour } from '@shared/domain/color'
 import { secondsToUs, snapToFrame, usToSeconds, type Us } from '@shared/domain/time'
 import { clamp } from '@shared/numeric'
 import { newId } from '@/helpers/ids'
@@ -22,7 +22,6 @@ import {
   spawnActors,
 } from '@/model/sequenceEdits'
 import { ZERO, type Quat } from '@/runtime/animation/quat'
-import { channelsOfPacked } from '@/runtime/sequenceEval'
 import { aimed, camera as cameraActor, round } from '@/templates/build'
 import {
   eulerNear,

@@ -502,7 +502,9 @@
       "setAdjustment": "조정 레이어 설정",
       "rotate": "이미지 회전",
       "flip": "이미지 또는 레이어 뒤집기",
-      "resizeImage": "이미지 크기 변경 (리샘플링)"
+      "resizeImage": "이미지 크기 변경 (리샘플링)",
+      "setLayerStyle": "Set a layer style",
+      "removeLayerStyle": "Remove a layer style"
     },
     "sound": {
       "setRealtime": "실시간 사운드",

@@ -502,7 +502,9 @@
       "setAdjustment": "Ajustar una capa de ajuste",
       "rotate": "Girar una imagen",
       "flip": "Voltear una imagen o capas",
-      "resizeImage": "Cambiar el tamaño de una imagen (remuestrear)"
+      "resizeImage": "Cambiar el tamaño de una imagen (remuestrear)",
+      "setLayerStyle": "Set a layer style",
+      "removeLayerStyle": "Remove a layer style"
     },
     "sound": {
       "setRealtime": "Sonido en tiempo real",

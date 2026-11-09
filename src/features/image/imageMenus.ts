@@ -1,4 +1,6 @@
 import {
+  mdiAutoFix,
+  mdiCloseCircleOutline,
   mdiArrowCollapseDown,
   mdiArrowDown,
   mdiArrowLeft,
@@ -34,13 +36,14 @@ import {
 } from '@mdi/js'
 import type { CommandId } from '@shared/domain/command'
 import { ADJUSTMENT_KINDS, layerById } from '@/engines/canvas/canvasState'
+import { STYLE_KINDS } from '@/engines/canvas/layerStyles'
 import { frontPathOf } from '@/features/shell/documents'
 import { followAll, type Followed } from '@/features/shell/frontVerbs'
 import type { MenuDef, MenuEntry, MenuRowEntry, MenuSubmenuEntry } from '@/features/shell/menus'
 import { needs } from '@/features/shell/menuRefusals'
 import { canvasEntryOf, useCanvases } from '@/stores/canvases'
 import { canvasViewOf, useCanvasViews } from '@/stores/canvasViews'
-import { ADJUSTMENT_WORDS } from './components/layerWords'
+import { ADJUSTMENT_WORDS, STYLE_WORDS } from './components/layerWords'
 import { ZOOM_COMMANDS, ZOOM_ICONS, ZOOM_STEPS } from './canvasView'
 import { toolArming } from './imageTools'
 import {
@@ -48,6 +51,7 @@ import {
   pictureOperation,
   refusalTip,
   refusedBy,
+  STYLE_OPERATIONS,
   type PictureOperationId,
 } from './layerRules'
 
@@ -192,6 +196,25 @@ export const ADJUSTMENT_ENTRIES = ADJUSTMENT_KINDS.map(kind =>
   }),
 )
 
+/**
+ * One row per layer style, each adding it to the active layer — or switching it on — as Details ›
+ * Styles adds it, greyed where it is drawn already; then one that clears them all.
+ */
+const STYLE_ENTRIES: MenuRowEntry[] = [
+  ...STYLE_KINDS.map(kind =>
+    operationRow(STYLE_OPERATIONS[kind], {
+      label: STYLE_WORDS[kind].label,
+      help: STYLE_WORDS[kind].hint,
+      icon: STYLE_WORDS[kind].icon,
+    }),
+  ),
+  operationRow('clearStyles', {
+    label: 'imageMenu.clearStyles',
+    help: 'imageMenu.clearStylesHint',
+    icon: mdiCloseCircleOutline,
+  }),
+]
+
 export const IMAGE_MENU: MenuDef = {
   id: 'image',
   label: 'imageMenu.title',
@@ -223,6 +246,8 @@ export const IMAGE_MENU: MenuDef = {
       icon: mdiTune,
       entries: [...ADJUSTMENT_ENTRIES],
     },
+    // Each an effect drawn around or over the active layer, set in Details › Styles.
+    { type: 'submenu', label: 'imageMenu.layerStyles', icon: mdiAutoFix, entries: STYLE_ENTRIES },
     // The whole picture turned or mirrored; the selected layers mirrored, each in place.
     {
       type: 'submenu',

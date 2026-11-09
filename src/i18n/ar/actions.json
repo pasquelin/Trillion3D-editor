@@ -502,7 +502,9 @@
       "setAdjustment": "ضبط طبقة تعديل",
       "rotate": "تدوير صورة",
       "flip": "قلب صورة أو طبقات",
-      "resizeImage": "تغيير حجم صورة (إعادة أخذ العينات)"
+      "resizeImage": "تغيير حجم صورة (إعادة أخذ العينات)",
+      "setLayerStyle": "Set a layer style",
+      "removeLayerStyle": "Remove a layer style"
     },
     "sound": {
       "setRealtime": "الصوت في الوقت الفعلي",

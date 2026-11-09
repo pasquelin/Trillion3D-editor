@@ -27,6 +27,44 @@ export type LayerLocks = {
 
 export type Rect = { x: number; y: number; width: number; height: number }
 
+/** The effects Photoshop draws around and over a layer's pixels, without touching them. */
+export type LayerStyleKind =
+  'dropShadow' | 'innerShadow' | 'outerGlow' | 'innerGlow' | 'stroke' | 'colorOverlay'
+
+/** Where a stroke runs: past the layer's edge, within it, or astride it. */
+export type StrokePosition = 'outside' | 'inside' | 'center'
+
+/** Where an inner glow starts from: the layer's edge, or its middle. */
+export type GlowSource = 'edge' | 'center'
+
+/**
+ * One effect of a layer. Every kind carries every field, and reads only its own
+ * (`STYLE_FIELDS`), as an adjustment layer's settings are kept: one shape for the actions, the
+ * panel and the file, and a field another kind reads simply rests at its default.
+ */
+export type LayerStyle = {
+  /** Off, it is kept with its settings and drawn nowhere. */
+  enabled: boolean
+  /** Packed RGB. */
+  color: number
+  /** 0 to 1. */
+  opacity: number
+  /** Degrees, where the light comes from: 90 lights from above and casts a shadow down. */
+  angle: number
+  /** Picture pixels the shadow is cast by. */
+  distance: number
+  /** 0 to 1: the share of `size` grown hard before the rest is blurred (a choke inside). */
+  spread: number
+  /** Picture pixels: how far a shadow or a glow reaches, how thick a stroke is. */
+  size: number
+  position: StrokePosition
+  source: GlowSource
+  blend: BlendMode
+}
+
+/** A layer's effects, each kind at most once. */
+export type LayerStyles = Partial<Record<LayerStyleKind, LayerStyle>>
+
 /** Origin is a fraction of the bounding box, so a resize does not move the pivot. */
 export type Transform = {
   x: number
@@ -56,6 +94,11 @@ export type LayerBase = {
    * is whether moving the layer moves the mask with it.
    */
   mask?: { enabled: boolean; linked: boolean }
+  /**
+   * Its layer styles, drawn from its pixels and its mask, never into them. Only a layer with
+   * pixels of its own wears them (`hasStyles`); absent is a layer with none.
+   */
+  styles?: LayerStyles
   /** This layer is cut out by the one below it. */
   clipped: boolean
   transform: Transform

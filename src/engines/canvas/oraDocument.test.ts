@@ -11,6 +11,7 @@ import {
   type CanvasState,
   type Layer,
 } from './canvasState'
+import { defaultStyle } from './layerStyles'
 import { canvasFromOra, oraStackOf, oraSurfacesOf } from './oraDocument'
 
 const PNG = Uint8Array.from([137, 80, 78, 71])
@@ -150,6 +151,31 @@ describe('reading an OpenRaster document back', () => {
       params: { levels: { red: { gamma: 2 } } },
     })
     expect(read.state.layers[2]).toMatchObject({ adjustment: 'contrast', params: { contrast: 40 } })
+  })
+
+  it('gives back each layer’s styles, a switched-off one with its settings, a stray value held', () => {
+    const styled: Layer = {
+      ...pixelLayer('a', 'A'),
+      fillOpacity: 0.4,
+      styles: {
+        dropShadow: { ...defaultStyle('dropShadow'), distance: 12, angle: 45 },
+        stroke: { ...defaultStyle('stroke'), enabled: false, size: 8, position: 'inside' },
+      },
+    }
+    const document = written(withLayers(styled), pixelsOf('a'))
+    expect(canvasFromOra(document).state.layers[0]).toEqual(styled)
+
+    // A size past what a stroke takes, written by hand: held to its range, never refused whole.
+    const studio: { layers: { styles: { stroke: { size: number } } }[] } = JSON.parse(
+      document.stack.studio,
+    )
+    const [first] = studio.layers
+    if (first) first.styles.stroke.size = 9000
+    const read = canvasFromOra({
+      ...document,
+      stack: { ...document.stack, studio: JSON.stringify(studio) },
+    })
+    expect(read.state.layers[0]?.styles?.stroke?.size).toBe(250)
   })
 
   it('gives back the mask pixels the container carried beside the stack', () => {
