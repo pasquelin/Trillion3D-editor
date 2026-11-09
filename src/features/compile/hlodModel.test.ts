@@ -432,6 +432,40 @@ describe('the rules of a model’s objects', () => {
     expect(rules.of({ index: 0, name: 'Rock' }, LOADING).unsure).toBe(false)
   })
 
+  it('name an object by its mesh, its materials and its extras, as the node list gives them', () => {
+    const rules = objectRulesOf({
+      objects: [
+        { match: { mesh: 'Bush' }, runtimeGrid: 'Bushes' },
+        { match: { material: { regex: '^Glass' } }, runtimeGrid: 'Glass' },
+        { match: { extras: { kind: 'tree', tag: { regex: 'tall' } } }, runtimeGrid: 'Trees' },
+      ],
+    })
+    const LOADING: SettingFields = ['runtimeGrid']
+    const listed = (fields: object) => ({
+      index: 0,
+      name: 'Thing',
+      meshName: null,
+      materials: [],
+      extras: null,
+      ...fields,
+    })
+    expect(rules.of(listed({ meshName: 'Bush' }), LOADING).settings.runtimeGrid).toBe('Bushes')
+    expect(rules.of(listed({ materials: ['Wood', 'Glass 2'] }), LOADING).settings.runtimeGrid).toBe(
+      'Glass',
+    )
+    const tree = listed({ extras: { kind: 'tree', tag: 'a tall one' } })
+    expect(rules.of(tree, LOADING).settings.runtimeGrid).toBe('Trees')
+    // A pattern the compiler refuses: the rule may name anything.
+    const refused = objectRulesOf({
+      objects: [{ match: { extras: { kind: { regex: 'tree', flags: 'x' } } }, runtimeGrid: 'Far' }],
+    })
+    expect(refused.of(listed({ extras: { kind: 5 } }), LOADING).unsure).toBe(true)
+    // Listed and named by nothing: settled, not doubted.
+    const plain = rules.of(listed({ meshName: 'Rock', extras: { kind: 'rock' } }), LOADING)
+    expect(plain.settings.runtimeGrid).toBeNull()
+    expect(plain.unsure).toBe(false)
+  })
+
   it('doubt a rule the compiler would refuse, and keep a hand’s order of rules', () => {
     const refused: JsonValue[] = [
       { match: { node: { regex: 'Tree', flags: 'x' } }, runtimeGrid: 'Far' },

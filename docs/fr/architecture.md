@@ -1507,8 +1507,8 @@ de l’éditeur (`model/materialAsset.ts`) voyage dans l’attribut du studio (`
   matière que si ce qu’elle dessine change (`drawnKeyOf`, `model/materialDrawn.ts`) : déplacer un
   nœud ou poser un commentaire ne reconstruit rien.
 - `scripts/engine-material-graph.ts` écrit `public/engine/material-graph.json` (les nœuds, les
-  sorties et les domaines, depuis les tables du moteur) et `public/engine/material-check.js` (le
-  compilateur des graphes du moteur, pour nommer sur la page le nœud qu’il refuse).
+  sorties et les domaines, depuis les tables du moteur). Le moteur vérifie lui-même un graphe
+  (`material.check`, `engine/materialCheck.ts`) et nomme chaque nœud qu’il refuse.
 
 ## Les fichiers
 

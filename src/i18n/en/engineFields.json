@@ -2476,8 +2476,8 @@
       "minArea": "With the area filter: the smallest surface, in square metres, of a kept object’s box (0 by default).",
       "minVolume": "With the volume filter: the smallest volume, in cubic metres, of a kept object’s box (0 by default).",
       "spatiallyLoaded": "On (the default), this layer’s proxies load by cells, within range of the view. Off, they always stay loaded, and the next layer builds nothing above them.",
-      "cellSize": "Under the “Spatial hash” scheme only: the side, in metres, of the cells of this layer’s grid (256 by default). Under “Hash set”, the grid comes from the loading distances.",
-      "loadingRange": "Under the “Spatial hash” scheme only: how far, in metres, the view makes a cell of this layer load (512 by default). Under “Hash set”, the range comes from the loading distances."
+      "cellSize": "The side, in metres, of the cells of this layer’s grid. Under “Spatial hash”, 256 by default; under “Hash set”, it holds for its level unless the scene’s grid gives one, else the scene grid’s, doubled at each level.",
+      "loadingRange": "How far, in metres, the view makes a cell of this layer load. Under “Spatial hash”, 512 by default; under “Hash set”, it holds for its level unless the scene’s grid gives one, else the scene grid’s, doubled at each level."
     },
     "labels": {
       "sky": {
