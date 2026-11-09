@@ -6,6 +6,7 @@
     "hlodBuilding": "{{scenes}} HLOD’u hâlâ oluşturuluyor: dışa aktarma, her sahnenin en son tamamlanan HLOD’unu alır.",
     "compileFailed": "Oyun dışa aktarılmadı: {{model}} için son derleme başarısız oldu ({{reason}}); oyun kaynağıyla artık eşleşmeyen bir modeli dağıtırdı. Yeniden derleyin, sonra dışa aktarın.",
     "compileCancelled": "Oyun dışa aktarılmadı: {{model}} için son derleme durduruldu; oyun kaynağıyla artık eşleşmeyen bir modeli dağıtırdı. Yeniden derleyin, sonra dışa aktarın.",
+    "behindHlod": "Oyun dışa aktarılmadı: {{models}} derlemesi, {{scene}} sahnesinin HLOD’u arkasında sırasını bekliyor; bu HLOD yarım saate kadar hesaplayabilir, çünkü sayfa aynı anda yalnızca bir şey derler. Bitmesini bekleyin ya da Derleme penceresinde durdurun, sonra dışa aktarın.",
     "unsaved": {
       "title": "Dışa aktarmadan önce kaydedilsin mi?",
       "body": "Dışa aktarma, dosyaları kaydedildikleri hâliyle alır. Bu belgelerde kaydedilmemiş değişiklikler var: {{files}}",

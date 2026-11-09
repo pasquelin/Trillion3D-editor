@@ -36,53 +36,83 @@ const projectJobs = (): CompileJob[] => openProjectJobs(useCompileStore.getState
 const sourcesOf = (jobs: readonly CompileJob[]): string => jobs.map(job => job.source).join(', ')
 
 /**
- * The model compiles of the open project the game packs, waited for just before it is built,
- * whoever started them — a picture saved into a model, character.save, character.restoreSource,
- * compile.rebuild, the models a scene prepares one after another (`prepareModels`, whose pending
- * starts are waited for first) —, the survey made again until none runs: the game packs the
- * compiled models as they stand, and would hold an old texture or a half-written compile. Said
- * once in the log while it waits. Packed means named by a scene of the project as saved: a model
- * no scene names, or whose source is gone, holds nothing back. A scene's HLOD build is waited for
- * only while it writes its files, a short while — never while it computes, which may take half an
- * hour: the game then takes the scene's last finished HLOD, which the log and the notes say. A
- * model whose latest compile this session failed or was cancelled — before the wait or during it
- * — refuses the export, named with its reason: the game would ship a model that does not match
- * its source. What it answers is spread into the export's answer: its notes, or nothing.
+ * `build` run just after the model compiles of the open project the game packs, whoever started
+ * them — a picture saved into a model, character.save, character.restoreSource, compile.rebuild,
+ * the models a scene prepares one after another (`prepareModels`, whose pending starts are waited
+ * for first) —, the survey made again until none runs: the game packs the compiled models as they
+ * stand, and would hold an old texture or a half-written compile. Said once in the log while it
+ * waits. Packed means named by a scene of the project as saved: a model no scene names, or whose
+ * source is gone, holds nothing back.
+ *
+ * A scene's HLOD build is waited for only while it writes its files, a short while — never while it
+ * computes, which may take half an hour: the game then takes the scene's last finished HLOD, which
+ * the log and the notes say, and the build writes nothing until `build` is over (`holdPacking`,
+ * taken with the last look). A model compile waiting its turn behind one that computes, the page
+ * compiling one at a time, refuses the export: wait for it, or stop it. So does a model whose
+ * latest compile this session failed or was cancelled — before the wait or during it —, named with
+ * its reason: the game would ship a model that does not match its source. Answers what `build`
+ * built, and what the export's answer takes of the wait: its notes, or nothing.
  */
-export async function compilesBeforeExport(): Promise<{ notes?: string[] }> {
+export async function buildAfterCompiles<T>(
+  build: () => Promise<T>,
+): Promise<{ built: T; waited: { notes?: string[] } }> {
   await modelsPrepared()
-  const { waitForJob } = await import('@/features/compile/jobs')
+  const { holdPacking, waitForJob } = await import('@/features/compile/jobs')
   const fs = projectFs()
   const packed = new Set([...(await nameSceneModels(fs)).keys()].map(modelFolderOfManifest))
   const isModel = (job: CompileJob): boolean => job.world === undefined
-  const notes: string[] = []
-  const building = projectJobs().filter(
-    job => !isModel(job) && !isFinal(job) && job.state !== 'writing',
-  )
-  if (building.length > 0) {
-    const scenes = sourcesOf(building)
-    writeLog('info', 'export', i18n.t('export.hlodBuilding', { scenes }))
-    notes.push(
-      `The HLOD of ${scenes} is still being built: the game takes each scene's last finished HLOD.`,
-    )
-  }
   const waited = (job: CompileJob): boolean =>
     !isFinal(job) && (isModel(job) ? packed.has(job.target) : job.state === 'writing')
   let told = false
   for (let now = projectJobs().filter(waited); now.length > 0; now = projectJobs().filter(waited)) {
+    refuseBehindBuild(now)
     if (!told)
       writeLog('info', 'export', i18n.t('export.waitingCompiles', { models: sourcesOf(now) }))
     told = true
     await Promise.all(now.map(job => waitForJob(job.id)))
   }
-  const stopped: Stopped[] = []
-  const packedModels = projectJobs().filter(job => isModel(job) && packed.has(job.target))
-  for (const job of latestOfEachModel(packedModels)) {
-    const ending = ENDINGS[job.state]
-    if (ending && (await fs.stat(job.source))) stopped.push({ job, ending })
+  // At once with the last look, no await between: a build that would write now waits for `build`.
+  const release = holdPacking()
+  try {
+    const stopped: Stopped[] = []
+    const packedModels = projectJobs().filter(job => isModel(job) && packed.has(job.target))
+    for (const job of latestOfEachModel(packedModels)) {
+      const ending = ENDINGS[job.state]
+      if (ending && (await fs.stat(job.source))) stopped.push({ job, ending })
+    }
+    if (stopped.length > 0) throw stoppedRefusal(stopped)
+    const building = projectJobs().filter(job => !isModel(job) && !isFinal(job))
+    const notes: string[] = []
+    if (building.length > 0) {
+      const scenes = sourcesOf(building)
+      writeLog('info', 'export', i18n.t('export.hlodBuilding', { scenes }))
+      notes.push(
+        `The HLOD of ${scenes} is still being built: the game takes each scene's last finished HLOD.`,
+      )
+    }
+    return { built: await build(), waited: notes.length > 0 ? { notes } : {} }
+  } finally {
+    release()
   }
-  if (stopped.length > 0) throw stoppedRefusal(stopped)
-  return notes.length > 0 ? { notes } : {}
+}
+
+/**
+ * Refuses the export when a model compile of `waited` waits its turn behind a scene's build that
+ * computes: the page compiles one at a time, and the build may take half an hour.
+ */
+function refuseBehindBuild(waited: readonly CompileJob[]): void {
+  const behind = waited.filter(
+    job => job.world === undefined && job.runner === 'page' && job.state === 'queued',
+  )
+  const computing = projectJobs().find(
+    job => job.world !== undefined && (job.state === 'reading' || job.state === 'compiling'),
+  )
+  if (behind.length === 0 || !computing) return
+  const models = sourcesOf(behind)
+  throw new RefusalForPerson(
+    `Not exported: the compile of ${models} waits its turn behind the HLOD build of ${computing.source} (job ${computing.id}), which may compute for half an hour — the page compiles one at a time. Wait for it (compile.wait ${computing.id}), or stop it (compile.cancel ${computing.id}), then export.`,
+    [i18n.t('export.behindHlod', { models, scene: computing.source })],
+  )
 }
 
 /** Of `jobs`, the newest first, the latest of each model folder. */

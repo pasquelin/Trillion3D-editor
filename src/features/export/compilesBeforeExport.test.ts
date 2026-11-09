@@ -6,9 +6,11 @@ import { clearLog, useLogStore } from '@/stores/editor'
 import { compileJob } from '@/testing/compileJob-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { openInStore } from '@/testing/project-fixtures'
-import { compilesBeforeExport } from './compilesBeforeExport'
+import { buildAfterCompiles } from './compilesBeforeExport'
 
 const preparing = vi.hoisted(() => ({ done: Promise.resolve() }))
+/** What the export did, in order: the packing held, the game built, the hold let go. */
+const steps = vi.hoisted((): string[] => [])
 
 // The compile jobs' module, which the export reads, reaches the bridge as it loads: none here.
 vi.mock('@/mcp/bridgeClient', () => ({
@@ -16,6 +18,21 @@ vi.mock('@/mcp/bridgeClient', () => ({
   onBridgeEvent: () => () => undefined,
   onBridgeLink: () => () => undefined,
 }))
+// The packing hold, followed.
+vi.mock('@/features/compile/jobs', async importOriginal => {
+  const jobs = await importOriginal<typeof import('@/features/compile/jobs')>()
+  return {
+    ...jobs,
+    holdPacking: () => {
+      steps.push('held')
+      const release = jobs.holdPacking()
+      return () => {
+        steps.push('released')
+        release()
+      }
+    },
+  }
+})
 // The preparations still starting a scene's compiles, as the test holds them.
 vi.mock('@/features/compile/prepareModels', async importOriginal => ({
   ...(await importOriginal<typeof import('@/features/compile/prepareModels')>()),
@@ -25,7 +42,8 @@ vi.mock('@/features/compile/prepareModels', async importOriginal => ({
 /**
  * The compiles an export waits for before it builds the game: every compile still running of a
  * model a scene names, whoever started it, surveyed again until none runs, and a scene's HLOD only
- * while it writes — and a model whose latest compile ended short of done refuses the export.
+ * while it writes, held from writing while the game is built — and a model whose latest compile
+ * ended short of done, or one waiting behind a scene's HLOD that computes, refuses the export.
  */
 
 const CRATE = compileJob('crate', 'compiling', {
@@ -41,6 +59,16 @@ const logged = () => useLogStore.getState().entries.map(entry => entry.text)
 
 /** The store holding `jobs`, the newest first. */
 const holding = (...jobs: CompileJob[]) => useCompileStore.setState({ jobs })
+
+/** An export: the game built once the compiles are over. */
+const exported = () =>
+  buildAfterCompiles(async () => {
+    steps.push('built')
+    return 'game'
+  })
+
+/** What an export answers when nothing is said of the wait. */
+const QUIET = { built: 'game', waited: {} }
 
 /** Whether `promise` has settled, a turn of the queue later. */
 async function settled(promise: Promise<unknown>): Promise<boolean> {
@@ -75,6 +103,7 @@ beforeEach(() => {
     }),
   )
   preparing.done = Promise.resolve()
+  steps.length = 0
   holding()
   clearLog()
 })
@@ -87,27 +116,27 @@ describe('an export with compiles under way', () => {
       compileJob('elsewhere', 'compiling', { project: { id: 'another', storage: 'memory' } }),
     )
 
-    const waiting = compilesBeforeExport()
+    const waiting = exported()
 
     await vi.waitFor(() =>
       expect(logged()).toEqual([i18n.t('export.waitingCompiles', { models: 'Models/Crate.glb' })]),
     )
     expect(await settled(waiting)).toBe(false)
     patchJob('crate', { state: 'done' })
-    await expect(waiting).resolves.toEqual({})
+    await expect(waiting).resolves.toEqual(QUIET)
   })
 
   // A scene's models are prepared one after the other: the next starts as the last ends.
   it('surveys again until no model compile runs', async () => {
     holding(CRATE)
 
-    const waiting = compilesBeforeExport()
+    const waiting = exported()
     await vi.waitFor(() => expect(logged()).toHaveLength(1))
     holding(LAMP, { ...CRATE, state: 'done' })
 
     expect(await settled(waiting)).toBe(false)
     patchJob('lamp', { state: 'done' })
-    await expect(waiting).resolves.toEqual({})
+    await expect(waiting).resolves.toEqual(QUIET)
     // Said once, for what ran when it began.
     expect(logged()).toHaveLength(1)
   })
@@ -117,7 +146,7 @@ describe('an export with compiles under way', () => {
     let started: () => void = () => undefined
     preparing.done = new Promise(resolve => (started = () => resolve()))
 
-    const waiting = compilesBeforeExport()
+    const waiting = exported()
     expect(await settled(waiting)).toBe(false)
     holding(CRATE)
     started()
@@ -125,14 +154,14 @@ describe('an export with compiles under way', () => {
     await vi.waitFor(() => expect(logged()).toHaveLength(1))
     expect(await settled(waiting)).toBe(false)
     patchJob('crate', { state: 'done' })
-    await expect(waiting).resolves.toEqual({})
+    await expect(waiting).resolves.toEqual(QUIET)
   })
 
   // Half an hour of a scene's HLOD is not the game's to wait for: its last finished one ships.
   it('takes a scene’s last finished HLOD rather than wait for one being built', async () => {
     holding(HLOD)
 
-    const waited = await compilesBeforeExport()
+    const { waited } = await exported()
 
     expect(waited).toEqual({ notes: [expect.stringContaining('Scenes/Main.scene.json')] })
     expect(logged()).toEqual([i18n.t('export.hlodBuilding', { scenes: 'Scenes/Main.scene.json' })])
@@ -142,7 +171,7 @@ describe('an export with compiles under way', () => {
   it('waits for a scene’s HLOD build writing its files', async () => {
     holding({ ...HLOD, state: 'writing' })
 
-    const waiting = compilesBeforeExport()
+    const waiting = exported()
     await vi.waitFor(() =>
       expect(logged()).toEqual([
         i18n.t('export.waitingCompiles', { models: 'Scenes/Main.scene.json' }),
@@ -151,7 +180,43 @@ describe('an export with compiles under way', () => {
     expect(await settled(waiting)).toBe(false)
     patchJob('hlod', { state: 'done' })
 
-    await expect(waiting).resolves.toEqual({})
+    await expect(waiting).resolves.toEqual(QUIET)
+  })
+
+  // The page compiles one at a time, and the build may compute half an hour.
+  it('is refused by a model compile waiting its turn behind a scene’s HLOD build', async () => {
+    holding({ ...HLOD, state: 'compiling' }, { ...LAMP, runner: 'page', state: 'queued' })
+
+    const refusal = await refusalOf(exported())
+
+    expect(refusal?.message).toMatch(
+      /Models\/Lamp\.glb waits its turn behind the HLOD build of Scenes\/Main\.scene\.json \(job hlod\).*compile\.wait hlod.*compile\.cancel hlod/,
+    )
+    expect(refusal?.toPerson).toEqual([
+      i18n.t('export.behindHlod', { models: 'Models/Lamp.glb', scene: 'Scenes/Main.scene.json' }),
+    ])
+    expect(steps).toEqual([])
+  })
+
+  // Its files written while the game is packed, the zip would take half of them.
+  it('holds a scene’s HLOD build from writing from its last look to the end of the build', async () => {
+    holding(CRATE)
+
+    const waiting = exported()
+    await vi.waitFor(() => expect(logged()).toHaveLength(1))
+    expect(steps).toEqual([])
+    patchJob('crate', { state: 'done' })
+    await waiting
+
+    expect(steps).toEqual(['held', 'built', 'released'])
+  })
+
+  it('lets go of the hold when it refuses after its last look', async () => {
+    holding({ ...CRATE, state: 'failed' })
+
+    await expect(exported()).rejects.toBeInstanceOf(RefusalForPerson)
+
+    expect(steps).toEqual(['held', 'released'])
   })
 
   // A model no scene places, or one whose source is gone, holds the game back for nothing.
@@ -172,7 +237,7 @@ describe('an export with compiles under way', () => {
       { ...LAMP, state: 'failed', error: 'its source is gone' },
     )
 
-    await expect(compilesBeforeExport()).resolves.toEqual({})
+    await expect(exported()).resolves.toEqual(QUIET)
     expect(logged()).toEqual([])
   })
 })
@@ -181,7 +246,7 @@ describe('an export refused by a model left short of done', () => {
   it('is refused by a compile that fails while it waits: in English for an agent, in theirs for a person', async () => {
     holding(CRATE)
 
-    const waiting = compilesBeforeExport()
+    const waiting = exported()
     await vi.waitFor(() => expect(logged()).toHaveLength(1))
     // The person's words as the job wrote them, and the cause an agent reads.
     patchJob('crate', {
@@ -206,7 +271,7 @@ describe('an export refused by a model left short of done', () => {
   it('gives a person the state in their words when the job gave no reason', async () => {
     holding({ ...CRATE, state: 'failed', error: null })
 
-    const refusal = await refusalOf(compilesBeforeExport())
+    const refusal = await refusalOf(exported())
 
     expect(refusal?.message).toMatch(/Models\/Crate\.glb \(into Models\/Crate\) failed —/)
     expect(refusal?.toPerson).toEqual([
@@ -224,7 +289,7 @@ describe('an export refused by a model left short of done', () => {
       compileJob('crate-before', 'done', { source: CRATE.source, target: CRATE.target }),
     )
 
-    const refusal = await refusalOf(compilesBeforeExport())
+    const refusal = await refusalOf(exported())
 
     expect(refusal?.message).toMatch(/Models\/Crate\.glb \(into Models\/Crate\) was cancelled —/)
     expect(refusal?.toPerson).toEqual([
@@ -235,6 +300,6 @@ describe('an export refused by a model left short of done', () => {
   it('takes a model compiled again since its compile failed', async () => {
     holding({ ...CRATE, id: 'again', state: 'done' }, { ...CRATE, state: 'failed' })
 
-    await expect(compilesBeforeExport()).resolves.toEqual({})
+    await expect(exported()).resolves.toEqual(QUIET)
   })
 })

@@ -46,7 +46,7 @@ export function resetPictures(): void {
 export function showPicture(
   layers: Layer[],
   active: string | null,
-  more: Partial<Pick<CanvasState, 'paths' | 'slices'>> = {},
+  more: Partial<Pick<CanvasState, 'paths' | 'slices' | 'depth'>> = {},
 ): void {
   holdCanvas(PICTURE, { ...DEFAULT_CANVAS, layers, activeLayerId: active, ...more }, [])
   markCanvasReady(canvasEntryOf(PICTURE)?.generation ?? 0)

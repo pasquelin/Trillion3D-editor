@@ -14,7 +14,14 @@ import {
   openProjectJobs,
   useCompileStore,
 } from './compileStore'
-import { listSourceNodes, retryCompile, startCompile, startWorldCompile, waitForJob } from './jobs'
+import {
+  holdPacking,
+  listSourceNodes,
+  retryCompile,
+  startCompile,
+  startWorldCompile,
+  waitForJob,
+} from './jobs'
 import { jobSummary } from './jobSummary'
 import { worldFileOf } from './worldFile'
 
@@ -134,9 +141,12 @@ describe('a compile that ends after another project opened', () => {
     openInStore(b, 'b')
     end()
 
-    expect(await finished(job.id)).toMatchObject({
-      state: 'failed',
+    const ended = await finished(job.id)
+    expect(ended).toMatchObject({ state: 'failed', error: i18n.t('compile.projectChanged') })
+    // An agent reads why in English, beside the person's words.
+    expect(ended && jobSummary(ended)).toMatchObject({
       error: i18n.t('compile.projectChanged'),
+      cause: 'the project was closed or changed during the compile: nothing more was written',
     })
     expect(await contents(b)).toEqual(before)
     // Nor into the project it was asked in: closed or left, it is no longer the person's to write.
@@ -378,18 +388,35 @@ describe('the page queue', () => {
     )
   })
 
-  // A scene's build may run half an hour: a model saved meanwhile compiles at once.
-  it('runs a model beside a scene’s build under way, never behind it', async () => {
+  // Each takes every core and up to 3.5 GB: two at once could end the tab.
+  it('runs one compile at a time: a model waits for a scene’s build under way', async () => {
     const building = await sceneBuild()
     await vi.waitFor(() => expect(mains()).toEqual(['scene.t3dworld']))
 
     const model = await startCompile({ source: SOURCE, target: TARGET })
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(mains()).toEqual(['scene.t3dworld'])
+    expect(jobById(model.id)?.state).toBe('queued')
+    held[0]?.end()
+
+    expect(await finished(building.id)).toMatchObject({ state: 'done' })
     await vi.waitFor(() => expect(mains()).toEqual(['scene.t3dworld', 'Robot.glb']))
     held[1]?.end()
-
     expect(await finished(model.id)).toMatchObject({ state: 'done' })
-    expect(jobById(building.id)?.state).toBe('compiling')
+  })
+
+  // Its files, then its manifest, then the old ones removed: a game packed meanwhile would take
+  // half of it.
+  it('writes no scene’s build while an export packs the game', async () => {
+    const release = holdPacking()
+    const building = await sceneBuild()
+    await vi.waitFor(() => expect(mains()).toEqual(['scene.t3dworld']))
     held[0]?.end()
+
+    await new Promise(resolve => setTimeout(resolve, 10))
+    expect(jobById(building.id)?.state).toBe('compiling')
+    release()
+
     expect(await finished(building.id)).toMatchObject({ state: 'done' })
   })
 

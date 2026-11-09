@@ -6,6 +6,7 @@
     "hlodBuilding": "Le HLOD de {{scenes}} est encore en construction : l’export prend le dernier HLOD fini de chaque scène.",
     "compileFailed": "Jeu non exporté : la dernière compilation de {{model}} a échoué ({{reason}}), et le jeu livrerait un modèle qui ne correspond plus à sa source. Recompilez-le, puis exportez.",
     "compileCancelled": "Jeu non exporté : la dernière compilation de {{model}} a été arrêtée, et le jeu livrerait un modèle qui ne correspond plus à sa source. Recompilez-le, puis exportez.",
+    "behindHlod": "Jeu non exporté : la compilation de {{models}} attend son tour derrière le HLOD de {{scene}}, qui peut calculer une demi-heure — la page compile une chose à la fois. Attendez qu’il finisse, ou arrêtez-le dans la fenêtre Compilation des modèles, puis exportez.",
     "unsaved": {
       "title": "Enregistrer avant d’exporter ?",
       "body": "L’export prend les fichiers tels qu’ils sont enregistrés. Ces documents ont des modifications non enregistrées : {{files}}",

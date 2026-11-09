@@ -7,6 +7,7 @@ import {
   FLOAT_FILTERS,
   FLOAT_GRADES,
   gradesFloat,
+  styleCuttingIn,
 } from '@/engines/canvas/floatRules'
 import type { AdjustmentKind } from '@/engines/canvas/adjustmentParams'
 import type { BlendMode } from '@shared/domain/canvasBlend'
@@ -46,7 +47,7 @@ import {
   runsGrading,
   type PaintRefusal,
 } from '@/engines/canvas/paintRule'
-import { hasStyles } from '@/engines/canvas/layerStyles'
+import { hasStyles, styleWith } from '@/engines/canvas/layerStyles'
 import { selectsWith } from '@/engines/canvas/canvasTool'
 import { sameSize, type Size } from '@/engines/core/geometry'
 import { sameValues } from '@/helpers/objects'
@@ -445,6 +446,20 @@ const addStyleRefusal = (layer: Layer | null, kind: LayerStyleKind): LayerRefusa
   styleRefusal(layer) ?? (layer?.styles?.[kind]?.enabled ? 'styleOn' : null)
 
 /**
+ * Why the style `kind` of `layer` cannot be switched on — its eye in the Layers panel, Image ›
+ * Layer styles: on a float picture, the blend it holds would cut the light past 1, which
+ * `image.setLayerStyle` refuses (`styleCuttingIn`). One drawn already, or one added, brings none.
+ */
+export const showStyleRefusal = (
+  state: Pick<CanvasState, 'depth'>,
+  layer: Layer,
+  kind: LayerStyleKind,
+): LayerRefusal | null =>
+  state.depth && styleCuttingIn(layer.styles, styleWith(layer.styles, kind, { enabled: true }))
+    ? 'floatBlend'
+    : null
+
+/**
  * `image.removeLayerStyle` and `image.selectLayerStyle`: the style named, or any one when none is
  * — styles a layer wears (`wearsStyles`), which its rows in the Layers panel list.
  */
@@ -629,7 +644,11 @@ const composedRefusal = ({ path, state }: Held): Refused | null =>
 const styling = (style: LayerStyleKind): PictureOperation => ({
   action: 'image.setLayerStyle',
   input: { style, enabled: true },
-  rule: ({ layer }) => naming(layer, addStyleRefusal(layer, style)),
+  rule: ({ state, layer }) =>
+    naming(
+      layer,
+      addStyleRefusal(layer, style) ?? (layer && showStyleRefusal(state, layer, style)),
+    ),
 })
 
 /** A flat export in bytes (PNG, JPEG, WebP): of a picture of bytes, as the screen composes it. */

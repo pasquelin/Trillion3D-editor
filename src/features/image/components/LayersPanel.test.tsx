@@ -2,6 +2,7 @@
 import '@/testing/setup-fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { mdiStarOutline } from '@mdi/js'
+import type { BlendMode } from '@shared/domain/canvasBlend'
 import { act, fireEvent, render, screen, waitFor, within } from '@/testing/library-fixtures'
 import { dragTransfer } from '@/helpers/drag-fixtures'
 import { i18n } from '@/i18n/i18n'
@@ -25,6 +26,7 @@ import {
   resetPictures,
   showPicture,
 } from './imagePanels-fixtures'
+import { refusalWords } from '../layerRules'
 import { LayersPanel, LayersPanelActions } from './LayersPanel'
 
 /** The Layers panel and its title row over a held picture. Expected texts are French. */
@@ -347,6 +349,29 @@ describe('the styles of a layer', () => {
     expect(lastInput('image.setLayerStyle')).toMatchObject({ style: 'stroke', enabled: true })
     expect(screen.getByText('Contour').className).toContain('line-through')
     expect(screen.getByText('Ombre portée').className).not.toContain('line-through')
+  })
+
+  // A float picture's light past 1 would be cut by a colour overlay in screen switched back on.
+  it('greys the eye of one switched off whose blend a float picture refuses, saying why', () => {
+    const blend: BlendMode = 'screen'
+    const off = {
+      ...pixelLayer('paint', 'Peinture'),
+      styles: {
+        colorOverlay: { ...defaultStyle('colorOverlay'), blend, enabled: false },
+        dropShadow: { ...defaultStyle('dropShadow'), enabled: false },
+      },
+    }
+    showPicture([background, off], 'paint', { depth: 'float' })
+    render(<LayersPanel />)
+    const eye = (name: string) =>
+      within(rowOf(name)).getByRole('button', { name: t('layers.visible') })
+
+    const overlay = eye('Incrustation couleur')
+    expect(overlay.getAttribute('aria-disabled')).toBe('true')
+    expect(overlay.getAttribute('data-tooltip-content')).toContain(refusalWords('floatBlend'))
+    fireEvent.click(overlay)
+    expect(lastInput('image.setLayerStyle')).toBeUndefined()
+    expect(eye('Ombre portée').getAttribute('aria-disabled')).toBeNull()
   })
 
   it('picks one on a click, its row then the one selected, apart from the adjustment', () => {

@@ -74,7 +74,7 @@ export const COMPILE_ACTIONS: ActionDef[] = [
     name: 'compile.jobs',
     title: 'actions.compile.jobs',
     description:
-      "Lists the model compile jobs of the open project in this editor session, newest first: runner (page or bridge), state (queued, reading, uploading, compiling, writing, done, failed, cancelled), phase, progress %, error, peakMemoryBytes (a page compile), and the manifest path once done. Another project's jobs, stopped when it was left, are listed again once it is open again. The log says why a job runs on the bridge when it was not asked to.",
+      "Lists the model compile jobs of the open project in this editor session, newest first: runner (page or bridge), state (queued, reading, uploading, compiling, writing, done, failed, cancelled), phase, progress %, error (in the person's language), cause (a failed job: why, in English — the compiler's or the editor's own words), peakMemoryBytes (a page compile), and the manifest path once done. Another project's jobs, stopped when it was left, are listed again once it is open again. The log says why a job runs on the bridge when it was not asked to.",
     input: z.object({}),
     risk: 'read',
     run: () => openProjectJobs(useCompileStore.getState().jobs).map(jobSummary),

@@ -331,6 +331,8 @@ describe('what a float picture refuses', () => {
 
     await act('image.setLayerStyle', { path: SKY, style: 'dropShadow', distance: 8 })
     await act('image.setLayerStyle', { path: SKY, style: 'colorOverlay', enabled: false })
+    // Greyed where it would be switched back on, saying why: Image › Layer styles, and its eye.
+    expect(refusalAt(SKY, 'styleColorOverlay')).toBe(refusalWords('floatBlend'))
     expect(
       await refused('image.setLayerStyle', { path: SKY, style: 'colorOverlay', enabled: true }),
     ).toMatch(

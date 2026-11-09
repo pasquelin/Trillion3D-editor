@@ -474,28 +474,64 @@ async function landed(job: CompileJob, manifest: string, files: number, bytes: n
 }
 
 /**
- * Page compiles run one after another in their lane, as the bridge runs its own: each takes every
- * core and up to 3 GB. A model's compile, and a source's listing, have a lane ahead of a scene's
- * build, which may run half an hour: a model saved, or one an export waits for, never waits behind
- * one. A scene's build starts once the models' lane is empty; one under way goes on beside them.
+ * Page compiles run one at a time, as the bridge runs its own: each takes every core and up to
+ * 3.5 GB, and two at once could end the tab, its work lost. A model's compile, and a source's
+ * listing, go ahead of a scene's build still waiting — which may then run half an hour —, each in
+ * the order asked; one under way runs to its end.
  */
-let modelTurn: Promise<void> = Promise.resolve()
-let worldTurn: Promise<void> = Promise.resolve()
+const pageQueues: Record<'model' | 'world', (() => Promise<void>)[]> = { model: [], world: [] }
+let pageBusy = false
 
-/** Settles once the models' lane is empty, however many joined it meanwhile. */
-async function modelsIdle(): Promise<void> {
-  for (let turn = modelTurn; ; turn = modelTurn) {
-    await turn
-    if (turn === modelTurn) return
+/** `task` in the page's turn, in the queue of `kind`: what it answers once its turn has come. */
+function inPageTurn<T>(kind: 'model' | 'world', task: () => Promise<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    pageQueues[kind].push(() => task().then(resolve, reject))
+    void nextInPage()
+  })
+}
+
+async function nextInPage(): Promise<void> {
+  if (pageBusy) return
+  const next = pageQueues.model.shift() ?? pageQueues.world.shift()
+  if (!next) return
+  pageBusy = true
+  try {
+    await next()
+  } finally {
+    pageBusy = false
+    void nextInPage()
   }
+}
+
+/** The exports packing a game now. */
+const packing = new Set<Promise<void>>()
+
+/**
+ * Held by an export from its last look at the compiles to the end of its build: a scene's build
+ * that ends its compile meanwhile writes none of its files until it is let go, so the game never
+ * packs half an HLOD. Answers the release.
+ */
+export function holdPacking(): () => void {
+  let release: () => void = () => undefined
+  const held = new Promise<void>(resolve => (release = () => resolve()))
+  packing.add(held)
+  return () => {
+    packing.delete(held)
+    release()
+  }
+}
+
+/** Once no export packs — asked again on waking: one that began meanwhile is waited for too. */
+async function packingOver(): Promise<void> {
+  while (packing.size > 0) await Promise.all(packing)
 }
 
 function queueInPage(job: CompileJob) {
   const controller = new AbortController()
   controllers.set(job.id, controller)
-  const run = () => compileJobInPage(job.id, controller)
-  if (job.world === undefined) modelTurn = modelTurn.then(run)
-  else worldTurn = worldTurn.then(modelsIdle).then(run)
+  void inPageTurn(job.world === undefined ? 'model' : 'world', () =>
+    compileJobInPage(job.id, controller),
+  )
 }
 
 /** Every file under `folder`, by path from `base`: a model's previous folder, as a cache. */
@@ -569,8 +605,8 @@ const conversionOf = (project: ProjectAim, source: string): ReadonlyMap<string, 
 
 /**
  * The nodes of `source` in `project`, as a compile with the job options `options` publishes them,
- * listed in the page after the model compiles queued before it, in their lane: each run of the
- * module takes every core and up to 3 GB.
+ * listed in the page in its turn (`inPageTurn`), with the model compiles: each run of the module
+ * takes every core and up to 3.5 GB.
  */
 export function listSourceNodes(
   project: ProjectAim,
@@ -580,7 +616,7 @@ export function listSourceNodes(
   // Read when its turn comes, in its project alone: one left meanwhile refuses the read before the
   // module runs for nothing, in a listing's words — it writes nothing.
   const fs = writableWhileOpen(project, i18n.t('compile.listingProjectChanged'))
-  const listed = modelTurn.then(async () => {
+  return inPageTurn('model', async () => {
     const revision = fileRevision(source)
     const { files, main } = await readSource(fs, source)
     const run = { files, main, options: pageOptions(sentOptions(options)).options }
@@ -590,11 +626,6 @@ export function listSourceNodes(
     if (isOpenProject(project)) conversion = { project, source, revision, files: new Map(kept) }
     return list
   })
-  modelTurn = listed.then(
-    () => undefined,
-    () => undefined,
-  )
-  return listed
 }
 
 /** A page failure in the reader's words: what happened, then the compiler's own id, message,
@@ -683,7 +714,10 @@ async function compileJobInPage(id: string, controller: AbortController) {
     } finally {
       patchJob(id, { peakBytes: events.end() })
     }
-    // Stopped as the compile ended: its folder is not written, nor the job drawn as writing.
+    // A scene's build writes nothing while a game is packed: it would take half an HLOD.
+    if (job.world !== undefined) await packingOver()
+    // Stopped as the compile ended: its folder is not written, nor the job drawn as writing. Then
+    // no await before the job is drawn as writing (`writeInPage`): an export that looks now sees it.
     signal.throwIfAborted()
     await writeInPage(job, result, cache)
   } catch (error) {

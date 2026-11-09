@@ -107,12 +107,12 @@ Le `risk` dit ce qu'une action peut faire :
   `src/features/compile/compileRoute.ts` choisit la page ou le pont, `pageCompile.ts` appelle
   `prepareInBrowser` et `listNodesInBrowser`, `jobs.ts` lit la source, écrit le dossier compilé
   et suit le travail. Dans la page, les compilations passent une à une, chacune prenant tous les
-  cœurs et jusqu'à 3 Go, sur deux files : celle des modèles, et des listes de nœuds, passe devant
-  celle des HLOD de scène, qui prennent parfois une demi-heure. Un HLOD ne commence qu'une fois la
-  file des modèles vide (`modelsIdle`) ; un HLOD en cours laisse les modèles compiler à côté de lui,
-  si bien qu'une image ou un matériau enregistré n'attend jamais derrière un HLOD.
-  `sourceObjects.ts` montre les nœuds de toute source (glTF, FBX, OBJ, USD, `.blend`) tels que le
-  compilateur les publie, et passe la conversion à la compilation suivante.
+  cœurs et jusqu'à 3,5 Go : deux à la fois pourraient faire tomber l'onglet, son travail perdu.
+  Celles des modèles, et les listes de nœuds, passent devant les HLOD de scène qui attendent leur
+  tour (`inPageTurn`) ; celle qui tourne va à son terme, si bien qu'un modèle peut attendre derrière
+  un HLOD en calcul, parfois une demi-heure. `sourceObjects.ts` montre les nœuds de toute source
+  (glTF, FBX, OBJ, USD, `.blend`) tels que le compilateur les publie, et passe la conversion à la
+  compilation suivante.
 - **Schéma** : `public/engine/schema.json` est généré depuis les tables du moteur
   (`scripts/engine-schema.ts`). Il couvre 52 familles et plus de 1 800 réglages, la qualité,
   83 vues de diagnostic, les champs des matériaux, des lumières, des objets et des corps
@@ -488,23 +488,28 @@ attend, juste avant de construire le jeu, chaque compilation encore en cours d'u
 scène du projet nomme, telle qu'enregistrée, qui que soit qui l'a lancée — un enregistrement,
 `compile.rebuild`, les modèles qu'une scène prépare un à un, dont il attend d'abord ceux qu'elle n'a
 pas fini de lancer (`modelsPrepared`) : chacun attend les vérifications de la page avant d'entrer
-dans la liste. Il regarde de nouveau jusqu'à ce qu'aucune ne tourne (`compilesBeforeExport`, sur
+dans la liste. Il regarde de nouveau jusqu'à ce qu'aucune ne tourne (`buildAfterCompiles`, sur
 `waitForJob` sans limite) et le dit une fois au journal : l'archive porte la nouvelle image, jamais
 l'ancienne ni une compilation à moitié écrite. Un modèle qu'aucune scène ne nomme, ou dont la source
 n'est plus là, ne retient rien (`nameSceneModels`). Le HLOD d'une scène n'est attendu que pendant
 qu'il écrit ses fichiers, peu de temps — ses fichiers, puis son manifeste, puis les anciens
-supprimés : jamais une archive à moitié neuve ; pendant qu'il calcule, parfois une demi-heure, le
-journal et les notes de la réponse disent que le jeu prend le dernier HLOD fini de la scène. La
-dernière compilation d'un modèle nommé dans la session, échouée ou arrêtée, avant l'attente ou
-pendant, refuse l'export en nommant le modèle et `compile.rebuild` : le jeu livrerait un modèle qui
-ne correspond plus à sa source. L'agent le lit en anglais, avec la cause du compilateur ou de
-l'éditeur (`cause`, que `finish` garde à côté de l'`error` de la personne) ; la personne dans sa
-langue, avec la raison du travail, ou son état. Le pont qui s'en va fait échouer ses travaux
-(`onBridgeLink`), et un travail qui écrit ses fichiers échoue si son téléchargement casse. Seuls les
-travaux finis quittent la liste (`clearFinishedJobs`) ; un qui la quitterait avant de finir,
-`waitForJob` le refuse, et `compile.wait` le dit au lieu de répondre `compiling`. `restoreOriginal`
-remet le fichier depuis la copie de n'importe lequel (un modèle compilé après la première
-modification n'en a pas) et les laisse toutes aller. Une image à côté du `.gltf` est écrite
+supprimés ; pendant qu'il calcule, parfois une demi-heure, le journal et les notes de la réponse
+disent que le jeu prend le dernier HLOD fini de la scène, et il n'écrit rien tant que le jeu se
+construit : l'export tient `holdPacking` de son dernier regard à la fin de `buildGame`, et
+`compileJobInPage` attend qu'il le lâche avant d'écrire (`packingOver`), si bien que l'archive ne
+prend jamais un HLOD à moitié neuf. Un modèle qui attend son tour derrière un HLOD en calcul refuse
+l'export en nommant le modèle et le HLOD, avec le remède — l'attendre (`compile.wait`) ou l'arrêter
+(`compile.cancel`) —, que la personne lit dans sa langue (`export.behindHlod`). La dernière
+compilation d'un modèle nommé dans la session, échouée ou arrêtée, avant l'attente ou pendant,
+refuse l'export en nommant le modèle et `compile.rebuild` : le jeu livrerait un modèle qui ne
+correspond plus à sa source. L'agent le lit en anglais, avec la cause du compilateur ou de l'éditeur
+(`cause`, que `finish` garde à côté de l'`error` de la personne, et que `compile.jobs` montre) ; la
+personne dans sa langue, avec la raison du travail, ou son état. Le pont qui s'en va fait échouer
+ses travaux (`onBridgeLink`), et un travail qui écrit ses fichiers échoue si son téléchargement
+casse. Seuls les travaux finis quittent la liste (`clearFinishedJobs`) ; un qui la quitterait avant
+de finir, `waitForJob` le refuse, et `compile.wait` le dit au lieu de répondre `compiling`.
+`restoreOriginal` remet le fichier depuis la copie de n'importe lequel (un modèle compilé après la
+première modification n'en a pas) et les laisse toutes aller. Une image à côté du `.gltf` est écrite
 par-dessus, le `.gltf` inchangé (`editSource` ne copie rien quand l'édition rend `null`), puis
 l'onglet de cette image, ou celui d'un autre modèle qui la nomme, la relit. Le moteur ne remplaçant
 pas l'image d'un modèle compilé (`ecarts-moteur.md`), rien n'est publié en direct pour elle
@@ -1074,13 +1079,15 @@ il couperait la lumière. `setLayerStyles` refuse, comme `setLayerBlend` pour un
 changement qui en fait entrer un — un style ajouté avec lui, un mode changé pour lui, un style
 rallumé qui l'a (`styleCuttingIn`) —, si bien qu'un style collé ou rejoué n'en coupe pas davantage ;
 un style qui l'avait déjà se modifie, s'éteint et se supprime, et `image.setLayerStyle` refuse le
-reste en nommant le style et le remède (un autre mode, ou le supprimer). Le refus est la règle
-`refuses` de la commande : ni étape vide sous ⌘Z, ni geste ramené avant son premier mouvement.
-Toutes sont compilées et liées une fois sur le GPU avant la première (`failure`) : une qui échoue,
-et les calques se dessinent sans leurs styles, le journal disant pourquoi avec les mots du
-compilateur — jamais un calque vidé. Le `.psd` ne porte pas les effets de Photoshop (`lfx2`) : un
-calque stylé y est son look, opacité du fond comprise, sur ce que ses effets couvrent
-(`styleReach` ; `LayerPicture.styled`, `rasterized` dans la réponse d'`image.exportPsd`).
+reste en nommant le style et le remède (un autre mode, ou le supprimer). L'œil d'un style éteint qui
+le ferait entrer est grisé dans le panneau Calques, comme sa ligne du menu Image › Styles de calque,
+l'infobulle disant pourquoi (`showStyleRefusal`). Le refus est la règle `refuses` de la commande :
+ni étape vide sous ⌘Z, ni geste ramené avant son premier mouvement. Toutes sont compilées et liées
+une fois sur le GPU avant la première (`failure`) : une qui échoue, et les calques se dessinent sans
+leurs styles, le journal disant pourquoi avec les mots du compilateur — jamais un calque vidé. Le
+`.psd` ne porte pas les effets de Photoshop (`lfx2`) : un calque stylé y est son look, opacité du
+fond comprise, sur ce que ses effets couvrent (`styleReach` ; `LayerPicture.styled`, `rasterized`
+dans la réponse d'`image.exportPsd`).
 
 Plusieurs calques se choisissent comme les acteurs de l'Outliner : le même `Tree` et les mêmes
 règles (`helpers/selection.ts`), ⇧ + flèche compris, que `Tree` porte pour toutes les listes. Le

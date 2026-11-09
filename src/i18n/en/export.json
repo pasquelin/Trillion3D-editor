@@ -6,6 +6,7 @@
     "hlodBuilding": "The HLOD of {{scenes}} is still being built: the export takes each scene's last finished HLOD.",
     "compileFailed": "Game not exported: the latest compile of {{model}} failed ({{reason}}), and the game would ship a model that no longer matches its source. Compile it again, then export.",
     "compileCancelled": "Game not exported: the latest compile of {{model}} was stopped, and the game would ship a model that no longer matches its source. Compile it again, then export.",
+    "behindHlod": "Game not exported: the compile of {{models}} waits its turn behind the HLOD of {{scene}}, which may compute for half an hour — the page compiles one thing at a time. Wait for it to finish, or stop it in the Model compilation window, then export.",
     "unsaved": {
       "title": "Save before exporting?",
       "body": "The export takes the files as they are saved. These documents have unsaved changes: {{files}}",
