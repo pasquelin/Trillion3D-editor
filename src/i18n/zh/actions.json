@@ -95,6 +95,7 @@
       "clearLog": "清空日志",
       "showPanel": "显示面板",
       "showDocument": "把文档置于最前",
+      "closeDocument": "关闭文档标签页",
       "setMode": "切换编辑器模式",
       "help": "Trillion3D 帮助（网站）",
       "getBindings": "读取快捷键与鼠标",

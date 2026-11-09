@@ -95,6 +95,7 @@
       "clearLog": "로그 비우기",
       "showPanel": "패널 표시",
       "showDocument": "문서를 앞으로 가져오기",
+      "closeDocument": "문서 탭 닫기",
       "setMode": "모드 전환",
       "help": "Trillion3D 도움말 (사이트)",
       "getBindings": "단축키와 마우스 읽기",

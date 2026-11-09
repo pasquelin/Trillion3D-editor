@@ -95,6 +95,7 @@
       "clearLog": "Limpar o registro",
       "showPanel": "Mostrar um painel",
       "showDocument": "Trazer um documento para a frente",
+      "closeDocument": "Fechar uma aba de documento",
       "setMode": "Mudar de modo",
       "help": "Ajuda do Trillion3D (site)",
       "getBindings": "Ler os atalhos e o mouse",

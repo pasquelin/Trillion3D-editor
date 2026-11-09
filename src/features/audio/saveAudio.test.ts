@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
 import type { AudioData } from '@/engines/audio/audioData'
+import { pushEdit } from '@/engines/audio/edits'
 import { encodeWav } from '@/engines/audio/wav'
 import { readWav } from '@/engines/audio/wavRead'
 import { soundBuffer } from '@/runtime/audio/soundBuffers'
@@ -48,7 +49,7 @@ describe('saving a compressed sound with unsaved edits', () => {
     expect((await runAction('audio.normalize', { path: WIND, targetLufs: -20 })).ok).toBe(true)
     expect(audioEdits.isDirty(WIND)).toBe(true)
 
-    expect(await saveAudio(WIND)).toBe(true)
+    await saveAudio(WIND, 'ui')
 
     expect(audioEdits.isDirty(WIND)).toBe(false)
     expect(await written()).toHaveLength(1)
@@ -56,13 +57,89 @@ describe('saving a compressed sound with unsaved edits', () => {
 
   it('says in the log that what plays the original still plays it', async () => {
     await runAction('audio.normalize', { path: WIND, targetLufs: -20 })
-    await saveAudio(WIND)
+    await saveAudio(WIND, 'ui')
 
     const [copy] = await written()
     const [said] = useLogStore.getState().entries
     expect(said?.level).toBe('warn')
     expect(said?.text).toContain(WIND)
     expect(said?.text).toContain(copy)
+  })
+})
+
+/** `fs` writing as it does, `meanwhile` run as each write ends: an edit landing during it. */
+function editWhileWriting(meanwhile: (path: string) => void) {
+  const write = fs.write.bind(fs)
+  return vi.spyOn(fs, 'write').mockImplementation(async (path, data) => {
+    await write(path, data)
+    meanwhile(path)
+  })
+}
+
+describe('an edit landing while a sound is written', () => {
+  const TAKE = 'Audio/Take.wav'
+
+  /** A WAV of the project with one edit its file lacks. */
+  async function editedTake() {
+    fs = memoryFileSystem({ [TAKE]: encodeWav(tone()) })
+    useProjectStore.setState({ fs, roles: {} })
+    audioEdits.forget(TAKE)
+    await runAction('audio.normalize', { path: TAKE, targetLufs: -20 })
+  }
+
+  // In no file: the take keeps it, unsaved, and the next save writes it with the rest.
+  it('stays unsaved on the source of a new WAV', async () => {
+    await runAction('audio.normalize', { path: WIND, targetLufs: -20 })
+    editWhileWriting(path => {
+      if (path !== WIND) audioEdits.run(WIND, pushEdit({ kind: 'gain', db: 3 }))
+    })
+
+    await saveAudio(WIND, 'ui')
+
+    expect(audioEdits.isDirty(WIND)).toBe(true)
+    expect(audioEdits.takeOf(WIND).chain.edits.map(edit => edit.kind)).toContain('gain')
+  })
+
+  // The source's bytes are the written ones: the take is written again with it, then let go.
+  it('is written with the rest when a WAV is applied over itself', async () => {
+    await editedTake()
+    let landed = false
+    const writes = editWhileWriting(() => {
+      if (!landed) audioEdits.run(TAKE, pushEdit({ kind: 'gain', db: 3 }))
+      landed = true
+    })
+
+    expect((await runAction('audio.apply', { path: TAKE })).ok).toBe(true)
+
+    expect(writes).toHaveBeenCalledTimes(2)
+    expect(audioEdits.isDirty(TAKE)).toBe(false)
+  })
+
+  // A slider dragged through the save: the file holds part of the chain, the take the rest, laid
+  // on the samples read before the first write — never on the written ones, which would double it.
+  it('is written twice at most, a take still moving staying unsaved', async () => {
+    await editedTake()
+    const source = await audioEdits.source(TAKE)
+    const writes = editWhileWriting(() => audioEdits.run(TAKE, pushEdit({ kind: 'gain', db: 1 })))
+
+    expect((await runAction('audio.apply', { path: TAKE })).ok).toBe(true)
+
+    expect(writes).toHaveBeenCalledTimes(2)
+    expect(audioEdits.isDirty(TAKE)).toBe(true)
+    expect(await audioEdits.source(TAKE)).toBe(source)
+  })
+
+  // Closed without saving while it was written: nothing is laid down again for it.
+  it('stays dropped when its tab is closed without saving during the write', async () => {
+    await editedTake()
+    const writes = editWhileWriting(() => audioEdits.forget(TAKE))
+
+    expect(await runAction('audio.apply', { path: TAKE })).toMatchObject({
+      ok: true,
+      data: { dropped: true },
+    })
+    expect(writes).toHaveBeenCalledTimes(1)
+    expect(audioEdits.held(TAKE)).toBe(false)
   })
 })
 

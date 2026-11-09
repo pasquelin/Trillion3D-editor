@@ -114,15 +114,14 @@ export function codeFileIsDirty(path: string): boolean {
  * Read off the model rather than the editor: a tab hidden behind another still holds its edits.
  * Throws, so the caller says where it failed.
  */
-export async function saveCodeFile(path: string): Promise<boolean> {
+export async function saveCodeFile(path: string): Promise<void> {
   const held = MODELS.get(path)
-  if (!held) return true
+  if (!held) return
   const version = held.model.getAlternativeVersionId()
   await projectFs().write(path, held.model.getValue())
   held.saved = version
   // Saved from anywhere — ⌘S, File › Save, an export's Save all —, its tab says so.
   markDocumentModified('code', path, isDirty(held))
-  return true
 }
 
 /** Don't save: the edits go with the model, and the file is read again on its next opening. */

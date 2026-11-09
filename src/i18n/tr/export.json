@@ -7,6 +7,8 @@
       "body": "Dışa aktarma, dosyaları kaydedildikleri hâliyle alır. Bu belgelerde kaydedilmemiş değişiklikler var: {{files}}",
       "saveAll": "Tümünü kaydet",
       "exportAnyway": "Kaydetmeden dışa aktar",
+      "again": "Bu dışa aktarma sırasında zaten kaydedilmiş olan bu dosyalar, yazılırken yeni düzenlemeler aldı: {{files}}.",
+      "againBeside": "Tümünü kaydet, bunların yanına yine yeni bir dosya yazar ve daha önce yazılmış olanı korur: {{files}}.",
       "beside": "Bu dosyalar kendi biçimlerinde geri yazılmaz ({{files}}) — sıkıştırılmış bir ses, PNG olmayan bir resim: her birinin yanına yeni bir dosyaya (bir WAV, bir PNG) düzenlemeleri gider ve dışa aktarılan oyun hâlâ özgün dosyayı kullanır."
     },
     "player": {

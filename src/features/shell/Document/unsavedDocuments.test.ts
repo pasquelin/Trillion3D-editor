@@ -4,7 +4,10 @@ import { defineAction, onAction, registerActions, type ActionSource } from '@/co
 import { profileEdits, useProfileEdits } from '@/features/character/profileEdits'
 import type { CloseChoice } from '@/features/shell/dialogStore'
 import { emptyLevel } from '@/model/factory'
+import { forgetCanvas } from '@/stores/canvases'
 import { closeLevel, editLevel, openLevel, useLevelStore } from '@/stores/level'
+import { paintedPicture } from '@/testing/picture-fixtures'
+import { sceneSaveEditedMeanwhile } from '@/testing/scene-fixtures'
 import { guardUnsavedWork, settleLeaving, unsavedDocuments } from './unsavedDocuments'
 
 // What leaving the project does with them is the actions' (`features/project/leaving.test.ts`).
@@ -22,10 +25,32 @@ registerActions([
     description: 'Stands for the filing of the skeleton corrections.',
     input: z.object({ model: z.string() }),
     risk: 'files',
-    run: () => undefined,
+    // Filed: what the tab holds is what is saved.
+    run: ({ model }) =>
+      useProfileEdits.setState(state => {
+        const entry = state.entries[model]
+        return entry
+          ? { entries: { ...state.entries, [model]: { ...entry, savedEdits: entry.edits } } }
+          : state
+      }),
+  }),
+  sceneSaveEditedMeanwhile,
+  defineAction({
+    name: 'image.save',
+    title: 'actions.image.save',
+    description: 'Stands for a JPEG saved as the PNG beside it, painted again while written.',
+    input: z.object({ path: z.string() }),
+    risk: 'files',
+    run: ({ path }) => {
+      forgetCanvas(path)
+      paintedPicture(PHOTO_PNG)
+      return { path: PHOTO_PNG, png: PHOTO_PNG }
+    },
   }),
 ])
 
+const PHOTO = 'Textures/Photo.jpg'
+const PHOTO_PNG = 'Textures/Photo.png'
 const MANIFEST = 'Models/Hero/native/full/manifest.json'
 const SCENE = 'Scenes/Main.scene.json'
 
@@ -59,6 +84,39 @@ describe('the unsaved documents', () => {
     stop()
 
     expect(sources).toEqual(['mcp'])
+  })
+
+  // One rule with a close and an export: an edit landing during the save is new work, not a
+  // failed save; an agent's answer was about the work before it.
+  it('refuse an agent new work that landed during its save, saying so', async () => {
+    openLevel(SCENE, emptyLevel('Main'))
+    editLevel('rename', level => ({ ...level, name: 'Edited' }))
+
+    const leaving = settleLeaving('mcp', { saveFirst: true, discardUnsaved: false })
+
+    await expect(leaving).rejects.toThrow(/new unsaved work came while it was written/)
+    await expect(leaving).rejects.not.toThrow(/could not be saved/)
+  })
+
+  // Saved as a PNG, the picture is held there: an edit landing on it meanwhile is new work too.
+  it('refuse an agent new work on the PNG its picture was saved as', async () => {
+    paintedPicture(PHOTO)
+
+    await expect(settleLeaving('mcp', { saveFirst: true, discardUnsaved: false })).rejects.toThrow(
+      /Textures\/Photo\.png: saved, then new unsaved work came/,
+    )
+    forgetCanvas(PHOTO_PNG)
+  })
+
+  it('ask a person again about new work that landed during their save', async () => {
+    openLevel(SCENE, emptyLevel('Main'))
+    editLevel('rename', level => ({ ...level, name: 'Edited' }))
+    ask.mockResolvedValueOnce('save').mockResolvedValueOnce('discard')
+
+    await expect(settleLeaving('ui')).resolves.toBe(true)
+
+    expect(ask).toHaveBeenCalledTimes(2)
+    expect(unsavedDocuments()).toEqual([])
   })
 
   // Don't save answered once, the scene holds its file again: the next reload is not refused.

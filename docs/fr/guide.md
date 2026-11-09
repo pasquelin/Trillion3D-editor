@@ -658,7 +658,8 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   `applyMask`, `deleteMask`), réglages d’un calque (`image.addAdjustment`, `setAdjustment`,
   `removeAdjustment`, `moveAdjustment`, `selectAdjustment`), vue (`image.zoom`, `setView`), rotation, symétrie et taille (`image.rotate`, `flip`,
   `resizeImage`), `image.undo`, `image.redo`, `image.save`, export (`image.exportPng`,
-  `exportJpeg`, `exportWebp`, `exportPsd`).
+  `exportJpeg`, `exportWebp`, `exportPsd`). Il ferme l'onglet par `editor.closeDocument`, comme
+  la croix ; modifié, il doit dire `saveFirst` ou `discardUnsaved`, sinon l'onglet reste ouvert.
 
 ## Les sons
 

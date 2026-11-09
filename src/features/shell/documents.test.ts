@@ -408,6 +408,21 @@ describe('a sequence under the level', () => {
   })
 })
 
+describe('a tab’s id', () => {
+  // The mark and every lookup reach the tab whatever way its file is written.
+  it('is the one its tab has, its file loosely written', () => {
+    centre()
+    markDocumentModified('material', `./${MATERIAL.replace('/', '//')}`, true)
+
+    expect(documentIsMarkedModified(documentId('material', MATERIAL))).toBe(true)
+  })
+
+  // Nothing names a file above the project: what reads that path refuses it, with why.
+  it('keeps a path climbing above the project as given, throwing nothing', () => {
+    expect(documentId('code', '../Outside.ts')).toBe('code:../Outside.ts')
+  })
+})
+
 describe('Play', () => {
   // The game plays in the level's tab: a material left in front of it would hide it.
   it('brings the level’s tab to the front from a sequence opened over a material', () => {
