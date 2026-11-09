@@ -74,8 +74,9 @@ const isVector = (path: string): boolean => extname(path).toLowerCase() === '.sv
 const landable = (path: string): boolean => isDecodedPicture(path) || isVector(path)
 
 /**
- * A vectorized drawing brought back as pixels — the image editor paints pixels — at the size of the
- * picture it was drawn from: written beside it as a PNG under a name no file holds yet.
+ * A vectorized drawing brought back as pixels — the image editor paints pixels — at `size`, the
+ * size it lands at, so that it is neither squashed nor stretched there: written beside it as a PNG
+ * under a name no file holds yet.
  */
 async function rasterized(svg: string, size: Size): Promise<string> {
   const files = projectFs()
@@ -127,9 +128,10 @@ function landingOf(
 async function landResult(at: string, path: string, name: string, offer: PictureOffer) {
   const work = await editing(at)
   const now = work.stack()
-  const source = isVector(path) ? await rasterized(path, now) : path
-  const size = pictureSizeOf(await projectFs().read(source))
   const { fit, moved } = landingOf(offer, now)
+  // A drawing is laid in pixels at the size it lands at: the prepared frame's, or the picture's.
+  const source = isVector(path) ? await rasterized(path, typeof fit === 'object' ? fit : now) : path
+  const size = pictureSizeOf(await projectFs().read(source))
   const larger =
     fit === 'fill' &&
     offer.edit !== null &&
@@ -212,15 +214,11 @@ const filesOf = (offer: PictureOffer): string[] => [
 ]
 
 /**
- * A prepared edit's files, once its job has landed, failed or been cancelled: removed from the
- * project they were written in, unless the offer standing or another job still out names them —
- * a file is written over by the next edit of the same picture. The edit's own offer, standing
- * still, goes with them: the Generator would list files no longer there. A plain source stays, for
- * the next generation; what is left is swept as a project opens (`sweepAiFolder`).
+ * An offer's files, removed from `files`, the project they were written in, unless the offer
+ * standing or a job still out names them — each offer's files are its own (`offerFile`), so only
+ * that offer can.
  */
-async function letGo({ offer, files }: Claim): Promise<void> {
-  if (offer.edit === null) return
-  if (usePictureOffer.getState().offer === offer) setPictureOffer(null)
+async function removeUnnamed(offer: PictureOffer, files: FileSystem): Promise<void> {
   // Another project open since: its folder is not this one's to touch.
   if (useProjectStore.getState().fs !== files) return
   const standing = usePictureOffer.getState().offer
@@ -230,6 +228,18 @@ async function letGo({ offer, files }: Claim): Promise<void> {
   ])
   for (const path of filesOf(offer))
     if (!named.has(path)) await files.remove(path).catch(() => undefined)
+}
+
+/**
+ * An offer's files, once its job has landed, failed or been cancelled — an edit's or a plain
+ * source's alike —, unless the offer standing or another job still out names them
+ * (`removeUnnamed`). An edit's own offer, standing still, goes with them: the Generator would list
+ * files no longer there. A plain source standing keeps its file, taken again at the next send; one
+ * replaced since goes, as every replaced offer's files do (`connectPictureLanding`).
+ */
+async function letGo({ offer, files }: Claim): Promise<void> {
+  if (offer.edit !== null && usePictureOffer.getState().offer === offer) setPictureOffer(null)
+  await removeUnnamed(offer, files)
 }
 
 /** How old a file of the AI folder may grow before an opening sweeps it: no edit waits a day. */
@@ -250,9 +260,11 @@ export async function sweepAiFolder(files: FileSystem, now = Date.now()): Promis
 
 /**
  * Follows the jobs a picture claimed, and lands each one that succeeds. A claim goes once its job
- * is finished, whatever the outcome — a failed or cancelled one has nothing to land —, and a
- * prepared edit's files with it (`letGo`). Each project opened has its AI folder swept. Answers the
- * way to stop, which drops every claim with it.
+ * is finished, whatever the outcome — a failed or cancelled one has nothing to land —, and its
+ * offer's files with it (`letGo`). An offer replaced or taken back has its files removed at once,
+ * unless a job still out was sent with them: the AI folder holds what is in use, not a session's
+ * worth of edits. Each project opened has its AI folder swept. Answers the way to stop, which
+ * drops every claim with it.
  */
 export function connectPictureLanding(): () => void {
   const follow = ({ jobs }: { jobs: readonly Job[] }) => {
@@ -269,7 +281,18 @@ export function connectPictureLanding(): () => void {
   }
   follow(useJobs.getState())
   sweep()
-  const stops = [useJobs.subscribe(follow), onProjectChange(sweep)]
+  const replaced = (
+    now: { offer: PictureOffer | null },
+    before: { offer: PictureOffer | null },
+  ) => {
+    const { fs } = useProjectStore.getState()
+    if (before.offer && before.offer !== now.offer && fs) void removeUnnamed(before.offer, fs)
+  }
+  const stops = [
+    useJobs.subscribe(follow),
+    onProjectChange(sweep),
+    usePictureOffer.subscribe(replaced),
+  ]
   return () => {
     for (const stop of stops) stop()
     claims.clear()

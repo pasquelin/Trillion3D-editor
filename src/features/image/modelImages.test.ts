@@ -4,7 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { z } from 'zod'
 import { defineAction, registerActions, runAction } from '@/core/actions/registry'
 import { paintPixels } from '@/engines/canvas/commands'
-import type { PictureEncoding } from '@/engines/canvas/canvasEngineSupport1'
+import type { PictureEncoding } from '@/helpers/pictureEncoding'
 import {
   DOCUMENT_KIND_SPECS,
   rereadSettled,

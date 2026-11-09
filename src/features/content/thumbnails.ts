@@ -377,8 +377,10 @@ export function noteListed(entries: readonly FileEntry[], since: number): void {
 export function pictureUrlOf(path: string): string | undefined {
   const picture = pictureOf(path)
   if (!picture) return undefined
+  const url = projectUrl(picture)
+  if (url === null) return undefined
   const moved = useThumbnails.getState().moved[picture]
-  return moved === undefined ? projectUrl(picture) : `${projectUrl(picture)}&m=${moved}`
+  return moved === undefined ? url : `${url}&m=${moved}`
 }
 
 /** What an empty path subscribes to: nothing. */
@@ -395,6 +397,8 @@ function pictureInputsOf(
 ): Thumbnails | string {
   if (path === undefined) return state
   return JSON.stringify([
+    // The URL names the project: another one opened (which empties this store) shows its own file.
+    openProjectId() ?? null,
     state.drawn[path] ?? null,
     state.moved[path] ?? null,
     state.returns,
@@ -407,7 +411,9 @@ function pictureInputsOf(
  * picture landing or its image moved on disk, the file written, coming back to a picked folder,
  * and for a material alone what it is drawn with — an image is not drawn again for every material
  * written; an empty path shows nothing and follows nothing. Given none, every picture, for a list
- * whose rows ask theirs as they are drawn; it follows writes through its own listing.
+ * whose rows ask theirs as they are drawn; it follows writes through its own listing. Another
+ * project opened draws them all again (`onOpenProjectChange` empties this store): their URLs name
+ * the project.
  */
 export function usePictureInputs(path?: string): void {
   // One subscription per store at most, none for an empty path: a menu of two hundred rows held a

@@ -1,9 +1,10 @@
 import { aiRoleId, type AiRoleId } from '@shared/domain/aiRole'
+import type { RgbaImage } from '@shared/domain/png'
 import type { CanvasSelection } from '@/engines/canvas/canvasSelection'
 import type { Rect } from '@/engines/canvas/canvasState'
 import { cellsOfSelection, cellsOver } from '@/engines/canvas/selectionOps'
 import type { Size } from '@/engines/core/geometry'
-import { drawingOf, pngOf } from '@/helpers/pictureEncoding'
+import { drawingOf, imageDataOf, pngOf } from '@/helpers/pictureEncoding'
 
 /**
  * The image editor's model edits — AI Desktop Studio's `AI_EDITS`: what each one asks a model to
@@ -82,7 +83,13 @@ export async function selectionMaskPng(
   const grid = cellsOver(size)
   if (cells && grid) {
     const pixels = new Uint8ClampedArray(grid.width * grid.height * 4)
-    cells.forEach((grey, at) => pixels.set([grey, grey, grey, 255], at * 4))
+    for (let at = 0; at < cells.length; at += 1) {
+      const grey = cells[at] ?? 0
+      pixels[at * 4] = grey
+      pixels[at * 4 + 1] = grey
+      pixels[at * 4 + 2] = grey
+      pixels[at * 4 + 3] = 255
+    }
     const laid = drawingOf(grid.width, grid.height)
     laid.context.putImageData(new ImageData(pixels, grid.width, grid.height), 0, 0)
     context.imageSmoothingEnabled = false
@@ -109,21 +116,13 @@ export async function borderMaskPng(
 }
 
 /**
- * The picture Extend hands the model, as a PNG: its flattened PNG `flat` laid on a transparent
- * picture grown by `margins` — composed off the canvas, which grows only once everything else is
- * done.
+ * The picture Extend hands the model, as a PNG: its flattened pixels `flat` laid on a transparent
+ * picture grown by `margins`, encoded once — composed off the canvas, which grows only once
+ * everything else is done.
  */
-export async function grownPng(
-  flat: Uint8Array,
-  margins: Margins,
-): Promise<Uint8Array<ArrayBuffer>> {
-  const picture = await createImageBitmap(new Blob([flat.slice()], { type: 'image/png' }))
-  try {
-    const grown = grownSize(picture, margins)
-    const { canvas, context } = drawingOf(grown.width, grown.height)
-    context.drawImage(picture, margins.left, margins.top)
-    return await pngOf(canvas)
-  } finally {
-    picture.close()
-  }
+export function grownPng(flat: RgbaImage, margins: Margins): Promise<Uint8Array<ArrayBuffer>> {
+  const grown = grownSize(flat, margins)
+  const { canvas, context } = drawingOf(grown.width, grown.height)
+  context.putImageData(imageDataOf(flat), margins.left, margins.top)
+  return pngOf(canvas)
 }

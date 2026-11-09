@@ -67,7 +67,7 @@ describe('EntryCard', () => {
    * sphere and drew the file shape back around it. The author asked for the sphere alone.
    */
   it('shows a picture of its subject alone uncut', () => {
-    const { tile } = card({ name: 'Rust.mtlx', clear: true, preview: '/@project/thumb.png' })
+    const { tile } = card({ name: 'Rust.mtlx', clear: true, preview: '/@project/p1/thumb.png' })
 
     expect(tile.querySelector('img')?.className).not.toContain('document-cutout')
   })
@@ -77,7 +77,7 @@ describe('EntryCard', () => {
     expect(waiting.querySelector('img')).toBeNull()
     expect(waiting.querySelector('svg')).not.toBeNull()
 
-    const { tile } = card({ clear: true, preview: '/@project/thumb.png' })
+    const { tile } = card({ clear: true, preview: '/@project/p1/thumb.png' })
     // One retry for a picture the editor serves, then the shape.
     fireEvent.error(tile.querySelector('img')!)
     fireEvent.error(tile.querySelector('img')!)

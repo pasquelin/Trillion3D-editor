@@ -50,6 +50,7 @@ import { hasStyles } from '@/engines/canvas/layerStyles'
 import { selectsWith } from '@/engines/canvas/canvasTool'
 import { sameSize, type Size } from '@/engines/core/geometry'
 import { sameValues } from '@/helpers/objects'
+import { RefusalForPerson } from '@/core/actions/registry'
 import { i18n } from '@/i18n/i18n'
 import {
   activeOf,
@@ -201,11 +202,14 @@ const FLOAT_TAKES: Partial<Record<LayerRefusal, () => string[]>> = {
   filterFloat: () => FLOAT_FILTERS.map(filter => i18n.t(FILTER_WORDS[filter].name)),
 }
 
-/** A refusal in the person's words: what a float picture takes listed in its language. */
+/**
+ * A refusal in the person's words: what a float picture takes listed in its language, and the
+ * largest side a picture can have (`max`), which the size refusal names.
+ */
 export function refusalWords(refusal: LayerRefusal): string {
   const takes = FLOAT_TAKES[refusal]?.()
   const names = takes && new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(takes)
-  return i18n.t(REFUSAL_KEYS[refusal], names ? { names } : {})
+  return i18n.t(REFUSAL_KEYS[refusal], { max: MAX_PICTURE_SIDE, ...(names ? { names } : {}) })
 }
 
 /** How the panel and its agent name several layers: « Ink, Wall ». */
@@ -297,11 +301,14 @@ export function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer
   return said[refusal]
 }
 
-/** The refusal as an action throws it, naming whom. */
+/**
+ * The refusal as an action throws it: naming whom for the agent, and in the person's words, as its
+ * greyed row says it (`refusalWords`) — a refusal of a press by hand reaches them translated.
+ */
 export const refusalError = (
   refusal: LayerRefusal,
   layer: Layer | readonly Layer[] | null,
-): Error => new Error(refusalText(refusal, layer))
+): RefusalForPerson => new RefusalForPerson(refusalText(refusal, layer), [refusalWords(refusal)])
 
 /**
  * The refusal, thrown as an action answers it; nothing when the rule lets it run — and past the

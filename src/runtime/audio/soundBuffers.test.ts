@@ -75,7 +75,7 @@ describe('the page’s decoded sounds', () => {
 
   it('reads a file again once told it changed, and says so to what holds it by path', async () => {
     const read = reader(4)
-    const url = 'http://editor/@project/Audio/C.wav?r=0'
+    const url = 'http://editor/@project/p1/Audio/C.wav?r=0'
     await soundData(url, read)
     const version = soundVersion('Audio/C.wav')
     forgetSound('Audio/C.wav')
@@ -97,7 +97,7 @@ describe('the page’s decoded sounds', () => {
     const fetches = vi.fn(async () => new Response(new Uint8Array(6)))
     vi.stubGlobal('fetch', fetches)
     const { context, made, decoded } = fakeContext()
-    const url = 'http://editor/@project/Audio/E.mp3?r=0'
+    const url = 'http://editor/@project/p1/Audio/E.mp3?r=0'
     const [one, other] = await Promise.all([soundBuffer(url, context), soundBuffer(url, context)])
     expect(one).toBe(other)
     expect(made).toHaveLength(1)
@@ -110,7 +110,7 @@ describe('the page’s decoded sounds', () => {
   it('gives a played compressed file the samples and the length of an unplayed one', async () => {
     vi.stubGlobal('fetch', async () => new Response(new Uint8Array(6)))
     const { context } = fakeContext()
-    const url = 'http://editor/@project/Audio/P.mp3?r=0'
+    const url = 'http://editor/@project/p1/Audio/P.mp3?r=0'
     await soundBuffer(url, context)
     // The stand-in decoder's rate, not the context's: a save does not hang on what was played.
     expect(await soundDuration(url)).toBe(6 / 8000)
@@ -123,14 +123,14 @@ describe('the page’s decoded sounds', () => {
     const samples = { sampleRate: 8_000, channels: [new Float32Array(16)] }
     vi.stubGlobal('fetch', async () => new Response(encodeWav(samples)))
     const { context, decoded } = fakeContext()
-    const buffer = await soundBuffer('http://editor/@project/Audio/W.wav?r=0', context)
+    const buffer = await soundBuffer('http://editor/@project/p1/Audio/W.wav?r=0', context)
     expect(buffer.sampleRate).toBe(8_000)
     expect(decoded.count).toBe(0)
   })
 
   it('makes the buffer of samples an editor asked for first, and lets them go', async () => {
     const { context, decoded } = fakeContext()
-    const url = 'http://editor/@project/Audio/G.mp3?r=0'
+    const url = 'http://editor/@project/p1/Audio/G.mp3?r=0'
     const first = await soundData(url, reader(4))
     const buffer = await soundBuffer(url, context)
     expect(buffer.sampleRate).toBe(first.sampleRate)
@@ -142,7 +142,7 @@ describe('the page’s decoded sounds', () => {
     const samples = { sampleRate: 8_000, channels: [new Float32Array(16)] }
     vi.stubGlobal('fetch', async () => new Response(encodeWav(samples)))
     const { context } = fakeContext()
-    const url = 'http://editor/@project/Audio/F.wav?r=0'
+    const url = 'http://editor/@project/p1/Audio/F.wav?r=0'
     await soundBuffer(url, context)
     expect(decodes.count).toBe(0)
     // Each ask copies them out anew: one held beside the buffer would double the sound's weight.
@@ -153,7 +153,7 @@ describe('the page’s decoded sounds', () => {
 
   it('measures a sound once and keeps the number, not its samples', async () => {
     const read = reader(4)
-    const url = 'http://editor/@project/Audio/H.wav?r=0'
+    const url = 'http://editor/@project/p1/Audio/H.wav?r=0'
     expect(await soundDuration(url, read)).toBe(4 / 8000)
     expect(await soundDuration(url, read)).toBe(4 / 8000)
     expect(read).toHaveBeenCalledTimes(1)
@@ -163,7 +163,7 @@ describe('the page’s decoded sounds', () => {
 
   it('lets every sound go at once, and tells what holds one by path', async () => {
     const read = reader(4)
-    const url = 'http://editor/@project/Audio/I.wav?r=0'
+    const url = 'http://editor/@project/p1/Audio/I.wav?r=0'
     await soundData(url, read)
     const version = soundVersion('Audio/I.wav')
     forgetAllSounds()

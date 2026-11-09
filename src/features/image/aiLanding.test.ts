@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { aiRoleId } from '@shared/domain/aiRole'
+import { decodePng } from '@shared/domain/png'
 import type { Job } from '@shared/domain/job'
 import { registerActions, runAction } from '@/core/actions/registry'
 import type { CanvasSelection } from '@/engines/canvas/canvasSelection'
@@ -11,6 +12,7 @@ import { useLogStore } from '@/stores/editor'
 import { useJobs } from '@/stores/jobs'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { stubOffscreenCanvas } from '@/testing/offscreenCanvas-fixtures'
 import { IMAGE_ACTIONS } from './actions'
 import { claimForPicture, connectPictureLanding, sweepAiFolder } from './aiLanding'
 import { fakeCanvasHost, picture, type HostCalls } from './canvasHost-fixtures'
@@ -282,6 +284,37 @@ describe('an edit’s result landing on a picture changed since it was prepared'
   })
 })
 
+/** A drawing as the page decodes it, for the fake canvas to lay: 2 × 1 pixels, white. */
+class FakeDrawing {
+  src = ''
+  readonly width = 2
+  readonly height = 1
+  readonly data = new Uint8ClampedArray(8).fill(255)
+  async decode(): Promise<void> {}
+}
+
+describe('a vectorized result', () => {
+  beforeEach(() => {
+    stubOffscreenCanvas()
+    vi.stubGlobal('Image', FakeDrawing)
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  // Drawn at the picture's size, then laid in the prepared frame, it was squashed and stretched.
+  it('is drawn in pixels at the size it lands at, the prepared frame’s', async () => {
+    await files().write('Images/Drawn.svg', new TextEncoder().encode('<svg/>'))
+    offered('vectorize', {
+      prepared: { frame: { x: 0, y: 0, width: 10, height: 5 }, before: { width: 10, height: 5 } },
+    })
+    runs()('succeeded', ['Images/Drawn.svg'])
+
+    await vi.waitFor(() => expect(steps()).toBe(1))
+    const drawn = decodePng(await files().read('Images/Drawn.png'))
+    expect({ width: drawn.width, height: drawn.height }).toEqual({ width: 10, height: 5 })
+    expect(stack().layers.at(-1)).toMatchObject({ source: 'Images/Drawn.png' })
+  })
+})
+
 describe('a landing that fails past its pictures', () => {
   it('says so to the person, and lets the edit’s files go all the same', async () => {
     useLogStore.setState({ entries: [] })
@@ -325,6 +358,31 @@ describe('the files an edit hands a model', () => {
     runs(IMG2IMG)('succeeded', ['Images/out.png'])
     await vi.waitFor(() => expect(steps()).toBe(1))
     expect(await files().stat('.ai/Wall.png')).not.toBeNull()
+  })
+
+  // Replaced or taken back, an offer's files are of no use: a session of edits filled the folder.
+  it('go as soon as their offer is replaced or taken back, no job out with them', async () => {
+    await files().write('.ai/Wall first.png', picture(8, 4))
+    await files().write('.ai/Wall second.png', picture(8, 4))
+    offered('cutout', { image: '.ai/Wall first.png' })
+
+    offered(null, { image: '.ai/Wall second.png' })
+    await vi.waitFor(async () => expect(await files().stat('.ai/Wall first.png')).toBeNull())
+
+    setPictureOffer(null)
+    await vi.waitFor(async () => expect(await files().stat('.ai/Wall second.png')).toBeNull())
+  })
+
+  it('wait for a job sent with them, a plain source’s as an edit’s', async () => {
+    await files().write('.ai/Wall first.png', picture(8, 4))
+    offered(null, { image: '.ai/Wall first.png' })
+    const finish = runs(IMG2IMG)
+    offered(null, { image: '.ai/Wall second.png' })
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(await files().stat('.ai/Wall first.png')).not.toBeNull()
+
+    finish('failed')
+    await vi.waitFor(async () => expect(await files().stat('.ai/Wall first.png')).toBeNull())
   })
 
   // An edit prepared and never sent leaves them: an opening clears what a day has left.
