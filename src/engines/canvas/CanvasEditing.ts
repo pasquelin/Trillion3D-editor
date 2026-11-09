@@ -1,4 +1,5 @@
-import { isPng } from '@shared/domain/png'
+import type { FloatImage } from '@shared/domain/floatPicture'
+import { isPng, type RgbaImage } from '@shared/domain/png'
 import { type RenderTexture } from 'pixi.js'
 import { allLayers, isRedrawn, layerById, type PixelLayer, type ShapeKind } from './canvasState'
 import { type CanvasSelection, type SelectionShape } from './canvasSelection'
@@ -19,6 +20,12 @@ import { textureOfPixels } from './surfaceFormat'
 type Snapshot = Omit<LayerPixels, 'data'> & { key: string; version: number } & (
     { data: Uint8Array<ArrayBuffer>; copy?: undefined } | { data: null; copy: RenderTexture }
   )
+
+/** A decoded picture let go unused. */
+const close = (bitmap: ImageBitmap): void => bitmap.close()
+
+/** A decode that holds nothing to let go: an array of pixels. */
+const nothing = (): void => undefined
 
 export abstract class CanvasEditing extends CanvasPixels {
   protected abstract render(): void
@@ -97,17 +104,17 @@ export abstract class CanvasEditing extends CanvasPixels {
   }
 
   /**
-   * Draws saved pixels back into a layer's surface. Through `loadInto`, which contains what it
-   * is given inside the document — a `.png` edited by hand to another size is put back framed
-   * rather than spilling over the layers under it.
+   * Draws saved pixels back into a layer's surface, decoded by the page and laid at its corner
+   * (`loadPixelsInto`), or, a float picture's, poured texel for texel (`loadFloatInto`).
    */
   async restoreSnapshot(pixels: LayerPixels): Promise<void> {
     const key = pixels.mask ? maskKey(pixels.layerId) : pixels.layerId
     const surface = this.surfaces.get(key)
 
-    // Held rather than dropped when the surface is not there yet: `loadInto` returns in silence
-    // on a missing one, and a document would reopen with its stack and none of its pixels. The
-    // claim below is then made by the drain, which runs before the surface can reload `source`.
+    // Held rather than dropped when the surface is not there yet: a draw returns in silence on a
+    // missing one (`drawTexture`), and a document would reopen with its stack and none of its
+    // pixels. The claim below is then made by the drain, which runs before the surface can reload
+    // `source`.
     if (!surface) {
       this.pendingSnapshots.set(key, pixels.data)
       return
@@ -131,8 +138,7 @@ export abstract class CanvasEditing extends CanvasPixels {
   /**
    * Saved pixels into a surface, decoded by the page as a layer's `source` is (`drawBitmap`): no
    * loader's cache, keyed on a URL, holds them — nor any URL made for them. Throws when they will
-   * not decode. Dropped when, during the decode, the engine was mounted again or the surface
-   * rebuilt.
+   * not decode; dropped when the surface is no longer theirs once decoded (`afterDecode`).
    *
    * Cleared, unlike a placed picture: the surface was born filled — white, for the base layer —
    * and compositing over that would bring a hole the user erased back as white rather than as
@@ -141,10 +147,9 @@ export abstract class CanvasEditing extends CanvasPixels {
   protected async loadPixelsInto(key: string, bytes: Uint8Array<ArrayBuffer>): Promise<void> {
     // A float picture's pixels are its file's light (`CanvasState.depth`).
     if (this.state?.depth) return this.loadFloatInto(key, bytes)
-    const mounting = this.mounting
-    const surface = this.surfaces.get(key)
-    const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
-    if (mounting !== this.mounting || this.surfaces.get(key) !== surface) return bitmap.close()
+    const decoding = createImageBitmap(new Blob([bytes], { type: 'image/png' }))
+    const bitmap = await this.afterDecode(key, decoding, close)
+    if (!bitmap) return
     // Laid pixel for pixel, a PNG IS the surface until it is painted on: a save keeps it. Only a
     // PNG: a photo's JPEG bytes kept here went into the `.ora` as `data/….png`, which Krita and
     // GIMP cannot read.
@@ -159,26 +164,40 @@ export abstract class CanvasEditing extends CanvasPixels {
    * where the page holds them, full ones premultiplied as the file holds them — the GPU writes them
    * into a half float surface itself, exactly for what a half holds —; else in the bytes the page
    * holds it in, in sRGB (`bytesOfLight`), straight, as the screen and the eyedropper then read them.
+   * Dropped when the surface is no longer theirs once decoded (`afterDecode`).
    */
   private async loadFloatInto(key: string, bytes: Uint8Array<ArrayBuffer>): Promise<void> {
     const { linear } = this
-    const image = linear
-      ? await decodeOffThread(bytes.slice(), 'floats')
-      : await decodeOffThread(bytes.slice(), 'bytes')
+    const decoding: Promise<FloatImage | RgbaImage> = linear
+      ? decodeOffThread(bytes.slice(), 'floats')
+      : decodeOffThread(bytes.slice(), 'bytes')
+    const image = await this.afterDecode(key, decoding, nothing)
+    if (!image) return
     const texture = textureOfPixels(
       image.pixels,
       image,
       linear ? 'rgba32float' : 'rgba8unorm',
       linear ? 'premultiplied-alpha' : 'premultiply-alpha-on-upload',
     )
-    try {
-      const surface = this.surfaces.get(key)
-      const renderer = this.app?.renderer
-      if (!surface || !renderer) throw new Error(`No surface to hold the pixels of ${key}`)
-      this.drawLoadedTexture(key, texture, { clear: true }, renderer, surface)
-    } finally {
-      texture.destroy(true)
-    }
+    this.drawTexture(key, texture, { clear: true })
+  }
+
+  /**
+   * `decoding` awaited for the surface `key`: what it decoded, or null — handed to `drop` — when,
+   * meanwhile, the engine was mounted again or the surface rebuilt: what stands now has been asked
+   * afresh, and drawn there the picture would land on another surface, or one let go.
+   */
+  private async afterDecode<T>(
+    key: string,
+    decoding: Promise<T>,
+    drop: (decoded: T) => void,
+  ): Promise<T | null> {
+    const mounting = this.mounting
+    const surface = this.surfaces.get(key)
+    const decoded = await decoding
+    if (mounting === this.mounting && this.surfaces.get(key) === surface) return decoded
+    drop(decoded)
+    return null
   }
 
   /** Pours the saved pixels held for a surface into it, once it exists. */
@@ -215,22 +234,21 @@ export abstract class CanvasEditing extends CanvasPixels {
    * page (`decode`), never past the largest side a picture has — and claims the surface once drawn
    * (`fromDocument`): it holds the layer's pixels from then on, and a ⌘Z that brings the layer back
    * never draws the picture over what was painted on it. Told, never thrown: the stack draws
-   * without it. Dropped when, during the decode, the engine was mounted again or the layer's
-   * surface rebuilt — what stands now has been asked afresh — or the document's own pixels
-   * claimed it (`restoreSnapshot`): drawn after them, the picture lay over a saved layer.
+   * without it. Dropped when the surface is no longer its own once decoded (`afterDecode`), or
+   * when the document's own pixels claimed it meanwhile (`restoreSnapshot`): drawn after them, the
+   * picture lay over a saved layer.
    */
   protected async loadSource(
     layerId: string,
     source: string,
     fit: PixelLayer['fit'],
   ): Promise<void> {
-    const mounting = this.mounting
     const surface = this.surfaces.get(layerId)
     if (!surface) return
     try {
-      const bitmap = await this.options.decode(source)
-      const stale = mounting !== this.mounting || this.surfaces.get(layerId) !== surface
-      if (stale || surface.fromDocument) return bitmap.close()
+      const bitmap = await this.afterDecode(layerId, this.options.decode(source), close)
+      if (!bitmap) return
+      if (surface.fromDocument) return bitmap.close()
       this.drawBitmap(layerId, bitmap, { fit })
       surface.fromDocument = true
     } catch (error) {

@@ -303,6 +303,7 @@ export abstract class CanvasPixels extends CanvasBrush {
 
   /** A picture held for a layer that never arrived, or that is being replaced by a newer one. */
   protected dropPending(layerId: string): void {
+    this.claimedPictures.delete(layerId)
     const held = this.pendingPictures.get(layerId)
     if (!held) return
     this.pendingPictures.delete(layerId)
@@ -314,7 +315,10 @@ export abstract class CanvasPixels extends CanvasBrush {
     if (this.pourPending(key, surface)) this.render()
   }
 
-  /** The picture held for `key` poured into `surface` and let go: whether one was held. */
+  /**
+   * The picture held for `key` poured into `surface` and let go, its claim with it
+   * (`claimedPictures`): whether one was held.
+   */
   protected pourPending(key: string, surface: LayerSurface): boolean {
     const renderer = this.app?.renderer
     const picture = this.pendingPictures.get(key)
@@ -323,6 +327,7 @@ export abstract class CanvasPixels extends CanvasBrush {
     this.pendingPictures.delete(key)
     pour(renderer, picture, surface.texture)
     picture.destroy(true)
+    if (this.claimedPictures.delete(key)) surface.fromDocument = true
     this.wrote(key)
     return true
   }

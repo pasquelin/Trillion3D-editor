@@ -8,6 +8,12 @@ import { CanvasLayerGradings } from './CanvasLayerGradings'
 import { isMaskKey } from './compositor'
 import { BYTES, formatOf } from './surfaceFormat'
 
+/**
+ * How a decoded picture is laid into a layer's surface: `clear`, at its corner in place of what is
+ * there; else inside the document as `fit` says.
+ */
+type Laying = { clear?: boolean; fit?: PixelLayer['fit'] }
+
 export abstract class CanvasViewport extends CanvasLayerGradings {
   protected abstract place(target: Container, transform: Transform, box: Size): void
 
@@ -53,25 +59,12 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
    * A picture already decoded drawn into a layer's surface, then let go: no cache holds it — a
    * layer's `source` (`decode`, reduced past the largest side a picture has), laid inside the
    * document as `fit` says (`laidIn`: shrunk to fit, at its own size, or stretched over the whole
-   * document); or a layer's saved pixels, `clear`, at its corner in place of what is there. The
-   * version written when the picture filled the surface pixel for pixel — a saved layer read back,
-   * whose bytes then stand for it until it is painted on — else null.
+   * document); or a layer's saved pixels, `clear`, at its corner in place of what is there
+   * (`drawTexture`).
    */
-  protected drawBitmap(
-    layerId: string,
-    bitmap: ImageBitmap,
-    { clear = false, fit }: { clear?: boolean; fit?: PixelLayer['fit'] } = {},
-  ): number | null {
-    const surface = this.surfaces.get(layerId)
-    const renderer = this.app?.renderer
+  protected drawBitmap(layerId: string, bitmap: ImageBitmap, laying: Laying = {}): number | null {
     try {
-      if (!surface || !renderer) return null
-      const texture = Texture.from(bitmap, true)
-      try {
-        return this.drawLoadedTexture(layerId, texture, { clear, fit }, renderer, surface)
-      } finally {
-        texture.destroy(true)
-      }
+      return this.drawTexture(layerId, Texture.from(bitmap, true), laying)
     } finally {
       bitmap.close()
     }
@@ -79,35 +72,40 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
 
   /**
    * Draws a decoded picture into a layer's surface, laid as `drawBitmap` says — on a float
-   * picture's light, bytes in sRGB laid as the light they show. The version written when it filled
-   * the surface pixel for pixel, else null.
+   * picture's light, bytes in sRGB laid as the light they show —, then destroys it. The version
+   * written when it filled the surface pixel for pixel — a saved layer read back, whose bytes then
+   * stand for it until it is painted on —, else null, as with no surface or renderer to draw with.
    */
-  protected drawLoadedTexture(
+  protected drawTexture(
     layerId: string,
     texture: Texture,
-    { clear, fit }: { clear: boolean; fit?: PixelLayer['fit'] },
-    renderer: NonNullable<NonNullable<typeof this.app>['renderer']>,
-    surface: NonNullable<ReturnType<typeof this.surfaces.get>>,
+    { clear = false, fit }: Laying = {},
   ): number | null {
-    if (!this.state) return null
-    const laid = clear
-      ? { x: 0, y: 0, width: texture.width, height: texture.height }
-      : laidIn(texture, { width: this.state.width, height: this.state.height }, fit)
-    this.contents.set(layerId, laid)
-    this.corners = { of: null, tool: null, box: null }
-    this.overlay.invalidate()
-    const sprite = new Sprite(texture)
-    sprite.position.set(laid.x, laid.y)
-    sprite.setSize(laid.width, laid.height)
-    // Bytes in sRGB on a float picture's light: laid as the light they show (`linearPass`).
-    if (this.linear && !isMaskKey(layerId) && formatOf(texture) === BYTES)
-      sprite.filters = [this.linearizing]
+    try {
+      const surface = this.surfaces.get(layerId)
+      const renderer = this.app?.renderer
+      if (!surface || !renderer || !this.state) return null
+      const laid = clear
+        ? { x: 0, y: 0, width: texture.width, height: texture.height }
+        : laidIn(texture, { width: this.state.width, height: this.state.height }, fit)
+      this.contents.set(layerId, laid)
+      this.corners = { of: null, tool: null, box: null }
+      this.overlay.invalidate()
+      const sprite = new Sprite(texture)
+      sprite.position.set(laid.x, laid.y)
+      sprite.setSize(laid.width, laid.height)
+      // Bytes in sRGB on a float picture's light: laid as the light they show (`linearPass`).
+      if (this.linear && !isMaskKey(layerId) && formatOf(texture) === BYTES)
+        sprite.filters = [this.linearizing]
 
-    renderer.render({ container: sprite, target: surface.texture, clear })
-    sprite.destroy()
-    const version = this.wrote(layerId)
-    this.render()
-    return clear && sameSize(texture, surface.texture) ? version : null
+      renderer.render({ container: sprite, target: surface.texture, clear })
+      sprite.destroy()
+      const version = this.wrote(layerId)
+      this.render()
+      return clear && sameSize(texture, surface.texture) ? version : null
+    } finally {
+      texture.destroy(true)
+    }
   }
 
   /**

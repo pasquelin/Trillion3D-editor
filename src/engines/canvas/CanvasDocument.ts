@@ -231,7 +231,7 @@ export abstract class CanvasDocument extends CanvasStateBinding {
       recut = true
       const into = carry(key, surface.texture)
       this.retexture(key, surface, size, carried => carried.setFromMatrix(matrixOf(into)))
-      // Nothing re-runs `loadInto` here, so the remembered picture rect travels with its pixels:
+      // Nothing re-runs `drawTexture` here, so the remembered picture rect travels with its pixels:
       // left where it was, a crop would leave a picture layer's grips where the OLD texels sat.
       const laid = this.contents.get(key)
       if (laid) this.contents.set(key, mapRect(into, laid))

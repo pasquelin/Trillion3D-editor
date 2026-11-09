@@ -139,6 +139,13 @@ export abstract class CanvasStateBinding {
   protected readonly pendingPictures = new Map<string, RenderTexture>()
 
   /**
+   * The pending pictures that carry their layer's claim (`LayerSurface.fromDocument`): a copy of a
+   * surface that held its layer's own pixels (`copyInto`), poured into a duplicate its `source`
+   * must not be drawn over.
+   */
+  protected readonly claimedPictures = new Set<string>()
+
+  /**
    * Saved pixels waiting for the surface they belong to. The document layer writes the stack into
    * the store, and the engine only hears about it a React commit later — so a picture read off the
    * disk almost always arrives before the layer it fills.
@@ -176,7 +183,7 @@ export abstract class CanvasStateBinding {
   /** What a read back is made straight through on WebGL 2 (`straightPixels`), held as the softener is. */
   protected readonly straightening = straighteningPass()
 
-  /** What a picture of bytes is laid through on a float picture's light (`drawLoadedTexture`). */
+  /** What a picture of bytes is laid through on a float picture's light (`drawTexture`). */
   protected readonly linearizing = linearPass()
 
   /** What `options` draws, read back straight through the engine's own pass (`straightPixels`). */
