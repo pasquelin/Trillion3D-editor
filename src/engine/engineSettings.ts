@@ -55,6 +55,9 @@ const STANDARD_RESOLUTION: EngineResolution = { mode: 'native', standard: true }
 /** A resolution of the settings as `world.quality.resolution` takes it; none is the engine's own. */
 export function engineResolution(resolution: QualityResolution | undefined): EngineResolution {
   if (!resolution) return STANDARD_RESOLUTION
+  // The engine's own, left to the frame budget (`AUTO_RESOLUTION`): its mode and scale not read.
+  if (resolution.standard)
+    return { ...STANDARD_RESOLUTION, ...(resolution.dynamic ? { dynamic: true } : {}) }
   const { mode, scale, dynamic } = resolution
   return {
     mode: mode as EngineResolution['mode'], // checked by the engine, which refuses an unknown mode

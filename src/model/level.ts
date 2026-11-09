@@ -226,14 +226,16 @@ export type EngineOverrides = z.infer<typeof EngineOverrides>
 
 /** The resolution the image is drawn at (`world.quality.resolution`): a mode of `engine.schema`
  *  (`quality.resolutionModes`), or a fraction of the display per axis in place of the mode's, fixed
- *  or `dynamic` (the frame budget lowers it while the image moves). Absent, the engine's own: the
- *  display's default fraction. A bare mode name, as the field once held, reads as that mode. */
+ *  or `dynamic` (the frame budget picks the scale by what each frame costs). Absent, the engine's
+ *  own: the display's default fraction; `standard` with `dynamic`, that one left to the frame budget
+ *  (`AUTO_RESOLUTION`). A bare mode name, as the field once held, reads as that mode. */
 export const QualityResolution = z.preprocess(
   value => (typeof value === 'string' ? { mode: value } : value),
   z.object({
     mode: z.string(),
     scale: z.number().positive().max(1).optional(),
     dynamic: z.boolean().optional(),
+    standard: z.literal(true).optional(),
   }),
 )
 export type QualityResolution = z.infer<typeof QualityResolution>
