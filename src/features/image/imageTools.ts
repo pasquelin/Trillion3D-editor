@@ -1,6 +1,7 @@
 import {
   mdiArrowTopRight,
   mdiAutoFix,
+  mdiBandage,
   mdiBlur,
   mdiBrush,
   mdiCheck,
@@ -21,6 +22,7 @@ import {
   mdiImagePlusOutline,
   mdiKnife,
   mdiLasso,
+  mdiMedicalCottonSwab,
   mdiPencil,
   mdiRectangleOutline,
   mdiSelectDrag,
@@ -41,9 +43,9 @@ import { penCursor } from '@/engines/canvas/cursors'
 /**
  * The image editor's tool column — AI Desktop Studio's `imageTools`, without its AI (the smart
  * selection, the comments and the model edits): what points, what frames, what selects, what
- * draws a shape, what paints, what types, then the eraser, the clone stamp, the blur and sharpen
- * brushes, the bucket and its gradient, and the eyedropper. The bar itself is the shared
- * `Toolbar`: nothing is drawn here.
+ * draws a shape, what paints, what types, then the eraser, the clone stamp and the two healing
+ * brushes, the blur and sharpen brushes, the bucket and its gradient, and the eyedropper. The bar
+ * itself is the shared `Toolbar`: nothing is drawn here.
  */
 
 /**
@@ -73,6 +75,8 @@ export type ImageToolId =
   | 'textPath'
   | 'eraser'
   | 'clone'
+  | 'heal'
+  | 'spotHeal'
   | 'blur'
   | 'sharpen'
   | 'fill'
@@ -247,8 +251,23 @@ const TOOL_ENTRIES: readonly ToolEntry[] = [
   {
     id: 'clone',
     command: 'canvas.toolClone',
-    group: 'clone',
+    group: 'repair',
+    mode: 'clone',
     tool: 'clone',
+  },
+  {
+    id: 'heal',
+    command: 'canvas.toolHeal',
+    group: 'repair',
+    mode: 'heal',
+    tool: 'heal',
+  },
+  {
+    id: 'spotHeal',
+    command: 'canvas.toolSpotHeal',
+    group: 'repair',
+    mode: 'spotHeal',
+    tool: 'spotHeal',
   },
   {
     id: 'blur',
@@ -535,10 +554,30 @@ export const IMAGE_TOOLS: readonly ToolbarItem[] = [
     separatorBefore: true,
   },
   {
-    id: 'clone',
-    labelKey: 'imageTools.clone',
-    descriptionKey: 'imageTools.cloneHint',
+    id: 'repair',
+    labelKey: 'imageTools.repair',
+    descriptionKey: 'imageTools.repairHint',
     icon: mdiStamper,
+    modes: [
+      {
+        id: 'clone',
+        labelKey: 'imageTools.clone',
+        descriptionKey: 'imageTools.cloneHint',
+        icon: mdiStamper,
+      },
+      {
+        id: 'heal',
+        labelKey: 'imageTools.heal',
+        descriptionKey: 'imageTools.healHint',
+        icon: mdiBandage,
+      },
+      {
+        id: 'spotHeal',
+        labelKey: 'imageTools.spotHeal',
+        descriptionKey: 'imageTools.spotHealHint',
+        icon: mdiMedicalCottonSwab,
+      },
+    ],
   },
   {
     id: 'retouch',

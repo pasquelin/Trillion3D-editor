@@ -590,6 +590,14 @@
       "title": "Alat Stempel klon",
       "help": "Mengaktifkan stempel: Option-klik memilih dari mana menyalin, lalu setiap goresan mereproduksi di bawah kuas piksel lapisan aktif yang diambil pada offset itu, dipertahankan dari satu goresan ke goresan berikutnya."
     },
+    "canvasToolHeal": {
+      "title": "Alat Kuas penyembuh",
+      "help": "Mengaktifkan kuas penyembuh: Option-klik memilih asal salinan, lalu setiap goresan mereproduksi di bawah kuas butiran piksel lapisan aktif yang diambil pada offset tersebut, dalam cahaya dan warna tempat yang diperbaiki."
+    },
+    "canvasToolSpotHeal": {
+      "title": "Alat Kuas penyembuh lokal",
+      "help": "Mengaktifkan kuas penyembuh lokal: setiap goresan menghapus debu, noda, dan goresan di bawah kuas dari lapisan aktif, atau dari maskernya saat masker dilukis, dengan mengisinya dari sekelilingnya, tanpa keluar dari seleksi."
+    },
     "canvasToolBlur": {
       "title": "Alat Kabur",
       "help": "Mengaktifkan kabur: setiap goresan melembutkan piksel lapisan aktif di bawah kuas, atau maskernya saat maskernya yang dilukis, pada intensitas yang dipilih, tanpa keluar dari pilihan."

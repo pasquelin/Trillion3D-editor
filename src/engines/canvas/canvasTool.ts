@@ -34,6 +34,13 @@ export type CanvasTool =
    */
   | 'clone'
   /**
+   * The healing brush: ⌥-click sets its source as the clone stamp's, then each dab lays the
+   * source's detail in the tone of what it covers — the light and colour of the ring around it.
+   */
+  | 'heal'
+  /** The spot healing brush: no source, each dab fills what it covers from its surroundings. */
+  | 'spotHeal'
+  /**
    * The blur and sharpen brushes: a stroke softens, or crispens, the armed layer's own pixels
    * under the brush, as they stood at the press.
    */
@@ -60,3 +67,17 @@ export type CanvasTool =
  */
 export const selectsWith = (tool: CanvasTool): boolean =>
   tool === 'select' || tool === 'wand' || tool === 'quickSelect'
+
+/**
+ * The tools ⌥-click gives a source to: the clone stamp and the healing brush share it — one point,
+ * one offset — as Photoshop's two share their clone source.
+ */
+export type SourcedTool = Extract<CanvasTool, 'clone' | 'heal'>
+
+export const takesSource = (tool: CanvasTool): tool is SourcedTool =>
+  tool === 'clone' || tool === 'heal'
+
+/** The two brushes that repair what lies under them in the tone of what lies around it. */
+export type HealTool = Extract<CanvasTool, 'heal' | 'spotHeal'>
+
+export const isHeal = (tool: CanvasTool): tool is HealTool => tool === 'heal' || tool === 'spotHeal'

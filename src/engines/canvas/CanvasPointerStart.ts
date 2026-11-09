@@ -15,6 +15,7 @@ import type { BrushTarget, PaintSurface } from './canvasEngineSupport1'
 import type { PaintRefusal } from './paintRule'
 import { isDabTool, type DabTool, type HoverBox, type StrokeSettings } from './canvasEngineSupport2'
 import type { QuickMode } from './quickSelect'
+import { takesSource, type SourcedTool } from './canvasTool'
 import type { WandOptions } from './wand'
 import type { Affine } from './layerSpace'
 import { CanvasHitArea } from './CanvasHitArea'
@@ -60,7 +61,7 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
     tool: DabTool,
     settings: StrokeSettings,
     offset: Point | null,
-  ): boolean
+  ): PaintRefusal | null
 
   protected abstract startPen(event: PointerEvent, point: Point): void
 
@@ -127,8 +128,9 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
   }
 
   private startTool(event: PointerEvent, point: Point): void {
-    // Ahead of the stroke: with the clone stamp, ⌥ sets where it copies from and paints nothing.
-    if (this.tool === 'clone' && event.altKey) return this.setCloneSource(point)
+    // Ahead of the stroke: with the clone stamp or the healing brush, ⌥ sets where it copies from
+    // and paints nothing.
+    if (takesSource(this.tool) && event.altKey) return this.setSource(point)
     if (this.tool === 'picker') return this.pick(point, event.altKey)
     if (this.tool === 'fill') return this.startFill()
     if (this.tool === 'gradient') return this.startGradient(point)
@@ -319,33 +321,39 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
   private startPaint(tool: DabTool, point: Point): void {
     const target = this.paintTarget()
     if (!target) return
-    const offset = tool === 'clone' ? this.cloneOffsetAt(point) : null
+    const offset = takesSource(tool) ? this.sourceOffsetAt(tool, point) : null
     const settings = { brush: this.brush, strength: this.strength }
-    if (!this.openStroke(target, point, tool, settings, offset)) return
-    if (offset) this.cloneOffset = offset
+    const refused = this.openStroke(target, point, tool, settings, offset)
+    // A source off the layer is the person's to move: said, as a source not set is.
+    if (refused === 'sourceOff') this.options.onSourceOff()
+    if (refused) return
+    if (offset) this.sourceOffset = offset
     this.gesture = { kind: 'paint', from: point }
     if (this.dab([point])) this.render()
   }
 
-  /** ⌥-click with the clone stamp: where it copies from, until the next ⌥-click. */
-  private setCloneSource(point: Point): void {
-    this.cloneSource = point
+  /**
+   * ⌥-click with the clone stamp or the healing brush: where both copy from, until the next
+   * ⌥-click with either.
+   */
+  private setSource(point: Point): void {
+    this.sourcePoint = point
     // A new source, a new alignment: measured from the next press.
-    this.cloneOffset = null
+    this.sourceOffset = null
     this.overlay.invalidate()
   }
 
   /**
-   * How far from a press at `point` the clone stamp reads: the offset the first press after the
+   * How far from a press of `tool` at `point` it reads: the offset the first press after the
    * ⌥-click set, kept from then on. With no source yet, none — nothing is painted, and the session
    * is told to set one.
    */
-  private cloneOffsetAt(point: Point): Point | null {
-    const source = this.cloneSource
+  private sourceOffsetAt(tool: SourcedTool, point: Point): Point | null {
+    const source = this.sourcePoint
     if (!source) {
-      this.options.onCloneUnset()
+      this.options.onSourceUnset(tool)
       return null
     }
-    return this.cloneOffset ?? { x: source.x - point.x, y: source.y - point.y }
+    return this.sourceOffset ?? { x: source.x - point.x, y: source.y - point.y }
   }
 }

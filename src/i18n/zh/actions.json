@@ -450,6 +450,8 @@
       "setTool": "选择图像的工具和画笔",
       "paintStroke": "在图像上画一笔",
       "cloneStroke": "沿笔触复制图层的像素",
+      "healStroke": "沿笔迹修复图层，从源处取样",
+      "spotHealStroke": "沿笔迹去除图层上的瑕疵",
       "blurStroke": "沿笔触模糊图层",
       "sharpenStroke": "沿笔触锐化图层",
       "erase": "在图像上擦除",

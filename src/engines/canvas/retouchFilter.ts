@@ -1,4 +1,4 @@
-import { Filter, Texture } from 'pixi.js'
+import { defaultFilterVert, Filter } from 'pixi.js'
 import { dabSpacing } from './brush'
 import {
   coarserOf,
@@ -11,6 +11,7 @@ import {
 import type { RetouchEffect } from './retouch'
 import { FRAGMENT_PRELUDE } from './shaderPrelude'
 import { REPLACING } from './strokeBlends'
+import { uniformsOf, weigh, weighing, type Weight } from './weighedPass'
 
 /**
  * How far one stroke over a spot spreads the blur — two standard deviations — as a fraction of the
@@ -54,101 +55,6 @@ const SHARPEN_KERNEL = Array.from({ length: (2 * SHARPEN_RADIUS + 1) ** 2 }, (_,
 })
 
 /**
- * The last pass's vertex shader: Pixi's own, plus where each pixel lies in the dab's tip and in
- * what the dab read. The pixel's place in the output is computed as Pixi places the quad, in the
- * surface's pixels: `uTipFrame` is the tip's corner there and one over its size, `uOldFrame` the
- * read's corner and one over the size of the texture it lies in.
- */
-const WEIGHED_VERTEX = /* glsl */ `in vec2 aPosition;
-out vec2 vTextureCoord;
-out vec2 vTipCoord;
-out vec2 vOldCoord;
-
-uniform vec4 uInputSize;
-uniform vec4 uOutputFrame;
-uniform vec4 uOutputTexture;
-uniform vec4 uTipFrame;
-uniform vec4 uOldFrame;
-
-void main(void) {
-  vec2 position = aPosition * uOutputFrame.zw + uOutputFrame.xy;
-  vTipCoord = (position - uTipFrame.xy) * uTipFrame.zw;
-  vOldCoord = (position - uOldFrame.xy) * uOldFrame.zw;
-  position.x = position.x * (2.0 / uOutputTexture.x) - 1.0;
-  position.y = position.y * (2.0 * uOutputTexture.z / uOutputTexture.y) - uOutputTexture.z;
-  gl_Position = vec4(position, 0.0, 1.0);
-  vTextureCoord = aPosition * (uOutputFrame.zw * uInputSize.zw);
-}
-`
-
-/**
- * What the last pass ends with: the tip under the pixel, times the strength — `k`, answered before
- * any tap is read — and the pixel it lays, in place of the one there (`REPLACING`): the old one
- * and the reworked one mixed by `k`, colour and alpha alike — a blur over a cut-out's edge softens
- * the edge itself, as Photoshop's does — and the old one as it was where `k` is nought. With
- * `uStraight`, locked transparency: the reworked straight colour at the old pixel's own alpha,
- * mixed by `k`, the alpha kept — the colour never goes through a low alpha on its way, which on
- * 8 bits would lose it. One rounding to 8 bits, the pass's own. `old()` is said by each pass: where
- * it finds what it replaces.
- */
-const WEIGHED_HEADER = /* glsl */ `
-in vec2 vTipCoord;
-uniform sampler2D uTip;
-uniform float uWeight;
-uniform float uStraight;
-
-float tipWeight() {
-  vec2 inside = step(vec2(0.0), vTipCoord) * step(vTipCoord, vec2(1.0));
-  return texture(uTip, vTipCoord).a * uWeight * inside.x * inside.y;
-}
-
-vec4 weighed(vec4 reworked, float k) {
-  vec4 was = old();
-  if (uStraight < 0.5) return mix(was, reworked, k);
-  if (reworked.a <= 0.0) return was;
-  return vec4(mix(was.rgb, reworked.rgb / reworked.a * was.a, k), was.a);
-}
-`
-
-/**
- * Where the blur's last pass finds the pixel it replaces: in the read the dab was handed, beside
- * its own input — which the pass before it has already blurred.
- */
-const OLD_IN_THE_READ = /* glsl */ `
-in vec2 vOldCoord;
-uniform sampler2D uOld;
-vec4 old() { return texture(uOld, vOldCoord); }
-`
-
-/** Where the sharpen finds it: its own input, which is what the dab read. */
-const OLD_IN_THE_INPUT = /* glsl */ `
-vec4 old() { return texture(uTexture, vTextureCoord); }
-`
-
-/**
- * The weight's uniforms, as a `Finish` and a `Filter.from` take them — `straight` for a stroke on
- * locked transparency, fixed for the stroke — where the pass finds the old pixel (`readsOld`: in
- * the dab's read, else in its own input), and the tip and the read it samples: any to start with,
- * since `weigh` names the ones each dab lays with.
- */
-const weighing = (straight: boolean, readsOld: boolean): Finish => ({
-  vertex: WEIGHED_VERTEX,
-  header: `${readsOld ? OLD_IN_THE_READ : OLD_IN_THE_INPUT}${WEIGHED_HEADER}`,
-  weight: 'tipWeight',
-  finish: 'weighed',
-  resources: {
-    weighUniforms: {
-      uTipFrame: { value: [0, 0, 1, 1], type: 'vec4<f32>' },
-      uOldFrame: { value: [0, 0, 1, 1], type: 'vec4<f32>' },
-      uWeight: { value: 0, type: 'f32' },
-      uStraight: { value: straight ? 1 : 0, type: 'f32' },
-    },
-    uTip: Texture.WHITE.source,
-    ...(readsOld ? { uOld: Texture.WHITE.source } : {}),
-  },
-})
-
-/**
  * An unsharp mask — Pixi has none: each pixel pushed away from its neighbourhood blurred (a 5×5
  * Gaussian) by `uAmount`. Wider than 3×3 on purpose: on a soft edge the difference from a 3×3
  * average is a level or two, which a dab's share of the stroke's gain rounds away to nothing on
@@ -186,17 +92,6 @@ vec4 sharpened(void) {
 ${weighedMain(ending, '', 'sharpened()')}`
 
 /**
- * Where one dab weighs what it reworked: its tip, its corner on the surface, its strength — and,
- * for the blur, the read it replaces: the texture it lies in and its corner on the surface.
- */
-type Weight = {
-  tip: Texture
-  corner: { x: number; y: number }
-  strength: number
-  read: { texture: Texture; x: number; y: number } | null
-}
-
-/**
  * How a rework is tuned for a brush: how far its passes read past a pixel, in SURFACE pixels — the
  * margin a dab's read is cut with — and how many times coarser than the surface they run, a whole
  * number: Pixi rounds the box a pass writes to that grain, and the read has to be rounded to it
@@ -216,19 +111,6 @@ export type Rework = {
   tune: (size: number, scale: number) => Tuned
   weigh: (weight: Weight) => void
   readsOld: boolean
-}
-
-/** Aims `last` — the pass that ends with `weighed` — at a dab. */
-function weigh(last: Filter, { tip, corner, strength, read }: Weight): void {
-  last.resources.uTip = tip.source
-  if (read) last.resources.uOld = read.texture.source
-  const uniforms = last.resources.weighUniforms?.uniforms
-  if (!uniforms) return
-  uniforms.uTipFrame = [corner.x, corner.y, 1 / tip.width, 1 / tip.height]
-  if (read) {
-    uniforms.uOldFrame = [read.x, read.y, 1 / read.texture.width, 1 / read.texture.height]
-  }
-  uniforms.uWeight = strength
 }
 
 /**
@@ -277,7 +159,7 @@ function blurring(ended: Finish): Passes {
  */
 function sharpening(ended: Finish, light: boolean): Passes {
   const filter = Filter.from({
-    gl: { vertex: ended.vertex, fragment: sharpen(ended, light) },
+    gl: { vertex: defaultFilterVert, fragment: sharpen(ended, light) },
     resources: { ...ended.resources, sharpenUniforms: { uAmount: { value: 0, type: 'f32' } } },
   })
   return {
@@ -285,7 +167,7 @@ function sharpening(ended: Finish, light: boolean): Passes {
     last: filter,
     readsOld: false,
     tune: size => {
-      const uniforms = filter.resources.sharpenUniforms?.uniforms
+      const uniforms = uniformsOf(filter, 'sharpenUniforms')
       if (uniforms) uniforms.uAmount = dabSharpen(size)
       // The kernel's reach, and one more for the sampler's rounding, at the surface's own grain.
       return { reach: SHARPEN_RADIUS + 1, grain: 1 }

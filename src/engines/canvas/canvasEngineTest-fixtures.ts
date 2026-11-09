@@ -165,8 +165,10 @@ type Harness = {
   backgroundPicks: number[]
   /** Every picture or face the engine said it could not load. */
   problems: string[]
-  /** How many presses of the clone stamp were refused for want of a source. */
-  clonesUnset: { count: number }
+  /** How many presses of a tool that copies were refused for want of a source. */
+  sourcesUnset: { count: number }
+  /** How many presses of the healing brush found its source off the layer (`onSourceOff`). */
+  sourcesOff: { count: number }
   /** How many times the engine said the page gave it no WebGL. */
   noWebGL: { count: number }
   /**
@@ -210,7 +212,8 @@ async function mounted(
   const picks: number[] = []
   const backgroundPicks: number[] = []
   const problems: string[] = []
-  const clonesUnset = { count: 0 }
+  const sourcesUnset = { count: 0 }
+  const sourcesOff = { count: 0 }
   const noWebGL = { count: 0 }
   const vectors: string[] = []
   const alongs: Harness['alongs'] = []
@@ -235,8 +238,11 @@ async function mounted(
       onSelection: selection => selections.push(selection),
       urlOf: pictureUrl,
       onProblem: subject => problems.push(subject),
-      onCloneUnset: () => {
-        clonesUnset.count += 1
+      onSourceUnset: () => {
+        sourcesUnset.count += 1
+      },
+      onSourceOff: () => {
+        sourcesOff.count += 1
       },
       onNoWebGL: () => {
         noWebGL.count += 1
@@ -315,7 +321,8 @@ async function mounted(
     picks,
     backgroundPicks,
     problems,
-    clonesUnset,
+    sourcesUnset,
+    sourcesOff,
     noWebGL,
     vectors,
     alongs,
@@ -368,6 +375,12 @@ function press(host: HTMLElement, x: number, y: number, button = 0): void {
 /** A press with ⌥ held: what sets the clone stamp's source. */
 function altPress(host: HTMLElement, x: number, y: number): void {
   host.dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, altKey: true }))
+}
+
+/** ⌥-click and its release: where the clone stamp and the healing brush copy from. */
+function sourceFrom(host: HTMLElement, x = 300, y = 200): void {
+  altPress(host, x, y)
+  release(x, y)
 }
 
 /**
@@ -536,7 +549,8 @@ function silentOptions(): ConstructorParameters<typeof CanvasEngine>[0] {
     onSelection: nothing,
     urlOf: pictureUrl,
     onProblem: nothing,
-    onCloneUnset: nothing,
+    onSourceUnset: nothing,
+    onSourceOff: nothing,
     onNoWebGL: nothing,
     onNoFloat: nothing,
     onCropFrame: nothing,
@@ -720,8 +734,11 @@ function blendOf(pass: Pass): string | undefined {
   return first?.blendMode
 }
 
+/** The passes that wrote on the surface built `id`-th, from the last `texturesFromHere`. */
+const writesOf = (id = 0) => gpu.passes.filter(pass => pass.target === id)
+
 /** The blend of every write on the surface built `id`-th, in order. */
-const blendsWritten = (id = 0) => gpu.passes.filter(pass => pass.target === id).map(blendOf)
+const blendsWritten = (id = 0) => writesOf(id).map(blendOf)
 
 /** The sprite a blur or a sharpen draws what it read through its passes with. */
 const reworkShown = (): Placed | undefined => gpu.sprites.find(sprite => sprite.filters.length > 0)
@@ -779,6 +796,7 @@ export {
   reworkShown,
   SAVED,
   silentOptions,
+  sourceFrom,
   stacked,
   strokeBy,
   strokesLaid,
@@ -786,5 +804,6 @@ export {
   tilesRecorded,
   toldFrame,
   VIEW_1_1,
+  writesOf,
 }
 export type { Placed }

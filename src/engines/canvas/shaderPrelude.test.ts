@@ -6,7 +6,7 @@ import type { Texture } from 'pixi.js'
 const programs: { vertex: string; fragment: string }[] = []
 
 // Pixi's own, but for what builds a pass — recorded, and handed back as an object holding what the
-// builders write into it — and a sprite that draws nothing.
+// builders write into it — and a sprite that draws nothing, at whatever size.
 vi.mock('pixi.js', async importOriginal => ({
   ...(await importOriginal<typeof import('pixi.js')>()),
   Filter: {
@@ -17,6 +17,7 @@ vi.mock('pixi.js', async importOriginal => ({
   },
   Sprite: class {
     filters: unknown[] = []
+    setSize(): void {}
     destroy(): void {}
   },
 }))
@@ -24,6 +25,7 @@ vi.mock('pixi.js', async importOriginal => ({
 const { FRAGMENT_PRELUDE } = await import('./shaderPrelude')
 const { gaussianPasses } = await import('./gaussian')
 const { createRetouch } = await import('./retouchFilter')
+const { createHeal } = await import('./healFilter')
 const { footprinting } = await import('./footprint')
 const { gradingFor } = await import('./layerFilters')
 const { ADJUSTMENT_KINDS } = await import('./canvasState')
@@ -53,6 +55,9 @@ function buildEveryPass(): void {
       createRetouch('sharpen', straight, light)
     }
   }
+  // Straight or not, a stroke sets on the healing brushes' passes (`Heal.start`).
+  createHeal(false)
+  createHeal(true)
   footprinting()
   for (const kind of ADJUSTMENT_KINDS) for (const light of [false, true]) gradingFor(kind, light)
   straighteningPass()
@@ -95,6 +100,7 @@ describe('the passes of the canvas', () => {
       'adjustFilter.ts',
       'footprint.ts',
       'gaussian.ts',
+      'healFilter.ts',
       'inkFilter.ts',
       'layerFilters.ts',
       'meshPasses.ts',

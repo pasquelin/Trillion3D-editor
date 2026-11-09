@@ -28,7 +28,7 @@ const NO_TOOL: ToolChrome = {
   marquee: null,
   brushMark: null,
   gradient: null,
-  cloneSource: null,
+  source: null,
   paths: [],
   slices: [],
 }

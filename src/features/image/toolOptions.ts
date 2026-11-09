@@ -196,6 +196,8 @@ const SETTINGS_HINTS: Readonly<Record<CanvasTool, string | null>> = {
   pencil: 'imageTools.pencilSettingsHint',
   eraser: 'imageTools.pencilSettingsHint',
   clone: 'imageTools.cloneSettingsHint',
+  heal: 'imageTools.healSettingsHint',
+  spotHeal: 'imageTools.healSettingsHint',
   blur: 'imageTools.retouchSettingsHint',
   sharpen: 'imageTools.retouchSettingsHint',
   shape: 'imageTools.shapeSettingsHint',

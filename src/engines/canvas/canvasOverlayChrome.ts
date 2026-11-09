@@ -197,20 +197,23 @@ function drawGradient(context: OverlayContext, scene: OverlayScene): void {
   twoTone(context, trace, scene.colors)
 }
 
-/** Half the span of the clone stamp's crosshair, in screen pixels. */
-const CLONE_ARM = 6
+/** Half the span of the crosshair a copying tool's source wears, in screen pixels. */
+const SOURCE_ARM = 6
 
-/** Where the clone stamp reads: a crosshair, light under dark as the brush ring is. */
-function drawCloneSource(context: OverlayContext, scene: OverlayScene): void {
-  const source = scene.tools.cloneSource
+/**
+ * Where the clone stamp or the healing brush reads: a crosshair, light under dark as the brush
+ * ring is.
+ */
+function drawSource(context: OverlayContext, scene: OverlayScene): void {
+  const source = scene.tools.source
   if (!source) return
   const at = toScreen(scene.viewport, source)
   const trace = (): void => {
     context.beginPath()
-    context.moveTo(at.x - CLONE_ARM, at.y)
-    context.lineTo(at.x + CLONE_ARM, at.y)
-    context.moveTo(at.x, at.y - CLONE_ARM)
-    context.lineTo(at.x, at.y + CLONE_ARM)
+    context.moveTo(at.x - SOURCE_ARM, at.y)
+    context.lineTo(at.x + SOURCE_ARM, at.y)
+    context.moveTo(at.x, at.y - SOURCE_ARM)
+    context.lineTo(at.x, at.y + SOURCE_ARM)
   }
   twoTone(context, trace, scene.colors)
 }
@@ -328,7 +331,7 @@ export function drawTools(context: OverlayContext, scene: OverlayScene, phase: n
   drawTextOverflow(context, scene)
   drawBrush(context, scene)
   drawGradient(context, scene)
-  drawCloneSource(context, scene)
+  drawSource(context, scene)
 }
 
 function drawAxisRuler(context: OverlayContext, scene: OverlayScene, horizontal: boolean): void {

@@ -450,6 +450,8 @@
       "setTool": "Pilih alat dan kuas gambar",
       "paintStroke": "Lukis goresan di gambar",
       "cloneStroke": "Menduplikasi piksel lapisan sepanjang goresan",
+      "healStroke": "Perbaiki lapisan sepanjang goresan, dari sebuah sumber",
+      "spotHealStroke": "Hapus cacat pada lapisan sepanjang goresan",
       "blurStroke": "Mengaburkan lapisan sepanjang goresan",
       "sharpenStroke": "Mempertajam lapisan sepanjang goresan",
       "erase": "Hapus di gambar",

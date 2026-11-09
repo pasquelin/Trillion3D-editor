@@ -590,6 +590,14 @@
       "title": "Herramienta Tampón de clonación",
       "help": "Activa el tampón: Opción-clic elige de dónde copiar, y luego cada trazo reproduce bajo el pincel los píxeles de la capa activa tomados en ese desplazamiento, conservado de un trazo al siguiente."
     },
+    "canvasToolHeal": {
+      "title": "Herramienta Pincel corrector",
+      "help": "Activa el pincel corrector: Opción-clic elige de dónde copiar, y luego cada trazo reproduce bajo el pincel el grano de los píxeles de la capa activa tomados en ese desplazamiento, con la luz y el color del lugar que repara."
+    },
+    "canvasToolSpotHeal": {
+      "title": "Herramienta Pincel corrector localizado",
+      "help": "Activa el pincel corrector localizado: cada trazo elimina bajo el pincel polvo, manchas y rayaduras de la capa activa, o de su máscara cuando se pinta esta, rellenándolos con lo que los rodea, sin salirse de la selección."
+    },
     "canvasToolBlur": {
       "title": "Herramienta Desenfoque",
       "help": "Activa el desenfoque: cada trazo suaviza bajo el pincel los píxeles de la capa activa, o de su máscara cuando se pinta esta, con la intensidad elegida, sin salir de la selección."

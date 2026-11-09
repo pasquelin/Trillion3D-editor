@@ -506,9 +506,9 @@ function checkedStroke(path: string, runs: Runs, size: number): void {
 
 /**
  * A stroke by call, on the layer `layerId` names (default the active one): laid once the hand lets
- * go of the tab, and refused naming the layer. `lay` is what the engine is asked for. The points a
- * call passes are bounded (`checkedStroke`); a path the picture holds, `stored`, is stroked whole,
- * as the menu strokes it.
+ * go of the tab, and refused naming the layer — where the engine refuses it, by the rule a stroke
+ * by hand is held to. `lay` is what the engine is asked for. The points a call passes are bounded
+ * (`checkedStroke`); a path the picture holds, `stored`, is stroked whole, as the menu strokes it.
  */
 export async function stroked(
   path: string | undefined,

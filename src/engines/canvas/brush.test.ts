@@ -82,12 +82,18 @@ describe('which settings a tool reads', () => {
    * a name here the engine cannot soften would feather a stroke the bar promised was hard. The
    * pen lays no dab of its own: what it offers is the brush its path is stroked with.
    */
-  it('gives hardness to the brush, the clone stamp, blur, sharpen and the pen’s stroke', () => {
+  it('gives hardness to the brush, the clone stamp, the healing brushes, blur, sharpen and the pen’s stroke, and to nothing else', () => {
     const feathering = Object.entries(BRUSH_SETTINGS_BY_TOOL)
       .filter(([, reads]) => reads.includes('hardness'))
       .map(([tool]) => tool)
 
-    expect(feathering).toEqual(['brush', 'clone', 'blur', 'sharpen', 'pen'])
+    expect(feathering).toEqual(['brush', 'clone', 'heal', 'spotHeal', 'blur', 'sharpen', 'pen'])
+  })
+
+  // A heal takes its tone from around each dab: an opacity would only bring the flaw back.
+  it('gives the healing brushes the disc alone, no opacity', () => {
+    expect(BRUSH_SETTINGS_BY_TOOL.heal).toEqual(['size', 'hardness'])
+    expect(BRUSH_SETTINGS_BY_TOOL.spotHeal).toEqual(['size', 'hardness'])
   })
 
   it('gives the eraser its size, which is the one thing a stamp of white still needs', () => {

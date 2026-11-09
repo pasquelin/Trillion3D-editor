@@ -26,6 +26,7 @@ import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { IMAGE_EXPORT_MENU, IMAGE_MENU, IMAGE_VIEW_ROWS } from './imageMenus'
 import {
   armingCommand,
+  DEFAULT_MODES,
   engineToolOf,
   groupOf,
   IMAGE_TOOL_IDS,
@@ -86,11 +87,25 @@ describe('the image editor in the menus', () => {
   })
 
   // S, as common editors give it; ⌘S is the save, a chord of its own.
-  it('arms the clone stamp with S, a button of its own in the column', () => {
+  it('arms the clone stamp with S, the first mode of its button', () => {
     expect(commandFor('KeyS', 'canvas', {})).toBe('canvas.toolClone')
     expect(conflicts({})).not.toContain('canvas.toolClone')
-    expect(groupOf('clone')).toEqual({ group: 'clone', mode: undefined })
+    expect(groupOf('clone')).toEqual({ group: 'repair', mode: 'clone' })
+    expect(DEFAULT_MODES.repair).toBe('clone')
     expect(engineToolOf('clone')).toEqual({ tool: 'clone', selection: null, shape: null })
+  })
+
+  // Photoshop's J group: the spot healing brush on J, the healing brush on ⇧J — two more modes of
+  // the clone stamp's button, the tools that repair a picture side by side.
+  it('arms the spot healing brush with J and the healing brush with ⇧J, beside the clone stamp', () => {
+    expect(commandFor('KeyJ', 'canvas', {})).toBe('canvas.toolSpotHeal')
+    expect(commandFor('Shift+KeyJ', 'canvas', {})).toBe('canvas.toolHeal')
+    expect(conflicts({})).not.toContain('canvas.toolSpotHeal')
+    expect(conflicts({})).not.toContain('canvas.toolHeal')
+    expect(groupOf('heal')).toEqual({ group: 'repair', mode: 'heal' })
+    expect(groupOf('spotHeal')).toEqual({ group: 'repair', mode: 'spotHeal' })
+    expect(engineToolOf('heal')).toEqual({ tool: 'heal', selection: null, shape: null })
+    expect(engineToolOf('spotHeal')).toEqual({ tool: 'spotHeal', selection: null, shape: null })
   })
 
   // R, as common editors give it, and ⇧R for its other mode: two modes of one button.

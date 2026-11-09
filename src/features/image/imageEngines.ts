@@ -3,6 +3,7 @@ import { CanvasEngine, type LayerPixels } from '@/engines/canvas/CanvasEngine'
 import type { NoFloat } from '@/engines/canvas/canvasEngineSupport1'
 import { registerFace } from '@/engines/canvas/canvasFonts'
 import { allLayers, isRedrawn, shapeLayer, type CanvasState } from '@/engines/canvas/canvasState'
+import type { SourcedTool } from '@/engines/canvas/canvasTool'
 import { addLayer } from '@/engines/canvas/commands'
 import { newId } from '@/helpers/ids'
 import {
@@ -31,6 +32,12 @@ import { pathPort, slicePort } from './vectorPorts'
  * here and held in `canvasHosts.ts`, which lets one go when its generation is no longer held:
  * the picture let go, or its file read again.
  */
+
+/** What a press of a tool that copies says before ⌥-click gave it a source, naming the tool. */
+const UNSET: Record<SourcedTool, string> = {
+  clone: 'imageTools.cloneUnset',
+  heal: 'imageTools.healUnset',
+}
 
 /** Whether the log has said the page gave no WebGL: once a session, every engine meeting it. */
 let toldNoWebGL = false
@@ -67,7 +74,8 @@ function optionsOf(generation: number): ConstructorParameters<typeof CanvasEngin
         views().setPickedLight(at, light)
       }),
     onThumbnails: thumbnails => toView(at => views().setThumbnails(at, thumbnails)),
-    onCloneUnset: () => writeLog('warning', 'image', i18n.t('imageTools.cloneUnset')),
+    onSourceUnset: tool => writeLog('warning', 'image', i18n.t(UNSET[tool])),
+    onSourceOff: () => writeLog('warning', 'image', i18n.t('imageTools.healOff')),
     onPixels: pixels.record,
     onPixelsDropped: pixels.drop,
     onViewport: viewport => toView(at => views().setViewport(at, viewport)),

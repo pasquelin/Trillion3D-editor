@@ -165,6 +165,8 @@ export type CommandId =
   | 'canvas.toolShapeStar'
   | 'canvas.toolText'
   | 'canvas.toolClone'
+  | 'canvas.toolHeal'
+  | 'canvas.toolSpotHeal'
   | 'canvas.toolBlur'
   | 'canvas.toolSharpen'
   | 'canvas.toolFill'

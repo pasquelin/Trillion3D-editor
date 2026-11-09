@@ -450,6 +450,8 @@
       "setTool": "Elegir la herramienta y el pincel de la imagen",
       "paintStroke": "Pintar un trazo sobre la imagen",
       "cloneStroke": "Clonar los píxeles de una capa a lo largo de un trazo",
+      "healStroke": "Corregir una capa a lo largo de un trazo, desde un origen",
+      "spotHealStroke": "Eliminar los defectos de una capa a lo largo de un trazo",
       "blurStroke": "Desenfocar una capa a lo largo de un trazo",
       "sharpenStroke": "Enfocar una capa a lo largo de un trazo",
       "erase": "Borrar en la imagen",

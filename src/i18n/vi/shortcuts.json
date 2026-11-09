@@ -590,6 +590,14 @@
       "title": "Công cụ Đóng dấu nhân bản",
       "help": "Kích hoạt đóng dấu: Option-nhấp chọn nơi sao chép, rồi mỗi nét tái tạo dưới cọ các pixel của layer đang hoạt động lấy tại độ lệch đó, được giữ từ nét này sang nét kế tiếp."
     },
+    "canvasToolHeal": {
+      "title": "Công cụ Cọ chữa lành",
+      "help": "Kích hoạt cọ chữa lành: Option-nhấp để chọn nơi sao chép, rồi mỗi nét vẽ tái tạo dưới cọ hạt của các pixel của lớp đang hoạt động tại độ lệch đó, theo ánh sáng và màu của chỗ được sửa."
+    },
+    "canvasToolSpotHeal": {
+      "title": "Công cụ Cọ chữa lành cục bộ",
+      "help": "Kích hoạt cọ chữa lành cục bộ: mỗi nét vẽ xóa dưới cọ bụi, vết bẩn và vết xước của lớp đang hoạt động, hoặc của mặt nạ khi vẽ lên mặt nạ, lấp đầy chúng từ những gì xung quanh, mà không ra khỏi vùng chọn."
+    },
     "canvasToolBlur": {
       "title": "Công cụ Mờ",
       "help": "Kích hoạt làm mờ: mỗi nét làm mềm dưới cọ các pixel của layer đang hoạt động, hoặc mặt nạ của nó khi đang vẽ lên mặt nạ, với cường độ đã chọn, mà không ra khỏi vùng chọn."

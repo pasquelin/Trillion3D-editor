@@ -16,6 +16,8 @@ export type CanvasHost = Pick<
   | 'restorePixels'
   | 'strokeAlong'
   | 'cloneAlong'
+  | 'healAlong'
+  | 'spotHealAlong'
   | 'retouchAlong'
   | 'handsFree'
   | 'keepSurfaces'

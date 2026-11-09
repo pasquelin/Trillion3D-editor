@@ -450,6 +450,8 @@
       "setTool": "画像のツールとブラシを選ぶ",
       "paintStroke": "画像に一筆描く",
       "cloneStroke": "線に沿ってレイヤーのピクセルを複製",
+      "healStroke": "ソースから、ストロークに沿ってレイヤーを修復",
+      "spotHealStroke": "ストロークに沿ってレイヤーの欠陥を除去",
       "blurStroke": "線に沿ってレイヤーをぼかす",
       "sharpenStroke": "線に沿ってレイヤーをシャープにする",
       "erase": "画像を消す",

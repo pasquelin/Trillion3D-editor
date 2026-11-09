@@ -113,7 +113,7 @@ const SET_LAYER = withPath({
     .partial()
     .optional()
     .describe(
-      'pixels: nothing paints on it; position: nothing moves it; alpha (lock transparent pixels): every tool that writes pixels — brush, pencil, eraser, bucket, gradient, clone stamp, blur, sharpen, by hand or by call — changes only the colour where the layer has something, each pixel keeping its alpha; the eraser and a clear lay the background colour there',
+      'pixels: nothing paints on it; position: nothing moves it; alpha (lock transparent pixels): every tool that writes pixels — brush, pencil, eraser, bucket, gradient, clone stamp, healing brushes, blur, sharpen, by hand or by call — changes only the colour where the layer has something, each pixel keeping its alpha; the eraser and a clear lay the background colour there',
     ),
   x: z.number().optional(),
   y: z.number().optional(),

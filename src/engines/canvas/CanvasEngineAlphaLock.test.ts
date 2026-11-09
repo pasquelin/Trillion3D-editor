@@ -3,7 +3,6 @@ import '@/testing/setup-fixtures'
 // First: it doubles Pixi before the undo store below pulls it in.
 import {
   alphaLocked,
-  altPress,
   blendsWritten,
   canvasGpu,
   mounted,
@@ -11,11 +10,13 @@ import {
   regionsRead,
   release,
   reworkedIn,
+  sourceFrom,
   stacked,
   strokeBy,
   strokesLaid,
   texturesFromHere,
   tilesRecorded,
+  writesOf,
   type Placed,
 } from './canvasEngineTest-fixtures'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
@@ -87,12 +88,6 @@ function touchesFromHere(): { rect: Rect; at: number }[] {
   return touched
 }
 
-/** ⌥-click: the clone stamp's source. */
-const cloneFrom = (host: HTMLElement) => {
-  altPress(host, 300, 200)
-  release(300, 200)
-}
-
 /**
  * Each tool's gesture by hand on a locked layer, how often it reads the surface into a texture of
  * its own, and the blend it writes in: atop, or in place for the blur and the sharpen, whose last
@@ -107,13 +102,28 @@ const BY_HAND: [CanvasTool, (host: HTMLElement) => void, number, string][] = [
   [
     'clone',
     host => {
-      cloneFrom(host)
+      sourceFrom(host)
       strokeBy(host, [100, 100], [140, 100])
     },
     // Its source, at the press and along the move.
     2,
     KEEPING_ALPHA,
   ],
+  // Its ring and its source under each dab — the press's, one every 6 pixels to 140, and the first
+  // healed again as the stroke ends — laid in place by its pass, which keeps the alpha as the
+  // blur's does.
+  [
+    'heal',
+    host => {
+      sourceFrom(host)
+      strokeBy(host, [100, 100], [140, 100])
+    },
+    16,
+    REPLACING,
+  ],
+  // Its ring and its patch under each dab, read by its own pass from the surface itself: nothing
+  // read through a copy.
+  ['spotHeal', host => strokeBy(host, [100, 100], [140, 100]), 0, REPLACING],
   // What lies under each dab: the press's, and one every 6 pixels to 140. The sharpen shows the
   // surface itself, and reads nothing into a texture.
   ['blur', host => strokeBy(host, [100, 100], [140, 100]), 7, REPLACING],
@@ -153,6 +163,8 @@ describe('a layer whose transparency is locked', () => {
       [() => engine.fillLayer(null, 0xff0000), KEEPING_ALPHA],
       [() => engine.gradientLayer(null, { from: line[0], to: line[1] }, ink), KEEPING_ALPHA],
       [() => engine.cloneAlong(line, { x: 300, y: 300 }, DEFAULT_BRUSH), KEEPING_ALPHA],
+      [() => engine.healAlong(line, { x: 300, y: 300 }, DEFAULT_BRUSH), REPLACING],
+      [() => engine.spotHealAlong(line, DEFAULT_BRUSH), REPLACING],
       [() => engine.retouchAlong(line, 'blur', DEFAULT_BRUSH, 1), REPLACING],
       [() => engine.retouchAlong(line, 'sharpen', DEFAULT_BRUSH, 1), REPLACING],
     ]
@@ -164,6 +176,23 @@ describe('a layer whose transparency is locked', () => {
     }
   })
 
+  // The heal's pass keeps the alpha itself, as the blur's last pass does: the straight colour at
+  // each pixel's own alpha, at full strength.
+  it('heals the colour alone, in place, each pixel keeping its alpha', async () => {
+    const { engine } = await mounted(alphaLocked(), 'move')
+    texturesFromHere()
+
+    engine.spotHealAlong([{ x: 100, y: 100 }], DEFAULT_BRUSH)
+
+    const [write] = writesOf()
+    if (!write) throw new Error('no write')
+    const healed = reworkedIn(write)
+    expect(write.children).toEqual([healed])
+    const last = lastPassOf(healed)
+    expect(last?.blendMode).toBe(REPLACING)
+    expect(last?.resources.weighUniforms.uniforms).toMatchObject({ uStraight: 1, uWeight: 1 })
+  })
+
   // Erased then added back, a pixel's alpha dropped for a moment, and its colour with it on 8 bits.
   it.each<RetouchEffect>(['blur', 'sharpen'])(
     'erases nothing under the %s: it lays the straight colour at the old alpha, in place',
@@ -173,7 +202,7 @@ describe('a layer whose transparency is locked', () => {
 
       engine.retouchAlong([{ x: 100, y: 100 }], tool, DEFAULT_BRUSH, 0.5)
 
-      const writes = canvasGpu().passes.filter(pass => pass.target === 0)
+      const writes = writesOf()
       expect(writes).toHaveLength(1)
       const [write] = writes
       if (!write) throw new Error('no write')
@@ -258,7 +287,7 @@ describe('a layer whose transparency is locked', () => {
 
     engine.fillLayer(null, 0xff0000)
 
-    const [write] = canvasGpu().passes.filter(pass => pass.target === 0)
+    const [write] = writesOf()
     const holder = write?.children[0]
     expect(holder?.mask).toBeTruthy()
     expect(holder?.children[1]?.blendMode).toBe(KEEPING_ALPHA)
