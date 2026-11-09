@@ -469,12 +469,8 @@ triangleBudget, threads, ramBudgetMb, cache, onProgress, signal, compilerModule 
          ville prenait une demi-heure et dépassait la mémoire de la page : l'éditeur la relance
          donc de nouveau à chaque enregistrement qui change le monde de la scène.
          `hlodCellInfo` et `hlodCellsOf` répondent maintenant par une promesse.
-       - **Constat** (session moteur, 9 novembre 2026) : la cuisson d'une couche `approximate` dont
-         `approximation.multiSampling` vaut 3, 5, 6 ou 7 n'est pas sûre à cette épingle.
-       - **En attendant** : `level.buildHlod` refuse une telle couche, en la nommant, et dit de
-         prendre 0, 2, 4 ou 8.
-       - **À ajouter au moteur** : la correction, déjà en cours dans la session moteur ; à
-         l'épingle suivante, retirer ce refus (`buildHlodAction.ts`).
+       - **Fait au moteur** (`9f38adb9b2`) : une couche `approximate` cuit à tout
+         `approximation.multiSampling` ; l'éditeur ne refuse plus 3, 5, 6 ou 7.
 - **HLOD dans un modèle compilé (côté éditeur)** : la fenêtre Compilation reçoit des réglages
   propres à chaque modèle (préremplis depuis ceux du projet, enregistrés avec le modèle), un
   bouton « Recompiler », et la couche HLOD choisie objet par objet, écrite dans les options du
