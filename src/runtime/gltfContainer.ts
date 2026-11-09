@@ -1,5 +1,6 @@
 import { bytesFromBase64 } from '@shared/base64'
 import { isPlainRecord } from '@shared/guards'
+import { basename } from '@/vfs/types'
 
 /**
  * A glTF file as a container: a `.glb`, chunks of JSON and binary, or a `.gltf`, the JSON alone, and
@@ -15,8 +16,19 @@ export const GLTF_FILE = /\.(glb|gltf)$/i
 
 export const isGltfPath = (path: string): boolean => GLTF_FILE.test(path)
 
+/** The objects of a glTF list (`nodes`, `meshes`…), what is no object left out. */
+export const jsonRecords = (value: unknown): Record<string, unknown>[] =>
+  Array.isArray(value) ? value.filter(isPlainRecord) : []
+
+/** A glTF object, or an empty one for what is none. */
+export const jsonRecord = (value: unknown): Record<string, unknown> =>
+  isPlainRecord(value) ? value : {}
+
+/** A glTF file's name without its extension: `Car` for `Models/Car.glb`. */
+export const gltfName = (path: string): string => basename(path).replace(GLTF_FILE, '')
+
 /** Why a file is refused, in words an agent and the log can act on. */
-class GltfFileError extends Error {}
+export class GltfFileError extends Error {}
 
 const isGlb = (bytes: Uint8Array): boolean =>
   bytes.byteLength >= 12 &&

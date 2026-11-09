@@ -1,18 +1,14 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NumberField } from '@/components/NumberField'
-import { choiceOf, chosen, namedChoices } from '@/components/selectChoice'
 import { SelectField } from '@/components/SelectField'
 import { ToggleField } from '@/components/ToggleField'
 import { EDIT_GESTURE, ownGesture } from '@/core/gesture'
 import { sameValues } from '@/helpers/objects'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import {
-  defaultLayerOf,
   everyObjectBesides,
   holdsGrid,
-  layerName,
-  layersOf,
   NO_SETTINGS,
   resolvedWith,
   type Besides,
@@ -20,7 +16,6 @@ import {
   type ObjectSettings,
   type Options,
 } from './hlodModel'
-import { missingLayer } from './HlodLayers'
 import { loadingChoices, loadingOf, loadingPatch, streamingWaits } from './loadingDistances'
 
 type FlagField = 'includeInHlod' | 'keepAsInstance' | 'farField'
@@ -193,69 +188,5 @@ export function ObjectPartitionFields({
         {...flag('farField', false)}
       />
     </>
-  )
-}
-
-type ModelLayerFieldProps = {
-  effective: Options
-  own: ObjectSettings
-  /** The layer the build puts it in, whichever rule says so (`assignOf`); none: the default. */
-  shown: string | null
-  /** The layer the rules besides its own would put it in; none: the default. */
-  besides: string | null
-  /** What picking a layer waits on, said first: HLOD refused, loading by zones off, no layer. */
-  waits: string | null
-  id: string
-  set: (patch: ObjectPatch) => void
-}
-
-/** A compiled model's object choosing among the model's own layers, or its default one. */
-export function ModelLayerField({
-  effective,
-  own,
-  shown,
-  besides,
-  waits,
-  id,
-  set,
-}: ModelLayerFieldProps) {
-  const { t } = useTranslation()
-  const fallback = defaultLayerOf(effective)
-  const layers = layersOf(effective).map(layerName)
-  const choose = ownGesture(set)
-  const reset = own.hlodLayer === null ? undefined : () => choose({ hlodLayer: null })
-  // The default, picked where another rule puts the object elsewhere, is said outright; with no
-  // default layer to say, it cannot take the object out of that rule's, and is greyed, said so.
-  const held = besides !== null && fallback === null
-  const pick = (value: string) => chosen(value) ?? (besides === null ? null : fallback)
-  return (
-    <SelectField<string>
-      label={t('compile.inspector.objectLayer')}
-      value={choiceOf(shown)}
-      options={namedChoices(
-        {
-          label: fallback
-            ? t('compile.inspector.objectDefaultLayer', { layer: fallback })
-            : t('compile.inspector.objectNoDefaultLayer'),
-          disabled: held,
-        },
-        layers,
-        // The layer its rule names, gone, still reads: Reset drops it — once the HLOD reads again,
-        // a greyed field's Reset being inert as every one's.
-        shown,
-        missingLayer(t),
-      )}
-      hint={HINT_LEFT(
-        waits ??
-          (held
-            ? t('compile.inspector.objectLayerHeld', { layer: besides })
-            : t('compile.inspector.objectLayerHint')),
-      )}
-      disabled={waits !== null}
-      scId={`${id}.hlodLayer`}
-      resettable
-      onReset={reset}
-      onChange={value => choose({ hlodLayer: pick(value) })}
-    />
   )
 }

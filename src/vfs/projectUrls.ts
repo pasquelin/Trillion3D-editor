@@ -1,6 +1,7 @@
 import { livePictureUrl } from '@/stores/livePictures'
 import { fileRevision, projectFs } from '@/stores/project'
 import type { AssetSource } from '@/runtime/build'
+import { modelImageFile, modelImageOf } from '@/model/modelImage'
 import { documentOfText } from '@/runtime/assetRead'
 import { extname, normalizePath, readText } from './types'
 
@@ -69,20 +70,33 @@ function isFileQuestion(data: unknown): data is { type: string; path: string } {
   )
 }
 
+/** A file's bytes and kind: a picture inside a model (`Models/Car.glb#images/2.png`) out of it. */
+export async function projectFileBytes(path: string): Promise<{ bytes: Uint8Array; type: string }> {
+  const inModel = modelImageOf(path)
+  if (!inModel) return { bytes: await projectFs().read(path), type: contentTypeOf(path) }
+  // Asked when read, never imported: the image feature reaches the project, which reaches this.
+  const { readModelPicture } = await import('@/features/image/modelPictures')
+  const { bytes } = await readModelPicture(path)
+  return { bytes, type: inModel.mime ?? contentTypeOf(path) }
+}
+
 async function answer(path: string, port: MessagePort) {
   try {
-    const bytes = await projectFs().read(normalizePath(path))
+    const { bytes, type } = await projectFileBytes(normalizePath(path))
     const copy = bytes.slice().buffer
-    port.postMessage({ status: 200, bytes: copy, type: contentTypeOf(path) }, [copy])
+    port.postMessage({ status: 200, bytes: copy, type }, [copy])
   } catch {
     port.postMessage({ status: 404 })
   }
 }
 
-/** The URL of a project file, its own revision in the query so an edited file is fetched again. */
+/**
+ * The URL of a project file, its own revision in the query so an edited file is fetched again — a
+ * picture inside a model, its model's.
+ */
 export function projectUrl(path: string): string {
   const encoded = normalizePath(path).split('/').map(encodeURIComponent).join('/')
-  return `${location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}${PROJECT_PREFIX}${encoded}?r=${fileRevision(path)}`
+  return `${location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}${PROJECT_PREFIX}${encoded}?r=${fileRevision(modelImageFile(path))}`
 }
 
 /**

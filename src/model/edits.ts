@@ -5,6 +5,7 @@ import {
   type Level,
   type LevelSettings,
   type LightType,
+  type MaterialDesc,
   type Transform,
 } from './level'
 import { lightTypePatch, newId, uniqueName } from './factory'
@@ -45,6 +46,8 @@ export function removeActors(level: Level, ids: readonly string[]): Level {
 export function patchActor(level: Level, id: string, patch: Record<string, unknown>): Level {
   const actor = actorById(level, id)
   if (!actor) throw new Error(`No actor with id ${id}`)
+  if (actor.kind === 'mesh' && actor.materialShare && 'material' in patch)
+    return patchActors(level, [[id, patch]])
   return replaceActor(level, patchedActor(actor, patch))
 }
 
@@ -59,12 +62,27 @@ export function patchActors(
 ): Level {
   const byId = actorsById(level)
   const patched = new Map<string, Actor>()
+  // A model's material is one, whichever of its objects is edited: by `materialShare`, the
+  // material as checked on the one edited.
+  const shared = new Map<string, MaterialDesc>()
   for (const [id, patch] of patches) {
     const actor = patched.get(id) ?? byId.get(id)
     if (!actor) throw new Error(`No actor with id ${id}`)
-    patched.set(id, patchedActor(actor, patch))
+    const next = patchedActor(actor, patch)
+    patched.set(id, next)
+    if (next.kind === 'mesh' && next.materialShare && 'material' in patch)
+      shared.set(next.materialShare, next.material)
   }
-  return { ...level, actors: level.actors.map(actor => patched.get(actor.id) ?? actor) }
+  const wearing = (actor: Actor): Actor | undefined => {
+    const material = actor.kind === 'mesh' && actor.materialShare && shared.get(actor.materialShare)
+    return material && actor.kind === 'mesh' ? { ...actor, material } : undefined
+  }
+  return {
+    ...level,
+    actors: level.actors.map(
+      actor => patched.get(actor.id) ?? (shared.size ? wearing(actor) : undefined) ?? actor,
+    ),
+  }
 }
 
 /**

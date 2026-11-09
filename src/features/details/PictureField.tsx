@@ -6,6 +6,7 @@ import { fileSlot, PICTURE_WORDS } from '@/components/LinkField/fileSlot'
 import { LinkField } from '@/components/LinkField/LinkField'
 import { useProjectPictures } from '@/hooks/useProjectPictures'
 import { PICTURES } from '@shared/domain/asset'
+import { modelImageTitle } from '@/model/modelImage'
 import type { ImageTemplate } from '@/features/image/imageTemplates'
 
 export type PictureFieldProps = {
@@ -41,7 +42,11 @@ export function PictureField({
   template,
 }: PictureFieldProps) {
   const { t } = useTranslation()
-  const options = useProjectPictures(PICTURES)
+  const pictures = useProjectPictures(PICTURES)
+  // A picture inside a model — the map of a part of a model open as a scene — is no file of the
+  // project: it is listed with them, under the model's name and its rank in it.
+  const inModel = value && pictures.every(one => one.id !== value) ? modelImageTitle(value) : null
+  const options = inModel && value ? [{ id: value, name: inModel }, ...pictures] : pictures
   const aimAt = useContext(DropAimContext)
 
   return (

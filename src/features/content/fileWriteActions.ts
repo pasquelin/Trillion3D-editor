@@ -15,7 +15,7 @@ import {
   takenFor,
   type MoveOutcome,
 } from '@/project/fileOps'
-import { isLevelDirty, useLevelStore } from '@/stores/level'
+import { isDocumentDirty, SCENE_DOCUMENT, scenePathOf, useLevelStore } from '@/stores/level'
 import { noProject, projectFs } from '@/stores/project'
 import { basename, encoder, joinPath, normalizePath, walkFiles, type FileSystem } from '@/vfs/types'
 import { base64ToBytes } from './bytes'
@@ -148,7 +148,7 @@ async function moveInto(fs: FileSystem, paths: readonly string[], to: string) {
  * unsaved work is (`startDocumentKinds`), once that read has landed.
  */
 async function openLevelNote(path: string, dirty: boolean): Promise<string | undefined> {
-  if (useLevelStore.getState().path !== path) return undefined
+  if (scenePathOf(useLevelStore.getState()) !== path) return undefined
   if (dirty)
     return 'The open scene has unsaved edits in the editor and was not reloaded; level.save would overwrite this write.'
   await rereadSettled(path)
@@ -186,7 +186,8 @@ export const FILE_WRITE_ACTIONS: ActionDef[] = [
       const stuck = trashed?.failed[0]
       if (stuck) throw new Error(stuck.error)
       const kept = trashed?.done[0]?.to
-      const dirty = isLevelDirty(useLevelStore.getState())
+      // The scene's own, edited or waiting behind a model open as a scene.
+      const dirty = isDocumentDirty(useLevelStore.getState(), SCENE_DOCUMENT)
       await fs.write(clean, data)
       const size = (typeof data === 'string' ? encoder.encode(data) : data).byteLength
       await rereadSettled(clean)

@@ -27,7 +27,7 @@ export function SurfaceNote({ surface, children }: { surface: Surface; children:
 type ButtonProps = { label: string; hint: string; onClick: () => void }
 
 /** A worded button: in a window's section title (« add ») or body, or in a dock's body. */
-export function BodyButton({ surface, label, hint, onClick }: ButtonProps & { surface: Surface }) {
+function BodyButton({ surface, label, hint, onClick }: ButtonProps & { surface: Surface }) {
   return surface === 'window' ? (
     <WindowButton variant="secondary" size="row" {...HINT_BOTTOM(hint)} onClick={onClick}>
       {label}

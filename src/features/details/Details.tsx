@@ -12,7 +12,7 @@ import { act } from '@/core/actions/registry'
 import { actorsById } from '@/model/hierarchy'
 import type { Actor } from '@/model/level'
 import { samePosesAside } from '@/model/sameButPose'
-import { aimAtActors, aimAtLevel, useLevelStore } from '@/stores/level'
+import { aimAtActors, aimAtLevel, editsModel, useLevelStore } from '@/stores/level'
 import { anySectionOpen, useSectionFolds } from '@/stores/sectionFolds'
 import { ComponentsSection } from './ComponentsSection'
 import { useDetailsFavourites } from './detailsSearch'
@@ -49,6 +49,7 @@ export function Details({ above }: { above?: ReactNode }) {
   const aimAtTargets = useMemo(() => () => aimAtActors(aimAtLevel(), targets.ids), [targets.ids])
 
   const hasLevel = useLevelStore(state => state.level !== null)
+  const model = useLevelStore(editsModel)
 
   const picked = actor && steady
   // Nothing picked: the scene itself is what stands in front.
@@ -83,20 +84,28 @@ export function Details({ above }: { above?: ReactNode }) {
                   </p>
                 )}
                 <TransformSection actor={actor} selection={selection} lockedAxes={lockedAxes} />
-                {targets.sameKind && (
+                {/* A part of a model: where it stands and what it wears, as its file holds them.
+                    What it does in a game, and how the engine draws it there, are the scene's. */}
+                {model ? (
+                  targets.sameKind && <Drawing actor={steady} />
+                ) : (
                   <>
-                    <Shadow actor={steady} />
-                    {/* The anchor alone, no component tree for several actors: a component
-                      carries values of its own, and writing one onto every selected actor would
-                      overwrite what each was given. */}
-                    {!several && <Components actor={steady} />}
-                    <Gameplay actor={steady} />
-                    <Drawing actor={steady} />
-                    <EngineCategories actor={steady} />
+                    {targets.sameKind && (
+                      <>
+                        <Shadow actor={steady} />
+                        {/* The anchor alone, no component tree for several actors: a component
+                          carries values of its own, and writing one onto every selected actor
+                          would overwrite what each was given. */}
+                        {!several && <Components actor={steady} />}
+                        <Gameplay actor={steady} />
+                        <Drawing actor={steady} />
+                        <EngineCategories actor={steady} />
+                      </>
+                    )}
+                    <ActorTags actor={steady} />
+                    {targets.sameKind && <Engine actor={steady} />}
                   </>
                 )}
-                <ActorTags actor={steady} />
-                {targets.sameKind && <Engine actor={steady} />}
               </DropAimContext>
             </DetailsTargetsContext>
           </FavouriteScopeContext>

@@ -67,8 +67,6 @@
       "openHint": "Adegan terbuka di tampilan, skrip di editor kode, gambar atau video di penampil, dan gambar yang disimpan di Skyboxes dalam langit yang dibuatnya",
       "place": "Tempatkan di adegan",
       "placeHint": "Menambahkan model ke adegan yang terbuka, di titik asal; seret ke tampilan untuk meletakkannya di tempat Anda melepasnya",
-      "compileSettings": "Pengaturan kompilasi…",
-      "compileSettingsHint": "Membuka pengaturan kompilasi model ini: lapisan HLOD, kisi streaming, dan setiap objeknya, lalu Kompilasi ulang",
       "reveal": "Tampilkan di folder",
       "revealHint": "Jelajahi folder yang memuatnya",
       "copyPath": "Salin jalur",
@@ -264,7 +262,6 @@
       "oneFile": "Pilih satu file saja.",
       "twoFiles": "Pilih setidaknya dua file.",
       "fileOnly": "Hanya untuk file: pilih satu.",
-      "modelsOnly": "Hanya untuk model.",
       "unused": "Tidak ada aktor adegan yang memakainya.",
       "searchOnly": "File ini sudah ada di folder yang ditampilkan: berguna dari pencarian.",
       "fixed": "Folder proyek ini tetap di tempatnya."

@@ -64,16 +64,16 @@
       "openGraphHint": "在动画图编辑器中打开此动画图"
     },
     "document": {
-      "tools": "角色工具",
+      "tools": "模型工具",
       "frame": "框显",
-      "frameHint": "将整个角色重新置于视图中",
-      "label": "角色预览",
+      "frameHint": "让整个模型重新回到视图中",
+      "label": "模型预览",
       "starting": "正在启动引擎…",
-      "waiting": "正在等待角色…",
+      "waiting": "正在加载模型…",
       "loading": "正在读取并适配动作…",
       "loadingShare": "正在加载模型… {{percent}}",
       "unsupported": "此浏览器不支持 WebGPU：无法显示预览。",
-      "failed": "无法加载此角色。",
+      "failed": "无法加载此模型。",
       "origins": {
         "library": "素材库",
         "import": "导入",
@@ -286,11 +286,6 @@
       "bones_one": "{{count}} 根骨骼",
       "bones_many": "{{count, number}} 根骨骼",
       "bones_other": "{{count}} 根骨骼",
-      "restoreOriginal": "恢复为原始版本",
-      "restoreOriginalHint": "将源文件恢复为保存更改之前的状态，然后重新编译模型。",
-      "restoreTitle": "恢复为原始版本？",
-      "restoreConfirm": "源文件将恢复为您首次保存更改之前的状态，模型随之重新编译。此后您保存的所有更改都将丢失。",
-      "restoreDo": "恢复为原始版本",
       "staleSource": "源文件自上次编译以来已更改：请重新编译，以重新查看其贴图和图像。"
     },
     "window": {

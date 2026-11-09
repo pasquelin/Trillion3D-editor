@@ -11,7 +11,13 @@ import { cn } from '@/helpers/cn'
 import { HINT_BOTTOM, TIP_LEFT } from '@/helpers/tooltip'
 import { useBytes } from '@/hooks/useBytes'
 import { useEditorStore, writeLog } from '@/stores/editor'
-import { isLevelDirty, useLevelStore } from '@/stores/level'
+import {
+  documentIn,
+  isDocumentDirty,
+  SCENE_DOCUMENT,
+  scenePathOf,
+  useLevelStore,
+} from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { COMMANDS } from './commands'
 import { MenuBar } from './MenuBar'
@@ -26,9 +32,10 @@ import { ProjectSelect } from './ProjectSelect'
 export function Header() {
   const { t } = useTranslation()
   const open = useProjectStore(state => state.project !== null)
-  const levelName = useLevelStore(state => state.level?.name)
-  const levelPath = useLevelStore(state => state.path)
-  const dirty = useLevelStore(isLevelDirty)
+  // The scene's, edited or waiting behind a model open as a scene.
+  const levelName = useLevelStore(state => documentIn(state, SCENE_DOCUMENT)?.level?.name)
+  const levelPath = useLevelStore(scenePathOf)
+  const dirty = useLevelStore(state => isDocumentDirty(state, SCENE_DOCUMENT))
 
   return (
     // Centred on the band the eye sees: the panels start a gutter below the line, so the line

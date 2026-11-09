@@ -12,7 +12,7 @@ import {
 import { assetKindOf } from '@/model/project'
 import { READ_AT_ONCE } from '@/project/storedPaths'
 import { writeLog } from '@/stores/editor'
-import { useLevelStore } from '@/stores/level'
+import { SCENE_DOCUMENT, scenePathOf, useLevelStore } from '@/stores/level'
 import {
   aimAtProject,
   isOpenProject,
@@ -152,7 +152,7 @@ export async function modelsToMake(
 
 /** Counts into `named` what every other scene of the project names, as its file holds it. */
 async function nameProjectModels(fs: FileSystem, named: Map<string, number>): Promise<void> {
-  const open = useLevelStore.getState().path
+  const open = scenePathOf(useLevelStore.getState())
   const scenes = await projectPathsWhere(fs, path => assetKindOf(path) === 'level' && path !== open)
   await inBatches(scenes, READ_AT_ONCE, async scene => {
     namedModels(await readJson(fs, scene).catch(() => null), named)
@@ -335,8 +335,11 @@ function untilCompiled(task: () => string | null, watch: TaskWatch): Promise<Pre
  * stopped with it (`jobs.ts`).
  */
 export function startModelPreparing(): () => void {
-  const stopLevel = useLevelStore.subscribe((state, previous) => {
-    if (state.opening === previous.opening || !state.level) return
+  // The scene's opening prepared last: coming back to it from a model's tab prepares nothing again.
+  let prepared: number | null = null
+  const stopLevel = useLevelStore.subscribe(state => {
+    if (state.document !== SCENE_DOCUMENT || state.opening === prepared || !state.level) return
+    prepared = state.opening
     void prepareModels({ scope: 'level', retry: false }).catch(error => {
       if (!(error instanceof ProjectChanged)) writeLog('error', 'compile', messageOf(error))
     })

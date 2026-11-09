@@ -64,16 +64,16 @@
       "openGraphHint": "Membuka graf ini di editor graf animasi"
     },
     "document": {
-      "tools": "Alat karakter",
+      "tools": "Alat model",
       "frame": "Bingkai",
-      "frameHint": "Mengembalikan seluruh karakter ke tampilan",
-      "label": "Pratinjau karakter",
+      "frameHint": "Menampilkan kembali seluruh model",
+      "label": "Pratinjau model",
       "starting": "Memulai mesin…",
-      "waiting": "Menunggu karakter…",
+      "waiting": "Memuat model…",
       "loading": "Membaca dan menyesuaikan gerak…",
       "loadingShare": "Memuat model… {{percent}}",
       "unsupported": "Browser ini tidak memiliki WebGPU: pratinjau tidak dapat ditampilkan.",
-      "failed": "Karakter ini tidak dapat dimuat.",
+      "failed": "Model ini tidak dapat dimuat.",
       "origins": {
         "library": "Pustaka",
         "import": "Impor",
@@ -286,11 +286,6 @@
       "bones_one": "{{count}} tulang",
       "bones_many": "{{count, number}} tulang",
       "bones_other": "{{count}} tulang",
-      "restoreOriginal": "Kembali ke asli",
-      "restoreOriginalHint": "Mengembalikan file sumber seperti sebelum perubahan yang sudah disimpan, lalu mengompilasi ulang model.",
-      "restoreTitle": "Kembali ke asli?",
-      "restoreConfirm": "File sumber kembali ke kondisi sebelum perubahan pertama yang Anda simpan, dan model dikompilasi ulang. Semua yang Anda simpan sejak itu akan hilang.",
-      "restoreDo": "Kembali ke asli",
       "staleSource": "File sumber telah berubah sejak kompilasi terakhir: kompilasi ulang untuk melihat kembali peta dan gambarnya."
     },
     "window": {

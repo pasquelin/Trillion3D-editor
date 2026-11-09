@@ -6,7 +6,8 @@ import { openEntry } from '@/features/content/contentCommands'
 import { OPENABLE } from '@/features/document/documentKinds'
 import { isPaintedPicture } from '@/model/project'
 import { LevelDocument } from '@/features/viewport/LevelDocument'
-import { isLevelDirty, useLevelStore } from '@/stores/level'
+import { followFrontTab } from '@/features/model/modelScene'
+import { isDocumentDirty, SCENE_DOCUMENT, scenePathOf, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { DocumentOverflow } from './Document/DocumentOverflow'
 import { DocumentTab } from './Document/DocumentTab'
@@ -79,8 +80,8 @@ const AudioDocument = lazy(async () => ({
   default: byPath((await import('@/features/audio/components/AudioDocument')).AudioDocument),
 }))
 
-const ModelDocument = lazy(async () => ({
-  default: byPath((await import('@/features/model/ModelDocument')).ModelDocument),
+const ModelSceneDocument = lazy(async () => ({
+  default: byPath((await import('@/features/model/ModelSceneDocument')).ModelSceneDocument),
 }))
 
 const CharacterDocument = lazy(async () => ({
@@ -154,7 +155,7 @@ const DOCUMENT_COMPONENTS: Record<DocumentKind, DocumentPanel> = {
   hlodLayer: panelFor(HlodLayerDocument),
   audio: panelFor(AudioDocument),
   character: panelFor(CharacterDocument),
-  model: panelFor(ModelDocument),
+  model: panelFor(ModelSceneDocument),
 }
 
 /** A file that fell beside the tabs: filed where the drop asked, and left alone. */
@@ -164,11 +165,14 @@ const onReady = (event: DockviewReadyEvent): void => setDocumentsApi(event.api)
 
 /** The centre: document tabs. The level tab follows the open level. */
 export function DocumentArea() {
-  const path = useLevelStore(state => state.path)
-  const dirty = useLevelStore(isLevelDirty)
+  const path = useLevelStore(scenePathOf)
+  // The scene's own, edited or waiting behind a model open as a scene.
+  const dirty = useLevelStore(state => isDocumentDirty(state, SCENE_DOCUMENT))
   const dock = useRef<HTMLDivElement>(null)
   useDockWithSize(dock)
   useLoneTabGestures(dock)
+  // The document edited is the front tab's: the scene's, or a model's open as a scene.
+  useEffect(followFrontTab, [])
 
   useEffect(() => {
     if (path) openDocument('level', path, fileTitleOf(path))

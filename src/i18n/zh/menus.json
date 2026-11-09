@@ -57,7 +57,8 @@
       "bookmarkSet": "设置书签",
       "bookmarkJump": "跳转到书签",
       "bookmarkClear": "清除书签",
-      "bookmarkClearHint": "移除场景中的所有书签。⌘Z 可将它们恢复。"
+      "bookmarkClearHint": "移除场景中的所有书签。⌘Z 可将它们恢复。",
+      "separate": "分离为碎块"
     },
     "actor": "Actor",
     "window": "窗口",
@@ -103,7 +104,8 @@
       "delete": "移除前台标签页中所有已选内容。不会真正丢失：⌘Z 可将其恢复。",
       "group": "将前台标签页中选中的内容归入同一组：场景中的 Actor，或图片的图层。⌘Z 撤销此次编组。",
       "ungroup": "取消前台标签页中所选组的编组；组内原有的内容保持在原位，不会移动。",
-      "selectAll": "选中前台标签页中的全部内容：场景中的 Actor、材质的节点……"
+      "selectAll": "选中前台标签页中的全部内容：场景中的 Actor、材质的节点……",
+      "separate": "将所选模型部件按松散碎块切开，每块成为使用相同材质的对象；⌘Z 可重新合并。"
     },
     "showFlags": {
       "icons": "图标",
@@ -127,7 +129,8 @@
       "nothingToRedo": "没有可重做的内容。",
       "noGame": "没有正在运行的游戏。",
       "editorView": "请先退出游戏视图。",
-      "copyFirst": "请先复制一个 Actor。"
+      "copyFirst": "请先复制一个 Actor。",
+      "selectPart": "请先选择以场景方式打开的模型中的一个部件。"
     }
   },
   "menu": {

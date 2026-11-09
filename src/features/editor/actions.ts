@@ -247,7 +247,7 @@ export const EDITOR_ACTIONS: ActionDef[] = [
     run: ({ mode }) => {
       // Refused rather than answered while nothing on screen changes, as ADS refuses a scene tool
       // off a scene: the mode's panel and brush live in the level's tab, hidden behind this one.
-      if (mode !== 'select' && !meets('levelDocument', panelStateOf())) {
+      if (mode !== 'select' && !meets('sceneDocument', panelStateOf())) {
         const front = useFrontDocument.getState().id
         const held = front ? documentOf(front)?.path : undefined
         throw new Error(

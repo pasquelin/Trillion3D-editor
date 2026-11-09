@@ -5,9 +5,16 @@ import { loadEngine } from '@/engine/loadEngine'
 import type { ScreenBox } from '@/engine/marqueeSelection'
 import { createViewport, type Viewport } from '@/engine/viewport'
 import { onSkyChange } from '@/features/skybox/onSkyChange'
-import { setViewportStatus, type ViewportStatus } from '@/engine/viewportRegistry'
-import { editLevel, selectActors, useLevelStore } from '@/stores/level'
+import { currentViewport, setViewportStatus, type ViewportStatus } from '@/engine/viewportRegistry'
+import {
+  editLevel,
+  levelDocumentState,
+  SCENE_DOCUMENT,
+  selectActors,
+  useLevelStore,
+} from '@/stores/level'
 import { duplicateActors, setTransforms } from '@/model/edits'
+import { EDITOR_LOOK } from '@/model/factory'
 import { NOTHING_ISOLATED } from '@/engines/scene/isolation'
 import { useSettings } from '@/stores/appearance'
 import { NO_HLOD_VIEW, useEditorStore, writeLog } from '@/stores/editor'
@@ -66,11 +73,18 @@ function marqueeSource(): MarqueeSource & { set: (box: ScreenBox | null) => void
   }
 }
 
+/** Whether `document` is the one edited now: the one whose viewport the actions reach. */
+const isEdited = (document: string): boolean => useLevelStore.getState().document === document
+
 /**
  * Mounts the engine's viewport on a canvas and keeps it in step with the stores: the level and
- * selection flow in, picks and moves flow back out as edits.
+ * selection of `document` — the scene, or a model open as one — flow in, picks and moves flow back
+ * out as edits. Its view is the one the actions reach while its document is edited.
  */
-export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
+export function useViewport(
+  canvas: RefObject<HTMLCanvasElement | null>,
+  document: string,
+): {
   viewport: Viewport | null
   status: ViewportStatus
   marquee: MarqueeSource
@@ -79,16 +93,20 @@ export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
   const [status, setStatus] = useState<ViewportStatus>('starting')
   const [marquee] = useState(marqueeSource)
   const placed = useRef<string | null>(null)
+  const edited = useLevelStore(state => state.document === document)
 
   useEffect(() => {
     const target = canvas.current
     if (!target) return
+    const say = (next: ViewportStatus, made: Viewport | null = null) => {
+      if (isEdited(document)) setViewportStatus(next, made)
+    }
     if (!('gpu' in navigator)) {
       setStatus('unsupported')
-      setViewportStatus('unsupported')
+      say('unsupported')
       return
     }
-    setViewportStatus('starting')
+    say('starting')
     let disposed = false
     let made: Viewport | null = null
     const start = async () => {
@@ -111,29 +129,37 @@ export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
           paintedSkies: PAINTED_SKIES,
           watchFiles: drawnFiles,
         })
-        setViewportStatus('ready', made)
+        if (document !== SCENE_DOCUMENT) made.lightAsStudio()
+        // Its document edited, it is the actions' view: the takeover below says so.
         setViewport(made)
         setStatus('ready')
       } catch (error) {
         writeLog('error', 'viewport', messageOf(error))
         setStatus('failed')
-        setViewportStatus('failed')
+        say('failed')
       }
     }
     void start()
     return () => {
       disposed = true
-      setViewportStatus('closed')
+      // Another document's view, the one edited now, stays the actions'.
+      if (made && currentViewport() === made) setViewportStatus('closed')
       made?.dispose()
     }
-  }, [canvas])
+  }, [canvas, document])
+
+  // The view the actions reach is the edited document's: it takes over as its tab comes forward.
+  useEffect(() => {
+    if (viewport && edited && currentViewport() !== viewport) setViewportStatus('ready', viewport)
+  }, [viewport, edited])
 
   useEffect(() => {
     if (!viewport) return
     let synced: { level: Level; selection: readonly string[] } | null = null
     const sync = () => {
-      const { level, selection, path } = useLevelStore.getState()
-      if (!level) return
+      const state = levelDocumentState(document)
+      if (!state?.level) return
+      const { level, selection, path } = state
       // The store also holds the padlocks and the history: the view follows the level alone.
       if (synced?.level === level && synced.selection === selection && path === placed.current)
         return
@@ -154,14 +180,16 @@ export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
             projection: 'perspective',
             hlodView: NO_HLOD_VIEW,
           })
-        if (level.editorCamera)
-          viewport.placeCamera(level.editorCamera.position, level.editorCamera.target)
-        else viewport.frame([])
+        // One with no eye of its own — a model open as a scene — is framed whole from a new
+        // scene's three-quarter view, never from wherever the engine's eye starts.
+        const look = level.editorCamera ?? EDITOR_LOOK
+        viewport.placeCamera(look.position, look.target)
+        if (!level.editorCamera) viewport.frame([])
       }
     }
     sync()
     return useLevelStore.subscribe(sync)
-  }, [viewport])
+  }, [viewport, document])
 
   useEffect(() => {
     if (!viewport) return
@@ -220,17 +248,21 @@ export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
     return useEditorStore.subscribe(apply)
   }, [viewport])
 
+  // What follows the level edited lives only while this view's document is the one edited: a model
+  // edited beside the scene neither stops nor restarts the scene's effects, sounds and motions.
+  const live = edited ? viewport : null
   // The level's particle effects, played live in the editor's viewport.
-  useEffect(() => (viewport ? attachViewportEffects(viewport) : undefined), [viewport])
+  useEffect(() => (live ? attachViewportEffects(live) : undefined), [live])
   // The models' animations, ticked live in the editor's viewport.
-  useEffect(() => (viewport ? attachViewportAnimation(viewport) : undefined), [viewport])
+  useEffect(() => (live ? attachViewportAnimation(live) : undefined), [live])
   // The selected sound's attenuation, and the scene's sounds while real-time audio is on.
-  useEffect(() => (viewport ? attachViewportSounds(viewport) : undefined), [viewport])
+  useEffect(() => (live ? attachViewportSounds(live) : undefined), [live])
   // The selected object's loading distance, a level circle at its height.
-  useEffect(() => (viewport ? attachViewportLoading(viewport) : undefined), [viewport])
+  useEffect(() => (live ? attachViewportLoading(live) : undefined), [live])
   // The scene's built HLOD, drawn in place of its model actors while none of them changed since.
+  // It follows the scene, edited or not (`followBuiltWorld`); a model has none.
   useEffect(() => {
-    if (!viewport) return
+    if (!viewport || document !== SCENE_DOCUMENT) return
     const stopFollowing = followBuiltWorld()
     const apply = () => {
       const { built } = useBuiltWorld.getState()
@@ -247,7 +279,7 @@ export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
       stopFollowing()
       useBuiltWorld.setState({ built: null })
     }
-  }, [viewport])
+  }, [viewport, document])
 
   // ADS's « Taille des poignées », taken at once, as ADS's `configure` does.
   useEffect(() => {
@@ -286,7 +318,7 @@ export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
     let left = false
     const apply = async () => {
       const project = useProjectStore.getState().project
-      const level = useLevelStore.getState().level
+      const level = levelDocumentState(document)?.level ?? null
       // Each edit of the level or the project lands here: only a new settings object is read.
       const next = [project?.engine, level?.settings.engine]
       if (sources && sameOrder(sources, next)) return
@@ -310,7 +342,7 @@ export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
       offLevel()
       offProject()
     }
-  }, [viewport])
+  }, [viewport, document])
 
   return { viewport, status, marquee }
 }

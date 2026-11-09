@@ -43,7 +43,8 @@
       "setActorPartition": "Bir aktörün HLOD’unu ve yüklemesini ayarla",
       "setDefaultHlodLayer": "Sahnenin HLOD katmanını seç",
       "setHlodForever": "Son HLOD maketini sonsuz mesafede çiz",
-      "buildHlod": "Sahnenin HLOD’larını oluştur"
+      "buildHlod": "Sahnenin HLOD’larını oluştur",
+      "separate": "Parçalara ayır"
     },
     "project": {
       "list": "Projeleri listele",
@@ -225,8 +226,7 @@
       "setHlodLayers": "Bir modelin HLOD katmanlarını ayarla",
       "renameHlodLayer": "Bir HLOD katmanını yeniden adlandır",
       "setPartitionGrids": "Bir modelin akış ızgaralarını ayarla",
-      "renameGrid": "Bir akış ızgarasını yeniden adlandır",
-      "showModelSettings": "Derleme ayarları…"
+      "renameGrid": "Bir akış ızgarasını yeniden adlandır"
     },
     "gui": {
       "list": "Arayüzleri listele",
@@ -550,7 +550,9 @@
     "model": {
       "setAnimation": "Bir modelin animasyonunu ayarla",
       "listClips": "Bir modelin kliplerini listele",
-      "listImages": "Bir modelin görüntülerini listele"
+      "listImages": "Bir modelin görüntülerini listele",
+      "open": "Bir model aç",
+      "save": "Bir modeli kaydet"
     },
     "animation": {
       "library": "Animasyon kitaplığını listele",

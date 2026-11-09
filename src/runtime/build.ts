@@ -9,6 +9,7 @@ import { isMesh } from './actors'
 import { apartFields, keepApart } from './apartShare'
 import { applyLightFields, applyMaterialFields } from './declaredFields'
 import { dressMesh, type Readiness } from './dress'
+import { engineGeometry, heldGeometry } from './geometryBlocks'
 import { wearLightFunction, wearMaterialFile } from './materialFiles'
 import { inPlaceFields, materialRecipe } from './materialParams'
 import { placesItsMaps, placeUvs, uvPlacement, type UvPlacement } from './uvTiling'
@@ -104,6 +105,10 @@ export function meshGeometry(
   placement: UvPlacement = uvPlacement(actor.material),
   pose?: ArrayLike<number>,
 ) {
+  // A part read from a file draws its own geometry, on its own texture coordinates — its maps were
+  // painted on them. Gone with its document, it draws the box around it, which its size keeps.
+  const block = actor.geometry ? heldGeometry(actor.geometry) : null
+  if (block) return engineGeometry(engine, block)
   const sized = (name: string, at: number) => size(actor, name, at)
   return placeUvs(geometryOf(engine, actor), actor.shape, sized, placement, pose)
 }

@@ -78,25 +78,17 @@ type CompileState = {
   windowOpen: boolean
   /** The source the Compilation window compiles, and whose model's settings it shows. */
   source: string | null
-  /** The model folder whose compile settings window is open (`ModelSettingsWindow`). */
-  inspecting: string | null
 }
 
 export const useCompileStore = create<CompileState>(() => ({
   jobs: [],
   windowOpen: false,
   source: null,
-  inspecting: null,
 }))
 
 /** The source the Compilation window shows. */
 export function chooseSource(source: string | null): void {
   useCompileStore.setState({ source })
-}
-
-/** Opens the compile settings window of the model `folder`, or closes it with null. */
-export function inspectModel(folder: string | null): void {
-  useCompileStore.setState({ inspecting: folder })
 }
 
 const LOG_LIMIT = 300
@@ -160,6 +152,18 @@ export const newestCompileOf = (
 ): CompileJob | null =>
   // Found, not filtered: it runs at each progress tick of every job.
   jobs.find(job => test(job) && isOpenProject(job.project)) ?? null
+
+/** The compile still running into the model folder `folder` of the open project among `jobs`. */
+const runningIn = (jobs: readonly CompileJob[], folder: string): CompileJob | null =>
+  newestCompileOf(jobs, job => job.target === folder && !isFinal(job))
+
+/** The compile still running into the model folder `folder` of the open project, if one is. */
+export const runningCompileOf = (folder: string): CompileJob | null =>
+  runningIn(useCompileStore.getState().jobs, folder)
+
+/** The same, followed: whether a compile into `folder` runs, what greys its Recompiler. */
+export const useCompiling = (folder: string | null): boolean =>
+  useCompileStore(state => folder !== null && runningIn(state.jobs, folder) !== null)
 
 /** The same, followed: what a model's tab shows of its compile while it waits on it. */
 export const useNewestCompile = (source: string): CompileJob | null =>

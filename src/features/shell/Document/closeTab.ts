@@ -209,7 +209,7 @@ export async function closeTabAsking(
   // A scene opened into the level's tab while its own was saved: the tab is the other scene's.
   if (!tabHoldsStill(held)) return gone()
   closePanel(documentId(held.kind, held.path))
-  DOCUMENT_KIND_SPECS[held.kind].closed?.()
+  DOCUMENT_KIND_SPECS[held.kind].closed?.(held.path)
   return { closed: held }
 }
 
@@ -222,5 +222,5 @@ export function dropTab(tabId: string): void {
   const io = document ? DOCUMENT_KIND_SPECS[document.kind] : null
   if (document) io?.discard?.(document.path)
   closePanel(tabId)
-  io?.closed?.()
+  if (document) io?.closed?.(document.path)
 }

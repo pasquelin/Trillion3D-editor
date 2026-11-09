@@ -40,6 +40,16 @@ export const needsGroup = () => {
   return needs(found, 'menus.needs.selectGroup')
 }
 
+/** Separating cuts a part of a model open as a scene, whose geometry the editor holds. */
+export const needsPart = () => {
+  const open = level()
+  const found = selection().some(id => {
+    const actor = open && actorById(open, id)
+    return actor && actor.kind === 'mesh' && actor.geometry !== undefined
+  })
+  return needs(found, 'menus.needs.selectPart')
+}
+
 export const needsAttachment = () => {
   const open = level()
   const parent = selection().at(-1)

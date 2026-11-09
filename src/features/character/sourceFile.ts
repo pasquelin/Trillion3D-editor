@@ -67,7 +67,8 @@ function refuseWithoutCompile(): void {
 async function recompile(manifest: string): Promise<unknown> {
   const rebuilt = await runAction(
     'compile.rebuild',
-    { model: modelFolderOfManifest(manifest) },
+    // The edit that asked shows its own row (`withProgress`): no second one for its compile.
+    { model: modelFolderOfManifest(manifest), followed: false },
     'ui',
   )
   if (!rebuilt.ok)
@@ -143,18 +144,6 @@ async function keptOriginals(source: string, models: readonly string[]): Promise
   const paths = models.map(model => originalOf(model, source))
   const kept = await Promise.all(paths.map(async path => (await fs.stat(path)) !== null))
   return paths.filter((_, at) => kept[at])
-}
-
-/** Whether the model's source was changed by an edit, so it can go back — from any of its models. */
-export async function hasOriginal(manifest: string): Promise<boolean> {
-  try {
-    const source = await gltfSourceOf(manifest)
-    return (
-      source !== null && (await keptOriginals(source, await modelsOf(source, manifest))).length > 0
-    )
-  } catch {
-    return false
-  }
 }
 
 /**

@@ -44,7 +44,7 @@ export async function openEntry(
 ): Promise<void> {
   if (entry.asset === 'folder') return void (await run('content.view', { folder: entry.path }))
   if (entry.manifest && isInTrash(entry.path)) return
-  if (entry.manifest) return void (await run('character.open', { model: entry.manifest }))
+  if (entry.manifest) return void (await run('model.open', { model: entry.manifest }))
   const skies = roleFolderOf('skyboxes')
   // No face asked first: the faces walk the project, and most files are no sky to begin with.
   // Unread, no face is known: a picture of the skyboxes folder then opens as its sky.

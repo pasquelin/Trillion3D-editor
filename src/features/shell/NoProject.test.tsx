@@ -34,18 +34,26 @@ describe('a panel that needs a project and has none', () => {
     expect(screen.getByText('Ouvrez un projet pour générer.')).toBeInTheDocument()
   })
 
-  it('offers both ways to get one', () => {
+  it('offers both ways to get one, on the start screen', () => {
     settled()
-    render(<NoProject icon={mdiCreationOutline} message="Ouvrez un projet pour générer." />)
+    render(<NoProject icon={mdiCreationOutline} message="Ouvrez un projet." offers />)
 
     expect(screen.getByRole('button', { name: 'Ouvrir un projet' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Créer un projet' })).toBeInTheDocument()
   })
 
+  // The start screen beside it offers them: a second pair asks the same question twice.
+  it('offers no way of its own in a panel', () => {
+    settled()
+    render(<NoProject icon={mdiCreationOutline} message="Ouvrez un projet pour générer." />)
+
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
   it.each(GESTURES)('%s opens the project browser', async (label, gesture) => {
     settled()
 
-    render(<NoProject icon={mdiCreationOutline} message="Ouvrez un projet." />)
+    render(<NoProject icon={mdiCreationOutline} message="Ouvrez un projet." offers />)
     await userEvent.click(screen.getByRole('button', { name: label }))
 
     expect(COMMANDS[gesture]).toHaveBeenCalled()
@@ -57,7 +65,7 @@ describe('a panel that needs a project and has none', () => {
    * create a project to someone who already had one — for as long as the reopening took.
    */
   it('says nothing before the last project has been looked for', () => {
-    render(<NoProject icon={mdiCreationOutline} message="Ouvrez un projet pour générer." />)
+    render(<NoProject icon={mdiCreationOutline} message="Ouvrez un projet pour générer." offers />)
 
     expect(screen.queryByText('Ouvrez un projet pour générer.')).not.toBeInTheDocument()
     expect(screen.queryByRole('button')).toBeNull()

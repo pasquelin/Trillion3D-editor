@@ -192,9 +192,10 @@ compiler in `TRILLION3D_COMPILER_BIN`, then in the Trillion3D checkout named in 
   `compile.renameGrid` (its streaming grids), `compile.listObjects` and `compile.setObjectSettings`
   (each object, whatever the source's format, by its node's name, or by its rank `index` when no
   name is its own: HLOD layer, inclusion, keep as itself, spatial loading,
-  runtime grid, draw distances, far field), `compile.rebuild` (Build HLODs for that
-  model) and `compile.showModelSettings`. A model is named by its folder, a file inside it or its
-  source. `runtimeGrid` also takes a preset distance (`VeryNear`, `Near`, `Medium`, `Far`,
+  runtime grid, draw distances, far field) and `compile.rebuild` (Build HLODs for that
+  model). A model is named by its folder, a file inside it or its source. `model.open` opens a
+  glTF model as a scene, in its own tab: its nodes are actors there, edited by the scene's
+  actions. `runtimeGrid` also takes a preset distance (`VeryNear`, `Near`, `Medium`, `Far`,
   `VeryFar`, `Horizon`, `Distant`), made into a grid.
 - A scene's loading and HLOD: HLOD layers are `.hlod.json` files (`hlodLayer.list`,
   `hlodLayer.get`, `hlodLayer.create`, `hlodLayer.createChain` — the engine's default chain —,

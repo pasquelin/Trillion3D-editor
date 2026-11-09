@@ -18,6 +18,7 @@ import {
 } from '@/features/code/codeModels'
 import { dataTableDocuments } from '@/features/dataTable/dataTableDocuments'
 import { hlodLayerDocuments } from '@/features/hlod/hlodLayerDocuments'
+import { closeModelScene, moveModelScene, rereadModelScene } from '@/features/model/modelScene'
 import { rereadGui } from '@/features/gui/guiFiles'
 import { handsOff } from '@/features/image/actionSupport'
 import {
@@ -52,11 +53,17 @@ import { parseLevel, type Level } from '@/model/level'
 import { isSavingLevel, readLevelFile } from '@/project/levelFiles'
 import {
   closeLevel,
-  editLevel,
+  editLevelDocument,
+  isDocumentDirty,
   isLevelDirty,
-  markLevelSaved,
+  levelDocumentState,
+  modelDocumentKey,
+  moveLevelDocument,
   openLevel,
-  revertLevel,
+  openModelPaths,
+  revertLevelDocument,
+  SCENE_DOCUMENT,
+  scenePathOf,
   useLevelStore,
 } from '@/stores/level'
 import { canvasSteps, forgetCanvas, isCanvasDirty, useCanvases } from '@/stores/canvases'
@@ -124,8 +131,8 @@ export type DocumentKindSpec = {
   savesBeside?(path: string): boolean
   /** Its edits thrown away: the file is read again the next time it is opened. */
   discard?(path: string): void
-  /** What closing its tab takes down besides the tab. */
-  closed?(): void
+  /** What closing the tab of `path` takes down besides the tab. */
+  closed?(path: string): void
   /** The files it holds a document for, a tab open on it or not (an agent edits without one). */
   held?(): readonly string[]
   /** Whether what it holds of `path` is work its file does not have. */
@@ -206,8 +213,8 @@ function heldCode(path: string): unknown {
 
 /** Whether the open scene is `path` and holds nothing its file lacks: one written from outside is read again. */
 function rereadable(path: string): boolean {
-  const state = useLevelStore.getState()
-  return state.path === path && !isLevelDirty(state) && !isSavingLevel(path)
+  const scene = levelDocumentState(SCENE_DOCUMENT)
+  return scene?.path === path && !isLevelDirty(scene) && !isSavingLevel(path)
 }
 
 /**
@@ -215,14 +222,12 @@ function rereadable(path: string): boolean {
  * undo step, still saved when it was and `written` says its file took the same rewrite.
  */
 function rewriteLevel(path: string, follow: <T>(held: T) => T, written: boolean): void {
-  const state = useLevelStore.getState()
-  if (!state.level || state.path !== path) return
-  const next = follow(state.level)
-  const parsed = next === state.level ? null : parseLevel(next)
-  if (!parsed?.ok) return
-  const saved = !isLevelDirty(state) && written
-  editLevel('files.move', () => parsed.level)
-  if (saved) markLevelSaved()
+  // The scene's, waiting behind a model open as a scene or not.
+  const scene = levelDocumentState(SCENE_DOCUMENT)
+  if (!scene?.level || scene.path !== path) return
+  const next = follow(scene.level)
+  const parsed = next === scene.level ? null : parseLevel(next)
+  if (parsed?.ok) editLevelDocument(SCENE_DOCUMENT, 'files.move', () => parsed.level, written)
 }
 
 /**
@@ -241,27 +246,27 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     creates: 'level',
     action: 'level.save',
     // The scene stays open on what its file holds: nothing unsaved, a reload is not refused again.
+    // The scene's own document, edited or waiting behind a model open as a scene.
     discard: path => {
-      if (useLevelStore.getState().path === path) revertLevel()
+      if (scenePathOf(useLevelStore.getState()) === path) revertLevelDocument(SCENE_DOCUMENT)
     },
     closed: () => {
       stopPlay()
       closeLevel()
     },
     held: () => {
-      const { path } = useLevelStore.getState()
+      const path = scenePathOf(useLevelStore.getState())
       return path ? [path] : []
     },
-    isDirty: path => {
-      const state = useLevelStore.getState()
-      return state.path === path && isLevelDirty(state)
-    },
+    isDirty: path =>
+      scenePathOf(useLevelStore.getState()) === path &&
+      isDocumentDirty(useLevelStore.getState(), SCENE_DOCUMENT),
     read: path => {
-      const { path: open, level } = useLevelStore.getState()
-      return open === path && level ? level : undefined
+      const scene = levelDocumentState(SCENE_DOCUMENT)
+      return scene?.path === path && scene.level ? scene.level : undefined
     },
     move: (from, to) => {
-      if (useLevelStore.getState().path === from) useLevelStore.setState({ path: to })
+      if (scenePathOf(useLevelStore.getState()) === from) moveLevelDocument(SCENE_DOCUMENT, to)
     },
     rewrite: rewriteLevel,
     reread: async path => {
@@ -328,8 +333,18 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
       },
     },
   },
-  // Nothing to save: a model is seen on its tab, and its file is not edited there.
-  model: { opens: ['model'] },
+  // A model open as a scene, written back into its file; its tab closed, its document and
+  // geometry go.
+  model: {
+    opens: ['model'],
+    action: 'model.save',
+    discard: path => revertLevelDocument(modelDocumentKey(path)),
+    move: moveModelScene,
+    reread: rereadModelScene,
+    closed: closeModelScene,
+    held: openModelPaths,
+    isDirty: path => isDocumentDirty(useLevelStore.getState(), modelDocumentKey(path)),
+  },
   gui: {
     opens: ['gui'],
     creates: 'gui',

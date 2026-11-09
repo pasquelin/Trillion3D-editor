@@ -5,7 +5,7 @@ import type { MoveOutcome } from '@/project/fileOps'
 import { movedHint } from '@/project/layoutMigration'
 import { refreshRoles } from '@/project/roleFolders'
 import { followerOf } from '@/project/storedPaths'
-import { useLevelStore } from '@/stores/level'
+import { scenePathOf, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import {
   basename,
@@ -44,7 +44,7 @@ export function refuseTrash(path: string): void {
 
 /** Refuses removing what the editor stands on: the open scene and the start scene. */
 export function refuseRemoving(path: string): void {
-  const open = useLevelStore.getState().path
+  const open = scenePathOf(useLevelStore.getState())
   if (open && isInside(open, path))
     throw new Error(`${open} is the open scene: open another scene before deleting it`)
   const start = useProjectStore.getState().project?.startLevel

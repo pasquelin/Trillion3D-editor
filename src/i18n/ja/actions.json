@@ -43,7 +43,8 @@
       "setActorPartition": "アクターのHLODと読み込みを設定",
       "setDefaultHlodLayer": "シーンのHLODレイヤーを選択",
       "setHlodForever": "最後のHLODモデルを無限遠に描画",
-      "buildHlod": "シーンのHLODをビルド"
+      "buildHlod": "シーンのHLODをビルド",
+      "separate": "パーツに分離"
     },
     "project": {
       "list": "プロジェクトを一覧",
@@ -225,8 +226,7 @@
       "setHlodLayers": "モデルのHLODレイヤーを設定",
       "renameHlodLayer": "HLODレイヤーの名前を変更",
       "setPartitionGrids": "モデルのストリーミググリッドを設定",
-      "renameGrid": "ストリーミググリッドの名前を変更",
-      "showModelSettings": "コンパイル設定…"
+      "renameGrid": "ストリーミググリッドの名前を変更"
     },
     "gui": {
       "list": "インターフェースを一覧",
@@ -550,7 +550,9 @@
     "model": {
       "setAnimation": "モデルのアニメーションを設定",
       "listClips": "モデルのクリップを一覧",
-      "listImages": "モデルの画像を一覧"
+      "listImages": "モデルの画像を一覧",
+      "open": "モデルを開く",
+      "save": "モデルを保存"
     },
     "animation": {
       "library": "アニメーション ライブラリを一覧",

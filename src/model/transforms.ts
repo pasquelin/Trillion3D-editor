@@ -19,13 +19,14 @@ export function rotated([x, y, z]: Vec3, [qx, qy, qz, qw]: Quat): Vec3 {
   return [turned.x, turned.y, turned.z]
 }
 
-function eulerOf(q: Quat): Vec3 {
+/** A rotation's Euler angles in degrees, XYZ, as the level writes them. */
+export function eulerOf(q: Quat): Vec3 {
   const { x, y, z } = eulerOfQuat(q)
   return [tidy(x / DEG), tidy(y / DEG), tidy(z / DEG)]
 }
 
 /** Rounded off the float noise a round trip leaves, so 90° reads 90 in the Details panel. */
-const tidy = (value: number): number => Math.round(value * 1e6) / 1e6 || 0
+export const tidy = (value: number): number => Math.round(value * 1e6) / 1e6 || 0
 
 export function composedTransform(parent: Transform, child: Transform): Transform {
   const turn = quatOf(parent.rotation)

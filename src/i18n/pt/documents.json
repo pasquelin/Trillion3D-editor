@@ -28,7 +28,9 @@
       "compiling": "Compilando o modelo…",
       "writing": "Gravando o modelo compilado…",
       "notCompiled": "Este modelo não pôde ser compilado: o registro de saída indica o motivo.",
-      "details": "Os detalhes aparecem quando o modelo terminar de compilar."
+      "details": "Os detalhes aparecem quando o modelo terminar de compilar.",
+      "notOpened": "Este modelo não abre: o registro de saída indica o motivo.",
+      "leftOut": "{{path}}: o arquivo não mantém {{names}} como estão — uma luz ou uma câmera vira um nó vazio no seu lugar, os componentes ficam só na cena aberta."
     },
     "new": "Novo documento",
     "newKinds": "Tipos de documento",
