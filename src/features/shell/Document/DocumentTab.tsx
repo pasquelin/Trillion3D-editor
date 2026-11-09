@@ -1,4 +1,4 @@
-import { mdiAccountCogOutline, mdiClose } from '@mdi/js'
+import { mdiClose } from '@mdi/js'
 import type { IDockviewPanelHeaderProps } from 'dockview-react'
 import type { TFunction } from 'i18next'
 import { useEffect, useState, type MouseEvent } from 'react'
@@ -61,7 +61,8 @@ function glyphOf(documentId: string, t: TFunction): TabGlyph | null {
     case 'audio':
       return { icon, label: t('documents.kinds.audio') }
     case 'character':
-      return { icon: mdiAccountCogOutline, label: t('documents.kinds.character') }
+      // Any model opens here, a car as well as a person: it says what it is, a model.
+      return { icon: KIND_ICON.model, label: t('documents.kinds.model') }
     case 'model':
       return { icon, label: t('documents.kinds.model') }
     case 'code':

@@ -521,7 +521,10 @@
       "sharedStages_other": "{{count, number}} objetos seguem estas etapas, incluindo este: alterá-las aqui as altera para todos.",
       "build": "Gerar os HLOD",
       "rebuild": "Regenerar os HLOD",
-      "rebuildHint": "Refaz as maquetes da cena vistas de longe, com estas distâncias. Roda em segundo plano: você pode continuar trabalhando, a linha na parte de baixo da tela mostra o andamento."
+      "rebuildHint": "Refaz as maquetes da cena vistas de longe, com estas distâncias. Roda em segundo plano: você pode continuar trabalhando, a linha na parte de baixo da tela mostra o andamento.",
+      "buildRow": "HLOD da cena",
+      "buildRunning": "Já há uma geração em andamento: a linha na parte de baixo da tela mostra o progresso.",
+      "builtUpToDate": "Os HLOD estão atualizados. Mude uma distância ou mova um prédio para poder regenerá-los."
     }
   }
 }
