@@ -14,6 +14,7 @@ import { PARTICLE_SYSTEM_EXTENSION } from './particleSystem'
 import { EngineSettings, JsonValue } from './level'
 import { SEQUENCE_EXTENSION } from './sequence'
 import { ProjectAudio } from './sound'
+import { FLOAT_PICTURE_EXTENSIONS } from '@shared/domain/floatPicture'
 
 /**
  * A project is a folder, laid out as AI Desktop Studio lays one: `.project.json` at the root and,
@@ -190,10 +191,20 @@ export const DECODED_PICTURE_EXTENSIONS: readonly string[] = [
 ]
 /**
  * Whether a file is one of those: its own picture in the Content Browser, painted by the image
- * editor. A film, a KTX2 or an HDR is shown, not edited.
+ * editor. A film or a KTX2 is shown, not edited.
  */
 export const isDecodedPicture = (path: string): boolean =>
   DECODED_PICTURE_EXTENSIONS.includes(extname(path))
+/**
+ * Whether a file is a picture of floats — a `.hdr` or a `.exr` sky — which the image editor paints
+ * in floats (`CanvasState.depth`) and saves back as it was. Not a picture the page decodes: its
+ * thumbnail is drawn, and an `.exr` is no texture to the rest of the project (`isSkyPicture`).
+ */
+export const isFloatPicture = (path: string): boolean =>
+  FLOAT_PICTURE_EXTENSIONS.includes(extname(path))
+/** Whether the image editor paints a file: a picture the page decodes, or one of floats. */
+export const isPaintedPicture = (path: string): boolean =>
+  isDecodedPicture(path) || isFloatPicture(path)
 const IMAGE_EXTENSIONS = [...DECODED_PICTURE_EXTENSIONS, '.ktx2', '.hdr']
 /** What the model compiler reads (docs/compiler/input-formats.md of the engine). */
 export const MODEL_EXTENSIONS = [

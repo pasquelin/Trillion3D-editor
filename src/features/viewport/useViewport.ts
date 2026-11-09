@@ -19,7 +19,7 @@ import { attachViewportLoading } from '@/features/level/viewportLoading'
 import { gizmoSnap } from './snapping'
 import { applyEngineSettings, mergedSettings } from '@/engine/engineSettings'
 import { loadEngineSchema } from '@/engine/engineSchema'
-import { onPictureLook } from '@/stores/livePictures'
+import { onPictureLook, PAINTED_SKIES } from '@/stores/livePictures'
 import { useProjectStore } from '@/stores/project'
 import type { Level } from '@/model/level'
 import { messageOf } from '@shared/guards'
@@ -90,6 +90,7 @@ export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
           onDuplicateDrag: (ids, gesture) =>
             editLevel(gesture, level => duplicateActors(level, ids).level),
           watchSky: onSkyChange,
+          paintedSkies: PAINTED_SKIES,
           watchFiles: onPictureLook,
         })
         setViewportStatus('ready', made)

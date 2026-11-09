@@ -122,6 +122,7 @@ export abstract class CanvasMasks extends CanvasStructure {
     if (!this.view.maskAlone || !state || !layer || !mask) {
       this.maskAlone?.destroy({ children: true, texture: false, textureSource: false })
       this.maskAlone = null
+      this.viewScreen(true)
       return
     }
 
@@ -144,6 +145,8 @@ export abstract class CanvasMasks extends CanvasStructure {
       greys.setFromMatrix(matrixOf(this.surfaceMatrix(layer, true, mask)))
     }
     this.maskAlone = shown
+    // A coverage in greys, shown as it is held: no light for the view to expose.
+    this.viewScreen(false)
     // Last, so on top of the picture whatever was restacked under it.
     this.world.addChild(shown)
   }

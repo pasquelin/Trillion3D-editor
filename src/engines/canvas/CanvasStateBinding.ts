@@ -1,6 +1,7 @@
 import {
   type Application,
   Container,
+  type Filter,
   Graphics,
   type ICanvas,
   Matrix,
@@ -34,8 +35,17 @@ import { NO_GESTURE, FALLBACK_COLORS, FALLBACK_RULER_FONT } from './canvasEngine
 import type { ClipProxy, Gesture, Stroke, Tip, Working } from './canvasEngineSupport2'
 import { footprinting } from './footprint'
 import { SpareTiles } from './strokeBuffer'
-import { straightCanvas, straighteningPass, straightPixels, type ReadOptions } from './readback'
+import {
+  readFloat,
+  straightCanvas,
+  straighteningPass,
+  straightPixels,
+  type FloatRead,
+  type ReadOptions,
+} from './readback'
 import type { RgbaImage } from '@shared/domain/png'
+import { isFloatFormat, surfaceFormatOf, type SurfaceFormat } from './surfaceFormat'
+import type { ViewTransform } from './viewTransform'
 
 export abstract class CanvasStateBinding {
   protected abstract scene(): OverlayScene | null
@@ -183,6 +193,78 @@ export abstract class CanvasStateBinding {
    * (`registerStrokeBlends`): WebGL 2. Without them, every write is refused (`paintNoWebGL`).
    */
   protected strokeBlends = false
+
+  /**
+   * The format the picture's surfaces hold their pixels in: bytes, or the half or full floats of a
+   * float picture (`CanvasState.depth`) — what every texture made of a surface takes too.
+   */
+  protected get surfaceFormat(): SurfaceFormat {
+    return this.heldIn ?? surfaceFormatOf(this.state?.depth)
+  }
+
+  /**
+   * The format a float picture is held in when the page cannot hold its own, set once mounted
+   * (`holdFloats`): half floats where full ones neither blend nor filter, bytes where no float
+   * draws at all. Null: its depth's own.
+   */
+  protected heldIn: SurfaceFormat | null = null
+
+  /** Whether the picture's surfaces hold light in floats: painted, graded and read in linear light. */
+  protected get linear(): boolean {
+    return isFloatFormat(this.surfaceFormat)
+  }
+
+  /**
+   * Whether the page holds the picture's light in floats (`holdFloats`): held in bytes instead, it
+   * is shown, cut at 1, but every write and every save is refused (`paintNoFloat`). Always for a
+   * picture of bytes.
+   */
+  protected get floatsHeld(): boolean {
+    return !this.state?.depth || this.linear
+  }
+
+  /** What a float picture is shown through on the screen (`viewTransform`), once mounted. */
+  protected viewing: ViewTransform | null = null
+
+  /** Whether the screen is shown through `viewing` now (`viewScreen`). */
+  private screenViewed = false
+
+  /**
+   * The screen shown through the view of a float picture, or not — while it shows a mask alone, a
+   * coverage in greys, which no exposure, curve or encoding of light concerns.
+   */
+  protected viewScreen(viewed: boolean): void {
+    if (!this.viewing || viewed === this.screenViewed) return
+    this.screenViewed = viewed
+    this.screenClip.filters = viewed ? [this.viewing] : []
+  }
+
+  /** What shows a float picture's light as the eye sees it wears: its view; nothing, on bytes. */
+  protected get viewPasses(): Filter[] {
+    return this.viewing ? [this.viewing] : []
+  }
+
+  /**
+   * `run` with `node` read as the screen shows a float picture: through its view. What it is hung
+   * on wears no pass of its own — the world, a holder made for the read.
+   */
+  protected throughView<T>(node: Container, run: () => T): T {
+    if (!this.viewing) return run()
+    node.filters = this.viewPasses
+    try {
+      return run()
+    } finally {
+      node.filters = null
+    }
+  }
+
+  /**
+   * What `read` draws of a float picture, read back as full floats, straight, in the format its
+   * surfaces hold (`readFloat`).
+   */
+  protected readLight(renderer: Renderer, read: FloatRead) {
+    return readFloat(renderer, read, this.straightening, this.surfaceFormat)
+  }
 
   protected readonly overlay = new CanvasOverlay(() => this.scene())
 

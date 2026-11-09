@@ -59,7 +59,8 @@ import {
 } from './actionSupport'
 import { stemOf } from './imageFiles'
 import { layerNodes, levelIndexOf, levelSize } from './layerNodes'
-import { cleared, namesOf } from './layerRules'
+import { blendRefusal, cleared, namesOf, throwRefusal } from './layerRules'
+import { FLOAT_BLENDS } from '@/engines/canvas/floatRules'
 
 /**
  * The Layers panel as agents drive it — ADS's layer stack: add, delete, duplicate, rename,
@@ -313,7 +314,7 @@ export const LAYER_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'image.setLayer',
     title: 'actions.image.setLayer',
-    description: `Sets what a layer of a picture is: shown or hidden (visible), its opacity and fill opacity (0 to 1), its blend mode (${BLEND_MODES.join(', ')}), clipped to the layer under it, its locks (pixels: no paint; position: no move; alpha: transparency kept), its place (x, y in picture pixels, rotation in degrees, scaleX, scaleY). An adjustment layer’s settings are image.setAdjustment’s. What is left out is kept. With layerIds, every field given is set on each of them. Every field given is ONE undo step together.`,
+    description: `Sets what a layer of a picture is: shown or hidden (visible), its opacity and fill opacity (0 to 1), its blend mode (${BLEND_MODES.join(', ')}; on a float picture — a .hdr, a .exr — only ${FLOAT_BLENDS.join(', ')}, the others reading tones between 0 and 1), clipped to the layer under it, its locks (pixels: no paint; position: no move; alpha: transparency kept), its place (x, y in picture pixels, rotation in degrees, scaleX, scaleY). An adjustment layer’s settings are image.setAdjustment’s. What is left out is kept. With layerIds, every field given is set on each of them. Every field given is ONE undo step together.`,
     input: SET_LAYER,
     risk: 'edit',
     unavailable: noProject,
@@ -323,6 +324,11 @@ export const LAYER_ACTIONS: ActionDef[] = [
       // Each one named, a group and a layer inside it alike: hiding both is what was asked. Left
       // out, the active layer — what Details shows — never the whole pick.
       const layers = layerIds ? namedLayers(chosen, layerId, layerIds) : [layerOf(chosen, layerId)]
+      if (given.blend !== undefined)
+        throwRefusal(
+          blendRefusal(edit.stack(), given.blend),
+          layers.length === 1 ? (layers[0] ?? null) : layers,
+        )
       const parts = layers.flatMap(layer => layerChanges(layer, given))
       if (parts.length === 0) return report(edit.at())
       // One part keeps its own id, so a slider dragged through this action merges its steps.

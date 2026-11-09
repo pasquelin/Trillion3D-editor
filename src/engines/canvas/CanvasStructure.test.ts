@@ -198,15 +198,15 @@ describe('the eyedropper by call', () => {
     canvasGpu().pixels = [0x33, 0x66, 0x99, 255]
     const { engine } = await mounted(TWO_LAYERS)
 
-    expect(engine.colorAt({ x: 4, y: 4 })).toBe(0x336699)
+    expect(engine.pickAt({ x: 4, y: 4 })).toEqual({ color: 0x336699, light: null })
   })
 
   it('answers null where the layer is transparent, or outside it', async () => {
     canvasGpu().pixels = [0x33, 0x66, 0x99, 0]
     const { engine } = await mounted(TWO_LAYERS)
 
-    expect(engine.colorAt({ x: 4, y: 4 })).toBeNull()
-    expect(engine.colorAt({ x: -40, y: 4 })).toBeNull()
+    expect(engine.pickAt({ x: 4, y: 4 })).toBeNull()
+    expect(engine.pickAt({ x: -40, y: 4 })).toBeNull()
   })
 })
 

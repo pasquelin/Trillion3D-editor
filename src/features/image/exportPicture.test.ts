@@ -51,6 +51,7 @@ async function open(layers: Layer[] = STACK): Promise<void> {
     held.generation,
     fakeCanvasHost([], {
       flatten: async (encoding = PNG) => {
+        if (typeof encoding === 'string') throw new Error('a picture of bytes has no float file')
         encoded.push(encoding)
         return encoding.type === 'image/png' ? FLAT : Uint8Array.from([1, 2, 3])
       },

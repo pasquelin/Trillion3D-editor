@@ -1,4 +1,4 @@
-import { Matrix, RenderTexture, type Application, type Sprite } from 'pixi.js'
+import { Matrix, type Application, type Sprite } from 'pixi.js'
 import { mountApplication } from '../core/mount'
 import { onPaletteChange } from '../core/palette'
 import { type CanvasState } from './canvasState'
@@ -6,6 +6,9 @@ import { PixelPatches } from './PixelPatches'
 import { registerStrokeBlends } from './strokeBlends'
 import { sameSize, type Size } from '../core/geometry'
 import { pour } from './canvasEngineSupport2'
+import { floatSupport, poolHeld, renderInFormat } from './floatSurfaces'
+import { BYTES, isFloatFormat, surfaceFormatOf, textureLike } from './surfaceFormat'
+import { viewTransform } from './viewTransform'
 import { mapRect, NO_MAP, type Affine } from './layerSpace'
 import type { LayerSurface } from './canvasEngineSupport1'
 import { CanvasStateBinding } from './CanvasStateBinding'
@@ -82,6 +85,7 @@ export abstract class CanvasDocument extends CanvasStateBinding {
     this.app = app
     this.strokeBlends = registerStrokeBlends(app.renderer)
     if (!this.strokeBlends) this.options.onNoWebGL()
+    this.holdFloats(app)
     this.patches = new PixelPatches(app.renderer, this.options.onPixelsDropped)
     this.screenClip.addChild(this.world)
     this.screenClip.mask = this.frameMask
@@ -102,6 +106,30 @@ export abstract class CanvasDocument extends CanvasStateBinding {
     // the difference between a document that opens paintable and one that opens empty.
     this.reconcile()
     this.render()
+  }
+
+  /**
+   * A float picture's engine set up to hold it in the floats the page can (`floatSupport`): its
+   * own, else halves — where full floats neither blend nor filter, a sky's light kept to three
+   * digits —, its passes drawn in textures of that format (`renderInFormat`), and the screen shown
+   * through the view's exposure and tone map (`viewTransform`) — on the clip around the world,
+   * never on the world, which a save and a read draw. Where no float draws, or where Pixi's pool is
+   * no longer what the passes are kept apart in (`poolHeld`), it is held in bytes of sRGB, shown cut
+   * at 1, and every write and save refused (`paintNoFloat`), the reason said once.
+   */
+  private holdFloats(app: Application): void {
+    const asked = this.surfaceFormat
+    if (!isFloatFormat(asked)) return
+    const pooled = poolHeld()
+    const held = [asked, surfaceFormatOf('half')].find(one => floatSupport(app.renderer, one))
+    const format = pooled ? held : undefined
+    if (format !== asked) this.heldIn = format ?? BYTES
+    // Held in bytes, it is held in sRGB (`bytesOfLight`): no light for the view to show.
+    if (!format) return this.options.onNoFloat(pooled ? 'page' : 'library')
+    renderInFormat(app.renderer, format)
+    this.viewing = viewTransform()
+    this.viewing.show(this.view.exposure, this.view.toneMap)
+    this.viewScreen(true)
   }
 
   /**
@@ -227,7 +255,7 @@ export abstract class CanvasDocument extends CanvasStateBinding {
     const renderer = this.app?.renderer
     if (!renderer) return
     this.abandonStroke()
-    const texture = RenderTexture.create({ width: size.width, height: size.height, resolution: 1 })
+    const texture = textureLike(surface.texture, size)
     if (carry) pour(renderer, surface.texture, texture, carry)
     surface.sprite.texture = texture
     surface.texture.destroy(true)

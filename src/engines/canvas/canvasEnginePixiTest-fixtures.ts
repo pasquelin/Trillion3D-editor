@@ -195,7 +195,7 @@ const targetOf = (target: { id?: number; source?: { id?: number } }): number =>
   target.id ?? target.source?.id ?? -1
 
 /** A render texture of `width` × `height`, counted and listed as every built one is. */
-function builtTexture(width: number, height: number): BuiltTexture {
+function builtTexture(width: number, height: number, format = 'bgra8unorm'): BuiltTexture {
   const id = gpu.texturesCreated
   gpu.texturesCreated += 1
   const texture: BuiltTexture = {
@@ -208,6 +208,7 @@ function builtTexture(width: number, height: number): BuiltTexture {
     // without one never reaches the GPU.
     source: {
       id,
+      format,
       scaleMode: 'linear',
       style: {
         updates: 0,
@@ -505,8 +506,15 @@ const pixiDouble = {
     }
   },
   RenderTexture: {
-    create: (options: { width: number; height: number }) =>
-      builtTexture(options.width, options.height),
+    create: (options: { width: number; height: number; format?: string }) =>
+      builtTexture(options.width, options.height, options.format),
+  },
+  /** Pixi's pool of passing textures, which an engine of floats draws through apart. */
+  TexturePool: {
+    textureOptions: {},
+    _texturePool: {},
+    _poolKeyHash: {},
+    returnTexture: () => undefined,
   },
 }
 

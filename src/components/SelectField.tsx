@@ -86,7 +86,7 @@ const keepShut = {
 function selectOptions<V extends string>(options: readonly SelectOption<V>[]) {
   return runsOf(options).map(({ group, run }, index) => {
     const entries = run.map(option => (
-      <option key={option.value} value={option.value} disabled={option.disabled}>
+      <option key={option.value} value={option.value} disabled={option.disabled} title={option.tip}>
         {option.label}
       </option>
     ))

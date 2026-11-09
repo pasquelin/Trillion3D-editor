@@ -24,7 +24,13 @@
     "repointed_one": "{{count, number}} proje dosyası ({{source}} kullanan: sahne, materyal, gökyüzü…) artık {{path}} kullanıyor",
     "repointed_many": "{{count, number}} proje dosyası ({{source}} kullanan: sahne, materyal, gökyüzü…) artık {{path}} kullanıyor",
     "repointed_other": "{{count, number}} proje dosyası ({{source}} kullanan: sahne, materyal, gökyüzü…) artık {{path}} kullanıyor",
-    "repointFailed": "{{path}} kaydedildi, ancak {{source}} kullanan dosyalar güncellenemedi ({{reason}}): hâlâ {{source}} gösteriyorlar."
+    "repointFailed": "{{path}} kaydedildi, ancak {{source}} kullanan dosyalar güncellenemedi ({{reason}}): hâlâ {{source}} gösteriyorlar.",
+    "noFloat": "Bu görüntü kayan noktalı değerlerde ışık taşıyor (.hdr, .exr); bu tarayıcı onu çizemiyor: WebGL 2 ile kayan noktalı renk tamponları (EXT_color_buffer_float) gerekir. Görüntü 1’de kesilmiş olarak gösterilir, ama üzerine hiçbir şey boyanmaz ve kaydedilmez: baytlar olarak yazılırsa 1’in üzerindeki ışığı kaybolurdu.",
+    "noFloatLibrary": "Bu görüntü ışığı kayan noktalı sayılarla (.hdr, .exr) tutar; düzenleyici bunu, Pixi’nin biçim başına ayrı tuttuğu geçici doku havuzu üzerinden çizer. Bu Pixi sürümünde, düzenleyicinin üzerine yazıldığı (8.20.1) havuz artık yok: görüntü görünür, 1’de kesilmiş olarak, ama ne boyanır ne de kaydedilir; 1’in ötesindeki ışığını kaybetmemek için.",
+    "savedFlatFloat": "{{path}} kaydedildi: katmanları dosyada birleştirildi, çünkü .hdr ya da .exr onları ayrı tutmaz.",
+    "savedWithoutChannels": "{{path}}, {{channels}} kanalları olmadan kaydedilir; görüntü düzenleyici bunları okumaz: yalnızca kırmızı, yeşil, mavi (ya da gri Y) ve alfa geri yazılır.",
+    "savedAlphaLost": "{{path}} saydamlığı olmadan kaydedilir: bir .hdr alfa tutmaz, saydam her piksel rengini olduğu gibi korur. Saydamlığı korumak için .exr olarak kaydedin.",
+    "savedAlphaAdded": "{{path}}, sahip olmadığı bir alfa kanalıyla kaydedilir: piksellerinin bir kısmı artık saydam."
   },
   "imageTools": {
     "tools": "Görüntü araçları",
@@ -218,7 +224,9 @@
     "pixels": "Katman pikselleri",
     "pixelsHint": "Katmanın maskesi yerine piksellerini boyamak için tıklayın.",
     "moveLocked": "Taşınacak bir katmanın konumu kilitli: Kilitler’deki Konum işaretini kaldırın ya da katmanı seçimin dışında bırakın.",
-    "mergeKind": "Bir grup ya da bir düzeltme seçili: yalnızca piksel, metin ve şekil katmanları birleşir."
+    "mergeKind": "Bir grup ya da bir düzeltme seçili: yalnızca piksel, metin ve şekil katmanları birleşir.",
+    "paintNoFloat": "Bu görüntü, bu tarayıcının çizemediği kayan noktalı değerler taşıyor (WebGL 2 ve kayan noktalı renk tamponları): 1’in üzerindeki ışığı kesmemek için üzerine hiçbir şey boyanmaz.",
+    "floatBlend": "Kayan noktalı bir görüntüde (.hdr, .exr) bu karışım 0 ile 1 arasındaki tonları okur ve 1’in üzerindeki ışığı keserdi: {{names}} seçin."
   },
   "text": {
     "noCaption": "Bir metin katmanı seçin ya da Metin aracıyla bir tane çizin.",
@@ -365,7 +373,8 @@
     "set_threshold": "Eşik",
     "set_thresholdHint": "1 ile 255 arası: eşikten açık bir piksel beyaz, daha koyu olan siyah olur.",
     "set_tones": "Tonlar",
-    "set_tonesHint": "2 ile 255 arası: her kanalın kaç ton tuttuğu."
+    "set_tonesHint": "2 ile 255 arası: her kanalın kaç ton tuttuğu.",
+    "floatRefused": "Bu ayar 0 ile 1 arasındaki tonları okur: kayan noktalı bir görüntüde (.hdr, .exr) 1’in üzerindeki ışığı keserdi. {{names}} seçin."
   },
   "imageDetails": {
     "layer": "Katman",
@@ -456,7 +465,23 @@
     "pickedHint": "Karışım ve opaklıklar hepsine uygulanır; gerisi, Katmanlar’da kalın yazılan etkin katmana uygulanır.",
     "resampleHint": "Açıkken Genişlik ve Yükseklik görüntünün kendisinin boyutunu değiştirir: pikselleri ölçeklenir ve diğer kenar orantılı olarak izler. Kapalıyken çerçeveyi değiştirir, hiçbir şeyi ölçeklemez.",
     "widthResampleHint": "Görüntünün yeni genişliği, piksel cinsinden; alandan çıkıldığında uygulanır: tüm görüntü yeniden örneklenir ve yükseklik orantılı olarak izler.",
-    "heightResampleHint": "Görüntünün yeni yüksekliği, piksel cinsinden; alandan çıkıldığında uygulanır: tüm görüntü yeniden örneklenir ve genişlik orantılı olarak izler."
+    "heightResampleHint": "Görüntünün yeni yüksekliği, piksel cinsinden; alandan çıkıldığında uygulanır: tüm görüntü yeniden örneklenir ve genişlik orantılı olarak izler.",
+    "light": "Işık",
+    "lightDescription": "Kayan noktalı bir görüntü doğrusal ışık taşır; bir güneş için 1’in üzerinde. Pozlama ve ton eşlemesi yalnızca ekranı ayarlar: kaydetme ışığı olduğu gibi yazar.",
+    "depth": "Derinlik",
+    "depthHint": "Her kanalın taşıdığı şey: doğrusal ışıkta kayan noktalı değerler, 1’in üzerindekiler korunur; kaydetme bunları dosya biçiminde (.hdr ya da .exr, okunduğu gibi 16 ya da 32 bit) geri yazar.",
+    "depthHalf": "16 bit kayan noktalı",
+    "depthFloat": "32 bit kayan noktalı",
+    "exposure": "Pozlama (EV)",
+    "exposureHint": "Gösterilen ışığı her kademede 2 ile çarpar: bir güneşin ayrıntısını görmek için 0’ın altında, bir gölge için üstünde. Yalnızca ekran değişir; pikselleri değiştirmek için katmana bir Pozlama ayarı ekleyin.",
+    "toneMap": "Ton eşlemesi",
+    "toneMapHint": "1’in üzerindeki ışığın ekrana nasıl ulaştığı: Kırp onu beyaz gösterir, Reinhard yumuşatır, ACES ona bir film eğrisi verir. Yalnızca ekran değişir.",
+    "toneMapClip": "Kırp",
+    "toneMapReinhard": "Reinhard",
+    "toneMapAces": "ACES",
+    "pickedLight": "Alınan ışık",
+    "pickedLightHint": "Damlalığın aldığı ışığın kırmızı, yeşil ve mavi değerleri, doğrusal ışıkta: 1’in üzerinde, ekranın beyazından daha parlak. Ön plan rengi tonunu korur, 1’de kesilir.",
+    "pickedLightValue": "K {{red}} · Y {{green}} · M {{blue}}"
   },
   "imageMenu": {
     "title": "Görüntü",
@@ -468,7 +493,8 @@
       "selection": "Önce görüntünün bir bölgesini seçin.",
       "guides": "Önce bir cetvelden bir kılavuz çekin.",
       "room": "İkiye katlanırsa görüntü, bir görüntünün sahip olabileceği en büyük boyut olan 8192 pikselin bir kenarını aşardı.",
-      "sameSize": "Yarıya indirilirse 1 × 1 piksellik bir görüntü aynı kalır: yeniden örneklenecek bir şey yok."
+      "sameSize": "Yarıya indirilirse 1 × 1 piksellik bir görüntü aynı kalır: yeniden örneklenecek bir şey yok.",
+      "bytes": "Bu görüntü kayan noktalı değerlerde ışık taşıyor (.hdr, .exr): bir PNG, JPEG, WebP ya da PSD bayt taşır ve 1’in üzerindeki ışığı keserdi. Olduğu gibi kaydedin (⌘S)."
     },
     "adjustments": "Düzeltmeler",
     "selectAllLayers": "Tüm katmanları seç",
@@ -645,7 +671,8 @@
       "pixels": "Normal haritası katmanın renklerinden yapılır: maskesini değil, piksellerini boyayın.",
       "last": "Önce bir filtre uygulayın: Son filtre, aynı ayarlarla onu yeniden uygular.",
       "shader": "Bu filtrenin gölgelendiricileri bu grafik kartında derlenmiyor: hiçbir şey değiştirilmedi (nedeni konsolda yazıyor).",
-      "pending": "Önce Filtre menüsünden ayarlanacak bir filtre seçin."
+      "pending": "Önce Filtre menüsünden ayarlanacak bir filtre seçin.",
+      "float": "Bu filtre 0 ile 1 arasındaki tonları okur: kayan noktalı bir görüntüde (.hdr, .exr) 1’in üzerindeki ışığı keserdi. Bunlar onu korur: {{names}}."
     },
     "pending": "Görüntüde, uygulanacağı haliyle gösterilir, henüz hiçbir şey yazılmadan: seçenekler çubuğundaki ✓ uygular, ✕ vazgeçer. Başka bir aracı seçmek veya görüntüyü değiştirmek de onu iptal eder."
   }

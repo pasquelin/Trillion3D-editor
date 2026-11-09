@@ -1,10 +1,18 @@
-import { Container, RenderTexture, Sprite, type Texture } from 'pixi.js'
+import { Container, type Filter, RenderTexture, Sprite, type Texture } from 'pixi.js'
 import type { Rect } from './canvasState'
-import type { Size } from '../core/geometry'
 import type { Ink } from './canvasEngineSupport1'
+import { inkPass } from './inkFilter'
 import { framedView, frameTo } from './canvasEngineSupport2'
 import { CUT_TO_SOURCE, REPLACING } from './strokeBlends'
 import { coveredBy, TILE_SIZE, tileKey, tilesCovering, type Tile } from './tiles'
+import {
+  formatOf,
+  BYTES,
+  texelBytes,
+  textureIn,
+  type SurfaceFormat,
+  weightOf,
+} from './surfaceFormat'
 
 /** A view of a texture, and the sprite that shows it where a pass lays it. */
 type Shown = { sprite: Sprite; view: Texture }
@@ -33,39 +41,49 @@ export type Reached = { held: BufferTile; part: Rect }
 export type Laid = { kind: 'ink'; ink: Ink } | { kind: 'copy'; copy: Sprite }
 
 /**
- * How many tiles an engine keeps spare between strokes: 16 MiB at 512², what a stroke across a
- * screenful reaches — and no more: a stroke across a picture of 8192² reaches 256 MiB of them,
- * which Pixi's own pool would keep for as long as the tab is open.
+ * What an engine keeps spare between strokes: 16 MiB, sixteen tiles of bytes at 512², what a
+ * stroke across a screenful reaches — and no more: a stroke across a picture of 8192² reaches
+ * 256 MiB of them, which Pixi's own pool would keep for as long as the tab is open. Weighed in
+ * each tile's format: a float picture's clone copies take two or four times a coverage's room.
  */
-const SPARE_TILES = 16
+const SPARE_BYTES = 16 * TILE_SIZE * TILE_SIZE * texelBytes(BYTES)
 
 /**
  * The textures a stroke's tiles are made of — coverage, the clone stamp's copy — kept from stroke
- * to stroke: a stroke's come back at its end (`StrokeBuffer.dispose`), those past `SPARE_TILES`
+ * to stroke: a stroke's come back at its end (`StrokeBuffer.dispose`), those past `SPARE_BYTES`
  * let go then, the rest with the engine. Whole tiles, whatever the tile: one at an edge uses its
  * corner. RGBA, and not one channel: a coverage is laid tinted — a sprite multiplies its colour by
  * its tint — and an alpha alone has no colour to multiply.
  */
 export class SpareTiles {
-  private readonly spare: RenderTexture[] = []
+  /** By format: a coverage is bytes, a clone stamp's copy of a float picture is floats. */
+  private readonly spare = new Map<SurfaceFormat, RenderTexture[]>()
 
-  /** A tile's texture: a spare, holding what it last held, or a new one. */
-  take(): RenderTexture {
-    return (
-      this.spare.pop() ??
-      RenderTexture.create({ width: TILE_SIZE, height: TILE_SIZE, resolution: 1 })
-    )
+  /** What the spares weigh, every format together. */
+  private bytes = 0
+
+  /** A tile's texture in `format`: a spare, holding what it last held, or a new one. */
+  take(format: SurfaceFormat = BYTES): RenderTexture {
+    const kept = this.spare.get(format)?.pop()
+    if (kept) this.bytes -= weightOf(kept)
+    return kept ?? textureIn({ width: TILE_SIZE, height: TILE_SIZE }, format)
   }
 
   /** `texture` given back: kept for the next stroke or, past the cap, let go. */
   give(texture: RenderTexture): void {
-    if (this.spare.length < SPARE_TILES) this.spare.push(texture)
-    else texture.destroy(true)
+    const weight = weightOf(texture)
+    if (this.bytes + weight > SPARE_BYTES) return texture.destroy(true)
+    const format = formatOf(texture)
+    const kept = this.spare.get(format) ?? []
+    this.spare.set(format, kept)
+    kept.push(texture)
+    this.bytes += weight
   }
 
   dispose(): void {
-    for (const texture of this.spare) texture.destroy(true)
-    this.spare.length = 0
+    for (const kept of this.spare.values()) for (const texture of kept) texture.destroy(true)
+    this.spare.clear()
+    this.bytes = 0
   }
 }
 
@@ -106,11 +124,17 @@ const heldOf = (texture: RenderTexture, blend: Sprite['blendMode']): Held => ({
 })
 
 /**
- * A coverage, shown as `laid` lays it: inked, or — under the clone stamp — cutting its copy to
+ * A coverage, shown as `laid` lays it: inked — through `inking`, in floats, on a float picture's
+ * pixels, where the pass lays it in the ink's blend —, or under the clone stamp cutting its copy to
  * itself (`destination-in`).
  */
-function coverageOf(texture: RenderTexture, laid: Laid): Held {
+function coverageOf(texture: RenderTexture, laid: Laid, inking: Filter | null): Held {
   if (laid.kind === 'copy') return heldOf(texture, CUT_TO_SOURCE)
+  if (inking) {
+    const held = heldOf(texture, 'normal')
+    held.shown.sprite.filters = [inking]
+    return held
+  }
   const held = heldOf(texture, laid.ink.blend)
   held.shown.sprite.tint = laid.ink.color
   return held
@@ -139,17 +163,24 @@ export class StrokeBuffer {
   /** The clone stamp's copy over a part, cut to the coverage — see `copyCut`. */
   private readonly cut = new Container()
 
+  /** What lays a float picture's ink in floats over every coverage of the stroke (`inkPass`). */
+  private readonly inking: Filter | null
+
   /**
-   * `size` is the surface's: the grid is the undo's, cut to it. `laid` is what the coverage is laid
-   * in for the whole stroke, `before` what a tile held at the press, once photographed, and
-   * `spares` where its tiles' textures come from and go back to.
+   * `surface` is what the stroke lays on: the grid is the undo's, cut to its size, and the clone
+   * stamp's copy of its pixels takes its format. `laid` is what the coverage is laid in for the
+   * whole stroke, `before` what a tile held at the press, once photographed, and `spares` where its
+   * tiles' textures come from and go back to.
    */
   constructor(
-    private readonly size: Size,
+    private readonly surface: Texture,
     private readonly laid: Laid,
     private readonly before: (tile: Tile) => Texture | null,
     private readonly spares: SpareTiles,
-  ) {}
+  ) {
+    this.inking =
+      laid.kind === 'ink' && laid.ink.light ? inkPass(laid.ink.light, laid.ink.blend) : null
+  }
 
   /**
    * The tiles `boxes` reach — a move's dabs, a box each, in surface pixels — each built when the
@@ -160,8 +191,8 @@ export class StrokeBuffer {
   reach(boxes: readonly Rect[]): Reached[] {
     const reached = new Map<string, Reached>()
     for (const box of boxes) {
-      const region = coveredBy(box, this.size)
-      for (const tile of tilesCovering(region, this.size)) {
+      const region = coveredBy(box, this.surface)
+      for (const tile of tilesCovering(region, this.surface)) {
         const key = tileKey(tile)
         const piece = partOf(tile, region)
         const known = reached.get(key)
@@ -210,7 +241,7 @@ export class StrokeBuffer {
 
   /** The clone stamp's copy over `held`'s tile: what it read there, laid in place, dab by dab. */
   copyOf(held: BufferTile): Held {
-    held.copy ??= heldOf(this.spares.take(), REPLACING)
+    held.copy ??= heldOf(this.spares.take(formatOf(this.surface)), REPLACING)
     return held.copy
   }
 
@@ -245,6 +276,7 @@ export class StrokeBuffer {
     this.tiles.clear()
     this.sheet.destroy()
     this.cut.destroy()
+    this.inking?.destroy()
   }
 
   private tileAt(tile: Tile, key: string): BufferTile {
@@ -252,7 +284,7 @@ export class StrokeBuffer {
     if (held) return held
     const built: BufferTile = {
       tile,
-      coverage: coverageOf(this.spares.take(), this.laid),
+      coverage: coverageOf(this.spares.take(), this.laid, this.inking),
       pristine: null,
       copy: null,
     }

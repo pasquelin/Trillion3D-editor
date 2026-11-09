@@ -22,6 +22,7 @@ import {
   type PassName,
   type PassStep,
 } from './filterPlan'
+import { formatOf, textureIn, type SurfaceFormat } from './surfaceFormat'
 
 /**
  * The shaders of the Filter menu and what runs a plan of them (`filterPlan.ts`). Each pass draws a
@@ -495,8 +496,10 @@ export class FilterKit {
       return texture
     }
 
+    // Every step in the source's format: a float picture filtered never passes through bytes.
+    const format = formatOf(source)
     plan.steps.forEach((step, at) => {
-      const into = this.take(step.size)
+      const into = this.take(step.size, format)
       this.draw(step, textureOf, into)
       made.set(step.into, into)
       // A texture no later step reads is free for the next one to write.
@@ -545,11 +548,11 @@ export class FilterKit {
     return sound
   }
 
-  /** A free texture of `size`, or a new one. */
-  private take(size: Size): RenderTexture {
-    const at = this.spare.findIndex(one => sameSize(one, size))
+  /** A free texture of `size` and `format`, or a new one. */
+  private take(size: Size, format: SurfaceFormat): RenderTexture {
+    const at = this.spare.findIndex(one => sameSize(one, size) && formatOf(one) === format)
     const [found] = at >= 0 ? this.spare.splice(at, 1) : []
-    return found ?? RenderTexture.create({ width: size.width, height: size.height, resolution: 1 })
+    return found ?? textureIn(size, format)
   }
 
   /** One step: its pass aimed at what it reads, drawn over the whole of `into`. */

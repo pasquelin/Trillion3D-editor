@@ -16,11 +16,14 @@ import { compose, invert, type Affine } from './layerSpace'
 import { clipBases, maskKey } from './compositor'
 import { BLEND_BY_MODE, blobOf, PNG, type PictureEncoding } from './canvasEngineSupport1'
 import { copyOf, pour } from './canvasEngineSupport2'
+import { textureLike } from './surfaceFormat'
 import type { PaintRefusal } from './paintRule'
+import type { FloatFile, FloatFormat, FloatImage } from '@shared/domain/floatPicture'
 import type { RgbaImage } from '@shared/domain/png'
 import type { LayerSurface, MaskFill } from './canvasEngineSupport1'
 import { CanvasBrush } from './CanvasBrush'
 import { matrixOf } from './CanvasDocument'
+import { encodeOffThread } from './floatWorker'
 
 /** A layer's pixels as they show, and what lets go of what was made for them (`shownPixels`). */
 type ShownPixels = { texture: Texture; free: () => void }
@@ -155,8 +158,7 @@ export abstract class CanvasPixels extends CanvasBrush {
     const stencil = copyOf(renderer, surface.texture, carried => {
       carried.alpha = layer.opacity * layer.fillOpacity
     })
-    const { width, height } = surface.texture
-    return { stencil, alone: RenderTexture.create({ width, height, resolution: 1 }) }
+    return { stencil, alone: textureLike(surface.texture) }
   }
 
   /**
@@ -226,8 +228,7 @@ export abstract class CanvasPixels extends CanvasBrush {
     const holder = new Container()
     holder.addChild(stencil, pixels)
 
-    const { width, height } = surface.texture
-    const cut = RenderTexture.create({ width, height, resolution: 1 })
+    const cut = textureLike(surface.texture)
     renderer.render({ container: holder, target: cut, clear: true })
     holder.destroy({ children: true, texture: false, textureSource: false })
     return cut
@@ -358,8 +359,70 @@ export abstract class CanvasPixels extends CanvasBrush {
     return data
   }
 
+  /**
+   * A float picture's light whole, as its tab draws it: the world drawn in its floats and read
+   * back straight (`readLight`), past 1 kept, never through the view's exposure and tone map —
+   * reduced on the GPU on the way to `width` at most: what a sky hanging the unsaved picture shows
+   * (`livePublisher`), as wide as its widest dome. Kept while nothing drawn changes, and the very
+   * object handed back then: a step that draws nothing — a name, a lock, a guide — reads nothing,
+   * and tells the sky nothing moved. Null for a picture of bytes, and for one the page holds in
+   * bytes.
+   */
+  lightPicture(width = Number.POSITIVE_INFINITY): FloatImage | null {
+    const state = this.state
+    const frame = this.documentRect()
+    if (!state || !frame) return null
+    const resolution = Math.min(1, width / frame.width)
+    const key = `${resolution}|${this.flattenKey(state)}`
+    if (this.lit?.key === key) return this.lit.light
+    const light = this.lightRead(resolution)
+    this.lit = light && { key, light }
+    return light
+  }
+
+  /** The light `lightPicture` handed out last, and what it was made of. */
+  private lit: { key: string; light: FloatImage } | null = null
+
+  /** The world's light read back now, at `resolution` pixels a pixel (`lightPicture`). */
+  private lightRead(resolution: number): FloatImage | null {
+    const frame = this.documentRect()
+    const renderer = this.app?.renderer
+    if (!frame || !renderer || !this.linear) return null
+    return this.asDocument(() =>
+      this.readLight(renderer, { target: this.world, frame: rectangleOf(frame), resolution }),
+    )
+  }
+
+  /**
+   * A float picture whole, as its file (`encodeFloatPicture`): its light read whole, then written
+   * off the page's thread (`encodeOffThread`) as its depth and the layout of the `.exr` it was read
+   * from say — and whether some of it was less than opaque, which a save says. Kept as the PNG is,
+   * while nothing drawn changes. Refused when the page holds it in bytes: its light is cut at 1
+   * there, and would be lost in its file.
+   */
+  async flattenFloat(format: FloatFormat): Promise<FloatFile | null> {
+    const state = this.state
+    if (!state) return null
+    if (!this.floatsHeld)
+      throw new Error(
+        'This browser cannot draw float pictures (WebGL 2 with EXT_color_buffer_float): the picture is shown cut at 1, and saving it would lose its light past 1',
+      )
+    const key = `${format}|${this.flattenKey(state)}`
+    if (this.flattenedFloat?.key === key) return this.flattenedFloat.file
+    // Read afresh: its pixels are handed to the worker.
+    const light = this.lightRead(1)
+    if (!light) return null
+    const { depth = 'float', exr } = state
+    const file = await encodeOffThread(format, { ...light, depth, exr })
+    this.flattenedFloat = { key, file }
+    return file
+  }
+
   /** The PNG `flatten` made last, and what it was made of (`flattenKey`). */
   private flattened: { key: string; data: Uint8Array<ArrayBuffer> } | null = null
+
+  /** The float picture's file `flattenFloat` made last, and what it was made of. */
+  private flattenedFloat: { key: string; file: FloatFile } | null = null
 
   /**
    * What a flatten is made of: the stack as it draws, every pixel written since, and the size. A

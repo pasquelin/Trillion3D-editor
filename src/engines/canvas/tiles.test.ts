@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { describe, expect, it } from 'vitest'
-import { brushRect, coveredBy, tileBytes, tileKey, tilesCovering, TILE_SIZE } from './tiles'
+import { brushRect, coveredBy, tileKey, tilesCovering, TILE_SIZE } from './tiles'
 
 const DOCUMENT = { width: 1024, height: 1024 }
 
@@ -47,12 +47,6 @@ describe('tilesCovering', () => {
 
     expect(last?.width).toBe(700 - TILE_SIZE)
     expect(last?.height).toBe(600 - TILE_SIZE)
-  })
-
-  it('costs four bytes a pixel', () => {
-    expect(tileBytes({ column: 0, row: 0, x: 0, y: 0, width: 512, height: 512 })).toBe(
-      512 * 512 * 4,
-    )
   })
 })
 

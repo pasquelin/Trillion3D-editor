@@ -10,6 +10,8 @@ import { maskKey } from './compositor'
 import type { LayerSurface, PaintSurface, LayerPixels } from './canvasEngineSupport1'
 import { copyOf, released } from './canvasEngineSupport2'
 import { CanvasPixels } from './CanvasPixels'
+import { byteTextureOf, floatTextureOf } from './floatPixels'
+import { decodeOffThread } from './floatWorker'
 
 /**
  * A surface as a save took it (`pixelSnapshots`): the bytes it already has, or a copy of its
@@ -140,6 +142,8 @@ export abstract class CanvasEditing extends CanvasPixels {
    * the transparency the file holds.
    */
   protected async loadPixelsInto(key: string, bytes: Uint8Array<ArrayBuffer>): Promise<void> {
+    // A float picture's pixels are its file's light (`CanvasState.depth`).
+    if (this.state?.depth) return this.loadFloatInto(key, bytes)
     const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }))
     try {
       // Laid pixel for pixel, a PNG IS the surface until it is painted on: a save keeps it. Only a
@@ -153,6 +157,27 @@ export abstract class CanvasEditing extends CanvasPixels {
       if (this.loaded.delete(url)) released(url)
       await orElse(Assets.unload(url), undefined)
       URL.revokeObjectURL(url)
+    }
+  }
+
+  /**
+   * A float picture's file — a `.hdr`, a `.exr` — decoded off the page's thread (`decodeOffThread`,
+   * a copy of its bytes handed over: the picture keeps its own), then poured into its surface texel
+   * for texel: never through a picture the browser decodes, which would cut it to bytes. In floats
+   * where the page holds them; else in the bytes the page holds it in, in sRGB (`bytesOfLight`), as
+   * the screen and the eyedropper then read them.
+   */
+  private async loadFloatInto(key: string, bytes: Uint8Array<ArrayBuffer>): Promise<void> {
+    const texture = this.linear
+      ? floatTextureOf(await decodeOffThread(bytes.slice(), 'floats'))
+      : byteTextureOf(await decodeOffThread(bytes.slice(), 'bytes'))
+    try {
+      const surface = this.surfaces.get(key)
+      const renderer = this.app?.renderer
+      if (!surface || !renderer) throw new Error(`No surface to hold the pixels of ${key}`)
+      this.drawLoadedTexture(key, texture, true, renderer, surface)
+    } finally {
+      texture.destroy(true)
     }
   }
 

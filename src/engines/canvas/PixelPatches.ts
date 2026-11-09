@@ -1,8 +1,9 @@
 import { Container, Rectangle, RenderTexture, Sprite, Texture } from 'pixi.js'
 import { dropReader, readerOf, type Reader } from './canvasEngineSupport1'
 import type { Rect } from './canvasState'
-import { tileBytes, tileKey, tilesCovering, type Tile } from './tiles'
+import { tileKey, tilesCovering, type Tile } from './tiles'
 import type { Size } from '../core/geometry'
+import { textureLike, weightOf } from './surfaceFormat'
 
 /** Which end of a gesture a patch is being replayed towards. */
 export type PatchSide = 'before' | 'after'
@@ -28,10 +29,13 @@ type Recording = {
   captured: Map<string, Capture>
 }
 
-/** What a set of captures costs, once per photograph taken of them. */
-function weightOf(captures: Iterable<Capture>): number {
+/**
+ * What a set of captures costs, once per photograph taken of them, in their own format: a float
+ * picture's tiles weigh two or four times a byte picture's, and the budget counts them so.
+ */
+function capturedWeight(captures: Iterable<Capture>): number {
   let bytes = 0
-  for (const capture of captures) bytes += tileBytes(capture.tile)
+  for (const capture of captures) bytes += weightOf(capture.before)
   return bytes
 }
 
@@ -120,7 +124,7 @@ export class PixelPatches {
       capture.after = this.copyOut(capture.tile, recording.source)
     }
 
-    const bytes = weightOf(captures) * 2
+    const bytes = capturedWeight(captures) * 2
     this.patches.set(recording.id, {
       id: recording.id,
       surfaceId: recording.surfaceId,
@@ -207,13 +211,9 @@ export class PixelPatches {
     for (const capture of recording.captured.values()) capture.before.destroy(true)
   }
 
-  /** A tile of the surface, lifted into a texture of its own. */
+  /** A tile of the surface, lifted into a texture of its own, in the surface's format. */
   private copyOut(tile: Tile, source: RenderTexture): RenderTexture {
-    const texture = RenderTexture.create({
-      width: tile.width,
-      height: tile.height,
-      resolution: 1,
-    })
+    const texture = textureLike(source, tile)
     const frame = new Texture({
       source: source.source,
       frame: new Rectangle(tile.x, tile.y, tile.width, tile.height),
@@ -243,7 +243,7 @@ export class PixelPatches {
    * steps under it.
    */
   private evict(newest?: string): void {
-    const inFlight = this.recording ? weightOf(this.recording.captured.values()) : 0
+    const inFlight = this.recording ? capturedWeight(this.recording.captured.values()) : 0
 
     for (const [id, patch] of this.patches) {
       if (this.bytes + inFlight <= this.budget || id === newest) return

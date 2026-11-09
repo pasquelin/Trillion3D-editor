@@ -1,10 +1,11 @@
 import { uploadMimeTypeOf } from '@shared/domain/assetMime'
 import { isOpenExr, pictureFromExr } from '@shared/domain/openExr'
+import type { FloatImage } from '@shared/domain/floatPicture'
 import { meanGrid, meanPicture } from '@shared/domain/meanGrid'
 import { decodeRgbe, isRgbe } from '@shared/domain/rgbe'
 import { loadedVideo } from '@/engines/video/videoFile'
 import { isSkyVideo } from '@/model/skybox'
-import { addRowsLinear, encodeBytes } from './grading'
+import { addRowsLinear, encodeBytes, reduceLinear } from './grading'
 import type { PanoramaImage } from './panorama'
 
 /**
@@ -124,8 +125,21 @@ export async function openPicture(
 ): Promise<PanoramaImage> {
   if (isSkyVideo(path)) return filmStill(path, bytes)
   if (isRgbe(bytes)) return decodeRgbe(bytes, maxWidth)
-  if (isOpenExr(bytes)) return pictureFromExr(bytes, maxWidth)
+  if (isOpenExr(bytes)) return pictureFromExr(bytes, { maxWidth })
   return decodedPicture(bytes, maxWidth)
+}
+
+/**
+ * A float picture being painted, hung as it stands: its light straight from the image editor, no
+ * file written and read between — read back already as wide as the widest dome hanging it, reduced
+ * further only for a narrower one (`reduceLinear`), and opaque, as a sky reads a file. Its pixels
+ * are the sky's from then on.
+ */
+export function paintedPanorama(light: FloatImage, maxWidth: number): PanoramaPicture {
+  if (light.width > maxWidth)
+    return { kind: 'picture', image: reduceLinear(light, maxWidth), release: () => undefined }
+  for (let at = 3; at < light.pixels.length; at += 4) light.pixels[at] = 1
+  return { kind: 'picture', image: light, release: () => undefined }
 }
 
 /** Opens a sky's file: a film as a playing video, anything else as a picture (`openPicture`). */

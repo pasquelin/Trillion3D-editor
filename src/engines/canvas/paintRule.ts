@@ -28,6 +28,8 @@ export type PaintRefusal =
   | 'paintCrushed'
   | 'paintBusy'
   | 'paintNoWebGL'
+  /** A float picture (`CanvasState.depth`) on a page that cannot draw its floats. */
+  | 'paintNoFloat'
   /**
    * The engine not up to it yet: a layer's pixels not up in its tab — the wand's read, a merge's
    * (`mergeReady`) —, or no renderer at all — a flatten (`flattenReady`), no engine for the port.
@@ -41,6 +43,8 @@ export type PaintRefusal =
   | 'filterMask'
   /** A filter whose shaders did not compile on this GPU: nothing was drawn, nor written. */
   | 'filterBroken'
+  /** A filter that reads tones between 0 and 1, on a float picture's light (`filtersFloat`). */
+  | 'filterFloat'
 
 /**
  * Whether `layer` of `state` takes paint, on its pixels or on its mask: never a group, nothing

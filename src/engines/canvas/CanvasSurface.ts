@@ -131,6 +131,8 @@ export abstract class CanvasSurface extends CanvasEditing {
     // A stroke still open when the engine goes: what it holds is freed, and nothing is recorded.
     this.disposeStrokes()
     this.straightening.destroy()
+    this.viewing?.destroy()
+    this.viewing = null
   }
 
   protected readPalette(canvas: HTMLCanvasElement): void {

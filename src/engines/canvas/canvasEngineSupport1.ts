@@ -7,7 +7,13 @@ import {
   type Texture,
 } from 'pixi.js'
 import type { BlendMode } from '@shared/domain/canvasBlend'
-import { LUMA_WEIGHTS } from '@shared/domain/color'
+import {
+  colourFromLinearRgb,
+  colourOf,
+  linearRgbOf,
+  LUMA_WEIGHTS,
+  packedColour,
+} from '@shared/domain/color'
 import { fontKey } from '@shared/domain/font'
 import { type LayerGrading } from './layerFilters'
 import { type FaceRegistrar } from './canvasFonts'
@@ -55,12 +61,23 @@ export type LayerPort = {
   endDrag: () => void
 }
 
+/**
+ * What the eyedropper takes at a point (`pickAt`): a packed sRGB colour, and of a float picture
+ * the light behind it — red, green, blue in linear light, past 1 kept, and alpha —, null for one
+ * of bytes or for a mask.
+ */
+export type Picked = { color: number; light: readonly number[] | null }
+
+/** Why a float picture is held in bytes: the page draws no float, or Pixi changed under us. */
+export type NoFloat = 'page' | 'library'
+
 export type CanvasEngineOptions = {
   /**
-   * Reports the colour under the pointer, so the picker can feed the swatch back — the
-   * background colour's when ⌥ was held, the foreground's otherwise.
+   * Reports what the eyedropper took under the pointer (`Picked`), so the picker can feed the
+   * swatch back — the background colour's when ⌥ was held, the foreground's otherwise — and, of a
+   * float picture, the light it holds there.
    */
-  onPick: (color: number, background: boolean) => void
+  onPick: (picked: Picked, background: boolean) => void
   /**
    * A press of the clone stamp before ⌥-click gave it a source: nothing is painted, and the
    * session says what to do first.
@@ -90,6 +107,13 @@ export type CanvasEngineOptions = {
    * (`registerStrokeBlends`) — strokes, retouches and reads would not lay right.
    */
   onNoWebGL: () => void
+  /**
+   * The picture holds floats (`CanvasState.depth`) and none can be drawn — the page draws no float
+   * colour buffer (`page`, `floatSupport`), or Pixi's pool is no longer the one its passes are kept
+   * apart in (`library`, `poolHeld`): it is shown in bytes, and every write and save is refused
+   * (`paintNoFloat`).
+   */
+  onNoFloat: (reason: NoFloat) => void
   /** The host's size, which the zoom commands need: they centre on a panel they cannot see. */
   onHost: (size: Size) => void
   /**
@@ -198,12 +222,34 @@ export function greyOf(color: number): number {
   return (luma << 16) | (luma << 8) | luma
 }
 
-/** What `color` paints on `surface`: itself on the pixels, its grey on a mask (`greyOf`). */
-export const inkOn = (surface: PaintSurface, color: number): number =>
-  surface === 'mask' ? greyOf(color) : color
+/**
+ * What `color` paints on `surface`: itself on the pixels — in linear light on a float picture's
+ * (`linear`), so a swatch painted shows as the swatch at an exposure of 0 —, its grey on a mask
+ * (`greyOf`), a coverage, which no light is.
+ */
+export function inkOn(surface: PaintSurface, color: number, linear = false): number {
+  if (surface === 'mask') return greyOf(color)
+  return linear ? linearOf(color) : color
+}
 
-/** A colour as a write lays it: packed RGB, and the blend it is laid in. */
-export type Ink = { color: number; blend: BLEND_MODES }
+/**
+ * A packed sRGB colour as the packed colour of the same light in linear light: what a float
+ * picture's texts and shapes are drawn in. A byte a channel, as Pixi's fills carry colours: the
+ * darkest swatches, under 1/255 once linear, draw black — a stroke, a fill and a gradient lay
+ * theirs in floats instead (`Ink.light`, `inkPass`).
+ */
+export const linearOf = (color: number): number =>
+  linearRgbOf(colourOf(color)).reduce((packed, value) => packed * 256 + Math.round(value * 255), 0)
+
+/** Light in a float picture (linear, past 1 kept) as the swatch that shows it: sRGB, cut at 1. */
+export const swatchOf = (light: readonly number[]): number =>
+  packedColour(colourFromLinearRgb(light)) ?? 0
+
+/**
+ * A colour as a write lays it: packed RGB, and the blend it is laid in — on a float picture's
+ * pixels, white, its light in floats beside it (`light`, linear, straight), which `inkPass` lays.
+ */
+export type Ink = { color: number; blend: BLEND_MODES; light: readonly number[] | null }
 
 /**
  * What a stroke or a fill lays on `target`: `color` as `inkOn` has it, in the target's blend, and
@@ -214,8 +260,11 @@ export type Ink = { color: number; blend: BLEND_MODES }
  */
 export function laidOn(target: BrushTarget, color: number | null, background: number): Ink {
   const ink = color ?? (target.paints === 'mask' || target.keepsAlpha ? background : null)
-  if (ink === null) return { color: WHITE, blend: 'erase' }
-  return { color: inkOn(target.paints, ink), blend: blendOf(target) }
+  if (ink === null) return { color: WHITE, blend: 'erase', light: null }
+  const blend = blendOf(target)
+  if (target.linear && target.paints === 'pixels')
+    return { color: WHITE, blend, light: linearRgbOf(colourOf(ink)) }
+  return { color: inkOn(target.paints, ink), blend, light: null }
 }
 
 /**
@@ -255,6 +304,11 @@ export type BrushTarget = {
   paints: PaintSurface
   /** Whether the layer's transparency is locked — never on a mask, which has no lock. */
   keepsAlpha: boolean
+  /**
+   * Whether `surface` holds light rather than bytes in sRGB — a float picture's pixels, never its
+   * mask: a colour is laid on it in linear light (`inkOn`).
+   */
+  linear: boolean
 }
 
 /**

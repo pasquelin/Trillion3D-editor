@@ -441,3 +441,39 @@ describe('the settings of an adjustment layer by kind', () => {
       expect(field(`image.adjustment.${handle}`)).not.toBeNull()
   })
 })
+
+describe('a float picture’s light', () => {
+  /** A picture of floats (a `.hdr` sky) held in front. */
+  function showLight() {
+    holdCanvas(
+      PICTURE,
+      { ...DEFAULT_CANVAS, layers: [paint], activeLayerId: 'paint', depth: 'float' },
+      [],
+    )
+    markCanvasReady(canvasEntryOf(PICTURE)?.generation ?? 0)
+    return render(<ImageDetails path={PICTURE} />)
+  }
+
+  it('is not offered on a picture of bytes', () => {
+    show([paint], 'paint')
+    expect(screen.queryByText(t('imageDetails.light'))).toBeNull()
+    expect(field('image.exposure')).toBeNull()
+  })
+
+  it('says its depth, and shows its exposure and tone map through image.setView', () => {
+    showLight()
+    expect(screen.queryByText(t('imageDetails.depthFloat'))).not.toBeNull()
+
+    fireEvent.change(control('image.toneMap'), { target: { value: 'aces' } })
+
+    expect(lastInput('image.setView')).toEqual({ path: PICTURE, toneMap: 'aces' })
+  })
+
+  it('reads the light the eyedropper took, past 1', () => {
+    showLight()
+    act(() => useCanvasViews.getState().setPickedLight(PICTURE, [12.5, 1, 0.25, 1]))
+
+    expect(screen.queryByText(t('imageDetails.pickedLight'))).not.toBeNull()
+    expect(screen.queryByText(/12[.,]5/)).not.toBeNull()
+  })
+})

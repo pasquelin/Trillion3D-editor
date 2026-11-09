@@ -24,7 +24,13 @@
     "repointed_one": "{{count, number}} file del progetto che usava {{source}} (scena, materiale, cielo…) ora usa {{path}}",
     "repointed_many": "{{count, number}} file del progetto che usavano {{source}} (scene, materiali, cieli…) ora usano {{path}}",
     "repointed_other": "{{count, number}} file del progetto che usavano {{source}} (scene, materiali, cieli…) ora usano {{path}}",
-    "repointFailed": "{{path}} è salvato, ma i file che usavano {{source}} non hanno potuto essere aggiornati ({{reason}}): mostrano ancora {{source}}."
+    "repointFailed": "{{path}} è salvato, ma i file che usavano {{source}} non hanno potuto essere aggiornati ({{reason}}): mostrano ancora {{source}}.",
+    "noFloat": "Questa immagine contiene luce in float (.hdr, .exr), che questo browser non sa disegnare: servono WebGL 2 con buffer di colore in float (EXT_color_buffer_float). L’immagine si mostra, tagliata a 1, ma non è né dipinta né salvata: scritta in byte, la sua luce oltre 1 andrebbe persa.",
+    "noFloatLibrary": "Questa immagine contiene luce in virgola mobile (.hdr, .exr), che l’editor disegna tramite il pool di texture di passaggio di Pixi, tenuto separato per formato. Questa versione di Pixi non ha più il pool per cui l’editor è stato scritto (8.20.1): l’immagine viene mostrata, tagliata a 1, ma non è né dipinta né salvata, per non perdere la sua luce oltre 1.",
+    "savedFlatFloat": "{{path}} è salvato: i suoi livelli sono uniti nel file, che un .hdr o un .exr non tiene separati.",
+    "savedWithoutChannels": "{{path}} viene salvato senza i suoi canali {{channels}}, che l’editor di immagini non legge: vengono riscritti solo rosso, verde, blu (o un grigio Y) e alfa.",
+    "savedAlphaLost": "{{path}} viene salvato senza la sua trasparenza: un .hdr non contiene alfa, ogni pixel trasparente mantiene il suo colore così com’è. Salvalo in .exr per conservarla.",
+    "savedAlphaAdded": "{{path}} viene salvato con un canale alfa che non aveva: alcuni dei suoi pixel ora sono trasparenti."
   },
   "imageTools": {
     "tools": "Strumenti dell’immagine",
@@ -218,7 +224,9 @@
     "pixels": "Pixel del livello",
     "pixelsHint": "Fai clic per dipingere i pixel del livello invece della sua maschera.",
     "moveLocked": "Un livello da spostare ha la posizione bloccata: deseleziona Posizione nei suoi Blocchi, oppure toglilo dalla selezione.",
-    "mergeKind": "È selezionato un gruppo o una regolazione: solo i livelli di pixel, di testo e di forma si possono fondere."
+    "mergeKind": "È selezionato un gruppo o una regolazione: solo i livelli di pixel, di testo e di forma si possono fondere.",
+    "paintNoFloat": "Questa immagine contiene float che questo browser non sa disegnare (WebGL 2 e i suoi buffer di colore in float): non vi si dipinge nulla, per non tagliare la sua luce oltre 1.",
+    "floatBlend": "Su un’immagine in float (.hdr, .exr), questa modalità legge toni tra 0 e 1 e taglierebbe la luce oltre 1: scegli {{names}}."
   },
   "text": {
     "noCaption": "Scegli un livello di testo, o tracciane uno con lo strumento Testo.",
@@ -365,7 +373,8 @@
     "set_threshold": "Soglia",
     "set_thresholdHint": "Da 1 a 255: un pixel più chiaro diventa bianco, uno più scuro nero.",
     "set_tones": "Toni",
-    "set_tonesHint": "Da 2 a 255: quanti toni mantiene ogni canale."
+    "set_tonesHint": "Da 2 a 255: quanti toni mantiene ogni canale.",
+    "floatRefused": "Questa regolazione legge toni tra 0 e 1: su un’immagine in float (.hdr, .exr), taglierebbe la luce oltre 1. Scegli {{names}}."
   },
   "imageDetails": {
     "layer": "Livello",
@@ -456,7 +465,23 @@
     "pickedHint": "La fusione e le opacità si applicano a tutti; il resto al livello attivo, in grassetto in Livelli",
     "resampleHint": "Attivato, Larghezza e Altezza cambiano la dimensione dell’immagine stessa: i suoi pixel vengono scalati e l’altro lato segue in proporzione. Disattivato, cambiano il riquadro senza scalare nulla.",
     "widthResampleHint": "Nuova larghezza dell’immagine, in pixel, applicata uscendo dal campo: l’intera immagine viene ricampionata e l’altezza segue in proporzione.",
-    "heightResampleHint": "Nuova altezza dell’immagine, in pixel, applicata uscendo dal campo: l’intera immagine viene ricampionata e la larghezza segue in proporzione."
+    "heightResampleHint": "Nuova altezza dell’immagine, in pixel, applicata uscendo dal campo: l’intera immagine viene ricampionata e la larghezza segue in proporzione.",
+    "light": "Luce",
+    "lightDescription": "Un’immagine in float contiene luce lineare, oltre 1 per un sole. L’esposizione e la mappatura dei toni regolano solo lo schermo: il salvataggio scrive la luce così com’è.",
+    "depth": "Profondità",
+    "depthHint": "Ciò che contiene ogni canale: float in luce lineare, con i valori oltre 1 conservati, che il salvataggio riscrive nel formato del file (.hdr o .exr, a 16 o 32 bit come è stato letto).",
+    "depthHalf": "Float a 16 bit",
+    "depthFloat": "Float a 32 bit",
+    "exposure": "Esposizione (EV)",
+    "exposureHint": "Moltiplica la luce mostrata per 2 a ogni scatto: sotto 0 per vedere il dettaglio di un sole, sopra per un’ombra. Cambia solo lo schermo; per cambiare i pixel, aggiungi una regolazione Esposizione al livello.",
+    "toneMap": "Mappatura dei toni",
+    "toneMapHint": "Come la luce oltre 1 arriva allo schermo: Taglia mostra il bianco, Reinhard la ammorbidisce, ACES le dà la curva di una pellicola. Cambia solo lo schermo.",
+    "toneMapClip": "Taglia",
+    "toneMapReinhard": "Reinhard",
+    "toneMapAces": "ACES",
+    "pickedLight": "Luce prelevata",
+    "pickedLightHint": "Rosso, verde e blu della luce che il contagocce ha prelevato, in luce lineare: oltre 1, più chiara del bianco dello schermo. Il colore in primo piano ne conserva la tonalità, tagliata a 1.",
+    "pickedLightValue": "R {{red}} · V {{green}} · B {{blue}}"
   },
   "imageMenu": {
     "title": "Immagine",
@@ -468,7 +493,8 @@
       "selection": "Seleziona prima un’area dell’immagine.",
       "guides": "Trascina prima una guida da un righello.",
       "room": "Raddoppiata, l’immagine supererebbe gli 8192 pixel per lato, la dimensione massima di un’immagine.",
-      "sameSize": "Dimezzata, un’immagine di 1 × 1 pixel resta uguale: non c’è nulla da ricampionare."
+      "sameSize": "Dimezzata, un’immagine di 1 × 1 pixel resta uguale: non c’è nulla da ricampionare.",
+      "bytes": "Questa immagine contiene luce in float (.hdr, .exr): un PNG, un JPEG, un WebP o un PSD contiene byte e taglierebbe la luce oltre 1. Salvala così com’è (⌘S)."
     },
     "adjustments": "Regolazioni",
     "selectAllLayers": "Seleziona tutti i livelli",
@@ -645,7 +671,8 @@
       "pixels": "Una mappa di normali si crea con i colori del livello: dipingi i suoi pixel anziché la sua maschera.",
       "last": "Applica prima un filtro: Ultimo filtro lo riapplica con le stesse impostazioni.",
       "shader": "Gli shader di questo filtro non si compilano su questa scheda grafica: non è stato cambiato nulla (la console spiega perché).",
-      "pending": "Scegli prima un filtro da regolare nel menu Filtro."
+      "pending": "Scegli prima un filtro da regolare nel menu Filtro.",
+      "float": "Questo filtro legge toni tra 0 e 1: su un’immagine in float (.hdr, .exr), taglierebbe la luce oltre 1. Questi filtri la conservano: {{names}}."
     },
     "pending": "Mostrato sull’immagine come verrà applicato, senza scrivere ancora nulla: ✓ nella barra delle opzioni lo applica, ✕ lo abbandona. Scegliere un altro strumento o modificare l’immagine lo abbandona anche."
   }
