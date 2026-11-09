@@ -91,7 +91,7 @@ export function migratedPath(path: string, roles: RoleFolders): string | null {
  * a path looks like, so a script's whole text or a picture's base64 that happens to start with
  * « Content/ » is never taken for one.
  */
-function isLegacyPath(text: string): boolean {
+export function isLegacyPath(text: string): boolean {
   const clean = isPathLike(text) ? cleanPath(text) : null
   if (clean === null) return false
   const [, rest] = splitTrash(clean)
@@ -107,19 +107,24 @@ function isLegacyPath(text: string): boolean {
  * scene of today is.
  */
 async function hasLegacyLayout(fs: FileSystem): Promise<boolean> {
-  const manifestPath = await manifestPathIn(fs)
+  const manifestPath = (await manifestPathIn(fs)) ?? PROJECT_FILE
   if (manifestPath === LEGACY_PROJECT_FILE) return true
   try {
-    const manifest = await readJson(fs, manifestPath ?? PROJECT_FILE)
-    return (
-      isRecord(manifest) &&
-      typeof manifest.startLevel === 'string' &&
-      manifest.startLevel.toLowerCase().endsWith(LEGACY_SCENE_EXTENSION)
-    )
+    return isLegacyManifest(manifestPath, await readJson(fs, manifestPath))
   } catch {
     // No readable manifest: opening it fails on its own, with its own reason.
     return false
   }
+}
+
+/** The same, read off a manifest in hand: its file's name, and what it holds. */
+export function isLegacyManifest(name: string, manifest: unknown): boolean {
+  return (
+    name === LEGACY_PROJECT_FILE ||
+    (isRecord(manifest) &&
+      typeof manifest.startLevel === 'string' &&
+      manifest.startLevel.toLowerCase().endsWith(LEGACY_SCENE_EXTENSION))
+  )
 }
 
 /** Removes the folders of the old layout that the move left with no file. */

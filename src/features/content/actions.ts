@@ -1,13 +1,16 @@
 import { z } from 'zod'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { ZipInto } from '@/features/shell/dialogStore'
 import { KEPT, LeavingAnswer } from '@/features/shell/Document/unsavedDocuments'
+import { prepareModels } from '@/features/compile/prepareModels'
 import { noProject } from '@/stores/project'
+import { messageOf } from '@shared/guards'
 import { bytesToBase64 } from '@shared/base64'
 import { base64ToBytes } from './bytes'
 import { CONTENT_COLLECTION_ACTIONS } from './collectionActions'
 import { FILE_READ_ACTIONS } from './fileReadActions'
 import { FILE_WRITE_ACTIONS } from './fileWriteActions'
-import { exportProjectZip, importProjectZip } from './projectZip'
+import { exportProjectZip, importProjectZip, mergeProjectZip } from './projectZip'
 import { REFERENCE_ACTIONS } from './referenceActions'
 import { THUMBNAIL_ACTIONS } from './thumbnailActions'
 import { CONTENT_VIEW_ACTIONS } from './viewActions'
@@ -18,6 +21,13 @@ import { CONTENT_VIEW_ACTIONS } from './viewActions'
  */
 
 const BASE64_LIMIT = 25 * 1024 * 1024
+
+/** The models an imported project's scenes name and it lacks, compiled; a failure said, not thrown:
+ *  the files are in either way. */
+const preparedModels = () =>
+  prepareModels({ scope: 'project', retry: true }).catch((error: unknown) => ({
+    error: messageOf(error),
+  }))
 
 const ZIP_ACTIONS: ActionDef[] = [
   defineAction({
@@ -48,7 +58,7 @@ const ZIP_ACTIONS: ActionDef[] = [
     name: 'project.importZip',
     title: 'actions.project.importZip',
     description:
-      'Makes a new project in the browser storage from a project zip (base64; .project.json — or project.json in an older zip — at its root or in its one top folder, as project.exportZip writes it) and opens it with its start scene. A zip of the old layout (everything under Content/, scenes as .level.json) is migrated as it opens: folders to the root by role, .level.json to .scene.json, every stored path rewritten. The imported project gets a new id. Every document holding unsaved work is settled first: a person is asked, an agent passes saveFirst or discardUnsaved, or is refused with their list. Returns its id, name and start scene (startLevel).',
+      'Brings in a project zip (base64; .project.json — or project.json in an older zip — at its root or in its one top folder, as project.exportZip writes it). into: "new" (the default) makes a new project in the browser storage and opens it with its start scene, under a new id; every document holding unsaved work is settled first: a person is asked, an agent passes saveFirst or discardUnsaved, or is refused with their list. into: "open" lays its files into the open project, which stays open with its settings and unsaved work: each file under the open project\'s folder of the same role (Scenes, Models…), the zip\'s manifest, role markers and collections left out, nothing written over — an entry whose name the project holds takes a number (lamp 2.glb, with its model folder lamp 2) and every path the zip\'s documents store follows. A zip of the old layout (everything under Content/, scenes as .level.json) is migrated either way: folders by role, .level.json to .scene.json, stored paths rewritten. Then the models its scenes name and the project lacks are compiled (compile.prepare), under the Preparing window. Returns, for "new", its id, name and start scene (startLevel); for "open", how many files were added, the scenes among them and what was renamed; both with models: what compile.prepare answered.',
     input: LeavingAnswer.extend({
       base64: z.string().min(1).optional(),
       bytes: z
@@ -57,14 +67,28 @@ const ZIP_ACTIONS: ActionDef[] = [
         .describe(
           'The zip as bytes: what the page hands over for a zip dropped on it. Use base64.',
         ),
+      into: ZipInto.default('new').describe(
+        'A new project opened in place of this one, or the open project',
+      ),
     }),
     risk: 'files',
-    run: async ({ base64, bytes, ...answer }, source) => {
+    run: async ({ base64, bytes, into, ...answer }, source) => {
       const zip = bytes ?? (base64 ? base64ToBytes(base64) : null)
       if (!zip) throw new Error('No zip given: pass base64')
+      if (into === 'open') {
+        if (noProject()) throw new Error('No project is open to add the zip to: pass into: "new"')
+        const merged = await mergeProjectZip(zip)
+        return { into, ...merged, models: await preparedModels() }
+      }
       const project = await importProjectZip(zip, source, answer)
       if (!project) return KEPT
-      return { id: project.id, name: project.name, startLevel: project.startLevel }
+      return {
+        into,
+        id: project.id,
+        name: project.name,
+        startLevel: project.startLevel,
+        models: await preparedModels(),
+      }
     },
   }),
 ]

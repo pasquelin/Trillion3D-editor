@@ -237,13 +237,19 @@ const strictText = new TextDecoder('utf-8', { fatal: true })
 /** How many documents are read at once: never hundreds of files open together. */
 export const READ_AT_ONCE = 8
 
-/** A document's text, or null for a file that is not text after all. */
-export async function readStrictText(fs: FileSystem, path: string): Promise<string | null> {
+/** Bytes as text, or null for bytes that are not text after all. */
+export function strictTextOf(bytes: Uint8Array): string | null {
   try {
-    return strictText.decode(await fs.read(path))
+    return strictText.decode(bytes)
   } catch {
     return null
   }
+}
+
+/** A document's text, or null for a file that is not text after all. */
+export async function readStrictText(fs: FileSystem, path: string): Promise<string | null> {
+  const bytes = await fs.read(path).catch(() => null)
+  return bytes && strictTextOf(bytes)
 }
 
 /**
