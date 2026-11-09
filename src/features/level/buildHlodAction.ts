@@ -7,6 +7,7 @@ import { sceneWorldOf } from '@/features/compile/sceneWorld'
 import { BUILT_WORLD_FILE, sceneHlodFolder } from '@/features/compile/worldFile'
 import { partitionOf } from '@/features/level/partitionRule'
 import { i18n } from '@/i18n/i18n'
+import type { Level } from '@/model/level'
 import { noLevel, requireLevel, useLevelStore } from '@/stores/level'
 import { projectFs } from '@/stores/project'
 import { startTask } from '@/stores/tasks'
@@ -58,6 +59,12 @@ async function keptWorld(scene: string): Promise<string | null> {
   return (await fs.stat(path)) ? decoder.decode(await fs.read(path)) : null
 }
 
+/**
+ * The build each scene is starting: the world takes seconds to read before its job is listed, and
+ * a second call meanwhile would start a second build of the same scene.
+ */
+const starting = new Map<string, Promise<Record<string, unknown>>>()
+
 const BUILD_HLOD: ActionDef = defineAction({
   name: 'level.buildHlod',
   title: 'actions.level.buildHlod',
@@ -79,25 +86,43 @@ const BUILD_HLOD: ActionDef = defineAction({
       job => job.source === scene && !isFinal(job),
     )
     if (running) return { ...jobSummary(running), alreadyRunning: true }
-    const built = await sceneWorldOf(projectFs(), level)
-    if (built.actors.length === 0)
-      throw new Error(
-        'No actor of the scene can be built: only a model actor whose source file the project holds goes into the HLOD',
-      )
-    if (ifChanged && (await keptWorld(scene)) === built.world) return { unchanged: true }
-    // The engine's advice for a build under an editing session: a third of the cores.
-    const threads = background ? Math.max(1, Math.floor(navigator.hardwareConcurrency / 3)) : null
-    const { startWorldCompile } = await import('@/features/compile/jobs')
-    const job = await startWorldCompile({
-      scene,
-      world: built.world,
-      settings: JSON.stringify(partitionOf(level)),
-      target: sceneHlodFolder(scene),
-      options: threads === null ? built.options : { ...built.options, threads },
-    })
-    followInStatusLine(job.id)
-    return { ...jobSummary(job), actors: built.actors.length, leftOut: built.leftOut }
+    const pending = starting.get(scene)
+    if (pending) return { ...(await pending), alreadyRunning: true }
+    const start = startBuild(level, scene, ifChanged, background)
+    starting.set(scene, start)
+    try {
+      return await start
+    } finally {
+      starting.delete(scene)
+    }
   },
 })
+
+/** Reads the scene's world and starts its build, unless `ifChanged` finds the last one current. */
+async function startBuild(
+  level: Level,
+  scene: string,
+  ifChanged: boolean,
+  background: boolean,
+): Promise<Record<string, unknown>> {
+  const built = await sceneWorldOf(projectFs(), level)
+  if (built.actors.length === 0)
+    throw new Error(
+      'No actor of the scene can be built: only a model actor whose source file the project holds goes into the HLOD',
+    )
+  if (ifChanged && (await keptWorld(scene)) === built.world) return { unchanged: true }
+  // The engine's advice for a build under an editing session: a third of the cores.
+  const threads = background ? Math.max(1, Math.floor(navigator.hardwareConcurrency / 3)) : null
+  const { startWorldCompile } = await import('@/features/compile/jobs')
+  const job = await startWorldCompile({
+    scene,
+    world: built.world,
+    settings: JSON.stringify(partitionOf(level)),
+    target: sceneHlodFolder(scene),
+    options: threads === null ? built.options : { ...built.options, threads },
+  })
+  followInStatusLine(job.id)
+  return { ...jobSummary(job), actors: built.actors.length, leftOut: built.leftOut }
+}
 
 export const BUILD_HLOD_ACTIONS: ActionDef[] = [BUILD_HLOD]

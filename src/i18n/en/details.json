@@ -521,7 +521,10 @@
       "sharedStages_many": "{{count, number}} objects follow these stages, this one included: changing them here changes them for all.",
       "build": "Build the HLODs",
       "rebuild": "Rebuild the HLODs",
-      "rebuildHint": "Remakes the scene’s far-away models with these distances. It runs in the background: keep working, the line at the bottom of the screen shows how far it has got."
+      "rebuildHint": "Remakes the scene’s far-away models with these distances. It runs in the background: keep working, the line at the bottom of the screen shows how far it has got.",
+      "buildRow": "Scene HLOD",
+      "buildRunning": "A build is already running: the line at the bottom of the screen shows how far it has got.",
+      "builtUpToDate": "The HLODs are up to date. Change a distance or move a building to rebuild them."
     }
   }
 }

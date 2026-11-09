@@ -45,6 +45,7 @@ import {
   useGridCounts,
   useSceneChain,
   type StageEyes,
+  RebuildButton,
   type StageRowsProps,
 } from './ScenePartitionSection'
 import { useStandIns } from './useStandIns'
@@ -208,6 +209,8 @@ function ActorSimpleFields({ options, own, differ, waits, set, eyesOf }: ActorSi
       {waits === null && value === FOREVER && grid !== null && sameChain && (
         <ActorStages options={options} chain={chain} rank={grid} eyesOf={eyesOf} />
       )}
+      {/* Its stages are the scene's: changed here, they are built again from here too. */}
+      <RebuildButton options={options} />
     </>
   )
 }
