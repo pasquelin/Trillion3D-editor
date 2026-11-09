@@ -36,8 +36,8 @@ export function QualityGroupsSection({ section }: { section: QualitySection }) {
           value === FOLLOW && drawn
             ? t('quality.followsAt', { level: t(`quality.level_${drawn}`) })
             : '',
-          drawn ? changesText(schema, levels, group, drawn, words) : '',
-          drivesText(schema, levels, group, words),
+          drawn ? changesText(levels, group, drawn, words) : '',
+          drivesText(levels, group, words),
         ]
         return (
           <SelectField

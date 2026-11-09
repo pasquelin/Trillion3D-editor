@@ -159,7 +159,6 @@ describe('a mesh’s engine rows, each only while it changes the image', () => {
   })
 
   it('never offer what no pixel reads', () => {
-    expect(hiddenNames('material')).toEqual(expect.arrayContaining(['depthTest', 'depthWrite']))
     expect(hiddenNames('material')).not.toContain('translucentDirectionalLightShadowQuality')
     expect(hiddenNames('object')).toEqual(expect.arrayContaining(['castsShadowMaps', 'farField']))
   })
@@ -305,10 +304,14 @@ describe('a light’s engine rows, each only while it changes the image', () => 
     )
   })
 
-  it('never draw the cascades, which no shadow reads', () => {
-    for (const name of ['shadowCascades', 'shadowDistance', 'farShadowDistance'])
-      expect(hiddenNames('light')).toContain(name)
-    expect(CATEGORIES).not.toContain('cascadedShadowMaps')
+  it('draw a sun’s cascades under its shadows, waiting for classic maps', () => {
+    const sun = lamp('directional')
+    expect(drawn(sun, 'shadows')).toEqual(
+      expect.arrayContaining(['shadowDistance', 'shadowCascades', 'shadowCascadeExponent']),
+    )
+    // Virtual shadows are the project's default: the cascades wait for them to be turned off.
+    expect(waits(sun, 'shadows', 'shadowCascades')).toBeTruthy()
+    expect(drawn(lamp('point'), 'shadows')).not.toContain('shadowCascades')
   })
 
   it('follow the sky for the air and the clouds, and the project for traced fields', () => {

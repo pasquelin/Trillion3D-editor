@@ -72,13 +72,13 @@ type Display = {
 export function createDisplay(engine: Engine, world: World, root: Object3D): Display {
   const solid = engine.material.meshStandard({ color: CLAY, roughness: 0.75, metalness: 0 })
   // Drawn by nobody: under a wireframe the surfaces would fill every hole the reading depends on.
-  const hidden = engine.material.meshBasic({ transparent: true, opacity: 0, depthWrite: false })
-  // `depthWrite` off, or the surfaces in front would cut holes in what is behind them.
+  const hidden = engine.material.meshBasic({ transparent: true, opacity: 0 })
+  // Blended, so it writes no depth (`surfaceRecord.ts`): the surfaces in front cut no holes in what
+  // is behind them.
   const ghost = engine.material.meshStandard({
     color: CLAY,
     transparent: true,
     opacity: 0.18,
-    depthWrite: false,
     roughness: 0.9,
     metalness: 0,
   })

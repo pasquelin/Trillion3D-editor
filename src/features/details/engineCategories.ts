@@ -535,6 +535,18 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
       when: SUN,
       needs: SUN_IN_CLOUDS,
     },
+    // `lightShadowSchema.ts`: the cascades a classic shadow draws, near the eye.
+    {
+      place: 'shadows',
+      fields: [
+        'shadowDistance',
+        'shadowCascades',
+        'shadowCascadeExponent',
+        'shadowCascadeTransition',
+      ],
+      when: SUN,
+      needs: [CAST, CLASSIC_MAPS],
+    },
     {
       place: 'distanceFieldShadows',
       fields: ['distanceFieldShadows'],
@@ -852,13 +864,6 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
  */
 const HIDDEN: Record<EngineTarget, ReadonlySet<string>> = {
   light: new Set([
-    // `sunCascades.ts`: the near levels are one clipmap, so the layout shapes an edge nothing reads.
-    'shadowDistance',
-    'shadowCascades',
-    'shadowCascadeExponent',
-    'shadowCascadeTransition',
-    'farShadowCascades',
-    'farShadowDistance',
     'color',
     'intensity',
     'distance',
@@ -866,8 +871,6 @@ const HIDDEN: Record<EngineTarget, ReadonlySet<string>> = {
     'outerConeAngle',
     'castShadow',
     'visible',
-    // Declared, never recorded: the lamp's fall-off is `inverseSquared` and `radialExponent`.
-    'decay',
     'needsUpdate',
     'type',
     'name',
@@ -924,8 +927,6 @@ const HIDDEN: Record<EngineTarget, ReadonlySet<string>> = {
   ]),
   material: new Set([
     // `surfaceRecord.ts:289`: written to the surface, and no pass reads them.
-    'depthTest',
-    'depthWrite',
     'color',
     // The Material section models it, with the shading models that read it.
     'subsurfaceColor',

@@ -3,7 +3,6 @@ import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { compileUnavailable } from '@/features/compile/compileAvailability'
 import { isFinal, newestCompileOf, useCompileStore } from '@/features/compile/compileStore'
 import { followInStatusLine } from '@/features/compile/followJobs'
-import { isRecord, records, type Options } from '@/features/compile/hlodModel'
 import { jobSummary } from '@/features/compile/jobSummary'
 import { sceneWorldOf } from '@/features/compile/sceneWorld'
 import { BUILT_WORLD_FILE, sceneHlodFolder } from '@/features/compile/worldFile'
@@ -66,23 +65,6 @@ const BUILD_HLOD: ActionDef = defineAction({
   },
 })
 
-/**
- * The oversampling an approximated layer's bake does not survive at the pinned engine (engine
- * session, 2026-11-09): such a layer is refused until its fix is pinned (`docs/fr/ecarts-moteur.md`).
- */
-const REFUSED_MULTISAMPLING = [3, 5, 6, 7]
-
-/** The first layer of the job whose approximation oversamples by a refused factor, or null. */
-function refusedLayerOf(options: Options): string | null {
-  const layers = records(isRecord(options.hlod) ? options.hlod.layers : undefined)
-  const refused = layers.find(
-    layer =>
-      isRecord(layer.approximation) &&
-      REFUSED_MULTISAMPLING.includes(Number(layer.approximation.multiSampling)),
-  )
-  return refused ? String(refused.name) : null
-}
-
 /** Reads the scene's world and starts its build, unless `ifChanged` finds the last one current. */
 async function startBuild(
   level: Level,
@@ -96,11 +78,6 @@ async function startBuild(
       'No actor of the scene can be built: only a model actor whose source file the project holds goes into the HLOD',
     )
   if (ifChanged && (await keptWorld(scene)) === built.world) return { unchanged: true }
-  const refused = refusedLayerOf(built.options)
-  if (refused)
-    throw new Error(
-      `${refused}: an approximated layer oversampled ${REFUSED_MULTISAMPLING.join(', ')} times is not built yet (the engine's fix is not pinned): set its approximation.multiSampling to 0, 2, 4 or 8`,
-    )
   // The engine's advice for a build under an editing session: a third of the cores.
   const threads = background ? Math.max(1, Math.floor(navigator.hardwareConcurrency / 3)) : null
   const { startWorldCompile } = await import('@/features/compile/jobs')

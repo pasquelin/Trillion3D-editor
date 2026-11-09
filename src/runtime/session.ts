@@ -73,8 +73,6 @@ export type Session = {
    * particle pools stop spawning (those in flight still move: `docs/fr/ecarts-moteur.md`).
    */
   hold(held: boolean): void
-  /** Settles once every model the level asked for has loaded, or failed (the log says which). */
-  idle(): Promise<void>
   dispose(): void
 }
 
@@ -380,9 +378,6 @@ export async function startSession(host: SessionHost, level: Level): Promise<Ses
       return time
     },
     sounds: () => sounds.readings(),
-    idle: async () => {
-      await Promise.all([sync.idle(), levelSky.settled()])
-    },
     step(dt) {
       time += dt
       pushes.flush(time)

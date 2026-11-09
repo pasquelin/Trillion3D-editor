@@ -2,7 +2,6 @@ import type { GameData, Ui } from '@game'
 import type { World } from 'trillion3d'
 import { applyFields } from '@/engine/engineSettings'
 import type { Level } from '@/model/level'
-import { isLoadedModel, isMesh } from './actors'
 import type { GameHandle, GameOptions } from './contract'
 import { createGameData, loadGameData, NO_GAME_DATA } from './gameData'
 import { gameSettings } from './gameSettings'
@@ -44,23 +43,6 @@ const MAX_STEP = 0.1
 
 /** The most frames one `step` runs, as ADS caps its fixed steps. */
 const MAX_STEPPED = 120
-
-/**
- * A world opens no session on a scene holding no mesh and no model, and draws no frame without one:
- * a level with nothing to draw, or whose only model failed to load, would never run — its scripts,
- * its interfaces and its sky included. One mesh that shows nothing opens it, for the game's life.
- */
-function openOnNothing(engine: GameOptions['engine'], world: World): void {
-  let holds = false
-  world.scene.traverse(node => {
-    holds ||= isMesh(node) || isLoadedModel(node)
-  })
-  if (holds) return
-  const opener = engine.object.mesh(engine.geometry.box(1, 1, 1), engine.material.meshBasic({}))
-  opener.visible = false
-  world.scene.add(opener)
-  world.invalidate()
-}
 
 export function createGame(options: GameOptions): RunningGame {
   const { engine, canvas, log } = options
@@ -133,10 +115,6 @@ export function createGame(options: GameOptions): RunningGame {
     )
     if (disposed) return next.dispose()
     session = next
-    // Not awaited: a model on its way opens the world on itself, whenever it lands.
-    void next.idle().then(() => {
-      if (!disposed) openOnNothing(engine, world)
-    })
     // The game paused while the level was starting (a hidden tab).
     if (paused && !stepping) next.hold(true)
     world.invalidate()

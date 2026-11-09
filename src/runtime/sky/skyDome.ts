@@ -102,18 +102,15 @@ export function createSkyDome(
   }
 
   const surfaceOf = (width: number, height: number): GradedSurface => {
-    const held = surface?.context.canvas
-    if (surface && held?.width === width && held.height === height) return surface
-    const context = readableContext(width, height)
-    const made = { context, texture: engine.texture.canvas(context.canvas) }
-    const previous = surface
-    surface = made
-    // Worn first, then let go: a material never reads a texture that was forgotten.
-    if (previous) {
-      wear(made.texture)
-      previous.texture.dispose()
+    if (!surface) {
+      const context = readableContext(width, height)
+      surface = { context, texture: engine.texture.canvas(context.canvas) }
     }
-    return made
+    // A canvas of another size: the engine reads it again, size included, at the next update.
+    const { canvas } = surface.context
+    if (canvas.width !== width) canvas.width = width
+    if (canvas.height !== height) canvas.height = height
+    return surface
   }
 
   /** `graded` on the canvas, and the material wearing it. */

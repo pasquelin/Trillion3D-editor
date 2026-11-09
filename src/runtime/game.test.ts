@@ -20,13 +20,10 @@ const run = vi.hoisted(() => {
     steps: number
     host: SessionHost | null
     held: boolean
-    /** Every model the level asked for has settled, loaded or failed. */
-    idle: Promise<void>
   } = {
     steps: 0,
     host: null,
     held: false,
-    idle: Promise.resolve(),
   }
   return held
 })
@@ -40,7 +37,6 @@ vi.mock('./session', () => ({
       sounds: () => [],
       step: () => void (run.steps += 1),
       hold: (held: boolean) => void (run.held = held),
-      idle: () => run.idle,
       dispose: () => {},
     }
   },
@@ -103,18 +99,10 @@ const PROJECT = Project.parse({
 
 type FrameHook = (frame: { delta: number }) => void
 
-type Node = { isMesh?: boolean; isLoadedModel?: boolean; visible?: boolean }
-
 function world() {
   let hook: FrameHook = () => {}
-  const held: Node[] = []
   return {
     physics: { paused: false },
-    scene: {
-      held,
-      add: (node: Node) => void held.push(node),
-      traverse: (visit: (node: Node) => void) => held.forEach(visit),
-    },
     /** One frame of the world's loop, a sixtieth of a second long. */
     frame: () => hook({ delta: 1 / 60 }),
     beforeFrame(next: FrameHook) {
@@ -133,13 +121,8 @@ const optionsOf = (
   onPause: (paused: boolean) => void,
   documents: Pick<GameOptions, 'dataTables' | 'dataFiles'> = {},
 ): GameOptions => ({
-  // Only these are reached once the session, the HUD, the input and the interfaces are faked.
-  engine: {
-    createWorld: () => shown,
-    geometry: { box: () => ({}) },
-    material: { meshBasic: () => ({}) },
-    object: { mesh: () => ({ isMesh: true, visible: true }) },
-  } as unknown as Engine,
+  // Only the world is reached once the session, the HUD, the input and the interfaces are faked.
+  engine: { createWorld: () => shown } as unknown as Engine,
   canvas: document.createElement('canvas'),
   overlay: document.createElement('div'),
   level: emptyLevel('Main'),
@@ -174,59 +157,9 @@ beforeEach(() => {
   run.steps = 0
   run.host = null
   run.held = false
-  run.idle = Promise.resolve()
 })
 
 afterEach(() => vi.unstubAllGlobals())
-
-// The engine opens no session on a scene holding no mesh and no model, and draws no frame without
-// one: `ready` waits on a first frame that would never come, and so does every script.
-describe('a level with nothing to draw', () => {
-  const settle = () => new Promise(resolve => setTimeout(resolve, 0))
-
-  it('still starts: one mesh that shows nothing opens the world', async () => {
-    const shown = world()
-    const game = createGame(optionsOf(shown, () => {}))
-    await vi.waitFor(() => expect(shown.scene.held).toHaveLength(1))
-    expect(shown.scene.held[0]).toMatchObject({ isMesh: true, visible: false })
-    // The frame that mesh brought.
-    shown.frame()
-    await game.ready
-  })
-
-  it('adds nothing to a scene that draws', async () => {
-    const shown = world()
-    shown.scene.add({ isMesh: true })
-    createGame(optionsOf(shown, () => {}))
-    await vi.waitFor(() => expect(run.host).not.toBeNull())
-    await settle()
-    expect(shown.scene.held).toHaveLength(1)
-  })
-
-  it('leaves a model on its way to open the world itself', async () => {
-    let landed = () => {}
-    run.idle = new Promise(resolve => (landed = resolve))
-    const shown = world()
-    createGame(optionsOf(shown, () => {}))
-    await vi.waitFor(() => expect(run.host).not.toBeNull())
-    await settle()
-    expect(shown.scene.held).toHaveLength(0)
-    shown.scene.add({ isLoadedModel: true })
-    landed()
-    await settle()
-    expect(shown.scene.held).toHaveLength(1)
-  })
-
-  it('still starts when the only model it asked for failed to load', async () => {
-    let failed = () => {}
-    run.idle = new Promise(resolve => (failed = resolve))
-    const shown = world()
-    createGame(optionsOf(shown, () => {}))
-    await vi.waitFor(() => expect(run.host).not.toBeNull())
-    failed()
-    await vi.waitFor(() => expect(shown.scene.held).toHaveLength(1))
-  })
-})
 
 describe('a game’s data', () => {
   it('is read before the level starts, and handed to its scripts', async () => {

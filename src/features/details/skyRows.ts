@@ -91,7 +91,7 @@ const LAYOUT: Record<SkyPartName, PartRows> = {
       'shadowsAir',
       'shadowsFog',
     ],
-    never: ['shadowDistance'],
+    never: [],
     groups: [
       {
         id: 'shafts',
@@ -129,6 +129,7 @@ const LAYOUT: Record<SkyPartName, PartRows> = {
           'transmittancePerPixel',
           'atmosphereSunIndex',
           'forwardShadingPriority',
+          'shadowDistance',
           'distanceFieldShadows',
           'distanceFieldShadowDistance',
         ],
@@ -146,6 +147,8 @@ const LAYOUT: Record<SkyPartName, PartRows> = {
       shadowsFog: [{ castShadow: false, castCloudShadows: false }, { 'sky.heightFog': false }],
       fogScattering: [{ 'sky.heightFog': false }],
       transmittancePerPixel: [{ 'sky.atmosphere': false }],
+      // `lightShadowSchema.ts`: the cascades a classic shadow draws reach that far.
+      shadowDistance: [{ castShadow: false }, { 'engine.shadowVirtualEnable': true }],
       distanceFieldShadows: [{ castShadow: false }, { 'engine.shadowVirtualEnable': true }],
       distanceFieldShadowDistance: [
         { distanceFieldShadows: false },
@@ -491,7 +494,7 @@ const LAYOUT: Record<SkyPartName, PartRows> = {
     ],
     // `clouds.ts:35`: the planet's radius is read only with no atmosphere to give one, and clouds
     // without an atmosphere are not drawn (`skyDrawn.ts`).
-    never: ['undersideSkyLoss', 'planetRadiusKm'],
+    never: ['planetRadiusKm'],
     groups: [
       {
         id: 'storm',
