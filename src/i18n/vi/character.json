@@ -266,6 +266,13 @@
       "textures": "Texture ({{count}})",
       "size": "{{width}} × {{height}} px",
       "textureAt": "Texture {{rank}}",
+      "editImage": "Sửa hình ảnh",
+      "editImageHint": "Mở hình ảnh trong trình chỉnh sửa hình ảnh. ⌘S ghi nó vào tệp nguồn của mô hình, theo định dạng của chính tệp đó, rồi biên dịch lại mô hình: cảnh sẽ hiển thị hình ảnh khi biên dịch xong.",
+      "editImageNoSource": "Mô hình này không có nguồn glTF để ghi hình ảnh vào.",
+      "editImageStale": "Nguồn đã thay đổi kể từ lần biên dịch: hãy chờ biên dịch xong, hoặc biên dịch lại mô hình.",
+      "editImageCompressed": "Hình ảnh này được nén cho card đồ họa (KTX2 hoặc DDS): trình chỉnh sửa hình ảnh không thể đọc cũng không thể ghi nó.",
+      "editImageUnknown": "Hình ảnh này có định dạng mà trình chỉnh sửa hình ảnh không vẽ được, hoặc không đọc được từ tệp mô hình: trình chỉnh sửa vẽ được PNG, JPEG và WebP.",
+      "editImageUnwritable": "Hình ảnh này nằm trong một tệp .bin mà .gltf dùng chung với các lưới của nó: ghi lại hình ảnh sẽ làm thay đổi cả hai tệp cùng lúc. Hãy lưu mô hình thành một tệp .glb duy nhất để vẽ được hình ảnh này.",
       "slots": {
         "baseColor": "Màu cơ sở",
         "normal": "Pháp tuyến",

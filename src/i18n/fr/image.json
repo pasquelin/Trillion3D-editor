@@ -29,7 +29,9 @@
     "repointed_one": "{{count, number}} fichier du projet qui utilisait {{source}} (scène, matière, ciel…) utilise maintenant {{path}}",
     "repointed_many": "{{count, number}} fichiers du projet qui utilisaient {{source}} (scènes, matières, ciels…) utilisent maintenant {{path}}",
     "repointed_other": "{{count, number}} fichiers du projet qui utilisaient {{source}} (scènes, matières, ciels…) utilisent maintenant {{path}}",
-    "repointFailed": "{{path}} est enregistré, mais les fichiers qui utilisaient {{source}} n’ont pas pu être mis à jour ({{reason}}) : ils montrent encore {{source}}."
+    "repointFailed": "{{path}} est enregistré, mais les fichiers qui utilisaient {{source}} n’ont pas pu être mis à jour ({{reason}}) : ils montrent encore {{source}}.",
+    "modelImageFlat": "{{path}} est enregistrée aplatie dans son modèle : ses calques restent dans l’onglet tant qu’il est ouvert, le modèle ne garde que l’image.",
+    "modelImageNotCompiled": "{{path}} est enregistrée dans son modèle, mais le modèle n’a pas pu être recompilé ({{reason}}) : la scène montre l’ancienne image jusqu’à la prochaine compilation."
   },
   "imageTools": {
     "tools": "Outils de l’image",

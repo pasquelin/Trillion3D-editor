@@ -543,7 +543,8 @@
     },
     "model": {
       "setAnimation": "モデルのアニメーションを設定",
-      "listClips": "モデルのクリップを一覧"
+      "listClips": "モデルのクリップを一覧",
+      "listImages": "モデルの画像を一覧"
     },
     "animation": {
       "library": "アニメーション ライブラリを一覧",

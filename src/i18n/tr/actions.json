@@ -543,7 +543,8 @@
     },
     "model": {
       "setAnimation": "Bir modelin animasyonunu ayarla",
-      "listClips": "Bir modelin kliplerini listele"
+      "listClips": "Bir modelin kliplerini listele",
+      "listImages": "Bir modelin görüntülerini listele"
     },
     "animation": {
       "library": "Animasyon kitaplığını listele",

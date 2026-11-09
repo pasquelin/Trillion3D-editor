@@ -74,8 +74,10 @@
     "closeHint": "Toglie la scheda dalla barra; il documento resta nel progetto",
     "closeOthersHint": "Chiude tutte le altre schede, una dopo l’altra",
     "renameHint": "Cambia il nome del documento ovunque sia scritto — compreso il suo file",
+    "renameModelImage": "Un’immagine contenuta in un modello prende il nome del modello: rinomina il modello nel Content Browser",
     "deleteHint": "Toglie il documento dal progetto, compreso il suo file",
     "deleteOpenLevel": "La scena aperta non si elimina: apri prima un’altra scena",
+    "deleteModelImage": "Un’immagine contenuta in un modello viene eliminata con esso: elimina il modello nel Content Browser, oppure ridipingi l’immagine",
     "nameField": "Nome",
     "templateField": "Modello di partenza",
     "templates": {

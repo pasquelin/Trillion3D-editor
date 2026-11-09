@@ -20,6 +20,7 @@ import { gizmoSnap } from './snapping'
 import { applyEngineSettings, mergedSettings } from '@/engine/engineSettings'
 import { loadEngineSchema } from '@/engine/engineSchema'
 import { onPictureLook } from '@/stores/livePictures'
+import { onSourceRecompiled } from '@/features/character/sourceFile'
 import { useProjectStore } from '@/stores/project'
 import type { Level } from '@/model/level'
 import { messageOf } from '@shared/guards'
@@ -90,7 +91,16 @@ export function useViewport(canvas: RefObject<HTMLCanvasElement | null>): {
           onDuplicateDrag: (ids, gesture) =>
             editLevel(gesture, level => duplicateActors(level, ids).level),
           watchSky: onSkyChange,
-          watchFiles: onPictureLook,
+          watchFiles: listen => {
+            // A picture painted live is found by its own path alone, as is a model compiled again
+            // after an edit of its source — a picture saved into it —, which is loaded again.
+            const pictures = onPictureLook(listen)
+            const models = onSourceRecompiled(manifest => listen(manifest, true))
+            return () => {
+              pictures()
+              models()
+            }
+          },
         })
         setViewportStatus('ready', made)
         setViewport(made)

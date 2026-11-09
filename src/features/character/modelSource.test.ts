@@ -32,8 +32,8 @@ const gltfText = (json: unknown) => new TextEncoder().encode(JSON.stringify(json
 describe('a glTF source, read for what its compile keeps by number', () => {
   const picture = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8])
 
-  it('holds the picture its binary chunk carries, by its buffer view', () => {
-    const facts = modelSourceFacts(
+  it('holds the picture its binary chunk carries, by its buffer view', async () => {
+    const facts = await modelSourceFacts(
       glb(
         {
           images: [{ bufferView: 0, mimeType: 'image/jpeg', name: 'Wood' }],
@@ -41,18 +41,20 @@ describe('a glTF source, read for what its compile keeps by number', () => {
         },
         picture,
       ),
-      'Models',
+      'Models/Crate.glb',
     )
 
     expect(facts?.images[0]).toEqual({
       name: 'Wood',
       mime: 'image/jpeg',
       picture: { bytes: new Uint8Array([3, 4, 5, 6]) },
+      path: 'Models/Crate.glb#images/0.jpg',
+      refusal: null,
     })
   })
 
-  it('says which map of which material wears which picture, through its textures', () => {
-    const facts = modelSourceFacts(
+  it('says which map of which material wears which picture, through its textures', async () => {
+    const facts = await modelSourceFacts(
       glb(
         {
           images: [{ name: 'A' }, { name: 'B' }],
@@ -69,7 +71,7 @@ describe('a glTF source, read for what its compile keeps by number', () => {
         },
         new Uint8Array(0),
       ),
-      'Models',
+      'Models/Crate.glb',
     )
 
     expect(facts?.materials).toEqual([
@@ -84,22 +86,48 @@ describe('a glTF source, read for what its compile keeps by number', () => {
     ])
   })
 
-  it('reads a data address, and points at a file beside the source', () => {
-    const facts = modelSourceFacts(
+  it('gives a map one picture: the texture’s own, not the one an extension adds', async () => {
+    const facts = await modelSourceFacts(
+      glb(
+        {
+          images: [{ name: 'Fallback' }, { name: 'Webp' }],
+          textures: [{ source: 0, extensions: { EXT_texture_webp: { source: 1 } } }],
+          materials: [{ name: 'Wood', pbrMetallicRoughness: { baseColorTexture: { index: 0 } } }],
+        },
+        new Uint8Array(0),
+      ),
+      'Models/Crate.glb',
+    )
+
+    expect(facts?.materials[0]?.maps).toEqual([{ slot: 'baseColor', image: 0 }])
+  })
+
+  it('refuses a picture named out of the project, and reads the others', async () => {
+    const facts = await modelSourceFacts(
+      gltfText({ images: [{ uri: '../../Outside.png' }, { uri: 'data:image/png;base64,AQID' }] }),
+      'Models/Crate.gltf',
+    )
+
+    expect(facts?.images[0]).toMatchObject({ picture: null, refusal: { kind: 'unwritable' } })
+    expect(facts?.images[1]?.picture).toEqual({ bytes: new Uint8Array([1, 2, 3]) })
+  })
+
+  it('reads a data address, and points at a file beside the source', async () => {
+    const facts = await modelSourceFacts(
       gltfText({
         images: [{ uri: 'data:image/png;base64,AQID' }, { uri: 'maps/Wood%20Base.png' }],
       }),
-      'Imports/Chest',
+      'Imports/Chest/Chest.gltf',
     )
 
     expect(facts?.images[0]?.picture).toEqual({ bytes: new Uint8Array([1, 2, 3]) })
     expect(facts?.images[1]).toMatchObject({
-      name: 'Wood%20Base.png',
+      name: 'Wood Base.png',
       picture: { path: 'Imports/Chest/maps/Wood Base.png' },
     })
   })
 
-  it('reads the names of a .gltf whose buffer is in another file, and its pictures beside it', () => {
+  it('reads the names of a .gltf whose buffer is in another file, and its pictures beside it', async () => {
     const file = {
       asset: { version: '2.0' },
       buffers: [{ uri: 'hero.bin', byteLength: 4 }],
@@ -107,7 +135,10 @@ describe('a glTF source, read for what its compile keeps by number', () => {
       materials: [{ name: 'Skin' }],
     }
 
-    const facts = modelSourceFacts(new TextEncoder().encode(JSON.stringify(file)), 'Models')
+    const facts = await modelSourceFacts(
+      new TextEncoder().encode(JSON.stringify(file)),
+      'Models/Crate.gltf',
+    )
 
     expect(facts?.materials[0]?.name).toBe('Skin')
     expect(facts?.images.map(image => image.picture)).toEqual([
@@ -116,7 +147,7 @@ describe('a glTF source, read for what its compile keeps by number', () => {
     ])
   })
 
-  it('slices no picture out of a buffer it does not hold', () => {
+  it('slices the picture out of the buffer its view names, not the first one', async () => {
     const data = (text: string) => `data:application/octet-stream;base64,${btoa(text)}`
     const file = {
       asset: { version: '2.0' },
@@ -128,21 +159,33 @@ describe('a glTF source, read for what its compile keeps by number', () => {
       images: [{ bufferView: 0, mimeType: 'image/png' }],
     }
 
-    const facts = modelSourceFacts(new TextEncoder().encode(JSON.stringify(file)), 'Models')
+    const facts = await modelSourceFacts(
+      new TextEncoder().encode(JSON.stringify(file)),
+      'Models/Crate.gltf',
+    )
 
-    expect(facts?.images[0]?.picture).toBeNull()
+    expect(facts?.images[0]?.picture).toEqual({ bytes: new TextEncoder().encode('second') })
   })
 
-  it('makes no file of a data address it could not read', () => {
+  it('makes no file of a data address it could not read', async () => {
     const file = { asset: { version: '2.0' }, images: [{ uri: 'data:image/svg+xml,%3Csvg%3E' }] }
 
-    const facts = modelSourceFacts(new TextEncoder().encode(JSON.stringify(file)), 'Models')
+    const facts = await modelSourceFacts(
+      new TextEncoder().encode(JSON.stringify(file)),
+      'Models/Crate.gltf',
+    )
 
     expect(facts?.images[0]?.picture).toBeNull()
   })
 
-  it('gives up on a file that is no glTF, and on one its shape refuses', () => {
-    expect(modelSourceFacts(new TextEncoder().encode('not a model'), 'Models')).toBeNull()
-    expect(modelSourceFacts(gltfText({ images: 'none' }), 'Models')).toBeNull()
+  it('gives up on a file that is no glTF, and reads nothing from lists that are not lists', async () => {
+    expect(
+      await modelSourceFacts(new TextEncoder().encode('not a model'), 'Models/Crate.gltf'),
+    ).toBeNull()
+    // Lists that are not lists hold nothing: the rest of the file still reads.
+    expect(await modelSourceFacts(gltfText({ images: 'none' }), 'Models/Crate.gltf')).toEqual({
+      images: [],
+      materials: [],
+    })
   })
 })

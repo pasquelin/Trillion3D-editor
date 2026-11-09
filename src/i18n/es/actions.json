@@ -543,7 +543,8 @@
     },
     "model": {
       "setAnimation": "Ajustar la animación de un modelo",
-      "listClips": "Listar los clips de un modelo"
+      "listClips": "Listar los clips de un modelo",
+      "listImages": "Listar las imágenes de un modelo"
     },
     "animation": {
       "library": "Listar la biblioteca de animaciones",

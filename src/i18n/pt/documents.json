@@ -74,8 +74,10 @@
     "closeHint": "Tira a aba da barra; o documento continua no projeto",
     "closeOthersHint": "Fecha todas as outras abas, uma após a outra",
     "renameHint": "Muda o nome do documento em todos os lugares onde ele está escrito — inclusive no seu arquivo",
+    "renameModelImage": "Uma imagem guardada num modelo leva o nome do modelo: renomeie o modelo no Navegador de conteúdo",
     "deleteHint": "Retira o documento do projeto, inclusive o seu arquivo",
     "deleteOpenLevel": "A cena aberta não pode ser excluída: abra outra antes",
+    "deleteModelImage": "Uma imagem guardada num modelo sai junto com ele: exclua o modelo no Navegador de conteúdo, ou pinte a imagem por cima",
     "nameField": "Nome",
     "templateField": "Template inicial",
     "templates": {

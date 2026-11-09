@@ -266,6 +266,13 @@
       "textures": "Texture ({{count}})",
       "size": "{{width}} × {{height}} px",
       "textureAt": "Texture {{rank}}",
+      "editImage": "Modifica l’immagine",
+      "editImageHint": "Apre l’immagine nell’editor di immagini. ⌘S la scrive nel file sorgente del modello, nel suo formato, poi ricompila il modello: la scena la mostra al termine della compilazione.",
+      "editImageNoSource": "Questo modello non ha una sorgente glTF in cui scrivere l’immagine.",
+      "editImageStale": "La sorgente è cambiata dalla compilazione: attendi la fine della compilazione, oppure ricompila il modello.",
+      "editImageCompressed": "Questa immagine è compressa per la scheda grafica (KTX2 o DDS): l’editor di immagini non sa né leggerla né scriverla.",
+      "editImageUnknown": "Questa immagine è in un formato che l’editor di immagini non dipinge, oppure non può essere letta dal file del modello: dipinge PNG, JPEG e WebP.",
+      "editImageUnwritable": "Questa immagine è conservata in un file .bin che il .gltf condivide con le sue mesh: riscriverla farebbe cambiare insieme i due file. Salvi il modello in un unico file .glb per dipingerla.",
       "slots": {
         "baseColor": "Colore di base",
         "normal": "Normali",

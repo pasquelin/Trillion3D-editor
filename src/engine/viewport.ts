@@ -88,8 +88,12 @@ export type ViewportEvents = {
   onDuplicateDrag(ids: readonly string[], gesture: string): void
   /** Told a path whose content may have moved: a sky's open tab, a file written. */
   watchSky(listen: (path: string) => void): () => void
-  /** Told each picture of the project written or painted live (`live`): what draws it reads it. */
-  watchFiles(listen: (path: string, live: boolean) => void): () => void
+  /**
+   * Told each picture of the project written or painted live, and each model's manifest once
+   * compiled again: what draws it reads it. `exact`: found by its own path alone — a picture
+   * painted live, a manifest —, not by the folder a glTF reads its pictures from.
+   */
+  watchFiles(listen: (path: string, exact: boolean) => void): () => void
 }
 
 const round = (value: number) => Math.round(value * 10000) / 10000
@@ -176,10 +180,10 @@ export function createViewport(
       writeLog('error', 'engine', `Terrain and foliage cannot be shown: ${messageOf(error)}`),
     )
   // A picture saved — by the image editor, an agent, an import — or painted and not saved yet
-  // shows at once on what wears it: a mesh's own maps, a terrain's ground. A material file's
-  // pictures are `materialLive`'s.
-  const stopFiles = events.watchFiles((path, live) => {
-    levelSync.fileChanged(path, live)
+  // shows at once on what wears it: a mesh's own maps, a terrain's ground; a model compiled again
+  // is loaded again. A material file's pictures are `materialLive`'s.
+  const stopFiles = events.watchFiles((path, exact) => {
+    levelSync.fileChanged(path, exact)
     for (const view of worldViews) view.fileChanged?.(path)
     world.invalidate()
   })

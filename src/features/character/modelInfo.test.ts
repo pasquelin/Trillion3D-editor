@@ -95,9 +95,21 @@ describe('the same, with what its source file names', () => {
   const picture = { bytes: new Uint8Array(1) }
   const source = {
     images: [
-      { name: 'WoodBase', mime: 'image/png', picture },
-      { name: 'Unused', mime: 'image/png', picture },
-      { name: 'WoodNormal', mime: 'image/png', picture },
+      {
+        name: 'WoodBase',
+        mime: 'image/png',
+        picture,
+        path: 'Crate.glb#images/0.png',
+        refusal: null,
+      },
+      { name: 'Unused', mime: 'image/png', picture, path: 'Crate.glb#images/1.png', refusal: null },
+      {
+        name: 'WoodNormal',
+        mime: 'image/png',
+        picture,
+        path: 'Crate.glb#images/2.png',
+        refusal: null,
+      },
     ],
     materials: [
       { name: 'Steel', maps: [] },

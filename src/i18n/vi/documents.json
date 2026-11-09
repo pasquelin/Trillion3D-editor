@@ -74,8 +74,10 @@
     "closeHint": "Gỡ tab khỏi thanh; tài liệu vẫn ở trong dự án",
     "closeOthersHint": "Đóng mọi tab khác, lần lượt từng cái",
     "renameHint": "Đổi tên tài liệu ở mọi nơi nó được ghi — kể cả tệp của nó",
+    "renameModelImage": "Một hình ảnh nằm trong mô hình mang tên của mô hình: hãy đổi tên mô hình trong Trình duyệt nội dung",
     "deleteHint": "Xóa tài liệu khỏi dự án, kể cả tệp của nó",
     "deleteOpenLevel": "Không thể xóa cảnh đang mở: hãy mở một cảnh khác trước",
+    "deleteModelImage": "Một hình ảnh nằm trong mô hình sẽ đi cùng mô hình: hãy xóa mô hình trong Trình duyệt nội dung, hoặc vẽ đè lên hình ảnh",
     "nameField": "Tên",
     "templateField": "Mẫu ban đầu",
     "templates": {

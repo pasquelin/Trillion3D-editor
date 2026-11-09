@@ -74,8 +74,10 @@
     "closeHint": "Retira la pestaña de la barra; el documento se queda en el proyecto",
     "closeOthersHint": "Cierra todas las demás pestañas, una tras otra",
     "renameHint": "Cambia el nombre del documento en todas partes donde está escrito — su archivo incluido",
+    "renameModelImage": "Una imagen guardada en un modelo lleva el nombre del modelo: cambie el nombre del modelo en el Explorador de contenido",
     "deleteHint": "Retira el documento del proyecto, su archivo incluido",
     "deleteOpenLevel": "La escena abierta no se puede eliminar: abra otra antes",
+    "deleteModelImage": "Una imagen guardada en un modelo se va con él: elimine el modelo en el Explorador de contenido, o repinte la imagen encima",
     "nameField": "Nombre",
     "templateField": "Plantilla de partida",
     "templates": {
