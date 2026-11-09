@@ -459,7 +459,6 @@
     },
     "partition": {
       "title": "HLOD",
-      "defaultLayer": "Couche HLOD",
       "defaultLayerHint": "La couche qui fabrique la maquette lointaine de chaque objet qui n’en choisit pas une autre. « Chaîne par défaut du moteur » : ses 4 couches, hlod0 à hlod3, celles du mode simple. Déposez ici un fichier de couche HLOD, ou « + » pour en créer.",
       "noLayer": "Chaîne par défaut du moteur",
       "sceneLayer": "Celle de la scène ({{name}})",
@@ -473,12 +472,12 @@
     },
     "hlod": {
       "stages": {
-        "object": "Objet en 3D (m)",
-        "grouped": "Regroupés (m)",
-        "near": "HLOD près (m)",
-        "medium": "HLOD moyen (m)",
-        "far": "HLOD loin (m)",
-        "level": "Niveau {{level}} (m)"
+        "object": "Objet en 3D",
+        "grouped": "Regroupés",
+        "near": "HLOD près",
+        "medium": "HLOD moyen",
+        "far": "HLOD loin",
+        "level": "Niveau {{level}}"
       },
       "stageHints": {
         "object": "Jusqu’où l’objet est dessiné lui-même, en mètres. Son détail baisse tout seul avec la distance (vue « Niveau de détail » pour le voir). Au-delà, ses maquettes prennent le relais.",
@@ -491,15 +490,35 @@
       "forever": "À l’infini",
       "foreverHint": "Activé, la dernière maquette reste dessinée à toute distance : un objet réglé « Toujours » ne disparaît jamais, jusqu’à l’horizon.",
       "preview": "Aperçu",
-      "previewWaits": "Montrera l’objet tel qu’il est à cette étape. Le moteur ne fabrique pas encore les maquettes d’une scène : l’aperçu viendra avec elles.",
+      "previewNothing": "Rien n’est construit à cette étape : aucun modèle de la scène n’a de maquette à ce niveau (compilé sans HLOD, ou avec moins de niveaux), et les acteurs posés à la main n’en auront qu’une fois la scène cuite par le moteur. Pour en voir une : clic droit sur un modèle dans le Navigateur de contenu › Réglages de compilation…, des couches HLOD, puis Recompiler.",
+      "previewHint": "Montre cette étape partout dans la vue d’édition, quelle que soit la distance : la maquette cuite à ce niveau se voit sans reculer (Objet en 3D et Regroupés montrent les objets eux-mêmes). Une fois les HLOD de la scène construits (Construire › Construire les HLOD), ce sont ceux de toute la scène ; avant, le moteur ne dessine que ceux du premier modèle chargé avec HLOD, les autres modèles n’en dessinant rien. Un second clic rend chaque étape à sa distance. Rien n’est enregistré.",
+      "previewActorHint": "Montre ce seul bâtiment à cette étape, quelle que soit la distance : sa maquette cuite à ce niveau dans les HLOD de la scène (ses objets eux-mêmes pour Objet en 3D et Regroupés). Les bâtiments d’une même cellule partagent leur maquette et s’affichent avec lui ; les autres cellules ne s’affichent pas pendant ce temps. Un second clic rend chaque étape à sa distance. Rien n’est enregistré.",
+      "previewNotBuilt": "Les HLOD de la scène ne sont pas construits : construisez-les d’abord (Construire › Construire les HLOD). L’aperçu d’un objet montre la maquette cuite pour toute la scène.",
+      "previewStale": "Les HLOD de la scène ne sont plus à jour : des objets ont changé depuis leur construction. Reconstruisez-les (Construire › Construire les HLOD).",
+      "previewOutside": "Cet objet n’est pas dans les HLOD construits : un objet posé à la main, animé, scripté, caché, ou ajouté depuis la construction n’y entre pas.",
+      "previewNoStage": "Rien n’est construit à cette étape pour cet objet, ou les HLOD de la scène se chargent encore.",
+      "builtStale_one": "Les HLOD construits ne sont plus à jour : {{count}} objet a changé depuis. Les objets se dessinent eux-mêmes jusqu’à la prochaine construction (Construire › Construire les HLOD).",
+      "builtStale_other": "Les HLOD construits ne sont plus à jour : {{count}} objets ont changé depuis. Les objets se dessinent eux-mêmes jusqu’à la prochaine construction (Construire › Construire les HLOD).",
+      "builtStale_many": "Les HLOD construits ne sont plus à jour : {{count}} objets ont changé depuis. Les objets se dessinent eux-mêmes jusqu’à la prochaine construction (Construire › Construire les HLOD).",
       "visible": "Visible jusqu’à",
-      "visibleHint": "Jusqu’où on voit cet objet. Une distance : au-delà, il disparaît, sans maquette (une poubelle à 256 m). Sinon, il passe par les maquettes de la scène, jusqu’à la dernière, ou toujours si la scène a « À l’infini » (un bâtiment).",
+      "visibleHint": "Jusqu’où on voit cet objet. Une distance : au-delà, il disparaît, sans maquette (une poubelle à 256 m). Sinon, il passe par les maquettes de sa couche HLOD (celle de la scène par défaut), jusqu’à la dernière, ou toujours si sa dernière étape est « À l’infini » (un bâtiment).",
       "always": "Toujours",
       "expert": "Mode expert",
       "expertHint": "Désactivé : les étapes d’un objet, de près à loin, une distance par étape. Activé : tous les réglages du moteur — les étapes du mode simple sont la distance de chargement de l’objet, puis une chaîne de couches HLOD, chacune avec sa portée. Vaut pour toutes les sections HLOD.",
-      "foreverFrom": "de {{distance}} à l’infini",
+      "infinite": "infinie",
+      "from": "de",
+      "to": "à",
+      "fromCamera": "Dès la caméra : de tout près, c’est l’objet lui-même qui est dessiné.",
+      "fromPrevious": "Où cette étape commence : là où « {{previous}} » s’arrête, que ce champ règle aussi.",
+      "chainBroken": "La chaîne de couches de la scène ne va pas jusqu’au bout : une couche ne se lit pas, ou revient sur une autre. Corrigez-la en mode expert.",
+      "infiniteHint": "Dessinée sans fin, tant que « À l’infini » est coché : décochez-le pour lui rendre une fin.",
+      "infiniteHintActor": "Dessinée sans fin : la dernière couche de sa chaîne reste chargée. Pour lui rendre une fin, passez en mode expert ou ouvrez le fichier de cette couche.",
       "hashSetOnly": "Ces étapes ne valent que pour le découpage par défaut du moteur : cette scène en choisit un autre, réglez-la en mode expert.",
-      "untilLast": "Avec ses maquettes, jusqu’à {{distance}}"
+      "untilLast": "Avec ses maquettes, jusqu’à {{distance}}",
+      "withModels": "Avec ses maquettes",
+      "sharedStages_one": "{{count, number}} objet suit ces étapes, celui-ci compris : les changer ici les change pour tout objet qui les suivra.",
+      "sharedStages_other": "{{count, number}} objets suivent ces étapes, celui-ci compris : les changer ici les change pour tous.",
+      "sharedStages_many": "{{count, number}} objets suivent ces étapes, celui-ci compris : les changer ici les change pour tous."
     }
   }
 }

@@ -426,7 +426,7 @@
     },
     "sceneGameView": {
       "title": "Game view",
-      "help": "Shows the scene as the game will: no grid, no icons for lamps and cameras, no volumes, no outline or handles. Called again, it gives the aids back."
+      "help": "Shows the scene as the game will: no grid, no icons for lamps and cameras, no volumes, no outline or handles, and loaded at the game’s distances (outside it, editing loads farther as the camera backs away). Called again, it gives the aids back."
     },
     "sceneImmersive": {
       "title": "Immersive view",

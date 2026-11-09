@@ -120,6 +120,14 @@ is done by hand.
   manifest, scripts' strings); `followed` lists them. An open document follows its file, tab,
   unsaved edits and history included. `from` may list several paths, moved together into the
   folder `to` in one batch.
+- A project zip: `project.importZip {base64, into}`. `into: "new"` (the default) makes it a new
+  project, opened in place of this one; `into: "open"` lays its files into the open project,
+  which stays open with its settings and unsaved work: each file in the folder of the same role
+  (`Scenes`, `Models`…), the zip's manifest, role markers and collections left out. Nothing is
+  overwritten: a name already taken gets a number (`lamp 2.glb`, with its model folder
+  `lamp 2`) and the zip's scenes follow. Either way, the models its scenes name are then compiled
+  (`compile.prepare`); the answer gives them in `models`. A person who drops a project zip, or
+  goes through **File › Import Project (.zip)**, is asked.
 
 Good first calls are `editor_state`, `editor_listActions` and `project_templates`. Agents check
 their work with `viewport_screenshot`, which returns a picture. A refused action answers as a tool
@@ -158,6 +166,16 @@ compiler in `TRILLION3D_COMPILER_BIN`, then in the Trillion3D checkout named in 
   `compile.wait`, `compile.jobs`, `compile.cancel`, `compile.retry`, `compile.options` (every
   option, from the engine's `COMPILER_OPTIONS_SCHEMA`), `compile.getDefaults` and
   `compile.setDefaults` (the project's defaults, saved in `.project.json` under `compiler`).
+- Missing models: `compile.prepare {scope: "level" | "project"}` compiles every model the open
+  scene (or every scene of the project) names and the project holds no compile of — a project
+  imported as a zip brings the sources alone (`Models/Lamp.glb`), not the compiled folders
+  (`Models/Lamp/native/full/manifest.json`). The source is the one the last compile recorded in
+  `.compile.json`, else the model file of the folder's name, beside it or inside it. The compiles
+  run one after another as one task (`task.wait`), the most used models first, under the
+  **Preparing the models** window; each model appears in the scene as soon as it is compiled.
+  Opening a scene does this for its own models, `project.importZip` for the whole project.
+  Answers `task` (null when nothing was missing), `jobs`, `unsourced` (no source in the project)
+  and `refused` (compiles refused, with why).
 - Per-model settings (World Partition settings and HLOD Layers, for one model):
   `compile.getModelSettings` and `compile.setModelSettings` (its own options, in
   `<model folder>/.compile.json`, each replacing the project's whole option), `compile.setHlodLayers`
@@ -170,11 +188,19 @@ compiler in `TRILLION3D_COMPILER_BIN`, then in the Trillion3D checkout named in 
   source. `runtimeGrid` also takes a preset distance (`VeryNear`, `Near`, `Medium`, `Far`,
   `VeryFar`, `Horizon`, `Distant`), made into a grid.
 - A scene's loading and HLOD: HLOD layers are `.hlod.json` files (`hlodLayer.list`,
-  `hlodLayer.get`, `hlodLayer.create`, `hlodLayer.set`, `hlodLayer.update`, `hlodLayer.save`,
-  `hlodLayer.undo`, `hlodLayer.redo`); `level.getPartition`, `level.setDefaultHlodLayer` (the
-  scene's default layer), `level.setPartitionGrids` and `level.renamePartitionGrid` (its loading
-  distances), `level.setActorPartition` (an actor's distance, a preset included, always loaded, its
-  layer by path, its draw distances).
+  `hlodLayer.get`, `hlodLayer.create`, `hlodLayer.createChain` — the engine's default chain —,
+  `hlodLayer.set`, `hlodLayer.update`, `hlodLayer.save`, `hlodLayer.undo`, `hlodLayer.redo`);
+  `level.getPartition`, `level.setDefaultHlodLayer` (the scene's default layer),
+  `level.setHlodForever` (the last stand-ins at any distance), `level.setPartitionGrids` and
+  `level.renamePartitionGrid` (its loading distances), `level.setActorPartition` (an actor's
+  distance, a preset included, always loaded, its layer by path, its draw distances).
+  `level.buildHlod` builds the scene's HLODs: its model actors compiled as one world
+  (`.t3dworld`), one partition and one chain of stand-ins over every building, written to
+  `<scene folder>/<name>_HLOD/`; it answers at once with the job (`compile.wait`) and `leftOut`,
+  the actors left out with the reason. The edit view draws that world in place of the actors
+  while none of them changed. `viewport.showHlodLevel {level}` forces a level everywhere in the
+  view; `{level, actor}` shows that actor's stand-in alone, on the cell of the built world holding
+  it (`standIn` says whether it has one).
 - Long tasks of the editor itself (a sky export): `skybox.export` answers within 50 s, else with
   `{ taskId }`; `task.wait {taskId, seconds}` waits at most 50 s and answers the task as it
   stands, `tasks.list` lists those running and `task.cancelLocalTask {taskId}` stops one (what was

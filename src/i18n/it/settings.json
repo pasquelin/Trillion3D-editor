@@ -101,6 +101,12 @@
       "ctrlMiddle": "Ctrl + pulsante centrale",
       "rightOntoLeft": "Clic destro, con il sinistro già premuto"
     },
+    "navigationCustomLeftDrag": {
+      "title": "Trascinamento con clic sinistro",
+      "help": "Cosa fa un trascinamento con il clic sinistro in una vista prospettica, fuori dalle maniglie. «Sposta la camera»: muovere il mouse in alto o in basso avanza o arretra rasoterra, a sinistra e a destra ruotano lo sguardo; il rettangolo di selezione passa allora su Ctrl + Alt + trascinamento sinistro. Un clic senza trascinamento seleziona sempre, e una vista ortografica traccia sempre il rettangolo.",
+      "walk": "Sposta la camera",
+      "select": "Traccia un rettangolo di selezione"
+    },
     "navigationCustomFly": {
       "title": "Tasti di spostamento",
       "help": "Quando i tasti WASD appartengono alla camera. Attivi in permanenza, le lettere non sono più disponibili per i comandi della scena — è per questo che Unity e Unreal richiedono un pulsante.",
@@ -125,7 +131,10 @@
       "ctrl": "Ctrl",
       "ontoLeft": "{{button}}, con il sinistro già premuto",
       "or": " o ",
-      "title": "Gesti del mouse"
+      "title": "Gesti del mouse",
+      "walk": "Avanza e ruota lungo il suolo",
+      "marquee": "Rettangolo di selezione",
+      "marqueeFlat": "{{chords}}; clic sinistro in una vista ortografica"
     },
     "orbitAroundSelection": {
       "title": "Orbita attorno alla selezione",
@@ -323,6 +332,7 @@
       "orbitAroundSelection": "Nessun effetto finché «Orbita attorno alla selezione» trova una selezione: deseleziona, oppure disattivalo.",
       "soundLimit": "Scegli prima un numero di suoni simultanei, sulla riga sopra.",
       "navigationCustom": "Scegli prima «Personalizzato» in «Schema di navigazione».",
+      "navigationLeftOrbit": "Nessun effetto finché «Ruota con» è sul clic sinistro: la rotazione prende il trascinamento sinistro, e il rettangolo passa su Ctrl + Alt + trascinamento sinistro.",
       "levelOverrides": "Nessun effetto sulla scena aperta: impone il proprio valore. Cambia il valore in «Solo questa scena», in alto in questa finestra."
     }
   },

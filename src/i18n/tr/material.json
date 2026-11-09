@@ -129,8 +129,6 @@
     "twoSidedHint": "Yüzlerin arka tarafını da çizer; iki taraftan görülen bir yaprak ya da kumaş için",
     "opacityMaskClipValue": "Maske eşiği",
     "opacityMaskClipValueHint": "Opaklık maskesinin (ya da görüntü alfasının) bu eşiğin altında kaldığı piksel çizilmez: eşik ne kadar yüksekse yüzey o kadar delikli olur",
-    "backToParent": "Üst öğe",
-    "backToParentHint": "Bu özelliği üst öğeye geri verir: örnek artık onu geçersiz kılmaz",
     "parametersDescription": "Grafiğin parametreleri: bir örneğin yeniden derlemeye gerek kalmadan neyi değiştirebileceği",
     "overridesDescription": "Bir parametreyi değiştirmek onu geçersiz kılar; sıfırlama düğmesi onu üst öğeye geri verir",
     "noParameters": "Parametre yok: bir örneğin değiştirebilmesi için grafikte bir parametre düğümüne ad verin",

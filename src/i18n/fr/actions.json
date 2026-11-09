@@ -41,7 +41,9 @@
       "setPartitionGrids": "Régler les grilles de chargement de la scène",
       "renamePartitionGrid": "Renommer une grille de la scène",
       "setActorPartition": "Régler le HLOD et le chargement d’un acteur",
-      "setDefaultHlodLayer": "Choisir la couche HLOD de la scène"
+      "setDefaultHlodLayer": "Choisir la couche HLOD de la scène",
+      "setHlodForever": "Dessiner la dernière maquette HLOD à l’infini",
+      "buildHlod": "Construire les HLOD de la scène"
     },
     "project": {
       "list": "Lister les projets",
@@ -74,6 +76,7 @@
       "isolate": "Isoler dans la vue",
       "showAll": "Tout afficher dans la vue",
       "setGameView": "Vue jeu",
+      "showHlodLevel": "Montrer un niveau HLOD",
       "setProjection": "Projection",
       "setShowFlags": "Indicateurs d’affichage",
       "setLens": "Objectif de la caméra",
@@ -202,6 +205,7 @@
     },
     "compile": {
       "model": "Compiler un modèle",
+      "prepare": "Préparer les modèles manquants",
       "jobs": "Travaux de compilation",
       "wait": "Attendre une compilation",
       "cancel": "Annuler la compilation",

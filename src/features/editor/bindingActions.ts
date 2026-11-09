@@ -3,6 +3,7 @@ import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { bindingOf, COMMAND_REGISTRY, COMMAND_SCOPES, conflicts } from '@shared/domain/command'
 import {
   CUSTOM_DOLLIES,
+  CUSTOM_LEFT_DRAGS,
   CUSTOM_ORBITS,
   CUSTOM_PANS,
   FLY_MODES,
@@ -58,6 +59,9 @@ function navigationState() {
       orbit: scheme.orbit.map(chordWords),
       pan: scheme.pan.map(chordWords),
       dolly: scheme.dolly.map(chordWords),
+      walk: scheme.walk.map(chordWords),
+      // A flat view, which a walk cannot move, draws the rectangle on the walk's chord.
+      rectangle: [...scheme.marquee, ...scheme.walk].map(chordWords),
       wheel: 'dolly towards the pointer',
       look: 'right button held',
       flyKeys: `W A S D, E up, Q down, Shift boost — ${scheme.fly}`,
@@ -111,7 +115,7 @@ export const BINDING_ACTIONS: ActionDef[] = [
     name: 'editor.setNavigationPreset',
     title: 'actions.editor.setNavigationPreset',
     description:
-      'Chooses which 3D application the viewport imitates — its mouse gestures and its shortcuts: studio (AI Desktop Studio), unreal (Alt+LMB orbit, MMB pan, RMB + WASD fly, W E R tools), unity, blender (MMB orbit, Shift+MMB pan, numpad views), roblox (WASD always fly) or custom (see editor.setNavigation). The user’s own remaps stay on top.',
+      'Chooses which 3D application the viewport imitates — its mouse gestures and its shortcuts: studio (the default: LMB drag walks the camera, Ctrl+Alt+LMB drag draws the selection rectangle), unreal (the same LMB, Alt+LMB orbit, MMB pan, RMB + WASD fly, W E R tools), unity, blender (MMB orbit, Shift+MMB pan, numpad views), roblox (WASD always fly) or custom (see editor.setNavigation). Under unity, blender and roblox the LMB drag draws the rectangle; in an orthographic view it always does. The user’s own remaps stay on top.',
     input: z.object({ preset: z.enum(NAVIGATION_PRESETS) }),
     risk: 'read',
     run: ({ preset }) => {
@@ -122,13 +126,14 @@ export const BINDING_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'editor.setNavigation',
     title: 'actions.editor.setNavigation',
-    description: `Sets the viewport navigation: the gestures of the custom preset (orbit: leftAlt | left | middle; pan: middle | middleShift | leftAltShift; dolly: altRight | ctrlMiddle | rightOntoLeft; fly: anyButton | rightButton | always), orbiting around the selection or under the cursor, the fly speed (${FLY_SPEED.min}–${FLY_SPEED.max} m/s) and the boost factor (${BOOST_FACTOR.min}–${BOOST_FACTOR.max}).`,
+    description: `Sets the viewport navigation: the gestures of the custom preset (orbit: leftAlt | left | middle; pan: middle | middleShift | leftAltShift; dolly: altRight | ctrlMiddle | rightOntoLeft; leftDrag: walk — the left drag of a perspective view walks the camera and Ctrl+Alt+left drag draws the selection rectangle — | select — the left drag draws it; fly: anyButton | rightButton | always), orbiting around the selection or under the cursor, the fly speed (${FLY_SPEED.min}–${FLY_SPEED.max} m/s) and the boost factor (${BOOST_FACTOR.min}–${BOOST_FACTOR.max}).`,
     input: z.object({
       custom: z
         .object({
           orbit: z.enum(CUSTOM_ORBITS).optional(),
           pan: z.enum(CUSTOM_PANS).optional(),
           dolly: z.enum(CUSTOM_DOLLIES).optional(),
+          leftDrag: z.enum(CUSTOM_LEFT_DRAGS).optional(),
           fly: z.enum(FLY_MODES).optional(),
         })
         .optional(),
