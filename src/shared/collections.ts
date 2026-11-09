@@ -76,3 +76,11 @@ export function withField<V>(
 ): Record<string, V> {
   return value === null ? withoutKey(record, field) : { ...record, [field]: value }
 }
+
+/** `items` split by `test`: those it holds for, then the others, each in their order. */
+export function partition<T>(items: readonly T[], test: (item: T) => boolean): [T[], T[]] {
+  const held: T[] = []
+  const rest: T[] = []
+  for (const item of items) (test(item) ? held : rest).push(item)
+  return [held, rest]
+}

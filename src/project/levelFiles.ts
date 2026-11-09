@@ -10,20 +10,16 @@ import {
   useLevelStore,
   writeOpenLevel,
 } from '@/stores/level'
-import { projectFs, useProjectStore } from '@/stores/project'
+import { projectFs, requireOpenProject, useProjectStore } from '@/stores/project'
 import { requireTemplate } from '@/templates/templates'
 import { readJson, writeJson } from '@/vfs/types'
-import { claimedPath, newDocumentPath } from './documentPaths'
+import { claimedPath, making, newDocumentPath } from './documentPaths'
 import { movedHint } from './layoutMigration'
 import { levelFromTemplate } from './levelTemplates'
 import { writeFolderFor } from './roleFolders'
 import { currentViewport } from '@/engine/viewportRegistry'
 
 /** Scenes as files: `<the scenes role's folder>/<Name>.scene.json`, `Scenes/Main.scene.json`. */
-
-/** Where a new scene named `name` goes: in `folder`, else in the scenes role's folder. */
-const levelPathFor = async (name: string, folder?: string) =>
-  claimedPath(name, await writeFolderFor('scenes', folder), SCENE_EXTENSION)
 
 /**
  * Settles the open work once what replaces it is known to open — a scene read, a name free, a
@@ -84,9 +80,11 @@ export async function saveLevelAs(name: string): Promise<string> {
   const { level, history } = useLevelStore.getState()
   if (!level) throw new Error('No scene is open')
   const aimed = aimAtLevel()
-  const path = await levelPathFor(name)
+  // The scene's own project: its copy is never saved into another opened meanwhile.
+  const files = projectFs()
+  const path = await claimedPath(name, await writeFolderFor('scenes'), SCENE_EXTENSION, { files })
   const copy = { ...level, name }
-  await writeJson(projectFs(), path, copy)
+  await making(path, () => writeJson(files, path, copy), { keep: true })
   const now = useLevelStore.getState()
   // Another scene opened during the write: the copy is written, and that scene stays open.
   if (!aimed() || !now.level) return path
@@ -110,18 +108,32 @@ export async function createLevelFile(
   { open = true, template, folder, stem = 'Scene' }: NewLevel,
   leave: Leave,
 ): Promise<string | null> {
+  // An unknown template refused before any name is held.
+  if (template) requireTemplate(template)
+  const files = projectFs()
   const path = await newDocumentPath({
     name: given,
     stem,
     folder: await writeFolderFor('scenes', folder),
     extension: SCENE_EXTENSION,
+    files,
   })
   const name = documentStemOf(path)
-  if (template) requireTemplate(template)
-  // Before anything is written: Cancel calls the creation off, a template's files included.
-  if (open && !(await leave())) return null
-  const level = template ? await levelFromTemplate(template, name) : emptyLevel(name)
-  await writeJson(projectFs(), path, level)
+  // Held through the question too: called off, the name is free again.
+  const level = await making(path, async () => {
+    const left = !open || (await leave())
+    // Its project left during the question: nothing is built nor written for it — and refused,
+    // even on Cancel, whose answer would let `making` take back a file it never wrote.
+    requireOpenProject(files)
+    // Before anything is written: Cancel calls the creation off, a template's files included.
+    if (!left) return null
+    // A question left open outlasts the hold other tabs keep: a scene they wrote there stays.
+    if (open && (await files.stat(path))) throw new Error(`${path} already exists`)
+    const made = template ? await levelFromTemplate(template, name, files) : emptyLevel(name)
+    await writeJson(files, path, made)
+    return made
+  })
+  if (!level) return null
   if (open) {
     openLevel(path, level)
     markLevelSaved()

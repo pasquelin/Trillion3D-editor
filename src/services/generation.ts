@@ -16,7 +16,13 @@ import { sameValues } from '@/helpers/objects'
 import { i18n } from '@/i18n/i18n'
 import { fetchBytes } from '@/runtime/assetRead'
 import { writeLog } from '@/stores/editor'
-import { currentProject, fileRevision, useProjectStore, type ProjectAim } from '@/stores/project'
+import {
+  currentProject,
+  fileRevision,
+  onOpenProjectChange,
+  useProjectStore,
+  type ProjectAim,
+} from '@/stores/project'
 import { freePathAmong, landingFolder } from '@/features/content/fileOps'
 import type { AssetKind } from '@/model/project'
 import type { FileSystem } from '@/vfs/types'
@@ -244,9 +250,7 @@ void store.ready.then(() => {
 // The project open at start, then each one opened — which collects what finished for it
 // meanwhile, the promise the line « its result waits for you in that project » makes.
 resumeOpen(useProjectStore.getState().record)
-useProjectStore.subscribe(({ record }, previous) => {
-  if (record?.id !== previous.record?.id) resumeOpen(record)
-})
+onOpenProjectChange(() => resumeOpen(useProjectStore.getState().record))
 
 /** The cursor of each cloud a cross-cloud cursor holds, as `joinedCursor` wrote it. */
 const cursorsOf = (value: string | undefined): Record<string, string> | null => {

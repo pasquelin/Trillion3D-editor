@@ -1,6 +1,6 @@
 import { endLivePicture, showLivePicture } from '@/stores/livePictures'
 import { isCanvasDirty, useCanvases } from '@/stores/canvases'
-import { useProjectStore } from '@/stores/project'
+import { onProjectChange } from '@/stores/project'
 import { canvasHost } from './canvasHosts'
 
 /**
@@ -92,8 +92,7 @@ export function startLivePictures(): void {
     }
     for (const path of showing.keys()) if (!(path in state.entries)) stop(path)
   })
-  useProjectStore.subscribe((state, previous) => {
-    if (state.fs === previous.fs) return
+  onProjectChange(() => {
     for (const path of [...showing.keys()]) stop(path)
   })
 }

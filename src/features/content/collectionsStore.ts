@@ -9,8 +9,7 @@ import {
 } from '@/project/collections'
 import { editJsonFile } from '@/project/jsonFile'
 import { writeLog } from '@/stores/editor'
-import { onFileChange, useProjectStore } from '@/stores/project'
-import type { FileSystem } from '@/vfs/types'
+import { onFileChange, onProjectChange, useProjectStore } from '@/stores/project'
 
 /**
  * The open project's collections and favourites, as `.collections.json` holds them — in a store
@@ -32,7 +31,9 @@ export function startCollectionRename(name: string | null): void {
 /** Which read is the latest: an answer for a project since closed is no answer. */
 let asked = 0
 
-async function reload(fs: FileSystem | null): Promise<void> {
+/** The open project's collections read again, or none without a project. */
+async function reload(): Promise<void> {
+  const fs = useProjectStore.getState().fs
   const ticket = ++asked
   if (!fs) return set({ file: NO_COLLECTIONS })
   try {
@@ -61,13 +62,8 @@ export function editCollections(
   })
 }
 
-let shown = useProjectStore.getState().fs
-void reload(shown)
-useProjectStore.subscribe(state => {
-  if (state.fs === shown) return
-  shown = state.fs
-  void reload(shown)
-})
+void reload()
+onProjectChange(() => void reload())
 onFileChange(change => {
-  if (change.path === COLLECTIONS_FILE) void reload(useProjectStore.getState().fs)
+  if (change.path === COLLECTIONS_FILE) void reload()
 })

@@ -22,7 +22,7 @@ import { projectDocuments } from '@/features/play/projectDocuments'
 import { frontPathOf, openDocument } from '@/features/shell/documents'
 import { newId } from '@/helpers/ids'
 import { GUI_EXTENSION, documentStemOf } from '@/model/project'
-import { newDocumentPath } from '@/project/documentPaths'
+import { making, newDocumentPath } from '@/project/documentPaths'
 import { writeFolderFor } from '@/project/roleFolders'
 import { UI_BINDABLE } from '@/runtime/ui/guiLayer'
 import { childrenOf, elementById } from '@/runtime/ui/uiTree'
@@ -37,7 +37,7 @@ import {
   useGuis,
 } from '@/stores/gui'
 import { useLevelStore } from '@/stores/level'
-import { noProject } from '@/stores/project'
+import { noProject, projectFs } from '@/stores/project'
 import { normalizePath } from '@/vfs/types'
 import { addUiElementOfType } from './guiEdits'
 import { createGuiFile, ensureGui, saveGui } from './guiFiles'
@@ -258,13 +258,15 @@ const GUI_FILE_ACTIONS: ActionDef[] = [
     risk: 'files',
     unavailable: noProject,
     run: async ({ name, template, folder, open, showInLevel }, source) => {
+      const files = projectFs()
       const path = await newDocumentPath({
         name,
         stem: templateStem('gui', template),
         folder: await writeFolderFor('gui', folder),
         extension: GUI_EXTENSION,
+        files,
       })
-      await createGuiFile(path, template)
+      await making(path, () => createGuiFile(path, template))
       if (open) openDocument('gui', path)
       if (showInLevel) await runPart('gui.showInLevel', { path }, source)
       return { path, name: documentStemOf(path), root: stateOf(path).document.root.id }

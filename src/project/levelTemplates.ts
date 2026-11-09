@@ -1,11 +1,12 @@
 import { DEFAULT_ROLE_PATHS, FOLDER_ROLES, type FolderRole } from '@shared/domain/folderRole'
 import { parseLevel, type Level } from '@/model/level'
-import { projectFs } from '@/stores/project'
+import { requireOpenProject } from '@/stores/project'
+import type { FileSystem } from '@/vfs/types'
 import { requireTemplate } from '@/templates/templates'
 import { folderFor } from './roleFolders'
 import { eachJsonString } from '@shared/text'
 import { rewriteJsonStrings } from './storedPaths'
-import { copyTemplateAssets } from './templateAssets'
+import { copyTemplateAssets, laidWhole } from './templateAssets'
 
 /**
  * A scene that opens on one of the templates — ADS's scene templates, which make a SCENE there and
@@ -26,11 +27,17 @@ const roleAt = (path: string): FolderRole | undefined =>
  * receives the template's scripts in the renamed folder, and the scene names them there. Asking
  * lays down, marked, a role's folder the project had thrown away.
  */
-async function relocation(paths: Iterable<string>): Promise<(path: string) => string | undefined> {
+async function relocation(
+  paths: Iterable<string>,
+  fs: FileSystem,
+): Promise<(path: string) => string | undefined> {
   const folders = new Map<FolderRole, string>()
   for (const path of paths) {
     const role = roleAt(path)
-    if (role && !folders.has(role)) folders.set(role, await folderFor(role))
+    if (!role || folders.has(role)) continue
+    // The store's roles are another project's once it opens: never laid into these files.
+    requireOpenProject(fs)
+    folders.set(role, await folderFor(role, fs))
   }
   return path => {
     const role = roleAt(path)
@@ -47,32 +54,43 @@ function stringsOf(value: unknown): Set<string> {
   return found
 }
 
-export async function levelFromTemplate(id: string, name: string): Promise<Level> {
+/**
+ * The scene `id` lays, named `name`, its files laid first into `files` — the project it was asked
+ * in. Once another opens, nothing more is written: what is already laid stays, as files a template
+ * lays only where nothing is.
+ */
+export async function levelFromTemplate(
+  id: string,
+  name: string,
+  files: FileSystem,
+): Promise<Level> {
   const template = requireTemplate(id)
   const [level] = Object.values(template.levels())
   if (!level) throw new Error(`The template ${id} lays no scene`)
 
   const texts = { ...template.scripts, ...template.files }
-  const relocate = await relocation([
-    ...Object.keys(texts),
-    ...template.assets.map(asset => asset.to),
-    ...stringsOf(level),
-  ])
+  const relocate = await relocation(
+    [...Object.keys(texts), ...template.assets.map(asset => asset.to), ...stringsOf(level)],
+    files,
+  )
   const at = (path: string) => relocate(path) ?? path
 
-  const fs = projectFs()
   for (const [path, text] of Object.entries(texts)) {
-    if (await fs.stat(at(path))) continue
+    // Each a whole file: none is laid once `files` are no longer the open project's.
+    requireOpenProject(files)
+    if (await files.stat(at(path))) continue
     // A JSON file of the template names other files too — the graph, the Hero's clips.
     const body = path.endsWith('.json')
       ? `${JSON.stringify(rewriteJsonStrings(JSON.parse(text), relocate).value, null, 2)}\n`
       : text
-    await fs.write(at(path), body)
+    await files.write(at(path), body)
   }
   const assets = template.assets.map(asset => ({ ...asset, to: at(asset.to) }))
   const missing: typeof assets = []
-  for (const asset of assets) if (!(await fs.stat(asset.to))) missing.push(asset)
-  await copyTemplateAssets(fs, missing)
+  for (const asset of assets) if (!(await laidWhole(files, asset))) missing.push(asset)
+  requireOpenProject(files)
+  // Once begun, into `files` to the end, its project open or not.
+  await copyTemplateAssets(files, missing)
 
   const parsed = parseLevel(rewriteJsonStrings(level, relocate).value)
   if (!parsed.ok) throw new Error(`The template ${id} lays an invalid scene:\n${parsed.error}`)

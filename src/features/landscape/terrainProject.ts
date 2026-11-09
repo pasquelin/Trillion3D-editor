@@ -6,8 +6,8 @@ import type { HeightmapSamples } from '@/shared/domain/heightmap'
 import { exrFromHeightmap } from '@/shared/domain/openExr'
 import { encodePng } from '@/shared/domain/png'
 import { createTerrainFiles } from '@/runtime/terrainFiles'
-import { projectFs, useProjectStore } from '@/stores/project'
-import { joinPath } from '@/vfs/types'
+import { onProjectChange, projectFs } from '@/stores/project'
+import { joinPath, type FileSystem } from '@/vfs/types'
 
 /**
  * Where the editor keeps a terrain's files, and the one decoded copy of them. A heightmap or a
@@ -27,26 +27,17 @@ export function resolutionOf(terrain: {
 }
 
 // Another project's files are other files, whatever their paths.
-useProjectStore.subscribe((state, previous) => {
-  if (state.fs !== previous.fs) editorTerrainFiles.clear()
-})
+onProjectChange(() => editorTerrainFiles.clear())
 
 /**
  * The folder of a new terrain, in the `terrain` role's: named as its actor is, then `-2`, `-3`…
  * past the folders already there, as a new document is. A terrain made before keeps the folder it
  * was given (`Landscape_5207rq`): its scene names the heightmap by its path, whatever the name.
  */
-export async function terrainFolder(name: string): Promise<string> {
-  const root = await folderFor('terrain')
-  const held = await projectFs()
-    .list(root)
-    .catch(() => [])
-  return availableDocumentPath(
-    name,
-    root,
-    '',
-    held.map(entry => entry.path),
-  )
+export async function terrainFolder(name: string, files: FileSystem): Promise<string> {
+  const root = await folderFor('terrain', files)
+  const held = await files.list(root).catch(() => [])
+  return availableDocumentPath(name, root, '', { taken: held.map(entry => entry.path), files })
 }
 
 /** Writes a heightmap as OpenEXR float32 and keeps it decoded; returns its project path. */
