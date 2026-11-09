@@ -119,16 +119,11 @@ export function outputsOf(
   return width === 1 ? [''] : [whole, ...'rgba'.slice(0, width), ...(width === 4 ? ['rgb'] : [])]
 }
 
-/**
- * Kinds the palette leaves out, each for a reason the engine gives: a sparse volume needs a
- * volume asset no project holds, and vertex colours are refused until a pass carries them
- * (`docs/fr/ecarts-moteur.md`, « Graphe de matériau »).
- */
+/** Kinds the palette leaves out: a sparse volume needs a volume asset no project holds. */
 const UNOFFERED = new Set([
   'sparseVolumeTextureObject',
   'sparseVolumeTextureParameter',
   'sparseVolumeTextureSample',
-  'vertexColor',
 ])
 
 /**

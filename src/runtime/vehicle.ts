@@ -7,8 +7,8 @@ import { carSpecOf, samePedals, wheelbaseOf, type Pedals } from './machines'
 /**
  * The car of vehicle mode: the pawn's dynamic body on the engine's own vehicle (`vehicle.car`:
  * its engine, gearbox, differentials, suspension and anti-roll bars), as ADS puts its `Vehicle`
- * on Jolt's constraint. The wheels are the pawn's child meshes the settings name; the engine reads
- * their radius and width from what they draw, and draws them steering, turning and riding.
+ * on Jolt's constraint. The wheels are the pawn's child meshes the settings name, their radius and
+ * width the settings' on the body's scale; the engine draws them steering, turning and riding.
  */
 export type Car = {
   /** The pedals and the wheel; the engine hears them only when they change. */
@@ -33,7 +33,7 @@ export function createCar(
   try {
     car = engine.vehicle.car(body, {
       wheels,
-      ...carSpecOf(settings, wheelbase, body.physics?.mass),
+      ...carSpecOf(settings, wheelbase, body.scale),
     })
   } catch (error) {
     warn(`${body.name}: the engine refused the vehicle (${messageOf(error)})`)
@@ -49,15 +49,7 @@ export function createCar(
     },
     dispose() {
       world.physics.remove(car)
-      // The engine puts the wheels back at rest when it lets the car go, on its next frame or as
-      // the world closes, and fails on a wheel destroyed by then: they wait, off the body, until
-      // it has (docs/fr/ecarts-moteur.md).
-      for (const wheel of wheels) wheel.removeFromParent()
-      const stop = world.beforeFrame(() => {
-        if (car._host) return
-        stop()
-        for (const wheel of wheels) wheel.destroy()
-      })
+      for (const wheel of wheels) wheel.destroy()
     },
   }
 }
