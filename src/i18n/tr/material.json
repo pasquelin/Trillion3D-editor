@@ -428,7 +428,12 @@
       "source": "Kaynak",
       "address": "Adresleme",
       "attributes": "Öznitelikler",
-      "function": "Fonksiyon"
+      "function": "Fonksiyon",
+      "outputs": "Çıkışlar",
+      "type": "Tür",
+      "usePreviewValueAsDefault": "Varsayılan olarak önizleme",
+      "called": "Çağrıldı",
+      "collection": "Koleksiyon"
     },
     "propHints": {
       "value": "Düğümün değeri; bir parametrenin ise, bir örneğin geçersiz kıldığı değer",
@@ -490,7 +495,12 @@
       "attributes": "İki öznitelik dokusundan hangisinin okunduğu",
       "function": "Bu düğümün hesapladığı materyal fonksiyonu dosyası (.mtlx); onu yeniden seçmek uçlarını yeniden okur",
       "pinName": "Ucun adı; fonksiyon çağrısının gösterip bağladığı biçimde",
-      "pinValue": "Çağrı girişe bir şey bağlamadığında girişin değeri"
+      "pinValue": "Çağrı girişe bir şey bağlamadığında girişin değeri",
+      "outputs": "Fonksiyon çağrısının kaç değer verdiği, her biri için bir çıkış pini",
+      "type": "Girişin değer türü: bir sayı, iki, üç ya da dört bileşenli bir vektör veya bir doku; daha geniş bir değer kesilir, bir sayı tekrarlanır",
+      "usePreviewValueAsDefault": "Bir çağrı bu girişe hiçbir şey bağlamadığında giriş önizleme değerini okur; işaretsizken böyle bir çağrı reddedilir",
+      "called": "Motor bir çağrıyı açtığında ayarlanır: giriş o zaman çağrının ona bağladığını okur, önizlemesini değil",
+      "collection": "Bu düğümün adlandırılmış değeri okuduğu parametre koleksiyonu: onu orada değiştirmek, onu okuyan her materyali değiştirir"
     },
     "outputInactive": "Bu karışım modunda etkisi yok — {{hint}}",
     "functionDescription": "Diğer materyallerin çağırdığı bir grafik: Fonksiyon Girişi düğümleri, bir çağrının beslediği uçlardır; Fonksiyon Çıkışı düğümleri ise verdiği uçlardır.",
@@ -516,11 +526,14 @@
       "fromMaterialExpression": "Grafikten"
     },
     "blendableLocation": "Konum",
-    "blendableLocationHint": "Materyalin görüntüye nerede katıldığı: alan derinliğinden önce veya sonra, parlamadan önce ya da ton eşlemeden sonra",
+    "blendableLocationHint": "Materyalin görüntüye katıldığı yer: alan derinliğinden önce ya da sonra, sonrasında saydamlığın üzerinde, ekran yansımalarının okuduğu görüntüde, parlamadan önce, ton eşlemenin yerine ya da ondan sonra",
     "blendableLocations": {
       "sceneColorBeforeDof": "Alan derinliğinden önce",
       "sceneColorAfterDof": "Alan derinliğinden sonra",
+      "translucencyAfterDof": "Saydamlığın üzerinde, alan derinliğinden sonra",
+      "ssrInput": "Ekran yansımalarının okuduğu görüntü",
       "sceneColorBeforeBloom": "Parlamadan önce",
+      "replacingTonemapper": "Ton eşlemenin yerine",
       "sceneColorAfterTonemapping": "Ton eşlemeden sonra"
     },
     "blendablePriority": "Öncelik",

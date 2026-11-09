@@ -428,7 +428,12 @@
       "source": "来源",
       "address": "寻址模式",
       "attributes": "属性",
-      "function": "材质函数"
+      "function": "材质函数",
+      "outputs": "输出",
+      "type": "类型",
+      "usePreviewValueAsDefault": "以预览值为默认",
+      "called": "已调用",
+      "collection": "合集"
     },
     "propHints": {
       "value": "节点的值；对于参数，则是材质实例覆盖的值",
@@ -490,7 +495,12 @@
       "attributes": "读取两张属性贴图中的哪一张",
       "function": "该节点所计算的材质函数文件（.mtlx）；重新选择会重新读取其引脚",
       "pinName": "引脚名称，与函数调用中显示和连线时所用的名称一致",
-      "pinValue": "调用未向此输入连线时，该输入的值"
+      "pinValue": "调用未向此输入连线时，该输入的值",
+      "outputs": "函数调用给出多少个值，每个值一个输出引脚",
+      "type": "输入的值类型：一个数、二到四分量的向量或纹理；更宽的值会被截断，数会被重复",
+      "usePreviewValueAsDefault": "当调用没有向此输入连接任何东西时，它读取其预览值；取消勾选时，这样的调用会被拒绝",
+      "called": "由引擎在展开调用时设置：此时输入读取调用连接给它的内容，而不是其预览",
+      "collection": "此节点读取具名值的参数集合：在那里修改它，会改变所有读取它的材质"
     },
     "outputInactive": "在此混合模式下无效果 — {{hint}}",
     "functionDescription": "其他材质所调用的图：其“函数输入”节点是调用所提供的引脚，其“函数输出”节点是调用所返回的引脚。",
@@ -516,11 +526,14 @@
       "fromMaterialExpression": "从图表"
     },
     "blendableLocation": "所在位置",
-    "blendableLocationHint": "材质汇入图像的位置：景深之前或之后、泛光之前，或色调映射之后",
+    "blendableLocationHint": "材质加入图像的位置：景深之前或之后、景深之后的半透明之上、屏幕反射读取的图像上、泛光之前、代替色调映射或在其之后",
     "blendableLocations": {
       "sceneColorBeforeDof": "景深之前",
       "sceneColorAfterDof": "景深之后",
+      "translucencyAfterDof": "半透明之上，景深之后",
+      "ssrInput": "屏幕反射读取的图像",
       "sceneColorBeforeBloom": "泛光之前",
+      "replacingTonemapper": "代替色调映射",
       "sceneColorAfterTonemapping": "色调映射之后"
     },
     "blendablePriority": "优先级",
