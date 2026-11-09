@@ -521,7 +521,10 @@
       "sharedStages_other": "{{count, number}} 个对象遵循这些阶段，包括这一个：在此更改，将同时更改所有对象。",
       "build": "生成 HLOD",
       "rebuild": "重新生成 HLOD",
-      "rebuildHint": "用这些距离重新制作场景的远景模型。在后台运行：您可以继续工作，屏幕底部的那一行显示进度。"
+      "rebuildHint": "用这些距离重新制作场景的远景模型。在后台运行：您可以继续工作，屏幕底部的那一行显示进度。",
+      "buildRow": "场景的 HLOD",
+      "buildRunning": "已有生成正在进行：屏幕底部的那一行显示进度。",
+      "builtUpToDate": "HLOD 已是最新。更改一个距离或移动一栋建筑后才能重新生成。"
     }
   }
 }

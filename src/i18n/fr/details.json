@@ -521,7 +521,10 @@
       "sharedStages_many": "{{count, number}} objets suivent ces étapes, celui-ci compris : les changer ici les change pour tous.",
       "build": "Générer les HLOD",
       "rebuild": "Régénérer les HLOD",
-      "rebuildHint": "Refait les maquettes de la scène vues de loin, avec ces distances. Ça tourne en arrière-plan : vous pouvez continuer à travailler, la ligne en bas de l’écran montre où ça en est."
+      "rebuildHint": "Refait les maquettes de la scène vues de loin, avec ces distances. Ça tourne en arrière-plan : vous pouvez continuer à travailler, la ligne en bas de l’écran montre où ça en est.",
+      "buildRow": "HLOD de la scène",
+      "buildRunning": "Une génération est déjà en cours : la ligne en bas de l’écran montre où elle en est.",
+      "builtUpToDate": "Les HLOD sont à jour. Changez une distance ou déplacez un bâtiment pour pouvoir les régénérer."
     }
   }
 }
