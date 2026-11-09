@@ -491,23 +491,6 @@ triangleBudget, threads, ramBudgetMb, cache, onProgress, signal, compilerModule 
   affichera le refus. `terrain.create` et `terrain.update` n'acceptent déjà que 16, 32, 64, 128
   et 256.
 
-## Reflets, éclairage indirect et distance d'affichage par objet
-
-- **Constat** : un objet n'a aucun réglage pour sortir des reflets (captures, SSR, reflets
-  tracés), du ray tracing ou de l'éclairage indirect, ni de distance d'affichage maximale. L'éditeur de référence
-  les a : `bVisibleInReflectionCaptures`, `bVisibleInRayTracing`, `bAffectDynamicIndirectLighting`,
-  `LDMaxDrawDistance`, ainsi que les Cull Distance Volumes. Pour optimiser une scène, on ne peut
-  aujourd'hui que régler les familles globales (reflets : 95 réglages, ombres : 227).
-- **En attendant** : rien par objet. Les réglages d'ombre par objet existent (`castShadow`,
-  `castsShadowMaps`, `castContactShadow`, `mobility`…) et sont dans Détails › Moteur.
-- **Précision** : la distance d'affichage existe déjà pour les modèles compilés
-  (`objectSettings.drawDistance` du compilateur) et pour les lumières (`maxDrawDistance`) ; il
-  manque seulement celle d'un `Mesh` placé par la page.
-- **À ajouter au moteur** : les champs `visibleInReflections`, `visibleInRayTracing`,
-  `affectIndirectLighting` et `maxDrawDistance` sur `Mesh`, avec leur sens. L'éditeur les
-  affichera seul, car ses formulaires sont générés depuis les champs déclarés. La demande est
-  transmise à la session moteur « reflets ».
-
 ## Rendu du monde de l'éditeur pendant le jeu
 
 - **Constat (corrigé)** : le moteur sait déjà se reposer. Un monde cesse de dessiner après 120
@@ -652,25 +635,6 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
   images ne sont plus chargées en double. Mesuré le 2026-11-05 : le Hero du joueur et trois Hero
   posés pendant la session se dessinent tous, et encore après un rechargement.
 
-## Rayon sur un modèle compilé
-
-- **Constat (corrigé)** : avant le moteur `946b911471`, le `hit.object` d'un rayon sur un modèle
-  chargé par `scene.load` était un nœud du modèle tel qu'il avait été lu, sans parent : on ne
-  savait pas quel acteur le rayon avait touché. Il est maintenant un nœud du modèle posé, sous son
-  `LoadedModel`, donc sous le groupe de l'acteur. Depuis `7e13b75ae7`, `objects` et `skip`
-  reconnaissent un modèle chargé par son `LoadedModel` ou par un groupe qui le contient, un
-  placement à la fois : laisser dehors le Hero du joueur ne laisse pas dehors un Hero de décor du
-  même manifeste. `reach` borne la distance (`INVALID_RAYCAST_REACH` si ce n'est pas un nombre
-  positif ou nul).
-- **Fait dans l'éditeur** (épingle `9298aa733e`) : `rayObjects`, `actorIdOfHit`, `loadedModelOf`,
-  `graphOf` et le suivi des graphes lus sont retirés de `src/runtime/build.ts`. Le clic du
-  viewport et le pivot de la navigation passent la racine du niveau à `objects`, le dépôt n'en
-  passe pas, et tous lisent l'acteur touché avec `actorIdOf`. Mesuré le 2026-11-05 : un clic sur
-  un Hero posé le sélectionne, un script déposé sur un Hero s'y ajoute, et l'orbite sous le
-  curseur garde le point touché sur le Hero à moins d'un pixel de sa place.
-- **Reste au moteur** : un nœud intérieur d'un modèle posé (`getObjectByName`) donné à `objects`
-  ou `skip` ne désigne encore rien. L'éditeur passe le groupe de l'acteur.
-
 ## Contour de sélection d'un modèle compilé
 
 - **Constat (corrigé)** : avant le moteur `9298aa733e` (branche `1286-outline-models`),
@@ -682,16 +646,6 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
   tire. Mesuré le 2026-11-05 : le Hero sélectionné a son contour bleu, les autres Hero du même
   manifeste n'en ont pas. L'aperçu du rectangle n'est pas mesuré : le rectangle prend aussi le sol
   sous le Hero, et le contour du sol englobe le sien.
-
-## Masquer un modèle compilé
-
-- **Constat (corrigé)** : jusqu'au moteur `6b0af0f7a0`, `visible = false` sur un modèle chargé ou
-  sur le groupe de son acteur ne changeait rien à l'image (mesuré : 0 pixel de différence) ;
-  l'œil de l'Organiseur et un script qui cache un modèle ne faisaient rien. Le moteur range
-  maintenant les rangées que les cellules du modèle placent, ombre comprise, et un rayon ne le
-  touche plus tant qu'il est caché.
-- **Reste au moteur** : cacher un nœud À L'INTÉRIEUR du modèle (`getObjectByName`) ne cache pas
-  encore les rangées qu'il place.
 
 ## Un rayon lancé pendant l'ouverture du monde
 
@@ -734,15 +688,6 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
   convertit entre sRGB et linéaire (`src/shared/color.ts`).
 - **À ajouter au moteur** : un genre de règle `colour` (linéaire), ou un marqueur sur
   `vector`.
-
-## Capture avant que le monde soit prêt
-
-- **Constat** : `capture.surface` ne patiente pas jusqu'à `world.ready`. Une capture demandée
-  juste après l'ouverture rend une image vide.
-- **En attendant** : `viewport.screenshot` attend `world.ready`, puis la fin du chargement des
-  modèles.
-- **À ajouter au moteur** : que `capture.surface` et `capture.buffer` attendent eux-mêmes
-  `ready`.
 
 ## Valeurs par défaut des champs d'objet
 
@@ -1036,30 +981,6 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
      position dans l'espace, synchronisée à l'horloge du monde ;
   5. une caméra ciné : focale, capteur (l'éditeur de référence 23,76 × 13,365 mm), ouverture et mise au point
      portées par la caméra elle-même et animables.
-
-## Performances : découpe du terrain, bruit bleu, bundle
-
-Mesures : `docs/fr/audit-performances.md`.
-
-- **Constat** :
-  1. une scène avec un terrain 1025² occupe le fil principal 3 à 5 minutes après son ouverture
-     (184 à 295 s mesurées) : `Ja` et `Jn` (`engine.js`, la découpe en clusters des maillages faits
-     à l'exécution) emballent chaque page dans un `Blob` et une URL `blob:` — ≈ 500 par seconde,
-     40 % non révoquées pendant le travail —, puis la relisent par `fetch`. Tâches longues sur 20 à
-     100 % de chaque fenêtre de 5 s ; sans le terrain, tout est fini en moins de 5 s ;
-  2. `blueNoise.bin` : 3 Mo incompressibles chargés avant la première image, 40 % des octets du
-     chemin jusqu'à elle ;
-  3. le bundle : 202 requêtes JS et 2,7 Mo gzip avant la première image, dont `chunk-webgpuCode`
-     (3 Mo bruts, surtout du WGSL).
-- **En attendant** : rien côté éditeur ; les mesures d'usage attendent la fin de la découpe.
-- **À ajouter au moteur** :
-  1. passer les octets des pages en `ArrayBuffer` transférés, sans Blob, URL ni `fetch` ;
-     emballer dans le worker ; borner le travail par image ; garder la découpe d'un terrain
-     inchangé d'une ouverture à l'autre ;
-  2. une tuile de bruit bleu plus petite, ou générée au démarrage, ou chargée après la première
-     image ;
-  3. moins de morceaux sur le chemin du démarrage, les passes optionnelles à la demande, le WGSL
-     minifié.
 
 ## Matériau d'un modèle compilé, par placement
 
@@ -1720,28 +1641,6 @@ et `engine.schema` les gardent : un agent peut encore les écrire, sans effet.
 - **À ajouter au moteur** : dans `CompiledNode`, le nom du maillage, les noms des matériaux de ses
   primitives et ses `extras`, ou mieux, les réglages résolus de chaque nœud (`ObjectSetting`) tels
   que le compilateur les lira, pour que l'éditeur n'ait plus à refaire sa résolution.
-
-## Ombre d'un modèle animé vu de loin
-
-- **Constat** (moteur `7e28b0a2cf`, mesuré le 2026-11-08 sur le robot Hero, 425 336 triangles,
-  47 os) : de près, l'ombre d'un modèle à squelette est entière ; quand on s'éloigne, elle se
-  casse en morceaux, et quand il bouge, des morceaux gardent une pose ancienne (le robot marche,
-  son ombre reste bras écartés). Chaque vue d'ombre choisit ses propres grappes, plus simples que
-  celles de l'image quand la carte d'ombre devient grossière autour du modèle. Le passage d'ombre
-  les décode (`renderEncode.ts`, `scene.decode`) mais ne les déforme jamais : seule la passe de
-  la caméra déforme les grappes qu'elle dessine (`encodeDeformedClusters`, `binning.ts`). Une
-  grappe que la caméra n'a jamais dessinée ne projette rien ; une grappe dessinée plus tôt
-  projette la pose de ce moment-là. Le correctif `033ec470f4` (nœuds de la descente des vues
-  d'ombre, pris avec l'épingle `7e28b0a2cf`) a fait disparaître les taches d'ombre sur la tête,
-  pas ce défaut-là. Un objet sans squelette n'est pas touché.
-- **En attendant** : rien dans l'éditeur ne le règle sans défaut. Un modèle compilé sans
-  simplification (`simplification: 'none'`) n'a qu'un niveau de grappes : son ombre est entière et
-  suit l'animation, mais il perd tout niveau de détail. Un `shadowGeometryLodBias` négatif ne fait
-  que cacher le défaut : l'ombre reste figée dans une pose ancienne.
-- **À ajouter au moteur** : déformer, dans le passage d'ombre, les grappes à squelette ou à
-  morphes que les vues d'ombre retiennent et que la caméra n'a pas déformées dans cette image (la
-  liste `DEFORM` que le décodage des ombres remplit déjà), ou faire prendre aux vues d'ombre les
-  grappes de l'image pour un objet qui se déforme.
 
 ## Deux géométries sur les mêmes nombres
 
