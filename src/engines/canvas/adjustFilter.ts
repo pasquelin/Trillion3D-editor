@@ -22,13 +22,12 @@ uniform float uSaturation;
 uniform float uTemperature;
 uniform float uTint;
 uniform float uAmount;
+// Middle grey: 0.5 in sRGB, which is what a layer's texture holds, or 0.18 in the linear light of
+// a float picture, as the three.js pass grades. Pivoting at 0.18 on sRGB pixels brightens the
+// whole picture instead of hardening it.
+uniform float uPivot;
 
 ${LUMA}
-
-// Middle grey in sRGB, which is what a layer's texture holds. The three.js pass grades linear
-// light and pivots at 0.18; pivoting there on sRGB pixels brightens the whole picture instead
-// of hardening it.
-const float PIVOT = 0.5;
 
 void main(void) {
   vec4 source = texture(uTexture, vTextureCoord);
@@ -42,7 +41,7 @@ void main(void) {
   color.b *= 1.0 - uTemperature;
   color.g *= 1.0 - uTint;
 
-  color = (color - PIVOT) * uContrast + PIVOT;
+  color = (color - uPivot) * uContrast + uPivot;
 
   // After contrast, so desaturating a hardened image gives the greys that image really has.
   float luma = dot(color, LUMA);
@@ -76,7 +75,15 @@ type AdjustFilter = Filter & {
   grade: (values: AdjustmentStack) => void
 }
 
-export function createAdjustFilter(): AdjustFilter {
+/** Middle grey in sRGB bytes, and in linear light (`createAdjustFilter`). */
+const SRGB_PIVOT = 0.5
+const LINEAR_PIVOT = 0.18
+
+/**
+ * The four dials as one pass, its contrast about the middle grey of what it grades: sRGB bytes, or
+ * a float picture's linear light (`light`), where exposure is the multiplier of light it says.
+ */
+export function createAdjustFilter(light = false): AdjustFilter {
   const filter = Filter.from({
     // Pixi's own: it places the pass on the output frame, which is the half nobody should
     // rewrite. Only the fragment is ours.
@@ -88,6 +95,7 @@ export function createAdjustFilter(): AdjustFilter {
         uSaturation: { value: 1, type: 'f32' },
         uTemperature: { value: 0, type: 'f32' },
         uTint: { value: 0, type: 'f32' },
+        uPivot: { value: light ? LINEAR_PIVOT : SRGB_PIVOT, type: 'f32' },
       },
       amountUniforms: amountUniforms(),
     },

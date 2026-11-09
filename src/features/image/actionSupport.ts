@@ -41,6 +41,7 @@ import {
 import {
   activeOf,
   canvasViewOf,
+  pickedLightOf,
   cropFrameOf,
   filteringOf,
   pickedAdjustmentOf,
@@ -51,7 +52,7 @@ import {
   useCanvasViews,
   type PartPick,
 } from '@/stores/canvasViews'
-import { isDecodedPicture } from '@/model/project'
+import { isPaintedPicture } from '@/model/project'
 import { fileOfDocument, isModelImage } from '@/model/modelImage'
 import { projectFs } from '@/stores/project'
 import { normalizePath } from '@/vfs/types'
@@ -165,7 +166,7 @@ export function pathOf(path: string | undefined): string {
     throw new Error('No picture tab is in front: pass path (a picture of the project, Textures/…)')
   // A model's image of a kind it cannot paint says why (`modelPictureKind`).
   if (isModelImage(chosen)) modelPictureKind(chosen)
-  if (!isDecodedPicture(chosen))
+  if (!isPaintedPicture(chosen))
     throw new Error(`${chosen} is not a picture the image editor opens (${PICTURE_KINDS})`)
   return chosen
 }
@@ -227,6 +228,17 @@ export function needActiveMask(path: string): void {
   const state = stackOf(path)
   const active = layerById(state, state.activeLayerId)
   throwRefusal(maskRefusal(active), active)
+}
+
+/**
+ * Refuses what only a float picture has — its view's exposure and tone map — on a picture of bytes,
+ * shown as its bytes are.
+ */
+export function needFloats(path: string): void {
+  if (!stackOf(path).depth)
+    throw new Error(
+      `${path} holds bytes, shown as they are: exposure and toneMap show the light of a float picture (.hdr, .exr)`,
+    )
 }
 
 /** The layer an action names, or the active one; said with the ids there are when missing. */
@@ -626,7 +638,10 @@ export async function report(path: string, read?: CanvasState) {
   const tool = toolOf(views, path)
   const { armed, brush, selectionMode, sides, tolerance, contiguous, strength, paintsMask } = tool
   const selection = selectionOf(views, path)
-  const { viewport, rulers, guides, snap, grid, maskAlone } = canvasViewOf(views, path)
+  const { viewport, rulers, guides, snap, grid, maskAlone, exposure, toneMap } = canvasViewOf(
+    views,
+    path,
+  )
   return {
     path,
     width: state.width,
@@ -678,6 +693,11 @@ export async function report(path: string, read?: CanvasState) {
     filtering: filteringFor(views, path),
     brush: { ...brush, color: colourOf(brush.color) },
     zoom: viewport.scale,
-    view: { rulers, guides, snap, grid, maskAlone },
+    // A float picture's light shown through its exposure and tone map (image.setView).
+    view: { rulers, guides, snap, grid, maskAlone, ...(state.depth ? { exposure, toneMap } : {}) },
+    // Bytes, or half or full floats in linear light (a .hdr, a .exr), and the light the eyedropper
+    // took last on one.
+    depth: state.depth ?? 'bytes',
+    ...(state.depth ? { pickedLight: pickedLightOf(views, path) } : {}),
   }
 }

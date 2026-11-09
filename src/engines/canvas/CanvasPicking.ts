@@ -1,4 +1,4 @@
-import { Rectangle } from 'pixi.js'
+import { Rectangle, type Renderer, Sprite } from 'pixi.js'
 import { sameValues } from '@/helpers/objects'
 import { isGroup, type Rect, type TextLayer } from './canvasState'
 import { cropRect } from './crop'
@@ -6,7 +6,7 @@ import { shownLayers } from './canvasStateTree'
 import { applyTo, invert, placementOf } from './layerSpace'
 import { box, localShape, shapePaint } from './shapeGeometry'
 import type { Point } from '../core/geometry'
-import { MIN_TEXT_DRAG } from './canvasEngineSupport1'
+import { MIN_TEXT_DRAG, swatchOf, type Picked } from './canvasEngineSupport1'
 import { CanvasStrokes } from './CanvasStrokes'
 
 export abstract class CanvasPicking extends CanvasStrokes {
@@ -109,42 +109,62 @@ export abstract class CanvasPicking extends CanvasStrokes {
   }
 
   protected pick(point: Point, background: boolean): void {
-    const color = this.colorAt(point)
-    if (color !== null) this.options.onPick(color, background)
+    const picked = this.pickAt(point)
+    if (picked) this.options.onPick(picked, background)
   }
 
   /**
-   * The colour of the armed layer at a document point — what the eyedropper takes. Null where the
-   * layer is transparent, outside it, or holds no pixels (a group).
+   * What the eyedropper takes of the armed layer at a document point: its colour, and of a float
+   * picture its light — red, green, blue in linear light, past 1 kept, and alpha — with the colour
+   * that light shows as, in sRGB, cut at white (`swatchOf`). A mask, a coverage held in greys,
+   * gives its grey. Null where the layer is transparent, outside it, or holds no pixels (a group).
+   *
+   * A sprite's frame is read in its TEXTURE's space, not the document's — the same conversion
+   * every other pixel gesture makes. Read straight from the document, the eyedropper answered for
+   * a texel the cursor was nowhere near as soon as the layer had been moved or scaled. The mask's
+   * own placement when the mask is what is armed: unlinked, it sits elsewhere.
    */
-  colorAt(point: Point): number | null {
+  pickAt(point: Point): Picked | null {
     const renderer = this.app?.renderer
     const layer = this.activeLayer()
     const surface = this.activeSurface()
     if (!renderer || !layer || isGroup(layer) || !surface) return null
-
-    // A sprite's frame is read in its TEXTURE's space, not the document's — the same conversion
-    // every other pixel gesture makes. Read straight from the document, the eyedropper answered
-    // for a texel the cursor was nowhere near as soon as the layer had been moved or scaled.
-    // The mask's own placement when the mask is what is armed: unlinked, it sits elsewhere.
-    const toSurface = invert(this.surfaceMatrix(layer, this.painting === 'mask', surface))
+    const mask = this.painting === 'mask'
+    const toSurface = invert(this.surfaceMatrix(layer, mask, surface))
     if (!toSurface) return null
-
     const local = applyTo(toSurface, point)
     const x = Math.floor(local.x)
     const y = Math.floor(local.y)
     if (x < 0 || y < 0 || x >= surface.texture.width || y >= surface.texture.height) return null
+    const frame = new Rectangle(x, y, 1, 1)
+    // What the layer shows — a filter's preview hangs its result on the layer's sprite — through a
+    // sprite of the read's own: drawn as the root of a read, Pixi makes the one in the scene a render
+    // group of its own, which the screen then draws out of place.
+    const shown = new Sprite(surface.sprite.texture)
+    try {
+      return this.texelOf(renderer, shown, frame, this.linear && !mask)
+    } finally {
+      shown.destroy({ texture: false, textureSource: false })
+    }
+  }
+
+  /** The texel of `shown` over `frame`: its light too, `light`, of a float picture's pixels. */
+  private texelOf(
+    renderer: Renderer,
+    shown: Sprite,
+    frame: Rectangle,
+    light: boolean,
+  ): Picked | null {
+    if (light) {
+      const read = this.readLight(renderer, { target: shown, frame })
+      if (!read || !(read.pixels[3] > 0)) return null
+      const held = [...read.pixels.subarray(0, 4)]
+      return { color: swatchOf(held), light: held }
+    }
     // Straight: on a half-transparent pixel the eyedropper takes its colour, not a darker one.
-    const pixels = this.readStraight(renderer, {
-      target: surface.sprite,
-      frame: new Rectangle(x, y, 1, 1),
-    })
-
-    if (pixels.pixels.length > 3 && pixels.pixels[3] === 0) return null
-
-    const red = pixels.pixels[0] ?? 0
-    const green = pixels.pixels[1] ?? 0
-    const blue = pixels.pixels[2] ?? 0
-    return (red << 16) | (green << 8) | blue
+    const { pixels } = this.readStraight(renderer, { target: shown, frame })
+    if (pixels.length > 3 && pixels[3] === 0) return null
+    const color = ((pixels[0] ?? 0) << 16) | ((pixels[1] ?? 0) << 8) | (pixels[2] ?? 0)
+    return { color, light: null }
   }
 }

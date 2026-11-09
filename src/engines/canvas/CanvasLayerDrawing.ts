@@ -26,7 +26,7 @@ import { hasStyles } from './layerStyles'
 import { fillRegions, paintShape } from './shapeGeometry'
 import { contourBounds, lettersAlong, type Placement } from './vectorPath'
 import type { Size } from '../core/geometry'
-import { BLEND_BY_MODE, alignedIn, shapeOf, drawingKey } from './canvasEngineSupport1'
+import { BLEND_BY_MODE, alignedIn, inkOn, shapeOf, drawingKey } from './canvasEngineSupport1'
 import { compose, invert, levelOf, shiftBy, surfaceTransform, type Affine } from './layerSpace'
 import type { LayerSurface } from './canvasEngineSupport1'
 import { matrixOf } from './CanvasDocument'
@@ -304,7 +304,7 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
       style: {
         fontFamily: familyStack(layer.font),
         fontSize: layer.size,
-        fill: layer.color,
+        fill: this.lightOf(layer.color),
         align: layer.align,
         // A POINT caption never wraps: its line grows, and only a typed return breaks it.
         wordWrap: box !== null,
@@ -353,7 +353,7 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
     const style = new TextStyle({
       fontFamily: familyStack(layer.font),
       fontSize: layer.size,
-      fill: layer.color,
+      fill: this.lightOf(layer.color),
       letterSpacing: (layer.tracking / 1000) * layer.size,
     })
     const letters = [...layer.text.replace(/\s*\n\s*/g, ' ')]
@@ -415,18 +415,28 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
     const drawing = new Graphics()
     const shape = shapeOf(layer)
     if (shape.kind === 'path') {
-      if (layer.fill !== null) fillRegions(drawing, shape.contours, layer.fill)
+      if (layer.fill !== null) fillRegions(drawing, shape.contours, this.lightOf(layer.fill))
       if (layer.stroke) paintShape(drawing, shape)
     } else {
       paintShape(drawing, shape)
-      if (layer.fill !== null) drawing.fill({ color: layer.fill })
+      if (layer.fill !== null) drawing.fill({ color: this.lightOf(layer.fill) })
     }
-    if (layer.stroke) drawing.stroke({ color: layer.stroke.color, width: layer.stroke.width })
+    if (layer.stroke) {
+      drawing.stroke({ color: this.lightOf(layer.stroke.color), width: layer.stroke.width })
+    }
 
     renderer.render({ container: drawing, target: surface.texture, clear: true })
     drawing.destroy()
     this.wrote(layer.id)
     this.render()
+  }
+
+  /**
+   * A caption's or a shape's colour as its surface holds it: as it is, or in linear light on a
+   * float picture, which then shows it as its swatch (`linearOf`).
+   */
+  private lightOf(color: number): number {
+    return inkOn('pixels', color, this.linear)
   }
 
   /**

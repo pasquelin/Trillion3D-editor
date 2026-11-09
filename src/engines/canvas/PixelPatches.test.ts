@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { TILE_SIZE, tileBytes } from './tiles'
+import { TILE_SIZE } from './tiles'
 
 /**
  * jsdom has no WebGL, so Pixi is doubled — the same bargain `CanvasEngine.test` strikes. What is
@@ -47,9 +47,11 @@ vi.mock('pixi.js', () => {
     Sprite: class extends Container {},
     Texture: TextureDouble,
     RenderTexture: {
-      create: () => {
+      create: ({ width, height }: { width: number; height: number }) => {
         gpu.created += 1
         return {
+          width,
+          height,
           source: {},
           destroy: () => {
             gpu.destroyed += 1
@@ -180,7 +182,8 @@ describe('restoring', () => {
 describe('the budget', () => {
   // Two textures a tile — the state before the gesture and the state after — so one full tile of
   // budget holds exactly one single-tile patch.
-  const ONE_TILE = tileBytes({ column: 0, row: 0, x: 0, y: 0, width: TILE_SIZE, height: TILE_SIZE })
+  // Four bytes a texel: a picture of bytes.
+  const ONE_TILE = TILE_SIZE * TILE_SIZE * 4
 
   function record(
     patches: InstanceType<typeof PixelPatches>,

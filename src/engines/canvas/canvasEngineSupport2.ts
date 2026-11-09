@@ -26,6 +26,7 @@ import type { RetouchEffect } from './retouch'
 import type { BrushSettings } from './brush'
 import type { StrokeBuffer } from './strokeBuffer'
 import type { PenEdit } from './penEdits'
+import { formatOf, BYTES, textureIn, textureLike } from './surfaceFormat'
 
 /** The stencil that cuts a clipped layer out of the one below it, and what holds the pair. */
 export type ClipProxy = { baseId: string; sprite: Sprite; host: Container }
@@ -357,8 +358,6 @@ export function readColors(element: HTMLElement): OverlayColors {
   }
 }
 
-export const bytesOf = (texture: RenderTexture): number => texture.width * texture.height * 4
-
 /**
  * `pixels`, already premultiplied, as a texture to draw with — a copy read off the card, a soft
  * selection's cells, a hard tip's coverage: multiplied again on its way up, a half-covered pixel
@@ -418,15 +417,24 @@ export function frameTo(view: Texture, { x, y, width, height }: Rect): void {
  */
 export type Working = { texture: RenderTexture; view: Texture }
 
-/** `held` made ready for a use of `size`, grown if it must be, its view framed on that size. */
-export function workingFor(held: Working | null, size: Size): Working {
-  let working = held
+/**
+ * `held` made ready for a use of `size`, grown if it must be, its view framed on that size — in the
+ * format of `like`, the surface whose pixels it holds (bytes, without one): made again in another,
+ * a stroke on a float picture never reading through bytes.
+ */
+export function workingFor(held: Working | null, size: Size, like?: Texture): Working {
+  const format = like ? formatOf(like) : BYTES
+  // Grown from what it held, in its format; one of another format starts again.
+  const kept = held && formatOf(held.texture) === format ? held : null
+  let working = kept
   if (!working || working.texture.width < size.width || working.texture.height < size.height) {
-    const texture = RenderTexture.create({
-      width: Math.max(size.width, held?.texture.width ?? 0),
-      height: Math.max(size.height, held?.texture.height ?? 0),
-      resolution: 1,
-    })
+    const texture = textureIn(
+      {
+        width: Math.max(size.width, kept?.texture.width ?? 0),
+        height: Math.max(size.height, kept?.texture.height ?? 0),
+      },
+      format,
+    )
     dropWorking(held)
     working = { texture, view: framedView(texture) }
   }
@@ -464,15 +472,16 @@ export function readInto(
 }
 
 /**
- * A copy of a texture, at its size: what an undo pours back, or a pass reads while it writes —
- * drawn through what `setUp` hangs on it, should it be faded or graded on the way (`pour`).
+ * A copy of a texture, at its size and in its format: what an undo pours back, or a pass reads
+ * while it writes — drawn through what `setUp` hangs on it, should it be faded or graded on the
+ * way (`pour`).
  */
 export function copyOf(
   renderer: Renderer,
   texture: Texture,
   setUp?: (carried: Sprite) => void,
 ): RenderTexture {
-  const copy = RenderTexture.create({ width: texture.width, height: texture.height, resolution: 1 })
+  const copy = textureLike(texture)
   pour(renderer, texture, copy, setUp)
   return copy
 }

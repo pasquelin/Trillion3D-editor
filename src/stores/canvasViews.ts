@@ -151,6 +151,11 @@ type PictureSession = {
   path?: string
   /** The slice the slice tool pulls and Details sets. */
   slice?: string
+  /**
+   * Of a float picture, the light the eyedropper took last: red, green, blue in linear light, past
+   * 1 kept, and alpha (`pickAt`) — what its swatch, cut at white, cannot say.
+   */
+  light?: readonly number[]
 }
 
 /** A part of a layer its row in the Layers panel picks: an adjustment by its id, a style by kind. */
@@ -190,6 +195,8 @@ type CanvasViewsState = {
   ) => void
   /** The foreground (the brush's colour) or the background of the colour pair. */
   setColor: (path: string, which: 'foreground' | 'background', color: number) => void
+  /** The light the eyedropper took on a float picture, or null on a picture of bytes. */
+  setPickedLight: (path: string, light: readonly number[] | null) => void
   setView: (path: string, view: Partial<Omit<CanvasView, 'viewport'>>) => void
   /** The crop frame drawn, or null when none is. */
   setCropFrame: (path: string, frame: Rect | null) => void
@@ -265,6 +272,11 @@ export const useCanvasViews = create<CanvasViewsState>()(set => {
         which === 'background'
           ? { ...held, background: color }
           : { ...held, brush: { ...held.brush, color } },
+      ),
+
+    setPickedLight: (path, light) =>
+      write(path, session =>
+        light === null ? withoutKey(session, 'light') : { ...session, light },
       ),
 
     setView: (path, view) =>
@@ -344,6 +356,11 @@ const NO_THUMBNAILS: Readonly<Record<string, LayerThumbnails>> = {}
 /** Shared defaults, never a fresh object: a selector building one hands React a new snapshot. */
 export function canvasViewOf(state: Readable, path: string): CanvasView {
   return state.sessions[path]?.view ?? DEFAULT_VIEW
+}
+
+/** The light the eyedropper took last on a float picture, or null. */
+export function pickedLightOf(state: Readable, path: string): readonly number[] | null {
+  return state.sessions[path]?.light ?? null
 }
 
 export function hostOf(state: Readable, path: string): Size {

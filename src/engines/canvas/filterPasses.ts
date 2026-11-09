@@ -14,6 +14,7 @@ import {
   type PassName,
   type PassStep,
 } from './filterPlan'
+import { formatOf } from './surfaceFormat'
 
 /**
  * The shaders of the Filter menu and what runs a plan of them (`filterPlan.ts`). Each pass is a
@@ -465,8 +466,10 @@ export class FilterKit {
       return texture
     }
 
+    // Every step in the source's format: a float picture filtered never passes through bytes.
+    const format = formatOf(source)
     plan.steps.forEach((step, at) => {
-      const into = this.passes.borrow(step.size)
+      const into = this.passes.borrow(step.size, format)
       const read = textureOf(step.read)
       const also = Object.entries(step.also ?? {}).map(([name, ref]) => [name, textureOf(ref)])
       this.passes.run(step.pass, into, {

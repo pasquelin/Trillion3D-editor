@@ -1,5 +1,6 @@
 import { Geometry, Mesh, RenderTexture, Shader, Texture, type Renderer } from 'pixi.js'
 import { sameSize, type Size } from '../core/geometry'
+import { BYTES, formatOf, textureIn, type SurfaceFormat } from './surfaceFormat'
 
 /**
  * What runs the canvas's own GPU passes on one renderer — the layer styles' (`stylePasses.ts`) and
@@ -159,11 +160,14 @@ export class MeshPasses<Name extends string> {
     for (const key of textures) resources[key] = Texture.WHITE.source
   }
 
-  /** A texture of `size` to write into, until it is handed back. */
-  borrow(size: Size): RenderTexture {
-    const at = this.spare.findIndex(one => sameSize(one, size))
+  /**
+   * A texture of `size` to write into, until it is handed back — in `format`: a float picture's
+   * passes never write through bytes.
+   */
+  borrow(size: Size, format: SurfaceFormat = BYTES): RenderTexture {
+    const at = this.spare.findIndex(one => sameSize(one, size) && formatOf(one) === format)
     const [kept] = at < 0 ? [] : this.spare.splice(at, 1)
-    return kept ?? RenderTexture.create({ width: size.width, height: size.height, resolution: 1 })
+    return kept ?? textureIn(size, format)
   }
 
   /** A borrowed texture back, kept for the next run — the oldest let go past `spares`. */

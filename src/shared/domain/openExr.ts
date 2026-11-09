@@ -9,6 +9,7 @@
 
 import { unzlibSync, zlibSync } from 'fflate'
 import { concatBytes } from '../bytes'
+import { LUMA_WEIGHTS } from './color'
 import type { HeightmapSamples } from './heightmap'
 import { addRow, meanGrid, meanPicture } from './meanGrid'
 
@@ -53,15 +54,40 @@ const ZIP_LEVEL = 4
 
 type Channel = { name: string; pixelType: number; xSampling: number; ySampling: number }
 
-type Header = {
+/** A window of the format, inclusive on both ends. */
+type Box = { xMin: number; yMin: number; xMax: number; yMax: number }
+
+type Header = Box & {
   channels: Channel[]
   compression: number
-  xMin: number
-  yMin: number
-  xMax: number
-  yMax: number
+  /** The display window, the data window when the file names none. */
+  display: Box
   /** Where the offset table starts. */
   end: number
+}
+
+/** The types a channel holds, by their names in a layout. */
+const PIXEL_TYPES = { uint: UINT, half: HALF, float: FLOAT }
+
+/**
+ * A channel of a picture's file as a save writes it back: its name, its type, and what it is
+ * written from — a channel of the RGBA (0 to 3), or the grey of the colour, for a `Y` (or a lone
+ * channel) the picture was read from as grey.
+ */
+type LaidChannel = { name: string; type: keyof typeof PIXEL_TYPES; from: number | 'grey' }
+
+/**
+ * How a picture's OpenEXR file lays it out, kept from its read so that a save writes it back as
+ * read: its channels in the file's order, each in its own type, `A` kept even where every pixel is
+ * opaque and a `Y` staying one; its data window, where the file placed its pixels, and its display
+ * window. The channels the editor does not read (a depth, a render pass) are named in `dropped`:
+ * a save cannot keep them.
+ */
+export type ExrLayout = {
+  channels: LaidChannel[]
+  dataWindow: Box
+  displayWindow: Box
+  dropped: string[]
 }
 
 export function isOpenExr(bytes: Uint8Array): boolean {
@@ -105,15 +131,84 @@ function openedExr(input: Uint8Array | ArrayBuffer): {
   return { bytes, view, header }
 }
 
+/** An OpenEXR picture's size and layout off its header, never a pixel decoded. */
+export function exrHeaderOf(input: Uint8Array): {
+  width: number
+  height: number
+  layout: ExrLayout
+} {
+  const { header } = openedExr(input)
+  return { ...sizeOf(header), layout: layoutOf(header) }
+}
+
+/** The channels read as red, green and blue: their own, else a grey `Y`, else the first one. */
+const colourChannels = (channels: readonly Channel[]): Channel[] =>
+  ['R', 'G', 'B'].map(
+    name =>
+      channels.find(one => one.name === name) ??
+      channels.find(one => one.name === 'Y') ??
+      channels[0],
+  )
+
+/** What a picture reads of a file's channels: red, green, blue, and its alpha when it has one. */
+function readChannels(channels: readonly Channel[]): { colours: Channel[]; alpha?: Channel } {
+  return { colours: colourChannels(channels), alpha: channels.find(one => one.name === 'A') }
+}
+
+/** The name a pixel type goes by in a layout. */
+const typeName = (pixelType: number): LaidChannel['type'] =>
+  pixelType === HALF ? 'half' : pixelType === UINT ? 'uint' : 'float'
+
+/** A picture's file as `ExrLayout` keeps it: what each channel read is written back from. */
+function layoutOf(header: Header): ExrLayout {
+  const { colours, alpha } = readChannels(header.channels)
+  const channels: LaidChannel[] = []
+  const dropped: string[] = []
+  const fromOf = (channel: Channel): LaidChannel['from'] | null => {
+    if (channel === alpha) return 3
+    const own = ['R', 'G', 'B'].indexOf(channel.name)
+    if (own >= 0) return own
+    // A `Y`, or a lone channel, read into the colours: read as grey, written from the grey.
+    return colours.includes(channel) ? 'grey' : null
+  }
+  for (const channel of header.channels) {
+    const from = fromOf(channel)
+    if (from === null) dropped.push(channel.name)
+    else channels.push({ name: channel.name, type: typeName(channel.pixelType), from })
+  }
+  const { xMin, yMin, xMax, yMax, display } = header
+  return { channels, dataWindow: { xMin, yMin, xMax, yMax }, displayWindow: display, dropped }
+}
+
+/**
+ * The layout of a picture of `width` × `height` written afresh: blue, green, red (and alpha first
+ * when asked), in the alphabetical order the format requires, in half or full floats, at the origin.
+ */
+export function plainExrLayout(
+  width: number,
+  height: number,
+  { half, alpha }: { half: boolean; alpha: boolean },
+): ExrLayout {
+  const type = half ? 'half' : 'float'
+  const colours = [
+    { name: 'B', type, from: 2 },
+    { name: 'G', type, from: 1 },
+    { name: 'R', type, from: 0 },
+  ] satisfies LaidChannel[]
+  return {
+    channels: alpha ? [{ name: 'A', type, from: 3 }, ...colours] : colours,
+    ...originWindows(width, height),
+    dropped: [],
+  }
+}
+
 /**
  * The elevations of an OpenEXR file: the `R` channel, else `Y`, else the first one, which is
  * what `EXRLoader` puts first in the RGBA it hands ADS.
  */
 export function heightmapFromExr(input: Uint8Array | ArrayBuffer): HeightmapSamples {
   const { bytes, view, header } = openedExr(input)
-  const { channels } = header
-  const chosen =
-    channels.find(one => one.name === 'R') ?? channels.find(one => one.name === 'Y') ?? channels[0]
+  const [chosen] = colourChannels(header.channels)
   // `EXRLoader`'s layout: scanline 0 at the bottom.
   const { width, height, samples } = samplesOf(bytes, view, header, [chosen], {
     stride: 1,
@@ -123,26 +218,18 @@ export function heightmapFromExr(input: Uint8Array | ArrayBuffer): HeightmapSamp
 }
 
 /**
- * A picture of an OpenEXR file: RGBA, linear light, top row first, a grey `Y` on all three. Past
- * `maxWidth`, each line decoded is added into the reduced picture at once (`meanGrid`), so the
- * full-size picture of floats is never held.
+ * A picture of an OpenEXR file: RGBA, linear light, top row first, a grey `Y` on all three, each
+ * colour as the file stores it — multiplied by its alpha (the format's associated alpha) — and
+ * opaque, as a sky reads it, or with its `A` channel when `keepAlpha` asks and it has one (the image
+ * editor). Past `maxWidth`, each line decoded is added into the reduced picture at once (`meanGrid`),
+ * so the full-size picture of floats is never held.
  */
 export function pictureFromExr(
   input: Uint8Array | ArrayBuffer,
-  maxWidth?: number,
-): {
-  width: number
-  height: number
-  pixels: Float32Array<ArrayBuffer>
-} {
+  { maxWidth, keepAlpha = false }: { maxWidth?: number; keepAlpha?: boolean } = {},
+): { width: number; height: number; pixels: Float32Array<ArrayBuffer> } {
   const { bytes, view, header } = openedExr(input)
-  const { channels } = header
-  const chosen = ['R', 'G', 'B'].map(
-    name =>
-      channels.find(one => one.name === name) ??
-      channels.find(one => one.name === 'Y') ??
-      channels[0],
-  )
+  const { colours, alpha } = readChannels(header.channels)
   const { width, height } = sizeOf(header)
   if (maxWidth && width > maxWidth) {
     const grid = meanGrid(width, height, maxWidth)
@@ -151,16 +238,18 @@ export function pictureFromExr(
       bytes,
       view,
       header,
-      chosen,
+      colours,
       4,
       () => row,
       line => addRow(grid, line, row),
     )
     return meanPicture(grid)
   }
+  const read = keepAlpha ? alpha : undefined
+  const chosen = read ? [...colours, read] : colours
   // Each channel straight into its place of the RGBA, so no plane is held beside the picture.
   const { samples } = samplesOf(bytes, view, header, chosen, { stride: 4, topFirst: true })
-  for (let alpha = 3; alpha < samples.length; alpha += 4) samples[alpha] = 1
+  if (!read) for (let at = 3; at < samples.length; at += 4) samples[at] = 1
   return { width, height, pixels: samples }
 }
 
@@ -177,43 +266,96 @@ export function exrFromHeightmap(
     throw new Error('The heightmap size does not match its samples')
   }
 
-  return scanlineFile(width, height, ['Y'], options.compression, (line, _channel, x) => {
-    return values[(height - 1 - line) * width + x]
-  })
+  return scanlineFile(
+    width,
+    height,
+    { channels: [{ name: 'Y', pixelType: FLOAT }], ...originWindows(width, height) },
+    options.compression,
+    (line, _channel, x) => values[(height - 1 - line) * width + x],
+  )
 }
 
 /**
- * A picture of RGBA floats, top row first, as a float32 scanline file: blue, green, red, in the
- * alphabetical order the format requires, the alpha left out since a sky has none to keep.
+ * A picture of RGBA floats, top row first, each colour as the file is to store it (multiplied by
+ * its alpha when it has one), as a zipped scanline file laid out as `layout` says —
+ * as it was read, or afresh (`plainExrLayout`): blue, green, red in full floats, as a sky's export
+ * writes it. A half is the nearest to each value (`halfBitsOf`), so a picture read from half
+ * floats is written back to the very same bits; a grey channel is the colour's grey, the colour
+ * itself where it is one. Its data window keeps its corner; it and the display window are kept as
+ * read while the picture keeps its size, and follow it once cropped or resized.
  */
 export function exrFromPicture(
   width: number,
   height: number,
   pixels: Float32Array,
+  layout: ExrLayout = plainExrLayout(width, height, { half: false, alpha: false }),
 ): Uint8Array<ArrayBuffer> {
   if (pixels.length !== width * height * 4) {
     throw new Error('The picture size does not match its pixels')
   }
-  // Blue, green, red: the file's order, read off each RGBA pixel.
-  const PICKED = [2, 1, 0]
-  return scanlineFile(width, height, ['B', 'G', 'R'], 'zip', (line, channel, x) => {
-    return pixels[(line * width + x) * 4 + PICKED[channel]]
-  })
+  const { channels, dataWindow, displayWindow } = layout
+  const kept =
+    dataWindow.xMax - dataWindow.xMin + 1 === width &&
+    dataWindow.yMax - dataWindow.yMin + 1 === height
+  const { xMin, yMin } = dataWindow
+  const moved = { xMin, yMin, xMax: xMin + width - 1, yMax: yMin + height - 1 }
+  const valueOf = (from: LaidChannel['from'], at: number): number => {
+    if (from !== 'grey') return pixels[at + from]
+    const [red, green, blue] = [pixels[at], pixels[at + 1], pixels[at + 2]]
+    if (red === green && green === blue) return red
+    return LUMA_WEIGHTS[0] * red + LUMA_WEIGHTS[1] * green + LUMA_WEIGHTS[2] * blue
+  }
+  return scanlineFile(
+    width,
+    height,
+    {
+      channels: channels.map(({ name, type }) => ({ name, pixelType: PIXEL_TYPES[type] })),
+      dataWindow: kept ? dataWindow : moved,
+      displayWindow: kept ? displayWindow : moved,
+    },
+    'zip',
+    (line, channel, x) => valueOf(channels[channel].from, (line * width + x) * 4),
+  )
 }
 
-/** A file of float32 channels, `valueAt` asked for each by its scanline, channel and column. */
+/** What a written file's header says of its pixels: its channels and its windows. */
+type Writing = {
+  channels: { name: string; pixelType: number }[]
+  dataWindow: Box
+  displayWindow: Box
+}
+
+/** Both windows of a file whose pixels start at the origin. */
+const originWindows = (width: number, height: number) => {
+  const window = { xMin: 0, yMin: 0, xMax: width - 1, yMax: height - 1 }
+  return { dataWindow: window, displayWindow: window }
+}
+
+/** A sample as its channel's type writes it, at `at` of `view`. */
+function writeSample(view: DataView, at: number, pixelType: number, value: number): void {
+  if (pixelType === HALF) view.setUint16(at, halfBitsOf(value), true)
+  else if (pixelType === UINT)
+    view.setUint32(at, Math.min(Math.max(Math.round(value) || 0, 0), 2 ** 32 - 1), true)
+  else view.setFloat32(at, value, true)
+}
+
+/**
+ * A file of the channels `writing` lists, each in its own type, `valueAt` asked for each sample by
+ * its scanline (counted from the data window's top), channel and column.
+ */
 function scanlineFile(
   width: number,
   height: number,
-  names: readonly string[],
+  writing: Writing,
   wanted: 'none' | 'zip' | undefined,
   valueAt: (line: number, channel: number, x: number) => number,
 ): Uint8Array<ArrayBuffer> {
   const compression = wanted === 'none' ? NO_COMPRESSION : ZIP_COMPRESSION
   const linesPerBlock = linesPerBlockOf(compression)
-  const head = writtenHeader(width, height, compression, names)
+  const head = writtenHeader(compression, writing)
   const blockCount = Math.ceil(height / linesPerBlock)
-  const lineSize = width * names.length * 4
+  const sizes = writing.channels.map(({ pixelType }) => byteSize(pixelType))
+  const lineSize = width * sizes.reduce((sum, size) => sum + size, 0)
 
   const blocks: Uint8Array[] = []
   for (let block = 0; block < blockCount; block++) {
@@ -222,12 +364,13 @@ function scanlineFile(
     const raw = new Uint8Array(lines * lineSize)
     const rawView = new DataView(raw.buffer)
     for (let line = 0; line < lines; line++) {
-      for (let channel = 0; channel < names.length; channel++) {
-        const start = line * lineSize + channel * width * 4
-        for (let x = 0; x < width; x++) {
-          rawView.setFloat32(start + x * 4, valueAt(first + line, channel, x), true)
-        }
-      }
+      let start = line * lineSize
+      writing.channels.forEach(({ pixelType }, channel) => {
+        const size = sizes[channel]
+        for (let x = 0; x < width; x++)
+          writeSample(rawView, start + x * size, pixelType, valueAt(first + line, channel, x))
+        start += width * size
+      })
     }
     const packed =
       compression === ZIP_COMPRESSION ? zlibSync(predicted(raw), { level: ZIP_LEVEL }) : raw
@@ -235,7 +378,8 @@ function scanlineFile(
     const data = packed.byteLength < raw.byteLength ? packed : raw
     const chunk = new Uint8Array(8 + data.byteLength)
     const chunkView = new DataView(chunk.buffer)
-    chunkView.setInt32(0, first, true)
+    // The block's first scanline in the data window's own numbering.
+    chunkView.setInt32(0, writing.dataWindow.yMin + first, true)
     chunkView.setInt32(4, data.byteLength, true)
     chunk.set(data, 8)
     blocks.push(chunk)
@@ -259,7 +403,8 @@ function scanlineFile(
 function headerOf(bytes: Uint8Array, view: DataView): Header {
   let channels: Channel[] | null = null
   let compression: number | null = null
-  let window: [number, number, number, number] | null = null
+  let window: Box | null = null
+  let display: Box | null = null
 
   let at = 8
   for (;;) {
@@ -278,12 +423,9 @@ function headerOf(bytes: Uint8Array, view: DataView): Header {
     } else if (name.text === 'compression' && size >= 1) {
       compression = bytes[at]
     } else if (name.text === 'dataWindow' && size >= 16) {
-      window = [
-        view.getInt32(at, true),
-        view.getInt32(at + 4, true),
-        view.getInt32(at + 8, true),
-        view.getInt32(at + 12, true),
-      ]
+      window = boxAt(view, at)
+    } else if (name.text === 'displayWindow' && size >= 16) {
+      display = boxAt(view, at)
     } else if (name.text === 'type') {
       // A `string` attribute is not null-terminated: its size says where it ends.
       let kind = ''
@@ -298,9 +440,20 @@ function headerOf(bytes: Uint8Array, view: DataView): Header {
   if (!channels || channels.length === 0) throw new Error('The OpenEXR header lists no channels')
   if (compression === null) throw new Error('The OpenEXR header has no compression')
   if (!window) throw new Error('The OpenEXR header has no data window')
-  const [xMin, yMin, xMax, yMax] = window
-  if (xMax < xMin || yMax < yMin) throw new Error('The OpenEXR data window is empty')
-  return { channels, compression, xMin, yMin, xMax, yMax, end: at }
+  if (window.xMax < window.xMin || window.yMax < window.yMin) {
+    throw new Error('The OpenEXR data window is empty')
+  }
+  return { ...window, channels, compression, display: display ?? window, end: at }
+}
+
+/** A `box2i` attribute's four integers, at `at`. */
+function boxAt(view: DataView, at: number): Box {
+  return {
+    xMin: view.getInt32(at, true),
+    yMin: view.getInt32(at + 4, true),
+    xMax: view.getInt32(at + 8, true),
+    yMax: view.getInt32(at + 12, true),
+  }
 }
 
 function channelsOf(bytes: Uint8Array, view: DataView, start: number, size: number): Channel[] {
@@ -617,6 +770,42 @@ function halfTable(): Float32Array {
   return table
 }
 
+/** One float as the bits of a 32-bit one, read through a shared word. */
+const word = new DataView(new ArrayBuffer(4))
+
+/**
+ * The half float nearest `value`, as its sixteen bits, ties to even — the inverse of `halfTable`
+ * for every value a half holds, so half floats read then written come back bit for bit. Past the
+ * largest half (65504) is infinity, as a GPU writes it; a NaN stays one.
+ */
+function halfBitsOf(value: number): number {
+  word.setFloat32(0, value)
+  const bits = word.getUint32(0)
+  const sign = (bits >>> 16) & 0x8000
+  const exponent = (bits >>> 23) & 0xff
+  const fraction = bits & 0x7fffff
+  if (exponent === 0xff) return sign | 0x7c00 | (fraction ? 0x200 : 0)
+  // The exponent as a half's, biased by 15 rather than 127.
+  const biased = exponent - 127 + 15
+  if (biased >= 0x1f) return sign | 0x7c00
+  if (biased <= 0) {
+    // Below the smallest normal half: a subnormal, or nothing.
+    if (biased < -10) return sign
+    const mantissa = fraction | 0x800000
+    const shift = 14 - biased
+    const kept = mantissa >>> shift
+    const rest = mantissa & ((1 << shift) - 1)
+    const halfway = 1 << (shift - 1)
+    const rounded = rest > halfway || (rest === halfway && kept & 1) ? kept + 1 : kept
+    return sign | rounded
+  }
+  const kept = (biased << 10) | (fraction >>> 13)
+  const rest = fraction & 0x1fff
+  // Ties to even; a carry out of the fraction rightly moves the exponent up, to infinity at most.
+  const rounded = rest > 0x1000 || (rest === 0x1000 && kept & 1) ? kept + 1 : kept
+  return sign | rounded
+}
+
 function stringAt(bytes: Uint8Array, at: number): { text: string; next: number } {
   const end = bytes.indexOf(0, at)
   if (end < 0) throw truncated()
@@ -629,15 +818,13 @@ function truncated(): Error {
   return new Error('The OpenEXR file is truncated')
 }
 
-function writtenHeader(
-  width: number,
-  height: number,
-  compression: number,
-  names: readonly string[],
-): Uint8Array {
-  const window = concatBytes([i32(0), i32(0), i32(width - 1), i32(height - 1)])
+function writtenHeader(compression: number, writing: Writing): Uint8Array {
+  const box = ({ xMin, yMin, xMax, yMax }: Box) =>
+    concatBytes([i32(xMin), i32(yMin), i32(xMax), i32(yMax)])
   const channels = concatBytes([
-    ...names.map(name => concatBytes([cstr(name), i32(FLOAT), new Uint8Array(4), i32(1), i32(1)])),
+    ...writing.channels.map(({ name, pixelType }) =>
+      concatBytes([cstr(name), i32(pixelType), new Uint8Array(4), i32(1), i32(1)]),
+    ),
     new Uint8Array(1),
   ])
   return concatBytes([
@@ -645,8 +832,8 @@ function writtenHeader(
     u32(VERSION),
     attribute('channels', 'chlist', channels),
     attribute('compression', 'compression', Uint8Array.of(compression)),
-    attribute('dataWindow', 'box2i', window),
-    attribute('displayWindow', 'box2i', window),
+    attribute('dataWindow', 'box2i', box(writing.dataWindow)),
+    attribute('displayWindow', 'box2i', box(writing.displayWindow)),
     attribute('lineOrder', 'lineOrder', Uint8Array.of(INCREASING_Y)),
     attribute('pixelAspectRatio', 'float', f32(1)),
     attribute('screenWindowCenter', 'v2f', concatBytes([f32(0), f32(0)])),

@@ -1451,6 +1451,30 @@ Mesures : `docs/fr/audit-performances.md`.
 - **En attendant** : `LevelSettings.skybox`, `src/runtime/sky/levelSky.ts`. Un dôme de 100 km qui suit la caméra, à côté de `scene.sky`. La lumière du ciel allumée reçoit le cube de l'image (`specifiedCubemap`), ce que le moteur rend sans coût au repos ; la capture en temps réel le vaudrait sur `159ee80` dans un monde neuf (même lumière à 1 ou 2 près, vue tenue), mais pas encore partout (voir plus haut). Choisir Skybox éteint l'air, le soleil, le brouillard et les nuages. Une vue orthographique (les côtés des quatre vues) s'arrête à son plan : pas de dôme.
 - **À ajouter au moteur** : en temps réel, une lumière diffuse qui suive le dôme quand la lumière du ciel est allumée après coup, et après un objet bougé (un essai n'a pas tenu en 10 s, `casterSettling`) ; la première image d'un dôme qui tarde plus de 3 s ; et `capturedScene` qui ne s'arrête pas sur `SURFACE_CAPTURE_BUSY`.
 
+## Un ciel en flottants retouché dans l'éditeur d'images
+
+- **Constat** : l'éditeur d'images peint un `.hdr` ou un `.exr` en flottants et publie chaque
+  retouche dans le format du fichier (`livePublisher.ts`) ; le ciel la relit en flottants. Sa
+  lumière va dans la lumière du ciel en flottants (`specifiedCubemap`, `skyLight.ts`) : un soleil
+  peint à 20 000 éclaire la scène comme tel. Le fond, lui, est le dôme de l'éditeur (`skyDome.ts`),
+  un `material.meshBasic({ sky: true })` dont la carte est `texture.canvas` : l'image y est
+  étalonnée en lumière linéaire puis écrite en octets sRGB sur un canevas, et ce qui passe le blanc
+  s'arrête au blanc avant l'exposition et la courbe de tons de la scène.
+  `texture.data(pixels, width, height, format)` dit lire des « nombres plutôt que des couleurs »,
+  sans dire si un `Float32Array` donne une texture en flottants (la voie `hdr` du moteur,
+  `rgba16float` ou `rgba32float`) qu'une carte de `meshBasic({ sky: true })` peut porter et changer
+  en place : non mesuré. Chaque retouche réécrit aussi l'image entière (relue, décodée et étalonnée
+  sur la page) : mesuré dans l'éditeur, enregistrer un ciel de 4096 × 2048 en RGBE (lecture des
+  flottants, encodage) prend 248 ms, avant la relecture du ciel.
+- **En attendant** : le fond du ciel montre la lumière coupée au blanc après son étalonnage ; la
+  lumière du ciel et les reflets ont la lumière entière. L'éditeur publie au plus une image par
+  quart de seconde de calme (`SETTLE_MS`).
+- **À ajouter au moteur** : une texture en flottants tirée de données de la page (`Float32Array` ou
+  demi-flottants), documentée, que la carte d'un `meshBasic({ sky: true })` porte et que
+  `needsUpdate` réécrit en place, pour un fond de ciel qui passe le blanc sous l'exposition et la
+  courbe de tons de la scène ; et l'écriture d'une région seulement (les tuiles d'un trait) plutôt
+  que de toute l'image.
+
 ## Une texture tournée : le repère de sa carte de normales ne tourne pas
 
 - **Constat** : `Texture.rotation` (et `repeat`, `offset`, `KHR_texture_transform`) transforme la

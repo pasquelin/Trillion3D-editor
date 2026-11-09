@@ -31,7 +31,13 @@
     "repointed_other": "{{count, number}} project files that used {{source}} (scenes, materials, skies…) now use {{path}}",
     "repointFailed": "{{path}} is saved, but the files that used {{source}} could not be updated ({{reason}}): they still show {{source}}.",
     "modelImageFlat": "{{path}} is saved flattened into its model: its layers stay in the tab while it is open, the model keeps the picture alone.",
-    "modelImageNotCompiled": "{{path}} is saved into its model, but the model could not be compiled again ({{reason}}): the scene shows the old picture until the next compile."
+    "modelImageNotCompiled": "{{path}} is saved into its model, but the model could not be compiled again ({{reason}}): the scene shows the old picture until the next compile.",
+    "noFloat": "This picture holds light in floats (.hdr, .exr), which this browser cannot draw: it takes WebGL 2 with float colour buffers (EXT_color_buffer_float). The picture shows, cut at 1, but it is neither painted nor saved: written in bytes, its light past 1 would be lost.",
+    "noFloatLibrary": "This picture holds light in floats (.hdr, .exr), which the editor draws through Pixi's pool of passing textures, kept apart by format. This version of Pixi no longer has the pool the editor was written against (8.20.1): the picture shows, cut at 1, but it is neither painted nor saved, so as not to lose its light past 1.",
+    "savedFlatFloat": "{{path}} is saved: its layers are merged in the file, which a .hdr or an .exr does not keep apart.",
+    "savedWithoutChannels": "{{path}} is saved without its channels {{channels}}, which the image editor does not read: only red, green, blue (or a grey Y) and alpha are written back.",
+    "savedAlphaLost": "{{path}} is saved without its transparency: a .hdr holds no alpha, each transparent pixel keeps its colour as it stands. Save it as an .exr to keep it.",
+    "savedAlphaAdded": "{{path}} is saved with an alpha channel it did not have: some of its pixels are transparent now."
   },
   "imageTools": {
     "tools": "Image tools",
@@ -233,7 +239,9 @@
     "styleless": "A group or an adjustment layer wears no style: pick a pixel, text or shape layer.",
     "styleOn": "This style is already drawn on this layer: click its row under the layer, in Layers, to set it.",
     "unstyled": "This layer has no style: add one first, with “Add a style” in Layers.",
-    "styleMissing": "This layer has no such style: add it first, with “Add a style” in Layers."
+    "styleMissing": "This layer has no such style: add it first, with “Add a style” in Layers.",
+    "paintNoFloat": "This picture holds floats this browser cannot draw (WebGL 2 and its float colour buffers): nothing is painted on it, so as not to cut its light past 1.",
+    "floatBlend": "On a picture of floats (.hdr, .exr), this blend reads tones between 0 and 1 and would cut the light past 1: use {{names}}."
   },
   "text": {
     "noCaption": "Pick a text layer, or draw one with the Text tool.",
@@ -389,7 +397,8 @@
     "set_threshold": "Threshold",
     "set_thresholdHint": "1 to 255: a lighter pixel turns white, a darker one black.",
     "set_tones": "Tones",
-    "set_tonesHint": "2 to 255: how many tones each channel keeps."
+    "set_tonesHint": "2 to 255: how many tones each channel keeps.",
+    "floatRefused": "This adjustment reads tones between 0 and 1: on a picture of floats (.hdr, .exr), it would cut the light past 1. Use {{names}}."
   },
   "imageDetails": {
     "layer": "Layer",
@@ -512,7 +521,23 @@
     "sliceDelete": "Delete slice",
     "sliceDeleteHint": "Deletes the active slice; files already exported stay",
     "widthResampleHint": "New width of the picture, in pixels, applied when you leave the field: the whole picture is resampled and the height follows in proportion.",
-    "heightResampleHint": "New height of the picture, in pixels, applied when you leave the field: the whole picture is resampled and the width follows in proportion."
+    "heightResampleHint": "New height of the picture, in pixels, applied when you leave the field: the whole picture is resampled and the width follows in proportion.",
+    "light": "Light",
+    "lightDescription": "A picture of floats holds linear light, past 1 for a sun. The exposure and the tone map set the screen alone: a save writes the light as it is.",
+    "depth": "Depth",
+    "depthHint": "What each channel holds: floats in linear light, kept past 1, which a save writes back in the file's format (.hdr or .exr, in 16 or 32 bits as it was read).",
+    "depthHalf": "16-bit float",
+    "depthFloat": "32-bit float",
+    "exposure": "Exposure (EV)",
+    "exposureHint": "Multiplies the light shown by 2 at each step: below 0 to see the detail of a sun, above it for a shadow. The screen alone changes; to change the pixels, add an Exposure adjustment to the layer.",
+    "toneMap": "Tone map",
+    "toneMapHint": "How light past 1 reaches the screen: Clip shows it white, Reinhard softens it, ACES gives it a film's curve. The screen alone changes.",
+    "toneMapClip": "Clip",
+    "toneMapReinhard": "Reinhard",
+    "toneMapAces": "ACES",
+    "pickedLight": "Picked light",
+    "pickedLightHint": "Red, green and blue of the light the eyedropper took, in linear light: past 1, brighter than the screen's white. The foreground colour keeps its hue, cut at 1.",
+    "pickedLightValue": "R {{red}} · G {{green}} · B {{blue}}"
   },
   "imageMenu": {
     "title": "Image",
@@ -530,7 +555,8 @@
       "pathInside": "The path encloses nothing: it needs a subpath of three points at least.",
       "pathSegment": "The path has no segment: it needs two points at least.",
       "slice": "Draw a slice with the Slice tool first, or choose one.",
-      "slices": "Draw a slice with the Slice tool first."
+      "slices": "Draw a slice with the Slice tool first.",
+      "bytes": "This picture holds light in floats (.hdr, .exr): a PNG, JPEG, WebP or PSD holds bytes and would cut the light past 1. Save it as it is (⌘S)."
     },
     "adjustments": "Adjustments",
     "selectAllLayers": "Select all layers",
@@ -762,7 +788,8 @@
       "pixels": "A normal map is made from the layer’s colours: paint its pixels rather than its mask.",
       "last": "Apply a filter first: Last filter applies it again with the same settings.",
       "shader": "This filter’s shaders do not compile on this graphics card: nothing was changed (the console says why).",
-      "pending": "First choose a filter to set in the Filter menu."
+      "pending": "First choose a filter to set in the Filter menu.",
+      "float": "This filter reads tones between 0 and 1: on a picture of floats (.hdr, .exr), it would cut the light past 1. These keep it: {{names}}."
     },
     "pending": "Shown on the picture as it will be applied, nothing written yet: ✓ in the options bar applies it, ✕ abandons it. Arming another tool or editing the picture abandons it too."
   }

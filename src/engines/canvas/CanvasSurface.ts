@@ -148,6 +148,8 @@ export abstract class CanvasSurface extends CanvasEditing {
     // Its sprites draw surfaces, which are not theirs to free.
     this.cutting?.holder.destroy({ children: true, texture: false, textureSource: false })
     this.cutting = null
+    this.viewing?.destroy()
+    this.viewing = null
   }
 
   protected readPalette(canvas: HTMLCanvasElement): void {

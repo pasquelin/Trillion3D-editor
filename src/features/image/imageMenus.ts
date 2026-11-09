@@ -69,6 +69,7 @@ import { useFilterMemory } from './filterMemory'
 import { SETTABLE_FILTERS } from './filterSettings'
 import { toolArming } from './imageTools'
 import {
+  adjustmentOperation,
   filterOperation,
   heldFor,
   pictureOperation,
@@ -237,7 +238,7 @@ export type AddEntry = OperationRow<{ label: string; help: string; icon: string 
  * › Adjustments, and the Layers panel's « Add an adjustment », which draws these same rows.
  */
 export const ADJUSTMENT_ENTRIES: readonly AddEntry[] = ADJUSTMENT_KINDS.map(kind =>
-  operationRow('addAdjustment', {
+  operationRow(adjustmentOperation(kind), {
     label: ADJUSTMENT_WORDS[kind].label,
     help: ADJUSTMENT_WORDS[kind].hint,
     icon: mdiTune,

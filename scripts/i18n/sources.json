@@ -12514,7 +12514,13 @@
    "repointed_other": "64d5e1",
    "repointFailed": "5d8b24",
    "modelImageFlat": "99981a",
-   "modelImageNotCompiled": "52d6e2"
+   "modelImageNotCompiled": "52d6e2",
+   "noFloat": "1a411e",
+   "noFloatLibrary": "f9a029",
+   "savedFlatFloat": "768a02",
+   "savedWithoutChannels": "733998",
+   "savedAlphaLost": "439c0c",
+   "savedAlphaAdded": "71ce36"
   },
   "imageTools": {
    "tools": "f007c6",
@@ -12716,7 +12722,9 @@
    "styleless": "4d9f13",
    "styleOn": "b95373",
    "unstyled": "92fc5c",
-   "styleMissing": "8cb3a3"
+   "styleMissing": "8cb3a3",
+   "paintNoFloat": "3fae28",
+   "floatBlend": "92aadd"
   },
   "text": {
    "noCaption": "70aa07",
@@ -12872,7 +12880,8 @@
    "set_threshold": "f39a6f",
    "set_thresholdHint": "377a59",
    "set_tones": "457db2",
-   "set_tonesHint": "d442d6"
+   "set_tonesHint": "d442d6",
+   "floatRefused": "8abb85"
   },
   "imageDetails": {
    "layer": "219905",
@@ -12995,7 +13004,23 @@
    "sliceDelete": "4d0c8a",
    "sliceDeleteHint": "977623",
    "widthResampleHint": "0f3fea",
-   "heightResampleHint": "25f6c1"
+   "heightResampleHint": "25f6c1",
+   "light": "c740f2",
+   "lightDescription": "6a90c6",
+   "depth": "86a333",
+   "depthHint": "9b3626",
+   "depthHalf": "956f9e",
+   "depthFloat": "ba2bcb",
+   "exposure": "a67983",
+   "exposureHint": "e57fc3",
+   "toneMap": "9e07b7",
+   "toneMapHint": "0d5344",
+   "toneMapClip": "286517",
+   "toneMapReinhard": "7300bf",
+   "toneMapAces": "914ef9",
+   "pickedLight": "d198a4",
+   "pickedLightHint": "e40db3",
+   "pickedLightValue": "b2c2b5"
   },
   "imageMenu": {
    "title": "9742ed",
@@ -13013,7 +13038,8 @@
     "pathInside": "d14fc4",
     "pathSegment": "ac61a5",
     "slice": "b8faaa",
-    "slices": "847bd8"
+    "slices": "847bd8",
+    "bytes": "af7f55"
    },
    "adjustments": "62b251",
    "selectAllLayers": "e3074f",
@@ -13245,7 +13271,8 @@
     "pixels": "ab61b8",
     "last": "faf7d1",
     "shader": "5c79fd",
-    "pending": "c5b728"
+    "pending": "c5b728",
+    "float": "7615d1"
    },
    "pending": "8a745e"
   },

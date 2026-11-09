@@ -37,7 +37,25 @@ export type CanvasView = {
   grid: boolean
   /** The active layer's mask shown alone, in greys, in place of the picture. */
   maskAlone: boolean
+  /**
+   * How a float picture is shown (`CanvasState.depth`): its light scaled by 2^exposure, in stops,
+   * then brought under 1 by `toneMap`. The screen's alone: no stored value moves. An ordinary
+   * picture is shown as its bytes are.
+   */
+  exposure: number
+  toneMap: ToneMap
 }
+
+/**
+ * How light past 1 is brought onto the screen: cut at white (`clip`, each value as it is up to 1),
+ * rolled off smoothly (`reinhard`, x / (1 + x)), or a film's curve (`aces`, its usual fit).
+ */
+export type ToneMap = 'clip' | 'reinhard' | 'aces'
+
+export const TONE_MAPS: readonly ToneMap[] = ['clip', 'reinhard', 'aces']
+
+/** The exposure a view of a float picture takes, in stops: the range of a camera's dial. */
+export const VIEW_EXPOSURE = { min: -16, max: 16, step: 0.1 }
 
 export const DEFAULT_VIEW: CanvasView = {
   viewport: IDENTITY_VIEWPORT,
@@ -46,6 +64,8 @@ export const DEFAULT_VIEW: CanvasView = {
   snap: true,
   grid: true,
   maskAlone: false,
+  exposure: 0,
+  toneMap: 'clip',
 }
 
 export function sameViewport(a: Viewport, b: Viewport): boolean {

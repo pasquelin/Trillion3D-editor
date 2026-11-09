@@ -1,15 +1,22 @@
-import { endLivePicture, showLivePicture } from '@/stores/livePictures'
+import {
+  endLivePicture,
+  onSkyHang,
+  showLiveLight,
+  showLivePicture,
+  widestHung,
+} from '@/stores/livePictures'
 import { isCanvasDirty, useCanvases } from '@/stores/canvases'
 import { useProjectStore } from '@/stores/project'
 import { i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
+import { PNG } from '@/engines/canvas/canvasEngineSupport1'
 import { composedRule } from '@/engines/canvas/paintRule'
 import { isModelImage } from '@/model/modelImage'
 import { canvasHost } from './canvasHosts'
 
 /**
  * How long a picture's edits must have settled before its look is shown in the scene: a slider of
- * an adjustment pushes a step every frame, and each look is a whole picture read back and encoded.
+ * an adjustment pushes a step every frame, and each look is a whole picture read back.
  */
 const SETTLE_MS = 250
 
@@ -18,8 +25,11 @@ type Showing = {
   /** A look being made: a change meanwhile makes another once it is done. */
   making: boolean
   again: boolean
-  /** The bytes last shown: the same flatten handed back — nothing drawn changed — shows nothing. */
-  shown: Uint8Array | null
+  /**
+   * The PNG, or the light, last shown: the same one handed back — nothing drawn changed, a name or
+   * a lock — shows nothing.
+   */
+  shown: object | null
 }
 
 const showing = new Map<string, Showing>()
@@ -40,6 +50,11 @@ async function show(path: string, at: Showing): Promise<void> {
   const host = canvasHost(path)
   const entry = useCanvases.getState().entries[path]
   if (!host || !entry?.ready || !isCanvasDirty(useCanvases.getState(), path)) return
+  // A float picture shows live in a sky alone, which reads its light as painted, as wide as its
+  // widest dome: one nothing hangs costs nothing.
+  const width = widestHung(path)
+  const light = entry.state.depth !== undefined
+  if (light && width === null) return
   // Drawn without the gradings it shows, the scene would take a picture the tab does not: its
   // file instead, a live picture shown before let go, said once.
   if (composedRule(entry.state, host.gradesPixels()) === 'gradeNoWebGL') {
@@ -51,16 +66,21 @@ async function show(path: string, at: Showing): Promise<void> {
   }
   toldUngraded.delete(path)
   at.making = true
+  // Saved or let go meanwhile: its file speaks for it again.
+  const current = () => showing.get(path) === at && isCanvasDirty(useCanvases.getState(), path)
   try {
+    if (light) {
+      // Its light, past 1, reduced on the GPU and handed to the skies as it is.
+      const painted = host.lightPicture(width ?? undefined)
+      if (painted && painted !== at.shown && current()) {
+        at.shown = painted
+        showLiveLight(path, painted)
+      }
+      return
+    }
     // The flatten a save writes, kept by the engine: the save that follows encodes nothing more.
-    const png = await host.flatten()
-    // Saved or let go meanwhile: its file speaks for it again.
-    if (
-      png &&
-      png !== at.shown &&
-      showing.get(path) === at &&
-      isCanvasDirty(useCanvases.getState(), path)
-    ) {
+    const png = await host.flatten(PNG)
+    if (png && png !== at.shown && current()) {
       at.shown = png
       showLivePicture(path, png)
     }
@@ -94,7 +114,8 @@ let started = false
 /**
  * What the image editor paints shows in the scene before it is saved: each picture held unsaved
  * shows its tab's flatten (`stores/livePictures`), a moment after each step — a stroke, an undo, a
- * layer hidden — and its file again once saved, let go, or moved away from.
+ * layer hidden — and its file again once saved, let go, or moved away from. A float picture shows
+ * in the skies that hang it, its light handed over as painted (`showLiveLight`).
  */
 export function startLivePictures(): void {
   if (started) return
@@ -119,5 +140,10 @@ export function startLivePictures(): void {
   useProjectStore.subscribe((state, previous) => {
     if (state.fs === previous.fs) return
     for (const path of [...showing.keys()]) stop(path)
+  })
+  // A sky starting to hang a float picture painted unsaved shows it as painted.
+  onSkyHang(path => {
+    const state = useCanvases.getState()
+    if (state.entries[path]?.ready && isCanvasDirty(state, path)) schedule(path)
   })
 }

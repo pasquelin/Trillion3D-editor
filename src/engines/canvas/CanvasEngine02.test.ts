@@ -10,7 +10,6 @@ import {
   type Transform,
 } from './canvasState'
 import type { CanvasTool } from './canvasTool'
-import { PixelPatches } from './PixelPatches'
 
 /**
  * jsdom has no WebGL context, so Pixi is doubled. What is tested here is what the engine
@@ -23,8 +22,9 @@ import { PixelPatches } from './PixelPatches'
  */
 import type { Placed } from './canvasEngineTest-fixtures'
 import { canvasGpu, drag, mounted, press, release, stacked } from './canvasEngineTest-fixtures'
-// After the fixtures, which double Pixi before the passes pull it in.
+// After the fixtures, which double Pixi before the passes — and the textures — pull it in.
 import { tapsOf } from './gaussian-fixtures'
+import { PixelPatches } from './PixelPatches'
 
 describe('layer masks', () => {
   const withMask = (mask?: { enabled: boolean; linked: boolean }): CanvasState =>

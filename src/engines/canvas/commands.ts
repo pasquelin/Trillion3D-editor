@@ -1,4 +1,5 @@
 import type { BlendMode } from '@shared/domain/canvasBlend'
+import { blendsFloat } from './floatRules'
 import { commandId, fieldsId, replaceField, type Command } from '@/core/history'
 import type { Point, Size } from '../core/geometry'
 import { readParams, type AdjustmentParams } from './adjustmentParams'
@@ -103,8 +104,14 @@ function withoutLayer(state: CanvasState, id: string): CanvasState {
   return { ...state, layers, activeLayerId: neighbour?.id ?? null }
 }
 
+/**
+ * A layer's blend — never, on a float picture, one that reads tones under 1 (`blendsFloat`): it
+ * would cut its light past 1, however the command came — an action, a step replayed. An action
+ * refuses it first, saying why (`blendRefusal`).
+ */
 export function setLayerBlend(id: string, blend: BlendMode): Command<CanvasState> {
-  return patch(`layer:blend:${id}`, id, { blend })
+  const set = patch(`layer:blend:${id}`, id, { blend })
+  return { ...set, apply: state => (state.depth && !blendsFloat(blend) ? state : set.apply(state)) }
 }
 
 export function setLayerLocks(id: string, locks: LayerLocks): Command<CanvasState> {
