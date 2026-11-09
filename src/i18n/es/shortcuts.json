@@ -554,6 +554,10 @@
       "title": "Varita mágica",
       "help": "Activa la varita mágica: un clic selecciona en la capa activa el color bajo el puntero, con la tolerancia elegida, en una sola pieza o en todas partes. Mayús añade, Opción quita, ambas intersecan."
     },
+    "canvasToolSelectQuick": {
+      "title": "Selección rápida",
+      "help": "Activa la selección rápida: un trazo amplía la selección a las zonas de color parecido bajo el pincel, hasta sus bordes. Opción quita; [ y ] cambian el tamaño del pincel."
+    },
     "canvasToolShapeRectangle": {
       "title": "Forma Rectángulo",
       "help": "Activa el trazado de un rectángulo sobre la capa activa; Mayús lo convierte en cuadrado."

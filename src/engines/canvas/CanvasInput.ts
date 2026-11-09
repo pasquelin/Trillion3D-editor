@@ -18,6 +18,8 @@ export abstract class CanvasInput extends CanvasPointerTracking {
 
   protected abstract commitGradient(from: Point, to: Point): void
 
+  protected abstract endQuick(): void
+
   /** Who waits for the hand to let go (`handsFree`): told each time a gesture closes. */
   protected readonly letGo = new Set<() => void>()
 
@@ -40,6 +42,7 @@ export abstract class CanvasInput extends CanvasPointerTracking {
     if (gesture.kind === 'text') this.commitText(gesture.from, gesture.to)
     if (gesture.kind === 'gradient') this.commitGradient(gesture.from, gesture.to)
     if (gesture.kind === 'select') this.endSelection(gesture.mode)
+    if (gesture.kind === 'quickSelect') this.endQuick()
     // A click on the selection that never became a drag deselects, as a click anywhere else does.
     if (gesture.kind === 'selectMove' && !gesture.moved) this.publishSelection(null)
   }
@@ -167,7 +170,7 @@ export abstract class CanvasInput extends CanvasPointerTracking {
    * at its release, which would then land it under another tool.
    */
   protected closeStroke(): void {
-    if (this.gesture.kind === 'paint') this.endGesture()
+    if (this.gesture.kind === 'paint' || this.gesture.kind === 'quickSelect') this.endGesture()
     if (this.gesture.kind === 'gradient') {
       this.letGoOf()
       this.overlay.invalidate()

@@ -11,6 +11,7 @@ import {
   shapePaint,
 } from '@/engines/canvas/shapeGeometry'
 import { DEFAULT_BRUSH } from '@/engines/canvas/brush'
+import { GRADIENT_KINDS } from '@/engines/canvas/gradient'
 import { levelOf, movedBy } from '@/engines/canvas/layerSpace'
 import {
   layerById,
@@ -191,7 +192,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
     name: 'image.gradient',
     title: 'actions.image.gradient',
     description:
-      'Lays a linear gradient over a layer of a picture (default the active one) — the selection only, when there is one, else the whole layer, as the gradient tool does: the foreground colour at from, the background colour at to (picture pixels), each held flat past its end, at opacity over what the layer holds. On the layer’s pixels — or, layerId left out, on its mask while the tab paints the mask (image.setTool mask), in the colours’ greys. Default colours: the tab’s foreground and background (image.setColors); default opacity: the brush’s. Refused where image.fill is. One undo step, laid once a drag by hand under way in its tab has ended.',
+      'Lays a gradient over a layer of a picture (default the active one) — the selection only, when there is one (fading along a feathered edge), else the whole layer, as the gradient tool does: the foreground colour at from, the background colour at to (picture pixels), each held flat past its end, at opacity over what the layer holds. kind: linear (along the line), radial (in rings about from, the line its radius), angle (swept counterclockwise round from, starting along the line), reflected (mirrored either side of from), diamond (in squares about from, turned to the line, a corner at to); default the tab’s (image.setTool gradient; at first linear). reverse true swaps the two colours; default the tab’s. On the layer’s pixels — or, layerId left out, on its mask while the tab paints the mask (image.setTool mask), in the colours’ greys. Default colours: the tab’s foreground and background (image.setColors); default opacity: the brush’s. Refused where image.fill is. One undo step, laid once a drag by hand under way in its tab has ended.',
     input: withPath({
       layerId: LAYER_ID,
       from: POINT.describe('Where the foreground colour stands'),
@@ -199,18 +200,26 @@ export const DRAW_ACTIONS: ActionDef[] = [
       foreground: COLOUR.optional().describe('Default: the tab’s foreground colour'),
       background: COLOUR.optional().describe('Default: the tab’s background colour'),
       opacity: z.number().min(0).max(1).optional().describe('0 to 1. Default: the brush’s'),
+      kind: z.enum(GRADIENT_KINDS).optional().describe('Default: the tab’s gradient'),
+      reverse: z
+        .boolean()
+        .optional()
+        .describe('true: from the background colour to the foreground'),
     }),
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, layerId, from, to, foreground, background, opacity }) => {
+    run: async ({ path, layerId, from, to, foreground, background, opacity, kind, reverse }) => {
       if (from.x === to.x && from.y === to.y)
         throw new Error('from and to are the same point: a gradient needs two ends to run between')
       return poured(path, layerId, (host, chosen, aim) => {
         const brush = brushWith(chosen, { color: foreground, opacity })
+        const tab = toolOf(useCanvasViews.getState(), chosen)
         const given = background === undefined ? null : packedColour(background)
-        const back = given ?? toolOf(useCanvasViews.getState(), chosen).background
-        const ink = { from: brush.color, to: back, opacity: brush.opacity }
-        return host.gradientLayer(aim.layerId, { from, to }, ink, aim.surface)
+        const back = given ?? tab.background
+        const [first, second] = (reverse ?? tab.reverse) ? [back, brush.color] : [brush.color, back]
+        const ink = { from: first, to: second, opacity: brush.opacity }
+        const line = { from, to, kind: kind ?? tab.gradient }
+        return host.gradientLayer(aim.layerId, line, ink, aim.surface)
       })
     },
   }),

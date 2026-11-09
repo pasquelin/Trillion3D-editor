@@ -64,6 +64,81 @@ describe('the magic wand’s options', () => {
 
     expect(field('image.wand.menu')).toBeNull()
   })
+
+  it('smooths its edge and reads every layer through the action an agent calls', () => {
+    armed('selectWand')
+    fireEvent.click(control('image.wand.menu'))
+
+    fireEvent.click(control('image.antiAlias'))
+    expect(lastInput('image.setTool')).toMatchObject({ path: PICTURE, antiAlias: false })
+    fireEvent.click(control('image.sampleAll'))
+    expect(lastInput('image.setTool')).toMatchObject({ path: PICTURE, sampleAll: true })
+  })
+
+  it('says on the bar when it reads every layer', () => {
+    useCanvasViews.getState().setToolOptions(PICTURE, { sampleAll: true })
+    armed('selectWand')
+
+    expect(control('image.wand.menu').textContent).toContain('tous les calques')
+  })
+})
+
+describe('the quick selection’s options', () => {
+  it('offers adding and subtracting only, adding lit while the bar holds a new selection', () => {
+    armed('selectQuick')
+
+    const add = screen.getByRole('button', { name: /Ajouter à la sélection/ })
+    expect(screen.queryByRole('button', { name: /Nouvelle sélection/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Intersection/ })).toBeNull()
+    expect(add.getAttribute('aria-pressed')).toBe('true')
+    expect(tipOf(add)).toMatch(/trait de la sélection rapide/)
+  })
+
+  // The marquees share the mode: adding again leaves them drawing a new selection, not adding.
+  it('gives the marquees back a new selection when Add follows Subtract', () => {
+    useCanvasViews.getState().setToolOptions(PICTURE, { selectionMode: 'subtract' })
+    armed('selectQuick')
+
+    fireEvent.click(screen.getByRole('button', { name: /Ajouter à la sélection/ }))
+
+    expect(lastInput('image.setTool')).toMatchObject({ path: PICTURE, selectionMode: 'replace' })
+  })
+
+  it('offers its brush’s size and whether it reads every layer', () => {
+    armed('selectQuick')
+    fireEvent.click(control('image.brush.menu'))
+
+    expect(field('image.size')).not.toBeNull()
+    expect(field('image.opacity')).toBeNull()
+    fireEvent.click(control('image.sampleAll'))
+    expect(lastInput('image.setTool')).toMatchObject({ path: PICTURE, sampleAll: true })
+  })
+})
+
+describe('modifying the selection from the bar', () => {
+  it('reads the radius Image › Modify the selection takes, under every selection tool', () => {
+    const selecting: ImageToolId[] = ['selectRectangle', 'selectLasso', 'selectWand', 'selectQuick']
+    for (const tool of selecting) {
+      armed(tool)
+      expect(control('image.modify.menu').textContent).toContain('4 px')
+      expect(tipOf(control('image.modify.menu'))).toMatch(/Contour progressif/)
+    }
+  })
+
+  it('sets it through the action an agent calls', () => {
+    armed('selectRectangle')
+    fireEvent.click(control('image.modify.menu'))
+
+    fireEvent.change(control('image.modifyBy'), { target: { value: '12' } })
+
+    expect(lastInput('image.setTool')).toMatchObject({ path: PICTURE, modifyBy: 12 })
+  })
+
+  it('is not offered under a tool that does not select', () => {
+    armed('brush')
+
+    expect(field('image.modify.menu')).toBeNull()
+  })
 })
 
 describe('the clone stamp’s options', () => {
@@ -113,5 +188,33 @@ describe('the gradient’s options', () => {
     fireEvent.click(control('image.brush.menu'))
 
     expect(field('image.opacity')).toBeTruthy()
+  })
+
+  it('offers its five kinds, linear lit, each through the action an agent calls', () => {
+    armed('gradient')
+    const linear = screen.getByRole('button', { name: /Dégradé linéaire/ })
+    expect(linear.getAttribute('aria-pressed')).toBe('true')
+
+    fireEvent.click(screen.getByRole('button', { name: /Dégradé radial/ }))
+
+    expect(lastInput('image.setTool')).toMatchObject({ path: PICTURE, gradient: 'radial' })
+    for (const name of [/angulaire/, /réfléchi/, /losange/])
+      expect(screen.getByRole('button', { name })).toBeTruthy()
+  })
+
+  it('reverses it beside its opacity, through the action an agent calls', () => {
+    armed('gradient')
+    fireEvent.click(control('image.brush.menu'))
+
+    fireEvent.click(control('image.reverse'))
+
+    expect(lastInput('image.setTool')).toMatchObject({ path: PICTURE, reverse: true })
+  })
+
+  it('says on the bar when it runs reversed', () => {
+    useCanvasViews.getState().setToolOptions(PICTURE, { reverse: true })
+    armed('gradient')
+
+    expect(control('image.brush.menu').textContent).toContain('inversé')
   })
 })

@@ -173,6 +173,8 @@ export type Gesture =
    * at `to`. Laid on the release, never during the drag — one pass, one undo step.
    */
   | { kind: 'gradient'; from: Point; to: Point }
+  /** A quick selection stroke, last at `from`: the selection grows dab by dab as it goes. */
+  | { kind: 'quickSelect'; from: Point }
   /** Sizing a caption's box by its diagonal. A drag of nothing is a click, which opens one. */
   | { kind: 'text'; from: Point; to: Point }
   /** Pulling one grip of a caption's box. `box` and `origin` are what it stood at when taken. */
@@ -199,11 +201,10 @@ export type Gesture =
 export const NO_GESTURE: Gesture = { kind: 'none' }
 
 /**
- * The tools that lay a disc down where the hand is, and so the ones the ring stands for. The
- * fill floods a region rather than stamping one, and the shapes are drawn corner to corner:
- * neither says anything about the brush's footprint.
+ * The tools that lay a disc down where the hand is. The fill floods a region rather than stamping
+ * one, and the shapes are drawn corner to corner: neither says anything about the brush's footprint.
  */
-const RINGED_TOOLS: ReadonlySet<CanvasTool> = new Set<DabTool>([
+const DAB_TOOLS: ReadonlySet<CanvasTool> = new Set<DabTool>([
   'brush',
   'pencil',
   'eraser',
@@ -212,11 +213,14 @@ const RINGED_TOOLS: ReadonlySet<CanvasTool> = new Set<DabTool>([
   'sharpen',
 ])
 
+/** Whether `tool` lays dabs where the hand goes. */
+export const isDabTool = (tool: CanvasTool): tool is DabTool => DAB_TOOLS.has(tool)
+
 /**
- * Whether `tool` lays dabs where the hand goes — and so whether the ring stands for anything: the
- * set the ring stands for is `DabTool`'s.
+ * Whether the ring stands for anything under `tool`: the dabs' footprint, and the quick
+ * selection's — a brush too, though it selects rather than lays.
  */
-export const isDabTool = (tool: CanvasTool): tool is DabTool => RINGED_TOOLS.has(tool)
+export const isRinged = (tool: CanvasTool): boolean => isDabTool(tool) || tool === 'quickSelect'
 
 /**
  * The tools that write on the armed layer's surface, and so the ones a layer can refuse. Neither
@@ -379,6 +383,51 @@ export function frameTo(view: Texture, { x, y, width, height }: Rect): void {
  * showing it draws: past it lies what a larger, earlier use left.
  */
 export type Working = { texture: RenderTexture; view: Texture }
+
+/** `held` made ready for a use of `size`, grown if it must be, its view framed on that size. */
+export function workingFor(held: Working | null, size: Size): Working {
+  let working = held
+  if (!working || working.texture.width < size.width || working.texture.height < size.height) {
+    const texture = RenderTexture.create({
+      width: Math.max(size.width, held?.texture.width ?? 0),
+      height: Math.max(size.height, held?.texture.height ?? 0),
+      resolution: 1,
+    })
+    dropWorking(held)
+    working = { texture, view: framedView(texture) }
+  }
+  frameTo(working.view, { x: 0, y: 0, width: size.width, height: size.height })
+  return working
+}
+
+export function dropWorking(working: Working | null): void {
+  working?.view.destroy()
+  working?.texture.destroy(true)
+}
+
+/**
+ * `region` of the texture `reader` reads, into the corner of `into`, in place of what `into` held
+ * there: what a write reads of the surface it is about to change, a texture being unable to draw
+ * into itself. `into` is a view (`Working.view`): its frame is the viewport, so nothing past the
+ * region is drawn. Cleared first only when the region leaves the texture — the clone stamp's
+ * source past an edge — where nothing would be drawn: a clear takes the whole texture, whatever
+ * the view.
+ */
+export function readInto(
+  renderer: Renderer,
+  { holder, sprite }: Reader,
+  region: Rect,
+  into: Texture,
+): void {
+  const { width, height } = sprite.texture
+  const inside =
+    region.x >= 0 &&
+    region.y >= 0 &&
+    region.x + region.width <= width &&
+    region.y + region.height <= height
+  sprite.position.set(-region.x, -region.y)
+  renderer.render({ container: holder, target: into, clear: !inside })
+}
 
 /**
  * A copy of a texture, at its size: what an undo pours back, or a pass reads while it writes —

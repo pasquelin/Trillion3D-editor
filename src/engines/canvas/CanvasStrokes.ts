@@ -22,19 +22,14 @@ import {
 import { isRetouch, type RetouchEffect } from './retouch'
 import { createRetouch, type Tuned } from './retouchFilter'
 import { alignedTo, brushRect, coveredBy, grownBy, TILE_SIZE, type Tile } from './tiles'
-import {
-  blendOf,
-  dropReader,
-  laidOn,
-  readerOf,
-  type BrushTarget,
-  type Reader,
-} from './canvasEngineSupport1'
+import { blendOf, dropReader, laidOn, readerOf, type BrushTarget } from './canvasEngineSupport1'
 import {
   type Cloning,
   type DabTool,
+  dropWorking,
   framedView,
   frameTo,
+  readInto,
   type Reworking,
   sameTip,
   type Stroke,
@@ -42,6 +37,7 @@ import {
   type Tip,
   type TipShape,
   type Working,
+  workingFor,
 } from './canvasEngineSupport2'
 import { matrixOf } from './CanvasDocument'
 import { gaussianReach, tuneGaussian } from './gaussian'
@@ -114,27 +110,6 @@ function spriteIn(blend: Sprite['blendMode']): Sprite {
   return sprite
 }
 
-/** `held` made ready for a use of `size`, grown if it must be, its view framed on that size. */
-function workingFor(held: Working | null, size: Size): Working {
-  let working = held
-  if (!working || working.texture.width < size.width || working.texture.height < size.height) {
-    const texture = RenderTexture.create({
-      width: Math.max(size.width, held?.texture.width ?? 0),
-      height: Math.max(size.height, held?.texture.height ?? 0),
-      resolution: 1,
-    })
-    dropWorking(held)
-    working = { texture, view: framedView(texture) }
-  }
-  frameTo(working.view, { x: 0, y: 0, width: size.width, height: size.height })
-  return working
-}
-
-function dropWorking(working: Working | null): void {
-  working?.view.destroy()
-  working?.texture.destroy(true)
-}
-
 /**
  * `working`, kept for the next stroke while it is no larger than a tile — what the clone stamp and
  * a brush of a few hundred pixels use — or let go, so a blur of 2000 pixels does not hold 16 MiB
@@ -144,30 +119,6 @@ function keptSmall(working: Working | null): Working | null {
   if (!working || withinATile(working.texture)) return working
   dropWorking(working)
   return null
-}
-
-/**
- * `region` of the texture `reader` reads, into the corner of `into`, in place of what `into` held
- * there: what a write reads of the surface it is about to change, a texture being unable to draw
- * into itself. `into` is a view (`Working.view`): its frame is the viewport, so nothing past the
- * region is drawn. Cleared first only when the region leaves the texture — the clone stamp's
- * source past an edge — where nothing would be drawn: a clear takes the whole texture, whatever
- * the view.
- */
-function readInto(
-  renderer: Renderer,
-  { holder, sprite }: Reader,
-  region: Rect,
-  into: Texture,
-): void {
-  const { width, height } = sprite.texture
-  const inside =
-    region.x >= 0 &&
-    region.y >= 0 &&
-    region.x + region.width <= width &&
-    region.y + region.height <= height
-  sprite.position.set(-region.x, -region.y)
-  renderer.render({ container: holder, target: into, clear: !inside })
 }
 
 /**
@@ -337,6 +288,7 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
         target,
         reached.map(({ part }) => part),
         () => buffer.over(reached),
+        () => buffer.under(reached),
       )
     }
     // Every read before the first write: what the move lays is never its own source.
@@ -344,7 +296,13 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
     let wrote = false
     for (const one of reached) {
       this.cutCopy(renderer, stroke, clone, one)
-      if (this.writeOn(target, [one.part], () => buffer.over([one]))) wrote = true
+      const laid = this.writeOn(
+        target,
+        [one.part],
+        () => buffer.over([one]),
+        () => buffer.under([one]),
+      )
+      if (laid) wrote = true
     }
     return wrote
   }

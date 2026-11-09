@@ -131,9 +131,13 @@ export abstract class CanvasInteraction extends CanvasPointerStart {
       const layer = this.activeLayer()
       return !layer || layer.locked.position
     }
-    // The wand reads the layer rather than writing it: a padlock does not stop it.
-    if (this.tool === 'wand')
-      return !this.state || readRefusal(this.state, this.activeLayer()) !== null
+    // The wand and the quick selection read the layer rather than write it: a padlock does not
+    // stop them, and reading the picture as seen, no layer does.
+    if (this.tool === 'wand' || this.tool === 'quickSelect')
+      return (
+        !this.state ||
+        (!this.wand.sampleAll && readRefusal(this.state, this.activeLayer()) !== null)
+      )
 
     return WRITING_TOOLS.has(this.tool) && this.paintRefused() !== null
   }

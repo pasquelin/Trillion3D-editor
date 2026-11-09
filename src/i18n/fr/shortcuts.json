@@ -554,6 +554,10 @@
       "title": "Baguette magique",
       "help": "Arme la baguette magique : un clic sélectionne sur le calque actif la couleur sous le pointeur, à la tolérance choisie, d’un seul tenant ou partout. Maj ajoute, Option retire, les deux intersectent."
     },
+    "canvasToolSelectQuick": {
+      "title": "Sélection rapide",
+      "help": "Arme la sélection rapide : un trait étend la sélection aux zones de couleur proche sous le pinceau, jusqu’à leurs bords. Option retire ; [ et ] changent la taille du pinceau."
+    },
     "canvasToolShapeRectangle": {
       "title": "Forme Rectangle",
       "help": "Arme le tracé d’un rectangle sur le calque actif ; MAJ en fait un carré."

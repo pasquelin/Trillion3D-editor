@@ -6,7 +6,7 @@ import { commandId, composed, type Command } from '@/core/history'
 import { settingsOf } from '@/engines/canvas/adjustmentParams'
 import type { StructurePort } from '@/engines/canvas/commandsSurfaces'
 import { BRUSH_SIZE, type BrushSettings } from '@/engines/canvas/brush'
-import { selectionBounds } from '@/engines/canvas/canvasSelection'
+import { isSoftSelection, selectionBounds } from '@/engines/canvas/canvasSelection'
 import { MAX_TOLERANCE } from '@/engines/canvas/wand'
 import {
   adjustmentsOf,
@@ -114,7 +114,7 @@ export const BRUSH = {
 /** How soft the edge of a disc is, for the tools that feather one; left out, the tab's. */
 export const HARDNESS = z.number().min(0).max(1).optional().describe('0 feathered to 1 hard')
 
-/** The magic wand's two options, armed by `image.setTool` and taken by `image.selectColor`. */
+/** The magic wand's options, armed by `image.setTool` and taken by `image.selectColor`. */
 export const WAND = {
   tolerance: z
     .number()
@@ -129,6 +129,18 @@ export const WAND = {
     .boolean()
     .optional()
     .describe('true: only what touches the clicked pixel; false: every such pixel of the layer'),
+  antiAlias: z
+    .boolean()
+    .optional()
+    .describe(
+      'true: an edge softened one pixel wide, which a stroke, a fill or a clear then fades along (as Photoshop’s anti-alias); false: a hard edge',
+    ),
+  sampleAll: z
+    .boolean()
+    .optional()
+    .describe(
+      'true: read the picture as it is seen — every layer, every adjustment — rather than the layer alone (also the quick selection’s)',
+    ),
 }
 
 export const withPath = <T extends z.ZodRawShape>(shape: T) => z.object({ path: PATH, ...shape })
@@ -434,8 +446,9 @@ export async function report(path: string, read?: CanvasState) {
   const entry = canvasEntryOf(path)
   const state = entry?.state ?? read ?? (await readPictureStack(path))
   const views = useCanvasViews.getState()
-  const { armed, brush, selectionMode, sides, tolerance, contiguous, strength, paintsMask } =
-    toolOf(views, path)
+  const tool = toolOf(views, path)
+  const { armed, brush, selectionMode, sides, tolerance, contiguous, strength, paintsMask } = tool
+  const selection = selectionOf(views, path)
   const { viewport, rulers, guides, snap, grid, maskAlone } = canvasViewOf(views, path)
   return {
     path,
@@ -449,7 +462,10 @@ export async function report(path: string, read?: CanvasState) {
     // The adjustment picked under the active layer, which Details shows; null when none is.
     selectedAdjustment: pickedAdjustmentId(views, path, state),
     guides: state.guides,
-    selection: selectionBounds(selectionOf(views, path)),
+    selection: selectionBounds(selection),
+    // Whether the selection takes some pixels only partly (feathered, anti-aliased): a stroke, a
+    // fill or a clear fades along its edge rather than stopping at it.
+    softSelection: isSoftSelection(selection),
     open: entry !== null,
     unsaved: isCanvasDirty(useCanvases.getState(), path),
     undoSteps: entry?.history.past.length ?? 0,
@@ -458,9 +474,15 @@ export async function report(path: string, read?: CanvasState) {
     selectionMode,
     // A polygon's corners or a star's points, as the shape tool draws them.
     sides,
-    // What a click of the magic wand takes: how far a colour may stray, and whether it must touch.
+    // What a click of the magic wand takes: how far a colour may stray, whether it must touch,
+    // whether its edge is soft, whether it reads the picture as seen (the quick selection too).
     tolerance,
     contiguous,
+    antiAlias: tool.antiAlias,
+    sampleAll: tool.sampleAll,
+    // What the gradient tool lays, and how far Image › Modify the selection reaches (pixels).
+    gradient: { kind: tool.gradient, reverse: tool.reverse },
+    modifyBy: tool.modifyBy,
     // How hard the blur and sharpen brushes work.
     strength,
     paintsMask,

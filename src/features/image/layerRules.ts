@@ -27,6 +27,7 @@ import {
   mergeRule,
   paintRefusal,
   psdReads,
+  readRefusal,
   runsGrading,
   type PaintRefusal,
 } from '@/engines/canvas/paintRule'
@@ -325,7 +326,10 @@ export const maskRefusal = (layer: Layer | null): LayerRefusal | null =>
 export const moveRefusal = (layers: readonly Layer[]): Refused | null =>
   firstRefused(layers, layer => (layer.locked.position ? 'positionLocked' : null))
 
-/** The marquee an edit of the selection needs: `image.invertSelection`, `image.moveSelection`. */
+/**
+ * The marquee an edit of the selection needs: `image.invertSelection`, `image.moveSelection`,
+ * `image.modifySelection`, `image.growSelection`.
+ */
 export const selectionRefusal = (path: string): LayerRefusal | null =>
   selectionOf(useCanvasViews.getState(), path) ? null : 'noSelection'
 
@@ -489,6 +493,21 @@ const PICTURE_OPERATIONS = {
     },
   },
   invertSelection: { action: 'image.invertSelection', rule: ({ path }) => selectionRefusal(path) },
+  modifySelection: { action: 'image.modifySelection', rule: ({ path }) => selectionRefusal(path) },
+  // Read off the active layer as it shows, unless the wand reads the picture as it is seen: through
+  // its gradings either way, which compile on WebGL 2 alone.
+  growSelection: {
+    action: 'image.growSelection',
+    rule: held =>
+      selectionRefusal(held.path) ??
+      (toolOf(useCanvasViews.getState(), held.path).sampleAll
+        ? composedRefusal(held)
+        : naming(
+            held.layer,
+            readRefusal(held.state, held.layer) ??
+              (held.layer && gradeRefusal([held.layer], gradesPixelsAt(held.path))),
+          )),
+  },
   fill: {
     action: 'image.fill',
     rule: ({ state, layer, surface }) =>

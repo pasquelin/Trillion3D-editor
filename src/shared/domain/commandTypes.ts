@@ -156,6 +156,7 @@ export type CommandId =
   | 'canvas.toolSelectEllipse'
   | 'canvas.toolSelectLasso'
   | 'canvas.toolSelectWand'
+  | 'canvas.toolSelectQuick'
   | 'canvas.toolShapeRectangle'
   | 'canvas.toolShapeLine'
   | 'canvas.toolShapeArrow'

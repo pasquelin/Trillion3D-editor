@@ -11,6 +11,7 @@ import { type CanvasState, type Rect, type ShapeKind, WHITE } from './canvasStat
 import { type CanvasSelection, type SelectionShape } from './canvasSelection'
 import { type SelectionMode } from './selectionOps'
 import { DEFAULT_WAND, type WandOptions } from './wand'
+import { DEFAULT_GRADIENT, type GradientStyle } from './gradient'
 import { DEFAULT_STRENGTH } from './retouch'
 import { gaussianPasses } from './gaussian'
 import { type Corners, type HandleHit } from './handles'
@@ -264,6 +265,9 @@ export abstract class CanvasStateBinding {
 
   /** What a click of the magic wand takes. Pushed in by the bar, like the selection mode. */
   protected wand: WandOptions = DEFAULT_WAND
+
+  /** Which gradient the tool lays, and whether its colours run the other way. */
+  protected gradient: GradientStyle = DEFAULT_GRADIENT
 
   /** Where the clone stamp copies from, in document pixels: set by ⌥-click, null until then. */
   protected cloneSource: Point | null = null

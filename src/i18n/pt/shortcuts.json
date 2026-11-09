@@ -554,6 +554,10 @@
       "title": "Varinha mágica",
       "help": "Arma a varinha mágica: um clique seleciona, na camada ativa, a cor sob o ponteiro dentro da tolerância definida, de uma só peça ou em toda parte. Shift adiciona, Option remove, os dois fazem a interseção."
     },
+    "canvasToolSelectQuick": {
+      "title": "Seleção rápida",
+      "help": "Ativa a seleção rápida: um traço estende a seleção às áreas de cor semelhante sob o pincel, até as bordas delas. Option remove; [ e ] mudam o tamanho do pincel."
+    },
     "canvasToolShapeRectangle": {
       "title": "Forma Retângulo",
       "help": "Arma o desenho de um retângulo na camada ativa; Shift faz dele um quadrado."

@@ -1,22 +1,10 @@
 import { Container, Rectangle, type Renderer, RenderTexture, Sprite, type Texture } from 'pixi.js'
-import {
-  allLayers,
-  holdsPixels,
-  layerById,
-  type CanvasState,
-  type Layer,
-  type Rect,
-} from './canvasState'
-import type { RasterSelection } from './canvasSelection'
+import { allLayers, holdsPixels, type CanvasState, type Layer, type Rect } from './canvasState'
 import type { RgbaImage } from '@shared/domain/png'
 import type { LayerSurface, LayerThumbnails } from './canvasEngineSupport1'
 import { pour } from './canvasEngineSupport2'
 import { maskKey } from './compositor'
 import { compose, mapRect, NO_MAP, type Affine } from './layerSpace'
-import { gradeRefusal, readRefusal, type PaintRefusal } from './paintRule'
-import { cellsOver, selectionOfCells } from './selectionOps'
-import { wandMask } from './wand'
-import type { Point } from '../core/geometry'
 import { matrixOf } from './CanvasDocument'
 import { CanvasMasks } from './CanvasMasks'
 import { coveredBy } from './tiles'
@@ -36,7 +24,7 @@ const NOTHING: RgbaImage = { width: 0, height: 0, pixels: new Uint8ClampedArray(
  * `.psd`) carries, where the `.ora` keeps the surfaces themselves. And the thumbnails of the
  * Layers rows, drawn again for the surfaces written since they were last drawn.
  */
-export class CanvasPictures extends CanvasMasks {
+export abstract class CanvasPictures extends CanvasMasks {
   /**
    * Every layer with pixels of its own (a group and an adjustment have none), bottom first, each
    * read back only as it is taken: a caller that packs one before asking for the next holds one
@@ -84,7 +72,7 @@ export class CanvasPictures extends CanvasMasks {
    * under its groups, its mask cut in, its adjustments graded in — straight. `view` maps the
    * picture into the space `frame` is read in: a shrink, for a picture read at fewer pixels.
    */
-  private placedPixels(
+  protected placedPixels(
     layer: Layer,
     surface: LayerSurface,
     renderer: Renderer,
@@ -108,57 +96,6 @@ export class CanvasPictures extends CanvasMasks {
     holder.destroy({ children: true, texture: false, textureSource: false })
     shown.free()
     return read.pixels
-  }
-
-  /**
-   * The magic wand: the part of a layer (null: the armed one) whose colour, as the layer shows in
-   * the picture, is within `tolerance` of the one at `point` on each channel — only what touches
-   * it through such colours when `contiguous`, else every such pixel. Beyond the layer is
-   * transparent, so a click on the empty around it spreads there too. Decided on the cells a
-   * whole-picture selection is laid on: one per pixel up to a cap, past which the picture is read
-   * shrunk — the read-back stalls the GPU, and an 8K picture is 64 M pixels of it. Only what the
-   * layer covers is read back, as `readLayer` reads it; the rest is the transparent it is.
-   *
-   * The region, null where it holds nothing (a point off the picture), or why the layer cannot be
-   * read (`readRefusal`; `readBusy` while its pixels are not up yet).
-   */
-  wandRegion(
-    layerId: string | null,
-    point: Point,
-    tolerance: number,
-    contiguous: boolean,
-  ): RasterSelection | PaintRefusal | null {
-    const state = this.state
-    const layer = state && layerById(state, layerId ?? state.activeLayerId)
-    if (!state || !layer) return 'noLayer'
-    // Read as it shows, through its adjustments' passes, which compile on WebGL 2 alone.
-    const refused = readRefusal(state, layer) ?? gradeRefusal([layer], this.gradesPixels())
-    if (refused) return refused
-    const renderer = this.app?.renderer
-    const surface = this.surfaces.get(layer.id)
-    if (!renderer || !surface) return 'readBusy'
-    const cells = cellsOver(state)
-    const inside = point.x >= 0 && point.y >= 0 && point.x < state.width && point.y < state.height
-    if (!cells || !inside) return null
-
-    const across = cells.width / state.width
-    const down = cells.height / state.height
-    const shrink = { ...NO_MAP, a: across, d: down }
-    const { width, height } = surface.texture
-    const placed = compose(shrink, this.surfaceMatrix(layer, false, surface))
-    // What the layer covers of the cells, in whole cells.
-    const covered = coveredBy(mapRect(placed, { x: 0, y: 0, width, height }), cells)
-    const pixels = new Uint8ClampedArray(cells.width * cells.height * 4)
-    if (covered.width > 0 && covered.height > 0) {
-      const read = this.placedPixels(layer, surface, renderer, covered, shrink)
-      const row = covered.width * 4
-      for (let line = 0; line < covered.height; line += 1) {
-        const into = ((covered.y + line) * cells.width + covered.x) * 4
-        pixels.set(read.subarray(line * row, (line + 1) * row), into)
-      }
-    }
-    const seed = { x: Math.floor(point.x * across), y: Math.floor(point.y * down) }
-    return selectionOfCells(wandMask({ ...cells, pixels }, seed, tolerance, contiguous), state)
   }
 
   /** The longest side of a thumbnail, in pixels: twice a row's picture, for sharp screens. */

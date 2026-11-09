@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
+import type { Texture } from 'pixi.js'
 
 /** Every program `Filter.from` was handed, as each pass of the canvas builds one. */
 const programs: { vertex: string; fragment: string }[] = []
@@ -27,6 +28,7 @@ const { footprinting } = await import('./footprint')
 const { gradingFor } = await import('./layerFilters')
 const { ADJUSTMENT_KINDS } = await import('./canvasState')
 const { straighteningPass } = await import('./readback')
+const { createSoftCut } = await import('./selectionMask')
 
 /** The canvas's sources, as text: the modules that build a pass are the ones naming `Filter.from(`. */
 const SOURCES: Record<string, string> = import.meta.glob(['./*.ts', '!./*.test.ts'], {
@@ -45,6 +47,9 @@ function buildEveryPass(): void {
   footprinting()
   for (const kind of ADJUSTMENT_KINDS) gradingFor(kind)
   straighteningPass()
+  // `as`: the pass reads no more of a texture than its source and its size.
+  const scratch = { source: {}, width: 1, height: 1 } as unknown as Texture
+  createSoftCut(scratch, scratch)
 }
 
 describe('the passes of the canvas', () => {
@@ -77,6 +82,7 @@ describe('the passes of the canvas', () => {
       'layerFilters.ts',
       'readback.ts',
       'retouchFilter.ts',
+      'selectionMask.ts',
     ])
   })
 })

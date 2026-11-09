@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Point } from '../core/geometry'
 import {
+  isSoftSelection,
   selectionBounds,
   selectionHolds,
   selectionOutlines,
@@ -372,5 +373,74 @@ describe('the contours of a combined selection', () => {
     const union = combineSelections(LEFT, RIGHT, 'add', SIZE)
 
     expect(selectionOutlines(union)).toBe(selectionOutlines(union))
+  })
+})
+
+describe('a soft selection', () => {
+  /** Ten cells across one row: a fade from nothing up to whole and back, its 50 % line at 3–7. */
+  const FADE: RasterSelection = {
+    kind: 'raster',
+    bounds: { x: 0, y: 0, width: 10, height: 1 },
+    width: 10,
+    height: 1,
+    alpha: Uint8Array.of(0, 60, 120, 200, 255, 255, 200, 120, 60, 0),
+  }
+  const ROW = { width: 10, height: 1 }
+
+  /** How much of each pixel of the row a selection takes. */
+  const row = (selection: CanvasSelection): number[] => {
+    if (selection?.kind !== 'raster') return []
+    const { bounds, alpha } = selection
+    return Array.from({ length: 10 }, (_, x) => {
+      const at = x - bounds.x
+      return at >= 0 && at < selection.width ? (alpha[at] ?? 0) : 0
+    })
+  }
+
+  it('is told apart from a hard one', () => {
+    expect(isSoftSelection(FADE)).toBe(true)
+    expect(isSoftSelection(RASTER)).toBe(false)
+    expect(isSoftSelection(LEFT)).toBe(false)
+  })
+
+  it('holds a point, and draws its ants, where it takes at least half', () => {
+    expect(selectionHolds(FADE, { x: 3.5, y: 0.5 })).toBe(true)
+    expect(selectionHolds(FADE, { x: 2.5, y: 0.5 })).toBe(false)
+    expect(selectionOutlines(FADE)).toEqual([
+      [
+        { x: 3, y: 0 },
+        { x: 7, y: 0 },
+        { x: 7, y: 1 },
+        { x: 3, y: 1 },
+      ],
+    ])
+  })
+
+  it('keeps its fade through a union, an overlap and a subtraction', () => {
+    const middle: CanvasSelection = { kind: 'rect', rect: { x: 4, y: 0, width: 2, height: 1 } }
+    const left: CanvasSelection = { kind: 'rect', rect: { x: 0, y: 0, width: 4, height: 1 } }
+
+    expect(row(combineSelections(FADE, left, 'add', ROW))).toEqual([
+      255, 255, 255, 255, 255, 255, 200, 120, 60, 0,
+    ])
+    expect(row(combineSelections(FADE, left, 'intersect', ROW))).toEqual([
+      0, 60, 120, 200, 0, 0, 0, 0, 0, 0,
+    ])
+    expect(row(combineSelections(FADE, middle, 'subtract', ROW))).toEqual([
+      0, 60, 120, 200, 0, 0, 200, 120, 60, 0,
+    ])
+  })
+
+  it('inverts to what it leaves of each pixel', () => {
+    expect(row(invertSelection(FADE, ROW))).toEqual([255, 195, 135, 55, 0, 0, 55, 135, 195, 255])
+  })
+
+  it('is cut to the box of every pixel it takes at all, faint ones included', () => {
+    const faint: RasterSelection = { ...FADE, alpha: Uint8Array.of(0, 0, 1, 0, 0, 0, 0, 0, 3, 0) }
+
+    expect(combineSelections(faint, null, 'add', ROW)).toBe(faint)
+    expect(invertSelection(invertSelection(faint, ROW), ROW)).toMatchObject({
+      bounds: { x: 2, y: 0, width: 7, height: 1 },
+    })
   })
 })

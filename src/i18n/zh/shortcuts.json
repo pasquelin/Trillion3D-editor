@@ -554,6 +554,10 @@
       "title": "魔棒",
       "help": "启用魔棒：点击即可在活动图层上选取指针下的颜色，按设定的容差，连成一片或覆盖全部。Shift 添加，Option 减去，两者同时按下则取交集。"
     },
+    "canvasToolSelectQuick": {
+      "title": "快速选择",
+      "help": "启用快速选择：涂抹可将选区扩展到画笔下颜色相近的区域，直至其边缘。Option 减选；[ 和 ] 改变画笔大小。"
+    },
     "canvasToolShapeRectangle": {
       "title": "矩形形状",
       "help": "启用在当前图层上绘制矩形；按住 Shift 则得到正方形。"
