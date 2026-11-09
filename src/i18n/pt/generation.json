@@ -31,7 +31,15 @@
     "family": "Família",
     "familyHint": "O que a geração vai criar: um modelo 3D, uma imagem, uma textura, um céu…",
     "randomSeedHint": "Sorteia um número ao acaso: o mesmo seed e as mesmas configurações devolvem a mesma imagem",
-    "removeViewHint": "Remove esta vista da lista: o modelo não a receberá"
+    "removeViewHint": "Remove esta vista da lista: o modelo não a receberá",
+    "picture": "Imagem aberta",
+    "pictureHint": "O que a geração recebe da imagem em primeiro plano: nada, a imagem inteira como ela aparece, ou apenas a sua camada ativa. Ela é capturada novamente ao clicar em Gerar, e o resultado volta como nova camada desta imagem.",
+    "pictureNone": "Nenhuma",
+    "pictureWhole": "A imagem inteira",
+    "pictureLayer": "A camada ativa",
+    "sourceFrom_picture": "Tirada da imagem aberta",
+    "sourceMask": "Máscara: o branco é repintado",
+    "dropPictureHint": "Deixa de fornecer a imagem aberta à geração, e a máscara junto com ela"
   },
   "models": {
     "planLocked": "Fora da assinatura",
@@ -43,7 +51,8 @@
     "3d": "3D",
     "audio": "Áudio",
     "texture": "Textura",
-    "skybox": "Céu"
+    "skybox": "Céu",
+    "retouch": "Retoque de imagem"
   },
   "capabilities": {
     "txt2img": "Texto para imagem",
@@ -68,7 +77,10 @@
     "controlnet_texture": "Orientação da textura",
     "reference_texture": "Textura de referência",
     "txt2skybox": "Texto para panorama",
-    "img2skybox": "Imagem para panorama"
+    "img2skybox": "Imagem para panorama",
+    "upscale": "Ampliação",
+    "cutout": "Remoção de fundo",
+    "vectorize": "Vetorização"
   },
   "accounts": {
     "name": "Nome",

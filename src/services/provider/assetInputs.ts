@@ -48,6 +48,10 @@ function projectPathsIn(value: unknown, into: Set<string>): Set<string> {
   return into
 }
 
+/** Every project file a body names: what a generation will upload, and what it is made from. */
+export const projectPathsOf = (body: unknown): ReadonlySet<string> =>
+  projectPathsIn(body, new Set())
+
 function rewritten(value: unknown, ids: ReadonlyMap<string, string>): unknown {
   if (typeof value === 'string') {
     const path = projectPathOfValue(value)
@@ -95,7 +99,7 @@ export function createAssetInputResolver(deps: AssetInputDeps) {
     body: Record<string, unknown>,
     files: FileSystem,
   ): Promise<Record<string, unknown>> => {
-    const paths = [...projectPathsIn(body, new Set())]
+    const paths = [...projectPathsOf(body)]
     const ids = new Map(
       await Promise.all(
         paths.map(async (path): Promise<[string, string]> => [path, await sendOnce(files, path)]),

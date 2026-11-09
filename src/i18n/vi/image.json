@@ -604,7 +604,8 @@
     "scaleHint": "Lấy mẫu lại toàn bộ hình ảnh và mọi layer: chính các pixel được co giãn, không có gì bị cắt. Để có kích thước chính xác, dùng Chi tiết › Hình ảnh với Lấy mẫu lại bật.",
     "layerStyles": "Các kiểu layer",
     "clearStyles": "Xóa các kiểu",
-    "clearStylesHint": "Gỡ mọi kiểu của layer đang hoạt động, cùng cài đặt của chúng, trong một bước hoàn tác; điểm ảnh của nó không đổi"
+    "clearStylesHint": "Gỡ mọi kiểu của layer đang hoạt động, cùng cài đặt của chúng, trong một bước hoàn tác; điểm ảnh của nó không đổi",
+    "ai": "Chỉnh sửa bằng AI"
   },
   "layerStyle": {
     "add": "Thêm kiểu",
@@ -801,5 +802,43 @@
       "float": "Bộ lọc này đọc tông từ 0 đến 1: trên hình ảnh dạng số thực (.hdr, .exr), nó sẽ cắt ánh sáng vượt quá 1. Các bộ này giữ được ánh sáng đó: {{names}}."
     },
     "pending": "Hiển thị trên ảnh đúng như sẽ được áp dụng, chưa ghi gì: ✓ trên thanh tùy chọn sẽ áp dụng, ✕ sẽ hủy bỏ. Chọn một công cụ khác hoặc sửa ảnh cũng hủy bỏ nó."
+  },
+  "imageAi": {
+    "regenerate": "Tạo lại vùng chọn",
+    "regenerateHint": "Nhờ mô hình dùng để vẽ lại phần bên trong vẽ lại vùng chọn: vùng chọn trở thành mặt nạ (vùng trắng được vẽ lại, mép mờ dần được giữ lại). Chuẩn bị Bộ tạo sinh, chưa tính phí gì trước khi nhấn Tạo; kết quả đến dưới dạng layer mới ở trên layer đang hoạt động.",
+    "extend": "Mở rộng hình ảnh…",
+    "extendHint": "Tăng kích thước khung theo các lề bạn chọn, rồi chuẩn bị mô hình mở rộng để vẽ viền mới. Chưa tính phí gì trước khi nhấn Tạo; kết quả đến dưới dạng layer mới ở trên layer đang hoạt động.",
+    "cutout": "Cắt ra ngoài",
+    "cutoutHint": "Chuẩn bị mô hình tách nền trên hình ảnh đã làm phẳng: nó trả lại chủ thể trên nền trong suốt. Chưa tính phí gì trước khi nhấn Tạo; kết quả đến dưới dạng layer mới ở trên layer đang hoạt động.",
+    "upscale": "Tăng độ phân giải",
+    "upscaleHint": "Chuẩn bị mô hình tăng độ phân giải trên hình ảnh đã làm phẳng, theo hệ số mà mô hình đề xuất. Chưa tính phí gì trước khi nhấn Tạo; khi kết quả đến, hình ảnh lấy kích thước của kết quả và kết quả được đặt thành layer mới ở trên layer đang hoạt động, trong một bước hoàn tác duy nhất.",
+    "vectorize": "Vectơ hóa",
+    "vectorizeHint": "Chuẩn bị mô hình vectơ hóa trên hình ảnh đã làm phẳng: nó vẽ lại hình ảnh bằng các mảng màu phẳng, rõ nét, rồi trả về dưới dạng pixel. Chưa tính phí gì trước khi nhấn Tạo; kết quả đến dưới dạng layer mới ở trên layer đang hoạt động.",
+    "needs": {
+      "key": "Hãy thêm trước một khóa API Scenario (Cài đặt › Khóa API).",
+      "float": "Hình ảnh này chứa ánh sáng dưới dạng số thực (.hdr, .exr): các mô hình nhận và trả hình ảnh dưới dạng byte, sẽ cắt ánh sáng vượt quá 1.",
+      "pixels": "Layer đang hoạt động là nhóm hoặc layer điều chỉnh: nó không có pixel để đưa cho mô hình. Hãy chọn một layer pixel, văn bản hoặc hình dạng."
+    },
+    "layerRegenerate": "Tái tạo",
+    "layerExtend": "Mở rộng",
+    "layerCutout": "Loại bỏ nền",
+    "layerUpscale": "Tăng độ phân giải",
+    "layerVectorize": "Vectơ hóa",
+    "landedAside": "“{{name}}” không trở lại trong hình ảnh của nó, vì đã đóng từ trước: kết quả vẫn nằm trong dự án ({{files}}).",
+    "landFailed": "{{file}} không thể đặt vào {{picture}}: nó vẫn nằm trong dự án.",
+    "extendTitle": "Mở rộng hình ảnh",
+    "marginTop": "Trên",
+    "marginTopHint": "Mô hình thêm bao nhiêu pixel phía trên hình ảnh",
+    "marginRight": "Phải",
+    "marginRightHint": "Mô hình thêm bao nhiêu pixel bên phải hình ảnh",
+    "marginBottom": "Dưới",
+    "marginBottomHint": "Mô hình thêm bao nhiêu pixel bên dưới hình ảnh",
+    "marginLeft": "Trái",
+    "marginLeftHint": "Mô hình thêm bao nhiêu pixel bên trái hình ảnh",
+    "grownSize": "{{from}} → {{to}}",
+    "needsMargin": "Đặt lề cho ít nhất một cạnh.",
+    "tooLarge": "Khi mở rộng, hình ảnh sẽ vượt quá {{max}} pixel mỗi cạnh, kích thước lớn nhất mà một hình ảnh có thể có.",
+    "prepare": "Chuẩn bị",
+    "prepareHint": "Tăng kích thước khung (một bước hoàn tác) và mở Bộ tạo sinh với mô hình mở rộng, hình ảnh và mặt nạ của viền đã được điền sẵn. Chưa tính phí gì trước khi nhấn Tạo."
   }
 }

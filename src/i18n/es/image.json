@@ -604,7 +604,8 @@
     "scaleHint": "Remuestrea toda la imagen y cada capa: los propios píxeles cambian de escala, nada se recorta. Para un tamaño exacto, Detalles › Imagen con Remuestrear activado.",
     "layerStyles": "Estilos de capa",
     "clearStyles": "Borrar estilos",
-    "clearStylesHint": "Quita todos los estilos de la capa activa, con sus ajustes, en un solo paso de deshacer; sus píxeles no cambian"
+    "clearStylesHint": "Quita todos los estilos de la capa activa, con sus ajustes, en un solo paso de deshacer; sus píxeles no cambian",
+    "ai": "Retoques con IA"
   },
   "layerStyle": {
     "add": "Añadir un estilo",
@@ -801,5 +802,43 @@
       "float": "Este filtro lee tonos entre 0 y 1: en una imagen de coma flotante (.hdr, .exr), cortaría la luz por encima de 1. Estos la conservan: {{names}}."
     },
     "pending": "Se muestra sobre la imagen tal como se aplicará, sin escribir nada todavía: ✓ en la barra de opciones lo aplica, ✕ lo descarta. Activar otra herramienta o modificar la imagen también lo descarta."
+  },
+  "imageAi": {
+    "regenerate": "Regenerar la selección",
+    "regenerateHint": "Hace que el modelo elegido para el retoque interno repinte la selección: la selección se convierte en la máscara (el blanco se repinta, se conserva el borde progresivo). Prepara el Generador; nada se factura antes de Generar. El resultado llega como nueva capa encima de la capa activa.",
+    "extend": "Extender la imagen…",
+    "extendHint": "Agranda el marco con los márgenes elegidos, y luego prepara el modelo de extensión para pintar el nuevo borde. Nada se factura antes de Generar; el resultado llega como nueva capa encima de la capa activa.",
+    "cutout": "Quitar el fondo",
+    "cutoutHint": "Prepara el modelo de eliminación de fondo sobre la imagen aplanada: devuelve el sujeto sobre un fondo transparente. Nada se factura antes de Generar; el resultado llega como nueva capa encima de la capa activa.",
+    "upscale": "Ampliar los píxeles",
+    "upscaleHint": "Prepara el modelo de ampliación sobre la imagen aplanada, al factor que propone. Nada se factura antes de Generar; al llegar, la imagen toma el tamaño del resultado y este se coloca como nueva capa encima de la capa activa, en un único paso de deshacer.",
+    "vectorize": "Vectorizar",
+    "vectorizeHint": "Prepara el modelo de vectorización sobre la imagen aplanada: la redibuja en zonas planas nítidas, devueltas como píxeles. Nada se factura antes de Generar; el resultado llega como nueva capa encima de la capa activa.",
+    "needs": {
+      "key": "Añade primero una clave API de Scenario (Ajustes › Claves API).",
+      "float": "Esta imagen guarda la luz en valores flotantes (.hdr, .exr): los modelos toman y devuelven imágenes en bytes, lo que cortaría la luz por encima de 1.",
+      "pixels": "La capa activa es un grupo o una capa de ajuste: no tiene píxeles que dar al modelo. Elige una capa de píxeles, de texto o de forma."
+    },
+    "layerRegenerate": "Regeneración",
+    "layerExtend": "Extensión",
+    "layerCutout": "Eliminación de fondo",
+    "layerUpscale": "Ampliación",
+    "layerVectorize": "Vectorización",
+    "landedAside": "«{{name}}» no vuelve a su imagen, cerrada desde entonces: el resultado queda en el proyecto ({{files}}).",
+    "landFailed": "No se pudo colocar {{file}} en {{picture}}: queda en el proyecto.",
+    "extendTitle": "Extender la imagen",
+    "marginTop": "Arriba",
+    "marginTopHint": "Cuántos píxeles añade el modelo encima de la imagen",
+    "marginRight": "A la derecha",
+    "marginRightHint": "Cuántos píxeles añade el modelo a la derecha de la imagen",
+    "marginBottom": "Abajo",
+    "marginBottomHint": "Cuántos píxeles añade el modelo debajo de la imagen",
+    "marginLeft": "A la izquierda",
+    "marginLeftHint": "Cuántos píxeles añade el modelo a la izquierda de la imagen",
+    "grownSize": "{{from}} → {{to}}",
+    "needsMargin": "Da un margen a al menos un lado.",
+    "tooLarge": "Extendida, la imagen pasaría de {{max}} píxeles por lado, lo máximo que puede medir una imagen.",
+    "prepare": "Preparar",
+    "prepareHint": "Agranda el marco (un paso de deshacer) y abre el Generador con el modelo de extensión, la imagen y la máscara del borde ya rellenados. Nada se factura antes de Generar."
   }
 }

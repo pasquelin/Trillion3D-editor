@@ -2,10 +2,17 @@ import { act, allActions } from '@/core/actions/registry'
 import { createDocumentOfKind } from '@/features/document/newDocument'
 import { pickAndImportFiles, pickAndImportProjectZip } from '@/features/content/importFiles'
 import { placeChosenPicture } from '@/features/image/placeActions'
+import { frontPathOf } from './documents'
 import { i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
-import { askText, showInfo, showProjectBrowser, showSettings } from './dialogStore'
+import {
+  askExtendMargins,
+  askText,
+  showInfo,
+  showProjectBrowser,
+  showSettings,
+} from './dialogStore'
 import { resetLayout } from './panels'
 
 /**
@@ -36,6 +43,12 @@ export const COMMANDS = {
   importAssets: () => void pickAndImportFiles(),
   // A picture of the project chosen in the picker, placed as a layer of the picture in front.
   placeImage: () => void placeChosenPicture(),
+  // Image › AI › Extend: its margins asked, then the edit prepared on the picture in front.
+  aiExtend: async () => {
+    const path = frontPathOf('image')
+    const margins = path && (await askExtendMargins(path))
+    if (path && margins) act('image.prepareAiEdit', { path, edit: 'extend', margins }, 'menu')
+  },
   resetLayout,
   projectSettings: () => void showSettings(),
   about: () => void showInfo('about'),

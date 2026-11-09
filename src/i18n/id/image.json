@@ -604,7 +604,8 @@
     "scaleHint": "Mencuplik ulang seluruh gambar dan setiap lapisan: piksel itu sendiri diskalakan, tidak ada yang terpotong. Untuk ukuran pasti, Detail › Gambar dengan Cuplikan ulang aktif.",
     "layerStyles": "Gaya lapisan",
     "clearStyles": "Hapus gaya",
-    "clearStylesHint": "Menghapus semua gaya lapisan aktif, beserta pengaturannya, dalam satu langkah urung; pikselnya tidak berubah"
+    "clearStylesHint": "Menghapus semua gaya lapisan aktif, beserta pengaturannya, dalam satu langkah urung; pikselnya tidak berubah",
+    "ai": "Suntingan AI"
   },
   "layerStyle": {
     "add": "Tambahkan gaya",
@@ -801,5 +802,43 @@
       "float": "Filter ini membaca nada antara 0 dan 1: pada gambar float (.hdr, .exr), ia akan memotong cahaya di atas 1. Yang mempertahankannya: {{names}}."
     },
     "pending": "Ditampilkan pada gambar seperti akan diterapkan, belum ada yang ditulis: ✓ di bilah opsi menerapkannya, ✕ membatalkannya. Mengaktifkan alat lain atau mengedit gambar juga membatalkannya."
+  },
+  "imageAi": {
+    "regenerate": "Buat ulang pilihan",
+    "regenerateHint": "Meminta model yang dipilih untuk retouch dalam (inpaint) mengecat ulang pilihan: pilihan menjadi masker (bagian putih dicat ulang, tepi bertahap tetap dijaga). Menyiapkan Generator, tidak ada yang ditagih sebelum Buat; hasilnya tiba sebagai lapisan baru di atas lapisan aktif.",
+    "extend": "Perluas gambar…",
+    "extendHint": "Memperbesar bingkai sesuai margin yang dipilih, lalu menyiapkan model perpanjangan untuk mengecat tepi baru. Tidak ada yang ditagih sebelum Buat; hasilnya tiba sebagai lapisan baru di atas lapisan aktif.",
+    "cutout": "Potong objek",
+    "cutoutHint": "Menyiapkan model penghapusan latar belakang pada gambar yang diratakan: model mengembalikan subjek di atas latar transparan. Tidak ada yang ditagih sebelum Buat; hasilnya tiba sebagai lapisan baru di atas lapisan aktif.",
+    "upscale": "Perbesar piksel",
+    "upscaleHint": "Menyiapkan model perbesaran pada gambar yang diratakan, pada faktor yang ditawarkannya. Tidak ada yang ditagih sebelum Buat; saat tiba, gambar mengambil ukuran hasil dan hasilnya masuk sebagai lapisan baru di atas lapisan aktif, dalam satu langkah urung.",
+    "vectorize": "Vektorkan",
+    "vectorizeHint": "Menyiapkan model vektorisasi pada gambar yang diratakan: model menggambar ulang gambar dalam bidang warna rata yang bersih, dikembalikan sebagai piksel. Tidak ada yang ditagih sebelum Buat; hasilnya tiba sebagai lapisan baru di atas lapisan aktif.",
+    "needs": {
+      "key": "Tambahkan dulu kunci API Scenario (Pengaturan › Kunci API).",
+      "float": "Gambar ini menyimpan cahaya dalam float (.hdr, .exr): model mengambil dan mengembalikan gambar dalam byte, yang akan memotong cahaya di atas 1.",
+      "pixels": "Lapisan aktif adalah grup atau lapisan penyesuaian: ia tidak punya piksel untuk diberikan ke model. Pilih lapisan piksel, teks, atau bentuk."
+    },
+    "layerRegenerate": "Dibuat ulang",
+    "layerExtend": "Diperpanjang",
+    "layerCutout": "Penghapusan latar belakang",
+    "layerUpscale": "Diperbesar",
+    "layerVectorize": "Divektorkan",
+    "landedAside": "“{{name}}” tidak kembali ke gambarnya, sudah ditutup sejak itu: hasilnya tetap di proyek ({{files}}).",
+    "landFailed": "{{file}} tidak dapat ditempatkan di {{picture}}: file tetap berada di proyek.",
+    "extendTitle": "Perluas gambar",
+    "marginTop": "Atas",
+    "marginTopHint": "Berapa piksel yang ditambahkan model di atas gambar",
+    "marginRight": "Kanan",
+    "marginRightHint": "Berapa piksel yang ditambahkan model di kanan gambar",
+    "marginBottom": "Bawah",
+    "marginBottomHint": "Berapa piksel yang ditambahkan model di bawah gambar",
+    "marginLeft": "Kiri",
+    "marginLeftHint": "Berapa piksel yang ditambahkan model di kiri gambar",
+    "grownSize": "{{from}} → {{to}}",
+    "needsMargin": "Beri margin pada setidaknya satu sisi.",
+    "tooLarge": "Setelah diperluas, gambar akan melebihi {{max}} piksel per sisi, ukuran terbesar yang dapat dimiliki gambar.",
+    "prepare": "Siapkan",
+    "prepareHint": "Memperbesar bingkai (satu langkah urung) dan membuka Generator pada model perpanjangan, dengan gambar dan masker bingkai sudah terisi. Tidak ada yang ditagih sebelum Buat."
   }
 }

@@ -590,12 +590,22 @@ d'état, `DynamicForm`, `ModelPicker` et la section des clés API. Les textes vi
   `settings.accountDescription`).
 - **[comportement] Section « Clés API » à la racine des réglages** — ADS la range sous « Modèles
   d'IA », page des rôles locaux et cloud que l'éditeur n'a pas.
-- **[demande de l'auteur] Pas de retouche d'image** — Agrandissement, Détourage et Vectorisation
-  ne sont pas proposés : l'éditeur génère, il ne retouche pas. Leurs modèles sont classés `other`
-  pour ne pas paraître sous Image.
+- **[demande de l'auteur] Retouches d'image** — _Décision changée le 9 novembre 2026, à la demande
+  de l'auteur._ Jusque-là l'éditeur générait sans retoucher : Agrandissement, Détourage et
+  Vectorisation n'étaient pas proposés. Il a maintenant les cinq retouches d'ADS (Régénérer la
+  sélection, Étendre, Détourer, Agrandir, Vectoriser) dans Image › Retouches par IA, préparées dans
+  le panneau Génération comme dans ADS (`prepareEdit`). Leurs modèles sont la famille `retouch`,
+  que la ligne Famille ne liste pas. Écarts : Étendre grandit vraiment le cadre (ADS ne touche pas
+  à la toile) ; le résultat est toujours un nouveau calque au-dessus du calque actif ; l'image ou
+  son calque actif peut aussi servir de source à toute génération (ligne **Image ouverte**) ; les
+  fichiers envoyés vont dans `.ai/`, caché, et partent au moment de Générer, pas à la préparation
+  (ADS les envoie aussitôt) ; un modèle changé dans le panneau reçoit encore l'image et le masque.
+  Les commentaires épinglés d'ADS ne sont pas repris.
 - **[demande de l'auteur] Rien n'est posé tout seul** — une génération est longue et l'on continue
   à travailler : ses fichiers sont seulement rangés, et un modèle compilé. ADS pose le modèle dans
   la scène, branche l'image sur la matière ouverte et montre le fichier (`generationLanding`).
+  Seule exception, depuis le 9 novembre 2026 : une génération partie avec les pixels d'une image
+  ouverte revient dans cette image, en calque.
 - **[mieux qu'ADS] Texture** — la famille s'appelle Texture, ADS dit Matière : elle crée une image,
   pas une matière. La famille suit l'étiquette `sc:texture` de Scenario (Scenario
   Texture, Ideogram V4 Tiling), et les modèles des anciennes routes (`…_texture`), qui ne publient

@@ -63,10 +63,11 @@ import { PATH_ACTIONS } from './pathActions'
 import { SLICE_ACTIONS } from './sliceActions'
 import { PLACE_ACTIONS } from './placeActions'
 import { MODEL_IMAGE_ACTIONS } from './modelImageActions'
+import { AI_ACTIONS } from './aiActions'
 
 /**
- * AI Desktop Studio's image editor as agents drive it, without its AI: a picture of the project
- * opened in its tab, painted, undone, zoomed and saved. Each button of the tab calls one of these,
+ * AI Desktop Studio's image editor as agents drive it: a picture of the project opened in its tab,
+ * painted, undone, zoomed and saved, and edited by a model (`aiActions.ts`). Each button of the tab calls one of these,
  * and the keys do too. Strokes need the tab's engine, which holds the pixels: an action that paints
  * opens the tab when it is not, and waits for its pixels.
  */
@@ -472,4 +473,5 @@ export const IMAGE_ACTIONS: ActionDef[] = [
   ...SLICE_ACTIONS,
   ...PLACE_ACTIONS,
   ...MODEL_IMAGE_ACTIONS,
+  ...AI_ACTIONS,
 ]

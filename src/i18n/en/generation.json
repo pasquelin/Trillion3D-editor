@@ -31,7 +31,15 @@
     "family": "Family",
     "familyHint": "What the generation will make: a 3D model, a picture, a texture, a sky…",
     "randomSeedHint": "Draws a number at random: the same seed and the same settings give the same picture back",
-    "removeViewHint": "Takes this view off the list: the model will not receive it"
+    "removeViewHint": "Takes this view off the list: the model will not receive it",
+    "picture": "Open picture",
+    "pictureHint": "What the generation is given of the picture in front: nothing, the whole picture as it shows, or its active layer alone. It is taken again when you press Generate, and the result comes back as a new layer of that picture.",
+    "pictureNone": "None",
+    "pictureWhole": "The whole picture",
+    "pictureLayer": "The active layer",
+    "sourceFrom_picture": "Taken from the open picture",
+    "sourceMask": "Mask: white is repainted",
+    "dropPictureHint": "Stops giving the open picture to the generation, and its mask with it"
   },
   "models": {
     "planLocked": "Not in your plan",
@@ -43,7 +51,8 @@
     "3d": "3D",
     "audio": "Audio",
     "texture": "Texture",
-    "skybox": "Sky"
+    "skybox": "Sky",
+    "retouch": "Picture retouch"
   },
   "capabilities": {
     "txt2img": "Text to image",
@@ -68,7 +77,10 @@
     "controlnet_texture": "Texture guidance",
     "reference_texture": "Texture reference",
     "txt2skybox": "Text to panorama",
-    "img2skybox": "Image to panorama"
+    "img2skybox": "Image to panorama",
+    "upscale": "Upscale",
+    "cutout": "Cutout",
+    "vectorize": "Vectorize"
   },
   "accounts": {
     "name": "Name",

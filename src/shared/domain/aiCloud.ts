@@ -1,4 +1,4 @@
-import { MODEL_FAMILIES, type ModelFamily } from './model'
+import { ROLE_FAMILIES, type ModelFamily } from './model'
 
 /**
  * The clouds a generation can be served by — a LIST, never a name in a branch, as in AI Desktop
@@ -24,7 +24,7 @@ export const SCENARIO_CLOUD: CloudProviderId = 'scenario'
 export const CLOUD_PROVIDERS: readonly CloudProvider[] = [
   {
     id: SCENARIO_CLOUD,
-    families: MODEL_FAMILIES,
+    families: ROLE_FAMILIES,
     auth: 'key-secret',
   },
 ]
@@ -35,6 +35,10 @@ export const CLOUD_IDS: readonly CloudProviderId[] = CLOUD_PROVIDERS.map(one => 
 export function cloudsOfFamily(family: ModelFamily): readonly CloudProviderId[] {
   return CLOUD_PROVIDERS.filter(cloud => cloud.families.includes(family)).map(cloud => cloud.id)
 }
+
+/** Whether a cloud whose key is `held` publishes the family: what a generation of it waits for. */
+export const servesFamily = (held: ReadonlySet<CloudProviderId>, family: ModelFamily): boolean =>
+  cloudsOfFamily(family).some(cloud => held.has(cloud))
 
 /** How the key is typed. An unknown id is treated as Scenario — the stored default. */
 export function cloudAuth(id: CloudProviderId): CloudAuth {

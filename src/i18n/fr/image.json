@@ -604,7 +604,8 @@
     "scaleHint": "Rééchantillonne toute l’image et chaque calque : les pixels eux-mêmes changent d’échelle, rien n’est coupé. Pour une taille précise, Détails › Image avec Rééchantillonner.",
     "layerStyles": "Styles de calque",
     "clearStyles": "Effacer les styles",
-    "clearStylesHint": "Retire tous les styles du calque actif, leurs réglages avec eux, en une étape d’annulation ; ses pixels ne changent pas"
+    "clearStylesHint": "Retire tous les styles du calque actif, leurs réglages avec eux, en une étape d’annulation ; ses pixels ne changent pas",
+    "ai": "Retouches par IA"
   },
   "layerStyle": {
     "add": "Ajouter un style",
@@ -801,5 +802,43 @@
       "float": "Ce filtre lit des tons entre 0 et 1 : sur une image de flottants (.hdr, .exr), il couperait la lumière au-delà de 1. Ceux-ci la gardent : {{names}}."
     },
     "pending": "Montré sur l’image tel qu’il sera appliqué, sans rien écrire encore : ✓ dans la barre d’options l’applique, ✕ l’abandonne. Changer d’outil ou modifier l’image l’abandonne aussi."
+  },
+  "imageAi": {
+    "regenerate": "Régénérer la sélection",
+    "regenerateHint": "Fait repeindre la sélection par le modèle choisi pour la retouche interne : la sélection devient le masque (le blanc est repeint, le contour progressif est gardé). Prépare le Générateur, rien n’est facturé avant Générer ; le résultat arrive en nouveau calque au-dessus du calque actif.",
+    "extend": "Étendre l’image…",
+    "extendHint": "Agrandit le cadre des marges choisies, puis prépare le modèle d’extension pour peindre la nouvelle bordure. Rien n’est facturé avant Générer ; le résultat arrive en nouveau calque au-dessus du calque actif.",
+    "cutout": "Détourer",
+    "cutoutHint": "Prépare le modèle de détourage sur l’image aplatie : il rend le sujet sur un fond transparent. Rien n’est facturé avant Générer ; le résultat arrive en nouveau calque au-dessus du calque actif.",
+    "upscale": "Agrandir les pixels",
+    "upscaleHint": "Prépare le modèle d’agrandissement sur l’image aplatie, au facteur qu’il propose. Rien n’est facturé avant Générer ; à l’arrivée, l’image prend la taille du résultat et il se pose en nouveau calque au-dessus du calque actif, en une seule étape d’annulation.",
+    "vectorize": "Vectoriser",
+    "vectorizeHint": "Prépare le modèle de vectorisation sur l’image aplatie : il la redessine en aplats nets, rendus en pixels. Rien n’est facturé avant Générer ; le résultat arrive en nouveau calque au-dessus du calque actif.",
+    "needs": {
+      "key": "Ajoutez d’abord une clé API Scenario (Réglages › Clés API).",
+      "float": "Cette image tient de la lumière en flottants (.hdr, .exr) : les modèles prennent et rendent des images en octets, qui couperaient la lumière au-delà de 1.",
+      "pixels": "Le calque actif est un groupe ou un calque de réglage : il n’a pas de pixels à donner au modèle. Choisissez un calque de pixels, de texte ou de forme."
+    },
+    "layerRegenerate": "Régénération",
+    "layerExtend": "Extension",
+    "layerCutout": "Détourage",
+    "layerUpscale": "Agrandissement",
+    "layerVectorize": "Vectorisation",
+    "landedAside": "« {{name}} » ne revient pas dans son image, fermée depuis : le résultat reste dans le projet ({{files}}).",
+    "landFailed": "{{file}} n’a pas pu être posé dans {{picture}} : il reste dans le projet.",
+    "extendTitle": "Étendre l’image",
+    "marginTop": "En haut",
+    "marginTopHint": "Combien de pixels le modèle ajoute au-dessus de l’image",
+    "marginRight": "À droite",
+    "marginRightHint": "Combien de pixels le modèle ajoute à droite de l’image",
+    "marginBottom": "En bas",
+    "marginBottomHint": "Combien de pixels le modèle ajoute sous l’image",
+    "marginLeft": "À gauche",
+    "marginLeftHint": "Combien de pixels le modèle ajoute à gauche de l’image",
+    "grownSize": "{{from}} → {{to}}",
+    "needsMargin": "Donnez une marge à au moins un côté.",
+    "tooLarge": "Étendue, l’image dépasserait {{max}} pixels de côté, la plus grande qu’une image peut avoir.",
+    "prepare": "Préparer",
+    "prepareHint": "Agrandit le cadre (une étape d’annulation) et ouvre le Générateur sur le modèle d’extension, l’image et le masque de la bordure déjà remplis. Rien n’est facturé avant Générer."
   }
 }

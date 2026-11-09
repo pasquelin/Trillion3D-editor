@@ -53,7 +53,12 @@ export type ModelFamily =
   | 'audio'
   | 'texture'
   | 'skybox'
-  /** What the generator does not offer: above all the tools retouching a picture that exists. */
+  /**
+   * The tools retouching a picture that exists — upscaling, cutting out, vectorizing: the image
+   * editor's model edits reach them (`image.prepareAiEdit`), the Generator's Family row does not.
+   */
+  | 'retouch'
+  /** What the editor does not use: a model making text, or one publishing no capability. */
   | 'other'
 
 /** What the generator makes something new in: what its Family row lists and its actions take. */
@@ -65,6 +70,12 @@ export const MODEL_FAMILIES: readonly ModelFamily[] = [
   'texture',
   'skybox',
 ]
+
+/**
+ * Every family an operation is chosen in: the Generator's, then the retouches the image editor's
+ * AI menu reaches — what the generation actions take, and what a cloud serves.
+ */
+export const ROLE_FAMILIES: readonly ModelFamily[] = [...MODEL_FAMILIES, 'retouch']
 
 /**
  * What marks a model as producing 360 panoramas — the only signal there is: these models answer
@@ -82,17 +93,22 @@ export const TEXTURE_TAG = 'sc:texture'
 
 /**
  * What only an author's tag tells of a model answering like an image one, and where it files it.
- * Upscaling, cutting out and vectorizing retouch a picture that exists: `other` keeps those tools
+ * Upscaling, cutting out and vectorizing retouch a picture that exists: `retouch` keeps those tools
  * out of a generator that makes something new. Order is a priority: a model carrying two of these
  * tags gets the first family listed.
  */
 type FamilyTag = { family: ModelFamily; tag: string }
 
+/** The authors' tags of the three retouches — measured 2026-08-14: 13, 9 and 4 public models. */
+const UPSCALE_TAG = 'image-upscale'
+const CUTOUT_TAG = 'remove-background'
+const VECTORIZE_TAG = 'vectorize'
+
 export const FAMILY_TAGS: readonly FamilyTag[] = [
   { family: 'skybox', tag: 'skybox-upscale' },
-  { family: 'other', tag: 'image-upscale' },
-  { family: 'other', tag: 'remove-background' },
-  { family: 'other', tag: 'vectorize' },
+  { family: 'retouch', tag: UPSCALE_TAG },
+  { family: 'retouch', tag: CUTOUT_TAG },
+  { family: 'retouch', tag: VECTORIZE_TAG },
 ]
 
 export type ModelSummary = {
@@ -129,6 +145,7 @@ export const CAPABILITIES_BY_FAMILY: Record<ModelFamily, readonly string[]> = {
   audio: ['txt2audio', 'audio2audio', 'video2audio'],
   texture: ['txt2img_texture', 'img2img_texture', 'controlnet_texture', 'reference_texture'],
   skybox: ['txt2skybox', 'img2skybox'],
+  retouch: ['upscale', 'cutout', 'vectorize'],
   other: [],
 }
 
@@ -158,6 +175,10 @@ const STUDIO_CAPABILITIES: readonly StudioCapability[] = [
   { capability: 'img2skybox', family: 'skybox', answers: 'img2img' },
   { capability: 'rig', family: '3d', answers: '3d23d', tags: ['rigging'] },
   { capability: 'motion', family: '3d', tags: ['motion', 'animation'], excludes: ['rigging'] },
+  // Each retouch is the tag that filed its model under `retouch`: one family, three employments.
+  { capability: 'upscale', family: 'retouch', tags: [UPSCALE_TAG] },
+  { capability: 'cutout', family: 'retouch', tags: [CUTOUT_TAG] },
+  { capability: 'vectorize', family: 'retouch', tags: [VECTORIZE_TAG] },
 ]
 
 /** The rule that finds a studio capability's models, or nothing when it names none. */

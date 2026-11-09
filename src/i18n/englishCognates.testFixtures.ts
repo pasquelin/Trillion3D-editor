@@ -273,6 +273,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'assetTypes.mesh',
     'assetTypes.video',
     'capabilities.rig',
+    'capabilities.upscale',
     'compile.ui.count_one',
     'compile.ui.files_one',
     'content.kinds.other',
