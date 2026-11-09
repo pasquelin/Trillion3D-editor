@@ -589,7 +589,7 @@ describe('the blend of a layer of a float picture', () => {
   })
 
   // A picture that came with one — opened so — is never stuck with it.
-  it('lets an old style in screen be edited around, switched off and removed, never brought back', () => {
+  it('lets an old style in screen be edited, switched off and on, and removed, its mode never brought in', () => {
     const blend: BlendMode = 'screen'
     const screen = { ...defaultStyle('colorOverlay'), blend }
     const old: CanvasState = {
@@ -598,21 +598,23 @@ describe('the blend of a layer of a float picture', () => {
       activeLayerId: 'sky',
       depth: 'float',
     }
-    const refuses = (styles: Parameters<typeof setLayerStyles>[1]) =>
-      setLayerStyles('sky', styles, 'colorOverlay', {}).refuses?.(old)
-
-    expect(refuses({ colorOverlay: screen, dropShadow: defaultStyle('dropShadow') })).toBe(false)
-    expect(refuses({ colorOverlay: { ...screen, opacity: 0.5 } })).toBe(false)
-    expect(refuses({ colorOverlay: { ...screen, enabled: false } })).toBe(false)
-    expect(refuses(undefined)).toBe(false)
-    expect(refuses({ colorOverlay: { ...screen, blend: 'color-dodge' } })).toBe(true)
+    const refuses = (styles: Parameters<typeof setLayerStyles>[1], on = old) =>
+      setLayerStyles('sky', styles, 'colorOverlay', {}).refuses?.(on)
     const off = {
       ...old,
       layers: [
         { ...pixelLayer('sky', 'Sky'), styles: { colorOverlay: { ...screen, enabled: false } } },
       ],
     }
-    expect(setLayerStyles('sky', { colorOverlay: screen }, 'colorOverlay', {}).refuses?.(off)).toBe(
+
+    expect(refuses({ colorOverlay: screen, dropShadow: defaultStyle('dropShadow') })).toBe(false)
+    expect(refuses({ colorOverlay: { ...screen, opacity: 0.5 } })).toBe(false)
+    expect(refuses({ colorOverlay: { ...screen, enabled: false } })).toBe(false)
+    expect(refuses({ colorOverlay: screen }, off)).toBe(false)
+    expect(refuses(undefined)).toBe(false)
+    // Brought in: its mode changed to one that cuts, or a style added with one.
+    expect(refuses({ colorOverlay: { ...screen, blend: 'color-dodge' } })).toBe(true)
+    expect(refuses({ colorOverlay: screen }, { ...old, layers: [pixelLayer('sky', 'Sky')] })).toBe(
       true,
     )
   })

@@ -1,11 +1,11 @@
 import { z } from 'zod'
-import { BLEND_MODES, type BlendMode } from '@shared/domain/canvasBlend'
+import { BLEND_MODES } from '@shared/domain/canvasBlend'
 import { packedColour } from '@shared/domain/color'
 import { defined } from '@shared/guards'
 import { defineAction, RefusalForPerson, type ActionDef } from '@/core/actions/registry'
 import type { Layer, LayerStyleKind } from '@/engines/canvas/canvasState'
 import { setLayerStyles } from '@/engines/canvas/commands'
-import { FLOAT_BLENDS, styleCuttingIn } from '@/engines/canvas/floatRules'
+import { FLOAT_BLENDS, styleCutsFloat } from '@/engines/canvas/floatRules'
 import {
   GLOW_SOURCES,
   heldStyles,
@@ -31,7 +31,7 @@ import {
   stackOf,
   withPath,
 } from './actionSupport'
-import { refusalWords, styleRefusal, throwRefusal, unstyleRefusal } from './layerRules'
+import { refusalText, refusalWords, styleRefusal, throwRefusal, unstyleRefusal } from './layerRules'
 
 /**
  * Layer styles as agents drive them: what Details shows of the style picked under its layer in the
@@ -86,7 +86,7 @@ const SETTINGS = z.object({
     .enum(BLEND_MODES)
     .optional()
     .describe(
-      `colorOverlay: how its colour mixes with the layer’s pixels. Default normal. On a float picture (.hdr, .exr), only ${FLOAT_BLENDS.join(', ')} are brought in — given, or switched on with the style; one the style held already stays through other edits`,
+      `colorOverlay: how its colour mixes with the layer’s pixels. Default normal. On a float picture (.hdr, .exr), a style is added, or its mode changed, only in ${FLOAT_BLENDS.join(', ')}; one it held already stays, and it is switched on and off freely`,
     ),
 })
 
@@ -110,13 +110,11 @@ function styleMeant(path: string, layer: Layer): LayerStyleKind {
   )
 }
 
-/**
- * A style refused for the blend it would bring into a float picture: named, with what to do — its
- * mode changed, or the style removed.
- */
-const cutRefusal = (layer: Layer, kind: LayerStyleKind, blend?: BlendMode): RefusalForPerson =>
+/** A style refused for the blend it would bring into a float picture: the layer's rule, then
+ *  the style named, and the other way out — removing it. */
+const cutRefusal = (layer: Layer, kind: LayerStyleKind): RefusalForPerson =>
   new RefusalForPerson(
-    `${layer.name}’s ${kind} would blend in ${blend}, which reads tones between 0 and 1 and would cut the light past 1 of a float picture (.hdr, .exr): give it ${FLOAT_BLENDS.join(', ')} (blend), or remove it (image.removeLayerStyle) — ${layer.name} was left as it was`,
+    `${refusalText('floatBlend', layer)} for its ${kind}, or remove the ${kind} (image.removeLayerStyle)`,
     [refusalWords('floatBlend')],
   )
 
@@ -156,8 +154,8 @@ export const STYLE_ACTIONS: ActionDef[] = [
       const added = !layer.styles?.[style]
       const styles = styleWith(layer.styles, style, fields)
       // The style's own blend held to what the picture takes, as the command holds it.
-      const cut = edit.stack().depth ? styleCuttingIn(layer.styles, styles) : null
-      if (cut) throw cutRefusal(layer, cut, styles?.[cut]?.blend)
+      const cut = styleCutsFloat(edit.stack().depth, layer.styles, styles)
+      if (cut) throw cutRefusal(layer, cut)
       edit.step(
         () => setLayerStyles(layer.id, styles, style, fields),
         `${layer.name}’s ${style} could not be set`,

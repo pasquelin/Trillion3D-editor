@@ -1,13 +1,12 @@
 import type { CanvasSelection } from '@/engines/canvas/canvasSelection'
 import { readsHeight, type PictureFilterId } from '@/engines/canvas/pictureFilter'
 import {
-  blendsFloat,
+  blendCutsFloat,
   filtersFloat,
   FLOAT_BLENDS,
   FLOAT_FILTERS,
   FLOAT_GRADES,
   gradesFloat,
-  styleCuttingIn,
 } from '@/engines/canvas/floatRules'
 import type { AdjustmentKind } from '@/engines/canvas/adjustmentParams'
 import type { BlendMode } from '@shared/domain/canvasBlend'
@@ -47,7 +46,7 @@ import {
   runsGrading,
   type PaintRefusal,
 } from '@/engines/canvas/paintRule'
-import { hasStyles, styleWith } from '@/engines/canvas/layerStyles'
+import { hasStyles } from '@/engines/canvas/layerStyles'
 import { selectsWith } from '@/engines/canvas/canvasTool'
 import { sameSize, type Size } from '@/engines/core/geometry'
 import { sameValues } from '@/helpers/objects'
@@ -219,7 +218,7 @@ export const nameOf = (layer: Layer | readonly Layer[] | null): string =>
 export const GESTURE_WAIT = 30_000
 
 /** What an agent reads when the action refuses: the same reason, naming the layer. */
-function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer[] | null): string {
+export function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer[] | null): string {
   const name = nameOf(layer)
   const said: Record<LayerRefusal, string> = {
     noLayer: 'The picture has no active layer: name one with layerId, or select one',
@@ -446,20 +445,6 @@ const addStyleRefusal = (layer: Layer | null, kind: LayerStyleKind): LayerRefusa
   styleRefusal(layer) ?? (layer?.styles?.[kind]?.enabled ? 'styleOn' : null)
 
 /**
- * Why the style `kind` of `layer` cannot be switched on — its eye in the Layers panel, Image ›
- * Layer styles: on a float picture, the blend it holds would cut the light past 1, which
- * `image.setLayerStyle` refuses (`styleCuttingIn`). One drawn already, or one added, brings none.
- */
-export const showStyleRefusal = (
-  state: Pick<CanvasState, 'depth'>,
-  layer: Layer,
-  kind: LayerStyleKind,
-): LayerRefusal | null =>
-  state.depth && styleCuttingIn(layer.styles, styleWith(layer.styles, kind, { enabled: true }))
-    ? 'floatBlend'
-    : null
-
-/**
  * `image.removeLayerStyle` and `image.selectLayerStyle`: the style named, or any one when none is
  * — styles a layer wears (`wearsStyles`), which its rows in the Layers panel list.
  */
@@ -644,11 +629,7 @@ const composedRefusal = ({ path, state }: Held): Refused | null =>
 const styling = (style: LayerStyleKind): PictureOperation => ({
   action: 'image.setLayerStyle',
   input: { style, enabled: true },
-  rule: ({ state, layer }) =>
-    naming(
-      layer,
-      addStyleRefusal(layer, style) ?? (layer && showStyleRefusal(state, layer, style)),
-    ),
+  rule: ({ layer }) => naming(layer, addStyleRefusal(layer, style)),
 })
 
 /** A flat export in bytes (PNG, JPEG, WebP): of a picture of bytes, as the screen composes it. */
@@ -877,12 +858,12 @@ export const adjustmentOperation = (kind: AdjustmentKind): PictureOperationId =>
 
 /**
  * Why `layer` of `state` cannot take `blend`: a float picture's light past 1, which a blend of tones
- * under 1 would cut (`blendsFloat`).
+ * under 1 would cut (`blendCutsFloat`).
  */
 export const blendRefusal = (
   state: Pick<CanvasState, 'depth'>,
   blend: BlendMode,
-): LayerRefusal | null => (state.depth && !blendsFloat(blend) ? 'floatBlend' : null)
+): LayerRefusal | null => (blendCutsFloat(state.depth, blend) ? 'floatBlend' : null)
 
 /** Whom an operation is asked of: the one layer named, and the layers named. */
 type Named = { layer?: Layer | null; layers?: readonly Layer[] }
