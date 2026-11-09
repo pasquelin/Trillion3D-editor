@@ -6,7 +6,6 @@ import {
   mdiTrashCanOutline,
 } from '@mdi/js'
 import type { TFunction } from 'i18next'
-import { messageOf } from '@shared/guards'
 import { closingRow } from '@/components/closingRow'
 import type { MenuRowSpec } from '@/components/menuRows'
 import { runAction } from '@/core/actions/registry'
@@ -17,10 +16,8 @@ import { renamedFileName } from '@/features/content/fileOps'
 import { HINT_RIGHT } from '@/helpers/tooltip'
 import { modelFolderOfManifest } from '@/model/compiledModel'
 import { assetKindOf } from '@/model/project'
-import { writeLog } from '@/stores/editor'
 import { basename, dirname, joinPath } from '@/vfs/types'
 import { documentOf, openDocumentIds } from '../documents'
-import { closeTab, closeTabAsking } from './closeTab'
 
 export type DocumentTabMenuProps = {
   documentId: string
@@ -92,10 +89,7 @@ export function documentTabMenuRows({
         tip: HINT_RIGHT(t('documents.closeOthersHint')),
         disabled: openDocumentIds().length < 2,
       },
-      () =>
-        void closeOthers(documentId).catch(error =>
-          writeLog('error', 'documents', `Tabs could not be closed: ${messageOf(error)}`),
-        ),
+      () => closeOtherTabs(documentId),
     ),
     closingRow(
       {
@@ -115,16 +109,26 @@ export function documentTabMenuRows({
   ]
 }
 
+/** The tabs whose cross was clicked, their close not done yet: a second click is the same close. */
+const crossClosing = new Set<string>()
+
 /**
- * The other tabs, one after another rather than all at once: each may ask about unsaved work,
- * and three dialogs stacked on top of each other is not a question anyone can answer. A cancel
- * stops the run — the user said no to closing, not to this one tab.
+ * The tab's cross and its menu's Close tab row: the action an agent runs, for this one tab. A
+ * refusal goes to the Output Log, where a ⌘S that will not write already reports. A click while
+ * this tab's own close waits its turn asks nothing twice; a close of other tabs that holds it
+ * does not count. Every tab of the centre holds a document (`documentOf`).
  */
-async function closeOthers(keptId: string): Promise<void> {
-  for (const id of openDocumentIds()) {
-    if (id === keptId) continue
-    if (!(await closeTabAsking(id))) return
-  }
+export function closeTab(tabId: string): void {
+  const document = documentOf(tabId)
+  if (!document || crossClosing.has(tabId)) return
+  crossClosing.add(tabId)
+  void runAction('editor.closeDocument', document, 'ui').finally(() => crossClosing.delete(tabId))
+}
+
+/** The tab menu's Close other tabs: the same action, keeping this tab. */
+function closeOtherTabs(tabId: string): void {
+  const document = documentOf(tabId)
+  if (document) void runAction('editor.closeDocument', { ...document, others: true }, 'ui')
 }
 
 /**

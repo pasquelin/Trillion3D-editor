@@ -4,7 +4,11 @@ import { defineAction, registerActions, runAction } from '@/core/actions/registr
 import { newGui } from '@/engines/gui/guiState'
 import type { CloseChoice } from '@/features/shell/dialogStore'
 import { unsavedDocuments } from '@/features/shell/Document/unsavedDocuments'
-import { holdGui, runGuiCommand, useGuis } from '@/stores/gui'
+import { emptyLevel } from '@/model/factory'
+import { i18n } from '@/i18n/i18n'
+import { useLogStore } from '@/stores/editor'
+import { holdGui, markGuiSaved, runGuiCommand, useGuis } from '@/stores/gui'
+import { closeLevel, editLevel, openLevel } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { PROJECT_ACTIONS } from './actions'
@@ -26,6 +30,7 @@ vi.mock('@/project/projects', async importOriginal => ({
   closeProject,
 }))
 
+/** What the interface's save was asked to write: it is then held saved. */
 const saved = vi.fn((_path: string) => undefined)
 
 registerActions([
@@ -36,11 +41,15 @@ registerActions([
     description: 'Stands for the interface’s save.',
     input: z.object({ path: z.string() }),
     risk: 'files',
-    run: ({ path }) => saved(path),
+    run: ({ path }) => {
+      saved(path)
+      markGuiSaved(path, {})
+    },
   }),
 ])
 
 const HUD = 'GUI/HUD.ui.json'
+const SCENE = 'Scenes/Main.scene.json'
 
 /** An interface held with one edit its file does not have. */
 function unsavedHud(): void {
@@ -54,6 +63,7 @@ function unsavedHud(): void {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  closeLevel()
   useGuis.setState({ entries: {} })
   useProjectStore.setState({ fs: memoryFileSystem() })
 })
@@ -77,6 +87,40 @@ describe('closing the project', () => {
     expect((await runAction('project.close', {}, 'menu')).ok).toBe(true)
     expect(saved).toHaveBeenCalledWith(HUD)
     expect(closeProject).toHaveBeenCalledTimes(1)
+  })
+
+  // Work that comes while the person answers is not left behind: it is asked about too.
+  it('asks about work that came while the person answered, before leaving', async () => {
+    unsavedHud()
+    ask.mockImplementationOnce(async () => {
+      openLevel(SCENE, emptyLevel('Main'))
+      editLevel('rename', level => ({ ...level, name: 'Edited' }))
+      return 'save'
+    })
+    ask.mockResolvedValueOnce('discard')
+
+    expect((await runAction('project.close', {}, 'menu')).ok).toBe(true)
+    expect(ask).toHaveBeenCalledTimes(2)
+    expect(ask.mock.calls[1]?.[0]).toContain('Main')
+    expect(saved).toHaveBeenCalledWith(HUD)
+    expect(unsavedDocuments()).toEqual([])
+    expect(closeProject).toHaveBeenCalledTimes(1)
+  })
+
+  // The person reads why in their language, once: not the sentence an agent is answered.
+  it('tells a person in their words that the interface could not be saved', async () => {
+    unsavedHud()
+    ask.mockResolvedValueOnce('save')
+    saved.mockImplementationOnce(() => {
+      throw new Error('read-only')
+    })
+    useLogStore.setState({ entries: [] })
+
+    expect((await runAction('project.close', {}, 'menu')).ok).toBe(false)
+    expect(useLogStore.getState().entries).toMatchObject([
+      { level: 'error', text: i18n.t('documents.saveFailed', { path: HUD, error: 'read-only' }) },
+    ])
+    expect(closeProject).not.toHaveBeenCalled()
   })
 
   it('refuses an agent that did not say what to do, naming the work', async () => {

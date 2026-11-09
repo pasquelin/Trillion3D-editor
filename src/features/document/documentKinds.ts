@@ -1,6 +1,6 @@
 import { uiPayload } from '@shared/domain/uiDocument'
 import { messageOf } from '@shared/guards'
-import { runAction, type ActionSource } from '@/core/actions/registry'
+import { runPart, type ActionSource } from '@/core/actions/registry'
 import { animationGraphDocuments } from '@/features/animation/animationGraphDocuments'
 import { audioEdits, useAudioEdits } from '@/features/audio/audioEdits'
 import { saveAudio, savesBeside as soundSavesBeside } from '@/features/audio/saveAudio'
@@ -106,10 +106,10 @@ export type DocumentKindSpec = {
    */
   action?: string
   /**
-   * A save of its own, where no action exists, run for `source` as the action would be; whether it
-   * was written. Neither: there is nothing to save.
+   * A save of its own, where no action exists, run for `source` as the action would be: resolves
+   * once written, rejects with why it could not be. Neither: there is nothing to save.
    */
-  save?(path: string, source: ActionSource): Promise<boolean>
+  save?(path: string, source: ActionSource): Promise<void>
   /**
    * Whether `path` is a file it writes, for a kind that opens some files only to show them — a
    * picture is painted and saved, a film beside it is not. Absent: every file it opens.
@@ -211,9 +211,12 @@ function rewriteLevel(path: string, follow: <T>(held: T) => T, written: boolean)
   if (saved) markLevelSaved()
 }
 
-/** A character's tab is named by its model's manifest, which its actions take as `model`. */
-async function saveCharacterProfiles(path: string, source: ActionSource): Promise<boolean> {
-  return (await runAction('character.save', { model: path }, source)).ok
+/**
+ * A character's tab is named by its model's manifest, which its actions take as `model`. A part
+ * of what asked: its refusal is the save's reason, said once by whoever reports the save.
+ */
+async function saveCharacterProfiles(path: string, source: ActionSource): Promise<void> {
+  await runPart('character.save', { model: path }, source)
 }
 
 export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {

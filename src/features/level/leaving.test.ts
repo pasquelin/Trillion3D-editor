@@ -6,6 +6,9 @@ import { editLevel, isLevelDirty, openLevel, useLevelStore } from '@/stores/leve
 import { projectFs, useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { readJson } from '@/vfs/types'
+import { FILE_READ_ACTIONS } from '@/features/content/fileReadActions'
+import { i18n } from '@/i18n/i18n'
+import { useLogStore } from '@/stores/editor'
 import { LEVEL_ACTIONS } from './actions'
 
 /**
@@ -91,6 +94,27 @@ describe('level.open', () => {
 
     expect(actors()).toBe(1)
     expect(isLevelDirty(useLevelStore.getState())).toBe(false)
+  })
+})
+
+// A part's refusal keeps its lines for the person: files.open runs level.open, whose save failed.
+describe('files.open of a scene', () => {
+  beforeAll(() => registerActions(FILE_READ_ACTIONS))
+
+  it('tells a person in their words that the open scene could not be saved', async () => {
+    ask.mockResolvedValue('save')
+    vi.spyOn(projectFs(), 'write').mockRejectedValueOnce(new Error('read-only'))
+    useLogStore.setState({ entries: [] })
+
+    expect((await runAction('files.open', { path: OTHER }, 'menu')).ok).toBe(false)
+
+    expect(useLogStore.getState().entries).toMatchObject([
+      {
+        level: 'error',
+        text: i18n.t('documents.saveFailed', { path: MAIN, error: 'read-only' }),
+      },
+    ])
+    expect(useLevelStore.getState().path).toBe(MAIN)
   })
 })
 

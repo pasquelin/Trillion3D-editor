@@ -1,5 +1,6 @@
 import type { editor, IDisposable } from 'monaco-editor'
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { failedSaveLine } from '@/features/shell/Document/closeTab'
 import { markDocumentModified } from '@/features/shell/documents'
 import { compileScript } from '@/runtime/compile'
 import { writeLog } from '@/stores/editor'
@@ -101,7 +102,12 @@ export function useCodeEditor(host: RefObject<HTMLDivElement | null>, path: stri
         try {
           await saveCodeFile(path)
         } catch (error) {
-          writeLog('error', 'code', `${path} could not be saved: ${messageOf(error)}`)
+          const line = failedSaveLine({
+            document: { kind: 'code', path },
+            error: messageOf(error),
+            beside: false,
+          })
+          if (line) writeLog('error', 'code', line)
         }
       }
       const reveal = () => {

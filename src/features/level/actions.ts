@@ -579,7 +579,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     description:
       'Opens a scene file of the project in the scene editor. The open scene’s unsaved work is settled first: a person is asked, an agent passes saveFirst (save it, as ⌘S) or discardUnsaved, or is refused.',
     input: LeavingAnswer.extend({ path: z.string() }),
-    risk: 'read',
+    risk: 'files',
     unavailable: noProject,
     run: async ({ path, ...answer }, source) => {
       const open = await openLevelFile(path, () => settleLeaving(source, answer, 'level'))

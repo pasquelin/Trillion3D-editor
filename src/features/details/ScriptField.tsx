@@ -6,7 +6,7 @@ import { ToolButton } from '@/components/ToolButton'
 import { TIP_LEFT } from '@/helpers/tooltip'
 import { projectScriptPaths } from '@/features/code/projectScripts'
 import { fileChoice } from '@/features/content/FilePicture'
-import { openDocument } from '@/features/shell/documents'
+import { act } from '@/core/actions/registry'
 import { basename } from '@/vfs/types'
 import { tipOf } from '@/components/fieldDisabled'
 
@@ -79,7 +79,7 @@ export function ScriptField({ label, value, onChange, scId, blocked }: ScriptFie
           tooltip={TIP_LEFT}
           variant="header"
           disabled={value === NONE}
-          onClick={() => openDocument('code', value)}
+          onClick={() => act('files.open', { path: value })}
         />
       }
     />

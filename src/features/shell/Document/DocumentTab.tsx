@@ -16,8 +16,7 @@ import { useContextMenu } from '@/hooks/useContextMenu'
 import { useDocumentModified } from '@/hooks/useDocumentModified'
 import { assetKindOf } from '@/model/project'
 import { documentOf, useTabToRename } from '../documents'
-import { closeTab } from './closeTab'
-import { documentTabMenuRows, renameDocument } from './documentTabMenu'
+import { closeTab, documentTabMenuRows, renameDocument } from './documentTabMenu'
 
 /**
  * The picture in front of a tab's title, and the sentence a reader hears in its place — ADS's

@@ -82,7 +82,7 @@ export const PROJECT_ACTIONS: ActionDef[] = [
     title: 'actions.project.open',
     description: `Opens a known project by id (see project.list) and its start scene. ${LEAVES}`,
     input: LeavingAnswer.extend({ id: z.string() }),
-    risk: 'read',
+    risk: 'files',
     run: async ({ id, ...answer }, source) => {
       const project = await openProject(id, () => settleLeaving(source, answer))
       return project ? { id: project.id, name: project.name, startLevel: project.startLevel } : KEPT
@@ -93,7 +93,7 @@ export const PROJECT_ACTIONS: ActionDef[] = [
     title: 'actions.project.openFolder',
     description: `Asks the user to pick a project folder of the disk and opens it. Needs a click in the editor: not callable by an agent alone. ${LEAVES}`,
     input: LeavingAnswer,
-    risk: 'read',
+    risk: 'files',
     unavailable: needsGesture,
     run: async (answer, source) => {
       const project = await openFolder(() => settleLeaving(source, answer))
@@ -144,7 +144,7 @@ export const PROJECT_ACTIONS: ActionDef[] = [
     title: 'actions.project.close',
     description: `Closes the open project and shows the project browser. ${LEAVES}`,
     input: LeavingAnswer,
-    risk: 'read',
+    risk: 'files',
     unavailable: noProject,
     run: async (answer, source) => {
       if (!(await settleLeaving(source, answer))) return KEPT

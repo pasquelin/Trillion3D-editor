@@ -254,7 +254,7 @@ export const AUDIO_ACTIONS: ActionDef[] = [
     name: 'audio.apply',
     title: 'actions.audio.apply',
     description:
-      'Writes the edited take over its own file — a .wav only (a compressed file cannot be written back: use audio.saveAs). The edit chain and its undo history are dropped, the file now holding them: this cannot be undone.',
+      'Writes the edited take over its own file — a .wav only (a compressed file cannot be written back: use audio.saveAs). The edit chain and its undo history are dropped, the file now holding them: this cannot be undone. Edits landing while it is written are written once more; still landing after that, they stay unsaved, for the next save. A take dropped meanwhile (its tab closed without saving) answers dropped.',
     input: withPath({}),
     risk: 'destructive',
     unavailable: noProject,
@@ -262,8 +262,23 @@ export const AUDIO_ACTIONS: ActionDef[] = [
       const held = await target(path)
       if (extname(held.path).toLowerCase() !== WRITABLE)
         throw new Error(`${held.path} is not a .wav and cannot be written back: use audio.saveAs`)
-      await projectFs().write(held.path, rendered(held))
-      audioEdits.applied(held.path)
+      // Rendered from the source decoded before the first write, the take as it stands then.
+      const write = async () => {
+        const version = audioEdits.versionOf(held.path)
+        const take = audioEdits.takeOf(held.path)
+        await projectFs().write(held.path, rendered({ ...held, take }))
+        return version
+      }
+      // Written once more when edits land during the write, never more: a take still moving (a
+      // slider dragged) stays modified, laid on the samples decoded before — the file holds part
+      // of its chain now —, and the next save writes it whole. Dropped meanwhile (its tab closed
+      // without saving), it stays dropped.
+      let version = await write()
+      if (audioEdits.held(held.path) && audioEdits.versionOf(held.path) !== version)
+        version = await write()
+      if (!audioEdits.held(held.path)) return { path: held.path, dropped: true }
+      if (audioEdits.versionOf(held.path) === version) audioEdits.applied(held.path)
+      else audioEdits.keepSource(held.path, held.source)
       return report(await target(held.path))
     },
   }),

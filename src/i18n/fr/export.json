@@ -7,6 +7,8 @@
       "body": "L’export prend les fichiers tels qu’ils sont enregistrés. Ces documents ont des modifications non enregistrées : {{files}}",
       "saveAll": "Enregistrer tout",
       "exportAnyway": "Exporter sans enregistrer",
+      "again": "Déjà enregistrés pendant cet export, ils ont reçu de nouvelles modifications pendant l’écriture : {{files}}.",
+      "againBeside": "Enregistrer tout écrira encore un nouveau fichier à côté de ceux-ci, en gardant celui déjà écrit : {{files}}.",
       "beside": "Ces fichiers ne sont pas réécrits dans leur format ({{files}}) — un son compressé, une image qui n’est pas un PNG : leurs retouches iront dans un nouveau fichier à côté (un WAV, un PNG), et le jeu exporté utilisera toujours l’original."
     },
     "player": {

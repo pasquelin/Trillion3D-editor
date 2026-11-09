@@ -9,7 +9,7 @@ import { SelectField } from '@/components/SelectField'
 import { ToolButton } from '@/components/ToolButton'
 import { fileChoice } from '@/features/content/FilePicture'
 import { mountedAssetPicker } from '@/features/shell/assetPicker'
-import { openDocument } from '@/features/shell/documents'
+import { act } from '@/core/actions/registry'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import { useProjectPictures } from '@/hooks/useProjectPictures'
 import { materialTypeAt, useOfMaterialTypes, type MaterialType } from '../useMaterialTypes'
@@ -54,7 +54,7 @@ export function MaterialFileField({
     () => new Set(kept.map(option => option.id).filter(path => path !== without)),
     [kept, without],
   )
-  const open = value ? () => openDocument('material', value) : undefined
+  const open = value ? () => act('files.open', { path: value }) : undefined
   const calls = takes.includes('function')
   // Said once every file is read: a function on its way is not « none ».
   const noFunction = calls && !reading && offered.size === 0

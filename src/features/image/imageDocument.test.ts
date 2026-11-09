@@ -179,7 +179,7 @@ describe('saving a PNG', () => {
     mountTab(WALL)
     stroke(WALL)
 
-    expect(await saveDocument('image', WALL)).toBe(WALL)
+    expect(await saveDocument('image', WALL, 'ui')).toEqual({ saved: true, path: WALL })
 
     expect(await fs.read(WALL)).toEqual(FLAT)
     expect(spec.isDirty?.(WALL)).toBe(false)
@@ -204,7 +204,7 @@ describe('saving a PNG', () => {
     mountTab(WALL)
     stroke(WALL)
 
-    await saveDocument('image', WALL)
+    await saveDocument('image', WALL, 'ui')
 
     const container = await fs.read('Textures/Wall.ora')
     expect(unpackOpenRaster(container).stack.nodes.map(node => node.name)).toEqual(['Ink', 'Wall'])
@@ -219,7 +219,7 @@ describe('saving a PNG', () => {
     holdCanvas(WALL, { ...state, layers: [...state.layers, pixelLayer('ink', 'Ink')] }, [])
     mountTab(WALL)
     stroke(WALL)
-    await saveDocument('image', WALL)
+    await saveDocument('image', WALL, 'ui')
     forgetCanvas(WALL)
 
     await ensurePicture(WALL)
@@ -233,11 +233,11 @@ describe('saving a PNG', () => {
     await ensurePicture(WALL)
     runCanvasCommand(WALL, addGuide({ id: 'g', axis: 'x', position: 2 }))
     mountTab(WALL)
-    await saveDocument('image', WALL)
+    await saveDocument('image', WALL, 'ui')
     expect(await fs.stat('Textures/Wall.ora')).not.toBeNull()
 
     canvasSteps.undo(WALL)
-    await saveDocument('image', WALL)
+    await saveDocument('image', WALL, 'ui')
 
     expect(await fs.stat('Textures/Wall.ora')).toBeNull()
   })
@@ -247,19 +247,19 @@ describe('saving a PNG', () => {
     await ensurePicture(WALL)
     runCanvasCommand(WALL, addGuide({ id: 'g', axis: 'x', position: 2 }))
     mountTab(WALL)
-    await saveDocument('image', WALL)
+    await saveDocument('image', WALL, 'ui')
     const write = vi.spyOn(fs, 'write')
     const written = () => write.mock.calls.map(([path]) => path)
 
     runCanvasCommand(WALL, addGuide({ id: 'h', axis: 'y', position: 1 }))
-    await saveDocument('image', WALL)
+    await saveDocument('image', WALL, 'ui')
     expect(written()).toEqual(['Textures/Wall.ora'])
 
     // Painted over from outside since: the save puts the picture back.
     await fs.write(WALL, picture(40, 20, 99))
     write.mockClear()
     runCanvasCommand(WALL, addGuide({ id: 'i', axis: 'y', position: 0 }))
-    await saveDocument('image', WALL)
+    await saveDocument('image', WALL, 'ui')
     expect(written()).toEqual([WALL, 'Textures/Wall.ora'])
     expect(await fs.read(WALL)).toEqual(FLAT)
   })
@@ -271,7 +271,7 @@ describe('saving a PNG', () => {
     mountTab(WALL)
     stroke(WALL)
 
-    await saveDocument('image', WALL)
+    await saveDocument('image', WALL, 'ui')
 
     expect(await fs.read('Textures/Wall.ora')).toEqual(foreign)
   })
@@ -309,7 +309,7 @@ describe('saving a PNG', () => {
     await ensurePicture(WALL)
     runCanvasCommand(WALL, addGuide({ id: 'g', axis: 'x', position: 2 }))
     mountTab(WALL)
-    await saveDocument('image', WALL)
+    await saveDocument('image', WALL, 'ui')
     forgetCanvas(WALL)
     await fs.write(WALL, picture(4, 2, 99))
 
@@ -328,7 +328,7 @@ describe('saving a picture that is not a PNG', () => {
     mountTab(PHOTO)
     stroke(PHOTO)
 
-    await saveDocument('image', PHOTO)
+    await saveDocument('image', PHOTO, 'ui')
 
     const rewritten = await readText(fs, 'Scenes/Main.scene.json')
     expect(rewritten).toContain('Textures/Photo.png')
@@ -367,7 +367,10 @@ describe('saving a picture that is not a PNG', () => {
     mountTab(PHOTO)
     stroke(PHOTO)
 
-    expect(await saveDocument('image', PHOTO)).toBe('Textures/Photo.png')
+    expect(await saveDocument('image', PHOTO, 'ui')).toEqual({
+      saved: true,
+      path: 'Textures/Photo.png',
+    })
     expect(spec.isDirty?.('Textures/Photo.png')).toBe(false)
   })
 

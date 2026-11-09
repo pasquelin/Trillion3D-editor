@@ -1,33 +1,44 @@
 import type { DockviewApi } from 'dockview-react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ActionResult } from '@/core/actions/registry'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CloseChoice } from '../dialogStore'
-import { paintPixels } from '@/engines/canvas/commands'
-import { DEFAULT_CANVAS } from '@/engines/canvas/canvasState'
-import { forgetCanvas, holdCanvas, runCanvasCommand } from '@/stores/canvases'
-import { documentId, moveDocumentTab, openDocumentIds, setDocumentsApi } from '../documents'
-import { noteModified } from '@/stores/documentModified'
-import { closeTabAsking } from './closeTab'
+import { forgetCanvas } from '@/stores/canvases'
+import { paintedPicture } from '@/testing/picture-fixtures'
+import { emptyLevel } from '@/model/factory'
+import { editLevel, markLevelSaved, openLevel } from '@/stores/level'
+import {
+  documentId,
+  documentOf,
+  moveDocumentTab,
+  openDocumentIds,
+  setDocumentsApi,
+  useFrontDocument,
+} from '../documents'
+import { useLogStore } from '@/stores/editor'
+import { closeTabAsking, frontSave } from './closeTab'
 
 const ask = vi.fn((_title: string, _message: string) => Promise.resolve<CloseChoice>('cancel'))
 vi.mock('../dialogStore', () => ({
   askCloseChoice: (title: string, message: string) => ask(title, message),
 }))
 
-const saveCodeFile = vi.fn((_path: string) => Promise.resolve(true))
+const saveCodeFile = vi.fn((_path: string) => Promise.resolve())
 const discardCodeFile = vi.fn((_path: string) => undefined)
+/** The scripts whose text has moved from their file. */
+const editedScripts = new Set<string>()
 vi.mock('@/features/code/codeModels', async importOriginal => ({
   ...(await importOriginal<typeof import('@/features/code/codeModels')>()),
   saveCodeFile: (path: string) => saveCodeFile(path),
   discardCodeFile: (path: string) => discardCodeFile(path),
+  codeFileIsDirty: (path: string) => editedScripts.has(path),
 }))
 
-const runAction = vi.fn((_name: string, _input: unknown, _source: string): Promise<ActionResult> =>
-  Promise.resolve({ ok: true, data: null }),
+/** The save actions, run as parts of the close: what they answer, or the refusal they throw. */
+const runPart = vi.fn((_name: string, _input: unknown, _source: string): Promise<unknown> =>
+  Promise.resolve(null),
 )
 vi.mock('@/core/actions/registry', async importOriginal => ({
   ...(await importOriginal<typeof import('@/core/actions/registry')>()),
-  runAction: (name: string, input: unknown, source: string) => runAction(name, input, source),
+  runPart: (name: string, input: unknown, source: string) => runPart(name, input, source),
 }))
 
 const closeLevel = vi.fn()
@@ -38,6 +49,20 @@ vi.mock('@/stores/level', async importOriginal => ({
 vi.mock('@/features/play/play', () => ({ stopPlay: () => undefined }))
 
 const SCRIPT = 'Scripts/Spin.ts'
+const SCENE = 'Scenes/Main.scene.json'
+
+/** Asked by a person, nothing said beforehand: what the tab's cross does. */
+function closeAsPerson(id: string) {
+  const held = documentOf(id)
+  if (!held) throw new Error(`No tab ${id}`)
+  return closeTabAsking(id, held.path, 'ui', null)
+}
+
+/** The open scene, with an edit its file does not have. */
+function editedScene(): void {
+  openLevel(SCENE, emptyLevel('Main'))
+  editLevel('rename', level => ({ ...level, name: 'Edited' }))
+}
 
 /** A centre holding one script tab and the level's, and what closing took off it. */
 function centre() {
@@ -48,10 +73,7 @@ function centre() {
     params: { path },
     api: { close: () => closed.push(id) },
   })
-  const panels = [
-    panel(documentId('code', SCRIPT), SCRIPT),
-    panel('level', 'Scenes/Main.scene.json'),
-  ]
+  const panels = [panel(documentId('code', SCRIPT), SCRIPT), panel('level', SCENE)]
   // A fake with the five members `documents.ts` reads: a live Dockview needs a DOM to mount in.
   const api = {
     panels,
@@ -66,15 +88,17 @@ function centre() {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  noteModified(documentId('code', SCRIPT), false)
-  noteModified('level', false)
+  editedScripts.clear()
+  openLevel(SCENE, emptyLevel('Main'))
 })
 
 describe('closing a tab', () => {
   it('closes a clean tab without asking', async () => {
     const closed = centre()
 
-    await expect(closeTabAsking(documentId('code', SCRIPT))).resolves.toBe(true)
+    await expect(closeAsPerson(documentId('code', SCRIPT))).resolves.toEqual({
+      closed: { kind: 'code', path: SCRIPT },
+    })
     expect(ask).not.toHaveBeenCalled()
     expect(closed).toEqual([documentId('code', SCRIPT)])
   })
@@ -82,19 +106,19 @@ describe('closing a tab', () => {
   // Escape answers Cancel: closing is the one gesture that throws work away.
   it('keeps the tab when the question is cancelled', async () => {
     const closed = centre()
-    noteModified(documentId('code', SCRIPT), true)
+    editedScripts.add(SCRIPT)
 
-    await expect(closeTabAsking(documentId('code', SCRIPT))).resolves.toBe(false)
+    await expect(closeAsPerson(documentId('code', SCRIPT))).resolves.toEqual({ kept: 'cancel' })
     expect(closed).toEqual([])
     expect(discardCodeFile).not.toHaveBeenCalled()
   })
 
   it('drops the edits it was told not to save, then closes', async () => {
     const closed = centre()
-    noteModified(documentId('code', SCRIPT), true)
+    editedScripts.add(SCRIPT)
     ask.mockResolvedValueOnce('discard')
 
-    await closeTabAsking(documentId('code', SCRIPT))
+    await closeAsPerson(documentId('code', SCRIPT))
     expect(discardCodeFile).toHaveBeenCalledWith(SCRIPT)
     expect(saveCodeFile).not.toHaveBeenCalled()
     expect(closed).toEqual([documentId('code', SCRIPT)])
@@ -103,12 +127,15 @@ describe('closing a tab', () => {
   // What "Close other tabs" reads to stop: a save that failed is a tab that stays.
   it('keeps the tab when its save fails', async () => {
     const closed = centre()
-    noteModified('level', true)
+    editedScene()
     ask.mockResolvedValueOnce('save')
-    runAction.mockResolvedValueOnce({ ok: false, error: 'read-only' })
+    runPart.mockRejectedValueOnce(new Error('read-only'))
 
-    await expect(closeTabAsking('level')).resolves.toBe(false)
-    expect(runAction).toHaveBeenCalledWith('level.save', expect.anything(), 'ui')
+    await expect(closeAsPerson('level')).resolves.toMatchObject({
+      kept: 'failed',
+      failure: { error: 'read-only', beside: false },
+    })
+    expect(runPart).toHaveBeenCalledWith('level.save', expect.anything(), 'ui')
     expect(closed).toEqual([])
     expect(closeLevel).not.toHaveBeenCalled()
   })
@@ -116,10 +143,16 @@ describe('closing a tab', () => {
   // The level's tab IS the open level: it does not outlive its tab.
   it('closes the level with its tab once saved', async () => {
     const closed = centre()
-    noteModified('level', true)
+    editedScene()
     ask.mockResolvedValueOnce('save')
+    runPart.mockImplementationOnce(async () => {
+      markLevelSaved()
+      return null
+    })
 
-    await expect(closeTabAsking('level')).resolves.toBe(true)
+    await expect(closeAsPerson('level')).resolves.toEqual({
+      closed: { kind: 'level', path: SCENE },
+    })
     expect(closed).toEqual(['level'])
     expect(closeLevel).toHaveBeenCalled()
   })
@@ -166,49 +199,73 @@ describe('closing a picture whose save moved it', () => {
     return closed
   }
 
+  // A stroke its file does not have: what a close asks about.
+  beforeEach(() => paintedPicture(PHOTO))
+  afterEach(() => forgetCanvas(PHOTO))
+
   it('closes the tab the save left under the PNG, which would otherwise come back', async () => {
     const closed = movableCentre()
-    holdCanvas(PHOTO, DEFAULT_CANVAS, [])
-    runCanvasCommand(PHOTO, paintPixels('p', { sync: () => undefined, restore: () => true }))
-    noteModified(documentId('image', PHOTO), true)
     ask.mockResolvedValueOnce('save')
     // What `image.save` does to a JPEG: a PNG written beside it, its tab moved there, and the
     // path it now lives at answered — which the close goes by.
-    runAction.mockImplementationOnce(async () => {
+    runPart.mockImplementationOnce(async () => {
       moveDocumentTab(documentId('image', PHOTO), PNG)
-      return { ok: true, data: { path: PNG, written: true } }
+      return { path: PNG, written: true }
     })
 
-    await expect(closeTabAsking(documentId('image', PHOTO))).resolves.toBe(true)
+    // What it closed is the PNG the save wrote, not the JPEG it was asked about.
+    await expect(closeAsPerson(documentId('image', PHOTO))).resolves.toEqual({
+      closed: { kind: 'image', path: PNG },
+    })
 
-    expect(runAction).toHaveBeenCalledWith('image.save', { path: PHOTO }, 'ui')
+    expect(runPart).toHaveBeenCalledWith('image.save', { path: PHOTO }, 'ui')
     expect(closed).toContain(documentId('image', PNG))
     expect(openDocumentIds()).toEqual([])
-    forgetCanvas(PHOTO)
   })
 
-  // A tab already held the PNG, so the picture stayed: the save answers the source, whose tab
-  // closes — never the other document's tab standing on the PNG.
-  it('closes the source when the save could not move it, and no other tab', async () => {
+  // A tab already held the PNG, so the picture stayed, unsaved: the save answers the source and
+  // the PNG it wrote. Nothing closes — neither the source, nor the other document's tab.
+  it('keeps the source, naming the PNG, when the save could not move it', async () => {
     const closed = movableCentre()
-    noteModified(documentId('image', PHOTO), true)
     ask.mockResolvedValueOnce('save')
-    runAction.mockResolvedValueOnce({ ok: true, data: { path: PHOTO, written: true } })
+    runPart.mockResolvedValueOnce({ path: PHOTO, png: PNG, written: true })
 
-    await expect(closeTabAsking(documentId('image', PHOTO))).resolves.toBe(true)
+    await expect(closeAsPerson(documentId('image', PHOTO))).resolves.toMatchObject({
+      kept: 'failed',
+      failure: { error: expect.stringContaining(PNG), beside: true },
+    })
 
-    expect(closed).toEqual([documentId('image', PHOTO)])
+    expect(closed).toEqual([])
   })
 
-  it('answers false when the save moved the document but its tab stayed open', async () => {
+  // Saved, not failed: the document lives at the PNG now, and its old tab stays.
+  it('keeps the old tab, saying where the work went, when the save moved the document without it', async () => {
     const closed = movableCentre()
-    noteModified(documentId('image', PHOTO), true)
     ask.mockResolvedValueOnce('save')
-    runAction.mockResolvedValueOnce({ ok: true, data: { path: PNG, written: true } })
+    runPart.mockResolvedValueOnce({ path: PNG, written: true })
 
-    await expect(closeTabAsking(documentId('image', PHOTO))).resolves.toBe(false)
+    await expect(closeAsPerson(documentId('image', PHOTO))).resolves.toMatchObject({
+      kept: 'stayed',
+      at: PNG,
+    })
 
     expect(closed).toEqual([])
     expect(openDocumentIds()).toEqual([documentId('image', PHOTO)])
+  })
+})
+
+describe('saving the tab in front', () => {
+  // Written, then an edit landed: new work, which the tab's mark shows — not a failed save.
+  it('logs no failure when the save wrote and new work came after', async () => {
+    centre()
+    editedScripts.add(SCRIPT)
+    useFrontDocument.setState({ id: documentId('code', SCRIPT) })
+    useLogStore.setState({ entries: [] })
+
+    frontSave()?.()
+    await vi.waitFor(() => expect(saveCodeFile).toHaveBeenCalledWith(SCRIPT))
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(useLogStore.getState().entries).toEqual([])
   })
 })
