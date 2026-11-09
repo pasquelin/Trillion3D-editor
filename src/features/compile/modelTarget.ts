@@ -1,9 +1,8 @@
 import { compiledManifestIn, modelHolding } from '@/model/compiledModel'
-import { isModelSource, MODEL_EXTENSIONS } from '@/model/project'
+import { isModelSource } from '@/model/project'
 import { projectFs } from '@/stores/project'
-import { basename, dirname, joinPath, normalizePath, type FileSystem } from '@/vfs/types'
-import { modelFolderOf } from './jobs'
-import { readModelSettings } from './modelSettings'
+import { normalizePath } from '@/vfs/types'
+import { modelFolderOf, modelSourceIn } from './modelSource'
 
 /**
  * Which model a path names, as an agent or a menu names it: the model's folder (`Models/Robot`),
@@ -19,40 +18,12 @@ export type ModelRef = {
   compiled: boolean
 }
 
-async function isFile(fs: FileSystem, path: string): Promise<boolean> {
-  return (await fs.stat(path))?.kind === 'file'
-}
-
-/**
- * The source of the model `folder`: the one its settings name, else one inside the folder (its
- * own name first), else one beside it under the folder's name — `Models/Robot.glb` for
- * `Models/Robot`, where a compile of it writes.
- */
-async function sourceOf(fs: FileSystem, folder: string): Promise<string | null> {
-  const recorded = (await readModelSettings(folder)).source
-  if (recorded && (await isFile(fs, recorded))) return recorded
-  const name = basename(folder)
-  if ((await fs.stat(folder))?.kind === 'folder') {
-    const inside = (await fs.list(folder)).filter(
-      entry => entry.kind === 'file' && isModelSource(entry.path),
-    )
-    const own = inside.find(entry => entry.name.replace(/\.[^.]+$/, '') === name)
-    if (own ?? inside[0]) return (own ?? inside[0]).path
-  }
-  for (const extension of MODEL_EXTENSIONS) {
-    const beside = joinPath(dirname(folder), `${name}${extension}`)
-    // A sky's export folder stands beside the sky: its `.gltf` is no model.
-    if (isModelSource(beside) && (await isFile(fs, beside))) return beside
-  }
-  return null
-}
-
 export async function resolveModel(path: string): Promise<ModelRef> {
   const fs = projectFs()
   const clean = normalizePath(path)
-  const named = isModelSource(clean) && (await isFile(fs, clean)) ? clean : null
+  const named = isModelSource(clean) && (await fs.stat(clean))?.kind === 'file' ? clean : null
   const folder = (await modelHolding(fs, clean)) ?? (named ? modelFolderOf(named) : clean)
-  const source = named ?? (await sourceOf(fs, folder))
+  const source = named ?? (await modelSourceIn(fs, folder))
   if (!source && !(await fs.stat(folder)))
     throw new Error(
       `No model at ${path}: name a compiled model's folder (files.list shows it as kind model), a file inside it, or a model source such as Models/Robot.glb.`,
