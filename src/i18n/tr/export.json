@@ -2,6 +2,10 @@
   "export": {
     "done": "Oyun dışa aktarıldı: {{file}} ({{files}} dosya, {{size}})",
     "doneFolder": "Oyun {{folder}} klasörüne dışa aktarıldı ({{files}} dosya)",
+    "waitingCompiles": "Dışa aktarma, oyunu oluşturmadan önce devam eden derlemelerin bitmesini bekler: {{models}}.",
+    "compileFailed": "Oyun dışa aktarılmadı: {{model}} derlemesi başarısız oldu, oyun modeli önceki haliyle kalırdı. Yeniden derleyin, sonra dışa aktarın.",
+    "compileCancelled": "Oyun dışa aktarılmadı: {{model}} derlemesi durduruldu, oyun modeli önceki haliyle kalırdı. Yeniden derleyin, sonra dışa aktarın.",
+    "compileBridgeLost": "Oyun dışa aktarılmadı: {{models}} derlenirken MCP köprüsü durdu. Köprüyü yeniden başlatın ve yeniden derleyin, sonra dışa aktarın.",
     "unsaved": {
       "title": "Dışa aktarmadan önce kaydedilsin mi?",
       "body": "Dışa aktarma, dosyaları kaydedildikleri hâliyle alır. Bu belgelerde kaydedilmemiş değişiklikler var: {{files}}",

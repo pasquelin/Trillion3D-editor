@@ -2,6 +2,10 @@
   "export": {
     "done": "Jogo exportado: {{file}} ({{files}} arquivos, {{size}})",
     "doneFolder": "Jogo exportado para a pasta {{folder}} ({{files}} arquivos)",
+    "waitingCompiles": "A exportação aguarda o fim das compilações em andamento antes de montar o jogo: {{models}}.",
+    "compileFailed": "Jogo não exportado: a compilação de {{model}} falhou, e o jogo teria mantido o modelo como estava antes. Compile-o novamente e depois exporte.",
+    "compileCancelled": "Jogo não exportado: a compilação de {{model}} foi interrompida, e o jogo teria mantido o modelo como estava antes. Compile-o novamente e depois exporte.",
+    "compileBridgeLost": "Jogo não exportado: a ponte MCP parou durante a compilação de {{models}}. Reinicie a ponte, compile novamente e depois exporte.",
     "unsaved": {
       "title": "Salvar antes de exportar?",
       "body": "A exportação usa os arquivos como estão salvos. Estes documentos têm alterações não salvas: {{files}}",

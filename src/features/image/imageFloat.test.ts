@@ -293,6 +293,16 @@ describe('what a float picture refuses', () => {
     )
   })
 
+  // A colour overlay in screen on a sun would cut it at 1, as the layer's own blend would.
+  it('takes a style in a blend that holds past 1, and refuses the others', async () => {
+    await opened(SKY)
+
+    await act('image.setLayerStyle', { path: SKY, style: 'colorOverlay', blend: 'multiply' })
+    expect(
+      await refused('image.setLayerStyle', { path: SKY, style: 'colorOverlay', blend: 'screen' }),
+    ).toMatch(/tones between 0 and 1/)
+  })
+
   it('takes the blurs, and refuses the filters that read tones under 1', async () => {
     await opened(SKY)
 

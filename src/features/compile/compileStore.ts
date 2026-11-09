@@ -122,24 +122,6 @@ export function logJob(id: string, level: CompileLogLevel, text: string): void {
 export const isFinal = (job: CompileJob): boolean => FINAL_STATES.has(job.state)
 
 /**
- * The job once it has stopped for good, however long that takes; undefined once no job has that
- * id (the list cleared).
- */
-export const finishedJob = (id: string): Promise<CompileJob | undefined> =>
-  new Promise(resolve => {
-    const stopped = (): boolean => {
-      const job = jobById(id)
-      if (job && !isFinal(job)) return false
-      resolve(job)
-      return true
-    }
-    if (stopped()) return
-    const stop = useCompileStore.subscribe(() => {
-      if (stopped()) stop()
-    })
-  })
-
-/**
  * The open project's jobs, the only ones the window and `compile.jobs` list: another project's
  * model is not this one's to retry or place. Its jobs, all stopped when it was left, show again
  * once it is open again.

@@ -2,6 +2,10 @@
   "export": {
     "done": "Đã xuất game: {{file}} ({{files}} tệp, {{size}})",
     "doneFolder": "Đã xuất game vào thư mục {{folder}} ({{files}} tệp)",
+    "waitingCompiles": "Việc xuất game chờ các lần biên dịch đang diễn ra trước khi dựng game: {{models}}.",
+    "compileFailed": "Chưa xuất game: biên dịch {{model}} thất bại, và game lẽ ra đã giữ mô hình như trước đó. Hãy biên dịch lại, rồi xuất.",
+    "compileCancelled": "Chưa xuất game: việc biên dịch {{model}} đã bị dừng, và game lẽ ra đã giữ mô hình như trước đó. Hãy biên dịch lại, rồi xuất.",
+    "compileBridgeLost": "Chưa xuất game: cầu nối MCP đã dừng trong khi biên dịch {{models}}. Hãy khởi động lại cầu nối và biên dịch lại, rồi xuất.",
     "unsaved": {
       "title": "Lưu trước khi xuất?",
       "body": "Việc xuất lấy các tệp đúng như đã lưu. Các tài liệu này có thay đổi chưa được lưu: {{files}}",

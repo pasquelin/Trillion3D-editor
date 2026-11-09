@@ -6,7 +6,6 @@ import { containIn, sameViewport, type CanvasView, type Viewport } from './viewp
 import { hangPasses, lease } from './canvasEngineSupport2'
 import { CanvasLayerGradings } from './CanvasLayerGradings'
 import { isMaskKey } from './compositor'
-import { linearPass } from './inkFilter'
 import { BYTES, formatOf } from './surfaceFormat'
 
 export abstract class CanvasViewport extends CanvasLayerGradings {
@@ -103,13 +102,11 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
     sprite.position.set(laid.x, laid.y)
     sprite.setSize(laid.width, laid.height)
     // Bytes in sRGB on a float picture's light: laid as the light they show (`linearPass`).
-    const linearized =
-      this.linear && !isMaskKey(layerId) && formatOf(texture) === BYTES ? linearPass() : null
-    if (linearized) sprite.filters = [linearized]
+    if (this.linear && !isMaskKey(layerId) && formatOf(texture) === BYTES)
+      sprite.filters = [this.linearizing]
 
     renderer.render({ container: sprite, target: surface.texture, clear })
     sprite.destroy()
-    linearized?.destroy()
     const version = this.wrote(layerId)
     this.render()
     return clear && sameSize(texture, surface.texture) ? version : null

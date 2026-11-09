@@ -7,8 +7,8 @@ import { PIXEL_HERE } from './shaderPrelude'
  * The last pass of a dab that reworks what it covers in place — the blur's, the sharpen's, the
  * healing brushes' — weighed by the dab's tip: where each pixel lies in the tip and in what the dab
  * read, the weight `k`, and the pixel laid in place of the one there, `mix(old, reworked, k)`. A
- * pass that reads around the pixel finds it in the surface's pixels (`PIXEL_HERE`), and what the dab read
- * through `uOld` and `uOldFrame`.
+ * pass that reads around the pixel finds it in the surface's pixels (`PIXEL_HERE`), and what the
+ * dab read through `uOld` and `uOldFrame`.
  */
 
 /**

@@ -10,6 +10,7 @@ import { writeLog } from '@/stores/editor'
 import { noProject, useProjectStore } from '@/stores/project'
 import { handleFileSystem } from '@/vfs/handleFs'
 import { COMPILE_ACTIONS } from '@/features/compile/actions'
+import { compilesBeforeExport } from './compilesBeforeExport'
 import { settleUnsavedBeforeExport, UnsavedAnswer } from './unsaved'
 
 /** The open project as a game anyone can play in a browser, with no editor around it. */
@@ -39,7 +40,7 @@ const GAME_ACTIONS: ActionDef[] = [
     name: 'export.game',
     title: 'actions.export.game',
     description:
-      'Exports the open project as a playable web game: one zip <project>-web.zip holding index.html, the engine, the game runtime, the project content and every script compiled to JavaScript. Unzipped and served over HTTP (npx serve .), it plays in any WebGPU browser. download false only builds and checks it: a script that does not compile refuses the export with its file and line. The export reads the saved files: while a document (scene, interface, script, control map, animation graph, sequence, material, particle system, data table, sound) holds unsaved work it is refused with their list, unless saveFirst (save them, as ⌘S does) or ignoreUnsaved (export what is saved). A compressed sound (.mp3, .ogg, .m4a, .flac) cannot be written back: saveFirst writes its edits as a new "<name> (edited).wav" beside it, and the game still plays the original wherever it is named. Returns the zip name, its size and what it holds.',
+      'Exports the open project as a playable web game: one zip <project>-web.zip holding index.html, the engine, the game runtime, the project content and every script compiled to JavaScript. Unzipped and served over HTTP (npx serve .), it plays in any WebGPU browser. download false only builds and checks it: a script that does not compile refuses the export with its file and line. Every model compile of the project still running — a save that recompiled a model, compile.rebuild, the models a scene prepares — is waited for first, so the game packs each model as it ends; one that fails or is cancelled, or whose bridge goes away, refuses the export with the model named. The export reads the saved files: while a document (scene, interface, script, control map, animation graph, sequence, material, particle system, data table, sound) holds unsaved work it is refused with their list, unless saveFirst (save them, as ⌘S does) or ignoreUnsaved (export what is saved). A compressed sound (.mp3, .ogg, .m4a, .flac) cannot be written back: saveFirst writes its edits as a new "<name> (edited).wav" beside it, and the game still plays the original wherever it is named. Returns the zip name, its size and what it holds.',
     input: UnsavedAnswer.extend({
       download: z.boolean().default(true).describe('Hand the zip to the browser as a download'),
     }),
@@ -48,6 +49,7 @@ const GAME_ACTIONS: ActionDef[] = [
     run: async ({ download, ...unsaved }, source) => {
       if (!(await settleUnsavedBeforeExport(source, unsaved))) return { cancelled: true }
       const { buildGame } = await builder()
+      await compilesBeforeExport()
       const build = await buildGame()
       const bytes = await zipFiles(build.files)
       const file = `${gameName()}-web.zip`
@@ -88,7 +90,9 @@ const GAME_ACTIONS: ActionDef[] = [
       if (!(await settleUnsavedBeforeExport(source, unsaved))) return { cancelled: true }
       // The picker first: it needs the click's activation, which a long build would outlive.
       const folder = await picker({ mode: 'readwrite', id: 'trillion3d-export' })
-      const build = await (await builder()).buildGame()
+      const { buildGame } = await builder()
+      await compilesBeforeExport()
+      const build = await buildGame()
       const target = handleFileSystem(folder, 'folder')
       await inBatches([...build.files], WRITES_AT_ONCE, ([path, bytes]) =>
         target.write(path, bytes),

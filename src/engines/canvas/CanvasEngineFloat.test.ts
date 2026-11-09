@@ -23,6 +23,7 @@ import { layerAdjustment, pixelLayer, type CanvasState } from './canvasState'
 import { linearOf } from './canvasEngineSupport1'
 import type { Subpath } from './canvasLayers'
 import { contoursOf, cornerAt } from './vectorPath'
+import { LINEARIZING } from './inkFilter'
 import { gradingFor } from './layerFilters'
 import { createRetouch } from './retouchFilter'
 
@@ -73,7 +74,7 @@ const linearizedSince = (from: number): boolean =>
     .slice(from)
     .flatMap(sprite => sprite.filters ?? [])
     // `as`: as above.
-    .some(filter => (filter as Pass).options?.gl?.fragment?.includes('0.04045') === true)
+    .some(filter => (filter as Pass).options?.gl?.fragment === LINEARIZING)
 
 /** A square path's one closed subpath. */
 const square = (side: number): Subpath => ({
@@ -231,8 +232,12 @@ describe('a float picture', () => {
     const from = gpu.sprites.length
 
     await engine.loadInto('sky', '/@project/Textures/Wall.png')
+    await engine.loadInto('sky', '/@project/Textures/Roof.png')
 
     expect(linearizedSince(from)).toBe(true)
+    // One pass the engine holds, as its straightening is: none built per picture.
+    const [first, second] = gpu.sprites.slice(from).flatMap(sprite => sprite.filters ?? [])
+    expect(second).toBe(first)
   })
 
   it('lays its own file’s light as it is, and a picture of bytes in bytes', async () => {

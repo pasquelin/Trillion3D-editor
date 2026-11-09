@@ -2,6 +2,10 @@
   "export": {
     "done": "游戏已导出：{{file}}（{{files}} 个文件，{{size}}）",
     "doneFolder": "游戏已导出到文件夹 {{folder}}（{{files}} 个文件）",
+    "waitingCompiles": "导出会先等待正在进行的编译完成，再构建游戏：{{models}}。",
+    "compileFailed": "游戏未导出：{{model}} 的编译失败，游戏会保留该模型在此之前的状态。请重新编译，然后再导出。",
+    "compileCancelled": "游戏未导出：{{model}} 的编译已被停止，游戏会保留该模型在此之前的状态。请重新编译，然后再导出。",
+    "compileBridgeLost": "游戏未导出：编译 {{models}} 时 MCP 桥接已停止。请重新启动桥接并再次编译，然后再导出。",
     "unsaved": {
       "title": "导出前保存？",
       "body": "导出会按文件已保存的状态进行。这些文档有未保存的更改：{{files}}",

@@ -12,7 +12,13 @@ import {
   type MaterialValues,
 } from './materialValues'
 import { dropCharacterSteps, pushCharacterStep } from './profileEdits'
-import { editSource, inModelSourceTurn, rewriteSource } from './sourceFile'
+import {
+  editSource,
+  inModelSourceTurn,
+  jobIdOf,
+  rewriteSource,
+  type Recompiled,
+} from './sourceFile'
 
 /**
  * The materials a character's tab changed: live in its world, undone with the tab's other edits
@@ -245,6 +251,17 @@ export const materialEdits = {
  * from that source, which wear its materials too (`compiles`, this model first). Nothing left:
  * nothing.
  */
+/** Its own model's recompile refused, with the jobs the others' started: `compile.wait` each. */
+function ownRefused(error: string, others: readonly Recompiled[]): string {
+  const started = others.flatMap(other => {
+    const id = jobIdOf(other)
+    return id ? [`${other.model} (job ${id})`] : []
+  })
+  return started.length
+    ? `${error}. The other models made from that source compile again: ${started.join(', ')} — compile.wait each`
+    : error
+}
+
 export const saveMaterials = (manifest: string) =>
   inModelSourceTurn(manifest, async source => {
     const written = heldOf(manifest)
@@ -255,9 +272,10 @@ export const saveMaterials = (manifest: string) =>
         withGltfJson(bytes, json => withMaterialChanges(json, changes)),
       ),
     )
-    // Not before: its own recompile refused leaves it unsaved, and the next save asks again.
-    const [own] = compiles
-    if (own?.error) throw new Error(own.error)
+    // Not before: its own recompile refused leaves it unsaved, and the next save asks again —
+    // the others compiled all the same, their jobs named so an agent can wait on them.
+    const [own, ...others] = compiles
+    if (own?.error) throw new Error(ownRefused(own.error, others))
     materialEdits.markSaved(manifest, written)
     return { source, materials: [...changes.keys()], compiles }
   })

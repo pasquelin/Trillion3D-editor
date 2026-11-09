@@ -143,6 +143,26 @@ describe("a model's edits, written into its source", () => {
     expect(materialEdits.isDirty(MODEL)).toBe(false)
   })
 
+  // Written into the source already, the others compile all the same: an agent waits on them.
+  it('name the jobs the other models started when its own recompile is refused', async () => {
+    await fs.write('Levels/CrateHi/.compile.json', JSON.stringify({ source: SOURCE }))
+    await fs.write('Levels/CrateHi/native/full/manifest.json', '{}')
+    rebuilt.mockImplementation((model: string) => {
+      if (model === 'Models/Crate') throw new Error('no compiler here')
+      return { id: 'job-hi' }
+    })
+
+    await expect(saveMaterials(MODEL)).rejects.toThrow(
+      /not recompiled.*Levels\/CrateHi\/native\/full\/manifest\.json \(job job-hi\).*compile\.wait/,
+    )
+    expect(rebuilt.mock.calls.map(([model]) => model).sort()).toEqual([
+      'Levels/CrateHi',
+      'Models/Crate',
+    ])
+    expect(materialEdits.isDirty(MODEL)).toBe(true)
+    await fs.remove('Levels/CrateHi')
+  })
+
   it('write nothing when the source no longer holds the material', async () => {
     const first = await fs.read(SOURCE)
     await fs.write(SOURCE, glbFile('Renamed'))

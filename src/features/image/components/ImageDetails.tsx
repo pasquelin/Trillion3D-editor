@@ -135,7 +135,14 @@ function ArmedDetails({ path, state }: { path: string; state: PictureStack }) {
   const style = picked?.kind === 'style' ? layer.styles?.[picked.id] : undefined
   if (picked?.kind === 'style' && style)
     return (
-      <LayerStyleDetails key={picked.id} path={path} layer={layer} kind={picked.id} style={style} />
+      <LayerStyleDetails
+        key={picked.id}
+        path={path}
+        state={state}
+        layer={layer}
+        kind={picked.id}
+        style={style}
+      />
     )
   const adjustment =
     picked?.kind === 'adjustment' && adjustmentsOf(layer).find(one => one.id === picked.id)

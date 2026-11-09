@@ -322,11 +322,11 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
     const target = this.paintTarget()
     if (!target) return
     const offset = takesSource(tool) ? this.sourceOffsetAt(point) : null
-    if (takesSource(tool) && !offset) return this.options.onPressRefused('sourceUnset')
     const settings = { brush: this.brush, strength: this.strength }
     const refused = this.openStroke(target, point, tool, settings, offset)
-    // A source off the layer is the person's to move: said, as a source not set is.
-    if (refused === 'sourceOff') this.options.onPressRefused(refused)
+    // What the person can mend is said — a source to set, or one off the layer to move —, once
+    // the layer itself takes paint (`paintTarget`): the cursor already says why it does not.
+    if (refused === 'sourceUnset' || refused === 'sourceOff') this.options.onPressRefused(refused)
     if (refused) return
     if (offset) this.sourceOffset = offset
     this.gesture = { kind: 'paint', from: point }

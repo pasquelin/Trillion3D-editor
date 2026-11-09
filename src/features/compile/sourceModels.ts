@@ -31,9 +31,9 @@ async function sourceNamedIn(fs: FileSystem, folder: string): Promise<string | n
 }
 
 /**
- * Each model folder's source, normalized — patched as files change: a settings file written reads
- * its folder again, an entry removed (a move, the trash) drops the folders at or under it; a folder
- * laid or any other file written changes nothing of it.
+ * Each model folder's source, normalized — patched as files change: a settings file written or
+ * removed reads its folder again, an entry removed (a move, the trash) drops the folders at or
+ * under it; a folder laid or any other file written changes nothing of it.
  */
 const settingsOf = untilFilesChange(
   async (fs: FileSystem): Promise<ReadonlyMap<string, string>> => {
@@ -49,14 +49,16 @@ const settingsOf = untilFilesChange(
   },
   async (kept, changes, fs) => {
     const next = new Map(kept)
-    const written = new Set<string>()
-    for (const { path, kind } of changes)
-      if (kind === 'remove') {
+    const reread = new Set<string>()
+    for (const { path, kind } of changes) {
+      // A settings file written, or taken away alone (to the trash): its folder read again.
+      if (isModelSettings(path) && kind !== 'mkdir') reread.add(dirname(path))
+      if (kind === 'remove')
         for (const folder of next.keys()) if (isAtOrUnder(folder, path)) next.delete(folder)
-      } else if (kind === 'write' && isModelSettings(path)) written.add(dirname(path))
+    }
     // Read once every change was made: a settings file written then removed is gone either way.
     await Promise.all(
-      [...written].map(async folder => {
+      [...reread].map(async folder => {
         const named = await sourceNamedIn(fs, folder)
         if (named) next.set(folder, named)
         else next.delete(folder)

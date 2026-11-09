@@ -1,6 +1,6 @@
 import type { CompileJob, CompileJobState } from '@/features/compile/compileStore'
 
-/** A compile job of the store: a model of the open project's, `patch` over it. */
+/** A compile job of the store: a model of the project `openInStore` opens, `patch` over it. */
 export const compileJob = (
   id: string,
   state: CompileJobState,
@@ -9,7 +9,7 @@ export const compileJob = (
   id,
   source: 'Models/Crate.glb',
   target: 'Models/Crate',
-  project: { id: 'project', storage: 'opfs' },
+  project: { id: 'project', storage: 'memory' },
   options: {},
   place: false,
   runner: 'page',

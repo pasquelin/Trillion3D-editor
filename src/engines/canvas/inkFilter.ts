@@ -47,7 +47,7 @@ export function inkPass(
  * and its alpha put back. A swatch's bytes then show as the swatch at an exposure of 0, never
  * washed out.
  */
-const LINEARIZING = /* glsl */ `${FRAGMENT_PRELUDE}
+export const LINEARIZING = /* glsl */ `${FRAGMENT_PRELUDE}
 void main(void) {
   vec4 pixel = texture(uTexture, vTextureCoord);
   vec3 colour = pixel.a > 0.0 ? pixel.rgb / pixel.a : vec3(0.0);

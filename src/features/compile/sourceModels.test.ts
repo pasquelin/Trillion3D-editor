@@ -35,6 +35,15 @@ describe('the models compiled from a source, kept as files change', () => {
     expect(await modelsCompiledFrom(SOURCE)).toEqual([HI])
   })
 
+  // Its folder stays, its manifest too: what named the source is gone.
+  it('forgets a model whose settings file alone was taken away', async () => {
+    expect(await modelsCompiledFrom(SOURCE)).toEqual([CRATE])
+
+    await fs.remove('Models/Crate/.compile.json')
+
+    expect(await modelsCompiledFrom(SOURCE)).toEqual([])
+  })
+
   it('forgets the models under a folder removed, and sees none in the trash', async () => {
     await write(compiled('Levels/Props/CrateHi'))
     expect(await modelsCompiledFrom(SOURCE)).toEqual([HI, CRATE])

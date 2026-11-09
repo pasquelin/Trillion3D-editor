@@ -78,7 +78,6 @@ const job = (id: string, state: CompileJob['state']): CompileJob =>
   compileJob(id, state, {
     source: 'Models/robot.glb',
     target: 'Models/robot',
-    project: { id: 'project', storage: 'memory' },
   })
 
 /**
@@ -166,7 +165,7 @@ describe('an asset dropped on the view', () => {
 
     await dropAsset(viewport, asset('Models/robot.glb', 'model'), 10, 20)
 
-    expect(mocks.waitForJob).toHaveBeenCalledWith('c1', expect.any(Number))
+    expect(mocks.waitForJob).toHaveBeenCalledWith('c1')
     expect(mocks.runAction).not.toHaveBeenCalledWith('compile.model', expect.anything(), 'ui')
     placedModel()
   })
@@ -207,7 +206,7 @@ describe('an asset dropped on the view', () => {
       { path: 'Models/robot.glb' },
       'ui',
     )
-    expect(mocks.waitForJob).toHaveBeenCalledWith('c2', expect.any(Number))
+    expect(mocks.waitForJob).toHaveBeenCalledWith('c2')
     placedModel()
   })
 })
@@ -327,8 +326,8 @@ describe('a drop that waited', () => {
 
     await dropAsset(viewport, asset('Models/robot.glb', 'model'), 10, 20)
 
-    expect(mocks.waitForJob).toHaveBeenCalledWith('c2', expect.any(Number))
-    expect(mocks.waitForJob).not.toHaveBeenCalledWith('c3', expect.any(Number))
+    expect(mocks.waitForJob).toHaveBeenCalledWith('c2')
+    expect(mocks.waitForJob).not.toHaveBeenCalledWith('c3')
   })
 
   it('says it missed when the view went before it said where the drop fell', async () => {

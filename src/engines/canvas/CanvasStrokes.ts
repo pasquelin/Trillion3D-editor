@@ -289,10 +289,10 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
    * Opens a stroke of `tool` on `target`, the hand at `from`, laid with `settings` — the hand's, or
    * a call's, which leaves the hand's untouched — the clone stamp and the healing brush reading
    * `offset` away, and its recording; or says why it cannot (`paintNoWebGL`, no renderer to lay
-   * with; `paintBusy`, a stroke already under way — a second pointer pressed meanwhile opens none
-   * — or a clone stamp or a healing brush with nowhere to read, which the hand is told of first
-   * (`sourceOffsetAt`); `sourceOff`, the healing brush's source off the surface — `sourceFits`).
-   * The one rule the hand and a call are held to.
+   * with; `paintBusy`, a stroke already under way — a second pointer pressed meanwhile opens none;
+   * `sourceUnset`, a clone stamp or a healing brush with nowhere to read; `sourceOff`, the healing
+   * brush's source off the surface — `sourceFits`). Its target's own refusals, the layer's, come
+   * first (`aim`). The one rule the hand and a call are held to.
    */
   protected openStroke(
     target: BrushTarget,
@@ -302,7 +302,8 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
     offset: Point | null,
   ): PaintRefusal | null {
     if (!this.app?.renderer) return 'paintNoWebGL'
-    if (this.stroking || (takesSource(tool) && !offset)) return 'paintBusy'
+    if (this.stroking) return 'paintBusy'
+    if (takesSource(tool) && !offset) return 'sourceUnset'
     const opened = { target, toNext: dabSpacing(settings.brush.size), settings }
     if (tool === 'heal' && offset && !sourceFits({ ...opened, tool }, from, offset))
       return 'sourceOff'

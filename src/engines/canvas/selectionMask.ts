@@ -33,7 +33,8 @@ export function dropSelectionSprite(sprite: Sprite): void {
  * did: a brush laid, an eraser's `erase`, a blur's patch. `uTexture` is the region after the write;
  * `uBefore` the same region before it and `uCut` the selection laid over it, each in the corner of
  * a scratch texture `uBeforeSize` and `uCutSize` pixels big. The filter draws exactly the region
- * (no padding), so a fragment's place in it is where it writes less the region's corner.
+ * (no padding), so a fragment's place in it is `vTextureCoord` times the input's size, which
+ * `PIXEL_HERE` declares — where it writes, less the region's corner.
  */
 const SOFT_CUT = /* glsl */ `${FRAGMENT_PRELUDE}
 ${PIXEL_HERE}
@@ -44,7 +45,7 @@ uniform vec2 uCutSize;
 
 void main(void) {
   // From the region's corner, where the scratch textures hold it.
-  vec2 at = here() - uOutputFrame.xy;
+  vec2 at = vTextureCoord * uInputSize.xy;
   float share = texture(uCut, at / uCutSize).a;
   finalColor = mix(texture(uBefore, at / uBeforeSize), texture(uTexture, vTextureCoord), share);
 }

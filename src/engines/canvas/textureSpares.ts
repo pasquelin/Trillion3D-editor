@@ -26,10 +26,15 @@ export class TextureSpares {
     return kept
   }
 
-  /** `texture` given back: kept for the next taker, the oldest let go past the room. */
+  /**
+   * `texture` given back: kept for the next taker, the oldest let go past the room — or, heavier
+   * than the whole room, let go itself, the spares kept.
+   */
   give(texture: RenderTexture): void {
+    const weight = weightOf(texture)
+    if (weight > this.room) return texture.destroy(true)
     this.spare.push(texture)
-    this.bytes += weightOf(texture)
+    this.bytes += weight
     while (this.bytes > this.room) this.drop(0)
   }
 

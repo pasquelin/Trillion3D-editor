@@ -831,7 +831,7 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   de flottants 32 bits, elle est tenue en 16 bits. Des pixels effacés jusqu'à la transparence
   ajoutent un canal alpha à un `.exr` qui n'en avait pas ; un `.hdr` n'en tient pas, et le journal
   dit que la transparence est perdue. Les modes de fusion qui couperaient la lumière sont grisés
-  dans Détails, la bulle disant pourquoi.
+  dans Détails, ceux d'un calque comme celui d'un style, la bulle disant pourquoi.
 - **Nouvelle image** : Fichier › Nouveau, le **+** du Navigateur de contenu dans le dossier des
   images, ou le menu clic droit d'un emplacement de texture (« Nouvelle image ») ou de la source
   d'un ciel (« Nouvelle image de ciel ») : une image vierge d'un format de départ — texture
@@ -1187,8 +1187,8 @@ que le `.gltf` nomme à côté, et dans son format : un PNG reste un PNG, un JPE
 réencodé tel quel (en qualité 90 %), et les calques sont aplatis — le modèle ne garde que l'image.
 Le modèle — et tout autre modèle compilé depuis ce fichier, où qu'il ait été compilé — est alors
 recompilé, et la scène montre la nouvelle image dès la fin de la compilation (moins d'une seconde
-pour un petit modèle) ; un export qui enregistre d'abord attend la fin de ces compilations, si bien
-que le jeu exporté porte la nouvelle image. Tant qu'elle n'est pas enregistrée, la scène garde
+pour un petit modèle) ; un export attend la fin de toute compilation en cours, si bien que le jeu
+exporté porte la nouvelle image. Tant qu'elle n'est pas enregistrée, la scène garde
 l'ancienne : le moteur ne sait pas encore changer l'image d'un modèle compilé en place
 (`ecarts-moteur.md`). Comme pour les
 matériaux, chaque modèle compilé depuis ce fichier garde caché le `.glb` ou le `.gltf` d'avant la
@@ -1205,7 +1205,9 @@ qui porte le nom et le fichier. Un agent fait de même avec `model.listImages`, 
 ## Exporter
 
 **Construire › Exporter le jeu** produit une archive HTML/JS jouable hors de l'éditeur, avec le
-moteur, les scènes et les scripts compilés. Le README joint explique comment la servir.
+moteur, les scènes et les scripts compilés. Le README joint explique comment la servir. Une
+compilation de modèle encore en cours est attendue d'abord, et le journal dit lesquelles ; une
+compilation qui échoue ou qu'on arrête annule l'export en nommant le modèle.
 **Fichier › Exporter le projet** produit une archive `.zip` du projet, réimportable.
 **Fichier › Importer un projet (.zip)**, ou un zip de projet déposé dans le Content Browser, demande
 où il va quand un projet est ouvert : **Nouveau projet** en fait un projet à part, ouvert à la

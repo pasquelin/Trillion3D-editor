@@ -122,7 +122,7 @@ export const STYLE_ACTIONS: ActionDef[] = [
     run: async ({ path, layerId, style, ...given }) => {
       const edit = await editing(path)
       const layer = layerOf(edit.at(), layerId)
-      throwRefusal(styleRefusal(layer), layer)
+      throwRefusal(styleRefusal(layer, edit.stack(), given.blend), layer)
       const reads = STYLE_FIELDS[style]
       const stray = strayFields(given, [...reads, 'enabled'])
       if (stray.length > 0)

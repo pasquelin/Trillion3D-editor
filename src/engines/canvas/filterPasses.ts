@@ -448,7 +448,7 @@ export class FilterKit {
    */
   run(source: Texture, plan: FilterPlan): RenderTexture | null {
     if (plan.steps.some(step => this.passes.failureOf(step.pass) !== null)) return null
-    if (this.result) this.passes.giveBack(this.result)
+    if (this.result) this.passes.spares.give(this.result)
     this.result = null
     const lastRead = new Map<string, number>()
     plan.steps.forEach((step, at) => {
@@ -464,7 +464,7 @@ export class FilterKit {
     // Every step in the source's format: a float picture filtered never passes through bytes.
     const format = formatOf(source)
     plan.steps.forEach((step, at) => {
-      const into = this.passes.borrow(step.size, format)
+      const into = this.passes.spares.take(step.size, format)
       const read = textureOf(step.read)
       const also = Object.entries(step.also ?? {}).map(([name, ref]) => [name, textureOf(ref)])
       this.passes.run(step.pass, into, {
@@ -475,7 +475,7 @@ export class FilterKit {
       // A texture no later step reads is free for the next one to write.
       for (const ref of new Set(readsOf(step))) {
         const done = made.get(ref)
-        if (done && ref !== plan.result && lastRead.get(ref) === at) this.passes.giveBack(done)
+        if (done && ref !== plan.result && lastRead.get(ref) === at) this.passes.spares.give(done)
       }
     })
     const result = made.get(plan.result)
@@ -483,13 +483,13 @@ export class FilterKit {
     this.result = result
     // Kept only at the sizes this plan wrote: a mosaic scrubbed through its cells writes new ones
     // at every value, and the next run of the same settings needs these alone.
-    this.passes.keepOnly(plan.steps.map(step => step.size))
+    this.passes.spares.keepOnly(plan.steps.map(step => step.size))
     return result
   }
 
   /** Lets go of every texture the runs kept: the next run makes them again. */
   release(): void {
-    this.passes.release()
+    this.passes.spares.release()
     this.result?.destroy(true)
     this.result = null
   }

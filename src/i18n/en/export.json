@@ -2,6 +2,10 @@
   "export": {
     "done": "Game exported: {{file}} ({{files}} files, {{size}})",
     "doneFolder": "Game exported to the folder {{folder}} ({{files}} files)",
+    "waitingCompiles": "The export waits for the compiles under way before it builds the game: {{models}}.",
+    "compileFailed": "Game not exported: the compile of {{model}} failed, and the game would have kept its model as it was before. Compile it again, then export.",
+    "compileCancelled": "Game not exported: the compile of {{model}} was stopped, and the game would have kept its model as it was before. Compile it again, then export.",
+    "compileBridgeLost": "Game not exported: the MCP bridge stopped while it compiled {{models}}. Start the bridge again and compile again, then export.",
     "unsaved": {
       "title": "Save before exporting?",
       "body": "The export takes the files as they are saved. These documents have unsaved changes: {{files}}",
