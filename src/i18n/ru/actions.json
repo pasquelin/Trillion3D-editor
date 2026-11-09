@@ -41,7 +41,9 @@
       "setPartitionGrids": "Задать сетки загрузки сцены",
       "renamePartitionGrid": "Переименовать сетку сцены",
       "setActorPartition": "Задать HLOD и загрузку актора",
-      "setDefaultHlodLayer": "Выбрать слой HLOD сцены"
+      "setDefaultHlodLayer": "Выбрать слой HLOD сцены",
+      "setHlodForever": "Рисовать последнюю модель HLOD на любом расстоянии",
+      "buildHlod": "Построить HLOD сцены"
     },
     "project": {
       "list": "Перечислить проекты",
@@ -74,6 +76,7 @@
       "isolate": "Изолировать в виде",
       "showAll": "Показать все в виде",
       "setGameView": "Игровой вид",
+      "showHlodLevel": "Показать уровень HLOD",
       "setProjection": "Проекция",
       "setShowFlags": "Флаги отображения",
       "setLens": "Объектив камеры",
@@ -203,6 +206,7 @@
     },
     "compile": {
       "model": "Скомпилировать модель",
+      "prepare": "Подготовить недостающие модели",
       "jobs": "Задачи компиляции",
       "wait": "Дождаться компиляции",
       "cancel": "Отменить компиляцию",

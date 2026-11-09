@@ -3,7 +3,7 @@ import { ANIMATION_GRAPH_VIEWS } from '@/features/animation/components/Animation
 import { INPUT_MAP_VIEWS } from '@/features/input/components/InputMapDocument'
 import { BUILDERS } from '@/features/compile/HlodLayerFields'
 import { LOADING_PRESETS } from '@/features/compile/loadingDistances'
-import { STAGE_NAMES } from '@/features/details/ActorPartitionSection'
+import { STAGE_NAMES } from '@/features/details/ScenePartitionSection'
 import { HLOD_LAYER_VIEWS } from '@/features/hlod/HlodLayerDocument'
 import { PartitionRefusal } from '@/features/level/partitionRule'
 import { QUALITY_WORDS } from '@/features/quality/qualityWords'
@@ -342,16 +342,13 @@ const COMPOSED_KEYS: readonly string[] = [
     `details.categories.${category}`,
     `details.categoryHints.${category}`,
   ]),
-  // Loading and HLOD: a layer file's views, the builders' words, the loading distances, why the
+  // Loading and HLOD: a layer file's views, the builders' notes, the loading distances, why the
   // scene's build leaves an actor out, and the simple stages.
   ...HLOD_LAYER_VIEWS.flatMap(view => [
     `game.scriptView.${view}`,
     `compile.hlodFile.viewHint.${view}`,
   ]),
-  ...BUILDERS.flatMap(builder => [
-    `compile.inspector.builders.${builder}`,
-    `compile.inspector.builderNotes.${builder}`,
-  ]),
+  ...BUILDERS.map(builder => `compile.inspector.builderNotes.${builder}`),
   ...LOADING_PRESETS.map(preset => `compile.loading.presets.${preset.name}`),
   ...PartitionRefusal.options.map(reason => `details.partition.refused.${reason}`),
   ...STAGE_NAMES.flatMap(stage => [

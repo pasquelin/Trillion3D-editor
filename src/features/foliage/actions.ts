@@ -46,7 +46,7 @@ import {
   parseFoliageTypeAsset,
   type SharedSettings,
 } from '@/model/foliageAsset'
-import { newDocumentPath } from '@/project/documentPaths'
+import { making, newDocumentPath } from '@/project/documentPaths'
 import { writeFolderFor } from '@/project/roleFolders'
 import { useEditorStore } from '@/stores/editor'
 import { noProject, projectFs } from '@/stores/project'
@@ -134,24 +134,26 @@ async function readFoliageAsset(path: string): Promise<SharedSettings> {
   return settings
 }
 
-/** The file of a new FoliageType asset, the scene's copy and the file agreeing from now on. */
-async function writeFoliageAsset(path: string, settings: SharedSettings): Promise<void> {
-  await projectFs().write(path, foliageTypeAssetText(settings))
-  noteFoliageAsset(path, settings)
-}
-
-/** Where a new FoliageType asset goes: refused over a file already there; unnamed, the first free `stem`. */
-const newTypeAssetPath = async (
-  name: string | undefined,
-  stem: string,
-  folder?: string,
-): Promise<string> =>
-  newDocumentPath({
-    name,
-    stem,
-    folder: await writeFolderFor('models', folder),
+/**
+ * A new FoliageType asset holding `settings`: refused over a file already there; unnamed, the first
+ * free `stem`, in the models role's folder or `folder`. Made in the project it was asked in, never
+ * in another opened meanwhile; the scene's copy and the file agreeing from now on. Its path.
+ */
+async function createTypeAsset(
+  naming: { name?: string; stem: string; folder?: string },
+  settings: SharedSettings,
+): Promise<string> {
+  const files = projectFs()
+  const path = await newDocumentPath({
+    ...naming,
+    folder: await writeFolderFor('models', naming.folder),
     extension: FOLIAGE_TYPE_EXTENSION,
+    files,
   })
+  await making(path, () => files.write(path, foliageTypeAssetText(settings)))
+  noteFoliageAsset(path, settings)
+  return path
+}
 
 /**
  * A settings group as a patch: every field optional and none filled in by its default — zod's
@@ -297,8 +299,10 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
     risk: 'files',
     unavailable: noProject,
     run: async ({ name, template, mesh, folder, addToPalette }, source) => {
-      const path = await newTypeAssetPath(name, templateStem('foliageType', template), folder)
-      await writeFoliageAsset(path, templateSettings(template, mesh))
+      const path = await createTypeAsset(
+        { name, stem: templateStem('foliageType', template), folder },
+        templateSettings(template, mesh),
+      )
       if (!addToPalette || !useLevelStore.getState().level) return { path }
       const added = await runPart('foliage.addType', { asset: path }, source)
       useEditorStore.setState({ mode: 'foliage' })
@@ -318,8 +322,7 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
     unavailable: noLevel,
     run: async ({ id, name, folder }) => {
       const type = foliageTypeOf(requireLevel(), id)
-      const path = await newTypeAssetPath(name ?? type.name, type.name, folder)
-      await writeFoliageAsset(path, type)
+      const path = await createTypeAsset({ name: name ?? type.name, stem: type.name, folder }, type)
       editLevel(`foliage:${id}:asset`, level =>
         patchFoliageType(level, id, { asset: path, name: foliageTypeNameOf(path) }),
       )

@@ -41,7 +41,9 @@
       "setPartitionGrids": "ضبط شبكات التحميل للمشهد",
       "renamePartitionGrid": "إعادة تسمية شبكة في المشهد",
       "setActorPartition": "ضبط HLOD والتحميل لممثّل",
-      "setDefaultHlodLayer": "اختيار طبقة HLOD للمشهد"
+      "setDefaultHlodLayer": "اختيار طبقة HLOD للمشهد",
+      "setHlodForever": "رسم آخر نموذج بديل HLOD على أي مسافة",
+      "buildHlod": "بناء HLOD للمشهد"
     },
     "project": {
       "list": "سرد المشاريع",
@@ -74,6 +76,7 @@
       "isolate": "عزل في المنظور",
       "showAll": "إظهار الكل في المنظور",
       "setGameView": "منظور اللعبة",
+      "showHlodLevel": "إظهار مستوى HLOD",
       "setProjection": "إسقاط",
       "setShowFlags": "أعلام العرض",
       "setLens": "عدسة الكاميرا",
@@ -203,6 +206,7 @@
     },
     "compile": {
       "model": "تصريف نموذج",
+      "prepare": "تحضير النماذج الناقصة",
       "jobs": "مهام التصريف",
       "wait": "انتظار تصريف",
       "cancel": "إلغاء التصريف",

@@ -5,7 +5,6 @@ import { PropertyClipboard, type ClipboardField } from '@/components/PropertyCli
 import { NumberField } from '@/components/NumberField'
 import { UNCHOSEN } from '@/components/panelStyles'
 import { PropertySection } from '@/components/PropertySection'
-import { ResetButton } from '@/components/ResetButton'
 import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { TextField } from '@/components/TextField'
@@ -22,6 +21,7 @@ import { withField } from '@shared/collections'
 import { foldForSearch } from '@shared/text'
 import { EDIT_GESTURE } from '@/core/gesture'
 import {
+  childScope,
   fieldChannel,
   fieldChoice,
   fieldChoiceHint,
@@ -183,8 +183,8 @@ function SchemaField({
           fields={simple.properties}
           values={inner}
           scId={scId}
-          // Its fields under `<name>Fields`: `<name>` itself holds the section's own words.
-          words={words && fieldWords(`${words.scope}.${name}Fields`)}
+          // Its fields under their own scope: `<name>` itself holds the section's own words.
+          words={words && fieldWords(childScope(words.scope, name))}
           blocked={
             blocked === undefined
               ? undefined
@@ -212,7 +212,8 @@ function SchemaField({
         scId={scId}
         disabled={disabled}
         unnamedLabel={mixed ? t('details.multipleValues') : UNCHOSEN}
-        actions={<ResetButton onReset={disabled ? undefined : reset} />}
+        resettable
+        onReset={reset}
         onChange={next => onChange(simple.enum?.find(option => String(option) === next) ?? next)}
       />
     )

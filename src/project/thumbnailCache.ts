@@ -2,7 +2,7 @@ import { hexDigest } from '@shared/bytes'
 import { THUMBNAILS_FOLDER, THUMBNAILS_MAX_BYTES } from '@shared/domain/project'
 import { orElse } from '@shared/promises'
 import { boundedPool } from '@/helpers/boundedPool'
-import { type FileSystem, joinPath, normalizedOrNull } from '@/vfs/types'
+import { type FileSystem, joinPath, projectPathOf } from '@/vfs/types'
 
 /**
  * AI Desktop Studio's `main/project/thumbnailCache.ts`, on the project's own file system: the
@@ -91,7 +91,7 @@ export function createThumbnailCache(deps: ThumbnailCacheDeps): ThumbnailCache {
   return {
     of: async asked => {
       const project = deps.project()
-      const relative = normalizedOrNull(asked)
+      const relative = projectPathOf(asked)
       if (!project || relative === null) return null
       const { fs, root } = project
 

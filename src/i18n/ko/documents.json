@@ -23,7 +23,11 @@
       "hlodLayer": "HLOD 레이어"
     },
     "model": {
+      "reading": "모델을 읽는 중…",
+      "uploading": "모델을 MCP 브리지로 보내는 중…",
+      "queued": "모델이 컴파일 차례를 기다리는 중…",
       "compiling": "모델 컴파일 중…",
+      "writing": "컴파일된 모델을 쓰는 중…",
       "notCompiled": "이 모델은 컴파일할 수 없었습니다. 이유는 출력 로그에 나와 있습니다.",
       "details": "모델 컴파일이 끝나면 세부 정보가 표시됩니다."
     },

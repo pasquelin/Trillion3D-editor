@@ -71,4 +71,15 @@ describe('the window’s own lines', () => {
     )
     expect(reasonOf(facts({ 'three.navigationPreset': 'custom' }), custom)).toBeUndefined()
   })
+
+  it('the left drag waits on an orbit off the left button', () => {
+    const leftDrag = 'three.navigationCustomLeftDrag'
+    const custom = { 'three.navigationPreset': 'custom' }
+    expect(reasonOf(facts({ ...custom, 'three.navigationCustomOrbit': 'left' }), leftDrag)).toBe(
+      'settings.gates.navigationLeftOrbit',
+    )
+    expect(
+      reasonOf(facts({ ...custom, 'three.navigationCustomOrbit': 'leftAlt' }), leftDrag),
+    ).toBeUndefined()
+  })
 })

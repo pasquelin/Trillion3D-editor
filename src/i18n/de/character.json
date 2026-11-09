@@ -70,6 +70,8 @@
       "label": "Vorschau des Charakters",
       "starting": "Engine wird gestartet…",
       "waiting": "Warten auf den Charakter…",
+      "loading": "Lesen und Anpassen der Bewegung…",
+      "loadingShare": "Modell wird geladen… {{percent}}",
       "unsupported": "Dieser Browser hat kein WebGPU: Die Vorschau kann nicht angezeigt werden.",
       "failed": "Dieser Charakter konnte nicht geladen werden.",
       "origins": {
@@ -88,7 +90,6 @@
       "otherModelHint": "Ein anderes kompiliertes Modell des Projekts: Seine Clips werden an das Skelett dieses Charakters angepasst.",
       "noModel": "Keiner",
       "noOtherModel": "Kein anderes kompiliertes Modell in diesem Projekt.",
-      "loading": "Lesen und Anpassen der Bewegung…",
       "positionHint": "Der Zeitpunkt der Bewegung, der in der Ansicht gezeigt wird; wenn Sie den Schieberegler verschieben, wird die Vorschau angehalten, damit Sie eine Pose betrachten können.",
       "rootHint": "Auf der Stelle: Das Becken behält seine Position am Boden, nur seine Höhe bewegt sich; für einen Charakter, den das Spiel gehen lässt. Mit Fortbewegung (Root Motion): Er bewegt sich wie in der Bewegung, in der Vorschau und in der gespeicherten Datei; ein Akteur der Szene spielt immer eine Datei auf der Stelle.",
       "autoScaleHint": "Passt die Verschiebung des Beckens der Größe des Charakters an, anhand des Verhältnisses der Oberkörper, vom Becken bis zum Kopf. Ohne Haken stellen Sie dieses Verhältnis selbst ein.",

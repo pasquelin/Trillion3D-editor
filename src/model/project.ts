@@ -309,6 +309,10 @@ export function safeFileName(name: string): string {
   return cleaned || 'Untitled'
 }
 
+/** The name a compile gives the model of `source`, its folder's: `Lamp` for `Models/Lamp.glb`. */
+export const sourceModelName = (source: string): string =>
+  safeFileName(basename(source).replace(/\.[^.]+$/, ''))
+
 /** The document extension `name` ends with, as it is spelt there — `.ui.json` — or null. */
 export function documentExtensionOf(name: string): string | null {
   const lower = name.toLowerCase()

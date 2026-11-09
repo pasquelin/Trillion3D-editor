@@ -23,7 +23,11 @@
       "hlodLayer": "HLOD katmanı"
     },
     "model": {
+      "reading": "Model okunuyor…",
+      "uploading": "Model MCP köprüsüne gönderiliyor…",
+      "queued": "Model derleme sırasını bekliyor…",
       "compiling": "Model derleniyor…",
+      "writing": "Derlenmiş model yazılıyor…",
       "notCompiled": "Bu model derlenemedi: nedenini Çıktı Günlüğü açıklıyor.",
       "details": "Ayrıntılar, model derlendikten sonra görünür."
     },

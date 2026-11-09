@@ -70,6 +70,8 @@
       "label": "Vista previa del personaje",
       "starting": "Iniciando el motor…",
       "waiting": "Esperando al personaje…",
+      "loading": "Leyendo y adaptando el movimiento…",
+      "loadingShare": "Cargando el modelo… {{percent}}",
       "unsupported": "Este navegador no tiene WebGPU: la vista previa no se puede mostrar.",
       "failed": "No se ha podido cargar este personaje.",
       "origins": {
@@ -88,7 +90,6 @@
       "otherModelHint": "Otro modelo compilado del proyecto: sus clips se adaptan al esqueleto de este personaje.",
       "noModel": "Ninguno",
       "noOtherModel": "Ningún otro modelo compilado en este proyecto.",
-      "loading": "Leyendo y adaptando el movimiento…",
       "positionHint": "El instante del movimiento mostrado en la vista, en segundos; mover el cursor pone la vista previa en pausa.",
       "rootHint": "En el sitio: la cadera conserva su posición en el suelo y solo se mueve su altura; para un personaje que el juego hace caminar. Con desplazamiento (root motion): avanza como en el movimiento, en la vista previa y en el archivo guardado; un actor de la escena reproduce siempre un archivo en el sitio.",
       "autoScaleHint": "Adapta el desplazamiento de la cadera al tamaño del personaje, según la proporción de los torsos, de la cadera a la cabeza. Desmarcado, esa proporción se ajusta a mano.",

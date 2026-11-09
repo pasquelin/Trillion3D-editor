@@ -94,9 +94,13 @@
       "confirm": "清空回收站"
     },
     "zipProject": {
-      "title": "作为新项目打开？",
-      "message": "“{{name}}”包含一个完整的项目。要把它作为新项目打开，还是把其中的文件导入当前项目？",
-      "confirm": "作为项目打开"
+      "title": "导入项目",
+      "message": "“{{name}}”包含一个完整的项目。要将其作为新项目打开，还是把其中的文件添加到当前已打开的项目？",
+      "newProject": "新建项目",
+      "newProjectHint": "用这个 zip 单独创建一个项目，并在其位置打开它，包括其起始场景和设置。此处尚未保存的工作会先被处理。",
+      "intoOpen": "添加到已打开的项目",
+      "intoOpenHint": "将 zip 中的场景、模型、图像… 归入本项目的文件夹，项目保持打开并保留其设置。不会覆盖任何内容：名称已被占用的条目会加上编号，zip 中的场景也随之更名。",
+      "projectChanged": "项目在导入过程中被关闭或更换：zip 的其余内容未被添加。"
     },
     "log": {
       "imported": "已导入 {{path}}",
@@ -109,7 +113,13 @@
       "dropNotCompiled": "“{{name}}”未放置：无法编译。该文件仍保留在项目中，可再次尝试。",
       "dropMissed": "“{{name}}”未放置：场景在准备期间发生了变化，或其被放置到的 Actor 已不在场景中。它仍保留在项目中，可再次拖放。",
       "pullProjectBack": "项目在下载期间被关闭或更改，随后重新打开：此时尚未下载的资源仍保留在素材库中。",
-      "pullProjectChanged": "项目在下载期间被关闭或更改：尚未下载的资源仍保留在素材库中，且未进行任何编译。"
+      "pullProjectChanged": "项目在下载期间被关闭或更改：尚未下载的资源仍保留在素材库中，且未进行任何编译。",
+      "zipMerged_one": "已将 {{file}} 中的一个文件添加到项目",
+      "zipMerged_many": "已将 {{file}} 中的 {{count}} 个文件添加到项目",
+      "zipMerged_other": "已将 {{file}} 中的 {{count}} 个文件添加到项目",
+      "zipRenamed_one": "zip 中有一个条目因其名称已在项目中被占用而加上了编号",
+      "zipRenamed_many": "zip 中有 {{count}} 个条目因其名称已在项目中被占用而加上了编号",
+      "zipRenamed_other": "zip 中有 {{count}} 个条目因其名称已在项目中被占用而加上了编号"
     },
     "image": {
       "pixels": "{{width}} × {{height}} 像素",

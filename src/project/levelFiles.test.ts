@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { addActors } from '@/model/edits'
 import { emptyLevel, meshActor } from '@/model/factory'
 import type { Level } from '@/model/level'
@@ -11,10 +11,11 @@ import {
   undoLevel,
   useLevelStore,
 } from '@/stores/level'
-import { projectFs, useProjectStore } from '@/stores/project'
+import { ProjectChanged, projectFs, useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { openInStore } from '@/testing/project-fixtures'
 import { readJson } from '@/vfs/types'
-import { saveLevel, saveLevelAs } from './levelFiles'
+import { createLevelFile, saveLevel, saveLevelAs } from './levelFiles'
 
 /** A scene saved while the person goes on working: the autosave runs under a gizmo's drag. */
 
@@ -54,7 +55,7 @@ const fileOf = async (path: string) => {
 }
 
 beforeEach(() => {
-  useProjectStore.setState({ fs: memoryFileSystem() })
+  openInStore(memoryFileSystem())
   openLevel(SCENE, emptyLevel('Main'))
 })
 
@@ -190,5 +191,59 @@ describe('a save under another name', () => {
 
     expect(useLevelStore.getState().path).toBe('Scenes/Other.scene.json')
     expect((await fileOf(path)).name).toBe('Copy')
+  })
+})
+
+describe('a new scene', () => {
+  it('takes back nothing it never wrote, called off once its project was left', async () => {
+    const left = projectFs()
+    const made = createLevelFile('Arena', {}, async () => {
+      // Another tab of the project writes a scene of that name; this one then opens another.
+      await left.write('Scenes/Arena.scene.json', '{}')
+      openInStore(memoryFileSystem(), 'other')
+      return false
+    })
+
+    await expect(made).rejects.toThrow(ProjectChanged)
+    expect(await left.stat('Scenes/Arena.scene.json')).not.toBeNull()
+  })
+
+  it('writes over no scene another tab wrote while the question stayed open', async () => {
+    const files = projectFs()
+    const made = createLevelFile('Arena', {}, async () => {
+      // Past the hold other tabs keep, one of them makes a scene of that name.
+      await files.write('Scenes/Arena.scene.json', '{ "theirs": true }')
+      return true
+    })
+
+    await expect(made).rejects.toThrow('already exists')
+    expect(await readJson(files, 'Scenes/Arena.scene.json')).toEqual({ theirs: true })
+  })
+
+  it('lays nothing more once another project opens while its files are laid', async () => {
+    const left = projectFs()
+    const opened = memoryFileSystem()
+    const write = left.write.bind(left)
+    const laid: string[] = []
+    vi.spyOn(left, 'write').mockImplementation(async (path, data) => {
+      // Role folders' markers and the index aside, what the template lays.
+      if (!path.startsWith('.') && !path.includes('/.')) {
+        laid.push(path)
+        // The first file laid, the person opens another project.
+        openInStore(opened, 'other')
+      }
+      return write(path, data)
+    })
+
+    const made = createLevelFile(
+      'Arena',
+      { template: 'thirdPerson', open: false },
+      async () => true,
+    )
+
+    await expect(made).rejects.toThrow(ProjectChanged)
+    expect(laid).toHaveLength(1)
+    expect(await opened.list('')).toEqual([])
+    expect(await left.stat('Scenes/Arena.scene.json')).toBeNull()
   })
 })

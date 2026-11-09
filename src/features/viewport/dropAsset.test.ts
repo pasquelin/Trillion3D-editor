@@ -44,9 +44,9 @@ vi.mock('@/stores/project', async importOriginal => ({
   ...(await importOriginal<typeof import('@/stores/project')>()),
   projectFs: () => ({}),
 }))
-vi.mock('@/features/compile/jobs', () => ({
+vi.mock('@/features/compile/jobs', () => ({ waitForJob: mocks.waitForJob }))
+vi.mock('@/features/compile/modelSource', () => ({
   modelFolderOf: (source: string) => source.replace(/\.[^.]+$/, ''),
-  waitForJob: mocks.waitForJob,
 }))
 // The scene's objects carry their actor's id: here, every hit falls on the box.
 vi.mock('@/runtime/build', () => ({ actorIdOf: () => 'box' }))

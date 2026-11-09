@@ -1,18 +1,28 @@
 import { describe, expect, it } from 'vitest'
 import schemaText from '../../../public/engine/schema.json?raw'
+import type { JsonValue } from '@/model/level'
 import {
   ancestorsOf,
+  assignOf,
   expertHlod,
   hlodRefusal,
+  loopsBack,
+  NO_SETTINGS,
+  objectRulesOf,
   objectSettingsOf,
+  othersMaySet,
+  parentChoices,
   renameGrid,
   renameLayer,
   withGrids,
   withLayers,
   withObjectSettings,
-  type Options,
+  writtenDistance,
   type HlodLayer,
-  parentChoices,
+  type ObjectKey,
+  type ObjectSettings,
+  type Options,
+  type SettingFields,
 } from './hlodModel'
 import { OptionsInput } from './options'
 
@@ -213,9 +223,29 @@ describe('the layers', () => {
     })
     expect(next.partitionGrids).toEqual([{}, { name: 'Far', hlodLayers: ['hlod0', 'Far'] }])
   })
+
+  it('leave rules of a form they do not read as they are, through an edit or a rename', () => {
+    const asObject = { hlod: { levels: 2, assign: { match: 'Tree', layer: 'hlod1' } } }
+    const asNames = { ...EXPERT, hlod: { ...expertHlod(EXPERT.hlod), assign: ['Tree'] } }
+
+    expect(withLayers(asObject, [{ name: 'hlod0' }]).hlod).toMatchObject({
+      assign: { match: 'Tree', layer: 'hlod1' },
+    })
+    expect(renameLayer(asNames, 'hlod1', 'Far').hlod).toMatchObject({ assign: ['Tree'] })
+  })
 })
 
 describe('the grids', () => {
+  it('refuse grids while loading by zones is off, but turn it back on with none', () => {
+    expect(() => withGrids({ partitionGrid: false }, [{ loadingRange: 300 }])).toThrow()
+    expect(withGrids({ partitionGrid: false }, [])).toEqual({})
+    // The default grid it brings back is one a rule may name.
+    const named = { objectSettings: { objects: [{ match: 'A', runtimeGrid: 'MainPartition' }] } }
+    expect(withGrids({ partitionGrid: false, ...named }, []).objectSettings).toEqual(
+      named.objectSettings,
+    )
+  })
+
   it('replace the one partitionGrid, an object let go of a grid no longer listed', () => {
     const next = withGrids({ ...EXPERT, partitionGrid: { cellSize: 64 } }, [{ cellSize: 64 }])
     expect(next.partitionGrid).toBeUndefined()
@@ -229,6 +259,138 @@ describe('the grids', () => {
     expect(next.objectSettings).toEqual({
       objects: [{ match: 'Tower', runtimeGrid: 'Towers', spatiallyLoaded: false }],
     })
+  })
+
+  it('rename the default grid, unwritten, writing it down with its name, rules following', () => {
+    const rules = { objectSettings: { objects: [{ match: 'Rock', runtimeGrid: 'MainPartition' }] } }
+    const next = renameGrid(rules, 'MainPartition', 'Base')
+
+    expect(next.partitionGrids).toEqual([{ name: 'Base' }])
+    expect(next.objectSettings).toEqual({ objects: [{ match: 'Rock', runtimeGrid: 'Base' }] })
+  })
+
+  it('leave rules of a form they do not read as they are, and refuse to write over them', () => {
+    const odd = { objectSettings: { runtimeGrid: 'Far', objects: { Rock: true } } }
+    const oddEntry = { objectSettings: { objects: ['oops', { match: 'A', runtimeGrid: 'Far' }] } }
+
+    expect(withGrids(odd, [{}]).objectSettings).toEqual(odd.objectSettings)
+    expect(withGrids(oddEntry, [{}]).objectSettings).toEqual(oddEntry.objectSettings)
+    expect(() => withObjectSettings(odd, { node: 'Tree' }, { farField: true })).toThrow()
+  })
+
+  it('refuse to write over a setting that is no record, or HLOD rules that are no list', () => {
+    const notRecord = { objectSettings: 'Far' }
+    const oddAssign = { hlod: { layers: [{ name: 'hlod0' }], assign: { Tree: 'hlod0' } } }
+
+    expect(() => withObjectSettings(notRecord, { node: 'Tree' }, { farField: true })).toThrow(
+      /objectSettings is not a list of rules/,
+    )
+    expect(() => withObjectSettings(oddAssign, { node: 'Tree' }, { hlodLayer: 'hlod0' })).toThrow(
+      /hlod\.assign is not a list of rules/,
+    )
+  })
+
+  it('keep the other end of the draw distance the object draws at, whichever rule gives it', () => {
+    const tree = { node: 'Tree' }
+    const under = { settings: { ...NO_SETTINGS, drawDistance: { min: 10, max: 200 } } }
+    const besides = { ...under, over: NO_SETTINGS }
+    const typed = withObjectSettings({}, tree, { drawDistance: { max: 100 } }, besides)
+    const ownRule = { objectSettings: { objects: [{ match: 'Tree', drawDistance: { min: 5 } }] } }
+    const own = withObjectSettings(ownRule, tree, { drawDistance: { max: 100 } }, besides)
+    const shadowed = withObjectSettings(
+      ownRule,
+      tree,
+      { drawDistance: { max: 100 } },
+      {
+        ...under,
+        over: { ...NO_SETTINGS, drawDistance: { min: 20, max: 300 } },
+      },
+    )
+
+    expect(objectSettingsOf(typed, tree).drawDistance).toEqual({ min: 10, max: 100 })
+    expect(objectSettingsOf(own, tree).drawDistance).toEqual({ min: 5, max: 100 })
+    expect(objectSettingsOf(shadowed, tree).drawDistance).toEqual({ min: 20, max: 100 })
+  })
+
+  it('refuse to write over a draw distance of a form the compiler does not read', () => {
+    const odd = { objectSettings: { objects: [{ match: 'Tree', drawDistance: 300 }] } }
+
+    expect(() => withObjectSettings(odd, { node: 'Tree' }, { drawDistance: { min: 20 } })).toThrow(
+      /drawDistance is not min and max metres/,
+    )
+    expect(
+      objectSettingsOf(withObjectSettings(odd, { node: 'Tree' }, { farField: true }), {
+        node: 'Tree',
+      }).farField,
+    ).toBe(true)
+    // Taken away or set whole, nothing it reads is lost.
+    const cleared = withObjectSettings(odd, { node: 'Tree' }, { drawDistance: null })
+    expect(cleared.objectSettings).toBeUndefined()
+  })
+
+  it('read and keep a distance tested per instance, or with an end left null', () => {
+    const tree = { node: 'Tree' }
+    const rule = (drawDistance: JsonValue) => ({
+      objectSettings: { objects: [{ match: 'Tree', drawDistance }] },
+    })
+    const typed = (options: Options) =>
+      objectSettingsOf(withObjectSettings(options, tree, { drawDistance: { min: 5 } }), tree)
+
+    expect(typed(rule({ max: 50, perInstance: true })).drawDistance).toEqual({
+      min: 5,
+      max: 50,
+      perInstance: true,
+    })
+    expect(objectSettingsOf(rule({ min: null, max: 50 }), tree).drawDistance).toEqual({ max: 50 })
+    expect(typed(rule({ min: null, max: 50 })).drawDistance).toEqual({ min: 5, max: 50 })
+  })
+
+  it('write the same distance over any other, both ends given, however it is tested', () => {
+    const under = (drawDistance: ObjectSettings['drawDistance']) => ({
+      settings: { ...NO_SETTINGS, drawDistance },
+      over: NO_SETTINGS,
+    })
+    const both = { min: 5, max: 50 }
+
+    expect(writtenDistance(NO_SETTINGS, both, under(false))).toEqual(both)
+    expect(writtenDistance(NO_SETTINGS, both, under({ max: 100 }))).toEqual(both)
+    expect(writtenDistance(NO_SETTINGS, both, under({ max: 100, perInstance: true }))).toEqual({
+      ...both,
+      perInstance: true,
+    })
+  })
+
+  it('tell, with no listing, whether a rule besides the object’s own may set a field of it', () => {
+    const rules = (...objects: JsonValue[]) => ({ objectSettings: { objects } })
+    const tree = { node: 'Tree' }
+    const may = (options: Options, key: ObjectKey = tree) => othersMaySet(options, key, 'farField')
+
+    expect(may(rules({ match: 'Tree', farField: true }))).toBe(false)
+    expect(may(rules({ match: 'Tree' }, { match: 'Rock', farField: true }))).toBe(false)
+    expect(may(rules({ match: { index: 3 }, farField: true }))).toBe(true)
+    expect(may(rules({ match: { node: { regex: '^T' } }, farField: true }))).toBe(true)
+    expect(may(rules({ match: { node: { regex: '^T' } }, hlodInclude: false }))).toBe(false)
+    expect(may(rules({ match: { index: 2 }, farField: true }), { index: 3 })).toBe(false)
+  })
+
+  it('take no distance from one the compiler does not read, nor let it shadow their own', () => {
+    const rules = objectRulesOf({
+      objects: [
+        { match: { node: { regex: '^Tree' } }, drawDistance: { min: '5' } },
+        { match: 'Tree', drawDistance: { min: 10, max: 100 } },
+      ],
+    })
+
+    expect(rules.inherited({ index: 0, name: 'Tree' }, { node: 'Tree' }).over.drawDistance).toBe(
+      null,
+    )
+  })
+
+  it('take the setting for every object along too, as a rule matching all', () => {
+    const every = { ...EXPERT, objectSettings: { runtimeGrid: 'Far' } }
+
+    expect(renameGrid(every, 'Far', 'Towers').objectSettings).toEqual({ runtimeGrid: 'Towers' })
+    expect(withGrids(every, [{}]).objectSettings).toBeUndefined()
   })
 })
 
@@ -246,7 +408,9 @@ describe('the layers above a layer', () => {
       { name: 'b', parent: 'a' },
     ]
 
-    expect(ancestorsOf(loop, 'a')).toEqual(['b', 'a'])
+    expect(ancestorsOf(loop, 'a')).toEqual(['b'])
+    expect(loopsBack(loop, 'a')).toBe(true)
+    expect(loopsBack(chain, 'a')).toBe(false)
   })
 })
 
@@ -266,5 +430,151 @@ describe('what a layer may name as parent', () => {
     ]
 
     expect(parentChoices(loop, 'a', 'b')).toEqual(['b'])
+  })
+})
+
+describe('the rules of a model’s objects', () => {
+  it('read a pattern as the compiler does, and doubt only what no rule before settles', () => {
+    const rules = objectRulesOf({
+      objects: [
+        { match: { node: 'Rock' }, runtimeGrid: 'Near', spatiallyLoaded: true },
+        { match: { node: { regex: '(?i)^tree' } }, runtimeGrid: 'Far' },
+        { match: { node: { regex: '(?<=x' } }, runtimeGrid: 'Far' },
+        { match: { mesh: 'Bush' }, runtimeGrid: 'Far' },
+      ],
+    })
+    const LOADING: SettingFields = ['spatiallyLoaded', 'runtimeGrid']
+
+    // An inline flag, as Rust writes it, folds the case here too.
+    expect(rules.of({ index: 1, name: 'TREE' }, LOADING).settings.runtimeGrid).toBe('Far')
+    // A source this page cannot read, or a mesh, may name a wall: unsure.
+    expect(rules.of({ index: 2, name: 'Wall' }, LOADING).unsure).toBe(true)
+    // The rock's own rule settles both: the rules that may name it change nothing.
+    expect(rules.of({ index: 0, name: 'Rock' }, LOADING).unsure).toBe(false)
+  })
+
+  it('doubt a rule the compiler would refuse, and keep a hand’s order of rules', () => {
+    const refused: JsonValue[] = [
+      { match: { node: { regex: 'Tree', flags: 'x' } }, runtimeGrid: 'Far' },
+      { match: { node: { regex: '^Tree\\z' } }, runtimeGrid: 'Far' },
+      { match: { nodes: 'Tree' }, runtimeGrid: 'Far' },
+      { match: { index: '0' }, runtimeGrid: 'Far' },
+      { match: { index: 1.5 }, runtimeGrid: 'Far' },
+      { runtimeGrid: 'Far' },
+      { match: { node: { regex: 'Tree', flags: 1 } }, runtimeGrid: 'Far' },
+      { match: { node: { regex: '^Tree(?!_LOD)' } }, runtimeGrid: 'Far' },
+    ]
+    for (const rule of refused)
+      expect(objectRulesOf({ objects: [rule] }).of({ index: 0, name: 'Tree' }).unsure).toBe(true)
+
+    // A rule before the tree's own wins over it, as the compiler reads them in order.
+    const ordered = objectRulesOf({
+      objects: [
+        { match: { node: { regex: '^Tree' } }, spatiallyLoaded: false },
+        { match: 'Tree1', spatiallyLoaded: true },
+      ],
+    })
+    expect(ordered.of({ index: 0, name: 'Tree1' }).settings.spatiallyLoaded).toBe(false)
+    expect(
+      ordered.inherited({ index: 0, name: 'Tree1' }, { node: 'Tree1' }).over.spatiallyLoaded,
+    ).toBe(false)
+  })
+
+  it('say what lies under an object’s own rule is unsure when a rule after it may name it', () => {
+    const after = objectRulesOf({
+      objects: [
+        { match: 'Tree', farField: true },
+        { match: { mesh: 'Leaves' }, farField: false },
+      ],
+    })
+
+    expect(after.inherited({ index: 0, name: 'Tree' }, { node: 'Tree' }).unsure).toBe(true)
+    expect(after.of({ index: 0, name: 'Tree' }).unsure).toBe(false)
+  })
+
+  it('put an object in the layer of the first assign rule naming it, as the compiler does', () => {
+    const options: Options = {
+      hlod: {
+        layers: [{ name: 'A' }, { name: 'B' }],
+        default: 'A',
+        assign: [
+          { match: { node: { regex: '^Ro' } }, layer: 'A' },
+          { match: 'Rock', layer: 'B' },
+        ],
+      },
+    }
+
+    expect(assignOf(options, { index: 0, name: 'Rock' }, { node: 'Rock' })).toEqual({
+      shown: 'A',
+      besides: 'A',
+      unsure: false,
+    })
+  })
+
+  it('say the layer under its own rule is unsure when a rule after it may name the object', () => {
+    const options: Options = {
+      hlod: {
+        layers: [{ name: 'A' }, { name: 'B' }],
+        assign: [
+          { match: { node: 'Tree' }, layer: 'A' },
+          { match: { mesh: 'Leaves' }, layer: 'B' },
+        ],
+      },
+    }
+
+    expect(assignOf(options, { index: 0, name: 'Tree' }, { node: 'Tree' })).toEqual({
+      shown: 'A',
+      besides: null,
+      unsure: true,
+    })
+  })
+
+  it('take an object out of a simple form the compiler refuses, and say why none goes in', () => {
+    const refused: Options = {
+      hlod: { levels: 0, assign: [{ match: { node: 'A' }, layer: 'hlod1' }] },
+    }
+
+    expect(objectSettingsOf(refused, { node: 'A' }).hlodLayer).toBe('hlod1')
+    expect(withObjectSettings(refused, { node: 'A' }, { hlodLayer: null }).hlod).toEqual({
+      levels: 0,
+    })
+    expect(() => withObjectSettings(refused, { node: 'A' }, { hlodLayer: 'hlod0' })).toThrow(
+      /levels must be a whole number/,
+    )
+    const mixed: Options = { hlod: { layers: [{ name: 'hlod0' }], levels: 4 } }
+    expect(() => withObjectSettings(mixed, { node: 'A' }, { hlodLayer: 'hlod0' })).toThrow(
+      /levels belongs to the simple form/,
+    )
+  })
+
+  it('keep the rules of a simple form the compiler refuses through a change of layers', () => {
+    const refused: Options = { hlod: { levels: 300, assign: [{ match: 'A', layer: 'hlod0' }] } }
+
+    expect(withLayers(refused, [{ name: 'hlod0' }]).hlod).toEqual({
+      layers: [{ name: 'hlod0' }],
+      assign: [{ match: 'A', layer: 'hlod0' }],
+    })
+    // Its default, refused, names no layer of the new list.
+    expect(withLayers({ hlod: { default: 'hlod0' } }, [{ name: 'hlod0' }]).hlod).toEqual({
+      layers: [{ name: 'hlod0' }],
+    })
+  })
+
+  it('count every rule naming the object as its own, as a write of its layer takes them all', () => {
+    const options: Options = {
+      hlod: {
+        layers: [{ name: 'A' }, { name: 'B' }],
+        assign: [
+          { match: { node: 'Rock' }, layer: 'A' },
+          { match: { node: 'Rock' }, layer: 'B' },
+        ],
+      },
+    }
+
+    expect(assignOf(options, { index: 0, name: 'Rock' }, { node: 'Rock' })).toEqual({
+      shown: 'A',
+      besides: null,
+      unsure: false,
+    })
   })
 })

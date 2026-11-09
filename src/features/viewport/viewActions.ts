@@ -1,10 +1,10 @@
 import { z } from 'zod'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { hideIn, isolating, NOTHING_ISOLATED } from '@/engines/scene/isolation'
-import { requireViewport, viewportUnavailable } from '@/engine/viewportRegistry'
+import { currentViewport, requireViewport, viewportUnavailable } from '@/engine/viewportRegistry'
 import { setTransforms } from '@/model/edits'
 import { actorById, topmost } from '@/model/hierarchy'
-import { useEditorStore } from '@/stores/editor'
+import { NO_HLOD_VIEW, useEditorStore } from '@/stores/editor'
 import { actorsAsked, editLevel, noLevel, requireLevel, useLevelStore } from '@/stores/level'
 import { isolationFor, isolationReport, toggledIsolation } from './levelIsolation'
 import { ShowFlagsInput } from './showFlags'
@@ -80,12 +80,43 @@ export const VIEW_ACTIONS: ActionDef[] = [
     name: 'viewport.setGameView',
     title: 'actions.viewport.setGameView',
     description:
-      'Game view: the editor viewport shows the level as the game will, without the grid, the bodies of lamps, cameras and player starts, the volumes, the selection outline or the transform handles. on: true or false, absent toggles. Kept for the visit. Returns { gameView }.',
+      "Game view: the editor viewport shows the level as the game will, without the grid, the bodies of lamps, cameras and player starts, the volumes, the selection outline or the transform handles, and streamed at the game's loading distances — outside it, the edit view loads farther as its camera backs away, so a scene zoomed out shows whole. on: true or false, absent toggles. Kept for the visit. Returns { gameView }.",
     input: z.object({ on: z.boolean().optional() }),
     risk: 'read',
     run: ({ on }) => {
       useEditorStore.setState(state => ({ gameView: on ?? !state.gameView }))
       return { gameView: useEditorStore.getState().gameView }
+    },
+  }),
+  defineAction({
+    name: 'viewport.showHlodLevel',
+    title: 'actions.viewport.showHlodLevel',
+    description:
+      "Shows one HLOD stage in the editor viewport, whatever the distance — what the eye of a stage in Details › HLOD does. Without actor (the scene's eyes), wherever the view reaches: level 0 the objects themselves, n (1 to 255) the stand-ins of HLOD level n alone; a model with no level n draws none of its streamed parts. Before the scene's HLOD is built (level.buildHlod) the engine draws the stand-ins of one model, the first loaded with HLOD; once built, those of the whole scene. With actor (a model actor's eyes): that actor's stand-in alone, on the cell of the built scene that holds it at that level (0 its objects as they are) — every other streamed cell drawing nothing meanwhile, the objects in no cell still drawn; the stand-ins of buildings sharing a cell are merged, so its neighbours in that cell show with it. It needs the scene's HLOD built and up to date: standIn says whether the built scene holds the actor at that level now. -1 gives each level back its distance, as the game does. stage: the stage row that asks (0 the objects, n + 1 HLOD level n — « Grouped » is level 0, drawn as the objects), the one eye lit; by default the level's own row. A way of looking: the scene and the project are not changed, and it is let go when a scene opens or a game starts. Returns { hlodLevel, stage, actor, standIn }.",
+    input: z.object({
+      level: z.number().int().min(-1).max(255),
+      stage: z.number().int().min(0).max(256).optional(),
+      actor: z.string().min(1).optional().describe('A model actor id (level.get lists them)'),
+    }),
+    risk: 'read',
+    run: ({ level, stage, actor }) => {
+      if (level < 0) {
+        useEditorStore.setState({ hlodView: NO_HLOD_VIEW })
+        return { hlodLevel: -1, stage: null, actor: null, standIn: null }
+      }
+      if (stage !== undefined && Math.max(0, stage - 1) !== level)
+        throw new Error(`Stage ${stage} shows level ${Math.max(0, stage - 1)}, not ${level}`)
+      if (actor !== undefined && actorById(requireLevel(), actor)?.kind !== 'model')
+        throw new Error(`${actor} is no model actor of the open scene: only a model has stand-ins`)
+      const view = { level, stage: stage ?? (level === 0 ? 0 : level + 1), actor: actor ?? null }
+      useEditorStore.setState({ hlodView: view })
+      const levels = actor === undefined ? null : currentViewport()?.hlodLevelsOf(actor)
+      return {
+        hlodLevel: level,
+        stage: view.stage,
+        actor: view.actor,
+        standIn: levels ? levels.includes(level) : null,
+      }
     },
   }),
   defineAction({

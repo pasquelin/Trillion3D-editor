@@ -51,10 +51,10 @@ export function normalizePath(path: string): string {
   return out.join('/')
 }
 
-/** `path` made clean (`normalizePath`), or null for one that climbs above the project. */
-export function normalizedOrNull(path: string): string | null {
+/** `path` cleaned as the project names it; null for none: empty, or climbing above the project. */
+export function projectPathOf(path: string): string | null {
   try {
-    return normalizePath(path)
+    return normalizePath(path) || null
   } catch {
     return null
   }

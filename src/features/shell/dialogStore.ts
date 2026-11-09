@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { create } from 'zustand'
 import type { SettingsSectionId } from '@/features/settings/sections'
 import type { CreatableKind, NewDocumentAsk } from '@/features/document/creatable'
@@ -47,11 +48,17 @@ export type DialogRequest = { id: number } & (
   /** ADS's file information window, on one project path. */
   | { kind: 'fileInfo'; path: string; resolve: () => void }
   | { kind: 'bulkRename'; paths: readonly string[]; resolve: () => void }
+  /** A project zip brought in while a project is open: a project of its own, or into this one. */
+  | { kind: 'zipImport'; name: string; resolve: (into: ZipInto | null) => void }
   /** The motions of one compiled model, by its manifest. */
   | { kind: 'characterAnimation'; path: string; resolve: () => void }
   /** `asked` counts the requests: asked again while open, the window moves to `section`. */
   | { kind: 'settings'; section?: SettingsSectionId; asked: number; resolve: () => void }
 )
+
+/** Where a project zip goes: a new project of its own, or the open one. */
+export const ZipInto = z.enum(['new', 'open'])
+export type ZipInto = z.infer<typeof ZipInto>
 
 /** What to do with a document that has unsaved work — ADS's `CloseChoice`. */
 export type CloseChoice = 'save' | 'discard' | 'cancel'
@@ -110,6 +117,11 @@ export function askCloseChoice(
   labels?: ChoiceLabels,
 ): Promise<CloseChoice> {
   return new Promise(resolve => push({ kind: 'choice', title, message, labels, resolve }))
+}
+
+/** Where the project zip `name` goes, asked of the person; null when they let it be. */
+export function askZipImport(name: string): Promise<ZipInto | null> {
+  return new Promise(resolve => push({ kind: 'zipImport', name, resolve }))
 }
 
 /**

@@ -41,7 +41,9 @@
       "setPartitionGrids": "Atur kisi pemuatan adegan",
       "renamePartitionGrid": "Ganti nama kisi adegan",
       "setActorPartition": "Atur HLOD dan pemuatan aktor",
-      "setDefaultHlodLayer": "Pilih lapisan HLOD adegan"
+      "setDefaultHlodLayer": "Pilih lapisan HLOD adegan",
+      "setHlodForever": "Gambar model HLOD terakhir pada jarak berapa pun",
+      "buildHlod": "Bangun HLOD adegan"
     },
     "project": {
       "list": "Daftar proyek",
@@ -74,6 +76,7 @@
       "isolate": "Isolasi di tampilan",
       "showAll": "Tampilkan semua di tampilan",
       "setGameView": "Tampilan game",
+      "showHlodLevel": "Tampilkan tingkat HLOD",
       "setProjection": "Proyeksi",
       "setShowFlags": "Flag tampilan",
       "setLens": "Lensa kamera",
@@ -203,6 +206,7 @@
     },
     "compile": {
       "model": "Kompilasi model",
+      "prepare": "Siapkan model yang hilang",
       "jobs": "Pekerjaan kompilasi",
       "wait": "Tunggu kompilasi",
       "cancel": "Batalkan kompilasi",

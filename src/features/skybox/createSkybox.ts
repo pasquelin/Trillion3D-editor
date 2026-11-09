@@ -1,7 +1,7 @@
 import { createSkyboxContent, type SkyboxContent } from '@shared/domain/skybox'
 import { isAtOrUnder } from '@shared/domain/folder'
 import { SKYBOX_EXTENSION } from '@/model/project'
-import { newDocumentPath } from '@/project/documentPaths'
+import { making, newDocumentPath } from '@/project/documentPaths'
 import { roleFolderOf, writeFolderFor } from '@/project/roleFolders'
 import { projectFs } from '@/stores/project'
 import { skyboxDocuments } from './skyboxDocuments'
@@ -17,20 +17,21 @@ export async function createSkyboxFile(options: {
   /** What it hangs from the start, for a sky made of a file: written with it, so nothing is unsaved. */
   starts?: Pick<SkyboxContent, 'source' | 'generation'>
 }): Promise<{ path: string; content: SkyboxContent }> {
+  const files = projectFs()
   const folder = await writeFolderFor('skyboxes', options.folder)
   const home = roleFolderOf('skyboxes')
   if (!isAtOrUnder(folder, home))
     throw new Error(
       `A sky's file is known by its folder: ${folder} is outside the skyboxes folder, ${home}, and it would read as a model there.`,
     )
-  await projectFs().mkdir(folder)
   const path = await newDocumentPath({
     name: options.name,
     stem: 'Sky',
     folder,
     extension: SKYBOX_EXTENSION,
+    files,
   })
   const content = { ...createSkyboxContent(), ...options.starts }
-  await skyboxDocuments.create(path, content)
+  await making(path, () => skyboxDocuments.create(path, content))
   return { path, content }
 }

@@ -33,10 +33,39 @@ describe('the quality settings', () => {
 })
 
 describe('engine.setQuality', () => {
-  it('merges a resolution into the one in place, and asks the native mode when none is', () => {
-    expect(nextQuality(undefined, { resolution: { dynamic: true } }).resolution).toEqual({
+  it('makes the engine’s own resolution dynamic, and fixed again, without asking a mode', () => {
+    const auto = nextQuality(undefined, { resolution: { dynamic: true } })
+    expect(auto.resolution).toEqual({ mode: 'native', standard: true, dynamic: true })
+    expect(nextQuality(auto, { resolution: { dynamic: false } })).not.toHaveProperty('resolution')
+    // A mode or a scale asked on it leaves the engine's own.
+    expect(nextQuality(auto, { resolution: { scale: 0.8 } }).resolution).toEqual({
       mode: 'native',
+      scale: 0.8,
       dynamic: true,
+    })
+    expect(nextQuality(auto, { resolution: { mode: 'fast' } }).resolution).toEqual({
+      mode: 'fast',
+      dynamic: true,
+    })
+  })
+
+  it('gives the engine its own back, Dynamic kept, and draws a whole 33 % at the third', () => {
+    const fast = { resolution: { mode: 'fast', scale: 0.6, dynamic: true } }
+    expect(nextQuality(fast, { resolution: { standard: true } }).resolution).toEqual({
+      mode: 'native',
+      standard: true,
+      dynamic: true,
+    })
+    expect(nextQuality(undefined, { resolution: { scale: 0.33 } }).resolution).toEqual({
+      mode: 'native',
+      scale: 1 / 3,
+    })
+  })
+
+  it('merges a resolution into the one in place, and asks the native mode for a scale alone', () => {
+    expect(nextQuality(undefined, { resolution: { scale: 0.7 } }).resolution).toEqual({
+      mode: 'native',
+      scale: 0.7,
     })
     const current = { resolution: { mode: 'fast', scale: 0.6 } }
     expect(nextQuality(current, { resolution: { dynamic: true } }).resolution).toEqual({
@@ -82,9 +111,9 @@ describe('engine.setQuality', () => {
     ).toEqual([])
   })
 
-  it('refuses a scale the engine would draw at its floor anyway', () => {
-    expect(ResolutionChange.safeParse({ scale: 0.4 }).success).toBe(false)
-    expect(ResolutionChange.safeParse({ scale: 0.5 }).success).toBe(true)
+  it('refuses a scale under the coarsest mode’s, 33 % of the display', () => {
+    expect(ResolutionChange.safeParse({ scale: 0.3 }).success).toBe(false)
+    expect(ResolutionChange.safeParse({ scale: 0.33 }).success).toBe(true)
   })
 })
 
@@ -120,5 +149,15 @@ describe('the resolution on a world', () => {
     applyEngineSettings(world, schema, fast)
     applyEngineSettings(world, schema, {})
     expect(written).toEqual([{ mode: 'fast' }, { mode: 'native', standard: true }])
+  })
+
+  it('asks the engine’s own made dynamic as the engine names it', () => {
+    const project: Parameters<typeof worldOptionsFor>[0] = {
+      engine: { quality: { resolution: { mode: 'native', standard: true, dynamic: true } } },
+    }
+    expect(worldOptionsFor(project, null).quality).toEqual({
+      groups: {},
+      resolution: { mode: 'native', standard: true, dynamic: true },
+    })
   })
 })

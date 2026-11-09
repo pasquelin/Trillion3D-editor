@@ -94,9 +94,13 @@
       "confirm": "Kosongkan tong sampah"
     },
     "zipProject": {
-      "title": "Buka sebagai proyek baru?",
-      "message": "“{{name}}” berisi seluruh proyek. Buka sebagai proyek baru, atau impor filenya ke proyek ini?",
-      "confirm": "Buka sebagai proyek"
+      "title": "Impor proyek",
+      "message": "“{{name}}” berisi sebuah proyek utuh. Buka sebagai proyek baru, atau tambahkan file-filenya ke proyek yang terbuka?",
+      "newProject": "Proyek baru",
+      "newProjectHint": "Membuat proyek terpisah dari zip ini dan membukanya menggantikan proyek ini, dengan adegan awal dan pengaturannya. Pekerjaan yang belum disimpan di sini diselesaikan lebih dulu.",
+      "intoOpen": "Tambahkan ke proyek yang terbuka",
+      "intoOpenHint": "Menata adegan, model, gambar… dari zip ke dalam folder proyek ini, yang tetap terbuka dengan pengaturannya. Tidak ada yang ditimpa: nama yang sudah dipakai mendapat nomor, dan adegan dari zip ikut menyesuaikan.",
+      "projectChanged": "Proyek ditutup atau diubah selama impor: sisa zip tidak ditambahkan."
     },
     "log": {
       "imported": "{{path}} diimpor",
@@ -109,7 +113,13 @@
       "dropNotCompiled": "“{{name}}” tidak ditempatkan: tidak dapat dikompilasi. File tetap di proyek untuk dicoba lagi.",
       "dropMissed": "“{{name}}” tidak ditempatkan: adegan berubah selama persiapannya, atau aktor tempat ia dijatuhkan sudah tidak ada. File tetap di proyek, siap dijatuhkan lagi.",
       "pullProjectBack": "Proyek ditutup atau diubah selama pengunduhan, lalu dibuka lagi: aset yang belum diunduh sampai saat itu tetap ada di pustaka.",
-      "pullProjectChanged": "Proyek ditutup atau diubah selama pengunduhan: aset yang belum diunduh tetap ada di pustaka, dan tidak ada yang dikompilasi."
+      "pullProjectChanged": "Proyek ditutup atau diubah selama pengunduhan: aset yang belum diunduh tetap ada di pustaka, dan tidak ada yang dikompilasi.",
+      "zipMerged_one": "Satu file dari {{file}} ditambahkan ke proyek",
+      "zipMerged_many": "{{count}} file dari {{file}} ditambahkan ke proyek",
+      "zipMerged_other": "{{count}} file dari {{file}} ditambahkan ke proyek",
+      "zipRenamed_one": "Satu item dari zip mendapat nomor: namanya sudah dipakai di proyek",
+      "zipRenamed_many": "{{count}} item dari zip mendapat nomor: nama-nama mereka sudah dipakai di proyek",
+      "zipRenamed_other": "{{count}} item dari zip mendapat nomor: nama-nama mereka sudah dipakai di proyek"
     },
     "image": {
       "pixels": "{{width}} × {{height}} px",

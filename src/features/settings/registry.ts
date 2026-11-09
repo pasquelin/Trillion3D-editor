@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CUSTOM_DOLLIES,
+  CUSTOM_LEFT_DRAGS,
   CUSTOM_ORBITS,
   CUSTOM_PANS,
   DEFAULT_CUSTOM,
@@ -340,6 +341,18 @@ export const SETTING_REGISTRY: readonly SettingDescriptor[] = [
       labelKey: `settings.navigationCustomDolly.${value}`,
     })),
     source: customNavigation('dolly'),
+  },
+  {
+    path: 'three.navigationCustomLeftDrag',
+    kind: 'choice',
+    section: 'three',
+    titleKey: 'settings.navigationCustomLeftDrag.title',
+    helpKey: 'settings.navigationCustomLeftDrag.help',
+    options: CUSTOM_LEFT_DRAGS.map(value => ({
+      value,
+      labelKey: `settings.navigationCustomLeftDrag.${value}`,
+    })),
+    source: customNavigation('leftDrag'),
   },
   {
     path: 'three.navigationCustomFly',

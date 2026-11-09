@@ -459,7 +459,6 @@
     },
     "partition": {
       "title": "HLOD",
-      "defaultLayer": "Camada HLOD",
       "defaultLayerHint": "A camada que fabrica o modelo distante de cada objeto que não escolhe outra. “A cadeia padrão do motor”: suas 4 camadas, hlod0 a hlod3, as do modo simples. Solte aqui um arquivo de camada HLOD, ou “+” para criar uma.",
       "noLayer": "Cadeia padrão do motor",
       "sceneLayer": "A da cena ({{name}})",
@@ -473,12 +472,12 @@
     },
     "hlod": {
       "stages": {
-        "object": "Objeto em 3D (m)",
-        "grouped": "Agrupados (m)",
-        "near": "HLOD próximo (m)",
-        "medium": "HLOD médio (m)",
-        "far": "HLOD distante (m)",
-        "level": "Nível {{level}} (m)"
+        "object": "Objeto em 3D",
+        "grouped": "Agrupados",
+        "near": "HLOD próximo",
+        "medium": "HLOD médio",
+        "far": "HLOD distante",
+        "level": "Nível {{level}}"
       },
       "stageHints": {
         "object": "Até onde o objeto é desenhado por si mesmo, em metros. Seu detalhe diminui sozinho com a distância (a vista “Nível de detalhe” mostra isso). Além disso, seus modelos assumem.",
@@ -491,15 +490,35 @@
       "forever": "Em qualquer distância",
       "foreverHint": "Ativado, o último modelo continua desenhado em qualquer distância: um objeto configurado como “Sempre” nunca desaparece, até o horizonte.",
       "preview": "Prévia",
-      "previewWaits": "Mostrará o objeto como ele está nesta etapa. O motor ainda não gera os modelos de uma cena: a prévia virá com eles.",
+      "previewNothing": "Nada é construído nesta etapa: nenhum modelo da cena tem HLOD neste nível (compilado sem HLOD, ou com menos níveis), e os atores posicionados à mão só terão um quando o motor compilar a cena. Para ver um: clique com o botão direito em um modelo no Navegador de conteúdo › Configurações de compilação…, camadas HLOD, depois Recompilar.",
+      "previewHint": "Mostra esta etapa em toda a vista de edição, qualquer que seja a distância: a maquete assada neste nível aparece sem se afastar (Objeto em 3D e Agrupados mostram os próprios objetos). Quando os HLOD da cena estiverem construídos (Construir › Construir os HLOD), são os da cena inteira; antes disso, o motor desenha apenas os do primeiro modelo carregado com HLOD, e os outros modelos não desenham nada dele. Um segundo clique devolve a cada etapa a sua distância. Nada é salvo.",
+      "previewActorHint": "Mostra este único edifício nesta etapa, qualquer que seja a distância: a sua maquete assada neste nível nos HLOD da cena (os próprios objetos, para Objeto em 3D e Agrupados). Os edifícios de uma mesma célula compartilham a sua maquete e aparecem com ela; as outras células não aparecem nesse meio-tempo. Um segundo clique devolve a cada etapa a sua distância. Nada é salvo.",
+      "previewNotBuilt": "Os HLOD da cena não estão construídos: construa-os primeiro (Construir › Construir os HLOD). A prévia de um objeto mostra a maquete assada para a cena inteira.",
+      "previewStale": "Os HLOD da cena não estão mais atualizados: objetos mudaram desde a sua construção. Construa-os novamente (Construir › Construir os HLOD).",
+      "previewOutside": "Este objeto não está nos HLOD construídos: um objeto posicionado manualmente, animado, com script, oculto ou adicionado após a construção não entra neles.",
+      "previewNoStage": "Nada é construído nesta etapa para este objeto, ou os HLOD da cena ainda estão carregando.",
+      "builtStale_one": "Os HLOD construídos não estão mais atualizados: {{count}} objeto mudou desde então. Os objetos se desenham sozinhos até a próxima construção (Construir › Construir os HLOD).",
+      "builtStale_many": "Os HLOD construídos não estão mais atualizados: {{count}} objetos mudaram desde então. Os objetos se desenham sozinhos até a próxima construção (Construir › Construir os HLOD).",
+      "builtStale_other": "Os HLOD construídos não estão mais atualizados: {{count}} objetos mudaram desde então. Os objetos se desenham sozinhos até a próxima construção (Construir › Construir os HLOD).",
       "visible": "Visível até",
-      "visibleHint": "Até onde este objeto é visto. Uma distância: depois dela, ele desaparece, sem modelo (uma lixeira a 256 m). Senão, ele passa pelos modelos da cena, até o último, ou sempre se a cena tiver “Em qualquer distância” ativado (um prédio).",
+      "visibleHint": "Até onde este objeto é visto. Uma distância: depois dela, ele desaparece, sem modelo (uma lixeira a 256 m). Senão, ele passa pelos modelos da sua camada HLOD (a da cena, por padrão), até o último, ou sempre, se a última etapa dela for “Em qualquer distância” (um prédio).",
       "always": "Sempre",
       "expert": "Modo especialista",
       "expertHint": "Desativado: as etapas de um objeto, de perto a longe, uma distância por etapa. Ativado: todas as configurações do motor — as etapas do modo simples são a distância de carregamento do objeto, depois uma cadeia de camadas HLOD, cada uma com seu alcance. Vale para todas as seções HLOD.",
-      "foreverFrom": "de {{distance}} ao infinito",
+      "infinite": "infinita",
+      "from": "de",
+      "to": "a",
+      "fromCamera": "Desde a câmera: de muito perto, é o próprio objeto que é desenhado.",
+      "fromPrevious": "Onde esta etapa começa: onde “{{previous}}” termina, o que este campo também ajusta.",
+      "chainBroken": "A cadeia de camadas da cena não chega até o fim: uma camada não pode ser lida, ou volta para outra. Corrija-a no modo especialista.",
+      "infiniteHint": "Desenhada sem fim enquanto “Em qualquer distância” estiver marcado: desmarque-o para lhe dar um fim de novo.",
+      "infiniteHintActor": "Desenhado sem fim: a última camada da sua cadeia continua carregada. Para lhe dar um fim, mude para o modo especialista ou abra o arquivo dessa camada.",
       "hashSetOnly": "Estas etapas só valem para o esquema padrão do motor: esta cena escolhe outro, defina-o no modo especialista.",
-      "untilLast": "Com seus modelos, até {{distance}}"
+      "untilLast": "Com seus modelos, até {{distance}}",
+      "withModels": "Com seus modelos",
+      "sharedStages_one": "{{count, number}} objeto segue estas etapas, incluindo este: alterá-las aqui as altera para qualquer objeto que venha a segui-las.",
+      "sharedStages_many": "{{count, number}} objetos seguem estas etapas, incluindo este: alterá-las aqui as altera para todos.",
+      "sharedStages_other": "{{count, number}} objetos seguem estas etapas, incluindo este: alterá-las aqui as altera para todos."
     }
   }
 }

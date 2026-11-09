@@ -1,6 +1,7 @@
 import type { Action, Clip, Mixer, SceneMaterialPatch } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { createPreviewStage, groundFor, MODEL_LIGHT } from '@/engine/previewStage'
+import { framesDrawn } from '@/engine/thumbnailSettle'
 import { onceByKey } from '@/helpers/onceByKey'
 import type { AssetSource } from '@/runtime/build'
 import { loadedIn } from '@/runtime/animation/modelAnimator'
@@ -11,6 +12,7 @@ import {
   engineClipOf,
   meshNamesOf,
   motionClipOf,
+  restoreRest,
   skeletonOf,
   type LoadedModelLike,
 } from '@/runtime/animation/modelClips'
@@ -67,6 +69,9 @@ export type CharacterPreview = ReturnType<typeof createCharacterPreview>
 const TABLE_ASKED_EVERY_MS = 100
 const TABLE_ASKS = 300
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+
+/** The longest a model tab says « Loading » for pages still on their way. */
+const PAGES_WAIT_MS = 60_000
 
 export function createCharacterPreview(
   engine: Engine,
@@ -206,6 +211,23 @@ export function createCharacterPreview(
   return {
     world,
     manifest,
+    /**
+     * Settles once the model's pages are in and drawn once: what its tab shows « Loading » for, the
+     * manifest read long before them. `onPages` hears how many are in of how many.
+     */
+    drawn: async (onPages: (completed: number, total: number) => void) => {
+      await ready
+      const pages = world.awaitPages({
+        onProgress: ({ completed, total }) => {
+          if (total) onPages(completed ?? 0, total)
+        },
+      })
+      // A page that never comes — a cache cut short — leaves the model shown as it stands.
+      let timer: ReturnType<typeof setTimeout> | undefined
+      const late = new Promise(resolve => (timer = setTimeout(resolve, PAGES_WAIT_MS)))
+      await Promise.race([pages, late]).finally(() => clearTimeout(timer))
+      await framesDrawn(world, 1)
+    },
     /** What it draws on: the Retarget window borrows it, rather than opening a second world. */
     canvas,
     ready,
@@ -251,10 +273,11 @@ export function createCharacterPreview(
       const found = await adapted(source, settings)
       return { clip: found.motionClip, fit: found.fit, duration: found.clip.duration }
     },
-    /** Back to the rest pose: nothing is looked at. */
+    /** Back to the rest pose: nothing is looked at, the bones where the model was loaded. */
     clear() {
       serial++
       mixer?.stopAll()
+      if (model) restoreRest(model)
       action = null
       shownClip = null
       player = IDLE_PLAYER

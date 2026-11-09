@@ -1,291 +1,58 @@
-import { mdiEyeOutline } from '@mdi/js'
-import { useMemo, useRef } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NumberField } from '@/components/NumberField'
-import { PropertyRow } from '@/components/PropertyRow'
 import { PropertySection } from '@/components/PropertySection'
-import { ResetButton } from '@/components/ResetButton'
 import { SelectField } from '@/components/SelectField'
-import { ToggleField } from '@/components/ToggleField'
-import { ToolButton } from '@/components/ToolButton'
-import { act, runAction } from '@/core/actions/registry'
-import { EDIT_GESTURE, ownGesture } from '@/core/gesture'
+import { act } from '@/core/actions/registry'
+import { ownGesture } from '@/core/gesture'
 import {
-  ENGINE_CHAIN,
-  gridsOf,
-  streamingOff,
+  asBuilt,
+  everyObjectOf,
+  gridNamesOf,
   type ObjectPatch,
   type ObjectSettings,
   type Options,
 } from '@/features/compile/hlodModel'
+import { stageEnd } from '@/features/compile/hlodStages'
 import {
-  levelFactor,
-  levelOwnRange,
-  levelRange,
-  objectRange,
-  withLevelRange,
-  withObjectRange,
-} from '@/features/compile/hlodStages'
-import {
+  ALWAYS,
   distanceText,
   FOREVER,
-  gridOf,
-  MAX_LOADING_RANGE,
+  gridIn,
+  streamingWaits,
   visibleChoices,
   visibleOf,
   visiblePatch,
 } from '@/features/compile/loadingDistances'
-import { DEFAULT_CHOICE, ObjectPartitionFields } from '@/features/compile/ObjectPartitionFields'
-import { PartitionGrids, type GridEdits } from '@/features/compile/PartitionGrids'
-import { hlodLayerDocuments } from '@/features/hlod/hlodLayerDocuments'
-import { HlodLayerFileField, layerTitle } from '@/features/hlod/HlodLayerFileField'
-import { useLayerChain } from '@/features/hlod/useLayerChain'
+import { ObjectPartitionFields } from '@/features/compile/ObjectPartitionFields'
+import { SurfaceNote } from '@/features/compile/surfaceParts'
+import { HlodLayerFileField } from '@/features/hlod/HlodLayerFileField'
+import { layerNameOf } from '@/features/hlod/layerFamily'
+import { useBuiltWorld } from '@/features/level/builtWorld'
+import { usePartitionMode } from '@/features/level/partitionMode'
 import {
   actorSettingsOf,
-  entersPartition,
   partitionRefusal,
   sceneLayerOf,
   useScenePartition,
 } from '@/features/level/partitionRule'
-import { usePartitionMode } from '@/features/level/partitionMode'
-import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
+import { HINT_LEFT } from '@/helpers/tooltip'
 import type { Actor } from '@/model/level'
-import { useLevelStore } from '@/stores/level'
-import { isRecord } from '@shared/guards'
 import { sameFieldValue, useDetailsTargets } from './detailsTargets'
-
-/** How many of the scene's actors load on each of its grids, by rank. */
-function gridCounts(actors: readonly Actor[], options: Options): number[] {
-  const counts = gridsOf(options).map(() => 0)
-  if (!counts.length) counts.push(0)
-  for (const actor of actors) {
-    if (!entersPartition(actor) || partitionRefusal(actor)) continue
-    const at = gridOf(actorSettingsOf(actor.partition, options), options)
-    if (at !== null) counts[at] = (counts[at] ?? 0) + 1
-  }
-  return counts
-}
-
-const GRID_EDITS: GridEdits = {
-  setGrids: grids => act('level.setPartitionGrids', { grids }, 'ui'),
-  renameGrid: (from, to) => act('level.renamePartitionGrid', { from, to }, 'ui'),
-}
-
-/** The words of the engine's default chain's stages, in Simple; another chain's say their level. */
-export const STAGE_NAMES = ['grouped', 'near', 'medium', 'far']
+import {
+  ModeSwitch,
+  StageRows,
+  stageWaits,
+  useGridCounts,
+  useSceneChain,
+  type StageEyes,
+  type StageRowsProps,
+} from './ScenePartitionSection'
+import { useStandIns } from './useStandIns'
 
 /**
- * The scene's HLOD as Simple reads it: its chain of layers, or the engine's default one while it
- * names none; how many levels; its far end, once read; and whether that end is drawn at any
- * distance (`spatiallyLoaded: false` on the last layer).
- */
-function useSceneChain(options: Options) {
-  const { paths, complete } = useLayerChain(sceneLayerOf(options))
-  const entries = hlodLayerDocuments.useEntries(state => state.entries)
-  const last = complete ? (paths.at(-1) ?? null) : null
-  return {
-    paths,
-    complete,
-    last,
-    levels: paths.length || ENGINE_CHAIN.length,
-    forever: last !== null && entries[last]?.value.spatiallyLoaded === false,
-  }
-}
-
-/** Expert or not, the first row of a section: the same switch for every HLOD section. */
-function ModeSwitch({ id }: { id: string }) {
-  const { t } = useTranslation()
-  const { mode, setMode } = usePartitionMode()
-  return (
-    <ToggleField
-      label={t('details.hlod.expert')}
-      hint={HINT_LEFT(t('details.hlod.expertHint'))}
-      scId={`${id}.expert`}
-      value={mode === 'expert'}
-      onChange={on => setMode(on ? 'expert' : 'simple')}
-    />
-  )
-}
-
-/** The look of a stage, once the engine builds a scene's stand-ins: greyed until then. */
-function PreviewButton() {
-  const { t } = useTranslation()
-  return (
-    <ToolButton
-      icon={mdiEyeOutline}
-      label={t('details.hlod.preview')}
-      description={t('details.hlod.previewWaits')}
-      tooltip={TIP_LEFT}
-      variant="header"
-      disabled
-    />
-  )
-}
-
-/**
- * The scene's stages in Simple: the object itself, then each HLOD level, each out to its range, a
- * stage never nearer than the one before, and the last one out to its range or at any distance.
- * Its layers are the scene's chain, or the engine's default one while it has none.
- */
-function SceneStages({ options }: { options: Options }) {
-  const { t, i18n } = useTranslation()
-  const { paths, complete, last, levels, forever } = useSceneChain(options)
-  const busy = useRef(false)
-  // What keeps the stages from taking a change: the engine reads them only so.
-  const waits = streamingOff(options)
-    ? t('compile.inspector.restoreStreamingFirst')
-    : options.partitionScheme === 'spatialHash'
-      ? t('details.hlod.hashSetOnly')
-      : null
-  // The engine's chain's stages have names of their own; another chain's say their level.
-  const named = paths.length === 0
-  const setGrids = (next: Options) => GRID_EDITS.setGrids(gridsOf(next))
-
-  // The last layer at any distance is a setting of its file: made with the engine's chain when the
-  // scene has none, then saved at once — unless its tab holds changes of its own, saved there.
-  const setForever = async (on: boolean) => {
-    if (busy.current || !complete) return
-    busy.current = true
-    try {
-      let path = last
-      if (path === null) {
-        const made = await runAction('hlodLayer.createChain', {}, 'ui')
-        const madePaths = made.ok && isRecord(made.data) ? made.data.paths : null
-        const end = Array.isArray(madePaths) ? madePaths.at(-1) : null
-        path = typeof end === 'string' ? end : null
-      }
-      if (path === null) return
-      const read = await runAction('hlodLayer.get', { path }, 'ui')
-      const dirty = read.ok && isRecord(read.data) && read.data.dirty === true
-      const settings = { spatiallyLoaded: on ? false : null }
-      const done = await runAction('hlodLayer.update', { path, settings, open: false }, 'ui')
-      if (done.ok && !dirty) await runAction('hlodLayer.save', { path }, 'ui')
-    } finally {
-      busy.current = false
-    }
-  }
-
-  const stage = (level: number) => {
-    const word = STAGE_NAMES[level] ?? 'far'
-    const name = paths[level] ? layerTitle(paths[level]) : ''
-    return {
-      label: named
-        ? t(`details.hlod.stages.${word}`)
-        : t('details.hlod.stages.level', { level: level + 1 }),
-      hint: t(named ? `details.hlod.stageHints.${word}` : 'details.hlod.stageHints.level', {
-        factor: levelFactor(level),
-        name,
-      }),
-    }
-  }
-
-  return (
-    <>
-      <NumberField
-        {...EDIT_GESTURE}
-        label={t('details.hlod.stages.object')}
-        hint={HINT_LEFT(waits ?? t('details.hlod.stageHints.object'))}
-        value={objectRange(options)}
-        min={1}
-        max={MAX_LOADING_RANGE}
-        step={1}
-        disabled={waits !== null}
-        scId="world.partition.object"
-        onReset={
-          'loadingRange' in (gridsOf(options)[0] ?? {})
-            ? () => setGrids(withObjectRange(options, null))
-            : undefined
-        }
-        onChange={value => setGrids(withObjectRange(options, value))}
-        actions={<PreviewButton />}
-      />
-      {Array.from({ length: levels }, (_, level) => {
-        const { label, hint } = stage(level)
-        const before = level === 0 ? objectRange(options) : levelRange(options, level - 1)
-        // At any distance, the last stage has a start and no end: it reads so, not as a greyed end.
-        if (level === levels - 1 && forever)
-          return (
-            <PropertyRow key={level} label={label} actions={<PreviewButton />}>
-              {t('details.hlod.foreverFrom', { distance: distanceText(t, before, i18n.language) })}
-            </PropertyRow>
-          )
-        return (
-          <NumberField
-            key={level}
-            {...EDIT_GESTURE}
-            label={label}
-            hint={HINT_LEFT(waits ?? hint)}
-            value={levelRange(options, level)}
-            min={before}
-            max={MAX_LOADING_RANGE}
-            step={1}
-            disabled={waits !== null}
-            scId={`world.partition.level.${level}`}
-            onReset={
-              levelOwnRange(options, level) === null
-                ? undefined
-                : () => setGrids(withLevelRange(options, level, null))
-            }
-            onChange={value => setGrids(withLevelRange(options, level, value))}
-            actions={<PreviewButton />}
-          />
-        )
-      })}
-      <ToggleField
-        label={t('details.hlod.forever')}
-        hint={HINT_LEFT(waits ?? t('details.hlod.foreverHint'))}
-        scId="world.partition.forever"
-        value={forever}
-        disabled={waits !== null || !complete}
-        onChange={on => void setForever(on)}
-      />
-    </>
-  )
-}
-
-/** The scene's HLOD, in its Details: Simple, its stages; Expert, its layer and its distances. */
-export function ScenePartitionSection() {
-  const { t } = useTranslation()
-  const options = useScenePartition()
-  const mode = usePartitionMode(state => state.mode)
-  const actors = useLevelStore(state => state.level?.actors)
-  const counts = useMemo(() => gridCounts(actors ?? [], options), [actors, options])
-  return (
-    <PropertySection
-      title={t('details.partition.title')}
-      defaultOpen={false}
-      scId="world.partition"
-    >
-      <ModeSwitch id="world.partition" />
-      {mode === 'simple' ? (
-        <SceneStages options={options} />
-      ) : (
-        <>
-          <HlodLayerFileField
-            label={t('details.partition.defaultLayer')}
-            hint={t('details.partition.defaultLayerHint')}
-            value={sceneLayerOf(options)}
-            noneLabel={t('details.partition.noLayer')}
-            chain
-            scId="world.partition.hlodLayer"
-            onChange={layer => act('level.setDefaultHlodLayer', { layer }, 'ui')}
-          />
-          <PartitionGrids
-            effective={options}
-            edits={GRID_EDITS}
-            surface="panel"
-            countOf={at => counts[at] ?? 0}
-          />
-        </>
-      )}
-    </PropertySection>
-  )
-}
-
-/**
- * An actor's HLOD: Simple, how far it is seen; Expert, every setting the engine has for it. Folded,
- * and its fields drawn only unfolded: most actors keep the defaults, and a selection of hundreds
- * redraws at each step of a drag.
+ * An actor's HLOD: Simple, how far it is seen and the stages it goes through; Expert, every
+ * setting the engine has for it. Folded, and its fields drawn only unfolded: most actors keep the
+ * defaults, and a selection of hundreds redraws at each step of a drag.
  */
 export function ActorPartitionSection({ actor }: { actor: Actor }) {
   const { t } = useTranslation()
@@ -302,7 +69,7 @@ export function ActorPartitionSection({ actor }: { actor: Actor }) {
 
 /** The fields, written to every actor selected. */
 function ActorPartitionFields({ actor }: { actor: Actor }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const mode = usePartitionMode(state => state.mode)
   const options = useScenePartition()
   const { ids, actors } = useDetailsTargets(actor)
@@ -317,47 +84,22 @@ function ActorPartitionFields({ actor }: { actor: Actor }) {
   const refused = actors.map(partitionRefusal).find(reason => reason !== null) ?? null
   const refusal = refused && t(`details.partition.refused.${refused}`)
   const sceneLayer = sceneLayerOf(options)
-  const visible = (one: ObjectSettings) => visibleOf(one, options)
-  const chain = useSceneChain(options)
+  const hlodWaits = streamingWaits(t, options)
+  // What greys a row the HLOD alone decides: the build leaving the actor out, said first.
+  const blocked = refusal ?? hlodWaits
 
   return (
     <>
       <ModeSwitch id="actor.partition" />
       {mode === 'simple' ? (
-        <SelectField<string>
-          label={t('details.hlod.visible')}
-          value={differ(visible) ? null : visible(own) || DEFAULT_CHOICE}
-          unnamedLabel={t('details.multipleValues')}
-          options={visibleChoices(
-            t,
-            options,
-            // The HLOD goes on at any distance only when the scene's last stage does.
-            chain.forever
-              ? t('details.hlod.always')
-              : t('details.hlod.untilLast', {
-                  distance: distanceText(t, levelRange(options, chain.levels - 1), i18n.language),
-                }),
-            i18n.language,
-          ).map(({ value, label }) => ({ value: value || DEFAULT_CHOICE, label }))}
-          hint={HINT_LEFT(
-            refusal ??
-              (streamingOff(options)
-                ? t('compile.inspector.restoreStreamingFirst')
-                : t('details.hlod.visibleHint')),
-          )}
-          disabled={refusal !== null || streamingOff(options)}
-          scId="actor.partition.visible"
-          actions={
-            <ResetButton
-              onReset={
-                differ(visible) ||
-                (own.includeInHlod ?? own.runtimeGrid ?? own.spatiallyLoaded) !== null
-                  ? () => ownGesture(set)(visiblePatch(FOREVER))
-                  : undefined
-              }
-            />
-          }
-          onChange={value => ownGesture(set)(visiblePatch(value === DEFAULT_CHOICE ? '' : value))}
+        <ActorSimpleFields
+          options={options}
+          own={own}
+          differ={differ}
+          waits={blocked}
+          set={set}
+          // One actor's stand-in at a time: the engine shows one cell.
+          eyesOf={ids.length === 1 ? actor : null}
         />
       ) : (
         <ObjectPartitionFields
@@ -365,29 +107,159 @@ function ActorPartitionFields({ actor }: { actor: Actor }) {
           own={own}
           id="actor.partition"
           refusal={refusal}
-          // A scene naming no layer builds the engine's default chain, as the Simple stages show.
-          hlod={{ open: true }}
           layer={
             <HlodLayerFileField
               label={t('compile.inspector.objectLayer')}
-              hint={t('details.partition.layerHint')}
+              hint={blocked ?? t('details.partition.layerHint')}
               value={own.hlodLayer}
               mixed={differ(one => one.hlodLayer)}
               noneLabel={
                 sceneLayer
-                  ? t('details.partition.sceneLayer', { name: layerTitle(sceneLayer) })
+                  ? t('details.partition.sceneLayer', { name: layerNameOf(sceneLayer) })
                   : t('details.partition.noLayer')
               }
-              disabled={refusal !== null}
+              disabled={blocked !== null}
               chain
               scId="actor.partition.hlodLayer"
               onChange={hlodLayer => set({ hlodLayer })}
             />
           }
+          hlodWaits={hlodWaits}
           differ={differ}
           set={set}
         />
       )}
+    </>
+  )
+}
+
+type ActorSimpleFieldsProps = {
+  options: Options
+  own: ObjectSettings
+  differ: (read: (settings: ObjectSettings) => unknown) => boolean
+  /** What greys the choice, said first: the build leaving the actor out, loading by zones off. */
+  waits: string | null
+  set: (patch: ObjectPatch) => void
+  /** The actor whose stand-in the stages' eyes show; none for several selected. */
+  eyesOf: Actor | null
+}
+
+/** What « Visible up to » sets, and gives back: the actor follows the scene again. */
+const VISIBLE_FIELDS = [
+  'includeInHlod',
+  'spatiallyLoaded',
+  'runtimeGrid',
+] satisfies (keyof ObjectPatch)[]
+const VISIBLE_RESET: ObjectPatch = Object.fromEntries(VISIBLE_FIELDS.map(field => [field, null]))
+
+/**
+ * Simple: « Visible up to » — a distance and no stand-in, or the HLOD out to its chain's last
+ * stage, the actor's own layer's, else the scene's, on the actor's own grid — then, through the
+ * HLOD, the stages it goes through: the scene's rows, its chain's on its grid, said shared with
+ * every object on that grid. Its own component, so only Simple reads a chain of layers.
+ */
+function ActorSimpleFields({ options, own, differ, waits, set, eyesOf }: ActorSimpleFieldsProps) {
+  const { t, i18n } = useTranslation()
+  const chain = useSceneChain(options, own.hlodLayer)
+  const every = everyObjectOf(options)
+  const shown = asBuilt(options)
+  const choose = ownGesture(set)
+  const visible = (one: ObjectSettings) => visibleOf(shown(one), options)
+  const value = differ(visible) ? null : visible(own)
+  // Each grid has stage ends of its own: held, the HLOD runs on the actor's grid; picked, it
+  // puts the actor back on the main one. Actors held on different grids have no one end.
+  const names = gridNamesOf(options)
+  const gridOf = (one: ObjectSettings) => gridIn(shown(one), names)
+  const grid = value !== FOREVER ? 0 : differ(gridOf) ? null : (gridOf(own) ?? 0)
+  // Its chain's stages, once the actors go through the HLOD all on one chain and one grid.
+  const sameChain = !differ(one => one.hlodLayer ?? sceneLayerOf(options))
+  return (
+    <>
+      <SelectField<string>
+        label={t('details.hlod.visible')}
+        value={value}
+        unnamedLabel={t('details.multipleValues')}
+        options={visibleChoices(
+          t,
+          options,
+          // The HLOD goes on at any distance only when its chain's last stage does; actors going
+          // through different chains, or one still read or broken, have no end to say.
+          !sameChain || grid === null || !chain.complete
+            ? t('details.hlod.withModels')
+            : chain.forever
+              ? t('details.hlod.always')
+              : t('details.hlod.untilLast', {
+                  distance: distanceText(t, stageEnd(options, chain.end, grid), i18n.language),
+                }),
+          { always: value === ALWAYS, language: i18n.language },
+        )}
+        hint={HINT_LEFT(waits ?? t('details.hlod.visibleHint'))}
+        disabled={waits !== null}
+        scId="actor.partition.visible"
+        resettable
+        onReset={
+          value === null || VISIBLE_FIELDS.some(field => own[field] !== null)
+            ? () => choose(VISIBLE_RESET)
+            : undefined
+        }
+        onChange={value => choose(visiblePatch(value, every, options))}
+      />
+      {/* Left out of the build, or loading by zones off, it goes through no stage. */}
+      {waits === null && value === FOREVER && grid !== null && sameChain && (
+        <ActorStages options={options} chain={chain} rank={grid} eyesOf={eyesOf} />
+      )}
+    </>
+  )
+}
+
+/**
+ * The eyes of one actor's stages: its stand-in at that stage, alone, on the cell of the scene's
+ * built HLOD holding it. Greyed, saying why, where it has none: the scene not built, built before
+ * it changed, the actor not in it (a hand-placed mesh, an animated one, one added since), or no
+ * cell of it at that stage.
+ */
+function useActorEyes(actor: Actor | null): StageEyes | undefined {
+  const { t } = useTranslation()
+  const world = useBuiltWorld(state => state.built)
+  const inWorld = actor !== null && world !== null && world.actors.includes(actor.id)
+  const fresh = world !== null && world.stale.length === 0
+  const levels = useStandIns(inWorld && fresh ? actor.id : null)
+  if (!actor) return undefined
+  return {
+    actor: actor.id,
+    waits: stage => {
+      if (world === null) return t('details.hlod.previewNotBuilt')
+      if (!inWorld) return t('details.hlod.previewOutside')
+      if (!fresh) return t('details.hlod.previewStale')
+      return levels.includes(Math.max(0, stage - 1)) ? null : t('details.hlod.previewNoStage')
+    },
+  }
+}
+
+/** The stages an actor goes through, its grid's: shared, so said with how many objects take them. */
+function ActorStages({
+  options,
+  chain,
+  rank,
+  eyesOf,
+}: Omit<StageRowsProps, 'waits' | 'id' | 'endless' | 'eyes'> & { eyesOf: Actor | null }) {
+  const { t } = useTranslation()
+  const counts = useGridCounts(options)
+  const eyes = useActorEyes(eyesOf)
+  return (
+    <>
+      <SurfaceNote surface="panel">
+        {t('details.hlod.sharedStages', { count: counts[rank] ?? 0 })}
+      </SurfaceNote>
+      <StageRows
+        options={options}
+        chain={chain}
+        rank={rank}
+        waits={stageWaits(t, options, null)}
+        id="actor.partition"
+        endless={t('details.hlod.infiniteHintActor')}
+        eyes={eyes}
+      />
     </>
   )
 }
