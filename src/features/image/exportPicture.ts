@@ -11,7 +11,7 @@ import { writeLog } from '@/stores/editor'
 import { projectFs } from '@/stores/project'
 import { engineOf, stackOf } from './actionSupport'
 import type { CanvasHost } from './canvasHosts'
-import type { PictureEncoding } from '@/engines/canvas/canvasEngineSupport1'
+import type { PictureEncoding } from '@/helpers/pictureEncoding'
 import { freeBeside } from './imageFiles'
 import { cleared, type PictureOperationId } from './layerRules'
 

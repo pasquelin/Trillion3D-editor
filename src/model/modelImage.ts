@@ -1,4 +1,4 @@
-import type { PictureEncoding } from '@/engines/canvas/canvasEngineSupport1'
+import type { PictureEncoding } from '@/helpers/pictureEncoding'
 import { uploadMimeTypeOf } from '@shared/domain/assetMime'
 import { PICTURE_MIMES } from '@shared/domain/pictureKind'
 import { basename, dirname, projectPathOf } from '@/vfs/types'

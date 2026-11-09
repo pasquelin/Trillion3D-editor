@@ -278,6 +278,21 @@ describe('the picture in front', () => {
     expect(screen.getByText('Wall regenerate mask offer-1.png')).toBeInTheDocument()
   })
 
+  // An edit that fails once the Generator is armed takes its offer back, and deletes its files:
+  // fields left pointing at them would send a model nothing, and be paid for.
+  it('takes an edit’s files out of the model’s fields once its offer is taken back', async () => {
+    const sent = regenerated()
+    useModels.setState({ selected: { [INPAINT]: 'inpaint' } })
+    render(<Generator />)
+    await answer('inpaint')
+    await waitFor(() => expect(armed()?.parameters.image).toBe(`project:${sent.image}`))
+
+    act(() => setPictureOffer(null))
+
+    await waitFor(() => expect(armed()?.parameters).not.toHaveProperty('image'))
+    expect(armed()?.parameters).not.toHaveProperty('mask')
+  })
+
   // Prepared again while the first travels: the job sent lands, and frees, what it was sent with.
   it('claims a job for the offer it was sent with, another taken during the send', async () => {
     const sent = regenerated()

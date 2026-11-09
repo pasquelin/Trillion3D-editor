@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook } from '@/testing/library-fixtures'
 import { useEntryPreview } from './entryPresentation'
 import type { ListedEntry } from './fileOps'
@@ -23,6 +23,14 @@ function drawsOf(path: string, change: () => void): number {
 }
 
 describe('a surface showing one file’s picture', () => {
+  // Its URL names the open project: with none, a file has none.
+  beforeEach(() => {
+    useProjectStore.setState({
+      record: { id: 'p1', name: 'P1', storage: 'opfs', created: 0, opened: 0 },
+    })
+    useThumbnails.setState({ drawn: {}, moved: {} })
+  })
+
   // A burst of writes to materials and images drew every image of every slot again.
   it('is drawn again for what a material is drawn with only when it shows a material', () => {
     // Already answered: what each ask lands changes nothing here.
@@ -64,6 +72,20 @@ describe('a surface showing one file’s picture', () => {
     expect(first.tile).toBe(first.slot)
     expect(result.current.slot).not.toBe(first.slot)
     expect(result.current.tile).toBe(result.current.slot)
+  })
+
+  // Kept by its path alone, a slot showed the project left behind's file of that path.
+  it('shows another project’s file of the same path once that project is opened', () => {
+    const { result } = renderHook(() => useThumbnail('Images/Brick.png'))
+    expect(result.current).toContain('/@project/p1/Images/Brick.png')
+
+    act(() =>
+      useProjectStore.setState({
+        record: { id: 'p2', name: 'P2', storage: 'opfs', created: 0, opened: 0 },
+      }),
+    )
+
+    expect(result.current).toContain('/@project/p2/Images/Brick.png')
   })
 
   // A surface that shows nothing has nothing to fetch again.

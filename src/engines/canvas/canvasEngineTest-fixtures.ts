@@ -317,7 +317,7 @@ async function finishMount(harness: Harness, state: CanvasState, tool: CanvasToo
 }
 
 /** Where a layer's picture is fetched from: the project's file URL, as the page serves it. */
-const pictureUrl = (source: string): string => `/@project/${source}`
+const pictureUrl = (source: string): string => `/@project/test-project/${source}`
 
 /** 1:1 and unpanned, so a screen coordinate in a test is a document coordinate. */
 const VIEW_1_1 = { ...DEFAULT_VIEW, viewport: { x: 0, y: 0, scale: 1 } }

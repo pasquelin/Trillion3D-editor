@@ -7,13 +7,22 @@ import { encodeWav } from '@/engines/audio/wav'
 import { readWav } from '@/engines/audio/wavRead'
 import { soundBuffer } from '@/runtime/audio/soundBuffers'
 import { useLogStore } from '@/stores/editor'
-import { useProjectStore } from '@/stores/project'
+import { useProjectStore, type ProjectRecord } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import { projectUrl } from '@/vfs/projectUrls'
+import { openProjectUrl } from '@/vfs/projectUrls'
 import type { FileSystem } from '@/vfs/types'
 import { AUDIO_ACTIONS } from './actions'
 import { audioEdits } from './audioEdits'
 import { saveAudio } from './saveAudio'
+
+/** The project the sounds are files of: their URLs name it (`projectUrl`). */
+const AUDIO_PROJECT: ProjectRecord = {
+  id: 'sounds',
+  name: 'Sounds',
+  storage: 'opfs',
+  created: 0,
+  opened: 0,
+}
 
 const Written = z.object({ path: z.string() })
 
@@ -40,7 +49,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   fs = memoryFileSystem({ [WIND]: encodeWav(tone()) })
-  useProjectStore.setState({ fs, roles: {} })
+  useProjectStore.setState({ fs, roles: {}, record: AUDIO_PROJECT })
   audioEdits.forget(WIND)
 })
 
@@ -82,7 +91,7 @@ describe('an edit landing while a sound is written', () => {
   /** A WAV of the project with one edit its file lacks. */
   async function editedTake() {
     fs = memoryFileSystem({ [TAKE]: encodeWav(tone()) })
-    useProjectStore.setState({ fs, roles: {} })
+    useProjectStore.setState({ fs, roles: {}, record: AUDIO_PROJECT })
     audioEdits.forget(TAKE)
     await runAction('audio.normalize', { path: TAKE, targetLufs: -20 })
   }
@@ -166,7 +175,7 @@ describe('what a compressed sound saves', () => {
   }
   const openProject = () => {
     fs = memoryFileSystem({ [MP3]: 'ID3 compressed' })
-    useProjectStore.setState({ fs, roles: {} })
+    useProjectStore.setState({ fs, roles: {}, record: AUDIO_PROJECT })
   }
 
   beforeEach(() => {
@@ -197,7 +206,7 @@ describe('what a compressed sound saves', () => {
     // The page's context decodes at its own rate: what the sound was played at.
     const context = { decodeAudioData: async () => decodedAt(48_000) }
     // `as`: the one member the cache calls for a compressed file.
-    await soundBuffer(projectUrl(MP3), context as unknown as BaseAudioContext)
+    await soundBuffer(openProjectUrl(MP3), context as unknown as BaseAudioContext)
     const played = await saved()
 
     expect(readWav(played)?.sampleRate).toBe(44_100)

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { decodePng, encodePng, type RgbaImage } from '@shared/domain/png'
+import { decodePng, type RgbaImage } from '@shared/domain/png'
 import type { RasterSelection } from '@/engines/canvas/canvasSelection'
 import { stubOffscreenCanvas } from '@/testing/offscreenCanvas-fixtures'
 import { borderMaskPng, grownFrame, grownPng, grownSize, selectionMaskPng } from './aiEdits'
@@ -95,7 +95,7 @@ describe('Extend', () => {
 
   it('hands the picture laid in the grown frame, the border transparent', async () => {
     const red = [255, 0, 0, 255]
-    const flat = encodePng({ width: 1, height: 1, pixels: Uint8ClampedArray.from(red) })
+    const flat = { width: 1, height: 1, pixels: Uint8ClampedArray.from(red) }
     const grown = decodePng(await grownPng(flat, margins))
 
     expect({ width: grown.width, height: grown.height }).toEqual({ width: 4, height: 2 })

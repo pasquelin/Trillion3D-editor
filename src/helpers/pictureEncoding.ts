@@ -1,10 +1,69 @@
+import type { RgbaImage } from '@shared/domain/png'
+
 /**
- * A canvas drawn off screen, as the bytes of a PNG — encoded by the browser: a picture built and
- * encoded in script froze the page for seconds at 8192².
+ * The one canvas encoder: every picture the editor writes from a canvas — a layer saved, an export,
+ * a mask handed to a model, a thumbnail — is encoded by the browser, never pixel by pixel in
+ * script, which froze the page for seconds on a large picture.
  */
-export async function pngOf(canvas: OffscreenCanvas): Promise<Uint8Array<ArrayBuffer>> {
-  const blob = await canvas.convertToBlob({ type: 'image/png' })
+
+/** How a picture is encoded: PNG, or JPEG and WebP at a quality from 0 to 1. */
+export type PictureEncoding = { type: 'image/png' | 'image/jpeg' | 'image/webp'; quality?: number }
+
+export const PNG: PictureEncoding = { type: 'image/png' }
+
+/**
+ * A canvas a picture file is read off. Two spellings and no way round it: a window's canvas
+ * answers through a callback, a worker's through a promise, and Pixi publishes both as optional.
+ */
+type EncodedCanvas = {
+  convertToBlob?(options?: { type?: string; quality?: number }): Promise<Blob>
+  toBlob?(callback: (blob: Blob | null) => void, type?: string, quality?: number): void
+}
+
+async function blobOf(
+  canvas: EncodedCanvas,
+  { type, quality }: PictureEncoding,
+): Promise<Blob | null> {
+  if (canvas.convertToBlob) return await canvas.convertToBlob({ type, quality })
+  const { toBlob } = canvas
+  if (!toBlob) return null
+  return await new Promise(resolve => {
+    toBlob.call(canvas, resolve, type, quality)
+  })
+}
+
+/**
+ * A canvas as the bytes of a picture file, PNG unless asked otherwise.
+ *
+ * THROWS rather than answering nothing, and the difference is a document: answering nothing, a ⌘S
+ * wrote its container WITHOUT the surface that would not encode — the container is replaced whole
+ * — and then marked the document clean. A layer gone, silently, on a save that looked like it
+ * worked.
+ */
+export async function encodePicture(
+  canvas: EncodedCanvas,
+  encoding: PictureEncoding = PNG,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const blob = await blobOf(canvas, encoding)
+  if (!blob) throw new Error(`The picture could not be encoded as ${encoding.type}`)
   return new Uint8Array(await blob.arrayBuffer())
+}
+
+/** A canvas as the bytes of a PNG. */
+export const pngOf = (canvas: EncodedCanvas): Promise<Uint8Array<ArrayBuffer>> =>
+  encodePicture(canvas)
+
+/**
+ * `image`'s pixels as a canvas takes them (`putImageData`), on the same bytes, never a copy — but
+ * for pixels on a shared buffer, which a canvas refuses.
+ */
+export function imageDataOf({ width, height, pixels }: RgbaImage): ImageData {
+  const { buffer, byteOffset, length } = pixels
+  const view =
+    buffer instanceof ArrayBuffer
+      ? new Uint8ClampedArray(buffer, byteOffset, length)
+      : pixels.slice()
+  return new ImageData(view, width, height)
 }
 
 /** An off-screen canvas of `width` × `height` and its 2D context, transparent. */

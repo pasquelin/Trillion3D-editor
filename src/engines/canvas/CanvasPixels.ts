@@ -16,7 +16,8 @@ import { dropSelectionSprite, selectionSprite } from './selectionMask'
 import { compose, invert, NO_MAP, type Affine } from './layerSpace'
 import { hasStyles } from './layerStyles'
 import { clipBases, maskKey } from './compositor'
-import { BLEND_BY_MODE, blobOf, PNG, type PictureEncoding } from './canvasEngineSupport1'
+import { BLEND_BY_MODE } from './canvasEngineSupport1'
+import { encodePicture, PNG, type PictureEncoding } from '@/helpers/pictureEncoding'
 import { copyOf, pour } from './canvasEngineSupport2'
 import { textureLike } from './surfaceFormat'
 import type { PaintRefusal } from './paintRule'
@@ -420,7 +421,7 @@ export abstract class CanvasPixels extends CanvasBrush {
       return canvas && { key, canvas }
     })
     if (!taken || 'data' in taken) return taken?.data ?? null
-    const data = await this.encode(taken.canvas, encoding)
+    const data = await encodePicture(taken.canvas, encoding)
     if (taken.key !== null) this.flattened = { key: taken.key, data }
     return data
   }
@@ -432,7 +433,7 @@ export abstract class CanvasPixels extends CanvasBrush {
   async flattenRegion(rect: Rect): Promise<Uint8Array<ArrayBuffer> | null> {
     if (!this.state || rect.width < 1 || rect.height < 1) return null
     const canvas = this.asDocument(() => this.extracted(this.world, PNG, rectangleOf(rect)))
-    return canvas && (await this.encode(canvas, PNG))
+    return canvas && (await encodePicture(canvas, PNG))
   }
 
   /**
@@ -525,7 +526,7 @@ export abstract class CanvasPixels extends CanvasBrush {
   /** A surface's pixels as the bytes of a PNG — what a `.ora` keeps of each. */
   protected async encodedOf(texture: Texture): Promise<Uint8Array<ArrayBuffer> | null> {
     const canvas = this.extracted(texture, PNG)
-    return canvas && (await this.encode(canvas, PNG))
+    return canvas && (await encodePicture(canvas, PNG))
   }
 
   /**
@@ -558,23 +559,6 @@ export abstract class CanvasPixels extends CanvasBrush {
       }
     }
     return canvas
-  }
-
-  private async encode(
-    canvas: ICanvas,
-    encoding: PictureEncoding,
-  ): Promise<Uint8Array<ArrayBuffer>> {
-    const blob = await blobOf(canvas, encoding)
-    /**
-     * THROWS rather than answering nothing, and the difference is a document.
-     *
-     * `extract.base64` rejected here, so a surface that would not encode failed the whole ⌘S and
-     * left the tab dirty. Answering `null` instead, the save wrote the container WITHOUT that
-     * surface — the container is replaced whole — and then marked the document clean. A layer
-     * gone, silently, on a save that looked like it worked.
-     */
-    if (!blob) throw new Error(`The picture could not be encoded as ${encoding.type}`)
-    return new Uint8Array(await blob.arrayBuffer())
   }
 }
 

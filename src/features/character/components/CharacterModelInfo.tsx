@@ -20,6 +20,7 @@ import { useSectionFold } from '@/hooks/useSectionFold'
 import { isKeptOriginal, modelNameOf } from '@/model/compiledModel'
 import type { ModelImageRefusal } from '@/model/modelImage'
 import { writeLog } from '@/stores/editor'
+import { useProjectStore } from '@/stores/project'
 import { projectUrl } from '@/vfs/projectUrls'
 import { messageOf } from '@shared/guards'
 import { modelInfoOf, useCharacterView } from '../characterDocs'
@@ -52,17 +53,21 @@ function useModelInfo(path: string): ModelInfo | null {
   return info
 }
 
-/** One picture of the source: from its file, or from the bytes it holds, let go when it leaves. */
+/**
+ * One picture of the source: from its file — of the project open, whose id its URL names —, or
+ * from the bytes it holds, let go when it leaves.
+ */
 function SourcePicture({ source }: { source: SourceImage }) {
   const [url, setUrl] = useState<string>()
+  const project = useProjectStore(state => state.record?.id)
   useEffect(() => {
     const { picture, mime } = source
     if (!picture) return
-    if ('path' in picture) return setUrl(projectUrl(picture.path))
+    if ('path' in picture) return setUrl(projectUrl(picture.path, project) ?? undefined)
     const made = URL.createObjectURL(new Blob([picture.bytes], { type: mime }))
     setUrl(made)
     return () => URL.revokeObjectURL(made)
-  }, [source])
+  }, [source, project])
   return <Thumbnail url={url} />
 }
 

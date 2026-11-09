@@ -2,9 +2,17 @@ import { z } from 'zod'
 import { keyServes } from '@shared/domain/aiCloud'
 import { partsOfRole, type AiRoleId } from '@shared/domain/aiRole'
 import { AI_FOLDER } from '@shared/domain/project'
-import { defineAction, runPart, type ActionDef, type ActionSource } from '@/core/actions/registry'
+import {
+  defineAction,
+  RefusalForPerson,
+  runPart,
+  type ActionDef,
+  type ActionSource,
+} from '@/core/actions/registry'
+import { sameSize, type Size } from '@/engines/core/geometry'
 import { cropKeeping } from '@/engines/canvas/commandsSurfaces'
 import { openDocument } from '@/features/shell/documents'
+import { i18n } from '@/i18n/i18n'
 import { useAccounts } from '@/stores/accounts'
 import { canvasEntryOf, canvasPathOf } from '@/stores/canvases'
 import { selectionOf, useCanvasViews } from '@/stores/canvasViews'
@@ -30,6 +38,7 @@ import {
   usePictureOffer,
   type PictureOffer,
   PICTURE_SOURCES,
+  picturePixelsOf,
   setPictureOffer,
   snapshotOf,
   standingOffer,
@@ -98,10 +107,16 @@ async function armGenerator(role: AiRoleId, source: ActionSource) {
  * Extend's canvas, grown by `margins` as the crop grows it (`cropKeeping` on a frame reaching past
  * the edges), every layer kept where it is seen, the new border transparent — the last thing its
  * preparation does, so that nothing failing before leaves the picture grown. One undo step, apart
- * from the result's.
+ * from the result's. Refused once the picture is no longer of the size `captured` it was read at
+ * — undone, cropped or resized meanwhile —: the frame the model is handed would not be its own.
  */
-function grow(work: Awaited<ReturnType<typeof editing>>, margins: Margins): void {
+function grow(work: Awaited<ReturnType<typeof editing>>, margins: Margins, captured: Size): void {
   const now = work.stack()
+  if (!sameSize(now, captured))
+    throw new RefusalForPerson(
+      `${work.at()} changed size while extend was prepared (${captured.width} × ${captured.height} then, ${now.width} × ${now.height} now): nothing was grown and its files were removed — prepare it again`,
+      [i18n.t('imageAi.changedWhilePrepared')],
+    )
   throwRefusal(resizeRefusal(now, grownSize(now, margins)), null)
   work.step(
     state => cropKeeping(grownFrame(state, margins), work.port),
@@ -135,11 +150,13 @@ export const AI_ACTIONS: ActionDef[] = [
       const size = { width: state.width, height: state.height }
       // Extend's size checked before anything is written: its canvas grows last (`grow`).
       if (margins) throwRefusal(resizeRefusal(size, grownSize(size, margins)), null)
-      const flat = await snapshotOf(work.host, state, 'picture')
       // Read once: the mask is drawn from it, and the result lands masked by it, as prepared.
       const selection = mask === 'selection' ? selectionOf(useCanvasViews.getState(), at) : null
-      // Composed off the canvas: Extend's grown picture and border, before it grows.
-      const picture = margins ? await grownPng(flat, margins) : flat
+      // Composed off the canvas: Extend's grown picture — its pixels read once, encoded once —
+      // and its border, before it grows.
+      const picture = margins
+        ? await grownPng(picturePixelsOf(work.host), margins)
+        : await snapshotOf(work.host, state, 'picture')
       const masked = selection
         ? await selectionMaskPng(selection, size)
         : margins
@@ -173,10 +190,12 @@ export const AI_ACTIONS: ActionDef[] = [
         setPictureOffer(offer)
         openDocument('image', at)
         const armed = await armGenerator(role, source)
-        if (margins) grow(work, margins)
+        if (margins) grow(work, margins, size)
         return { image: offer.image, mask: offer.mask, ...armed }
       } catch (error) {
-        // Nothing half done stays: no file, no offer, and the canvas grown last of all.
+        // Nothing half done stays: no file, no offer, and the canvas grown last of all. The offer
+        // taken back takes its files out of the Generator's fields with it, armed or not: they
+        // were the workspace's, not typed: a withdrawn source leaves (`defaultValues`).
         if (usePictureOffer.getState().offer === offer) setPictureOffer(null)
         await Promise.all(written.map(file => files.remove(file).catch(() => undefined)))
         throw error

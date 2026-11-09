@@ -47,6 +47,8 @@ let release = (): void => undefined
 let asked: { name: string; input: unknown }[] = []
 /** Whether the Generator stand-in refuses to be prepared. */
 let armFails = false
+/** What happens to the picture while the Generator is prepared: the person going on with it. */
+let whileArmed: () => Promise<unknown> = async () => undefined
 
 async function act(name: string, input: Record<string, unknown> = {}) {
   const result = await runAction(name, { path: WALL, ...input }, 'mcp')
@@ -100,8 +102,9 @@ beforeAll(() => {
         description: name,
         input: z.unknown(),
         risk: 'read',
-        run: input => {
+        run: async input => {
           asked.push({ name, input })
+          if (name.startsWith('generator.')) await whileArmed()
           if (name.startsWith('generator.') && armFails) throw new Error('The Generator is gone')
           return name === 'generator.prepare' ? { armed: true } : undefined
         },
@@ -116,6 +119,7 @@ beforeEach(async () => {
   calls = []
   asked = []
   armFails = false
+  whileArmed = async () => undefined
   keyed(true)
   useModels.setState({ selected: {}, preset: {}, preparations: 0 })
   usePictureOffer.setState({ offer: null })
@@ -124,7 +128,10 @@ beforeEach(async () => {
   if (!entry) throw new Error('not held')
   release = holdCanvasHost(
     entry.generation,
-    fakeCanvasHost(calls, { flatten: async () => new Uint8Array(encodePng(FLAT)) }),
+    fakeCanvasHost(calls, {
+      flatten: async () => new Uint8Array(encodePng(FLAT)),
+      flattenedPixels: () => FLAT,
+    }),
   )
   markCanvasReady(entry.generation)
   useFrontDocument.setState({ id: `image:${WALL}` })
@@ -279,15 +286,7 @@ describe('Extend', () => {
   }
 
   it('leaves the picture as it was when its pixels cannot be read', () =>
-    leavesNothing(
-      () =>
-        hostWith({
-          flatten: async () => {
-            throw new Error('The pixels were lost')
-          },
-        }),
-      'The pixels were lost',
-    ))
+    leavesNothing(() => hostWith({ flattenedPixels: () => null }), 'has not finished opening'))
 
   it('leaves the picture as it was when its files cannot be written', () =>
     leavesNothing(() => {
@@ -312,13 +311,34 @@ describe('Extend', () => {
     leavesNothing(
       () =>
         hostWith({
-          flatten: async () => new Uint8Array(encodePng(FLAT)),
+          flattenedPixels: () => FLAT,
           cropSurfaces: () => {
             throw new Error('No room to grow')
           },
         }),
       'No room to grow',
     ))
+
+  // Grown as it is now, the frame the model was handed would not be its own.
+  it('grows nothing when the picture changed size while it was prepared, and says so', async () => {
+    whileArmed = () => act('image.resizeCanvas', { width: 10, height: 4 })
+
+    const prepared = runAction(
+      'image.prepareAiEdit',
+      { path: WALL, edit: 'extend', margins },
+      'mcp',
+    )
+
+    expect(await prepared).toMatchObject({
+      ok: false,
+      error: expect.stringContaining('changed size while extend was prepared'),
+      toPerson: [i18n.t('imageAi.changedWhilePrepared')],
+    })
+    expect(stack()).toMatchObject({ width: 10, height: 4 })
+    expect(canvasEntryOf(WALL)?.history.past).toHaveLength(1)
+    expect(await aiFiles()).toEqual([])
+    expect(usePictureOffer.getState().offer).toBeNull()
+  })
 })
 
 describe('the edits of the whole picture', () => {

@@ -64,17 +64,19 @@ export function GuiStage({ documentId }: { documentId: string }) {
   const selectedIds = useGuis(state => guiOf(state, documentId).selectedIds)
   const viewport = useGuiViews(state => guiViewportOf(state, documentId))
 
+  // The pictures' URLs name the project: one opened since starts the cache afresh.
+  const project = useProjectStore(state => state.record?.id)
   const pictures = useMemo(
     () =>
       createUiPictures(
         window.document,
         async path => {
           await startProjectUrls()
-          return projectUrl(path)
+          return projectUrl(path, project)
         },
         landed,
       ),
-    [],
+    [project],
   )
   // One ruler per stage: a 2D context is cheap to hold and dear to make on every layout.
   const measure = useMemo(

@@ -52,8 +52,9 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
   /**
    * Draws a picture into a layer's texture, laid inside the document without deforming it.
    *
-   * `url` is a project file (`/@project/<path>`, which the page's service worker answers from the
-   * project) or a blob URL of saved pixels: the engine knows no file system of its own.
+   * `url` is a project file (`/@project/<project id>/<path>`, which the page's service worker
+   * answers from that project) or a blob URL of saved pixels: the engine knows no file system of its
+   * own.
    *
    * The version it wrote when the picture filled the surface pixel for pixel — a saved layer read
    * back, whose bytes then stand for it until it is painted on — else null. `fit` is the layer's

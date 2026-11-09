@@ -48,8 +48,7 @@ async function register(): Promise<void> {
     const data: unknown = event.data
     const port = event.ports[0]
     if (!port || !isFileQuestion(data)) return
-    if (data.project === openProjectId()) void answer(data.path, port)
-    else port.postMessage({ status: 404 })
+    void answer(data, port)
   })
   await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}project-sw.js`, {
     scope: import.meta.env.BASE_URL,
@@ -61,34 +60,58 @@ async function register(): Promise<void> {
     )
 }
 
-/** What the worker asks: a file of a project, by the project's id and the file's path. */
+/**
+ * What the worker asks: a file of a project, by the project's id and the file's path. A worker
+ * installed before projects were named asks without one, meaning the open project.
+ */
 const FileQuestion = z.object({
   type: z.literal('t3d-project-file'),
-  project: z.string(),
+  project: z.string().optional(),
   path: z.string(),
 })
 
-const isFileQuestion = (data: unknown): data is z.infer<typeof FileQuestion> =>
-  FileQuestion.safeParse(data).success
+type FileQuestion = z.infer<typeof FileQuestion>
 
-async function answer(path: string, port: MessagePort) {
+const isFileQuestion = (data: unknown): data is FileQuestion => FileQuestion.safeParse(data).success
+
+/**
+ * Answers the worker's question over `port`, echoing the project asked: 404 at once for another
+ * project's file; for the open project's, « mine » at once, then the bytes once read — the worker
+ * gives a page that holds the project long to read, one that says nothing very little. A worker
+ * that names no project is answered for the open one, in one message, as it expects.
+ */
+async function answer({ project, path }: FileQuestion, port: MessagePort): Promise<void> {
+  const open = openProjectId()
+  if (project !== undefined && project !== open) return port.postMessage({ status: 404, project })
+  if (project !== undefined) port.postMessage({ status: 'mine', project })
   try {
+    if (open === undefined) throw new Error('No project is open')
     const bytes = await projectFs().read(normalizePath(path))
     const copy = bytes.slice().buffer
-    port.postMessage({ status: 200, bytes: copy, type: contentTypeOf(path) }, [copy])
+    port.postMessage({ status: 200, bytes: copy, type: contentTypeOf(path), project }, [copy])
   } catch {
-    port.postMessage({ status: 404 })
+    port.postMessage({ status: 404, project })
   }
 }
 
 /**
- * The URL of a project file of the open project, its own revision in the query so an edited file is
- * fetched again.
+ * The URL of a file of project `project` — the open one unless told —, its own revision in the
+ * query so an edited file is fetched again. Null with no project: no page serves a file of none,
+ * and a URL naming none would be fetched for nothing. A caller that keeps the URL keeps the
+ * project's id with it, or a project opened since breaks its picture.
  */
-export function projectUrl(path: string): string {
+export function projectUrl(path: string, project = openProjectId()): string | null {
+  if (project === undefined) return null
   const encoded = normalizePath(path).split('/').map(encodeURIComponent).join('/')
-  const project = encodeURIComponent(openProjectId() ?? '')
-  return `${location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}${PROJECT_PREFIX}${project}/${encoded}?r=${fileRevision(path)}`
+  const base = `${location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}${PROJECT_PREFIX}`
+  return `${base}${encodeURIComponent(project)}/${encoded}?r=${fileRevision(path)}`
+}
+
+/** The URL of a file of the open project, for a reader that cannot do without: none, refused. */
+export function openProjectUrl(path: string): string {
+  const url = projectUrl(path)
+  if (url === null) throw new Error(`No project is open: ${path} has no URL`)
+  return url
 }
 
 /**
@@ -100,7 +123,7 @@ export const editorAssets: AssetSource = {
     const painted = livePictureUrl(normalizePath(path))
     if (painted !== undefined) return painted
     await startProjectUrls()
-    return projectUrl(path)
+    return openProjectUrl(path)
   },
   async read(path) {
     const clean = normalizePath(path)

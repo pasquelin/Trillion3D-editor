@@ -3,11 +3,20 @@ import { registerActions, runAction } from '@/core/actions/registry'
 import { durationOf, type AudioData } from '@/engines/audio/audioData'
 import { encodeWav } from '@/engines/audio/wav'
 import { readWav } from '@/engines/audio/wavRead'
-import { useProjectStore } from '@/stores/project'
+import { useProjectStore, type ProjectRecord } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import type { FileSystem } from '@/vfs/types'
 import { AUDIO_ACTIONS } from './actions'
 import { audioEdits } from './audioEdits'
+
+/** The project the sounds are files of: their URLs name it (`projectUrl`). */
+const AUDIO_PROJECT: ProjectRecord = {
+  id: 'sounds',
+  name: 'Sounds',
+  storage: 'opfs',
+  created: 0,
+  opened: 0,
+}
 
 const PATH = 'Audio/Bell.wav'
 const RATE = 8_000
@@ -54,7 +63,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   fs = memoryFileSystem({ [PATH]: encodeWav(bell()), 'Audio/Theme.mp3': 'ID3 not decodable here' })
-  useProjectStore.setState({ fs, roles: {} })
+  useProjectStore.setState({ fs, roles: {}, record: AUDIO_PROJECT })
   audioEdits.forget(PATH)
 })
 

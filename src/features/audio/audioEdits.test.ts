@@ -2,9 +2,9 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { frameCount, type AudioData } from '@/engines/audio/audioData'
 import { encodeWav } from '@/engines/audio/wav'
 import { soundBuffer, soundVersion } from '@/runtime/audio/soundBuffers'
-import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import { projectUrl } from '@/vfs/projectUrls'
+import { openInStore } from '@/testing/project-fixtures'
+import { openProjectUrl } from '@/vfs/projectUrls'
 import { audioEdits } from './audioEdits'
 
 const PATH = 'Audio/Wind.wav'
@@ -15,7 +15,7 @@ const silence = (frames: number): AudioData => ({
 })
 
 const openProject = (frames: number) =>
-  useProjectStore.setState({ fs: memoryFileSystem({ [PATH]: encodeWav(silence(frames)) }) })
+  openInStore(memoryFileSystem({ [PATH]: encodeWav(silence(frames)) }), 'sounds')
 
 beforeAll(() => {
   // The samples are asked for by the project URL the viewport plays them from.
@@ -41,7 +41,7 @@ describe('a sound of the open project', () => {
 
   it('copies a played sound’s samples out once per take, not once per action', async () => {
     openProject(800)
-    const url = projectUrl(PATH)
+    const url = openProjectUrl(PATH)
     vi.stubGlobal('fetch', async () => new Response(encodeWav(silence(800))))
     const buffer = {
       sampleRate: 8_000,

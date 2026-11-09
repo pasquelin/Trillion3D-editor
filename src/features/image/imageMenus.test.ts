@@ -23,6 +23,7 @@ import { canvasEntryOf, forgetCanvas, holdCanvas, markCanvasReady } from '@/stor
 import { useCanvasViews } from '@/stores/canvasViews'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { MAX_PICTURE_SIDE } from './imageFiles'
 import { IMAGE_EXPORT_MENU, IMAGE_MENU, IMAGE_VIEW_ROWS } from './imageMenus'
 import {
   armingCommand,
@@ -346,8 +347,9 @@ describe('the rows of the Image menu an action would refuse', () => {
     expect(scaling(0.5)).toBe(said(REFUSAL_KEYS.sizeSame))
 
     forgetCanvas(WALL)
-    hold({ ...DEFAULT_CANVAS, width: 8192, height: 4 })
-    expect(scaling(2)).toBe(said(REFUSAL_KEYS.sizeRange))
+    hold({ ...DEFAULT_CANVAS, width: MAX_PICTURE_SIDE, height: 4 })
+    expect(scaling(2)).toBe(i18n.t(REFUSAL_KEYS.sizeRange, { max: MAX_PICTURE_SIDE }))
+    expect(scaling(2)).toContain(String(MAX_PICTURE_SIDE))
   })
 
   /** Why the row of Modify the selection labelled `label` is greyed, or null. */

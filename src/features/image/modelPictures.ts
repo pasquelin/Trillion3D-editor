@@ -209,7 +209,10 @@ export async function writeModelPicture(
     for (const compiled of compiles)
       if (compiled.error) {
         const reason = (await notCompiledWhy(compiled)).join(' ')
-        writeLog('warning', 'image', i18n.t('image.modelImageNotCompiled', { path, reason }))
+        // The compile's own cause, in English, kept under the line for whoever looks into it.
+        writeLog('warning', 'image', i18n.t('image.modelImageNotCompiled', { path, reason }), {
+          detail: compiled.error,
+        })
       }
     return compiles
   })

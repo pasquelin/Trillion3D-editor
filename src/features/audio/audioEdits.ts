@@ -6,7 +6,7 @@ import type { AudioData } from '@/engines/audio/audioData'
 import { UNTOUCHED_TAKE, type TakeEdit } from '@/engines/audio/edits'
 import { forgetAllSounds, forgetSound, soundData } from '@/runtime/audio/soundBuffers'
 import { onProjectChange, projectFs } from '@/stores/project'
-import { projectUrl } from '@/vfs/projectUrls'
+import { openProjectUrl } from '@/vfs/projectUrls'
 
 /**
  * One take per open sound file, with its own history — AI Desktop Studio's `stores/audioEdits`,
@@ -119,7 +119,7 @@ export const audioEdits = {
    * the take (`applied`, `forget`).
    */
   keepSource(path: string, data: AudioData): void {
-    sources.set(path, { url: projectUrl(path), data: Promise.resolve(data), kept: true })
+    sources.set(path, { url: openProjectUrl(path), data: Promise.resolve(data), kept: true })
   },
 
   /** The edits thrown away: the file is read again the next time it is opened. */
@@ -146,7 +146,7 @@ export const audioEdits = {
    * a copy, the worker taking what it is given.
    */
   source(path: string): Promise<AudioData> {
-    const url = projectUrl(path)
+    const url = openProjectUrl(path)
     const known = sources.get(path)
     if (known && (known.kept || known.url === url)) return known.data
     const data = soundData(url, () => projectFs().read(path))

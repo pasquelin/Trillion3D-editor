@@ -849,7 +849,8 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   - **Étendre l'image…** : une fenêtre demande de combien de pixels grandit chaque côté et montre la
     taille d'arrivée. Le modèle d'extension (outpaint) reçoit l'image et le masque de la bordure,
     puis le cadre grandit (une étape d'annulation, la nouvelle bordure transparente). Si une étape
-    échoue, l'image reste comme elle était.
+    échoue, ou si l'image a changé de taille pendant la préparation, l'image reste comme elle était
+    et le journal le dit.
   - **Détourer**, **Agrandir les pixels** (×2, ×4 ou ce que le modèle propose) et **Vectoriser**
     (redessiné en aplats, rendu en pixels) : l'image aplatie, sans masque.
 

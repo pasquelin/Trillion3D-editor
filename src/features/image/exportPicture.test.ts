@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { encodePng } from '@shared/domain/png'
 import { registerActions, runAction } from '@/core/actions/registry'
-import { PNG, type PictureEncoding } from '@/engines/canvas/canvasEngineSupport1'
+import { PNG, type PictureEncoding } from '@/helpers/pictureEncoding'
 import { groupLayer, layerAdjustment, pixelLayer, type Layer } from '@/engines/canvas/canvasState'
 import { adjustmentLayer } from '@/engines/canvas/canvas-fixtures'
 import { canvasEntryOf, forgetCanvas, holdCanvas, markCanvasReady } from '@/stores/canvases'

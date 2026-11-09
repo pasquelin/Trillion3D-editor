@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mergedPictureOf, unpackOpenRaster } from '@shared/domain/openRasterFile'
-import { decodePng, encodePng } from '@shared/domain/png'
+import { decodePng } from '@shared/domain/png'
 import { registerActions, runAction } from '@/core/actions/registry'
 import type { LayerPixels } from '@/engines/canvas/CanvasEngine'
 import { addGuide, paintPixels, renameLayer } from '@/engines/canvas/commands'
@@ -21,24 +21,13 @@ import { useLogStore } from '@/stores/editor'
 import { i18n } from '@/i18n/i18n'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { stubOffscreenCanvas } from '@/testing/offscreenCanvas-fixtures'
 import { readText, type FileSystem } from '@/vfs/types'
 import { IMAGE_ACTIONS } from './actions'
 import { fakeCanvasHost, picture } from './canvasHost-fixtures'
 import { holdCanvasHost, type CanvasHost } from './canvasHosts'
 import { editing } from './actionSupport'
 import { ensurePicture, movePicture, needsLayers, rereadPicture } from './imageFiles'
-
-// The browser's canvas fills a new picture; jsdom has none, so the same pixels are encoded here.
-vi.mock('@/helpers/pictureEncoding', () => ({
-  LOSSY_QUALITY: 0.9,
-  filledPng: async (width: number, height: number, color: string | null) => {
-    const pixels = new Uint8ClampedArray(width * height * 4)
-    const [r, g, b] = color ? [1, 3, 5].map(at => parseInt(color.slice(at, at + 2), 16)) : [0, 0, 0]
-    if (color)
-      for (let at = 0; at < pixels.length; at += 4) pixels.set([r ?? 0, g ?? 0, b ?? 0, 255], at)
-    return new Uint8Array(encodePng({ width, height, pixels }))
-  },
-}))
 
 const WALL = 'Textures/Wall.png'
 const BRICK = 'Textures/Brick.png'
@@ -80,12 +69,15 @@ const stroke = (path: string, id = 'p1') =>
 beforeAll(() => registerActions(IMAGE_ACTIONS))
 
 beforeEach(() => {
+  // The browser's canvas fills a new picture; jsdom has none.
+  stubOffscreenCanvas()
   fs = memoryFileSystem({ [WALL]: picture(4, 2), [PHOTO]: picture(3, 3) })
   useProjectStore.setState({ fs, roles: {} })
   strokes.length = 0
 })
 
 afterEach(() => {
+  vi.unstubAllGlobals()
   for (const release of releases) release()
   releases = []
   forgetCanvas(WALL)

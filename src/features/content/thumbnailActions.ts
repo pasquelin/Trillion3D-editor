@@ -4,7 +4,7 @@ import { compiledManifestIn } from '@/model/compiledModel'
 import { assetKindOf } from '@/model/project'
 import { noProject, projectFs } from '@/stores/project'
 import { normalizePath } from '@/vfs/types'
-import { projectUrl } from '@/vfs/projectUrls'
+import { openProjectUrl } from '@/vfs/projectUrls'
 
 /** What the Content Browser's tile shows for a file, for an agent: the picture's path. */
 async function thumbnailFor(asked: string) {
@@ -31,7 +31,7 @@ async function thumbnailFor(asked: string) {
     throw new Error(
       `${source} could not be drawn (a material that is no surface, a model the engine cannot load, a sound or a video the page cannot decode, or no GPU)`,
     )
-  return { path: source, thumbnail, kind, url: projectUrl(thumbnail) }
+  return { path: source, thumbnail, kind, url: openProjectUrl(thumbnail) }
 }
 
 export const THUMBNAIL_ACTIONS: ActionDef[] = [
