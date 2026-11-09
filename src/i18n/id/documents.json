@@ -74,8 +74,10 @@
     "closeHint": "Melepas tab dari bilah; dokumen tetap ada dalam proyek",
     "closeOthersHint": "Menutup semua tab lainnya, satu demi satu",
     "renameHint": "Mengubah nama dokumen di mana pun nama itu tertulis — termasuk filenya",
+    "renameModelImage": "Gambar yang tersimpan dalam model dinamai menurut model: ganti nama model di Content Browser",
     "deleteHint": "Menghapus dokumen dari proyek, termasuk filenya",
     "deleteOpenLevel": "Adegan yang sedang terbuka tidak dapat dihapus: buka adegan lain terlebih dahulu",
+    "deleteModelImage": "Gambar yang tersimpan dalam model ikut terhapus bersamanya: hapus model di Content Browser, atau lukis gambar di atasnya",
     "nameField": "Nama",
     "templateField": "Templat awal",
     "templates": {

@@ -104,7 +104,9 @@ describe("a model's edits, written into its source", () => {
     const before = await fs.read(SOURCE)
 
     await expect(saveMaterials(MODEL)).rejects.toThrow(/Nothing written: No compiler here/)
-    await expect(restoreOriginal(MODEL)).rejects.toThrow(/Nothing written: No compiler here/)
+    await expect(restoreOriginal(SOURCE, [MODEL])).rejects.toThrow(
+      /Nothing written: No compiler here/,
+    )
 
     expect(await fs.read(SOURCE)).toEqual(before)
     expect(await hasOriginal(MODEL)).toBe(false)
@@ -159,10 +161,10 @@ describe("a model's edits, written into its source", () => {
     await saveMaterials(MODEL)
     expect(await hasOriginal(MODEL)).toBe(true)
 
-    await restoreOriginal(MODEL)
+    await restoreOriginal(SOURCE, [MODEL])
 
     expect([...(await fs.read(SOURCE))]).toEqual([...first])
     expect(await hasOriginal(MODEL)).toBe(false)
-    await expect(restoreOriginal(MODEL)).rejects.toThrow(/nothing to go back to/)
+    await expect(restoreOriginal(SOURCE, [MODEL])).rejects.toThrow(/nothing to go back to/)
   })
 })

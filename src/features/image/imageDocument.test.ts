@@ -30,6 +30,7 @@ import { ensurePicture, movePicture, needsLayers, rereadPicture } from './imageF
 
 // The browser's canvas fills a new picture; jsdom has none, so the same pixels are encoded here.
 vi.mock('./pictureEncoding', () => ({
+  LOSSY_QUALITY: 0.9,
   filledPng: async (width: number, height: number, color: string | null) => {
     const pixels = new Uint8ClampedArray(width * height * 4)
     const [r, g, b] = color ? [1, 3, 5].map(at => parseInt(color.slice(at, at + 2), 16)) : [0, 0, 0]

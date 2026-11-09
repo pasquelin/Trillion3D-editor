@@ -543,7 +543,8 @@
     },
     "model": {
       "setAnimation": "设置模型的动画",
-      "listClips": "列出模型的片段"
+      "listClips": "列出模型的片段",
+      "listImages": "列出模型的图像"
     },
     "animation": {
       "library": "列出动画素材库",

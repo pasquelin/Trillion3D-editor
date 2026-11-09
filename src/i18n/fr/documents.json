@@ -74,8 +74,10 @@
     "closeHint": "Retire l’onglet de la barre ; le document reste dans le projet",
     "closeOthersHint": "Ferme tous les autres onglets, un par un",
     "renameHint": "Change le nom du document, partout où il est écrit — son fichier compris",
+    "renameModelImage": "Une image rangée dans un modèle porte le nom du modèle : renommez le modèle dans le Navigateur de contenu",
     "deleteHint": "Retire le document du projet, son fichier compris",
     "deleteOpenLevel": "La scène ouverte ne se supprime pas : ouvrez-en une autre d’abord",
+    "deleteModelImage": "Une image rangée dans un modèle part avec lui : supprimez le modèle dans le Navigateur de contenu, ou repeignez l’image",
     "nameField": "Nom",
     "templateField": "Modèle de départ",
     "templates": {

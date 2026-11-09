@@ -1,9 +1,23 @@
-import { z } from 'zod'
-import { isGltfPath, parseContainer } from '@/runtime/gltfContainer'
-import { dirname, joinPath, type FileSystem } from '@/vfs/types'
+import {
+  besideModel,
+  kindRefusal,
+  kindWords,
+  modelImagePath,
+  type ModelImageRefusal,
+} from '@/model/modelImage'
+import {
+  gltfImages,
+  gltfMaterials,
+  heldImage,
+  imageMime,
+  unwritable,
+  type GltfImage,
+  type GltfMaterial,
+} from '@/runtime/gltfImages'
+import { isGltfPath, openGltf, type GltfFile } from '@/runtime/gltfContainer'
+import { type FileSystem } from '@/vfs/types'
 import { projectFs } from '@/stores/project'
 import { modelFolderOfManifest } from '@/model/compiledModel'
-import { bytesFromBase64 } from '@shared/base64'
 
 /** A map a material may wear, by what it does. */
 export type MapSlot = 'baseColor' | 'normal' | 'metallicRoughness' | 'occlusion' | 'emissive'
@@ -13,6 +27,10 @@ export type SourceImage = {
   mime: string
   /** The picture itself when the file holds it, else the project file it names. */
   picture: { bytes: Uint8Array<ArrayBuffer> } | { path: string } | null
+  /** The document the image editor paints it by (`model/modelImage.ts`). */
+  path: string
+  /** Why the image editor cannot paint it, by kind and in words; null when it can. */
+  refusal: ImageFacts['refusal']
 }
 
 export type ModelSourceFacts = {
@@ -25,112 +43,142 @@ export type ModelSourceFacts = {
   materials: readonly { name: string; maps: readonly { slot: MapSlot; image: number }[] }[]
 }
 
-const Slot = z.object({ index: z.number() }).optional()
+/** The maps the character tab names, in the order it lists them. */
+const MAP_SLOTS: readonly MapSlot[] = [
+  'baseColor',
+  'metallicRoughness',
+  'normal',
+  'occlusion',
+  'emissive',
+]
 
-/** What is read of a glTF's JSON: anything else in it stays the compiler's. */
-const Gltf = z.object({
-  images: z
-    .array(
-      z.object({
-        name: z.string().optional(),
-        uri: z.string().optional(),
-        mimeType: z.string().optional(),
-        bufferView: z.number().optional(),
-      }),
-    )
-    .default([]),
-  textures: z.array(z.object({ source: z.number().optional() })).default([]),
-  materials: z
-    .array(
-      z.object({
-        name: z.string().optional(),
-        pbrMetallicRoughness: z
-          .object({ baseColorTexture: Slot, metallicRoughnessTexture: Slot })
-          .optional(),
-        normalTexture: Slot,
-        occlusionTexture: Slot,
-        emissiveTexture: Slot,
-      }),
-    )
-    .default([]),
-  bufferViews: z
-    .array(
-      z.object({
-        buffer: z.number().default(0),
-        byteOffset: z.number().default(0),
-        byteLength: z.number(),
-      }),
-    )
-    .default([]),
-})
-
-/** The bytes of a `data:` address in base64; none of a percent-encoded one, or a damaged one. */
-function bytesOfDataUri(uri: string): Uint8Array<ArrayBuffer> | null {
-  if (!/^data:[^,]*;base64,/.test(uri)) return null
+/** The bytes of a picture the file holds; null for one it names beside it, or cannot read. */
+function heldPicture(file: GltfFile, image: GltfImage): Uint8Array<ArrayBuffer> | null {
   try {
-    return bytesFromBase64(uri)
+    const held = heldImage(file, image.place)
+    if (!held) return null
+    // Copied out of a buffer view: a view would keep the whole file in memory for as long as the
+    // panel lives. A data address's bytes are their own buffer already.
+    return image.place.kind !== 'view' && held.buffer instanceof ArrayBuffer
+      ? new Uint8Array(held.buffer, held.byteOffset, held.byteLength)
+      : new Uint8Array(held)
   } catch {
+    // A data address that does not read, a view past its buffer: no picture, the rest still is.
     return null
   }
 }
 
-/** An image the source names beside it; a `data:` URI it could not read is no file. */
-function pictureBeside(uri: string | undefined, folder: string): { path: string } | null {
-  if (!uri || uri.startsWith('data:')) return null
-  try {
-    return { path: joinPath(folder, decodeURIComponent(uri)) }
-  } catch {
-    // Not encoded at all: `100%.png`.
-    return { path: joinPath(folder, uri) }
+/** A file a `.gltf` names beside it, by its address, as a project path; refused out of the project. */
+export function besidePath(source: string, uri: string): string {
+  const path = besideModel(source, uri)
+  if (!path) throw new Error(`${source} names ${uri}, outside the project`)
+  return path
+}
+
+/**
+ * The bytes of an image of `source`: the file holds them, or names the picture beside it that does.
+ * Refused, saying why, when they cannot be read.
+ */
+export async function imageBytesOf(
+  source: string,
+  file: GltfFile,
+  { place }: GltfImage,
+): Promise<Uint8Array> {
+  if (place.kind === 'file') return projectFs().read(besidePath(source, place.uri))
+  const held = heldImage(file, place)
+  if (!held) throw new Error(`${source}: ${unwritable(file, place) ?? 'the image cannot be read'}`)
+  return held
+}
+
+/** What the editor says of an image of a glTF file: the Details' textures and `model.listImages`. */
+export type ImageFacts = {
+  mime: string | null
+  /** The project file a `.gltf` names beside it for the image, when it does. */
+  beside: string | null
+  /** The document the image editor paints it by (`model/modelImage.ts`). */
+  path: string
+  /** Why the image editor cannot paint it, by kind and in words; null when it can. */
+  refusal: { kind: ModelImageRefusal; reason: string } | null
+}
+
+/**
+ * The facts of image `image` of the glTF file `source`, from `bytes` when they were read; a picture
+ * beside a `.gltf` whose kind nothing names is told by its own first bytes — one reading for the
+ * Details and for `model.listImages`, which then never disagree.
+ */
+export async function imageFacts(
+  source: string,
+  file: GltfFile,
+  image: GltfImage,
+  bytes: Uint8Array | null,
+): Promise<ImageFacts> {
+  const { place } = image
+  const beside = place.kind === 'file' ? besideModel(source, place.uri) : null
+  const read =
+    bytes ??
+    (image.mime === null && beside
+      ? await projectFs()
+          .read(beside)
+          .catch(() => null)
+      : null)
+  const mime = imageMime(image, read)
+  const held =
+    place.kind === 'file' && !beside
+      ? 'it names a file outside the project'
+      : unwritable(file, place)
+  const kind = kindRefusal(mime)
+  return {
+    mime,
+    beside,
+    path: modelImagePath(source, image.index, mime),
+    refusal:
+      held !== null
+        ? { kind: 'unwritable', reason: held }
+        : kind
+          ? { kind, reason: kindWords(mime) }
+          : null,
+  }
+}
+
+/** One picture of `source`, as the tab shows it and the image editor opens it. */
+async function sourceImage(source: string, file: GltfFile, image: GltfImage): Promise<SourceImage> {
+  const bytes = heldPicture(file, image)
+  const { mime, beside, path, refusal } = await imageFacts(source, file, image, bytes)
+  return {
+    name: image.name ?? `#${image.index}`,
+    mime: mime ?? 'image/png',
+    picture: bytes ? { bytes } : beside ? { path: beside } : null,
+    path,
+    refusal,
   }
 }
 
 /**
- * The names, maps and pictures of a glTF source: what its compile keeps by number only. Null for a
- * file it cannot read, which leaves the numbers to say what they can.
+ * The names, maps and pictures of the glTF file `source`: what its compile keeps by number only.
+ * Null for a file it cannot read, which leaves the numbers to say what they can.
  */
-export function modelSourceFacts(bytes: Uint8Array, folder: string): ModelSourceFacts | null {
-  let parsed: ReturnType<typeof parseContainer>
+export async function modelSourceFacts(
+  bytes: Uint8Array,
+  source: string,
+): Promise<ModelSourceFacts | null> {
+  let file: GltfFile
+  let images: GltfImage[]
+  let materials: GltfMaterial[]
   try {
-    // A buffer in another file leaves the names and maps, which are all that is read of it.
-    parsed = parseContainer(bytes, true)
+    file = openGltf(bytes)
+    materials = gltfMaterials(file)
+    images = gltfImages(file, materials)
   } catch {
     return null
   }
-  const gltf = Gltf.safeParse(parsed.json)
-  if (!gltf.success) return null
-  const { images, textures, materials, bufferViews } = gltf.data
-  const imageOf = (slot: z.infer<typeof Slot>) => (slot ? textures[slot.index]?.source : undefined)
   return {
-    images: images.map((image, at) => {
-      const view = image.bufferView === undefined ? undefined : bufferViews[image.bufferView]
-      // Copied out: a view would keep the whole file in memory for as long as the panel lives.
-      const held =
-        // The first buffer is the one the container holds.
-        view?.buffer === 0 && parsed.bin
-          ? parsed.bin.slice(view.byteOffset, view.byteOffset + view.byteLength)
-          : image.uri
-            ? bytesOfDataUri(image.uri)
-            : null
-      return {
-        name: image.name ?? image.uri?.split('/').pop() ?? `#${at}`,
-        mime: image.mimeType ?? 'image/png',
-        picture: held ? { bytes: held } : pictureBeside(image.uri, folder),
-      }
-    }),
-    materials: materials.map((material, at) => ({
-      name: material.name ?? `#${at}`,
-      maps: (
-        [
-          ['baseColor', material.pbrMetallicRoughness?.baseColorTexture],
-          ['metallicRoughness', material.pbrMetallicRoughness?.metallicRoughnessTexture],
-          ['normal', material.normalTexture],
-          ['occlusion', material.occlusionTexture],
-          ['emissive', material.emissiveTexture],
-        ] satisfies [MapSlot, z.infer<typeof Slot>][]
-      ).flatMap(([slot, map]) => {
-        const image = imageOf(map)
-        return image === undefined ? [] : [{ slot, image }]
+    images: await Promise.all(images.map(image => sourceImage(source, file, image))),
+    // One image per map: the texture's own source comes before one an extension gives (a WebP…).
+    materials: materials.map(({ name, maps }, at) => ({
+      name: name ?? `#${at}`,
+      maps: MAP_SLOTS.flatMap(slot => {
+        const map = maps.find(one => one.slot === slot)
+        return map ? [{ slot, image: map.image }] : []
       }),
     })),
   }
@@ -185,7 +233,7 @@ export async function readModelSource(manifest: string): Promise<ModelSourceFact
           facts: fs
             .read(source)
             .catch(() => null)
-            .then(bytes => (bytes ? modelSourceFacts(bytes, dirname(source)) : null)),
+            .then(bytes => (bytes ? modelSourceFacts(bytes, source) : null)),
         },
   )
   return facts && stale ? { ...facts, stale } : facts

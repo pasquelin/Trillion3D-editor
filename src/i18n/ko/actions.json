@@ -543,7 +543,8 @@
     },
     "model": {
       "setAnimation": "모델 애니메이션 설정",
-      "listClips": "모델 클립 목록"
+      "listClips": "모델 클립 목록",
+      "listImages": "모델 이미지 목록 보기"
     },
     "animation": {
       "library": "애니메이션 라이브러리 목록",

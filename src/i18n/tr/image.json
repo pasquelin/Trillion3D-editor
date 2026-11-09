@@ -29,7 +29,9 @@
     "repointed_one": "{{count, number}} proje dosyası ({{source}} kullanan: sahne, materyal, gökyüzü…) artık {{path}} kullanıyor",
     "repointed_many": "{{count, number}} proje dosyası ({{source}} kullanan: sahne, materyal, gökyüzü…) artık {{path}} kullanıyor",
     "repointed_other": "{{count, number}} proje dosyası ({{source}} kullanan: sahne, materyal, gökyüzü…) artık {{path}} kullanıyor",
-    "repointFailed": "{{path}} kaydedildi, ancak {{source}} kullanan dosyalar güncellenemedi ({{reason}}): hâlâ {{source}} gösteriyorlar."
+    "repointFailed": "{{path}} kaydedildi, ancak {{source}} kullanan dosyalar güncellenemedi ({{reason}}): hâlâ {{source}} gösteriyorlar.",
+    "modelImageFlat": "{{path}}, modeline düzleştirilmiş olarak kaydedilir: katmanları, sekme açık kaldığı sürece sekmede kalır; model yalnızca görüntüyü tutar.",
+    "modelImageNotCompiled": "{{path}} modeline kaydedilir, ama model yeniden derlenemedi ({{reason}}): sahne, bir sonraki derlemeye kadar eski görüntüyü gösterir."
   },
   "imageTools": {
     "tools": "Görüntü araçları",

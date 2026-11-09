@@ -29,7 +29,9 @@
     "repointed_one": "{{count, number}} project file that used {{source}} (a scene, a material, a sky…) now uses {{path}}",
     "repointed_many": "{{count, number}} project files that used {{source}} (scenes, materials, skies…) now use {{path}}",
     "repointed_other": "{{count, number}} project files that used {{source}} (scenes, materials, skies…) now use {{path}}",
-    "repointFailed": "{{path}} is saved, but the files that used {{source}} could not be updated ({{reason}}): they still show {{source}}."
+    "repointFailed": "{{path}} is saved, but the files that used {{source}} could not be updated ({{reason}}): they still show {{source}}.",
+    "modelImageFlat": "{{path}} is saved flattened into its model: its layers stay in the tab while it is open, the model keeps the picture alone.",
+    "modelImageNotCompiled": "{{path}} is saved into its model, but the model could not be compiled again ({{reason}}): the scene shows the old picture until the next compile."
   },
   "imageTools": {
     "tools": "Image tools",

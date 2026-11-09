@@ -1062,6 +1062,33 @@ Mesures : `docs/fr/audit-performances.md`.
   `LoadedModel.setMaterial(slot, patch | Material)`, propres à ce placement, avec les cartes d'une
   page (`map`, `normalMap`…) comme sur un `Mesh`.
 
+## Image d'un modèle compilé
+
+- **Constat** (lu dans le moteur épinglé `0bb440fb97`, 9 novembre 2026) : la compilation cuit chaque
+  image d'un modèle en chaîne de niveaux (BC7, ASTC, ETC2) que le texturage virtuel lit depuis le
+  cache (`tileCatalogue`, `materials/virtual/catalogue.ts`) ; la texture hôte, qu'un
+  `texture.image = …; texture.needsUpdate = true` recopierait en place (`copyLiveTexture`), n'est la
+  source que d'une image que la cuisson a laissée. `LoadedModel` n'expose ni ses matériaux ni ses
+  textures. La seule voie publique, `world.createMaterial({ map })` puis
+  `world.assignMaterial('mesh/primitive', id)`, ne porte qu'une carte de couleur (les normales, la
+  rugosité, l'occlusion et l'émission du matériau disparaîtraient pendant qu'on peint), vise une
+  primitive par un rang que le monde décale pour chaque modèle (`WorldRanks.model`, non public : dans
+  une scène à plusieurs modèles, le nom `mesh/primitive` est introuvable ou en vise un autre), et
+  tombe à chaque réouverture de la session du monde, c'est-à-dire à chaque acteur ajouté. Le moteur
+  ne dessine pas non plus une source glTF sans la compiler.
+- **En attendant** : l'image d'un modèle s'ouvre dans l'éditeur d'images
+  (`Models/Car.glb#images/2.png`) et s'y peint comme toute image, mais la scène garde l'ancienne tant
+  qu'elle n'est pas enregistrée (rien n'est publié en direct pour elle, `livePublisher.ts`). ⌘S
+  l'écrit dans le fichier du modèle, dans son format, puis recompile le modèle ; la scène recharge
+  les acteurs qui le portent dès la fin de la compilation (`onModelCompiled`). Mesuré dans Chrome
+  (Apple M2 Max) sur un modèle de 14 triangles à deux images 128² : enregistrement, compilation
+  dans la page et rechargement en 0,4 s.
+- **À ajouter au moteur** : remplacer en place l'image d'un modèle chargé, pour toutes ses copies,
+  sans recompiler : `LoadedModel.setImage(index, ImageBitmap)` (l'index de l'image dans la source,
+  celui que gardent les `texturePreviews`), qui prend la place de la chaîne cuite dans l'atlas comme
+  une texture vivante (`copyLiveTexture`), et `LoadedModel.resetImage(index)` pour rendre la chaîne
+  cuite. À défaut, `LoadedModel.materials` avec les cartes d'une page (entrée précédente).
+
 ## Graphe de matériau : vérifier un graphe et nommer le nœud refusé
 
 - **Constat** : le compilateur des graphes (`compileGraph`, `sdk-browser/src/materials/graph`) n’est

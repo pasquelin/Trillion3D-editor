@@ -546,7 +546,8 @@
    },
    "model": {
     "setAnimation": "b44f26",
-    "listClips": "093872"
+    "listClips": "093872",
+    "listImages": "5b2443"
    },
    "animation": {
     "library": "20eb91",
@@ -1013,6 +1014,13 @@
     "textures": "532f1e",
     "size": "f76744",
     "textureAt": "1b295f",
+    "editImage": "92dc0c",
+    "editImageHint": "aac951",
+    "editImageNoSource": "db87ac",
+    "editImageStale": "b9cc75",
+    "editImageCompressed": "03d1b9",
+    "editImageUnknown": "899032",
+    "editImageUnwritable": "6df303",
     "slots": {
      "baseColor": "a8a8c4",
      "normal": "8bace5",
@@ -2235,8 +2243,10 @@
    "closeHint": "8ecd77",
    "closeOthersHint": "71213e",
    "renameHint": "62f243",
+   "renameModelImage": "b33da8",
    "deleteHint": "6a0b4f",
    "deleteOpenLevel": "e80b22",
+   "deleteModelImage": "9a2d2c",
    "nameField": "eb2c90",
    "templateField": "12594e",
    "templates": {
@@ -12502,7 +12512,9 @@
    "repointed_one": "64d5e1",
    "repointed_many": "64d5e1",
    "repointed_other": "64d5e1",
-   "repointFailed": "5d8b24"
+   "repointFailed": "5d8b24",
+   "modelImageFlat": "99981a",
+   "modelImageNotCompiled": "52d6e2"
   },
   "imageTools": {
    "tools": "f007c6",

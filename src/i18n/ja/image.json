@@ -29,7 +29,9 @@
     "repointed_one": "{{source}} を使っていたプロジェクトのファイル {{count, number}} 件が、今は {{path}} を使っています（シーン、マテリアル、空など）",
     "repointed_many": "{{source}} を使っていたプロジェクトのファイル {{count, number}} 件が、今は {{path}} を使っています（シーン、マテリアル、空など）",
     "repointed_other": "{{source}} を使っていたプロジェクトのファイル {{count, number}} 件が、今は {{path}} を使っています（シーン、マテリアル、空など）",
-    "repointFailed": "{{path}} は保存されましたが、{{source}} を使っていたファイルを更新できませんでした（{{reason}}）：ファイルは今も {{source}} を表示しています。"
+    "repointFailed": "{{path}} は保存されましたが、{{source}} を使っていたファイルを更新できませんでした（{{reason}}）：ファイルは今も {{source}} を表示しています。",
+    "modelImageFlat": "{{path}} はモデルに平坦化して保存されます：レイヤーはタブが開いている間だけタブに残り、モデルには画像だけが残ります。",
+    "modelImageNotCompiled": "{{path}} はモデルに保存されましたが、モデルを再コンパイルできませんでした（{{reason}}）：次のコンパイルまで、シーンには古い画像が表示されます。"
   },
   "imageTools": {
     "tools": "画像のツール",

@@ -29,7 +29,9 @@
     "repointed_one": "{{count, number}} 个使用 {{source}}（场景、材质、天空……）的项目文件现在使用 {{path}}",
     "repointed_many": "{{count, number}} 个使用 {{source}}（场景、材质、天空……）的项目文件现在使用 {{path}}",
     "repointed_other": "{{count, number}} 个使用 {{source}}（场景、材质、天空……）的项目文件现在使用 {{path}}",
-    "repointFailed": "{{path}} 已保存，但使用 {{source}} 的文件未能更新（{{reason}}）：它们仍显示 {{source}}。"
+    "repointFailed": "{{path}} 已保存，但使用 {{source}} 的文件未能更新（{{reason}}）：它们仍显示 {{source}}。",
+    "modelImageFlat": "{{path}} 已拼合后保存到其模型中：其图层会在标签页打开期间保留，模型只保存这张图像。",
+    "modelImageNotCompiled": "{{path}} 已保存到其模型中，但模型无法重新编译（{{reason}}）：场景会显示旧图像，直到下一次编译。"
   },
   "imageTools": {
     "tools": "图像工具",

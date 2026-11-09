@@ -5,6 +5,7 @@
  * written here: straight alpha, no colour management (gAMA, iCCP, sRGB and the like are skipped).
  */
 import { unzlibSync, zlibSync } from 'fflate'
+import { concatBytes } from '../bytes'
 import { messageOf } from '../guards'
 
 export type RgbaImage = {
@@ -351,7 +352,7 @@ function eachRow(
 function unfiltered(header: PngHeader, idat: Uint8Array[]): Uint8Array {
   const passes = header.interlaced ? ADAM7 : WHOLE_IMAGE
   const bitsPerPixel = bitsPerPixelOf(header)
-  const raw = inflate(concat(idat), rawSize(header, passes, bitsPerPixel))
+  const raw = inflate(concatBytes(idat), rawSize(header, passes, bitsPerPixel))
   // Filters work on whole bytes: the distance to "the pixel on the left", at least one byte.
   const stride = Math.max(1, bitsPerPixel >> 3)
   // Each pass is its own little image: its first row has no row above.
@@ -435,17 +436,6 @@ function rawSize(header: PngHeader, passes: Pass[], bitsPerPixel: number): numbe
     if (columns > 0 && rows > 0) size += rows * (1 + Math.ceil((columns * bitsPerPixel) / 8))
   }
   return size
-}
-
-function concat(parts: Uint8Array[]): Uint8Array {
-  if (parts.length === 1) return parts[0]
-  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0))
-  let at = 0
-  for (const part of parts) {
-    out.set(part, at)
-    at += part.length
-  }
-  return out
 }
 
 /** The filtered scanlines, exactly `expected` bytes; extra data after them is dropped. */
