@@ -57,7 +57,8 @@
       "bookmarkSet": "Đặt dấu trang",
       "bookmarkJump": "Chuyển đến dấu trang",
       "bookmarkClear": "Xóa các dấu trang",
-      "bookmarkClearHint": "Gỡ mọi dấu trang của cảnh. ⌘Z sẽ khôi phục chúng."
+      "bookmarkClearHint": "Gỡ mọi dấu trang của cảnh. ⌘Z sẽ khôi phục chúng.",
+      "separate": "Tách thành mảnh"
     },
     "actor": "Actor",
     "window": "Cửa sổ",
@@ -103,7 +104,8 @@
       "delete": "Gỡ mọi thứ đang chọn trong tab ở phía trước. Không có gì mất hẳn : ⌘Z sẽ đưa nó trở lại.",
       "group": "Gom những gì đang chọn trong tab ở trên cùng vào một nhóm: các actor của cảnh, các lớp của một ảnh. ⌘Z hoàn tác việc gom nhóm.",
       "ungroup": "Tách các nhóm đang chọn trong tab ở trên cùng; những gì chúng chứa vẫn ở nguyên vị trí, không bị dịch chuyển.",
-      "selectAll": "Chọn mọi thứ tab ở phía trước đang giữ: các actor của cảnh, các nút của một vật liệu…"
+      "selectAll": "Chọn mọi thứ tab ở phía trước đang giữ: các actor của cảnh, các nút của một vật liệu…",
+      "separate": "Cắt mỗi phần đã chọn của mô hình thành các mảnh rời, mỗi mảnh là một đối tượng cùng vật liệu; ⌘Z ghép chúng lại."
     },
     "showFlags": {
       "icons": "Biểu tượng",
@@ -127,7 +129,8 @@
       "nothingToRedo": "Không có gì để làm lại.",
       "noGame": "Không có game nào đang chạy.",
       "editorView": "Thoát Khung nhìn game trước.",
-      "copyFirst": "Sao chép một actor trước."
+      "copyFirst": "Sao chép một actor trước.",
+      "selectPart": "Trước tiên hãy chọn một phần của mô hình được mở như một cảnh."
     }
   },
   "menu": {

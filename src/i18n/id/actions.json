@@ -43,7 +43,8 @@
       "setActorPartition": "Atur HLOD dan pemuatan aktor",
       "setDefaultHlodLayer": "Pilih lapisan HLOD adegan",
       "setHlodForever": "Gambar model HLOD terakhir pada jarak berapa pun",
-      "buildHlod": "Bangun HLOD adegan"
+      "buildHlod": "Bangun HLOD adegan",
+      "separate": "Pisahkan menjadi potongan"
     },
     "project": {
       "list": "Daftar proyek",
@@ -225,8 +226,7 @@
       "setHlodLayers": "Atur lapisan HLOD model",
       "renameHlodLayer": "Ganti nama lapisan HLOD",
       "setPartitionGrids": "Atur kisi streaming model",
-      "renameGrid": "Ganti nama kisi streaming",
-      "showModelSettings": "Pengaturan kompilasi…"
+      "renameGrid": "Ganti nama kisi streaming"
     },
     "gui": {
       "list": "Daftar antarmuka",
@@ -550,7 +550,9 @@
     "model": {
       "setAnimation": "Atur animasi model",
       "listClips": "Daftar klip model",
-      "listImages": "Daftar gambar model"
+      "listImages": "Daftar gambar model",
+      "open": "Buka model",
+      "save": "Simpan model"
     },
     "animation": {
       "library": "Daftar pustaka animasi",

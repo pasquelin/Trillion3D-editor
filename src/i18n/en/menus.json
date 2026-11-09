@@ -57,7 +57,8 @@
       "bookmarkSet": "Set bookmark",
       "bookmarkJump": "Jump to bookmark",
       "bookmarkClear": "Clear all bookmarks",
-      "bookmarkClearHint": "Removes every bookmark of the scene. ⌘Z gives them back."
+      "bookmarkClearHint": "Removes every bookmark of the scene. ⌘Z gives them back.",
+      "separate": "Separate into pieces"
     },
     "actor": "Actor",
     "window": "Window",
@@ -103,7 +104,8 @@
       "delete": "Takes away everything selected in the tab in front. Nothing is lost for good: ⌘Z brings it back.",
       "group": "Puts what is selected in the tab in front under one group: the level’s actors, a picture’s layers. ⌘Z takes the grouping back.",
       "ungroup": "Takes apart the groups selected in the tab in front; what they held stays where it is, unmoved.",
-      "selectAll": "Selects everything the tab in front holds: the level’s actors, a material’s nodes…"
+      "selectAll": "Selects everything the tab in front holds: the level’s actors, a material’s nodes…",
+      "separate": "Cuts each selected part of a model into its loose pieces, each one an object wearing the same material; ⌘Z puts them back together."
     },
     "showFlags": {
       "icons": "Icons",
@@ -127,7 +129,8 @@
       "nothingToRedo": "Nothing to redo.",
       "noGame": "No game is running.",
       "editorView": "Leave the Game View first.",
-      "copyFirst": "Copy an actor first."
+      "copyFirst": "Copy an actor first.",
+      "selectPart": "Select a part of a model open as a scene first."
     }
   },
   "menu": {

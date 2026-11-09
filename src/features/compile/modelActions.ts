@@ -1,10 +1,10 @@
 import { z } from 'zod'
+import { i18n } from '@/i18n/i18n'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { sameValues } from '@/helpers/objects'
 import { isModelSource, MODEL_EXTENSIONS } from '@/model/project'
 import { noProject, projectFs } from '@/stores/project'
-import { joinPath } from '@/vfs/types'
-import { chooseSource, inspectModel } from './compileStore'
+import { basename, joinPath } from '@/vfs/types'
 import {
   defaultLayerOf,
   gridNamesOf,
@@ -38,6 +38,8 @@ import {
 } from './hlodInput'
 import { compileUnavailable, pageBlock } from './compileAvailability'
 import { RUNNER, RUNNER_NOTE } from './compileRoute'
+import { runningCompileOf } from './compileStore'
+import { followInStatusLine } from './followJobs'
 import { jobSummary } from './jobSummary'
 import { ruleGrids, withGridsLeft, withPresetGrid } from './loadingDistances'
 import type { ModelSettings } from './modelSettings'
@@ -212,19 +214,33 @@ export const MODEL_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'compile.rebuild',
     title: 'actions.compile.rebuild',
-    description: `Recompiles one model with its own settings (the project's defaults, then its .compile.json: HLOD layers, grids and object settings), into its own folder, its HLODs built again. Starts the job and returns at once, as compile.model does; follow it with compile.wait. The previous folder is handed to the compiler, which keeps what did not change. place: true adds it to the open scene when done. ${RUNNER_NOTE}`,
-    input: z.object({ model: MODEL, place: z.boolean().default(false), runner: RUNNER }),
+    description: `Recompiles one model with its own settings (the project's defaults, then its .compile.json: HLOD layers, grids and object settings), into its own folder, its HLODs built again. Starts the job and returns at once, as compile.model does; follow it with compile.wait. While a compile of that model still runs, starts none and returns that one with alreadyRunning: true. The previous folder is handed to the compiler, which keeps what did not change. place: true adds it to the open scene when done. ${RUNNER_NOTE}`,
+    input: z.object({
+      model: MODEL,
+      place: z.boolean().default(false),
+      runner: RUNNER,
+      followed: z
+        .boolean()
+        .default(true)
+        .describe('A row of the status line follows it; false when the caller shows its own'),
+    }),
     risk: 'files',
     unavailable: compileUnavailable,
-    run: async ({ model, place, runner }) => {
+    run: async ({ model, place, runner, followed }) => {
       const { ref, startCompile } = await modelOf(model)
       if (!ref.source)
         throw new Error(
           `No source is known for ${ref.folder}: link it with compile.setModelSettings { model, source }, or compile it once with compile.model.`,
         )
-      return jobSummary(
-        await startCompile({ source: ref.source, target: ref.folder, place, runner }),
-      )
+      // A second would redo the same work after it, into the same folder.
+      const running = runningCompileOf(ref.folder)
+      if (running) return { ...jobSummary(running), alreadyRunning: true }
+      const job = await startCompile({ source: ref.source, target: ref.folder, place, runner })
+      if (followed)
+        followInStatusLine(`${i18n.t('actions.compile.rebuild')} · ${basename(ref.folder)}`, [
+          job.id,
+        ])
+      return jobSummary(job)
     },
   }),
   defineAction({
@@ -389,21 +405,6 @@ export const MODEL_ACTIONS: ActionDef[] = [
         options: withGridRenamed(effective, from, to),
       }))
       return described(ref.folder, settings, ref.source)
-    },
-  }),
-  defineAction({
-    name: 'compile.showModelSettings',
-    title: 'actions.compile.showModelSettings',
-    description:
-      "Opens one model's compile settings window, as the Content Browser's « Réglages de compilation… » does: its HLOD layers, streaming grids and objects (a tree of its source's nodes, whatever its format, each with its HLOD and streaming settings), and Recompile.",
-    input: z.object({ model: MODEL }),
-    risk: 'read',
-    unavailable: noProject,
-    run: async ({ model }) => {
-      const { ref } = await modelOf(model)
-      if (ref.source) chooseSource(ref.source)
-      inspectModel(ref.folder)
-      return { model: ref.folder, source: ref.source }
     },
   }),
 ]

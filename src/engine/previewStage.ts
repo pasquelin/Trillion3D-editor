@@ -14,8 +14,9 @@ import { AXIS_COLOR } from './viewAids'
  * the grid, the shadows and the strength of the fill, nothing else.
  */
 
-/** The ground behind a preview's subject: the viewport's empty-scene grey, a little darker. */
-const BACKGROUND = '#202226'
+/** The ground behind a model looked at alone, in its tab or its preview: the viewport's empty-scene
+ *  grey, a little darker. */
+export const PREVIEW_BACKGROUND = '#202226'
 const GRID = '#3a3d43'
 /** The floor a subject stands on and an effect falls to. */
 const PREVIEW_FLOOR = '#2a2c31'
@@ -125,6 +126,29 @@ function gridLines({ half, axes, step = 1 }: PreviewGround): number[] {
   return lines
 }
 
+/**
+ * The sun and the fill a model is looked at in, as one group — Blender's studio light: the
+ * viewport's own, never the scene's lights.
+ */
+export function studioLights(
+  engine: Engine,
+  { sun: at, fill }: Pick<PreviewStageOptions, 'sun' | 'fill'>,
+): Object3D {
+  const lights = engine.object.group()
+  const sun = engine.light.directional({ color: '#ffffff', intensity: 3, castShadow: at.shadows })
+  sun.position.set(...at.at)
+  lights.add(sun)
+  lights.add(
+    engine.light.hemisphere({
+      color: '#dfe8ff',
+      intensity: fill,
+      castShadow: false,
+      groundColor: '#3a3226',
+    }),
+  )
+  return lights
+}
+
 export function createPreviewStage(
   engine: Engine,
   canvas: HTMLCanvasElement,
@@ -136,7 +160,7 @@ export function createPreviewStage(
   // HLOD.
   createEditStreaming(world, { gameView: () => false })
   world.scene.sky = false
-  world.scene.background = engine.math.color(options.background ?? BACKGROUND)
+  world.scene.background = engine.math.color(options.background ?? PREVIEW_BACKGROUND)
   if (options.exposure !== undefined) world.exposure = options.exposure
   let takeGroundAway = (): void => {}
   const ground = (grid: PreviewGround): void => {
@@ -166,22 +190,7 @@ export function createPreviewStage(
     }
   }
   if (options.grid) ground(options.grid)
-  const lights = engine.object.group()
-  const sun = engine.light.directional({
-    color: '#ffffff',
-    intensity: 3,
-    castShadow: options.sun.shadows,
-  })
-  sun.position.set(...options.sun.at)
-  lights.add(sun)
-  lights.add(
-    engine.light.hemisphere({
-      color: '#dfe8ff',
-      intensity: options.fill,
-      castShadow: false,
-      groundColor: '#3a3226',
-    }),
-  )
+  const lights = studioLights(engine, options)
   world.scene.add(lights)
 
   const stopWatching = watchFrames(world)

@@ -16,7 +16,14 @@ import { JsonValue } from '@/model/level'
 import { assetKindOf } from '@/model/project'
 import { referenceIndex } from '@/project/references'
 import { DEFAULT_ROLE_PATHS } from '@shared/domain/folderRole'
-import { aimAtLevel, noLevel, requireAimed, requireLevel, useLevelStore } from '@/stores/level'
+import {
+  aimAtLevel,
+  noLevel,
+  noScene,
+  requireAimed,
+  requireLevel,
+  useLevelStore,
+} from '@/stores/level'
 import { noProject, projectFs } from '@/stores/project'
 import { projectPathOf } from '@/vfs/types'
 import { createHlodChain, createHlodLayerFile } from './createHlodLayer'
@@ -264,7 +271,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     description: `Sets whether the open scene's farthest HLOD stand-ins are drawn at any distance (on) or end at the last stage's range (off): spatiallyLoaded false on the last layer of the chain the engine builds (which ends at the first layer always loaded), or taken back to the default on every layer of the chain as stored, so none ends it again. Each layer file changed is saved at once, unless its tab holds unsaved changes (saved: false; save it with hlodLayer.save). A scene naming no layer takes the engine's default chain as its own (level.setDefaultHlodLayer): one hlodLayer.createChain wrote and nobody tuned since, which no other scene reaches (names, or builds farther from one it names) and no other layer names as its parent, else one made; off on such a scene changes nothing (layer: null). The layer file is shared: every scene naming that chain draws its last stand-ins so.`,
     input: z.object({ on: z.boolean() }),
     risk: 'files',
-    unavailable: noLevel,
+    unavailable: noScene,
     run: async ({ on }, source) => {
       const gesture = currentEditGesture()
       // The scene asked about: once another is opened while the files are read, nothing more is

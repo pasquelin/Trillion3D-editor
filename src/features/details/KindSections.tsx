@@ -12,7 +12,7 @@ import { DAMPING_DEFAULTS } from '@/model/engineFields'
 import { actorById } from '@/model/hierarchy'
 import { playerStartOf } from '@/model/playerStart'
 import { kindOf, kindReads, slotsOf } from '@/runtime/materialParams'
-import { useLevelStore } from '@/stores/level'
+import { editsModel, useLevelStore } from '@/stores/level'
 import type { FieldValue, PropertyField, PropertySpec } from '@shared/domain/propertySpec'
 import { isPlainRecord } from '@shared/guards'
 import { entersPartition } from '@/features/level/partitionRule'
@@ -71,10 +71,12 @@ export function GameplaySections({ actor }: { actor: Actor }) {
 
 /** What the actor draws and how — the studio's descriptor sections, in its order. */
 export function DrawingSections({ actor }: { actor: Actor }) {
+  const model = useLevelStore(editsModel)
   return (
     <>
       <KindDrawingSections actor={actor} />
-      {entersPartition(actor) && <ActorPartitionSection actor={actor} />}
+      {/* A model's part is cut into cells and stand-ins with the scene it is placed in. */}
+      {!model && entersPartition(actor) && <ActorPartitionSection actor={actor} />}
     </>
   )
 }
@@ -116,6 +118,9 @@ function KindDrawingSections({ actor }: { actor: Actor }) {
 
 function MeshSections({ actor }: { actor: ActorOf<'mesh'> }) {
   const { t } = useTranslation()
+  // A part of a model wears the model's own material, its maps on the file's coordinates: no
+  // material file, no placement of the maps.
+  const model = useLevelStore(editsModel)
   const patch = usePatch(actor)
   const material = actor.material
   const kind = kindOf(material)
@@ -132,14 +137,17 @@ function MeshSections({ actor }: { actor: ActorOf<'mesh'> }) {
   const read = slotsOf(kind)
   return (
     <>
-      <DescriptorSection
-        title={t('inspector.geometry')}
-        scId="geometry"
-        fields={sharedFields(actor, peers, geometryFields)}
-        onChange={(name, value) => patch({ size: { [name]: value } })}
-        onPatch={values => patch({ size: values })}
-      />
-      <MaterialSlotSection actor={actor} />
+      {/* A part of a model draws its own geometry: the shape's sizes would change nothing. */}
+      {!actor.geometry && (
+        <DescriptorSection
+          title={t('inspector.geometry')}
+          scId="geometry"
+          fields={sharedFields(actor, peers, geometryFields)}
+          onChange={(name, value) => patch({ size: { [name]: value } })}
+          onPatch={values => patch({ size: values })}
+        />
+      )}
+      {!model && <MaterialSlotSection actor={actor} />}
       {/* Worn from a file, the mesh's own material draws nothing: it waits underneath. */}
       {!actor.materialFile && (
         <DescriptorSection
@@ -173,7 +181,7 @@ function MeshSections({ actor }: { actor: ActorOf<'mesh'> }) {
         />
       )}
       {/* A kind that reads no map has nothing to place. */}
-      {!actor.materialFile && read.length > 0 && (
+      {!model && !actor.materialFile && read.length > 0 && (
         <DescriptorSection
           title={t('inspector.placement')}
           scId="material.placement"

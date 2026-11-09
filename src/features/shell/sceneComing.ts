@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { useLevelStore } from '@/stores/level'
+import { scenePathOf, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { openDocumentIds, useFrontDocument } from './documents'
 
@@ -10,7 +10,7 @@ const factsOf = (): Facts => {
   return {
     settling: !known || opening,
     project: project !== null,
-    levelRead: useLevelStore.getState().path !== null,
+    levelRead: scenePathOf(useLevelStore.getState()) !== null,
   }
 }
 

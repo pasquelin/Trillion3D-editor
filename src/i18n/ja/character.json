@@ -64,16 +64,16 @@
       "openGraphHint": "このグラフをアニメーショングラフ エディターで開きます"
     },
     "document": {
-      "tools": "キャラクターのツール",
+      "tools": "モデルのツール",
       "frame": "フレーム",
-      "frameHint": "キャラクター全体をビューに収めます",
-      "label": "キャラクターのプレビュー",
+      "frameHint": "モデル全体をビューに戻します",
+      "label": "モデルのプレビュー",
       "starting": "エンジンを起動しています…",
-      "waiting": "キャラクターを待っています…",
+      "waiting": "モデルを読み込み中…",
       "loading": "モーションを読み込んで調整しています…",
       "loadingShare": "モデルを読み込み中… {{percent}}",
       "unsupported": "このブラウザーは WebGPU に対応していないため、プレビューを表示できません。",
-      "failed": "このキャラクターを読み込めませんでした。",
+      "failed": "このモデルを読み込めませんでした。",
       "origins": {
         "library": "ライブラリ",
         "import": "読み込み",
@@ -286,11 +286,6 @@
       "bones_one": "ボーン{{count}}個",
       "bones_many": "ボーン{{count, number}}個",
       "bones_other": "ボーン{{count}}個",
-      "restoreOriginal": "オリジナルに戻す",
-      "restoreOriginalHint": "保存済みの変更を適用する前の状態にソースファイルを戻し、モデルを再コンパイルします。",
-      "restoreTitle": "オリジナルに戻しますか？",
-      "restoreConfirm": "ソースファイルは最初に保存された変更の前の状態に戻り、モデルは再コンパイルされます。その後に保存した内容はすべて失われます。",
-      "restoreDo": "オリジナルに戻す",
       "staleSource": "ソースファイルが前回のコンパイル以降に変更されました。マップと画像を表示し直すには、再コンパイルしてください。"
     },
     "window": {

@@ -43,7 +43,8 @@
       "setActorPartition": "设置 Actor 的 HLOD 与加载",
       "setDefaultHlodLayer": "选择场景的 HLOD 层",
       "setHlodForever": "以无限距离绘制最后一个 HLOD 模型",
-      "buildHlod": "构建场景的 HLOD"
+      "buildHlod": "构建场景的 HLOD",
+      "separate": "分离为碎块"
     },
     "project": {
       "list": "列出项目",
@@ -225,8 +226,7 @@
       "setHlodLayers": "设置模型的 HLOD 层",
       "renameHlodLayer": "重命名 HLOD 层",
       "setPartitionGrids": "设置模型的加载栅格",
-      "renameGrid": "重命名加载栅格",
-      "showModelSettings": "编译设置…"
+      "renameGrid": "重命名加载栅格"
     },
     "gui": {
       "list": "列出界面",
@@ -550,7 +550,9 @@
     "model": {
       "setAnimation": "设置模型的动画",
       "listClips": "列出模型的片段",
-      "listImages": "列出模型的图像"
+      "listImages": "列出模型的图像",
+      "open": "打开模型",
+      "save": "保存模型"
     },
     "animation": {
       "library": "列出动画素材库",

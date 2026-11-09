@@ -39,8 +39,9 @@ import { basename, projectPathOf, normalizePath } from '@/vfs/types'
  * - `audio`: a sound file (`.wav`, `.mp3`, `.ogg`…) in ADS's take editor, id `audio:<path>`.
  * - `character`: a compiled model in ADS's character tab, its motions looked at and retargeted
  *   onto it, id `character:<manifest path>`.
- * - `model`: a model opened by its source file, while its compile lasts; its tab then gives way to
- *   the `character` tab, id `model:<path>`.
+ * - `model`: a glTF model opened by its source file as a scene of its own, edited in the scene
+ *   editor (`features/model/modelScene.ts`), id `model:<path>`; one with a skeleton waits for its
+ *   compile, then its tab gives way to the `character` tab.
  */
 export type DocumentKind =
   | 'level'
@@ -357,9 +358,10 @@ function sequencerPlace(dock: DockviewApi): Partial<AddPanelOptions> {
     : {}
 }
 
-/** The viewport keeps its canvas while another tab is in front: the engine's world lives on. */
+/** A viewport keeps its canvas while another tab is in front: the engine's world lives on — the
+ *  scene's, and a model's open as a scene. */
 const rendererOf = (kind: DocumentKind): DockviewPanelRenderer =>
-  kind === 'level' ? 'always' : 'onlyWhenVisible'
+  kind === 'level' || kind === 'model' ? 'always' : 'onlyWhenVisible'
 
 /**
  * A file's tab follows it to `path`: the same kind, title and place in its group, in front of it
