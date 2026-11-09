@@ -31,7 +31,15 @@
     "family": "类别",
     "familyHint": "生成将创建的内容：3D 模型、图片、材质、天空……",
     "randomSeedHint": "随机抽取一个数字：相同的种子和相同的设置会得到同一张图片",
-    "removeViewHint": "从列表中移除此视图：模型将不会接收它"
+    "removeViewHint": "从列表中移除此视图：模型将不会接收它",
+    "picture": "已打开的图像",
+    "pictureHint": "生成时接收前景图像的内容：无、整个图像（按其显示的样子），或仅其当前图层。按下生成时会重新获取，结果作为该图像的新图层返回。",
+    "pictureNone": "无",
+    "pictureWhole": "整个图像",
+    "pictureLayer": "当前图层",
+    "sourceFrom_picture": "取自已打开的图像",
+    "sourceMask": "蒙版：白色部分将被重绘",
+    "dropPictureHint": "不再将已打开的图像及其蒙版交给生成"
   },
   "models": {
     "planLocked": "不在你的订阅内",
@@ -43,7 +51,8 @@
     "3d": "3D",
     "audio": "音频",
     "texture": "材质",
-    "skybox": "天空"
+    "skybox": "天空",
+    "retouch": "图像修图"
   },
   "capabilities": {
     "txt2img": "文本转图像",
@@ -68,7 +77,10 @@
     "controlnet_texture": "材质引导",
     "reference_texture": "参考材质",
     "txt2skybox": "文本转全景图",
-    "img2skybox": "图像转全景图"
+    "img2skybox": "图像转全景图",
+    "upscale": "超分放大",
+    "cutout": "抠图",
+    "vectorize": "矢量化"
   },
   "accounts": {
     "name": "名称",

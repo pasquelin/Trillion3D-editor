@@ -540,7 +540,8 @@
       "repeatFilter": "Terapkan lagi filter terakhir",
       "showFilter": "Atur filter pada gambar",
       "setFilter": "Ubah pengaturan filter yang sedang diatur",
-      "cancelFilter": "Batalkan filter yang sedang diatur"
+      "cancelFilter": "Batalkan filter yang sedang diatur",
+      "prepareAiEdit": "Siapkan suntingan AI"
     },
     "sound": {
       "setRealtime": "Suara real-time",
@@ -609,7 +610,8 @@
       "aim": "Pilih keluarga dan operasi generator",
       "prepare": "Siapkan pembuatan",
       "readArmedGeneration": "Baca apa yang disiagakan",
-      "submit": "Jalankan pembuatan yang telah disiapkan"
+      "submit": "Jalankan pembuatan yang telah disiapkan",
+      "usePicture": "Berikan gambar yang terbuka ke generator"
     },
     "cost": {
       "estimate": "Perkirakan biaya sebuah pembuatan"

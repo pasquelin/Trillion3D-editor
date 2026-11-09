@@ -540,7 +540,8 @@
       "repeatFilter": "마지막 필터 다시 적용",
       "showFilter": "이미지에 필터 설정",
       "setFilter": "현재 필터 설정 변경",
-      "cancelFilter": "설정 중인 필터 취소"
+      "cancelFilter": "설정 중인 필터 취소",
+      "prepareAiEdit": "AI 리터치 준비"
     },
     "sound": {
       "setRealtime": "실시간 사운드",
@@ -609,7 +610,8 @@
       "aim": "생성기 계열과 연산 선택",
       "prepare": "생성 준비",
       "readArmedGeneration": "지정된 내용 읽기",
-      "submit": "준비된 생성 시작"
+      "submit": "준비된 생성 시작",
+      "usePicture": "열린 이미지를 생성기에 전달"
     },
     "cost": {
       "estimate": "생성 비용 추산"

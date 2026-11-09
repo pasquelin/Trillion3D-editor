@@ -1310,6 +1310,40 @@ calque compris, jamais en recoupant un PNG) et
 écrit l'atlas JSON (`sliceActions.ts`). L'ancien mode « Section » d'AI Desktop Studio est retiré :
 il n'a pas d'usage dans l'éditeur.
 
+**Les retouches par IA.** Cinq retouches (`aiEdits.ts`, la table `AI_EDITS` d'ADS : l'opération de
+chacune, d'où vient son masque, si l'image grandit à l'arrivée) et une action qui les prépare,
+`image.prepareAiEdit` (`aiActions.ts`, risque `files`). Elle est refusée par la table des refus des
+calques (`aiRegenerate`… dans `PICTURE_OPERATIONS` : une image en flottants, `floatAi` ; pas de
+sélection pour Régénérer ; l'image composée que la page ne sait pas dessiner), et par l'absence de
+clé, que le menu lit aussi (`aiKeyHeld`). Étendre grandit d'abord le cadre par le recadrage même
+(`cropKeeping` sur un cadre qui déborde, `grownFrame`) : une étape, chaque calque gardé où il se
+voit. L'image aplatie (`flatten`) et le masque (`selectionMask` : les cellules de la sélection,
+contour progressif compris ; `borderMask` : la bordure ajoutée) sont écrits en PNG dans `.ai/`, un
+dossier privé (pointé, donc caché du Content Browser), un fichier par image et par retouche, écrasé
+la fois suivante. Ils deviennent l'offre de l'image (`pictureOffer.ts`) : un seul magasin, une
+offre à la fois, liée à la génération de lecture de l'image et montrée par le Générateur tant que
+cette image est au premier plan (`useGenerationContext`, origine `picture`). Le panneau la verse
+dans les champs du modèle par `sourcesFor` (`generationInputs.ts`) : le masque dans le champ qui
+dit ce qu'il masque (`maskFrom`), l'image dans ce champ-là d'abord, jamais une image choisie dans
+un masque. L'action pointe ensuite le Générateur sur l'opération (`generator.prepare` avec le
+modèle choisi pour elle, sinon `generator.aim` et le sélecteur de modèle : aucun modèle n'est
+choisi à la place de la personne). `generator.submit` reste la seule action qui dépense. La ligne
+**Image ouverte** des Sources (`GeneratorPicture`, `generator.usePicture`) fait la même offre sans
+masque, de l'image entière ou du calque actif seul (`layerPictures` posé sur une image de la
+taille entière, `placedIn`), reprise à l'envoi (`refreshOffer`).
+
+À l'envoi, le Générateur réclame le travail pour l'image si son corps nomme le fichier de l'offre
+(`claimForPicture`, `aiLanding.ts`, en session seulement, comme ADS). Quand il réussit, chaque
+image rendue devient un calque de pixels au-dessus du calque actif (`placedLayer`, le chemin de
+Placer une image), une étape d'annulation chacun ; Agrandir y joint le rééchantillonnage de
+l'image à la taille du résultat (`composed`, une seule étape). Un dessin vectoriel (`.svg`, que le
+catalogue range désormais sous ce nom) est d'abord rendu en PNG à côté, à la taille de l'image.
+Une image fermée entre-temps (sa génération de lecture n'est plus tenue) ne reçoit rien et le
+journal le dit. Les modèles d'agrandissement, de détourage et de vectorisation sont la famille
+`retouch` (`FAMILY_TAGS`, `STUDIO_CAPABILITIES` par étiquette d'auteur), hors de `MODEL_FAMILIES`
+que liste la ligne Famille, mais dans `ROLE_FAMILIES`, que prennent les actions de génération et
+que Scenario sert.
+
 ## Les sons
 
 Un son du projet (`.wav`, `.mp3`, `.ogg`, `.m4a`, `.flac`) s'ouvre dans l'éditeur de prise d'AI

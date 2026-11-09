@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import type { SettingsSectionId } from '@/features/settings/sections'
 import type { CreatableKind, NewDocumentAsk } from '@/features/document/creatable'
 import type { LibraryEntry } from '@/features/library/libraryCatalog'
+import type { Margins } from '@/features/image/aiEdits'
 
 /**
  * The editor's windows and modal questions, held in one store so any code (a menu command, an
@@ -50,6 +51,8 @@ export type DialogRequest = { id: number } & (
   | { kind: 'bulkRename'; paths: readonly string[]; resolve: () => void }
   /** A project zip brought in while a project is open: a project of its own, or into this one. */
   | { kind: 'zipImport'; name: string; resolve: (into: ZipInto | null) => void }
+  /** How far each side of a picture grows before a model paints the border (Image › AI › Extend). */
+  | { kind: 'aiExtend'; path: string; resolve: (margins: Margins | null) => void }
   /** The motions of one compiled model, by its manifest. */
   | { kind: 'characterAnimation'; path: string; resolve: () => void }
   /** `asked` counts the requests: asked again while open, the window moves to `section`. */
@@ -179,6 +182,11 @@ export function showFileInfo(path: string): Promise<void> {
     .stack.some(item => item.kind === 'fileInfo' && item.path === path)
   if (open) return Promise.resolve()
   return new Promise(resolve => push({ kind: 'fileInfo', path, resolve }))
+}
+
+/** Extend's margins for the picture at `path`, asked of the person; null when they let it be. */
+export function askExtendMargins(path: string): Promise<Margins | null> {
+  return new Promise(resolve => push({ kind: 'aiExtend', path, resolve }))
 }
 
 /** The bulk rename window, on the entries picked: its preview, then `files.rename`. */

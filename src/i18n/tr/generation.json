@@ -31,7 +31,15 @@
     "family": "Aile",
     "familyHint": "Üretimin oluşturacağı şey: bir 3B model, bir görüntü, bir doku, bir gökyüzü…",
     "randomSeedHint": "Rastgele bir sayı çeker: aynı tohum ve aynı ayarlar aynı görüntüyü yeniden verir",
-    "removeViewHint": "Bu görünümü listeden çıkarır: model onu almaz"
+    "removeViewHint": "Bu görünümü listeden çıkarır: model onu almaz",
+    "picture": "Açık görüntü",
+    "pictureHint": "Üretimin, önde olan görüntüden ne alacağı: hiçbir şey, görüntünün göründüğü haliyle tamamı ya da yalnızca etkin katmanı. Üret’e basıldığı anda yeniden alınır ve sonuç bu görüntüde yeni bir katman olarak geri gelir.",
+    "pictureNone": "Yok",
+    "pictureWhole": "Görüntünün tamamı",
+    "pictureLayer": "Etkin katman",
+    "sourceFrom_picture": "Açık görüntüden alındı",
+    "sourceMask": "Maske: beyaz yeniden boyanır",
+    "dropPictureHint": "Açık görüntüyü, maskesiyle birlikte, üretime vermeyi bırakır"
   },
   "models": {
     "planLocked": "Aboneliğinizde yok",
@@ -43,7 +51,8 @@
     "3d": "3B",
     "audio": "Ses",
     "texture": "Doku",
-    "skybox": "Gökyüzü"
+    "skybox": "Gökyüzü",
+    "retouch": "Görüntü rötuşu"
   },
   "capabilities": {
     "txt2img": "Metinden görüntüye",
@@ -68,7 +77,10 @@
     "controlnet_texture": "Doku yönlendirmesi",
     "reference_texture": "Referans doku",
     "txt2skybox": "Metinden panoramaya",
-    "img2skybox": "Görüntüden panoramaya"
+    "img2skybox": "Görüntüden panoramaya",
+    "upscale": "Büyüt",
+    "cutout": "Kesip çıkarma",
+    "vectorize": "Vektörleştirme"
   },
   "accounts": {
     "name": "Ad",

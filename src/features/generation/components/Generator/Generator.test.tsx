@@ -2,13 +2,17 @@
 import '@/testing/setup-fixtures'
 import { act, render, screen, waitFor } from '@/testing/library-fixtures'
 import userEvent from '@/testing/userEvent-fixtures'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { aiRoleId } from '@shared/domain/aiRole'
 import type { FieldDescriptor, ModelDescriptor } from '@shared/domain/model'
 import type { Project } from '@/model/project'
 import { field } from '@/helpers/dynamicForm-fixtures'
 import { selectEntries } from '@/features/content/contentStore'
+import { setPictureOffer } from '@/features/image/pictureOffer'
+import { documentId, useFrontDocument } from '@/features/shell/documents'
+import { DEFAULT_CANVAS } from '@/engines/canvas/canvasState'
 import { useAccounts } from '@/stores/accounts'
+import { canvasEntryOf, forgetCanvas, holdCanvas } from '@/stores/canvases'
 import { useGeneration } from '@/stores/generation'
 import { useModels } from '@/stores/models'
 import { useProjectStore } from '@/stores/project'
@@ -215,5 +219,71 @@ describe('what an agent prepared', () => {
 
     await waitFor(() => expect(screen.getByLabelText(/Prompt/)).toHaveValue('a cat'))
     expect(armed()?.parameters.prompt).toBe('a cat')
+  })
+})
+
+describe('the picture in front', () => {
+  const WALL = 'Textures/Wall.png'
+  const INPAINT = aiRoleId('image', 'inpaint')
+  const PICTURE: FieldDescriptor = { key: 'image', kind: 'image', label: 'Image', required: false }
+  const MASK: FieldDescriptor = { ...PICTURE, key: 'mask', label: 'Mask', maskFrom: 'image' }
+
+  beforeEach(() => {
+    holdCanvas(WALL, DEFAULT_CANVAS, [])
+    useFrontDocument.setState({ id: documentId('image', WALL) })
+    fieldsOf('inpaint', [PROMPT, MASK, PICTURE])
+    useGeneration.setState({ forcedCapability: INPAINT })
+  })
+
+  afterEach(() => {
+    setPictureOffer(null)
+    forgetCanvas(WALL)
+    useFrontDocument.setState({ id: null })
+  })
+
+  /** What Image › AI › Regenerate leaves: the flat picture and its mask, written in `.ai`. */
+  const regenerated = () => {
+    const generation = canvasEntryOf(WALL)?.generation
+    if (generation === undefined) throw new Error('not held')
+    setPictureOffer({
+      generation,
+      from: 'picture',
+      edit: 'regenerate',
+      image: '.ai/Wall regenerate.png',
+      mask: '.ai/Wall regenerate mask.png',
+    })
+  }
+
+  it('fills the model’s picture and mask with a model edit’s files, as project files', async () => {
+    regenerated()
+    useModels.setState({ selected: { [INPAINT]: 'inpaint' } })
+    render(<Generator />)
+    await answer('inpaint')
+
+    await waitFor(() =>
+      expect(armed()?.parameters).toMatchObject({
+        image: 'project:.ai/Wall regenerate.png',
+        mask: 'project:.ai/Wall regenerate mask.png',
+      }),
+    )
+    expect(screen.getByText('Wall regenerate mask.png')).toBeInTheDocument()
+  })
+
+  it('offers the picture as a source, and lists another picture’s offer nowhere', async () => {
+    useModels.setState({ selected: { [INPAINT]: 'inpaint' } })
+    render(<Generator />)
+    await answer('inpaint')
+
+    expect(await screen.findByRole('combobox', { name: /Image ouverte/ })).toBeInTheDocument()
+    // Taken from a picture that is not in front: not this picture's to send.
+    setPictureOffer({
+      generation: -1,
+      from: 'picture',
+      edit: null,
+      image: '.ai/Other picture.png',
+      mask: null,
+    })
+    await waitFor(() => expect(armed()?.modelId).toBe('inpaint'))
+    expect(armed()?.parameters.image).toBeUndefined()
   })
 })

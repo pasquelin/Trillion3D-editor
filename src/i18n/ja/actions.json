@@ -540,7 +540,8 @@
       "repeatFilter": "直前のフィルターをもう一度適用",
       "showFilter": "画像にフィルターを設定",
       "setFilter": "設定中のフィルターの設定を変更",
-      "cancelFilter": "設定中のフィルターを破棄"
+      "cancelFilter": "設定中のフィルターを破棄",
+      "prepareAiEdit": "AI修正を準備"
     },
     "sound": {
       "setRealtime": "リアルタイム音声",
@@ -609,7 +610,8 @@
       "aim": "ジェネレーターのファミリーと操作を選択",
       "prepare": "生成を準備",
       "readArmedGeneration": "セット内容を読む",
-      "submit": "準備した生成を開始"
+      "submit": "準備した生成を開始",
+      "usePicture": "開いている画像をジェネレーターに渡す"
     },
     "cost": {
       "estimate": "生成にかかるコストを見積もる"

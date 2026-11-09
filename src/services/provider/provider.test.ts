@@ -1260,11 +1260,18 @@ describe('the texture models', () => {
   it('keeps the tools retouching a picture out of the image family', () => {
     for (const tag of ['image-upscale', 'remove-background', 'vectorize']) {
       const tool = summary(['img2img'], [tag])
-      expect(tool.family).toBe('other')
+      expect(tool.family).toBe('retouch')
       expect(matches(tool, { family: 'image' })).toBe(false)
     }
     // The capabilities speak first: what removes a background from a video is a video model.
     expect(familyOf(['video2video'], ['remove-background'])).toBe('video')
+  })
+
+  it('serves each retouch by the tag that filed its model, and no other', () => {
+    const upscaler = summary(['img2img'], ['image-upscale'])
+    expect(matches(upscaler, { family: 'retouch', capabilities: ['upscale'] })).toBe(true)
+    expect(matches(upscaler, { family: 'retouch', capabilities: ['cutout'] })).toBe(false)
+    expect(matches(upscaler, { family: 'retouch', capabilities: ['vectorize'] })).toBe(false)
   })
 
   it('offers no model of the retired endpoints, which no form can run', () => {

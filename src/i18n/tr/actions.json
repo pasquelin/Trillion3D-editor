@@ -540,7 +540,8 @@
       "repeatFilter": "Son filtreyi yeniden uygula",
       "showFilter": "Bir görüntüye filtre ayarla",
       "setFilter": "Ayarlanmakta olan filtrenin ayarlarını değiştir",
-      "cancelFilter": "Ayarlanmakta olan filtreden vazgeç"
+      "cancelFilter": "Ayarlanmakta olan filtreden vazgeç",
+      "prepareAiEdit": "Yapay zekâ ile rötuş hazırla"
     },
     "sound": {
       "setRealtime": "Gerçek zamanlı ses",
@@ -609,7 +610,8 @@
       "aim": "Üreticinin ailesini ve işlemini seç",
       "prepare": "Bir üretimi hazırla",
       "readArmedGeneration": "Devreye alınanı oku",
-      "submit": "Hazırlanan üretimi başlat"
+      "submit": "Hazırlanan üretimi başlat",
+      "usePicture": "Açık görüntüyü üreticiye ver"
     },
     "cost": {
       "estimate": "Bir üretimin ne kadara mal olacağını tahmin et"

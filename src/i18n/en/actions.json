@@ -540,7 +540,8 @@
       "repeatFilter": "Apply the last filter again",
       "showFilter": "Set a filter on a picture",
       "setFilter": "Change the settings of the filter being set",
-      "cancelFilter": "Abandon the filter being set"
+      "cancelFilter": "Abandon the filter being set",
+      "prepareAiEdit": "Prepare an AI edit"
     },
     "sound": {
       "setRealtime": "Real-time audio",
@@ -609,7 +610,8 @@
       "aim": "Choose the Generator’s family and operation",
       "prepare": "Prepare a generation",
       "readArmedGeneration": "Read what is armed",
-      "submit": "Start the prepared generation"
+      "submit": "Start the prepared generation",
+      "usePicture": "Give the open picture to the generator"
     },
     "cost": {
       "estimate": "Estimate what a generation would cost"

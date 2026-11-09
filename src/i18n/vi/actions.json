@@ -540,7 +540,8 @@
       "repeatFilter": "Áp dụng lại bộ lọc gần nhất",
       "showFilter": "Đặt bộ lọc cho một hình ảnh",
       "setFilter": "Đổi cài đặt của bộ lọc đang đặt",
-      "cancelFilter": "Hủy bộ lọc đang đặt"
+      "cancelFilter": "Hủy bộ lọc đang đặt",
+      "prepareAiEdit": "Chuẩn bị chỉnh sửa bằng AI"
     },
     "sound": {
       "setRealtime": "Âm thanh thời gian thực",
@@ -609,7 +610,8 @@
       "aim": "Chọn họ và phép toán của bộ tạo sinh",
       "prepare": "Chuẩn bị một lần tạo sinh",
       "readArmedGeneration": "Đọc thứ đang được nạp sẵn",
-      "submit": "Chạy lần tạo sinh đã chuẩn bị"
+      "submit": "Chạy lần tạo sinh đã chuẩn bị",
+      "usePicture": "Đưa hình ảnh đang mở cho bộ tạo sinh"
     },
     "cost": {
       "estimate": "Ước tính chi phí của một lần tạo sinh"

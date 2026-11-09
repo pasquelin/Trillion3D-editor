@@ -604,7 +604,8 @@
     "scaleHint": "Tüm görüntüyü ve her katmanı yeniden örnekler: pikseller kendileri ölçeklenir, hiçbir şey kesilmez. Kesin bir boyut için Ayrıntılar › Görüntü bölümünde Yeniden örnekle açık olsun.",
     "layerStyles": "Katman stilleri",
     "clearStyles": "Stilleri sil",
-    "clearStylesHint": "Etkin katmanın tüm stillerini, ayarlarıyla birlikte, tek bir geri alma adımında kaldırır; pikselleri değişmez"
+    "clearStylesHint": "Etkin katmanın tüm stillerini, ayarlarıyla birlikte, tek bir geri alma adımında kaldırır; pikselleri değişmez",
+    "ai": "Yapay zekâ rötuşları"
   },
   "layerStyle": {
     "add": "Stil ekle",
@@ -801,5 +802,43 @@
       "float": "Bu filtre 0 ile 1 arasındaki tonları okur: kayan noktalı bir görüntüde (.hdr, .exr) 1’in üzerindeki ışığı keserdi. Bunlar onu korur: {{names}}."
     },
     "pending": "Görüntüde, uygulanacağı haliyle gösterilir, henüz hiçbir şey yazılmadan: seçenekler çubuğundaki ✓ uygular, ✕ vazgeçer. Başka bir aracı seçmek veya görüntüyü değiştirmek de onu iptal eder."
+  },
+  "imageAi": {
+    "regenerate": "Seçimi yeniden üret",
+    "regenerateHint": "Seçimi, iç rötuş için seçilen modelin yeniden boyamasını sağlar: seçim maske olur (beyaz yeniden boyanır, yumuşak kenar korunur). Üreticiyi hazırlar; Üret’e basılmadan hiçbir şey ücretlendirilmez. Sonuç, etkin katmanın üstünde yeni bir katman olarak gelir.",
+    "extend": "Görüntüyü genişlet…",
+    "extendHint": "Seçilen kenar boşluklarına göre çerçeveyi büyütür, ardından yeni kenarlığı boyamak için dışa genişletme modelini hazırlar. Üret’e basılmadan hiçbir şey ücretlendirilmez; sonuç, etkin katmanın üstünde yeni bir katman olarak gelir.",
+    "cutout": "Kesip çıkar",
+    "cutoutHint": "Düzleştirilmiş görüntü üzerinde kesip çıkarma modelini hazırlar: konuyu şeffaf bir arka plan üzerinde geri verir. Üret’e basılmadan hiçbir şey ücretlendirilmez; sonuç, etkin katmanın üstünde yeni bir katman olarak gelir.",
+    "upscale": "Pikselleri büyüt",
+    "upscaleHint": "Düzleştirilmiş görüntü üzerinde, modelin önerdiği çarpanla büyütme modelini hazırlar. Üret’e basılmadan hiçbir şey ücretlendirilmez; geldiğinde görüntü sonucun boyutunu alır ve sonuç, etkin katmanın üstünde yeni bir katman olarak yerleşir, tek bir geri alma adımında.",
+    "vectorize": "Vektörleştir",
+    "vectorizeHint": "Düzleştirilmiş görüntü üzerinde vektörleştirme modelini hazırlar: görüntüyü temiz düz renk alanlarıyla yeniden çizer ve piksel olarak geri verir. Üret’e basılmadan hiçbir şey ücretlendirilmez; sonuç, etkin katmanın üstünde yeni bir katman olarak gelir.",
+    "needs": {
+      "key": "Önce bir Scenario API anahtarı ekleyin (Ayarlar › API anahtarları).",
+      "float": "Bu görüntü, kayan noktalı sayılarla ışık taşır (.hdr, .exr): modeller görüntüleri bayt olarak alıp verir; bu da 1’in üzerindeki ışığı keserdi.",
+      "pixels": "Etkin katman bir grup ya da bir ayar katmanı: modele verecek pikseli yok. Piksel, metin ya da şekil katmanı seçin."
+    },
+    "layerRegenerate": "Yeniden üretim",
+    "layerExtend": "Genişletme",
+    "layerCutout": "Kesip çıkarma",
+    "layerUpscale": "Büyütme",
+    "layerVectorize": "Vektörleştirme",
+    "landedAside": "“{{name}}” ait olduğu görüntüye dönmez, çünkü o görüntü kapatıldı: sonuç projede kalır ({{files}}).",
+    "landFailed": "{{file}}, {{picture}} içine yerleştirilemedi: projede kalır.",
+    "extendTitle": "Görüntüyü genişlet",
+    "marginTop": "Üstte",
+    "marginTopHint": "Model görüntünün üstüne kaç piksel ekler",
+    "marginRight": "Sağda",
+    "marginRightHint": "Model görüntünün sağına kaç piksel ekler",
+    "marginBottom": "Altta",
+    "marginBottomHint": "Model görüntünün altına kaç piksel ekler",
+    "marginLeft": "Solda",
+    "marginLeftHint": "Model görüntünün soluna kaç piksel ekler",
+    "grownSize": "{{from}} → {{to}}",
+    "needsMargin": "En az bir kenara kenar boşluğu verin.",
+    "tooLarge": "Genişletilince görüntü bir kenarda {{max}} pikseli aşardı; bu, bir görüntünün sahip olabileceği en büyük boyuttur.",
+    "prepare": "Hazırla",
+    "prepareHint": "Çerçeveyi büyütür (tek bir geri alma adımı) ve Üreticiyi, dışa genişletme modeli, görüntü ve kenarlığın maskesi zaten doldurulmuş olarak açar. Üret’e basılmadan hiçbir şey ücretlendirilmez."
   }
 }

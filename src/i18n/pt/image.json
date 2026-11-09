@@ -604,7 +604,8 @@
     "scaleHint": "Reamostra a imagem inteira e cada camada: os próprios pixels mudam de escala, nada é cortado. Para um tamanho exato, Detalhes › Imagem com Reamostrar ativado.",
     "layerStyles": "Estilos de camada",
     "clearStyles": "Apagar estilos",
-    "clearStylesHint": "Remove todos os estilos da camada ativa, com os ajustes deles, em uma única etapa de desfazer; os pixels da camada não mudam"
+    "clearStylesHint": "Remove todos os estilos da camada ativa, com os ajustes deles, em uma única etapa de desfazer; os pixels da camada não mudam",
+    "ai": "Retoques por IA"
   },
   "layerStyle": {
     "add": "Adicionar um estilo",
@@ -801,5 +802,43 @@
       "float": "Este filtro lê tons entre 0 e 1: em uma imagem de pontos flutuantes (.hdr, .exr), cortaria a luz acima de 1. Estes filtros a mantêm: {{names}}."
     },
     "pending": "Mostrado na imagem como será aplicado, sem gravar nada ainda: ✓ na barra de opções aplica, ✕ abandona. Trocar de ferramenta ou editar a imagem também o abandona."
+  },
+  "imageAi": {
+    "regenerate": "Regenerar a seleção",
+    "regenerateHint": "Faz o modelo escolhido para o retoque interno repintar a seleção: a seleção vira a máscara (o branco é repintado, a borda gradual é mantida). Prepara o Gerador, nada é cobrado antes de Gerar; o resultado chega como nova camada acima da camada ativa.",
+    "extend": "Estender a imagem…",
+    "extendHint": "Aumenta o quadro pelas margens escolhidas, depois prepara o modelo de extensão para pintar a nova borda. Nada é cobrado antes de Gerar; o resultado chega como nova camada acima da camada ativa.",
+    "cutout": "Remover o fundo",
+    "cutoutHint": "Prepara o modelo de remoção de fundo sobre a imagem achatada: ele devolve o sujeito em fundo transparente. Nada é cobrado antes de Gerar; o resultado chega como nova camada acima da camada ativa.",
+    "upscale": "Ampliar os pixels",
+    "upscaleHint": "Prepara o modelo de ampliação sobre a imagem achatada, no fator que ele propõe. Nada é cobrado antes de Gerar; na chegada, a imagem assume o tamanho do resultado e ele é colocado como nova camada acima da camada ativa, em uma única etapa de desfazer.",
+    "vectorize": "Vetorizar",
+    "vectorizeHint": "Prepara o modelo de vetorização sobre a imagem achatada: ele a redesenha em manchas chapadas e nítidas, devolvidas como pixels. Nada é cobrado antes de Gerar; o resultado chega como nova camada acima da camada ativa.",
+    "needs": {
+      "key": "Adicione primeiro uma chave de API Scenario (Configurações › Chaves de API).",
+      "float": "Esta imagem guarda luz em ponto flutuante (.hdr, .exr): os modelos recebem e devolvem imagens em bytes, o que cortaria a luz acima de 1.",
+      "pixels": "A camada ativa é um grupo ou uma camada de ajuste: ela não tem pixels para dar ao modelo. Escolha uma camada de pixels, de texto ou de forma."
+    },
+    "layerRegenerate": "Regeneração",
+    "layerExtend": "Extensão",
+    "layerCutout": "Remoção de fundo",
+    "layerUpscale": "Ampliação",
+    "layerVectorize": "Vetorização",
+    "landedAside": "“{{name}}” não volta à sua imagem, que foi fechada desde então: o resultado fica no projeto ({{files}}).",
+    "landFailed": "{{file}} não pôde ser colocado em {{picture}}: ele fica no projeto.",
+    "extendTitle": "Estender a imagem",
+    "marginTop": "Em cima",
+    "marginTopHint": "Quantos pixels o modelo acrescenta acima da imagem",
+    "marginRight": "À direita",
+    "marginRightHint": "Quantos pixels o modelo acrescenta à direita da imagem",
+    "marginBottom": "Embaixo",
+    "marginBottomHint": "Quantos pixels o modelo acrescenta abaixo da imagem",
+    "marginLeft": "À esquerda",
+    "marginLeftHint": "Quantos pixels o modelo acrescenta à esquerda da imagem",
+    "grownSize": "{{from}} → {{to}}",
+    "needsMargin": "Dê uma margem a pelo menos um lado.",
+    "tooLarge": "Estendida, a imagem passaria de {{max}} pixels de lado, o maior tamanho que uma imagem pode ter.",
+    "prepare": "Preparar",
+    "prepareHint": "Aumenta o quadro (uma etapa de desfazer) e abre o Gerador no modelo de extensão, com a imagem e a máscara da borda já preenchidas. Nada é cobrado antes de Gerar."
   }
 }

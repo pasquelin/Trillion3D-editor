@@ -39,6 +39,9 @@ const BulkRenameDialog = lazy(async () => ({
 const ZipImportDialog = lazy(async () => ({
   default: (await import('@/features/content/ZipImportDialog')).ZipImportDialog,
 }))
+const ExtendDialog = lazy(async () => ({
+  default: (await import('@/features/image/components/ExtendDialog')).ExtendDialog,
+}))
 
 /**
  * Every window and question open, oldest first. The whole stack rather than its top: a question
@@ -92,6 +95,8 @@ function DialogFor({ request }: { request: DialogRequest }) {
       return <BulkRenameDialog paths={request.paths} onClose={() => settle(request)} />
     case 'zipImport':
       return <ZipImportDialog name={request.name} onAnswer={into => settle(request, into)} />
+    case 'aiExtend':
+      return <ExtendDialog path={request.path} onAnswer={margins => settle(request, margins)} />
     case 'about':
       return <AboutDialog request={request} />
   }
