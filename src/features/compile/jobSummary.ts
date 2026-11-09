@@ -1,3 +1,4 @@
+import { isRecord } from '@shared/guards'
 import { placedModel } from '@/model/compiledModel'
 import { isOpenProject } from '@/stores/project'
 import type { CompileJob } from './compileStore'
@@ -27,3 +28,7 @@ export const jobSummary = (job: CompileJob) => ({
     ? { use: `level.addActor ${JSON.stringify(placedModel(job.manifest))}` }
     : {}),
 })
+
+/** The id of the job an answer names (`jobSummary`, what compile.model and compile.rebuild answer). */
+export const jobIdIn = (answer: unknown): string | null =>
+  isRecord(answer) && typeof answer.id === 'string' ? answer.id : null

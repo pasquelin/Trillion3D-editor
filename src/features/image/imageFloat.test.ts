@@ -301,6 +301,15 @@ describe('what a float picture refuses', () => {
     expect(
       await refused('image.setLayerStyle', { path: SKY, style: 'colorOverlay', blend: 'screen' }),
     ).toMatch(/tones between 0 and 1/)
+    // A field the style does not read is the first thing the agent hears of.
+    expect(
+      await refused('image.setLayerStyle', {
+        path: SKY,
+        style: 'colorOverlay',
+        blend: 'screen',
+        angle: 30,
+      }),
+    ).toMatch(/A colorOverlay reads .*, not angle/)
   })
 
   it('takes the blurs, and refuses the filters that read tones under 1', async () => {

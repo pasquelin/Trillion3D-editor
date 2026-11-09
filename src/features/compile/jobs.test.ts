@@ -3,6 +3,7 @@ import type { BrowserCompilation } from 'trillion3d'
 import type { BridgeEvent } from '@/mcp/bridgeClient'
 import { i18n } from '@/i18n/i18n'
 import { aimAtProject, ProjectChanged } from '@/stores/project'
+import { compileJob } from '@/testing/compileJob-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { openInStore } from '@/testing/project-fixtures'
 import { decoder, walkFiles, type FileSystem } from '@/vfs/types'
@@ -13,7 +14,7 @@ import {
   openProjectJobs,
   useCompileStore,
 } from './compileStore'
-import { listSourceNodes, retryCompile, startCompile } from './jobs'
+import { JobGone, listSourceNodes, retryCompile, startCompile, waitForJob } from './jobs'
 import { jobSummary } from './jobSummary'
 
 const mocks = vi.hoisted(() => ({
@@ -301,6 +302,45 @@ describe('a job of another project than the open one', () => {
     expect(done && jobSummary(done).use).toBe(
       `level.addActor {"kind":"model","name":"Robot","patch":{"source":"${TARGET}/${MANIFEST}"}}`,
     )
+  })
+})
+
+describe('a bridge compile writing its files when the bridge goes', () => {
+  // The bridge leaves a writing job be (`onBridgeLink`): its download alone can tell.
+  it('ends failed once its download breaks, as no fault of its model', async () => {
+    const a = memoryFileSystem({ [SOURCE]: 'a source' })
+    openInStore(a, 'a')
+    mocks.bridge.on = true
+    mocks.fetchBytes.mockImplementation(async () => {
+      mocks.bridge.on = false
+      throw new TypeError('Failed to fetch')
+    })
+
+    const job = await startCompile({ source: SOURCE, target: TARGET, runner: 'bridge' })
+    await vi.waitFor(() => expect(mocks.link.send).toHaveBeenCalled())
+    mocks.bridge.told({
+      type: 'compileDone',
+      jobId: job.id,
+      files: [{ path: MANIFEST, size: 10 }],
+      manifest: MANIFEST,
+      triangles: 1,
+      ms: 1,
+    })
+
+    expect(await finished(job.id)).toMatchObject({ state: 'failed', interrupted: true })
+  })
+})
+
+describe('waiting on a job', () => {
+  // As last seen, it would read as still running.
+  it('is refused, saying so, for a job that leaves the list unfinished', async () => {
+    useCompileStore.setState({ jobs: [compileJob('crate', 'compiling')] })
+    const waiting = waitForJob('crate')
+
+    useCompileStore.setState({ jobs: [] })
+
+    await expect(waiting).rejects.toBeInstanceOf(JobGone)
+    await expect(waiting).rejects.toThrow(/left the list before it finished/)
   })
 })
 

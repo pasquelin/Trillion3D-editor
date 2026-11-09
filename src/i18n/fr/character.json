@@ -304,7 +304,8 @@
         "mask": "Découpe",
         "blend": "Mélange"
       },
-      "blendAfterSave": "Le passage en Mélange ou hors du Mélange s’affichera après l’enregistrement (⌘S), qui recompile le modèle."
+      "blendAfterSave": "Le passage en Mélange ou hors du Mélange s’affichera après l’enregistrement (⌘S), qui recompile le modèle.",
+      "notRecompiled": "{{model}} n’a pas été recompilé : ses matériaux sont écrits dans sa source, mais la scène et les jeux exportés gardent l’ancien modèle. Les autres modèles faits de cette source sont recompilés ; ⌘S réessaie."
     }
   }
 }

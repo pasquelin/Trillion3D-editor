@@ -304,7 +304,8 @@
         "mask": "Recorte",
         "blend": "Mesclagem"
       },
-      "blendAfterSave": "A passagem para Mesclagem ou para fora dela aparecerá após salvar (⌘S), que recompila o modelo."
+      "blendAfterSave": "A passagem para Mesclagem ou para fora dela aparecerá após salvar (⌘S), que recompila o modelo.",
+      "notRecompiled": "{{model}} não foi recompilado: os materiais dele são gravados na fonte, mas a cena e os jogos exportados mantêm o modelo antigo. Os outros modelos feitos dessa fonte são recompilados; ⌘S tenta de novo."
     }
   }
 }

@@ -1,5 +1,6 @@
 import type { BlendMode } from '@shared/domain/canvasBlend'
 import { blendsFloat } from './floatRules'
+import { heldStyles, STYLE_FIELDS } from './layerStyles'
 import { commandId, fieldsId, replaceField, type Command } from '@/core/history'
 import type { Point, Size } from '../core/geometry'
 import { readParams, type AdjustmentParams } from './adjustmentParams'
@@ -268,7 +269,9 @@ export function setLayerShape(
 /**
  * A layer's styles, whole — what adding, setting or removing one leaves. Named by the kind and the
  * fields it sets (`fieldsId`): a slider dragged merges into itself, never into another field. The
- * fold of its rows goes with the last of them (`carrying`).
+ * fold of its rows goes with the last of them (`carrying`). Never, on a float picture, a style
+ * whose own blend reads tones under 1 — a colour overlay in screen —, as `setLayerBlend` holds a
+ * layer's: an action refuses it first, saying why.
  */
 export function setLayerStyles(
   id: string,
@@ -276,10 +279,17 @@ export function setLayerStyles(
   kind: LayerStyleKind | 'all',
   changes: object,
 ): Command<CanvasState> {
-  return remap(fieldsId(`layer:style:${kind}:${id}`, changes), id, layer =>
+  const set = remap(fieldsId(`layer:style:${kind}:${id}`, changes), id, layer =>
     carrying({ ...layer, styles }, layer),
   )
+  return { ...set, apply: state => (state.depth && cutsLight(styles) ? state : set.apply(state)) }
 }
+
+/** Whether a style of `styles` blends in a way a float picture's light would be cut by. */
+const cutsLight = (styles: LayerStyles | undefined): boolean =>
+  heldStyles(styles).some(
+    ([kind, style]) => STYLE_FIELDS[kind].includes('blend') && !blendsFloat(style.blend),
+  )
 
 /** The whole transform at once: the inspector's fields all write into the same object. */
 export function setLayerTransform(id: string, transform: Transform): Command<CanvasState> {

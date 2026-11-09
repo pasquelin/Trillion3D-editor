@@ -100,7 +100,7 @@ uniform vec4 uReadBox;
 uniform vec2 uCentre;
 uniform float uRing;
 uniform float uSamples;
-uniform float uLight;
+uniform int uLight;
 ${WALKING}
 // \`image\` at \`at\` in the surface's pixels: \`frame\` the corner its texel (0, 0) stands for, and
 // one over its size; held inside \`box\`, the texel centres of what was read.
@@ -141,7 +141,7 @@ vec4 healed(void) {
   vec4 laid = source + sum / weights;
   float alpha = clamp(laid.a, 0.0, 1.0);
   vec3 colour = max(laid.rgb, vec3(0.0));
-  if (uLight < 0.5) colour = min(colour, vec3(alpha));
+  if (uLight == 0) colour = min(colour, vec3(alpha));
   return vec4(alpha > 0.0 ? colour : vec3(0.0), alpha);
 }
 
@@ -171,9 +171,10 @@ vec4 texelAt(vec2 at) {
  * not move — the turn closed, last point to first, where neither is left out. Its mean a step, over
  * `STEP_MOST`, is written on sixteen bits — the high byte in red, the low in green — and in blue
  * whether the patch may be taken at all. A float picture's light is read pressed under 1 first,
- * `x / (1 + x)` a channel (`uLight`): steps of a sun's light would fill `STEP_MOST` whatever the
- * patch, and every patch score the same. A pixel a patch, so the eight run side by side: in one
- * pixel, the GPU would read the whole ring nine times over, one point after the other.
+ * `x / (1 + x)` a channel, held at 0 from below (`uLight`): steps of a sun's light would fill
+ * `STEP_MOST` whatever the patch, and every patch score the same. A pixel a patch, so the eight
+ * run side by side: in one pixel, the GPU would read the whole ring nine times over, one point
+ * after the other.
  */
 const SCORING = /* glsl */ `${FRAGMENT_PRELUDE}
 ${PIXEL_HERE}
@@ -181,12 +182,15 @@ uniform vec2 uCentre;
 uniform float uRing;
 uniform float uScoreSamples;
 uniform int uUsable;
-uniform float uLight;
+uniform int uLight;
 ${SURFACE_READ}
 ${WALKING}
 vec4 scored(vec2 at) {
   vec4 read = surfaceAt(at);
-  return uLight > 0.5 ? vec4(read.rgb / (1.0 + read.rgb), read.a) : read;
+  if (uLight == 0) return read;
+  // Never below 0 — an .exr may hold it —, where 1 + x would divide by nought.
+  vec3 light = max(read.rgb, vec3(0.0));
+  return vec4(light / (1.0 + light), read.a);
 }
 void main(void) {
   // Not \`patch\`, which GLSL ES 3.00 reserves: the pass would not compile, and choose nothing.
@@ -412,7 +416,7 @@ function createSpot(): Spot {
         uScoreSamples: { value: LEAST_SCORE, type: 'f32' },
         uAhead: { value: [0, 0], type: 'vec2<f32>' },
         uUsable: { value: 0, type: 'i32' },
-        uLight: { value: 0, type: 'f32' },
+        uLight: { value: 0, type: 'i32' },
       },
     },
   })
@@ -537,7 +541,7 @@ export function createHeal(spot: boolean): Heal {
         uRing: { value: 1, type: 'f32' },
         uSamples: { value: LEAST_SAMPLES, type: 'f32' },
         uAhead: { value: [0, 0], type: 'vec2<f32>' },
-        uLight: { value: 0, type: 'f32' },
+        uLight: { value: 0, type: 'i32' },
       },
     },
   })
