@@ -16,7 +16,6 @@ import {
 import { toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { writeLog } from '@/stores/editor'
 import { i18n } from '@/i18n/i18n'
-import { openProjectUrl } from '@/vfs/projectUrls'
 import { holdEngine, shownEngine, type ShownEngine } from './canvasHosts'
 import { captionAlong, newCaption, shapeName } from './components/layerWords'
 import { guidePort } from './guidePort'
@@ -75,8 +74,7 @@ function optionsOf(generation: number): ConstructorParameters<typeof CanvasEngin
     onViewport: viewport => toView(at => views().setViewport(at, viewport)),
     onSelection: selection => toView(at => views().setSelection(at, selection)),
     onHost: size => toView(at => views().setHost(at, size)),
-    urlOf: openProjectUrl,
-    fitted: fittedPicture,
+    decode: fittedPicture,
     onProblem: (subject, error) =>
       writeLog('warning', 'image', `${path()} — ${subject}: ${messageOf(error)}`),
     onNoWebGL: () => {

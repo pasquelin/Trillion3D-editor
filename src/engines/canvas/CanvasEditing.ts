@@ -1,7 +1,7 @@
 import { isPng } from '@shared/domain/png'
 import { orElse } from '@shared/promises'
 import { Assets, type RenderTexture } from 'pixi.js'
-import { allLayers, isRedrawn, layerById, type ShapeKind } from './canvasState'
+import { allLayers, isRedrawn, layerById, type PixelLayer, type ShapeKind } from './canvasState'
 import { type CanvasSelection, type SelectionShape } from './canvasSelection'
 import { type SelectionMode } from './selectionOps'
 import type { WandOptions } from './wand'
@@ -206,7 +206,7 @@ export abstract class CanvasEditing extends CanvasPixels {
    * Draws the asset a layer names, after its own saved pixels failed to.
    *
    * A surface inside the container can be truncated or corrupt, and before the claim existed
-   * the layer was drawn from `urlOf(source)` regardless — so a bad one cost nothing visible.
+   * the layer was drawn from its `source` regardless — so a bad one cost nothing visible.
    * The claim would now leave that layer empty and silent, and the next ⌘S would write the empty
    * layer over the asset. The claim is given back and the asset drawn, which is what it did.
    */
@@ -215,11 +215,30 @@ export abstract class CanvasEditing extends CanvasPixels {
 
     const layer = this.state && layerById(this.state, key)
     if (!layer || layer.kind !== 'pixel' || layer.source === undefined) return
+    void this.loadSource(key, layer.source, layer.fit)
+  }
 
-    const { source } = layer
-    void this.loadInto(key, this.options.urlOf(source), false, layer.fit).catch(error =>
-      this.options.onProblem(source, error),
-    )
+  /**
+   * Draws the picture `source` names into the layer `layerId`, laid as `fit` says — decoded by the
+   * page (`decode`), never past the largest side a picture has. Told, never thrown: the stack draws
+   * without it. Dropped when the engine was mounted again, or the layer's surface rebuilt, during
+   * the decode: what stands now has been asked afresh.
+   */
+  protected async loadSource(
+    layerId: string,
+    source: string,
+    fit: PixelLayer['fit'],
+  ): Promise<void> {
+    const mounting = this.mounting
+    const surface = this.surfaces.get(layerId)
+    try {
+      const bitmap = await this.options.decode(source)
+      if (mounting === this.mounting && this.surfaces.get(layerId) === surface)
+        this.drawBitmap(layerId, bitmap, fit)
+      else bitmap.close()
+    } catch (error) {
+      this.options.onProblem(source, error)
+    }
   }
 
   /** Rectangle, ellipse or lasso: three gestures behind one tool, as the bar offers them. */

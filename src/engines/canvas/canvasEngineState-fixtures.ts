@@ -127,7 +127,9 @@ const gpu: {
   gradients: { options: Record<string, unknown>; destroyed: boolean }[]
   /** What the engine asked the asset loader for, so the parser it forces can be asserted. */
   loaded: { src: string; parser?: string }[]
-  /** Set by the one test that needs a load to fail: an asset whose file is gone. */
+  /** The pictures a layer's `source` names that the engine asked the page to decode (`decode`). */
+  decoded: string[]
+  /** Set by the tests that need a load or a decode to fail: an asset whose file is gone. */
   refuseLoad: boolean
   /** Every URL the loader was told to forget — a blob URL held for the session is a leak. */
   unloaded: string[]
@@ -204,6 +206,7 @@ const gpu: {
   strokes: [],
   gradients: [],
   loaded: [],
+  decoded: [],
   refuseLoad: false,
   unloaded: [],
   refuseEncode: false,

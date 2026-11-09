@@ -65,7 +65,10 @@ export class PixelPatches {
   /** What lays a tile back in place of what is there (`copyIn`), built at the first. */
   private laying: Reader | null = null
   private recording: Recording | null = null
-  /** The patch last closed, which stays whatever it weighs until the next gesture opens. */
+  /**
+   * The patch last closed, which stays whatever it weighs until the next one is: a press that
+   * records nothing — clipped whole by the selection — leaves it the last step.
+   */
   private newest: string | null = null
   /** Lets go of this store's place in the card's budget (`holdOnCard`), once it has one. */
   private offCard: (() => void) | null = null
@@ -78,7 +81,6 @@ export class PixelPatches {
   /** Opens a recording. Whatever was open is thrown away: only one gesture writes at a time. */
   begin(id: string, surfaceId: string, source: RenderTexture, document: Size): void {
     this.cancel()
-    this.newest = null
     const order = stepOrder()
     this.recording = { id, surfaceId, source, document, captured: new Map(), order }
   }
@@ -105,7 +107,6 @@ export class PixelPatches {
     const recording = this.recording
     if (!recording) return
 
-    let photographed = false
     for (const tile of tilesCovering(rect, recording.document)) {
       const key = tileKey(tile)
       if (recording.captured.has(key)) continue
@@ -115,10 +116,7 @@ export class PixelPatches {
         before: this.copyOut(tile, recording.source),
         after: null,
       })
-      photographed = true
     }
-    // A dab over tiles already photographed holds nothing more.
-    if (photographed) this.weigh()
   }
 
   /**
@@ -144,6 +142,9 @@ export class PixelPatches {
     })
     // Never itself: heavier than the whole budget, a stroke would be pushed with no tiles, and its
     // first ⌘Z would empty the past. The budget gives way for the one step; the older ones go.
+    // Weighed once the gesture ends, not at each tile it photographs: every holding of every
+    // picture is gathered and sorted at a weighing, and the gesture's own tiles — a picture's worth
+    // at most — wait the length of a stroke.
     this.newest = recording.id
     this.weigh()
     return recording.id
@@ -251,9 +252,9 @@ export class PixelPatches {
   /**
    * What the store holds for the undo, as the card's budget weighs it: each patch at its step, and
    * the photographs of the gesture under way. Never the one being recorded — a gesture in flight
-   * has nothing to undo to — nor the patch just closed: a stroke heavier than the whole budget
-   * stays undoable while it is the newest step; the next one may push it out, and the history then
-   * stops there, with the steps under it.
+   * has nothing to undo to — nor the patch last closed: a stroke heavier than the whole budget
+   * stays undoable until another closes; then it may be pushed out, and the history stops there,
+   * with the steps under it.
    */
   private holdings(): Holding[] {
     const held = [...this.patches.values()].map(({ id, order, bytes }) => ({

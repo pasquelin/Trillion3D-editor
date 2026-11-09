@@ -290,22 +290,27 @@ qui arrive là où un autre du lot part attend qu'il soit parti (`B→C` puis `A
 notée, faite et suivie à part. `image.get` d'une image fermée ne dézippe que la pile du `.ora`
 (`openRasterStackOf`).
 
-Une image a 2048 pixels de côté au plus (`MAX_PICTURE_SIDE`). Une plus grande est refusée à
+Une image a 2048 pixels de côté au plus (`MAX_PICTURE_SIDE`), sa taille lue sur son en-tête
+(`pictureSizeOf`) telle que le navigateur la décode : un JPEG que son EXIF tourne d'un quart
+(orientations 5 à 8, le portrait d'un téléphone) a ses côtés échangés. Une plus grande est refusée à
 l'ouverture par un refus typé qui porte sa taille (`PictureTooLarge`) : l'onglet montre l'état vide
 partagé (`EmptyState`) avec un bouton « Réduire à 2048 px », l'agent lit la taille, la limite et
 `image.open { path, reduce: true }`. Réduite, elle est décodée déjà réduite à la plus grande taille
 qui tient (`fittedSize`, `reducedBytes`) : des octets par le navigateur en la décodant
 (`bitmapOf`, `resizeWidth`, `resizeHeight`), des flottants décodés puis moyennés en lumière
-linéaire, l'alpha avec eux, chaque couleur rendue droite (`reducedLight`, `meanStraight` : un
+linéaire, l'alpha avec eux, chaque couleur rendue droite (`reduceLinear` en `'straight'` : un
 `.exr` garde sa transparence) et réécrits dans leur format. Elle est tenue non enregistrée
 (`holdCanvas` et `unsaved`) : seul ⌘S écrit le fichier. Un `.ora` trop grand est refusé de même,
 lu sur sa pile avant qu'un calque soit décompressé ; réduit, il s'ouvre comme l'image qu'il
 montre, le `.ora` laissé tel quel : aucun enregistrement ne le prend pour celui de l'image
-(`readReduced`), ni ne l'ôte. Un fichier réécrit du dehors au-delà de la limite est relu réduit,
+(`ownLayers` oublié), ni, tant qu'aucun fichier ne la tient (`heldAsNoFile`), ne l'ôte. Un
+fichier réécrit du dehors au-delà de la limite est relu réduit,
 non enregistré, et le journal le dit (`rereadPicture`). Une image de modèle glTF suit le même
 chemin ; sa taille est un fait de `listModelImages` et d'`ImageFacts`, montré avant de l'ouvrir.
-Un calque né d'une source (Placer, le résultat d'un modèle) la décode de la seule lecture de son
-fichier, déjà réduite si elle est plus grande (`fittedPicture`, l'option `fitted` du moteur) ;
+Un calque né d'une source (Placer, le résultat d'un modèle, un calque dont les pixels enregistrés
+ne se décodent pas) la décode de la seule lecture de son fichier, déjà réduite si elle est plus
+grande — un GIF ou un AVIF, dont l'en-tête ne dit pas la taille, réduit une fois décodé
+(`fittedPicture`, l'option `decode` du moteur, `loadSource`) ;
 un agrandissement par un modèle s'arrête à la limite (`grownTo`, `landedFitted`), et
 une image déjà à 2048 sur un côté ne s'agrandit plus (`upscaleFull`).
 
@@ -953,8 +958,9 @@ toutes les plus anciennes de son image partent avec elle, même légères (`lose
 l'annulation s'arrête à son pas, et rien sous lui ne serait plus atteint. `holdsSurfaces` dit si
 les copies d'un pas sont encore là, et `canRevert` le dit à l'historique, qui s'arrête plutôt que
 de rendre un calque vide. Les tuiles d'un trait (`PixelPatches`) sont pesées dans le même budget,
-au rang du trait : tenues à part (256 Mio par image), quatre images en gardaient un gigaoctet à
-côté de ce que la carte comptait.
+au rang du trait, une fois le trait fini : tenues à part (256 Mio par image), quatre images en
+gardaient un gigaoctet à côté de ce que la carte comptait. Le dernier trait reste gardé jusqu'au
+suivant qui enregistre quelque chose : un appui que la sélection coupe tout entier ne l'ôte pas.
 
 Les calques qu'un pas ôte de la pile (aplatir, fusionner, supprimer : `departingOf`) ne sont pas
 copiés : leur surface même passe aux copies de ce pas (`keepSurfaces` et ses `departing`, `hold`),
@@ -1321,7 +1327,8 @@ depuis la précédente de ce que mesure leur paire, crénage compris (`CanvasTex
 par paire et non par début de mot), pied au milieu sur le tracé et tournée comme lui ; le champ de
 saisie reste transparent et la courbe dessine les mots pendant la frappe, `standsAside`). L'image
 placée est un calque de pixels qui nomme son image (`source`), dessinée à sa naissance par
-`loadInto`, réduite pour tenir dans l'image ou, `fit: false`, à sa taille (`containIn`) ;
+`loadSource`, réduite pour tenir dans l'image ou, `fit: false`, à sa taille (`containIn`), et
+jamais à nouveau sur une surface qui revient au ⌘Z avec ce qu'on y a peint (`fromDocument`) ;
 « Image… » et Image › Placer une image… passent par le sélecteur des emplacements de fichiers
 (`mountedAssetPicker`, `placeChosenPicture`), et un dépôt depuis le Navigateur de contenu sur la
 toile par `AssetDropTarget`. L'export des tranches lit chaque rectangle tel que l'onglet le montre
