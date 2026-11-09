@@ -20,7 +20,7 @@ import {
   type Rect,
   type TextLayer,
 } from '@/engines/canvas/canvasState'
-import type { EntryField } from '@/engines/canvas/commands'
+import { ENTRY_WORD, type EntryField } from '@/engines/canvas/commands'
 import type { SelectionMode } from '@/engines/canvas/selectionOps'
 import { DEFAULT_WAND } from '@/engines/canvas/wand'
 import { DEFAULT_GRADIENT, type GradientKind } from '@/engines/canvas/gradient'
@@ -317,7 +317,7 @@ export const useCanvasViews = create<CanvasViewsState>()(set => {
             : { ...session, part },
       ),
 
-    setActive: (path, field, id) => write(path, session => chosen(session, CHOSEN_KEY[field], id)),
+    setActive: (path, field, id) => write(path, session => chosen(session, ENTRY_WORD[field], id)),
 
     forget: path => set(state => ({ sessions: withoutKey(state.sessions, path) })),
 
@@ -394,15 +394,12 @@ export function thumbnailsOf(
   return state.sessions[path]?.thumbnails ?? NO_THUMBNAILS
 }
 
-/** The session key choosing the active entry of each of a picture's lists. */
-const CHOSEN_KEY: Record<EntryField, 'path' | 'slice'> = { paths: 'path', slices: 'slice' }
-
 /**
  * The entry of a list — a vector path, a slice — chosen in `path`'s session, as it holds it: what
  * the engine is handed, as the pen has just started a path a moment before the stack holds it.
  */
 export const chosenOf = (state: Readable, path: string, field: EntryField): string | null =>
-  state.sessions[path]?.[CHOSEN_KEY[field]] ?? null
+  state.sessions[path]?.[ENTRY_WORD[field]] ?? null
 
 /** The active entry of a list of `path`'s stack: the session's, while the stack still holds it. */
 export function activeOf(

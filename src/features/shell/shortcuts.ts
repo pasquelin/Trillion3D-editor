@@ -57,7 +57,7 @@ export function hearKey(
     if (!chosen) continue
     const { command, run } = chosen
     // Nothing pending here for a key that takes turns with another scope: its turn passes on.
-    if (run === 'refused' && passesTurn(command)) continue
+    if (run === 'refused' && passesTurn(command, overrides)) continue
     if (run === 'refused' && bare) return false
     event.preventDefault()
     if (run !== 'refused' && (!event.repeat || commandDescriptor(command)?.repeats)) run()

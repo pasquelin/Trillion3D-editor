@@ -1,3 +1,11 @@
+import type { Size } from '../core/geometry'
+
+/** A picture halved: each pixel the mean of the two by two it stands for, a last odd one alone. */
+export const halved = ({ width, height }: Size): Size => ({
+  width: Math.ceil(width / 2),
+  height: Math.ceil(height / 2),
+})
+
 /**
  * Where a Gaussian of deviation `sigma` pixels runs so that its taps stay a pixel apart whatever its
  * width — spread further, they comb a wide blur into stripes; more of them, it costs hundreds: on

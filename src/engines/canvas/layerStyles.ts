@@ -169,15 +169,9 @@ export const drawOrder = (styles: LayerStyles | undefined): Held[] =>
     .reverse()
 
 /**
- * The styles a layer draws, bottom first: none on one with no pixels of its own (a group, an
- * adjustment), whatever a file gave it.
- */
-export const drawnStyles = (layer: Layer): Held[] =>
-  holdsPixels(layer) ? drawOrder(layer.styles) : []
-
-/**
- * Whether a layer draws any style: one with pixels of its own, one style switched on at least —
- * asked for every layer at every reconcile, so read without building a list.
+ * Whether a layer draws any style: one with pixels of its own (never a group or an adjustment,
+ * whatever a file gave it), one style switched on at least — asked for every layer at every
+ * reconcile, so read without building a list.
  */
 export const hasStyles = (layer: Layer): boolean =>
   holdsPixels(layer) && STYLE_KINDS.some(kind => layer.styles?.[kind]?.enabled === true)

@@ -112,12 +112,6 @@ export abstract class CanvasMasks extends CanvasStructure {
   }
 
   /**
-   * The active layer's mask, in greys over a black page, on top of the whole picture — or
-   * nothing, when the view does not ask for it or the layer has no mask. A sprite of its own over
-   * the mask's texture: the one the layer wears is a stencil, which Pixi never draws. Built once
-   * and moved along: a drag reconciles every frame.
-   */
-  /**
    * What `surface` — `key`'s, a layer's or its mask's — shows: `texture` in place of its own pixels,
    * a filter's preview, or its own again (null). What draws from what a sprite shows follows it:
    * the clipped layers' stencils, the mask shown alone, a styled layer's look (`refreshLook`).
@@ -129,6 +123,12 @@ export abstract class CanvasMasks extends CanvasStructure {
     this.styler?.stale(isMaskKey(key) ? maskWearer(key) : key)
   }
 
+  /**
+   * The active layer's mask, in greys over a black page, on top of the whole picture — or
+   * nothing, when the view does not ask for it or the layer has no mask. A sprite of its own over
+   * the mask's texture: the one the layer wears is a stencil, which Pixi never draws. Built once
+   * and moved along: a drag reconciles every frame.
+   */
   protected showMaskAlone(): void {
     const state = this.state
     const layer = state && state.activeLayerId ? layerById(state, state.activeLayerId) : null

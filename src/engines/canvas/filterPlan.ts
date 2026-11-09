@@ -2,7 +2,7 @@ import { clamp } from '@shared/numeric'
 import { DEG } from '@shared/vec3'
 import type { Point, Size } from '../core/geometry'
 import { vectorBy, type Affine } from './layerSpace'
-import { halvingBlur } from './halvingBlur'
+import { halved, halvingBlur } from './halvingBlur'
 import type { PictureFilter } from './pictureFilter'
 
 /**
@@ -68,6 +68,13 @@ type PlanContext = { size: Size; axes: Affine; opaque?: boolean }
  */
 export const SIGMA_LIMIT = 6
 
+/**
+ * The farthest tap the Gaussian pass weighs on each side, in its level's pixels — a little past the
+ * three deviations of `SIGMA_LIMIT` (`gauss`, `filterPasses.ts`). The layer styles' mattes are
+ * blurred by the same pass, within it (`blurPlan`).
+ */
+export const GAUSS_REACH = 3 * SIGMA_LIMIT + 2
+
 /** The most taps one pass of a box or a motion blur takes; a longer one runs in stages. */
 export const MAX_TAPS = 32
 
@@ -132,8 +139,8 @@ class Steps {
     const plan = halvingBlur(sigma, SIGMA_LIMIT)
     let read = from
     let size = this.size
-    for (let halved = 0; halved < plan.level; halved += 1) {
-      size = { width: Math.ceil(size.width / 2), height: Math.ceil(size.height / 2) }
+    for (let level = 0; level < plan.level; level += 1) {
+      size = halved(size)
       read = this.add('half', read, {}, { size, wrap })
     }
     const blur = { uSigma: plan.sigma, uReach: plan.reach }

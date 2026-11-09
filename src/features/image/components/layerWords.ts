@@ -27,6 +27,7 @@ import {
 import type { StyleField } from '@/engines/canvas/layerStyles'
 import type { Point, Size } from '@/engines/core/geometry'
 import { i18n } from '@/i18n/i18n'
+import { safeFileName } from '@/model/project'
 import { shapeTool } from '../imageTools'
 
 /**
@@ -238,16 +239,30 @@ const KIND_ICONS: Record<Exclude<LayerKind, 'shape'>, string> = {
 }
 
 /**
+ * The file a slice's name is exported to, as two names are told apart: what `safeFileName` keeps
+ * of it, in any case — « a/b » and « a:b » are one file, and so are « Coin » and « coin » on a
+ * folder that ignores case.
+ */
+export const sliceFileKey = (name: string): string => safeFileName(name).toLowerCase()
+
+/** How two names of a list are told apart: a slice's by the file it is exported to. */
+const NAME_KEYS = {
+  'imageTools.pathName': (name: string): string => name,
+  'imageTools.sliceName': sliceFileKey,
+}
+
+/**
  * What a new path or slice is called, by hand or by call: « Path n », the first n no other of the
  * picture is called — its slices name the files they are exported to, and two alike would collide.
  */
 export function numberedName(
-  key: 'imageTools.pathName' | 'imageTools.sliceName',
+  key: keyof typeof NAME_KEYS,
   taken: readonly { name: string }[],
 ): string {
-  const names = new Set(taken.map(one => one.name))
+  const keyOf = NAME_KEYS[key]
+  const names = new Set(taken.map(one => keyOf(one.name)))
   let count = taken.length + 1
-  while (names.has(i18n.t(key, { n: count }))) count += 1
+  while (names.has(keyOf(i18n.t(key, { n: count })))) count += 1
   return i18n.t(key, { n: count })
 }
 

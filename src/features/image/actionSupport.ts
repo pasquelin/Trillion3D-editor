@@ -25,7 +25,7 @@ import {
   type Layer,
   type LayerAdjustment,
 } from '@/engines/canvas/canvasState'
-import type { EntryField, EntryOf } from '@/engines/canvas/commands'
+import { ENTRY_WORD, type EntryField, type EntryOf } from '@/engines/canvas/commands'
 import { stylesReport } from '@/engines/canvas/layerStyles'
 import { documentId, frontPathOf, openDocument, openDocumentIds } from '@/features/shell/documents'
 import {
@@ -243,10 +243,10 @@ export const PATH_ID = z
   .optional()
   .describe('A vector path’s id (image.get lists paths). Default: the active path (activePath)')
 
-/** How an action speaks of each list's entries: one of them, its id's field, how one is made. */
-const ENTRY_WORDS: Record<EntryField, { one: string; many: string; key: string; made: string }> = {
-  paths: { one: 'vector path', many: 'paths', key: 'pathId', made: 'draw one with the pen' },
-  slices: { one: 'slice', many: 'slices', key: 'sliceId', made: 'draw one with the slice tool' },
+/** How an action speaks of each list's entries: one of them, and how one is made. */
+const ENTRY_WORDS: Record<EntryField, { one: string; made: string }> = {
+  paths: { one: 'vector path', made: 'draw one with the pen' },
+  slices: { one: 'slice', made: 'draw one with the slice tool' },
 }
 
 /**
@@ -263,12 +263,12 @@ export function entryOf<F extends EntryField>(
   const list: readonly EntryOf<F>[] = state[field]
   const found = list.find(one => one.id === wanted)
   if (found) return found
-  const { one, many, key, made } = ENTRY_WORDS[field]
+  const { one, made } = ENTRY_WORDS[field]
   const ids = list.map(entry => `${entry.id} (${entry.name})`).join(', ') || 'none'
   throw new Error(
     wanted === null
-      ? `No ${one} is active in ${path}: pass ${key} (its ${many}: ${ids}), or ${made}`
-      : `No ${one} ${wanted} in ${path}: its ${many} are ${ids}`,
+      ? `No ${one} is active in ${path}: pass ${ENTRY_WORD[field]}Id (its ${field}: ${ids}), or ${made}`
+      : `No ${one} ${wanted} in ${path}: its ${field} are ${ids}`,
   )
 }
 
@@ -457,11 +457,11 @@ export const MAX_STROKE_DABS = 50_000
 type Runs = readonly (readonly Point[])[]
 
 /**
- * Refuses a stroke the picture cannot take: more points or more dabs than one call lays — each is
- * work on the page's own thread — or, `withinReach`, a point further past its edge than the brush
- * reaches, which no hand gives. Said with what is accepted, so the agent can split it.
+ * Refuses a stroke by call the picture cannot take: more points or more dabs than one call lays —
+ * each is work on the page's own thread — or a point further past its edge than the brush reaches,
+ * which no hand gives. Said with what is accepted, so the agent can split it.
  */
-function checkedStroke(path: string, runs: Runs, size: number, withinReach: boolean): void {
+function checkedStroke(path: string, runs: Runs, size: number): void {
   const state = canvasEntryOf(path)?.state
   if (!state) return
   const points = runs.reduce((count, run) => count + run.length, 0)
@@ -472,7 +472,7 @@ function checkedStroke(path: string, runs: Runs, size: number, withinReach: bool
   const { width, height } = state
   const outside = ({ x, y }: Point): boolean =>
     x < -size || y < -size || x > width + size || y > height + size
-  const stray = withinReach ? runs.flat().find(outside) : undefined
+  const stray = runs.flat().find(outside)
   if (stray)
     throw new Error(
       `The point (${stray.x}, ${stray.y}) is outside ${path}: it is ${width} × ${height}, and a stroke may reach ${size} pixels (the brush size) past its edges — x from ${-size} to ${width + size}, y from ${-size} to ${height + size}`,
@@ -486,22 +486,22 @@ function checkedStroke(path: string, runs: Runs, size: number, withinReach: bool
 }
 
 /**
- * A stroke by call, on the layer `layerId` names (default the active one): bounded
- * (`checkedStroke`; `withinReach` for points a call gives, not a path's curves), laid once the hand
- * lets go of the tab, and refused naming the layer. `lay` is what the engine is asked for.
+ * A stroke by call, on the layer `layerId` names (default the active one): laid once the hand lets
+ * go of the tab, and refused naming the layer. `lay` is what the engine is asked for. The points a
+ * call passes are bounded (`checkedStroke`); a path the picture holds, `stored`, is stroked whole,
+ * as the menu strokes it.
  */
 export async function stroked(
   path: string | undefined,
   runs: Runs,
   given: BrushGiven,
   lay: (host: CanvasHost, brush: BrushSettings, layerId: string | null) => PaintRefusal | null,
-  layerId?: string,
-  withinReach = true,
+  { layerId, stored = false }: { layerId?: string; stored?: boolean } = {},
 ) {
   const { host, at } = await engineOf(path)
   const named = layerId === undefined ? null : layerOf(at(), layerId)
   const brush = brushWith(at(), given)
-  checkedStroke(at(), runs, brush.size, withinReach)
+  if (!stored) checkedStroke(at(), runs, brush.size)
   // A drag by hand in its tab is let finish: the stroke lands after it, a step of its own.
   await host.handsFree(GESTURE_WAIT)
   const refused = lay(host, brush, named?.id ?? null)

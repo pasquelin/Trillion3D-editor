@@ -122,7 +122,7 @@ const retouched = (
     [points],
     given,
     (host, brush, layer) => host.retouchAlong(points, effect, brush, held, layer),
-    layerId,
+    { layerId },
   )
 }
 
@@ -312,7 +312,7 @@ const PICTURE_ACTIONS: ActionDef[] = [
         [points],
         given,
         (host, brush, layer) => host.cloneAlong(points, source, brush, layer),
-        layerId,
+        { layerId },
       ),
   }),
   defineAction({

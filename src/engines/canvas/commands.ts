@@ -466,8 +466,11 @@ export type EntryField = 'paths' | 'slices'
 /** What a list holds: a path, a slice. */
 export type EntryOf<F extends EntryField> = CanvasState[F][number]
 
-/** The word a list's history ids are made of: one gesture of the pen, or of the slice tool, a step. */
-const ENTRY_WORDS: Record<EntryField, string> = { paths: 'path', slices: 'slice' }
+/**
+ * The word for one entry of each list: what its history ids are made of — one gesture of the pen,
+ * or of the slice tool, a step — the session key choosing the active one, and its id's field.
+ */
+export const ENTRY_WORD: { paths: 'path'; slices: 'slice' } = { paths: 'path', slices: 'slice' }
 
 /** `entry` in place of the one with its id, or at the end of the list when none has it. */
 const upserted = <T extends { id: string }>(list: readonly T[], entry: T): T[] =>
@@ -488,7 +491,7 @@ const holds = <T extends { id: string }>(list: readonly T[], entry: T): boolean 
 export function setEntry<F extends EntryField>(field: F, entry: EntryOf<F>): Command<CanvasState> {
   return {
     ...replaceField<CanvasState, F>(
-      commandId(`${ENTRY_WORDS[field]}:edit`, [entry.id]),
+      commandId(`${ENTRY_WORD[field]}:edit`, [entry.id]),
       field,
       // `as`: each field's list holds its `EntryOf`, which a generic key does not carry through.
       list => upserted<EntryOf<F>>(list, entry) as CanvasState[F],
@@ -501,7 +504,7 @@ export function setEntry<F extends EntryField>(field: F, entry: EntryOf<F>): Com
 export function removeEntry<F extends EntryField>(field: F, id: string): Command<CanvasState> {
   return {
     ...replaceField<CanvasState, F>(
-      commandId(`${ENTRY_WORDS[field]}:remove`, [id]),
+      commandId(`${ENTRY_WORD[field]}:remove`, [id]),
       field,
       // `as`: as `setEntry`'s, a list kept of its own kind, which a generic key does not carry.
       list => list.filter((one: EntryOf<F>) => one.id !== id) as CanvasState[F],

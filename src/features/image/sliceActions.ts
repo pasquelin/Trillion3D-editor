@@ -23,7 +23,7 @@ import {
   stackOf,
   withPath,
 } from './actionSupport'
-import { numberedName } from './components/layerWords'
+import { numberedName, sliceFileKey } from './components/layerWords'
 import { stemOf } from './imageFiles'
 import { cleared } from './layerRules'
 
@@ -61,16 +61,9 @@ function boxIn(rect: Rect, size: Size, path: string): Rect {
   return box
 }
 
-/**
- * The file a slice's name is exported to, as two names are told apart: what `safeFileName` keeps
- * of it, in any case — « a/b » and « a:b » are one file, and so are « Coin » and « coin » on a
- * folder that ignores case.
- */
-const fileKey = (name: string): string => safeFileName(name).toLowerCase()
-
 /** Refuses a name that would export to the file of another slice of the picture. */
 function throwTaken(slices: readonly Slice[], name: string, self?: string): void {
-  const taken = slices.find(one => one.id !== self && fileKey(one.name) === fileKey(name))
+  const taken = slices.find(one => one.id !== self && sliceFileKey(one.name) === sliceFileKey(name))
   if (taken)
     throw new Error(
       `${taken.name === name ? 'Another slice is named' : `The slice ${taken.name} exports to the file of`} ${name}: each names the file it is exported to`,
@@ -81,9 +74,9 @@ function throwTaken(slices: readonly Slice[], name: string, self?: string): void
 function sharedFile(slices: readonly Slice[]): [Slice, Slice] | null {
   const seen = new Map<string, Slice>()
   for (const slice of slices) {
-    const other = seen.get(fileKey(slice.name))
+    const other = seen.get(sliceFileKey(slice.name))
     if (other) return [other, slice]
-    seen.set(fileKey(slice.name), slice)
+    seen.set(sliceFileKey(slice.name), slice)
   }
   return null
 }

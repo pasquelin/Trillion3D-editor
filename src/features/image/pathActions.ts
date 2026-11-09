@@ -150,7 +150,7 @@ export const PATH_ACTIONS: ActionDef[] = [
         ...held,
         ...defined({ name, subpaths: subpaths && subpathsOf(subpaths) }),
       }
-      // Pushed only when it changes: `setPath` refuses the path it already is.
+      // Pushed only when it changes: `setEntry('paths', …)` refuses the path it already is.
       if (JSON.stringify(next) !== JSON.stringify(held))
         edit.step(() => setEntry('paths', next), `${held.name} did not change`)
       return report(edit.at())
@@ -265,10 +265,9 @@ export const PATH_ACTIONS: ActionDef[] = [
       const held = entryOf('paths', chosen, pathId)
       throwRefusal(pathRefusal(held, 'segment'), null)
       const runs = runsOf(held.subpaths)
-      // A path may run past the picture's edge, where its stroke is cut: bounded by count alone.
       const lay = (host: CanvasHost, brush: BrushSettings, layer: string | null) =>
         host.strokeRuns(runs, tool, brush, layer)
-      return stroked(chosen, runs, given, lay, layerId, false)
+      return stroked(chosen, runs, given, lay, { layerId, stored: true })
     },
   }),
   defineAction({
