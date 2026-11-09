@@ -27,14 +27,26 @@ describe('the car', () => {
     drive: 'all',
   }
 
-  it('turns ADS’s lock and torque into the engine’s turning radius and torque per kilogram', () => {
+  it('turns ADS’s lock into the engine’s turning radius, its torque and wheels handed as they are', () => {
     const wheelbase = wheelbaseOf([-1.35, -1.35, 1.35, 1.35])
     expect(wheelbase).toBeCloseTo(2.7)
-    const spec = carSpecOf(settings, wheelbase, 1500)
+    const spec = carSpecOf(settings, wheelbase, { x: 1, y: 1 })
     near(spec.turnRadius, 2.7 / Math.sin(30 * DEG))
-    near(spec.torquePerKg ?? 0, 500 / 1500)
-    expect(spec).toMatchObject({ drive: 'all', suspensionTravel: 0.4 })
-    expect(carSpecOf(settings, wheelbase).torquePerKg).toBeUndefined()
+    expect(spec).toMatchObject({
+      drive: 'all',
+      suspensionTravel: 0.4,
+      maxTorque: 500,
+      wheelRadius: 0.35,
+      wheelWidth: 0.25,
+    })
+  })
+
+  it('sizes the wheels on the body’s scale, and drives nothing at no torque', () => {
+    const spec = carSpecOf({ ...settings, maxTorque: 0 }, 2.7, { x: 2, y: 3 })
+    near(spec.wheelRadius, 0.35 * 3)
+    near(spec.wheelWidth, 0.25 * 2)
+    expect(spec.maxTorque).toBeUndefined()
+    expect(spec.torquePerKg).toBe(0)
   })
 
   it('splits ADS’s one pedal into the engine’s accelerator and brake; the hand brake cuts the throttle', () => {
