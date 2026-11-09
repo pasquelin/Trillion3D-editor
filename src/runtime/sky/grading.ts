@@ -293,8 +293,16 @@ export function gradeForDisplay(
  * The picture reduced to at most `wanted` columns — and `rows`, when given —, in linear light, each
  * pixel the mean of what it covers: averaged after decoding, or a sun in a dark sky would come out
  * dimmer than it lights. Opaque, or with its alpha averaged and its colours straight (`MeanAlpha`) —
- * a picture of floats, premultiplied as OpenEXR holds it.
+ * a picture of floats alone, premultiplied as OpenEXR holds it: a picture of bytes' alpha is never
+ * summed (`addByteRow`), and would come out 0.
  */
+export function reduceLinear(image: PanoramaImage, wanted: number, rows?: number): LinearPanorama
+export function reduceLinear(
+  image: LinearPanorama,
+  wanted: number,
+  rows: number | undefined,
+  alpha: MeanAlpha,
+): LinearPanorama
 export function reduceLinear(
   image: PanoramaImage,
   wanted: number,

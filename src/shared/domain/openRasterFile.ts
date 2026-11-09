@@ -320,8 +320,8 @@ export function openRasterStackOf(bytes: Uint8Array): OraStack {
 }
 
 /**
- * Throws on anything that is not a container — a caller has to tell that from an empty one.
- * `stack`, when the caller read it already (`openRasterStackOf`), is not read again.
+ * Throws on anything that is not a container — a caller has to tell that from an empty one. Its
+ * `stack` is read apart (`openRasterStackOf`), by the caller, who tells a size from it first.
  *
  * Every surface comes back, whether a `<layer>` names it or not: a mask and an adjustment layer's
  * pixels have no element in the standard, and dropping the ones nothing points at would lose
@@ -329,10 +329,7 @@ export function openRasterStackOf(bytes: Uint8Array): OraStack {
  * layer is drawn from it, and what tells a container from the PNG beside it reads it alone
  * (`mergedPictureOf`).
  */
-export function unpackOpenRaster(
-  bytes: Uint8Array,
-  stack: OraStack = openRasterStackOf(bytes),
-): OraDocument {
+export function unpackOpenRaster(bytes: Uint8Array, stack: OraStack): OraDocument {
   const entries = unzipSync(bytes, {
     filter: file => file.name !== ORA_MERGED_PATH && isOraSurfacePath(file.name),
   })
