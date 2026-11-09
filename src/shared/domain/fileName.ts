@@ -26,5 +26,7 @@ export function isSameFileName(one: string, other: string): boolean {
  * those are two different files on every system there is.
  */
 export function foldForFileName(name: string): string {
-  return name.normalize('NFC').toLowerCase()
+  // Lower case first: NFC after it, a folded name folds to itself — a few letters lowered after
+  // NFC (`T` with a combining diaeresis) compose anew, and folded twice would read as another.
+  return name.toLowerCase().normalize('NFC')
 }

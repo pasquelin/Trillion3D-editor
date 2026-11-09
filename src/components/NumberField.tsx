@@ -36,6 +36,11 @@ export type NumberFieldProps = NumericBounds &
     mixed?: boolean
     /** Holds nothing: the field reads empty under « None », and any value typed or scrubbed is a first one. */
     unset?: boolean
+    /**
+     * Not the field's own value: a default it does not hold, which may move with another field.
+     * Read greyed, so it is told from one typed; typed or scrubbed, it becomes the field's own.
+     */
+    follows?: boolean
   }
 const DEFAULT_STEP = 0.1
 const SCRUB_SLACK = 4
@@ -51,7 +56,7 @@ type Drag = {
 
 type NumberInputProps = Pick<
   NumberFieldProps,
-  'label' | 'value' | 'min' | 'max' | 'disabled' | 'hint' | 'axis' | 'scId'
+  'label' | 'value' | 'min' | 'max' | 'disabled' | 'hint' | 'axis' | 'scId' | 'follows'
 > & {
   shown: string
   /** What an empty field says and stands under — « Multiple Values » — or none. */
@@ -68,9 +73,14 @@ type NumberInputProps = Pick<
   onBlur: () => void
 }
 
-function numberInputClass(grey: string | undefined, axis: NumberFieldProps['axis']): string {
+function numberInputClass(
+  grey: string | undefined,
+  axis: NumberFieldProps['axis'],
+  follows: boolean,
+): string {
   return cn(
     'flex-1 touch-none',
+    follows && 'text-muted',
     grey ?? 'cursor-ew-resize focus:cursor-text',
     axis && 'border-s-2',
     axis === 'x' && 'border-s-axis-x',
@@ -87,6 +97,7 @@ function numberInput({
   emit,
   axis,
   scId,
+  follows = false,
   ...props
 }: NumberInputProps) {
   const grey = greyed(!!props.disabled, props.hint)
@@ -118,7 +129,8 @@ function numberInput({
       onFocus={props.onFocus}
       onBlur={props.onBlur}
       data-sc={scId && fieldHandle(scId)}
-      className={numberInputClass(grey.className, axis)}
+      // While typed, the text is the person's own, whatever it followed before.
+      className={numberInputClass(grey.className, axis, follows && typed === null)}
     />
   )
 }
@@ -140,6 +152,7 @@ export function NumberField({
   actions,
   mixed,
   unset,
+  follows,
 }: NumberFieldProps) {
   const drag = usePointerDrag<Drag>()
   const [typed, setTyped] = useState<string | null>(null)
@@ -237,6 +250,7 @@ export function NumberField({
         hint,
         axis,
         scId,
+        follows,
         shown,
         // An axis of a folded vector is a few characters wide: the dash stands for the words.
         mixedText: mixed

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { normalizePath, projectPathOf } from '@/vfs/types'
 import { JsonValue } from './level'
 
 /**
@@ -23,7 +24,16 @@ export const HlodLayerFile = z
     builder: z.string().min(1).describe('instanced, merge, simplify, approximate or voxel'),
     parent: z
       .string()
-      .min(1)
+      // Refused first, and alone: cleaning a path that climbs above the project would throw, and
+      // one that cleans to nothing (`.`) would name no file.
+      // A path to no layer file is read as a broken link, by the panels and the actions alike,
+      // rather than refusing the whole layer.
+      .refine(path => projectPathOf(path) !== null, {
+        message: 'A parent is the path of a file inside the project',
+        abort: true,
+      })
+      // Cleaned once here, whatever wrote it: every reader compares it as the project lists paths.
+      .overwrite(normalizePath)
       .optional()
       .describe(
         `The layer that builds this one's stand-ins again, farther: a ${HLOD_LAYER_EXTENSION} path`,

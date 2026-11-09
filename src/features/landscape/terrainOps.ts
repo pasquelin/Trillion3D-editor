@@ -57,6 +57,7 @@ import {
 } from '@/shared/domain/world'
 import { clamp } from '@/shared/numeric'
 import { editLevel, requireLevel } from '@/stores/level'
+import { projectFs } from '@/stores/project'
 import { currentTerrainView } from '@/engine/terrainViewRegistry'
 import { dirname } from '@/vfs/types'
 import {
@@ -114,6 +115,7 @@ import {
   writeGroundWeights,
   writeHeightmap,
 } from './terrainProject'
+import { making } from '@/project/documentPaths'
 
 /**
  * What the Landscape mode does to a level, written once for the panel, the viewport's brush and
@@ -195,7 +197,9 @@ export async function createTerrain(input: NewTerrain): Promise<ReliefLayer> {
     (input.noise ? noiseSamples(width, depth, size, input.noise) : flatHeightmap(width, depth))
   const taken = layersOf(requireLevel()).map(layer => layer.name)
   const name = input.name ?? uniqueName('Landscape', taken)
-  const heightmap = await writeHeightmap(await terrainFolder(name), samples)
+  // Laid in the project of the scene it was named in, never in another opened meanwhile.
+  const folder = await terrainFolder(name, projectFs())
+  const heightmap = await making(folder, () => writeHeightmap(folder, samples))
   const layer = reliefLayer(
     { assetId: heightmap },
     {

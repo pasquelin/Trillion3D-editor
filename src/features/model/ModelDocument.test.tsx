@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@/testing/library-fixtures'
+import { act, render, screen, waitFor } from '@/testing/library-fixtures'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { openInStore } from '@/testing/project-fixtures'
+import { useCompileStore, type CompileJob } from '@/features/compile/compileStore'
 import { i18n } from '@/i18n/i18n'
 import { ModelDocument } from './ModelDocument'
 
@@ -13,9 +16,41 @@ const { compiledModelOf, modelTabBecomesCharacter } = vi.hoisted(() => ({
 vi.mock('@/features/compile/compiledModelOf', () => ({ compiledModelOf }))
 vi.mock('@/features/shell/documents', () => ({ modelTabBecomesCharacter }))
 
+const SOURCE = 'Models/Chest.glb'
+
+/** The compile of the tab's model, in the open project, at the step `patch` says. */
+const job = (patch: Partial<CompileJob>): CompileJob => ({
+  id: 'c1',
+  source: SOURCE,
+  target: 'Models/Chest',
+  project: { id: 'project', storage: 'memory' },
+  options: {},
+  place: false,
+  runner: 'page',
+  asked: null,
+  state: 'compiling',
+  phase: 'primitive',
+  ratio: 0,
+  completed: null,
+  total: null,
+  log: [],
+  error: null,
+  manifest: null,
+  files: 0,
+  bytes: 0,
+  triangles: null,
+  compileMs: null,
+  peakBytes: null,
+  started: 0,
+  finished: null,
+  ...patch,
+})
+
 beforeEach(() => {
   compiledModelOf.mockReset()
   modelTabBecomesCharacter.mockReset()
+  openInStore(memoryFileSystem())
+  useCompileStore.setState({ jobs: [] })
 })
 
 describe('a model waiting on its tab', () => {
@@ -25,6 +60,31 @@ describe('a model waiting on its tab', () => {
 
     expect(screen.getByText(i18n.t('documents.model.compiling'))).toBeInTheDocument()
     expect(compiledModelOf).toHaveBeenCalledWith('Models/Chest.glb')
+  })
+
+  it('shows how far its compile has gone, step by step', () => {
+    compiledModelOf.mockReturnValue(new Promise(() => {}))
+    useCompileStore.setState({ jobs: [job({ state: 'reading', completed: 1, total: 4 })] })
+    render(<ModelDocument path={SOURCE} />)
+
+    expect(screen.getByText(i18n.t('documents.model.reading'))).toBeInTheDocument()
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25')
+
+    act(() => useCompileStore.setState({ jobs: [job({ ratio: 0.42 })] }))
+    expect(screen.getByText(i18n.t('documents.model.compiling'))).toBeInTheDocument()
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '42')
+  })
+
+  it.each([
+    ['waits its turn', job({ state: 'queued' })],
+    ['belongs to another project', job({ project: { id: 'other', storage: 'memory' } })],
+    ['ended', job({ state: 'cancelled', ratio: 0.5 })],
+  ])('draws no bar for a compile that %s', (_case, held) => {
+    compiledModelOf.mockReturnValue(new Promise(() => {}))
+    useCompileStore.setState({ jobs: [held] })
+    render(<ModelDocument path={SOURCE} />)
+
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
   })
 
   it.each([

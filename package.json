@@ -13,7 +13,7 @@
   },
   "trillion3d": {
     "repository": "/Users/pasquelin/Applications/Trillion3D",
-    "commit": "0bb440fb9700dd4270d6264d710ddc14119c18d3"
+    "commit": "57294dc6422c4868bb35f8797b26e222d1b2737e"
   },
   "imports": {
     "#engine/*": "./.engine/*"

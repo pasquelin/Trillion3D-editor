@@ -8,7 +8,7 @@ import {
   pictureChanged,
 } from '@/runtime/materialFiles'
 import { onPictureLook } from '@/stores/livePictures'
-import { useProjectStore } from '@/stores/project'
+import { onProjectChange } from '@/stores/project'
 import { materialDocuments } from './materialDocuments'
 
 /**
@@ -44,8 +44,7 @@ export function startMaterialLive(): void {
 
   onPictureLook(pictureChanged)
 
-  useProjectStore.subscribe((state, previous) => {
-    if (state.fs === previous.fs) return
+  onProjectChange(() => {
     useMaterialFaults.setState({}, true)
     forgetMaterials()
   })

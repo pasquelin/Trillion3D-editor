@@ -101,6 +101,12 @@
       "ctrlMiddle": "Ctrl + botón central",
       "rightOntoLeft": "Clic derecho, con el izquierdo ya pulsado"
     },
+    "navigationCustomLeftDrag": {
+      "title": "Arrastrar con el clic izquierdo",
+      "help": "Lo que hace arrastrar con el clic izquierdo en una vista en perspectiva, fuera de los controladores. «Mover la cámara»: subir o bajar el ratón avanza o retrocede a ras del suelo, izquierda y derecha giran la vista; el rectángulo de selección pasa entonces a Ctrl + Alt + arrastrar con el clic izquierdo. Un clic sin arrastre sigue seleccionando, y una vista ortográfica siempre dibuja el rectángulo.",
+      "walk": "Mover la cámara",
+      "select": "Trazar un rectángulo de selección"
+    },
     "navigationCustomFly": {
       "title": "Teclas de desplazamiento",
       "help": "Cuándo WASD pertenecen a la cámara. Si es siempre, las letras dejan de estar disponibles para los comandos de la escena — por eso Unity y Unreal exigen un botón.",
@@ -125,7 +131,10 @@
       "ctrl": "Ctrl",
       "ontoLeft": "{{button}}, con el izquierdo ya pulsado",
       "or": " o ",
-      "title": "Gestos del ratón"
+      "title": "Gestos del ratón",
+      "walk": "Avanzar y girar sobre el suelo",
+      "marquee": "Rectángulo de selección",
+      "marqueeFlat": "{{chords}}; clic izquierdo en una vista ortográfica"
     },
     "orbitAroundSelection": {
       "title": "Orbitar alrededor de la selección",
@@ -323,6 +332,7 @@
       "orbitAroundSelection": "Sin efecto mientras «Orbitar alrededor de la selección» encuentre una selección: deselecciona, o desactívalo.",
       "soundLimit": "Elige primero un número de sonidos simultáneos, en la línea de arriba.",
       "navigationCustom": "Elige primero «Personalizado» en «Esquema de navegación».",
+      "navigationLeftOrbit": "Sin efecto mientras «Girar con» esté en el clic izquierdo: la rotación toma el arrastre izquierdo, y el rectángulo pasa a Ctrl + Alt + arrastre izquierdo.",
       "levelOverrides": "Sin efecto en la escena abierta: impone su propio valor. Cámbialo en «Solo esta escena», en la parte superior de esta ventana."
     }
   },

@@ -459,7 +459,6 @@
     },
     "partition": {
       "title": "HLOD",
-      "defaultLayer": "HLOD-Layer",
       "defaultLayerHint": "Der Layer, der das ferne Modell jedes Objekts erstellt, das keinen anderen wählt. „Standardkette der Engine“: ihre 4 Layer, hlod0 bis hlod3, die des einfachen Modus. Legen Sie hier eine HLOD-Layer-Datei ab oder klicken Sie auf „+“, um eine zu erstellen.",
       "noLayer": "Standardkette der Engine",
       "sceneLayer": "Die der Szene ({{name}})",
@@ -473,12 +472,12 @@
     },
     "hlod": {
       "stages": {
-        "object": "Objekt in 3D (m)",
-        "grouped": "Gruppiert (m)",
-        "near": "HLOD nah (m)",
-        "medium": "HLOD mittel (m)",
-        "far": "HLOD fern (m)",
-        "level": "Stufe {{level}} (m)"
+        "object": "Objekt in 3D",
+        "grouped": "Gruppiert",
+        "near": "HLOD nah",
+        "medium": "HLOD mittel",
+        "far": "HLOD fern",
+        "level": "Stufe {{level}}"
       },
       "stageHints": {
         "object": "Wie weit das Objekt selbst gezeichnet wird, in Metern. Sein Detail sinkt mit der Entfernung von allein (die Ansicht „Detailstufe“ zeigt es). Darüber übernehmen seine Modelle.",
@@ -491,15 +490,35 @@
       "forever": "In jeder Entfernung",
       "foreverHint": "Eingeschaltet bleibt das letzte Modell in jeder Entfernung sichtbar: Ein Objekt mit „Immer“ verschwindet nie, bis zum Horizont.",
       "preview": "Vorschau",
-      "previewWaits": "Zeigt das Objekt so, wie es in dieser Stufe aussieht. Die Engine erstellt noch keine Modelle einer Szene: Die Vorschau kommt mit ihnen.",
+      "previewNothing": "Auf dieser Stufe wird nichts gebaut: Kein Modell der Szene hat auf dieser Stufe ein Ersatzmodell (kompiliert ohne HLOD oder mit weniger Stufen), und von Hand platzierte Akteure bekommen eines erst, wenn die Engine die Szene kompiliert. Um eines zu sehen: Rechtsklick auf ein Modell im Inhaltsbrowser › Kompilierungseinstellungen…, HLOD-Ebenen, dann Neu kompilieren.",
+      "previewHint": "Zeigt diese Stufe überall in der Bearbeitungsansicht, unabhängig von der Entfernung: Das bei dieser Stufe kompilierte Ersatzmodell ist ohne Zurückgehen zu sehen (Objekt in 3D und Gruppiert zeigen die Objekte selbst). Sobald die HLODs der Szene erstellt sind (Erstellen › HLODs erstellen), gelten die der ganzen Szene; davor zeichnet die Engine nur die des ersten mit HLOD geladenen Modells, die anderen Modelle zeichnen davon nichts. Ein zweiter Klick gibt jeder Stufe wieder ihre Entfernung. Nichts wird gespeichert.",
+      "previewActorHint": "Zeigt dieses einzelne Gebäude auf dieser Stufe, unabhängig von der Entfernung: sein bei dieser Stufe in den HLODs der Szene kompiliertes Ersatzmodell (bei Objekt in 3D und Gruppiert seine Objekte selbst). Gebäude einer Zelle teilen sich ihr Ersatzmodell und werden mit ihm angezeigt; die anderen Zellen werden in der Zwischenzeit nicht angezeigt. Ein zweiter Klick gibt jeder Stufe wieder ihre Entfernung. Nichts wird gespeichert.",
+      "previewNotBuilt": "Die HLODs der Szene sind nicht erstellt: Erstellen Sie sie zuerst (Erstellen › HLODs erstellen). Die Vorschau eines Objekts zeigt das für die ganze Szene kompilierte Ersatzmodell.",
+      "previewStale": "Die HLODs der Szene sind veraltet: Objekte haben sich seit ihrer Erstellung geändert. Erstellen Sie sie neu (Erstellen › HLODs erstellen).",
+      "previewOutside": "Dieses Objekt ist nicht in den erstellten HLODs: Ein von Hand platziertes, animiertes, skriptgesteuertes oder ausgeblendetes Objekt sowie eines, das seit der Erstellung hinzugefügt wurde, gelangt nicht hinein.",
+      "previewNoStage": "Für dieses Objekt ist auf dieser Stufe nichts erstellt, oder die HLODs der Szene werden noch geladen.",
+      "builtStale_one": "Die erstellten HLODs sind veraltet: {{count}} Objekt hat sich seitdem geändert. Die Objekte werden bis zur nächsten Erstellung selbst gezeichnet (Erstellen › HLODs erstellen).",
+      "builtStale_many": "Die erstellten HLODs sind veraltet: {{count}} Objekte haben sich seitdem geändert. Die Objekte werden bis zur nächsten Erstellung selbst gezeichnet (Erstellen › HLODs erstellen).",
+      "builtStale_other": "Die erstellten HLODs sind veraltet: {{count}} Objekte haben sich seitdem geändert. Die Objekte werden bis zur nächsten Erstellung selbst gezeichnet (Erstellen › HLODs erstellen).",
       "visible": "Sichtbar bis",
-      "visibleHint": "Wie weit man dieses Objekt sieht. Eine Entfernung: Darüber verschwindet es ohne Modell (eine Mülltonne bei 256 m). Andernfalls durchläuft es die Modelle der Szene bis zum letzten oder ist immer sichtbar, wenn die Szene „In jeder Entfernung“ aktiviert hat (ein Gebäude).",
+      "visibleHint": "Wie weit dieses Objekt zu sehen ist. Eine Entfernung: Darüber verschwindet es ohne Modell (eine Mülltonne bei 256 m). Andernfalls durchläuft es die Modelle seines HLOD-Layers (standardmäßig den der Szene), bis zum letzten, oder ist immer sichtbar, wenn dessen letzte Stufe „In jeder Entfernung“ ist (ein Gebäude).",
       "always": "Immer",
       "expert": "Expertenmodus",
       "expertHint": "Ausgeschaltet: die Stufen eines Objekts, von nah bis fern, eine Entfernung pro Stufe. Eingeschaltet: alle Einstellungen der Engine. Die einfachen Stufen sind dann die Ladedistanz des Objekts, danach folgt eine Kette von HLOD-Layern, jeder mit seiner Reichweite. Gilt für alle HLOD-Abschnitte.",
-      "foreverFrom": "von {{distance}} bis in jede Entfernung",
+      "infinite": "unendlich",
+      "from": "von",
+      "to": "bis",
+      "fromCamera": "Ab der Kamera: aus nächster Nähe wird das Objekt selbst gezeichnet.",
+      "fromPrevious": "Wo diese Stufe beginnt: dort, wo „{{previous}}“ endet, was auch dieses Feld festlegt.",
+      "chainBroken": "Die Layer-Kette der Szene reicht nicht bis zum Ende: Ein Layer lässt sich nicht auflösen oder verweist auf einen anderen. Korrigieren Sie sie im Expertenmodus.",
+      "infiniteHint": "Wird ohne Ende gezeichnet, solange „In jeder Entfernung“ aktiviert ist: Deaktivieren Sie es, um ihm wieder ein Ende zu geben.",
+      "infiniteHintActor": "Ohne Ende gezeichnet: Die letzte Ebene ihrer Kette bleibt geladen. Um ihr ein Ende zu geben, wechseln Sie in den Expertenmodus oder öffnen Sie die Datei dieser Ebene.",
       "hashSetOnly": "Diese Stufen gelten nur für das Standardschema der Engine. Diese Szene wählt ein anderes: Es wird im Expertenmodus eingestellt.",
-      "untilLast": "Mit seinen Modellen bis {{distance}}"
+      "untilLast": "Mit seinen Modellen bis {{distance}}",
+      "withModels": "Mit seinen Modellen",
+      "sharedStages_one": "{{count, number}} Objekt folgt diesen Stufen, dieses eingeschlossen: Änderungen hier gelten für jedes Objekt, das ihnen folgt.",
+      "sharedStages_many": "{{count, number}} Objekte folgen diesen Stufen, dieses eingeschlossen: Änderungen hier gelten für alle.",
+      "sharedStages_other": "{{count, number}} Objekte folgen diesen Stufen, dieses eingeschlossen: Änderungen hier gelten für alle."
     }
   }
 }

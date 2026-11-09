@@ -11,7 +11,7 @@ import {
   PROJECT_FILE,
   SCENE_EXTENSION,
 } from '@/model/project'
-import { type FileSystem, joinPath, normalizedOrNull, readJson, walkEntries } from '@/vfs/types'
+import { type FileSystem, joinPath, projectPathOf, readJson, walkEntries } from '@/vfs/types'
 import { moveFiles, onDisk, sameBytes } from './fileOps'
 import { resolveRoleFolders, writeRoleCache } from './folderRoles'
 import { layProjectRoles } from './roleFolders'
@@ -62,7 +62,7 @@ function splitTrash(path: string): [string, string] {
  * itself is the root (`''`); a role's folder is wherever that role lives in `roles`.
  */
 export function migratedPath(path: string, roles: RoleFolders): string | null {
-  const clean = normalizedOrNull(path)
+  const clean = projectPathOf(path)
   if (clean === null) return null
   const [trash, rest] = splitTrash(clean)
   let moved = rest
@@ -82,8 +82,8 @@ export function migratedPath(path: string, roles: RoleFolders): string | null {
  * a path looks like, so a script's whole text or a picture's base64 that happens to start with
  * « Content/ » is never taken for one.
  */
-function isLegacyPath(text: string): boolean {
-  const clean = isPathLike(text) ? normalizedOrNull(text) : null
+export function isLegacyPath(text: string): boolean {
+  const clean = isPathLike(text) ? projectPathOf(text) : null
   if (clean === null) return false
   const [, rest] = splitTrash(clean)
   return isUnder(rest, LEGACY_CONTENT) || rest.toLowerCase().endsWith(LEGACY_SCENE_EXTENSION)
@@ -98,19 +98,24 @@ function isLegacyPath(text: string): boolean {
  * scene of today is.
  */
 async function hasLegacyLayout(fs: FileSystem): Promise<boolean> {
-  const manifestPath = await manifestPathIn(fs)
+  const manifestPath = (await manifestPathIn(fs)) ?? PROJECT_FILE
   if (manifestPath === LEGACY_PROJECT_FILE) return true
   try {
-    const manifest = await readJson(fs, manifestPath ?? PROJECT_FILE)
-    return (
-      isRecord(manifest) &&
-      typeof manifest.startLevel === 'string' &&
-      manifest.startLevel.toLowerCase().endsWith(LEGACY_SCENE_EXTENSION)
-    )
+    return isLegacyManifest(manifestPath, await readJson(fs, manifestPath))
   } catch {
     // No readable manifest: opening it fails on its own, with its own reason.
     return false
   }
+}
+
+/** The same, read off a manifest in hand: its file's name, and what it holds. */
+export function isLegacyManifest(name: string, manifest: unknown): boolean {
+  return (
+    name === LEGACY_PROJECT_FILE ||
+    (isRecord(manifest) &&
+      typeof manifest.startLevel === 'string' &&
+      manifest.startLevel.toLowerCase().endsWith(LEGACY_SCENE_EXTENSION))
+  )
 }
 
 /** Removes the folders of the old layout that the move left with no file. */
@@ -193,7 +198,7 @@ export async function migrateProjectLayout(fs: FileSystem): Promise<LayoutMigrat
   const outcome = await moveFiles(fs, changes, async (_, followed) => {
     const moved = new Map(followed.map(({ from, to }) => [from, to]))
     const follow = (text: string): string | undefined => {
-      const clean = isLegacyPath(text) ? normalizedOrNull(text) : null
+      const clean = isLegacyPath(text) ? projectPathOf(text) : null
       if (clean === null) return undefined
       const known = moved.get(clean)
       if (known !== undefined) return known
@@ -231,7 +236,7 @@ export async function migrateProjectLayout(fs: FileSystem): Promise<LayoutMigrat
  * (a folder someone named `Content` today) is never refused.
  */
 export function movedHint(path: string, roles: RoleFolders): string {
-  const clean = normalizedOrNull(path)
+  const clean = projectPathOf(path)
   if (clean === null || (clean !== LEGACY_CONTENT && !isLegacyPath(clean))) return ''
   const now = migratedPath(clean, roles)
   if (now === null) return ''

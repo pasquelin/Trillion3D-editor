@@ -1,10 +1,13 @@
+import { z } from 'zod'
 import { create } from 'zustand'
 import { isUnder } from '@shared/domain/folder'
 import { folderForRole, type RoleFolders } from '@shared/domain/folderRole'
 import { THUMBNAILS_FOLDER } from '@shared/domain/project'
 import { listeners } from '@/helpers/listeners'
+import { newId } from '@/model/factory'
+import { orElse } from '@shared/promises'
 import { followSkyboxFolder, type Project } from '@/model/project'
-import { normalizePath, type FileSystem, type StorageKind } from '@/vfs/types'
+import { normalizePath, projectPathOf, type FileSystem, type StorageKind } from '@/vfs/types'
 
 /** A project the editor knows, as the browser database keeps it (`vfs/database.ts`). */
 export type ProjectRecord = {
@@ -60,7 +63,11 @@ useProjectStore.subscribe((state, previous) => {
 const NO_PROJECT =
   'No project is open. Create one with project.create or open one with project.open.'
 
-/** The open project's files, or a refusal agents and menus can read. */
+/**
+ * The open project's files, or a refusal agents and menus can read. Work that writes after an
+ * await takes them first, before that await: they are the project it was asked in, and a picker
+ * or `making` given them refuses once another is open.
+ */
 export function projectFs(): FileSystem {
   const fs = useProjectStore.getState().fs
   if (!fs) throw new Error(NO_PROJECT)
@@ -109,6 +116,29 @@ export class ProjectChanged extends Error {
   }
 }
 
+/** Throws `error` again when it is a project's change: a catch's other answers are not for it. */
+export function throwIfProjectChanged(error: unknown): void {
+  if (error instanceof ProjectChanged) throw error
+}
+
+/** Refuses (`ProjectChanged`) once `files` are no longer the open project's. */
+export function requireOpenProject(files: FileSystem): void {
+  if (!holdsOpenProject(files)) throw new ProjectChanged()
+}
+
+/**
+ * `path`, just written into `files`, taken back and refused (`ProjectChanged`) once they are no
+ * longer the open project's: a document made for one project is held in none other.
+ */
+export async function takeBackUnlessOpen(files: FileSystem, path: string): Promise<void> {
+  if (holdsOpenProject(files)) return
+  await orElse(files.remove(path), undefined)
+  throw new ProjectChanged()
+}
+
+/** The open project's id, or none. */
+export const openProjectId = (): string | undefined => useProjectStore.getState().record?.id
+
 /**
  * What a failed read or write of a project's machine files answers instead: `none` — except long
  * work's guard refusing it (`ProjectChanged`), its project no longer the open one, which is passed
@@ -117,7 +147,7 @@ export class ProjectChanged extends Error {
  */
 export function unlessRefused<T>(none: T): (error: unknown) => T {
   return error => {
-    if (error instanceof ProjectChanged) throw error
+    throwIfProjectChanged(error)
     return none
   }
 }
@@ -165,6 +195,21 @@ export function holdsOpenProject(fs: FileSystem): boolean {
 }
 
 /**
+ * A read of `path` from `fs` from here on: whether that project is still the open one, and whether
+ * no change of the file was told since — what it read is an older copy otherwise.
+ */
+export function readStart(path: string, fs: FileSystem | null = useProjectStore.getState().fs) {
+  const revision = fileRevision(path)
+  return {
+    revision,
+    // None open when it started, none open still: a read of no project ends as it read.
+    sameProject: () =>
+      fs === null ? useProjectStore.getState().fs === null : holdsOpenProject(fs),
+    unchanged: () => fileRevision(path) === revision,
+  }
+}
+
+/**
  * Told each time the open project's files change hands — another project, none, or the same one
  * opened again: what a cache of one opening's files drops.
  */
@@ -174,16 +219,38 @@ export const onProjectChange = (listener: () => void): (() => void) =>
   })
 
 /**
- * How many times the editor wrote each file, for the asset URLs (`projectUrl`): a file's URL
- * changes when that file does. Stamped with `filesRevision`, one write anywhere sent every model
+ * Told each time another project, or none, becomes the open one (`openProjectId`) — not when the
+ * same one is opened again: what is shown of a project stays its own.
+ */
+export const onOpenProjectChange = (listener: () => void): (() => void) =>
+  useProjectStore.subscribe((state, previous) => {
+    if (state.record?.id !== previous.record?.id) listener()
+  })
+
+/**
+ * How many times the editor wrote or removed each file, for the asset URLs (`projectUrl`) and the
+ * reads that must not hold an old copy (`readHeld`): a file's revision changes when that file does,
+ * or a folder holding it goes. Stamped with `filesRevision`, one write anywhere sent every model
  * and texture to be fetched, decoded and uploaded again.
  */
 const fileWrites = new Map<string, number>()
 
-export const fileRevision = (path: string): number => fileWrites.get(normalizePath(path)) ?? 0
+/** How many times each path was removed, file or folder: a folder's counts for all under it. */
+const removals = new Map<string, number>()
+
+export function fileRevision(path: string): number {
+  const clean = normalizePath(path)
+  let revision = fileWrites.get(clean) ?? 0
+  // Read for every asset URL: the folders above are walked only once something was removed.
+  if (removals.size)
+    for (let at = clean.length; at > 0; at = clean.lastIndexOf('/', at - 1))
+      revision += removals.get(clean.slice(0, at)) ?? 0
+  return revision
+}
 
 /** One change the editor made to the project's files, by path. */
-export type FileChange = { path: string; kind: 'write' | 'mkdir' | 'remove' }
+const FileChangeKind = z.enum(['write', 'mkdir', 'remove'])
+export type FileChange = { path: string; kind: z.infer<typeof FileChangeKind> }
 
 const changes = listeners<FileChange>()
 
@@ -198,23 +265,143 @@ const watched = new WeakSet<FileSystem>()
 /** Whether every change of `fs` is told (`onFileChange`): what may be kept until one comes. */
 export const isWatchedFileSystem = (fs: FileSystem): boolean => watched.has(fs)
 
+const listAgain = () =>
+  useProjectStore.setState(state => ({ filesRevision: state.filesRevision + 1 }))
+
+/** Another tab's changes, many a second through a drag there: listed again here once a frame. */
+let listing: ReturnType<typeof setTimeout> | null = null
+const listAgainSoon = () => {
+  listing ??= setTimeout(() => {
+    listing = null
+    listAgain()
+  }, 16)
+}
+// Heard of the project left: the one opened lists its own files as it opens.
+onProjectChange(() => {
+  if (listing !== null) clearTimeout(listing)
+  listing = null
+})
+
+/**
+ * A thumbnail is each tab's own drawing, in no list: counted, each one the grid draws would have
+ * the grid list its folder, and the whole project's tree, again; told, every tab would draw it.
+ */
+const ownDrawing = (path: string): boolean => isUnder(path, THUMBNAILS_FOLDER)
+
+/** A change of the open project's files, this tab's or another's: counted, told, listed again. */
+function noteChange(
+  path: string,
+  kind: FileChange['kind'],
+  { remote = false, open = true }: { remote?: boolean; open?: boolean } = {},
+): string {
+  const clean = normalizePath(path)
+  // Counted whatever project is open: the counts outlive it, and an asset URL must never come back
+  // to an older revision of a file once its project opens again.
+  const counted = kind === 'write' ? fileWrites : kind === 'remove' ? removals : null
+  counted?.set(clean, (counted.get(clean) ?? 0) + 1)
+  // Told and listed in the project open only: the last one's listeners are gone.
+  if (!open) return clean
+  changes.emit({ path: clean, kind })
+  if (!ownDrawing(clean)) (remote ? listAgainSoon : listAgain)()
+  return clean
+}
+
+/** One tab's change of a project's files, as the others hear it. */
+const SharedChange = z.object({
+  project: z.string(),
+  // One a tab of another make may send, climbing above the project, is no file here.
+  path: z.string().refine(path => projectPathOf(path) !== null),
+  kind: FileChangeKind,
+})
+
+/** How a path is held for a document (`documentPaths`): for a pick's while, or while it is made. */
+const HoldKind = z.enum(['pick', 'making'])
+export type Hold = z.infer<typeof HoldKind>
+
+/** A path another tab (`tab`) holds for a document it makes, or lets go (`hold` none). */
+const SharedClaim = z.object({
+  project: z.string(),
+  tab: z.string(),
+  claim: z.string(),
+  hold: HoldKind.nullable(),
+})
+
+/** A tab that joins a project asking the others what they hold of it: told once, it was missed. */
+const SharedAsk = z.object({ project: z.string(), ask: z.literal('holds') })
+
+/** This tab, as the others tell it apart: each tab's hold is its own. */
+// Not `crypto.randomUUID`, which a page served without TLS lacks: an id told apart is enough.
+const TAB = newId('tab')
+type Claim = z.infer<typeof SharedClaim>
+const claims = listeners<Claim>()
+const asks = listeners()
+
+/** What the tabs tell each other, read once. */
+const Shared = z.union([SharedChange, SharedClaim, SharedAsk])
+
+/**
+ * The channel the editor's tabs tell each other their changes on: one project's files are every
+ * tab's (OPFS, or one folder picked), and a tab holding a file another rewrote would show it, and
+ * save it back, as it was. None where the browser has no such channel.
+ */
+const FILES_CHANNEL = 'trillion3d.files'
+let tabs: BroadcastChannel | null = null
+
+/** Listens to the other tabs, once: their changes and holds of the open project are heard here. */
+function hearOtherTabs(): void {
+  if (tabs || typeof BroadcastChannel === 'undefined') return
+  tabs = new BroadcastChannel(FILES_CHANNEL)
+  tabs.addEventListener('message', ({ data }: MessageEvent<unknown>) => {
+    const read = Shared.safeParse(data)
+    // Another project's, or one this tab no longer has open: nothing here to refresh.
+    if (!read.success || read.data.project !== openProjectId()) return
+    if ('ask' in read.data) asks.emit()
+    else if ('claim' in read.data) claims.emit(read.data)
+    else noteChange(read.data.path, read.data.kind, { remote: true })
+  })
+}
+
+/** Told each path another tab of the open project holds or lets go. */
+export const onTabClaim = claims.on
+
+/** Told when a tab joining the open project asks what this one holds of it. */
+export const onTabsAsk = asks.on
+
+type Told = Omit<Claim, 'project'> | Omit<z.infer<typeof SharedAsk>, 'project'> | FileChange
+
+/** Posts `told` to the other tabs of `project`; to none when no project is named. */
+function tellTabs(project: string | undefined, told: Told): void {
+  if (project !== undefined) tabs?.postMessage({ project, ...told })
+}
+
+/** Tells the other tabs of `project` (the open one) how `path` is held, or that it is let go. */
+export function tellTabsClaim(path: string, hold: Hold | null, project = openProjectId()): void {
+  tellTabs(project, { tab: TAB, claim: path, hold })
+}
+
+/** Asks the other tabs of the open project what they hold of it: they answer as `onTabClaim`. */
+export function askTabsHolds(): void {
+  tellTabs(openProjectId(), { ask: 'holds' })
+}
+
 /**
  * The file system the editor hands out: the store's own, with every change counted so the
- * panels that show files refresh. Wrapped once, when the project opens.
+ * panels that show files refresh, and told to the other tabs open on the project `aim` names.
+ * Wrapped once, when the project opens.
  */
-export function watchedFileSystem(fs: FileSystem): FileSystem {
+export function watchedFileSystem(fs: FileSystem, aim?: ProjectAim): FileSystem {
+  // Heard from the opening on: a tab that only reads must still learn what the others write.
+  if (aim !== undefined) hearOtherTabs()
   const changed = (path: string, kind: FileChange['kind']) => {
-    changes.emit({ path: normalizePath(path), kind })
-    // A thumbnail is the browser's own drawing, in no list: counted, each one the grid draws
-    // would have the grid list its folder, and the whole project's tree, again.
-    if (isUnder(normalizePath(path), THUMBNAILS_FOLDER)) return
-    useProjectStore.setState(state => ({ filesRevision: state.filesRevision + 1 }))
+    // The files of a project no longer open are still told to its other tabs, which hold it.
+    const open = aim === undefined || isOpenProject(aim)
+    const clean = noteChange(path, kind, { open })
+    if (!ownDrawing(clean)) tellTabs(aim?.id, { path: clean, kind })
   }
   const wrapped: FileSystem = {
     ...fs,
     async write(path, data) {
       await fs.write(path, data)
-      fileWrites.set(normalizePath(path), fileRevision(path) + 1)
       changed(path, 'write')
     },
     async mkdir(path) {

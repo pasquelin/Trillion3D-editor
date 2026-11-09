@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest'
+import { Project } from '@/model/project'
 import { projectFs, useProjectStore } from '@/stores/project'
 import { act, renderHook, waitFor } from '@/testing/library-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
@@ -16,7 +17,7 @@ const DEFAULTS = { scope: 'full', partitionGrid: { cellSize: 64 } }
 describe("a model's settings file", () => {
   const MODEL = 'Models/Robot'
 
-  beforeEach(() => useProjectStore.setState({ fs: memoryFileSystem() }))
+  beforeEach(() => useProjectStore.setState({ fs: memoryFileSystem(), project: null }))
 
   it('keeps both of two updates started together, the second starting from the first', async () => {
     await Promise.all([
@@ -53,6 +54,29 @@ describe("a model's settings file", () => {
     await updateModelSettings(MODEL, settings => settings)
     const written: unknown = JSON.parse(decoder.decode(await fs.read(`${MODEL}/.compile.json`)))
     expect(written).toEqual({ options: read.options })
+  })
+
+  it('still reads an older file whose rules are of a form it does not read', async () => {
+    const odd = { objectSettings: { objects: { Wheel: true } } }
+    const marks = { Wheel: { hlodInclude: false } }
+    await projectFs().write(`${MODEL}/.compile.json`, JSON.stringify({ options: odd, marks }))
+    expect((await readModelSettings(MODEL)).options).toEqual(odd)
+
+    // Nor when the project's own setting for every model is the one of that form.
+    const project = Project.parse({
+      format: 't3d-project',
+      version: 1,
+      id: 'p',
+      name: 'Test',
+      description: '',
+      startLevel: 'Scenes/Main.scene.json',
+      created: 0,
+      template: 'blank',
+      compiler: odd,
+    })
+    useProjectStore.setState({ project })
+    await projectFs().write(`${MODEL}/.compile.json`, JSON.stringify({ options: {}, marks }))
+    expect((await readModelSettings(MODEL)).options).toEqual({})
   })
 
   it('lets the next update through when the one before it fails', async () => {

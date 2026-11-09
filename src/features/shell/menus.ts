@@ -79,6 +79,7 @@ import {
   mdiSpeaker,
   mdiSurroundSound,
   mdiVolumeHigh,
+  mdiCityVariantOutline,
 } from '@mdi/js'
 import { KIND_ICON } from '@/features/content/kindStyle'
 import {
@@ -1054,6 +1055,13 @@ export const MENUS: MenuDef[] = [
         action: 'compile.showSettings',
         icon: mdiTune,
         help: 'menus.hints.compilerOptions',
+      },
+      {
+        type: 'action',
+        label: 'menus.items.buildHlod',
+        action: 'level.buildHlod',
+        icon: mdiCityVariantOutline,
+        help: 'menus.hints.buildHlod',
       },
       sep,
       {

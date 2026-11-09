@@ -21,4 +21,10 @@ describe('what draws a file', () => {
       drawsFile({ model: 'Models/Robot/scene.gltf' }, 'Models/Robot/textures/a.png', false),
     ).toBe(false)
   })
+
+  it('never takes a compiled model’s cache for a glTF’s picture', () => {
+    const robot = { source: 'Models/Robot.gltf' }
+    expect(drawsFile(robot, 'Models/Lamp/native/full/manifest.json', true)).toBe(false)
+    expect(drawsFile(robot, 'Models/robot.png', true)).toBe(true)
+  })
 })

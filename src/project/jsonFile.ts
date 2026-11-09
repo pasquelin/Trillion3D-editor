@@ -1,6 +1,6 @@
 import { messageOf } from '@shared/guards'
 import { keyedQueue } from '@/helpers/keyedQueue'
-import { ProjectChanged, projectFs } from '@/stores/project'
+import { projectFs, throwIfProjectChanged } from '@/stores/project'
 import { readJson, writeJson, type FileSystem } from '@/vfs/types'
 
 /** Every edit of a project's JSON file, one after the other per path. */
@@ -25,7 +25,7 @@ export async function readJsonFile(
     return await readJson(fs, path)
   } catch (error) {
     // Long work's guard refusing the read: the file says nothing either way.
-    if (error instanceof ProjectChanged) throw error
+    throwIfProjectChanged(error)
     throw new Error(`${path} is not JSON (${messageOf(error)})`)
   }
 }

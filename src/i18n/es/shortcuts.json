@@ -426,7 +426,7 @@
     },
     "sceneGameView": {
       "title": "Vista del juego",
-      "help": "Muestra la escena tal como la mostrará el juego: sin cuadrícula, sin los iconos de lámparas y cámaras, sin volúmenes, sin contorno ni manipuladores. Al volver a activarla, devuelve las ayudas."
+      "help": "Muestra la escena tal como la mostrará el juego: sin cuadrícula, sin los iconos de lámparas y cámaras, sin volúmenes, sin contorno ni manipuladores, y cargada a las distancias del juego (fuera de ella, la edición carga más lejos a medida que la cámara se aleja). Al volver a activarla, devuelve las ayudas."
     },
     "sceneImmersive": {
       "title": "Vista inmersiva",

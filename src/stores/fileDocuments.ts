@@ -11,7 +11,13 @@ import { currentEditGesture } from '@/core/gesture'
 import { createKeyedHistory } from '@/core/historySteps'
 import { withoutKey } from '@shared/collections'
 import { sameValues } from '@/helpers/objects'
-import { projectFs } from '@/stores/project'
+import {
+  onProjectChange,
+  ProjectChanged,
+  projectFs,
+  readStart,
+  takeBackUnlessOpen,
+} from '@/stores/project'
 import { normalizePath, readJson, readText, writeJson } from '@/vfs/types'
 import { messageOf } from '@shared/guards'
 
@@ -71,12 +77,23 @@ type FileDocumentsPort<T> = {
 
 type SaveResult = { ok: true } | { ok: false; reason: string }
 
+/** How many times a file read under a write is read again before what it read is held. */
+const READ_TRIES = 4
+
 const formatted = (value: unknown): string => JSON.stringify(value, null, 2)
 
 /** One family of these files: a store, and the gestures made on it. */
 export function createFileDocuments<T>({ parse, afterSave, write, text }: FileDocumentsPort<T>) {
   const readFile = async (path: string): Promise<unknown> =>
     text ? text.read(await readText(projectFs(), path), path) : readJson(projectFs(), path)
+  /** The file at `path` as it parses, or what refused it: whoever reads weighs both alike. */
+  const readOutcome = async (path: string): Promise<{ value: T } | { error: unknown }> => {
+    try {
+      return { value: parse(await readFile(path)) }
+    } catch (error) {
+      return { error }
+    }
+  }
   const writeFile = (path: string, value: T): Promise<void> =>
     text
       ? projectFs().write(path, text.write(path, value))
@@ -87,6 +104,14 @@ export function createFileDocuments<T>({ parse, afterSave, write, text }: FileDo
   const reading = new Map<string, Promise<FileDocumentEntry<T>>>()
   /** The field gesture each file's last entry was pushed in: its steps are one ⌘Z, as in ADS. */
   const gestures = new Map<string, number | null>()
+  // Another project open, or none: the reads under way are that project's, refused as they end
+  // (`readHeld`); the next ask reads the open project's file. What is held is let go of by the
+  // documents' own pass (`startDocumentKinds`), whose `held` names every entry.
+  onProjectChange(() => {
+    reading.clear()
+    // A gesture of the last project's never runs on into a fresh entry at the same path.
+    gestures.clear()
+  })
 
   const entryOf = (path: string): FileDocumentEntry<T> | null =>
     useEntries.getState().entries[path] ?? null
@@ -118,9 +143,14 @@ export function createFileDocuments<T>({ parse, afterSave, write, text }: FileDo
     return entry
   }
 
-  /** A new file: written as its format writes it, then held. A refused write holds nothing. */
+  /**
+   * A new file: written as its format writes it, then held. A refused write holds nothing, nor one
+   * another project's opening overtook: written in the last project, it is taken back there.
+   */
   async function createFile(path: string, value: T): Promise<FileDocumentEntry<T>> {
+    const files = projectFs()
     await writeFile(path, value)
+    await takeBackUnlessOpen(files, path)
     return hold(path, value)
   }
 
@@ -130,6 +160,26 @@ export function createFileDocuments<T>({ parse, afterSave, write, text }: FileDo
     return entry
   }
 
+  /**
+   * The file as it reads, then held. The editor writing it meanwhile — fixed, made again — reads
+   * it again: what was read is older, and whoever waits asked for the file as it is. Another
+   * project opened meanwhile refuses it: whoever waits asked for the last project's file, and would
+   * otherwise change and save the one at the same path in this one. Held meanwhile, it is left as
+   * held.
+   */
+  async function readHeld(path: string, tries = READ_TRIES): Promise<FileDocumentEntry<T>> {
+    const read = readStart(path)
+    const outcome = await readOutcome(path)
+    if (!read.sameProject()) throw new ProjectChanged()
+    const now = entryOf(path)
+    if (now) return now
+    // The last try counts whatever this project's file held: writes that keep coming (a drag in
+    // another tab) would otherwise keep every caller waiting.
+    if (tries > 1 && !read.unchanged()) return readHeld(path, tries - 1)
+    if ('error' in outcome) throw outcome.error
+    return hold(path, outcome.value)
+  }
+
   /** Read from the file the first time it is asked for; refused when it does not parse. */
   async function ensure(path: string): Promise<FileDocumentEntry<T>> {
     const clean = normalizePath(path)
@@ -137,12 +187,13 @@ export function createFileDocuments<T>({ parse, afterSave, write, text }: FileDo
     if (open) return open
     const pending = reading.get(clean)
     if (pending) return pending
-    const read = (async () => hold(clean, parse(await readFile(clean))))()
+    const read = readHeld(clean)
     reading.set(clean, read)
     try {
       return await read
     } finally {
-      reading.delete(clean)
+      // A newer read stands there once another project opened: it is left.
+      if (reading.get(clean) === read) reading.delete(clean)
     }
   }
 
@@ -259,6 +310,23 @@ export function createFileDocuments<T>({ parse, afterSave, write, text }: FileDo
     (path: string, ...rest: Rest): boolean =>
       adopt(path) && move(path, ...rest)
 
+  async function reread(path: string, tries = READ_TRIES): Promise<void> {
+    const entry = entryOf(path)
+    if (!entry || isDirty(entry)) return
+    const read = readStart(path)
+    const outcome = await readOutcome(path)
+    if (!read.sameProject()) return
+    // A change told since — a write under way, which may be what broke the read: read again rather
+    // than leave it to that change's own read, which a tab dirty at that moment gave up — what is
+    // held would stay older than the file. Past the last try, nothing read is held: writes still
+    // coming have reads of their own.
+    if (!read.unchanged()) return tries > 1 ? reread(path, tries - 1) : undefined
+    // Gone, moved or broken from outside: the tab keeps what it showed.
+    if ('error' in outcome) return
+    const now = entryOf(path)
+    if (now && !isDirty(now) && !sameValues(now.value, outcome.value)) hold(path, outcome.value)
+  }
+
   return {
     useEntries,
     entryOf,
@@ -329,19 +397,7 @@ export function createFileDocuments<T>({ parse, afterSave, write, text }: FileDo
      * The file changed on disk (an agent's `files.write`, another tab): read again when nothing
      * here is unsaved. A save of our own reads back what is already held, and is left.
      */
-    async reread(path: string): Promise<void> {
-      const entry = entryOf(path)
-      if (!entry || isDirty(entry)) return
-      let next: T
-      try {
-        next = parse(await readFile(path))
-      } catch {
-        // Gone, moved or broken from outside: the tab keeps what it showed.
-        return
-      }
-      const now = entryOf(path)
-      if (now && !isDirty(now) && !sameValues(now.value, next)) hold(path, next)
-    },
+    reread: (path: string): Promise<void> => reread(path),
   }
 }
 

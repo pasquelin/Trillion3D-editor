@@ -18,9 +18,13 @@ export type ScreenBody = { id: string; box: ScreenBox }
 /** How far a press may wander and still be a click, in CSS pixels. */
 export const CLICK_SLOP = 4
 
+/** Whether a pointer moved by these deltas is still within a click's reach. */
+export const withinClick = (deltaX: number, deltaY: number): boolean =>
+  Math.hypot(deltaX, deltaY) <= CLICK_SLOP
+
 /** Whether a release ends a click rather than a drag. */
 export function wasClick(from: Point | null, to: Point): boolean {
-  return from !== null && Math.hypot(to.x - from.x, to.y - from.y) <= CLICK_SLOP
+  return from !== null && withinClick(to.x - from.x, to.y - from.y)
 }
 
 type Modifiers = { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean }

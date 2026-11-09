@@ -19,7 +19,6 @@ import { useModelText } from '@/hooks/useModelText'
 import { ColorField } from '../ColorField'
 import { NumberField } from '../NumberField'
 import { PropertyRow } from '../PropertyRow'
-import { ResetButton } from '../ResetButton'
 import { SelectField } from '../SelectField'
 import { TextArea } from '../TextArea'
 import { TextField } from '../TextField'
@@ -164,7 +163,8 @@ function Choice({
       unnamedLabel={UNCHOSEN}
       options={options.map(option => ({ value: option.value, label: say(option.label) }))}
       onChange={set}
-      actions={<ResetButton onReset={onReset} />}
+      resettable
+      onReset={onReset}
     />
   )
 }

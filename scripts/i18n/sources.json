@@ -44,7 +44,9 @@
     "setPartitionGrids": "dca219",
     "renamePartitionGrid": "ca5348",
     "setActorPartition": "ece135",
-    "setDefaultHlodLayer": "22654e"
+    "setDefaultHlodLayer": "22654e",
+    "setHlodForever": "47c605",
+    "buildHlod": "92461d"
    },
    "project": {
     "list": "c671bf",
@@ -77,6 +79,7 @@
     "isolate": "810127",
     "showAll": "0ca943",
     "setGameView": "ccbfc2",
+    "showHlodLevel": "0a9d78",
     "setProjection": "b4522e",
     "setShowFlags": "00e103",
     "setLens": "97e3b4",
@@ -206,6 +209,7 @@
    },
    "compile": {
     "model": "92b2a2",
+    "prepare": "f1541f",
     "jobs": "599566",
     "wait": "dff477",
     "cancel": "1d602f",
@@ -820,6 +824,8 @@
     "label": "61a231",
     "starting": "d02e89",
     "waiting": "6a020d",
+    "loading": "615814",
+    "loadingShare": "b4cfc7",
     "unsupported": "d29309",
     "failed": "b7a10c",
     "origins": {
@@ -838,7 +844,6 @@
     "otherModelHint": "fc3dec",
     "noModel": "8fb0f5",
     "noOtherModel": "2f9dc1",
-    "loading": "615814",
     "positionHint": "656682",
     "rootHint": "22a7fb",
     "autoScaleHint": "21ac04",
@@ -1312,9 +1317,13 @@
     "confirm": "789f5c"
    },
    "zipProject": {
-    "title": "3c15e7",
-    "message": "2c9969",
-    "confirm": "01ae03"
+    "title": "da8104",
+    "message": "754b48",
+    "newProject": "a6ef1b",
+    "newProjectHint": "89a6a4",
+    "intoOpen": "76fa4a",
+    "intoOpenHint": "3fe8d0",
+    "projectChanged": "9ede93"
    },
    "log": {
     "imported": "da3446",
@@ -1327,7 +1336,13 @@
     "dropNotCompiled": "473050",
     "dropMissed": "579580",
     "pullProjectBack": "c9d9ac",
-    "pullProjectChanged": "33d402"
+    "pullProjectChanged": "33d402",
+    "zipMerged_one": "07d307",
+    "zipMerged_many": "07d307",
+    "zipMerged_other": "07d307",
+    "zipRenamed_one": "8d165a",
+    "zipRenamed_many": "8d165a",
+    "zipRenamed_other": "8d165a"
    },
    "image": {
     "pixels": "f76744",
@@ -2127,7 +2142,6 @@
    },
    "partition": {
     "title": "5d818d",
-    "defaultLayer": "cc2280",
     "defaultLayerHint": "cb9163",
     "noLayer": "684e74",
     "sceneLayer": "9a046f",
@@ -2141,12 +2155,12 @@
    },
    "hlod": {
     "stages": {
-     "object": "e83eef",
-     "grouped": "37324e",
-     "near": "b9449e",
-     "medium": "d28bc6",
-     "far": "ddd290",
-     "level": "0cca7a"
+     "object": "c773cb",
+     "grouped": "121bc0",
+     "near": "0daaee",
+     "medium": "643856",
+     "far": "7c5f6a",
+     "level": "a41977"
     },
     "stageHints": {
      "object": "399739",
@@ -2159,15 +2173,35 @@
     "forever": "ab3191",
     "foreverHint": "3e1c56",
     "preview": "044f7e",
-    "previewWaits": "7470c9",
+    "previewNothing": "6c7f5a",
+    "previewHint": "e13e83",
+    "previewActorHint": "1051b6",
+    "previewNotBuilt": "d46428",
+    "previewStale": "6e57ae",
+    "previewOutside": "51445b",
+    "previewNoStage": "b94611",
+    "builtStale_one": "e6dca3",
+    "builtStale_many": "e6dca3",
+    "builtStale_other": "e6dca3",
     "visible": "e07de7",
-    "visibleHint": "1f12e2",
+    "visibleHint": "399af1",
     "always": "f50d42",
     "expert": "d940b7",
     "expertHint": "9b8d5a",
-    "foreverFrom": "4ec097",
+    "infinite": "2ba849",
+    "from": "b72712",
+    "to": "6a8eff",
+    "fromCamera": "00b68c",
+    "fromPrevious": "a1bc5b",
+    "chainBroken": "f3557b",
+    "infiniteHint": "06cbf2",
+    "infiniteHintActor": "523e87",
     "hashSetOnly": "8f2e6d",
-    "untilLast": "16a37a"
+    "untilLast": "16a37a",
+    "withModels": "87b9b7",
+    "sharedStages_one": "c7bbe7",
+    "sharedStages_many": "c7bbe7",
+    "sharedStages_other": "c7bbe7"
    }
   },
   "documents": {
@@ -2194,7 +2228,11 @@
     "hlodLayer": "cc2280"
    },
    "model": {
+    "reading": "0b59b9",
+    "uploading": "13f9e7",
+    "queued": "33d7a4",
     "compiling": "0435a5",
+    "writing": "1c3f3d",
     "notCompiled": "420312",
     "details": "3a9a75"
    },
@@ -5400,6 +5438,7 @@
      "worldStreamingTargetState": "28ae73",
      "worldStreamingPriority": "9bbc0c",
      "worldStreamingUseVelocity": "09f250",
+     "hlodForcedLevel": "4ab7e5",
      "hlodWarmup": "391c7f",
      "hlodWarmupFrames": "87f955",
      "hlodWarmupGeometry": "8edc4c",
@@ -7525,7 +7564,7 @@
    "compilerGrid": {
     "name": "69ca15",
     "cellSize": "11473d",
-    "loadingRange": "492b86",
+    "loadingRange": "5c08f3",
     "priority": "7456b2",
     "origin": "142c85",
     "blockOnSlowStreaming": "1bdc8c",
@@ -7876,6 +7915,7 @@
       "worldStreamingTargetState": "a6bd39",
       "worldStreamingPriority": "1b5ad9",
       "worldStreamingUseVelocity": "f7fdb0",
+      "hlodForcedLevel": "d41bd2",
       "hlodWarmup": "f9889c",
       "hlodWarmupFrames": "d89160",
       "hlodWarmupGeometry": "8cb2e0",
@@ -11510,24 +11550,8 @@
     "noLayer": "4c7e35",
     "layerName": "eb2c90",
     "layerNameHint": "480db1",
-    "builder": "45da93",
-    "builderHint": "015af6",
-    "builders": {
-     "instanced": "569f25",
-     "merge": "dcfcac",
-     "simplify": "1f1fa7",
-     "approximate": "a5913d",
-     "voxel": "76bd54"
-    },
-    "parent": "df947f",
     "parentHint": "fcd752",
     "chainTop": "32ec03",
-    "layerLoaded": "ce764f",
-    "layerLoadedHint": "aa42d0",
-    "cellSize": "64a267",
-    "cellSizeHint": "a7181e",
-    "loadingRange": "bc9404",
-    "loadingRangeHint": "c34286",
     "removeLayer": "521c21",
     "removeLayerHint": "509894",
     "grids": "47a4ef",
@@ -11535,14 +11559,6 @@
     "streamingOff": "dc39f7",
     "restoreStreaming": "6f47ff",
     "restoreStreamingHint": "12446d",
-    "gridName": "eb2c90",
-    "gridNameHint": "a8d1a2",
-    "gridCell": "64a267",
-    "gridCellHint": "d907e3",
-    "gridRange": "bc9404",
-    "gridRangeHint": "010f87",
-    "priority": "776ec9",
-    "priorityHint": "9891b5",
     "objects": "7ce3fc",
     "objectsNote": "adc9ff",
     "objectsTree": "48b155",
@@ -11553,10 +11569,12 @@
     "noSelection": "ce2f02",
     "group": "f6e9fd",
     "byIndex": "7648cb",
+    "ruleUnsure": "eb991a",
     "objectLayer": "cc2280",
     "objectLayerHint": "2ed7d8",
     "objectDefaultLayer": "094050",
     "objectNoDefaultLayer": "78e40a",
+    "objectLayerHeld": "4c80ea",
     "include": "61310a",
     "includeHint": "7a8124",
     "keep": "1959ef",
@@ -11685,17 +11703,42 @@
     "recipe": "419073",
     "recipeNote": "02ff6f",
     "parentHint": "309c4f",
+    "parentMissed": "45a142",
     "jsonLabel": "e4a24f",
     "missing": "55d138",
     "open": "be4ec6",
     "openHint": "4ba635",
-    "create": "59dece",
     "createHint": "a37a6e",
     "chain": "23639a",
-    "chainHint": "ce1dbf",
+    "chainHint": "111b71",
     "chainLine_one": "752e5c",
     "chainLine_many": "752e5c",
     "chainLine_other": "752e5c"
+   },
+   "prepare": {
+    "task": "d00cf4",
+    "title": "d00cf4",
+    "intro": "9abf9a",
+    "ready": "119d8b",
+    "current": "8c650a",
+    "waiting": "8986df",
+    "finished": "c24694",
+    "failed_one": "0ea449",
+    "failed_many": "0ea449",
+    "failed_other": "0ea449",
+    "unsourced_one": "a9df66",
+    "unsourced_many": "a9df66",
+    "unsourced_other": "a9df66",
+    "unsourcedLog_one": "815fe6",
+    "unsourcedLog_many": "815fe6",
+    "unsourcedLog_other": "815fe6",
+    "background": "8c6bad",
+    "backgroundHint": "33f9e5",
+    "stop": "7c80f1",
+    "stopHint": "aafaf9",
+    "openCompile": "b60058",
+    "openCompileHint": "7a5bd1",
+    "closeHint": "5eabc5"
    }
   },
   "tasks": {
@@ -14355,8 +14398,6 @@
    "twoSidedHint": "a2803c",
    "opacityMaskClipValue": "92c28e",
    "opacityMaskClipValueHint": "77a57f",
-   "backToParent": "8431a9",
-   "backToParentHint": "050f10",
    "parametersDescription": "96e5ff",
    "overridesDescription": "f6683e",
    "noParameters": "c5029c",
@@ -14846,6 +14887,7 @@
     "stats": "382ace",
     "compileModel": "4f40f7",
     "compilerOptions": "ae2318",
+    "buildHlod": "d43b15",
     "exportGameToFolder": "c4d142",
     "learn": "20cd10",
     "apiReference": "f53f1b",
@@ -14857,8 +14899,8 @@
     "audio": "ee3430",
     "realtimeAudio": "107588",
     "realtimeAudioHint": "919f82",
-    "realtime": "76f47c",
-    "realtimeHint": "825904",
+    "realtime": "88b36f",
+    "realtimeHint": "3ec34d",
     "show": "73a4db",
     "bookmarkSet": "eccc07",
     "bookmarkJump": "d08b3e",
@@ -14878,6 +14920,7 @@
     "listActions": "5e8559",
     "compileModel": "735a19",
     "compilerOptions": "382088",
+    "buildHlod": "1ba30d",
     "exportGameToFolder": "45a9f6",
     "learn": "8911ca",
     "apiReference": "2742fb",
@@ -15050,11 +15093,11 @@
    "mode_fast": "058e9b",
    "mode_fastHint": "54fd7a",
    "mode_turbo": "0502d6",
-   "mode_turboHint": "e70b0d",
+   "mode_turboHint": "5c2523",
    "scale": "81c661",
-   "scaleHint": "f0c73a",
+   "scaleHint": "91837e",
    "dynamic": "9cf585",
-   "dynamicHint": "e0559d",
+   "dynamicHint": "c5991c",
    "drawn": "173dc1",
    "drawnValue": "453d4d",
    "drawnHint": "5d4771",
@@ -16131,6 +16174,12 @@
     "ctrlMiddle": "babb6c",
     "rightOntoLeft": "058342"
    },
+   "navigationCustomLeftDrag": {
+    "title": "109efa",
+    "help": "344ac9",
+    "walk": "424b70",
+    "select": "aac240"
+   },
    "navigationCustomFly": {
     "title": "aa3c3a",
     "help": "acfa4b",
@@ -16155,7 +16204,10 @@
     "ctrl": "46381d",
     "ontoLeft": "6b15e9",
     "or": "970e7d",
-    "title": "5cbb82"
+    "title": "5cbb82",
+    "walk": "5e0ee6",
+    "marquee": "b4b3e5",
+    "marqueeFlat": "f3ed88"
    },
    "orbitAroundSelection": {
     "title": "a30c26",
@@ -16353,6 +16405,7 @@
     "orbitAroundSelection": "cedb2a",
     "soundLimit": "7b38aa",
     "navigationCustom": "d7ca57",
+    "navigationLeftOrbit": "8a40cb",
     "levelOverrides": "6e891f"
    }
   },
@@ -16805,7 +16858,7 @@
    },
    "sceneGameView": {
     "title": "ccbfc2",
-    "help": "0cdc05"
+    "help": "a773de"
    },
    "sceneImmersive": {
     "title": "f7f758",

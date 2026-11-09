@@ -237,11 +237,8 @@ function PropertiesSection({
             label: t(`material.shadingModels.${model}`),
           }))}
           onChange={shadingModel => set({ shadingModel })}
-          actions={
-            reset('shadingModel') && (
-              <ResetLink onReset={reset('shadingModel')} label={t('material.backToParent')} />
-            )
-          }
+          resettable
+          onReset={reset('shadingModel')}
         />
       )}
       {drawn === 'postProcess' && (
@@ -256,14 +253,8 @@ function PropertiesSection({
               label: t(`material.blendableLocations.${location}`),
             }))}
             onChange={blendableLocation => set({ blendableLocation })}
-            actions={
-              reset('blendableLocation') && (
-                <ResetLink
-                  onReset={reset('blendableLocation')}
-                  label={t('material.backToParent')}
-                />
-              )
-            }
+            resettable
+            onReset={reset('blendableLocation')}
           />
           <NumberField
             label={t('material.blendablePriority')}
@@ -300,11 +291,8 @@ function PropertiesSection({
                 label: t(`material.blendModes.${mode}`),
               }))}
               onChange={blendMode => set({ blendMode })}
-              actions={
-                reset('blendMode') && (
-                  <ResetLink onReset={reset('blendMode')} label={t('material.backToParent')} />
-                )
-              }
+              resettable
+              onReset={reset('blendMode')}
             />
           )}
           <ToggleField
@@ -343,21 +331,6 @@ function PropertiesSection({
         </>
       )}
     </PropertySection>
-  )
-}
-
-/** A reset that is a word, where a select row has no reset of its own. */
-function ResetLink({ onReset, label }: { onReset?: () => void; label: string }) {
-  const { t } = useTranslation()
-  return (
-    <button
-      type="button"
-      className="text-accent text-tiny shrink-0 px-1"
-      onClick={onReset}
-      {...HINT_LEFT(t('material.backToParentHint'))}
-    >
-      {label}
-    </button>
   )
 }
 

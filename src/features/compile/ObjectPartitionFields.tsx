@@ -1,25 +1,27 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NumberField } from '@/components/NumberField'
-import { ResetButton } from '@/components/ResetButton'
+import { choiceOf, chosen, namedChoices } from '@/components/selectChoice'
 import { SelectField } from '@/components/SelectField'
 import { ToggleField } from '@/components/ToggleField'
 import { EDIT_GESTURE, ownGesture } from '@/core/gesture'
+import { sameValues } from '@/helpers/objects'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import {
   defaultLayerOf,
+  everyObjectBesides,
+  holdsGrid,
   layerName,
   layersOf,
-  sceneFlag,
-  streamingOff,
+  NO_SETTINGS,
+  resolvedWith,
+  type Besides,
   type ObjectPatch,
   type ObjectSettings,
   type Options,
 } from './hlodModel'
-import { ALWAYS, loadingChoices, loadingOf } from './loadingDistances'
-
-/** The value of a list's « default » entry: names are never a lone space. */
-export const DEFAULT_CHOICE = ' '
+import { missingLayer } from './HlodLayers'
+import { loadingChoices, loadingOf, loadingPatch, streamingWaits } from './loadingDistances'
 
 type FlagField = 'includeInHlod' | 'keepAsInstance' | 'farField'
 type DrawEnd = 'min' | 'max'
@@ -27,20 +29,28 @@ type DrawEnd = 'min' | 'max'
 const endOf = (settings: ObjectSettings, end: DrawEnd) =>
   settings.drawDistance ? settings.drawDistance[end] : undefined
 
-/** What the HLOD rows wait on: nothing, or the sentence saying what to do first. */
-type HlodGate = { open: true } | { open: false; reason: string }
+/** A draw distance's ends written whole: one it has none of taken away, not left as it was. */
+const wholeEnds = (distance: { min?: number; max?: number }) => ({
+  min: distance.min ?? null,
+  max: distance.max ?? null,
+})
 
 type ObjectPartitionFieldsProps = {
   /** The options the next build gets: what lists the distances (grids) to choose from. */
   effective: Options
   /** What this element sets for itself. */
   own: ObjectSettings
+  /**
+   * What it takes besides its own rule: the other rules naming it, then the setting for every
+   * object (`everyObjectBesides`, the default); rules before its own win over it.
+   */
+  besides?: Besides
   /** The handle the MCP reaches the fields by. */
   id: string
   /** The field that picks its HLOD layer: a model's own layers, or a scene's layer files. */
   layer: ReactNode
-  /** Whether its HLOD rows take a change: some layer must stand for it. */
-  hlod: HlodGate
+  /** What its HLOD rows wait on, said first: the HLOD refused, loading by zones off, no layer. */
+  hlodWaits?: string | null
   /** Why the build would leave this element out whole, greying every row; null when it enters. */
   refusal?: string | null
   /** Whether the elements edited together disagree on this reading: « Multiple Values ». */
@@ -58,41 +68,72 @@ const agreed = () => false
 export function ObjectPartitionFields({
   effective,
   own,
+  besides = everyObjectBesides(effective),
   id,
   layer,
-  hlod,
+  hlodWaits = null,
   refusal = null,
   differ = agreed,
   set,
 }: ObjectPartitionFieldsProps) {
   const { t, i18n } = useTranslation()
-  const streams = !streamingOff(effective)
-  const loading = (one: ObjectSettings) => loadingOf(one, effective)
+  const streamWaits = streamingWaits(t, effective)
+  const { over } = besides
+  // Each reading as the build resolves it: what the element sets, else what it takes otherwise.
+  const shown = (one: ObjectSettings) => resolvedWith(one, besides)
+  const loading = (one: ObjectSettings) => loadingOf(shown(one), effective)
+  const mine = shown(own)
   const choices = loadingChoices(t, effective, i18n.language)
+  // Edited, the element's own rule moves first (`withRule`): what a rule before it shows instead
+  // of its own is written into it then, so no field the edit leaves changes.
+  const shadowed = (field: keyof ObjectSettings) =>
+    over[field] !== null && own[field] !== null && !sameValues(over[field], own[field])
+  const drawShadowed = shadowed('drawDistance')
+  const kept: ObjectPatch = {
+    ...(shadowed('includeInHlod') ? { includeInHlod: over.includeInHlod } : {}),
+    ...(shadowed('keepAsInstance') ? { keepAsInstance: over.keepAsInstance } : {}),
+    ...(shadowed('spatiallyLoaded') ? { spatiallyLoaded: over.spatiallyLoaded } : {}),
+    // A grid the options no longer hold cannot be written: taken away, the rule naming it decides.
+    ...(shadowed('runtimeGrid')
+      ? {
+          runtimeGrid:
+            over.runtimeGrid && holdsGrid(effective, over.runtimeGrid) ? over.runtimeGrid : null,
+        }
+      : {}),
+    ...(shadowed('farField') ? { farField: over.farField } : {}),
+    ...(drawShadowed ? { drawDistance: over.drawDistance && wholeEnds(over.drawDistance) } : {}),
+  }
+  const write = (patch: ObjectPatch) => set({ ...kept, ...patch })
   // A switch or a choice has no drag to hold: each is an undo step of its own.
-  const choose = ownGesture(set)
+  const choose = ownGesture(write)
   const hint = (sentence: string, waits: string | null = null) =>
     HINT_LEFT(refusal ?? waits ?? sentence)
 
-  // Offered as soon as one of the elements edited together sets it, refused or not: what was set
-  // before it came to be refused can always be taken back.
+  // Offered as soon as one of the elements edited together sets it, refused or not; a greyed row
+  // keeps it inert, as every greyed field does, and the element's action still takes it back.
   const resetOf = (read: (settings: ObjectSettings) => unknown, patch: ObjectPatch) =>
     (read(own) ?? null) === null && !differ(read) ? undefined : () => choose(patch)
   const flag = (field: FlagField, standing: boolean) => ({
-    value: own[field] ?? standing,
-    mixed: differ(one => one[field] ?? standing),
+    value: mine[field] ?? standing,
+    mixed: differ(one => shown(one)[field] ?? standing),
     onReset: resetOf(one => one[field], { [field]: null }),
     onChange: (value: boolean) => choose({ [field]: value }),
   })
-  const included = own.includeInHlod ?? sceneFlag(effective, 'hlodInclude') ?? true
-  const hlodWaits = hlod.open ? null : hlod.reason
+  const included = mine.includeInHlod ?? true
+  // The compiler reads a draw distance whole: one end typed keeps the other end shown, wherever it
+  // came from — where the elements edited together read it alike. Read apart, each keeps its own
+  // other end, and only the end typed is sent.
+  const ends = differ(one => shown(one).drawDistance) ? {} : wholeEnds(mine.drawDistance || {})
   const drawEnd = (end: DrawEnd) => ({
-    value: endOf(own, end) ?? 0,
+    value: endOf(mine, end) ?? 0,
     min: 0,
     disabled: refusal !== null,
-    mixed: differ(one => endOf(one, end) ?? 0),
-    onReset: resetOf(one => endOf(one, end), { drawDistance: { [end]: null } }),
-    onChange: (value: number) => set({ drawDistance: { [end]: value } }),
+    mixed: differ(one => endOf(shown(one), end) ?? 0),
+    // Its own distance shadowed, none of it is drawn: taken away whole, what is drawn stays.
+    onReset: resetOf(one => endOf(one, end), {
+      drawDistance: drawShadowed ? null : { ...ends, [end]: null },
+    }),
+    onChange: (value: number) => write({ drawDistance: { ...ends, [end]: value } }),
     ...EDIT_GESTURE,
   })
 
@@ -100,42 +141,27 @@ export function ObjectPartitionFields({
     <>
       <SelectField<string>
         label={t('compile.loading.label')}
-        value={differ(loading) ? null : loading(own) || DEFAULT_CHOICE}
+        value={differ(loading) ? null : loading(own)}
         unnamedLabel={t('details.multipleValues')}
-        options={choices.map(({ value, label }) => ({ value: value || DEFAULT_CHOICE, label }))}
-        hint={hint(
-          t('compile.loading.hint'),
-          streams ? null : t('compile.inspector.restoreStreamingFirst'),
-        )}
+        options={choices}
+        hint={hint(t('compile.loading.hint'), streamWaits)}
         scId={`${id}.loading`}
-        disabled={refusal !== null || !streams}
-        actions={
-          <ResetButton
-            onReset={
-              streams
-                ? resetOf(one => (loading(one) === '' ? null : loading(one)), {
-                    spatiallyLoaded: null,
-                    runtimeGrid: null,
-                  })
-                : undefined
-            }
-          />
-        }
-        onChange={value =>
-          choose(
-            value === ALWAYS
-              ? { spatiallyLoaded: false, runtimeGrid: null }
-              : { spatiallyLoaded: null, runtimeGrid: value === DEFAULT_CHOICE ? null : value },
-          )
-        }
+        disabled={refusal !== null || streamWaits !== null}
+        resettable
+        onReset={resetOf(one => one.spatiallyLoaded ?? one.runtimeGrid, {
+          spatiallyLoaded: null,
+          runtimeGrid: null,
+        })}
+        // Once edited, its own rule stands first (`withRule`): what stood before it comes under it.
+        onChange={value => choose(loadingPatch(value, shown(NO_SETTINGS), effective))}
       />
       {layer}
       <ToggleField
         label={t('compile.inspector.include')}
         hint={hint(t('compile.inspector.includeHint'), hlodWaits)}
         scId={`${id}.includeInHlod`}
-        disabled={refusal !== null || !hlod.open}
-        {...flag('includeInHlod', sceneFlag(effective, 'hlodInclude') ?? true)}
+        disabled={refusal !== null || hlodWaits !== null}
+        {...flag('includeInHlod', true)}
       />
       <ToggleField
         label={t('compile.inspector.keep')}
@@ -144,8 +170,8 @@ export function ObjectPartitionFields({
           hlodWaits ?? (included ? null : t('compile.inspector.includeFirst')),
         )}
         scId={`${id}.keepAsInstance`}
-        disabled={refusal !== null || !hlod.open || !included}
-        {...flag('keepAsInstance', sceneFlag(effective, 'hlodInstance') ?? false)}
+        disabled={refusal !== null || hlodWaits !== null || !included}
+        {...flag('keepAsInstance', false)}
       />
       <NumberField
         label={t('compile.inspector.drawMin')}
@@ -173,8 +199,13 @@ export function ObjectPartitionFields({
 type ModelLayerFieldProps = {
   effective: Options
   own: ObjectSettings
+  /** The layer the build puts it in, whichever rule says so (`assignOf`); none: the default. */
+  shown: string | null
+  /** The layer the rules besides its own would put it in; none: the default. */
+  besides: string | null
+  /** What picking a layer waits on, said first: HLOD refused, loading by zones off, no layer. */
+  waits: string | null
   id: string
-  differ?: (read: (settings: ObjectSettings) => unknown) => boolean
   set: (patch: ObjectPatch) => void
 }
 
@@ -182,41 +213,49 @@ type ModelLayerFieldProps = {
 export function ModelLayerField({
   effective,
   own,
+  shown,
+  besides,
+  waits,
   id,
-  differ = agreed,
   set,
 }: ModelLayerFieldProps) {
   const { t } = useTranslation()
   const fallback = defaultLayerOf(effective)
-  const layers = layersOf(effective)
+  const layers = layersOf(effective).map(layerName)
   const choose = ownGesture(set)
-  const reset =
-    own.hlodLayer === null && !differ(one => one.hlodLayer)
-      ? undefined
-      : () => choose({ hlodLayer: null })
+  const reset = own.hlodLayer === null ? undefined : () => choose({ hlodLayer: null })
+  // The default, picked where another rule puts the object elsewhere, is said outright; with no
+  // default layer to say, it cannot take the object out of that rule's, and is greyed, said so.
+  const held = besides !== null && fallback === null
+  const pick = (value: string) => chosen(value) ?? (besides === null ? null : fallback)
   return (
     <SelectField<string>
       label={t('compile.inspector.objectLayer')}
-      value={differ(one => one.hlodLayer) ? null : (own.hlodLayer ?? DEFAULT_CHOICE)}
-      unnamedLabel={t('details.multipleValues')}
-      options={[
+      value={choiceOf(shown)}
+      options={namedChoices(
         {
-          value: DEFAULT_CHOICE,
           label: fallback
             ? t('compile.inspector.objectDefaultLayer', { layer: fallback })
             : t('compile.inspector.objectNoDefaultLayer'),
+          disabled: held,
         },
-        ...layers.map(one => ({ value: layerName(one), label: layerName(one) })),
-      ]}
-      hint={HINT_LEFT(
-        t(
-          layers.length ? 'compile.inspector.objectLayerHint' : 'compile.inspector.noHlodForObject',
-        ),
+        layers,
+        // The layer its rule names, gone, still reads: Reset drops it — once the HLOD reads again,
+        // a greyed field's Reset being inert as every one's.
+        shown,
+        missingLayer(t),
       )}
-      disabled={layers.length === 0}
+      hint={HINT_LEFT(
+        waits ??
+          (held
+            ? t('compile.inspector.objectLayerHeld', { layer: besides })
+            : t('compile.inspector.objectLayerHint')),
+      )}
+      disabled={waits !== null}
       scId={`${id}.hlodLayer`}
-      actions={<ResetButton onReset={reset} />}
-      onChange={value => choose({ hlodLayer: value === DEFAULT_CHOICE ? null : value })}
+      resettable
+      onReset={reset}
+      onChange={value => choose({ hlodLayer: pick(value) })}
     />
   )
 }

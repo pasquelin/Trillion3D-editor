@@ -8,6 +8,7 @@ import {
 } from '@shared/domain/command'
 import {
   CUSTOM_DOLLIES,
+  CUSTOM_LEFT_DRAGS,
   CUSTOM_ORBITS,
   CUSTOM_PANS,
   DEFAULT_CUSTOM,
@@ -23,6 +24,7 @@ import { defined } from '@shared/guards'
 import { clamp } from '@shared/numeric'
 import { IS_MAC } from '@/helpers/platform'
 import { readStoredJson, writeStored } from '@/helpers/storage'
+import { useEditorStore } from './editor'
 
 /**
  * The keyboard bindings and the viewport navigation, as AI Desktop Studio keeps them: a preset
@@ -36,6 +38,10 @@ export const DEFAULT_PRESET: NavigationPreset = 'studio'
 /** Metres per second, and what the boost multiplies it by — AI Desktop Studio's bounds. */
 export const FLY_SPEED = { min: 0.5, max: 20, step: 0.5, initial: 4 }
 export const BOOST_FACTOR = { min: 1, max: 10, step: 0.5, initial: 3 }
+
+/** The fly speed in force: the session's, as the snap bar's speed menu sets it, else the setting. */
+export const flySpeedNow = (): number =>
+  useEditorStore.getState().flySpeed ?? useBindings.getState().flySpeed
 
 export type NavigationOptions = {
   /** Blender's *Orbit Around Selection*: the view turns around the selection, not its centre. */
@@ -70,6 +76,7 @@ const Stored = z.object({
       orbit: z.enum(CUSTOM_ORBITS).catch(DEFAULT_CUSTOM.orbit),
       pan: z.enum(CUSTOM_PANS).catch(DEFAULT_CUSTOM.pan),
       dolly: z.enum(CUSTOM_DOLLIES).catch(DEFAULT_CUSTOM.dolly),
+      leftDrag: z.enum(CUSTOM_LEFT_DRAGS).catch(DEFAULT_CUSTOM.leftDrag),
       fly: z.enum(FLY_MODES).catch(DEFAULT_CUSTOM.fly),
     })
     .catch(DEFAULT_CUSTOM),

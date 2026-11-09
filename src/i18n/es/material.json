@@ -129,8 +129,6 @@
     "twoSidedHint": "Dibuja también el reverso de las caras, para una hoja o una tela vistas por ambos lados",
     "opacityMaskClipValue": "Umbral de recorte",
     "opacityMaskClipValueHint": "Un píxel cuya máscara de opacidad (o el alfa de la imagen) está por debajo de este umbral no se dibuja: cuanto más alto, más agujeros tiene la superficie",
-    "backToParent": "Padre",
-    "backToParentHint": "Devuelve esta propiedad al padre: la instancia deja de sobrescribirla",
     "parametersDescription": "Los parámetros del grafo: lo que una instancia puede cambiar sin volver a compilar",
     "overridesDescription": "Cambiar un parámetro lo sobrescribe; el botón de restablecer lo devuelve al padre",
     "noParameters": "Ningún parámetro: nombra un nodo de parámetro del grafo para que una instancia lo cambie",

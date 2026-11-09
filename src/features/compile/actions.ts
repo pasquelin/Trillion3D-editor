@@ -12,6 +12,7 @@ import {
   useCompileStore,
 } from './compileStore'
 import { jobSummary } from './jobSummary'
+import { prepareModels } from './prepareModels'
 import { MODEL_ACTIONS } from './modelActions'
 import { RUNNER, RUNNER_NOTE } from './compileRoute'
 import { compileUnavailable } from './compileAvailability'
@@ -58,6 +59,16 @@ export const COMPILE_ACTIONS: ActionDef[] = [
       const { startCompile } = await jobs()
       return jobSummary(await startCompile({ source: path, options, name, place, runner }))
     },
+  }),
+  defineAction({
+    name: 'compile.prepare',
+    title: 'actions.compile.prepare',
+    description:
+      "Compiles every model the open scene (scope: level) or every scene of the project (scope: project) names and the project holds no compile of: a project imported as a zip carries the sources (Models/Lamp.glb) without the compiled folders its scenes name (Models/Lamp/native/full/manifest.json). A model's source is what its last compile recorded in its .compile.json, else the model file of its folder's name beside that folder or in it. The compiles run one after another as one task, the most used models first, under the Preparing window; each model appears in the scene as its compile lands. Opening a scene does this for its own models, but never starts again a model whose compile failed or was stopped in this session (this action does), and project.importZip for the whole project. Returns task (follow it with task.wait; null when nothing was missing; it answers compiled, failed, cancelled, unsourced), the job ids, unsourced (manifests whose model has no source in the project) and refused (compiles that could not start, with why).",
+    input: z.object({ scope: z.enum(['level', 'project']).default('level') }),
+    risk: 'files',
+    unavailable: noProject,
+    run: ({ scope }) => prepareModels({ scope, retry: true }),
   }),
   defineAction({
     name: 'compile.jobs',

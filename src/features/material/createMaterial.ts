@@ -2,8 +2,9 @@ import { loadMaterialNodes } from '@/engine/materialNodes'
 import type { MaterialDesc } from '@/model/level'
 import { MATERIAL_EXTENSION, newMaterial, type MaterialAsset } from '@/model/materialAsset'
 import { templateStem } from '@/features/library/templateWords'
-import { newDocumentPath } from '@/project/documentPaths'
+import { making, newDocumentPath } from '@/project/documentPaths'
 import { writeFolderFor } from '@/project/roleFolders'
+import { projectFs } from '@/stores/project'
 import { normalizePath } from '@/vfs/types'
 import { materialDocuments } from './materialDocuments'
 import { templateAsset, type MaterialTemplate } from './materialTemplates'
@@ -15,14 +16,15 @@ async function writeMaterial(
   name: string | undefined,
   folder: string | undefined,
 ): Promise<string> {
-  const into = await writeFolderFor('materials', folder)
+  const files = projectFs()
   const path = await newDocumentPath({
     name,
     stem: base,
-    folder: into,
+    folder: await writeFolderFor('materials', folder),
     extension: MATERIAL_EXTENSION,
+    files,
   })
-  await materialDocuments.create(path, asset)
+  await making(path, () => materialDocuments.create(path, asset))
   return path
 }
 

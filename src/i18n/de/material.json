@@ -129,8 +129,6 @@
     "twoSidedHint": "Zeichnet auch die Rückseite der Flächen, für ein Blatt oder einen Stoff, der von beiden Seiten zu sehen ist",
     "opacityMaskClipValue": "Schwelle des Ausschnitts",
     "opacityMaskClipValueHint": "Ein Pixel, dessen Deckkraftmaske (oder Alpha-Wert des Bildes) unter diesem Schwellenwert liegt, wird nicht gezeichnet: je höher er ist, desto mehr Löcher hat die Oberfläche",
-    "backToParent": "Übergeordnet",
-    "backToParentHint": "Gibt diese Eigenschaft an das übergeordnete Material zurück: Die Instanz überschreibt sie nicht mehr",
     "parametersDescription": "Die Parameter des Graphen: was eine Instanz ändern kann, ohne erneut zu kompilieren",
     "overridesDescription": "Einen Parameter zu ändern, überschreibt ihn; die Schaltfläche zum Zurücksetzen gibt ihn an das übergeordnete Material zurück",
     "noParameters": "Keine Parameter: Benennen Sie einen Parameterknoten des Graphen, damit eine Instanz ihn ändern kann",

@@ -7,6 +7,7 @@ export const GATE_LINES = [
   'debug.stats',
   'debug.diagnosticView',
   'three.navigationPreset',
+  'three.navigationCustomOrbit',
   'three.orbitAroundSelection',
   'audio.music.maxCount',
   'audio.sfx.maxCount',

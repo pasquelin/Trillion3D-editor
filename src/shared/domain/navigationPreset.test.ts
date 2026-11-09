@@ -117,6 +117,20 @@ describe('the navigation presets', () => {
   })
 })
 
+describe('the left drag', () => {
+  it('walks under the default and the Unreal schemes only', () => {
+    expect(SCHEME_OF.studio.walk).toEqual(SCHEME_OF.unreal.walk)
+    expect(SCHEME_OF.studio.walk).not.toEqual([])
+    for (const scheme of [SCHEME_OF.unity, SCHEME_OF.blender, SCHEME_OF.roblox])
+      expect(scheme.walk).toEqual([])
+  })
+
+  it('leaves every scheme a rectangle', () => {
+    for (const scheme of Object.values(SCHEME_OF)) expect(scheme.marquee).not.toEqual([])
+    expect(schemeFor('custom', { ...DEFAULT_CUSTOM, orbit: 'left' }).marquee).not.toEqual([])
+  })
+})
+
 describe('a scheme of one’s own', () => {
   it('keeps its orbit when the same chord is named for both, and still pans', () => {
     const both = schemeFor('custom', { ...DEFAULT_CUSTOM, orbit: 'middle', pan: 'middle' })
