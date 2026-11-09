@@ -11,7 +11,7 @@ export type HlodViewer = {
   /** Shows `view`: its level everywhere, or its actor's stand-in alone. */
   show(view: HlodView): void
   /** The levels the actor `id` has a stand-in at in the chain the world draws now. */
-  levelsOf(id: string): number[]
+  levelsOf(id: string): Promise<number[]>
 }
 
 export function createHlodViewer(
@@ -20,17 +20,27 @@ export function createHlodViewer(
 ): HlodViewer {
   /** An actor's stand-in asked, until the chain names it: the built world may still be loading. */
   let wanted: HlodView | null = null
-  const place = () => {
-    const actor = wanted?.actor
-    if (!wanted || !actor) return
-    const [cell] = world.diagnostic.hlodCellsOf(actor, wanted.level)
-    if (!cell) return
+  /** The chain is asked once at a time: frames come faster than its answers. */
+  let asking = false
+  const place = async () => {
+    const view = wanted
+    if (!view?.actor || asking) return
+    asking = true
+    // A world closing answers no more: the stand-in is simply not shown.
+    const [cell] = await world.diagnostic
+      .hlodCellsOf(view.actor, view.level)
+      .catch(() => [])
+      .finally(() => {
+        asking = false
+      })
+    // Another view was asked meanwhile: the next frame asks for it.
+    if (!cell || wanted !== view) return
     world.diagnostic.hlodCell = cell
     world.invalidate()
     wanted = null
   }
   world.onFrame(() => {
-    if (wanted) place()
+    if (wanted) void place()
   })
   return {
     show(view) {
@@ -38,9 +48,11 @@ export function createHlodViewer(
       streaming.setLevel(alone ? -1 : view.level)
       wanted = alone ? view : null
       if (world.diagnostic.hlodCell !== null) world.diagnostic.hlodCell = null
-      place()
+      void place()
       world.invalidate()
     },
-    levelsOf: id => [...new Set(world.diagnostic.hlodCellsOf(id).map(cell => cell.level))],
+    levelsOf: async id => [
+      ...new Set((await world.diagnostic.hlodCellsOf(id)).map(cell => cell.level)),
+    ],
   }
 }

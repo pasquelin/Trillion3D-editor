@@ -428,7 +428,12 @@
       "source": "Quelle",
       "address": "Adressierung",
       "attributes": "Attribute",
-      "function": "Funktion"
+      "function": "Funktion",
+      "outputs": "Ausgänge",
+      "type": "Typ",
+      "usePreviewValueAsDefault": "Vorschau als Standard",
+      "called": "Aufgerufen",
+      "collection": "Sammlung"
     },
     "propHints": {
       "value": "Der Wert des Knotens; bei einem Parameter der, den eine Instanz überschreibt",
@@ -490,7 +495,12 @@
       "attributes": "Welche der beiden Attributtexturen gelesen wird",
       "function": "Die Datei der Materialfunktion (.mtlx), die dieser Knoten berechnet; sie erneut zu wählen liest seine Pins erneut ein",
       "pinName": "Der Name des Pins, so wie ein Aufruf der Funktion ihn anzeigt und verdrahtet",
-      "pinValue": "Was der Eingang wert ist, wenn der Aufruf nichts daran verdrahtet"
+      "pinValue": "Was der Eingang wert ist, wenn der Aufruf nichts daran verdrahtet",
+      "outputs": "Wie viele Werte der Funktionsaufruf liefert, je ein Ausgangspin",
+      "type": "Die Werteart des Eingangs: eine Zahl, ein Vektor mit zwei, drei oder vier Komponenten oder eine Textur; ein breiterer Wert wird gekürzt, eine Zahl wiederholt",
+      "usePreviewValueAsDefault": "Wenn ein Aufruf nichts mit diesem Eingang verbindet, liest er seinen Vorschauwert; abgewählt wird ein solcher Aufruf abgelehnt",
+      "called": "Von der Engine gesetzt, wenn sie einen Aufruf entfaltet: Der Eingang liest dann, was der Aufruf mit ihm verbindet, nicht seine Vorschau",
+      "collection": "Die Parametersammlung, aus der dieser Knoten den benannten Wert liest: Ihn dort zu ändern ändert jedes Material, das ihn liest"
     },
     "outputInactive": "Ohne Wirkung in diesem Mischmodus — {{hint}}",
     "functionDescription": "Ein Graph, den andere Materialien aufrufen: Seine Funktionseingabe-Knoten sind die Pins, die ein Aufruf speist, seine Funktionsausgabe-Knoten die, die er liefert.",
@@ -516,11 +526,14 @@
       "fromMaterialExpression": "Aus dem Graphen"
     },
     "blendableLocation": "Speicherort",
-    "blendableLocationHint": "Wo das Material auf das Bild trifft: vor oder nach der Tiefenschärfe, vor dem Bloom oder nach dem Tonemapping",
+    "blendableLocationHint": "Wo das Material ins Bild eingeht: vor oder nach der Tiefenschärfe, auf der Transparenz danach, auf dem Bild, das die Bildschirmreflexionen lesen, vor dem Bloom, anstelle des Tonemappings oder danach",
     "blendableLocations": {
       "sceneColorBeforeDof": "Vor der Tiefenschärfe",
       "sceneColorAfterDof": "Nach der Tiefenschärfe",
+      "translucencyAfterDof": "Auf der Transparenz, nach der Tiefenschärfe",
+      "ssrInput": "Bild der Bildschirmreflexionen",
       "sceneColorBeforeBloom": "Vor dem Bloom",
+      "replacingTonemapper": "Anstelle des Tonemappings",
       "sceneColorAfterTonemapping": "Nach dem Tonemapping"
     },
     "blendablePriority": "Priorität",

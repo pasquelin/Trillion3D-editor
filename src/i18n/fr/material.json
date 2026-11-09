@@ -428,7 +428,12 @@
       "source": "Source",
       "address": "Adressage",
       "attributes": "Attributs",
-      "function": "Fonction"
+      "function": "Fonction",
+      "outputs": "Sorties",
+      "type": "Type",
+      "usePreviewValueAsDefault": "Aperçu par défaut",
+      "called": "Appelée",
+      "collection": "Collection"
     },
     "propHints": {
       "value": "La valeur du nœud ; d’un paramètre, celle qu’une instance surcharge",
@@ -490,7 +495,12 @@
       "attributes": "Laquelle des deux textures d’attributs est lue",
       "function": "Le fichier de fonction de matière (.mtlx) que ce nœud calcule ; le choisir à nouveau relit ses broches",
       "pinName": "Le nom de la broche, tel qu’un appel de la fonction l’affiche et le relie",
-      "pinValue": "Ce que vaut l’entrée quand l’appel n’y relie rien"
+      "pinValue": "Ce que vaut l’entrée quand l’appel n’y relie rien",
+      "outputs": "Combien de valeurs l’appel de fonction donne, une broche de sortie chacune",
+      "type": "Le genre de valeur de l’entrée : un nombre, un vecteur de deux, trois ou quatre composantes, ou une texture ; une valeur plus large est coupée, un nombre répété",
+      "usePreviewValueAsDefault": "Quand un appel ne relie rien à cette entrée, elle lit sa valeur d’aperçu ; décoché, un tel appel est refusé",
+      "called": "Posé par le moteur quand il déplie un appel : l’entrée lit alors ce que l’appel lui relie, et non son aperçu",
+      "collection": "La collection de paramètres où ce nœud lit la valeur nommée : la changer là change toutes les matières qui la lisent"
     },
     "outputInactive": "Sans effet dans ce mode de fusion — {{hint}}",
     "functionDescription": "Un graphe que d’autres matières appellent : ses nœuds Entrée de fonction sont les broches qu’un appel alimente, ses nœuds Sortie de fonction celles qu’il donne.",
@@ -516,11 +526,14 @@
       "fromMaterialExpression": "Depuis le graphe"
     },
     "blendableLocation": "Emplacement",
-    "blendableLocationHint": "Où la matière rejoint l’image : avant ou après la profondeur de champ, avant le flou lumineux, ou après le mappage des tons",
+    "blendableLocationHint": "Où la matière rejoint l’image : avant ou après la profondeur de champ, sur la transparence après elle, sur l’image que lisent les reflets d’écran, avant le flou lumineux, à la place du mappage des tons ou après lui",
     "blendableLocations": {
       "sceneColorBeforeDof": "Avant la profondeur de champ",
       "sceneColorAfterDof": "Après la profondeur de champ",
+      "translucencyAfterDof": "Sur la transparence, après la profondeur de champ",
+      "ssrInput": "Image lue par les reflets d’écran",
       "sceneColorBeforeBloom": "Avant le flou lumineux",
+      "replacingTonemapper": "À la place du mappage des tons",
       "sceneColorAfterTonemapping": "Après le mappage des tons"
     },
     "blendablePriority": "Priorité",

@@ -2268,7 +2268,10 @@
         "customDepthStencilValue": "Valor, de 0 a 255, que os pixels do objeto gravam no stencil personalizado, quando a profundidade personalizada grava esse stencil no modo 3. 0 por padrão.",
         "name": "Serve para encontrar o nó na cena. Por padrão, o motor escolhe.",
         "matrixAutoUpdate": "Deixa o motor recompor a matriz do nó. Desativado, a matriz é a própria pose e nada a recompõe. Por padrão, o motor escolhe.",
-        "matrixWorldNeedsUpdate": "Sinaliza que a matriz local mudou sem que a matriz do mundo a tenha acompanhado. É assim que uma escrita direta nos elementos da matriz, ou em um armazenamento próprio, é anunciada: ela é contabilizada e o monitoramento da cena a vê. Por padrão, o motor escolhe."
+        "matrixWorldNeedsUpdate": "Sinaliza que a matriz local mudou sem que a matriz do mundo a tenha acompanhado. É assim que uma escrita direta nos elementos da matriz, ou em um armazenamento próprio, é anunciada: ela é contabilizada e o monitoramento da cena a vê. Por padrão, o motor escolhe.",
+        "visibleInReflections": "Para um objeto desenhado: mostra-o nas capturas de reflexos e na cena que a luz do céu captura. Uma luz não desenha nada: esta configuração não a muda.",
+        "visibleInRayTracing": "Para um objeto desenhado: deixa os raios traçados pela cena o encontrarem. Uma luz não tem triângulos: esta configuração não a muda.",
+        "affectIndirectLighting": "Para um objeto desenhado: dá a ele um lugar no cache de superfícies, de onde devolve sua luz. Uma luz não desenha nada: esta configuração não a muda."
       },
       "object": {
         "type": "Natureza do nó da cena: “Mesh” para uma malha, “Group” para um simples grupo de nós filhos. Por padrão, o motor escolhe.",
@@ -2298,7 +2301,11 @@
         "customDepthStencilValue": "Número que o objeto grava ao lado da sua profundidade separada, para que um pós-processamento distinga os objetos: por exemplo, um contorno vermelho para 1 e verde para 2. Exige o modo 3 da profundidade separada no projeto.",
         "name": "Nome que permite encontrar o nó na cena. Por padrão, o motor escolhe.",
         "matrixAutoUpdate": "Desativado, a matriz do nó é a sua pose e nada mais a recompõe: use quando a pose é fixada diretamente. Por padrão, o motor escolhe.",
-        "matrixWorldNeedsUpdate": "Sinaliza que a matriz local mudou sem que a matriz do mundo tenha acompanhado. Ativá-lo anuncia os valores escritos diretamente nos elementos da matriz, ou em um armazenamento próprio; essas escritas são contabilizadas e lidas pelo monitoramento da cena. Por padrão, o motor escolhe."
+        "matrixWorldNeedsUpdate": "Sinaliza que a matriz local mudou sem que a matriz do mundo tenha acompanhado. Ativá-lo anuncia os valores escritos diretamente nos elementos da matriz, ou em um armazenamento próprio; essas escritas são contabilizadas e lidas pelo monitoramento da cena. Por padrão, o motor escolhe.",
+        "visibleInReflections": "Mostra o objeto nas capturas da cena que o iluminam: as capturas de reflexos e a cena que a luz do céu captura. Desmarcado, ele não aparece mais nelas, sem custo extra. Marcado por padrão.",
+        "visibleInRayTracing": "Deixa os raios traçados pelos triângulos da cena encontrarem o objeto, como os dos reflexos espelhados. Desmarcado, esses reflexos o atravessam. Marcado por padrão.",
+        "affectIndirectLighting": "Dá ao objeto seu lugar no cache de superfícies: ele devolve sua luz ao que o cerca e aparece no que os raios leem da cena. Desmarcado, ele não ilumina mais nada indiretamente. Marcado por padrão.",
+        "maxDrawDistance": "Além dessa distância da câmera, o objeto não é mais desenhado, nem nas sombras nem nos raios, para aliviar a imagem. Em 0, sem limite."
       },
       "body": {
         "type": "Como o corpo se move: “Estático” para um elemento fixo, “Dinâmico” para um corpo simulado pela física, “Cinemático” para um corpo que o jogo move. Por padrão, “Dinâmico”.",
@@ -2308,7 +2315,9 @@
         "ccd": "Impede que um corpo pequeno e muito rápido atravesse uma parede fina (detecção de colisão contínua, CCD). Reserve-a a esses corpos: o cálculo custa mais.",
         "decorative": "Para um pequeno detrito: ele só colide com o cenário estático e só é simulado perto da câmera e no campo de visão, o que permite ter muitos. Um corpo estático ou cinemático marcado assim não bloqueia mais os outros.",
         "friction": "Aderência deste corpo, de 0 (desliza) a 1 e mais (segura), no lugar da do seu material. Um contato adota a média dos dois corpos: a 0 sobre um piso a 1, fica em 0,5.",
-        "restitution": "Parcela da velocidade devolvida no quique, de 0 (sem quique) a 1, no lugar da do seu material. Um contato adota a média dos dois corpos: para quicar bem, o piso também precisa quicar."
+        "restitution": "Parcela da velocidade devolvida no quique, de 0 (sem quique) a 1, no lugar da do seu material. Um contato adota a média dos dois corpos: para quicar bem, o piso também precisa quicar.",
+        "maxAngularVelocity": "A maior velocidade de giro que a simulação permite ao corpo, em radianos por segundo: uma roda ou hélice rápida precisa de mais. 20π por padrão, dez voltas por segundo.",
+        "startAwake": "O corpo é simulado desde o início do jogo. Desmarcado, fica parado até algo tocá-lo ou empurrá-lo, o que poupa a simulação de uma pilha de objetos em repouso."
       },
       "physicsWorld": {
         "simulationRange": "Distância, em metros em torno da câmera, dentro da qual os corpos são simulados; além dela, não são. Por padrão, segue a distância de fim da câmera.",
@@ -4745,7 +4754,10 @@
           "customDepthStencilValue": "Valor do stencil",
           "name": "Nome",
           "matrixAutoUpdate": "Recálculo da matriz",
-          "matrixWorldNeedsUpdate": "Matriz do mundo desatualizada"
+          "matrixWorldNeedsUpdate": "Matriz do mundo desatualizada",
+          "visibleInReflections": "Nos reflexos capturados",
+          "visibleInRayTracing": "Atingido por raios",
+          "affectIndirectLighting": "Iluminação indireta"
         },
         "object": {
           "type": "Tipo de nó",
@@ -4775,7 +4787,11 @@
           "customDepthStencilValue": "Valor do stencil",
           "name": "Nome",
           "matrixAutoUpdate": "Recálculo da matriz",
-          "matrixWorldNeedsUpdate": "Matriz do mundo desatualizada"
+          "matrixWorldNeedsUpdate": "Matriz do mundo desatualizada",
+          "visibleInReflections": "Nos reflexos capturados",
+          "visibleInRayTracing": "Atingido por raios",
+          "affectIndirectLighting": "Iluminação indireta",
+          "maxDrawDistance": "Distância máx. (m)"
         },
         "body": {
           "type": "Tipo de corpo",
@@ -4785,7 +4801,9 @@
           "ccd": "Antitunelamento",
           "decorative": "Escombros",
           "friction": "Atrito",
-          "restitution": "Restituição"
+          "restitution": "Restituição",
+          "maxAngularVelocity": "Giro máx. (rad/s)",
+          "startAwake": "Acordado no início"
         },
         "physicsWorld": {
           "simulationRange": "Alcance da simulação",
@@ -4991,7 +5009,8 @@
           },
           "domain": {
             "lightFunction": "Função de luz",
-            "postProcess": "Pós-processamento"
+            "postProcess": "Pós-processamento",
+            "deferredDecal": "Decalque diferido"
           }
         },
         "object": {

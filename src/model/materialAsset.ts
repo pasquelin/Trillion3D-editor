@@ -64,13 +64,17 @@ export const GRAPH_SHADING_MODELS = GraphShadingModel.options
 export type GraphShadingModel = z.infer<typeof GraphShadingModel>
 
 /**
- * Where a post-process material joins the image (its Location), among the places the engine
- * draws: before or after the depth of field, before the bloom, after the tone mapping.
+ * Where a post-process material joins the image (its Location), in the engine's order: before or
+ * after the depth of field, over the translucency after it, on the image the screen reflections
+ * read, before the bloom, in the place of the tone mapping, after it.
  */
 export const BlendableLocation = z.enum([
   'sceneColorBeforeDof',
   'sceneColorAfterDof',
+  'translucencyAfterDof',
+  'ssrInput',
   'sceneColorBeforeBloom',
+  'replacingTonemapper',
   'sceneColorAfterTonemapping',
 ])
 export const BLENDABLE_LOCATIONS = BlendableLocation.options
