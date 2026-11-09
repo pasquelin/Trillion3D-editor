@@ -1028,10 +1028,13 @@ couche crée la chaîne par défaut du moteur ou une recette seule (Allégé, Fu
 Silhouette), ouverte dans son onglet. Les explications sont dans les
 infobulles.
 
-**Construire › Construire les HLOD** compile les modèles de la scène en un seul monde : un seul
+Les HLOD de la scène se construisent tout seuls : enregistrer la scène, quand ses modèles ont changé
+depuis la dernière construction, la relance en arrière-plan (un tiers des cœurs). Cela s'active
+avec la prochaine version du moteur, qui garde la construction dans la mémoire de la page ; d'ici
+là, `level.buildHlod` la lance à la demande. Les modèles de la scène forment un seul monde : un seul
 découpage en cellules et une seule chaîne de maquettes pour tous les bâtiments, selon les étapes
-ci-dessus (les maquettes de bâtiments voisins se fondent dans une même cellule). La fenêtre
-Compilation suit le travail ; le résultat s’écrit à côté de la scène, dans `<nom>_HLOD`, et la vue
+ci-dessus (les maquettes de bâtiments voisins se fondent dans une même cellule). Une ligne de la
+barre d'état suit le travail et l'arrête ; le résultat s’écrit à côté de la scène, dans `<nom>_HLOD`, et la vue
 d’édition le dessine aussitôt à la place des modèles. Un objet posé à la main, animé, scripté ou
 caché n’y entre pas encore. Dès qu’un modèle change (déplacé, réglé, changé de modèle), les objets
 se redessinent eux-mêmes et une note dit de reconstruire ; annuler le changement rend le monde

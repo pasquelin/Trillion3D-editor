@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { sceneWorldEntryOf } from '@/features/compile/sceneWorld'
 import {
+  BUILT_SETTINGS_FILE,
   BUILT_WORLD_FILE,
   sceneHlodFolder,
   worldActorsIn,
@@ -36,6 +37,8 @@ export type BuiltWorld = {
   actors: string[]
   /** Those changed or gone since the build. */
   stale: string[]
+  /** The scene's HLOD settings it was built with; null for a build made before they were kept. */
+  settings: string | null
 }
 
 export const useBuiltWorld = create<{ built: BuiltWorld | null }>(() => ({ built: null }))
@@ -69,6 +72,7 @@ export function followBuiltWorld(): () => void {
     manifest: string
     revision: number
     entries: WorldActorEntry[]
+    settings: string | null
   } | null = null
   let serial = 0
   const tell = (built: BuiltWorld | null) => {
@@ -84,6 +88,7 @@ export function followBuiltWorld(): () => void {
       revision: held.revision,
       actors: held.entries.map(entry => entry.id),
       stale: staleActors(level, held.entries),
+      settings: held.settings,
     })
   }
   const read = async () => {
@@ -95,14 +100,21 @@ export function followBuiltWorld(): () => void {
     const manifest = compiledManifestPath(folder)
     try {
       const fs = projectFs()
-      const [entry, text] = await Promise.all([
+      const [entry, text, settings] = await Promise.all([
         fs.stat(manifest),
         readText(fs, joinPath(folder, BUILT_WORLD_FILE)).catch(() => null),
+        readText(fs, joinPath(folder, BUILT_SETTINGS_FILE)).catch(() => null),
       ])
       if (mine !== serial) return
       held =
         entry?.kind === 'file' && text !== null
-          ? { scene, manifest, revision: fileRevision(manifest), entries: worldActorsIn(text) }
+          ? {
+              scene,
+              manifest,
+              revision: fileRevision(manifest),
+              entries: worldActorsIn(text),
+              settings,
+            }
           : null
     } catch (error) {
       // A world file that does not read is no build; another project opening is no fault.

@@ -35,8 +35,8 @@ import { useEditorStore } from './editor'
 /** The studio's own, as AI Desktop Studio ships it: both editors start with the same keys. */
 export const DEFAULT_PRESET: NavigationPreset = 'studio'
 
-/** Metres per second, and what the boost multiplies it by — AI Desktop Studio's bounds. */
-export const FLY_SPEED = { min: 0.5, max: 20, step: 0.5, initial: 4 }
+/** Metres per second, and what the boost multiplies it by: up to 200 m/s to cross a city. */
+export const FLY_SPEED = { min: 0.5, max: 200, step: 0.5, initial: 4 }
 export const BOOST_FACTOR = { min: 1, max: 10, step: 0.5, initial: 3 }
 
 /** The fly speed in force: the session's, as the snap bar's speed menu sets it, else the setting. */

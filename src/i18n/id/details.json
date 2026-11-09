@@ -518,7 +518,10 @@
       "withModels": "Dengan model-modelnya",
       "sharedStages_one": "{{count, number}} objek mengikuti tahap-tahap ini, termasuk objek ini: mengubahnya di sini juga mengubahnya untuk objek mana pun yang mengikutinya.",
       "sharedStages_many": "{{count, number}} objek mengikuti tahap-tahap ini, termasuk objek ini: mengubahnya di sini berlaku untuk semuanya.",
-      "sharedStages_other": "{{count, number}} objek mengikuti tahap-tahap ini, termasuk objek ini: mengubahnya di sini berlaku untuk semuanya."
+      "sharedStages_other": "{{count, number}} objek mengikuti tahap-tahap ini, termasuk objek ini: mengubahnya di sini berlaku untuk semuanya.",
+      "build": "Buat HLOD",
+      "rebuild": "Buat ulang HLOD",
+      "rebuildHint": "Membuat ulang model adegan yang terlihat dari jauh, dengan jarak ini. Berjalan di latar belakang: Anda bisa terus bekerja, baris di bawah layar menunjukkan kemajuannya."
     }
   }
 }

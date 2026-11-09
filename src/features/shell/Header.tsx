@@ -1,4 +1,4 @@
-import { mdiFullscreen, mdiFullscreenExit } from '@mdi/js'
+import { mdiCog, mdiFullscreen, mdiFullscreenExit } from '@mdi/js'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { STATUS_BUTTON } from '@/components/styles'
@@ -13,6 +13,7 @@ import { useBytes } from '@/hooks/useBytes'
 import { useEditorStore, writeLog } from '@/stores/editor'
 import { isLevelDirty, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
+import { COMMANDS } from './commands'
 import { MenuBar } from './MenuBar'
 import { ProjectSelect } from './ProjectSelect'
 
@@ -59,6 +60,16 @@ export function Header() {
             )}
           </span>
         )}
+        {/* In sight, not only at the foot of a menu or behind ⌘, : the author looked for it. */}
+        <ToolButton
+          icon={mdiCog}
+          label={t('settings.title')}
+          description={t('commands.appSettings.help')}
+          tooltip={TIP_LEFT}
+          variant="bar"
+          className="ms-2"
+          onClick={() => COMMANDS.projectSettings()}
+        />
       </div>
       <span className="grid w-(--sc-rail) shrink-0 place-items-center">
         <FullscreenButton />

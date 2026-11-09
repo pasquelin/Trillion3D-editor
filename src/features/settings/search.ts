@@ -44,11 +44,19 @@ type IndexedRun = { kind: 'fields' } & Omit<FieldRun, 'fields'> & {
 
 const compilerRuns = new WeakMap<EngineSchema, Record<string, FieldSchema>>()
 
+/**
+ * The scene's own business: its HLOD and its grids are set in Details of the scene, and a model's
+ * in its compile settings. A third place, here, as JSON typed by hand, only lost people.
+ */
+const SCENE_FIELDS = ['hlod', 'partitionGrid', 'partitionGrids', 'partitionScheme']
+
 /** The compiler's fields the window offers: one object per schema, as `shownFields` keeps them. */
 function compilerFields(schema: EngineSchema): Record<string, FieldSchema> {
   return cachedOn(compilerRuns, schema, () =>
     Object.fromEntries(
-      Object.entries(schema.compiler.properties).filter(([name]) => !BRIDGE_FIELDS.includes(name)),
+      Object.entries(schema.compiler.properties).filter(
+        ([name]) => !BRIDGE_FIELDS.includes(name) && !SCENE_FIELDS.includes(name),
+      ),
     ),
   )
 }
