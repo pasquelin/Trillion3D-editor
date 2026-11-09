@@ -110,7 +110,7 @@ export async function readModelObjects(source: string, options: Options): Promis
   return listed
 }
 
-type ObjectsRead = {
+export type ObjectsRead = {
   nodes: ModelObject[] | null
   error: string | null
   /** The page cannot run its compiler, which lists the nodes. */

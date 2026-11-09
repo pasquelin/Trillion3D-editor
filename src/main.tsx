@@ -16,6 +16,7 @@ import { startMaterialLive } from '@/features/material/materialLive'
 import { startLivePictures } from '@/features/image/livePublisher'
 import { startDocumentKinds } from '@/features/document/documentKinds'
 import { startFoliageAssetSync } from '@/features/foliage/foliageAssetSync'
+import { startModelPreparing } from '@/features/compile/prepareModels'
 import { guardUnsavedWork } from '@/features/shell/Document/unsavedDocuments'
 import { startDocumentsMemory } from '@/features/shell/documentsMemory'
 import { App } from './App'
@@ -27,6 +28,7 @@ startLivePictures()
 startDocumentKinds()
 startDocumentsMemory()
 startFoliageAssetSync()
+startModelPreparing()
 guardUnsavedWork(window)
 holdPageZoom(window)
 

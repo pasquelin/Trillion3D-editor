@@ -1,5 +1,8 @@
+import { useTranslation } from 'react-i18next'
 import { Button } from './Button'
+import { ProgressBar } from './ProgressBar'
 import { UiIcon } from './UiIcon'
+import { formatPercent } from '@/helpers/format'
 import { HINT_TOP } from '@/helpers/tooltip'
 
 /** A way out of an empty panel: what it says, and what it does. */
@@ -27,6 +30,12 @@ export type EmptyStateProps = {
    * Left as it came — it is quoted, not written.
    */
   detail?: string
+  /**
+   * How far the work the panel waits on has gone, 0 to 1: a bar and its percentage under the
+   * sentence, which names them. Absent where nothing measures the wait — a bar on a guess would
+   * promise what the studio cannot keep.
+   */
+  progress?: number
 }
 
 /**
@@ -35,11 +44,29 @@ export type EmptyStateProps = {
  * The actions are labels and callbacks rather than free nodes: every panel offers its way out
  * the same way, and a node would let each one grow its own button.
  */
-export function EmptyState({ icon, message, action, secondary, detail }: EmptyStateProps) {
+export function EmptyState({
+  icon,
+  message,
+  action,
+  secondary,
+  detail,
+  progress,
+}: EmptyStateProps) {
+  const { i18n } = useTranslation()
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
       <UiIcon path={icon} size={32} className="text-muted/40" />
       <p className="text-muted max-w-56 text-xs leading-relaxed">{message}</p>
+
+      {/* The figure under the bar rather than beside it: as it grows, nothing moves sideways. */}
+      {progress !== undefined && (
+        <div className="flex w-40 flex-col items-center gap-1.5">
+          <ProgressBar ratio={progress} label={message} className="w-full" />
+          <span className="text-muted text-tiny tabular-nums">
+            {formatPercent(progress, i18n.language)}
+          </span>
+        </div>
+      )}
 
       {detail !== undefined && detail !== '' && (
         <pre className="text-muted text-tiny m-0 max-w-72 break-words whitespace-pre-wrap">

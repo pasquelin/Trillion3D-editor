@@ -40,6 +40,11 @@ export type CompileJob = {
   /** Where it runs (`compileRoute.ts`), and where it was asked to: null let the editor choose. */
   runner: Runner
   asked: Runner | null
+  /**
+   * A scene's build (`startWorldCompile`): the world file it compiles, every model read from its
+   * source; none for a model's own compile.
+   */
+  world?: string
   state: CompileJobState
   /** The compiler's phase (`import`, `primitive`, `textures`…), or the editor's own step. */
   phase: string
@@ -49,6 +54,9 @@ export type CompileJob = {
   total: number | null
   log: CompileLogLine[]
   error: string | null
+  /** Failed by no fault of its own — its project left, the bridge gone —: a scene's opening tries
+   *  it again, where a stop or a compiler's failure stays as it is (`prepareModels`). */
+  interrupted?: boolean
   /** The compiled model's manifest, the `source` of a model actor, once written. */
   manifest: string | null
   files: number
@@ -120,6 +128,22 @@ export const isFinal = (job: CompileJob): boolean => FINAL_STATES.has(job.state)
  */
 export const openProjectJobs = (jobs: readonly CompileJob[]): CompileJob[] =>
   jobs.filter(job => isOpenProject(job.project))
+
+/**
+ * The newest compile among `jobs` in the open project that `test` takes — of a source, of a model
+ * folder —, or none: another project's model at the same path is another model. The newest stands
+ * first.
+ */
+export const newestCompileOf = (
+  jobs: readonly CompileJob[],
+  test: (job: CompileJob) => boolean,
+): CompileJob | null =>
+  // Found, not filtered: it runs at each progress tick of every job.
+  jobs.find(job => test(job) && isOpenProject(job.project)) ?? null
+
+/** The same, followed: what a model's tab shows of its compile while it waits on it. */
+export const useNewestCompile = (source: string): CompileJob | null =>
+  useCompileStore(state => newestCompileOf(state.jobs, job => job.source === source))
 
 /** Forgets the finished jobs of the list (`openProjectJobs`); the running ones stay. */
 export function clearFinishedJobs(): void {
