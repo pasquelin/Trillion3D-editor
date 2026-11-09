@@ -505,5 +505,148 @@
     "scaleHalf": "Yarıya indir (%50)",
     "scaleDouble": "İki katına çıkar (%200)",
     "scaleHint": "Tüm görüntüyü ve her katmanı yeniden örnekler: pikseller kendileri ölçeklenir, hiçbir şey kesilmez. Kesin bir boyut için Ayrıntılar › Görüntü bölümünde Yeniden örnekle açık olsun."
+  },
+  "imageFilter": {
+    "title": "Filtre",
+    "families": {
+      "threeD": "3B",
+      "blur": "Bulanıklık",
+      "noise": "Gürültü",
+      "pixelate": "Pikselleştirme",
+      "render": "Render",
+      "sharpen": "Güçlendirme",
+      "stylize": "Estetik",
+      "other": "Diğer"
+    },
+    "filters": {
+      "normalMap": "Yüksekliğten normal haritası",
+      "gaussianBlur": "Gauss bulanıklaştırma",
+      "motionBlur": "Yönlü bulanıklık",
+      "boxBlur": "Kutu bulanıklaştırma",
+      "addNoise": "Gürültü ekle",
+      "median": "Medyan",
+      "mosaic": "Mozaik",
+      "clouds": "Bulutlar",
+      "unsharpMask": "Belirginleştirme",
+      "sharpen": "Keskinleştirme",
+      "emboss": "Kabartma",
+      "findEdges": "Kenarları bul",
+      "highPass": "Yüksek geçiren",
+      "offset": "Kaydırma"
+    },
+    "rows": {
+      "normalMap": "Yüksekliğten normal haritası…",
+      "gaussianBlur": "Gauss bulanıklaştırma…",
+      "motionBlur": "Yönlü bulanıklık…",
+      "boxBlur": "Kutu bulanıklaştırma…",
+      "addNoise": "Gürültü ekle…",
+      "median": "Medyan…",
+      "mosaic": "Mozaik…",
+      "clouds": "Bulutlar…",
+      "unsharpMask": "Belirginleştirme…",
+      "emboss": "Kabartma…",
+      "highPass": "Yüksek geçiren…",
+      "offset": "Kaydırma…"
+    },
+    "hints": {
+      "normalMap": "Katmanın grisini yükseklik olarak okur ve bir malzeme için normal haritasına çevirir: açık olan yükselir, düz bir alan #8080ff verir.",
+      "gaussianBlur": "Katmanı her yönde eşit biçimde yumuşatır; yarıçap, her pikselin komşularıyla ne kadar karıştığını belirler.",
+      "motionBlur": "Katmanı bir yönde çizgilere çeker; hareket halinde çekilmiş bir fotoğraf gibi.",
+      "boxBlur": "Her pikseli çevresindeki bir karenin ortalaması yapar: kare şekillerle, daha sert bir bulanıklık.",
+      "addNoise": "Renklere rastgele bir tane ekler; saydamlığa dokunmaz.",
+      "median": "Her pikseli komşularının orta değeri yapar: noktacıkları ve gürültüyü giderir, kenarları keskin tutar.",
+      "mosaic": "Katmanı karelere böler; her kare, kapsadığı alanın ortalama rengindedir.",
+      "clouds": "Katmanı ön plan ile arka plan rengi arasındaki bulutlarla değiştirir. Kenarlarda birleşirler: doku dikişsiz tekrarlanır.",
+      "unsharpMask": "Her pikseli komşularının bulanıklığından uzaklaştırarak ayrıntıları ortaya çıkarır; eşik düz alanları etkilenmeden bırakır.",
+      "sharpen": "İnce ayrıntıları biraz, tek seferde ve ayar gerektirmeden güçlendirir.",
+      "emboss": "Katmanı bir taraftan aydınlatılmış gri bir kabartmaya çevirir: ışığa doğru yükselen yerler aydınlanır, kenarlar kendi rengini korur.",
+      "findEdges": "Rengin değiştiği yerleri, beyaz üzerinde koyu çizgilerle gösterir.",
+      "highPass": "Yalnızca orta griye göre ayrıntıları tutar: resmin üzerinde Kaplama olarak ayarlandığında onu daha keskin yapar.",
+      "offset": "Katmanın piksellerini kaydırır; bir kenardan çıkan diğerinden geri gelir. Yarıya kaydırılmış bir doku, ortasında dikişlerini gösterir; bunlar orada boyanarak silinebilir."
+    },
+    "settings": {
+      "radius": "Yarıçap (px)",
+      "amount": "Miktar (%)",
+      "threshold": "Eşik (seviye)",
+      "angle": "Açı (°)",
+      "distance": "Mesafe (px)",
+      "cell": "Hücre boyutu (px)",
+      "height": "Yükseklik (px)",
+      "horizontal": "Yatay (px)",
+      "vertical": "Dikey (px)",
+      "strength": "Yoğunluk (px)",
+      "blur": "Yumuşatma (px)",
+      "seed": "Tohum",
+      "monochromatic": "Tek renkli",
+      "invert": "Yüksekliği ters çevir",
+      "wrap": "Dikişsiz",
+      "distribution": "Dağılım",
+      "edges": "Kenarlar"
+    },
+    "settingHints": {
+      "normalMap": {
+        "strength": "Beyazın siyahın üstünde ne kadar yükseldiği, piksel cinsinden: büyüdükçe kabartma derinleşir.",
+        "blur": "Okumadan önce yüksekliği yumuşatır: daha az tümsek ve daha yumuşak bir yüzey. 0 her ayrıntıyı korur.",
+        "invert": "Parlak yerler yerine koyu yerler yükselir: çukurları açık renkli olan bir görüntü için.",
+        "wrap": "Kenarların ötesini, görüntü tekrarlanıyormuş gibi okur: döşenen bir dokuda dikiş olmaz."
+      },
+      "gaussianBlur": {
+        "radius": "Her pikselin komşularıyla ne kadar karıştığı, piksel cinsinden: 0,1 neredeyse yumuşatmaz, 250 her şekli siler."
+      },
+      "motionBlur": {
+        "angle": "Çizgilerin yönü, derece cinsinden: 0 yatay, 90 dikey.",
+        "distance": "Çizgilerin uzunluğu, piksel cinsinden."
+      },
+      "boxBlur": {
+        "radius": "Ortalaması alınan karenin pikselin her iki yanında ne kadar uzandığı, piksel cinsinden."
+      },
+      "addNoise": {
+        "amount": "Bir rengin ne kadar sapabileceği, tüm aralığın yüzdesi olarak.",
+        "distribution": "Düzgün: sapmalar eşit dağılır. Gauss: çoğu piksel az, birkaçı çok değişir.",
+        "monochromatic": "Kırmızı, yeşil ve mavide aynı değişiklik: renkli noktalar olmadan gri bir tane.",
+        "seed": "Gürültünün desenini belirler: aynı tohum aynı gürültüyü yeniden verir."
+      },
+      "median": {
+        "radius": "Her pikselin orta değerini aldığı komşuluğun boyutu: büyüdükçe daha fazla ayrıntıyı siler."
+      },
+      "mosaic": {
+        "cell": "Her karenin kenarı, piksel cinsinden."
+      },
+      "clouds": {
+        "seed": "Bulutların desenini belirler: aynı tohum aynı bulutları yeniden verir."
+      },
+      "unsharpMask": {
+        "amount": "Eklenen ayrıntı miktarı: %100’de her pikselin komşularından farkı iki katına çıkar.",
+        "radius": "Öne çıkarılan ayrıntıların boyutu: ince doku için küçük, biçimler için büyük.",
+        "threshold": "Bir pikselin keskinleştirilmeyeceği fark, 255 seviye üzerinden: gökyüzünü veya cildi pürüzsüz tutar."
+      },
+      "emboss": {
+        "angle": "Işığın geldiği yön, derece cinsinden: 0 sağdan, 90 yukarıdan.",
+        "height": "Karşılaştırılan iki pikselin arasındaki uzaklık, piksel cinsinden: arttıkça kenarlar daha kalın olur.",
+        "amount": "Kabartmanın derinliği: %100’ün üzerinde kenarlar daha belirgin çıkar."
+      },
+      "highPass": {
+        "radius": "Korunan ayrıntının boyutu: ince çizgiler için küçük, biçimler için büyük."
+      },
+      "offset": {
+        "horizontal": "Katmanın kaç piksel sağa kaydığı; negatifse sola. Genişliğin yarısı yan dikişleri ortaya getirir.",
+        "vertical": "Katmanın kaç piksel aşağı kaydığı; negatifse yukarı. Yüksekliğin yarısı üst ve alt dikişleri ortaya getirir.",
+        "edges": "Açıkta kalan kenarlarda ne görüneceği: diğer taraftan çıkan pikseller, uzatılmış kenar pikselleri veya saydamlık."
+      }
+    },
+    "choices": {
+      "uniform": "Düzgün",
+      "gaussian": "Gauss",
+      "wrap": "Diğer taraftan çıkan",
+      "repeat": "Uzatılmış kenar pikselleri",
+      "transparent": "Saydam"
+    },
+    "needs": {
+      "pixels": "Normal haritası katmanın renklerinden yapılır: maskesini değil, piksellerini boyayın.",
+      "last": "Önce bir filtre uygulayın: Son filtre, aynı ayarlarla onu yeniden uygular.",
+      "shader": "Bu filtrenin gölgelendiricileri bu grafik kartında derlenmiyor: hiçbir şey değiştirilmedi (nedeni konsolda yazıyor).",
+      "pending": "Önce Filtre menüsünden ayarlanacak bir filtre seçin."
+    },
+    "pending": "Görüntüde, uygulanacağı haliyle gösterilir, henüz hiçbir şey yazılmadan: seçenekler çubuğundaki ✓ uygular, ✕ vazgeçer. Başka bir aracı seçmek veya görüntüyü değiştirmek de onu iptal eder."
   }
 }

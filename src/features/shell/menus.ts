@@ -81,7 +81,12 @@ import {
   mdiVolumeHigh,
 } from '@mdi/js'
 import { KIND_ICON } from '@/features/content/kindStyle'
-import { IMAGE_EXPORT_MENU, IMAGE_MENU, IMAGE_VIEW_ROWS } from '@/features/image/imageMenus'
+import {
+  FILTER_MENU,
+  IMAGE_EXPORT_MENU,
+  IMAGE_MENU,
+  IMAGE_VIEW_ROWS,
+} from '@/features/image/imageMenus'
 import { SHOW_FLAGS, type ShowFlag } from '@/features/viewport/showFlags'
 import { bookmarkMissing } from '@/features/viewport/bookmarkRows'
 import {
@@ -652,8 +657,9 @@ export const MENUS: MenuDef[] = [
       },
     ],
   },
-  // A picture's tools and operations, while one is in front.
+  // A picture's tools and operations, and its filters, while one is in front.
   IMAGE_MENU,
+  FILTER_MENU,
   {
     id: 'actor',
     label: 'menus.actor',

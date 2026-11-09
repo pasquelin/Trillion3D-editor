@@ -34,14 +34,13 @@ import {
 } from '@/engines/canvas/commands'
 import { cropKeeping, resizeCanvasKeeping } from '@/engines/canvas/commandsSurfaces'
 import { cropRect } from '@/engines/canvas/crop'
-import type { PaintSurface } from '@/engines/canvas/canvasEngineSupport1'
-import type { PaintRefusal } from '@/engines/canvas/paintRule'
 import { newId } from '@/helpers/ids'
 import { cropFrameOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { noProject } from '@/stores/project'
 import {
   brushWith,
   COLOUR,
+  coloursOf,
   COORDINATE,
   editing,
   engineOf,
@@ -50,16 +49,16 @@ import {
   needActiveMask,
   openPathOf,
   POINT,
+  poured,
   report,
   SIDE,
   stackOf,
   together,
   withPath,
 } from './actionSupport'
-import type { CanvasHost } from './canvasHosts'
 import { newCaption, shapeName } from './components/layerWords'
 import { MAX_PICTURE_SIDE } from './imageFiles'
-import { cleared, GESTURE_WAIT, namesOf, nudgedSelection, throwRefusal } from './layerRules'
+import { cleared, namesOf, nudgedSelection } from './layerRules'
 import { movedSelection } from './selectionActions'
 
 /**
@@ -146,30 +145,6 @@ const colorsOf = (path: string) => {
   return { path, foreground: colourOf(brush.color), background: colourOf(background) }
 }
 
-/** Where a fill or a gradient by call lands: the layer, and its pixels or its mask. */
-type Poured = { layerId: string; surface: PaintSurface }
-
-/**
- * What the bucket and the gradient by call share: the layer named (default the active one)
- * refused as a fill is, the hand let go of the tab — the call lands after its drag, a step of its
- * own — then `lay`, refused naming the layer. Unnamed, the layer's mask while the tab paints it,
- * as the tools do by hand.
- */
-async function poured(
-  path: string | undefined,
-  layerId: string | undefined,
-  lay: (host: CanvasHost, chosen: string, aim: Poured) => PaintRefusal | null,
-) {
-  const { host, at } = await engineOf(path)
-  const layer = layerOf(at(), layerId)
-  const named = layerId === undefined ? {} : { layer }
-  const { surface } = cleared('fill', at(), stackOf(at()), named)
-  await host.handsFree(GESTURE_WAIT)
-  const chosen = at()
-  throwRefusal(lay(host, chosen, { layerId: layer.id, surface }), layer)
-  return report(chosen)
-}
-
 export const DRAW_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'image.fill',
@@ -183,7 +158,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noProject,
     run: ({ path, layerId, color }) =>
-      poured(path, layerId, (host, chosen, aim) => {
+      poured('fill', path, layerId, (host, chosen, aim) => {
         const ink = color === 'transparent' ? null : brushWith(chosen, { color }).color
         return host.fillLayer(aim.layerId, ink, aim.surface)
       }),
@@ -211,13 +186,14 @@ export const DRAW_ACTIONS: ActionDef[] = [
     run: async ({ path, layerId, from, to, foreground, background, opacity, kind, reverse }) => {
       if (from.x === to.x && from.y === to.y)
         throw new Error('from and to are the same point: a gradient needs two ends to run between')
-      return poured(path, layerId, (host, chosen, aim) => {
-        const brush = brushWith(chosen, { color: foreground, opacity })
+      return poured('fill', path, layerId, (host, chosen, aim) => {
         const tab = toolOf(useCanvasViews.getState(), chosen)
-        const given = background === undefined ? null : packedColour(background)
-        const back = given ?? tab.background
-        const [first, second] = (reverse ?? tab.reverse) ? [back, brush.color] : [brush.color, back]
-        const ink = { from: first, to: second, opacity: brush.opacity }
+        const pair = coloursOf(chosen, { foreground, background })
+        const [first, second] =
+          (reverse ?? tab.reverse)
+            ? [pair.background, pair.foreground]
+            : [pair.foreground, pair.background]
+        const ink = { from: first, to: second, opacity: brushWith(chosen, { opacity }).opacity }
         const line = { from, to, kind: kind ?? tab.gradient }
         return host.gradientLayer(aim.layerId, line, ink, aim.surface)
       })

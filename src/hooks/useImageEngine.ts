@@ -6,6 +6,7 @@ import { canvasEntryOf, useCanvases } from '@/stores/canvases'
 import {
   canvasViewOf,
   cropFrameOf,
+  filteringOf,
   selectionOf,
   toolOf,
   typingOf,
@@ -32,8 +33,12 @@ function pushSession(path: string, now: Views, before: Views | null): void {
   if (selection !== undefined) engine.setSelection(selection)
   const tool = toolOf(now, path)
   const was = before && toolOf(before, path)
-  if (!was || tool.armed !== was.armed || tool.sides !== was.sides) {
-    const { tool: armed, selection: region, shape } = engineToolOf(tool.armed)
+  // While a filter is being set the canvas only pans: a stroke, a move or a marquee would land
+  // under a result that does not show it.
+  const filtering = filteringOf(now, path) !== null
+  const wasFiltering = before !== null && filteringOf(before, path) !== null
+  if (!was || tool.armed !== was.armed || tool.sides !== was.sides || filtering !== wasFiltering) {
+    const { tool: armed, selection: region, shape } = engineToolOf(filtering ? 'hand' : tool.armed)
     // The region group's three marquees are one engine tool drawing three shapes; the shapes
     // group's six, one tool drawing six.
     if (region) engine.setSelectionShape(region)

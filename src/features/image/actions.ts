@@ -42,6 +42,7 @@ import {
 import type { CanvasHost } from './canvasHosts'
 import { ZOOM_STEPS, zoomCanvas } from './canvasView'
 import { DRAW_ACTIONS } from './drawActions'
+import { FILTER_ACTIONS } from './filterActions'
 import {
   freePicture,
   MAX_PICTURE_SIDE,
@@ -237,7 +238,7 @@ const PICTURE_ACTIONS: ActionDef[] = [
     name: 'image.get',
     title: 'actions.image.get',
     description:
-      'Describes a picture as the image editor holds it: its size in pixels, its layers bottom first (id, name, kind, visible, opacity, blend, locks, place; a group’s children, a text’s words and type, a shape’s paint, an adjustment’s values) and the active one, its guides, the box of its selection, the crop frame drawn (cropFrame: x, y, width, height, or null), whether it is open and unsaved, its undo and redo steps, where image.save writes it (over a PNG, beside any other picture) and whether a <name>.ora goes beside it, the armed tool and selection mode, whether the selection is soft (softSelection: some pixels only partly selected), the wand’s options (tolerance, contiguous, antiAlias, sampleAll), the gradient the tool lays (gradient: kind, reverse), how far Image › Modify the selection reaches (modifyBy), the brush, the blur and sharpen strength, the zoom and what the view shows (rulers, guides, snapping, pixel grid).',
+      'Describes a picture as the image editor holds it: its size in pixels, its layers bottom first (id, name, kind, visible, opacity, blend, locks, place; a group’s children, a text’s words and type, a shape’s paint, an adjustment’s values) and the active one, its guides, the box of its selection, the crop frame drawn (cropFrame: x, y, width, height, or null), the filter being set (filtering: filter and settings, or null; image.showFilter), whether it is open and unsaved, its undo and redo steps, where image.save writes it (over a PNG, beside any other picture) and whether a <name>.ora goes beside it, the armed tool and selection mode, whether the selection is soft (softSelection: some pixels only partly selected), the wand’s options (tolerance, contiguous, antiAlias, sampleAll), the gradient the tool lays (gradient: kind, reverse), how far Image › Modify the selection reaches (modifyBy), the brush, the blur and sharpen strength, the zoom and what the view shows (rulers, guides, snapping, pixel grid).',
     input: withPath({}),
     risk: 'read',
     unavailable: noProject,
@@ -459,5 +460,6 @@ export const IMAGE_ACTIONS: ActionDef[] = [
   ...ADJUSTMENT_ACTIONS,
   ...SELECTION_ACTIONS,
   ...DRAW_ACTIONS,
+  ...FILTER_ACTIONS,
   ...TRANSFORM_ACTIONS,
 ]

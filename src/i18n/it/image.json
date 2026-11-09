@@ -505,5 +505,148 @@
     "scaleHalf": "Dimezza (50%)",
     "scaleDouble": "Raddoppia (200%)",
     "scaleHint": "Ricampiona l’intera immagine e ogni livello: i pixel stessi cambiano scala, nulla viene tagliato. Per una dimensione precisa, Dettagli › Immagine con Ricampiona attivo."
+  },
+  "imageFilter": {
+    "title": "Filtro",
+    "families": {
+      "threeD": "3D",
+      "blur": "Sfocatura",
+      "noise": "Rumore",
+      "pixelate": "Pixelizzazione",
+      "render": "Rendering",
+      "sharpen": "Nitidezza",
+      "stylize": "Stilizzazione",
+      "other": "Varie"
+    },
+    "filters": {
+      "normalMap": "Mappa normali da altezza",
+      "gaussianBlur": "Sfocatura gaussiana",
+      "motionBlur": "Sfocatura direzionale",
+      "boxBlur": "Sfocatura rettangolare",
+      "addNoise": "Aggiunta di rumore",
+      "median": "Mediana",
+      "mosaic": "Mosaico",
+      "clouds": "Nuvole",
+      "unsharpMask": "Maschera di contrasto",
+      "sharpen": "Nitidezza",
+      "emboss": "Goffratura",
+      "findEdges": "Trova contorni",
+      "highPass": "Passa-alto",
+      "offset": "Scostamento"
+    },
+    "rows": {
+      "normalMap": "Mappa normali da altezza…",
+      "gaussianBlur": "Sfocatura gaussiana…",
+      "motionBlur": "Sfocatura direzionale…",
+      "boxBlur": "Sfocatura rettangolare…",
+      "addNoise": "Aggiunta di rumore…",
+      "median": "Mediana…",
+      "mosaic": "Mosaico…",
+      "clouds": "Nuvole…",
+      "unsharpMask": "Maschera di contrasto…",
+      "emboss": "Goffratura…",
+      "highPass": "Passa-alto…",
+      "offset": "Scostamento…"
+    },
+    "hints": {
+      "normalMap": "Legge il grigio del livello come un’altezza e ne fa una mappa normali per un materiale: il chiaro sale, una zona piatta dà #8080ff.",
+      "gaussianBlur": "Ammorbidisce il livello allo stesso modo in tutte le direzioni; il raggio indica fino a dove ogni pixel si mescola ai suoi vicini.",
+      "motionBlur": "Allunga il livello in scie in una direzione, come una foto scattata in movimento.",
+      "boxBlur": "Fa di ogni pixel la media di un quadrato che lo circonda: una sfocatura più dura, con forme quadrate.",
+      "addNoise": "Aggiunge una grana casuale ai colori, senza toccare la trasparenza.",
+      "median": "Dà a ogni pixel il valore mediano dei suoi vicini: elimina i punti isolati e il rumore, mantiene nitidi i bordi.",
+      "mosaic": "Divide il livello in quadrati, ognuno del colore medio di ciò che copre.",
+      "clouds": "Sostituisce il livello con nuvole tra il colore di primo piano e quello di sfondo. Si raccordano ai bordi: la texture si ripete senza cuciture.",
+      "unsharpMask": "Rafforza i dettagli allontanando ogni pixel dalla sfocatura dei suoi vicini; la soglia risparmia le zone lisce.",
+      "sharpen": "Rafforza un po’ i dettagli fini, in un colpo solo, senza nulla da regolare.",
+      "emboss": "Trasforma il livello in un rilievo grigio illuminato da un lato: ciò che sale verso la luce si schiarisce, i bordi mantengono il loro colore.",
+      "findEdges": "Traccia in scuro, su bianco, i punti in cui il colore cambia.",
+      "highPass": "Conserva solo i dettagli, su grigio medio: impostato su Sovrapponi sopra l’immagine, la rende più nitida.",
+      "offset": "Sposta i pixel del livello; ciò che esce da un lato rientra dall’altro. Spostata di metà, una texture mostra le sue cuciture al centro, dove si possono cancellare."
+    },
+    "settings": {
+      "radius": "Raggio (px)",
+      "amount": "Quantità (%)",
+      "threshold": "Soglia (livelli)",
+      "angle": "Angolo (°)",
+      "distance": "Distanza (px)",
+      "cell": "Dimensione delle celle (px)",
+      "height": "Altezza (px)",
+      "horizontal": "Orizzontale (px)",
+      "vertical": "Verticale (px)",
+      "strength": "Intensità (px)",
+      "blur": "Sfocatura (px)",
+      "seed": "Seed",
+      "monochromatic": "Monocromatico",
+      "invert": "Inverti altezza",
+      "wrap": "Senza cuciture",
+      "distribution": "Distribuzione",
+      "edges": "Bordi"
+    },
+    "settingHints": {
+      "normalMap": {
+        "strength": "L’altezza del bianco sopra il nero, in pixel: più è grande, più il rilievo è marcato.",
+        "blur": "Ammorbidisce l’altezza prima di leggerla: meno protuberanze, e più dolci. 0 conserva ogni dettaglio.",
+        "invert": "Lo scuro sale invece del chiaro: per un’immagine in cui le cavità sono chiare.",
+        "wrap": "Legge oltre i bordi come se l’immagine si ripetesse: nessuna cucitura su una texture che si ripete."
+      },
+      "gaussianBlur": {
+        "radius": "Fino a dove ogni pixel si mescola ai suoi vicini, in pixel: 0,1 la ammorbidisce appena, 250 cancella ogni forma."
+      },
+      "motionBlur": {
+        "angle": "La direzione delle scie, in gradi: 0 in orizzontale, 90 in verticale.",
+        "distance": "La lunghezza delle scie, in pixel."
+      },
+      "boxBlur": {
+        "radius": "Fino a dove il quadrato mediato si estende da ciascun lato del pixel, in pixel."
+      },
+      "addNoise": {
+        "amount": "Di quanto un colore può discostarsi, in percentuale dell’intera gamma.",
+        "distribution": "Uniforme: gli scarti sono distribuiti in modo uguale. Gaussiana: la maggior parte dei pixel cambia poco, alcuni molto.",
+        "monochromatic": "La stessa variazione su rosso, verde e blu: una grana grigia, senza punti colorati.",
+        "seed": "Sceglie la distribuzione casuale della grana: lo stesso seed riproduce di nuovo la stessa grana."
+      },
+      "median": {
+        "radius": "La dimensione dell’intorno da cui ogni pixel prende il valore mediano: più è grande, più dettagli cancella."
+      },
+      "mosaic": {
+        "cell": "Il lato di ogni quadrato, in pixel."
+      },
+      "clouds": {
+        "seed": "Sceglie la distribuzione casuale delle nuvole: lo stesso seed riproduce di nuovo le stesse nuvole."
+      },
+      "unsharpMask": {
+        "amount": "Quanto dettaglio viene aggiunto: al 100%, la differenza di ogni pixel con i suoi vicini raddoppia.",
+        "radius": "La dimensione dei dettagli messi in risalto: piccola per la grana fine, grande per le forme.",
+        "threshold": "La differenza, in livelli su 255, al di sotto della quale un pixel non viene accentuato: mantiene lisci il cielo o la pelle."
+      },
+      "emboss": {
+        "angle": "Da dove viene la luce, in gradi: 0 da destra, 90 dall’alto.",
+        "height": "La distanza tra i due pixel confrontati, in pixel: più è grande, più spessi sono i bordi.",
+        "amount": "La profondità del rilievo: oltre il 100%, i bordi risaltano di più."
+      },
+      "highPass": {
+        "radius": "La dimensione dei dettagli conservati: piccola per i contorni sottili, grande per le forme."
+      },
+      "offset": {
+        "horizontal": "Di quanti pixel il livello si sposta verso destra; negativo, verso sinistra. La metà della larghezza porta le cuciture laterali al centro.",
+        "vertical": "Di quanti pixel il livello si sposta verso il basso; negativo, verso l’alto. La metà dell’altezza porta le cuciture di alto e basso al centro.",
+        "edges": "Cosa appare sui bordi scoperti: ciò che è uscito dall’altro lato, i pixel del bordo allungati, oppure la trasparenza."
+      }
+    },
+    "choices": {
+      "uniform": "Uniforme",
+      "gaussian": "Gaussiana",
+      "wrap": "Ciò che esce dall’altro lato",
+      "repeat": "Pixel del bordo allungati",
+      "transparent": "Trasparente"
+    },
+    "needs": {
+      "pixels": "Una mappa di normali si crea con i colori del livello: dipingi i suoi pixel anziché la sua maschera.",
+      "last": "Applica prima un filtro: Ultimo filtro lo riapplica con le stesse impostazioni.",
+      "shader": "Gli shader di questo filtro non si compilano su questa scheda grafica: non è stato cambiato nulla (la console spiega perché).",
+      "pending": "Scegli prima un filtro da regolare nel menu Filtro."
+    },
+    "pending": "Mostrato sull’immagine come verrà applicato, senza scrivere ancora nulla: ✓ nella barra delle opzioni lo applica, ✕ lo abbandona. Scegliere un altro strumento o modificare l’immagine lo abbandona anche."
   }
 }

@@ -180,9 +180,9 @@ export abstract class CanvasLayerTree extends CanvasReconciliation {
       const layer = layerById(state, clip.baseId)
       if (!base || !layer) continue
 
-      // The base's texture as it is now: a crop, a turn or a resample swaps it (`retexture`), and
-      // a stencil left on the old one cut by a texture already freed.
-      clip.sprite.texture = base.texture
+      // What the base shows now: a crop, a turn or a resample swaps it (`retexture`), and a
+      // stencil left on the old one cut by a texture already freed; a filter's preview stands in.
+      clip.sprite.texture = base.sprite.texture
       // From the state, through the one placement path the engine has: a second one would drift.
       this.place(clip.sprite, layer.transform, base.texture)
       // A stencil is only as strong as the base it stands for: hiding the base has to hide what

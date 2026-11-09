@@ -509,7 +509,12 @@
       "selectAdjustment": "Seleziona una regolazione di un livello",
       "rotate": "Ruota un’immagine",
       "flip": "Ribalta un’immagine o dei livelli",
-      "resizeImage": "Cambia la dimensione di un’immagine (ricampiona)"
+      "resizeImage": "Cambia la dimensione di un’immagine (ricampiona)",
+      "applyFilter": "Applica un filtro a un’immagine",
+      "repeatFilter": "Riapplica l’ultimo filtro",
+      "showFilter": "Imposta un filtro su un’immagine",
+      "setFilter": "Modifica le impostazioni del filtro in corso",
+      "cancelFilter": "Abbandona il filtro in corso di regolazione"
     },
     "sound": {
       "setRealtime": "Suono in tempo reale",

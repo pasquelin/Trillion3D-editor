@@ -37,6 +37,10 @@ export type PaintRefusal =
   | 'gradeNoWebGL'
   /** A merge into a layer whose look depends on what is under it: its blend is not normal. */
   | 'mergeBlend'
+  /** A normal map's: it reads a layer's colours as height, and a mask holds none. */
+  | 'filterMask'
+  /** A filter whose shaders did not compile on this GPU: nothing was drawn, nor written. */
+  | 'filterBroken'
 
 /**
  * Whether `layer` of `state` takes paint, on its pixels or on its mask: never a group, nothing

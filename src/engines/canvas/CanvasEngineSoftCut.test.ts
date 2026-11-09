@@ -156,6 +156,22 @@ describe('a write under a soft selection', () => {
     }
   })
 
+  // The Filter menu writes as every tool does: its result faded along the edge, applied or shown.
+  it('fades a filter applied, and the one previewed, along its edge', async () => {
+    const { engine, patches } = await under(feathered(), 'move')
+
+    expect(engine.previewFilter(null, { filter: 'gaussianBlur', radius: 2 })).toBeNull()
+    const previewed = fades()
+    engine.endFilterPreview()
+    texturesFromHere()
+    expect(engine.filterLayer(null, { filter: 'gaussianBlur', radius: 2 })).toBeNull()
+
+    expect(previewed).toHaveLength(1)
+    expect(fades()).toHaveLength(1)
+    // The preview made no entry; the filter applied, one.
+    expect(patches).toHaveLength(1)
+  })
+
   it('cuts with the selection’s own cells, laid where it was drawn', async () => {
     const soft = feathered()
     const { host } = await under(soft, 'brush')

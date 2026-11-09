@@ -505,5 +505,148 @@
     "scaleHalf": "Giảm một nửa (50 %)",
     "scaleDouble": "Nhân đôi (200 %)",
     "scaleHint": "Lấy mẫu lại toàn bộ hình ảnh và mọi layer: chính các pixel được co giãn, không có gì bị cắt. Để có kích thước chính xác, dùng Chi tiết › Hình ảnh với Lấy mẫu lại bật."
+  },
+  "imageFilter": {
+    "title": "Bộ lọc",
+    "families": {
+      "threeD": "3D",
+      "blur": "Mờ",
+      "noise": "Tiếng ồn",
+      "pixelate": "Pixelization",
+      "render": "Kết xuất",
+      "sharpen": "Tăng cường",
+      "stylize": "Phong cách hóa",
+      "other": "Khác"
+    },
+    "filters": {
+      "normalMap": "Bản đồ pháp tuyến từ độ cao",
+      "gaussianBlur": "Làm mờ Gauss",
+      "motionBlur": "Làm mờ theo hướng",
+      "boxBlur": "Làm mờ hộp",
+      "addNoise": "Thêm tiếng ồn",
+      "median": "Trung vị",
+      "mosaic": "Khảm",
+      "clouds": "Mây",
+      "unsharpMask": "Làm nét tương phản",
+      "sharpen": "Độ sắc",
+      "emboss": "Dập nổi",
+      "findEdges": "Tìm cạnh",
+      "highPass": "Lọc thông cao",
+      "offset": "Chuyên chệch"
+    },
+    "rows": {
+      "normalMap": "Bản đồ pháp tuyến từ độ cao…",
+      "gaussianBlur": "Làm mờ Gauss…",
+      "motionBlur": "Làm mờ theo hướng…",
+      "boxBlur": "Làm mờ hộp…",
+      "addNoise": "Thêm tiếng ồn…",
+      "median": "Trung vị…",
+      "mosaic": "Khảm…",
+      "clouds": "Mây…",
+      "unsharpMask": "Làm nét tương phản…",
+      "emboss": "Dập nổi…",
+      "highPass": "Lọc thông cao…",
+      "offset": "Chuyên chệch…"
+    },
+    "hints": {
+      "normalMap": "Đọc độ xám của layer như độ cao rồi biến nó thành bản đồ pháp tuyến cho vật liệu: vùng sáng nhô lên, vùng phẳng cho #8080ff.",
+      "gaussianBlur": "Làm mờ layer đều theo mọi hướng; bán kính cho biết mỗi pixel hòa trộn với các pixel lân cận xa đến đâu.",
+      "motionBlur": "Kéo giãn layer thành các vệt theo một hướng, như một bức ảnh chụp khi đang chuyển động.",
+      "boxBlur": "Lấy trung bình của một hình vuông quanh mỗi pixel: làm mờ mạnh hơn, với các hình dạng vuông.",
+      "addNoise": "Thêm một hạt ngẫu nhiên vào màu sắc, không đụng đến độ trong suốt.",
+      "median": "Gán cho mỗi pixel giá trị ở giữa của các pixel lân cận: loại bỏ các đốm lẻ và nhiễu, giữ các cạnh sắc nét.",
+      "mosaic": "Cắt layer thành các ô vuông, mỗi ô mang màu trung bình của phần nó che phủ.",
+      "clouds": "Thay layer bằng mây giữa màu tiền cảnh và màu nền. Chúng khớp nhau ở các cạnh: kết cấu lặp lại không có đường nối.",
+      "unsharpMask": "Làm nổi chi tiết bằng cách đẩy mỗi pixel ra xa độ mờ của các pixel lân cận; ngưỡng bỏ qua các vùng trơn.",
+      "sharpen": "Làm nổi chi tiết nhỏ một chút, ngay lập tức, không cần cài đặt gì.",
+      "emboss": "Biến layer thành một bề mặt nổi màu xám được chiếu sáng từ một phía: phần nhô về phía ánh sáng thì sáng lên, các cạnh giữ màu của chúng.",
+      "findEdges": "Vẽ các đường tối, trên nền trắng, tại những chỗ màu thay đổi.",
+      "highPass": "Chỉ giữ chi tiết, trên nền xám trung bình: đặt ở chế độ Phủ lên trên ảnh thì ảnh sẽ sắc nét hơn.",
+      "offset": "Dịch chuyển các pixel của layer; phần ra khỏi một bên sẽ quay lại ở bên kia. Dịch đi một nửa, một kết cấu sẽ lộ các đường nối ở giữa, nơi có thể tô để xóa chúng."
+    },
+    "settings": {
+      "radius": "Bán kính (px)",
+      "amount": "Số lượng (%)",
+      "threshold": "Ngưỡng (mức)",
+      "angle": "Góc (°)",
+      "distance": "Khoảng cách (px)",
+      "cell": "Kích thước ô (px)",
+      "height": "Chiều cao (px)",
+      "horizontal": "Ngang (px)",
+      "vertical": "Dọc (px)",
+      "strength": "Cường độ (px)",
+      "blur": "Làm mềm (px)",
+      "seed": "Seed",
+      "monochromatic": "Đơn sắc",
+      "invert": "Đảo ngược độ cao",
+      "wrap": "Liền mạch",
+      "distribution": "Phân bố",
+      "edges": "Biên"
+    },
+    "settingHints": {
+      "normalMap": {
+        "strength": "Độ cao của màu trắng so với màu đen, tính bằng pixel: càng lớn thì độ nổi càng sâu.",
+        "blur": "Làm mềm độ cao trước khi đọc: ít gồ ghề hơn và mượt hơn. 0 giữ mọi chi tiết.",
+        "invert": "Tối nổi lên thay vì sáng: dành cho ảnh có phần lõm màu sáng.",
+        "wrap": "Đọc vượt qua các cạnh như thể ảnh được lặp lại: không có đường nối trên kết cấu được lặp lại."
+      },
+      "gaussianBlur": {
+        "radius": "Mỗi pixel hòa trộn với các pixel lân cận xa đến đâu, tính bằng pixel: 0,1 làm mờ gần như không đổi, 250 xóa mọi hình dạng."
+      },
+      "motionBlur": {
+        "angle": "Hướng của các vệt, tính bằng độ: 0 là ngang, 90 là dọc.",
+        "distance": "Độ dài của các vệt, tính bằng pixel."
+      },
+      "boxBlur": {
+        "radius": "Hình vuông được lấy trung bình vươn ra mỗi bên của pixel bao xa, tính bằng pixel."
+      },
+      "addNoise": {
+        "amount": "Một màu có thể lệch đi bao nhiêu, tính theo phần trăm toàn bộ dải giá trị.",
+        "distribution": "Đều: các độ lệch được chia đều. Gauss: đa số pixel đổi ít, một số ít đổi nhiều.",
+        "monochromatic": "Cùng một độ lệch cho đỏ, lục và lam: hạt xám, không có đốm màu.",
+        "seed": "Chọn cách tạo hạt nhiễu: cùng một seed sẽ cho lại đúng hạt nhiễu đó."
+      },
+      "median": {
+        "radius": "Kích thước vùng lân cận mà mỗi điểm ảnh lấy giá trị trung vị: càng lớn, càng xóa nhiều chi tiết."
+      },
+      "mosaic": {
+        "cell": "Cạnh của mỗi ô vuông, tính bằng điểm ảnh."
+      },
+      "clouds": {
+        "seed": "Chọn cách tạo mây: cùng một seed sẽ cho lại đúng những đám mây đó."
+      },
+      "unsharpMask": {
+        "amount": "Mức chi tiết được thêm vào: ở 100 %, độ chênh lệch của mỗi điểm ảnh với các điểm lân cận tăng gấp đôi.",
+        "radius": "Kích thước các chi tiết được làm nổi: nhỏ cho hạt mịn, lớn cho hình khối.",
+        "threshold": "Độ chênh lệch, tính theo mức trên 255, mà dưới đó điểm ảnh không được làm nổi: giữ cho bầu trời hoặc da mịn."
+      },
+      "emboss": {
+        "angle": "Ánh sáng đến từ đâu, tính bằng độ: 0 từ bên phải, 90 từ phía trên.",
+        "height": "Khoảng cách giữa hai điểm ảnh được so sánh, tính bằng điểm ảnh: càng xa, viền càng dày.",
+        "amount": "Độ sâu của phù điêu: vượt 100 %, các viền nổi bật hơn."
+      },
+      "highPass": {
+        "radius": "Kích thước chi tiết được giữ lại: nhỏ cho đường viền mảnh, lớn cho hình khối."
+      },
+      "offset": {
+        "horizontal": "Layer dịch sang phải bao nhiêu điểm ảnh; số âm thì sang trái. Bằng một nửa chiều rộng sẽ đưa các đường nối hai cạnh bên vào giữa.",
+        "vertical": "Layer dịch xuống bao nhiêu điểm ảnh; số âm thì lên trên. Bằng một nửa chiều cao sẽ đưa các đường nối phía trên và phía dưới vào giữa.",
+        "edges": "Những gì hiện ra ở các cạnh bị lộ: phần đã tràn sang phía bên kia, các điểm ảnh ở mép được kéo giãn, hoặc trong suốt."
+      }
+    },
+    "choices": {
+      "uniform": "Đồng đều",
+      "gaussian": "Gauss",
+      "wrap": "Phần đi ra phía bên kia",
+      "repeat": "Điểm ảnh ở mép được kéo giãn",
+      "transparent": "Trong suốt"
+    },
+    "needs": {
+      "pixels": "Bản đồ pháp tuyến được tạo từ màu của layer: hãy vẽ lên điểm ảnh của nó thay vì mặt nạ của nó.",
+      "last": "Hãy áp dụng một bộ lọc trước: Bộ lọc cuối cùng sẽ áp dụng lại với cùng cài đặt.",
+      "shader": "Shader của bộ lọc này không biên dịch được trên card đồ họa này: chưa thay đổi gì (console cho biết lý do).",
+      "pending": "Trước hết hãy chọn một bộ lọc để chỉnh trong menu Bộ lọc."
+    },
+    "pending": "Hiển thị trên ảnh đúng như sẽ được áp dụng, chưa ghi gì: ✓ trên thanh tùy chọn sẽ áp dụng, ✕ sẽ hủy bỏ. Chọn một công cụ khác hoặc sửa ảnh cũng hủy bỏ nó."
   }
 }

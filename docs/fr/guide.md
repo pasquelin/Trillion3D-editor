@@ -607,6 +607,40 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   enregistré les compose comme l'écran. Une image enregistrée avant garde ses anciens calques de
   réglage, qui règlent encore tout ce qui est dessous, se règlent comme avant et se dosent par
   leur opacité.
+- **Filtres** : le menu **Filtre** applique un filtre au calque actif, ou à son masque quand on
+  peint le masque, et seulement dans la sélection s'il y en a une. C'est une étape d'annulation.
+  Un filtre qui a des réglages (son nom finit par « … ») ne s'applique pas tout de suite : ses
+  réglages s'ouvrent en haut de **Détails**, dans une section à son nom, et chaque réglage se voit
+  aussitôt sur la toile, qu'on peut toujours zoomer et déplacer (un glisser sur la toile la
+  déplace, comme la main). Comme pour un recadrage, **✓** dans la barre d'options (ou ⏎) applique
+  le filtre, **✕** (ou Échap) l'abandonne : le calque reprend ses pixels, la sélection reste. Le
+  filtre est aussi abandonné, jamais appliqué, si l'on change d'outil, passe du masque aux pixels,
+  modifie l'image (une annulation, un autre calque choisi) ou choisit un autre filtre ; changer
+  d'onglet le laisse en attente sur son image, comme un cadre de recadrage. Un filtre s'ouvre sur
+  ses derniers réglages. **Dernier filtre** refait le dernier filtre avec les mêmes réglages : ⌃⌥F
+  sur Mac (⌃⌘F, la touche de Photoshop, met la fenêtre en plein écran et n'arrive jamais à la
+  page ; ⌥⌘F est la recherche de Chrome), Ctrl+Alt+F ailleurs — les mêmes touches partout.
+  Les filtres, choisis pour les textures de jeu :
+  - **3D** › **Carte de normales depuis la hauteur** : le gris du calque devient une carte de
+    normales, vert vers le haut comme dans glTF ; une zone plate donne #8080ff. Intensité,
+    adoucissement, inverser la hauteur, sans couture (pour une texture qui se répète) ;
+  - **Flou** › **Flou gaussien** (rayon), **Flou directionnel** (angle, distance), **Flou
+    rectangulaire** (rayon). Au bord du calque, le bord se répète ;
+  - **Bruit** › **Ajout de bruit** (quantité, uniforme ou gaussienne, monochromatique, graine),
+    **Médiane** (rayon) ;
+  - **Pixellisation** › **Mosaïque** (taille des cases) ;
+  - **Rendu** › **Nuages** : des nuages entre le premier plan et l'arrière-plan, qui se
+    raccordent sur les bords (graine) ;
+  - **Renforcement** › **Accentuation** (quantité, rayon, seuil), **Netteté** (sans réglage) ;
+  - **Esthétiques** › **Estampage** (angle, hauteur, quantité), **Tracé des contours** ;
+  - **Divers** › **Passe-haut** (rayon), **Décalage** (horizontal, vertical, bords) : décalée de
+    moitié, ce qu'il propose d'abord, une texture montre ses coutures au milieu, où on les efface.
+
+  Un filtre est grisé là où on ne peut pas peindre (pixels verrouillés, texte, forme, groupe,
+  calque de réglage), et sa bulle dit quoi faire ; la carte de normales l'est aussi sur un masque.
+  Sur un calque à transparence verrouillée, les couleurs changent et chaque pixel garde sa
+  transparence.
+
 - **Exporter** : Fichier › **Exporter l'image** écrit, à côté de l'image et sous un nom libre (rien
   n'est écrasé), un PNG, un JPEG (100, 90 ou 70 %, le transparent sur blanc), un WebP (90 ou
   70 %) ou un `.psd` Photoshop avec ses calques (nom, opacité, fusion, visibilité, écrêtage, le
@@ -674,7 +708,10 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   `resizeCanvas`, `clearGuides`), masques (`image.addMask`, `setMask`, `invertMask`,
   `applyMask`, `deleteMask`), réglages d’un calque (`image.addAdjustment`, `setAdjustment`,
   `removeAdjustment`, `moveAdjustment`, `selectAdjustment`), vue (`image.zoom`, `setView`), rotation, symétrie et taille (`image.rotate`, `flip`,
-  `resizeImage`), `image.undo`, `image.redo`, `image.save`, export (`image.exportPng`,
+  `resizeImage`), filtres (`image.applyFilter` : le filtre et ses réglages, chacun à son défaut
+  quand il manque, ou sans filtre celui en cours de réglage ; `repeatFilter` ; `showFilter` le
+  règle comme une personne, `setFilter` change ses réglages, `cancelFilter` l'abandonne),
+  `image.undo`, `image.redo`, `image.save`, export (`image.exportPng`,
   `exportJpeg`, `exportWebp`, `exportPsd`).
 
 ## Les sons

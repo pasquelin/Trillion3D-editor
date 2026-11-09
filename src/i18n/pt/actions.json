@@ -509,7 +509,12 @@
       "selectAdjustment": "Selecionar um ajuste de camada",
       "rotate": "Girar uma imagem",
       "flip": "Espelhar uma imagem ou camadas",
-      "resizeImage": "Redimensionar uma imagem (reamostrar)"
+      "resizeImage": "Redimensionar uma imagem (reamostrar)",
+      "applyFilter": "Aplicar um filtro a uma imagem",
+      "repeatFilter": "Aplicar novamente o último filtro",
+      "showFilter": "Definir um filtro em uma imagem",
+      "setFilter": "Alterar as configurações do filtro em definição",
+      "cancelFilter": "Cancelar o filtro em definição"
     },
     "sound": {
       "setRealtime": "Som em tempo real",

@@ -377,6 +377,7 @@ beforeEach(() => {
   gpu.gradients = []
   gpu.loaded = []
   gpu.extracted = []
+  gpu.refuseCompile = false
   gpu.sampled = []
   gpu.pixels = [0, 0, 0, 0]
   gpu.resizes = 0
@@ -606,6 +607,7 @@ export {
   dabsPiled,
   doubleClick,
   drag,
+  drawsTexture,
   extractedBytes,
   fallbackColors,
   flushMicrotasks,

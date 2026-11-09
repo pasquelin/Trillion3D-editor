@@ -505,5 +505,148 @@
     "scaleHalf": "Halbieren (50 %)",
     "scaleDouble": "Verdoppeln (200 %)",
     "scaleHint": "Tastet das gesamte Bild und jede Ebene neu ab: Die Pixel selbst werden skaliert, nichts wird abgeschnitten. Für eine genaue Größe: Details › Bild, mit aktiviertem Neu abtasten."
+  },
+  "imageFilter": {
+    "title": "Filter",
+    "families": {
+      "threeD": "3D",
+      "blur": "Weichzeichnen",
+      "noise": "Rauschen",
+      "pixelate": "Verpixeln",
+      "render": "Rendern",
+      "sharpen": "Schärfen",
+      "stylize": "Stilisierung",
+      "other": "Sonstiges"
+    },
+    "filters": {
+      "normalMap": "Normalenkarte aus Höhe",
+      "gaussianBlur": "Gaußscher Weichzeichner",
+      "motionBlur": "Richtungsweichzeichner",
+      "boxBlur": "Rechteckweichzeichner",
+      "addNoise": "Rauschen hinzufügen",
+      "median": "Medianfilter",
+      "mosaic": "Mosaik",
+      "clouds": "Wolken",
+      "unsharpMask": "Unscharfmaskierung",
+      "sharpen": "Schärfen",
+      "emboss": "Prägung",
+      "findEdges": "Kanten finden",
+      "highPass": "Hochpass",
+      "offset": "Versatz"
+    },
+    "rows": {
+      "normalMap": "Normalenkarte aus Höhe…",
+      "gaussianBlur": "Gaußscher Weichzeichner…",
+      "motionBlur": "Richtungsweichzeichner…",
+      "boxBlur": "Rechteckweichzeichner…",
+      "addNoise": "Rauschen hinzufügen…",
+      "median": "Medianfilter…",
+      "mosaic": "Mosaik…",
+      "clouds": "Wolken…",
+      "unsharpMask": "Unscharfmaskierung…",
+      "emboss": "Prägung…",
+      "highPass": "Hochpass…",
+      "offset": "Versatz…"
+    },
+    "hints": {
+      "normalMap": "Liest das Grau der Ebene als Höhe und macht daraus eine Normalenkarte für ein Material: Helles steigt an, eine flache Fläche ergibt #8080ff.",
+      "gaussianBlur": "Weicht die Ebene gleichmäßig in alle Richtungen auf; der Radius gibt an, wie weit sich jedes Pixel mit seinen Nachbarn vermischt.",
+      "motionBlur": "Zieht die Ebene in einer Richtung zu Schlieren, wie ein Foto, das in Bewegung aufgenommen wurde.",
+      "boxBlur": "Macht jedes Pixel zum Mittelwert eines Quadrats um es herum: ein härterer Weichzeichner mit eckigen Formen.",
+      "addNoise": "Fügt den Farben ein zufälliges Korn hinzu, ohne die Transparenz zu verändern.",
+      "median": "Gibt jedem Pixel den mittleren Wert seiner Nachbarn: entfernt Flecken und Rauschen, die Kanten bleiben scharf.",
+      "mosaic": "Zerlegt die Ebene in Quadrate, jedes in der mittleren Farbe dessen, was es abdeckt.",
+      "clouds": "Ersetzt die Ebene durch Wolken zwischen Vorder- und Hintergrundfarbe. An den Rändern schließen sie nahtlos an: die Textur wiederholt sich ohne Naht.",
+      "unsharpMask": "Hebt Details hervor, indem jedes Pixel vom Weichzeichner seiner Nachbarn wegrückt; der Schwellenwert lässt glatte Flächen unberührt.",
+      "sharpen": "Hebt feine Details ein wenig an, auf einmal, ohne Einstellung.",
+      "emboss": "Verwandelt die Ebene in ein graues Relief, das von einer Seite beleuchtet wird: was zum Licht hin ansteigt, wird heller, die Ränder behalten ihre Farbe.",
+      "findEdges": "Zeichnet dunkle Linien auf Weiß, dort wo sich die Farbe ändert.",
+      "highPass": "Behält nur die Details über mittlerem Grau: als Ineinanderkopieren über das Bild gelegt, schärft es das Bild.",
+      "offset": "Verschiebt die Pixel der Ebene; was an einer Seite hinausragt, kommt auf der anderen zurück. Um die Hälfte versetzt, zeigt eine Textur ihre Nähte in der Mitte, wo man sie ausbessern kann."
+    },
+    "settings": {
+      "radius": "Radius in px",
+      "amount": "Stärke (%)",
+      "threshold": "Schwelle (Stufen)",
+      "angle": "Winkel (°)",
+      "distance": "Abstand (px)",
+      "cell": "Zellengröße (px)",
+      "height": "Höhe (px)",
+      "horizontal": "Horizontal (px)",
+      "vertical": "Vertikal (px)",
+      "strength": "Intensität (px)",
+      "blur": "Weichzeichnung (px)",
+      "seed": "Seed",
+      "monochromatic": "Monochrom",
+      "invert": "Höhe umkehren",
+      "wrap": "Nahtlos",
+      "distribution": "Verteilung",
+      "edges": "Ränder"
+    },
+    "settingHints": {
+      "normalMap": {
+        "strength": "Die Höhe von Weiß über Schwarz, in Pixeln: je größer, desto tiefer das Relief.",
+        "blur": "Weichzeichnet die Höhe, bevor sie gelesen wird: weniger Unebenheiten, und sanftere. 0 behält jedes Detail.",
+        "invert": "Dunkles steigt statt Hellem an: für ein Bild, dessen Vertiefungen hell sind.",
+        "wrap": "Liest über die Ränder hinaus, als wiederhole sich das Bild: keine Naht auf einer Textur, die sich wiederholt."
+      },
+      "gaussianBlur": {
+        "radius": "Wie weit sich jedes Pixel mit seinen Nachbarn vermischt, in Pixeln: 0,1 weicht es kaum auf, 250 löscht jede Form aus."
+      },
+      "motionBlur": {
+        "angle": "Die Richtung der Schlieren in Grad: 0 waagerecht, 90 senkrecht.",
+        "distance": "Die Länge der Schlieren in Pixeln."
+      },
+      "boxBlur": {
+        "radius": "Wie weit das gemittelte Quadrat auf jeder Seite des Pixels reicht, in Pixeln."
+      },
+      "addNoise": {
+        "amount": "Wie stark eine Farbe abweichen darf, in Prozent des gesamten Bereichs.",
+        "distribution": "Gleichmäßig: Die Abweichungen sind gleichmäßig verteilt. Gauß: Die meisten Pixel ändern sich wenig, einige stark.",
+        "monochromatic": "Dieselbe Abweichung bei Rot, Grün und Blau: ein graues Korn, ohne farbige Flecken.",
+        "seed": "Legt das Muster des Korns fest: derselbe Seed ergibt wieder dasselbe Korn."
+      },
+      "median": {
+        "radius": "Die Größe der Nachbarschaft, aus deren mittlerem Wert jeder Pixel seinen Wert nimmt: je größer, desto mehr Details gehen verloren."
+      },
+      "mosaic": {
+        "cell": "Die Seitenlänge jedes Quadrats in Pixeln."
+      },
+      "clouds": {
+        "seed": "Legt das Muster der Wolken fest: derselbe Seed ergibt wieder dieselben Wolken."
+      },
+      "unsharpMask": {
+        "amount": "Wie viel Detail hinzugefügt wird: bei 100 % verdoppelt sich der Unterschied jedes Pixels zu seinen Nachbarn.",
+        "radius": "Die Größe der hervorgehobenen Details: klein für feine Körnung, groß für Formen.",
+        "threshold": "Der Unterschied in Stufen von 255, unterhalb dessen ein Pixel nicht geschärft wird: hält Himmel oder Haut glatt."
+      },
+      "emboss": {
+        "angle": "Woher das Licht kommt, in Grad: 0 von rechts, 90 von oben.",
+        "height": "Wie weit die beiden verglichenen Pixel auseinanderliegen, in Pixeln: je weiter, desto dickere Kanten.",
+        "amount": "Wie tief das Relief ist: über 100 % treten die Kanten stärker hervor."
+      },
+      "highPass": {
+        "radius": "Die Größe der erhaltenen Details: klein für feine Konturen, groß für Formen."
+      },
+      "offset": {
+        "horizontal": "Um wie viele Pixel die Ebene nach rechts verschoben wird; negativ: nach links. Die halbe Breite bringt die seitlichen Nähte in die Mitte.",
+        "vertical": "Um wie viele Pixel die Ebene nach unten verschoben wird; negativ: nach oben. Die halbe Höhe bringt die oberen und unteren Nähte in die Mitte.",
+        "edges": "Was an den freiliegenden Rändern erscheint: was auf der anderen Seite herausgerutscht ist, die gestreckten Randpixel oder Transparenz."
+      }
+    },
+    "choices": {
+      "uniform": "Gleichmäßig",
+      "gaussian": "Gauß",
+      "wrap": "Was auf der anderen Seite herauskommt",
+      "repeat": "Gestreckte Randpixel",
+      "transparent": "Transparent"
+    },
+    "needs": {
+      "pixels": "Eine Normalenkarte entsteht aus den Farben der Ebene: malen Sie deren Pixel statt ihrer Maske.",
+      "last": "Wenden Sie zuerst einen Filter an: Letzter Filter wendet ihn erneut mit denselben Einstellungen an.",
+      "shader": "Die Shader dieses Filters lassen sich auf dieser Grafikkarte nicht kompilieren: nichts wurde geändert (die Konsole sagt, warum).",
+      "pending": "Wählen Sie zuerst einen Filter zum Einstellen im Menü Filter."
+    },
+    "pending": "Wird auf dem Bild so angezeigt, wie er angewendet wird, ohne dass schon etwas geschrieben wird: ✓ in der Optionsleiste wendet ihn an, ✕ verwirft ihn. Ein anderes Werkzeug wählen oder das Bild bearbeiten verwirft ihn ebenfalls."
   }
 }

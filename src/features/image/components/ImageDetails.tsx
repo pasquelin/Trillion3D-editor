@@ -13,14 +13,16 @@ import { HINT_LEFT } from '@/helpers/tooltip'
 import { ToggleRow } from '@/features/details/fields'
 import { MAX_PICTURE_SIDE } from '../imageFiles'
 import { sizeWanted } from '../pictureSize'
+import { FilterSection } from './FilterSection'
 import { usePickedAdjustment, usePictureStack, type PictureStack } from './frontPicture'
 import { LayerAdjustmentDetails } from './LayerAdjustmentDetails'
 import { LayerDetails } from './LayerDetails'
 
 /**
- * The Details face of a picture in front: the picture itself, then the layer armed in its stack —
- * AI Desktop Studio's `CanvasInspector` (its size) and `LayerInspector` — or the adjustment of it
- * picked in the Layers panel. Every control calls the action an agent would.
+ * The Details face of a picture in front: the filter being set on it first, when one is, then the
+ * picture itself, then the layer armed in its stack — AI Desktop Studio's `CanvasInspector` (its
+ * size) and `LayerInspector` — or the adjustment of it picked in the Layers panel. Every control
+ * calls the action an agent would.
  */
 export function ImageDetails({ path }: { path: string }) {
   const { t } = useTranslation()
@@ -29,6 +31,7 @@ export function ImageDetails({ path }: { path: string }) {
 
   return (
     <div className={cn(PANEL_SCROLL, 'overflow-x-hidden')}>
+      <FilterSection path={path} picture={state} />
       <PictureSection path={path} width={state.width} height={state.height} />
       <ArmedDetails path={path} state={state} />
     </div>

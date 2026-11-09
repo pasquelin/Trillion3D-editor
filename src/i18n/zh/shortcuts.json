@@ -705,6 +705,18 @@
     "hlodLayerNew": {
       "title": "新建 HLOD 层",
       "help": "打开“新建文档”窗口，用于创建 HLOD 图层：设置其名称、起始模板及其文件夹"
+    },
+    "canvasLastFilter": {
+      "title": "上一个滤镜",
+      "help": "以相同设置再次应用上一个滤镜，作用于当前图层或选区。"
+    },
+    "canvasFilterApply": {
+      "title": "应用滤镜",
+      "help": "将正在设置的滤镜按图像所示的效果应用于当前图层或选区，作为一个撤销步骤。"
+    },
+    "canvasFilterCancel": {
+      "title": "放弃滤镜",
+      "help": "撤去正在设置的滤镜而不做任何更改：图层恢复其像素，选区保持不变。Esc 也有同样效果。"
     }
   },
   "keys": {

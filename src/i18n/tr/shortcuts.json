@@ -705,6 +705,18 @@
     "hlodLayerNew": {
       "title": "Yeni HLOD katmanı",
       "help": "Yeni belge penceresini HLOD katmanı üzerinde açar: adı, başlangıç noktası ve klasörü"
+    },
+    "canvasLastFilter": {
+      "title": "Son filtre",
+      "help": "Son filtreyi aynı ayarlarla etkin katmana veya seçime yeniden uygular."
+    },
+    "canvasFilterApply": {
+      "title": "Filtreyi uygula",
+      "help": "Ayarlanmakta olan filtreyi, görüntünün gösterdiği gibi, etkin katmana veya seçime tek bir geri alma adımı olarak uygular."
+    },
+    "canvasFilterCancel": {
+      "title": "Filtreden vazgeç",
+      "help": "Ayarlanmakta olan filtreyi, hiçbir şey değiştirmeden kaldırır: katman pikselleri geri gelir, seçim kalır. Esc tuşu da aynısını yapar."
     }
   },
   "keys": {

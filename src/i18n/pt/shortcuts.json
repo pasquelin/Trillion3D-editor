@@ -705,6 +705,18 @@
     "hlodLayerNew": {
       "title": "Nova camada HLOD",
       "help": "Abre a janela Novo documento na camada HLOD: o seu nome, o seu ponto de partida e a sua pasta"
+    },
+    "canvasLastFilter": {
+      "title": "Último filtro",
+      "help": "Aplica de novo o último filtro, com as mesmas configurações, à camada ativa ou à seleção."
+    },
+    "canvasFilterApply": {
+      "title": "Aplicar o filtro",
+      "help": "Aplica o filtro em ajuste, tal como a imagem o mostra, à camada ativa ou à seleção, em uma única etapa de desfazer."
+    },
+    "canvasFilterCancel": {
+      "title": "Abandonar o filtro",
+      "help": "Retira o filtro em ajuste sem alterar nada: a camada recupera seus pixels, a seleção permanece. Esc faz o mesmo."
     }
   },
   "keys": {

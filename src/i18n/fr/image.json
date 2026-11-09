@@ -505,5 +505,148 @@
     "scaleHalf": "Réduire de moitié (50 %)",
     "scaleDouble": "Doubler (200 %)",
     "scaleHint": "Rééchantillonne toute l’image et chaque calque : les pixels eux-mêmes changent d’échelle, rien n’est coupé. Pour une taille précise, Détails › Image avec Rééchantillonner."
+  },
+  "imageFilter": {
+    "title": "Filtre",
+    "families": {
+      "threeD": "3D",
+      "blur": "Flou",
+      "noise": "Bruit",
+      "pixelate": "Pixellisation",
+      "render": "Rendu",
+      "sharpen": "Renforcement",
+      "stylize": "Esthétiques",
+      "other": "Divers"
+    },
+    "filters": {
+      "normalMap": "Carte de normales depuis la hauteur",
+      "gaussianBlur": "Flou gaussien",
+      "motionBlur": "Flou directionnel",
+      "boxBlur": "Flou rectangulaire",
+      "addNoise": "Ajout de bruit",
+      "median": "Médiane",
+      "mosaic": "Mosaïque",
+      "clouds": "Nuages",
+      "unsharpMask": "Accentuation",
+      "sharpen": "Netteté",
+      "emboss": "Estampage",
+      "findEdges": "Tracé des contours",
+      "highPass": "Passe-haut",
+      "offset": "Décalage"
+    },
+    "rows": {
+      "normalMap": "Carte de normales depuis la hauteur…",
+      "gaussianBlur": "Flou gaussien…",
+      "motionBlur": "Flou directionnel…",
+      "boxBlur": "Flou rectangulaire…",
+      "addNoise": "Ajout de bruit…",
+      "median": "Médiane…",
+      "mosaic": "Mosaïque…",
+      "clouds": "Nuages…",
+      "unsharpMask": "Accentuation…",
+      "emboss": "Estampage…",
+      "highPass": "Passe-haut…",
+      "offset": "Décalage…"
+    },
+    "hints": {
+      "normalMap": "Lit le gris du calque comme une hauteur et en fait une carte de normales pour un matériau : le clair monte, une zone plate donne #8080ff.",
+      "gaussianBlur": "Adoucit le calque de la même façon dans toutes les directions ; le rayon dit jusqu’où chaque pixel se mêle à ses voisins.",
+      "motionBlur": "Étire le calque en traînées dans une direction, comme une photo prise en mouvement.",
+      "boxBlur": "Fait de chaque pixel la moyenne d’un carré autour de lui : un flou plus dur, aux formes carrées.",
+      "addNoise": "Ajoute un grain aléatoire aux couleurs, sans toucher à la transparence.",
+      "median": "Donne à chaque pixel la valeur du milieu de ses voisins : retire les points isolés et le bruit, garde les bords nets.",
+      "mosaic": "Découpe le calque en carrés, chacun de la couleur moyenne de ce qu’il couvre.",
+      "clouds": "Remplace le calque par des nuages entre la couleur de premier plan et celle d’arrière-plan. Ils se raccordent sur les bords : la texture se répète sans couture.",
+      "unsharpMask": "Renforce les détails en écartant chaque pixel du flou de ses voisins ; le seuil épargne les zones lisses.",
+      "sharpen": "Renforce un peu les détails fins, d’un coup, sans réglage.",
+      "emboss": "Change le calque en relief gris éclairé d’un côté : ce qui monte vers la lumière s’éclaircit, les bords gardent leur couleur.",
+      "findEdges": "Trace en sombre, sur du blanc, les endroits où la couleur change.",
+      "highPass": "Ne garde que les détails, sur un gris moyen : posé en Incrustation au-dessus de l’image, il la rend plus nette.",
+      "offset": "Déplace les pixels du calque ; ce qui sort d’un côté revient de l’autre. Décalée de moitié, une texture montre ses coutures au milieu, où on peut les effacer."
+    },
+    "settings": {
+      "radius": "Rayon (px)",
+      "amount": "Quantité (%)",
+      "threshold": "Seuil (niveaux)",
+      "angle": "Angle (°)",
+      "distance": "Distance (px)",
+      "cell": "Taille des cases (px)",
+      "height": "Hauteur (px)",
+      "horizontal": "Horizontal (px)",
+      "vertical": "Vertical (px)",
+      "strength": "Intensité (px)",
+      "blur": "Adoucissement (px)",
+      "seed": "Graine",
+      "monochromatic": "Monochromatique",
+      "invert": "Inverser la hauteur",
+      "wrap": "Sans couture",
+      "distribution": "Répartition",
+      "edges": "Bords"
+    },
+    "settingHints": {
+      "normalMap": {
+        "strength": "La hauteur du blanc au-dessus du noir, en pixels : plus elle est grande, plus le relief est marqué.",
+        "blur": "Adoucit la hauteur avant de la lire : moins de bosses, et plus douces. 0 garde chaque détail.",
+        "invert": "Le sombre monte au lieu du clair : pour une image où les creux sont clairs.",
+        "wrap": "Lit au-delà des bords comme si l’image se répétait : aucune couture sur une texture qui se répète."
+      },
+      "gaussianBlur": {
+        "radius": "Jusqu’où chaque pixel se mêle à ses voisins, en pixels : 0,1 l’adoucit à peine, 250 efface toute forme."
+      },
+      "motionBlur": {
+        "angle": "La direction des traînées, en degrés : 0 à l’horizontale, 90 à la verticale.",
+        "distance": "La longueur des traînées, en pixels."
+      },
+      "boxBlur": {
+        "radius": "Jusqu’où le carré moyenné s’étend de chaque côté du pixel, en pixels."
+      },
+      "addNoise": {
+        "amount": "De combien une couleur peut s’écarter, en pour cent de toute l’étendue.",
+        "distribution": "Uniforme : les écarts sont répartis également. Gaussienne : la plupart des pixels changent peu, quelques-uns beaucoup.",
+        "monochromatic": "Le même écart sur le rouge, le vert et le bleu : un grain gris, sans points de couleur.",
+        "seed": "Choisit le tirage du grain : la même graine redonne le même grain."
+      },
+      "median": {
+        "radius": "La taille du voisinage dont chaque pixel prend la valeur du milieu : plus il est grand, plus il efface de détails."
+      },
+      "mosaic": {
+        "cell": "Le côté de chaque carré, en pixels."
+      },
+      "clouds": {
+        "seed": "Choisit le tirage des nuages : la même graine redonne les mêmes nuages."
+      },
+      "unsharpMask": {
+        "amount": "Combien de détail est ajouté : à 100 %, l’écart de chaque pixel avec ses voisins double.",
+        "radius": "La taille des détails renforcés : petit pour le grain fin, grand pour les formes.",
+        "threshold": "L’écart, en niveaux sur 255, sous lequel un pixel n’est pas renforcé : garde lisses le ciel ou la peau."
+      },
+      "emboss": {
+        "angle": "D’où vient la lumière, en degrés : 0 de la droite, 90 du haut.",
+        "height": "La distance entre les deux pixels comparés, en pixels : plus grande, des bords plus épais.",
+        "amount": "La profondeur du relief : au-delà de 100 %, les bords tranchent davantage."
+      },
+      "highPass": {
+        "radius": "La taille des détails gardés : petit pour les contours fins, grand pour les formes."
+      },
+      "offset": {
+        "horizontal": "De combien de pixels le calque se décale vers la droite ; négatif, vers la gauche. La moitié de la largeur amène les coutures des côtés au milieu.",
+        "vertical": "De combien de pixels le calque se décale vers le bas ; négatif, vers le haut. La moitié de la hauteur amène les coutures du haut et du bas au milieu.",
+        "edges": "Ce qui apparaît sur les bords découverts : ce qui est sorti de l’autre côté, les pixels du bord étirés, ou du transparent."
+      }
+    },
+    "choices": {
+      "uniform": "Uniforme",
+      "gaussian": "Gaussienne",
+      "wrap": "Ce qui sort de l’autre côté",
+      "repeat": "Pixels du bord étirés",
+      "transparent": "Transparent"
+    },
+    "needs": {
+      "pixels": "Une carte de normales se fait avec les couleurs du calque : peignez ses pixels plutôt que son masque.",
+      "last": "Appliquez d’abord un filtre : Dernier filtre le refait avec les mêmes réglages.",
+      "shader": "Les shaders de ce filtre ne se compilent pas sur cette carte graphique : rien n’a été changé (la console dit pourquoi).",
+      "pending": "Choisissez d’abord un filtre à régler dans le menu Filtre."
+    },
+    "pending": "Montré sur l’image tel qu’il sera appliqué, sans rien écrire encore : ✓ dans la barre d’options l’applique, ✕ l’abandonne. Changer d’outil ou modifier l’image l’abandonne aussi."
   }
 }

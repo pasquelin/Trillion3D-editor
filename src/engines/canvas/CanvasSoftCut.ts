@@ -176,15 +176,16 @@ export abstract class CanvasSoftCut extends CanvasInput {
     this.softMask = null
   }
 
-  private dropSoftScratch(): void {
+  protected dropSoftScratch(): void {
     const scratch = this.softScratch
     this.softScratch = null
     if (!scratch) return
+    // The pass first: a texture freed while the pass still holds it is torn out of its bindings.
+    scratch.pass?.filter.destroy()
     // The sprite shows a view of `after`, which goes with it below.
     scratch.sheet.destroy({ children: true, texture: false, textureSource: false })
     scratch.shifted.destroy()
     dropReader(scratch.reader)
     for (const working of [scratch.before, scratch.after, scratch.cut]) dropWorking(working)
-    scratch.pass?.filter.destroy()
   }
 }

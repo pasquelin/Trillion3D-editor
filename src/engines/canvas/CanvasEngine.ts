@@ -4,7 +4,7 @@ import type { BrushSettings } from './brush'
 import type { CanvasTool } from './canvasTool'
 import type { DabTool } from './canvasEngineSupport2'
 import type { RetouchEffect } from './retouch'
-import { CanvasRegions } from './CanvasRegions'
+import { CanvasFilters } from './CanvasFilters'
 import type { PaintRefusal } from './paintRule'
 
 export { BLEND_BY_MODE } from './canvasEngineSupport1'
@@ -23,7 +23,7 @@ export type StrokeTool = Extract<CanvasTool, 'brush' | 'pencil' | 'eraser'>
  */
 const DABS_A_PASS = 256
 
-export class CanvasEngine extends CanvasRegions {
+export class CanvasEngine extends CanvasFilters {
   /**
    * Moves the engine's surface — its canvas, its overlay, what the pointer and the wheel tell it —
    * into another element, its textures untouched. The editor's addition: a picture's tab is laid

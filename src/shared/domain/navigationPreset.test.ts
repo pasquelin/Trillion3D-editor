@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COMMAND_REGISTRY, commandDescriptor, type CommandId } from './command'
+import { COMMAND_REGISTRY, commandDescriptor, inTurn, type CommandId } from './command'
 import { DEFAULT_MOTION } from './shortcut'
 import {
   DEFAULT_CUSTOM,
@@ -51,12 +51,14 @@ describe('the navigation presets', () => {
   it.each(NAVIGATION_PRESETS)('gives no two commands of %s the same key in one scope', preset => {
     const clashes: string[] = []
     for (const scope of new Set(COMMAND_REGISTRY.map(one => one.scope))) {
-      const seen = new Map<string, string>()
+      const seen = new Map<string, CommandId>()
       for (const one of COMMAND_REGISTRY.filter(each => each.scope === scope)) {
         const key = keyOf(one.id, preset)
         if (!key) continue
         const held = seen.get(key)
-        if (held) clashes.push(`${scope}: ${held} and ${one.id} both on ${key}`)
+        // A crop and a filter being set take turns on ⏎: never both pending.
+        if (held && !inTurn(held, one.id))
+          clashes.push(`${scope}: ${held} and ${one.id} both on ${key}`)
         seen.set(key, one.id)
       }
     }

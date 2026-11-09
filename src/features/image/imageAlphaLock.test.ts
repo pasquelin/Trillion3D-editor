@@ -19,9 +19,11 @@ import { KEEPING_ALPHA, REPLACING } from '@/engines/canvas/strokeBlends'
 const { act } = pictureOnEngine({ size: 64 })
 
 describe('an agent painting a layer whose transparency is locked', () => {
-  it('keeps each pixel’s alpha through a stroke, a fill and a blur', async () => {
+  it('keeps each pixel’s alpha through a stroke, a fill, a blur and a filter', async () => {
     await act('image.setLayer', { locked: { alpha: true } })
+    // The blur last: what its last pass was handed is read once the writes are done.
     const asks: [string, Record<string, unknown>, string][] = [
+      ['image.applyFilter', { filter: 'offset', horizontal: 8 }, KEEPING_ALPHA],
       ['image.paintStroke', { points: [{ x: 20, y: 20 }] }, KEEPING_ALPHA],
       ['image.fill', { color: '#00ff00' }, KEEPING_ALPHA],
       ['image.blurStroke', { points: [{ x: 20, y: 20 }] }, REPLACING],

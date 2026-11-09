@@ -705,6 +705,18 @@
     "hlodLayerNew": {
       "title": "Lapisan HLOD baru",
       "help": "Membuka jendela Dokumen baru pada lapisan HLOD: nama, titik awal, dan folder-nya"
+    },
+    "canvasLastFilter": {
+      "title": "Filter terakhir",
+      "help": "Menerapkan lagi filter terakhir, dengan pengaturan yang sama, pada lapisan aktif atau pilihan."
+    },
+    "canvasFilterApply": {
+      "title": "Terapkan filter",
+      "help": "Menerapkan filter yang sedang diatur, seperti yang ditampilkan gambar, pada lapisan aktif atau pilihan, sebagai satu langkah urung."
+    },
+    "canvasFilterCancel": {
+      "title": "Batalkan filter",
+      "help": "Menghapus filter yang sedang diatur tanpa mengubah apa pun: lapisan mendapatkan kembali pikselnya, pilihan tetap. Esc melakukan hal yang sama."
     }
   },
   "keys": {

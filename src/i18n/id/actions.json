@@ -509,7 +509,12 @@
       "selectAdjustment": "Pilih penyesuaian lapisan",
       "rotate": "Putar gambar",
       "flip": "Balik gambar atau lapisan",
-      "resizeImage": "Ubah ukuran gambar (cuplik ulang)"
+      "resizeImage": "Ubah ukuran gambar (cuplik ulang)",
+      "applyFilter": "Terapkan filter ke gambar",
+      "repeatFilter": "Terapkan lagi filter terakhir",
+      "showFilter": "Atur filter pada gambar",
+      "setFilter": "Ubah pengaturan filter yang sedang diatur",
+      "cancelFilter": "Batalkan filter yang sedang diatur"
     },
     "sound": {
       "setRealtime": "Suara real-time",

@@ -505,5 +505,148 @@
     "scaleHalf": "Reduzir à metade (50 %)",
     "scaleDouble": "Dobrar (200 %)",
     "scaleHint": "Reamostra a imagem inteira e cada camada: os próprios pixels mudam de escala, nada é cortado. Para um tamanho exato, Detalhes › Imagem com Reamostrar ativado."
+  },
+  "imageFilter": {
+    "title": "Filtro",
+    "families": {
+      "threeD": "3D",
+      "blur": "Desfoque",
+      "noise": "Ruído",
+      "pixelate": "Pixelização",
+      "render": "Renderização",
+      "sharpen": "Realce",
+      "stylize": "Estilização",
+      "other": "Outros"
+    },
+    "filters": {
+      "normalMap": "Mapa de normais a partir da altura",
+      "gaussianBlur": "Desfoque gaussiano",
+      "motionBlur": "Desfoque direcional",
+      "boxBlur": "Desfoque retangular",
+      "addNoise": "Adição de ruído",
+      "median": "Mediana",
+      "mosaic": "Mosaico",
+      "clouds": "Nuvens",
+      "unsharpMask": "Máscara de nitidez",
+      "sharpen": "Nitidez",
+      "emboss": "Entalhe",
+      "findEdges": "Detecção de bordas",
+      "highPass": "Passa-alta",
+      "offset": "Deslocamento"
+    },
+    "rows": {
+      "normalMap": "Mapa de normais a partir da altura…",
+      "gaussianBlur": "Desfoque gaussiano…",
+      "motionBlur": "Desfoque direcional…",
+      "boxBlur": "Desfoque retangular…",
+      "addNoise": "Adição de ruído…",
+      "median": "Mediana…",
+      "mosaic": "Mosaico…",
+      "clouds": "Nuvens…",
+      "unsharpMask": "Máscara de nitidez…",
+      "emboss": "Entalhe…",
+      "highPass": "Passa-alta…",
+      "offset": "Deslocamento…"
+    },
+    "hints": {
+      "normalMap": "Lê o cinza da camada como altura e a transforma em mapa de normais para um material: o claro sobe, uma área plana dá #8080ff.",
+      "gaussianBlur": "Suaviza a camada igualmente em todas as direções; o raio indica até onde cada pixel se mistura com os vizinhos.",
+      "motionBlur": "Estica a camada em rastros numa direção, como uma foto tirada em movimento.",
+      "boxBlur": "Faz de cada pixel a média de um quadrado ao seu redor: um desfoque mais duro, com formas quadradas.",
+      "addNoise": "Adiciona um grão aleatório às cores, sem alterar a transparência.",
+      "median": "Dá a cada pixel o valor do meio de seus vizinhos: remove pontos isolados e ruído, mantém as bordas nítidas.",
+      "mosaic": "Divide a camada em quadrados, cada um com a cor média do que cobre.",
+      "clouds": "Substitui a camada por nuvens entre a cor de primeiro plano e a cor de fundo. Elas se encaixam nas bordas: a textura se repete sem emenda.",
+      "unsharpMask": "Realça os detalhes afastando cada pixel do desfoque de seus vizinhos; o limiar poupa as áreas lisas.",
+      "sharpen": "Realça um pouco os detalhes finos, de uma vez, sem nada para ajustar.",
+      "emboss": "Transforma a camada em um relevo cinza iluminado de um lado: o que sobe em direção à luz clareia, e as bordas mantêm a cor.",
+      "findEdges": "Traça em escuro, sobre branco, os lugares onde a cor muda.",
+      "highPass": "Mantém só os detalhes, sobre cinza médio: em Sobreposição acima da imagem, ela a deixa mais nítida.",
+      "offset": "Desloca os pixels da camada; o que sai por um lado volta pelo outro. Deslocada pela metade, uma textura mostra suas emendas no meio, onde elas podem ser apagadas."
+    },
+    "settings": {
+      "radius": "Raio (px)",
+      "amount": "Quantidade (%)",
+      "threshold": "Limiar (níveis)",
+      "angle": "Ângulo (°)",
+      "distance": "Distância (px)",
+      "cell": "Tamanho das células (px)",
+      "height": "Altura (px)",
+      "horizontal": "Horizontal (px)",
+      "vertical": "Vertical (px)",
+      "strength": "Intensidade (px)",
+      "blur": "Desfoque (px)",
+      "seed": "Seed",
+      "monochromatic": "Monocromático",
+      "invert": "Inverter a altura",
+      "wrap": "Sem emenda",
+      "distribution": "Distribuição",
+      "edges": "Bordas"
+    },
+    "settingHints": {
+      "normalMap": {
+        "strength": "A altura do branco acima do preto, em pixels: quanto maior, mais marcado o relevo.",
+        "blur": "Suaviza a altura antes de lê-la: menos saliências, e mais suaves. 0 mantém cada detalhe.",
+        "invert": "O escuro sobe em vez do claro: para uma imagem cujas depressões são claras.",
+        "wrap": "Lê além das bordas como se a imagem se repetisse: nenhuma emenda numa textura que se repete."
+      },
+      "gaussianBlur": {
+        "radius": "Até onde cada pixel se mistura com os vizinhos, em pixels: 0,1 quase não suaviza, 250 apaga toda forma."
+      },
+      "motionBlur": {
+        "angle": "A direção dos rastros, em graus: 0 na horizontal, 90 na vertical.",
+        "distance": "O comprimento dos rastros, em pixels."
+      },
+      "boxBlur": {
+        "radius": "Até onde o quadrado da média se estende de cada lado do pixel, em pixels."
+      },
+      "addNoise": {
+        "amount": "Quanto uma cor pode se afastar, em porcentagem de toda a faixa.",
+        "distribution": "Uniforme: as variações são distribuídas igualmente. Gaussiana: a maioria dos pixels muda pouco, e alguns muito.",
+        "monochromatic": "A mesma variação no vermelho, no verde e no azul: um grão cinza, sem pontos coloridos.",
+        "seed": "Define o sorteio do grão: a mesma seed devolve exatamente o mesmo grão."
+      },
+      "median": {
+        "radius": "O tamanho da vizinhança da qual cada pixel adota o valor do meio: quanto maior, mais detalhes ela apaga."
+      },
+      "mosaic": {
+        "cell": "O lado de cada quadrado, em pixels."
+      },
+      "clouds": {
+        "seed": "Define o sorteio das nuvens: a mesma seed devolve exatamente as mesmas nuvens."
+      },
+      "unsharpMask": {
+        "amount": "Quanto detalhe é acrescentado: a 100%, a diferença de cada pixel para seus vizinhos dobra.",
+        "radius": "O tamanho dos detalhes realçados: pequeno para grão fino, grande para formas.",
+        "threshold": "A diferença, em níveis de 255, abaixo da qual um pixel não é realçado: mantém lisos o céu ou a pele."
+      },
+      "emboss": {
+        "angle": "De onde vem a luz, em graus: 0 pela direita, 90 por cima.",
+        "height": "A distância entre os dois pixels comparados, em pixels: quanto maior, bordas mais grossas.",
+        "amount": "A profundidade do relevo: acima de 100%, as bordas se destacam mais."
+      },
+      "highPass": {
+        "radius": "O tamanho dos detalhes mantidos: pequeno para contornos finos, grande para formas."
+      },
+      "offset": {
+        "horizontal": "Quantos pixels a camada se desloca para a direita; negativo, para a esquerda. A metade da largura leva as costuras laterais para o meio.",
+        "vertical": "Quantos pixels a camada se desloca para baixo; negativo, para cima. A metade da altura leva as costuras de cima e de baixo para o meio.",
+        "edges": "O que aparece nas bordas descobertas: o que saiu pelo outro lado, os pixels da borda esticados ou transparência."
+      }
+    },
+    "choices": {
+      "uniform": "Uniforme",
+      "gaussian": "Gaussiana",
+      "wrap": "O que sai do outro lado",
+      "repeat": "Pixels da borda esticados",
+      "transparent": "Transparente"
+    },
+    "needs": {
+      "pixels": "Um mapa de normais é feito com as cores da camada: pinte os pixels dela, e não sua máscara.",
+      "last": "Aplique primeiro um filtro: Último filtro o refaz com as mesmas configurações.",
+      "shader": "Os shaders deste filtro não compilam nesta placa de vídeo: nada foi alterado (o console diz por quê).",
+      "pending": "Escolha primeiro um filtro a ajustar no menu Filtro."
+    },
+    "pending": "Mostrado na imagem como será aplicado, sem gravar nada ainda: ✓ na barra de opções aplica, ✕ abandona. Trocar de ferramenta ou editar a imagem também o abandona."
   }
 }

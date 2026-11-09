@@ -705,6 +705,18 @@
     "hlodLayerNew": {
       "title": "Lớp HLOD mới",
       "help": "Mở cửa sổ Tài liệu mới với lớp HLOD: tên, điểm xuất phát và thư mục của nó"
+    },
+    "canvasLastFilter": {
+      "title": "Bộ lọc cuối cùng",
+      "help": "Áp dụng lại bộ lọc cuối cùng, với cùng cài đặt, cho layer đang hoạt động hoặc vùng chọn."
+    },
+    "canvasFilterApply": {
+      "title": "Áp dụng bộ lọc",
+      "help": "Áp dụng bộ lọc đang chỉnh, đúng như ảnh đang hiển thị, cho layer đang hoạt động hoặc vùng chọn, trong một bước hoàn tác."
+    },
+    "canvasFilterCancel": {
+      "title": "Hủy bộ lọc",
+      "help": "Gỡ bộ lọc đang chỉnh mà không thay đổi gì: layer lấy lại điểm ảnh của mình, vùng chọn giữ nguyên. Esc cũng làm như vậy."
     }
   },
   "keys": {

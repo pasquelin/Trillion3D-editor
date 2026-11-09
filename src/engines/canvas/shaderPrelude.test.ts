@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
-import type { Texture } from 'pixi.js'
+import type { Renderer, Texture } from 'pixi.js'
+import type { PassName } from './filterPlan'
 
 /** Every program `Filter.from` was handed, as each pass of the canvas builds one. */
 const programs: { vertex: string; fragment: string }[] = []
@@ -29,6 +30,27 @@ const { gradingFor } = await import('./layerFilters')
 const { ADJUSTMENT_KINDS } = await import('./canvasState')
 const { straighteningPass } = await import('./readback')
 const { createSoftCut } = await import('./selectionMask')
+const { FilterKit } = await import('./filterPasses')
+const { SOURCE } = await import('./filterPlan')
+
+/** Every pass of the Filter menu, each named once: a pass added there is a key missing here. */
+const FILTER_PASSES: Record<PassName, true> = {
+  half: true,
+  gauss: true,
+  up: true,
+  comb: true,
+  detail: true,
+  noise: true,
+  median: true,
+  cells: true,
+  spread: true,
+  emboss: true,
+  edges: true,
+  offset: true,
+  clouds: true,
+  normal: true,
+  opaque: true,
+}
 
 /** The canvas's sources, as text: the modules that build a pass are the ones naming `Filter.from(`. */
 const SOURCES: Record<string, string> = import.meta.glob(['./*.ts', '!./*.test.ts'], {
@@ -50,6 +72,13 @@ function buildEveryPass(): void {
   // `as`: the pass reads no more of a texture than its source and its size.
   const scratch = { source: {}, width: 1, height: 1 } as unknown as Texture
   createSoftCut(scratch, scratch)
+  // `as`: a kit asks a renderer only to link what it built, which this one, with no GL, never does.
+  const kit = new FilterKit({} as Renderer)
+  for (const pass of Object.keys(FILTER_PASSES)) {
+    // `as`: the keys of a record of every pass name.
+    const step = { pass: pass as PassName, read: SOURCE, into: 'out', size: scratch, wrap: false }
+    kit.run(scratch, { steps: [{ ...step, uniforms: {} }], result: 'out' })
+  }
 }
 
 describe('the passes of the canvas', () => {
@@ -77,6 +106,7 @@ describe('the passes of the canvas', () => {
 
     expect(building).toEqual([
       'adjustFilter.ts',
+      'filterPasses.ts',
       'footprint.ts',
       'gaussian.ts',
       'layerFilters.ts',

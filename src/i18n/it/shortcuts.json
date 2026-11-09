@@ -705,6 +705,18 @@
     "hlodLayerNew": {
       "title": "Nuovo strato HLOD",
       "help": "Apre la finestra Nuovo documento sul livello HLOD: il suo nome, il suo modello di partenza e la sua cartella"
+    },
+    "canvasLastFilter": {
+      "title": "Ultimo filtro",
+      "help": "Riapplica l’ultimo filtro, con le stesse impostazioni, al livello attivo o alla selezione."
+    },
+    "canvasFilterApply": {
+      "title": "Applica il filtro",
+      "help": "Applica il filtro in fase di regolazione, come lo mostra l’immagine, al livello attivo o alla selezione, in un’unica fase di annullamento."
+    },
+    "canvasFilterCancel": {
+      "title": "Abbandona il filtro",
+      "help": "Rimuove il filtro in fase di regolazione senza cambiare nulla: il livello riprende i suoi pixel, la selezione resta. Esc fa lo stesso."
     }
   },
   "keys": {

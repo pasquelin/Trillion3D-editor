@@ -5,6 +5,8 @@ import { currentEditGesture, inEditGesture } from '@/core/gesture'
 import { commandId, composed, type Command } from '@/core/history'
 import { settingsOf } from '@/engines/canvas/adjustmentParams'
 import type { StructurePort } from '@/engines/canvas/commandsSurfaces'
+import type { PaintSurface } from '@/engines/canvas/canvasEngineSupport1'
+import type { PaintRefusal } from '@/engines/canvas/paintRule'
 import { BRUSH_SIZE, type BrushSettings } from '@/engines/canvas/brush'
 import { isSoftSelection, selectionBounds } from '@/engines/canvas/canvasSelection'
 import { MAX_TOLERANCE } from '@/engines/canvas/wand'
@@ -34,6 +36,7 @@ import {
 import {
   canvasViewOf,
   cropFrameOf,
+  filteringOf,
   pickedAdjustmentOf,
   picksOf,
   selectionOf,
@@ -287,6 +290,31 @@ export const operands = (
 ): readonly Layer[] =>
   cleared(operation, path, stackOf(path), { layers: namedLayers(path, layerId, layerIds) }).layers
 
+/** Where a fill, a gradient or a filter by call lands: the layer, and its pixels or its mask. */
+type Poured = { layerId: string; surface: PaintSurface }
+
+/**
+ * What the bucket, the gradient and the filters by call share: the layer named (default the active
+ * one) refused as `operation` is, the hand let go of the tab — the call lands after its drag, a
+ * step of its own — then `lay`, refused naming the layer. Unnamed, the layer's mask while the tab
+ * paints it, as the tools do by hand.
+ */
+export async function poured(
+  operation: PictureOperationId,
+  path: string | undefined,
+  layerId: string | undefined,
+  lay: (host: CanvasHost, chosen: string, aim: Poured) => PaintRefusal | null,
+) {
+  const { host, at } = await engineOf(path)
+  const layer = layerOf(at(), layerId)
+  const named = layerId === undefined ? {} : { layer }
+  const { surface } = cleared(operation, at(), stackOf(at()), named)
+  await host.handsFree(GESTURE_WAIT)
+  const chosen = at()
+  throwRefusal(lay(host, chosen, { layerId: layer.id, surface }), layer)
+  return report(chosen)
+}
+
 /** The commands of several layers as one undo step: the command itself when there is one. */
 export function together(
   kind: string,
@@ -388,6 +416,21 @@ const adjustmentReport = ({ id, kind, visible, opacity, params }: LayerAdjustmen
   settings: settingsOf(kind, params),
 })
 
+/** The colours a call may name, as #rrggbb: what a gradient runs between, and Clouds. */
+export type ColourNames = { foreground?: string; background?: string }
+
+/** The colours a call names, packed, else the tab's foreground (the brush's) and background. */
+export function coloursOf(
+  path: string,
+  { foreground, background }: ColourNames = {},
+): { foreground: number; background: number } {
+  const given = background === undefined ? null : packedColour(background)
+  return {
+    foreground: brushWith(path, { color: foreground }).color,
+    background: given ?? toolOf(useCanvasViews.getState(), path).background,
+  }
+}
+
 /** A layer as an agent reads it: what every kind has, then what its own kind adds. */
 function layerReport(layer: Layer): Record<string, unknown> {
   const base = {
@@ -436,6 +479,12 @@ function layerReport(layer: Layer): Record<string, unknown> {
       settings: settingsOf(layer.adjustment, layer.params),
     }
   return base
+}
+
+/** The filter being set as an agent reads it: which, and its settings. */
+function filteringFor(views: ReturnType<typeof useCanvasViews.getState>, path: string) {
+  const pending = filteringOf(views, path)
+  return pending && { filter: pending.filter, settings: pending.settings }
 }
 
 /**
@@ -488,6 +537,8 @@ export async function report(path: string, read?: CanvasState) {
     paintsMask,
     // The crop tool's frame, x, y, width and height in picture pixels; null when none is drawn.
     cropFrame: cropFrameOf(views, path),
+    // The filter being set (image.showFilter), with every setting it reads; null when none is.
+    filtering: filteringFor(views, path),
     brush: { ...brush, color: colourOf(brush.color) },
     zoom: viewport.scale,
     view: { rulers, guides, snap, grid, maskAlone },

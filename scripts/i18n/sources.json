@@ -512,7 +512,12 @@
     "selectAdjustment": "39bd86",
     "rotate": "53c3eb",
     "flip": "28918c",
-    "resizeImage": "89e422"
+    "resizeImage": "89e422",
+    "applyFilter": "66ab02",
+    "repeatFilter": "1ac662",
+    "showFilter": "6b7940",
+    "setFilter": "c12afe",
+    "cancelFilter": "f606f2"
    },
    "sound": {
     "setRealtime": "107588",
@@ -12947,6 +12952,149 @@
    "scaleDouble": "db4ce4",
    "scaleHint": "049cff"
   },
+  "imageFilter": {
+   "title": "de3444",
+   "families": {
+    "threeD": "f35988",
+    "blur": "d13c9e",
+    "noise": "8e3ca2",
+    "pixelate": "b48996",
+    "render": "4d08ee",
+    "sharpen": "0117cf",
+    "stylize": "5b9557",
+    "other": "4336a2"
+   },
+   "filters": {
+    "normalMap": "de80c3",
+    "gaussianBlur": "97447e",
+    "motionBlur": "7fe275",
+    "boxBlur": "9dc32c",
+    "addNoise": "28906e",
+    "median": "2ce49d",
+    "mosaic": "055c0b",
+    "clouds": "c40f52",
+    "unsharpMask": "deec52",
+    "sharpen": "c7fb36",
+    "emboss": "a2a954",
+    "findEdges": "6e5810",
+    "highPass": "2b49dd",
+    "offset": "6bed9c"
+   },
+   "rows": {
+    "normalMap": "7b830c",
+    "gaussianBlur": "70bd4f",
+    "motionBlur": "63d84c",
+    "boxBlur": "a6f08f",
+    "addNoise": "cbfbee",
+    "median": "bff944",
+    "mosaic": "e48746",
+    "clouds": "e0cb48",
+    "unsharpMask": "85413a",
+    "emboss": "d67fdd",
+    "highPass": "3b81aa",
+    "offset": "a81bd1"
+   },
+   "hints": {
+    "normalMap": "2cdb2a",
+    "gaussianBlur": "cccb6f",
+    "motionBlur": "2f5875",
+    "boxBlur": "426227",
+    "addNoise": "e81e99",
+    "median": "03cd0c",
+    "mosaic": "1326b4",
+    "clouds": "40eabd",
+    "unsharpMask": "2d9b43",
+    "sharpen": "f4f806",
+    "emboss": "a194d0",
+    "findEdges": "36215c",
+    "highPass": "a10232",
+    "offset": "1056b7"
+   },
+   "settings": {
+    "radius": "615d0c",
+    "amount": "d85e9b",
+    "threshold": "ff45b0",
+    "angle": "e378ad",
+    "distance": "f738e4",
+    "cell": "19dfd1",
+    "height": "ff6564",
+    "horizontal": "1a2676",
+    "vertical": "dcd459",
+    "strength": "242434",
+    "blur": "ff93d7",
+    "seed": "213017",
+    "monochromatic": "40d221",
+    "invert": "4525c9",
+    "wrap": "c1ca66",
+    "distribution": "1db0bd",
+    "edges": "d38f39"
+   },
+   "settingHints": {
+    "normalMap": {
+     "strength": "1e0f75",
+     "blur": "510695",
+     "invert": "cb1701",
+     "wrap": "936b6b"
+    },
+    "gaussianBlur": {
+     "radius": "76ec27"
+    },
+    "motionBlur": {
+     "angle": "50a48a",
+     "distance": "38372c"
+    },
+    "boxBlur": {
+     "radius": "3c457f"
+    },
+    "addNoise": {
+     "amount": "ef11c5",
+     "distribution": "4d23bf",
+     "monochromatic": "418ce0",
+     "seed": "8c15f8"
+    },
+    "median": {
+     "radius": "eed6bf"
+    },
+    "mosaic": {
+     "cell": "3335a6"
+    },
+    "clouds": {
+     "seed": "b60b59"
+    },
+    "unsharpMask": {
+     "amount": "337679",
+     "radius": "33154a",
+     "threshold": "57395b"
+    },
+    "emboss": {
+     "angle": "6e6a06",
+     "height": "6df526",
+     "amount": "9a7802"
+    },
+    "highPass": {
+     "radius": "b5f4bf"
+    },
+    "offset": {
+     "horizontal": "86e2bc",
+     "vertical": "494764",
+     "edges": "414aa6"
+    }
+   },
+   "choices": {
+    "uniform": "6067bb",
+    "gaussian": "5e8400",
+    "wrap": "6b0132",
+    "repeat": "bfe505",
+    "transparent": "1f9ec9"
+   },
+   "needs": {
+    "pixels": "ab61b8",
+    "last": "faf7d1",
+    "shader": "5c79fd",
+    "pending": "c5b728"
+   },
+   "pending": "8a745e"
+  },
   "imageView": {
    "zoom": "c1e566",
    "zoomIn": "3805ee",
@@ -16741,6 +16889,18 @@
    "hlodLayerNew": {
     "title": "59dece",
     "help": "0797c2"
+   },
+   "canvasLastFilter": {
+    "title": "700b9b",
+    "help": "c63f2c"
+   },
+   "canvasFilterApply": {
+    "title": "737b6d",
+    "help": "a6a449"
+   },
+   "canvasFilterCancel": {
+    "title": "5fbab8",
+    "help": "58732e"
    }
   },
   "keys": {
