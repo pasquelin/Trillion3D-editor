@@ -57,8 +57,7 @@
       "help": "Remet les panneaux de l’éditeur à leur place d’origine."
     },
     "appSettings": {
-      "title": "Paramètres",
-      "help": "Ouvre la fenêtre des paramètres, celle-ci même : le projet, le rendu, l’éditeur, les raccourcis et la souris."
+      "help": "Ouvre les réglages : l’image, le projet, l’éditeur, les raccourcis du clavier et la souris."
     },
     "appShortcuts": {
       "title": "Raccourcis et souris",

@@ -518,7 +518,10 @@
       "withModels": "Con i suoi modelli",
       "sharedStages_one": "{{count, number}} oggetto segue queste fasi, compreso questo: modificarle qui le cambia per qualsiasi oggetto che le segua.",
       "sharedStages_many": "{{count, number}} oggetti seguono queste fasi, compreso questo: modificarle qui le cambia per tutti.",
-      "sharedStages_other": "{{count, number}} oggetti seguono queste fasi, compreso questo: modificarle qui le cambia per tutti."
+      "sharedStages_other": "{{count, number}} oggetti seguono queste fasi, compreso questo: modificarle qui le cambia per tutti.",
+      "build": "Genera gli HLOD",
+      "rebuild": "Rigenera gli HLOD",
+      "rebuildHint": "Rifà i modelli della scena visti da lontano, con queste distanze. Avviene in background: puoi continuare a lavorare, la riga in fondo allo schermo mostra l’avanzamento."
     }
   }
 }

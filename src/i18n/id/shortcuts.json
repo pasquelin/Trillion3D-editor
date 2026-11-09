@@ -57,8 +57,7 @@
       "help": "Menempatkan panel editor kembali ke tempatnya mula-mula."
     },
     "appSettings": {
-      "title": "Pengaturan",
-      "help": "Membuka jendela pengaturan — ini: proyek, perenderan, editor, pintasan, dan mouse."
+      "help": "Membuka pengaturan: gambar, proyek, editor, pintasan keyboard, dan mouse."
     },
     "appShortcuts": {
       "title": "Pintasan dan mouse",

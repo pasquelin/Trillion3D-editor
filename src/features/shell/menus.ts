@@ -29,9 +29,7 @@ import {
   mdiAccountOutline,
   mdiFlaskOutline,
   mdiSchoolOutline,
-  mdiCubeScan,
   mdiFolderDownloadOutline,
-  mdiTune,
   mdiArrowAll,
   mdiAxisArrowLock,
   mdiCropFree,
@@ -79,7 +77,6 @@ import {
   mdiSpeaker,
   mdiSurroundSound,
   mdiVolumeHigh,
-  mdiCityVariantOutline,
 } from '@mdi/js'
 import { KIND_ICON } from '@/features/content/kindStyle'
 import {
@@ -466,6 +463,13 @@ export const MENUS: MenuDef[] = [
       },
       IMAGE_EXPORT_MENU,
       sep,
+      // Beside the project's own rows, in a short menu: at the foot of Edit it went unseen.
+      {
+        type: 'command',
+        command: 'projectSettings',
+        icon: mdiCog,
+        binding: 'app.settings',
+      },
       {
         type: 'command',
         refuses: needsProject,
@@ -647,14 +651,6 @@ export const MENUS: MenuDef[] = [
         action: 'content.findActorAssets',
         icon: mdiFolderSearchOutline,
         binding: 'scene.findInContentBrowser',
-      },
-      sep,
-      {
-        type: 'command',
-        label: 'menus.items.projectSettings',
-        command: 'projectSettings',
-        icon: mdiCog,
-        binding: 'app.settings',
       },
     ],
   },
@@ -1041,29 +1037,7 @@ export const MENUS: MenuDef[] = [
     id: 'build',
     label: 'menus.build',
     entries: [
-      {
-        type: 'action',
-        refuses: needsProject,
-        label: 'menus.items.compileModel',
-        action: 'compile.showWindow',
-        icon: mdiCubeScan,
-        help: 'menus.hints.compileModel',
-      },
-      {
-        type: 'action',
-        label: 'menus.items.compilerOptions',
-        action: 'compile.showSettings',
-        icon: mdiTune,
-        help: 'menus.hints.compilerOptions',
-      },
-      {
-        type: 'action',
-        label: 'menus.items.buildHlod',
-        action: 'level.buildHlod',
-        icon: mdiCityVariantOutline,
-        help: 'menus.hints.buildHlod',
-      },
-      sep,
+      // Nothing to build by hand: models compile on their own, and saving a scene builds its HLOD.
       {
         type: 'action',
         label: 'menus.items.exportGame',

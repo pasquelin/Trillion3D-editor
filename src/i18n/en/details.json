@@ -518,7 +518,10 @@
       "withModels": "With its models",
       "sharedStages_one": "{{count, number}} object follows these stages, this one included: changing them here changes them for any object that follows them.",
       "sharedStages_other": "{{count, number}} objects follow these stages, this one included: changing them here changes them for all.",
-      "sharedStages_many": "{{count, number}} objects follow these stages, this one included: changing them here changes them for all."
+      "sharedStages_many": "{{count, number}} objects follow these stages, this one included: changing them here changes them for all.",
+      "build": "Build the HLODs",
+      "rebuild": "Rebuild the HLODs",
+      "rebuildHint": "Remakes the scene’s far-away models with these distances. It runs in the background: keep working, the line at the bottom of the screen shows how far it has got."
     }
   }
 }
