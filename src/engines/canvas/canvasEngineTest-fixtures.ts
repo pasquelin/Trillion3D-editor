@@ -64,20 +64,15 @@ vi.mock('./readback', async importOriginal => {
     ...(await importOriginal<typeof import('./readback')>()),
     readFloat: (
       _renderer: unknown,
-      read: { target: unknown; frame: Frame; resolution?: number },
+      read: { target: unknown; frame: Frame },
       _pass: unknown,
       format: string,
     ) => {
-      const { x, y } = read.frame
-      // Reduced as the GPU would draw it: the frame at `resolution` pixels a pixel.
-      const resolution = read.resolution ?? 1
-      const width = Math.max(1, Math.round(read.frame.width * resolution))
-      const height = Math.max(1, Math.round(read.frame.height * resolution))
+      const { x, y, width, height } = read.frame
       state.floatReads.push({
-        frame: { x, y, width: read.frame.width, height: read.frame.height },
+        frame: { x, y, width, height },
         texture: !('children' in Object(read.target)),
         format,
-        ...(resolution === 1 ? {} : { resolution }),
       })
       const pixels = new Float32Array(width * height * 4)
       for (let at = 0; at < pixels.length; at += 1)

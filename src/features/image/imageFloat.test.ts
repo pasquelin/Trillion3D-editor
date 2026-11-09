@@ -158,6 +158,24 @@ describe('a float picture past the largest side', () => {
     expect(held).toMatchObject({ width: 2, height: 2048 })
     expect(held.pixels[0]).toBeCloseTo(8, 1)
   })
+
+  // Averaged as an opaque picture, it lost its transparency, and a save wrote that over the file.
+  it('keeps the alpha of an .exr, each colour out of it as a save takes it', async () => {
+    const SEEN = 'Skies/Seen.exr'
+    // A light of 8 at a quarter of its alpha, written premultiplied: 2 in the file.
+    const light = new Float32Array(4 * 4100 * 4).map((_, at) => (at % 4 === 3 ? 0.25 : 8))
+    await fs.write(
+      SEEN,
+      encodeFloatPicture('exr', { ...lit('half'), width: 4, height: 4100, pixels: light }).bytes,
+    )
+
+    await act('image.open', { path: SEEN, reduce: true })
+
+    const held = decodeFloatPicture(canvasEntryOf(SEEN)?.pixels[0]?.data ?? new Uint8Array())
+    forgetCanvas(SEEN)
+    expect(held).toMatchObject({ width: 2, height: 2048 })
+    expect([held.pixels[0], held.pixels[3]]).toEqual([2, 0.25])
+  })
 })
 
 describe('saving a float picture', () => {

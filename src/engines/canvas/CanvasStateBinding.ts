@@ -89,9 +89,10 @@ export abstract class CanvasStateBinding {
    * destroyed here, a layer came back holding its fill and nothing that had been painted on it.
    *
    * Oldest let go first, in the card's one budget for an undo (`cardBudget.ts`): the alternative is
-   * holding every departed texture for the session.
+   * holding every departed texture for the session. Each with when it was held, among the steps of
+   * every picture (`stepOrder`).
    */
-  protected readonly departed = new Map<string, LayerSurface>()
+  protected readonly departed = new Map<string, { surface: LayerSurface; order: number }>()
 
   /** The pointer this panel holds for the length of a gesture — see `capture`. */
   protected captured: number | null = null

@@ -346,7 +346,7 @@ describe('saving and restoring the pixels', () => {
 
   /**
    * The loader's cache is keyed on the WHOLE source string and lives for the session. A data URL
-   * of a 4K layer sat in it for good — the very megabytes this stopped putting in a string — so
+   * of a 2048² layer sat in it for good — the very megabytes this stopped putting in a string — so
    * the blob URL that replaced it has to be given back, both to the loader and to the document.
    */
   it('tells the loader to forget the blob URL a restore went in through', async () => {

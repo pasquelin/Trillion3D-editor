@@ -42,7 +42,7 @@ export function meanGrid(
   }
 }
 
-/** Source row `y`, RGBA in linear light, added into the cells it covers; its alpha is not read. */
+/** Source row `y`, RGBA in linear light, added into the cells it covers, its alpha with it. */
 export function addRow(grid: MeanGrid, y: number, row: Float32Array): void {
   const { width, height, sourceHeight, columns, sums, counts } = grid
   const first = Math.floor((y * height) / sourceHeight) * width
@@ -53,6 +53,7 @@ export function addRow(grid: MeanGrid, y: number, row: Float32Array): void {
     sums[to] += row[from]
     sums[to + 1] += row[from + 1]
     sums[to + 2] += row[from + 2]
+    sums[to + 3] += row[from + 3]
     counts[cell]++
   }
 }
@@ -77,6 +78,7 @@ export function addByteRow(
     sums[to] += linearOf[pixels[from]]
     sums[to + 1] += linearOf[pixels[from + 1]]
     sums[to + 2] += linearOf[pixels[from + 2]]
+    sums[to + 3] += pixels[from + 3] / 255
     counts[cell]++
   }
 }
@@ -95,6 +97,32 @@ export function meanPicture(grid: MeanGrid): {
     sums[at + 1] /= count
     sums[at + 2] /= count
     sums[at + 3] = 1
+  }
+  return { width, height, pixels: sums }
+}
+
+/**
+ * The means, RGBA, of a picture whose colours were added premultiplied — as OpenEXR holds them —,
+ * its alpha averaged and each colour made straight again out of it: a transparent pixel's colour
+ * weighs nothing in the cell it shares. A cell of no alpha keeps its colours' mean. Made in place
+ * of the grid's sums: the grid is spent.
+ */
+export function meanStraight(grid: MeanGrid): {
+  width: number
+  height: number
+  pixels: Float32Array<ArrayBuffer>
+} {
+  const { width, height, sums, counts } = grid
+  for (let cell = 0; cell < counts.length; cell++) {
+    const count = counts[cell] || 1
+    const at = cell * 4
+    const alpha = sums[at + 3]
+    // The colours' sum over the alpha's is their mean over the mean alpha.
+    const over = alpha > 0 ? alpha : count
+    sums[at] /= over
+    sums[at + 1] /= over
+    sums[at + 2] /= over
+    sums[at + 3] = alpha / count
   }
   return { width, height, pixels: sums }
 }

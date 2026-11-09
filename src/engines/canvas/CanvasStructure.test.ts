@@ -189,6 +189,25 @@ describe('keeping surfaces for an undo', () => {
     expect(token && engine.restoreSurfaces(token)).toBe(false)
   })
 
+  // Each poured back at an order of its own, the newest alone was spared by the weighing before
+  // the stack came: fifteen float layers flattened, 960 MiB, came back three of them empty.
+  it('gives every layer of an undo past the budget back the surface it left with', async () => {
+    const { engine } = await mounted(HUGE)
+    const surfaces = canvasGpu().textures.filter(texture => texture.width === 2048)
+    const flatten = engine.holdStep()
+    const token = engine.keepSurfaces([], 'image:flatten', SIXTEEN.slice(1))
+    flatten()
+    engine.apply({ ...HUGE, layers: DEFAULT_CANVAS.layers, activeLayerId: 'layer-1' })
+
+    const undo = engine.holdStep()
+    expect(token && engine.restoreSurfaces(token)).toBe(true)
+    undo()
+    engine.apply(HUGE)
+
+    expect(surfaces).toHaveLength(16)
+    expect(surfaces.filter(texture => texture.destroyed)).toEqual([])
+  })
+
   // An entry that left the history without being undone: nothing will ever pour its copies back.
   it('lets go of what the entries named kept, and of nothing else', async () => {
     const { engine } = await mounted(TWO_LAYERS)

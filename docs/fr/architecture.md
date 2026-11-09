@@ -295,15 +295,18 @@ l'ouverture par un refus typé qui porte sa taille (`PictureTooLarge`) : l'ongle
 partagé (`EmptyState`) avec un bouton « Réduire à 2048 px », l'agent lit la taille, la limite et
 `image.open { path, reduce: true }`. Réduite, elle est décodée déjà réduite à la plus grande taille
 qui tient (`fittedSize`, `reducedBytes`) : des octets par le navigateur en la décodant
-(`createImageBitmap`, `resizeWidth`, `resizeHeight`), des flottants décodés puis moyennés en
-lumière linéaire (`reduceLinear`, à la hauteur demandée) et réécrits dans leur format. Elle est
-tenue non enregistrée (`holdCanvas` et `unsaved`) : seul ⌘S écrit le fichier. Un `.ora` trop grand
-est refusé de même ; réduit, il s'ouvre comme l'image qu'il montre, le `.ora` laissé tel quel. Un
-fichier réécrit du dehors au-delà de la limite est relu réduit, non enregistré, et le journal le
-dit (`rereadPicture`). Une image de modèle glTF suit le même chemin ; sa taille est un fait de
-`listModelImages` et d'`ImageFacts`, montré avant de l'ouvrir. Un calque né d'une source plus
-grande (Placer, le résultat d'un modèle) la décode déjà réduite (`fittedPicture`, l'option `fitted`
-du moteur) ; un agrandissement par un modèle s'arrête à la limite (`grownTo`, `landedFitted`), et
+(`bitmapOf`, `resizeWidth`, `resizeHeight`), des flottants décodés puis moyennés en lumière
+linéaire, l'alpha avec eux, chaque couleur rendue droite (`reducedLight`, `meanStraight` : un
+`.exr` garde sa transparence) et réécrits dans leur format. Elle est tenue non enregistrée
+(`holdCanvas` et `unsaved`) : seul ⌘S écrit le fichier. Un `.ora` trop grand est refusé de même,
+lu sur sa pile avant qu'un calque soit décompressé ; réduit, il s'ouvre comme l'image qu'il
+montre, le `.ora` laissé tel quel : aucun enregistrement ne le prend pour celui de l'image
+(`readReduced`), ni ne l'ôte. Un fichier réécrit du dehors au-delà de la limite est relu réduit,
+non enregistré, et le journal le dit (`rereadPicture`). Une image de modèle glTF suit le même
+chemin ; sa taille est un fait de `listModelImages` et d'`ImageFacts`, montré avant de l'ouvrir.
+Un calque né d'une source (Placer, le résultat d'un modèle) la décode de la seule lecture de son
+fichier, déjà réduite si elle est plus grande (`fittedPicture`, l'option `fitted` du moteur) ;
+un agrandissement par un modèle s'arrête à la limite (`grownTo`, `landedFitted`), et
 une image déjà à 2048 sur un côté ne s'agrandit plus (`upscaleFull`).
 
 Un seul genre de document, `image`, ouvre à la fois les images que l'éditeur peint (PNG, JPEG,
@@ -949,13 +952,18 @@ celles du dernier pas restent jusqu'au pas suivant (`taking`). De la première q
 toutes les plus anciennes de son image partent avec elle, même légères (`loseFrom`) :
 l'annulation s'arrête à son pas, et rien sous lui ne serait plus atteint. `holdsSurfaces` dit si
 les copies d'un pas sont encore là, et `canRevert` le dit à l'historique, qui s'arrête plutôt que
-de rendre un calque vide.
+de rendre un calque vide. Les tuiles d'un trait (`PixelPatches`) sont pesées dans le même budget,
+au rang du trait : tenues à part (256 Mio par image), quatre images en gardaient un gigaoctet à
+côté de ce que la carte comptait.
 
 Les calques qu'un pas ôte de la pile (aplatir, fusionner, supprimer : `departingOf`) ne sont pas
 copiés : leur surface même passe aux copies de ce pas (`keepSurfaces` et ses `departing`, `hold`),
 pesée avec elles, et revient au ⌘Z. Tenues à part, dans un petit budget à elles (64 Mio, quatre
 calques de 2048²), ces surfaces partaient sans rien dire : vingt calques aplatis puis
-l'aplatissement annulé en rendaient seize vides. Une surface qu'aucun pas ne réclame (un calque de
+l'aplatissement annulé en rendaient seize vides. Au ⌘Z, `restoreSurfaces` les rend toutes au même
+rang, le plus récent, jusqu'à ce que la pile les reprenne (`takeHeld`) : chacune à son rang, la
+plus récente seule était gardée, et treize calques en flottants aplatis revenaient en partie
+vides. Une surface qu'aucun pas ne réclame (un calque de
 texte resté vide, ôté par l'éditeur) est pesée seule, la plus récente gardée. Un recadrage d'une
 image de 2048² à cinq calques pèse 80 Mio : six se défont un à un ; vingt calques aplatis reviennent
 tous, chacun avec sa surface ; cinquante aplatis puis recadrés, le recadrage se défait, puis

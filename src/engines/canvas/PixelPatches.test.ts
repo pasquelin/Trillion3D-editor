@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { TILE_SIZE } from './tiles'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**
  * jsdom has no WebGL, so Pixi is doubled — the same bargain `CanvasEngine.test` strikes. What is
@@ -72,19 +71,28 @@ function surface() {
   return RenderTexture.create({ width: DOCUMENT.width, height: DOCUMENT.height })
 }
 
-function store(budget?: number) {
+/** Every store a case made: let go after it, so none weighs in the next case's budget. */
+const made: InstanceType<typeof PixelPatches>[] = []
+
+function store() {
   const dropped: string[] = []
   const renderer = {
     render: (options: { clear: boolean; container: { children: object[] } }) =>
       passes.push(`clear:${options.clear} children:${options.container.children.length}`),
   }
-  return { patches: new PixelPatches(renderer, id => dropped.push(id), budget), dropped }
+  const patches = new PixelPatches(renderer, id => dropped.push(id))
+  made.push(patches)
+  return { patches, dropped }
 }
 
 beforeEach(() => {
   gpu.created = 0
   gpu.destroyed = 0
   passes.length = 0
+})
+
+afterEach(() => {
+  for (const patches of made.splice(0)) patches.dispose()
 })
 
 describe('recording', () => {
@@ -179,28 +187,32 @@ describe('restoring', () => {
   })
 })
 
-describe('the budget', () => {
-  // Two textures a tile — the state before the gesture and the state after — so one full tile of
-  // budget holds exactly one single-tile patch.
-  // Four bytes a texel: a picture of bytes.
-  const ONE_TILE = TILE_SIZE * TILE_SIZE * 4
+describe('the card’s budget', () => {
+  // A tile of 512² in bytes is 1 MiB a photograph, two a patch: over the whole of an 8192² picture,
+  // 256 tiles, a patch is 512 MiB — two do not fit the card's 768. Over 16384², 2 GiB.
+  const WIDE = { width: 8192, height: 8192 }
+  const HUGE = { width: 16384, height: 16384 }
 
+  /** A gesture over the whole of `document`, or over one tile of the usual picture. */
   function record(
     patches: InstanceType<typeof PixelPatches>,
     id: string,
     layer: ReturnType<typeof surface>,
+    document = DOCUMENT,
   ): void {
-    patches.begin(id, 'layer-1', layer, DOCUMENT)
-    patches.touch({ x: 10, y: 10, width: 20, height: 20 })
+    patches.begin(id, 'layer-1', layer, document)
+    patches.touch(
+      document === DOCUMENT ? { x: 10, y: 10, width: 20, height: 20 } : { x: 0, y: 0, ...document },
+    )
     patches.end()
   }
 
   it('throws the oldest patch away and reports it', () => {
-    const { patches, dropped } = store(ONE_TILE * 2)
+    const { patches, dropped } = store()
     const layer = surface()
 
-    record(patches, 'p1', layer)
-    record(patches, 'p2', layer)
+    record(patches, 'p1', layer, WIDE)
+    record(patches, 'p2', layer, WIDE)
 
     expect(dropped).toEqual(['p1'])
     expect(patches.restore('p1', 'before', layer)).toBe(false)
@@ -208,35 +220,52 @@ describe('the budget', () => {
   })
 
   it('destroys the tiles of what it throws away', () => {
-    const { patches } = store(ONE_TILE * 2)
+    const { patches } = store()
     const layer = surface()
 
-    record(patches, 'p1', layer)
+    record(patches, 'p1', layer, WIDE)
     const destroyed = gpu.destroyed
-    record(patches, 'p2', layer)
+    record(patches, 'p2', layer, WIDE)
 
-    // Both photographs of the dropped patch's single tile.
-    expect(gpu.destroyed - destroyed).toBe(2)
+    // Both photographs of each of the dropped patch's 256 tiles.
+    expect(gpu.destroyed - destroyed).toBe(512)
+  })
+
+  // An engine per picture, each with a budget of its own, let the strokes of four pictures hold
+  // four times 256 MiB beside what the card's budget counted: 128 MiB fitted the first's own.
+  it('shares the card’s budget with every other picture, the oldest step going first', () => {
+    const first = store()
+    const second = store()
+    const layer = surface()
+
+    record(first.patches, 'p1', layer, { width: 4096, height: 4096 })
+    record(second.patches, 'p2', layer, HUGE)
+    record(first.patches, 'p3', layer)
+
+    expect(first.dropped).toEqual(['p1'])
+    expect(second.dropped).toEqual([])
   })
 
   it('never throws away the gesture in flight, which has nothing to fall back on', () => {
-    const { patches, dropped } = store(1)
+    const { patches, dropped } = store()
     const layer = surface()
+    record(patches, 'p1', layer)
 
-    patches.begin('p1', 'layer-1', layer, DOCUMENT)
-    patches.touch({ x: 10, y: 10, width: 20, height: 20 })
+    patches.begin('p2', 'layer-1', layer, HUGE)
+    patches.touch({ x: 0, y: 0, ...HUGE })
 
-    expect(dropped).toEqual([])
-    expect(patches.recordingId).toBe('p1')
+    expect(dropped).toEqual(['p1'])
+    expect(patches.recordingId).toBe('p2')
+    expect(patches.end()).toBe('p2')
   })
 
   // Pushed with its own tiles thrown away, its first ⌘Z failed and emptied the past.
   it('keeps a patch heavier than the whole budget, the older ones going first', () => {
-    const { patches, dropped } = store(ONE_TILE)
+    const { patches, dropped } = store()
     const layer = surface()
 
     record(patches, 'p1', layer)
-    record(patches, 'big', layer)
+    record(patches, 'big', layer, HUGE)
 
     expect(dropped).toEqual(['p1'])
     expect(patches.restore('big', 'before', layer)).toBe(true)

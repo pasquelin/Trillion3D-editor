@@ -22,7 +22,7 @@ import { selectionBounds } from './canvasSelection'
 import { mapRect, NO_MAP, shiftBy } from './layerSpace'
 import type { Carries } from './reframe'
 import { gridOver } from './selectionOps'
-import { coveredBy, grownBy } from './tiles'
+import { grownBy } from './tiles'
 import { fillRegions } from './shapeGeometry'
 import { contourBounds, type Contour } from './vectorPath'
 import { copyOf } from './canvasEngineSupport2'
@@ -164,8 +164,11 @@ export abstract class CanvasStructure extends CanvasPicking {
       this.pourPending(key, surface)
     }
     // Handed back whole, held for the layer the stack about to come brings back (`takeHeld`): no
-    // copy, the very surface the mask or the layer left with.
-    for (const [key, surface] of kept.surfaces) super.hold(key, surface)
+    // copy, the very surface the mask or the layer left with. All at one order, the newest: the
+    // card weighed before the stack comes spares them together — each at its own, the newest alone
+    // was, and an undo past the budget gave the older layers back empty.
+    const order = stepOrder()
+    for (const [key, surface] of kept.surfaces) super.hold(key, surface, order)
     for (const [key, rect] of kept.contents)
       if (kept.copies.has(key) || kept.surfaces.has(key)) this.contents.set(key, rect)
     // Drawn once the store hands the engine the stack the step returns.
@@ -217,11 +220,12 @@ export abstract class CanvasStructure extends CanvasPicking {
 
   /**
    * What this picture holds for its undo, as the card's budget weighs it: its keeps, and the
-   * departed surfaces no keep took. The newest stays whatever it weighs, and every part of the last
-   * step (`taking`); a keep goes with every older one (`loseFrom`).
+   * departed surfaces no keep took. The newest stays whatever it weighs — every surface one undo
+   * poured back with it (`restoreSurfaces`) —, and every part of the last step (`taking`); a keep
+   * goes with every older one (`loseFrom`).
    */
   private holdings(): Holding[] {
-    const orders = [...[...this.keeps.values()].map(kept => kept.order), ...this.heldSince.values()]
+    const orders = [...this.keeps.values(), ...this.departed.values()].map(held => held.order)
     const newest = Math.max(0, ...orders)
     const keeps = [...this.keeps].map(([token, kept]) => ({
       order: kept.order,
@@ -229,15 +233,12 @@ export abstract class CanvasStructure extends CanvasPicking {
       spared: kept.order === newest || this.taking.has(token),
       lose: () => this.loseFrom(token),
     }))
-    const held = [...this.departed].map(([key, surface]) => {
-      const order = this.heldSince.get(key) ?? 0
-      return {
-        order,
-        bytes: weightOf(surface.texture),
-        spared: order === newest,
-        lose: () => this.dropHeld(key),
-      }
-    })
+    const held = [...this.departed].map(([key, { surface, order }]) => ({
+      order,
+      bytes: weightOf(surface.texture),
+      spared: order === newest,
+      lose: () => this.dropHeld(key),
+    }))
     return [...keeps, ...held]
   }
 
@@ -421,24 +422,21 @@ export abstract class CanvasStructure extends CanvasPicking {
 
   /**
    * A radial, angle or diamond gradient, which Pixi has no fill for: its pixels worked out over the
-   * part of the picture it can land on — the selection's box, or the whole — a cell a pixel, as the
-   * selections' (`gridOver`), and laid as a picture over that part.
+   * part of the picture it can land on — the selection's box, or the whole — in whole pixels, as
+   * the selections' cells are (`gridOver`), and laid as a picture over that part.
    */
   private gradientPicture(
     frame: Rect,
     line: { from: Point; to: Point; kind: GradientKind },
     colours: GradientInk,
   ): Sheet | null {
-    const area = coveredBy(selectionBounds(this.selection) ?? frame, frame)
-    const grid = gridOver(area, frame)
-    if (!grid) return null
-    const cells = { width: grid.columns.count, height: grid.rows.count }
-    const resource = gradientPixels(line.kind, line, colours, area, cells)
+    const area = gridOver(selectionBounds(this.selection) ?? frame, frame)
+    if (!area) return null
+    const resource = gradientPixels(line.kind, line, colours, area, area)
     const sheet = new Sprite(
-      textureOfPixels(resource, cells, 'rgba8unorm', 'premultiply-alpha-on-upload'),
+      textureOfPixels(resource, area, 'rgba8unorm', 'premultiply-alpha-on-upload'),
     )
     sheet.position.set(area.x, area.y)
-    sheet.scale.set(area.width / cells.width, area.height / cells.height)
     sheet.alpha = colours.opacity
     return { sheet, drop: () => sheet.destroy({ texture: true, textureSource: true }) }
   }

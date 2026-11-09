@@ -66,7 +66,7 @@ export function refineSelection(
   const grid = gridOver(grownBy(bounds, reach + 2), size)
   if (!grid) return null
   const cells = rasterize(selection, grid)
-  return cropped(REFINE[how](cells, grid.columns.count, grid.rows.count, by), grid)
+  return cropped(REFINE[how](cells, grid.width, grid.height, by), grid)
 }
 
 type Refine = (cells: Uint8Array, width: number, height: number, radius: number) => Uint8Array

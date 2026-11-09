@@ -89,14 +89,14 @@ export abstract class CanvasBrush extends CanvasViewport {
   }
 
   /**
-   * `draw` with the world at the picture's corner, scaled by `scaleX`, `scaleY` rather than panned
-   * and zoomed as the view has it — then put back, whatever `draw` did.
+   * `draw` with the world at the picture's corner, a pixel a pixel, rather than panned and zoomed
+   * as the view has it — then put back, whatever `draw` did.
    */
-  protected unpanned<T>(scaleX: number, scaleY: number, draw: () => T): T {
+  protected unpanned<T>(draw: () => T): T {
     const { x, y } = this.world.position
     const { x: wasX, y: wasY } = this.world.scale
     this.world.position.set(0, 0)
-    this.world.scale.set(scaleX, scaleY)
+    this.world.scale.set(1, 1)
     try {
       return draw()
     } finally {
@@ -124,7 +124,7 @@ export abstract class CanvasBrush extends CanvasViewport {
 
     // The world carries pan and zoom, which are session state and have no business in a picture:
     // flattening at 40 % would otherwise bake a document four fifths empty.
-    this.unpanned(1, 1, () =>
+    this.unpanned(() =>
       this.asDocument(() =>
         renderer.render({ container: this.world, target: picture, clear: true }),
       ),

@@ -82,8 +82,7 @@ const NOWHERE: Rect = { x: 0, y: 0, width: 0, height: 0 }
 /**
  * Where the combined selection can lie: within both regions' box for add, the base's for subtract
  * (what it takes away is all inside), where their boxes overlap for intersect — empty when they
- * do not. A small marquee on an 8K picture is then decided pixel by pixel, rather than on cells
- * coarsened to fit the whole document.
+ * do not. A small marquee is then laid on the cells of that box alone, not on the whole picture's.
  */
 function changedBy(
   base: NonNullable<CanvasSelection>,
@@ -155,9 +154,8 @@ export function invertSelection(selection: CanvasSelection, size: Size): CanvasS
  * How many cells across and down a raster laid over the whole document holds — one per pixel, as an
  * inverse is laid: what the magic wand reads a layer at. Null for no document.
  */
-export function cellsOver(size: Size): Size | null {
-  const grid = wholeGrid(size)
-  return grid && { width: grid.columns.count, height: grid.rows.count }
+export function cellsOver({ width, height }: Size): Size | null {
+  return width > 0 && height > 0 ? { width, height } : null
 }
 
 /**
@@ -176,12 +174,10 @@ export function selectionOfCells(cells: Uint8Array, size: Size): RasterSelection
 export function cellsOfSelection(selection: CanvasSelection, size: Size): Uint8Array | null {
   const grid = wholeGrid(size)
   if (!grid) return null
-  return selection
-    ? rasterize(selection, grid)
-    : new Uint8Array(grid.columns.count * grid.rows.count)
+  return selection ? rasterize(selection, grid) : new Uint8Array(grid.width * grid.height)
 }
 
-function wholeGrid(size: Size): Grid | null {
+function wholeGrid(size: Size): Rect | null {
   return gridOver({ x: 0, y: 0, width: size.width, height: size.height }, size)
 }
 
@@ -191,40 +187,22 @@ function wholeGrid(size: Size): Grid | null {
  */
 export const FULL = 255
 
-/** One side of the grid: `count` cells across `extent` pixels from `start`. */
-type Side = { start: number; extent: number; count: number }
-
-/** A region of the document cut into cells: `columns` along x, `rows` along y. */
-export type Grid = { columns: Side; rows: Side }
-
 /**
- * `area` in whole pixels, cut to the document — which no selection reaches past — and into cells,
- * one per pixel: their lines fall on the pixels' own. A picture is at most 2048 a side, four
- * million cells, where every pass below is a few milliseconds. Null when nothing of it is left.
+ * The cells a selection is laid on: `area` in whole pixels, cut to the document — which no
+ * selection reaches past —, a cell a pixel. A picture is at most 2048 a side, four million cells,
+ * where every pass below is a few milliseconds. Null when nothing of it is left.
  */
-export function gridOver(area: Rect, size: Size): Grid | null {
-  const { x, y, width, height } = coveredBy(area, size)
-  if (!(width > 0 && height > 0)) return null
-  return {
-    columns: { start: x, extent: width, count: width },
-    rows: { start: y, extent: height, count: height },
-  }
-}
-
-/**
- * Where cell line `index` falls along a side. Multiplied before divided, so the last line lands
- * on the region's edge exactly rather than a rounding short of it.
- */
-function lineAt(side: Side, index: number): number {
-  return side.start + (index * side.extent) / side.count
+export function gridOver(area: Rect, size: Size): Rect | null {
+  const grid = coveredBy(area, size)
+  return grid.width > 0 && grid.height > 0 ? grid : null
 }
 
 /**
  * The cells whose CENTRE the selection holds, one scanline at a time: a span per row is filled
  * natively, where a test per cell would cost a call each for four million of them.
  */
-export function rasterize(selection: NonNullable<CanvasSelection>, grid: Grid): Uint8Array {
-  const cells = new Uint8Array(grid.columns.count * grid.rows.count)
+export function rasterize(selection: NonNullable<CanvasSelection>, grid: Rect): Uint8Array {
+  const cells = new Uint8Array(grid.width * grid.height)
   if (selection.kind === 'raster') {
     sampleRaster(cells, selection, grid)
     return cells
@@ -232,24 +210,23 @@ export function rasterize(selection: NonNullable<CanvasSelection>, grid: Grid): 
   const bounds = selectionBounds(selection)
   if (!bounds) return cells
   const spans = spansOf(selection)
-  const [first, last] = indexRange(grid.rows, bounds.y, bounds.y + bounds.height)
+  const [first, last] = centresIn(grid.y, grid.height, bounds.y, bounds.y + bounds.height)
   for (let row = first; row < last; row += 1) {
-    spans(lineAt(grid.rows, row + 0.5), (from, to) => fillSpan(cells, row, from, to, grid))
+    spans(grid.y + row + 0.5, (from, to) => fillSpan(cells, row, from, to, grid))
   }
   return cells
 }
 
-/** Cells `[first, last)` of a side whose centres fall in `[from, to)`. */
-function indexRange(side: Side, from: number, to: number): [number, number] {
-  const cell = (at: number) => Math.ceil(((at - side.start) * side.count) / side.extent - 0.5)
-  const first = Math.max(0, cell(from))
-  const last = Math.min(side.count, cell(to))
+/** The cells `[first, last)` of the `count` from `start` whose centres fall in `[from, to)`. */
+function centresIn(start: number, count: number, from: number, to: number): [number, number] {
+  const first = Math.max(0, Math.ceil(from - start - 0.5))
+  const last = Math.min(count, Math.ceil(to - start - 0.5))
   return [first, Math.max(first, last)]
 }
 
-function fillSpan(cells: Uint8Array, row: number, from: number, to: number, grid: Grid): void {
-  const [first, last] = indexRange(grid.columns, from, to)
-  const offset = row * grid.columns.count
+function fillSpan(cells: Uint8Array, row: number, from: number, to: number, grid: Rect): void {
+  const [first, last] = centresIn(grid.x, grid.width, from, to)
+  const offset = row * grid.width
   if (last > first) cells.fill(FULL, offset + first, offset + last)
 }
 
@@ -300,22 +277,21 @@ function lassoSpans(points: readonly Point[]): Spans {
 }
 
 /** A raster read at each cell's centre, how much it takes there kept: a soft edge stays soft. */
-function sampleRaster(cells: Uint8Array, source: RasterSelection, grid: Grid): void {
+function sampleRaster(cells: Uint8Array, source: RasterSelection, grid: Rect): void {
   const { bounds, width, height, alpha } = source
   if (width <= 0 || height <= 0 || bounds.width <= 0 || bounds.height <= 0) return
 
-  const { columns, rows } = grid
-  const [firstRow, lastRow] = indexRange(rows, bounds.y, bounds.y + bounds.height)
-  const [firstColumn, lastColumn] = indexRange(columns, bounds.x, bounds.x + bounds.width)
+  const [firstRow, lastRow] = centresIn(grid.y, grid.height, bounds.y, bounds.y + bounds.height)
+  const [firstColumn, lastColumn] = centresIn(grid.x, grid.width, bounds.x, bounds.x + bounds.width)
   for (let row = firstRow; row < lastRow; row += 1) {
-    const y = lineAt(rows, row + 0.5)
+    const y = grid.y + row + 0.5
     const sourceRow = Math.floor(((y - bounds.y) / bounds.height) * height)
     if (sourceRow < 0 || sourceRow >= height) continue
     for (let column = firstColumn; column < lastColumn; column += 1) {
-      const x = lineAt(columns, column + 0.5)
+      const x = grid.x + column + 0.5
       const sourceColumn = Math.floor(((x - bounds.x) / bounds.width) * width)
       if (sourceColumn < 0 || sourceColumn >= width) continue
-      cells[row * columns.count + column] = alpha[sourceRow * width + sourceColumn]
+      cells[row * grid.width + column] = alpha[sourceRow * width + sourceColumn]
     }
   }
 }
@@ -337,20 +313,20 @@ function lastTaken(cells: Uint8Array, from: number, to: number): number {
  * bounds say where it is: what the brush clips against first, and what a moved selection is
  * snapped by. `null` when none is left.
  */
-export function cropped(cells: Uint8Array, grid: Grid): RasterSelection | null {
-  const { columns, rows } = grid
+export function cropped(cells: Uint8Array, grid: Rect): RasterSelection | null {
+  const across = grid.width
   let top = -1
   let bottom = -1
-  let left = columns.count
+  let left = across
   let right = -1
-  for (let row = 0; row < rows.count; row += 1) {
-    const from = row * columns.count
-    const first = firstTaken(cells, from, from + columns.count)
+  for (let row = 0; row < grid.height; row += 1) {
+    const from = row * across
+    const first = firstTaken(cells, from, from + across)
     if (first < 0) continue
     if (top < 0) top = row
     bottom = row
     left = Math.min(left, first - from)
-    right = Math.max(right, lastTaken(cells, from, from + columns.count) - from)
+    right = Math.max(right, lastTaken(cells, from, from + across) - from)
   }
   if (top < 0) return null
 
@@ -358,16 +334,9 @@ export function cropped(cells: Uint8Array, grid: Grid): RasterSelection | null {
   const height = bottom - top + 1
   const alpha = new Uint8Array(width * height)
   for (let row = top; row <= bottom; row += 1) {
-    const from = row * columns.count + left
+    const from = row * across + left
     alpha.set(cells.subarray(from, from + width), (row - top) * width)
   }
-  const x = lineAt(columns, left)
-  const y = lineAt(rows, top)
-  const bounds: Rect = {
-    x,
-    y,
-    width: lineAt(columns, right + 1) - x,
-    height: lineAt(rows, bottom + 1) - y,
-  }
+  const bounds: Rect = { x: grid.x + left, y: grid.y + top, width, height }
   return { kind: 'raster', bounds, width, height, alpha }
 }
