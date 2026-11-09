@@ -42,7 +42,7 @@ import {
   type LayerNode,
   type LayerPart,
 } from '../layerNodes'
-import { pictureOperation, refusalTip } from '../layerRules'
+import { pictureOperation, refusalTip, refusalWords, showStyleRefusal } from '../layerRules'
 import {
   useFrontPicture,
   usePickedLayers,
@@ -202,12 +202,13 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
           menu.open()
         }}
         renderTrailing={({ node }) => {
-          const eye = eyeOf(path, node, picked, t)
+          const eye = eyeOf(path, state, node, picked, t)
           return (
             <VisibilityToggle
               visible={eye.visible}
               label={t('layers.visible')}
               description={eye.hint}
+              disabled={eye.disabled}
               onToggle={eye.toggle}
             />
           )
@@ -260,14 +261,25 @@ function pickPart(path: string, layerId: string, part: LayerPart): void {
 
 /**
  * What a row's eye shows and does: a style's or an adjustment's, set on it alone, or a layer's,
- * set on the layers picked with it.
+ * set on the layers picked with it. A style's is greyed, saying why, where switching it on is
+ * refused (`showStyleRefusal`).
  */
-function eyeOf(path: string, { layer, part }: LayerNode, picked: readonly string[], t: TFunction) {
+function eyeOf(
+  path: string,
+  state: PictureStack,
+  { layer, part }: LayerNode,
+  picked: readonly string[],
+  t: TFunction,
+) {
   if (part?.kind === 'style') {
     const { style, settings } = part
+    const refused = showStyleRefusal(state, layer, style)
     return {
       visible: settings.enabled,
-      hint: t(settings.enabled ? 'layerStyle.hideHint' : 'layerStyle.showHint'),
+      hint: refused
+        ? refusalWords(refused)
+        : t(settings.enabled ? 'layerStyle.hideHint' : 'layerStyle.showHint'),
+      disabled: refused !== null,
       toggle: () =>
         act(
           'image.setLayerStyle',

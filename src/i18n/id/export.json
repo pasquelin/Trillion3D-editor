@@ -6,6 +6,7 @@
     "hlodBuilding": "HLOD dari {{scenes}} masih dibangun: ekspor mengambil HLOD yang terakhir selesai dari setiap adegan.",
     "compileFailed": "Game tidak diekspor: kompilasi terakhir {{model}} gagal ({{reason}}), dan game akan memuat model yang tidak lagi sesuai dengan sumbernya. Kompilasi ulang, lalu ekspor.",
     "compileCancelled": "Game tidak diekspor: kompilasi terakhir {{model}} dihentikan, dan game akan memuat model yang tidak lagi sesuai dengan sumbernya. Kompilasi ulang, lalu ekspor.",
+    "behindHlod": "Game tidak diekspor: kompilasi {{models}} menunggu gilirannya di belakang HLOD dari {{scene}}, yang bisa menghitung selama setengah jam — halaman mengompilasi satu hal dalam satu waktu. Tunggu hingga selesai, atau hentikan di jendela Kompilasi model, lalu ekspor.",
     "unsaved": {
       "title": "Simpan sebelum mengekspor?",
       "body": "Ekspor mengambil file seperti yang tersimpan. Dokumen-dokumen ini punya perubahan yang belum disimpan: {{files}}",
