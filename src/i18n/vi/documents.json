@@ -28,7 +28,9 @@
       "compiling": "Đang biên dịch mô hình…",
       "writing": "Đang ghi mô hình đã biên dịch…",
       "notCompiled": "Không thể biên dịch mô hình này: Nhật ký đầu ra cho biết lý do.",
-      "details": "Chi tiết sẽ hiện khi mô hình đã biên dịch xong."
+      "details": "Chi tiết sẽ hiện khi mô hình đã biên dịch xong.",
+      "notOpened": "Không thể mở mô hình này: Nhật ký đầu ra cho biết lý do.",
+      "leftOut": "{{path}}: tệp không giữ nguyên {{names}} — đèn hoặc camera trở thành một nút trống tại chỗ của nó, các thành phần chỉ còn trong cảnh đang mở."
     },
     "new": "Tài liệu mới",
     "newKinds": "Các loại tài liệu",

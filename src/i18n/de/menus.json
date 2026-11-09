@@ -57,7 +57,8 @@
       "bookmarkSet": "Lesezeichen setzen",
       "bookmarkJump": "Zum Lesezeichen springen",
       "bookmarkClear": "Alle Lesezeichen löschen",
-      "bookmarkClearHint": "Entfernt alle Lesezeichen der Szene. ⌘Z stellt sie wieder her."
+      "bookmarkClearHint": "Entfernt alle Lesezeichen der Szene. ⌘Z stellt sie wieder her.",
+      "separate": "In Teile trennen"
     },
     "actor": "Akteur",
     "window": "Fenster",
@@ -103,7 +104,8 @@
       "delete": "Entfernt alles Ausgewählte im Tab im Vordergrund. Nichts geht endgültig verloren: ⌘Z bringt es zurück.",
       "group": "Fasst die Auswahl im vordersten Reiter zu einer Gruppe zusammen: die Akteure der Szene, die Ebenen eines Bildes. ⌘Z macht das Gruppieren rückgängig.",
       "ungroup": "Löst die im vordersten Reiter ausgewählten Gruppen auf; was sie enthielten, bleibt unverändert an seinem Platz.",
-      "selectAll": "Wählt alles aus, was der Tab im Vordergrund enthält: die Akteure der Szene, die Knoten eines Materials…"
+      "selectAll": "Wählt alles aus, was der Tab im Vordergrund enthält: die Akteure der Szene, die Knoten eines Materials…",
+      "separate": "Trennt jeden ausgewählten Modellteil in seine losen Stücke, jedes ein Objekt mit demselben Material; ⌘Z fügt sie wieder zusammen."
     },
     "showFlags": {
       "icons": "Symbole",
@@ -127,7 +129,8 @@
       "nothingToRedo": "Nichts zu wiederholen.",
       "noGame": "Es läuft kein Spiel.",
       "editorView": "Verlassen Sie zuerst die Spielansicht.",
-      "copyFirst": "Kopieren Sie zuerst einen Akteur."
+      "copyFirst": "Kopieren Sie zuerst einen Akteur.",
+      "selectPart": "Wähle zuerst einen Teil eines als Szene geöffneten Modells aus."
     }
   },
   "menu": {

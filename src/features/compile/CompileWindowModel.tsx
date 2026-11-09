@@ -40,7 +40,7 @@ export function CompileWindowModel({ blocked }: CompileWindowModelProps) {
               t(model ? 'compile.inspector.openHint' : 'compile.inspector.openNotRead'),
             )}
             disabled={!model}
-            onClick={() => model && act('compile.showModelSettings', { model: model.folder })}
+            onClick={() => model && act('model.open', { model: model.folder })}
           />
           <RebuildButton model={model} blocked={blocked} />
         </>

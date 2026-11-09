@@ -41,7 +41,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   heard.length = 0
   // A kind that keeps no history of its own: its keys alone say whether Annuler runs.
-  useFrontDocument.setState({ id: documentId('model', PATH) })
+  useFrontDocument.setState({ id: documentId('code', PATH) })
 })
 
 /** The two listeners a page has, and the keys of the tab in front. */

@@ -11,7 +11,7 @@ import type { DocumentParams } from '@/features/shell/documents'
 import { formatDecimal } from '@/helpers/format'
 import { cn } from '@/helpers/cn'
 import { useEditorStore } from '@/stores/editor'
-import { useLevelStore } from '@/stores/level'
+import { SCENE_DOCUMENT, useLevelStore } from '@/stores/level'
 import { ViewportMarquee } from './ViewportMarquee'
 import { ViewportPaneGrid } from './PaneGrid/ViewportPaneGrid'
 import { ViewportNavigationHint } from './ViewportNavigationHint'
@@ -26,11 +26,19 @@ import { PLACE_MIME } from '@/features/place/placeItems'
 import { useViewport, type MarqueeSource } from './useViewport'
 import { ENGINE_CANVAS } from '@/components/panelStyles'
 
-/** The level tab: the engine's view of the open level, its tools, and the game when playing. */
+/** The level tab: the engine's view of the open scene, its tools, and the game when playing. */
 export function LevelDocument(_props: IDockviewPanelProps<DocumentParams>) {
+  return <SceneView document={SCENE_DOCUMENT} />
+}
+
+/**
+ * The scene editor's view of `document` — the scene, or a model open as one (`model:<path>`) —,
+ * with its tools; over the scene, the game while it plays.
+ */
+export function SceneView({ document }: { document: string }) {
   const { t, i18n } = useTranslation()
   const canvas = useRef<HTMLCanvasElement | null>(null)
-  const { viewport, status, marquee } = useViewport(canvas)
+  const { viewport, status, marquee } = useViewport(canvas, document)
   const playing = useEditorStore(state => state.play === 'playing')
   const immersive = useEditorStore(state => state.immersive)
   const navigating = useEditorStore(state => state.navigating)
@@ -151,7 +159,7 @@ export function LevelDocument(_props: IDockviewPanelProps<DocumentParams>) {
           />
         </div>
       )}
-      <PlayOverlay />
+      {document === SCENE_DOCUMENT && <PlayOverlay />}
     </div>
   )
 }

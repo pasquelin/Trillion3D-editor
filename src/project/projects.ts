@@ -6,7 +6,8 @@ import { i18n } from '@/i18n/i18n'
 import { newId } from '@/model/factory'
 import { manifestPathIn, PROJECT_FILE, Project, safeFileName } from '@/model/project'
 import { writeLog } from '@/stores/editor'
-import { closeLevel } from '@/stores/level'
+import { releaseGeometry } from '@/runtime/geometryBlocks'
+import { closeLevelDocuments } from '@/stores/level'
 import {
   openProjectId,
   useProjectStore,
@@ -307,7 +308,8 @@ async function openRecord(record: ProjectRecord, reached?: FileSystem): Promise<
   const roles = settled ?? (await orElse(readRoles(fs), {}))
   const opened = { ...record, name: project.name, opened: Date.now() }
   await fileRecord(opened)
-  closeLevel()
+  closeLevelDocuments()
+  releaseGeometry()
   useProjectStore.setState({ record: opened, project, fs, roles, filesRevision: 0, opening: true })
   try {
     if (await fs.stat(project.startLevel)) await openLevelFile(project.startLevel)
@@ -319,7 +321,8 @@ async function openRecord(record: ProjectRecord, reached?: FileSystem): Promise<
 }
 
 export function closeProject(): void {
-  closeLevel()
+  closeLevelDocuments()
+  releaseGeometry()
   useProjectStore.setState({ record: null, project: null, fs: null, roles: {}, opening: false })
 }
 

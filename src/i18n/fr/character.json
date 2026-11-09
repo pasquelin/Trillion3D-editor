@@ -64,16 +64,16 @@
       "openGraphHint": "Ouvre ce graphe dans l’éditeur de graphe d’animation"
     },
     "document": {
-      "tools": "Outils du personnage",
+      "tools": "Outils du modèle",
       "frame": "Cadrer",
-      "frameHint": "Remet tout le personnage dans la vue",
-      "label": "Aperçu du personnage",
+      "frameHint": "Remet tout le modèle dans la vue",
+      "label": "Aperçu du modèle",
       "starting": "Démarrage du moteur…",
-      "waiting": "En attente du personnage…",
+      "waiting": "Chargement du modèle…",
       "loading": "Lecture et adaptation du mouvement…",
       "loadingShare": "Chargement du modèle… {{percent}}",
       "unsupported": "Ce navigateur n’a pas WebGPU : l’aperçu ne peut pas s’afficher.",
-      "failed": "Ce personnage n’a pas pu être chargé.",
+      "failed": "Ce modèle n’a pas pu être chargé.",
       "origins": {
         "library": "Bibliothèque",
         "import": "Import",
@@ -286,11 +286,6 @@
       "bones_one": "{{count}} os",
       "bones_many": "{{count, number}} os",
       "bones_other": "{{count}} os",
-      "restoreOriginal": "Revenir à l’original",
-      "restoreOriginalHint": "Remet le fichier source tel qu’il était avant vos modifications enregistrées, puis recompile le modèle.",
-      "restoreTitle": "Revenir à l’original ?",
-      "restoreConfirm": "Le fichier source redevient ce qu’il était avant votre première modification enregistrée, et le modèle est recompilé. Tout ce que vous avez enregistré depuis est perdu.",
-      "restoreDo": "Revenir à l’original",
       "staleSource": "Le fichier source a changé depuis la dernière compilation : recompilez pour revoir ses cartes et ses images."
     },
     "window": {

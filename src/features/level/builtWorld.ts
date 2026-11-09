@@ -11,7 +11,7 @@ import { compiledManifestPath, modelFolderOfManifest } from '@/model/compiledMod
 import { actorsById } from '@/model/hierarchy'
 import type { Level } from '@/model/level'
 import { sourceModelName } from '@/model/project'
-import { useLevelStore } from '@/stores/level'
+import { levelDocumentState, SCENE_DOCUMENT, useLevelStore } from '@/stores/level'
 import {
   fileRevision,
   onFileChange,
@@ -62,9 +62,12 @@ export function staleActors(level: Level, built: readonly WorldActorEntry[]): st
   })
 }
 
+/** The scene, edited or waiting behind a model open as a scene: the one a built world is of. */
+const sceneNow = () => levelDocumentState(SCENE_DOCUMENT)
+
 /**
  * Follows the open scene's built world: read when the scene opens and when its build's folder
- * changes, its actors compared with the scene at each edit.
+ * changes, its actors compared with the scene at each edit. A model edited meanwhile changes none.
  */
 export function followBuiltWorld(): () => void {
   let held: {
@@ -80,7 +83,7 @@ export function followBuiltWorld(): () => void {
     if (JSON.stringify(now) !== JSON.stringify(built)) useBuiltWorld.setState({ built })
   }
   const compare = () => {
-    const level = useLevelStore.getState().level
+    const level = sceneNow()?.level ?? null
     if (!held || !level) return tell(null)
     tell({
       scene: held.scene,
@@ -93,7 +96,7 @@ export function followBuiltWorld(): () => void {
   }
   const read = async () => {
     const mine = ++serial
-    const scene = useLevelStore.getState().path
+    const scene = sceneNow()?.path ?? null
     held = null
     if (!scene) return compare()
     const folder = sceneHlodFolder(scene)
@@ -123,12 +126,16 @@ export function followBuiltWorld(): () => void {
     if (mine === serial) compare()
   }
   void read()
-  const stopLevel = useLevelStore.subscribe((state, previous) => {
-    if (state.opening !== previous.opening) void read()
-    else if (state.level !== previous.level) compare()
+  let seen = sceneNow()
+  const stopLevel = useLevelStore.subscribe(() => {
+    const now = sceneNow()
+    const [opened, edited] = [now?.opening !== seen?.opening, now?.level !== seen?.level]
+    seen = now
+    if (opened) void read()
+    else if (edited) compare()
   })
   const stopFiles = onFileChange(change => {
-    const scene = useLevelStore.getState().path
+    const scene = sceneNow()?.path
     if (scene && isAtOrUnder(change.path, sceneHlodFolder(scene))) void read()
   })
   const stopProject = onProjectChange(() => void read())
