@@ -5,6 +5,9 @@ import type { CanvasTool } from './canvasTool'
 import { containIn, sameViewport, type CanvasView, type Viewport } from './viewport'
 import { hangPasses, lease } from './canvasEngineSupport2'
 import { CanvasLayerGradings } from './CanvasLayerGradings'
+import { isMaskKey } from './compositor'
+import { linearPass } from './inkFilter'
+import { BYTES, formatOf } from './surfaceFormat'
 
 export abstract class CanvasViewport extends CanvasLayerGradings {
   protected abstract place(target: Container, transform: Transform, box: Size): void
@@ -77,6 +80,11 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
     return this.drawLoadedTexture(layerId, texture, { clear, fit }, renderer, surface)
   }
 
+  /**
+   * Draws a loaded picture into a layer's surface, laid as `loadInto` says — on a float picture's
+   * light, bytes in sRGB laid as the light they show. The version written when it filled the
+   * surface pixel for pixel, else null.
+   */
   protected drawLoadedTexture(
     layerId: string,
     texture: Texture,
@@ -94,9 +102,14 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
     const sprite = new Sprite(texture)
     sprite.position.set(laid.x, laid.y)
     sprite.setSize(laid.width, laid.height)
+    // Bytes in sRGB on a float picture's light: laid as the light they show (`linearPass`).
+    const linearized =
+      this.linear && !isMaskKey(layerId) && formatOf(texture) === BYTES ? linearPass() : null
+    if (linearized) sprite.filters = [linearized]
 
     renderer.render({ container: sprite, target: surface.texture, clear })
     sprite.destroy()
+    linearized?.destroy()
     const version = this.wrote(layerId)
     this.render()
     return clear && sameSize(texture, surface.texture) ? version : null

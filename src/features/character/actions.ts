@@ -54,7 +54,7 @@ import {
 import { materialEdits, saveMaterials } from './materialEdits'
 import { AlphaMode } from './materialValues'
 import { profileEdits, readSavedProfiles } from './profileEdits'
-import { inModelSourceTurn, modelsOf, recompileEach, restoreOriginal } from './sourceFile'
+import { inModelSourceTurn, restoreOriginal, rewriteSource } from './sourceFile'
 
 const Unit = z.number().min(0).max(1)
 
@@ -328,10 +328,11 @@ const MAPPING_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: ({ model }) =>
       inModelSourceTurn(model, async source => {
-        const models = await modelsOf(source, model)
-        await restoreOriginal(source, models)
-        materialEdits.forget(model)
-        return { source, compiles: await recompileEach(models) }
+        const compiles = await rewriteSource(source, model, async models => {
+          await restoreOriginal(source, models)
+          materialEdits.forget(model)
+        })
+        return { source, compiles }
       }),
   }),
   defineAction({

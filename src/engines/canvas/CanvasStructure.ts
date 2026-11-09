@@ -1,16 +1,20 @@
 import {
-  type BLEND_MODES,
-  BufferImageSource,
   type Container,
   type Renderer,
   FillGradient,
   Graphics,
   type RenderTexture,
   Sprite,
-  Texture,
 } from 'pixi.js'
 import { newId } from '@/helpers/ids'
-import { blendOf, inkOn, laidOn, type BrushTarget, type PaintSurface } from './canvasEngineSupport1'
+import {
+  blendOf,
+  inkOn,
+  laidOn,
+  type BrushTarget,
+  type Ink,
+  type PaintSurface,
+} from './canvasEngineSupport1'
 import { WHITE, type Rect } from './canvasState'
 import { sameSize, type Point, type Size } from '../core/geometry'
 import {
@@ -41,7 +45,7 @@ import {
 import { whenIdle } from '@/helpers/idle'
 import { inkPass } from './inkFilter'
 import { colourOf, linearRgbOf } from '@shared/domain/color'
-import { BYTES, formatOf, weightOf } from './surfaceFormat'
+import { BYTES, formatOf, textureOfPixels, weightOf } from './surfaceFormat'
 import type { PaintRefusal } from './paintRule'
 import { maskKey } from './compositor'
 import { paintPixelsId } from './commands'
@@ -484,7 +488,7 @@ export abstract class CanvasStructure extends CanvasPicking {
     const ink = laidOn(target, color, this.background)
     const sheet = new Graphics()
     sheet.rect(frame.x, frame.y, frame.width, frame.height).fill({ color: ink.color })
-    this.flood(target, frame, inked({ sheet, drop: () => sheet.destroy() }, ink.blend, ink.light))
+    this.flood(target, frame, { sheet, drop: () => sheet.destroy() }, ink)
     return null
   }
 
@@ -509,8 +513,7 @@ export abstract class CanvasStructure extends CanvasPicking {
     const ink = laidOn(target, color, this.background)
     const sheet = new Graphics()
     fillRegions(sheet, contours, ink.color)
-    sheet.blendMode = ink.blend
-    this.flood(target, frame, { sheet, drop: () => sheet.destroy() }, box)
+    this.flood(target, frame, { sheet, drop: () => sheet.destroy() }, ink, box)
     return null
   }
 
@@ -548,7 +551,11 @@ export abstract class CanvasStructure extends CanvasPicking {
         : this.gradientPicture(frame, { ...line, kind }, colours)
     if (!laid) return null
     const ends = light ? [ink.from, ink.to].map(end => linearRgbOf(colourOf(end))) : null
-    this.flood(target, frame, inked(laid, blendOf(target), ends?.[0] ?? null, ends?.[1]))
+    this.flood(target, frame, laid, {
+      blend: blendOf(target),
+      light: ends?.[0] ?? null,
+      to: ends?.[1],
+    })
     return null
   }
 
@@ -567,8 +574,9 @@ export abstract class CanvasStructure extends CanvasPicking {
     if (!grid) return null
     const cells = { width: grid.columns.count, height: grid.rows.count }
     const resource = gradientPixels(line.kind, line, colours, area, cells)
-    const source = new BufferImageSource({ resource, ...cells, format: 'rgba8unorm' })
-    const sheet = new Sprite(new Texture({ source }))
+    const sheet = new Sprite(
+      textureOfPixels(resource, cells, 'rgba8unorm', 'premultiply-alpha-on-upload'),
+    )
     sheet.position.set(area.x, area.y)
     sheet.scale.set(area.width / cells.width, area.height / cells.height)
     sheet.alpha = colours.opacity
@@ -589,10 +597,17 @@ export abstract class CanvasStructure extends CanvasPicking {
   /**
    * One sheet over the whole document, cut to the selection, laid in one pass as one history entry:
    * the tiles under `within` — where the sheet draws — or the selection's box, or the document's,
-   * are kept for the undo. The sheet comes with the blend it lays in — on locked transparency,
-   * atop: its colour at each pixel's own alpha — and is dropped once laid.
+   * are kept for the undo. The sheet is laid in `ink` (`inked`) — on locked transparency, atop:
+   * its colour at each pixel's own alpha — and dropped once laid.
    */
-  private flood(target: BrushTarget, frame: Rect, laid: Sheet, within?: Rect): void {
+  private flood(
+    target: BrushTarget,
+    frame: Rect,
+    sheet: Sheet,
+    ink: SheetInk,
+    within?: Rect,
+  ): void {
+    const laid = inked(sheet, ink)
     this.beginPixels(target)
     // Closed even when the pass throws: left open, the next gesture's opening would throw away
     // what this one had already written, and the undo of it.
@@ -609,15 +624,16 @@ export abstract class CanvasStructure extends CanvasPicking {
 }
 
 /**
+ * How a sheet is laid: in `blend`, and on a float picture's pixels in its `light` (`Ink.light`) —
+ * a ramp's black as `to`.
+ */
+type SheetInk = Pick<Ink, 'blend' | 'light'> & { to?: readonly number[] }
+
+/**
  * `laid` laid in `blend` — through `inkPass`, in floats, when it has `light` (white laid as it, a
  * ramp's black as `to`), the pass then laying in that blend and dropped with the sheet.
  */
-function inked(
-  laid: Sheet,
-  blend: BLEND_MODES,
-  light: readonly number[] | null,
-  to?: readonly number[],
-): Sheet {
+function inked(laid: Sheet, { blend, light, to }: SheetInk): Sheet {
   if (!light) {
     laid.sheet.blendMode = blend
     return laid

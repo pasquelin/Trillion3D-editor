@@ -10,14 +10,15 @@ import { REPLACING } from './strokeBlends'
 import {
   canvasGpu,
   drag,
+  type FilterPass,
   mounted,
+  type Placed,
   press,
   release,
   sourceFrom,
   stacked,
   strokeBy,
   texturesFromHere,
-  type Placed,
 } from './canvasEngineTest-fixtures'
 
 /**
@@ -56,10 +57,7 @@ function fades(): { hole: Placed; laid: Placed; at: { x: number; y: number } }[]
 }
 
 /** What the soft cut's pass was built from — its shader and what it reads. */
-type BuiltFilter = {
-  options: { gl: { fragment: string } }
-  resources: Record<string, unknown> & { softUniforms: { uniforms: Record<string, Float32Array> } }
-}
+type BuiltFilter = FilterPass<{ softUniforms: Record<string, Float32Array> }>
 
 const filterOf = (laid: Placed): BuiltFilter => {
   const [filter] = laid.filters
@@ -102,7 +100,7 @@ describe('a write under a soft selection', () => {
     const writes = fades()
     expect(writes.length).toBeGreaterThan(0)
     for (const { laid } of writes)
-      expect(filterOf(laid).options.gl.fragment).toContain('mix(texture(uBefore')
+      expect(filterOf(laid).options?.gl?.fragment).toContain('mix(texture(uBefore')
     // Still one undo step, its tiles kept as for any other write.
     expect(patches).toHaveLength(1)
   })

@@ -15,7 +15,7 @@ import type { BrushTarget, PaintSurface } from './canvasEngineSupport1'
 import type { PaintRefusal } from './paintRule'
 import { isDabTool, type DabTool, type HoverBox, type StrokeSettings } from './canvasEngineSupport2'
 import type { QuickMode } from './quickSelect'
-import { takesSource, type SourcedTool } from './canvasTool'
+import { takesSource } from './canvasTool'
 import type { WandOptions } from './wand'
 import type { Affine } from './layerSpace'
 import { CanvasHitArea } from './CanvasHitArea'
@@ -321,11 +321,12 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
   private startPaint(tool: DabTool, point: Point): void {
     const target = this.paintTarget()
     if (!target) return
-    const offset = takesSource(tool) ? this.sourceOffsetAt(tool, point) : null
+    const offset = takesSource(tool) ? this.sourceOffsetAt(point) : null
+    if (takesSource(tool) && !offset) return this.options.onPressRefused('sourceUnset')
     const settings = { brush: this.brush, strength: this.strength }
     const refused = this.openStroke(target, point, tool, settings, offset)
     // A source off the layer is the person's to move: said, as a source not set is.
-    if (refused === 'sourceOff') this.options.onSourceOff()
+    if (refused === 'sourceOff') this.options.onPressRefused(refused)
     if (refused) return
     if (offset) this.sourceOffset = offset
     this.gesture = { kind: 'paint', from: point }
@@ -344,16 +345,12 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
   }
 
   /**
-   * How far from a press of `tool` at `point` it reads: the offset the first press after the
-   * ⌥-click set, kept from then on. With no source yet, none — nothing is painted, and the session
-   * is told to set one.
+   * How far from a press at `point` the clone stamp and the healing brush read: the offset the
+   * first press after the ⌥-click set, kept from then on; none with no source yet.
    */
-  private sourceOffsetAt(tool: SourcedTool, point: Point): Point | null {
+  private sourceOffsetAt(point: Point): Point | null {
     const source = this.sourcePoint
-    if (!source) {
-      this.options.onSourceUnset(tool)
-      return null
-    }
+    if (!source) return null
     return this.sourceOffset ?? { x: source.x - point.x, y: source.y - point.y }
   }
 }

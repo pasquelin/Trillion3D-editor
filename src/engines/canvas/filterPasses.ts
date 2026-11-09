@@ -1,7 +1,7 @@
 import type { RenderTexture, Renderer, Texture } from 'pixi.js'
 import { LUMA } from './adjustFilter'
 import { f32, MeshPasses, vec2, vec3, type MeshPass, type Uniform } from './meshPasses'
-import { FRAGMENT_PRELUDE } from './shaderPrelude'
+import { FRAGMENT_PRELUDE, PIXEL_HERE } from './shaderPrelude'
 import {
   CLOUD_OCTAVES,
   GAUSS_REACH,
@@ -35,17 +35,12 @@ const MEDIAN_MOST = Math.max((2 * MEDIAN_SQUARE + 1) ** 2, 2 * MEDIAN_LINE + 1)
  * integer arithmetic — at full precision, as a 4096-pixel texture needs to address a pixel.
  */
 const PRELUDE = /* glsl */ `${FRAGMENT_PRELUDE}
-uniform highp vec4 uInputSize;
+${PIXEL_HERE}
 uniform highp sampler2D uSource;
 uniform vec2 uSourceSize;
 uniform float uWrap;
 
 ${LUMA}
-
-// The pixel this pass writes, at its centre, in the texture it draws into.
-vec2 here() {
-  return vTextureCoord * uInputSize.xy;
-}
 
 // at brought round into 0 to size: GLSL leaves the % of a negative number undefined.
 ivec2 wrapped(ivec2 at, ivec2 size) {

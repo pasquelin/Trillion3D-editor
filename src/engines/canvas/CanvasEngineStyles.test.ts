@@ -1,10 +1,16 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { describe, expect, it, vi } from 'vitest'
-import { isRecord } from '@shared/guards'
 import { groupLayer, IDENTITY, pixelLayer, type LayerStyles, type PixelLayer } from './canvasState'
 import { defaultStyle } from './layerStyles'
-import { canvasGpu, drawsTexture, mounted, stacked, type Placed } from './canvasEngineTest-fixtures'
+import {
+  canvasGpu,
+  drawsTexture,
+  mounted,
+  type Placed,
+  stacked,
+  uniformsOf,
+} from './canvasEngineTest-fixtures'
 
 // After the double: the passes are built with its `Shader` and `Mesh`.
 const { LayerStyler } = await import('./layerStyler')
@@ -20,12 +26,6 @@ const NAMES = new Map<string, string>(
   Object.entries(STYLE_PASSES).map(([name, pass]) => [pass.fragment, name]),
 )
 
-/** A pass's uniforms as it ran. */
-function uniformsOf(resources: Record<string, unknown>): Record<string, unknown> {
-  const group = resources.passUniforms
-  return isRecord(group) && isRecord(group.uniforms) ? group.uniforms : {}
-}
-
 /** The style passes drawn since the `from`-th pass, by name, each as it ran. */
 function stylePasses(from = 0) {
   return canvasGpu()
@@ -33,7 +33,14 @@ function stylePasses(from = 0) {
     .flatMap(({ shader, target }) => {
       const name = shader && NAMES.get(shader.fragment)
       return shader && name
-        ? [{ name, target, uniforms: uniformsOf(shader.resources), resources: shader.resources }]
+        ? [
+            {
+              name,
+              target,
+              uniforms: uniformsOf(shader.resources, 'passUniforms'),
+              resources: shader.resources,
+            },
+          ]
         : []
     })
 }
@@ -102,6 +109,28 @@ describe('a styled layer', () => {
       '2.500',
       '4.330',
     ])
+  })
+
+  // Its light past 1 goes through its styles: never through bytes, its colours in linear light.
+  it('draws a float picture’s look in its floats, its colours in linear light', async () => {
+    const red = { ...defaultStyle('stroke'), color: 0x800000 }
+    await mounted({ ...stacked([styled({ ...SHADOW_AND_STROKE, stroke: red })]), depth: 'float' })
+
+    const formats = (name: string) =>
+      new Set(
+        stylePasses()
+          .filter(pass => pass.name === name)
+          .map(
+            pass => canvasGpu().textures.find(texture => texture.id === pass.target)?.source.format,
+          ),
+      )
+    expect(formats('composite')).toEqual(new Set(['rgba32float']))
+    // What holds no light — a distance's seeds, a matte's coverage — stays in bytes.
+    expect(formats('jump')).toEqual(new Set(['bgra8unorm']))
+    expect(formats('matte')).toEqual(new Set(['bgra8unorm']))
+    const composite = stylePasses().find(pass => pass.name === 'composite')
+    // sRGB 128 is linear 0.2158.
+    expect(composite?.uniforms.uStroke).toEqual([0.21586050011389926, 0, 0, 1])
   })
 
   it('builds every pass as GLSL ES 3.00, and frees them all with the engine', async () => {

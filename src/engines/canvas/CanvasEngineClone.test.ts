@@ -73,7 +73,7 @@ const noWholeCopy = (textures: readonly { width: number; height: number }[]) =>
 
 describe('the clone stamp', () => {
   it('takes its source from an ⌥-click, which paints nothing', async () => {
-    const { host, patches, sourcesUnset } = await mounted(DEFAULT_CANVAS, 'clone')
+    const { host, patches, pressesRefused } = await mounted(DEFAULT_CANVAS, 'clone')
     const textures = texturesFromHere()
 
     sourceFrom(host)
@@ -81,18 +81,18 @@ describe('the clone stamp', () => {
     expect(patches).toEqual([])
     expect(canvasGpu().painted).toEqual([])
     expect(textures).toEqual([])
-    expect(sourcesUnset.count).toBe(0)
+    expect(pressesRefused).toEqual([])
   })
 
   it('paints nothing without a source, and says to set one', async () => {
-    const { host, patches, sourcesUnset } = await mounted(DEFAULT_CANVAS, 'clone')
+    const { host, patches, pressesRefused } = await mounted(DEFAULT_CANVAS, 'clone')
     const textures = texturesFromHere()
 
     strokeBy(host, [100, 100], [140, 100])
 
     expect(patches).toEqual([])
     expect(textures).toEqual([])
-    expect(sourcesUnset.count).toBe(1)
+    expect(pressesRefused).toEqual(['sourceUnset'])
   })
 
   it('lays what the source holds, moved by the source less the press, as one history entry', async () => {
@@ -484,12 +484,12 @@ describe('a clone stroke laid by call', () => {
   })
 
   it('leaves the hand’s source unset, and its tool armed', async () => {
-    const { engine, host, sourcesUnset, patches } = await mounted(DEFAULT_CANVAS, 'clone')
+    const { engine, host, pressesRefused, patches } = await mounted(DEFAULT_CANVAS, 'clone')
 
     engine.cloneAlong(LINE, { x: 150, y: 300 }, DEFAULT_BRUSH)
     strokeBy(host, [300, 300], [320, 300])
 
-    expect(sourcesUnset.count).toBe(1)
+    expect(pressesRefused).toEqual(['sourceUnset'])
     expect(patches).toHaveLength(1)
   })
 

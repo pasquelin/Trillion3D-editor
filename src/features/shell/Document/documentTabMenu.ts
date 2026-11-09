@@ -14,7 +14,7 @@ import { animationWaitsOn } from '@/features/character/characterNeeds'
 import { deleteEntries } from '@/features/content/contentCommands'
 import { renamedFileName } from '@/features/content/fileOps'
 import { HINT_RIGHT } from '@/helpers/tooltip'
-import { documentFileOf } from '@/features/document/documentKinds'
+import { isHeldElsewhere } from '@/features/document/documentKinds'
 import { modelFolderOfManifest } from '@/model/compiledModel'
 import { assetKindOf } from '@/model/project'
 import { basename, dirname, joinPath } from '@/vfs/types'
@@ -44,10 +44,7 @@ export function documentTabMenuRows({
 }: DocumentTabMenuProps): MenuRowSpec[] {
   const document = documentOf(documentId)
   const level = document?.kind === 'level'
-  // A document held in another file (an image a model carries) has no file of its own to rename
-  // or to trash: that file is another's.
-  const carried =
-    document !== null && documentFileOf(document.kind, document.path) !== document.path
+  const carried = document !== null && isHeldElsewhere(document.kind, document.path)
   const character = document?.kind === 'character' ? document.path : null
   const view = character === null ? null : characterViewOf(character)
   // Nothing to play: no row, as the tab's own tool leaves its bar.
@@ -150,7 +147,7 @@ function closeOtherTabs(tabId: string): void {
  */
 export async function renameDocument(documentId: string, typed: string): Promise<void> {
   const document = documentOf(documentId)
-  if (!document || documentFileOf(document.kind, document.path) !== document.path) return
+  if (!document || isHeldElsewhere(document.kind, document.path)) return
   // A character's tab holds the compile's manifest, which the engine finds by name: it is the
   // model that is renamed, its folder.
   const model = document.kind === 'character'

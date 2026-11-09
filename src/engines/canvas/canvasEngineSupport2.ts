@@ -1,5 +1,4 @@
 import {
-  BufferImageSource,
   Container,
   type DestroyOptions,
   Rectangle,
@@ -438,26 +437,6 @@ export function readColors(element: HTMLElement): OverlayColors {
     gridCell: read('gridCell'),
     scrim: read('scrim'),
   }
-}
-
-/**
- * `pixels`, already premultiplied, as a texture to draw with — a copy read off the card, a soft
- * selection's cells, a hard tip's coverage: multiplied again on its way up, a half-covered pixel
- * would lay a quarter. Its caller lets it go, source and all.
- */
-export function premultipliedTexture(
-  pixels: Uint8Array | Uint8ClampedArray,
-  width: number,
-  height: number,
-): Texture {
-  const source = new BufferImageSource({
-    resource: pixels,
-    width,
-    height,
-    format: 'rgba8unorm',
-    alphaMode: 'premultiplied-alpha',
-  })
-  return new Texture({ source })
 }
 
 /**

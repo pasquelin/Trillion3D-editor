@@ -167,10 +167,13 @@ const gpu: {
   pixiPool: boolean
   /** Every renderer made to draw its passes in floats (`renderInFormat`), by the format asked. */
   floatPools: string[]
-  /** Every float picture poured into a surface (`floatTextureOf`): its size and its pixels. */
+  /** Every texture made of floats (`textureOfPixels`) — a float picture poured: its size, its pixels. */
   floatUploads: { width: number; height: number; pixels: Float32Array }[]
-  /** Every float picture poured into a surface of bytes, in sRGB (`byteTextureOf`). */
-  byteUploads: { width: number; height: number; pixels: Uint8ClampedArray }[]
+  /**
+   * Every texture made of straight bytes (`textureOfPixels`) — a float picture poured into a
+   * surface of bytes, in sRGB; a gradient's cells.
+   */
+  byteUploads: { width: number; height: number; pixels: Uint8Array | Uint8ClampedArray }[]
   /**
    * Every float read (`readFloat`): its frame, whether it drew a texture or a container, and the
    * format it drew in.

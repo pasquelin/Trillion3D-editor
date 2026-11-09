@@ -3,9 +3,10 @@ import { clamp } from '@shared/numeric'
 import type { Rect } from './canvasState'
 import type { Point, Size } from '../core/geometry'
 import { type Ending, weighedMain } from './gaussian'
-import { FRAGMENT_PRELUDE } from './shaderPrelude'
+import { FRAGMENT_PRELUDE, PIXEL_HERE } from './shaderPrelude'
 import { REPLACING } from './strokeBlends'
-import { frameOf, HERE, uniformsOf, weigh, weighing } from './weighedPass'
+import { formatOf, isFloatFormat } from './surfaceFormat'
+import { frameOf, uniformsOf, weigh, weighing } from './weighedPass'
 
 /**
  * The healing brushes' passes. Each dab is a small Poisson repair, solved exactly on its disc: what
@@ -99,6 +100,7 @@ uniform vec4 uReadBox;
 uniform vec2 uCentre;
 uniform float uRing;
 uniform float uSamples;
+uniform float uLight;
 ${WALKING}
 // \`image\` at \`at\` in the surface's pixels: \`frame\` the corner its texel (0, 0) stands for, and
 // one over its size; held inside \`box\`, the texel centres of what was read.
@@ -112,7 +114,9 @@ vec4 framedAt(sampler2D image, vec4 frame, vec4 box, vec2 at) {
 // points of the ring: on a ring read more sparsely than a point a pixel, a pixel at the edge would
 // otherwise take the nearest point alone, and the edge show them as beads; read a point a pixel,
 // the softening is under a quarter of a pixel's square, and changes nothing that shows.
-// Premultiplied, transparency healed with the colour; held a valid pixel.
+// Premultiplied, transparency healed with the colour; held a valid pixel: no colour where nothing
+// is, none below 0, and on bytes none past its alpha — a float picture's light past 1 is kept
+// (\`uLight\`).
 vec4 healed(void) {
   vec2 pixel = here();
   float apart = 6.28318531 / uSamples;
@@ -134,8 +138,11 @@ vec4 healed(void) {
     dir = turned(dir, turn);
   }
   vec4 source = framedAt(uSource, uSourceFrame, uSourceBox, pixel);
-  vec4 laid = clamp(source + sum / weights, 0.0, 1.0);
-  return vec4(min(laid.rgb, vec3(laid.a)), laid.a);
+  vec4 laid = source + sum / weights;
+  float alpha = clamp(laid.a, 0.0, 1.0);
+  vec3 colour = max(laid.rgb, vec3(0.0));
+  if (uLight < 0.5) colour = min(colour, vec3(alpha));
+  return vec4(alpha > 0.0 ? colour : vec3(0.0), alpha);
 }
 
 ${weighedMain(ending, '', 'healed()')}`
@@ -167,7 +174,7 @@ vec4 texelAt(vec2 at) {
  * GPU would read the whole ring nine times over, one point after the other.
  */
 const SCORING = /* glsl */ `${FRAGMENT_PRELUDE}
-${HERE}
+${PIXEL_HERE}
 uniform vec2 uCentre;
 uniform float uRing;
 uniform float uScoreSamples;
@@ -223,7 +230,7 @@ void main(void) {
  * nothing where none may be taken, and the repair is the membrane alone.
  */
 const PLACING = /* glsl */ `${FRAGMENT_PRELUDE}
-${HERE}
+${PIXEL_HERE}
 uniform sampler2D uScores;
 uniform vec2 uCorner;
 uniform float uWidth;
@@ -521,6 +528,7 @@ export function createHeal(spot: boolean): Heal {
         uRing: { value: 1, type: 'f32' },
         uSamples: { value: LEAST_SAMPLES, type: 'f32' },
         uAhead: { value: [0, 0], type: 'vec2<f32>' },
+        uLight: { value: 0, type: 'f32' },
       },
     },
   })
@@ -535,6 +543,8 @@ export function createHeal(spot: boolean): Heal {
     start: (surface, straight) => {
       const weight = uniformsOf(filter, 'weighUniforms')
       if (weight) weight.uStraight = straight ? 1 : 0
+      const heal = uniformsOf(filter, 'healUniforms')
+      if (heal) heal.uLight = isFloatFormat(formatOf(surface)) ? 1 : 0
       if (own) startSpot(own, surface)
     },
     tune: ring => {

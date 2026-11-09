@@ -795,10 +795,12 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   et, dans Détails › Lumière, la **Lumière prélevée** (rouge, vert, bleu, au-delà de 1 gardés) ; elle
   lit ce que le calque montre, l'aperçu d'un filtre compris, et sur un masque son gris. Un masque
   **affiché seul** montre ses gris tels quels, sans exposition ni courbe.
-  Pinceau, crayon, gomme, tampon (il recopie un soleil tel quel), flou, netteté, pot de peinture,
-  dégradé, sélections, recadrage, taille, rotation, texte, formes et calques travaillent en flottants ;
-  une couleur choisie est posée en lumière linéaire, si bien qu'elle s'affiche telle quelle à une
-  exposition de 0 (les couleurs les plus sombres, sous 1/255 une fois linéaires, donnent du noir).
+  Pinceau, crayon, gomme, tampon (il recopie un soleil tel quel), correcteurs (la lumière au-delà de
+  1 gardée), flou, netteté, pot de peinture, dégradé, remplissage d'un tracé, sélections,
+  recadrage, taille, rotation, texte, formes, styles de calque et calques travaillent en
+  flottants ; une couleur choisie est posée en lumière linéaire, si bien qu'elle s'affiche telle
+  quelle à une exposition de 0 (les couleurs les plus sombres, sous 1/255 une fois linéaires,
+  donnent du noir), et une image ordinaire placée dessus garde les couleurs qu'elle montre.
   Ce qui lit des tons entre 0 et 1 couperait la lumière au-delà de 1 et est grisé, la bulle disant
   pourquoi : les réglages Niveaux, Courbes, Inverser, Postériser, Seuil, Teinte/Saturation et Noir et
   blanc ; les filtres autres que les flous, la mosaïque et le décalage ; les modes de fusion autres
@@ -806,20 +808,22 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   en RGBE, un `.exr` en OpenEXR compressé tel qu'il a été lu : mêmes canaux, chacun dans son type,
   même fenêtre ; les canaux que l'éditeur ne lit pas, une profondeur par exemple, ne sont pas gardés et
   le journal les nomme) ; ses calques y sont fusionnés, ce que le journal dit, car ni l'un ni l'autre
-  ne garde de calques. C'est l'image qui décide, pas son nom : un ciel renommé en `.png`, ou une image
-  ordinaire renommée en `.hdr`, refuse d'être enregistré en disant pourquoi ; redonnez-lui un nom de
-  sa sorte. L'écriture se fait en arrière-plan : la page ne gèle pas, même pour un ciel 8K. Une
-  image en flottants pèse deux ou quatre fois une image ordinaire (128 Mio par calque pour un ciel de
-  4096 × 2048 en 32 bits) : la mémoire gardée pour annuler la compte ainsi, et tient donc moins de
-  traits. Le ciel qui porte l'image — celui de la scène, ou l'onglet du ciel — suit chaque retouche en
-  direct, avant tout enregistrement : sa lumière au-delà de 1 éclaire la scène, et le fond du ciel la
-  montre coupée au blanc (`ecarts-moteur.md`). Une image qu'aucun ciel ne porte ne coûte rien tant
-  qu'elle n'est pas enregistrée. Sur une carte graphique sans flottants (WebGL 2 et ses tampons
-  flottants), l'image s'affiche coupée à 1, mais rien n'y est peint ni enregistré, et le journal le
-  dit ; sans mélange de flottants 32 bits, elle est tenue en 16 bits. Des pixels effacés jusqu'à la
-  transparence ajoutent un canal alpha à un `.exr` qui n'en avait pas ; un `.hdr` n'en tient pas, et
-  le journal dit que la transparence est perdue. Les modes de fusion qui couperaient la lumière sont
-  grisés dans Détails, la bulle disant pourquoi.
+  ne garde de calques, et ses tracés et ses tranches n'y sont pas gardés, ce que le journal dit
+  aussi : ils restent dans l'onglet tant qu'il est ouvert. C'est l'image qui décide, pas son nom :
+  un ciel renommé en `.png`, ou une image ordinaire renommée en `.hdr`, refuse d'être enregistré en
+  disant pourquoi ; redonnez-lui un nom de sa sorte. L'écriture se fait en arrière-plan : la page ne
+  gèle pas, même pour un ciel 8K. Une image en flottants pèse deux ou quatre fois une image
+  ordinaire (128 Mio par calque pour un ciel de 4096 × 2048 en 32 bits) : la mémoire gardée pour
+  annuler la compte ainsi, et tient donc moins de traits. Le ciel qui porte l'image — celui de la
+  scène, ou l'onglet du ciel — suit chaque retouche en direct, avant tout enregistrement : sa
+  lumière au-delà de 1 éclaire la scène, et le fond du ciel la montre coupée au blanc
+  (`ecarts-moteur.md`). Une image qu'aucun ciel ne porte ne coûte rien tant qu'elle n'est pas
+  enregistrée. Sur une carte graphique sans flottants (WebGL 2 et ses tampons flottants), l'image
+  s'affiche coupée à 1, mais rien n'y est peint ni enregistré, et le journal le dit ; sans mélange
+  de flottants 32 bits, elle est tenue en 16 bits. Des pixels effacés jusqu'à la transparence
+  ajoutent un canal alpha à un `.exr` qui n'en avait pas ; un `.hdr` n'en tient pas, et le journal
+  dit que la transparence est perdue. Les modes de fusion qui couperaient la lumière sont grisés
+  dans Détails, la bulle disant pourquoi.
 - **Nouvelle image** : Fichier › Nouveau, le **+** du Navigateur de contenu dans le dossier des
   images, ou le menu clic droit d'un emplacement de texture (« Nouvelle image ») ou de la source
   d'un ciel (« Nouvelle image de ciel ») : une image vierge d'un format de départ — texture
@@ -1121,8 +1125,10 @@ que le `.gltf` nomme à côté, et dans son format : un PNG reste un PNG, un JPE
 réencodé tel quel (en qualité 90 %), et les calques sont aplatis — le modèle ne garde que l'image.
 Le modèle — et tout autre modèle compilé depuis ce fichier, où qu'il ait été compilé — est alors
 recompilé, et la scène montre la nouvelle image dès la fin de la compilation (moins d'une seconde
-pour un petit modèle). Tant qu'elle n'est pas enregistrée, la scène garde l'ancienne : le moteur ne
-sait pas encore changer l'image d'un modèle compilé en place (`ecarts-moteur.md`). Comme pour les
+pour un petit modèle) ; un export qui enregistre d'abord attend la fin de ces compilations, si bien
+que le jeu exporté porte la nouvelle image. Tant qu'elle n'est pas enregistrée, la scène garde
+l'ancienne : le moteur ne sait pas encore changer l'image d'un modèle compilé en place
+(`ecarts-moteur.md`). Comme pour les
 matériaux, chaque modèle compilé depuis ce fichier garde caché le `.glb` ou le `.gltf` d'avant la
 première modification, et **Revenir à l'original**, depuis n'importe lequel, le remet et les
 recompile tous ; une image rangée à côté du `.gltf` est, elle, écrite par-dessus comme toute image

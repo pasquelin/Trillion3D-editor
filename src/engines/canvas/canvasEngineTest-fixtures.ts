@@ -16,6 +16,7 @@ import {
   UNLOCKED,
 } from './canvasState'
 import type { CanvasTool } from './canvasTool'
+import type { PaintRefusal } from './paintRule'
 import { REPLACING } from './strokeBlends'
 import { DEFAULT_VIEW, type Viewport } from './viewport'
 
@@ -55,26 +56,6 @@ vi.mock('./floatSurfaces', async importOriginal => {
     floatSupport: (_renderer: unknown, format: string) => state.floats.includes(format),
     poolHeld: () => state.pixiPool,
     renderInFormat: (_renderer: unknown, format: string) => void state.floatPools.push(format),
-  }
-})
-vi.mock('./floatPixels', async () => {
-  const { gpu: state } = await import('./canvasEngineState-fixtures')
-  /** A texture the engine pours from, as the double builds one. */
-  const poured = (image: { width: number; height: number }) => ({
-    width: image.width,
-    height: image.height,
-    source: { id: -3 },
-    destroy: () => {},
-  })
-  return {
-    floatTextureOf: (image: { width: number; height: number; pixels: Float32Array }) => {
-      state.floatUploads.push(image)
-      return poured(image)
-    },
-    byteTextureOf: (image: { width: number; height: number; pixels: Uint8ClampedArray }) => {
-      state.byteUploads.push(image)
-      return poured(image)
-    },
   }
 })
 vi.mock('./readback', async importOriginal => {
@@ -165,10 +146,8 @@ type Harness = {
   backgroundPicks: number[]
   /** Every picture or face the engine said it could not load. */
   problems: string[]
-  /** How many presses of a tool that copies were refused for want of a source. */
-  sourcesUnset: { count: number }
-  /** How many presses of the healing brush found its source off the layer (`onSourceOff`). */
-  sourcesOff: { count: number }
+  /** Every press on the picture refused, and why (`onPressRefused`). */
+  pressesRefused: PaintRefusal[]
   /** How many times the engine said the page gave it no WebGL. */
   noWebGL: { count: number }
   /**
@@ -212,8 +191,7 @@ async function mounted(
   const picks: number[] = []
   const backgroundPicks: number[] = []
   const problems: string[] = []
-  const sourcesUnset = { count: 0 }
-  const sourcesOff = { count: 0 }
+  const pressesRefused: PaintRefusal[] = []
   const noWebGL = { count: 0 }
   const vectors: string[] = []
   const alongs: Harness['alongs'] = []
@@ -238,12 +216,7 @@ async function mounted(
       onSelection: selection => selections.push(selection),
       urlOf: pictureUrl,
       onProblem: subject => problems.push(subject),
-      onSourceUnset: () => {
-        sourcesUnset.count += 1
-      },
-      onSourceOff: () => {
-        sourcesOff.count += 1
-      },
+      onPressRefused: refusal => pressesRefused.push(refusal),
       onNoWebGL: () => {
         noWebGL.count += 1
       },
@@ -321,8 +294,7 @@ async function mounted(
     picks,
     backgroundPicks,
     problems,
-    sourcesUnset,
-    sourcesOff,
+    pressesRefused,
     noWebGL,
     vectors,
     alongs,
@@ -549,8 +521,7 @@ function silentOptions(): ConstructorParameters<typeof CanvasEngine>[0] {
     onSelection: nothing,
     urlOf: pictureUrl,
     onProblem: nothing,
-    onSourceUnset: nothing,
-    onSourceOff: nothing,
+    onPressRefused: nothing,
     onNoWebGL: nothing,
     onNoFloat: nothing,
     onCropFrame: nothing,
@@ -759,6 +730,9 @@ const cursorOn = (host: HTMLElement): string => {
   const only = pixi.length === 1 ? pixi[0] : undefined
   return only ? only.style.cursor : `expected one paintable canvas, found ${pixi.length}`
 }
+
+export type { FilterPass } from './canvasEnginePixiTest-fixtures'
+export { uniformsOf } from './canvasEnginePixiTest-fixtures'
 
 export {
   alphaLocked,

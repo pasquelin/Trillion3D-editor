@@ -1,12 +1,13 @@
 import { type Filter, Texture } from 'pixi.js'
 import type { Point } from '../core/geometry'
 import type { Finish } from './gaussian'
+import { PIXEL_HERE } from './shaderPrelude'
 
 /**
  * The last pass of a dab that reworks what it covers in place — the blur's, the sharpen's, the
  * healing brushes' — weighed by the dab's tip: where each pixel lies in the tip and in what the dab
  * read, the weight `k`, and the pixel laid in place of the one there, `mix(old, reworked, k)`. A
- * pass that reads around the pixel finds it in the surface's pixels (`here`), and what the dab read
+ * pass that reads around the pixel finds it in the surface's pixels (`PIXEL_HERE`), and what the dab read
  * through `uOld` and `uOldFrame`.
  */
 
@@ -25,22 +26,10 @@ export const frameOf = (texture: Texture, corner: Point): number[] => [
 export const uniformsOf = (filter: Filter, group: string) => filter.resources[group]?.uniforms
 
 /**
- * Where the pixel a pass writes lies, at its centre, in the texture it draws into (`here`): Pixi
- * lays the pass's quad over its output frame, from that frame's corner there, and its input from
- * the same corner. Worked out by the fragment rather than by a vertex shader of the pass's own:
- * Pixi's serves every pass.
- */
-export const HERE = /* glsl */ `
-uniform highp vec4 uInputSize;
-uniform highp vec4 uOutputFrame;
-vec2 here() { return vTextureCoord * uInputSize.xy + uOutputFrame.xy; }
-`
-
-/**
  * Where the last pass's pixel lies in a texture framed on the surface it draws into (`framed`, a
  * frame uniform: `frameOf`) — the tip's or the dab's read.
  */
-const FRAMED = /* glsl */ `${HERE}
+const FRAMED = /* glsl */ `${PIXEL_HERE}
 vec2 framed(vec4 frame) { return (here() - frame.xy) * frame.zw; }
 `
 

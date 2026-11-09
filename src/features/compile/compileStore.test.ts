@@ -1,56 +1,19 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { z } from 'zod'
-import { defineAction, registerActions } from '@/core/actions/registry'
-import { onSourceRecompiled, recompile } from '@/features/character/sourceFile'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useProjectStore, type ProjectRecord } from '@/stores/project'
+import { compileJob } from '@/testing/compileJob-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import {
   onModelCompiled,
+  onModelRecompiled,
   useCompileStore,
   type CompileJob,
   type CompileJobState,
 } from './compileStore'
 
-const job = (id: string, state: CompileJobState): CompileJob => ({
-  id,
-  source: 'Models/Crate.glb',
-  target: 'Models/Crate',
-  project: { id: 'project', storage: 'opfs' },
-  options: {},
-  place: false,
-  runner: 'page',
-  asked: null,
-  state,
-  phase: state,
-  ratio: 0,
-  completed: null,
-  total: null,
-  log: [],
-  error: null,
-  manifest: `Models/${id}/native/full/manifest.json`,
-  files: 0,
-  bytes: 0,
-  triangles: null,
-  compileMs: null,
-  peakBytes: null,
-  started: 0,
-  finished: null,
-})
+const job = (id: string, state: CompileJobState): CompileJob =>
+  compileJob(id, state, { manifest: `Models/${id}/native/full/manifest.json` })
 
 const put = (...jobs: CompileJob[]) => useCompileStore.setState({ jobs })
-
-beforeAll(() =>
-  registerActions([
-    defineAction({
-      name: 'compile.rebuild',
-      title: 'actions.compile.rebuild',
-      description: 'Recompiles.',
-      input: z.object({ model: z.string() }),
-      risk: 'files',
-      run: () => ({ id: 'Crate' }),
-    }),
-  ]),
-)
 
 describe('a model compiled, as the scene is told it', () => {
   beforeEach(() => {
@@ -74,14 +37,13 @@ describe('a model compiled, as the scene is told it', () => {
     expect(listen.mock.calls.map(([told]) => told.id)).toEqual(['Crate'])
   })
 
-  it('is told to the scene only for a compile that follows an edit of its source', async () => {
+  it('is told to the scene for a compile that places no actor of its own', () => {
     const listen = vi.fn()
-    const stop = onSourceRecompiled(listen)
+    const stop = onModelRecompiled(listen)
 
-    // The edit's recompile is the job `Crate`; `Lid`, a first compile that places its actor.
-    await recompile('Models/Crate/native/full/manifest.json')
-    put(job('Crate', 'compiling'), job('Lid', 'compiling'))
-    put(job('Crate', 'done'), job('Lid', 'done'))
+    // `Crate` compiled again; `Lid`, a first compile that places its actor, which loads it.
+    put(job('Crate', 'compiling'), { ...job('Lid', 'compiling'), place: true })
+    put(job('Crate', 'done'), { ...job('Lid', 'done'), place: true })
     stop()
 
     expect(listen.mock.calls).toEqual([['Models/Crate/native/full/manifest.json']])

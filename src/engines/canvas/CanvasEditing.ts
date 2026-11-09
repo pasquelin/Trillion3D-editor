@@ -10,8 +10,8 @@ import { maskKey } from './compositor'
 import type { LayerSurface, PaintSurface, LayerPixels } from './canvasEngineSupport1'
 import { copyOf, released } from './canvasEngineSupport2'
 import { CanvasPixels } from './CanvasPixels'
-import { byteTextureOf, floatTextureOf } from './floatPixels'
 import { decodeOffThread } from './floatWorker'
+import { textureOfPixels } from './surfaceFormat'
 
 /**
  * A surface as a save took it (`pixelSnapshots`): the bytes it already has, or a copy of its
@@ -164,13 +164,21 @@ export abstract class CanvasEditing extends CanvasPixels {
    * A float picture's file — a `.hdr`, a `.exr` — decoded off the page's thread (`decodeOffThread`,
    * a copy of its bytes handed over: the picture keeps its own), then poured into its surface texel
    * for texel: never through a picture the browser decodes, which would cut it to bytes. In floats
-   * where the page holds them; else in the bytes the page holds it in, in sRGB (`bytesOfLight`), as
-   * the screen and the eyedropper then read them.
+   * where the page holds them, full ones premultiplied as the file holds them — the GPU writes them
+   * into a half float surface itself, exactly for what a half holds —; else in the bytes the page
+   * holds it in, in sRGB (`bytesOfLight`), straight, as the screen and the eyedropper then read them.
    */
   private async loadFloatInto(key: string, bytes: Uint8Array<ArrayBuffer>): Promise<void> {
-    const texture = this.linear
-      ? floatTextureOf(await decodeOffThread(bytes.slice(), 'floats'))
-      : byteTextureOf(await decodeOffThread(bytes.slice(), 'bytes'))
+    const { linear } = this
+    const image = linear
+      ? await decodeOffThread(bytes.slice(), 'floats')
+      : await decodeOffThread(bytes.slice(), 'bytes')
+    const texture = textureOfPixels(
+      image.pixels,
+      image,
+      linear ? 'rgba32float' : 'rgba8unorm',
+      linear ? 'premultiplied-alpha' : 'premultiply-alpha-on-upload',
+    )
     try {
       const surface = this.surfaces.get(key)
       const renderer = this.app?.renderer

@@ -347,6 +347,30 @@ function drawnWith(node: object): { fragment: string; resources: Record<string, 
   return { fragment: node.shader.glProgram.fragment, resources }
 }
 
+/** Uniform groups by name, each a value per uniform name: what a case reads of a pass. */
+type Groups = Record<string, Record<string, unknown>>
+
+/**
+ * A pass as the double's `Filter.from` builds it — what it was built from, how it is hung, and
+ * each group of its resources as uniforms, a value per name — `U` naming the groups a case reads.
+ */
+export type FilterPass<U extends Groups = Groups> = {
+  options?: { gl?: { vertex?: string; fragment?: string } }
+  clipToViewport?: boolean
+  resolution?: number
+  blendMode?: string
+  resources: { [G in keyof U]?: { uniforms: U[G] } } & Record<string, unknown>
+}
+
+/** The uniforms of `resources`' group `name`, as a pass ran with them — none when it has no such. */
+export function uniformsOf(
+  resources: Record<string, unknown>,
+  name: string,
+): Record<string, unknown> {
+  const group = resources[name]
+  return isRecord(group) && isRecord(group.uniforms) ? group.uniforms : {}
+}
+
 const pixiDouble = {
   Application: class {
     readonly canvas = document.createElement('canvas')
@@ -504,17 +528,31 @@ const pixiDouble = {
     resource: Uint8Array
     readonly width: number
     readonly height: number
+    /** The format asked, which the engine reads back (`formatOf`): bytes when none is. */
+    readonly format: string
     readonly style = { scaleMode: 'nearest' }
     constructor(options: {
-      resource: Uint8Array
+      resource: Uint8Array | Float32Array
       alphaMode?: string
       width?: number
       height?: number
+      format?: string
     }) {
-      this.resource = options.resource
       this.width = options.width ?? 0
       this.height = options.height ?? 0
-      gpu.buffers.push({ resource: options.resource, alphaMode: options.alphaMode ?? null })
+      this.format = options.format ?? 'bgra8unorm'
+      const { resource } = options
+      const image = { width: this.width, height: this.height }
+      // A float picture's file poured in floats: what its tests read, no byte of it.
+      if (resource instanceof Float32Array) {
+        gpu.floatUploads.push({ ...image, pixels: resource })
+        this.resource = new Uint8Array(0)
+        return
+      }
+      this.resource = resource
+      gpu.buffers.push({ resource, alphaMode: options.alphaMode ?? null })
+      if (options.alphaMode === 'premultiply-alpha-on-upload')
+        gpu.byteUploads.push({ ...image, pixels: resource })
     }
     update(): void {
       gpu.tones.push(this.resource)

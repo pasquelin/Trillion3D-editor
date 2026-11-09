@@ -29,7 +29,7 @@ const t = (key: string) => i18n.t(key)
 
 /** `filter` being set on the picture with `settings`, its Details drawn. */
 function setting(filter: PendingFilter['filter'], settings: FilterSettings) {
-  const pending = { filter, settings, layerId: 'wall', surface: 'pixels' as const }
+  const pending: PendingFilter = { filter, settings, layerId: 'wall', surface: 'pixels' }
   useCanvasViews.getState().setFiltering(PICTURE, pending)
   return render(<ImageDetails path={PICTURE} />)
 }

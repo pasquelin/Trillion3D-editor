@@ -25,10 +25,15 @@ import {
  */
 
 /**
- * What a save action says of the document, when it says it: where it is held now (`path`), and
- * the PNG a picture was written as (`png`, `image.save`).
+ * What a save action says of the document, when it says it: where it is held now (`path`), the
+ * PNG a picture was written as (`png`, `image.save`), and the compiles a model's image started
+ * (`compiles`: its model compiled again, a job each, or none when it could not start).
  */
-const Saved = z.object({ path: z.string(), png: z.string().optional() })
+const Saved = z.object({
+  path: z.string(),
+  png: z.string().optional(),
+  compiles: z.array(z.object({ job: z.object({ id: z.string() }).nullable() })).optional(),
+})
 
 /**
  * A document a save could not write, and why — `beside` when the save wrote the work into another
@@ -36,8 +41,12 @@ const Saved = z.object({ path: z.string(), png: z.string().optional() })
  */
 export type SaveFailure = { document: HeldDocument; error: string; beside: boolean }
 
-/** How a save went: done, the document held at `path` now; or not, and why. */
-type Saving = { saved: true; path: string } | { saved: false; failure: SaveFailure }
+/**
+ * How a save went: done, the document held at `path` now, with the compile jobs it started
+ * (`compiling`); or not, and why.
+ */
+type Saving =
+  { saved: true; path: string; compiling: string[] } | { saved: false; failure: SaveFailure }
 
 /**
  * Saves a document as ⌘S and a close's Save do. Not done when the save refused, or wrote the work
@@ -66,11 +75,12 @@ export async function saveDocument(
           `its work was written to ${answered.png}, which another tab holds, and ${path} stays unsaved`,
           true,
         )
-      return { saved: true, path: held }
+      const compiling = answered?.compiles?.flatMap(({ job }) => (job ? [job.id] : [])) ?? []
+      return { saved: true, path: held, compiling }
     }
     // A save of its own writes edits only: a clean sound would be copied beside itself.
     if (io.save && io.isDirty?.(path)) await io.save(path, source)
-    return { saved: true, path }
+    return { saved: true, path, compiling: [] }
   } catch (error) {
     return failed(messageOf(error))
   }

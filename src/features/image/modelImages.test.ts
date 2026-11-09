@@ -10,6 +10,7 @@ import {
   rereadSettled,
   startDocumentKinds,
 } from '@/features/document/documentKinds'
+import { saveDocument } from '@/features/shell/Document/closeTab'
 import { followOpenDocuments } from '@/features/shell/Document/documentFollow'
 import { gltfImages, heldImage } from '@/runtime/gltfImages'
 import { materialEdits, saveMaterials } from '@/features/character/materialEdits'
@@ -262,6 +263,16 @@ describe("a model's image in the image editor", () => {
     expect(DOCUMENT_KIND_SPECS.image.isDirty?.(PNG_PATH)).toBe(false)
   })
 
+  // Flattened, its one layer is named as its model names the image — as it was read — never « 0 ».
+  it('flattens into a layer named as its model names it', async () => {
+    await opened(PNG_PATH)
+    await runAction('image.addLayer', { path: PNG_PATH }, 'mcp')
+
+    await runAction('image.flatten', { path: PNG_PATH }, 'mcp')
+
+    expect(canvasEntryOf(PNG_PATH)?.state.layers.map(layer => layer.name)).toEqual(['Wood'])
+  })
+
   it('refuses an image compressed for the graphics card, saying why', async () => {
     const answer = await runAction('image.open', { path: KTX2_PATH })
 
@@ -295,6 +306,18 @@ describe("a model's image in the image editor", () => {
     expect(await fs.read('Models/Crate/.original.glb')).toEqual(before)
     expect(DOCUMENT_KIND_SPECS.image.isDirty?.(PNG_PATH)).toBe(false)
     expect(canvasEntryOf(PNG_PATH)?.history.past).toHaveLength(1)
+  })
+
+  // What an export waits for before it packs the game (`settleUnsavedBeforeExport`).
+  it('tells ⌘S and a close the compiles its save started', async () => {
+    await opened(PNG_PATH)
+    stroke(PNG_PATH)
+
+    expect(await saveDocument('image', PNG_PATH, 'ui')).toEqual({
+      saved: true,
+      path: PNG_PATH,
+      compiling: ['job-1'],
+    })
   })
 
   it('keeps its kind: a JPEG is encoded back as a JPEG', async () => {
@@ -552,6 +575,29 @@ describe("a model's image in the image editor", () => {
 
     expect(answer).toMatchObject({ ok: true, data: { path: 'Models/Crate 0.png' } })
     expect(await fs.read('Models/Crate 0.png')).toEqual(FLAT)
+  })
+
+  // A model's image is no file: its slices and their atlas land beside the model, named after both.
+  it('exports its slices beside its model, never into a folder named after its path', async () => {
+    await opened(PNG_PATH)
+    await runAction('image.addSlice', {
+      path: PNG_PATH,
+      x: 0,
+      y: 0,
+      width: 1,
+      height: 1,
+      name: 'a',
+    })
+
+    const answer = await runAction('image.exportSlices', { path: PNG_PATH })
+
+    expect(answer).toMatchObject({
+      ok: true,
+      data: { atlas: 'Models/Crate 0.slices.json', files: ['Models/Crate 0-a.png'] },
+    })
+    const atlas = JSON.parse(new TextDecoder().decode(await fs.read('Models/Crate 0.slices.json')))
+    expect(atlas.slices.a.file).toBe('Crate 0-a.png')
+    expect(await fs.stat('Models/Crate.glb#images')).toBeNull()
   })
 
   it('follows its model when the model is renamed', async () => {

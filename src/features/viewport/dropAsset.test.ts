@@ -11,6 +11,7 @@ import { useCompileStore, type CompileJob } from '@/features/compile/compileStor
 import { i18n } from '@/i18n/i18n'
 import { createActor, emptyLevel } from '@/model/factory'
 import { openLevel, useLevelStore } from '@/stores/level'
+import { compileJob } from '@/testing/compileJob-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { openInStore } from '@/testing/project-fixtures'
 import { basename } from '@/vfs/types'
@@ -73,31 +74,12 @@ const placedModel = () =>
   )
 
 /** A compile job of the store, as far as a drop reads it. */
-const job = (id: string, state: CompileJob['state']): CompileJob => ({
-  id,
-  source: 'Models/robot.glb',
-  target: 'Models/robot',
-  project: { id: 'project', storage: 'memory' },
-  options: {},
-  place: false,
-  runner: 'page',
-  asked: null,
-  state,
-  phase: '',
-  ratio: 0,
-  completed: null,
-  total: null,
-  log: [],
-  error: null,
-  manifest: null,
-  files: 0,
-  bytes: 0,
-  triangles: null,
-  compileMs: null,
-  peakBytes: null,
-  started: 0,
-  finished: null,
-})
+const job = (id: string, state: CompileJob['state']): CompileJob =>
+  compileJob(id, state, {
+    source: 'Models/robot.glb',
+    target: 'Models/robot',
+    project: { id: 'project', storage: 'memory' },
+  })
 
 /**
  * The compile store holding `jobs`, `compile.model` starting one more, and a wait that ends the

@@ -1,5 +1,5 @@
-import { RenderTexture, Sprite, type Renderer } from 'pixi.js'
-import { channelsOfPacked } from '@shared/domain/color'
+import { type RenderTexture, Sprite, type Renderer } from 'pixi.js'
+import { channelsOfPacked, colourOf, linearRgbOf } from '@shared/domain/color'
 import { sameSize, type Size } from '../core/geometry'
 import type { LayerStyle, LayerStyleKind, LayerStyles } from './canvasLayers'
 import {
@@ -16,6 +16,7 @@ import { halved } from './halvingBlur'
 import { blendIndex } from './styleShaders'
 import type { MeshPasses } from './meshPasses'
 import { stylePasses, type StylePassName } from './stylePasses'
+import { BYTES, formatOf, isFloatFormat, textureIn, type SurfaceFormat } from './surfaceFormat'
 
 /**
  * What a styled layer's look is drawn from, as the engine hands it over: what its source is made
@@ -30,6 +31,11 @@ type StyleJob = {
   fill: number
   /** The picture's: a look covers it whole, as the layer's surface does. */
   size: Size
+  /**
+   * The picture's surfaces' (`SurfaceFormat`): the source and the look are held in it, so a float
+   * picture's light past 1 goes through its styles; its colours then in linear light.
+   */
+  format: SurfaceFormat
   /** The layer's pixels, its mask cut in, into `into` — the picture's corner `margin` pixels in. */
   drawSource: (into: RenderTexture, margin: number) => void
 }
@@ -89,15 +95,25 @@ function mattesOf(styles: LayerStyles): Map<LayerStyleKind, MatteSpec> {
   return specs
 }
 
-/** `held` when it is `size`, else a texture of `size` and `held` let go. */
-function sized(held: RenderTexture | null, size: Size): RenderTexture {
-  if (held && sameSize(held, size)) return held
+/**
+ * `held` when it is `size` in `format`, else a texture of both and `held` let go. Bytes for what
+ * holds no light — a distance's seeds, a matte's coverage.
+ */
+function sized(
+  held: RenderTexture | null,
+  size: Size,
+  format: SurfaceFormat = BYTES,
+): RenderTexture {
+  if (held && sameSize(held, size) && formatOf(held) === format) return held
   held?.destroy(true)
-  return RenderTexture.create({ width: size.width, height: size.height, resolution: 1 })
+  return textureIn(size, format)
 }
 
-/** A colour and an opacity as a pass reads them. */
-const ink = ({ color, opacity }: LayerStyle): number[] => [...channelsOfPacked(color), opacity]
+/** A colour and an opacity as a pass reads them: in linear light on a float picture's. */
+const ink = ({ color, opacity }: LayerStyle, linear: boolean): number[] => [
+  ...(linear ? linearRgbOf(colourOf(color)) : channelsOfPacked(color)),
+  opacity,
+]
 
 /**
  * Draws layer styles — the editor's own, on the GPU, Photoshop's six effects: each styled layer's
@@ -208,7 +224,7 @@ export class LayerStyler {
     this.drawMattes(look, source, specs)
     const key = `${look.sourceKey}|${look.seedsReach}|${job.fill}|${JSON.stringify(job.styles)}`
     if (key === look.key) return
-    const output = sized(look.output, job.size)
+    const output = sized(look.output, job.size, job.format)
     look.output = output
     look.sprite.texture = output
     this.compose(look, { source, output, margin }, job, specs)
@@ -221,10 +237,10 @@ export class LayerStyler {
    * pixels at every dab, and a texture allocated per dab is a stall per dab.
    */
   private drawSource(look: Look, job: StyleJob, margin: number): RenderTexture {
-    const sourceKey = `${job.sourceKey}|${margin}`
+    const sourceKey = `${job.sourceKey}|${margin}|${job.format}`
     if (look.source && look.sourceKey === sourceKey) return look.source
     const size = { width: job.size.width + 2 * margin, height: job.size.height + 2 * margin }
-    const source = sized(look.source, size)
+    const source = sized(look.source, size, job.format)
     job.drawSource(source, margin)
     look.source = source
     look.sourceKey = sourceKey
@@ -349,6 +365,7 @@ export class LayerStyler {
     specs: ReadonlyMap<LayerStyleKind, MatteSpec>,
   ): void {
     const { styles } = job
+    const linear = isFloatFormat(job.format)
     const textures: Record<string, RenderTexture> = { uSource: source }
     if (look.seeds) textures.uSeeds = look.seeds
     const uniforms: Record<string, number | number[]> = {
@@ -367,7 +384,7 @@ export class LayerStyler {
       const down = matte.texture.height * 2 ** matte.level
       textures[`u${name}Matte`] = matte.texture
       uniforms[`u${name}Scale`] = [1 / across, 1 / down]
-      uniforms[`u${name}`] = ink(style)
+      uniforms[`u${name}`] = ink(style, linear)
       if (matted.cast) {
         const { x, y } = shadowOffset(style.angle, style.distance)
         uniforms[`u${name}Offset`] = [x, y]
@@ -377,12 +394,12 @@ export class LayerStyler {
     const stroke = styles.stroke
     if (stroke?.enabled && look.seeds) {
       const { outside, inside } = strokeBand(stroke)
-      uniforms.uStroke = ink(stroke)
+      uniforms.uStroke = ink(stroke, linear)
       uniforms.uStrokeBand = [outside, inside]
     }
     const overlay = styles.colorOverlay
     if (overlay?.enabled) {
-      uniforms.uOverlay = ink(overlay)
+      uniforms.uOverlay = ink(overlay, linear)
       uniforms.uOverlayBlend = blendIndex(overlay.blend)
     }
     this.passes.run('composite', output, { uniforms, textures })

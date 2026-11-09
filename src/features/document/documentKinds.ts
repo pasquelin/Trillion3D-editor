@@ -34,7 +34,7 @@ import { stopPlay } from '@/features/play/play'
 import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
 import { skyboxDocuments } from '@/features/skybox/skyboxDocuments'
 import { DOCUMENT_KINDS, openDocument, type DocumentKind } from '@/features/shell/documents'
-import { fileOfDocument } from '@/model/modelImage'
+import { modelImageFile } from '@/model/modelImage'
 import { assetKindOf, isFloatPicture, isPaintedPicture, type AssetKind } from '@/model/project'
 import { documentOfText } from '@/runtime/assetRead'
 import type { FileDocuments } from '@/stores/fileDocuments'
@@ -305,7 +305,7 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     // Only a picture held for painting is read again (`rereadPicture`): a film holds nothing.
     reread: rereadPicture,
     heldIn: modelPicturesIn,
-    fileOf: fileOfDocument,
+    fileOf: modelImageFile,
     history: {
       store: useCanvases,
       jump: canvasSteps.jump,
@@ -406,6 +406,13 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
 /** The project file a document of `kind` at `path` is held in: itself, unless its kind says another. */
 export const documentFileOf = (kind: DocumentKind, path: string): string =>
   DOCUMENT_KIND_SPECS[kind].fileOf?.(path) ?? path
+
+/**
+ * Whether a document is held in another file (an image a model carries): it has no file of its
+ * own to rename or to trash, that file being another's.
+ */
+export const isHeldElsewhere = (kind: DocumentKind, path: string): boolean =>
+  documentFileOf(kind, path) !== path
 
 /** The kind a file of the project opens as, or null for one no tab opens. */
 function kindOfFile(path: string): DocumentKind | null {

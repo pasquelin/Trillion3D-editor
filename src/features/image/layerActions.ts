@@ -57,7 +57,7 @@ import {
   together,
   withPath,
 } from './actionSupport'
-import { stemOf } from './imageFiles'
+import { flatLayerName } from './imageFiles'
 import { layerNodes, levelIndexOf, levelSize } from './layerNodes'
 import { blendRefusal, cleared, namesOf, throwRefusal } from './layerRules'
 import { FLOAT_BLENDS } from '@/engines/canvas/floatRules'
@@ -447,8 +447,8 @@ export const LAYER_ACTIONS: ActionDef[] = [
       const chosen = edit.at()
       cleared('flatten', chosen, edit.stack())
       const id = newId()
-      // Named as reading the PNG names it: a flattened picture saves without an `.ora`.
-      const name = stemOf(chosen)
+      // Named as reading its file names it: a flattened picture saves without an `.ora`.
+      const name = flatLayerName(chosen)
       edit.step(() => flattenKeeping(id, name, edit.port), 'The picture could not be flattened')
       return { layerId: id, ...(await report(edit.at())) }
     },

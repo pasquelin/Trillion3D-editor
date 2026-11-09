@@ -1,6 +1,5 @@
-import { isRecord, messageOf } from '@shared/guards'
+import { messageOf } from '@shared/guards'
 import { actionNamed, runAction } from '@/core/actions/registry'
-import { onModelCompiled } from '@/features/compile/compileStore'
 import { modelsCompiledFrom } from '@/features/compile/sourceModels'
 import { keyedQueue } from '@/helpers/keyedQueue'
 import { keptOriginalIn, modelFolderOfManifest } from '@/model/compiledModel'
@@ -64,20 +63,8 @@ function refuseWithoutCompile(): void {
   if (reason) throw new Error(`Nothing written: ${reason}`)
 }
 
-/** The compiles started after an edit of a source, by job id: those the scene loads again. */
-const editCompiles = new Set<string>()
-
-/**
- * Told the manifest of each model compiled again after an edit of its source, once that compile is
- * done: an actor drawing it loads it again. Not a compile that places a new actor, which loads it.
- */
-export const onSourceRecompiled = (listen: (manifest: string) => void): (() => void) =>
-  onModelCompiled(job => {
-    if (job.manifest && editCompiles.has(job.id)) listen(job.manifest)
-  })
-
 /** The model compiled again from its source: answers the job started, for `compile.wait`. */
-export async function recompile(manifest: string): Promise<unknown> {
+async function recompile(manifest: string): Promise<unknown> {
   const rebuilt = await runAction(
     'compile.rebuild',
     { model: modelFolderOfManifest(manifest) },
@@ -85,8 +72,6 @@ export async function recompile(manifest: string): Promise<unknown> {
   )
   if (!rebuilt.ok)
     throw new Error(`Source written, not recompiled (compile.rebuild asks again): ${rebuilt.error}`)
-  if (isRecord(rebuilt.data) && typeof rebuilt.data.id === 'string')
-    editCompiles.add(rebuilt.data.id)
   return rebuilt.data
 }
 
@@ -97,7 +82,7 @@ export type Recompiled = { model: string; job: unknown; error: string | null }
  * Each model compiled again, a refusal answered in its place rather than thrown: the source is
  * written already, and the next compile makes it good.
  */
-export const recompileEach = (manifests: readonly string[]): Promise<Recompiled[]> =>
+const recompileEach = (manifests: readonly string[]): Promise<Recompiled[]> =>
   Promise.all(
     manifests.map(model =>
       recompile(model).then(
@@ -106,6 +91,21 @@ export const recompileEach = (manifests: readonly string[]): Promise<Recompiled[
       ),
     ),
   )
+
+/**
+ * `source` rewritten by `write` — an edit (`editSource`), the file put back (`restoreOriginal`) —,
+ * told every model compiled from it, `first` first when given; then each compiled again, this one
+ * first.
+ */
+export async function rewriteSource(
+  source: string,
+  first: string | undefined,
+  write: (models: readonly string[]) => Promise<void>,
+): Promise<Recompiled[]> {
+  const models = await modelsOf(source, first)
+  await write(models)
+  return recompileEach(models)
+}
 
 /**
  * Rewrites `source`, each of `models` — those compiled from it — keeping it once as it first was:
@@ -124,11 +124,16 @@ export async function editSource(
   // Before anything is written: an edit that refuses leaves no trace.
   const edited = await edit(bytes)
   if (edited === null) return
-  const originals = models.map(model => originalOf(model, source))
-  const kept = await Promise.all(originals.map(async path => (await fs.stat(path)) !== null))
-  const first = originals.find((_, at) => kept[at])
-  const before = first ? await fs.read(first) : bytes
-  for (const [at, path] of originals.entries()) if (!kept[at]) await fs.write(path, before)
+  const kept = await keptOriginals(source, models)
+  const missing = models
+    .map(model => originalOf(model, source))
+    .filter(path => !kept.includes(path))
+  // Read only for a model that lacks its copy: the first copy is a whole model file.
+  if (missing.length) {
+    const [first] = kept
+    const before = first ? await fs.read(first) : bytes
+    for (const path of missing) await fs.write(path, before)
+  }
   await fs.write(source, edited)
 }
 

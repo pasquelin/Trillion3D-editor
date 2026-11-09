@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { encodePng } from '@shared/domain/png'
 import { actionNamed, registerActions, runAction } from '@/core/actions/registry'
 import { PICTURE_FILTERS } from '@/engines/canvas/pictureFilter'
 import { canvasEntryOf, forgetCanvas, markCanvasReady } from '@/stores/canvases'
@@ -9,7 +8,7 @@ import { cropFrameOf, filteringOf, selectionOf, useCanvasViews } from '@/stores/
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { IMAGE_ACTIONS } from './actions'
-import { fakeCanvasHost, type HostCalls } from './canvasHost-fixtures'
+import { fakeCanvasHost, picture, type HostCalls } from './canvasHost-fixtures'
 import { holdCanvasHost } from './canvasHosts'
 import { rememberFilter, useFilterMemory } from './filterMemory'
 import { FILTER_SETTINGS, SETTABLE_FILTERS } from './filterSettings'
@@ -22,13 +21,6 @@ import { ensurePicture } from './imageFiles'
  */
 
 const WALL = 'Textures/Wall.png'
-
-/** A picture of `width` × `height`, every pixel red. */
-function picture(width: number, height: number): Uint8Array<ArrayBuffer> {
-  const pixels = new Uint8ClampedArray(width * height * 4)
-  for (let at = 0; at < pixels.length; at += 4) pixels.set([255, 0, 0, 255], at)
-  return new Uint8Array(encodePng({ width, height, pixels }))
-}
 
 let calls: HostCalls = []
 let releases: (() => void)[] = []

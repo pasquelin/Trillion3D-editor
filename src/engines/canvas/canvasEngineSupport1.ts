@@ -36,7 +36,7 @@ import { contoursOf } from './vectorPath'
 import type { Point, Size } from '../core/geometry'
 import { type Viewport } from './viewport'
 import { KEEPING_ALPHA, REPLACING } from './strokeBlends'
-import type { SourcedTool } from './canvasTool'
+import type { PaintRefusal } from './paintRule'
 
 /**
  * What the engine may do to the guides. It builds no id and runs no command: those belong to the
@@ -109,16 +109,11 @@ export type CanvasEngineOptions = {
    */
   onPick: (picked: Picked, background: boolean) => void
   /**
-   * A press of the clone stamp or the healing brush before ⌥-click gave it a source: nothing is
-   * painted, and the session says what to do first, naming the tool.
+   * A press on the picture that painted nothing, and why: the clone stamp or the healing brush
+   * before ⌥-click gave it a source (`sourceUnset`), the healing brush's source off the layer's
+   * pixels (`sourceOff`). The session says what to do first.
    */
-  onSourceUnset: (tool: SourcedTool) => void
-  /**
-   * A press of the healing brush whose source lies off the layer's pixels — the box its first dab's
-   * ring reads there leaves them (`sourceOff`): nothing is painted, and the session says to move
-   * the source.
-   */
-  onSourceOff: () => void
+  onPressRefused: (refusal: PaintRefusal) => void
   /**
    * Fires once a stroke is finished, with the id of the patch that can undo it — one history
    * entry per gesture, not per pixel.

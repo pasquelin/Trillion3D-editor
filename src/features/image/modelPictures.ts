@@ -7,8 +7,7 @@ import {
 import {
   editSource,
   inSourceTurn,
-  modelsOf,
-  recompileEach,
+  rewriteSource,
   type Recompiled,
 } from '@/features/character/sourceFile'
 import { i18n } from '@/i18n/i18n'
@@ -202,10 +201,10 @@ export async function writeModelPicture(
     return null
   }
   return inSourceTurn(model, async () => {
-    const models = await modelsOf(model)
-    await editSource(model, models, rewrite)
-    written()
-    const compiles = await recompileEach(models)
+    const compiles = await rewriteSource(model, undefined, async models => {
+      await editSource(model, models, rewrite)
+      written()
+    })
     for (const { error } of compiles)
       if (error)
         writeLog('warning', 'image', i18n.t('image.modelImageNotCompiled', { path, reason: error }))

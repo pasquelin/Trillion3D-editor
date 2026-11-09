@@ -11,7 +11,7 @@ import { safeFileName } from '@/model/project'
 import { useCanvasViews } from '@/stores/canvasViews'
 import { writeLog } from '@/stores/editor'
 import { noProject, projectFs } from '@/stores/project'
-import { basename, dirname, encoder, joinPath, normalizePath } from '@/vfs/types'
+import { basename, encoder, joinPath, normalizePath } from '@/vfs/types'
 import {
   COORDINATE,
   editing,
@@ -24,7 +24,7 @@ import {
   withPath,
 } from './actionSupport'
 import { numberedName, sliceFileKey } from './components/layerWords'
-import { stemOf } from './imageFiles'
+import { madeBeside } from './imageFiles'
 import { cleared } from './layerRules'
 
 /**
@@ -87,7 +87,8 @@ type AtlasEntry = Rect & { file: string }
 /**
  * The slices of a picture written as PNG files — `<picture>-<slice>.png`, over the files a former
  * export of the same names wrote — and the atlas `<picture>.slices.json` beside them, into `folder`
- * or beside the picture. Each slice is cut by the engine from the picture as its tab shows it.
+ * or beside the picture (a model's image beside its model, `madeBeside`). Each slice is cut by the
+ * engine from the picture as its tab shows it.
  */
 async function exportSlices(path: string | undefined, folder: string | undefined) {
   const { host, at } = await engineOf(path)
@@ -98,8 +99,9 @@ async function exportSlices(path: string | undefined, folder: string | undefined
     throw new Error(
       `The slices ${shared[0].name} and ${shared[1].name} would be written to one file: rename one first (image.setSlice name). Nothing was exported`,
     )
-  const where = folder === undefined ? dirname(source) : normalizePath(folder)
-  const stem = stemOf(source)
+  const beside = madeBeside(source)
+  const where = folder === undefined ? beside.folder : normalizePath(folder)
+  const { stem } = beside
   const slices: Record<string, AtlasEntry> = {}
   const files: string[] = []
   for (const slice of state.slices) {

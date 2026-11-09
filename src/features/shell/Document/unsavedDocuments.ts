@@ -164,19 +164,21 @@ export async function settleLeaving(
  * each one written recorded in `saved` where its save says it is now. An answer `said` beforehand
  * covers the work it saw: a document this settling saved already that took new work meanwhile is
  * refused, never saved again unasked. Throws, with why, when one could not be saved
- * (`SavesFailed`) — `lead` and `tail` around the agent's sentence.
+ * (`SavesFailed`) — `lead` and `tail` around the agent's sentence. Answers the compile jobs the
+ * saves started: a model's image saved is in its compiled model once they are done.
  */
 export async function saveRound(
   documents: readonly HeldDocument[],
   saved: HeldDocument[],
   source: ActionSource,
   { said, lead = '', tail = '' }: { said: boolean; lead?: string; tail?: string },
-): Promise<void> {
+): Promise<string[]> {
   const again = said ? heldAmong(documents, saved) : []
   if (again.length) throw new Error(`${lead}${cameAgainSaid(again)}${tail}`)
   const written = await saveDocuments(documents, source)
   if (written.failed.length) throw new SavesFailed(written.failed, lead, tail)
   saved.push(...written.saved)
+  return written.compiling
 }
 
 /** Of `documents`, those `among` names still: the same kind, the same file. */
@@ -346,18 +348,22 @@ export function guardUnsavedWork(target: Window): () => void {
 
 /**
  * Saves each as ⌘S does, one after the other: those written, where each save says it is held now
- * (a picture saved as a PNG beside it, there), and those that could not be, with why.
+ * (a picture saved as a PNG beside it, there), the compile jobs they started, and those that could
+ * not be, with why.
  */
 async function saveDocuments(
   documents: readonly HeldDocument[],
   source: ActionSource,
-): Promise<{ saved: HeldDocument[]; failed: SaveFailure[] }> {
+): Promise<{ saved: HeldDocument[]; compiling: string[]; failed: SaveFailure[] }> {
   const saved: HeldDocument[] = []
+  const compiling: string[] = []
   const failed: SaveFailure[] = []
   for (const document of documents) {
     const saving = await saveDocument(document.kind, document.path, source)
-    if (saving.saved) saved.push({ kind: document.kind, path: saving.path })
-    else failed.push(saving.failure)
+    if (saving.saved) {
+      saved.push({ kind: document.kind, path: saving.path })
+      compiling.push(...saving.compiling)
+    } else failed.push(saving.failure)
   }
-  return { saved, failed }
+  return { saved, compiling, failed }
 }

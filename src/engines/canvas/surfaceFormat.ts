@@ -1,4 +1,10 @@
-import { RenderTexture, type Texture, type TEXTURE_FORMATS } from 'pixi.js'
+import {
+  type ALPHA_MODES,
+  BufferImageSource,
+  RenderTexture,
+  Texture,
+  type TEXTURE_FORMATS,
+} from 'pixi.js'
 import type { Size } from '../core/geometry'
 import type { PixelDepth } from '@shared/domain/floatPicture'
 
@@ -56,3 +62,23 @@ export const textureIn = (size: Size, format: SurfaceFormat): RenderTexture =>
 /** A texture of `texture`'s format, at its size or at `size`: where its pixels are carried. */
 export const textureLike = (texture: Texture, size: Size = texture): RenderTexture =>
   textureIn(size, formatOf(texture))
+
+/**
+ * `pixels` of `size` as a texture to draw with or to pour into a surface — a copy read off the
+ * card, a selection's cells, a gradient's, a float picture's light — in `format`, a texel a
+ * pixel, red first. `alphaMode` says whether they come multiplied by their alpha already
+ * (`premultiplied-alpha`: multiplied again on their way up, a half-covered pixel would lay a
+ * quarter) or straight. Full floats are sampled texel for texel: such a texture is filtered only
+ * where the page allows it, and a pour at the same size never needs it. The pixels are the
+ * texture's from then on; its caller lets it go, source and all.
+ */
+export function textureOfPixels(
+  pixels: Uint8Array | Uint8ClampedArray | Float32Array,
+  { width, height }: Size,
+  format: Extract<TEXTURE_FORMATS, 'rgba8unorm' | 'rgba32float'>,
+  alphaMode: Extract<ALPHA_MODES, 'premultiplied-alpha' | 'premultiply-alpha-on-upload'>,
+): Texture {
+  const source = new BufferImageSource({ resource: pixels, width, height, format, alphaMode })
+  if (format === 'rgba32float') source.style.scaleMode = 'nearest'
+  return new Texture({ source })
+}

@@ -180,7 +180,11 @@ describe('saving a PNG', () => {
     mountTab(WALL)
     stroke(WALL)
 
-    expect(await saveDocument('image', WALL, 'ui')).toEqual({ saved: true, path: WALL })
+    expect(await saveDocument('image', WALL, 'ui')).toEqual({
+      saved: true,
+      path: WALL,
+      compiling: [],
+    })
 
     expect(await fs.read(WALL)).toEqual(FLAT)
     expect(spec.isDirty?.(WALL)).toBe(false)
@@ -371,6 +375,7 @@ describe('saving a picture that is not a PNG', () => {
     expect(await saveDocument('image', PHOTO, 'ui')).toEqual({
       saved: true,
       path: 'Textures/Photo.png',
+      compiling: [],
     })
     expect(spec.isDirty?.('Textures/Photo.png')).toBe(false)
   })
