@@ -59,7 +59,6 @@ import { CLOUD_IDS } from '@shared/domain/aiCloud'
 import { CLOUD_ASSET_TYPES } from '@shared/domain/cloudAsset'
 import { JOB_STATUSES } from '@shared/domain/job'
 import { CAPABILITIES_BY_FAMILY, ROLE_FAMILIES } from '@shared/domain/model'
-import { INPUT_ORIGINS } from '@/generation/generationInputs'
 import { UI_BINDABLE } from '@/runtime/ui/guiLayer'
 import { GUI_SAID } from '@/features/gui/guiFieldRules'
 import { SCRIPT_TEMPLATE_IDS } from '@/templates/scripts'
@@ -317,7 +316,6 @@ const COMPOSED_KEYS: readonly string[] = [
     .flat()
     .map(capability => `capabilities.${capability}`),
   ...JOB_STATUSES.map(status => `jobs.status.${status}`),
-  ...INPUT_ORIGINS.map(origin => `generation.sourceFrom_${origin}`),
   // Details: a material's kinds and maps, a light's types, a camera's projections, and the
   // categories with the sentence under each.
   ...MATERIAL_KINDS.map(kind => `details.materialKinds.${kind}`),

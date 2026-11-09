@@ -5,12 +5,14 @@ import { messageOf } from '@shared/guards'
 import { commandId, composed } from '@/core/history'
 import { addLayer } from '@/engines/canvas/commands'
 import { addMaskKeeping, resampleKeeping } from '@/engines/canvas/commandsSurfaces'
-import { sameSize, type Size } from '@/engines/core/geometry'
+import type { PixelLayer } from '@/engines/canvas/canvasState'
+import { translateSelection } from '@/engines/canvas/selectionOps'
+import { sameSize, type Point, type Size } from '@/engines/core/geometry'
 import { freePathAmong } from '@/features/content/fileOps'
+import { drawingOf, pngOf } from '@/helpers/pictureEncoding'
 import { i18n } from '@/i18n/i18n'
 import { isDecodedPicture } from '@/model/project'
 import { onDisk } from '@/project/fileOps'
-import { projectPathsOf } from '@/services/provider/assetInputs'
 import { canvasPathOf } from '@/stores/canvases'
 import { writeLog } from '@/stores/editor'
 import { useJobs } from '@/stores/jobs'
@@ -19,7 +21,7 @@ import { extname, type FileSystem } from '@/vfs/types'
 import { editing } from './actionSupport'
 import { AI_EDITS, type AiEdit } from './aiEdits'
 import { resizeRefusal } from './layerRules'
-import { setPictureOffer, standingOffer, usePictureOffer, type PictureOffer } from './pictureOffer'
+import { setPictureOffer, usePictureOffer, type PictureOffer } from './pictureOffer'
 import { placedLayer } from './placeActions'
 import { pictureSizeOf } from './pictureSize'
 
@@ -43,17 +45,10 @@ type Claim = { offer: PictureOffer; role: AiRoleId; files: FileSystem }
 const claims = new Map<string, Claim>()
 
 /**
- * Claims job `jobId` for the picture whose offer `body` sends (`pictureOffer.ts`), as the Generator
- * sends it with role `role`: its result lands back there. A body that sends nothing of a picture
- * claims nothing — its files only land in the project, as every generation's.
+ * Claims job `jobId` for the picture whose offer it was sent with (`refreshOffer`, read before the
+ * send), with role `role`: its result lands back there, and an edit's files go once it is over.
  */
-export function claimForPicture(
-  jobId: string,
-  body: Record<string, unknown>,
-  role: AiRoleId,
-): void {
-  const offer = standingOffer()
-  if (!offer || !projectPathsOf(body).has(offer.image)) return
+export function claimForPicture(jobId: string, offer: PictureOffer, role: AiRoleId): void {
   claims.set(jobId, { offer, role, files: projectFs() })
 }
 
@@ -91,13 +86,10 @@ async function rasterized(svg: string, size: Size): Promise<string> {
     const drawing = new Image()
     drawing.src = url
     await drawing.decode()
-    const canvas = new OffscreenCanvas(size.width, size.height)
-    const context = canvas.getContext('2d')
-    if (!context) throw new Error('The drawing could not be laid in pixels')
+    const { canvas, context } = drawingOf(size.width, size.height)
     context.drawImage(drawing, 0, 0, size.width, size.height)
-    const png = await canvas.convertToBlob({ type: 'image/png' })
     const target = await freePathAmong(onDisk(files), svg.replace(/\.svg$/i, '.png'), new Set())
-    await files.write(target, new Uint8Array(await png.arrayBuffer()))
+    await files.write(target, await pngOf(canvas))
     return target
   } finally {
     URL.revokeObjectURL(url)
@@ -105,18 +97,41 @@ async function rasterized(svg: string, size: Size): Promise<string> {
 }
 
 /**
+ * Where an edit's result lands in the picture as it now stands, and how far its prepared frame
+ * moved: over the whole of it while it keeps the frame it was prepared on (`fill`); else at the
+ * prepared size and place, unstretched by what changed — where the frame stood before the edit
+ * grew it, Extend undone; at the top-left corner otherwise, a crop's offset being known to no one
+ * here. A plain generation's is laid as Place lays a picture.
+ */
+function landingOf(
+  offer: PictureOffer,
+  now: Size,
+): { fit: PixelLayer['fit']; moved: Point | null } {
+  if (offer.edit === null) return { fit: undefined, moved: null }
+  const { prepared } = offer
+  if (!prepared || sameSize(now, prepared.frame)) return { fit: 'fill', moved: null }
+  const { frame, before } = prepared
+  const at = sameSize(now, before) ? { x: frame.x, y: frame.y } : { x: 0, y: 0 }
+  return { fit: { ...at, width: frame.width, height: frame.height }, moved: at }
+}
+
+/**
  * Lands the picture `path` in the picture held at `at` as a new layer named `name`, one undo step.
  * An edit's result covers the picture exactly, whatever size the model gave it (`fit: 'fill'`) —
  * an upscale's after the picture is resampled to the result's size, in that same step, its pixels
  * otherwise shrunk back; regenerate's is masked by the selection it was prepared with, so the
- * model's drift outside it does not show. A plain generation's is placed as Place lays a picture.
+ * model's drift outside it does not show. The picture changed since the edit was prepared, the
+ * result and its mask land where the prepared frame stands (`landingOf`). A plain generation's is
+ * placed as Place lays a picture. Answers whether it landed moved.
  */
 async function landResult(at: string, path: string, name: string, offer: PictureOffer) {
   const work = await editing(at)
   const now = work.stack()
   const source = isVector(path) ? await rasterized(path, now) : path
   const size = pictureSizeOf(await projectFs().read(source))
+  const { fit, moved } = landingOf(offer, now)
   const larger =
+    fit === 'fill' &&
     offer.edit !== null &&
     AI_EDITS[offer.edit].grows &&
     size !== null &&
@@ -124,8 +139,9 @@ async function landResult(at: string, path: string, name: string, offer: Picture
     size.width >= now.width &&
     size.height >= now.height &&
     resizeRefusal(now, size) === null
-  const layer = placedLayer(source, name, offer.edit === null ? {} : { fit: 'fill' })
-  const { selection } = offer
+  const layer = placedLayer(source, name, { fit })
+  const selection =
+    offer.selection && translateSelection(offer.selection, moved?.x ?? 0, moved?.y ?? 0)
   const parts = [
     ...(larger && size ? [resampleKeeping(size.width, size.height, work.port)] : []),
     addLayer(layer),
@@ -136,14 +152,18 @@ async function landResult(at: string, path: string, name: string, offer: Picture
     () => (parts.length === 1 && only ? only : composed(commandId('ai:land', [layer.id]), parts)),
     `${source} could not be placed in ${work.at()}`,
   )
-  return layer.id
+  return moved !== null
 }
 
-/** A finished job's pictures, each a layer of the picture that claimed it, in order. */
+/**
+ * A finished job's pictures, each a layer of the picture that claimed it, in order — said once in
+ * the log when the picture changed since its edit was prepared, which they are not stretched over.
+ */
 async function land(claim: Claim, paths: readonly string[]): Promise<void> {
   const pictures = paths.filter(landable)
   if (pictures.length === 0) return
   const name = layerNameOf(claim)
+  let said = false
   for (const [index, path] of pictures.entries()) {
     // Read at each landing: the picture may close, or move, between two of them.
     const at = canvasPathOf(claim.offer.generation)
@@ -157,12 +177,31 @@ async function land(claim: Claim, paths: readonly string[]): Promise<void> {
     }
     const numbered = pictures.length > 1 ? `${name} ${index + 1}` : name
     try {
-      await landResult(at, path, numbered, claim.offer)
+      const moved = await landResult(at, path, numbered, claim.offer)
+      if (moved && !said)
+        writeLog('info', 'generator', i18n.t('imageAi.landedMoved', { name, picture: at }))
+      said ||= moved
     } catch (error) {
       writeLog('error', 'generator', i18n.t('imageAi.landFailed', { file: path, picture: at }), {
         detail: messageOf(error),
       })
     }
+  }
+}
+
+/**
+ * A finished job's results landed, if it succeeded — a failure past each picture's own said to the
+ * person, the files staying in the project —, then its edit's files let go of, whatever came.
+ */
+async function landAndLetGo(claim: Claim, job: Job): Promise<void> {
+  try {
+    if (job.status === 'succeeded') await land(claim, job.assetIds)
+  } catch (error) {
+    writeLog('error', 'generator', i18n.t('imageAi.notLanded', { name: layerNameOf(claim) }), {
+      detail: messageOf(error),
+    })
+  } finally {
+    await letGo(claim)
   }
 }
 
@@ -221,8 +260,7 @@ export function connectPictureLanding(): () => void {
       const claim = claims.get(job.id)
       if (!claim || !isFinished(job.status)) continue
       claims.delete(job.id)
-      const landed = job.status === 'succeeded' ? land(claim, job.assetIds) : Promise.resolve()
-      void landed.finally(() => letGo(claim))
+      void landAndLetGo(claim, job)
     }
   }
   const sweep = () => {

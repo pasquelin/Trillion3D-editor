@@ -28,6 +28,7 @@ import {
   type LayerBase,
   type LayerLocks,
   type PathAnchor,
+  type PixelLayer,
   type ShapeLayer,
   type ShapeStroke,
   type Slice,
@@ -232,8 +233,15 @@ function reviveLayer(raw: unknown, seen: Set<string>): Layer | null {
     kind: 'pixel',
     fill: typeof source.fill === 'number' ? source.fill : undefined,
     source: typeof source.source === 'string' ? source.source : undefined,
-    ...(source.fit === false || source.fit === 'fill' ? { fit: source.fit } : {}),
+    ...reviveFit(source.fit),
   }
+}
+
+/** How a pixel layer's picture is laid: a word it knows, else a rectangle holding a size. */
+function reviveFit(raw: unknown): Pick<PixelLayer, 'fit'> {
+  if (raw === false || raw === 'fill') return { fit: raw }
+  const box = reviveBox(raw)
+  return isRecord(raw) && box ? { fit: { ...revivePoint(raw), ...box } } : {}
 }
 
 /**

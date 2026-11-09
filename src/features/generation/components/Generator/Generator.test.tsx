@@ -4,16 +4,18 @@ import { act, render, screen, waitFor } from '@/testing/library-fixtures'
 import userEvent from '@/testing/userEvent-fixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { aiRoleId } from '@shared/domain/aiRole'
+import type { Job } from '@shared/domain/job'
 import type { FieldDescriptor, ModelDescriptor } from '@shared/domain/model'
 import type { Project } from '@/model/project'
 import { field } from '@/helpers/dynamicForm-fixtures'
 import { selectEntries } from '@/features/content/contentStore'
-import { setPictureOffer } from '@/features/image/pictureOffer'
+import { setPictureOffer, type PictureOffer } from '@/features/image/pictureOffer'
 import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { DEFAULT_CANVAS } from '@/engines/canvas/canvasState'
 import { useAccounts } from '@/stores/accounts'
 import { canvasEntryOf, forgetCanvas, holdCanvas } from '@/stores/canvases'
 import { useGeneration } from '@/stores/generation'
+import { useJobs } from '@/stores/jobs'
 import { useModels } from '@/stores/models'
 import { useProjectStore } from '@/stores/project'
 import { generatorHost } from '../../generatorBridge'
@@ -48,6 +50,10 @@ vi.mock('@/services/generation', () => ({
     accounts: { onActiveChange: () => () => undefined },
   },
 }))
+
+// What a job is claimed for is read here; landing it is `aiLanding.test.ts`'s.
+const landing = vi.hoisted(() => ({ claimForPicture: vi.fn() }))
+vi.mock('@/features/image/aiLanding', () => landing)
 
 // The catalogue it lists has nothing to do with what the form keeps.
 vi.mock('./GeneratorModel', () => ({ GeneratorModel: () => null }))
@@ -242,16 +248,19 @@ describe('the picture in front', () => {
   })
 
   /** What Image › AI › Regenerate leaves: the flat picture and its mask, written in `.ai`. */
-  const regenerated = () => {
+  const regenerated = (id = 'offer-1'): PictureOffer => {
     const generation = canvasEntryOf(WALL)?.generation
     if (generation === undefined) throw new Error('not held')
-    setPictureOffer({
+    const offer: PictureOffer = {
+      id,
       generation,
       from: 'picture',
       edit: 'regenerate',
-      image: '.ai/Wall regenerate.png',
-      mask: '.ai/Wall regenerate mask.png',
-    })
+      image: `.ai/Wall regenerate ${id}.png`,
+      mask: `.ai/Wall regenerate mask ${id}.png`,
+    }
+    setPictureOffer(offer)
+    return offer
   }
 
   it('fills the model’s picture and mask with a model edit’s files, as project files', async () => {
@@ -262,11 +271,31 @@ describe('the picture in front', () => {
 
     await waitFor(() =>
       expect(armed()?.parameters).toMatchObject({
-        image: 'project:.ai/Wall regenerate.png',
-        mask: 'project:.ai/Wall regenerate mask.png',
+        image: 'project:.ai/Wall regenerate offer-1.png',
+        mask: 'project:.ai/Wall regenerate mask offer-1.png',
       }),
     )
-    expect(screen.getByText('Wall regenerate mask.png')).toBeInTheDocument()
+    expect(screen.getByText('Wall regenerate mask offer-1.png')).toBeInTheDocument()
+  })
+
+  // Prepared again while the first travels: the job sent lands, and frees, what it was sent with.
+  it('claims a job for the offer it was sent with, another taken during the send', async () => {
+    const sent = regenerated()
+    const sending: { accept?: (job: Job) => void } = {}
+    useJobs.setState({ submit: () => new Promise<Job>(resolve => (sending.accept = resolve)) })
+    useModels.setState({ selected: { [INPAINT]: 'inpaint' } })
+    render(<Generator />)
+    await answer('inpaint')
+    await waitFor(() => expect(armed()?.parameters.image).toBe(`project:${sent.image}`))
+
+    const submitted = generatorHost.get()?.submit()
+    await waitFor(() => expect(sending.accept).toBeDefined())
+    act(() => void regenerated('offer-2'))
+    // `as`: the panel reads the job's id alone.
+    sending.accept?.({ id: 'job-1' } as Job)
+    await act(async () => void (await submitted))
+
+    expect(landing.claimForPicture).toHaveBeenCalledWith('job-1', sent, INPAINT)
   })
 
   it('offers the picture as a source, and lists another picture’s offer nowhere', async () => {
@@ -277,6 +306,7 @@ describe('the picture in front', () => {
     expect(await screen.findByRole('combobox', { name: /Image ouverte/ })).toBeInTheDocument()
     // Taken from a picture that is not in front: not this picture's to send.
     setPictureOffer({
+      id: 'other',
       generation: -1,
       from: 'picture',
       edit: null,

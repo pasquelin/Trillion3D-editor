@@ -1,8 +1,8 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { aiRoleId } from '@shared/domain/aiRole'
 import { decodePng, encodePng, type RgbaImage } from '@shared/domain/png'
-import { defineAction, registerActions, runAction } from '@/core/actions/registry'
+import { defineAction, RefusalForPerson, registerActions, runAction } from '@/core/actions/registry'
 import { groupLayer } from '@/engines/canvas/canvasState'
 import { addLayer } from '@/engines/canvas/commands'
 import { i18n } from '@/i18n/i18n'
@@ -18,15 +18,17 @@ import { useCanvasViews } from '@/stores/canvasViews'
 import { useModels } from '@/stores/models'
 import { projectFs, useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { stubOffscreenCanvas } from '@/testing/offscreenCanvas-fixtures'
+import { walkFiles, type FileSystem } from '@/vfs/types'
 import { useFrontDocument } from '@/features/shell/documents'
 import { sourcesFor } from '@/generation/generationInputs'
 import { field } from '@/helpers/dynamicForm-fixtures'
 import { IMAGE_ACTIONS } from './actions'
 import { fakeCanvasHost, picture, type HostCalls } from './canvasHost-fixtures'
-import { holdCanvasHost } from './canvasHosts'
+import { holdCanvasHost, type CanvasHost } from './canvasHosts'
 import { IMAGE_MENU, refusalAt } from './imageMenus'
 import { ensurePicture } from './imageFiles'
-import { offeredInputs, usePictureOffer } from './pictureOffer'
+import { offeredInputs, refreshOffer, usePictureOffer } from './pictureOffer'
 
 const WALL = 'Textures/Wall.png'
 const INPAINT = aiRoleId('image', 'inpaint')
@@ -43,6 +45,8 @@ let calls: HostCalls = []
 let release = (): void => undefined
 /** What the edits asked of the Generator, whose actions stand in here. */
 let asked: { name: string; input: unknown }[] = []
+/** Whether the Generator stand-in refuses to be prepared. */
+let armFails = false
 
 async function act(name: string, input: Record<string, unknown> = {}) {
   const result = await runAction(name, { path: WALL, ...input }, 'mcp')
@@ -60,6 +64,24 @@ const read = async (path: string): Promise<RgbaImage> => decodePng(await project
 
 const greyAt = (image: RgbaImage, x: number, y: number): number =>
   image.pixels[(y * image.width + x) * 4] ?? -1
+
+/** A file an offer writes: `.ai/<picture> <what> <its offer's id>.png`. */
+const offerFileOf = (what: string) =>
+  expect.stringMatching(new RegExp(`^\\.ai/Wall ${what} [0-9a-f]{8}\\.png$`))
+
+/** What the `.ai` folder holds, none before a file is written there. */
+const aiFiles = async (): Promise<string[]> =>
+  (await projectFs().stat('.ai'))
+    ? (await walkFiles(projectFs(), '.ai')).map(file => file.path)
+    : []
+
+/** The engine double, `over` standing in for what it answers. */
+function hostWith(over: Partial<CanvasHost>): void {
+  release()
+  const entry = canvasEntryOf(WALL)
+  if (!entry) throw new Error('not held')
+  release = holdCanvasHost(entry.generation, fakeCanvasHost(calls, over))
+}
 
 /** Holds a key for the clouds, or none. */
 const keyed = (held: boolean) =>
@@ -80,6 +102,7 @@ beforeAll(() => {
         risk: 'read',
         run: input => {
           asked.push({ name, input })
+          if (name.startsWith('generator.') && armFails) throw new Error('The Generator is gone')
           return name === 'generator.prepare' ? { armed: true } : undefined
         },
       }),
@@ -88,9 +111,11 @@ beforeAll(() => {
 })
 
 beforeEach(async () => {
+  stubOffscreenCanvas()
   useProjectStore.setState({ fs: memoryFileSystem({ [WALL]: picture(8, 4) }), roles: {} })
   calls = []
   asked = []
+  armFails = false
   keyed(true)
   useModels.setState({ selected: {}, preset: {}, preparations: 0 })
   usePictureOffer.setState({ offer: null })
@@ -106,6 +131,7 @@ beforeEach(async () => {
 })
 
 afterEach(() => {
+  vi.unstubAllGlobals()
   release()
   forgetCanvas(WALL)
   useCanvasViews.getState().forget(WALL)
@@ -124,12 +150,14 @@ describe('Regenerate', () => {
     const answer = await act('image.prepareAiEdit', { edit: 'regenerate' })
 
     expect(answer).toMatchObject({
-      image: '.ai/Wall regenerate.png',
-      mask: '.ai/Wall regenerate mask.png',
+      image: offerFileOf('regenerate'),
+      mask: offerFileOf('regenerate mask'),
       model: 'model_inpaint',
     })
-    expect(await read('.ai/Wall regenerate.png')).toEqual(FLAT)
-    const mask = await read('.ai/Wall regenerate mask.png')
+    const offer = usePictureOffer.getState().offer
+    if (!offer?.mask) throw new Error('no mask offered')
+    expect(await read(offer.image)).toEqual(FLAT)
+    const mask = await read(offer.mask)
     expect([
       greyAt(mask, 0, 0),
       greyAt(mask, 2, 1),
@@ -144,7 +172,6 @@ describe('Regenerate', () => {
       },
     ])
     // What the panel then pours into the model's fields, as project files uploaded at submit.
-    const offer = usePictureOffer.getState().offer
     // The selection kept with it: the result is masked by it, whatever is selected since.
     expect(offer).toMatchObject({
       edit: 'regenerate',
@@ -156,9 +183,9 @@ describe('Regenerate', () => {
       field({ key: 'image', kind: 'image' }),
       field({ key: 'mask', kind: 'image', maskFrom: 'image' }),
     ]
-    expect(sourcesFor(fields, offer ? offeredInputs(offer) : [])).toEqual({
-      image: 'project:.ai/Wall regenerate.png',
-      mask: 'project:.ai/Wall regenerate mask.png',
+    expect(sourcesFor(fields, offeredInputs(offer))).toEqual({
+      image: `project:${offer.image}`,
+      mask: `project:${offer.mask}`,
     })
     // Nothing of the picture changed: the result comes as a layer, later.
     expect(canvasEntryOf(WALL)?.history.past).toHaveLength(0)
@@ -166,12 +193,22 @@ describe('Regenerate', () => {
 
   it('without a model chosen, points the Generator at the operation and picks none', async () => {
     const answer = await act('image.prepareAiEdit', { edit: 'regenerate' })
-    expect(answer).toMatchObject({ model: null, image: '.ai/Wall regenerate.png' })
+    expect(answer).toMatchObject({ model: null, image: offerFileOf('regenerate') })
     expect(asked).toEqual([
       { name: 'generator.aim', input: { family: 'image', operation: 'inpaint' } },
       { name: 'editor.showPanel', input: { panel: 'generator' } },
     ])
     expect(useModels.getState().selected).toEqual({})
+  })
+
+  // A job may not have uploaded the first one's files yet: none is written over.
+  it('names each preparation’s files its own', async () => {
+    await act('image.prepareAiEdit', { edit: 'regenerate' })
+    const first = usePictureOffer.getState().offer?.image
+    await act('image.prepareAiEdit', { edit: 'regenerate' })
+
+    expect(usePictureOffer.getState().offer?.image).not.toBe(first)
+    expect(await aiFiles()).toHaveLength(4)
   })
 })
 
@@ -190,8 +227,19 @@ describe('Extend', () => {
       width: 14,
       height: 8,
     })
-    const mask = await read('.ai/Wall extend mask.png')
+    const offer = usePictureOffer.getState().offer
+    if (!offer?.mask) throw new Error('no mask offered')
+    const mask = await read(offer.mask)
     expect({ width: mask.width, height: mask.height }).toEqual({ width: 14, height: 8 })
+    // The picture handed over is the one grown, composed apart: its border transparent.
+    const handed = await read(offer.image)
+    expect({ width: handed.width, height: handed.height }).toEqual({ width: 14, height: 8 })
+    const alpha = (x: number, y: number) => handed.pixels[(y * 14 + x) * 4 + 3]
+    expect([alpha(3, 1), alpha(4, 1), alpha(11, 4), alpha(12, 4)]).toEqual([0, 255, 255, 0])
+    expect(offer.prepared).toEqual({
+      frame: { x: -4, y: -1, width: 14, height: 8 },
+      before: { width: 8, height: 4 },
+    })
     expect([
       greyAt(mask, 3, 1),
       greyAt(mask, 4, 1),
@@ -208,7 +256,7 @@ describe('Extend', () => {
     await expect(act('image.prepareAiEdit', { edit: 'extend' })).rejects.toThrow('pass margins')
     const none = { top: 0, right: 0, bottom: 0, left: 0 }
     await expect(act('image.prepareAiEdit', { edit: 'extend', margins: none })).rejects.toThrow(
-      'give at least one side a margin',
+      'already is that size',
     )
     await expect(
       act('image.prepareAiEdit', { edit: 'extend', margins: { ...none, right: 8190 } }),
@@ -218,13 +266,66 @@ describe('Extend', () => {
     )
     expect(stack()).toMatchObject({ width: 8, height: 4 })
   })
+
+  /** Extend failing at one stage, as `fail` makes it: nothing of it is left. */
+  async function leavesNothing(fail: () => void, refused: string) {
+    fail()
+    await expect(act('image.prepareAiEdit', { edit: 'extend', margins })).rejects.toThrow(refused)
+
+    expect(stack()).toMatchObject({ width: 8, height: 4 })
+    expect(canvasEntryOf(WALL)?.history.past).toHaveLength(0)
+    expect(await aiFiles()).toEqual([])
+    expect(usePictureOffer.getState().offer).toBeNull()
+  }
+
+  it('leaves the picture as it was when its pixels cannot be read', () =>
+    leavesNothing(
+      () =>
+        hostWith({
+          flatten: async () => {
+            throw new Error('The pixels were lost')
+          },
+        }),
+      'The pixels were lost',
+    ))
+
+  it('leaves the picture as it was when its files cannot be written', () =>
+    leavesNothing(() => {
+      // The picture written, its mask refused: the picture's file goes again.
+      const fs: FileSystem = projectFs()
+      const write = fs.write.bind(fs)
+      useProjectStore.setState({
+        fs: {
+          ...fs,
+          write: async (path, bytes) => {
+            if (path.includes(' mask ')) throw new Error('The disk is full')
+            return write(path, bytes)
+          },
+        },
+      })
+    }, 'The disk is full'))
+
+  it('leaves the picture as it was when the Generator cannot be prepared', () =>
+    leavesNothing(() => (armFails = true), 'The Generator is gone'))
+
+  it('leaves the picture as it was when it cannot grow', () =>
+    leavesNothing(
+      () =>
+        hostWith({
+          flatten: async () => new Uint8Array(encodePng(FLAT)),
+          cropSurfaces: () => {
+            throw new Error('No room to grow')
+          },
+        }),
+      'No room to grow',
+    ))
 })
 
 describe('the edits of the whole picture', () => {
   it('hands the flat picture alone, to the retouch chosen for it', async () => {
     useModels.setState({ selected: { [UPSCALE]: 'model_upscale' } })
     expect(await act('image.prepareAiEdit', { edit: 'upscale' })).toMatchObject({
-      image: '.ai/Wall upscale.png',
+      image: offerFileOf('upscale'),
       mask: null,
     })
     expect(asked[0]?.input).toMatchObject({ family: 'retouch', operation: 'upscale' })
@@ -277,9 +378,10 @@ describe('what an edit refuses, said where its row is greyed', () => {
 describe('the open picture as a source of the Generator', () => {
   it('writes the picture as it shows, offers it, and takes it back', async () => {
     expect(await act('generator.usePicture', { from: 'picture' })).toEqual({
-      offered: { picture: WALL, from: 'picture', image: '.ai/Wall picture.png' },
+      offered: { picture: WALL, from: 'picture', image: offerFileOf('picture') },
     })
-    expect(await read('.ai/Wall picture.png')).toEqual(FLAT)
+    const image = usePictureOffer.getState().offer?.image ?? ''
+    expect(await read(image)).toEqual(FLAT)
     expect(usePictureOffer.getState().offer).toMatchObject({ edit: null, mask: null })
 
     await act('generator.usePicture', { from: null })
@@ -288,25 +390,17 @@ describe('the open picture as a source of the Generator', () => {
 
   it('hands the active layer alone, laid over a picture of the whole size', async () => {
     const pixels = new Uint8ClampedArray(2 * 1 * 4).fill(255)
-    release()
-    const entry = canvasEntryOf(WALL)
-    if (!entry) throw new Error('not held')
-    release = holdCanvasHost(
-      entry.generation,
-      fakeCanvasHost(calls, {
-        layerPictures: () => [
-          {
-            layerId: stack().activeLayerId ?? '',
-            left: 3,
-            top: 2,
-            image: { width: 2, height: 1, pixels },
-            styled: false,
-          },
-        ],
+    hostWith({
+      layerPicture: layerId => ({
+        layerId,
+        left: 3,
+        top: 2,
+        image: { width: 2, height: 1, pixels },
+        styled: false,
       }),
-    )
+    })
     await act('generator.usePicture', { from: 'layer' })
-    const layer = await read('.ai/Wall layer.png')
+    const layer = await read(usePictureOffer.getState().offer?.image ?? '')
     expect({ width: layer.width, height: layer.height }).toEqual({ width: 8, height: 4 })
     const alpha = (x: number, y: number) => layer.pixels[(y * 8 + x) * 4 + 3]
     expect([alpha(2, 2), alpha(3, 2), alpha(4, 2), alpha(5, 2), alpha(3, 1)]).toEqual([
@@ -320,5 +414,19 @@ describe('the open picture as a source of the Generator', () => {
       'no pixels of its own to hand a model',
     )
     expect(refusalAt(WALL, 'sendLayer')).toBe(i18n.t('imageAi.needs.pixels'))
+  })
+
+  // A group armed since the layer was chosen: its transparent picture would be paid for nothing.
+  it('refuses to send a layer that no longer holds pixels of its own', async () => {
+    await act('generator.usePicture', { from: 'layer' })
+    const image = usePictureOffer.getState().offer?.image ?? ''
+    runCanvasCommand(WALL, addLayer(groupLayer('group-1', 'Group', [])))
+    const written = await projectFs().read(image)
+
+    const sent = refreshOffer({ image: `project:${image}` })
+
+    await expect(sent).rejects.toBeInstanceOf(RefusalForPerson)
+    await expect(sent).rejects.toMatchObject({ toPerson: [i18n.t('imageAi.needs.pixels')] })
+    expect(await projectFs().read(image)).toEqual(written)
   })
 })

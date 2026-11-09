@@ -2,8 +2,8 @@ import { mdiCreationOutline } from '@mdi/js'
 import type { TFunction } from 'i18next'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { activeProvidersOf, type AccountSummary } from '@shared/domain/account'
-import { servesFamily } from '@shared/domain/aiCloud'
+import type { AccountSummary } from '@shared/domain/account'
+import { keyServes } from '@shared/domain/aiCloud'
 import { isFinished, type Job } from '@shared/domain/job'
 import { messageOf } from '@shared/guards'
 import { partsOfRole, type AiRoleId } from '@shared/domain/aiRole'
@@ -92,10 +92,11 @@ function GeneratorBody() {
       inFlight.current = true
       setSubmitting(true)
       try {
-        // The picture in front handed over as it is now; its result lands back in it.
-        await refreshOffer(values)
+        // The picture in front handed over as it is now; its result lands back in it — the offer
+        // sent, read before the send: one taken while it travels lands nothing of this job.
+        const offer = await refreshOffer(values)
         const job = await submit({ id: modelId }, values, name)
-        if (role) claimForPicture(job.id, values, role)
+        if (role && offer) claimForPicture(job.id, offer, role)
         setRunningId(job.id)
         return job
       } finally {
@@ -213,8 +214,7 @@ function generatorBlocker(
   hasProject: boolean,
   t: TFunction,
 ): ReactNode {
-  const held = activeProvidersOf(accounts)
-  if (!servesFamily(held, family)) {
+  if (!keyServes(accounts, family)) {
     return <MissingCredentials icon={mdiCreationOutline} />
   }
   if (!hasProject) {

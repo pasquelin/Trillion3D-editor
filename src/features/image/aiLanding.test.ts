@@ -40,16 +40,21 @@ const steps = () => canvasEntryOf(WALL)?.history.past.length ?? 0
 const job = (status: Job['status'], assetIds: string[] = []) =>
   ({ id: 'job-1', status, assetIds }) as Job
 
+/** The wall's frame as an edit is prepared on it: the whole of its 8 × 4 pixels. */
+const WHOLE = { frame: { x: 0, y: 0, width: 8, height: 4 }, before: { width: 8, height: 4 } }
+
 /** The offer of the wall, as an edit or a plain source leaves it. */
 function offered(edit: PictureOffer['edit'], more: Partial<PictureOffer> = {}): PictureOffer {
   const generation = canvasEntryOf(WALL)?.generation
   if (generation === undefined) throw new Error('not held')
   const offer: PictureOffer = {
+    id: 'offer-1',
     generation,
     from: 'picture',
     edit,
     image: '.ai/Wall.png',
     mask: null,
+    ...(edit === null ? {} : { prepared: WHOLE }),
     ...more,
   }
   setPictureOffer(offer)
@@ -63,15 +68,17 @@ const files = () => {
   return fs
 }
 
-/** The job sent with `body`, running, then finished as `status` with `files`. */
-function runs(body: Record<string, unknown>, role = INPAINT) {
-  claimForPicture('job-1', body, role)
+/** The job sent with `offer`, running, then finished as `status` with `files`. */
+function runs(role = INPAINT, offer = usePictureOffer.getState().offer) {
+  if (!offer) throw new Error('nothing offered')
+  claimForPicture('job-1', offer, role)
   useJobs.setState({ jobs: [job('running')] })
   return (status: Job['status'], files: string[] = []) =>
     useJobs.setState({ jobs: [job(status, files)] })
 }
 
-const SENT = { image: 'project:.ai/Wall.png' }
+/** What the Output Log holds, line by line. */
+const logged = () => useLogStore.getState().entries.map(entry => entry.text)
 
 beforeAll(() => registerActions(IMAGE_ACTIONS))
 
@@ -109,7 +116,7 @@ describe('a result landing in the picture it was made from', () => {
   it('lands as a new layer above the active one, named after the edit, and one ⌘Z takes it off', async () => {
     offered('regenerate')
     const before = layers().map(layer => layer.id)
-    runs(SENT)('succeeded', ['Images/out.png'])
+    runs()('succeeded', ['Images/out.png'])
 
     await vi.waitFor(() => expect(layers()).toHaveLength(before.length + 1))
     const landed = stack().layers.at(-1)
@@ -128,7 +135,7 @@ describe('a result landing in the picture it was made from', () => {
 
   it('lands each picture of the job as its own layer, numbered', async () => {
     offered(null)
-    runs(SENT, IMG2IMG)('succeeded', ['Images/out.png', 'Images/out 2.png', 'Models/x.glb'])
+    runs(IMG2IMG)('succeeded', ['Images/out.png', 'Images/out 2.png', 'Models/x.glb'])
 
     await vi.waitFor(() => expect(steps()).toBe(2))
     const name = i18n.t('capabilities.img2img')
@@ -141,7 +148,7 @@ describe('a result landing in the picture it was made from', () => {
 
   it('grows the picture to an upscale’s size in the same step, undone together', async () => {
     offered('upscale')
-    runs(SENT, UPSCALE)('succeeded', ['Images/big.png'])
+    runs(UPSCALE)('succeeded', ['Images/big.png'])
 
     await vi.waitFor(() => expect(steps()).toBe(1))
     expect(stack()).toMatchObject({ width: 16, height: 8 })
@@ -153,11 +160,10 @@ describe('a result landing in the picture it was made from', () => {
     expect(steps()).toBe(0)
   })
 
-  it('lands nothing for a job sent without the picture, failed, or cancelled', async () => {
-    offered('regenerate')
-    runs({ image: 'project:Images/other.png' })('succeeded', ['Images/out.png'])
-    runs(SENT)('failed', ['Images/out.png'])
-    runs(SENT)('cancelled')
+  it('lands nothing for a job failed or cancelled', async () => {
+    const offer = offered('regenerate')
+    runs(INPAINT, offer)('failed', ['Images/out.png'])
+    runs(INPAINT, offer)('cancelled')
     // A claim goes with its finished job: succeeding later lands nothing either.
     useJobs.setState({ jobs: [job('succeeded', ['Images/out.png'])] })
     await new Promise(resolve => setTimeout(resolve, 20))
@@ -166,7 +172,7 @@ describe('a result landing in the picture it was made from', () => {
 
   it('leaves the files in the project when the picture was closed, and says so', async () => {
     offered('cutout')
-    const finish = runs(SENT)
+    const finish = runs()
     forgetCanvas(WALL)
     useLogStore.setState({ entries: [] })
     finish('succeeded', ['Images/out.png'])
@@ -175,9 +181,7 @@ describe('a result landing in the picture it was made from', () => {
       name: i18n.t('imageAi.layerCutout'),
       files: 'Images/out.png',
     })
-    await vi.waitFor(() =>
-      expect(useLogStore.getState().entries.map(entry => entry.text)).toContain(said),
-    )
+    await vi.waitFor(() => expect(logged()).toContain(said))
     expect(await useProjectStore.getState().fs?.stat('Images/out.png')).not.toBeNull()
   })
 })
@@ -186,7 +190,7 @@ describe('an edit’s result landing', () => {
   // The model's answer, whatever its size, is the picture redrawn: it covers it exactly.
   it('covers the picture exactly, of another size than it', async () => {
     offered('cutout')
-    runs(SENT)('succeeded', ['Images/big.png'])
+    runs()('succeeded', ['Images/big.png'])
 
     await vi.waitFor(() => expect(steps()).toBe(1))
     expect(stack()).toMatchObject({ width: 8, height: 4 })
@@ -202,7 +206,7 @@ describe('an edit’s result landing', () => {
     offered('regenerate', { selection: kept })
     // Selected otherwise since: what was prepared is what lands.
     useCanvasViews.getState().setSelection(WALL, null)
-    runs(SENT)('succeeded', ['Images/out.png'])
+    runs()('succeeded', ['Images/out.png'])
 
     await vi.waitFor(() => expect(steps()).toBe(1))
     const landed = stack().layers.at(-1)
@@ -216,13 +220,90 @@ describe('an edit’s result landing', () => {
   })
 })
 
+describe('an edit’s result landing on a picture changed since it was prepared', () => {
+  const said = () =>
+    i18n.t('imageAi.landedMoved', { name: i18n.t('imageAi.layerExtend'), picture: WALL })
+
+  // Extend undone: the result covers the grown frame, which stands round the picture again.
+  it('lays it unstretched where the frame stood, said once for all its pictures', async () => {
+    const frame = { x: -2, y: -1, width: 12, height: 6 }
+    offered('extend', { prepared: { frame, before: { width: 8, height: 4 } } })
+    useLogStore.setState({ entries: [] })
+    runs()('succeeded', ['Images/out.png', 'Images/out 2.png'])
+
+    await vi.waitFor(() => expect(steps()).toBe(2))
+    expect(stack()).toMatchObject({ width: 8, height: 4 })
+    expect(
+      stack()
+        .layers.slice(-2)
+        .map(layer => 'fit' in layer && layer.fit),
+    ).toEqual([frame, frame])
+    expect(logged().filter(line => line === said())).toHaveLength(1)
+  })
+
+  it('lays it at the top-left corner at its prepared size once the picture took another size', async () => {
+    offered('regenerate', {
+      prepared: { frame: { x: 0, y: 0, width: 10, height: 5 }, before: { width: 10, height: 5 } },
+    })
+    runs()('succeeded', ['Images/out.png'])
+
+    await vi.waitFor(() => expect(steps()).toBe(1))
+    expect(stack().layers.at(-1)).toMatchObject({ fit: { x: 0, y: 0, width: 10, height: 5 } })
+  })
+
+  it('moves the kept selection’s mask with it', async () => {
+    const kept: Exclude<CanvasSelection, null> = {
+      kind: 'rect',
+      rect: { x: 3, y: 2, width: 4, height: 2 },
+    }
+    offered('regenerate', {
+      selection: kept,
+      prepared: { frame: { x: -2, y: -1, width: 12, height: 6 }, before: { width: 8, height: 4 } },
+    })
+    runs()('succeeded', ['Images/out.png'])
+
+    await vi.waitFor(() => expect(steps()).toBe(1))
+    const landed = stack().layers.at(-1)
+    expect(calls.filter(call => call.name === 'fillMask').map(call => call.args)).toEqual([
+      [landed?.id, { kind: 'rect', rect: { x: 1, y: 1, width: 4, height: 2 } }],
+    ])
+  })
+
+  // The picture is no longer the one the model saw: growing it to the answer would be a guess.
+  it('leaves the picture’s size alone for an upscale', async () => {
+    offered('upscale', {
+      prepared: { frame: { x: 0, y: 0, width: 10, height: 5 }, before: { width: 10, height: 5 } },
+    })
+    runs(UPSCALE)('succeeded', ['Images/big.png'])
+
+    await vi.waitFor(() => expect(steps()).toBe(1))
+    expect(stack()).toMatchObject({ width: 8, height: 4 })
+    expect(stack().layers.at(-1)).toMatchObject({ fit: { x: 0, y: 0, width: 10, height: 5 } })
+  })
+})
+
+describe('a landing that fails past its pictures', () => {
+  it('says so to the person, and lets the edit’s files go all the same', async () => {
+    useLogStore.setState({ entries: [] })
+    claimForPicture('job-1', offered('cutout'), INPAINT)
+    // `as`: a job's files that cannot be read, which nothing of a picture's own landing catches.
+    useJobs.setState({
+      jobs: [{ id: 'job-1', status: 'succeeded', assetIds: null } as unknown as Job],
+    })
+
+    const said = i18n.t('imageAi.notLanded', { name: i18n.t('imageAi.layerCutout') })
+    await vi.waitFor(() => expect(logged()).toContain(said))
+    await vi.waitFor(async () => expect(await files().stat('.ai/Wall.png')).toBeNull())
+  })
+})
+
 describe('the files an edit hands a model', () => {
   it('go once its job lands, fails or is cancelled, the edit’s offer with them', async () => {
     for (const status of ['succeeded', 'failed', 'cancelled'] satisfies Job['status'][]) {
       await files().write('.ai/Wall.png', picture(8, 4))
       await files().write('.ai/Wall mask.png', picture(8, 4))
       offered('regenerate', { mask: '.ai/Wall mask.png' })
-      runs(SENT)(status, status === 'succeeded' ? ['Images/out.png'] : [])
+      runs()(status, status === 'succeeded' ? ['Images/out.png'] : [])
 
       await vi.waitFor(async () => expect(await files().stat('.ai/Wall.png')).toBeNull())
       expect(await files().stat('.ai/Wall mask.png')).toBeNull()
@@ -232,7 +313,7 @@ describe('the files an edit hands a model', () => {
 
   it('stay while a newer offer names them, or for a plain source', async () => {
     offered('cutout')
-    const finish = runs(SENT)
+    const finish = runs()
     // Prepared again meanwhile: the same file, now the newer offer's.
     const newer = offered('cutout')
     finish('failed')
@@ -241,7 +322,7 @@ describe('the files an edit hands a model', () => {
     expect(usePictureOffer.getState().offer).toBe(newer)
 
     offered(null)
-    runs(SENT, IMG2IMG)('succeeded', ['Images/out.png'])
+    runs(IMG2IMG)('succeeded', ['Images/out.png'])
     await vi.waitFor(() => expect(steps()).toBe(1))
     expect(await files().stat('.ai/Wall.png')).not.toBeNull()
   })

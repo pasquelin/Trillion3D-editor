@@ -1,7 +1,6 @@
 import type { SceneMaterial, SceneMaterialPatch } from 'trillion3d'
 import { create } from 'zustand'
 import { RefusalForPerson } from '@/core/actions/registry'
-import { BLOCKED } from '@/features/compile/compileUi'
 import { jobIdIn } from '@/features/compile/jobSummary'
 import { i18n } from '@/i18n/i18n'
 import { withGltfJson } from '@/runtime/gltfContainer'
@@ -16,7 +15,13 @@ import {
   type MaterialValues,
 } from './materialValues'
 import { dropCharacterSteps, pushCharacterStep } from './profileEdits'
-import { editSource, inModelSourceTurn, rewriteSource, type Recompiled } from './sourceFile'
+import {
+  editSource,
+  inModelSourceTurn,
+  notCompiledWhy,
+  rewriteSource,
+  type Recompiled,
+} from './sourceFile'
 
 /**
  * The materials a character's tab changed: live in its world, undone with the tab's other edits
@@ -272,14 +277,6 @@ function ownRefused(
   )
 }
 
-/** Why no compile started, in the person's words: the page's own block, else that it did not. */
-async function notCompiledWhy(): Promise<string> {
-  // Fetched with a refusal alone: it reaches the bridge as it loads.
-  const { compileBlock, pageBlockNow } = await import('@/features/compile/compileAvailability')
-  const block = compileBlock(pageBlockNow())
-  return i18n.t(block ? BLOCKED[block] : 'character.material.compileNotStarted')
-}
-
 /**
  * Writes the tab's changes into the model's source, and recompiles it — and the other models made
  * from that source, which wear its materials too (`compiles`, this model first). Nothing left:
@@ -299,11 +296,7 @@ export const saveMaterials = (manifest: string) =>
     // the others compiled all the same, their jobs named so an agent can wait on them.
     const [own, ...others] = compiles
     if (own?.error)
-      throw ownRefused(
-        { ...own, error: own.error },
-        others,
-        own.toPerson ?? [await notCompiledWhy()],
-      )
+      throw ownRefused({ ...own, error: own.error }, others, await notCompiledWhy(own))
     materialEdits.markSaved(manifest, written)
     return { source, materials: [...changes.keys()], compiles }
   })

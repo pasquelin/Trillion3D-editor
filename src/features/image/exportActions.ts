@@ -4,7 +4,7 @@ import { noProject } from '@/stores/project'
 import { withPath } from './actionSupport'
 import { exportPicture, type ExportOperation } from './exportPicture'
 import { pictureOperation } from './layerRules'
-import { LOSSY_QUALITY } from './pictureEncoding'
+import { LOSSY_QUALITY } from '@/helpers/pictureEncoding'
 
 /**
  * File › Export for a picture — ADS's `exportPicture` and `imageExportFiles`, written into the

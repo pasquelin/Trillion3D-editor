@@ -12,9 +12,6 @@ import { projectFileValue } from '@/services/provider/assetInputs'
  */
 type InputOrigin = 'explorer' | 'picture' | 'result'
 
-/** Every origin, in the order the panel offers them: what a translated word is read for. */
-export const INPUT_ORIGINS: readonly InputOrigin[] = ['explorer', 'picture', 'result']
-
 export type GenerationInput = {
   role: 'source' | 'mask'
   kind: CapabilityMedium

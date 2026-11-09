@@ -36,7 +36,7 @@ import { decoder, type FileSystem } from '@/vfs/types'
 import { IMAGE_ACTIONS } from './actions'
 import { fakeCanvasHost, picture } from './canvasHost-fixtures'
 import { holdCanvasHost } from './canvasHosts'
-import { LOSSY_QUALITY } from './pictureEncoding'
+import { LOSSY_QUALITY } from '@/helpers/pictureEncoding'
 
 const exporting = vi.hoisted(() => ({ buildGame: vi.fn(), folder: vi.fn() }))
 

@@ -125,9 +125,11 @@ export function fitTo(document: Size, host: Size, inset: number = 0): Viewport {
 
 /** Where a picture of `source`'s size is laid in a document of `box`'s, as a layer's `fit` says. */
 export const laidIn = (source: Size, box: Size, fit: PixelLayer['fit']): Rect =>
-  fit === 'fill'
-    ? { x: 0, y: 0, width: box.width, height: box.height }
-    : containIn(source, box, fit !== false)
+  typeof fit === 'object'
+    ? { ...fit }
+    : fit === 'fill'
+      ? { x: 0, y: 0, width: box.width, height: box.height }
+      : containIn(source, box, fit !== false)
 
 /**
  * A picture laid inside a box, centred, shrunk to fit but never magnified — the rule `fitTo`

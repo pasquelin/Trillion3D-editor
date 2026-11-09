@@ -1,6 +1,8 @@
 import { actionNamed, RefusalForPerson, refusalOf, runAction } from '@/core/actions/registry'
+import { BLOCKED } from '@/features/compile/compileUi'
 import { modelsCompiledFrom } from '@/features/compile/sourceModels'
 import { keyedQueue } from '@/helpers/keyedQueue'
+import { i18n } from '@/i18n/i18n'
 import { keptOriginalIn, modelFolderOfManifest } from '@/model/compiledModel'
 import { projectFs } from '@/stores/project'
 import { extname, normalizePath } from '@/vfs/types'
@@ -85,6 +87,18 @@ export type Recompiled = {
   job: unknown
   error: string | null
   toPerson?: readonly string[]
+}
+
+/**
+ * Why a model was not compiled again, in the person's words: its refusal's own lines, else the
+ * page's block, else that no compile started.
+ */
+export async function notCompiledWhy({ toPerson }: Recompiled): Promise<readonly string[]> {
+  if (toPerson) return toPerson
+  // Fetched with a refusal alone: it reaches the bridge as it loads.
+  const { compileBlock, pageBlockNow } = await import('@/features/compile/compileAvailability')
+  const block = compileBlock(pageBlockNow())
+  return [i18n.t(block ? BLOCKED[block] : 'character.material.compileNotStarted')]
 }
 
 /**

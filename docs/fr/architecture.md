@@ -1315,14 +1315,22 @@ chacune, d'où vient son masque, si l'image grandit à l'arrivée) et une action
 `image.prepareAiEdit` (`aiActions.ts`, risque `files`). Elle est refusée par la table des refus des
 calques (`aiRegenerate`… dans `PICTURE_OPERATIONS` : une image en flottants, `floatAi` ; pas de
 sélection pour Régénérer ; l'image composée que la page ne sait pas dessiner), et par l'absence de
-clé, que le menu lit aussi (`aiKeyHeld`). Étendre grandit d'abord le cadre par le recadrage même
-(`cropKeeping` sur un cadre qui déborde, `grownFrame`) : une étape, chaque calque gardé où il se
-voit. L'image aplatie (`flatten`) et le masque (`selectionMask` : les cellules de la sélection,
-contour progressif compris ; `borderMask` : la bordure ajoutée) sont écrits en PNG dans `.ai/`
-(`AI_FOLDER`, à côté d'`INDEX_FOLDER`), un dossier privé (pointé, donc caché du Content Browser et
-absent d'un jeu exporté), que le zip du projet laisse aussi de côté (`zipFolder`), un fichier par
-image et par retouche, écrasé la fois suivante. Régénérer garde avec l'offre la sélection dont son
-masque est tiré (`selection`), si bien qu'une sélection changée entre-temps ne compte pas. Ils
+clé, que le menu lit aussi (`aiKeyHeld`, `keyServes`). L'image aplatie (`flatten`) et le masque
+(`selectionMaskPng` : la grille des cellules de la sélection posée par `putImageData`, puis tirée
+sur toute l'image sans lissage, contour progressif compris ; `borderMaskPng` : deux `fillRect`)
+sont encodés en PNG par le navigateur (`pngOf`, `pictureEncoding.ts`), jamais pixel par pixel en
+script : 0,3 s à 8192² au lieu de 4 s. Ils sont écrits dans `.ai/` (`AI_FOLDER`, à côté
+d'`INDEX_FOLDER`), un dossier privé (pointé, donc caché du Content Browser et absent d'un jeu
+exporté), que le zip du projet laisse aussi de côté (`zipFolder`), sous un nom propre à l'offre
+(`offerFile` : `Wall regenerate 3f9a2c1d.png`) : deux images du même nom, ou une seconde
+préparation, n'écrasent jamais un fichier qu'un travail n'a pas encore envoyé. Étendre compose à
+part l'image grandie (`grownPng` : l'image aplatie posée dans le cadre agrandi, sa bordure
+transparente) et le masque de sa bordure, écrit les fichiers, arme le Générateur, et ne grandit le
+cadre qu'en dernier, par le recadrage même (`cropKeeping` sur un cadre qui déborde, `grownFrame`) :
+une étape, chaque calque gardé où il se voit. Une étape qui échoue ne laisse rien : ni cadre grandi,
+ni fichier, ni offre. L'offre garde le cadre et la taille sur lesquels la retouche a été préparée
+(`prepared`), et Régénérer la sélection dont son masque est tiré (`selection`), si bien qu'une
+sélection changée entre-temps ne compte pas. Ils
 deviennent l'offre de l'image (`pictureOffer.ts`) : un seul magasin, une offre à la fois, liée à la
 génération de lecture de l'image et montrée par le Générateur tant que cette image est au premier
 plan (`useGenerationContext`, origine `picture`). Le panneau la verse dans les champs du modèle par
@@ -1332,27 +1340,35 @@ le Générateur sur l'opération (`generator.prepare` avec le modèle choisi pou
 `generator.aim` et le sélecteur de modèle : aucun modèle n'est choisi à la place de la personne).
 `generator.submit` reste la seule action qui dépense. La ligne **Image ouverte** des Sources
 (`GeneratorPicture`, `generator.usePicture`) fait la même offre sans masque, de l'image entière ou
-du calque actif seul (`layerPictures` posé sur une image de la taille entière, `placedIn`), reprise
-à l'envoi (`refreshOffer`).
+du calque actif seul (`layerPicture`, lu seul sur le GPU et posé sur une image de la taille
+entière), reprise à l'envoi (`refreshOffer`) — et refusée là si le calque actif ne tient plus de
+pixels à lui (un groupe ou un calque de réglage activé depuis), dont l'image transparente serait
+payée pour rien (`sendLayer`).
 
-À l'envoi, le Générateur réclame le travail pour l'image si son corps nomme le fichier de l'offre
-(`claimForPicture`, `aiLanding.ts`, en session seulement, comme ADS). Quand il réussit, chaque image
-rendue devient un calque de pixels au-dessus du calque actif (`placedLayer`, le chemin de Placer une
-image), une étape d'annulation chacun. Celui d'une retouche couvre l'image exactement, quelle que
-soit la taille rendue (`fit: 'fill'`, que le moteur pose par `laidIn`) ; Agrandir y joint le
-rééchantillonnage de l'image à la taille du résultat, Régénérer un masque de calque tiré de la
+À l'envoi, le Générateur lit l'offre que son corps nomme avant l'envoi (`refreshOffer`), puis
+réclame le travail pour elle (`claimForPicture`, `aiLanding.ts`, en session seulement, comme ADS) :
+une offre préparée pendant que l'envoi voyage ne prend pas ce travail. Quand il réussit, chaque
+image rendue devient un calque de pixels au-dessus du calque actif (`placedLayer`, le chemin de
+Placer une image), une étape d'annulation chacun. Celui d'une retouche couvre l'image exactement,
+quelle que soit la taille rendue (`fit: 'fill'`, que le moteur pose par `laidIn`) ; Agrandir y joint
+le rééchantillonnage de l'image à la taille du résultat, Régénérer un masque de calque tiré de la
 sélection gardée, contour progressif compris (`addMaskKeeping`), pour que la dérive du modèle hors
-de la sélection ne se voie pas (`composed`, une seule étape). Le travail fini, réussi, échoué ou
-annulé, les fichiers de la retouche s'en vont, et son offre avec eux, sauf si l'offre debout ou un
-autre travail en cours les nomme encore (`letGo`) ; une image d'une source simple reste, pour
-l'envoi suivant. Chaque projet ouvert balaie de `.ai/` ce qui a plus d'un jour (`sweepAiFolder`) :
-une retouche préparée et jamais envoyée y laisse ses fichiers. Un dessin vectoriel (`.svg`, que le
-catalogue range désormais sous ce nom) est d'abord rendu en PNG à côté, à la taille de l'image. Une
-image fermée entre-temps (sa génération de lecture n'est plus tenue) ne reçoit rien et le journal le
-dit. Les modèles d'agrandissement, de détourage et de vectorisation sont la famille `retouch`
-(`FAMILY_TAGS`, `STUDIO_CAPABILITIES` par étiquette d'auteur), hors de `MODEL_FAMILIES` que liste la
-ligne Famille, mais dans `ROLE_FAMILIES`, que prennent les actions de génération et que Scenario
-sert.
+de la sélection ne se voie pas (`composed`, une seule étape). Si l'image n'a plus le cadre préparé
+(Étendre annulé, un recadrage pendant le travail), le résultat n'est pas étiré : il est posé à la
+taille préparée (`fit` rectangle, `landingOf`), là où le cadre se tenait si l'image a retrouvé sa
+taille d'avant, sinon dans le coin haut gauche, son masque déplacé d'autant (`translateSelection`),
+Agrandir ne touche pas à la taille, et une ligne du journal le dit (`imageAi.landedMoved`). Une
+erreur hors de la pose de chaque image est dite à la personne (`imageAi.notLanded`), et les fichiers
+partent quand même (`landAndLetGo`). Le travail fini, réussi, échoué ou annulé, les fichiers de la
+retouche s'en vont, et son offre avec eux, sauf si l'offre debout ou un autre travail en cours les
+nomme encore (`letGo`) ; une image d'une source simple reste, pour l'envoi suivant. Chaque projet
+ouvert balaie de `.ai/` ce qui a plus d'un jour (`sweepAiFolder`) : une retouche préparée et jamais
+envoyée y laisse ses fichiers. Un dessin vectoriel (`.svg`, que le catalogue range désormais sous ce
+nom) est d'abord rendu en PNG à côté, à la taille de l'image. Une image fermée entre-temps (sa
+génération de lecture n'est plus tenue) ne reçoit rien et le journal le dit. Les modèles
+d'agrandissement, de détourage et de vectorisation sont la famille `retouch` (`FAMILY_TAGS`,
+`STUDIO_CAPABILITIES` par étiquette d'auteur), hors de `MODEL_FAMILIES` que liste la ligne Famille,
+mais dans `ROLE_FAMILIES`, que prennent les actions de génération et que Scenario sert.
 
 ## Les sons
 
@@ -1505,12 +1521,15 @@ pas un chemin déjà nouveau, si bien qu'elle peut repasser sans rien abîmer. L
 ce qui a été migré. Après coup, une action dont un chemin `Content/…` ou `.level.json` ne mène à
 rien répond par une erreur qui donne le chemin nouveau.
 
-Un service worker sert `/@project/<chemin>` à partir des octets que la page lui donne, ce qui
-permet au moteur de charger textures et modèles par URL (`public/project-sw.js`). La requête d'un
-onglet est posée à cet onglet seul ; celle d'un worker d'une page — une image décodée hors du fil
-principal —, qui ne lit aucun projet, est posée aux onglets de l'éditeur tour à tour, jusqu'à ce
-qu'un d'eux tienne le fichier (`projectSw.test.ts`, deux onglets sur le même projet). Le registre
-des projets est dans IndexedDB.
+Un service worker sert `/@project/<id du projet>/<chemin>` à partir des octets que la page lui
+donne, ce qui permet au moteur de charger textures et modèles par URL (`public/project-sw.js`).
+L'id du projet est dans le chemin, pas dans la requête, pour qu'un modèle dont le manifeste nomme
+ses pages en relatif le garde. La requête d'un onglet est posée à cet onglet seul ; celle d'un
+worker d'une page — une image décodée hors du fil principal —, qui ne lit aucun projet, est posée à
+tous les onglets à la fois, et le premier qui tient le fichier le sert. Un onglet qui tient un
+autre projet répond 404 aussitôt : deux onglets sur deux projets ne se servent jamais l'un l'autre
+un fichier du même chemin. Une page qui ne répond pas est laissée après 5 s, sans retarder les
+autres (`projectSw.test.ts`). Le registre des projets est dans IndexedDB.
 
 ## Les langues
 

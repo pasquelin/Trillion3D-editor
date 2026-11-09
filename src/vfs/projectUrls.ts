@@ -1,13 +1,15 @@
 import { livePictureUrl } from '@/stores/livePictures'
-import { fileRevision, projectFs } from '@/stores/project'
+import { z } from 'zod'
+import { fileRevision, openProjectId, projectFs } from '@/stores/project'
 import type { AssetSource } from '@/runtime/build'
 import { documentOfText } from '@/runtime/assetRead'
 import { extname, normalizePath, readText } from './types'
 
 /**
- * Project files as URLs: `/@project/<path>`, answered by `public/project-sw.js`, which asks this
- * page for the bytes. A model's manifest names its pages relatively, so a real URL base is what
- * lets the engine stream a compiled model straight out of the project.
+ * Project files as URLs: `/@project/<project id>/<path>`, answered by `public/project-sw.js`,
+ * which asks this page for the bytes — this page alone answering for its own project. A model's
+ * manifest names its pages relatively, so a real URL base is what lets the engine stream a
+ * compiled model straight out of the project.
  */
 
 export const PROJECT_PREFIX = '/@project/'
@@ -46,7 +48,8 @@ async function register(): Promise<void> {
     const data: unknown = event.data
     const port = event.ports[0]
     if (!port || !isFileQuestion(data)) return
-    void answer(data.path, port)
+    if (data.project === openProjectId()) void answer(data.path, port)
+    else port.postMessage({ status: 404 })
   })
   await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}project-sw.js`, {
     scope: import.meta.env.BASE_URL,
@@ -58,16 +61,15 @@ async function register(): Promise<void> {
     )
 }
 
-function isFileQuestion(data: unknown): data is { type: string; path: string } {
-  return (
-    typeof data === 'object' &&
-    data !== null &&
-    'type' in data &&
-    data.type === 't3d-project-file' &&
-    'path' in data &&
-    typeof data.path === 'string'
-  )
-}
+/** What the worker asks: a file of a project, by the project's id and the file's path. */
+const FileQuestion = z.object({
+  type: z.literal('t3d-project-file'),
+  project: z.string(),
+  path: z.string(),
+})
+
+const isFileQuestion = (data: unknown): data is z.infer<typeof FileQuestion> =>
+  FileQuestion.safeParse(data).success
 
 async function answer(path: string, port: MessagePort) {
   try {
@@ -79,10 +81,14 @@ async function answer(path: string, port: MessagePort) {
   }
 }
 
-/** The URL of a project file, its own revision in the query so an edited file is fetched again. */
+/**
+ * The URL of a project file of the open project, its own revision in the query so an edited file is
+ * fetched again.
+ */
 export function projectUrl(path: string): string {
   const encoded = normalizePath(path).split('/').map(encodeURIComponent).join('/')
-  return `${location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}${PROJECT_PREFIX}${encoded}?r=${fileRevision(path)}`
+  const project = encodeURIComponent(openProjectId() ?? '')
+  return `${location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}${PROJECT_PREFIX}${project}/${encoded}?r=${fileRevision(path)}`
 }
 
 /**

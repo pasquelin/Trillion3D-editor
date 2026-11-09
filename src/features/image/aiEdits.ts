@@ -1,9 +1,9 @@
 import { aiRoleId, type AiRoleId } from '@shared/domain/aiRole'
-import type { RgbaImage } from '@shared/domain/png'
 import type { CanvasSelection } from '@/engines/canvas/canvasSelection'
 import type { Rect } from '@/engines/canvas/canvasState'
 import { cellsOfSelection, cellsOver } from '@/engines/canvas/selectionOps'
 import type { Size } from '@/engines/core/geometry'
+import { drawingOf, pngOf } from '@/helpers/pictureEncoding'
 
 /**
  * The image editor's model edits — AI Desktop Studio's `AI_EDITS`: what each one asks a model to
@@ -64,49 +64,66 @@ export const grownFrame = (size: Size, margins: Margins): Rect => ({
   ...grownSize(size, margins),
 })
 
-/** An opaque grey picture of `size`, each pixel's grey `level(x, y)`: what a model reads a mask as. */
-function greyPicture(size: Size, level: (x: number, y: number) => number): RgbaImage {
-  const { width, height } = size
-  const pixels = new Uint8ClampedArray(width * height * 4)
-  for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
-      const grey = level(x, y)
-      const at = (y * width + x) * 4
-      pixels[at] = grey
-      pixels[at + 1] = grey
-      pixels[at + 2] = grey
-      pixels[at + 3] = 255
-    }
-  }
-  return { width, height, pixels }
-}
-
 /**
- * Regenerate's mask: the selection over the whole picture, white where it takes a pixel whole,
- * black where it leaves it out, and the greys of a feathered or anti-aliased edge in between — the
- * model blends there as a stroke fades along it. Read off the selection's cells (`cellsOfSelection`),
- * one per pixel up to their cap, past which each cell covers a few pixels.
+ * Regenerate's mask, as a PNG: the selection over the whole picture, white where it takes a pixel
+ * whole, black where it leaves it out, and the greys of a feathered or anti-aliased edge in
+ * between — the model blends there as a stroke fades along it. Its cells (`cellsOfSelection`, one
+ * per pixel up to their cap, past which each cell covers a few pixels) laid as a picture of their
+ * grid, drawn over the whole picture by the browser, unsmoothed.
  */
-export function selectionMask(selection: CanvasSelection, size: Size): RgbaImage {
+export async function selectionMaskPng(
+  selection: CanvasSelection,
+  size: Size,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const { canvas, context } = drawingOf(size.width, size.height)
+  context.fillStyle = '#000000'
+  context.fillRect(0, 0, size.width, size.height)
   const cells = cellsOfSelection(selection, size)
   const grid = cellsOver(size)
-  if (!cells || !grid) return greyPicture(size, () => 0)
-  const columnOf = (x: number) =>
-    Math.min(grid.width - 1, Math.floor((x * grid.width) / size.width))
-  const rowOf = (y: number) =>
-    Math.min(grid.height - 1, Math.floor((y * grid.height) / size.height))
-  return greyPicture(size, (x, y) => cells[rowOf(y) * grid.width + columnOf(x)] ?? 0)
+  if (cells && grid) {
+    const pixels = new Uint8ClampedArray(grid.width * grid.height * 4)
+    cells.forEach((grey, at) => pixels.set([grey, grey, grey, 255], at * 4))
+    const laid = drawingOf(grid.width, grid.height)
+    laid.context.putImageData(new ImageData(pixels, grid.width, grid.height), 0, 0)
+    context.imageSmoothingEnabled = false
+    context.drawImage(laid.canvas, 0, 0, size.width, size.height)
+  }
+  return pngOf(canvas)
 }
 
 /**
- * Extend's mask over the grown picture (`grownSize`): white over the border the margins added,
- * which the model paints, black over the picture as it was, which it keeps.
+ * Extend's mask over the grown picture (`grownSize`), as a PNG: white over the border the margins
+ * added, which the model paints, black over the picture as it was, which it keeps — two fills.
  */
-export function borderMask(size: Size, margins: Margins): RgbaImage {
-  const inside = (x: number, y: number): boolean =>
-    x >= margins.left &&
-    y >= margins.top &&
-    x < margins.left + size.width &&
-    y < margins.top + size.height
-  return greyPicture(grownSize(size, margins), (x, y) => (inside(x, y) ? 0 : 255))
+export async function borderMaskPng(
+  size: Size,
+  margins: Margins,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const grown = grownSize(size, margins)
+  const { canvas, context } = drawingOf(grown.width, grown.height)
+  context.fillStyle = '#ffffff'
+  context.fillRect(0, 0, grown.width, grown.height)
+  context.fillStyle = '#000000'
+  context.fillRect(margins.left, margins.top, size.width, size.height)
+  return pngOf(canvas)
+}
+
+/**
+ * The picture Extend hands the model, as a PNG: its flattened PNG `flat` laid on a transparent
+ * picture grown by `margins` — composed off the canvas, which grows only once everything else is
+ * done.
+ */
+export async function grownPng(
+  flat: Uint8Array,
+  margins: Margins,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const picture = await createImageBitmap(new Blob([flat.slice()], { type: 'image/png' }))
+  try {
+    const grown = grownSize(picture, margins)
+    const { canvas, context } = drawingOf(grown.width, grown.height)
+    context.drawImage(picture, margins.left, margins.top)
+    return await pngOf(canvas)
+  } finally {
+    picture.close()
+  }
 }

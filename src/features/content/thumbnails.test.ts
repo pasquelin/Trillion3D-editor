@@ -69,13 +69,17 @@ const shownAt = (path: string): string | undefined => {
 
 describe('the picture standing for a file', () => {
   beforeEach(() => {
-    useProjectStore.setState({ fs: null, record: null })
+    // Served by the worker under the open project's id (`projectUrls.ts`).
+    useProjectStore.setState({
+      fs: null,
+      record: { id: 'p1', name: 'Test', storage: 'opfs', created: 0, opened: 0 },
+    })
     useThumbnails.setState({ drawn: {}, moved: {} })
   })
 
   it('is an image itself, when the page decodes it', () => {
-    expect(shownAt('Images/Brick.png')).toBe('/@project/Images/Brick.png')
-    expect(shownAt('Images/Brick.JPG')).toBe('/@project/Images/Brick.JPG')
+    expect(shownAt('Images/Brick.png')).toBe('/@project/p1/Images/Brick.png')
+    expect(shownAt('Images/Brick.JPG')).toBe('/@project/p1/Images/Brick.JPG')
   })
 
   // A sky slot and the picker handed these to `<img>`, which showed a broken picture.
@@ -91,7 +95,7 @@ describe('the picture standing for a file', () => {
 
     useThumbnails.setState({ drawn: { 'Video/Dusk.mp4': `${THUMBNAILS_FOLDER}/dusk.png` } })
 
-    expect(shownAt('Video/Dusk.mp4')).toBe(`/@project/${THUMBNAILS_FOLDER}/dusk.png`)
+    expect(shownAt('Video/Dusk.mp4')).toBe(`/@project/p1/${THUMBNAILS_FOLDER}/dusk.png`)
   })
 
   // One URL for every surface: a tile of the browser and a slot showed one image under two, and it
@@ -99,7 +103,7 @@ describe('the picture standing for a file', () => {
   it('is shown at the image itself, stamped with the editor’s writes alone', () => {
     const url = new URL(pictureUrlOf('Images/Brick.png') ?? '')
 
-    expect(url.pathname).toBe('/@project/Images/Brick.png')
+    expect(url.pathname).toBe('/@project/p1/Images/Brick.png')
     expect([...url.searchParams.keys()]).toEqual(['r'])
   })
 

@@ -1,3 +1,4 @@
+import { activeProvidersOf, type AccountSummary } from './account'
 import { ROLE_FAMILIES, type ModelFamily } from './model'
 
 /**
@@ -36,9 +37,14 @@ export function cloudsOfFamily(family: ModelFamily): readonly CloudProviderId[] 
   return CLOUD_PROVIDERS.filter(cloud => cloud.families.includes(family)).map(cloud => cloud.id)
 }
 
-/** Whether a cloud whose key is `held` publishes the family: what a generation of it waits for. */
-export const servesFamily = (held: ReadonlySet<CloudProviderId>, family: ModelFamily): boolean =>
-  cloudsOfFamily(family).some(cloud => held.has(cloud))
+/**
+ * Whether a key active among `accounts` is one of a cloud publishing the family: what a generation
+ * of it waits for.
+ */
+export function keyServes(accounts: readonly AccountSummary[], family: ModelFamily): boolean {
+  const held = activeProvidersOf(accounts)
+  return cloudsOfFamily(family).some(cloud => held.has(cloud))
+}
 
 /** How the key is typed. An unknown id is treated as Scenario — the stored default. */
 export function cloudAuth(id: CloudProviderId): CloudAuth {

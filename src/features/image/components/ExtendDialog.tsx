@@ -9,6 +9,7 @@ import { Dialog } from '@/features/shell/Dialog'
 import { canvasEntryOf } from '@/stores/canvases'
 import { grownSize, type Margins } from '../aiEdits'
 import { MAX_PICTURE_SIDE } from '../imageFiles'
+import { refusalWords, resizeRefusal } from '../layerRules'
 
 /** Each side's words, written out, in the order a margin is read round a box. */
 const SIDES: readonly { side: keyof Margins; label: string; hint: string }[] = [
@@ -41,12 +42,8 @@ export function ExtendDialog({
   const [first] = useState(() => firstMargins(size.width, size.height))
   const [margins, setMargins] = useState(first)
   const grown = grownSize(size, margins)
-  const refusal =
-    grown.width === size.width && grown.height === size.height
-      ? t('imageAi.needsMargin')
-      : Math.max(grown.width, grown.height) > MAX_PICTURE_SIDE
-        ? t('imageAi.tooLarge', { max: MAX_PICTURE_SIDE })
-        : null
+  const refused = resizeRefusal(size, grown)
+  const refusal = refused && refusalWords(refused)
 
   return (
     <Dialog
