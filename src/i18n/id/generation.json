@@ -31,7 +31,15 @@
     "family": "Keluarga",
     "familyHint": "Apa yang akan dibuat oleh pembuatan ini: model 3D, gambar, tekstur, langit…",
     "randomSeedHint": "Mengacak sebuah angka: benih dan pengaturan yang sama memberikan kembali gambar yang sama",
-    "removeViewHint": "Menghapus tampilan ini dari daftar: model tidak akan menerimanya"
+    "removeViewHint": "Menghapus tampilan ini dari daftar: model tidak akan menerimanya",
+    "picture": "Gambar terbuka",
+    "pictureHint": "Yang diterima generasi dari gambar di depan: tidak ada, seluruh gambar seperti yang tampil, atau hanya lapisan aktifnya. Gambar diambil lagi saat Anda menekan Buat, dan hasilnya kembali sebagai lapisan baru dari gambar itu.",
+    "pictureNone": "Tidak ada",
+    "pictureWhole": "Seluruh gambar",
+    "pictureLayer": "Lapisan aktif",
+    "sourceFrom_picture": "Diambil dari gambar terbuka",
+    "sourceMask": "Masker: bagian putih akan dicat ulang",
+    "dropPictureHint": "Berhenti memberikan gambar terbuka ke generasi, beserta maskernya"
   },
   "models": {
     "planLocked": "Bukan dalam paket Anda",
@@ -43,7 +51,8 @@
     "3d": "3D",
     "audio": "Audio",
     "texture": "Tekstur",
-    "skybox": "Langit"
+    "skybox": "Langit",
+    "retouch": "Retouch gambar"
   },
   "capabilities": {
     "txt2img": "Teks ke gambar",
@@ -68,7 +77,10 @@
     "controlnet_texture": "Panduan tekstur",
     "reference_texture": "Referensi tekstur",
     "txt2skybox": "Teks ke panorama",
-    "img2skybox": "Gambar ke panorama"
+    "img2skybox": "Gambar ke panorama",
+    "upscale": "Perbesar resolusi",
+    "cutout": "Penghapusan latar belakang",
+    "vectorize": "Vektorisasi"
   },
   "accounts": {
     "name": "Nama",

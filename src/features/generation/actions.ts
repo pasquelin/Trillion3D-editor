@@ -3,7 +3,7 @@ import { isFinished, type Job } from '@shared/domain/job'
 import { aiRoleId, partsOfRole, primaryRoleOf, type AiRoleId } from '@shared/domain/aiRole'
 import {
   CAPABILITIES_BY_FAMILY,
-  MODEL_FAMILIES,
+  ROLE_FAMILIES,
   type ModelFamily,
   type ModelPage,
   type ModelQuery,
@@ -16,6 +16,7 @@ import { noProject, useProjectStore } from '@/stores/project'
 import { failureAnswer, throwPageRefusal } from '@/services/failureMessage'
 import { generation } from '@/services/generation'
 import { selectEntries, useContentStore } from '@/features/content/contentStore'
+import { dropOfferedFile } from '@/features/image/pictureOffer'
 import { deselect } from '@/helpers/selection'
 import { settledWithin } from '@/helpers/settledWithin'
 import { useGeneration } from '@/stores/generation'
@@ -32,7 +33,11 @@ import { generatorHost, subscribeGenerator, type ArmedGeneration } from './gener
  * button of the panel goes through the same calls.
  */
 
-const Family = z.enum(MODEL_FAMILIES)
+const Family = z
+  .enum(ROLE_FAMILIES)
+  .describe(
+    'What is made: image, video, 3d, audio, texture, skybox — the Generator’s Family row — or retouch, the image editor’s model edits of a picture that exists (upscale, cutout, vectorize; image.prepareAiEdit)',
+  )
 
 const Parameters = z
   .record(z.string(), z.unknown())
@@ -206,7 +211,7 @@ export const GENERATION_ACTIONS = [
       operation: z
         .string()
         .optional()
-        .describe('A capability of the family: txt23d, img23d, txt2img, txt2skybox…'),
+        .describe('A capability of the family: txt23d, img23d, txt2img, txt2skybox, upscale…'),
       limit: z.number().int().min(1).max(100).default(24),
     }),
     risk: 'read',
@@ -323,10 +328,11 @@ export const GENERATION_ACTIONS = [
     name: 'generator.dropSource',
     title: 'actions.generator.dropSource',
     description:
-      "Takes a picked file out of the Generator's sources (a path that generator.readArmedGeneration lists with origin 'explorer'), as the ✕ on its row does. It is unpicked in the Content Browser too: the generation takes what is picked there.",
+      "Takes a source out of the Generator (a path that generator.readArmedGeneration lists with origin 'explorer' or 'picture'), as the ✕ on its row does. A picked file is unpicked in the Content Browser too: the generation takes what is picked there. The open picture's pixels or a model edit's mask (origin 'picture') take the picture's whole offer back with them, as generator.usePicture { from: null } does.",
     input: z.object({ path: z.string().min(1) }),
     risk: 'read',
     run: ({ path }) => {
+      if (dropOfferedFile(path)) return
       selectEntries(deselect(useContentStore.getState().selection, path))
     },
   }),
@@ -334,7 +340,7 @@ export const GENERATION_ACTIONS = [
     name: 'generator.submit',
     title: 'actions.generator.submit',
     description:
-      'Starts the prepared generation, as the Generate button does. Spends on the account serving that model (estimate it first with cost.estimate). Returns the job at once: follow it with job.waitForCloudGeneration. Its files only land in the project folders, since a generation takes minutes — models in Models (then compiled), textures in Materials, skies in Skyboxes, videos in Video, other pictures in Images, sounds in Audio: nothing joins the level or a material, which you do afterwards with the paths job.waitForCloudGeneration answers.',
+      'Starts the prepared generation, as the Generate button does. Spends on the account serving that model (estimate it first with cost.estimate). Returns the job at once: follow it with job.waitForCloudGeneration. Its files only land in the project folders, since a generation takes minutes — models in Models (then compiled), textures in Materials, skies in Skyboxes, videos in Video, other pictures in Images, sounds in Audio: nothing joins the level or a material, which you do afterwards with the paths job.waitForCloudGeneration answers. One exception: a generation sent with a picture’s own pixels (image.prepareAiEdit, generator.usePicture) also lands each picture it makes in that picture, as a new layer above the active one — one undo step each.',
     input: z.object({}),
     risk: 'credits',
     unavailable: noProject,

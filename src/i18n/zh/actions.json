@@ -540,7 +540,8 @@
       "repeatFilter": "再次应用上一个滤镜",
       "showFilter": "为图像设置滤镜",
       "setFilter": "更改正在设置的滤镜的参数",
-      "cancelFilter": "放弃正在设置的滤镜"
+      "cancelFilter": "放弃正在设置的滤镜",
+      "prepareAiEdit": "准备 AI 修图"
     },
     "sound": {
       "setRealtime": "实时声音",
@@ -609,7 +610,8 @@
       "aim": "选择生成器的系列和操作",
       "prepare": "准备一次生成",
       "readArmedGeneration": "读取已装载的内容",
-      "submit": "启动准备好的生成"
+      "submit": "启动准备好的生成",
+      "usePicture": "将已打开的图像交给生成器"
     },
     "cost": {
       "estimate": "预估一次生成会花多少"

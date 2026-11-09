@@ -45,6 +45,12 @@ import {
   mdiSquareRoundedOutline,
   mdiImagePlusOutline,
   mdiKnife,
+  mdiCreation,
+  mdiImageEditOutline,
+  mdiResize,
+  mdiImageRemoveOutline,
+  mdiMagnifyPlusOutline,
+  mdiVectorCurve,
 } from '@mdi/js'
 import type { CommandId } from '@shared/domain/command'
 import { ZOOM_COMMANDS, ZOOM_ICONS, ZOOM_STEPS } from '@/components/zoomSteps'
@@ -56,6 +62,7 @@ import { frontPathOf } from '@/features/shell/documents'
 import { followAll, type Followed } from '@/features/shell/frontVerbs'
 import type { MenuDef, MenuEntry, MenuRowEntry, MenuSubmenuEntry } from '@/features/shell/menus'
 import { needs } from '@/features/shell/menuRefusals'
+import { useAccounts } from '@/stores/accounts'
 import { canvasEntryOf, useCanvases } from '@/stores/canvases'
 import {
   canvasViewOf,
@@ -68,6 +75,8 @@ import { FILTER_FAMILIES, FILTER_WORDS } from './components/filterWords'
 import { useFilterMemory } from './filterMemory'
 import { SETTABLE_FILTERS } from './filterSettings'
 import { toolArming } from './imageTools'
+import { aiKeyHeld, AI_OPERATIONS } from './aiActions'
+import { AI_EDIT_IDS, AI_EDITS, type AiEdit } from './aiEdits'
 import {
   adjustmentOperation,
   filterOperation,
@@ -230,6 +239,39 @@ const FAR = 10
 
 const sep = { type: 'separator' } satisfies MenuEntry
 
+/** Each model edit's row of Image › AI, written out: its words and its glyph. */
+const AI_ROWS: Readonly<Record<AiEdit, { label: string; help: string; icon: string }>> = {
+  regenerate: {
+    label: 'imageAi.regenerate',
+    help: 'imageAi.regenerateHint',
+    icon: mdiImageEditOutline,
+  },
+  extend: { label: 'imageAi.extend', help: 'imageAi.extendHint', icon: mdiResize },
+  cutout: { label: 'imageAi.cutout', help: 'imageAi.cutoutHint', icon: mdiImageRemoveOutline },
+  upscale: { label: 'imageAi.upscale', help: 'imageAi.upscaleHint', icon: mdiMagnifyPlusOutline },
+  vectorize: { label: 'imageAi.vectorize', help: 'imageAi.vectorizeHint', icon: mdiVectorCurve },
+}
+
+/**
+ * What greys a model edit's row: no key for its operation first — nothing else matters without
+ * one —, then the picture's own rule (`layerRules.ts`). Woken by the keys as by the picture.
+ */
+const aiRefusal = (edit: AiEdit) => (): string | null =>
+  needs(aiKeyHeld(AI_EDITS[edit].role), 'imageAi.needs.key') ??
+  refusedInFront(AI_OPERATIONS[edit])()
+
+const AI_STORES: readonly Followed[] = [...PICTURE_STORES, useAccounts]
+
+/**
+ * Image › AI: each edit prepared in the Generator (`image.prepareAiEdit`), nothing spent before
+ * Generate. Extend asks its margins first.
+ */
+const AI_ENTRIES: readonly MenuRowEntry[] = AI_EDIT_IDS.map((edit): MenuRowEntry => {
+  const face = { ...AI_ROWS[edit], refuses: aiRefusal(edit), follows: AI_STORES }
+  if (edit === 'extend') return { type: 'command', command: 'aiExtend', ...face }
+  return { ...operationRow(AI_OPERATIONS[edit], AI_ROWS[edit]), ...face }
+})
+
 /** A row adding something to the active layer, in an Image submenu and in the Layers panel. */
 export type AddEntry = OperationRow<{ label: string; help: string; icon: string }>
 
@@ -292,6 +334,8 @@ export const IMAGE_MENU: MenuDef = {
       refuses: refusedInFront('placeImage'),
       follows: PICTURE_STORES,
     },
+    // A model's edit of the picture, landing as a layer above the active one.
+    { type: 'submenu', label: 'imageMenu.ai', icon: mdiCreation, entries: [...AI_ENTRIES] },
     // Each an adjustment of the active layer, grading it alone — as the Layers panel's adjustments.
     {
       type: 'submenu',

@@ -540,7 +540,8 @@
       "repeatFilter": "Aplicar novamente o último filtro",
       "showFilter": "Definir um filtro em uma imagem",
       "setFilter": "Alterar as configurações do filtro em definição",
-      "cancelFilter": "Cancelar o filtro em definição"
+      "cancelFilter": "Cancelar o filtro em definição",
+      "prepareAiEdit": "Preparar um retoque por IA"
     },
     "sound": {
       "setRealtime": "Som em tempo real",
@@ -609,7 +610,8 @@
       "aim": "Escolher a família e a operação do gerador",
       "prepare": "Preparar uma geração",
       "readArmedGeneration": "Ler o que está armado",
-      "submit": "Iniciar a geração preparada"
+      "submit": "Iniciar a geração preparada",
+      "usePicture": "Dar a imagem aberta ao gerador"
     },
     "cost": {
       "estimate": "Estimar quanto custaria uma geração"

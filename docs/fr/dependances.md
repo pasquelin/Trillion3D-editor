@@ -104,6 +104,12 @@ Exposition, vignette et halo se règlent dans Détails, sans sélection (`PostSe
   Bibliothèque, boîte de dialogue.
 - **Broches de matière :** selon la règle du moteur (`outputActive`). Une broche morte garde son
   aspect et accepte encore un fil : le fil n'a pas d'effet tant qu'elle reste morte.
+- **Image › Retouches par IA :** toutes sans clé API pour leur opération (`aiKeyHeld`), puis sur une
+  image en flottants (`floatAi`) ; Régénérer sans sélection. La ligne **Image ouverte** du panneau
+  Génération grise ses choix de la même table (`sendPicture`, `sendLayer` : un groupe ou un calque
+  de réglage n'a pas de pixels à envoyer), sa bulle disant pourquoi. Les règles vivent dans
+  `PICTURE_OPERATIONS` (`src/features/image/layerRules.ts`), comme celles des autres lignes du menu
+  Image.
 
 ## Choix de l'auteur, le 7 novembre 2026
 

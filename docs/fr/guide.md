@@ -839,8 +839,37 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   cartes neutres d'une matière (normale #8080ff, rugosité grise, masque noir). Depuis un
   emplacement, elle y est posée et s'ouvre aussitôt dans l'éditeur.
 - Renommer ou déplacer une image ouverte garde ses retouches, son historique et sa vue. Fermer un
-  onglet modifié demande d'enregistrer. L'éditeur n'a pas d'IA : ni sélection intelligente, ni
-  régénération.
+  onglet modifié demande d'enregistrer.
+- **Retouches par IA** (menu Image › Retouches par IA, avec une clé Scenario) : cinq retouches
+  qu'un modèle cloud fait de l'image ouverte, comme dans AI Desktop Studio.
+  - **Régénérer la sélection** : le modèle de retouche interne (inpaint) repeint la sélection. La
+    sélection devient le masque : blanc repeint, noir gardé, et le contour progressif reste en gris.
+  - **Étendre l'image…** : une fenêtre demande de combien de pixels grandit chaque côté et montre la
+    taille d'arrivée. Le cadre grandit aussitôt (une étape d'annulation, la nouvelle bordure
+    transparente), puis le modèle d'extension (outpaint) reçoit l'image et le masque de la bordure.
+  - **Détourer**, **Agrandir les pixels** (×2, ×4 ou ce que le modèle propose) et **Vectoriser**
+    (redessiné en aplats, rendu en pixels) : l'image aplatie, sans masque.
+
+  Une retouche **prépare**, elle ne lance rien : elle écrit l'image aplatie (et le masque) dans
+  `.ai/` à la racine du projet, un dossier de l'éditeur que le Content Browser ne montre pas, puis
+  ouvre le panneau Génération sur l'opération de la retouche, le modèle choisi pour elle et ces
+  fichiers dans ses champs (visibles dans sa section Sources). Rien n'est facturé avant
+  **Générer**. Sans modèle choisi pour cette opération, le panneau s'ouvre sur son sélecteur de
+  modèle, les fichiers en attente : l'éditeur n'en choisit jamais un à votre place. Agrandir,
+  Détourer et Vectoriser sont la famille **Retouche d'image**, que la ligne Famille ne liste pas :
+  elle ne s'affiche que le temps d'une retouche.
+
+  Le résultat revient toujours en **nouveau calque** au-dessus du calque actif, nommé d'après la
+  retouche (« Régénération », « Extension »…) ; il ne remplace aucun pixel et un ⌘Z l'enlève.
+  Plusieurs images rendues font plusieurs calques, numérotés. Agrandir fait d'abord prendre à
+  l'image la taille du résultat, dans la même étape. Une image fermée entre-temps ne reçoit rien :
+  le résultat reste dans `Images/` et le journal le dit. Grisées, ces lignes disent pourquoi : pas
+  de clé, une image en flottants (.hdr, .exr : les modèles prennent et rendent des octets), pas de
+  sélection pour Régénérer.
+- Avec une image au premier plan, la section **Sources** du panneau Génération a une ligne **Image
+  ouverte** : Aucune, **L'image entière** (aplatie, telle qu'elle s'affiche) ou **Le calque actif**
+  seul, pour une image vers image, une référence ou un guidage. Elle est reprise au moment de
+  Générer, et le résultat revient en calque de cette image, comme une retouche.
 - Un agent fait de même par les actions `image.*` : ouvrir, créer, lire (`image.get`), outils
   (`image.setTool`), traits (`image.paintStroke`, `image.erase`, `image.cloneStroke` : une source
   et des points, le premier point reçoit ce qui est à la source ; `image.healStroke` : une source et
@@ -872,7 +901,9 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   quand il manque, ou sans filtre celui en cours de réglage ; `repeatFilter` ; `showFilter` le
   règle comme une personne, `setFilter` change ses réglages, `cancelFilter` l'abandonne),
   `image.undo`, `image.redo`, `image.save`, export (`image.exportPng`,
-  `exportJpeg`, `exportWebp`, `exportPsd`). Il ferme l'onglet par `editor.closeDocument`, comme
+  `exportJpeg`, `exportWebp`, `exportPsd`), retouches par IA (`image.prepareAiEdit` : `edit` et,
+  pour `extend`, `margins` ; `generator.usePicture` pour l'image ouverte comme source ; puis
+  `generator.submit`, la seule action qui dépense). Il ferme l'onglet par `editor.closeDocument`, comme
   la croix ; modifié, il doit dire `saveFirst` ou `discardUnsaved`, sinon l'onglet reste ouvert.
 
 ## Les sons
@@ -1099,6 +1130,9 @@ Trellis pour la 3D) se lit en direct.
    demande seulement ; un fichier déplacé ou supprimé depuis est dit sur la ligne. La barre d'état
    garde « N générations terminées » pour y revenir. Un ciel généré s'ouvre d'un double-clic (voir
    « Les ciels ») et se met derrière une scène par la ligne **Ciel** de Détails, sans sélection.
+   Une exception : une génération partie avec les pixels d'une image ouverte (une retouche par IA,
+   ou la ligne **Image ouverte** des Sources) revient aussi dans cette image, en nouveau calque
+   (voir « L'éditeur d'images »).
 
 Un agent fait la même chose par les actions `models.search`, `models.readGenerationModelFields`,
 `generator.prepare`, `cost.estimate`, `generator.submit` et `job.waitForCloudGeneration`.
