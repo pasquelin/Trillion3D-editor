@@ -590,6 +590,14 @@
       "title": "Ferramenta Carimbo de clonagem",
       "help": "Arma o carimbo: Option-clique escolhe de onde copiar, depois cada traço reproduz sob o pincel os pixels da camada ativa tomados nesse deslocamento, mantido de um traço para o outro."
     },
+    "canvasToolHeal": {
+      "title": "Ferramenta Pincel de correção",
+      "help": "Ativa o pincel de correção: Option-clique escolhe de onde copiar, depois cada traço reproduz sob o pincel a granulação dos pixels da camada ativa tomados nesse deslocamento, na luz e na cor do lugar reparado."
+    },
+    "canvasToolSpotHeal": {
+      "title": "Ferramenta Pincel de correção localizada",
+      "help": "Ativa o pincel de correção localizada: cada traço apaga sob o pincel poeira, manchas e riscos da camada ativa, ou da sua máscara quando ela é pintada, preenchendo-os com o que os cerca, sem sair da seleção."
+    },
     "canvasToolBlur": {
       "title": "Ferramenta Desfoque",
       "help": "Arma o desfoque: cada traço suaviza sob o pincel os pixels da camada ativa, ou de sua máscara quando é ela que se pinta, na intensidade escolhida, sem sair da seleção."

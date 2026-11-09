@@ -21,17 +21,37 @@ import {
 } from './brush'
 import { isRetouch, type RetouchEffect } from './retouch'
 import { createRetouch, type Tuned } from './retouchFilter'
-import { alignedTo, brushRect, coveredBy, grownBy, TILE_SIZE, type Tile } from './tiles'
+import { type HealTool, isHeal, takesSource } from './canvasTool'
+import { besideOf, createHeal, type Heal, readReach } from './healFilter'
+import type { PaintRefusal } from './paintRule'
+import {
+  alignedTo,
+  brushRect,
+  coveredBy,
+  enclosing,
+  grownBy,
+  TILE_SIZE,
+  type Tile,
+  tilesCovering,
+} from './tiles'
 import { blendOf, dropReader, laidOn, readerOf, type BrushTarget } from './canvasEngineSupport1'
 import {
   type Cloning,
   type DabTool,
+  dropSprites,
   dropWorking,
   framedView,
   frameTo,
+  type Healing,
   readInto,
   type Reworking,
   sameTip,
+  type Source,
+  sourceOf,
+  type Sourcing,
+  spriteAt,
+  spriteIn,
+  type Sprites,
   type Stroke,
   type StrokeSettings,
   type Tip,
@@ -42,12 +62,15 @@ import {
 import { matrixOf } from './CanvasDocument'
 import { gaussianReach, tuneGaussian } from './gaussian'
 import { type Laid, type Reached, StrokeBuffer } from './strokeBuffer'
-import { CUT_TO_SOURCE } from './strokeBlends'
+import { CUT_TO_SOURCE, REPLACING } from './strokeBlends'
 import { CanvasSelectionDrawing } from './CanvasSelectionDrawing'
 
-/** A stroke that lays what it piles up, and one that reworks what lies under each dab. */
+/**
+ * A stroke that lays what it piles up, one that reworks what lies under each dab, one that heals.
+ */
 type Laying = Extract<Stroke, { kind: 'lay' }>
 type Reworked = Extract<Stroke, { kind: 'rework' }>
+type Healed = Extract<Stroke, { kind: 'heal' }>
 
 /** How many tips the engine keeps drawn (`tipFor`): the hand's, and a call's beside it. */
 const TIPS_KEPT = 2
@@ -67,11 +90,14 @@ function scaleOn(target: BrushTarget): number {
   return Math.sqrt(Math.abs(a * d - b * c))
 }
 
+/** What a stroke lays with, and on what: enough to place its dabs, before it opens. */
+type StrokeOf = Pick<Stroke, 'target' | 'tool' | 'settings'>
+
 /**
  * How far `stroke`'s soft edge spreads, in SURFACE pixels: the brush's spread counts document
  * pixels (`spreadOf`), and the tip is softened in the surface's, as its disc is mapped there.
  */
-const surfaceSpread = (stroke: Stroke): number =>
+const surfaceSpread = (stroke: StrokeOf): number =>
   spreadOf(stroke.tool, stroke.settings.brush) * scaleOn(stroke.target)
 
 /**
@@ -80,10 +106,34 @@ const surfaceSpread = (stroke: Stroke): number =>
  * to be: the tip is softened in the surface's pixels, while the brush's radius counts document
  * ones — added before, a layer scaled 2× would record half its stroke.
  */
-function dabBox(stroke: Stroke, point: Point, fringe: number): Rect {
+function dabBox(stroke: StrokeOf, point: Point, fringe: number): Rect {
   const box = brushRect([point], stroke.settings.brush.size / 2)
   return grownBy(mapRect(stroke.target.toSurface, box), fringe)
 }
+
+/**
+ * How far outside a tip a heal's ring runs, in surface pixels: its pixel of rim (`brushRect`), and
+ * one more, past its last texel of weight.
+ */
+const RING_GAP = 2
+
+/**
+ * The longest a radius of one becomes on the surface, `shape`'s map stretching it: the larger
+ * singular value of the map — a disc on a layer stretched or turned is an ellipse there.
+ */
+function stretchOf({ a, b, c, d }: TipShape): number {
+  const sum = a * a + b * b + c * c + d * d
+  const det = a * d - b * c
+  return Math.sqrt((sum + Math.sqrt(Math.max(sum * sum - 4 * det * det, 0))) / 2)
+}
+
+/**
+ * The radius of the ring a heal reads around a dab of `shape`, in surface pixels: past the tip's
+ * longest reach — its disc, its pixel of rim, its softened edge — so everything on the ring lies
+ * outside what the dab changes.
+ */
+const ringOf = (shape: TipShape): number =>
+  shape.radius * stretchOf(shape) + fringeOf(shape.spread) + RING_GAP
 
 /** Whether `texture` is no larger than a tile: what the engine keeps from stroke to stroke. */
 const withinATile = (texture: Texture): boolean =>
@@ -103,13 +153,6 @@ function tipCorner(target: BrushTarget, tip: Tip, point: Point): Point {
   return { x: centre.x - width / 2, y: centre.y - height / 2 }
 }
 
-/** A sprite showing nothing yet, laid in `blend`. */
-function spriteIn(blend: Sprite['blendMode']): Sprite {
-  const sprite = new Sprite()
-  sprite.blendMode = blend
-  return sprite
-}
-
 /**
  * `working`, kept for the next stroke while it is no larger than a tile — what the clone stamp and
  * a brush of a few hundred pixels use — or let go, so a blur of 2000 pixels does not hold 16 MiB
@@ -122,10 +165,10 @@ function keptSmall(working: Working | null): Working | null {
 }
 
 /**
- * The clone stamp's part of a stroke on `target`, the hand at `from`, reading `offset` away — see
- * `Cloning`. The copy it lays is laid in the target's blend, atop on locked transparency.
+ * The clone stamp's part of a stroke on `target`, reading from `source` — see `Cloning`. The copy
+ * it lays is laid in the target's blend, atop on locked transparency.
  */
-function cloningOf(target: BrushTarget, from: Point, offset: Point): Cloning {
+function cloningOf(target: BrushTarget, source: Source): Cloning {
   const reader = readerOf(target.surface.texture)
   const cut = spriteIn(CUT_TO_SOURCE)
   reader.holder.addChild(cut)
@@ -134,8 +177,7 @@ function cloningOf(target: BrushTarget, from: Point, offset: Point): Cloning {
   const take = new Container()
   take.addChild(erased, added)
   return {
-    offset,
-    at: { x: from.x + offset.x, y: from.y + offset.y },
+    source,
     reader,
     cut,
     take,
@@ -143,6 +185,85 @@ function cloningOf(target: BrushTarget, from: Point, offset: Point): Cloning {
     added,
     shown: spriteIn(blendOf(target)),
   }
+}
+
+/**
+ * What reads `target`'s surface for the healing brush reading from `source`, holding after its
+ * sprite the layer the tiles are laid over its source in as the press found them (`Sourcing`).
+ */
+function sourcingOf(target: BrushTarget, source: Source): Sourcing {
+  const reader = readerOf(target.surface.texture)
+  const pressed = { layer: new Container(), sprites: [] }
+  reader.holder.addChild(pressed.layer)
+  return { source, reader, pressed }
+}
+
+/**
+ * The healing brushes' tip, as `tipFor` draws it: the brush's disc mapped onto the surface, its
+ * edge softened there.
+ */
+function tipShapeOf(stroke: StrokeOf): TipShape {
+  const { a, b, c, d } = stroke.target.toSurface
+  const radius = stroke.settings.brush.size / 2
+  const whole = paintsWholePixels(stroke.tool)
+  return { radius, spread: surfaceSpread(stroke), whole, a, b, c, d }
+}
+
+/**
+ * What a healing dab at `point`, its box `box`, reads on `target`'s surface — around its centre as
+ * far as its ring of `ring` reads (`readReach`), and the dab's box — clipped to the surface; with
+ * the dab's box clipped (`frame`), and its centre, in the surface's pixels.
+ */
+function healReadOf(target: BrushTarget, point: Point, box: Rect, ring: number) {
+  const surface = target.surface.texture
+  const frame = coveredBy(box, surface)
+  const centre = applyTo(target.toSurface, point)
+  const around = grownBy({ ...centre, width: 0, height: 0 }, readReach(ring))
+  return { frame, centre, read: coveredBy(enclosing([frame, around]), surface) }
+}
+
+/**
+ * The part of `target`'s surface a read of `region` takes from `offset` away (document pixels):
+ * the offset taken onto the surface's own axes — a turned or scaled layer reads along them — and
+ * in whole pixels: read a fraction of a pixel off, the source is resampled, and where it overlaps
+ * what the stroke has copied already it blurs a little more with each generation.
+ */
+function sourceRegion(target: BrushTarget, offset: Point, region: Rect): Rect {
+  const shift = vectorBy(target.toSurface, offset)
+  return { ...region, x: region.x + Math.round(shift.x), y: region.y + Math.round(shift.y) }
+}
+
+/**
+ * The part of `read` whose source — `there`, the read moved by the offset — lies on `surface`, in
+ * `read`'s place; the whole of it where none does, a read wholly past the surface holding nothing
+ * anywhere.
+ */
+function onSurface(there: Rect, read: Rect, surface: Size): Rect {
+  const on = coveredBy(there, surface)
+  if (on.width === 0 || on.height === 0) return read
+  return { ...on, x: on.x - there.x + read.x, y: on.y - there.y + read.y }
+}
+
+/**
+ * Whether the healing brush's source, `offset` from a press at `from`, lies wholly on the surface
+ * there: the box its first dab's ring reads (`sourceRegion`). Off it, that read is held to the
+ * surface's edge (`onSurface`) — the edge's last row smeared over the source, striped — or finds
+ * nothing, and the stroke heals with no grain. Dabs after the first that run off keep that hold.
+ */
+function sourceFits(stroke: StrokeOf, from: Point, offset: Point): boolean {
+  const shape = tipShapeOf(stroke)
+  const box = dabBox(stroke, from, fringeOf(shape.spread))
+  const { read } = healReadOf(stroke.target, from, box, ringOf(shape))
+  const there = sourceRegion(stroke.target, offset, read)
+  const on = coveredBy(there, stroke.target.surface.texture)
+  return on.width === there.width && on.height === there.height
+}
+
+/** The way from `from` to `to` on `target`'s surface, a unit vector; none where they meet. */
+function wayOf(target: BrushTarget, from: Point, to: Point): Point | null {
+  const way = vectorBy(target.toSurface, { x: to.x - from.x, y: to.y - from.y })
+  const length = Math.hypot(way.x, way.y)
+  return length === 0 ? null : { x: way.x / length, y: way.y / length }
 }
 
 /**
@@ -165,10 +286,20 @@ function reworkingOf(target: BrushTarget, effect: RetouchEffect): Reworking {
 
 export abstract class CanvasStrokes extends CanvasSelectionDrawing {
   /**
+   * The healing brush's passes and the spot healing brush's, made at the first stroke of each and
+   * kept from stroke to stroke, as the softener is: dusting a picture a click at a time made and
+   * let go of them at every click.
+   */
+  private heals: { heal: Heal | null; spot: Heal | null } = { heal: null, spot: null }
+
+  /**
    * Opens a stroke of `tool` on `target`, the hand at `from`, laid with `settings` — the hand's, or
-   * a call's, which leaves the hand's untouched — the clone stamp reading `offset` away, and its
-   * recording. False with no renderer to lay with, a clone stamp with nowhere to read, or a stroke
-   * already under way: a second pointer pressed meanwhile opens none.
+   * a call's, which leaves the hand's untouched — the clone stamp and the healing brush reading
+   * `offset` away, and its recording; or says why it cannot (`paintNoWebGL`, no renderer to lay
+   * with; `paintBusy`, a stroke already under way — a second pointer pressed meanwhile opens none
+   * — or a clone stamp or a healing brush with nowhere to read, which the hand is told of first
+   * (`sourceOffsetAt`); `sourceOff`, the healing brush's source off the surface — `sourceFits`).
+   * The one rule the hand and a call are held to.
    */
   protected openStroke(
     target: BrushTarget,
@@ -176,16 +307,37 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
     tool: DabTool,
     settings: StrokeSettings,
     offset: Point | null,
-  ): boolean {
-    if (!this.app?.renderer || this.stroking) return false
-    if (tool === 'clone' && !offset) return false
+  ): PaintRefusal | null {
+    if (!this.app?.renderer) return 'paintNoWebGL'
+    if (this.stroking || (takesSource(tool) && !offset)) return 'paintBusy'
+    const opened = { target, toNext: dabSpacing(settings.brush.size), settings }
+    if (tool === 'heal' && offset && !sourceFits({ ...opened, tool }, from, offset))
+      return 'sourceOff'
     // Before the stroke is held: a recording that cannot open leaves nothing behind.
     this.beginPixels(target)
-    const opened = { target, toNext: dabSpacing(settings.brush.size), settings }
+    const source = offset && { offset, at: { x: from.x + offset.x, y: from.y + offset.y } }
     this.stroking = isRetouch(tool)
       ? { ...opened, kind: 'rework', tool, rework: reworkingOf(target, tool) }
-      : { ...opened, kind: 'lay', tool, ...this.layingOf(target, from, tool, settings, offset) }
-    return true
+      : isHeal(tool)
+        ? { ...opened, kind: 'heal', tool, heal: this.healingOf(target, tool, source) }
+        : { ...opened, kind: 'lay', tool, ...this.layingOf(target, tool, settings, source) }
+    return null
+  }
+
+  /**
+   * The healing brushes' part of a stroke of `tool` on `target`: their passes, kept from stroke to
+   * stroke and set for this one — straight on locked transparency — and for the healing brush,
+   * reading from `source`, what reads the surface (`sourcingOf`): the spot healing brush's passes
+   * read it themselves.
+   */
+  private healingOf(target: BrushTarget, tool: HealTool, source: Source | null): Healing {
+    const spot = tool === 'spotHeal'
+    const kept = spot ? this.heals.spot : this.heals.heal
+    const heal = kept ?? createHeal(spot)
+    this.heals = spot ? { ...this.heals, spot: heal } : { ...this.heals, heal }
+    heal.start(target.surface.texture, target.keepsAlpha)
+    const sourcing = !spot && source ? sourcingOf(target, source) : null
+    return { heal, sourcing, first: null, last: null }
   }
 
   /**
@@ -195,12 +347,11 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
    */
   private layingOf(
     target: BrushTarget,
-    from: Point,
     tool: Laying['tool'],
     { brush }: StrokeSettings,
-    offset: Point | null,
+    source: Source | null,
   ): Pick<Laying, 'buffer' | 'stamps' | 'clone'> {
-    const clone = tool === 'clone' && offset ? cloningOf(target, from, offset) : null
+    const clone = tool === 'clone' && source ? cloningOf(target, source) : null
     const laid: Laid = clone
       ? { kind: 'copy', copy: clone.shown }
       : {
@@ -224,10 +375,8 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
     const stroke = this.stroking
     if (!stroke) return false
     // The crosshair follows the hand, which a move too short to lay a dab still moves.
-    if (stroke.kind === 'lay' && stroke.clone) {
-      const { clone } = stroke
-      clone.at = { x: to.x + clone.offset.x, y: to.y + clone.offset.y }
-    }
+    const source = sourceOf(stroke)
+    if (source) source.at = { x: to.x + source.offset.x, y: to.y + source.offset.y }
     return this.dab(this.dabsThrough([from, to]))
   }
 
@@ -255,8 +404,8 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
   /**
    * The dabs at `points`, as the stroke lays them: piled into its coverage and laid over what the
    * surface held at the press — or, for the blur and the sharpen, each reworking what lies under it
-   * now. Whether anything was written, told once for them all; the screen is the caller's to draw —
-   * once a move by hand, once a stroke by call.
+   * now, and for the healing brushes each healing it. Whether anything was written, told once for
+   * them all; the screen is the caller's to draw — once a move by hand, once a stroke by call.
    */
   protected dab(points: readonly Point[]): boolean {
     const stroke = this.stroking
@@ -265,7 +414,9 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
     const wrote =
       stroke.kind === 'lay'
         ? this.layAll(renderer, stroke, points)
-        : this.reworkAll(renderer, stroke, points)
+        : stroke.kind === 'rework'
+          ? this.reworkAll(renderer, stroke, points)
+          : this.healAll(renderer, stroke, points)
     if (wrote) this.wrote(stroke.target.key)
     return wrote
   }
@@ -343,16 +494,11 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
     // The tip is in the surface's pixels: its layer takes the document's map back out.
     stamps.layer.setFromMatrix(matrixOf(target.toDocument, this.paintMatrix))
     for (const [at, point] of points.entries()) {
-      let sprite = stamps.sprites[at]
-      if (!sprite) {
-        sprite = spriteIn('max')
-        stamps.sprites.push(sprite)
-      }
+      const sprite = spriteAt(stamps, at, 'max')
       const corner = tipCorner(target, tip, point)
       sprite.texture = tip.texture
       sprite.position.set(corner.x, corner.y)
       sprite.alpha = brush.opacity
-      stamps.layer.addChild(sprite)
     }
     return stamps.layer
   }
@@ -363,13 +509,10 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
    * edge of one texel (`smoothDisc`); the pencil's and the eraser's in whole texels (`wholeDisc`).
    * Drawn once for a shape, and the last `TIPS_KEPT` shapes kept, the latest used first: the hand's
    * next stroke with the same brush, or a call's beside it, draws none. The blur and the sharpen
-   * weigh their dabs by it, hard or soft.
+   * weigh their dabs by it, hard or soft, and so do the healing brushes.
    */
   private tipFor(renderer: Renderer, stroke: Stroke): Tip {
-    const { a, b, c, d } = stroke.target.toSurface
-    const radius = stroke.settings.brush.size / 2
-    const whole = paintsWholePixels(stroke.tool)
-    const shape = { radius, spread: surfaceSpread(stroke), whole, a, b, c, d }
+    const shape = tipShapeOf(stroke)
     const at = this.tips.findIndex(tip => sameTip(tip.shape, shape))
     const [kept] = at < 0 ? [] : this.tips.splice(at, 1)
     const tip = kept ?? this.drawTip(renderer, shape)
@@ -458,12 +601,12 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
 
   /**
    * The clone stamp's copy over one tile, where this move's dabs reach and nowhere else: the
-   * surface `offset` away — the document's offset taken onto the surface's own axes, so a turned or
-   * scaled layer reads along them — read as it stands now, what earlier moves laid included, which
-   * is cloned in turn; cut to the dabs' footprint (`footprint`: every pixel they touch at all) and
-   * laid into the copy in place of what it held there. A pixel keeps the colour its source had when
-   * a dab last covered it: read again over the whole coverage at each move, the copy would take
-   * back what the stroke had just laid there and clone it again, smearing along the stroke.
+   * surface `offset` away (`sourceRegion`), read as it stands now, what earlier moves laid
+   * included, which is cloned in turn; cut to the dabs' footprint (`footprint`: every pixel they
+   * touch at all) and laid into the copy in place of what it held there. A pixel keeps the colour
+   * its source had when a dab last covered it: read again over the whole coverage at each move, the
+   * copy would take back what the stroke had just laid there and clone it again, smearing along the
+   * stroke.
    */
   private takeCopy(
     renderer: Renderer,
@@ -473,7 +616,7 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
     dabs: Container,
   ): void {
     const { target, buffer } = stroke
-    const shaping = (this.shaping = workingFor(this.shaping, part))
+    const shaping = (this.aside = workingFor(this.aside, part))
     this.footprint.removeChildren()
     this.footprint.addChild(dabs)
     renderer.render({
@@ -487,12 +630,8 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
 
     // The read cut to the footprint in the same pass: the reader holds the cut after its sprite.
     const reading = (this.reading = workingFor(this.reading, part))
-    // Whole pixels away: read a fraction of a pixel off, the source is resampled, and where it
-    // overlaps what the stroke has cloned already it blurs a little more with each generation.
-    const shift = vectorBy(target.toSurface, clone.offset)
-    const source = { ...part, x: part.x + Math.round(shift.x), y: part.y + Math.round(shift.y) }
     clone.cut.texture = shaping.view
-    readInto(renderer, clone.reader, source, reading.view)
+    readInto(renderer, clone.reader, sourceRegion(target, clone.source.offset, part), reading.view)
 
     const copy = buffer.copyOf(held)
     clone.erased.texture = shaping.view
@@ -523,15 +662,38 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
    * dab of one call. Whether any wrote.
    */
   private reworkAll(renderer: Renderer, stroke: Reworked, points: readonly Point[]): boolean {
-    const tip = this.tipFor(renderer, stroke)
     const tuned = stroke.rework.rework.tune(stroke.settings.brush.size, scaleOn(stroke.target))
+    return this.eachDab(renderer, stroke, points, (box, point, tip) =>
+      this.reworkDab(renderer, stroke, box, point, tip, tuned),
+    )
+  }
+
+  /**
+   * `lay` run for each dab of a stroke that works dab by dab in place — the blur, the sharpen, the
+   * healing brushes — with the box the dab covers and the stroke's tip, drawn once for them all.
+   * Whether any wrote.
+   */
+  private eachDab(
+    renderer: Renderer,
+    stroke: Reworked | Healed,
+    points: readonly Point[],
+    lay: (box: Rect, point: Point, tip: Tip) => boolean,
+  ): boolean {
+    const tip = this.tipFor(renderer, stroke)
     const fringe = fringeOf(surfaceSpread(stroke))
     let wrote = false
-    for (const point of points) {
-      if (this.reworkDab(renderer, stroke, dabBox(stroke, point, fringe), point, tip, tuned))
-        wrote = true
-    }
+    for (const point of points) if (lay(dabBox(stroke, point, fringe), point, tip)) wrote = true
     return wrote
+  }
+
+  /**
+   * `sample` laid over `region` (surface pixels), where it shows: drawn in the document's space, as
+   * every pass the selection cuts is — the map taken back out (`layDown`).
+   */
+  private layAt(target: BrushTarget, region: Rect, sample: Sprite): boolean {
+    const shifted = compose(target.toDocument, shiftBy(region.x, region.y))
+    sample.setFromMatrix(matrixOf(shifted, this.paintMatrix))
+    return this.layDown(target, region, sample)
   }
 
   /**
@@ -568,10 +730,130 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
 
     const corner = tipCorner(target, tip, point)
     rework.weigh({ tip: tip.texture, corner, strength: settings.strength, read: old })
-    // Drawn in the document's space, as every pass the selection cuts is: the map taken back out.
-    const shifted = compose(target.toDocument, shiftBy(read.x, read.y))
-    sample.setFromMatrix(matrixOf(shifted, this.paintMatrix))
-    return this.layDown(target, read, sample)
+    return this.layAt(target, read, sample)
+  }
+
+  /**
+   * Each dab of a healing brush, healing what lies under it NOW, as the blur reworks it: a spot
+   * gone over again is healed again, from a ring that has healed around it. Each is given the
+   * stroke's way from the dab before (`wayOf`) — none at the press — and the first is kept: it is
+   * healed again as the stroke ends (`settleHeal`). The spot healing brush scores its patches at
+   * the press, then once the stroke has a way (`anew`), and keeps its choice after that — see
+   * `Heal.aim`. Whether any wrote.
+   */
+  private healAll(renderer: Renderer, stroke: Healed, points: readonly Point[]): boolean {
+    const { heal } = stroke
+    return this.eachDab(renderer, stroke, points, (box, point, tip) => {
+      const along = heal.last && wayOf(stroke.target, heal.last, point)
+      const anew = !heal.first?.along
+      // The press's own way is the one to the dab after it.
+      if (heal.first) heal.first.along ??= along
+      else heal.first = { point, along }
+      heal.last = point
+      return this.healDab(renderer, stroke, box, point, tip, { along, ahead: along, anew })
+    })
+  }
+
+  /**
+   * What a stroke does as it ends whole, by its kind, as `dab` lays by it: the brush, the pencil,
+   * the eraser, the clone stamp, the blur and the sharpen have laid all they lay; the healing
+   * brushes heal their first dab again (`settleHeal`). Every stroke kept is settled, however it
+   * ends — a release, a tool changed, a pan — at the cost of one dab: the dab a stroke starts with
+   * is the one it is seen by. Not run for one a dab broke off: settling could throw in turn, and
+   * hide the error that broke it. The screen is the caller's to draw.
+   */
+  protected finishStroke(): void {
+    const stroke = this.stroking
+    if (stroke?.kind === 'heal') this.settleHeal(stroke)
+  }
+
+  /**
+   * The first dab of a healing stroke healed again as it ends, now that the stroke's way there is
+   * known and the dabs after it have healed what lay ahead: the whole ring read, and the spot
+   * healing brush's patch ahead on that way never taken. Pressed on a scratch, the press read the
+   * scratch on its ring and laid its tone; every other dab was healed over by the dabs after it,
+   * and the last left out the arc ahead, where a stroke stopped short of the flaw's end — or a
+   * call's stroke split in two — still finds it. A dab alone, a click, has no way: nothing is
+   * healed again.
+   */
+  private settleHeal(stroke: Healed): void {
+    const renderer = this.app?.renderer
+    const first = stroke.heal.first
+    const along = first?.along
+    if (!renderer || !first || !along) return
+    const wrote = this.eachDab(renderer, stroke, [first.point], (box, point, tip) =>
+      this.healDab(renderer, stroke, box, point, tip, { along, ahead: null, anew: false }),
+    )
+    if (wrote) this.wrote(stroke.target.key)
+  }
+
+  /**
+   * One dab of a healing brush, IN PLACE of what it covers (`healFilter.ts`): the box around its
+   * ring read into what strokes read into (`healReadOf`), with its source — the healing brush's
+   * read the offset away (`sourceRegion`) into a texture beside, as the press found it
+   * (`pressedOver`); the spot healing brush's patch laid past the box in the same read
+   * (`Heal.aim`, scored again when `anew`) — then the dab's own box alone drawn through the
+   * repair, which lays `mix(old, healed, k)` there, k the tip at full strength — the stroke's way
+   * (`along`) and the way ahead, whose arc of the ring it leaves out, as `way` says. Only that box
+   * is written, and kept by the undo.
+   */
+  private healDab(
+    renderer: Renderer,
+    stroke: Healed,
+    box: Rect,
+    point: Point,
+    tip: Tip,
+    way: { along: Point | null; ahead: Point | null; anew: boolean },
+  ): boolean {
+    const { target } = stroke
+    const { heal, sourcing } = stroke.heal
+    const surface = target.surface.texture
+    const ring = ringOf(tip.shape)
+    heal.tune(ring)
+    const { frame, centre, read } = healReadOf(target, point, box, ring)
+    if (frame.width === 0 || frame.height === 0) return false
+
+    // The spot healing brush's patch is laid beside the box, in the same read.
+    const reading = (this.reading = workingFor(this.reading, sourcing ? read : besideOf(read)))
+    let sourced = null
+    if (sourcing) {
+      const { source, reader, pressed } = sourcing
+      pressed.layer.removeChildren()
+      readInto(renderer, reader, read, reading.view)
+      const aside = (this.aside = workingFor(this.aside, read))
+      const there = sourceRegion(target, source.offset, read)
+      this.pressedOver(pressed, there, surface)
+      readInto(renderer, reader, there, aside.view)
+      sourced = { texture: aside.texture, box: onSurface(there, read, surface) }
+    }
+    const corner = tipCorner(target, tip, point)
+    const dab = { tip: tip.texture, corner, centre, along: way.along, ahead: way.ahead }
+    const readOf = { texture: reading.texture, view: reading.view, box: read }
+    heal.aim(renderer, { ...dab, read: readOf, source: sourced }, way.anew)
+
+    // The pass draws the dab's box alone, where it writes: what it reads around lies in `reading`.
+    frameTo(reading.view, { ...frame, x: frame.x - read.x, y: frame.y - read.y })
+    heal.sample.texture = reading.view
+    return this.layAt(target, frame, heal.sample)
+  }
+
+  /**
+   * The tiles the stroke has written that `region` reaches, laid over its read as the press found
+   * them — what the undo photographed of each (`PixelPatches.before`): the healing brush takes its
+   * source as it was, never what the stroke itself laid there. Its offset along the stroke and
+   * shorter than it, the brush read its own dabs again, edges and all — an arc every offset.
+   */
+  private pressedOver(pressed: Sprites, region: Rect, surface: Size): void {
+    pressed.layer.removeChildren()
+    let shown = 0
+    for (const tile of tilesCovering(region, surface)) {
+      const before = this.patches?.before(tile)
+      if (!before) continue
+      const sprite = spriteAt(pressed, shown, REPLACING)
+      sprite.texture = before
+      sprite.position.set(tile.x - region.x, tile.y - region.y)
+      shown += 1
+    }
   }
 
   /**
@@ -588,23 +870,30 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
     const node = { children: false, texture: false, textureSource: false }
     if (stroke.kind === 'lay') {
       stroke.buffer.dispose()
-      stroke.stamps.layer.destroy(node)
-      for (const sprite of stroke.stamps.sprites) sprite.destroy(node)
+      dropSprites(stroke.stamps, node)
       if (stroke.clone) {
         const { reader, cut, take, erased, added, shown } = stroke.clone
         dropReader(reader)
         for (const held of [cut, take, erased, added, shown]) held.destroy(node)
       }
-    } else {
+    } else if (stroke.kind === 'rework') {
       const { sample, source, rework } = stroke.rework
       sample.destroy(node)
       if (source.kind === 'read') dropReader(source.reader)
       else source.view.destroy()
       for (const filter of rework.filters) filter.destroy()
+    } else {
+      const { sourcing, heal } = stroke.heal
+      // The passes are kept for the next stroke; what they showed may not be.
+      heal.sample.texture = Texture.EMPTY
+      if (sourcing) {
+        dropReader(sourcing.reader)
+        dropSprites(sourcing.pressed, node)
+      }
     }
     // Once nothing shows them any more: a soft 512 on a layer shown at a quarter is 24 MiB a tip.
     this.reading = keptSmall(this.reading)
-    this.shaping = keptSmall(this.shaping)
+    this.aside = keptSmall(this.aside)
     this.tips = this.tips.filter(tip => {
       if (withinATile(tip.texture)) return true
       tip.texture.destroy(true)
@@ -619,13 +908,15 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
     this.tips = []
     dropWorking(this.reading)
     this.reading = null
-    dropWorking(this.shaping)
-    this.shaping = null
+    dropWorking(this.aside)
+    this.aside = null
     this.spares.dispose()
     this.disc.destroy()
     // The passes are not the nodes' to free: they are held here, and a destroyed Graphics takes
     // only what it made itself.
     for (const pass of [...this.softener, ...this.footprint.filters]) pass.destroy()
     this.footprint.destroy()
+    for (const heal of [this.heals.heal, this.heals.spot]) heal?.destroy()
+    this.heals = { heal: null, spot: null }
   }
 }

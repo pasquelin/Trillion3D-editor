@@ -449,6 +449,8 @@
       "setTool": "Scegli lo strumento e il pennello dell’immagine",
       "paintStroke": "Dipingi un tratto sull’immagine",
       "cloneStroke": "Duplica i pixel di un livello lungo un tratto",
+      "healStroke": "Correggi un livello lungo un tratto, a partire da una sorgente",
+      "spotHealStroke": "Rimuovi i difetti di un livello lungo un tratto",
       "blurStroke": "Sfoca un livello lungo un tratto",
       "sharpenStroke": "Accentua la nitidezza di un livello lungo un tratto",
       "erase": "Cancella sull’immagine",

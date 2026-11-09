@@ -479,10 +479,10 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
     repartir de rien). La barre d'options choisit nouvelle, ajouter, soustraire ou intersection ;
     ⇧ au départ ajoute, ⌥ soustrait, les deux intersectent. Glisser dans la sélection la déplace
     (sauf à la baguette et à la sélection rapide, qui sélectionnent toujours), les flèches aussi.
-    ⌘A tout, Échap rien, ⇧⌘I inverse. Le pinceau, la gomme, le tampon, le flou, la netteté, le pot,
-    le dégradé et Effacer restent dans la sélection. Une sélection **adoucie** (contour progressif,
-    lissage) les estompe le long de son bord ; ses fourmis suivent la ligne des pixels
-    sélectionnés à moitié ;
+    ⌘A tout, Échap rien, ⇧⌘I inverse. Le pinceau, la gomme, le tampon, les correcteurs, le flou, la
+    netteté, le pot, le dégradé et Effacer restent dans la sélection. Une sélection **adoucie**
+    (contour progressif, lissage) les estompe le long de son bord ; ses fourmis suivent la ligne des
+    pixels sélectionnés à moitié ;
   - **Modifier la sélection** (menu Image) : **Contour progressif** adoucit le bord, **Dilater** et
     **Contracter** l'élargissent ou la rétrécissent (coins arrondis ; le bord de l'image reste
     sélectionné), **Lisser** efface les miettes, bouche les trous et arrondit les angles, **Cadre**
@@ -502,12 +502,32 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
     d'arrière-plan, et sur un calque à transparence verrouillée la couleur d'arrière-plan, là où
     il y a de la matière, sans toucher à la transparence ; la commande Effacer fait de même) ;
     S le **Tampon de duplication** : ⌥-clic choisit d'où copier (une croix le marque), puis un
-    trait reproduit sous le pinceau (taille, dureté, opacité) les pixels du calque actif pris à
-    ce décalage, ou les gris de son masque quand on peint le masque. Chaque pixel prend ce que sa
+    trait reproduit sous le pinceau (taille, dureté, opacité) les pixels du calque actif pris à ce
+    décalage, ou les gris de son masque quand on peint le masque. Chaque pixel prend ce que sa
     source tenait quand le pinceau est passé dessus pour la dernière fois, ce que le trait a déjà
-    posé compris (il peut être recopié), et le garde ensuite. Le décalage
-    fixé au premier trait reste pour les suivants jusqu'au prochain ⌥-clic ; sans source, rien
-    n'est peint et le journal le dit ; **Flou et netteté** : R le **Flou**, ⇧R la **Netteté** :
+    posé compris (il peut être recopié), et le garde ensuite. Le décalage fixé au premier trait
+    reste pour les suivants jusqu'au prochain ⌥-clic ; sans source, rien n'est peint et le journal
+    le dit. Dans le même bouton, J le **Correcteur localisé** : un clic sur une poussière, une tache
+    ou un petit défaut le fait disparaître, un trait suit une rayure ; chaque touche du pinceau
+    (taille, dureté) remplit ce qu'elle couvre avec ce qui l'entoure — la couleur et la lumière de
+    l'anneau de pixels juste autour, le grain de l'endroit voisin qui lui ressemble le plus, pris
+    parmi huit autour d'elle et gardé pour tout le trait —, sans source à choisir. Prendre une
+    taille un peu plus grande que le défaut ; ⇧J le **Correcteur** : comme le tampon, ⌥-clic choisit
+    d'où copier (la même source que le tampon, avec le même décalage, et la même croix), mais chaque
+    touche ne prend à la source que son grain — texture, détails — et garde la lumière et la couleur
+    de l'endroit réparé : pour effacer une ride, une tache sur un mur, une couture, choisir une
+    source propre de même texture. Une source plus contrastée que l'endroit réparé y garde son
+    contraste. La source est lue telle qu'elle était à l'appui : une source sur le chemin du trait
+    ne recopie pas ce que le trait vient d'y poser. Une source trop près du bord du calque, où le
+    pinceau et l'anneau de pixels autour sortiraient de ses pixels au premier point, est refusée, et
+    le journal dit de la déplacer. Les deux corrigent sur place, touche après touche, comme le
+    flou : repasser corrige encore. Le long d'un trait, chaque touche ignore ce qui est juste devant
+    elle (la suite de la rayure qu'on suit), et le correcteur localisé ne prend jamais son grain
+    devant lui sur le trait ; à la fin du trait (relâchement, changement d'outil), la première
+    touche, qui ne savait pas encore où allait le trait, est reprise avec tout son entourage. Ils
+    n'ont pas d'opacité ; ils restent dans la sélection (et s'estompent le long d'un bord adouci),
+    corrigent les gris du masque quand on peint le masque, et respectent le verrou de transparence ;
+    **Flou et netteté** : R le **Flou**, ⇧R la **Netteté** :
     un trait adoucit, ou accentue, sous le pinceau (taille, dureté, **intensité** 0 à 100 %, le
     poids de chaque touche) les pixels du calque actif, ou les gris de son masque quand on peint
     le masque. Chaque touche reprend les pixels tels qu'ils sont : repasser au même endroit, dans
@@ -539,7 +559,7 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
 - **Verrous** (Détails › Verrous) : **Pixels** empêche de peindre sur le calque ; **Position**
   empêche de le déplacer ; **Transparence** (« Verrouiller les pixels transparents » de
   Photoshop) laisse peindre mais chaque pixel garde sa transparence : le pinceau, le crayon, le
-  pot, le dégradé, le tampon, le flou et la netteté, à la main comme par un agent, ne changent
+  pot, le dégradé, le tampon, les correcteurs, le flou et la netteté, à la main comme par un agent, ne changent
   que la couleur là où le calque a déjà de la matière, et rien là où il est transparent ; la gomme
   et Effacer y posent la couleur d'arrière-plan. Chaque geste reste une étape d'annulation.
 - **Plusieurs calques** : comme dans l'Outliner, ⌘-clic ajoute ou retire un calque, ⇧-clic prend
@@ -695,7 +715,9 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   régénération.
 - Un agent fait de même par les actions `image.*` : ouvrir, créer, lire (`image.get`), outils
   (`image.setTool`), traits (`image.paintStroke`, `image.erase`, `image.cloneStroke` : une source
-  et des points, le premier point reçoit ce qui est à la source ; `image.blurStroke`,
+  et des points, le premier point reçoit ce qui est à la source ; `image.healStroke` : une source et
+  des points, comme le tampon, le grain de la source à la lumière de l'endroit ;
+  `image.spotHealStroke` : des points seuls, chaque défaut rempli par ce qui l'entoure ; `image.blurStroke`,
   `image.sharpenStroke` : des points et une intensité `strength`, 0 à 1), calques (`image.addLayer`,
   `removeLayer`, `duplicateLayer`, `renameLayer`, `moveLayer`, `setLayer`,
   `mergeDown`, `flatten`, `groupLayers`, `ungroupLayer`, `selectLayers` ; `layerIds` pour

@@ -14,7 +14,9 @@ import {
   RULER_FONT_SIZE,
   readColors,
   released,
+  sourceOf,
 } from './canvasEngineSupport2'
+import { takesSource } from './canvasTool'
 import { CanvasEditing } from './CanvasEditing'
 
 export abstract class CanvasSurface extends CanvasEditing {
@@ -171,20 +173,21 @@ export abstract class CanvasSurface extends CanvasEditing {
       marquee: this.marquee,
       brushMark: this.pointer && isRinged(this.tool) && !this.refuses() ? this.brushMark() : null,
       gradient: this.gesture.kind === 'gradient' ? this.gesture : null,
-      cloneSource: this.cloneMark(),
+      source: this.sourceCross(),
     }
   }
 
   /**
-   * Where the clone stamp reads: the point read last while a stroke runs; else, once a stroke has
-   * fixed the offset, where the next press would read from under the hand; else the source.
+   * Where the clone stamp or the healing brush reads: the point read last while a stroke runs;
+   * else, once a stroke has fixed the offset, where the next press would read from under the hand;
+   * else the source.
    */
-  private cloneMark(): Point | null {
-    if (this.tool !== 'clone') return null
-    const stroke = this.stroking
-    if (stroke?.kind === 'lay' && stroke.clone) return stroke.clone.at
-    const offset = this.cloneOffset
-    if (!offset || !this.pointer) return this.cloneSource
+  private sourceCross(): Point | null {
+    if (!takesSource(this.tool)) return null
+    const reading = this.stroking && sourceOf(this.stroking)
+    if (reading) return reading.at
+    const offset = this.sourceOffset
+    if (!offset || !this.pointer) return this.sourcePoint
     const under = toDocument(this.view.viewport, this.pointer)
     return { x: under.x + offset.x, y: under.y + offset.y }
   }

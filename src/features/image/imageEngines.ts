@@ -2,6 +2,7 @@ import { messageOf } from '@shared/guards'
 import { CanvasEngine, type LayerPixels } from '@/engines/canvas/CanvasEngine'
 import { registerFace } from '@/engines/canvas/canvasFonts'
 import { allLayers, isRedrawn, shapeLayer, type CanvasState } from '@/engines/canvas/canvasState'
+import type { SourcedTool } from '@/engines/canvas/canvasTool'
 import { addLayer } from '@/engines/canvas/commands'
 import { newId } from '@/helpers/ids'
 import {
@@ -29,6 +30,12 @@ import { pixelPort } from './pixelPort'
  * the picture let go, or its file read again.
  */
 
+/** What a press of a tool that copies says before ⌥-click gave it a source, naming the tool. */
+const UNSET: Record<SourcedTool, string> = {
+  clone: 'imageTools.cloneUnset',
+  heal: 'imageTools.healUnset',
+}
+
 /** Whether the log has said the page gave no WebGL: once a session, every engine meeting it. */
 let toldNoWebGL = false
 
@@ -51,7 +58,8 @@ function optionsOf(generation: number): ConstructorParameters<typeof CanvasEngin
     onPick: (color, background) =>
       toView(at => views().setColor(at, background ? 'background' : 'foreground', color)),
     onThumbnails: thumbnails => toView(at => views().setThumbnails(at, thumbnails)),
-    onCloneUnset: () => writeLog('warning', 'image', i18n.t('imageTools.cloneUnset')),
+    onSourceUnset: tool => writeLog('warning', 'image', i18n.t(UNSET[tool])),
+    onSourceOff: () => writeLog('warning', 'image', i18n.t('imageTools.healOff')),
     onPixels: pixels.record,
     onPixelsDropped: pixels.drop,
     onViewport: viewport => toView(at => views().setViewport(at, viewport)),

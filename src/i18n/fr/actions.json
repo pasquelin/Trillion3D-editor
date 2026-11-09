@@ -449,6 +449,8 @@
       "setTool": "Choisir l’outil et le pinceau de l’image",
       "paintStroke": "Peindre un trait sur l’image",
       "cloneStroke": "Dupliquer des pixels d’un calque le long d’un trait",
+      "healStroke": "Corriger un calque le long d’un trait, depuis une source",
+      "spotHealStroke": "Effacer les défauts d’un calque le long d’un trait",
       "blurStroke": "Flouter un calque le long d’un trait",
       "sharpenStroke": "Accentuer la netteté d’un calque le long d’un trait",
       "erase": "Gommer sur l’image",

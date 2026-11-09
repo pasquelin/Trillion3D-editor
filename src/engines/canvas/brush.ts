@@ -45,6 +45,10 @@ export const BRUSH_SETTINGS_BY_TOOL: Readonly<Record<CanvasTool, readonly BrushS
   eraser: ['size', 'opacity'],
   // The brush's disc, laid over pixels copied from elsewhere rather than over a colour.
   clone: ['size', 'hardness', 'opacity'],
+  // The brush's disc, each dab healed whole: the repair takes its tone from around it, so there
+  // is no opacity to dose it with.
+  heal: ['size', 'hardness'],
+  spotHeal: ['size', 'hardness'],
   // The brush's disc again; how hard they work is their strength, a setting of their own.
   blur: ['size', 'hardness'],
   sharpen: ['size', 'hardness'],

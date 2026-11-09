@@ -74,9 +74,9 @@ type CanvasToolState = {
    */
   background: number
   /**
-   * Whether the brush, the pencil, the eraser, the clone stamp, the blur and sharpen brushes, the
-   * bucket and the gradient paint the active layer's mask rather than its pixels — in greys, as a
-   * mask holds. Read only while that layer has a mask.
+   * Whether the brush, the pencil, the eraser, the clone stamp, the healing brushes, the blur and
+   * sharpen brushes, the bucket and the gradient paint the active layer's mask rather than its
+   * pixels — in greys, as a mask holds. Read only while that layer has a mask.
    */
   paintsMask: boolean
 }

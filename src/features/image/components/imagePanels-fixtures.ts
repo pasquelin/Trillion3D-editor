@@ -59,3 +59,7 @@ export function control(handle: string): HTMLElement {
   if (!found) throw new Error(`no field ${handle}`)
   return found
 }
+
+/** What a control's tooltip says: the sentence that explains it. */
+export const tipOf = (element: Element | null): string =>
+  element?.getAttribute('data-tooltip-content') ?? ''

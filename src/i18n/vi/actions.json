@@ -449,6 +449,8 @@
       "setTool": "Chọn công cụ và cọ của hình ảnh",
       "paintStroke": "Vẽ một nét lên hình ảnh",
       "cloneStroke": "Nhân bản pixel của một layer dọc theo một nét",
+      "healStroke": "Sửa một lớp dọc theo một nét vẽ, từ một nguồn",
+      "spotHealStroke": "Xóa các lỗi của một lớp dọc theo một nét vẽ",
       "blurStroke": "Làm mờ một layer dọc theo một nét",
       "sharpenStroke": "Làm sắc nét một layer dọc theo một nét",
       "erase": "Tẩy trên hình ảnh",

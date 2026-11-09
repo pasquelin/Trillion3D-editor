@@ -866,6 +866,21 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     helpKey: 'commands.canvasToolClone.help',
     defaultBinding: 'KeyS',
   }),
+  // Photoshop's J group: the spot healing brush on J, the healing brush beside it on ⇧J.
+  command({
+    id: 'canvas.toolSpotHeal',
+    scope: 'canvas',
+    titleKey: 'commands.canvasToolSpotHeal.title',
+    helpKey: 'commands.canvasToolSpotHeal.help',
+    defaultBinding: 'KeyJ',
+  }),
+  command({
+    id: 'canvas.toolHeal',
+    scope: 'canvas',
+    titleKey: 'commands.canvasToolHeal.title',
+    helpKey: 'commands.canvasToolHeal.help',
+    defaultBinding: 'Shift+KeyJ',
+  }),
   command({
     id: 'canvas.toolBlur',
     scope: 'canvas',

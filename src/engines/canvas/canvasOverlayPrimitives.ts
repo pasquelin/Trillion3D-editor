@@ -64,8 +64,11 @@ export type ToolChrome = {
   brushMark: BrushMark | null
   /** The line a gradient drag runs along, in document units, until the hand comes up. */
   gradient: { from: Point; to: Point } | null
-  /** Where the clone stamp reads, in document units — crosshaired; null with another tool. */
-  cloneSource: Point | null
+  /**
+   * Where the clone stamp or the healing brush reads, in document units — crosshaired; null with
+   * another tool.
+   */
+  source: Point | null
 }
 export type OverlayScene = {
   viewport: Viewport

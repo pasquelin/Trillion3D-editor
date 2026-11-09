@@ -452,6 +452,8 @@
     "setTool": "b9c728",
     "paintStroke": "1deaa2",
     "cloneStroke": "9ed3af",
+    "healStroke": "d58c4c",
+    "spotHealStroke": "e6d66c",
     "blurStroke": "14db18",
     "sharpenStroke": "78a5eb",
     "erase": "c0465f",
@@ -12492,6 +12494,14 @@
    "clone": "5958b2",
    "cloneHint": "7f2aab",
    "cloneUnset": "555495",
+   "repair": "26b25b",
+   "repairHint": "bc2b3e",
+   "heal": "f5b37e",
+   "healHint": "844448",
+   "healUnset": "c80521",
+   "healOff": "e7fd21",
+   "spotHeal": "ca156c",
+   "spotHealHint": "eac993",
    "retouch": "88b39c",
    "retouchHint": "c8fa68",
    "blur": "d13c9e",
@@ -16773,6 +16783,14 @@
    "canvasToolClone": {
     "title": "160c75",
     "help": "36fc0b"
+   },
+   "canvasToolHeal": {
+    "title": "47c864",
+    "help": "915490"
+   },
+   "canvasToolSpotHeal": {
+    "title": "f30591",
+    "help": "e47078"
    },
    "canvasToolBlur": {
     "title": "6dbaa9",
