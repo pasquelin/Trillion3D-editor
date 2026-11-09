@@ -31,7 +31,15 @@
     "family": "Familie",
     "familyHint": "Was die Generierung erstellt: ein 3D-Modell, ein Bild, eine Textur, ein Himmel…",
     "randomSeedHint": "Zieht zufällig eine Zahl: Dieselbe Seed und dieselben Einstellungen ergeben wieder dasselbe Bild",
-    "removeViewHint": "Entfernt diese Ansicht aus der Liste: Das Modell wird sie nicht erhalten"
+    "removeViewHint": "Entfernt diese Ansicht aus der Liste: Das Modell wird sie nicht erhalten",
+    "picture": "Geöffnetes Bild",
+    "pictureHint": "Was die Generierung vom vordersten Bild erhält: nichts, das ganze Bild so, wie es angezeigt wird, oder nur seine aktive Ebene. Es wird beim Klick auf Generieren erneut übernommen, und das Ergebnis kommt als neue Ebene dieses Bildes zurück.",
+    "pictureNone": "Keine",
+    "pictureWhole": "Das ganze Bild",
+    "pictureLayer": "Die aktive Ebene",
+    "sourceFrom_picture": "Aus dem geöffneten Bild",
+    "sourceMask": "Maske: Weiß wird neu gemalt",
+    "dropPictureHint": "Gibt das geöffnete Bild und seine Maske nicht mehr an die Generierung weiter"
   },
   "models": {
     "planLocked": "Nicht im Abonnement",
@@ -43,7 +51,8 @@
     "3d": "3D",
     "audio": "Audio",
     "texture": "Textur",
-    "skybox": "Himmel"
+    "skybox": "Himmel",
+    "retouch": "Bildretusche"
   },
   "capabilities": {
     "txt2img": "Text zu Bild",
@@ -68,7 +77,10 @@
     "controlnet_texture": "Texturführung",
     "reference_texture": "Referenztextur",
     "txt2skybox": "Text zu Panorama",
-    "img2skybox": "Bild zu Panorama"
+    "img2skybox": "Bild zu Panorama",
+    "upscale": "Hochskalieren",
+    "cutout": "Freistellung",
+    "vectorize": "Vektorisierung"
   },
   "accounts": {
     "name": "Name",

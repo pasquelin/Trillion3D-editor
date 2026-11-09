@@ -31,7 +31,15 @@
     "family": "Họ",
     "familyHint": "Lần tạo sẽ làm ra: một mô hình 3D, một hình ảnh, một texture, một bầu trời…",
     "randomSeedHint": "Chọn một số ngẫu nhiên: cùng seed và cùng cài đặt sẽ cho lại cùng hình ảnh",
-    "removeViewHint": "Gỡ khung nhìn này khỏi danh sách: mô hình sẽ không nhận nó"
+    "removeViewHint": "Gỡ khung nhìn này khỏi danh sách: mô hình sẽ không nhận nó",
+    "picture": "Hình ảnh đang mở",
+    "pictureHint": "Phần nào của hình ảnh ở phía trước mà quá trình tạo sinh nhận được: không có gì, toàn bộ hình ảnh như đang hiển thị, hoặc riêng layer đang hoạt động. Hình ảnh được lấy lại khi bạn nhấn Tạo, và kết quả quay về thành một layer mới của hình ảnh đó.",
+    "pictureNone": "Không",
+    "pictureWhole": "Toàn bộ hình ảnh",
+    "pictureLayer": "Layer đang hoạt động",
+    "sourceFrom_picture": "Lấy từ hình ảnh đang mở",
+    "sourceMask": "Mặt nạ: vùng trắng được vẽ lại",
+    "dropPictureHint": "Ngừng đưa hình ảnh đang mở cho quá trình tạo sinh, cùng với mặt nạ của nó"
   },
   "models": {
     "planLocked": "Không trong kế hoạch của bạn",
@@ -43,7 +51,8 @@
     "3d": "3D",
     "audio": "Âm thanh",
     "texture": "Texture",
-    "skybox": "Bầu trời"
+    "skybox": "Bầu trời",
+    "retouch": "Chỉnh sửa hình ảnh"
   },
   "capabilities": {
     "txt2img": "Văn bản sang hình ảnh",
@@ -68,7 +77,10 @@
     "controlnet_texture": "Hướng dẫn texture",
     "reference_texture": "Tham chiếu texture",
     "txt2skybox": "Văn bản sang panorama",
-    "img2skybox": "Hình ảnh sang panorama"
+    "img2skybox": "Hình ảnh sang panorama",
+    "upscale": "Nâng độ phân giải",
+    "cutout": "Loại bỏ nền",
+    "vectorize": "Vectơ hóa"
   },
   "accounts": {
     "name": "Tên",

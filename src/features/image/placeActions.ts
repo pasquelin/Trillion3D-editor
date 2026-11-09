@@ -4,6 +4,7 @@ import { act, defineAction, type ActionDef } from '@/core/actions/registry'
 import { IDENTITY, pixelLayer, type PixelLayer } from '@/engines/canvas/canvasState'
 import { addLayer } from '@/engines/canvas/commands'
 import { containIn } from '@/engines/canvas/viewport'
+import type { Point } from '@/engines/core/geometry'
 import { mountedAssetPicker } from '@/features/shell/assetPicker'
 import { frontPathOf } from '@/features/shell/documents'
 import { newId } from '@/helpers/ids'
@@ -22,6 +23,22 @@ import { pictureSizeOf } from './pictureSize'
  * « Image… » row. The layer names its picture (`PixelLayer.source`), which the engine draws into
  * it when it is born: a picture larger than the one it lands in is shrunk to fit inside it.
  */
+
+/**
+ * A new pixel layer drawing the project's picture `source`, named `name`, moved by `shift` from
+ * where the engine lays it — centred, shrunk to fit inside the picture unless `fit` is false.
+ * What Place adds, and a generation's result landing in a picture (`aiLanding.ts`).
+ */
+export const placedLayer = (
+  source: string,
+  name: string,
+  { fit = true, shift = { x: 0, y: 0 } }: { fit?: boolean; shift?: Point } = {},
+): PixelLayer => ({
+  ...pixelLayer(newId(), name),
+  source,
+  ...(fit ? {} : { fit: false }),
+  transform: { ...IDENTITY, ...shift },
+})
 
 export const PLACE_ACTIONS: ActionDef[] = [
   defineAction({
@@ -58,16 +75,10 @@ export const PLACE_ACTIONS: ActionDef[] = [
         x: x !== undefined && laid ? x - laid.x : 0,
         y: y !== undefined && laid ? y - laid.y : 0,
       }
-      const id = newId()
-      const layer: PixelLayer = {
-        ...pixelLayer(id, stemOf(placed)),
-        source: placed,
-        ...(fit ? {} : { fit: false }),
-        transform: { ...IDENTITY, ...shift },
-      }
+      const layer = placedLayer(placed, stemOf(placed), { fit, shift })
       edit.step(() => addLayer(layer), `${placed} could not be placed`)
       useCanvasViews.getState().setTool(edit.at(), 'move')
-      return { layerId: id, ...(await report(edit.at())) }
+      return { layerId: layer.id, ...(await report(edit.at())) }
     },
   }),
 ]

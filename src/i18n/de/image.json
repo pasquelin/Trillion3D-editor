@@ -604,7 +604,8 @@
     "scaleHint": "Tastet das gesamte Bild und jede Ebene neu ab: Die Pixel selbst werden skaliert, nichts wird abgeschnitten. Für eine genaue Größe: Details › Bild, mit aktiviertem Neu abtasten.",
     "layerStyles": "Ebenenstile",
     "clearStyles": "Stile löschen",
-    "clearStylesHint": "Entfernt alle Stile der aktiven Ebene samt ihren Einstellungen in einem Rückgängig-Schritt; ihre Pixel ändern sich nicht"
+    "clearStylesHint": "Entfernt alle Stile der aktiven Ebene samt ihren Einstellungen in einem Rückgängig-Schritt; ihre Pixel ändern sich nicht",
+    "ai": "KI-Retuschen"
   },
   "layerStyle": {
     "add": "Stil hinzufügen",
@@ -801,5 +802,43 @@
       "float": "Dieser Filter liest Töne zwischen 0 und 1: Bei einem Bild aus Gleitkommazahlen (.hdr, .exr) würde er das Licht über 1 abschneiden. Diese behalten es: {{names}}."
     },
     "pending": "Wird auf dem Bild so angezeigt, wie er angewendet wird, ohne dass schon etwas geschrieben wird: ✓ in der Optionsleiste wendet ihn an, ✕ verwirft ihn. Ein anderes Werkzeug wählen oder das Bild bearbeiten verwirft ihn ebenfalls."
+  },
+  "imageAi": {
+    "regenerate": "Auswahl neu generieren",
+    "regenerateHint": "Lässt das für die Innenretusche gewählte Modell die Auswahl neu malen: Die Auswahl wird zur Maske (Weiß wird neu gemalt, der weiche Rand bleibt erhalten). Bereitet den Generator vor, vor Generieren wird nichts berechnet; das Ergebnis kommt als neue Ebene über die aktive Ebene.",
+    "extend": "Bild erweitern…",
+    "extendHint": "Vergrößert den Bildrahmen um die gewählten Ränder und bereitet dann das Erweiterungsmodell vor, um den neuen Rand zu malen. Vor Generieren wird nichts berechnet; das Ergebnis kommt als neue Ebene über die aktive Ebene.",
+    "cutout": "Freistellen",
+    "cutoutHint": "Bereitet das Freistellungsmodell für das auf eine Ebene reduzierte Bild vor: Es gibt das Motiv auf transparentem Hintergrund zurück. Vor Generieren wird nichts berechnet; das Ergebnis kommt als neue Ebene über die aktive Ebene.",
+    "upscale": "Pixel vergrößern",
+    "upscaleHint": "Bereitet das Vergrößerungsmodell für das auf eine Ebene reduzierte Bild vor, mit dem Faktor, den es anbietet. Vor Generieren wird nichts berechnet; bei Ankunft nimmt das Bild die Größe des Ergebnisses an, und dieses wird als neue Ebene über die aktive Ebene gesetzt, in einem einzigen Rückgängig-Schritt.",
+    "vectorize": "Vektorisieren",
+    "vectorizeHint": "Bereitet das Vektorisierungsmodell für das auf eine Ebene reduzierte Bild vor: Es zeichnet es mit klaren Flächen neu, wiedergegeben als Pixel. Vor Generieren wird nichts berechnet; das Ergebnis kommt als neue Ebene über die aktive Ebene.",
+    "needs": {
+      "key": "Fügen Sie zuerst einen Scenario-API-Schlüssel hinzu (Einstellungen › API-Schlüssel).",
+      "float": "Dieses Bild enthält Licht in Gleitkommazahlen (.hdr, .exr): Modelle nehmen und liefern Bilder in Bytes, was das Licht oberhalb von 1 abschneiden würde.",
+      "pixels": "Die aktive Ebene ist eine Gruppe oder eine Einstellungsebene: Sie hat keine Pixel, die dem Modell gegeben werden könnten. Wählen Sie eine Pixel-, Text- oder Formebene."
+    },
+    "layerRegenerate": "Neu generiert",
+    "layerExtend": "Erweitert",
+    "layerCutout": "Freistellung",
+    "layerUpscale": "Vergrößert",
+    "layerVectorize": "Vektorisiert",
+    "landedAside": "„{{name}}“ kommt nicht in sein Bild zurück, das seither geschlossen ist: das Ergebnis bleibt im Projekt ({{files}}).",
+    "landFailed": "{{file}} konnte nicht in {{picture}} abgelegt werden: Die Datei bleibt im Projekt.",
+    "extendTitle": "Bild erweitern",
+    "marginTop": "Oben",
+    "marginTopHint": "Wie viele Pixel das Modell über dem Bild hinzufügt",
+    "marginRight": "Rechts",
+    "marginRightHint": "Wie viele Pixel das Modell rechts vom Bild hinzufügt",
+    "marginBottom": "Unten",
+    "marginBottomHint": "Wie viele Pixel das Modell unter dem Bild hinzufügt",
+    "marginLeft": "Links",
+    "marginLeftHint": "Wie viele Pixel das Modell links vom Bild hinzufügt",
+    "grownSize": "{{from}} → {{to}}",
+    "needsMargin": "Geben Sie mindestens einer Seite einen Rand.",
+    "tooLarge": "Erweitert würde das Bild {{max}} Pixel pro Seite überschreiten, das größte Maß, das ein Bild haben kann.",
+    "prepare": "Vorbereiten",
+    "prepareHint": "Vergrößert den Bildrahmen (ein Rückgängig-Schritt) und öffnet den Generator mit dem Erweiterungsmodell, dem Bild und der Maske des Randes bereits ausgefüllt. Vor Generieren wird nichts berechnet."
   }
 }

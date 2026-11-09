@@ -12,6 +12,9 @@ import {
 import { resolveCapability, type CapabilityChoice } from '@/generation/capabilityResolver'
 import { act } from '@/core/actions/registry'
 import { useContentStore } from '@/features/content/contentStore'
+import { offeredInputs, offerOf, usePictureOffer } from '@/features/image/pictureOffer'
+import { useFrontPath } from '@/features/shell/documents'
+import { useCanvases } from '@/stores/canvases'
 import { useGeneration } from '@/stores/generation'
 import { latestGenerationIds, useJobs } from '@/stores/jobs'
 import { useProjectStore } from '@/stores/project'
@@ -28,10 +31,13 @@ const fileOf = (path: string) => ({ path, name: basename(path), kind: assetKindO
 
 const takesInput = (path: string): boolean => mediumOfKind(assetKindOf(path)) !== null
 
+const NOTHING_OFFERED: readonly GenerationInput[] = []
+
 /**
- * Gathers what is at hand — the files picked in the Content Browser, then what the last
- * generation produced — and works out the operation it points at. Ported from AI Desktop Studio's
- * `useGenerationContext`; the family is the panel's own choice (`useGeneration`), not a workspace.
+ * Gathers what is at hand — what the picture in front hands over (its pixels, a model edit's
+ * mask), the files picked in the Content Browser, then what the last generation produced — and
+ * works out the operation it points at. Ported from AI Desktop Studio's `useGenerationContext`;
+ * the family is the panel's own choice (`useGeneration`), not a workspace.
  */
 export function useGenerationContext(forced: AiRoleId | null): GenerationContext {
   const chosenFamily = useGeneration(state => state.family)
@@ -42,14 +48,22 @@ export function useGenerationContext(forced: AiRoleId | null): GenerationContext
   // The open project's own results: another project's files are not paths of this one.
   const projectPath = useProjectStore(state => state.record?.id ?? null)
   const produced = useJobs(state => latestGenerationIds(state, projectPath))
+  // The picture in front's reading: an offer is its own while that picture is in front alone.
+  const picture = useFrontPath('image')
+  const reading = useCanvases(state =>
+    picture === null ? null : (state.entries[picture]?.generation ?? null),
+  )
+  const offer = usePictureOffer(state => offerOf(state.offer, reading))
+  const offered = useMemo(() => (offer ? offeredInputs(offer) : NOTHING_OFFERED), [offer])
 
   const inputs = useMemo(
     () =>
       availableInputsOf({
+        offered,
         selectedFiles: picked.map(fileOf),
         results: produced.map(fileOf),
       }),
-    [picked, produced],
+    [offered, picked, produced],
   )
 
   const withdraw = useCallback((input: WithdrawableInput) => {

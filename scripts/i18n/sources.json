@@ -543,7 +543,8 @@
     "repeatFilter": "1ac662",
     "showFilter": "6b7940",
     "setFilter": "c12afe",
-    "cancelFilter": "f606f2"
+    "cancelFilter": "f606f2",
+    "prepareAiEdit": "38b039"
    },
    "sound": {
     "setRealtime": "107588",
@@ -612,7 +613,8 @@
     "aim": "902d33",
     "prepare": "e8b043",
     "readArmedGeneration": "61200f",
-    "submit": "f994ce"
+    "submit": "f994ce",
+    "usePicture": "1f7191"
    },
    "cost": {
     "estimate": "616fca"
@@ -12123,7 +12125,15 @@
    "family": "a498b1",
    "familyHint": "3e4931",
    "randomSeedHint": "a98e1a",
-   "removeViewHint": "c59e89"
+   "removeViewHint": "c59e89",
+   "picture": "58bba3",
+   "pictureHint": "c4eee5",
+   "pictureNone": "4c7e35",
+   "pictureWhole": "5c4006",
+   "pictureLayer": "c5ae30",
+   "sourceFrom_picture": "eb03f0",
+   "sourceMask": "5f995c",
+   "dropPictureHint": "aac5d1"
   },
   "models": {
    "planLocked": "6db02a",
@@ -12135,7 +12145,8 @@
    "3d": "f35988",
    "audio": "ee3430",
    "texture": "6a448f",
-   "skybox": "67392d"
+   "skybox": "67392d",
+   "retouch": "71947a"
   },
   "capabilities": {
    "txt2img": "112b61",
@@ -12160,7 +12171,10 @@
    "controlnet_texture": "9f1223",
    "reference_texture": "1013a1",
    "txt2skybox": "c4e614",
-   "img2skybox": "063097"
+   "img2skybox": "063097",
+   "upscale": "a63cba",
+   "cutout": "7f83e5",
+   "vectorize": "7eccb3"
   },
   "accounts": {
    "name": "eb2c90",
@@ -13143,7 +13157,8 @@
    "scaleHint": "049cff",
    "layerStyles": "e0d472",
    "clearStyles": "445c10",
-   "clearStylesHint": "d6e42f"
+   "clearStylesHint": "d6e42f",
+   "ai": "4923ef"
   },
   "layerStyle": {
    "add": "b9b12d",
@@ -13340,6 +13355,44 @@
     "float": "7615d1"
    },
    "pending": "8a745e"
+  },
+  "imageAi": {
+   "regenerate": "2931f2",
+   "regenerateHint": "8cc5b4",
+   "extend": "454827",
+   "extendHint": "d77310",
+   "cutout": "bde023",
+   "cutoutHint": "70dfe2",
+   "upscale": "b4dce4",
+   "upscaleHint": "dec2b8",
+   "vectorize": "9e2f06",
+   "vectorizeHint": "3ff32b",
+   "needs": {
+    "key": "548785",
+    "float": "6ced2d",
+    "pixels": "bea8cd"
+   },
+   "layerRegenerate": "3d42cd",
+   "layerExtend": "5660ee",
+   "layerCutout": "7f83e5",
+   "layerUpscale": "51ea2b",
+   "layerVectorize": "26576f",
+   "landedAside": "9e08e5",
+   "landFailed": "e7bbfb",
+   "extendTitle": "ff48eb",
+   "marginTop": "7e0bbd",
+   "marginTopHint": "54f6ec",
+   "marginRight": "bb8c39",
+   "marginRightHint": "147c2b",
+   "marginBottom": "6123d4",
+   "marginBottomHint": "9e08a8",
+   "marginLeft": "e6d2ed",
+   "marginLeftHint": "ae582b",
+   "grownSize": "0e492e",
+   "needsMargin": "46b465",
+   "tooLarge": "66d1a6",
+   "prepare": "54e46c",
+   "prepareHint": "a78028"
   },
   "imageView": {
    "zoom": "c1e566",

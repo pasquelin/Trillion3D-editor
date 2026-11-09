@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { activeProvidersOf, type AccountSummary } from '@shared/domain/account'
-import { cloudsOfFamily } from '@shared/domain/aiCloud'
+import { servesFamily } from '@shared/domain/aiCloud'
 import { isFinished, type Job } from '@shared/domain/job'
 import { messageOf } from '@shared/guards'
 import { partsOfRole, type AiRoleId } from '@shared/domain/aiRole'
@@ -16,7 +16,8 @@ import { useGenerationContext } from '@/hooks/useGenerationContext'
 import { usePlanAccess } from '@/hooks/usePlanAccess'
 import { usePlanRefusal } from '@/hooks/usePlanRefusal'
 import { failureOf } from '@/services/failureMessage'
-import { projectFileValue } from '@/services/provider/assetInputs'
+import { claimForPicture } from '@/features/image/aiLanding'
+import { refreshOffer } from '@/features/image/pictureOffer'
 import { MissingCredentials } from '@/features/shell/MissingCredentials'
 import { NoProject } from '@/features/shell/NoProject'
 import { useAccounts } from '@/stores/accounts'
@@ -24,7 +25,7 @@ import { useGeneration } from '@/stores/generation'
 import { useJobs } from '@/stores/jobs'
 import { useModels } from '@/stores/models'
 import { useProjectStore } from '@/stores/project'
-import type { GenerationInput } from '@/generation/generationInputs'
+import { sourcesFor } from '@/generation/generationInputs'
 import { generatorChanged, generatorHost } from '../../generatorBridge'
 import { GeneratorForm } from './GeneratorForm'
 
@@ -91,7 +92,10 @@ function GeneratorBody() {
       inFlight.current = true
       setSubmitting(true)
       try {
+        // The picture in front handed over as it is now; its result lands back in it.
+        await refreshOffer(values)
         const job = await submit({ id: modelId }, values, name)
+        if (role) claimForPicture(job.id, values, role)
         setRunningId(job.id)
         return job
       } finally {
@@ -99,7 +103,7 @@ function GeneratorBody() {
         setSubmitting(false)
       }
     },
-    [modelId, submit, name],
+    [modelId, submit, name, role],
   )
 
   // What the form on screen holds is sendable only while that form is up: a model being read
@@ -202,30 +206,6 @@ function GeneratorBody() {
   )
 }
 
-/**
- * The context's files, poured into the model's own picture and mesh fields, first fit first: a
- * picked picture fills the first image field, a picked model the first mesh field. Never a mask,
- * as in ADS: a picked picture is a source, and a mask folded out of sight would run on a photo.
- */
-function sourcesFor(
-  fields: readonly FieldDescriptor[],
-  inputs: readonly GenerationInput[],
-): FormValues {
-  const values: FormValues = {}
-  const left = [...inputs]
-  for (const field of fields) {
-    const medium = field.kind === 'image' ? 'image' : field.kind === 'mesh' ? 'mesh' : null
-    if (medium === null || field.maskFrom !== undefined) continue
-    const index = left.findIndex(input => input.kind === medium)
-    const [taken] = index < 0 ? [] : left.splice(index, 1)
-    if (!taken) continue
-    values[field.key] = field.repeated
-      ? [projectFileValue(taken.path)]
-      : projectFileValue(taken.path)
-  }
-  return values
-}
-
 /** What stands between the panel and its form: no key for this family, or no project. */
 function generatorBlocker(
   family: ModelFamily,
@@ -234,7 +214,7 @@ function generatorBlocker(
   t: TFunction,
 ): ReactNode {
   const held = activeProvidersOf(accounts)
-  if (!cloudsOfFamily(family).some(cloud => held.has(cloud))) {
+  if (!servesFamily(held, family)) {
     return <MissingCredentials icon={mdiCreationOutline} />
   }
   if (!hasProject) {
