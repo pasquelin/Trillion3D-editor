@@ -5,6 +5,7 @@ import { modelImageOf, modelImagePath } from '@/model/modelImage'
 import { quatOf } from '@/model/transforms'
 import { GltfFileError, glb, heldBuffer, jsonRecord, jsonRecords, openGltf } from './gltfContainer'
 import { gltfImages, textureImages } from './gltfImages'
+import { PHYSICAL_EXTENSIONS } from './gltfScene'
 import { geometryBounds, type GeometryBlock } from './geometryBlocks'
 
 /**
@@ -115,6 +116,16 @@ function gltfMaterial(base: Json, desc: MaterialDesc, textures: MaterialTextures
       moved,
     ),
   )
+  // A physical field over what else the file's extension holds (its maps, a volume's colour); a
+  // field at its default, or a surface no longer physical, leaves the extension without it.
+  for (const { field, extension, factor, none } of PHYSICAL_EXTENSIONS) {
+    const value = desc.kind === 'physical' ? desc[field] : undefined
+    const kept = Object.entries(jsonRecord(extensions[extension])).filter(([key]) => key !== factor)
+    const fields = value === undefined || value === none ? kept : [...kept, [factor, value]]
+    extensions[extension] = Object.fromEntries(fields)
+  }
+  for (const { extension } of PHYSICAL_EXTENSIONS)
+    if (!Object.keys(jsonRecord(extensions[extension])).length) extensions[extension] = undefined
   if (desc.kind === 'basic') extensions.KHR_materials_unlit = {}
   const strength = desc.emissiveIntensity ?? 1
   if (desc.emissive && strength !== 1)
@@ -129,7 +140,9 @@ function gltfMaterial(base: Json, desc: MaterialDesc, textures: MaterialTextures
     occlusionTexture: map('aoMap', occlusion),
     emissiveTexture: map('emissiveMap', emissive),
     emissiveFactor: desc.emissive ? hexToLinear(desc.emissive) : undefined,
-    extensions: Object.keys(extensions).length ? extensions : undefined,
+    extensions: Object.values(extensions).some(value => value !== undefined)
+      ? extensions
+      : undefined,
   }
 }
 

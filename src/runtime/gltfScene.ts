@@ -68,6 +68,62 @@ const SLOTS: Record<string, (keyof MaterialDesc)[]> = {
   emissive: ['emissiveMap'],
 }
 
+/** A physical field the level's material takes from one number of a glTF material extension. */
+type PhysicalField = 'transmission' | 'ior' | 'thickness' | 'clearcoat' | 'clearcoatRoughness'
+
+/**
+ * The physical fields glTF keeps in material extensions: the extension, its number, the value it
+ * means when absent and the range the level's field takes. Read here, written by
+ * `gltfSceneWrite.ts`: glass (transmission, index, thickness) and varnish.
+ */
+export const PHYSICAL_EXTENSIONS: readonly {
+  field: PhysicalField
+  extension: string
+  factor: string
+  none: number
+  range: [number, number]
+}[] = [
+  {
+    field: 'transmission',
+    extension: 'KHR_materials_transmission',
+    factor: 'transmissionFactor',
+    none: 0,
+    range: [0, 1],
+  },
+  { field: 'ior', extension: 'KHR_materials_ior', factor: 'ior', none: 1.5, range: [1, 3] },
+  {
+    field: 'thickness',
+    extension: 'KHR_materials_volume',
+    factor: 'thicknessFactor',
+    none: 0,
+    range: [0, Infinity],
+  },
+  {
+    field: 'clearcoat',
+    extension: 'KHR_materials_clearcoat',
+    factor: 'clearcoatFactor',
+    none: 0,
+    range: [0, 1],
+  },
+  {
+    field: 'clearcoatRoughness',
+    extension: 'KHR_materials_clearcoat',
+    factor: 'clearcoatRoughnessFactor',
+    none: 0,
+    range: [0, 1],
+  },
+]
+
+/** The physical fields a material's `extensions` give; none for a material without them. */
+function physicalOf(extensions: Json): Partial<Pick<MaterialDesc, PhysicalField>> {
+  const found: Partial<Pick<MaterialDesc, PhysicalField>> = {}
+  for (const { field, extension, factor, range } of PHYSICAL_EXTENSIONS) {
+    const value = jsonRecord(extensions[extension])[factor]
+    if (typeof value === 'number') found[field] = clamp(value, ...range)
+  }
+  return found
+}
+
 /** Material `index` of the file as the level describes one; glTF's default material for none. */
 function materialOf(
   json: Json,
@@ -82,8 +138,12 @@ function materialOf(
   const emissive = numbers(material.emissiveFactor, [0, 0, 0])
   const strength = jsonRecord(extensions.KHR_materials_emissive_strength).emissiveStrength
   const opacity = material.alphaMode === 'BLEND' ? (base[3] ?? 1) : 1
+  const physical = physicalOf(extensions)
+  const unlit = 'KHR_materials_unlit' in extensions
   const desc: MaterialDesc = {
-    ...('KHR_materials_unlit' in extensions ? { kind: 'basic' } : {}),
+    // Glass and varnish are the physical surface's: an unlit one shows neither.
+    ...(unlit ? { kind: 'basic' } : Object.keys(physical).length ? { kind: 'physical' } : {}),
+    ...(unlit ? {} : physical),
     color: colourFromLinearRgb(base),
     roughness: clamp(Number(pbr.roughnessFactor ?? 1), 0, 1),
     metalness: clamp(Number(pbr.metallicFactor ?? 1), 0, 1),
