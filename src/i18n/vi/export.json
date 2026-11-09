@@ -6,6 +6,7 @@
     "hlodBuilding": "HLOD của {{scenes}} vẫn đang được xây dựng: việc xuất lấy HLOD đã hoàn thành gần nhất của mỗi cảnh.",
     "compileFailed": "Chưa xuất game: lần biên dịch gần nhất của {{model}} đã thất bại ({{reason}}), và game sẽ giao một mô hình không còn khớp với nguồn của nó. Hãy biên dịch lại, rồi xuất.",
     "compileCancelled": "Chưa xuất game: lần biên dịch gần nhất của {{model}} đã bị dừng, và game sẽ giao một mô hình không còn khớp với nguồn của nó. Hãy biên dịch lại, rồi xuất.",
+    "behindHlod": "Chưa xuất game: việc biên dịch {{models}} đang chờ đến lượt sau HLOD của {{scene}}, và HLOD này có thể tính tới nửa giờ — trang chỉ biên dịch một việc tại một thời điểm. Hãy đợi nó kết thúc, hoặc dừng nó trong cửa sổ Biên dịch mô hình, rồi xuất.",
     "unsaved": {
       "title": "Lưu trước khi xuất?",
       "body": "Việc xuất lấy các tệp đúng như đã lưu. Các tài liệu này có thay đổi chưa được lưu: {{files}}",
