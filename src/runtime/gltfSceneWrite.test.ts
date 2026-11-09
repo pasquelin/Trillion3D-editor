@@ -120,6 +120,41 @@ describe('a model written back from its scene', () => {
     expect(json.extensionsRequired).toEqual(['EXT_texture_webp'])
   })
 
+  it('reads glass as a physical surface and writes it back over what else its extensions hold', () => {
+    const glass = car({
+      materials: [
+        {
+          name: 'Paint',
+          extensions: {
+            KHR_materials_transmission: { transmissionFactor: 0.85 },
+            KHR_materials_volume: { thicknessFactor: 0.1, attenuationDistance: 2 },
+          },
+        },
+        { name: 'Tyre' },
+      ],
+    })
+    const { level, blocks } = opened(glass)
+    const paint = level.actors.find(actor => actor.kind === 'mesh' && actor.materialShare === '0')
+    expect(paint?.kind === 'mesh' && paint.material).toMatchObject({
+      kind: 'physical',
+      transmission: 0.85,
+      thickness: 0.1,
+    })
+    const clearer: Level = {
+      ...level,
+      actors: level.actors.map(actor =>
+        actor.kind === 'mesh' && actor.materialShare === '0'
+          ? { ...actor, material: { ...actor.material, transmission: 0.5, thickness: 0 } }
+          : actor,
+      ),
+    }
+    const [kept] = jsonRecords(openGltf(written(clearer, blocks, glass)).json.materials)
+    expect(kept?.extensions).toEqual({
+      KHR_materials_transmission: { transmissionFactor: 0.5 },
+      KHR_materials_volume: { attenuationDistance: 2 },
+    })
+  })
+
   it('refuses a file whose animations the scene does not hold', () => {
     const { level, blocks } = opened(car())
     expect(() =>
