@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 /**
  * The catalogue is read at start-up by MCP and WebMCP, every tool at once; what the heavy actions
@@ -22,16 +22,36 @@ vi.mock('@/features/compile/sourceObjects', watched('compile/sourceObjects'))
 vi.mock('@/features/compile/modelTarget', watched('compile/modelTarget'))
 vi.mock('@/runtime/game', watched('runtime/game'))
 
+beforeAll(async () => {
+  const { registerAllActions } = await import('./catalog')
+  registerAllActions()
+})
+
 describe('the action catalogue', () => {
   it('lists every action with its description and input, its runner left for its first call', async () => {
-    const { registerAllActions } = await import('./catalog')
     const { allActions, toolDescriptors } = await import('./registry')
-    registerAllActions()
     const names = allActions().map(action => action.name)
     expect(names).toContain('compile.model')
     expect(names).toContain('compile.setObjectSettings')
     expect(names).toContain('play.start')
     expect(toolDescriptors()).toHaveLength(names.length)
     expect([...loaded]).toEqual([])
+  })
+
+  // `LeavingAnswer`'s rule, and `UnsavedAnswer`'s: what can save or drop unsaved work never says it
+  // only reads or edits.
+  it('rates every action that settles unsaved work at least files', async () => {
+    const { actionNamed, toolDescriptors } = await import('./registry')
+    const settling = toolDescriptors().filter(
+      tool => 'saveFirst' in Object(tool.inputSchema.properties),
+    )
+    expect(settling.map(tool => tool.action)).toEqual(
+      expect.arrayContaining(['editor.closeDocument', 'project.close', 'export.game']),
+    )
+    const light = settling.filter(tool => {
+      const risk = actionNamed(tool.action)?.risk
+      return risk === 'read' || risk === 'edit'
+    })
+    expect(light.map(tool => tool.action)).toEqual([])
   })
 })

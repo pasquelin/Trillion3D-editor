@@ -120,6 +120,15 @@ is done by hand.
   manifest, scripts' strings); `followed` lists them. An open document follows its file, tab,
   unsaved edits and history included. `from` may list several paths, moved together into the
   folder `to` in one batch.
+- The centre's tabs: `editor.state` lists them (`documents`: kind, path, title, unsaved work).
+  `editor.closeDocument {path, kind?, others?}` closes one (`"level"` for the scene, `kind` for one
+  view of a file open twice, `others: true` for all the others). A tab holding unsaved work is
+  never closed silently: the agent passes `saveFirst` or `discardUnsaved`, else the call is
+  refused and nothing closes. Two views of one file both holding unsaved work among the tabs to
+  close (without `kind`, or with `others: true`) are refused: saved one after the other, the
+  second would write over the first; close them one at a time, with `kind`. The answer gives
+  `closed`, `open` and, for a tab gone meanwhile, `notes`. Every action taking
+  `saveFirst` / `discardUnsaved` is at least of risk `files`.
 
 Good first calls are `editor_state`, `editor_listActions` and `project_templates`. Agents check
 their work with `viewport_screenshot`, which returns a picture. A refused action answers as a tool

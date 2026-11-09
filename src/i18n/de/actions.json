@@ -95,6 +95,7 @@
       "clearLog": "Protokoll leeren",
       "showPanel": "Panel anzeigen",
       "showDocument": "Ein Dokument in den Vordergrund holen",
+      "closeDocument": "Dokument-Tab schließen",
       "setMode": "Modus wechseln",
       "help": "Trillion3D-Hilfe (Website)",
       "getBindings": "Tastenkürzel und Maus lesen",

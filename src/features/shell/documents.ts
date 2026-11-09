@@ -12,7 +12,7 @@ import { modelNameOf } from '@/model/compiledModel'
 import { assetKindOf } from '@/model/project'
 import { DOUBLE_CLICK_WINDOW } from '@/hooks/useDeferredPress'
 import { documentIsMarkedModified, forgetModified, noteModified } from '@/stores/documentModified'
-import { basename } from '@/vfs/types'
+import { basename, normalizePath } from '@/vfs/types'
 
 /**
  * The documents open in the centre, as Dockview tabs: the level viewport, and one tab per file
@@ -58,6 +58,9 @@ export type DocumentKind =
   | 'model'
 
 export type DocumentParams = { path: string }
+
+/** What a tab holds: its kind, and the project path of its file. */
+export type HeldDocument = { kind: DocumentKind; path: string }
 
 export const DOCUMENT_KINDS: readonly DocumentKind[] = [
   'level',
@@ -215,8 +218,21 @@ export function layoutDocuments(width: number, height: number): void {
     if (panel.api.renderer === 'always' && panel.api.isVisible) placeOverlay(panel)
 }
 
+/**
+ * A tab's id: its kind and its file, written as every tab writes it (`normalizePath`), however the
+ * path comes — a mark or a lookup by a loosely written path finds its tab. A path climbing above
+ * the project names no tab, and is kept as given: whatever reads that file refuses it, with why.
+ */
 export function documentId(kind: DocumentKind, path: string): string {
-  return kind === 'level' ? 'level' : `${kind}:${path}`
+  return kind === 'level' ? 'level' : `${kind}:${tabPath(path)}`
+}
+
+function tabPath(path: string): string {
+  try {
+    return normalizePath(path)
+  } catch {
+    return path
+  }
 }
 
 /**
@@ -246,12 +262,16 @@ export const frontPathOf = (kind: DocumentKind): string | null =>
 export const useFrontPath = (kind: DocumentKind): string | null =>
   useFrontDocument(state => pathOfKind(state.id, kind))
 
-/** What a tab holds, read off the tab itself: its kind is its id's prefix, its path a param. */
-export function documentOf(id: string): { kind: DocumentKind; path: string } | null {
+/** What an open tab holds, read off the tab itself: its kind is its id's prefix, its path a param. */
+export function documentOf(id: string): HeldDocument | null {
   const kind = documentIdParts(id)?.kind
   const path: unknown = api?.getPanel(id)?.params?.path
   return kind && typeof path === 'string' ? { kind, path } : null
 }
+
+/** Whether a tab holds `document` still: the same kind, the same file. */
+export const holdsStill = (now: HeldDocument | null, document: HeldDocument): boolean =>
+  now?.kind === document.kind && now.path === document.path
 
 /**
  * A file's name on its tab, as the Content Browser writes it: a document (a level, a script, an
@@ -269,7 +289,10 @@ export function fileTitleOf(path: string): string {
 const titleOf = (kind: DocumentKind, path: string): string =>
   kind === 'character' ? modelNameOf(path) : fileTitleOf(path)
 
-/** What a document's tab is made of, wherever it lands. */
+/**
+ * What a document's tab is made of, wherever it lands. Its path comes written as every tab writes
+ * it: each way in normalizes it once (`openDocument`, `openDocumentBehind`, `replaceTab`).
+ */
 const tabOf = (kind: DocumentKind, path: string, title = titleOf(kind, path)) => ({
   id: documentId(kind, path),
   component: kind,
@@ -279,7 +302,12 @@ const tabOf = (kind: DocumentKind, path: string, title = titleOf(kind, path)) =>
 })
 
 /** Opens (or brings forward) a document tab, in the group in front. */
-export function openDocument(kind: DocumentKind, path: string, title = titleOf(kind, path)): void {
+export function openDocument(
+  kind: DocumentKind,
+  given: string,
+  title = titleOf(kind, given),
+): void {
+  const path = normalizePath(given)
   whenReady(() => {
     if (!api) return
     // A sequence previews in the level's viewport: the level comes to the front of its group
@@ -305,7 +333,8 @@ export function openDocument(kind: DocumentKind, path: string, title = titleOf(k
  * Lays a tab down behind the one in front, where a file view stays undrawn until it is shown: a
  * visit's remembered tabs are not each loaded on the way to the one that was in front.
  */
-export function openDocumentBehind(kind: DocumentKind, path: string): void {
+export function openDocumentBehind(kind: DocumentKind, given: string): void {
+  const path = normalizePath(given)
   whenReady(() => {
     if (!api || api.getPanel(documentId(kind, path))) return
     api.addPanel({
@@ -346,7 +375,8 @@ export function moveDocumentTab(id: string, path: string): void {
 }
 
 /** Lays `kind`'s tab of `path` where tab `id` stands, and takes `id` away. */
-function replaceTab(id: string, kind: DocumentKind, path: string): void {
+function replaceTab(id: string, kind: DocumentKind, given: string): void {
+  const path = normalizePath(given)
   const panel = api?.getPanel(id)
   if (!api || !panel) return
   const { group } = panel
@@ -376,8 +406,9 @@ export function modelTabBecomesCharacter(source: string, manifest: string): void
 }
 
 /**
- * Takes the tab away, and nothing else: `closeTab` is where a gesture asks about unsaved work
- * first, and this is what it calls once the document's own bookkeeping is done.
+ * Takes the tab away, and nothing else: `closeTabAsking` is where a close asks about unsaved work
+ * first, and `dropTab` where a deleted file's tab drops it; this is what they call once the
+ * document's own bookkeeping is done.
  */
 export function closePanel(id: string): void {
   api?.getPanel(id)?.api.close()
@@ -392,6 +423,28 @@ export function tabTitleOf(id: string): string | undefined {
 export function openDocumentIds(): string[] {
   return (api?.panels ?? []).map(panel => panel.id)
 }
+
+/** What the open tabs hold, and what they are called, in the order the centre lists them. */
+export const openDocuments = (): (HeldDocument & { title: string | undefined })[] =>
+  openDocumentIds().flatMap(id => {
+    const held = documentOf(id)
+    return held ? [{ ...held, title: tabTitleOf(id) }] : []
+  })
+
+/** What the open tabs hold, every one: what a refusal naming tabs adds for the agent. */
+export function openTabsSaid(): string {
+  const open = openDocuments().map(held => held.path)
+  return open.length ? `The open tabs hold: ${open.join(', ')}` : 'No tab is open'
+}
+
+/**
+ * The open tabs holding `path` — `'level'` naming the level's tab, as the open scene's path does
+ * too. Two when a file is open in two views: a control map as a form and as text.
+ */
+export const tabsHolding = (path: string): string[] =>
+  openDocumentIds().filter(
+    id => (id === 'level' && path === 'level') || documentOf(id)?.path === path,
+  )
 
 /** The file a gesture sent to `kind` lands in — ADS's `documentOfKind`: the one in front, else any. */
 export function openPathOf(kind: DocumentKind): string | null {
@@ -408,17 +461,17 @@ export function showDocumentTab(id: string): void {
  * Brings forward the open tab holding `path` — `'level'` naming the level's tab, as the open
  * scene's path does too. What it holds; null when no tab holds it.
  */
-export function showOpenDocument(path: string): { kind: DocumentKind; path: string } | null {
-  const id =
-    path === 'level' ? path : openDocumentIds().find(open => documentOf(open)?.path === path)
+export function showOpenDocument(path: string): HeldDocument | null {
+  const id = tabsHolding(path).at(0)
   const held = id ? documentOf(id) : null
   if (id && held) showDocumentTab(id)
   return held
 }
 
 /**
- * Whether a document holds unsaved work, said by the space that owns it. The tab draws the mark
- * beside a clean title (`DocumentTab`), and closing asks before letting the work go.
+ * Whether a document holds unsaved work, said by the space that owns it: the mark the tab draws
+ * beside a clean title (`DocumentTab`). A close asks the kind itself (`holdsUnsavedWork`): a tab
+ * in the background draws nothing, and its mark can be stale.
  */
 export function markDocumentModified(kind: DocumentKind, path: string, modified: boolean): void {
   noteModified(documentId(kind, path), modified)

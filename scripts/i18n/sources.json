@@ -98,6 +98,7 @@
     "clearLog": "c32860",
     "showPanel": "266411",
     "showDocument": "c8385c",
+    "closeDocument": "35964a",
     "setMode": "4b1356",
     "help": "c20c1d",
     "getBindings": "91e041",
@@ -2223,6 +2224,11 @@
    "delete": "ad6086",
    "saveTitle": "ea3178",
    "saveBody": "b7f728",
+   "saveFailed": "0b01cf",
+   "closeSaveFailed": "412881",
+   "closeMoved": "fff639",
+   "closeGone": "30f68c",
+   "closeSavedGone": "0a9719",
    "save": "d07667",
    "dontSave": "8f024f",
    "cancel": "eb7526",
@@ -11391,6 +11397,8 @@
     "body": "20dcb4",
     "saveAll": "594be7",
     "exportAnyway": "e8af6d",
+    "again": "48c6f5",
+    "againBeside": "10958e",
     "beside": "fa157d"
    },
    "player": {

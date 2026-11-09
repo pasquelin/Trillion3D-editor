@@ -7,6 +7,8 @@
       "body": "L’esportazione prende i file così come sono salvati. Questi documenti hanno modifiche non salvate: {{files}}",
       "saveAll": "Salva tutto",
       "exportAnyway": "Esporta senza salvare",
+      "again": "Già salvati durante questo export, hanno ricevuto nuove modifiche durante la scrittura: {{files}}.",
+      "againBeside": "Salva tutto scriverà ancora un nuovo file accanto a questi, conservando quello già scritto: {{files}}.",
       "beside": "Questi file non vengono riscritti nel loro formato ({{files}}) — un suono compresso, un’immagine che non è un PNG: le loro modifiche andranno in un nuovo file accanto a ciascuno (un WAV, un PNG), e il gioco esportato userà sempre l’originale."
     },
     "player": {

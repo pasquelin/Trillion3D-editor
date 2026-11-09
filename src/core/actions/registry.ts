@@ -44,7 +44,28 @@ export type ActionDef<I extends z.ZodType = z.ZodType> = {
   run: (input: z.infer<I>, source: ActionSource) => unknown
 }
 
-export type ActionResult = { ok: true; data: unknown } | { ok: false; error: string }
+/**
+ * What an action answered. A refusal's `error` is the agent's sentence; `toPerson`, when its run
+ * threw a `RefusalForPerson`, the lines a person is told instead, in their language.
+ */
+export type ActionResult =
+  { ok: true; data: unknown } | { ok: false; error: string; toPerson?: readonly string[] }
+
+type Refused = Extract<ActionResult, { ok: false }>
+
+/**
+ * A refusal with its own words for a person: `message` is the English an agent reads, `toPerson`
+ * the Output Log's lines, in the person's language, said as errors in its place — none when what
+ * failed has said itself already.
+ */
+export class RefusalForPerson extends Error {
+  constructor(
+    message: string,
+    readonly toPerson: readonly string[],
+  ) {
+    super(message)
+  }
+}
 
 export type ActionEvent = {
   name: string
@@ -106,7 +127,7 @@ export async function runAction(
   const asked = source ?? running?.source ?? 'ui'
   const step = gesture === undefined ? defaultGesture(asked) : gesture
   const result = await answer(name, input, asked, step)
-  if (!result.ok && !part && PERSON.has(asked)) sayRefusal(name, result.error, step)
+  if (!result.ok && !part && PERSON.has(asked)) sayRefusal(name, result, step)
   return result
 }
 
@@ -120,7 +141,10 @@ export async function runPart(
   source: ActionSource,
 ): Promise<unknown> {
   const result = await answer(name, input, source, currentEditGesture())
-  if (!result.ok) throw new Error(result.error)
+  if (!result.ok)
+    throw result.toPerson
+      ? new RefusalForPerson(result.error, result.toPerson)
+      : new Error(result.error)
   return result.data
 }
 
@@ -175,7 +199,7 @@ async function settle(
     // `null` is an answer (no price, nothing armed); only an action returning nothing is done.
     return { ok: true, data: data === undefined ? { done: true } : data }
   } catch (error) {
-    return { ok: false, error: messageOf(error) }
+    return refusalOf(error)
   } finally {
     inFlight.splice(inFlight.indexOf(asked), 1)
   }
@@ -222,10 +246,25 @@ function runAs(
  * A person's refusal, said once per held gesture: a scrub refused at every pointer move is one
  * thing going wrong, and the next gesture says it again.
  */
-function sayRefusal(name: string, error: string, gesture: EditGesture | null): void {
-  const said = `${gesture}\u0000${name}\u0000${error}`
-  if (gesture === null || said !== saidInGesture) writeLog('warning', name, error)
+function sayRefusal(name: string, refused: Refused, gesture: EditGesture | null): void {
+  const said = `${gesture}\u0000${name}\u0000${refused.error}`
+  if (gesture === null || said !== saidInGesture) sayToPerson(name, refused)
   saidInGesture = gesture === null ? null : said
+}
+
+/** What was thrown, as a refusal: a `RefusalForPerson` keeps the person's own lines. */
+export const refusalOf = (error: unknown): Refused =>
+  error instanceof RefusalForPerson
+    ? { ok: false, error: error.message, toPerson: error.toPerson }
+    : { ok: false, error: messageOf(error) }
+
+/**
+ * A refusal told to a person in the Output Log, by `writer`: its lines in their language, as
+ * errors, when it carries them; else its own sentence, as a warning.
+ */
+export function sayToPerson(writer: string, { error, toPerson }: Refused): void {
+  if (toPerson) for (const line of toPerson) writeLog('error', writer, line)
+  else writeLog('warning', writer, error)
 }
 
 /** The refusal said last inside a held gesture, kept so the gesture's next steps stay quiet. */

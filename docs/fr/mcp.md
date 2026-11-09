@@ -122,6 +122,15 @@ sur npm se fait à la main.
   `.compile.json` d’un modèle, manifeste, chaînes des scripts) ; `followed` les liste. Un
   document ouvert suit son fichier, onglet, modifications et historique compris. `from` peut
   lister plusieurs chemins, déplacés ensemble dans le dossier `to` en un seul lot.
+- Les onglets du centre : `editor.state` les liste (`documents` : type, chemin, titre, travail
+  non enregistré). `editor.closeDocument {path, kind?, others?}` en ferme un (`"level"` pour la
+  scène, `kind` pour une vue d’un fichier ouvert deux fois, `others: true` pour tous les autres).
+  Un onglet modifié n’est jamais fermé en silence : l’agent passe `saveFirst` ou `discardUnsaved`,
+  sinon l’appel est refusé et rien ne se ferme. Deux vues modifiées d’un même fichier parmi les
+  onglets à fermer (sans `kind`, ou avec `others: true`) sont refusées : enregistrées l’une après
+  l’autre, la seconde écrirait sur la première ; on les ferme une à une, avec `kind`.
+  La réponse donne `closed`, `open` et, pour un onglet parti entre-temps, `notes`. Toute action
+  qui prend `saveFirst` / `discardUnsaved` est au moins de risque `files`.
 
 Bons premiers appels : `editor_state`, `editor_listActions`, `project_templates`. L’agent vérifie
 son travail avec `viewport_screenshot`, qui renvoie une image. Une action refusée répond par une

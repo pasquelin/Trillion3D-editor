@@ -95,6 +95,7 @@
       "clearLog": "مسح السجل",
       "showPanel": "إظهار لوحة",
       "showDocument": "إحضار مستند إلى المقدمة",
+      "closeDocument": "إغلاق علامة تبويب مستند",
       "setMode": "تغيير الوضع",
       "help": "مساعدة Trillion3D (الموقع)",
       "getBindings": "قراءة الاختصارات والفأرة",

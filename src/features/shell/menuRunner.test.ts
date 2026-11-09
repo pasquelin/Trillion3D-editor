@@ -90,7 +90,7 @@ describe('File › Save', () => {
     ['audio', 'Sounds/a.wav'],
   ])('saves a %s tab holding edits, as closing it would', async (kind, path) => {
     const spec = DOCUMENT_KIND_SPECS[kind]
-    const save = vi.spyOn(spec, 'save').mockResolvedValue(true)
+    const save = vi.spyOn(spec, 'save').mockResolvedValue()
     const isDirty = vi.spyOn(spec, 'isDirty').mockReturnValue(true)
     inFront(kind, path)
 
@@ -105,7 +105,7 @@ describe('File › Save', () => {
   })
 
   it('writes nothing for a sound with no edits: a compressed one would be copied', async () => {
-    const save = vi.spyOn(DOCUMENT_KIND_SPECS.audio, 'save').mockResolvedValue(true)
+    const save = vi.spyOn(DOCUMENT_KIND_SPECS.audio, 'save').mockResolvedValue()
     inFront('audio', 'Sounds/a.mp3')
 
     runEntry(saveRow())

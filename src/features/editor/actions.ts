@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { isolationReport } from '@/features/viewport/levelIsolation'
 import { isMaximized } from '@/features/shell/maximize'
-import { allActions, defineAction, type ActionDef } from '@/core/actions/registry'
+import { allActions, defineAction, isPersonSource, type ActionDef } from '@/core/actions/registry'
 import {
   clearLog,
   EditorModeSchema,
@@ -14,11 +14,18 @@ import { isLevelDirty, selectActors, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { meets, PANEL_IDS, panelsByTab, panelStateOf, revealPanel } from '@/features/shell/panels'
 import {
+  DOCUMENT_KINDS,
+  documentIdParts,
   documentOf,
   openDocumentIds,
+  openDocuments,
+  openTabsSaid,
   showOpenDocument,
+  tabsHolding,
   useFrontDocument,
 } from '@/features/shell/documents'
+import { holdsUnsavedWork } from '@/features/shell/Document/closeTab'
+import { closeTabs, KEPT, LeavingAnswer } from '@/features/shell/Document/unsavedDocuments'
 import { i18n } from '@/i18n/i18n'
 import { normalizePath } from '@/vfs/types'
 import { isSupportedLanguage } from '@shared/i18n/languages'
@@ -33,6 +40,29 @@ const HELP_PAGES = ['learn', 'api', 'examples', 'sandbox'] satisfies string[]
  */
 export const helpUrl = (page: string, topic?: string) =>
   `${SITE}/#/${isSupportedLanguage(i18n.language) ? i18n.language : 'en'}/${page}${topic ? `/${encodeURIComponent(topic)}` : ''}`
+
+/** A tab an agent names: `"level"`, else the file it holds (`normalizePath` writes it as tabs do). */
+const TabPath = z
+  .string()
+  .min(1)
+  .describe('"level", or the path of the file an open tab holds, e.g. "Images/Photo.png"')
+
+/**
+ * Two views of one file holding unsaved work each — a control map's form and its text —, closed
+ * together: saved one after the other, the second would write its own text over the first's work.
+ * Refused: the agent closes one view at a time, by its `kind`.
+ */
+function refuseUnsavedViews(closing: readonly string[]): void {
+  const unsaved = closing.flatMap(id => documentOf(id) ?? []).filter(holdsUnsavedWork)
+  const twice = [...new Set(unsaved.map(view => view.path))].flatMap(path => {
+    const views = unsaved.filter(view => view.path === path).map(view => view.kind)
+    return views.length > 1 ? [`${path} (${views.join(', ')})`] : []
+  })
+  if (twice.length)
+    throw new Error(
+      `Open in several views each holding unsaved work: ${twice.join('; ')}. Saved together, one would write over the other: close one view at a time, passing kind.`,
+    )
+}
 
 /** The editor itself: what it can do, what it shows, what it said. */
 
@@ -72,7 +102,7 @@ export const EDITOR_ACTIONS: ActionDef[] = [
     name: 'editor.state',
     title: 'actions.editor.state',
     description:
-      'What the editor shows now: the open project and scene, unsaved changes, the selection, play mode, the transform tool, and how the viewport is looked at (view: display mode, game view, immersive, maximized, following, the piloted actor, the actors it isolates or hides, the show flags, the lens).',
+      'What the editor shows now: the open project and scene, unsaved changes, the open tabs of the centre (documents: kind, path, title, unsaved — what editor.showDocument and editor.closeDocument name), the selection, play mode, the transform tool, and how the viewport is looked at (view: display mode, game view, immersive, maximized, following, the piloted actor, the actors it isolates or hides, the show flags, the lens).',
     input: z.object({}),
     risk: 'read',
     run: () => {
@@ -89,6 +119,7 @@ export const EDITOR_ACTIONS: ActionDef[] = [
               unsaved: isLevelDirty(levelState),
             }
           : null,
+        documents: openDocuments().map(tab => ({ ...tab, unsaved: holdsUnsavedWork(tab) })),
         selection: levelState.selection,
         mode: editor.mode,
         play: editor.play,
@@ -163,20 +194,47 @@ export const EDITOR_ACTIONS: ActionDef[] = [
     title: 'actions.editor.showDocument',
     description:
       'Brings an open tab of the centre to the front, as a click on it does: "level" (or the open scene’s path) for the level’s viewport, else the project path of the file the tab holds — a script, an interface, a material, a sequence. The tab in front decides what other actions reach: the panels offered (editor.showPanel), the viewport modes (editor.setMode, the level only), the file an action without path acts on. Opens nothing: a file with no tab opens with files.open. Returns the kind and path of the tab now in front.',
-    input: z.object({
-      path: z
-        .string()
-        .min(1)
-        .describe('"level", or the path of the file an open tab holds, e.g. "Materials/Rock.mtlx"'),
-    }),
+    input: z.object({ path: TabPath }),
     risk: 'read',
     run: ({ path }) => {
-      const shown = showOpenDocument(path === 'level' ? path : normalizePath(path))
+      const shown = showOpenDocument(normalizePath(path))
       if (shown) return shown
-      const open = openDocumentIds().flatMap(id => documentOf(id)?.path ?? [])
-      throw new Error(
-        `No open tab holds ${path}; files.open opens a file. ${open.length ? `The open tabs hold: ${open.join(', ')}` : 'No tab is open'}`,
+      throw new Error(`No open tab holds ${path}; files.open opens a file. ${openTabsSaid()}`)
+    },
+  }),
+  defineAction({
+    name: 'editor.closeDocument',
+    title: 'actions.editor.closeDocument',
+    description:
+      'Closes an open tab of the centre, as its cross does: "level" (or the open scene’s path) for the level’s viewport, which closes the scene, else the project path of the file the tab holds. The file stays in the project. kind picks one view of a file open in two tabs (a control map as a form and, kind code, as text), its edits apart from the other’s; without it every tab holding the file closes. Two views of one file both holding unsaved work, among the tabs to close (others: true included), are refused: close one view at a time, passing kind. others: true closes every other tab instead — { path: "level", others: true } leaves only the level. A tab holding unsaved work is never closed silently: pass saveFirst (saved as ⌘S saves, then closed; a picture that is not a PNG goes to a PNG beside it, and closed reports the PNG) or discardUnsaved (the edits are dropped), else the call is refused with the list and nothing closes; a save that does not write, or new work landing during it, stops the run, refused with why, what closed before and what stays open. It waits its turn behind any question about unsaved work on screen — one at a time — while a refusal needing no wait answers at once. A tab no longer open by its turn (closed or moved meanwhile) is left alone, said in notes, saved if a save of this call had written it. Returns closed and open ({ kind, path, title }).',
+    input: LeavingAnswer.extend({
+      path: TabPath,
+      kind: z
+        .enum(DOCUMENT_KINDS)
+        .optional()
+        .describe('The view to close when the file is open in two tabs; else every tab holding it'),
+      others: z
+        .boolean()
+        .default(false)
+        .describe('Close every other tab instead, keeping the tab(s) named'),
+    }),
+    risk: 'files',
+    run: async ({ path, kind, others, ...answer }, source) => {
+      const named = tabsHolding(normalizePath(path)).filter(
+        id => !kind || documentIdParts(id)?.kind === kind,
       )
+      if (named.length === 0)
+        throw new Error(`No open tab holds ${path}${kind ? ` as ${kind}` : ''}. ${openTabsSaid()}`)
+      const closing = others ? openDocumentIds().filter(id => !named.includes(id)) : named
+      // A person answers each view's question, and the cross names its view.
+      if (!isPersonSource(source)) refuseUnsavedViews(closing)
+      const { closed, notes, cancelled } = await closeTabs(closing, source, answer)
+      return {
+        closed,
+        open: openDocuments(),
+        ...(notes.length && { notes }),
+        ...(cancelled && KEPT),
+      }
     },
   }),
   defineAction({

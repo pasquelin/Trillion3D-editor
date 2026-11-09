@@ -37,7 +37,7 @@ const entryOf = (path: string): AudioEditEntry => useAudioEdits.getState().entri
  * Each take's samples, by the URL they were decoded under: once a sound has been played, the cache
  * copies them out of its buffer per ask, which was a whole file per action (a region dragged too).
  */
-const sources = new Map<string, { url: string; data: Promise<AudioData> }>()
+const sources = new Map<string, { url: string; data: Promise<AudioData>; kept?: boolean }>()
 
 function forgetSource(path: string): void {
   sources.delete(path)
@@ -75,6 +75,9 @@ export const audioEdits = {
     if (!audioEdits.held(path)) put(path, fresh())
   },
 
+  /** Where the take's history stands: compared across a write, it tells the edits made meanwhile. */
+  versionOf: (path: string): Command<TakeEdit> | null => markOf(entryOf(path).history),
+
   isDirty(path: string): boolean {
     const entry = useAudioEdits.getState().entries[path]
     return entry !== undefined && markOf(entry.history) !== entry.savedMark
@@ -111,6 +114,15 @@ export const audioEdits = {
     forgetSource(path)
   },
 
+  /**
+   * The samples a take's chain is laid on, kept past a write that did not take the whole chain:
+   * the file holds part of it now, and read again it would have that part laid twice. Let go with
+   * the take (`applied`, `forget`).
+   */
+  keepSource(path: string, data: AudioData): void {
+    sources.set(path, { url: projectUrl(path), data: Promise.resolve(data), kept: true })
+  },
+
   /** The edits thrown away: the file is read again the next time it is opened. */
   forget(path: string): void {
     useAudioEdits.setState(state => ({ entries: withoutKey(state.entries, path) }))
@@ -120,8 +132,10 @@ export const audioEdits = {
   /** What is held of `from` — the take and its history — taken to `to`, its file having moved. */
   move(from: string, to: string): void {
     const entry = useAudioEdits.getState().entries[from]
+    const kept = sources.get(from)
     audioEdits.forget(from)
     if (entry) put(to, entry)
+    if (kept?.kept) sources.set(to, kept)
   },
 
   paths: (): string[] => Object.keys(useAudioEdits.getState().entries),
@@ -135,7 +149,7 @@ export const audioEdits = {
   source(path: string): Promise<AudioData> {
     const url = projectUrl(path)
     const known = sources.get(path)
-    if (known?.url === url) return known.data
+    if (known && (known.kept || known.url === url)) return known.data
     const data = soundData(url, () => projectFs().read(path))
     sources.set(path, { url, data })
     data.catch(() => {

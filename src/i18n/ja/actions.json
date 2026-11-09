@@ -95,6 +95,7 @@
       "clearLog": "ログをクリア",
       "showPanel": "パネルを表示",
       "showDocument": "ドキュメントを前面に出す",
+      "closeDocument": "ドキュメントのタブを閉じる",
       "setMode": "モードを変更",
       "help": "Trillion3Dヘルプ（サイト）",
       "getBindings": "ショートカットとマウスを読む",

@@ -2,10 +2,9 @@
 import '@/testing/setup-fixtures'
 import { createDockview } from 'dockview-react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { TFunction } from 'i18next'
 import { patchView, useCharacterViews } from '@/features/character/characterDocs'
 import { documentId, openDocument, setDocumentsApi } from '../documents'
-import { documentTabMenuRows } from './documentTabMenu'
+import { tabMenuPress, tabMenuRows } from '@/testing/tabMenu-fixtures'
 
 const { deleteEntries } = vi.hoisted(() => ({ deleteEntries: vi.fn() }))
 
@@ -22,22 +21,9 @@ globalThis.ResizeObserver ??= class {
 }
 
 const MANIFEST = 'Models/Hero/native/full/manifest.json'
-// `as`: the rows only hand their keys on, and a key is enough to read which is which.
-const t = ((key: string) => key) as unknown as TFunction
+const TAB = documentId('character', MANIFEST)
 
-const rows = () =>
-  documentTabMenuRows({
-    documentId: documentId('character', MANIFEST),
-    t,
-    onRename: () => {},
-  })
-const row = (key: string) => {
-  const found = rows().find(one => 'key' in one && one.key === key)
-  if (!found) throw new Error(`no row ${key}`)
-  return found
-}
-
-const hasAnimationRow = () => rows().some(one => 'key' in one && one.key === 'animation')
+const hasAnimationRow = () => tabMenuRows(TAB).some(one => 'key' in one && one.key === 'animation')
 
 beforeEach(() => {
   deleteEntries.mockReset()
@@ -52,10 +38,7 @@ beforeEach(() => {
 
 describe('the menu of a character tab', () => {
   it('throws the whole model away, not its manifest', () => {
-    const remove = row('delete')
-    if (!('onSelect' in remove) || !remove.onSelect) throw new Error('no gesture')
-
-    remove.onSelect(() => {})
+    tabMenuPress(TAB, 'delete')()
 
     expect(deleteEntries).toHaveBeenCalledWith(['Models/Hero'])
   })

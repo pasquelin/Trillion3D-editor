@@ -63,7 +63,8 @@ Le `risk` dit ce qu'une action peut faire :
 
 - `read` : lit sans rien changer ;
 - `edit` : modifie la scène ou le projet, et s'annule ;
-- `files` : écrit des fichiers ;
+- `files` : écrit des fichiers — et toute action qui prend `saveFirst` (`LeavingAnswer`,
+  `UnsavedAnswer` de l'export), puisqu'elle peut enregistrer ou abandonner du travail ;
 - `destructive` : supprime.
 
 ## Les Détails et l'historique d'annulation
@@ -264,7 +265,9 @@ la dernière : un ⌘-glisser du bloc ou un ⌘Z au milieu de la frappe ne coupe
 champ. Enregistrer un JPG ou un WebP écrit un PNG à côté, et l'image le suit comme un renommage
 (`followDocument`, le pas même d'un déplacement de fichiers) : historique, outil, couleurs, vue et
 onglet compris ; `image.save` répond le chemin où elle vit — la source quand un onglet tient déjà
-le PNG —, que lit la fermeture de l'onglet (`saveDocument`), et l'enregistrement suit l'image
+le PNG —, que lit la fermeture de l'onglet (`saveDocument`) : un PNG écrit à côté pendant qu'un
+autre onglet le tient laisse la source non enregistrée, et la fermeture, l'export ou le départ
+s'arrêtent sur elle. L'enregistrement suit l'image
 (`followPicture`) après chaque attente, comme toute action : un renommage pendant qu'il attend
 l'emmène. `imageFiles.ts` lit (la taille d'un PNG, d'un JPEG ou d'un WebP dans son
 en-tête, `pictureSize.ts`, sans rien décoder ; le `.ora` à côté d'un PNG quand son
