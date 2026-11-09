@@ -20,6 +20,7 @@ import {
   SAVED,
   silentOptions,
   stacked,
+  VIEW_1_1,
 } from './canvasEngineTest-fixtures'
 
 /** A group moved by (200, 50), holding the layer `ink` — the case its groups' place decides. */
@@ -147,6 +148,19 @@ describe('the thumbnails of the Layers rows', () => {
 
     expect(published).toHaveLength(count)
     expect(canvasGpu().extracted.length).toBe(drawn)
+    engine.dispose()
+  })
+
+  it('draws every layer of a float picture again under a new exposure, as its screen shows it', async () => {
+    const { engine, published } = await withThumbnails({ ...two(), depth: 'float' })
+    const before = published.at(-1)
+    const drawn = canvasGpu().extracted.length
+
+    engine.setView({ ...VIEW_1_1, exposure: -2 })
+    vi.advanceTimersByTime(1000)
+
+    expect(canvasGpu().extracted.length - drawn).toBe(2)
+    expect(published.at(-1)?.ink).not.toBe(before?.ink)
     engine.dispose()
   })
 })

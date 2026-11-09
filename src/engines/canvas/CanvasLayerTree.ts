@@ -4,9 +4,10 @@ import { layerById, type AdjustmentLayer, type Transform } from './canvasState'
 import { maskKey, type CompositeNode } from './compositor'
 import type { Size } from '../core/geometry'
 import type { LayerSurface } from './canvasEngineSupport1'
-import { bytesOf, DEPARTED_BUDGET, hangPasses } from './canvasEngineSupport2'
+import { DEPARTED_BUDGET, hangPasses } from './canvasEngineSupport2'
 import type { ClipProxy } from './canvasEngineSupport2'
 import { CanvasReconciliation } from './CanvasReconciliation'
+import { weightOf } from './surfaceFormat'
 
 export abstract class CanvasLayerTree extends CanvasReconciliation {
   protected abstract place(target: Container, transform: Transform, box: Size): void
@@ -26,12 +27,12 @@ export abstract class CanvasLayerTree extends CanvasReconciliation {
    */
   protected hold(key: string, surface: LayerSurface): void {
     const replaced = this.departed.get(key)
-    if (replaced) this.kept -= bytesOf(replaced.texture)
+    if (replaced) this.kept -= weightOf(replaced.texture)
     this.drop(replaced)
     this.departed.delete(key)
 
     this.departed.set(key, surface)
-    this.kept += bytesOf(surface.texture)
+    this.kept += weightOf(surface.texture)
 
     // Never the one just kept: a layer past the budget alone — an 8192² one — would be dropped
     // as it is held, and its undo would give it back empty.
@@ -45,7 +46,7 @@ export abstract class CanvasLayerTree extends CanvasReconciliation {
   protected dropHeld(key: string): void {
     const held = this.departed.get(key)
     if (!held) return
-    this.kept -= bytesOf(held.texture)
+    this.kept -= weightOf(held.texture)
     this.drop(held)
     this.departed.delete(key)
   }
@@ -199,7 +200,7 @@ export abstract class CanvasLayerTree extends CanvasReconciliation {
   protected syncAdjustment(layer: AdjustmentLayer): void {
     let pass = this.adjustments.get(layer.id)
     if (!pass) {
-      const filter = gradingFor(layer.adjustment)
+      const filter = gradingFor(layer.adjustment, this.linear)
       pass = Object.assign(new Container({ label: layer.id }), { filter })
       this.adjustments.set(layer.id, pass)
     }

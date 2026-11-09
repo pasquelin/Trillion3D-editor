@@ -227,18 +227,19 @@ function mixerGrading(): LayerGrading {
   })
 }
 
-function dialGrading(kind: DialKind): LayerGrading {
-  const filter = createAdjustFilter()
+function dialGrading(kind: DialKind, light: boolean): LayerGrading {
+  const filter = createAdjustFilter(light)
   return graded(filter, kind, params => filter.grade(dialStack(kind, params)))
 }
 
 /**
  * The pass a grading of `kind` is drawn with: its family's (`KIND_PASS`). The two families whose
  * pass reads the kind narrow it first; the switch over the rest is total, so a family added to the
- * table and not here fails to compile rather than drawing as something else.
+ * table and not here fails to compile rather than drawing as something else. `light` for a float
+ * picture's pixels: the dials pivot their contrast on its middle grey (`createAdjustFilter`).
  */
-export function gradingFor(kind: AdjustmentKind): LayerGrading {
-  if (isDialKind(kind)) return dialGrading(kind)
+export function gradingFor(kind: AdjustmentKind, light = false): LayerGrading {
+  if (isDialKind(kind)) return dialGrading(kind, light)
   if (isToneKind(kind)) return toneGrading(kind)
   switch (KIND_PASS[kind]) {
     case 'hsl':

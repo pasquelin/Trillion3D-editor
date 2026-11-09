@@ -14,6 +14,7 @@ import type { Actor, Level, Transform, Vec3 } from '@/model/level'
 import { actorIdOf, applyTransform, buildActor, loadModel, type AssetSource } from '@/runtime/build'
 import { createLevelSync } from '@/runtime/levelSync'
 import { createPost } from '@/runtime/post'
+import type { PaintedSkies } from '@/runtime/sky/hungPanorama'
 import { createLevelSky } from '@/runtime/sky/levelSky'
 import { readableSkyState } from '@/runtime/sky/skyDress'
 import { currentScheme } from '@/stores/bindings'
@@ -88,6 +89,8 @@ export type ViewportEvents = {
   onDuplicateDrag(ids: readonly string[], gesture: string): void
   /** Told a path whose content may have moved: a sky's open tab, a file written. */
   watchSky(listen: (path: string) => void): () => void
+  /** The float pictures painted unsaved, which the level's sky shows as painted. */
+  paintedSkies: PaintedSkies
   /** Told each picture of the project written or painted live (`live`): what draws it reads it. */
   watchFiles(listen: (path: string, live: boolean) => void): () => void
 }
@@ -123,6 +126,7 @@ export function createViewport(
     assets,
     warn: text => writeLog('warning', 'engine', text),
     watch: events.watchSky,
+    painted: events.paintedSkies,
   })
   /** What a ray through the level passes by, `extra` with it: the editor's bodies, what hangs. */
   const passedBy = (...extra: Object3D[]): Object3D[] => [

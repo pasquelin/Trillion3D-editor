@@ -58,6 +58,7 @@ import { SETTABLE_FILTERS } from './filterSettings'
 import { ZOOM_COMMANDS, ZOOM_ICONS, ZOOM_STEPS } from './canvasView'
 import { toolArming } from './imageTools'
 import {
+  adjustmentOperation,
   filterOperation,
   heldFor,
   pictureOperation,
@@ -218,7 +219,7 @@ const sep = { type: 'separator' } satisfies MenuEntry
  * › Adjustments, and the Layers panel's « Add an adjustment », which draws these same rows.
  */
 export const ADJUSTMENT_ENTRIES = ADJUSTMENT_KINDS.map(kind =>
-  operationRow('addAdjustment', {
+  operationRow(adjustmentOperation(kind), {
     label: ADJUSTMENT_WORDS[kind].label,
     help: ADJUSTMENT_WORDS[kind].hint,
     icon: mdiTune,

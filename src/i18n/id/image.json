@@ -24,7 +24,13 @@
     "repointed_one": "{{count, number}} berkas proyek yang memakai {{source}} (adegan, material, langit…) sekarang memakai {{path}}",
     "repointed_many": "{{count, number}} berkas proyek yang memakai {{source}} (adegan, material, langit…) sekarang memakai {{path}}",
     "repointed_other": "{{count, number}} berkas proyek yang memakai {{source}} (adegan, material, langit…) sekarang memakai {{path}}",
-    "repointFailed": "{{path}} disimpan, tetapi berkas yang memakai {{source}} tidak dapat diperbarui ({{reason}}): mereka masih menampilkan {{source}}."
+    "repointFailed": "{{path}} disimpan, tetapi berkas yang memakai {{source}} tidak dapat diperbarui ({{reason}}): mereka masih menampilkan {{source}}.",
+    "noFloat": "Gambar ini memuat cahaya dalam float (.hdr, .exr), yang tidak dapat digambar oleh browser ini: diperlukan WebGL 2 dengan buffer warna float (EXT_color_buffer_float). Gambar tampil, dipotong pada 1, tetapi tidak dilukis maupun disimpan: jika ditulis dalam byte, cahayanya di atas 1 akan hilang.",
+    "noFloatLibrary": "Gambar ini memuat cahaya dalam float (.hdr, .exr), yang digambar editor melalui kolam tekstur sementara milik Pixi, yang dipisahkan per format. Versi Pixi ini tidak lagi memiliki kolam yang dulu menjadi target editor (8.20.1): gambar tampil, dipotong pada 1, tetapi tidak dapat dilukis maupun disimpan, agar cahayanya di atas 1 tidak hilang.",
+    "savedFlatFloat": "{{path}} telah disimpan: lapisannya digabung dalam berkas, yang tidak dipertahankan terpisah oleh .hdr atau .exr.",
+    "savedWithoutChannels": "{{path}} disimpan tanpa kanal {{channels}}, yang tidak dibaca oleh editor gambar: hanya merah, hijau, biru (atau Y abu-abu) dan alfa yang ditulis ulang.",
+    "savedAlphaLost": "{{path}} disimpan tanpa transparansinya: .hdr tidak menyimpan alpha, setiap piksel transparan tetap mempertahankan warnanya apa adanya. Simpan sebagai .exr untuk mempertahankannya.",
+    "savedAlphaAdded": "{{path}} disimpan dengan kanal alpha yang tidak dimilikinya: sebagian pikselnya kini transparan."
   },
   "imageTools": {
     "tools": "Alat gambar",
@@ -218,7 +224,9 @@
     "pixels": "Piksel lapisan",
     "pixelsHint": "Klik untuk melukis piksel lapisan, bukan maskernya.",
     "moveLocked": "Lapisan yang akan dipindahkan posisinya terkunci: hapus centang Posisi di Kuncinya, atau keluarkan dari pilihan.",
-    "mergeKind": "Sebuah grup atau penyesuaian dipilih: hanya lapisan piksel, teks, dan bentuk yang bisa digabung."
+    "mergeKind": "Sebuah grup atau penyesuaian dipilih: hanya lapisan piksel, teks, dan bentuk yang bisa digabung.",
+    "paintNoFloat": "Gambar ini memuat float yang tidak dapat digambar oleh browser ini (WebGL 2 dan buffer warna float-nya): tidak ada yang dilukis di atasnya, agar cahayanya di atas 1 tidak terpotong.",
+    "floatBlend": "Pada gambar float (.hdr, .exr), mode ini membaca nada antara 0 dan 1 dan akan memotong cahaya di atas 1: pilih {{names}}."
   },
   "text": {
     "noCaption": "Pilih sebuah lapisan teks, atau gambar satu dengan alat Teks.",
@@ -365,7 +373,8 @@
     "set_threshold": "Ambang",
     "set_thresholdHint": "1 hingga 255: piksel yang lebih terang menjadi putih, yang lebih gelap menjadi hitam.",
     "set_tones": "Nada",
-    "set_tonesHint": "2 hingga 255: berapa nada yang dipertahankan setiap saluran."
+    "set_tonesHint": "2 hingga 255: berapa nada yang dipertahankan setiap saluran.",
+    "floatRefused": "Penyesuaian ini membaca nada antara 0 dan 1: pada gambar float (.hdr, .exr), ia akan memotong cahaya di atas 1. Pilih {{names}}."
   },
   "imageDetails": {
     "layer": "Lapisan",
@@ -456,7 +465,23 @@
     "pickedHint": "Mode campuran dan opasitas berlaku untuk semuanya; sisanya untuk lapisan aktif, yang dicetak tebal di Lapisan",
     "resampleHint": "Saat aktif, Lebar dan Tinggi mengubah ukuran gambar itu sendiri: pikselnya diskalakan dan sisi lainnya mengikuti secara proporsional. Saat nonaktif, keduanya mengubah bingkai tanpa menskalakan apa pun.",
     "widthResampleHint": "Lebar baru gambar, dalam piksel, diterapkan saat meninggalkan kolom: seluruh gambar dicuplik ulang dan tinggi mengikuti secara proporsional.",
-    "heightResampleHint": "Tinggi baru gambar, dalam piksel, diterapkan saat meninggalkan kolom: seluruh gambar dicuplik ulang dan lebar mengikuti secara proporsional."
+    "heightResampleHint": "Tinggi baru gambar, dalam piksel, diterapkan saat meninggalkan kolom: seluruh gambar dicuplik ulang dan lebar mengikuti secara proporsional.",
+    "light": "Lampu",
+    "lightDescription": "Gambar float memuat cahaya linear, di atas 1 untuk matahari. Eksposur dan pemetaan nada hanya mengatur layar: penyimpanan menulis cahaya apa adanya.",
+    "depth": "Kedalaman",
+    "depthHint": "Isi setiap kanal: float dalam cahaya linear, di atas 1 tetap disimpan, yang akan ditulis ulang oleh penyimpanan dalam format berkas (.hdr atau .exr, 16 atau 32-bit sebagaimana saat dibaca).",
+    "depthHalf": "float 16-bit",
+    "depthFloat": "float 32-bit",
+    "exposure": "Eksposur (EV)",
+    "exposureHint": "Melipatgandakan cahaya yang ditampilkan dengan 2 pada setiap langkah: di bawah 0 untuk melihat detail matahari, di atasnya untuk bayangan. Hanya layar yang berubah; untuk mengubah piksel, tambahkan penyesuaian Eksposur ke lapisan.",
+    "toneMap": "Pemetaan nada",
+    "toneMapHint": "Cara cahaya di atas 1 sampai ke layar: Potong menampilkannya putih, Reinhard melembutkannya, ACES memberinya kurva film. Hanya layar yang berubah.",
+    "toneMapClip": "Potong",
+    "toneMapReinhard": "Reinhard",
+    "toneMapAces": "ACES",
+    "pickedLight": "Cahaya yang diambil",
+    "pickedLightHint": "Merah, hijau dan biru dari cahaya yang diambil pipet, dalam cahaya linear: di atas 1, lebih terang daripada putih layar. Warna latar depan mempertahankan rona-nya, dipotong pada 1.",
+    "pickedLightValue": "R {{red}} · H {{green}} · B {{blue}}"
   },
   "imageMenu": {
     "title": "Gambar",
@@ -468,7 +493,8 @@
       "selection": "Pilih dulu area gambar.",
       "guides": "Tarik dulu panduan dari penggaris.",
       "room": "Jika digandakan, gambar akan melampaui 8192 piksel per sisi, ukuran terbesar yang dapat dimiliki sebuah gambar.",
-      "sameSize": "Jika dikurangi separuh, gambar 1 × 1 piksel tetap sama: tidak ada yang perlu diambil ulang sampelnya."
+      "sameSize": "Jika dikurangi separuh, gambar 1 × 1 piksel tetap sama: tidak ada yang perlu diambil ulang sampelnya.",
+      "bytes": "Gambar ini memuat cahaya dalam float (.hdr, .exr): PNG, JPEG, WebP, atau PSD memuat byte dan akan memotong cahaya di atas 1. Simpan apa adanya (⌘S)."
     },
     "adjustments": "Penyesuaian",
     "selectAllLayers": "Pilih semua lapisan",
@@ -645,7 +671,8 @@
       "pixels": "Peta normal dibuat dari warna lapisan: lukis pikselnya, bukan maskernya.",
       "last": "Terapkan dulu sebuah filter: Filter terakhir menerapkannya lagi dengan pengaturan yang sama.",
       "shader": "Shader filter ini tidak dikompilasi pada kartu grafis ini: tidak ada yang diubah (konsol menjelaskan alasannya).",
-      "pending": "Pilih dulu filter untuk diatur di menu Filter."
+      "pending": "Pilih dulu filter untuk diatur di menu Filter.",
+      "float": "Filter ini membaca nada antara 0 dan 1: pada gambar float (.hdr, .exr), ia akan memotong cahaya di atas 1. Yang mempertahankannya: {{names}}."
     },
     "pending": "Ditampilkan pada gambar seperti akan diterapkan, belum ada yang ditulis: ✓ di bilah opsi menerapkannya, ✕ membatalkannya. Mengaktifkan alat lain atau mengedit gambar juga membatalkannya."
   }

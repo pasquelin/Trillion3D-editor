@@ -24,7 +24,13 @@
     "repointed_one": "{{count, number}} Projektdatei, die {{source}} verwendete (Szene, Material, Himmel…), verwendet jetzt {{path}}",
     "repointed_many": "{{count, number}} Projektdateien, die {{source}} verwendeten (Szenen, Materialien, Himmel…), verwenden jetzt {{path}}",
     "repointed_other": "{{count, number}} Projektdateien, die {{source}} verwendeten (Szenen, Materialien, Himmel…), verwenden jetzt {{path}}",
-    "repointFailed": "{{path}} ist gespeichert, aber die Dateien, die {{source}} verwendeten, konnten nicht aktualisiert werden ({{reason}}): Sie zeigen weiterhin {{source}}."
+    "repointFailed": "{{path}} ist gespeichert, aber die Dateien, die {{source}} verwendeten, konnten nicht aktualisiert werden ({{reason}}): Sie zeigen weiterhin {{source}}.",
+    "noFloat": "Dieses Bild enthält Licht in Gleitkommazahlen (.hdr, .exr), das dieser Browser nicht darstellen kann: Dafür braucht es WebGL 2 mit Gleitkomma-Farbpuffern (EXT_color_buffer_float). Das Bild wird angezeigt, auf 1 begrenzt, aber weder gemalt noch gespeichert: In Bytes geschrieben ginge sein Licht über 1 verloren.",
+    "noFloatLibrary": "Dieses Bild enthält Licht als Gleitkommawerte (.hdr, .exr), das der Editor über den Zwischentexturpool von Pixi zeichnet, nach Format getrennt gehalten. Diese Pixi-Version besitzt den Pool, für den der Editor geschrieben wurde (8.20.1), nicht mehr: Das Bild wird angezeigt, bei 1 abgeschnitten, aber weder gemalt noch gespeichert, damit sein Licht oberhalb von 1 nicht verloren geht.",
+    "savedFlatFloat": "{{path}} wurde gespeichert: Seine Ebenen sind in der Datei zusammengeführt, da eine .hdr- oder .exr-Datei sie nicht getrennt hält.",
+    "savedWithoutChannels": "{{path}} wird ohne seine Kanäle {{channels}} gespeichert, die der Bildeditor nicht liest: Nur Rot, Grün, Blau (oder ein Graustufenkanal Y) und Alpha werden zurückgeschrieben.",
+    "savedAlphaLost": "{{path}} wird ohne seine Transparenz gespeichert: Eine .hdr-Datei hat keinen Alphakanal, jeder transparente Pixel behält seine Farbe, so wie sie ist. Speichern Sie sie als .exr, um sie zu behalten.",
+    "savedAlphaAdded": "{{path}} wird mit einem Alphakanal gespeichert, den es nicht hatte: Einige seiner Pixel sind jetzt transparent."
   },
   "imageTools": {
     "tools": "Werkzeuge des Bildes",
@@ -218,7 +224,9 @@
     "pixels": "Pixel der Ebene",
     "pixelsHint": "Klicken, um die Pixel der Ebene statt ihrer Maske zu malen.",
     "moveLocked": "Eine zu verschiebende Ebene hat ihre Position gesperrt: Deaktivieren Sie Position unter ihren Sperren, oder nehmen Sie sie aus der Auswahl.",
-    "mergeKind": "Eine Gruppe oder eine Einstellung ist ausgewählt: Nur Pixel-, Text- und Formebenen werden zusammengeführt."
+    "mergeKind": "Eine Gruppe oder eine Einstellung ist ausgewählt: Nur Pixel-, Text- und Formebenen werden zusammengeführt.",
+    "paintNoFloat": "Dieses Bild enthält Gleitkommazahlen, die dieser Browser nicht darstellen kann (WebGL 2 und seine Gleitkomma-Farbpuffer): Darauf wird nichts gemalt, damit sein Licht über 1 nicht abgeschnitten wird.",
+    "floatBlend": "Bei einem Bild aus Gleitkommazahlen (.hdr, .exr) liest dieser Modus Töne zwischen 0 und 1 und würde das Licht über 1 abschneiden: Wählen Sie {{names}}."
   },
   "text": {
     "noCaption": "Wählen Sie eine Textebene, oder zeichnen Sie eine mit dem Werkzeug Text.",
@@ -365,7 +373,8 @@
     "set_threshold": "Schwelle",
     "set_thresholdHint": "Von 1 bis 255: Ein hellerer Pixel wird weiß, ein dunklerer schwarz.",
     "set_tones": "Töne",
-    "set_tonesHint": "Von 2 bis 255: wie viele Töne jeder Kanal behält."
+    "set_tonesHint": "Von 2 bis 255: wie viele Töne jeder Kanal behält.",
+    "floatRefused": "Diese Einstellung liest Töne zwischen 0 und 1: Bei einem Bild aus Gleitkommazahlen (.hdr, .exr) würde sie das Licht über 1 abschneiden. Wählen Sie {{names}}."
   },
   "imageDetails": {
     "layer": "Ebene",
@@ -456,7 +465,23 @@
     "pickedHint": "Mischmodus und Deckkraft gelten für alle; das Übrige für die aktive Ebene, fett in Ebenen markiert.",
     "resampleHint": "Eingeschaltet ändern Breite und Höhe die Größe des Bilds selbst: Seine Pixel werden skaliert, die andere Seite folgt proportional. Ausgeschaltet ändern sie nur den Rahmen, ohne etwas zu skalieren.",
     "widthResampleHint": "Neue Breite des Bilds in Pixeln, übernommen beim Verlassen des Felds: Das gesamte Bild wird neu abgetastet, die Höhe folgt proportional.",
-    "heightResampleHint": "Neue Höhe des Bilds in Pixeln, übernommen beim Verlassen des Felds: Das gesamte Bild wird neu abgetastet, die Breite folgt proportional."
+    "heightResampleHint": "Neue Höhe des Bilds in Pixeln, übernommen beim Verlassen des Felds: Das gesamte Bild wird neu abgetastet, die Breite folgt proportional.",
+    "light": "Licht",
+    "lightDescription": "Ein Bild aus Gleitkommazahlen enthält lineares Licht, bei einer Sonne über 1. Belichtung und Tonkurve steuern nur den Bildschirm: Beim Speichern wird das Licht so geschrieben, wie es ist.",
+    "depth": "Tiefe",
+    "depthHint": "Was jeder Kanal enthält: Gleitkommazahlen in linearem Licht, über 1 erhalten; beim Speichern wird das im Dateiformat geschrieben (.hdr oder .exr, in 16 oder 32 Bit, wie es gelesen wurde).",
+    "depthHalf": "16-Bit-Gleitkomma",
+    "depthFloat": "32-Bit-Gleitkomma",
+    "exposure": "Belichtung (LW)",
+    "exposureHint": "Multipliziert das angezeigte Licht bei jedem Schritt mit 2: unter 0, um die Details einer Sonne zu sehen, darüber für einen Schatten. Nur der Bildschirm ändert sich; um die Pixel zu ändern, fügen Sie der Ebene eine Belichtungs-Einstellung hinzu.",
+    "toneMap": "Tonkurve",
+    "toneMapHint": "Wie das Licht über 1 auf den Bildschirm gelangt: Abschneiden zeigt es weiß, Reinhard macht es weicher, ACES gibt ihm die Kurve eines Films. Nur der Bildschirm ändert sich.",
+    "toneMapClip": "Abschneiden",
+    "toneMapReinhard": "Reinhard",
+    "toneMapAces": "ACES",
+    "pickedLight": "Aufgenommenes Licht",
+    "pickedLightHint": "Rot, Grün und Blau des Lichts, das die Pipette aufgenommen hat, in linearem Licht: über 1, heller als das Weiß des Bildschirms. Die Vordergrundfarbe behält ihren Farbton, bei 1 abgeschnitten.",
+    "pickedLightValue": "Rot {{red}} · Grün {{green}} · Blau {{blue}}"
   },
   "imageMenu": {
     "title": "Bild",
@@ -468,7 +493,8 @@
       "selection": "Wählen Sie zuerst einen Bereich des Bilds aus.",
       "guides": "Ziehen Sie zuerst eine Hilfslinie von einem Lineal.",
       "room": "Verdoppelt würde das Bild die Seitenlänge von 8192 Pixeln überschreiten, der größten Größe, die ein Bild haben kann.",
-      "sameSize": "Halbiert bleibt ein Bild von 1 × 1 Pixel gleich: Es gibt nichts neu abzutasten."
+      "sameSize": "Halbiert bleibt ein Bild von 1 × 1 Pixel gleich: Es gibt nichts neu abzutasten.",
+      "bytes": "Dieses Bild enthält Licht in Gleitkommazahlen (.hdr, .exr): Ein PNG, ein JPEG, ein WebP oder ein PSD enthält Bytes und würde das Licht über 1 abschneiden. Speichern Sie es so, wie es ist (⌘S)."
     },
     "adjustments": "Einstellungen",
     "selectAllLayers": "Alle Ebenen auswählen",
@@ -645,7 +671,8 @@
       "pixels": "Eine Normalenkarte entsteht aus den Farben der Ebene: malen Sie deren Pixel statt ihrer Maske.",
       "last": "Wenden Sie zuerst einen Filter an: Letzter Filter wendet ihn erneut mit denselben Einstellungen an.",
       "shader": "Die Shader dieses Filters lassen sich auf dieser Grafikkarte nicht kompilieren: nichts wurde geändert (die Konsole sagt, warum).",
-      "pending": "Wählen Sie zuerst einen Filter zum Einstellen im Menü Filter."
+      "pending": "Wählen Sie zuerst einen Filter zum Einstellen im Menü Filter.",
+      "float": "Dieser Filter liest Töne zwischen 0 und 1: Bei einem Bild aus Gleitkommazahlen (.hdr, .exr) würde er das Licht über 1 abschneiden. Diese behalten es: {{names}}."
     },
     "pending": "Wird auf dem Bild so angezeigt, wie er angewendet wird, ohne dass schon etwas geschrieben wird: ✓ in der Optionsleiste wendet ihn an, ✕ verwirft ihn. Ein anderes Werkzeug wählen oder das Bild bearbeiten verwirft ihn ebenfalls."
   }

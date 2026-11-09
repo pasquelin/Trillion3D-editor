@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { decodeRgbe, encodeRgbe, isRgbe } from './rgbe'
 
-/** What the four bytes of one pixel decode back to — the reader's half of the format. */
+/**
+ * What the four bytes of one pixel decode back to — the reader's half of the format, at the scale
+ * three's `RGBELoader` reads them with (a mantissa over 255), as `decodeRgbe` does.
+ */
 function decoded(file: Uint8Array, at: number): [number, number, number] {
   const exponent = file[at + 3]
   if (exponent === 0) return [0, 0, 0]
-  const scale = 2 ** (exponent - 128) / 256
+  const scale = 2 ** (exponent - 128) / 255
   return [file[at] * scale, file[at + 1] * scale, file[at + 2] * scale]
 }
 
@@ -56,6 +59,13 @@ describe('a Radiance file', () => {
     expect([...file.subarray(bodyAt(file))]).toEqual([0, 0, 0, 0])
   })
 
+  it('writes infinity as the brightest it holds, a NaN beside it as nothing', () => {
+    const file = encodeRgbe(new Float32Array([Infinity, NaN, 3e38, 1, -Infinity, 2, 0, 1]), 2, 1)
+
+    expect([...file.subarray(bodyAt(file))]).toEqual([255, 0, 255, 255, 0, 255, 0, 129])
+    expect(decodeRgbe(file).pixels[0]).toBe(2 ** 127)
+  })
+
   /** A sky written the other way up is the defect a viewer shows and no other test would. */
   it('writes the rows the way up the header says', () => {
     const file = encodeRgbe(new Float32Array([4, 4, 4, 1, 0, 0, 0, 1]), 1, 2)
@@ -81,6 +91,22 @@ describe('reading a Radiance file back', () => {
     for (let at = 0; at < pixels.length; at++) {
       expect(Math.abs(back.pixels[at] - pixels[at])).toBeLessThan(pixels[at] * 0.02 + 1e-6)
     }
+  })
+
+  /**
+   * The image editor saves a sky it opened: every pixel it did not touch must come back as the
+   * file held it, a sun far past one included — the writer is the reader's exact inverse.
+   */
+  it('writes what it read back to the very same values', () => {
+    const header = new TextEncoder().encode('#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 1 +X 6\n')
+    // A mantissa under 128 too, which a writer of its own never makes but files in the wild hold.
+    const body = [255, 3, 0, 140, 128, 128, 128, 129, 7, 200, 90, 120, 60, 1, 255, 136, 0, 0, 0, 0]
+    body.push(...[17, 254, 33, 150])
+    const read = decodeRgbe(new Uint8Array([...header, ...body]))
+    const again = decodeRgbe(encodeRgbe(read.pixels, read.width, read.height))
+
+    expect([...again.pixels]).toEqual([...read.pixels])
+    expect(read.pixels[21]).toBeGreaterThan(1000)
   })
 
   /** Most files in the wild run-length encode their scanlines; the two-byte code announces it. */

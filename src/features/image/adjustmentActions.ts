@@ -37,7 +37,8 @@ import {
   stackOf,
   withPath,
 } from './actionSupport'
-import { cleared } from './layerRules'
+import { adjustmentOperation, cleared } from './layerRules'
+import { FLOAT_GRADES } from '@/engines/canvas/floatRules'
 
 /**
  * The adjustments of a layer as agents drive them — added, set, moved, deleted, picked — and the
@@ -188,7 +189,7 @@ export const ADJUSTMENT_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'image.addAdjustment',
     title: 'actions.image.addAdjustment',
-    description: `Adds an adjustment to a layer of a picture (default the active one): a grading it carries, as an effect, that grades that layer alone — a pixel, text or shape layer, or a group as one — never the layers under it. It goes on top of the layer’s adjustments, the last to grade, and becomes the one selected, Details showing its settings. kind: ${ADJUSTMENT_KINDS.join(', ')}; settings by kind, as image.setAdjustment takes them: ${KINDS_READ}. One undo step. Returns its id (adjustmentId) and what image.get returns.`,
+    description: `Adds an adjustment to a layer of a picture (default the active one): a grading it carries, as an effect, that grades that layer alone — a pixel, text or shape layer, or a group as one — never the layers under it. On a float picture (.hdr, .exr: depth in image.get) only those that work on light past 1: ${FLOAT_GRADES.join(', ')} (exposure in stops, a multiplier of the linear light; contrast about middle grey 0.18) — the others read tones between 0 and 1 and are refused. It goes on top of the layer’s adjustments, the last to grade, and becomes the one selected, Details showing its settings. kind: ${ADJUSTMENT_KINDS.join(', ')}; settings by kind, as image.setAdjustment takes them: ${KINDS_READ}. One undo step. Returns its id (adjustmentId) and what image.get returns.`,
     input: withPath({ layerId: LAYER_ID, kind: z.enum(ADJUSTMENT_KINDS), ...SETTINGS }),
     risk: 'edit',
     unavailable: noProject,
@@ -196,7 +197,7 @@ export const ADJUSTMENT_ACTIONS: ActionDef[] = [
       const edit = await editing(path)
       const at = edit.at()
       const layer = layerOf(at, layerId)
-      cleared('addAdjustment', at, edit.stack(), { layer })
+      cleared(adjustmentOperation(kind), at, edit.stack(), { layer })
       readsOnly(kind, given, 'A new adjustment')
       const adjustment = {
         ...layerAdjustment(newId(), kind),

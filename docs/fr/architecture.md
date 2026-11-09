@@ -283,15 +283,139 @@ notée, faite et suivie à part. `image.get` d'une image fermée ne dézippe que
 (`openRasterStackOf`).
 
 Un seul genre de document, `image`, ouvre à la fois les images que l'éditeur peint (PNG, JPEG,
-WebP, GIF, AVIF : `DECODED_PICTURE_EXTENSIONS`) et celles qu'il montre seulement (un film, un
-`.ktx2`, un panorama `.hdr`). Un genre `picture` à part demanderait de partager entre deux genres
+WebP, GIF, AVIF : `DECODED_PICTURE_EXTENSIONS` ; et en flottants `.hdr`, `.exr` :
+`FLOAT_PICTURE_EXTENSIONS`, `isPaintedPicture`) et celles qu'il montre seulement (un film, un
+`.ktx2`). Un genre `picture` à part demanderait de partager entre deux genres
 l'onglet, le Navigateur de contenu qui l'ouvre, les identifiants d'onglet déjà enregistrés et
-l'aperçu : c'est remis à plus tard. En attendant, `isDecodedPicture` (`model/project.ts`) décide
+l'aperçu : c'est remis à plus tard. En attendant, `isPaintedPicture` (`model/project.ts`) décide
 en un seul endroit, lu par les points qui séparent les deux : l'onglet (`DocumentArea.tsx` :
 l'éditeur ou la visionneuse), l'enregistrement et l'état modifié (`documentKinds.ts`), les
 panneaux Calques, Détails et Texte (`panels.ts`, `frontPicture.ts`), les actions `image.*`
-(`actionSupport.ts`, qui refusent une image qu'elles ne peignent pas) et la vignette du
-Navigateur de contenu, qui est l'image même (`thumbnails.ts`).
+(`actionSupport.ts`, qui refusent une image qu'elles ne peignent pas) ; la vignette du Navigateur
+de contenu n'est l'image même que pour une image que la page décode (`isDecodedPicture`,
+`thumbnails.ts`). Un `.exr` n'est pas une texture pour le reste du projet (`isSkyPicture`) : son
+onglet d'image vient de `kindOfFile` (`documentKinds.ts`), qui le donne au genre `image`.
+
+**Les images en flottants.** Un `.hdr` (Radiance RGBE) ou un `.exr` (OpenEXR) s'ouvre en flottants :
+`CanvasState.depth` (`half` ou `float`, absent pour des octets), lu une fois dans l'en-tête du
+fichier (`floatHeaderOf`, `shared/domain/floatPicture.ts`, qui réunit les lecteurs et les écrivains
+de `rgbe.ts` et `openExr.ts`, ceux que le ciel lit déjà). Les octets du fichier en décident, non
+son nom. Un `.hdr` est en flottants 32 bits, sa puissance partagée dépassant ce que tient un
+demi-flottant ; un `.exr` en demi-flottants quand chaque canal lu en est, en 32 bits sinon. Sa
+disposition est gardée dans `CanvasState.exr` (`ExrLayout` : ses canaux dans l'ordre du fichier,
+chacun dans son type, `A` gardé même tout opaque, un `Y` restant un `Y` ; ses fenêtres de données et
+d'affichage ; les canaux qu'il ne lit pas, `dropped`), pour que l'enregistrement le réécrive tel
+qu'il a été lu. Le fichier reste les octets de la pile (`LayerPixels`) jusqu'au moteur, qui le décode
+lui-même, hors du fil de la page (`loadFloatInto`, `decodeOffThread` : le worker des images en
+flottants, `floatWorker.ts`, reçoit une copie des octets et rend les pixels, transférés), et le verse
+texel pour texel dans la surface (`floatTextureOf` : flottants 32 bits, échantillonnés au plus
+proche). OpenEXR range chaque couleur multipliée par son alpha, comme une surface la tient : rien
+n'est multiplié à la lecture, et l'écriture remultiplie la lumière lue droite (`encodeFloatPicture`).
+Un worker qui meurt (script non chargé, mémoire épuisée) refuse chaque travail en attente, et le
+suivant en démarre un autre : un enregistrement n'attend jamais une réponse qui ne viendra pas.
+
+Le format d'une surface est celui de l'image (`surfaceFormatOf` : `bgra8unorm`, le défaut de Pixi,
+`rgba16float`, `rgba32float`, ou celui que la page sait tenir, `surfaceFormat`), et tout ce qui est
+fait d'une surface prend le sien, par un seul faiseur (`textureIn`, `textureLike`,
+`surfaceFormat.ts`) : une tuile d'annulation (`PixelPatches`, pesée par sa texture, `weightOf`), une
+copie (`copyOf`), ce qu'un trait lit (`workingFor`), la copie du tampon (`SpareTiles.take`), les
+passes d'un filtre (`FilterKit`), l'aperçu, ce que lit une sélection adoucie, l'image aplatie
+(`flattenInto`). La couverture d'un trait et la pointe restent en octets : ce sont des opacités.
+
+Les filtres, masques, réglages et fusions de Pixi passent par un seul réservoir de textures pour
+toute la fenêtre, en octets, rangé par taille, qu'aucun renderer ne peut remplacer : Pixi n'offre
+aucune voie pour en tenir deux. Le moteur d'une image en flottants dessine donc avec un réservoir de
+son format (`renderInFormat`, `floatSurfaces.ts`) : la table privée de `TexturePool` échangée le
+temps d'un rendu de ce moteur (`renderer.render` enveloppé), et chaque texture rendue au réservoir
+de son format quel que soit celui qui la rend (`returnTexture` enveloppé). C'est un appui sur
+l'intérieur de Pixi 8.20.1 : `poolHeld` vérifie au montage que la table, les clés, les options et le
+retour sont encore là, et un test épinglé à cette version le redit (`floatSurfaces.test.ts`) — une
+autre version de Pixi doit le relire avant d'être prise. Les autres images et le reste de la page
+gardent leur réservoir.
+
+Au montage, `floatSupport` vérifie que la page peut tenir ces surfaces (WebGL 2,
+`EXT_color_buffer_float`, et pour 32 bits `EXT_float_blend` et `OES_texture_float_linear`, que Pixi
+n'allume pas). Sans les deux derniers, l'image est tenue en demi-flottants (`heldIn`) : trois
+chiffres de lumière, peinte et enregistrée quand même. Sans aucun, ou si le réservoir de Pixi n'est
+plus celui que l'éditeur connaît (`poolHeld`), elle est tenue en octets de sRGB, convertie par le
+worker avant d'être versée (`bytesOfLight`) — l'écran et la pipette lisent alors du sRGB, sans vue
+d'exposition —, montrée coupée à 1, toute
+écriture refusée (`paintNoFloat`, `floatsHeld` qui s'en déduit), l'enregistrement aussi
+(`flattenFloat` lève une erreur), et le journal dit pourquoi une fois (`image.noFloat`,
+`image.noFloatLibrary`).
+
+L'écran montre une image en flottants par une passe posée sur le clip autour du monde, jamais sur
+le monde que lisent un enregistrement et une lecture (`viewTransform.ts`) : chaque couleur sortie de
+son alpha, multipliée par 2^exposition, ramenée sous 1 par la courbe de tons (couper, Reinhard, ACES),
+encodée en sRGB. L'exposition et la courbe sont dans la vue de la session (`CanvasView`), comme les
+règles : `image.setView` les règle, Détails › Lumière les montre, rien n'est poussé dans
+l'historique. `CanvasViewport.setView` voit le changement une fois, redessine l'écran une fois, et
+le dit à `exposureChanged`, que les vignettes écoutent. Ce qui montre la lumière comme l'œil la
+voit passe par les mêmes aides (`CanvasStateBinding`) : `viewScreen` pour l'écran — retirée tant
+qu'il montre un masque seul, des gris de couverture que nulle exposition ne concerne —,
+`throughView` le temps d'une lecture, qui remet après les passes d'avant : les vignettes de Calques,
+ce que lisent la baguette et la sélection rapide (`seenPixels`), les calques d'un `.psd`.
+
+Une couleur est posée en lumière linéaire sur les pixels d'une image en flottants, jamais sur un
+masque, qui est une couverture. Pixi porte une teinte ou un remplissage sur un octet par canal, ce
+qui baguait un dégradé sombre : un trait, un remplissage et un dégradé sont donc dessinés en gris
+— blanc pour une couverture, de blanc à noir pour la rampe d'un dégradé — et une passe pose la
+lumière en flottants (`Ink.light`, `inkPass`, `inkFilter.ts`), dans le mode de fusion de l'encre.
+Un texte et une forme, que Pixi dessine lui-même, gardent une couleur linéaire sur un octet
+(`inkOn`, `linearOf`). La lumière se lit par
+`readLight` (`readFloat`) : ce qui est montré, dessiné dans une texture du format de l'image, rendu
+droit sur le GPU par la passe des lectures en octets (`straightened`), lu par `readPixels` en
+flottants 32 bits. Un pixel opaque revient tel qu'il est tenu ; un pixel translucide en flottants
+32 bits à une unité du dernier chiffre près, sa couleur divisée par l'alpha qui l'avait multipliée.
+La pipette lit ainsi le sprite du calque — ce qu'il montre, l'aperçu d'un filtre compris, comme sur
+une image en octets —, une seule fois (`pickAt`), en fait la couleur de nuancier qui le montre, en
+sRGB coupé à 1 (`swatchOf`), et la lumière va dans la session (`light`, Détails, `image.pickColor`,
+`image.get`). Sur un masque, elle lit son gris. Les réglages à cadrans pivotent leur contraste sur le
+gris moyen linéaire, 0,18 (`createAdjustFilter(light)`), l'exposition étant une multiplication de la
+lumière ; la netteté du pinceau n'est coupée qu'à 0 (`createRetouch(…, light)`).
+
+Ce qui lit des tons entre 0 et 1 est refusé sur une image en flottants, d'une seule table
+(`floatRules.ts`) que lisent les actions, les menus et le moteur : les réglages autres que les
+cadrans (`gradesFloat`, opération `addToneAdjustment`), les filtres autres que les flous, la mosaïque
+et le décalage (`filtersFloat`, opérations `toneFilter`, `showToneFilter` — les filtres en attente et
+« Dernier filtre » passent par la même opération —, et `filterFloat` du moteur), les modes de fusion
+autres que normal, produit, obscurcir, éclaircir, différence et soustraction (`blendsFloat`,
+`blendRefusal` ; Détails les grise avec la raison, et la commande elle-même, `setLayerBlend`,
+ne les pose jamais), l'export en octets (`floatExport`). Chaque texte qui dit ce qu'une image en flottants prend —
+les descriptions des actions, les refus, dans chaque langue — est fait de ces listes
+(`FLOAT_BLENDS`, `FLOAT_GRADES`, `FLOAT_FILTERS`, `refusalWords`).
+
+Un enregistrement suit la profondeur de l'image, jamais son nom, décidé en un seul endroit
+(`savePlanOf` : encodage, refus, à côté ou non, `.ora` ou non, ce que dit le journal) : une image en
+flottants dans son format (RGBE pour un `.hdr`, OpenEXR pour un `.exr`), une image en octets en PNG.
+Un nom de l'autre sorte — un ciel renommé `.png`, des octets renommés `.hdr` — est refusé avec sa
+raison, plutôt qu'écrit coupé ou lu comme lumière. Il lit la lumière du monde (`lightPicture`), et
+l'écrit hors du fil de la page (`encodeOffThread`, `floatEncoding.worker.ts`, la lumière transférée
+au worker, non copiée) : RGBE, ou OpenEXR compressé disposé comme il a été lu (`CanvasState.exr`), à
+défaut en bleu, vert, rouge dans la profondeur de l'image, son alpha quand un pixel n'est pas
+opaque. Les fenêtres gardent leur coin, et suivent la taille d'une image recadrée ou redimensionnée.
+Le journal dit les canaux qu'il n'a pas pu garder (`image.savedWithoutChannels`). Une image dont
+des pixels sont transparents gagne un canal `A` dans un `.exr` lu sans (`image.savedAlphaAdded`,
+la seule entorse à la disposition lue) ; un `.hdr` ne tient pas d'alpha, et le journal dit que la
+transparence est perdue (`image.savedAlphaLost`). Gardé comme le PNG
+tant que rien de dessiné ne change ; jamais de `.ora`, qui tient des PNG : les calques sont fusionnés
+dans le fichier (`savedFlatFloat`). L'écrivain RGBE est l'inverse exact du lecteur (une mantisse sur
+255, arrondie ; un NaN y est noir, l'infini le plus clair qu'il tienne) et l'écrivain OpenEXR rend un
+demi-flottant lu bit pour bit : une image ouverte puis enregistrée garde chaque pixel qu'on n'a pas
+touché.
+
+Une image en flottants n'est montrée vivante que dans un ciel qui la pend (`livePublisher.ts`) : le
+dôme d'un niveau et l'onglet d'un ciel tiennent les chemins qu'ils pendent (`PAINTED_SKIES.hang`,
+`stores/livePictures.ts`), et une image que nul ne pend ne coûte aucune lecture. Pendue, sa lumière
+est lue à chaque étape, réduite sur le GPU à la largeur du dôme le plus large qui la pend
+(`widestHung`, `lightPicture(width)`), et remise telle quelle au ciel (`showLiveLight`,
+`paintedPanorama`), sans fichier écrit puis relu entre les deux. Le moteur garde la dernière
+lecture tant que rien de dessiné ne change : une étape qui ne dessine rien (un nom, un verrou, un
+repère) rend le même objet, et l'éditeur n'envoie rien ; un ciel qui se met à
+la pendre la reçoit aussitôt (`onSkyHang`). Une fois enregistrée, le ciel relit son fichier. Le
+poids d'une surface compte son format (`weightOf`) : les tuiles d'annulation, les surfaces gardées
+et les copies d'une étape pèsent deux ou quatre fois plus, et les budgets en tiennent d'autant
+moins.
 
 Les masques (lot 3, `maskActions.ts`) suivent le même chemin : donner, appliquer et supprimer un
 masque sont des commandes à moitié pixels (`commandsSurfaces.ts`) — le remplissage refait au
@@ -331,8 +455,9 @@ se recouvrent. La couverture suit la grille des tuiles de l'annulation, et les t
 touche par touche (`reach`) : chaque tuile qu'une touche atteint, avec la part que les touches du
 mouvement y couvrent ; un long mouvement en diagonale ne touche que les tuiles proches de ses
 touches, jamais les coins de sa boîte. Une passe d'empilement par tuile atteinte, une passe sur la
-surface par mouvement. Les textures des tuiles viennent de réserves du moteur (`SpareTiles`) : seize
-au plus sont gardées d'un trait à l'autre (16 Mio), les autres rendues à la fin du trait — le pool
+surface par mouvement. Les textures des tuiles viennent de réserves du moteur (`SpareTiles`) : 16 Mio
+au plus sont gardés d'un trait à l'autre (seize tuiles d'octets ; une copie du tampon d'une image en
+flottants pèse dans son format), les autres rendues à la fin du trait — le pool
 de Pixi garderait tout pour toujours. En RGBA et non sur un canal : la couverture est posée teintée,
 et un sprite multiplie sa couleur par sa teinte. La sélection découpe les touches au moment où elles
 s'empilent. Chaque touche est une pointe (`tipFor`) posée en sprite, dessinée une fois pour une

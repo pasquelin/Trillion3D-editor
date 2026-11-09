@@ -33,7 +33,7 @@ import { stopPlay } from '@/features/play/play'
 import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
 import { skyboxDocuments } from '@/features/skybox/skyboxDocuments'
 import { DOCUMENT_KINDS, openDocument, type DocumentKind } from '@/features/shell/documents'
-import { assetKindOf, isDecodedPicture, type AssetKind } from '@/model/project'
+import { assetKindOf, isFloatPicture, isPaintedPicture, type AssetKind } from '@/model/project'
 import { documentOfText } from '@/runtime/assetRead'
 import type { FileDocuments } from '@/stores/fileDocuments'
 import {
@@ -272,13 +272,14 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     rewrite: (path, follow, written) => rewriteCodeModel(path, follow, written),
   },
   // A picture is painted in its tab (`ImageEditor`) and written back by `image.save` — a JPEG as
-  // a PNG beside it, where its tab goes; a film is shown in a player, a KTX2 or an HDR in the
-  // viewer (`ImageDocument`), and they hold nothing. A picture is held while its tab is open; when
-  // its file moves, the stack, history, view and engine follow it there.
+  // a PNG beside it, where its tab goes, a `.hdr` or `.exr` over itself, in floats; a film is
+  // shown in a player, a KTX2 in the viewer (`ImageDocument`), and they hold nothing. A picture
+  // is held while its tab is open; when its file moves, the stack, history, view and engine
+  // follow it there.
   image: {
     opens: ['texture', 'video'],
     action: 'image.save',
-    saves: isDecodedPicture,
+    saves: isPaintedPicture,
     savesBeside: pictureSavesBeside,
     discard: forgetCanvas,
     held: () => Object.keys(useCanvases.getState().entries),
@@ -385,6 +386,8 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
 
 /** The kind a file of the project opens as, or null for one no tab opens. */
 function kindOfFile(path: string): DocumentKind | null {
+  // A `.exr` is no texture to the project (`isSkyPicture`), yet the image editor paints it.
+  if (isFloatPicture(path)) return 'image'
   const asset = assetKindOf(path)
   return DOCUMENT_KINDS.find(kind => DOCUMENT_KIND_SPECS[kind].opens?.includes(asset)) ?? null
 }

@@ -4,13 +4,19 @@ import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/EmptyState'
 import { NumberField } from '@/components/NumberField'
 import { PANEL_SCROLL } from '@/components/panelStyles'
+import { PropertyRow } from '@/components/PropertyRow'
 import { PropertySection } from '@/components/PropertySection'
+import { SelectField } from '@/components/SelectField'
 import { act } from '@/core/actions/registry'
 import { layerById } from '@/engines/canvas/canvasState'
+import { TONE_MAPS, VIEW_EXPOSURE, type ToneMap } from '@/engines/canvas/viewport'
+import type { PixelDepth } from '@shared/domain/floatPicture'
+import { canvasViewOf, pickedLightOf, useCanvasViews } from '@/stores/canvasViews'
 import { sameSize, type Size } from '@/engines/core/geometry'
 import { cn } from '@/helpers/cn'
+import { formatDecimal } from '@/helpers/format'
 import { HINT_LEFT } from '@/helpers/tooltip'
-import { ToggleRow } from '@/features/details/fields'
+import { NumberRow, ToggleRow } from '@/features/details/fields'
 import { MAX_PICTURE_SIDE } from '../imageFiles'
 import { sizeWanted } from '../pictureSize'
 import { FilterSection } from './FilterSection'
@@ -33,10 +39,85 @@ export function ImageDetails({ path }: { path: string }) {
     <div className={cn(PANEL_SCROLL, 'overflow-x-hidden')}>
       <FilterSection path={path} picture={state} />
       <PictureSection path={path} width={state.width} height={state.height} />
+      {state.depth && <LightSection path={path} depth={state.depth} />}
       <ArmedDetails path={path} state={state} />
     </div>
   )
 }
+
+/**
+ * How a float picture's light is shown — its exposure in stops and its tone map, the screen's alone
+ * (`image.setView`) — what each of its channels holds, and the light the eyedropper took last,
+ * which its swatch, cut at white, cannot say.
+ */
+function LightSection({ path, depth }: { path: string; depth: PixelDepth }) {
+  const { t, i18n } = useTranslation()
+  // Each alone: the view object changes at every frame of a pan, which this shows nothing of.
+  const exposure = useCanvasViews(state => canvasViewOf(state, path).exposure)
+  const toneMap = useCanvasViews(state => canvasViewOf(state, path).toneMap)
+  const light = useCanvasViews(state => pickedLightOf(state, path))
+  const show = (view: { exposure?: number; toneMap?: ToneMap }): void =>
+    void act('image.setView', { path, ...view }, 'ui')
+
+  return (
+    <PropertySection
+      title={t('imageDetails.light')}
+      description={t('imageDetails.lightDescription')}
+      scId="image.light"
+    >
+      <PropertyRow label={t('imageDetails.depth')}>
+        <span {...HINT_LEFT(t('imageDetails.depthHint'))}>{t(DEPTH_WORDS[depth])}</span>
+      </PropertyRow>
+      <NumberRow
+        label={t('imageDetails.exposure')}
+        hint={t('imageDetails.exposureHint')}
+        value={exposure}
+        min={VIEW_EXPOSURE.min}
+        max={VIEW_EXPOSURE.max}
+        step={VIEW_EXPOSURE.step}
+        fallback={0}
+        scId="image.exposure"
+        onChange={next => show({ exposure: next })}
+      />
+      <SelectField<ToneMap>
+        label={t('imageDetails.toneMap')}
+        hint={HINT_LEFT(t('imageDetails.toneMapHint'))}
+        value={toneMap}
+        options={TONE_MAPS.map(map => ({ value: map, label: t(TONE_MAP_WORDS[map]) }))}
+        scId="image.toneMap"
+        onChange={next => show({ toneMap: next })}
+      />
+      {light && (
+        <PropertyRow label={t('imageDetails.pickedLight')}>
+          <span className="tabular-nums" {...HINT_LEFT(t('imageDetails.pickedLightHint'))}>
+            {t('imageDetails.pickedLightValue', {
+              red: lightWords(light[0], i18n.language),
+              green: lightWords(light[1], i18n.language),
+              blue: lightWords(light[2], i18n.language),
+            })}
+          </span>
+        </PropertyRow>
+      )}
+    </PropertySection>
+  )
+}
+
+/** What each channel of a float picture holds, in words. */
+const DEPTH_WORDS: Record<PixelDepth, string> = {
+  half: 'imageDetails.depthHalf',
+  float: 'imageDetails.depthFloat',
+}
+
+/** Each tone map, in words. */
+const TONE_MAP_WORDS: Record<ToneMap, string> = {
+  clip: 'imageDetails.toneMapClip',
+  reinhard: 'imageDetails.toneMapReinhard',
+  aces: 'imageDetails.toneMapAces',
+}
+
+/** A channel of light as it reads: three decimals, enough for a shadow, more for a sun. */
+const lightWords = (value: number | undefined, language: string): string =>
+  formatDecimal(value ?? 0, language, { digits: 3 })
 
 /** The armed layer, or the adjustment of it picked in the Layers panel. */
 function ArmedDetails({ path, state }: { path: string; state: PictureStack }) {

@@ -8,6 +8,7 @@ import {
   removeLayer,
   renameLayer,
   selectLayer,
+  setLayerBlend,
   setLayerOpacity,
   setLayerVisible,
   ungroupLayer,
@@ -546,3 +547,21 @@ describe('cropToRect', () => {
  * Grouping is what turned the stack into a tree, and every operation below used to read only its
  * root. Each of these reproduces a bug that shipped in the first cut of the model.
  */
+
+describe('the blend of a layer of a float picture', () => {
+  // However the command comes — an action, a step replayed — a blend of tones under 1 never lands.
+  it('takes the blends that hold past 1, and leaves the others unset', () => {
+    const layer = pixelLayer('sky', 'Sky')
+    const sky: CanvasState = {
+      ...DEFAULT_CANVAS,
+      layers: [layer],
+      activeLayerId: 'sky',
+      depth: 'float',
+    }
+
+    expect(setLayerBlend('sky', 'screen').apply(sky)).toBe(sky)
+    expect(setLayerBlend('sky', 'darken').apply(sky).layers[0]?.blend).toBe('darken')
+    const bytes = { ...sky, depth: undefined }
+    expect(setLayerBlend('sky', 'screen').apply(bytes).layers[0]?.blend).toBe('screen')
+  })
+})

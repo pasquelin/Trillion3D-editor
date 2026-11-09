@@ -20,6 +20,7 @@ import {
 import { NumberRow, ToggleRow, Vec2Field } from '@/features/details/fields'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT } from '@/helpers/tooltip'
+import { blendRefusal, refusalWords } from '../layerRules'
 import { AdjustmentSettings } from './AdjustmentSettings'
 import { usePickedLayers, type PictureStack } from './frontPicture'
 import { LayerMaskSection } from './LayerMaskSection'
@@ -79,10 +80,22 @@ export function LayerDetails({ path, state, layer }: LayerDetailsProps) {
       <PropertySection title={t('imageDetails.compositing')} scId="image.compositing">
         <SelectField<BlendMode>
           label={t('imageDetails.blend')}
-          hint={HINT_LEFT(t('imageDetails.blendHint'))}
+          hint={HINT_LEFT(
+            [t('imageDetails.blendHint'), state.depth && refusalWords('floatBlend')]
+              .filter(Boolean)
+              .join(' '),
+          )}
           value={mixedBlend ? null : layer.blend}
           unnamedLabel={t('details.multipleValues')}
-          options={BLEND_MODES.map(mode => ({ value: mode, label: t(BLEND_NAMES[mode]) }))}
+          // On a float picture, the blends that read tones under 1 greyed, saying why (rule 9).
+          options={BLEND_MODES.map(mode => {
+            const refused = blendRefusal(state, mode)
+            return {
+              value: mode,
+              label: t(BLEND_NAMES[mode]),
+              ...(refused ? { disabled: true, tip: refusalWords(refused) } : {}),
+            }
+          })}
           scId="image.blend"
           onChange={blend => setAll({ blend })}
         />

@@ -1,4 +1,5 @@
 import {
+  type BLEND_MODES,
   BufferImageSource,
   type Container,
   FillGradient,
@@ -9,7 +10,7 @@ import {
 } from 'pixi.js'
 import { newId } from '@/helpers/ids'
 import { blendOf, inkOn, laidOn, type BrushTarget, type PaintSurface } from './canvasEngineSupport1'
-import type { Rect } from './canvasState'
+import { WHITE, type Rect } from './canvasState'
 import { sameSize, type Point, type Size } from '../core/geometry'
 import {
   gradientPixels,
@@ -23,7 +24,10 @@ import { mapRect, NO_MAP, shiftBy } from './layerSpace'
 import type { Carries } from './reframe'
 import { gridOver } from './selectionOps'
 import { coveredBy, grownBy } from './tiles'
-import { bytesOf, copyOf, DEPARTED_BUDGET } from './canvasEngineSupport2'
+import { copyOf, DEPARTED_BUDGET } from './canvasEngineSupport2'
+import { inkPass } from './inkFilter'
+import { colourOf, linearRgbOf } from '@shared/domain/color'
+import { weightOf } from './surfaceFormat'
 import type { PaintRefusal } from './paintRule'
 import { maskKey } from './compositor'
 import { paintPixelsId } from './commands'
@@ -78,7 +82,7 @@ export abstract class CanvasStructure extends CanvasPicking {
       if (!surface) continue
       const copy = copyOf(renderer, surface.texture)
       copies.set(key, copy)
-      this.keptBytes += bytesOf(copy)
+      this.keptBytes += weightOf(copy)
     }
     const token = newId()
     this.keeps.set(token, { owner, copies, contents: new Map(this.contents) })
@@ -117,7 +121,7 @@ export abstract class CanvasStructure extends CanvasPicking {
     if (!this.app || !kept) return false
     // Poured back once: a redo keeps afresh, and a dead keep left here would evict live ones.
     this.keeps.delete(token)
-    for (const copy of kept.copies.values()) this.keptBytes -= bytesOf(copy)
+    for (const copy of kept.copies.values()) this.keptBytes -= weightOf(copy)
     for (const [key, copy] of kept.copies) {
       // Handed over rather than copied: nothing else holds this copy now. A surface there takes
       // it at once, at its size; one coming back takes it the moment it is built.
@@ -169,7 +173,7 @@ export abstract class CanvasStructure extends CanvasPicking {
 
   private dropKeep(token: string, copies: Map<string, RenderTexture>): void {
     for (const copy of copies.values()) {
-      this.keptBytes -= bytesOf(copy)
+      this.keptBytes -= weightOf(copy)
       copy.destroy(true)
     }
     this.keeps.delete(token)
@@ -262,8 +266,7 @@ export abstract class CanvasStructure extends CanvasPicking {
     const ink = laidOn(target, color, this.background)
     const sheet = new Graphics()
     sheet.rect(frame.x, frame.y, frame.width, frame.height).fill({ color: ink.color })
-    sheet.blendMode = ink.blend
-    this.flood(target, frame, { sheet, drop: () => sheet.destroy() })
+    this.flood(target, frame, inked({ sheet, drop: () => sheet.destroy() }, ink.blend, ink.light))
     return null
   }
 
@@ -285,16 +288,23 @@ export abstract class CanvasStructure extends CanvasPicking {
     const target = this.aimedAt(layerId, surface, () => this.aim())
     if (typeof target === 'string') return target
     if (line.from.x === line.to.x && line.from.y === line.to.y) return null
-    const on = target.paints
-    const colours = { from: inkOn(on, ink.from), to: inkOn(on, ink.to), opacity: ink.opacity }
+    // On a float picture's pixels, a ramp from white to black the pass lays the light of in floats.
+    const light = target.linear && target.paints === 'pixels'
+    const colours = light
+      ? { from: WHITE, to: 0x000000, opacity: ink.opacity }
+      : {
+          from: inkOn(target.paints, ink.from),
+          to: inkOn(target.paints, ink.to),
+          opacity: ink.opacity,
+        }
     const kind = line.kind ?? 'linear'
     const laid =
       kind === 'linear' || kind === 'reflected'
         ? linearSheet(frame, line, colours, kind)
         : this.gradientPicture(frame, { ...line, kind }, colours)
     if (!laid) return null
-    laid.sheet.blendMode = blendOf(target)
-    this.flood(target, frame, laid)
+    const ends = light ? [ink.from, ink.to].map(end => linearRgbOf(colourOf(end))) : null
+    this.flood(target, frame, inked(laid, blendOf(target), ends?.[0] ?? null, ends?.[1]))
     return null
   }
 
@@ -351,6 +361,31 @@ export abstract class CanvasStructure extends CanvasPicking {
       laid.drop()
       this.endPixels()
     }
+  }
+}
+
+/**
+ * `laid` laid in `blend` — through `inkPass`, in floats, when it has `light` (white laid as it, a
+ * ramp's black as `to`), the pass then laying in that blend and dropped with the sheet.
+ */
+function inked(
+  laid: Sheet,
+  blend: BLEND_MODES,
+  light: readonly number[] | null,
+  to?: readonly number[],
+): Sheet {
+  if (!light) {
+    laid.sheet.blendMode = blend
+    return laid
+  }
+  const pass = inkPass(light, blend, to)
+  laid.sheet.filters = [pass]
+  return {
+    sheet: laid.sheet,
+    drop: () => {
+      laid.drop()
+      pass.destroy()
+    },
   }
 }
 

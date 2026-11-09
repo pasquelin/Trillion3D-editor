@@ -180,7 +180,10 @@ export abstract class CanvasLayerGradings extends CanvasLayerTree {
     return this.touched(
       this.gradings,
       gradingKey(layerId, adjustment.id),
-      () => ({ kind: adjustment.kind, filter: gradingFor(adjustment.kind) }),
+      () => ({
+        kind: adjustment.kind,
+        filter: gradingFor(adjustment.kind, this.linear),
+      }),
       held => held.kind === adjustment.kind,
       held => held.filter.destroy(),
     ).filter

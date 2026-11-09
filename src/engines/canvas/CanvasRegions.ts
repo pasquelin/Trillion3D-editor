@@ -278,8 +278,9 @@ export abstract class CanvasRegions extends CanvasPictures {
 
   /**
    * The picture as its tab shows it — every layer, every adjustment, the view of a mask alone set
-   * aside — shrunk onto `cells`, straight. The world carries pan and zoom, which a read has no
-   * business with: it is drawn at the cells' scale and put back.
+   * aside, a float picture's light through the view's exposure and tone map — shrunk onto `cells`,
+   * straight. The world carries pan and zoom, which a read has no business with: it is drawn at the
+   * cells' scale and put back.
    */
   private seenPixels(renderer: Renderer, state: CanvasState, cells: Size): Uint8ClampedArray {
     const picture = RenderTexture.create({
@@ -288,9 +289,12 @@ export abstract class CanvasRegions extends CanvasPictures {
       resolution: 1,
     })
     this.unpanned(cells.width / state.width, cells.height / state.height, () =>
-      this.asDocument(() =>
-        renderer.render({ container: this.world, target: picture, clear: true }),
-      ),
+      this.asDocument(() => {
+        // The world alone carries no view: the screen's is hung for this read only.
+        this.throughView(this.world, () =>
+          renderer.render({ container: this.world, target: picture, clear: true }),
+        )
+      }),
     )
     try {
       const frame = new Rectangle(0, 0, cells.width, cells.height)

@@ -1,5 +1,13 @@
 import { markOf } from '@/core/history'
 import { messageOf } from '@shared/guards'
+import {
+  floatFormatOf,
+  floatHeaderOf,
+  isFloatFile,
+  type FloatFile,
+  type FloatFormat,
+  type FloatHeader,
+} from '@shared/domain/floatPicture'
 import { layersFileOf } from '@shared/domain/openRaster'
 import {
   mergedPictureOf,
@@ -8,12 +16,19 @@ import {
   unpackOpenRaster,
 } from '@shared/domain/openRasterFile'
 import type { LayerPixels } from '@/engines/canvas/CanvasEngine'
-import { DEFAULT_CANVAS, pixelLayer, type CanvasState } from '@/engines/canvas/canvasState'
+import { PNG, type PictureEncoding } from '@/engines/canvas/canvasEngineSupport1'
+import {
+  DEFAULT_CANVAS,
+  pixelLayer,
+  type CanvasState,
+  type Layer,
+} from '@/engines/canvas/canvasState'
 import { canvasFromOra, oraStackOf, oraSurfacesOf } from '@/engines/canvas/oraDocument'
 import type { Size } from '@/engines/core/geometry'
 import { freePath, splitName } from '@/features/content/fileOps'
 import { onDisk, sameBytes, takenWith } from '@/project/fileOps'
 import { i18n } from '@/i18n/i18n'
+import { isFloatPicture } from '@/model/project'
 import {
   canvasEntryOf,
   forgetCanvas,
@@ -38,8 +53,57 @@ import { pictureSizeOf } from './pictureSize'
  * guides, a moved layer) goes into an OpenRaster `<name>.ora` beside it, which reopens with it.
  */
 
-/** Whether ⌘S writes a PNG beside the picture rather than over it: only a PNG is written back. */
-export const savesBeside = (path: string): boolean => extname(path) !== '.png'
+/**
+ * Whether ⌘S writes a PNG beside the picture rather than over it: only a PNG is written back — and
+ * a float picture (`.hdr`, `.exr`), in its own format and depth, which a PNG would cut to bytes.
+ */
+export const savesBeside = (path: string): boolean =>
+  extname(path) !== '.png' && !isFloatPicture(path)
+
+/**
+ * How a save writes `state`, a picture at `path` — decided here, once, from the picture, never from
+ * the name alone:
+ * - `encoding`: a float picture in its own format (`encodeFloatPicture`: a `.hdr`, an `.exr`), a
+ *   picture of bytes as a PNG;
+ * - `refused`: why it cannot be saved under that name, the picture renamed since it was read — a sky
+ *   saved as a `.png` would lose its light past 1, bytes saved as a `.hdr` would be read as light;
+ *   renaming it back saves it;
+ * - `beside`: a PNG beside the picture rather than over it (`savesBeside`);
+ * - `layered`: an OpenRaster beside the PNG landed at `png`, never for a float picture
+ *   (`needsLayers`);
+ * - `told`: what the log says once its file is written, of what its flatten held.
+ */
+type SavePlan = {
+  encoding: PictureEncoding | FloatFormat
+  refused: string | null
+  beside: boolean
+  layered: (png: string) => boolean
+  told: (path: string, file: FloatFile | null) => void
+}
+
+function savePlanOf(state: CanvasState, path: string): SavePlan {
+  const format = floatFormatOf(extname(path))
+  const kind = extname(path) || 'file'
+  if (state.depth)
+    return {
+      encoding: format ?? 'exr',
+      refused: format
+        ? null
+        : `${path} holds light in floats, past 1, which a ${kind} cuts to bytes: rename it .hdr or .exr to save it`,
+      beside: false,
+      layered: () => false,
+      told: (at, file) => toldFloatSave(state, at, format, file),
+    }
+  return {
+    encoding: PNG,
+    refused: format
+      ? `${path} holds bytes, not light in floats, which a ${kind} holds: rename it .png to save it`
+      : null,
+    beside: savesBeside(path),
+    layered: png => needsLayers(state, png),
+    told: () => undefined,
+  }
+}
 
 /**
  * A picture's file name without its extension: what its one layer is called when it is read flat,
@@ -201,14 +265,27 @@ async function readPicture(path: string, stackOnly = false): Promise<ReadPicture
   const layered = await layeredBeside(path, bytes, stackOnly)
   if (layered) return layered
 
-  const { width, height } = await measurePicture(bytes)
+  // Floats a channel when the file holds them, its depth and layout off its header (the engine
+  // decodes its pixels itself); its size alone of any other picture.
+  const header: Size & Partial<FloatHeader> = isFloatFile(bytes)
+    ? floatHeaderOf(bytes)
+    : await measurePicture(bytes)
+  const { width, height, depth, exr } = header
   if (width > MAX_PICTURE_SIDE || height > MAX_PICTURE_SIDE)
     throw new Error(
       `${path} is ${width} × ${height}: the image editor opens pictures up to ${MAX_PICTURE_SIDE} pixels a side`,
     )
   const layer = pixelLayer('layer-1', stemOf(path))
   return {
-    state: { ...DEFAULT_CANVAS, width, height, layers: [layer], activeLayerId: layer.id },
+    state: {
+      ...DEFAULT_CANVAS,
+      width,
+      height,
+      layers: [layer],
+      activeLayerId: layer.id,
+      ...(depth ? { depth } : {}),
+      ...(exr ? { exr } : {}),
+    },
     pixels: [{ layerId: layer.id, mask: false, data: bytes }],
   }
 }
@@ -261,17 +338,50 @@ export function keepPicture(path: string): void {
 /**
  * Whether a save to `path` needs the `.ora` beside the PNG: unless the PNG alone gives the stack
  * back as it is (`readPicture`) — one plain layer, unlocked, named after the file, no guides.
- * Anything else would be lost on reopening.
+ * Anything else would be lost on reopening. A float picture never takes one (`savePlanOf`): an
+ * OpenRaster holds PNG layers, bytes, and its layers are merged into its own file.
  */
 export function needsLayers(state: CanvasState, path: string): boolean {
-  const [only, ...rest] = state.layers
+  const only = plainLayerOf(state)
   const asRead =
-    only !== undefined &&
-    rest.length === 0 &&
-    drawsPlain(only) &&
-    only.name === stemOf(path) &&
-    !Object.values(only.locked).some(Boolean)
+    only !== null && only.name === stemOf(path) && !Object.values(only.locked).some(Boolean)
   return !asRead || state.guides.length > 0
+}
+
+/**
+ * What a float picture's save changed or left out, said: its layers merged in its file, one layer
+ * of light, which keeps nothing apart; the channels of its `.exr` the editor does not read (a
+ * depth, a render pass), which it cannot write back; its transparency — an `A` channel its `.exr`
+ * gained, or lost in a `.hdr`, which holds none.
+ */
+function toldFloatSave(
+  state: CanvasState,
+  path: string,
+  format: FloatFormat | null,
+  file: FloatFile | null,
+): void {
+  if (!plainLayerOf(state)) writeLog('info', 'image', i18n.t('image.savedFlatFloat', { path }))
+  const dropped = format === 'exr' ? (state.exr?.dropped ?? []) : []
+  if (dropped.length > 0)
+    writeLog(
+      'warning',
+      'image',
+      i18n.t('image.savedWithoutChannels', { path, channels: dropped.join(', ') }),
+    )
+  if (!file?.transparent) return
+  if (format === 'rgbe') writeLog('warning', 'image', i18n.t('image.savedAlphaLost', { path }))
+  const alpha = state.exr?.channels.some(({ from }) => from === 3) ?? true
+  if (format === 'exr' && !alpha)
+    writeLog('info', 'image', i18n.t('image.savedAlphaAdded', { path }))
+}
+
+/**
+ * The picture's one layer when it is no more than its pixels — what a file of one picture keeps
+ * whole; null when a save merges something away.
+ */
+function plainLayerOf({ layers }: CanvasState): Layer | null {
+  const [only, ...rest] = layers
+  return only !== undefined && rest.length === 0 && drawsPlain(only) ? only : null
 }
 
 /** The files a save of the editor's own is writing, while it writes: not read back over the work. */
@@ -315,8 +425,8 @@ type Beside = 'format' | 'layers'
 type SavePlace = { path: string; beside: Beside | null; layers: 'none' | 'own' | 'theirs' }
 
 /** Over a PNG, or beside any other picture under a name free for the PNG and its layers alike. */
-async function savePlace(path: string): Promise<SavePlace> {
-  if (!savesBeside(path)) return { path, beside: null, layers: await layersThere(path) }
+async function savePlace(path: string, beside: boolean): Promise<SavePlace> {
+  if (!beside) return { path, beside: null, layers: await layersThere(path) }
   return { path: await freeBeside(path, '.png'), beside: 'format', layers: 'none' }
 }
 
@@ -354,8 +464,9 @@ async function plannedAt(place: SavePlace, source: string, layered: boolean): Pr
  * file holds yet — and the `.ora` it writes beside that PNG when `state` needs one.
  */
 export async function plannedSave(path: string, state: CanvasState): Promise<PlannedSave> {
-  const place = await savePlace(path)
-  return plannedAt(place, path, needsLayers(state, place.path))
+  const plan = savePlanOf(state, path)
+  const place = await savePlace(path, plan.beside)
+  return plannedAt(place, path, plan.layered(place.path))
 }
 
 /** Where a saved picture is held now, the PNG written, and the `.ora` beside it when one was. */
@@ -384,16 +495,26 @@ export async function savePicture(path: string): Promise<SavedPicture> {
   const at = followPicture(path)
   const host = await readyCanvasHost(path)
   const asked = at()
-  let place = await savePlace(asked)
-
-  const entry = canvasEntryOf(at())
+  const entry = canvasEntryOf(asked)
   if (!entry) throw new Error(`${path} is not open in the image editor`)
   const mark = markOf(entry.history)
   const { state } = entry
-  const layered = needsLayers(state, place.path)
-  const [merged, pixels] = await Promise.all([host.flatten(), layered ? host.pixelSnapshots() : []])
+  const plan = savePlanOf(state, asked)
+  if (plan.refused) throw new Error(plan.refused)
+  let place = await savePlace(asked, plan.beside)
+
+  const layered = plan.layered(place.path)
+  const { encoding } = plan
+  // Asked in one turn, as the stack is: a stroke landing meanwhile is in neither.
+  const [file, pixels] = await Promise.all([
+    typeof encoding === 'string'
+      ? host.flattenFloat(encoding)
+      : host.flatten(encoding).then(bytes => bytes && { bytes, transparent: false }),
+    layered ? host.pixelSnapshots() : [],
+  ])
+  const merged = file?.bytes
   if (!merged) throw new Error(`${at()} could not be drawn: its tab has not finished opening`)
-  if (at() !== asked) place = await savePlace(at())
+  if (at() !== asked) place = await savePlace(at(), plan.beside)
   const { path: target, layers, beside, stale } = await plannedAt(place, at(), layered)
 
   const fs = projectFs()
@@ -417,6 +538,7 @@ export async function savePicture(path: string): Promise<SavedPicture> {
 
   if (!beside) {
     markCanvasSaved(at(), mark)
+    plan.told(target, file)
     return { path: at(), png: target, layers }
   }
   // The edits live in the new file now, and the picture follows it as it follows a rename —

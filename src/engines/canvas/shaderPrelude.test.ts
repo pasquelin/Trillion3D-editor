@@ -32,6 +32,8 @@ const { straighteningPass } = await import('./readback')
 const { createSoftCut } = await import('./selectionMask')
 const { FilterKit } = await import('./filterPasses')
 const { SOURCE } = await import('./filterPlan')
+const { viewTransform } = await import('./viewTransform')
+const { inkPass } = await import('./inkFilter')
 
 /** Every pass of the Filter menu, each named once: a pass added there is a key missing here. */
 const FILTER_PASSES: Record<PassName, true> = {
@@ -63,12 +65,16 @@ const SOURCES: Record<string, string> = import.meta.glob(['./*.ts', '!./*.test.t
 function buildEveryPass(): void {
   gaussianPasses()
   for (const straight of [false, true]) {
-    createRetouch('blur', straight)
-    createRetouch('sharpen', straight)
+    for (const light of [false, true]) {
+      createRetouch('blur', straight, light)
+      createRetouch('sharpen', straight, light)
+    }
   }
   footprinting()
-  for (const kind of ADJUSTMENT_KINDS) gradingFor(kind)
+  for (const kind of ADJUSTMENT_KINDS) for (const light of [false, true]) gradingFor(kind, light)
   straighteningPass()
+  viewTransform()
+  inkPass([0.5, 0.25, 0], 'normal', [1, 2, 4])
   // `as`: the pass reads no more of a texture than its source and its size.
   const scratch = { source: {}, width: 1, height: 1 } as unknown as Texture
   createSoftCut(scratch, scratch)
@@ -109,10 +115,12 @@ describe('the passes of the canvas', () => {
       'filterPasses.ts',
       'footprint.ts',
       'gaussian.ts',
+      'inkFilter.ts',
       'layerFilters.ts',
       'readback.ts',
       'retouchFilter.ts',
       'selectionMask.ts',
+      'viewTransform.ts',
     ])
   })
 })

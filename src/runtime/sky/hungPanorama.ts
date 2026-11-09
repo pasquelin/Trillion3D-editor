@@ -1,11 +1,13 @@
 import { messageOf } from '@shared/guards'
 import { NEUTRAL_ADJUSTMENTS, type AdjustmentStack } from '@shared/domain/adjustments'
+import type { FloatImage } from '@shared/domain/floatPicture'
 import { isAtOrUnder } from '@shared/domain/folder'
 import type { Engine } from '@/engine/loadEngine'
 import { gradeLinear, reduceLinear, sameColours, samePixels } from './grading'
 import type { LinearPanorama } from './panorama'
 import {
   openPanorama,
+  paintedPanorama,
   readableContext,
   videoFramePixels,
   type PanoramaSource,
@@ -23,6 +25,16 @@ const VIDEO_LIGHT_MS = 1000
 const LIGHT_QUIET_MS = 120
 
 export type HungPanorama = ReturnType<typeof createHungPanorama>
+
+/**
+ * What a dome reads the editor's painted float pictures through: a picture's light as painted, or
+ * nothing (its file then); and each path it hangs, held until the release it answers.
+ */
+export type PaintedSkies = {
+  lightOf: (path: string) => FloatImage | undefined
+  /** `path` hung by a dome showing it `width` wide, until the release it answers. */
+  hang: (path: string, width: number) => () => void
+}
 
 /** Why a file does not hang: it could not be read, or what it holds could not be opened. */
 export type PanoramaProblem = 'missing' | 'unreadable'
@@ -58,6 +70,12 @@ export function createHungPanorama(
      * turns at once. For a level's dome, twice as wide as the sky's tab whose sliders move it.
      */
     settleGrade?: boolean
+    /**
+     * The editor's float pictures painted unsaved: each path hung is held (`hang`) — what is worth
+     * painting live — and one painted is hung as painted (`lightOf`, `paintedPanorama`), no file
+     * written and read between. A game passes none.
+     */
+    painted?: PaintedSkies
   },
 ) {
   const dome = createSkyDome(engine, {
@@ -70,6 +88,8 @@ export function createHungPanorama(
   })
 
   let path: string | null = null
+  /** The painted picture this dome holds hung, and how to let it go. */
+  let held: { path: string; letGo: () => void } | null = null
   let source: PanoramaSource | null = null
   /** Bumped by every request for a source, and by `dispose`: an older read lands nowhere. */
   let serial = 0
@@ -155,6 +175,8 @@ export function createHungPanorama(
       hang(null)
       options.onProblem(wanted, problem, messageOf(error))
     }
+    const light = options.painted?.lightOf(wanted)
+    if (light) return hang(paintedPanorama(light, options.maxWidth))
     let bytes: Uint8Array
     try {
       bytes = await options.read(wanted)
@@ -170,8 +192,19 @@ export function createHungPanorama(
     }
   }
 
+  /** Holds `wanted` hung for the painted pictures, the one held before let go. */
+  const holdPainted = (wanted: string | null) => {
+    if (held?.path === wanted) return
+    held?.letGo()
+    held =
+      wanted && options.painted
+        ? { path: wanted, letGo: options.painted.hang(wanted, options.maxWidth) }
+        : null
+  }
+
   const request = (wanted: string | null) => {
     path = wanted
+    holdPainted(wanted)
     const made = ++serial
     if (!wanted) return hang(null)
     // The quiet would regrade and relight the picture on its way out: `hang` does it for the next.
@@ -217,6 +250,7 @@ export function createHungPanorama(
     settled: () => landing,
     dispose() {
       serial++
+      holdPainted(null)
       stopWatching?.()
       clearTimeout(quiet)
       dome.dispose()

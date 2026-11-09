@@ -1,7 +1,7 @@
 import type { CanvasState, LayerAdjustment } from '@/engines/canvas/canvasState'
 import { useFrontPath } from '@/features/shell/documents'
 import { useShallow } from 'zustand/react/shallow'
-import { isDecodedPicture } from '@/model/project'
+import { isPaintedPicture } from '@/model/project'
 import { useCanvases } from '@/stores/canvases'
 import { pickedAdjustmentOf, picksOf, useCanvasViews } from '@/stores/canvasViews'
 
@@ -12,11 +12,14 @@ import { pickedAdjustmentOf, picksOf, useCanvasViews } from '@/stores/canvasView
  */
 export function useFrontPicture(): string | null {
   const front = useFrontPath('image')
-  return front !== null && isDecodedPicture(front) ? front : null
+  return front !== null && isPaintedPicture(front) ? front : null
 }
 
 /** What the panels read of a stack: its layers, the armed one, its size — never its guides. */
-export type PictureStack = Pick<CanvasState, 'layers' | 'activeLayerId' | 'width' | 'height'>
+export type PictureStack = Pick<
+  CanvasState,
+  'layers' | 'activeLayerId' | 'width' | 'height' | 'depth'
+>
 
 /**
  * Its stack, once its file is read; null before. Compared field by field: a guide dragged rewrites
@@ -32,6 +35,7 @@ export const usePictureStack = (path: string | null): PictureStack | null =>
             activeLayerId: held.activeLayerId,
             width: held.width,
             height: held.height,
+            depth: held.depth,
           }
         : null
     }),

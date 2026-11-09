@@ -76,7 +76,7 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
     return this.drawLoadedTexture(layerId, texture, clear, renderer, surface)
   }
 
-  private drawLoadedTexture(
+  protected drawLoadedTexture(
     layerId: string,
     texture: Texture,
     clear: boolean,
@@ -119,21 +119,37 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
     // where the pan was a frame ago. Anything else is a command (⌘0 during a trackpad glide,
     // typically), and swallowing it would lose it in both the engine and the store.
     const echo = this.published !== null && sameViewport(view.viewport, this.published)
+    const viewing = this.viewing
+    const exposed =
+      viewing !== null &&
+      (view.exposure !== this.view.exposure || view.toneMap !== this.view.toneMap)
     this.view = { ...view, viewport: echo ? (this.publishing ?? view.viewport) : view.viewport }
+    // A float picture's exposure or tone map: what shows its light is drawn again, no pixel written.
+    if (exposed) {
+      viewing.show(view.exposure, view.toneMap)
+      this.exposureChanged()
+    }
     // The overlay hears about EVERY view, not only the ones that move the world: the rulers, the
     // guides and the snapping live in this same object, and they change with the viewport still.
     this.overlay.invalidate()
-    this.applyViewport()
+    // Drawn once: by the move when the viewport moved too, else for the exposure alone.
+    if (!this.applyViewport() && exposed) this.render()
   }
 
-  /** Moves the world to the view's viewport, and draws it there. */
-  protected applyViewport(): void {
+  /**
+   * A float picture's exposure or tone map changed: what shows its light through the view hears it
+   * — the screen is drawn again by `setView` itself.
+   */
+  protected exposureChanged(): void {}
+
+  /** Moves the world to the view's viewport, and draws it there; false when it had not moved. */
+  protected applyViewport(): boolean {
     const shown = this.view.viewport
     // Nothing moved since it was last APPLIED, so nothing is redrawn: every frame of a pan comes
     // through here twice — the pointer, then the store's echo — and the second composited the
     // whole document again over identical numbers. Against what was APPLIED and not against the
     // node, whose default a mount already matches.
-    if (this.applied && sameViewport(this.applied, shown)) return
+    if (this.applied && sameViewport(this.applied, shown)) return false
     this.applied = shown
 
     this.world.position.set(shown.x, shown.y)
@@ -145,6 +161,7 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
     if (this.gesture.kind === 'none') this.forgetHover()
     this.overlay.invalidate()
     this.render()
+    return true
   }
 
   /**

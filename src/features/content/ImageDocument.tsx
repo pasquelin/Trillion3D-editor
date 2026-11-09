@@ -30,7 +30,7 @@ import { useProjectFileUrl } from './useProjectFileUrl'
 type Sizes = { host: Size; picture: Size | null; framedFor: Size | null }
 
 /**
- * What the image editor does not paint — a KTX2, an HDR —, in AI Desktop Studio's image document
+ * What the image editor does not paint — a KTX2 —, in AI Desktop Studio's image document
  * frame without its tools: the checker under the whole surface, the zoom bar in the corner, no
  * scrollbar — the wheel moves the picture, ⌘/Ctrl + wheel or a pinch zooms it, ⌘= ⌘- ⌘0 ⌘1 while
  * its tab is in front. A picture the editor paints opens in `ImageEditor` instead.

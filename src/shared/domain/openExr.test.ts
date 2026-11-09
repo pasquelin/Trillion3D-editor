@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   exrFromHeightmap,
   exrFromPicture,
+  exrHeaderOf,
   heightmapFromExr,
   pictureFromExr,
   isOpenExr,
@@ -101,6 +102,192 @@ describe('an OpenEXR picture', () => {
 
   it('refuses a picture whose size does not match its pixels', () => {
     expect(() => exrFromPicture(2, 2, new Float32Array(4))).toThrow(/size/)
+  })
+
+  it('keeps its alpha when asked to, and says the file had one', () => {
+    const file = scanlineExr({
+      width: 1,
+      height: 1,
+      channels: [
+        { name: 'A', pixelType: HALF, value: () => 0x3800 },
+        { name: 'B', pixelType: HALF, value: () => 0x3c00 },
+        { name: 'G', pixelType: HALF, value: () => 0x3c00 },
+        { name: 'R', pixelType: HALF, value: () => 0x3c00 },
+      ],
+    })
+
+    expect(pictureFromExr(file).pixels[3]).toBe(1)
+    const kept = pictureFromExr(file, { keepAlpha: true })
+    // As the file stores it: each colour multiplied by its alpha already.
+    expect([...kept.pixels]).toEqual([1, 1, 1, 0.5])
+  })
+
+  it('writes full floats as they are, as blue, green, red at the origin by default', () => {
+    const pixels = new Float32Array([123456.75, 1e-30, 3.14159, 1, 0, 0.1, 70000, 1])
+    const file = exrFromPicture(2, 1, pixels)
+
+    expect(exrHeaderOf(file).layout).toEqual({
+      channels: [
+        { name: 'B', type: 'float', from: 2 },
+        { name: 'G', type: 'float', from: 1 },
+        { name: 'R', type: 'float', from: 0 },
+      ],
+      dataWindow: { xMin: 0, yMin: 0, xMax: 1, yMax: 0 },
+      displayWindow: { xMin: 0, yMin: 0, xMax: 1, yMax: 0 },
+      dropped: [],
+    })
+    expect([...pictureFromExr(file).pixels]).toEqual([...pixels])
+  })
+})
+
+/**
+ * A file read, then written back with the layout it was read with: the same layout, and every
+ * sample back to its own value — bit for bit, `Object.is` telling -0 from 0.
+ */
+function roundTrip(file: Uint8Array) {
+  const { width, height, layout } = exrHeaderOf(file)
+  const read = pictureFromExr(file, { keepAlpha: true })
+  const written = exrFromPicture(width, height, read.pixels, layout)
+  const again = pictureFromExr(written, { keepAlpha: true })
+  expect(exrHeaderOf(written)).toEqual({ width, height, layout })
+  expect([...again.pixels].every((value, at) => Object.is(value, read.pixels[at]))).toBe(true)
+  return { layout, read }
+}
+
+describe('an OpenEXR picture written back as read', () => {
+  const halves = [0x3c00, 0x7bff, 0x0001, 0x8400, 0x5640, 0x3555, 0x8000, 0x0400]
+
+  it('keeps an alpha every pixel of which is opaque, in half floats', () => {
+    const file = scanlineExr({
+      width: 4,
+      height: 2,
+      channels: [
+        { name: 'A', pixelType: HALF, value: () => 0x3c00 },
+        ...['B', 'G', 'R'].map((name, channel) => ({
+          name,
+          pixelType: HALF,
+          value: (x: number, y: number) => halves[(y * 4 + x + channel) % 8],
+        })),
+      ],
+    })
+
+    const { layout, read } = roundTrip(file)
+
+    expect(layout.channels.map(({ name, type, from }) => [name, type, from])).toEqual([
+      ['A', 'half', 3],
+      ['B', 'half', 2],
+      ['G', 'half', 1],
+      ['R', 'half', 0],
+    ])
+    expect(read.pixels.some(value => value > 60000)).toBe(true)
+  })
+
+  it('keeps a grey picture a single Y channel', () => {
+    const file = scanlineExr({
+      width: 4,
+      height: 2,
+      channels: [{ name: 'Y', pixelType: HALF, value: (x, y) => halves[y * 4 + x] }],
+    })
+
+    expect(roundTrip(file).layout.channels).toEqual([{ name: 'Y', type: 'half', from: 'grey' }])
+    // A colour painted on it is written as its grey.
+    const painted = exrFromPicture(1, 1, Float32Array.of(1, 0, 0, 1), exrHeaderOf(file).layout)
+    expect(pictureFromExr(painted).pixels[0]).toBeCloseTo(0.2126, 3)
+  })
+
+  it('keeps each channel in its own type: an alpha of floats beside colours of halves', () => {
+    const file = scanlineExr({
+      width: 4,
+      height: 2,
+      channels: [
+        { name: 'A', pixelType: FLOAT, value: (x, y) => (y * 4 + x) / 7 },
+        ...['B', 'G', 'R'].map(name => ({
+          name,
+          pixelType: HALF,
+          value: (x: number, y: number) => halves[y * 4 + x],
+        })),
+      ],
+    })
+
+    const { layout } = roundTrip(file)
+
+    expect(layout.channels.map(({ type }) => type)).toEqual(['float', 'half', 'half', 'half'])
+  })
+
+  it('keeps its data window where the file placed it, and its display window', () => {
+    const file = scanlineExr({
+      width: 3,
+      height: 2,
+      xMin: 10,
+      yMin: -5,
+      display: [0, -8, 20, 4],
+      channels: ['B', 'G', 'R'].map(name => ({
+        name,
+        pixelType: FLOAT,
+        value: (x: number, y: number) => y * 3 + x + 0.5,
+      })),
+    })
+
+    const { layout } = roundTrip(file)
+
+    expect(layout.dataWindow).toEqual({ xMin: 10, yMin: -5, xMax: 12, yMax: -4 })
+    expect(layout.displayWindow).toEqual({ xMin: 0, yMin: -8, xMax: 20, yMax: 4 })
+    // Resized, its pixels keep their corner, and the windows follow their size.
+    const resized = exrHeaderOf(exrFromPicture(1, 1, Float32Array.of(1, 1, 1, 1), layout))
+    expect(resized.layout.dataWindow).toEqual({ xMin: 10, yMin: -5, xMax: 10, yMax: -5 })
+    expect(resized.layout.displayWindow).toEqual(resized.layout.dataWindow)
+  })
+
+  it('names the channels it does not read, which a save cannot keep', () => {
+    const file = scanlineExr({
+      width: 1,
+      height: 1,
+      channels: ['B', 'G', 'R', 'Z'].map(name => ({ name, pixelType: FLOAT, value: () => 2 })),
+    })
+
+    expect(exrHeaderOf(file).layout.dropped).toEqual(['Z'])
+  })
+})
+
+describe('a half float', () => {
+  /** A picture of one Y channel of halves, written back as read. */
+  const halvesBack = (values: number[]) => {
+    const pixels = Float32Array.from(values.flatMap(value => [value, value, value, 1]))
+    const layout = exrHeaderOf(
+      scanlineExr({
+        width: 1,
+        height: 1,
+        channels: [{ name: 'Y', pixelType: HALF, value: () => 0 }],
+      }),
+    ).layout
+    const written = exrFromPicture(values.length, 1, pixels, {
+      ...layout,
+      dataWindow: { xMin: 0, yMin: 0, xMax: values.length - 1, yMax: 0 },
+      displayWindow: { xMin: 0, yMin: 0, xMax: values.length - 1, yMax: 0 },
+    })
+    return [...pictureFromExr(written).pixels].filter((_, at) => at % 4 === 0)
+  }
+
+  /** Every one of the 65536 bit patterns, through the reader's table and back. */
+  it('is written back to its own bits, every one of them', () => {
+    const file = scanlineExr({
+      width: 256,
+      height: 256,
+      channels: [{ name: 'Y', pixelType: HALF, value: (x, y) => y * 256 + x }],
+    })
+
+    // NaNs keep being NaNs, whatever payload they carry.
+    roundTrip(file)
+  })
+
+  it('rounds to the nearest, ties to even, and past the largest is infinity', () => {
+    expect(halvesBack([1 + 2 ** -11, 1 + 3 * 2 ** -11, 1e6, -1e6, 2 ** -26])).toEqual([
+      1,
+      1 + 2 ** -9,
+      Infinity,
+      -Infinity,
+      0,
+    ])
   })
 })
 
@@ -268,6 +455,8 @@ function scanlineExr(options: {
   channels: FixtureChannel[]
   xMin?: number
   yMin?: number
+  /** The display window, the data window unless said. */
+  display?: [number, number, number, number]
   decreasing?: boolean
 }): Uint8Array {
   const { width, height, channels } = options
@@ -286,7 +475,7 @@ function scanlineExr(options: {
     attribute('channels', 'chlist', chlist),
     attribute('compression', 'compression', Uint8Array.of(NO_COMPRESSION)),
     attribute('dataWindow', 'box2i', window),
-    attribute('displayWindow', 'box2i', window),
+    attribute('displayWindow', 'box2i', options.display ? box2i(...options.display) : window),
     attribute('lineOrder', 'lineOrder', Uint8Array.of(options.decreasing ? 1 : INCREASING_Y)),
     attribute('pixelAspectRatio', 'float', f32(1)),
     attribute('screenWindowCenter', 'v2f', concat(f32(0), f32(0))),
