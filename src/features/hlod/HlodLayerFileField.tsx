@@ -1,32 +1,29 @@
 import { mdiOpenInNew, mdiPlus } from '@mdi/js'
-import { useMemo } from 'react'
+import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AssetType } from '@shared/domain/asset'
+import { DropAimContext } from '@/components/AssetDropTarget'
+import { landMade } from '@/components/LinkField/fileSlot'
 import { LinkFieldSlot } from '@/components/LinkField/LinkFieldSlot'
 import { MenuButton } from '@/components/MenuButton'
 import { MenuRow } from '@/components/MenuRow'
-import { ResetButton } from '@/components/ResetButton'
+import { choiceOf, chosen, DEFAULT_CHOICE } from '@/components/selectChoice'
 import { SelectField } from '@/components/SelectField'
 import { ToolButton } from '@/components/ToolButton'
-import { act, runAction } from '@/core/actions/registry'
+import { act } from '@/core/actions/registry'
+import { isRecord } from '@shared/guards'
+import { missingLayer } from '@/features/compile/HlodLayers'
 import { fileChoice } from '@/features/content/FilePicture'
 import { KIND_ICON } from '@/features/content/kindStyle'
+import { entriesOf } from '@/features/library/libraryCatalog'
 import { HINT_LEFT, HINT_RIGHT, TIP_LEFT } from '@/helpers/tooltip'
 import { useProjectAssets } from '@/hooks/useProjectAssets'
-import {
-  HLOD_LAYER_EXTENSION,
-  HLOD_LAYER_TEMPLATES,
-  type HlodLayerTemplate,
-} from '@/model/hlodLayer'
-import { isRecord } from '@shared/guards'
-import { basename } from '@/vfs/types'
+import { documentStemOf } from '@/model/project'
+import { layerNameOf } from './layerFamily'
 
-/** What « none » is called, since a select needs a value for it. */
-const NONE = ' '
 const LAYERS: readonly AssetType[] = ['hlodLayer']
-
-/** A layer file's name as a list shows it: its file name without the extension. */
-export const layerTitle = (path: string) => basename(path).slice(0, -HLOD_LAYER_EXTENSION.length)
+const TEMPLATES = entriesOf('hlodLayer')
+const NONE: readonly string[] = []
 
 type HlodLayerFileFieldProps = {
   label: string
@@ -40,9 +37,12 @@ type HlodLayerFileFieldProps = {
   disabled?: boolean
   scId: string
   onChange: (path: string | null) => void
-  /** Leaving out a layer file it must not name: itself, as the parent of a layer. */
-  except?: string
-  /** Whether « + » also offers a whole chain, which the scene then takes as its default. */
+  /**
+   * The layer files it must not name: a layer itself, and those whose chain comes back to it,
+   * as its parent.
+   */
+  except?: readonly string[]
+  /** Whether « + » also offers a whole chain, whose first layer this field then picks. */
   chain?: boolean
 }
 
@@ -60,7 +60,7 @@ export function HlodLayerFileField({
   disabled = false,
   scId,
   onChange,
-  except,
+  except = NONE,
   chain = false,
 }: HlodLayerFileFieldProps) {
   const { t } = useTranslation()
@@ -69,20 +69,26 @@ export function HlodLayerFileField({
   const open = value && !mixed ? () => act('files.open', { path: value }, 'ui') : undefined
   const options = useMemo(
     () => [
-      { value: NONE, label: noneLabel },
-      ...layers.filter(path => path !== except).map(path => fileChoice(path, layerTitle(path))),
+      { value: DEFAULT_CHOICE, label: noneLabel },
+      // The one held stays listed even where it may not be picked: what is to change is seen.
+      ...layers
+        .filter(path => path === value || !except.includes(path))
+        .map(path => ({ ...fileChoice(path, documentStemOf(path)), value: choiceOf(path) })),
       ...(value === null || layers.includes(value)
         ? []
-        : [{ value, label: t('compile.hlodFile.missing', { name: basename(value) }) }]),
+        : [{ value: choiceOf(value), label: missingLayer(t)(layerNameOf(value)) }]),
     ],
     [except, layers, noneLabel, t, value],
   )
-  // Made, picked here and opened in its tab, so its recipe is seen at once.
-  const create = async (template: HlodLayerTemplate) => {
-    const made = await runAction('hlodLayer.create', { template }, 'ui')
-    if (made.ok && isRecord(made.data) && typeof made.data.path === 'string')
-      onChange(made.data.path)
-  }
+  // Made, picked here as a drop on this field lands, and opened in its tab: its recipe in sight.
+  const aimAt = useContext(DropAimContext)
+  const create = (template: string) => landMade(aimAt, 'hlodLayer.create', { template }, onChange)
+  // The chain's nearest layer, picked here as one layer is: this field's own, scene's or actor's.
+  const createChain = () =>
+    landMade(aimAt, 'hlodLayer.createChain', { take: false }, onChange, data => {
+      const head = isRecord(data) && Array.isArray(data.paths) ? data.paths[0] : null
+      return typeof head === 'string' ? head : null
+    })
   const rows = (close: () => void) => [
     ...(chain
       ? [
@@ -92,20 +98,21 @@ export function HlodLayerFileField({
             icon={KIND_ICON.hlodLayer}
             tip={HINT_RIGHT(t('compile.hlodFile.chainHint'))}
             onSelect={() => {
-              act('hlodLayer.createChain', {}, 'ui')
+              void createChain()
               close()
             }}
           />,
         ]
       : []),
-    ...HLOD_LAYER_TEMPLATES.map(template => (
+    // The starting points as the library shows them: the same words and pictures.
+    ...TEMPLATES.map(entry => (
       <MenuRow
-        key={template}
-        label={t(`documents.hlodLayerTemplates.${template}`)}
-        icon={KIND_ICON.hlodLayer}
-        tip={HINT_RIGHT(t(`documents.hlodLayerTemplateHints.${template}`))}
+        key={entry.id}
+        label={t(entry.caption)}
+        icon={entry.icon}
+        tip={HINT_RIGHT(t(entry.hint))}
         onSelect={() => {
-          void create(template)
+          void create(entry.id)
           close()
         }}
       />
@@ -116,22 +123,23 @@ export function HlodLayerFileField({
     <LinkFieldSlot
       accepts={LAYERS}
       onDrop={asset => {
-        if (!disabled && asset.id !== except) onChange(asset.id)
+        if (!disabled && !except.includes(asset.id)) onChange(asset.id)
       }}
       onDoubleClick={open}
     >
       <SelectField<string>
         label={label}
-        value={mixed ? null : (value ?? NONE)}
+        value={mixed ? null : choiceOf(value)}
         unnamedLabel={t('details.multipleValues')}
         options={options}
         hint={HINT_LEFT(hint)}
         scId={scId}
         disabled={disabled}
-        onChange={path => onChange(path === NONE ? null : path)}
+        onChange={path => onChange(chosen(path))}
+        resettable
+        onReset={value === null && !mixed ? undefined : () => onChange(null)}
         actions={
           <>
-            <ResetButton onReset={value === null && !mixed ? undefined : () => onChange(null)} />
             {open && (
               <ToolButton
                 icon={mdiOpenInNew}
@@ -145,12 +153,12 @@ export function HlodLayerFileField({
             {!disabled && (
               <MenuButton
                 icon={mdiPlus}
-                label={t('compile.hlodFile.create')}
+                label={t('documents.newByKind.hlodLayer')}
                 description={t('compile.hlodFile.createHint')}
                 tooltip={TIP_LEFT}
                 variant="header"
                 acts
-                rowCount={HLOD_LAYER_TEMPLATES.length + (chain ? 1 : 0)}
+                rowCount={TEMPLATES.length + (chain ? 1 : 0)}
                 opensOnClick
                 rows={rows}
               />

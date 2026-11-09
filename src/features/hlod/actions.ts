@@ -1,25 +1,34 @@
 import { z } from 'zod'
 import { defineAction, runPart, type ActionDef } from '@/core/actions/registry'
 import { currentEditGesture, inEditGesture } from '@/core/gesture'
-import { hlodBuilders } from '@/features/compile/hlodInput'
-import { fileFamily } from '@/features/document/fileDocumentFamily'
+import { checkBuilder, checkLayerSettings } from '@/features/compile/hlodInput'
+import { partitionOf, sceneLayerOf } from '@/features/level/partitionRule'
 import { UNNAMED } from '@/features/library/templateWords'
+import { heldDocuments } from '@/features/document/documentKinds'
+import { keyedQueue } from '@/helpers/keyedQueue'
 import {
   HLOD_LAYER_EXTENSION,
   HLOD_LAYER_TEMPLATES,
-  HlodLayerFile,
   HlodLayerTemplate,
   hlodLayerOf,
 } from '@/model/hlodLayer'
 import { JsonValue } from '@/model/level'
+import { assetKindOf } from '@/model/project'
+import { referenceIndex } from '@/project/references'
 import { DEFAULT_ROLE_PATHS } from '@shared/domain/folderRole'
-import { noLevel } from '@/stores/level'
-import { noProject } from '@/stores/project'
-import { normalizePath } from '@/vfs/types'
+import { aimAtLevel, noLevel, requireAimed, requireLevel, useLevelStore } from '@/stores/level'
+import { noProject, projectFs } from '@/stores/project'
+import { projectPathOf } from '@/vfs/types'
 import { createHlodChain, createHlodLayerFile } from './createHlodLayer'
-import { checkLayerFile } from './layerFiles'
-import { hlodLayerDocuments } from './hlodLayerDocuments'
-import { withBuilder, withLayerFields, withParent } from './hlodLayerEdits'
+import { engineChainsIn, untouchedEngineLayer } from './layerChain'
+import { hlodLayerFamily as family, isLayerPath, readChain } from './layerFamily'
+import {
+  NAMED_BY_PATH,
+  NOT_SETTINGS,
+  withBuilder,
+  withLayerFields,
+  withParent,
+} from './hlodLayerEdits'
 
 /**
  * HLOD layers as agents drive them: files of the project (`.hlod.json`), each the recipe of the
@@ -39,35 +48,76 @@ const PATH = z
     `The layer, a ${HLOD_LAYER_EXTENSION} project path such as "${HLOD_FOLDER}/Buildings${HLOD_LAYER_EXTENSION}". Default: the layer whose tab is in front.`,
   )
 
-const family = fileFamily({
-  kind: 'hlodLayer',
-  documents: hlodLayerDocuments,
-  schema: HlodLayerFile,
-  extension: HLOD_LAYER_EXTENSION,
-  noun: 'HLOD layer',
-})
-
 const answer = (path: string) => ({ ...family.held(path), layer: family.value(path) })
 
-/** Refuses a builder the engine's schema does not list. */
-async function checkBuilder(builder: string): Promise<void> {
-  const allowed = await hlodBuilders()
-  if (!allowed.includes(builder))
-    throw new Error(`builder must be one of ${allowed.join(', ')}, got ${builder}`)
+/** Refuses a parent that is no layer file, or whose own parents come back to `path` or loop. */
+async function checkParent(path: string, parent: string): Promise<void> {
+  // The parent itself must read; a broken link farther up only ends what is checked, as the
+  // panels show it.
+  const { loop } = await readChain(parent, { until: path, brokenEnds: true })
+  if (loop !== null)
+    throw new Error(`${parent}: its parents come back to ${loop}, which would never end`)
 }
 
-/** Refuses a parent that is no layer file, or whose own parents come back to `path`. */
-async function checkParent(path: string, parent: string): Promise<void> {
-  const seen = [path]
-  let at: string | undefined = await checkLayerFile(parent)
-  while (at) {
-    if (seen.includes(at))
-      throw new Error(`${parent}: its parents come back to ${path}, which would never end`)
-    seen.push(at)
-    const next: string | undefined = family.value(await family.target(at, false)).parent
-    at = next === undefined ? undefined : await checkLayerFile(next)
-  }
+/** Each layer file of the project as `hlodLayer.list` answers: path, builder, parent or problem. */
+const listLayers = () =>
+  family.list(layer => ({ builder: layer.builder, parent: layer.parent ?? null }))
+
+/**
+ * Whether a scene other than `scene` names a layer — as its default or an actor's own. One it
+ * builds on farther goes through a layer outside the engine's chain, which `engineChainsIn` already
+ * leaves that chain to.
+ */
+async function namedElsewhere(scene: string | null): Promise<(path: string) => boolean> {
+  const { index } = await referenceIndex(projectFs(), heldDocuments())
+  return path =>
+    (index.usedBy.get(path) ?? []).some(from => from !== scene && assetKindOf(from) === 'level')
 }
+
+/**
+ * The engine's default chain the open scene takes for its own while it names none: one already in
+ * the project as the engine makes it, which no other scene reaches and no other layer builds on —
+ * as an undone choice leaves it —, else one made; one made too while a layer does not read.
+ * Checked against the scene's opening before one is made.
+ */
+async function engineChainFor(scene: string | null, stillOpen: () => void): Promise<string[]> {
+  const named = await namedElsewhere(scene)
+  const listed = await listLayers()
+  // Asked before what is held is read: another project opened meanwhile lets go of it all.
+  stillOpen()
+  const layers = listed.flatMap(entry => ('builder' in entry ? [entry] : []))
+  // A layer that does not read may build on any chain: none is taken while one does not.
+  const free =
+    layers.length === listed.length
+      ? engineChainsIn(layers).find(
+          chain =>
+            !chain.some(named) &&
+            chain.every((path, at) => untouchedEngineLayer(family.value(path), at)),
+        )
+      : undefined
+  return free ?? createHlodChain()
+}
+
+/**
+ * One chain made or taken at a time: two calls at once — two presses, an agent's parallel calls,
+ * `hlodLayer.createChain` beside `level.setHlodForever` — would each find none and each make one.
+ */
+const inTurn = keyedQueue()
+const CHAIN_TURN = 'chain'
+/** And one parent set at a time: two at once, each checked before the other lands, could loop. */
+const PARENT_TURN = 'parent'
+/** `task` run once `parent`, named, is checked for `at`, both in the parents' turn. */
+const withCheckedParent = <T>(
+  at: string,
+  parent: string | null | undefined,
+  task: () => Promise<T>,
+): Promise<T> =>
+  parent
+    ? inTurn(PARENT_TURN, async () => {
+        await checkParent(at, parent)
+        return task()
+      })
+    : task()
 
 const READ_ACTIONS: ActionDef[] = [
   defineAction({
@@ -78,10 +128,7 @@ const READ_ACTIONS: ActionDef[] = [
     risk: 'read',
     unavailable: noProject,
     run: async () => ({
-      layers: await family.list(layer => ({
-        builder: layer.builder,
-        parent: layer.parent ?? null,
-      })),
+      layers: await listLayers(),
       templates: HLOD_LAYER_TEMPLATES,
     }),
   }),
@@ -122,22 +169,33 @@ const EDIT_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'hlodLayer.createChain',
     title: 'actions.hlodLayer.createChain',
-    description: `Creates the engine's own default HLOD chain as layer files in the hlod role's folder (${HLOD_FOLDER} by default) or folder: the layers its compiler makes of a bare hlod (4 by default: hlod0 the objects themselves instanced, then hlod1 to hlod3 merged, each over cells twice as large), named as there and each the next one's parent. Sets the first as the open scene's default HLOD layer when a scene is open. Returns the paths, nearest first. ${FORMAT_HINT}`,
+    description: `Creates the engine's own default HLOD chain as layer files in the hlod role's folder (${HLOD_FOLDER} by default) or folder: the layers its compiler makes of a bare hlod (4 by default: hlod0 the objects themselves instanced, then hlod1 to hlod3 merged, each over cells twice as large), named as there and each the next one's parent. Sets the first as the open scene's default HLOD layer when a scene is open, unless take is false or another scene was opened while the files were written. Returns the paths, nearest first, and whether the scene took the chain (taken). ${FORMAT_HINT}`,
     input: z.object({
       folder: z.string().optional().describe(`Project folder; default "${HLOD_FOLDER}"`),
+      take: z
+        .boolean()
+        .default(true)
+        .describe(
+          "Whether the open scene takes the chain as its default layer; false leaves the scene's layer as it is",
+        ),
     }),
     risk: 'files',
     unavailable: noProject,
-    run: async ({ folder }, source) => {
+    run: async ({ folder, take }, source) => {
       const gesture = currentEditGesture()
-      const paths = await createHlodChain(folder)
-      const first = paths[0]
-      // The scene takes it at once, so every mesh and model has a stand-in without a setting.
-      if (first && !noLevel())
-        await inEditGesture(gesture, () =>
-          runPart('level.setDefaultHlodLayer', { layer: first }, source),
-        )
-      return { paths }
+      const opened = aimAtLevel()
+      return inTurn(CHAIN_TURN, async () => {
+        const paths = await createHlodChain(folder)
+        const first = paths[0]
+        // The scene takes it at once, so every mesh and model has a stand-in without a setting —
+        // the scene it was asked in, never one opened while the files were written.
+        const taken = take && first !== undefined && !noLevel() && opened()
+        if (taken)
+          await inEditGesture(gesture, () =>
+            runPart('level.setDefaultHlodLayer', { layer: first }, source),
+          )
+        return { paths, taken }
+      })
     },
   }),
   defineAction({
@@ -148,11 +206,15 @@ const EDIT_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path, layer }) => {
-      const read = hlodLayerOf(layer)
-      const whole = read.parent ? { ...read, parent: normalizePath(read.parent) } : read
+      const whole = hlodLayerOf(layer)
+      if ('name' in whole) throw new Error(NAMED_BY_PATH)
       await checkBuilder(whole.builder)
-      if (whole.parent) await checkParent(normalizePath(path), whole.parent)
-      return { ...(await family.replace(path, whole)), layer: whole }
+      await checkLayerSettings(Object.keys(whole).filter(field => !NOT_SETTINGS.includes(field)))
+      // The family refuses a path that is no layer file's, with its own words.
+      return withCheckedParent(projectPathOf(path) ?? path, whole.parent, async () => ({
+        ...(await family.replace(path, whole)),
+        layer: whole,
+      }))
     },
   }),
   defineAction({
@@ -173,21 +235,104 @@ const EDIT_ACTIONS: ActionDef[] = [
       const gesture = currentEditGesture()
       const at = await family.target(path, open)
       if (builder !== undefined) await checkBuilder(builder)
-      if (parent) await checkParent(at, parent)
-      return answer(
-        await inEditGesture(gesture, () =>
-          family.edit(
-            at,
-            layer => {
-              let next = builder === undefined ? layer : withBuilder(layer, builder)
-              if (settings) next = withLayerFields(next, settings)
-              if (parent !== undefined) next = withParent(next, parent && normalizePath(parent))
-              return family.checked(next)
-            },
-            open,
+      // A field taken back with null may be one the engine no longer lists: that is how it goes.
+      if (settings)
+        await checkLayerSettings(
+          Object.entries(settings).flatMap(([field, value]) => (value === null ? [] : [field])),
+        )
+      return withCheckedParent(at, parent, async () =>
+        answer(
+          await inEditGesture(gesture, () =>
+            family.edit(
+              at,
+              layer => {
+                let next = builder === undefined ? layer : withBuilder(layer, builder)
+                if (settings) next = withLayerFields(next, settings)
+                if (parent !== undefined) next = withParent(next, parent)
+                return family.checked(next)
+              },
+              open,
+            ),
           ),
         ),
       )
+    },
+  }),
+  defineAction({
+    name: 'level.setHlodForever',
+    title: 'actions.level.setHlodForever',
+    description: `Sets whether the open scene's farthest HLOD stand-ins are drawn at any distance (on) or end at the last stage's range (off): spatiallyLoaded false on the last layer of the chain the engine builds (which ends at the first layer always loaded), or taken back to the default on every layer of the chain as stored, so none ends it again. Each layer file changed is saved at once, unless its tab holds unsaved changes (saved: false; save it with hlodLayer.save). A scene naming no layer takes the engine's default chain as its own (level.setDefaultHlodLayer): one hlodLayer.createChain wrote and nobody tuned since, which no other scene reaches (names, or builds farther from one it names) and no other layer names as its parent, else one made; off on such a scene changes nothing (layer: null). The layer file is shared: every scene naming that chain draws its last stand-ins so.`,
+    input: z.object({ on: z.boolean() }),
+    risk: 'files',
+    unavailable: noLevel,
+    run: async ({ on }, source) => {
+      const gesture = currentEditGesture()
+      // The scene asked about: once another is opened while the files are read, nothing more is
+      // written for it. A chain already made stays, free for the next call to take.
+      const scene = useLevelStore.getState().path
+      const opened = aimAtLevel()
+      const stillOpen = () => requireAimed(opened, 'its HLOD chain was read')
+      const step = async () => {
+        stillOpen()
+        const own = sceneLayerOf(partitionOf(requireLevel()))
+        // Off on a scene naming no layer is the engine's chain as it stands: nothing to write.
+        if (own === null && !on) return { layer: null, on, saved: true }
+        let chain: string[]
+        if (own === null) chain = await engineChainFor(scene, stillOpen)
+        else {
+          // As the panels read it: a path written otherwise than the project lists it names none.
+          if (!isLayerPath(own))
+            throw new Error(
+              `The scene names its HLOD layer "${own}", no layer file's project path: set it again with level.setDefaultHlodLayer`,
+            )
+          // On, the chain the engine builds, ended where it ends; off, every layer stored, as one
+          // always loaded farther would end the chain again once the nearer one lets go.
+          const read = await readChain(own, { built: on, brokenEnds: !on })
+          // Off lets go of what it reaches: past a broken link or a loop, nothing ends the chain.
+          if (on && read.loop !== null)
+            throw new Error(
+              `The scene's HLOD chain comes back to ${read.loop}, so it has no far end: change a parent with hlodLayer.update`,
+            )
+          chain = read.chain
+        }
+        const end = chain.at(-1)
+        if (!end) throw new Error('The scene has no HLOD chain to end')
+        stillOpen()
+        // The far end set and saved, then the chain taken: a refusal on the way leaves the scene
+        // naming none, and a chain no scene reaches, which the next call takes again.
+        const targets = on
+          ? [end]
+          : chain.filter(path => family.value(path).spatiallyLoaded === false)
+        let saved = true
+        for (const path of targets) {
+          // Each save waits: another scene or project opened meanwhile is said as that.
+          stillOpen()
+          const dirty = family.held(path).dirty
+          await inEditGesture(gesture, () =>
+            family.edit(
+              path,
+              layer =>
+                family.checked(withLayerFields(layer, { spatiallyLoaded: on ? false : null })),
+              false,
+            ),
+          )
+          // A tab's unsaved changes are saved there; one already so is left unwritten: a write
+          // would send every reader of it to read again.
+          if (dirty) saved = false
+          else if (family.held(path).dirty) await family.save(path)
+        }
+        if (own === null) {
+          stillOpen()
+          // A layer the scene was given meanwhile is someone's choice, never replaced.
+          if (sceneLayerOf(partitionOf(requireLevel())) !== null)
+            throw new Error("The scene's HLOD layer was chosen meanwhile: call again")
+          await inEditGesture(gesture, () =>
+            runPart('level.setDefaultHlodLayer', { layer: chain[0] }, source),
+          )
+        }
+        return { layer: end, on, saved }
+      }
+      return inTurn(CHAIN_TURN, step)
     },
   }),
   ...family.historyActions({

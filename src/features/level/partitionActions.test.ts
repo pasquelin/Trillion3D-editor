@@ -2,6 +2,8 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { beginEditGesture, endEditGesture } from '@/core/gesture'
 import { emptyLevel, meshActor, lightActor } from '@/model/factory'
+import { layerFileOf } from '@/model/hlodLayer'
+import type { Options } from '@/features/compile/hlodModel'
 import type { Actor } from '@/model/level'
 import { openLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
@@ -18,10 +20,12 @@ const level = () => {
   return open
 }
 const actor = (id: string) => level().actors.find(one => one.id === id)
+/** The open scene's loading and HLOD set as given, outside any action: what a hand writes. */
+const setScenePartition = (partition: Options) =>
+  useLevelStore.setState(state => ({ level: state.level && { ...state.level, partition } }))
 const NEAR = 'HLOD/Near.hlod.json'
 const FAR = 'HLOD/Far.hlod.json'
-const layerFile = (builder: string) =>
-  JSON.stringify({ format: 'trillion3d.hlodLayer', version: 1, builder })
+const layerFile = (builder: string) => JSON.stringify(layerFileOf({ builder }))
 const GRIDS = [{}, { name: 'Far', cellSize: 512, loadingRange: 2048 }]
 
 beforeAll(() => registerActions([...LEVEL_ACTIONS, ...CLIPBOARD_ACTIONS, ...PARTITION_ACTIONS]))
@@ -71,6 +75,27 @@ describe("an actor's own loading and HLOD", () => {
     expect([actor('a')?.partition, actor('b')?.partition]).toEqual([undefined, undefined])
   })
 
+  it('keeps a preset grid the scene’s own setting names, though no actor loads on it', async () => {
+    setScenePartition({ ...level().partition, objectSettings: { runtimeGrid: 'Horizon' } })
+    await runAction('level.setActorPartition', { id: 'a', runtimeGrid: 'Horizon' })
+    await runAction('level.setActorPartition', { id: 'a', runtimeGrid: null })
+
+    expect(level().partition?.partitionGrids).toContainEqual(
+      expect.objectContaining({ name: 'Horizon' }),
+    )
+  })
+
+  it('takes the default grid by its name, written or not, to leave a grid the scene sets', async () => {
+    setScenePartition({ ...level().partition, objectSettings: { runtimeGrid: 'Far' } })
+    const done = await runAction('level.setActorPartition', {
+      id: 'a',
+      runtimeGrid: 'MainPartition',
+    })
+
+    expect(done.ok).toBe(true)
+    expect(actor('a')?.partition).toEqual({ runtimeGrid: 'MainPartition' })
+  })
+
   it('makes a preset distance into a grid of the scene, in the same undo step', async () => {
     const done = await runAction('level.setActorPartition', { id: 'a', runtimeGrid: 'Horizon' })
 
@@ -114,6 +139,18 @@ describe("an actor's own loading and HLOD", () => {
 
     expect(actor('a')?.partition?.drawDistance).toEqual({ min: 1, max: 50 })
     expect(actor('b')?.partition?.drawDistance).toEqual({ min: 1, max: 70 })
+  })
+
+  it('keeps the other end an actor took from the scene, for each actor', async () => {
+    setScenePartition({
+      ...level().partition,
+      objectSettings: { drawDistance: { min: 10, max: 200 } },
+    })
+    await runAction('level.setActorPartition', { id: 'b', drawDistance: { min: 7, max: 70 } })
+    await runAction('level.setActorPartition', { ids: ['a', 'b'], drawDistance: { max: 100 } })
+
+    expect(actor('a')?.partition?.drawDistance).toEqual({ min: 10, max: 100 })
+    expect(actor('b')?.partition?.drawDistance).toEqual({ min: 7, max: 100 })
   })
 
   it('keeps « at every distance » when an end is taken away', async () => {
@@ -209,6 +246,32 @@ describe("an actor's own loading and HLOD", () => {
     expect(actor('a')?.partition).toEqual({ runtimeGrid: 'Distant' })
   })
 
+  it('names no grid while loading by zones is off, saying how to turn it back on', async () => {
+    setScenePartition({ partitionGrid: false })
+    const renamed = await runAction('level.renamePartitionGrid', { from: 'MainPartition', to: 'A' })
+    const named = await runAction('level.setActorPartition', {
+      id: 'a',
+      runtimeGrid: 'MainPartition',
+    })
+
+    expect(renamed.ok || renamed.error).toMatch(/loading by zones is off/)
+    expect(named.ok || named.error).toMatch(/loading by zones is off/)
+  })
+
+  it('keeps an actor on the default grid when an empty list turns loading by zones back on', async () => {
+    await runAction('level.setActorPartition', { id: 'a', runtimeGrid: 'MainPartition' })
+    setScenePartition({ partitionGrid: false })
+    await runAction('level.setPartitionGrids', { grids: [] })
+
+    expect(actor('a')?.partition).toEqual({ runtimeGrid: 'MainPartition' })
+  })
+
+  it('refuses a draw distance that names no end', async () => {
+    const done = await runAction('level.setActorPartition', { id: 'a', drawDistance: {} })
+
+    expect(done.ok || done.error).toMatch(/Name min or max/)
+  })
+
   it('reads as the default once its grid is gone, as a pasted one from another scene', async () => {
     await runAction('level.setActorPartition', { id: 'a', runtimeGrid: 'Far' })
     await runAction('level.setPartitionGrids', { grids: [] })
@@ -227,6 +290,13 @@ describe("a scene's loading and HLOD", () => {
       actor: { hlodLayer: null, runtimeGrid: null },
       refused: null,
     })
+  })
+
+  it('give the default grid by its name when the scene writes none', async () => {
+    setScenePartition({})
+    const read = await runAction('level.getPartition', {})
+
+    expect(read.ok && read.data).toMatchObject({ grids: [{ name: 'MainPartition' }] })
   })
 
   it('are one undo step per edit, whichever follows which', async () => {
