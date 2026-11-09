@@ -502,7 +502,22 @@
       "setAdjustment": "设置调整图层",
       "rotate": "旋转图像",
       "flip": "翻转图像或图层",
-      "resizeImage": "调整图像大小（重新采样）"
+      "resizeImage": "调整图像大小（重新采样）",
+      "addPath": "Add a path to the picture",
+      "setPath": "Set a path of the picture",
+      "removePath": "Delete a path of the picture",
+      "selectPath": "Choose the picture’s active path",
+      "pathToSelection": "Select the inside of a path",
+      "fillPath": "Fill a path",
+      "strokePath": "Run the brush along a path",
+      "pathToShape": "Make a path a shape layer",
+      "addTextOnPath": "Set text along a path",
+      "addSlice": "Add a slice to the picture",
+      "setSlice": "Set a slice of the picture",
+      "removeSlice": "Delete a slice of the picture",
+      "selectSlice": "Choose the picture’s active slice",
+      "exportSlices": "Export the picture’s slices",
+      "placeImage": "Place a picture on a new layer"
     },
     "sound": {
       "setRealtime": "实时声音",

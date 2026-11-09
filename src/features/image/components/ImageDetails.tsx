@@ -15,6 +15,8 @@ import { MAX_PICTURE_SIDE } from '../imageFiles'
 import { sizeWanted } from '../pictureSize'
 import { usePictureStack } from './frontPicture'
 import { LayerDetails } from './LayerDetails'
+import { PathsSection } from './PathsSection'
+import { SlicesSection } from './SlicesSection'
 
 /**
  * The Details face of a picture in front: the picture itself, then the layer armed in its stack —
@@ -30,6 +32,8 @@ export function ImageDetails({ path }: { path: string }) {
   return (
     <div className={cn(PANEL_SCROLL, 'overflow-x-hidden')}>
       <PictureSection path={path} width={state.width} height={state.height} />
+      <PathsSection path={path} />
+      <SlicesSection path={path} />
       {layer && <LayerDetails path={path} state={state} layer={layer} />}
     </div>
   )

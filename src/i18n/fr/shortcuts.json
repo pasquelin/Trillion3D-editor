@@ -606,6 +606,22 @@
       "title": "Outil Pipette",
       "help": "Arme la pipette : un clic prend la couleur sous le pointeur et la donne au pinceau."
     },
+    "canvasToolPen": {
+      "title": "Outil Plume",
+      "help": "Arme la plume : un clic pose un point d’angle du tracé actif, un glissement un point lisse et ses poignées ; un clic sur le premier point ferme le sous-tracé, Échap le termine."
+    },
+    "canvasToolSlice": {
+      "title": "Outil Découpe",
+      "help": "Arme la découpe : un glissement trace une tranche, ses poignées la redimensionnent et son intérieur la déplace. Fichier › Exporter l’image › Tranches et atlas les écrit chacune dans son PNG."
+    },
+    "canvasToolTextPath": {
+      "title": "Outil Texte sur tracé",
+      "help": "Arme le texte sur tracé : un clic sur un tracé y pose du texte qui en suit la courbe, tapé aussitôt."
+    },
+    "canvasPlaceImage": {
+      "title": "Placer une image…",
+      "help": "Choisit une image du projet et la pose sur un nouveau calque, réduite pour tenir dans l’image si elle est plus grande, puis arme l’outil Déplacement pour la placer."
+    },
     "canvasCropApply": {
       "title": "Appliquer le recadrage",
       "help": "Rogne le document au cadre posé. ⌘Z rend le cadre et les pixels retirés."

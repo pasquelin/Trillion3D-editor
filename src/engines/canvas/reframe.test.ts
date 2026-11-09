@@ -147,6 +147,8 @@ const documentOf = (layers: Layer[]): CanvasState => ({
   layers: [pixelLayer('base', 'Base'), ...layers],
   activeLayerId: 'ink',
   guides: [],
+  paths: [],
+  slices: [],
 })
 
 function surfacesOf(state: CanvasState): Map<string, Grid> {

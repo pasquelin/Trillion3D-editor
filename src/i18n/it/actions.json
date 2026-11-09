@@ -502,7 +502,22 @@
       "setAdjustment": "Imposta un livello di regolazione",
       "rotate": "Ruota un’immagine",
       "flip": "Ribalta un’immagine o dei livelli",
-      "resizeImage": "Cambia la dimensione di un’immagine (ricampiona)"
+      "resizeImage": "Cambia la dimensione di un’immagine (ricampiona)",
+      "addPath": "Add a path to the picture",
+      "setPath": "Set a path of the picture",
+      "removePath": "Delete a path of the picture",
+      "selectPath": "Choose the picture’s active path",
+      "pathToSelection": "Select the inside of a path",
+      "fillPath": "Fill a path",
+      "strokePath": "Run the brush along a path",
+      "pathToShape": "Make a path a shape layer",
+      "addTextOnPath": "Set text along a path",
+      "addSlice": "Add a slice to the picture",
+      "setSlice": "Set a slice of the picture",
+      "removeSlice": "Delete a slice of the picture",
+      "selectSlice": "Choose the picture’s active slice",
+      "exportSlices": "Export the picture’s slices",
+      "placeImage": "Place a picture on a new layer"
     },
     "sound": {
       "setRealtime": "Suono in tempo reale",

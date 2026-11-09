@@ -4,6 +4,7 @@ import type { Corners, HandleId } from './handles'
 import type { ShapeGeometry } from './shapeGeometry'
 import type { Point, Size } from '../core/geometry'
 import type { Viewport } from './viewport'
+import type { Contour } from './vectorPath'
 
 export const RULER_SIZE = 20
 
@@ -19,6 +20,7 @@ export type OverlayContext = Pick<
   | 'lineDashOffset'
   | 'lineTo'
   | 'lineWidth'
+  | 'measureText'
   | 'moveTo'
   | 'restore'
   | 'save'
@@ -46,6 +48,25 @@ export type OverlayColors = {
 }
 
 export type BrushMark = { radius: number }
+
+/** One anchor of a path on screen, with its handles, in document units. */
+export type AnchorChrome = { at: Point; in: Point | null; out: Point | null }
+
+/**
+ * A vector path as the overlay draws it, in document units: its curves, then — for the one the pen
+ * edits — its anchors and handles, the one under the hand lit, and the segment the next press would
+ * lay while a subpath is under way.
+ */
+export type PathChrome = {
+  contours: readonly Contour[]
+  anchors: readonly AnchorChrome[]
+  /** The anchor under the hand, as its place in `anchors`, and the handle when it is one. */
+  lit: { anchor: number; end: 'in' | 'out' | null } | null
+  next: { from: Point; to: Point } | null
+}
+
+/** A slice as the overlay draws it: its box, its name, and whether it is the one being set. */
+export type SliceChrome = { rect: Rect; name: string; active: boolean }
 export type PendingShape = {
   shape: ShapeGeometry
   fill: string | null
@@ -66,6 +87,10 @@ export type ToolChrome = {
   gradient: { from: Point; to: Point } | null
   /** Where the clone stamp reads, in document units — crosshaired; null with another tool. */
   cloneSource: Point | null
+  /** The vector paths the pen or the text on path tool shows; none with another tool. */
+  paths: readonly PathChrome[]
+  /** The slices, while the slice tool is armed. */
+  slices: readonly SliceChrome[]
 }
 export type OverlayScene = {
   viewport: Viewport

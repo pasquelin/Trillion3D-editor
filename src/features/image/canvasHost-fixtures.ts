@@ -40,6 +40,13 @@ export function fakeCanvasHost(calls: HostCalls = [], over: Partial<CanvasHost> 
     invertMask: note('invertMask', true),
     layerPictures: () => [],
     flattenedPixels: () => ({ width: 1, height: 1, pixels: new Uint8ClampedArray(4) }),
+    flattenRegion: async (...args: unknown[]) => {
+      calls.push({ name: 'flattenRegion', args })
+      return Uint8Array.from([137, 80, 78, 71])
+    },
+    fillPath: note('fillPath', null),
+    strokeRuns: note('strokeRuns', null),
+    endPenPath: note('endPenPath', false),
     ...over,
   }
 }

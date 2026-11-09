@@ -1,0 +1,375 @@
+// @vitest-environment jsdom
+import '@/testing/setup-fixtures'
+import { describe, expect, it } from 'vitest'
+import { DEFAULT_BRUSH } from './brush'
+import {
+  DEFAULT_CANVAS,
+  shapeLayer,
+  textLayer,
+  type CanvasState,
+  type Subpath,
+  type TextLayer,
+} from './canvasState'
+import {
+  canvasGpu,
+  cursorOn,
+  drag,
+  mounted,
+  nextFrame,
+  overlayRecorder,
+  press,
+  release,
+  stacked,
+} from './canvasEngineTest-fixtures'
+import { layerFixture } from './canvas-fixtures'
+import { contoursOf, cornerAt } from './vectorPath'
+
+/**
+ * The pen, the slice tool and the text on path tool against the Pixi double, and what the engine
+ * draws of paths: what a press decides and what the ports are handed, never what lands on a GPU.
+ */
+
+const square = (x: number, y: number, side: number): Subpath => ({
+  anchors: [
+    cornerAt({ x, y }),
+    cornerAt({ x: x + side, y }),
+    cornerAt({ x: x + side, y: y + side }),
+    cornerAt({ x, y: y + side }),
+  ],
+  closed: true,
+})
+
+/** A press with the keys a pen gesture reads. */
+function pressWith(
+  host: HTMLElement,
+  x: number,
+  y: number,
+  keys: { altKey?: boolean; metaKey?: boolean },
+) {
+  host.dispatchEvent(
+    new PointerEvent('pointerdown', { clientX: x, clientY: y, button: 0, ...keys }),
+  )
+}
+
+const click = (host: HTMLElement, x: number, y: number) => {
+  press(host, x, y)
+  release(x, y)
+}
+
+const anchorsOf = (state: CanvasState) =>
+  state.paths[0]?.subpaths.map(subpath => subpath.anchors.map(anchor => [anchor.x, anchor.y]))
+
+describe('the pen', () => {
+  it('starts a path at its first click, and lays an anchor at each one after, a step each', async () => {
+    const harness = await mounted(DEFAULT_CANVAS, 'pen')
+
+    click(harness.host, 100, 100)
+    click(harness.host, 200, 100)
+    click(harness.host, 200, 200)
+
+    expect(anchorsOf(harness.stack())).toEqual([
+      [
+        [100, 100],
+        [200, 100],
+        [200, 200],
+      ],
+    ])
+    // One path made, and each press and its drag held open as one history entry.
+    expect(harness.vectors).toEqual(['begin', 'new:path-1', 'end', 'begin', 'end', 'begin', 'end'])
+  })
+
+  it('pulls a smooth point’s handles with a drag', async () => {
+    const harness = await mounted(DEFAULT_CANVAS, 'pen')
+    click(harness.host, 100, 100)
+
+    press(harness.host, 200, 100)
+    drag(harness.host, 240, 120)
+    release(240, 120)
+
+    expect(harness.stack().paths[0]?.subpaths[0]?.anchors[1]).toEqual({
+      x: 200,
+      y: 100,
+      in: { x: 160, y: 80 },
+      out: { x: 240, y: 120 },
+      smooth: true,
+    })
+  })
+
+  it('closes the subpath on its first anchor, and starts another after', async () => {
+    const harness = await mounted(DEFAULT_CANVAS, 'pen')
+    click(harness.host, 100, 100)
+    click(harness.host, 200, 100)
+    click(harness.host, 200, 200)
+
+    click(harness.host, 101, 101)
+    expect(harness.stack().paths[0]?.subpaths[0]?.closed).toBe(true)
+
+    click(harness.host, 400, 400)
+    expect(harness.stack().paths[0]?.subpaths).toHaveLength(2)
+  })
+
+  it('ends the subpath under way as Esc does, the next click starting another', async () => {
+    const harness = await mounted(DEFAULT_CANVAS, 'pen')
+    click(harness.host, 100, 100)
+    click(harness.host, 200, 100)
+
+    expect(harness.engine.endPenPath()).toBe(true)
+    expect(harness.engine.endPenPath()).toBe(false)
+    click(harness.host, 300, 300)
+
+    expect(anchorsOf(harness.stack())).toEqual([
+      [
+        [100, 100],
+        [200, 100],
+      ],
+      [[300, 300]],
+    ])
+  })
+
+  it('edits the active path: a click on a segment adds an anchor, on an anchor deletes it', async () => {
+    const state = {
+      ...DEFAULT_CANVAS,
+      paths: [{ id: 'p', name: 'P', subpaths: [square(100, 100, 100)] }],
+    }
+    const harness = await mounted(state, 'pen')
+    harness.engine.setActivePath('p')
+
+    click(harness.host, 150, 100)
+    expect(harness.stack().paths[0]?.subpaths[0]?.anchors).toHaveLength(5)
+
+    click(harness.host, 200, 200)
+    expect(anchorsOf(harness.stack())?.[0]).not.toContainEqual([200, 200])
+  })
+
+  it('drags an anchor with ⌘, and makes a corner of a smooth point with ⌥', async () => {
+    const smooth: Subpath = {
+      anchors: [
+        cornerAt({ x: 100, y: 100 }),
+        { x: 200, y: 100, in: { x: 180, y: 100 }, out: { x: 220, y: 100 }, smooth: true },
+      ],
+      closed: false,
+    }
+    const harness = await mounted(
+      { ...DEFAULT_CANVAS, paths: [{ id: 'p', name: 'P', subpaths: [smooth] }] },
+      'pen',
+    )
+    harness.engine.setActivePath('p')
+
+    pressWith(harness.host, 100, 100, { metaKey: true })
+    drag(harness.host, 110, 130)
+    release(110, 130)
+    expect(harness.stack().paths[0]?.subpaths[0]?.anchors[0]).toMatchObject({ x: 110, y: 130 })
+
+    pressWith(harness.host, 200, 100, { altKey: true })
+    release(200, 100)
+    expect(harness.stack().paths[0]?.subpaths[0]?.anchors[1]).toEqual(cornerAt({ x: 200, y: 100 }))
+  })
+
+  it('says with its cursor what a press would do there', async () => {
+    const state = {
+      ...DEFAULT_CANVAS,
+      paths: [{ id: 'p', name: 'P', subpaths: [square(100, 100, 100)] }],
+    }
+    const harness = await mounted(state, 'pen')
+    harness.engine.setActivePath('p')
+
+    drag(harness.host, 600, 600)
+    const elsewhere = cursorOn(harness.host)
+    drag(harness.host, 150, 100)
+    const onSegment = cursorOn(harness.host)
+
+    expect(elsewhere).toContain('data:image/svg+xml')
+    expect(onSegment).toContain('data:image/svg+xml')
+    expect(onSegment).not.toBe(elsewhere)
+  })
+
+  it('draws the active path’s anchors as squares, and only its curves under another tool', async () => {
+    const recorder = overlayRecorder()
+    const state = {
+      ...DEFAULT_CANVAS,
+      paths: [{ id: 'p', name: 'P', subpaths: [square(100, 100, 100)] }],
+    }
+    const harness = await mounted(state, 'pen')
+    harness.engine.setActivePath('p')
+    await nextFrame()
+    const squares = () =>
+      recorder.fills.filter(([, , width, height]) => width === 7 && height === 7)
+    expect(squares()).toHaveLength(4)
+
+    recorder.fills.length = 0
+    harness.engine.setTool('brush')
+    await nextFrame()
+    expect(squares()).toHaveLength(0)
+    expect(recorder.corners).toContainEqual([100, 100])
+  })
+})
+
+describe('the slice tool', () => {
+  it('draws a slice in whole pixels inside the picture, as one step', async () => {
+    const harness = await mounted(DEFAULT_CANVAS, 'slice')
+
+    // Clear of the rulers, which a press pulls a guide off.
+    press(harness.host, 40.4, 50.6)
+    drag(harness.host, 100, 111)
+    release(100, 111)
+
+    expect(harness.stack().slices).toEqual([
+      { id: 'slice-1', name: 'slice-1', x: 40, y: 51, width: 60, height: 60 },
+    ])
+    expect(harness.vectors).toEqual(['begin', 'new:slice-1', 'end'])
+  })
+
+  it('takes a slice by its inside, chooses it and carries it, held inside the picture', async () => {
+    const state = {
+      ...DEFAULT_CANVAS,
+      slices: [{ id: 's', name: 's', x: 40, y: 40, width: 50, height: 50 }],
+    }
+    const harness = await mounted(state, 'slice')
+
+    press(harness.host, 60, 60)
+    drag(harness.host, 0, 30)
+    release(0, 30)
+
+    expect(harness.vectors).toContain('select:s')
+    expect(harness.stack().slices[0]).toMatchObject({ x: 0, y: 10, width: 50, height: 50 })
+  })
+
+  it('pulls the active slice by a grip', async () => {
+    const state = {
+      ...DEFAULT_CANVAS,
+      slices: [{ id: 's', name: 's', x: 40, y: 40, width: 50, height: 50 }],
+    }
+    const harness = await mounted(state, 'slice')
+    harness.engine.setActiveSlice('s')
+
+    press(harness.host, 90, 90)
+    drag(harness.host, 130, 120)
+    release(130, 120)
+
+    expect(harness.stack().slices[0]).toMatchObject({ x: 40, y: 40, width: 90, height: 80 })
+  })
+
+  it('names each slice on screen, while the tool is armed', async () => {
+    const recorder = overlayRecorder()
+    const state = {
+      ...DEFAULT_CANVAS,
+      slices: [{ id: 's', name: 'coin', x: 40, y: 40, width: 50, height: 50 }],
+    }
+    await mounted(state, 'slice')
+    await nextFrame()
+    // The tag behind its name: four pixels in and six a character wide, as the recorder measures.
+    expect(recorder.fills).toContainEqual([40, 40, 28, 14])
+  })
+})
+
+describe('the text on path tool', () => {
+  it('asks for words on the path a click lands near, from where it landed', async () => {
+    const line = {
+      anchors: [cornerAt({ x: 100, y: 100 }), cornerAt({ x: 300, y: 100 })],
+      closed: false,
+    }
+    const harness = await mounted(
+      { ...DEFAULT_CANVAS, paths: [{ id: 'p', name: 'P', subpaths: [line] }] },
+      'textPath',
+    )
+
+    click(harness.host, 150, 103)
+    click(harness.host, 150, 300)
+
+    expect(harness.alongs).toEqual([{ pathId: 'p', subpath: 0, offset: 50 }])
+  })
+})
+
+describe('what is drawn of a path', () => {
+  it('fills a path with its holes cut out, as one history entry', async () => {
+    const harness = await mounted(stacked([layerFixture({ id: 'paint' })]), 'move')
+    canvasGpu().polygons = []
+
+    const refused = harness.engine.fillPath(
+      null,
+      contoursOf([square(0, 0, 100), square(25, 25, 50)]),
+      0xff0000,
+    )
+
+    expect(refused).toBeNull()
+    expect(canvasGpu().polygons).toHaveLength(2)
+    expect(canvasGpu().cuts).toBe(1)
+    expect(harness.patches).toHaveLength(1)
+  })
+
+  it('strokes every subpath of a path with the brush, as one history entry', async () => {
+    const harness = await mounted(stacked([layerFixture({ id: 'paint' })]), 'pen')
+    const runs = [
+      [
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+      ],
+      [
+        { x: 0, y: 50 },
+        { x: 100, y: 50 },
+      ],
+    ]
+
+    expect(harness.engine.strokeRuns(runs, 'brush', DEFAULT_BRUSH)).toBeNull()
+    expect(harness.patches).toHaveLength(1)
+  })
+
+  it('draws a path shape layer: its regions filled, its hole cut, its outline stroked', async () => {
+    canvasGpu().polygons = []
+    canvasGpu().strokes = []
+    const layer = shapeLayer(
+      'shape',
+      'Contour',
+      { x: 0, y: 0 },
+      {
+        shape: 'path',
+        from: { x: 0, y: 0 },
+        to: { x: 100, y: 100 },
+        sides: 5,
+        fill: 0x00ff00,
+        stroke: { color: 0x0000ff, width: 3 },
+        subpaths: [square(0, 0, 100), square(25, 25, 50)],
+      },
+    )
+    await mounted(stacked([layer]), 'move')
+
+    expect(canvasGpu().polygons).toHaveLength(2)
+    expect(canvasGpu().cuts).toBe(1)
+    expect(canvasGpu().strokes).toContainEqual({ color: 0x0000ff, width: 3 })
+  })
+
+  it('lays the words of a caption on a path letter by letter, what does not fit left out', async () => {
+    const line = {
+      anchors: [cornerAt({ x: 0, y: 100 }), cornerAt({ x: 45, y: 100 })],
+      closed: false,
+    }
+    const caption: TextLayer = {
+      ...textLayer('words', 'ab cdef', { x: 0, y: 0 }),
+      along: { subpath: line, offset: 0, side: 'above' },
+    }
+    await mounted(stacked([caption]), 'move')
+
+    // Ten pixels a letter in the double: four fit in 45, the space taking room and drawing nothing.
+    const letters = canvasGpu().passes.map(pass =>
+      pass.children.flatMap(child =>
+        'text' in child && typeof child.text === 'string' ? [child.text] : [],
+      ),
+    )
+    expect(letters.filter(one => one.length > 0).at(-1)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('cuts a rectangle of the picture as it shows, for a slice', async () => {
+    const harness = await mounted(DEFAULT_CANVAS, 'move')
+    canvasGpu().extracted = []
+
+    const bytes = await harness.engine.flattenRegion({ x: 10, y: 20, width: 30, height: 40 })
+
+    expect(bytes).not.toBeNull()
+    expect(canvasGpu().extracted.at(-1)?.frame).toMatchObject({
+      x: 10,
+      y: 20,
+      width: 30,
+      height: 40,
+    })
+  })
+})

@@ -1,8 +1,16 @@
-import { Container, Graphics, Text } from 'pixi.js'
+import { CanvasTextMetrics, Container, Graphics, Text, TextStyle } from 'pixi.js'
 import { familyStack } from './canvasFonts'
-import { type Layer, type ShapeLayer, type TextLayer, type Transform, WHITE } from './canvasState'
+import {
+  type Layer,
+  type ShapeLayer,
+  type TextAlong,
+  type TextLayer,
+  type Transform,
+  WHITE,
+} from './canvasState'
 import { maskKey } from './compositor'
-import { paintShape } from './shapeGeometry'
+import { fillRegions, paintShape } from './shapeGeometry'
+import { contourBounds, lettersAlong, type Placement } from './vectorPath'
 import type { Size } from '../core/geometry'
 import { BLEND_BY_MODE, alignedIn, shapeOf, drawingKey } from './canvasEngineSupport1'
 import { surfaceTransform } from './layerSpace'
@@ -50,9 +58,9 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
 
     // Never over pixels the document filled in — see `LayerSurface.fromDocument`.
     if (born && layer.kind === 'pixel' && layer.source !== undefined && !surface.fromDocument)
-      void this.loadBornPixel(layer.id, layer.source)
+      void this.loadBornPixel(layer.id, layer.source, layer.fit !== false)
 
-    surface.sprite.visible = layer.visible && layer.id !== this.editing
+    surface.sprite.visible = layer.visible && !this.standsAside(layer)
     // `fillOpacity` is meant to fade the pixels while leaving the effects drawn around them at
     // full strength. No layer effect exists yet, so for now the two simply multiply.
     surface.sprite.alpha = layer.opacity * layer.fillOpacity
@@ -67,16 +75,24 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
     this.drainPendingSnapshot(layerId, surface)
   }
 
+  /**
+   * Whether the field typing a caption draws it in place of its sprite. Not a caption on a path:
+   * a field lays its words in a line, so the curve goes on drawing them while they are typed.
+   */
+  private standsAside(layer: Layer): boolean {
+    return layer.id === this.editing && !(layer.kind === 'text' && layer.along)
+  }
+
   private syncDrawing(layer: Layer, surface: LayerSurface, drawn: string | null): void {
-    if (drawn === null || layer.id === this.editing || this.drawings.get(layer.id) === drawn) return
+    if (drawn === null || this.standsAside(layer) || this.drawings.get(layer.id) === drawn) return
     this.drawings.set(layer.id, drawn)
     if (layer.kind === 'text') this.drawText(surface, layer)
     if (layer.kind === 'shape') this.drawShape(surface, layer)
   }
 
-  private async loadBornPixel(layerId: string, source: string): Promise<void> {
+  private async loadBornPixel(layerId: string, source: string, fit: boolean): Promise<void> {
     try {
-      await this.loadInto(layerId, this.options.urlOf(source))
+      await this.loadInto(layerId, this.options.urlOf(source), false, fit)
     } catch (error) {
       this.options.onProblem(source, error)
     }
@@ -106,6 +122,7 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
   protected drawText(surface: LayerSurface, layer: TextLayer): void {
     const renderer = this.app?.renderer
     if (!renderer) return
+    if (layer.along) return this.drawTextAlong(surface, layer, layer.along)
 
     const box = layer.box
     const text = new Text({
@@ -152,16 +169,75 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
   }
 
   /**
+   * A caption on a path: each letter its own text, the middle of its baseline on the path and
+   * turned the way it runs there (`lettersAlong`) — what the curve leaves no room for is not
+   * drawn. One line: a path has one baseline, so a typed return reads as a space.
+   */
+  private drawTextAlong(surface: LayerSurface, layer: TextLayer, along: TextAlong): void {
+    const renderer = this.app?.renderer
+    if (!renderer) return
+    const style = new TextStyle({
+      fontFamily: familyStack(layer.font),
+      fontSize: layer.size,
+      fill: layer.color,
+      letterSpacing: (layer.tracking / 1000) * layer.size,
+    })
+    const letters = [...layer.text.replace(/\s*\n\s*/g, ' ')]
+    // Each letter as wide as it widens the words so far: the pairs a face kerns keep their gap.
+    const reached = letters.map(
+      (_, at) => CanvasTextMetrics.measureText(letters.slice(0, at + 1).join(''), style).width,
+    )
+    const advances = reached.map((width, at) => width - (reached[at - 1] ?? 0))
+    const { ascent, descent } = CanvasTextMetrics.measureText(
+      layer.text || ' ',
+      style,
+    ).fontProperties
+    const placements = lettersAlong(along.subpath, advances, along.offset, along.side)
+
+    const holder = new Container()
+    const corners: { x: number; y: number }[] = []
+    letters.forEach((letter, at) => {
+      const placed = placements[at]
+      const advance = advances[at] ?? 0
+      if (!placed) return
+      corners.push(...letterCorners(placed, advance, ascent, descent))
+      if (letter.trim() === '') return
+      const glyph = new Text({ text: letter, style })
+      glyph.pivot.set(advance / 2, ascent)
+      glyph.position.set(placed.x, placed.y)
+      glyph.rotation = placed.angle
+      holder.addChild(glyph)
+    })
+    // What the caption covers stands for its box: what the text tool hits, the move tool frames.
+    const covered = contourBounds([{ points: corners, closed: false }])
+    this.contents.set(layer.id, covered ?? { x: 0, y: 0, width: 0, height: 0 })
+    this.corners = { of: null, tool: null, box: null }
+    renderer.render({ container: holder, target: surface.texture, clear: true })
+    holder.destroy({ children: true })
+    this.wrote(layer.id)
+    this.render()
+    void this.registerFace(layer).catch(error => this.options.onProblem(layer.font.family, error))
+  }
+
+  /**
    * The shape, drawn into the layer's own texture at the layer's origin. `clear: true`, so
-   * recolouring one replaces it rather than laying the new paint over the old.
+   * recolouring one replaces it rather than laying the new paint over the old. A path's inside is
+   * filled region by region, holes cut out (`fillRegions`), before its outline is traced for the
+   * stroke.
    */
   protected drawShape(surface: LayerSurface, layer: ShapeLayer): void {
     const renderer = this.app?.renderer
     if (!renderer) return
 
     const drawing = new Graphics()
-    paintShape(drawing, shapeOf(layer))
-    if (layer.fill !== null) drawing.fill({ color: layer.fill })
+    const shape = shapeOf(layer)
+    if (shape.kind === 'path') {
+      if (layer.fill !== null) fillRegions(drawing, shape.contours, layer.fill)
+      if (layer.stroke) paintShape(drawing, shape)
+    } else {
+      paintShape(drawing, shape)
+      if (layer.fill !== null) drawing.fill({ color: layer.fill })
+    }
     if (layer.stroke) drawing.stroke({ color: layer.stroke.color, width: layer.stroke.width })
 
     renderer.render({ container: drawing, target: surface.texture, clear: true })
@@ -185,4 +261,22 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
     holder.mask = stencil
     return holder
   }
+}
+
+/** The corners of a letter laid at `placed`: its advance across, its ascent and descent high. */
+function letterCorners(
+  placed: Placement,
+  advance: number,
+  ascent: number,
+  descent: number,
+): { x: number; y: number }[] {
+  const cos = Math.cos(placed.angle)
+  const sin = Math.sin(placed.angle)
+  const half = advance / 2
+  return [
+    [-half, -ascent],
+    [half, -ascent],
+    [half, descent],
+    [-half, descent],
+  ].map(([x = 0, y = 0]) => ({ x: placed.x + x * cos - y * sin, y: placed.y + x * sin + y * cos }))
 }

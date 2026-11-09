@@ -17,6 +17,7 @@ import type { OverlayColors, OverlayScene } from './CanvasOverlay'
 import { CanvasOverlay } from './CanvasOverlay'
 import { type PixelPatches } from './PixelPatches'
 import { type ShapeGeometry } from './shapeGeometry'
+import { type PathHit } from './vectorPath'
 import type { Point, Size } from '../core/geometry'
 import { DEFAULT_BRUSH, type BrushSettings } from './brush'
 import type { CanvasTool } from './canvasTool'
@@ -275,6 +276,25 @@ export abstract class CanvasStateBinding {
 
   /** The caption a field is typing: drawn by that field, so its own sprite stands aside. */
   protected editing: string | null = null
+
+  /** The vector path the pen draws on and the overlay shows. Pushed in from the session. */
+  protected activePath: string | null = null
+
+  /** The slice the slice tool and the overlay light. Pushed in from the session. */
+  protected activeSlice: string | null = null
+
+  /**
+   * The subpath of a path the pen goes on laying anchors at the end of, until it is closed, Esc
+   * ends it, or the tool or the path changes; null, the next press starts another. The hand's
+   * own, as a stroke under way is: a session or an agent has no use for it.
+   */
+  protected penOpen: { pathId: string; subpath: number } | null = null
+
+  /** The anchor or handle of the active path under the hand, lit in the overlay. */
+  protected penLit: PathHit | null = null
+
+  /** The cursor the pen or the slice tool turned the pointer to, so a tool change gives it back. */
+  protected vectorCursor: string | null = null
 
   /** The paragraph captions holding more words than their box shows — the ⊞ grip says so. */
   protected readonly overflowing = new Set<string>()

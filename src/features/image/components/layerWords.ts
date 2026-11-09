@@ -7,8 +7,10 @@ import {
   type Layer,
   type LayerKind,
   type LayerLocks,
-  type ShapeKind,
+  type LayerShape,
+  type Subpath,
   type TextLayer,
+  type TextSide,
 } from '@/engines/canvas/canvasState'
 import type { Point, Size } from '@/engines/core/geometry'
 import { i18n } from '@/i18n/i18n'
@@ -147,6 +149,18 @@ export const KIND_NAMES: Record<LayerKind, string> = {
 }
 
 /** The three padlocks as the row's menu and the Details' Locks section both name them. */
+/** The operations of the Paths section, each with what it does. */
+export type PathWord = 'add' | 'selection' | 'fill' | 'stroke' | 'shape' | 'delete'
+
+export const PATH_WORDS: Record<PathWord, { label: string; hint: string }> = {
+  add: { label: 'imageDetails.pathAdd', hint: 'imageDetails.pathAddHint' },
+  selection: { label: 'imageDetails.pathSelection', hint: 'imageDetails.pathSelectionHint' },
+  fill: { label: 'imageDetails.pathFill', hint: 'imageDetails.pathFillHint' },
+  stroke: { label: 'imageDetails.pathStroke', hint: 'imageDetails.pathStrokeHint' },
+  shape: { label: 'imageDetails.pathShape', hint: 'imageDetails.pathShapeHint' },
+  delete: { label: 'imageDetails.pathDelete', hint: 'imageDetails.pathDeleteHint' },
+}
+
 export const LOCK_WORDS: Record<keyof LayerLocks, { label: string; hint: string }> = {
   pixels: { label: 'imageDetails.lock_pixels', hint: 'imageDetails.lock_pixelsHint' },
   position: { label: 'imageDetails.lock_position', hint: 'imageDetails.lock_positionHint' },
@@ -160,8 +174,22 @@ const KIND_ICONS: Record<Exclude<LayerKind, 'shape'>, string> = {
   text: mdiFormatText,
 }
 
+/**
+ * What a new path or slice is called, by hand or by call: « Path n », the first n no other of the
+ * picture is called — its slices name the files they are exported to, and two alike would collide.
+ */
+export function numberedName(
+  key: 'imageTools.pathName' | 'imageTools.sliceName',
+  taken: readonly { name: string }[],
+): string {
+  const names = new Set(taken.map(one => one.name))
+  let count = taken.length + 1
+  while (names.has(i18n.t(key, { n: count }))) count += 1
+  return i18n.t(key, { n: count })
+}
+
 /** What a new shape layer is called, by hand or by call: its tool's name in the column. */
-export const shapeName = (shape: ShapeKind): string => i18n.t(shapeTool(shape).labelKey)
+export const shapeName = (shape: LayerShape): string => i18n.t(shapeTool(shape).labelKey)
 
 /**
  * A caption as the text tool makes one, by hand or by call: in `color`, named after its kind —
@@ -174,6 +202,22 @@ export const newCaption = (
   box: Size | null,
   color: number,
 ): TextLayer => ({ ...textLayer(id, text, at, box), color, name: i18n.t('imageTools.textName') })
+
+/**
+ * A caption set along a path, by the text on path tool or by call: as `newCaption`, born at the
+ * picture's origin so its own space is the picture's, on a copy of the subpath — the path can go
+ * and the words stay as they are.
+ */
+export const captionAlong = (
+  id: string,
+  text: string,
+  subpath: Subpath,
+  along: { offset: number; side: TextSide },
+  color: number,
+): TextLayer => ({
+  ...newCaption(id, text, { x: 0, y: 0 }, null, color),
+  along: { subpath, ...along },
+})
 
 /** A layer's glyph: its kind's, or for a shape the one its tool wears in the column. */
 export const layerIcon = (layer: Layer): string =>

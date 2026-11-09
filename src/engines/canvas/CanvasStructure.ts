@@ -8,6 +8,8 @@ import { selectionBounds } from './canvasSelection'
 import { mapRect, NO_MAP, shiftBy } from './layerSpace'
 import type { Carries } from './reframe'
 import { grownBy } from './tiles'
+import { fillRegions } from './shapeGeometry'
+import { contourBounds, type Contour } from './vectorPath'
 import { bytesOf, copyOf, DEPARTED_BUDGET } from './canvasEngineSupport2'
 import type { PaintRefusal } from './paintRule'
 import { maskKey } from './compositor'
@@ -203,6 +205,36 @@ export abstract class CanvasStructure extends CanvasPicking {
   }
 
   /**
+   * Fills the inside of a path on a layer, as Photoshop's Fill Path: every contour closed, one
+   * inside another a hole (`fillRegions`), cut to the selection when there is one — aimed as
+   * `fillLayer` is, `color` null clearing it as the eraser would. `contours` in document units.
+   * One history entry; why nothing was laid, or null.
+   */
+  fillPath(
+    layerId: string | null,
+    contours: readonly Contour[],
+    color: number | null,
+    surface: PaintSurface = 'pixels',
+  ): PaintRefusal | null {
+    const frame = this.documentRect()
+    if (!frame || this.gesture.kind !== 'none') return 'paintBusy'
+    const target = this.aimedAt(layerId, surface, () => this.aim())
+    if (typeof target === 'string') return target
+    const ink = laidOn(this.landsOn(layerId, surface), color, this.background, target.keepsAlpha)
+    const box = contourBounds(contours)
+    this.flood(
+      target,
+      frame,
+      sheet => {
+        fillRegions(sheet, contours, ink ?? 0xffffff)
+        sheet.blendMode = ink === null ? 'erase' : 'normal'
+      },
+      box ?? undefined,
+    )
+    return null
+  }
+
+  /**
    * Lays a linear gradient over a layer — over the selection only, when there is one: `ink.from`
    * at `line.from` to `ink.to` at `line.to`, each held flat past its end, at `ink.opacity` over
    * what the layer holds. The gradient tool's release, or a call, aimed as `fillLayer` is, in the
@@ -257,13 +289,19 @@ export abstract class CanvasStructure extends CanvasPicking {
 
   /**
    * One sheet over the whole document, cut to the selection by `commit`, as one history entry:
-   * the tiles under the selection's box, or the document's, are kept for the undo.
+   * the tiles under `within` — where the sheet draws — or the selection's box, or the document's,
+   * are kept for the undo.
    */
-  private flood(target: BrushTarget, frame: Rect, draw: (sheet: Graphics) => void): void {
+  private flood(
+    target: BrushTarget,
+    frame: Rect,
+    draw: (sheet: Graphics) => void,
+    within?: Rect,
+  ): void {
     this.beginPixels(target)
     const sheet = new Graphics()
     draw(sheet)
-    const box = selectionBounds(this.selection) ?? frame
+    const box = within ?? selectionBounds(this.selection) ?? frame
     this.commit(target, [grownBy(mapRect(target.toSurface, box), 1)], sheet)
     sheet.destroy()
     this.endPixels()

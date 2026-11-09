@@ -132,6 +132,19 @@ class Graphics extends Container {
     gpu.fills.push(style)
     return this
   }
+  /** A polygon laid whole: its points, which a path shape's regions are read back by. */
+  poly(points: { x: number; y: number }[]): this {
+    gpu.polygons.push(points.map(point => ({ x: point.x, y: point.y })))
+    return this
+  }
+  cut(): this {
+    gpu.cuts += 1
+    return this
+  }
+  stroke(style?: unknown): this {
+    gpu.strokes.push(style)
+    return this
+  }
 }
 
 /** What a gradient sheet is filled with: built from its options, which a case reads back. */
@@ -293,7 +306,23 @@ const pixiDouble = {
       return Promise.resolve()
     },
   },
-  Text: class extends Container {},
+  Text: class extends Container {
+    readonly text: string
+    constructor(options: { text?: string } = {}) {
+      super()
+      this.text = options.text ?? ''
+    }
+  },
+  TextStyle: class {
+    constructor(readonly options: Record<string, unknown> = {}) {}
+  },
+  /** Ten pixels a character, eight up and two down: a caption on a path is laid by these. */
+  CanvasTextMetrics: {
+    measureText: (text: string) => ({
+      width: [...text].length * 10,
+      fontProperties: { ascent: 8, descent: 2, fontSize: 10 },
+    }),
+  },
   // Carries its four numbers: the eyedropper's whole point is which frame it asks for.
   Rectangle: class {
     constructor(

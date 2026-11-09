@@ -502,7 +502,22 @@
       "setAdjustment": "조정 레이어 설정",
       "rotate": "이미지 회전",
       "flip": "이미지 또는 레이어 뒤집기",
-      "resizeImage": "이미지 크기 변경 (리샘플링)"
+      "resizeImage": "이미지 크기 변경 (리샘플링)",
+      "addPath": "Add a path to the picture",
+      "setPath": "Set a path of the picture",
+      "removePath": "Delete a path of the picture",
+      "selectPath": "Choose the picture’s active path",
+      "pathToSelection": "Select the inside of a path",
+      "fillPath": "Fill a path",
+      "strokePath": "Run the brush along a path",
+      "pathToShape": "Make a path a shape layer",
+      "addTextOnPath": "Set text along a path",
+      "addSlice": "Add a slice to the picture",
+      "setSlice": "Set a slice of the picture",
+      "removeSlice": "Delete a slice of the picture",
+      "selectSlice": "Choose the picture’s active slice",
+      "exportSlices": "Export the picture’s slices",
+      "placeImage": "Place a picture on a new layer"
     },
     "sound": {
       "setRealtime": "실시간 사운드",

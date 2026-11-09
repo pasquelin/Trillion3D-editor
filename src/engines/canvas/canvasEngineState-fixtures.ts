@@ -64,6 +64,12 @@ const gpu: {
   stamps: Rect[]
   /** Every style a sheet was filled with, in order — the gradient a sheet carried, its alpha. */
   fills: unknown[]
+  /** Every polygon a sheet laid whole, in order — a path shape's regions and its outline. */
+  polygons: { x: number; y: number }[][]
+  /** How many holes were cut out of what a sheet filled last. */
+  cuts: number
+  /** Every style a sheet was stroked with, in order. */
+  strokes: unknown[]
   /** Every gradient built, with what it was asked for and whether it was let go after. */
   gradients: { options: Record<string, unknown>; destroyed: boolean }[]
   /** What the engine asked the asset loader for, so the parser it forces can be asserted. */
@@ -110,6 +116,9 @@ const gpu: {
   passes: [],
   stamps: [],
   fills: [],
+  polygons: [],
+  cuts: 0,
+  strokes: [],
   gradients: [],
   loaded: [],
   refuseLoad: false,

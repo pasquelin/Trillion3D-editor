@@ -462,6 +462,45 @@ l'aplatissement ne traverse pas. Un texte ou une forme se dessine depuis son ét
 dans un `.ora` n'est pas reversée à l'ouverture (`imageEngines.ts`), et un recadrage déplace leur
 place avec le cadre (`reframed`).
 
+Les tracés vectoriels (la plume), les tranches et l'image placée sont l'ajout de l'éditeur. Un
+tracé (`VectorPath`, `canvasLayers.ts`) est une liste de sous-tracés de points à poignées (`in`,
+`out`, `smooth`), en pixels de l'image, dans `CanvasState.paths` ; une tranche est un rectangle
+nommé de `CanvasState.slices`. Les deux sont des données de la pile : gardés dans le `.ora` (le
+`studio`, `needsLayers`), relus par `canvasStatePersistence.ts`, portés par un recadrage, une taille
+de zone, un quart de tour, une symétrie et un rééchantillonnage (`pathsThrough`, `slicesThrough`,
+`slicesIn`, `commandsStructure.ts`) ; une modification est une commande (`setPath`, `setSlice`,
+`removePath`, `removeSlice`), écrite entière et fusionnée dans le geste, donc un clic de la plume et
+son glissement font une étape. Le tracé et la tranche actifs sont un état de session (`path`,
+`slice` de la session, `stores/canvasViews.ts`), poussés au moteur tels quels (`chosenPathOf`) : un
+tracé que la plume vient de commencer est choisi un instant avant que la pile le tienne. La
+géométrie est pure (`vectorPath.ts` : découpe des Bézier en segments, toucher d'un point, d'une
+poignée ou d'un segment, ajout de point par de Casteljau, régions d'un remplissage — un sous-tracé
+qui en contient un autre entièrement y fait un trou, deux qui se chevauchent sont remplis tous deux —,
+lettres le long d'un tracé), comme ce que fait un appui de la plume (`penEdits.ts` : `penPress`,
+`penDrag`, `penMark`, la marque du curseur, `cursors.ts`). `CanvasVectors.ts` est la classe du
+moteur qui lit la main pour la plume, la découpe et le texte sur tracé, et écrit par ses ports
+(`PathPort`, `SlicePort`, `vectorPorts.ts`) ; la superposition dessine le tracé actif, ses points et
+poignées, le segment que poserait le prochain clic, et les tranches nommées
+(`canvasOverlayChrome.ts`). Échap passe par `image.deselect`, qui termine d'abord le sous-tracé en
+cours (`endPenPath`). Un tracé devient une sélection (`pathSelection`, `selectionOps.ts` : un lasso
+exact pour une région sans trou, la grille des combinaisons sinon), un remplissage
+(`CanvasStructure.fillPath` : chaque région par `poly` puis `fill`, ses trous coupés ensemble par
+un seul `cut` — coupés un à un, Pixi accrochait le second à la région d'avant), un trait du
+pinceau (`CanvasEngine.strokeRuns`, une entrée pour tous les sous-tracés), un calque de forme
+(`shape: 'path'`, `subpaths` dans l'espace du calque, dessiné par `fillRegions` puis `paintShape`
+pour le contour) ou un texte le long de lui (`TextLayer.along` : une copie du sous-tracé, un départ,
+un côté ; `CanvasLayerDrawing.drawTextAlong` pose chaque lettre, avance mesurée sur les mots
+jusqu'à elle par `CanvasTextMetrics`, pied au milieu sur le tracé et tournée comme lui ; le champ de
+saisie reste transparent et la courbe dessine les mots pendant la frappe, `standsAside`). L'image
+placée est un calque de pixels qui nomme son image (`source`), dessinée à sa naissance par
+`loadInto`, réduite pour tenir dans l'image ou, `fit: false`, à sa taille (`containIn`) ;
+« Image… » et Image › Placer une image… passent par le sélecteur des emplacements de fichiers
+(`mountedAssetPicker`, `placeChosenPicture`), et un dépôt depuis le Navigateur de contenu sur la
+toile par `AssetDropTarget`. L'export des tranches lit chaque rectangle tel que l'onglet le montre
+(`CanvasPixels.flattenRegion`, extrait par le GPU comme `flatten`, jamais en recoupant un PNG) et
+écrit l'atlas JSON (`sliceActions.ts`). L'ancien mode « Section » d'AI Desktop Studio est retiré :
+il n'a pas d'usage dans l'éditeur.
+
 ## Les sons
 
 Un son du projet (`.wav`, `.mp3`, `.ogg`, `.m4a`, `.flac`) s'ouvre dans l'éditeur de prise d'AI

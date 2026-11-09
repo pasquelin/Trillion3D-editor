@@ -502,7 +502,22 @@
       "setAdjustment": "ضبط طبقة تعديل",
       "rotate": "تدوير صورة",
       "flip": "قلب صورة أو طبقات",
-      "resizeImage": "تغيير حجم صورة (إعادة أخذ العينات)"
+      "resizeImage": "تغيير حجم صورة (إعادة أخذ العينات)",
+      "addPath": "Add a path to the picture",
+      "setPath": "Set a path of the picture",
+      "removePath": "Delete a path of the picture",
+      "selectPath": "Choose the picture’s active path",
+      "pathToSelection": "Select the inside of a path",
+      "fillPath": "Fill a path",
+      "strokePath": "Run the brush along a path",
+      "pathToShape": "Make a path a shape layer",
+      "addTextOnPath": "Set text along a path",
+      "addSlice": "Add a slice to the picture",
+      "setSlice": "Set a slice of the picture",
+      "removeSlice": "Delete a slice of the picture",
+      "selectSlice": "Choose the picture’s active slice",
+      "exportSlices": "Export the picture’s slices",
+      "placeImage": "Place a picture on a new layer"
     },
     "sound": {
       "setRealtime": "الصوت في الوقت الفعلي",

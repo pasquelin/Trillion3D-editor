@@ -15,6 +15,7 @@ import {
   type Layer,
   type Rect,
   type ShapeLayer,
+  type Subpath,
   type TextAlign,
   type Transform,
 } from './canvasState'
@@ -22,6 +23,7 @@ import { type CanvasSelection } from './canvasSelection'
 import { type Affine } from './layerSpace'
 import { type Axis } from './guides'
 import { shapeGeometry, type ShapeGeometry } from './shapeGeometry'
+import { contoursOf } from './vectorPath'
 import type { Point, Size } from '../core/geometry'
 import { type Viewport } from './viewport'
 
@@ -48,6 +50,32 @@ export type LayerPort = {
   translate: (id: string, x: number, y: number) => void
   /** Same, for what a grip does: scale, rotation and place all move together. */
   transform: (id: string, transform: Transform) => void
+  beginDrag: () => void
+  endDrag: () => void
+}
+
+/**
+ * What the pen may do to the picture's vector paths. Same line as `GuidePort`: the engine knows
+ * where the hand went, the document's history knows what that means.
+ */
+export type PathPort = {
+  /** A path the pen starts: named, held as the session's active path, and its id handed back. */
+  create: () => string
+  /** The path written whole, as a step of the drag open — made when none holds `id`. */
+  write: (id: string, subpaths: readonly Subpath[]) => void
+  /** Both ends of a press and its drag: everything between them is one history entry. */
+  beginDrag: () => void
+  endDrag: () => void
+}
+
+/** What the slice tool may do to the picture's slices — the same line as `PathPort`. */
+export type SlicePort = {
+  /** A slice the tool starts drawing, held as the session's active slice: its id. */
+  create: () => string
+  /** The slice's box written whole, whole pixels inside the picture — made when none holds `id`. */
+  write: (id: string, rect: Rect) => void
+  /** A slice the tool took hold of, now the session's active one. */
+  select: (id: string) => void
   beginDrag: () => void
   endDrag: () => void
 }
@@ -106,8 +134,15 @@ export type CanvasEngineOptions = {
    * hands it back to an engine built afresh (`setCropFrame`).
    */
   onCropFrame: (frame: Rect | null) => void
+  /**
+   * A caption the text on path tool asked for, set along subpath `subpath` of path `pathId` from
+   * `offset` along it: the layer it becomes, and the field it is typed in, are the stack's.
+   */
+  onTextAlong: (asked: { pathId: string; subpath: number; offset: number }) => void
   guides: GuidePort
   layers: LayerPort
+  paths: PathPort
+  slices: SlicePort
   /** Puts an embedded face in the page. Injected because jsdom has no `FontFace` to put it with. */
   addFace: FaceRegistrar
 }
@@ -264,8 +299,12 @@ export function alignedIn(align: TextAlign, box: number, block: number): number 
   return 0
 }
 
-/** The shape a layer holds, back as geometry — its two points are already in its own space. */
+/**
+ * The shape a layer holds, back as geometry — its two points, or its path, are already in its
+ * own space.
+ */
 export function shapeOf(layer: ShapeLayer): ShapeGeometry {
+  if (layer.shape === 'path') return { kind: 'path', contours: contoursOf(layer.subpaths ?? []) }
   return shapeGeometry(layer.shape, layer.from, layer.to, {
     sides: layer.sides,
     constrain: false,
@@ -288,6 +327,7 @@ export function drawingKey(layer: Layer): string | null {
       layer.align,
       layer.lineHeight,
       layer.tracking,
+      layer.along && JSON.stringify(layer.along),
     ].join('|')
   }
   if (layer.kind !== 'shape') return null
@@ -302,6 +342,7 @@ export function drawingKey(layer: Layer): string | null {
     layer.fill,
     layer.stroke?.color,
     layer.stroke?.width,
+    layer.subpaths && JSON.stringify(layer.subpaths),
   ].join('|')
 }
 
