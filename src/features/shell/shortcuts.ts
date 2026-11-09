@@ -1,6 +1,6 @@
 import {
   commandDescriptor,
-  commandFor,
+  commandsFor,
   reachesFromField,
   type CommandId,
   type CommandScope,
@@ -32,9 +32,9 @@ export type KeyAnswer = (() => void) | 'refused' | null
  * command the surface answers taken. A key the focused control uses is its own (`takesKey`), but
  * for a chord it has no use for (`reachesFromField`): ⌘= zooms a picture from its caption, where
  * ⌘E merges nothing. A chord is taken even when refused — ⌘R must not reload the page for a
- * picture — but a bare key of a refused command is left to the page: Enter with no crop drawn. A
- * held key runs its command once, but for the commands that step on while held (`repeats`), a
- * nudge, a brush's size. True when the key was taken.
+ * picture — but a bare key of a refused command is left to the page: Enter with no crop drawn
+ * nor filter being set. A held key runs its command once, but for the commands that step on while
+ * held (`repeats`), a nudge, a brush's size. True when the key was taken.
  */
 export function hearKey(
   event: KeyboardEvent,
@@ -47,10 +47,14 @@ export function hearKey(
   if (taken && bare) return false
   const overrides = currentOverrides()
   for (const scope of scopes) {
-    const command = commandFor(signature, scope, overrides)
-    if (!command || (taken && !reachesFromField(command))) continue
-    const run = answer(command)
-    if (!run) continue
+    // Commands taking turns on the chord (⏎: a crop, a filter): the one that runs now takes it.
+    const heard = commandsFor(signature, scope, overrides).flatMap(command => {
+      const run = taken && !reachesFromField(command) ? null : answer(command)
+      return run ? [{ command, run }] : []
+    })
+    const chosen = heard.find(one => one.run !== 'refused') ?? heard[0]
+    if (!chosen) continue
+    const { command, run } = chosen
     if (run === 'refused' && bare) return false
     event.preventDefault()
     if (run !== 'refused' && (!event.repeat || commandDescriptor(command)?.repeats)) run()

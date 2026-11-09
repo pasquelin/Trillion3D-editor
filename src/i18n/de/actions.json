@@ -509,7 +509,12 @@
       "selectAdjustment": "Eine Einstellung einer Ebene auswählen",
       "rotate": "Ein Bild drehen",
       "flip": "Ein Bild oder Ebenen spiegeln",
-      "resizeImage": "Die Größe eines Bilds ändern (neu abtasten)"
+      "resizeImage": "Die Größe eines Bilds ändern (neu abtasten)",
+      "applyFilter": "Einen Filter auf ein Bild anwenden",
+      "repeatFilter": "Den letzten Filter erneut anwenden",
+      "showFilter": "Einen Filter für ein Bild einstellen",
+      "setFilter": "Die Einstellungen des laufenden Filters ändern",
+      "cancelFilter": "Den laufenden Filter verwerfen"
     },
     "sound": {
       "setRealtime": "Echtzeit-Audio",

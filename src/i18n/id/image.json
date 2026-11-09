@@ -505,5 +505,148 @@
     "scaleHalf": "Perkecil separuh (50 %)",
     "scaleDouble": "Gandakan (200 %)",
     "scaleHint": "Mencuplik ulang seluruh gambar dan setiap lapisan: piksel itu sendiri diskalakan, tidak ada yang terpotong. Untuk ukuran pasti, Detail › Gambar dengan Cuplikan ulang aktif."
+  },
+  "imageFilter": {
+    "title": "Filter",
+    "families": {
+      "threeD": "3D",
+      "blur": "Blur",
+      "noise": "Kebisingan",
+      "pixelate": "Pixelate",
+      "render": "Perenderan",
+      "sharpen": "Penajaman",
+      "stylize": "Gaya",
+      "other": "Lain-lain"
+    },
+    "filters": {
+      "normalMap": "Peta normal dari ketinggian",
+      "gaussianBlur": "Blur Gaussian",
+      "motionBlur": "Blur arah",
+      "boxBlur": "Blur kotak",
+      "addNoise": "Tambahkan kebisingan",
+      "median": "Nilai tengah",
+      "mosaic": "Mosaik",
+      "clouds": "Awan",
+      "unsharpMask": "Masker tajam",
+      "sharpen": "Tajam",
+      "emboss": "Relief",
+      "findEdges": "Deteksi tepi",
+      "highPass": "Lolos tinggi",
+      "offset": "Offset"
+    },
+    "rows": {
+      "normalMap": "Peta normal dari ketinggian…",
+      "gaussianBlur": "Blur Gaussian…",
+      "motionBlur": "Blur arah…",
+      "boxBlur": "Blur kotak…",
+      "addNoise": "Tambahkan kebisingan…",
+      "median": "Nilai tengah…",
+      "mosaic": "Mosaik…",
+      "clouds": "Awan…",
+      "unsharpMask": "Masker tajam…",
+      "emboss": "Relief…",
+      "highPass": "Lolos tinggi…",
+      "offset": "Offset…"
+    },
+    "hints": {
+      "normalMap": "Membaca abu-abu lapisan sebagai ketinggian dan mengubahnya menjadi peta normal untuk material: yang terang naik, area datar menghasilkan #8080ff.",
+      "gaussianBlur": "Melembutkan lapisan secara merata ke segala arah; radius menentukan seberapa jauh setiap piksel berbaur dengan tetangganya.",
+      "motionBlur": "Meregangkan lapisan menjadi goresan searah, seperti foto yang diambil saat bergerak.",
+      "boxBlur": "Menjadikan setiap piksel rata-rata dari persegi di sekitarnya: blur yang lebih keras, dengan bentuk persegi.",
+      "addNoise": "Menambahkan butiran acak pada warna, tanpa mengubah transparansi.",
+      "median": "Memberi setiap piksel nilai tengah dari tetangganya: menghilangkan bintik terisolasi dan noise, tepi tetap tajam.",
+      "mosaic": "Memotong lapisan menjadi persegi, masing-masing berwarna rata-rata dari yang dicakupnya.",
+      "clouds": "Mengganti lapisan dengan awan di antara warna depan dan warna latar. Awan menyambung di tepi: tekstur berulang tanpa sambungan.",
+      "unsharpMask": "Memunculkan detail dengan mendorong setiap piksel menjauh dari blur tetangganya; ambang melindungi area halus.",
+      "sharpen": "Memunculkan sedikit detail halus sekaligus, tanpa perlu diatur.",
+      "emboss": "Mengubah lapisan menjadi relief abu-abu yang diterangi dari satu sisi: yang naik ke arah cahaya menjadi lebih terang, tepi tetap mempertahankan warnanya.",
+      "findEdges": "Menggambar garis gelap, di atas putih, di tempat warna berubah.",
+      "highPass": "Hanya menyisakan detail, di atas abu-abu tengah: diatur ke Hamparan di atas gambar, ia mempertajam gambar.",
+      "offset": "Menggeser piksel lapisan; yang keluar dari satu sisi kembali dari sisi lain. Digeser setengah, tekstur memperlihatkan sambungannya di tengah, tempat sambungan itu bisa dihapus."
+    },
+    "settings": {
+      "radius": "Jari-jari (px)",
+      "amount": "Jumlah (%)",
+      "threshold": "Ambang (level)",
+      "angle": "Sudut (°)",
+      "distance": "Jarak (px)",
+      "cell": "Ukuran sel (px)",
+      "height": "Tinggi (px)",
+      "horizontal": "Horizontal (px)",
+      "vertical": "Vertikal (px)",
+      "strength": "Intensitas (px)",
+      "blur": "Pelembutan (px)",
+      "seed": "Seed",
+      "monochromatic": "Monokromatik",
+      "invert": "Balikkan ketinggian",
+      "wrap": "Tanpa sambungan",
+      "distribution": "Distribusi",
+      "edges": "Tepi"
+    },
+    "settingHints": {
+      "normalMap": {
+        "strength": "Seberapa tinggi putih berdiri di atas hitam, dalam piksel: makin besar, makin dalam reliefnya.",
+        "blur": "Melembutkan ketinggian sebelum dibaca: lebih sedikit tonjolan, dan lebih halus. 0 mempertahankan setiap detail.",
+        "invert": "Yang gelap naik, bukan yang terang: untuk gambar yang cekungannya terang.",
+        "wrap": "Membaca melewati tepi seolah gambar berulang: tanpa sambungan pada tekstur yang diulang sebagai ubin."
+      },
+      "gaussianBlur": {
+        "radius": "Seberapa jauh setiap piksel berbaur dengan tetangganya, dalam piksel: 0,1 hampir tidak melembutkannya, 250 menghapus semua bentuk."
+      },
+      "motionBlur": {
+        "angle": "Arah goresan, dalam derajat: 0 mendatar, 90 tegak.",
+        "distance": "Panjang goresan, dalam piksel."
+      },
+      "boxBlur": {
+        "radius": "Seberapa jauh persegi yang dirata-ratakan meluas di setiap sisi piksel, dalam piksel."
+      },
+      "addNoise": {
+        "amount": "Seberapa jauh warna boleh menyimpang, dalam persen dari seluruh rentang.",
+        "distribution": "Seragam: perubahan tersebar merata. Gaussian: sebagian besar piksel berubah sedikit, beberapa berubah banyak.",
+        "monochromatic": "Perubahan yang sama pada merah, hijau dan biru: butiran abu-abu, tanpa bintik warna.",
+        "seed": "Memilih acakan butiran: benih yang sama memberi butiran yang sama lagi."
+      },
+      "median": {
+        "radius": "Ukuran lingkungan tempat tiap piksel mengambil nilai tengahnya: makin besar, makin banyak detail yang terhapus."
+      },
+      "mosaic": {
+        "cell": "Sisi tiap kotak, dalam piksel."
+      },
+      "clouds": {
+        "seed": "Memilih acakan awan: benih yang sama memberi awan yang sama lagi."
+      },
+      "unsharpMask": {
+        "amount": "Seberapa banyak detail ditambahkan: pada 100 %, selisih tiap piksel dengan tetangganya menjadi dua kali lipat.",
+        "radius": "Ukuran detail yang dipertegas: kecil untuk butiran halus, besar untuk bentuk.",
+        "threshold": "Selisih, dalam tingkat dari 255, di bawah mana piksel tidak dipertegas: menjaga langit atau kulit tetap halus."
+      },
+      "emboss": {
+        "angle": "Dari mana cahaya datang, dalam derajat: 0 dari kanan, 90 dari atas.",
+        "height": "Jarak antara dua piksel yang dibandingkan, dalam piksel: makin jauh, makin tebal tepinya.",
+        "amount": "Kedalaman relief: di atas 100 %, tepi makin menonjol."
+      },
+      "highPass": {
+        "radius": "Ukuran detail yang dipertahankan: kecil untuk garis halus, besar untuk bentuk."
+      },
+      "offset": {
+        "horizontal": "Berapa piksel lapisan bergeser ke kanan; negatif, ke kiri. Setengah lebar membawa sambungan sisi ke tengah.",
+        "vertical": "Berapa piksel lapisan bergeser ke bawah; negatif, ke atas. Setengah tinggi membawa sambungan atas dan bawah ke tengah.",
+        "edges": "Apa yang tampak di tepi yang terbuka: apa yang keluar di sisi lain, piksel tepi yang direntangkan, atau transparan."
+      }
+    },
+    "choices": {
+      "uniform": "Seragam",
+      "gaussian": "Gauss",
+      "wrap": "Yang keluar di sisi lain",
+      "repeat": "Piksel tepi yang direntangkan",
+      "transparent": "Transparan"
+    },
+    "needs": {
+      "pixels": "Peta normal dibuat dari warna lapisan: lukis pikselnya, bukan maskernya.",
+      "last": "Terapkan dulu sebuah filter: Filter terakhir menerapkannya lagi dengan pengaturan yang sama.",
+      "shader": "Shader filter ini tidak dikompilasi pada kartu grafis ini: tidak ada yang diubah (konsol menjelaskan alasannya).",
+      "pending": "Pilih dulu filter untuk diatur di menu Filter."
+    },
+    "pending": "Ditampilkan pada gambar seperti akan diterapkan, belum ada yang ditulis: ✓ di bilah opsi menerapkannya, ✕ membatalkannya. Mengaktifkan alat lain atau mengedit gambar juga membatalkannya."
   }
 }

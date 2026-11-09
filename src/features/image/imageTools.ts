@@ -596,6 +596,12 @@ export const CROP_TOOLS: readonly (ToolbarItem & { command: CommandId })[] = [
   commandButton('cropCancel', 'canvas.cropCancel', mdiClose),
 ]
 
+/** The same for a filter being set (⏎ applies, Esc lets it go), while one is, whatever the tool. */
+export const FILTER_TOOLS: readonly (ToolbarItem & { command: CommandId })[] = [
+  commandButton('filterApply', 'canvas.filterApply', mdiCheck),
+  commandButton('filterCancel', 'canvas.filterCancel', mdiClose),
+]
+
 /**
  * The shape tool's mode that draws `shape` — its label and glyph: a shape layer is named after the
  * tool that drew it, and wears its glyph in Layers.

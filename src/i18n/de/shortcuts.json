@@ -705,6 +705,18 @@
     "hlodLayerNew": {
       "title": "Neuer HLOD-Layer",
       "help": "Öffnet das Fenster Neues Dokument für die HLOD-Ebene: ihr Name, ihr Ausgangspunkt und ihr Ordner"
+    },
+    "canvasLastFilter": {
+      "title": "Letzter Filter",
+      "help": "Wendet den letzten Filter erneut an, mit denselben Einstellungen, auf die aktive Ebene oder die Auswahl."
+    },
+    "canvasFilterApply": {
+      "title": "Filter anwenden",
+      "help": "Wendet den Filter, der gerade eingestellt wird, so wie das Bild ihn zeigt, auf die aktive Ebene oder die Auswahl an, in einem einzigen Rückgängig-Schritt."
+    },
+    "canvasFilterCancel": {
+      "title": "Filter verwerfen",
+      "help": "Entfernt den Filter, der gerade eingestellt wird, ohne etwas zu ändern: Die Ebene bekommt ihre Pixel zurück, die Auswahl bleibt. Esc tut dasselbe."
     }
   },
   "keys": {

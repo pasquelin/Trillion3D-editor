@@ -111,6 +111,8 @@ const gpu: {
   unloaded: string[]
   /** Set by the cases that need an extraction to fail: a canvas that hands back no blob. */
   refuseEncode: boolean
+  /** Set by the cases that need a shader not to compile: every program then fails to link. */
+  refuseCompile: boolean
   /** Every extraction, so what a snapshot framed and at what scale can be asserted. */
   extracted: { frame?: unknown; resolution?: number }[]
   /** Every frame the eyedropper read, so what it sampled — and how much of it — can be asserted. */
@@ -151,6 +153,7 @@ const gpu: {
   refuseLoad: false,
   unloaded: [],
   refuseEncode: false,
+  refuseCompile: false,
   extracted: [],
   sampled: [],
   pixels: [0, 0, 0, 0],

@@ -509,7 +509,12 @@
       "selectAdjustment": "Seleccionar un ajuste de capa",
       "rotate": "Girar una imagen",
       "flip": "Voltear una imagen o capas",
-      "resizeImage": "Cambiar el tamaño de una imagen (remuestrear)"
+      "resizeImage": "Cambiar el tamaño de una imagen (remuestrear)",
+      "applyFilter": "Aplicar un filtro a una imagen",
+      "repeatFilter": "Volver a aplicar el último filtro",
+      "showFilter": "Ajustar un filtro en una imagen",
+      "setFilter": "Cambiar los ajustes del filtro en curso",
+      "cancelFilter": "Abandonar el filtro en curso de ajuste"
     },
     "sound": {
       "setRealtime": "Sonido en tiempo real",

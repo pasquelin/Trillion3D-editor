@@ -38,10 +38,12 @@ import {
   mdiFeather,
   mdiSelectColor,
   mdiSelectionEllipseArrowInside,
+  mdiRepeat,
   mdiSquareRoundedOutline,
 } from '@mdi/js'
 import type { CommandId } from '@shared/domain/command'
 import { ADJUSTMENT_KINDS, layerById } from '@/engines/canvas/canvasState'
+import type { PictureFilterId } from '@/engines/canvas/pictureFilter'
 import type { Refinement } from '@/engines/canvas/selectionRefine'
 import { frontPathOf } from '@/features/shell/documents'
 import { followAll, type Followed } from '@/features/shell/frontVerbs'
@@ -50,9 +52,13 @@ import { needs } from '@/features/shell/menuRefusals'
 import { canvasEntryOf, useCanvases } from '@/stores/canvases'
 import { canvasViewOf, pickedAdjustmentOf, useCanvasViews } from '@/stores/canvasViews'
 import { ADJUSTMENT_WORDS } from './components/layerWords'
+import { FILTER_FAMILIES, FILTER_WORDS } from './components/filterWords'
+import { useFilterMemory } from './filterMemory'
+import { SETTABLE_FILTERS } from './filterSettings'
 import { ZOOM_COMMANDS, ZOOM_ICONS, ZOOM_STEPS } from './canvasView'
 import { toolArming } from './imageTools'
 import {
+  filterOperation,
   heldFor,
   pictureOperation,
   refusalTip,
@@ -343,6 +349,45 @@ export const IMAGE_MENU: MenuDef = {
     operationRow('crop', { binding: 'canvas.cropApply', icon: mdiCheck }),
     operationRow('cancelCrop', { binding: 'canvas.cropCancel', icon: mdiClose }),
     operationRow('clearGuides', { binding: 'canvas.clearGuides', icon: mdiBorderNoneVariant }),
+  ],
+}
+
+/**
+ * A filter's row: set in Details, named with « … », when it has settings to set; else applied at
+ * once. Greyed where painting is refused — the normal map on a mask too — saying what to do first.
+ */
+function filterRow(filter: PictureFilterId): MenuRowEntry {
+  const { row, hint, icon } = FILTER_WORDS[filter]
+  const face = { label: row, help: hint, icon, input: { filter } }
+  return operationRow(filterOperation(filter, SETTABLE_FILTERS.includes(filter)), face)
+}
+
+/**
+ * Photoshop's « Filtre », while a picture is in front: Last filter (⌃⌥F) first, then a submenu per
+ * family, then the filter being set applied (⏎) or let go — the options bar's ✓ and ✕. Each runs
+ * on the active layer's pixels — or its mask while the tab paints the mask — cut to the selection,
+ * as one undo step.
+ */
+export const FILTER_MENU: MenuDef = {
+  id: 'filter',
+  label: 'imageFilter.title',
+  requires: PICTURE,
+  entries: [
+    // Wakes when a filter is applied, by hand or by an agent: it has one to repeat then.
+    {
+      ...operationRow('repeatFilter', { binding: 'canvas.lastFilter', icon: mdiRepeat }),
+      follows: [...PICTURE_STORES, useFilterMemory],
+    },
+    sep,
+    ...FILTER_FAMILIES.map(({ label, icon, filters }): MenuEntry => ({
+      type: 'submenu',
+      label,
+      icon,
+      entries: filters.map(filterRow),
+    })),
+    sep,
+    operationRow('applyPending', { binding: 'canvas.filterApply', icon: mdiCheck }),
+    operationRow('cancelFilter', { binding: 'canvas.filterCancel', icon: mdiClose }),
   ],
 }
 

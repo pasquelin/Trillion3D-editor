@@ -509,7 +509,12 @@
       "selectAdjustment": "选择图层的调整",
       "rotate": "旋转图像",
       "flip": "翻转图像或图层",
-      "resizeImage": "调整图像大小（重新采样）"
+      "resizeImage": "调整图像大小（重新采样）",
+      "applyFilter": "对图像应用滤镜",
+      "repeatFilter": "再次应用上一个滤镜",
+      "showFilter": "为图像设置滤镜",
+      "setFilter": "更改正在设置的滤镜的参数",
+      "cancelFilter": "放弃正在设置的滤镜"
     },
     "sound": {
       "setRealtime": "实时声音",

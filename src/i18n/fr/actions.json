@@ -509,7 +509,12 @@
       "selectAdjustment": "Sélectionner un réglage de calque",
       "rotate": "Faire pivoter une image",
       "flip": "Retourner une image ou des calques",
-      "resizeImage": "Changer la taille d’une image (rééchantillonner)"
+      "resizeImage": "Changer la taille d’une image (rééchantillonner)",
+      "applyFilter": "Appliquer un filtre à une image",
+      "repeatFilter": "Appliquer de nouveau le dernier filtre",
+      "showFilter": "Régler un filtre sur une image",
+      "setFilter": "Changer les réglages du filtre en cours",
+      "cancelFilter": "Abandonner le filtre en cours de réglage"
     },
     "sound": {
       "setRealtime": "Son en temps réel",

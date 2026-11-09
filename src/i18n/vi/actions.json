@@ -509,7 +509,12 @@
       "selectAdjustment": "Chọn một điều chỉnh của layer",
       "rotate": "Xoay một hình ảnh",
       "flip": "Lật hình ảnh hoặc các layer",
-      "resizeImage": "Đổi kích thước hình ảnh (lấy mẫu lại)"
+      "resizeImage": "Đổi kích thước hình ảnh (lấy mẫu lại)",
+      "applyFilter": "Áp dụng bộ lọc cho một hình ảnh",
+      "repeatFilter": "Áp dụng lại bộ lọc gần nhất",
+      "showFilter": "Đặt bộ lọc cho một hình ảnh",
+      "setFilter": "Đổi cài đặt của bộ lọc đang đặt",
+      "cancelFilter": "Hủy bộ lọc đang đặt"
     },
     "sound": {
       "setRealtime": "Âm thanh thời gian thực",

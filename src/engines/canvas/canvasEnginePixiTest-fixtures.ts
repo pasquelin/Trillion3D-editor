@@ -303,6 +303,24 @@ const pixiDouble = {
         if (options?.container?.mask) gpu.masked += 1
       },
       view: { renderTarget: { id: -1 } },
+      /**
+       * The WebGL calls a filter probes its program with, which compile whatever they are given —
+       * or nothing, where a case refuses it (`refuseCompile`).
+       */
+      gl: {
+        VERTEX_SHADER: 0x8b31,
+        FRAGMENT_SHADER: 0x8b30,
+        LINK_STATUS: 0x8b82,
+        createShader: () => ({}),
+        shaderSource: () => undefined,
+        compileShader: () => undefined,
+        createProgram: () => ({}),
+        attachShader: () => undefined,
+        linkProgram: () => undefined,
+        getProgramParameter: () => !gpu.refuseCompile,
+        deleteProgram: () => undefined,
+        deleteShader: () => undefined,
+      },
       renderTarget: {
         bind: (options: { target: { id: number }; clear?: boolean }) => {
           if (options.target.id === -1 && options.clear) gpu.screen.push('clear')
@@ -346,7 +364,8 @@ const pixiDouble = {
     }
     destroy(): void {}
   },
-  defaultFilterVert: '',
+  // A source of some text: a filter whose program has none is one that never compiled.
+  defaultFilterVert: 'void main(void) {}',
   // The double's renderer names no type: its reads are taken as already straight, as WebGPU's are.
   RendererType: { WEBGL: 1, WEBGPU: 2 },
   Filter: {
@@ -354,7 +373,10 @@ const pixiDouble = {
     // What `Filter.from` builds, reduced to what the engine writes into it — each group of its
     // resources as uniforms, a value per name, as Pixi's `UniformGroup` holds them — what it was
     // built from, a padding, and how it lets go.
-    from: (options: { resources?: Record<string, Record<string, { value: unknown }>> }) => {
+    from: (options: {
+      gl?: { vertex: string; fragment: string }
+      resources?: Record<string, Record<string, { value: unknown }>>
+    }) => {
       const leaving: (() => void)[] = []
       const groups = Object.entries(options.resources ?? {}).map(([name, group]) => [
         name,
@@ -362,6 +384,8 @@ const pixiDouble = {
       ])
       return {
         options,
+        // The sources as handed, where Pixi's program holds them once prepared.
+        glProgram: options.gl,
         padding: 0,
         resources: { adjustUniforms: { uniforms: {} }, ...Object.fromEntries(groups) },
         once: (_event: string, listener: () => void) => void leaving.push(listener),
@@ -458,6 +482,9 @@ const pixiDouble = {
   Texture: class {
     /** Pixi's one white texel: what a pass's sampler is given until a dab names its own. */
     static readonly WHITE = { source: { id: -2 } }
+
+    /** What a sprite or a sampler is left on once its own texture goes. */
+    static readonly EMPTY = { source: { empty: true } }
 
     readonly source: unknown
     readonly frame: unknown

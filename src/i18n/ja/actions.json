@@ -509,7 +509,12 @@
       "selectAdjustment": "レイヤーの調整を選択",
       "rotate": "画像を回転",
       "flip": "画像またはレイヤーを反転",
-      "resizeImage": "画像のサイズを変更（再サンプル）"
+      "resizeImage": "画像のサイズを変更（再サンプル）",
+      "applyFilter": "画像にフィルターを適用",
+      "repeatFilter": "直前のフィルターをもう一度適用",
+      "showFilter": "画像にフィルターを設定",
+      "setFilter": "設定中のフィルターの設定を変更",
+      "cancelFilter": "設定中のフィルターを破棄"
     },
     "sound": {
       "setRealtime": "リアルタイム音声",

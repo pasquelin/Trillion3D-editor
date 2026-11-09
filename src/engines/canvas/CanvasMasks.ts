@@ -115,7 +115,7 @@ export abstract class CanvasMasks extends CanvasStructure {
    * the mask's texture: the one the layer wears is a stencil, which Pixi never draws. Built once
    * and moved along: a drag reconciles every frame.
    */
-  private showMaskAlone(): void {
+  protected showMaskAlone(): void {
     const state = this.state
     const layer = state && state.activeLayerId ? layerById(state, state.activeLayerId) : null
     const mask = layer?.mask ? this.surfaces.get(maskKey(layer.id)) : undefined
@@ -137,7 +137,8 @@ export abstract class CanvasMasks extends CanvasStructure {
       page.fill({ color: 0x000000 })
     }
     if (greys instanceof Sprite) {
-      greys.texture = mask.texture
+      // What the mask shows: its own pixels, or a filter's preview over them.
+      greys.texture = mask.sprite.texture
       // Under its groups, as the stencil it reads is: a layer of a moved or turned group wears
       // its mask there, not where its own transform alone would put it.
       greys.setFromMatrix(matrixOf(this.surfaceMatrix(layer, true, mask)))

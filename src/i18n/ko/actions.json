@@ -509,7 +509,12 @@
       "selectAdjustment": "레이어의 조정 선택",
       "rotate": "이미지 회전",
       "flip": "이미지 또는 레이어 뒤집기",
-      "resizeImage": "이미지 크기 변경 (리샘플링)"
+      "resizeImage": "이미지 크기 변경 (리샘플링)",
+      "applyFilter": "이미지에 필터 적용",
+      "repeatFilter": "마지막 필터 다시 적용",
+      "showFilter": "이미지에 필터 설정",
+      "setFilter": "현재 필터 설정 변경",
+      "cancelFilter": "설정 중인 필터 취소"
     },
     "sound": {
       "setRealtime": "실시간 사운드",
