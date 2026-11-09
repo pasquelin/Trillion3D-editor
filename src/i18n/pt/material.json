@@ -428,7 +428,12 @@
       "source": "Origem",
       "address": "Endereçamento",
       "attributes": "Atributos",
-      "function": "Função"
+      "function": "Função",
+      "outputs": "Saídas",
+      "type": "Tipo",
+      "usePreviewValueAsDefault": "Prévia como padrão",
+      "called": "Chamada",
+      "collection": "Coleção"
     },
     "propHints": {
       "value": "O valor do nó; de um parâmetro, o que uma instância substitui",
@@ -490,7 +495,12 @@
       "attributes": "Qual das duas texturas de atributos é lida",
       "function": "O arquivo de função de material (.mtlx) que este nó calcula; escolhê-lo de novo relê os seus pinos",
       "pinName": "O nome do pino, como uma chamada da função o exibe e o conecta",
-      "pinValue": "O valor que a entrada assume quando a chamada não conecta nada a ela"
+      "pinValue": "O valor que a entrada assume quando a chamada não conecta nada a ela",
+      "outputs": "Quantos valores a chamada de função dá, um pino de saída cada",
+      "type": "O tipo de valor da entrada: um número, um vetor de dois, três ou quatro componentes, ou uma textura; um valor mais largo é cortado, um número repetido",
+      "usePreviewValueAsDefault": "Quando uma chamada não liga nada a esta entrada, ela lê seu valor de prévia; desmarcado, essa chamada é recusada",
+      "called": "Definido pelo motor quando ele desdobra uma chamada: a entrada passa a ler o que a chamada liga a ela, não sua prévia",
+      "collection": "A coleção de parâmetros da qual este nó lê o valor nomeado: mudá-lo lá muda todos os materiais que o leem"
     },
     "outputInactive": "Sem efeito neste modo de mesclagem — {{hint}}",
     "functionDescription": "Um grafo que outros materiais chamam: seus nós Entrada da função são os pinos que uma chamada alimenta, e seus nós Saída da função são os que ela devolve.",
@@ -516,11 +526,14 @@
       "fromMaterialExpression": "A partir do grafo"
     },
     "blendableLocation": "Local",
-    "blendableLocationHint": "Onde o material se junta à imagem: antes ou depois da profundidade de campo, antes do bloom, ou depois do mapeamento de tons",
+    "blendableLocationHint": "Onde o material se junta à imagem: antes ou depois da profundidade de campo, sobre a transparência depois dela, na imagem que os reflexos de tela leem, antes do bloom, no lugar do mapeamento de tons ou depois dele",
     "blendableLocations": {
       "sceneColorBeforeDof": "Antes da profundidade de campo",
       "sceneColorAfterDof": "Depois da profundidade de campo",
+      "translucencyAfterDof": "Sobre a transparência, depois da profundidade de campo",
+      "ssrInput": "Imagem lida pelos reflexos de tela",
       "sceneColorBeforeBloom": "Antes do bloom",
+      "replacingTonemapper": "No lugar do mapeamento de tons",
       "sceneColorAfterTonemapping": "Depois do mapeamento de tons"
     },
     "blendablePriority": "Prioridade",

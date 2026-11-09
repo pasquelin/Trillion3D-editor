@@ -428,7 +428,12 @@
       "source": "Nguồn",
       "address": "Địa chỉ",
       "attributes": "Thuộc tính",
-      "function": "Hàm"
+      "function": "Hàm",
+      "outputs": "Đầu ra",
+      "type": "Loại",
+      "usePreviewValueAsDefault": "Xem trước làm mặc định",
+      "called": "Đã gọi",
+      "collection": "Bộ sưu tập"
     },
     "propHints": {
       "value": "Giá trị của nút; với một tham số, là giá trị mà một phiên bản ghi đè",
@@ -490,7 +495,12 @@
       "attributes": "Texture thuộc tính nào trong hai texture được đọc",
       "function": "Tệp hàm vật liệu (.mtlx) mà nút này tính toán; chọn lại tệp sẽ đọc lại các chân của nó",
       "pinName": "Tên của chân, như cách một lời gọi hàm hiển thị và nối nó",
-      "pinValue": "Giá trị của đầu vào khi lời gọi không nối gì vào đó"
+      "pinValue": "Giá trị của đầu vào khi lời gọi không nối gì vào đó",
+      "outputs": "Lệnh gọi hàm cho ra bao nhiêu giá trị, mỗi giá trị một chân đầu ra",
+      "type": "Loại giá trị của đầu vào: một số, một vectơ hai, ba hoặc bốn thành phần, hay một texture; giá trị rộng hơn bị cắt, một số được lặp lại",
+      "usePreviewValueAsDefault": "Khi một lệnh gọi không nối gì vào đầu vào này, nó đọc giá trị xem trước; bỏ chọn thì lệnh gọi như vậy bị từ chối",
+      "called": "Do engine đặt khi nó mở một lệnh gọi: đầu vào khi đó đọc những gì lệnh gọi nối vào, không phải giá trị xem trước",
+      "collection": "Bộ sưu tập tham số mà nút này đọc giá trị có tên: đổi nó ở đó sẽ đổi mọi vật liệu đọc nó"
     },
     "outputInactive": "Không có tác dụng trong chế độ hòa trộn này — {{hint}}",
     "functionDescription": "Một đồ thị mà các vật liệu khác gọi: các nút Đầu vào hàm là những chân mà một lời gọi cung cấp, các nút Đầu ra hàm là những chân nó trả về.",
@@ -516,11 +526,14 @@
       "fromMaterialExpression": "Từ đồ thị"
     },
     "blendableLocation": "Vị trí",
-    "blendableLocationHint": "Nơi vật liệu hòa vào hình ảnh: trước hoặc sau độ sâu trường ảnh, trước bloom, hoặc sau ánh xạ tông",
+    "blendableLocationHint": "Nơi vật liệu nhập vào hình ảnh: trước hoặc sau độ sâu trường ảnh, trên phần trong suốt sau đó, trên hình ảnh mà phản chiếu màn hình đọc, trước bloom, thay cho ánh xạ tông hoặc sau nó",
     "blendableLocations": {
       "sceneColorBeforeDof": "Trước độ sâu trường ảnh",
       "sceneColorAfterDof": "Sau độ sâu trường ảnh",
+      "translucencyAfterDof": "Trên phần trong suốt, sau độ sâu trường ảnh",
+      "ssrInput": "Hình ảnh mà phản chiếu màn hình đọc",
       "sceneColorBeforeBloom": "Trước bloom",
+      "replacingTonemapper": "Thay cho ánh xạ tông",
       "sceneColorAfterTonemapping": "Sau ánh xạ tông"
     },
     "blendablePriority": "Ưu tiên",

@@ -2268,7 +2268,10 @@
         "customDepthStencilValue": "Nilai, dari 0 sampai 255, yang ditulis piksel-piksel objek ke stencil kustom, ketika kedalaman kustom menulis stencil ini dalam mode 3. 0 secara bawaan.",
         "name": "Nama yang memungkinkan node ditemukan kembali di adegan. Secara bawaan, mesin yang menentukan.",
         "matrixAutoUpdate": "Membiarkan mesin menyusun ulang matriks node. Jika nonaktif, matriks adalah pose itu sendiri dan tidak ada yang menyusunnya ulang. Secara bawaan, mesin yang menentukan.",
-        "matrixWorldNeedsUpdate": "Memberi tahu bahwa matriks lokal telah berubah tanpa diikuti matriks dunia. Begitulah penulisan langsung ke elemen matriks, atau ke penyimpanan khusus, diumumkan: ia dihitung dan dipantau oleh pengawasan adegan. Secara bawaan, mesin yang menentukan."
+        "matrixWorldNeedsUpdate": "Memberi tahu bahwa matriks lokal telah berubah tanpa diikuti matriks dunia. Begitulah penulisan langsung ke elemen matriks, atau ke penyimpanan khusus, diumumkan: ia dihitung dan dipantau oleh pengawasan adegan. Secara bawaan, mesin yang menentukan.",
+        "visibleInReflections": "Untuk objek yang digambar: menampilkannya dalam tangkapan pantulan dan adegan yang ditangkap cahaya langit. Lampu tidak menggambar apa pun: pengaturan ini tidak mengubahnya.",
+        "visibleInRayTracing": "Untuk objek yang digambar: membiarkan sinar yang ditelusuri melalui adegan mengenainya. Lampu tidak punya segitiga: pengaturan ini tidak mengubahnya.",
+        "affectIndirectLighting": "Untuk objek yang digambar: memberinya tempat di cache permukaan, tempat ia memantulkan cahayanya. Lampu tidak menggambar apa pun: pengaturan ini tidak mengubahnya."
       },
       "object": {
         "type": "Jenis node dalam adegan: “Mesh” untuk mesh, “Grup” untuk sekadar grup node anak. Secara bawaan, mesin yang menentukan.",
@@ -2298,7 +2301,11 @@
         "customDepthStencilValue": "Nomor yang ditulis objek di samping kedalaman terpisahnya, agar pascaproses dapat membedakan objek, misalnya garis tepi merah untuk 1, hijau untuk 2. Memerlukan mode 3 kedalaman kustom di proyek.",
         "name": "Nama yang memungkinkan node ditemukan di adegan. Secara bawaan, mesin yang menentukan.",
         "matrixAutoUpdate": "Nonaktif, matriks node adalah posenya dan tidak ada yang menyusunnya ulang: dipakai saat pose ditetapkan langsung. Secara bawaan, mesin yang menentukan.",
-        "matrixWorldNeedsUpdate": "Memberi tahu bahwa matriks lokal telah berubah tanpa matriks dunia mengikuti. Mengaktifkannya mengumumkan nilai yang ditulis langsung ke elemen matriks, atau ke penyimpanan khusus; penulisan ini dihitung dan dibaca oleh pengawasan adegan. Secara bawaan, mesin yang menentukan."
+        "matrixWorldNeedsUpdate": "Memberi tahu bahwa matriks lokal telah berubah tanpa matriks dunia mengikuti. Mengaktifkannya mengumumkan nilai yang ditulis langsung ke elemen matriks, atau ke penyimpanan khusus; penulisan ini dihitung dan dibaca oleh pengawasan adegan. Secara bawaan, mesin yang menentukan.",
+        "visibleInReflections": "Menampilkan objek dalam tangkapan adegan yang meneranginya: tangkapan pantulan dan adegan yang ditangkap cahaya langit. Jika tidak dicentang, objek tidak lagi muncul di sana, tanpa biaya tambahan. Dicentang secara default.",
+        "visibleInRayTracing": "Membiarkan sinar yang ditelusuri melalui segitiga adegan mengenai objek, seperti sinar pantulan cermin. Jika tidak dicentang, pantulan itu menembusnya. Dicentang secara default.",
+        "affectIndirectLighting": "Memberi objek tempatnya di cache permukaan: objek memantulkan cahayanya ke sekitarnya dan tampak dalam apa yang dibaca sinar dari adegan. Jika tidak dicentang, objek tidak lagi menerangi apa pun secara tidak langsung. Dicentang secara default.",
+        "maxDrawDistance": "Melewati jarak ini dari kamera, objek tidak lagi digambar, baik dalam bayangan maupun sinar, untuk meringankan gambar. Pada 0, tanpa batas."
       },
       "body": {
         "type": "Cara badan bergerak: “Statis” untuk elemen tetap, “Dinamis” untuk badan yang disimulasikan fisika, “Kinematik” untuk badan yang digerakkan oleh game. Secara bawaan, “Dinamis”.",
@@ -2308,7 +2315,9 @@
         "ccd": "Mencegah badan kecil yang sangat cepat menembus dinding tipis (deteksi tabrakan kontinu, CCD). Khususkan untuk badan seperti itu: perhitungannya lebih mahal.",
         "decorative": "Untuk puing kecil: ia hanya bertabrakan dengan dunia statis dan hanya disimulasikan di dekat kamera serta di dalam pandangan, sehingga bisa ada banyak. Badan statis atau yang dikendalikan yang ditandai begitu tidak lagi menghalangi yang lain.",
         "friction": "Gesekan badan ini, dari 0 (meluncur) sampai 1 dan lebih (mencengkeram), menggantikan gesekan materialnya. Sebuah kontak memakai nilai rata-rata kedua badan: dengan 0 di atas lantai bernilai 1, nilainya menjadi 0,5.",
-        "restitution": "Bagian kecepatan yang dikembalikan saat memantul, dari 0 (mati) sampai 1, menggantikan nilai materialnya. Sebuah kontak memakai rata-rata kedua badan: untuk memantul dengan jelas, lantainya juga harus memantul."
+        "restitution": "Bagian kecepatan yang dikembalikan saat memantul, dari 0 (mati) sampai 1, menggantikan nilai materialnya. Sebuah kontak memakai rata-rata kedua badan: untuk memantul dengan jelas, lantainya juga harus memantul.",
+        "maxAngularVelocity": "Kecepatan putar tertinggi yang diizinkan simulasi untuk benda ini, dalam radian per detik: roda atau baling-baling cepat butuh lebih. Default 20π, sepuluh putaran per detik.",
+        "startAwake": "Benda disimulasikan sejak awal permainan. Jika tidak dicentang, benda diam sampai sesuatu menyentuh atau mendorongnya, sehingga simulasi terhindar dari tumpukan objek diam."
       },
       "physicsWorld": {
         "simulationRange": "Jarak, dalam meter, di sekitar kamera tempat badan disimulasikan; di luar itu, tidak. Secara bawaan, mengikuti jarak akhir kamera.",
@@ -4745,7 +4754,10 @@
           "customDepthStencilValue": "Nilai stencil",
           "name": "Nama",
           "matrixAutoUpdate": "Hitung ulang matriks",
-          "matrixWorldNeedsUpdate": "Matriks dunia tertinggal"
+          "matrixWorldNeedsUpdate": "Matriks dunia tertinggal",
+          "visibleInReflections": "Dalam pantulan yang ditangkap",
+          "visibleInRayTracing": "Terkena sinar",
+          "affectIndirectLighting": "Pencahayaan tidak langsung"
         },
         "object": {
           "type": "Jenis node",
@@ -4775,7 +4787,11 @@
           "customDepthStencilValue": "Nilai stensil",
           "name": "Nama",
           "matrixAutoUpdate": "Hitung ulang matriks",
-          "matrixWorldNeedsUpdate": "Matriks dunia tertinggal"
+          "matrixWorldNeedsUpdate": "Matriks dunia tertinggal",
+          "visibleInReflections": "Dalam pantulan yang ditangkap",
+          "visibleInRayTracing": "Terkena sinar",
+          "affectIndirectLighting": "Pencahayaan tidak langsung",
+          "maxDrawDistance": "Jarak maks. (m)"
         },
         "body": {
           "type": "Jenis badan",
@@ -4785,7 +4801,9 @@
           "ccd": "Anti-tembus",
           "decorative": "Puing",
           "friction": "Gesekan",
-          "restitution": "Pantulan"
+          "restitution": "Pantulan",
+          "maxAngularVelocity": "Putaran maks. (rad/s)",
+          "startAwake": "Aktif saat mulai"
         },
         "physicsWorld": {
           "simulationRange": "Jangkauan simulasi",
@@ -4991,7 +5009,8 @@
           },
           "domain": {
             "lightFunction": "Fungsi cahaya",
-            "postProcess": "Pascaproses"
+            "postProcess": "Pascaproses",
+            "deferredDecal": "Decal tertunda"
           }
         },
         "object": {

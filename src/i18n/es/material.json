@@ -428,7 +428,12 @@
       "source": "Origen",
       "address": "Direccionamiento",
       "attributes": "Atributos",
-      "function": "Función"
+      "function": "Función",
+      "outputs": "Salidas",
+      "type": "Tipo",
+      "usePreviewValueAsDefault": "Vista previa por defecto",
+      "called": "Llamada",
+      "collection": "Colección"
     },
     "propHints": {
       "value": "El valor del nodo; en un parámetro, el que una instancia sobrescribe",
@@ -490,7 +495,12 @@
       "attributes": "Cuál de las dos texturas de atributos se lee",
       "function": "El archivo de función de material (.mtlx) que calcula este nodo; al elegirlo de nuevo, se vuelven a leer sus pines",
       "pinName": "El nombre del pin, tal como lo muestra y lo conecta una llamada a la función",
-      "pinValue": "El valor de la entrada cuando la llamada no conecta nada en ella"
+      "pinValue": "El valor de la entrada cuando la llamada no conecta nada en ella",
+      "outputs": "Cuántos valores da la llamada a la función, un pin de salida cada uno",
+      "type": "El tipo de valor de la entrada: un número, un vector de dos, tres o cuatro componentes, o una textura; un valor más amplio se recorta, un número se repite",
+      "usePreviewValueAsDefault": "Cuando una llamada no conecta nada a esta entrada, lee su valor de vista previa; desmarcado, esa llamada se rechaza",
+      "called": "Lo pone el motor cuando despliega una llamada: la entrada lee entonces lo que la llamada le conecta, no su vista previa",
+      "collection": "La colección de parámetros de la que este nodo lee el valor con nombre: cambiarlo allí cambia todos los materiales que lo leen"
     },
     "outputInactive": "Sin efecto en este modo de fusión — {{hint}}",
     "functionDescription": "Un grafo que llaman otros materiales: sus nodos Entrada de función son los pines que alimenta una llamada, y sus nodos Salida de función los que devuelve.",
@@ -516,11 +526,14 @@
       "fromMaterialExpression": "Desde el grafo"
     },
     "blendableLocation": "Ubicación",
-    "blendableLocationHint": "Dónde se une el material a la imagen: antes o después de la profundidad de campo, antes del resplandor, o después del mapeo tonal",
+    "blendableLocationHint": "Dónde se une el material a la imagen: antes o después de la profundidad de campo, sobre la transparencia después de ella, en la imagen que leen los reflejos de pantalla, antes del resplandor, en lugar del mapeo tonal o después de él",
     "blendableLocations": {
       "sceneColorBeforeDof": "Antes de la profundidad de campo",
       "sceneColorAfterDof": "Después de la profundidad de campo",
+      "translucencyAfterDof": "Sobre la transparencia, después de la profundidad de campo",
+      "ssrInput": "Imagen que leen los reflejos de pantalla",
       "sceneColorBeforeBloom": "Antes del resplandor",
+      "replacingTonemapper": "En lugar del mapeo tonal",
       "sceneColorAfterTonemapping": "Después del mapeo tonal"
     },
     "blendablePriority": "Prioridad",

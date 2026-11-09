@@ -2268,7 +2268,10 @@
         "customDepthStencilValue": "Valore, da 0 a 255, che i pixel dell’oggetto scrivono nello stencil personalizzato, quando la profondità personalizzata scrive questo stencil in modalità 3. 0 per impostazione predefinita.",
         "name": "Serve a ritrovare il nodo nella scena. Per impostazione predefinita, sceglie il motore.",
         "matrixAutoUpdate": "Lascia al motore il compito di ricomporre la matrice del nodo. Disattivato, la matrice è la posa stessa e nulla la ricompone. Per impostazione predefinita, sceglie il motore.",
-        "matrixWorldNeedsUpdate": "Segnala che la matrice locale è cambiata senza che la matrice mondo l’abbia seguita. È così che viene annunciata una scrittura diretta negli elementi della matrice, o in un’archiviazione propria: viene contata e la sorveglianza della scena la vede. Per impostazione predefinita, sceglie il motore."
+        "matrixWorldNeedsUpdate": "Segnala che la matrice locale è cambiata senza che la matrice mondo l’abbia seguita. È così che viene annunciata una scrittura diretta negli elementi della matrice, o in un’archiviazione propria: viene contata e la sorveglianza della scena la vede. Per impostazione predefinita, sceglie il motore.",
+        "visibleInReflections": "Per un oggetto disegnato: lo mostra nelle catture dei riflessi e nella scena che cattura la luce del cielo. Una luce non disegna nulla: questa impostazione non la cambia.",
+        "visibleInRayTracing": "Per un oggetto disegnato: lascia che i raggi tracciati nella scena lo incontrino. Una luce non ha triangoli: questa impostazione non la cambia.",
+        "affectIndirectLighting": "Per un oggetto disegnato: gli dà un posto nella cache delle superfici, da cui rimanda la sua luce. Una luce non disegna nulla: questa impostazione non la cambia."
       },
       "object": {
         "type": "Natura del nodo della scena: «Mesh» per una mesh, «Group» per un semplice gruppo di nodi figli. Per impostazione predefinita, sceglie il motore.",
@@ -2298,7 +2301,11 @@
         "customDepthStencilValue": "Numero che l’oggetto scrive accanto alla sua profondità separata, perché una post-elaborazione distingua gli oggetti: per esempio un contorno rosso per 1, verde per 2. Richiede la modalità 3 della profondità separata nel progetto.",
         "name": "Nome che permette di ritrovare il nodo nella scena. Per impostazione predefinita, sceglie il motore.",
         "matrixAutoUpdate": "Disattivato, la matrice del nodo è la sua posa e nulla la ricompone più: da usare quando la posa è fissata direttamente. Per impostazione predefinita, sceglie il motore.",
-        "matrixWorldNeedsUpdate": "Segnala che la matrice locale è cambiata senza che la matrice mondo l’abbia seguita. Attivarlo annuncia i valori scritti direttamente negli elementi della matrice, o in un’archiviazione propria; queste scritture vengono contate e lette dalla sorveglianza della scena. Per impostazione predefinita, sceglie il motore."
+        "matrixWorldNeedsUpdate": "Segnala che la matrice locale è cambiata senza che la matrice mondo l’abbia seguita. Attivarlo annuncia i valori scritti direttamente negli elementi della matrice, o in un’archiviazione propria; queste scritture vengono contate e lette dalla sorveglianza della scena. Per impostazione predefinita, sceglie il motore.",
+        "visibleInReflections": "Mostra l’oggetto nelle catture della scena che lo illuminano: le catture dei riflessi e la scena che cattura la luce del cielo. Deselezionato, non vi compare più, senza costi aggiuntivi. Selezionato per impostazione predefinita.",
+        "visibleInRayTracing": "Lascia che i raggi tracciati nei triangoli della scena incontrino l’oggetto, come quelli dei riflessi a specchio. Deselezionato, quei riflessi lo attraversano. Selezionato per impostazione predefinita.",
+        "affectIndirectLighting": "Dà all’oggetto il suo posto nella cache delle superfici: rimanda la sua luce su ciò che lo circonda e compare in ciò che i raggi leggono della scena. Deselezionato, non illumina più nulla indirettamente. Selezionato per impostazione predefinita.",
+        "maxDrawDistance": "Oltre questa distanza dalla telecamera, l’oggetto non viene più disegnato, né nelle ombre né nei raggi, per alleggerire l’immagine. A 0, nessun limite."
       },
       "body": {
         "type": "Il modo in cui il corpo si muove: «Fissa» per un elemento fisso, «Dinamica» per un corpo simulato dalla fisica, «Pilotata» per un corpo che il gioco sposta. Per impostazione predefinita: «Dinamica».",
@@ -2308,7 +2315,9 @@
         "ccd": "Impedisce a un piccolo corpo molto veloce di attraversare un muro sottile (rilevamento continuo delle collisioni, CCD). Da riservare a questi corpi: il calcolo costa di più.",
         "decorative": "Per un piccolo detrito: urta solo il mondo statico ed è simulato solo vicino alla camera e nel campo visivo, il che permette di averne molti. Un corpo statico o cinematico così contrassegnato non blocca più gli altri.",
         "friction": "Aderenza di questo corpo, da 0 (scivola) a 1 e oltre (fa presa), al posto di quella del suo materiale. Un contatto prende la media dei due corpi: a 0 su un suolo a 1, mantiene 0,5.",
-        "restitution": "Quota della velocità restituita al rimbalzo, da 0 (morto) a 1, al posto di quella del suo materiale. Un contatto prende la media dei due corpi: per rimbalzare con decisione, serve un suolo che rimbalzi anch’esso."
+        "restitution": "Quota della velocità restituita al rimbalzo, da 0 (morto) a 1, al posto di quella del suo materiale. Un contatto prende la media dei due corpi: per rimbalzare con decisione, serve un suolo che rimbalzi anch’esso.",
+        "maxAngularVelocity": "La velocità di rotazione più alta che la simulazione concede al corpo, in radianti al secondo: una ruota o un’elica veloce ne chiede di più. 20π per impostazione predefinita, dieci giri al secondo.",
+        "startAwake": "Il corpo è simulato dall’inizio del gioco. Deselezionato, resta fermo finché qualcosa non lo tocca o lo spinge, risparmiando alla simulazione un mucchio di oggetti a riposo."
       },
       "physicsWorld": {
         "simulationRange": "Distanza, in metri attorno alla camera, entro cui i corpi vengono simulati; oltre, non lo sono. Per impostazione predefinita, segue la distanza di fine della camera.",
@@ -4745,7 +4754,10 @@
           "customDepthStencilValue": "Valore dello stencil",
           "name": "Nome",
           "matrixAutoUpdate": "Ricalcolo della matrice",
-          "matrixWorldNeedsUpdate": "Matrice mondo in ritardo"
+          "matrixWorldNeedsUpdate": "Matrice mondo in ritardo",
+          "visibleInReflections": "Nei riflessi catturati",
+          "visibleInRayTracing": "Colpito dai raggi",
+          "affectIndirectLighting": "Illuminazione indiretta"
         },
         "object": {
           "type": "Tipo di nodo",
@@ -4775,7 +4787,11 @@
           "customDepthStencilValue": "Valore dello stencil",
           "name": "Nome",
           "matrixAutoUpdate": "Ricalcolo della matrice",
-          "matrixWorldNeedsUpdate": "Matrice mondo in ritardo"
+          "matrixWorldNeedsUpdate": "Matrice mondo in ritardo",
+          "visibleInReflections": "Nei riflessi catturati",
+          "visibleInRayTracing": "Colpito dai raggi",
+          "affectIndirectLighting": "Illuminazione indiretta",
+          "maxDrawDistance": "Distanza max (m)"
         },
         "body": {
           "type": "Tipo di corpo",
@@ -4785,7 +4801,9 @@
           "ccd": "Anti-attraversamento",
           "decorative": "Detriti",
           "friction": "Attrito",
-          "restitution": "Restituzione"
+          "restitution": "Restituzione",
+          "maxAngularVelocity": "Rotazione max (rad/s)",
+          "startAwake": "Sveglio all’avvio"
         },
         "physicsWorld": {
           "simulationRange": "Portata della simulazione",
@@ -4991,7 +5009,8 @@
           },
           "domain": {
             "lightFunction": "Funzione di luce",
-            "postProcess": "Post-elaborazione"
+            "postProcess": "Post-elaborazione",
+            "deferredDecal": "Decalcomania differita"
           }
         },
         "object": {
