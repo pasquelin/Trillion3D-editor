@@ -9,9 +9,7 @@ import {
   type FloatFile,
   type FloatFormat,
   type FloatHeader,
-  type FloatImage,
 } from '@shared/domain/floatPicture'
-import { meanGrid, meanStraight } from '@shared/domain/meanGrid'
 import { layersFileOf, type OraStack } from '@shared/domain/openRaster'
 import { hexDigest } from '@shared/bytes'
 import { pictureKindOf } from '@shared/domain/pictureKind'
@@ -24,7 +22,7 @@ import {
 import type { LayerPixels } from '@/engines/canvas/CanvasEngine'
 import { drawingOf, pngOf, PNG, type PictureEncoding } from '@/helpers/pictureEncoding'
 import { RefusalForPerson } from '@/core/actions/registry'
-import { addRowsLinear } from '@/runtime/sky/grading'
+import { reduceLinear } from '@/runtime/sky/grading'
 import {
   DEFAULT_CANVAS,
   pixelLayer,
@@ -40,6 +38,7 @@ import { isFloatPicture } from '@/model/project'
 import {
   canvasEntryOf,
   forgetCanvas,
+  heldAsNoFile,
   holdCanvas,
   isCanvasDirty,
   markCanvasSaved,
@@ -276,7 +275,7 @@ async function layeredBeside(
   }
   let read: ReadPicture
   try {
-    read = canvasFromOra(stackOnly ? { stack, surfaces: [] } : unpackOpenRaster(container))
+    read = canvasFromOra(stackOnly ? { stack, surfaces: [] } : unpackOpenRaster(container, stack))
   } catch {
     return null
   }
@@ -380,29 +379,21 @@ export function fittedSize({ width, height }: Size): Size {
   }
 }
 
-/** The picture `bytes` decoded by the browser — at `size` when given, resized in high quality. */
-const bitmapOf = (bytes: Uint8Array<ArrayBuffer>, size?: Size): Promise<ImageBitmap> =>
-  createImageBitmap(
-    new Blob([bytes]),
-    size && { resizeWidth: size.width, resizeHeight: size.height, resizeQuality: 'high' },
-  )
+/** What has the browser decode a picture at `size`, resized in high quality; as it is without one. */
+const resizedTo = (size?: Size): ImageBitmapOptions | undefined =>
+  size && { resizeWidth: size.width, resizeHeight: size.height, resizeQuality: 'high' }
 
-/**
- * A float picture's light — premultiplied, as its file holds it (`decodeFloatPicture`) — reduced to
- * `size` in linear light, its alpha averaged with it, and straight, as a save takes it
- * (`meanStraight`). A Radiance file is opaque, and stays so.
- */
-function reducedLight(light: FloatImage, { width, height }: Size): FloatImage {
-  const grid = meanGrid(light.width, light.height, width, height)
-  addRowsLinear(grid, light)
-  return meanStraight(grid)
-}
+/** The picture `bytes` decoded by the browser — at `size` when given (`resizedTo`). */
+const bitmapOf = (bytes: Uint8Array<ArrayBuffer>, size?: Size): Promise<ImageBitmap> =>
+  createImageBitmap(new Blob([bytes]), resizedTo(size))
 
 /**
  * `bytes`, a picture past the largest side, decoded already reduced to the largest size that fits
  * (`fittedSize`): a picture of bytes by the browser as it decodes it (`bitmapOf`), never whole; a
- * float picture decoded, reduced in linear light (`reducedLight`) and written again in its own
- * format, laid out afresh at its new size, for the engine to decode.
+ * float picture decoded, reduced in linear light (`reduceLinear`) — premultiplied as its file holds
+ * it, its alpha averaged and its colours straight again, as a save takes them; a Radiance file is
+ * opaque, and stays so — and written again in its own format, laid out afresh at its new size, for
+ * the engine to decode.
  */
 async function reducedBytes(
   bytes: Uint8Array<ArrayBuffer>,
@@ -410,7 +401,7 @@ async function reducedBytes(
 ): Promise<{ bytes: Uint8Array<ArrayBuffer>; size: Size }> {
   const size = fittedSize(header)
   if (header.depth) {
-    const light = reducedLight(decodeFloatPicture(bytes), size)
+    const light = reduceLinear(decodeFloatPicture(bytes), size.width, size.height, 'straight')
     const format = header.exr ? 'exr' : 'rgbe'
     return { bytes: encodeFloatPicture(format, { ...light, depth: header.depth }).bytes, size }
   }
@@ -425,16 +416,22 @@ async function reducedBytes(
 }
 
 /**
- * The picture `source` of the project decoded for a layer born from it (Place, a model's answer):
- * past the largest side, already reduced to fit it, never whole on the card — its file read once,
- * the engine loading nothing more. Null for one whose size its header does not say, which the
- * engine then loads as it is.
+ * The picture `source` of the project decoded for a layer born from it (Place, a model's answer, a
+ * layer whose saved pixels failed): its file read once, past the largest side reduced to fit it —
+ * as it decodes when its header says its size, never whole on the card; else (a GIF, an AVIF)
+ * decoded whole, then reduced from there.
  */
-export async function fittedPicture(source: string): Promise<ImageBitmap | null> {
+export async function fittedPicture(source: string): Promise<ImageBitmap> {
   const bytes = await fileBytes(source)
   const size = pictureSizeOf(bytes)
-  if (!size) return null
-  return bitmapOf(bytes, tooLarge(size) ? fittedSize(size) : undefined)
+  if (size) return bitmapOf(bytes, tooLarge(size) ? fittedSize(size) : undefined)
+  const whole = await bitmapOf(bytes)
+  if (!tooLarge(whole)) return whole
+  try {
+    return await createImageBitmap(whole, resizedTo(fittedSize(whole)))
+  } finally {
+    whole.close()
+  }
 }
 
 /** How a picture is read: its stack alone (`readPictureStack`); reduced past the largest side. */
@@ -500,19 +497,12 @@ const opening = new Map<string, Promise<void>>()
 const letGo = new Set<string>()
 
 /**
- * The pictures held reduced (`image.open { reduce: true }`) and not saved since: the layers file
- * beside one describes the file at its own size, which its first save leaves where it is — a flat
- * save took it away as stale, and every full-size layer with it.
+ * `path` held reduced (`image.open { reduce: true }`): the layers file beside it describes the
+ * file at its own size, which no save takes for the picture's own (`ownLayers`), even one a save
+ * of ours wrote — nor, until the first save, takes away as stale (`heldAsNoFile`): a flat save
+ * did, and every full-size layer with it.
  */
-const readReduced = new Set<string>()
-
-/**
- * `path` held as read now: reduced, or at its own size. Reduced, the layers file beside it is no
- * longer taken for its own (`ownLayers`), even one a save of ours wrote: it describes the file.
- */
-function heldReduced(path: string, reduced: Size | null): void {
-  if (!reduced) return void readReduced.delete(path)
-  readReduced.add(path)
+function disownLayers(path: string): void {
   const layers = layersFileOf(path)
   if (layers) ownLayers.delete(layers)
 }
@@ -531,7 +521,7 @@ export function ensurePicture(path: string, reduce = false): Promise<void> {
     const { state, pixels, model, reduced } = await readPicture(path, { reduce })
     if (letGo.has(path)) return
     holdCanvas(path, state, pixels, { unsaved: reduced !== null })
-    heldReduced(path, reduced)
+    if (reduced) disownLayers(path)
     if (model) modelReads.set(path, model)
   })()
   opening.set(path, read)
@@ -553,7 +543,6 @@ export function releasePicture(path: string): void {
     if (!leaving.delete(path)) return
     letGo.add(path)
     modelReads.delete(path)
-    readReduced.delete(path)
     forgetCanvas(path)
     useCanvasViews.getState().forget(path)
   })
@@ -688,7 +677,8 @@ type PlannedSave = {
 /**
  * What a save at `place` writes, its stack in layers or not: a flat one takes away the layers file
  * its last save wrote, or reopening would bring back the layers and guides just thrown away — but
- * for a picture held reduced (`readReduced`), whose layers are the file's at its own size.
+ * for a picture held reduced and not saved yet (`heldAsNoFile`), whose layers are the file's at its
+ * own size.
  * Layers that would go over someone else's `.ora` send the PNG beside `source`, under a name free
  * for both.
  */
@@ -702,7 +692,7 @@ async function plannedAt(place: SavePlace, source: string, layered: boolean): Pr
     path: place.path,
     layers: layered ? layers : null,
     beside: place.beside,
-    stale: !layered && place.layers === 'own' && !readReduced.has(source) ? layers : null,
+    stale: !layered && place.layers === 'own' && !heldAsNoFile(source) ? layers : null,
   }
 }
 
@@ -859,8 +849,6 @@ export async function savePicture(path: string): Promise<SavedPicture> {
       if (stamp) ownLayers.set(layers, stamp)
     }
   })
-  // Written at its reduced size: what lies beside it from now on is told by matching its file.
-  readReduced.delete(at())
 
   if (!beside) {
     markCanvasSaved(at(), mark)
@@ -930,7 +918,6 @@ export function movePicture(from: string, to: string): void {
   const read = modelReads.get(from)
   modelReads.delete(from)
   if (read) modelReads.set(to, read)
-  if (readReduced.delete(from)) readReduced.add(to)
 }
 
 /** Whether `path` is held with nothing unsaved and no save of ours writing it: read it again. */
@@ -959,7 +946,7 @@ export async function rereadPicture(path: string): Promise<void> {
   }
   if (!rereadable(path)) return
   holdCanvas(path, read.state, read.pixels, { unsaved: read.reduced !== null })
-  heldReduced(path, read.reduced)
+  if (read.reduced) disownLayers(path)
   if (read.model) modelReads.set(path, read.model)
   // Written past the largest side, it is shown reduced, unsaved: said, the file being untouched.
   if (read.reduced)

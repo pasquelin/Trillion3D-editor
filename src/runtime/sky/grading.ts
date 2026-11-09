@@ -4,7 +4,14 @@ import {
   NEUTRAL_ADJUSTMENTS,
   type AdjustmentStack,
 } from '@shared/domain/adjustments'
-import { addByteRow, addRow, meanGrid, meanPicture, type MeanGrid } from '@shared/domain/meanGrid'
+import {
+  addByteRow,
+  addRow,
+  meanGrid,
+  meanPicture,
+  type MeanAlpha,
+  type MeanGrid,
+} from '@shared/domain/meanGrid'
 import type { LinearPanorama, PanoramaImage } from './panorama'
 
 /**
@@ -285,12 +292,18 @@ export function gradeForDisplay(
 /**
  * The picture reduced to at most `wanted` columns — and `rows`, when given —, in linear light, each
  * pixel the mean of what it covers: averaged after decoding, or a sun in a dark sky would come out
- * dimmer than it lights.
+ * dimmer than it lights. Opaque, or with its alpha averaged and its colours straight (`MeanAlpha`) —
+ * a picture of floats, premultiplied as OpenEXR holds it.
  */
-export function reduceLinear(image: PanoramaImage, wanted: number, rows?: number): LinearPanorama {
+export function reduceLinear(
+  image: PanoramaImage,
+  wanted: number,
+  rows?: number,
+  alpha?: MeanAlpha,
+): LinearPanorama {
   const grid = meanGrid(image.width, image.height, wanted, rows)
   addRowsLinear(grid, image)
-  return meanPicture(grid)
+  return meanPicture(grid, alpha)
 }
 
 /**

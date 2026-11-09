@@ -35,24 +35,61 @@ const isFrameHeader = (marker: number): boolean =>
 const standsAlone = (marker: number): boolean =>
   marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)
 
-/** A JPEG's segments walked up to its frame header: precision, then height, then width. */
+/**
+ * A JPEG's segments walked up to its frame header: precision, then height, then width — as the
+ * picture is shown, its sides swapped when its EXIF turns it a quarter (`turnsQuarter`), as the
+ * browser decodes it: a phone's portrait is stored lying down.
+ */
 function jpegSize(view: DataView): Size | null {
   let at = 2
+  let turned = false
   while (at + 4 <= view.byteLength) {
     if (view.getUint8(at) !== 0xff) return null
     const marker = view.getUint8(at + 1)
     // Fill bytes before a marker, and the markers that carry nothing.
     if (marker === 0xff) at += 1
     else if (standsAlone(marker)) at += 2
-    else if (isFrameHeader(marker))
-      return at + 9 <= view.byteLength
-        ? sized(view.getUint16(at + 7), view.getUint16(at + 5))
-        : null
+    else if (isFrameHeader(marker)) {
+      if (at + 9 > view.byteLength) return null
+      const [width, height] = [view.getUint16(at + 7), view.getUint16(at + 5)]
+      return turned ? sized(height, width) : sized(width, height)
+    }
     // The image's end, or its scan, before any frame header: nothing to read a size from.
     else if (marker === 0xd9 || marker === 0xda) return null
-    else at += 2 + view.getUint16(at + 2)
+    else {
+      const length = view.getUint16(at + 2)
+      if (marker === 0xe1)
+        turned ||= turnsQuarter(view, at + 4, Math.min(at + 2 + length, view.byteLength))
+      at += 2 + length
+    }
   }
   return null
+}
+
+/** EXIF's orientation tag, in the first directory of its TIFF block. */
+const ORIENTATION = 0x0112
+
+/**
+ * Whether the APP1 segment from `start` to `end` is EXIF whose orientation turns the picture a
+ * quarter — 5 to 8, a transpose or a turn of 90° either way —, its directory in either byte order.
+ */
+function turnsQuarter(view: DataView, start: number, end: number): boolean {
+  if (start + 14 > end || fourCc(view, start) !== 'Exif' || view.getUint16(start + 4) !== 0)
+    return false
+  const tiff = start + 6
+  const order = view.getUint16(tiff)
+  if (order !== 0x4949 && order !== 0x4d4d) return false
+  const little = order === 0x4949
+  const directory = tiff + view.getUint32(tiff + 4, little)
+  if (directory + 2 > end) return false
+  const count = view.getUint16(directory, little)
+  for (let entry = directory + 2; entry < directory + 2 + count * 12; entry += 12) {
+    if (entry + 12 > end) return false
+    if (view.getUint16(entry, little) !== ORIENTATION) continue
+    const orientation = view.getUint16(entry + 8, little)
+    return orientation >= 5 && orientation <= 8
+  }
+  return false
 }
 
 const fourCc = (view: DataView, at: number): string =>

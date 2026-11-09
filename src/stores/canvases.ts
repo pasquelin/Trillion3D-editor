@@ -105,6 +105,10 @@ const NEVER_SAVED: Command<CanvasState> = {
   revert: state => state,
 }
 
+/** Whether `path` is held as no file holds it (`NEVER_SAVED`), until a save writes it. */
+export const heldAsNoFile = (path: string): boolean =>
+  canvasEntryOf(path)?.savedMark === NEVER_SAVED
+
 /** Where the picture of `generation` is held now — it follows its file — or null once let go. */
 export function canvasPathOf(generation: number): string | null {
   const held = Object.entries(get().entries).find(([, entry]) => entry.generation === generation)
