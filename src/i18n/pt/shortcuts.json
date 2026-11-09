@@ -57,8 +57,7 @@
       "help": "Coloca os painéis do editor de volta onde estavam no início."
     },
     "appSettings": {
-      "title": "Configurações",
-      "help": "Abre a janela de configurações — esta mesma: o projeto, a renderização, o editor, os atalhos e o mouse."
+      "help": "Abre as configurações: a imagem, o projeto, o editor, os atalhos de teclado e o mouse."
     },
     "appShortcuts": {
       "title": "Atalhos e mouse",

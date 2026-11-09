@@ -518,7 +518,10 @@
       "withModels": "Mit seinen Modellen",
       "sharedStages_one": "{{count, number}} Objekt folgt diesen Stufen, dieses eingeschlossen: Änderungen hier gelten für jedes Objekt, das ihnen folgt.",
       "sharedStages_many": "{{count, number}} Objekte folgen diesen Stufen, dieses eingeschlossen: Änderungen hier gelten für alle.",
-      "sharedStages_other": "{{count, number}} Objekte folgen diesen Stufen, dieses eingeschlossen: Änderungen hier gelten für alle."
+      "sharedStages_other": "{{count, number}} Objekte folgen diesen Stufen, dieses eingeschlossen: Änderungen hier gelten für alle.",
+      "build": "HLOD erzeugen",
+      "rebuild": "HLOD neu erzeugen",
+      "rebuildHint": "Erstellt die Fernansichten der Szene mit diesen Entfernungen neu. Das läuft im Hintergrund: Sie können weiterarbeiten, die Zeile unten am Bildschirm zeigt den Fortschritt."
     }
   }
 }

@@ -57,8 +57,7 @@
       "help": "Düzenleyicinin panellerini başlangıçtaki yerlerine koyar."
     },
     "appSettings": {
-      "title": "Ayarlar",
-      "help": "Ayarlar penceresini açar — bu pencereyi: proje, render, düzenleyici, kısayollar ve fare."
+      "help": "Ayarları açar: görüntü, proje, düzenleyici, klavye kısayolları ve fare."
     },
     "appShortcuts": {
       "title": "Kısayollar ve fare",

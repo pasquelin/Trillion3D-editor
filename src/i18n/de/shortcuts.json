@@ -57,8 +57,7 @@
       "help": "Stellt die Panels des Editors dorthin zurück, wo sie am Anfang waren."
     },
     "appSettings": {
-      "title": "Einstellungen",
-      "help": "Öffnet das Fenster der Einstellungen — eben dieses: das Projekt, das Rendern, der Editor, die Tastenkürzel und die Maus."
+      "help": "Öffnet die Einstellungen: das Bild, das Projekt, der Editor, die Tastenkürzel und die Maus."
     },
     "appShortcuts": {
       "title": "Tastenkürzel und Maus",
