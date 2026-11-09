@@ -1,18 +1,20 @@
 import {
   Container,
+  type Filter,
   Graphics,
   Rectangle,
   RenderTexture,
   Sprite,
   type ICanvas,
   type Renderer,
-  type Texture,
+  Texture,
 } from 'pixi.js'
 import { layerById, type CanvasState, type Layer, type Rect, WHITE } from './canvasState'
 import { drawSelectionStencil } from './selectionStencil'
 import { isSoftSelection, type CanvasSelection } from './canvasSelection'
 import { dropSelectionSprite, selectionSprite } from './selectionMask'
-import { compose, invert, type Affine } from './layerSpace'
+import { compose, invert, NO_MAP, type Affine } from './layerSpace'
+import { hasStyles } from './layerStyles'
 import { clipBases, maskKey } from './compositor'
 import { BLEND_BY_MODE, blobOf, PNG, type PictureEncoding } from './canvasEngineSupport1'
 import { copyOf, pour } from './canvasEngineSupport2'
@@ -46,6 +48,14 @@ export abstract class CanvasPixels extends CanvasBrush {
   protected abstract render(): void
 
   protected abstract documentRect(): Rect | null
+
+  protected abstract refreshStyles(only?: string): void
+
+  /**
+   * What `drawMasked` lays its pixels and their stencil in, built at its first use and kept: a
+   * styled layer's source is drawn again at every dab of a stroke on it.
+   */
+  protected cutting: { holder: Container; pixels: Sprite; stencil: Sprite } | null = null
 
   /**
    * What a merge of `aboveIds` into `belowId` draws with, read once: the renderer, the lower
@@ -101,12 +111,15 @@ export abstract class CanvasPixels extends CanvasBrush {
     for (const { layer, surface, clippedOnBelow } of above) {
       // What the eye saw of it, which is what a merge promises to keep: its mask cut in, its
       // adjustments, its opacity, its blend — the adjustments in its pixels before it is laid, so
-      // the blend reads it graded. One at a time: ten graded layers of 4096² held at once are
+      // the blend reads it graded — and its styles: its look holds them all with its fill, drawn
+      // in the picture's own space. One at a time: ten graded layers of 4096² held at once are
       // 640 MiB of the card.
-      const shown = this.shownPixels(layer, surface)
-      const carried = new Sprite(shown.texture)
-      carried.alpha = layer.opacity * layer.fillOpacity
-      const placement = compose(toBelow, this.surfaceMatrix(layer, false, surface))
+      const look = this.lookOf(layer)
+      const shown = look ? null : this.shownPixels(layer, surface)
+      const carried = new Sprite(look ?? shown?.texture)
+      carried.alpha = layer.opacity * (look ? 1 : layer.fillOpacity)
+      const at = look ? NO_MAP : this.surfaceMatrix(layer, false, surface)
+      const placement = compose(toBelow, at)
       if (clip && clippedOnBelow) this.layClipped(renderer, placement, carried, clip, layer, below)
       else {
         carried.blendMode = BLEND_BY_MODE[layer.blend]
@@ -117,7 +130,7 @@ export abstract class CanvasPixels extends CanvasBrush {
         })
       }
       carried.destroy({ texture: false, textureSource: false })
-      shown.free()
+      shown?.free()
     }
     clip?.stencil.destroy(true)
     clip?.alone.destroy(true)
@@ -127,11 +140,21 @@ export abstract class CanvasPixels extends CanvasBrush {
 
   /**
    * The lower layer's own look drawn into its pixels — its mask cut in, its adjustments graded,
-   * its opacity and fill in their alpha —, so that kept at full opacity and unmasked
-   * (`keptByMerge`) it looks as it did, and nothing laid over it is cut or faded by it. Nothing is
-   * drawn when it already looks as its pixels do.
+   * its opacity and fill in their alpha, its styles drawn round them —, so that kept at full
+   * opacity, unmasked and unstyled (`keptByMerge`) it looks as it did, and nothing laid over it is
+   * cut or faded by it. Nothing is drawn when it already looks as its pixels do. A styled one's
+   * look is in the picture's space, which its pixels map one to one (`mergeRule`): laid in their
+   * place as it is.
    */
   private bakeLook(renderer: Renderer, layer: Layer, surface: LayerSurface): void {
+    const look = this.lookOf(layer)
+    if (look) {
+      pour(renderer, look, surface.texture, carried => {
+        carried.alpha = layer.opacity
+      })
+      this.wrote(layer.id)
+      return
+    }
     const fade = layer.opacity * layer.fillOpacity
     const shown = this.shownPixels(layer, surface)
     if (shown.texture === surface.texture && fade === 1) return
@@ -208,29 +231,72 @@ export abstract class CanvasPixels extends CanvasBrush {
   }
 
   /**
+   * A styled layer's look, composed now — what a merge, a `.psd` and a save read of it — or null
+   * for a layer that draws no style, or whose styles do not compile here.
+   */
+  protected lookOf(layer: Layer): RenderTexture | null {
+    if (!hasStyles(layer)) return null
+    this.refreshStyles(layer.id)
+    return this.styler?.picture(layer.id) ?? null
+  }
+
+  /**
    * A layer's pixels with its mask cut into them, in a texture of their own — what a merge draws,
    * and what applying the mask keeps. Null without a mask to cut by.
    */
   protected maskedPixels(layer: Layer, surface: LayerSurface): RenderTexture | null {
-    const renderer = this.app?.renderer
     const mask = this.surfaces.get(maskKey(layer.id))
     const toLayer = invert(this.surfaceMatrix(layer, false, surface))
-    if (!renderer || !mask || !toLayer) return null
-
-    // The mask laid where it sits over the layer's own pixels, which may have moved since.
-    const at = compose(toLayer, this.surfaceMatrix(layer, true, mask))
-    const stencil = new Sprite(mask.texture)
-    stencil.setFromMatrix(matrixOf(at))
-    const pixels = new Sprite(surface.texture)
-    pixels.mask = stencil
-    const holder = new Container()
-    holder.addChild(stencil, pixels)
+    if (!this.app || !mask || !toLayer) return null
 
     const { width, height } = surface.texture
     const cut = RenderTexture.create({ width, height, resolution: 1 })
-    renderer.render({ container: holder, target: cut, clear: true })
-    holder.destroy({ children: true, texture: false, textureSource: false })
+    // The mask laid where it sits over the layer's own pixels, which may have moved since.
+    this.drawMasked(
+      cut,
+      { texture: surface.texture, at: NO_MAP },
+      { texture: mask.texture, at: compose(toLayer, this.surfaceMatrix(layer, true, mask)) },
+    )
     return cut
+  }
+
+  /**
+   * `pixels` drawn into `target`, cleared first, cut by `mask` on its red channel as the tree cuts
+   * a layer by its mask — each placed by its map into the target's space — and graded through
+   * `passes`, a layer's adjustments: each reads a pixel alone and keeps its alpha, so before or
+   * after the cut comes to the same.
+   */
+  protected drawMasked(
+    target: RenderTexture,
+    pixels: { texture: Texture; at: Affine },
+    mask: { texture: Texture; at: Affine } | null,
+    passes: readonly Filter[] = [],
+  ): void {
+    const renderer = this.app?.renderer
+    if (!renderer) return
+    const kept = (this.cutting ??= {
+      holder: new Container(),
+      pixels: new Sprite(),
+      stencil: new Sprite(),
+    })
+    kept.pixels.texture = pixels.texture
+    kept.pixels.setFromMatrix(matrixOf(pixels.at))
+    if (mask) {
+      kept.stencil.texture = mask.texture
+      kept.stencil.setFromMatrix(matrixOf(mask.at))
+      kept.holder.addChild(kept.stencil)
+    }
+    kept.pixels.mask = mask ? kept.stencil : null
+    kept.pixels.filters = [...passes]
+    kept.holder.addChild(kept.pixels)
+    renderer.render({ container: kept.holder, target, clear: true })
+    // Let go of what was drawn: a pass is its layer's, and a surface or a mask may be destroyed
+    // before the next draw — held here, it would still be bound.
+    kept.holder.removeChildren()
+    kept.pixels.filters = []
+    kept.pixels.mask = null
+    kept.pixels.texture = Texture.EMPTY
+    kept.stencil.texture = Texture.EMPTY
   }
 
   /** A picture held for a layer that never arrived, or that is being replaced by a newer one. */

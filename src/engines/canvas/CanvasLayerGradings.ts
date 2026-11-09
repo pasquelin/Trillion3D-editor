@@ -32,6 +32,7 @@ import { BLEND_BY_MODE } from './canvasEngineSupport1'
 import { drawnApart, maskKey } from './compositor'
 import { copyOf, hangPasses } from './canvasEngineSupport2'
 import { HueBlend } from './hueBlend'
+import { hasStyles } from './layerStyles'
 import { gradingFor, type LayerGrading } from './layerFilters'
 import { CanvasLayerTree } from './CanvasLayerTree'
 
@@ -198,13 +199,17 @@ export abstract class CanvasLayerGradings extends CanvasLayerTree {
   /**
    * What a layer that draws is laid with: nothing while it is not drawn apart — its sprite then
    * blends itself, cut by its own mask — else, on the node it is in, its mask, its adjustments,
-   * then its blend, its sprite laid normal inside. What its sprite's own blend is to be.
+   * then its blend, its sprite laid normal inside. A styled layer's look holds its mask and its
+   * adjustments (`LayerStyler`), whose passes it is drawn through and are kept for it: only its
+   * blend is left to its node. What its sprite's own blend is to be.
    */
   protected hangLayerPasses(layer: Layer): BlendMode {
+    const styled = hasStyles(layer)
+    const gradings = this.gradingsOf(layer)
     if (!drawnApart(layer)) return layer.blend
-    const mask = layer.mask?.enabled ? this.maskPassOf(layer.id) : null
+    const mask = !styled && layer.mask?.enabled ? this.maskPassOf(layer.id) : null
     const blend = this.blendPassOf(layer.blend)
-    const passes = [...(mask ? [mask] : []), ...this.gradingsOf(layer), ...(blend ? [blend] : [])]
+    const passes = [...(mask ? [mask] : []), ...(styled ? [] : gradings), ...(blend ? [blend] : [])]
     hangPasses(this.apartHolder(layer.id), passes)
     return 'normal'
   }

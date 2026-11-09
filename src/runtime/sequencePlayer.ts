@@ -3,7 +3,7 @@ import type { Camera, Light, Object3D, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { Actor } from '@/model/level'
 import type { Sequence, TrackProperty } from '@/model/sequence'
-import { packedColour } from '@shared/domain/color'
+import { channelsOfPacked, packedColour } from '@shared/domain/color'
 import { secondsToUs, usToSeconds, type Us } from '@shared/domain/time'
 import { DEG } from '@shared/vec3'
 import { isMesh } from './actors'
@@ -16,7 +16,6 @@ import type { SequencedAnimation } from './sequenceAnimation'
 import { createSequenceClock } from './sequenceClock'
 import { composedFrameAt, composeSequence, type SequenceLookup } from './sequenceCompose'
 import {
-  channelsOfPacked,
   eventsBetween,
   headAfter,
   packedOfChannels,

@@ -1,4 +1,11 @@
-import { mdiDotsHorizontal, mdiLayersOutline, mdiPlus, mdiTrashCanOutline, mdiTune } from '@mdi/js'
+import {
+  mdiAutoFix,
+  mdiDotsHorizontal,
+  mdiLayersOutline,
+  mdiPlus,
+  mdiTrashCanOutline,
+  mdiTune,
+} from '@mdi/js'
 import { useCallback, useMemo, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
@@ -16,13 +23,29 @@ import { hearKey } from '@/features/shell/shortcuts'
 import { actedOn, applySelection } from '@/helpers/selection'
 import { HINT_RIGHT, TIP_BOTTOM } from '@/helpers/tooltip'
 import { usePointerMenu } from '@/hooks/usePointerMenu'
-import { ADJUSTMENT_ENTRIES, onPictureChange, refusalAt, removalOf } from '../imageMenus'
-import { layerNodes, partIndex, stackIndex, type LayerNode } from '../layerNodes'
+import { samePart } from '@/stores/canvasViews'
+import {
+  ADJUSTMENT_ENTRIES,
+  onPictureChange,
+  refusalAt,
+  removalOf,
+  STYLE_ENTRIES,
+  type AddEntry,
+  type Removal,
+} from '../imageMenus'
+import {
+  layerNodes,
+  partIndex,
+  pickOf,
+  stackIndex,
+  type LayerNode,
+  type LayerPart,
+} from '../layerNodes'
 import { pictureOperation } from '../layerRules'
 import {
   useFrontPicture,
-  usePickedAdjustment,
   usePickedLayers,
+  usePickedPart,
   usePictureStack,
   type PictureStack,
 } from './frontPicture'
@@ -33,8 +56,9 @@ import { LayerPartRow, LayerRow } from './LayerRow'
  * The layer stack of the picture in front — AI Desktop Studio's Layers panel, through the same
  * `Tree` as the Outliner: top of the stack first, groups folding, ⌘-click and ⇧-click picking
  * several (the last one armed), drag to reorder or into a group, the eye pinned on the right. A
- * layer's adjustments are rows under it, folding with it: a click picks one for Details, a drag
- * reorders them within their layer. Every change is the action an agent calls.
+ * layer's styles and adjustments are rows under it, folding with it: a click picks one for
+ * Details, a drag reorders adjustments within their layer — styles keep Photoshop's order. Every
+ * change is the action an agent calls.
  */
 export function LayersPanel() {
   const { t } = useTranslation()
@@ -55,7 +79,7 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
   const menu = usePointerMenu()
   const [menuFor, setMenuFor] = useState<string | null>(null)
   const picked = usePickedLayers(path, state)
-  const pickedPart = usePickedAdjustment(path, state)
+  const pickedPart = usePickedPart(path, state)
 
   const nodes = useMemo(() => layerNodes(state.layers, null, true), [state.layers])
   const byId = useMemo(() => new Map(nodes.map(node => [node.id, node])), [nodes])
@@ -69,11 +93,14 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
       ),
     [state.layers],
   )
-  // An adjustment picked is the one row selected: Details shows it, not its layer.
+  // A part picked is the one row selected: Details shows it, not its layer.
   const selectedIds = useMemo(() => {
     const row = pickedPart
       ? nodes.find(
-          node => node.part?.adjustment === pickedPart && node.layer.id === state.activeLayerId,
+          node =>
+            node.part !== undefined &&
+            samePart(pickOf(node.part), pickedPart) &&
+            node.layer.id === state.activeLayerId,
         )
       : undefined
     return row ? [row.id] : picked
@@ -112,6 +139,7 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
     const part = carried?.part
     const owner = carried?.layer
     if (!part || !owner) return move(ids, parentId, index)
+    if (part.kind !== 'adjustment') return
     act(
       'image.moveAdjustment',
       {
@@ -127,7 +155,7 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
   const insertable = (node: LayerNode, dragged: readonly LayerNode[]): boolean => {
     const carried = dragged[0]
     return carried?.part
-      ? node.part !== undefined && node.layer.id === carried.layer.id
+      ? node.part?.kind === 'adjustment' && node.layer.id === carried.layer.id
       : !node.part
   }
 
@@ -144,23 +172,20 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
         onToggle={id =>
           act('image.foldLayer', { path, layerId: id, collapsed: expandedIds.has(id) }, 'ui')
         }
-        // A picture keeps one layer armed: a click in the void, or ⌘ on the last one, keeps it. An
-        // adjustment clicked is picked alone, its layer armed.
+        // A picture keeps one layer armed: a click in the void, or ⌘ on the last one, keeps it. A
+        // style or an adjustment clicked is picked alone, its layer armed.
         onSelect={(ids, mode) => {
           const chosen = byId.get(ids.at(-1) ?? '')
-          if (chosen?.part)
-            return void act(
-              'image.selectAdjustment',
-              { path, layerId: chosen.layer.id, adjustmentId: chosen.part.adjustment.id },
-              'ui',
-            )
+          if (chosen?.part) return void pickPart(path, chosen.layer.id, chosen.part)
           const layers = ids.filter(id => !byId.get(id)?.part)
           const next = applySelection(picked, layers, mode)
           if (next.length > 0 && (next !== picked || pickedPart))
             act('image.selectLayers', { path, layerIds: next }, 'ui')
         }}
-        // Taking hold of a row already picked takes the whole selection with it.
+        // Taking hold of a row already picked takes the whole selection with it. A style stays
+        // where Photoshop's order puts it.
         dragMultiple
+        draggable={node => node.part?.kind !== 'style'}
         insertable={insertable}
         // Only a group holds layers; dropped onto one, the layers go to its top.
         droppable={(node, dragged) =>
@@ -168,8 +193,8 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
         }
         onDrop={(ids, parentId) => move(ids, parentId)}
         onInsert={insert}
-        // The row is already picked: `Tree` picks on pointer down. An adjustment has no menu: its
-        // eye, its settings and Delete are all it has.
+        // The row is already picked: `Tree` picks on pointer down. A style or an adjustment has no
+        // menu: its eye, its settings and Delete are all it has.
         onContextMenu={node => {
           if (node.part) return
           setMenuFor(node.id)
@@ -218,11 +243,38 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
   )
 }
 
+/** What the bin says of what it deletes (`removalOf`). */
+const BIN_WORDS: Record<Removal, { label: string; hint: string }> = {
+  remove: { label: 'layers.remove', hint: 'layers.removeHint' },
+  removeStyle: { label: 'layerStyle.remove', hint: 'layerStyle.removeHint' },
+  removeAdjustment: { label: 'adjustment.remove', hint: 'adjustment.removeHint' },
+}
+
+/** A style or an adjustment picked, as a click on its row does: its layer armed alone. */
+function pickPart(path: string, layerId: string, part: LayerPart): void {
+  if (part.kind === 'style')
+    return void act('image.selectLayerStyle', { path, layerId, style: part.style }, 'ui')
+  act('image.selectAdjustment', { path, layerId, adjustmentId: part.adjustment.id }, 'ui')
+}
+
 /**
- * What a row's eye shows and does: an adjustment's, set on it alone, or a layer's, set on the
- * layers picked with it.
+ * What a row's eye shows and does: a style's or an adjustment's, set on it alone, or a layer's,
+ * set on the layers picked with it.
  */
 function eyeOf(path: string, { layer, part }: LayerNode, picked: readonly string[], t: TFunction) {
+  if (part?.kind === 'style') {
+    const { style, settings } = part
+    return {
+      visible: settings.enabled,
+      hint: t(settings.enabled ? 'layerStyle.hideHint' : 'layerStyle.showHint'),
+      toggle: () =>
+        act(
+          'image.setLayerStyle',
+          { path, layerId: layer.id, style, enabled: !settings.enabled },
+          'ui',
+        ),
+    }
+  }
   if (part) {
     const { id, visible } = part.adjustment
     return {
@@ -249,9 +301,9 @@ function eyeOf(path: string, { layer, part }: LayerNode, picked: readonly string
 }
 
 /**
- * The Layers panel's title row: add a layer, delete the selected ones (or the adjustment selected),
- * add an adjustment to the active layer, and the operations on the selected layers and the whole
- * picture. Nothing without a picture.
+ * The Layers panel's title row: add a layer, delete the selected ones (or the style or adjustment
+ * selected), add a style or an adjustment to the active layer, and the operations on the selected
+ * layers and the whole picture. Nothing without a picture.
  */
 export function LayersPanelActions() {
   const path = useFrontPicture()
@@ -262,20 +314,21 @@ export function LayersPanelActions() {
 function StackActions({ path, state }: { path: string; state: PictureStack }) {
   const { t } = useTranslation()
   const picked = usePickedLayers(path, state)
-  // What the bin deletes, as Delete does: the adjustment picked, else the layers.
+  // What the bin deletes, as Delete does: the style or the adjustment picked, else the layers.
   const removing = useSyncExternalStore(onPictureChange, () => removalOf(path))
-  const pickedPart = removing === 'removeAdjustment'
+  const bin = BIN_WORDS[removing]
   // Followed as the picture changes: the pixels still read grey them too.
   const cannotAdd = useSyncExternalStore(onPictureChange, () => refusalAt(path, 'addLayer'))
   const cannotRemove = useSyncExternalStore(onPictureChange, () => refusalAt(path, removing))
   // The menus' rows are read when they open, never on each frame a drag rewrites the stack.
-  // The rows of Image › Adjustments, on this panel's picture: the one in front, which they grey by.
-  const adjustments = (close: () => void) => {
-    const rows = ADJUSTMENT_ENTRIES.map(entry => {
-      const refusal = entry.refuses?.() ?? null
+  // The rows of Image › Adjustments and Image › Layer Styles, on this panel's picture: the one in
+  // front, which they grey by.
+  const adding = (entries: readonly AddEntry[]) => (close: () => void) => {
+    const rows = entries.map(entry => {
+      const refusal = entry.refuses()
       return closingRow(
         {
-          key: entry.input.kind,
+          key: entry.label,
           icon: entry.icon,
           label: t(entry.label),
           tip: HINT_RIGHT(refusal ?? t(entry.help)),
@@ -303,14 +356,25 @@ function StackActions({ path, state }: { path: string; state: PictureStack }) {
       />
       <ToolButton
         icon={mdiTrashCanOutline}
-        label={t(pickedPart ? 'adjustment.remove' : 'layers.remove')}
-        description={cannotRemove ?? t(pickedPart ? 'adjustment.removeHint' : 'layers.removeHint')}
+        label={t(bin.label)}
+        description={cannotRemove ?? t(bin.hint)}
         tooltip={TIP_BOTTOM}
         variant="header"
         acts
         disabled={cannotRemove !== null}
-        // What Delete takes: the adjustment picked, else the selected layers (`removalOf`).
+        // What Delete takes: the style or adjustment picked, else the selected layers (`removalOf`).
         onClick={() => act(pictureOperation(removing).action, { path }, 'ui')}
+      />
+      <MenuButton
+        icon={mdiAutoFix}
+        label={t('layerStyle.add')}
+        description={t('layerStyle.addHint')}
+        tooltip={TIP_BOTTOM}
+        variant="header"
+        acts
+        rowCount={STYLE_ENTRIES.length}
+        opensOnClick
+        rows={adding(STYLE_ENTRIES)}
       />
       <MenuButton
         icon={mdiTune}
@@ -321,7 +385,7 @@ function StackActions({ path, state }: { path: string; state: PictureStack }) {
         acts
         rowCount={ADJUSTMENT_ENTRIES.length}
         opensOnClick
-        rows={adjustments}
+        rows={adding(ADJUSTMENT_ENTRIES)}
       />
       <MenuButton
         icon={mdiDotsHorizontal}

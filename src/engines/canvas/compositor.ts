@@ -1,4 +1,5 @@
 import { adjustmentsOf, allLayers, isGroup, showsAdjustments, type Layer } from './canvasState'
+import { hasStyles } from './layerStyles'
 
 /**
  * What the engine has to build, as plain data: one node per layer, groups nesting.
@@ -18,6 +19,11 @@ export type CompositeNode =
       maskEnabled: boolean
       /** Whether it is drawn in a node of its own (`drawnApart`, `attachSurface`). */
       apart: boolean
+      /**
+       * Whether it draws styles: the tree then shows its look (`LayerStyler`), its pixels with what
+       * is drawn around them, its mask already cut in, rather than its pixels under their mask.
+       */
+      styled: boolean
     }
   | { kind: 'group'; id: string; children: CompositeNode[] }
   /**
@@ -50,10 +56,13 @@ export const maskWearer = (key: string): string => key.slice(0, -MASK_SUFFIX.len
  * carries its mask, its adjustments and its blend as passes, the blend last, over the stack: an
  * adjustment of it shows, or its blend is not normal while its mask or its clip cuts it. Pixi lays
  * a cut in a pass of its own, and a sprite's blend inside a pass reads the pass's empty texture,
- * not the stack. A plain layer keeps the cheap path: its sprite blends itself.
+ * not the stack. A plain layer keeps the cheap path: its sprite blends itself. A styled layer
+ * shows its look, which holds its mask and its adjustments already (`LayerStyler`): only a clip
+ * under a blend other than normal is left to its node.
  */
 export function drawnApart(layer: Layer): boolean {
   if (isGroup(layer) || layer.kind === 'adjustment') return false
+  if (hasStyles(layer)) return layer.blend !== 'normal' && layer.clipped
   if (showsAdjustments(layer)) return true
   return layer.blend !== 'normal' && (layer.mask?.enabled === true || layer.clipped)
 }
@@ -95,6 +104,7 @@ export function composite(layers: readonly Layer[]): CompositeNode[] {
       maskedBy: layer.mask ? layer.id : null,
       maskEnabled: layer.mask?.enabled === true,
       apart: drawnApart(layer),
+      styled: hasStyles(layer),
     })
   }
   return nodes
@@ -168,7 +178,7 @@ export function placement(nodes: readonly CompositeNode[]): string {
   return nodes
     .map(node =>
       node.kind === 'surface'
-        ? `${node.id}:${node.clippedBy ?? ''}:${node.maskedBy ?? ''}${node.maskEnabled ? '!' : ''}${node.apart ? '%' : ''}`
+        ? `${node.id}:${node.clippedBy ?? ''}:${node.maskedBy ?? ''}${node.maskEnabled ? '!' : ''}${node.apart ? '%' : ''}${node.styled ? '*' : ''}`
         : `${node.id}${node.kind === 'adjust' ? '~' : ''}(${placement(node.children)})`,
     )
     .join(' ')

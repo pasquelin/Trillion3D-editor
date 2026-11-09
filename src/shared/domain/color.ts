@@ -42,6 +42,17 @@ export function colourOf(packed: number): string {
   return `#${clamp(Math.trunc(packed), 0, 0xffffff).toString(16).padStart(6, '0')}`
 }
 
+/** One channel of a packed `0xrrggbb`, from 0 to 1: red is 0. */
+export const channelOf = (packed: number, index: number): number =>
+  ((packed >> (16 - index * 8)) & 255) / 255
+
+/** `0xrrggbb` as its three channels, from 0 to 1: what a shader and a colour track take. */
+export const channelsOfPacked = (packed: number): [number, number, number] => [
+  channelOf(packed, 0),
+  channelOf(packed, 1),
+  channelOf(packed, 2),
+]
+
 /**
  * Rec. 709's weights of red, green and blue in one grey: WCAG's luminance, and every grey the
  * image editor makes of a colour — its grading passes (`adjustFilter.ts`) and a brush on a mask.

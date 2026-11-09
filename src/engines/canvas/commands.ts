@@ -5,6 +5,7 @@ import { readParams, type AdjustmentParams } from './adjustmentParams'
 import {
   allLayers,
   canRemoveLayer,
+  carrying,
   clampOpacity,
   folded,
   folds,
@@ -19,6 +20,8 @@ import {
   type Guide,
   type Layer,
   type LayerLocks,
+  type LayerStyleKind,
+  type LayerStyles,
   type ShapeLayer,
   type TextLayer,
   type Transform,
@@ -257,6 +260,22 @@ export function setLayerShape(
   }
 }
 
+/**
+ * A layer's styles, whole — what adding, setting or removing one leaves. Named by the kind and the
+ * fields it sets (`fieldsId`): a slider dragged merges into itself, never into another field. The
+ * fold of its rows goes with the last of them (`carrying`).
+ */
+export function setLayerStyles(
+  id: string,
+  styles: LayerStyles | undefined,
+  kind: LayerStyleKind | 'all',
+  changes: object,
+): Command<CanvasState> {
+  return remap(fieldsId(`layer:style:${kind}:${id}`, changes), id, layer =>
+    carrying({ ...layer, styles }, layer),
+  )
+}
+
 /** The whole transform at once: the inspector's fields all write into the same object. */
 export function setLayerTransform(id: string, transform: Transform): Command<CanvasState> {
   return patch(`layer:transform:${id}`, id, { transform })
@@ -271,13 +290,22 @@ function patch(
   id: string,
   fields: Partial<Omit<Layer, 'kind'>>,
 ): Command<CanvasState> {
+  return remap(commandId, id, layer => ({ ...layer, ...fields }))
+}
+
+/** A layer changed by `change`, reverted by putting the old one back. */
+function remap(
+  commandId: string,
+  id: string,
+  change: (layer: Layer) => Layer,
+): Command<CanvasState> {
   let previous: Layer | null = null
 
   return {
     id: commandId,
     apply: state => {
       previous = allLayers(state.layers).find(layer => layer.id === id) ?? null
-      return mapLayer(state, id, layer => ({ ...layer, ...fields }))
+      return mapLayer(state, id, change)
     },
     revert: state => (previous ? mapLayer(state, id, () => previous ?? undefined) : state),
   }

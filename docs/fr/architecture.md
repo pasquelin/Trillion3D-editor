@@ -423,7 +423,7 @@ calque, comme un effet : `LayerBase.adjustments` (`LayerAdjustment` : genre, `pa
 forme, et un groupe, réglé comme un tout. Chaque ajout, suppression, réglage ou déplacement est une
 commande (`commandsAdjustments.ts`), donc une étape, que mènent `image.addAdjustment`,
 `image.setAdjustment`, `image.removeAdjustment`, `image.moveAdjustment` ; `image.selectAdjustment`
-choisit l'un d'eux, un état de session (`adjustment` de la session, `pickedAdjustmentOf`) que
+choisit l'un d'eux, un état de session (`part` de la session, `pickedAdjustmentOf`) que
 Détails montre et que Suppr supprime (`imageKeys.ts`, `aims`). Le moteur pose une passe par
 réglage visible, dans l'ordre (`CanvasLayerGradings.ts`) : elles ne règlent que ce calque ; le
 tableau n'est réécrit que s'il change, et une passe part avec son réglage. Pixi pose en `normal` un
@@ -611,6 +611,81 @@ attente ensemble, et `commandsFor` rend les commandes qui se partagent une touch
 `command.ts`), dont la première qui répond la prend. Échap passe par Désélectionner, qui retire
 d'abord le filtre en attente et garde la sélection. `filterMemory.ts` garde le dernier filtre
 (`image.repeatFilter`, ⌃⌥F sur Mac, Ctrl+Alt+F ailleurs) et les derniers réglages de chacun.
+
+Les styles de calque sont l'ajout de l'éditeur (ADS n'en avait pas) : une donnée du calque
+(`styles`, `LayerStyles` dans `canvasLayers.ts`), un style par genre, chacun portant tous les champs
+et ne lisant que les siens (`STYLE_FIELDS`), comme les réglages ; leurs défauts, leurs intervalles
+et le calcul des passes sont purs (`layerStyles.ts`). Une seule commande (`setLayerStyles`, nommée
+par le genre et les champs réglés : un curseur tiré se fond en une étape), que posent
+`image.setLayerStyle` et `image.removeLayerStyle` (`styleActions.ts`) ; les refus sont dans
+`layerRules.ts` (`styleless`, `styleOn`, `unstyled`, `styleMissing`, `mergeStyled`), lus par
+l'action, le menu Image › Styles de calque et le bouton « Ajouter un style » de Calques, qui tracent
+les mêmes lignes (`STYLE_ENTRIES`). Dans Calques, les styles sont des lignes sous leur calque comme
+les réglages, par le même chemin : `LayerPart` (`layerNodes.ts`, les styles au-dessus des réglages,
+dans l'ordre de Photoshop, sans glisser) et `LayerPartRow`, l'œil posant `enabled`. Le choix d'une
+de ces lignes est un état de session unique, réglage ou style (`part`, `PartPick`,
+`stores/canvasViews.ts`) : `pickedAdjustmentOf` et `pickedStyleOf` le lisent contre la pile, et
+`letGoOfStalePicks` le lâche quand un autre calque est armé ou que la partie s'en va, annulation
+comprise. `image.selectLayerStyle` le pose (`pickPart`), un style ajouté est choisi d'office,
+Détails montre alors `LayerStyleDetails.tsx`, et Suppr ou la corbeille prennent `removeStyle`
+(`removalOf`) : `image.removeLayerStyle` sans style retire celui choisi, `all` les retire tous. Le
+repli des lignes d'un calque (`adjustmentsFolded`, nom gardé pour les `.ora`) couvre ses styles
+(`folds`, `wearsStyles`) et s'en va avec la dernière (`carrying`). Le `.ora` les garde dans
+`studio`, relus champ par champ dans leurs bornes (`readStyles`) ; un style tracé rend un calque non
+« simple » (`drawsPlain`), et un style éteint garde le `.ora` à ⌘S (`needsLayers`) : un PNG n'en
+garderait rien.
+
+Le moteur dessine le « look » de chaque calque stylé (`layerStyler.ts`) : une texture à la taille de
+l'image, ses pixels et ses effets, que l'arbre montre à la place du sprite du calque (`attach`, le
+nœud `styled` de `compositor.ts`), sous la fusion et l'opacité du calque — ou, dans son nœud à part
+(`drawnApart` : écrêté dans un autre mode que Normal), à la place de ce que ce nœud dessine, la
+fusion en dernière passe. Le masque et les réglages sont alors dans le look, pas dans les passes du
+nœud (`hangLayerPasses`). Dans l'espace de l'image
+et non à l'écran : une ombre tombe du même côté quel que soit le calque tourné, et ⌘S, une fusion,
+un aplatissement et le `.psd` lisent les pixels mêmes que l'écran montre, en couleur droite
+(`readStraight`). Il part de la source du calque — ses pixels placés dans l'image, passés par ses
+réglages (`gradingsOf`, dans `drawMasked` : les réglages d'abord, les styles ensuite, si bien qu'un
+contour garde sa couleur), son masque découpé comme l'arbre le découpe, avec une marge
+autour de l'image pour ce qui en dépasse (`styleMargin`, plafonnée à 512) — puis, selon les styles :
+la distance de chaque pixel au bord du calque, par un remplissage par sauts (jump flood : les pixels
+du bord marqués, puis log2 de la portée passes de 9 lectures, `jumpSteps`), que lisent le contour et
+le grossi ; les caches (`matteOf` : la part de la taille grossie net, le reste flouté, d'un écart de
+la moitié, comme le « Copier le CSS » de Photoshop), coupées à pleine taille ou déjà à demi-taille,
+réduites de moitié jusqu'au niveau où le flou garde des prises espacées d'un pixel (`blurPlan` : un
+écart de 2 à 4 pixels de ce niveau, ce que les réductions et l'agrandissement bilinéaire floutent
+déjà retranché), floutées en travers puis en long ; enfin la composition, en une passe, dans l'ordre
+de Photoshop. Elle compose deux régions séparées par l'alpha du calque, chacune relative à
+elle-même, puis les additionne : dedans, les pixels à l'opacité du fond puis l'incrustation (les 24
+modes de fusion du calque), la lueur interne, l'ombre interne et le contour intérieur ; dehors,
+l'ombre portée, la lueur externe et le contour extérieur. Un pixel couvert à moitié reçoit la moitié
+de chacune : un bord lissé garde sa couverture, sans l'anneau pâle que laisseraient le contour et
+les pixels posés l'un sur l'autre. Chaque partie est gardée tant que ce qui l'a faite tient (`Look`)
+: une couleur réglée ne refait que la composition, un trait refait tout, dans les textures déjà
+tenues. Le moteur compose avant chaque image et chaque lecture (`refreshStyles` dans `render` et
+`asDocument`, `lookOf` pour une fusion et le `.psd`), et ne refait rien tant que ni la pile ni un
+pixel n'a changé (`refreshed`) : un panoramique, un zoom, un survol ne coûtent rien. Le look d'un
+calque caché, ou dans un groupe caché, attend d'être montré ou lu ; il garde ses textures (quatre ou
+cinq à la taille de l'image), que libèrent seulement ses styles retirés ou tous éteints, le calque retiré et la
+fermeture de l'image (`forget`, `dispose`). Un filtre qu'on règle sur un calque stylé refait son
+look à chaque aperçu (`stale`). Taille de l'image met les tailles et distances des styles à
+l'échelle (`scaledStyles`). Une fusion dessine le look d'un calque stylé dans celui du dessous ;
+celui du dessous, s'il est stylé, y inscrit d'abord le sien (`bakeLook`) — exact seulement là où
+le look recouvre ses pixels point pour point, si bien que `mergeRule` refuse (`mergeStyled`) quand
+lui ou ses groupes sont déplacés, tournés ou mis à l'échelle ; `keptByMerge` lui retire ses styles.
+Sans WebGL 2, les styles comptent parmi ce qui ne s'inscrit pas dans des pixels (`runsGrading`).
+
+Les sept passes (`styleShaders.ts`, `stylePasses.ts`) sont des maillages Pixi (`Mesh`), un
+quadrilatère à la taille de leur cible et un shader chacun — un filtre tracerait d'abord son nœud
+dans une texture de la réserve de Pixi, arrondie à la puissance de deux (une source de 4128 pixels
+en garderait une de 8192², 256 Mio) : chaque fragment est en GLSL ES 3.00 (`#version 300 es` en
+tête, sans quoi Pixi le compile en GLSL ES 1.00), lit chaque texture par `texelFetch` à sa propre
+taille et travaille en couleur droite, la source prémultipliée divisée par son alpha. Leur tête est
+le `FRAGMENT_PRELUDE` de toutes les passes, que `shaderPrelude.test.ts` vérifie. Toutes sont
+compilées et liées une fois sur le GPU avant la première (`failure`) : une qui échoue, et les
+calques se dessinent sans leurs styles, le journal disant pourquoi avec les mots du compilateur —
+jamais un calque vidé. Le `.psd` ne porte pas les effets de Photoshop (`lfx2`) : un calque stylé y
+est son look, opacité du fond comprise, sur ce que ses effets couvrent (`styleReach` ;
+`LayerPicture.styled`, `rasterized` dans la réponse d'`image.exportPsd`).
 
 Plusieurs calques se choisissent comme les acteurs de l'Outliner : le même `Tree` et les mêmes
 règles (`helpers/selection.ts`), ⇧ + flèche compris, que `Tree` porte pour toutes les listes. Le

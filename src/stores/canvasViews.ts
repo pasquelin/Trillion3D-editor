@@ -8,12 +8,15 @@ import {
   allLayers,
   DEFAULT_SHAPE_SIDES,
   adjustmentsOf,
+  holdsPixels,
   layerById,
   pickedInOrder,
   WHITE,
   type CanvasState,
   type Layer,
   type LayerAdjustment,
+  type LayerStyle,
+  type LayerStyleKind,
   type Rect,
   type TextLayer,
 } from '@/engines/canvas/canvasState'
@@ -134,12 +137,20 @@ type PictureSession = {
    */
   layers?: readonly string[]
   /**
-   * The adjustment picked under the active layer in the Layers panel, which Details then shows
-   * (`pickedAdjustmentOf`). Absent, the layer itself is. Let go as soon as another layer is armed,
-   * however — even its own again by an undo — or the adjustment leaves it (`letGoOfStalePicks`).
+   * The row picked under the active layer in the Layers panel — one of its adjustments or of its
+   * styles — which Details then shows (`pickedAdjustmentOf`, `pickedStyleOf`). Absent, the layer
+   * itself is. Let go as soon as another layer is armed, however — even its own again by an undo —
+   * or the part leaves it (`letGoOfStalePicks`).
    */
-  adjustment?: string
+  part?: PartPick
 }
+
+/** A part of a layer its row in the Layers panel picks: an adjustment by its id, a style by kind. */
+export type PartPick = { kind: 'adjustment'; id: string } | { kind: 'style'; id: LayerStyleKind }
+
+/** Whether two picks name the same part; none and none are the same too. */
+export const samePart = (one: PartPick | undefined, other: PartPick | null): boolean =>
+  one && other ? one.kind === other.kind && one.id === other.id : (one ?? null) === other
 
 type CanvasViewsState = {
   sessions: Record<string, PictureSession>
@@ -181,8 +192,8 @@ type CanvasViewsState = {
   setThumbnails: (path: string, thumbnails: Readonly<Record<string, LayerThumbnails>>) => void
   /** The layers picked, the one to arm last. */
   setPickedLayers: (path: string, layerIds: readonly string[]) => void
-  /** An adjustment of the active layer picked, or none. */
-  setPickedAdjustment: (path: string, adjustmentId: string | null) => void
+  /** An adjustment or a style of the active layer picked, or none. */
+  setPickedPart: (path: string, part: PartPick | null) => void
   /** The picture's tab closed: how it was looked at goes with it. */
   forget: (path: string) => void
   /** Its file moved: the view, the tool and the brush follow it. */
@@ -287,13 +298,13 @@ export const useCanvasViews = create<CanvasViewsState>()(set => {
         samePicks(session.layers ?? [], layerIds) ? session : { ...session, layers: layerIds },
       ),
 
-    setPickedAdjustment: (path, adjustmentId) =>
+    setPickedPart: (path, part) =>
       write(path, session =>
-        (session.adjustment ?? null) === adjustmentId
+        samePart(session.part, part)
           ? session
-          : adjustmentId === null
-            ? withoutKey(session, 'adjustment')
-            : { ...session, adjustment: adjustmentId },
+          : part === null
+            ? withoutKey(session, 'part')
+            : { ...session, part },
       ),
 
     forget: path => set(state => ({ sessions: withoutKey(state.sessions, path) })),
@@ -401,29 +412,49 @@ export function pickedAdjustmentOf(
   path: string,
   stack: PickedStack,
 ): PickedAdjustment | null {
-  const held = state.sessions[path]?.adjustment
-  const layer = held === undefined ? null : layerById(stack, stack.activeLayerId)
-  const adjustment = layer && adjustmentsOf(layer).find(one => one.id === held)
+  const held = state.sessions[path]?.part
+  if (held?.kind !== 'adjustment') return null
+  const layer = layerById(stack, stack.activeLayerId)
+  const adjustment = layer && adjustmentsOf(layer).find(one => one.id === held.id)
   return layer && adjustment ? { layer, adjustment } : null
 }
 
+/** A style picked, with its kind and the layer that wears it. */
+type PickedStyle = { layer: Layer; kind: LayerStyleKind; style: LayerStyle }
+
 /**
- * Lets go of the adjustment picked in a picture as soon as the stack stops backing it, by whatever
+ * The style picked in `path`'s Layers panel, with its layer: one of the active layer's, while that
+ * layer still wears it — as `pickedAdjustmentOf` reads an adjustment.
+ */
+export function pickedStyleOf(
+  state: Readable,
+  path: string,
+  stack: PickedStack,
+): PickedStyle | null {
+  const held = state.sessions[path]?.part
+  if (held?.kind !== 'style') return null
+  const layer = layerById(stack, stack.activeLayerId)
+  const style = layer && holdsPixels(layer) ? layer.styles?.[held.id] : undefined
+  return layer && style ? { layer, kind: held.id, style } : null
+}
+
+/**
+ * Lets go of the part picked in a picture as soon as the stack stops backing it, by whatever
  * route: another layer armed — a click, an agent, an undo of the layer added over it — or the
- * adjustment gone — deleted, or its adding undone. Read back from the stack alone, the layer armed
- * again or a redo would bring the old pick back with it: Details showing it, and Delete taking it
- * instead of the layer.
+ * adjustment or style gone — deleted, or its adding undone. Read back from the stack alone, the
+ * layer armed again or a redo would bring the old pick back with it: Details showing it, and
+ * Delete taking it instead of the layer.
  */
 function letGoOfStalePicks(): void {
   useCanvases.subscribe((now, before) => {
     const views = useCanvasViews.getState()
     for (const [path, entry] of Object.entries(now.entries)) {
       const was = before.entries[path]
-      if (!was || was.state === entry.state || views.sessions[path]?.adjustment === undefined)
-        continue
+      if (!was || was.state === entry.state || views.sessions[path]?.part === undefined) continue
       const armed = was.state.activeLayerId !== entry.state.activeLayerId
-      if (armed || !pickedAdjustmentOf(views, path, entry.state))
-        views.setPickedAdjustment(path, null)
+      const backed =
+        pickedAdjustmentOf(views, path, entry.state) ?? pickedStyleOf(views, path, entry.state)
+      if (armed || !backed) views.setPickedPart(path, null)
     }
   })
 }

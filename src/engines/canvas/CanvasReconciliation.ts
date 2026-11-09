@@ -170,6 +170,8 @@ export abstract class CanvasReconciliation extends CanvasDocument {
       // (`deleteMaskKeeping`, `applyMaskKeeping`).
       if (isMaskKey(id) && kept.has(maskWearer(id))) this.drop(surface)
       else this.hold(id, surface)
+      // Its look is drawn again from those pixels should the layer come back.
+      this.styler?.forget(id)
       this.surfaces.delete(id)
       this.contents.delete(id)
     }

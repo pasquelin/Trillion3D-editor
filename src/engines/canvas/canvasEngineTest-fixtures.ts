@@ -366,6 +366,7 @@ beforeEach(() => {
   gpu.texturesCreated = 0
   gpu.texturesDestroyed = 0
   gpu.filtersDestroyed = 0
+  gpu.shadersDestroyed = 0
   gpu.mutations = 0
   gpu.init = {}
   gpu.sprites = []

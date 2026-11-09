@@ -5,6 +5,7 @@ import { registerActions, runAction } from '@/core/actions/registry'
 import type { LayerPixels } from '@/engines/canvas/CanvasEngine'
 import { addGuide, paintPixels, renameLayer } from '@/engines/canvas/commands'
 import { DEFAULT_CANVAS, pixelLayer, type CanvasState } from '@/engines/canvas/canvasState'
+import { defaultStyle } from '@/engines/canvas/layerStyles'
 import { DOCUMENT_KIND_SPECS } from '@/features/document/documentKinds'
 import { saveDocument } from '@/features/shell/Document/closeTab'
 import {
@@ -556,6 +557,12 @@ describe('what a PNG cannot hold', () => {
     const moved = { ...flat, transform: { ...flat.transform, x: 3 } }
     expect(needs({ ...stack(), layers: [moved] })).toBe(true)
     expect(needs({ ...stack(), guides: [{ id: 'g', axis: 'y', position: 1 }] })).toBe(true)
+  })
+
+  // The PNG holds what the styles draw, but reopened alone it would give them back as pixels.
+  it('is a layer style, even one switched off', () => {
+    const shadow = { ...defaultStyle('dropShadow'), enabled: false }
+    expect(needs({ ...stack(), layers: [{ ...flat, styles: { dropShadow: shadow } }] })).toBe(true)
   })
 
   it('is a lock or a name of its own: reopening would lose them', () => {

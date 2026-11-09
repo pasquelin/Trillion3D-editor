@@ -1,3 +1,4 @@
+import { isRecord } from '@shared/guards'
 import {
   EXTRACTED,
   gpu,
@@ -183,7 +184,48 @@ function drawnNow(node: Placed): Drawn {
     blendMode: node.blendMode,
     tint: 'tint' in node && typeof node.tint === 'number' ? node.tint : null,
     filters: [...node.filters],
+    mask: node.mask,
     inner: node.children.map(drawnNow),
+  }
+}
+
+/** What `Shader.from` builds, reduced to what a style pass writes into it and how it lets go. */
+type ShaderDouble = {
+  glProgram: { vertex: string; fragment: string }
+  resources: Record<string, unknown>
+  destroy: () => void
+}
+
+/**
+ * A resource as Pixi's `Shader` holds it: a group of `{ value }` entries becomes a `UniformGroup`,
+ * a value per name; a texture's source is kept as it is.
+ */
+function resourceOf(value: unknown): unknown {
+  if (!isRecord(value)) return value
+  const entries = Object.entries(value)
+  const group = entries.length > 0 && entries.every(([, at]) => isRecord(at) && 'value' in at)
+  return group
+    ? { uniforms: Object.fromEntries(entries.map(([key, at]) => [key, isRecord(at) && at.value])) }
+    : value
+}
+
+/** What a read of a texture handed alone takes: all of it. Null for a node, read by its frame. */
+function readWhole(target: object | undefined): Frame | null {
+  if (!target || target instanceof Container || !('width' in target) || !('height' in target))
+    return null
+  const { width, height } = target
+  return typeof width === 'number' && typeof height === 'number'
+    ? { x: 0, y: 0, width, height }
+    : null
+}
+
+/** A style pass: a quad drawn with a shader of its own, which the renderer reads as it draws. */
+class Mesh extends Container {
+  readonly shader: ShaderDouble
+
+  constructor(options: { shader: ShaderDouble }) {
+    super()
+    this.shader = options.shader
   }
 }
 
@@ -266,6 +308,22 @@ const blendPassDoubles = Object.fromEntries(
 /** The blends Pixi lays the node a render is handed in: its own, `inherit` by default, or none. */
 const LAID_AS_NORMAL: ReadonlySet<string> = new Set(['normal', 'inherit'])
 
+/**
+ * A mesh's shader as the pass drew with it: its uniforms and textures copied then, as the next pass
+ * through the same mesh changes them.
+ */
+function drawnWith(node: object): { fragment: string; resources: Record<string, unknown> } | null {
+  if (!(node instanceof Mesh)) return null
+  const resources = Object.fromEntries(
+    Object.entries(node.shader.resources).map(([name, value]) =>
+      isRecord(value) && isRecord(value.uniforms)
+        ? [name, { uniforms: { ...value.uniforms } }]
+        : [name, value],
+    ),
+  )
+  return { fragment: node.shader.glProgram.fragment, resources }
+}
+
 const pixiDouble = {
   Application: class {
     readonly canvas = document.createElement('canvas')
@@ -295,6 +353,7 @@ const pixiDouble = {
               children: [...children],
               drawn: children.map(drawnNow),
               clear: options.clear ?? false,
+              shader: drawnWith(options.container),
             })
           }
         } else gpu.screen.push('frame')
@@ -327,9 +386,13 @@ const pixiDouble = {
         },
       },
       extract: {
-        pixels: (options: { frame?: { x: number; y: number; width: number; height: number } }) => {
+        pixels: (options: {
+          target?: object
+          frame?: { x: number; y: number; width: number; height: number }
+        }) => {
           gpu.drawing?.()
-          if (options.frame) gpu.sampled.push(options.frame)
+          // As Pixi reads: a texture handed alone is read whole, its frame ignored.
+          if (options.frame) gpu.sampled.push(readWhole(options.target) ?? options.frame)
           return { pixels: Uint8ClampedArray.from(gpu.pixels) }
         },
         /**
@@ -437,6 +500,27 @@ const pixiDouble = {
   FillGradient,
   Graphics,
   Matrix,
+  Mesh,
+  /** The quad a style pass is drawn over: built once, let go with the passes. */
+  Geometry: class {
+    destroy(): void {}
+  },
+  Shader: {
+    from: (options: {
+      gl: { vertex: string; fragment: string }
+      resources: Record<string, unknown>
+    }): ShaderDouble => ({
+      glProgram: options.gl,
+      resources: Object.fromEntries(
+        Object.entries(options.resources).map(([name, value]) => [name, resourceOf(value)]),
+      ),
+      destroy: () => {
+        gpu.shadersDestroyed += 1
+      },
+    }),
+  },
+  /** Pixi's colour-space helpers in GLSL, which a style's overlay blends through: none run here. */
+  hslgl: '',
   Sprite: class extends Container {
     /** What it draws: which surface, copy or tile a sprite was cut from is a case's question. */
     texture: unknown
@@ -481,7 +565,7 @@ const pixiDouble = {
    */
   Texture: class {
     /** Pixi's one white texel: what a pass's sampler is given until a dab names its own. */
-    static readonly WHITE = { source: { id: -2 } }
+    static readonly WHITE = { source: { id: -2, label: 'white' }, width: 1, height: 1 }
 
     /** What a sprite or a sampler is left on once its own texture goes. */
     static readonly EMPTY = { source: { empty: true } }

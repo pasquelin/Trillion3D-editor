@@ -14,6 +14,7 @@ import {
   WHITE,
 } from '@/engines/canvas/canvasState'
 import { removeLayer } from '@/engines/canvas/commands'
+import { defaultStyle } from '@/engines/canvas/layerStyles'
 import { canvasEntryOf, runCanvasCommand, useCanvases } from '@/stores/canvases'
 import { typingOf, useCanvasViews } from '@/stores/canvasViews'
 import {
@@ -230,7 +231,7 @@ describe('the adjustments of a layer', () => {
           ? { entries: { [PICTURE]: { ...entry, state: { ...entry.state, activeLayerId: 'bg' } } } }
           : state
       })
-      useCanvasViews.getState().setPickedAdjustment(PICTURE, 'curves')
+      useCanvasViews.getState().setPickedPart(PICTURE, { kind: 'adjustment', id: 'curves' })
     })
     rerender(<LayersPanel />)
     expect(rowOf('Courbes').getAttribute('aria-selected')).toBe('true')
@@ -287,6 +288,119 @@ describe('the adjustments of a layer', () => {
       index: 1,
     })
     expect(lastInput('image.moveLayer')).toBeUndefined()
+  })
+})
+
+describe('the styles of a layer', () => {
+  /** Peinture wearing a drop shadow and a stroke switched off, and carrying Courbes. */
+  const styled = {
+    ...pixelLayer('paint', 'Peinture'),
+    styles: {
+      dropShadow: defaultStyle('dropShadow'),
+      stroke: { ...defaultStyle('stroke'), enabled: false },
+    },
+    adjustments: [layerAdjustment('curves', 'curves')],
+  }
+
+  it('lists them under their layer in Photoshop’s order, above its adjustments, the fx mark gone', () => {
+    showPicture([background, styled], 'paint')
+    render(<LayersPanel />)
+
+    expect(names()).toEqual(['Peinture', 'Contour', 'Ombre portée', 'Courbes', 'Fond'])
+    expect(rowOf('Ombre portée').getAttribute('aria-level')).toBe('2')
+    expect(screen.getByText('Ombre portée').className).toContain('text-muted')
+    expect(within(rowOf('Peinture')).queryByText('fx')).toBeNull()
+  })
+
+  it('folds them with the adjustments, and alone on a layer that carries none', () => {
+    const bare = { ...styled, adjustments: undefined }
+    showPicture([background, { ...bare, adjustmentsFolded: true }], 'paint')
+    const { rerender } = render(<LayersPanel />)
+    expect(names()).toEqual(['Peinture', 'Fond'])
+
+    showPicture([background, bare], 'paint')
+    rerender(<LayersPanel />)
+    const chevron = rowOf('Peinture').querySelector('[data-chevron] svg')
+    if (!chevron?.parentElement) throw new Error('no chevron')
+    fireEvent.pointerDown(chevron.parentElement)
+    expect(lastInput('image.foldLayer')).toEqual({
+      path: PICTURE,
+      layerId: 'paint',
+      collapsed: true,
+    })
+  })
+
+  it('switches one off and on from its eye, struck through while it is off', () => {
+    showPicture([background, styled], 'paint')
+    render(<LayersPanel />)
+    const eye = (name: string) =>
+      within(rowOf(name)).getByRole('button', { name: t('layers.visible') })
+
+    fireEvent.click(eye('Ombre portée'))
+    expect(lastInput('image.setLayerStyle')).toEqual({
+      path: PICTURE,
+      layerId: 'paint',
+      style: 'dropShadow',
+      enabled: false,
+    })
+    fireEvent.click(eye('Contour'))
+    expect(lastInput('image.setLayerStyle')).toMatchObject({ style: 'stroke', enabled: true })
+    expect(screen.getByText('Contour').className).toContain('line-through')
+    expect(screen.getByText('Ombre portée').className).not.toContain('line-through')
+  })
+
+  it('picks one on a click, its row then the one selected, apart from the adjustment', () => {
+    showPicture([background, styled], 'paint')
+    const { rerender } = render(<LayersPanel />)
+
+    fireEvent.pointerDown(rowOf('Ombre portée'))
+    expect(lastInput('image.selectLayerStyle')).toEqual({
+      path: PICTURE,
+      layerId: 'paint',
+      style: 'dropShadow',
+    })
+
+    act(() => useCanvasViews.getState().setPickedPart(PICTURE, { kind: 'style', id: 'dropShadow' }))
+    rerender(<LayersPanel />)
+    expect(rowOf('Ombre portée').getAttribute('aria-selected')).toBe('true')
+    expect(rowOf('Peinture').getAttribute('aria-selected')).toBe('false')
+    expect(rowOf('Courbes').getAttribute('aria-selected')).toBe('false')
+  })
+
+  it('stays where Photoshop’s order puts it: a style row does not drag', () => {
+    showPicture([background, styled], 'paint')
+    render(<LayersPanel />)
+
+    expect(rowOf('Ombre portée').getAttribute('draggable')).not.toBe('true')
+    expect(rowOf('Courbes').getAttribute('draggable')).toBe('true')
+  })
+
+  it('lets go of the style picked when another layer is armed, or when it is removed', () => {
+    showPicture([background, styled], 'paint')
+    const pick = () =>
+      act(() => useCanvasViews.getState().setPickedPart(PICTURE, { kind: 'style', id: 'stroke' }))
+    const arm = (activeLayerId: string, layers = [background, styled]) =>
+      act(() =>
+        useCanvases.setState(state => {
+          const entry = state.entries[PICTURE]
+          return entry
+            ? {
+                entries: {
+                  [PICTURE]: { ...entry, state: { ...entry.state, layers, activeLayerId } },
+                },
+              }
+            : state
+        }),
+      )
+
+    pick()
+    arm('bg')
+    expect(useCanvasViews.getState().sessions[PICTURE]?.part).toBeUndefined()
+
+    arm('paint')
+    pick()
+    arm('paint', [background, { ...styled, styles: { dropShadow: defaultStyle('dropShadow') } }])
+    expect(useCanvasViews.getState().sessions[PICTURE]?.part).toBeUndefined()
   })
 })
 
@@ -398,9 +512,36 @@ describe('the Layers panel’s title row', () => {
     expect(calls.filter(call => call.name === 'image.addLayer')).toHaveLength(1)
   })
 
+  it('adds a style to the active layer from its own menu, the rows of Image › Layer Styles', () => {
+    showPicture([background], 'bg')
+    render(<LayersPanelActions />)
+
+    fireEvent.click(screen.getByRole('button', { name: t('layerStyle.add') }))
+    fireEvent.click(screen.getByRole('menuitem', { name: t('layerStyle.stroke') }))
+    expect(lastInput('image.setLayerStyle')).toEqual({
+      path: PICTURE,
+      style: 'stroke',
+      enabled: true,
+    })
+  })
+
+  it('deletes the style selected rather than its layer', () => {
+    const styled = { ...background, styles: { stroke: defaultStyle('stroke') } }
+    showPicture([styled, paint], 'bg')
+    act(() => useCanvasViews.getState().setPickedPart(PICTURE, { kind: 'style', id: 'stroke' }))
+    render(<LayersPanelActions />)
+
+    fireEvent.click(screen.getByRole('button', { name: t('layerStyle.remove') }))
+
+    expect(lastInput('image.removeLayerStyle')).toEqual({ path: PICTURE })
+    expect(lastInput('image.removeLayer')).toBeUndefined()
+  })
+
   it('deletes the adjustment selected rather than its layer', () => {
     showPicture([graded, paint], 'bg')
-    act(() => useCanvasViews.getState().setPickedAdjustment(PICTURE, 'curves'))
+    act(() =>
+      useCanvasViews.getState().setPickedPart(PICTURE, { kind: 'adjustment', id: 'curves' }),
+    )
     render(<LayersPanelActions />)
 
     fireEvent.click(screen.getByRole('button', { name: t('adjustment.remove') }))
