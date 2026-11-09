@@ -11,7 +11,6 @@
       "material": "Materyal",
       "script": "Betik",
       "gui": "Arayüz",
-      "character": "Karakter",
       "inputMap": "Girdi eşlemesi",
       "animationGraph": "Animasyon grafiği",
       "levelSequence": "Sekans",

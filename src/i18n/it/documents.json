@@ -11,7 +11,6 @@
       "material": "Materiale",
       "script": "Script",
       "gui": "Interfaccia",
-      "character": "Personaggio",
       "inputMap": "Mappa dei comandi",
       "animationGraph": "Grafo di animazione",
       "levelSequence": "Sequenza",

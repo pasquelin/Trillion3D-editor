@@ -521,7 +521,10 @@
       "sharedStages_other": "{{count, number}} nesne bu adımları izliyor, bu nesne dahil: bunları burada değiştirmek hepsi için değiştirir.",
       "build": "HLOD oluştur",
       "rebuild": "HLOD’u yeniden oluştur",
-      "rebuildHint": "Sahnenin uzaktan görünen modellerini bu mesafelerle yeniden yapar. Arka planda çalışır: çalışmaya devam edebilirsiniz, ekranın altındaki satır ilerlemeyi gösterir."
+      "rebuildHint": "Sahnenin uzaktan görünen modellerini bu mesafelerle yeniden yapar. Arka planda çalışır: çalışmaya devam edebilirsiniz, ekranın altındaki satır ilerlemeyi gösterir.",
+      "buildRow": "Sahnenin HLOD’u",
+      "buildRunning": "Bir oluşturma zaten sürüyor: ekranın altındaki satır ilerlemeyi gösterir.",
+      "builtUpToDate": "HLOD güncel. Yeniden oluşturmak için bir mesafeyi değiştirin ya da bir binayı taşıyın."
     }
   }
 }

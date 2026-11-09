@@ -521,7 +521,10 @@
       "sharedStages_other": "{{count, number}} objek mengikuti tahap-tahap ini, termasuk objek ini: mengubahnya di sini berlaku untuk semuanya.",
       "build": "Buat HLOD",
       "rebuild": "Buat ulang HLOD",
-      "rebuildHint": "Membuat ulang model adegan yang terlihat dari jauh, dengan jarak ini. Berjalan di latar belakang: Anda bisa terus bekerja, baris di bawah layar menunjukkan kemajuannya."
+      "rebuildHint": "Membuat ulang model adegan yang terlihat dari jauh, dengan jarak ini. Berjalan di latar belakang: Anda bisa terus bekerja, baris di bawah layar menunjukkan kemajuannya.",
+      "buildRow": "HLOD adegan",
+      "buildRunning": "Pembuatan sudah berjalan: baris di bawah layar menunjukkan kemajuannya.",
+      "builtUpToDate": "HLOD sudah terbaru. Ubah jarak atau pindahkan bangunan untuk membuatnya ulang."
     }
   }
 }

@@ -1,13 +1,15 @@
 import { mdiEye, mdiEyeOutline } from '@mdi/js'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { useShallow } from 'zustand/react/shallow'
+import { Button } from '@/components/Button'
+import { PropertyRow } from '@/components/PropertyRow'
 import { PropertySection } from '@/components/PropertySection'
 import { SpanField, type SpanEnd } from '@/components/SpanField'
 import { ToggleField } from '@/components/ToggleField'
 import { ToolButton } from '@/components/ToolButton'
-import { act } from '@/core/actions/registry'
+import { act, runAction } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { asBuilt, ENGINE_CHAIN, gridsOf, type Options } from '@/features/compile/hlodModel'
 import {
@@ -20,7 +22,7 @@ import {
 import { gridCountsOf, streamingWaits } from '@/features/compile/loadingDistances'
 import { PartitionGrids, type GridEdits } from '@/features/compile/PartitionGrids'
 import { isFinal, newestCompileOf, useCompileStore } from '@/features/compile/compileStore'
-import { BodyButton, StreamingOffNote, SurfaceNote } from '@/features/compile/surfaceParts'
+import { StreamingOffNote, SurfaceNote } from '@/features/compile/surfaceParts'
 import { useGridNames } from '@/features/compile/useGridNames'
 import { HlodLayerFileField } from '@/features/hlod/HlodLayerFileField'
 import { isEngineChain, layerLevels } from '@/features/hlod/layerChain'
@@ -317,11 +319,11 @@ export function StageRows({ options, chain, rank, waits, id, endless, eyes }: St
 const ROW_GONE_MS = 500
 
 /**
- * The way to the scene's HLOD as it stands now, under its stages: offered once something changed
- * since the last build — a distance, a building —, or before the first; gone while one runs, its
- * row in the status line saying how far it is.
+ * The scene's HLOD built again from where its stages are set: a row of its own, always in the same
+ * place, its button greyed — and saying why — while the build is up to date or one runs, from the
+ * click on: a build takes seconds to show in the list, and a second click would start another.
  */
-function RebuildButton({ options }: { options: Options }) {
+export function RebuildButton({ options }: { options: Options }) {
   const { t } = useTranslation()
   const world = useBuiltWorld(state => state.built)
   const scene = useLevelStore(state => state.path)
@@ -329,18 +331,32 @@ function RebuildButton({ options }: { options: Options }) {
   const running = useCompileStore(
     state => newestCompileOf(state.jobs, job => job.source === scene && !isFinal(job)) !== null,
   )
+  const [asking, setAsking] = useState(false)
+  if (!scene || !models) return null
   const changed =
     world === null || world.stale.length > 0 || world.settings !== JSON.stringify(options)
-  if (!scene || !models || running || !changed) return null
+  const busy = running || asking
+  const hint = busy
+    ? t('details.hlod.buildRunning')
+    : changed
+      ? t('details.hlod.rebuildHint')
+      : t('details.hlod.builtUpToDate')
   return (
-    <div>
-      <BodyButton
-        surface="panel"
-        label={t(world === null ? 'details.hlod.build' : 'details.hlod.rebuild')}
-        hint={t('details.hlod.rebuildHint')}
-        onClick={() => act('level.buildHlod', { background: true }, 'ui')}
-      />
-    </div>
+    <PropertyRow label={t('details.hlod.buildRow')}>
+      <Button
+        {...HINT_LEFT(hint)}
+        className="w-full"
+        disabled={busy || !changed}
+        onClick={() => {
+          setAsking(true)
+          void runAction('level.buildHlod', { background: true }, 'ui').finally(() =>
+            setAsking(false),
+          )
+        }}
+      >
+        {t(world === null ? 'details.hlod.build' : 'details.hlod.rebuild')}
+      </Button>
+    </PropertyRow>
   )
 }
 
