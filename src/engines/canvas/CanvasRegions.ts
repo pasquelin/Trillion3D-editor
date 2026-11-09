@@ -4,7 +4,7 @@ import type { CanvasSelection, RasterSelection } from './canvasSelection'
 import type { Point, Size } from '../core/geometry'
 import { dabSpacing } from './brush'
 import type { CanvasTool } from './canvasTool'
-import { compose, mapRect, NO_MAP } from './layerSpace'
+import { mapRect } from './layerSpace'
 import { colourReadRule, type PaintRefusal } from './paintRule'
 import {
   quickDab,
@@ -44,8 +44,8 @@ type QuickHold = {
 /**
  * The selections read off colours: the magic wand's click, Select › Grow and Similar, and the
  * quick selection brush — each on the cells a whole-picture selection is laid on (`cellsOver`):
- * one per pixel up to a cap, past which the picture is read shrunk. A read-back stalls the GPU,
- * and an 8K picture is 64 M pixels of it.
+ * one per pixel, the picture read whole: at most 2048², four million pixels, a tenth of a second
+ * read and grown.
  */
 export abstract class CanvasRegions extends CanvasPictures {
   /** The last picture the quick selection read, kept while nothing it was read from changed. */
@@ -77,10 +77,7 @@ export abstract class CanvasRegions extends CanvasPictures {
     if (typeof read === 'string') return read
     if (!read || !state) return null
     const { cells, picture } = read
-    const seed = {
-      x: Math.floor((point.x * cells.width) / state.width),
-      y: Math.floor((point.y * cells.height) / state.height),
-    }
+    const seed = { x: Math.floor(point.x), y: Math.floor(point.y) }
     const mask = wandMask(picture, seed, options.tolerance, options.contiguous)
     const laid = options.antiAlias ? antiAliased(mask, cells.width) : mask
     return selectionOfCells(laid, state)
@@ -251,20 +248,19 @@ export abstract class CanvasRegions extends CanvasPictures {
       const pouring = this.pendingSnapshots.size > 0 || this.pendingPictures.size > 0
       if (!renderer || pouring) return 'readBusy'
       if (!cells || !wanted) return null
-      return { cells, picture: { ...cells, pixels: this.seenPixels(renderer, state, cells) } }
+      return { cells, picture: { ...cells, pixels: this.seenPixels(renderer, cells) } }
     }
     if (!layer) return 'noLayer'
     const surface = this.surfaces.get(layer.id)
     if (!renderer || !surface) return 'readBusy'
     if (!cells || !wanted) return null
-    const shrink = { ...NO_MAP, a: cells.width / state.width, d: cells.height / state.height }
     const { width, height } = surface.texture
-    const placed = compose(shrink, this.surfaceMatrix(layer, false, surface))
+    const placed = this.surfaceMatrix(layer, false, surface)
     // What the layer covers of the cells, in whole cells.
     const covered = coveredBy(mapRect(placed, { x: 0, y: 0, width, height }), cells)
     const pixels = new Uint8ClampedArray(cells.width * cells.height * 4)
     if (covered.width > 0 && covered.height > 0) {
-      const read = this.placedPixels(layer, surface, renderer, covered, shrink)
+      const read = this.placedPixels(layer, surface, renderer, covered)
       const row = covered.width * 4
       for (let line = 0; line < covered.height; line += 1) {
         const into = ((covered.y + line) * cells.width + covered.x) * 4
@@ -276,17 +272,17 @@ export abstract class CanvasRegions extends CanvasPictures {
 
   /**
    * The picture as its tab shows it — every layer, every adjustment, the view of a mask alone set
-   * aside, a float picture's light through the view's exposure and tone map — shrunk onto `cells`,
-   * straight. The world carries pan and zoom, which a read has no business with: it is drawn at the
-   * cells' scale and put back.
+   * aside, a float picture's light through the view's exposure and tone map — over `cells`, a pixel
+   * each, straight. The world carries pan and zoom, which a read has no business with: it is drawn
+   * at a pixel a pixel and put back.
    */
-  private seenPixels(renderer: Renderer, state: CanvasState, cells: Size): Uint8ClampedArray {
+  private seenPixels(renderer: Renderer, cells: Size): Uint8ClampedArray {
     const picture = RenderTexture.create({
       width: cells.width,
       height: cells.height,
       resolution: 1,
     })
-    this.unpanned(cells.width / state.width, cells.height / state.height, () =>
+    this.unpanned(1, 1, () =>
       this.asDocument(() => {
         // The world alone carries no view: the screen's is hung for this read only.
         this.throughView(this.world, () =>

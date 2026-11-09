@@ -4,8 +4,8 @@ import type { Size } from '../core/geometry'
 
 /**
  * The grid pixel edits are recorded on. A full snapshot per history entry is what this exists to
- * avoid: fifty undo steps of a 4096² document would be three gigabytes, where fifty brush strokes
- * touch a handful of tiles each.
+ * avoid: fifty undo steps of a 2048² layer would be 800 MiB, where fifty brush strokes touch a
+ * handful of tiles each.
  *
  * 512 is the usual compromise — small enough that a dab books half a megabyte, large enough that
  * flooding a whole layer books tens of textures rather than thousands.

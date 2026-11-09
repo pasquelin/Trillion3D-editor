@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { encodeFloatPicture } from '@shared/domain/floatPicture'
+import { decodeFloatPicture, encodeFloatPicture } from '@shared/domain/floatPicture'
 import { exrFromPicture, plainExrLayout, type ExrLayout } from '@shared/domain/openExr'
 import type { BlendMode } from '@shared/domain/canvasBlend'
 import { encodeRgbe } from '@shared/domain/rgbe'
@@ -138,6 +138,25 @@ describe('opening a float picture', () => {
       ],
       dropped: [],
     })
+  })
+})
+
+describe('a float picture past the largest side', () => {
+  const TALL = 'Skies/Tall.hdr'
+  afterEach(() => forgetCanvas(TALL))
+
+  // 4 × 4100 fits at 2 × 2048: rows rounded from its columns would have been 2050, past the side.
+  it('opens reduced in linear light, at the size that fits, its light past 1 kept', async () => {
+    const light = new Float32Array(4 * 4100 * 4).fill(8)
+    await fs.write(TALL, encodeRgbe(light, 4, 4100))
+
+    await act('image.open', { path: TALL, reduce: true })
+
+    const entry = canvasEntryOf(TALL)
+    expect(entry?.state).toMatchObject({ width: 2, height: 2048, depth: 'float' })
+    const held = decodeFloatPicture(entry?.pixels[0]?.data ?? new Uint8Array())
+    expect(held).toMatchObject({ width: 2, height: 2048 })
+    expect(held.pixels[0]).toBeCloseTo(8, 1)
   })
 })
 

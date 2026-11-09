@@ -149,26 +149,29 @@ describe('a stroke’s buffer', () => {
     expect(new Set(dabsPiled().map(pass => pass.into))).toEqual(first)
   })
 
-  // Pixi's pool keeps every texture handed back to it, for good: a stroke across 8192² held its
-  // 256 MiB of coverage until the tab closed.
-  it('keeps sixteen tiles spare, letting the others go at the release', async () => {
-    const { engine } = await mounted({ ...DEFAULT_CANVAS, width: 4096, height: 4096 }, 'move')
+  // Pixi's pool keeps every texture handed back to it, for good: a stroke's coverage was held until
+  // the tab closed. Sixteen tiles spare are what a stroke across the whole of the largest picture
+  // reaches; past them, the others go (`textureSpares.test.ts`).
+  it('keeps spare every tile of a stroke across the whole of the largest picture', async () => {
+    const { engine } = await mounted({ ...DEFAULT_CANVAS, width: 2048, height: 2048 }, 'move')
     const textures = texturesFromHere()
-    // Three rows of eight tiles, and the turns between them.
+    // Four rows of four tiles, and the turns between them.
     const zigzag = [
       { x: 10, y: 100 },
-      { x: 4090, y: 100 },
-      { x: 4090, y: 1100 },
+      { x: 2040, y: 100 },
+      { x: 2040, y: 600 },
+      { x: 10, y: 600 },
       { x: 10, y: 1100 },
-      { x: 10, y: 2100 },
-      { x: 4090, y: 2100 },
+      { x: 2040, y: 1100 },
+      { x: 2040, y: 1600 },
+      { x: 10, y: 1600 },
     ]
 
     engine.strokeAlong(zigzag, 'brush', HALF)
 
     const piled = new Set(dabsPiled().map(pass => pass.into))
     const coverage = textures.filter(texture => piled.has(texture.id))
-    expect(coverage.length).toBeGreaterThan(16)
+    expect(coverage).toHaveLength(16)
     expect(coverage.filter(texture => !texture.destroyed)).toHaveLength(16)
 
     texturesFromHere()

@@ -73,20 +73,36 @@ function patchEntry(path: string, change: (entry: CanvasEntry) => CanvasEntry): 
 let readings = 0
 
 /**
- * A picture as its file was just read: a fresh history, clean, its pixels waiting for an engine,
- * under a generation of its own, so a tab already open on it rebuilds its engine.
+ * A picture as its file was just read: a fresh history, clean — unsaved when `unsaved`, held as
+ * its file is not —, its pixels waiting for an engine, under a generation of its own, so a tab
+ * already open on it rebuilds its engine.
  */
-export function holdCanvas(path: string, state: CanvasState, pixels: readonly LayerPixels[]): void {
+export function holdCanvas(
+  path: string,
+  state: CanvasState,
+  pixels: readonly LayerPixels[],
+  { unsaved = false }: { unsaved?: boolean } = {},
+): void {
   readings += 1
   fieldGestures.delete(path)
   put(path, {
     state,
     history: emptyHistory(),
-    savedMark: null,
+    savedMark: unsaved ? NEVER_SAVED : null,
     pixels,
     generation: readings,
     ready: false,
   })
+}
+
+/**
+ * The mark of a picture held as no file holds it — read reduced past the largest side: no step of
+ * its history is it, so it reads unsaved until a save marks where it stands.
+ */
+const NEVER_SAVED: Command<CanvasState> = {
+  id: 'canvas:never-saved',
+  apply: state => state,
+  revert: state => state,
 }
 
 /** Where the picture of `generation` is held now — it follows its file — or null once let go. */

@@ -1,6 +1,6 @@
 import type { Size } from '../core/geometry'
 import { HALF, selectionBounds, type CanvasSelection } from './canvasSelection'
-import { cellSpan, cropped, FULL, gridOver, rasterize } from './selectionOps'
+import { cropped, FULL, gridOver, rasterize } from './selectionOps'
 import { grownBy } from './tiles'
 
 /**
@@ -46,7 +46,7 @@ const borderFade = (width: number): number => width / 4
 /**
  * The selection refined by `by` picture pixels — a radius for the feather and the smoothing, a
  * distance for expanding and contracting, a width for the border — over the part of the picture
- * it can reach, at one cell per pixel up to the cap (`gridOver`). Feathering keeps a soft edge
+ * it can reach, at one cell per pixel (`gridOver`). Feathering keeps a soft edge
  * soft; the others read the selection along its half-selected line and hand back a hard one, to
  * be feathered after if wanted, as one does in Photoshop. Null when nothing is left.
  *
@@ -62,15 +62,11 @@ export function refineSelection(
   const bounds = selectionBounds(selection)
   if (!selection || !bounds) return null
   const reach = reachOf(how, by)
-  // Two cells of slack past the reach: what lies just outside is read as left out.
-  const area = grownBy(bounds, reach + 2 * cellSpan(grownBy(bounds, reach)))
-  const grid = gridOver(area, size)
+  // Two pixels of slack past the reach: what lies just outside is read as left out.
+  const grid = gridOver(grownBy(bounds, reach + 2), size)
   if (!grid) return null
   const cells = rasterize(selection, grid)
-  const width = grid.columns.count
-  const height = grid.rows.count
-  const radius = by * (width / grid.columns.extent)
-  return cropped(REFINE[how](cells, width, height, radius), grid)
+  return cropped(REFINE[how](cells, grid.columns.count, grid.rows.count, by), grid)
 }
 
 type Refine = (cells: Uint8Array, width: number, height: number, radius: number) => Uint8Array

@@ -116,8 +116,8 @@ export abstract class CanvasPixels extends CanvasBrush {
       // What the eye saw of it, which is what a merge promises to keep: its mask cut in, its
       // adjustments, its opacity, its blend — the adjustments in its pixels before it is laid, so
       // the blend reads it graded — and its styles: its look holds them all with its fill, drawn
-      // in the picture's own space. One at a time: ten graded layers of 4096² held at once are
-      // 640 MiB of the card.
+      // in the picture's own space. One at a time: ten graded layers of 2048² held at once are
+      // 160 MiB of the card.
       const look = this.lookOf(layer)
       const shown = look ? null : this.shownPixels(layer, surface)
       const carried = new Sprite(look ?? shown?.texture)
@@ -438,21 +438,18 @@ export abstract class CanvasPixels extends CanvasBrush {
 
   /**
    * A float picture's light whole, as its tab draws it: the world drawn in its floats and read
-   * back straight (`readLight`), past 1 kept, never through the view's exposure and tone map —
-   * reduced on the GPU on the way to `width` at most: what a sky hanging the unsaved picture shows
-   * (`livePublisher`), as wide as its widest dome. Kept while nothing drawn changes, and the very
-   * object handed back then: a step that draws nothing — a name, a lock, a guide — reads nothing,
-   * and tells the sky nothing moved. Null for a picture of bytes, and for one the page holds in
-   * bytes.
+   * back straight (`readLight`), past 1 kept, never through the view's exposure and tone map —:
+   * what a sky hanging the unsaved picture shows (`livePublisher`). Kept while nothing drawn
+   * changes, and the very object handed back then: a step that draws nothing — a name, a lock, a
+   * guide — reads nothing, and tells the sky nothing moved. Null for a picture of bytes, and for
+   * one the page holds in bytes.
    */
-  lightPicture(width = Number.POSITIVE_INFINITY): FloatImage | null {
+  lightPicture(): FloatImage | null {
     const state = this.state
-    const frame = this.documentRect()
-    if (!state || !frame) return null
-    const resolution = Math.min(1, width / frame.width)
-    const key = `${resolution}|${this.flattenKey(state)}`
+    if (!state) return null
+    const key = this.flattenKey(state)
     if (this.lit?.key === key) return this.lit.light
-    const light = this.lightRead(resolution)
+    const light = this.lightRead()
     this.lit = light && { key, light }
     return light
   }
@@ -460,13 +457,13 @@ export abstract class CanvasPixels extends CanvasBrush {
   /** The light `lightPicture` handed out last, and what it was made of. */
   private lit: { key: string; light: FloatImage } | null = null
 
-  /** The world's light read back now, at `resolution` pixels a pixel (`lightPicture`). */
-  private lightRead(resolution: number): FloatImage | null {
+  /** The world's light read back now (`lightPicture`). */
+  private lightRead(): FloatImage | null {
     const frame = this.documentRect()
     const renderer = this.app?.renderer
     if (!frame || !renderer || !this.linear) return null
     return this.asDocument(() =>
-      this.readLight(renderer, { target: this.world, frame: rectangleOf(frame), resolution }),
+      this.readLight(renderer, { target: this.world, frame: rectangleOf(frame) }),
     )
   }
 
@@ -487,7 +484,7 @@ export abstract class CanvasPixels extends CanvasBrush {
     const key = `${format}|${this.flattenKey(state)}`
     if (this.flattenedFloat?.key === key) return this.flattenedFloat.file
     // Read afresh: its pixels are handed to the worker.
-    const light = this.lightRead(1)
+    const light = this.lightRead()
     if (!light) return null
     const { depth = 'float', exr } = state
     const file = await encodeOffThread(format, { ...light, depth, exr })

@@ -12,7 +12,7 @@ import {
   markCanvasSaved,
   runCanvasCommand,
 } from '@/stores/canvases'
-import { livePictureUrl, onLivePicture, PAINTED_SKIES, widestHung } from '@/stores/livePictures'
+import { isHung, livePictureUrl, onLivePicture, PAINTED_SKIES } from '@/stores/livePictures'
 import { useLogStore } from '@/stores/editor'
 import { i18n } from '@/i18n/i18n'
 import { fakeCanvasHost } from './canvasHost-fixtures'
@@ -85,15 +85,13 @@ describe('a float picture painted and not saved yet', () => {
     holdCanvas(SKY, { ...DEFAULT_CANVAS, depth: 'float' }, [])
     const entry = canvasEntryOf(SKY)
     if (!entry) throw new Error('not held')
-    const widths: (number | undefined)[] = []
-    const reads = { light: 0, flatten: 0, widths }
+    const reads = { light: 0, flatten: 0 }
     const stop = holdCanvasHost(
       entry.generation,
       fakeCanvasHost([], {
         // The engine's: the same light while nothing drawn changes.
-        lightPicture: width => {
+        lightPicture: () => {
           reads.light += 1
-          reads.widths.push(width)
           return LIGHT
         },
         flatten: async () => {
@@ -131,13 +129,13 @@ describe('a float picture painted and not saved yet', () => {
     const told: string[] = []
     const stop = onLivePicture(path => void told.push(path))
 
-    // A sky starts hanging it: what it was painted with shows there at once, as wide as its dome.
-    const letGo = PAINTED_SKIES.hang(SKY, 2048)
+    // A sky starts hanging it: what it was painted with shows there at once.
+    const letGo = PAINTED_SKIES.hang(SKY)
     await vi.advanceTimersByTimeAsync(300)
 
-    expect(widestHung(SKY)).toBe(2048)
+    expect(isHung(SKY)).toBe(true)
     expect(PAINTED_SKIES.lightOf(SKY)).toBe(LIGHT)
-    expect(reads).toEqual({ light: 1, flatten: 0, widths: [2048] })
+    expect(reads).toEqual({ light: 1, flatten: 0 })
     expect(livePictureUrl(SKY)).toBeUndefined()
     expect(told).toEqual([SKY])
 
@@ -145,17 +143,19 @@ describe('a float picture painted and not saved yet', () => {
     runCanvasCommand(SKY, renameLayer('layer-1', 'Dusk'))
     await vi.advanceTimersByTimeAsync(300)
     expect(told).toEqual([SKY])
-    // A wider dome: read again, as wide as it.
-    const wider = PAINTED_SKIES.hang(SKY, 4096)
+    // A second dome hanging it reads nothing more: the light is the same.
+    const read = reads.light
+    const second = PAINTED_SKIES.hang(SKY)
     await vi.advanceTimersByTimeAsync(300)
-    expect(reads.widths.at(-1)).toBe(4096)
-    wider()
+    expect(reads.light).toBe(read)
+    second()
+    expect(isHung(SKY)).toBe(true)
 
     const entry = canvasEntryOf(SKY)
     markCanvasSaved(SKY, entry ? markOf(entry.history) : null)
     expect(PAINTED_SKIES.lightOf(SKY)).toBeUndefined()
     letGo()
-    expect(widestHung(SKY)).toBeNull()
+    expect(isHung(SKY)).toBe(false)
     stop()
     done()
   })

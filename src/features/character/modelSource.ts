@@ -16,7 +16,9 @@ import {
 } from '@/runtime/gltfImages'
 import { isGltfPath, openGltf, type GltfFile } from '@/runtime/gltfContainer'
 import { type FileSystem } from '@/vfs/types'
-import { projectFs } from '@/stores/project'
+import { projectFs, useProjectStore } from '@/stores/project'
+import type { Size } from '@/engines/core/geometry'
+import { pictureSizeOf } from '@/features/image/pictureSize'
 import { modelFolderOfManifest } from '@/model/compiledModel'
 
 /** A map a material may wear, by what it does. */
@@ -31,6 +33,8 @@ export type SourceImage = {
   path: string
   /** Why the image editor cannot paint it, by kind and in words; null when it can. */
   refusal: ImageFacts['refusal']
+  /** Its own size, as the image editor opens it (`ImageFacts.size`). */
+  size: Size | null
 }
 
 export type ModelSourceFacts = {
@@ -99,6 +103,11 @@ export type ImageFacts = {
   path: string
   /** Why the image editor cannot paint it, by kind and in words; null when it can. */
   refusal: { kind: ModelImageRefusal; reason: string } | null
+  /**
+   * Its size, off its header, or null when it cannot be read: a fact before it is opened — the
+   * image editor holds pictures up to 2048 a side, and opens a larger one reduced, asked.
+   */
+  size: Size | null
 }
 
 /**
@@ -114,13 +123,10 @@ export async function imageFacts(
 ): Promise<ImageFacts> {
   const { place } = image
   const beside = place.kind === 'file' ? besideModel(source, place.uri) : null
-  const read =
-    bytes ??
-    (image.mime === null && beside
-      ? await projectFs()
-          .read(beside)
-          .catch(() => null)
-      : null)
+  // A picture beside a `.gltf` read for its size, and for its kind when nothing names it: none
+  // without a project to read it in.
+  const files = useProjectStore.getState().fs
+  const read = bytes ?? (beside && files ? await files.read(beside).catch(() => null) : null)
   const mime = imageMime(image, read)
   const held =
     place.kind === 'file' && !beside
@@ -131,6 +137,7 @@ export async function imageFacts(
     mime,
     beside,
     path: modelImagePath(source, image.index, mime),
+    size: read && pictureSizeOf(read),
     refusal:
       held !== null
         ? { kind: 'unwritable', reason: held }
@@ -143,13 +150,14 @@ export async function imageFacts(
 /** One picture of `source`, as the tab shows it and the image editor opens it. */
 async function sourceImage(source: string, file: GltfFile, image: GltfImage): Promise<SourceImage> {
   const bytes = heldPicture(file, image)
-  const { mime, beside, path, refusal } = await imageFacts(source, file, image, bytes)
+  const { mime, beside, path, refusal, size } = await imageFacts(source, file, image, bytes)
   return {
     name: image.name ?? `#${image.index}`,
     mime: mime ?? 'image/png',
     picture: bytes ? { bytes } : beside ? { path: beside } : null,
     path,
     refusal,
+    size,
   }
 }
 

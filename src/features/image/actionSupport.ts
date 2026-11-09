@@ -181,13 +181,16 @@ export function openPathOf(path: string | undefined): string {
   return chosen
 }
 
-/** The picture read and held, as its tab will show it: what opening and painting start from. */
-export async function held(path: string): Promise<void> {
+/**
+ * The picture read and held, as its tab will show it: what opening and painting start from —
+ * reduced past the largest side when `reduce` (`ensurePicture`), else refused there.
+ */
+export async function held(path: string, reduce = false): Promise<void> {
   // A model's image stands with its model: the image in it is looked for as it is read, which
   // says what is wrong (`readModelPicture`).
   if ((await projectFs().stat(modelImageFile(path)))?.kind !== 'file')
     throw new Error(`No picture at ${path}`)
-  await ensurePicture(path)
+  await ensurePicture(path, reduce)
 }
 
 /** A picture's engine holding every pixel, and where the picture is now (`at`). */

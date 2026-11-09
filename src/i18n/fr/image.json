@@ -2,6 +2,10 @@
   "image": {
     "loading": "Ouverture de l’image…",
     "unreadable": "Cette image ne s’ouvre pas dans l’éditeur : {{message}}",
+    "tooLarge": "Cette image fait {{width}} × {{height}} pixels : l’éditeur d’images tient les images jusqu’à {{max}} pixels de côté. Réduite, elle s’ouvre à la plus grande taille qui tient, ses proportions gardées, et non enregistrée : rien n’est écrit dans le fichier avant ⌘S.",
+    "reduce": "Réduire à {{max}} px",
+    "reduceHint": "Ouvre l’image réduite à {{max}} pixels sur son plus grand côté, ses proportions gardées. Le fichier reste tel quel jusqu’à ce que vous enregistriez (⌘S), qui l’écrit à la nouvelle taille.",
+    "rereadReduced": "{{path}} a été réécrit en {{width}} × {{height}}, plus que les {{max}} px qu’une image peut avoir sur un côté : il est montré réduit, non enregistré, le fichier intact jusqu’à ⌘S.",
     "noWebgl": "L’éditeur d’images dessine avec WebGL, que ce navigateur ne lui a pas donné : les traits et les remplissages ne s’y poseront pas comme il faut. Activez l’accélération matérielle, ou ouvrez l’éditeur dans un navigateur qui a WebGL 2.",
     "savedBeside": "{{source}} n’est pas un PNG : ses retouches sont enregistrées dans {{path}}, qui s’ouvre à sa place. La source reste telle quelle.",
     "savedBesideStays": "{{source}} n’est pas un PNG : ses retouches sont enregistrées dans {{path}}, mais un onglet tient déjà ce chemin. {{source}} reste ouvert, toujours modifié.",
@@ -817,7 +821,8 @@
     "needs": {
       "key": "Ajoutez d’abord une clé API Scenario (Réglages › Clés API).",
       "float": "Cette image tient de la lumière en flottants (.hdr, .exr) : les modèles prennent et rendent des images en octets, qui couperaient la lumière au-delà de 1.",
-      "pixels": "Le calque actif est un groupe ou un calque de réglage : il n’a pas de pixels à donner au modèle. Choisissez un calque de pixels, de texte ou de forme."
+      "pixels": "Le calque actif est un groupe ou un calque de réglage : il n’a pas de pixels à donner au modèle. Choisissez un calque de pixels, de texte ou de forme.",
+      "upscaleRoom": "L’image a déjà {{max}} pixels sur un côté, la plus grande taille qu’une image peut avoir : un agrandissement n’ajouterait aucun pixel."
     },
     "layerRegenerate": "Régénération",
     "layerExtend": "Extension",
@@ -827,6 +832,7 @@
     "landedAside": "« {{name}} » ne revient pas dans son image, fermée depuis : le résultat reste dans le projet ({{files}}).",
     "landFailed": "{{file}} n’a pas pu être posé dans {{picture}} : il reste dans le projet.",
     "landedMoved": "{{name}} : l’image {{picture}} a changé depuis que la retouche a été préparée ; le résultat est posé à la taille et à la place qu’il avait alors, sans être étiré.",
+    "landedFitted": "{{name}} : le modèle a rendu {{width}} × {{height}} px, plus que les {{max}} px qu’une image peut avoir sur un côté ; l’image est agrandie à {{grownWidth}} × {{grownHeight}}, le résultat réduit pour la couvrir.",
     "notLanded": "{{name}} : le résultat n’a pas pu être posé dans l’image ; ses fichiers restent dans le projet.",
     "changedWhilePrepared": "L’image a changé de taille pendant la préparation d’Étendre : elle n’a pas été agrandie. Relancez Étendre.",
     "extendTitle": "Étendre l’image",

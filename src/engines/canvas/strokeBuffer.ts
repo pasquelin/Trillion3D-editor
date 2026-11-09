@@ -36,9 +36,9 @@ export type Laid = { kind: 'ink'; ink: Ink } | { kind: 'copy'; copy: Sprite }
 
 /**
  * What an engine keeps spare between strokes (`TextureSpares`): 16 MiB, sixteen tiles of bytes at
- * 512², what a stroke across a screenful reaches — and no more: a stroke across a picture of 8192²
- * reaches 256 MiB of them. Weighed in each tile's format: a float picture's clone copies take two
- * or four times a coverage's room. A stroke's tiles come back at its end (`StrokeBuffer.dispose`).
+ * 512², what a stroke across the whole of the largest picture reaches (2048², in bytes) — and no
+ * more. Weighed in each tile's format: a float picture's clone copies take two or four times a
+ * coverage's room. A stroke's tiles come back at its end (`StrokeBuffer.dispose`).
  * Whole tiles, whatever the tile: one at an edge uses its corner. RGBA, and not one channel: a
  * coverage is laid tinted — a sprite multiplies its colour by its tint — and an alpha alone has no
  * colour to multiply.

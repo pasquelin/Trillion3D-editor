@@ -118,8 +118,8 @@ export function antiAliased(mask: Uint8Array, width: number): Uint8Array {
  * nine about it on its own channel, the edge cells repeated past the picture: a 3×3 box blur.
  *
  * One flat loop a pass: nested, the browser's compiler swapped in a fast copy of the inner loop
- * alone and fell back to the slow code at the end of every row — a 4096-pixel quick selection
- * read in 530 to 850 ms instead of 87.
+ * alone and fell back to the slow code at the end of every row — a quick selection read six to ten
+ * times slower.
  */
 export function meanOfNine(values: Uint8Array, width: number, channels: number): Uint8Array {
   const line = width * channels

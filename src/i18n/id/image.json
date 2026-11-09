@@ -2,6 +2,10 @@
   "image": {
     "loading": "Membuka gambar…",
     "unreadable": "Gambar ini tidak bisa dibuka di editor: {{message}}",
+    "tooLarge": "Gambar ini berukuran {{width}} × {{height}} piksel: editor gambar hanya menampung gambar hingga {{max}} piksel per sisi. Jika diperkecil, gambar dibuka pada ukuran terbesar yang muat, dengan proporsinya tetap, dan belum disimpan: tidak ada yang ditulis ke berkas sebelum ⌘S.",
+    "reduce": "Perkecil ke {{max}} px",
+    "reduceHint": "Membuka gambar yang diperkecil hingga {{max}} piksel pada sisi terpanjangnya, dengan proporsinya tetap. Berkas tetap seperti semula sampai Anda menyimpan (⌘S), yang menuliskannya pada ukuran baru.",
+    "rereadReduced": "{{path}} telah ditulis ulang pada {{width}} × {{height}}, melebihi {{max}} px yang boleh dimiliki sebuah gambar pada satu sisi: gambar ditampilkan diperkecil, belum disimpan, berkas tidak diubah sampai ⌘S.",
     "noWebgl": "Editor gambar menggambar dengan WebGL, yang tidak tersedia di peramban ini: goresan dan isian tidak akan tampil dengan benar. Aktifkan akselerasi perangkat keras, atau buka editor di peramban yang mendukung WebGL 2.",
     "savedBeside": "{{source}} bukan PNG: perubahannya disimpan di {{path}}, yang dibuka menggantikannya. Sumbernya dibiarkan apa adanya.",
     "savedBesideStays": "{{source}} bukan PNG: suntingannya disimpan di {{path}}, tetapi sebuah tab sudah memakai jalur itu. {{source}} tetap terbuka dan masih berubah.",
@@ -817,7 +821,8 @@
     "needs": {
       "key": "Tambahkan dulu kunci API Scenario (Pengaturan › Kunci API).",
       "float": "Gambar ini menyimpan cahaya dalam float (.hdr, .exr): model mengambil dan mengembalikan gambar dalam byte, yang akan memotong cahaya di atas 1.",
-      "pixels": "Lapisan aktif adalah grup atau lapisan penyesuaian: ia tidak punya piksel untuk diberikan ke model. Pilih lapisan piksel, teks, atau bentuk."
+      "pixels": "Lapisan aktif adalah grup atau lapisan penyesuaian: ia tidak punya piksel untuk diberikan ke model. Pilih lapisan piksel, teks, atau bentuk.",
+      "upscaleRoom": "Gambar sudah memiliki {{max}} piksel pada satu sisi, ukuran terbesar yang bisa dimiliki sebuah gambar: pembesaran tidak akan menambah satu piksel pun."
     },
     "layerRegenerate": "Dibuat ulang",
     "layerExtend": "Diperpanjang",
@@ -827,6 +832,7 @@
     "landedAside": "“{{name}}” tidak kembali ke gambarnya, sudah ditutup sejak itu: hasilnya tetap di proyek ({{files}}).",
     "landFailed": "{{file}} tidak dapat ditempatkan di {{picture}}: file tetap berada di proyek.",
     "landedMoved": "{{name}}: gambar {{picture}} telah berubah sejak suntingan disiapkan; hasilnya dipasang pada ukuran dan posisi yang dimiliki saat itu, tanpa diregangkan.",
+    "landedFitted": "{{name}}: model mengembalikan {{width}} × {{height}} px, melebihi {{max}} px yang boleh dimiliki sebuah gambar pada satu sisi; gambar diperbesar menjadi {{grownWidth}} × {{grownHeight}}, hasilnya diperkecil untuk menutupinya.",
     "notLanded": "{{name}}: hasil tidak dapat dipasang di dalam gambar; berkasnya tetap ada di proyek.",
     "changedWhilePrepared": "Ukuran gambar berubah selama persiapan Perluas gambar: gambar tidak diperbesar. Jalankan Perluas gambar lagi.",
     "extendTitle": "Perluas gambar",

@@ -115,11 +115,9 @@ describe('a mask laid over the whole document', () => {
     expect(selectionOfCells(new Uint8Array(9), { width: 3, height: 3 })).toBeNull()
   })
 
-  // Read at one cell per pixel, an 8K picture would be 64 M pixels a click.
-  it('is read on coarser cells for a picture past the cap, as a combine is', () => {
-    const cells = cellsOver({ width: 8192, height: 4096 })
-
-    expect(cells).toEqual({ width: 2896, height: 1448 })
+  // The largest picture is read whole, a pixel a cell: four million at most, a tenth of a second.
+  it('is read a cell a pixel, the largest picture as the smallest', () => {
+    expect(cellsOver({ width: 2048, height: 1024 })).toEqual({ width: 2048, height: 1024 })
   })
 })
 

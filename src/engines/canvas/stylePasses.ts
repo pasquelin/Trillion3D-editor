@@ -59,12 +59,8 @@ export const STYLE_PASSES = {
 export type StylePassName = keyof typeof STYLE_PASSES
 
 /**
- * How much the spare textures kept between two drawings weigh at most, the oldest first to go:
- * a drawing's working set of a 4096² layer in bytes — its two textures at full size and the
- * levels of its blur —, never a gigabyte across a session's styled layers.
+ * The style passes of one renderer (`MeshPasses`): the spare textures between two drawings are the
+ * last drawing's, at its sizes alone (`LayerStyler.paint`), as a filter's are.
  */
-const SPARE_BYTES = 192 * 2 ** 20
-
-/** The style passes of one renderer (`MeshPasses`), keeping some spare textures between drawings. */
 export const stylePasses = (renderer: Renderer): MeshPasses<StylePassName> =>
-  new MeshPasses(renderer, STYLE_PASSES, SPARE_BYTES)
+  new MeshPasses(renderer, STYLE_PASSES)

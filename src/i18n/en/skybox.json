@@ -60,7 +60,7 @@
     "openSource": "Open the file",
     "openSourceHint": "Double-click to see this picture or video itself",
     "newSource": "New sky picture",
-    "newSourceHint": "Creates a blank 4096 × 2048 panorama (a sky’s 2:1 format), hangs it on this sky and opens it in the image editor: what you paint redraws the scene’s sky at once, before you even save",
+    "newSourceHint": "Creates a blank 2048 × 1024 panorama (a sky’s 2:1 format), hangs it on this sky and opens it in the image editor: what you paint redraws the scene’s sky at once, before you even save",
     "generate": "Generate a sky",
     "generateHint": "Opens the Generation panel on the Sky family. The panorama will be filed in Skyboxes, for you to hang here whenever you like",
     "sourceGone": "This sky’s file is no longer in the project: it was moved or deleted.",

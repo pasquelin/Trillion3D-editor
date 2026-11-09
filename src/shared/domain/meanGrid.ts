@@ -17,10 +17,19 @@ export type MeanGrid = {
   counts: Uint32Array
 }
 
-/** A grid of at most `wanted` columns for a `sourceWidth × sourceHeight` picture, same shape. */
-export function meanGrid(sourceWidth: number, sourceHeight: number, wanted: number): MeanGrid {
+/**
+ * A grid of at most `wanted` columns for a `sourceWidth × sourceHeight` picture, same shape — or
+ * `rows` high, for a size fixed by its caller: rounded from the columns, a tall picture's rows
+ * could pass what it was reduced to fit.
+ */
+export function meanGrid(
+  sourceWidth: number,
+  sourceHeight: number,
+  wanted: number,
+  rows?: number,
+): MeanGrid {
   const width = Math.min(wanted, sourceWidth)
-  const height = Math.max(1, Math.round((width * sourceHeight) / sourceWidth))
+  const height = rows ?? Math.max(1, Math.round((width * sourceHeight) / sourceWidth))
   return {
     width,
     height,

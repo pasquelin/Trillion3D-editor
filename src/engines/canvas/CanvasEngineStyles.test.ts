@@ -173,36 +173,12 @@ describe('a styled layer', () => {
     expect(maskSprite?.parent ?? null).toBeNull()
   })
 
-  it('composes again only what a change touches', async () => {
+  // Kept per layer, the source, the distances and the mattes weighed five pictures a styled layer:
+  // a change draws them all again, and the look alone stays between two drawings.
+  it('composes the look again from its source at each change, and nothing when none', async () => {
     const { engine } = await mounted(stacked([styled(SHADOW_AND_STROKE)]))
     const at = () => canvasGpu().passes.length
-
-    // The stroke's colour: the composite alone.
-    let from = at()
-    const recoloured = {
-      ...SHADOW_AND_STROKE,
-      stroke: { ...defaultStyle('stroke'), color: 0xff0000 },
-    }
-    engine.apply(stacked([styled(recoloured)]))
-    expect(names(from)).toEqual(['composite'])
-    expect(sourceDraws(from)).toHaveLength(0)
-
-    // The shadow's size: its matte, its blur, the composite — the distances are kept.
-    from = at()
-    const wider = { ...recoloured, dropShadow: { ...defaultStyle('dropShadow'), size: 6 } }
-    engine.apply(stacked([styled(wider)]))
-    expect(names(from)).toEqual(['matte', 'gauss', 'gauss', 'composite'])
-
-    // Drawn again with nothing changed: nothing.
-    from = at()
-    engine.apply(stacked([styled(wider)]))
-    expect(names(from)).toEqual([])
-
-    // Its pixels: everything, from the source up.
-    from = at()
-    engine.fillLayer(null, 0x00ff00)
-    expect(sourceDraws(from)).toHaveLength(1)
-    expect(names(from)).toEqual([
+    const everything = [
       'seed',
       'jump',
       'jump',
@@ -212,7 +188,48 @@ describe('a styled layer', () => {
       'gauss',
       'gauss',
       'composite',
-    ])
+    ]
+
+    // The stroke's colour: from the source up.
+    let from = at()
+    const recoloured = {
+      ...SHADOW_AND_STROKE,
+      stroke: { ...defaultStyle('stroke'), color: 0xff0000 },
+    }
+    engine.apply(stacked([styled(recoloured)]))
+    expect(names(from)).toEqual(everything)
+    expect(sourceDraws(from)).toHaveLength(1)
+
+    // Drawn again with nothing changed: nothing.
+    from = at()
+    engine.apply(stacked([styled(recoloured)]))
+    expect(names(from)).toEqual([])
+
+    // Its pixels: everything again.
+    from = at()
+    engine.fillLayer(null, 0x00ff00)
+    expect(sourceDraws(from)).toHaveLength(1)
+    expect(names(from)).toEqual(everything)
+  })
+
+  // What a drawing borrows is the spares', kept at the last drawing's sizes for every layer alike:
+  // a styled layer more is its own pixels and its look, nothing else.
+  it('holds a look per styled layer, and one set of spares for them all', async () => {
+    const alive = () => canvasGpu().textures.filter(texture => !texture.destroyed).length
+    await mounted(stacked([styled(SHADOW_AND_STROKE)]))
+    const one = alive()
+    canvasGpu().textures.length = 0
+
+    await mounted(
+      stacked([
+        styled(SHADOW_AND_STROKE),
+        styled(SHADOW_AND_STROKE, { id: 'layer-2' }),
+        styled(SHADOW_AND_STROKE, { id: 'layer-3' }),
+      ]),
+    )
+
+    // Two layers more: their surfaces and their looks.
+    expect(alive()).toBe(one + 4)
   })
 
   it('draws its pixels plain again once its styles are switched off, its look let go', async () => {

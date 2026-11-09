@@ -152,8 +152,8 @@ export function invertSelection(selection: CanvasSelection, size: Size): CanvasS
 }
 
 /**
- * How many cells across and down a raster laid over the whole document holds — one per pixel up to
- * `MAX_CELLS`, as an inverse is laid: what the magic wand reads a layer at. Null for no document.
+ * How many cells across and down a raster laid over the whole document holds — one per pixel, as an
+ * inverse is laid: what the magic wand reads a layer at. Null for no document.
  */
 export function cellsOver(size: Size): Size | null {
   const grid = wholeGrid(size)
@@ -191,20 +191,6 @@ function wholeGrid(size: Size): Grid | null {
  */
 export const FULL = 255
 
-/**
- * The most cells a combine lays out: about 2048², where every pass below is a few milliseconds.
- * One cell per pixel up to that; a larger region gets coarser cells, which only a marquee drawn at
- * full zoom across most of an 8K picture would ever tell apart.
- */
-const MAX_CELLS = 2048 * 2048
-
-/**
- * How many pixels a cell of a grid laid over `area` spans: one up to the cap, more past it — what
- * a margin counted in cells is turned into pixels by.
- */
-export const cellSpan = (area: Rect): number =>
-  Math.max(1, Math.sqrt((Math.max(0, area.width) * Math.max(0, area.height)) / MAX_CELLS))
-
 /** One side of the grid: `count` cells across `extent` pixels from `start`. */
 type Side = { start: number; extent: number; count: number }
 
@@ -213,16 +199,15 @@ export type Grid = { columns: Side; rows: Side }
 
 /**
  * `area` in whole pixels, cut to the document — which no selection reaches past — and into cells,
- * one per pixel while the cap allows: their lines then fall on the pixels' own. Null when nothing
- * of it is left.
+ * one per pixel: their lines fall on the pixels' own. A picture is at most 2048 a side, four
+ * million cells, where every pass below is a few milliseconds. Null when nothing of it is left.
  */
 export function gridOver(area: Rect, size: Size): Grid | null {
   const { x, y, width, height } = coveredBy(area, size)
   if (!(width > 0 && height > 0)) return null
-  const shrink = Math.min(1, Math.sqrt(MAX_CELLS / (width * height)))
   return {
-    columns: { start: x, extent: width, count: Math.max(1, Math.floor(width * shrink)) },
-    rows: { start: y, extent: height, count: Math.max(1, Math.floor(height * shrink)) },
+    columns: { start: x, extent: width, count: width },
+    rows: { start: y, extent: height, count: height },
   }
 }
 

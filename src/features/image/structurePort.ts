@@ -20,7 +20,7 @@ export function structurePort(path: () => string): StructurePort {
     // The engine drawn up to the stack a step starts from: a redo or a history jump reaches it
     // before the store hands it over, and its surfaces with it — the screen drawn once, after.
     sync: state => host()?.stepTo(state),
-    keep: (layerIds, owner) => host()?.keepSurfaces(layerIds, owner) ?? null,
+    keep: (layerIds, owner, departing) => host()?.keepSurfaces(layerIds, owner, departing) ?? null,
     restore: token => host()?.restoreSurfaces(token) ?? false,
     holds: token => host()?.holdsSurfaces(token) ?? false,
     hold: () => host()?.holdStep() ?? (() => undefined),

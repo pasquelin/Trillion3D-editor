@@ -105,24 +105,24 @@ describe('the magic wand', () => {
     expect(holds(around, 2.5, 2.5)).toBe(false)
   })
 
-  // Past the cap a cell spans two pixels of a 4096² picture: the read shrinks, the point with it.
-  it('reads a picture past the cells’ cap shrunk, and finds the point on the shrunk cells', async () => {
-    // 4 picture pixels a side about the picture's centre, so the read stays small: 2 × 2 cells.
+  // The largest picture read whole, a cell a pixel: the point found where it was pressed.
+  it('reads the largest picture a cell a pixel, and finds the point where it was pressed', async () => {
+    // 4 picture pixels a side about the picture's centre, so the read stays small: 4 × 4 cells.
     const tiny = {
       ...pixelLayer('base', 'Base'),
-      transform: { ...IDENTITY, scaleX: 1 / 1024, scaleY: 1 / 1024 },
+      transform: { ...IDENTITY, scaleX: 1 / 512, scaleY: 1 / 512 },
     }
-    const { engine } = await mounted({ ...stacked([tiny]), width: 4096, height: 4096 }, 'wand')
-    // What the read of its 2 × 2 cells hands back: a red column, then a blue one.
-    canvasGpu().pixels = [RED, BLUE, RED, BLUE].flat()
+    const { engine } = await mounted({ ...stacked([tiny]), width: 2048, height: 2048 }, 'wand')
+    // What the read of its 4 × 4 cells hands back: columns red, blue, red, blue.
+    canvasGpu().pixels = Array.from({ length: 4 }, () => [RED, BLUE, RED, BLUE].flat()).flat()
     canvasGpu().sampled = []
 
-    const region = engine.wandRegion(null, { x: 2049, y: 2047 }, HARD)
+    const region = engine.wandRegion(null, { x: 1022.5, y: 1024 }, HARD)
 
-    expect(canvasGpu().sampled).toEqual([{ x: 1023, y: 1023, width: 2, height: 2 }])
+    expect(canvasGpu().sampled).toEqual([{ x: 1022, y: 1022, width: 4, height: 4 }])
     expect(region).toMatchObject({
       kind: 'raster',
-      bounds: { x: 2048, y: 2046, width: 2, height: 4 },
+      bounds: { x: 1022, y: 1022, width: 1, height: 4 },
     })
   })
 

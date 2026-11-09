@@ -266,7 +266,7 @@ describe('Extend', () => {
       'already is that size',
     )
     await expect(
-      act('image.prepareAiEdit', { edit: 'extend', margins: { ...none, right: 8190 } }),
+      act('image.prepareAiEdit', { edit: 'extend', margins: { ...none, right: 2041 } }),
     ).rejects.toThrow('outside what a picture holds')
     await expect(act('image.prepareAiEdit', { edit: 'cutout', margins })).rejects.toThrow(
       'margins are extend’s alone',
@@ -391,6 +391,21 @@ describe('what an edit refuses, said where its row is greyed', () => {
     await expect(act('image.prepareAiEdit', { edit: 'upscale' })).rejects.toThrow('floats')
     expect(refusalAt(WALL, 'aiUpscale')).toBe(i18n.t('imageAi.needs.float'))
     expect(refusalAt(WALL, 'sendPicture')).toBe(i18n.t('imageAi.needs.float'))
+    expect(usePictureOffer.getState().offer).toBeNull()
+  })
+
+  it('refuses an upscale of a picture already at the largest side, which it could not grow', async () => {
+    const entry = canvasEntryOf(WALL)
+    if (!entry) throw new Error('not held')
+    useCanvases.setState(state => ({
+      entries: {
+        ...state.entries,
+        [WALL]: { ...entry, state: { ...entry.state, width: 2048, height: 512 } },
+      },
+    }))
+    await expect(act('image.prepareAiEdit', { edit: 'upscale' })).rejects.toThrow('2048 pixels')
+    expect(row('imageAi.upscale')()).toBe(i18n.t('imageAi.needs.upscaleRoom', { max: 2048 }))
+    expect(row('imageAi.cutout')()).toBeNull()
     expect(usePictureOffer.getState().offer).toBeNull()
   })
 })

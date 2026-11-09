@@ -174,19 +174,25 @@ const PICTURE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'image.open',
     title: 'actions.image.open',
-    description: `Opens a picture of the project (${PICTURE_KINDS}) in its tab in the image editor, brought to the front: its layers when a matching <name>.ora sits beside a PNG, else one layer holding the picture. A .hdr or .exr (an equirectangular sky, high dynamic range) opens in floats — depth half when every channel it reads is of halves, float otherwise — its light linear and past 1 kept, shown through an exposure and a tone map (image.setView); a sky hanging it (the scene's, or a sky's tab) shows its edits live, its light handed over as painted. Also an image a glTF model carries, by the path model.listImages gives (\`Models/Car.glb#images/2.png\`): read out of the model, painted like any picture, and written back into it by image.save. Returns what image.get returns.`,
+    description: `Opens a picture of the project (${PICTURE_KINDS}) in its tab in the image editor, brought to the front: its layers when a matching <name>.ora sits beside a PNG, else one layer holding the picture. A .hdr or .exr (an equirectangular sky, high dynamic range) opens in floats — depth half when every channel it reads is of halves, float otherwise — its light linear and past 1 kept, shown through an exposure and a tone map (image.setView); a sky hanging it (the scene's, or a sky's tab) shows its edits live, its light handed over as painted. Also an image a glTF model carries, by the path model.listImages gives (\`Models/Car.glb#images/2.png\`): read out of the model, painted like any picture, and written back into it by image.save. A picture is at most ${MAX_PICTURE_SIDE} pixels a side: a larger one is refused with its size, unless reduce is true — it is then decoded reduced to the largest size that fits, its proportions kept (a layered picture as the picture it shows, its .ora left as it is), held unsaved, and its file is written only by image.save. Returns what image.get returns.`,
     input: z.object({
       path: z
         .string()
         .describe(
           'A picture of the project (`Textures/Wall.png`), or an image of a glTF model (`Models/Car.glb#images/2.png`, model.listImages)',
         ),
+      reduce: z
+        .boolean()
+        .optional()
+        .describe(
+          `Past ${MAX_PICTURE_SIDE} pixels a side, open it reduced to fit rather than be refused`,
+        ),
     }),
     risk: 'read',
     unavailable: noProject,
-    run: async ({ path }) => {
+    run: async ({ path, reduce }) => {
       const chosen = pathOf(path)
-      await held(chosen)
+      await held(chosen, reduce)
       openDocument('image', chosen)
       return report(chosen)
     },
@@ -194,7 +200,7 @@ const PICTURE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'image.create',
     title: 'actions.image.create',
-    description: `Creates a new PNG picture in the project from a template — texture (1024², white), transparent (1024²), sky (4096 × 2048, the 2:1 panorama a sky hangs), screen (1920 × 1080), icon (256², transparent), texture512, texture2048, texture4096, sky8192 (8192 × 4096), and the plain maps a material reads: normal (flat, #8080ff), roughness (mid grey), mask (black) — width, height and background overriding the template's (up to ${MAX_PICTURE_SIDE} a side; background a colour or transparent). Made under a name no file holds, nor a <name>.ora beside it, and opened in the image editor. Returns its path and what image.get returns.`,
+    description: `Creates a new PNG picture in the project from a template — texture (1024², white), transparent (1024²), sky (2048 × 1024, the 2:1 panorama a sky hangs), screen (1920 × 1080), icon (256², transparent), texture512, texture2048, and the plain maps a material reads: normal (flat, #8080ff), roughness (mid grey), mask (black) — width, height and background overriding the template's (up to ${MAX_PICTURE_SIDE} a side; background a colour or transparent). Made under a name no file holds, nor a <name>.ora beside it, and opened in the image editor. Returns its path and what image.get returns.`,
     input: z.object({
       template: ImageTemplate.default('texture'),
       name: z.string().min(1).optional().describe(`The file’s name, without extension. ${UNNAMED}`),

@@ -2,6 +2,10 @@
   "image": {
     "loading": "Abriendo la imagen…",
     "unreadable": "Esta imagen no se abre en el editor: {{message}}",
+    "tooLarge": "Esta imagen mide {{width}} × {{height}} píxeles: el editor de imágenes admite imágenes de hasta {{max}} píxeles por lado. Reducida, se abre al mayor tamaño que cabe, con sus proporciones conservadas, y sin guardar: no se escribe nada en el archivo antes de ⌘S.",
+    "reduce": "Reducir a {{max}} px",
+    "reduceHint": "Abre la imagen reducida a {{max}} píxeles en su lado más largo, con sus proporciones conservadas. El archivo sigue igual hasta que guardes (⌘S), que lo escribe al nuevo tamaño.",
+    "rereadReduced": "{{path}} se ha reescrito en {{width}} × {{height}}, más de los {{max}} px que puede tener una imagen en un lado: se muestra reducida, sin guardar, con el archivo intacto hasta ⌘S.",
     "noWebgl": "El editor de imágenes dibuja con WebGL, que este navegador no le ha proporcionado: los trazos y los rellenos no se aplicarán como deben. Active la aceleración por hardware, o abra el editor en un navegador compatible con WebGL 2.",
     "savedBeside": "{{source}} no es un PNG: sus retoques se guardan en {{path}}, que se abre en su lugar. El original queda tal cual.",
     "savedBesideStays": "{{source}} no es un PNG: sus retoques se guardan en {{path}}, pero una pestaña ya ocupa esa ruta. {{source}} sigue abierto, todavía modificado.",
@@ -817,7 +821,8 @@
     "needs": {
       "key": "Añade primero una clave API de Scenario (Ajustes › Claves API).",
       "float": "Esta imagen guarda la luz en valores flotantes (.hdr, .exr): los modelos toman y devuelven imágenes en bytes, lo que cortaría la luz por encima de 1.",
-      "pixels": "La capa activa es un grupo o una capa de ajuste: no tiene píxeles que dar al modelo. Elige una capa de píxeles, de texto o de forma."
+      "pixels": "La capa activa es un grupo o una capa de ajuste: no tiene píxeles que dar al modelo. Elige una capa de píxeles, de texto o de forma.",
+      "upscaleRoom": "La imagen ya mide {{max}} píxeles en un lado, el tamaño máximo que puede tener una imagen: un aumento no añadiría ningún píxel."
     },
     "layerRegenerate": "Regeneración",
     "layerExtend": "Extensión",
@@ -827,6 +832,7 @@
     "landedAside": "«{{name}}» no vuelve a su imagen, cerrada desde entonces: el resultado queda en el proyecto ({{files}}).",
     "landFailed": "No se pudo colocar {{file}} en {{picture}}: queda en el proyecto.",
     "landedMoved": "{{name}}: la imagen {{picture}} cambió desde que se preparó la edición; el resultado se colocó con el tamaño y el lugar que tenía entonces, sin estirarse.",
+    "landedFitted": "{{name}}: el modelo devolvió {{width}} × {{height}} px, más de los {{max}} px que puede tener una imagen en un lado; la imagen se amplía a {{grownWidth}} × {{grownHeight}} y el resultado se reduce para cubrirla.",
     "notLanded": "{{name}}: el resultado no pudo colocarse en la imagen; sus archivos siguen en el proyecto.",
     "changedWhilePrepared": "La imagen cambió de tamaño mientras se preparaba Extender: no se amplió. Vuelve a ejecutar Extender.",
     "extendTitle": "Extender la imagen",

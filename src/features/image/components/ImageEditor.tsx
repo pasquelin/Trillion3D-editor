@@ -9,15 +9,18 @@ import {
 import { useTranslation } from 'react-i18next'
 import { messageOf } from '@shared/guards'
 import { PICTURES } from '@shared/domain/asset'
+import { mdiImageSizeSelectLarge } from '@mdi/js'
 import { AssetDropTarget } from '@/components/AssetDropTarget'
+import { EmptyState } from '@/components/EmptyState'
 import { CanvasReadout } from '@/components/CanvasReadout'
 import { PANE_TOOLBAR_COLUMN, TRANSPARENCY_CHECKER } from '@/components/styles'
 import { useColumnWidth } from '@/components/Toolbar/paneColumn'
 import { Toolbar } from '@/components/Toolbar/Toolbar'
 import { ZoomBar } from '@/components/ZoomBar'
-import { act } from '@/core/actions/registry'
+import { act, runAction } from '@/core/actions/registry'
 import { RULER_SIZE } from '@/engines/canvas/CanvasOverlay'
 import { layerById, type TextLayer } from '@/engines/canvas/canvasState'
+import type { Size } from '@/engines/core/geometry'
 import { addLayerId, removeLayer } from '@/engines/canvas/commands'
 import { DocumentsMessage } from '@/features/shell/Documents/DocumentsMessage'
 import { runCommand } from '@/features/shell/commandRunner'
@@ -43,7 +46,14 @@ import {
   typingOf,
   useCanvasViews,
 } from '@/stores/canvasViews'
-import { ensurePicture, keepPicture, releasePicture, savesBeside } from '../imageFiles'
+import {
+  ensurePicture,
+  keepPicture,
+  MAX_PICTURE_SIDE,
+  PictureTooLarge,
+  releasePicture,
+  savesBeside,
+} from '../imageFiles'
 import { IMAGE_KEYS } from '../imageKeys'
 import { onPictureChange, PICTURE_STORES } from '../imageMenus'
 import {
@@ -227,14 +237,19 @@ function PictureZoom({ path, style }: { path: string; style: CSSProperties }) {
   )
 }
 
+/** Why a picture's tab could not open it: what was said, and its size when past the largest. */
+type Failure = { message: string; tooLarge: Size | null }
+
 /**
  * A picture of the project, open for painting — AI Desktop Studio's image document without its
  * AI: its canvas on the transparency checker, the tool column, the options bar and the zoom bar.
  * The picture is read when the tab opens and let go when it closes: its pixels live in its engine.
+ * One past the largest side offers to open reduced (`image.open { reduce: true }`), the empty state
+ * a sky without a picture offers its way out with.
  */
 export function ImageEditor({ path }: { path: string }) {
   const { t } = useTranslation()
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useState<Failure | null>(null)
   const held = useCanvases(state => state.entries[path] !== undefined)
   const dirty = useCanvases(state => isCanvasDirty(state, path))
   // Unreadable, it has nothing to answer: Édition and the picture's keys go back to the page.
@@ -258,7 +273,11 @@ export function ImageEditor({ path }: { path: string }) {
     let alive = true
     setFailure(null)
     ensurePicture(path).catch((error: unknown) => {
-      if (alive) setFailure(messageOf(error))
+      if (alive)
+        setFailure({
+          message: messageOf(error),
+          tooLarge: error instanceof PictureTooLarge ? error.size : null,
+        })
     })
     return () => {
       alive = false
@@ -267,7 +286,31 @@ export function ImageEditor({ path }: { path: string }) {
 
   useEffect(() => markDocumentModified('image', path, dirty), [path, dirty])
 
-  if (failure) return <DocumentsMessage message={t('image.unreadable', { message: failure })} />
-  if (!held) return <DocumentsMessage message={t('image.loading')} />
-  return <ImageStage path={path} front={front} />
+  // Held since — opened reduced by an agent while this said why it could not —, it shows.
+  if (held) return <ImageStage path={path} front={front} />
+  if (failure?.tooLarge)
+    return (
+      <EmptyState
+        icon={mdiImageSizeSelectLarge}
+        message={t('image.tooLarge', {
+          width: failure.tooLarge.width,
+          height: failure.tooLarge.height,
+          max: MAX_PICTURE_SIDE,
+        })}
+        action={{
+          label: t('image.reduce', { max: MAX_PICTURE_SIDE }),
+          hint: t('image.reduceHint', { max: MAX_PICTURE_SIDE }),
+          onClick: () => {
+            setFailure(null)
+            // Failing reduced too, the tab says why rather than wait on a picture never held.
+            void runAction('image.open', { path, reduce: true }, 'ui').then(result => {
+              if (!result.ok) setFailure({ message: result.error, tooLarge: null })
+            })
+          },
+        }}
+      />
+    )
+  if (failure)
+    return <DocumentsMessage message={t('image.unreadable', { message: failure.message })} />
+  return <DocumentsMessage message={t('image.loading')} />
 }

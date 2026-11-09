@@ -3,7 +3,7 @@ import { newId } from '@/helpers/ids'
 import { allLayers, layerById, type CanvasState, type Rect } from './canvasState'
 import { composedRule, mergeRule, type PaintRefusal } from './paintRule'
 import type { MaskFill } from './canvasEngineSupport1'
-import { setLayerMask } from './commands'
+import { removeLayer, setLayerMask } from './commands'
 import {
   cropToRect,
   duplicateLayer,
@@ -28,16 +28,21 @@ import { reframed, type Carries } from './reframe'
  * - `change` runs on the engine BEFORE the stack moves, at every apply — a redo replays it against
  *   the stack its undo put back, which still holds every layer it reads.
  * - The surfaces it is about to change are copied first, and the revert pours them back.
- *
- * A layer that only leaves the stack needs neither: the engine holds a departed layer's surface
- * and hands it back when an undo returns the layer.
+ * - The layers it takes off the stack hand their surfaces to the same keep as they leave: its undo
+ *   gives their pixels back, or — the keep gone past the card's budget — stops honestly, rather
+ *   than bringing them back empty.
  */
 export type StructurePort = TurnPort & {
   /**
    * Copies the surfaces of these layers (null: all of them) for the history entry `owner`, let go
-   * when it leaves the history; the token pours them back.
+   * when it leaves the history — and holds under it the surfaces of `departing`, the layers and
+   * masks the entry takes off the stack, as they leave; the token pours them all back.
    */
-  keep: (layerIds: readonly string[] | null, owner: string) => string | null
+  keep: (
+    layerIds: readonly string[] | null,
+    owner: string,
+    departing: readonly string[],
+  ) => string | null
   /** `false` when the copies are gone: past the engine's budget, or no engine at all. */
   restore: (token: string) => boolean
   /** Whether the copies kept under `token` are still there: what `restore` would pour back. */
@@ -104,6 +109,14 @@ type PixelHalf<R> = {
 
 /** What an edit reads off its stack when its rules and its change need nothing of it. */
 const readsNothing = (): null => null
+
+/** The surfaces a step from `before` to `after` takes off the stack: layers gone, their masks. */
+function departingOf(before: CanvasState, after: CanvasState): string[] {
+  const staying = new Set(allLayers(after.layers).map(layer => layer.id))
+  return allLayers(before.layers)
+    .filter(layer => !staying.has(layer.id))
+    .flatMap(layer => (layer.mask ? [layer.id, maskKey(layer.id)] : [layer.id]))
+}
 
 /**
  * One structural edit as one history entry, under an id of its own — its kind and a token: what
@@ -178,7 +191,11 @@ function withPixels<R>(
         }
         if (next === state) return state
         const wanted = half.kept(read, state)
-        token = wanted === 'none' ? null : port.keep(wanted === 'all' ? null : wanted, id)
+        const departing = departingOf(state, next)
+        token =
+          wanted === 'none' && departing.length === 0
+            ? null
+            : port.keep(wanted === 'all' ? null : wanted === 'none' ? [] : wanted, id, departing)
         if (half.change(read, state, next) !== false) return next
         // The engine, at the stack, still could not draw it: what it holds goes with it.
         discard()
@@ -248,6 +265,17 @@ export const mergeLayersKeeping = (
     },
     port,
   )
+
+/**
+ * A layer taken off the stack — a group with everything in it —, its surfaces held by its entry as
+ * they leave: ⌘Z gives them back with their pixels, or says it cannot.
+ */
+export const removeLayerKeeping = (id: string, port: StructurePort): Command<CanvasState> =>
+  withPixels(removeLayer(id), port, {
+    read: readsNothing,
+    kept: () => 'none',
+    change: () => undefined,
+  })
 
 /** The whole stack composed into one layer; ⌘Z gives every layer back. */
 export function flattenKeeping(

@@ -8,7 +8,7 @@ import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { decoder } from '@/vfs/types'
 import { IMAGE_ACTIONS } from './actions'
-import { fakeCanvasHost, picture, type HostCalls } from './canvasHost-fixtures'
+import { fakeCanvasHost, picture, pictureHeader, type HostCalls } from './canvasHost-fixtures'
 import { holdCanvasHost } from './canvasHosts'
 import { ensurePicture } from './imageFiles'
 import { refusalAt } from './imageMenus'
@@ -187,13 +187,15 @@ describe('what a path is for', () => {
   // A call's points are bounded; a path the picture holds is stroked whole, as the menu strokes it:
   // past the picture's edge, and with more dabs than one call of points lays.
   it('strokes a stored path whole, however long and wherever it runs', async () => {
-    // A zigzag of some 27,600 pixels: 110,000 dabs of a 1-pixel brush, most of them off the picture.
+    // A zigzag of some 15,000 pixels: 60,000 dabs of a 1-pixel brush, most of them off the picture.
     const long = {
       anchors: [
         { x: -500, y: 16 },
-        { x: 8700, y: 16 },
+        { x: 2500, y: 16 },
         { x: -500, y: 20 },
-        { x: 8700, y: 20 },
+        { x: 2500, y: 20 },
+        { x: -500, y: 24 },
+        { x: 2500, y: 24 },
       ],
       closed: false,
     }
@@ -306,6 +308,21 @@ describe('placing a picture', () => {
       layerId: string
     }
     expect(layerById(stack(), layerId)).toMatchObject({ fit: false, transform: { x: 32, y: -8 } })
+  })
+
+  it('lays a source past the largest side at the size it is decoded at, reduced to fit it', async () => {
+    // 4096 × 512, decoded at 2048 × 256: centred at -992, -112 in the 64 × 32 picture.
+    await useProjectStore.getState().fs?.write('Sprites/Wide.png', pictureHeader(4096, 512))
+    const { layerId } = (await act('image.placeImage', {
+      source: 'Sprites/Wide.png',
+      x: 0,
+      y: 0,
+      fit: false,
+    })) as {
+      // as: image.placeImage answers the id of the layer it made
+      layerId: string
+    }
+    expect(layerById(stack(), layerId)).toMatchObject({ fit: false, transform: { x: 992, y: 112 } })
   })
 
   it('refuses what is not a picture, and a picture that is not there', async () => {

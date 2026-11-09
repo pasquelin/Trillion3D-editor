@@ -15,7 +15,6 @@ import { resizeCursor, rotateCursor, type Facing } from './cursors'
 import { type OverlayColors } from './CanvasOverlay'
 import { type Axis } from './guides'
 import type { Affine } from './layerSpace'
-import { PATCH_BUDGET } from './PixelPatches'
 import type { Point, Size } from '../core/geometry'
 import type { CanvasTool, HealTool } from './canvasTool'
 import type { BrushTarget, Reader } from './canvasEngineSupport1'
@@ -546,17 +545,6 @@ export function copyOf(
   pour(renderer, texture, copy, setUp)
   return copy
 }
-
-/**
- * What the surfaces of departed layers may hold on the card, and it is a SECOND pool beside the
- * undo tiles rather than a share of theirs — a quarter of their budget, so an image tab is
- * capped at `PATCH_BUDGET` + this + its live surfaces, not at twice the tiles.
- *
- * Sized for the gesture it exists for: merging or removing hands back one surface, and the undo
- * that wants it comes within a few steps. Holding a whole flatten of a large document is not
- * what this buys.
- */
-export const DEPARTED_BUDGET = PATCH_BUDGET / 4
 
 /**
  * How many engines of this window hold each asset URL.

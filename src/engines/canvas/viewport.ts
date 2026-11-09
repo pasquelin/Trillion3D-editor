@@ -11,7 +11,7 @@ import type { Point, Size } from '../core/geometry'
  */
 export type Viewport = { x: number; y: number; scale: number }
 
-/** Below 2% a 4096² document is a smear; above 64 a pixel fills a quarter of the screen. */
+/** Below 2% a 2048² document is a smear; above 64 a pixel fills a quarter of the screen. */
 export const CANVAS_MIN_SCALE = 0.02
 export const CANVAS_MAX_SCALE = 64
 
@@ -209,8 +209,8 @@ export function zoomedViewport(
 
 /**
  * The rectangle of the document that is currently on screen, in document coordinates. Rulers and
- * grids draw from it rather than walking the whole document: at 2% a 4096² canvas would emit
- * thousands of ticks nobody can see.
+ * grids draw from it rather than walking the whole document, most of which a zoom puts off
+ * screen.
  */
 export function visibleRect(viewport: Viewport, host: Size): Rect {
   const start = toDocument(viewport, { x: 0, y: 0 })

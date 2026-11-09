@@ -2,6 +2,10 @@
   "image": {
     "loading": "Apertura dell’immagine…",
     "unreadable": "Questa immagine non si apre nell’editor: {{message}}",
+    "tooLarge": "Questa immagine è di {{width}} × {{height}} pixel: l’editor di immagini gestisce le immagini fino a {{max}} pixel per lato. Ridotta, si apre alla dimensione più grande possibile, con le proporzioni mantenute, e non salvata: nulla viene scritto nel file prima di ⌘S.",
+    "reduce": "Riduci a {{max}} px",
+    "reduceHint": "Apre l’immagine ridotta a {{max}} pixel sul lato più lungo, con le proporzioni mantenute. Il file resta com’è finché non si salva (⌘S), che lo scrive alla nuova dimensione.",
+    "rereadReduced": "{{path}} è stato riscritto a {{width}} × {{height}}, più dei {{max}} px che un’immagine può avere su un lato: è mostrato ridotto, non salvato, con il file intatto fino a ⌘S.",
     "noWebgl": "L’editor di immagini disegna con WebGL, che questo browser non gli ha fornito: i tratti e i riempimenti non si applicheranno come dovrebbero. Attivate l’accelerazione hardware, oppure aprite l’editor in un browser che supporti WebGL 2.",
     "savedBeside": "{{source}} non è un PNG: le sue modifiche sono salvate in {{path}}, che si apre al suo posto. La sorgente resta invariata.",
     "savedBesideStays": "{{source}} non è un PNG: le sue modifiche sono salvate in {{path}}, ma una scheda occupa già quel percorso. {{source}} resta aperto, ancora modificato.",
@@ -817,7 +821,8 @@
     "needs": {
       "key": "Aggiungi prima una chiave API Scenario (Impostazioni › Chiavi API).",
       "float": "Questa immagine contiene luce in virgola mobile (.hdr, .exr): i modelli ricevono e restituiscono immagini in byte, che taglierebbero la luce oltre 1.",
-      "pixels": "Il livello attivo è un gruppo o un livello di regolazione: non ha pixel da dare al modello. Scegli un livello di pixel, di testo o di forma."
+      "pixels": "Il livello attivo è un gruppo o un livello di regolazione: non ha pixel da dare al modello. Scegli un livello di pixel, di testo o di forma.",
+      "upscaleRoom": "L’immagine ha già {{max}} pixel su un lato, la dimensione massima di un’immagine: un ingrandimento non aggiungerebbe alcun pixel."
     },
     "layerRegenerate": "Rigenerazione",
     "layerExtend": "Estensione",
@@ -827,6 +832,7 @@
     "landedAside": "«{{name}}» non torna nella sua immagine, chiusa nel frattempo: il risultato resta nel progetto ({{files}}).",
     "landFailed": "{{file}} non ha potuto essere inserito in {{picture}}: resta nel progetto.",
     "landedMoved": "{{name}}: l’immagine {{picture}} è cambiata da quando il ritocco è stato preparato; il risultato è inserito alla dimensione e nel punto che aveva allora, senza essere allungato.",
+    "landedFitted": "{{name}}: il modello ha restituito {{width}} × {{height}} px, più dei {{max}} px che un’immagine può avere su un lato; l’immagine è ingrandita a {{grownWidth}} × {{grownHeight}}, il risultato ridotto per coprirla.",
     "notLanded": "{{name}}: il risultato non ha potuto essere inserito nell’immagine; i suoi file restano nel progetto.",
     "changedWhilePrepared": "L’immagine ha cambiato dimensione durante la preparazione di Estendi: non è stata ingrandita. Rilancia Estendi.",
     "extendTitle": "Estendi l’immagine",

@@ -2986,8 +2986,6 @@
       "icon": "Simge",
       "texture512": "Doku 512",
       "texture2048": "Doku 2048",
-      "texture4096": "Doku 4096",
-      "sky8192": "Gökyüzü 8K",
       "normal": "Nötr normal",
       "roughness": "Orta pürüzlülük",
       "mask": "Siyah maske"
@@ -2995,13 +2993,11 @@
     "imageTemplateHints": {
       "texture": "Beyaz zeminde 1024 × 1024: boyanacak bir dokunun boyutu",
       "transparent": "Zeminsiz 1024 × 1024: bir desen, bir çıkartma, bir arayüz öğesi",
-      "sky": "4096 × 2048, bir gökyüzünün sahnenin arkasına astığı 2:1 panorama",
+      "sky": "2048 × 1024, gökyüzünün sahnenin arkasına astığı 2:1 panorama",
       "screen": "Beyaz zeminde 1920 × 1080: bir başlık ekranı, bir afiş, rötuşlanmış bir ekran görüntüsü",
       "icon": "Zeminsiz 256 × 256: bir nesne ya da düğme simgesi",
       "texture512": "Beyaz zeminde 512 × 512: küçük, bellekte hafif bir doku",
       "texture2048": "Beyaz zeminde 2048 × 2048: yakından görülen bir doku",
-      "texture4096": "Beyaz zeminde 4096 × 4096: bir arazi, büyük bir dekor",
-      "sky8192": "8192 × 4096: tam ekranda bile keskin kalan bir gökyüzü",
       "normal": "#8080ff renginde 1024 × 1024: oyulmaya ya da kabartılmaya uygun düz bir normal haritası",
       "roughness": "Orta gri renkte 1024 × 1024: aydınlatılacak (mat) ya da koyulaştırılacak (parlak) bir pürüzlülük haritası",
       "mask": "Siyah renkte 1024 × 1024: efektin görüneceği yerlere beyazla boyanacak bir maske"

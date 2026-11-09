@@ -30,7 +30,6 @@ import {
 import { isGltfPath, openGltf, type GltfFile } from '@/runtime/gltfContainer'
 import { writeLog } from '@/stores/editor'
 import { projectFs } from '@/stores/project'
-import { pictureSizeOf } from './pictureSize'
 
 /**
  * The images a glTF model carries, as the image editor opens and saves them
@@ -106,8 +105,7 @@ export async function listModelImages(model: string): Promise<ModelImageEntry[]>
   return Promise.all(
     gltfImages(file).map(async image => {
       const bytes = await imageBytesOf(model, file, image).catch(() => null)
-      const { mime, beside, path, refusal } = await imageFacts(model, file, image, bytes)
-      const size = bytes ? pictureSizeOf(bytes) : null
+      const { mime, beside, path, refusal, size } = await imageFacts(model, file, image, bytes)
       return {
         index: image.index,
         name: image.name,

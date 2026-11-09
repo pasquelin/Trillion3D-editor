@@ -17,9 +17,8 @@ export type CanvasSelection =
   | null
 
 /**
- * A pixel-accurate temporary selection in document coordinates: a cell per pixel (or coarser past
- * a cap), 255 taken, 0 left out, and what lies between partly taken — a feathered edge, which a
- * write fades along.
+ * A pixel-accurate temporary selection in document coordinates: a cell per pixel, 255 taken, 0 left
+ * out, and what lies between partly taken — a feathered edge, which a write fades along.
  */
 export type RasterSelection = {
   kind: 'raster'
@@ -67,8 +66,8 @@ const outlines = new WeakMap<object, Point[][]>()
  * and needs to know nothing about ellipses or lassos.
  *
  * 🛑 Held: a raster selection is walked pixel by pixel, and the overlay asks TWICE a frame — for
- * whether the ants march, then to draw them — so a 4096² document scanned 33 M pixels sixty times
- * a second for an outline that had not moved.
+ * whether the ants march, then to draw them — so a 2048² document scanned 8 M pixels sixty times a
+ * second for an outline that had not moved.
  */
 export function selectionOutlines(selection: CanvasSelection): Point[][] {
   if (!selection) return []

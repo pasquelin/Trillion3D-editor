@@ -2,6 +2,10 @@
   "image": {
     "loading": "Opening the picture…",
     "unreadable": "This picture does not open in the editor: {{message}}",
+    "tooLarge": "This picture is {{width}} × {{height}} pixels: the image editor holds pictures up to {{max}} pixels a side. Reduced, it opens at the largest size that fits, its proportions kept, and unsaved: nothing is written to the file before ⌘S.",
+    "reduce": "Reduce to {{max}} px",
+    "reduceHint": "Opens the picture reduced to {{max}} pixels on its longest side, its proportions kept. The file stays as it is until you save (⌘S), which writes it at the new size.",
+    "rereadReduced": "{{path}} was written at {{width}} × {{height}}, more than the {{max}} px a picture can have on a side: it is shown reduced, unsaved, the file untouched until ⌘S.",
     "noWebgl": "The image editor draws with WebGL, which this browser did not give it: strokes and fills will not lay as they should. Turn hardware acceleration on, or open the editor in a browser with WebGL 2.",
     "savedBeside": "{{source}} is not a PNG: its edits are saved in {{path}}, which opens in its place. The source is left as it was.",
     "savedBesideStays": "{{source}} is not a PNG: its edits are saved in {{path}}, but a tab already holds that path. {{source}} stays open, still modified.",
@@ -817,7 +821,8 @@
     "needs": {
       "key": "Add a Scenario API key first (Settings › API keys).",
       "float": "This picture holds light in floats (.hdr, .exr): models take and give pictures in bytes, which would cut the light past 1.",
-      "pixels": "The active layer is a group or an adjustment layer: it has no pixels to give the model. Choose a pixel, text or shape layer."
+      "pixels": "The active layer is a group or an adjustment layer: it has no pixels to give the model. Choose a pixel, text or shape layer.",
+      "upscaleRoom": "The picture is already {{max}} pixels on a side, the largest a picture can be: an upscale would add no pixel."
     },
     "layerRegenerate": "Regenerated",
     "layerExtend": "Extended",
@@ -827,6 +832,7 @@
     "landedAside": "“{{name}}” does not come back into its picture, closed since: the result stays in the project ({{files}}).",
     "landFailed": "{{file}} could not be placed in {{picture}}: it stays in the project.",
     "landedMoved": "{{name}}: the picture {{picture}} changed since the edit was prepared; the result is laid at the size and place it had then, not stretched.",
+    "landedFitted": "{{name}}: the model gave back {{width}} × {{height}} px, more than the {{max}} px a picture can have on a side; the picture grows to {{grownWidth}} × {{grownHeight}}, the result reduced to cover it.",
     "notLanded": "{{name}}: the result could not be laid in the picture; its files stay in the project.",
     "changedWhilePrepared": "The picture changed size while Extend was being prepared: it was not grown. Run Extend again.",
     "extendTitle": "Extend the picture",

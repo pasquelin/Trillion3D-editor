@@ -32,8 +32,8 @@ export type HungPanorama = ReturnType<typeof createHungPanorama>
  */
 export type PaintedSkies = {
   lightOf: (path: string) => FloatImage | undefined
-  /** `path` hung by a dome showing it `width` wide, until the release it answers. */
-  hang: (path: string, width: number) => () => void
+  /** `path` hung by a dome, until the release it answers. */
+  hang: (path: string) => () => void
 }
 
 /** Why a file does not hang: it could not be read, or what it holds could not be opened. */
@@ -176,7 +176,7 @@ export function createHungPanorama(
       options.onProblem(wanted, problem, messageOf(error))
     }
     const light = options.painted?.lightOf(wanted)
-    if (light) return hang(paintedPanorama(light, options.maxWidth))
+    if (light) return hang(paintedPanorama(light))
     let bytes: Uint8Array
     try {
       bytes = await options.read(wanted)
@@ -196,10 +196,7 @@ export function createHungPanorama(
   const holdPainted = (wanted: string | null) => {
     if (held?.path === wanted) return
     held?.letGo()
-    held =
-      wanted && options.painted
-        ? { path: wanted, letGo: options.painted.hang(wanted, options.maxWidth) }
-        : null
+    held = wanted && options.painted ? { path: wanted, letGo: options.painted.hang(wanted) } : null
   }
 
   const request = (wanted: string | null) => {

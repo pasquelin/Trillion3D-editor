@@ -469,7 +469,11 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
 - Une image du projet (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.avif`) s'ouvre d'un double-clic
   dans l'**éditeur d'images** : la toile sur le damier de transparence, les règles, la colonne
   d'outils à gauche, la barre d'options à côté et la barre de zoom en bas à droite. Un film, une
-  `.ktx2` ou une `.hdr` restent dans la visionneuse.
+  `.ktx2` ou une `.hdr` restent dans la visionneuse. Une image a 2048 pixels de côté au plus : une
+  plus grande s'ouvre sur un message qui dit sa taille et un bouton **Réduire à 2048 px**, qui
+  l'ouvre réduite, ses proportions gardées. Rien n'est écrit dans le fichier avant ⌘S, qui l'écrit
+  à la nouvelle taille ; un `.ora` à côté reste tel quel, l'image s'ouvrant telle qu'on la voit.
+  Placée dans une autre image, une source plus grande est lue déjà réduite.
 - **Outils**, dans la colonne de gauche ; un groupe montre ses variantes au survol, et chaque bulle
   dit ce que fait l'outil et sa touche :
   - **Curseur** : V le **Déplacement** (le calque actif ; les flèches le décalent d'un pixel, ⇧ de
@@ -822,8 +826,8 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   pas gardés, ce que le journal dit aussi : ils restent dans l'onglet tant qu'il est ouvert. C'est
   l'image qui décide, pas son nom : un ciel renommé en `.png`, ou une image ordinaire renommée en
   `.hdr`, refuse d'être enregistré en disant pourquoi ; redonnez-lui un nom de sa sorte. L'écriture
-  se fait en arrière-plan : la page ne gèle pas, même pour un ciel 8K. Une image en flottants pèse
-  deux ou quatre fois une image ordinaire (128 Mio par calque pour un ciel de 4096 × 2048 en 32
+  se fait en arrière-plan : la page ne gèle pas, même pour un ciel en `.exr`. Une image en flottants
+  pèse deux ou quatre fois une image ordinaire (32 Mio par calque pour un ciel de 2048 × 1024 en 32
   bits) : la mémoire gardée pour annuler la compte ainsi, et tient donc moins de traits. Le ciel qui
   porte l'image — celui de la scène, ou l'onglet du ciel — suit chaque retouche en direct, avant
   tout enregistrement : sa lumière au-delà de 1 éclaire la scène, et le fond du ciel la montre
@@ -837,9 +841,9 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
 - **Nouvelle image** : Fichier › Nouveau, le **+** du Navigateur de contenu dans le dossier des
   images, ou le menu clic droit d'un emplacement de texture (« Nouvelle image ») ou de la source
   d'un ciel (« Nouvelle image de ciel ») : une image vierge d'un format de départ — texture
-  1024², transparente, ciel 2:1 (4096 × 2048), écran, icône, tailles 512 à 4096, ciel 8K, et les
-  cartes neutres d'une matière (normale #8080ff, rugosité grise, masque noir). Depuis un
-  emplacement, elle y est posée et s'ouvre aussitôt dans l'éditeur.
+  1024², transparente, ciel 2:1 (2048 × 1024), écran, icône, tailles 512 et 2048, et les cartes
+  neutres d'une matière (normale #8080ff, rugosité grise, masque noir). Depuis un emplacement, elle
+  y est posée et s'ouvre aussitôt dans l'éditeur.
 - Renommer ou déplacer une image ouverte garde ses retouches, son historique et sa vue. Fermer un
   onglet modifié demande d'enregistrer.
 - **Retouches par IA** (menu Image › Retouches par IA, avec une clé Scenario) : cinq retouches
@@ -867,9 +871,12 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   retouche (« Régénération », « Extension »…) ; il ne remplace aucun pixel et un ⌘Z l'enlève.
   Plusieurs images rendues font plusieurs calques, numérotés. Plus petit ou plus grand que l'image,
   le résultat est étiré pour la couvrir exactement ; Agrandir fait d'abord prendre à l'image la
-  taille du résultat, dans la même étape. Le calque de Régénérer reçoit en masque la sélection d'au
-  moment de la préparation, contour progressif compris : ce que le modèle a changé hors d'elle ne se
-  voit pas, même si la sélection a changé depuis. Si l'image a changé de taille pendant le travail
+  taille du résultat, dans la même étape — 2048 pixels de côté au plus : un résultat plus grand
+  est réduit à la plus grande taille qui tient, et le journal le dit. Une image qui a déjà 2048
+  pixels sur un côté ne peut plus être agrandie : la ligne est grisée, et sa bulle dit pourquoi. Le
+  calque de Régénérer reçoit en masque la sélection d'au moment de la préparation, contour
+  progressif compris : ce que le modèle a changé hors d'elle ne se voit pas, même si la sélection a
+  changé depuis. Si l'image a changé de taille pendant le travail
   (Étendre annulé, un recadrage), le résultat n'est pas étiré : il est posé à la taille et à la
   place qu'il avait, et le journal le dit. Les fichiers de `.ai/` d'une retouche sont effacés
   quand son travail se termine, réussi ou non ; ceux d'une retouche jamais envoyée le sont à

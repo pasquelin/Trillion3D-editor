@@ -2986,8 +2986,6 @@
       "icon": "Icona",
       "texture512": "Texture 512",
       "texture2048": "Texture 2048",
-      "texture4096": "Texture 4096",
-      "sky8192": "Cielo 8K",
       "normal": "Normale piatta",
       "roughness": "Rugosità media",
       "mask": "Maschera nera"
@@ -2995,13 +2993,11 @@
     "imageTemplateHints": {
       "texture": "1024 × 1024 su sfondo bianco: la dimensione di una texture da dipingere",
       "transparent": "1024 × 1024 senza sfondo: un motivo, un decalco, un elemento d’interfaccia",
-      "sky": "4096 × 2048, il panorama 2:1 che un cielo appende dietro la scena",
+      "sky": "2048 × 1024, il panorama 2:1 che un cielo appende dietro la scena",
       "screen": "1920 × 1080 su sfondo bianco: una schermata del titolo, un poster, una cattura ritoccata",
       "icon": "256 × 256 senza sfondo: un’icona di oggetto o di pulsante",
       "texture512": "512 × 512 su sfondo bianco: una piccola texture, leggera in memoria",
       "texture2048": "2048 × 2048 su sfondo bianco: una texture vista da vicino",
-      "texture4096": "4096 × 4096 su sfondo bianco: un terreno, un grande fondale",
-      "sky8192": "8192 × 4096: un cielo nitido anche a schermo intero",
       "normal": "1024 × 1024 in #8080ff: una mappa di normali piatta, da incidere o rilevare",
       "roughness": "1024 × 1024 in grigio medio: una mappa di rugosità da schiarire (opaco) o scurire (lucido)",
       "mask": "1024 × 1024 in nero: una maschera da dipingere di bianco dove l’effetto deve apparire"

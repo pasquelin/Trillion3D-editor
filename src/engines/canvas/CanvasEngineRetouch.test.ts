@@ -238,13 +238,13 @@ describe('the blur brush', () => {
       },
     ])
     // Large enough that the read stays clear of the surface's edges, which it is cut to.
-    const { engine } = await mounted({ ...quartered, width: 4096, height: 4096 }, 'move')
+    const { engine } = await mounted({ ...quartered, width: 2048, height: 2048 }, 'move')
     const textures = texturesFromHere()
     const touched = vi.spyOn(PixelPatches.prototype, 'touch')
     onTestFinished(() => touched.mockRestore())
 
     // A deviation of 12.5 document pixels is 50 of a layer shown at a quarter: twice coarser.
-    engine.retouchAlong([{ x: 2048.55, y: 2048.55 }], 'blur', { ...DEFAULT_BRUSH, size: 200 }, 1)
+    engine.retouchAlong([{ x: 1024.55, y: 1024.55 }], 'blur', { ...DEFAULT_BRUSH, size: 200 }, 1)
 
     expect(passesShown().map(pass => pass.resolution)).toEqual([0.5, 0.5])
     const [read] = regionsRead(0)

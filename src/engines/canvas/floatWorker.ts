@@ -74,8 +74,9 @@ const run = (job: FloatJob, transfer: Transferable[]): Promise<FloatDone> =>
   typeof Worker === 'undefined' ? Promise.resolve(doneOf(job).done) : shared(job, transfer)
 
 /**
- * A float picture's file (`encodeFloatPicture`) written off the window's thread: a sky of
- * 8192 × 4096 is seconds of arithmetic the page would freeze for. Its light is handed over, not
+ * A float picture's file (`encodeFloatPicture`) written off the window's thread: even a sky of
+ * 2048 × 1024, the largest, is 300 to 700 ms of compression in an `.exr` the page would freeze for.
+ * Its light is handed over, not
  * copied — the caller's array is the worker's from then on.
  */
 export async function encodeOffThread(

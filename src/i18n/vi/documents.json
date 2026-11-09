@@ -2986,8 +2986,6 @@
       "icon": "Biểu tượng",
       "texture512": "Texture 512",
       "texture2048": "Texture 2048",
-      "texture4096": "Texture 4096",
-      "sky8192": "Bầu trời 8K",
       "normal": "Pháp tuyến phẳng",
       "roughness": "Độ nhám trung bình",
       "mask": "Mặt nạ đen"
@@ -2995,13 +2993,11 @@
     "imageTemplateHints": {
       "texture": "1024 × 1024 trên nền trắng: kích thước của một texture để vẽ",
       "transparent": "1024 × 1024 không nền: một hoa văn, một decal, một thành phần giao diện",
-      "sky": "4096 × 2048, toàn cảnh 2:1 mà một bầu trời treo phía sau cảnh",
+      "sky": "2048 × 1024, Panorama tỉ lệ 2:1 mà một bầu trời treo phía sau cảnh",
       "screen": "1920 × 1080 trên nền trắng: một màn hình tiêu đề, một áp phích, một ảnh chụp đã chỉnh sửa",
       "icon": "256 × 256 không nền: một biểu tượng vật phẩm hoặc nút bấm",
       "texture512": "512 × 512 trên nền trắng: một texture nhỏ, nhẹ về bộ nhớ",
       "texture2048": "2048 × 2048 trên nền trắng: một texture nhìn gần",
-      "texture4096": "4096 × 4096 trên nền trắng: một địa hình, một bối cảnh lớn",
-      "sky8192": "8192 × 4096: một bầu trời vẫn sắc nét khi toàn màn hình",
       "normal": "1024 × 1024 màu #8080ff: một bản đồ pháp tuyến phẳng, để đào hoặc làm nổi",
       "roughness": "1024 × 1024 màu xám trung bình: một bản đồ độ nhám để làm sáng (mờ) hoặc làm tối (bóng)",
       "mask": "1024 × 1024 màu đen: một mặt nạ để vẽ màu trắng ở nơi hiệu ứng phải hiện"

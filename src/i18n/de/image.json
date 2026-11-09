@@ -2,6 +2,10 @@
   "image": {
     "loading": "Bild wird geöffnet…",
     "unreadable": "Dieses Bild lässt sich im Editor nicht öffnen: {{message}}",
+    "tooLarge": "Dieses Bild misst {{width}} × {{height}} Pixel: Der Bildeditor hält Bilder bis zu {{max}} Pixel Seitenlänge. Verkleinert öffnet es sich in der größtmöglichen Größe, unter Beibehaltung seiner Proportionen und ungespeichert: Vor ⌘S wird nichts in die Datei geschrieben.",
+    "reduce": "Auf {{max}} px verkleinern",
+    "reduceHint": "Öffnet das Bild, auf {{max}} Pixel an seiner längsten Seite verkleinert, unter Beibehaltung seiner Proportionen. Die Datei bleibt unverändert, bis Sie speichern (⌘S), was sie in der neuen Größe schreibt.",
+    "rereadReduced": "{{path}} wurde mit {{width}} × {{height}} geschrieben, mehr als die {{max}} px, die ein Bild an einer Seite haben kann: Es wird verkleinert und ungespeichert angezeigt, die Datei bleibt bis ⌘S unverändert.",
     "noWebgl": "Der Bildeditor zeichnet mit WebGL, das dieser Browser ihm nicht bereitgestellt hat: Striche und Füllungen werden nicht so liegen, wie sie sollten. Aktivieren Sie die Hardwarebeschleunigung oder öffnen Sie den Editor in einem Browser mit WebGL 2.",
     "savedBeside": "{{source}} ist kein PNG: Seine Bearbeitungen werden in {{path}} gespeichert, das an seiner Stelle geöffnet wird. Die Quelle bleibt unverändert.",
     "savedBesideStays": "{{source}} ist kein PNG: Seine Bearbeitungen werden in {{path}} gespeichert, aber ein Tab hält diesen Pfad bereits. {{source}} bleibt geöffnet und weiterhin geändert.",
@@ -817,7 +821,8 @@
     "needs": {
       "key": "Fügen Sie zuerst einen Scenario-API-Schlüssel hinzu (Einstellungen › API-Schlüssel).",
       "float": "Dieses Bild enthält Licht in Gleitkommazahlen (.hdr, .exr): Modelle nehmen und liefern Bilder in Bytes, was das Licht oberhalb von 1 abschneiden würde.",
-      "pixels": "Die aktive Ebene ist eine Gruppe oder eine Einstellungsebene: Sie hat keine Pixel, die dem Modell gegeben werden könnten. Wählen Sie eine Pixel-, Text- oder Formebene."
+      "pixels": "Die aktive Ebene ist eine Gruppe oder eine Einstellungsebene: Sie hat keine Pixel, die dem Modell gegeben werden könnten. Wählen Sie eine Pixel-, Text- oder Formebene.",
+      "upscaleRoom": "Das Bild hat bereits {{max}} Pixel an einer Seite, der größtmöglichen Größe eines Bildes: Eine Vergrößerung würde kein einziges Pixel hinzufügen."
     },
     "layerRegenerate": "Neu generiert",
     "layerExtend": "Erweitert",
@@ -827,6 +832,7 @@
     "landedAside": "„{{name}}“ kommt nicht in sein Bild zurück, das seither geschlossen ist: das Ergebnis bleibt im Projekt ({{files}}).",
     "landFailed": "{{file}} konnte nicht in {{picture}} abgelegt werden: Die Datei bleibt im Projekt.",
     "landedMoved": "{{name}}: Das Bild {{picture}} hat sich geändert, seit die KI-Retusche vorbereitet wurde; das Ergebnis wird in der damaligen Größe und Position eingefügt, ohne gestreckt zu werden.",
+    "landedFitted": "{{name}}: Das Modell hat {{width}} × {{height}} px zurückgegeben, mehr als die {{max}} px, die ein Bild an einer Seite haben kann; das Bild wird auf {{grownWidth}} × {{grownHeight}} vergrößert, und das Ergebnis wird verkleinert, um es zu bedecken.",
     "notLanded": "{{name}}: Das Ergebnis konnte nicht in das Bild eingefügt werden; seine Dateien bleiben im Projekt.",
     "changedWhilePrepared": "Das Bild hat während der Vorbereitung von „Bild erweitern“ seine Größe geändert: Es wurde nicht vergrößert. Starten Sie „Bild erweitern“ erneut.",
     "extendTitle": "Bild erweitern",

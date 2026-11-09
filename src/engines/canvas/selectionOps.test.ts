@@ -197,51 +197,48 @@ describe('combining two regions', () => {
     expect(combineSelections(LEFT, apart, 'intersect', SIZE)).toBeNull()
   })
 
-  it('never lays more than about four million cells, and keeps the shape of the document', () => {
-    const size = { width: 8192, height: 4096 }
-    const half: CanvasSelection = { kind: 'rect', rect: { x: 0, y: 0, width: 4096, height: 4096 } }
+  it('lays a cell a pixel over the largest picture, the whole of it', () => {
+    const size = { width: 2048, height: 1024 }
+    const half: CanvasSelection = { kind: 'rect', rect: { x: 0, y: 0, width: 1024, height: 1024 } }
     const all = combineSelections(half, wholeSelection(size), 'add', size)
 
-    expect(all?.kind).toBe('raster')
-    if (all?.kind !== 'raster') return
-    expect(all.width * all.height).toBeLessThanOrEqual(2048 * 2048)
-    expect(all.width / all.height).toBeCloseTo(2, 2)
-    expect(all.bounds).toEqual({ x: 0, y: 0, width: 8192, height: 4096 })
+    expect(all).toMatchObject({ kind: 'raster', width: 2048, height: 1024 })
+    expect(all?.kind === 'raster' && all.bounds).toEqual({ x: 0, y: 0, width: 2048, height: 1024 })
   })
 
-  // The grid covers what the combine can change, not the picture: on an 8K one, cells fitted to
-  // the whole document were four pixels a side, and a marquee snapped to them.
-  it('decides two small regions of a huge picture pixel by pixel, whatever the mode', () => {
-    const size = { width: 8192, height: 8192 }
-    const one: CanvasSelection = { kind: 'rect', rect: { x: 4001, y: 4003, width: 9, height: 7 } }
-    const other: CanvasSelection = { kind: 'rect', rect: { x: 4005, y: 4006, width: 9, height: 9 } }
+  // The grid covers what the combine can change, not the picture: two small regions of the largest
+  // picture are decided over their own pixels alone.
+  it('decides two small regions of the largest picture pixel by pixel, whatever the mode', () => {
+    const size = { width: 2048, height: 2048 }
+    const one: CanvasSelection = { kind: 'rect', rect: { x: 1001, y: 1003, width: 9, height: 7 } }
+    const other: CanvasSelection = { kind: 'rect', rect: { x: 1005, y: 1006, width: 9, height: 9 } }
     const pixelsOf = (selection: CanvasSelection) =>
       selection?.kind === 'raster' ? [selection.width, selection.height] : null
 
     const added = combineSelections(one, other, 'add', size)
-    expect(selectionBounds(added)).toEqual({ x: 4001, y: 4003, width: 13, height: 12 })
+    expect(selectionBounds(added)).toEqual({ x: 1001, y: 1003, width: 13, height: 12 })
     expect(pixelsOf(added)).toEqual([13, 12])
 
     const bitten = combineSelections(one, other, 'subtract', size)
-    expect(selectionBounds(bitten)).toEqual({ x: 4001, y: 4003, width: 9, height: 7 })
-    expect(holds(bitten, 4004, 4009)).toBe(true)
-    expect(holds(bitten, 4005, 4009)).toBe(false)
+    expect(selectionBounds(bitten)).toEqual({ x: 1001, y: 1003, width: 9, height: 7 })
+    expect(holds(bitten, 1004, 1009)).toBe(true)
+    expect(holds(bitten, 1005, 1009)).toBe(false)
 
     const shared = combineSelections(one, other, 'intersect', size)
-    expect(selectionBounds(shared)).toEqual({ x: 4005, y: 4006, width: 5, height: 4 })
+    expect(selectionBounds(shared)).toEqual({ x: 1005, y: 1006, width: 5, height: 4 })
     expect(pixelsOf(shared)).toEqual([5, 4])
   })
 
-  // Measured at about 35 ms; a pass per cell per cell would take minutes.
-  it('combines and outlines on a 4096² document without stalling', () => {
-    const size = { width: 4096, height: 4096 }
+  // A pass per cell per cell would take minutes.
+  it('combines and outlines on the largest picture, a cell a pixel, without stalling', () => {
+    const size = { width: 2048, height: 2048 }
     const disc: CanvasSelection = {
       kind: 'ellipse',
-      rect: { x: 0, y: 0, width: 4096, height: 4096 },
+      rect: { x: 0, y: 0, width: 2048, height: 2048 },
     }
     const middle: CanvasSelection = {
       kind: 'rect',
-      rect: { x: 1024, y: 1024, width: 2048, height: 2048 },
+      rect: { x: 512, y: 512, width: 1024, height: 1024 },
     }
     const started = performance.now()
 

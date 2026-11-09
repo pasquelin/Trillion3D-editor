@@ -1,6 +1,8 @@
 import { markOf } from '@/core/history'
 import { messageOf } from '@shared/guards'
 import {
+  decodeFloatPicture,
+  encodeFloatPicture,
   floatFormatOf,
   floatHeaderOf,
   isFloatFile,
@@ -18,7 +20,9 @@ import {
   unpackOpenRaster,
 } from '@shared/domain/openRasterFile'
 import type { LayerPixels } from '@/engines/canvas/CanvasEngine'
-import { PNG, type PictureEncoding } from '@/helpers/pictureEncoding'
+import { drawingOf, pngOf, PNG, type PictureEncoding } from '@/helpers/pictureEncoding'
+import { RefusalForPerson } from '@/core/actions/registry'
+import { reduceLinear } from '@/runtime/sky/grading'
 import {
   DEFAULT_CANVAS,
   pixelLayer,
@@ -152,11 +156,13 @@ export function madeBeside(path: string): { folder: string; stem: string } {
 }
 
 /**
- * The largest side a picture opens at — ADS's `MAX_PICTURE_SIDE`. A surface is picture-sized and
- * there is one per layer, so a 12000² photo would ask the GPU for 576 MB before the second layer.
- * Refused rather than shrunk: a smaller copy saved over the original would lose its resolution.
+ * The largest side a picture has, fixed: 2048 — a game's texture, a sky of 2048 × 1024. A surface
+ * is picture-sized and there is one per layer, and its undo, its styles and its selection are held
+ * at that size: 16 MiB a layer in bytes, 64 in floats, so a picture of twenty layers and its undo
+ * fit the card, and nothing on the way needs a mode of its own for larger ones. A larger file
+ * opens only reduced, asked for (`image.open { reduce: true }`), and stays unsaved until ⌘S.
  */
-export const MAX_PICTURE_SIDE = 8192
+export const MAX_PICTURE_SIDE = 2048
 
 /**
  * A picture's size off its header, without decoding a pixel (`pictureSizeOf`); a GIF, an AVIF or a
@@ -247,14 +253,15 @@ type ReadPicture = { state: CanvasState; pixels: LayerPixels[] }
 async function layeredBeside(
   path: string,
   bytes: Uint8Array,
-  stackOnly: boolean,
+  { stackOnly, reduce }: Reading,
 ): Promise<ReadPicture | null> {
   const beside = await layersBeside(path)
   const container =
     beside?.entry.kind === 'file' ? await matching(beside.file, beside.entry, bytes) : null
   if (!container) return null
+  let read: ReadPicture
   try {
-    return canvasFromOra(
+    read = canvasFromOra(
       stackOnly
         ? { stack: openRasterStackOf(container), surfaces: [] }
         : unpackOpenRaster(container),
@@ -263,6 +270,11 @@ async function layeredBeside(
     // A container nothing can read is no reason to refuse the picture it sits beside.
     return null
   }
+  // Past the largest side, its layers are not held: reduced, it opens as the picture it shows —
+  // its texts and shapes would not survive a scale —, the container left as it is beside it.
+  if (!tooLarge(read.state)) return read
+  if (reduce) return null
+  throw new PictureTooLarge(path, read.state)
 }
 
 /**
@@ -270,7 +282,7 @@ async function layeredBeside(
  * pixels are left zipped in its `.ora`.
  */
 export async function readPictureStack(path: string): Promise<CanvasState> {
-  return (await readPicture(path, true)).state
+  return (await readPicture(path, { stackOnly: true })).state
 }
 
 /**
@@ -284,8 +296,11 @@ type ModelRead = { beside: string | null; digest: string; name: string }
 
 const modelReads = new Map<string, ModelRead>()
 
-/** A picture read as a stack, with what its model said of it when it is a model's image. */
-type Read = ReadPicture & { model: ModelRead | null }
+/**
+ * A picture read as a stack, with what its model said of it when it is a model's image, and the
+ * size its file has when it was read reduced (`flatStack`), else null.
+ */
+type Read = ReadPicture & { model: ModelRead | null; reduced: Size | null }
 
 /** A model's image read out of its model now, with what tells a later read whether it changed. */
 async function readModelImage(path: string) {
@@ -303,8 +318,9 @@ async function modelStack(
   path: string,
   bytes: Uint8Array<ArrayBuffer>,
   model: ModelRead,
+  reduce = false,
 ): Promise<Read> {
-  return { ...(await flatStack(path, bytes, model.name)), model }
+  return { ...(await flatStack(path, bytes, model.name, reduce)), model }
 }
 
 /**
@@ -322,34 +338,124 @@ async function fileBytes(path: string): Promise<Uint8Array<ArrayBuffer>> {
     : new Uint8Array(file)
 }
 
-/** One layer holding the picture `bytes`, named `name`, refused past the editor's largest side. */
+/**
+ * A picture past the largest side (`MAX_PICTURE_SIDE`), refused as it opens, with its size: the
+ * person's tab offers to open it reduced, an agent is told how (`image.open { reduce: true }`).
+ */
+export class PictureTooLarge extends RefusalForPerson {
+  constructor(
+    readonly path: string,
+    readonly size: Size,
+  ) {
+    super(
+      `${path} is ${size.width} × ${size.height}: the image editor holds pictures up to ${MAX_PICTURE_SIDE} pixels a side. Open it reduced with image.open { path: "${path}", reduce: true }: it is held unsaved at the largest size that fits, and only image.save writes it over the file`,
+      [
+        i18n.t('image.tooLarge', {
+          width: size.width,
+          height: size.height,
+          max: MAX_PICTURE_SIDE,
+        }),
+      ],
+    )
+  }
+}
+
+const tooLarge = ({ width, height }: Size): boolean =>
+  width > MAX_PICTURE_SIDE || height > MAX_PICTURE_SIDE
+
+/** The largest size of `size`'s proportions within the largest side: a reduced picture's. */
+export function fittedSize({ width, height }: Size): Size {
+  const scale = Math.min(1, MAX_PICTURE_SIDE / Math.max(width, height))
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  }
+}
+
+/**
+ * `bytes`, a picture past the largest side, decoded already reduced to the largest size that fits
+ * (`fittedSize`): a picture of bytes by the browser as it decodes it (`createImageBitmap`, resized,
+ * in high quality), never whole; a float picture decoded, reduced in linear light (`reduceLinear`)
+ * and written again in its own format, laid out afresh at its new size, for the engine to decode.
+ */
+async function reducedBytes(
+  bytes: Uint8Array<ArrayBuffer>,
+  header: Size & Partial<FloatHeader>,
+): Promise<{ bytes: Uint8Array<ArrayBuffer>; size: Size }> {
+  const size = fittedSize(header)
+  if (header.depth) {
+    const light = reduceLinear(decodeFloatPicture(bytes), size.width, size.height)
+    const format = header.exr ? 'exr' : 'rgbe'
+    return { bytes: encodeFloatPicture(format, { ...light, depth: header.depth }).bytes, size }
+  }
+  const bitmap = await createImageBitmap(new Blob([bytes]), {
+    resizeWidth: size.width,
+    resizeHeight: size.height,
+    resizeQuality: 'high',
+  })
+  try {
+    const { canvas, context } = drawingOf(size.width, size.height)
+    context.drawImage(bitmap, 0, 0)
+    return { bytes: await pngOf(canvas), size }
+  } finally {
+    bitmap.close()
+  }
+}
+
+/**
+ * The picture `source` of the project decoded already reduced to fit the largest side, when it is
+ * past it — what a layer born from it draws (Place, a model's answer), never whole on the card;
+ * null for one that fits, or whose size its header does not say, which then loads as it is.
+ */
+export async function fittedPicture(source: string): Promise<ImageBitmap | null> {
+  const bytes = await fileBytes(source)
+  const size = pictureSizeOf(bytes)
+  if (!size || !tooLarge(size)) return null
+  const { width, height } = fittedSize(size)
+  return createImageBitmap(new Blob([bytes]), {
+    resizeWidth: width,
+    resizeHeight: height,
+    resizeQuality: 'high',
+  })
+}
+
+/** How a picture is read: its stack alone (`readPictureStack`); reduced past the largest side. */
+type Reading = { stackOnly?: boolean; reduce?: boolean }
+
+/**
+ * One layer holding the picture `bytes`, named `name`. Past the editor's largest side it is refused
+ * (`PictureTooLarge`) — unless `reduce`, decoded then already reduced (`reducedBytes`): `reduced`
+ * gives the file's own size, and the picture is held unsaved, its file untouched until a save.
+ */
 async function flatStack(
   path: string,
   bytes: Uint8Array<ArrayBuffer>,
   name: string,
-): Promise<ReadPicture> {
+  reduce = false,
+): Promise<ReadPicture & { reduced: Size | null }> {
   // Floats a channel when the file holds them, its depth and layout off its header (the engine
   // decodes its pixels itself); its size alone of any other picture.
   const header: Size & Partial<FloatHeader> = isFloatFile(bytes)
     ? floatHeaderOf(bytes)
     : await measurePicture(bytes)
-  const { width, height, depth, exr } = header
-  if (width > MAX_PICTURE_SIDE || height > MAX_PICTURE_SIDE)
-    throw new Error(
-      `${path} is ${width} × ${height}: the image editor opens pictures up to ${MAX_PICTURE_SIDE} pixels a side`,
-    )
+  const reduced = tooLarge(header) ? { width: header.width, height: header.height } : null
+  if (reduced && !reduce) throw new PictureTooLarge(path, header)
+  const held = reduced ? await reducedBytes(bytes, header) : { bytes, size: header }
+  const { depth, exr } = header
   const layer = pixelLayer('layer-1', name)
   return {
     state: {
       ...DEFAULT_CANVAS,
-      width,
-      height,
+      width: held.size.width,
+      height: held.size.height,
       layers: [layer],
       activeLayerId: layer.id,
       ...(depth ? { depth } : {}),
-      ...(exr ? { exr } : {}),
+      // Its layout names the size it was read at: a reduced one is laid out afresh as it is saved.
+      ...(exr && !reduced ? { exr } : {}),
     },
-    pixels: [{ layerId: layer.id, mask: false, data: bytes }],
+    pixels: [{ layerId: layer.id, mask: false, data: held.bytes }],
+    reduced,
   }
 }
 
@@ -358,14 +464,15 @@ async function flatStack(
  * layer. A model's image keeps no layers — the model holds the picture alone —, its layer named as
  * the model names it.
  */
-async function readPicture(path: string, stackOnly = false): Promise<Read> {
+async function readPicture(path: string, reading: Reading = {}): Promise<Read> {
   if (isModelImage(path)) {
     const { picture, model } = await readModelImage(path)
-    return modelStack(path, picture.bytes, model)
+    return modelStack(path, picture.bytes, model, reading.reduce)
   }
   const bytes = await fileBytes(path)
-  const layered = await layeredBeside(path, bytes, stackOnly)
-  return { ...(layered ?? (await flatStack(path, bytes, stemOf(path)))), model: null }
+  const layered = await layeredBeside(path, bytes, reading)
+  if (layered) return { ...layered, model: null, reduced: null }
+  return { ...(await flatStack(path, bytes, stemOf(path), reading.reduce)), model: null }
 }
 
 /** The openings under way, by path: two callers asking at once read the file once. */
@@ -374,16 +481,20 @@ const opening = new Map<string, Promise<void>>()
 /** The pictures whose tab went while their file was being read: nothing is left to hold them for. */
 const letGo = new Set<string>()
 
-/** Holds `path` as its file says, unless it is held already. */
-export function ensurePicture(path: string): Promise<void> {
+/**
+ * Holds `path` as its file says, unless it is held already. Past the largest side it is refused
+ * (`PictureTooLarge`) — unless `reduce`: held then at the largest size that fits, unsaved, its
+ * file written only by a save.
+ */
+export function ensurePicture(path: string, reduce = false): Promise<void> {
   letGo.delete(path)
   if (canvasEntryOf(path)) return Promise.resolve()
   const known = opening.get(path)
   if (known) return known
   const read = (async () => {
-    const { state, pixels, model } = await readPicture(path)
+    const { state, pixels, model, reduced } = await readPicture(path, { reduce })
     if (letGo.has(path)) return
-    holdCanvas(path, state, pixels)
+    holdCanvas(path, state, pixels, { unsaved: reduced !== null })
     if (model) modelReads.set(path, model)
   })()
   opening.set(path, read)
@@ -786,7 +897,8 @@ const rereadable = (path: string): boolean =>
 
 /**
  * Its file written from outside — an agent's `files.write`, a generator: read again when nothing is
- * unsaved, and the tab's engine rebuilt on it (`holdCanvas` bumps the generation).
+ * unsaved, and the tab's engine rebuilt on it (`holdCanvas` bumps the generation). Past the largest
+ * side it is read reduced, held unsaved, as `image.open { reduce: true }` holds it.
  */
 export async function rereadPicture(path: string): Promise<void> {
   if (!rereadable(path)) return
@@ -797,15 +909,27 @@ export async function rereadPicture(path: string): Promise<void> {
       // A model written around an image left as it was: its tab stays as it is, undo steps and
       // all — nothing decoded.
       if (model.digest === modelReads.get(path)?.digest) return
-      read = await modelStack(path, picture.bytes, model)
-    } else read = await readPicture(path)
+      read = await modelStack(path, picture.bytes, model, true)
+    } else read = await readPicture(path, { reduce: true })
   } catch {
     // Broken or gone from outside: the picture stays as it is shown.
     return
   }
   if (!rereadable(path)) return
-  holdCanvas(path, read.state, read.pixels)
+  holdCanvas(path, read.state, read.pixels, { unsaved: read.reduced !== null })
   if (read.model) modelReads.set(path, read.model)
+  // Written past the largest side, it is shown reduced, unsaved: said, the file being untouched.
+  if (read.reduced)
+    writeLog(
+      'info',
+      'image',
+      i18n.t('image.rereadReduced', {
+        path,
+        width: read.reduced.width,
+        height: read.reduced.height,
+        max: MAX_PICTURE_SIDE,
+      }),
+    )
 }
 
 /**

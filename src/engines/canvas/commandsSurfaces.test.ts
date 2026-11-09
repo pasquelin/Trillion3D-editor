@@ -25,6 +25,7 @@ import {
   flattenKeeping,
   mergeDownKeeping,
   mergeLayersKeeping,
+  removeLayerKeeping,
   resizeCanvasKeeping,
   type StructurePort,
 } from './commandsSurfaces'
@@ -56,7 +57,12 @@ function recordingPort(answers: Partial<Engine> = {}) {
   const calls: string[] = []
   const port: StructurePort = {
     ...inertPort(),
-    keep: ids => (calls.push(`keep:${ids === null ? 'all' : ids.join(',')}`), 'token'),
+    keep: (ids, _owner, departing) => (
+      calls.push(
+        `keep:${ids === null ? 'all' : ids.join(',')}${departing.length ? ` departing:${departing.join(',')}` : ''}`,
+      ),
+      'token'
+    ),
     restore: token => (calls.push(`restore:${token}`), engine.restorable),
     holds: () => engine.restorable,
     release: id => void calls.push(`release:${id}`),
@@ -93,7 +99,7 @@ describe('a structural edit with its pixels', () => {
     expect(merged.layers.map(layer => layer.id)).toEqual(['base'])
     const [back] = undo(merged, history)
     expect(back.layers.map(layer => layer.id)).toEqual(['base', 'ink'])
-    expect(calls).toEqual(['keep:base,base:mask', 'merge:base<ink', 'restore:token'])
+    expect(calls).toEqual(['keep:base,base:mask departing:ink', 'merge:base<ink', 'restore:token'])
   })
 
   it('merges several: draws each into the bottom one, bottom up, keeping only that one', () => {
@@ -103,7 +109,7 @@ describe('a structural edit with its pixels', () => {
 
     expect(merged.layers.map(layer => layer.id)).toEqual(['ink', 'base'])
     undo(merged, history)
-    expect(calls).toEqual(['keep:base,base:mask', 'merge:base<sky', 'restore:token'])
+    expect(calls).toEqual(['keep:base,base:mask departing:sky', 'merge:base<sky', 'restore:token'])
   })
 
   it('runs the pixel half again on redo, against the stack the undo gave back', () => {
@@ -114,7 +120,7 @@ describe('a structural edit with its pixels', () => {
 
     redo(back, undone)
 
-    expect(calls).toEqual(['keep:base,base:mask', 'merge:base<ink'])
+    expect(calls).toEqual(['keep:base,base:mask departing:ink', 'merge:base<ink'])
   })
 
   // Its rule read on the state each apply is handed: a redo, or a jump, never asks `refuses`.
@@ -143,7 +149,7 @@ describe('a structural edit with its pixels', () => {
 
     expect(command.refuses?.(STACK)).toBe(true)
     expect(command.apply(STACK).layers.map(layer => layer.id)).toEqual(['base'])
-    expect(calls).toEqual(['keep:base,base:mask', 'merge:base<ink'])
+    expect(calls).toEqual(['keep:base,base:mask departing:ink', 'merge:base<ink'])
   })
 
   // Brought to the stack, the engine still could not draw it: never a step that does nothing.
@@ -153,7 +159,11 @@ describe('a structural edit with its pixels', () => {
     const history = emptyHistory<CanvasState>()
 
     expect(run(STACK, history, command)).toEqual([STACK, history])
-    expect(calls).toEqual(['keep:base,base:mask', 'merge:base<ink', `release:${command.id}`])
+    expect(calls).toEqual([
+      'keep:base,base:mask departing:ink',
+      'merge:base<ink',
+      `release:${command.id}`,
+    ])
   })
 
   // Laid on a stack the merge no longer gives, a stroke redone after it would land on the wrong
@@ -227,7 +237,7 @@ describe('a structural edit with its pixels', () => {
 
     expect(synced).toEqual([STACK, merged])
     expect(back).toBe(STACK)
-    expect(calls).toEqual(['keep:base,base:mask', 'merge:base<ink', 'restore:token'])
+    expect(calls).toEqual(['keep:base,base:mask departing:ink', 'merge:base<ink', 'restore:token'])
   })
 
   // What an earlier apply kept is not the pixels of a replay that changed nothing.
@@ -243,7 +253,7 @@ describe('a structural edit with its pixels', () => {
 
     expect(command.apply(crushed)).toBe(crushed)
     command.revert(crushed)
-    expect(calls).toEqual(['keep:base,base:mask', 'merge:base<ink'])
+    expect(calls).toEqual(['keep:base,base:mask departing:ink', 'merge:base<ink'])
   })
 
   // Held for a layer the stack never got, a copy's picture would wait for good.
@@ -289,7 +299,7 @@ describe('a structural edit with its pixels', () => {
       return () => void (open -= 1)
     }
     const { keep, restore } = port
-    port.keep = (ids, owner) => (seen.push(open), keep(ids, owner))
+    port.keep = (ids, owner, departing) => (seen.push(open), keep(ids, owner, departing))
     port.restore = token => (seen.push(open), restore(token))
     const both = composed('both', [
       cropKeeping({ x: 0, y: 0, width: 10, height: 10 }, port),
@@ -315,7 +325,7 @@ describe('a structural edit with its pixels', () => {
     const [merged] = run(three, emptyHistory(), mergeLayersKeeping(['base', 'ink', 'sky'], port))
 
     expect(merged.layers.map(layer => layer.id)).toEqual(['base', 'sky'])
-    expect(calls).toEqual(['keep:base,base:mask', 'merge:base<ink'])
+    expect(calls).toEqual(['keep:base,base:mask departing:ink', 'merge:base<ink'])
   })
 
   // Undone without its pixels, the stack would come back over the merged ones: it stays done,
@@ -345,13 +355,30 @@ describe('a structural edit with its pixels', () => {
     expect(first.id).not.toBe(second.id)
   })
 
-  it('flattens into the new layer, keeping nothing: the departed layers come back by themselves', () => {
+  // Held apart, a departed layer's surface was let go past a small budget of its own, and the undo
+  // gave the layer back empty: twenty layers of 2048² flattened came back sixteen empty.
+  it('flattens into the new layer, its keep holding every layer it takes off', () => {
     const { port, calls } = recordingPort()
 
     const [flat] = run(STACK, emptyHistory(), flattenKeeping('flat', 'Background', port))
 
     expect(flat.layers.map(layer => layer.id)).toEqual(['flat'])
-    expect(calls).toEqual(['flatten:flat'])
+    expect(calls).toEqual(['keep: departing:base,ink', 'flatten:flat'])
+  })
+
+  it('deletes a layer, its keep holding it — a group with everything in it', () => {
+    const { port, calls } = recordingPort()
+    const grouped: CanvasState = {
+      ...DEFAULT_CANVAS,
+      layers: [pixelLayer('base', 'Base'), groupLayer('g', 'G', [pixelLayer('a', 'A')])],
+      activeLayerId: 'a',
+    }
+
+    const [left, history] = run(grouped, emptyHistory(), removeLayerKeeping('g', port))
+
+    expect(left.layers.map(layer => layer.id)).toEqual(['base'])
+    undo(left, history)
+    expect(calls).toEqual(['keep: departing:g,a', 'restore:token'])
   })
 
   it('copies the pixels of a group’s every layer into its copy', () => {

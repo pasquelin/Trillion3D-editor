@@ -60,7 +60,7 @@
     "openSource": "Datei öffnen",
     "openSourceHint": "Doppelklicken, um dieses Bild oder dieses Video selbst zu sehen",
     "newSource": "Neues Himmelsbild",
-    "newSourceHint": "Erstellt ein leeres Panorama mit 4096 × 2048 (das 2:1-Format eines Himmels), hängt es an diesen Himmel und öffnet es im Bildeditor: Was Sie darin malen, zeichnet den Himmel der Szene sofort neu, noch vor dem Speichern",
+    "newSourceHint": "Erstellt ein leeres Panorama von 2048 × 1024 (das 2:1-Format eines Himmels), hängt es an diesen Himmel und öffnet es im Bildeditor: Was Sie darin malen, zeichnet den Himmel der Szene sofort neu, noch bevor Sie speichern",
     "generate": "Einen Himmel generieren",
     "generateHint": "Öffnet das Panel Generierung bei der Familie Himmel. Das Panorama wird in Skyboxes abgelegt, und Sie hängen es hier an, wann Sie möchten",
     "sourceGone": "Die Datei dieses Himmels ist nicht mehr im Projekt: Sie wurde verschoben oder gelöscht.",

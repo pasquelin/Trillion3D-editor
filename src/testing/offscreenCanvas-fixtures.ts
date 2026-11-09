@@ -4,8 +4,9 @@ import { decodePng, encodePng } from '@shared/domain/png'
 /**
  * The browser's off-screen canvas as far as the editor draws with one — fills, pixels put, a
  * picture drawn (at its size, or scaled to the nearest pixel, as smoothing off draws), a PNG
- * encoded, a PNG decoded into a bitmap —, in software, for node and jsdom, which have none.
- * `stubOffscreenCanvas` puts it on the global scope; `vi.unstubAllGlobals` takes it back.
+ * encoded, a PNG decoded into a bitmap, resized or not —, in software, for node and jsdom, which
+ * have none. `stubOffscreenCanvas` puts it on the global scope; `vi.unstubAllGlobals` takes it
+ * back.
  */
 
 /** What a 2D context draws from, or puts: its size and straight RGBA pixels. */
@@ -105,10 +106,22 @@ class FakeOffscreenCanvas implements Drawn {
   }
 }
 
-/** A PNG's bitmap, decoded in script: what `drawImage` takes from `createImageBitmap`. */
-async function fakeImageBitmap(blob: Blob): Promise<Drawn & { close: () => void }> {
+/**
+ * A PNG's bitmap, decoded in script: what `drawImage` takes from `createImageBitmap` — resized to
+ * the nearest pixel when the options ask for a size, as a picture decoded already reduced is.
+ */
+async function fakeImageBitmap(
+  blob: Blob,
+  { resizeWidth, resizeHeight }: ImageBitmapOptions = {},
+): Promise<Drawn & { close: () => void }> {
   const { width, height, pixels } = decodePng(new Uint8Array(await blob.arrayBuffer()))
-  return { width, height, data: pixels, close: () => undefined }
+  const close = () => undefined
+  if (!resizeWidth || !resizeHeight) return { width, height, data: pixels, close }
+  const resized = new FakeOffscreenCanvas(resizeWidth, resizeHeight)
+  resized
+    .getContext('2d')
+    ?.drawImage({ width, height, data: pixels }, 0, 0, resizeWidth, resizeHeight)
+  return { width: resizeWidth, height: resizeHeight, data: resized.data, close }
 }
 
 export function stubOffscreenCanvas(): void {

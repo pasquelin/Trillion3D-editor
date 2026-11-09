@@ -217,7 +217,7 @@ Chaque modèle est un document normal, fait uniquement de ce que le moteur et l�
 
 **Essentiels** (5) : Texture, Transparente, Ciel 2:1, Écran, Icône.
 
-**Tailles** (4) : Texture 512, Texture 2048, Texture 4096, Ciel 8K.
+**Tailles** (2) : Texture 512, Texture 2048.
 
 **Cartes de matière** (3) : Normale neutre, Rugosité moyenne, Masque noir.
 

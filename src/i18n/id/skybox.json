@@ -60,7 +60,7 @@
     "openSource": "Buka file",
     "openSourceHint": "Klik dua kali untuk melihat gambar atau video ini sendiri",
     "newSource": "Gambar langit baru",
-    "newSourceHint": "Membuat panorama kosong 4096 × 2048 (format 2:1 untuk langit), menggantungkannya pada langit ini dan membukanya di editor gambar: apa yang Anda lukis langsung menggambar ulang langit adegan, sebelum Anda menyimpan",
+    "newSourceHint": "Membuat panorama kosong 2048 × 1024 (format 2:1 untuk langit), menggantungkannya pada langit ini dan membukanya di editor gambar: apa yang Anda lukis langsung menggambar ulang langit adegan, sebelum Anda menyimpan",
     "generate": "Buat langit",
     "generateHint": "Membuka panel Pembuatan pada famili Langit. Panoramanya akan disimpan di Skyboxes, dan Anda dapat memasangnya di sini kapan pun",
     "sourceGone": "File langit ini tidak lagi ada di proyek: file tersebut telah dipindahkan atau dihapus.",

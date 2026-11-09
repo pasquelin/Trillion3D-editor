@@ -20,6 +20,7 @@ import { openProjectUrl } from '@/vfs/projectUrls'
 import { holdEngine, shownEngine, type ShownEngine } from './canvasHosts'
 import { captionAlong, newCaption, shapeName } from './components/layerWords'
 import { guidePort } from './guidePort'
+import { fittedPicture } from './imageFiles'
 import { layerPort } from './layerPort'
 import { refusalWords } from './layerRules'
 import { pixelPort } from './pixelPort'
@@ -75,6 +76,7 @@ function optionsOf(generation: number): ConstructorParameters<typeof CanvasEngin
     onSelection: selection => toView(at => views().setSelection(at, selection)),
     onHost: size => toView(at => views().setHost(at, size)),
     urlOf: openProjectUrl,
+    fitted: fittedPicture,
     onProblem: (subject, error) =>
       writeLog('warning', 'image', `${path()} — ${subject}: ${messageOf(error)}`),
     onNoWebGL: () => {

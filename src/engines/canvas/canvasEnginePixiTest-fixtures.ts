@@ -684,6 +684,11 @@ const pixiDouble = {
       this.frame = options.frame ?? null
     }
 
+    /** Over a picture already decoded: a bitmap reduced as it was decoded (`drawBitmap`). */
+    static from(source: unknown): { source: unknown } {
+      return new this({ source })
+    }
+
     /**
      * As Pixi sizes a texture: its frame's — as it stands now, a view being framed again and again
      * — or the whole of its source's.

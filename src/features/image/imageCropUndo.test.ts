@@ -3,61 +3,82 @@ import '@/testing/setup-fixtures'
 // First: it doubles Pixi before the actions below pull the engine in.
 import { canvasGpu } from '@/engines/canvas/canvasEngineTest-fixtures'
 import { pictureOnEngine, WALL } from './pictureOnEngine-fixtures'
-import { RendererType } from 'pixi.js'
 import { describe, expect, it } from 'vitest'
+import { allLayers } from '@/engines/canvas/canvasState'
 import { canvasEntryOf } from '@/stores/canvases'
-import { idlePage } from '@/testing/idle-fixtures'
 
 /**
- * Crops of a large picture undone one by one, as an agent drives them — the actions on a real
- * engine, against the Pixi double. One crop of a 2048² picture of five layers weighs more than the
- * card's budget for kept surfaces: before the older keeps moved into the page's memory, only the
- * last crop came undone, and ⌘Z stopped there.
+ * A picture's undo against the card's one budget (`cardBudget.ts`), as an agent drives it — the
+ * actions on a real engine, against the Pixi double, at the largest picture there is, 2048². Every
+ * step either gives its pixels back or says it cannot: none brings a layer back empty.
  */
 
 const { act } = pictureOnEngine({ size: 2048 })
-idlePage()
-
-/** The page idle (`idlePage`): the engine weighs its keeps then, off the edit's path (`whenIdle`). */
-const settled = () => new Promise(resolve => setTimeout(resolve, 0))
 
 const sizeOf = () => {
   const state = canvasEntryOf(WALL)?.state
   return state && `${state.width}×${state.height}`
 }
 
-describe('crops of a large picture', () => {
-  it('all come undone, each giving back the pixels it cut', async () => {
-    // WebGL, where a keep leaves the card for the page: its read gives the bytes back as they lie.
-    canvasGpu().rendererType = RendererType.WEBGL
-    for (const name of ['Two', 'Three', 'Four', 'Five']) await act('image.addLayer', { name })
+/** Whether a live sprite of the tree shows `texture`: a surface in the picture. */
+const shown = (texture: object) =>
+  canvasGpu().sprites.some(
+    sprite => sprite.texture === texture && sprite.parent !== null && !sprite.destroyed,
+  )
+
+const layerIds = () => allLayers(canvasEntryOf(WALL)?.state.layers ?? []).map(layer => layer.id)
+
+/** A picture of `count` layers: the one it opens with, and the rest added. */
+async function layers(count: number): Promise<void> {
+  for (let n = 1; n < count; n += 1) await act('image.addLayer', { name: `Layer ${n + 1}` })
+}
+
+describe('crops of a 2048² picture of five layers', () => {
+  // One crop's copies are 80 MiB: six of them fit the budget, and each undo pours its own back.
+  it('all come undone, each giving back the frame it cut', async () => {
+    await layers(5)
     const sizes: (string | undefined)[] = []
     for (let crop = 1; crop <= 6; crop += 1) {
       sizes.push(sizeOf())
-      // What the card hands back while this crop is the newest: the keep of the crop before it is
-      // read then, once the page is idle after this one, and lays these bytes back on its undo.
-      canvasGpu().pixels = [crop, crop * 2, crop * 3, 255]
       await act('image.crop', { x: 32, y: 32, width: 2048 - crop * 128, height: 2048 - crop * 128 })
-      await settled()
     }
 
-    const laidBack: number[][] = []
     for (let crop = 6; crop >= 1; crop -= 1) {
-      const from = canvasGpu().buffers.length
-
-      const undone = await act('image.undo')
-
-      expect(undone).toMatchObject({ undone: true })
+      expect(await act('image.undo')).toMatchObject({ undone: true })
       expect(sizeOf()).toBe(sizes[crop - 1])
-      laidBack.push(
-        ...canvasGpu()
-          .buffers.slice(from)
-          .map(({ resource }) => [...resource]),
-      )
     }
-    // Every keep but the last crop's was moved off the card — read once the crop after it was
-    // made, so with that crop's bytes — and laid back once per surface: five layers each.
-    const read = (crop: number) => Array.from({ length: 5 }, () => [crop, crop * 2, crop * 3, 255])
-    expect(laidBack).toEqual([5, 4, 3, 2, 1].flatMap(crop => read(crop + 1)))
+  })
+})
+
+describe('a flatten of a 2048² picture undone', () => {
+  // Held in a small pool of their own, sixteen of the twenty surfaces were let go, and the undo
+  // gave those layers back empty, saying nothing.
+  it('gives every one of twenty layers back the very surface it left with', async () => {
+    await layers(20)
+    const before = layerIds()
+    // The surfaces the twenty layers are drawn on, the only pictures of that size shown.
+    const surfaces = canvasGpu().textures.filter(texture => shown(texture))
+    expect(surfaces).toHaveLength(20)
+
+    await act('image.flatten')
+    expect(surfaces.filter(texture => shown(texture))).toEqual([])
+    expect(await act('image.undo')).toMatchObject({ undone: true })
+
+    expect(layerIds()).toEqual(before)
+    expect(surfaces.filter(texture => !texture.destroyed && shown(texture))).toHaveLength(20)
+  })
+
+  // Fifty layers flattened are past the budget: kept while the flatten is the newest step, let go
+  // once a crop follows it — the undo of the crop works, and the history then stops honestly.
+  it('stops the history at a flatten whose layers no longer fit, rather than empty them', async () => {
+    await layers(50)
+    const before = sizeOf()
+    await act('image.flatten')
+    await act('image.crop', { x: 0, y: 0, width: 1024, height: 1024 })
+
+    expect(await act('image.undo')).toMatchObject({ undone: true })
+    expect(sizeOf()).toBe(before)
+    expect(await act('image.undo')).toMatchObject({ undone: false, stopped: expect.anything() })
+    expect(layerIds()).toHaveLength(1)
   })
 })

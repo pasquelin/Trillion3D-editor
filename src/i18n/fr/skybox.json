@@ -60,7 +60,7 @@
     "openSource": "Ouvrir le fichier",
     "openSourceHint": "Double-cliquer pour voir cette image ou cette vidéo elle-même",
     "newSource": "Nouvelle image de ciel",
-    "newSourceHint": "Crée un panorama vierge de 4096 × 2048 (le format 2:1 d’un ciel), l’accroche à ce ciel et l’ouvre dans l’éditeur d’images : ce que vous y peignez redessine aussitôt le ciel de la scène, avant même d’enregistrer",
+    "newSourceHint": "Crée un panorama vierge de 2048 × 1024 (le format 2:1 d’un ciel), l’accroche à ce ciel et l’ouvre dans l’éditeur d’images : ce que vous y peignez redessine aussitôt le ciel de la scène, avant même d’enregistrer",
     "generate": "Générer un ciel",
     "generateHint": "Ouvre le panneau Génération sur la famille Ciel. Le panorama sera rangé dans Skyboxes, et vous l’accrocherez ici quand vous voudrez",
     "sourceGone": "Le fichier de ce ciel n’est plus dans le projet : il a été déplacé ou supprimé.",

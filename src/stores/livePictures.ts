@@ -39,14 +39,14 @@ export function showLivePicture(path: string, png: Uint8Array<ArrayBuffer>): voi
 }
 
 /**
- * The float pictures shown as they are painted, by path: their light, reduced to the widest dome
- * hanging each (`widestHung`), handed to the skies that hang them (`PAINTED_SKIES`) — no file
- * written and read between, which at 8192 × 4096 is seconds of the page's thread at each step.
+ * The float pictures shown as they are painted, by path: their light, handed to the skies that hang
+ * them (`PAINTED_SKIES`) — no file written and read between: an `.exr` of 2048 × 1024 alone is a
+ * third of a second to encode and as much again to decode at each step.
  */
 const lit = new Map<string, FloatImage>()
 
-/** The pictures a sky hangs now: the width each dome hanging it shows it at, one a dome. */
-const hung = new Map<string, number[]>()
+/** The pictures a sky hangs now: how many domes hang each. */
+const hung = new Map<string, number>()
 const hangs = listeners<string>()
 
 /** `path`, a float picture, shows `light` now in the skies that hang it. */
@@ -64,35 +64,28 @@ export function endLivePicture(path: string): void {
   if (before !== undefined || shown) changes.emit(path)
 }
 
-/** How wide the widest dome hanging `path` shows it, or null when no sky hangs it. */
-export function widestHung(path: string): number | null {
-  const widths = hung.get(path)
-  return widths ? Math.max(...widths) : null
-}
+/** Whether a sky hangs `path` now: what its unsaved light is worth reading for. */
+export const isHung = (path: string): boolean => hung.has(path)
 
-/**
- * Told the path of each picture a sky starts to hang, or a wider dome starts to: its unsaved edits
- * may show there, as wide as it shows them.
- */
+/** Told the path of each picture a sky starts to hang: its unsaved edits may show there. */
 export const onSkyHang = hangs.on
 
 /**
  * What a sky's dome reads a painted float picture through (`createHungPanorama`'s `painted`): its
- * light as painted, and the pictures it hangs at the width it shows them, held until let go.
+ * light as painted, and the pictures it hangs, held until let go.
  */
 export const PAINTED_SKIES = {
   lightOf: (path: string): FloatImage | undefined => lit.get(path),
-  hang(path: string, width: number): () => void {
-    const widest = widestHung(path)
-    hung.set(path, [...(hung.get(path) ?? []), width])
-    if (widest === null || width > widest) hangs.emit(path)
+  hang(path: string): () => void {
+    const domes = hung.get(path) ?? 0
+    hung.set(path, domes + 1)
+    if (domes === 0) hangs.emit(path)
     let held = true
     return () => {
       if (!held) return
       held = false
-      const widths = hung.get(path) ?? []
-      widths.splice(widths.indexOf(width), 1)
-      if (widths.length > 0) return
+      const left = (hung.get(path) ?? 1) - 1
+      if (left > 0) return void hung.set(path, left)
       hung.delete(path)
       // Its light is held for no one: a sky hanging it again is handed it anew (`onSkyHang`).
       lit.delete(path)

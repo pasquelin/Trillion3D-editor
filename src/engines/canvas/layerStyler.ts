@@ -40,32 +40,34 @@ type StyleJob = {
   drawSource: (into: RenderTexture, margin: number) => void
 }
 
-/**
- * A shadow's or a glow's matte, blurred, on the level it was blurred at — `stale` once the source
- * it was cut from was drawn again, and drawn again in its own texture.
- */
-type Matte = { texture: RenderTexture; level: number; stale: boolean }
+/** A shadow's or a glow's matte, blurred, on the level it was blurred at. */
+type Matte = { texture: RenderTexture; level: number }
 
 /** What a matte is made from: what the layer leaves bare or the layer, grown, then blurred. */
 type MatteSpec = { bare: boolean; dilate: number; sigma: number }
 
 /**
- * One styled layer's look and everything it is drawn from, each part kept while what made it
- * holds: a slider of the stroke's colour composes again, and nothing else.
+ * One styled layer's look: its composed picture alone, and what it was composed from. What it is
+ * drawn from — the source, the distances, the mattes — is borrowed for the drawing and handed back
+ * (`spares`): kept per layer, they weighed five pictures a styled layer, 82 MiB at 2048² in bytes
+ * and 230 in floats, for a slider that composes again at most a few milliseconds sooner.
  */
 type Look = {
   /** What the tree shows in place of the layer's own sprite (`attach`). */
   sprite: Sprite
   output: RenderTexture | null
-  /** The layer in picture space, with room around it (`styleMargin`). */
-  source: RenderTexture | null
-  sourceKey: string
-  /** The nearest edge of every pixel of `source`, found within `seedsReach` pixels. */
-  seeds: RenderTexture | null
-  seedsReach: number
-  mattes: Map<string, Matte>
   /** What `output` was composed from. */
   key: string
+}
+
+/** What a look is composed from, borrowed for one drawing (`paint`). */
+type Drawing = {
+  /** The layer in picture space, with room around it (`styleMargin`). */
+  source: RenderTexture
+  /** The nearest edge of every pixel of `source`, or null when no style reads it. */
+  seeds: RenderTexture | null
+  mattes: Map<string, Matte>
+  margin: number
 }
 
 /**
@@ -153,16 +155,7 @@ export class LayerStyler {
     }
     const held = this.looks.get(layerId)
     if (held) return held.sprite
-    const look: Look = {
-      sprite: new Sprite(),
-      output: null,
-      source: null,
-      sourceKey: '',
-      seeds: null,
-      seedsReach: 0,
-      mattes: new Map(),
-      key: '',
-    }
+    const look: Look = { sprite: new Sprite(), output: null, key: '' }
     this.looks.set(layerId, look)
     return look.sprite
   }
@@ -189,9 +182,7 @@ export class LayerStyler {
    */
   stale(layerId: string): void {
     const look = this.looks.get(layerId)
-    if (!look) return
-    look.sourceKey = ''
-    look.key = ''
+    if (look) look.key = ''
   }
 
   /** Lets go of `layerId`'s look and all it was drawn from: its layer no longer wears a style. */
@@ -200,8 +191,7 @@ export class LayerStyler {
     if (!look) return
     this.looks.delete(layerId)
     look.sprite.destroy()
-    for (const texture of [look.output, look.source, look.seeds]) texture?.destroy(true)
-    for (const matte of look.mattes.values()) matte.texture.destroy(true)
+    look.output?.destroy(true)
     // The last look gone, the spares would sit on the card for nothing.
     if (this.looks.size === 0) this.passes.spares.release()
   }
@@ -211,49 +201,42 @@ export class LayerStyler {
     this.passes.dispose()
   }
 
-  /** Draws `layerId`'s look again — what of it `job` changed, and nothing else. */
+  /**
+   * Draws `layerId`'s look again when what it is composed from changed: its source, the distances
+   * and the mattes drawn into textures borrowed from the spares, the look composed, and they handed
+   * back — the spares then kept at this drawing's sizes alone (`keepOnly`), what the next drawing
+   * of a stroke on this layer asks for again.
+   */
   paint(layerId: string, job: StyleJob): void {
     const look = this.looks.get(layerId)
     if (!look) return
     const margin = styleMargin(job.styles)
-    const source = this.drawSource(look, job, margin)
-    const reach = distanceReach(job.styles)
-    if (reach === 0) this.dropSeeds(look)
-    else if (reach > look.seedsReach) this.flood(look, source, reach)
-    const specs = mattesOf(job.styles)
-    this.drawMattes(look, source, specs)
-    const key = `${look.sourceKey}|${look.seedsReach}|${job.fill}|${JSON.stringify(job.styles)}`
+    const key = `${job.sourceKey}|${margin}|${job.format}|${job.fill}|${JSON.stringify(job.styles)}`
     if (key === look.key) return
+    const { spares } = this.passes
+    const taken: Size[] = []
+    const borrow = (size: Size, format?: SurfaceFormat): RenderTexture => {
+      taken.push({ width: size.width, height: size.height })
+      return spares.take(size, format)
+    }
+    const size = { width: job.size.width + 2 * margin, height: job.size.height + 2 * margin }
+    const source = borrow(size, job.format)
+    job.drawSource(source, margin)
+    const reach = distanceReach(job.styles)
+    const seeds = reach === 0 ? null : this.flood(source, reach, borrow)
+    const specs = mattesOf(job.styles)
+    const mattes = new Map<string, Matte>()
+    for (const spec of specs.values())
+      if (!mattes.has(matteKey(spec)))
+        mattes.set(matteKey(spec), this.matte(source, seeds, spec, borrow))
     const output = sized(look.output, job.size, job.format)
     look.output = output
     look.sprite.texture = output
-    this.compose(look, { source, output, margin }, job, specs)
+    this.compose(output, { source, seeds, mattes, margin }, job, specs)
     look.key = key
-  }
-
-  /**
-   * The source, drawn again when what it is drawn from changed, and all that was read off it marked
-   * to be drawn again — in the textures it already holds: a stroke on a styled layer changes its
-   * pixels at every dab, and a texture allocated per dab is a stall per dab.
-   */
-  private drawSource(look: Look, job: StyleJob, margin: number): RenderTexture {
-    const sourceKey = `${job.sourceKey}|${margin}|${job.format}`
-    if (look.source && look.sourceKey === sourceKey) return look.source
-    const size = { width: job.size.width + 2 * margin, height: job.size.height + 2 * margin }
-    const source = sized(look.source, size, job.format)
-    job.drawSource(source, margin)
-    look.source = source
-    look.sourceKey = sourceKey
-    look.seedsReach = 0
-    for (const matte of look.mattes.values()) matte.stale = true
-    look.key = ''
-    return source
-  }
-
-  private dropSeeds(look: Look): void {
-    look.seeds?.destroy(true)
-    look.seeds = null
-    look.seedsReach = 0
+    for (const texture of [source, seeds, ...[...mattes.values()].map(matte => matte.texture)])
+      if (texture) spares.give(texture)
+    spares.keepOnly(taken)
   }
 
   /**
@@ -261,9 +244,13 @@ export class LayerStyler {
    * pixel takes the nearest its neighbours know, a jump at a time — `log2(reach)` passes over the
    * source, whatever the picture holds.
    */
-  private flood(look: Look, source: RenderTexture, reach: number): void {
-    let into = sized(look.seeds, source)
-    let spare = this.passes.spares.take(source)
+  private flood(
+    source: RenderTexture,
+    reach: number,
+    borrow: (size: Size) => RenderTexture,
+  ): RenderTexture {
+    let into = borrow(source)
+    let spare = borrow(source)
     this.passes.run('seed', into, { textures: { uSource: source } })
     for (const step of jumpSteps(reach)) {
       this.passes.run('jump', spare, {
@@ -273,78 +260,48 @@ export class LayerStyler {
       ;[into, spare] = [spare, into]
     }
     this.passes.spares.give(spare)
-    look.seeds = into
-    look.seedsReach = reach
+    return into
   }
 
   /**
-   * The mattes the styles read, each drawn where it is stale or new — a new one in the texture of
-   * one no longer read, as a size slider dragged trades one for the next at every move.
-   */
-  private drawMattes(
-    look: Look,
-    source: RenderTexture,
-    specs: ReadonlyMap<LayerStyleKind, MatteSpec>,
-  ): void {
-    const wanted = new Map([...specs.values()].map(spec => [matteKey(spec), spec]))
-    const unread: RenderTexture[] = []
-    for (const [key, matte] of look.mattes) {
-      if (wanted.has(key)) continue
-      unread.push(matte.texture)
-      look.mattes.delete(key)
-    }
-    for (const [key, spec] of wanted) {
-      const held = look.mattes.get(key)
-      if (held && !held.stale) continue
-      look.mattes.set(key, this.matte(look, source, spec, held?.texture ?? unread.pop() ?? null))
-    }
-    for (const texture of unread) texture.destroy(true)
-  }
-
-  /**
-   * One matte, into `into` when it fits: grown and cut at full size, or at half size already when
-   * its blur runs smaller, halved down to the level it is blurred at, then blurred across and down
-   * there. The levels between are borrowed.
+   * One matte: grown and cut at full size, or at half size already when its blur runs smaller,
+   * halved down to the level it is blurred at, then blurred across and down there.
    */
   private matte(
-    look: Look,
     source: RenderTexture,
+    seeds: RenderTexture | null,
     spec: MatteSpec,
-    into: RenderTexture | null,
+    borrow: (size: Size) => RenderTexture,
   ): Matte {
     const plan = blurPlan(spec.sigma)
     const sizes: Size[] = [{ width: source.width, height: source.height }]
     for (let level = 1; level <= plan.level; level += 1)
       sizes.push(halved(sizes[level - 1] ?? source))
-    const size = sizes[plan.level] ?? source
-    const texture = sized(into, size)
     const cut = {
-      uniforms: {
-        uDilate: spec.dilate,
-        uInverse: spec.bare ? 1 : 0,
-        uSeeded: look.seeds ? 1 : 0,
-      },
-      textures: { uSource: source, ...(look.seeds ? { uSeeds: look.seeds } : {}) },
+      uniforms: { uDilate: spec.dilate, uInverse: spec.bare ? 1 : 0, uSeeded: seeds ? 1 : 0 },
+      textures: { uSource: source, ...(seeds ? { uSeeds: seeds } : {}) },
     }
-    const target = (level: number): RenderTexture =>
-      level === plan.level ? texture : this.passes.spares.take(sizes[level] ?? size)
     let level = plan.level === 0 ? 0 : 1
-    let drawn = target(level)
+    let drawn = borrow(sizes[level] ?? source)
     this.passes.run(level === 0 ? 'matte' : 'matteHalf', drawn, cut)
     while (level < plan.level) {
-      const smaller = target(level + 1)
+      const smaller = borrow(sizes[level + 1] ?? source)
       this.passes.run('half', smaller, { textures: { uSource: drawn } })
       this.passes.spares.give(drawn)
       drawn = smaller
       level += 1
     }
-    if (plan.sigma > 0) this.blur(texture, plan)
-    return { texture, level: plan.level, stale: false }
+    if (plan.sigma > 0) this.blur(drawn, plan, borrow)
+    return { texture: drawn, level: plan.level }
   }
 
   /** A Gaussian over `texture`, across into a spare, then down back into it. */
-  private blur(texture: RenderTexture, { sigma, reach }: { sigma: number; reach: number }): void {
-    const spare = this.passes.spares.take(texture)
+  private blur(
+    texture: RenderTexture,
+    { sigma, reach }: { sigma: number; reach: number },
+    borrow: (size: Size) => RenderTexture,
+  ): void {
+    const spare = borrow(texture)
     const uniforms = { uSigma: sigma, uReach: reach }
     this.passes.run('gauss', spare, {
       uniforms: { ...uniforms, uAxis: [1, 0] },
@@ -359,25 +316,25 @@ export class LayerStyler {
 
   /** The look itself: the layer's pixels and each effect, in Photoshop's order (`styleShaders`). */
   private compose(
-    look: Look,
-    { source, output, margin }: { source: RenderTexture; output: RenderTexture; margin: number },
+    output: RenderTexture,
+    { source, seeds, mattes, margin }: Drawing,
     job: StyleJob,
     specs: ReadonlyMap<LayerStyleKind, MatteSpec>,
   ): void {
     const { styles } = job
     const linear = isFloatFormat(job.format)
     const textures: Record<string, RenderTexture> = { uSource: source }
-    if (look.seeds) textures.uSeeds = look.seeds
+    if (seeds) textures.uSeeds = seeds
     const uniforms: Record<string, number | number[]> = {
       uMargin: [margin, margin],
       uFill: job.fill,
-      uSeeded: look.seeds ? 1 : 0,
+      uSeeded: seeds ? 1 : 0,
     }
     // Each matte read where the source point falls, its level's scale taken back to the source's.
     for (const [kind, spec] of specs) {
       const style = styles[kind]
       const matted = MATTED[kind]
-      const matte = look.mattes.get(matteKey(spec))
+      const matte = mattes.get(matteKey(spec))
       if (!style || !matted || !matte) continue
       const { name } = matted
       const across = matte.texture.width * 2 ** matte.level
@@ -392,7 +349,7 @@ export class LayerStyler {
     }
     uniforms.uInnerGlowCentre = styles.innerGlow?.source === 'center' ? 1 : 0
     const stroke = styles.stroke
-    if (stroke?.enabled && look.seeds) {
+    if (stroke?.enabled && seeds) {
       const { outside, inside } = strokeBand(stroke)
       uniforms.uStroke = ink(stroke, linear)
       uniforms.uStrokeBand = [outside, inside]

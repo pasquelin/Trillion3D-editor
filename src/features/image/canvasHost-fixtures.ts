@@ -9,6 +9,18 @@ export function picture(width: number, height: number, red = 255): Uint8Array<Ar
 }
 
 /**
+ * A PNG whose header says `width` × `height` over a single pixel: what reads a size off a header
+ * alone (`pictureSizeOf`) takes it at its word, with none of a picture that large to encode.
+ */
+export function pictureHeader(width: number, height: number): Uint8Array<ArrayBuffer> {
+  const bytes = picture(1, 1)
+  const view = new DataView(bytes.buffer)
+  view.setUint32(16, width)
+  view.setUint32(20, height)
+  return bytes
+}
+
+/**
  * An engine double for the suites: jsdom has no WebGL, so the image actions are tested against
  * what they ask of the engine. Every call is recorded; what a case cares about is laid over.
  */
