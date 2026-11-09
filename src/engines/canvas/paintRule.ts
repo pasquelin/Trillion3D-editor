@@ -18,6 +18,10 @@ export type PaintRefusal =
   | 'paintBusy'
   /** The magic wand's busy: the layer's pixels are not up in its tab yet. */
   | 'readBusy'
+  /** A normal map's: it reads a layer's colours as height, and a mask holds none. */
+  | 'filterMask'
+  /** A filter whose shaders did not compile on this GPU: nothing was drawn, nor written. */
+  | 'filterBroken'
 
 /**
  * Whether `layer` of `state` takes paint, on its pixels or on its mask: never a group, nothing

@@ -25,8 +25,8 @@ import { formatPercent } from '@/helpers/format'
 import { HINT_LEFT, tipFor } from '@/helpers/tooltip'
 import { widestOf } from '@/helpers/widest'
 import { useCommandKey } from '@/hooks/useShortcutLabel'
-import { cropFrameOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
-import { CROP_TOOLS, engineToolOf } from '../imageTools'
+import { cropFrameOf, filteringOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
+import { CROP_TOOLS, engineToolOf, FILTER_TOOLS } from '../imageTools'
 
 /**
  * The brush settings the options bar offers, as a table — ADS's `BRUSH_FIELDS`, each with the
@@ -109,8 +109,9 @@ type ImageToolOptionsProps = {
  * its own: how a selection meets the last one, the brush settings the armed tool reads
  * (`BRUSH_SETTINGS_BY_TOOL`, which the engine reads too), a ring's points, the blur and sharpen
  * brushes' strength, the magic wand's tolerance and contiguity, and Apply and Cancel while a crop
- * frame is drawn. A setting the tool ignores is not greyed, it is gone — and with none, so is
- * the bar. The colours are the column's (`ImageColors`). Each change is the action an agent calls.
+ * frame is drawn — or, alone, while a filter is being set, whatever the tool: the canvas only pans
+ * then. A setting the tool ignores is not greyed, it is gone — and with none, so is the bar. The
+ * colours are the column's (`ImageColors`). Each change is the action an agent calls.
  */
 export function ImageToolOptions({ path, inset }: ImageToolOptionsProps) {
   const { t, i18n } = useTranslation()
@@ -118,6 +119,7 @@ export function ImageToolOptions({ path, inset }: ImageToolOptionsProps) {
     state => toolOf(state, path),
   )
   const framed = useCanvasViews(state => cropFrameOf(state, path) !== null)
+  const filtering = useCanvasViews(state => filteringOf(state, path) !== null)
   const keyOf = useCommandKey()
   const { tool, shape } = engineToolOf(armed)
   const reads = BRUSH_SETTINGS_BY_TOOL[tool]
@@ -126,27 +128,26 @@ export function ImageToolOptions({ path, inset }: ImageToolOptionsProps) {
   const ringed = shape !== null && takesSides(shape)
   // The blur and the sharpen work as hard as their strength, beside the disc they share.
   const retouching = isRetouch(tool)
-  const rowCount = fields.length + (ringed ? 1 : 0) + (retouching ? 1 : 0)
+  const rowCount = filtering ? 0 : fields.length + (ringed ? 1 : 0) + (retouching ? 1 : 0)
   const set = (patch: Record<string, number | string | boolean>) =>
     act('image.setTool', { path, ...patch }, 'ui')
   const size = (value: number) => t('imageTools.sizeValue', { value })
   const reading = (field: BrushSetting, value: number) =>
     field === 'size' ? size(value) : formatPercent(value, i18n.language)
-  const selecting = selectsWith(tool)
+  const selecting = !filtering && selectsWith(tool)
   const wandReading = (value: number, touching: boolean) =>
     [
       t('imageTools.toleranceValue', { value }),
       t(touching ? 'imageTools.contiguousValue' : 'imageTools.everywhereValue'),
     ].join(' · ')
+  const answers = filtering ? FILTER_TOOLS : tool === 'crop' && framed ? CROP_TOOLS : []
   const tools = selecting
     ? [...SELECTION_MODE_ITEMS]
-    : tool === 'crop' && framed
-      ? CROP_TOOLS.map(entry => ({ ...entry, shortcut: keyOf(entry.command) }))
-      : []
+    : answers.map(entry => ({ ...entry, shortcut: keyOf(entry.command) }))
   // Apply and Cancel are their commands' menu rows, as their keys are.
   const press = (id: string): void => {
-    const crop = CROP_TOOLS.find(entry => entry.id === id)
-    if (crop) runCommand(crop.command)
+    const answer = answers.find(entry => entry.id === id)
+    if (answer) runCommand(answer.command)
     else if (isSelectionMode(id)) set({ selectionMode: id })
   }
 
@@ -226,7 +227,7 @@ export function ImageToolOptions({ path, inset }: ImageToolOptionsProps) {
               )}
             />
           )}
-          {tool === 'wand' && (
+          {tool === 'wand' && !filtering && (
             <ToggleMenu
               icon={mdiAutoFix}
               scId="image.wand"

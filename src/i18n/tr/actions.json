@@ -502,7 +502,12 @@
       "setAdjustment": "Bir düzeltme katmanını ayarla",
       "rotate": "Bir görüntüyü döndür",
       "flip": "Bir görüntüyü veya katmanları aynala",
-      "resizeImage": "Bir görüntünün boyutunu değiştir (yeniden örnekle)"
+      "resizeImage": "Bir görüntünün boyutunu değiştir (yeniden örnekle)",
+      "applyFilter": "Apply a filter to a picture",
+      "repeatFilter": "Apply the last filter again",
+      "showFilter": "Set a filter on a picture",
+      "setFilter": "Change the settings of the filter being set",
+      "cancelFilter": "Abandon the filter being set"
     },
     "sound": {
       "setRealtime": "Gerçek zamanlı ses",

@@ -8,7 +8,7 @@ import {
   translateSelection,
   wholeSelection,
 } from '@/engines/canvas/selectionOps'
-import { selectionOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
+import { filteringOf, selectionOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { noProject } from '@/stores/project'
 import {
   COORDINATE,
@@ -137,13 +137,19 @@ export const SELECTION_ACTIONS: ActionDef[] = [
     name: 'image.deselect',
     title: 'actions.image.deselect',
     description:
-      'Drops the selection of a picture, and the crop frame when one is drawn (Esc in its tab): the brush reaches the whole layer again. Not an undo step.',
+      'Drops the selection of a picture, and the crop frame when one is drawn (Esc in its tab): the brush reaches the whole layer again. While a filter is being set (image.showFilter), lets go of that filter alone, as image.cancelFilter does, and keeps the selection it was cut to. Not an undo step.',
     input: withPath({}),
     risk: 'read',
     unavailable: noProject,
     run: ({ path }) => {
       const chosen = openPathOf(path)
-      useCanvasViews.getState().setCropFrame(chosen, null)
+      const views = useCanvasViews.getState()
+      // Esc takes off what is on top first: the filter being set over its selection.
+      if (filteringOf(views, chosen)) {
+        views.setFiltering(chosen, null)
+        return report(chosen)
+      }
+      views.setCropFrame(chosen, null)
       return selected(chosen, null)
     },
   }),

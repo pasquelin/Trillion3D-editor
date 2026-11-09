@@ -67,12 +67,17 @@ export type BindingOverrides = Partial<Record<CommandId, Signature>>
 
 /**
  * What ships away from macOS, read UNDER the user's remaps: every chord reads the same once `Meta`
- * means Ctrl, but for the bookmarks, which a Mac places with its own Control key (`Ctrl+`, a
- * spelling only a Mac produces) because ⌘ and a digit pick a browser tab there.
+ * means Ctrl, but for those a Mac makes with its own Control key (`Ctrl+`, a spelling only a Mac
+ * produces): the bookmarks, because ⌘ and a digit pick a browser tab there, and Last filter —
+ * Photoshop's ⌃⌘F is a Mac's full screen, ⌥⌘F Chrome's web search there: ⌃⌥F, the very keys
+ * Ctrl+Alt+F is pressed with elsewhere.
  */
-const AWAY_FROM_MAC: BindingOverrides = Object.fromEntries(
-  BOOKMARK_DIGITS.map(digit => [`scene.bookmarkSet${digit}`, `Meta+Digit${digit}`]),
-)
+const AWAY_FROM_MAC: BindingOverrides = {
+  ...Object.fromEntries(
+    BOOKMARK_DIGITS.map(digit => [`scene.bookmarkSet${digit}`, `Meta+Digit${digit}`]),
+  ),
+  'canvas.lastFilter': 'Alt+Meta+KeyF',
+}
 
 /**
  * What a Mac moves: ⌥⌘D shows and hides the Dock before any page hears it, and F11 shows the
@@ -102,20 +107,43 @@ export function bindingOf(id: CommandId, overrides: BindingOverrides): Signature
  */
 const KEY_ALIASES: Partial<Record<Signature, Signature>> = { Backspace: 'Delete' }
 
-/** The command a signature fires on one surface, scoped because only one surface listens. */
+/**
+ * Commands of one surface that share a chord because they never answer at once: a crop frame and
+ * a filter being set are never both pending, so ⏎ applies whichever is.
+ */
+const IN_TURN: readonly (readonly CommandId[])[] = [['canvas.cropApply', 'canvas.filterApply']]
+
+/** Whether two commands of one surface may share a chord, never answering at once. */
+export const inTurn = (one: CommandId, other: CommandId): boolean =>
+  IN_TURN.some(group => group.includes(one) && group.includes(other))
+
+/**
+ * The commands a signature fires on one surface, scoped because only one surface listens: one, or
+ * those that take turns on it (`IN_TURN`), the first that answers taking the key.
+ */
+export function commandsFor(
+  signature: Signature,
+  scope: CommandScope,
+  overrides: BindingOverrides,
+): readonly CommandId[] {
+  const bound = (wanted: Signature): CommandId[] =>
+    COMMAND_REGISTRY.filter(
+      descriptor => descriptor.scope === scope && bindingOf(descriptor.id, overrides) === wanted,
+    ).map(descriptor => descriptor.id)
+
+  // The alias is tried second, so a scope that binds the pressed key outright still wins.
+  const own = bound(signature)
+  const alias = KEY_ALIASES[signature]
+  return own.length > 0 || !alias ? own : bound(alias)
+}
+
+/** The first command a signature fires on one surface. */
 export function commandFor(
   signature: Signature,
   scope: CommandScope,
   overrides: BindingOverrides,
 ): CommandId | null {
-  const bound = (wanted: Signature): CommandId | null =>
-    COMMAND_REGISTRY.find(
-      descriptor => descriptor.scope === scope && bindingOf(descriptor.id, overrides) === wanted,
-    )?.id ?? null
-
-  // The alias is tried second, so a scope that binds the pressed key outright still wins.
-  const alias = KEY_ALIASES[signature]
-  return bound(signature) ?? (alias ? bound(alias) : null)
+  return commandsFor(signature, scope, overrides)[0] ?? null
 }
 
 /**
@@ -145,6 +173,7 @@ export function conflicts(overrides: BindingOverrides): readonly CommandId[] {
       const contested = sharing.some(
         other =>
           other.id !== descriptor.id &&
+          !inTurn(other.id, descriptor.id) &&
           (other.scope === descriptor.scope ||
             other.scope === 'global' ||
             descriptor.scope === 'global'),

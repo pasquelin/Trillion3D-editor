@@ -502,7 +502,12 @@
       "setAdjustment": "Definir uma camada de ajuste",
       "rotate": "Girar uma imagem",
       "flip": "Espelhar uma imagem ou camadas",
-      "resizeImage": "Redimensionar uma imagem (reamostrar)"
+      "resizeImage": "Redimensionar uma imagem (reamostrar)",
+      "applyFilter": "Apply a filter to a picture",
+      "repeatFilter": "Apply the last filter again",
+      "showFilter": "Set a filter on a picture",
+      "setFilter": "Change the settings of the filter being set",
+      "cancelFilter": "Abandon the filter being set"
     },
     "sound": {
       "setRealtime": "Som em tempo real",

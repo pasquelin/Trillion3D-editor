@@ -64,12 +64,13 @@ afterEach(() => {
 })
 
 describe('an agent painting a layer whose transparency is locked', () => {
-  it('keeps each pixel’s alpha through a stroke, a fill and a blur', async () => {
+  it('keeps each pixel’s alpha through a stroke, a fill, a blur and a filter', async () => {
     await act('image.setLayer', { locked: { alpha: true } })
     const asks: [string, Record<string, unknown>][] = [
       ['image.paintStroke', { points: [{ x: 20, y: 20 }] }],
       ['image.fill', { color: '#00ff00' }],
       ['image.blurStroke', { points: [{ x: 20, y: 20 }] }],
+      ['image.applyFilter', { filter: 'offset', horizontal: 8 }],
     ]
 
     for (const [name, input] of asks) {

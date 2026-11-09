@@ -4,7 +4,7 @@ import type { BrushSettings } from './brush'
 import type { CanvasTool } from './canvasTool'
 import type { BrushTarget } from './canvasEngineSupport1'
 import type { RetouchEffect } from './retouch'
-import { CanvasPictures } from './CanvasPictures'
+import { CanvasFilters } from './CanvasFilters'
 import type { PaintRefusal } from './paintRule'
 
 export { BLEND_BY_MODE } from './canvasEngineSupport1'
@@ -17,7 +17,7 @@ export type { LayerPixels } from './canvasEngineSupport1'
 /** The tools a stroke can be laid with by call: the three that lay a disc where the hand goes. */
 export type StrokeTool = Extract<CanvasTool, 'brush' | 'pencil' | 'eraser'>
 
-export class CanvasEngine extends CanvasPictures {
+export class CanvasEngine extends CanvasFilters {
   /**
    * Moves the engine's surface — its canvas, its overlay, what the pointer and the wheel tell it —
    * into another element, its textures untouched. The editor's addition: a picture's tab is laid

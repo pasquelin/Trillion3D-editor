@@ -502,7 +502,12 @@
       "setAdjustment": "ضبط طبقة تعديل",
       "rotate": "تدوير صورة",
       "flip": "قلب صورة أو طبقات",
-      "resizeImage": "تغيير حجم صورة (إعادة أخذ العينات)"
+      "resizeImage": "تغيير حجم صورة (إعادة أخذ العينات)",
+      "applyFilter": "Apply a filter to a picture",
+      "repeatFilter": "Apply the last filter again",
+      "showFilter": "Set a filter on a picture",
+      "setFilter": "Change the settings of the filter being set",
+      "cancelFilter": "Abandon the filter being set"
     },
     "sound": {
       "setRealtime": "الصوت في الوقت الفعلي",

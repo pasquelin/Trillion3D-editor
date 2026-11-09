@@ -701,6 +701,18 @@
     "hlodLayerNew": {
       "title": "新建 HLOD 层",
       "help": "打开“新建文档”窗口，用于创建 HLOD 图层：设置其名称、起始模板及其文件夹"
+    },
+    "canvasLastFilter": {
+      "title": "Last filter",
+      "help": "Applies the last filter again, with the same settings, to the active layer or the selection."
+    },
+    "canvasFilterApply": {
+      "title": "Apply the filter",
+      "help": "Applies the filter being set, as the picture shows it, to the active layer or the selection, as one undo step."
+    },
+    "canvasFilterCancel": {
+      "title": "Abandon the filter",
+      "help": "Takes the filter being set away without changing anything: the layer gets its pixels back, the selection stays. Esc does the same."
     }
   },
   "keys": {
