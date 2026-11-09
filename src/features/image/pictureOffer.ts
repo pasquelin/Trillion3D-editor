@@ -1,17 +1,21 @@
 import { create } from 'zustand'
 import { AI_FOLDER } from '@shared/domain/project'
-import { encodePng, type RgbaImage } from '@shared/domain/png'
+import { RefusalForPerson } from '@/core/actions/registry'
 import type { CanvasSelection } from '@/engines/canvas/canvasSelection'
-import { layerById, type CanvasState } from '@/engines/canvas/canvasState'
+import { layerById, type CanvasState, type Rect } from '@/engines/canvas/canvasState'
 import type { Size } from '@/engines/core/geometry'
 import { splitName } from '@/features/content/fileOps'
 import type { GenerationInput } from '@/generation/generationInputs'
 import { projectPathsOf } from '@/services/provider/assetInputs'
-import { canvasEntryOf, canvasPathOf } from '@/stores/canvases'
+import { useFrontPath } from '@/features/shell/documents'
+import { drawingOf, pngOf } from '@/helpers/pictureEncoding'
+import { newId } from '@/helpers/ids'
+import { canvasEntryOf, canvasPathOf, useCanvases } from '@/stores/canvases'
 import { projectFs } from '@/stores/project'
 import { basename, joinPath } from '@/vfs/types'
 import type { AiEdit } from './aiEdits'
 import { readyCanvasHost, type CanvasHost } from './canvasHosts'
+import { heldFor, refusalText, refusalTip, refusedBy } from './layerRules'
 
 /**
  * What a picture hands the Generator: its pixels, written as a file the generation names
@@ -26,6 +30,8 @@ export type PictureSource = 'picture' | 'layer'
 export const PICTURE_SOURCES: readonly PictureSource[] = ['picture', 'layer']
 
 export type PictureOffer = {
+  /** Its own, in its files' names: two offers never write over each other's (`offerFile`). */
+  id: string
   /** The picture's reading (`CanvasEntry.generation`): what its result lands in. */
   generation: number
   from: PictureSource
@@ -40,7 +46,16 @@ export type PictureOffer = {
    * mask, as prepared, whatever is selected since.
    */
   selection?: Exclude<CanvasSelection, null>
+  /**
+   * A model edit's picture as it was prepared: its frame — its size, and where it stands in the
+   * picture as it was before the edit grew it (Extend), at 0, 0 otherwise — and that picture's
+   * size. The result covers the picture only while it keeps that frame (`aiLanding.ts`).
+   */
+  prepared?: { frame: Rect; before: Size }
 }
+
+/** A new offer's id: a few letters, unique among the offers of a session and of its files. */
+export const offerId = (): string => newId().slice(0, 8)
 
 export const usePictureOffer = create<{ offer: PictureOffer | null }>(() => ({ offer: null }))
 
@@ -53,12 +68,16 @@ export function standingOffer(): PictureOffer | null {
   return offer && canvasPathOf(offer.generation) !== null ? offer : null
 }
 
-/** The offer of the picture held at `path`, or null: none, or another picture's. */
-export function offerOf(
-  offer: PictureOffer | null,
-  generation: number | null,
-): PictureOffer | null {
-  return offer && offer.generation === generation ? offer : null
+/**
+ * The offer of the picture in front of the image editor — what its Generator shows and sends —,
+ * or null: none, or another picture's.
+ */
+export function useFrontOffer(): PictureOffer | null {
+  const picture = useFrontPath('image')
+  const reading = useCanvases(state =>
+    picture === null ? null : (state.entries[picture]?.generation ?? null),
+  )
+  return usePictureOffer(({ offer }) => (offer && offer.generation === reading ? offer : null))
 }
 
 /** What an offer hands the Generator, as its Sources section lists them: the pixels, then the mask. */
@@ -85,40 +104,17 @@ export function dropOfferedFile(path: string): boolean {
 }
 
 /**
- * Where the file `what` of the picture at `picture` is written (`AI_FOLDER`, which Images never
- * lists): `.ai/Wall regenerate mask.png`. One file per picture and per use, written over by the
- * next: they are uploaded the moment a generation is sent.
+ * Where the file `what` of the offer `id` of the picture at `picture` is written (`AI_FOLDER`,
+ * which Images never lists): `.ai/Wall regenerate mask 3f9a2c1d.png` — the offer's own, so that
+ * two pictures of one name, or a second edit, never write over a file a job has yet to upload.
  */
-export const offerFile = (picture: string, what: string): string =>
-  joinPath(AI_FOLDER, `${splitName(basename(picture))[0]} ${what}.png`)
-
-/**
- * `image` laid over a transparent picture of `size`, its top-left corner at `left`, `top`: a
- * layer's pixels (`layerPictures` reads only the part of the picture it covers) as a picture of
- * the whole, where the model's answer lands back in place.
- */
-export function placedIn(
-  size: Size,
-  { left, top, image }: { left: number; top: number; image: RgbaImage },
-): RgbaImage {
-  const pixels = new Uint8ClampedArray(size.width * size.height * 4)
-  const from = Math.max(0, -left)
-  const to = Math.min(image.width, size.width - left)
-  for (let row = 0; row < image.height && to > from; row += 1) {
-    const y = top + row
-    if (y < 0 || y >= size.height) continue
-    const start = (row * image.width + from) * 4
-    pixels.set(
-      image.pixels.subarray(start, start + (to - from) * 4),
-      (y * size.width + left + from) * 4,
-    )
-  }
-  return { width: size.width, height: size.height, pixels }
-}
+export const offerFile = (picture: string, what: string, id: string): string =>
+  joinPath(AI_FOLDER, `${splitName(basename(picture))[0]} ${what} ${id}.png`)
 
 /**
  * The pixels handed over, as a PNG: the picture as its tab shows it, or the active layer alone as
- * it shows — placed, masked and graded — over a transparent picture of the same size.
+ * it shows — placed, masked and graded, read alone (`layerPicture`) — laid by the browser over a
+ * transparent picture of the same size, where the model's answer lands back in place.
  */
 export async function snapshotOf(
   host: CanvasHost,
@@ -131,27 +127,46 @@ export async function snapshotOf(
     if (!flat) throw unready
     return flat
   }
-  const pictures = host.layerPictures()
-  if (!pictures) throw unready
+  const { canvas, context } = drawingOf(state.width, state.height)
   const active = layerById(state, state.activeLayerId)
-  for (const picture of pictures)
-    if (picture.layerId === active?.id) return encodePng(placedIn(state, picture))
-  // Drawn nowhere — nothing painted on it yet: what is handed is what it shows, nothing.
-  const { width, height } = state
-  return encodePng({ width, height, pixels: new Uint8ClampedArray(width * height * 4) })
+  if (active) {
+    const picture = host.layerPicture(active.id)
+    if (!picture) throw unready
+    const { image, left, top } = picture
+    // Drawn nowhere — nothing painted on it yet: what is handed is what it shows, nothing.
+    if (image.width > 0 && image.height > 0)
+      context.putImageData(
+        new ImageData(image.pixels.slice(), image.width, image.height),
+        left,
+        top,
+      )
+  }
+  return pngOf(canvas)
 }
 
 /**
- * The offer's pixels taken again, as a generation that names them is sent: a plain source is the
- * picture as it is when Generate is pressed, not as it was when it was chosen. A model edit's are
- * left as prepared — its mask was drawn for those pixels.
+ * The offer a generation sending `body` hands over, as it is sent: a plain source's pixels taken
+ * again — the picture as it is when Generate is pressed, not as it was when it was chosen —, a
+ * model edit's left as prepared, its mask drawn for those pixels. Refused for an active layer that
+ * can no longer be handed — a group or an adjustment armed since —, whose transparent picture a
+ * model would be paid for. Answers the offer sent, which its job is claimed for
+ * (`claimForPicture`) — read before the send: another may stand once it is over —, or null for a
+ * body that names none.
  */
-export async function refreshOffer(body: Record<string, unknown>): Promise<void> {
+export async function refreshOffer(body: Record<string, unknown>): Promise<PictureOffer | null> {
   const offer = standingOffer()
-  if (!offer || offer.edit !== null || !projectPathsOf(body).has(offer.image)) return
+  if (!offer || !projectPathsOf(body).has(offer.image)) return null
   const at = canvasPathOf(offer.generation)
-  if (!at) return
+  if (offer.edit !== null || !at) return offer
   const host = await readyCanvasHost(at)
   const state = canvasEntryOf(at)?.state
-  if (state) await projectFs().write(offer.image, await snapshotOf(host, state, offer.from))
+  if (!state) return offer
+  const refused =
+    offer.from === 'layer' ? refusedBy('sendLayer', heldFor('sendLayer', at, state)) : null
+  if (refused)
+    throw new RefusalForPerson(`Not sent: ${refusalText(refused.refusal, refused.layer)}`, [
+      refusalTip(refused),
+    ])
+  await projectFs().write(offer.image, await snapshotOf(host, state, offer.from))
+  return offer
 }

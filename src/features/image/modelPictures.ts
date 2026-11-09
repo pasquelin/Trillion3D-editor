@@ -7,6 +7,7 @@ import {
 import {
   editSource,
   inSourceTurn,
+  notCompiledWhy,
   rewriteSource,
   type Recompiled,
 } from '@/features/character/sourceFile'
@@ -205,9 +206,11 @@ export async function writeModelPicture(
       await editSource(model, models, rewrite)
       written()
     })
-    for (const { error } of compiles)
-      if (error)
-        writeLog('warning', 'image', i18n.t('image.modelImageNotCompiled', { path, reason: error }))
+    for (const compiled of compiles)
+      if (compiled.error) {
+        const reason = (await notCompiledWhy(compiled)).join(' ')
+        writeLog('warning', 'image', i18n.t('image.modelImageNotCompiled', { path, reason }))
+      }
     return compiles
   })
 }

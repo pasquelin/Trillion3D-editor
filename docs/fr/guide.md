@@ -847,8 +847,9 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   - **Régénérer la sélection** : le modèle de retouche interne (inpaint) repeint la sélection. La
     sélection devient le masque : blanc repeint, noir gardé, et le contour progressif reste en gris.
   - **Étendre l'image…** : une fenêtre demande de combien de pixels grandit chaque côté et montre la
-    taille d'arrivée. Le cadre grandit aussitôt (une étape d'annulation, la nouvelle bordure
-    transparente), puis le modèle d'extension (outpaint) reçoit l'image et le masque de la bordure.
+    taille d'arrivée. Le modèle d'extension (outpaint) reçoit l'image et le masque de la bordure,
+    puis le cadre grandit (une étape d'annulation, la nouvelle bordure transparente). Si une étape
+    échoue, l'image reste comme elle était.
   - **Détourer**, **Agrandir les pixels** (×2, ×4 ou ce que le modèle propose) et **Vectoriser**
     (redessiné en aplats, rendu en pixels) : l'image aplatie, sans masque.
 
@@ -867,7 +868,9 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   le résultat est étiré pour la couvrir exactement ; Agrandir fait d'abord prendre à l'image la
   taille du résultat, dans la même étape. Le calque de Régénérer reçoit en masque la sélection d'au
   moment de la préparation, contour progressif compris : ce que le modèle a changé hors d'elle ne se
-  voit pas, même si la sélection a changé depuis. Les fichiers de `.ai/` d'une retouche sont effacés
+  voit pas, même si la sélection a changé depuis. Si l'image a changé de taille pendant le travail
+  (Étendre annulé, un recadrage), le résultat n'est pas étiré : il est posé à la taille et à la
+  place qu'il avait, et le journal le dit. Les fichiers de `.ai/` d'une retouche sont effacés
   quand son travail se termine, réussi ou non ; ceux d'une retouche jamais envoyée le sont à
   l'ouverture du projet, après un jour. Ni le jeu exporté ni le zip du projet ne les emportent. Une
   image fermée entre-temps ne reçoit rien : le résultat reste dans `Images/` et le journal le dit.

@@ -246,7 +246,7 @@ export function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer
       'No crop frame is drawn: draw one with the crop tool first (image.crop also takes x, y, width and height)',
     noGuides: `${name} has no guide: pull one off a ruler first`,
     sizeRange: `That size is outside what a picture holds: 1 to ${MAX_PICTURE_SIDE} pixels a side`,
-    sizeSame: `${name} already is that size: there is nothing to resample`,
+    sizeSame: `${name} already is that size: nothing would change`,
     positionLocked: `${name}’s position is locked: unlock it, or leave it out of the layers moved`,
     flat: 'The picture already is one plain layer: there is nothing to flatten',
     removeLast: `Deleting ${name} would leave no layer to paint on: a picture keeps at least one`,

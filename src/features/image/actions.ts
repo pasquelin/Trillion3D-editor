@@ -50,7 +50,7 @@ import {
 } from './imageFiles'
 import { ImageTemplate, imageStart } from './imageTemplates'
 import { IMAGE_TOOL_IDS } from './imageTools'
-import { filledPng } from './pictureEncoding'
+import { filledPng } from '@/helpers/pictureEncoding'
 import { PICTURE_KINDS } from './pictureKinds'
 import { LAYER_ACTIONS } from './layerActions'
 import { MASK_ACTIONS } from './maskActions'

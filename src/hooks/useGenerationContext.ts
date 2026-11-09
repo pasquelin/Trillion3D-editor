@@ -12,9 +12,7 @@ import {
 import { resolveCapability, type CapabilityChoice } from '@/generation/capabilityResolver'
 import { act } from '@/core/actions/registry'
 import { useContentStore } from '@/features/content/contentStore'
-import { offeredInputs, offerOf, usePictureOffer } from '@/features/image/pictureOffer'
-import { useFrontPath } from '@/features/shell/documents'
-import { useCanvases } from '@/stores/canvases'
+import { offeredInputs, useFrontOffer } from '@/features/image/pictureOffer'
 import { useGeneration } from '@/stores/generation'
 import { latestGenerationIds, useJobs } from '@/stores/jobs'
 import { useProjectStore } from '@/stores/project'
@@ -48,12 +46,8 @@ export function useGenerationContext(forced: AiRoleId | null): GenerationContext
   // The open project's own results: another project's files are not paths of this one.
   const projectPath = useProjectStore(state => state.record?.id ?? null)
   const produced = useJobs(state => latestGenerationIds(state, projectPath))
-  // The picture in front's reading: an offer is its own while that picture is in front alone.
-  const picture = useFrontPath('image')
-  const reading = useCanvases(state =>
-    picture === null ? null : (state.entries[picture]?.generation ?? null),
-  )
-  const offer = usePictureOffer(state => offerOf(state.offer, reading))
+  // An offer is the picture in front's own while that picture is in front alone.
+  const offer = useFrontOffer()
   const offered = useMemo(() => (offer ? offeredInputs(offer) : NOTHING_OFFERED), [offer])
 
   const inputs = useMemo(

@@ -1,5 +1,12 @@
 import { Container, Rectangle, type Renderer, RenderTexture, Sprite, type Texture } from 'pixi.js'
-import { allLayers, holdsPixels, type CanvasState, type Layer, type Rect } from './canvasState'
+import {
+  allLayers,
+  holdsPixels,
+  layerById,
+  type CanvasState,
+  type Layer,
+  type Rect,
+} from './canvasState'
 import type { RgbaImage } from '@shared/domain/png'
 import type { LayerSurface, LayerThumbnails } from './canvasEngineSupport1'
 import { maskKey } from './compositor'
@@ -43,6 +50,22 @@ export abstract class CanvasPictures extends CanvasMasks {
     const state = this.state
     const renderer = this.app?.renderer
     return state && renderer ? this.readLayers(state, renderer) : null
+  }
+
+  /**
+   * One layer as `layerPictures` takes it, read alone — what a generation is handed of the active
+   * layer, the layers under it never read back. Nothing drawn for a layer with no pixels of its
+   * own, or none on it yet; null before the engine is up.
+   */
+  layerPicture(layerId: string): LayerPicture | null {
+    const state = this.state
+    const renderer = this.app?.renderer
+    if (!state || !renderer) return null
+    const layer = layerById(state, layerId)
+    const surface = this.surfaces.get(layerId)
+    return layer && holdsPixels(layer) && surface
+      ? this.pictureOf(layer, surface, state, renderer)
+      : { layerId, left: 0, top: 0, image: NOTHING, styled: false }
   }
 
   private *readLayers(state: CanvasState, renderer: Renderer): Generator<LayerPicture> {

@@ -62,6 +62,13 @@ export function fakeCanvasHost(calls: HostCalls = [], over: Partial<CanvasHost> 
     applyMask: note('applyMask', undefined),
     invertMask: note('invertMask', true),
     layerPictures: () => [],
+    layerPicture: layerId => ({
+      layerId,
+      left: 0,
+      top: 0,
+      image: { width: 0, height: 0, pixels: new Uint8ClampedArray(0) },
+      styled: false,
+    }),
     flattenedPixels: () => ({ width: 1, height: 1, pixels: new Uint8ClampedArray(4) }),
     gradesPixels: () => true,
     flattenRegion: async (...args: unknown[]) => {

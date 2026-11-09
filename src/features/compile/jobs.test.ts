@@ -17,7 +17,6 @@ import {
 } from './compileStore'
 import {
   holdPacking,
-  inPageTurn,
   listSourceNodes,
   retryCompile,
   startCompile,
@@ -441,13 +440,10 @@ describe('the page queue', () => {
     expect(await finished(building.id)).toMatchObject({ state: 'done' })
   })
 
-  // A task that throws at once is a refusal, and the next one runs.
-  it('goes on past a task that throws at once', async () => {
-    await expect(
-      inPageTurn('model', () => {
-        throw new Error('at once')
-      }),
-    ).rejects.toThrow('at once')
+  // A turn that fails is over, and the next one runs.
+  it('goes on past a listing that fails', async () => {
+    mocks.listInPage.mockRejectedValueOnce(new Error('no listing'))
+    await expect(listSourceNodes(aimAtProject(), SOURCE, {})).rejects.toThrow('no listing')
 
     const model = await startCompile({ source: SOURCE, target: TARGET })
     await vi.waitFor(() => expect(mains()).toEqual(['Robot.glb']))

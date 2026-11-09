@@ -3,14 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { SelectField } from '@/components/SelectField'
 import { act } from '@/core/actions/registry'
 import { onPictureChange, refusalAt } from '@/features/image/imageMenus'
-import {
-  offerOf,
-  PICTURE_SOURCES,
-  usePictureOffer,
-  type PictureSource,
-} from '@/features/image/pictureOffer'
+import { PICTURE_SOURCES, useFrontOffer, type PictureSource } from '@/features/image/pictureOffer'
 import { HINT_LEFT } from '@/helpers/tooltip'
-import { useCanvases } from '@/stores/canvases'
 
 /** What the row reads while nothing of the picture is handed over. */
 const NONE = ''
@@ -30,8 +24,7 @@ const CHOICES: Record<PictureSource | typeof NONE, string> = {
  */
 export function GeneratorPicture({ path }: { path: string }) {
   const { t } = useTranslation()
-  const reading = useCanvases(state => state.entries[path]?.generation ?? null)
-  const from = usePictureOffer(state => offerOf(state.offer, reading)?.from ?? NONE)
+  const from = useFrontOffer()?.from ?? NONE
   const refusals: Record<PictureSource, string | null> = {
     picture: useSyncExternalStore(onPictureChange, () => refusalAt(path, 'sendPicture')),
     layer: useSyncExternalStore(onPictureChange, () => refusalAt(path, 'sendLayer')),

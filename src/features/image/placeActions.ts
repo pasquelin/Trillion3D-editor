@@ -26,18 +26,18 @@ import { pictureSizeOf } from './pictureSize'
 
 /**
  * A new pixel layer drawing the project's picture `source`, named `name`, moved by `shift` from
- * where the engine lays it — centred, shrunk to fit inside the picture unless `fit` is false, or
- * stretched over the whole picture (`'fill'`). What Place adds, and a generation's result landing
- * in a picture (`aiLanding.ts`).
+ * where the engine lays it as `fit` says (`PixelLayer.fit`) — by default centred, shrunk to fit
+ * inside the picture. What Place adds, and a generation's result landing in a picture
+ * (`aiLanding.ts`).
  */
 export const placedLayer = (
   source: string,
   name: string,
-  { fit = true, shift = { x: 0, y: 0 } }: { fit?: boolean | 'fill'; shift?: Point } = {},
+  { fit, shift = { x: 0, y: 0 } }: { fit?: PixelLayer['fit']; shift?: Point } = {},
 ): PixelLayer => ({
   ...pixelLayer(newId(), name),
   source,
-  ...(fit === true ? {} : { fit }),
+  ...(fit === undefined ? {} : { fit }),
   transform: { ...IDENTITY, ...shift },
 })
 
@@ -76,7 +76,7 @@ export const PLACE_ACTIONS: ActionDef[] = [
         x: x !== undefined && laid ? x - laid.x : 0,
         y: y !== undefined && laid ? y - laid.y : 0,
       }
-      const layer = placedLayer(placed, stemOf(placed), { fit, shift })
+      const layer = placedLayer(placed, stemOf(placed), { fit: fit ? undefined : false, shift })
       edit.step(() => addLayer(layer), `${placed} could not be placed`)
       useCanvasViews.getState().setTool(edit.at(), 'move')
       return { layerId: layer.id, ...(await report(edit.at())) }
