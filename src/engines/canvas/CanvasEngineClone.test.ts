@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_BRUSH } from './brush'
 import { DEFAULT_CANVAS, IDENTITY, pixelLayer } from './canvasState'
 import {
-  altPress,
   canvasGpu,
   centreOf,
   dabBy,
@@ -19,6 +18,7 @@ import {
   readsAndWrites,
   regionsRead,
   release,
+  sourceFrom,
   stacked,
   strokeBy,
   strokesLaid,
@@ -73,33 +73,31 @@ const noWholeCopy = (textures: readonly { width: number; height: number }[]) =>
 
 describe('the clone stamp', () => {
   it('takes its source from an ⌥-click, which paints nothing', async () => {
-    const { host, patches, clonesUnset } = await mounted(DEFAULT_CANVAS, 'clone')
+    const { host, patches, sourcesUnset } = await mounted(DEFAULT_CANVAS, 'clone')
     const textures = texturesFromHere()
 
-    altPress(host, 300, 200)
-    release(300, 200)
+    sourceFrom(host)
 
     expect(patches).toEqual([])
     expect(canvasGpu().painted).toEqual([])
     expect(textures).toEqual([])
-    expect(clonesUnset.count).toBe(0)
+    expect(sourcesUnset.count).toBe(0)
   })
 
   it('paints nothing without a source, and says to set one', async () => {
-    const { host, patches, clonesUnset } = await mounted(DEFAULT_CANVAS, 'clone')
+    const { host, patches, sourcesUnset } = await mounted(DEFAULT_CANVAS, 'clone')
     const textures = texturesFromHere()
 
     strokeBy(host, [100, 100], [140, 100])
 
     expect(patches).toEqual([])
     expect(textures).toEqual([])
-    expect(clonesUnset.count).toBe(1)
+    expect(sourcesUnset.count).toBe(1)
   })
 
   it('lays what the source holds, moved by the source less the press, as one history entry', async () => {
     const { host, patches } = await mounted(DEFAULT_CANVAS, 'clone')
-    altPress(host, 300, 200)
-    release(300, 200)
+    sourceFrom(host)
     const textures = texturesFromHere()
 
     dabBy(host, 100, 100)
@@ -120,8 +118,7 @@ describe('the clone stamp', () => {
 
   it('reads into its copy under its dabs, then lays the copy cut to its coverage over the press', async () => {
     const { host } = await mounted(DEFAULT_CANVAS, 'clone')
-    altPress(host, 300, 200)
-    release(300, 200)
+    sourceFrom(host)
     texturesFromHere()
 
     dabBy(host, 100, 100)
@@ -154,8 +151,7 @@ describe('the clone stamp', () => {
   it('keeps the colour each pixel was cloned with: a move reads under its own dabs alone', async () => {
     const { engine, host } = await mounted(DEFAULT_CANVAS, 'clone')
     engine.setBrush({ ...DEFAULT_BRUSH, hardness: 1 })
-    altPress(host, 100, 100)
-    release(100, 100)
+    sourceFrom(host, 100, 100)
     texturesFromHere()
 
     press(host, 120, 100)
@@ -184,8 +180,7 @@ describe('the clone stamp', () => {
   // clone again. A copy taken at the press would hand back the picture from before the stroke.
   it('reads its source afresh at each dab, after what the dabs before it wrote', async () => {
     const { host } = await mounted(DEFAULT_CANVAS, 'clone')
-    altPress(host, 100, 100)
-    release(100, 100)
+    sourceFrom(host, 100, 100)
     const textures = texturesFromHere()
 
     press(host, 120, 100)
@@ -202,16 +197,14 @@ describe('the clone stamp', () => {
 
   it('keeps the offset of its first stroke for the next one, until the next ⌥-click', async () => {
     const { host } = await mounted(DEFAULT_CANVAS, 'clone')
-    altPress(host, 300, 200)
-    release(300, 200)
+    sourceFrom(host)
     strokeBy(host, [100, 100], [140, 100])
 
     texturesFromHere()
     dabBy(host, 500, 500)
     const kept = offsetRead()
 
-    altPress(host, 80, 90)
-    release(80, 90)
+    sourceFrom(host, 80, 90)
     texturesFromHere()
     dabBy(host, 40, 60)
     const realigned = offsetRead()
@@ -222,8 +215,7 @@ describe('the clone stamp', () => {
 
   it('softens its disc as the brush does, as far as the brush’s own dab reaches', async () => {
     const { engine, host } = await mounted(DEFAULT_CANVAS, 'clone')
-    altPress(host, 300, 200)
-    release(300, 200)
+    sourceFrom(host)
 
     engine.setBrush({ ...DEFAULT_BRUSH, size: 40, hardness: 0 })
     texturesFromHere()
@@ -244,8 +236,7 @@ describe('the clone stamp', () => {
   // A copy laid at the opacity dab by dab darkened at every joint, as the brush did.
   it('piles its dabs at the brush’s opacity, and lays its copy once over the press', async () => {
     const { engine, host } = await mounted(DEFAULT_CANVAS, 'clone')
-    altPress(host, 300, 200)
-    release(300, 200)
+    sourceFrom(host)
     engine.setBrush({ ...DEFAULT_BRUSH, hardness: 1, opacity: 0.25 })
     texturesFromHere()
 
@@ -259,8 +250,7 @@ describe('the clone stamp', () => {
   // The opacity is the brush's as it stands at each dab, the stroke's settings following the hand.
   it('follows a change of opacity mid-stroke, as the brush does', async () => {
     const { engine, host } = await mounted(DEFAULT_CANVAS, 'clone')
-    altPress(host, 300, 200)
-    release(300, 200)
+    sourceFrom(host)
     engine.setBrush({ ...DEFAULT_BRUSH, hardness: 1, opacity: 0.25 })
     texturesFromHere()
 
@@ -281,8 +271,7 @@ describe('the clone stamp', () => {
     ])
     const { engine, host } = await mounted(halved, 'clone')
     // On the layer, which shows from 256 to 768 at half its size.
-    altPress(host, 450, 450)
-    release(450, 450)
+    sourceFrom(host, 450, 450)
     engine.setBrush({ ...DEFAULT_BRUSH, size: 40, hardness: 0 })
     texturesFromHere()
 
@@ -297,8 +286,7 @@ describe('the clone stamp', () => {
 
   it('builds what its dabs lay once per stroke, not once per move', async () => {
     const { host } = await mounted(DEFAULT_CANVAS, 'clone')
-    altPress(host, 300, 200)
-    release(300, 200)
+    sourceFrom(host)
     texturesFromHere()
 
     press(host, 100, 100)
@@ -320,8 +308,7 @@ describe('the clone stamp', () => {
   // Built and destroyed with every stroke, what a stroke reads into cost a GPU allocation each.
   it('keeps no copy of the surface: what it reads into is kept for the next stroke', async () => {
     const { engine, host } = await mounted(DEFAULT_CANVAS, 'clone')
-    altPress(host, 300, 200)
-    release(300, 200)
+    sourceFrom(host)
     const textures = texturesFromHere()
 
     strokeBy(host, [100, 100], [140, 100])
@@ -342,8 +329,7 @@ describe('the clone stamp', () => {
 
   it('closes its stroke when another tool is armed mid-drag, and lays no more', async () => {
     const { engine, host, patches } = await mounted(DEFAULT_CANVAS, 'clone')
-    altPress(host, 300, 200)
-    release(300, 200)
+    sourceFrom(host)
     press(host, 100, 100)
     drag(host, 140, 100)
 
@@ -361,8 +347,7 @@ describe('the clone stamp', () => {
 
   it('closes its stroke when the window loses the hand, its coverage kept spare', async () => {
     const { host, patches } = await mounted(DEFAULT_CANVAS, 'clone')
-    altPress(host, 300, 200)
-    release(300, 200)
+    sourceFrom(host)
     const textures = texturesFromHere()
     press(host, 100, 100)
     drag(host, 140, 100)
@@ -382,8 +367,7 @@ describe('the clone stamp', () => {
   it('stops at the selection’s edge', async () => {
     const { engine, host } = await mounted(DEFAULT_CANVAS, 'clone')
     engine.setSelection({ kind: 'rect', rect: { x: 0, y: 0, width: 200, height: 200 } })
-    altPress(host, 300, 200)
-    release(300, 200)
+    sourceFrom(host)
     texturesFromHere()
 
     strokeBy(host, [100, 100], [140, 100])
@@ -401,8 +385,7 @@ describe('the clone stamp', () => {
     ])
     const { engine, host } = await mounted(masked, 'clone')
     engine.setPaintTarget('mask')
-    altPress(host, 300, 200)
-    release(300, 200)
+    sourceFrom(host)
     texturesFromHere()
 
     strokeBy(host, [100, 100], [140, 100])
@@ -416,8 +399,7 @@ describe('the clone stamp', () => {
 
   it('lays nothing on a padlocked layer, by hand or by call', async () => {
     const { engine, host, patches } = await mounted(padlocked(), 'clone')
-    altPress(host, 300, 200)
-    release(300, 200)
+    sourceFrom(host)
     const textures = texturesFromHere()
 
     strokeBy(host, [100, 100], [140, 100])
@@ -432,8 +414,7 @@ describe('the clone stamp', () => {
     const { corners } = overlayRecorder()
     const { host } = await mounted(DEFAULT_CANVAS, 'clone')
 
-    altPress(host, 300, 200)
-    release(300, 200)
+    sourceFrom(host)
     await nextFrame()
     const atSource = [...corners]
     corners.length = 0
@@ -503,12 +484,12 @@ describe('a clone stroke laid by call', () => {
   })
 
   it('leaves the hand’s source unset, and its tool armed', async () => {
-    const { engine, host, clonesUnset, patches } = await mounted(DEFAULT_CANVAS, 'clone')
+    const { engine, host, sourcesUnset, patches } = await mounted(DEFAULT_CANVAS, 'clone')
 
     engine.cloneAlong(LINE, { x: 150, y: 300 }, DEFAULT_BRUSH)
     strokeBy(host, [300, 300], [320, 300])
 
-    expect(clonesUnset.count).toBe(1)
+    expect(sourcesUnset.count).toBe(1)
     expect(patches).toHaveLength(1)
   })
 

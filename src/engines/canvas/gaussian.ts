@@ -1,5 +1,6 @@
 import { defaultFilterVert, Filter } from 'pixi.js'
 import { FRAGMENT_PRELUDE } from './shaderPrelude'
+import { uniformsOf } from './weighedPass'
 
 /**
  * The widest deviation the passes run at full resolution, in texels. Past it they work at a coarser
@@ -16,13 +17,12 @@ const LEAST_SPREAD = 0.01
 
 /**
  * What ends the last pass of a blur that is not laid as it is — the retouch's weight
- * (`retouchFilter.ts`): its own vertex shader, the declarations it reads, the GLSL function that
- * answers a pixel's weight before any tap is read, the one the blurred colour and that weight go
- * through — a pixel of no weight goes through it at once, with no colour, and no tap is read for
- * it — and the resources those name.
+ * (`weighedPass.ts`): the declarations it reads, the GLSL function that answers a pixel's weight
+ * before any tap is read, the one the blurred colour and that weight go through — a pixel of no
+ * weight goes through it at once, with no colour, and no tap is read for it — and the resources
+ * those name.
  */
 export type Finish = {
-  vertex: string
   header: string
   weight: string
   finish: string
@@ -105,7 +105,7 @@ const AS_IS: Ending = {
 /** One axis of the blur, across (1, 0) or down (0, 1); `ended`, the last of a retouch's passes. */
 function gaussianAxis(x: number, y: number, ended?: Finish): Filter {
   return Filter.from({
-    gl: { vertex: ended?.vertex ?? defaultFilterVert, fragment: blur(ended ?? AS_IS) },
+    gl: { vertex: defaultFilterVert, fragment: blur(ended ?? AS_IS) },
     resources: {
       ...ended?.resources,
       blurUniforms: {
@@ -168,7 +168,7 @@ export function tuneGaussian(passes: readonly Filter[], sigma: number): number {
   const { centre, taps } = gaussianTaps(Math.max(texels, LEAST_SPREAD), pairs)
   for (const pass of passes) {
     pass.resolution = 1 / coarser
-    const uniforms = pass.resources.blurUniforms?.uniforms
+    const uniforms = uniformsOf(pass, 'blurUniforms')
     if (!uniforms) continue
     uniforms.uCentre = centre
     uniforms.uTaps = taps

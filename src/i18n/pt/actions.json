@@ -449,6 +449,8 @@
       "setTool": "Escolher a ferramenta e o pincel da imagem",
       "paintStroke": "Pintar um traço na imagem",
       "cloneStroke": "Duplicar pixels de uma camada ao longo de um traço",
+      "healStroke": "Corrigir uma camada ao longo de um traço, a partir de uma origem",
+      "spotHealStroke": "Remover falhas de uma camada ao longo de um traço",
       "blurStroke": "Desfocar uma camada ao longo de um traço",
       "sharpenStroke": "Aumentar a nitidez de uma camada ao longo de um traço",
       "erase": "Apagar na imagem",

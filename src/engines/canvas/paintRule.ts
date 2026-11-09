@@ -41,6 +41,11 @@ export type PaintRefusal =
   | 'filterMask'
   /** A filter whose shaders did not compile on this GPU: nothing was drawn, nor written. */
   | 'filterBroken'
+  /**
+   * The healing brush's source off the layer's pixels at the press: the box its first dab's ring
+   * reads there leaves the surface (`CanvasStrokes.openStroke`).
+   */
+  | 'sourceOff'
 
 /**
  * Whether `layer` of `state` takes paint, on its pixels or on its mask: never a group, nothing

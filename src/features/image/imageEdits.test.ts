@@ -596,6 +596,68 @@ describe('what the drawing tools do', () => {
     ).rejects.toThrow(/layer-1/)
   })
 
+  it('heals along a stroke from a source, and spot-heals with none, with the tab’s brush unless given', async () => {
+    await act('image.setTool', { size: 6, hardness: 0.5 })
+    const points = [
+      { x: 1, y: 1 },
+      { x: 3, y: 1 },
+    ]
+    const source = { x: 5, y: 2 }
+
+    await act('image.healStroke', { source, points })
+    await act('image.spotHealStroke', { points, layerId: 'layer-1', size: 2, hardness: 1 })
+
+    expect(called('healAlong')).toEqual([
+      [points, source, expect.objectContaining({ size: 6, hardness: 0.5 }), null],
+    ])
+    expect(called('spotHealAlong')).toEqual([
+      [points, expect.objectContaining({ size: 2, hardness: 1 }), 'layer-1'],
+    ])
+  })
+
+  it('refuses a heal where it refuses a paint stroke, naming the layer', async () => {
+    const held = canvasEntryOf(WALL)
+    if (!held) throw new Error('not held')
+    releases.push(
+      holdCanvasHost(
+        held.generation,
+        fakeCanvasHost(calls, {
+          healAlong: () => 'paintLocked',
+          spotHealAlong: () => 'paintLocked',
+        }),
+      ),
+    )
+    const source = { x: 5, y: 2 }
+
+    await expect(act('image.healStroke', { source, points: [{ x: 1, y: 1 }] })).rejects.toThrow(
+      /pixels are locked/,
+    )
+    await expect(act('image.spotHealStroke', { points: [{ x: 1, y: 1 }] })).rejects.toThrow(
+      /pixels are locked/,
+    )
+    await expect(
+      act('image.spotHealStroke', { points: [{ x: 100, y: 1 }], size: 4 }),
+    ).rejects.toThrow(/x from -4 to 12/)
+    await expect(
+      act('image.healStroke', { source, points: [{ x: 1, y: 1 }], layerId: 'nope' }),
+    ).rejects.toThrow(/layer-1/)
+    // The healing brush needs its source; the spot healing brush takes none.
+    await expect(act('image.healStroke', { points: [{ x: 1, y: 1 }] })).rejects.toThrow()
+  })
+
+  // The engine's rule, a stroke by hand's: the source's first read on the layer's own surface.
+  it('refuses a heal whose source lies off the layer, saying to move it', async () => {
+    const held = canvasEntryOf(WALL)
+    if (!held) throw new Error('not held')
+    releases.push(
+      holdCanvasHost(held.generation, fakeCanvasHost(calls, { healAlong: () => 'sourceOff' })),
+    )
+
+    await expect(
+      act('image.healStroke', { source: { x: 7, y: 1 }, points: [{ x: 1, y: 1 }] }),
+    ).rejects.toThrow(/leaves .*’s pixels; give a source further from the layer’s edges/)
+  })
+
   it('blurs and sharpens along a stroke, at the tab’s strength unless given', async () => {
     await act('image.setTool', { size: 6, hardness: 0.5, strength: 0.25 })
     const points = [

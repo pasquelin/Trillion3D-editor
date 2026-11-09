@@ -13,6 +13,7 @@ import {
   mounted,
   press,
   release,
+  sourceFrom,
   stacked,
   strokeBy,
   texturesFromHere,
@@ -66,22 +67,21 @@ const filterOf = (laid: Placed): BuiltFilter => {
   return filter as BuiltFilter
 }
 
+/** A stroke of a tool that copies, its source ⌥-clicked first. */
+const copied = (host: HTMLElement) => {
+  sourceFrom(host, 250, 250)
+  strokeBy(host, [180, 180], [220, 180])
+}
+
 /** Each tool's gesture by hand, inside the selection. */
 const BY_HAND: [CanvasTool, (host: HTMLElement) => void][] = [
   ['brush', host => strokeBy(host, [180, 180], [220, 180])],
   ['eraser', host => strokeBy(host, [180, 180], [220, 180])],
   ['fill', host => strokeBy(host, [180, 180], [180, 180])],
   ['gradient', host => strokeBy(host, [120, 120], [280, 120])],
-  [
-    'clone',
-    host => {
-      host.dispatchEvent(
-        new PointerEvent('pointerdown', { clientX: 250, clientY: 250, altKey: true }),
-      )
-      release(250, 250)
-      strokeBy(host, [180, 180], [220, 180])
-    },
-  ],
+  ['clone', copied],
+  ['heal', copied],
+  ['spotHeal', host => strokeBy(host, [180, 180], [220, 180])],
   ['blur', host => strokeBy(host, [180, 180], [220, 180])],
 ]
 

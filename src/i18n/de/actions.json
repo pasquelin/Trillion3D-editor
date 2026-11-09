@@ -449,6 +449,8 @@
       "setTool": "Werkzeug und Pinsel des Bildes wählen",
       "paintStroke": "Einen Strich auf dem Bild malen",
       "cloneStroke": "Pixel einer Ebene entlang eines Strichs klonen",
+      "healStroke": "Eine Ebene entlang eines Strichs aus einer Quelle reparieren",
+      "spotHealStroke": "Die Fehler einer Ebene entlang eines Strichs entfernen",
       "blurStroke": "Eine Ebene entlang eines Strichs weichzeichnen",
       "sharpenStroke": "Eine Ebene entlang eines Strichs schärfen",
       "erase": "Auf dem Bild radieren",

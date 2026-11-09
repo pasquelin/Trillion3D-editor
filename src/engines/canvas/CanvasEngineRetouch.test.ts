@@ -18,6 +18,7 @@ import {
   stacked,
   strokeBy,
   texturesFromHere,
+  writesOf,
 } from './canvasEngineTest-fixtures'
 // After the fixtures, which double Pixi before the passes pull it in.
 import { tapsOf as tunedTaps } from './gaussian-fixtures'
@@ -84,9 +85,6 @@ function weightsLaid(): number[] {
   }
   return weights
 }
-
-/** The surface's writes, from here on: what each laid. */
-const writesOf = (id = 0) => canvasGpu().passes.filter(pass => pass.target === id)
 
 describe('the blur brush', () => {
   it('reads what lies under each dab as it stands then, as one history entry', async () => {

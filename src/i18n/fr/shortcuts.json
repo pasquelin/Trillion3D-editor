@@ -590,6 +590,14 @@
       "title": "Outil Tampon de duplication",
       "help": "Arme le tampon : Option-clic choisit d’où copier, puis chaque trait reproduit sous le pinceau les pixels du calque actif pris à ce décalage, gardé d’un trait à l’autre."
     },
+    "canvasToolHeal": {
+      "title": "Outil Correcteur",
+      "help": "Arme le correcteur : Option-clic choisit d’où copier, puis chaque trait reproduit sous le pinceau le grain des pixels du calque actif pris à ce décalage, dans la lumière et la couleur de l’endroit réparé."
+    },
+    "canvasToolSpotHeal": {
+      "title": "Outil Correcteur localisé",
+      "help": "Arme le correcteur localisé : chaque trait efface sous le pinceau poussières, taches et rayures du calque actif, ou de son masque quand on le peint, en les remplissant de ce qui les entoure, sans sortir de la sélection."
+    },
     "canvasToolBlur": {
       "title": "Outil Flou",
       "help": "Arme le flou : chaque trait adoucit sous le pinceau les pixels du calque actif, ou de son masque quand on le peint, à l’intensité choisie, sans sortir de la sélection."

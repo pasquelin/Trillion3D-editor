@@ -122,6 +122,7 @@ export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
   gradeNoWebGL: 'layers.gradeNoWebGL',
   filterMask: 'imageFilter.needs.pixels',
   filterBroken: 'imageFilter.needs.shader',
+  sourceOff: 'imageTools.healOff',
   noLastFilter: 'imageFilter.needs.last',
   noFilterSet: 'imageFilter.needs.pending',
 }
@@ -193,6 +194,7 @@ function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer[] | nu
     noLastFilter: 'No filter has been applied yet: apply one first (image.applyFilter)',
     noFilterSet: 'No filter is being set on this picture: start one first (image.showFilter)',
     filterBroken: `${name} was left as it was: this filter’s shaders did not compile on this GPU (the console says why)`,
+    sourceOff: `Nothing was healed on ${name}: at the first point, the healing brush reads its source — the brush’s disc and the ring of pixels just around it — and there it leaves ${name}’s pixels; give a source further from the layer’s edges, where the brush and its ring lie wholly on the layer, best a clean place with the same texture as the flaw’s`,
   }
   return said[refusal]
 }

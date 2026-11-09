@@ -590,6 +590,14 @@
       "title": "Strumento Timbro di duplicazione",
       "help": "Attiva il timbro: Opzione-clic sceglie da dove copiare, poi ogni tratto riproduce sotto il pennello i pixel del livello attivo presi a quello scostamento, mantenuto da un tratto all’altro."
     },
+    "canvasToolHeal": {
+      "title": "Strumento Pennello correttivo",
+      "help": "Attiva il pennello correttivo: Option-clic sceglie da dove copiare, poi ogni tratto riproduce sotto il pennello la grana dei pixel del livello attivo presi a quello spostamento, nella luce e nel colore del punto riparato."
+    },
+    "canvasToolSpotHeal": {
+      "title": "Strumento Pennello correttivo localizzato",
+      "help": "Attiva il pennello correttivo localizzato: ogni tratto cancella sotto il pennello polvere, macchie e graffi del livello attivo, o della sua maschera quando è quella a essere dipinta, riempiendoli con ciò che li circonda, senza uscire dalla selezione."
+    },
     "canvasToolBlur": {
       "title": "Strumento Sfocatura",
       "help": "Attiva la sfocatura: ogni tratto ammorbidisce sotto il pennello i pixel del livello attivo, o della sua maschera quando la si dipinge, con l’intensità scelta, senza uscire dalla selezione."

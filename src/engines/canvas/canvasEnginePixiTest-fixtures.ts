@@ -180,6 +180,7 @@ function drawnNow(node: Placed): Drawn {
     frame: frame && { x: frame.x, y: frame.y, width: frame.width, height: frame.height },
     rects: 'rects' in node && Array.isArray(node.rects) ? [...node.rects] : [],
     alpha: node.alpha,
+    visible: node.visible,
     blendMode: node.blendMode,
     tint: 'tint' in node && typeof node.tint === 'number' ? node.tint : null,
     filters: [...node.filters],
@@ -494,6 +495,21 @@ const pixiDouble = {
     constructor(options: { source?: unknown; frame?: unknown } = {}) {
       this.source = options.source ?? null
       this.frame = options.frame ?? null
+    }
+
+    /** As Pixi's: the size of the part of its source it frames. */
+    get width(): number {
+      return this.framed().width
+    }
+
+    get height(): number {
+      return this.framed().height
+    }
+
+    private framed(): { width: number; height: number } {
+      // `as`: a view is framed on a Rectangle, or on nothing yet.
+      const frame = this.frame as { width?: number; height?: number } | null
+      return { width: frame?.width ?? 0, height: frame?.height ?? 0 }
     }
 
     update(): void {

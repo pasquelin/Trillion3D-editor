@@ -41,6 +41,8 @@ type Drawn = {
   frame: Frame | null
   rects: Frame[]
   alpha: number
+  /** Whether it was drawn at all: Pixi passes over a node that is not visible, and its children. */
+  visible: boolean
   blendMode: string
   tint: number | null
   /** The passes it was drawn through, as they were hung then. */

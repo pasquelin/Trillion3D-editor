@@ -97,7 +97,7 @@ function selectionToChange(path: string): CanvasSelection {
 
 /** What each refinement reads `by` as, for the descriptions. */
 const MODIFY_WORDS =
-  'feather (its radius: the edge fades over about that much either side, its pixels partly selected — a stroke, a fill, a gradient, a clone, a blur or a clear fades along it), expand and contract (by that distance, corners rounded), smooth (its radius: specks smaller than it go, pinholes fill, sharp corners round), border (its width: the band straddling the edge, softened along both sides)'
+  'feather (its radius: the edge fades over about that much either side, its pixels partly selected — a stroke, a fill, a gradient, a clone, a heal, a blur or a clear fades along it), expand and contract (by that distance, corners rounded), smooth (its radius: specks smaller than it go, pinholes fill, sharp corners round), border (its width: the band straddling the edge, softened along both sides)'
 
 export const SELECTION_ACTIONS: ActionDef[] = [
   defineAction({

@@ -590,6 +590,14 @@
       "title": "Clone stamp tool",
       "help": "Arms the clone stamp: Option-click chooses where to copy from, then each stroke reproduces under the brush the active layer’s pixels taken at that offset, kept from one stroke to the next."
     },
+    "canvasToolHeal": {
+      "title": "Healing brush tool",
+      "help": "Arms the healing brush: Option-click chooses where to copy from, then each stroke reproduces under the brush the grain of the active layer’s pixels taken at that offset, in the light and colour of the place it repairs."
+    },
+    "canvasToolSpotHeal": {
+      "title": "Spot healing brush tool",
+      "help": "Arms the spot healing brush: each stroke removes dust, spots and scratches under the brush from the active layer, or its mask when the mask is painted, filling them from what surrounds them, without leaving the selection."
+    },
     "canvasToolBlur": {
       "title": "Blur tool",
       "help": "Arms the blur: each stroke softens the active layer’s pixels under the brush, or its mask when the mask is painted, at the chosen strength, without leaving the selection."
