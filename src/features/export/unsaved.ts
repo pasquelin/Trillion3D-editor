@@ -1,12 +1,16 @@
 import { z } from 'zod'
 import { isPersonSource, type ActionSource } from '@/core/actions/registry'
 import { DOCUMENT_KIND_SPECS } from '@/features/document/documentKinds'
-import { askCloseChoice } from '@/features/shell/dialogStore'
+import { askCloseChoice, type CloseChoice } from '@/features/shell/dialogStore'
 import {
-  saveDocuments,
+  heldAmong,
+  inTurn,
+  saveRound,
+  unsaidRefusal,
   unsavedDocuments,
   unsavedList,
 } from '@/features/shell/Document/unsavedDocuments'
+import type { HeldDocument } from '@/features/shell/documents'
 import { i18n } from '@/i18n/i18n'
 
 /** What an export does with documents that hold unsaved work, said by its caller. */
@@ -25,42 +29,75 @@ export type UnsavedAnswer = z.infer<typeof UnsavedAnswer>
 /**
  * An export reads the files, where play mode sees the documents as they are held: unsaved edits
  * are settled before it packages. A person is asked — Save all, Export without saving, Cancel —;
- * an agent is refused with the list, unless it said what to do. Answers whether the export goes on.
+ * an agent is refused at once with the list, unless it said what to do. Saved, what is unsaved is
+ * read again until nothing is: a person is asked again about work that came meanwhile, an agent's
+ * new work on what it saved refused — its answer was about the work before. In turn with every
+ * other settling of unsaved work (`inTurn`). Answers whether the export goes on.
  */
 export async function settleUnsavedBeforeExport(
   source: ActionSource,
   { saveFirst, ignoreUnsaved }: UnsavedAnswer,
 ): Promise<boolean> {
-  const unsaved = unsavedDocuments()
-  if (unsaved.length === 0 || ignoreUnsaved) return true
-  // Saved as a new file beside them — a compressed sound as a WAV, a JPEG as a PNG: the game keeps
-  // reading the file it names.
-  const beside = unsaved.filter(
-    ({ kind, path }) => DOCUMENT_KIND_SPECS[kind].savesBeside?.(path) === true,
+  if (ignoreUnsaved) return true
+  const now = unsavedDocuments()
+  if (now.length === 0) return true
+  if (!saveFirst && !isPersonSource(source)) throw unsaidExport(now)
+  return inTurn(async () => {
+    const saved: HeldDocument[] = []
+    for (let unsaved = unsavedDocuments(); unsaved.length; unsaved = unsavedDocuments()) {
+      if (!saveFirst) {
+        const choice = await askToExport(unsaved, saved)
+        if (choice === 'cancel') return false
+        if (choice === 'discard') return true
+      }
+      await saveRound(unsaved, saved, source, { said: saveFirst, lead: 'Not exported: ' })
+    }
+    return true
+  })
+}
+
+/**
+ * A person's Save all, Export without saving or Cancel, about the work unsaved now — saying, when
+ * the question comes again, which of it was saved already and took new edits while it was written,
+ * and which of that a Save all writes beside it once more: a new copy per answer, never silent.
+ */
+function askToExport(
+  unsaved: readonly HeldDocument[],
+  saved: readonly HeldDocument[],
+): Promise<CloseChoice> {
+  const beside = besideOf(unsaved)
+  const again = heldAmong(unsaved, saved)
+  const againBeside = again.filter(document => beside.includes(document))
+  const note = (documents: readonly HeldDocument[], say: (files: string) => string) =>
+    documents.length ? [say(unsavedList(documents))] : []
+  const notes = [
+    i18n.t('export.unsaved.body', { files: unsavedList(unsaved) }),
+    ...note(again, files => i18n.t('export.unsaved.again', { files })),
+    ...note(beside, files => i18n.t('export.unsaved.beside', { files })),
+    ...note(againBeside, files => i18n.t('export.unsaved.againBeside', { files })),
+  ]
+  return askCloseChoice(i18n.t('export.unsaved.title'), notes.join(' '), {
+    save: i18n.t('export.unsaved.saveAll'),
+    discard: i18n.t('export.unsaved.exportAnyway'),
+  })
+}
+
+/**
+ * Those saved as a new file beside them — a compressed sound as a WAV, a JPEG as a PNG: the game
+ * keeps reading the file it names.
+ */
+const besideOf = (unsaved: readonly HeldDocument[]): HeldDocument[] =>
+  unsaved.filter(({ kind, path }) => DOCUMENT_KIND_SPECS[kind].savesBeside?.(path) === true)
+
+/** An agent's export with unsaved work it said nothing about. */
+function unsaidExport(unsaved: readonly HeldDocument[]): Error {
+  const beside = besideOf(unsaved)
+  const note = beside.length
+    ? ` ${unsavedList(beside)}: their format is not written back (a compressed sound, a picture that is not a PNG), their edits are saved as a new file beside each (a .wav, a .png) and the exported game still uses the original.`
+    : ''
+  return unsaidRefusal(
+    unsaved,
+    `ignoreUnsaved: true to export the files as they are saved.${note}`,
+    'Not exported: the export reads the saved files, and ',
   )
-  let save = saveFirst
-  if (!save) {
-    if (!isPersonSource(source))
-      throw new Error(
-        `Not exported: the export reads the saved files, and ${unsaved.length} document(s) hold unsaved work: ${unsavedList(unsaved)}. Pass saveFirst: true to save them first (what ⌘S writes), or ignoreUnsaved: true to export the files as they are saved.${beside.length ? ` ${unsavedList(beside)}: their format is not written back (a compressed sound, a picture that is not a PNG), their edits are saved as a new file beside each (a .wav, a .png) and the exported game still uses the original.` : ''}`,
-      )
-    const body = i18n.t('export.unsaved.body', { files: unsavedList(unsaved) })
-    const note = beside.length
-      ? i18n.t('export.unsaved.beside', { files: unsavedList(beside) })
-      : ''
-    const choice = await askCloseChoice(
-      i18n.t('export.unsaved.title'),
-      note ? `${body} ${note}` : body,
-      { save: i18n.t('export.unsaved.saveAll'), discard: i18n.t('export.unsaved.exportAnyway') },
-    )
-    if (choice === 'cancel') return false
-    save = choice === 'save'
-  }
-  if (!save) return true
-  const failed = await saveDocuments(unsaved, source)
-  if (failed.length)
-    throw new Error(
-      `Not exported: ${unsavedList(failed)} could not be saved (the Output Log says why)`,
-    )
-  return true
 }

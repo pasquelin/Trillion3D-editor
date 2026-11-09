@@ -7,6 +7,8 @@
       "body": "Việc xuất lấy các tệp đúng như đã lưu. Các tài liệu này có thay đổi chưa được lưu: {{files}}",
       "saveAll": "Lưu tất cả",
       "exportAnyway": "Xuất mà không lưu",
+      "again": "Đã được lưu trong quá trình xuất này, các tệp này nhận thêm chỉnh sửa mới trong lúc đang được ghi: {{files}}.",
+      "againBeside": "Lưu tất cả sẽ ghi thêm một tệp mới bên cạnh các tệp này, và giữ lại tệp đã được ghi: {{files}}.",
       "beside": "Các tệp này không được ghi lại theo định dạng của chúng ({{files}}) — âm thanh nén, hình ảnh không phải PNG: các chỉnh sửa của chúng sẽ được lưu vào một tệp mới đặt cạnh mỗi tệp (WAV, PNG), còn trò chơi đã xuất vẫn dùng bản gốc."
     },
     "player": {

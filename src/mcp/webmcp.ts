@@ -4,12 +4,11 @@ import {
   runAction,
   toolDescriptors,
   toolName,
-  type ActionResult,
 } from '@/core/actions/registry'
 import { englishReady, i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
 import { agentStarted } from './activity'
-import type { WireTool } from './protocol'
+import type { WireResult, WireTool } from './protocol'
 
 /**
  * The actions for agents inside the browser. WebMCP (`document.modelContext.registerTool`, the
@@ -23,7 +22,7 @@ type WebMcpTool = {
   description: string
   inputSchema: Record<string, unknown>
   annotations: { readOnlyHint: boolean; consequentialHint: boolean }
-  execute(input: unknown): Promise<ActionResult>
+  execute(input: unknown): Promise<WireResult>
 }
 
 type ModelContext = {
@@ -50,11 +49,13 @@ function actionOf(name: string): string {
   return allActions().find(def => toolName(def.name) === name)?.name ?? name
 }
 
-async function run(name: string, input: unknown): Promise<ActionResult> {
+/** An action run for an agent: its answer as the bridge sends it — a person's lines left out. */
+async function run(name: string, input: unknown): Promise<WireResult> {
   const action = actionOf(name)
   const done = agentStarted(action)
   try {
-    return await runAction(action, input ?? {}, 'webmcp')
+    const result = await runAction(action, input ?? {}, 'webmcp')
+    return result.ok ? result : { ok: false, error: result.error }
   } finally {
     done()
   }

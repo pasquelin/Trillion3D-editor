@@ -95,6 +95,7 @@
       "clearLog": "Vider le journal",
       "showPanel": "Afficher un panneau",
       "showDocument": "Mettre un document devant",
+      "closeDocument": "Fermer un onglet de document",
       "setMode": "Changer de mode",
       "help": "Aide Trillion3D (site)",
       "getBindings": "Lire les raccourcis et la souris",

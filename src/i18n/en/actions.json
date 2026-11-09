@@ -95,6 +95,7 @@
       "clearLog": "Clear log",
       "showPanel": "Show panel",
       "showDocument": "Bring a document to the front",
+      "closeDocument": "Close a document tab",
       "setMode": "Set editor mode",
       "help": "Trillion3D help (site)",
       "getBindings": "Read Shortcuts and Mouse",

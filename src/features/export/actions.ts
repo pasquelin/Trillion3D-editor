@@ -43,7 +43,7 @@ const GAME_ACTIONS: ActionDef[] = [
     input: UnsavedAnswer.extend({
       download: z.boolean().default(true).describe('Hand the zip to the browser as a download'),
     }),
-    risk: 'read',
+    risk: 'files',
     unavailable: noProject,
     run: async ({ download, ...unsaved }, source) => {
       if (!(await settleUnsavedBeforeExport(source, unsaved))) return { cancelled: true }

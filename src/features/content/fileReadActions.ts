@@ -118,7 +118,7 @@ export const FILE_READ_ACTIONS: ActionDef[] = [
     description:
       'Opens a project file in the editor, as a double-click in the Content Browser does: a .scene.json in the scene editor (as level.open does, saveFirst or discardUnsaved settling the open scene’s unsaved work), a script, JSON or text file in the code editor, a 3D model’s source file in its preview tab, compiled first when it is not yet, a picture or a video in the image viewer (skybox.openPicture opens the sky made of one, as a double-click on a picture of the skyboxes folder does), a .ui.json in the GUI editor, a control map (.input.json) or an animation graph (.anim.json) in its own editor (Simple, Expert and JSON views). A folder is shown in the Content Browser. A compiled model (its folder, or a file inside it) is selected in the Content Browser; place it in the scene with level.addActor { kind: "model", patch: { source: <its manifest> } } instead.',
     input: LeavingAnswer.extend({ path: z.string().min(1) }),
-    risk: 'read',
+    risk: 'files',
     unavailable: noProject,
     run: async ({ path, ...answer }, source) => {
       const entry = await existingFile(path)
