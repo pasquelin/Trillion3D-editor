@@ -94,9 +94,13 @@
       "confirm": "Çöpü boşalt"
     },
     "zipProject": {
-      "title": "Yeni proje olarak açılsın mı?",
-      "message": "“{{name}}” bütün bir proje içeriyor. Yeni bir proje olarak mı açılsın, yoksa dosyaları bu projeye mi aktarılsın?",
-      "confirm": "Proje olarak aç"
+      "title": "Proje içe aktar",
+      "message": "“{{name}}” bütün bir proje içeriyor. Yeni bir proje olarak mı açılsın, yoksa dosyaları açık projeye mi eklensin?",
+      "newProject": "Yeni proje",
+      "newProjectHint": "Bu zip’ten ayrı bir proje oluşturur ve bunun yerine, başlangıç sahnesi ve ayarlarıyla birlikte onu açar. Buradaki kaydedilmemiş işler önce ele alınır.",
+      "intoOpen": "Açık projeye ekle",
+      "intoOpenHint": "Zip’in sahnelerini, modellerini, görsellerini… bu projenin klasörlerine yerleştirir; proje ayarlarıyla açık kalır. Hiçbir şeyin üzerine yazılmaz: adı zaten alınmış bir öğe numara alır ve zip’teki sahneler bu değişikliği izler.",
+      "projectChanged": "Proje içe aktarma sırasında kapatıldı ya da değiştirildi: zip’in kalanı eklenmedi."
     },
     "log": {
       "imported": "{{path}} içe aktarıldı",
@@ -109,7 +113,13 @@
       "dropNotCompiled": "“{{name}}” yerleştirilmedi: derlenemedi. Dosya, başka bir deneme için projede kalıyor.",
       "dropMissed": "“{{name}}” yerleştirilmedi: sahne hazırlanırken değişti ya da üzerine bırakıldığı aktör artık yok. Projede kalıyor, yeniden bırakılmaya hazır.",
       "pullProjectBack": "Proje indirme sırasında kapatıldı ya da değiştirildi, sonra yeniden açıldı: o ana kadar henüz indirilmemiş kaynaklar kitaplıkta kalır.",
-      "pullProjectChanged": "Proje indirme sırasında kapatıldı ya da değiştirildi: henüz indirilmemiş kaynaklar kitaplıkta kalır ve hiçbir şey derlenmedi."
+      "pullProjectChanged": "Proje indirme sırasında kapatıldı ya da değiştirildi: henüz indirilmemiş kaynaklar kitaplıkta kalır ve hiçbir şey derlenmedi.",
+      "zipMerged_one": "{{file}} içinden projeye bir dosya eklendi",
+      "zipMerged_many": "{{file}} içinden projeye {{count}} dosya eklendi",
+      "zipMerged_other": "{{file}} içinden projeye {{count}} dosya eklendi",
+      "zipRenamed_one": "Zip’teki bir öğe numara aldı: adı projede zaten alınmıştı",
+      "zipRenamed_many": "Zip’teki {{count}} öğe numara aldı: adları projede zaten alınmıştı",
+      "zipRenamed_other": "Zip’teki {{count}} öğe numara aldı: adları projede zaten alınmıştı"
     },
     "image": {
       "pixels": "{{width}} × {{height}} px",

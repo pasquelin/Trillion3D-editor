@@ -70,6 +70,8 @@
       "label": "Character preview",
       "starting": "Starting the engine…",
       "waiting": "Waiting for the character…",
+      "loading": "Reading and fitting the motion…",
+      "loadingShare": "Loading the model… {{percent}}",
       "unsupported": "This browser has no WebGPU: the preview cannot be shown.",
       "failed": "This character could not be loaded.",
       "origins": {
@@ -88,7 +90,6 @@
       "otherModelHint": "Another compiled model of the project: its clips are fitted to this character’s skeleton.",
       "noModel": "None",
       "noOtherModel": "No other compiled model in this project.",
-      "loading": "Reading and fitting the motion…",
       "positionHint": "The moment of the motion shown in the view; moving the slider pauses the preview so you can look at a pose.",
       "rootHint": "In place: the hips keep their ground position and only their height moves; for a character the game walks. Travel (root motion): they move as in the motion, in the preview and in the saved file; a level’s actor always plays a file in place.",
       "autoScaleHint": "Fits the hips’ travel to the character’s size, from the ratio of the torsos, hips to head. Unchecked, you set that ratio by hand.",

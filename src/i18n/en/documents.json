@@ -23,7 +23,11 @@
       "hlodLayer": "HLOD layer"
     },
     "model": {
+      "reading": "Reading the model…",
+      "uploading": "Sending the model to the MCP bridge…",
+      "queued": "The model is waiting its turn to compile…",
       "compiling": "Compiling the model…",
+      "writing": "Writing the compiled model…",
       "notCompiled": "This model could not be compiled: the Output Log says why.",
       "details": "Details show once the model has compiled."
     },

@@ -23,7 +23,11 @@
       "hlodLayer": "Lapisan HLOD"
     },
     "model": {
+      "reading": "Membaca model…",
+      "uploading": "Mengirim model ke jembatan MCP…",
+      "queued": "Model menunggu gilirannya untuk dikompilasi…",
       "compiling": "Mengompilasi model…",
+      "writing": "Menulis model yang telah dikompilasi…",
       "notCompiled": "Model ini tidak dapat dikompilasi: Output Log menjelaskan alasannya.",
       "details": "Detail akan ditampilkan setelah model selesai dikompilasi."
     },

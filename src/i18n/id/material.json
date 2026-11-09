@@ -129,8 +129,6 @@
     "twoSidedHint": "Juga menggambar bagian belakang permukaan, untuk daun atau kain yang terlihat dari kedua sisi",
     "opacityMaskClipValue": "Ambang masker opasitas",
     "opacityMaskClipValueHint": "Dimasker: piksel yang masker opasitasnya (atau alfa gambar) berada di bawah ambang ini tidak digambar; makin tinggi ambangnya, makin berlubang permukaannya",
-    "backToParent": "Induk",
-    "backToParentHint": "Mengembalikan properti ini ke induk: instans berhenti menimpanya",
     "parametersDescription": "Parameter grafik: apa yang dapat diubah instans tanpa mengompilasi ulang",
     "overridesDescription": "Mengubah parameter berarti menimpanya; tombol kembalikan mengembalikannya ke induk",
     "noParameters": "Tidak ada parameter: beri nama simpul parameter pada grafik agar instans dapat mengubahnya",

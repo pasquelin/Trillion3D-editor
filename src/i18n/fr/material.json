@@ -129,8 +129,6 @@
     "twoSidedHint": "Dessine aussi l’envers des faces, pour une feuille ou un tissu vus des deux côtés",
     "opacityMaskClipValue": "Seuil de découpe",
     "opacityMaskClipValueHint": "Un pixel dont le masque d’opacité (ou l’alpha de l’image) est sous ce seuil n’est pas dessiné : plus il est haut, plus la surface est trouée",
-    "backToParent": "Parent",
-    "backToParentHint": "Rend cette propriété au parent : l’instance cesse de la surcharger",
     "parametersDescription": "Les paramètres du graphe : ce qu’une instance peut changer sans recompiler",
     "overridesDescription": "Changer un paramètre le surcharge ; le bouton de remise le rend au parent",
     "noParameters": "Aucun paramètre : nommez un nœud de paramètre du graphe pour qu’une instance le change",

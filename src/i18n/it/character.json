@@ -70,6 +70,8 @@
       "label": "Anteprima del personaggio",
       "starting": "Avvio del motore…",
       "waiting": "In attesa del personaggio…",
+      "loading": "Lettura e adattamento del movimento…",
+      "loadingShare": "Caricamento del modello… {{percent}}",
       "unsupported": "Questo browser non ha WebGPU: l’anteprima non può essere mostrata.",
       "failed": "Non è stato possibile caricare questo personaggio.",
       "origins": {
@@ -88,7 +90,6 @@
       "otherModelHint": "Un altro modello compilato del progetto: le sue clip sono adattate allo scheletro di questo personaggio.",
       "noModel": "Nessuno",
       "noOtherModel": "Nessun altro modello compilato in questo progetto.",
-      "loading": "Lettura e adattamento del movimento…",
       "positionHint": "L’istante del movimento mostrato nella vista, in secondi; spostare il cursore mette in pausa l’anteprima per osservare una posa.",
       "rootHint": "Sul posto: il bacino mantiene la sua posizione a terra, si muove solo in altezza; per un personaggio che il gioco fa camminare. Con spostamento (root motion): avanza come nel movimento, nell’anteprima e nel file salvato; un attore della scena riproduce sempre un file sul posto.",
       "autoScaleHint": "Adatta lo spostamento del bacino alla dimensione del personaggio, dal rapporto dei busti, dal bacino alla testa. Deselezionata, quel rapporto si regola a mano.",

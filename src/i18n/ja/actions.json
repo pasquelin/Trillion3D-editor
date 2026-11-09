@@ -41,7 +41,9 @@
       "setPartitionGrids": "シーンのストリーミンググリッドを設定",
       "renamePartitionGrid": "シーンのグリッドの名前を変更",
       "setActorPartition": "アクターのHLODと読み込みを設定",
-      "setDefaultHlodLayer": "シーンのHLODレイヤーを選択"
+      "setDefaultHlodLayer": "シーンのHLODレイヤーを選択",
+      "setHlodForever": "最後のHLODモデルを無限遠に描画",
+      "buildHlod": "シーンのHLODをビルド"
     },
     "project": {
       "list": "プロジェクトを一覧",
@@ -74,6 +76,7 @@
       "isolate": "ビューで分離表示",
       "showAll": "ビューですべて表示",
       "setGameView": "ゲームビュー",
+      "showHlodLevel": "HLODレベルを表示",
       "setProjection": "投影",
       "setShowFlags": "表示フラグ",
       "setLens": "カメラのレンズ",
@@ -202,6 +205,7 @@
     },
     "compile": {
       "model": "モデルをコンパイル",
+      "prepare": "不足しているモデルを準備",
       "jobs": "コンパイルジョブ",
       "wait": "コンパイルを待つ",
       "cancel": "コンパイルをキャンセル",

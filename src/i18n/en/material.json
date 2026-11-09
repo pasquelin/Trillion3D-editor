@@ -129,8 +129,6 @@
     "twoSidedHint": "Also draws the back of the faces, for a leaf or a cloth seen from both sides",
     "opacityMaskClipValue": "Cutout threshold",
     "opacityMaskClipValueHint": "A pixel whose opacity mask (or image alpha) is under this threshold is not drawn: the higher it is, the more holes the surface has",
-    "backToParent": "Parent",
-    "backToParentHint": "Gives this property back to the parent: the instance stops overriding it",
     "parametersDescription": "The graph’s parameters: what an instance can change without compiling again",
     "overridesDescription": "Changing a parameter overrides it; the reset button gives it back to the parent",
     "noParameters": "No parameter: name a parameter node of the graph for an instance to change it",

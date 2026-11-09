@@ -27,17 +27,26 @@ import { createDisplay } from './displayMode'
 import {
   bodiesOnScreen,
   boxBetween,
-  CLICK_SLOP,
   extendsSelection,
   idsTouching,
   wasClick,
+  withinClick,
   type ActorExtent,
   type Point,
   type ScreenBody,
   type ScreenBox,
 } from './marqueeSelection'
 import { attachNavigation, currentNavigation } from './navigation'
-import { cameraPoseOf, framingSideOf, gestureOf, groundDistance } from './navigationMath'
+import {
+  cameraPoseOf,
+  framingSideOf,
+  gestureOf,
+  groundDistance,
+  marqueeChordOf,
+} from './navigationMath'
+import { createEditStreaming } from './editStreaming'
+import { createBuiltWorldView } from './builtWorldView'
+import { createHlodViewer } from './hlodView'
 import { gizmoSizeFor, handleShareOf, heldRadius, screenFactor, viewHeightAt } from './gizmoSize'
 import { gizmoTargetFor, type TransformMode, type TransformSpace } from './gizmoTarget'
 import { GIZMO_STYLE } from './gizmoLook'
@@ -148,7 +157,10 @@ export function createViewport(
     editor: true,
     ready: drawsWhatItHolds,
     landed: () => relanded(),
+    skipsModel: id => builtWorld.covers(id),
   })
+  /** The scene's built HLOD, drawn in place of the model actors it holds. */
+  const builtWorld = createBuiltWorldView(world, assets, ids => levelSync.rebuildActors(ids))
   /** Actors in no scene file, built for a sequence's preview (its spawnables), by id. */
   const spawned = new Map<string, Object3D>()
   /**
@@ -425,22 +437,44 @@ export function createViewport(
     quad.surfaces().find(pane => pane.canvas === event.target) ?? null
 
   // A click selects in the pane it lands in, through that pane's camera (ADS's `cameraInHand`).
-  let pressed: { x: number; y: number } | null = null
+  let pressed: {
+    x: number
+    y: number
+    client: Point
+    moves: number
+    /** It left a click's reach on the way — a walk there and back —: a drag, not a click. */
+    strayed: boolean
+  } | null = null
   // Read on the way DOWN to the canvas: the handles take the press before anything bubbles.
   const noteAlt = (event: PointerEvent) => {
     altPressed = event.button === 0 && event.altKey
   }
+  /** The person's camera moves so far: a press during which they grew — a flight on the movement
+   *  keys, a turn — moved the view, and selects nothing (`Navigation.moves`). */
+  const movesNow = (): number => currentNavigation()?.moves ?? 0
   const press = (event: PointerEvent) => {
     const fair = event.button === 0 && !anyDragging() && paneOf(event) !== null
-    pressed = fair ? { x: event.offsetX, y: event.offsetY } : null
+    pressed = fair
+      ? {
+          x: event.offsetX,
+          y: event.offsetY,
+          client: { x: event.clientX, y: event.clientY },
+          moves: movesNow(),
+          strayed: false,
+        }
+      : null
+  }
+  const notePressMove = (event: PointerEvent) => {
+    if (pressed && !withinClick(event.clientX - pressed.client.x, event.clientY - pressed.client.y))
+      pressed.strayed = true
   }
   const release = (event: PointerEvent) => {
     const from = pressed
     const pane = paneOf(event)
     pressed = null
-    if (!from || !pane) return
-    if (Math.hypot(event.offsetX - from.x, event.offsetY - from.y) > CLICK_SLOP) return
-    void pickAt(pane, event.offsetX, event.offsetY, extendsSelection(event))
+    if (!from || from.strayed || !pane || movesNow() !== from.moves) return
+    if (!wasClick(from, { x: event.offsetX, y: event.offsetY })) return
+    void pickAt(pane, event.offsetX, event.offsetY, marqueeAdds(event, spendsCtrl(event)))
   }
   const pickAt = async (pane: PaneSurface, x: number, y: number, additive: boolean) => {
     const ray = engine.canvasRay(pane.camera(), pane.canvas, { x, y })
@@ -460,13 +494,18 @@ export function createViewport(
     /** Where that pane's canvas sits in the viewport: what the drawn rectangle is moved by. */
     offset: Point
     additive: boolean
+    /** The Ctrl its chord holds (Ctrl+Alt): spent on drawing, it does not add to the selection. */
+    ctrlSpent: boolean
+    /** The person's camera moves when it began: more of them under it — the keys fly while the
+     *  button is held — make the drag a move of the view, which selects nothing. */
+    moves: number
     /** Measured once the drag leaves a click: neither the camera nor an actor moves during it. */
     bodies?: ScreenBody[]
   } | null = null
   let marqueeFrame = 0
 
-  /** On the button the navigation scheme left free and nowhere else, as the studio arms it. */
-  const marqueeAllowed = (event: PointerEvent): boolean => {
+  /** On the chord the navigation scheme gives it, and the walk's in a flat view. */
+  const marqueeAllowed = (event: PointerEvent, pane: PaneSurface): boolean => {
     const editor = useEditorStore.getState()
     return (
       event.button === 0 &&
@@ -475,9 +514,22 @@ export function createViewport(
       !currentNavigation()?.navigating &&
       editor.mode !== 'landscape' &&
       editor.play !== 'playing' &&
-      gestureOf(event, currentScheme()) === null
+      gestureOf(event, currentScheme(), pane.camera().projection === 'orthographic') === 'marquee'
     )
   }
+
+  /** Whether the rectangle's chord holds Ctrl (Ctrl+Alt): spent on it, Ctrl adds nothing. */
+  const spendsCtrl = (event: PointerEvent): boolean =>
+    marqueeChordOf(event, currentScheme())?.ctrl === true
+
+  /** Whether a rectangle — or a click on its chord — adds to the selection, the Ctrl its chord
+   *  spends left out. */
+  const marqueeAdds = (event: PointerEvent, ctrlSpent: boolean): boolean =>
+    extendsSelection({
+      shiftKey: event.shiftKey,
+      metaKey: event.metaKey,
+      ctrlKey: event.ctrlKey && !ctrlSpent,
+    })
 
   /** Every shown actor as a pane's camera sees it — its world box, or its origin for a group. */
   const screenBodies = ({ camera: eye, canvas: drawn }: PaneSurface): ScreenBody[] => {
@@ -530,13 +582,23 @@ export function createViewport(
 
   const armMarquee = (event: PointerEvent) => {
     const pane = paneOf(event)
-    if (!pane || !marqueeAllowed(event)) return
+    if (!pane || !marqueeAllowed(event, pane)) return
     const rect = pane.canvas.getBoundingClientRect()
     const box = surface.getBoundingClientRect()
     const corner = { x: rect.left, y: rect.top }
     const offset = { x: rect.left - box.left, y: rect.top - box.top }
     const at = pointOf(event, corner)
-    marquee = { pane, from: at, to: at, corner, offset, additive: extendsSelection(event) }
+    const ctrlSpent = spendsCtrl(event)
+    marquee = {
+      pane,
+      from: at,
+      to: at,
+      corner,
+      offset,
+      additive: marqueeAdds(event, ctrlSpent),
+      ctrlSpent,
+      moves: movesNow(),
+    }
   }
 
   const moveMarquee = (event: PointerEvent) => {
@@ -544,9 +606,10 @@ export function createViewport(
     if (!held) return
     // `buttons` is the reading that cannot lie: a release swallowed elsewhere, or a handle that
     // took the drag, both leave the rectangle hanging otherwise.
-    if (anyDragging() || (event.buttons & 1) === 0) return dropMarquee()
+    if (anyDragging() || (event.buttons & 1) === 0 || movesNow() !== held.moves)
+      return dropMarquee()
     held.to = pointOf(event, held.corner)
-    held.additive = extendsSelection(event)
+    held.additive = marqueeAdds(event, held.ctrlSpent)
     // One publication a frame: a pointer reports faster than the screen refreshes.
     if (marqueeFrame) return
     marqueeFrame = requestAnimationFrame(() => {
@@ -575,10 +638,11 @@ export function createViewport(
     if (!held || event.button !== 0) return
     held.to = pointOf(event, held.corner)
     dropMarquee()
+    if (movesNow() !== held.moves) return
     // A rectangle that travelled takes what it crossed, even nothing: that is how a sweep
     // through the void clears a selection. A short one is a click, which `release` answers.
     if (wasClick(held.from, held.to)) return
-    events.onMarqueeSelect(marqueeTakes(held), extendsSelection(event))
+    events.onMarqueeSelect(marqueeTakes(held), marqueeAdds(event, held.ctrlSpent))
   }
 
   // On what holds every pane's canvas: a press is read in whichever view it lands.
@@ -587,6 +651,7 @@ export function createViewport(
   surface.addEventListener('pointerdown', armMarquee)
   surface.addEventListener('pointerup', release)
   window.addEventListener('pointermove', moveMarquee)
+  window.addEventListener('pointermove', notePressMove)
   window.addEventListener('pointerup', endMarquee)
   window.addEventListener('pointercancel', dropMarquee)
   const navigation = attachNavigation(engine, world, canvas, {
@@ -650,6 +715,9 @@ export function createViewport(
   })
 
   const projection = createMainProjection(engine, world, canvas)
+  /** The HLOD level an eye forces, and every model drawn whole while nothing stands in. */
+  const streaming = createEditStreaming(world, { gameView: inGameView })
+  const hlodViewer = createHlodViewer(world, streaming)
 
   /** The handles of the pane being worked in; the main view's in a single layout. */
   const handlesInHand = (): TransformControls => {
@@ -1199,6 +1267,14 @@ export function createViewport(
     setDisplay(mode: DisplayMode) {
       display.setMode(mode)
     },
+    /** The HLOD stage the view shows: a level wherever it reaches, or one actor's stand-in. */
+    setHlodView: hlodViewer.show,
+    /** The levels the actor `id` has a stand-in at in the chain the world draws now. */
+    hlodLevelsOf: hlodViewer.levelsOf,
+    /** The scene's built HLOD drawn in place of its model actors, or none. */
+    showBuiltWorld: builtWorld.show,
+    /** The scene's engine settings were written on the world: the view's streaming goes over. */
+    settingsApplied: streaming.settingsApplied,
     /** One of the engine's diagnostic views (`beauty` is the lit image). */
     setDiagnostic(mode: string) {
       if (world.diagnostic.mode !== mode && world.diagnostic.modes.includes(mode)) {
@@ -1270,6 +1346,7 @@ export function createViewport(
       surface.removeEventListener('pointerdown', armMarquee)
       surface.removeEventListener('pointerup', release)
       window.removeEventListener('pointermove', moveMarquee)
+      window.removeEventListener('pointermove', notePressMove)
       window.removeEventListener('pointerup', endMarquee)
       window.removeEventListener('pointercancel', dropMarquee)
       dropMarquee()

@@ -129,8 +129,6 @@
     "twoSidedHint": "同时绘制面的背面，适用于从两侧都能看到的树叶或布料",
     "opacityMaskClipValue": "遮罩裁剪阈值",
     "opacityMaskClipValueHint": "不透明度蒙版值（或图像的 alpha）低于此阈值的像素不会被绘制：阈值越高，表面的孔洞越多",
-    "backToParent": "父级",
-    "backToParentHint": "把此属性还给父级：实例不再覆盖它",
     "parametersDescription": "图表的参数：实例无需重新编译即可更改的内容",
     "overridesDescription": "更改参数即会覆盖它；重置按钮会把它还给父级",
     "noParameters": "没有参数：为图表中的一个参数节点命名，实例即可更改它",

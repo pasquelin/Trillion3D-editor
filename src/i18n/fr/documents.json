@@ -23,7 +23,11 @@
       "hlodLayer": "Couche HLOD"
     },
     "model": {
+      "reading": "Lecture du modèle…",
+      "uploading": "Envoi du modèle au pont MCP…",
+      "queued": "Le modèle attend son tour de compilation…",
       "compiling": "Compilation du modèle…",
+      "writing": "Écriture du modèle compilé…",
       "notCompiled": "Ce modèle n’a pas pu être compilé : le journal de sortie dit pourquoi.",
       "details": "Les détails s’affichent une fois le modèle compilé."
     },

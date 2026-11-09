@@ -101,6 +101,12 @@
       "ctrlMiddle": "Ctrl + 中键",
       "rightOntoLeft": "已按住左键时再按右键"
     },
+    "navigationCustomLeftDrag": {
+      "title": "左键拖动",
+      "help": "在透视视图中，左键拖动在操纵器之外的操作。“移动相机”：鼠标上下移动时沿地面前进或后退，左右移动则转动视角；此时选择框改为 Ctrl + Alt + 左键拖动。不拖动的单击仍然会选择，正交视图则始终绘制选择框。",
+      "walk": "移动相机",
+      "select": "拖出选择框"
+    },
     "navigationCustomFly": {
       "title": "移动按键",
       "help": "什么时候 WASD 归相机所有。若始终归它，这些字母就不能再用于场景的命令——这正是 Unity 和 Unreal 要求先按住一个按键的原因。",
@@ -125,7 +131,10 @@
       "ctrl": "Ctrl",
       "ontoLeft": "{{button}}，左键已按住",
       "or": " 或 ",
-      "title": "鼠标手势"
+      "title": "鼠标手势",
+      "walk": "沿地面前进并转向",
+      "marquee": "选择框",
+      "marqueeFlat": "{{chords}}；正交视图中左键单击"
     },
     "orbitAroundSelection": {
       "title": "围绕选择内容旋转",
@@ -323,6 +332,7 @@
       "orbitAroundSelection": "在“围绕选择旋转”能找到选择时不起作用：取消选择，或将其关闭。",
       "soundLimit": "请先在上一行中选择同时播放的声音数量。",
       "navigationCustom": "请先在“导航方案”中选择“自定义”。",
+      "navigationLeftOrbit": "当“旋转视图”设在左键单击上时不起作用：旋转使用左键拖动，矩形则改为 Ctrl + Alt + 左键拖动。",
       "levelOverrides": "对打开的场景不起作用：该场景有自己的值。请在本窗口顶部的“仅此场景”下修改。"
     }
   },

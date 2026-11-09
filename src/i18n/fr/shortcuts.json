@@ -426,7 +426,7 @@
     },
     "sceneGameView": {
       "title": "Vue jeu",
-      "help": "Montre la scène comme le jeu la montrera : sans grille, sans les icônes des lampes et des caméras, sans volumes, sans contour ni poignées. Rappelée, elle rend les aides."
+      "help": "Montre la scène comme le jeu la montrera : sans grille, sans les icônes des lampes et des caméras, sans volumes, sans contour ni poignées, et chargée aux distances du jeu (hors d’elle, l’édition charge plus loin à mesure que la caméra recule). Rappelée, elle rend les aides."
     },
     "sceneImmersive": {
       "title": "Vue immersive",

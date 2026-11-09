@@ -459,7 +459,6 @@
     },
     "partition": {
       "title": "HLOD",
-      "defaultLayer": "HLOD katmanı",
       "defaultLayerHint": "Katman, kendisi başka bir katman seçmeyen her nesnenin uzak modelini üretir. “Motorun varsayılan zinciri”: 4 katmanı, hlod0’dan hlod3’e kadar, basit modunkiler. Buraya bir HLOD katmanı dosyası bırakın ya da yeni katmanlar oluşturmak için “+” simgesine basın.",
       "noLayer": "Motorun varsayılan zinciri",
       "sceneLayer": "Sahnenin ({{name}})",
@@ -473,12 +472,12 @@
     },
     "hlod": {
       "stages": {
-        "object": "3B nesne (m)",
-        "grouped": "Gruplanmış (m)",
-        "near": "Yakın HLOD (m)",
-        "medium": "Orta HLOD (m)",
-        "far": "Uzak HLOD (m)",
-        "level": "Seviye {{level}} (m)"
+        "object": "3B nesne",
+        "grouped": "Gruplanmış",
+        "near": "Yakın HLOD",
+        "medium": "Orta HLOD",
+        "far": "Uzak HLOD",
+        "level": "Seviye {{level}}"
       },
       "stageHints": {
         "object": "Nesnenin kendisinin ne kadar uzağa çizildiği, metre cinsinden. Ayrıntısı mesafeyle kendiliğinden azalır (bunu görmek için “Ayrıntı seviyesi” görünümü). Bu mesafenin ötesinde maketleri devreye girer.",
@@ -491,15 +490,35 @@
       "forever": "Sonsuz mesafede",
       "foreverHint": "Açıkken, son maket her mesafede çizilmeye devam eder: “Her zaman” ayarlanmış bir nesne hiç kaybolmaz, ufka kadar görünür.",
       "preview": "Önizleme",
-      "previewWaits": "Nesneyi bu aşamada olduğu gibi gösterir. Motor henüz bir sahnenin maketlerini üretmiyor: önizleme onlarla birlikte gelecek.",
+      "previewNothing": "Bu aşamada hiçbir şey kurulmaz: sahnedeki hiçbir modelin bu düzeyde maketi yok (HLOD’suz ya da daha az düzeyle derlenmiş), elle yerleştirilen aktörler ise ancak motor sahneyi pişirdiğinde birer maket alır. Birini görmek için: İçerik Tarayıcısı’nda bir modele sağ tıklayın › Derleme ayarları…, ardından HLOD katmanları, sonra Yeniden derle.",
+      "previewHint": "Bu aşamayı, mesafe ne olursa olsun, düzenleme görünümünde her yerde gösterir: bu düzeyde pişirilen maket, geri çekilmeden görülür (3B nesne ve Gruplanmış, nesnelerin kendilerini gösterir). Sahnenin HLOD’ları oluşturulduğunda (Oluştur › HLOD’ları oluştur) tüm sahnenin HLOD’ları kullanılır; önce ise motor yalnızca HLOD ile ilk yüklenen modelin HLOD’larını çizer, diğer modeller bundan hiçbir şey çizmez. İkinci tıklama her aşamayı kendi mesafesine geri verir. Hiçbir şey kaydedilmez.",
+      "previewActorHint": "Bu tek binayı, mesafe ne olursa olsun, bu aşamada gösterir: sahnenin HLOD’larında bu düzeyde pişirilen maketi (3B nesne ve Gruplanmış için nesnelerin kendileri). Aynı hücredeki binalar maketi paylaşır ve onunla birlikte görünür; bu sırada diğer hücreler gösterilmez. İkinci tıklama her aşamayı kendi mesafesine geri verir. Hiçbir şey kaydedilmez.",
+      "previewNotBuilt": "Sahnenin HLOD’ları oluşturulmadı: önce bunları oluşturun (Oluştur › HLOD’ları oluştur). Bir nesnenin önizlemesi, tüm sahne için pişirilen maketi gösterir.",
+      "previewStale": "Sahnenin HLOD’ları güncel değil: oluşturulduklarından beri nesneler değişti. Bunları yeniden oluşturun (Oluştur › HLOD’ları oluştur).",
+      "previewOutside": "Bu nesne oluşturulmuş HLOD’larda yok: elle yerleştirilen, animasyonlu, betikli, gizlenmiş veya oluşturmadan sonra eklenen bir nesne bunlara girmez.",
+      "previewNoStage": "Bu nesne için bu aşamada hiçbir şey oluşturulmadı ya da sahnenin HLOD’ları hâlâ yükleniyor.",
+      "builtStale_one": "Oluşturulmuş HLOD’lar güncel değil: {{count}} nesne o zamandan beri değişti. Nesneler bir sonraki oluşturmaya kadar kendileri olarak çizilir (Oluştur › HLOD’ları oluştur).",
+      "builtStale_many": "Oluşturulmuş HLOD’lar güncel değil: {{count}} nesne o zamandan beri değişti. Nesneler bir sonraki oluşturmaya kadar kendileri olarak çizilir (Oluştur › HLOD’ları oluştur).",
+      "builtStale_other": "Oluşturulmuş HLOD’lar güncel değil: {{count}} nesne o zamandan beri değişti. Nesneler bir sonraki oluşturmaya kadar kendileri olarak çizilir (Oluştur › HLOD’ları oluştur).",
       "visible": "Şuraya kadar görünür",
-      "visibleHint": "Bu nesnenin ne kadar uzaktan görüldüğü. Bir mesafe: bunun ötesinde, maketi olmadan kaybolur (256 m’deki bir çöp kutusu). Aksi hâlde sahnenin maketlerinden sonuncusuna kadar geçer; sahnede “Sonsuz mesafede” açıksa her zaman görünür (bir bina).",
+      "visibleHint": "Bu nesnenin ne kadar uzaktan görüldüğü. Bir mesafe: bunun ötesinde, maket olmadan kaybolur (256 m’deki bir çöp kutusu). Aksi hâlde, HLOD katmanının maketlerinden (sahnenin varsayılan katmanınınki) sonuncusuna kadar geçer; son aşaması “Sonsuz mesafede” ise her zaman görünür (bir bina).",
       "always": "Her zaman",
       "expert": "Uzman modu",
       "expertHint": "Kapalıyken: bir nesnenin aşamaları, yakından uzağa, aşama başına bir mesafe. Açıkken: motorun tüm ayarları. Basit aşamalar nesnenin yükleme mesafesi, ardından her biri kendi menziliyle bir HLOD katmanları zinciridir. Tüm HLOD bölümleri için geçerlidir.",
-      "foreverFrom": "{{distance}} mesafeden her mesafeye",
+      "infinite": "sonsuz",
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "fromCamera": "Kameradan itibaren: çok yakından, nesnenin kendisi çizilir.",
+      "fromPrevious": "Bu aşamanın başladığı yer: “{{previous}}” aşamasının bittiği yer; bu alan onu da ayarlar.",
+      "chainBroken": "Sahnenin katman zinciri sonuna varmıyor: bir katman okunamıyor ya da başka bir katmana geri dönüyor. Uzman modunda düzeltin.",
+      "infiniteHint": "“Sonsuz mesafede” açık olduğu sürece sonsuza kadar çizilir: ona yeniden bir son vermek için kapatın.",
+      "infiniteHintActor": "Sonsuz çizilir: zincirinin son katmanı yüklü kalır. Ona bir son vermek için uzman moduna geçin ya da bu katmanın dosyasını açın.",
       "hashSetOnly": "Bu aşamalar yalnızca motorun varsayılan bölümleme şeması için geçerli: bu sahne başka bir şema seçmiş; uzman modunda ayarlayın.",
-      "untilLast": "Maketleriyle birlikte, {{distance}} mesafeye kadar"
+      "untilLast": "Maketleriyle birlikte, {{distance}} mesafeye kadar",
+      "withModels": "Maketleriyle birlikte",
+      "sharedStages_one": "{{count, number}} nesne bu adımları izliyor, bu nesne dahil: bunları burada değiştirmek, bunları izleyecek her nesne için de değiştirir.",
+      "sharedStages_many": "{{count, number}} nesne bu adımları izliyor, bu nesne dahil: bunları burada değiştirmek hepsi için değiştirir.",
+      "sharedStages_other": "{{count, number}} nesne bu adımları izliyor, bu nesne dahil: bunları burada değiştirmek hepsi için değiştirir."
     }
   }
 }

@@ -94,9 +94,13 @@
       "confirm": "Vaciar la papelera"
     },
     "zipProject": {
-      "title": "¿Abrir como proyecto nuevo?",
-      "message": "«{{name}}» contiene un proyecto entero. ¿Abrirlo como proyecto nuevo, o importar sus archivos a este?",
-      "confirm": "Abrir como proyecto"
+      "title": "Importar un proyecto",
+      "message": "«{{name}}» contiene un proyecto entero. ¿Abrirlo como un proyecto nuevo, o añadir sus archivos al proyecto abierto?",
+      "newProject": "Nuevo proyecto",
+      "newProjectHint": "Crea un proyecto aparte con este zip y lo abre en lugar de este, con su escena de inicio y sus ajustes. El trabajo sin guardar de aquí se resuelve primero.",
+      "intoOpen": "Añadir al proyecto abierto",
+      "intoOpenHint": "Coloca las escenas, modelos, imágenes… del zip en las carpetas de este proyecto, que sigue abierto con sus ajustes. No se sobrescribe nada: un nombre ya ocupado recibe un número, y las escenas del zip siguen la misma numeración.",
+      "projectChanged": "El proyecto se cerró o cambió durante la importación: el resto del zip no se añadió."
     },
     "log": {
       "imported": "{{path}} importado",
@@ -109,7 +113,13 @@
       "dropNotCompiled": "«{{name}}» no se ha colocado: no se ha podido compilar. El archivo se queda en el proyecto para otro intento.",
       "dropMissed": "«{{name}}» no se ha colocado: la escena ha cambiado durante su preparación, o el actor sobre el que se soltó ya no está. Sigue en el proyecto, listo para volver a soltarlo.",
       "pullProjectBack": "El proyecto se ha cerrado o cambiado durante la descarga, y después se ha vuelto a abrir: los recursos que todavía no se habían descargado en ese momento siguen en la biblioteca.",
-      "pullProjectChanged": "El proyecto se ha cerrado o cambiado durante la descarga: los recursos que aún no se habían descargado siguen en la biblioteca, y no se ha compilado nada."
+      "pullProjectChanged": "El proyecto se ha cerrado o cambiado durante la descarga: los recursos que aún no se habían descargado siguen en la biblioteca, y no se ha compilado nada.",
+      "zipMerged_one": "Un archivo de {{file}} añadido al proyecto",
+      "zipMerged_many": "{{count}} archivos de {{file}} añadidos al proyecto",
+      "zipMerged_other": "{{count}} archivos de {{file}} añadidos al proyecto",
+      "zipRenamed_one": "Un elemento del zip recibió un número: su nombre ya estaba ocupado en el proyecto",
+      "zipRenamed_many": "{{count}} elementos del zip recibieron un número: sus nombres ya estaban ocupados en el proyecto",
+      "zipRenamed_other": "{{count}} elementos del zip recibieron un número: sus nombres ya estaban ocupados en el proyecto"
     },
     "image": {
       "pixels": "{{width}} × {{height}} px",

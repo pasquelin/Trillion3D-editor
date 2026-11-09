@@ -329,18 +329,19 @@ triangleBudget, threads, ramBudgetMb, cache, onProgress, signal, compilerModule 
        `LoadedModel.bounds`, ombre des modèles animés, ombre selon la distance, `awaitPages`,
        largeur du canevas pendant un glissé, instanciation), avec le paysage et les zones ;
        l'auteur peut le remonter.
-     - **Fait dans l'éditeur** : les couches et les grilles de la scène (`Level.partition`,
-       `hlod`, `partitionGrids`) dans une fenêtre ouverte depuis les Détails de la scène, et la
-       règle de chaque maillage ou modèle sur l'acteur lui-même (`Actor.partition`, sous les noms
-       ci-dessus plus `hlodLayer`, `drawDistance`, `farField`), éditée dans ses Détails, seul ou à
-       plusieurs. Depuis le 8 novembre 2026 : les couches sont des fichiers `.hlod.json`
-       (`hlodLayer.*`), la scène en nomme une par défaut (`level.setDefaultHlodLayer`), et un
-       acteur choisit sa distance de chargement parmi des paliers qui deviennent des grilles
-       (`level.setActorPartition`, `runtimeGrid`). Actions : `level.getPartition`,
-       `level.setDefaultHlodLayer`, `level.setPartitionGrids`, `level.renamePartitionGrid`,
-       `level.setActorPartition`. Enregistré avec la scène, sans effet à l'écran. « Construire les
-       HLOD » reste grisé : quand le moteur donne sa forme d'entrée, l'éditeur traduit ces
-       règles (`hlodLayer` en `hlod.assign`, le reste en `objectSettings.objects`) et l'active.
+     - **Fait dans l'éditeur** : la section HLOD des Détails de la scène et de chaque maillage ou
+       modèle, en Simple (les étapes, de l'objet à la dernière maquette, « À l'infini » ; pour un
+       acteur, « Visible jusqu'à » et les étapes qu'il traverse, partagées) ou en Expert (tous
+       les réglages du moteur). Les couches sont des fichiers `.hlod.json` (`hlodLayer.*`, chaîne
+       du moteur par `hlodLayer.createChain`) ; la scène garde ses grilles (`Level.partition`, `partitionGrids`) et le chemin de sa couche
+       par défaut, l'acteur sa règle (`Actor.partition`, sous les noms ci-dessus plus `hlodLayer`,
+       un chemin, `drawDistance`, `farField`), et un palier de distance choisi devient une grille.
+       Actions : `level.getPartition`, `level.setDefaultHlodLayer`, `level.setHlodForever`,
+       `level.setPartitionGrids`, `level.renamePartitionGrid`, `level.setActorPartition`.
+       Enregistré avec la scène ; « Construire les HLOD » (`level.buildHlod`) le cuit, les
+       acteurs en monde `.t3dworld` : la couche d'un acteur devient son `settings.hlod`, le reste
+       de sa règle ses `settings`, les fichiers de couche les couches du travail, nommées par leur
+       chemin (voir plus bas).
      - **Besoins de l'éditeur, transmis à la session moteur le 8 novembre 2026** (son plan en
        six lots : 1 monde compilé depuis les sources placées, 2 squelettes, animations,
        lumières, instances, physique, 3 contrat dans `prepareInBrowser`, 4 l'éditeur active
@@ -363,8 +364,8 @@ triangleBudget, threads, ramBudgetMb, cache, onProgress, signal, compilerModule 
           les ignore.
        4. **La règle d'un acteur, sous les noms du moteur** : `hlodLayer` (traduit en
           `hlod.assign`), `hlodInclude`, `hlodInstance`, `spatiallyLoaded`, `runtimeGrid`,
-          `drawDistance`, `farField`. Les grilles de la scène avec `hlodLayerGrids` : déjà au
-          moteur (`f802a6fc60`), pas encore dans les fenêtres de l'éditeur.
+          `drawDistance`, `farField`. Les grilles de la scène avec `hlodLayerGrids` : au moteur
+          (`f802a6fc60`), et dans l'éditeur, dans la section de chaque distance (Expert).
        5. **Reconstruire peu** : déplacer un acteur ne doit pas recuire toute la scène. Il faut
           une clé de cache par cellule, et la liste des acteurs de chaque cellule avec
           l'empreinte de ce qu'elle a cuit, pour que l'éditeur marque « HLOD à reconstruire »
@@ -417,6 +418,51 @@ triangleBudget, threads, ramBudgetMb, cache, onProgress, signal, compilerModule 
        compté dans un avertissement ; les erreurs nomment l'acteur et le nœud. **En attendant** :
        le HLOD d'un tel objet est grisé, avec la raison. Si le moteur tarde, l'éditeur peut cuire
        lui-même le graphe avant d'écrire le `.glb` (`capture.surface`).
+     - **Demandé au moteur le 9 novembre 2026 : voir une étape, sans reculer la caméra.** Pour un
+       bâtiment, l'auteur veut voir la maquette cuite au niveau 3, pas deviner la distance où elle
+       paraît. Aujourd'hui, `diagnostic.mode = 'hlod'` colore ce qui est dessiné (blanc : l'objet,
+       bleu : HLOD 0, jaune et au-delà : les niveaux fusionnés), et rien d'autre : ni l'éditeur ni
+       le moteur ne savent forcer un niveau. Il faut, pour un modèle compilé comme pour le monde
+       d'une scène :
+       1. **forcer un niveau HLOD dans une vue**, quel que soit l'éloignement (`0` l'objet,
+          `n` le niveau `n`, rien pour la règle des distances), sans recharger ;
+       2. **montrer la maquette d'une seule cellule**, seule ou par-dessus les objets ;
+       3. **au clic** dans la vue `hlod`, dire la cellule, son niveau et les objets (acteurs ou
+          nœuds) que sa maquette remplace.
+     - **Vue des étapes et HLOD de la scène, où en est l'éditeur (9 novembre 2026, épingle
+       `5d2c526124`)** :
+       - **Fait au moteur** : les trois points. 1 : `world.worldStreaming = { hlodForcedLevel: n }`
+         (`22f13c87e0`), là où une chaîne est dessinée. 2 : `world.diagnostic.hlodCell = { cell,
+         level, over }`, la maquette d'une cellule seule ou par-dessus la règle des distances
+         (`f1b7362967`). 3 : `hit.hlod` au clic (`9b40c38615`, corrigé en `b67e0aa233`),
+         `world.diagnostic.hlodCellInfo(cell)` et `world.diagnostic.hlodCellsOf(actorId, level?)`
+         (`e066aa33d1`), les cellules d'un acteur d'un monde, lues dans sa chaîne.
+       - **Fait dans l'éditeur** : « Construire les HLOD » (`level.buildHlod`, menu Construire)
+         écrit les acteurs modèles de la scène en un monde `.t3dworld` (chaque acteur par sa source,
+         sous son id, à sa pose dans le monde, avec sa règle sous les noms du moteur ; la couche
+         HLOD en `hlod`), les grilles de la scène et sa chaîne de couches en options, et le compile
+         dans la page dans `<dossier de la scène>/<nom>_HLOD/`, avec le monde qu'il a compilé
+         (`world.t3dworld`). La vue d'édition charge ce monde à la place des modèles qu'il tient
+         (leurs objets restent, sans leur modèle, pour être choisis et déplacés) : le monde est
+         alors la seule chaîne dessinée. Un acteur changé depuis (pose, règle, modèle) ou disparu
+         rend la construction périmée : les modèles se redessinent eux-mêmes, une note dit de
+         reconstruire. Les yeux de la scène forcent le niveau (`hlodForcedLevel`) ; ceux d'un
+         acteur posent `hlodCell` sur la première de ses cellules à ce niveau (`hlodCellsOf`),
+         seule, grisés avec la raison sans construction à jour ou pour un acteur qui n'y est pas.
+         Mesuré sur deux tours compilées avec HLOD : avant la construction, à un niveau forcé, la
+         seconde tour disparaît ; après, les deux montrent leur maquette, et l'œil d'une tour au
+         niveau 3 pose `hlodCell = { cell: 2, level: 3 }`.
+       - **Constat** : seule la maquette « seule » se lit (« par-dessus », elle se mêle aux objets
+         du bâtiment, et cacher l'objet de l'acteur cache aussi sa maquette). Deux bâtiments d'une
+         même cellule partagent leur maquette : « juste le bâtiment » montre aussi ses voisins de
+         cellule. Les nœuds du monde chargé ne sont pas exposés : un acteur changé ne peut être
+         retiré du seul monde, d'où le retour aux modèles séparés tant qu'il n'est pas reconstruit.
+         Un clic sur le monde construit ne choisit pas encore l'acteur touché.
+       - **En attendant** : les maillages posés à la main, les acteurs animés, scriptés ou cachés
+         restent hors du monde (laissés dehors avec la raison, dans la réponse de
+         `level.buildHlod`) ; la construction tourne dans la page seule.
+       - **À ajouter au moteur** : cacher un acteur d'un monde chargé (ou le remplacer par son
+         modèle à jour) sans recompiler, pour garder le monde affiché quand un seul acteur change.
 - **HLOD dans un modèle compilé (côté éditeur)** : la fenêtre Compilation reçoit des réglages
   propres à chaque modèle (préremplis depuis ceux du projet, enregistrés avec le modèle), un
   bouton « Recompiler », et la couche HLOD choisie objet par objet, écrite dans les options du
@@ -787,35 +833,6 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
   lignes de scène à largeur écran ; un `helper.skeleton(objet)` ; un éclairage d'ambiance
   remplaçable à chaud (`scene.environment` lu, ou `world.ambientCubemap` modifiable) ; `matcap`
   déclaré dans `MaterialParameters`, et un matériau refusé à sa création plutôt qu'un rendu arrêté.
-
-## Résolution Ultra performance dessinée comme Performance
-
-- **Constat** : `RESOLUTION_MODES.turbo` vaut 1/3 de la vue par côté (`qualityNames.ts`), mais
-  `renderScaleBounds` (`frame/scale/renderScaleOption.ts`) garde une échelle fixe, et le maximum
-  d'une échelle dynamique, à `MIN_RENDER_SCALE` (0,5) au moins. Le mode `turbo` est donc dessiné à
-  50 %, comme `fast`, fixe ou dynamique ; `drawsResolutionMode` le dit, mais `levels()` annonce
-  toujours 1/3.
-- **En attendant** : le panneau _Qualité du rendu_ affiche « Ultra performance · 33 % » (la part
-  que donne `levels()`), et son infobulle dit que l'image est celle de Performance.
-  `engine.setQuality` refuse une `scale` sous 0,5 et le dit dans sa description.
-- **À ajouter au moteur** : laisser un mode demandé descendre sous le plancher (l'Ultra Performance
-  de TSR et de DLSS est à 33 %), ou retirer `turbo` de `RESOLUTION_MODES`.
-
-## Résolution native et dynamique plafonnée à la part de la vue
-
-- **Constat** : `{ mode: 'native', dynamic: true }` est la résolution `'auto'` du moteur
-  (`AUTO_RESOLUTION`, `asksAutoResolution`) : `renderScaleOf` rend `'auto'`, que
-  `renderScaleBounds` borne entre le plancher et la part par défaut de la vue
-  (`displayResolutionFraction` : environ 73 % en 1920 × 1080, 50 % en 3840 × 2160), pas 100 %.
-  « Native, Dynamique » ne dessine donc jamais à la taille de la vue, et
-  `world.quality.resolution` n'a aucun moyen de demander une résolution dynamique qui monte à 100 %
-  (`world.renderScale = { max: 1 }` le peut, mais `quality.resolution` ne le relit pas : il se lit
-  `{ mode: 'native', dynamic: true }`, comme l'automatique).
-- **En attendant** : l'éditeur écrit ce qu'on demande ; le panneau montre la taille réellement
-  calculée (`renderSize`) sous la ligne Dynamique.
-- **À ajouter au moteur** : distinguer l'automatique (« Selon la vue », dynamique) du natif
-  dynamique, borné à 1 ; par exemple `AUTO_RESOLUTION = { mode: 'native', standard: true, dynamic:
-true }`, et `{ mode: 'native', dynamic: true }` lu comme `{ min: 0.5, max: 1 }`.
 
 ## Réglages pilotés par un groupe de qualité, sans nom lisible
 
@@ -1645,3 +1662,42 @@ et `engine.schema` les gardent : un agent peut encore les écrire, sans effet.
   6. **Repères pour le pinceau** : couleur par sommet et mise à jour en place, pour le dégradé.
 - **Côté moteur, en cours** : le travail commence par l'ombre coupée d'un maillage dynamique dès sa
   première image, qui reste ainsi jusqu'à sa première réécriture.
+
+## Ce que la liste des nœuds d'un modèle ne dit pas
+
+- **Constat** : `listSourceNodes` (`CompiledNode`) donne de chaque nœud son rang, son nom, son
+  parent et s'il porte un maillage, rien d'autre. Une règle d'objet (`objectSettings.objects`,
+  `hlod.assign`) peut aussi désigner un nœud par le nom de son maillage, celui d'un de ses
+  matériaux ou une valeur de ses `extras` (`name_match.rs`), et un nœud règle lui-même ses
+  réglages dans ses `extras` (troisième source, après les règles et le réglage commun du modèle,
+  `objects.rs`). L'éditeur ne peut donc pas dire d'un nœud ce que ces règles-là lui font.
+- **En attendant** : l'éditeur lit les règles comme le compilateur pour ce qu'il connaît (rang,
+  nom exact ou expression régulière, ordre des règles, réglage commun du modèle :
+  `objectRulesOf`). Une règle par maillage, matériau ou `extras` qui touche au chargement rend les
+  comptes de la fenêtre de compilation inconnus, et le volet d'un objet le dit par une note. Les
+  `extras` propres d'un nœud ne sont pas lus.
+- **À ajouter au moteur** : dans `CompiledNode`, le nom du maillage, les noms des matériaux de ses
+  primitives et ses `extras`, ou mieux, les réglages résolus de chaque nœud (`ObjectSetting`) tels
+  que le compilateur les lira, pour que l'éditeur n'ait plus à refaire sa résolution.
+
+## Ombre d'un modèle animé vu de loin
+
+- **Constat** (moteur `7e28b0a2cf`, mesuré le 2026-11-08 sur le robot Hero, 425 336 triangles,
+  47 os) : de près, l'ombre d'un modèle à squelette est entière ; quand on s'éloigne, elle se
+  casse en morceaux, et quand il bouge, des morceaux gardent une pose ancienne (le robot marche,
+  son ombre reste bras écartés). Chaque vue d'ombre choisit ses propres grappes, plus simples que
+  celles de l'image quand la carte d'ombre devient grossière autour du modèle. Le passage d'ombre
+  les décode (`renderEncode.ts`, `scene.decode`) mais ne les déforme jamais : seule la passe de
+  la caméra déforme les grappes qu'elle dessine (`encodeDeformedClusters`, `binning.ts`). Une
+  grappe que la caméra n'a jamais dessinée ne projette rien ; une grappe dessinée plus tôt
+  projette la pose de ce moment-là. Le correctif `033ec470f4` (nœuds de la descente des vues
+  d'ombre, pris avec l'épingle `7e28b0a2cf`) a fait disparaître les taches d'ombre sur la tête,
+  pas ce défaut-là. Un objet sans squelette n'est pas touché.
+- **En attendant** : rien dans l'éditeur ne le règle sans défaut. Un modèle compilé sans
+  simplification (`simplification: 'none'`) n'a qu'un niveau de grappes : son ombre est entière et
+  suit l'animation, mais il perd tout niveau de détail. Un `shadowGeometryLodBias` négatif ne fait
+  que cacher le défaut : l'ombre reste figée dans une pose ancienne.
+- **À ajouter au moteur** : déformer, dans le passage d'ombre, les grappes à squelette ou à
+  morphes que les vues d'ombre retiennent et que la caméra n'a pas déformées dans cette image (la
+  liste `DEFORM` que le décodage des ombres remplit déjà), ou faire prendre aux vues d'ombre les
+  grappes de l'image pour un objet qui se déforme.

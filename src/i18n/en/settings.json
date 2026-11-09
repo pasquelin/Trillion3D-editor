@@ -101,6 +101,12 @@
       "ctrlMiddle": "Ctrl + middle button",
       "rightOntoLeft": "Right click, left already held"
     },
+    "navigationCustomLeftDrag": {
+      "title": "Left drag",
+      "help": "What a left drag does in a perspective view, off the handles. “Move the camera”: mouse up or down walks forward or back along the ground, left and right turn the head; the selection rectangle then moves to Ctrl + Alt + left drag. A click without a drag still selects, and an orthographic view always draws the rectangle.",
+      "walk": "Move the camera",
+      "select": "Draw a selection rectangle"
+    },
     "navigationCustomFly": {
       "title": "Movement keys",
       "help": "When WASD belong to the camera. Held always, the letters stop being available to the scene’s commands — which is why Unity and Unreal ask for a button.",
@@ -125,7 +131,10 @@
       "ctrl": "Ctrl",
       "ontoLeft": "{{button}}, left already held",
       "or": " or ",
-      "title": "Mouse gestures"
+      "title": "Mouse gestures",
+      "walk": "Walk and turn along the ground",
+      "marquee": "Selection rectangle",
+      "marqueeFlat": "{{chords}}; left click in an orthographic view"
     },
     "orbitAroundSelection": {
       "title": "Orbit around selection",
@@ -323,6 +332,7 @@
       "orbitAroundSelection": "No effect while “Orbit around selection” finds a selection: deselect, or turn it off.",
       "soundLimit": "Choose a number of sounds at once first, on the line above.",
       "navigationCustom": "Choose “Custom” in “Navigation scheme” first.",
+      "navigationLeftOrbit": "No effect while “Turn with” is on the left click: the turn takes the left drag, and the rectangle moves to Ctrl + Alt + left drag.",
       "levelOverrides": "No effect on the open scene: it sets its own value. Change it under “This scene only”, at the top of this window."
     }
   },

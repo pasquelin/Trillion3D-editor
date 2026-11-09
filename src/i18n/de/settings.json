@@ -101,6 +101,12 @@
       "ctrlMiddle": "Strg + mittlere Taste",
       "rightOntoLeft": "Rechtsklick, links bereits gehalten"
     },
+    "navigationCustomLeftDrag": {
+      "title": "Linksziehen",
+      "help": "Was ein Linksziehen in einer perspektivischen Ansicht tut, außerhalb der Griffe. „Kamera bewegen“: Die Maus nach oben oder unten bewegt vorwärts oder rückwärts entlang des Bodens, links und rechts drehen die Blickrichtung; das Auswahlrechteck wechselt dann auf Strg + Alt + Linksziehen. Ein Klick ohne Ziehen wählt weiterhin aus, und eine orthografische Ansicht zeichnet das Rechteck immer.",
+      "walk": "Kamera bewegen",
+      "select": "Auswahlrechteck aufziehen"
+    },
     "navigationCustomFly": {
       "title": "Bewegungstasten",
       "help": "Wann WASD der Kamera gehören. Gehören sie ihr immer, stehen die Buchstaben den Befehlen der Szene nicht mehr zur Verfügung — deshalb verlangen Unity und Unreal eine Taste.",
@@ -125,7 +131,10 @@
       "ctrl": "Strg",
       "ontoLeft": "{{button}}, links bereits gehalten",
       "or": " oder ",
-      "title": "Mausgesten"
+      "title": "Mausgesten",
+      "walk": "Vorwärts gehen und am Boden drehen",
+      "marquee": "Auswahlrechteck",
+      "marqueeFlat": "{{chords}}; Linksklick in einer orthografischen Ansicht"
     },
     "orbitAroundSelection": {
       "title": "Auswahl umkreisen",
@@ -323,6 +332,7 @@
       "orbitAroundSelection": "Ohne Wirkung, solange „Auswahl umkreisen“ eine Auswahl findet: Heben Sie die Auswahl auf, oder schalten Sie es aus.",
       "soundLimit": "Wählen Sie zuerst eine Anzahl gleichzeitig abgespielter Töne, in der Zeile darüber.",
       "navigationCustom": "Wählen Sie zuerst „Benutzerdefiniert“ in „Navigationsschema“.",
+      "navigationLeftOrbit": "Ohne Wirkung, solange „Drehen mit“ auf Linksklick steht: Die Drehung übernimmt das Ziehen mit der linken Taste, und das Rechteck wechselt zu Strg + Alt + Ziehen mit der linken Taste.",
       "levelOverrides": "Ohne Wirkung auf die geöffnete Szene: Sie setzt ihren eigenen Wert. Ändern Sie ihn unter „Nur diese Szene“, oben in diesem Fenster."
     }
   },

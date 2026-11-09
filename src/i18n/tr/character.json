@@ -70,6 +70,8 @@
       "label": "Karakter önizlemesi",
       "starting": "Motor başlatılıyor…",
       "waiting": "Karakter bekleniyor…",
+      "loading": "Hareket okunuyor ve uyarlanıyor…",
+      "loadingShare": "Model yükleniyor… {{percent}}",
       "unsupported": "Bu tarayıcıda WebGPU yok: önizleme gösterilemiyor.",
       "failed": "Bu karakter yüklenemedi.",
       "origins": {
@@ -88,7 +90,6 @@
       "otherModelHint": "Projenin başka bir derlenmiş modeli: klipleri bu karakterin iskeletine uyarlanır.",
       "noModel": "Yok",
       "noOtherModel": "Bu projede başka derlenmiş model yok.",
-      "loading": "Hareket okunuyor ve uyarlanıyor…",
       "positionHint": "Görünümde gösterilen hareketin anı; kaydırıcıyı oynatmak, bir pozu incelemek için önizlemeyi duraklatır.",
       "rootHint": "Yerinde: kalça zemindeki konumunu korur, yalnızca yüksekliği hareket eder; oyunun yürüttüğü bir karakter için. Yer değiştirerek (kök hareketi): hareketteki gibi ilerler, önizlemede ve kaydedilen dosyada; sahne aktörü ise her zaman bir dosyayı yerinde oynatır.",
       "autoScaleHint": "Kalçanın hareketini, karakterin boyutuna uydurur: kalçadan başa kadar gövdelerin oranına göre. İşaretli değilse bu oran elle ayarlanır.",

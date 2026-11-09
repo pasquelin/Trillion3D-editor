@@ -101,6 +101,12 @@
       "ctrlMiddle": "Ctrl + bouton du milieu",
       "rightOntoLeft": "Clic droit, gauche déjà tenu"
     },
+    "navigationCustomLeftDrag": {
+      "title": "Glisser au clic gauche",
+      "help": "Ce que fait un glisser du clic gauche dans une vue en perspective, hors des poignées. « Déplacer la caméra » : monter ou descendre la souris avance ou recule au ras du sol, la gauche et la droite tournent la tête ; le rectangle de sélection passe alors sur Ctrl + Alt + glisser gauche. Un clic sans glisser sélectionne toujours, et une vue orthographique trace toujours le rectangle.",
+      "walk": "Déplacer la caméra",
+      "select": "Tracer un rectangle de sélection"
+    },
     "navigationCustomFly": {
       "title": "Touches de déplacement",
       "help": "Quand ZQSD appartiennent à la caméra. En permanence, les lettres cessent d’être disponibles pour les commandes de la scène — c’est pourquoi Unity et Unreal exigent un bouton.",
@@ -125,7 +131,10 @@
       "ctrl": "Ctrl",
       "ontoLeft": "{{button}}, gauche déjà tenu",
       "or": " ou ",
-      "title": "Gestes de la souris"
+      "title": "Gestes de la souris",
+      "walk": "Avancer et tourner au sol",
+      "marquee": "Rectangle de sélection",
+      "marqueeFlat": "{{chords}} ; clic gauche dans une vue orthographique"
     },
     "orbitAroundSelection": {
       "title": "Tourner autour de la sélection",
@@ -323,6 +332,7 @@
       "orbitAroundSelection": "Sans effet tant que « Tourner autour de la sélection » trouve une sélection : désélectionnez, ou désactivez-le.",
       "soundLimit": "Choisissez d’abord un nombre de sons simultanés, sur la ligne au-dessus.",
       "navigationCustom": "Choisissez d’abord « Personnalisé » dans « Schéma de navigation ».",
+      "navigationLeftOrbit": "Sans effet tant que « Tourner avec » est sur le clic gauche : la rotation prend le glisser gauche, et le rectangle passe sur Ctrl + Alt + glisser gauche.",
       "levelOverrides": "Sans effet sur la scène ouverte : elle impose sa propre valeur. Changez-la dans « Cette scène seulement », en haut de cette fenêtre."
     }
   },

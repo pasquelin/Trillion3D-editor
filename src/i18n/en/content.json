@@ -94,9 +94,13 @@
       "confirm": "Empty Trash"
     },
     "zipProject": {
-      "title": "Open as a new project?",
-      "message": "“{{name}}” holds a whole project. Open it as a new project, or import its files into this one?",
-      "confirm": "Open as Project"
+      "title": "Import a project",
+      "message": "“{{name}}” holds a whole project. Open it as a new project, or add its files to the open project?",
+      "newProject": "New Project",
+      "newProjectHint": "Makes a separate project from this zip and opens it in place of this one, with its start scene and settings. Unsaved work here is settled first.",
+      "intoOpen": "Add to Open Project",
+      "intoOpenHint": "Files the zip’s scenes, models, images… into this project’s folders; it stays open with its settings. Nothing is overwritten: a name already taken gets a number, and the zip’s scenes follow.",
+      "projectChanged": "The project was closed or changed during the import: the rest of the zip was not added."
     },
     "log": {
       "imported": "Imported {{path}}",
@@ -109,7 +113,13 @@
       "dropNotCompiled": "“{{name}}” was not placed: it could not be compiled. The file stays in the project for another try.",
       "dropMissed": "“{{name}}” was not placed: the scene changed while it was being prepared, or the actor it was dropped on is gone. It stays in the project, ready to be dropped again.",
       "pullProjectBack": "The project was closed or changed during the download, then opened again: the assets not yet downloaded by then stay in the library.",
-      "pullProjectChanged": "The project was closed or changed during the download: the assets not yet downloaded stay in the library, and nothing was compiled."
+      "pullProjectChanged": "The project was closed or changed during the download: the assets not yet downloaded stay in the library, and nothing was compiled.",
+      "zipMerged_one": "Added one file from {{file}} to the project",
+      "zipMerged_many": "Added {{count}} files from {{file}} to the project",
+      "zipMerged_other": "Added {{count}} files from {{file}} to the project",
+      "zipRenamed_one": "One entry of the zip got a number: its name was already taken in the project",
+      "zipRenamed_many": "{{count}} entries of the zip got a number: their names were already taken in the project",
+      "zipRenamed_other": "{{count}} entries of the zip got a number: their names were already taken in the project"
     },
     "image": {
       "pixels": "{{width}} × {{height}} px",

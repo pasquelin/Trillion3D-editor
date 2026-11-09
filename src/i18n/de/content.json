@@ -94,9 +94,13 @@
       "confirm": "Papierkorb leeren"
     },
     "zipProject": {
-      "title": "Als neues Projekt öffnen?",
+      "title": "Projekt importieren",
       "message": "„{{name}}“ enthält ein ganzes Projekt. Als neues Projekt öffnen oder seine Dateien in dieses importieren?",
-      "confirm": "Als Projekt öffnen"
+      "newProject": "Neues Projekt",
+      "newProjectHint": "Erstellt aus dieser ZIP-Datei ein eigenes Projekt und öffnet es an Stelle dieses hier, mit seiner Startszene und seinen Einstellungen. Nicht gespeicherte Arbeit hier wird vorher geklärt.",
+      "intoOpen": "Zum geöffneten Projekt hinzufügen",
+      "intoOpenHint": "Legt die Szenen, Modelle, Bilder… der ZIP-Datei in die Ordner dieses Projekts, das mit seinen Einstellungen geöffnet bleibt. Nichts wird überschrieben: Ein bereits belegter Name erhält eine Nummer, und die Szenen der ZIP-Datei folgen.",
+      "projectChanged": "Das Projekt wurde während des Imports geschlossen oder geändert: Der Rest der ZIP-Datei wurde nicht hinzugefügt."
     },
     "log": {
       "imported": "{{path}} importiert",
@@ -109,7 +113,13 @@
       "dropNotCompiled": "„{{name}}“ wurde nicht platziert: Es konnte nicht kompiliert werden. Die Datei bleibt im Projekt für einen weiteren Versuch.",
       "dropMissed": "„{{name}}“ wurde nicht platziert: Die Szene hat sich während der Vorbereitung geändert, oder der Akteur, auf dem es abgelegt wurde, ist nicht mehr vorhanden. Die Datei bleibt im Projekt, bereit, erneut abgelegt zu werden.",
       "pullProjectBack": "Das Projekt wurde während des Herunterladens geschlossen oder geändert und dann wieder geöffnet: Die bis dahin noch nicht heruntergeladenen Ressourcen bleiben in der Bibliothek.",
-      "pullProjectChanged": "Das Projekt wurde während des Herunterladens geschlossen oder geändert: Die noch nicht heruntergeladenen Ressourcen bleiben in der Bibliothek, und nichts wurde kompiliert."
+      "pullProjectChanged": "Das Projekt wurde während des Herunterladens geschlossen oder geändert: Die noch nicht heruntergeladenen Ressourcen bleiben in der Bibliothek, und nichts wurde kompiliert.",
+      "zipMerged_one": "Eine Datei aus {{file}} zum Projekt hinzugefügt",
+      "zipMerged_many": "{{count}} Dateien aus {{file}} zum Projekt hinzugefügt",
+      "zipMerged_other": "{{count}} Dateien aus {{file}} zum Projekt hinzugefügt",
+      "zipRenamed_one": "Ein Eintrag der ZIP-Datei erhielt eine Nummer: Sein Name war im Projekt bereits belegt",
+      "zipRenamed_many": "{{count}} Einträge der ZIP-Datei erhielten eine Nummer: Ihre Namen waren im Projekt bereits belegt",
+      "zipRenamed_other": "{{count}} Einträge der ZIP-Datei erhielten eine Nummer: Ihre Namen waren im Projekt bereits belegt"
     },
     "image": {
       "pixels": "{{width}} × {{height}} px",

@@ -70,6 +70,8 @@
       "label": "Prévia do personagem",
       "starting": "Iniciando o motor…",
       "waiting": "Aguardando o personagem…",
+      "loading": "Lendo e ajustando o movimento…",
+      "loadingShare": "Carregando o modelo… {{percent}}",
       "unsupported": "Este navegador não tem WebGPU: a prévia não pode ser exibida.",
       "failed": "Não foi possível carregar este personagem.",
       "origins": {
@@ -88,7 +90,6 @@
       "otherModelHint": "Outro modelo compilado do projeto: seus clipes são ajustados ao esqueleto deste personagem.",
       "noModel": "Nenhum",
       "noOtherModel": "Nenhum outro modelo compilado neste projeto.",
-      "loading": "Lendo e ajustando o movimento…",
       "positionHint": "O instante do movimento exibido, em segundos; mover o cursor pausa a prévia.",
       "rootHint": "No lugar: o quadril mantém sua posição no chão, só sua altura se move; para um personagem que o jogo faz andar. Com deslocamento (root motion): ele avança como no movimento, na prévia e no arquivo salvo; um ator da cena sempre reproduz um arquivo no lugar.",
       "autoScaleHint": "Ajusta o deslocamento do quadril ao tamanho do personagem, pela proporção entre os troncos, do quadril à cabeça; desmarcado, essa proporção é ajustada à mão.",

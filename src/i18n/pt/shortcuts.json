@@ -426,7 +426,7 @@
     },
     "sceneGameView": {
       "title": "Vista de jogo",
-      "help": "Mostra a cena como o jogo a mostrará: sem grade, sem os ícones das luzes e das câmeras, sem volumes, sem contorno nem alças. Ao ser ativado de novo, devolve as ajudas."
+      "help": "Mostra a cena como o jogo a mostrará: sem grade, sem os ícones das luzes e das câmeras, sem volumes, sem contorno nem alças, e carregada nas distâncias do jogo (fora dela, a edição carrega mais longe à medida que a câmera recua). Ao ser ativado de novo, devolve as ajudas."
     },
     "sceneImmersive": {
       "title": "Vista imersiva",

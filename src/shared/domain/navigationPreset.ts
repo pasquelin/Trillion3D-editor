@@ -48,6 +48,12 @@ export type NavigationScheme = {
   pan: readonly GestureChord[]
   /** Read BEFORE the two above: a chord that adds a button or a modifier to one of theirs. */
   dolly: readonly GestureChord[]
+  /** Read after the three: the left drag that walks a perspective view along the ground — the
+   *  vertical motion goes forward and back, the horizontal one turns the head. */
+  walk: readonly GestureChord[]
+  /** Read FIRST, so its chords stay clear of the others': the rectangle selection. A flat view,
+   *  which a walk cannot move, draws it on the walk's chord too. */
+  marquee: readonly GestureChord[]
   fly: FlyMode
   /** Only what THIS application binds differently. Everything absent keeps the studio's key. */
   bindings: BindingOverrides
@@ -74,6 +80,11 @@ const ALT_MIDDLE: readonly GestureChord[] = [{ button: 1 }, { button: 1, alt: tr
 const SHIFT_ALT_LEFT: readonly GestureChord[] = [{ button: 0, alt: true, shift: true }]
 const ALT_RIGHT: readonly GestureChord[] = [{ button: 2, alt: true }]
 const CTRL_MIDDLE: readonly GestureChord[] = [{ button: 1, ctrl: true }]
+/** The left button with no Alt: what every scheme orbits with is left to the orbit. */
+const PLAIN_LEFT: readonly GestureChord[] = [{ button: 0, alt: false }]
+const CTRL_ALT_LEFT: readonly GestureChord[] = [{ button: 0, alt: true, ctrl: true }]
+/** The left button whatever is held: for a scheme that spends nothing else on it. */
+const ANY_LEFT_ALONE: readonly GestureChord[] = [{ button: 0 }]
 /** Available to custom schemes; Unreal itself does not call its two-button vertical move a pan. */
 const RIGHT_ONTO_LEFT: readonly GestureChord[] = [{ button: 2, held: 0 }]
 /** The three verbs Unity and Unreal put on the same three keys. */
@@ -89,11 +100,13 @@ export const SCHEME_OF: Record<DeclaredPreset, NavigationScheme> = {
    * falls back to, so choosing it resets the keys to what the registry declares.
    */
   studio: {
-    // The left button selects, here as under the four others: an orbit on it would cost the
-    // selection every drag.
+    // The left drag walks, as in the professional editors, and the rectangle moves to Ctrl+Alt: a
+    // click still selects — the walk waits for the pointer to leave a click's reach.
     orbit: ALT_LEFT,
     pan: [...MIDDLE, ...SHIFT_ALT_LEFT],
     dolly: ALT_RIGHT,
+    walk: PLAIN_LEFT,
+    marquee: CTRL_ALT_LEFT,
     fly: 'anyButton',
     bindings: {},
   },
@@ -103,6 +116,8 @@ export const SCHEME_OF: Record<DeclaredPreset, NavigationScheme> = {
     // modifiers it does not name. LMB+RMB moves vertically in Unreal, which is not a pan.
     pan: MIDDLE,
     dolly: ALT_RIGHT,
+    walk: PLAIN_LEFT,
+    marquee: CTRL_ALT_LEFT,
     fly: 'rightButton',
     // Alt+P is Unreal's Play In Editor, and the key this editor shipped with. W E R free the G
     // the studio translates with: Unreal's Game View takes it back, and its Ungroup ⇧G with it.
@@ -117,6 +132,8 @@ export const SCHEME_OF: Record<DeclaredPreset, NavigationScheme> = {
     orbit: ALT_LEFT,
     pan: ALT_MIDDLE,
     dolly: ALT_RIGHT,
+    walk: [],
+    marquee: PLAIN_LEFT,
     fly: 'rightButton',
     bindings: UNITY_TOOLS,
   },
@@ -129,6 +146,9 @@ export const SCHEME_OF: Record<DeclaredPreset, NavigationScheme> = {
     orbit: MIDDLE,
     pan: SHIFT_MIDDLE,
     dolly: CTRL_MIDDLE,
+    walk: [],
+    // Nothing else of Blender's is on the left button: Alt+left draws the rectangle too.
+    marquee: ANY_LEFT_ALONE,
     fly: 'anyButton',
     bindings: {
       'scene.navigate': 'Shift+Backquote',
@@ -150,6 +170,8 @@ export const SCHEME_OF: Record<DeclaredPreset, NavigationScheme> = {
     orbit: ALT_LEFT,
     pan: MIDDLE,
     dolly: ALT_RIGHT,
+    walk: [],
+    marquee: PLAIN_LEFT,
     fly: 'always',
     bindings: DISPLACED_BY_A_PERMANENT_FLIGHT,
   },
@@ -162,11 +184,14 @@ export const SCHEME_OF: Record<DeclaredPreset, NavigationScheme> = {
 type CustomOrbit = 'leftAlt' | 'left' | 'middle'
 type CustomPan = 'middle' | 'middleShift' | 'leftAltShift'
 type CustomDolly = 'altRight' | 'ctrlMiddle' | 'rightOntoLeft'
+/** What the left drag does: the rectangle, or the walk with the rectangle on Ctrl+Alt. */
+type CustomLeftDrag = 'walk' | 'select'
 
 export const CUSTOM_ORBITS: readonly CustomOrbit[] = ['leftAlt', 'left', 'middle']
 export const CUSTOM_PANS: readonly CustomPan[] = ['middle', 'middleShift', 'leftAltShift']
 export const CUSTOM_DOLLIES: readonly CustomDolly[] = ['altRight', 'ctrlMiddle', 'rightOntoLeft']
 export const FLY_MODES: readonly FlyMode[] = ['anyButton', 'rightButton', 'always']
+export const CUSTOM_LEFT_DRAGS: readonly CustomLeftDrag[] = ['walk', 'select']
 
 const ORBIT_CHORD: Record<CustomOrbit, readonly GestureChord[]> = {
   leftAlt: ALT_LEFT,
@@ -192,6 +217,7 @@ export type CustomNavigation = {
   orbit: CustomOrbit
   pan: CustomPan
   dolly: CustomDolly
+  leftDrag: CustomLeftDrag
   fly: FlyMode
 }
 
@@ -199,6 +225,7 @@ export const DEFAULT_CUSTOM: CustomNavigation = {
   orbit: 'leftAlt',
   pan: 'middle',
   dolly: 'altRight',
+  leftDrag: 'walk',
   fly: 'anyButton',
 }
 
@@ -226,6 +253,10 @@ function panApartFrom(
  */
 export function schemeFor(preset: NavigationPreset, custom: CustomNavigation): NavigationScheme {
   if (preset !== 'custom') return SCHEME_OF[preset]
+  const leftOrbit = custom.orbit === 'left'
+  const walks = custom.leftDrag === 'walk' && !leftOrbit
+  // Read first, the rectangle keeps off Alt+left wherever the orbit or the pan answers on it.
+  const altLeftTaken = custom.orbit === 'leftAlt' || custom.pan === 'leftAltShift'
 
   return {
     orbit: ORBIT_CHORD[custom.orbit],
@@ -234,6 +265,10 @@ export function schemeFor(preset: NavigationPreset, custom: CustomNavigation): N
     pan: panApartFrom(PAN_CHORD[custom.pan], ORBIT_CHORD[custom.orbit]),
     // Kept whole: a dolly is read BEFORE both, so a chord it shares is one it wins.
     dolly: DOLLY_CHORD[custom.dolly],
+    // An orbit on the plain left button leaves no drag to walk with, and the rectangle — read
+    // first — goes to Ctrl+Alt rather than take that button from it.
+    walk: walks ? PLAIN_LEFT : [],
+    marquee: walks || leftOrbit ? CTRL_ALT_LEFT : altLeftTaken ? PLAIN_LEFT : ANY_LEFT_ALONE,
     fly: custom.fly,
     // The cost of `always` follows the MODE, not the application that asked for it.
     bindings: custom.fly === 'always' ? DISPLACED_BY_A_PERMANENT_FLIGHT : {},

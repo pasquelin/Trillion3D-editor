@@ -122,6 +122,15 @@ sur npm se fait à la main.
   `.compile.json` d’un modèle, manifeste, chaînes des scripts) ; `followed` les liste. Un
   document ouvert suit son fichier, onglet, modifications et historique compris. `from` peut
   lister plusieurs chemins, déplacés ensemble dans le dossier `to` en un seul lot.
+- Un zip de projet : `project.importZip {base64, into}`. `into: "new"` (par défaut) en fait un
+  nouveau projet, ouvert à la place de celui-ci ; `into: "open"` range ses fichiers dans le projet
+  ouvert, qui reste ouvert avec ses réglages et son travail non enregistré : chaque fichier dans le
+  dossier du même rôle (`Scenes`, `Models`…), sans le manifeste, les marqueurs de rôle ni les
+  collections du zip. Rien n’est écrasé : un nom déjà pris reçoit un numéro (`lamp 2.glb`, avec
+  son dossier de modèle `lamp 2`) et les scènes du zip suivent. Dans les deux cas, les modèles
+  que ses scènes nomment sont ensuite compilés (`compile.prepare`) ; la réponse les donne dans
+  `models`. Une personne qui dépose un zip de projet, ou passe par **Fichier › Importer un
+  projet (.zip)**, se voit poser la question.
 
 Bons premiers appels : `editor_state`, `editor_listActions`, `project_templates`. L’agent vérifie
 son travail avec `viewport_screenshot`, qui renvoie une image. Une action refusée répond par une
@@ -162,6 +171,16 @@ par `package.json` (`trillion3d.repository`, construit là-bas avec `pnpm run bu
   `compile.wait`, `compile.jobs`, `compile.cancel`, `compile.retry`, `compile.options` (toutes les
   options, tirées du `COMPILER_OPTIONS_SCHEMA` du moteur), `compile.getDefaults` et
   `compile.setDefaults` (les options par défaut du projet, dans `.project.json`, clé `compiler`).
+- Modèles manquants : `compile.prepare {scope: "level" | "project"}` compile chaque modèle que la
+  scène ouverte (ou chaque scène du projet) nomme et dont le projet n’a pas de compilation — un
+  projet importé en zip n’apporte que les sources (`Models/Lamp.glb`), pas les dossiers compilés
+  (`Models/Lamp/native/full/manifest.json`). La source est celle que la dernière compilation a
+  notée dans `.compile.json`, sinon le fichier modèle du nom du dossier, à côté de lui ou dedans.
+  Les compilations s’enchaînent en une tâche (`task.wait`), les modèles les plus utilisés d’abord,
+  sous la fenêtre **Préparation des modèles** ; chaque modèle apparaît dans la scène dès qu’il est
+  compilé. Ouvrir une scène le fait pour ses modèles, `project.importZip` pour tout le projet.
+  Répond `task` (null si rien ne manquait), `jobs`, `unsourced` (sans source dans le projet) et
+  `refused` (compilations refusées, avec la raison).
 - Réglages par modèle (les réglages de World Partition et les HLOD Layers, pour un
   modèle) : `compile.getModelSettings` et `compile.setModelSettings` (ses options propres, dans
   `<dossier du modèle>/.compile.json`, chacune remplaçant l’option entière du projet),
@@ -174,12 +193,19 @@ par `package.json` (`trillion3d.repository`, construit là-bas avec `pnpm run bu
   par son dossier, un fichier dedans ou sa source. `runtimeGrid` prend aussi un palier
   (`VeryNear`, `Near`, `Medium`, `Far`, `VeryFar`, `Horizon`, `Distant`), qui devient une grille.
 - Chargement et HLOD d’une scène : les couches HLOD sont des fichiers `.hlod.json`
-  (`hlodLayer.list`, `hlodLayer.get`, `hlodLayer.create`, `hlodLayer.set`, `hlodLayer.update`,
-  `hlodLayer.save`, `hlodLayer.undo`, `hlodLayer.redo`) ; `level.getPartition`,
-  `level.setDefaultHlodLayer` (la couche par défaut de la scène), `level.setPartitionGrids` et
+  (`hlodLayer.list`, `hlodLayer.get`, `hlodLayer.create`, `hlodLayer.createChain` — la chaîne par
+  défaut du moteur —, `hlodLayer.set`, `hlodLayer.update`, `hlodLayer.save`, `hlodLayer.undo`,
+  `hlodLayer.redo`) ; `level.getPartition`, `level.setDefaultHlodLayer` (la couche par défaut de
+  la scène), `level.setHlodForever` (la dernière maquette à l’infini), `level.setPartitionGrids` et
   `level.renamePartitionGrid` (ses distances de chargement), `level.setActorPartition` (la distance
   d’un acteur, un palier compris, toujours chargé, sa couche par son chemin, ses distances
-  d’affichage).
+  d’affichage). `level.buildHlod` construit les HLOD de la scène : ses acteurs modèles compilés en
+  un seul monde (`.t3dworld`), un découpage et une chaîne de maquettes pour tous les bâtiments,
+  écrit dans `<dossier de la scène>/<nom>_HLOD/` ; il répond tout de suite avec le travail
+  (`compile.wait`) et `leftOut`, les acteurs laissés dehors avec la raison. La vue d’édition
+  dessine ce monde à la place des acteurs tant qu’aucun n’a changé. `viewport.showHlodLevel
+  {level}` force un niveau partout dans la vue ; `{level, actor}` montre la seule maquette de cet
+  acteur, sur la cellule du monde construit qui le tient (`standIn` dit si elle existe).
 - Les longs travaux de l’éditeur lui-même (un export de ciel) : `skybox.export` répond en 50 s au
   plus, sinon avec `{ taskId }` ; `task.wait {taskId, seconds}` attend au plus 50 s et répond où
   en est le travail, `tasks.list` liste ceux en cours et `task.cancelLocalTask {taskId}` en arrête

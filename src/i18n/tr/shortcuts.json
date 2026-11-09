@@ -426,7 +426,7 @@
     },
     "sceneGameView": {
       "title": "Oyun görünümü",
-      "help": "Sahneyi, oyunun göstereceği gibi gösterir: ızgara, lamba ve kamera simgeleri, hacimler, ana hat ve işleyiciler olmadan. Yeniden çağrıldığında yardımcıları geri verir."
+      "help": "Sahneyi oyunun göstereceği gibi gösterir: ızgara, lamba ve kamera simgeleri, hacimler, ana hat ve işleyiciler olmadan; oyunun mesafelerinde yüklenir (bunun dışında düzenleme, kamera geri çekildikçe daha uzağa yükler). Yeniden çağrıldığında yardımcıları geri getirir."
     },
     "sceneImmersive": {
       "title": "Sürükleyici görünüm",

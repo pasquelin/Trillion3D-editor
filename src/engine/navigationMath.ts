@@ -84,8 +84,11 @@ export function lookRotation(forward: V3): Quat {
 
 // —— Gestures ————————————————————————————————————————————————————————————————————————————
 
-/** Which navigation gesture a button starts, under the scheme in force. `null` leaves it alone. */
-export type Gesture = 'orbit' | 'pan' | 'dolly'
+/** A drag of the camera a button starts, under the scheme in force. */
+export type Gesture = 'orbit' | 'pan' | 'dolly' | 'walk'
+
+/** What a press starts: a drag of the camera, the rectangle selection, or nothing (`null`). */
+export type Press = Gesture | 'marquee'
 
 /** The parts of a `PointerEvent` a chord is read from, so a test never builds a real one. */
 export type GestureButton = {
@@ -113,12 +116,30 @@ function matches(chord: GestureChord, event: GestureButton): boolean {
   return chord.ctrl === undefined || chord.ctrl === (event.ctrlKey ?? false)
 }
 
-export function gestureOf(event: GestureButton, scheme: NavigationScheme): Gesture | null {
-  // Dolly first: every chord it holds ADDS a button or a modifier to one the other two answer
+/** The rectangle's chord a press answers on: what its modifiers are spent on. */
+export const marqueeChordOf = (
+  event: GestureButton,
+  scheme: NavigationScheme,
+): GestureChord | undefined => scheme.marquee.find(chord => matches(chord, event))
+
+/**
+ * What a press starts in a view, `flat` for an orthographic one: a walk there would move nothing
+ * on screen, so its chord draws the rectangle, as the professional editors' side views do.
+ */
+export function gestureOf(
+  event: GestureButton,
+  scheme: NavigationScheme,
+  flat = false,
+): Press | null {
+  // The rectangle first: Ctrl+Alt+left adds a modifier to the orbit's Alt+left.
+  if (marqueeChordOf(event, scheme)) return 'marquee'
+  // Dolly next: every chord it holds ADDS a button or a modifier to one the other two answer
   // on — Blender's ⌃middle is orbit's own button.
   if (scheme.dolly.some(chord => matches(chord, event))) return 'dolly'
   if (scheme.pan.some(chord => matches(chord, event))) return 'pan'
-  return scheme.orbit.some(chord => matches(chord, event)) ? 'orbit' : null
+  if (scheme.orbit.some(chord => matches(chord, event))) return 'orbit'
+  if (!scheme.walk.some(chord => matches(chord, event))) return null
+  return flat ? 'marquee' : 'walk'
 }
 
 // —— Orbit ——————————————————————————————————————————————————————————————————————————————
@@ -272,6 +293,44 @@ export function turnBy(angles: SphericalAngles, deltaX: number, deltaY: number):
   return {
     azimuth: normalizeAzimuth(angles.azimuth + deltaX * LOOK_SENSITIVITY),
     elevation: clampElevation(angles.elevation + deltaY * LOOK_SENSITIVITY),
+  }
+}
+
+// —— Walk ———————————————————————————————————————————————————————————————————————————————
+
+/** Seconds of flight a dragged pixel walks: a hundred pixels go as far as a second of flight, so
+ *  the speed menu sets the walk as it sets the flight. */
+const WALK_SECONDS_PER_PIXEL = 0.01
+
+/** The way along the ground a camera faces: its gaze flattened, its up when it looks straight down. */
+function groundAheadOf(quaternion: Quat): V3 {
+  const gaze = gazeOf(quaternion)
+  const flat = v3(gaze.x, 0, gaze.z)
+  if (length(flat) > 1e-6) return normalize(flat)
+  const up = upOf(quaternion)
+  return normalize(v3(up.x, 0, up.z))
+}
+
+/**
+ * The left drag of a perspective view, as the professional editors walk it: the horizontal motion
+ * turns the head about the world's up, the vertical one goes forward and back along the ground —
+ * never up nor down, whatever the pitch — at the flight's `speed` (metres a second). The pivot is
+ * carried along, ahead of the eye.
+ */
+export function walkBy(
+  { position, quaternion }: CameraPose,
+  pivot: V3,
+  deltaX: number,
+  deltaY: number,
+  speed: number,
+): { pose: CameraPose; pivot: V3 } {
+  // The mouse is the head, as `turnBy`'s: right turns right.
+  const yaw = fromAxisAngle(WORLD_UP, -deltaX * LOOK_SENSITIVITY)
+  const turned = multiply(yaw, quaternion)
+  const step = scale(groundAheadOf(turned), -deltaY * speed * WALK_SECONDS_PER_PIXEL)
+  return {
+    pose: { position: add(position, step), quaternion: turned },
+    pivot: add(add(position, rotate(sub(pivot, position), yaw)), step),
   }
 }
 

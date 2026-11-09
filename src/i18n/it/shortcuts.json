@@ -426,7 +426,7 @@
     },
     "sceneGameView": {
       "title": "Vista di gioco",
-      "help": "Mostra la scena come la mostrerà il gioco: senza griglia, senza icone delle lampade e delle camere, senza volumi, senza contorno né maniglie. Richiamandola, ripristina gli aiuti."
+      "help": "Mostra la scena come la mostrerà il gioco: senza griglia, senza le icone di lampade e camere, senza volumi, senza contorno né maniglie, e caricata alle distanze del gioco (fuori da essa, la modifica carica più lontano man mano che la camera si allontana). Richiamandola, ripristina gli aiuti."
     },
     "sceneImmersive": {
       "title": "Vista immersiva",

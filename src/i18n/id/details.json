@@ -459,7 +459,6 @@
     },
     "partition": {
       "title": "HLOD",
-      "defaultLayer": "Lapisan HLOD",
       "defaultLayerHint": "Lapisan yang membuat model jauh untuk setiap objek yang tidak memilih lapisan lain. “Rantai default mesin”: 4 lapisannya, hlod0 sampai hlod3, milik mode sederhana. Letakkan berkas lapisan HLOD di sini, atau “+” untuk membuat lapisan baru.",
       "noLayer": "Rantai default mesin",
       "sceneLayer": "Milik adegan ({{name}})",
@@ -473,12 +472,12 @@
     },
     "hlod": {
       "stages": {
-        "object": "Objek 3D (m)",
-        "grouped": "Dikelompokkan (m)",
-        "near": "HLOD dekat (m)",
-        "medium": "HLOD sedang (m)",
-        "far": "HLOD jauh (m)",
-        "level": "Tingkat {{level}} (m)"
+        "object": "Objek 3D",
+        "grouped": "Dikelompokkan",
+        "near": "HLOD dekat",
+        "medium": "HLOD sedang",
+        "far": "HLOD jauh",
+        "level": "Tingkat {{level}}"
       },
       "stageHints": {
         "object": "Seberapa jauh objek itu sendiri digambar, dalam meter. Detailnya turun sendiri seiring jarak (tampilan “Level detail” memperlihatkannya). Melewati jarak itu, model-modelnya yang mengambil alih.",
@@ -491,15 +490,35 @@
       "forever": "Pada jarak berapa pun",
       "foreverHint": "Jika aktif, model terakhir tetap digambar pada jarak berapa pun: objek yang diatur ke “Selalu” tidak pernah hilang, sampai cakrawala.",
       "preview": "Pratinjau",
-      "previewWaits": "Akan menampilkan objek seperti adanya pada tahap ini. Mesin belum membuat model-model sebuah adegan: pratinjau akan hadir bersamanya.",
+      "previewNothing": "Tidak ada yang dibangun di tahap ini: tidak ada model adegan yang punya pengganti pada tingkat ini (dikompilasi tanpa HLOD, atau dengan lebih sedikit tingkat), dan aktor yang ditempatkan secara manual baru mendapatkannya setelah mesin memanggang adegan. Untuk melihat satu: klik kanan model di Content Browser › Pengaturan kompilasi…, lapisan HLOD, lalu Kompilasi ulang.",
+      "previewHint": "Menampilkan tahap ini di mana saja dalam tampilan edit, berapa pun jaraknya: pengganti yang dipanggang pada tingkat ini terlihat tanpa harus menjauh (Objek 3D dan Dikelompokkan menampilkan objeknya sendiri). Setelah HLOD adegan dibangun (Bangun › Bangun HLOD), itu adalah HLOD seluruh adegan; sebelumnya mesin hanya menggambar pengganti dari model pertama yang dimuat dengan HLOD, model lain tidak menggambar apa pun darinya. Klik kedua mengembalikan jarak setiap tahap. Tidak ada yang disimpan.",
+      "previewActorHint": "Menampilkan bangunan ini saja pada tahap ini, berapa pun jaraknya: penggantinya yang dipanggang pada tingkat ini dalam HLOD adegan (objeknya sendiri untuk Objek 3D dan Dikelompokkan). Bangunan dalam satu sel berbagi penggantinya dan tampil bersamanya; sel lain tidak ditampilkan sementara itu. Klik kedua mengembalikan jarak setiap tahap. Tidak ada yang disimpan.",
+      "previewNotBuilt": "HLOD adegan belum dibangun: bangun dulu (Bangun › Bangun HLOD). Pratinjau objek menampilkan pengganti yang dipanggang untuk seluruh adegan.",
+      "previewStale": "HLOD adegan sudah tidak mutakhir: ada objek yang berubah sejak dibangun. Bangun ulang (Bangun › Bangun HLOD).",
+      "previewOutside": "Objek ini tidak ada dalam HLOD yang sudah dibangun: objek yang ditempatkan manual, dianimasikan, diberi skrip, disembunyikan, atau ditambahkan sejak pembangunan tidak masuk.",
+      "previewNoStage": "Tidak ada yang dibangun pada tahap ini untuk objek ini, atau HLOD adegan masih dimuat.",
+      "builtStale_one": "HLOD yang sudah dibangun tidak mutakhir lagi: {{count}} objek berubah sejak itu. Objek tampil apa adanya sampai pembangunan berikutnya (Bangun › Bangun HLOD).",
+      "builtStale_many": "HLOD yang sudah dibangun tidak mutakhir lagi: {{count}} objek berubah sejak itu. Objek tampil apa adanya sampai pembangunan berikutnya (Bangun › Bangun HLOD).",
+      "builtStale_other": "HLOD yang sudah dibangun tidak mutakhir lagi: {{count}} objek berubah sejak itu. Objek tampil apa adanya sampai pembangunan berikutnya (Bangun › Bangun HLOD).",
       "visible": "Terlihat sampai",
-      "visibleHint": "Sejauh mana objek ini terlihat. Berupa jarak: lewat dari situ, objek hilang tanpa model (tempat sampah pada 256 m). Selain itu, objek melewati model-model adegan, sampai model terakhir, atau selalu jika adegan memakai “Pada jarak berapa pun” (sebuah bangunan).",
+      "visibleHint": "Sejauh mana objek ini terlihat. Berupa jarak: lewat dari situ, objek hilang tanpa model (tong sampah pada 256 m). Selain itu, objek melewati model-model lapisan HLOD-nya (lapisan adegan secara bawaan), sampai model terakhir, atau selalu jika tahap terakhirnya “Pada jarak berapa pun” (sebuah bangunan).",
       "always": "Selalu",
       "expert": "Mode ahli",
       "expertHint": "Nonaktif: tahap sebuah objek, dari dekat ke jauh, dengan satu jarak per tahap. Aktif: semua pengaturan mesin — tahap sederhana adalah jarak muat objek, lalu rantai lapisan HLOD, masing-masing dengan rentangnya. Berlaku untuk semua bagian HLOD.",
-      "foreverFrom": "dari {{distance}} hingga tak terhingga",
+      "infinite": "tak terhingga",
+      "from": "dari",
+      "to": "sampai",
+      "fromCamera": "Dari kamera: dari jarak sangat dekat, yang digambar adalah objek itu sendiri.",
+      "fromPrevious": "Tempat tahap ini mulai: di tempat “{{previous}}” berhenti, yang juga diatur oleh kolom ini.",
+      "chainBroken": "Rantai lapisan adegan tidak sampai ke ujungnya: sebuah lapisan tidak terbaca, atau kembali ke lapisan lain. Perbaiki di mode ahli.",
+      "infiniteHint": "Digambar tanpa batas selama “Pada jarak berapa pun” aktif: nonaktifkan untuk memberinya batas lagi.",
+      "infiniteHintActor": "Digambar tanpa akhir: lapisan terakhir dari rantainya tetap dimuat. Untuk memberinya akhir, beralih ke mode ahli atau buka file lapisan ini.",
       "hashSetOnly": "Tahap-tahap ini hanya berlaku untuk skema bawaan mesin: adegan ini memilih skema lain, atur di mode ahli.",
-      "untilLast": "Dengan model-modelnya, hingga {{distance}}"
+      "untilLast": "Dengan model-modelnya, hingga {{distance}}",
+      "withModels": "Dengan model-modelnya",
+      "sharedStages_one": "{{count, number}} objek mengikuti tahap-tahap ini, termasuk objek ini: mengubahnya di sini juga mengubahnya untuk objek mana pun yang mengikutinya.",
+      "sharedStages_many": "{{count, number}} objek mengikuti tahap-tahap ini, termasuk objek ini: mengubahnya di sini berlaku untuk semuanya.",
+      "sharedStages_other": "{{count, number}} objek mengikuti tahap-tahap ini, termasuk objek ini: mengubahnya di sini berlaku untuk semuanya."
     }
   }
 }
