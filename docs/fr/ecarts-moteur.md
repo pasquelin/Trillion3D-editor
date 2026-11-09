@@ -469,12 +469,8 @@ triangleBudget, threads, ramBudgetMb, cache, onProgress, signal, compilerModule 
          ville prenait une demi-heure et dépassait la mémoire de la page : l'éditeur la relance
          donc de nouveau à chaque enregistrement qui change le monde de la scène.
          `hlodCellInfo` et `hlodCellsOf` répondent maintenant par une promesse.
-       - **Constat** (session moteur, 9 novembre 2026) : la cuisson d'une couche `approximate` dont
-         `approximation.multiSampling` vaut 3, 5, 6 ou 7 n'est pas sûre à cette épingle.
-       - **En attendant** : `level.buildHlod` refuse une telle couche, en la nommant, et dit de
-         prendre 0, 2, 4 ou 8.
-       - **À ajouter au moteur** : la correction, déjà en cours dans la session moteur ; à
-         l'épingle suivante, retirer ce refus (`buildHlodAction.ts`).
+       - **Fait au moteur** (`9f38adb9b2`) : une couche `approximate` cuit à tout
+         `approximation.multiSampling` ; l'éditeur ne refuse plus 3, 5, 6 ou 7.
 - **HLOD dans un modèle compilé (côté éditeur)** : la fenêtre Compilation reçoit des réglages
   propres à chaque modèle (préremplis depuis ceux du projet, enregistrés avec le modèle), un
   bouton « Recompiler », et la couche HLOD choisie objet par objet, écrite dans les options du
@@ -680,14 +676,15 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
 
 ## Couleurs dans les règles vectorielles
 
-- **Constat** : une règle `vector('color', [1, 1, 1])` ne dit pas qu'elle est une couleur (ni si
-  elle est linéaire). Un formulaire ne peut donc pas savoir s'il doit afficher un sélecteur de
-  couleur.
+- **Constat** (épingle `d9ad1546c9`) : les règles du ciel marquent leurs couleurs (`colour`,
+  `format: 'color'` dans `SKY_SCHEMA`), mais aussi des triplets linéaires qui n’en sont pas : les
+  coefficients de diffusion et d’absorption de l’atmosphère (`rayleighScattering` vaut
+  0,0058…), les facteurs de luminance. Un sélecteur de couleur sRGB sur 8 bits les détruirait.
 - **En attendant** : `scripts/engine-schema.ts` (`coloured`) marque `format: 'color'` sur les
-  vecteurs à trois nombres dont le nom finit par `color`, `tint` ou `albedo`. L'éditeur les
-  convertit entre sRGB et linéaire (`src/shared/color.ts`).
-- **À ajouter au moteur** : un genre de règle `colour` (linéaire), ou un marqueur sur
-  `vector`.
+  vecteurs à trois nombres dont le nom finit par `color`, `tint` ou `albedo` (les 11 vraies
+  couleurs du ciel).
+- **À ajouter au moteur** : rouvert, en cours dans la session moteur : `format: 'color'` sur les
+  seules couleurs de 0 à 1, `format: 'linear-rgb'` et des bornes par canal pour les autres.
 
 ## Valeurs par défaut des champs d'objet
 
@@ -728,26 +725,16 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
 - **À ajouter au moteur** : une entrée de contrôles donnée par la page, lue à la place des
   touches quand elle est fournie (`controls.input = { wishX, wishZ, jump }`).
 
-## Véhicule retiré après ses roues
-
-- **Constat** : `world.physics.remove(vehicle)` remet les roues dans leur pose de repos à la
-  réconciliation suivante (ou à la fermeture du monde). Si elles ont été détruites entre-temps,
-  le moteur lève « Scene node … was destroyed » et le rendu automatique du monde s'arrête.
-- **En attendant** : `src/runtime/vehicle.ts` détache les roues du corps et ne les détruit
-  qu'une fois le véhicule lâché par la physique.
-- **À ajouter au moteur** : ignorer une roue détruite en lâchant un véhicule.
-
 ## Réglages du véhicule d'ADS
 
-- **Constat** : `vehicle.car` lit le rayon et la largeur de chaque roue dans ses bornes, son couple
-  par kilogramme de caisse, son braquage par un rayon de virage, et part d'une Corvette (six
-  rapports). Le `Vehicle` d'ADS donne `wheelRadius`, `wheelWidth`, un couple en N·m, un angle de
-  braquage, et la boîte par défaut de Jolt (cinq rapports, les mêmes cinq premiers).
-- **En attendant** : `src/runtime/machines.ts` convertit : `torquePerKg = maxTorque / masse`,
-  `turnRadius = empattement / sin(maxSteerAngle)`, `suspensionTravel = suspensionLength`,
-  `drive` tel quel. Les roues du modèle `car` ont exactement les tailles des réglages.
-- **À ajouter au moteur** : un rayon et une largeur de roue donnés en option, et un couple moteur
-  absolu à côté du couple par kilogramme.
+- **Fait** (moteur `94fd66730b`, épingle `d9ad1546c9`) : `vehicle.car` prend un couple absolu
+  (`maxTorque`, N·m) et le rayon et la largeur des roues ; l’éditeur les lui donne, les tailles à
+  l’échelle de la caisse (`src/runtime/machines.ts`). Un couple nul passe par `torquePerKg: 0`, le
+  moteur refusant `maxTorque: 0`.
+- **Constat** : le braquage se donne par un rayon de virage, ADS le donne par un angle ; la boîte
+  par défaut est celle d’une Corvette (six rapports), celle d’ADS celle de Jolt (cinq).
+- **En attendant** : `turnRadius = empattement / sin(maxSteerAngle)`.
+- **À ajouter au moteur** : un angle de braquage maximal en option, à côté du rayon.
 
 ## Modes d'affichage du viewport (ceux d'AI Desktop Studio)
 
@@ -777,18 +764,10 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
 
 ## Réglages pilotés par un groupe de qualité, sans nom lisible
 
-- **Constat** : `world.quality.levels()` donne, pour chaque groupe et chaque niveau, les réglages
-  écrits par leur identifiant (`shadowDistanceScale`, `screenProbes`…), sans famille ni
-  description. Trois d'entre eux n'appartiennent à aucune famille de `SETTING_FAMILIES` : ce sont
-  des entrées de `WORLD_SETTINGS` (`session/world/settings.ts`), `antialiasing`, `bounce` et
-  `pixelError`.
-- **En attendant** : le panneau _Qualité du rendu_ range chaque réglage dans sa famille du schéma
-  (`familyOf`) et la nomme comme la page _Rendu_ des Paramètres du projet ; les trois orphelins
-  sont rattachés à la main à `temporal`, `indirectLight` et `cut`
-  (`src/features/quality/qualityReading.ts`).
-- **À ajouter au moteur** : donner dans `levels()` la famille de chaque réglage (ou une table
-  réglage → famille publique), et une description par réglage du registre, comme les familles en
-  ont déjà une par champ.
+- **Fait** (moteur `600e183119`, épingle `d9ad1546c9`) : `levels().families` donne la famille de
+  chaque réglage écrit ; le panneau _Qualité du rendu_ les nomme par elle.
+- **Reste à l’éditeur** : la description de chaque réglage (`WORLD_SETTINGS_SCHEMA`) n’est pas encore
+  lue par le générateur du schéma.
 
 ## HLOD par objet d'un modèle compilé
 
@@ -1089,20 +1068,15 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
 
 ## Coût d’un graphe, décals et modes de fusion manquants
 
-- **Constat** : rien ne dit ce que coûte un graphe compilé : ni le nombre d’instructions de chaque
-  étage (sommets, pixels), ni les échantillonneurs pris sur ceux que la passe permet. Le
-  compilateur que la page reçoit (`public/engine/material-check.js`) n’exporte que `checkGraph`,
-  qui rend les erreurs ; `compileGraph` (`sdk-browser/src/materials/graph/compile.ts`) rend le texte
-  WGSL et ses lectures (`CompiledOutput.samples`), mais il n’est pas public. Pas de domaine décal,
-  ni d’AlphaComposite ou d’AlphaHoldout ; la couleur de sommet est refusée tant qu’aucune passe ne
-  la porte.
-- **En attendant** : le panneau Statistiques de l’éditeur de matières compte les nœuds que les
-  sorties atteignent et les lectures de texture du graphe, et dit si le moteur le compile, avec ses
-  erreurs une par ligne ; il n’affiche aucun nombre d’instructions plutôt que d’en inventer un. La
-  palette n’offre pas la couleur de sommet ni les volumes creux (aucun projet n’en porte).
-- **À ajouter au moteur** : le coût d’un programme compilé (`material.cost(graph, options)` ou
-  `CompiledGraph.cost` : instructions par étage, échantillonneurs et textures sur leur maximum), un
-  domaine décal, les deux modes de fusion, la couleur de sommet dans les passes de surface.
+- **Fait au moteur** (épingle `d9ad1546c9`) : `material.cost(graph, options)` (instructions par
+  étage, échantillonneurs et textures sur leur maximum), le domaine décal (`deferredDecal`), les
+  modes de fusion `alphaComposite` et `alphaHoldout`, la couleur de sommet dans les passes de
+  surface opaques et transparentes (refusée seulement par le masque d’opacité, le décalage de
+  profondeur et le déplacement).
+- **Fait dans l’éditeur** : la palette offre de nouveau la couleur de sommet.
+- **Reste à l’éditeur** : le panneau Statistiques compte encore les nœuds et les lectures de
+  texture sans le coût du moteur ; le domaine décal et les deux modes de fusion ne sont pas offerts
+  (interface à montrer d’abord).
 
 ## Graphe de matériau : fonctions, compilation prête, aperçus
 
@@ -1271,17 +1245,6 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
   3. une capture à l'alpha droit et sans fond, lissée (`capture.buffer(world, { size, samples })`) :
      l'éditeur n'aurait plus à poser un fond noir, ni à diviser par la couverture, ni à tirer au double.
 
-## Un monde sans maillage ne tire aucune image
-
-- **Constat** : un monde dont la scène ne tient ni maillage ni modèle n'ouvre pas de session
-  (« nothing to draw: the scene holds no mesh and no loaded model ») : `beforeFrame` et `onFrame` ne
-  sont jamais appelés, le ciel n'est pas dessiné, `capture` refuse, et `world.ready` se résout quand
-  même. Un jeu qui attend sa première image attendait donc pour toujours sur un niveau vide.
-- **En attendant** : `src/runtime/game.ts` (`openOnNothing`) ajoute un maillage caché une fois les
-  modèles demandés arrivés ou refusés, si la scène ne tient toujours rien.
-- **À ajouter au moteur** : une session ouverte sur une scène vide dès qu'une image est demandée
-  (`invalidate`), ou une option de `createWorld` qui le demande.
-
 ## Un maillage qui change de géométrie ou de matériau disparaît quelques images
 
 - **Constat** (mesuré le 6 novembre 2026, Chrome sans tête, cylindre de 16 000 pixels) : un
@@ -1316,27 +1279,17 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
 
 ## Image de fond et ciel généré
 
-- **Constat** : le moteur montre une image de fond sans rien de plus. Une grande sphère vue de
-  l'intérieur, non éclairée, porte une image ou une vidéo 360° :
-  `object.mesh(geometry.sphere(R, 96, 48), material.meshBasic({ map: texture.canvas(c) | texture.video(v), side: side.back }))`,
-  comme ses exemples `inside-a-panorama` et `a-video-panorama`. La lumière d'une image a trois
-  portes : `light.probe({ sh })` (diffus seul), `ambientCubemap` (diffus et reflets, cube donné à
-  l'ouverture du monde : le changer ensuite passe par une méthode interne) et la lumière du ciel à
-  cube donné (`scene.sky = { skyLight: { realTimeCapture: false, sourceType: 'specifiedCubemap', cubemap } }`),
-  qui donne diffus et reflets et se change à tout moment, avec son intensité et son angle. Restent
-  trois écarts :
-  1. la sphère est un objet à une distance : ce qui est plus loin qu'elle est caché, alors qu'un
-     fond n'a pas de distance ;
-  2. la documentation du `cubemap` dit que le cube se lit dans le repère de la scène, +y en haut ;
-     le code le lit dans un repère dont le troisième axe est le haut (`cubeToScene`, mesuré à
-     l'écran : une normale vers le haut lit la face +z) ;
-  3. `texture.canvas` annonce qu'une nouvelle taille refait la texture ; mesuré, un canvas
-     redimensionné garde son ancienne image, même avec `needsUpdate`.
-- **En attendant** : `src/runtime/sky/` s'en sert ainsi : un rayon à l'intérieur du plan lointain et
-  au-delà de ce qu'il entoure (`skyDome.ts`), le cube écrit dans le repère que le moteur lit
-  (`skyLight.ts`), et une nouvelle texture à chaque nouvelle taille.
-- **À ajouter au moteur** : corriger la documentation du `cubemap` ou son repère, et le changement
-  de taille d'un canvas. Un vrai fond à l'infini serait un plus, pas un manque pour un ciel seul.
+- **Constat** : une image ou une vidéo de fond est une grande sphère vue de l’intérieur, non
+  éclairée (`object.mesh(geometry.sphere(R, 96, 48), material.meshBasic({ map, side: side.back }))`),
+  comme les exemples `inside-a-panorama` et `a-video-panorama`. La sphère est un objet à une
+  distance : ce qui est plus loin qu’elle est caché, alors qu’un fond n’en a pas.
+- **Fait** (moteur `8cffc602c0` et `496ce2702e`, épingle `d9ad1546c9`) : le `cubemap` se lit dans
+  le repère de la scène, +y en haut, et un canvas redimensionné se relit à la mise à jour suivante ;
+  l’éditeur écrit le cube sans le tourner (`skyLight.ts`) et redimensionne son canvas en place
+  (`skyDome.ts`).
+- **En attendant** : un rayon à l’intérieur du plan lointain et au-delà de ce qu’il entoure
+  (`skyDome.ts`).
+- **À ajouter au moteur** : un vrai fond à l’infini, en file dans la session moteur.
 
 ## Une image de ciel à côté du module
 
@@ -1415,23 +1368,6 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
   coûte une géométrie neuve à chaque pas au lieu d'une écriture en place.
 - **À ajouter au moteur** : appliquer la matrice de la texture aux dérivées du repère de la carte de
   normales de base, comme `physicalUvMatrix` le fait pour le vernis.
-
-## Des champs déclarés que rien ne lit
-
-- **Constat** : le schéma déclare des champs qu'aucun état du moteur ne lit, donc qu'aucun réglage
-  ne peut faire agir :
-  - lumière : `shadowDistance`, `shadowCascades`, `shadowCascadeExponent`, `shadowCascadeTransition`,
-    `farShadowCascades`, `farShadowDistance` (`sunCascades.ts` : les niveaux proches sont une seule
-    carte, leur découpe ne change aucun pixel) et `decay` (déclaré, jamais enregistré : la chute
-    d'une lampe est `inverseSquared` et `radialExponent`) ;
-  - objet : `castsShadowMaps` (`castingMark.ts:87`, ce que dit déjà « Fait de l'ombre » sur un
-    maillage d'une primitive) et `farField` (`object3d.ts:101`, « rien de l'image dessinée ») ;
-  - matériau : `depthTest`, `depthWrite` (`surfaceRecord.ts:289`, écrits sur la surface, lus par
-    aucune passe) ;
-  - ciel : le `shadowDistance` du soleil et le `undersideSkyLoss` des nuages.
-- **En attendant** : Détails ne les dessine pas (`src/features/details/engineCategories.ts`,
-  `HIDDEN` ; `skyRows.ts`, `never`). Les actions les acceptent encore, sans effet.
-- **À ajouter au moteur** : les lire, ou les retirer du schéma.
 
 ## Réglages de la fenêtre Paramètres que rien n'atteint
 

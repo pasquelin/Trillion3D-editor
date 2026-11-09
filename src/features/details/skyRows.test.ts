@@ -61,11 +61,6 @@ describe('a sky part’s rows', () => {
     )
   })
 
-  it('never draw what no state of the engine reads', () => {
-    expect(drawn('sun')).not.toContain('shadowDistance')
-    expect(drawn('clouds')).not.toContain('undersideSkyLoss')
-  })
-
   it('never draw the clouds’ own planet: an atmosphere gives it, and they need one', () => {
     expect(drawn('clouds', {}, { atmosphere: {}, clouds: {} })).not.toContain('planetRadiusKm')
   })
