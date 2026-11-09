@@ -554,6 +554,10 @@
       "title": "Magic wand",
       "help": "Arms the magic wand: a click selects, on the active layer, the colour under the pointer within the tolerance set, in one piece or everywhere. Shift adds, Option takes away, both intersect."
     },
+    "canvasToolSelectQuick": {
+      "title": "Quick selection",
+      "help": "Arms the quick selection: a stroke grows the selection to the regions of like colour under the brush, up to their edges. Option takes away; [ and ] change the brush size."
+    },
     "canvasToolShapeRectangle": {
       "title": "Rectangle shape",
       "help": "Arms drawing a rectangle on the active layer; Shift makes it a square."

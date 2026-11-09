@@ -130,6 +130,23 @@ export abstract class CanvasBrush extends CanvasViewport {
   }
 
   /**
+   * `draw` with the world at the picture's corner, scaled by `scaleX`, `scaleY` rather than panned
+   * and zoomed as the view has it — then put back, whatever `draw` did.
+   */
+  protected unpanned<T>(scaleX: number, scaleY: number, draw: () => T): T {
+    const { x, y } = this.world.position
+    const { x: wasX, y: wasY } = this.world.scale
+    this.world.position.set(0, 0)
+    this.world.scale.set(scaleX, scaleY)
+    try {
+      return draw()
+    } finally {
+      this.world.position.set(x, y)
+      this.world.scale.set(wasX, wasY)
+    }
+  }
+
+  /**
    * Composes the whole stack into one picture and holds it for the layer that is about to replace
    * it. Called BEFORE `flatten` runs: once the command has run the stack is gone, and with it
    * every texture the picture is made of.
@@ -149,13 +166,11 @@ export abstract class CanvasBrush extends CanvasViewport {
 
     // The world carries pan and zoom, which are session state and have no business in a picture:
     // flattening at 40 % would otherwise bake a document four fifths empty.
-    const { x, y } = this.world.position
-    const scale = this.world.scale.x
-    this.world.position.set(0, 0)
-    this.world.scale.set(1)
-    this.asDocument(() => renderer.render({ container: this.world, target: picture, clear: true }))
-    this.world.position.set(x, y)
-    this.world.scale.set(scale)
+    this.unpanned(1, 1, () =>
+      this.asDocument(() =>
+        renderer.render({ container: this.world, target: picture, clear: true }),
+      ),
+    )
 
     this.dropPending(layerId)
     this.pendingPictures.set(layerId, picture)

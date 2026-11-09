@@ -119,6 +119,8 @@ export type Gesture =
    * at `to`. Laid on the release, never during the drag — one pass, one undo step.
    */
   | { kind: 'gradient'; from: Point; to: Point }
+  /** A quick selection stroke, last at `from`: the selection grows dab by dab as it goes. */
+  | { kind: 'quickSelect'; from: Point }
   /** Sizing a caption's box by its diagonal. A drag of nothing is a click, which opens one. */
   | { kind: 'text'; from: Point; to: Point }
   /** Pulling one grip of a caption's box. `box` and `origin` are what it stood at when taken. */
@@ -156,6 +158,7 @@ export const RINGED_TOOLS: ReadonlySet<CanvasTool> = new Set([
   'clone',
   'blur',
   'sharpen',
+  'quickSelect',
 ])
 
 /**

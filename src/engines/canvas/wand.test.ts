@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { selectionOutlines } from './canvasSelection'
 import { cellsOver, selectionOfCells } from './selectionOps'
-import { wandMask, type WandPicture } from './wand'
+import { antiAliased, likeTaken, wandMask, type WandPicture } from './wand'
 
 /** RGBA, straight as a person reads it; `picture` premultiplies it as the GPU hands it back. */
 type Colour = [number, number, number, number]
@@ -123,5 +124,66 @@ describe('a mask laid over the whole document', () => {
     const cells = cellsOver({ width: 8192, height: 4096 })
 
     expect(cells).toEqual({ width: 2896, height: 1448 })
+  })
+})
+
+describe('the wand’s anti-aliasing', () => {
+  /** A 2 × 2 block taken in the middle of a 6 × 6 picture. */
+  const BLOCK = Uint8Array.from({ length: 36 }, (_, at) => {
+    const x = at % 6
+    const y = Math.floor(at / 6)
+    return x >= 2 && x < 4 && y >= 2 && y < 4 ? 255 : 0
+  })
+
+  it('softens the edge a pixel either side, every cell kept on its side of half', () => {
+    const soft = antiAliased(BLOCK, 6, 6)
+
+    // Taken: still more than half, though no longer whole; beside it: less than half, not nothing.
+    expect(soft[2 * 6 + 2]).toBeGreaterThanOrEqual(128)
+    expect(soft[2 * 6 + 2]).toBeLessThan(255)
+    expect(soft[2 * 6 + 1]).toBeGreaterThan(0)
+    expect(soft[2 * 6 + 1]).toBeLessThan(128)
+    // Two cells off, nothing; the picture's own edge, untouched.
+    expect(soft[0]).toBe(0)
+  })
+
+  it('leaves the ants where the hard mask had them', () => {
+    const size = { width: 6, height: 6 }
+    const hard = selectionOfCells(BLOCK, size)
+    const soft = selectionOfCells(antiAliased(BLOCK, 6, 6), size)
+
+    expect(soft?.bounds).toEqual({ x: 1, y: 1, width: 4, height: 4 })
+    expect(selectionOutlines(soft)).toEqual(selectionOutlines(hard))
+  })
+
+  it('keeps a lone pixel at half, rather than letting it vanish', () => {
+    const lone = new Uint8Array(9)
+    lone[4] = 255
+
+    expect(antiAliased(lone, 3, 3)[4]).toBe(128)
+  })
+})
+
+describe('growing a selection by colour', () => {
+  /** Shades of red reaching right, then blue: 255, 235, 215, 195, blue, and a 255 red apart. */
+  const STRIP = picture([[RED, [235, 0, 0, 255], [215, 0, 0, 255], [195, 0, 0, 255], BLUE, RED]])
+  const FIRST = Uint8Array.of(255, 0, 0, 0, 0, 0)
+
+  it('takes what touches the selection within the tolerance of its colours (Grow)', () => {
+    expect(drawn(likeTaken(STRIP, FIRST, 20, true), 6)).toEqual(['110000'])
+  })
+
+  it('reaches further each time, the range of what it took widening', () => {
+    const once = likeTaken(STRIP, FIRST, 20, true)
+
+    expect(drawn(likeTaken(STRIP, once, 20, true), 6)).toEqual(['111000'])
+  })
+
+  it('takes every like pixel of the picture without touching it (Similar)', () => {
+    expect(drawn(likeTaken(STRIP, FIRST, 20, false), 6)).toEqual(['110001'])
+  })
+
+  it('keeps a selection that takes nothing as it is', () => {
+    expect(drawn(likeTaken(STRIP, new Uint8Array(6), 255, false), 6)).toEqual(['000000'])
   })
 })

@@ -16,7 +16,11 @@ export type CanvasSelection =
   | RasterSelection
   | null
 
-/** A pixel-accurate temporary selection in document coordinates. */
+/**
+ * A pixel-accurate temporary selection in document coordinates: a cell per pixel (or coarser past
+ * a cap), 255 taken, 0 left out, and what lies between partly taken — a feathered edge, which a
+ * write fades along.
+ */
 export type RasterSelection = {
   kind: 'raster'
   bounds: Rect
@@ -24,6 +28,12 @@ export type RasterSelection = {
   height: number
   alpha: Uint8Array
 }
+
+/**
+ * A cell at least half taken: what the ants follow, what a press inside drags, what the wand's
+ * cousins read as selected — Photoshop's 50 % line, whatever softness lies on either side of it.
+ */
+export const HALF = 128
 
 /** Which shape each mode of the region group draws. */
 export type SelectionShape = 'rect' | 'ellipse' | 'lasso'
@@ -152,8 +162,9 @@ function cellLoopsOf(selection: RasterSelection): Point[][] {
 }
 
 /**
- * The edges round every selected pixel that face an unselected one, wound so the inside is
- * always on the right. Indexed by corner, `y * (width + 1) + x`: numbers, never string keys.
+ * The edges round every pixel at least half selected that face one less than half selected, wound
+ * so the inside is always on the right — a feathered selection's ants run along its 50 % line, as
+ * Photoshop draws them. Indexed by corner, `y * (width + 1) + x`: numbers, never string keys.
  */
 function boundaryExits(selection: RasterSelection): Uint8Array {
   const { width, height, alpha } = selection
@@ -162,12 +173,12 @@ function boundaryExits(selection: RasterSelection): Uint8Array {
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
       const pixel = y * width + x
-      if (!(alpha[pixel] > 0)) continue
+      if (alpha[pixel] < HALF) continue
       const corner = y * stride + x
-      if (y === 0 || !(alpha[pixel - width] > 0)) exits[corner] |= 1
-      if (x === width - 1 || !(alpha[pixel + 1] > 0)) exits[corner + 1] |= 2
-      if (y === height - 1 || !(alpha[pixel + width] > 0)) exits[corner + stride + 1] |= 4
-      if (x === 0 || !(alpha[pixel - 1] > 0)) exits[corner + stride] |= 8
+      if (y === 0 || alpha[pixel - width] < HALF) exits[corner] |= 1
+      if (x === width - 1 || alpha[pixel + 1] < HALF) exits[corner + 1] |= 2
+      if (y === height - 1 || alpha[pixel + width] < HALF) exits[corner + stride + 1] |= 4
+      if (x === 0 || alpha[pixel - 1] < HALF) exits[corner + stride] |= 8
     }
   }
   return exits
@@ -247,7 +258,10 @@ export function selectionBounds(selection: CanvasSelection): Rect | null {
   return { x: left, y: top, width: Math.max(...xs) - left, height: Math.max(...ys) - top }
 }
 
-/** Whether a point falls inside. A lasso is closed on the fly: the last point joins the first. */
+/**
+ * Whether a point falls inside — for a raster, in a pixel at least half taken. A lasso is closed on
+ * the fly: the last point joins the first.
+ */
 export function selectionHolds(selection: CanvasSelection, point: Point): boolean {
   if (!selection) return true
 
@@ -285,7 +299,25 @@ function rasterHolds(selection: RasterSelection, point: Point): boolean {
   const y = Math.floor(((point.y - bounds.y) / bounds.height) * height)
   if (x < 0 || y < 0 || x >= width || y >= height) return false
 
-  return (alpha[y * width + x] ?? 0) > 0
+  return (alpha[y * width + x] ?? 0) >= HALF
+}
+
+const softness = new WeakMap<Uint8Array, boolean>()
+
+/**
+ * Whether a selection takes some pixels only partly — feathered, anti-aliased: a write must then
+ * fade along it, where a hard one is a stencil, all or nothing. Kept per cell buffer: every write
+ * of a stroke asks.
+ */
+export function isSoftSelection(selection: CanvasSelection): selection is RasterSelection {
+  if (selection?.kind !== 'raster') return false
+  return cachedOn(softness, selection.alpha, () => partlyTaken(selection.alpha))
+}
+
+/** A loop, not `some`: a call per cell over four million of them is the whole cost. */
+function partlyTaken(alpha: Uint8Array): boolean {
+  for (let at = 0; at < alpha.length; at += 1) if (alpha[at] > 0 && alpha[at] < 255) return true
+  return false
 }
 
 /**

@@ -58,6 +58,8 @@ export const BRUSH_SETTINGS_BY_TOOL: Readonly<Record<CanvasTool, readonly BrushS
   select: [],
   // Its tolerance and contiguity are its own, not the brush's.
   wand: [],
+  // A disc that selects rather than paints: only its width means anything.
+  quickSelect: ['size'],
   move: [],
   hand: [],
   crop: [],

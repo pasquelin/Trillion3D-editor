@@ -25,6 +25,8 @@ export abstract class CanvasPointerTracking extends CanvasPainting {
 
   protected abstract endGesture(dropped?: unknown): void
 
+  protected abstract quickAlong(from: Point, to: Point): void
+
   protected readonly onPointerMove = (event: PointerEvent): void => {
     const host = this.toHost(event)
     this.pointer = host
@@ -59,6 +61,10 @@ export abstract class CanvasPointerTracking extends CanvasPainting {
         return this.trackSelectionMove(gesture, point)
       case 'paint':
         return this.trackPaint(gesture, point)
+      case 'quickSelect':
+        this.quickAlong(gesture.from, point)
+        this.gesture = { kind: 'quickSelect', from: point }
+        return
       case 'handle':
         return this.trackHandle(gesture, point, constrained)
       default:

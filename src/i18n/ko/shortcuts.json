@@ -554,6 +554,10 @@
       "title": "마법봉",
       "help": "마법봉을 활성화합니다: 클릭하면 활성 레이어에서 포인터 아래 색을 설정한 허용 오차 안에서 선택하며, 한 덩어리로 또는 전체에서 선택합니다. Shift는 추가, Option은 제외, 둘 다 누르면 교차합니다."
     },
+    "canvasToolSelectQuick": {
+      "title": "Quick selection",
+      "help": "Arms the quick selection: a stroke grows the selection to the regions of like colour under the brush, up to their edges. Option takes away; [ and ] change the brush size."
+    },
     "canvasToolShapeRectangle": {
       "title": "사각형 도형",
       "help": "활성 레이어에 사각형을 그릴 준비를 합니다. Shift를 누르면 정사각형이 됩니다."

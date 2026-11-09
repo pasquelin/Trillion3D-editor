@@ -2,7 +2,10 @@ import { Graphics } from 'pixi.js'
 import type { Rect } from './canvasState'
 import { selectionOutlines, type CanvasSelection } from './canvasSelection'
 
-/** Builds the document-space GPU stencil for a pixel-accurate selection. */
+/**
+ * Builds the document-space GPU stencil for a pixel-accurate selection. A soft raster's is every
+ * cell it takes at all: the fade along its edge is `CanvasSoftCut`'s.
+ */
 export function selectionStencil(selection: CanvasSelection): Graphics | null {
   if (!selection) return null
   const stencil = new Graphics()

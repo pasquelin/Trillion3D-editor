@@ -802,6 +802,14 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     helpKey: 'commands.canvasToolSelectWand.help',
     defaultBinding: 'KeyW',
   }),
+  // Photoshop's W group, the quick selection beside the wand: one key, Shift for the second.
+  command({
+    id: 'canvas.toolSelectQuick',
+    scope: 'canvas',
+    titleKey: 'commands.canvasToolSelectQuick.title',
+    helpKey: 'commands.canvasToolSelectQuick.help',
+    defaultBinding: 'Shift+KeyW',
+  }),
   command({
     id: 'canvas.toolShapeRectangle',
     scope: 'canvas',

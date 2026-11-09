@@ -106,6 +106,40 @@ describe('the image editor in the menus', () => {
     expect(engineToolOf('gradient')).toEqual({ tool: 'gradient', selection: null, shape: null })
   })
 
+  // Photoshop's W group: the wand on W, the quick selection beside it on ⇧W.
+  it('arms the quick selection with ⇧W, the next mode of the selection button', () => {
+    expect(commandFor('Shift+KeyW', 'canvas', {})).toBe('canvas.toolSelectQuick')
+    expect(conflicts({})).not.toContain('canvas.toolSelectQuick')
+    expect(groupOf('selectQuick')).toEqual({ group: 'region', mode: 'quick' })
+    expect(engineToolOf('selectQuick')).toEqual({
+      tool: 'quickSelect',
+      selection: null,
+      shape: null,
+    })
+  })
+
+  it('offers Modify the selection: feather, expand, contract, smooth, border, grow, similar', () => {
+    const submenu = IMAGE_MENU.entries.find(
+      entry => entry.type === 'submenu' && entry.label === 'imageMenu.modifySelection',
+    )
+    if (submenu?.type !== 'submenu') throw new Error('no Modify the selection submenu')
+
+    expect(submenu.entries.map(row => (row.type === 'action' ? row.input : null))).toEqual([
+      { how: 'feather' },
+      { how: 'expand' },
+      { how: 'contract' },
+      { how: 'smooth' },
+      { how: 'border' },
+      { contiguous: true },
+      { contiguous: false },
+    ])
+    for (const row of submenu.entries) {
+      expect(row.label && i18n.exists(row.label), row.label).toBe(true)
+      expect(row.help && i18n.exists(row.help), row.help).toBe(true)
+      expect(row.icon).toBeTruthy()
+    }
+  })
+
   it('offers the Image menu and the picture’s view only while a picture is in front', () => {
     const ids = (state: PanelState) => shownMenus(state).map(menu => menu.id)
     const rows = (state: PanelState) => shownMenus(state).flatMap(menuRows)
@@ -248,6 +282,26 @@ describe('the rows of the Image menu an action would refuse', () => {
     forgetCanvas(WALL)
     hold({ ...DEFAULT_CANVAS, width: 8192, height: 4 })
     expect(scaling(2)).toBe(said(REFUSAL_KEYS.sizeRange))
+  })
+
+  /** Why the row of Modify the selection labelled `label` is greyed, or null. */
+  const modifying = (label: string): string | null => {
+    const row = menuRows(IMAGE_MENU).find(one => one.label === label)
+    if (row?.type !== 'action') throw new Error(`no row for ${label}`)
+    return row.refuses?.() ?? null
+  }
+
+  it('greys Modify the selection with nothing selected, and Grow on a group the wand cannot read', () => {
+    front([groupLayer('group', 'Group', [pixelLayer('wall', 'Wall')])], 'group')
+    expect(modifying('imageMenu.featherSelection')).toBe(said(REFUSAL_KEYS.noSelection))
+
+    useCanvasViews
+      .getState()
+      .setSelection(WALL, { kind: 'rect', rect: { x: 0, y: 0, width: 1, height: 1 } })
+    expect(modifying('imageMenu.featherSelection')).toBeNull()
+    expect(modifying('imageMenu.growSelection')).toBe(said(REFUSAL_KEYS.readNoPixels))
+    useCanvasViews.getState().setToolOptions(WALL, { sampleAll: true })
+    expect(modifying('imageMenu.similarSelection')).toBeNull()
   })
 
   it('lets the arrows move a selection over a locked layer', () => {

@@ -554,6 +554,10 @@
       "title": "मैजिक वैंड",
       "help": "मैजिक वैंड सक्रिय करता है: एक क्लिक सक्रिय लेयर पर पॉइंटर के नीचे का रंग चुनता है, तय टॉलरेंस के भीतर, एक जुड़े हिस्से में या हर जगह। Shift जोड़ता है, Option हटाता है, दोनों इंटरसेक्ट करते हैं।"
     },
+    "canvasToolSelectQuick": {
+      "title": "Quick selection",
+      "help": "Arms the quick selection: a stroke grows the selection to the regions of like colour under the brush, up to their edges. Option takes away; [ and ] change the brush size."
+    },
     "canvasToolShapeRectangle": {
       "title": "आयत आकृति",
       "help": "सक्रिय लेयर पर आयत खींचना तैयार करता है; Shift से वह वर्ग बन जाता है।"

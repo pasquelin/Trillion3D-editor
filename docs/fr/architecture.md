@@ -415,6 +415,42 @@ intersecter, inverser, déplacer), posée sur la seule zone que la combinaison p
 pixel par case jusqu'à 2048² cases, si bien qu'un petit cadre sur une image 8K reste au pixel près ;
 elles restent un état de session, hors historique.
 
+Une case de sélection va de 0 à 255 : entre les deux, le pixel est pris en partie (un contour
+progressif, le lissage de la baguette). Les combinaisons gardent ce fondu (le plus pris pour
+ajouter, le moins pour intersecter, ce qui reste pour soustraire) ; les fourmis, le clic qui
+déplace une sélection et ce que lisent Étendre et Généraliser suivent la ligne des cases prises à
+moitié (`HALF`, `canvasSelection.ts`). Modifier la sélection (`selectionRefine.ts`) travaille sur
+une grille posée sur la sélection et ce qu'elle peut atteindre : le contour progressif est un
+gaussien (trois boîtes, ou le noyau lui-même sous trois écarts), Dilater, Contracter et Cadre une
+transformée de distance exacte (Felzenszwalb), Lisser une majorité sur un carré ; tout est
+linéaire en cases, quel que soit le rayon (de 0,1 à 0,7 s pour 2048² cases). La baguette
+(`wand.ts`) lisse son bord en moyennant chaque case sur ses huit voisines, tenue de son côté de la
+moitié, et lit l'image vue (`sampleAll`) en dessinant le monde à l'échelle des cases
+(`CanvasRegions.ts`, qui tient la baguette, Étendre, Généraliser et la sélection rapide).
+
+Ce qui découpe une écriture dépend de la sélection. Dure, c'est le pochoir de toujours (`clipped`,
+un passage). Adoucie, `layDown` demande à `CanvasSoftCut.ts` avant et après l'écriture : la région
+que l'écriture peut changer est lue avant, l'écriture passe par le pochoir de tout ce que la
+sélection prend un peu, la région est relue, la sélection est posée dans les pixels de la surface
+(`selectionMask.ts`, une texture de ses cases), puis la région est vidée et reposée en une passe
+`avant × (1 − m) + après × m` (`SOFT_CUT`). Une seule règle pour tous les outils, quel que soit
+leur mode de fusion : la gomme, le flou et Effacer s'estompent comme le pinceau. Un masque fait
+d'une sélection adoucie est dessiné de ses cases (`paintMask`).
+
+La sélection rapide (`quickSelect.ts`) lit l'image une fois par trait, sur les cases de la
+baguette, en couleurs droites puis adoucies sur 3 × 3 (le grain d'une texture ne fait pas un bord),
+et la garde tant que rien n'a changé (`readQuick`). Chaque touche prend les cases sous le disque et
+pousse depuis chacune vers les voisines dont la couleur reste à la tolérance de la case de départ
+(24 à 72, selon la dispersion sous le disque) et ne saute pas plus de la moitié de cette tolérance
+d'une case à l'autre ; puis l'anneau de cases brutes que l'adoucissement a brouillé le long du
+bord. Une case ne change qu'une fois par trait : un trait coûte ce qu'il atteint. La sélection
+affichée est refaite une fois par image (`showQuick`), jamais à chaque mouvement.
+
+Le dégradé linéaire et le réfléchi (un linéaire depuis le miroir de son bout, trois arrêts) sont le
+`FillGradient` de Pixi ; le radial, l'angulaire et le losange, que Pixi ne dessine pas, sont
+calculés dans la page (`gradientPixels`, une table de 1024 teintes) sur la boîte de la sélection,
+ou l'image, à des cases pas plus fines que celles d'une sélection, et posés comme une image.
+
 La colonne d'outils (`imageTools.ts`) et la barre d'options (`ImageToolOptions.tsx`) sont le
 `Toolbar` partagé ; un outil armé est un identifiant (`selectEllipse`, `shapeStar`…) que
 `engineToolOf` traduit pour le moteur. Le menu Image et les lignes de la fenêtre
