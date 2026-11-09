@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { describe, expect, it } from 'vitest'
-import { IDENTITY, pixelLayer } from './canvasState'
+import { DEFAULT_CANVAS, IDENTITY, pixelLayer, type PixelLayer } from './canvasState'
 
 /**
  * jsdom has no WebGL context, so Pixi is doubled. What is tested here is what the engine
@@ -13,11 +13,13 @@ import { IDENTITY, pixelLayer } from './canvasState'
  * building a texture, and nothing caught it.
  */
 import {
+  canvasGpu,
   cursorOn,
   drag,
   flushMicrotasks,
   mounted,
   press,
+  SAVED,
   stacked,
 } from './canvasEngineTest-fixtures'
 
@@ -56,6 +58,40 @@ describe('the transform grips', () => {
     drag(host, 812, 662)
 
     expect(layers.at(-1)).toBe('transform:layer-1:2.00:2.00:0.00')
+  })
+
+  // Its saved pixels laid whole said nothing of where its picture lay: the box framed its 256²
+  // surface, offset by the layer's own move, until it is read off what the pixels show.
+  it('frames a placed layer reopened by what its saved pixels show', async () => {
+    const side = 256
+    const placed: PixelLayer = {
+      ...pixelLayer('coin', 'Coin'),
+      source: 'Sprites/Coin.png',
+      fit: false,
+      transform: { ...IDENTITY, x: -28, y: -78 },
+    }
+    const { engine, host } = await mounted({ ...DEFAULT_CANVAS, width: side, height: side })
+    await engine.restoreSnapshot({ layerId: 'coin', mask: false, data: SAVED })
+    engine.apply({ ...stacked([placed]), width: side, height: side })
+    await flushMicrotasks()
+    // The 200 × 100 picture where Place laid it in its surface: from 28,78.
+    const alpha = new Uint8ClampedArray(side * side * 4)
+    for (let y = 78; y < 178; y += 1)
+      for (let x = 28; x < 228; x += 1) alpha[(y * side + x) * 4 + 3] = 255
+    canvasGpu().pixels = [...alpha]
+    engine.setTool('move')
+    const over = (x: number, y: number) => {
+      drag(host, x, y)
+      return cursorOn(host)
+    }
+
+    expect([over(0, 0), over(200, 100), over(100, 100), over(228, 178)]).toEqual([
+      'nwse-resize',
+      'nwse-resize',
+      'ns-resize',
+      '',
+    ])
+    expect(canvasGpu().decoded).toEqual([])
   })
 
   it('scales from the far corner, so the opposite one stays put', async () => {

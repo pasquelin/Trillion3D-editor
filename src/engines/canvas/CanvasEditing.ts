@@ -24,9 +24,6 @@ type Snapshot = Omit<LayerPixels, 'data'> & { key: string; version: number } & (
 /** A decoded picture let go unused. */
 const close = (bitmap: ImageBitmap): void => bitmap.close()
 
-/** A decode that holds nothing to let go: an array of pixels. */
-const nothing = (): void => undefined
-
 export abstract class CanvasEditing extends CanvasPixels {
   protected abstract render(): void
 
@@ -171,7 +168,7 @@ export abstract class CanvasEditing extends CanvasPixels {
     const decoding: Promise<FloatImage | RgbaImage> = linear
       ? decodeOffThread(bytes.slice(), 'floats')
       : decodeOffThread(bytes.slice(), 'bytes')
-    const image = await this.afterDecode(key, decoding, nothing)
+    const image = await this.afterDecode(key, decoding)
     if (!image) return
     const texture = textureOfPixels(
       image.pixels,
@@ -183,20 +180,21 @@ export abstract class CanvasEditing extends CanvasPixels {
   }
 
   /**
-   * `decoding` awaited for the surface `key`: what it decoded, or null — handed to `drop` — when,
-   * meanwhile, the engine was mounted again or the surface rebuilt: what stands now has been asked
-   * afresh, and drawn there the picture would land on another surface, or one let go.
+   * `decoding` awaited for the surface `key`: what it decoded, or null — handed to `drop`, when it
+   * holds something to let go — when, meanwhile, the engine was mounted again or the surface
+   * rebuilt: what stands now has been asked afresh, and drawn there the picture would land on
+   * another surface, or one let go.
    */
   private async afterDecode<T>(
     key: string,
     decoding: Promise<T>,
-    drop: (decoded: T) => void,
+    drop?: (decoded: T) => void,
   ): Promise<T | null> {
     const mounting = this.mounting
     const surface = this.surfaces.get(key)
     const decoded = await decoding
     if (mounting === this.mounting && this.surfaces.get(key) === surface) return decoded
-    drop(decoded)
+    drop?.(decoded)
     return null
   }
 

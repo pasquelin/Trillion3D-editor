@@ -1331,12 +1331,21 @@ placée est un calque de pixels qui nomme son image (`source`), dessinée à sa 
 fois dessinée, la surface est à elle (`fromDocument`) : un ⌘Z qui la rend ne redessine pas l'image
 sur ce qu'on y a peint, mais un calque défait avant que son image arrive la reçoit à son retour ;
 et une image décodée après les pixels enregistrés du calque, à la réouverture, n'est pas posée
-dessus. Le double d'un calque placé garde sa `source` : la copie de ses pixels porte sa
-revendication (`claimedPictures`, `copyInto`), et l'image n'est pas redessinée sur la copie. Les
-pixels enregistrés se décodent comme elle, par la page (`createImageBitmap`, `drawBitmap` en
-`clear`, `drawTexture`) : aucune URL, aucun cache de chargeur de Pixi. Chaque décodage — une
-source, des pixels enregistrés, la lumière d'une image en flottants — passe par `afterDecode` :
-remonté ou sa surface refaite entre-temps, ce qu'il a décodé est lâché, jamais posé ailleurs ;
+dessus. Chaque image en attente d'une surface (`pendingPictures`) dit si elle porte la
+revendication de son calque : un aplatissement, le double d'un calque placé (`copyInto`, sa copie
+revendiquée comme l'original), la copie qu'un ⌘Z rend (`restoreSurfaces`, revendiquée comme la
+surface copiée) ; l'image n'est pas redessinée par-dessus. Le cadre du déplacement suit l'image
+dans la surface (`contents`) : il part avec la surface tenue d'un calque défait et revient avec
+elle (`hold`, `takeHeld`), et le double le reçoit. Rouvert, un calque posé de ses pixels
+enregistrés ne sait pas où son image est : son cadre est lu, la première fois qu'il est montré,
+sur ce que ses pixels montrent (`unbounded`, `shownBounds`, `shownBox` : l'alpha au-dessus de 0),
+une relecture de cette seule surface — 2048² : environ 9 ms de passe et de relecture et 6 ms de
+parcours, mesurés sur un M2 Max —, jamais à l'ouverture ; un calque qui ne montre rien est cadré
+en entier. Les pixels enregistrés se décodent comme l'image, par la page (`createImageBitmap`,
+`drawBitmap` en `clear`, `drawTexture`) : aucune URL, aucun cache de chargeur de Pixi. Chaque
+décodage — une source, des pixels enregistrés, la lumière d'une image en flottants — passe par
+`afterDecode` : remonté ou sa surface refaite entre-temps, ce qu'il a décodé est lâché, jamais posé
+ailleurs ;
 « Image… » et Image › Placer une image… passent par le sélecteur des emplacements de fichiers
 (`mountedAssetPicker`, `placeChosenPicture`), et un dépôt depuis le Navigateur de contenu sur la
 toile par `AssetDropTarget`. L'export des tranches lit chaque rectangle tel que l'onglet le montre

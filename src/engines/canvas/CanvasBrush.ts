@@ -131,7 +131,7 @@ export abstract class CanvasBrush extends CanvasViewport {
     )
 
     this.dropPending(layerId)
-    this.pendingPictures.set(layerId, picture)
+    this.pendingPictures.set(layerId, { picture, claimed: true })
     return null
   }
 }

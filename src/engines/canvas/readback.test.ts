@@ -87,7 +87,7 @@ vi.stubGlobal(
   },
 )
 
-const { straightCanvas, straighteningPass, straightPixels } = await import('./readback')
+const { shownBox, straightCanvas, straighteningPass, straightPixels } = await import('./readback')
 const { FRAGMENT_PRELUDE } = await import('./shaderPrelude')
 
 /** One half-transparent red, as WebGL holds it, premultiplied — and as it is, straight. */
@@ -211,5 +211,28 @@ describe('reading the GPU back', () => {
 
     expect(gpu.laid).toEqual([{ pixels: STRAIGHT, width: 1, height: 1 }])
     expect(straightCanvas(renderer(2).handed, CONTAINER, pass())).toEqual({ pixi: true })
+  })
+})
+
+describe('the box of what a layer shows', () => {
+  /** A `width` × `height` picture showing the pixels `shown` names, at alpha 1 of 255. */
+  function showing(width: number, height: number, shown: readonly [number, number][]) {
+    const pixels = new Uint8ClampedArray(width * height * 4)
+    for (const [x, y] of shown) pixels[(y * width + x) * 4 + 3] = 1
+    return pixels
+  }
+
+  it('is the box of every pixel whose alpha is past 0, in whole pixels', () => {
+    const pixels = showing(8, 6, [
+      [2, 1],
+      [5, 4],
+      [1, 3],
+    ])
+
+    expect(shownBox(pixels, 8, 6)).toEqual({ x: 1, y: 1, width: 5, height: 4 })
+  })
+
+  it('is nothing for a picture showing nothing', () => {
+    expect(shownBox(showing(4, 4, []), 4, 4)).toBeNull()
   })
 })
