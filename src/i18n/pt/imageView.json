@@ -1,8 +1,11 @@
 {
   "imageView": {
     "zoom": "{{value}} — tamanho real",
+    "zoomBar": "Zoom da visualização",
     "zoomIn": "Aumentar o zoom",
+    "zoomInHint": "Aumenta a visualização um nível, em torno do seu centro",
     "zoomOut": "Diminuir o zoom",
+    "zoomOutHint": "Diminui a visualização um nível, em torno do seu centro",
     "fit": "Ajustar",
     "fitHint": "Ajusta a imagem à janela",
     "actualHint": "Tamanho real — um pixel da imagem para um pixel da tela"

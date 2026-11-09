@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { PANE_TOOLBAR_COLUMN } from '@/components/styles'
 import { Toolbar } from '@/components/Toolbar/Toolbar'
 import { act } from '@/core/actions/registry'
@@ -12,11 +12,6 @@ import { ViewportLandscapeMenus } from './ViewportLandscapeMenus'
 import { useViewportTools } from './useViewportTools'
 import { armedTool } from './viewportToolFacts'
 
-type ViewportToolbarProps = {
-  /** How wide the column is drawn, in pixels, each time it changes. */
-  onWidth: (width: number) => void
-}
-
 /**
  * The level viewport's tool column, AI Desktop Studio's: the studio's single `Toolbar`, vertical,
  * in the top-left corner, fed by the registry in `viewportTools.ts`.
@@ -24,14 +19,13 @@ type ViewportToolbarProps = {
  * The editor's one departure: on a viewport shorter than the column — even after the tools that
  * cannot act have left it — the column wraps into a second one rather than run off the bottom.
  */
-export function ViewportToolbar({ onWidth }: ViewportToolbarProps) {
+export function ViewportToolbar() {
   const tools = useViewportTools()
   const navigating = useEditorStore(state => state.navigating)
   const gizmoMode = useEditorStore(state => state.gizmoMode)
   const mode = useEditorStore(state => state.mode)
   const lit = useLandscapeStore(litTool)
   const foliage = useFoliageStore(state => state.tool)
-  const holder = useRef<HTMLDivElement>(null)
 
   // Escape puts the landscape tool down, as Select does — the brush must not wait for a click.
   useEffect(() => {
@@ -48,31 +42,19 @@ export function ViewportToolbar({ onWidth }: ViewportToolbarProps) {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [mode])
 
-  // Measured rather than computed: how many columns the wrap makes is the layout's answer.
-  useEffect(() => {
-    const bar = holder.current?.firstElementChild
-    if (!bar) return
-    const observer = new ResizeObserver(() => onWidth(bar.getBoundingClientRect().width))
-    observer.observe(bar)
-    return () => observer.disconnect()
-  }, [onWidth])
-
   return (
-    // `contents`: a handle on the bar for the measure, with no box of its own in the layout.
-    <div ref={holder} className="contents">
-      <Toolbar
-        className={PANE_TOOLBAR_COLUMN}
-        tools={tools}
-        activeTool={armedTool({ navigating, gizmoMode, mode, lit, foliage })}
-        onTool={runViewportTool}
-        onMode={runViewportMode}
-        extras={
-          <>
-            {mode === 'landscape' && <ViewportLandscapeMenus />}
-            <ViewportEngineViews />
-          </>
-        }
-      />
-    </div>
+    <Toolbar
+      className={PANE_TOOLBAR_COLUMN}
+      tools={tools}
+      activeTool={armedTool({ navigating, gizmoMode, mode, lit, foliage })}
+      onTool={runViewportTool}
+      onMode={runViewportMode}
+      extras={
+        <>
+          {mode === 'landscape' && <ViewportLandscapeMenus />}
+          <ViewportEngineViews />
+        </>
+      }
+    />
   )
 }

@@ -127,7 +127,7 @@ export const FIELD_ROW = 'flex min-h-(--sc-control) min-w-0 items-center gap-2 t
  * on: a button's box already ends there, but its 14px icon sits centred in a wider square.
  */
 export const ROW_ACTIONS =
-  'flex w-(--sc-row-actions) shrink-0 items-center justify-end -mr-(--sc-row-action-bleed)'
+  'flex w-(--sc-row-actions) shrink-0 items-center justify-end -me-(--sc-row-action-bleed)'
 
 /**
  * One empty place at the END of that room. Only ever needed there: `justify-end` already puts a
@@ -273,11 +273,21 @@ export const TRANSPARENCY_CHECKER =
 export const PANE_TOOLBAR_COLUMN = `${PANE_TOOLBAR} max-h-[calc(100%-1rem)] flex-wrap content-start [&>span]:w-[calc(var(--sc-control)*0.8)]`
 
 /**
- * A surface laid beside that column rather than under it — the snap bar. The offset is a gauge
- * (`--sc-pane-aside`) and not a number here: it follows `--sc-control`, so a change of density
- * cannot leave the two overlapping.
+ * A surface laid beside that column rather than under it — the snap bar, the picture's options
+ * bar. The offset is a gauge (`--sc-pane-aside`) and not a number here: it follows `--sc-control`,
+ * so a change of density cannot leave the two overlapping. Once the column is measured, wrapped
+ * into two on a short pane, `besideColumn` moves the bar past it. Narrower than the pane, the bar
+ * wraps rather than run past the far edge, which keeps the pane's inset.
  */
-export const PANE_TOOLBAR_ASIDE = 'absolute top-2 start-(--sc-pane-aside)'
+export const PANE_TOOLBAR_ASIDE =
+  'absolute top-2 start-(--sc-pane-aside) max-w-[calc(100%-var(--sc-pane-aside)-0.5rem)] flex-wrap'
+
+/**
+ * A form a bar's flyout holds — the sliders and switches a menu of the options bar or the snap bar
+ * opens on: its rows a gap apart, and at its end the room `PANEL_SCROLL` keeps, which the reset
+ * of each row leans into (`ROW_ACTIONS`). Its width is the caller's: as wide as its longest name.
+ */
+export const FLYOUT_FORM = 'flex flex-col gap-2 p-1 pe-2'
 
 /**
  * The word a bar sets beside its buttons: which take is loaded, which half of a pair this

@@ -1,8 +1,11 @@
 {
   "imageView": {
     "zoom": "{{value}} — 실제 크기",
+    "zoomBar": "보기 확대/축소",
     "zoomIn": "확대",
+    "zoomInHint": "중심을 기준으로 보기를 한 단계 확대합니다",
     "zoomOut": "축소",
+    "zoomOutHint": "중심을 기준으로 보기를 한 단계 축소합니다",
     "fit": "맞춤",
     "fitHint": "이미지를 창에 맞춥니다",
     "actualHint": "실제 크기 — 이미지 픽셀 하나가 화면 픽셀 하나"

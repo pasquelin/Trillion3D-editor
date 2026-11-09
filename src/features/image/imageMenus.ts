@@ -47,6 +47,7 @@ import {
   mdiKnife,
 } from '@mdi/js'
 import type { CommandId } from '@shared/domain/command'
+import { ZOOM_COMMANDS, ZOOM_ICONS, ZOOM_STEPS } from '@/components/zoomSteps'
 import { ADJUSTMENT_KINDS, layerById } from '@/engines/canvas/canvasState'
 import { STYLE_KINDS } from '@/engines/canvas/layerStyles'
 import type { PictureFilterId } from '@/engines/canvas/pictureFilter'
@@ -66,7 +67,6 @@ import { ADJUSTMENT_WORDS, STYLE_WORDS } from './components/layerWords'
 import { FILTER_FAMILIES, FILTER_WORDS } from './components/filterWords'
 import { useFilterMemory } from './filterMemory'
 import { SETTABLE_FILTERS } from './filterSettings'
-import { ZOOM_COMMANDS, ZOOM_ICONS, ZOOM_STEPS } from './canvasView'
 import { toolArming } from './imageTools'
 import {
   filterOperation,

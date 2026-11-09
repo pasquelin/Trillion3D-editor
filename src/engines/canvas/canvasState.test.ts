@@ -68,6 +68,29 @@ describe('canvas state', () => {
     const raw = JSON.stringify({ ...populated, activeLayerId: undefined })
     expect(deserializeCanvas(raw).activeLayerId).toBe('a')
   })
+
+  // A file written by hand: the star keeps the count it is drawn with, which its field then reads.
+  it('reads a shape’s points out of range as the ring draws them', () => {
+    const star = (sides: number) => ({
+      id: 's',
+      name: 'Étoile',
+      kind: 'shape',
+      shape: 'star',
+      from: { x: 0, y: 0 },
+      to: { x: 10, y: 10 },
+      sides,
+      fill: 0,
+      stroke: null,
+    })
+    const read = (sides: number) => {
+      const layer = deserializeCanvas(
+        JSON.stringify({ width: 10, height: 10, layers: [star(sides)] }),
+      ).layers[0]
+      return layer?.kind === 'shape' ? layer.sides : null
+    }
+
+    expect([read(40), read(1), read(6.6), read(5)]).toEqual([12, 3, 7, 5])
+  })
 })
 
 describe('clampOpacity', () => {

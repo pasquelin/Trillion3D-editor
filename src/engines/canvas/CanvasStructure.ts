@@ -1,6 +1,7 @@
 import {
   BufferImageSource,
   type Container,
+  type Renderer,
   FillGradient,
   Graphics,
   type RenderTexture,
@@ -26,16 +27,50 @@ import { coveredBy, grownBy } from './tiles'
 import { fillRegions } from './shapeGeometry'
 import { contourBounds, type Contour } from './vectorPath'
 import { bytesOf, copyOf, DEPARTED_BUDGET } from './canvasEngineSupport2'
+import {
+  backOnCard,
+  enterPage,
+  heldInPage,
+  leavePage,
+  roomInPage,
+  spillsOn,
+  stepOrder,
+  type HeldPixels,
+} from './spill'
+import { whenIdle } from '@/helpers/idle'
 import type { PaintRefusal } from './paintRule'
 import { maskKey } from './compositor'
 import { paintPixelsId } from './commands'
 import { CanvasPicking } from './CanvasPicking'
 
 /**
- * What an edit kept: each surface's copy, and where each picture sat in its surface — a crop moves
- * them, and the grips of a picture layer follow those rects — for the history entry `owner` names.
+ * What an edit kept: each surface's copy — on the card, or moved off it into the page's memory
+ * (`spill`) —, and where each picture sat in its surface — a crop moves them, and the grips of a
+ * picture layer follow those rects — for the history entry `owner` names.
  */
-type Kept = { owner: string; copies: Map<string, RenderTexture>; contents: Map<string, Rect> }
+type Kept = {
+  owner: string
+  surfaces:
+    | { on: 'card'; copies: Map<string, RenderTexture> }
+    | { on: 'page'; held: Map<string, HeldPixels> }
+  contents: Map<string, Rect>
+  /** What it weighs, on the card or in the page alike: summed once, as it is kept (`bytesOf`). */
+  bytes: number
+  /** Its step's place among the steps of every picture (`stepOrder`): the page lets the oldest go. */
+  order: number
+}
+
+/**
+ * How long the copies may stay over the card's budget while the page is busy, in ms: past it, one
+ * is read whatever time the page has left — and where it has no idle callback, how long it waits.
+ */
+const IDLE_LIMIT = 500
+
+/**
+ * What reading a copy back off the card takes: a mebibyte a millisecond, a third slower than the
+ * bench's M2 Max (80 MiB in 58 ms) — an idle moment shorter than that is left to the page.
+ */
+const READ_PER_MS = 1024 * 1024
 
 /** What a fill or a gradient lays (`flood`), and how what it holds is let go once laid. */
 type Sheet = { sheet: Container; drop: () => void }
@@ -48,20 +83,29 @@ type Sheet = { sheet: Container; drop: () => void }
  * layer merged.
  *
  * The commands keep the surfaces they are about to change (`keepSurfaces`) and pour them back on
- * undo (`restoreSurfaces`). What is kept is bounded like the layers held for an undo: past the
- * budget the oldest go, and the command that cannot pour its pixels back says so (`false`).
+ * undo (`restoreSurfaces`). What is kept on the card is bounded like the layers held for an undo
+ * (`DEPARTED_BUDGET`): past it, once the page is idle (`settleKeeps`), the oldest keeps are read
+ * into the page's memory (`spill.ts`), one pool for every open picture with a budget of its own,
+ * and only past that do the oldest go — the command that cannot pour its pixels back then says so
+ * (`false`). One crop of a 2048² picture of five layers already weighs more than the card's
+ * budget: with it alone, only the last crop came undone.
  */
 export abstract class CanvasStructure extends CanvasPicking {
   /** The surfaces each structural edit kept, oldest first — a `Map` keeps insertion order. */
   private readonly keeps = new Map<string, Kept>()
-  private keptBytes = 0
+  /** Cancels the weighing asked for (`settleLater`), or null while none is. */
+  private settling: (() => void) | null = null
+  /** When the weighing still owed was first asked for (`settleLater`), or null while none is. */
+  private owedSince: number | null = null
+  /** A step was let go since the page last turned: the next one, so soon, is a jump's (`weigh`). */
+  private inARow = false
   /** How many holds of a step are open (`holdStep`): one entry being applied or reverted. */
   private stepsOpen = 0
   /**
-   * What the step being made has kept — every part of one entry —, spared by the budget until it is
-   * over. Evicted by a later part of the same step, an earlier part's copies were gone for the
-   * step's own rollback, and for the ⌘Z after it. One step only: a jump across ten crops of a
-   * large picture spared them all, gigabytes kept before anything was let go.
+   * What the last step kept — every part of one entry —, spared on the card until the next step
+   * starts (`holdStep`): its own rollback, or the ⌘Z right after it, pours it back at once. Moved
+   * by a later part of the same step, an earlier part's copies were gone for that rollback. One step
+   * only: a jump across ten crops of a large picture spared them all, gigabytes kept on the card.
    */
   private readonly taking = new Set<string>()
 
@@ -75,18 +119,26 @@ export abstract class CanvasStructure extends CanvasPicking {
     if (!renderer) return null
     const copies = new Map<string, RenderTexture>()
     const keys = layerIds ?? [...this.surfaces.keys()]
+    let bytes = 0
     for (const key of keys) {
       const surface = this.surfaces.get(key)
       if (!surface) continue
       const copy = copyOf(renderer, surface.texture)
       copies.set(key, copy)
-      this.keptBytes += bytesOf(copy)
+      bytes += bytesOf(copy)
     }
     const token = newId()
-    this.keeps.set(token, { owner, copies, contents: new Map(this.contents) })
+    this.keeps.set(token, {
+      owner,
+      surfaces: { on: 'card', copies },
+      contents: new Map(this.contents),
+      bytes,
+      order: stepOrder(),
+    })
+    // Kept outside any step, it is a step of its own.
+    const release = this.holdStep()
     this.taking.add(token)
-    this.trimKeeps()
-    if (this.stepsOpen === 0) this.taking.clear()
+    release()
     return token
   }
 
@@ -98,12 +150,14 @@ export abstract class CanvasStructure extends CanvasPicking {
    */
   releaseSteps(ids: readonly string[]): void {
     const leaving = new Set(ids)
-    for (const [token, kept] of this.keeps)
-      if (leaving.has(kept.owner)) this.dropKeep(token, kept.copies)
+    for (const [token, kept] of this.keeps) if (leaving.has(kept.owner)) this.dropKeep(token, kept)
     this.patches?.release(patchId => leaving.has(paintPixelsId(patchId)))
   }
 
-  /** Whether the surfaces kept under `token` are still there to pour back (`restoreSurfaces`). */
+  /**
+   * Whether the surfaces kept under `token` are still there to pour back (`restoreSurfaces`) — on
+   * the card or in the page's memory, either pours back: what the history's `canRevert` asks.
+   */
   holdsSurfaces(token: string): boolean {
     return this.app !== null && this.keeps.has(token)
   }
@@ -112,15 +166,22 @@ export abstract class CanvasStructure extends CanvasPicking {
    * Pours the surfaces kept under `token` back, each at the size it was kept at — a crop undone
    * grows its surfaces back before the state that says so arrives, and the `apply` that follows
    * finds them already the right size. A layer not on the stage yet (an undo puts it back) gets
-   * its pixels the moment its surface is built. `false` when the copies are gone.
+   * its pixels the moment its surface is built. A keep moved into the page's memory is laid back
+   * on the card first (`backOnCard`). `false` when the copies are gone.
    */
   restoreSurfaces(token: string): boolean {
     const kept = this.keeps.get(token)
-    if (!this.app || !kept) return false
+    const renderer = this.app?.renderer
+    if (!renderer || !kept) return false
     // Poured back once: a redo keeps afresh, and a dead keep left here would evict live ones.
     this.keeps.delete(token)
-    for (const copy of kept.copies.values()) this.keptBytes -= bytesOf(copy)
-    for (const [key, copy] of kept.copies) {
+    this.leavePool(kept)
+    const { surfaces } = kept
+    const copies =
+      surfaces.on === 'card'
+        ? surfaces.copies
+        : new Map([...surfaces.held].map(([key, held]) => [key, backOnCard(renderer, held)]))
+    for (const [key, copy] of copies) {
       // Handed over rather than copied: nothing else holds this copy now. A surface there takes
       // it at once, at its size; one coming back takes it the moment it is built.
       this.dropPending(key)
@@ -130,51 +191,200 @@ export abstract class CanvasStructure extends CanvasPicking {
       if (!sameSize(surface.texture, copy)) this.retexture(key, surface, copy)
       this.pourPending(key, surface)
     }
-    for (const [key, rect] of kept.contents) if (kept.copies.has(key)) this.contents.set(key, rect)
+    for (const [key, rect] of kept.contents) if (copies.has(key)) this.contents.set(key, rect)
     // Drawn once the store hands the engine the stack the step returns.
     return true
   }
 
   dispose(): void {
-    for (const [token, kept] of this.keeps) this.dropKeep(token, kept.copies)
+    this.cancelSettle()
+    for (const [token, kept] of this.keeps) this.dropKeep(token, kept)
     super.dispose()
   }
 
   /**
    * Holds a step open — an entry's apply or revert — until the release it returns: what it keeps
-   * is spared by the budget until the last hold is let go. Held again from inside (a part of a
-   * held entry), it is still one step. Let go, the budget is weighed, the step just made left
-   * whole: a jump never keeps more than the budget and one step. One step heavier than the whole
-   * budget stays undoable while it is the newest; the next step's keep may evict it, and the
-   * history then stops there, with the steps under it.
+   * is spared by the budget until the next step starts. Held again from inside (a part of a held
+   * entry), it is still one step. Let go, the budget is weighed (`weigh`). One step heavier than the
+   * card's whole budget stays there while it is the newest; past it, it moves into the page's
+   * memory, and one heavier than the page's budget goes — the history then stops there, with the
+   * steps under it.
    */
   holdStep(): () => void {
+    // A step starts: the one before it is no longer spared on the card.
+    if (this.stepsOpen === 0) this.taking.clear()
     this.stepsOpen += 1
     return () => {
       this.stepsOpen -= 1
-      if (this.stepsOpen > 0) return
-      this.trimKeeps()
-      this.taking.clear()
+      if (this.stepsOpen === 0) this.weigh()
     }
   }
 
   /**
-   * The oldest kept surfaces go first once the pool is past its budget — never what the step being
-   * made kept (`taking`).
+   * Weighs the keeps once a step is over. A single edit is weighed once the page is idle
+   * (`settleLater`): reading 80 MiB back off the card took 50 ms, inside every crop after the
+   * first. A step let go before the page has turned since the last one — a jump, whose steps follow
+   * one another in one go — is weighed at once, the card then holding its budget and that step:
+   * ten crops of a 2048² picture otherwise held 800 MiB of the card until the end of the jump. Not
+   * by weight: one crop of such a picture is over the budget alone, and every crop after the first
+   * would have been read inside the edit again.
    */
-  private trimKeeps(): void {
-    for (const [token, kept] of this.keeps) {
-      if (this.keptBytes <= DEPARTED_BUDGET) return
-      if (!this.taking.has(token)) this.dropKeep(token, kept.copies)
+  private weigh(): void {
+    if (!this.inARow) {
+      this.inARow = true
+      setTimeout(() => {
+        this.inARow = false
+      }, 0)
+      return this.settleLater()
+    }
+    this.cancelSettle()
+    this.settleKeeps(null)
+  }
+
+  /** Lets go of the weighing asked for, if one is: it is done now, or never. */
+  private cancelSettle(): void {
+    this.settling?.()
+    this.settling = null
+    this.owedSince = null
+  }
+
+  /**
+   * Asks for the keeps to be weighed once the page is idle (`whenIdle`), within `wait` ms, when
+   * one of them would leave the card: the card may hold the step just made meanwhile. Nothing is
+   * asked when none would — the newest alone over the budget stays, and asking again at every step
+   * moved nothing. Asked again, the weighing keeps the time it is owed since (`owedSince`).
+   */
+  private settleLater(wait = IDLE_LIMIT): void {
+    if (this.settling) return
+    if (this.leaving().length === 0) {
+      this.owedSince = null
+      return
+    }
+    this.owedSince ??= performance.now()
+    this.settling = whenIdle(
+      deadline => {
+        this.settling = null
+        this.settleKeeps(deadline)
+      },
+      wait,
+      wait,
+    )
+  }
+
+  /** How long the weighing owed may still wait for an idle moment long enough, in ms. */
+  private waitLeft(): number {
+    return Math.max(0, IDLE_LIMIT - (performance.now() - (this.owedSince ?? performance.now())))
+  }
+
+  /**
+   * Whether the hand is at work in the tab — a stroke, a drag, a pan: a copy read then, between two
+   * of its moves, froze it some 50 ms. A stroke holds no step, so the step's own guard misses it.
+   */
+  private handBusy(): boolean {
+    return this.stroking !== null || this.gesture.kind !== 'none'
+  }
+
+  /**
+   * The keeps that do not stay on the card, newest first: they stay while they fit its budget,
+   * newest first — the newest always, however heavy, and every part of the last step (`taking`).
+   * From the first that does not, or the first already in the page, every older one leaves too,
+   * however light: the oldest leave first, and one kept on the card under a newer one gone from the
+   * page would go with it.
+   */
+  private leaving(): [string, Kept][] {
+    const leaving: [string, Kept][] = []
+    let onCard = 0
+    let full = false
+    let first = true
+    for (const [token, kept] of [...this.keeps].reverse()) {
+      // By place, not by weight: a newest keep of nothing (a group, no surface) made the one under
+      // it count as the newest.
+      const newest = first
+      first = false
+      // One in the page did not fit: asked for again a keep at a time, those under it still go.
+      if (kept.surfaces.on !== 'card') {
+        full = true
+        continue
+      }
+      if (newest || this.taking.has(token)) {
+        onCard += kept.bytes
+        continue
+      }
+      full ||= onCard + kept.bytes > DEPARTED_BUDGET
+      if (full) leaving.push([token, kept])
+      else onCard += kept.bytes
+    }
+    return leaving
+  }
+
+  /**
+   * Weighs the keeps: those leaving the card (`leaving`) move into the page, one by one as each
+   * finds room there (`roomInPage`). The first that cannot goes, with every older one of the
+   * picture: the history stops there, and nothing under it could be reached. On WebGPU none moves
+   * (`spillsOn`): they go. While the page is idle (`deadline`), a keep is read when the time left
+   * holds its read (`READ_PER_MS`), the rest asked for again; once the wait is over (`IDLE_LIMIT`),
+   * one is read whatever is left — a page never idle still sees its card come down. All at once in
+   * a jump (null). Never while a step is being made, nor while the hand is at work (`handBusy`).
+   */
+  private settleKeeps(deadline: IdleDeadline | null): void {
+    const renderer = this.app?.renderer
+    if (!renderer) return
+    if (this.stepsOpen > 0 || this.handBusy()) return this.settleLater()
+    let overdue = deadline !== null && (deadline.didTimeout || this.waitLeft() === 0)
+    for (const [token, kept] of this.leaving()) {
+      // Gone already when the page let an older one of this picture go, and these with it.
+      if (!this.keeps.has(token)) continue
+      const spills = spillsOn(renderer)
+      const short = deadline !== null && deadline.timeRemaining() < kept.bytes / READ_PER_MS
+      if (spills && short && !overdue) return this.settleLater(this.waitLeft())
+      // Room made for the one read now only: another picture's history went for keeps never read.
+      if (!spills || !roomInPage(kept)) {
+        this.loseFrom(token)
+        break
+      }
+      this.spill(token, kept, renderer)
+      overdue = false
+    }
+    this.owedSince = null
+  }
+
+  /** A keep's copies read into the page's memory and let go on the card (`heldInPage`). */
+  private spill(token: string, kept: Kept, renderer: Renderer): void {
+    const { surfaces } = kept
+    if (surfaces.on !== 'card') return
+    const held = new Map<string, HeldPixels>()
+    for (const [key, copy] of surfaces.copies) {
+      held.set(key, heldInPage(renderer, copy))
+      copy.destroy(true)
+    }
+    kept.surfaces = { on: 'page', held }
+    enterPage(kept.order, kept.bytes, () => this.loseFrom(token))
+  }
+
+  /**
+   * Lets go of the keep `token` and of every older one of this picture: undo stops at its step,
+   * and the steps under it can never be reached again — kept, they only held memory.
+   */
+  private loseFrom(token: string): void {
+    // Let go already: nothing older is to go for it.
+    if (!this.keeps.has(token)) return
+    for (const [held, kept] of this.keeps) {
+      this.dropKeep(held, kept)
+      if (held === token) return
     }
   }
 
-  private dropKeep(token: string, copies: Map<string, RenderTexture>): void {
-    for (const copy of copies.values()) {
-      this.keptBytes -= bytesOf(copy)
-      copy.destroy(true)
-    }
+  /** Lets go of a keep wherever it is: its copies on the card, or its bytes in the page. */
+  private dropKeep(token: string, kept: Kept): void {
+    this.leavePool(kept)
+    const { surfaces } = kept
+    if (surfaces.on === 'card') for (const copy of surfaces.copies.values()) copy.destroy(true)
     this.keeps.delete(token)
+  }
+
+  /** Takes a keep held in the page off its pool: the card's weight is summed where it is read. */
+  private leavePool(kept: Kept): void {
+    if (kept.surfaces.on === 'page') leavePage(kept.order)
   }
 
   /**

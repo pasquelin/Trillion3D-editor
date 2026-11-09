@@ -111,7 +111,7 @@ export type LayerBase = {
   /**
    * The rows under it folded in the Layers panel — its adjustments and its styles, as a group's
    * fold takes its layers (`collapsed`). Named after the first of them, as `.ora` files hold it. A
-   * way of looking, out of the history (`collapseLayer`).
+   * way of looking, out of the history (`collapseLayers`).
    */
   adjustmentsFolded?: boolean
 }

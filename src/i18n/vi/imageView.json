@@ -1,8 +1,11 @@
 {
   "imageView": {
     "zoom": "{{value}} — kích thước thực",
+    "zoomBar": "Thu phóng khung nhìn",
     "zoomIn": "Thu phóng vào",
+    "zoomInHint": "Phóng to khung nhìn một nấc, quanh tâm của nó",
     "zoomOut": "Thu phóng ra",
+    "zoomOutHint": "Thu nhỏ khung nhìn một nấc, quanh tâm của nó",
     "fit": "Phù hợp",
     "fitHint": "Phù hợp hình ảnh với cửa sổ",
     "actualHint": "Kích thước thực — một pixel hình ảnh mỗi pixel màn hình"

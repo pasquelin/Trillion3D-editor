@@ -16,6 +16,7 @@ import { closingRow } from '@/components/closingRow'
 import { renderMenuRows } from '@/components/menuRows'
 import { ToolButton } from '@/components/ToolButton'
 import { Tree } from '@/components/Tree'
+import { TreeFoldButton } from '@/components/TreeFoldButton'
 import { VisibilityToggle } from '@/components/VisibilityToggle'
 import { act } from '@/core/actions/registry'
 import { allLayers, folded, folds, isGroup, layerById } from '@/engines/canvas/canvasState'
@@ -41,7 +42,7 @@ import {
   type LayerNode,
   type LayerPart,
 } from '../layerNodes'
-import { pictureOperation } from '../layerRules'
+import { pictureOperation, refusalTip } from '../layerRules'
 import {
   useFrontPicture,
   usePickedLayers,
@@ -302,8 +303,9 @@ function eyeOf(path: string, { layer, part }: LayerNode, picked: readonly string
 
 /**
  * The Layers panel's title row: add a layer, delete the selected ones (or the style or adjustment
- * selected), add a style or an adjustment to the active layer, and the operations on the selected
- * layers and the whole picture. Nothing without a picture.
+ * selected), add a style or an adjustment to the active layer, the operations on the selected
+ * layers and the whole picture, and Fold all / Unfold all, as every panel holding a tree has it.
+ * Nothing without a picture.
  */
 export function LayersPanelActions() {
   const path = useFrontPicture()
@@ -341,6 +343,14 @@ function StackActions({ path, state }: { path: string; state: PictureStack }) {
   }
   const operations = (close: () => void) =>
     renderMenuRows(stackMenuRows({ path, layerIds: picked, t }), close)
+  // Read off the stack, where folding lives: one group or adjustments open is something to fold,
+  // and none that folds at all greys the button. Once a stack: a drag rewrites it every frame.
+  const folding = useMemo(() => {
+    const foldable = allLayers(state.layers).filter(folds)
+    return { any: foldable.length > 0, unfolded: foldable.some(layer => !folded(layer)) }
+  }, [state.layers])
+  const foldAll = (collapsed: boolean) =>
+    act('image.foldLayer', { path, all: true, collapsed }, 'ui')
 
   return (
     <>
@@ -397,6 +407,12 @@ function StackActions({ path, state }: { path: string; state: PictureStack }) {
         rowCount={STACK_OPERATIONS.length}
         opensOnClick
         rows={operations}
+      />
+      <TreeFoldButton
+        expanded={folding.unfolded}
+        onFold={() => foldAll(true)}
+        onUnfold={() => foldAll(false)}
+        refusal={folding.any ? undefined : refusalTip({ refusal: 'nothingFolds', layer: null })}
       />
     </>
   )

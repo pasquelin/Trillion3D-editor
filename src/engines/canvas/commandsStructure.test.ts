@@ -3,7 +3,6 @@ import { emptyHistory, redo, run, runCoalescing, undo, type Command } from '@/co
 import {
   addGuide,
   clearGuides,
-  collapseLayer,
   selectLayer,
   groupLayers,
   moveGuide,
@@ -16,6 +15,7 @@ import {
   ungroupLayer,
 } from './commands'
 import {
+  collapseLayers,
   cropToRect,
   duplicateLayer,
   groupRelooks,
@@ -618,7 +618,7 @@ describe('a structural step', () => {
       activeLayerId: 'ink',
     }
     const merge = mergeDown('ink')
-    const since = selectLayer(collapseLayer(merge.apply(state), 'g', true), 'child')
+    const since = selectLayer(collapseLayers(merge.apply(state), new Set(['g']), true), 'child')
 
     const back = merge.revert(since)
 

@@ -73,6 +73,8 @@ const gpu: {
   masked: number
   /** Every tone table an adjustment pass uploaded, in order. */
   tones: Uint8Array[]
+  /** Every picture of bytes a texture was built from, in order, and how its alpha was taken. */
+  buffers: { resource: Uint8Array; alphaMode: string | null }[]
   texturesCreated: number
   texturesDestroyed: number
   /** How many grading filters were let go — each holds shaders, and a tone table its texture. */
@@ -131,6 +133,13 @@ const gpu: {
   sampled: { x: number; y: number; width: number; height: number }[]
   /** What the renderer hands back, so a test can name the colour standing under the pointer. */
   pixels: number[]
+  /**
+   * What the renderer says it is: by default nothing, its reads taken as already straight, as
+   * WebGPU's are; `RendererType.WEBGL` where a case needs the card's copies to leave for the page.
+   */
+  rendererType: number | undefined
+  /** How many times pixels were read off the card whole — a frame's reads are `sampled`. */
+  reads: number
   /** Every time the drawing buffer was asked to take its host's box. */
   resizes: number
   /** What reached the screen, in order: a `clear` of it, a `frame` of the stage drawn on it. */
@@ -149,6 +158,7 @@ const gpu: {
   screen: [],
   masked: 0,
   tones: [],
+  buffers: [],
   texturesCreated: 0,
   texturesDestroyed: 0,
   filtersDestroyed: 0,
@@ -173,6 +183,8 @@ const gpu: {
   extracted: [],
   sampled: [],
   pixels: [0, 0, 0, 0],
+  rendererType: undefined,
+  reads: 0,
   resizes: 0,
   textures: [],
   drawing: null,

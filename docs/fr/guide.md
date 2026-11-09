@@ -480,10 +480,12 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
     la **tolérance** près, 0 à 255 par canal, alpha compris ; **contiguë**, seule la zone d'un
     seul tenant autour du clic, sinon tout le calque ; **lissage**, coché par défaut, un bord
     adouci sur un pixel ; **échantillonner tous les calques**, l'image telle qu'elle s'affiche
-    plutôt que le calque actif ; tout cela dans la barre d'options), ⇧W la **Sélection rapide**
-    (un pinceau : chaque trait étend la sélection aux zones de couleur proche sous lui, jusqu'à
-    leurs bords ; ⌥ retire ; sa taille et l'échantillonnage dans la barre d'options ; Échap pour
-    repartir de rien). La barre d'options choisit nouvelle, ajouter, soustraire ou intersection ;
+    plutôt que le calque actif ; la tolérance dans la barre d'options, le reste dans Détails ›
+    Sélection), ⇧W la **Sélection rapide** (un pinceau : chaque trait étend la sélection aux zones
+    de couleur proche sous lui, jusqu'à leurs bords ; ⌥ retire ; sa taille dans la barre d'options,
+    l'échantillonnage dans Détails › Sélection ; Échap pour repartir de rien). Tant qu'un outil de
+    sélection est armé, Détails ouvre sa section **Sélection**. La barre d'options choisit
+    nouvelle, ajouter, soustraire ou intersection ;
     ⇧ au départ ajoute, ⌥ soustrait, les deux intersectent. Glisser dans la sélection la déplace
     (sauf à la baguette et à la sélection rapide, qui sélectionnent toujours), les flèches aussi.
     ⌘A tout, Échap rien, ⇧⌘I inverse. Échap fait une chose à la fois, dans cet ordre : abandonner
@@ -495,17 +497,18 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   - **Modifier la sélection** (menu Image) : **Contour progressif** adoucit le bord, **Dilater** et
     **Contracter** l'élargissent ou la rétrécissent (coins arrondis ; le bord de l'image reste
     sélectionné), **Lisser** efface les miettes, bouche les trous et arrondit les angles, **Cadre**
-    garde une bande le long du bord. Tous prennent le **rayon** de la barre d'options d'un outil de
-    sélection (4 px au départ). Dilater, Contracter, Lisser et Cadre rendent un bord net :
+    garde une bande le long du bord. Tous prennent le **rayon de modification** de Détails ›
+    Sélection (4 px au départ). Dilater, Contracter, Lisser et Cadre rendent un bord net :
     adoucissez après. **Étendre** ajoute les pixels voisins de couleur proche, à la tolérance de la
     baguette, un peu plus loin à chaque fois ; **Généraliser** ajoute tous ceux de l'image ;
   - **Forme** : U le **Rectangle**, ⇧U le **Trait**, A la **Flèche**, O l'**Ellipse**, le
-    **Polygone** et l'**Étoile** (leurs pointes dans la barre d'options). Une forme est un calque
-    qui reste modifiable (Détails). **« Image… »** (et Image › Placer une image…) ouvre le
-    sélecteur d'images du projet et pose celle choisie sur un nouveau calque, à son nom, centrée et
-    réduite pour tenir dans l'image si elle est plus grande, puis arme le Déplacement pour la placer
-    (le cadre la déplace, la met à l'échelle, la tourne). Une image glissée depuis le Navigateur de
-    contenu sur la toile est posée de même ;
+    **Polygone** et l'**Étoile** (leurs pointes dans le menu Réglages de l'outil de la barre
+    d'options, et dans Détails une fois la forme tracée). Une forme est un calque qui reste
+    modifiable (Détails). **« Image… »** (et Image › Placer une image…) ouvre le sélecteur d'images
+    du projet et pose celle choisie sur un nouveau calque, à son nom, centrée et réduite pour tenir
+    dans l'image si elle est plus grande, puis arme le Déplacement pour la placer (le cadre la
+    déplace, la met à l'échelle, la tourne). Une image glissée depuis le Navigateur de contenu sur
+    la toile est posée de même ;
   - **Dessin** : B le **Pinceau**, ⇧B le **Crayon** — il peint des pixels entiers, sans lissage,
     comme celui de Photoshop : à 1 px, le pixel sous le pointeur, ce que le pixel art demande —,
     P la **Plume**, qui trace des chemins
@@ -535,7 +538,7 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
     posé compris (il peut être recopié), et le garde ensuite. Le décalage
     fixé au premier trait reste pour les suivants jusqu'au prochain ⌥-clic ; sans source, rien
     n'est peint et le journal le dit ; **Flou et netteté** : R le **Flou**, ⇧R la **Netteté** :
-    un trait adoucit, ou accentue, sous le pinceau (taille, dureté, **intensité** 0 à 100 %, le
+    un trait adoucit, ou accentue, sous le pinceau (taille, dureté, **intensité** 0 à 1, le
     poids de chaque touche) les pixels du calque actif, ou les gris de son masque quand on peint
     le masque. Chaque touche reprend les pixels tels qu'ils sont : repasser au même endroit, dans
     le même trait ou non, floute ou accentue encore. Le flou adoucit aussi la transparence : le
@@ -544,16 +547,18 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
     plan au départ à l'arrière-plan à l'arrivée, à l'opacité du pinceau ; ⇧ pendant le
     glissement le tient à 45°. La barre d'options choisit **linéaire**, **radial** (des cercles
     autour du départ), **angulaire** (un tour dans le sens inverse des aiguilles d'une montre),
-    **réfléchi** (en miroir des deux côtés du départ) ou **losange**, et **Inverser** échange les
-    deux couleurs) ; I la **Pipette** (prend la couleur sous le pointeur ; avec ⌥,
+    **réfléchi** (en miroir des deux côtés du départ) ou **losange**, et le bouton **Inverser**,
+    enfoncé, échange les deux couleurs) ; I la **Pipette** (prend la couleur sous le pointeur ; avec ⌥,
     celle d'arrière-plan).
   - En bas de la colonne, les **couleurs** comme dans Photoshop : le premier plan devant
     l'arrière-plan, un clic sur un carré ouvre le sélecteur (sa bulle donne la valeur) ; en
     dessous, les deux petits carrés remettent noir sur blanc (D) et la double flèche les échange
     (X). Le pinceau, le crayon, les formes, le texte et le pot peignent avec le premier
     plan ; le dégradé va du premier plan à l'arrière-plan.
-    La barre d'options règle ce que lit l'outil armé, et disparaît quand il n'a rien à régler ; [
-    et ] changent la taille. Un trait du pinceau, du crayon, de la gomme ou du tampon ne dépasse
+    La barre d'options, à côté de la colonne (et après elle quand la colonne passe sur deux), porte
+    les modes de l'outil armé puis, après un filet, son menu **Réglages de l'outil**, qui lit ses
+    valeurs comme les champs de Détails (« 24 px · 0,8 · 1 ») ; chaque ligne a son retour à la
+    valeur par défaut. Elle disparaît quand l'outil n'a rien à régler ; [ et ] changent la taille. Un trait du pinceau, du crayon, de la gomme ou du tampon ne dépasse
     jamais son opacité, même là où il repasse sur lui-même ou quand la main ralentit ; une
     opacité changée pendant le trait vaut pour la suite, comme l'intensité du flou et de la
     netteté. Les touches sont espacées d'un quart de la taille, quelle que soit la vitesse.
@@ -573,7 +578,9 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
 - **Panneaux** : à droite **Calques** au-dessus de **Détails**. Calques liste la pile, le haut en
   premier : un clic active, l'œil masque, un glisser réordonne ou range dans un groupe, un
   double-clic renomme, le cadenas verrouille ; le clic droit et la ligne de titre ajoutent,
-  suppriment, dupliquent, groupent, fusionnent, aplatissent, ajoutent un réglage.
+  suppriment, dupliquent, groupent, fusionnent, aplatissent, ajoutent un réglage ; « Tout replier
+  / Tout déplier » plie ou ouvre d'un coup tous les groupes et les réglages rangés sous les
+  calques.
 - **Verrous** (Détails › Verrous) : **Pixels** empêche de peindre sur le calque ; **Position**
   empêche de le déplacer ; **Transparence** (« Verrouiller les pixels transparents » de
   Photoshop) laisse peindre mais chaque pixel garde sa transparence : le pinceau, le crayon, le

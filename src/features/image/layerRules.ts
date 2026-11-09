@@ -98,6 +98,7 @@ type LayerRefusal =
   | 'pathPoint'
   | 'noSlice'
   | 'noSlices'
+  | 'nothingFolds'
 
 /** What a menu's tooltip says of each, in the words of what to do first. */
 export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
@@ -151,6 +152,7 @@ export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
   pathPoint: 'imageMenu.needs.pathSegment',
   noSlice: 'imageMenu.needs.slice',
   noSlices: 'imageMenu.needs.slices',
+  nothingFolds: 'layers.nothingToFold',
 }
 
 /** Why an edit of several layers cannot run, and whom it names: one of them, all, or none. */
@@ -235,6 +237,7 @@ function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer[] | nu
     noSlice:
       'No slice is chosen: draw one with the slice tool, or choose one (image.selectSlice; image.get lists slices)',
     noSlices: 'The picture has no slice: draw one with the slice tool, or add one (image.addSlice)',
+    nothingFolds: `${name} has nothing to fold: only a group, or a layer carrying adjustments or styles, folds`,
   }
   return said[refusal]
 }
