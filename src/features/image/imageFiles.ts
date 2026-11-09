@@ -260,8 +260,8 @@ export function keepPicture(path: string): void {
 
 /**
  * Whether a save to `path` needs the `.ora` beside the PNG: unless the PNG alone gives the stack
- * back as it is (`readPicture`) — one plain layer, unlocked, named after the file, no guides.
- * Anything else would be lost on reopening.
+ * back as it is (`readPicture`) — one plain layer, unlocked, named after the file, no guides,
+ * paths or slices. Anything else would be lost on reopening.
  */
 export function needsLayers(state: CanvasState, path: string): boolean {
   const [only, ...rest] = state.layers
@@ -273,7 +273,7 @@ export function needsLayers(state: CanvasState, path: string): boolean {
     only.styles === undefined &&
     only.name === stemOf(path) &&
     !Object.values(only.locked).some(Boolean)
-  return !asRead || state.guides.length > 0
+  return !asRead || state.guides.length > 0 || state.paths.length > 0 || state.slices.length > 0
 }
 
 /** The files a save of the editor's own is writing, while it writes: not read back over the work. */

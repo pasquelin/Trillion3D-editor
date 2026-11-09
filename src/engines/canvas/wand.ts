@@ -1,6 +1,6 @@
-import type { Point } from '../core/geometry'
-import { HALF } from './canvasSelection'
-import { FULL } from './selectionOps'
+import type { Point, Size } from '../core/geometry'
+import { HALF, type CanvasSelection } from './canvasSelection'
+import { cellsOfSelection, cellsOver, FULL, selectionOfCells } from './selectionOps'
 
 /**
  * How the magic wand reads a click: how far a colour may stray, whether it must touch, whether its
@@ -218,4 +218,15 @@ function withinRange(picture: WandPicture, range: Range, tolerance: number): Uin
       near[at] = 1
   }
   return near
+}
+
+/**
+ * `selection` with its edge softened a pixel wide, as the wand's `antiAlias` softens what it takes
+ * (`antiAliased`): laid over the whole picture, the result a raster selection of it.
+ */
+export function antiAliasedSelection(selection: CanvasSelection, size: Size): CanvasSelection {
+  const cells = cellsOfSelection(selection, size)
+  const grid = cellsOver(size)
+  if (!selection || !cells || !grid) return selection
+  return selectionOfCells(antiAliased(cells, grid.width, grid.height), size)
 }

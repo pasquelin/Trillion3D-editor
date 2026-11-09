@@ -20,8 +20,9 @@ import {
   shapeLayer,
   TEXT_ALIGNS,
   TEXT_RANGE,
+  TEXT_SIDES,
   WHITE,
-  type ShapeKind,
+  type LayerShape,
   type ShapeLayer,
   type TextLayer,
 } from '@/engines/canvas/canvasState'
@@ -75,7 +76,7 @@ const FONT = z
   .describe(`The typeface, one the editor ships with: ${FONT_FAMILIES.join(', ')}`)
 
 /** How a caption is set, each value optional: what is left out is kept (or the default). */
-const TEXT_STYLE = z.object({
+export const TEXT_STYLE = z.object({
   font: FONT,
   size: z.number().min(1).max(MAX_PICTURE_SIDE).optional().describe('Body size in picture pixels'),
   color: COLOUR.optional(),
@@ -97,7 +98,7 @@ const TEXT_STYLE = z.object({
 const STROKE = z.object({ color: COLOUR, width: z.number().min(1).max(MAX_PICTURE_SIDE) })
 
 /** The fields of a caption a call sets, in the layer's own terms. */
-function textChanges(
+export function textChanges(
   given: z.infer<typeof TEXT_STYLE> & { text?: string },
 ): Partial<
   Pick<TextLayer, 'text' | 'font' | 'size' | 'color' | 'align' | 'lineHeight' | 'tracking'>
@@ -115,7 +116,7 @@ function textChanges(
  * What a shape may be painted with, one rule for the two actions that paint one: something drawn,
  * and no inside filled on a line or an arrow, which has none.
  */
-function throwUnpainted(shape: ShapeKind, paint: Pick<ShapeLayer, 'fill' | 'stroke'>): void {
+function throwUnpainted(shape: LayerShape, paint: Pick<ShapeLayer, 'fill' | 'stroke'>): void {
   if (paint.fill === null && paint.stroke === null)
     throw new Error('A shape with neither fill nor stroke paints nothing: give it one')
   if (isOpenShape(shape) && paint.fill !== null)
@@ -335,22 +336,41 @@ export const DRAW_ACTIONS: ActionDef[] = [
     name: 'image.setText',
     title: 'actions.image.setText',
     description:
-      'Sets a text layer of a picture (default the active one): its words, typeface, size, colour, alignment, line height, tracking, and its box — width and height for a paragraph, point true to make it a single line again. What is left out is kept. One undo step.',
+      'Sets a text layer of a picture (default the active one): its words, typeface, size, colour, alignment, line height, tracking, and its box — width and height for a paragraph, point true to make it a single line again; for a caption on a path (image.addTextOnPath), where its first letter stands along it (offset, in pixels) and on which side (side). What is left out is kept. One undo step.',
     input: withPath({
       layerId: LAYER_ID,
       text: z.string().optional(),
       width: SIDE.optional(),
       height: SIDE.optional(),
       point: z.boolean().optional().describe('true: no box, a single line'),
+      offset: z
+        .number()
+        .min(0)
+        .max(1_000_000)
+        .optional()
+        .describe('A caption on a path: how far along it its first letter stands, in pixels'),
+      side: z
+        .enum(TEXT_SIDES)
+        .optional()
+        .describe('A caption on a path: above, reading the way it runs, or below, flipped'),
       ...TEXT_STYLE.shape,
     }),
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, layerId, width, height, point, ...given }) => {
+    run: async ({ path, layerId, width, height, point, offset, side, ...given }) => {
       const edit = await editing(path)
       const chosen = edit.at()
       const layer = layerOf(chosen, layerId)
       if (layer.kind !== 'text') throw new Error(`${layer.name} is not a text layer`)
+      const placed = defined({ offset, side })
+      if (Object.keys(placed).length > 0 && !layer.along)
+        throw new Error(
+          `${layer.name} does not run along a path: offset and side are for one that does`,
+        )
+      const along =
+        layer.along && Object.keys(placed).length > 0
+          ? { along: { ...layer.along, ...placed } }
+          : {}
       const sized =
         point === true
           ? { box: null }
@@ -362,7 +382,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
                 },
               }
             : {}
-      const changes = { ...textChanges(given), ...sized }
+      const changes = { ...textChanges(given), ...sized, ...along }
       if (Object.keys(changes).length === 0) return report(edit.at())
       edit.step(() => setLayerText(layer.id, changes), `${layer.name} did not change`)
       return report(edit.at())

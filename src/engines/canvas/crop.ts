@@ -25,6 +25,21 @@ export function cropRect(
 }
 
 /**
+ * A box of whole pixels carried, never cut, to lie inside the picture — a slice dragged or set past
+ * an edge keeps its size, as long as the picture holds it.
+ */
+export function keptInside(rect: Rect, documentSize: Size): Rect {
+  const width = clamp(Math.round(rect.width), 1, Math.max(1, documentSize.width))
+  const height = clamp(Math.round(rect.height), 1, Math.max(1, documentSize.height))
+  return {
+    x: clamp(Math.round(rect.x), 0, Math.max(0, documentSize.width - width)),
+    y: clamp(Math.round(rect.y), 0, Math.max(0, documentSize.height - height)),
+    width,
+    height,
+  }
+}
+
+/**
  * The frame after one of its grips was dragged to `to`. The edges the grip does not pull stay
  * where they are, so the opposite corner is fixed — the same rule the layer grips follow.
  *

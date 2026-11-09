@@ -54,9 +54,10 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
    * project) or a blob URL of saved pixels: the engine knows no file system of its own.
    *
    * The version it wrote when the picture filled the surface pixel for pixel — a saved layer read
-   * back, whose bytes then stand for it until it is painted on — else null.
+   * back, whose bytes then stand for it until it is painted on — else null. `fit` false lays a
+   * picture larger than the document at its own size, centred, rather than shrunk to fit.
    */
-  async loadInto(layerId: string, url: string, clear = false): Promise<number | null> {
+  async loadInto(layerId: string, url: string, clear = false, fit = true): Promise<number | null> {
     const mounting = this.mounting
     const surface = this.surfaces.get(layerId)
     if (!surface || !this.app || !this.state) return null
@@ -73,20 +74,20 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
     if (this.surfaces.get(layerId) !== surface) return null
     const renderer = this.app?.renderer
     if (!renderer || !this.state) return null
-    return this.drawLoadedTexture(layerId, texture, clear, renderer, surface)
+    return this.drawLoadedTexture(layerId, texture, { clear, fit }, renderer, surface)
   }
 
   private drawLoadedTexture(
     layerId: string,
     texture: Texture,
-    clear: boolean,
+    { clear, fit }: { clear: boolean; fit: boolean },
     renderer: NonNullable<NonNullable<typeof this.app>['renderer']>,
     surface: NonNullable<ReturnType<typeof this.surfaces.get>>,
   ): number | null {
     if (!this.state) return null
     const laid = clear
       ? { x: 0, y: 0, width: texture.width, height: texture.height }
-      : containIn(texture, { width: this.state.width, height: this.state.height })
+      : containIn(texture, { width: this.state.width, height: this.state.height }, fit)
     this.contents.set(layerId, laid)
     this.corners = { of: null, tool: null, box: null }
     this.overlay.invalidate()
@@ -177,6 +178,8 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
     // A stroke belongs to the tool that began it: it would go on laying that tool's dabs — the
     // clone stamp's copy, say — under a bar that shows another.
     if (tool !== this.tool) this.closeStroke()
+    // A subpath under way belongs to the pen: armed again, it starts another.
+    if (tool !== 'pen') this.penOpen = null
     this.tool = tool
     // The chrome belongs to the tool that draws it: without this the move tool's grips stayed on
     // screen under the brush until something else happened to invalidate.

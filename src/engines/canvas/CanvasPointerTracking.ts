@@ -17,7 +17,10 @@ import { isRinged } from './canvasEngineSupport2'
 import { CanvasPainting } from './CanvasPainting'
 
 export abstract class CanvasPointerTracking extends CanvasPainting {
-  protected abstract hovering(host: Point, keys: { shiftKey: boolean; altKey: boolean }): void
+  protected abstract hovering(
+    host: Point,
+    keys: { shiftKey: boolean; altKey: boolean; metaKey: boolean },
+  ): void
 
   protected abstract stroke(from: Point, to: Point): boolean
 
@@ -26,6 +29,12 @@ export abstract class CanvasPointerTracking extends CanvasPainting {
   protected abstract endGesture(dropped?: unknown): void
 
   protected abstract quickAlong(from: Point, to: Point): void
+
+  protected abstract trackVector(
+    gesture: Extract<typeof this.gesture, { kind: 'pen' | 'slice' }>,
+    point: Point,
+    keys: { shiftKey: boolean; altKey: boolean },
+  ): void
 
   protected readonly onPointerMove = (event: PointerEvent): void => {
     const host = this.toHost(event)
@@ -42,11 +51,14 @@ export abstract class CanvasPointerTracking extends CanvasPainting {
 
     // Every remaining gesture works in document space; the pan is the only one that does not,
     // and an idle hover — the common case — must not pay for the conversion at all.
-    this.trackDocumentGesture(gesture, toDocument(this.view.viewport, host), event.shiftKey)
+    const point = toDocument(this.view.viewport, host)
+    if (gesture.kind === 'pen' || gesture.kind === 'slice')
+      return this.trackVector(gesture, point, event)
+    this.trackDocumentGesture(gesture, point, event.shiftKey)
   }
 
   private trackDocumentGesture(
-    gesture: Exclude<typeof this.gesture, { kind: 'none' | 'pan' }>,
+    gesture: Exclude<typeof this.gesture, { kind: 'none' | 'pan' | 'pen' | 'slice' }>,
     point: Point,
     constrained: boolean,
   ): void {

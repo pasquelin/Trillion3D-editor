@@ -3,8 +3,9 @@ import { colourOf } from '@shared/domain/color'
 import { familyStack } from '@/engines/canvas/canvasFonts'
 import type { TextLayer } from '@/engines/canvas/canvasState'
 import { setLayerText } from '@/engines/canvas/commands'
-import { placementOf } from '@/engines/canvas/layerSpace'
-import { toScreen } from '@/engines/canvas/viewport'
+import { applyTo, placementOf } from '@/engines/canvas/layerSpace'
+import { lettersAlong } from '@/engines/canvas/vectorPath'
+import { toScreen, type Viewport } from '@/engines/canvas/viewport'
 import { useCanvases } from '@/stores/canvases'
 import { canvasViewOf, useCanvasViews } from '@/stores/canvasViews'
 import { canvasDrag } from '../canvasDrag'
@@ -78,24 +79,27 @@ export function ImageText({ path, layer, label, onDone }: ImageTextProps) {
   if (!stack) return null
   // Laid as the engine draws the caption: under every group it hangs in, turned and scaled by
   // them as by itself. The viewport's zoom is in the sizes below, so the matrix keeps the rest.
-  const { a, b, c, d, tx, ty } = placementOf(stack, layer)
+  const placement = placementOf(stack, layer)
+  const { a, b, c, d, tx, ty } = placement
   const at = toScreen(viewport, { x: tx, y: ty })
-  const style: CSSProperties = {
-    left: at.x,
-    top: at.y,
-    width: layer.box ? layer.box.width * viewport.scale : 'auto',
-    height: layer.box ? layer.box.height * viewport.scale : 'auto',
-    whiteSpace: layer.box ? 'pre-wrap' : 'pre',
-    transformOrigin: '0 0',
-    transform: `matrix(${a}, ${b}, ${c}, ${d}, 0, 0)`,
-    fontFamily: familyStack(layer.font),
-    fontSize: layer.size * viewport.scale,
-    lineHeight: `${layer.size * layer.lineHeight * viewport.scale}px`,
-    letterSpacing: (layer.tracking / 1000) * layer.size * viewport.scale,
-    textAlign: layer.align,
-    color: colourOf(layer.color),
-    pointerEvents: passing ? 'none' : 'auto',
-  }
+  const style: CSSProperties = layer.along
+    ? alongStyle(layer, applyTo(placement, startOf(layer)), viewport, passing)
+    : {
+        left: at.x,
+        top: at.y,
+        width: layer.box ? layer.box.width * viewport.scale : 'auto',
+        height: layer.box ? layer.box.height * viewport.scale : 'auto',
+        whiteSpace: layer.box ? 'pre-wrap' : 'pre',
+        transformOrigin: '0 0',
+        transform: `matrix(${a}, ${b}, ${c}, ${d}, 0, 0)`,
+        fontFamily: familyStack(layer.font),
+        fontSize: layer.size * viewport.scale,
+        lineHeight: `${layer.size * layer.lineHeight * viewport.scale}px`,
+        letterSpacing: (layer.tracking / 1000) * layer.size * viewport.scale,
+        textAlign: layer.align,
+        color: colourOf(layer.color),
+        pointerEvents: passing ? 'none' : 'auto',
+      }
 
   return (
     <textarea
@@ -119,4 +123,38 @@ export function ImageText({ path, layer, label, onDone }: ImageTextProps) {
       className="absolute resize-none overflow-visible border-0 bg-transparent p-0 outline-0"
     />
   )
+}
+
+/** Where a caption on a path starts: its first letter's foot, in its own space. */
+function startOf(layer: TextLayer): { x: number; y: number } {
+  const along = layer.along
+  const [start] = along ? lettersAlong(along.subpath, [0], along.offset, along.side) : []
+  return start ?? { x: 0, y: 0 }
+}
+
+/**
+ * The field of a caption on a path: one line standing on where its words start, its own words
+ * see-through — the curve goes on drawing them as they are typed (`setEditingText`) — and only
+ * its caret and selection shown.
+ */
+function alongStyle(
+  layer: TextLayer,
+  start: { x: number; y: number },
+  viewport: Viewport,
+  passing: boolean,
+): CSSProperties {
+  const at = toScreen(viewport, start)
+  const size = layer.size * viewport.scale
+  return {
+    left: at.x,
+    top: at.y - size,
+    whiteSpace: 'pre',
+    fontFamily: familyStack(layer.font),
+    fontSize: size,
+    lineHeight: `${size * 1.2}px`,
+    letterSpacing: (layer.tracking / 1000) * size,
+    color: 'transparent',
+    caretColor: colourOf(layer.color),
+    pointerEvents: passing ? 'none' : 'auto',
+  }
 }

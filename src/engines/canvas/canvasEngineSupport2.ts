@@ -8,7 +8,7 @@ import {
   Texture,
 } from 'pixi.js'
 import { token } from '../core/palette'
-import { type Rect, type Transform } from './canvasState'
+import { type Rect, type Subpath, type Transform } from './canvasState'
 import { type Corners, type HandleHit, type HandleId } from './handles'
 import { resizeCursor, rotateCursor, type Facing } from './cursors'
 import { type OverlayColors } from './CanvasOverlay'
@@ -24,6 +24,7 @@ import type { Rework } from './retouchFilter'
 import type { RetouchEffect } from './retouch'
 import type { BrushSettings } from './brush'
 import type { StrokeBuffer } from './strokeBuffer'
+import type { PenEdit } from './penEdits'
 
 /** The stencil that cuts a clipped layer out of the one below it, and what holds the pair. */
 export type ClipProxy = { baseId: string; sprite: Sprite; host: Container }
@@ -197,6 +198,18 @@ export type Gesture =
     }
   /** Turning by the zone outside a corner. `center` is the middle the layer pivots about. */
   | { kind: 'rotate'; id: string; center: Point; from: Point; origin: Transform; level: Affine }
+  /**
+   * A press of the pen on path `pathId` and its drag: `base` is the path as the press left it —
+   * an anchor laid, one deleted, the subpath closed — and `edit` what the drag pulls; every step
+   * is written whole from `base`, so a click and its drag are one step. `moved` tells a drag from
+   * a click, which leaves the anchor a corner.
+   */
+  | { kind: 'pen'; pathId: string; base: Subpath[]; edit: PenEdit; from: Point; moved: boolean }
+  /**
+   * Drawing slice `id` from `from` (`origin` null), or pulling one: by a grip, or by its inside
+   * (`move`), `origin` the box it had at the press.
+   */
+  | { kind: 'slice'; id: string; from: Point; origin: Rect | null; grip: HandleId | 'move' | null }
 
 export const NO_GESTURE: Gesture = { kind: 'none' }
 

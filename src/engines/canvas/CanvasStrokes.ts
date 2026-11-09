@@ -232,6 +232,14 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
   }
 
   /**
+   * A new run of the stroke open — another subpath of a path stroked by call: its spacing counted
+   * from its own first dab, as a press of the hand counts it, not from where the last run ended.
+   */
+  protected restartRun(): void {
+    if (this.stroking) this.stroking.toNext = dabSpacing(this.stroking.settings.brush.size)
+  }
+
+  /**
    * The dabs a stroke by call lays through `points` past the first, a step apart along the whole
    * line as a hand's moves lay them (`stroke`) — gathered, so a call of thousands of points lays
    * them in a few passes (`dab`) rather than two passes a point.

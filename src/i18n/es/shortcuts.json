@@ -610,6 +610,22 @@
       "title": "Herramienta Cuentagotas",
       "help": "Activa el cuentagotas: un clic toma el color que hay bajo el puntero y se lo da al pincel."
     },
+    "canvasToolPen": {
+      "title": "Herramienta Pluma",
+      "help": "Activa la pluma: un clic coloca un punto de esquina del trazado activo, un arrastre un punto suave con sus manejadores; un clic en el primer punto cierra el subtrazado, Esc lo termina."
+    },
+    "canvasToolSlice": {
+      "title": "Herramienta Sector",
+      "help": "Activa el sector: un arrastre traza un sector, sus asas lo redimensionan y su interior lo mueve. Archivo › Exportar la imagen › Sectores y atlas escribe cada uno en su propio PNG."
+    },
+    "canvasToolTextPath": {
+      "title": "Herramienta Texto en trazado",
+      "help": "Activa el texto en trazado: un clic en un trazado coloca texto que sigue su curva, escrito de inmediato."
+    },
+    "canvasPlaceImage": {
+      "title": "Colocar una imagen…",
+      "help": "Elige una imagen del proyecto y la coloca en una capa nueva, reducida para caber en la imagen si es más grande, y luego activa la herramienta Mover para colocarla."
+    },
     "canvasCropApply": {
       "title": "Aplicar el recorte",
       "help": "Recorta el documento al marco colocado. ⌘Z devuelve el marco y los píxeles recortados."

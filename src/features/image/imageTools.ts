@@ -3,7 +3,6 @@ import {
   mdiAutoFix,
   mdiBlur,
   mdiBrush,
-  mdiCardOutline,
   mdiCheck,
   mdiCircleOutline,
   mdiClose,
@@ -35,8 +34,9 @@ import {
 import { commandHelpKey, commandTitleKey, type CommandId } from '@shared/domain/command'
 import type { ToolbarItem, ToolMode } from '@/components/Toolbar/tools'
 import type { SelectionShape } from '@/engines/canvas/canvasSelection'
-import { SHAPE_KINDS, type ShapeKind } from '@/engines/canvas/canvasState'
+import { SHAPE_KINDS, type LayerShape, type ShapeKind } from '@/engines/canvas/canvasState'
 import type { CanvasTool } from '@/engines/canvas/canvasTool'
+import { penCursor } from '@/engines/canvas/cursors'
 
 /**
  * The image editor's tool column — AI Desktop Studio's `imageTools`, without its AI (the smart
@@ -54,6 +54,7 @@ export type ImageToolId =
   | 'move'
   | 'hand'
   | 'crop'
+  | 'slice'
   | 'selectRectangle'
   | 'selectEllipse'
   | 'selectLasso'
@@ -67,7 +68,9 @@ export type ImageToolId =
   | 'shapeStar'
   | 'brush'
   | 'pencil'
+  | 'pen'
   | 'text'
+  | 'textPath'
   | 'eraser'
   | 'clone'
   | 'blur'
@@ -112,6 +115,13 @@ const TOOL_ENTRIES: readonly ToolEntry[] = [
     group: 'frame',
     mode: 'crop',
     tool: 'crop',
+  },
+  {
+    id: 'slice',
+    command: 'canvas.toolSlice',
+    group: 'frame',
+    mode: 'slice',
+    tool: 'slice',
   },
   {
     id: 'selectRectangle',
@@ -208,11 +218,25 @@ const TOOL_ENTRIES: readonly ToolEntry[] = [
     tool: 'pencil',
   },
   {
+    id: 'pen',
+    command: 'canvas.toolPen',
+    group: 'paint',
+    mode: 'pen',
+    tool: 'pen',
+  },
+  {
     id: 'text',
     command: 'canvas.toolText',
     group: 'text',
     mode: 'text',
     tool: 'text',
+  },
+  {
+    id: 'textPath',
+    command: 'canvas.toolTextPath',
+    group: 'text',
+    mode: 'path',
+    tool: 'textPath',
   },
   {
     id: 'eraser',
@@ -271,9 +295,21 @@ const entryOf = (id: ImageToolId): ToolEntry =>
 const entryAt = (group: string, mode?: string): ToolEntry | undefined =>
   TOOL_ENTRIES.find(entry => entry.group === group && entry.mode === mode)
 
+/**
+ * The shape group's last row, « Image… »: not a tool to arm but a command, which asks for a
+ * picture of the project and places it as a layer — Photoshop's Place.
+ */
+const PLACE_MODE = 'image'
+
+export const PLACE_IMAGE: CommandId = 'canvas.placeImage'
+
+/** Whether a button of the column places a picture rather than arming a tool. */
+export const placesImage = (group: string, mode?: string): boolean =>
+  group === SHAPE_GROUP_ID && mode === PLACE_MODE
+
 /** The command that arms a button, so the bar can ask the registry what key it wears. */
 export const armingCommand = (group: string, mode?: string): CommandId | null =>
-  entryAt(group, mode)?.command ?? null
+  placesImage(group, mode) ? PLACE_IMAGE : (entryAt(group, mode)?.command ?? null)
 
 /** What a button of the column arms: its group's chosen mode, or the button's own tool. */
 export const armedBy = (group: string, mode?: string): ImageToolId | null =>
@@ -304,8 +340,10 @@ export function engineToolOf(armed: ImageToolId): {
  * The shape tool: one mode per shape it draws, then a picture placed as a layer. Apart from the
  * column, because a shape layer reads its name and glyph off it (`shapeTool`).
  */
+const SHAPE_GROUP_ID = 'shape'
+
 const SHAPE_GROUP: ToolbarItem = {
-  id: 'shape',
+  id: SHAPE_GROUP_ID,
   labelKey: 'imageTools.shape',
   descriptionKey: 'imageTools.shapeHint',
   icon: mdiRectangleOutline,
@@ -348,20 +386,25 @@ const SHAPE_GROUP: ToolbarItem = {
       icon: mdiStarOutline,
     },
     {
-      id: 'image',
+      id: PLACE_MODE,
       labelKey: 'imageTools.shapeImage',
       descriptionKey: 'imageTools.shapeImageHint',
       icon: mdiImagePlusOutline,
-      // Placing a picture of the project as a layer needs a picker the editor has not yet.
-      disabled: true,
     },
   ],
 }
 
+/** The pen, apart from the column: a path made a shape layer wears its glyph (`shapeTool`). */
+const PEN_MODE: ToolMode = {
+  id: 'pen',
+  labelKey: 'imageTools.pen',
+  descriptionKey: 'imageTools.penHint',
+  icon: mdiFountainPen,
+}
+
 /**
  * The column's registry, grouped as ADS groups it. Hovering a group opens the rest of it; the
- * button itself arms the mode already showing. A mode the editor cannot do yet is greyed, its
- * tooltip saying so: the bar never hides what is coming.
+ * button itself arms the mode already showing.
  */
 export const IMAGE_TOOLS: readonly ToolbarItem[] = [
   {
@@ -397,18 +440,10 @@ export const IMAGE_TOOLS: readonly ToolbarItem[] = [
         icon: mdiCropFree,
       },
       {
-        id: 'section',
-        labelKey: 'imageTools.section',
-        descriptionKey: 'imageTools.sectionHint',
-        icon: mdiCardOutline,
-        disabled: true,
-      },
-      {
         id: 'slice',
         labelKey: 'imageTools.slice',
         descriptionKey: 'imageTools.sliceHint',
         icon: mdiKnife,
-        disabled: true,
       },
     ],
   },
@@ -469,14 +504,7 @@ export const IMAGE_TOOLS: readonly ToolbarItem[] = [
         descriptionKey: 'imageTools.pencilHint',
         icon: mdiPencil,
       },
-      {
-        id: 'pen',
-        labelKey: 'imageTools.pen',
-        descriptionKey: 'imageTools.penHint',
-        icon: mdiFountainPen,
-        // A vector path is not a raster stroke: the engine has no path model yet.
-        disabled: true,
-      },
+      PEN_MODE,
     ],
   },
   {
@@ -496,7 +524,6 @@ export const IMAGE_TOOLS: readonly ToolbarItem[] = [
         labelKey: 'imageTools.textPath',
         descriptionKey: 'imageTools.textPathHint',
         icon: mdiFormatTextVariant,
-        disabled: true,
       },
     ],
   },
@@ -604,9 +631,10 @@ export const FILTER_TOOLS: readonly (ToolbarItem & { command: CommandId })[] = [
 
 /**
  * The shape tool's mode that draws `shape` — its label and glyph: a shape layer is named after the
- * tool that drew it, and wears its glyph in Layers.
+ * tool that drew it, and wears its glyph in Layers. A path made a shape wears the pen's.
  */
-export function shapeTool(shape: ShapeKind): Pick<ToolMode, 'labelKey' | 'icon'> {
+export function shapeTool(shape: LayerShape): Pick<ToolMode, 'labelKey' | 'icon'> {
+  if (shape === 'path') return PEN_MODE
   return SHAPE_GROUP.modes?.find(mode => mode.id === shape) ?? SHAPE_GROUP
 }
 
@@ -623,6 +651,9 @@ export function cursorFor(armed: ImageToolId): string {
   if (armed === 'hand') return 'grab'
   if (armed === 'move') return 'move'
   if (armed === 'text') return 'text'
+  // The engine turns it as the hand moves, to say what a press would do there.
+  if (armed === 'pen') return penCursor('start')
+  if (armed === 'textPath') return 'default'
   if (armed === 'fill') return iconCursor(mdiFormatColorFill, 4, 20)
   if (armed === 'picker') return iconCursor(mdiEyedropperVariant, 3, 21)
   return 'crosshair'

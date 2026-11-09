@@ -23,6 +23,8 @@ import { mapRect, NO_MAP, shiftBy } from './layerSpace'
 import type { Carries } from './reframe'
 import { gridOver } from './selectionOps'
 import { coveredBy, grownBy } from './tiles'
+import { fillRegions } from './shapeGeometry'
+import { contourBounds, type Contour } from './vectorPath'
 import { bytesOf, copyOf, DEPARTED_BUDGET } from './canvasEngineSupport2'
 import type { PaintRefusal } from './paintRule'
 import { maskKey } from './compositor'
@@ -268,6 +270,32 @@ export abstract class CanvasStructure extends CanvasPicking {
   }
 
   /**
+   * Fills the inside of a path on a layer, as Photoshop's Fill Path: every contour closed, one
+   * inside another a hole (`fillRegions`), cut to the selection when there is one — aimed and
+   * inked as `fillLayer` is, `color` null taking colour away as the eraser does. `contours` in
+   * document units. One history entry; why nothing was laid, or null.
+   */
+  fillPath(
+    layerId: string | null,
+    contours: readonly Contour[],
+    color: number | null,
+    surface: PaintSurface = 'pixels',
+  ): PaintRefusal | null {
+    const frame = this.documentRect()
+    if (!frame || this.gesture.kind !== 'none') return 'paintBusy'
+    const target = this.aimedAt(layerId, surface, () => this.aim())
+    if (typeof target === 'string') return target
+    const box = contourBounds(contours)
+    if (!box) return null
+    const ink = laidOn(target, color, this.background)
+    const sheet = new Graphics()
+    fillRegions(sheet, contours, ink.color)
+    sheet.blendMode = ink.blend
+    this.flood(target, frame, { sheet, drop: () => sheet.destroy() }, box)
+    return null
+  }
+
+  /**
    * Lays a gradient over a layer — over the selection only, when there is one: `ink.from` at
    * `line.from` to `ink.to` at `line.to`, each held flat past its end, at `ink.opacity` over what
    * the layer holds; linear unless `line.kind` names another (`GradientKind`). The gradient tool's
@@ -334,16 +362,16 @@ export abstract class CanvasStructure extends CanvasPicking {
 
   /**
    * One sheet over the whole document, cut to the selection, laid in one pass as one history entry:
-   * the tiles under the selection's box, or the document's, are kept for the undo. The sheet comes
-   * with the blend it lays in — on locked transparency, atop: its colour at each pixel's own alpha —
-   * and is dropped once laid.
+   * the tiles under `within` — where the sheet draws — or the selection's box, or the document's,
+   * are kept for the undo. The sheet comes with the blend it lays in — on locked transparency,
+   * atop: its colour at each pixel's own alpha — and is dropped once laid.
    */
-  private flood(target: BrushTarget, frame: Rect, laid: Sheet): void {
+  private flood(target: BrushTarget, frame: Rect, laid: Sheet, within?: Rect): void {
     this.beginPixels(target)
     // Closed even when the pass throws: left open, the next gesture's opening would throw away
     // what this one had already written, and the undo of it.
     try {
-      const box = selectionBounds(this.selection) ?? frame
+      const box = within ?? selectionBounds(this.selection) ?? frame
       if (!this.layDown(target, grownBy(mapRect(target.toSurface, box), 1), laid.sheet)) return
       this.wrote(target.key)
       this.render()

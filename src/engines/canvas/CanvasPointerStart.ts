@@ -62,6 +62,12 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
     offset: Point | null,
   ): boolean
 
+  protected abstract startPen(event: PointerEvent, point: Point): void
+
+  protected abstract startSlice(point: Point): void
+
+  protected abstract startTextAlong(point: Point): void
+
   public abstract fillLayer(
     layerId: string | null,
     color: number | null,
@@ -128,6 +134,9 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
     if (this.tool === 'gradient') return this.startGradient(point)
     if (this.tool === 'move') return this.startMove(point)
     if (this.tool === 'text') return this.startText(event, point)
+    if (this.tool === 'pen') return this.startPen(event, point)
+    if (this.tool === 'slice') return this.startSlice(point)
+    if (this.tool === 'textPath') return this.startTextAlong(point)
     if (this.tool === 'shape')
       this.gesture = { kind: 'shape', origin: point, from: point, to: point }
     else if (this.tool === 'crop') this.startCrop(point)

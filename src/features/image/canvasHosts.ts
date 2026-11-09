@@ -49,6 +49,10 @@ export type CanvasHost = Pick<
   | 'layerPictures'
   | 'flattenedPixels'
   | 'gradesPixels'
+  | 'flattenRegion'
+  | 'fillPath'
+  | 'strokeRuns'
+  | 'endPenPath'
 >
 
 /**

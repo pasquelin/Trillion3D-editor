@@ -610,6 +610,22 @@
       "title": "Công cụ Pipette",
       "help": "Vũ trang thuốc nhỏ: một nhấp lấy màu dưới con trỏ và đưa nó cho cọ."
     },
+    "canvasToolPen": {
+      "title": "Công cụ Bút",
+      "help": "Kích hoạt bút: một cú nhấp đặt một điểm góc của đường dẫn đang hoạt động, một lần kéo đặt một điểm mượt cùng các tay cầm của nó; nhấp vào điểm đầu tiên sẽ khép đường con, Esc kết thúc."
+    },
+    "canvasToolSlice": {
+      "title": "Công cụ Cắt lát",
+      "help": "Kích hoạt cắt lát: một lần kéo vẽ một lát cắt, các núm kéo đổi kích thước và phần bên trong di chuyển nó. Tệp › Xuất hình ảnh › Lát cắt và atlas ghi mỗi lát vào PNG riêng."
+    },
+    "canvasToolTextPath": {
+      "title": "Công cụ Văn bản trên đường dẫn",
+      "help": "Kích hoạt văn bản trên đường dẫn: nhấp vào một đường dẫn để đặt văn bản chạy theo đường cong của nó, và gõ ngay lập tức."
+    },
+    "canvasPlaceImage": {
+      "title": "Đặt một hình ảnh…",
+      "help": "Chọn một hình ảnh của dự án và đặt nó lên một layer mới, thu nhỏ để vừa trong hình ảnh nếu nó lớn hơn, rồi kích hoạt công cụ Di chuyển để đặt nó."
+    },
     "canvasCropApply": {
       "title": "Áp dụng crop",
       "help": "Cắt tài liệu theo khung đã đặt. ⌘Z trả lại khung và các pixel đã cắt đi."

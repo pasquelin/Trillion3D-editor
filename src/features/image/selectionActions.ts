@@ -33,6 +33,7 @@ import {
   WAND,
   withPath,
 } from './actionSupport'
+import { canvasHost } from './canvasHosts'
 import { cleared, selectionRefusal, throwRefusal } from './layerRules'
 
 /**
@@ -72,7 +73,7 @@ function drawn(
 }
 
 /** Writes the selection of a picture, read back as image.get reads it. */
-async function selected(path: string, selection: CanvasSelection) {
+export async function selected(path: string, selection: CanvasSelection) {
   useCanvasViews
     .getState()
     .setSelection(path, selection && isEmptySelection(selection) ? null : selection)
@@ -158,18 +159,20 @@ export const SELECTION_ACTIONS: ActionDef[] = [
     name: 'image.deselect',
     title: 'actions.image.deselect',
     description:
-      'Drops the selection of a picture, and the crop frame when one is drawn (Esc in its tab): the brush reaches the whole layer again. While a filter is being set (image.showFilter), lets go of that filter alone, as image.cancelFilter does, and keeps the selection it was cut to. Not an undo step.',
+      'Drops the selection of a picture, and the crop frame when one is drawn (Esc in its tab): the brush reaches the whole layer again. While a filter is being set (image.showFilter), lets go of that filter alone, as image.cancelFilter does, and keeps the selection it was cut to. While the pen draws a subpath, it only ends that subpath, as Esc does in Photoshop: the next press of the pen starts another, and the selection stays. Not an undo step.',
     input: withPath({}),
     risk: 'read',
     unavailable: noProject,
     run: ({ path }) => {
       const chosen = openPathOf(path)
       const views = useCanvasViews.getState()
-      // Esc takes off what is on top first: the filter being set over its selection.
+      // Esc takes off what is on top first: the filter being set over its selection, then the
+      // subpath the pen is drawing.
       if (filteringOf(views, chosen)) {
         views.setFiltering(chosen, null)
         return report(chosen)
       }
+      if (canvasHost(chosen)?.endPenPath() === true) return report(chosen)
       views.setCropFrame(chosen, null)
       return selected(chosen, null)
     },

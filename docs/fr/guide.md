@@ -467,7 +467,14 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
     dix), H la **Main** (la barre d'espace aussi, quel que soit l'outil) ;
   - **Cadre** : C le **Recadrage** ; pendant qu'un cadre est posé, ✓ et ✕ apparaissent dans la
     barre d'options : ⏎ ou ✓ rogne, Échap ou ✕ abandonne. ⌘Z rend le cadre et les pixels
-    retirés. Section et Découpe sont grisées : pas encore là ;
+    retirés. ⇧C la **Découpe** : un glissement trace une **tranche**, un rectangle nommé (« Tranche
+    1 »…) en pixels entiers dans l'image ; un clic dans une tranche la choisit et la déplace, les
+    poignées de la tranche choisie la redimensionnent. Les tranches ne s'affichent, avec leur nom,
+    que sous cet outil ; Détails › Tranches règle la tranche choisie (nom, X, Y, largeur, hauteur)
+    et la supprime. Fichier › Exporter l'image › **Tranches et atlas** écrit chaque tranche dans son
+    PNG à côté de l'image (`Image-coin.png`) et l'atlas `Image.slices.json` qui dit où chacune se
+    trouve (`{ image, width, height, slices: { coin: { x, y, width, height, file } } }`), comme une
+    planche de sprites ; un export précédent des mêmes noms est remplacé ;
   - **Sélection** : M le **Rectangle**, l'**Ellipse**, L le **Lasso**, W la **Baguette magique**
     (un clic prend sur le calque actif, tel qu'il s'affiche, la couleur cliquée et ses voisines à
     la **tolérance** près, 0 à 255 par canal, alpha compris ; **contiguë**, seule la zone d'un
@@ -492,12 +499,30 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
     baguette, un peu plus loin à chaque fois ; **Généraliser** ajoute tous ceux de l'image ;
   - **Forme** : U le **Rectangle**, ⇧U le **Trait**, A la **Flèche**, O l'**Ellipse**, le
     **Polygone** et l'**Étoile** (leurs pointes dans la barre d'options). Une forme est un calque
-    qui reste modifiable (Détails). « Image… » est grisée : pas encore là ;
+    qui reste modifiable (Détails). **« Image… »** (et Image › Placer une image…) ouvre le
+    sélecteur d'images du projet et pose celle choisie sur un nouveau calque, à son nom, centrée et
+    réduite pour tenir dans l'image si elle est plus grande, puis arme le Déplacement pour la placer
+    (le cadre la déplace, la met à l'échelle, la tourne). Une image glissée depuis le Navigateur de
+    contenu sur la toile est posée de même ;
   - **Dessin** : B le **Pinceau**, ⇧B le **Crayon** — il peint des pixels entiers, sans lissage,
-    comme celui de Photoshop : à 1 px, le pixel sous le pointeur, ce que le pixel art demande ; la
-    Plume est grisée ;
+    comme celui de Photoshop : à 1 px, le pixel sous le pointeur, ce que le pixel art demande —,
+    P la **Plume**, qui trace des chemins
+    vectoriels comme celle de Photoshop : un clic pose un point d'angle, un glissement un point
+    lisse dont les poignées suivent la main (⌥ pendant le glissement les sépare), ⇧ tient à 45° ;
+    un clic sur le premier point ferme le sous-tracé, Échap le termine (la sélection reste) ; le
+    clic suivant en commence un autre dans le même tracé. Sans sous-tracé en cours, un clic sur un
+    segment ajoute un point, sur un point le supprime, sur le dernier point d'un sous-tracé ouvert
+    reprend le tracé de là ; ⌥ sur un point en fait un angle (un glissement en tire de nouvelles
+    poignées), ⌥ sur une poignée la tire seule, ⌘ déplace un point avec ses poignées, ou une
+    poignée. Le curseur de la plume dit ce que fera le clic (* commencer, + ajouter, − supprimer,
+    ○ fermer, / reprendre, ^ convertir). Le tracé actif reste affiché sous les autres outils, ses points et
+    poignées sous la plume ; la barre d'options règle le pinceau dont on le trace ;
   - **Texte** : T ; un clic pose une ligne, un glissement une zone, et on tape aussitôt sur
-    l'image ; Échap ou un clic ailleurs termine. Le texte sur chemin est grisé ;
+    l'image ; Échap ou un clic ailleurs termine. ⇧T le **Texte sur tracé** : tous les tracés
+    s'affichent, un clic près de l'un y pose un texte qui suit sa courbe, tapé aussitôt (la courbe
+    le dessine pendant la frappe) ; ce qui dépasse du tracé n'est pas dessiné. Le panneau Texte
+    règle son départ le long du tracé et son côté (au-dessus, ou en dessous et lu dans l'autre
+    sens) ; le texte garde une copie du tracé ;
   - E la **Gomme** (en pixels entiers, comme le crayon ; vers la transparence ; sur un masque, elle peint le gris de la couleur
     d'arrière-plan, et sur un calque à transparence verrouillée la couleur d'arrière-plan, là où
     il y a de la matière, sans toucher à la transparence ; la commande Effacer fait de même) ;
@@ -530,6 +555,17 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
     jamais son opacité, même là où il repasse sur lui-même ou quand la main ralentit ; une
     opacité changée pendant le trait vaut pour la suite, comme l'intensité du flou et de la
     netteté. Les touches sont espacées d'un quart de la taille, quelle que soit la vitesse.
+- **Tracés** (Détails › Tracés, tant que la plume ou le texte sur tracé est armé, ou qu'un tracé
+  existe) : le **tracé actif** (celui que la plume prolonge ; « Aucun », le prochain clic en
+  commence un), son nom, et ses opérations : nouveau tracé, **sélection** de son intérieur (un
+  sous-tracé dans un autre y fait un trou ; nette comme le lasso et comme le remplissage du
+  tracé, Image › Modifier la sélection l'adoucit ensuite), **remplir** à la couleur de premier
+  plan (dans la sélection s'il y en a une, fondu le long d'un bord adouci), **contour** au
+  pinceau de la barre d'options (même règle), **forme** (un calque de forme rempli, dont la couleur et le contour se règlent ensuite
+  dans Détails comme ceux de toute forme), supprimer. Chacune grisée dit pourquoi ; chaque
+  modification est une étape d'annulation, choisir le tracé actif n'en est pas une. Les tracés et
+  les tranches partent dans le `.ora` et suivent un recadrage, une rotation et la taille de
+  l'image.
 - **Bords** : ce qui dépasse de l'image reste dans son calque (on peut le ramener) mais ne
   s'affiche pas et ne part pas dans le PNG ; le cadre de transformation, lui, peut dépasser.
 - **Panneaux** : à droite **Calques** au-dessus de **Détails**. Calques liste la pile, le haut en
@@ -676,8 +712,10 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   70 %) ou un `.psd` Photoshop avec ses calques (nom, opacité, fusion, visibilité, écrêtage, le
   masque déjà appliqué, ses réglages pris dans ses pixels ; les groupes dépliés). Un `.psd` ne
   garde ni les réglages d'un groupe ni un ancien calque de réglage : ils ne sont que dans l'image
-  composée, et le journal le dit. L'image et son enregistrement ne changent pas.
-- **Menus** : le menu **Image** porte tous les outils, Nouveau calque, **Rotation et symétrie**
+  composée, et le journal le dit. **Tranches et atlas** écrit les tranches (voir la Découpe).
+  L'image et son enregistrement ne changent pas.
+- **Menus** : le menu **Image** porte tous les outils, Nouveau calque, Placer une image…,
+  **Rotation et symétrie**
   (pivoter de 90° à gauche ou à droite, de 180°, symétrie de l'image ou des calques choisis),
   **Taille de l'image** (50 %, 200 %), Sélectionner tous les calques, Fusionner les calques (⌘E),
   Aplatir, Inverser la sélection, **Modifier la sélection**, Remplir, Effacer, Décaler, Appliquer et Abandonner le
@@ -738,7 +776,11 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   `resizeCanvas`, `clearGuides`), masques (`image.addMask`, `setMask`, `invertMask`,
   `applyMask`, `deleteMask`), réglages d’un calque (`image.addAdjustment`, `setAdjustment`,
   `removeAdjustment`, `moveAdjustment`, `selectAdjustment`), vue (`image.zoom`, `setView`), rotation, symétrie et taille (`image.rotate`, `flip`,
-  `resizeImage`), styles de calque (`image.setLayerStyle` : un style ajouté ou réglé, chaque
+  `resizeImage`), tracés (`image.addPath`, `setPath` — points et poignées en pixels de l'image —,
+  `removePath`, `selectPath`, `pathToSelection`, `fillPath`, `strokePath`, `pathToShape`,
+  `addTextOnPath`, `paths` et `activePath` dans `image.get`), image placée (`image.placeImage`),
+  tranches (`image.addSlice`, `setSlice`, `removeSlice`, `selectSlice`, `exportSlices`),
+  styles de calque (`image.setLayerStyle` : un style ajouté ou réglé, chaque
   réglage avec son intervalle et sa valeur par défaut, le style ajouté choisi ;
   `image.removeLayerStyle` : le style nommé, sinon celui choisi, ou tous avec `all` ;
   `image.selectLayerStyle` le choisit comme un clic sur sa ligne ; `image.get` rend les styles

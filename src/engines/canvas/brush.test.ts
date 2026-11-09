@@ -79,14 +79,15 @@ describe('which settings a tool reads', () => {
 
   /**
    * The one the engine asks for. `spreadOf` reads this row rather than testing the tool, so
-   * a name here the engine cannot soften would feather a stroke the bar promised was hard.
+   * a name here the engine cannot soften would feather a stroke the bar promised was hard. The
+   * pen lays no dab of its own: what it offers is the brush its path is stroked with.
    */
-  it('gives hardness to the brush, the clone stamp, blur and sharpen, and to nothing else', () => {
+  it('gives hardness to the brush, the clone stamp, blur, sharpen and the pen’s stroke', () => {
     const feathering = Object.entries(BRUSH_SETTINGS_BY_TOOL)
       .filter(([, reads]) => reads.includes('hardness'))
       .map(([tool]) => tool)
 
-    expect(feathering).toEqual(['brush', 'clone', 'blur', 'sharpen'])
+    expect(feathering).toEqual(['brush', 'clone', 'blur', 'sharpen', 'pen'])
   })
 
   it('gives the eraser its size, which is the one thing a stamp of white still needs', () => {

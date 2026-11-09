@@ -1,0 +1,367 @@
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { encodePng } from '@shared/domain/png'
+import { registerActions, runAction } from '@/core/actions/registry'
+import { layerById, type CanvasState, type Subpath } from '@/engines/canvas/canvasState'
+import { cornerAt } from '@/engines/canvas/vectorPath'
+import { canvasEntryOf, canvasSteps, forgetCanvas, markCanvasReady } from '@/stores/canvases'
+import { selectionOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
+import { useProjectStore } from '@/stores/project'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { decoder } from '@/vfs/types'
+import { IMAGE_ACTIONS } from './actions'
+import { fakeCanvasHost, type HostCalls } from './canvasHost-fixtures'
+import { holdCanvasHost } from './canvasHosts'
+import { ensurePicture } from './imageFiles'
+import { refusalAt } from './imageMenus'
+
+/** A picture of `width` × `height`, every pixel red. */
+function picture(width: number, height: number): Uint8Array<ArrayBuffer> {
+  const pixels = new Uint8ClampedArray(width * height * 4)
+  for (let at = 0; at < pixels.length; at += 4) pixels.set([255, 0, 0, 255], at)
+  return new Uint8Array(encodePng({ width, height, pixels }))
+}
+
+const SHEET = 'Sprites/Sheet.png'
+const COIN = 'Sprites/Coin.png'
+
+let calls: HostCalls = []
+let releases: (() => void)[] = []
+
+async function act(name: string, input: Record<string, unknown> = {}) {
+  const result = await runAction(name, { path: SHEET, ...input }, 'mcp')
+  if (!result.ok) throw new Error(result.error)
+  return result.data
+}
+
+const stack = (): CanvasState => {
+  const state = canvasEntryOf(SHEET)?.state
+  if (!state) throw new Error('not held')
+  return state
+}
+
+const steps = () => canvasEntryOf(SHEET)?.history.past.length ?? 0
+const called = (name: string) => calls.filter(call => call.name === name).map(call => call.args)
+
+/** A square of corners, as an agent hands one. */
+const square = (x: number, y: number, side: number) => ({
+  anchors: [
+    { x, y },
+    { x: x + side, y },
+    { x: x + side, y: y + side },
+    { x, y: y + side },
+  ],
+  closed: true,
+})
+
+const asSubpath = (given: ReturnType<typeof square>): Subpath => ({
+  anchors: given.anchors.map(cornerAt),
+  closed: given.closed,
+})
+
+beforeAll(() => registerActions(IMAGE_ACTIONS))
+
+beforeEach(async () => {
+  useProjectStore.setState({
+    fs: memoryFileSystem({ [SHEET]: picture(64, 32), [COIN]: picture(128, 16) }),
+    roles: {},
+  })
+  calls = []
+  await ensurePicture(SHEET)
+  const entry = canvasEntryOf(SHEET)
+  if (!entry) throw new Error('not held')
+  releases.push(holdCanvasHost(entry.generation, fakeCanvasHost(calls)))
+  markCanvasReady(entry.generation)
+})
+
+afterEach(() => {
+  for (const release of releases) release()
+  releases = []
+  forgetCanvas(SHEET)
+  useCanvasViews.getState().forget(SHEET)
+})
+
+describe('vector paths by call', () => {
+  it('adds a path, makes it active, and takes it away on one undo', async () => {
+    const { pathId } = (await act('image.addPath', { subpaths: [square(0, 0, 10)] })) as {
+      pathId: string
+    }
+
+    expect(stack().paths).toEqual([
+      { id: pathId, name: 'Tracé 1', subpaths: [asSubpath(square(0, 0, 10))] },
+    ])
+    expect(((await act('image.get')) as { activePath: string }).activePath).toBe(pathId)
+    expect(steps()).toBe(1)
+    canvasSteps.undo(SHEET)
+    expect(stack().paths).toEqual([])
+  })
+
+  it('reads handles as given, and calls a point with both of them smooth', async () => {
+    await act('image.addPath', {
+      subpaths: [
+        {
+          anchors: [
+            { x: 0, y: 0, out: { x: 5, y: 0 } },
+            { x: 10, y: 10, in: { x: 5, y: 10 }, out: { x: 15, y: 10 } },
+          ],
+        },
+      ],
+    })
+    const [, second] = stack().paths[0]?.subpaths[0]?.anchors ?? []
+    expect(second).toEqual({
+      x: 10,
+      y: 10,
+      in: { x: 5, y: 10 },
+      out: { x: 15, y: 10 },
+      smooth: true,
+    })
+  })
+
+  it('renames and redraws a path, one step, and nothing for what it already is', async () => {
+    await act('image.addPath', { name: 'Outline', subpaths: [square(0, 0, 10)] })
+    await act('image.setPath', { name: 'Outline' })
+    expect(steps()).toBe(1)
+
+    await act('image.setPath', { name: 'Edge', subpaths: [square(5, 5, 10)] })
+    expect(stack().paths[0]).toMatchObject({
+      name: 'Edge',
+      subpaths: [asSubpath(square(5, 5, 10))],
+    })
+    expect(steps()).toBe(2)
+  })
+
+  it('names the paths there are when none is active', async () => {
+    await expect(act('image.removePath')).rejects.toThrow(/No vector path is active.*none/)
+    await act('image.addPath', { name: 'Kept' })
+    await act('image.selectPath', { pathId: null })
+    await expect(act('image.removePath')).rejects.toThrow(/Kept/)
+  })
+
+  it('deletes the active path as one step', async () => {
+    await act('image.addPath', { subpaths: [square(0, 0, 10)] })
+    await act('image.removePath')
+    expect(stack().paths).toEqual([])
+    expect(steps()).toBe(2)
+  })
+})
+
+describe('what a path is for', () => {
+  beforeEach(async () => {
+    await act('image.addPath', { subpaths: [square(4, 4, 20)] })
+  })
+
+  it('selects its inside, met with the selection as asked, and pushes no step', async () => {
+    const before = steps()
+    await act('image.pathToSelection')
+    expect(selectionOf(useCanvasViews.getState(), SHEET)).toMatchObject({ kind: 'lasso' })
+
+    await act('image.select', { shape: 'rectangle', x: 0, y: 0, width: 64, height: 32 })
+    await act('image.pathToSelection', { mode: 'subtract' })
+    expect(selectionOf(useCanvasViews.getState(), SHEET)?.kind).toBe('raster')
+    expect(steps()).toBe(before)
+  })
+
+  it('fills it on the active layer with the brush’s colour, or clears it', async () => {
+    await act('image.fillPath')
+    await act('image.fillPath', { color: 'transparent' })
+
+    const [[layer, contours, color], [, , cleared]] = called('fillPath') as [
+      string,
+      { points: unknown[] }[],
+      number | null,
+    ][]
+    expect(layer).toBe('layer-1')
+    expect(contours[0]?.points).toHaveLength(4)
+    expect(color).toBe(0x000000)
+    expect(cleared).toBeNull()
+  })
+
+  it('strokes it with the brush along every subpath, a closed one back to its start', async () => {
+    await act('image.strokePath', { size: 6, color: '#00ff00' })
+
+    const [[runs, tool, brush, layer]] = called('strokeRuns') as [
+      { x: number; y: number }[][],
+      string,
+      { size: number; color: number },
+      string | null,
+    ][]
+    expect(runs[0]).toHaveLength(5)
+    expect(runs[0]?.at(-1)).toEqual(runs[0]?.[0])
+    expect(tool).toBe('brush')
+    expect(brush).toMatchObject({ size: 6, color: 0x00ff00 })
+    expect(layer).toBeNull()
+  })
+
+  it('refuses to fill a path that encloses nothing, saying why', async () => {
+    await act('image.addPath', {
+      subpaths: [
+        {
+          anchors: [
+            { x: 0, y: 0 },
+            { x: 9, y: 0 },
+          ],
+        },
+      ],
+    })
+    await expect(act('image.fillPath')).rejects.toThrow(/encloses nothing/)
+    expect(refusalAt(SHEET, 'fillPath')).toMatch(/n’entoure rien/)
+    expect(refusalAt(SHEET, 'strokePath')).toBeNull()
+  })
+
+  it('makes it a shape layer named after it, filled with the brush’s colour, the path kept', async () => {
+    const { layerId } = (await act('image.pathToShape')) as { layerId: string }
+    const layer = layerById(stack(), layerId)
+
+    expect(layer).toMatchObject({
+      kind: 'shape',
+      shape: 'path',
+      name: 'Tracé 1',
+      fill: 0x000000,
+      stroke: null,
+      transform: { x: 3, y: 3 },
+    })
+    // Its outline in its own space, from its box's corner, with room for a stroke.
+    expect(layer?.kind === 'shape' && layer.subpaths?.[0]?.anchors[0]).toMatchObject({ x: 1, y: 1 })
+    expect(stack().paths).toHaveLength(1)
+  })
+
+  it('sets words along it, moved and flipped like any caption', async () => {
+    const { layerId } = (await act('image.addTextOnPath', {
+      text: 'Coin',
+      offset: 5,
+      size: 12,
+    })) as {
+      layerId: string
+    }
+    expect(layerById(stack(), layerId)).toMatchObject({
+      kind: 'text',
+      text: 'Coin',
+      size: 12,
+      along: { offset: 5, side: 'above', subpath: asSubpath(square(4, 4, 20)) },
+    })
+
+    await act('image.setText', { layerId, offset: 9, side: 'below' })
+    expect(layerById(stack(), layerId)).toMatchObject({ along: { offset: 9, side: 'below' } })
+    await expect(act('image.setText', { layerId: 'layer-1', offset: 2 })).rejects.toThrow(
+      /not a text layer/,
+    )
+  })
+
+  it('lets Esc end the subpath the pen draws before it drops the selection', async () => {
+    const pen = fakeCanvasHost(calls, { endPenPath: () => true })
+    releases.push(holdCanvasHost(canvasEntryOf(SHEET)?.generation ?? 0, pen))
+    await act('image.select', { shape: 'rectangle', x: 0, y: 0, width: 8, height: 8 })
+
+    await act('image.deselect')
+    expect(selectionOf(useCanvasViews.getState(), SHEET)).not.toBeNull()
+  })
+})
+
+describe('placing a picture', () => {
+  it('places a picture of the project as a layer named after it, and arms the move tool', async () => {
+    const { layerId } = (await act('image.placeImage', { source: COIN })) as { layerId: string }
+
+    expect(layerById(stack(), layerId)).toMatchObject({
+      kind: 'pixel',
+      name: 'Coin',
+      source: COIN,
+      transform: { x: 0, y: 0 },
+    })
+    expect(toolOf(useCanvasViews.getState(), SHEET).armed).toBe('move')
+    expect(steps()).toBe(1)
+  })
+
+  it('lays its corner where asked, at its own size when it is not to fit', async () => {
+    // 128 × 16 in a 64 × 32 picture: kept at its size, centred at -32, 8; its corner asked at 0, 0.
+    const { layerId } = (await act('image.placeImage', {
+      source: COIN,
+      x: 0,
+      y: 0,
+      fit: false,
+    })) as {
+      layerId: string
+    }
+    expect(layerById(stack(), layerId)).toMatchObject({ fit: false, transform: { x: 32, y: -8 } })
+  })
+
+  it('refuses what is not a picture, and a picture that is not there', async () => {
+    await expect(act('image.placeImage', { source: 'Scenes/Main.scene.json' })).rejects.toThrow(
+      /not a picture/,
+    )
+    await expect(act('image.placeImage', { source: 'Sprites/Gone.png' })).rejects.toThrow(
+      /No picture/,
+    )
+  })
+})
+
+describe('slices', () => {
+  it('adds a slice in whole pixels inside the picture, unique by name, as one step', async () => {
+    const { sliceId } = (await act('image.addSlice', { x: -4, y: 2.4, width: 20, height: 10 })) as {
+      sliceId: string
+    }
+    expect(stack().slices).toEqual([
+      { id: sliceId, name: 'Tranche 1', x: 0, y: 2, width: 16, height: 10 },
+    ])
+    await expect(
+      act('image.addSlice', { x: 0, y: 0, width: 4, height: 4, name: 'Tranche 1' }),
+    ).rejects.toThrow(/Another slice is named/)
+    await expect(act('image.addSlice', { x: 100, y: 100, width: 4, height: 4 })).rejects.toThrow(
+      /outside/,
+    )
+  })
+
+  it('sets the active slice, and deletes it', async () => {
+    await act('image.addSlice', { x: 0, y: 0, width: 8, height: 8, name: 'coin' })
+    await act('image.setSlice', { width: 16, name: 'gem' })
+    expect(stack().slices[0]).toMatchObject({ name: 'gem', width: 16, height: 8 })
+    // Moved past the edge, it keeps its size, carried back inside the 64 × 32 picture.
+    await act('image.setSlice', { x: 60 })
+    expect(stack().slices[0]).toMatchObject({ x: 48, width: 16 })
+
+    await act('image.removeSlice')
+    expect(stack().slices).toEqual([])
+    expect(refusalAt(SHEET, 'removeSlice')).not.toBeNull()
+  })
+
+  it('exports each slice as its own PNG beside the picture, with the atlas that names them', async () => {
+    await expect(act('image.exportSlices')).rejects.toThrow(/no slice/)
+    await act('image.addSlice', { x: 0, y: 0, width: 16, height: 16, name: 'coin' })
+    await act('image.addSlice', { x: 16, y: 0, width: 16, height: 8, name: 'gem' })
+
+    const { atlas, files } = (await act('image.exportSlices')) as { atlas: string; files: string[] }
+
+    expect(files).toEqual(['Sprites/Sheet-coin.png', 'Sprites/Sheet-gem.png'])
+    expect(called('flattenRegion')).toEqual([[stack().slices[0]], [stack().slices[1]]])
+    const fs = useProjectStore.getState().fs
+    if (!fs) throw new Error('no project')
+    expect(JSON.parse(decoder.decode(await fs.read(atlas)))).toEqual({
+      image: SHEET,
+      width: 64,
+      height: 32,
+      slices: {
+        coin: { x: 0, y: 0, width: 16, height: 16, file: 'Sheet-coin.png' },
+        gem: { x: 16, y: 0, width: 16, height: 8, file: 'Sheet-gem.png' },
+      },
+    })
+    expect(atlas).toBe('Sprites/Sheet.slices.json')
+  })
+
+  it('writes them into a folder when asked', async () => {
+    await act('image.addSlice', { x: 0, y: 0, width: 16, height: 16, name: 'coin' })
+    const { files } = (await act('image.exportSlices', { folder: 'Sprites/Cut' })) as {
+      files: string[]
+    }
+    expect(files).toEqual(['Sprites/Cut/Sheet-coin.png'])
+  })
+
+  it('reports paths and slices as image.get reads them', async () => {
+    await act('image.addSlice', { x: 0, y: 0, width: 16, height: 16, name: 'coin' })
+    const read = (await act('image.get')) as {
+      slices: unknown[]
+      activeSlice: string
+      paths: unknown[]
+    }
+    expect(read.slices).toHaveLength(1)
+    expect(read.activeSlice).toBe(stack().slices[0]?.id)
+    expect(read.paths).toEqual([])
+  })
+})

@@ -610,6 +610,22 @@
       "title": "Alat pipet",
       "help": "Menyiapkan pipet: sebuah klik mengambil warna di bawah penunjuk dan memberikannya kepada kuas."
     },
+    "canvasToolPen": {
+      "title": "Alat Pena",
+      "help": "Mengaktifkan pena: satu klik menempatkan titik sudut pada lintasan aktif, seret untuk titik halus dan pegangannya; klik pada titik pertama menutup sub-lintasan, Esc mengakhirinya."
+    },
+    "canvasToolSlice": {
+      "title": "Alat Iris",
+      "help": "Mengaktifkan alat Iris: seretan menggambar irisan, pegangannya mengubah ukurannya dan bagian dalamnya memindahkannya. File › Ekspor gambar › Irisan dan atlas menulis tiap irisan ke PNG-nya sendiri."
+    },
+    "canvasToolTextPath": {
+      "title": "Alat Teks pada lintasan",
+      "help": "Mengaktifkan teks pada lintasan: klik pada lintasan untuk menempatkan teks yang mengikuti kurvanya, langsung diketik."
+    },
+    "canvasPlaceImage": {
+      "title": "Tempatkan gambar…",
+      "help": "Memilih gambar proyek dan menempatkannya pada lapisan baru, diperkecil agar muat di dalam gambar jika lebih besar, lalu mengaktifkan alat Pindahkan untuk menempatkannya."
+    },
     "canvasCropApply": {
       "title": "Terapkan pangkasan",
       "help": "Memangkas dokumen sesuai bingkai yang dipasang. ⌘Z mengembalikan bingkai dan piksel yang terpotong."

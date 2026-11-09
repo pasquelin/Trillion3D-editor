@@ -6,6 +6,7 @@ import { addLayer } from '@/engines/canvas/commands'
 import { newId } from '@/helpers/ids'
 import {
   armCanvasLayer,
+  canvasEntryOf,
   canvasPathOf,
   markCanvasReady,
   runCanvasCommand,
@@ -16,10 +17,11 @@ import { writeLog } from '@/stores/editor'
 import { i18n } from '@/i18n/i18n'
 import { projectUrl } from '@/vfs/projectUrls'
 import { holdEngine, shownEngine, type ShownEngine } from './canvasHosts'
-import { newCaption, shapeName } from './components/layerWords'
+import { captionAlong, newCaption, shapeName } from './components/layerWords'
 import { guidePort } from './guidePort'
 import { layerPort } from './layerPort'
 import { pixelPort } from './pixelPort'
+import { pathPort, slicePort } from './vectorPorts'
 
 /**
  * The engines holding the pictures' pixels, one per reading of a file (its generation), kept
@@ -82,8 +84,21 @@ function optionsOf(generation: number): ConstructorParameters<typeof CanvasEngin
     onTextBox: layers.resizeCaption,
     onShape: (at, drawn) => run(addLayer(shapeLayer(newId(), shapeName(drawn.shape), at, drawn))),
     onCropFrame: frame => toView(at => views().setCropFrame(at, frame)),
+    // Words set on a path clicked, born empty in the brush's colour and typed into at once.
+    onTextAlong: ({ pathId, subpath, offset }) =>
+      toView(at => {
+        const source = canvasEntryOf(at)?.state.paths.find(one => one.id === pathId)
+        const run = source?.subpaths[subpath]
+        if (!run) return
+        const id = newId()
+        const color = toolOf(views(), at).brush.color
+        const born = captionAlong(id, '', run, { offset, side: 'above' }, color)
+        if (runCanvasCommand(at, addLayer(born))) views().setTyping(at, id)
+      }),
     guides: guidePort(path),
     layers,
+    paths: pathPort(path),
+    slices: slicePort(path),
     addFace: registerFace,
   }
 }
