@@ -1,5 +1,4 @@
 import type { i18n as I18n, TFunction } from 'i18next'
-import { familyOf, type EngineSchema } from '@/engine/engineSchema'
 import type { QualityState } from '@/engine/engineSettings'
 import { labelOf } from '@/features/settings/fieldWords'
 import { formatList } from '@/helpers/format'
@@ -11,21 +10,12 @@ import type { QualityLevels } from './useLiveQuality'
  * as the Settings window's Rendering page names them, never by their engine identifiers.
  */
 
-/** The three settings of the engine's registry that belong to no family, by the family that
- *  covers the same ground (`WORLD_SETTINGS`, `session/world/settings.ts`). */
-const OUTSIDE_FAMILIES: Record<string, string> = {
-  antialiasing: 'temporal',
-  bounce: 'indirectLight',
-  pixelError: 'cut',
-}
-
 /** What the sentences are written with: the translator and the language lists are joined in. */
 export type Words = Pick<I18n, 'language'> & { t: TFunction }
 
-function familiesOf(schema: EngineSchema, names: readonly string[], { t, language }: Words) {
-  const families = new Set(
-    names.map(name => familyOf(schema, name)?.name ?? OUTSIDE_FAMILIES[name] ?? name),
-  )
+/** The families `names` belong to, as the engine places each setting it writes (`families`). */
+function familiesOf(levels: QualityLevels, names: readonly string[], { t, language }: Words) {
+  const families = new Set(names.map(name => levels.families[name] ?? name))
   const words = [...families].map(family =>
     t(`settings.families.${family}`, { defaultValue: labelOf(family) }),
   )
@@ -33,22 +23,16 @@ function familiesOf(schema: EngineSchema, names: readonly string[], { t, languag
 }
 
 /** Which engine settings `group` drives, by family: every level writes the same ones. */
-export function drivesText(
-  schema: EngineSchema,
-  levels: QualityLevels | null,
-  group: string,
-  words: Words,
-): string {
+export function drivesText(levels: QualityLevels | null, group: string, words: Words): string {
   const written = levels?.groups[group as keyof QualityLevels['groups']] // schema groups are the engine's
   const names = Object.keys(written?.max ?? {})
-  if (!names.length) return ''
-  const families = familiesOf(schema, names, words)
+  if (!levels || !names.length) return ''
+  const families = familiesOf(levels, names, words)
   return words.t('quality.drives', { count: names.length, families })
 }
 
 /** What `level` of `group` changes against `max`, the engine's defaults. */
 export function changesText(
-  schema: EngineSchema,
   levels: QualityLevels | null,
   group: string,
   level: string,
@@ -56,10 +40,10 @@ export function changesText(
 ): string {
   const written = levels?.groups[group as keyof QualityLevels['groups']] // schema groups are the engine's
   const values = written?.[level as keyof typeof written] // schema levels are the engine's presets
-  if (!written || !values) return ''
+  if (!levels || !written || !values) return ''
   const changed = Object.keys(values).filter(name => values[name] !== written.max[name])
   if (!changed.length) return words.t('quality.changesNone')
-  const families = familiesOf(schema, changed, words)
+  const families = familiesOf(levels, changed, words)
   return words.t('quality.changes', { count: changed.length, families })
 }
 
