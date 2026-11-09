@@ -554,6 +554,10 @@
       "title": "Bacchetta magica",
       "help": "Attiva la bacchetta magica: un clic seleziona, sul livello attivo, il colore sotto il puntatore entro la tolleranza impostata, in un pezzo solo o ovunque. Maiusc aggiunge, Opzione toglie, entrambi intersecano."
     },
+    "canvasToolSelectQuick": {
+      "title": "Selezione rapida",
+      "help": "Attiva la selezione rapida: un tratto estende la selezione alle zone di colore simile sotto il pennello, fino ai loro bordi. Opzione sottrae; [ e ] cambiano la dimensione del pennello."
+    },
     "canvasToolShapeRectangle": {
       "title": "Forma rettangolo",
       "help": "Arma il tracciato di un rettangolo sul livello attivo; Maiusc ne fa un quadrato."

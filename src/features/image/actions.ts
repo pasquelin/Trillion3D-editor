@@ -8,6 +8,8 @@ import type { PaintRefusal } from '@/engines/canvas/paintRule'
 import { layerById } from '@/engines/canvas/canvasState'
 import { MAX_SIDES, MIN_SIDES } from '@/engines/canvas/shapeGeometry'
 import { SELECTION_MODES } from '@/engines/canvas/selectionOps'
+import { GRADIENT_KINDS } from '@/engines/canvas/gradient'
+import { MAX_REFINE, MIN_REFINE } from '@/engines/canvas/selectionRefine'
 import { templateStem, UNNAMED } from '@/features/library/templateWords'
 import { openDocument } from '@/features/shell/documents'
 import { safeFileName } from '@/model/project'
@@ -235,7 +237,7 @@ const PICTURE_ACTIONS: ActionDef[] = [
     name: 'image.get',
     title: 'actions.image.get',
     description:
-      'Describes a picture as the image editor holds it: its size in pixels, its layers bottom first (id, name, kind, visible, opacity, blend, locks, place; a group’s children, a text’s words and type, a shape’s paint, an adjustment’s values) and the active one, its guides, the box of its selection, the crop frame drawn (cropFrame: x, y, width, height, or null), whether it is open and unsaved, its undo and redo steps, where image.save writes it (over a PNG, beside any other picture) and whether a <name>.ora goes beside it, the armed tool and selection mode, the brush, the blur and sharpen strength, the zoom and what the view shows (rulers, guides, snapping, pixel grid).',
+      'Describes a picture as the image editor holds it: its size in pixels, its layers bottom first (id, name, kind, visible, opacity, blend, locks, place; a group’s children, a text’s words and type, a shape’s paint, an adjustment’s values) and the active one, its guides, the box of its selection, the crop frame drawn (cropFrame: x, y, width, height, or null), whether it is open and unsaved, its undo and redo steps, where image.save writes it (over a PNG, beside any other picture) and whether a <name>.ora goes beside it, the armed tool and selection mode, whether the selection is soft (softSelection: some pixels only partly selected), the wand’s options (tolerance, contiguous, antiAlias, sampleAll), the gradient the tool lays (gradient: kind, reverse), how far Image › Modify the selection reaches (modifyBy), the brush, the blur and sharpen strength, the zoom and what the view shows (rulers, guides, snapping, pixel grid).',
     input: withPath({}),
     risk: 'read',
     unavailable: noProject,
@@ -252,7 +254,7 @@ const PICTURE_ACTIONS: ActionDef[] = [
     name: 'image.setTool',
     title: 'actions.image.setTool',
     description:
-      'Arms a tool of the picture’s tab and sets its options — what its tool column and options bar set: move (drag the active layer; arrows nudge it), hand (pan the view), crop (draw a frame, then image.crop applies it), selectRectangle / selectEllipse / selectLasso (draw a selection; selectionMode says how it meets the one there: replace, add, subtract, intersect), selectWand (the magic wand: a click selects the colour under it on the active layer, within tolerance 0 to 255 on each channel, alpha included — contiguous true only what touches the click, false every such pixel of the layer; met with the selection by selectionMode too; image.selectColor selects one by call), shapeRectangle / shapeLine / shapeArrow / shapeEllipse / shapePolygon / shapeStar (draw a shape layer, sides for a polygon or a star), brush (soft edge), pencil (whole pixels, aliased: a 1 px pencil paints the pixel under the point), text (click to type a caption), eraser, clone (the clone stamp: ⌥-click sets where it copies from, then a stroke lays the active layer’s own pixels from there under the brush, at the offset its first press took — kept for the next strokes until the next ⌥-click; image.cloneStroke clones by call), blur / sharpen (a stroke softens, or brings out the detail of, the active layer’s pixels under the brush, each dab weighed by strength 0 to 1 — read as they stand at each dab, so going over a spot again keeps adding; image.blurStroke and image.sharpenStroke by call), fill (the bucket: fills the layer or the selection), gradient (a drag lays a gradient from the foreground to the background colour over the layer or the selection, at the brush’s opacity; Shift holds it to 45°; image.gradient lays one by call), picker (the eyedropper: takes the colour under the pointer). The brush: size, hardness (brush, clone stamp, blur and sharpen only), opacity, color; resize steps the size one notch larger or smaller, as [ and ] do. mask true: the brush, pencil, eraser, clone stamp, blur, sharpen, bucket and gradient paint the active layer’s mask in greys (the colour’s grey; the eraser paints the background colour’s grey — white, which shows, by default; the clone stamp copies the mask’s own greys, the blur and the sharpen rework them) — false, its pixels again. Session state: not an undo step, not saved. Returns what image.get returns.',
+      'Arms a tool of the picture’s tab and sets its options — what its tool column and options bar set: move (drag the active layer; arrows nudge it), hand (pan the view), crop (draw a frame, then image.crop applies it), selectRectangle / selectEllipse / selectLasso (draw a selection; selectionMode says how it meets the one there: replace, add, subtract, intersect), selectWand (the magic wand: a click selects the colour under it on the active layer — or, sampleAll true, on the picture as it is seen — within tolerance 0 to 255 on each channel, alpha included — contiguous true only what touches the click, false every such pixel of the layer; antiAlias true softens its edge a pixel wide; met with the selection by selectionMode too; image.selectColor selects one by call), selectQuick (the quick selection brush: a stroke grows the selection to the regions of like colour under the brush — of size — up to their edges, ⌥ or selectionMode subtract taking them away; sampleAll as the wand’s; image.quickSelect by call), shapeRectangle / shapeLine / shapeArrow / shapeEllipse / shapePolygon / shapeStar (draw a shape layer, sides for a polygon or a star), brush (soft edge), pencil (whole pixels, aliased: a 1 px pencil paints the pixel under the point), text (click to type a caption), eraser, clone (the clone stamp: ⌥-click sets where it copies from, then a stroke lays the active layer’s own pixels from there under the brush, at the offset its first press took — kept for the next strokes until the next ⌥-click; image.cloneStroke clones by call), blur / sharpen (a stroke softens, or brings out the detail of, the active layer’s pixels under the brush, each dab weighed by strength 0 to 1 — read as they stand at each dab, so going over a spot again keeps adding; image.blurStroke and image.sharpenStroke by call), fill (the bucket: fills the layer or the selection), gradient (a drag lays a gradient from the foreground to the background colour over the layer or the selection, at the brush’s opacity — gradient says which: linear, radial, angle, reflected, diamond; reverse true runs it from the background to the foreground; Shift holds it to 45°; image.gradient lays one by call), picker (the eyedropper: takes the colour under the pointer). modifyBy: how far Image › Modify the selection reaches, in picture pixels (image.modifySelection by). The brush: size, hardness (brush, clone stamp, blur and sharpen only), opacity, color; resize steps the size one notch larger or smaller, as [ and ] do. mask true: the brush, pencil, eraser, clone stamp, blur, sharpen, bucket and gradient paint the active layer’s mask in greys (the colour’s grey; the eraser paints the background colour’s grey — white, which shows, by default; the clone stamp copies the mask’s own greys, the blur and the sharpen rework them) — false, its pixels again. Session state: not an undo step, not saved. Returns what image.get returns.',
     input: withPath({
       tool: z.enum(IMAGE_TOOL_IDS).optional(),
       ...BRUSH,
@@ -268,6 +270,17 @@ const PICTURE_ACTIONS: ActionDef[] = [
         .optional()
         .describe('Polygon corners or star points'),
       ...WAND,
+      gradient: z.enum(GRADIENT_KINDS).optional().describe('Which gradient the gradient tool lays'),
+      reverse: z
+        .boolean()
+        .optional()
+        .describe('true: the gradient runs from the background colour to the foreground'),
+      modifyBy: z
+        .number()
+        .min(MIN_REFINE)
+        .max(MAX_REFINE)
+        .optional()
+        .describe(`Picture pixels, ${MIN_REFINE} to ${MAX_REFINE}`),
       strength: STRENGTH.describe('How hard the blur and sharpen brushes work, 0 (nothing) to 1'),
       mask: z.boolean().optional().describe('true: paint the active layer’s mask'),
     }),
@@ -281,6 +294,11 @@ const PICTURE_ACTIONS: ActionDef[] = [
       sides,
       tolerance,
       contiguous,
+      antiAlias,
+      sampleAll,
+      gradient,
+      reverse,
+      modifyBy,
       strength,
       mask,
       ...given
@@ -294,6 +312,11 @@ const PICTURE_ACTIONS: ActionDef[] = [
         sides,
         tolerance,
         contiguous,
+        antiAlias,
+        sampleAll,
+        gradient,
+        reverse,
+        modifyBy,
         strength,
         paintsMask: mask,
       })

@@ -554,6 +554,10 @@
       "title": "Đũa thần",
       "help": "Kích hoạt đũa thần: một lần nhấp chọn trên layer đang hoạt động màu dưới con trỏ, trong dung sai đã đặt, liền một khối hoặc ở mọi nơi. Shift thêm, Option bớt, cả hai giao nhau."
     },
+    "canvasToolSelectQuick": {
+      "title": "Chọn nhanh",
+      "help": "Kích hoạt chọn nhanh: một nét sẽ mở rộng vùng chọn tới các vùng cùng màu dưới cọ, đến tận biên của chúng. Option để bỏ bớt; [ và ] thay đổi kích cỡ cọ."
+    },
     "canvasToolShapeRectangle": {
       "title": "Hình dạng hình chữ nhật",
       "help": "Vũ trang vẽ hình chữ nhật trên layer hoạt động; Shift làm nó thành hình vuông."

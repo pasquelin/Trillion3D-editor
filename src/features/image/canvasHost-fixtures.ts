@@ -49,6 +49,8 @@ export function fakeCanvasHost(calls: HostCalls = [], over: Partial<CanvasHost> 
     fillLayer: note('fillLayer', null),
     gradientLayer: note('gradientLayer', null),
     wandRegion: note('wandRegion', null),
+    grownRegion: note('grownRegion', null),
+    quickRegion: note('quickRegion', null),
     fillMask: note('fillMask', undefined),
     applyMask: note('applyMask', undefined),
     invertMask: note('invertMask', true),

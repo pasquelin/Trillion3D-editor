@@ -13,7 +13,7 @@ import { box, constrainedTo, shapeGeometry } from './shapeGeometry'
 import type { Point } from '../core/geometry'
 import { onWholePixels } from './pixelGrid'
 import { toDocument } from './viewport'
-import { isDabTool } from './canvasEngineSupport2'
+import { isRinged } from './canvasEngineSupport2'
 import { CanvasPainting } from './CanvasPainting'
 
 export abstract class CanvasPointerTracking extends CanvasPainting {
@@ -25,13 +25,15 @@ export abstract class CanvasPointerTracking extends CanvasPainting {
 
   protected abstract endGesture(dropped?: unknown): void
 
+  protected abstract quickAlong(from: Point, to: Point): void
+
   protected readonly onPointerMove = (event: PointerEvent): void => {
     const host = this.toHost(event)
     this.pointer = host
     // Two things follow the pointer without a gesture: the rulers echo it, and the brush ring
     // rides on it. Either one makes an idle move cost one overlay frame; neither armed, and it
     // costs none.
-    if (this.view.rulers || isDabTool(this.tool)) this.overlay.invalidate()
+    if (this.view.rulers || isRinged(this.tool)) this.overlay.invalidate()
 
     const gesture = this.gesture
     if (gesture.kind === 'none') return this.hovering(host, event)
@@ -59,6 +61,10 @@ export abstract class CanvasPointerTracking extends CanvasPainting {
         return this.trackSelectionMove(gesture, point)
       case 'paint':
         return this.trackPaint(gesture, point)
+      case 'quickSelect':
+        this.quickAlong(gesture.from, point)
+        this.gesture = { kind: 'quickSelect', from: point }
+        return
       case 'handle':
         return this.trackHandle(gesture, point, constrained)
       default:

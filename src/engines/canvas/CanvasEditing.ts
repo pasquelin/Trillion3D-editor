@@ -5,6 +5,7 @@ import { allLayers, isRedrawn, layerById, type ShapeKind } from './canvasState'
 import { type CanvasSelection, type SelectionShape } from './canvasSelection'
 import { type SelectionMode } from './selectionOps'
 import type { WandOptions } from './wand'
+import type { GradientStyle } from './gradient'
 import { maskKey } from './compositor'
 import type { LayerSurface, PaintSurface, LayerPixels } from './canvasEngineSupport1'
 import { copyOf, released } from './canvasEngineSupport2'
@@ -201,6 +202,13 @@ export abstract class CanvasEditing extends CanvasPixels {
   /** How far a colour may stray from the one clicked, and whether it must touch it. */
   setWand(options: WandOptions): void {
     this.wand = options
+    // Whether the armed layer refuses depends on reading it alone: asked again.
+    this.refusal = null
+  }
+
+  /** Which gradient the tool lays on its release, and which way its colours run. */
+  setGradient(style: GradientStyle): void {
+    this.gradient = style
   }
 
   /**

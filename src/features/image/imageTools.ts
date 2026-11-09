@@ -26,6 +26,7 @@ import {
   mdiRectangleOutline,
   mdiSelectDrag,
   mdiSelectionDrag,
+  mdiSelectionMarker,
   mdiStamper,
   mdiStarOutline,
   mdiTriangleOutline,
@@ -57,6 +58,7 @@ export type ImageToolId =
   | 'selectEllipse'
   | 'selectLasso'
   | 'selectWand'
+  | 'selectQuick'
   | 'shapeRectangle'
   | 'shapeLine'
   | 'shapeArrow'
@@ -141,6 +143,13 @@ const TOOL_ENTRIES: readonly ToolEntry[] = [
     group: 'region',
     mode: 'wand',
     tool: 'wand',
+  },
+  {
+    id: 'selectQuick',
+    command: 'canvas.toolSelectQuick',
+    group: 'region',
+    mode: 'quick',
+    tool: 'quickSelect',
   },
   {
     id: 'shapeRectangle',
@@ -279,7 +288,7 @@ export function groupOf(armed: ImageToolId): { group: string; mode?: string } {
 /**
  * What the engine is handed for an armed tool: its own tool, and the shape a selection or a shape
  * draws — the region group's three marquees are one engine tool with three gestures, and its wand
- * a tool of its own.
+ * and its quick selection tools of their own.
  */
 export function engineToolOf(armed: ImageToolId): {
   tool: CanvasTool
@@ -432,6 +441,12 @@ export const IMAGE_TOOLS: readonly ToolbarItem[] = [
         labelKey: 'imageTools.selectWand',
         descriptionKey: 'imageTools.selectWandHint',
         icon: mdiAutoFix,
+      },
+      {
+        id: 'quick',
+        labelKey: 'imageTools.selectQuick',
+        descriptionKey: 'imageTools.selectQuickHint',
+        icon: mdiSelectionMarker,
       },
     ],
   },

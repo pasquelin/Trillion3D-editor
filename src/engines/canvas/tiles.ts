@@ -92,6 +92,15 @@ export function brushRect(points: readonly { x: number; y: number }[], radius: n
   }
 }
 
+/** The smallest box holding all of `boxes`: what the writes of one pass can change. */
+export function enclosing(boxes: readonly Rect[]): Rect {
+  const x = Math.min(...boxes.map(box => box.x))
+  const y = Math.min(...boxes.map(box => box.y))
+  const right = Math.max(...boxes.map(box => box.x + box.width))
+  const bottom = Math.max(...boxes.map(box => box.y + box.height))
+  return { x, y, width: right - x, height: bottom - y }
+}
+
 /**
  * The same box, opened by a margin on all four sides.
  *

@@ -3,9 +3,9 @@ import { type Rect } from './canvasState'
 import { selectionStencil } from './selectionStencil'
 import { coveredBy } from './tiles'
 import { type BrushTarget } from './canvasEngineSupport1'
-import { CanvasInput } from './CanvasInput'
+import { CanvasSoftCut } from './CanvasSoftCut'
 
-export abstract class CanvasSelectionDrawing extends CanvasInput {
+export abstract class CanvasSelectionDrawing extends CanvasSoftCut {
   /**
    * `sheet`, drawn in the document's space and cut to the selection, laid over `covered` — already
    * in SURFACE space, which is where a filter's padding is counted and where antialiasing spills —
@@ -24,12 +24,16 @@ export abstract class CanvasSelectionDrawing extends CanvasInput {
   /**
    * The pass `build` makes — already in the surface's own pixels — written over `regions`, whole
    * pixels of the surface: the undo's tiles under each photographed first, then the pass, built
-   * only then — a stroke lays itself over those very photographs. Whether anything was written.
+   * only then — a stroke lays itself over those very photographs. Under a soft selection the write
+   * fades along its edge (`CanvasSoftCut`), from what the surface holds now — or, where `under`
+   * lays it back, what it held at the press: a stroke's passes each lay it again from there.
+   * Whether anything was written.
    */
   protected writeOn(
     target: BrushTarget,
     regions: readonly Rect[],
     build: () => Container | null,
+    under?: () => Container | null,
   ): boolean {
     const renderer = this.app?.renderer
     const written = regions.filter(region => region.width > 0 && region.height > 0)
@@ -39,11 +43,13 @@ export abstract class CanvasSelectionDrawing extends CanvasInput {
     // Mapped onto the surface by the caller — tiles index the texture, and a stroke on a turned
     // layer covers a different set of them than its document-space box suggests.
     for (const region of written) this.patches?.touch(region)
+    const softened = this.softBefore(renderer, target, written, under)
     const pass = build()
     if (!pass) return false
     // `clear: false`, or every write would wipe the one before it. And `target`, not the
     // `renderTexture` option, which v8 deprecated.
     renderer.render({ container: pass, target: target.surface.texture, clear: false })
+    if (softened) this.softAfter(renderer, target, softened)
     return true
   }
 

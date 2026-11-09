@@ -9,7 +9,7 @@ import { RULER_SIZE, type OverlayScene, type PendingShape, type ToolChrome } fro
 import { fitTo, toDocument } from './viewport'
 import { shapePaint } from './shapeGeometry'
 import {
-  isDabTool,
+  isRinged,
   RULER_FAMILY,
   RULER_FONT_SIZE,
   readColors,
@@ -169,7 +169,7 @@ export abstract class CanvasSurface extends CanvasEditing {
       overflowing: this.overflowing.has(this.state?.activeLayerId ?? ''),
       selection: this.selection,
       marquee: this.marquee,
-      brushMark: this.pointer && isDabTool(this.tool) && !this.refuses() ? this.brushMark() : null,
+      brushMark: this.pointer && isRinged(this.tool) && !this.refuses() ? this.brushMark() : null,
       gradient: this.gesture.kind === 'gradient' ? this.gesture : null,
       cloneSource: this.cloneMark(),
     }

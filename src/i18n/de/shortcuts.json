@@ -554,6 +554,10 @@
       "title": "Zauberstab",
       "help": "Aktiviert den Zauberstab: Ein Klick wählt auf der aktiven Ebene die Farbe unter dem Zeiger innerhalb der eingestellten Toleranz aus, zusammenhängend oder überall. Umschalt fügt hinzu, Option entfernt, beides bildet die Schnittmenge."
     },
+    "canvasToolSelectQuick": {
+      "title": "Schnellauswahl",
+      "help": "Aktiviert die Schnellauswahl: Ein Strich erweitert die Auswahl auf die Bereiche ähnlicher Farbe unter dem Pinsel, bis an ihre Ränder. Option entfernt; [ und ] ändern die Pinselgröße."
+    },
     "canvasToolShapeRectangle": {
       "title": "Rechteckform",
       "help": "Aktiviert das Zeichnen eines Rechtecks auf der aktiven Ebene; Umschalt macht daraus ein Quadrat."

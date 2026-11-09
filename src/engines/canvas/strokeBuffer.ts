@@ -174,18 +174,12 @@ export class StrokeBuffer {
 
   /**
    * The pass that lays the stroke over every part `reached` names: what each tile held at the press
-   * laid back in its place (`REPLACING`), then the stroke over it — the coverage inked, or the
-   * clone stamp's copy. Null when a tile has no photograph: laid over what is there now, the
-   * stroke would be laid twice.
+   * laid back in its place (`under`), then the stroke over it — the coverage inked, or the clone
+   * stamp's copy. Null when a tile has no photograph: laid over what is there now, the stroke would
+   * be laid twice.
    */
   over(reached: readonly Reached[]): Container | null {
-    this.sheet.removeChildren()
-    for (const { held, part } of reached) {
-      const pristine = held.pristine ?? this.photographed(held)
-      if (!pristine) return null
-      show(pristine, held.tile, part)
-      this.sheet.addChild(pristine.sprite)
-    }
+    if (!this.under(reached)) return null
     if (this.laid.kind === 'copy') {
       this.sheet.addChild(this.laid.copy)
       return this.sheet
@@ -193,6 +187,23 @@ export class StrokeBuffer {
     for (const { held, part } of reached) {
       show(held.coverage.shown, held.tile, part)
       this.sheet.addChild(held.coverage.shown.sprite)
+    }
+    return this.sheet
+  }
+
+  /**
+   * The pass that lays back, over every part `reached` names, what its tile held at the press
+   * (`REPLACING`) — the first half of `over`, and what a write under a soft selection fades from
+   * (`CanvasSoftCut`): the surface as the stroke found it, never as its last pass left it. Null when
+   * a tile has no photograph.
+   */
+  under(reached: readonly Reached[]): Container | null {
+    this.sheet.removeChildren()
+    for (const { held, part } of reached) {
+      const pristine = held.pristine ?? this.photographed(held)
+      if (!pristine) return null
+      show(pristine, held.tile, part)
+      this.sheet.addChild(pristine.sprite)
     }
     return this.sheet
   }

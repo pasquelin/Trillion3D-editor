@@ -12,6 +12,11 @@ export type CanvasTool =
    * `select`, whose press drags a selection it lands in — the wand's always selects.
    */
   | 'wand'
+  /**
+   * The quick selection brush: a stroke grows the selection to the regions of like colour under
+   * it, stopping at their edges — ⌥ takes them away. A brush, read by colour as the wand reads.
+   */
+  | 'quickSelect'
   | 'move'
   | 'crop'
   | 'shape'
@@ -44,4 +49,5 @@ export type CanvasTool =
  * Whether a tool makes selections — what the options bar offers the four ways to combine for, and
  * what the arrows move the selection under.
  */
-export const selectsWith = (tool: CanvasTool): boolean => tool === 'select' || tool === 'wand'
+export const selectsWith = (tool: CanvasTool): boolean =>
+  tool === 'select' || tool === 'wand' || tool === 'quickSelect'

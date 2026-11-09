@@ -554,6 +554,10 @@
       "title": "Sihirli değnek",
       "help": "Sihirli değneği etkinleştirir: bir tıklama, etkin katmanda işaretçinin altındaki rengi, seçilen toleransla, tek parça halinde ya da her yerde seçer. Shift ekler, Option çıkarır, ikisi de kesiştirir."
     },
+    "canvasToolSelectQuick": {
+      "title": "Hızlı seçim",
+      "help": "Hızlı seçimi etkinleştirir: bir çizgi, fırçanın altındaki yakın renkteki bölgeleri kenarlarına kadar seçime ekler. Option çıkarır; [ ve ] fırça boyutunu değiştirir."
+    },
     "canvasToolShapeRectangle": {
       "title": "Dikdörtgen şekli",
       "help": "Etkin katmana dikdörtgen çizmeyi hazırlar; Shift onu kareye çevirir."
