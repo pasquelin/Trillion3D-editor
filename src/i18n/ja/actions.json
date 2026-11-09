@@ -499,7 +499,11 @@
       "exportJpeg": "画像をJPEGで書き出す",
       "exportWebp": "画像をWebPで書き出す",
       "exportPsd": "画像をPSDで書き出す",
-      "setAdjustment": "調整レイヤーを設定",
+      "setAdjustment": "レイヤーの調整を設定",
+      "addAdjustment": "レイヤーに調整を追加",
+      "removeAdjustment": "レイヤーの調整を削除",
+      "moveAdjustment": "レイヤーの調整を移動",
+      "selectAdjustment": "レイヤーの調整を選択",
       "rotate": "画像を回転",
       "flip": "画像またはレイヤーを反転",
       "resizeImage": "画像のサイズを変更（再サンプル）"

@@ -446,6 +446,16 @@ describe('the tool chrome', () => {
     expect(opsOf(calls, 'moveTo')).toContainEqual([27.5, 51.5])
   })
 
+  // In ants, the box read as a selection, and stood still: nothing keeps the frame loop alive for
+  // a layer's box, which is no selection.
+  it('draws the box in a plain line of the grips’ colour, not in ants', () => {
+    const { context, calls } = recorder()
+    drawOverlay(context, toolScene({ handles: cornersOfRect(RECT) }))
+
+    for (const [dash] of opsOf(calls, 'setLineDash')) expect(dash).toEqual([])
+    expect(opsOf(calls, 'strokeStyle')).toContainEqual(['#accent'])
+  })
+
   it('lights the grip under the pointer, and only that one', () => {
     const { context, calls } = recorder()
     drawOverlay(context, toolScene({ handles: cornersOfRect(RECT), lit: 'nw' }))

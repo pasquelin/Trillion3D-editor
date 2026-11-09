@@ -1,4 +1,3 @@
-import { markOf } from '@/core/history'
 import type { GuidePort } from '@/engines/canvas/CanvasEngine'
 import {
   addGuide,
@@ -8,7 +7,7 @@ import {
   removeGuide,
 } from '@/engines/canvas/commands'
 import { newId } from '@/helpers/ids'
-import { canvasEntryOf, discardLastCanvasStep } from '@/stores/canvases'
+import { discardLastCanvasStep } from '@/stores/canvases'
 import { canvasDrag } from './canvasDrag'
 
 /**
@@ -26,15 +25,6 @@ export function guidePort(path: () => string): GuidePort {
   /** The guide this drag has moved: its step is the one a drop on the ruler takes back. */
   let moved: string | null = null
   const drag = canvasDrag(path)
-
-  /**
-   * Whether the last step of the picture is `stepId` — checked before discarding it: an agent's
-   * edit landing during the drag would otherwise be the step thrown away.
-   */
-  const lastStepIs = (stepId: string): boolean => {
-    const entry = canvasEntryOf(path())
-    return entry !== null && markOf(entry.history)?.id === stepId
-  }
 
   return {
     add: (axis, position) => {
@@ -55,13 +45,15 @@ export function guidePort(path: () => string): GuidePort {
 
     remove: id => {
       // Dropped back on the ruler it was born from: discarding the entry the gesture just pushed
-      // leaves no trace at all, where a remove command would leave two.
-      if (created?.id === id && lastStepIs(addGuideId(id))) {
-        discardLastCanvasStep(path())
-        return
-      }
-      // Dragged onto its ruler: the drag and the removal are one gesture, so one ⌘Z.
-      if (moved === id && lastStepIs(moveGuideId(id))) discardLastCanvasStep(path())
+      // leaves no trace at all. Only that entry: an agent's edit landing during the drag would
+      // otherwise be the step thrown away.
+      if (created?.id === id && discardLastCanvasStep(path(), addGuideId(id))) return
+      // Dragged onto its ruler: the move taken back, the removal is the drag's one ⌘Z. Not taken
+      // back — another edit landed after it, or the history was discarded meanwhile —, the guide
+      // still goes, by a step of its own: a drop on the ruler never leaves it there, and no step
+      // merges across someone else's, as an agent's edit in mid-drag cuts any drag in two. With
+      // the history discarded, that step is the drag's only one.
+      if (moved === id) discardLastCanvasStep(path(), moveGuideId(id))
       drag.run(removeGuide(id))
     },
 

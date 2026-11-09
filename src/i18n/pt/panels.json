@@ -241,6 +241,7 @@
       "layerBox": "Redimensionar a moldura de um texto"
     },
     "startOf": "Abertura de {{name}}",
-    "codeOwn": "O editor de código mantém seu próprio histórico: ⌘Z e ⇧⌘Z no texto. Abaixo, o da cena."
+    "codeOwn": "O editor de código mantém seu próprio histórico: ⌘Z e ⇧⌘Z no texto. Abaixo, o da cena.",
+    "stopped": "{{path}}: uma etapa não pôde ser desfeita ou refeita; as etapas além dela foram retiradas."
   }
 }

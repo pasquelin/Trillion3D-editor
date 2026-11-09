@@ -93,6 +93,21 @@ function drawOutline(
   )
 }
 
+/**
+ * The armed layer's box: a plain line in the grips' colour, as a transform box is drawn. Ants say
+ * « these pixels are selected » and march while they are on screen; a layer's box in ants read
+ * as a selection, and stood still, since nothing keeps the frame loop alive for it.
+ */
+function drawBox(
+  context: OverlayContext,
+  scene: OverlayScene,
+  corners: Parameters<typeof gripRects>[0],
+): void {
+  tracePoints(context, scene, [corners.nw, corners.ne, corners.se, corners.sw], true)
+  context.strokeStyle = scene.colors.accent
+  context.stroke()
+}
+
 function drawGrips(
   context: OverlayContext,
   scene: OverlayScene,
@@ -204,7 +219,7 @@ export function drawTools(context: OverlayContext, scene: OverlayScene, phase: n
   drawTextBox(context, scene, phase)
   drawCrop(context, scene, phase)
   if (scene.tools.handles) {
-    drawOutline(context, scene, scene.tools.handles, phase)
+    drawBox(context, scene, scene.tools.handles)
     drawGrips(context, scene, scene.tools.handles)
   }
   drawTextOverflow(context, scene)

@@ -59,6 +59,30 @@ export type LayerBase = {
   /** This layer is cut out by the one below it. */
   clipped: boolean
   transform: Transform
+  /**
+   * The adjustments it carries, bottom first as the stack is: each grades the layer as the ones
+   * before it left it, before its mask cuts it, and nothing else of the picture. Absent, none;
+   * only a layer that draws holds them (`holdsAdjustments`).
+   */
+  adjustments?: LayerAdjustment[]
+  /**
+   * Its adjustments folded in the Layers panel — a group's fold with its layers (`collapsed`). A
+   * way of looking, out of the history (`collapseLayer`).
+   */
+  adjustmentsFolded?: boolean
+}
+
+/**
+ * An adjustment: a grading the layer it belongs to carries, as an effect is — the settings of its
+ * kind (`KIND_SETTINGS`), whether it shows, and how much of what it grades shows through.
+ */
+export type LayerAdjustment = {
+  id: string
+  kind: AdjustmentKind
+  params: AdjustmentParams
+  visible: boolean
+  /** 0 to 1: how much of the graded layer is laid over the layer as it was. */
+  opacity: number
 }
 
 export type PixelLayer = LayerBase & {
@@ -89,6 +113,11 @@ export type GroupLayer = LayerBase & {
 /** Declared beside the settings each kind reads; here too, the address callers know. */
 export type { AdjustmentKind }
 
+/**
+ * A grading laid in the stack, over everything under it at its level — how adjustments were made
+ * before they belonged to a layer. Kept for reading: a picture saved then still opens, draws, is
+ * set and deleted as it was. Nothing in the editor makes one any more (`LayerAdjustment`).
+ */
 export type AdjustmentLayer = LayerBase & {
   kind: 'adjustment'
   adjustment: AdjustmentKind

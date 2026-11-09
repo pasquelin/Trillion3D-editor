@@ -79,7 +79,7 @@ describe('a mask applied', () => {
     const { engine } = await mounted(two)
     canvasGpu().painted = []
 
-    engine.mergeInto('below', 'above')
+    engine.mergeInto('below', ['above'])
 
     // A scratch texture with the cut first, then the layer below (id 0).
     const [scratch, below] = canvasGpu().painted
@@ -162,10 +162,7 @@ describe('painting a mask', () => {
 
     expect(canvasGpu().painted).toContain(MASK)
     expect(canvasGpu().painted).not.toContain(0)
-    expect(canvasGpu().fills).toEqual([
-      { color: greyOf(0xff0000), alpha: 1 },
-      { color: 0xffffff, alpha: 1 },
-    ])
+    expect(canvasGpu().fills).toEqual([{ color: greyOf(0xff0000) }, { color: 0xffffff }])
   })
 
   it('never takes a caption’s pixels for its mask’s', async () => {

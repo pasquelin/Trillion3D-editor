@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { emptyHistory, redo, run, undo, type Command } from '@/core/history'
+import { emptyHistory, redo, run, runCoalescing, undo, type Command } from '@/core/history'
 import {
   addGuide,
   clearGuides,
+  collapseLayer,
+  selectLayer,
   groupLayers,
   moveGuide,
   moveBlock,
@@ -13,15 +15,30 @@ import {
   paintPixels,
   ungroupLayer,
 } from './commands'
-import { cropToRect, duplicateLayer, mergeDown, resizeImage } from './commandsStructure'
+import {
+  cropToRect,
+  duplicateLayer,
+  groupRelooks,
+  mergeDown,
+  mergeLayers,
+  mergeRelooks,
+  resizeImage,
+  restructure,
+  rotateImage,
+} from './commandsStructure'
 import {
   allLayers,
   DEFAULT_CANVAS,
+  folded,
   isGroup,
   layerById,
+  groupLayer,
   pixelLayer,
   type CanvasState,
+  type GroupLayer,
+  type Layer,
 } from './canvasState'
+import { adjustmentLayer } from './canvas-fixtures'
 
 const stack = (...names: string[]): CanvasState => ({
   ...DEFAULT_CANVAS,
@@ -321,31 +338,36 @@ describe('translateLayer', () => {
 describe('paintPixels', () => {
   function port(answers = true) {
     const calls: string[] = []
-    const lost: string[] = []
     return {
       calls,
-      lost: (id: string) => void lost.push(id),
-      losses: lost,
+      sync: () => void calls.push('sync'),
       restore: (id: string, side: string) => (calls.push(`${id}:${side}`), answers),
     }
   }
 
   // A resurface drops every tile without telling the stack, and the entry left behind is a ⌘Z
-  // that visibly does nothing. The port is told so it can take the entry off.
-  it('reports a replay that found nothing', () => {
-    const spy = port(false)
-    const command = paintPixels('p1', spy)
+  // that visibly does nothing: it says it was not undone, and the history takes it out.
+  it('says an undo with no tiles to lay back was not done', () => {
+    const command = paintPixels('p1', port(false))
     command.revert(DEFAULT_CANVAS)
 
-    expect(spy.losses).toEqual(['p1'])
+    expect(command.failed?.()).toBe(true)
+  })
+
+  // Laid on the stack it no longer stands on, a later step would follow it: the history drops it.
+  it('says a redo with no tiles to lay was not done', () => {
+    const command = paintPixels('p1', port(false))
+    command.apply(DEFAULT_CANVAS)
+    command.apply(DEFAULT_CANVAS)
+
+    expect(command.failed?.()).toBe(true)
   })
 
   it('says nothing when the tiles are still there', () => {
-    const spy = port()
-    const command = paintPixels('p1', spy)
+    const command = paintPixels('p1', port())
     command.revert(DEFAULT_CANVAS)
 
-    expect(spy.losses).toEqual([])
+    expect(command.failed?.()).toBe(false)
   })
 
   // The layer already holds the "after" pixels when the entry is pushed.
@@ -363,7 +385,8 @@ describe('paintPixels', () => {
     command.revert(DEFAULT_CANVAS)
     command.apply(DEFAULT_CANVAS)
 
-    expect(spy.calls).toEqual(['p1:before', 'p1:after'])
+    // The engine brought to the stack each replay starts from, then the tiles laid.
+    expect(spy.calls).toEqual(['sync', 'p1:before', 'sync', 'p1:after'])
   })
 
   // The pixels are the engine's; nothing about a stroke belongs in the serialized document.
@@ -371,5 +394,224 @@ describe('paintPixels', () => {
     const command = paintPixels('p1', port())
 
     expect(command.revert(DEFAULT_CANVAS)).toBe(DEFAULT_CANVAS)
+  })
+})
+
+/**
+ * An adjustment layer of the old kind grades what is under it at its level — or, clipped, its
+ * clipping group alone: read off the tree the engine draws, a merge or a group under it that would
+ * grade a layer it did not, or no longer grade one it did, is refused.
+ */
+describe('a merge or a group under an adjustment layer of the old kind', () => {
+  /** C, then B, then A grading them: clipped, on B alone. */
+  const graded = (clipped: boolean, visible = true): CanvasState => ({
+    ...stack('c', 'b'),
+    layers: [
+      pixelLayer('c', 'C'),
+      pixelLayer('b', 'B'),
+      { ...adjustmentLayer('a', 'A', 'invert'), clipped, visible },
+    ],
+  })
+
+  it('merges or groups C and B when A grades both, each graded as it was', () => {
+    const state = graded(false)
+
+    expect(mergeRelooks(state, ['c', 'b'])).toBe(false)
+    expect(groupRelooks(state, ['c', 'b'])).toBe(false)
+    expect(namesOf(run(state, emptyHistory(), mergeLayers(['c', 'b']))[0])).toEqual(['c', 'a'])
+  })
+
+  // Merged, or grouped, C would sit under A's clip with B: graded, which it was not.
+  it('refuses to merge or group C and B when A is clipped on B', () => {
+    const state = graded(true)
+
+    expect(mergeRelooks(state, ['c', 'b'])).toBe(true)
+    expect(mergeLayers(['c', 'b']).refuses?.(state)).toBe(true)
+    expect(mergeDown('b').refuses?.(state)).toBe(true)
+    expect(groupRelooks(state, ['c', 'b'])).toBe(true)
+    expect(groupLayers(['c', 'b'], 'g', 'G').refuses?.(state)).toBe(true)
+  })
+
+  it('reads a hidden A as grading nothing', () => {
+    const state = graded(true, false)
+
+    expect(mergeRelooks(state, ['c', 'b'])).toBe(false)
+    expect(groupRelooks(state, ['c', 'b'])).toBe(false)
+  })
+
+  // What a replay is handed is read again: the rule of the stack, not of the one it was made on.
+  it('moves nothing on an apply its rule refuses, a redo neither', () => {
+    const command = mergeLayers(['c', 'b'])
+
+    expect(command.apply(graded(false)).layers.map(layer => layer.id)).toEqual(['c', 'a'])
+    const clipped = graded(true)
+    expect(command.apply(clipped)).toBe(clipped)
+  })
+})
+
+/**
+ * What else a layer is seen through besides its own pixels — a group's opacity, blend, mask or
+ * visibility, the base it is clipped to: a merge, a group or an ungroup that would change it
+ * changes the picture, and is refused.
+ */
+describe('a merge, a group or an ungroup that would change how a layer is seen', () => {
+  /** C at the top of the stack, then a group G holding B and A. */
+  const inGroup = (group: Partial<GroupLayer> = {}): CanvasState => ({
+    ...stack('c'),
+    layers: [
+      pixelLayer('c', 'C'),
+      { ...groupLayer('g', 'G', [pixelLayer('b', 'B'), pixelLayer('a', 'A')]), ...group },
+    ],
+  })
+
+  // Merged with C, a layer of a group at 50 % would land at full, or C at 50 %.
+  it('refuses to take a layer out of a faded group, and lets two inside it merge', () => {
+    const state = inGroup({ opacity: 0.5 })
+
+    expect(mergeRelooks(state, ['c', 'a'])).toBe(true)
+    expect(groupRelooks(state, ['c', 'a'])).toBe(true)
+    expect(ungroupLayer('g').refuses?.(state)).toBe(true)
+    expect(mergeDown('a').refuses?.(state)).toBe(false)
+    expect(mergeRelooks(state, ['b', 'a'])).toBe(false)
+    expect(groupRelooks(state, ['b', 'a'])).toBe(false)
+  })
+
+  it('reads a group blended, masked or isolated the same way, and a plain one as nothing', () => {
+    const changing: Partial<GroupLayer>[] = [
+      { blend: 'multiply' },
+      { mask: { enabled: true, linked: true } },
+      { isolation: 'isolate' },
+    ]
+    for (const group of changing) expect(mergeRelooks(inGroup(group), ['c', 'a'])).toBe(true)
+
+    const plain = inGroup()
+    expect(mergeRelooks(plain, ['c', 'a'])).toBe(false)
+    expect(ungroupLayer('g').refuses?.(plain)).toBe(false)
+    // A mask switched off cuts nothing.
+    expect(mergeRelooks(inGroup({ mask: { enabled: false, linked: true } }), ['c', 'a'])).toBe(
+      false,
+    )
+  })
+
+  // Shown with its group hidden, a merged layer would land where it shows, or leave unseen.
+  it('takes no layer of a hidden group into a merge, and keeps a hidden group whole', () => {
+    const state = inGroup({ visible: false })
+
+    expect(mergeLayers(['c', 'a']).refuses?.(state)).toBe(true)
+    expect(mergeDown('a').refuses?.(state)).toBe(true)
+    expect(ungroupLayer('g').refuses?.(state)).toBe(true)
+  })
+
+  /** C, B, then A clipped on B — or on C, when B is left out. */
+  const clipped = (withB = true): CanvasState => ({
+    ...stack('c'),
+    layers: [
+      pixelLayer('c', 'C'),
+      ...(withB ? [pixelLayer('b', 'B')] : []),
+      { ...pixelLayer('a', 'A'), clipped: true },
+    ],
+  })
+
+  // Laid cut to the layer it is clipped on (`mergeInto`), it looks as it did.
+  it('merges a clipped layer into the one it is clipped on', () => {
+    expect(mergeDown('a').refuses?.(clipped(false))).toBe(false)
+    expect(mergeRelooks(clipped(), ['b', 'a'])).toBe(false)
+  })
+
+  // Cut to B and C together, or laid unclipped, A would show where B has no pixels.
+  it('refuses a merge that changes what a clipped layer is cut to', () => {
+    expect(mergeRelooks(clipped(), ['c', 'b'])).toBe(true)
+    expect(mergeDown('b').refuses?.(clipped())).toBe(true)
+    expect(mergeRelooks(clipped(), ['c', 'b', 'a'])).toBe(true)
+    expect(mergeRelooks(clipped(), ['c', 'a'])).toBe(true)
+  })
+})
+
+/**
+ * What a merge keeps of the layer it draws into: its look is baked into its pixels (`mergeInto`),
+ * so it keeps none of what would cut or fade what is laid over it.
+ */
+describe('the layer a merge draws into', () => {
+  it('comes out at full opacity and fill, unmasked, as it shows', () => {
+    const below = {
+      ...pixelLayer('below', 'Below'),
+      opacity: 0.5,
+      fillOpacity: 0.8,
+      mask: { enabled: true, linked: true },
+    }
+    const state = { ...stack(), layers: [below, pixelLayer('above', 'Above')] }
+
+    const [kept] = mergeDown('above').apply(state).layers
+
+    expect(kept).toMatchObject({ id: 'below', opacity: 1, fillOpacity: 1, blend: 'normal' })
+    expect(kept && 'mask' in kept).toBe(false)
+  })
+})
+
+/**
+ * The stage cuts a clipped layer by its base's own pixels, mask or not; a merge into the base cuts
+ * the mask into them (`mergeInto`): one left clipped on it would lose what the mask hid.
+ */
+describe('a merge into a masked layer others are clipped on', () => {
+  const masked = (mask: boolean): Layer => ({
+    ...pixelLayer('r', 'R'),
+    ...(mask ? { mask: { enabled: true, linked: true } } : {}),
+  })
+  const clippedOn = (id: string): Layer => ({ ...pixelLayer(id, id), clipped: true })
+
+  it('is refused while one stays clipped on it, and runs once none does', () => {
+    const state = { ...stack(), layers: [masked(true), clippedOn('u'), clippedOn('a')] }
+
+    expect(mergeRelooks(state, ['r', 'u'])).toBe(true)
+    expect(mergeRelooks(state, ['r', 'u', 'a'])).toBe(false)
+    expect(
+      mergeRelooks({ ...state, layers: [masked(false), clippedOn('u'), clippedOn('a')] }, [
+        'r',
+        'u',
+      ]),
+    ).toBe(false)
+  })
+})
+
+describe('a structural step', () => {
+  // Refused there, it still entered the history as a step that changed nothing.
+  it('is not done when its rule refuses the stack a redo hands it', () => {
+    const step = restructure(
+      'canvas:x',
+      state => ({ ...state, width: 1 }),
+      () => true,
+    )
+
+    expect(step.apply(DEFAULT_CANVAS)).toBe(DEFAULT_CANVAS)
+    expect(step.failed?.()).toBe(true)
+  })
+
+  // Given back whole, the stack before the merge armed the layer armed then and unfolded what was
+  // folded since — written outside the history, which ⌘Z never takes back.
+  it('gives its stack back, keeping the armed layer and the folds made since', () => {
+    const group = groupLayer('g', 'Group', [pixelLayer('child', 'Child')])
+    const state: CanvasState = {
+      ...DEFAULT_CANVAS,
+      layers: [pixelLayer('base', 'Base'), pixelLayer('ink', 'Ink'), group],
+      activeLayerId: 'ink',
+    }
+    const merge = mergeDown('ink')
+    const since = selectLayer(collapseLayer(merge.apply(state), 'g', true), 'child')
+
+    const back = merge.revert(since)
+
+    expect(back.layers.map(layer => layer.id)).toEqual(['base', 'ink', 'g'])
+    const folds = layerById(back, 'g')
+    expect(folds && folded(folds)).toBe(true)
+    expect(back.activeLayerId).toBe('child')
+  })
+
+  // Merged under a held gesture, two quarter turns were one step whose undo turned back once.
+  it('never merges two turns into one step', () => {
+    const port = { sync: () => undefined, turn: () => undefined }
+    let [state, history] = run(DEFAULT_CANVAS, emptyHistory(), rotateImage(true, port))
+    ;[state, history] = runCoalescing(state, history, rotateImage(true, port))
+
+    expect(history.past).toHaveLength(2)
   })
 })

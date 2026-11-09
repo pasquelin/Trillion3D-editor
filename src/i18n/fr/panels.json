@@ -241,6 +241,7 @@
       "layerBox": "Redimensionner le cadre d’un texte"
     },
     "startOf": "Ouverture de {{name}}",
-    "codeOwn": "L’éditeur de code garde son propre historique : ⌘Z et ⇧⌘Z dans le texte. Ci-dessous, celui de la scène."
+    "codeOwn": "L’éditeur de code garde son propre historique : ⌘Z et ⇧⌘Z dans le texte. Ci-dessous, celui de la scène.",
+    "stopped": "{{path}} : une étape n’a pas pu être annulée ou rétablie ; les étapes au-delà ont été retirées."
   }
 }

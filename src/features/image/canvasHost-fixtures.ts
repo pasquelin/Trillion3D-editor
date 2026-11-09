@@ -1,4 +1,12 @@
+import { encodePng } from '@shared/domain/png'
 import type { CanvasHost } from './canvasHosts'
+
+/** A picture of `width` × `height`, as a PNG's bytes, every pixel `red`. */
+export function picture(width: number, height: number, red = 255): Uint8Array<ArrayBuffer> {
+  const pixels = new Uint8ClampedArray(width * height * 4)
+  for (let at = 0; at < pixels.length; at += 4) pixels.set([red, 0, 0, 255], at)
+  return new Uint8Array(encodePng({ width, height, pixels }))
+}
 
 /**
  * An engine double for the suites: jsdom has no WebGL, so the image actions are tested against
@@ -14,7 +22,7 @@ export function fakeCanvasHost(calls: HostCalls = [], over: Partial<CanvasHost> 
       return answer
     }
   return {
-    flatten: async () => new Uint8Array(0),
+    flatten: async (...args) => (calls.push({ name: 'flatten', args }), new Uint8Array(0)),
     pixelSnapshots: async () => [],
     restorePixels: note('restorePixels', true),
     strokeAlong: note('strokeAlong', null),
@@ -23,10 +31,16 @@ export function fakeCanvasHost(calls: HostCalls = [], over: Partial<CanvasHost> 
     handsFree: async () => true,
     keepSurfaces: note('keepSurfaces', 'kept'),
     restoreSurfaces: note('restoreSurfaces', true),
+    holdsSurfaces: () => true,
+    holdStep: () => () => undefined,
     releaseSteps: note('releaseSteps', undefined),
-    mergeInto: note('mergeInto', undefined),
-    flattenInto: note('flattenInto', undefined),
+    stepTo: () => undefined,
+    mergeReady: () => null,
+    mergeInto: note('mergeInto', null),
+    flattenReady: () => null,
+    flattenInto: note('flattenInto', null),
     copyInto: note('copyInto', undefined),
+    dropPictures: note('dropPictures', undefined),
     cropSurfaces: note('cropSurfaces', undefined),
     recutSurfaces: note('recutSurfaces', undefined),
     resampleSurfaces: note('resampleSurfaces', undefined),
@@ -40,6 +54,7 @@ export function fakeCanvasHost(calls: HostCalls = [], over: Partial<CanvasHost> 
     invertMask: note('invertMask', true),
     layerPictures: () => [],
     flattenedPixels: () => ({ width: 1, height: 1, pixels: new Uint8ClampedArray(4) }),
+    gradesPixels: () => true,
     ...over,
   }
 }

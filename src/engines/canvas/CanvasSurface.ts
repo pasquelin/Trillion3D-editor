@@ -8,10 +8,18 @@ import type { Point } from '../core/geometry'
 import { RULER_SIZE, type OverlayScene, type PendingShape, type ToolChrome } from './CanvasOverlay'
 import { fitTo, toDocument } from './viewport'
 import { shapePaint } from './shapeGeometry'
-import { RULER_FAMILY, RULER_FONT_SIZE, readColors, released } from './canvasEngineSupport2'
+import {
+  isDabTool,
+  RULER_FAMILY,
+  RULER_FONT_SIZE,
+  readColors,
+  released,
+} from './canvasEngineSupport2'
 import { CanvasEditing } from './CanvasEditing'
 
 export abstract class CanvasSurface extends CanvasEditing {
+  protected abstract disposeStrokes(): void
+
   protected abstract readonly onPointerDown: (event: PointerEvent) => void
 
   protected abstract readonly onDoubleClick: (event: MouseEvent) => void
@@ -65,6 +73,8 @@ export abstract class CanvasSurface extends CanvasEditing {
     cancelAnimationFrame(this.selectionFrame)
     cancelAnimationFrame(this.cropFrame)
     this.overlay.dispose()
+    // Before its recording goes: the stroke lays that recording's photographs back.
+    this.abandonStroke()
     this.patches?.dispose()
     this.patches = null
     this.releaseLoadedPictures()
@@ -91,6 +101,8 @@ export abstract class CanvasSurface extends CanvasEditing {
   }
 
   private disposeSurfaces(): void {
+    // Their nodes and passes first, before the textures and the renderer they draw with go.
+    this.disposeGradings()
     this.applied = null
     for (const surface of this.surfaces.values()) surface.texture.destroy(true)
     this.surfaces.clear()
@@ -116,46 +128,9 @@ export abstract class CanvasSurface extends CanvasEditing {
     this.pendingPictures.clear()
     this.drawings.clear()
     this.dropClipping()
-    this.dropSampling()
-    this.dropLocking()
-    this.isolation?.destroy()
-    this.isolation = null
-    this.stamp.destroy()
-    // The filter is not the stamp's to free: it is held here, and a destroyed Graphics takes
-    // only what it made itself.
-    for (const pass of this.softener) pass.destroy()
-  }
-
-  /** Lets go of what a gesture's writes put the alpha back with, the gesture being over. */
-  protected dropLocking(): void {
-    const locking = this.locking
-    this.locking = null
-    if (!locking) return
-    // The reader's texture is a surface: not its to free.
-    locking.sheet.destroy({ children: true, texture: false, textureSource: false })
-    locking.reader.destroy({ texture: false, textureSource: false })
-    locking.pass.destroy()
-    locking.before?.destroy(true)
-    locking.after?.destroy(true)
-  }
-
-  /**
-   * Lets go of what a stroke that reads its surface laid its dabs with — its nodes, its textures,
-   * the pass it drew through — the stroke being over.
-   */
-  protected dropSampling(): void {
-    const sampling = this.sampling
-    this.sampling = null
-    if (!sampling) return
-    // The textures are not the sprites' to free — the reader's is the surface itself: they go
-    // below, each once.
-    const nodes = { children: true, texture: false, textureSource: false }
-    sampling.masked.destroy(nodes)
-    sampling.content.destroy(nodes)
-    sampling.reader.destroy(nodes)
-    sampling.cut?.destroy()
-    for (const filter of sampling.rework?.filters ?? []) filter.destroy()
-    for (const held of [sampling.scratch, sampling.disc, sampling.patch]) held?.destroy(true)
+    // A stroke still open when the engine goes: what it holds is freed, and nothing is recorded.
+    this.disposeStrokes()
+    this.straightening.destroy()
   }
 
   protected readPalette(canvas: HTMLCanvasElement): void {
@@ -194,7 +169,7 @@ export abstract class CanvasSurface extends CanvasEditing {
       overflowing: this.overflowing.has(this.state?.activeLayerId ?? ''),
       selection: this.selection,
       marquee: this.marquee,
-      brushMark: this.pointer && this.ringed() && !this.refuses() ? this.brushMark() : null,
+      brushMark: this.pointer && isDabTool(this.tool) && !this.refuses() ? this.brushMark() : null,
       gradient: this.gesture.kind === 'gradient' ? this.gesture : null,
       cloneSource: this.cloneMark(),
     }
@@ -206,7 +181,8 @@ export abstract class CanvasSurface extends CanvasEditing {
    */
   private cloneMark(): Point | null {
     if (this.tool !== 'clone') return null
-    if (this.sampling) return this.sampling.at
+    const stroke = this.stroking
+    if (stroke?.kind === 'lay' && stroke.clone) return stroke.clone.at
     const offset = this.cloneOffset
     if (!offset || !this.pointer) return this.cloneSource
     const under = toDocument(this.view.viewport, this.pointer)

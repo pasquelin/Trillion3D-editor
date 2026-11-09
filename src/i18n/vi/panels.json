@@ -241,6 +241,7 @@
       "layerBox": "Đổi kích thước khung của một khung chữ"
     },
     "startOf": "Đã mở {{name}}",
-    "codeOwn": "Trình soạn thảo mã có lịch sử riêng: ⌘Z và ⇧⌘Z trong văn bản. Bên dưới là lịch sử của cảnh."
+    "codeOwn": "Trình soạn thảo mã có lịch sử riêng: ⌘Z và ⇧⌘Z trong văn bản. Bên dưới là lịch sử của cảnh.",
+    "stopped": "{{path}}: không thể hoàn tác hoặc làm lại một bước; các bước nằm phía bên kia của bước đó theo chiều thao tác đã bị bỏ."
   }
 }

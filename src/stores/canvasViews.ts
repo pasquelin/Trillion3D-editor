@@ -7,11 +7,13 @@ import type { CanvasSelection } from '@/engines/canvas/canvasSelection'
 import {
   allLayers,
   DEFAULT_SHAPE_SIDES,
+  adjustmentsOf,
   layerById,
   pickedInOrder,
   WHITE,
   type CanvasState,
   type Layer,
+  type LayerAdjustment,
   type Rect,
   type TextLayer,
 } from '@/engines/canvas/canvasState'
@@ -27,6 +29,7 @@ import {
 import { sameSize, type Size } from '@/engines/core/geometry'
 import { DEFAULT_MODES, groupOf, type ImageToolId } from '@/features/image/imageTools'
 import { samePicks } from '@/helpers/selection'
+import { useCanvases } from './canvases'
 
 const NO_HOST: Size = { width: 0, height: 0 }
 
@@ -106,6 +109,12 @@ type PictureSession = {
    * like the marquee: ⌘Z never gives one back.
    */
   layers?: readonly string[]
+  /**
+   * The adjustment picked under the active layer in the Layers panel, which Details then shows
+   * (`pickedAdjustmentOf`). Absent, the layer itself is. Let go as soon as another layer is armed,
+   * however — even its own again by an undo — or the adjustment leaves it (`letGoOfStalePicks`).
+   */
+  adjustment?: string
 }
 
 type CanvasViewsState = {
@@ -136,6 +145,8 @@ type CanvasViewsState = {
   setThumbnails: (path: string, thumbnails: Readonly<Record<string, LayerThumbnails>>) => void
   /** The layers picked, the one to arm last. */
   setPickedLayers: (path: string, layerIds: readonly string[]) => void
+  /** An adjustment of the active layer picked, or none. */
+  setPickedAdjustment: (path: string, adjustmentId: string | null) => void
   /** The picture's tab closed: how it was looked at goes with it. */
   forget: (path: string) => void
   /** Its file moved: the view, the tool and the brush follow it. */
@@ -231,6 +242,15 @@ export const useCanvasViews = create<CanvasViewsState>()(set => {
         samePicks(session.layers ?? [], layerIds) ? session : { ...session, layers: layerIds },
       ),
 
+    setPickedAdjustment: (path, adjustmentId) =>
+      write(path, session =>
+        (session.adjustment ?? null) === adjustmentId
+          ? session
+          : adjustmentId === null
+            ? withoutKey(session, 'adjustment')
+            : { ...session, adjustment: adjustmentId },
+      ),
+
     forget: path => set(state => ({ sessions: withoutKey(state.sessions, path) })),
 
     move: (from, to) =>
@@ -318,3 +338,45 @@ export function picksOf(state: Readable, path: string, stack: PickedStack): read
  */
 export const pickedInOrderOf = (state: Readable, path: string, stack: PickedStack): Layer[] =>
   pickedInOrder(stack, picksOf(state, path, stack))
+
+/** An adjustment picked, with the layer that carries it. */
+type PickedAdjustment = { layer: Layer; adjustment: LayerAdjustment }
+
+/**
+ * The adjustment picked in `path`'s Layers panel, with its layer: one of the active layer's, while
+ * that layer still carries it. A pick its layer no longer backs was let go already
+ * (`letGoOfStalePicks`): the layer or the adjustment coming back does not bring it back.
+ */
+export function pickedAdjustmentOf(
+  state: Readable,
+  path: string,
+  stack: PickedStack,
+): PickedAdjustment | null {
+  const held = state.sessions[path]?.adjustment
+  const layer = held === undefined ? null : layerById(stack, stack.activeLayerId)
+  const adjustment = layer && adjustmentsOf(layer).find(one => one.id === held)
+  return layer && adjustment ? { layer, adjustment } : null
+}
+
+/**
+ * Lets go of the adjustment picked in a picture as soon as the stack stops backing it, by whatever
+ * route: another layer armed — a click, an agent, an undo of the layer added over it — or the
+ * adjustment gone — deleted, or its adding undone. Read back from the stack alone, the layer armed
+ * again or a redo would bring the old pick back with it: Details showing it, and Delete taking it
+ * instead of the layer.
+ */
+function letGoOfStalePicks(): void {
+  useCanvases.subscribe((now, before) => {
+    const views = useCanvasViews.getState()
+    for (const [path, entry] of Object.entries(now.entries)) {
+      const was = before.entries[path]
+      if (!was || was.state === entry.state || views.sessions[path]?.adjustment === undefined)
+        continue
+      const armed = was.state.activeLayerId !== entry.state.activeLayerId
+      if (armed || !pickedAdjustmentOf(views, path, entry.state))
+        views.setPickedAdjustment(path, null)
+    }
+  })
+}
+
+letGoOfStalePicks()

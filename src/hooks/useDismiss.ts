@@ -1,17 +1,10 @@
 import { useEffect, type RefObject } from 'react'
-import { portalAnchorAbove, portalOpenInside } from '@/components/portalAnchors'
+import { portalOpenInside, raisedChain } from '@/components/portalAnchors'
 import { isComposing } from '@/helpers/composition'
 
 // 🛑 Through the surfaces a press crossed, not the DOM alone — see `portalAnchors.ts`.
-function inside(target: Node, surface: HTMLElement | null, opener?: HTMLElement | null): boolean {
-  let node: Node | null = target
-  while (node) {
-    if (surface?.contains(node) || opener?.contains(node)) return true
-    node = portalAnchorAbove(node)
-  }
-
-  return false
-}
+const inside = (target: Node, surface: HTMLElement | null, opener?: HTMLElement | null): boolean =>
+  raisedChain(target).some(node => surface?.contains(node) || opener?.contains(node))
 
 /**
  * `pointerdown` in capture, not `click`: a surface that survives until mouseup stays under the

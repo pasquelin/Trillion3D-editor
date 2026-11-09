@@ -241,6 +241,7 @@
       "layerBox": "Redimensionar el marco de un texto"
     },
     "startOf": "Apertura de {{name}}",
-    "codeOwn": "El editor de código conserva su propio historial: ⌘Z y ⇧⌘Z dentro del texto. Abajo, el de la escena."
+    "codeOwn": "El editor de código conserva su propio historial: ⌘Z y ⇧⌘Z dentro del texto. Abajo, el de la escena.",
+    "stopped": "{{path}}: no se pudo deshacer ni rehacer un paso; los pasos más allá de él se retiraron."
   }
 }

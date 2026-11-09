@@ -1,22 +1,48 @@
 import type { CanvasSelection } from '@/engines/canvas/canvasSelection'
 import {
+  carriesAdjustments,
   canRemoveLayers,
+  holdsAdjustments,
   holdsPixels,
   IDENTITY,
   isGroup,
   layerBelow,
   layerById,
   pickedInOrder,
+  shownLayers,
   type CanvasState,
   type Layer,
 } from '@/engines/canvas/canvasState'
+import {
+  groupRelooks,
+  mergeDownRelooks,
+  mergedOf,
+  mergeRelooks,
+  ungroupRelooks,
+} from '@/engines/canvas/commandsStructure'
 import type { PaintSurface } from '@/engines/canvas/canvasEngineSupport1'
-import { paintRefusal, type PaintRefusal } from '@/engines/canvas/paintRule'
+import {
+  composedRule,
+  gradeRefusal,
+  mergeRule,
+  paintRefusal,
+  psdReads,
+  runsGrading,
+  type PaintRefusal,
+} from '@/engines/canvas/paintRule'
 import { selectsWith } from '@/engines/canvas/canvasTool'
 import { sameSize, type Size } from '@/engines/core/geometry'
 import { sameValues } from '@/helpers/objects'
 import { i18n } from '@/i18n/i18n'
-import { cropFrameOf, picksOf, selectionOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
+import {
+  cropFrameOf,
+  pickedAdjustmentOf,
+  picksOf,
+  selectionOf,
+  toolOf,
+  useCanvasViews,
+} from '@/stores/canvasViews'
+import { gradesPixelsAt } from './canvasHosts'
 import { MAX_PICTURE_SIDE } from './imageFiles'
 import { engineToolOf } from './imageTools'
 import { sizeWanted } from './pictureSize'
@@ -42,6 +68,14 @@ type LayerRefusal =
   | 'removeLast'
   | 'notGroup'
   | 'mergeKind'
+  | 'adjustNone'
+  | 'noAdjustment'
+  | 'ungroupLook'
+  | 'mergeLook'
+  | 'groupLook'
+  | 'mergeHidden'
+  | 'mergeCrushed'
+  | 'mergeLocked'
 
 /** What a menu's tooltip says of each, in the words of what to do first. */
 export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
@@ -54,6 +88,7 @@ export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
   readNoPixels: 'layers.readNoPixels',
   paintCrushed: 'layers.paintCrushed',
   paintBusy: 'layers.paintBusy',
+  paintNoWebGL: 'layers.paintNoWebGL',
   readBusy: 'layers.readBusy',
   noMask: 'layers.noMask',
   maskTaken: 'layers.maskTaken',
@@ -69,6 +104,16 @@ export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
   removeLast: 'layers.removeLast',
   notGroup: 'layers.ungroupNone',
   mergeKind: 'layers.mergeKind',
+  adjustNone: 'adjustment.noneOn',
+  noAdjustment: 'adjustment.noneSelected',
+  ungroupLook: 'layers.ungroupLook',
+  mergeLook: 'layers.mergeLook',
+  groupLook: 'layers.groupLook',
+  mergeHidden: 'layers.mergeHidden',
+  mergeCrushed: 'layers.mergeCrushed',
+  mergeLocked: 'layers.mergeLocked',
+  mergeBlend: 'layers.mergeBlend',
+  gradeNoWebGL: 'layers.gradeNoWebGL',
 }
 
 /** Why an edit of several layers cannot run, and whom it names: one of them, all, or none. */
@@ -107,6 +152,7 @@ function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer[] | nu
     readNoPixels: `${name} is a group or an adjustment layer, with no pixels of its own to select a colour from`,
     paintCrushed: `${name}, or a group it is in, is scaled to nothing on one side: its pixels cannot be reached until both have a width and a height again`,
     paintBusy: `Nothing was painted on ${name}: a gesture by hand in its tab was still under way after ${GESTURE_WAIT / 1000} s, or its pixels were not read yet`,
+    paintNoWebGL: `Nothing was painted on ${name}: the browser of its tab gave the image editor no WebGL 2, which every stroke and fill is laid with — turn hardware acceleration on, or use a browser with WebGL 2`,
     readBusy: `No colour was read on ${name}: its pixels were not up in its tab yet — try again in a moment`,
     noMask: `${name} has no mask: add one first (image.addMask)`,
     maskTaken: `${name} already has a mask: change it, or delete it first`,
@@ -122,6 +168,17 @@ function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer[] | nu
     removeLast: `Deleting ${name} would leave no layer to paint on: a picture keeps at least one`,
     notGroup: `${name} is not a group: only groups are taken apart`,
     mergeKind: `${name} is a group or an adjustment layer: only pixel, text and shape layers merge`,
+    adjustNone: `${name} is an adjustment layer, a grading itself: add the adjustment to a pixel, text or shape layer, or to a group`,
+    noAdjustment:
+      'No adjustment of a layer is selected: name one with layerId and adjustmentId (image.get lists each layer’s adjustments), or select one in the Layers panel',
+    ungroupLook: `${name} changes how its layers are seen — its shown adjustments, its opacity, blend or mask, an adjustment layer inside it, or its being hidden: taken apart, the picture would change — make it neutral first (image.setLayer, image.removeAdjustment, image.removeLayer)`,
+    mergeLook: `${name}: these layers are not seen the same way — through a group’s adjustments, opacity, blend, mask or visibility, an adjustment layer, or a clip — or would not be where the merged layer would land: merged, the picture would change — merge layers seen the same way, or change what sets them apart first`,
+    groupLook: `${name}: these layers are not seen the same way — through a group’s adjustments, opacity, blend, mask or visibility, an adjustment layer, or a clip — or would not be where the new group would go: grouped, the picture would change — group layers seen the same way, or change what sets them apart first`,
+    mergeHidden: `${name}: a merge takes shown layers only, two at least — a hidden one never goes into it, nor leaves the stack unseen; show it first (image.setLayer visible)`,
+    mergeCrushed: `${name}, the layer the merge draws into, or a group it is in, is scaled to nothing on one side: give it back a width and a height first (image.setLayer scaleX, scaleY)`,
+    mergeLocked: `${name}, the layer the merge draws into, has its pixels locked: unlock them first (image.setLayer locked)`,
+    mergeBlend: `${name}, the layer the merge draws into, is in a blend other than normal: how it looks depends on what is under it, which its pixels cannot keep — set its blend to normal first (image.setLayer blend)`,
+    gradeNoWebGL: `${name} carries adjustments, which the browser of its tab cannot draw into pixels nor read as they show: it gave the image editor no WebGL 2 — turn hardware acceleration on, or use a browser with WebGL 2`,
   }
   return said[refusal]
 }
@@ -172,20 +229,74 @@ function removeRefusal(
 }
 
 /**
- * `image.mergeDown`: one layer, into the one under it at its level, both with pixels of their own;
- * several, into one, each with pixels of its own.
+ * `image.mergeDown`: one layer, into the one under it at its level, both shown, with pixels of
+ * their own; several, the shown ones into one, each with pixels of its own, at least two shown —
+ * then the merge's own rules, as its command reads them (`mergeRule`, `mergeRelooks`).
  */
-function mergeRefusal(
-  state: Pick<CanvasState, 'layers'>,
+function mergeRowRefusal(
+  path: string,
+  state: CanvasState,
   layers: readonly Layer[],
 ): Refused | null {
   const [layer, ...others] = layers
   if (layer && others.length === 0) {
     const below = layerBelow(state.layers, layer.id)
     if (!below) return { refusal: 'mergeNone', layer }
-    return holdsPixels(layer) && holdsPixels(below) ? null : { refusal: 'mergeNoPixels', layer }
+    if (!holdsPixels(layer) || !holdsPixels(below)) return { refusal: 'mergeNoPixels', layer }
+    const relooks = mergeDownRelooks(state, layer.id)
+    if (relooks === null) return { refusal: 'mergeHidden', layer: [below, layer] }
+    if (relooks) return { refusal: 'mergeLook', layer: [below, layer] }
+    return mergeRuled(path, state, below, [layer])
   }
-  return firstRefused(layers, one => (holdsPixels(one) ? null : 'mergeKind'))
+  const kind = firstRefused(layers, one => (holdsPixels(one) ? null : 'mergeKind'))
+  if (kind) return kind
+  const ids = layers.map(one => one.id)
+  const [bottom, ...above] = mergedOf(state, ids)
+  if (!bottom || above.length === 0) return { refusal: 'mergeHidden', layer: layers }
+  if (mergeRelooks(state, ids)) return { refusal: 'mergeLook', layer: layers }
+  return mergeRuled(path, state, bottom, above)
+}
+
+/** What the merge's rule refuses of the lower layer alone, which it names, in the merge's words. */
+const OF_BELOW: Partial<Record<PaintRefusal, LayerRefusal>> = {
+  paintCrushed: 'mergeCrushed',
+  paintLocked: 'mergeLocked',
+  mergeBlend: 'mergeBlend',
+}
+
+/**
+ * The merge's own rule (`mergeRule`) of the shown layers it draws, `below` the one the others are
+ * drawn into: refused for what that one is — crushed, locked, in another blend —, it alone is
+ * named.
+ */
+function mergeRuled(
+  path: string,
+  state: CanvasState,
+  below: Layer,
+  above: readonly Layer[],
+): Refused | null {
+  const ids = above.map(one => one.id)
+  const refusal = mergeRule(state, below.id, ids, gradesPixelsAt(path))
+  const ofBelow = refusal && OF_BELOW[refusal]
+  return ofBelow ? { refusal: ofBelow, layer: below } : ruled(refusal, [below, ...above])
+}
+
+/** `image.groupLayers`: some layers, gathered where the topmost stands, none regraded. */
+function groupRefusal(state: CanvasState, layers: readonly Layer[]): Refused | null {
+  const some = someLayers(layers)
+  if (some) return some
+  const ids = layers.map(one => one.id)
+  return groupRelooks(state, ids) ? { refusal: 'groupLook', layer: layers } : null
+}
+
+/**
+ * A pure rule's refusal (`mergeRule`, `composedRule`, `gradeRefusal`) as a row's, naming the
+ * layers that grade when grading is the reason, else `layers`.
+ */
+function ruled(refusal: PaintRefusal | null, layers: readonly Layer[]): Refused | null {
+  if (!refusal) return null
+  const named = refusal === 'gradeNoWebGL' ? layers.filter(runsGrading) : layers
+  return { refusal, layer: named.length === 1 ? (named[0] ?? null) : named }
 }
 
 /**
@@ -197,6 +308,14 @@ function addMaskRefusal(layer: Layer | null): LayerRefusal | null {
   if (!holdsPixels(layer)) return 'maskless'
   return layer.mask ? 'maskTaken' : null
 }
+
+/** `image.addAdjustment`: a layer that draws, which its adjustment grades (`holdsAdjustments`). */
+const addAdjustmentRefusal = (layer: Layer | null): LayerRefusal | null =>
+  !layer ? 'noLayer' : holdsAdjustments(layer) ? null : 'adjustNone'
+
+/** What a key or a button aimed at « the selected adjustment » needs: one picked in the panel. */
+const pickedAdjustmentRefusal = (path: string, state: CanvasState): LayerRefusal | null =>
+  pickedAdjustmentOf(useCanvasViews.getState(), path, state) ? null : 'noAdjustment'
 
 /** What changes a mask — its switches, deleting it, showing it alone, painting it: needs one. */
 export const maskRefusal = (layer: Layer | null): LayerRefusal | null =>
@@ -229,8 +348,9 @@ export function nudgedSelection(path: string): CanvasSelection {
 }
 
 /**
- * A layer drawn as a flat picture shows it: shown, opaque, normal, unmasked, unclipped, unmoved.
- * What it is called and what it locks are not drawn — a save asks those apart (`needsLayers`).
+ * A layer drawn as a flat picture shows it: shown, opaque, normal, unmasked, unclipped, without an
+ * adjustment, unmoved. What it is called and what it locks are not drawn — a save asks those apart
+ * (`needsLayers`).
  */
 export const drawsPlain = (layer: Layer): boolean =>
   layer.kind === 'pixel' &&
@@ -240,6 +360,7 @@ export const drawsPlain = (layer: Layer): boolean =>
   layer.blend === 'normal' &&
   !layer.mask &&
   !layer.clipped &&
+  !carriesAdjustments(layer) &&
   sameValues(layer.transform, IDENTITY)
 
 /** `image.flatten`: anything but the one plain layer it would leave. */
@@ -299,6 +420,13 @@ type PictureOperation = {
   rule?: (held: Held) => LayerRefusal | Refused | null
 }
 
+/**
+ * The picture composed as the screen shows it, its gradings drawn in — a flatten, a flat export:
+ * refused where the page cannot compile them (`composedRule`), naming the layers that grade.
+ */
+const composedRefusal = ({ path, state }: Held): Refused | null =>
+  ruled(composedRule(state, gradesPixelsAt(path)), shownLayers(state.layers))
+
 /** Image size by a factor, refused as `image.resizeImage` refuses the size it would ask for. */
 const scaling = (scale: number): PictureOperation => ({
   action: 'image.resizeImage',
@@ -332,17 +460,34 @@ const PICTURE_OPERATIONS = {
     action: 'image.removeLayer',
     rule: ({ state, layers }) => removeRefusal(state, layers),
   },
-  group: { action: 'image.groupLayers', rule: ({ layers }) => someLayers(layers) },
+  group: { action: 'image.groupLayers', rule: ({ state, layers }) => groupRefusal(state, layers) },
   ungroup: {
     action: 'image.ungroupLayer',
     takes: ungroupedOf,
-    rule: ({ layers }) => firstRefused(layers, layer => (isGroup(layer) ? null : 'notGroup')),
+    rule: ({ state, layers }) =>
+      firstRefused(layers, layer =>
+        !isGroup(layer) ? 'notGroup' : ungroupRelooks(state, layer.id) ? 'ungroupLook' : null,
+      ),
   },
   mergeDown: {
     action: 'image.mergeDown',
-    rule: ({ state, layers }) => mergeRefusal(state, layers),
+    rule: ({ path, state, layers }) => mergeRowRefusal(path, state, layers),
   },
-  flatten: { action: 'image.flatten', rule: ({ state }) => flattenRefusal(state) },
+  flatten: {
+    action: 'image.flatten',
+    rule: held => flattenRefusal(held.state) ?? composedRefusal(held),
+  },
+  exportPng: { action: 'image.exportPng', rule: composedRefusal },
+  exportJpeg: { action: 'image.exportJpeg', rule: composedRefusal },
+  exportWebp: { action: 'image.exportWebp', rule: composedRefusal },
+  // Each layer graded into its pixels; the picture, as the screen composes it.
+  exportPsd: {
+    action: 'image.exportPsd',
+    rule: ({ path, state }) => {
+      const read = psdReads(state)
+      return ruled(gradeRefusal(read, gradesPixelsAt(path)), read)
+    },
+  },
   invertSelection: { action: 'image.invertSelection', rule: ({ path }) => selectionRefusal(path) },
   fill: {
     action: 'image.fill',
@@ -377,6 +522,14 @@ const PICTURE_OPERATIONS = {
   deleteMask: {
     action: 'image.deleteMask',
     rule: ({ layer }) => naming(layer, maskRefusal(layer)),
+  },
+  addAdjustment: {
+    action: 'image.addAdjustment',
+    rule: ({ layer }) => naming(layer, addAdjustmentRefusal(layer)),
+  },
+  removeAdjustment: {
+    action: 'image.removeAdjustment',
+    rule: ({ path, state }) => pickedAdjustmentRefusal(path, state),
   },
 } satisfies Record<string, PictureOperation>
 

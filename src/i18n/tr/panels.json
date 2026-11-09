@@ -241,6 +241,7 @@
       "layerBox": "Bir metnin çerçevesini yeniden boyutlandırma"
     },
     "startOf": "{{name}} açılışı",
-    "codeOwn": "Kod düzenleyicinin kendi geçmişi var: metinde ⌘Z ve ⇧⌘Z. Aşağıda sahnenin geçmişi."
+    "codeOwn": "Kod düzenleyicinin kendi geçmişi var: metinde ⌘Z ve ⇧⌘Z. Aşağıda sahnenin geçmişi.",
+    "stopped": "{{path}}: bir adım geri alınamadı ya da yeniden uygulanamadı; bu adımın ötesindeki adımlar kaldırıldı."
   }
 }

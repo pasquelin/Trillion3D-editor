@@ -499,7 +499,11 @@
       "exportJpeg": "Ein Bild als JPEG exportieren",
       "exportWebp": "Ein Bild als WebP exportieren",
       "exportPsd": "Ein Bild als PSD exportieren",
-      "setAdjustment": "Eine Einstellungsebene einstellen",
+      "setAdjustment": "Eine Einstellung einer Ebene einstellen",
+      "addAdjustment": "Einer Ebene eine Einstellung hinzufügen",
+      "removeAdjustment": "Eine Einstellung einer Ebene löschen",
+      "moveAdjustment": "Eine Einstellung einer Ebene verschieben",
+      "selectAdjustment": "Eine Einstellung einer Ebene auswählen",
       "rotate": "Ein Bild drehen",
       "flip": "Ein Bild oder Ebenen spiegeln",
       "resizeImage": "Die Größe eines Bilds ändern (neu abtasten)"

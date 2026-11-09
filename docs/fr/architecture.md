@@ -301,43 +301,273 @@ l'outil le vise (`paintsMask`, `setPaintTarget`), en gris (`greyOf`), la gomme e
 gris de la couleur d'arrière-plan (`laidOn`) ; la vue « afficher seul » est un sprite du masque
 posé sur l'image, sous les groupes du calque comme le masque qu'il porte (`surfaceMatrix`).
 
-Le tampon, le flou et la netteté lisent leur surface à chaque touche du pinceau
-(`beginSampling`, `sampledDab`) : la région sous la touche, recopiée dans une texture de travail
-gardée le temps du trait (une texture ne se dessine pas dans elle-même), jamais la surface entière.
-Le tampon pose ce qu'il lit par-dessus, sous le disque. Le flou et la netteté le passent par leur
-filtre (`retouchFilter.ts`) puis le posent à la place de l'ancien : `ancien × (1 − m) + filtré × m`,
-m le disque pondéré, en deux temps exacts en alpha prémultiplié — le disque en mode `erase`, puis le
-filtré déjà multiplié par m en mode `add` ; ils lisent à chaque touche, et s'accumulent donc. Le
-flou, comme le bord doux du pinceau, est un gaussien de l'éditeur en deux passes (`gaussian.ts`) et
-non le `BlurFilter` de Pixi : sur un vrai GPU, celui-ci lit au-delà de ce qu'on lui donne (la marge
-de la texture du pool où il dessine, vide ou périmée), ce qui mangeait l'alpha d'une bande du flou et
-laissait des cadres autour d'un trait doux. Chaque échantillon y est borné à l'entrée.
+Un trait (`CanvasStrokes.ts`) s'ouvre à l'appui (`openStroke`), avec son enregistrement, et garde
+jusqu'au relâchement sa cible, son outil, sa brosse et son intensité (`Stroke`, `StrokeSettings`).
+Ce sont ceux de la main, ou ceux qu'un appel nomme (`layAlong`) : un trait par appel ne touche
+jamais l'outil, la brosse ni l'intensité de la main. Une brosse ou une intensité changée en cours de
+trait (`setBrush`, `setStrength`) vaut dès la touche suivante. Un trait a une seule fin
+(`endStroke`) : le relâchement, ou la fin de l'appel, même quand une touche lève une erreur. Tant
+qu'il court, un second appui n'en ouvre pas d'autre. Des surfaces refaites sous lui (recadrage,
+taille de l'image, quart de tour, ou leur annulation : `retexture`) l'arrêtent net
+(`abandonStroke`) : sa couverture et son enregistrement nomment des tuiles de l'ancienne surface ; ce
+qu'il a posé suit la surface, rien n'est enregistré, et ses mouvements suivants ne posent rien.
+Les touches sont espacées d'un quart de la taille le long du trait, quelle que soit la vitesse de la
+main : le reste du pas passe d'un mouvement au suivant, et chaque touche tombe à un nombre entier de
+pas du début du mouvement (`dabsBetween`, `brush.ts`). Le garde-fou des traits par appel les compte
+avec la même règle, mouvement par mouvement, sans les poser (`dabsAlong`). `dab` dit s'il a écrit :
+l'écran est redessiné une fois par mouvement de la main, une fois pour tout un trait par appel. Un
+trait par appel pose ses touches par paquets de 256 (`dabsThrough`) : leur couverture s'empile en
+`max`, l'ordre n'y change rien, et des milliers de points ne coûtent plus deux passes par point. Le
+tampon garde une lecture par segment : ce qu'il pose doit pouvoir être recopié par la suite.
 
-Le verrou de transparence (`locked.alpha`, `keepsAlpha` sur la cible) passe par le seul endroit où
-tout outil écrit des pixels (`layDown`) : la région touchée est lue avant l'écriture et après, puis
-reposée en une passe — vidée (`erase`), et la couleur écrite, ramenée à pleine couverture par un
-`ColorMatrixFilter`, posée sous un masque alpha qui montre la région d'avant : la couleur nouvelle à
-l'alpha ancien (`Locking`, gardé le temps du geste). La gomme et Effacer y posent la couleur
-d'arrière-plan (`laidOn`). Les modes de fusion sont ceux que
-Pixi dessine, plus la teinte, que le moteur ajoute (`hueBlend.ts`) ; leur nom OpenRaster est dans
-`canvasBlend.ts`.
+Le pinceau, le crayon, la gomme et le tampon empilent leurs touches dans une couverture
+(`StrokeBuffer`, `strokeBuffer.ts`), comme Photoshop. Chaque touche y est posée à l'opacité du
+moment, en mode `max` : elle monte la couverture jusqu'à son opacité, jamais au-delà. Puis ce que
+les touches du mouvement ont atteint est reposé en une passe : remis tel que c'était à l'appui (la
+photo de la tuile que l'annulation a prise, `PixelPatches.before`, posée à la place de ce qui est
+là, mode `copy`), et la couverture posée une fois par-dessus, dans l'encre fixée à l'appui
+(`laidOn`), ou en `erase` pour la gomme. Un trait à 50 % reste donc à 50 %, même là où ses touches
+se recouvrent. La couverture suit la grille des tuiles de l'annulation, et les tuiles se cherchent
+touche par touche (`reach`) : chaque tuile qu'une touche atteint, avec la part que les touches du
+mouvement y couvrent ; un long mouvement en diagonale ne touche que les tuiles proches de ses
+touches, jamais les coins de sa boîte. Une passe d'empilement par tuile atteinte, une passe sur la
+surface par mouvement. Les textures des tuiles viennent de réserves du moteur (`SpareTiles`) : seize
+au plus sont gardées d'un trait à l'autre (16 Mio), les autres rendues à la fin du trait — le pool
+de Pixi garderait tout pour toujours. En RGBA et non sur un canal : la couverture est posée teintée,
+et un sprite multiplie sa couleur par sa teinte. La sélection découpe les touches au moment où elles
+s'empilent. Chaque touche est une pointe (`tipFor`) posée en sprite, dessinée une fois pour une
+forme dans les pixels de la surface. Une pointe dure porte un bord d'un texel, calculé sur la page
+(`smoothDisc`) : la couverture de chaque texel tirée de sa distance au bord de l'ellipse, comptée en
+texels quelle que soit l'échelle du calque — un disque tracé par le GPU n'aurait que sa règle de
+remplissage, chaque texel du bord plein ou vide. Le crayon et la gomme, qui ne lisent aucune dureté
+(`paintsWholePixels`), posent des pixels entiers : une pointe des texels dont le centre tombe dans
+leur disque (`wholeDisc`, une course par rangée), son centre sur la grille des texels de la surface
+(`onTexelGrid` : le centre d'un texel pour une taille impaire, un coin pour une paire) ; un disque
+lisse de 1 centré entre deux rangées n'en peindrait aucune. Une pointe douce est le disque (`disc`)
+adouci : son étalement compte des pixels du document (`spreadOf`), porté sur la surface comme son
+disque (`surfaceSpread`). Le moteur garde les deux dernières pointes dessinées (`tips`), la plus
+récente d'abord : celle de la main et celle d'un appel tiennent ensemble ; une pointe plus grande
+qu'une tuile part avec son trait.
 
-Les calques de réglage vont plus loin qu'ADS, qui n'avait que quatre curseurs. Un réglage est un
-filtre posé sur ce qui est dessous (`CanvasLayerTree.syncAdjustment`) : `layerFilters.ts` donne
-le sien à chaque genre (`gradingFor`, selon sa famille dans `KIND_PASS`, la seule table qui les
+Le tampon garde sa copie, tuile par tuile (`copyOf`) : à chaque mouvement, il lit la surface au
+décalage (ce que le trait a posé avant compris), sous l'empreinte des touches de ce mouvement
+seulement — chaque pixel qu'elles touchent, rendu entier (`footprinting`) — et la pose dans la copie
+à la place de ce qu'elle tenait là (empreinte effacée, lecture ajoutée). Un pixel garde ainsi ce que
+sa source tenait quand une touche l'a couvert pour la dernière fois : relue sur toute la couverture
+à chaque mouvement, la copie reprendrait ce que le trait vient de poser, et le trait baverait. La
+source est lue à un nombre entier de pixels : à une fraction près, elle serait rééchantillonnée, et
+là où elle recouvre ce que le trait a déjà recopié, floutée un peu plus à chaque génération. Toutes
+les lectures d'un mouvement passent avant sa première écriture ; puis, part par part, la copie est
+découpée selon la couverture (mode `destination-in`) dans la texture de travail du moteur
+(`reading`), et posée par-dessus ce que la surface tenait à l'appui. `reading` et `shaping`
+(l'empreinte) sont agrandies quand il le faut et gardées d'un trait à l'autre tant qu'elles ne
+dépassent pas une tuile (`keptSmall`). Le lecteur y pose la surface à la place de ce qui y est
+(`copy`), sans effacer d'abord : un effacement prend toute la texture, quelle que soit la vue ; il
+n'efface que quand la source du tampon sort de la surface. Le sprite qui lit est tenu par un
+conteneur (`readerOf`) : Pixi pose en `normal` le nœud qu'on lui donne à dessiner, quel que soit son
+mode, et une lecture donnée seule se poserait par-dessus ce que la texture tenait de son usage
+précédent. La doublure de Pixi des tests refuse un tel rendu. Une tuile de l'annulation se repose de
+même : un sprite en `copy` dans un conteneur (`PixelPatches.copyIn`).
+
+Le flou et la netteté travaillent touche par touche, et s'accumulent donc : la région sous la
+touche, et autour aussi loin que leurs passes lisent, passe par leurs filtres (`retouchFilter.ts`).
+Le flou la lit d'abord dans `reading` : sa dernière passe a besoin de l'original à côté de ce que la
+première en a fait (`uOld`). La netteté montre la surface elle-même, par une vue : Pixi copie
+l'entrée d'un sprite filtré avant de lier la surface où il pose. La dernière passe pèse le pixel par
+la pointe fois l'intensité, k — calculé avant toute lecture : un pixel hors de la pointe s'arrête là
+— et sort le pixel final, posé à la place de l'ancien (`copy`) : `mix(ancien, retouché, k)`, en
+alpha prémultiplié, l'ancien tel quel là où k est nul. Un seul arrondi à 8 bits. La passe réécrit
+toute la région, inchangée hors de la pointe : l'annulation la garde entière. Leur pointe et leur
+réglage sont pris une fois par appel de `dab` (`reworkAll`). Le flou, comme le bord doux du pinceau, est un gaussien de l'éditeur
+en deux passes (`gaussian.ts`) et non le `BlurFilter` de Pixi : sur un vrai GPU, celui-ci lit
+au-delà de ce qu'on lui donne (la marge de la texture du pool où il dessine, vide ou périmée), ce
+qui mangeait l'alpha d'une bande du flou et laissait des cadres autour d'un trait doux. Chaque
+échantillon y est borné à l'entrée. Chaque lecture tombe entre deux texels, que le filtrage linéaire
+pèse comme le gaussien : aucun texel n'est sauté. Leurs places et leurs poids sont calculés une fois
+par réglage (`gaussianTaps`), jamais par pixel ; ceux de la netteté sont des constantes du shader.
+Au-delà d'un écart type de 32 texels, les passes travaillent à une résolution plus grossière, d'un
+nombre entier de fois (`coarserOf`) : Pixi arrondit à ce grain la boîte où une passe écrit, et la
+région lue l'est aussi (`alignedTo`), sans quoi la dernière passe écrirait au-delà de ce que
+l'annulation a photographié.
+
+Toutes les passes de la toile s'ouvrent sur le même prélude (`FRAGMENT_PRELUDE`,
+`shaderPrelude.ts`) : GLSL ES 3.00, nommé en première ligne — sans lui, Pixi compile en ES 1.00, où
+un tableau constant ou une boucle sur un tableau d'uniformes échoue, et la passe pose du noir —, en
+pleine précision, et ce qu'une passe reçoit. `shaderPrelude.test.ts` construit chacune et le
+vérifie. La relecture d'une surface (`readback.ts` : enregistrer, la pipette, la baguette) la rend
+droite sur le GPU, par la passe que le moteur garde (`straighteningPass`), dans une texture à elle,
+avant de la lire : une boucle sur chaque octet, sur le fil de la page, parcourrait un quart de
+gigaoctet à chaque enregistrement d'un calque de 8192². WebGL 1, qui ne compile pas le GLSL ES 3.00,
+la rend droite sur la page ; WebGPU la rend déjà droite.
+
+Le verrou de transparence (`locked.alpha`, `keepsAlpha` sur la cible) se fait dans l'écriture même :
+toute écriture sur la cible a le même mode (`blendOf`), `source-atop`
+(`KEEPING_ALPHA`) sur un calque verrouillé, la couleur posée à l'alpha que chaque pixel avait. Rien
+n'est relu, ni avant ni après. Ce mode, `destination-in` et `copy` sont ajoutés à l'état WebGL de
+Pixi au montage, et de nouveau après une perte de contexte (`registerStrokeBlends`,
+`strokeBlends.ts`) : le moteur des images demande WebGL (`preference: 'webgl'`) et, s'il obtient un
+autre moteur de rendu ou WebGL 1, le journal le dit une fois par session et toute écriture est
+refusée (`paintNoWebGL`, grisée et expliquée comme les autres refus) : sans ces modes, devenus
+`normal`, ni les passes en GLSL ES 3.00, une écriture abîmerait le calque. Lire reste permis. Sous le verrou, le flou et
+la netteté gardent l'alpha dans leur dernière passe : la couleur retouchée, rendue droite, à l'alpha
+de l'ancien pixel, mêlée à l'ancienne par k ; l'alpha ne baisse jamais, et la couleur ne passe pas
+par un alpha faible. La gomme et Effacer y posent la couleur d'arrière-plan de l'onglet (`laidOn`),
+que la session pousse dans son moteur, l'onglet devant ou non (`useImageEngine`). Les modes de
+fusion sont ceux que Pixi dessine, plus la teinte, que le moteur ajoute (`hueBlend.ts`) ; leur nom
+OpenRaster est dans `canvasBlend.ts`.
+
+Les réglages vont plus loin qu'ADS, qui n'avait que quatre curseurs. Un réglage appartient à un
+calque, comme un effet : `LayerBase.adjustments` (`LayerAdjustment` : genre, `params`, `visible`,
+`opacity`), de bas en haut, gardé avec la pile dans l'état du studio (`studio` du `.ora`, relu par
+`reviveAdjustments`). Seul un calque qui dessine en porte (`holdsAdjustments`) : pixels, texte,
+forme, et un groupe, réglé comme un tout. Chaque ajout, suppression, réglage ou déplacement est une
+commande (`commandsAdjustments.ts`), donc une étape, que mènent `image.addAdjustment`,
+`image.setAdjustment`, `image.removeAdjustment`, `image.moveAdjustment` ; `image.selectAdjustment`
+choisit l'un d'eux, un état de session (`adjustment` de la session, `pickedAdjustmentOf`) que
+Détails montre et que Suppr supprime (`imageKeys.ts`, `aims`). Le moteur pose une passe par
+réglage visible, dans l'ordre (`CanvasLayerGradings.ts`) : elles ne règlent que ce calque ; le
+tableau n'est réécrit que s'il change, et une passe part avec son réglage. Pixi pose en `normal` un
+nœud qui porte des passes, et le mode de fusion d'un sprite dans une passe lit la texture vide de
+la passe, pas la pile ; un masque et un écrêtage sont de telles passes. Un calque réglé, ou dans un
+autre mode que Normal sous un masque ou un écrêtage (`drawnApart`), est donc dessiné dans un nœud à
+lui (`apartHolder`), autour de son écrêtage, son sprite posé en `normal` dedans ; ce nœud porte son
+masque (la passe de masque de Pixi, `MaskFilter`, en tête plutôt qu'imbriquée sous l'écrêtage, où
+elle ne coupait rien), ses réglages, puis son mode de fusion, une passe de plus qui lit ce qui est
+dessous (`BLEND_PASSES` : les filtres de fusion de Pixi, ou une passe neutre dans le mélange du GPU
+pour Produit et Écran). Un calque simple garde le chemin léger : son sprite fusionne lui-même.
+Un groupe composé à part prend son mode de fusion de la même façon, après ses réglages — jamais
+sur son nœud, dont les nœuds dedans qui héritent du leur (un hôte d'écrêtage, un calque à part)
+prendraient le mode. Son opacité aussi est une passe à lui, entre ses réglages et son mode
+(`fadeOf`) : sur le nœud, Pixi la multipliait dans chaque enfant, et deux calques qui se
+recouvrent dans un groupe à 50 % se voyaient l'un à travers l'autre — ce qu'une fusion dans le
+groupe, elle, ne montrait plus ; elle est gardée avec les autres passes de ses calques et de ses
+groupes, et lâchée par le même balayage (`fadeOf`, `dropUnseen`). L'opacité
+d'un réglage mêle le calque réglé au calque tel qu'il était (`uAmount`, `mixAmount`). Une fusion
+passe d'abord l'aspect du calque du dessous dans ses pixels — son masque, ses réglages, son opacité
+et son remplissage dans leur alpha (`bakeLook`) —, puis pose chaque calque du dessus tel qu'on le
+voyait, ses réglages passés dans ses pixels avant qu'il soit posé dans son mode ; le calque
+fusionné garde ce qu'une fusion garde (`keptByMerge`) : opacité et remplissage pleins, ni masque,
+ni réglage, ni leur pli, et des pixels à la place d'un texte ou d'une forme — il se voit comme
+avant, et rien de ce qui y est posé n'est coupé ni estompé par lui. Son masque est gardé pour
+l'annulation avec ses pixels : un masque qui part alors que son calque reste est lâché, et ⌘Z le
+rendait blanc. Un calque du dessous dans un autre mode que Normal est refusé (`mergeBlend`) : son
+aspect dépend de ce qui est sous lui, que ses pixels ne peuvent pas garder ; aux pixels verrouillés
+aussi (`paintLocked`) ; masqué, tant qu'un calque laissé hors de la fusion reste écrêté sur lui
+(`mergeLook`) : la scène découpe celui-là par les pixels de sa base, masque ou pas, et la fusion
+y passe le masque. Chaque calque du dessus est lu tel qu'on le voit puis lâché, l'un après
+l'autre : dix calques réglés de 4096² tenus ensemble font 640 Mio de la carte. Un calque qui ne se voit
+pas — masqué, ou dans un groupe masqué — n'entre jamais dans une fusion, et n'en sort pas sans être
+vu : choisi avec d'autres, il reste où il est, tel qu'il est (`mergedOf`, `mergedDown`, sur
+`shownLayers`). Un calque écrêté sur celui où il est fusionné y est posé découpé comme la scène le
+découpe, par le même masque sur l'alpha : seul, coupé par ce que lit le pochoir de la scène — les
+pixels du calque du dessous, sans son masque ni ses réglages, estompés par son opacité, copiés
+avant que son aspect y passe (`clipOf`) —, puis posé dans son mode (`layClipped`) ; rien de cela
+ne demande WebGL 2. Ce par quoi un calque est vu — la base où il est écrêté, les anciens
+calques de réglage visibles au-dessus de lui, sur son niveau ou, écrêtés, sur son seul groupe
+d'écrêtage, et chaque groupe qui le contient par ses réglages visibles, son opacité, son mode, son
+masque, son isolement ou parce qu'il est masqué — se lit sur l'arbre que le moteur compose
+(`lookChains`, dans `compositor.ts`, à partir de `composite`) ; une fusion, un groupement ou un
+dégroupement qui le changerait pour un calque est refusé (`relooks` : `mergeLook`, `groupLook`,
+`ungroupLook`), dans la commande comme dans les menus, sans rien calculer quand rien de tout cela
+n'est dans la pile (`seenThrough`). Leurs passes sont en GLSL ES 3.00 : sans WebGL 2
+(`gradesPixels`, une capacité de la page, qui ne change jamais, inconnue — donc permise — tant que
+le moteur n'est pas monté ; `gradesPixelsAt` dans `canvasHosts.ts`, la seule lecture qu'en font les
+règles et le port), rien ne les inscrit ni ne les lit. Les calques d'un `.psd` sont lus par les mêmes passes. Un trait s'écrit dans les pixels du calque à mesure qu'il avance : ce que la main voit
+pendant qu'elle peint est déjà réglé. Un ancien calque
+de réglage, `kind: 'adjustment'`, que plus rien ne crée, est un filtre posé sur ce qui est dessous
+(`CanvasLayerTree.syncAdjustment`), lu et réglé comme avant, son opacité dosant son effet. Pour les deux, `layerFilters.ts` donne
+sa passe à chaque genre (`gradingFor`, selon sa famille dans `KIND_PASS`, la seule table qui les
 range) — les quatre curseurs par `createAdjustFilter`, Niveaux,
 Courbes, Inverser, Seuil et Postériser par une table de 256 tons (`toneTable`,
 `adjustmentParams.ts`) lue dans le shader, Teinte/Saturation et Noir et blanc par leur shader ; les
 uniformes ne sont réécrits que quand les réglages que le genre lit changent. Les réglages, les
-quatre curseurs compris (de -100 à 100, l'exposition en IL), sont une seule donnée du calque
-(`params`, lus par `readParams`, gardés dans le `.ora` ; un curseur enregistré avant dans la pile
-d'ADS, `values`, y est relu) et une seule commande (`setLayerAdjustment`), que règle
-`image.setAdjustment` (`adjustmentActions.ts`) pour tous les genres. `KIND_SETTINGS` dit ce que
+quatre curseurs compris (de -100 à 100, l'exposition en IL), sont une seule donnée (`params`, lus
+par `readParams`, gardés dans le `.ora` ; un curseur enregistré avant dans la pile d'ADS, `values`,
+y est relu), que règle `image.setAdjustment` (`adjustmentActions.ts`) pour tous les genres. `KIND_SETTINGS` dit ce que
 chaque genre lit : le passage ne se redessine que sur eux, l'action refuse les autres champs,
 `image.get` les rend (`settings`) et Détails les montre (`AdjustmentSettings.tsx`) ; l'éditeur de
 courbe est le composant partagé `components/CurveField.tsx`, celui des particules et du feuillage.
 Le gris d'une couleur, celui du Seuil comme celui d'un pinceau sur un masque (`greyOf`), est pesé
 par `LUMA_WEIGHTS` (`color.ts`).
+
+Deux sortes de règles gardent une fusion et un aplatissement. Les règles **pures**
+(`paintRule.ts` : `mergeRule` — le calque du dessous absent, ou écrasé sur une ligne (le menu et
+l'action le nomment : `mergeCrushed`), ou ses pixels verrouillés (`mergeLocked`), ou dans un autre
+mode que Normal, ou un réglage que la page ne compile pas — et `composedRule`
+pour l'image composée : aplatissement, export à plat, image vivante de la scène) se lisent sur la
+pile seule : les menus (`layerRules.ts`), l'action et la commande les appellent, et la commande les
+relit sur la pile que reçoit chaque application, un rétablissement ou un saut dans l'historique
+compris (`withPixels`, `restructure`). La **disponibilité** du moteur (`mergeReady`, et `mergePlan`
+derrière lui, que `mergeInto` suit aussi ; `flattenReady`) n'est vraie que de la pile qu'il
+dessine : elle n'est demandée qu'au moment où la modification est faite, et refuse alors sans rien
+pousser.
+
+Pendant un saut, la pile n'est écrite qu'à la fin (`canvasSteps`) : le moteur est en retard sur
+les pas que l'historique rejoue. Chaque pas qui touche des pixels l'amène donc d'abord à la pile
+d'où il part (`sync`, dans `withPixels` à l'application comme à l'annulation, le quart de tour,
+l'inversion d'un masque, un trait rejoué) : ce qu'il garde, recoupe, copie ou pose est celui de
+cette pile — un calque ajouté juste avant un recadrage est recoupé où le recadrage l'a coupé, la
+copie où va une fusion est gardée pour l'annulation. Un pas qui ne peut pas être fait — sa règle
+pure refusant la pile qu'il reçoit, le moteur toujours incapable de le dessiner, un trait sans
+tuiles, des pixels gardés qui ne sont plus là à l'annulation — le dit tout de suite (`failed`, dans
+`@/core/history`), l'état restant ce qu'il était : pas fait, il n'est jamais poussé, ou, rétabli,
+il part avec tous les pas enregistrés après lui ; pas défait, il reste fait — l'historique se tient
+sur lui (`dropped`) — et part avec tous les pas sous lui, le futur restant : les pas au-dessus
+ont été défaits proprement et se refont toujours. Une pile où il n'a rien à faire n'est pas un
+échec : rien n'est gardé ni changé, et un geste dont une partie ne bouge pas est fait quand même,
+comme le dit `refuses` de `composed`. Un saut va dans un seul sens et s'arrête là, sans jamais
+refaire ce qu'il vient de défaire. Ce qu'il avait gardé est
+rendu au moteur (`release`). Abandonner le dernier pas (`discardLastCanvasStep`, un geste qui
+n'aboutit pas : un repère ramené sur sa règle, un texte laissé vide) ne vise que le pas nommé, tant
+qu'il est la dernière entrée — jamais celui sur lequel se tient un historique vidé — et suit la
+même règle (`discardLast`, par `undo`) ; ces pas-là (un repère, un calque ajouté) sont simples
+et ne peuvent pas échouer. Un geste (`runCoalescing`) ne fusionne que des pas simples — leur
+`apply` et leur `revert`, rien d'autre : l'entrée garde l'annulation du premier et l'application
+du dernier, et un échec, une copie gardée, un maintien ou des parties se perdraient avec le
+reste. Un pas fait de plusieurs (`composed`) est fait ou défait en entier, jamais à moitié, et ne
+porte `failed`, `canRevert`, `hold`, `discard` et ses `parts` que si une partie en a : un geste
+de parties simples reste simple et fusionne. Une partie qui ne peut pas être faite défait celles faites avant elle — ce qu'elles
+viennent de garder est là, elles le peuvent — et leur fait lâcher ce qu'elles tenaient (`discard`
+: les copies gardées, une image en attente d'un calque qui ne viendra pas, une surface qu'il a
+quittée, `dropPictures`). Avant de défaire, il demande à chaque partie si elle le peut
+(`canRevert` : les copies qu'elle a gardées encore là, `holdsSurfaces`) ; une seule qui ne le
+peut pas, et aucune n'est défaite : le pas reste fait, selon la règle de `failed`. `canRevert`
+n'est demandé qu'à ce qui peut être une partie : un trait ne l'est jamais et n'en a pas. Une
+partie qui échouerait quand même serait une erreur de programme, levée comme toute autre.
+Chaque entrée appliquée ou défaite est un pas pour le budget des copies (`holdStep`, le
+`hold` du port de `withPixels`), et un pas composé tient ses parties d'un bout à l'autre
+(`holding`) : ce qu'elles gardent échappe au budget jusqu'à la fin de l'entrée — évincées par une
+partie suivante, les copies d'une partie manquaient à son retour en arrière et au ⌘Z d'après —,
+puis le pas qui vient de finir reste entier et les plus anciens partent. Un saut ne garde ainsi
+jamais plus que le budget et un pas. Un pas plus lourd que tout le budget, copies ou tuiles d'un
+trait (`PixelPatches.end`), reste annulable tant qu'il est le dernier ; le pas suivant peut
+l'évincer, et l'historique s'arrête alors là, avec les pas sous lui. Ses parties gardent sous
+leur propre identifiant, et `sweepSteps` les lâche avec lui (`parts`, les identifiants de ce qui
+reste comparés à ceux de ce qui était). Un pas qui échoue à moitié redonne au moteur la pile d'où
+il partait (`rehand`, l'hôte appelé directement), que le magasin, la voyant inchangée, ne lui
+aurait jamais rendue. Un ⌘Z, un ⇧⌘Z ou un saut qui s'arrête ainsi avant le pas demandé
+(`reached`) répond `stopped` (`CanvasMove`) et l'écrit une fois au Journal ; `image.undo`,
+`image.redo` et `history.undoTo`, pour tout historique, le disent à l'agent par la même phrase,
+qui ne prête aucune cause à l'arrêt (`undoHistory.stopped`, `stoppedWords`).
+Un déplacement dit avoir bougé quand l'historique a changé (`moved`, `createKeyedHistory`) ; pour
+une image, il dit d'abord s'il est arrivé au pas demandé (`reached`), sinon `stopped`. ⌘Z, ⇧⌘Z,
+le saut et une modification de structure attendent qu'un geste à la main dans l'onglet soit fini
+(`handsOff`, comme un trait par appel) : passés sur un trait en cours, ils lui faisaient reposer
+ses pixels du moment de la pression par-dessus ce qu'ils changeaient. Annulé, un pas de structure
+rend sa pile en gardant le calque armé et les dépliages faits depuis (`restructure`, `kept`) ;
+une règle qui refuse au rétablissement le fait échouer (`failed`). Un pas qui avance d'un cran —
+un quart de tour, un retournement, un masque inversé (`relative`) — ne fusionne jamais. Amené à
+un pas, le moteur peut refaire ses surfaces et lâcher les tuiles
+des traits (un redimensionnement) : les traits qu'il oublie ainsi sont mis de côté pendant le
+déplacement et ôtés de l'historique en une écriture une fois qu'il a écrit (`moving`,
+`forgetCanvasStep`), jamais avant, sans quoi son écriture les remettait ; un déplacement fait à
+l'intérieur d'un autre les laisse à celui du dehors. Là où un pas s'arrête, le magasin donne la
+pile au moteur — celle qu'il écrit, ou la même redonnée (`rehand`) — : `mergeInto`,
+`restoreSurfaces`, `recutSurfaces`, `resampleSurfaces` et `applyMask` ne dessinent pas eux-mêmes,
+et l'écran attend la fin du déplacement (`stepTo`) — un saut par-dessus soixante traits le
+dessine une fois, non soixante ; ce que lit un pas est dans les textures des calques, écrites tout
+de suite. Ce qu'une application précédente avait gardé n'est jamais rendu par l'annulation d'une
+application qui n'a rien fait.
 
 Plusieurs calques se choisissent comme les acteurs de l'Outliner : le même `Tree` et les mêmes
 règles (`helpers/selection.ts`), ⇧ + flèche compris, que `Tree` porte pour toutes les listes. Le
@@ -389,8 +619,9 @@ sous ses groupes (`placementOf`, le même placement que le pinceau, le champ de 
 de l'outil Déplacement, dont une poignée tirée est ramenée sous les groupes du calque), coupé
 par son masque (`maskedPixels`), lu sur la seule zone qu'il couvre dans le cadre, puis emballé
 avant que le suivant soit lu ; l'image composée n'est lue qu'après eux, et les morceaux ne sont
-joints qu'une fois, à la fin. Les groupes
-sont dépliés, un calque de réglage n'est que dans la composition.
+joints qu'une fois, à la fin. Les réglages d'un calque sont pris dans ses pixels ; les groupes
+sont dépliés, leurs réglages et un ancien calque de réglage ne sont que dans la composition, et
+leurs noms reviennent dans `skipped`.
 
 Les outils et les opérations (lot 2) suivent le même chemin. Chaque capacité est une action
 `image.*` (`features/image/actions.ts`, `layerActions.ts`, `selectionActions.ts`,

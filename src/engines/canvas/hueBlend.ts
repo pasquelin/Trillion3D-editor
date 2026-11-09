@@ -5,7 +5,7 @@ import { BlendModeFilter, ExtensionType, extensions, hslgl, hslgpu } from 'pixi.
  * of the layer over the saturation and luminosity of what is under it — the separable modes'
  * sibling, written on the very helpers `SaturationBlend` uses.
  */
-class HueBlend extends BlendModeFilter {
+export class HueBlend extends BlendModeFilter {
   constructor() {
     super({
       gl: {

@@ -165,9 +165,9 @@ describe('restoring', () => {
     passes.length = 0
 
     expect(patches.restore('p1', 'before', layer)).toBe(true)
-    // Two children a pass: the hole that erases the region, then the tile that fills it. Drawing
-    // the tile alone would blend the old stroke with the new one instead of replacing it.
-    expect(passes).toEqual(Array.from({ length: 4 }, () => 'clear:false children:2'))
+    // One child a pass, held: the tile, laid in place of what is there (`REPLACING`) — drawn over
+    // it, the old stroke would blend with the new one instead of being replaced.
+    expect(passes).toEqual(Array.from({ length: 4 }, () => 'clear:false children:1'))
   })
 
   it('says so rather than pretending when the patch is gone', () => {
@@ -225,6 +225,18 @@ describe('the budget', () => {
 
     expect(dropped).toEqual([])
     expect(patches.recordingId).toBe('p1')
+  })
+
+  // Pushed with its own tiles thrown away, its first ⌘Z failed and emptied the past.
+  it('keeps a patch heavier than the whole budget, the older ones going first', () => {
+    const { patches, dropped } = store(ONE_TILE)
+    const layer = surface()
+
+    record(patches, 'p1', layer)
+    record(patches, 'big', layer)
+
+    expect(dropped).toEqual(['p1'])
+    expect(patches.restore('big', 'before', layer)).toBe(true)
   })
 
   it('destroys everything it holds when the engine goes', () => {

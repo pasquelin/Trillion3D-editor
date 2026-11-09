@@ -15,14 +15,20 @@ import {
   type AdjustmentParams,
   type ToneChannel,
 } from '@/engines/canvas/adjustmentParams'
-import type { AdjustmentLayer } from '@/engines/canvas/canvasState'
+import type { AdjustmentKind } from '@/engines/canvas/canvasState'
 import { ToggleRow } from '@/features/details/fields'
 import { CurveField } from '@/components/CurveField'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { ADJUSTMENT_WORDS, CHANNEL_NAMES, PARAM_WORDS, type ParamWord } from './layerWords'
 
-type SettingsProps = { path: string; layer: AdjustmentLayer }
+type SettingsProps = {
+  path: string
+  kind: AdjustmentKind
+  params: AdjustmentParams
+  /** Whose: a layer's adjustment (`adjustmentId`), or an adjustment layer of the old kind. */
+  target: { layerId: string; adjustmentId?: string }
+}
 
 const NEUTRAL = neutralParams()
 
@@ -30,17 +36,16 @@ const NEUTRAL = neutralParams()
 const FINE: Partial<Record<ParamWord, number>> = { exposure: 0.01, gamma: 0.01 }
 
 /**
- * An adjustment layer's settings, the ones its kind reads (`KIND_SETTINGS`) — each field the
- * `image.setAdjustment` input of the same name, a slider dragged being one undo step. Levels and
- * curves edit one channel at a time, all three together first, as every image editor opens them.
- * Invert has nothing to set.
+ * A grading's settings — a layer's adjustment, or an adjustment layer of the old kind — the ones
+ * its kind reads (`KIND_SETTINGS`), each field the `image.setAdjustment` input of the same name, a
+ * slider dragged being one undo step. Levels and curves edit one channel at a time, all three
+ * together first, as every image editor opens them. Invert has nothing to set.
  */
-export function AdjustmentSettings({ path, layer }: SettingsProps) {
+export function AdjustmentSettings({ path, kind, params, target }: SettingsProps) {
   const { t } = useTranslation()
   const [channel, setChannel] = useState<ToneChannel>('rgb')
-  const { adjustment: kind, params } = layer
   const set = (fields: Record<string, unknown>) =>
-    act('image.setAdjustment', { path, layerId: layer.id, ...fields }, 'ui')
+    act('image.setAdjustment', { path, ...target, ...fields }, 'ui')
 
   const slider = (
     word: ParamWord,

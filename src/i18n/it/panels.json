@@ -241,6 +241,7 @@
       "layerBox": "Ridimensiona il riquadro di un testo"
     },
     "startOf": "Apertura di {{name}}",
-    "codeOwn": "L’editor di codice ha una propria cronologia: ⌘Z e ⇧⌘Z nel testo. Qui sotto, quella della scena."
+    "codeOwn": "L’editor di codice ha una propria cronologia: ⌘Z e ⇧⌘Z nel testo. Qui sotto, quella della scena.",
+    "stopped": "{{path}}: un passaggio non ha potuto essere annullato o ripristinato; i passaggi oltre quello sono stati eliminati."
   }
 }

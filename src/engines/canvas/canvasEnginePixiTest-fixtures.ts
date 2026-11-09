@@ -1,4 +1,11 @@
-import { EXTRACTED, gpu, type Placed } from './canvasEngineState-fixtures'
+import {
+  EXTRACTED,
+  gpu,
+  type BuiltTexture,
+  type Drawn,
+  type Frame,
+  type Placed,
+} from './canvasEngineState-fixtures'
 
 class Matrix {
   a = 1
@@ -112,7 +119,11 @@ class Container {
 }
 
 class Graphics extends Container {
+  /** The rectangles traced since the last `clear`: where a sheet lays what it is filled with. */
+  rects: { x: number; y: number; width: number; height: number }[] = []
+
   clear(): this {
+    this.rects = []
     return this
   }
   moveTo(): this {
@@ -126,6 +137,7 @@ class Graphics extends Container {
   }
   rect(x: number, y: number, width: number, height: number): this {
     gpu.stamps.push({ x, y, width, height })
+    this.rects.push({ x, y, width, height })
     return this
   }
   fill(style?: unknown): this {
@@ -148,24 +160,140 @@ class FillGradient {
   }
 }
 
+/**
+ * A node as a pass drew it: where it stood, the texture it showed — the id of the texture it is a
+ * view of, and the part of it a view frames — what a sheet traced, how it was laid, and its own
+ * children as they were drawn.
+ */
+function drawnNow(node: Placed): Drawn {
+  // `as`: a node keeps what it shows as `unknown`; a sprite's is a built texture or a view of one.
+  const texture = node.texture as
+    | { id?: number; source?: { id?: number }; frame?: Frame | null; width?: number }
+    | null
+    | undefined
+  const frame = texture?.frame ?? null
+  return {
+    node,
+    x: node.position.x,
+    y: node.position.y,
+    shows: texture?.id ?? texture?.source?.id ?? null,
+    frame: frame && { x: frame.x, y: frame.y, width: frame.width, height: frame.height },
+    rects: 'rects' in node && Array.isArray(node.rects) ? [...node.rects] : [],
+    alpha: node.alpha,
+    blendMode: node.blendMode,
+    tint: 'tint' in node && typeof node.tint === 'number' ? node.tint : null,
+    filters: [...node.filters],
+    inner: node.children.map(drawnNow),
+  }
+}
+
+/**
+ * The texture a pass draws into, by id: a texture built here carries its own, and a view of one —
+ * what a stroke reads into — the id of what it is a view of.
+ */
+const targetOf = (target: { id?: number; source?: { id?: number } }): number =>
+  target.id ?? target.source?.id ?? -1
+
+/** A render texture of `width` × `height`, counted and listed as every built one is. */
+function builtTexture(width: number, height: number): BuiltTexture {
+  const id = gpu.texturesCreated
+  gpu.texturesCreated += 1
+  const texture: BuiltTexture = {
+    id,
+    width,
+    height,
+    destroyed: false,
+    // A stable object, which the patch store lifts sub-frames off, carrying the texture's id so a
+    // view of it can be traced back. Its style counts its updates: in Pixi 8.19 a sampling written
+    // without one never reaches the GPU.
+    source: {
+      id,
+      scaleMode: 'linear',
+      style: {
+        updates: 0,
+        update(): void {
+          this.updates += 1
+        },
+      },
+    },
+    destroy: () => {
+      gpu.texturesDestroyed += 1
+      texture.destroyed = true
+    },
+  }
+  gpu.textures.push(texture)
+  return texture
+}
+
+/**
+ * Pixi's blend filters, each reduced to the mode it lays its node in and how it lets go: what a
+ * graded layer's node carries for its blend, read back by name.
+ */
+const blendPassDoubles = Object.fromEntries(
+  [
+    ['ColorBlend', 'color'],
+    ['ColorBurnBlend', 'color-burn'],
+    ['ColorDodgeBlend', 'color-dodge'],
+    ['DarkenBlend', 'darken'],
+    ['DifferenceBlend', 'difference'],
+    ['DivideBlend', 'divide'],
+    ['ExclusionBlend', 'exclusion'],
+    ['HardLightBlend', 'hard-light'],
+    ['HardMixBlend', 'hard-mix'],
+    ['LightenBlend', 'lighten'],
+    ['LinearBurnBlend', 'linear-burn'],
+    ['LinearDodgeBlend', 'linear-dodge'],
+    ['LinearLightBlend', 'linear-light'],
+    ['LuminosityBlend', 'luminosity'],
+    ['OverlayBlend', 'overlay'],
+    ['PinLightBlend', 'pin-light'],
+    ['SaturationBlend', 'saturation'],
+    ['SoftLightBlend', 'soft-light'],
+    ['SubtractBlend', 'subtract'],
+    ['VividLightBlend', 'vivid-light'],
+  ].map(([name, mode]) => [
+    name,
+    class {
+      readonly blendMode = mode
+      readonly blendRequired = true
+      destroy(): void {
+        gpu.filtersDestroyed += 1
+      }
+    },
+  ]),
+)
+
+/** The blends Pixi lays the node a render is handed in: its own, `inherit` by default, or none. */
+const LAID_AS_NORMAL: ReadonlySet<string> = new Set(['normal', 'inherit'])
+
 const pixiDouble = {
   Application: class {
     readonly canvas = document.createElement('canvas')
     readonly stage = new Container()
     readonly renderer = {
-      render: (options?: { target?: { id: number }; container?: Placed; clear?: boolean }) => {
+      render: (options?: {
+        target?: { id?: number; source?: { id?: number } }
+        container?: Placed
+        clear?: boolean
+      }) => {
         gpu.renders += 1
-        gpu.drawing?.()
-        if (options?.target) {
-          gpu.painted.push(options.target.id)
+        // Pixi lays the node it is handed in `normal`, whatever its own blend says: a read laid
+        // in place of what was there, handed alone, went OVER what its texture held before.
+        const root = options?.container?.blendMode ?? 'normal'
+        if (!LAID_AS_NORMAL.has(root)) throw new Error(`A render handed a node in ${root}`)
+        const target = options?.target && targetOf(options.target)
+        gpu.drawing?.(target)
+        if (options?.target && target !== undefined) {
+          gpu.painted.push(target)
           if (options.container) {
             // What the pass drew, as it stood then: the nodes are reused, and moved, by the next.
             const { position, children } = options.container
             gpu.passes.push({
-              target: options.target.id,
+              target,
               container: options.container,
               at: { x: position.x, y: position.y },
               children: [...children],
+              drawn: children.map(drawnNow),
               clear: options.clear ?? false,
             })
           }
@@ -219,6 +347,8 @@ const pixiDouble = {
     destroy(): void {}
   },
   defaultFilterVert: '',
+  // The double's renderer names no type: its reads are taken as already straight, as WebGPU's are.
+  RendererType: { WEBGL: 1, WEBGPU: 2 },
   Filter: {
     defaultOptions: { resolution: 1 },
     // What `Filter.from` builds, reduced to what the engine writes into it — each group of its
@@ -257,7 +387,22 @@ const pixiDouble = {
     }
   },
   AlphaFilter: class {
+    alpha = 1
     destroy(): void {}
+  },
+  ...blendPassDoubles,
+  /** Pixi's mask pass, reduced to the sprite it cuts by: what a layer drawn apart is cut with. */
+  MaskFilter: class {
+    sprite: object
+    constructor(options: { sprite: object }) {
+      this.sprite = options.sprite
+    }
+    setSprite(sprite: object): void {
+      this.sprite = sprite
+    }
+    destroy(): void {
+      gpu.filtersDestroyed += 1
+    }
   },
   /** What inverts a mask: it only has to be hung, and let go. */
   ColorMatrixFilter: class {
@@ -271,6 +416,9 @@ const pixiDouble = {
   Sprite: class extends Container {
     /** What it draws: which surface, copy or tile a sprite was cut from is a case's question. */
     texture: unknown
+
+    /** What its colour is multiplied by: a stroke's coverage is laid in the ink. */
+    tint = 0xffffff
 
     constructor(texture?: unknown) {
       super()
@@ -308,6 +456,9 @@ const pixiDouble = {
    * whether it was let go.
    */
   Texture: class {
+    /** Pixi's one white texel: what a pass's sampler is given until a dab names its own. */
+    static readonly WHITE = { source: { id: -2 } }
+
     readonly source: unknown
     readonly frame: unknown
     updates = 0
@@ -327,33 +478,8 @@ const pixiDouble = {
     }
   },
   RenderTexture: {
-    create: (options: { width: number; height: number }) => {
-      const id = gpu.texturesCreated
-      gpu.texturesCreated += 1
-      const texture = {
-        id,
-        width: options.width,
-        height: options.height,
-        destroyed: false,
-        // A stable object, which the patch store lifts sub-frames off. Its style counts its
-        // updates: in Pixi 8.19 a sampling written without one never reaches the GPU.
-        source: {
-          scaleMode: 'linear',
-          style: {
-            updates: 0,
-            update(): void {
-              this.updates += 1
-            },
-          },
-        },
-        destroy: () => {
-          gpu.texturesDestroyed += 1
-          texture.destroyed = true
-        },
-      }
-      gpu.textures.push(texture)
-      return texture
-    },
+    create: (options: { width: number; height: number }) =>
+      builtTexture(options.width, options.height),
   },
 }
 

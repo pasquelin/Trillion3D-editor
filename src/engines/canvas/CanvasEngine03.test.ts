@@ -12,9 +12,9 @@ import { DEFAULT_CANVAS, pixelLayer, type CanvasState } from './canvasState'
  * at all. A guard added to `apply` then silently stopped a freshly opened document from ever
  * building a texture, and nothing caught it.
  */
-import type { Placed } from './canvasEngineTest-fixtures'
 import {
   canvasGpu,
+  dabsPiled,
   drag,
   flushMicrotasks,
   mounted,
@@ -90,56 +90,49 @@ describe('following the document to another size', () => {
 })
 
 /**
- * The stencil holder is rebuilt per pass and the old one freed with its children. The brush's
- * stamp is not one of its children to keep — it is built once, with the engine, and lives as long
- * as it does.
+ * The stencil holder is rebuilt per pass and the old one freed — never with its children, which
+ * are the pass's owner's: a stroke's stamps, a fill's sheet. Freed with them, a stroke under way
+ * would go on stamping nodes that no longer exist.
  */
-describe('the stencil holder and the stamp it borrows', () => {
-  const paintSpace = (): Placed | undefined =>
-    canvasGpu().containers.find(container => container.matrix)
-
-  /** With nothing selected the stamp goes straight into the paint space: that is how it is found. */
-  function stampAfterAPlainDab(host: HTMLElement): Placed {
+describe('the stencil holder and what it borrows', () => {
+  /** Whether a dab at 200, 200 piles into a stroke's coverage: what a brush left dead would not. */
+  function piles(host: HTMLElement): boolean {
+    canvasGpu().passes = []
     press(host, 200, 200)
     release(200, 200)
-    const stamp = paintSpace()?.children[0]
-    if (!stamp) throw new Error('a dab always draws through the paint space')
-    return stamp
+    return dabsPiled().length > 0
   }
 
-  it('keeps the stamp alive when a selection is dropped between two strokes', async () => {
+  it('leaves the brush painting when a selection is dropped between two strokes', async () => {
     const { engine, host } = await mounted()
-    const stamp = stampAfterAPlainDab(host)
 
-    // Inside a marquee the stamp is reparented into a holder, which is what the stencil masks.
+    // Inside a marquee the stroke's stamps are reparented into a holder, which the stencil masks.
     engine.setSelection({ kind: 'rect', rect: { x: 0, y: 0, width: 100, height: 100 } })
     press(host, 50, 50)
     release(50, 50)
-
-    // Deselecting frees that holder. The stamp must not go with it, or the brush is dead for
-    // the rest of the session: it is built once and never rebuilt.
+    // Deselecting frees that holder.
     engine.setSelection(null)
-    press(host, 200, 200)
-    release(200, 200)
 
-    expect(stamp.destroyed).toBe(false)
+    expect(piles(host)).toBe(true)
   })
 
-  it('keeps the stamp alive when another tool borrows the stencil next', async () => {
+  // Deselected mid-stroke, the holder is freed while it still holds the stroke's stamps.
+  it('keeps a stroke’s stamps when the selection goes under it', async () => {
     const { engine, host } = await mounted()
-    const stamp = stampAfterAPlainDab(host)
-
-    engine.setSelection({ kind: 'rect', rect: { x: 0, y: 0, width: 100, height: 100 } })
+    engine.setSelection({ kind: 'rect', rect: { x: 0, y: 0, width: 300, height: 300 } })
     press(host, 50, 50)
-    release(50, 50)
 
-    // The bucket cuts on the same stencil, and hands `clipped` a sheet of its own: the holder
-    // holding the stamp is freed by a pass the stamp is not part of.
-    engine.setTool('fill')
-    press(host, 60, 60)
-    release(60, 60)
+    engine.setSelection(null)
+    drag(host, 90, 50)
+    const stamps = canvasGpu()
+      .passes.flatMap(pass => pass.drawn.flatMap(node => [node, ...node.inner]))
+      .filter(node => node.inner.some(sprite => sprite.blendMode === 'max'))
+      .at(-1)?.node
+    const alive = stamps?.destroyed === false
+    release(90, 50)
 
-    expect(stamp.destroyed).toBe(false)
+    // Before the release, which lets them go with the stroke.
+    expect(alive).toBe(true)
   })
 })
 

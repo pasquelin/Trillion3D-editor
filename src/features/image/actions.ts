@@ -32,6 +32,8 @@ import {
   POINT,
   report,
   stackOf,
+  handsOff,
+  stoppedBy,
   WAND,
   withPath,
 } from './actionSupport'
@@ -102,10 +104,9 @@ function checkedStroke(path: string, points: readonly { x: number; y: number }[]
     throw new Error(
       `The point (${stray.x}, ${stray.y}) is outside ${path}: it is ${width} × ${height}, and a stroke may reach ${size} pixels (the brush size) past its edges — x from ${-size} to ${width + size}, y from ${-size} to ${height + size}`,
     )
-  const dabs = dabsAlong(points, size)
-  if (dabs > MAX_STROKE_DABS)
+  if (dabsAlong(points, size, MAX_STROKE_DABS) > MAX_STROKE_DABS)
     throw new Error(
-      `This stroke would lay ${dabs} dabs (one every quarter of the brush size, ${size} px): one call lays at most ${MAX_STROKE_DABS}. Split it into several calls, or paint with a larger size`,
+      `This stroke would lay more than ${MAX_STROKE_DABS} dabs (one every quarter of the brush size, ${size} px), the most one call lays. Split it into several calls, or paint with a larger size`,
     )
 }
 
@@ -251,7 +252,7 @@ const PICTURE_ACTIONS: ActionDef[] = [
     name: 'image.setTool',
     title: 'actions.image.setTool',
     description:
-      'Arms a tool of the picture’s tab and sets its options — what its tool column and options bar set: move (drag the active layer; arrows nudge it), hand (pan the view), crop (draw a frame, then image.crop applies it), selectRectangle / selectEllipse / selectLasso (draw a selection; selectionMode says how it meets the one there: replace, add, subtract, intersect), selectWand (the magic wand: a click selects the colour under it on the active layer, within tolerance 0 to 255 on each channel, alpha included — contiguous true only what touches the click, false every such pixel of the layer; met with the selection by selectionMode too; image.selectColor selects one by call), shapeRectangle / shapeLine / shapeArrow / shapeEllipse / shapePolygon / shapeStar (draw a shape layer, sides for a polygon or a star), brush (soft edge), pencil (hard edge), text (click to type a caption), eraser, clone (the clone stamp: ⌥-click sets where it copies from, then a stroke lays the active layer’s own pixels from there under the brush, at the offset its first press took — kept for the next strokes until the next ⌥-click; image.cloneStroke clones by call), blur / sharpen (a stroke softens, or brings out the detail of, the active layer’s pixels under the brush, each dab weighed by strength 0 to 1 — read as they stand at each dab, so going over a spot again keeps adding; image.blurStroke and image.sharpenStroke by call), fill (the bucket: fills the layer or the selection), gradient (a drag lays a gradient from the foreground to the background colour over the layer or the selection, at the brush’s opacity; Shift holds it to 45°; image.gradient lays one by call), picker (the eyedropper: takes the colour under the pointer). The brush: size, hardness (brush, clone stamp, blur and sharpen only), opacity, color; resize steps the size one notch larger or smaller, as [ and ] do. mask true: the brush, pencil, eraser, clone stamp, blur, sharpen, bucket and gradient paint the active layer’s mask in greys (the colour’s grey; the eraser paints the background colour’s grey — white, which shows, by default; the clone stamp copies the mask’s own greys, the blur and the sharpen rework them) — false, its pixels again. Session state: not an undo step, not saved. Returns what image.get returns.',
+      'Arms a tool of the picture’s tab and sets its options — what its tool column and options bar set: move (drag the active layer; arrows nudge it), hand (pan the view), crop (draw a frame, then image.crop applies it), selectRectangle / selectEllipse / selectLasso (draw a selection; selectionMode says how it meets the one there: replace, add, subtract, intersect), selectWand (the magic wand: a click selects the colour under it on the active layer, within tolerance 0 to 255 on each channel, alpha included — contiguous true only what touches the click, false every such pixel of the layer; met with the selection by selectionMode too; image.selectColor selects one by call), shapeRectangle / shapeLine / shapeArrow / shapeEllipse / shapePolygon / shapeStar (draw a shape layer, sides for a polygon or a star), brush (soft edge), pencil (whole pixels, aliased: a 1 px pencil paints the pixel under the point), text (click to type a caption), eraser, clone (the clone stamp: ⌥-click sets where it copies from, then a stroke lays the active layer’s own pixels from there under the brush, at the offset its first press took — kept for the next strokes until the next ⌥-click; image.cloneStroke clones by call), blur / sharpen (a stroke softens, or brings out the detail of, the active layer’s pixels under the brush, each dab weighed by strength 0 to 1 — read as they stand at each dab, so going over a spot again keeps adding; image.blurStroke and image.sharpenStroke by call), fill (the bucket: fills the layer or the selection), gradient (a drag lays a gradient from the foreground to the background colour over the layer or the selection, at the brush’s opacity; Shift holds it to 45°; image.gradient lays one by call), picker (the eyedropper: takes the colour under the pointer). The brush: size, hardness (brush, clone stamp, blur and sharpen only), opacity, color; resize steps the size one notch larger or smaller, as [ and ] do. mask true: the brush, pencil, eraser, clone stamp, blur, sharpen, bucket and gradient paint the active layer’s mask in greys (the colour’s grey; the eraser paints the background colour’s grey — white, which shows, by default; the clone stamp copies the mask’s own greys, the blur and the sharpen rework them) — false, its pixels again. Session state: not an undo step, not saved. Returns what image.get returns.',
     input: withPath({
       tool: z.enum(IMAGE_TOOL_IDS).optional(),
       ...BRUSH,
@@ -305,7 +306,7 @@ const PICTURE_ACTIONS: ActionDef[] = [
     name: 'image.paintStroke',
     title: 'actions.image.paintStroke',
     description:
-      'Paints one stroke on the active layer of a picture, along points in picture pixels — with the brush (soft edge, by hardness) or the pencil (hard edge), in a colour, size and opacity; what is left out is the tab’s brush. One undo step; nothing is written until image.save.',
+      'Paints one stroke on the active layer of a picture, along points in picture pixels — with the brush (soft edge, by hardness) or the pencil (whole pixels, aliased — a 1 px pencil paints the pixel under each dab), in a colour, size and opacity; what is left out is the tab’s brush. One undo step; nothing is written until image.save.',
     input: withPath({
       points: POINTS,
       tool: z.enum(['brush', 'pencil']).optional().describe('Default brush'),
@@ -321,7 +322,7 @@ const PICTURE_ACTIONS: ActionDef[] = [
     name: 'image.cloneStroke',
     title: 'actions.image.cloneStroke',
     description:
-      'Clones pixels of a layer of a picture (default the active one) along one stroke, as the clone stamp does under the hand: along points (picture pixels), the first point lays what stands at source, each other what stands as far from it — read from the layer as it stands at each dab, so what the stroke has just laid can be cloned again, written over it, cut to the selection when there is one. On the layer’s pixels — or, layerId left out, on its mask while the tab paints the mask (image.setTool mask), copying the mask’s own greys. With the brush’s size, hardness and opacity; what is left out is the tab’s brush. Refused where image.paintStroke is (pixels locked, a text, shape, group or adjustment layer…). One undo step; nothing is written until image.save.',
+      'Clones pixels of a layer of a picture (default the active one) along one stroke, as the clone stamp does under the hand: along points (picture pixels), the first point lays what stands at source, each other what stands as far from it — each pixel takes what its source held when the stroke last laid a dab over it, what the stroke laid before included (cloned again), and keeps it after; laid over the layer at the brush’s opacity once for the whole stroke, cut to the selection when there is one. On the layer’s pixels — or, layerId left out, on its mask while the tab paints the mask (image.setTool mask), copying the mask’s own greys. With the brush’s size, hardness and opacity; what is left out is the tab’s brush. Refused where image.paintStroke is (pixels locked, a text, shape, group or adjustment layer…). One undo step; nothing is written until image.save.',
     input: withPath({
       layerId: LAYER_ID,
       source: POINT.describe('Where the first point copies from, in picture pixels'),
@@ -362,7 +363,7 @@ const PICTURE_ACTIONS: ActionDef[] = [
     name: 'image.erase',
     title: 'actions.image.erase',
     description:
-      'Erases along points of a picture (picture pixels) back to transparency on its active layer, with a size and an opacity — what the eraser does under the hand. On a mask (image.setTool mask) it paints the grey of the tab’s background colour (image.setColors; white, which shows, by default), and on a layer whose transparency is locked it paints the background colour where the layer has something, its transparency kept. One undo step; nothing is written until image.save.',
+      'Erases along points of a picture (picture pixels) back to transparency on its active layer, with a size and an opacity — what the eraser does under the hand, in whole pixels as the pencil paints. On a mask (image.setTool mask) it paints the grey of the tab’s background colour (image.setColors; white, which shows, by default), and on a layer whose transparency is locked it paints the background colour where the layer has something, its transparency kept. One undo step; nothing is written until image.save.',
     input: withPath({ points: POINTS, ...BRUSH }),
     risk: 'edit',
     unavailable: noProject,
@@ -372,25 +373,30 @@ const PICTURE_ACTIONS: ActionDef[] = [
     name: 'image.undo',
     title: 'actions.image.undo',
     description:
-      'Undoes the last edit of a picture — a stroke, a layer added, set, merged, a crop, a guide… (⌘Z in its tab), pixels included.',
+      'Undoes the last edit of a picture — a stroke, a layer added, set, merged, a crop, a guide… (⌘Z in its tab), pixels included, once a gesture by hand in the tab is over. When a step cannot be undone — the pixels kept for it gone, past the memory the picture keeps for undo —, `stopped` says so, and it stays done, leaving the history with the steps under it.',
     input: withPath({}),
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path }) => {
       const chosen = openPathOf(path)
-      return { undone: canvasSteps.undo(chosen), ...(await report(chosen)) }
+      await handsOff(chosen)
+      const moved = canvasSteps.undo(chosen)
+      return { undone: moved === 'moved', ...stoppedBy(chosen, moved), ...(await report(chosen)) }
     },
   }),
   defineAction({
     name: 'image.redo',
     title: 'actions.image.redo',
-    description: 'Redoes the last undone edit of a picture (⇧⌘Z in its tab).',
+    description:
+      'Redoes the last undone edit of a picture (⇧⌘Z in its tab), once a gesture by hand in the tab is over. When a step cannot be redone, `stopped` says so, and it leaves the history with the steps after it.',
     input: withPath({}),
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path }) => {
       const chosen = openPathOf(path)
-      return { redone: canvasSteps.redo(chosen), ...(await report(chosen)) }
+      await handsOff(chosen)
+      const moved = canvasSteps.redo(chosen)
+      return { redone: moved === 'moved', ...stoppedBy(chosen, moved), ...(await report(chosen)) }
     },
   }),
   defineAction({

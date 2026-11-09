@@ -6,6 +6,7 @@ import { selectionHolds, type CanvasSelection } from './canvasSelection'
 import {
   groupLayer,
   IDENTITY,
+  layerAdjustment,
   pixelLayer,
   UNLOCKED,
   type CanvasState,
@@ -209,5 +210,19 @@ describe('the magic wand', () => {
 
     expect(selections).toEqual([])
     expect(engine.wandRegion('group', { x: 0, y: 0 }, 32, true)).toBe('readNoPixels')
+  })
+
+  // Read as it shows, through its adjustments' passes: GLSL ES 3.00, which WebGL 2 alone compiles.
+  it('refuses a graded layer on a page without WebGL 2, and reads one that is not', async () => {
+    canvasGpu().webGL2 = false
+    const graded = {
+      ...pixelLayer('base', 'Base'),
+      adjustments: [layerAdjustment('inv', 'invert')],
+    }
+    const { engine } = await mounted(stacked([graded, pixelLayer('top', 'Top')]))
+
+    expect(engine.gradesPixels()).toBe(false)
+    expect(engine.wandRegion('base', { x: 0, y: 0 }, 32, true)).toBe('gradeNoWebGL')
+    expect(engine.wandRegion('top', { x: 0, y: 0 }, 32, true)).not.toBe('gradeNoWebGL')
   })
 })

@@ -11,10 +11,12 @@ import {
   type History,
 } from '@/core/history'
 import { currentEditGesture, mergesInto, type EditGesture } from '@/core/gesture'
-import { createKeyedHistory } from '@/core/historySteps'
+import { createKeyedHistory, reached } from '@/core/historySteps'
 import type { LayerPixels } from '@/engines/canvas/CanvasEngine'
 import type { CanvasState } from '@/engines/canvas/canvasState'
-import { collapseLayer, selectLayer } from '@/engines/canvas/commands'
+import { collapseLayer, revealLayer, selectLayer } from '@/engines/canvas/commands'
+import { i18n } from '@/i18n/i18n'
+import { writeLog } from '@/stores/editor'
 
 /**
  * The pictures the editor holds open for editing, by project path — AI Desktop Studio's
@@ -101,21 +103,97 @@ export function canvasPathOf(generation: number): string | null {
 const fieldGestures = new Map<string, EditGesture | null>()
 
 /**
+ * What a move along a picture's history did: moved, nothing to move, or stopped short by a step
+ * that could not be undone or redone (`failed`) — said once in the log (`stoppedWords`).
+ */
+export type CanvasMove = 'moved' | 'still' | 'stopped'
+
+/**
+ * The steps whose pixels went during a move along a picture's history, by picture, while one
+ * runs. Brought to each step it crosses, the engine may rebuild its surfaces and let strokes'
+ * tiles go from inside it (`forgetCanvasStep`): taken off at once, they came back with the move's
+ * write — dead steps whose ⌘Z emptied the past.
+ */
+const lostDuring = new Map<string, string[]>()
+
+/**
+ * `move` run as one move of `path`'s history, the steps lost meanwhile taken off once it wrote.
+ * Within another move of the same picture it is a part of that one: the outer move takes them off.
+ */
+function moving<T>(path: string, move: () => T): T {
+  if (lostDuring.has(path)) return move()
+  const lost: string[] = []
+  lostDuring.set(path, lost)
+  try {
+    return move()
+  } finally {
+    lostDuring.delete(path)
+    forgetSteps(path, lost)
+  }
+}
+
+/**
+ * The entries `ids` taken off `path`'s history, with all behind each, in one write: a resize of many
+ * strokes is not as many wakings of every subscriber.
+ */
+function forgetSteps(path: string, ids: readonly string[]): void {
+  if (ids.length === 0) return
+  patchEntry(path, entry => {
+    const history = ids.reduce((left, id) => forget(left, id), entry.history)
+    return history === entry.history ? entry : { ...entry, history }
+  })
+}
+
+/**
+ * That a move along `path`'s history stopped short, in the log's language or `lng`: the log line
+ * and an agent's answer say it the same way, whatever stopped it.
+ */
+export const stoppedWords = (path: string, lng?: string): string =>
+  i18n.t('undoHistory.stopped', { path, lng })
+
+const sayStopped = (path: string): void => writeLog('warning', 'image', stoppedWords(path))
+
+/**
+ * How a picture's engine is handed a stack the store does not write — told by the registry of
+ * engines (`canvasHosts.ts`), which reads this store as it loads and so cannot be imported here.
+ */
+let handEngine: (path: string, state: CanvasState) => void = () => undefined
+
+export function handEnginesWith(hand: (path: string, state: CanvasState) => void): void {
+  handEngine = hand
+}
+
+/**
+ * The stack handed to the engine again, unchanged: a step that failed half through left it on a
+ * stack of its own — a part done and undone again —, which the store, its state the same, never
+ * pushes.
+ */
+function rehand(path: string): void {
+  const state = get().entries[path]?.state
+  if (state) handEngine(path, state)
+}
+
+/**
  * One undoable edit, merged into the last entry when both are steps of the same gesture; a command
  * that refuses changes nothing and pushes nothing. False when nothing was pushed.
  */
 export function runCanvasCommand(path: string, command: Command<CanvasState>): boolean {
-  const entry = get().entries[path]
-  if (!entry) return false
-  const gesture = currentEditGesture()
-  const merging = gesture !== null && mergesInto(fieldGestures.get(path) ?? null)
-  const [state, history] = merging
-    ? runCoalescing(entry.state, entry.history, command)
-    : run(entry.state, entry.history, command)
-  if (history === entry.history) return false
-  put(path, { ...entry, state, history })
-  fieldGestures.set(path, gesture)
-  return true
+  return moving(path, () => {
+    const entry = get().entries[path]
+    if (!entry) return false
+    const gesture = currentEditGesture()
+    const merging = gesture !== null && mergesInto(fieldGestures.get(path) ?? null)
+    const [state, history] = merging
+      ? runCoalescing(entry.state, entry.history, command)
+      : run(entry.state, entry.history, command)
+    if (history === entry.history) {
+      if (command.failed?.()) rehand(path)
+      return false
+    }
+    put(path, { ...entry, state, history })
+    fieldGestures.set(path, gesture)
+    return true
+  })
 }
 
 /**
@@ -135,25 +213,40 @@ export function foldCanvasLayer(path: string, layerId: string, collapsed: boolea
   patchEntry(path, entry => ({ ...entry, state: collapseLayer(entry.state, layerId, collapsed) }))
 }
 
-/**
- * The last entry reverted and forgotten — a guide pulled off a ruler and dropped back on it, which
- * leaves no step behind and nothing for ⇧⌘Z to bring back.
- */
-export function discardLastCanvasStep(path: string): void {
-  // The entry a gesture would merge into is gone: what comes next is a step of its own.
-  fieldGestures.delete(path)
+/** Opens what hides a layer's rows in the Layers panel (`revealLayer`), out of the history too. */
+export function revealCanvasLayer(path: string, layerId: string): void {
   patchEntry(path, entry => {
-    const [state, history] = discardLast(entry.state, entry.history)
-    return { ...entry, state, history }
+    const state = revealLayer(entry.state, layerId)
+    return state === entry.state ? entry : { ...entry, state }
   })
 }
 
-/** An entry that can no longer be replayed — its stroke's tiles are gone — and all behind it. */
-export function forgetCanvasStep(path: string, commandId: string): void {
-  patchEntry(path, entry => {
-    const history = forget(entry.history, commandId)
-    return history === entry.history ? entry : { ...entry, history }
+/**
+ * The last entry reverted and forgotten when it is `stepId` — a guide pulled off a ruler and
+ * dropped back on it, a caption born and left empty —, which leaves no step behind and nothing for
+ * ⇧⌘Z to bring back. Whether it went: an entry pushed since (an agent's edit), or a history
+ * discarded meanwhile, and it stays.
+ */
+export function discardLastCanvasStep(path: string, stepId: string): boolean {
+  return moving(path, () => {
+    const entry = get().entries[path]
+    if (!entry || entry.history.past.at(-1)?.id !== stepId) return false
+    const [state, history] = discardLast(entry.state, entry.history)
+    // The entry a gesture would merge into is gone: what comes next is a step of its own.
+    fieldGestures.delete(path)
+    put(path, { ...entry, state, history })
+    return true
   })
+}
+
+/**
+ * An entry that can no longer be replayed — its stroke's tiles are gone — and all behind it. Heard
+ * during a move of the history, once that move wrote (`lostDuring`).
+ */
+export function forgetCanvasStep(path: string, commandId: string): void {
+  const lost = lostDuring.get(path)
+  if (lost) lost.push(commandId)
+  else forgetSteps(path, [commandId])
 }
 
 /** The engine of `generation` holds its pixels: the store lets go of the bytes they were read from. */
@@ -185,8 +278,8 @@ export function moveCanvas(from: string, to: string): void {
   useCanvases.setState(state => ({ entries: { ...withoutKey(state.entries, from), [to]: entry } }))
 }
 
-/** ⌘Z, ⇧⌘Z, the Undo History's jump and « Discard History » over a held picture. */
-export const canvasSteps = createKeyedHistory<string, CanvasState>(
+/** The moves of `canvasSteps`, each answering whether it moved. */
+const keyedSteps = createKeyedHistory<string, CanvasState>(
   path => {
     const entry = get().entries[path]
     if (!entry) return null
@@ -195,3 +288,31 @@ export const canvasSteps = createKeyedHistory<string, CanvasState>(
   },
   (path, state, history) => patchEntry(path, entry => ({ ...entry, state, history })),
 )
+
+/**
+ * A move of `path`'s history to `target` steps (read off the history it starts from), and what it
+ * did. Stopped short, it is said once: ⌘Z otherwise only emptied the list, without a word.
+ */
+function stepped(path: string, target: (history: History<CanvasState>) => number): CanvasMove {
+  const before = get().entries[path]?.history
+  if (!before) return 'still'
+  const applied = target(before)
+  return moving(path, () => {
+    const moved = keyedSteps.jump(path, applied)
+    const after = get().entries[path]?.history
+    if (after && after !== before && !reached(before, after, applied)) {
+      sayStopped(path)
+      rehand(path)
+      return 'stopped'
+    }
+    return moved ? 'moved' : 'still'
+  })
+}
+
+/** ⌘Z, ⇧⌘Z, the Undo History's jump and « Discard History » over a held picture. */
+export const canvasSteps = {
+  undo: (path: string): CanvasMove => stepped(path, history => history.past.length - 1),
+  redo: (path: string): CanvasMove => stepped(path, history => history.past.length + 1),
+  jump: (path: string, applied: number): CanvasMove => stepped(path, () => applied),
+  clear: keyedSteps.clear,
+}

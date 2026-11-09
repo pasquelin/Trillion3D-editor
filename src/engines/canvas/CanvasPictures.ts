@@ -1,11 +1,4 @@
-import {
-  type Application,
-  Container,
-  Rectangle,
-  RenderTexture,
-  Sprite,
-  type Texture,
-} from 'pixi.js'
+import { Container, Rectangle, type Renderer, RenderTexture, Sprite, type Texture } from 'pixi.js'
 import {
   allLayers,
   holdsPixels,
@@ -20,7 +13,7 @@ import type { LayerSurface, LayerThumbnails } from './canvasEngineSupport1'
 import { pour } from './canvasEngineSupport2'
 import { maskKey } from './compositor'
 import { compose, mapRect, NO_MAP, type Affine } from './layerSpace'
-import { readRefusal, type PaintRefusal } from './paintRule'
+import { gradeRefusal, readRefusal, type PaintRefusal } from './paintRule'
 import { cellsOver, selectionOfCells } from './selectionOps'
 import { wandMask } from './wand'
 import type { Point } from '../core/geometry'
@@ -35,9 +28,6 @@ import { coveredBy } from './tiles'
  */
 type LayerPicture = { layerId: string; left: number; top: number; image: RgbaImage }
 
-/** The renderer the engine draws and reads back with. */
-type Renderer = Application['renderer']
-
 const NOTHING: RgbaImage = { width: 0, height: 0, pixels: new Uint8ClampedArray(0) }
 
 /**
@@ -50,13 +40,13 @@ export class CanvasPictures extends CanvasMasks {
   /**
    * Every layer with pixels of its own (a group and an adjustment have none), bottom first, each
    * read back only as it is taken: a caller that packs one before asking for the next holds one
-   * layer's pixels at a time, never the whole stack's. Null before the engine is up.
+   * layer's pixels at a time, never the whole stack's. Null before the engine is up. What a
+   * `.psd` may read is its operation's rule, read before (`exportPsd`, `psdReads`).
    */
   layerPictures(): Iterable<LayerPicture> | null {
     const state = this.state
     const renderer = this.app?.renderer
-    if (!state || !renderer) return null
-    return this.readLayers(state, renderer)
+    return state && renderer ? this.readLayers(state, renderer) : null
   }
 
   private *readLayers(state: CanvasState, renderer: Renderer): Generator<LayerPicture> {
@@ -91,7 +81,7 @@ export class CanvasPictures extends CanvasMasks {
 
   /**
    * One layer's pixels over `frame` of the picture, as it shows there — placed, turned and scaled
-   * under its groups, its mask cut in — premultiplied as the GPU hands them back. `view` maps the
+   * under its groups, its mask cut in, its adjustments graded in — straight. `view` maps the
    * picture into the space `frame` is read in: a shrink, for a picture read at fewer pixels.
    */
   private placedPixels(
@@ -103,20 +93,20 @@ export class CanvasPictures extends CanvasMasks {
   ): Uint8ClampedArray {
     // The mask cut in where the layer's own pixels are, as a merge draws it, then the whole
     // placed as the screen shows it.
-    const cut = layer.mask?.enabled ? this.maskedPixels(layer, surface) : null
-    const pixels = new Sprite(cut ?? surface.texture)
+    const shown = this.shownPixels(layer, surface)
+    const pixels = new Sprite(shown.texture)
     pixels.setFromMatrix(matrixOf(compose(view, this.surfaceMatrix(layer, false, surface))))
     const holder = new Container()
     holder.addChild(pixels)
     // Read as pixels, never through a PNG: encoding each layer to decode it again cost a
     // `.psd` of ten 4096² layers some 700 MB at its peak.
-    const read = renderer.extract.pixels({
+    const read = this.readStraight(renderer, {
       target: holder,
       frame: new Rectangle(frame.x, frame.y, frame.width, frame.height),
       resolution: 1,
     })
     holder.destroy({ children: true, texture: false, textureSource: false })
-    cut?.destroy(true)
+    shown.free()
     return read.pixels
   }
 
@@ -141,7 +131,8 @@ export class CanvasPictures extends CanvasMasks {
     const state = this.state
     const layer = state && layerById(state, layerId ?? state.activeLayerId)
     if (!state || !layer) return 'noLayer'
-    const refused = readRefusal(state, layer)
+    // Read as it shows, through its adjustments' passes, which compile on WebGL 2 alone.
+    const refused = readRefusal(state, layer) ?? gradeRefusal([layer], this.gradesPixels())
     if (refused) return refused
     const renderer = this.app?.renderer
     const surface = this.surfaces.get(layer.id)
@@ -268,7 +259,7 @@ export class CanvasPictures extends CanvasMasks {
     const height = Math.max(1, Math.round(texture.height * scale))
     const small = RenderTexture.create({ width, height, resolution: 1 })
     pour(renderer, texture, small, shrunk => shrunk.scale.set(scale))
-    const canvas = renderer.extract.canvas({ target: small, resolution: 1 })
+    const canvas = this.canvasStraight(renderer, { target: small, resolution: 1 })
     small.destroy(true)
     return canvas.toDataURL?.() ?? ''
   }

@@ -1,3 +1,4 @@
+import type { CanvasState } from '@/engines/canvas/canvasState'
 import { paintPixels, paintPixelsId } from '@/engines/canvas/commands'
 import type { PatchSide } from '@/engines/canvas/PixelPatches'
 import { forgetCanvasStep, runCanvasCommand } from '@/stores/canvases'
@@ -23,12 +24,10 @@ export function pixelPort(path: () => string): PixelPortActions {
   const restore = (patchId: string, side: PatchSide): boolean =>
     canvasHost(path())?.restorePixels(patchId, side) ?? false
   const drop = (patchId: string): void => forgetCanvasStep(path(), paintPixelsId(patchId))
-  // Deferred, because this is answered from inside the store's own apply: cutting the stack
-  // there would be a `set` within a `set`, and the entry being replayed is still on it.
-  const lost = (patchId: string): void => queueMicrotask(() => drop(patchId))
+  const sync = (state: CanvasState): void => canvasHost(path())?.stepTo(state)
 
   return {
-    record: patchId => runCanvasCommand(path(), paintPixels(patchId, { restore, lost })),
+    record: patchId => runCanvasCommand(path(), paintPixels(patchId, { sync, restore })),
     drop,
   }
 }

@@ -167,6 +167,18 @@ export function mapLayers(
   return next
 }
 
+/** The state with the layer `id` changed, wherever it sits; `undefined` from `change` keeps it. */
+export function mapLayer(
+  state: CanvasState,
+  id: string,
+  change: (layer: Layer) => Layer | undefined,
+): CanvasState {
+  return {
+    ...state,
+    layers: mapLayers(state.layers, layer => (layer.id === id ? (change(layer) ?? layer) : layer)),
+  }
+}
+
 export function clampOpacity(value: number): number {
   if (Number.isNaN(value)) return 1
   return clamp(value, 0, 1)

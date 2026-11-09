@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
+import { i18n } from '@/i18n/i18n'
 import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
@@ -7,6 +8,7 @@ import { DEFAULT_CANVAS, pixelLayer } from '@/engines/canvas/canvasState'
 import {
   addGuide,
   addLayer,
+  paintPixels,
   paintPixelsId,
   resizeCaption,
   setLayerOpacity,
@@ -221,6 +223,20 @@ describe('the history of a picture', () => {
     const result = await runAction('history.list', { path })
     expect(result.ok && result.data).toMatchObject({ steps: [{ action: 'layer:add' }] })
     expect(screen.getAllByRole('listitem')[1]?.textContent).toContain('Ajouter un calque')
+  })
+
+  // Stopped by a step whose pixels are gone, a jump answered as a full one.
+  it('says to an agent where a jump stopped short', async () => {
+    holdCanvas(path, { ...DEFAULT_CANVAS, layers: [pixelLayer('wall', 'Wall')] }, [])
+    runCanvasCommand(path, addLayer(pixelLayer('ink', 'Ink')))
+    runCanvasCommand(path, paintPixels('gone', { sync: () => undefined, restore: () => false }))
+
+    const result = await runAction('history.undoTo', { path, step: 0 })
+
+    expect(result.ok && result.data).toMatchObject({
+      applied: 0,
+      stopped: i18n.t('undoHistory.stopped', { path, lng: 'en' }),
+    })
   })
 
   // The titles travel with the kind: each names the steps the canvas commands push, no other.

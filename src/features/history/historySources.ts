@@ -55,8 +55,10 @@ export type HistorySource = {
   history: HistoryLike
   /** What its steps no action ran are called (`stepFacts`). */
   titles: StepTitles
-  jump: (applied: number) => boolean
+  jump: (applied: number) => void
   clear: () => void
+  /** What the jump waits for first (`DocumentHistory.handsOff`). */
+  handsOff?: () => Promise<void>
 }
 
 function levelSource(): HistorySource | null {
@@ -82,6 +84,7 @@ function familySource(family: Family, path: string): HistorySource | null {
     titles: family.titles,
     jump: applied => family.jump(path, applied),
     clear: () => family.clear(path),
+    handsOff: family.handsOff && (() => family.handsOff?.(path) ?? Promise.resolve()),
   }
 }
 

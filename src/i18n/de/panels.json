@@ -241,6 +241,7 @@
       "layerBox": "Größe des Textrahmens ändern"
     },
     "startOf": "{{name}} geöffnet",
-    "codeOwn": "Der Codeeditor führt seinen eigenen Verlauf: ⌘Z und ⇧⌘Z im Text. Unten steht der Verlauf der Szene."
+    "codeOwn": "Der Codeeditor führt seinen eigenen Verlauf: ⌘Z und ⇧⌘Z im Text. Unten steht der Verlauf der Szene.",
+    "stopped": "{{path}}: Ein Schritt konnte nicht rückgängig gemacht oder wiederholt werden; die Schritte in dieser Richtung jenseits davon wurden entfernt."
   }
 }

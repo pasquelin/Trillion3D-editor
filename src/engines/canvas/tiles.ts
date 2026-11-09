@@ -111,6 +111,18 @@ export function grownBy(rect: Rect, margin: number): Rect {
 }
 
 /**
+ * `rect` grown out to a grid of `grain` pixels: what a pass run `grain` times coarser rounds the
+ * box it writes to. A grain of 1 leaves whole pixels as they are.
+ */
+export function alignedTo(rect: Rect, grain: number): Rect {
+  const x = Math.floor(rect.x / grain) * grain
+  const y = Math.floor(rect.y / grain) * grain
+  const right = Math.ceil((rect.x + rect.width) / grain) * grain
+  const bottom = Math.ceil((rect.y + rect.height) / grain) * grain
+  return { x, y, width: right - x, height: bottom - y }
+}
+
+/**
  * The whole pixels a rectangle covers, cut to `size` — a pixel it only grazes counts, as a sampler
  * reads it. `drift` forgives the float error a few compositions leave on an edge that sits on a
  * pixel line: without it, a rectangle a hair past that line takes a whole pixel more.

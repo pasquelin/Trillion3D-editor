@@ -1,11 +1,11 @@
 import {
-  type ColorMatrixFilter,
-  type Container,
-  type Graphics,
+  Container,
+  Rectangle,
   RenderTexture,
+  type Filter,
   type Renderer,
   Sprite,
-  type Texture,
+  Texture,
 } from 'pixi.js'
 import { token } from '../core/palette'
 import { type Rect, type Transform } from './canvasState'
@@ -17,70 +17,124 @@ import type { Affine } from './layerSpace'
 import { PATCH_BUDGET } from './PixelPatches'
 import type { Point, Size } from '../core/geometry'
 import type { CanvasTool } from './canvasTool'
-import type { BrushTarget } from './canvasEngineSupport1'
+import type { BrushTarget, Reader } from './canvasEngineSupport1'
 import type { CanvasSelection } from './canvasSelection'
 import type { SelectionMode } from './selectionOps'
 import type { Rework } from './retouchFilter'
+import type { RetouchEffect } from './retouch'
+import type { BrushSettings } from './brush'
+import type { StrokeBuffer } from './strokeBuffer'
 
 /** The stencil that cuts a clipped layer out of the one below it, and what holds the pair. */
 export type ClipProxy = { baseId: string; sprite: Sprite; host: Container }
 
 /**
- * A stroke that reads its own surface as it goes — the clone stamp's, the blur's, the sharpen's:
- * how far off it reads, the point read last, which the overlay marks for the clone, the pass it
- * draws what it read through (null for the clone, which lays it as it is), and what weighs a dab —
- * the brush's opacity, or the strength.
- *
- * Then what every dab lays, built at the press and reused, as the stamp is: a dab runs per
- * `pointermove`. `reader` draws the surface into `scratch`, the region under the dab only — a
- * texture drawn into itself is a feedback loop — and `cut` is the part of `scratch` that region
- * fills. `sample` draws `cut` under `mask`, which shows `disc`: the dab's soft disc as an alpha
- * mask, weighed. The clone lays that pair, `masked`, over the surface. A pass draws it into
- * `patch` instead, which `laid` adds where `eraser` — `disc` again — has taken the old pixels
- * away (`content`). Each texture is grown when a dab outgrows it, and never shrunk.
+ * The disc a tip is drawn for: its radius, its spread, the map onto the surface's pixels, and
+ * whether it paints whole pixels (`paintsWholePixels`).
  */
-export type Sampling = {
-  offset: Point
-  at: Point
-  rework: Rework | null
-  weight: number
-  reader: Sprite
-  scratch: RenderTexture | null
-  cut: Texture | null
-  sample: Sprite
-  mask: Sprite
-  masked: Container
-  disc: RenderTexture | null
-  patch: RenderTexture | null
-  eraser: Sprite
-  laid: Sprite
-  content: Container
+export type TipShape = {
+  radius: number
+  spread: number
+  whole: boolean
+  a: number
+  b: number
+  c: number
+  d: number
 }
 
 /**
- * What puts each pixel's alpha back after a write on a layer whose transparency is locked, kept
- * from one write of a gesture to the next as `Sampling` is. `reader` draws the surface's region
- * into `before`, ahead of the write, and into `after`, behind it. Then, in one pass, `hole` empties
- * the region and `colour` lays `after` back through `pass` — each pixel's colour at full coverage —
- * under `kept`, which shows `before` on its alpha: the colour written, at the alpha each pixel had.
+ * The dab a stroke stamps, drawn once for a shape and kept while it is among the last drawn
+ * (`tipFor`): its texture, in surface pixels, the dab's centre at its middle, and the disc it was
+ * drawn for.
  */
-export type Locking = {
-  reader: Sprite
-  before: RenderTexture | null
-  after: RenderTexture | null
-  pass: ColorMatrixFilter
-  hole: Graphics
-  kept: Sprite
-  colour: Sprite
-  sheet: Container
+export type Tip = { texture: RenderTexture; shape: TipShape }
+
+/** Whether a tip drawn for `drawn` serves `wanted`: the same numbers, one by one. */
+export const sameTip = (drawn: TipShape, wanted: TipShape): boolean =>
+  drawn.radius === wanted.radius &&
+  drawn.spread === wanted.spread &&
+  drawn.whole === wanted.whole &&
+  drawn.a === wanted.a &&
+  drawn.b === wanted.b &&
+  drawn.c === wanted.c &&
+  drawn.d === wanted.d
+
+/** The tools whose stroke lays a dab where the hand goes: the ones `openStroke` opens. */
+export type DabTool = Extract<
+  CanvasTool,
+  'brush' | 'pencil' | 'eraser' | 'clone' | 'blur' | 'sharpen'
+>
+
+/** The four that lay what they pile up (`StrokeBuffer`), where the blur and the sharpen rework. */
+type LayingTool = Exclude<DabTool, RetouchEffect>
+
+/**
+ * What a stroke lays with, held on it from its press — the hand's, or what a call names: its brush
+ * and how hard the blur and the sharpen work. The hand's changes reach its stroke under way from
+ * the next dab on (`setBrush`, `setStrength`).
+ */
+export type StrokeSettings = { brush: BrushSettings; strength: number }
+
+/** Sprites a stroke stamps its tip with, one per dab of a move, and the layer holding them. */
+type Stamps = { layer: Container; sprites: Sprite[] }
+
+/**
+ * The clone stamp's part of a stroke: how far from the hand it reads (document pixels), and the
+ * point it read last — the overlay marks it. Then its nodes, each over what strokes read into
+ * (`Working`): what reads the surface (`reader`), holding after its sprite the footprint that cuts
+ * the read to itself in the same pass (`cut`), the pass laying the read into the copy where the
+ * footprint is — the footprint erased (`erased`), the read added (`added`) — and the sprite laying
+ * the copy, cut to the coverage, over the press (`shown`).
+ */
+export type Cloning = {
+  offset: Point
+  at: Point
+  reader: Reader
+  cut: Sprite
+  take: Container
+  erased: Sprite
+  added: Sprite
+  shown: Sprite
 }
+
+/**
+ * The blur's or the sharpen's part: its passes, the sprite drawn through them, and where that
+ * sprite takes the pixels it reworks — read into a texture of their own first (`read`), the blur's
+ * last pass needing them beside what the first made of them, or the surface itself (`surface`),
+ * through a view: the sharpen's one pass reads the copy Pixi takes of its input before it binds
+ * the surface it lays on.
+ */
+export type Reworking = {
+  rework: Rework
+  sample: Sprite
+  source: { kind: 'read'; reader: Reader } | { kind: 'surface'; view: Texture }
+}
+
+/**
+ * A stroke under way, from its press to its release (`openStroke`): the surface it lays on, how
+ * far along the next move its next dab lies (`dabsBetween`), and what it lays with.
+ */
+type StrokeBase = { target: BrushTarget; toNext: number; settings: StrokeSettings }
+
+/**
+ * What its kind of stroke holds. The brush, the pencil, the eraser and the clone stamp pile their
+ * dabs into a coverage laid over what the surface held at the press (`StrokeBuffer`), stamped by
+ * the sprites in `stamps` when the tip is soft — and the clone stamp lays its copy rather than an
+ * ink. The blur and the sharpen rework what lies under each dab.
+ */
+export type Stroke = StrokeBase &
+  (
+    | { kind: 'lay'; tool: LayingTool; buffer: StrokeBuffer; stamps: Stamps; clone: Cloning | null }
+    | { kind: 'rework'; tool: RetouchEffect; rework: Reworking }
+  )
 
 /** What the pointer is doing, if anything: the gestures are exclusive by construction. */
 export type Gesture =
   | { kind: 'none' }
   | { kind: 'pan'; from: Point }
   | { kind: 'guide'; id: string; axis: Axis }
-  | { kind: 'paint'; from: Point; target: BrushTarget }
+  /** `from` is where the hand was last: the stroke itself holds what it lays on (`Stroke`). */
+  | { kind: 'paint'; from: Point }
   /**
    * `origin` is where the layer stood when the drag began: every step is absolute from it. `level`
    * is what the groups holding the layer draw it by, here and in the three drags below: the hand
@@ -149,7 +203,7 @@ export const NO_GESTURE: Gesture = { kind: 'none' }
  * fill floods a region rather than stamping one, and the shapes are drawn corner to corner:
  * neither says anything about the brush's footprint.
  */
-export const RINGED_TOOLS: ReadonlySet<CanvasTool> = new Set([
+const RINGED_TOOLS: ReadonlySet<CanvasTool> = new Set<DabTool>([
   'brush',
   'pencil',
   'eraser',
@@ -157,6 +211,12 @@ export const RINGED_TOOLS: ReadonlySet<CanvasTool> = new Set([
   'blur',
   'sharpen',
 ])
+
+/**
+ * Whether `tool` lays dabs where the hand goes — and so whether the ring stands for anything: the
+ * set the ring stands for is `DabTool`'s.
+ */
+export const isDabTool = (tool: CanvasTool): tool is DabTool => RINGED_TOOLS.has(tool)
 
 /**
  * The tools that write on the armed layer's surface, and so the ones a layer can refuse. Neither
@@ -245,6 +305,17 @@ export const FALLBACK_COLORS: OverlayColors = {
 
 export const RULER_FAMILY = 'system-ui, sans-serif'
 
+/**
+ * Hangs `passes` on a node, written only when they change: Pixi copies and freezes the array on
+ * every assignment, and this runs for every layer on every state handed in — sixty times a second
+ * while one is dragged.
+ */
+export function hangPasses(node: Container, passes: readonly Filter[]): void {
+  const now = node.filters ?? []
+  if (now.length === passes.length && passes.every((pass, at) => now[at] === pass)) return
+  node.filters = [...passes]
+}
+
 /** `--text-micro` at scale 1, for a canvas not yet in a document — as `FALLBACK_COLORS` is. */
 export const RULER_FONT_SIZE = '9px'
 
@@ -287,34 +358,39 @@ export function pour(
   carried.destroy({ texture: false, textureSource: false })
 }
 
-/**
- * `held` when it holds `size`, else a texture grown to it — never shrunk, so a stroke allocates
- * one a handful of times at most — and `held` let go.
- */
-export function grownTo(held: RenderTexture | null, size: Size): RenderTexture {
-  if (held && held.width >= size.width && held.height >= size.height) return held
-  const grown = RenderTexture.create({
-    width: Math.max(size.width, held?.width ?? 0),
-    height: Math.max(size.height, held?.height ?? 0),
-    resolution: 1,
-  })
-  held?.destroy(true)
-  return grown
+/** A view of `texture`, its frame moved at each use (`frameTo`): `dynamic`, so sprites hear it. */
+export const framedView = (texture: Texture): Texture =>
+  new Texture({ source: texture.source, frame: new Rectangle(0, 0, 0, 0), dynamic: true })
+
+/** `view` framed on `rect`, in the pixels of the texture it is a view of. */
+export function frameTo(view: Texture, { x, y, width, height }: Rect): void {
+  view.frame.x = x
+  view.frame.y = y
+  view.frame.width = width
+  view.frame.height = height
+  view.update()
 }
 
 /**
- * `region` of the surface `reader` draws, into the corner of `into`, cleared first: what a write
- * reads of the surface it is about to change, a texture being unable to draw into itself.
+ * What a stroke reads into, again and again — the region under a dab, the clone stamp's copy and
+ * the footprint it is cut to: grown when a use outgrows it and kept from stroke to stroke while it
+ * is no larger than a tile (`CanvasStrokes.keptSmall`), so it is allocated a handful of times in
+ * an engine's life; and `view`, the part of it the current use fills, which is all a sprite
+ * showing it draws: past it lies what a larger, earlier use left.
  */
-export function readInto(renderer: Renderer, reader: Sprite, region: Rect, into: Texture): void {
-  reader.position.set(-region.x, -region.y)
-  renderer.render({ container: reader, target: into, clear: true })
-}
+export type Working = { texture: RenderTexture; view: Texture }
 
-/** A copy of a texture, at its size: what an undo pours back, or a pass reads while it writes. */
-export function copyOf(renderer: Renderer, texture: Texture): RenderTexture {
+/**
+ * A copy of a texture, at its size: what an undo pours back, or a pass reads while it writes —
+ * drawn through what `setUp` hangs on it, should it be faded or graded on the way (`pour`).
+ */
+export function copyOf(
+  renderer: Renderer,
+  texture: Texture,
+  setUp?: (carried: Sprite) => void,
+): RenderTexture {
   const copy = RenderTexture.create({ width: texture.width, height: texture.height, resolution: 1 })
-  pour(renderer, texture, copy)
+  pour(renderer, texture, copy, setUp)
   return copy
 }
 

@@ -12,13 +12,25 @@ import {
 import { hearKey, keysQuiet, type KeyAnswer } from '@/features/shell/shortcuts'
 
 /**
- * What a document does on a key: an action, handed the document's path beside `input`. A verb's
- * `refuses` says why it cannot now, which greys its menu row — and its key does nothing, the
- * page-wide listener asking the row.
+ * What a document does on a key: an action, handed the document's path beside `input` — or, for a
+ * verb aimed at what is picked, the one `aims` reads off the document when the key is pressed:
+ * Delete takes a picture's adjustment while one is. A verb's `refuses` says why it cannot now,
+ * which greys its menu row — and its key does nothing, the page-wide listener asking the row.
  */
-type DocumentKey = { action: string; input?: object; refuses?: (path: string) => string | null }
+export type DocumentKey = {
+  input?: object
+  refuses?: (path: string) => string | null
+} & ({ action: string } | { aims: (path: string) => string })
 
 export type DocumentKeys = Partial<Record<CommandId, DocumentKey>>
+
+/** The action a key runs on the document at `path` now. */
+const actionOf = (key: DocumentKey, path: string): string =>
+  'aims' in key ? key.aims(path) : key.action
+
+/** Runs a key's action on the document at `path`, its `input` beside the path. */
+export const runKey = (key: DocumentKey, path: string, source: ActionSource) =>
+  act(actionOf(key, path), { path, ...key.input }, source)
 
 /** What a document's key does: its action, or nothing for a key it does not have. */
 function answerOf(
@@ -28,7 +40,7 @@ function answerOf(
   source: ActionSource,
 ): KeyAnswer {
   const key = keys[command]
-  return key ? () => act(key.action, { path, ...key.input }, source) : null
+  return key ? () => runKey(key, path, source) : null
 }
 
 /**
@@ -51,7 +63,7 @@ function verbsOf(path: string, keys: DocumentKeys, follows?: readonly Followed[]
     // `as`: `Object.entries` widens the keys to string; they are `keys`' own command ids.
     const verb = verbOfCommand(command as CommandId)
     if (!verb || !key) continue
-    verbs[verb] = () => act(key.action, { path, ...key.input }, 'menu')
+    verbs[verb] = () => runKey(key, path, 'menu')
     const why = key.refuses
     if (why) refuses[verb] = () => why(path)
   }

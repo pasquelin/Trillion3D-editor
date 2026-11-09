@@ -23,6 +23,8 @@ import { PixelPatches } from './PixelPatches'
  */
 import type { Placed } from './canvasEngineTest-fixtures'
 import { canvasGpu, drag, mounted, press, release, stacked } from './canvasEngineTest-fixtures'
+// After the fixtures, which double Pixi before the passes pull it in.
+import { tapsOf } from './gaussian-fixtures'
 
 describe('layer masks', () => {
   const withMask = (mask?: { enabled: boolean; linked: boolean }): CanvasState =>
@@ -142,8 +144,17 @@ describe('painting a transformed layer', () => {
     return touched.mock.calls[0]?.[0]
   }
 
-  /** The stamp is the one thing `paintSpace` carries into a surface. */
-  const stamp = (): Placed | undefined => paintSpace()?.children[0]
+  /**
+   * What the last tip was drawn through, as the pass drew it: the one node of the last pass into a
+   * cleared texture of its own that holds nothing — the disc a soft tip is traced from, the runs of
+   * a whole-pixel one, a hard one's coverage laid in.
+   */
+  const discPasses = (): object[] | undefined =>
+    canvasGpu()
+      .passes.filter(pass => pass.clear && pass.drawn.length === 1)
+      .flatMap(pass => pass.drawn)
+      .filter(drawn => drawn.inner.length === 0)
+      .at(-1)?.filters
 
   /**
    * The reach, not the disc. A soft brush lays pixels beyond its own radius — that fringe IS the
@@ -161,11 +172,12 @@ describe('painting a transformed layer', () => {
 
     // 40 across, plus the pixel of slack `brushRect` already keeps for the antialiased rim.
     expect(hard).toMatchObject({ width: 42, height: 42 })
-    // Ten pixels of spread, and the filter's padding is twice that on each side.
-    expect(soft).toMatchObject({ width: 82, height: 82 })
+    // Ten pixels of spread, a deviation of five: the filter reaches three of them and a pixel past
+    // on each side.
+    expect(soft).toMatchObject({ width: 74, height: 74 })
     // The box grows on both sides, so its origin moves back by exactly what its width gained.
-    expect((hard?.x ?? 0) - (soft?.x ?? 0)).toBe(20)
-    expect((hard?.y ?? 0) - (soft?.y ?? 0)).toBe(20)
+    expect((hard?.x ?? 0) - (soft?.x ?? 0)).toBe(16)
+    expect((hard?.y ?? 0) - (soft?.y ?? 0)).toBe(16)
   })
 
   /**
@@ -179,17 +191,18 @@ describe('painting a transformed layer', () => {
 
     const reach = reachOf(host)
 
-    // The disc maps to 20 surface px across; the filter's padding is 20 surface px each side.
-    expect(reach).toMatchObject({ width: 61, height: 61 })
+    // The disc maps to 21 surface px across; its feather, 10 document px, is 5 of the layer's, which
+    // the filter reaches 9 surface px past on each side; the box rounded out to the whole pixels it
+    // grazes.
+    expect(reach).toMatchObject({ width: 40, height: 40 })
   })
 
   /**
    * The pencil reads the same settings and spreads none of them: that is the whole difference.
    *
-   * The eraser goes with it, and for Pixi's reason rather than a promise of the tool — see
-   * `softness()`. Both rows are `BRUSH_SETTINGS_BY_TOOL`, which the bar reads to hide the
-   * slider: this is the measurement that keeps the table honest about the one column the engine
-   * asks it for.
+   * The eraser goes with it, as its row says — see `spreadOf`. Both rows are
+   * `BRUSH_SETTINGS_BY_TOOL`, which the bar reads to hide the slider: this is the measurement that
+   * keeps the table honest about the one column the engine asks it for.
    */
   it.each<CanvasTool>(['pencil', 'eraser'])(
     'reaches no further under the %s, whatever the hardness slider says',
@@ -204,7 +217,8 @@ describe('painting a transformed layer', () => {
 
   /**
    * What the reach is computed from. Without this the filter could stop being hung at all and
-   * every assertion above would still pass: they read `softness()`, never the filter it sets.
+   * every assertion above would still pass: they read the spread (`spreadOf`), never the filter it
+   * sets.
    */
   describe('the filter that softens the edge', () => {
     it('is hung, at the spread the brush asks for', async () => {
@@ -212,11 +226,12 @@ describe('painting a transformed layer', () => {
       engine.setBrush({ ...DEFAULT_BRUSH, size: 40, hardness: 0 })
       dabAt(host, 200, 200)
 
-      // A Gaussian across then down, of half the spread a deviation; padded twice the spread, on
-      // the first pass alone, Pixi adding up the padding of the passes it chains.
-      const uniforms = { uniforms: { uStride: 1, uSpread: 5 } }
-      expect(stamp()?.filters).toMatchObject([
-        { padding: 20, resources: { blurUniforms: uniforms } },
+      // A Gaussian across then down, of half the spread a deviation, every texel within three of
+      // them read, two to a tap; padded by its reach, on the first pass alone, Pixi adding up the
+      // padding of the passes it chains.
+      const uniforms = { uniforms: { uCentre: tapsOf(5).uCentre, uPairs: 8 } }
+      expect(discPasses()).toMatchObject([
+        { padding: 16, resources: { blurUniforms: uniforms } },
         { padding: 0, resources: { blurUniforms: uniforms } },
       ])
     })
@@ -226,8 +241,9 @@ describe('painting a transformed layer', () => {
       engine.setBrush({ ...DEFAULT_BRUSH, size: 40, hardness: 0 })
       dabAt(host, 200, 200)
       engine.setBrush({ ...DEFAULT_BRUSH, size: 40, hardness: 1 })
+      dabAt(host, 200, 200)
 
-      expect(stamp()?.filters).toEqual([])
+      expect(discPasses()).toEqual([])
     })
 
     /**
@@ -240,22 +256,19 @@ describe('painting a transformed layer', () => {
       dabAt(host, 200, 200)
 
       engine.setTool('pencil')
+      dabAt(host, 200, 200)
 
-      expect(stamp()?.filters).toEqual([])
+      expect(discPasses()).toEqual([])
     })
 
-    /**
-     * A filtered container is drawn into a texture of its own and composed back with the
-     * filter's blend mode, never the stamp's — so an `erase` stamp under a filter rubs out
-     * against nothing. The eraser stays hard until that can be checked on a GPU.
-     */
-    it('is never hung under the eraser, whose blend would not survive it', async () => {
+    /** The eraser's row reads no hardness: the bar hides the slider, so its tip softens none. */
+    it('is never hung under the eraser, whose row reads no hardness', async () => {
       const { host, engine } = await mounted(shifted({}))
       engine.setTool('eraser')
       engine.setBrush({ ...DEFAULT_BRUSH, size: 40, hardness: 0 })
       dabAt(host, 200, 200)
 
-      expect(stamp()?.filters).toEqual([])
+      expect(discPasses()).toEqual([])
     })
   })
 
@@ -358,11 +371,13 @@ describe('composing a merge and a flatten', () => {
   /** The layers are built bottom first, so the lower one owns texture 0. */
   const BELOW = 0
 
+  const clippedAbove = () => ({ ...pixelLayer('above', 'Above'), clipped: true })
+
   it('draws the upper layer into the lower one, which is the texture the merge keeps', async () => {
     const { engine } = await mounted(twoLayers())
     canvasGpu().painted = []
 
-    engine.mergeInto('below', 'above')
+    engine.mergeInto('below', ['above'])
 
     expect(canvasGpu().painted).toContain(BELOW)
   })
@@ -370,7 +385,7 @@ describe('composing a merge and a flatten', () => {
   it('carries the upper layer through the document and back into the lower one', async () => {
     const { engine } = await mounted(twoLayers({ x: 40, y: 25 }))
 
-    engine.mergeInto('below', 'above')
+    engine.mergeInto('below', ['above'])
 
     // The upper layer sits 40 by 25 further along; the lower one has not moved, so its pixels
     // must receive the picture at that same offset rather than at the origin.
@@ -378,11 +393,74 @@ describe('composing a merge and a flatten', () => {
     expect(paintSpace()?.matrix?.ty).toBeCloseTo(25, 10)
   })
 
+  /** Whether a node is cut on the alpha of what it masks with — the stage's own clip. */
+  const cutOnAlpha = (node: Placed): boolean => node.maskChannel === 'alpha'
+
+  // Laid as it is, a layer clipped on the lower one showed past that one's pixels once merged.
+  it('cuts a layer clipped on the lower one as the stage cuts it, then lays it', async () => {
+    const clipped = { ...twoLayers(), layers: [pixelLayer('below', 'Below'), clippedAbove()] }
+    const { engine } = await mounted(clipped)
+    canvasGpu().passes = []
+
+    engine.mergeInto('below', ['above'])
+
+    const { passes } = canvasGpu()
+    const shows = (node: object | null): unknown =>
+      // `as`: the double's sprites keep what they draw, a built texture carrying its id.
+      (node as { texture?: { id?: number } } | null)?.texture?.id
+    // The stencil: the lower layer's own pixels, copied before anything was laid into them.
+    const stencil = passes.find(pass => shows(pass.container) === BELOW)?.target
+    // Cut by it, held beside what it cuts as the stage holds its stencil.
+    const cut = passes.find(pass =>
+      pass.drawn.some(node => cutOnAlpha(node.node) && node.inner[0]?.shows === stencil),
+    )
+    expect(stencil).toBeDefined()
+    expect(cut).toBeDefined()
+    // What it cut is what is laid into the lower layer.
+    const laid = passes.filter(pass => pass.target === BELOW).at(-1)
+    expect(laid?.drawn[0]?.shows).toBe(cut?.target)
+  })
+
+  it('cuts nothing of a layer that is not clipped', async () => {
+    const { engine } = await mounted(twoLayers())
+    canvasGpu().passes = []
+
+    engine.mergeInto('below', ['above'])
+
+    const cut = canvasGpu().passes.some(pass => pass.drawn.some(node => cutOnAlpha(node.node)))
+    expect(cut).toBe(false)
+  })
+
+  // Kept at full opacity and unmasked, the lower layer takes its look into its pixels first: what
+  // is laid over it is then neither cut by its mask nor faded by its opacity.
+  it('draws the lower layer faded by its opacity into its own pixels before laying the others', async () => {
+    const faded = twoLayers()
+    const [below, above] = faded.layers
+    if (!below || !above) throw new Error('no layers')
+    const { engine } = await mounted({ ...faded, layers: [{ ...below, opacity: 0.5 }, above] })
+    canvasGpu().passes = []
+
+    engine.mergeInto('below', ['above'])
+
+    const into = canvasGpu().passes.filter(pass => pass.target === BELOW)
+    expect(into[0]?.container.alpha).toBe(0.5)
+    expect(into).toHaveLength(2)
+  })
+
+  it('draws nothing more of a lower layer that already looks as its pixels do', async () => {
+    const { engine } = await mounted(twoLayers())
+    canvasGpu().passes = []
+
+    engine.mergeInto('below', ['above'])
+
+    expect(canvasGpu().passes.filter(pass => pass.target === BELOW)).toHaveLength(1)
+  })
+
   it('composes nothing when either layer has no surface', async () => {
     const { engine } = await mounted(twoLayers())
     canvasGpu().painted = []
 
-    engine.mergeInto('below', 'gone')
+    engine.mergeInto('below', ['gone'])
 
     expect(canvasGpu().painted).toEqual([])
   })

@@ -6,9 +6,8 @@ import { BLEND_MODES } from '@shared/domain/canvasBlend'
 import type { Command } from '@/core/history'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import {
-  ADJUSTMENT_KINDS,
-  adjustmentLayer,
   allLayers,
+  folds,
   isGroup,
   parentIdOf,
   pixelLayer,
@@ -59,7 +58,6 @@ import {
   withPath,
 } from './actionSupport'
 import { stemOf } from './imageFiles'
-import { ADJUSTMENT_WORDS } from './components/layerWords'
 import { layerNodes, levelIndexOf, levelSize } from './layerNodes'
 import { cleared, namesOf } from './layerRules'
 
@@ -149,32 +147,38 @@ function layerChanges(
   return parts
 }
 
+/** What `image.addLayer` answers an agent still passing `adjustment`, which it no longer takes. */
+const staleAdjustment = (issue: z.core.$ZodRawIssue): string | undefined =>
+  issue.code === 'unrecognized_keys' && issue.keys.includes('adjustment')
+    ? 'image.addLayer adds a pixel layer only: a grading is an adjustment a layer carries — call image.addAdjustment with its layerId and kind'
+    : undefined
+
 export const LAYER_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'image.addLayer',
     title: 'actions.image.addLayer',
-    description: `Adds a layer to a picture, just above the active one (or above), and makes it the active layer: a transparent pixel layer, or with adjustment an adjustment layer grading what is under it (${ADJUSTMENT_KINDS.join(', ')}). One undo step. Returns its id and what image.get returns.`,
-    input: withPath({
-      name: z.string().min(1).optional().describe('Default « Layer n »'),
-      adjustment: z.enum(ADJUSTMENT_KINDS).optional(),
-      above: z
-        .string()
-        .optional()
-        .describe('The id of the layer it goes above. Default the active one'),
-    }),
+    description:
+      'Adds a transparent pixel layer to a picture, just above the active one (or above), and makes it the active layer — a grading is an adjustment a layer carries, image.addAdjustment’s. One undo step. Returns its id and what image.get returns.',
+    // Strict: it once took `adjustment`, and an agent that still passes it must learn where it
+    // went.
+    input: z.strictObject(
+      withPath({
+        name: z.string().min(1).optional().describe('Default « Layer n »'),
+        above: z
+          .string()
+          .optional()
+          .describe('The id of the layer it goes above. Default the active one'),
+      }).shape,
+      { error: staleAdjustment },
+    ),
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, name, adjustment, above }) => {
+    run: async ({ path, name, above }) => {
       const edit = await editing(path)
       const state = edit.stack()
       const id = newId()
       const count = allLayers(state.layers).filter(layer => !isGroup(layer)).length + 1
-      const named =
-        name ??
-        (adjustment
-          ? i18n.t(ADJUSTMENT_WORDS[adjustment].label)
-          : i18n.t('layers.untitled', { n: count }))
-      const layer = adjustment ? adjustmentLayer(id, named, adjustment) : pixelLayer(id, named)
+      const layer = pixelLayer(id, name ?? i18n.t('layers.untitled', { n: count }))
       edit.step(() => addLayer(layer, above), 'The layer could not be added')
       return { layerId: id, ...(await report(edit.at())) }
     },
@@ -374,14 +378,17 @@ export const LAYER_ACTIONS: ActionDef[] = [
     name: 'image.foldLayer',
     title: 'actions.image.foldLayer',
     description:
-      'Folds a group of a picture in the Layers panel, hiding its layers from the list, or opens it (collapsed: false) — what its arrow does. Nothing drawn changes: the layers inside still show on the picture. image.get says whether each group is folded (collapsed). Not an undo step.',
+      'Folds a group of a picture in the Layers panel, hiding its layers and adjustments from the list, or a layer’s adjustments, or opens them (collapsed: false) — what its arrow does. Nothing drawn changes: what is folded still shows on the picture. image.get says whether each is folded (collapsed). Not an undo step.',
     input: withPath({ layerId: LAYER_ID, collapsed: z.boolean() }),
     risk: 'read',
     unavailable: noProject,
     run: async ({ path, layerId, collapsed }) => {
       const chosen = (await engineOf(path)).at()
       const layer = layerOf(chosen, layerId)
-      if (!isGroup(layer)) throw new Error(`${layer.name} is not a group: only a group folds`)
+      if (!folds(layer))
+        throw new Error(
+          `${layer.name} has nothing under it to fold: only a group, or a layer with adjustments, folds`,
+        )
       foldCanvasLayer(chosen, layer.id, collapsed)
       return report(chosen)
     },
@@ -390,7 +397,7 @@ export const LAYER_ACTIONS: ActionDef[] = [
     name: 'image.mergeDown',
     title: 'actions.image.mergeDown',
     description:
-      'Merges layers of a picture (⌘E), by default the selected ones. One layer goes into the layer just under it at its level, which keeps its name. Several become one where the topmost of them stood, under its name — as they were seen, each drawn over those under it. Groups and adjustment layers do not merge. ⌘Z separates them again, pixels included. One undo step.',
+      'Merges layers of a picture (⌘E), by default the selected ones. One layer goes into the layer just under it at its level, which keeps its name. Several become one where the topmost of them stood, under its name — as they were seen, each drawn over those under it. A hidden layer never goes into a merge: picked with others, it stays where it is, as it is. Groups and adjustment layers do not merge. ⌘Z separates them again, pixels included. One undo step.',
     input: withPath(SOME_LAYERS),
     risk: 'edit',
     unavailable: noProject,
@@ -406,7 +413,8 @@ export const LAYER_ACTIONS: ActionDef[] = [
                 layers.map(layer => layer.id),
                 edit.port,
               ),
-        `${namesOf(layers)} could not be merged`,
+        // Its rules were read above (`operands`): what is left is the engine's own readiness.
+        `${namesOf(layers)} could not be merged: their pixels were not all up in the picture’s tab yet — try again in a moment`,
       )
       return report(edit.at())
     },

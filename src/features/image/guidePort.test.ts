@@ -46,6 +46,20 @@ describe('a guide dropped back on its ruler', () => {
     expect(canvasEntryOf(PATH)?.state.layers[0]?.name).toBe('Agent')
   })
 
+  // The history discarded mid-drag, its empty past still stands on the guide's step: read as the
+  // last entry, the guide was « discarded » with nothing undone, and stayed.
+  it('goes when the history was discarded during the drag', () => {
+    const port = guidePort(() => PATH)
+
+    port.beginDrag()
+    const id = port.add('x', 10)
+    canvasSteps.clear(PATH)
+    port.remove(id)
+    port.endDrag()
+
+    expect(guides()).toEqual([])
+  })
+
   it('is one undo step when an existing guide is dragged onto it', () => {
     runCanvasCommand(PATH, addGuide({ id: 'g', axis: 'y', position: 20 }))
     const port = guidePort(() => PATH)

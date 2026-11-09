@@ -499,7 +499,11 @@
       "exportJpeg": "Esporta un’immagine in JPEG",
       "exportWebp": "Esporta un’immagine in WebP",
       "exportPsd": "Esporta un’immagine in PSD",
-      "setAdjustment": "Imposta un livello di regolazione",
+      "setAdjustment": "Imposta una regolazione di un livello",
+      "addAdjustment": "Aggiungi una regolazione a un livello",
+      "removeAdjustment": "Elimina una regolazione di un livello",
+      "moveAdjustment": "Sposta una regolazione di un livello",
+      "selectAdjustment": "Seleziona una regolazione di un livello",
       "rotate": "Ruota un’immagine",
       "flip": "Ribalta un’immagine o dei livelli",
       "resizeImage": "Cambia la dimensione di un’immagine (ricampiona)"

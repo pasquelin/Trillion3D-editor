@@ -241,6 +241,7 @@
       "layerBox": "Resize a caption’s box"
     },
     "startOf": "{{name}} opened",
-    "codeOwn": "The code editor keeps its own history: ⌘Z and ⇧⌘Z in the text. Below, the scene’s."
+    "codeOwn": "The code editor keeps its own history: ⌘Z and ⇧⌘Z in the text. Below, the scene’s.",
+    "stopped": "{{path}}: a step could not be undone or redone; the steps beyond it were dropped."
   }
 }

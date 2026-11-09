@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { describe, expect, it } from 'vitest'
-import { adjustmentLayer, groupLayer, pixelLayer, type Layer } from './canvasState'
-import { composite, placement, type CompositeNode } from './compositor'
+import { groupLayer, layerAdjustment, pixelLayer, type Layer, type LayerBase } from './canvasState'
+import { adjustmentLayer } from './canvas-fixtures'
+import { composite, drawnApart, placement, type CompositeNode } from './compositor'
 
 const clipped = (id: string): Layer => ({ ...pixelLayer(id, id), clipped: true })
 const masked = (id: string): Layer => ({
@@ -182,6 +183,71 @@ describe('adjustment layers', () => {
     expect(nodes[1]?.kind === 'adjust' && nodes[1].children.map(child => child.id)).toEqual(['b'])
   })
 
+  // Photoshop's clipping group: the base and what is clipped onto it are graded as one picture.
+  // Taking the last node alone graded `x` and left the base it is cut by untouched.
+  it('grades the whole clipping group under it when it is clipped, base included', () => {
+    const nodes = composite([
+      pixelLayer('a', 'A'),
+      pixelLayer('base', 'Base'),
+      clipped('x'),
+      adjust('grade', true),
+    ])
+    const grade = nodes[1]
+
+    expect(nodes.map(node => node.id)).toEqual(['a', 'grade'])
+    expect(grade?.kind === 'adjust' && grade.children.map(child => child.id)).toEqual(['base', 'x'])
+    // Still cut by its base: wrapping them together must not unclip it.
+    const x = grade?.kind === 'adjust' ? byId(grade.children).get('x') : undefined
+    expect(x).toMatchObject({ clippedBy: 'base' })
+  })
+
+  it('grades a group and what is clipped onto it together', () => {
+    const nodes = composite([groupLayer('g', 'G', []), clipped('x'), adjust('grade', true)])
+
+    expect(nodes.map(node => node.id)).toEqual(['grade'])
+    expect(nodes[0]?.kind === 'adjust' && nodes[0].children.map(child => child.id)).toEqual([
+      'g',
+      'x',
+    ])
+  })
+
+  // Courbes, then Contraste, then Négatif, all clipped: each grades the one under it, and none of
+  // them reaches the layer beneath the one they are tied to.
+  it('nests a chain of clipped adjustments over one layer, each over the previous', () => {
+    const nodes = composite([
+      pixelLayer('below', 'Below'),
+      pixelLayer('layer', 'Layer'),
+      adjust('curves', true),
+      adjust('contrast', true),
+      adjust('invert', true),
+    ])
+
+    expect(nodes.map(node => node.id)).toEqual(['below', 'invert'])
+    const contrast = nodes[1]?.kind === 'adjust' ? nodes[1].children : []
+    expect(contrast.map(node => node.id)).toEqual(['contrast'])
+    const curves = contrast[0]?.kind === 'adjust' ? contrast[0].children : []
+    expect(curves.map(node => node.id)).toEqual(['curves'])
+    const layer = curves[0]?.kind === 'adjust' ? curves[0].children : []
+    expect(layer.map(node => node.id)).toEqual(['layer'])
+  })
+
+  // A layer clipped above the grading belongs to the group, but the grading is under it.
+  it('leaves out a layer clipped onto the base above it, which the next clipped grading takes', () => {
+    const nodes = composite([
+      pixelLayer('base', 'Base'),
+      adjust('grade', true),
+      clipped('x'),
+      adjust('again', true),
+    ])
+
+    expect(nodes.map(node => node.id)).toEqual(['again'])
+    const again = nodes[0]?.kind === 'adjust' ? nodes[0].children : []
+    expect(again.map(node => node.id)).toEqual(['grade', 'x'])
+    const grade = again[0]?.kind === 'adjust' ? again[0].children : []
+    expect(grade.map(node => node.id)).toEqual(['base'])
+    expect(again[1]).toMatchObject({ clippedBy: 'base' })
+  })
+
   it('does not reach out of the group it sits in', () => {
     const nodes = composite([
       pixelLayer('outside', 'Outside'),
@@ -210,5 +276,36 @@ describe('adjustment layers', () => {
     const plain = [pixelLayer('a', 'A')]
 
     expect(placement(composite([...plain, adjust('grade')]))).not.toBe(placement(composite(plain)))
+  })
+})
+
+describe('a layer drawn apart', () => {
+  const masked = { enabled: true, linked: true }
+  const layer = (fields: Partial<LayerBase>): Layer => ({ ...pixelLayer('a', 'A'), ...fields })
+
+  // A pass lays its node as normal: a blend inside one reads nothing of the stack.
+  it('is one an adjustment grades, or one in another blend than normal under a mask or a clip', () => {
+    expect(drawnApart(layer({ adjustments: [layerAdjustment('i', 'invert')] }))).toBe(true)
+    expect(drawnApart(layer({ blend: 'overlay', mask: masked }))).toBe(true)
+    expect(drawnApart(layer({ blend: 'multiply', clipped: true }))).toBe(true)
+  })
+
+  // The cheap path: its own sprite blends itself, or nothing reads the stack through a pass.
+  it('is never a plain layer, a masked one in normal, a hidden adjustment’s, nor a group', () => {
+    expect(drawnApart(layer({ blend: 'overlay' }))).toBe(false)
+    expect(drawnApart(layer({ mask: masked, clipped: true }))).toBe(false)
+    expect(drawnApart(layer({ blend: 'overlay', mask: { ...masked, enabled: false } }))).toBe(false)
+    const hidden = { ...layerAdjustment('i', 'invert'), visible: false }
+    expect(drawnApart(layer({ adjustments: [hidden] }))).toBe(false)
+    expect(drawnApart({ ...groupLayer('g', 'G', []), blend: 'overlay', clipped: true })).toBe(false)
+  })
+
+  it('changes the placement as it goes apart', () => {
+    const plain = [pixelLayer('b', 'B'), layer({ blend: 'overlay' })]
+    const cut = [pixelLayer('b', 'B'), layer({ blend: 'overlay', mask: masked })]
+    const maskedOnly = [pixelLayer('b', 'B'), layer({ mask: masked })]
+
+    expect(placement(composite(cut))).not.toBe(placement(composite(maskedOnly)))
+    expect(placement(composite(plain))).not.toBe(placement(composite(cut)))
   })
 })

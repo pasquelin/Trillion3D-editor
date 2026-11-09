@@ -15,6 +15,7 @@ import { cropKeeping, resizeCanvasKeeping, type StructurePort } from './commands
 import { maskKey } from './compositor'
 import { applyTo, invert, placementOf, shiftBy } from './layerSpace'
 import { reframed, type Carries } from './reframe'
+import { inertPort } from './structurePort-fixtures'
 
 /**
  * A crop against a CPU model of the picture: Pixi is doubled here, so what the engine composes is
@@ -90,8 +91,8 @@ function recut(surfaces: Map<string, Grid>, frame: Rect, carries: Carries): void
 /** The structural port, over the CPU surfaces: keeps them, recuts them, pours them back. */
 function cpuPort(surfaces: Map<string, Grid>): StructurePort {
   const kept = new Map<string, Map<string, Grid>>()
-  const nothing = (): void => undefined
   return {
+    ...inertPort(),
     keep: () => {
       kept.set('token', new Map(surfaces))
       return 'token'
@@ -104,15 +105,6 @@ function cpuPort(surfaces: Map<string, Grid>): StructurePort {
     },
     cropSurfaces: (rect, carries) => recut(surfaces, rect, carries),
     recutSurfaces: (frame, carries) => recut(surfaces, frame, carries),
-    lost: nothing,
-    mergeInto: nothing,
-    flattenInto: nothing,
-    copyInto: nothing,
-    resampleSurfaces: nothing,
-    turn: nothing,
-    fillMask: nothing,
-    applyMask: nothing,
-    invertMask: nothing,
   }
 }
 

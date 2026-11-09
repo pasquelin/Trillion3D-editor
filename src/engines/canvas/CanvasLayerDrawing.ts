@@ -1,6 +1,13 @@
 import { Container, Graphics, Text } from 'pixi.js'
 import { familyStack } from './canvasFonts'
-import { type Layer, type ShapeLayer, type TextLayer, type Transform, WHITE } from './canvasState'
+import {
+  type CanvasState,
+  type Layer,
+  type ShapeLayer,
+  type TextLayer,
+  type Transform,
+  WHITE,
+} from './canvasState'
 import { maskKey } from './compositor'
 import { paintShape } from './shapeGeometry'
 import type { Size } from '../core/geometry'
@@ -16,6 +23,30 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
 
   protected abstract registerFace(layer: TextLayer): Promise<void>
 
+  /** Whether the stage's frames wait for the move under way (`stepTo`), and whether one is owed. */
+  private framesHeld = false
+  private frameOwed = false
+
+  /**
+   * Brought to `state` by a step of a move along the history (its `sync`): the stage's frames wait
+   * until the code running now is done, and the one owed is drawn then, once. A jump brings the
+   * engine to every step it crosses, and each drew the whole stage — sixty strokes jumped over,
+   * sixty frames nobody saw. What a step reads back lies in the layers' own textures, written at
+   * once: only the screen waits.
+   */
+  stepTo(state: CanvasState): void {
+    if (!this.framesHeld) {
+      this.framesHeld = true
+      queueMicrotask(() => {
+        this.framesHeld = false
+        if (!this.frameOwed) return
+        this.frameOwed = false
+        this.render()
+      })
+    }
+    this.apply(state)
+  }
+
   /**
    * One frame of the stage, on a screen cleared first. The advanced blend modes render through a
    * back buffer (`useBackBuffer`), which Pixi lays onto the screen WITHOUT clearing it: two frames
@@ -26,6 +57,10 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
    * stroke or a caption is a layer's own texture — measured, it wiped every layer.
    */
   protected render(): void {
+    if (this.framesHeld) {
+      this.frameOwed = true
+      return
+    }
     const app = this.app
     if (!app) return
     const { renderer } = app
@@ -56,10 +91,12 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
     // `fillOpacity` is meant to fade the pixels while leaving the effects drawn around them at
     // full strength. No layer effect exists yet, so for now the two simply multiply.
     surface.sprite.alpha = layer.opacity * layer.fillOpacity
-    surface.sprite.blendMode = BLEND_BY_MODE[layer.blend]
     this.place(surface.sprite, layer.transform, surface.texture)
 
     this.syncMask(layer)
+    // After its mask, which a layer drawn apart is cut by in a pass: its mask, its adjustments and
+    // its blend are then the node's around it (`hangLayerPasses`), its sprite laid normal in there.
+    surface.sprite.blendMode = BLEND_BY_MODE[this.hangLayerPasses(layer)]
   }
 
   private restorePending(layerId: string, surface: LayerSurface): void {

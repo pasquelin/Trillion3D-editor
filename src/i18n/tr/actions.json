@@ -499,7 +499,11 @@
       "exportJpeg": "Bir görüntüyü JPEG olarak dışa aktar",
       "exportWebp": "Bir görüntüyü WebP olarak dışa aktar",
       "exportPsd": "Bir görüntüyü PSD olarak dışa aktar",
-      "setAdjustment": "Bir düzeltme katmanını ayarla",
+      "setAdjustment": "Bir katmanın ayarlamasını ayarla",
+      "addAdjustment": "Bir katmana ayarlama ekle",
+      "removeAdjustment": "Bir katmanın ayarlamasını sil",
+      "moveAdjustment": "Bir katmanın ayarlamasını taşı",
+      "selectAdjustment": "Bir katmanın ayarlamasını seç",
       "rotate": "Bir görüntüyü döndür",
       "flip": "Bir görüntüyü veya katmanları aynala",
       "resizeImage": "Bir görüntünün boyutunu değiştir (yeniden örnekle)"

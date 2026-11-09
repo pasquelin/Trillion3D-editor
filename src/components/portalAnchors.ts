@@ -34,11 +34,26 @@ export function holdPortalAnchor(
 }
 
 /** The button that raised the innermost surface holding this node, or nothing outside them all. */
-export function portalAnchorAbove(node: Node): HTMLElement | null {
+function portalAnchorAbove(node: Node): HTMLElement | null {
   const element = node instanceof Element ? node : node.parentElement
   const panel = element?.closest(`[${PORTAL_MARK}]`)
 
   return panel ? (heldOf.get(panel)?.anchor ?? null) : null
+}
+
+/**
+ * `node`, then the button that raised each portalled surface holding it, innermost first — the
+ * chain a press is read along (`useDismiss`). Each surface is a DOM sibling of the one it was
+ * raised from, so the DOM alone stops at the first.
+ */
+export function raisedChain(node: Node): Node[] {
+  const chain: Node[] = [node]
+  let above = portalAnchorAbove(node)
+  while (above && !chain.includes(above)) {
+    chain.push(above)
+    above = portalAnchorAbove(above)
+  }
+  return chain
 }
 
 /**

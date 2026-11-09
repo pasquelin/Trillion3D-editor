@@ -11,18 +11,37 @@ import {
   type DrawnShape,
   type Layer,
   type Rect,
+  IDENTITY,
   UNLOCKED,
 } from './canvasState'
 import type { CanvasTool } from './canvasTool'
+import { REPLACING } from './strokeBlends'
 import { DEFAULT_VIEW, type Viewport } from './viewport'
 
 vi.mock('pixi.js/unsafe-eval', () => ({}))
 vi.mock('pixi.js/advanced-blend-modes', () => ({}))
 // A blend filter of the editor's own, built on Pixi's: the double has no filters to extend.
-vi.mock('./hueBlend', () => ({}))
+vi.mock('./hueBlend', () => ({
+  // Registered by the real one on load; the double only has to name its mode.
+  HueBlend: class {
+    readonly blendMode = 'hue'
+    readonly blendRequired = true
+    destroy(): void {}
+  },
+}))
 vi.mock('pixi.js', async () => {
   const { pixiDouble } = await import('./canvasEnginePixiTest-fixtures')
   return pixiDouble
+})
+// The double's renderer is no WebGL: the blends the strokes write with are taken as registered,
+// unless a case says the page gave no WebGL 2 (`gpu.webGL2`) — what the registration itself
+// answers is `strokeBlends.test.ts`'s question.
+vi.mock('./strokeBlends', async importOriginal => {
+  const { gpu: state } = await import('./canvasEngineState-fixtures')
+  return {
+    ...(await importOriginal<typeof import('./strokeBlends')>()),
+    registerStrokeBlends: () => state.webGL2,
+  }
 })
 
 /**
@@ -34,7 +53,7 @@ vi.mock('pixi.js', async () => {
  * at all. A guard added to `apply` then silently stopped a freshly opened document from ever
  * building a texture, and nothing caught it.
  */
-import type { Placed } from './canvasEngineState-fixtures'
+import type { Drawn, Frame, Placed } from './canvasEngineState-fixtures'
 import { EXTRACTED, gpu } from './canvasEngineState-fixtures'
 
 const { BLEND_BY_MODE, CanvasEngine } = await import('./CanvasEngine')
@@ -86,17 +105,21 @@ type Harness = {
   problems: string[]
   /** How many presses of the clone stamp were refused for want of a source. */
   clonesUnset: { count: number }
+  /** How many times the engine said the page gave it no WebGL. */
+  noWebGL: { count: number }
 }
 
 /**
  * A mounted engine with the brush armed. Explicit since the engine opens on the pointer, which
  * writes nothing: a test that presses to paint has to say which tool it is pressing with, and
- * the ones about another tool arm it themselves.
+ * the ones about another tool arm it themselves. `told` replaces what it tells: the stores' own
+ * ports, for a suite that runs the engine under them.
  */
 async function mounted(
   state: CanvasState = DEFAULT_CANVAS,
   tool: CanvasTool = 'brush',
   addFace?: FaceRegistrar,
+  told: Partial<ConstructorParameters<typeof CanvasEngine>[0]> = {},
 ): Promise<Harness> {
   const host = document.body.appendChild(document.createElement('div'))
   const viewports: Viewport[] = []
@@ -114,6 +137,7 @@ async function mounted(
   const backgroundPicks: number[] = []
   const problems: string[] = []
   const clonesUnset = { count: 0 }
+  const noWebGL = { count: 0 }
   const harness: Harness = {
     engine: new CanvasEngine({
       onPick: (color, background) => (background ? backgroundPicks : picks).push(color),
@@ -125,6 +149,9 @@ async function mounted(
       onProblem: subject => problems.push(subject),
       onCloneUnset: () => {
         clonesUnset.count += 1
+      },
+      onNoWebGL: () => {
+        noWebGL.count += 1
       },
       onText: asked => captions.push(asked),
       onTextBox: (layerId, box, at) => boxes.push({ layerId, box, at }),
@@ -151,6 +178,7 @@ async function mounted(
         endDrag: () => layers.push('end'),
       },
       addFace: addFace ?? (async family => void faces.push(family)),
+      ...told,
     }),
     host,
     viewports,
@@ -168,6 +196,7 @@ async function mounted(
     backgroundPicks,
     problems,
     clonesUnset,
+    noWebGL,
   }
   await finishMount(harness, state, tool)
   return harness
@@ -210,6 +239,11 @@ const flushMicrotasks = (): Promise<void> => new Promise(resolve => setTimeout(r
 
 function press(host: HTMLElement, x: number, y: number, button = 0): void {
   host.dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, button }))
+}
+
+/** A press with ⌥ held: what sets the clone stamp's source. */
+function altPress(host: HTMLElement, x: number, y: number): void {
+  host.dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, altKey: true }))
 }
 
 /**
@@ -288,6 +322,10 @@ function stacked(layers: Layer[]): CanvasState {
 const padlocked = (): CanvasState =>
   stacked([layerFixture({ locked: { ...UNLOCKED, pixels: true } })])
 
+/** One pixel layer whose transparency is locked, maybe moved; its pixels are texture 0. */
+const alphaLocked = (transform = IDENTITY): CanvasState =>
+  stacked([layerFixture({ locked: { ...UNLOCKED, alpha: true }, transform })])
+
 /** The id a document opens armed on: a group swallows every stroke, so it is never one. */
 function firstPaintable(layers: readonly Layer[]): string | null {
   for (const layer of layers) {
@@ -344,6 +382,7 @@ beforeEach(() => {
   gpu.resizes = 0
   gpu.textures = []
   gpu.drawing = null
+  gpu.webGL2 = true
 })
 
 function silentOptions(): ConstructorParameters<typeof CanvasEngine>[0] {
@@ -358,6 +397,7 @@ function silentOptions(): ConstructorParameters<typeof CanvasEngine>[0] {
     urlOf: pictureUrl,
     onProblem: nothing,
     onCloneUnset: nothing,
+    onNoWebGL: nothing,
     onCropFrame: nothing,
     onHost: nothing,
     onText: nothing,
@@ -390,8 +430,8 @@ function strokeBy(host: HTMLElement, from: [number, number], to: [number, number
 }
 
 /**
- * The textures built from here on — what a sampling stroke reads into, the disc its dabs are
- * masked by, the patch a pass lays — and the nodes and passes, counted from here too.
+ * The textures built from here on — a stroke's coverage, the tip it stamps, what it reads into,
+ * the undo's photographs — and the nodes and passes, counted from here too.
  */
 function texturesFromHere(): (typeof gpu)['textures'] {
   gpu.textures = []
@@ -408,33 +448,140 @@ function drawsTexture(sprite: Placed, id: number): boolean {
   return typeof texture === 'object' && texture !== null && 'id' in texture && texture.id === id
 }
 
+/** The node of a pass reading the surface built `id`-th: the sprite its reader holds first. */
+const readerIn = (pass: Pass, id: number): Drawn | undefined =>
+  pass.drawn.find(node => drawsTexture(node.node, id))
+
 /**
- * Every region a sampling stroke read from the surface built `id`-th, in order, and the texture it
- * read it into: the reader draws the surface moved so the region lands at that texture's corner.
+ * Every region a stroke read from the surface built `id`-th, in order, and the texture it read it
+ * into: the reader draws the surface moved so the region lands at that texture's corner.
  */
 const regionsRead = (id: number) =>
-  gpu.passes
-    .filter(pass => drawsTexture(pass.container, id))
-    .map(pass => ({ into: pass.target, x: -pass.at.x, y: -pass.at.y }))
-
-/**
- * The order the surface built `id`-th was read from (`read`), written to (`write`) and, on locked
- * transparency, had its alpha put back (`alpha`: a hole, what was kept, the colour under it) in.
- */
-const readsAndWrites = (id = 0) =>
   gpu.passes.flatMap(pass => {
-    if (drawsTexture(pass.container, id)) return ['read']
-    if (pass.target !== id) return []
-    const [, kept, colour] = pass.children
-    return [kept && colour?.mask === kept ? 'alpha' : 'write']
+    const reader = readerIn(pass, id)
+    return reader ? [{ into: pass.target, x: -reader.x, y: -reader.y }] : []
   })
 
-/** The sprite a sampling stroke draws what it read with: the one masked by its disc. */
-const sampleShown = (): Placed | undefined => gpu.sprites.find(sprite => sprite.mask !== null)
+type Pass = (typeof gpu)['passes'][number]
 
-/** What the last pass into the texture built `id`-th laid: the nodes it was moved onto it by. */
-const laidLast = (id: number): Placed[] =>
-  gpu.passes.filter(pass => pass.target === id).at(-1)?.children[0]?.children ?? []
+/**
+ * The textures a stroke piled its dabs into — its coverage — hard or soft: a pass that drew in
+ * `max`, the stamp's discs or the tip's sprites.
+ */
+const piledInto = (): Set<number> =>
+  new Set(
+    gpu.passes
+      .filter(pass =>
+        pass.drawn.some(node => [node, ...node.inner].some(one => one.blendMode === 'max')),
+      )
+      .map(pass => pass.target),
+  )
+
+/** The part of the surface built `id`-th a pass copies, when it copies one: an undo's tile. */
+function tileCopied(pass: Pass, id: number): Frame | null {
+  // `as`: the double's sprites keep what they draw — a view, cut from a source carrying its id.
+  const texture = pass.container.texture as { source?: { id?: number }; frame?: Frame } | undefined
+  return texture?.source?.id === id && texture.frame ? texture.frame : null
+}
+
+/** The tiles of the surface built `id`-th that the undo photographed before they were written. */
+const tilesRecorded = (id = 0) =>
+  gpu.passes.flatMap(pass => {
+    const tile = tileCopied(pass, id)
+    return tile ? [tile] : []
+  })
+
+/** The textures the undo photographed the tiles of the surface built `id`-th into. */
+const photographsOf = (id = 0): Set<number> =>
+  new Set(gpu.passes.filter(pass => tileCopied(pass, id)).map(pass => pass.target))
+
+/** The box `nodes` lay, each where it stands over the part of its texture it frames. */
+function boxOf(nodes: readonly Drawn[]): Frame {
+  const left = Math.min(...nodes.map(node => node.x))
+  const top = Math.min(...nodes.map(node => node.y))
+  const right = Math.max(...nodes.map(node => node.x + (node.frame?.width ?? 0)))
+  const bottom = Math.max(...nodes.map(node => node.y + (node.frame?.height ?? 0)))
+  return { x: left, y: top, width: right - left, height: bottom - top }
+}
+
+/** Whether a pass lays `node` back as the undo photographed it: in its place, never over it. */
+const laysBack = (node: Drawn, photographs: ReadonlySet<number>): boolean =>
+  node.blendMode === REPLACING && node.shows !== null && photographs.has(node.shows)
+
+/**
+ * Every pass that laid a stroke over the surface built `id`-th: the region it laid back, the nodes
+ * that laid there what the undo photographed at the press — in place of what was there — and what
+ * it laid over them: the coverage inked, or the clone stamp's copy.
+ */
+function strokesLaid(id = 0) {
+  const photographs = photographsOf(id)
+  return gpu.passes.flatMap(pass => {
+    if (pass.target !== id) return []
+    const back = pass.drawn.filter(node => laysBack(node, photographs))
+    if (back.length === 0) return []
+    return [{ region: boxOf(back), back, laid: pass.drawn.filter(node => !back.includes(node)) }]
+  })
+}
+
+/** Where a drawn sprite's texture has its middle: a stamped tip's centre, where the dab lay. */
+function centreOf(node: Drawn): { x: number; y: number } {
+  // `as`: the double's textures carry their size, as Pixi's do.
+  const texture = node.node.texture as { width?: number; height?: number } | null | undefined
+  return { x: node.x + (texture?.width ?? 0) / 2, y: node.y + (texture?.height ?? 0) / 2 }
+}
+
+/**
+ * The dabs each pass piled into a stroke's coverage in `max`, in order — where each stamped tip's
+ * centre lay, its texture's middle, in the surface's pixels (the document's, on a layer drawn 1:1),
+ * and the alpha the first was stamped at — and the texture each pass piled into. The stamps sit in
+ * their layer, itself in what cuts them to the selection when there is one; a pass drawing them
+ * through a filter is the clone stamp's footprint, never a pile.
+ */
+const dabsPiled = () =>
+  gpu.passes.flatMap(pass => {
+    const [first] = pass.drawn
+    if (!first || first.filters.length > 0) return []
+    const sprites = [first, ...first.inner]
+      .flatMap(node => node.inner)
+      .filter(node => node.blendMode === 'max')
+    const [one] = sprites
+    if (!one) return []
+    return [{ into: pass.target, centres: sprites.map(centreOf), alpha: one.alpha }]
+  })
+
+/**
+ * The node of a pass that reworks what a blur or a sharpen read: the one drawn through passes —
+ * drawn itself, or inside what cuts it to the selection.
+ */
+const reworkedIn = (pass: Pass) =>
+  [...pass.drawn, ...(pass.drawn[0]?.inner ?? [])].find(node => node.filters.length > 0)?.node
+
+/**
+ * How a write laid its colour: the blend of what a stroke laid over its press, of the last pass a
+ * blur or a sharpen drew through — a filtered sprite is laid in that one's — or of the sheet a
+ * fill or a gradient drew.
+ */
+function blendOf(pass: Pass): string | undefined {
+  const [first] = pass.drawn
+  if (first?.blendMode === REPLACING) return pass.drawn.at(-1)?.blendMode
+  const reworked = reworkedIn(pass)
+  // `as`: the double's filters are the plain objects `Filter.from` built, holding their blend.
+  if (reworked) return (reworked.filters.at(-1) as { blendMode?: string }).blendMode
+  return first?.blendMode
+}
+
+/** The blend of every write on the surface built `id`-th, in order. */
+const blendsWritten = (id = 0) => gpu.passes.filter(pass => pass.target === id).map(blendOf)
+
+/** The sprite a blur or a sharpen draws what it read through its passes with. */
+const reworkShown = (): Placed | undefined => gpu.sprites.find(sprite => sprite.filters.length > 0)
+
+/** The order the surface built `id`-th was read from (`read`) and written to (`write`) in. */
+const readsAndWrites = (id = 0) =>
+  gpu.passes.flatMap(pass => {
+    if (readerIn(pass, id)) return ['read']
+    return pass.target === id ? ['write'] : []
+  })
 
 const cursorOn = (host: HTMLElement): string => {
   // Found by what it is, not by where it sits: the overlay marks itself unclickable, so the
@@ -447,19 +594,22 @@ const cursorOn = (host: HTMLElement): string => {
 }
 
 export {
+  alphaLocked,
+  altPress,
   BLEND_BY_MODE,
+  blendsWritten,
   CanvasEngine,
   canvasGpu,
+  centreOf,
   cursorOn,
   dabBy,
+  dabsPiled,
   doubleClick,
   drag,
-  drawsTexture,
   extractedBytes,
   fallbackColors,
   flushMicrotasks,
   groupContainer,
-  laidLast,
   mounted,
   mountedWithoutFace,
   mutationsCounted,
@@ -468,16 +618,21 @@ export {
   overlayTokens,
   padlocked,
   PARAGRAPH,
+  photographsOf,
+  piledInto,
   press,
   readsAndWrites,
   regionsRead,
   release,
-  sampleShown,
+  reworkedIn,
+  reworkShown,
   SAVED,
   silentOptions,
   stacked,
   strokeBy,
+  strokesLaid,
   texturesFromHere,
+  tilesRecorded,
   toldFrame,
   VIEW_1_1,
 }

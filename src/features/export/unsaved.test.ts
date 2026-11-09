@@ -84,7 +84,7 @@ describe('an export with an edited picture that is not a PNG', () => {
   beforeEach(() => {
     closeLevel()
     holdCanvas(PHOTO, DEFAULT_CANVAS, [])
-    runCanvasCommand(PHOTO, paintPixels('p', { restore: () => true, lost: () => undefined }))
+    runCanvasCommand(PHOTO, paintPixels('p', { sync: () => undefined, restore: () => true }))
   })
 
   afterEach(() => forgetCanvas(PHOTO))

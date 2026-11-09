@@ -4,8 +4,8 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { act, fireEvent, render, screen, within } from '@/testing/library-fixtures'
 import { i18n } from '@/i18n/i18n'
 import {
-  adjustmentLayer,
   DEFAULT_CANVAS,
+  layerAdjustment,
   groupLayer,
   pixelLayer,
   shapeLayer,
@@ -14,6 +14,7 @@ import {
   type DrawnShape,
   type Layer,
 } from '@/engines/canvas/canvasState'
+import { adjustmentLayer } from '@/engines/canvas/canvas-fixtures'
 import { canvasEntryOf, holdCanvas, markCanvasReady } from '@/stores/canvases'
 import { useCanvasViews } from '@/stores/canvasViews'
 import {
@@ -166,8 +167,31 @@ describe('the armed layer', () => {
       locked: { alpha: true },
     })
 
-    type('image.x', '12')
-    expect(lastInput('image.setLayer')).toEqual({ path: PICTURE, layerId: 'paint', x: 12 })
+    type('image.position.x', '12')
+    expect(lastInput('image.setLayer')).toEqual({
+      path: PICTURE,
+      layerId: 'paint',
+      x: 12,
+      y: paint.transform.y,
+    })
+
+    type('image.scale.y', '2')
+    expect(lastInput('image.setLayer')).toEqual({
+      path: PICTURE,
+      layerId: 'paint',
+      scaleX: paint.transform.scaleX,
+      scaleY: 2,
+    })
+  })
+
+  // As the level's Transformation: a coordinate reads the same in both editors.
+  it('lays its position and scale out as pairs, each axis in its colour', () => {
+    show([background, paint], 'paint')
+
+    for (const pair of ['image.position', 'image.scale']) {
+      expect(control(`${pair}.x`).className).toContain('border-s-axis-x')
+      expect(control(`${pair}.y`).className).toContain('border-s-axis-y')
+    }
   })
 
   it('shows and takes its rotation in degrees', () => {
@@ -183,12 +207,24 @@ describe('the armed layer', () => {
     const locked = { ...paint, locked: { ...paint.locked, position: true } }
     show([background, locked], 'paint')
 
-    for (const handle of ['image.x', 'image.y', 'image.rotation', 'image.scaleX', 'image.scaleY'])
-      expect(greyed(handle), handle).toBe(true)
-    expect(control('image.x').getAttribute('data-tooltip-content')).toContain(
-      t('imageDetails.positionLocked'),
-    )
-    type('image.x', '12')
+    const handles = [
+      'image.position.x',
+      'image.position.y',
+      'image.rotation',
+      'image.scale.x',
+      'image.scale.y',
+    ]
+    for (const handle of handles) expect(greyed(handle), handle).toBe(true)
+    // What to open first, then what the row does — as every row waiting on another says it.
+    for (const [handle, hint] of [
+      ['image.position.x', 'imageDetails.positionHint'],
+      ['image.scale.y', 'imageDetails.scaleHint'],
+    ] satisfies [string, string][]) {
+      expect(control(handle).getAttribute('data-tooltip-content')).toBe(
+        `${t('imageDetails.positionLocked')} ${t(hint)}`,
+      )
+    }
+    type('image.position.x', '12')
     expect(calls).toEqual([])
   })
 
@@ -229,6 +265,47 @@ describe('an adjustment layer', () => {
     if (!row) throw new Error('no row around the exposure slider')
     fireEvent.click(within(row).getByRole('button', { name: t('inspector.reset') }))
     expect(lastInput('image.setAdjustment')).toEqual({ path: PICTURE, layerId: 'adj', exposure: 0 })
+  })
+})
+
+describe('an adjustment picked in the Layers panel', () => {
+  const curves = { ...layerAdjustment('curves', 'curves'), opacity: 0.5 }
+  const graded = { ...background, adjustments: [curves] }
+
+  it('shows it in place of its layer: its opacity and its settings', () => {
+    showPicture([graded], 'bg')
+    act(() => useCanvasViews.getState().setPickedAdjustment(PICTURE, 'curves'))
+    render(<ImageDetails path={PICTURE} />)
+
+    expect(field('image.adjustment.curve.rgb')).not.toBeNull()
+    expect(field('image.adjustmentOpacity')).not.toBeNull()
+    // The layer's own settings wait for the layer to be picked again.
+    expect(field('image.blend')).toBeNull()
+    expect(screen.getByText('Fond')).toBeTruthy()
+  })
+
+  // Its eye is its row's in the Layers panel, never a second control here.
+  it('sets its opacity on it, not on its layer', () => {
+    showPicture([graded], 'bg')
+    act(() => useCanvasViews.getState().setPickedAdjustment(PICTURE, 'curves'))
+    render(<ImageDetails path={PICTURE} />)
+
+    const row = control('image.adjustmentOpacity').closest('label')
+    if (!row) throw new Error('no row around the opacity slider')
+    fireEvent.click(within(row).getByRole('button', { name: t('inspector.reset') }))
+    expect(lastInput('image.setAdjustment')).toEqual({
+      path: PICTURE,
+      layerId: 'bg',
+      adjustmentId: 'curves',
+      opacity: 1,
+    })
+  })
+
+  it('shows the layer once none is picked', () => {
+    show([graded], 'bg')
+
+    expect(field('image.adjustmentOpacity')).toBeNull()
+    expect(field('image.blend')).not.toBeNull()
   })
 })
 

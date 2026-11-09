@@ -499,7 +499,11 @@
       "exportJpeg": "Exporter une image en JPEG",
       "exportWebp": "Exporter une image en WebP",
       "exportPsd": "Exporter une image en PSD",
-      "setAdjustment": "Régler un calque de réglage",
+      "setAdjustment": "Régler un réglage de calque",
+      "addAdjustment": "Ajouter un réglage à un calque",
+      "removeAdjustment": "Supprimer un réglage de calque",
+      "moveAdjustment": "Déplacer un réglage de calque",
+      "selectAdjustment": "Sélectionner un réglage de calque",
       "rotate": "Faire pivoter une image",
       "flip": "Retourner une image ou des calques",
       "resizeImage": "Changer la taille d’une image (rééchantillonner)"

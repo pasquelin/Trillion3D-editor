@@ -4,12 +4,15 @@ import { layerById, type AdjustmentLayer, type Transform } from './canvasState'
 import { maskKey, type CompositeNode } from './compositor'
 import type { Size } from '../core/geometry'
 import type { LayerSurface } from './canvasEngineSupport1'
-import { bytesOf, DEPARTED_BUDGET } from './canvasEngineSupport2'
+import { bytesOf, DEPARTED_BUDGET, hangPasses } from './canvasEngineSupport2'
 import type { ClipProxy } from './canvasEngineSupport2'
 import { CanvasReconciliation } from './CanvasReconciliation'
 
 export abstract class CanvasLayerTree extends CanvasReconciliation {
   protected abstract place(target: Container, transform: Transform, box: Size): void
+
+  /** The node a layer drawn apart is in (`drawnApart`), carrying its passes. */
+  protected abstract apartHolder(layerId: string): Container
 
   /**
    * Keeps a departed surface against the undo that may bring its layer back, evicting the least
@@ -32,12 +35,19 @@ export abstract class CanvasLayerTree extends CanvasReconciliation {
 
     // Never the one just kept: a layer past the budget alone — an 8192² one — would be dropped
     // as it is held, and its undo would give it back empty.
-    for (const [oldest, held] of this.departed) {
+    for (const oldest of this.departed.keys()) {
       if (this.kept <= DEPARTED_BUDGET || oldest === key) break
-      this.kept -= bytesOf(held.texture)
-      this.drop(held)
-      this.departed.delete(oldest)
+      this.dropHeld(oldest)
     }
+  }
+
+  /** Lets go of the surface held under `key`, if any, and of its bytes in what is kept. */
+  protected dropHeld(key: string): void {
+    const held = this.departed.get(key)
+    if (!held) return
+    this.kept -= bytesOf(held.texture)
+    this.drop(held)
+    this.departed.delete(key)
   }
 
   /**
@@ -91,10 +101,16 @@ export abstract class CanvasLayerTree extends CanvasReconciliation {
     const surface = this.surfaces.get(node.id)
     if (!surface) return
 
+    // A layer drawn apart is in a node of its own, around its clip: its mask, its adjustments and
+    // its blend are that node's passes (`hangLayerPasses`), the blend last, over what is under it.
+    const apart = node.apart ? this.apartHolder(node.id) : null
+    const outer = apart ?? parent
+    if (apart) apart.removeChildren()
+
     // A clipped layer hangs in a container of its own: an object carries one mask, and a
     // clipped layer that also has a mask of its own needs two.
     const clip = node.clippedBy === null ? null : this.clipProxy(node.id, node.clippedBy)
-    const holder = clip ?? parent
+    const holder = clip ?? outer
 
     const mask =
       node.maskedBy === null || !node.maskEnabled
@@ -103,10 +119,17 @@ export abstract class CanvasLayerTree extends CanvasReconciliation {
     // Pixi reads the alpha of whatever it is handed, and only if that object is in the tree:
     // the mask sprite is attached alongside the layer it hides, and never drawn on its own.
     if (mask) holder.addChild(mask.sprite)
-    surface.sprite.mask = mask?.sprite ?? null
+    // Apart, the node's own pass cuts it — a mask nested under the clip's was not cut on the GPU —
+    // and the mask sprite is in the tree for its place alone, never drawn, as Pixi keeps a mask.
+    surface.sprite.mask = apart ? null : (mask?.sprite ?? null)
+    if (mask && apart) {
+      mask.sprite.renderable = false
+      mask.sprite.measurable = false
+    }
 
     holder.addChild(surface.sprite)
-    if (clip) parent.addChild(clip)
+    if (clip) outer.addChild(clip)
+    if (apart) parent.addChild(apart)
   }
 
   /**
@@ -178,19 +201,14 @@ export abstract class CanvasLayerTree extends CanvasReconciliation {
     if (!pass) {
       const filter = gradingFor(layer.adjustment)
       pass = Object.assign(new Container({ label: layer.id }), { filter })
-      pass.filters = [filter]
       this.adjustments.set(layer.id, pass)
     }
 
     // Never `visible` or `alpha` on the container: it holds the layers it grades, so hiding it
-    // would hide the whole stack under it. Hiding a grading is dropping its pass.
-    //
-    // Written only when it turns, exactly as `syncGroup` writes its own: Pixi copies and freezes
-    // the array on every assignment, and this runs for every grading on every state handed in —
-    // sixty times a second while a layer is dragged.
-    if (layer.visible !== (pass.filters ?? []).length > 0) {
-      pass.filters = layer.visible ? [pass.filter] : []
-    }
+    // would hide the whole stack under it. Hiding a grading is dropping its pass, and its opacity
+    // is how much of the grade it mixes in.
+    hangPasses(pass, layer.visible ? [pass.filter] : [])
     pass.filter.gradeLayer(layer)
+    pass.filter.mixAmount(layer.opacity)
   }
 }

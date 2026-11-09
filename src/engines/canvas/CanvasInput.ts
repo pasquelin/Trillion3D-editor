@@ -35,10 +35,7 @@ export abstract class CanvasInput extends CanvasPointerTracking {
 
     // One history entry per gesture: a command per dab, or per pointer move, would make ⌘Z useless.
     if (LAYER_DRAGS.has(gesture.kind)) this.options.layers.endDrag()
-    if (gesture.kind === 'paint') {
-      this.endPixels()
-      this.dropSampling()
-    }
+    if (gesture.kind === 'paint') this.endStroke()
     if (gesture.kind === 'shape') this.commitShape(gesture.from, gesture.to)
     if (gesture.kind === 'text') this.commitText(gesture.from, gesture.to)
     if (gesture.kind === 'gradient') this.commitGradient(gesture.from, gesture.to)
@@ -156,8 +153,8 @@ export abstract class CanvasInput extends CanvasPointerTracking {
 
   /**
    * ⌘Tab while space is held: the key up never arrives, and the hand cursor would stay for good.
-   * Nor does the release of a stroke under way, which would hold its copy of the surface until the
-   * next press.
+   * Nor does the release of a stroke under way, which would stay open — its tiles and its recording
+   * held, its entry missing — until the next press.
    */
   protected readonly onBlur = (): void => {
     this.releaseSpace()

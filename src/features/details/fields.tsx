@@ -5,9 +5,10 @@ import { tipOf } from '@/components/fieldDisabled'
 import { SelectField } from '@/components/SelectField'
 import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
-import { VectorField } from '@/components/VectorField'
+import { type AxisValue, VectorField } from '@/components/VectorField'
 import type { Vec3 } from '@/model/level'
 import { EDIT_GESTURE, ownGesture } from '@/core/gesture'
+import type { Point } from '@/engines/core/geometry'
 
 /**
  * The Details panel's field kinds, over the studio's own fields. Each change is one undo step per
@@ -18,41 +19,50 @@ type Change<T> = (value: T) => void
 
 const axes = ([x, y, z]: Vec3) => ({ x, y, z })
 
-/** Three numbers on one row. */
-export function Vec3Field({
-  label,
-  value,
-  onChange,
-  step = 0.1,
-  scId,
-  hint,
-  defaults,
-  blocked,
-}: {
-  label: string
-  value: Vec3
-  onChange: Change<Vec3>
-  step?: number
-  scId: string
-  hint?: string
-  /** What a fresh actor holds: each axis and the whole row reset to it. */
-  defaults?: Vec3
-  blocked?: string
-}) {
+/** What every vector row is given: its name, its tip, its id, and why it is greyed, if it is. */
+type RowBase = { label: string; scId: string; hint?: string; blocked?: string; step?: number }
+
+/** A vector row over values `V` the shared field reads: `defaults` is what its resets put back. */
+type RowOf<V extends AxisValue> = RowBase & {
+  value: V
+  onChange: Change<V>
+  defaults?: V
+  /** Offers the link that keeps the axes in proportion: a scale's, never a place's. */
+  lockable?: boolean
+}
+
+/** The one row both kinds are: the shared field, its tip, its greying, one undo step a gesture. */
+function VectorRow<V extends AxisValue>({ hint, blocked, step = 0.1, ...field }: RowOf<V>) {
   return (
     <VectorField
       {...EDIT_GESTURE}
-      label={label}
-      value={axes(value)}
-      defaults={defaults && axes(defaults)}
+      {...field}
+      step={step}
       hint={tipOf(hint, blocked)}
       disabled={blocked !== undefined}
-      step={step}
-      scId={scId}
-      onChange={next => onChange([next.x, next.y, next.z ?? value[2]])}
     />
   )
 }
+
+/** Three numbers on one row; `defaults` is what a fresh actor holds. */
+export function Vec3Field({
+  value,
+  onChange,
+  defaults,
+  ...row
+}: RowBase & { value: Vec3; onChange: Change<Vec3>; defaults?: Vec3 }) {
+  return (
+    <VectorRow
+      {...row}
+      value={axes(value)}
+      defaults={defaults && axes(defaults)}
+      onChange={next => onChange([next.x, next.y, next.z])}
+    />
+  )
+}
+
+/** Two numbers on one row — a place or a scale in a plane — each axis in its colour, as in 3D. */
+export const Vec2Field = VectorRow<Point>
 
 export function NumberRow({
   label,

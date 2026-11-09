@@ -5,7 +5,14 @@ import { mdiStarOutline } from '@mdi/js'
 import { act, fireEvent, render, screen, waitFor, within } from '@/testing/library-fixtures'
 import { dragTransfer } from '@/helpers/drag-fixtures'
 import { i18n } from '@/i18n/i18n'
-import { groupLayer, pixelLayer, shapeLayer, textLayer, WHITE } from '@/engines/canvas/canvasState'
+import {
+  groupLayer,
+  layerAdjustment,
+  pixelLayer,
+  shapeLayer,
+  textLayer,
+  WHITE,
+} from '@/engines/canvas/canvasState'
 import { removeLayer } from '@/engines/canvas/commands'
 import { canvasEntryOf, runCanvasCommand, useCanvases } from '@/stores/canvases'
 import { typingOf, useCanvasViews } from '@/stores/canvasViews'
@@ -26,6 +33,11 @@ const t = (key: string, options?: Record<string, unknown>) => i18n.t(key, option
 const background = pixelLayer('bg', 'Fond', WHITE)
 const paint = pixelLayer('paint', 'Peinture')
 const ink = pixelLayer('ink', 'Encre')
+/** The background carrying Courbes, then Négatif over it. */
+const graded = {
+  ...background,
+  adjustments: [layerAdjustment('curves', 'curves'), layerAdjustment('invert', 'invert')],
+}
 
 /** The row of the layer named `name`, as the tree draws it. */
 function rowOf(name: string): HTMLElement {
@@ -171,6 +183,113 @@ describe('the Layers panel', () => {
   })
 })
 
+describe('the adjustments of a layer', () => {
+  it('lists them under their layer, top first, one step in, each with its eye', () => {
+    showPicture([graded, paint], 'paint')
+    render(<LayersPanel />)
+
+    expect(names()).toEqual(['Peinture', 'Fond', 'Négatif', 'Courbes'])
+    expect(rowOf('Courbes').getAttribute('aria-level')).toBe('2')
+    expect(rowOf('Fond').getAttribute('aria-level')).toBe('1')
+    expect(within(rowOf('Courbes')).getByRole('button', { name: t('layers.visible') })).toBeTruthy()
+    // Their own row, not their layer's: no padlocks, no thumbnail.
+    expect(within(rowOf('Courbes')).queryByRole('button', { name: t('layers.locks') })).toBeNull()
+  })
+
+  // Under a group they must not read as one more layer of it: first, in the quiet ink of a row
+  // that is read, where its layers are in the ink of the stack.
+  it('lists a group’s right under it, before its layers, apart from them', () => {
+    const group = {
+      ...groupLayer('g', 'Dossier', [paint]),
+      adjustments: [layerAdjustment('invert', 'invert')],
+    }
+    showPicture([background, group], 'paint')
+    render(<LayersPanel />)
+
+    expect(names()).toEqual(['Dossier', 'Négatif', 'Peinture', 'Fond'])
+    expect(rowOf('Négatif').getAttribute('aria-level')).toBe('2')
+    expect(screen.getByText('Négatif').className).toContain('text-muted')
+    expect(screen.getByText('Peinture').className).not.toContain('text-muted')
+  })
+
+  it('picks one on a click, its row then the one selected', () => {
+    showPicture([graded, paint], 'paint')
+    const { rerender } = render(<LayersPanel />)
+
+    fireEvent.pointerDown(rowOf('Courbes'))
+    expect(lastInput('image.selectAdjustment')).toEqual({
+      path: PICTURE,
+      layerId: 'bg',
+      adjustmentId: 'curves',
+    })
+
+    act(() => {
+      useCanvases.setState(state => {
+        const entry = state.entries[PICTURE]
+        return entry
+          ? { entries: { [PICTURE]: { ...entry, state: { ...entry.state, activeLayerId: 'bg' } } } }
+          : state
+      })
+      useCanvasViews.getState().setPickedAdjustment(PICTURE, 'curves')
+    })
+    rerender(<LayersPanel />)
+    expect(rowOf('Courbes').getAttribute('aria-selected')).toBe('true')
+    expect(rowOf('Fond').getAttribute('aria-selected')).toBe('false')
+
+    // Its layer clicked again is the layer picked, not the adjustment.
+    fireEvent.pointerDown(rowOf('Fond'))
+    expect(lastInput('image.selectLayers')).toEqual({ path: PICTURE, layerIds: ['bg'] })
+  })
+
+  it('switches one off from its eye, its layer untouched', () => {
+    showPicture([graded], 'bg')
+    render(<LayersPanel />)
+
+    fireEvent.click(within(rowOf('Courbes')).getByRole('button', { name: t('layers.visible') }))
+    expect(calls).toEqual([
+      {
+        name: 'image.setAdjustment',
+        input: { path: PICTURE, layerId: 'bg', adjustmentId: 'curves', visible: false },
+      },
+    ])
+  })
+
+  it('folds them under their layer from its arrow', () => {
+    showPicture([graded], 'bg')
+    render(<LayersPanel />)
+    const chevron = rowOf('Fond').querySelector('[data-chevron] svg')
+    if (!chevron?.parentElement) throw new Error('no chevron')
+
+    fireEvent.pointerDown(chevron.parentElement)
+    expect(lastInput('image.foldLayer')).toEqual({ path: PICTURE, layerId: 'bg', collapsed: true })
+  })
+
+  it('hides them while their layer is folded', () => {
+    showPicture([{ ...graded, adjustmentsFolded: true }], 'bg')
+    render(<LayersPanel />)
+
+    expect(names()).toEqual(['Fond'])
+  })
+
+  it('reorders one among its layer’s by a drag, counted from the bottom', () => {
+    showPicture([graded], 'bg')
+    render(<LayersPanel />)
+    const dataTransfer = dragTransfer()
+
+    fireEvent.dragStart(rowOf('Courbes'), { dataTransfer })
+    fireEvent.dragOver(rowOf('Négatif'), { dataTransfer, clientY: -1 })
+    fireEvent.drop(rowOf('Négatif'), { dataTransfer, clientY: -1 })
+
+    expect(lastInput('image.moveAdjustment')).toEqual({
+      path: PICTURE,
+      layerId: 'bg',
+      adjustmentId: 'curves',
+      index: 1,
+    })
+    expect(lastInput('image.moveLayer')).toBeUndefined()
+  })
+})
+
 describe('a drag in the stack', () => {
   it('moves a layer between two others, counted from the bottom', () => {
     showPicture([background, paint, ink], 'ink')
@@ -266,7 +385,7 @@ describe('the Layers panel’s title row', () => {
     expect(container.childElementCount).toBe(0)
   })
 
-  it('adds a layer and an adjustment layer', () => {
+  it('adds a layer, and an adjustment to the active layer rather than a layer', () => {
     showPicture([background], 'bg')
     render(<LayersPanelActions />)
 
@@ -275,7 +394,19 @@ describe('the Layers panel’s title row', () => {
 
     fireEvent.click(screen.getByRole('button', { name: t('adjustment.add') }))
     fireEvent.click(screen.getByRole('menuitem', { name: t('adjustment.exposure') }))
-    expect(lastInput('image.addLayer')).toEqual({ path: PICTURE, adjustment: 'exposure' })
+    expect(lastInput('image.addAdjustment')).toEqual({ path: PICTURE, kind: 'exposure' })
+    expect(calls.filter(call => call.name === 'image.addLayer')).toHaveLength(1)
+  })
+
+  it('deletes the adjustment selected rather than its layer', () => {
+    showPicture([graded, paint], 'bg')
+    act(() => useCanvasViews.getState().setPickedAdjustment(PICTURE, 'curves'))
+    render(<LayersPanelActions />)
+
+    fireEvent.click(screen.getByRole('button', { name: t('adjustment.remove') }))
+
+    expect(lastInput('image.removeAdjustment')).toEqual({ path: PICTURE })
+    expect(lastInput('image.removeLayer')).toBeUndefined()
   })
 
   it('refuses to delete the last layer to paint on, saying so', () => {
@@ -302,7 +433,8 @@ describe('the Layers panel’s title row', () => {
     expect(add().getAttribute('aria-disabled')).toBeNull()
     expect(remove().getAttribute('aria-disabled')).toBeNull()
     fireEvent.click(remove())
-    expect(lastInput('image.removeLayer')).toEqual({ path: PICTURE, layerIds: ['words'] })
+    // The selected layers, as Delete takes them: the action's own default.
+    expect(lastInput('image.removeLayer')).toEqual({ path: PICTURE })
 
     // Taken by an agent while the field is up: nothing is typed any more.
     act(() => void runCanvasCommand(PICTURE, removeLayer('words')))
@@ -316,7 +448,8 @@ describe('the Layers panel’s title row', () => {
     render(<LayersPanelActions />)
 
     fireEvent.click(screen.getByRole('button', { name: t('layers.remove') }))
-    expect(lastInput('image.removeLayer')).toEqual({ path: PICTURE, layerIds: ['paint'] })
+    // The selected layers, as Delete takes them: the action's own default.
+    expect(lastInput('image.removeLayer')).toEqual({ path: PICTURE })
 
     const choose = (label: string) => {
       fireEvent.click(screen.getByRole('button', { name: t('layers.operations') }))
@@ -476,7 +609,8 @@ describe('several layers picked', () => {
     render(<LayersPanelActions />)
 
     fireEvent.click(screen.getByRole('button', { name: t('layers.remove') }))
-    expect(lastInput('image.removeLayer')).toEqual({ path: PICTURE, layerIds: ['paint', 'ink'] })
+    // The selected layers, as Delete takes them: the action's own default.
+    expect(lastInput('image.removeLayer')).toEqual({ path: PICTURE })
 
     fireEvent.click(screen.getByRole('button', { name: t('layers.operations') }))
     const merge = menuRow(t('commands.canvasMergeDown.title'))

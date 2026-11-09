@@ -499,7 +499,11 @@
       "exportJpeg": "Exportar uma imagem como JPEG",
       "exportWebp": "Exportar uma imagem como WebP",
       "exportPsd": "Exportar uma imagem como PSD",
-      "setAdjustment": "Definir uma camada de ajuste",
+      "setAdjustment": "Definir um ajuste de camada",
+      "addAdjustment": "Adicionar um ajuste a uma camada",
+      "removeAdjustment": "Excluir um ajuste de camada",
+      "moveAdjustment": "Mover um ajuste de camada",
+      "selectAdjustment": "Selecionar um ajuste de camada",
       "rotate": "Girar uma imagem",
       "flip": "Espelhar uma imagem ou camadas",
       "resizeImage": "Redimensionar uma imagem (reamostrar)"

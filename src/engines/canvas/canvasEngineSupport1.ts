@@ -1,9 +1,10 @@
 import {
-  type Container,
+  Container,
   type RenderTexture,
-  type Sprite,
+  Sprite,
   type BLEND_MODES,
   type ICanvas,
+  type Texture,
 } from 'pixi.js'
 import type { BlendMode } from '@shared/domain/canvasBlend'
 import { LUMA_WEIGHTS } from '@shared/domain/color'
@@ -15,6 +16,7 @@ import {
   type Layer,
   type Rect,
   type ShapeLayer,
+  WHITE,
   type TextAlign,
   type Transform,
 } from './canvasState'
@@ -24,6 +26,7 @@ import { type Axis } from './guides'
 import { shapeGeometry, type ShapeGeometry } from './shapeGeometry'
 import type { Point, Size } from '../core/geometry'
 import { type Viewport } from './viewport'
+import { KEEPING_ALPHA, REPLACING } from './strokeBlends'
 
 /**
  * What the engine may do to the guides. It builds no id and runs no command: those belong to the
@@ -81,6 +84,12 @@ export type CanvasEngineOptions = {
   urlOf: (source: string) => string
   /** A picture or a face that would not load: told, never thrown — the stack draws without it. */
   onProblem: (subject: string, error: unknown) => void
+  /**
+   * The page gave a renderer other than WebGL 2: the blends the strokes write with exist on WebGL
+   * alone, and the canvas's passes are GLSL ES 3.00, which WebGL 1 does not compile
+   * (`registerStrokeBlends`) — strokes, retouches and reads would not lay right.
+   */
+  onNoWebGL: () => void
   /** The host's size, which the zoom commands need: they centre on a panel they cannot see. */
   onHost: (size: Size) => void
   /**
@@ -193,21 +202,20 @@ export function greyOf(color: number): number {
 export const inkOn = (surface: PaintSurface, color: number): number =>
   surface === 'mask' ? greyOf(color) : color
 
+/** A colour as a write lays it: packed RGB, and the blend it is laid in. */
+export type Ink = { color: number; blend: BLEND_MODES }
+
 /**
- * What a stroke or a fill lays on `surface`: `color` as `inkOn` has it, and `null` — what takes
- * colour away — as is, unless a hole would be wrong, where Photoshop's eraser paints the background
- * colour: on a mask, which reads one channel and would hide as black does, its grey; on pixels
- * whose transparency is locked (`keepsAlpha`), itself.
+ * What a stroke or a fill lays on `target`: `color` as `inkOn` has it, in the target's blend, and
+ * `null` — what takes colour away — as is, unless a hole would be wrong, where Photoshop's eraser
+ * lays the background colour instead: on a mask, which reads one channel and would hide as black
+ * does, and on pixels whose transparency is locked. Taken away is white in `erase`: on a
+ * transparent layer, white laid would just be white.
  */
-export const laidOn = (
-  surface: PaintSurface,
-  color: number | null,
-  background: number,
-  keepsAlpha: boolean,
-): number | null => {
-  if (color !== null) return inkOn(surface, color)
-  if (surface === 'mask') return greyOf(background)
-  return keepsAlpha ? background : null
+export function laidOn(target: BrushTarget, color: number | null, background: number): Ink {
+  const ink = color ?? (target.paints === 'mask' || target.keepsAlpha ? background : null)
+  if (ink === null) return { color: WHITE, blend: 'erase' }
+  return { color: inkOn(target.paints, ink), blend: blendOf(target) }
 }
 
 /**
@@ -241,13 +249,20 @@ export type BrushTarget = {
   key: string
   surface: LayerSurface
   toSurface: Affine
-  /**
-   * Whether the layer's transparency is locked: every write keeps each pixel's alpha as it was
-   * (`Locking`), and what takes colour away lays the background colour — never on a mask, which
-   * has no lock.
-   */
+  /** The way back, from the surface's pixels into the document: where a cut pass is drawn. */
+  toDocument: Affine
+  /** Which of the layer's two surfaces `surface` is. */
+  paints: PaintSurface
+  /** Whether the layer's transparency is locked — never on a mask, which has no lock. */
   keepsAlpha: boolean
 }
+
+/**
+ * The blend every write on `target` lays colour in: atop on locked transparency (`KEEPING_ALPHA`),
+ * each pixel's alpha kept as it was, `normal` otherwise.
+ */
+export const blendOf = (target: BrushTarget): BLEND_MODES =>
+  target.keepsAlpha ? KEEPING_ALPHA : 'normal'
 
 /**
  * How far a text drag has to reach before it counts as one, in document units. Below it the hand
@@ -329,3 +344,31 @@ export async function blobOf(
 
 /** A grading pass: the container the filter runs over, and the filter itself. */
 export type AdjustPass = Container & { filter: LayerGrading }
+
+/**
+ * What lays a texture in place of what is there — a read into a working texture
+ * (`CanvasStrokes.readInto`), a tile an undo pours back (`PixelPatches`): a sprite in `REPLACING`,
+ * and the container holding it. Pixi lays the node a render is handed in `normal`, whatever its
+ * blend, so a sprite handed alone would lay its texture OVER what the target held. What else the
+ * holder holds is laid after it, in the same pass.
+ */
+export type Reader = { holder: Container; sprite: Sprite }
+
+/** A reader of `texture`, or of nothing yet: its sprite takes one before each render. */
+export function readerOf(texture?: Texture): Reader {
+  const sprite = new Sprite(texture)
+  sprite.blendMode = REPLACING
+  const holder = new Container()
+  holder.addChild(sprite)
+  return { holder, sprite }
+}
+
+/**
+ * A reader let go: its holder and its sprite, never what else the holder holds — each its owner's —
+ * nor a texture, which is the surface read or a patch's.
+ */
+export function dropReader({ holder, sprite }: Reader): void {
+  const node = { children: false, texture: false, textureSource: false }
+  holder.destroy(node)
+  sprite.destroy(node)
+}

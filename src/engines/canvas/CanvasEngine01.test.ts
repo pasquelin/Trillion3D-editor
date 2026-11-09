@@ -24,11 +24,15 @@ import {
 import {
   BLEND_BY_MODE,
   canvasGpu,
+  drag,
   groupContainer,
   mounted,
   mutationsCounted,
+  press,
+  release,
   stacked,
 } from './canvasEngineTest-fixtures'
+import { DEFAULT_BRUSH } from './brush'
 
 describe('the blend table', () => {
   // A mode missing from the table falls back to 'normal' silently: the layer composites wrongly
@@ -42,6 +46,39 @@ describe('the blend table', () => {
     await mounted()
 
     expect(canvasGpu().init.useBackBuffer).toBe(true)
+  })
+
+  // The blends the strokes write with exist on WebGL 2 alone: asked for by name, and the editor
+  // told when the page gives anything else.
+  it('asks for WebGL, and says so when the page gives another renderer', async () => {
+    canvasGpu().webGL2 = false
+    const { noWebGL } = await mounted()
+
+    expect(canvasGpu().init.preference).toBe('webgl')
+    expect(noWebGL.count).toBe(1)
+  })
+
+  // Laid without them, every write would corrupt the layer: the copy, atop and cut blends become
+  // `normal`, and the GLSL ES 3.00 passes do not compile.
+  it('refuses every write without WebGL 2, by hand and by call, and reads all the same', async () => {
+    canvasGpu().webGL2 = false
+    const { engine, host, patches } = await mounted()
+    canvasGpu().painted = []
+
+    const line = [
+      { x: 100, y: 100 },
+      { x: 140, y: 100 },
+    ]
+    expect(engine.strokeAlong(line, 'brush', DEFAULT_BRUSH)).toBe('paintNoWebGL')
+    expect(engine.fillLayer(null, 0xff0000)).toBe('paintNoWebGL')
+    expect(engine.retouchAlong(line, 'blur', DEFAULT_BRUSH, 1)).toBe('paintNoWebGL')
+    press(host, 100, 100)
+    drag(host, 140, 100)
+    release(140, 100)
+
+    expect(canvasGpu().painted).toEqual([])
+    expect(patches).toEqual([])
+    expect(engine.flattenedPixels()).not.toBeNull()
   })
 })
 
@@ -124,6 +161,52 @@ describe('mounting', () => {
     engine.apply(two)
 
     expect(canvasGpu().texturesCreated).toBe(built)
+  })
+
+  /**
+   * Flattened, merged or deleted, a layer leaves with its mask, and ⌘Z brings it back wearing it:
+   * dropped, the mask was rebuilt white, and what it hid showed again.
+   */
+  describe('a mask that leaves with its layer', () => {
+    const masked = { ...pixelLayer('b', 'B'), mask: { enabled: true, linked: true } }
+    const two = { ...DEFAULT_CANVAS, layers: [pixelLayer('a', 'A'), masked], activeLayerId: 'b' }
+    const one = { ...DEFAULT_CANVAS, layers: [pixelLayer('a', 'A')], activeLayerId: 'a' }
+
+    it('comes back with its pixels when the layer does, nothing built again', async () => {
+      const { engine } = await mounted(two)
+
+      engine.apply(one)
+      const left = { built: canvasGpu().texturesCreated, freed: canvasGpu().texturesDestroyed }
+      engine.apply(two)
+
+      expect(left.freed).toBe(0)
+      expect(canvasGpu().texturesCreated).toBe(left.built)
+    })
+
+    // Its pixels are the old mask's: a mask given afresh must start white, never with them.
+    it('is let go when the layer comes back without it, and a fresh one starts afresh', async () => {
+      const { engine } = await mounted(two)
+      engine.apply(one)
+      const freed = canvasGpu().texturesDestroyed
+
+      engine.apply({ ...two, layers: [pixelLayer('a', 'A'), pixelLayer('b', 'B')] })
+      const backBare = canvasGpu().texturesDestroyed - freed
+      const built = canvasGpu().texturesCreated
+      engine.apply(two)
+
+      expect(backBare).toBe(1)
+      expect(canvasGpu().texturesCreated).toBe(built + 1)
+    })
+
+    // Taken off a layer that stays, a mask is its command's to keep (`deleteMaskKeeping`).
+    it('is not held when it is taken off a layer that stays', async () => {
+      const { engine } = await mounted(two)
+      const freed = canvasGpu().texturesDestroyed
+
+      engine.apply({ ...two, layers: [pixelLayer('a', 'A'), pixelLayer('b', 'B')] })
+
+      expect(canvasGpu().texturesDestroyed).toBe(freed + 1)
+    })
   })
 
   it('frees what it was holding when the engine goes', async () => {
@@ -212,7 +295,8 @@ describe('groups', () => {
   })
 
   // A group at 50% used to leave its children at 100%: the whole point of a group is that it
-  // composites its subtree, not that it passes the stack through.
+  // composites its subtree, not that it passes the stack through. Its blend is the pass it
+  // composites through, never its node's: the nodes inside that inherit theirs would take it.
   it('carries its own visibility, opacity and blend mode', async () => {
     const group: Layer = {
       ...groupLayer('g', 'G', [pixelLayer('a', 'A')]),
@@ -222,7 +306,12 @@ describe('groups', () => {
     }
     await mounted({ ...DEFAULT_CANVAS, layers: [group], activeLayerId: 'a' })
 
-    expect(groupContainer('g')).toMatchObject({ alpha: 0.5, visible: false, blendMode: 'multiply' })
+    const node = groupContainer('g')
+    // Faded on a pass of its own, before its blend lays it: on the node, Pixi multiplies the alpha
+    // into each child, and two overlapping layers of the group showed through each other.
+    expect(node).toMatchObject({ alpha: 1, visible: false, blendMode: 'normal' })
+    expect(node?.filters.at(-2)).toMatchObject({ alpha: 0.5 })
+    expect(node?.filters.at(-1)).toMatchObject({ blendMode: 'multiply' })
   })
 
   // Isolation is an offscreen pass, and a neutral filter is how v8 asks for one.

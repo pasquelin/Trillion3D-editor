@@ -39,7 +39,7 @@ import { followAll, type Followed } from '@/features/shell/frontVerbs'
 import type { MenuDef, MenuEntry, MenuRowEntry, MenuSubmenuEntry } from '@/features/shell/menus'
 import { needs } from '@/features/shell/menuRefusals'
 import { canvasEntryOf, useCanvases } from '@/stores/canvases'
-import { canvasViewOf, useCanvasViews } from '@/stores/canvasViews'
+import { canvasViewOf, pickedAdjustmentOf, useCanvasViews } from '@/stores/canvasViews'
 import { ADJUSTMENT_WORDS } from './components/layerWords'
 import { ZOOM_COMMANDS, ZOOM_ICONS, ZOOM_STEPS } from './canvasView'
 import { toolArming } from './imageTools'
@@ -87,6 +87,16 @@ export function refusalAt(
   return refused && refusalTip(refused)
 }
 
+/**
+ * What Delete and the Layers panel's bin take on the picture at `path`: the adjustment picked in
+ * the panel while one is, else the selected layers.
+ */
+export function removalOf(path: string): PictureOperationId {
+  const state = canvasEntryOf(path)?.state
+  const picked = state && pickedAdjustmentOf(useCanvasViews.getState(), path, state)
+  return picked ? 'removeAdjustment' : 'remove'
+}
+
 /** What `refusalAt` reads: the stacks in one store, the sessions in the other. */
 export const PICTURE_STORES: readonly Followed[] = [useCanvases, useCanvasViews]
 
@@ -112,7 +122,7 @@ const commandRow = (
 
 /** What a row of the stack says: its command, or its own words, and what it adds to the input. */
 type OperationFace = ({ binding: CommandId } | { label: string; help: string }) & {
-  icon: string
+  icon?: string
   input?: object
 }
 
@@ -180,15 +190,15 @@ const FAR = 10
 const sep = { type: 'separator' } satisfies MenuEntry
 
 /**
- * One row per kind of adjustment, each laying that layer over the active one: Image › Adjustments,
- * and the Layers panel's « Add an adjustment », which draws these same rows.
+ * One row per kind of adjustment, each adding it to the active layer, which it grades alone: Image
+ * › Adjustments, and the Layers panel's « Add an adjustment », which draws these same rows.
  */
 export const ADJUSTMENT_ENTRIES = ADJUSTMENT_KINDS.map(kind =>
-  operationRow('addLayer', {
+  operationRow('addAdjustment', {
     label: ADJUSTMENT_WORDS[kind].label,
     help: ADJUSTMENT_WORDS[kind].hint,
     icon: mdiTune,
-    input: { adjustment: kind },
+    input: { kind },
   }),
 )
 
@@ -216,7 +226,7 @@ export const IMAGE_MENU: MenuDef = {
     sep,
     // Every row from here changes the stack: each waits for the picture, then its own rule.
     operationRow('addLayer', { binding: 'canvas.newLayer', icon: mdiLayersPlus }),
-    // Each a layer above the active one, grading what is under it — as Layers › New adjustment.
+    // Each an adjustment of the active layer, grading it alone — as the Layers panel's adjustments.
     {
       type: 'submenu',
       label: 'imageMenu.adjustments',
@@ -330,15 +340,18 @@ export const IMAGE_VIEW_ROWS: readonly MenuEntry[] = [
   })),
 ]
 
-/** File › Export the picture: its label, its action, what it does, and the quality it asks. */
-const PICTURE_EXPORTS: readonly [string, string, string, number?][] = [
-  ['image.exportPng', 'image.exportPng', 'image.exportPngHint'],
-  ['image.exportJpegMax', 'image.exportJpeg', 'image.exportJpegHint', 1],
-  ['image.exportJpegHigh', 'image.exportJpeg', 'image.exportJpegHint', 0.9],
-  ['image.exportJpegLight', 'image.exportJpeg', 'image.exportJpegHint', 0.7],
-  ['image.exportWebpHigh', 'image.exportWebp', 'image.exportWebpHint', 0.9],
-  ['image.exportWebpLight', 'image.exportWebp', 'image.exportWebpHint', 0.7],
-  ['image.exportPsd', 'image.exportPsd', 'image.exportPsdHint'],
+/**
+ * File › Export the picture: its label, its action, what it does, the rule it is greyed by — as
+ * it shows, gradings drawn in, its layers one by one for a `.psd` — and the quality it asks.
+ */
+const PICTURE_EXPORTS: readonly [string, string, PictureOperationId, number?][] = [
+  ['image.exportPng', 'image.exportPngHint', 'exportPng'],
+  ['image.exportJpegMax', 'image.exportJpegHint', 'exportJpeg', 1],
+  ['image.exportJpegHigh', 'image.exportJpegHint', 'exportJpeg', 0.9],
+  ['image.exportJpegLight', 'image.exportJpegHint', 'exportJpeg', 0.7],
+  ['image.exportWebpHigh', 'image.exportWebpHint', 'exportWebp', 0.9],
+  ['image.exportWebpLight', 'image.exportWebpHint', 'exportWebp', 0.7],
+  ['image.exportPsd', 'image.exportPsdHint', 'exportPsd'],
 ]
 
 /** File › Export, a picture's formats while one is in front: written beside it, never over anything. */
@@ -347,11 +360,7 @@ export const IMAGE_EXPORT_MENU: MenuSubmenuEntry = {
   requires: PICTURE,
   label: 'image.exportMenu',
   icon: mdiExport,
-  entries: PICTURE_EXPORTS.map(([label, action, help, quality]): MenuRowEntry => ({
-    type: 'action',
-    label,
-    action,
-    help,
-    ...(quality === undefined ? {} : { input: { quality } }),
-  })),
+  entries: PICTURE_EXPORTS.map(([label, help, operation, quality]) =>
+    operationRow(operation, { label, help, input: quality === undefined ? {} : { quality } }),
+  ),
 }

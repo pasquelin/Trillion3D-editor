@@ -5,24 +5,31 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, render } from '@/testing/library-fixtures'
 import { DEFAULT_BRUSH } from '@/engines/canvas/brush'
 import { pixelLayer } from '@/engines/canvas/canvasState'
+import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { useCanvasViews } from '@/stores/canvasViews'
 import { PICTURE, resetPictures, showPicture } from './imagePanels-fixtures'
 import { ImageEditor } from './ImageEditor'
 
-/** What the tab pushes into its engine, which jsdom cannot build: counted, never drawn. */
-const pushed = vi.hoisted(() => ({ views: 0, brushes: 0 }))
+/**
+ * What the tab pushes into its engine, which jsdom cannot build: counted, never drawn — and the
+ * background colours it was told, in order.
+ */
+const pushed = vi.hoisted(() => {
+  const backgrounds: number[] = []
+  return { views: 0, brushes: 0, backgrounds }
+})
 const fakeEngine = vi.hoisted(() => {
   const nothing = (): void => undefined
   const counted = (key: 'views' | 'brushes') => (): void => {
     pushed[key] += 1
   }
-  return new Proxy(
-    {},
-    {
-      get: (_, key) =>
-        key === 'setView' ? counted('views') : key === 'setBrush' ? counted('brushes') : nothing,
-    },
-  )
+  const told = (color: number): void => void pushed.backgrounds.push(color)
+  const answers: Record<string, unknown> = {
+    setView: counted('views'),
+    setBrush: counted('brushes'),
+    setBackground: told,
+  }
+  return new Proxy({}, { get: (_, key) => (typeof key === 'string' && answers[key]) || nothing })
 })
 vi.mock('../imageEngines', () => ({ attachEngine: () => undefined, engineAt: () => fakeEngine }))
 
@@ -56,6 +63,7 @@ function shown(): { renders: () => number } {
   renders = 0
   pushed.views = 0
   pushed.brushes = 0
+  pushed.backgrounds = []
   columns.drawn = 0
   return { renders: () => renders }
 }
@@ -96,5 +104,19 @@ describe('the picture’s tab while the view moves', () => {
 
     expect(pushed.brushes).toBe(20)
     expect(columns.drawn).toBe(0)
+  })
+})
+
+// An agent's colour reaches the engine of a tab out of sight: Dockview keeps a tab's React tree
+// mounted behind the one in front, and the tab hears every change of its session. A stroke or a
+// clear by call then lays the background the engine holds, with no colour of its own to pass.
+describe('the picture’s tab behind another', () => {
+  it('hands its engine a new background colour all the same', () => {
+    shown()
+    act(() => useFrontDocument.setState({ id: documentId('image', 'Textures/Other.png') }))
+
+    act(() => useCanvasViews.getState().setColor(PICTURE, 'background', 0x123456))
+
+    expect(pushed.backgrounds).toEqual([0x123456])
   })
 })

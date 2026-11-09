@@ -3,19 +3,28 @@ import { commandId, type Command } from '@/core/history'
 import { sameSize, type Point, type Size } from '../core/geometry'
 import { anchoredAt, applyTo, layerMatrix, levelMatrix, levelOf, rehung } from './layerSpace'
 import { reframed } from './reframe'
+import { clipBases, clipLink, groupLook, lookChains } from './compositor'
 import {
   allLayers,
   canMoveLayer,
+  carrying,
   DEFAULT_CANVAS,
+  folded,
+  folds,
   groupLayer,
   isGroup,
   isRedrawn,
+  keptByMerge,
+  layerBelow,
   layerById,
   levelHolding,
+  mapLayer,
   mapLayers,
   parentIdOf,
   pickedInOrder,
   pixelLayer,
+  showsAdjustments,
+  shownLayers,
   sided,
   updateSiblings,
   type CanvasState,
@@ -26,8 +35,11 @@ import {
 } from './canvasState'
 
 /**
- * Layer edits, on the same Command model as the scene ones. `engines/core/history` runs them —
- * it is generic and shared, never duplicated per engine.
+ * A layer edit, on the same Command model as the scene ones, which `@/core/history` runs — generic
+ * and shared, never duplicated per engine. Its rule (`refuses`) is read as the edit is asked, and
+ * again at every apply on the state that apply is handed — once per state —: a redo or a jump in
+ * the history, which never asks `refuses`, refused there, is not done (`failed`). Undone, it gives
+ * the stack back as it was, with what was written outside the history since kept (`kept`).
  */
 export function restructure(
   id: string,
@@ -35,16 +47,63 @@ export function restructure(
   refuses?: (state: CanvasState) => boolean,
 ): Command<CanvasState> {
   let before: CanvasState | null = null
+  let after: CanvasState | null = null
+  let failed = false
+  // The rule's answer for the last state asked about: `run` asks, then applies on the same state.
+  let asked: { state: CanvasState; refused: boolean } | null = null
+  const refused =
+    refuses &&
+    ((state: CanvasState): boolean => {
+      if (asked?.state !== state) asked = { state, refused: refuses(state) }
+      return asked.refused
+    })
 
   return {
     id,
     apply: state => {
       before = state
-      return change(state)
+      failed = refused?.(state) === true
+      after = failed ? state : change(state)
+      return after
     },
-    revert: () => before ?? DEFAULT_CANVAS,
-    refuses,
+    revert: state => (before && after ? kept(before, after, state) : DEFAULT_CANVAS),
+    refuses: refused,
+    failed: refused && (() => failed),
   }
+}
+
+/**
+ * `before`, the stack the step was applied on, with what was written outside the history since it
+ * returned `after` — `now` armed another layer, folded or opened one (`selectLayer`,
+ * `collapseLayer`): kept as it stands, as `replaceField` keeps it. What the step itself armed or
+ * folded goes back with it.
+ */
+function kept(before: CanvasState, after: CanvasState, now: CanvasState): CanvasState {
+  let next = before
+  for (const layer of allLayers(before.layers)) {
+    const since = layerById(now, layer.id)
+    const then = layerById(after, layer.id)
+    if (!since || !then || !folds(layer) || !folds(since)) continue
+    if (folded(since) !== folded(then) && folded(since) !== folded(layer))
+      next = collapseLayer(next, layer.id, folded(since))
+  }
+  const armed = now.activeLayerId
+  const armedSince = armed !== after.activeLayerId && layerById(before, armed) !== null
+  return armedSince && armed !== next.activeLayerId ? { ...next, activeLayerId: armed } : next
+}
+
+/**
+ * Folds a group — its layers and its adjustments — or another layer's adjustments, or opens them.
+ * Adds no history entry, like the selection — though an undo of the edit before it does put the
+ * fold back, since a command reverts the whole layer it patched.
+ */
+export function collapseLayer(state: CanvasState, id: string, collapsed: boolean): CanvasState {
+  return mapLayer(state, id, layer => {
+    if (isGroup(layer)) return { ...layer, collapsed }
+    return folds(layer)
+      ? carrying(layer, { adjustments: layer.adjustments, adjustmentsFolded: collapsed })
+      : undefined
+  })
 }
 
 /**
@@ -118,8 +177,6 @@ export function moveBlock(
     commandId('layer:move', ids),
     state => {
       const members = pickedInOrder(state, ids)
-      // Guarded here as well as in `refuses`, for the state a redo replays against.
-      if (strandedIn(state, members, parentId)) return state
       const leaving = new Set(members.map(layer => layer.id))
       const moved = members.map(layer => hungUnder(state, layer, parentId))
       return { ...state, layers: placed(state, leaving, moved, { parentId, index }) }
@@ -128,100 +185,235 @@ export function moveBlock(
   )
 }
 
+/** The named layers wrapped in a group where the topmost stood (`groupLayers`). */
+function grouped(
+  state: CanvasState,
+  ids: readonly string[],
+  groupId: string,
+  name: string,
+): CanvasState {
+  const members = pickedInOrder(state, ids)
+  const top = members.at(-1)
+  if (!top) return state
+
+  const leaving = new Set(members.map(layer => layer.id))
+  const place = placeOf(state, top, leaving)
+  // The new group is drawn as it stands, so each member keeps what its old groups did to it.
+  const group = groupLayer(
+    groupId,
+    name,
+    members.map(layer => hungUnder(state, layer, place.parentId)),
+  )
+  return {
+    ...state,
+    layers: placed(state, leaving, [group], place),
+    // The topmost member, not the group: a group holds no pixels, so arming one leaves the
+    // brush silently drawing nothing.
+    activeLayerId: allLayers(members).findLast(layer => !isGroup(layer))?.id ?? null,
+  }
+}
+
 /**
  * Wraps the named layers in a group, where the topmost of them stood — wherever each one hung,
  * as every image editor groups a selection. A layer inside a group named with it goes with that
- * group (`pickedInOrder`).
+ * group (`pickedInOrder`). Refused where it would change how a layer is seen (`groupRelooks`).
  */
 export function groupLayers(
   ids: readonly string[],
   groupId: string,
   name: string,
 ): Command<CanvasState> {
-  return restructure(`layer:group:${groupId}`, state => {
-    const members = pickedInOrder(state, ids)
-    const top = members.at(-1)
-    if (!top) return state
+  return restructure(
+    `layer:group:${groupId}`,
+    state => grouped(state, ids, groupId, name),
+    state => groupRelooks(state, ids),
+  )
+}
 
-    const leaving = new Set(members.map(layer => layer.id))
-    const place = placeOf(state, top, leaving)
-    // The new group is drawn as it stands, so each member keeps what its old groups did to it.
-    const group = groupLayer(
-      groupId,
-      name,
-      members.map(layer => hungUnder(state, layer, place.parentId)),
-    )
-    return {
-      ...state,
-      layers: placed(state, leaving, [group], place),
-      // The topmost member, not the group: a group holds no pixels, so arming one leaves the
-      // brush silently drawing nothing.
-      activeLayerId: allLayers(members).findLast(layer => !isGroup(layer))?.id ?? null,
-    }
-  })
+/**
+ * What a merge of `ids` takes, bottom first: the shown ones — each with every group it hangs in
+ * shown too (`shownLayers`). A hidden one stays where it is, untouched: nothing unseen lands in
+ * the result, nothing leaves the stack unseen.
+ */
+export function mergedOf(state: Pick<CanvasState, 'layers'>, ids: readonly string[]): Layer[] {
+  const shown = new Set(shownLayers(state.layers))
+  return pickedInOrder(state, ids).filter(layer => shown.has(layer))
+}
+
+/** The named layers made one, the bottom one kept where the topmost stood (`mergeLayers`). */
+function merged(state: CanvasState, ids: readonly string[]): CanvasState {
+  const members = mergedOf(state, ids)
+  const [bottom] = members
+  const top = members.at(-1)
+  if (!bottom || !top || members.length < 2) return state
+
+  const leaving = new Set(members.map(layer => layer.id))
+  const place = placeOf(state, top, leaving)
+  // Its whole look is in its pixels now, and the others' (`keptByMerge`).
+  const kept = { ...keptByMerge(hungUnder(state, bottom, place.parentId)), name: top.name }
+  return {
+    ...state,
+    layers: placed(state, leaving, [kept], place),
+    activeLayerId: bottom.id,
+  }
 }
 
 /**
  * Several layers made one — « Merge Layers »: the bottom one keeps its texture, which the engine
- * draws the others into (`mergeLayersKeeping`), and takes the topmost one's place and name.
+ * draws the others into (`mergeLayersKeeping`), and takes the topmost one's place and name — the
+ * shown ones (`mergedOf`). Refused with fewer than two of them, or where it would change how a
+ * layer is seen (`mergeRelooks`).
  */
 export function mergeLayers(ids: readonly string[]): Command<CanvasState> {
-  return restructure(commandId('layer:merge', ids), state => {
-    const members = pickedInOrder(state, ids)
-    const [bottom] = members
-    const top = members.at(-1)
-    if (!bottom || !top || members.length < 2) return state
-
-    const leaving = new Set(members.map(layer => layer.id))
-    const place = placeOf(state, top, leaving)
-    const merged = { ...hungUnder(state, bottom, place.parentId), name: top.name }
-    return {
-      ...state,
-      layers: placed(state, leaving, [merged], place),
-      activeLayerId: bottom.id,
-    }
-  })
+  return restructure(
+    commandId('layer:merge', ids),
+    state => merged(state, ids),
+    state => mergedOf(state, ids).length < 2 || mergeRelooks(state, ids),
+  )
 }
 
-/** Dissolves a group, leaving its children where it stood. */
-export function ungroupLayer(id: string): Command<CanvasState> {
-  return restructure(`layer:ungroup:${id}`, state => {
-    const group = layerById(state, id)
-    if (!group || !isGroup(group)) return state
+/** The group `id` dissolved, its children where it stood (`ungroupLayer`). */
+function ungrouped(state: CanvasState, id: string): CanvasState {
+  const group = layerById(state, id)
+  if (!group || !isGroup(group)) return state
 
-    // Out of the group, its children keep what it did to them: a moved group's offset, its turn.
-    const parentId = parentIdOf(state, id)
-    const freed = group.children.map(child => hungUnder(state, child, parentId))
-    const layers = updateSiblings(state.layers, id, (siblings, index) => [
-      ...siblings.slice(0, index),
-      ...freed,
-      ...siblings.slice(index + 1),
-    ])
-    const armed = allLayers(group.children).findLast(layer => !isGroup(layer))?.id
-    return { ...state, layers, activeLayerId: armed ?? state.activeLayerId }
+  // Out of the group, its children keep what it did to them: a moved group's offset, its turn.
+  const parentId = parentIdOf(state, id)
+  const freed = group.children.map(child => hungUnder(state, child, parentId))
+  const layers = updateSiblings(state.layers, id, (siblings, index) => [
+    ...siblings.slice(0, index),
+    ...freed,
+    ...siblings.slice(index + 1),
+  ])
+  const armed = allLayers(group.children).findLast(layer => !isGroup(layer))?.id
+  return { ...state, layers, activeLayerId: armed ?? state.activeLayerId }
+}
+
+/**
+ * Dissolves a group, leaving its children where it stood. Refused where that would change how a
+ * layer is seen (`ungroupRelooks`): what the group does to what it composes — its adjustments,
+ * its opacity, blend or mask, its being hidden — would stop, and an adjustment layer inside it
+ * would grade the layers under the group too.
+ */
+export function ungroupLayer(id: string): Command<CanvasState> {
+  return restructure(
+    `layer:ungroup:${id}`,
+    state => ungrouped(state, id),
+    state => ungroupRelooks(state, id),
+  )
+}
+
+/**
+ * Whether anything in the stack makes how a layer is seen depend on where it hangs: a clip, a
+ * shown adjustment layer of the old kind, a group that does something to what it holds
+ * (`lookChains`). Without one no edit can change it, and the rules, read on every row a menu
+ * shows, build no stack to compare.
+ */
+const seenThrough = (state: CanvasState): boolean =>
+  allLayers(state.layers).some(layer => {
+    if (layer.kind === 'adjustment') return layer.visible
+    if (layer.clipped) return true
+    return isGroup(layer) && (showsAdjustments(layer) || groupLook(layer) !== '')
   })
+
+/**
+ * Whether the stack going from `before` to `after` changes how a layer is seen: what it is seen
+ * through, as the engine draws it (`lookChains`), is not what it was, for a layer still there or
+ * one merged into `into` (`mergedIds`). A layer clipped on the one it is merged into is laid
+ * clipped (`mergeInto`): its clip ends there. A layer moved by hand is the hand's choice; a merge,
+ * a group or an ungroup only gathers or frees.
+ */
+function relooks(
+  before: CanvasState,
+  after: CanvasState,
+  into?: { id: string; mergedIds: ReadonlySet<string> },
+): boolean {
+  const now = lookChains(after.layers)
+  for (const [id, was] of lookChains(before.layers)) {
+    const merged = into !== undefined && into.mergedIds.has(id)
+    const kept = now.get(id) ?? (merged ? now.get(into.id) : undefined)
+    const laidClipped = merged && was.startsWith(clipLink(into.id))
+    const seen = laidClipped ? was.slice(clipLink(into.id).length) : was
+    if (kept !== undefined && kept !== seen) return true
+  }
+  return false
+}
+
+/**
+ * Whether merging `ids` changes how a layer is seen (`relooks`): each lands in the bottom one.
+ * So does a merge into a masked layer another stays clipped on: the stage cuts that one by the
+ * lower layer's own pixels, mask or not, and the merge cuts the mask into them (`mergeInto`).
+ */
+export function mergeRelooks(state: CanvasState, ids: readonly string[]): boolean {
+  const members = mergedOf(state, ids)
+  const [bottom] = members
+  if (!bottom || !seenThrough(state)) return false
+  const mergedIds = new Set(members.map(layer => layer.id))
+  if (bottom.mask?.enabled) {
+    for (const [id, base] of clipBases(state.layers))
+      if (base === bottom.id && !mergedIds.has(id)) return true
+  }
+  return relooks(state, merged(state, ids), { id: bottom.id, mergedIds })
+}
+
+/** Whether grouping `ids` changes how a layer is seen (`relooks`); the new group does nothing. */
+export const groupRelooks = (state: CanvasState, ids: readonly string[]): boolean =>
+  seenThrough(state) && relooks(state, grouped(state, ids, '', ''))
+
+/** Whether dissolving the group `id` changes how a layer is seen (`relooks`). */
+export const ungroupRelooks = (state: CanvasState, id: string): boolean =>
+  seenThrough(state) && relooks(state, ungrouped(state, id))
+
+/**
+ * Whether merging `id` down changes how a layer is seen (`mergeRelooks`) — a layer clipped on it
+ * would be cut to the one under it too — or null: nothing shown to merge it with (`mergedDown`).
+ */
+export function mergeDownRelooks(state: CanvasState, id: string): boolean | null {
+  const pair = mergedDown(state, id)
+  return pair && mergeRelooks(state, [pair.below.id, id])
+}
+
+/**
+ * The layer `id` and the one under it at its level, both shown — what Merge Down draws together —
+ * or null: no layer there, or one not shown, which never goes into a merge (`mergedOf`).
+ */
+export function mergedDown(
+  state: Pick<CanvasState, 'layers'>,
+  id: string,
+): { layer: Layer; below: Layer } | null {
+  const below = layerBelow(state.layers, id)
+  const [lower, layer] = below ? mergedOf(state, [below.id, id]) : []
+  return lower && layer ? { layer, below: lower } : null
 }
 
 /**
  * Merges a layer into the one below it. The pixels are the engine's to composite; what the
  * stack records is that two layers became one, keeping the lower one's name as every editor does.
+ * Refused unless both show, or where it would change how a layer is seen (`mergeDownRelooks`).
  */
 export function mergeDown(id: string): Command<CanvasState> {
-  return restructure(`layer:merge-down:${id}`, state => {
-    let merged: string | null = null
+  return restructure(
+    `layer:merge-down:${id}`,
+    state => {
+      let merged: string | null = null
 
-    // Within its own level: a layer merges into the one below it, not through the wall of the
-    // group it sits in.
-    const layers = updateSiblings(state.layers, id, (siblings, index) => {
-      const below = siblings[index - 1]
-      if (!below) return [...siblings]
-      // The result takes the lower layer's identity, so its texture is the one kept.
-      merged = below.id
-      return siblings.filter((_, at) => at !== index)
-    })
+      // Within its own level: a layer merges into the one below it, not through the wall of the
+      // group it sits in.
+      const layers = updateSiblings(state.layers, id, (siblings, index) => {
+        const below = siblings[index - 1]
+        if (!below) return [...siblings]
+        // The result takes the lower layer's identity, so its texture is the one kept, and
+        // keeps what a merge keeps of it (`keptByMerge`).
+        merged = below.id
+        return siblings.flatMap((one, at) =>
+          at === index ? [] : at === index - 1 ? [keptByMerge(one)] : [one],
+        )
+      })
 
-    return merged ? { ...state, layers, activeLayerId: merged } : state
-  })
+      return merged ? { ...state, layers, activeLayerId: merged } : state
+    },
+    state => mergeDownRelooks(state, id) !== false,
+  )
 }
 
 /** One opaque layer, named as every editor names it. Hidden layers are dropped, not merged. */
@@ -234,16 +426,27 @@ export function flatten(id: string, name: string): Command<CanvasState> {
 }
 
 /**
- * Every id in the copy is fresh, children included. A shallow copy of a group would leave two
- * layers sharing an id — and everything downstream matches by id: one rename would rename both,
- * and `CanvasEngine` keys its textures that way, so painting one would paint the other.
+ * Every id in the copy is fresh, children and adjustments included. A shallow copy of a group would
+ * leave two layers sharing an id — and everything downstream matches by id: one rename would
+ * rename both, and `CanvasEngine` keys its textures that way, so painting one would paint the other.
  */
-function copyOf(layer: Layer, id: string, name: string, copyIdOf: (child: Layer) => string): Layer {
-  const copy = { ...layer, id, name }
+function copyOf(
+  layer: Layer,
+  id: string,
+  name: string,
+  copyIdOf: (sourceId: string) => string,
+): Layer {
+  const adjustments = layer.adjustments?.map(one => ({
+    ...one,
+    id: copyIdOf(`adjustment:${one.id}`),
+  }))
+  const copy = { ...layer, id, name, ...(adjustments ? { adjustments } : {}) }
   return isGroup(copy)
     ? {
         ...copy,
-        children: copy.children.map(child => copyOf(child, copyIdOf(child), child.name, copyIdOf)),
+        children: copy.children.map(child =>
+          copyOf(child, copyIdOf(child.id), child.name, copyIdOf),
+        ),
       }
     : copy
 }
@@ -257,11 +460,11 @@ export function duplicateLayer(
   // Each child's copy keeps the id its first apply gave it: a redo minting fresh ones brought the
   // copies back under new ids, and every later step — a stroke, a rename — aimed at none of them.
   const childCopies = new Map<string, string>()
-  const copyIdOf = (child: Layer): string => {
-    const held = childCopies.get(child.id)
+  const copyIdOf = (sourceId: string): string => {
+    const held = childCopies.get(sourceId)
     if (held !== undefined) return held
     const made = newId()
-    childCopies.set(child.id, made)
+    childCopies.set(sourceId, made)
     return made
   }
 
@@ -419,12 +622,13 @@ export function resizeImage(width: number, height: number): Command<CanvasState>
  * `flipImage` mirrors the picture, by a negative scale: flipping twice is exactly the identity.
  */
 export function flipLayer(id: string, axis: FlipAxis): Command<CanvasState> {
-  return restructure(commandId(`layer:flip:${axis}`, [id]), state => ({
+  const flip = restructure(commandId(`layer:flip:${axis}`, [id]), state => ({
     ...state,
     layers: mapLayers(state.layers, layer =>
       layer.id === id ? { ...layer, transform: mirrored(layer.transform, axis) } : layer,
     ),
   }))
+  return { ...flip, relative: true }
 }
 
 /**
@@ -453,7 +657,7 @@ type FlipAxis = 'horizontal' | 'vertical'
  * or a turn is on — writing `width - x` put the whole layer one document outside the frame.
  */
 export function flipImage(axis: FlipAxis): Command<CanvasState> {
-  return restructure(`canvas:flip:${axis}`, state =>
+  const flip = restructure(`canvas:flip:${axis}`, state =>
     remapped(
       state,
       { width: state.width, height: state.height },
@@ -465,10 +669,18 @@ export function flipImage(axis: FlipAxis): Command<CanvasState> {
       transform => mirrored(transform, axis),
     ),
   )
+  return { ...flip, relative: true }
 }
 
-/** The engine's half of a document-wide turn: the pixels, which no state can hold. */
-export type TurnPort = { turn: (clockwise: boolean) => void }
+/**
+ * The engine's half of a document-wide turn: the pixels, which no state can hold — turned once the
+ * engine is brought to the stack the turn starts from (`sync`), which a redo or a jump in the
+ * history reaches before the store hands it over.
+ */
+export type TurnPort = {
+  sync: (state: CanvasState) => void
+  turn: (clockwise: boolean) => void
+}
 
 /**
  * Turns the document a quarter turn, pixels included. The frame turns with it — a portrait
@@ -510,12 +722,13 @@ export function rotateImage(clockwise: boolean, port: TurnPort): Command<CanvasS
 
   return {
     id: `canvas:rotate:${clockwise ? 'cw' : 'ccw'}`,
+    relative: true,
     // The pixels first, then the state that reports them — the order merging and cropping use.
-    apply: state => (port.turn(clockwise), turned(state, clockwise)),
+    apply: state => (port.sync(state), port.turn(clockwise), turned(state, clockwise)),
     // And back, both halves: a turn undone has to UNTURN the surfaces. Left to the caller, the
     // undo restored a portrait frame over landscape textures, and the recut that followed took
     // half of every layer.
-    revert: state => (port.turn(!clockwise), turned(state, !clockwise)),
+    revert: state => (port.sync(state), port.turn(!clockwise), turned(state, !clockwise)),
   }
 }
 

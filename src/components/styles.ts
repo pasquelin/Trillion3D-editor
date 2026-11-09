@@ -82,6 +82,14 @@ export const VIEWPORT_READOUT = cn(
 )
 
 /**
+ * A bar laid in a corner of a canvas — the picture's zoom bar, and the read-out across from it: one
+ * border and one padding round a row a control tall, so the two corners read as one bar whatever
+ * each holds. Where it sits, and what it is filled with, are each site's.
+ */
+export const CANVAS_CORNER_BAR =
+  'absolute flex items-center gap-0.5 rounded-(--radius-sc-md) border p-0.5'
+
+/**
  * A control laid over a canvas rather than in a bar: the view name on each 3D pane, which opens
  * that pane's menu.
  *

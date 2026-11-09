@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { messageOf } from '@shared/guards'
-import { PANE_TOOLBAR_COLUMN, TRANSPARENCY_CHECKER, VIEWPORT_READOUT } from '@/components/styles'
+import {
+  CANVAS_CORNER_BAR,
+  PANE_TOOLBAR_COLUMN,
+  TRANSPARENCY_CHECKER,
+  VIEWPORT_READOUT,
+} from '@/components/styles'
 import { Toolbar } from '@/components/Toolbar/Toolbar'
 import { act } from '@/core/actions/registry'
-import { markOf } from '@/core/history'
 import { RULER_SIZE } from '@/engines/canvas/CanvasOverlay'
 import { layerById, type TextLayer } from '@/engines/canvas/canvasState'
 import { addLayerId, removeLayer } from '@/engines/canvas/commands'
@@ -67,8 +71,8 @@ function endTyping(path: string, closed: string): void {
   const typed = typingOf(views, path, entry?.state)
   const layer = entry ? layerById(entry.state, closed) : null
   if (entry && layer?.kind === 'text' && layer.text.trim() === '') {
-    if (markOf(entry.history)?.id === addLayerId(closed)) discardLastCanvasStep(path)
-    else runCanvasCommand(path, removeLayer(closed))
+    if (!discardLastCanvasStep(path, addLayerId(closed)))
+      runCanvasCommand(path, removeLayer(closed))
   }
   if (typed === closed) views.setTyping(path, null)
 }
@@ -157,13 +161,24 @@ function ImageStage({ path, front }: { path: string; front: boolean }) {
           extras={<ImageColors path={path} />}
         />
         <ImageToolOptions path={path} inset={inset} />
-        <div className={cn(VIEWPORT_READOUT, 'bottom-2 left-2 tabular-nums')}>
-          {[
-            t('content.image.pixels', { width, height }),
-            savesBeside(path) && t('image.savesBeside'),
-          ]
-            .filter(Boolean)
-            .join(' · ')}
+        {/* Past the left ruler, as the tool column is, and the zoom bar's box across from it —
+            its line a control tall — so the two corners read as one bar. */}
+        <div
+          className={cn(
+            VIEWPORT_READOUT,
+            CANVAS_CORNER_BAR,
+            'bottom-2 left-2 border-transparent px-2 tabular-nums',
+          )}
+          style={{ marginLeft: inset }}
+        >
+          <span className="flex h-(--sc-control) items-center">
+            {[
+              t('content.image.pixels', { width, height }),
+              savesBeside(path) && t('image.savesBeside'),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
         </div>
         <PictureZoom path={path} />
       </div>

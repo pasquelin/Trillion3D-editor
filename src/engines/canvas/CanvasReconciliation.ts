@@ -8,7 +8,14 @@ import {
   type Layer,
 } from './canvasState'
 import { type CanvasSelection } from './canvasSelection'
-import { composite, isMaskKey, maskKey, placement, type CompositeNode } from './compositor'
+import {
+  composite,
+  isMaskKey,
+  maskKey,
+  maskWearer,
+  placement,
+  type CompositeNode,
+} from './compositor'
 import type { Size } from '../core/geometry'
 import type { LayerSurface } from './canvasEngineSupport1'
 import type { ClipProxy } from './canvasEngineSupport2'
@@ -32,6 +39,8 @@ export abstract class CanvasReconciliation extends CanvasDocument {
   protected abstract drop(surface: LayerSurface | undefined): void
 
   protected abstract hold(key: string, surface: LayerSurface): void
+
+  protected abstract dropHeld(key: string): void
 
   protected abstract destroyClip(clip: ClipProxy): void
 
@@ -73,7 +82,7 @@ export abstract class CanvasReconciliation extends CanvasDocument {
     }
 
     this.turnContents(clockwise, width, height)
-    this.patches?.dropAll()
+    this.dropRecordings()
     this.forgetHeld()
   }
 
@@ -151,17 +160,23 @@ export abstract class CanvasReconciliation extends CanvasDocument {
     for (const [id, surface] of this.surfaces) {
       if (kept.has(id)) continue
       // Held rather than destroyed: the command that took this layer out of the stack is
-      // undoable, and its pixels are not in the state that would come back.
+      // undoable, and its pixels are not in the state that would come back — a mask's with them,
+      // when it leaves with its layer: flattened, merged or deleted, the layer comes back on ⌘Z
+      // wearing it.
       //
-      // MASKS ARE NOT HELD, and that is a decision rather than an oversight. A mask is keyed on
-      // the layer that wears it and carries no identity of its own, so a mask REMOVED and a mask
-      // CREATED afterwards are the same key: holding one would hand a fresh mask the pixels of
-      // the old one, silently. The cost is that ⌘Z on a removed mask still gives back a white
-      // one — the smaller of the two wrongs, and the only one the state can tell apart.
-      if (isMaskKey(id)) this.drop(surface)
+      // A MASK TAKEN OFF A LAYER THAT STAYS IS NOT HELD. Keyed on the layer that wears it, a mask
+      // has no identity of its own: one taken off and one given afterwards share a key, and held,
+      // the fresh one would get the old one's pixels. Its own command keeps those for its ⌘Z
+      // (`deleteMaskKeeping`, `applyMaskKeeping`).
+      if (isMaskKey(id) && kept.has(maskWearer(id))) this.drop(surface)
       else this.hold(id, surface)
       this.surfaces.delete(id)
       this.contents.delete(id)
+    }
+    // A mask held for a layer that is back without it — `syncMask` takes it back when it wears one
+    // — belongs to a mask that is no more, for the same reason.
+    for (const key of [...this.departed.keys()]) {
+      if (isMaskKey(key) && kept.has(maskWearer(key))) this.dropHeld(key)
     }
   }
 

@@ -18,9 +18,8 @@ import {
 } from './commands'
 import { duplicateLayer } from './commandsStructure'
 import { neutralParams } from './adjustmentParams'
-import { layerFixture } from './canvas-fixtures'
+import { adjustmentLayer, layerFixture } from './canvas-fixtures'
 import {
-  adjustmentLayer,
   DEFAULT_CANVAS,
   groupLayer,
   IDENTITY,
@@ -96,7 +95,10 @@ const captioned = (x: number, y: number): CanvasState => ({
 /** The engine's half of a turn, which only says which ways it was asked. */
 const turns = () => {
   const asked: boolean[] = []
-  return Object.assign({ turn: (clockwise: boolean) => void asked.push(clockwise) }, { asked })
+  return Object.assign(
+    { sync: () => undefined, turn: (clockwise: boolean) => void asked.push(clockwise) },
+    { asked },
+  )
 }
 
 describe('flipping and turning the whole document', () => {

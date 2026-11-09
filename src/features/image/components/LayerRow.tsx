@@ -1,4 +1,4 @@
-import { mdiLockOpenVariantOutline, mdiLockOutline } from '@mdi/js'
+import { mdiLockOpenVariantOutline, mdiLockOutline, mdiTune } from '@mdi/js'
 import { memo, type MouseEvent, type SyntheticEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { InlineRename } from '@/components/InlineRename'
@@ -8,6 +8,7 @@ import { Row } from '@/components/Row'
 import {
   MEDIA_FRAME,
   ROW_MEDIA_CONTROL,
+  ROW_QUIET,
   ROW_WRAPPER,
   TRANSPARENCY_CHECKER,
 } from '@/components/styles'
@@ -18,7 +19,8 @@ import { actedOn } from '@/helpers/selection'
 import { HINT_RIGHT, TIP_RIGHT } from '@/helpers/tooltip'
 import { useCanvases } from '@/stores/canvases'
 import { canvasViewOf, thumbnailsOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
-import { layerIcon, LOCK_WORDS } from './layerWords'
+import type { LayerPart } from '../layerNodes'
+import { ADJUSTMENT_WORDS, layerIcon, LOCK_WORDS } from './layerWords'
 
 type LayerRowProps = {
   path: string
@@ -221,6 +223,36 @@ export const LayerRow = memo(function LayerRow({
             />
           </span>
         }
+      />
+    </div>
+  )
+})
+
+/**
+ * A part a layer carries, as a row under it — an adjustment: its glyph and its name in the quiet
+ * ink of a row that is read rather than a layer of the stack (`ROW_QUIET`), struck through while it
+ * is switched off. `Tree` indents it under its layer, first under a group, before its layers, and
+ * pins its eye at the end of the line; its tooltip says whom it grades and what a click and a drag
+ * do.
+ */
+export const LayerPartRow = memo(function LayerPartRow({
+  layer,
+  part,
+}: {
+  layer: Layer
+  part: LayerPart
+}) {
+  const { t } = useTranslation()
+  const { adjustment } = part
+  return (
+    <div className={ROW_WRAPPER}>
+      <Row
+        icon={mdiTune}
+        iconInk={ROW_QUIET}
+        title={t(ADJUSTMENT_WORDS[adjustment.kind].label)}
+        hint={t('adjustment.rowHint', { layer: layer.name })}
+        quiet
+        muted={!adjustment.visible}
       />
     </div>
   )

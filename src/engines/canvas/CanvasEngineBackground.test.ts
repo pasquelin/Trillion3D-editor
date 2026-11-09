@@ -2,17 +2,18 @@
 import '@/testing/setup-fixtures'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_BRUSH } from './brush'
-import { layerFixture } from './canvas-fixtures'
 import { greyOf } from './canvasEngineSupport1'
-import { pixelLayer, UNLOCKED } from './canvasState'
+import { pixelLayer } from './canvasState'
 import {
+  alphaLocked,
   canvasGpu,
   mounted,
-  readsAndWrites,
   stacked,
   strokeBy,
+  strokesLaid,
   texturesFromHere,
 } from './canvasEngineTest-fixtures'
+import { KEEPING_ALPHA } from './strokeBlends'
 
 /**
  * What takes colour away where a hole would be wrong — a mask, a layer whose transparency is
@@ -27,10 +28,13 @@ const MASK = 1
 const masked = () =>
   stacked([{ ...pixelLayer('layer-1', 'Background'), mask: { enabled: true, linked: true } }])
 
-/** One pixel layer whose transparency is locked; its pixels are texture 0. */
-const alphaLocked = () => stacked([layerFixture({ locked: { ...UNLOCKED, alpha: true } })])
+/** How each stroke laid on surface `id` laid its coverage: the ink, and the blend. */
+const inksLaid = (id: number) =>
+  strokesLaid(id).flatMap(({ laid }) =>
+    laid.map(node => ({ tint: node.tint, blend: node.blendMode })),
+  )
 
-/** The sheet the last write into texture `id` drew: the brush's stamp, or a fill's. */
+/** The sheet the last write into texture `id` drew: a fill's. */
 const sheetLast = (id: number) =>
   canvasGpu()
     .passes.filter(pass => pass.target === id && pass.children.length === 1)
@@ -41,15 +45,15 @@ describe('erasing on a mask', () => {
     const { engine, host } = await mounted(masked(), 'eraser')
     engine.setPaintTarget('mask')
     engine.setBackground(BACKGROUND)
-    canvasGpu().fills = []
 
+    texturesFromHere()
     strokeBy(host, [100, 100], [140, 100])
-    const byHand = { fill: canvasGpu().fills.at(-1), blend: sheetLast(MASK)?.blendMode }
-    canvasGpu().fills = []
+    const byHand = new Set(inksLaid(MASK).map(ink => JSON.stringify(ink)))
+    texturesFromHere()
     engine.strokeAlong([{ x: 200, y: 200 }], 'eraser', DEFAULT_BRUSH)
-    const byCall = { fill: canvasGpu().fills.at(-1), blend: sheetLast(MASK)?.blendMode }
+    const byCall = new Set(inksLaid(MASK).map(ink => JSON.stringify(ink)))
 
-    const painted = { fill: { color: greyOf(BACKGROUND), alpha: 1 }, blend: 'normal' }
+    const painted = new Set([JSON.stringify({ tint: greyOf(BACKGROUND), blend: 'normal' })])
     expect(byHand).toEqual(painted)
     expect(byCall).toEqual(painted)
   })
@@ -63,45 +67,51 @@ describe('erasing on a mask', () => {
     engine.fillLayer('layer-1', null, 'mask')
 
     expect(canvasGpu().painted).toContain(MASK)
-    expect(canvasGpu().fills).toEqual([{ color: greyOf(BACKGROUND), alpha: 1 }])
+    expect(canvasGpu().fills).toEqual([{ color: greyOf(BACKGROUND) }])
   })
 })
 
 describe('erasing a layer whose transparency is locked', () => {
-  it('paints the background colour, then puts each pixel’s alpha back, by hand and by call', async () => {
+  it('paints the background colour atop, at each pixel’s own alpha', async () => {
     const { engine, host, patches } = await mounted(alphaLocked(), 'eraser')
     engine.setBackground(BACKGROUND)
     engine.setBrush({ ...DEFAULT_BRUSH, opacity: 0.5 })
     texturesFromHere()
-    canvasGpu().fills = []
 
     strokeBy(host, [100, 100], [140, 100])
-    const byHand = { fill: canvasGpu().fills[0], blend: sheetLast(0)?.blendMode }
-    const handOrder = readsAndWrites()
-    texturesFromHere()
-    canvasGpu().fills = []
-    engine.strokeAlong([{ x: 200, y: 200 }], 'eraser', { ...DEFAULT_BRUSH, opacity: 0.5 })
-    const byCall = { fill: canvasGpu().fills[0], blend: sheetLast(0)?.blendMode }
 
-    const painted = { fill: { color: BACKGROUND, alpha: 0.5 }, blend: 'normal' }
-    expect(byHand).toEqual(painted)
-    expect(byCall).toEqual(painted)
-    expect(handOrder).toEqual(['read', 'write', 'read', 'alpha', 'read', 'write', 'read', 'alpha'])
-    expect(readsAndWrites()).toEqual(['read', 'write', 'read', 'alpha'])
-    expect(patches).toHaveLength(2)
+    expect(inksLaid(0)).toEqual([
+      { tint: BACKGROUND, blend: KEEPING_ALPHA },
+      { tint: BACKGROUND, blend: KEEPING_ALPHA },
+    ])
+    expect(patches).toHaveLength(1)
   })
 
-  it('clears it to the background colour, its alpha put back, as one history entry', async () => {
+  // The tab's session tells its engine every colour, in front or not (`useImageEngine`): a call
+  // lays the background the engine holds.
+  it('paints the tab’s background by call, as by hand', async () => {
+    const { engine, host } = await mounted(alphaLocked(), 'eraser')
+    engine.setBackground(BACKGROUND)
+
+    texturesFromHere()
+    engine.strokeAlong([{ x: 200, y: 200 }], 'eraser', DEFAULT_BRUSH)
+    const byCall = inksLaid(0).map(ink => ink.tint)
+    texturesFromHere()
+    strokeBy(host, [100, 100], [100, 100])
+
+    expect(byCall).toEqual([BACKGROUND])
+    expect(inksLaid(0).map(ink => ink.tint)).toEqual([BACKGROUND])
+  })
+
+  it('clears it to the background colour, laid atop, as one history entry', async () => {
     const { engine, patches } = await mounted(alphaLocked(), 'move')
     engine.setBackground(BACKGROUND)
-    texturesFromHere()
     canvasGpu().fills = []
 
     expect(engine.fillLayer(null, null)).toBeNull()
 
-    expect(canvasGpu().fills[0]).toEqual({ color: BACKGROUND, alpha: 1 })
-    expect(sheetLast(0)?.blendMode).toBe('normal')
-    expect(readsAndWrites()).toEqual(['read', 'write', 'read', 'alpha'])
+    expect(canvasGpu().fills[0]).toEqual({ color: BACKGROUND })
+    expect(sheetLast(0)?.blendMode).toBe(KEEPING_ALPHA)
     expect(patches).toHaveLength(1)
   })
 })

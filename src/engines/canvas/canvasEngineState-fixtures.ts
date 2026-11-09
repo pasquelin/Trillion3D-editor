@@ -26,6 +26,42 @@ type Placed = {
   texture?: unknown
 }
 
+type Frame = { x: number; y: number; width: number; height: number }
+
+/**
+ * A node as a pass drew it, captured then: where it stood, which texture it showed (its own id, or
+ * that of the texture it is a view of), the part a view frames, the rectangles a sheet traced, and
+ * how it was laid — its alpha, its blend, a sprite's tint.
+ */
+type Drawn = {
+  node: Placed
+  x: number
+  y: number
+  shows: number | null
+  frame: Frame | null
+  rects: Frame[]
+  alpha: number
+  blendMode: string
+  tint: number | null
+  /** The passes it was drawn through, as they were hung then. */
+  filters: object[]
+  /** Its children, as they were drawn then: the nodes are reused, and changed, by the next pass. */
+  inner: Drawn[]
+}
+
+/**
+ * A texture the double built: its size, whether it was let go — and its source, carrying its id,
+ * whose style counts its updates.
+ */
+type BuiltTexture = {
+  id: number
+  width: number
+  height: number
+  destroyed: boolean
+  source: { id: number; scaleMode: string; style: { updates: number; update: () => void } }
+  destroy: () => void
+}
+
 /** What the faked renderer hands back from an extraction: bytes, as the real one now does. */
 const EXTRACTED = Uint8Array.from([137, 80, 78, 71])
 
@@ -58,6 +94,7 @@ const gpu: {
     container: Placed
     at: Pair
     children: Placed[]
+    drawn: Drawn[]
     clear: boolean
   }[]
   /** Every rectangle a sheet drew, in order — the box a fill or a mask was laid over. */
@@ -85,15 +122,14 @@ const gpu: {
   /** What reached the screen, in order: a `clear` of it, a `frame` of the stage drawn on it. */
   screen: ('clear' | 'frame')[]
   /** Every texture built, with the sampling the engine wrote on it and whether it pushed it. */
-  textures: {
-    id: number
-    width: number
-    height: number
-    destroyed: boolean
-    source: { scaleMode: string; style: { updates: number } }
-  }[]
-  /** Run at every render and extraction: what a case reads the tree through as it is drawn. */
-  drawing: (() => void) | null
+  textures: BuiltTexture[]
+  /**
+   * Run at every render — told the texture it renders into — and extraction: what a case reads
+   * the tree through as it is drawn, or how it makes a pass fail.
+   */
+  drawing: ((target?: number) => void) | null
+  /** Whether the page gave WebGL 2 — the blends the strokes write with registered. */
+  webGL2: boolean
 } = {
   renders: 0,
   screen: [],
@@ -121,8 +157,8 @@ const gpu: {
   resizes: 0,
   textures: [],
   drawing: null,
+  webGL2: true,
 }
 
-/** The six numbers of an affine map, which is all the engine ever builds one from. */
 export { EXTRACTED, gpu }
-export type { Placed }
+export type { BuiltTexture, Drawn, Frame, Placed }
