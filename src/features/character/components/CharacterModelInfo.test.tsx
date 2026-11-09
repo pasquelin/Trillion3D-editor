@@ -4,6 +4,7 @@ import '@/testing/setup-fixtures'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/i18n/i18n'
 import { render, screen, waitFor } from '@/testing/library-fixtures'
+import userEvent from '@/testing/userEvent-fixtures'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import type { ModelInfo } from '../modelInfo'
@@ -68,8 +69,6 @@ beforeEach(() => {
   modelInfoOf.mockReset()
   act.mockReset()
   useProjectStore.setState({ fs: memoryFileSystem() })
-  URL.createObjectURL = vi.fn(() => 'blob:picture')
-  URL.revokeObjectURL = vi.fn()
 })
 
 describe('what a model is made of, in its Details', () => {
@@ -90,14 +89,6 @@ describe('what a model is made of, in its Details', () => {
     expect(screen.getByText(i18n.t('character.info.triangles'))).toBeInTheDocument()
     expect(screen.getByText('WoodBase')).toBeInTheDocument()
     expect(modelInfoOf).toHaveBeenCalledWith(PATH)
-  })
-
-  it('shows a picture of each texture', async () => {
-    modelInfoOf.mockResolvedValue(INFO)
-    const { container } = render(<CharacterModelInfo path={PATH} />)
-
-    await waitFor(() => expect(container.querySelectorAll('img')).toHaveLength(1))
-    expect(URL.createObjectURL).toHaveBeenCalled()
   })
 
   it('shows no section and no row for what the model does not have', async () => {
@@ -136,28 +127,17 @@ describe('what a model is made of, in its Details', () => {
     expect(screen.queryByText(i18n.t('character.info.triangles'))).not.toBeInTheDocument()
   })
 
-  it('lets its pictures go when it leaves', async () => {
-    modelInfoOf.mockResolvedValue(INFO)
-    const { unmount } = render(<CharacterModelInfo path={PATH} />)
-    await screen.findByText('Wood')
-
-    unmount()
-
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:picture')
-  })
-
-  it('opens a texture in the image editor, by the path that names it in its source', async () => {
+  it('opens a texture in the image editor on a double-click, by the path that names it in its source', async () => {
     modelInfoOf.mockResolvedValue(INFO)
     render(<CharacterModelInfo path={PATH} />)
     const edit = await screen.findByRole('button', { name: i18n.t('character.info.editImage') })
-    await waitFor(() => expect(edit).not.toHaveAttribute('aria-disabled', 'true'))
 
-    edit.click()
+    await userEvent.dblClick(edit)
 
     expect(act).toHaveBeenCalledWith('image.open', { path: 'Models/Crate.glb#images/3.png' })
   })
 
-  it('greys the edit, saying why: no glTF source, a source changed since, or a picture it cannot paint', async () => {
+  it('offers no edit, saying why: no glTF source, a source changed since, or a picture it cannot paint', async () => {
     const [image] = INFO.images
     if (!image?.source) throw new Error('no picture')
     const cases: [ModelInfo, string][] = [
@@ -188,13 +168,17 @@ describe('what a model is made of, in its Details', () => {
         'character.info.editImageUnwritable',
       ],
     ]
+    const hinted = (reason: string) =>
+      [...document.querySelectorAll('[data-tooltip-content]')].some(element =>
+        element.getAttribute('data-tooltip-content')?.includes(i18n.t(reason)),
+      )
     for (const [info, reason] of cases) {
       modelInfoOf.mockResolvedValue(info)
       const { unmount } = render(<CharacterModelInfo path={PATH} />)
-      const edit = await screen.findByRole('button', { name: i18n.t('character.info.editImage') })
-      expect(edit).toHaveAttribute('aria-disabled', 'true')
-      expect(edit.dataset.tooltipContent).toContain(i18n.t(reason))
-      edit.click()
+      await waitFor(() => expect(hinted(reason)).toBe(true))
+      expect(
+        screen.queryByRole('button', { name: i18n.t('character.info.editImage') }),
+      ).not.toBeInTheDocument()
       unmount()
     }
     expect(act).not.toHaveBeenCalled()

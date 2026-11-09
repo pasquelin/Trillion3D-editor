@@ -1,4 +1,7 @@
 import { z } from 'zod'
+import { withProgress } from '@/features/compile/followJobs'
+import { i18n } from '@/i18n/i18n'
+import { modelNameOf } from '@/model/compiledModel'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { currentEditGesture, inEditGesture } from '@/core/gesture'
 import { actorById } from '@/model/hierarchy'
@@ -325,13 +328,15 @@ const MAPPING_ACTIONS: ActionDef[] = [
     risk: 'destructive',
     unavailable: noProject,
     run: ({ model }) =>
-      inModelSourceTurn(model, async source => {
-        const compiles = await rewriteSource(source, model, async models => {
-          await restoreOriginal(source, models)
-          materialEdits.forget(model)
-        })
-        return { source, compiles }
-      }),
+      withProgress(`${i18n.t('actions.character.restoreSource')} · ${modelNameOf(model)}`, () =>
+        inModelSourceTurn(model, async source => {
+          const compiles = await rewriteSource(source, model, async models => {
+            await restoreOriginal(source, models)
+            materialEdits.forget(model)
+          })
+          return { source, compiles }
+        }),
+      ),
   }),
   defineAction({
     name: 'character.undo',

@@ -43,7 +43,8 @@
       "setActorPartition": "Régler le HLOD et le chargement d’un acteur",
       "setDefaultHlodLayer": "Choisir la couche HLOD de la scène",
       "setHlodForever": "Dessiner la dernière maquette HLOD à l’infini",
-      "buildHlod": "Construire les HLOD de la scène"
+      "buildHlod": "Construire les HLOD de la scène",
+      "separate": "Séparer en morceaux"
     },
     "project": {
       "list": "Lister les projets",
@@ -225,8 +226,7 @@
       "setHlodLayers": "Définir les couches HLOD d’un modèle",
       "renameHlodLayer": "Renommer une couche HLOD",
       "setPartitionGrids": "Définir les grilles de chargement d’un modèle",
-      "renameGrid": "Renommer une grille de chargement",
-      "showModelSettings": "Réglages de compilation…"
+      "renameGrid": "Renommer une grille de chargement"
     },
     "gui": {
       "list": "Lister les interfaces",
@@ -551,7 +551,9 @@
     "model": {
       "setAnimation": "Régler l’animation d’un modèle",
       "listClips": "Lister les clips d’un modèle",
-      "listImages": "Lister les images d’un modèle"
+      "listImages": "Lister les images d’un modèle",
+      "open": "Ouvrir un modèle",
+      "save": "Enregistrer un modèle"
     },
     "animation": {
       "library": "Lister la bibliothèque d’animations",

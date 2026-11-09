@@ -42,5 +42,5 @@ export function DocumentsIdle({ group }: IWatermarkPanelProps) {
         </Suspense>
       </ErrorBoundary>
     )
-  return <NoProject icon={mdiFileOutline} message={t('documents.noProjectBody')} />
+  return <NoProject icon={mdiFileOutline} message={t('documents.noProjectBody')} offers />
 }

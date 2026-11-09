@@ -43,7 +43,8 @@
       "setActorPartition": "HLOD und Streaming eines Akteurs einstellen",
       "setDefaultHlodLayer": "HLOD-Layer der Szene wählen",
       "setHlodForever": "Das letzte HLOD-Modell in jeder Entfernung zeichnen",
-      "buildHlod": "HLODs der Szene erstellen"
+      "buildHlod": "HLODs der Szene erstellen",
+      "separate": "In Teile trennen"
     },
     "project": {
       "list": "Projekte auflisten",
@@ -225,8 +226,7 @@
       "setHlodLayers": "HLOD-Layer eines Modells festlegen",
       "renameHlodLayer": "Einen HLOD-Layer umbenennen",
       "setPartitionGrids": "Streaming-Raster eines Modells festlegen",
-      "renameGrid": "Ein Streaming-Raster umbenennen",
-      "showModelSettings": "Kompilierungseinstellungen…"
+      "renameGrid": "Ein Streaming-Raster umbenennen"
     },
     "gui": {
       "list": "Benutzeroberflächen auflisten",
@@ -551,7 +551,9 @@
     "model": {
       "setAnimation": "Die Animation eines Modells einstellen",
       "listClips": "Clips eines Modells auflisten",
-      "listImages": "Die Bilder eines Modells auflisten"
+      "listImages": "Die Bilder eines Modells auflisten",
+      "open": "Ein Modell öffnen",
+      "save": "Ein Modell speichern"
     },
     "animation": {
       "library": "Die Animationsbibliothek auflisten",

@@ -1,8 +1,7 @@
 import { z } from 'zod'
 import { bytesToBase64 } from '@shared/base64'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { useLevelStore } from '@/stores/level'
-import { noProject } from '@/stores/project'
+import { noScene } from '@/stores/level'
 import {
   isPlaying,
   pausePlay,
@@ -28,8 +27,7 @@ export const PLAY_ACTIONS: ActionDef[] = [
       'Runs the open scene as a game over the scene viewport, from the scene as it is now (unsaved edits included): physics, the player (first-person character at the Player Start, else the main camera), the components and the scripts. Waits until it has started and returns play.state; script errors appear in errors and in the Output Log (editor.readLog). On a paused game it resumes it instead. Stop it with play.stop.',
     input: z.object({}),
     risk: 'read',
-    unavailable: () =>
-      noProject() ?? (useLevelStore.getState().level ? null : 'No scene is open; call level.open'),
+    unavailable: noScene,
     run: async () => {
       startPlay()
       await untilSettled(START_WAIT)

@@ -2,7 +2,7 @@ import { mdiFileOutline, mdiFolderOpenOutline, mdiFolderOutline, mdiTrashCanOutl
 import { useTranslation } from 'react-i18next'
 import { documentIdParts, useFrontDocument } from '@/features/shell/documents'
 import { TRASH } from '@/model/project'
-import { useLevelStore } from '@/stores/level'
+import { scenePathOf, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import type { EntryShape } from './EntryFace'
 import { entryFacts, folderOf } from './entryFacts'
@@ -37,7 +37,7 @@ export function useEntryPresentation() {
   const { t, i18n } = useTranslation()
   const root = useProjectFolderName()
   const roles = useProjectStore(state => state.roles)
-  const level = useLevelStore(state => state.path)
+  const level = useLevelStore(scenePathOf)
   // The level's tab carries no path: the open level is `level`, beside it.
   const front = documentIdParts(useFrontDocument(state => state.id))?.path
 

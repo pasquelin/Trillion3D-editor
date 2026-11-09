@@ -10,10 +10,16 @@ import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { z } from 'zod'
 import { materialEdits, saveMaterials, useMaterialEdits } from './materialEdits'
 import { useProfileEdits } from './profileEdits'
-import { hasOriginal, restoreOriginal } from './sourceFile'
+import { keptOriginalIn, modelFolderOfManifest } from '@/model/compiledModel'
+import { restoreOriginal } from './sourceFile'
 
 const MODEL = 'Models/Crate/native/full/manifest.json'
 const SOURCE = 'Models/Crate.glb'
+/** Whether the model keeps its source as it first was: an edit was written into it. */
+const hasOriginal = async (manifest: string): Promise<boolean> =>
+  (await useProjectStore
+    .getState()
+    .fs?.stat(keptOriginalIn(modelFolderOfManifest(manifest), '.glb'))) != null
 const BUFFER = [1, 2, 3, 4, 5, 6, 7, 8]
 
 /** A `.glb` with one material and a buffer, whose bytes must come through a save unchanged. */

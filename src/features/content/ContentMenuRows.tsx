@@ -14,7 +14,6 @@ import {
   mdiSendOutline,
   mdiShapePlusOutline,
   mdiTrashCanOutline,
-  mdiTuneVariant,
 } from '@mdi/js'
 import type { TFunction } from 'i18next'
 import { Fragment } from 'react'
@@ -258,19 +257,6 @@ function groupsFor(
             needs(Boolean(only), 'content.needs.oneFile') ??
             needs(levelOpen, 'common.needs.openScene') ??
             needs(usedInLevel, 'content.needs.unused'),
-        },
-      ),
-      // Per-asset build settings: a model's HLOD layers, grids and objects, and its rebuild.
-      row(
-        'compileSettings',
-        mdiTuneVariant,
-        words(t, 'content.menu.compileSettings'),
-        () => only && act('compile.showModelSettings', { model: only.path }, 'menu'),
-        {
-          refused:
-            needs(Boolean(only), 'content.needs.oneFile') ??
-            needs(only?.asset === 'model', 'content.needs.modelsOnly') ??
-            needs(!isInTrash(only?.path ?? ''), 'content.needs.restoreFirst'),
         },
       ),
     ],

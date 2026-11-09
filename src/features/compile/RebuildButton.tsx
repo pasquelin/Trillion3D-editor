@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { runAction } from '@/core/actions/registry'
 import { WindowButton } from '@/components/WindowButton'
 import { HINT_BOTTOM } from '@/helpers/tooltip'
+import { useCompiling } from './compileStore'
 import type { ModelRef } from './modelTarget'
 
 type RebuildButtonProps = {
@@ -11,16 +12,18 @@ type RebuildButtonProps = {
   blocked: boolean
 }
 
-type Refusal = 'blocked' | 'noSource' | 'notCompiled'
+type Refusal = 'blocked' | 'noSource' | 'notCompiled' | 'running'
 
 /** What the tooltip says in place of the button's own sentence, for each reason. */
 const REFUSED: Record<Refusal, string> = {
   blocked: 'compile.inspector.rebuildBlocked',
   noSource: 'compile.inspector.rebuildNoSource',
   notCompiled: 'compile.inspector.rebuildNotCompiled',
+  running: 'compile.inspector.rebuildRunning',
 }
 
-function refusal(model: ModelRef | null, blocked: boolean): Refusal | null {
+function refusal(model: ModelRef | null, blocked: boolean, running: boolean): Refusal | null {
+  if (running) return 'running'
   if (blocked) return 'blocked'
   if (!model?.source) return 'noSource'
   return model.compiled ? null : 'notCompiled'
@@ -33,7 +36,9 @@ function refusal(model: ModelRef | null, blocked: boolean): Refusal | null {
 export function RebuildButton({ model, blocked }: RebuildButtonProps) {
   const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
-  const why = refusal(model, blocked)
+  // Greyed until the compile it started ends, not only while it starts: it returns at once.
+  const running = useCompiling(model?.folder ?? null)
+  const why = refusal(model, blocked, running)
 
   const rebuild = async () => {
     if (why || !model || busy) return
@@ -42,11 +47,12 @@ export function RebuildButton({ model, blocked }: RebuildButtonProps) {
     setBusy(false)
   }
 
+  const hint = t(why ? REFUSED[why] : 'compile.inspector.rebuildHint')
   return (
     <WindowButton
       size="row"
       aria-disabled={why !== null || busy || undefined}
-      {...HINT_BOTTOM(t(why ? REFUSED[why] : 'compile.inspector.rebuildHint'))}
+      {...HINT_BOTTOM(hint)}
       onClick={() => void rebuild()}
     >
       {t('compile.inspector.rebuild')}

@@ -212,6 +212,12 @@ export function createComponent(type: ComponentType, props: Component['props'] =
   return { id: newId('c'), type, enabled: true, props: { ...COMPONENT_DEFAULTS[type], ...props } }
 }
 
+/** Where a new scene's eye stands, three quarters above and in front of the origin. */
+export const EDITOR_LOOK: { position: Vec3; target: Vec3 } = {
+  position: [6, 5, 8],
+  target: [0, 0.5, 0],
+}
+
 export function emptyLevel(name: string): Level {
   return {
     format: LEVEL_FORMAT,
@@ -220,7 +226,7 @@ export function emptyLevel(name: string): Level {
     name,
     settings: structuredClone(DEFAULT_SETTINGS),
     actors: [],
-    editorCamera: { position: [6, 5, 8], target: [0, 0.5, 0] },
+    editorCamera: EDITOR_LOOK,
   }
 }
 

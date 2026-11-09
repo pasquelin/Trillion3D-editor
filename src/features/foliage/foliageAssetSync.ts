@@ -10,7 +10,7 @@ import {
 } from '@/model/foliageAsset'
 import { adoptFoliageAsset, foliageOf } from '@/model/foliageEdits'
 import { writeLog } from '@/stores/editor'
-import { rebaseLevel, useLevelStore } from '@/stores/level'
+import { rebaseLevel, SCENE_DOCUMENT, useLevelStore } from '@/stores/level'
 import { onFileChange, projectFs } from '@/stores/project'
 import { readText } from '@/vfs/types'
 
@@ -120,19 +120,23 @@ export function startFoliageAssetSync(): () => void {
     }
   }
 
-  let path = useLevelStore.getState().path
+  let { path, opening } = useLevelStore.getState()
   const opened = useLevelStore.getState().level
   if (opened) void refresh(opened, ++serial)
   const stopLevel = useLevelStore.subscribe((state, previous) => {
+    // A model open as a scene holds no foliage: the scene's is followed alone, as it was left.
+    if (state.document !== SCENE_DOCUMENT) return
     // At its own path too, the open scene read again: its file may hold an older copy of a linked
     // type than the asset does, and that is no edit to write over the asset.
-    if (state.path !== path || state.opening !== previous.opening) {
+    if (state.path !== path || state.opening !== opening) {
       path = state.path
+      opening = state.opening
       known.clear()
       queued.clear()
       if (state.level) void refresh(state.level, ++serial)
       return
     }
+    if (previous.document !== SCENE_DOCUMENT) return
     if (!state.level || state.level.foliage === previous.level?.foliage) return
     if (previous.level) follow(state.level, previous.level)
     write(state.level)

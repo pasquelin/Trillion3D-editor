@@ -284,6 +284,18 @@ export const MeshActor = ActorBase.extend({
     .describe(
       'A material file (`Materials/....mtlx`, a material or a material instance) the mesh wears in place of its own material, which it keeps for when the file is let go',
     ),
+  geometry: z
+    .string()
+    .optional()
+    .describe(
+      "The geometry it draws in place of its shape, as Blender's mesh data: a part of the model open as a scene (model.open), held with that document. Its shape and size are then the box around it",
+    ),
+  materialShare: z
+    .string()
+    .optional()
+    .describe(
+      "The model's material it wears, shared with every mesh naming the same: a change of its material changes theirs",
+    ),
   castShadow: z.boolean(),
   physics: PhysicsType,
   mass: z.number().positive().optional(),

@@ -52,6 +52,29 @@ const levelOf = (actors: Actor[]): Level => ({ ...emptyLevel('Test'), actors })
 const order = (level: Level, parentId: string | null = null) =>
   level.actors.filter(actor => actor.parentId === parentId).map(actor => actor.id)
 
+describe('a material a model shares', () => {
+  const wearing = (id: string, share: string): Actor => ({
+    ...meshActor('box', id),
+    id,
+    materialShare: share,
+  })
+  const level = levelOf([wearing('a', '1'), wearing('b', '1'), wearing('c', '2')])
+  const color = (edited: Level, id: string) => {
+    const actor = actorById(edited, id)
+    return actor?.kind === 'mesh' ? actor.material.color : null
+  }
+
+  it('changes on every object wearing it, whichever is edited', () => {
+    const next = patchActor(level, 'b', { material: { color: '#ff0000' } })
+    expect(['a', 'b', 'c'].map(id => color(next, id))).toEqual(['#ff0000', '#ff0000', '#b8c4d6'])
+  })
+
+  it('leaves the others alone when what changes is not the material', () => {
+    const next = patchActors(level, [['a', { name: 'Door' }]])
+    expect(actorById(next, 'b')).toBe(actorById(level, 'b'))
+  })
+})
+
 describe('patchActors', () => {
   const level = levelOf(['a', 'b', 'c', 'd'].map(id => actorOf(id)))
   const chosen = ['c', 'a', 'c']

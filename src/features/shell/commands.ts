@@ -4,6 +4,8 @@ import { pickAndImportFiles, pickAndImportProjectZip } from '@/features/content/
 import { placeChosenPicture } from '@/features/image/placeActions'
 import { frontPathOf } from './documents'
 import { i18n } from '@/i18n/i18n'
+import { listProjects } from '@/project/projects'
+import { canPickFolder } from '@/vfs/handleFs'
 import { writeLog } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
 import {
@@ -22,12 +24,22 @@ import { resetLayout } from './panels'
 
 const t = (key: string) => i18n.t(key)
 
+/**
+ * Opening a project: a choice among the projects listed, in their window; with none listed, a
+ * folder of the disk — the only other place a project lives —, rather than a window asking again.
+ */
+async function openProject(): Promise<void> {
+  const listed = await listProjects()
+  if (listed.length > 0 || !canPickFolder()) return showProjectBrowser()
+  act('project.openFolder', {}, 'menu')
+}
+
 export const COMMANDS = {
   // ADS's File › New… and New project…: the one « Nouveau document » window, on what the screen
   // in front makes or on the project's own section.
   newDocument: () => void createDocumentOfKind(null),
   newProject: () => void createDocumentOfKind('project'),
-  openProject: () => void showProjectBrowser(),
+  openProject: () => void openProject(),
   importProject: () => void pickAndImportProjectZip(),
   closeProject: () => act('project.close', {}, 'menu'),
   saveLevelAs: async () => {

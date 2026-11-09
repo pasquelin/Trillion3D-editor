@@ -57,7 +57,8 @@
       "bookmarkSet": "Placer un signet",
       "bookmarkJump": "Aller au signet",
       "bookmarkClear": "Effacer les signets",
-      "bookmarkClearHint": "Retire tous les signets de la scène. ⌘Z les rend."
+      "bookmarkClearHint": "Retire tous les signets de la scène. ⌘Z les rend.",
+      "separate": "Séparer en morceaux"
     },
     "actor": "Acteur",
     "window": "Fenêtre",
@@ -103,7 +104,8 @@
       "delete": "Retire tout ce qui est sélectionné dans l’onglet au premier plan. Rien n’est perdu pour de bon : ⌘Z le fait revenir.",
       "group": "Range sous un même groupe ce qui est sélectionné dans l’onglet au premier plan : les acteurs de la scène, les calques d’une image. ⌘Z défait le rangement.",
       "ungroup": "Défait les groupes sélectionnés dans l’onglet au premier plan ; ce qu’ils tenaient reste à sa place, sans bouger.",
-      "selectAll": "Sélectionne tout ce que tient l’onglet au premier plan : les acteurs de la scène, les nœuds d’une matière…"
+      "selectAll": "Sélectionne tout ce que tient l’onglet au premier plan : les acteurs de la scène, les nœuds d’une matière…",
+      "separate": "Coupe chaque pièce de modèle sélectionnée en ses morceaux détachés, chacun devenant un objet avec la même matière ; ⌘Z les recolle."
     },
     "showFlags": {
       "icons": "Icônes",
@@ -127,7 +129,8 @@
       "nothingToRedo": "Rien à rétablir.",
       "noGame": "Aucun jeu n’est lancé.",
       "editorView": "Quittez d’abord la Vue jeu.",
-      "copyFirst": "Copiez d’abord un acteur."
+      "copyFirst": "Copiez d’abord un acteur.",
+      "selectPart": "Sélectionnez d’abord une pièce d’un modèle ouvert comme une scène."
     }
   },
   "menu": {

@@ -67,8 +67,6 @@
       "openHint": "Cảnh mở trong khung nhìn, script trong trình soạn thảo mã, hình ảnh hoặc video trong trình xem, và một hình ảnh được xếp trong Skyboxes sẽ mở trong bầu trời mà nó tạo ra",
       "place": "Đặt vào cảnh",
       "placeHint": "Thêm mô hình vào cảnh đang mở, tại gốc tọa độ; kéo nó vào khung nhìn để đặt nó đúng nơi bạn thả",
-      "compileSettings": "Cài đặt biên dịch…",
-      "compileSettingsHint": "Mở cài đặt biên dịch của mô hình này: các layer HLOD, các lưới tải và từng đối tượng của nó, rồi Biên dịch lại",
       "reveal": "Hiện trong thư mục",
       "revealHint": "Duyệt thư mục chứa nó",
       "copyPath": "Sao chép đường dẫn",
@@ -264,7 +262,6 @@
       "oneFile": "Hãy chọn một tệp duy nhất.",
       "twoFiles": "Hãy chọn ít nhất hai tệp.",
       "fileOnly": "Chỉ dành cho tệp: hãy chọn một tệp.",
-      "modelsOnly": "Chỉ dành cho mô hình.",
       "unused": "Không có actor nào trong cảnh sử dụng nó.",
       "searchOnly": "Nó đã ở trong thư mục đang hiện: hữu ích khi tìm kiếm.",
       "fixed": "Thư mục dự án này giữ nguyên vị trí."

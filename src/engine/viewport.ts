@@ -24,6 +24,7 @@ import { DEFAULT_SETTINGS } from '@shared/domain/settings'
 import { messageOf } from '@shared/guards'
 import { showEngineStats, watchFrames } from './frameReadout'
 import type { Engine } from './loadEngine'
+import { MODEL_LIGHT, studioLights } from './previewStage'
 import { createDisplay } from './displayMode'
 import {
   bodiesOnScreen,
@@ -1294,6 +1295,14 @@ export function createViewport(
       if (visible === gridShown) return
       gridShown = visible
       grid.setVisible(visible && !inGameView())
+      world.invalidate()
+    },
+    /**
+     * Lights a model looked at alone, as its preview is (`studioLights`): the view's own sun and
+     * fill, never the document's — a model holds no light of the scene it goes into.
+     */
+    lightAsStudio() {
+      scene.add(studioLights(engine, MODEL_LIGHT))
       world.invalidate()
     },
     placeCamera,

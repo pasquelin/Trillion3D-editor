@@ -67,8 +67,6 @@
       "openHint": "Uma cena abre no viewport, um script no editor de código, uma imagem ou um vídeo em um visualizador, e uma imagem guardada em Skyboxes no céu que ela forma",
       "place": "Posicionar na cena",
       "placeHint": "Adiciona o modelo à cena aberta, na origem; arraste-o para o viewport para pousá-lo onde você soltar",
-      "compileSettings": "Configurações de compilação…",
-      "compileSettingsHint": "Abre as configurações de compilação deste modelo: suas camadas HLOD, suas grades de carregamento e cada um de seus objetos, depois Recompilar",
       "reveal": "Mostrar na pasta",
       "revealHint": "Navegar pela pasta que o contém",
       "copyPath": "Copiar o caminho",
@@ -264,7 +262,6 @@
       "oneFile": "Selecione um único arquivo.",
       "twoFiles": "Selecione pelo menos dois arquivos.",
       "fileOnly": "Reservado para arquivos: selecione um.",
-      "modelsOnly": "Reservado para modelos.",
       "unused": "Nenhum ator da cena o utiliza.",
       "searchOnly": "Ele já está na pasta exibida: útil a partir de uma busca.",
       "fixed": "Esta pasta do projeto fica no lugar."

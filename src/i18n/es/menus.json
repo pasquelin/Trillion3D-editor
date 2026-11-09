@@ -57,7 +57,8 @@
       "bookmarkSet": "Colocar un marcador",
       "bookmarkJump": "Ir al marcador",
       "bookmarkClear": "Borrar los marcadores",
-      "bookmarkClearHint": "Retira todos los marcadores de la escena. ⌘Z los devuelve."
+      "bookmarkClearHint": "Retira todos los marcadores de la escena. ⌘Z los devuelve.",
+      "separate": "Separar en piezas"
     },
     "actor": "Actor",
     "window": "Ventana",
@@ -103,7 +104,8 @@
       "delete": "Retira todo lo seleccionado en la pestaña al frente. No se pierde nada de forma definitiva: ⌘Z lo devuelve.",
       "group": "Pone bajo un mismo grupo lo seleccionado en la pestaña al frente: los actores de la escena, las capas de una imagen. ⌘Z deshace la agrupación.",
       "ungroup": "Desagrupa los grupos seleccionados en la pestaña al frente; lo que contenían se queda en su sitio, sin moverse.",
-      "selectAll": "Selecciona todo lo que contiene la pestaña al frente: los actores de la escena, los nodos de un material…"
+      "selectAll": "Selecciona todo lo que contiene la pestaña al frente: los actores de la escena, los nodos de un material…",
+      "separate": "Corta cada parte seleccionada de un modelo en sus piezas sueltas, cada una un objeto con el mismo material; ⌘Z las vuelve a unir."
     },
     "showFlags": {
       "icons": "Iconos",
@@ -127,7 +129,8 @@
       "nothingToRedo": "No hay nada que rehacer.",
       "noGame": "No hay ningún juego en marcha.",
       "editorView": "Sal primero de la Vista del juego.",
-      "copyFirst": "Copia primero un actor."
+      "copyFirst": "Copia primero un actor.",
+      "selectPart": "Selecciona primero una parte de un modelo abierto como escena."
     }
   },
   "menu": {
