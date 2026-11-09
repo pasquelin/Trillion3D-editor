@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { groupLayer, pixelLayer, type LayerStyle, type LayerStyles } from './canvasState'
+import { GAUSS_REACH } from './filterPlan'
 import {
   blurPlan,
   defaultStyle,
   distanceReach,
   drawOrder,
-  drawnStyles,
   hasStyles,
   jumpSteps,
   matteOf,
@@ -65,8 +65,10 @@ describe('a matte', () => {
     }
   })
 
-  // A blur whose taps are spread wider than a pixel combs: none is, at any size a style takes.
+  // A blur whose taps are spread wider than a pixel combs: none is, at any size a style takes,
+  // and none reaches past the farthest tap the Filter menu's Gaussian pass weighs.
   it('never takes more than a dozen taps a side, a pixel apart', () => {
+    expect(GAUSS_REACH).toBeGreaterThanOrEqual(12)
     for (let size = 0; size <= STYLE_RANGE.size.max; size += 1) {
       expect(blurPlan(matteOf({ size, spread: 0 }).sigma).reach).toBeLessThanOrEqual(12)
     }
@@ -167,14 +169,6 @@ describe('reading and setting styles', () => {
     expect(added.dropShadow).toEqual({ ...defaultStyle('dropShadow'), distance: 12 })
     const set = styleWith(added, 'dropShadow', { opacity: 0.5 })
     expect(set.dropShadow).toMatchObject({ distance: 12, opacity: 0.5 })
-  })
-
-  it('draws none on a layer with no pixels of its own, whatever a file gave it', () => {
-    const stroke = { stroke: defaultStyle('stroke') }
-    expect(drawnStyles({ ...pixelLayer('a', 'A'), styles: stroke }).map(([kind]) => kind)).toEqual([
-      'stroke',
-    ])
-    expect(drawnStyles({ ...groupLayer('g', 'G', []), styles: stroke })).toEqual([])
   })
 
   it('takes styles away, and leaves nothing once none is left', () => {

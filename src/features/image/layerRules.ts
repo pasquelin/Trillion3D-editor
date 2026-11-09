@@ -640,12 +640,14 @@ const PICTURE_OPERATIONS = {
   // its gradings either way, which compile on WebGL 2 alone.
   growSelection: {
     action: 'image.growSelection',
-    rule: ({ path, state, layer }) => {
+    rule: held => {
+      const { path, state, layer } = held
       const { sampleAll } = toolOf(useCanvasViews.getState(), path)
-      const refused = colourReadRule(state, layer, sampleAll, gradesPixelsAt(path))
       return (
         selectionRefusal(path) ??
-        (sampleAll ? ruled(refused, shownLayers(state.layers)) : naming(layer, refused))
+        (sampleAll
+          ? composedRefusal(held)
+          : naming(layer, colourReadRule(state, layer, false, gradesPixelsAt(path))))
       )
     },
   },

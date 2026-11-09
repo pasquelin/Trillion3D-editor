@@ -61,8 +61,8 @@ export abstract class CanvasRegions extends CanvasPictures {
    * `contiguous`, else every such pixel; its edge softened a pixel wide with `antiAlias`. Beyond
    * the layer is transparent, so a click on the empty around it spreads there too.
    *
-   * The region, null where it holds nothing (a point off the picture), or why the layer cannot be
-   * read (`readRefusal`; `readBusy` while its pixels are not up yet).
+   * The region, null where it holds nothing (a point off the picture), or why the layer — or the
+   * picture seen — cannot be read (`colourReadRule`; `readBusy` while its pixels are not up yet).
    */
   wandRegion(
     layerId: string | null,

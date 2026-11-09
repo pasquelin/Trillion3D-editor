@@ -581,40 +581,43 @@ le Décalage et une carte de normales sans couture). Elle lit des pixels
 prémultipliés : celles qui travaillent la couleur (netteté, bruit, estampage, normales) la
 reprennent d'abord en couleur pure. Le flou gaussien divise l'image par deux tant que l'écart
 dépasse 6 pixels, puis la regrandit (`halvingBlur`, que les styles de calque suivent aussi) : ses
-prises restent à un pixel l'une de l'autre, et un grand flou ne fait pas de peigne. Un flou rectangulaire ou directionnel va par étages de 32 prises au
-plus, chaque étage espacé de la longueur du précédent. La médiane trie le carré entier jusqu'à
-5 × 5, puis une ligne et une colonne. Chaque passe commence par le prélude de la toile
-(`FRAGMENT_PRELUDE`, `#version 300 es`) : sans cette ligne, Pixi compile le fragment en GLSL
-ES 1.00, où `texelFetch` et les entiers n'existent pas. `FilterKit` exécute un plan et garde ses
-textures d'un aperçu à l'autre, aux seules tailles du dernier plan ; il vérifie d'abord que chaque
-programme se lie sur la carte : sinon rien n'est dessiné ni écrit, et l'action le dit
-(`filterBroken`), au lieu de vider le calque. `CanvasFilters.filterLayer` pose le résultat à la
-place de l'ancien par la seule écriture de tous les outils (`layDown`, `writeOn`) : un sprite en
-`REPLACING`, sous le pochoir de la sélection et estompé le long d'une sélection adoucie
-(`CanvasSoftCut`) ; les tuiles de la boîte de la sélection, ou du calque entier, sont gardées pour
-l'annulation. Sur une transparence verrouillée, le plan finit par une passe `opaque` (la couleur
-pure du résultat, couvrant tout), posée en `KEEPING_ALPHA` à l'alpha de chaque pixel, comme les
-outils. Un filtre travaille les pixels du calque, jamais son aspect réglé : ses réglages se
-posent ensuite par-dessus. `previewFilter` montre la même chose sur le sprite du calque, à la place
-de ses pixels : le résultat du filtre tel quel quand rien de l'ancien ne reste, sinon une copie du
-calque où il est posé (une sélection, une transparence verrouillée). Rien n'est écrit, aucune étape ;
-une seule méthode change ce que montre le sprite d'un calque (`showOnSurface`, `CanvasMasks.ts`),
-et avec lui les pochoirs des calques écrêtés, la vue du masque seul et le look d'un calque stylé :
-l'aperçu, sa fin et `asDocument`, qui le retire le temps d'un enregistrement. Un filtre qu'on règle n'a pas de fenêtre : il
-est un état de session de l'image (`filtering`, `stores/canvasViews.ts`), comme le cadre de
-recadrage. `image.showFilter` le commence, `image.setFilter` change ses réglages (la section en tête
-de Détails, `FilterSection.tsx`, faite des lignes partagées), `image.applyFilter` sans filtre
-l'applique et `image.cancelFilter` l'abandonne — ✓ et ✕ de la barre d'options, comme le
-recadrage. `filterSession.ts` suit les stores : un aperçu par image d'affichage quand ses réglages,
-la sélection ou les couleurs des Nuages changent, et l'abandon quand un autre outil est armé, que le
-masque change ou que l'image ou son historique bouge. Pendant ce temps la toile est à la main
-(`useImageEngine`). ⏎ est la touche du recadrage et du filtre à la fois : les deux ne sont jamais en
-attente ensemble, et `commandsFor` rend les commandes qui se partagent une touche (`IN_TURN`,
-`command.ts`), dans leur ordre, dont la première qui répond la prend. Échap de même : abandonner le
-filtre, terminer le sous-tracé de la plume (`image.endSubpath`), abandonner le recadrage, puis
-désélectionner — `image.deselect` ne fait que désélectionner, si bien qu'un agent qui désélectionne
-pendant un filtre garde le filtre en attente. `filterMemory.ts` garde le dernier filtre
-(`image.repeatFilter`, ⌃⌥F sur Mac, Ctrl+Alt+F ailleurs) et les derniers réglages de chacun.
+prises restent à un pixel l'une de l'autre, et un grand flou ne fait pas de peigne. Un flou
+rectangulaire ou directionnel va par étages de 32 prises au plus, chaque étage espacé de la longueur
+du précédent. La médiane trie le carré entier jusqu'à 5 × 5, puis une ligne et une colonne. Chaque
+passe commence par le prélude de la toile (`FRAGMENT_PRELUDE`, `#version 300 es`) : sans cette
+ligne, Pixi compile le fragment en GLSL ES 1.00, où `texelFetch` et les entiers n'existent pas.
+`FilterKit` exécute un plan et garde ses textures d'un aperçu à l'autre, aux seules tailles du
+dernier plan ; il vérifie d'abord que chaque programme se lie sur la carte : sinon rien n'est
+dessiné ni écrit, et l'action le dit (`filterBroken`), au lieu de vider le calque.
+`CanvasFilters.filterLayer` pose le résultat à la place de l'ancien par la seule écriture de tous
+les outils (`layDown`, `writeOn`) : un sprite en `REPLACING`, sous le pochoir de la sélection et
+estompé le long d'une sélection adoucie (`CanvasSoftCut`) ; les tuiles de la boîte de la sélection,
+ou du calque entier, sont gardées pour l'annulation. Sur une transparence verrouillée, le plan finit
+par une passe `opaque` (la couleur pure du résultat, couvrant tout), posée en `KEEPING_ALPHA` à
+l'alpha de chaque pixel, comme les outils. Un filtre travaille les pixels du calque, jamais son
+aspect réglé : ses réglages se posent ensuite par-dessus. `previewFilter` montre la même chose sur
+le sprite du calque, à la place de ses pixels : le résultat du filtre tel quel quand rien de
+l'ancien ne reste, sinon une copie du calque où il est posé (une sélection, une transparence
+verrouillée). Rien n'est écrit, aucune étape ; une seule méthode change ce que montre le sprite d'un
+calque (`showOnSurface`, `CanvasMasks.ts`), et avec lui les pochoirs des calques écrêtés, la vue du
+masque seul et le look d'un calque stylé : l'aperçu, sa fin et `asDocument`, qui le retire le temps
+d'un enregistrement. Un filtre qu'on règle n'a pas de fenêtre : il est un état de session de l'image
+(`filtering`, `stores/canvasViews.ts`), comme le cadre de recadrage. `image.showFilter` le commence,
+`image.setFilter` change ses réglages (la section en tête de Détails, `FilterSection.tsx`, faite des
+lignes partagées), `image.applyFilter` sans filtre l'applique et `image.cancelFilter` l'abandonne —
+✓ et ✕ de la barre d'options, comme le recadrage. `filterSession.ts` suit les stores : un aperçu par
+image d'affichage quand ses réglages, la sélection ou les couleurs des Nuages changent, et l'abandon
+quand un autre outil est armé, que le masque change ou que l'image ou son historique bouge. Pendant
+ce temps la toile est à la main (`useImageEngine`). ⏎ est la touche du recadrage et du filtre à la
+fois : les deux ne sont jamais en attente ensemble, et `commandsFor` rend les commandes qui se
+partagent une touche (`IN_TURN`, `command.ts`), dans leur ordre, dont la première qui répond la
+prend. Échap de même : abandonner le filtre, terminer le sous-tracé de la plume
+(`image.endSubpath`), abandonner le recadrage, puis désélectionner — `image.deselect` ne fait que
+désélectionner, si bien qu'un agent qui désélectionne pendant un filtre garde le filtre en attente.
+Le tour ne passe à la portée de la scène que tant que Désélectionner répond à la même touche
+(`passesTurn`) : une commande de l'image remappée ailleurs garde sa touche. `filterMemory.ts` garde
+le dernier filtre (`image.repeatFilter`, ⌃⌥F sur Mac, Ctrl+Alt+F ailleurs) et les derniers réglages
+de chacun.
 
 Les styles de calque sont l'ajout de l'éditeur (ADS n'en avait pas) : une donnée du calque
 (`styles`, `LayerStyles` dans `canvasLayers.ts`), un style par genre, chacun portant tous les champs
@@ -658,8 +661,8 @@ la moitié, comme le « Copier le CSS » de Photoshop), coupées à pleine taill
 réduites de moitié jusqu'au niveau où le flou garde des prises espacées d'un pixel (`blurPlan`, le
 planificateur du flou gaussien, `halvingBlur` : un écart de 4 pixels au plus à ce niveau, ce que les
 réductions et l'agrandissement bilinéaire floutent déjà retranché), floutées en travers puis en
-long par les passes `half` et `gauss` du menu Filtre ; enfin la composition, en une passe, dans l'ordre
-de Photoshop. Elle compose deux régions séparées par l'alpha du calque, chacune relative à
+long par les passes `half` et `gauss` du menu Filtre ; enfin la composition, en une passe, dans
+l'ordre de Photoshop. Elle compose deux régions séparées par l'alpha du calque, chacune relative à
 elle-même, puis les additionne : dedans, les pixels à l'opacité du fond puis l'incrustation (les 24
 modes de fusion du calque), la lueur interne, l'ombre interne et le contour intérieur ; dehors,
 l'ombre portée, la lueur externe et le contour extérieur. Un pixel couvert à moitié reçoit la moitié
@@ -686,9 +689,9 @@ réserve de textures par taille — un filtre Pixi tracerait d'abord son nœud d
 réserve de Pixi, arrondie à la puissance de deux (une source de 4128 pixels en garderait une de
 8192², 256 Mio) et la remplirait à chaque passe : chaque fragment est en GLSL ES 3.00
 (`#version 300 es` en tête, sans quoi Pixi le compile en GLSL ES 1.00), lit chaque texture à sa
-propre taille et travaille en couleur droite, la source prémultipliée divisée par son alpha. Leur tête est
-le `FRAGMENT_PRELUDE` de toutes les passes, que `shaderPrelude.test.ts` vérifie. Toutes sont
-compilées et liées une fois sur le GPU avant la première (`failure`) : une qui échoue, et les
+propre taille et travaille en couleur droite, la source prémultipliée divisée par son alpha. Leur
+tête est le `FRAGMENT_PRELUDE` de toutes les passes, que `shaderPrelude.test.ts` vérifie. Toutes
+sont compilées et liées une fois sur le GPU avant la première (`failure`) : une qui échoue, et les
 calques se dessinent sans leurs styles, le journal disant pourquoi avec les mots du compilateur —
 jamais un calque vidé. Le `.psd` ne porte pas les effets de Photoshop (`lfx2`) : un calque stylé y
 est son look, opacité du fond comprise, sur ce que ses effets couvrent (`styleReach` ;
@@ -867,8 +870,8 @@ nommé de `CanvasState.slices`. Les deux sont des données de la pile : gardés 
 `studio`, `needsLayers`), relus par `canvasStatePersistence.ts`, portés par un recadrage, une taille
 de zone, un quart de tour, une symétrie et un rééchantillonnage (`pathsThrough`, `slicesThrough`,
 `slicesIn`, `commandsStructure.ts`) ; une modification est une commande (`setEntry`, `removeEntry`,
-du champ `paths` ou `slices`), écrite entière et fusionnée dans le geste, donc un clic de la plume et
-son glissement font une étape. Le tracé et la tranche actifs sont un état de session (`path`,
+du champ `paths` ou `slices`), écrite entière et fusionnée dans le geste, donc un clic de la plume
+et son glissement font une étape. Le tracé et la tranche actifs sont un état de session (`path`,
 `slice` de la session, `stores/canvasViews.ts`, lus par `chosenOf` et `activeOf`, posés par
 `setActive`), poussés au moteur tels quels : un tracé que la plume vient de commencer est choisi un
 instant avant que la pile le tienne. La
@@ -876,28 +879,28 @@ géométrie est pure (`vectorPath.ts` : découpe des Bézier en segments, touche
 poignée ou d'un segment, ajout de point par de Casteljau, régions d'un remplissage — un sous-tracé
 qui en contient un autre entièrement y fait un trou, deux qui se chevauchent sont remplis tous deux —,
 lettres le long d'un tracé ; les contours d'un tracé, gardés par tableau de sous-tracés,
-`cachedContours`, `enclosesSomething`), comme ce que fait un appui de la plume (`penEdits.ts` : `penPress`,
-`penDrag`, `penMark`, la marque du curseur, `cursors.ts`). `CanvasVectors.ts` est la classe du
-moteur qui lit la main pour la plume, la découpe et le texte sur tracé, et écrit par ses ports
-(`PathPort`, `SlicePort`, un même `entryPort` dans `vectorPorts.ts`) ; la superposition dessine le tracé actif, ses points et
-poignées, le segment que poserait le prochain clic, et les tranches nommées
-(`canvasOverlayChrome.ts`). Échap termine le sous-tracé en cours à son tour (`image.endSubpath`,
-`endPenPath`), après un filtre en attente et avant le recadrage et la désélection (`IN_TURN`). Un tracé devient une sélection (`pathSelection`, `selectionOps.ts` : un lasso
-exact pour une région sans trou, la grille des combinaisons sinon — le modèle de toutes les
-sélections, que `antiAliasedSelection` adoucit d'un pixel comme la baguette et que
-`refineSelection` estompe comme Image › Modifier la sélection, sur demande), un remplissage
-(`CanvasStructure.fillPath` : chaque région par `poly` puis `fill`, ses trous coupés ensemble par
-un seul `cut` — coupés un à un, Pixi accrochait le second à la région d'avant —, posé par `flood`
-comme le pot de peinture : `layDown`, la coupe douce de la sélection, la transparence verrouillée),
-un trait du pinceau (`CanvasEngine.strokeRuns` : le `layAlong` des traits par appel, chaque
-sous-tracé une course dont l'espacement repart de son premier point, `restartRun`, le tout une
-entrée), un calque de forme
-(`shape: 'path'`, `subpaths` dans l'espace du calque, dessiné par `fillRegions` puis `paintShape`
-pour le contour) ou un texte le long de lui (`TextLayer.along` : une copie du sous-tracé, un départ,
-un côté ; `CanvasLayerDrawing.drawTextAlong` pose chaque lettre, avancée depuis la précédente
-de ce que mesure leur paire, crénage compris (`CanvasTextMetrics`, une mesure par paire et non par
-début de mot), pied au milieu sur le tracé et tournée comme lui ; le champ de saisie reste
-transparent et la courbe dessine les mots pendant la frappe, `standsAside`). L'image
+`cachedContours`, `enclosesSomething`), comme ce que fait un appui de la plume (`penEdits.ts` :
+`penPress`, `penDrag`, `penMark`, la marque du curseur, `cursors.ts`). `CanvasVectors.ts` est la
+classe du moteur qui lit la main pour la plume, la découpe et le texte sur tracé, et écrit par ses
+ports (`PathPort`, `SlicePort`, un même `entryPort` dans `vectorPorts.ts`) ; la superposition
+dessine le tracé actif, ses points et poignées, le segment que poserait le prochain clic, et les
+tranches nommées (`canvasOverlayChrome.ts`). Échap termine le sous-tracé en cours à son tour
+(`image.endSubpath`, `endPenPath`), après un filtre en attente et avant le recadrage et la
+désélection (`IN_TURN`). Un tracé devient une sélection (`pathSelection`, `selectionOps.ts` : un
+lasso exact pour une région sans trou, la grille des combinaisons sinon — le modèle de toutes les
+sélections, que `antiAliasedSelection` adoucit d'un pixel comme la baguette et que `refineSelection`
+estompe comme Image › Modifier la sélection, sur demande), un remplissage
+(`CanvasStructure.fillPath` : chaque région par `poly` puis `fill`, ses trous coupés ensemble par un
+seul `cut` — coupés un à un, Pixi accrochait le second à la région d'avant —, posé par `flood` comme
+le pot de peinture : `layDown`, la coupe douce de la sélection, la transparence verrouillée), un
+trait du pinceau (`CanvasEngine.strokeRuns` : le `layAlong` des traits par appel, chaque sous-tracé
+une course dont l'espacement repart de son premier point, `restartRun`, le tout une entrée), un
+calque de forme (`shape: 'path'`, `subpaths` dans l'espace du calque, dessiné par `fillRegions` puis
+`paintShape` pour le contour) ou un texte le long de lui (`TextLayer.along` : une copie du
+sous-tracé, un départ, un côté ; `CanvasLayerDrawing.drawTextAlong` pose chaque lettre, avancée
+depuis la précédente de ce que mesure leur paire, crénage compris (`CanvasTextMetrics`, une mesure
+par paire et non par début de mot), pied au milieu sur le tracé et tournée comme lui ; le champ de
+saisie reste transparent et la courbe dessine les mots pendant la frappe, `standsAside`). L'image
 placée est un calque de pixels qui nomme son image (`source`), dessinée à sa naissance par
 `loadInto`, réduite pour tenir dans l'image ou, `fit: false`, à sa taille (`containIn`) ;
 « Image… » et Image › Placer une image… passent par le sélecteur des emplacements de fichiers

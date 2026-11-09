@@ -4,11 +4,11 @@ import { f32, MeshPasses, vec2, vec3, type MeshPass, type Uniform } from './mesh
 import { FRAGMENT_PRELUDE } from './shaderPrelude'
 import {
   CLOUD_OCTAVES,
+  GAUSS_REACH,
   MAX_TAPS,
   MEDIAN_LINE,
   MEDIAN_SQUARE,
   MOSAIC_MOST,
-  SIGMA_LIMIT,
   SOURCE,
   type FilterPlan,
   type PassName,
@@ -111,7 +111,7 @@ void main(void) {
   float spread = 2.0 * uSigma * uSigma;
   vec4 sum = read(at);
   float total = 1.0;
-  for (int i = 1; i <= ${3 * SIGMA_LIMIT + 2}; i += 2) {
+  for (int i = 1; i <= ${GAUSS_REACH}; i += 2) {
     float near = float(i);
     if (near > uReach) break;
     float far = near + 1.0;
@@ -470,11 +470,7 @@ export class FilterKit {
       const read = textureOf(step.read)
       const also = Object.entries(step.also ?? {}).map(([name, ref]) => [name, textureOf(ref)])
       this.passes.run(step.pass, into, {
-        uniforms: {
-          ...step.uniforms,
-          uSourceSize: [read.width, read.height],
-          uWrap: step.wrap ? 1 : 0,
-        },
+        uniforms: { ...step.uniforms, uWrap: step.wrap ? 1 : 0 },
         textures: { uSource: read, ...Object.fromEntries(also) },
       })
       made.set(step.into, into)

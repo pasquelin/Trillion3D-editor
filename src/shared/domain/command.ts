@@ -118,24 +118,32 @@ const IN_TURN: readonly (readonly CommandId[])[] = [
   ['canvas.filterCancel', 'canvas.endSubpath', 'canvas.cropCancel', 'scene.deselect'],
 ]
 
+/** Each command that takes turns, with the group it takes them in. */
+const TURNS = new Map<CommandId, readonly CommandId[]>(
+  IN_TURN.flatMap(group => group.map((id): [CommandId, readonly CommandId[]] => [id, group])),
+)
+
 /** Whether two commands may share a chord, never answering at once. */
 export const inTurn = (one: CommandId, other: CommandId): boolean =>
-  IN_TURN.some(group => group.includes(one) && group.includes(other))
+  TURNS.get(one)?.includes(other) ?? false
 
 /** A command's place among those it takes turns with; -1 for one that takes no turn. */
-const turnOf = (id: CommandId): number => {
-  for (const group of IN_TURN) if (group.includes(id)) return group.indexOf(id)
-  return -1
-}
+const turnOf = (id: CommandId): number => TURNS.get(id)?.indexOf(id) ?? -1
 
 /**
  * Whether a refused `id` leaves its chord to a command of another scope it takes turns with — Esc
- * with nothing pending on the picture deselects — rather than to the page.
+ * with nothing pending on the picture deselects — rather than to the page: only while that one
+ * still answers the same chord. Rebound apart, each keeps its own.
  */
-export const passesTurn = (id: CommandId): boolean => {
+export const passesTurn = (id: CommandId, overrides: BindingOverrides): boolean => {
+  const signature = bindingOf(id, overrides)
   const scope = commandDescriptor(id)?.scope
-  return IN_TURN.some(
-    group => group.includes(id) && group.some(other => commandDescriptor(other)?.scope !== scope),
+  return (
+    signature !== null &&
+    (TURNS.get(id) ?? []).some(
+      other =>
+        commandDescriptor(other)?.scope !== scope && bindingOf(other, overrides) === signature,
+    )
   )
 }
 

@@ -35,9 +35,12 @@ export type MeshPass = {
   textures: readonly string[]
 }
 
-/** A run's numbers by uniform name — one, or the two to four of a vector — and what it reads. */
+/**
+ * A run's numbers by uniform name — one, or the two to four of a vector — and what it reads. The
+ * size of what it reads as `uSource` is the run's own (`uSourceSize`), as the target's is.
+ */
 type PassInput = {
-  uniforms: Readonly<Record<string, number | readonly number[]>>
+  uniforms?: Readonly<Record<string, number | readonly number[]>>
   textures: Readonly<Record<string, Texture>>
 }
 
@@ -144,7 +147,9 @@ export class MeshPasses<Name extends string> {
     const at = resources.passUniforms?.uniforms
     if (at) {
       for (const [key, uniform] of Object.entries(uniforms)) at[key] = copied(uniform.value)
-      for (const [key, value] of Object.entries(input.uniforms)) at[key] = value
+      const source = input.textures.uSource
+      if (source) at.uSourceSize = [source.width, source.height]
+      for (const [key, value] of Object.entries(input.uniforms ?? {})) at[key] = value
       at.uInputSize = [target.width, target.height, 1 / target.width, 1 / target.height]
     }
     for (const key of textures) resources[key] = (input.textures[key] ?? Texture.WHITE).source

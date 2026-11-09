@@ -13,6 +13,7 @@ import { fakeCanvasHost, type HostCalls } from './canvasHost-fixtures'
 import { holdCanvasHost } from './canvasHosts'
 import { ensurePicture } from './imageFiles'
 import { refusalAt } from './imageMenus'
+import { slicePort } from './vectorPorts'
 
 /** A picture of `width` × `height`, every pixel red. */
 function picture(width: number, height: number): Uint8Array<ArrayBuffer> {
@@ -191,6 +192,29 @@ describe('what a path is for', () => {
     expect(layer).toBeNull()
   })
 
+  // A call's points are bounded; a path the picture holds is stroked whole, as the menu strokes it:
+  // past the picture's edge, and with more dabs than one call of points lays.
+  it('strokes a stored path whole, however long and wherever it runs', async () => {
+    // A zigzag of some 27,600 pixels: 110,000 dabs of a 1-pixel brush, most of them off the picture.
+    const long = {
+      anchors: [
+        { x: -500, y: 16 },
+        { x: 8700, y: 16 },
+        { x: -500, y: 20 },
+        { x: 8700, y: 20 },
+      ],
+      closed: false,
+    }
+    await act('image.addPath', { subpaths: [long] })
+
+    expect(refusalAt(SHEET, 'strokePath')).toBeNull()
+    await act('image.strokePath', { size: 1 })
+    expect(called('strokeRuns')).toHaveLength(1)
+    await expect(act('image.paintStroke', { points: long.anchors, size: 1 })).rejects.toThrow(
+      /outside/,
+    )
+  })
+
   it('refuses to fill a path that encloses nothing, saying why', async () => {
     await act('image.addPath', {
       subpaths: [
@@ -316,6 +340,18 @@ describe('slices', () => {
     await expect(act('image.addSlice', { x: 100, y: 100, width: 4, height: 4 })).rejects.toThrow(
       /outside/,
     )
+  })
+
+  // « tranche 2 » and « Tranche 2 » are one file on a folder that ignores case: never proposed.
+  it('names a new slice after none whose file it would write, by call and by hand', async () => {
+    await act('image.addSlice', { x: 0, y: 0, width: 4, height: 4, name: 'tranche 2' })
+
+    await act('image.addSlice', { x: 4, y: 0, width: 4, height: 4 })
+    const port = slicePort(() => SHEET)
+    port.write(port.create(), { x: 8, y: 0, width: 4, height: 4 })
+
+    expect(stack().slices.map(slice => slice.name)).toEqual(['tranche 2', 'Tranche 3', 'Tranche 4'])
+    await expect(act('image.exportSlices')).resolves.toBeDefined()
   })
 
   it('sets the active slice, and deletes it', async () => {

@@ -12,6 +12,7 @@ import {
   strokeBand,
   styleMargin,
 } from './layerStyles'
+import { halved } from './halvingBlur'
 import { blendIndex } from './styleShaders'
 import type { MeshPasses } from './meshPasses'
 import { stylePasses, type StylePassName } from './stylePasses'
@@ -87,11 +88,6 @@ function mattesOf(styles: LayerStyles): Map<LayerStyleKind, MatteSpec> {
   }
   return specs
 }
-
-const halved = ({ width, height }: Size): Size => ({
-  width: Math.ceil(width / 2),
-  height: Math.ceil(height / 2),
-})
 
 /** `held` when it is `size`, else a texture of `size` and `held` let go. */
 function sized(held: RenderTexture | null, size: Size): RenderTexture {
@@ -250,13 +246,12 @@ export class LayerStyler {
    * source, whatever the picture holds.
    */
   private flood(look: Look, source: RenderTexture, reach: number): void {
-    const uniforms = { uSourceSize: [source.width, source.height] }
     let into = sized(look.seeds, source)
     let spare = this.passes.borrow(source)
-    this.passes.run('seed', into, { uniforms, textures: { uSource: source } })
+    this.passes.run('seed', into, { textures: { uSource: source } })
     for (const step of jumpSteps(reach)) {
       this.passes.run('jump', spare, {
-        uniforms: { ...uniforms, uStep: step },
+        uniforms: { uStep: step },
         textures: { uSource: source, uSeeds: into },
       })
       ;[into, spare] = [spare, into]
@@ -309,7 +304,6 @@ export class LayerStyler {
     const texture = sized(into, size)
     const cut = {
       uniforms: {
-        uSourceSize: [source.width, source.height],
         uDilate: spec.dilate,
         uInverse: spec.bare ? 1 : 0,
         uSeeded: look.seeds ? 1 : 0,
@@ -323,11 +317,7 @@ export class LayerStyler {
     this.passes.run(level === 0 ? 'matte' : 'matteHalf', drawn, cut)
     while (level < plan.level) {
       const smaller = target(level + 1)
-      const from = sizes[level] ?? size
-      this.passes.run('half', smaller, {
-        uniforms: { uSourceSize: [from.width, from.height] },
-        textures: { uSource: drawn },
-      })
+      this.passes.run('half', smaller, { textures: { uSource: drawn } })
       this.passes.giveBack(drawn)
       drawn = smaller
       level += 1
@@ -339,7 +329,7 @@ export class LayerStyler {
   /** A Gaussian over `texture`, across into a spare, then down back into it. */
   private blur(texture: RenderTexture, { sigma, reach }: { sigma: number; reach: number }): void {
     const spare = this.passes.borrow(texture)
-    const uniforms = { uSourceSize: [texture.width, texture.height], uSigma: sigma, uReach: reach }
+    const uniforms = { uSigma: sigma, uReach: reach }
     this.passes.run('gauss', spare, {
       uniforms: { ...uniforms, uAxis: [1, 0] },
       textures: { uSource: texture },
@@ -362,7 +352,6 @@ export class LayerStyler {
     const textures: Record<string, RenderTexture> = { uSource: source }
     if (look.seeds) textures.uSeeds = look.seeds
     const uniforms: Record<string, number | number[]> = {
-      uSourceSize: [source.width, source.height],
       uMargin: [margin, margin],
       uFill: job.fill,
       uSeeded: look.seeds ? 1 : 0,

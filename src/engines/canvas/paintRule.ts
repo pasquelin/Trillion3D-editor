@@ -76,11 +76,10 @@ export function paintRefusal(
  * adjustment layer, which have no pixels of their own, nor a layer crushed onto a line, which
  * shows none. A padlock stops a write, never a read; a caption or a shape reads as drawn.
  */
-export function readRefusal(
+function readRefusal(
   state: Pick<CanvasState, 'layers' | 'width' | 'height'>,
-  layer: Layer | null,
+  layer: Layer,
 ): PaintRefusal | null {
-  if (!layer) return 'noLayer'
   if (!holdsPixels(layer)) return 'readNoPixels'
   return invert(placementOf(state, layer)) ? null : 'paintCrushed'
 }
@@ -162,5 +161,6 @@ export function colourReadRule(
   gradesPixels: boolean,
 ): PaintRefusal | null {
   if (sampleAll) return composedRule(state, gradesPixels)
-  return readRefusal(state, layer) ?? gradeRefusal(layer ? [layer] : [], gradesPixels)
+  if (!layer) return 'noLayer'
+  return readRefusal(state, layer) ?? gradeRefusal([layer], gradesPixels)
 }

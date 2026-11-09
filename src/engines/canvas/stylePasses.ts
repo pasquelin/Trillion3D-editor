@@ -4,10 +4,10 @@ import { f32, MeshPasses, vec2, vec4, type MeshPass } from './meshPasses'
 import { STYLE_FRAGMENTS } from './styleShaders'
 
 /** The layer's source: its size, and a distance past every reach, for « no edge found ». */
-const SOURCE = { uSourceSize: vec2(), uFar: f32(1e5) }
+const SOURCE_UNIFORMS = { uSourceSize: vec2(), uFar: f32(1e5) }
 
 /** A matte's cut, at full size or at half: the same numbers. */
-const CUT_UNIFORMS = { ...SOURCE, uDilate: f32(), uInverse: f32(), uSeeded: f32() }
+const CUT_UNIFORMS = { ...SOURCE_UNIFORMS, uDilate: f32(), uInverse: f32(), uSeeded: f32() }
 
 /** What a cut reads: the layer's source, and the nearest edge of each pixel, once flooded. */
 const CUT = ['uSource', 'uSeeds']
@@ -19,8 +19,12 @@ const CUT = ['uSource', 'uSeeds']
  * a pass reads is bound at every run, to the white texture when the run names none.
  */
 export const STYLE_PASSES = {
-  seed: { fragment: STYLE_FRAGMENTS.seed, uniforms: SOURCE, textures: ['uSource'] },
-  jump: { fragment: STYLE_FRAGMENTS.jump, uniforms: { ...SOURCE, uStep: f32(1) }, textures: CUT },
+  seed: { fragment: STYLE_FRAGMENTS.seed, uniforms: SOURCE_UNIFORMS, textures: ['uSource'] },
+  jump: {
+    fragment: STYLE_FRAGMENTS.jump,
+    uniforms: { ...SOURCE_UNIFORMS, uStep: f32(1) },
+    textures: CUT,
+  },
   matte: { fragment: STYLE_FRAGMENTS.matte, uniforms: CUT_UNIFORMS, textures: CUT },
   matteHalf: { fragment: STYLE_FRAGMENTS.matteHalf, uniforms: CUT_UNIFORMS, textures: CUT },
   half: FILTER_PASSES.half,
@@ -28,7 +32,7 @@ export const STYLE_PASSES = {
   composite: {
     fragment: STYLE_FRAGMENTS.composite,
     uniforms: {
-      ...SOURCE,
+      ...SOURCE_UNIFORMS,
       uMargin: vec2(),
       uFill: f32(1),
       uSeeded: f32(),
