@@ -1,4 +1,6 @@
 import type { BlendMode } from '@shared/domain/canvasBlend'
+import type { PixelDepth } from '@shared/domain/floatPicture'
+import type { ExrLayout } from '@shared/domain/openExr'
 import type { FontRef } from '@shared/domain/font'
 import type { Point, Size } from '../core/geometry'
 import type { AdjustmentKind, AdjustmentParams } from './adjustmentParams'
@@ -316,4 +318,15 @@ export type CanvasState = {
   paths: VectorPath[]
   /** Its slices, in picture pixels: what « Export slices » cuts it into. */
   slices: Slice[]
+  /**
+   * Floats a channel, in linear light, values past 1 kept — a `.hdr` or `.exr` sky: half floats
+   * (16 bits) or full ones (32). Absent, the bytes of an ordinary picture, in sRGB. Set by the file
+   * a picture is read from, never changed by an edit.
+   */
+  depth?: PixelDepth
+  /**
+   * How the `.exr` a float picture was read from lays it out — its channels and their types, its
+   * windows — which a save writes back (`ExrLayout`). Set with `depth`, never changed by an edit.
+   */
+  exr?: ExrLayout
 }

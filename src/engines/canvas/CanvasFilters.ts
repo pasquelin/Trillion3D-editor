@@ -8,11 +8,13 @@ import {
   type PaintSurface,
 } from './canvasEngineSupport1'
 import { pour } from './canvasEngineSupport2'
+import { textureLike } from './surfaceFormat'
 import { selectionBounds } from './canvasSelection'
 import { filterPlan } from './filterPlan'
 import { FilterKit } from './filterPasses'
 import { mapRect, type Affine } from './layerSpace'
 import type { PaintRefusal } from './paintRule'
+import { filtersFloat } from './floatRules'
 import { readsHeight, type PictureFilter } from './pictureFilter'
 import { KEEPING_ALPHA, REPLACING } from './strokeBlends'
 import { coveredBy, grownBy } from './tiles'
@@ -122,8 +124,7 @@ export abstract class CanvasFilters extends CanvasRegions {
     }
     // With nothing of the old pixels kept, what OK writes is the filtered surface itself.
     if (!this.selection && !target.keepsAlpha) return this.show(preview, filtered)
-    const { width, height } = target.surface.texture
-    const copy = preview.copy ?? RenderTexture.create({ width, height, resolution: 1 })
+    const copy = preview.copy ?? textureLike(target.surface.texture)
     preview.copy = copy
     pour(renderer, target.surface.texture, copy)
     // Through the one write every tool takes, aimed at the copy: what OK writes, to the pixel.
@@ -188,6 +189,7 @@ export abstract class CanvasFilters extends CanvasRegions {
     if (typeof target === 'string') return target
     const onMask = target.paints === 'mask'
     if (onMask && readsHeight(filter.filter)) return 'filterMask'
+    if (target.linear && !filtersFloat(filter.filter)) return 'filterFloat'
     const { toDocument } = target
     const region = this.filterRegion(target)
     if (!region) return null

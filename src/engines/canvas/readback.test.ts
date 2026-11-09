@@ -30,6 +30,8 @@ function made(width: number, height: number, resolution: number): Made {
 
 vi.mock('pixi.js', () => ({
   RendererType: { WEBGL: 1, WEBGPU: 2 },
+  // A texture of Pixi's own: none of the double's, which are all read as drawn containers are.
+  Texture: class {},
   defaultFilterVert: 'vertex',
   RenderTexture: {
     create: (options: { width: number; height: number; resolution: number }) => {
@@ -100,15 +102,16 @@ const STRAIGHT = [255, 0, 0, 127]
 function renderer(type: number, webGLVersion = 2, held = HELD, drawn = made(1, 1, 2)) {
   return {
     drawn,
-    // A double: only `type`, `gl`, the context's version, `render` and `extract` are read.
+    // A double: only `type`, `gl`, the context's version, `render`, the texture generator and
+    // `extract` are read.
     handed: {
       type,
       gl: {},
       context: { webGLVersion },
       render: (options: (typeof gpu.rendered)[number]) => void gpu.rendered.push(options),
+      // A container drawn into a new texture, in the format asked.
+      textureGenerator: { generateTexture: () => drawn },
       extract: {
-        // Pixi hands a texture asked for back as it is, and draws a container into a new one.
-        texture: () => drawn,
         pixels: (options: { target: unknown }) => {
           gpu.read.push(options.target)
           // `as`: `includes` takes only what the list holds; a target that is no `Made` is not in it.

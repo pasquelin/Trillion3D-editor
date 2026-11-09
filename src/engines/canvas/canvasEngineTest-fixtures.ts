@@ -45,6 +45,67 @@ vi.mock('./strokeBlends', async importOriginal => {
   }
 })
 
+// The double's renderer holds no floats: a float picture's surfaces are taken as held unless a
+// case says the page holds fewer (`gpu.floats`), its passes' pool asked for by format, and what its
+// pixels are poured from and read back as recorded — the light a read hands back is a case's.
+vi.mock('./floatSurfaces', async importOriginal => {
+  const { gpu: state } = await import('./canvasEngineState-fixtures')
+  return {
+    ...(await importOriginal<typeof import('./floatSurfaces')>()),
+    floatSupport: (_renderer: unknown, format: string) => state.floats.includes(format),
+    poolHeld: () => state.pixiPool,
+    renderInFormat: (_renderer: unknown, format: string) => void state.floatPools.push(format),
+  }
+})
+vi.mock('./floatPixels', async () => {
+  const { gpu: state } = await import('./canvasEngineState-fixtures')
+  /** A texture the engine pours from, as the double builds one. */
+  const poured = (image: { width: number; height: number }) => ({
+    width: image.width,
+    height: image.height,
+    source: { id: -3 },
+    destroy: () => {},
+  })
+  return {
+    floatTextureOf: (image: { width: number; height: number; pixels: Float32Array }) => {
+      state.floatUploads.push(image)
+      return poured(image)
+    },
+    byteTextureOf: (image: { width: number; height: number; pixels: Uint8ClampedArray }) => {
+      state.byteUploads.push(image)
+      return poured(image)
+    },
+  }
+})
+vi.mock('./readback', async importOriginal => {
+  const { gpu: state } = await import('./canvasEngineState-fixtures')
+  return {
+    ...(await importOriginal<typeof import('./readback')>()),
+    readFloat: (
+      _renderer: unknown,
+      read: { target: unknown; frame: Frame; resolution?: number },
+      _pass: unknown,
+      format: string,
+    ) => {
+      const { x, y } = read.frame
+      // Reduced as the GPU would draw it: the frame at `resolution` pixels a pixel.
+      const resolution = read.resolution ?? 1
+      const width = Math.max(1, Math.round(read.frame.width * resolution))
+      const height = Math.max(1, Math.round(read.frame.height * resolution))
+      state.floatReads.push({
+        frame: { x, y, width: read.frame.width, height: read.frame.height },
+        texture: !('children' in Object(read.target)),
+        format,
+        ...(resolution === 1 ? {} : { resolution }),
+      })
+      const pixels = new Float32Array(width * height * 4)
+      for (let at = 0; at < pixels.length; at += 1)
+        pixels[at] = state.floatPixels[at % state.floatPixels.length] ?? 0
+      return { width, height, pixels }
+    },
+  }
+})
+
 /**
  * jsdom has no WebGL context, so Pixi is doubled. What is tested here is what the engine
  * *decides* — which surfaces it builds, which gesture a click starts, what it publishes — never
@@ -118,6 +179,8 @@ type Harness = {
   alongs: { pathId: string; subpath: number; offset: number }[]
   /** The stack as the ports last left it — what the engine was handed back. */
   stack: () => CanvasState
+  /** How often the engine said the page cannot hold the picture's floats, and why. */
+  noFloat: { count: number; reasons: string[] }
 }
 
 /**
@@ -162,9 +225,10 @@ async function mounted(
       ? list.map(one => (one.id === entry.id ? entry : one))
       : [...list, entry]
   let made = 0
+  const noFloat: Harness['noFloat'] = { count: 0, reasons: [] }
   const harness: Harness = {
     engine: new CanvasEngine({
-      onPick: (color, background) => (background ? backgroundPicks : picks).push(color),
+      onPick: ({ color }, background) => (background ? backgroundPicks : picks).push(color),
       onPixels: patchId => patches.push(patchId),
       onPixelsDropped: patchId => dropped.push(patchId),
       onViewport: viewport => viewports.push(viewport),
@@ -176,6 +240,10 @@ async function mounted(
       },
       onNoWebGL: () => {
         noWebGL.count += 1
+      },
+      onNoFloat: reason => {
+        noFloat.count += 1
+        noFloat.reasons.push(reason)
       },
       onText: asked => captions.push(asked),
       onTextBox: (layerId, box, at) => boxes.push({ layerId, box, at }),
@@ -252,6 +320,7 @@ async function mounted(
     vectors,
     alongs,
     stack: () => held,
+    noFloat,
   }
   await finishMount(harness, state, tool)
   return harness
@@ -447,6 +516,13 @@ beforeEach(() => {
   gpu.textures = []
   gpu.drawing = null
   gpu.webGL2 = true
+  gpu.floats = ['rgba16float', 'rgba32float']
+  gpu.pixiPool = true
+  gpu.floatPools = []
+  gpu.floatUploads = []
+  gpu.byteUploads = []
+  gpu.floatReads = []
+  gpu.floatPixels = [0, 0, 0, 1]
 })
 
 function silentOptions(): ConstructorParameters<typeof CanvasEngine>[0] {
@@ -462,6 +538,7 @@ function silentOptions(): ConstructorParameters<typeof CanvasEngine>[0] {
     onProblem: nothing,
     onCloneUnset: nothing,
     onNoWebGL: nothing,
+    onNoFloat: nothing,
     onCropFrame: nothing,
     onHost: nothing,
     onText: nothing,

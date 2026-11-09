@@ -145,7 +145,7 @@ function cloningOf(target: BrushTarget, from: Point, offset: Point): Cloning {
  * first made of it; the sharpen shows the surface itself.
  */
 function reworkingOf(target: BrushTarget, effect: RetouchEffect): Reworking {
-  const rework = createRetouch(effect, target.keepsAlpha)
+  const rework = createRetouch(effect, target.keepsAlpha, target.linear)
   const sample = new Sprite()
   sample.filters = [...rework.filters]
   if (rework.readsOld) {
@@ -481,7 +481,7 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
     })
 
     // The read cut to the footprint in the same pass: the reader holds the cut after its sprite.
-    const reading = (this.reading = workingFor(this.reading, part))
+    const reading = (this.reading = workingFor(this.reading, part, target.surface.texture))
     // Whole pixels away: read a fraction of a pixel off, the source is resampled, and where it
     // overlaps what the stroke has cloned already it blurs a little more with each generation.
     const shift = vectorBy(target.toSurface, clone.offset)
@@ -502,7 +502,8 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
    * into what strokes read into and shown, where the part lies, by the sprite the buffer lays.
    */
   private cutCopy(renderer: Renderer, stroke: Laying, clone: Cloning, reached: Reached): void {
-    const reading = (this.reading = workingFor(this.reading, reached.part))
+    const surface = stroke.target.surface.texture
+    const reading = (this.reading = workingFor(this.reading, reached.part, surface))
     renderer.render({
       container: stroke.buffer.copyCut(reached),
       target: reading.view,
@@ -555,7 +556,7 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
     const read = coveredBy(alignedTo(grownBy(frame, reach), grain), surface)
     let old = null
     if (source.kind === 'read') {
-      const reading = (this.reading = workingFor(this.reading, read))
+      const reading = (this.reading = workingFor(this.reading, read, surface))
       readInto(renderer, source.reader, read, reading.view)
       sample.texture = reading.view
       old = { texture: reading.texture, x: read.x, y: read.y }

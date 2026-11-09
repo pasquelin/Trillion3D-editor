@@ -13,6 +13,15 @@ const HEADER = '#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n'
 
 const SIGNATURE = [0x23, 0x3f]
 
+/** The brightest a channel holds: a mantissa of 255 under the largest exponent, 127. */
+const RGBE_MAX = 2 ** 127
+
+/**
+ * A channel as RGBE can hold it: a NaN as nothing, anything past the brightest — infinity, which a
+ * sum of floats reaches — as the brightest. Written as it came, the whole pixel would turn black.
+ */
+const held = (value: number): number => (Number.isNaN(value) ? 0 : Math.min(value, RGBE_MAX))
+
 /** Scanlines shorter or longer than these are never run-length encoded, by the format's own rule. */
 const RUN_MIN_WIDTH = 8
 const RUN_MAX_WIDTH = 0x7fff
@@ -30,25 +39,28 @@ export function isRgbe(bytes: Uint8Array): boolean {
 }
 
 /**
- * One pixel, as four bytes. The exponent is the one that holds the LARGEST of the three channels:
- * scaled by it, none of the three can overflow its byte. `frexp` by hand, which JavaScript lacks.
+ * One pixel, as four bytes: the exact inverse of `decodeRgbe`, whose scale is three's `RGBELoader`
+ * (a mantissa over 255). The exponent is the one that holds the LARGEST of the three channels, so
+ * none of them overflows its byte; each mantissa is rounded, not cut: a value read from a file is
+ * then written back to the very bytes' value, and a picture opened, edited elsewhere and saved
+ * keeps every pixel it did not touch. `frexp` by hand, which JavaScript lacks.
  */
 function rgbeOf(red: number, green: number, blue: number, into: Uint8Array, at: number): void {
   const brightest = Math.max(red, green, blue)
 
-  // Black, and anything a float turned into a NaN on the way: four zeros is how Radiance spells a
-  // pixel of nothing, and a NaN written raw makes a file no reader recovers from.
+  // Black: four zeros is how Radiance spells a pixel of nothing.
   if (!(brightest > 1e-32)) {
     into.fill(0, at, at + 4)
     return
   }
 
   const exponent = Math.ceil(Math.log2(brightest))
-  const scale = 256 / 2 ** exponent
+  const scale = 255 / 2 ** exponent
+  const byte = (value: number): number => clamp(Math.round(value * scale), 0, 255)
 
-  into[at] = Math.min(255, Math.floor(red * scale))
-  into[at + 1] = Math.min(255, Math.floor(green * scale))
-  into[at + 2] = Math.min(255, Math.floor(blue * scale))
+  into[at] = byte(red)
+  into[at + 1] = byte(green)
+  into[at + 2] = byte(blue)
   // Biased by 128, which is what lets one byte carry an exponent that goes both ways.
   into[at + 3] = clamp(exponent + 128, 0, 255)
 }
@@ -58,13 +70,17 @@ function rgbeOf(red: number, green: number, blue: number, into: Uint8Array, at: 
  * run-length pass: the format makes it optional, every reader takes both, and a sky's pixels
  * barely repeat. Alpha is dropped: Radiance has no fourth channel to put it in.
  */
-export function encodeRgbe(pixels: Float32Array, width: number, height: number): Uint8Array {
+export function encodeRgbe(
+  pixels: Float32Array,
+  width: number,
+  height: number,
+): Uint8Array<ArrayBuffer> {
   const header = new TextEncoder().encode(`${HEADER}-Y ${height} +X ${width}\n`)
   const file = new Uint8Array(header.length + width * height * 4)
   file.set(header)
   let at = header.length
   for (let from = 0; from < width * height * 4; from += 4) {
-    rgbeOf(pixels[from], pixels[from + 1], pixels[from + 2], file, at)
+    rgbeOf(held(pixels[from]), held(pixels[from + 1]), held(pixels[from + 2]), file, at)
     at += 4
   }
   return file
@@ -98,12 +114,8 @@ function runsInto(bytes: Uint8Array, start: number, width: number, row: Uint8Arr
   return at
 }
 
-/**
- * The bytes of a `.hdr` picture as linear light, the scale three's `RGBELoader` reads them with.
- * Past `maxWidth`, each row decoded is added into the reduced picture at once (`meanGrid`), so the
- * full-size picture of floats is never held.
- */
-export function decodeRgbe(bytes: Uint8Array, maxWidth?: number): RgbePicture {
+/** A file's size, and where its pixels start: its header read, its resolution line parsed. */
+function headerOf(bytes: Uint8Array): { width: number; height: number; body: number } {
   if (!isRgbe(bytes)) throw new Error('The file is not a Radiance picture')
   let at = 0
   let line = lineAt(bytes, at)
@@ -114,9 +126,23 @@ export function decodeRgbe(bytes: Uint8Array, maxWidth?: number): RgbePicture {
   const size = lineAt(bytes, line.next)
   const match = /^-Y (\d+) \+X (\d+)$/.exec(size.text)
   if (!match) throw new Error(`The Radiance picture's size is not supported: ${size.text}`)
-  const height = Number(match[1])
-  const width = Number(match[2])
-  at = size.next
+  return { height: Number(match[1]), width: Number(match[2]), body: size.next }
+}
+
+/** A `.hdr` picture's size off its header, never a pixel decoded. */
+export function rgbeSizeOf(bytes: Uint8Array): { width: number; height: number } {
+  const { width, height } = headerOf(bytes)
+  return { width, height }
+}
+
+/**
+ * The bytes of a `.hdr` picture as linear light, the scale three's `RGBELoader` reads them with.
+ * Past `maxWidth`, each row decoded is added into the reduced picture at once (`meanGrid`), so the
+ * full-size picture of floats is never held.
+ */
+export function decodeRgbe(bytes: Uint8Array, maxWidth?: number): RgbePicture {
+  const { width, height, body } = headerOf(bytes)
+  let at = body
 
   const grid = maxWidth && width > maxWidth ? meanGrid(width, height, maxWidth) : null
   // Reduced, one row of floats is all it holds, filled again for every row.

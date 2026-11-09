@@ -1,5 +1,6 @@
 import { messageOf } from '@shared/guards'
 import { CanvasEngine, type LayerPixels } from '@/engines/canvas/CanvasEngine'
+import type { NoFloat } from '@/engines/canvas/canvasEngineSupport1'
 import { registerFace } from '@/engines/canvas/canvasFonts'
 import { allLayers, isRedrawn, shapeLayer, type CanvasState } from '@/engines/canvas/canvasState'
 import { addLayer } from '@/engines/canvas/commands'
@@ -34,6 +35,15 @@ import { pathPort, slicePort } from './vectorPorts'
 /** Whether the log has said the page gave no WebGL: once a session, every engine meeting it. */
 let toldNoWebGL = false
 
+/** The same for the float surfaces a `.hdr` or `.exr` picture needs. */
+let toldNoFloat = false
+
+/** What the log says of a float picture held in bytes, by why (`NoFloat`). */
+const NO_FLOAT_WORDS = {
+  page: 'image.noFloat',
+  library: 'image.noFloatLibrary',
+} satisfies Record<NoFloat, string>
+
 /** What an engine tells the stores, at the path its picture is held at when it says it. */
 function optionsOf(generation: number): ConstructorParameters<typeof CanvasEngine>[0] {
   const path = (): string => canvasPathOf(generation) ?? ''
@@ -49,9 +59,13 @@ function optionsOf(generation: number): ConstructorParameters<typeof CanvasEngin
   const run = (command: Parameters<typeof runCanvasCommand>[1]): void =>
     toView(at => void runCanvasCommand(at, command))
   return {
-    // The foreground, or with ⌥ the background — the colour pair at the foot of the column.
-    onPick: (color, background) =>
-      toView(at => views().setColor(at, background ? 'background' : 'foreground', color)),
+    // The foreground, or with ⌥ the background — the colour pair at the foot of the column — and
+    // of a float picture, the light it held there, which Details shows.
+    onPick: ({ color, light }, background) =>
+      toView(at => {
+        views().setColor(at, background ? 'background' : 'foreground', color)
+        views().setPickedLight(at, light)
+      }),
     onThumbnails: thumbnails => toView(at => views().setThumbnails(at, thumbnails)),
     onCloneUnset: () => writeLog('warning', 'image', i18n.t('imageTools.cloneUnset')),
     onPixels: pixels.record,
@@ -66,6 +80,11 @@ function optionsOf(generation: number): ConstructorParameters<typeof CanvasEngin
       if (toldNoWebGL) return
       toldNoWebGL = true
       writeLog('error', 'image', i18n.t('image.noWebgl'))
+    },
+    onNoFloat: reason => {
+      if (toldNoFloat) return
+      toldNoFloat = true
+      writeLog('error', 'image', i18n.t(NO_FLOAT_WORDS[reason]))
     },
     // A caption clicked is typed into again; a fresh one is born empty in the brush's colour,
     // above the active layer as `image.addText` adds one, and typed into at once.

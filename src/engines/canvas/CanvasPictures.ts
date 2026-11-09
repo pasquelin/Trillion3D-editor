@@ -2,12 +2,12 @@ import { Container, Rectangle, type Renderer, RenderTexture, Sprite, type Textur
 import { allLayers, holdsPixels, type CanvasState, type Layer, type Rect } from './canvasState'
 import type { RgbaImage } from '@shared/domain/png'
 import type { LayerSurface, LayerThumbnails } from './canvasEngineSupport1'
-import { pour } from './canvasEngineSupport2'
 import { maskKey } from './compositor'
 import { compose, mapRect, NO_MAP, type Affine } from './layerSpace'
 import { styleReach } from './layerStyles'
 import { matrixOf } from './CanvasDocument'
 import { CanvasMasks } from './CanvasMasks'
+import { pour } from './canvasEngineSupport2'
 import { coveredBy, grownBy } from './tiles'
 
 /**
@@ -86,8 +86,10 @@ export abstract class CanvasPictures extends CanvasMasks {
 
   /**
    * One layer's pixels over `frame` of the picture, as it shows there — placed, turned and scaled
-   * under its groups, its mask cut in, its adjustments graded in — straight. `view` maps the
-   * picture into the space `frame` is read in: a shrink, for a picture read at fewer pixels.
+   * under its groups, its mask cut in, its adjustments graded in, and a float picture's light as
+   * its screen shows it (`viewing`), bytes being all a read of this kind holds — straight. `view`
+   * maps the picture into the space `frame` is read in: a shrink, for a picture read at fewer
+   * pixels.
    */
   protected placedPixels(
     layer: Layer,
@@ -115,11 +117,15 @@ export abstract class CanvasPictures extends CanvasMasks {
   private readPlaced(pixels: Sprite, renderer: Renderer, frame: Rect): Uint8ClampedArray {
     const holder = new Container()
     holder.addChild(pixels)
-    const read = this.readStraight(renderer, {
-      target: holder,
-      frame: new Rectangle(frame.x, frame.y, frame.width, frame.height),
-      resolution: 1,
-    })
+    // Read as pixels, never through a PNG: encoding each layer to decode it again cost a
+    // `.psd` of ten 4096² layers some 700 MB at its peak.
+    const read = this.throughView(holder, () =>
+      this.readStraight(renderer, {
+        target: holder,
+        frame: new Rectangle(frame.x, frame.y, frame.width, frame.height),
+        resolution: 1,
+      }),
+    )
     holder.destroy({ children: true, texture: false, textureSource: false })
     return read.pixels
   }
@@ -137,6 +143,16 @@ export abstract class CanvasPictures extends CanvasMasks {
 
   /** `writes` when the thumbnails were last drawn: a surface written past it is drawn again. */
   private thumbnailed = 0
+
+  /** Whether a float picture's exposure or tone map changed since its thumbnails were drawn. */
+  private exposed = false
+
+  /** A float picture's thumbnails show its light as its screen does: a new exposure draws them. */
+  protected exposureChanged(): void {
+    super.exposureChanged()
+    this.exposed = true
+    this.scheduleThumbnails()
+  }
 
   /** A stroke writes on every dab: its thumbnail waits for its end (`endPixels`). */
   protected pixelsWritten(key: string): void {
@@ -179,13 +195,16 @@ export abstract class CanvasPictures extends CanvasMasks {
     if (!state || !this.app) return
     const since = this.thumbnailed
     this.thumbnailed = this.writes
+    // Every layer's light again under a new exposure; its mask, a coverage, as it was.
+    const lit = this.exposed ? -1 : since
+    this.exposed = false
 
     let changed = false
     const next: Record<string, LayerThumbnails> = {}
     for (const layer of allLayers(state.layers)) {
       if (!holdsPixels(layer)) continue
       const held = this.thumbnails[layer.id]
-      const pixels = this.thumbnailOf(layer.id, since, held?.pixels)
+      const pixels = this.thumbnailOf(layer.id, lit, held?.pixels, true)
       const mask = this.thumbnailOf(maskKey(layer.id), since, held?.mask)
       const same = held !== undefined && pixels === held.pixels && mask === held.mask
       next[layer.id] =
@@ -203,25 +222,34 @@ export abstract class CanvasPictures extends CanvasMasks {
   }
 
   /**
-   * A surface's thumbnail: `held` while nothing wrote on it since `since`, else drawn again;
+   * A surface's thumbnail: `held` while nothing wrote on it since `since`, else drawn again —
+   * `viewed`, a float picture's light as its screen shows it (never its mask, a coverage);
    * undefined for a surface that is not there.
    */
-  private thumbnailOf(key: string, since: number, held: string | undefined): string | undefined {
+  private thumbnailOf(
+    key: string,
+    since: number,
+    held: string | undefined,
+    viewed = false,
+  ): string | undefined {
     const surface = this.surfaces.get(key)
     if (!surface) return undefined
     if (held !== undefined && (this.versions.get(key) ?? 0) <= since) return held
-    return this.shrunk(surface.texture)
+    return this.shrunk(surface.texture, viewed)
   }
 
   /** A texture shrunk into a small picture of its own proportions, as a data URL. */
-  private shrunk(texture: Texture): string {
+  private shrunk(texture: Texture, viewed: boolean): string {
     const renderer = this.app?.renderer
     if (!renderer) return ''
     const scale = CanvasPictures.THUMBNAIL / Math.max(texture.width, texture.height)
     const width = Math.max(1, Math.round(texture.width * scale))
     const height = Math.max(1, Math.round(texture.height * scale))
     const small = RenderTexture.create({ width, height, resolution: 1 })
-    pour(renderer, texture, small, shrunk => shrunk.scale.set(scale))
+    pour(renderer, texture, small, shrunk => {
+      shrunk.scale.set(scale)
+      if (viewed) shrunk.filters = this.viewPasses
+    })
     const canvas = this.canvasStraight(renderer, { target: small, resolution: 1 })
     small.destroy(true)
     return canvas.toDataURL?.() ?? ''

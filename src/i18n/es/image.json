@@ -31,7 +31,13 @@
     "repointed_other": "{{count, number}} archivos del proyecto que usaban {{source}} (escenas, materiales, cielos…) ahora usan {{path}}",
     "repointFailed": "{{path}} está guardado, pero los archivos que usaban {{source}} no han podido actualizarse ({{reason}}): todavía muestran {{source}}.",
     "modelImageFlat": "{{path}} se guarda aplanada en su modelo: sus capas se mantienen en la pestaña mientras esté abierta, el modelo solo conserva la imagen.",
-    "modelImageNotCompiled": "{{path}} se guarda en su modelo, pero el modelo no pudo recompilarse ({{reason}}): la escena muestra la imagen anterior hasta la próxima compilación."
+    "modelImageNotCompiled": "{{path}} se guarda en su modelo, pero el modelo no pudo recompilarse ({{reason}}): la escena muestra la imagen anterior hasta la próxima compilación.",
+    "noFloat": "Esta imagen contiene luz en coma flotante (.hdr, .exr), que este navegador no sabe dibujar: hace falta WebGL 2 con búferes de color flotantes (EXT_color_buffer_float). La imagen se muestra recortada a 1, pero no se pinta ni se guarda: escrita en bytes, su luz por encima de 1 se perdería.",
+    "noFloatLibrary": "Esta imagen contiene luz en coma flotante (.hdr, .exr), que el editor dibuja a través de la reserva de texturas de paso de Pixi, separada por formato. Esta versión de Pixi ya no tiene la reserva para la que se escribió el editor (8.20.1): la imagen se muestra, recortada a 1, pero no se pinta ni se guarda, para no perder su luz por encima de 1.",
+    "savedFlatFloat": "{{path}} está guardado: sus capas se fusionan en el archivo, que un .hdr o un .exr no mantiene separadas.",
+    "savedWithoutChannels": "{{path}} se guarda sin sus canales {{channels}}, que el editor de imágenes no lee: solo se reescriben el rojo, el verde, el azul (o un gris Y) y el alfa.",
+    "savedAlphaLost": "{{path}} se guarda sin su transparencia: un .hdr no admite alfa, cada píxel transparente conserva su color tal cual. Guárdelo como .exr para conservarla.",
+    "savedAlphaAdded": "{{path}} se guarda con un canal alfa que no tenía: algunos de sus píxeles son transparentes ahora."
   },
   "imageTools": {
     "tools": "Herramientas de la imagen",
@@ -233,7 +239,9 @@
     "styleless": "Un grupo o una capa de ajuste no lleva estilo: elige una capa de píxeles, de texto o de forma.",
     "styleOn": "Este estilo ya está dibujado en esta capa: haz clic en su línea bajo la capa, en Capas, para ajustarlo.",
     "unstyled": "Esta capa no tiene estilo: añade uno primero, con «Añadir un estilo» en Capas.",
-    "styleMissing": "Esta capa no tiene ese estilo: añádelo primero, con «Añadir un estilo» en Capas."
+    "styleMissing": "Esta capa no tiene ese estilo: añádelo primero, con «Añadir un estilo» en Capas.",
+    "paintNoFloat": "Esta imagen contiene valores en coma flotante que este navegador no sabe dibujar (WebGL 2 y sus búferes de color flotantes): no se pinta nada en ella, para no cortar su luz por encima de 1.",
+    "floatBlend": "En una imagen de coma flotante (.hdr, .exr), este modo lee tonos entre 0 y 1 y cortaría la luz por encima de 1: elija {{names}}."
   },
   "text": {
     "noCaption": "Elige una capa de texto, o dibuja una con la herramienta Texto.",
@@ -389,7 +397,8 @@
     "set_threshold": "Umbral",
     "set_thresholdHint": "De 1 a 255: un píxel más claro se vuelve blanco, uno más oscuro, negro.",
     "set_tones": "Tonos",
-    "set_tonesHint": "De 2 a 255: cuántos tonos conserva cada canal."
+    "set_tonesHint": "De 2 a 255: cuántos tonos conserva cada canal.",
+    "floatRefused": "Este ajuste lee tonos entre 0 y 1: en una imagen de coma flotante (.hdr, .exr), cortaría la luz por encima de 1. Elija {{names}}."
   },
   "imageDetails": {
     "layer": "Capa",
@@ -512,7 +521,23 @@
     "sliceDelete": "Eliminar el sector",
     "sliceDeleteHint": "Elimina el sector activo; los archivos ya exportados se conservan",
     "widthResampleHint": "Nuevo ancho de la imagen, en píxeles, aplicado al salir del campo: toda la imagen se remuestrea y el alto sigue en proporción.",
-    "heightResampleHint": "Nuevo alto de la imagen, en píxeles, aplicado al salir del campo: toda la imagen se remuestrea y el ancho sigue en proporción."
+    "heightResampleHint": "Nuevo alto de la imagen, en píxeles, aplicado al salir del campo: toda la imagen se remuestrea y el ancho sigue en proporción.",
+    "light": "Luz",
+    "lightDescription": "Una imagen de coma flotante contiene luz lineal, por encima de 1 para un sol. La exposición y la curva de tonos solo ajustan la pantalla: al guardar, se escribe la luz tal cual es.",
+    "depth": "Profundidad",
+    "depthHint": "Lo que contiene cada canal: valores en coma flotante con luz lineal, conservados por encima de 1; al guardar se reescriben en el formato del archivo (.hdr o .exr, en 16 o 32 bits, como se leyó).",
+    "depthHalf": "Coma flotante de 16 bits",
+    "depthFloat": "Coma flotante de 32 bits",
+    "exposure": "Exposición (EV)",
+    "exposureHint": "Multiplica la luz mostrada por 2 en cada paso: por debajo de 0 para ver el detalle de un sol, por encima para una sombra. Solo cambia la pantalla; para cambiar los píxeles, añade un ajuste Exposición a la capa.",
+    "toneMap": "Curva de tonos",
+    "toneMapHint": "Cómo llega a la pantalla la luz por encima de 1: Cortar la muestra en blanco, Reinhard la suaviza, ACES le da la curva de una película. Solo cambia la pantalla.",
+    "toneMapClip": "Cortar",
+    "toneMapReinhard": "Reinhard",
+    "toneMapAces": "ACES",
+    "pickedLight": "Luz tomada",
+    "pickedLightHint": "Rojo, verde y azul de la luz que tomó el cuentagotas, en luz lineal: por encima de 1, más clara que el blanco de la pantalla. El color de primer plano conserva su matiz, cortado en 1.",
+    "pickedLightValue": "R {{red}} · V {{green}} · A {{blue}}"
   },
   "imageMenu": {
     "title": "Imagen",
@@ -530,7 +555,8 @@
       "pathInside": "El trazado no encierra nada: necesita un subtrazado de al menos tres puntos.",
       "pathSegment": "El trazado no tiene segmento: necesita al menos dos puntos.",
       "slice": "Dibuja primero un sector con la herramienta Sector, o elige uno.",
-      "slices": "Dibuja primero un sector con la herramienta Sector."
+      "slices": "Dibuja primero un sector con la herramienta Sector.",
+      "bytes": "Esta imagen contiene luz en coma flotante (.hdr, .exr): un PNG, un JPEG, un WebP o un PSD contiene bytes y cortaría la luz por encima de 1. Guárdala tal cual (⌘S)."
     },
     "adjustments": "Ajustes",
     "selectAllLayers": "Seleccionar todas las capas",
@@ -762,7 +788,8 @@
       "pixels": "Un mapa de normales se hace con los colores de la capa: pinte sus píxeles en lugar de su máscara.",
       "last": "Aplique primero un filtro: Último filtro lo vuelve a aplicar con los mismos ajustes.",
       "shader": "Los shaders de este filtro no compilan en esta tarjeta gráfica: no se cambió nada (la consola dice por qué).",
-      "pending": "Elija primero un filtro para ajustar en el menú Filtro."
+      "pending": "Elija primero un filtro para ajustar en el menú Filtro.",
+      "float": "Este filtro lee tonos entre 0 y 1: en una imagen de coma flotante (.hdr, .exr), cortaría la luz por encima de 1. Estos la conservan: {{names}}."
     },
     "pending": "Se muestra sobre la imagen tal como se aplicará, sin escribir nada todavía: ✓ en la barra de opciones lo aplica, ✕ lo descarta. Activar otra herramienta o modificar la imagen también lo descarta."
   }

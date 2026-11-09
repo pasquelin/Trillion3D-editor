@@ -32,7 +32,7 @@ import {
 } from '@mdi/js'
 import { act } from '@/core/actions/registry'
 import { PICTURE_KINDS } from '@/features/image/pictureKinds'
-import { isDecodedPicture } from '@/model/project'
+import { isPaintedPicture } from '@/model/project'
 import { materialDocuments } from '@/features/material/materialDocuments'
 import { settledWithin } from '@/helpers/settledWithin'
 import { useEditorStore, type EditorMode } from '@/stores/editor'
@@ -347,7 +347,7 @@ function panelStateFrom(
 ): PanelState {
   const front = documentIdParts(frontId)
   const path = front?.kind === 'material' ? front.path : null
-  const picture = front?.kind === 'image' && front.path !== null && isDecodedPicture(front.path)
+  const picture = front?.kind === 'image' && front.path !== null && isPaintedPicture(front.path)
   return { documentKind: front?.kind ?? null, materialType: path ? typeOf(path) : null, picture }
 }
 

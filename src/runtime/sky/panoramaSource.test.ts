@@ -3,7 +3,7 @@ import { exrFromPicture, pictureFromExr } from '@shared/domain/openExr'
 import { toSrgb } from '@shared/domain/color'
 import { decodeRgbe, encodeRgbe } from '@shared/domain/rgbe'
 import { encodeBytes, reduceLinear } from './grading'
-import { openPicture } from './panoramaSource'
+import { openPicture, paintedPanorama } from './panoramaSource'
 
 const WIDTH = 64
 const HEIGHT = 40
@@ -21,9 +21,19 @@ describe('a picture of range opened for a viewer', () => {
 
   it('is reduced as an OpenEXR file decodes, block after block', async () => {
     const file = exrFromPicture(WIDTH, HEIGHT, PIXELS)
-    expect(await openPicture('Sky/dusk.exr', file, 24)).toEqual(
+    expect(await openPicture('Sky/dusk.exr', file, 24)).toMatchObject(
       reduceLinear(pictureFromExr(file), 24),
     )
+  })
+
+  it('is a picture painted unsaved hung as painted: reduced as a file is, and opaque', () => {
+    const clear = Float32Array.from(PIXELS, (value, at) => (at % 4 === 3 ? 0.5 : value))
+    const { image } = paintedPanorama({ width: WIDTH, height: HEIGHT, pixels: clear }, 24)
+    const opaque = Float32Array.from(PIXELS)
+
+    expect(image).toEqual(reduceLinear({ width: WIDTH, height: HEIGHT, pixels: opaque }, 24))
+    const small = paintedPanorama({ width: 1, height: 1, pixels: Float32Array.of(5, 4, 3, 0) }, 24)
+    expect([...small.image.pixels]).toEqual([5, 4, 3, 1])
   })
 
   it('is decoded whole for an export, which asks for no width', async () => {

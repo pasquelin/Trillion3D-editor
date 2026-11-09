@@ -26,11 +26,6 @@ export function tileKey(tile: Tile): string {
   return `${tile.column},${tile.row}`
 }
 
-/** RGBA, one byte a channel — what a tile of this size costs on the GPU. */
-export function tileBytes(tile: Tile): number {
-  return tile.width * tile.height * 4
-}
-
 /**
  * The tiles a rectangle touches, clipped to the document. A stroke runs off the frame all the
  * time — half a dab past the edge is the ordinary case — and a tile outside it holds no pixel to

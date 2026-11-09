@@ -8,11 +8,13 @@ import {
   type Renderer,
   RendererType,
   RenderTexture,
-  type Texture,
+  Texture,
 } from 'pixi.js'
+import type { FloatImage } from '@shared/domain/floatPicture'
 import type { RgbaImage } from '@shared/domain/png'
 import { pour } from './canvasEngineSupport2'
 import { FRAGMENT_PRELUDE, isWebGL2 } from './shaderPrelude'
+import { BYTES, type SurfaceFormat } from './surfaceFormat'
 
 /** What is read back: a texture whole, or a container drawn over a frame of it. */
 export type ReadOptions = { target: Container | Texture; frame?: Rectangle; resolution?: number }
@@ -37,12 +39,32 @@ export const straighteningPass = (): Filter =>
  * What `options` draws, laid into a texture of its own made straight on the GPU through `pass`:
  * laid onto a cleared texture, the straight colour lands as it is, nothing blended. On the GPU
  * because a loop over every byte on the page's thread walks a quarter of a gigabyte at each save of
- * a layer of 8192². What it drew is let go, unless it is the target itself.
+ * a layer of 8192². Both textures in `format`: a float picture's light is read in its own floats
+ * (`readFloat`). What it drew is let go, unless it is the target itself.
  */
-function straightened(renderer: Renderer, options: ReadOptions, pass: Filter): RenderTexture {
-  const drawn = renderer.extract.texture(options)
+function straightened(
+  renderer: Renderer,
+  options: ReadOptions,
+  pass: Filter,
+  format: SurfaceFormat = BYTES,
+): RenderTexture {
+  const { target } = options
+  // As Pixi's own `extract.texture`, a texture read as it is — but drawn in `format`.
+  const drawn =
+    target instanceof Texture
+      ? target
+      : renderer.textureGenerator.generateTexture({
+          ...options,
+          target,
+          textureSourceOptions: { format },
+        })
   const { width, height } = drawn
-  const straight = RenderTexture.create({ width, height, resolution: drawn.source.resolution })
+  const straight = RenderTexture.create({
+    width,
+    height,
+    resolution: drawn.source.resolution,
+    format,
+  })
   pour(renderer, drawn, straight, carried => {
     carried.filters = [pass]
   })
@@ -101,4 +123,42 @@ export function straightCanvas(renderer: Renderer, options: ReadOptions, pass: F
   // type names the looser `ArrayBufferLike`, which `ImageData` will not take.
   context.putImageData(new ImageData(pixels as Uint8ClampedArray<ArrayBuffer>, width, height), 0, 0)
   return canvas
+}
+
+/**
+ * What a float read draws: a container — a layer's sprite, the world — over a frame of it, at
+ * `resolution` pixels a pixel: 1 unless the read is reduced on the way, as a sky's look is.
+ */
+export type FloatRead = { target: Container; frame: Rectangle; resolution?: number }
+
+/**
+ * What `read` draws, read back as full floats, straight — what a save of a float picture writes,
+ * and what the eyedropper reads of one: drawn into a texture of the picture's own `format`, made
+ * straight on the GPU through `pass` (`straightened`), read with `readPixels` in full floats
+ * (`EXT_color_buffer_float` allows it on any float colour buffer). An opaque pixel comes back as
+ * it is held; a translucent one in full floats within a unit in the last place, its colour divided
+ * by the alpha it was multiplied by. Null without WebGL 2, where no float picture is drawn.
+ */
+export function readFloat(
+  renderer: Renderer,
+  { resolution = 1, ...read }: FloatRead,
+  pass: Filter,
+  format: SurfaceFormat,
+): FloatImage | null {
+  if (!isWebGL2(renderer)) return null
+  const straight = straightened(renderer, { ...read, resolution }, pass, format)
+  try {
+    const { pixelWidth: width, pixelHeight: height } = straight.source
+    const pixels = new Float32Array(width * height * 4)
+    const target = renderer.renderTarget.getRenderTarget(straight)
+    const bound = renderer.renderTarget.getGpuRenderTarget(target)
+    renderer.renderTarget.adaptor.bindFramebuffer(bound.resolveTargetFramebuffer)
+    const { gl } = renderer
+    // The first row read is the one Pixi drew first, at the top: it draws into a texture the
+    // right way up.
+    gl.readPixels(0, 0, width, height, gl.RGBA, gl.FLOAT, pixels)
+    return { width, height, pixels }
+  } finally {
+    straight.destroy(true)
+  }
 }

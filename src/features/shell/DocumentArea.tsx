@@ -4,7 +4,7 @@ import { AssetDropTarget } from '@/components/AssetDropTarget'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { openEntry } from '@/features/content/contentCommands'
 import { OPENABLE } from '@/features/document/documentKinds'
-import { isDecodedPicture } from '@/model/project'
+import { isPaintedPicture } from '@/model/project'
 import { LevelDocument } from '@/features/viewport/LevelDocument'
 import { isLevelDirty, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
@@ -129,10 +129,13 @@ function panelFor(Document: DocumentPanel): DocumentPanel {
   )
 }
 
-/** A picture the editor paints opens in the image editor; a film, a KTX2 or an HDR is only shown. */
+/**
+ * A picture the editor paints — a `.hdr` or `.exr` sky among them — opens in the image editor; a
+ * film or a KTX2 is only shown.
+ */
 function ImagePanel(props: IDockviewPanelProps<DocumentParams>) {
   const { path } = props.params
-  return isDecodedPicture(path) ? <ImageEditor path={path} /> : <ImageDocument {...props} />
+  return isPaintedPicture(path) ? <ImageEditor path={path} /> : <ImageDocument {...props} />
 }
 
 /** Document components handed to Dockview, keyed by `DocumentKind`. */

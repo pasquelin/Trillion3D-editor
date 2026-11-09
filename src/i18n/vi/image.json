@@ -31,7 +31,13 @@
     "repointed_other": "{{count, number}} tệp của dự án từng dùng {{source}} (cảnh, vật liệu, bầu trời…) giờ dùng {{path}}",
     "repointFailed": "{{path}} đã được lưu, nhưng các tệp từng dùng {{source}} không thể cập nhật ({{reason}}): chúng vẫn hiển thị {{source}}.",
     "modelImageFlat": "{{path}} được ghi phẳng vào mô hình của nó: các layer vẫn nằm trong tab khi tab còn mở, mô hình chỉ giữ lại hình ảnh.",
-    "modelImageNotCompiled": "{{path}} đã được ghi vào mô hình của nó, nhưng mô hình không thể biên dịch lại ({{reason}}): cảnh sẽ hiển thị hình cũ cho đến lần biên dịch tiếp theo."
+    "modelImageNotCompiled": "{{path}} đã được ghi vào mô hình của nó, nhưng mô hình không thể biên dịch lại ({{reason}}): cảnh sẽ hiển thị hình cũ cho đến lần biên dịch tiếp theo.",
+    "noFloat": "Hình ảnh này chứa ánh sáng dạng số thực (.hdr, .exr), mà trình duyệt này không vẽ được: cần WebGL 2 với bộ đệm màu số thực (EXT_color_buffer_float). Hình ảnh vẫn hiển thị, cắt ở 1, nhưng không được tô vẽ cũng không được lưu: ghi bằng byte thì ánh sáng vượt quá 1 sẽ bị mất.",
+    "noFloatLibrary": "Ảnh này chứa ánh sáng dưới dạng số thực (.hdr, .exr), mà trình chỉnh sửa vẽ qua bộ nhớ đệm texture tạm thời của Pixi, được giữ riêng theo định dạng. Phiên bản Pixi này không còn bộ nhớ đệm mà trình chỉnh sửa được viết cho (8.20.1): ảnh vẫn hiển thị, bị cắt ở mức 1, nhưng không được vẽ hay lưu, để không làm mất phần ánh sáng vượt quá 1.",
+    "savedFlatFloat": "{{path}} đã được lưu: các layer của nó được gộp vào tệp, mà .hdr hay .exr không giữ riêng được.",
+    "savedWithoutChannels": "{{path}} được lưu mà không có các kênh {{channels}}, mà trình chỉnh sửa ảnh không đọc: chỉ có đỏ, xanh lục, xanh lam (hoặc xám Y) và alpha được ghi lại.",
+    "savedAlphaLost": "{{path}} được lưu không có độ trong suốt: .hdr không giữ kênh alpha, mỗi điểm ảnh trong suốt giữ nguyên màu của nó. Hãy lưu dưới dạng .exr để giữ lại.",
+    "savedAlphaAdded": "{{path}} được lưu với một kênh alpha mà nó trước đây không có: một số điểm ảnh của nó giờ đã trong suốt."
   },
   "imageTools": {
     "tools": "Công cụ hình ảnh",
@@ -233,7 +239,9 @@
     "styleless": "Nhóm hoặc layer điều chỉnh không mang kiểu nào: hãy chọn một layer pixel, văn bản hoặc hình dạng.",
     "styleOn": "Kiểu này đã được vẽ trên layer này: nhấp vào dòng của nó dưới layer, trong danh sách Layer, để chỉnh.",
     "unstyled": "Layer này không có kiểu nào: hãy thêm một kiểu trước, bằng “Thêm kiểu” trong danh sách Layer.",
-    "styleMissing": "Layer này không có kiểu đó: hãy thêm nó trước, bằng “Thêm kiểu” trong danh sách Layer."
+    "styleMissing": "Layer này không có kiểu đó: hãy thêm nó trước, bằng “Thêm kiểu” trong danh sách Layer.",
+    "paintNoFloat": "Hình ảnh này chứa các số thực mà trình duyệt này không vẽ được (WebGL 2 và bộ đệm màu số thực của nó): không có gì được vẽ lên đó, để không cắt ánh sáng của nó vượt quá 1.",
+    "floatBlend": "Trên hình ảnh dạng số thực (.hdr, .exr), chế độ này đọc tông từ 0 đến 1 và sẽ cắt ánh sáng vượt quá 1: hãy dùng {{names}}."
   },
   "text": {
     "noCaption": "Chọn một layer văn bản, hoặc vẽ một với công cụ Văn bản.",
@@ -389,7 +397,8 @@
     "set_threshold": "Ngưỡng",
     "set_thresholdHint": "Từ 1 đến 255: một pixel sáng hơn sẽ thành trắng, một pixel tối hơn thành đen.",
     "set_tones": "Tông",
-    "set_tonesHint": "Từ 2 đến 255: mỗi kênh giữ bao nhiêu tông."
+    "set_tonesHint": "Từ 2 đến 255: mỗi kênh giữ bao nhiêu tông.",
+    "floatRefused": "Điều chỉnh này đọc tông từ 0 đến 1: trên hình ảnh dạng số thực (.hdr, .exr), nó sẽ cắt ánh sáng vượt quá 1. Hãy dùng {{names}}."
   },
   "imageDetails": {
     "layer": "Layer",
@@ -512,7 +521,23 @@
     "sliceDelete": "Xóa lát cắt",
     "sliceDeleteHint": "Xóa lát cắt đang hoạt động; các tệp đã xuất trước đó vẫn còn",
     "widthResampleHint": "Chiều rộng mới của hình ảnh, tính bằng pixel, được áp dụng khi rời khỏi ô nhập: toàn bộ hình ảnh được lấy mẫu lại và chiều cao theo tỉ lệ.",
-    "heightResampleHint": "Chiều cao mới của hình ảnh, tính bằng pixel, được áp dụng khi rời khỏi ô nhập: toàn bộ hình ảnh được lấy mẫu lại và chiều rộng theo tỉ lệ."
+    "heightResampleHint": "Chiều cao mới của hình ảnh, tính bằng pixel, được áp dụng khi rời khỏi ô nhập: toàn bộ hình ảnh được lấy mẫu lại và chiều rộng theo tỉ lệ.",
+    "light": "Đèn",
+    "lightDescription": "Hình ảnh dạng số thực chứa ánh sáng tuyến tính, vượt quá 1 với mặt trời. Phơi sáng và ánh xạ tông chỉ điều chỉnh màn hình: khi lưu, ánh sáng được ghi đúng như nó vốn có.",
+    "depth": "Chiều sâu",
+    "depthHint": "Mỗi kênh chứa số thực trong ánh sáng tuyến tính, giữ các giá trị vượt quá 1; khi lưu, chúng được ghi lại theo định dạng của tệp (.hdr hoặc .exr, ở 16 hoặc 32 bit như lúc đọc).",
+    "depthHalf": "Số thực 16 bit",
+    "depthFloat": "Số thực 32 bit",
+    "exposure": "Phơi sáng (EV)",
+    "exposureHint": "Nhân ánh sáng hiển thị với 2 ở mỗi nấc: dưới 0 để thấy chi tiết của mặt trời, trên 0 cho một bóng tối. Chỉ màn hình thay đổi; để đổi các điểm ảnh, hãy thêm một điều chỉnh Phơi sáng vào layer.",
+    "toneMap": "Ánh xạ tông",
+    "toneMapHint": "Ánh sáng vượt quá 1 đến màn hình như thế nào: Cắt hiển thị nó trắng, Reinhard làm mềm đi, ACES cho nó đường cong như phim. Chỉ màn hình thay đổi.",
+    "toneMapClip": "Cắt",
+    "toneMapReinhard": "Reinhard",
+    "toneMapAces": "ACES",
+    "pickedLight": "Ánh sáng đã lấy",
+    "pickedLightHint": "Đỏ, lục và lam của ánh sáng mà ống hút màu đã lấy, trong ánh sáng tuyến tính: vượt quá 1 thì sáng hơn màu trắng của màn hình. Màu tiền cảnh giữ nguyên sắc độ, được cắt ở 1.",
+    "pickedLightValue": "R {{red}} · G {{green}} · B {{blue}}"
   },
   "imageMenu": {
     "title": "Hình ảnh",
@@ -530,7 +555,8 @@
       "pathInside": "Đường dẫn không bao quanh gì cả: nó cần một đường con có ít nhất ba điểm.",
       "pathSegment": "Đường dẫn không có đoạn nào: nó cần ít nhất hai điểm.",
       "slice": "Trước hết hãy vẽ một lát cắt bằng công cụ Cắt lát, hoặc chọn một lát cắt.",
-      "slices": "Trước hết hãy vẽ một lát cắt bằng công cụ Cắt lát."
+      "slices": "Trước hết hãy vẽ một lát cắt bằng công cụ Cắt lát.",
+      "bytes": "Hình ảnh này chứa ánh sáng dạng số thực (.hdr, .exr): PNG, JPEG, WebP hay PSD chứa byte và sẽ cắt ánh sáng vượt quá 1. Hãy lưu nó như hiện tại (⌘S)."
     },
     "adjustments": "Điều chỉnh",
     "selectAllLayers": "Chọn tất cả các layer",
@@ -762,7 +788,8 @@
       "pixels": "Bản đồ pháp tuyến được tạo từ màu của layer: hãy vẽ lên điểm ảnh của nó thay vì mặt nạ của nó.",
       "last": "Hãy áp dụng một bộ lọc trước: Bộ lọc cuối cùng sẽ áp dụng lại với cùng cài đặt.",
       "shader": "Shader của bộ lọc này không biên dịch được trên card đồ họa này: chưa thay đổi gì (console cho biết lý do).",
-      "pending": "Trước hết hãy chọn một bộ lọc để chỉnh trong menu Bộ lọc."
+      "pending": "Trước hết hãy chọn một bộ lọc để chỉnh trong menu Bộ lọc.",
+      "float": "Bộ lọc này đọc tông từ 0 đến 1: trên hình ảnh dạng số thực (.hdr, .exr), nó sẽ cắt ánh sáng vượt quá 1. Các bộ này giữ được ánh sáng đó: {{names}}."
     },
     "pending": "Hiển thị trên ảnh đúng như sẽ được áp dụng, chưa ghi gì: ✓ trên thanh tùy chọn sẽ áp dụng, ✕ sẽ hủy bỏ. Chọn một công cụ khác hoặc sửa ảnh cũng hủy bỏ nó."
   }

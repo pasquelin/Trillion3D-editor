@@ -159,7 +159,7 @@ const weighing = (straight: boolean, readsOld: boolean): Finish => ({
  * into grain. Ended as the blur's last pass is (`Finish`), a pixel of no weight left before its
  * neighbourhood is read.
  */
-const sharpen = (ending: Ending) => /* glsl */ `${FRAGMENT_PRELUDE}
+const sharpen = (ending: Ending, light: boolean) => /* glsl */ `${FRAGMENT_PRELUDE}
 uniform float uAmount;
 ${ending.header}
 const float KERNEL[${SHARPEN_KERNEL.length}] = float[${SHARPEN_KERNEL.length}](${SHARPEN_KERNEL.join(', ')});
@@ -179,7 +179,7 @@ vec4 sharpened(void) {
   vec3 average = around.rgb / around.a;
   vec3 detail = color - average;
   detail = sign(detail) * max(abs(detail) - ${THRESHOLD}, 0.0);
-  color = clamp(color + detail * uAmount, 0.0, 1.0);
+  color = ${light ? 'max(color + detail * uAmount, 0.0)' : 'clamp(color + detail * uAmount, 0.0, 1.0)'};
   return vec4(color * centre.a, centre.a);
 }
 
@@ -232,13 +232,16 @@ function weigh(last: Filter, { tip, corner, strength, read }: Weight): void {
 }
 
 /**
- * The blur's or the sharpen's passes for one stroke — `straight` on locked transparency. A
+ * The blur's or the sharpen's passes for one stroke — `straight` on locked transparency, `light` on
+ * a float picture's pixels, which the sharpen leaves uncut past 1. A
  * filtered sprite is composited with its LAST pass's blend, never its own: the last lays the pixel
  * it worked out in place of the one there (`REPLACING`), nothing erased first.
  */
-export function createRetouch(effect: RetouchEffect, straight: boolean): Rework {
+export function createRetouch(effect: RetouchEffect, straight: boolean, light = false): Rework {
   const { filters, last, tune, readsOld } =
-    effect === 'blur' ? blurring(weighing(straight, true)) : sharpening(weighing(straight, false))
+    effect === 'blur'
+      ? blurring(weighing(straight, true))
+      : sharpening(weighing(straight, false), light)
   for (const filter of filters) filter.clipToViewport = false
   last.blendMode = REPLACING
   return { filters, tune, readsOld, weigh: weight => weigh(last, weight) }
@@ -268,10 +271,13 @@ function blurring(ended: Finish): Passes {
   }
 }
 
-/** The sharpen's one pass, ending with the weight; its input is the read itself. */
-function sharpening(ended: Finish): Passes {
+/**
+ * The sharpen's one pass, ending with the weight; its input is the read itself. On a float
+ * picture's light (`light`) its colour is cut at nought alone: cut at 1, a sun would go grey.
+ */
+function sharpening(ended: Finish, light: boolean): Passes {
   const filter = Filter.from({
-    gl: { vertex: ended.vertex, fragment: sharpen(ended) },
+    gl: { vertex: ended.vertex, fragment: sharpen(ended, light) },
     resources: { ...ended.resources, sharpenUniforms: { uAmount: { value: 0, type: 'f32' } } },
   })
   return {

@@ -35,6 +35,7 @@ import {
 } from '@/engines/canvas/commands'
 import { cropKeeping, resizeCanvasKeeping } from '@/engines/canvas/commandsSurfaces'
 import { cropRect } from '@/engines/canvas/crop'
+import { TONE_MAPS, VIEW_EXPOSURE } from '@/engines/canvas/viewport'
 import { newId } from '@/helpers/ids'
 import { cropFrameOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { noProject } from '@/stores/project'
@@ -48,6 +49,7 @@ import {
   LAYER_ID,
   layerOf,
   needActiveMask,
+  needFloats,
   openPathOf,
   POINT,
   poured,
@@ -204,7 +206,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
     name: 'image.pickColor',
     title: 'actions.image.pickColor',
     description:
-      'Takes the colour of the active layer of a picture at a point (picture pixels) — the eyedropper — and makes it the foreground colour, or with into background the background colour (⌥ with the eyedropper). Returns it, or null where the layer is transparent (the colours are then kept). Not an undo step.',
+      'Takes the colour of the active layer of a picture at a point (picture pixels) — the eyedropper — and makes it the foreground colour, or with into background the background colour (⌥ with the eyedropper). Returns it, or null where the layer is transparent (the colours are then kept). On a float picture (.hdr, .exr: depth half or float in image.get) also returns light, the red, green, blue and alpha it holds there in linear light, values past 1 kept — the colour being that light as a swatch shows it, in sRGB, cut at white; Details shows it too. Not an undo step.',
     input: withPath({
       x: COORDINATE,
       y: COORDINATE,
@@ -215,10 +217,12 @@ export const DRAW_ACTIONS: ActionDef[] = [
     run: async ({ path, x, y, into = 'foreground' }) => {
       const { host, at } = await engineOf(path)
       const chosen = at()
-      const picked = host.colorAt({ x, y })
+      const picked = host.pickAt({ x, y })
       if (picked === null) return { path: chosen, color: null }
-      setColor(chosen, into, picked)
-      return { path: chosen, color: colourOf(picked) }
+      const { color, light } = picked
+      setColor(chosen, into, color)
+      useCanvasViews.getState().setPickedLight(chosen, light)
+      return { path: chosen, color: colourOf(color), ...(light ? { light } : {}) }
     },
   }),
   defineAction({
@@ -535,22 +539,26 @@ export const DRAW_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'image.setView',
     title: 'actions.image.setView',
-    description:
-      'Switches what a picture’s tab shows over it: the rulers (guides are pulled from them), the guides, snapping to the guides and the picture’s edges and centre, the pixel grid (seen once zoomed in far enough), and maskAlone, the active layer’s mask alone in greys in place of the picture. Session state: not an undo step, not saved.',
+    description: `Switches what a picture’s tab shows over it: the rulers (guides are pulled from them), the guides, snapping to the guides and the picture’s edges and centre, the pixel grid (seen once zoomed in far enough), and maskAlone, the active layer’s mask alone in greys in place of the picture. On a float picture (.hdr, .exr), how its light past 1 is shown: exposure in stops (${VIEW_EXPOSURE.min} to ${VIEW_EXPOSURE.max}; each stop doubles the light shown) and toneMap — clip (each value as it is, white past 1), reinhard (a soft roll-off, x / (1 + x)), aces (a film’s curve) — the screen alone: no pixel changes and a save writes the light as it is (an Exposure adjustment changes it). Session state: not an undo step, not saved.`,
     input: withPath({
       rulers: z.boolean().optional(),
       guides: z.boolean().optional(),
       snap: z.boolean().optional(),
       grid: z.boolean().optional(),
       maskAlone: z.boolean().optional(),
+      exposure: z.number().min(VIEW_EXPOSURE.min).max(VIEW_EXPOSURE.max).optional(),
+      toneMap: z.enum(TONE_MAPS).optional(),
     }),
     risk: 'read',
     unavailable: noProject,
-    run: ({ path, rulers, guides, snap, grid, maskAlone }) => {
+    run: ({ path, rulers, guides, snap, grid, maskAlone, exposure, toneMap }) => {
       const chosen = openPathOf(path)
       if (maskAlone === true) needActiveMask(chosen)
+      if (exposure !== undefined || toneMap !== undefined) needFloats(chosen)
       // What is left out is kept: the store writes the defined fields only.
-      useCanvasViews.getState().setView(chosen, { rulers, guides, snap, grid, maskAlone })
+      useCanvasViews
+        .getState()
+        .setView(chosen, { rulers, guides, snap, grid, maskAlone, exposure, toneMap })
       return report(chosen)
     },
   }),

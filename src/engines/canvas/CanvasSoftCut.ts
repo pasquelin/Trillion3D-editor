@@ -69,7 +69,7 @@ export abstract class CanvasSoftCut extends CanvasInput {
     const region = coveredBy(enclosing(covered), target.surface.texture)
     if (region.width === 0 || region.height === 0) return null
     const scratch = this.softScratchOf(target)
-    scratch.before = workingFor(scratch.before, region)
+    scratch.before = workingFor(scratch.before, region, target.surface.texture)
     const beneath = under?.()
     if (beneath) {
       scratch.shifted.position.set(-region.x, -region.y)
@@ -92,7 +92,7 @@ export abstract class CanvasSoftCut extends CanvasInput {
     const scratch = this.softScratch
     const selection = this.selection
     if (!scratch?.before || !isSoftSelection(selection)) return
-    const after = (scratch.after = workingFor(scratch.after, region))
+    const after = (scratch.after = workingFor(scratch.after, region, target.surface.texture))
     readInto(renderer, scratch.reader, region, after.view)
     const cut = (scratch.cut = workingFor(scratch.cut, region))
     const intoCut = compose(shiftBy(-region.x, -region.y), target.toSurface)

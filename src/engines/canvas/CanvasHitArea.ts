@@ -1,4 +1,4 @@
-import { type Container, RenderTexture, Sprite } from 'pixi.js'
+import { type Container, Sprite } from 'pixi.js'
 import { captionsSetIn, faceUrlOf } from './canvasFonts'
 import { type TextLayer, type Transform } from './canvasState'
 import { RULER_SIZE } from './CanvasOverlay'
@@ -7,9 +7,9 @@ import { type PatchSide } from './PixelPatches'
 import { sameSize, type Point, type Size } from '../core/geometry'
 import { toDocument } from './viewport'
 import type { LayerSurface } from './canvasEngineSupport1'
-import { bytesOf } from './canvasEngineSupport2'
 import { invert, isShift, movedBy, type Affine } from './layerSpace'
 import { CanvasLayerDrawing } from './CanvasLayerDrawing'
+import { textureIn, weightOf } from './surfaceFormat'
 
 export abstract class CanvasHitArea extends CanvasLayerDrawing {
   protected abstract captionAt(point: Point): TextLayer | null
@@ -64,7 +64,7 @@ export abstract class CanvasHitArea extends CanvasLayerDrawing {
       // Its bytes leave the pool with it, or `kept` only ever climbs: a dozen merge-then-undo
       // cycles then put it past the budget with `departed` empty, and the next departure evicts
       // the surface it was just handed — the layer comes back blank, which is the whole defect.
-      this.kept -= bytesOf(held.texture)
+      this.kept -= weightOf(held.texture)
       this.departed.delete(key)
       if (sameSize(held.texture, this.state)) {
         this.surfaces.set(key, held)
@@ -77,11 +77,7 @@ export abstract class CanvasHitArea extends CanvasLayerDrawing {
       held.texture.destroy(true)
     }
 
-    const texture = RenderTexture.create({
-      width: this.state.width,
-      height: this.state.height,
-      resolution: 1,
-    })
+    const texture = textureIn(this.state, this.surfaceFormat)
     // Attached by `attach`, which is the only place that knows which container holds it.
     const surface: LayerSurface = { texture, sprite: new Sprite(texture), fromDocument: false }
     this.surfaces.set(key, surface)

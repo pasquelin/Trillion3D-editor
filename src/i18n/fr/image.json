@@ -31,7 +31,13 @@
     "repointed_other": "{{count, number}} fichiers du projet qui utilisaient {{source}} (scènes, matières, ciels…) utilisent maintenant {{path}}",
     "repointFailed": "{{path}} est enregistré, mais les fichiers qui utilisaient {{source}} n’ont pas pu être mis à jour ({{reason}}) : ils montrent encore {{source}}.",
     "modelImageFlat": "{{path}} est enregistrée aplatie dans son modèle : ses calques restent dans l’onglet tant qu’il est ouvert, le modèle ne garde que l’image.",
-    "modelImageNotCompiled": "{{path}} est enregistrée dans son modèle, mais le modèle n’a pas pu être recompilé ({{reason}}) : la scène montre l’ancienne image jusqu’à la prochaine compilation."
+    "modelImageNotCompiled": "{{path}} est enregistrée dans son modèle, mais le modèle n’a pas pu être recompilé ({{reason}}) : la scène montre l’ancienne image jusqu’à la prochaine compilation.",
+    "noFloat": "Cette image tient de la lumière en flottants (.hdr, .exr), que ce navigateur ne sait pas dessiner : il faut WebGL 2 avec des tampons flottants (EXT_color_buffer_float). L’image s’affiche, coupée à 1, mais elle n’est ni peinte ni enregistrée : écrite en octets, sa lumière au-delà de 1 serait perdue.",
+    "noFloatLibrary": "Cette image tient de la lumière en flottants (.hdr, .exr), que l’éditeur dessine par le réservoir de textures de passage de Pixi, tenu à part par format. Cette version de Pixi n’a plus le réservoir pour lequel l’éditeur a été écrit (8.20.1) : l’image s’affiche, coupée à 1, mais elle n’est ni peinte ni enregistrée, pour ne pas perdre sa lumière au-delà de 1.",
+    "savedFlatFloat": "{{path}} est enregistré : ses calques sont fusionnés dans le fichier, qu’un .hdr ou un .exr ne garde pas séparés.",
+    "savedWithoutChannels": "{{path}} est enregistré sans ses canaux {{channels}}, que l’éditeur d’images ne lit pas : seuls le rouge, le vert, le bleu (ou un gris Y) et l’alpha sont réécrits.",
+    "savedAlphaLost": "{{path}} est enregistré sans sa transparence : un .hdr ne tient pas d’alpha, chaque pixel transparent garde sa couleur telle quelle. Enregistrez-le en .exr pour la garder.",
+    "savedAlphaAdded": "{{path}} est enregistré avec un canal alpha qu’il n’avait pas : certains de ses pixels sont transparents maintenant."
   },
   "imageTools": {
     "tools": "Outils de l’image",
@@ -233,7 +239,9 @@
     "styleless": "Un groupe ou un calque de réglage ne porte pas de style : choisissez un calque de pixels, de texte ou de forme.",
     "styleOn": "Ce style est déjà dessiné sur ce calque : cliquez sa ligne sous le calque, dans Calques, pour le régler.",
     "unstyled": "Ce calque n’a aucun style : ajoutez-en un d’abord, avec « Ajouter un style » dans Calques.",
-    "styleMissing": "Ce calque n’a pas ce style : ajoutez-le d’abord, avec « Ajouter un style » dans Calques."
+    "styleMissing": "Ce calque n’a pas ce style : ajoutez-le d’abord, avec « Ajouter un style » dans Calques.",
+    "paintNoFloat": "Cette image tient des flottants que ce navigateur ne sait pas dessiner (WebGL 2 et ses tampons flottants) : rien n’y est peint, pour ne pas couper sa lumière au-delà de 1.",
+    "floatBlend": "Sur une image de flottants (.hdr, .exr), ce mode lit des tons entre 0 et 1 et couperait la lumière au-delà de 1 : prenez {{names}}."
   },
   "text": {
     "noCaption": "Choisissez un calque de texte, ou tracez-en un avec l’outil Texte.",
@@ -389,7 +397,8 @@
     "set_threshold": "Seuil",
     "set_thresholdHint": "De 1 à 255 : un pixel plus clair devient blanc, un plus sombre noir.",
     "set_tones": "Tons",
-    "set_tonesHint": "De 2 à 255 : combien de tons garde chaque couche."
+    "set_tonesHint": "De 2 à 255 : combien de tons garde chaque couche.",
+    "floatRefused": "Ce réglage lit des tons entre 0 et 1 : sur une image de flottants (.hdr, .exr), il couperait la lumière au-delà de 1. Prenez {{names}}."
   },
   "imageDetails": {
     "layer": "Calque",
@@ -512,7 +521,23 @@
     "sliceDelete": "Supprimer la tranche",
     "sliceDeleteHint": "Supprime la tranche active ; les fichiers déjà exportés restent",
     "widthResampleHint": "Nouvelle largeur de l’image, en pixels, appliquée en quittant le champ : toute l’image est rééchantillonnée et la hauteur suit en proportion.",
-    "heightResampleHint": "Nouvelle hauteur de l’image, en pixels, appliquée en quittant le champ : toute l’image est rééchantillonnée et la largeur suit en proportion."
+    "heightResampleHint": "Nouvelle hauteur de l’image, en pixels, appliquée en quittant le champ : toute l’image est rééchantillonnée et la largeur suit en proportion.",
+    "light": "Lumière",
+    "lightDescription": "Une image de flottants tient de la lumière linéaire, au-delà de 1 pour un soleil. L’exposition et la courbe de tons ne règlent que l’écran : l’enregistrement écrit la lumière telle qu’elle est.",
+    "depth": "Profondeur",
+    "depthHint": "Ce que tient chaque canal : des flottants en lumière linéaire, au-delà de 1 gardés, que l’enregistrement réécrit dans le format du fichier (.hdr ou .exr, en 16 ou 32 bits comme il a été lu).",
+    "depthHalf": "16 bits flottants",
+    "depthFloat": "32 bits flottants",
+    "exposure": "Exposition (IL)",
+    "exposureHint": "Multiplie la lumière montrée par 2 à chaque cran : en dessous de 0 pour voir le détail d’un soleil, au-dessus pour une ombre. L’écran seul change ; pour changer les pixels, ajoutez un réglage Exposition au calque.",
+    "toneMap": "Courbe de tons",
+    "toneMapHint": "Comment la lumière au-delà de 1 arrive sur l’écran : Couper la montre blanche, Reinhard l’adoucit, ACES lui donne la courbe d’une pellicule. L’écran seul change.",
+    "toneMapClip": "Couper",
+    "toneMapReinhard": "Reinhard",
+    "toneMapAces": "ACES",
+    "pickedLight": "Lumière prélevée",
+    "pickedLightHint": "Rouge, vert et bleu de la lumière que la pipette a prise, en lumière linéaire : au-delà de 1, plus clair que le blanc de l’écran. La couleur de premier plan en garde la teinte, coupée à 1.",
+    "pickedLightValue": "R {{red}} · V {{green}} · B {{blue}}"
   },
   "imageMenu": {
     "title": "Image",
@@ -530,7 +555,8 @@
       "pathInside": "Le tracé n’entoure rien : il lui faut un sous-tracé d’au moins trois points.",
       "pathSegment": "Le tracé n’a pas de segment : il lui faut au moins deux points.",
       "slice": "Tracez d’abord une tranche avec l’outil Découpe, ou choisissez-en une.",
-      "slices": "Tracez d’abord une tranche avec l’outil Découpe."
+      "slices": "Tracez d’abord une tranche avec l’outil Découpe.",
+      "bytes": "Cette image tient de la lumière en flottants (.hdr, .exr) : un PNG, un JPEG, un WebP ou un PSD tient des octets et couperait la lumière au-delà de 1. Enregistrez-la telle quelle (⌘S)."
     },
     "adjustments": "Réglages",
     "selectAllLayers": "Sélectionner tous les calques",
@@ -762,7 +788,8 @@
       "pixels": "Une carte de normales se fait avec les couleurs du calque : peignez ses pixels plutôt que son masque.",
       "last": "Appliquez d’abord un filtre : Dernier filtre le refait avec les mêmes réglages.",
       "shader": "Les shaders de ce filtre ne se compilent pas sur cette carte graphique : rien n’a été changé (la console dit pourquoi).",
-      "pending": "Choisissez d’abord un filtre à régler dans le menu Filtre."
+      "pending": "Choisissez d’abord un filtre à régler dans le menu Filtre.",
+      "float": "Ce filtre lit des tons entre 0 et 1 : sur une image de flottants (.hdr, .exr), il couperait la lumière au-delà de 1. Ceux-ci la gardent : {{names}}."
     },
     "pending": "Montré sur l’image tel qu’il sera appliqué, sans rien écrire encore : ✓ dans la barre d’options l’applique, ✕ l’abandonne. Changer d’outil ou modifier l’image l’abandonne aussi."
   }

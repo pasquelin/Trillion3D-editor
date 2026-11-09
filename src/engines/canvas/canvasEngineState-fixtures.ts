@@ -60,7 +60,13 @@ type BuiltTexture = {
   width: number
   height: number
   destroyed: boolean
-  source: { id: number; scaleMode: string; style: { updates: number; update: () => void } }
+  source: {
+    id: number
+    /** The format it was asked in: bytes unless a float picture's surface, or one carried from it. */
+    format: string
+    scaleMode: string
+    style: { updates: number; update: () => void }
+  }
   destroy: () => void
 }
 
@@ -153,6 +159,23 @@ const gpu: {
   drawing: ((target?: number) => void) | null
   /** Whether the page gave WebGL 2 — the blends the strokes write with registered. */
   webGL2: boolean
+  /** The float formats the page holds a picture's surfaces in (`floatSupport`): both, or fewer. */
+  floats: string[]
+  /** Whether Pixi's pool is still the one a float picture's passes are kept apart in (`poolHeld`). */
+  pixiPool: boolean
+  /** Every renderer made to draw its passes in floats (`renderInFormat`), by the format asked. */
+  floatPools: string[]
+  /** Every float picture poured into a surface (`floatTextureOf`): its size and its pixels. */
+  floatUploads: { width: number; height: number; pixels: Float32Array }[]
+  /** Every float picture poured into a surface of bytes, in sRGB (`byteTextureOf`). */
+  byteUploads: { width: number; height: number; pixels: Uint8ClampedArray }[]
+  /**
+   * Every float read (`readFloat`): its frame, whether it drew a texture or a container, and the
+   * format it drew in.
+   */
+  floatReads: { frame: Frame; texture: boolean; format: string; resolution?: number }[]
+  /** What a float read hands back, pixel after pixel, straight RGBA: a case names the light. */
+  floatPixels: number[]
 } = {
   renders: 0,
   screen: [],
@@ -189,6 +212,13 @@ const gpu: {
   textures: [],
   drawing: null,
   webGL2: true,
+  floats: ['rgba16float', 'rgba32float'],
+  pixiPool: true,
+  floatPools: [],
+  floatUploads: [],
+  byteUploads: [],
+  floatReads: [],
+  floatPixels: [0, 0, 0, 1],
 }
 
 export { EXTRACTED, gpu }

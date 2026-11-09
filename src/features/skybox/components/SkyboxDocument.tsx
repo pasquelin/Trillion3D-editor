@@ -20,6 +20,7 @@ import { useCommandKey } from '@/hooks/useShortcutLabel'
 import { isSkyVideo, SKY_SOURCE_KINDS } from '@/model/skybox'
 import type { PanoramaProblem } from '@/runtime/sky/hungPanorama'
 import { writeLog } from '@/stores/editor'
+import { PAINTED_SKIES } from '@/stores/livePictures'
 import { projectFs } from '@/stores/project'
 import { nextSkyboxView, skyboxViewOf, useSkyboxViews } from '@/stores/skyboxViews'
 import { onSkyChange } from '../onSkyChange'
@@ -51,6 +52,7 @@ function SkyboxView({ path, content }: { path: string; content: SkyboxContent })
       return createSkyboxStage(engine, target, flat.current, {
         readFile: file => projectFs().read(file),
         watch: onSkyChange,
+        painted: PAINTED_SKIES,
         // A ray straight up is past what a sun may stand at: where the azimuth stops meaning anything.
         onSunChange: ({ elevation, azimuth }) =>
           inEditGesture(drag.current, () =>

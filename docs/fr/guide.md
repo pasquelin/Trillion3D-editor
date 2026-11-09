@@ -320,7 +320,8 @@ explosion, impact) se relance dans l'aperçu ; dans le jeu, `game.spawnEffect` l
   grisé, en le disant, sans scène, ou pour un `.gltf` hors de `Skyboxes/`, qui est un modèle).
   **Mettre dans le ciel ouvert**, lui, pose l'image ou la vidéo sur le ciel en cours d'édition
   (grisé, en le disant, quand aucun ne l'est), et **Ouvrir comme ciel** fait comme le double-clic ;
-  sous `Skyboxes/`, **Afficher l'image** montre le fichier lui-même. La génération retient le
+  sous `Skyboxes/`, **Afficher l'image** ouvre le fichier lui-même dans l'éditeur d'images (un
+  `.hdr` ou un `.exr` en flottants : voir « Retoucher un ciel HDR »). La génération retient le
   modèle qui a fait l'image, ni le prompt ni la graine, que l'éditeur ne garde pas. Le panneau
   **Génération** se met sur la famille Ciel quand un ciel est devant.
 - **Fichier › Exporter le ciel** écrit dans un nouveau dossier `Skyboxes/<nom>/` (`<nom> 2` quand le
@@ -761,6 +762,44 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   seconde après chaque étape (un trait, une annulation, un calque masqué), sans enregistrer. Après
   ⌘S, c'est le fichier qui parle ; abandonner les retouches remet le fichier à l'écran. Une image
   écrite d'ailleurs (un agent, un import) s'affiche aussi aussitôt.
+- **Retoucher un ciel HDR (`.hdr`, `.exr`)** : un panorama équirectangulaire à haute dynamique
+  s'ouvre dans l'éditeur d'images comme une autre image (double-clic hors de `Skyboxes/`, **Afficher
+  l'image** dessous, `image.open` pour une IA), mais en flottants : sa lumière est linéaire et va
+  au-delà de 1 (un soleil vaut des milliers). Un `.hdr` est tenu en flottants 32 bits, un `.exr` en
+  16 bits quand tous ses canaux le sont, en 32 bits sinon. Détails › **Lumière** dit la profondeur et règle ce que
+  montre l'écran : l'**Exposition** (en IL : chaque cran double la lumière montrée, en dessous de 0
+  pour voir le détail d'un soleil) et la **Courbe de tons** (Couper : blanc au-delà de 1 ; Reinhard ;
+  ACES, la courbe d'une pellicule). L'écran seul change : aucun pixel ne bouge, et ⌘S écrit la
+  lumière telle qu'elle est. Pour changer la lumière elle-même, ajoutez un réglage **Exposition** au
+  calque (une multiplication de la lumière). La pipette donne la couleur de premier plan (coupée à 1)
+  et, dans Détails › Lumière, la **Lumière prélevée** (rouge, vert, bleu, au-delà de 1 gardés) ; elle
+  lit ce que le calque montre, l'aperçu d'un filtre compris, et sur un masque son gris. Un masque
+  **affiché seul** montre ses gris tels quels, sans exposition ni courbe.
+  Pinceau, crayon, gomme, tampon (il recopie un soleil tel quel), flou, netteté, pot de peinture,
+  dégradé, sélections, recadrage, taille, rotation, texte, formes et calques travaillent en flottants ;
+  une couleur choisie est posée en lumière linéaire, si bien qu'elle s'affiche telle quelle à une
+  exposition de 0 (les couleurs les plus sombres, sous 1/255 une fois linéaires, donnent du noir).
+  Ce qui lit des tons entre 0 et 1 couperait la lumière au-delà de 1 et est grisé, la bulle disant
+  pourquoi : les réglages Niveaux, Courbes, Inverser, Postériser, Seuil, Teinte/Saturation et Noir et
+  blanc ; les filtres autres que les flous, la mosaïque et le décalage ; les modes de fusion autres
+  que Normal, Produit, Obscurcir, Éclaircir, Différence et Soustraction (les autres sont grisés) ; l'export en PNG, JPEG, WebP et PSD. **⌘S** réécrit le fichier dans son format (un `.hdr`
+  en RGBE, un `.exr` en OpenEXR compressé tel qu'il a été lu : mêmes canaux, chacun dans son type,
+  même fenêtre ; les canaux que l'éditeur ne lit pas, une profondeur par exemple, ne sont pas gardés et
+  le journal les nomme) ; ses calques y sont fusionnés, ce que le journal dit, car ni l'un ni l'autre
+  ne garde de calques. C'est l'image qui décide, pas son nom : un ciel renommé en `.png`, ou une image
+  ordinaire renommée en `.hdr`, refuse d'être enregistré en disant pourquoi ; redonnez-lui un nom de
+  sa sorte. L'écriture se fait en arrière-plan : la page ne gèle pas, même pour un ciel 8K. Une
+  image en flottants pèse deux ou quatre fois une image ordinaire (128 Mio par calque pour un ciel de
+  4096 × 2048 en 32 bits) : la mémoire gardée pour annuler la compte ainsi, et tient donc moins de
+  traits. Le ciel qui porte l'image — celui de la scène, ou l'onglet du ciel — suit chaque retouche en
+  direct, avant tout enregistrement : sa lumière au-delà de 1 éclaire la scène, et le fond du ciel la
+  montre coupée au blanc (`ecarts-moteur.md`). Une image qu'aucun ciel ne porte ne coûte rien tant
+  qu'elle n'est pas enregistrée. Sur une carte graphique sans flottants (WebGL 2 et ses tampons
+  flottants), l'image s'affiche coupée à 1, mais rien n'y est peint ni enregistré, et le journal le
+  dit ; sans mélange de flottants 32 bits, elle est tenue en 16 bits. Des pixels effacés jusqu'à la
+  transparence ajoutent un canal alpha à un `.exr` qui n'en avait pas ; un `.hdr` n'en tient pas, et
+  le journal dit que la transparence est perdue. Les modes de fusion qui couperaient la lumière sont
+  grisés dans Détails, la bulle disant pourquoi.
 - **Nouvelle image** : Fichier › Nouveau, le **+** du Navigateur de contenu dans le dossier des
   images, ou le menu clic droit d'un emplacement de texture (« Nouvelle image ») ou de la source
   d'un ciel (« Nouvelle image de ciel ») : une image vierge d'un format de départ — texture
@@ -781,11 +820,11 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   `deselect` — qui ne fait que désélectionner : un filtre ou un recadrage en attente le reste —,
   `invertSelection`, `moveSelection`, `modifySelection`, `growSelection` ;
   `softSelection` dans `image.get` dit si la sélection est adoucie), couleurs (`image.setColors`, `swapColors`,
-  `resetColors`), dessin (`image.fill`, `gradient`, `pickColor`, `nudge`,
+  `resetColors`), dessin (`image.fill`, `gradient`, `pickColor` — qui rend aussi `light`, la lumière d'une image en flottants —, `nudge`,
   `addText`, `setText`, `addShape`, `setShape` ; `gradient` prend `kind` et `reverse`), cadre (`image.crop`, `cancelCrop`,
   `resizeCanvas`, `clearGuides`), masques (`image.addMask`, `setMask`, `invertMask`,
   `applyMask`, `deleteMask`), réglages d’un calque (`image.addAdjustment`, `setAdjustment`,
-  `removeAdjustment`, `moveAdjustment`, `selectAdjustment`), vue (`image.zoom`, `setView`), rotation, symétrie et taille (`image.rotate`, `flip`,
+  `removeAdjustment`, `moveAdjustment`, `selectAdjustment`), vue (`image.zoom`, `setView` ; `exposure` et `toneMap` pour une image en flottants), rotation, symétrie et taille (`image.rotate`, `flip`,
   `resizeImage`), tracés (`image.addPath`, `setPath` — points et poignées en pixels de l'image —,
   `removePath`, `selectPath`, `pathToSelection`, `fillPath`, `strokePath`, `pathToShape`,
   `addTextOnPath`, `endSubpath` comme Échap sous la plume, `paths` et `activePath` dans

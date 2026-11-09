@@ -18,7 +18,7 @@ import { menuRows, MENUS, shownMenus, type MenuRowEntry } from '@/features/shell
 import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { openOfView, panelRefusal, panelsOffered, type PanelState } from '@/features/shell/panels'
 import { i18n } from '@/i18n/i18n'
-import { isDecodedPicture } from '@/model/project'
+import { isPaintedPicture } from '@/model/project'
 import { canvasEntryOf, forgetCanvas, holdCanvas, markCanvasReady } from '@/stores/canvases'
 import { useCanvasViews } from '@/stores/canvasViews'
 import { useProjectStore } from '@/stores/project'
@@ -218,7 +218,7 @@ describe('the image editor in the menus', () => {
   it('names the pictures its panels wait for as the editor opens them, one list', () => {
     expect(panelRefusal('layers', LEVEL)).toContain(PICTURE_KINDS)
     for (const kind of PICTURE_KINDS.split(', '))
-      expect(isDecodedPicture(`Textures/Wall${kind}`)).toBe(true)
+      expect(isPaintedPicture(`Textures/Wall${kind}`)).toBe(true)
   })
 
   it('offers a picture its Layers, Details and Text panels, opened on Layers over Details', () => {

@@ -1,4 +1,5 @@
-import { RenderTexture, type Renderer } from 'pixi.js'
+import type { Renderer } from 'pixi.js'
+import { textureIn } from './surfaceFormat'
 import type { CanvasState } from './canvasState'
 import { type CanvasSelection } from './canvasSelection'
 import { type BrushMark } from './CanvasOverlay'
@@ -119,11 +120,7 @@ export abstract class CanvasBrush extends CanvasViewport {
     if (typeof plan === 'string') return plan
     const { renderer, state } = plan
 
-    const picture = RenderTexture.create({
-      width: state.width,
-      height: state.height,
-      resolution: 1,
-    })
+    const picture = textureIn(state, this.surfaceFormat)
 
     // The world carries pan and zoom, which are session state and have no business in a picture:
     // flattening at 40 % would otherwise bake a document four fifths empty.

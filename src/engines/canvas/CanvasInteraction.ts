@@ -191,6 +191,8 @@ export abstract class CanvasInteraction extends CanvasPointerStart {
     // Laid without the blends and the GLSL ES 3.00 passes it is written with, a write corrupts
     // the layer: they come with WebGL 2 alone (`registerStrokeBlends`).
     if (!this.strokeBlends) return 'paintNoWebGL'
+    // A float picture the page cannot draw: written in bytes, its light past 1 would be lost.
+    if (!this.floatsHeld) return 'paintNoFloat'
     const toDocument = this.surfaceMatrix(layer, mask, surface)
     const toSurface = invert(toDocument)
     if (!toSurface) return 'paintCrushed'
@@ -201,6 +203,7 @@ export abstract class CanvasInteraction extends CanvasPointerStart {
       toDocument,
       paints: this.painting,
       keepsAlpha: !mask && layer.locked.alpha,
+      linear: !mask && this.linear,
     }
   }
 

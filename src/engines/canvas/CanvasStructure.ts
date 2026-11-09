@@ -1,4 +1,5 @@
 import {
+  type BLEND_MODES,
   BufferImageSource,
   type Container,
   type Renderer,
@@ -10,7 +11,7 @@ import {
 } from 'pixi.js'
 import { newId } from '@/helpers/ids'
 import { blendOf, inkOn, laidOn, type BrushTarget, type PaintSurface } from './canvasEngineSupport1'
-import type { Rect } from './canvasState'
+import { WHITE, type Rect } from './canvasState'
 import { sameSize, type Point, type Size } from '../core/geometry'
 import {
   gradientPixels,
@@ -26,7 +27,7 @@ import { gridOver } from './selectionOps'
 import { coveredBy, grownBy } from './tiles'
 import { fillRegions } from './shapeGeometry'
 import { contourBounds, type Contour } from './vectorPath'
-import { bytesOf, copyOf, DEPARTED_BUDGET } from './canvasEngineSupport2'
+import { copyOf, DEPARTED_BUDGET } from './canvasEngineSupport2'
 import {
   backOnCard,
   enterPage,
@@ -38,6 +39,9 @@ import {
   type HeldPixels,
 } from './spill'
 import { whenIdle } from '@/helpers/idle'
+import { inkPass } from './inkFilter'
+import { colourOf, linearRgbOf } from '@shared/domain/color'
+import { BYTES, formatOf, weightOf } from './surfaceFormat'
 import type { PaintRefusal } from './paintRule'
 import { maskKey } from './compositor'
 import { paintPixelsId } from './commands'
@@ -54,7 +58,7 @@ type Kept = {
     | { on: 'card'; copies: Map<string, RenderTexture> }
     | { on: 'page'; held: Map<string, HeldPixels> }
   contents: Map<string, Rect>
-  /** What it weighs, on the card or in the page alike: summed once, as it is kept (`bytesOf`). */
+  /** What it weighs, on the card or in the page alike: summed once, as it is kept (`weightOf`). */
   bytes: number
   /** Its step's place among the steps of every picture (`stepOrder`): the page lets the oldest go. */
   order: number
@@ -74,6 +78,10 @@ const READ_PER_MS = 1024 * 1024
 
 /** What a fill or a gradient lays (`flood`), and how what it holds is let go once laid. */
 type Sheet = { sheet: Container; drop: () => void }
+
+/** Whether a keep's copies on the card are all bytes: what the page can hold of them. */
+const inBytes = ({ surfaces }: Kept): boolean =>
+  surfaces.on !== 'card' || [...surfaces.copies.values()].every(copy => formatOf(copy) === BYTES)
 
 /**
  * The editor's addition to ADS's engine: the pixel half of the edits that change the stack's
@@ -125,7 +133,7 @@ export abstract class CanvasStructure extends CanvasPicking {
       if (!surface) continue
       const copy = copyOf(renderer, surface.texture)
       copies.set(key, copy)
-      bytes += bytesOf(copy)
+      bytes += weightOf(copy)
     }
     const token = newId()
     this.keeps.set(token, {
@@ -334,7 +342,9 @@ export abstract class CanvasStructure extends CanvasPicking {
     for (const [token, kept] of this.leaving()) {
       // Gone already when the page let an older one of this picture go, and these with it.
       if (!this.keeps.has(token)) continue
-      const spills = spillsOn(renderer)
+      // A float picture's copies hold light past 1, which a read in bytes would cut: never moved
+      // into the page, they go as on WebGPU.
+      const spills = spillsOn(renderer) && inBytes(kept)
       const short = deadline !== null && deadline.timeRemaining() < kept.bytes / READ_PER_MS
       if (spills && short && !overdue) return this.settleLater(this.waitLeft())
       // Room made for the one read now only: another picture's history went for keeps never read.
@@ -474,8 +484,7 @@ export abstract class CanvasStructure extends CanvasPicking {
     const ink = laidOn(target, color, this.background)
     const sheet = new Graphics()
     sheet.rect(frame.x, frame.y, frame.width, frame.height).fill({ color: ink.color })
-    sheet.blendMode = ink.blend
-    this.flood(target, frame, { sheet, drop: () => sheet.destroy() })
+    this.flood(target, frame, inked({ sheet, drop: () => sheet.destroy() }, ink.blend, ink.light))
     return null
   }
 
@@ -523,16 +532,23 @@ export abstract class CanvasStructure extends CanvasPicking {
     const target = this.aimedAt(layerId, surface, () => this.aim())
     if (typeof target === 'string') return target
     if (line.from.x === line.to.x && line.from.y === line.to.y) return null
-    const on = target.paints
-    const colours = { from: inkOn(on, ink.from), to: inkOn(on, ink.to), opacity: ink.opacity }
+    // On a float picture's pixels, a ramp from white to black the pass lays the light of in floats.
+    const light = target.linear && target.paints === 'pixels'
+    const colours = light
+      ? { from: WHITE, to: 0x000000, opacity: ink.opacity }
+      : {
+          from: inkOn(target.paints, ink.from),
+          to: inkOn(target.paints, ink.to),
+          opacity: ink.opacity,
+        }
     const kind = line.kind ?? 'linear'
     const laid =
       kind === 'linear' || kind === 'reflected'
         ? linearSheet(frame, line, colours, kind)
         : this.gradientPicture(frame, { ...line, kind }, colours)
     if (!laid) return null
-    laid.sheet.blendMode = blendOf(target)
-    this.flood(target, frame, laid)
+    const ends = light ? [ink.from, ink.to].map(end => linearRgbOf(colourOf(end))) : null
+    this.flood(target, frame, inked(laid, blendOf(target), ends?.[0] ?? null, ends?.[1]))
     return null
   }
 
@@ -589,6 +605,31 @@ export abstract class CanvasStructure extends CanvasPicking {
       laid.drop()
       this.endPixels()
     }
+  }
+}
+
+/**
+ * `laid` laid in `blend` — through `inkPass`, in floats, when it has `light` (white laid as it, a
+ * ramp's black as `to`), the pass then laying in that blend and dropped with the sheet.
+ */
+function inked(
+  laid: Sheet,
+  blend: BLEND_MODES,
+  light: readonly number[] | null,
+  to?: readonly number[],
+): Sheet {
+  if (!light) {
+    laid.sheet.blendMode = blend
+    return laid
+  }
+  const pass = inkPass(light, blend, to)
+  laid.sheet.filters = [pass]
+  return {
+    sheet: laid.sheet,
+    drop: () => {
+      laid.drop()
+      pass.destroy()
+    },
   }
 }
 

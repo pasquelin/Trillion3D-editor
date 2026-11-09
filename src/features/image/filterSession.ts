@@ -1,7 +1,6 @@
 import type { PaintSurface } from '@/engines/canvas/canvasEngineSupport1'
 import type { PictureFilterId } from '@/engines/canvas/pictureFilter'
 import type { Size } from '@/engines/core/geometry'
-import { i18n } from '@/i18n/i18n'
 import { useCanvases } from '@/stores/canvases'
 import { filteringOf, selectionOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { writeLog } from '@/stores/editor'
@@ -9,7 +8,7 @@ import { coloursOf } from './actionSupport'
 import { canvasHost } from './canvasHosts'
 import { useFilterMemory } from './filterMemory'
 import { filterSettingsOf, pictureFilterOf, type PendingFilter } from './filterSettings'
-import { GESTURE_WAIT, REFUSAL_KEYS } from './layerRules'
+import { GESTURE_WAIT, refusalWords } from './layerRules'
 
 /**
  * A filter being set on a picture, from its row of the Filter menu (`image.showFilter`) to ✓ or ✕
@@ -69,7 +68,7 @@ async function show(path: string): Promise<void> {
   const refused = host.previewFilter(layerId, run, surface)
   if (!refused) return
   // Shown nowhere, it could not be applied either: said, and let go.
-  writeLog('warning', 'image', `${path} — ${i18n.t(REFUSAL_KEYS[refused])}`)
+  writeLog('warning', 'image', `${path} — ${refusalWords(refused)}`)
   useCanvasViews.getState().setFiltering(path, null)
 }
 

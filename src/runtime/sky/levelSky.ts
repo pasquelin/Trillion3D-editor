@@ -4,6 +4,7 @@ import type { Object3D, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { LevelSettings, Sky } from '@/model/level'
 import { isSkyDocument } from '@/model/skybox'
+import type { PaintedSkies } from './hungPanorama'
 import { skyAsDrawn } from '@/model/skyDrawn'
 import { fetchBytes } from '../assetRead'
 import type { AssetSource } from '../build'
@@ -41,6 +42,8 @@ type LevelSkyHost = {
    * editor's alone: a game's files do not change, and Play plays the level as it stood.
    */
   watch?: (listen: (path: string) => void) => () => void
+  /** The editor's float pictures painted unsaved, which its dome shows as painted. */
+  painted?: PaintedSkies
 }
 
 type Hanging = {
@@ -59,7 +62,7 @@ type Hanging = {
  */
 export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost) {
   const { scene } = world
-  const { assets, warn, watch } = host
+  const { assets, warn, watch, painted } = host
   let parts: Sky = false
   let wanted: string | null = null
   let dress: SkyDress | null = null
@@ -107,6 +110,7 @@ export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost)
       watch,
       // 4096 wide, regraded at each step of a slider in the sky's tab: once the hand settles.
       settleGrade: true,
+      painted,
     })
     scene.add(panorama.dome.mesh)
     const sun = createSkySun(engine, scene)

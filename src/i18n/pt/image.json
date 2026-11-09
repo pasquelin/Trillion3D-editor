@@ -31,7 +31,13 @@
     "repointed_other": "{{count, number}} arquivos do projeto que usavam {{source}} (cenas, materiais, céus…) agora usam {{path}}",
     "repointFailed": "{{path}} foi salvo, mas os arquivos que usavam {{source}} não puderam ser atualizados ({{reason}}): eles ainda mostram {{source}}.",
     "modelImageFlat": "{{path}} é salva achatada no seu modelo: as camadas continuam na aba enquanto ela estiver aberta, o modelo guarda só a imagem.",
-    "modelImageNotCompiled": "{{path}} é salva no seu modelo, mas o modelo não pôde ser recompilado ({{reason}}): a cena mostra a imagem antiga até a próxima compilação."
+    "modelImageNotCompiled": "{{path}} é salva no seu modelo, mas o modelo não pôde ser recompilado ({{reason}}): a cena mostra a imagem antiga até a próxima compilação.",
+    "noFloat": "Esta imagem contém luz em pontos flutuantes (.hdr, .exr), que este navegador não consegue desenhar: é preciso WebGL 2 com buffers de cor em ponto flutuante (EXT_color_buffer_float). A imagem é exibida, cortada em 1, mas não é pintada nem gravada: gravada em bytes, sua luz acima de 1 seria perdida.",
+    "noFloatLibrary": "Esta imagem guarda luz em ponto flutuante (.hdr, .exr), que o editor desenha pela reserva de texturas de passagem do Pixi, mantida à parte por formato. Esta versão do Pixi já não tem a reserva para a qual o editor foi escrito (8.20.1): a imagem aparece, cortada em 1, mas não é pintada nem salva, para não perder a luz acima de 1.",
+    "savedFlatFloat": "{{path}} foi salvo: suas camadas são mescladas no arquivo, o que um .hdr ou um .exr não mantém separadas.",
+    "savedWithoutChannels": "{{path}} é salvo sem os seus canais {{channels}}, que o editor de imagens não lê: apenas o vermelho, o verde, o azul (ou um cinza Y) e o alfa são regravados.",
+    "savedAlphaLost": "{{path}} é salvo sem a transparência: um .hdr não guarda canal alfa, cada pixel transparente mantém a sua cor como está. Salve-o como .exr para mantê-la.",
+    "savedAlphaAdded": "{{path}} é salvo com um canal alfa que não tinha: alguns dos seus pixels estão transparentes agora."
   },
   "imageTools": {
     "tools": "Ferramentas da imagem",
@@ -233,7 +239,9 @@
     "styleless": "Um grupo ou uma camada de ajuste não tem estilo: escolha uma camada de pixels, de texto ou de forma.",
     "styleOn": "Este estilo já está desenhado nesta camada: clique na sua linha, abaixo da camada, em Camadas, para ajustá-lo.",
     "unstyled": "Esta camada não tem nenhum estilo: adicione um primeiro, com “Adicionar um estilo” em Camadas.",
-    "styleMissing": "Esta camada não tem este estilo: adicione-o primeiro, com “Adicionar um estilo” em Camadas."
+    "styleMissing": "Esta camada não tem este estilo: adicione-o primeiro, com “Adicionar um estilo” em Camadas.",
+    "paintNoFloat": "Esta imagem contém pontos flutuantes que este navegador não consegue desenhar (WebGL 2 e seus buffers de cor em ponto flutuante): nada nela é pintado, para não cortar sua luz acima de 1.",
+    "floatBlend": "Em uma imagem de pontos flutuantes (.hdr, .exr), este modo lê tons entre 0 e 1 e cortaria a luz acima de 1: escolha {{names}}."
   },
   "text": {
     "noCaption": "Escolha uma camada de texto, ou trace uma com a ferramenta Texto.",
@@ -389,7 +397,8 @@
     "set_threshold": "Limiar",
     "set_thresholdHint": "De 1 a 255: um pixel mais claro vira branco, um mais escuro vira preto.",
     "set_tones": "Tons",
-    "set_tonesHint": "De 2 a 255: quantos tons cada canal mantém."
+    "set_tonesHint": "De 2 a 255: quantos tons cada canal mantém.",
+    "floatRefused": "Este ajuste lê tons entre 0 e 1: em uma imagem de pontos flutuantes (.hdr, .exr), cortaria a luz acima de 1. Escolha {{names}}."
   },
   "imageDetails": {
     "layer": "Camada",
@@ -512,7 +521,23 @@
     "sliceDelete": "Excluir a fatia",
     "sliceDeleteHint": "Exclui a fatia ativa; os arquivos já exportados permanecem",
     "widthResampleHint": "Nova largura da imagem, em pixels, aplicada ao sair do campo: a imagem inteira é reamostrada e a altura acompanha na proporção.",
-    "heightResampleHint": "Nova altura da imagem, em pixels, aplicada ao sair do campo: a imagem inteira é reamostrada e a largura acompanha na proporção."
+    "heightResampleHint": "Nova altura da imagem, em pixels, aplicada ao sair do campo: a imagem inteira é reamostrada e a largura acompanha na proporção.",
+    "light": "Luz",
+    "lightDescription": "Uma imagem de pontos flutuantes contém luz linear, acima de 1 para um sol. A exposição e a curva de tons ajustam só a tela: salvar grava a luz como ela está.",
+    "depth": "Profundidade",
+    "depthHint": "O que cada canal contém: pontos flutuantes em luz linear, acima de 1 mantidos, que o salvamento reescreve no formato do arquivo (.hdr ou .exr, em 16 ou 32 bits como foi lido).",
+    "depthHalf": "Ponto flutuante de 16 bits",
+    "depthFloat": "Ponto flutuante de 32 bits",
+    "exposure": "Exposição (EV)",
+    "exposureHint": "Multiplica a luz exibida por 2 a cada passo: abaixo de 0 para ver o detalhe de um sol, acima para uma sombra. Só a tela muda; para mudar os pixels, adicione um ajuste de Exposição à camada.",
+    "toneMap": "Curva de tons",
+    "toneMapHint": "Como a luz acima de 1 chega à tela: Cortar deixa a parte branca, Reinhard a suaviza, ACES lhe dá a curva de um filme. Só a tela muda.",
+    "toneMapClip": "Cortar",
+    "toneMapReinhard": "Reinhard",
+    "toneMapAces": "ACES",
+    "pickedLight": "Luz capturada",
+    "pickedLightHint": "Vermelho, verde e azul da luz que o conta-gotas capturou, em luz linear: acima de 1, mais clara que o branco da tela. A cor de primeiro plano mantém a matiz, cortada em 1.",
+    "pickedLightValue": "R {{red}} · G {{green}} · B {{blue}}"
   },
   "imageMenu": {
     "title": "Imagem",
@@ -530,7 +555,8 @@
       "pathInside": "O caminho não envolve nada: ele precisa de um subcaminho de pelo menos três pontos.",
       "pathSegment": "O caminho não tem segmento: ele precisa de pelo menos dois pontos.",
       "slice": "Desenhe primeiro uma fatia com a ferramenta Fatia, ou escolha uma.",
-      "slices": "Desenhe primeiro uma fatia com a ferramenta Fatia."
+      "slices": "Desenhe primeiro uma fatia com a ferramenta Fatia.",
+      "bytes": "Esta imagem contém luz em pontos flutuantes (.hdr, .exr): um PNG, um JPEG, um WebP ou um PSD contém bytes e cortaria a luz acima de 1. Salve-a como está (⌘S)."
     },
     "adjustments": "Ajustes",
     "selectAllLayers": "Selecionar todas as camadas",
@@ -762,7 +788,8 @@
       "pixels": "Um mapa de normais é feito com as cores da camada: pinte os pixels dela, e não sua máscara.",
       "last": "Aplique primeiro um filtro: Último filtro o refaz com as mesmas configurações.",
       "shader": "Os shaders deste filtro não compilam nesta placa de vídeo: nada foi alterado (o console diz por quê).",
-      "pending": "Escolha primeiro um filtro a ajustar no menu Filtro."
+      "pending": "Escolha primeiro um filtro a ajustar no menu Filtro.",
+      "float": "Este filtro lê tons entre 0 e 1: em uma imagem de pontos flutuantes (.hdr, .exr), cortaria a luz acima de 1. Estes filtros a mantêm: {{names}}."
     },
     "pending": "Mostrado na imagem como será aplicado, sem gravar nada ainda: ✓ na barra de opções aplica, ✕ abandona. Trocar de ferramenta ou editar a imagem também o abandona."
   }

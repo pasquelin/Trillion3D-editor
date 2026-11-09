@@ -11,7 +11,11 @@ import {
 import type { Engine } from '@/engine/loadEngine'
 import { createPreviewStage } from '@/engine/previewStage'
 import { turnOf } from '@/runtime/sky/grading'
-import { createHungPanorama, type PanoramaProblem } from '@/runtime/sky/hungPanorama'
+import {
+  createHungPanorama,
+  type PaintedSkies,
+  type PanoramaProblem,
+} from '@/runtime/sky/hungPanorama'
 import { faceTables, type PanoramaImage } from '@/runtime/sky/panorama'
 import { panoramaSky, type SkyCube } from '@/runtime/sky/skyLight'
 import { createSkySun } from '@/runtime/sky/skySun'
@@ -67,6 +71,8 @@ export function createSkyboxStage(
     readFile: (path: string) => Promise<Uint8Array>
     /** Told a path whose file was written or taken away: the picture is read again when it is it. */
     watch: (listen: (path: string) => void) => () => void
+    /** The float pictures painted unsaved, which the sky shows as painted. */
+    painted?: PaintedSkies
     onSunChange: (angles: SphericalAngles) => void
     onProblem: (message: string) => void
     /**
@@ -107,6 +113,7 @@ export function createSkyboxStage(
     maxWidth: WORKING_WIDTH,
     read: options.readFile,
     watch: options.watch,
+    painted: options.painted,
     // A film behind a hidden dome has nothing to draw there; a flat view draws it itself, its faces
     // only as often as they are laid out again.
     onFrame: () => {

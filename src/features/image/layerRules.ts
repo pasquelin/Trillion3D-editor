@@ -1,6 +1,16 @@
 import type { CanvasSelection } from '@/engines/canvas/canvasSelection'
 import { readsHeight, type PictureFilterId } from '@/engines/canvas/pictureFilter'
 import {
+  blendsFloat,
+  filtersFloat,
+  FLOAT_BLENDS,
+  FLOAT_FILTERS,
+  FLOAT_GRADES,
+  gradesFloat,
+} from '@/engines/canvas/floatRules'
+import type { AdjustmentKind } from '@/engines/canvas/adjustmentParams'
+import type { BlendMode } from '@shared/domain/canvasBlend'
+import {
   carriesAdjustments,
   canRemoveLayers,
   holdsAdjustments,
@@ -52,6 +62,8 @@ import {
   useCanvasViews,
 } from '@/stores/canvasViews'
 import { canvasHost, gradesPixelsAt } from './canvasHosts'
+import { FILTER_WORDS } from './components/filterWords'
+import { ADJUSTMENT_WORDS, BLEND_NAMES } from './components/layerWords'
 import { useFilterMemory } from './filterMemory'
 import { MAX_PICTURE_SIDE } from './imageFiles'
 import { engineToolOf } from './imageTools'
@@ -99,6 +111,9 @@ type LayerRefusal =
   | 'noSlice'
   | 'noSlices'
   | 'nothingFolds'
+  | 'floatBlend'
+  | 'floatGrade'
+  | 'floatExport'
 
 /** What a menu's tooltip says of each, in the words of what to do first. */
 export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
@@ -112,6 +127,7 @@ export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
   paintCrushed: 'layers.paintCrushed',
   paintBusy: 'layers.paintBusy',
   paintNoWebGL: 'layers.paintNoWebGL',
+  paintNoFloat: 'layers.paintNoFloat',
   readBusy: 'layers.readBusy',
   noMask: 'layers.noMask',
   maskTaken: 'layers.maskTaken',
@@ -153,6 +169,10 @@ export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
   noSlice: 'imageMenu.needs.slice',
   noSlices: 'imageMenu.needs.slices',
   nothingFolds: 'layers.nothingToFold',
+  filterFloat: 'imageFilter.needs.float',
+  floatBlend: 'layers.floatBlend',
+  floatGrade: 'adjustment.floatRefused',
+  floatExport: 'imageMenu.needs.bytes',
 }
 
 /** Why an edit of several layers cannot run, and whom it names: one of them, all, or none. */
@@ -162,7 +182,24 @@ type Refused = { refusal: LayerRefusal; layer: Layer | readonly Layer[] | null }
 const NO_LAYER: Refused = { refusal: 'noLayer', layer: null }
 
 /** What a tooltip says of a refusal, in the words of what to do first. */
-export const refusalTip = (refused: Refused): string => i18n.t(REFUSAL_KEYS[refused.refusal])
+export const refusalTip = (refused: Refused): string => refusalWords(refused.refusal)
+
+/**
+ * What a float picture takes, in the person's words, as the refusals of one list it: its blends,
+ * its adjustments, its filters — read off the lists the rules hold (`floatRules.ts`).
+ */
+const FLOAT_TAKES: Partial<Record<LayerRefusal, () => string[]>> = {
+  floatBlend: () => FLOAT_BLENDS.map(blend => i18n.t(BLEND_NAMES[blend])),
+  floatGrade: () => FLOAT_GRADES.map(kind => i18n.t(ADJUSTMENT_WORDS[kind].label)),
+  filterFloat: () => FLOAT_FILTERS.map(filter => i18n.t(FILTER_WORDS[filter].name)),
+}
+
+/** A refusal in the person's words: what a float picture takes listed in its language. */
+export function refusalWords(refusal: LayerRefusal): string {
+  const takes = FLOAT_TAKES[refusal]?.()
+  const names = takes && new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(takes)
+  return i18n.t(REFUSAL_KEYS[refusal], names ? { names } : {})
+}
 
 /** How the panel and its agent name several layers: « Ink, Wall ». */
 export const namesOf = (layers: readonly Layer[]): string =>
@@ -192,6 +229,7 @@ function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer[] | nu
     paintCrushed: `${name}, or a group it is in, is scaled to nothing on one side: its pixels cannot be reached until both have a width and a height again`,
     paintBusy: `Nothing was painted on ${name}: a gesture by hand in its tab was still under way after ${GESTURE_WAIT / 1000} s, or its pixels were not read yet`,
     paintNoWebGL: `Nothing was painted on ${name}: the browser of its tab gave the image editor no WebGL 2, which every stroke and fill is laid with — turn hardware acceleration on, or use a browser with WebGL 2`,
+    paintNoFloat: `Nothing was painted on ${name}: its picture holds floats (.hdr, .exr), and the browser of its tab cannot draw them — WebGL 2 with float colour buffers (EXT_color_buffer_float), and for full floats their blending and filtering (EXT_float_blend, OES_texture_float_linear); written in bytes, its light past 1 would be lost`,
     readBusy: `No colour was read on ${name}: its pixels were not up in its tab yet — try again in a moment`,
     noMask: `${name} has no mask: add one first (image.addMask)`,
     maskTaken: `${name} already has a mask: change it, or delete it first`,
@@ -238,6 +276,11 @@ function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer[] | nu
       'No slice is chosen: draw one with the slice tool, or choose one (image.selectSlice; image.get lists slices)',
     noSlices: 'The picture has no slice: draw one with the slice tool, or add one (image.addSlice)',
     nothingFolds: `${name} has nothing to fold: only a group, or a layer carrying adjustments or styles, folds`,
+    filterFloat: `${name} holds light in floats (a .hdr or .exr picture): this filter reads tones between 0 and 1 and would cut the light past 1 — on a float picture, use ${FLOAT_FILTERS.join(', ')}`,
+    floatBlend: `${name} is in a picture of floats (.hdr, .exr): this blend reads tones between 0 and 1 and would cut the light past 1 — use ${FLOAT_BLENDS.join(', ')}`,
+    floatGrade: `${name} is in a picture of floats (.hdr, .exr): this adjustment reads tones between 0 and 1 and would cut the light past 1 — use ${FLOAT_GRADES.join(', ')} (exposure in stops, on the light itself)`,
+    floatExport:
+      'This picture holds light in floats (.hdr, .exr): a PNG, JPEG, WebP or PSD holds bytes and would cut the light past 1 — save it as it is (image.save)',
   }
   return said[refusal]
 }
@@ -478,16 +521,22 @@ export const drawsPlain = (layer: Layer): boolean =>
 /**
  * A paint of the one layer — a fill, a filter applied or set: where a stroke may land
  * on the layer, or its mask while the tab paints it (`paintRefusal`) — and, `heightOnly` for a
- * filter that reads colour as height (`readsHeight`), never on a mask.
+ * filter that reads colour as height (`readsHeight`), never on a mask; `tones` for one that reads
+ * tones under 1 (`filtersFloat`), never on a float picture's light — its mask, a coverage, takes it.
  */
 const landingRule =
-  (heightOnly = false) =>
+  (heightOnly = false, tones = false) =>
   ({ state, layer, surface }: Held): Refused | null =>
     naming(
       layer,
       paintRefusal(state, layer, surface === 'mask') ??
-        (heightOnly && surface === 'mask' ? 'filterMask' : null),
+        (heightOnly && surface === 'mask' ? 'filterMask' : null) ??
+        (tones && state.depth && surface === 'pixels' ? 'filterFloat' : null),
     )
+
+/** Where `filter` may land: as its operation in the Filter menu says (`filterOperation`). */
+const filterRule = (filter: PictureFilterId, held: Held): Refused | LayerRefusal | null =>
+  pictureOperation(filterOperation(filter)).rule?.(held) ?? null
 
 /** The filter being set, which ✓ applies and ✕ lets go. */
 const settingRefusal = (path: string): LayerRefusal | null =>
@@ -496,14 +545,17 @@ const settingRefusal = (path: string): LayerRefusal | null =>
 /** ✓ of a filter being set: one is, landing where it was set. */
 function pendingRefusal(held: Held): Refused | LayerRefusal | null {
   const pending = filteringOf(useCanvasViews.getState(), held.path)
-  return pending ? landingRule(readsHeight(pending.filter))(held) : 'noFilterSet'
+  return pending ? filterRule(pending.filter, held) : 'noFilterSet'
 }
 
 /** Last filter: one applied already, landing where it would land again. */
 function repeatRefusal(held: Held): Refused | LayerRefusal | null {
   const last = useFilterMemory.getState().last
-  return last ? landingRule(readsHeight(last.filter))(held) : 'noLastFilter'
+  return last ? filterRule(last.filter, held) : 'noLastFilter'
 }
+
+/** A flat export in bytes — PNG, JPEG, WebP, PSD: never of a float picture, cut at 1 there. */
+const bytesRefusal = ({ state }: Held): LayerRefusal | null => (state.depth ? 'floatExport' : null)
 
 /** `image.flatten`: anything but the one plain layer it would leave. */
 function flattenRefusal(state: Pick<CanvasState, 'layers'>): LayerRefusal | null {
@@ -576,6 +628,10 @@ const styling = (style: LayerStyleKind): PictureOperation => ({
   rule: ({ layer }) => naming(layer, addStyleRefusal(layer, style)),
 })
 
+/** A flat export in bytes (PNG, JPEG, WebP): of a picture of bytes, as the screen composes it. */
+const flatBytesRefusal = (held: Held): Refused | LayerRefusal | null =>
+  bytesRefusal(held) ?? composedRefusal(held)
+
 /** Image size by a factor, refused as `image.resizeImage` refuses the size it would ask for. */
 const scaling = (scale: number): PictureOperation => ({
   action: 'image.resizeImage',
@@ -626,15 +682,15 @@ const PICTURE_OPERATIONS = {
     action: 'image.flatten',
     rule: held => flattenRefusal(held.state) ?? composedRefusal(held),
   },
-  exportPng: { action: 'image.exportPng', rule: composedRefusal },
-  exportJpeg: { action: 'image.exportJpeg', rule: composedRefusal },
-  exportWebp: { action: 'image.exportWebp', rule: composedRefusal },
+  exportPng: { action: 'image.exportPng', rule: flatBytesRefusal },
+  exportJpeg: { action: 'image.exportJpeg', rule: flatBytesRefusal },
+  exportWebp: { action: 'image.exportWebp', rule: flatBytesRefusal },
   // Each layer graded into its pixels; the picture, as the screen composes it.
   exportPsd: {
     action: 'image.exportPsd',
-    rule: ({ path, state }) => {
-      const read = psdReads(state)
-      return ruled(gradeRefusal(read, gradesPixelsAt(path)), read)
+    rule: held => {
+      const read = psdReads(held.state)
+      return bytesRefusal(held) ?? ruled(gradeRefusal(read, gradesPixelsAt(held.path)), read)
     },
   },
   invertSelection: { action: 'image.invertSelection', rule: ({ path }) => selectionRefusal(path) },
@@ -688,6 +744,12 @@ const PICTURE_OPERATIONS = {
     action: 'image.addAdjustment',
     rule: ({ layer }) => naming(layer, addAdjustmentRefusal(layer)),
   },
+  // An adjustment that reads tones under 1 (`gradesFloat`): never on a float picture's light.
+  addToneAdjustment: {
+    action: 'image.addAdjustment',
+    rule: ({ state, layer }) =>
+      naming(layer, addAdjustmentRefusal(layer) ?? (state.depth ? 'floatGrade' : null)),
+  },
   removeAdjustment: {
     action: 'image.removeAdjustment',
     rule: ({ path, state }) => pickedAdjustmentRefusal(path, state),
@@ -696,8 +758,10 @@ const PICTURE_OPERATIONS = {
   // colour as height (`readsHeight`) — then the one being set applied or let go.
   filter: { action: 'image.applyFilter', rule: landingRule() },
   showFilter: { action: 'image.showFilter', rule: landingRule() },
-  normalMap: { action: 'image.applyFilter', rule: landingRule(true) },
-  showNormalMap: { action: 'image.showFilter', rule: landingRule(true) },
+  toneFilter: { action: 'image.applyFilter', rule: landingRule(false, true) },
+  showToneFilter: { action: 'image.showFilter', rule: landingRule(false, true) },
+  normalMap: { action: 'image.applyFilter', rule: landingRule(true, true) },
+  showNormalMap: { action: 'image.showFilter', rule: landingRule(true, true) },
   repeatFilter: { action: 'image.repeatFilter', rule: repeatRefusal },
   applyPending: { action: 'image.applyFilter', rule: pendingRefusal },
   cancelFilter: { action: 'image.cancelFilter', rule: ({ path }) => settingRefusal(path) },
@@ -753,9 +817,10 @@ const PICTURE_OPERATIONS = {
       activeOf(useCanvasViews.getState(), path, 'slices', state) ? null : 'noSlice',
   },
   // Read as the flat exports read the picture: refused where they are.
+  // Each slice a PNG of bytes, cut from the picture as the screen composes it.
   exportSlices: {
     action: 'image.exportSlices',
-    rule: held => (held.state.slices.length > 0 ? composedRefusal(held) : 'noSlices'),
+    rule: held => (held.state.slices.length > 0 ? flatBytesRefusal(held) : 'noSlices'),
   },
 } satisfies Record<string, PictureOperation>
 
@@ -773,11 +838,28 @@ export const STYLE_OPERATIONS: Record<LayerStyleKind, PictureOperationId> = {
 
 export const pictureOperation = (id: PictureOperationId): PictureOperation => PICTURE_OPERATIONS[id]
 
-/** The operation of `filter` applied — or, `setting`, set in Details: the normal map apart. */
+/**
+ * The operation of `filter` applied — or, `setting`, set in Details: the normal map apart, and the
+ * filters that read tones under 1, which a float picture refuses (`filtersFloat`).
+ */
 export function filterOperation(filter: PictureFilterId, setting = false): PictureOperationId {
   if (readsHeight(filter)) return setting ? 'showNormalMap' : 'normalMap'
+  if (!filtersFloat(filter)) return setting ? 'showToneFilter' : 'toneFilter'
   return setting ? 'showFilter' : 'filter'
 }
+
+/** The operation adding an adjustment of `kind`: a float picture refuses the tone ones. */
+export const adjustmentOperation = (kind: AdjustmentKind): PictureOperationId =>
+  gradesFloat(kind) ? 'addAdjustment' : 'addToneAdjustment'
+
+/**
+ * Why `layer` of `state` cannot take `blend`: a float picture's light past 1, which a blend of tones
+ * under 1 would cut (`blendsFloat`).
+ */
+export const blendRefusal = (
+  state: Pick<CanvasState, 'depth'>,
+  blend: BlendMode,
+): LayerRefusal | null => (state.depth && !blendsFloat(blend) ? 'floatBlend' : null)
 
 /** Whom an operation is asked of: the one layer named, and the layers named. */
 type Named = { layer?: Layer | null; layers?: readonly Layer[] }

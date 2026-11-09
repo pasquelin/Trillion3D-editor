@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NEUTRAL_ADJUSTMENTS, type AdjustmentStack } from '@shared/domain/adjustments'
 import type { Engine } from '@/engine/loadEngine'
-import { createHungPanorama } from './hungPanorama'
+import { createHungPanorama, type PaintedSkies } from './hungPanorama'
 
 /** What the dome was asked, in order: the dome draws on the engine, and is tested in the app. */
 const dome = vi.hoisted(() => ({ log: [] as unknown[][] }))
@@ -23,12 +23,18 @@ vi.mock('./panoramaSource', () => ({
     image: { width: 2, height: 1, pixels: new Float32Array(8).fill(1) },
     release: () => undefined,
   }),
+  paintedPanorama: (image: unknown) => ({
+    kind: 'picture',
+    path: 'painted',
+    image,
+    release: () => undefined,
+  }),
 }))
 
 const A = 'Images/a.png'
 const B = 'Images/b.png'
 
-function setup(settleGrade = false) {
+function setup(settleGrade = false, painted?: PaintedSkies) {
   const reads = vi.fn(async (_path: string) => new Uint8Array())
   const watchers: ((path: string) => void)[] = []
   // `as`: the dome is mocked, so nothing here reaches the engine.
@@ -45,6 +51,7 @@ function setup(settleGrade = false) {
       return () => watchers.splice(watchers.indexOf(listen), 1)
     },
     settleGrade,
+    painted,
   })
   return { hung, reads, watchers }
 }
@@ -77,6 +84,34 @@ describe('a file hung on a dome', () => {
 
     hung.dispose()
     expect(watchers).toEqual([])
+  })
+
+  it('hangs a picture painted unsaved as painted, its file unread, and holds what it hangs', async () => {
+    const light = { width: 1, height: 1, pixels: Float32Array.of(9, 9, 9, 1) }
+    const held: string[] = []
+    const painted: PaintedSkies = {
+      lightOf: path => (path === A ? light : undefined),
+      hang: path => {
+        held.push(path)
+        return () => held.splice(held.indexOf(path), 1)
+      },
+    }
+    const { hung, reads, watchers } = setup(false, painted)
+
+    hung.load(A)
+    await hung.settled()
+    expect(reads).not.toHaveBeenCalled()
+    expect(dome.log.at(-1)?.[1]).toBe('painted')
+    // Read again as it changes: held once all the same.
+    watchers[0](A)
+    expect(held).toEqual([A])
+
+    hung.load(B)
+    await hung.settled()
+    expect(reads).toHaveBeenCalledTimes(1)
+    expect(held).toEqual([B])
+    hung.dispose()
+    expect(held).toEqual([])
   })
 
   it('regrades at once by default', async () => {
