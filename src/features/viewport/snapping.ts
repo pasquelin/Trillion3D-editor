@@ -39,7 +39,7 @@ export const SNAP_SCALE_RATIOS: readonly number[] = [
 ]
 
 /** Metres per second. Rungs inside `FLY_SPEED`, which the slider covers between. */
-export const FLY_SPEEDS: readonly number[] = [0.5, 1, 2, 4, 8, 12, 16, 20]
+export const FLY_SPEEDS: readonly number[] = [0.5, 1, 2, 4, 8, 12, 16, 20, 50, 75, 100, 200]
 
 export type SnapState = { snapping: boolean; snaps: Snaps }
 

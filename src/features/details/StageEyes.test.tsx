@@ -109,6 +109,7 @@ const built = (stale: string[]) => ({
   revision: 1,
   actors: ['tower'],
   stale,
+  settings: null,
 })
 
 /** The selected actor's stage eyes, and what each says. */

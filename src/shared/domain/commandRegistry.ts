@@ -190,7 +190,7 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
   command({
     id: 'app.settings',
     scope: 'global',
-    titleKey: 'commands.appSettings.title',
+    titleKey: 'settings.title',
     helpKey: 'commands.appSettings.help',
     defaultBinding: 'Meta+Comma',
   }),

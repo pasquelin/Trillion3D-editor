@@ -518,7 +518,10 @@
       "withModels": "Maketleriyle birlikte",
       "sharedStages_one": "{{count, number}} nesne bu adımları izliyor, bu nesne dahil: bunları burada değiştirmek, bunları izleyecek her nesne için de değiştirir.",
       "sharedStages_many": "{{count, number}} nesne bu adımları izliyor, bu nesne dahil: bunları burada değiştirmek hepsi için değiştirir.",
-      "sharedStages_other": "{{count, number}} nesne bu adımları izliyor, bu nesne dahil: bunları burada değiştirmek hepsi için değiştirir."
+      "sharedStages_other": "{{count, number}} nesne bu adımları izliyor, bu nesne dahil: bunları burada değiştirmek hepsi için değiştirir.",
+      "build": "HLOD oluştur",
+      "rebuild": "HLOD’u yeniden oluştur",
+      "rebuildHint": "Sahnenin uzaktan görünen modellerini bu mesafelerle yeniden yapar. Arka planda çalışır: çalışmaya devam edebilirsiniz, ekranın altındaki satır ilerlemeyi gösterir."
     }
   }
 }

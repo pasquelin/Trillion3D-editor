@@ -19,7 +19,8 @@ import {
 } from '@/features/compile/hlodStages'
 import { gridCountsOf, streamingWaits } from '@/features/compile/loadingDistances'
 import { PartitionGrids, type GridEdits } from '@/features/compile/PartitionGrids'
-import { StreamingOffNote, SurfaceNote } from '@/features/compile/surfaceParts'
+import { isFinal, newestCompileOf, useCompileStore } from '@/features/compile/compileStore'
+import { BodyButton, StreamingOffNote, SurfaceNote } from '@/features/compile/surfaceParts'
 import { useGridNames } from '@/features/compile/useGridNames'
 import { HlodLayerFileField } from '@/features/hlod/HlodLayerFileField'
 import { isEngineChain, layerLevels } from '@/features/hlod/layerChain'
@@ -315,6 +316,34 @@ export function StageRows({ options, chain, rank, waits, id, endless, eyes }: St
 /** How long a forced stage's row stays gone before its view is let go: a layer read again. */
 const ROW_GONE_MS = 500
 
+/**
+ * The way to the scene's HLOD as it stands now, under its stages: offered once something changed
+ * since the last build — a distance, a building —, or before the first; gone while one runs, its
+ * row in the status line saying how far it is.
+ */
+function RebuildButton({ options }: { options: Options }) {
+  const { t } = useTranslation()
+  const world = useBuiltWorld(state => state.built)
+  const scene = useLevelStore(state => state.path)
+  const models = useLevelStore(state => state.level?.actors.some(one => one.kind === 'model'))
+  const running = useCompileStore(
+    state => newestCompileOf(state.jobs, job => job.source === scene && !isFinal(job)) !== null,
+  )
+  const changed =
+    world === null || world.stale.length > 0 || world.settings !== JSON.stringify(options)
+  if (!scene || !models || running || !changed) return null
+  return (
+    <div>
+      <BodyButton
+        surface="panel"
+        label={t(world === null ? 'details.hlod.build' : 'details.hlod.rebuild')}
+        hint={t('details.hlod.rebuildHint')}
+        onClick={() => act('level.buildHlod', { background: true }, 'ui')}
+      />
+    </div>
+  )
+}
+
 /** The scene's stages in Simple: its chain, or the engine's default one while it has none. */
 function SceneStages({ options, streamWaits }: { options: Options; streamWaits: string | null }) {
   const { t } = useTranslation()
@@ -379,6 +408,7 @@ function SceneStages({ options, streamWaits }: { options: Options; streamWaits: 
         disabled={waits !== null || !chain.complete}
         onChange={on => act('level.setHlodForever', { on }, 'ui')}
       />
+      <RebuildButton options={options} />
     </>
   )
 }
