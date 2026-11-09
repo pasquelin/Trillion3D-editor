@@ -32,6 +32,8 @@ export type CanvasHost = Pick<
   | 'fillLayer'
   | 'gradientLayer'
   | 'wandRegion'
+  | 'grownRegion'
+  | 'quickRegion'
   | 'fillMask'
   | 'applyMask'
   | 'invertMask'

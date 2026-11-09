@@ -11,7 +11,7 @@ import {
   type Layer,
 } from '@/engines/canvas/canvasState'
 import type { PaintSurface } from '@/engines/canvas/canvasEngineSupport1'
-import { paintRefusal, type PaintRefusal } from '@/engines/canvas/paintRule'
+import { paintRefusal, readRefusal, type PaintRefusal } from '@/engines/canvas/paintRule'
 import { selectsWith } from '@/engines/canvas/canvasTool'
 import { sameSize, type Size } from '@/engines/core/geometry'
 import { sameValues } from '@/helpers/objects'
@@ -206,7 +206,10 @@ export const maskRefusal = (layer: Layer | null): LayerRefusal | null =>
 export const moveRefusal = (layers: readonly Layer[]): Refused | null =>
   firstRefused(layers, layer => (layer.locked.position ? 'positionLocked' : null))
 
-/** The marquee an edit of the selection needs: `image.invertSelection`, `image.moveSelection`. */
+/**
+ * The marquee an edit of the selection needs: `image.invertSelection`, `image.moveSelection`,
+ * `image.modifySelection`, `image.growSelection`.
+ */
 export const selectionRefusal = (path: string): LayerRefusal | null =>
   selectionOf(useCanvasViews.getState(), path) ? null : 'noSelection'
 
@@ -344,6 +347,16 @@ const PICTURE_OPERATIONS = {
   },
   flatten: { action: 'image.flatten', rule: ({ state }) => flattenRefusal(state) },
   invertSelection: { action: 'image.invertSelection', rule: ({ path }) => selectionRefusal(path) },
+  modifySelection: { action: 'image.modifySelection', rule: ({ path }) => selectionRefusal(path) },
+  // Read off the active layer, unless the wand reads the picture as it is seen.
+  growSelection: {
+    action: 'image.growSelection',
+    rule: ({ path, state, layer }) =>
+      selectionRefusal(path) ??
+      (toolOf(useCanvasViews.getState(), path).sampleAll
+        ? null
+        : naming(layer, readRefusal(state, layer))),
+  },
   fill: {
     action: 'image.fill',
     rule: ({ state, layer, surface }) =>

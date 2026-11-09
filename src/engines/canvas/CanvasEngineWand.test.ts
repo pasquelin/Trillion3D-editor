@@ -20,6 +20,7 @@ import {
   stacked,
   VIEW_1_1,
 } from './canvasEngineTest-fixtures'
+import { DEFAULT_WAND } from './wand'
 
 /**
  * The magic wand against the Pixi double: which pixels it reads, what a click publishes and how
@@ -37,6 +38,9 @@ const HALVES = Array.from({ length: 16 }, (_, at) => (at % 4 < 2 ? RED : BLUE)).
 
 const small = (layers: Layer[]): CanvasState => ({ ...stacked(layers), width: 4, height: 4 })
 
+/** The wand without its anti-aliasing, so what it takes is the pixels it took, whole. */
+const HARD = { ...DEFAULT_WAND, antiAlias: false }
+
 type Keys = { shiftKey?: boolean; altKey?: boolean }
 
 /** The wand armed over the two halves, `selection` held, nothing published yet. */
@@ -46,6 +50,7 @@ async function wanding(
 ) {
   const harness = await mounted(small(layers), 'wand')
   harness.engine.setView(BARE)
+  harness.engine.setWand(HARD)
   harness.engine.setSelection(selection)
   canvasGpu().pixels = HALVES
   canvasGpu().sampled = []
@@ -111,7 +116,7 @@ describe('the magic wand', () => {
     canvasGpu().pixels = [RED, BLUE, RED, BLUE].flat()
     canvasGpu().sampled = []
 
-    const region = engine.wandRegion(null, { x: 2049, y: 2047 }, 32, true)
+    const region = engine.wandRegion(null, { x: 2049, y: 2047 }, HARD)
 
     expect(canvasGpu().sampled).toEqual([{ x: 1023, y: 1023, width: 2, height: 2 }])
     expect(region).toMatchObject({
@@ -172,7 +177,7 @@ describe('the magic wand', () => {
 
   it('takes every like colour of the layer with its tolerance wide open', async () => {
     const { engine, host, selections } = await wanding()
-    engine.setWand({ tolerance: 255, contiguous: false })
+    engine.setWand({ ...HARD, tolerance: 255, contiguous: false })
 
     await click(host, 0.5, 0.5)
 
@@ -208,6 +213,6 @@ describe('the magic wand', () => {
     await click(host, 0.5, 0.5)
 
     expect(selections).toEqual([])
-    expect(engine.wandRegion('group', { x: 0, y: 0 }, 32, true)).toBe('readNoPixels')
+    expect(engine.wandRegion('group', { x: 0, y: 0 }, HARD)).toBe('readNoPixels')
   })
 })

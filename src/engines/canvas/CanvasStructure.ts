@@ -1,13 +1,28 @@
-import { FillGradient, Graphics, type RenderTexture } from 'pixi.js'
+import {
+  BufferImageSource,
+  type Container,
+  FillGradient,
+  Graphics,
+  type RenderTexture,
+  Sprite,
+  Texture,
+} from 'pixi.js'
 import { newId } from '@/helpers/ids'
 import { inkOn, laidOn, type BrushTarget, type PaintSurface } from './canvasEngineSupport1'
 import type { Rect } from './canvasState'
 import { sameSize, type Point, type Size } from '../core/geometry'
-import { gradientSheet, type GradientInk } from './gradient'
+import {
+  gradientPixels,
+  gradientSheet,
+  reflectedLine,
+  type GradientInk,
+  type GradientKind,
+} from './gradient'
 import { selectionBounds } from './canvasSelection'
 import { mapRect, NO_MAP, shiftBy } from './layerSpace'
 import type { Carries } from './reframe'
-import { grownBy } from './tiles'
+import { gridOver } from './selectionOps'
+import { coveredBy, grownBy } from './tiles'
 import { bytesOf, copyOf, DEPARTED_BUDGET } from './canvasEngineSupport2'
 import type { PaintRefusal } from './paintRule'
 import { maskKey } from './compositor'
@@ -195,23 +210,24 @@ export abstract class CanvasStructure extends CanvasPicking {
     const target = this.aimedAt(layerId, surface, () => this.aim())
     if (typeof target === 'string') return target
     const ink = laidOn(this.landsOn(layerId, surface), color, this.background, target.keepsAlpha)
-    this.flood(target, frame, sheet => {
-      sheet.rect(frame.x, frame.y, frame.width, frame.height)
-      this.ink(sheet, ink, 1)
-    })
+    const sheet = new Graphics()
+    sheet.rect(frame.x, frame.y, frame.width, frame.height)
+    this.ink(sheet, ink, 1)
+    this.flood(target, frame, sheet)
+    sheet.destroy()
     return null
   }
 
   /**
-   * Lays a linear gradient over a layer — over the selection only, when there is one: `ink.from`
-   * at `line.from` to `ink.to` at `line.to`, each held flat past its end, at `ink.opacity` over
-   * what the layer holds. The gradient tool's release, or a call, aimed as `fillLayer` is, in the
-   * colours' greys on a mask. One history entry; a line of no length lays nothing. Why nothing was
-   * laid, or null.
+   * Lays a gradient over a layer — over the selection only, when there is one: `ink.from` at
+   * `line.from` to `ink.to` at `line.to`, each held flat past its end, at `ink.opacity` over what
+   * the layer holds; linear unless `line.kind` names another (`GradientKind`). The gradient tool's
+   * release, or a call, aimed as `fillLayer` is, in the colours' greys on a mask. One history
+   * entry; a line of no length lays nothing. Why nothing was laid, or null.
    */
   gradientLayer(
     layerId: string | null,
-    line: { from: Point; to: Point },
+    line: { from: Point; to: Point; kind?: GradientKind },
     ink: GradientInk,
     surface: PaintSurface = 'pixels',
   ): PaintRefusal | null {
@@ -219,35 +235,52 @@ export abstract class CanvasStructure extends CanvasPicking {
     if (!frame || this.gesture.kind !== 'none') return 'paintBusy'
     const target = this.aimedAt(layerId, surface, () => this.aim())
     if (typeof target === 'string') return target
-    const laid = gradientSheet(frame, line.from, line.to)
-    if (!laid) return null
+    if (line.from.x === line.to.x && line.from.y === line.to.y) return null
     const on = this.landsOn(layerId, surface)
-    const gradient = new FillGradient({
-      type: 'linear',
-      start: laid.start,
-      end: laid.end,
-      colorStops: [
-        { offset: 0, color: inkOn(on, ink.from) },
-        { offset: 1, color: inkOn(on, ink.to) },
-      ],
-      // In the sheet's own units, which are the document's: `local` would stretch it to the rect.
-      textureSpace: 'global',
-    })
-    this.flood(target, frame, sheet => {
-      if (laid.mirrored) sheet.scale.set(1, -1)
-      const { x, y, width, height } = laid.rect
-      sheet.rect(x, y, width, height)
-      sheet.fill({ fill: gradient, alpha: ink.opacity })
-    })
-    gradient.destroy()
+    const colours = { from: inkOn(on, ink.from), to: inkOn(on, ink.to), opacity: ink.opacity }
+    const kind = line.kind ?? 'linear'
+    const laid =
+      kind === 'linear' || kind === 'reflected'
+        ? linearSheet(frame, line, colours, kind)
+        : this.gradientPicture(frame, { ...line, kind }, colours)
+    if (!laid) return null
+    this.flood(target, frame, laid.sheet)
+    laid.drop()
     return null
   }
 
-  /** The gradient tool let go: from the foreground to the background, where the brush aims. */
+  /**
+   * A radial, angle or diamond gradient, which Pixi has no fill for: its pixels worked out over the
+   * part of the picture it can land on — the selection's box, or the whole — on cells no finer
+   * than the selections' (`gridOver`), and laid as a picture stretched over that part.
+   */
+  private gradientPicture(
+    frame: Rect,
+    line: { from: Point; to: Point; kind: GradientKind },
+    colours: GradientInk,
+  ): { sheet: Sprite; drop: () => void } | null {
+    const area = coveredBy(selectionBounds(this.selection) ?? frame, frame)
+    const grid = gridOver(area, frame)
+    if (!grid) return null
+    const cells = { width: grid.columns.count, height: grid.rows.count }
+    const resource = gradientPixels(line.kind, line, colours, area, cells)
+    const source = new BufferImageSource({ resource, ...cells, format: 'rgba8unorm' })
+    const sheet = new Sprite(new Texture({ source }))
+    sheet.position.set(area.x, area.y)
+    sheet.scale.set(area.width / cells.width, area.height / cells.height)
+    sheet.alpha = colours.opacity
+    return { sheet, drop: () => sheet.destroy({ texture: true, textureSource: true }) }
+  }
+
+  /** The gradient tool let go: as the bar sets it, where the brush aims. */
   protected commitGradient(from: Point, to: Point): void {
     this.overlay.invalidate()
-    const ink = { from: this.brush.color, to: this.background, opacity: this.brush.opacity }
-    this.gradientLayer(null, { from, to }, ink)
+    const { kind, reverse } = this.gradient
+    const [first, second] = reverse
+      ? [this.background, this.brush.color]
+      : [this.brush.color, this.background]
+    const ink = { from: first, to: second, opacity: this.brush.opacity }
+    this.gradientLayer(null, { from, to, kind }, ink)
   }
 
   /** The surface a fill or a gradient lands on: the one named with a layer, else the hand's. */
@@ -259,13 +292,56 @@ export abstract class CanvasStructure extends CanvasPicking {
    * One sheet over the whole document, cut to the selection by `commit`, as one history entry:
    * the tiles under the selection's box, or the document's, are kept for the undo.
    */
-  private flood(target: BrushTarget, frame: Rect, draw: (sheet: Graphics) => void): void {
+  private flood(target: BrushTarget, frame: Rect, sheet: Container): void {
     this.beginPixels(target)
-    const sheet = new Graphics()
-    draw(sheet)
     const box = selectionBounds(this.selection) ?? frame
     this.commit(target, [grownBy(mapRect(target.toSurface, box), 1)], sheet)
-    sheet.destroy()
     this.endPixels()
+  }
+}
+
+/**
+ * A linear or reflected gradient as Pixi lays it, over the whole document: a reflected one is a
+ * linear one from the mirror of its end, its stops second, first, second (`reflectedLine`).
+ */
+function linearSheet(
+  frame: Rect,
+  line: { from: Point; to: Point },
+  colours: GradientInk,
+  kind: 'linear' | 'reflected',
+): { sheet: Graphics; drop: () => void } | null {
+  const run = kind === 'reflected' ? reflectedLine(line.from, line.to) : line
+  const laid = gradientSheet(frame, run.from, run.to)
+  if (!laid) return null
+  const colorStops =
+    kind === 'reflected'
+      ? [
+          { offset: 0, color: colours.to },
+          { offset: 0.5, color: colours.from },
+          { offset: 1, color: colours.to },
+        ]
+      : [
+          { offset: 0, color: colours.from },
+          { offset: 1, color: colours.to },
+        ]
+  const gradient = new FillGradient({
+    type: 'linear',
+    start: laid.start,
+    end: laid.end,
+    colorStops,
+    // In the sheet's own units, which are the document's: `local` would stretch it to the rect.
+    textureSpace: 'global',
+  })
+  const sheet = new Graphics()
+  if (laid.mirrored) sheet.scale.set(1, -1)
+  const { x, y, width, height } = laid.rect
+  sheet.rect(x, y, width, height)
+  sheet.fill({ fill: gradient, alpha: colours.opacity })
+  return {
+    sheet,
+    drop: () => {
+      sheet.destroy()
+      gradient.destroy()
+    },
   }
 }

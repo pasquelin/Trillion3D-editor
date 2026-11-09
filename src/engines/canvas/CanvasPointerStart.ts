@@ -14,6 +14,8 @@ import { sizeOf } from './canvasEngineSupport1'
 import { isRetouch } from './retouch'
 import type { BrushTarget, PaintSurface } from './canvasEngineSupport1'
 import type { PaintRefusal } from './paintRule'
+import type { QuickMode } from './quickSelect'
+import type { WandOptions } from './wand'
 import type { HoverBox } from './canvasEngineSupport2'
 import type { Affine } from './layerSpace'
 import { CanvasHitArea } from './CanvasHitArea'
@@ -66,9 +68,10 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
   public abstract wandRegion(
     layerId: string | null,
     point: Point,
-    tolerance: number,
-    contiguous: boolean,
+    options: WandOptions,
   ): RasterSelection | PaintRefusal | null
+
+  protected abstract beginQuick(point: Point, mode: QuickMode): boolean
 
   protected readonly onPointerDown = (event: PointerEvent): void => {
     // A panel can be dragged or a sidebar collapsed without the host resizing; the start of a
@@ -127,6 +130,7 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
     else if (this.tool === 'crop') this.startCrop(point)
     else if (this.tool === 'select') this.startSelect(event, point)
     else if (this.tool === 'wand') this.selectColor(event, point)
+    else if (this.tool === 'quickSelect') this.startQuick(event, point)
     else this.startPaint(point)
   }
 
@@ -172,12 +176,20 @@ export abstract class CanvasPointerStart extends CanvasHitArea {
    * the selection selects too: dragging one is the marquee's, and the wand is aimed at a colour.
    */
   private selectColor(event: PointerEvent, point: Point): void {
-    const { tolerance, contiguous } = this.wand
-    const region = this.wandRegion(null, point, tolerance, contiguous)
+    const region = this.wandRegion(null, point, this.wand)
     if (typeof region === 'string') return
     const mode = modeFromKeys(event, this.selectionMode)
     const combined = combineSelections(this.selection, region, mode, this.documentSize())
     if (combined !== this.selection) this.publishSelection(combined)
+  }
+
+  /**
+   * A quick selection stroke: it adds to the selection unless ⌥ is held or the bar subtracts —
+   * the brush grows a selection, so a new one starts from a deselection rather than a mode.
+   */
+  private startQuick(event: PointerEvent, point: Point): void {
+    const mode = modeFromKeys(event, this.selectionMode) === 'subtract' ? 'subtract' : 'add'
+    if (this.beginQuick(point, mode)) this.gesture = { kind: 'quickSelect', from: point }
   }
 
   /** The bucket: the armed layer, or its mask, filled as `image.fill` fills it. */

@@ -471,12 +471,25 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   - **Sélection** : M le **Rectangle**, l'**Ellipse**, L le **Lasso**, W la **Baguette magique**
     (un clic prend sur le calque actif, tel qu'il s'affiche, la couleur cliquée et ses voisines à
     la **tolérance** près, 0 à 255 par canal, alpha compris ; **contiguë**, seule la zone d'un
-    seul tenant autour du clic, sinon tout le calque ; les deux dans la barre d'options). La barre
-    d'options choisit nouvelle, ajouter, soustraire ou intersection ; ⇧ au départ ajoute, ⌥
-    soustrait, les deux intersectent. Glisser dans la sélection la déplace (sauf à la baguette,
-    qui sélectionne toujours), les flèches aussi. ⌘A tout, Échap rien,
-    ⇧⌘I inverse. Le pinceau, la gomme, le tampon, le flou, la netteté, le pot et le dégradé
-    restent dans la sélection ;
+    seul tenant autour du clic, sinon tout le calque ; **lissage**, coché par défaut, un bord
+    adouci sur un pixel ; **échantillonner tous les calques**, l'image telle qu'elle s'affiche
+    plutôt que le calque actif ; tout cela dans la barre d'options), ⇧W la **Sélection rapide**
+    (un pinceau : chaque trait étend la sélection aux zones de couleur proche sous lui, jusqu'à
+    leurs bords ; ⌥ retire ; sa taille et l'échantillonnage dans la barre d'options ; Échap pour
+    repartir de rien). La barre d'options choisit nouvelle, ajouter, soustraire ou intersection ;
+    ⇧ au départ ajoute, ⌥ soustrait, les deux intersectent. Glisser dans la sélection la déplace
+    (sauf à la baguette et à la sélection rapide, qui sélectionnent toujours), les flèches aussi.
+    ⌘A tout, Échap rien, ⇧⌘I inverse. Le pinceau, la gomme, le tampon, le flou, la netteté, le pot,
+    le dégradé et Effacer restent dans la sélection. Une sélection **adoucie** (contour progressif,
+    lissage) les estompe le long de son bord ; ses fourmis suivent la ligne des pixels
+    sélectionnés à moitié ;
+  - **Modifier la sélection** (menu Image) : **Contour progressif** adoucit le bord, **Dilater** et
+    **Contracter** l'élargissent ou la rétrécissent (coins arrondis ; le bord de l'image reste
+    sélectionné), **Lisser** efface les miettes, bouche les trous et arrondit les angles, **Cadre**
+    garde une bande le long du bord. Tous prennent le **rayon** de la barre d'options d'un outil de
+    sélection (4 px au départ). Dilater, Contracter, Lisser et Cadre rendent un bord net :
+    adoucissez après. **Étendre** ajoute les pixels voisins de couleur proche, à la tolérance de la
+    baguette, un peu plus loin à chaque fois ; **Généraliser** ajoute tous ceux de l'image ;
   - **Forme** : U le **Rectangle**, ⇧U le **Trait**, A la **Flèche**, O l'**Ellipse**, le
     **Polygone** et l'**Étoile** (leurs pointes dans la barre d'options). Une forme est un calque
     qui reste modifiable (Détails). « Image… » est grisée : pas encore là ;
@@ -499,7 +512,10 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
     bord d'un détourage devient flou ; **Remplissage** : G le **Pot de peinture** (remplit
     le calque, ou la sélection), ⇧G le **Dégradé** (un glissement couvre le calque, ou la sélection, du premier
     plan au départ à l'arrière-plan à l'arrivée, à l'opacité du pinceau ; ⇧ pendant le
-    glissement le tient à 45°) ; I la **Pipette** (prend la couleur sous le pointeur ; avec ⌥,
+    glissement le tient à 45°. La barre d'options choisit **linéaire**, **radial** (des cercles
+    autour du départ), **angulaire** (un tour dans le sens inverse des aiguilles d'une montre),
+    **réfléchi** (en miroir des deux côtés du départ) ou **losange**, et **Inverser** échange les
+    deux couleurs) ; I la **Pipette** (prend la couleur sous le pointeur ; avec ⌥,
     celle d'arrière-plan).
   - En bas de la colonne, les **couleurs** comme dans Photoshop : le premier plan devant
     l'arrière-plan, un clic sur un carré ouvre le sélecteur (sa bulle donne la valeur) ; en
@@ -571,7 +587,7 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
 - **Menus** : le menu **Image** porte tous les outils, Nouveau calque, **Rotation et symétrie**
   (pivoter de 90° à gauche ou à droite, de 180°, symétrie de l'image ou des calques choisis),
   **Taille de l'image** (50 %, 200 %), Sélectionner tous les calques, Fusionner les calques (⌘E),
-  Aplatir, Inverser la sélection, Remplir, Effacer, Décaler, Appliquer et Abandonner le
+  Aplatir, Inverser la sélection, **Modifier la sélection**, Remplir, Effacer, Décaler, Appliquer et Abandonner le
   recadrage, Effacer les repères ; une ligne qui ne peut pas agir (remplir un calque verrouillé,
   un texte ou un groupe, aplatir un seul calque simple…) est grisée et dit pourquoi, et sa touche
   ne fait rien. Les touches simples (lettres, flèches) agissent sur l'image depuis n'importe où,
@@ -618,10 +634,11 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   `removeLayer`, `duplicateLayer`, `renameLayer`, `moveLayer`, `setLayer`,
   `mergeDown`, `flatten`, `groupLayers`, `ungroupLayer`, `selectLayers` ; `layerIds` pour
   plusieurs, les calques choisis par défaut, `selectedLayerIds` dans `image.get`), sélection
-  (`image.select`, `selectColor`, `selectAll`,
-  `deselect`, `invertSelection`, `moveSelection`), couleurs (`image.setColors`, `swapColors`,
+  (`image.select`, `selectColor` avec `antiAlias` et `sampleAll`, `quickSelect`, `selectAll`,
+  `deselect`, `invertSelection`, `moveSelection`, `modifySelection`, `growSelection` ;
+  `softSelection` dans `image.get` dit si la sélection est adoucie), couleurs (`image.setColors`, `swapColors`,
   `resetColors`), dessin (`image.fill`, `gradient`, `pickColor`, `nudge`,
-  `addText`, `setText`, `addShape`, `setShape`), cadre (`image.crop`, `cancelCrop`,
+  `addText`, `setText`, `addShape`, `setShape` ; `gradient` prend `kind` et `reverse`), cadre (`image.crop`, `cancelCrop`,
   `resizeCanvas`, `clearGuides`), masques (`image.addMask`, `setMask`, `invertMask`,
   `applyMask`, `deleteMask`), réglages (`image.addLayer` avec `adjustment`, `image.setAdjustment`),
   vue (`image.zoom`, `setView`), rotation, symétrie et taille (`image.rotate`, `flip`,

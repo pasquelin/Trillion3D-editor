@@ -9,7 +9,8 @@ import {
 } from 'pixi.js'
 import { layerById, type CanvasState, type Layer, type Rect, WHITE } from './canvasState'
 import { drawSelectionStencil } from './selectionStencil'
-import type { CanvasSelection } from './canvasSelection'
+import { isSoftSelection, type CanvasSelection } from './canvasSelection'
+import { dropSelectionSprite, selectionSprite } from './selectionMask'
 import { compose, invert, type Affine } from './layerSpace'
 import { maskKey } from './compositor'
 import { BLEND_BY_MODE, blobOf, PNG, type PictureEncoding } from './canvasEngineSupport1'
@@ -134,16 +135,22 @@ export abstract class CanvasPixels extends CanvasBrush {
 
     const sheet = new Graphics()
     // Black over the whole document, then the region in white: the mask reads its red channel,
-    // so black hides and white reveals, exactly as painting into it by hand does.
+    // so black hides and white reveals, exactly as painting into it by hand does. A soft
+    // selection is laid as its cells, white as far as each is taken: its edge hides by degrees.
     sheet.rect(0, 0, this.state.width, this.state.height)
     sheet.fill({ color: 0x000000 })
-    drawSelectionStencil(sheet, selection, WHITE)
+    const soft = isSoftSelection(selection) ? selectionSprite(selection) : null
+    if (!soft) drawSelectionStencil(sheet, selection, WHITE)
+    const laid = new Container()
+    laid.addChild(sheet, ...(soft ? [soft] : []))
 
     renderer.render({
-      container: this.inSurfaceSpace(toSurface, sheet),
+      container: this.inSurfaceSpace(toSurface, laid),
       target: mask.texture,
       clear: true,
     })
+    if (soft) dropSelectionSprite(soft)
+    laid.destroy()
     sheet.destroy()
     this.wrote(maskKey(layerId))
     this.render()

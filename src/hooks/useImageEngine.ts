@@ -41,8 +41,17 @@ function pushSession(path: string, now: Views, before: Views | null): void {
     engine.setTool(armed)
   }
   if (!was || tool.selectionMode !== was.selectionMode) engine.setSelectionMode(tool.selectionMode)
-  if (!was || tool.tolerance !== was.tolerance || tool.contiguous !== was.contiguous)
-    engine.setWand({ tolerance: tool.tolerance, contiguous: tool.contiguous })
+  const { tolerance, contiguous, antiAlias, sampleAll } = tool
+  if (
+    !was ||
+    tolerance !== was.tolerance ||
+    contiguous !== was.contiguous ||
+    antiAlias !== was.antiAlias ||
+    sampleAll !== was.sampleAll
+  )
+    engine.setWand({ tolerance, contiguous, antiAlias, sampleAll })
+  if (!was || tool.gradient !== was.gradient || tool.reverse !== was.reverse)
+    engine.setGradient({ kind: tool.gradient, reverse: tool.reverse })
   if (!was || tool.strength !== was.strength) engine.setStrength(tool.strength)
   if (!was || tool.brush !== was.brush) engine.setBrush(tool.brush)
   if (!was || tool.background !== was.background) engine.setBackground(tool.background)

@@ -377,9 +377,10 @@ describe('selecting by colour', () => {
     await act('image.selectColor', { x: 1.5, y: 2, tolerance: 0, contiguous: true })
 
     expect(answer).toMatchObject({ selection: { x: 0, y: 0, width: 4, height: 4 } })
+    const wand = { antiAlias: true, sampleAll: false }
     expect(called('wandRegion')).toEqual([
-      ['layer-1', { x: 1, y: 2 }, 10, false],
-      ['layer-1', { x: 1.5, y: 2 }, 0, true],
+      ['layer-1', { x: 1, y: 2 }, { ...wand, tolerance: 10, contiguous: false }],
+      ['layer-1', { x: 1.5, y: 2 }, { ...wand, tolerance: 0, contiguous: true }],
     ])
     expect(steps()).toBe(0)
   })
@@ -444,7 +445,9 @@ describe('what the drawing tools do', () => {
     await expect(act('image.fill', { layerId })).rejects.toThrow(/text or a shape/)
 
     expect(called('fillLayer')).toEqual([[layerId, 0xff0000, 'mask']])
-    expect(called('gradientLayer')).toEqual([[layerId, line, expect.anything(), 'mask']])
+    expect(called('gradientLayer')).toEqual([
+      [layerId, { ...line, kind: 'linear' }, expect.anything(), 'mask'],
+    ])
   })
 
   // A drag by hand in the tab no longer turns an agent away: its call lands once the hand lets go.
@@ -490,9 +493,10 @@ describe('what the drawing tools do', () => {
     await act('image.gradient', line)
     await act('image.gradient', { ...line, foreground: '#00ff00', opacity: 0.25 })
 
+    const linear = { ...line, kind: 'linear' }
     expect(called('gradientLayer')).toEqual([
-      ['layer-1', line, { from: 0xff0000, to: 0x0000ff, opacity: 1 }, 'pixels'],
-      ['layer-1', line, { from: 0x00ff00, to: 0x0000ff, opacity: 0.25 }, 'pixels'],
+      ['layer-1', linear, { from: 0xff0000, to: 0x0000ff, opacity: 1 }, 'pixels'],
+      ['layer-1', linear, { from: 0x00ff00, to: 0x0000ff, opacity: 0.25 }, 'pixels'],
     ])
   })
 

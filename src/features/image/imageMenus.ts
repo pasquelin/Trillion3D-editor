@@ -31,9 +31,18 @@ import {
   mdiVectorLine,
   mdiBorderNoneVariant,
   mdiExport,
+  mdiArrowCollapse,
+  mdiArrowExpand,
+  mdiArrowExpandAll,
+  mdiBorderOutside,
+  mdiFeather,
+  mdiSelectColor,
+  mdiSelectionEllipseArrowInside,
+  mdiSquareRoundedOutline,
 } from '@mdi/js'
 import type { CommandId } from '@shared/domain/command'
 import { ADJUSTMENT_KINDS, layerById } from '@/engines/canvas/canvasState'
+import type { Refinement } from '@/engines/canvas/selectionRefine'
 import { frontPathOf } from '@/features/shell/documents'
 import { followAll, type Followed } from '@/features/shell/frontVerbs'
 import type { MenuDef, MenuEntry, MenuRowEntry, MenuSubmenuEntry } from '@/features/shell/menus'
@@ -174,6 +183,15 @@ const flipRow = (
     input: { axis },
   })
 
+/** Image › Modify the selection, in Photoshop's order, each with its glyph and its words. */
+const MODIFY_ROWS: readonly [how: Refinement, icon: string, label: string, help: string][] = [
+  ['feather', mdiFeather, 'imageMenu.featherSelection', 'imageMenu.featherSelectionHint'],
+  ['expand', mdiArrowExpand, 'imageMenu.expandSelection', 'imageMenu.expandSelectionHint'],
+  ['contract', mdiArrowCollapse, 'imageMenu.contractSelection', 'imageMenu.contractSelectionHint'],
+  ['smooth', mdiSquareRoundedOutline, 'imageMenu.smoothSelection', 'imageMenu.smoothSelectionHint'],
+  ['border', mdiBorderOutside, 'imageMenu.borderSelection', 'imageMenu.borderSelectionHint'],
+]
+
 /** How far ⇧ and an arrow move, as in every image editor. */
 const FAR = 10
 
@@ -267,6 +285,29 @@ export const IMAGE_MENU: MenuDef = {
     operationRow('flatten', { binding: 'canvas.flatten', icon: mdiLayersTripleOutline }),
     sep,
     operationRow('invertSelection', { binding: 'canvas.invertSelection', icon: mdiSelectInverse }),
+    // Photoshop's Select › Modify, Grow and Similar: by the bar's radius, at the wand's tolerance.
+    {
+      type: 'submenu',
+      label: 'imageMenu.modifySelection',
+      icon: mdiSelectionEllipseArrowInside,
+      entries: [
+        ...MODIFY_ROWS.map(([how, icon, label, help]) =>
+          operationRow('modifySelection', { label, help, icon, input: { how } }),
+        ),
+        operationRow('growSelection', {
+          label: 'imageMenu.growSelection',
+          help: 'imageMenu.growSelectionHint',
+          icon: mdiArrowExpandAll,
+          input: { contiguous: true },
+        }),
+        operationRow('growSelection', {
+          label: 'imageMenu.similarSelection',
+          help: 'imageMenu.similarSelectionHint',
+          icon: mdiSelectColor,
+          input: { contiguous: false },
+        }),
+      ],
+    },
     operationRow('fill', { binding: 'canvas.fill', icon: mdiFormatColorFill }),
     operationRow('fill', {
       binding: 'canvas.clear',

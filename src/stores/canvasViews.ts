@@ -17,6 +17,8 @@ import {
 } from '@/engines/canvas/canvasState'
 import type { SelectionMode } from '@/engines/canvas/selectionOps'
 import { DEFAULT_WAND } from '@/engines/canvas/wand'
+import { DEFAULT_GRADIENT, type GradientKind } from '@/engines/canvas/gradient'
+import { DEFAULT_MODIFY } from '@/engines/canvas/selectionRefine'
 import { DEFAULT_STRENGTH } from '@/engines/canvas/retouch'
 import {
   DEFAULT_VIEW,
@@ -47,6 +49,19 @@ type CanvasToolState = {
   tolerance: number
   /** Whether the wand takes only what touches the click, or every such colour of the layer. */
   contiguous: boolean
+  /** Whether the wand's edge is softened a pixel wide. */
+  antiAlias: boolean
+  /** Whether the wand and the quick selection read the picture as seen, not the active layer. */
+  sampleAll: boolean
+  /** Which gradient the gradient tool lays. */
+  gradient: GradientKind
+  /** Whether the gradient runs from the background colour to the foreground. */
+  reverse: boolean
+  /**
+   * How far Image › Modify the selection reaches, in picture pixels: the feather's radius, the
+   * distance of an expansion or a contraction, the smoothing's radius, the border's width.
+   */
+  modifyBy: number
   /** How hard the blur and sharpen brushes work, 0 to 1. */
   strength: number
   /**
@@ -73,6 +88,9 @@ const DEFAULT_TOOL: CanvasToolState = {
   selectionMode: 'replace',
   sides: DEFAULT_SHAPE_SIDES,
   ...DEFAULT_WAND,
+  gradient: DEFAULT_GRADIENT.kind,
+  reverse: DEFAULT_GRADIENT.reverse,
+  modifyBy: DEFAULT_MODIFY,
   strength: DEFAULT_STRENGTH,
   background: WHITE,
   paintsMask: false,
@@ -122,7 +140,17 @@ type CanvasViewsState = {
     options: Partial<
       Pick<
         CanvasToolState,
-        'selectionMode' | 'sides' | 'tolerance' | 'contiguous' | 'strength' | 'paintsMask'
+        | 'selectionMode'
+        | 'sides'
+        | 'tolerance'
+        | 'contiguous'
+        | 'antiAlias'
+        | 'sampleAll'
+        | 'gradient'
+        | 'reverse'
+        | 'modifyBy'
+        | 'strength'
+        | 'paintsMask'
       >
     >,
   ) => void

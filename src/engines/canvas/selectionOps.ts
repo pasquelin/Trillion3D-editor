@@ -105,16 +105,23 @@ function changedBy(
   }
 }
 
-/** `other` laid into `cells`, cell by cell; one loop per mode, so no cell asks which. */
+/**
+ * `other` laid into `cells`, cell by cell; one loop per mode, so no cell asks which. The more taken
+ * of the two for a union, the less for an overlap, and what `other` leaves of a cell for a
+ * subtraction: on hard cells (`FULL` or 0) the bitwise or, and and and-not, and on a feathered
+ * edge a fade that stays a fade.
+ */
 function merge(
   cells: Uint8Array,
   other: Uint8Array,
   mode: Exclude<SelectionMode, 'replace'>,
 ): void {
   const count = cells.length
-  if (mode === 'add') for (let at = 0; at < count; at += 1) cells[at] |= other[at]
-  else if (mode === 'intersect') for (let at = 0; at < count; at += 1) cells[at] &= other[at]
-  else for (let at = 0; at < count; at += 1) cells[at] &= ~other[at]
+  if (mode === 'add')
+    for (let at = 0; at < count; at += 1) cells[at] = Math.max(cells[at], other[at])
+  else if (mode === 'intersect')
+    for (let at = 0; at < count; at += 1) cells[at] = Math.min(cells[at], other[at])
+  else for (let at = 0; at < count; at += 1) cells[at] = Math.min(cells[at], FULL - other[at])
 }
 
 /** Everything the selection leaves out, inside the document. Nothing selected has no inverse. */
@@ -137,7 +144,7 @@ export function cellsOver(size: Size): Size | null {
 }
 
 /**
- * `cells` (`FULL` or 0, `cellsOver(size)` of them, row by row) as a selection: cut down to the box
+ * `cells` (0 to `FULL`, `cellsOver(size)` of them, row by row) as a selection: cut down to the box
  * they fill, null when none is taken.
  */
 export function selectionOfCells(cells: Uint8Array, size: Size): RasterSelection | null {
@@ -145,11 +152,26 @@ export function selectionOfCells(cells: Uint8Array, size: Size): RasterSelection
   return grid && cropped(cells, grid)
 }
 
+/**
+ * The other way: a selection laid over the whole picture's cells (`cellsOver`), as the wand reads
+ * a layer — what the selections grown from colour start from. Null for no picture.
+ */
+export function cellsOfSelection(selection: CanvasSelection, size: Size): Uint8Array | null {
+  const grid = wholeGrid(size)
+  if (!grid) return null
+  return selection
+    ? rasterize(selection, grid)
+    : new Uint8Array(grid.columns.count * grid.rows.count)
+}
+
 function wholeGrid(size: Size): Grid | null {
   return gridOver({ x: 0, y: 0, width: size.width, height: size.height }, size)
 }
 
-/** What a selected cell holds; 0 is a cell left out. The wand's cells hold the same. */
+/**
+ * What a selected cell holds; 0 is a cell left out, and what lies between is partly taken — a
+ * feathered edge. The wand's cells hold the same.
+ */
 export const FULL = 255
 
 /**
@@ -159,18 +181,25 @@ export const FULL = 255
  */
 const MAX_CELLS = 2048 * 2048
 
+/**
+ * How many pixels a cell of a grid laid over `area` spans: one up to the cap, more past it — what
+ * a margin counted in cells is turned into pixels by.
+ */
+export const cellSpan = (area: Rect): number =>
+  Math.max(1, Math.sqrt((Math.max(0, area.width) * Math.max(0, area.height)) / MAX_CELLS))
+
 /** One side of the grid: `count` cells across `extent` pixels from `start`. */
 type Side = { start: number; extent: number; count: number }
 
 /** A region of the document cut into cells: `columns` along x, `rows` along y. */
-type Grid = { columns: Side; rows: Side }
+export type Grid = { columns: Side; rows: Side }
 
 /**
  * `area` in whole pixels, cut to the document — which no selection reaches past — and into cells,
  * one per pixel while the cap allows: their lines then fall on the pixels' own. Null when nothing
  * of it is left.
  */
-function gridOver(area: Rect, size: Size): Grid | null {
+export function gridOver(area: Rect, size: Size): Grid | null {
   const { x, y, width, height } = coveredBy(area, size)
   if (!(width > 0 && height > 0)) return null
   const shrink = Math.min(1, Math.sqrt(MAX_CELLS / (width * height)))
@@ -192,7 +221,7 @@ function lineAt(side: Side, index: number): number {
  * The cells whose CENTRE the selection holds, one scanline at a time: a span per row is filled
  * natively, where a test per cell would cost a call each for four million of them.
  */
-function rasterize(selection: NonNullable<CanvasSelection>, grid: Grid): Uint8Array {
+export function rasterize(selection: NonNullable<CanvasSelection>, grid: Grid): Uint8Array {
   const cells = new Uint8Array(grid.columns.count * grid.rows.count)
   if (selection.kind === 'raster') {
     sampleRaster(cells, selection, grid)
@@ -268,7 +297,7 @@ function lassoSpans(points: readonly Point[]): Spans {
   }
 }
 
-/** A raster read at each cell's centre, as `selectionHolds` reads it at a point. */
+/** A raster read at each cell's centre, how much it takes there kept: a soft edge stays soft. */
 function sampleRaster(cells: Uint8Array, source: RasterSelection, grid: Grid): void {
   const { bounds, width, height, alpha } = source
   if (width <= 0 || height <= 0 || bounds.width <= 0 || bounds.height <= 0) return
@@ -284,29 +313,42 @@ function sampleRaster(cells: Uint8Array, source: RasterSelection, grid: Grid): v
       const x = lineAt(columns, column + 0.5)
       const sourceColumn = Math.floor(((x - bounds.x) / bounds.width) * width)
       if (sourceColumn < 0 || sourceColumn >= width) continue
-      if (alpha[sourceRow * width + sourceColumn] > 0) cells[row * columns.count + column] = FULL
+      cells[row * columns.count + column] = alpha[sourceRow * width + sourceColumn]
     }
   }
 }
 
+/** The first cell of `[from, to)` taken at all, or -1: a loop, a soft edge being any value. */
+function firstTaken(cells: Uint8Array, from: number, to: number): number {
+  for (let at = from; at < to; at += 1) if (cells[at] !== 0) return at
+  return -1
+}
+
+/** The last cell of `[from, to)` taken at all, or -1. */
+function lastTaken(cells: Uint8Array, from: number, to: number): number {
+  for (let at = to - 1; at >= from; at -= 1) if (cells[at] !== 0) return at
+  return -1
+}
+
 /**
- * The cells cut down to the box they fill, so the selection's bounds say where it is — what the
- * brush clips against first, and what a moved selection is snapped by. `null` when none is left.
+ * The cells cut down to the box they fill — partly taken ones included — so the selection's
+ * bounds say where it is: what the brush clips against first, and what a moved selection is
+ * snapped by. `null` when none is left.
  */
-function cropped(cells: Uint8Array, grid: Grid): RasterSelection | null {
+export function cropped(cells: Uint8Array, grid: Grid): RasterSelection | null {
   const { columns, rows } = grid
   let top = -1
   let bottom = -1
   let left = columns.count
   let right = -1
   for (let row = 0; row < rows.count; row += 1) {
-    const line = cells.subarray(row * columns.count, (row + 1) * columns.count)
-    const first = line.indexOf(FULL)
+    const from = row * columns.count
+    const first = firstTaken(cells, from, from + columns.count)
     if (first < 0) continue
     if (top < 0) top = row
     bottom = row
-    left = Math.min(left, first)
-    right = Math.max(right, line.lastIndexOf(FULL))
+    left = Math.min(left, first - from)
+    right = Math.max(right, lastTaken(cells, from, from + columns.count) - from)
   }
   if (top < 0) return null
 

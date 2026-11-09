@@ -14,20 +14,11 @@ import type { Point } from '../core/geometry'
 import { dabSpacing } from './brush'
 import { isRetouch } from './retouch'
 import { createRetouch, type Rework } from './retouchFilter'
-import { brushRect, coveredBy, grownBy } from './tiles'
+import { brushRect, coveredBy, enclosing, grownBy } from './tiles'
 import { laidOn, type BrushTarget } from './canvasEngineSupport1'
 import { grownTo, readInto, type Locking, type Sampling } from './canvasEngineSupport2'
 import { matrixOf } from './CanvasDocument'
-import { CanvasInput } from './CanvasInput'
-
-/** The smallest box holding all of `boxes`. */
-function enclosing(boxes: readonly Rect[]): Rect {
-  const x = Math.min(...boxes.map(box => box.x))
-  const y = Math.min(...boxes.map(box => box.y))
-  const right = Math.max(...boxes.map(box => box.x + box.width))
-  const bottom = Math.max(...boxes.map(box => box.y + box.height))
-  return { x, y, width: right - x, height: bottom - y }
-}
+import { CanvasSoftCut } from './CanvasSoftCut'
 
 /** What one pass of a sampling stroke works with: where it reads and writes, and its points. */
 type SampledDab = {
@@ -38,7 +29,7 @@ type SampledDab = {
   points: readonly Point[]
 }
 
-export abstract class CanvasSelectionDrawing extends CanvasInput {
+export abstract class CanvasSelectionDrawing extends CanvasSoftCut {
   /**
    * A fast drag delivers a handful of `pointermove` for a long distance; drawing only at those
    * points leaves a dotted line. One dab every quarter-radius closes it.
@@ -333,6 +324,7 @@ export abstract class CanvasSelectionDrawing extends CanvasInput {
     // layer covers a different set of them than its document-space box suggests.
     for (const box of covered) this.patches?.touch(box)
     const locked = target.keepsAlpha ? this.keepAlpha(renderer, target, covered) : null
+    const softened = this.softBefore(renderer, target, covered)
 
     // `clear: false`, or every dab would wipe the stroke that came before it. And `target`,
     // not the `renderTexture` option, which v8 deprecated.
@@ -342,6 +334,7 @@ export abstract class CanvasSelectionDrawing extends CanvasInput {
       clear: false,
     })
     if (locked) this.putAlphaBack(renderer, target, locked)
+    if (softened) this.softAfter(renderer, target, softened)
     return true
   }
 

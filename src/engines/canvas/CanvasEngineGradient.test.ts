@@ -3,6 +3,7 @@ import '@/testing/setup-fixtures'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_BRUSH } from './brush'
 import { greyOf } from './canvasEngineSupport1'
+import type { GradientKind } from './gradient'
 import { DEFAULT_CANVAS, pixelLayer, type CanvasState } from './canvasState'
 import {
   canvasGpu,
@@ -14,6 +15,7 @@ import {
   press,
   release,
   stacked,
+  type Placed,
 } from './canvasEngineTest-fixtures'
 
 /**
@@ -211,5 +213,103 @@ describe('the gradient tool', () => {
       ]),
     )
     expect(rings).toEqual([])
+  })
+})
+
+describe('the other kinds of gradient', () => {
+  /** The sprite a gradient Pixi has no fill for is laid as, and the picture it draws. */
+  function pictureLaid(): { sheet: Placed; pixels: Uint8Array } {
+    const sheet = canvasGpu().sprites.find(sprite => {
+      const texture = sprite.texture
+      return typeof texture === 'object' && texture !== null && 'source' in texture
+    })
+    // What the double's `Texture` keeps of its source: the `BufferImageSource` it was built on.
+    const source = (sheet?.texture as { source?: { resource: Uint8Array } } | undefined)?.source
+    if (!sheet || !source) throw new Error('no picture laid')
+    return { sheet, pixels: source.resource }
+  }
+
+  it('lays a radial one as a picture of the document, at the brush’s opacity', async () => {
+    const { engine, host, patches } = await armed()
+    engine.setGradient({ kind: 'radial', reverse: false })
+    canvasGpu().sprites = []
+
+    press(host, 512, 512)
+    drag(host, 612, 512)
+    release(612, 512)
+
+    expect(canvasGpu().gradients).toHaveLength(0)
+    const { sheet, pixels } = pictureLaid()
+    expect(sheet.position).toMatchObject({ x: 0, y: 0 })
+    expect(sheet.alpha).toBe(0.5)
+    // Red at the centre, blue a hundred pixels off and beyond.
+    const at = (x: number, y: number) => [
+      ...pixels.subarray((y * 1024 + x) * 4, (y * 1024 + x) * 4 + 4),
+    ]
+    // A pixel's centre is half a pixel off the press either way: all but red.
+    expect(at(512, 512)[0]).toBeGreaterThan(250)
+    expect(at(512, 512)[2]).toBeLessThan(5)
+    expect(at(512, 700)).toEqual([0, 0, 255, 255])
+    expect(patches).toHaveLength(1)
+  })
+
+  it('lays only over the selection’s box, its cut left to the selection', async () => {
+    const { engine, host } = await armed()
+    engine.setGradient({ kind: 'diamond', reverse: false })
+    engine.setSelection({ kind: 'rect', rect: { x: 100, y: 200, width: 50, height: 40 } })
+    canvasGpu().sprites = []
+
+    press(host, 120, 220)
+    drag(host, 140, 220)
+    release(140, 220)
+
+    const { sheet, pixels } = pictureLaid()
+    expect(sheet.position).toMatchObject({ x: 100, y: 200 })
+    expect(pixels).toHaveLength(50 * 40 * 4)
+  })
+
+  it('lays a reflected one as Pixi’s linear, mirrored about its start', async () => {
+    const { engine, host } = await armed()
+    engine.setGradient({ kind: 'reflected', reverse: false })
+
+    press(host, 300, 200)
+    drag(host, 400, 200)
+    release(400, 200)
+
+    expect(canvasGpu().gradients[0]?.options).toMatchObject({
+      start: { x: 200, y: 200 },
+      end: { x: 400, y: 200 },
+      colorStops: [
+        { offset: 0, color: BLUE },
+        { offset: 0.5, color: RED },
+        { offset: 1, color: BLUE },
+      ],
+    })
+  })
+
+  it('runs from the background to the foreground reversed', async () => {
+    const { engine, host } = await armed()
+    engine.setGradient({ kind: 'linear', reverse: true })
+
+    press(host, 100, 200)
+    drag(host, 300, 200)
+    release(300, 200)
+
+    expect(canvasGpu().gradients[0]?.options.colorStops).toEqual([
+      { offset: 0, color: BLUE },
+      { offset: 1, color: RED },
+    ])
+  })
+
+  it('lays the kind a call names, whatever the tool holds', async () => {
+    const { engine } = await armed()
+    canvasGpu().sprites = []
+    const kind: GradientKind = 'angle'
+    const line = { from: { x: 0, y: 0 }, to: { x: 10, y: 0 }, kind }
+
+    expect(engine.gradientLayer(null, line, { from: RED, to: BLUE, opacity: 1 })).toBeNull()
+
+    expect(canvasGpu().gradients).toHaveLength(0)
+    expect(pictureLaid().sheet.alpha).toBe(1)
   })
 })
