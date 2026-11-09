@@ -35,6 +35,10 @@ function glbFile(material = 'Wood'): Uint8Array {
 }
 
 const rebuilt = vi.fn()
+
+/** The line a person reads of a save that failed. */
+const failedLine = (saving: Awaited<ReturnType<typeof saveDocument>>): string | null =>
+  saving.saved ? null : failedSaveLine(saving.failure)
 /** Why a compile cannot run now, when it cannot. */
 let refusal: string | null = null
 
@@ -175,16 +179,32 @@ describe("a model's edits, written into its source", () => {
   })
 
   // ⌘S in the character tab: the person reads it in their language, not the agent's sentence.
-  it('tell a person whose ⌘S found its own model not recompiled, in their words', async () => {
+  it('tell a person whose ⌘S found its own model not recompiled, in their words, with why', async () => {
     rebuilt.mockImplementation(() => {
       throw new Error('no compiler here')
     })
 
-    const saving = await saveDocument('character', MODEL, 'menu')
+    const line = failedLine(await saveDocument('character', MODEL, 'menu'))
 
-    const line = saving.saved ? null : failedSaveLine(saving.failure)
-    expect(line).toContain(i18n.t('character.material.notRecompiled', { model: MODEL }))
+    const reason = 'Source written, not recompiled (compile.rebuild asks again): no compiler here'
+    expect(line).toContain(i18n.t('character.material.notRecompiled', { model: MODEL, reason }))
     expect(line).not.toMatch(/compile\.wait/)
+    // No other model made from that source: none said to compile.
+    expect(line).not.toContain(i18n.t('character.material.othersRecompiled'))
+  })
+
+  it('tell the person the other models compile again, when one does', async () => {
+    await fs.write('Levels/CrateHi/.compile.json', JSON.stringify({ source: SOURCE }))
+    await fs.write('Levels/CrateHi/native/full/manifest.json', '{}')
+    rebuilt.mockImplementation((model: string) => {
+      if (model === 'Models/Crate') throw new Error('no compiler here')
+      return { id: 'job-hi' }
+    })
+
+    const line = failedLine(await saveDocument('character', MODEL, 'menu'))
+
+    expect(line).toContain(i18n.t('character.material.othersRecompiled'))
+    await fs.remove('Levels/CrateHi')
   })
 
   it('write nothing when the source no longer holds the material', async () => {

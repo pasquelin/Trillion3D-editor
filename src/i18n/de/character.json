@@ -305,7 +305,8 @@
         "blend": "Mischung"
       },
       "blendAfterSave": "Der Wechsel in die Mischung oder aus ihr heraus wird nach dem Speichern (⌘S) angezeigt, das das Modell neu kompiliert.",
-      "notRecompiled": "{{model}} wurde nicht erneut kompiliert: Seine Materialien sind in seine Quelle geschrieben, aber die Szene und die exportierten Spiele behalten das alte Modell. Die anderen Modelle aus dieser Quelle werden erneut kompiliert; ⌘S versucht es erneut."
+      "notRecompiled": "{{model}} wurde nicht neu kompiliert ({{reason}}): Seine Materialien sind in seine Quelle geschrieben, aber die Szene und die exportierten Spiele behalten bis zur nächsten Kompilierung das alte Modell. ⌘S versucht es erneut.",
+      "othersRecompiled": "Die anderen Modelle aus dieser Quelle werden neu kompiliert."
     }
   }
 }

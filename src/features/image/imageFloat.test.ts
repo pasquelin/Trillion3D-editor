@@ -2,10 +2,12 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { encodeFloatPicture } from '@shared/domain/floatPicture'
 import { exrFromPicture, plainExrLayout, type ExrLayout } from '@shared/domain/openExr'
+import type { BlendMode } from '@shared/domain/canvasBlend'
 import { encodeRgbe } from '@shared/domain/rgbe'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { addLayer, setEntry } from '@/engines/canvas/commands'
 import { pixelLayer } from '@/engines/canvas/canvasState'
+import { defaultStyle } from '@/engines/canvas/layerStyles'
 import { DOCUMENT_KIND_SPECS } from '@/features/document/documentKinds'
 import { i18n } from '@/i18n/i18n'
 import { canvasEntryOf, forgetCanvas, markCanvasReady, runCanvasCommand } from '@/stores/canvases'
@@ -310,6 +312,34 @@ describe('what a float picture refuses', () => {
         angle: 30,
       }),
     ).toMatch(/A colorOverlay reads .*, not angle/)
+  })
+
+  // A sky that came with one is never stuck with it: only a change bringing one in is refused.
+  it('lets an old style in screen be edited around, switched off and removed', async () => {
+    await opened(SKY)
+    const blend: BlendMode = 'screen'
+    const screen = { ...defaultStyle('colorOverlay'), blend }
+    runCanvasCommand(SKY, {
+      id: 'opened with it',
+      apply: state => ({
+        ...state,
+        layers: state.layers.map(layer => ({ ...layer, styles: { colorOverlay: screen } })),
+      }),
+      revert: state => state,
+    })
+    const styles = () => canvasEntryOf(SKY)?.state.layers[0]?.styles
+
+    await act('image.setLayerStyle', { path: SKY, style: 'dropShadow', distance: 8 })
+    await act('image.setLayerStyle', { path: SKY, style: 'colorOverlay', enabled: false })
+    expect(
+      await refused('image.setLayerStyle', { path: SKY, style: 'colorOverlay', enabled: true }),
+    ).toMatch(
+      /colorOverlay would blend in screen.*\(blend\), or remove it \(image\.removeLayerStyle\)/,
+    )
+    await act('image.removeLayerStyle', { path: SKY, style: 'colorOverlay' })
+
+    expect(Object.keys(styles() ?? {})).toEqual(['dropShadow'])
+    expect(styles()?.dropShadow?.distance).toBe(8)
   })
 
   it('takes the blurs, and refuses the filters that read tones under 1', async () => {

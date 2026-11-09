@@ -4,7 +4,7 @@ import { compiledModelOf } from './compiledModelOf'
 const { runAction } = vi.hoisted(() => ({ runAction: vi.fn() }))
 
 vi.mock('@/core/actions/registry', () => ({ runAction }))
-vi.mock('./jobs', () => ({ JobGone: class extends Error {}, waitForJob: vi.fn() }))
+vi.mock('./jobs', () => ({ waitForJob: vi.fn() }))
 vi.mock('./modelSource', () => ({ modelFolderOf: () => 'Models/Chest' }))
 vi.mock('@/model/compiledModel', () => ({ compiledManifestIn: async () => null }))
 vi.mock('@/stores/project', () => ({ projectFs: () => ({}) }))

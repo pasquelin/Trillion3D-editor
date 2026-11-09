@@ -55,7 +55,10 @@ export type CompileJob = {
   completed: number | null
   total: number | null
   log: CompileLogLine[]
+  /** Why it stopped short of done, in the person's words. */
   error: string | null
+  /** Failed, why in an agent's words: the compiler's or the editor's English (`finish`). */
+  cause?: string
   /** Failed by no fault of its own — its project left, the bridge gone —: a scene's opening tries
    *  it again, where a stop or a compiler's failure stays as it is (`prepareModels`). */
   interrupted?: boolean

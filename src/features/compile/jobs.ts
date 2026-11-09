@@ -363,7 +363,7 @@ async function upload(job: CompileJob, link: BridgeLink, controller: AbortContro
       job.id,
       cancelled ? 'cancelled' : 'failed',
       cancelled ? i18n.t('compile.cancelled') : messageOf(error),
-      bridgeDropped(error, link),
+      { interrupted: bridgeDropped(error, link) },
     )
     await release(link, job.id)
   } finally {
@@ -371,11 +371,15 @@ async function upload(job: CompileJob, link: BridgeLink, controller: AbortContro
   }
 }
 
+/**
+ * The job ended: `error` in the person's words; `cause`, failed, in an agent's — the compiler's or
+ * the editor's English, `error` itself unless said (a cancel's is its state).
+ */
 function finish(
   id: string,
   state: 'done' | 'failed' | 'cancelled',
   error: string | null,
-  interrupted = false,
+  { interrupted = false, cause = error }: { interrupted?: boolean; cause?: string | null } = {},
 ) {
   const job = jobById(id)
   if (!job || isFinal(job)) return
@@ -387,6 +391,7 @@ function finish(
     finished: Date.now(),
     ratio: state === 'done' ? 1 : job.ratio,
     ...(interrupted ? { interrupted } : {}),
+    ...(state === 'failed' && cause ? { cause } : {}),
   })
   if (error) logJob(id, state === 'cancelled' ? 'info' : 'error', error)
   if (state === 'done')
@@ -446,7 +451,7 @@ async function download(id: string, event: Extract<BridgeEvent, { type: 'compile
     const bytes = event.files.reduce((sum, file) => sum + file.size, 0)
     await landed(job, joinPath(job.target, event.manifest), event.files.length, bytes)
   } catch (error) {
-    finish(id, 'failed', messageOf(error), bridgeDropped(error, link))
+    finish(id, 'failed', messageOf(error), { interrupted: bridgeDropped(error, link) })
   } finally {
     await release(link, id)
   }
@@ -468,14 +473,29 @@ async function landed(job: CompileJob, manifest: string, files: number, bytes: n
   if (job.place) await place(job, manifest)
 }
 
-/** Page compiles run one after another, as the bridge runs its own: each takes every core and up
- *  to 3 GB. */
-let pageTurn: Promise<void> = Promise.resolve()
+/**
+ * Page compiles run one after another in their lane, as the bridge runs its own: each takes every
+ * core and up to 3 GB. A model's compile, and a source's listing, have a lane ahead of a scene's
+ * build, which may run half an hour: a model saved, or one an export waits for, never waits behind
+ * one. A scene's build starts once the models' lane is empty; one under way goes on beside them.
+ */
+let modelTurn: Promise<void> = Promise.resolve()
+let worldTurn: Promise<void> = Promise.resolve()
+
+/** Settles once the models' lane is empty, however many joined it meanwhile. */
+async function modelsIdle(): Promise<void> {
+  for (let turn = modelTurn; ; turn = modelTurn) {
+    await turn
+    if (turn === modelTurn) return
+  }
+}
 
 function queueInPage(job: CompileJob) {
   const controller = new AbortController()
   controllers.set(job.id, controller)
-  pageTurn = pageTurn.then(() => compileJobInPage(job.id, controller))
+  const run = () => compileJobInPage(job.id, controller)
+  if (job.world === undefined) modelTurn = modelTurn.then(run)
+  else worldTurn = worldTurn.then(modelsIdle).then(run)
 }
 
 /** Every file under `folder`, by path from `base`: a model's previous folder, as a cache. */
@@ -549,8 +569,8 @@ const conversionOf = (project: ProjectAim, source: string): ReadonlyMap<string, 
 
 /**
  * The nodes of `source` in `project`, as a compile with the job options `options` publishes them,
- * listed in the page after the page compiles queued before it: each run of the module takes every
- * core and up to 3 GB.
+ * listed in the page after the model compiles queued before it, in their lane: each run of the
+ * module takes every core and up to 3 GB.
  */
 export function listSourceNodes(
   project: ProjectAim,
@@ -560,7 +580,7 @@ export function listSourceNodes(
   // Read when its turn comes, in its project alone: one left meanwhile refuses the read before the
   // module runs for nothing, in a listing's words — it writes nothing.
   const fs = writableWhileOpen(project, i18n.t('compile.listingProjectChanged'))
-  const listed = pageTurn.then(async () => {
+  const listed = modelTurn.then(async () => {
     const revision = fileRevision(source)
     const { files, main } = await readSource(fs, source)
     const run = { files, main, options: pageOptions(sentOptions(options)).options }
@@ -570,7 +590,7 @@ export function listSourceNodes(
     if (isOpenProject(project)) conversion = { project, source, revision, files: new Map(kept) }
     return list
   })
-  pageTurn = listed.then(
+  modelTurn = listed.then(
     () => undefined,
     () => undefined,
   )
@@ -595,6 +615,16 @@ function failureText(failure: PageFailure, bridgeReady: boolean): string {
     .filter(part => part)
     .join(' — ')
 }
+
+/** The same in the compiler's own English, the reader's words left out: what an agent reads. */
+const failureCause = (failure: PageFailure): string =>
+  [
+    failure.id ? `${failure.id}: ${failure.message}` : failure.message,
+    failure.cause && `cause: ${failure.cause}`,
+    failure.action && `action: ${failure.action}`,
+  ]
+    .filter(part => part)
+    .join(' — ')
 
 const PAGE_FAILURES: Record<PageFailure['kind'], string> = {
   cancelled: 'compile.cancelled',
@@ -671,7 +701,9 @@ async function compileJobInPage(id: string, controller: AbortController) {
       return queueUpload(job, link)
     }
     // Not the compiler's (a file that would not read or write): its own words.
-    finish(id, 'failed', failure.id ? failureText(failure, ready) : failure.message)
+    finish(id, 'failed', failure.id ? failureText(failure, ready) : failure.message, {
+      cause: failureCause(failure),
+    })
   } finally {
     if (controllers.get(id) === controller) controllers.delete(id)
   }
@@ -803,17 +835,11 @@ export function retryCompile(id: string): Promise<CompileJob> {
   })
 }
 
-/** A compile job that left the list before it finished — its project's list cleared. */
-export class JobGone extends Error {
-  constructor(readonly id: string) {
-    super(`Compile job ${id} left the list before it finished: compile.jobs no longer lists it`)
-  }
-}
-
 /**
  * Resolves once the job is finished — given `ms`, after that long with the job as it stands, else
- * however long it takes. Rejects for one never listed, and with `JobGone` for one that leaves the
- * list unfinished: what it was last seen as would read as still running.
+ * however long it takes. Rejects for one never listed, and for one that leaves the list unfinished,
+ * which only a clear of every job would do (`clearFinishedJobs` keeps those running): what it was
+ * last seen as would read as still running.
  */
 export function waitForJob(id: string, ms?: number): Promise<CompileJob> {
   if (!jobById(id))
@@ -821,7 +847,10 @@ export function waitForJob(id: string, ms?: number): Promise<CompileJob> {
   /** The job as it stands, thrown once it leaves the list. */
   const listed = (): CompileJob => {
     const job = jobById(id)
-    if (!job) throw new JobGone(id)
+    if (!job)
+      throw new Error(
+        `Compile job ${id} left the list before it finished: compile.jobs no longer lists it`,
+      )
     return job
   }
   return settledWithin(
@@ -871,7 +900,10 @@ onProjectChange(() => {
   conversion = null
   for (const job of useCompileStore.getState().jobs) {
     if (isFinal(job) || isOpenProject(job.project)) continue
-    finish(job.id, 'failed', projectChanged(), true)
+    finish(job.id, 'failed', projectChanged(), {
+      interrupted: true,
+      cause: 'the project was closed or changed during the compile: nothing more was written',
+    })
     halt(job.id)
   }
 })
@@ -880,5 +912,8 @@ onBridgeLink(link => {
   // The bridge went away: it cancelled this page's jobs as it went.
   for (const job of useCompileStore.getState().jobs)
     if (job.runner === 'bridge' && !isFinal(job) && job.state !== 'writing')
-      finish(job.id, 'failed', i18n.t('compile.bridgeLost'), true)
+      finish(job.id, 'failed', i18n.t('compile.bridgeLost'), {
+        interrupted: true,
+        cause: 'the MCP bridge stopped during the compile',
+      })
 })
