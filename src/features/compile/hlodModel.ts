@@ -20,7 +20,7 @@ type JsonRecord = { [key: string]: JsonValue }
 
 export const isRecord = (value: JsonValue | undefined): value is JsonRecord => isPlainRecord(value)
 
-export const records = (value: JsonValue | undefined): JsonRecord[] =>
+const records = (value: JsonValue | undefined): JsonRecord[] =>
   Array.isArray(value) ? value.filter(isRecord) : []
 
 const text = (value: JsonValue | undefined): string | null =>
