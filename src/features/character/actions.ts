@@ -9,7 +9,7 @@ import { replaceActor } from '@/model/edits'
 import { Color, ModelAnimation, PLAY_RATE, type ActorOf } from '@/model/level'
 import { animationModeOf } from '@/runtime/animation/modelAnimator'
 import { useEditorStore } from '@/stores/editor'
-import { editLevel, noLevel, requireLevel } from '@/stores/level'
+import { editLevel, noLevel, requireModelActor } from '@/stores/level'
 import { noProject } from '@/stores/project'
 import { showCharacterAnimation } from '@/features/shell/dialogStore'
 import { openDocument } from '@/features/shell/documents'
@@ -67,13 +67,6 @@ const Unit = z.number().min(0).max(1)
 
 const CLIP_HELP =
   "a clip the model ships, by its name (model.listClips), a motion file of the project by its path ('Animations/Run.glb'), or a clip of the editor's animation library by its name (animation.library), copied into the project's Animations folder on the way"
-
-function modelActor(id: string): ActorOf<'model'> {
-  const actor = actorById(requireLevel(), id)
-  if (!actor) throw new Error(`No actor with id ${id}`)
-  if (actor.kind !== 'model') throw new Error(`${actor.name} is a ${actor.kind}, not a model`)
-  return actor
-}
 
 const Notify = z.object({ clip: z.string(), at: z.number().min(0), name: z.string().min(1) })
 
@@ -385,7 +378,7 @@ export const CHARACTER_ACTIONS: ActionDef[] = [
     unavailable: noLevel,
     run: async ({ id, ids, mode, clip, graph, ...fields }) => {
       const chosen = ids ?? (id ? [id] : [])
-      const actors = chosen.map(modelActor)
+      const actors = chosen.map(requireModelActor)
       const [first] = actors
       if (!first) throw new Error('Give id or ids')
       // A library clip is copied into the project once, whichever actor asked for it.
@@ -414,7 +407,7 @@ export const CHARACTER_ACTIONS: ActionDef[] = [
     risk: 'read',
     unavailable: noLevel,
     run: async ({ id }) => {
-      const actor = modelActor(id)
+      const actor = requireModelActor(id)
       return {
         own: ownClipsOf(id),
         project: await projectMotions(),

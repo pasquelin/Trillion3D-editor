@@ -27,6 +27,7 @@ import type * as frPanels from '../fr/panels.json'
 import type * as frParticles from '../fr/particles.json'
 import type * as frPlay from '../fr/play.json'
 import type * as frProject from '../fr/project.json'
+import type * as frRagdoll from '../fr/ragdoll.json'
 import type * as frSequencer from '../fr/sequencer.json'
 import type * as frSettings from '../fr/settings.json'
 import type * as frShortcuts from '../fr/shortcuts.json'
@@ -61,6 +62,7 @@ import panels from './panels.json'
 import particles from './particles.json'
 import play from './play.json'
 import project from './project.json'
+import ragdoll from './ragdoll.json'
 import sequencer from './sequencer.json'
 import settings from './settings.json'
 import shortcuts from './shortcuts.json'
@@ -105,6 +107,7 @@ export const hi = {
   ...(particles satisfies Section<keyof typeof frParticles>),
   ...(play satisfies Section<keyof typeof frPlay>),
   ...(project satisfies Section<keyof typeof frProject>),
+  ...(ragdoll satisfies Section<keyof typeof frRagdoll>),
   ...(sequencer satisfies Section<keyof typeof frSequencer>),
   ...(settings satisfies Section<keyof typeof frSettings>),
   ...(shortcuts satisfies Section<keyof typeof frShortcuts>),

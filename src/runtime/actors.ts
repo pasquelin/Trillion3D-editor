@@ -5,6 +5,7 @@ import type { Actor, Component } from '@/model/level'
 import { DEG } from '@shared/vec3'
 import type { Intents } from './intents'
 import type { AnimControl } from './animation/modelAnimator'
+import type { RagdollControl } from './ragdolls'
 import { wornMaterial } from './materialFiles'
 import { materialHandle } from './materialHandle'
 
@@ -37,6 +38,8 @@ export type ActorWorld = {
   intents: Intents
   /** What `self.anim` drives on a model actor; null for any other kind. */
   animation(id: string): AnimControl | null
+  /** What `self.ragdoll` drives on a model actor with its ragdoll on; null otherwise. */
+  ragdoll(id: string): RagdollControl | null
 }
 
 export const isMesh = (object: Object3D): object is Mesh =>
@@ -168,6 +171,9 @@ export function createActorHandle(
     fly: (pitch, roll, yaw, throttle) => world.intents.fly(core.id, pitch, roll, yaw, throttle),
     get anim() {
       return world.animation(core.id) ?? stillAnim(() => once('anim', 'the actor is not a model'))
+    },
+    get ragdoll() {
+      return world.ragdoll(core.id)
     },
   }
 }

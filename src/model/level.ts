@@ -523,6 +523,12 @@ const ModelActor = ActorBase.extend({
   /** Plays the animation graph at `graph` (`*.anim.json`) off the movement of the actor `body`. */
   animator: z.object({ graph: z.string(), body: z.string() }).optional(),
   animation: ModelAnimation.optional(),
+  ragdoll: z
+    .record(z.string(), JsonValue)
+    .optional()
+    .describe(
+      "Ragdoll: in play, the model's skeleton is simulated by the ragdoll its compile fitted (model.ragdoll), its controls as RAGDOLL_SCHEMA.ragdoll names them (mode, strength, hold; engine.describe); {} runs them at their defaults, absent none",
+    ),
 })
 
 /** A Particle Effect: a particle system (`*.particles.json`) played where it stands. */

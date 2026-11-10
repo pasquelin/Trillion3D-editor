@@ -43,7 +43,8 @@ function wordsOf(scope: string, fields: Record<string, FieldSchema>, opens: bool
 
 /**
  * Every engine field the editor draws: the Settings window's runs (the families, the world, the
- * physics world, the compiler), and Details' — each class of object and each part of the sky.
+ * physics world, the compiler), and Details' — each class of object, each part of the sky, a
+ * ragdoll's.
  */
 const DRAWN: readonly Words[] = [
   ...schemaRuns(schema).flatMap(run => wordsOf(run.scope, run.fields, false)),
@@ -51,6 +52,10 @@ const DRAWN: readonly Words[] = [
     wordsOf(`objects.${name}`, fields, true),
   ),
   ...Object.entries(schema.sky).flatMap(([part, fields]) => wordsOf(`sky.${part}`, fields, true)),
+  // A ragdoll's controls in Details, and its asset's part and joint in the physics asset editor.
+  ...Object.entries(schema.ragdoll).flatMap(([part, fields]) =>
+    wordsOf(`ragdoll.${part}`, fields, true),
+  ),
   // A loading distance's and an HLOD layer's fields (`PartitionGrids`, `HlodLayerFields`): every
   // field of their item, as their forms open them, those drawn on their own included.
   ...COMPILER_ITEMS.flatMap(({ words, fieldsOf }) =>

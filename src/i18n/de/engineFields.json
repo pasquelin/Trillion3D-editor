@@ -4986,6 +4986,44 @@
         "spatiallyLoaded": "Nach Zonen geladen",
         "cellSize": "Zellengröße (m)",
         "loadingRange": "Reichweite (m)"
+      },
+      "ragdoll": {
+        "part": {
+          "bone": "Knochen",
+          "parent": "Übergeordneter Teil",
+          "role": "Rolle",
+          "side": "Seite",
+          "center": "Mittelpunkt (m)",
+          "rotation": "Ausrichtung",
+          "radius": "Halbmesser (m)",
+          "halfHeight": "Halbe Höhe (m)",
+          "mass": "Masse (kg)",
+          "joint": "Gelenk",
+          "jointFields": {
+            "position": "Position (m)",
+            "twistAxis": "Drehachse",
+            "planeAxis": "Ebenenachse",
+            "normalHalfCone": "Schwenken 1 (rad)",
+            "planeHalfCone": "Schwenken 2 (rad)",
+            "twistMin": "Verdrehung min. (rad)",
+            "twistMax": "Verdrehung max. (rad)"
+          }
+        },
+        "ragdoll": {
+          "mode": "Modus beim Start",
+          "strength": "Muskelstärke",
+          "hold": "Halten"
+        },
+        "partControl": {
+          "strength": "Muskelstärke",
+          "blend": "Physikanteil"
+        },
+        "recover": {
+          "seconds": "Aufstehzeit (s)"
+        },
+        "budget": {
+          "ragdolls": "Gleichzeitige Ragdolls"
+        }
       }
     },
     "values": {
@@ -5437,6 +5475,36 @@
           "patchBuilder": "Teilflächen",
           "uvAtlas": "Spektraler Atlas",
           "xAtlas": "Karten (xAtlas)"
+        }
+      },
+      "ragdoll": {
+        "ragdoll": {
+          "mode": {
+            "animated": "Animiert",
+            "active": "Aktiv",
+            "limp": "Schlaff"
+          }
+        },
+        "part": {
+          "role": {
+            "pelvis": "Becken",
+            "spine": "Wirbelsäule",
+            "chest": "Brust",
+            "neck": "Hals",
+            "head": "Kopf",
+            "upperArm": "Oberarm",
+            "lowerArm": "Unterarm",
+            "hand": "Hand",
+            "thigh": "Oberschenkel",
+            "calf": "Unterschenkel",
+            "foot": "Fuß",
+            "other": "Andere"
+          },
+          "side": {
+            "0": "Mitte",
+            "1": "Rechts",
+            "-1": "Links"
+          }
         }
       }
     },
@@ -6210,6 +6278,44 @@
         "heterogeneousVolumesCLODOn": "Aktivieren Sie zuerst „Kontinuierliche LOD“ (Rendern › Effekte).",
         "lightingCacheOn": "Wählen Sie zuerst 1 oder 2 in „Beleuchtungs-Cache“ (Rendern › Effekte).",
         "fogInscatteringNot0": "Wählen Sie zuerst 1 oder 2 in „Streuung im Nebel“ (Rendern › Effekte)."
+      }
+    },
+    "ragdoll": {
+      "part": {
+        "bone": "Der Knochen, den dieser Teil bewegt, nach seinem Rang im Skelett: ein Teil pro Knochen.",
+        "parent": "Der Teil, an dem er hängt, nach seinem Rang, immer vor ihm; −1 für die Wurzel, den ersten Teil (meist das Becken).",
+        "role": "Was der Teil im Körper ist: Reflexe finden über ihn das Becken, den Kopf, die Hände und die Füße.",
+        "side": "Die Körperseite: links, rechts oder Mitte. Die Reflexe nutzen sie, um zu wissen, welche Hand oder welcher Fuß bewegt werden soll.",
+        "center": "Der Mittelpunkt der Kapsel in Metern, im Koordinatensystem ihres Knochens in Ruhe.",
+        "rotation": "Die Ausrichtung der Kapsel im Koordinatensystem ihres Knochens in Ruhe, als Quaternion (x, y, z, w): ihre Achse ist die gedrehte y-Achse.",
+        "radius": "Der Radius der Kapsel in Metern: die Dicke des Glieds, das die Physik berührt.",
+        "halfHeight": "Die halbe Länge des Zylinders der Kapsel ohne ihre abgerundeten Enden, in Metern; 0 macht daraus eine Kugel.",
+        "mass": "Die Masse des Teils in Kilogramm. Der Motor gleicht die Massen entlang jeder Kette aus und behält ihre Summe bei, für stabile Gelenke.",
+        "joint": "Das Gelenk, das den Teil mit seinem übergeordneten Teil verbindet (Schwenken und Verdrehen); das der Wurzel wird von niemandem gelesen.",
+        "jointFields": {
+          "position": "Wo das Gelenk liegt, in Metern, im Koordinatensystem des Knochens in Ruhe: meist der Ursprung des Knochens.",
+          "twistAxis": "Die Achse der Länge 1, um die sich der Teil selbst dreht, im Koordinatensystem seines Knochens in Ruhe.",
+          "planeAxis": "Eine Achse der Länge 1, senkrecht zur Drehachse, die den Schwenkkegel ausrichtet.",
+          "normalHalfCone": "Wie weit die Drehachse zur Ebenenachse hin geneigt werden darf, in Radiant: die halbe Öffnung des Kegels in dieser Richtung.",
+          "planeHalfCone": "Wie weit die Drehachse in die andere Richtung geneigt werden darf, senkrecht zu beiden Achsen, in Radiant.",
+          "twistMin": "Die kleinste erlaubte Verdrehung um die Drehachse, in Radiant.",
+          "twistMax": "Die größte erlaubte Verdrehung um die Drehachse, in Radiant; nie unter dem Minimum."
+        }
+      },
+      "ragdoll": {
+        "mode": "Wie sich der Körper beim Start des Spiels bewegt: „Animiert“ folgt der Animation und schiebt, was er berührt; „Aktiv“ wird von seinen Muskeln zur Animation hingezogen und reagiert auf Treffer; „Schlaff“ fällt wie eine Stoffpuppe.",
+        "strength": "Die Stärke aller Muskeln zusammen, ein Vielfaches der Stärke jedes Teils: je höher, desto besser widersteht der Körper Treffern im Modus „Aktiv“.",
+        "hold": "Im Modus „Aktiv“: wie fest die Teile an der Stelle gehalten werden, die die Animation ihnen in der Welt gibt. 1 steht wie animiert, 0 lässt die Muskeln gewähren, die die Form, aber nicht das Gleichgewicht halten."
+      },
+      "partControl": {
+        "strength": "Der Muskel eines Teils im Modus „Aktiv“: der Motor seines Gelenks in Richtung der animierten Pose (1 hält das Glied gegen das Dreifache seines Gewichts ausgestreckt); 0 lässt es hängen.",
+        "blend": "Wie viel der Simulation eines Teils gezeichnet wird: 0 nur die Animation, 1 nur sein physischer Körper. Im Modus „Aktiv“ folgt ein Teil mit 0 der Animation und hält seine Kinder."
+      },
+      "recover": {
+        "seconds": "Die Zeit in Sekunden, die die gezeichnete Pose braucht, um beim Aufstehen der Figur sanft in die Animation zurückzufinden."
+      },
+      "budget": {
+        "ragdolls": "Wie viele Ragdolls gleichzeitig simuliert werden: darüber hinaus werden die von der Kamera am weitesten entfernten losgelassen (ein „Aktiver“ folgt der Animation, ein „Schlaffer“ schläft ein), ebenso die außerhalb der Reichweite der Simulation."
       }
     }
   }

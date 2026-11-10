@@ -550,6 +550,7 @@
     },
     "model": {
       "setAnimation": "Atur animasi model",
+      "setRagdoll": "Atur ragdoll model",
       "listClips": "Daftar klip model",
       "listImages": "Daftar gambar model",
       "open": "Buka model",

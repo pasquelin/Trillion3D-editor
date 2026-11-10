@@ -4986,6 +4986,44 @@
         "spatiallyLoaded": "Tải theo vùng",
         "cellSize": "Kích thước ô (m)",
         "loadingRange": "Phạm vi (m)"
+      },
+      "ragdoll": {
+        "part": {
+          "bone": "Xương",
+          "parent": "Phần cha",
+          "role": "Vai trò",
+          "side": "Phía",
+          "center": "Tâm (m)",
+          "rotation": "Hướng xoay",
+          "radius": "Bán kính (m)",
+          "halfHeight": "Nửa chiều cao (m)",
+          "mass": "Khối lượng (kg)",
+          "joint": "Khớp",
+          "jointFields": {
+            "position": "Vị trí (m)",
+            "twistAxis": "Trục xoắn",
+            "planeAxis": "Trục mặt phẳng",
+            "normalHalfCone": "Lắc 1 (rad)",
+            "planeHalfCone": "Lắc 2 (rad)",
+            "twistMin": "Xoắn tối thiểu (rad)",
+            "twistMax": "Xoắn tối đa (rad)"
+          }
+        },
+        "ragdoll": {
+          "mode": "Chế độ khi bắt đầu",
+          "strength": "Lực cơ",
+          "hold": "Giữ"
+        },
+        "partControl": {
+          "strength": "Lực cơ",
+          "blend": "Tỷ lệ vật lý"
+        },
+        "recover": {
+          "seconds": "Thời gian đứng dậy (s)"
+        },
+        "budget": {
+          "ragdolls": "Số ragdoll cùng lúc"
+        }
       }
     },
     "values": {
@@ -5437,6 +5475,36 @@
           "patchBuilder": "Miếng vá",
           "uvAtlas": "Atlas phổ",
           "xAtlas": "Bản đồ (xAtlas)"
+        }
+      },
+      "ragdoll": {
+        "ragdoll": {
+          "mode": {
+            "animated": "Hoạt ảnh",
+            "active": "Hoạt động",
+            "limp": "Mềm oặt"
+          }
+        },
+        "part": {
+          "role": {
+            "pelvis": "Hông",
+            "spine": "Cột sống",
+            "chest": "Ngực",
+            "neck": "Cổ",
+            "head": "Đầu",
+            "upperArm": "Cánh tay trên",
+            "lowerArm": "Cẳng tay",
+            "hand": "Bàn tay",
+            "thigh": "Đùi",
+            "calf": "Bắp chân",
+            "foot": "Bàn chân",
+            "other": "Khác"
+          },
+          "side": {
+            "0": "Giữa",
+            "1": "Phải",
+            "-1": "Trái"
+          }
         }
       }
     },
@@ -6210,6 +6278,44 @@
         "heterogeneousVolumesCLODOn": "Bật trước “Mức chi tiết liên tục” (Kết xuất › Hiệu ứng).",
         "lightingCacheOn": "Chọn trước 1 hoặc 2 trong “Bộ nhớ đệm chiếu sáng” (Kết xuất › Hiệu ứng).",
         "fogInscatteringNot0": "Chọn trước 1 hoặc 2 trong “Tán xạ trong sương mù” (Kết xuất › Hiệu ứng)."
+      }
+    },
+    "ragdoll": {
+      "part": {
+        "bone": "Xương mà phần này làm chuyển động, theo thứ tự của nó trong bộ xương: mỗi xương một phần.",
+        "parent": "Phần mà nó treo vào, theo thứ tự, luôn đứng trước nó; −1 cho gốc, phần đầu tiên (thường là hông).",
+        "role": "Phần này là gì trong cơ thể: các phản xạ nhờ nó mà tìm thấy hông, đầu, tay và chân.",
+        "side": "Phía của cơ thể: trái, phải hoặc giữa. Các phản xạ dựa vào đó để biết tay hoặc chân nào cần cử động.",
+        "center": "Tâm của viên nang, tính bằng mét, trong hệ của xương ở trạng thái nghỉ.",
+        "rotation": "Hướng của viên nang trong hệ của xương ở trạng thái nghỉ, dưới dạng quaternion (x, y, z, w): trục của nó là trục y đã xoay.",
+        "radius": "Bán kính viên nang, tính bằng mét: độ dày của chi mà vật lý chạm vào.",
+        "halfHeight": "Một nửa chiều dài phần trụ của viên nang, không kể hai đầu bo tròn, tính bằng mét; 0 làm nó thành hình cầu.",
+        "mass": "Khối lượng của phần, tính bằng ki-lô-gam. Động cơ san đều khối lượng dọc mỗi chuỗi nhưng giữ nguyên tổng, để các khớp ổn định.",
+        "joint": "Khớp nối phần với phần cha (lắc và xoắn); khớp của gốc không được đọc bởi ai.",
+        "jointFields": {
+          "position": "Vị trí khớp, tính bằng mét, trong hệ của xương ở trạng thái nghỉ: thường là gốc của xương.",
+          "twistAxis": "Trục dài 1 mà phần xoay quanh chính nó, trong hệ của xương ở trạng thái nghỉ.",
+          "planeAxis": "Trục dài 1 vuông góc với trục xoắn, định hướng nón lắc.",
+          "normalHalfCone": "Trục xoắn được nghiêng về phía trục mặt phẳng tối đa bao nhiêu, tính bằng radian: một nửa độ mở của nón theo hướng đó.",
+          "planeHalfCone": "Trục xoắn được nghiêng theo hướng ngược lại tối đa bao nhiêu, vuông góc với cả hai trục, tính bằng radian.",
+          "twistMin": "Độ xoắn nhỏ nhất được phép quanh trục xoắn, tính bằng radian.",
+          "twistMax": "Độ xoắn lớn nhất được phép quanh trục xoắn, tính bằng radian; không bao giờ thấp hơn mức tối thiểu."
+        }
+      },
+      "ragdoll": {
+        "mode": "Cơ thể chuyển động thế nào khi game bắt đầu: “Hoạt ảnh” bám theo hoạt ảnh và đẩy những gì nó chạm tới; “Hoạt động” được các cơ kéo về phía hoạt ảnh và phản ứng với đòn; “Mềm oặt” ngã như búp bê vải.",
+        "strength": "Lực của mọi cơ cùng lúc, là bội số của lực riêng từng phần: càng cao, cơ thể càng chịu đòn tốt ở chế độ “Hoạt động”.",
+        "hold": "Trong “Hoạt động”, các phần được giữ chặt tại vị trí của hoạt ảnh trong thế giới đến mức nào: 1 đứng như hoạt ảnh, 0 để các cơ tự do, chúng giữ hình dạng nhưng không giữ thăng bằng."
+      },
+      "partControl": {
+        "strength": "Cơ của một phần ở chế độ “Hoạt động”: động cơ của khớp hướng về tư thế hoạt ảnh (1 giữ chi duỗi thẳng chống lại trọng lượng gấp ba lần); 0 để nó treo xuống.",
+        "blend": "Bao nhiêu phần mô phỏng của một phần được vẽ: 0 chỉ hoạt ảnh, 1 chỉ thân vật lý của nó. Ở “Hoạt động”, phần ở 0 bám theo hoạt ảnh và giữ các phần con của nó."
+      },
+      "recover": {
+        "seconds": "Thời gian, tính bằng giây, để tư thế đang vẽ quay lại mượt mà với hoạt ảnh khi nhân vật đứng dậy."
+      },
+      "budget": {
+        "ragdolls": "Số ragdoll được mô phỏng cùng lúc: vượt quá thì những cái xa camera nhất được buông (“Hoạt động” bám theo hoạt ảnh, “Mềm oặt” ngủ), cùng những cái nằm ngoài phạm vi mô phỏng."
       }
     }
   }

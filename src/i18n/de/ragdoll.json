@@ -1,0 +1,10 @@
+{
+  "ragdoll": {
+    "actor": {
+      "title": "Ragdoll",
+      "description": "Das Skelett der Figur, das im Spiel von der Physik simuliert wird: Sie fällt, steckt Treffer ein und steht wieder auf, ihre Muskeln ziehen sie zurück zu ihrer Animation. Skripte steuern es mit self.ragdoll.",
+      "on": "Physik simulieren",
+      "onHint": "Eingeschaltet erhält die Figur im Spiel das Ragdoll, das die Kompilierung ihres Modells angepasst hat (eine Kapsel pro Knochen, begrenzte Gelenke). Ein Modell, das vor der Anpassung der Ragdolls durch die Engine kompiliert wurde, muss neu kompiliert werden."
+    }
+  }
+}

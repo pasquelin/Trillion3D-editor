@@ -1,0 +1,136 @@
+import type { Object3D } from 'trillion3d'
+import { describe, expect, it, vi } from 'vitest'
+import { createActor } from '@/model/factory'
+import type { ActorOf } from '@/model/level'
+import { createRagdolls } from './ragdolls'
+
+/** A ragdoll as the engine hands it: its controls, its events, what was asked of it. */
+function fakeRagdoll() {
+  const heard = new Map<string, () => void>()
+  const ragdoll = {
+    mode: 'animated',
+    strength: 1,
+    hold: 1,
+    fallen: false,
+    settled: false,
+    hits: [] as unknown[],
+    disposed: false,
+    fall: vi.fn(),
+    recover: vi.fn(),
+    hit(point: unknown, impulse: unknown) {
+      ragdoll.hits.push([ragdoll.mode, point, impulse])
+    },
+    on(event: string, listener: () => void) {
+      heard.set(event, listener)
+      return () => heard.delete(event)
+    },
+    dispose() {
+      ragdoll.disposed = true
+    },
+  }
+  return { ragdoll, tell: (event: string) => heard.get(event)?.() }
+}
+
+/** An actor's group with its model loaded under it, or not yet. */
+function scene(answer: Promise<unknown>) {
+  const model = { skeleton: {}, ragdoll: vi.fn(() => answer) }
+  const group = { children: [] as unknown[] }
+  return {
+    // The engine's object, reduced to what the ragdolls read of it.
+    group: group as unknown as Object3D,
+    load: () => group.children.push(model),
+    model,
+  }
+}
+
+function hero(ragdoll?: ActorOf<'model'>['ragdoll']): ActorOf<'model'> {
+  const actor = createActor('model', { name: 'Hero' })
+  if (actor.kind !== 'model') throw new Error('a model actor')
+  return { ...actor, source: 'Models/Hero/manifest.json', ...(ragdoll ? { ragdoll } : {}) }
+}
+
+const settle = () => new Promise(resolve => setTimeout(resolve, 0))
+
+describe("the game's ragdolls", () => {
+  it('asks the loaded model for its ragdoll once, set as the actor says', async () => {
+    const { ragdoll } = fakeRagdoll()
+    const place = scene(Promise.resolve(ragdoll))
+    const actor = hero({ mode: 'active', strength: 2 })
+    const ragdolls = createRagdolls({
+      log: vi.fn(),
+      emit: vi.fn(),
+      models: [{ actor, object: place.group }],
+    })
+    ragdolls.step()
+    expect(place.model.ragdoll).not.toHaveBeenCalled()
+    place.load()
+    ragdolls.step()
+    ragdolls.step()
+    await settle()
+    expect(place.model.ragdoll).toHaveBeenCalledTimes(1)
+    expect(ragdoll).toMatchObject({ mode: 'active', strength: 2 })
+    expect(ragdolls.control(actor.id)?.mode).toBe('active')
+  })
+
+  it('asks nothing of a model whose ragdoll is off', () => {
+    const place = scene(Promise.resolve(fakeRagdoll().ragdoll))
+    place.load()
+    const actor = hero()
+    const ragdolls = createRagdolls({
+      log: vi.fn(),
+      emit: vi.fn(),
+      models: [{ actor, object: place.group }],
+    })
+    ragdolls.step()
+    expect(place.model.ragdoll).not.toHaveBeenCalled()
+    expect(ragdolls.control(actor.id)).toBeNull()
+  })
+
+  it('wakes an animated body before a hit, and puts its falls on the bus', async () => {
+    const { ragdoll, tell } = fakeRagdoll()
+    const place = scene(Promise.resolve(ragdoll))
+    place.load()
+    const emit = vi.fn()
+    const actor = hero({})
+    const ragdolls = createRagdolls({
+      log: vi.fn(),
+      emit,
+      models: [{ actor, object: place.group }],
+    })
+    ragdolls.step()
+    await settle()
+    ragdolls.control(actor.id)?.hit([0, 1, 0], [5, 0, 0])
+    expect(ragdoll.hits).toEqual([['active', { x: 0, y: 1, z: 0 }, { x: 5, y: 0, z: 0 }]])
+    tell('fallen')
+    expect(emit).toHaveBeenCalledWith('RagdollFallen', { actor: 'Hero' })
+  })
+
+  it('says why a model has none, and gives a late one back when the game is gone', async () => {
+    const log = vi.fn()
+    const refused = scene(
+      Promise.reject(
+        new RangeError('Model Hero carries no ragdoll: give one (model.ragdoll(asset)).'),
+      ),
+    )
+    refused.load()
+    const late = fakeRagdoll()
+    let answer: (value: unknown) => void = () => {}
+    const slow = scene(new Promise(resolve => (answer = resolve)))
+    slow.load()
+    const ragdolls = createRagdolls({
+      log,
+      emit: vi.fn(),
+      models: [
+        { actor: hero({}), object: refused.group },
+        { actor: hero({}), object: slow.group },
+      ],
+    })
+    ragdolls.step()
+    await settle()
+    expect(log).toHaveBeenCalledWith('warning', expect.stringContaining('compiling again'))
+    ragdolls.dispose()
+    answer(late.ragdoll)
+    await settle()
+    expect(late.ragdoll.disposed).toBe(true)
+  })
+})

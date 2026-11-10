@@ -550,6 +550,7 @@
     },
     "model": {
       "setAnimation": "设置模型的动画",
+      "setRagdoll": "设置模型的布娃娃",
       "listClips": "列出模型的片段",
       "listImages": "列出模型的图像",
       "open": "打开模型",
