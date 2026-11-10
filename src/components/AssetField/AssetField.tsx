@@ -116,7 +116,7 @@ export function AssetField(props: AssetFieldProps) {
   const aimAt = useContext(DropAimContext)
   const choosing = onChange !== undefined && waiting === undefined
   const listOpen = searchFrom !== null && choosing
-  const { held, offer, offerNow, offers, takenOf } = useAssetChoices(props, listOpen)
+  const { held, offer, offerNow, offers, drops, takenOf } = useAssetChoices(props, listOpen)
   const look = props.look ?? defaultLook(accepts)
   const shown = useThumbnail(look === 'preview' ? (props.picturePath ?? held?.id ?? '') : '')
   const bytes = useAssetBytes(held?.file ? held.id : null)
@@ -187,8 +187,6 @@ export function AssetField(props: AssetFieldProps) {
     run: () =>
       browseFor({ accepts, label, paths: offerNow().paths, value }, aimAt, path => choose(path)),
   }
-  // A host listing its own files, or leaving some out, is dropped only what it offers.
-  const dropsAny = props.files === undefined && props.without === undefined
   const clear: AssetPress | undefined =
     clearable && (value !== null || unnamed)
       ? {
@@ -220,7 +218,7 @@ export function AssetField(props: AssetFieldProps) {
           ? TAKE_NOTHING
           : asset => {
               if (props.onDropAsset) props.onDropAsset(asset)
-              else if (dropsAny || offers(asset.id)) choose(asset.id)
+              else if (drops(asset.id)) choose(asset.id)
             }
       }
       onContextMenu={waiting || !hasMenu ? undefined : menu.open}
