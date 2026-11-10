@@ -252,7 +252,11 @@ describe('a particle effect instance', () => {
       instance.step(1 / 60)
     }
     expect(pools).toHaveLength(2)
-    expect(pools.map(pool => pool.spawn.origin?.[0])).toEqual([3, 3])
+    // The editor hands its places as arrays (`spawnOf`), though the engine takes a vector too.
+    expect(pools.map(pool => pool.spawn.origin)).toEqual([
+      [3, 0, 0],
+      [3, 0, 0],
+    ])
   })
 
   it('makes the pools of matter before those of light, whatever order the file lists them in', () => {
