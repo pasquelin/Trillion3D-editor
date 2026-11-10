@@ -10,8 +10,8 @@ import { pour } from './canvasEngineSupport2'
 import { floatSupport, poolHeld, renderInFormat } from './floatSurfaces'
 import { BYTES, isFloatFormat, surfaceFormatOf, textureLike } from './surfaceFormat'
 import { viewTransform } from './viewTransform'
-import { mapRect, NO_MAP, type Affine } from './layerSpace'
-import { UNREAD, type LayerSurface } from './canvasEngineSupport1'
+import { NO_MAP, type Affine } from './layerSpace'
+import type { LayerSurface } from './canvasEngineSupport1'
 import { CanvasStateBinding } from './CanvasStateBinding'
 
 export abstract class CanvasDocument extends CanvasStateBinding {
@@ -231,10 +231,6 @@ export abstract class CanvasDocument extends CanvasStateBinding {
       recut = true
       const into = carry(key, surface.texture)
       this.retexture(key, surface, size, carried => carried.setFromMatrix(matrixOf(into)))
-      // Nothing re-runs `drawTexture` here, so the remembered picture rect travels with its pixels:
-      // left where it was, a crop would leave a picture layer's grips where the OLD texels sat.
-      const laid = this.contents.get(key)
-      if (laid && laid !== UNREAD) this.contents.set(key, mapRect(into, laid))
     }
 
     if (recut) {

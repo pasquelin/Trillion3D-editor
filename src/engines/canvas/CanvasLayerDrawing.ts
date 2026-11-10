@@ -309,10 +309,8 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
     // Pixi aligns lines inside the text block; move the block itself within the paragraph box.
     if (box) text.x = alignedIn(layer.align, box.width, text.width)
 
-    // A point caption's rendered block is also its interaction bounds.
-    this.contents.set(layer.id, { x: text.x, y: 0, width: text.width, height: text.height })
-    // A face landing re-draws the caption outside any `apply`: the memoised grips have to hear it.
-    this.corners = { of: null, tool: null, box: null }
+    // A point caption's rendered block is also its interaction bounds, set once it is written.
+    const words = { x: text.x, y: 0, width: text.width, height: text.height }
     // Preserve overflowed text so widening the box reveals it again.
     const spills = box !== null && text.height > box.height
     if (spills !== this.overflowing.has(layer.id)) this.overlay.invalidate()
@@ -329,6 +327,9 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
     }
     text.destroy()
     this.wrote(layer.id)
+    this.contents.set(layer.id, words)
+    // A face landing re-draws the caption outside any `apply`: the memoised grips have to hear it.
+    this.corners = { of: null, tool: null, box: null }
     this.render()
 
     // Registration redraws every caption in the family when the face becomes available.
@@ -384,13 +385,13 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
       glyph.rotation = placed.angle
       holder.addChild(glyph)
     })
+    renderer.render({ container: holder, target: surface.texture, clear: true })
+    holder.destroy({ children: true })
+    this.wrote(layer.id)
     // What the caption covers stands for its box: what the text tool hits, the move tool frames.
     const covered = contourBounds([{ points: corners, closed: false }])
     this.contents.set(layer.id, covered ?? { x: 0, y: 0, width: 0, height: 0 })
     this.corners = { of: null, tool: null, box: null }
-    renderer.render({ container: holder, target: surface.texture, clear: true })
-    holder.destroy({ children: true })
-    this.wrote(layer.id)
     this.render()
     void this.registerFace(layer).catch(error => this.options.onProblem(layer.font.family, error))
   }

@@ -1336,14 +1336,16 @@ revendication de son calque : un aplatissement, le double d'un calque placé (`c
 revendiquée comme l'original), la copie qu'un ⌘Z rend (`restoreSurfaces`, revendiquée comme la
 surface copiée) ; l'image n'est pas redessinée par-dessus. Le cadre du déplacement d'un calque
 de pixels vient de ses pixels, `contents` n'en est que la mémoire : l'image placée y pose son
-rectangle jusqu'à la première écriture du calque ; chaque écriture (trait, remplissage, filtre,
-fusion dans le calque, leurs annulations, des pixels enregistrés posés, la copie d'un double) le
-remet à relire (`UNREAD`, `pixelsWritten`), et `frameOf` le relit la fois suivante où le cadre est
-montré, sur ce que les pixels montrent (`laidOf`, `shownBox` : l'alpha au-dessus de 0) — une
-relecture de cette seule surface, 2048² : environ 9 ms de passe et de relecture et 6 ms de
-parcours, mesurés sur un M2 Max —, gardée, le calque vide compris ; jamais à l'ouverture, jamais
-pendant qu'on tire le cadre. Le rectangle part avec la surface tenue d'un calque défait et revient
-avec elle (`hold`, `takeHeld`) ; un calque qui ne montre rien est cadré en entier. Les pixels
+rectangle jusqu'à la première écriture du calque, un texte ses mots après chaque dessin ; chaque
+écriture d'un calque, quel qu'il soit encore dans la pile (trait, remplissage, filtre, fusion
+dans un texte ou une forme, leurs annulations, des pixels enregistrés posés, la copie d'un double,
+un recadrage), l'efface (`pixelsWritten`), et `frameOf` relit celui d'un calque de pixels la fois
+suivante où le cadre est montré, sur ce que les pixels montrent (`laidOf`, `shownBox` : l'alpha
+au-dessus de 0) — une relecture de cette seule surface, 2048² : environ 9 ms de passe et de
+relecture et 6 ms de parcours, mesurés sur un M2 Max —, gardée, le calque vide compris ; jamais à
+l'ouverture, jamais pendant qu'on tire le cadre, une fois au retour d'un calque défait. Un trait
+ne redessine le cadre qu'à sa fin (`endPixels`), pas à chaque touche ; un calque qui ne montre
+rien est cadré en entier. Les pixels
 enregistrés se décodent comme l'image, par la page (`createImageBitmap`, `drawBitmap` en `clear`,
 `drawTexture`) : aucune URL, aucun cache de chargeur de Pixi. Chaque décodage — une source, des
 pixels enregistrés, la lumière d'une image en flottants — passe par `afterDecode` : remonté ou sa
