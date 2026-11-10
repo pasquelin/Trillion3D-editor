@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { TRANSLATIONS } from '@/i18n'
 import { isRecord } from '@shared/guards'
 import { LANGUAGES, type Language } from '@shared/i18n/languages'
+import { READS_EVERY_FILE } from '@/testing/sourceScan-fixtures'
 
 /**
  * Every file the editor ships, as text — read through Vite: `src` has no filesystem.
@@ -187,10 +188,6 @@ function keysIn(
  * answers with the key it was given rather than failing. Nothing else here catches that: the
  * composed keys are checked against their registries, and this is the other half.
  */
-/** Each test reads every source file of the editor: alone it takes a second, beside the whole
- *  suite on a busy machine it passed the default five. */
-const READS_EVERY_FILE = { timeout: 30_000 }
-
 describe('every key the editor names outright', READS_EVERY_FILE, () => {
   it.each(LANGUAGES.map(language => language.code))('is in the %s bundle', code => {
     const missing = Object.entries(SOURCES).flatMap(([path, source]) =>
