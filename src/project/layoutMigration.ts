@@ -1,9 +1,9 @@
 import type { PathChange } from '@shared/domain/fileOp'
-import { isUnder } from '@shared/domain/folder'
+import { isAtOrUnder, isUnder } from '@shared/domain/folder'
 import { folderForRole, type FolderRole, type RoleFolders } from '@shared/domain/folderRole'
 import { INDEX_FOLDER } from '@shared/domain/project'
 import { isRecord, messageOf } from '@shared/guards'
-import { freePathAmong, isInside, originalPathOf } from '@/features/content/fileOps'
+import { freePathAmong, originalPathOf } from '@/features/content/fileOps'
 import {
   DOCUMENT_EXTENSIONS,
   LEGACY_PROJECT_FILE,
@@ -66,7 +66,7 @@ export function migratedPath(path: string, roles: RoleFolders): string | null {
   if (clean === null) return null
   const [trash, rest] = splitTrash(clean)
   let moved = rest
-  if (isInside(rest, LEGACY_CONTENT)) {
+  if (isAtOrUnder(rest, LEGACY_CONTENT)) {
     const [, first = '', ...tail] = rest.split('/')
     const role = LEGACY_ROLES.get(first)
     moved = joinPath(role ? folderForRole(role, roles) : first, ...tail)
@@ -152,7 +152,7 @@ export async function migrateProjectLayout(fs: FileSystem): Promise<LayoutMigrat
   if (!(await hasLegacyLayout(fs))) return null
 
   const { roles: found } = await resolveRoleFolders(fs)
-  const entries = (await walkEntries(fs)).filter(entry => !isInside(entry.path, INDEX_FOLDER))
+  const entries = (await walkEntries(fs)).filter(entry => !isAtOrUnder(entry.path, INDEX_FOLDER))
   const changes: PathChange[] = []
   const legacyFolders: string[] = []
   let error: string | null = null
@@ -188,7 +188,7 @@ export async function migrateProjectLayout(fs: FileSystem): Promise<LayoutMigrat
     try {
       // Laid down even when empty: a project's empty `Content/Audio` is part of its layout.
       if (target) await fs.mkdir(target)
-      if (isInside(splitTrash(entry.path)[1], LEGACY_CONTENT)) legacyFolders.push(entry.path)
+      if (isAtOrUnder(splitTrash(entry.path)[1], LEGACY_CONTENT)) legacyFolders.push(entry.path)
     } catch (failure) {
       error ??= `${entry.path}: ${messageOf(failure)}`
     }

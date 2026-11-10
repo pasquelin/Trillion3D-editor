@@ -1,4 +1,5 @@
 import { foldForFileName, isSameFileName } from '@shared/domain/fileName'
+import { isAtOrUnder } from '@shared/domain/folder'
 import { followOpenDocuments } from '@/features/shell/Document/documentFollow'
 import { PROJECT_FILE, Project } from '@/model/project'
 import type { MoveOutcome } from '@/project/fileOps'
@@ -16,7 +17,7 @@ import {
   type FileEntry,
   type FileSystem,
 } from '@/vfs/types'
-import { isInside, isInTrash, isPrivatePath } from './fileOps'
+import { isInTrash, isPrivatePath } from './fileOps'
 
 /** What the file actions refuse, and what they keep in step after a file moves or goes. */
 
@@ -45,10 +46,10 @@ export function refuseTrash(path: string): void {
 /** Refuses removing what the editor stands on: the open scene and the start scene. */
 export function refuseRemoving(path: string): void {
   const open = scenePathOf(useLevelStore.getState())
-  if (open && isInside(open, path))
+  if (open && isAtOrUnder(open, path))
     throw new Error(`${open} is the open scene: open another scene before deleting it`)
   const start = useProjectStore.getState().project?.startLevel
-  if (start && isInside(start, path))
+  if (start && isAtOrUnder(start, path))
     throw new Error(`${start} is the project's start scene: change it with project.update first`)
 }
 

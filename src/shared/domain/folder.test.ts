@@ -179,3 +179,16 @@ describe('the folders leading to one', () => {
     expect(folderTrail(FOLDER_ROOT)).toEqual([FOLDER_ROOT])
   })
 })
+
+describe('isAtOrUnder', () => {
+  // The rule `isInside` (content/fileOps) and the inline copies had, kept as the proof they agree.
+  const legacy = (path: string, folder: string) =>
+    folder === '' || path === folder || path.startsWith(`${folder}/`)
+  const paths = ['', 'a', 'a/b', 'ab', 'a/', 'A', 'A/b', 'b/a']
+  const folders = ['', 'a', 'a/b', 'A', 'a/']
+
+  it('agrees with the former rule for the root, a trailing slash and case', () => {
+    for (const path of paths)
+      for (const folder of folders) expect(isAtOrUnder(path, folder)).toBe(legacy(path, folder))
+  })
+})

@@ -1,4 +1,4 @@
-import { isHiddenEntry, isUnder } from '@shared/domain/folder'
+import { isAtOrUnder, isHiddenEntry, isUnder } from '@shared/domain/folder'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { kept } from '@/helpers/format'
 import {
@@ -95,8 +95,8 @@ export const isPrivatePath = (path: string): boolean =>
 export const isMovable = (path: string): boolean =>
   !isFixedFolder(path) && !isInTrash(path) && !isPrivatePath(path)
 
-export const isInside = (path: string, folder: string): boolean =>
-  folder === '' || path === folder || path.startsWith(`${folder}/`)
+/** The same rule as `isAtOrUnder`, kept under the name the document-follow module imports. */
+export { isAtOrUnder as isInside }
 
 /**
  * `brick.png` → `['brick', '.png']`; a document keeps its double extension: `['Main', '.scene.json']`,
@@ -339,7 +339,7 @@ export async function browsableListing(fs: FileSystem, includeTrash = false): Pr
 export function sourcesMovingWith(listing: Listing, moved: readonly string[]): string[] {
   const known = new Set(listing.map(entry => entry.path))
   const sources = listing
-    .filter(entry => moved.some(path => isInside(entry.path, path)))
+    .filter(entry => moved.some(path => isAtOrUnder(entry.path, path)))
     .flatMap(entry => sourceBeside(entry) ?? [])
   return [...new Set(sources)].filter(source => known.has(source))
 }
@@ -347,7 +347,7 @@ export function sourcesMovingWith(listing: Listing, moved: readonly string[]): s
 /** The sources that leave with `going`: hidden behind a model, unless another still records it. */
 export function sourcesGoingWith(listing: Listing, going: readonly string[]): string[] {
   const staying = listing.filter(
-    entry => entry.source && !going.some(path => isInside(entry.path, path)),
+    entry => entry.source && !going.some(path => isAtOrUnder(entry.path, path)),
   )
   const kept = new Set(staying.map(entry => entry.source))
   return sourcesMovingWith(listing, going).filter(source => !kept.has(source))
@@ -363,7 +363,7 @@ export function sourcesRenamedBack(
 ): { model: string; source: string }[] {
   return listing.flatMap(entry => {
     const source = done.find(change => change.from === sourceBeside(entry))
-    const model = done.find(change => isInside(entry.path, change.from))
+    const model = done.find(change => isAtOrUnder(entry.path, change.from))
     return source?.to && model?.to && source.to !== entry.source
       ? [{ model: `${model.to}${entry.path.slice(model.from.length)}`, source: source.to }]
       : []
@@ -504,7 +504,7 @@ export async function projectPathsKept(
 /** The paths of a list with those inside another of the list left out: moving `A` moves `A/b`. */
 export function outermost(paths: readonly string[]): string[] {
   const clean = [...new Set(paths.map(normalizePath))]
-  return clean.filter(path => !clean.some(other => other !== path && isInside(path, other)))
+  return clean.filter(path => !clean.some(other => other !== path && isAtOrUnder(path, other)))
 }
 
 /** `2026-11-05_14-03-22`: sortable, and a valid name in every store. */

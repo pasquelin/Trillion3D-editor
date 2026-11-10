@@ -1,3 +1,4 @@
+import { newId as mintId } from '@/helpers/ids'
 import {
   DEFAULT_SETTINGS,
   LEVEL_FORMAT,
@@ -14,12 +15,8 @@ import {
   type Vec3,
 } from './level'
 
-/** Short, sortable, collision-free enough for one project: time plus randomness. */
-export function newId(prefix = 'a'): string {
-  const time = Date.now().toString(36)
-  const random = Math.random().toString(36).slice(2, 8)
-  return `${prefix}_${time}${random}`
-}
+/** A level's ids default to the `a_` prefix; the generator itself is the shared one. */
+export const newId = (prefix = 'a'): string => mintId(prefix)
 
 export const IDENTITY: Transform = { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] }
 
