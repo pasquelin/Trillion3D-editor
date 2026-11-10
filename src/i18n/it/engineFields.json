@@ -2265,7 +2265,19 @@
         "matrixWorldNeedsUpdate": "Segnala che la matrice locale è cambiata senza che la matrice mondo l’abbia seguita. È così che viene annunciata una scrittura diretta negli elementi della matrice, o in un’archiviazione propria: viene contata e la sorveglianza della scena la vede. Per impostazione predefinita, sceglie il motore.",
         "visibleInReflections": "Per un oggetto disegnato: lo mostra nelle catture dei riflessi e nella scena che cattura la luce del cielo. Una luce non disegna nulla: questa impostazione non la cambia.",
         "visibleInRayTracing": "Per un oggetto disegnato: lascia che i raggi tracciati nella scena lo incontrino. Una luce non ha triangoli: questa impostazione non la cambia.",
-        "affectIndirectLighting": "Per un oggetto disegnato: gli dà un posto nella cache delle superfici, da cui rimanda la sua luce. Una luce non disegna nulla: questa impostazione non la cambia."
+        "affectIndirectLighting": "Per un oggetto disegnato: gli dà un posto nella cache delle superfici, da cui rimanda la sua luce. Una luce non disegna nulla: questa impostazione non la cambia.",
+        "shadowBias": "Allontana l’ombra classica da ciò che la proietta, da 0 a 4 (0,5 per impostazione predefinita): più alto, una superficie non si ombreggia più da sola a macchie, ma l’ombra si stacca dalla sua base. Agisce solo con le ombre virtuali disattivate.",
+        "shadowSlopeBias": "La stessa distanza, ma in base alla pendenza della superficie vista dalla luce, da 0 a 4 (0,5 per impostazione predefinita): corregge le macchie sulle superfici radenti. Agisce solo con le ombre virtuali disattivate.",
+        "shadowSharpen": "Restringe la penombra dell’ombra classica attorno al suo centro, da 0 a 1: 1 la rende otto volte più nitida. Agisce solo con le ombre virtuali disattivate.",
+        "shadowDistanceFadeoutFraction": "La parte della portata delle ombre classiche del sole su cui sfumano prima della loro fine, da 0 a 1 (0,1 per impostazione predefinita): 0 le taglia di netto. Agisce solo con le ombre virtuali disattivate.",
+        "barnDoorAngle": "L’angolo, in gradi, tra ciascuna delle quattro alette di una luce rettangolare e la sua faccia: 0 restringe il fascio al massimo; da 88 in su le alette sono piatte e non ombreggiano nulla.",
+        "barnDoorLength": "La lunghezza di ciascuna aletta di una luce rettangolare, in metri (0,2 per impostazione predefinita): 0 non ombreggia nulla.",
+        "maxDistanceFadeRange": "La distanza, in metri, prima della distanza di visualizzazione su cui la luce e la sua ombra sfumano quando la vista si allontana: 0 la taglia di netto alla sua distanza.",
+        "iesProfile": "L’identificativo di un profilo di luce scritto dal compilatore da un file IES, che modella la luce secondo la direzione (puntiforme e faretto).",
+        "useIesBrightness": "Con un profilo IES: l’intensità della luce diventa la luminosità del profilo moltiplicata per il suo fattore, al posto dell’intensità impostata.",
+        "iesBrightnessScale": "Con un profilo IES e la sua luminosità: il fattore applicato alla luminosità del profilo (1 per impostazione predefinita).",
+        "iesBrightness": "La luminosità del profilo IES, la sua intensità massima in candele, così come la porta il modello; 0 senza profilo.",
+        "editorHelper": "Contrassegna un oggetto dell’editor, come il corpo di una lampada o di una camera: non proietta ombre, non illumina nulla in modo indiretto e resta fuori da riflessi e raggi."
       },
       "object": {
         "type": "Natura del nodo della scena: «Mesh» per una mesh, «Group» per un semplice gruppo di nodi figli. Per impostazione predefinita, sceglie il motore.",
@@ -2299,7 +2311,8 @@
         "visibleInReflections": "Mostra l’oggetto nelle catture della scena che lo illuminano: le catture dei riflessi e la scena che cattura la luce del cielo. Deselezionato, non vi compare più, senza costi aggiuntivi. Selezionato per impostazione predefinita.",
         "visibleInRayTracing": "Lascia che i raggi tracciati nei triangoli della scena incontrino l’oggetto, come quelli dei riflessi a specchio. Deselezionato, quei riflessi lo attraversano. Selezionato per impostazione predefinita.",
         "affectIndirectLighting": "Dà all’oggetto il suo posto nella cache delle superfici: rimanda la sua luce su ciò che lo circonda e compare in ciò che i raggi leggono della scena. Deselezionato, non illumina più nulla indirettamente. Selezionato per impostazione predefinita.",
-        "maxDrawDistance": "Oltre questa distanza dalla telecamera, l’oggetto non viene più disegnato, né nelle ombre né nei raggi, per alleggerire l’immagine. A 0, nessun limite."
+        "maxDrawDistance": "Oltre questa distanza dalla telecamera, l’oggetto non viene più disegnato, né nelle ombre né nei raggi, per alleggerire l’immagine. A 0, nessun limite.",
+        "editorHelper": "Contrassegna un oggetto dell’editor, come il corpo di una lampada o di una camera: non proietta ombre, non illumina nulla in modo indiretto e resta fuori da riflessi e raggi."
       },
       "body": {
         "type": "Il modo in cui il corpo si muove: «Fissa» per un elemento fisso, «Dinamica» per un corpo simulato dalla fisica, «Pilotata» per un corpo che il gioco sposta. Per impostazione predefinita: «Dinamica».",
@@ -4745,7 +4758,19 @@
           "matrixWorldNeedsUpdate": "Matrice mondo in ritardo",
           "visibleInReflections": "Nei riflessi catturati",
           "visibleInRayTracing": "Colpito dai raggi",
-          "affectIndirectLighting": "Illuminazione indiretta"
+          "affectIndirectLighting": "Illuminazione indiretta",
+          "shadowBias": "Bias d’ombra",
+          "shadowSlopeBias": "Bias di pendenza",
+          "shadowSharpen": "Nitidezza dell’ombra",
+          "shadowDistanceFadeoutFraction": "Sfumatura dell’ombra lontana",
+          "barnDoorAngle": "Angolo delle alette",
+          "barnDoorLength": "Lunghezza delle alette",
+          "maxDistanceFadeRange": "Sfumatura prima della distanza",
+          "iesProfile": "Profilo IES",
+          "useIesBrightness": "Luminosità del profilo",
+          "iesBrightnessScale": "Fattore del profilo",
+          "iesBrightness": "Luminosità IES",
+          "editorHelper": "Aiuto editor"
         },
         "object": {
           "type": "Tipo di nodo",
@@ -4779,7 +4804,8 @@
           "visibleInReflections": "Nei riflessi catturati",
           "visibleInRayTracing": "Colpito dai raggi",
           "affectIndirectLighting": "Illuminazione indiretta",
-          "maxDrawDistance": "Distanza max (m)"
+          "maxDrawDistance": "Distanza max (m)",
+          "editorHelper": "Aiuto editor"
         },
         "body": {
           "type": "Tipo di corpo",

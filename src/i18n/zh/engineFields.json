@@ -2265,7 +2265,19 @@
         "matrixWorldNeedsUpdate": "标记局部矩阵已变化，而世界矩阵尚未跟随。直接写入矩阵元素或自有存储时就是以此声明的：这些写入会被计数，并被场景监视器看到。默认由引擎决定。",
         "visibleInReflections": "用于被绘制的物体：在反射捕获和天空光捕获的场景中显示它。灯光不绘制任何东西：此设置不会改变它。",
         "visibleInRayTracing": "用于被绘制的物体：让在场景中追踪的光线能碰到它。灯光没有三角形：此设置不会改变它。",
-        "affectIndirectLighting": "用于被绘制的物体：在表面缓存中给它一个位置，由此反弹其光。灯光不绘制任何东西：此设置不会改变它。"
+        "affectIndirectLighting": "用于被绘制的物体：在表面缓存中给它一个位置，由此反弹其光。灯光不绘制任何东西：此设置不会改变它。",
+        "shadowBias": "将经典阴影从投影物体上推开，取值 0 到 4（默认 0.5）：数值越高，表面不再以斑块方式给自身投影，但阴影会离开其底部。仅在关闭虚拟阴影时生效。",
+        "shadowSlopeBias": "同样的推移，但依据光源所见表面的坡度，取值 0 到 4（默认 0.5）：修正掠射表面上的斑块。仅在关闭虚拟阴影时生效。",
+        "shadowSharpen": "使经典阴影的半影在其中部附近收窄，取值 0 到 1：为 1 时锐度提高八倍。仅在关闭虚拟阴影时生效。",
+        "shadowDistanceFadeoutFraction": "太阳经典阴影作用距离中，阴影在末端前淡出所占的比例，取值 0 到 1（默认 0.1）：0 则直接截断。仅在关闭虚拟阴影时生效。",
+        "barnDoorAngle": "矩形灯每扇挡光板与其面之间的角度（单位：度）：0 时光束收得最窄；从 88 起，挡光板平放，不投下任何阴影。",
+        "barnDoorLength": "矩形灯每扇挡光板的长度，单位为米（默认 0.2）：0 时不投下任何阴影。",
+        "maxDistanceFadeRange": "在显示距离之前的距离（米），视图远离时光源及其阴影在此范围内淡出：0 则在其距离处直接截断。",
+        "iesProfile": "编译器从 IES 文件写入的光源配置文件 ID，它按方向（点光源和聚光灯）塑造光线。",
+        "useIesBrightness": "使用 IES 配置文件时：光源强度变为配置文件的亮度乘以其系数，取代所设强度。",
+        "iesBrightnessScale": "使用 IES 配置文件及其亮度时：施加于配置文件亮度的系数（默认 1）。",
+        "iesBrightness": "IES 配置文件的亮度，即模型所携带的最大发光强度（单位：坎德拉）；无配置文件时为 0。",
+        "editorHelper": "标记编辑器的一个对象，如灯具或相机的外壳：它不投射阴影，不间接照亮任何东西，并且不参与反射和光线计算。"
       },
       "object": {
         "type": "节点在场景中的性质：“Mesh”表示网格，“Group”表示仅包含子节点的普通分组。默认由引擎决定。",
@@ -2299,7 +2311,8 @@
         "visibleInReflections": "在照亮该物体的场景捕获中显示它：反射捕获以及天空光捕获的场景。取消勾选后，它不再出现在其中，且没有额外开销。默认勾选。",
         "visibleInRayTracing": "让在场景三角形中追踪的光线（如镜面反射的光线）能碰到该物体。取消勾选后，这些反射会穿过它。默认勾选。",
         "affectIndirectLighting": "让物体在表面缓存中占有位置：它把光反弹到周围，并出现在光线从场景读取的内容中。取消勾选后，它不再间接照亮任何东西。默认勾选。",
-        "maxDrawDistance": "超过离相机的这个距离后，物体不再绘制，阴影和光线中也不再出现，以减轻画面负担。为 0 时不限。"
+        "maxDrawDistance": "超过离相机的这个距离后，物体不再绘制，阴影和光线中也不再出现，以减轻画面负担。为 0 时不限。",
+        "editorHelper": "标记编辑器的一个对象，如灯具或相机的外壳：它不投射阴影，不间接照亮任何东西，并且不参与反射和光线计算。"
       },
       "body": {
         "type": "物体如何运动：“静态”用于固定元素，“动态”用于由物理模拟的刚体，“运动学”用于由游戏移动的刚体。默认“动态”。",
@@ -4745,7 +4758,19 @@
           "matrixWorldNeedsUpdate": "世界矩阵待更新",
           "visibleInReflections": "在捕获的反射中",
           "visibleInRayTracing": "被光线击中",
-          "affectIndirectLighting": "间接光照"
+          "affectIndirectLighting": "间接光照",
+          "shadowBias": "阴影偏移",
+          "shadowSlopeBias": "坡度偏移",
+          "shadowSharpen": "阴影锐度",
+          "shadowDistanceFadeoutFraction": "远处阴影淡出",
+          "barnDoorAngle": "挡光板角度",
+          "barnDoorLength": "挡光板长度",
+          "maxDistanceFadeRange": "距离前淡出",
+          "iesProfile": "IES 配置文件",
+          "useIesBrightness": "配置文件亮度",
+          "iesBrightnessScale": "配置文件系数",
+          "iesBrightness": "IES 亮度",
+          "editorHelper": "编辑器辅助"
         },
         "object": {
           "type": "节点类型",
@@ -4779,7 +4804,8 @@
           "visibleInReflections": "在捕获的反射中",
           "visibleInRayTracing": "被光线击中",
           "affectIndirectLighting": "间接光照",
-          "maxDrawDistance": "最大距离 (m)"
+          "maxDrawDistance": "最大距离 (m)",
+          "editorHelper": "编辑器辅助"
         },
         "body": {
           "type": "刚体类型",

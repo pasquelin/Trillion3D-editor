@@ -2265,7 +2265,19 @@
         "matrixWorldNeedsUpdate": "Set when the local matrix changed and the world matrix has not followed. Setting it is how numbers written straight into a `matrix.elements` kept from an earlier read, or into storage of its own, are announced: the write is counted (`nodeWrites`), and the scene watch reads it.",
         "visibleInReflections": "For a drawn object: shows it in the reflection captures and the scene the sky light captures. A light draws nothing: this setting does not change it.",
         "visibleInRayTracing": "For a drawn object: lets the rays traced through the scene meet it. A light has no triangles: this setting does not change it.",
-        "affectIndirectLighting": "For a drawn object: gives it a place in the surface cache, from which it bounces its light. A light draws nothing: this setting does not change it."
+        "affectIndirectLighting": "For a drawn object: gives it a place in the surface cache, from which it bounces its light. A light draws nothing: this setting does not change it.",
+        "shadowBias": "Pushes the classic shadow off what casts it, from 0 to 4 (0.5 by default): higher, a surface no longer shadows itself in patches, but the shadow lifts off its foot. Acts only with virtual shadows turned off.",
+        "shadowSlopeBias": "The same push, by the slope of the surface as the light sees it, from 0 to 4 (0.5 by default): fixes patches on grazing surfaces. Acts only with virtual shadows turned off.",
+        "shadowSharpen": "Narrows the classic shadow’s penumbra about its middle, from 0 to 1: 1 makes it eight times sharper. Acts only with virtual shadows turned off.",
+        "shadowDistanceFadeoutFraction": "The share of the reach of the sun’s classic shadows over which they fade out before their end, from 0 to 1 (0.1 by default): 0 cuts them sharp. Acts only with virtual shadows turned off.",
+        "barnDoorAngle": "The angle, in degrees, between each of a rect light’s four barn doors and its face: 0 narrows the beam the most; from 88 up the doors lie flat and shade nothing.",
+        "barnDoorLength": "The length of each barn door of a rect light, in metres (0.2 by default): 0 shades nothing.",
+        "maxDistanceFadeRange": "The distance, in metres, before the draw distance over which the light and its shadow fade out as the view moves away: 0 cuts it sharp at its distance.",
+        "iesProfile": "The id of a light profile the compiler wrote from an IES file, which shapes the light by direction (point and spot).",
+        "useIesBrightness": "With an IES profile: the light’s intensity becomes the profile’s brightness times its factor, in place of the intensity set.",
+        "iesBrightnessScale": "With an IES profile and its brightness: the factor on the profile’s brightness (1 by default).",
+        "iesBrightness": "The IES profile’s brightness, its strongest intensity in candela, as the model carries it; 0 without a profile.",
+        "editorHelper": "Marks an object of the editor, like a lamp’s or a camera’s body: it casts no shadow, lights nothing indirectly and stays out of reflections and rays."
       },
       "object": {
         "type": "The kind of node: `'Mesh'`, `'Group'`…",
@@ -2299,7 +2311,8 @@
         "visibleInReflections": "Shows the object in the scene captures that light it: the reflection captures and the scene the sky light captures. Unchecked, it no longer appears there, at no extra cost. Checked by default.",
         "visibleInRayTracing": "Lets rays traced through the scene’s triangles meet the object, such as those of mirror reflections. Unchecked, those reflections pass through it. Checked by default.",
         "affectIndirectLighting": "Gives the object its place in the surface cache: it bounces its light onto what surrounds it and shows in what the rays read of the scene. Unchecked, it no longer lights anything indirectly. Checked by default.",
-        "maxDrawDistance": "Past this distance from the camera, the object is no longer drawn, nor in shadows or rays, to lighten the image. At 0, no limit."
+        "maxDrawDistance": "Past this distance from the camera, the object is no longer drawn, nor in shadows or rays, to lighten the image. At 0, no limit.",
+        "editorHelper": "Marks an object of the editor, like a lamp’s or a camera’s body: it casts no shadow, lights nothing indirectly and stays out of reflections and rays."
       },
       "body": {
         "type": "How the body moves.",
@@ -4745,7 +4758,19 @@
           "matrixWorldNeedsUpdate": "Matrix World Needs Update",
           "visibleInReflections": "In captured reflections",
           "visibleInRayTracing": "Hit by rays",
-          "affectIndirectLighting": "Indirect lighting"
+          "affectIndirectLighting": "Indirect lighting",
+          "shadowBias": "Shadow bias",
+          "shadowSlopeBias": "Slope bias",
+          "shadowSharpen": "Shadow sharpness",
+          "shadowDistanceFadeoutFraction": "Far shadow fade",
+          "barnDoorAngle": "Barn door angle",
+          "barnDoorLength": "Barn door length",
+          "maxDistanceFadeRange": "Fade before distance",
+          "iesProfile": "IES profile",
+          "useIesBrightness": "Profile brightness",
+          "iesBrightnessScale": "Profile factor",
+          "iesBrightness": "IES brightness",
+          "editorHelper": "Editor helper"
         },
         "object": {
           "type": "Type",
@@ -4779,7 +4804,8 @@
           "visibleInReflections": "In captured reflections",
           "visibleInRayTracing": "Hit by rays",
           "affectIndirectLighting": "Indirect lighting",
-          "maxDrawDistance": "Max distance (m)"
+          "maxDrawDistance": "Max distance (m)",
+          "editorHelper": "Editor helper"
         },
         "body": {
           "type": "Body Type",

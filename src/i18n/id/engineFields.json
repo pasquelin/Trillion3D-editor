@@ -2265,7 +2265,19 @@
         "matrixWorldNeedsUpdate": "Memberi tahu bahwa matriks lokal telah berubah tanpa diikuti matriks dunia. Begitulah penulisan langsung ke elemen matriks, atau ke penyimpanan khusus, diumumkan: ia dihitung dan dipantau oleh pengawasan adegan. Secara bawaan, mesin yang menentukan.",
         "visibleInReflections": "Untuk objek yang digambar: menampilkannya dalam tangkapan pantulan dan adegan yang ditangkap cahaya langit. Lampu tidak menggambar apa pun: pengaturan ini tidak mengubahnya.",
         "visibleInRayTracing": "Untuk objek yang digambar: membiarkan sinar yang ditelusuri melalui adegan mengenainya. Lampu tidak punya segitiga: pengaturan ini tidak mengubahnya.",
-        "affectIndirectLighting": "Untuk objek yang digambar: memberinya tempat di cache permukaan, tempat ia memantulkan cahayanya. Lampu tidak menggambar apa pun: pengaturan ini tidak mengubahnya."
+        "affectIndirectLighting": "Untuk objek yang digambar: memberinya tempat di cache permukaan, tempat ia memantulkan cahayanya. Lampu tidak menggambar apa pun: pengaturan ini tidak mengubahnya.",
+        "shadowBias": "Mendorong bayangan klasik menjauh dari benda yang memproyeksikannya, dari 0 sampai 4 (0,5 secara bawaan): makin tinggi, permukaan tidak lagi membayangi dirinya sendiri dalam bercak, tetapi bayangan terlepas dari pangkalnya. Hanya berlaku saat bayangan virtual dimatikan.",
+        "shadowSlopeBias": "Dorongan yang sama, tetapi menurut kemiringan permukaan seperti yang dilihat cahaya, dari 0 sampai 4 (0,5 secara bawaan): memperbaiki bercak pada permukaan miring. Hanya berlaku saat bayangan virtual dimatikan.",
+        "shadowSharpen": "Mempersempit penumbra bayangan klasik di sekitar titik tengahnya, dari 0 sampai 1: 1 membuatnya delapan kali lebih tajam. Hanya berlaku saat bayangan virtual dimatikan.",
+        "shadowDistanceFadeoutFraction": "Bagian dari jangkauan bayangan klasik matahari yang memudar sebelum ujungnya, dari 0 sampai 1 (0,1 secara bawaan): 0 memotongnya tajam. Hanya berlaku saat bayangan virtual dimatikan.",
+        "barnDoorAngle": "Sudut, dalam derajat, antara masing-masing dari keempat daun pintu barn lampu persegi dan bidangnya: 0 mempersempit berkas paling banyak; dari 88 ke atas, daun pintu rata dan tidak menaungi apa pun.",
+        "barnDoorLength": "Panjang setiap daun pintu barn lampu persegi, dalam meter (0,2 secara bawaan): 0 tidak menaungi apa pun.",
+        "maxDistanceFadeRange": "Jarak, dalam meter, sebelum jarak tampil, selama itu lampu dan bayangannya memudar saat tampilan menjauh darinya: 0 memotongnya tajam pada jaraknya.",
+        "iesProfile": "ID profil cahaya yang ditulis oleh kompilator dari berkas IES, yang membentuk cahaya menurut arah (titik dan spot).",
+        "useIesBrightness": "Dengan profil IES: intensitas cahaya menjadi kecerahan profil dikali faktornya, menggantikan intensitas yang diatur.",
+        "iesBrightnessScale": "Dengan profil IES dan kecerahannya: faktor yang diterapkan pada kecerahan profil (1 secara bawaan).",
+        "iesBrightness": "Kecerahan profil IES, intensitas terkuatnya dalam kandela, sebagaimana model membawanya; 0 tanpa profil.",
+        "editorHelper": "Menandai objek editor, seperti badan lampu atau kamera: objek tidak memproyeksikan bayangan, tidak menerangi apa pun secara tidak langsung, dan tetap di luar pantulan serta sinar."
       },
       "object": {
         "type": "Jenis node dalam adegan: “Mesh” untuk mesh, “Grup” untuk sekadar grup node anak. Secara bawaan, mesin yang menentukan.",
@@ -2299,7 +2311,8 @@
         "visibleInReflections": "Menampilkan objek dalam tangkapan adegan yang meneranginya: tangkapan pantulan dan adegan yang ditangkap cahaya langit. Jika tidak dicentang, objek tidak lagi muncul di sana, tanpa biaya tambahan. Dicentang secara default.",
         "visibleInRayTracing": "Membiarkan sinar yang ditelusuri melalui segitiga adegan mengenai objek, seperti sinar pantulan cermin. Jika tidak dicentang, pantulan itu menembusnya. Dicentang secara default.",
         "affectIndirectLighting": "Memberi objek tempatnya di cache permukaan: objek memantulkan cahayanya ke sekitarnya dan tampak dalam apa yang dibaca sinar dari adegan. Jika tidak dicentang, objek tidak lagi menerangi apa pun secara tidak langsung. Dicentang secara default.",
-        "maxDrawDistance": "Melewati jarak ini dari kamera, objek tidak lagi digambar, baik dalam bayangan maupun sinar, untuk meringankan gambar. Pada 0, tanpa batas."
+        "maxDrawDistance": "Melewati jarak ini dari kamera, objek tidak lagi digambar, baik dalam bayangan maupun sinar, untuk meringankan gambar. Pada 0, tanpa batas.",
+        "editorHelper": "Menandai objek editor, seperti badan lampu atau kamera: objek tidak memproyeksikan bayangan, tidak menerangi apa pun secara tidak langsung, dan tetap di luar pantulan serta sinar."
       },
       "body": {
         "type": "Cara badan bergerak: “Statis” untuk elemen tetap, “Dinamis” untuk badan yang disimulasikan fisika, “Kinematik” untuk badan yang digerakkan oleh game. Secara bawaan, “Dinamis”.",
@@ -4745,7 +4758,19 @@
           "matrixWorldNeedsUpdate": "Matriks dunia tertinggal",
           "visibleInReflections": "Dalam pantulan yang ditangkap",
           "visibleInRayTracing": "Terkena sinar",
-          "affectIndirectLighting": "Pencahayaan tidak langsung"
+          "affectIndirectLighting": "Pencahayaan tidak langsung",
+          "shadowBias": "Bias bayangan",
+          "shadowSlopeBias": "Bias kemiringan",
+          "shadowSharpen": "Ketajaman bayangan",
+          "shadowDistanceFadeoutFraction": "Pudar bayangan jauh",
+          "barnDoorAngle": "Sudut daun pintu barn",
+          "barnDoorLength": "Panjang daun pintu barn",
+          "maxDistanceFadeRange": "Pudar sebelum jarak",
+          "iesProfile": "Profil IES",
+          "useIesBrightness": "Kecerahan profil",
+          "iesBrightnessScale": "Faktor profil",
+          "iesBrightness": "Kecerahan IES",
+          "editorHelper": "Pembantu editor"
         },
         "object": {
           "type": "Jenis node",
@@ -4779,7 +4804,8 @@
           "visibleInReflections": "Dalam pantulan yang ditangkap",
           "visibleInRayTracing": "Terkena sinar",
           "affectIndirectLighting": "Pencahayaan tidak langsung",
-          "maxDrawDistance": "Jarak maks. (m)"
+          "maxDrawDistance": "Jarak maks. (m)",
+          "editorHelper": "Pembantu editor"
         },
         "body": {
           "type": "Jenis badan",

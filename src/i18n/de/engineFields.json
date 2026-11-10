@@ -2265,7 +2265,19 @@
         "matrixWorldNeedsUpdate": "Meldet, dass sich die lokale Matrix geändert hat, ohne dass die Welt-Matrix nachgezogen wurde. So wird ein direktes Schreiben in die Elemente der Matrix oder in einen eigenen Speicher angekündigt: Es wird gezählt, und die Überwachung der Szene erfasst es. Standardmäßig wählt die Engine.",
         "visibleInReflections": "Für ein gezeichnetes Objekt: zeigt es in den Reflexionsaufnahmen und der Szene, die das Himmelslicht aufnimmt. Ein Licht zeichnet nichts: Diese Einstellung ändert es nicht.",
         "visibleInRayTracing": "Für ein gezeichnetes Objekt: lässt die durch die Szene verfolgten Strahlen es treffen. Ein Licht hat keine Dreiecke: Diese Einstellung ändert es nicht.",
-        "affectIndirectLighting": "Für ein gezeichnetes Objekt: gibt ihm einen Platz im Oberflächen-Cache, von dem aus es sein Licht zurückwirft. Ein Licht zeichnet nichts: Diese Einstellung ändert es nicht."
+        "affectIndirectLighting": "Für ein gezeichnetes Objekt: gibt ihm einen Platz im Oberflächen-Cache, von dem aus es sein Licht zurückwirft. Ein Licht zeichnet nichts: Diese Einstellung ändert es nicht.",
+        "shadowBias": "Rückt den klassischen Schatten von dem Objekt weg, das ihn wirft, von 0 bis 4 (standardmäßig 0,5): Je höher, desto beschattet sich eine Fläche nicht mehr selbst in Flecken, aber der Schatten löst sich von seinem Fuß. Wirkt nur, wenn die virtuellen Schatten ausgeschaltet sind.",
+        "shadowSlopeBias": "Derselbe Abstand, aber nach der Neigung der Fläche, so wie das Licht sie sieht, von 0 bis 4 (standardmäßig 0,5): Behebt Flecken auf streifend beleuchteten Flächen. Wirkt nur, wenn die virtuellen Schatten ausgeschaltet sind.",
+        "shadowSharpen": "Verengt den Halbschatten des klassischen Schattens um seine Mitte, von 0 bis 1: 1 macht ihn achtmal schärfer. Wirkt nur, wenn die virtuellen Schatten ausgeschaltet sind.",
+        "shadowDistanceFadeoutFraction": "Der Anteil der Reichweite der klassischen Schatten der Sonne, über den sie vor ihrem Ende ausgeblendet werden, von 0 bis 1 (standardmäßig 0,1): 0 schneidet sie scharf ab. Wirkt nur, wenn die virtuellen Schatten ausgeschaltet sind.",
+        "barnDoorAngle": "Der Winkel in Grad zwischen jeder der vier Torblenden einer Rechteckleuchte und ihrer Fläche: 0 bündelt den Strahl am stärksten; ab 88 liegen die Torblenden flach und werfen keinen Schatten.",
+        "barnDoorLength": "Die Länge jeder Torblende einer Rechteckleuchte in Metern (standardmäßig 0,2): 0 wirft keinen Schatten.",
+        "maxDistanceFadeRange": "Die Strecke in Metern vor der Darstellungsdistanz, über die Licht und Schatten ausgeblendet werden, wenn sich die Ansicht davon entfernt: 0 schneidet sie an ihrer Distanz scharf ab.",
+        "iesProfile": "Die ID eines Lichtprofils, das der Compiler aus einer IES-Datei geschrieben hat; es formt das Licht je nach Richtung (Punkt und Spot).",
+        "useIesBrightness": "Mit einem IES-Profil: Die Intensität des Lichts wird zur Helligkeit des Profils multipliziert mit seinem Faktor, anstelle der eingestellten Intensität.",
+        "iesBrightnessScale": "Mit einem IES-Profil und seiner Helligkeit: der Faktor auf die Helligkeit des Profils (standardmäßig 1).",
+        "iesBrightness": "Die Helligkeit des IES-Profils, seine stärkste Intensität in Candela, so wie das Modell sie angibt; 0 ohne Profil.",
+        "editorHelper": "Kennzeichnet ein Objekt des Editors, wie den Körper einer Lampe oder einer Kamera: Es wirft keinen Schatten, beleuchtet nichts indirekt und bleibt aus Spiegelungen und Strahlen heraus."
       },
       "object": {
         "type": "Art des Knotens der Szene: „Mesh“ für ein Mesh, „Group“ für eine einfache Gruppe aus Kindknoten. Standardmäßig wählt die Engine.",
@@ -2299,7 +2311,8 @@
         "visibleInReflections": "Zeigt das Objekt in den Szenenaufnahmen, die es beleuchten: den Reflexionsaufnahmen und der Szene, die das Himmelslicht aufnimmt. Abgewählt erscheint es dort nicht mehr, ohne Mehrkosten. Standardmäßig aktiviert.",
         "visibleInRayTracing": "Lässt die durch die Dreiecke der Szene verfolgten Strahlen das Objekt treffen, etwa die der Spiegelreflexionen. Abgewählt gehen diese Reflexionen durch es hindurch. Standardmäßig aktiviert.",
         "affectIndirectLighting": "Gibt dem Objekt seinen Platz im Oberflächen-Cache: Es wirft sein Licht auf seine Umgebung und erscheint in dem, was die Strahlen von der Szene lesen. Abgewählt beleuchtet es nichts mehr indirekt. Standardmäßig aktiviert.",
-        "maxDrawDistance": "Jenseits dieser Entfernung von der Kamera wird das Objekt nicht mehr gezeichnet, auch nicht in Schatten oder Strahlen, um das Bild zu entlasten. Bei 0 keine Grenze."
+        "maxDrawDistance": "Jenseits dieser Entfernung von der Kamera wird das Objekt nicht mehr gezeichnet, auch nicht in Schatten oder Strahlen, um das Bild zu entlasten. Bei 0 keine Grenze.",
+        "editorHelper": "Kennzeichnet ein Objekt des Editors, wie den Körper einer Lampe oder einer Kamera: Es wirft keinen Schatten, beleuchtet nichts indirekt und bleibt aus Spiegelungen und Strahlen heraus."
       },
       "body": {
         "type": "Wie sich der Körper bewegt: „Statisch“ für ein festes Element, „Dynamisch“ für einen von der Physik simulierten Körper, „Kinematisch“ für einen Körper, den das Spiel bewegt. Standardmäßig „Dynamisch“.",
@@ -4745,7 +4758,19 @@
           "matrixWorldNeedsUpdate": "Welt-Matrix veraltet",
           "visibleInReflections": "In erfassten Reflexionen",
           "visibleInRayTracing": "Von Strahlen getroffen",
-          "affectIndirectLighting": "Indirekte Beleuchtung"
+          "affectIndirectLighting": "Indirekte Beleuchtung",
+          "shadowBias": "Schatten-Bias",
+          "shadowSlopeBias": "Neigungs-Bias",
+          "shadowSharpen": "Schattenschärfe",
+          "shadowDistanceFadeoutFraction": "Schattenausblendung in der Ferne",
+          "barnDoorAngle": "Winkel der Torblenden",
+          "barnDoorLength": "Länge der Torblenden",
+          "maxDistanceFadeRange": "Ausblendung vor der Distanz",
+          "iesProfile": "IES-Profil",
+          "useIesBrightness": "Helligkeit des Profils",
+          "iesBrightnessScale": "Faktor des Profils",
+          "iesBrightness": "IES-Helligkeit",
+          "editorHelper": "Editor-Hilfsobjekt"
         },
         "object": {
           "type": "Knotentyp",
@@ -4779,7 +4804,8 @@
           "visibleInReflections": "In erfassten Reflexionen",
           "visibleInRayTracing": "Von Strahlen getroffen",
           "affectIndirectLighting": "Indirekte Beleuchtung",
-          "maxDrawDistance": "Max. Entfernung (m)"
+          "maxDrawDistance": "Max. Entfernung (m)",
+          "editorHelper": "Editor-Hilfsobjekt"
         },
         "body": {
           "type": "Körpertyp",

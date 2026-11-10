@@ -2265,7 +2265,19 @@
         "matrixWorldNeedsUpdate": "Yerel matrisin değiştiğini, ama dünya matrisinin bunu izlemediğini bildirir. Matrisin öğelerine doğrudan yazılan ya da özel bir depoya yazılan değerler böyle bildirilir: sayılır ve sahne izleyicisi onları görür. Varsayılan olarak motor seçer.",
         "visibleInReflections": "Çizilen bir nesne için: onu yansıma yakalamalarında ve gökyüzü ışığının yakaladığı sahnede gösterir. Bir ışık hiçbir şey çizmez: bu ayar onu değiştirmez.",
         "visibleInRayTracing": "Çizilen bir nesne için: sahne boyunca izlenen ışınların ona çarpmasına izin verir. Bir ışığın üçgeni yoktur: bu ayar onu değiştirmez.",
-        "affectIndirectLighting": "Çizilen bir nesne için: ona yüzey önbelleğinde ışığını yansıttığı bir yer verir. Bir ışık hiçbir şey çizmez: bu ayar onu değiştirmez."
+        "affectIndirectLighting": "Çizilen bir nesne için: ona yüzey önbelleğinde ışığını yansıttığı bir yer verir. Bir ışık hiçbir şey çizmez: bu ayar onu değiştirmez.",
+        "shadowBias": "Klasik gölgeyi onu atan nesneden uzaklaştırır, 0 ile 4 arası (varsayılan 0,5): yükseldikçe bir yüzey kendi üzerine lekeler halinde gölge atmaz, ama gölge ayağından kalkar. Yalnızca sanal gölgeler kapalıyken etki eder.",
+        "shadowSlopeBias": "Aynı itme, ama ışığın gördüğü yüzeyin eğimine göre, 0 ile 4 arası (varsayılan 0,5): teğet yüzeylerdeki lekeleri giderir. Yalnızca sanal gölgeler kapalıyken etki eder.",
+        "shadowSharpen": "Klasik gölgenin yarı gölgesini ortasına doğru daraltır, 0 ile 1 arası: 1 onu sekiz kat keskinleştirir. Yalnızca sanal gölgeler kapalıyken etki eder.",
+        "shadowDistanceFadeoutFraction": "Güneşin klasik gölgelerinin menzilinin, bitmeden önce soluklaştığı payı, 0 ile 1 arası (varsayılan 0,1): 0 onları keskin keser. Yalnızca sanal gölgeler kapalıyken etki eder.",
+        "barnDoorAngle": "Dikdörtgen bir ışığın dört barn kapağının her birinin, yüzeyi ile arasındaki açı, derece cinsinden: 0 ışın demetini en çok daraltır; 88’den itibaren kapaklar yatar ve hiçbir şeyi gölgelendirmez.",
+        "barnDoorLength": "Dikdörtgen bir ışığın her barn kapağının uzunluğu, metre cinsinden (varsayılan 0,2): 0 hiçbir şeyi gölgelendirmez.",
+        "maxDistanceFadeRange": "Görüş ondan uzaklaştıkça ışığın ve gölgesinin soluklaştığı, görüntüleme mesafesinden önceki mesafe, metre cinsinden: 0 ışığı kendi mesafesinde keskin keser.",
+        "iesProfile": "Derleyici tarafından bir IES dosyasından yazılmış ışık profilinin kimliği; ışığı yöne göre (nokta ve spot) biçimlendirir.",
+        "useIesBrightness": "IES profiliyle: ışığın yoğunluğu, ayarlanan yoğunluk yerine profilin parlaklığının faktörle çarpımı olur.",
+        "iesBrightnessScale": "IES profili ve parlaklığıyla: profilin parlaklığına uygulanan faktör (varsayılan 1).",
+        "iesBrightness": "IES profilinin parlaklığı, modelin taşıdığı biçimiyle kandela cinsinden en yüksek yoğunluğu; profil yoksa 0.",
+        "editorHelper": "Bir lambanın ya da kameranın gövdesi gibi editör nesnesini işaretler: gölge atmaz, dolaylı olarak hiçbir şeyi aydınlatmaz ve yansımaların ile ışınların dışında kalır."
       },
       "object": {
         "type": "Sahne düğümünün türü: mesh için « Mesh », yalnızca alt düğümleri olan basit bir grup için « Group ». Varsayılan olarak motor seçer.",
@@ -2299,7 +2311,8 @@
         "visibleInReflections": "Nesneyi onu aydınlatan sahne yakalamalarında gösterir: yansıma yakalamaları ve gökyüzü ışığının yakaladığı sahne. İşaretsizken orada artık görünmez, ek maliyet olmadan. Varsayılan olarak işaretli.",
         "visibleInRayTracing": "Sahnenin üçgenleri boyunca izlenen ışınların nesneye çarpmasına izin verir, ayna yansımalarınınki gibi. İşaretsizken bu yansımalar içinden geçer. Varsayılan olarak işaretli.",
         "affectIndirectLighting": "Nesneye yüzey önbelleğinde yerini verir: ışığını çevresine yansıtır ve ışınların sahneden okuduğu şeyde görünür. İşaretsizken artık hiçbir şeyi dolaylı olarak aydınlatmaz. Varsayılan olarak işaretli.",
-        "maxDrawDistance": "Kameradan bu uzaklığın ötesinde nesne artık çizilmez, ne gölgelerde ne ışınlarda; görüntü hafifler. 0’da sınır yok."
+        "maxDrawDistance": "Kameradan bu uzaklığın ötesinde nesne artık çizilmez, ne gölgelerde ne ışınlarda; görüntü hafifler. 0’da sınır yok.",
+        "editorHelper": "Bir lambanın ya da kameranın gövdesi gibi editör nesnesini işaretler: gölge atmaz, dolaylı olarak hiçbir şeyi aydınlatmaz ve yansımaların ile ışınların dışında kalır."
       },
       "body": {
         "type": "Gövdenin nasıl hareket ettiği: sabit bir öğe için “Statik”, fizikle simüle edilen bir gövde için “Dinamik”, oyunun hareket ettirdiği bir gövde için “Yönlendirilen”. Varsayılan “Dinamik”.",
@@ -4745,7 +4758,19 @@
           "matrixWorldNeedsUpdate": "Dünya matrisi geride",
           "visibleInReflections": "Yakalanan yansımalarda",
           "visibleInRayTracing": "Işınlarca vurulur",
-          "affectIndirectLighting": "Dolaylı aydınlatma"
+          "affectIndirectLighting": "Dolaylı aydınlatma",
+          "shadowBias": "Gölge sapması",
+          "shadowSlopeBias": "Eğim sapması",
+          "shadowSharpen": "Gölge keskinliği",
+          "shadowDistanceFadeoutFraction": "Uzaktaki gölge solması",
+          "barnDoorAngle": "Barn kapağı açısı",
+          "barnDoorLength": "Barn kapağı uzunluğu",
+          "maxDistanceFadeRange": "Mesafeden önce solma",
+          "iesProfile": "IES profili",
+          "useIesBrightness": "Profil parlaklığı",
+          "iesBrightnessScale": "Profil faktörü",
+          "iesBrightness": "IES parlaklığı",
+          "editorHelper": "Editör yardımcısı"
         },
         "object": {
           "type": "Düğüm türü",
@@ -4779,7 +4804,8 @@
           "visibleInReflections": "Yakalanan yansımalarda",
           "visibleInRayTracing": "Işınlarca vurulur",
           "affectIndirectLighting": "Dolaylı aydınlatma",
-          "maxDrawDistance": "Maks. uzaklık (m)"
+          "maxDrawDistance": "Maks. uzaklık (m)",
+          "editorHelper": "Editör yardımcısı"
         },
         "body": {
           "type": "Gövde türü",

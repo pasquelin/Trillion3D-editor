@@ -123,13 +123,12 @@ export function lit(engine: Engine, colour: string): Color {
 }
 
 /**
- * A marker is a working aid: it casts no shadow on what it stands among, which the engine's
- * meshes do by default and three's do not.
+ * A marker is a working aid, never the scene's content: the engine's helper word (`editorHelper`)
+ * takes it and its parts out of the shadows, the indirect light, the captures, the traced rays and
+ * the distance fields, where its meshes would stand by default.
  */
 export function shadowless(marker: Object3D): Object3D {
-  marker.traverse(part => {
-    part.castShadow = false
-  })
+  marker.editorHelper = true
   return marker
 }
 
