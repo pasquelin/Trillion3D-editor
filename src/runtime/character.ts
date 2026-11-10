@@ -1,19 +1,30 @@
 import type { PlayerHandle, Vec3 } from '@game'
-import type { Object3D, World } from 'trillion3d'
+import type { CharacterControlInput, Object3D, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import { isOnFoot, type ActorOf, type Level, type PlayCamera } from '@/model/level'
+import {
+  isOnFoot,
+  SEATED_ARM_FIELDS,
+  type Actor,
+  type ActorOf,
+  type CharacterFields,
+  type Level,
+  type PlayerMode,
+} from '@/model/level'
 import { isMesh, isUnder } from './actors'
 import type { WalkerReading } from './animation/modelAnimator'
-import { createArmProbe, follow } from './armProbe'
-import { createCharacterKeys } from './characterKeys'
 import { DEG } from '@shared/vec3'
 import { distanceToBody } from './components'
+import { createHeadMount } from './headMount'
 import type { GameInput } from './input'
 import type { Intents } from './intents'
 import { applyLens, cameraFor, lensOf } from './lens'
-import { pawnRig } from './pawnRig'
+import { lookOf, pawnRig } from './pawnRig'
+import type { Car } from './vehicle'
 import { startOverNothing } from '@/model/playerGround'
-import { playerStartOf } from '@/model/playerStart'
+import { subtreeIds } from '@/model/hierarchy'
+import { CAPSULE_FIELDS, isArmField, isPartField } from '@/model/pawnParts'
+import { spawnedPawnOf } from '@/model/pawn'
+import { playerCameraOf, playerStartOf } from '@/model/playerStart'
 import type { PlayedLevel } from './gameSettings'
 
 /**
@@ -30,10 +41,12 @@ export type PlayerRig = {
   readonly height: number
   /** Metres from a world point to the character's body, or to the camera without one. */
   distanceTo(point: Vec3): number
-  /** Before the scripts: a body seen from outside walks here (first person walks on its own). */
-  move(dt: number): void
-  /** Once a frame, after the scripts: the body's look and the camera follow it, a fall respawns. */
+  /** Once a frame, before the scripts: a camera the rig stands itself steps the body here. */
+  move?(dt: number): void
+  /** Once a frame, after the scripts: the body's look follows it, a fall respawns. */
   step(dt: number): void
+  /** Once a frame, after the animation: the jump it was told is forgotten. */
+  posed?(): void
   /** What the body is doing, for the animation graph of a model hung under the Player Start. */
   readingOf(object: Object3D): WalkerReading | null
   /** The game stops: what the rig added to the world and the input goes. */
@@ -47,16 +60,126 @@ export type RigControls = {
   warn(text: string): void
   /** What the game log says without it being wrong: a fall past Kill Z. */
   info(text: string): void
+  /** The scene's vehicles, the session's (`vehicle.ts`): the pawn the vehicle mode drives. */
+  vehicles: { of(id: string): Car | null }
 }
 
 /** Starting a hair above the floor keeps the capsule from being born inside it. */
 const LIFT = 0.02
 
-/** ADS's SpringArm defaults (`componentDefaults.ts`): four metres back from a pivot 1.6 m up. */
-export const THIRD_PERSON: PlayCamera = { distance: 4, height: 1.6 }
+const TOP_DOWN_PITCH = -60 * DEG
+const TOP_DOWN_REACH = 12
 
-/** Degrees the top-down camera looks down when the level sets no pitch. */
-export const TOP_DOWN_PITCH = -60
+/**
+ * Where the camera stands at the start of play, in the Player Start's frame (x to its right, y up
+ * from its feet, z behind it), when the start holds no camera actor: in third person four metres
+ * behind and 1.6 m up (ADS's SpringArm), top down twelve metres back along a look 60° down from
+ * that height; through the eyes, the eye. The editor's arm aid draws the same (`rigAids.ts`).
+ */
+export function defaultSeatOf(mode: PlayerMode): Vec3 | null {
+  if (mode === 'thirdPerson') return [0, 1.6, 4]
+  if (mode !== 'topDown') return null
+  return [
+    0,
+    1.6 - Math.sin(TOP_DOWN_PITCH) * TOP_DOWN_REACH,
+    Math.cos(TOP_DOWN_PITCH) * TOP_DOWN_REACH,
+  ]
+}
+
+/**
+ * The engine's spring arm (`world.controls.arm…`) that stands the camera where its seat says at
+ * the start of play, the look level and the start's way. Third person: the arm reaches back from
+ * the eye as far as the seat stands behind it, its end raised and shifted by the rest (the
+ * reference editor's socket offset), and turns with the look. Top down: the arm runs from the eye
+ * to the seat, held at that tilt, the look turning it about the vertical alone.
+ */
+export function armOfSeat(
+  mode: PlayerMode,
+  seat: Vec3,
+  eyeHeight: number,
+): { armLength: number; armOffset: Vec3; armPitch: number | null } {
+  const [x, y, z] = seat
+  if (mode === 'topDown') {
+    const rise = y - eyeHeight
+    return { armLength: Math.hypot(rise, z), armOffset: [x, 0, 0], armPitch: -Math.atan2(rise, z) }
+  }
+  return { armLength: Math.max(0, z), armOffset: [x, y - eyeHeight, 0], armPitch: null }
+}
+
+/**
+ * The character's fields a scene and its project set, written on the engine's controls, each only
+ * where the controls hold a setting of that name and kind — the engine checks no name, so a field
+ * it has not is never written —; answers how to give back what was there. The arm's length, offset
+ * and pitch are the seat's (`armOfSeat`), and the controls' own switches are the rig's.
+ */
+function writeCharacter(controls: World['controls'], fields: CharacterFields): () => void {
+  const before: [string, unknown][] = []
+  for (const [field, value] of Object.entries(fields)) {
+    if (RIG_OWN.has(field) || !(field in controls)) continue
+    const held: unknown = Reflect.get(controls, field)
+    // A field held as null is the engine's default: the controls hold it already, the last
+    // scene's rig having given back what it wrote.
+    const fits =
+      (typeof value === 'number' && (typeof held === 'number' || held === null)) ||
+      (typeof value === 'boolean' && typeof held === 'boolean')
+    if (!fits) continue
+    before.push([field, held])
+    Reflect.set(controls, field, value)
+  }
+  return () => {
+    for (const [field, held] of before.reverse()) Reflect.set(controls, field, held)
+  }
+}
+
+/**
+ * What a pawn's parts set: the character fields they hold, whether its arm tilts, and where the
+ * arm's origin stands in the start's frame (null with no spring arm): the point it swings about.
+ */
+type Parts = { fields: CharacterFields; tilts: boolean; pivot: Vec3 | null }
+
+/**
+ * The parts of the pawn under a start (`under`, its subtree): the spring arm its camera `own`
+ * hangs from, giving the arm's fields but its length, offset and pitch — where the camera stands
+ * says those —, and its capsule, giving the body's size.
+ */
+function partsOf(
+  level: PlayedLevel,
+  under: ReadonlySet<string>,
+  own: Actor | undefined,
+  /** Where an actor stands in the start's frame, as the view built it. */
+  placeOf: (id: string) => Vec3 | null,
+): Parts {
+  const arm = own?.parentId ? level.actors.find(actor => actor.id === own.parentId) : undefined
+  const capsule = level.actors.find(actor => actor.kind === 'bodyCapsule' && under.has(actor.id))
+  const fields: CharacterFields = {}
+  if (capsule?.kind === 'bodyCapsule')
+    for (const [field, value] of Object.entries(capsule.character ?? {}))
+      if (CAPSULE_FIELDS.includes(field)) fields[field] = value
+  if (arm?.kind === 'springArm')
+    for (const [field, value] of Object.entries(arm.character ?? {}))
+      if (isArmField(field) && !SEATED_ARM_FIELDS.includes(field)) fields[field] = value
+  const onArm = arm?.kind === 'springArm'
+  return {
+    fields,
+    tilts: !onArm || arm.inheritPitch !== false,
+    pivot: onArm ? placeOf(arm.id) : null,
+  }
+}
+
+/**
+ * The eye height the rig gives the engine so that its arm swings about a spring arm's origin
+ * (`pivot`, in the start's frame), null to keep the character's: with no spring arm, or a camera
+ * seen through the eyes, whose eye is the body's.
+ */
+export const pivotHeightOf = (pivot: Vec3 | null, throughTheEyes: boolean): number | null =>
+  pivot && !throughTheEyes ? pivot[1] : null
+
+/** A game mode's character fields but those a pawn's part holds: they are the part's. */
+const withoutParts = (fields: CharacterFields): CharacterFields =>
+  Object.fromEntries(Object.entries(fields).filter(([field]) => !isPartField(field)))
+
+/** What the rig writes itself, whatever the character's fields say. */
+const RIG_OWN = new Set([...SEATED_ARM_FIELDS, 'enabled', 'autoUpdate'])
 
 export function createPlayerRig(
   engine: Engine,
@@ -78,7 +201,7 @@ export function createPlayerRig(
         ? pawnRig(engine, world, level, { actor, body }, controls, shot?.fov ?? null)
         : null
     // A chase camera keeps its perspective; the shot lends it its near, far and zoom.
-    if (rig && shot) applyLens(world.camera, { ...lensOf(shot), projection: 'perspective' })
+    if (rig && shot) lendLens(world, shot)
     if (rig) return rig
     if (!actor) controls.warn(`${mode} mode: the scene has no actor named "${pawn ?? ''}" to play`)
   }
@@ -88,7 +211,20 @@ export function createPlayerRig(
       controls.warn(
         `Player Start "${start.name}" stands over nothing the physics holds: the character falls to the fall height (${level.settings.killZ} m) and starts again. Give the floor under it a body (Details > Physics > Simulation: Fixed).`,
       )
-    return characterRig(engine, world, level, objectOf(start.id), start, controls)
+    // The player's own camera, under its start, else the scene's: its optics are the game's.
+    const own = playerCameraOf(level, start)
+    const lens = own ?? shot
+    if (lens) lendLens(world, lens)
+    const marker = objectOf(start.id)
+    const seat = seatOf(engine, marker, own ? objectOf(own.id) : null)
+    // The body under the start, whose head a seated camera hangs from.
+    const under = new Set(subtreeIds(level, start.id))
+    const body = level.actors.flatMap(actor => {
+      const group = actor.kind === 'model' && under.has(actor.id) ? objectOf(actor.id) : null
+      return group ? [group] : []
+    })
+    const parts = partsOf(level, under, own, id => seatOf(engine, marker, objectOf(id)))
+    return characterRig(engine, world, level, marker, start, controls, { seat, body, parts })
   }
   world.controls.autoUpdate = true
   const followed = shot ? objectOf(shot.id) : null
@@ -100,11 +236,47 @@ export function createPlayerRig(
   return orbitRig(world, level)
 }
 
-/** A quaternion turning −Z, the way a camera looks. */
-function lookOf(q: { x: number; y: number; z: number; w: number }): Vec3 {
-  const { x, y, z, w } = q
-  return [-2 * (x * z + w * y), -2 * (y * z - w * x), -(1 - 2 * (x * x + y * y))]
+/** A camera actor's optics on the game's camera, which a walker or a chase keeps perspective. */
+const lendLens = (world: World, actor: ActorOf<'camera'>) =>
+  applyLens(world.camera, { ...lensOf(actor), projection: 'perspective' })
+
+/**
+ * Where the camera actor stands in the Player Start's frame — x to its right, y up from its feet,
+ * z behind it — as the scene placed it; null without one.
+ */
+function seatOf(engine: Engine, marker: Object3D | null, camera: Object3D | null): Vec3 | null {
+  if (!marker || !camera) return null
+  marker.updateWorldMatrix(true, true)
+  const at = camera.getWorldPosition(engine.math.vector3())
+  marker.worldToLocal(at)
+  return [at.x, at.y, at.z]
 }
+
+/**
+ * The camera through the eyes, where its camera actor sits on the body (`seat`, in the Player
+ * Start's frame): the eye moved by the seat's offset from it, turned by the body's yaw alone — as
+ * a camera placed on a character turns with it, never with the look's pitch, so looking down does
+ * not swing it into the head. The engine's own arm offset turns with the pitch too
+ * (docs/fr/ecarts-moteur.md).
+ */
+export function seatedEye(eye: Vec3, yaw: number, seat: Vec3, eyeHeight: number): Vec3 {
+  const [x, y, z] = seat
+  const cos = Math.cos(yaw)
+  const sin = Math.sin(yaw)
+  return [eye[0] + x * cos + z * sin, eye[1] + y - eyeHeight, eye[2] - x * sin + z * cos]
+}
+
+/** How far from the eye a seated camera is still the face's, carried by the head's motion. */
+const HEAD_REACH = 0.5
+
+/**
+ * Whether a camera seen through the eyes sits before them (`seat`, in the Player Start's frame):
+ * within the head's reach of the eye, it is the eye, hung from the head — a stride's sway, a nod.
+ * One farther off stands on a boom, swinging about the eye: hung from the head, the head's least
+ * turn would swing it the length of that boom.
+ */
+export const beforeTheEyes = ([x, y, z]: Vec3, eyeHeight: number): boolean =>
+  Math.hypot(x, y - eyeHeight, z) <= HEAD_REACH
 
 function characterRig(
   engine: Engine,
@@ -113,24 +285,45 @@ function characterRig(
   marker: Object3D | null,
   start: ActorOf<'playerStart'>,
   { input, intents, info }: RigControls,
+  /** Where its camera actor sits on the body, null with none; the body whose head a camera
+   *  seated through the eyes hangs from; and the pawn's parts (`partsOf`). */
+  { seat: placed, body, parts }: { seat: Vec3 | null; body: readonly Object3D[]; parts: Parts },
 ): PlayerRig {
   const { camera } = world
   const controls = world.controls
   const player = level.settings.player
   const { mode } = player
-  const outside = mode === 'thirdPerson' || mode === 'topDown'
   controls.kind = 'character'
-  // Seen from outside, the rig steps the body itself: the camera it draws through is not the eye.
-  controls.autoUpdate = !outside
-  controls.walkSpeed = player.walkSpeed
-  controls.jumpSpeed = player.jumpSpeed
-  controls.jumpMaxCount = player.jumps
-  if (player.eyeHeight !== undefined) controls.eyeHeight = player.eyeHeight
-  if (player.capsuleHeight !== undefined) controls.capsuleHeight = player.capsuleHeight
-  if (player.capsuleRadius !== undefined) controls.capsuleRadius = player.capsuleRadius
-  if (player.stepHeight !== undefined) controls.stepHeight = player.stepHeight
-  if (player.maxSlope !== undefined) controls.maxSlope = player.maxSlope * DEG
-  if (player.airControl !== undefined) controls.airControl = player.airControl
+  // The game mode's moves, and the body's size and the arm's ways from the pawn's own parts.
+  const giveBack = writeCharacter(controls, { ...withoutParts(player.character), ...parts.fields })
+  // Through the eyes the camera stands at its actor's place when it sits before them, else the
+  // eye. Any other camera is on the engine's arm, reaching where its actor stands — a camera
+  // placed back on a body seen through the eyes is still a boom's —, else where the mode's
+  // default stands it.
+  const eyes = mode === 'firstPerson' && placed && beforeTheEyes(placed, controls.eyeHeight)
+  const seated = eyes ? { seat: placed, body } : null
+  const outside = placed ?? defaultSeatOf(mode)
+  // An arm told not to tilt with the look holds the tilt its camera stands at, as a top-down one.
+  const boom = mode === 'topDown' || !parts.tilts ? 'topDown' : 'thirdPerson'
+  const armBefore = {
+    armLength: controls.armLength,
+    armOffset: controls.armOffset,
+    armPitch: controls.armPitch,
+    eyeHeight: controls.eyeHeight,
+  }
+  // The engine swings its arm about the eye, `eyeHeight` over the feet: a spring arm's own
+  // origin is that point, as the reference editor turns an arm about where it hangs — its
+  // height over the feet made the eye's. Off the body's axis it cannot be: that much is the end's
+  // offset (docs/fr/ecarts-moteur.md, « le pivot du bras hors de l'axe du corps »).
+  const pivot = pivotHeightOf(parts.pivot, seated !== null)
+  if (pivot !== null) controls.eyeHeight = pivot
+  const arm = !seated && outside ? armOfSeat(boom, outside, controls.eyeHeight) : null
+  Object.assign(controls, arm ?? { armLength: 0, armOffset: [0, 0, 0], armPitch: null })
+  // The engine steps the body, the head and the arm in its frame, before the game's; a camera
+  // seated off the eye is the rig's to step (`move`): the engine takes a camera it did not put
+  // for a teleport.
+  const autoBefore = controls.autoUpdate
+  controls.autoUpdate = seated === null
 
   const scratch = engine.math.vector3()
   marker?.updateWorldMatrix(true, false)
@@ -138,59 +331,59 @@ function characterRig(
   const home: Vec3 = origin ? [origin.x, origin.y, origin.z] : [...start.transform.position]
   const homeYaw = start.transform.rotation[1] * DEG
 
-  // The eye the controls step: the camera itself in first person, a pose kept aside otherwise.
-  const eye = { x: 0, y: 0, z: 0, qx: 0, qy: 0, qz: 0, qw: 1 }
-  const keepEye = () => {
-    eye.x = camera.position.x
-    eye.y = camera.position.y
-    eye.z = camera.position.z
-    eye.qx = camera.quaternion.x
-    eye.qy = camera.quaternion.y
-    eye.qz = camera.quaternion.z
-    eye.qw = camera.quaternion.w
-  }
-  const restoreEye = () => {
-    camera.position.set(eye.x, eye.y, eye.z)
-    camera.quaternion.set(eye.qx, eye.qy, eye.qz, eye.qw)
+  // The eye the engine stepped, kept while the camera stands at the seat, hung from the head.
+  const eye = engine.math.vector3()
+  const mount = seated ? createHeadMount(engine, seated.body) : null
+  const stand = () => {
+    if (!seated || !mount) return
+    const [x, y, z] = mount(
+      seatedEye(
+        [eye.x, eye.y, eye.z],
+        lookOf(camera.quaternion).yaw,
+        seated.seat,
+        controls.eyeHeight,
+      ),
+    )
+    camera.position.set(x, y, z)
     camera.updateMatrixWorld()
   }
 
-  // Moving the eye moves (teleports) the body, at rest.
+  // The controls read where the last update drew the feet: a teleport shows at the next one.
+  let moved: { to: Vec3; from: Vec3 } | null = null
+  const feet = (): Vec3 => {
+    const { x, y, z } = controls.feet
+    if (moved && moved.from[0] === x && moved.from[1] === y && moved.from[2] === z) return moved.to
+    moved = null
+    return [x, y, z]
+  }
+  // The camera moved by the game takes the body's eye there, at rest (`characterControls`).
   const setFeet = (x: number, y: number, z: number) => {
-    if (outside) {
-      eye.x = x
-      eye.y = y + controls.eyeHeight
-      eye.z = z
-      restoreEye()
-      return
-    }
+    const from = feet()
     camera.position.set(x, y + controls.eyeHeight, z)
     camera.updateMatrixWorld()
+    eye.copy(camera.position)
+    stand()
+    moved = { to: [x, y, z], from }
   }
   const respawn = () => {
     const [x, y, z] = home
+    // A turn of the camera by the game turns the head.
     camera.rotation.set(0, homeYaw, 0)
-    camera.updateMatrixWorld()
-    keepEye()
     setFeet(x, y + LIFT, z)
     facing = homeYaw
   }
-  const feet = (): Vec3 =>
-    outside
-      ? [eye.x, eye.y - controls.eyeHeight, eye.z]
-      : [camera.position.x, camera.position.y - controls.eyeHeight, camera.position.z]
 
   let facing = homeYaw
   const turnSpeed = (player.turnSpeed ?? 0) * DEG
-  const lookYaw = () => {
-    const [fx, , fz] = lookOf({ x: eye.qx, y: eye.qy, z: eye.qz, w: eye.qw })
-    return Math.atan2(-fx, -fz)
-  }
   const face = (dt: number) => {
     if (turnSpeed <= 0) return
     const { x: vx, z: vz } = controls.velocity
     const heading =
-      mode === 'firstPerson' ? lookYaw() : Math.hypot(vx, vz) > 0.05 ? Math.atan2(-vx, -vz) : facing
+      mode === 'firstPerson'
+        ? lookOf(camera.quaternion).yaw
+        : Math.hypot(vx, vz) > 0.05
+          ? Math.atan2(-vx, -vz)
+          : facing
     const short = Math.atan2(Math.sin(heading - facing), Math.cos(heading - facing))
     const step = turnSpeed * dt
     facing += Math.max(-step, Math.min(step, short))
@@ -208,40 +401,23 @@ function characterRig(
     marker.updateMatrixWorld(true)
   }
 
-  // Third person and top down: the camera on an arm off the body (ADS `SpringArm`, `playView`).
-  const arm = {
-    ...(mode === 'thirdPerson' ? THIRD_PERSON : { distance: 0, height: 0 }),
-    ...player.camera,
-  }
-  const pivot = { x: 0, y: 0, z: 0, ready: false }
-  const probe =
-    mode === 'thirdPerson' && arm.collision !== false ? createArmProbe(engine, world, marker) : null
-  const view = (dt: number) => {
-    const [x, y, z] = feet()
-    const smoothing = follow(arm.lag ?? 0, dt)
-    if (!pivot.ready) Object.assign(pivot, { x, y: y + arm.height, z, ready: true })
-    pivot.x += (x - pivot.x) * smoothing
-    pivot.y += (y + arm.height - pivot.y) * smoothing
-    pivot.z += (z - pivot.z) * smoothing
-    if (mode === 'topDown') {
-      const pitch = (arm.pitch ?? TOP_DOWN_PITCH) * DEG
-      const [s, c] = [Math.sin(pitch / 2), Math.cos(pitch / 2)]
-      camera.quaternion.set(s, 0, 0, c)
-    } else camera.quaternion.set(eye.qx, eye.qy, eye.qz, eye.qw)
-    const [fx, fy, fz] = lookOf(camera.quaternion)
-    const reach = probe ? probe.reach(arm.distance, dt) : arm.distance
-    camera.position.set(pivot.x - fx * reach, pivot.y - fy * reach, pivot.z - fz * reach)
-    camera.updateMatrixWorld()
-    probe?.ask([pivot.x, pivot.y, pivot.z], [-fx, -fy, -fz], arm.distance)
+  // The engine's character walks what the game hands it in place of its keys: the control map's
+  // `move` and `jump` — a keyboard, a gamepad, a rebinding — or a script's `walk` and `jump`.
+  const given: CharacterControlInput = {}
+  controls.input = given
+  // A script walks the pawn it is on, spawned at the start (`pawn.ts`), or the start itself.
+  const pilot = spawnedPawnOf(level, start.id)?.id ?? start.id
+  const steer = () => {
+    const walk = intents.walkOf(pilot) ?? input.actions.axis2('move')
+    given.right = walk.x
+    given.forward = -walk.y
+    given.jump = input.actions.button('jump') || intents.jumped(pilot)
   }
 
-  // The engine's character hears the keys the control map's `move` and `jump` say, a script's
-  // `walk` and `jump` replacing or adding to them (`characterKeys.ts`).
-  const keys = createCharacterKeys(input, typeof window === 'undefined' ? null : window)
-  const steer = () => {
-    const walk = intents.walkOf(start.id) ?? input.actions.axis2('move')
-    keys.hold(walk, input.actions.button('jump') || intents.jumped(start.id))
-  }
+  // The engine says when the body leaves the ground on a jump: a platform rising under it, or a
+  // ledge walked off, is no jump. Told to the animation once, then forgotten.
+  let jumped = false
+  controls.onJump = () => (jumped = true)
 
   respawn()
   placeBody()
@@ -259,10 +435,12 @@ function characterRig(
     },
     distanceTo: point => distanceToBody(point, feet(), controls.capsuleHeight),
     move(dt) {
-      if (!outside) return
-      restoreEye()
+      if (!seated) return
+      // The engine's eye back where it put it, stepped, then the camera at the seat again.
+      camera.position.copy(eye)
       controls.update(dt)
-      keepEye()
+      eye.copy(camera.position)
+      stand()
     },
     step(dt) {
       if (feet()[1] < level.settings.killZ) {
@@ -271,11 +449,12 @@ function characterRig(
         )
         respawn()
       }
-      if (!outside) keepEye()
       face(dt)
       placeBody()
-      if (outside) view(dt)
       steer()
+    },
+    posed() {
+      jumped = false
     },
     readingOf(object) {
       if (!marker || !isUnder(object, marker)) return null
@@ -288,10 +467,17 @@ function characterRig(
         strafe: vx * cos - vz * sin,
         grounded: controls.onGround,
         verticalSpeed: vy,
+        jumped,
         facing,
       }
     },
-    dispose: () => keys.dispose(),
+    dispose() {
+      if (controls.input === given) controls.input = null
+      controls.onJump = null
+      controls.autoUpdate = autoBefore
+      Object.assign(controls, armBefore)
+      giveBack()
+    },
   }
 }
 
@@ -340,7 +526,6 @@ function viewRig(world: World, step: () => void): PlayerRig {
         point[1] - camera.position.y,
         point[2] - camera.position.z,
       ),
-    move: () => undefined,
     step,
     readingOf: () => null,
     dispose: () => undefined,

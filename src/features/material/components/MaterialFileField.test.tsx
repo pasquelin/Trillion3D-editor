@@ -50,11 +50,10 @@ const field = (takes: typeof CALLABLE) =>
 
 beforeEach(() => project())
 
-/** Opened once a file is listed: from then on the list is a menu, each file beside its picture. */
+/** The field's list opened, each file beside its picture. */
 async function opened() {
-  const list = () => screen.getByLabelText('Fonction à appeler')
-  await waitFor(() => expect(list().tagName).toBe('BUTTON'))
-  fireEvent.click(list())
+  fireEvent.click(screen.getByRole('combobox', { name: 'Fonction à appeler' }))
+  await waitFor(() => expect(screen.getByRole('searchbox')).toBeInTheDocument())
 }
 
 describe('the material slot of Details', () => {
@@ -86,7 +85,10 @@ describe('the material slot of Details', () => {
     field(CALLABLE)
 
     expect(await screen.findByText(/Nouveau… › Matière › Fonction/)).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: 'Aucune fonction' })).toBeInTheDocument()
-    expect(screen.queryByRole('option', { name: 'Rouille.mtlx' })).not.toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Fonction à appeler' })).toHaveTextContent(
+      'Aucune fonction',
+    )
+    await opened()
+    expect(screen.queryByRole('menuitemradio', { name: 'Rouille.mtlx' })).not.toBeInTheDocument()
   })
 })

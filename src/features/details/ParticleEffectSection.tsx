@@ -1,18 +1,13 @@
-import { mdiOpenInNew } from '@mdi/js'
-import { useEffect, useMemo } from 'react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AssetType } from '@shared/domain/asset'
+import { AssetField } from '@/components/AssetField/AssetField'
 import { ColorField } from '@/components/ColorField'
-import { LinkFieldSlot } from '@/components/LinkField/LinkFieldSlot'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
-import { SelectField } from '@/components/SelectField'
 import { ToggleField } from '@/components/ToggleField'
-import { ToolButton } from '@/components/ToolButton'
-import { fileChoice } from '@/features/content/FilePicture'
 import { VectorField } from '@/components/VectorField'
-import { act } from '@/core/actions/registry'
 import { needSentence } from '@/features/details/fieldNeeds'
 import { EDIT_GESTURE } from '@/core/gesture'
 import {
@@ -21,15 +16,13 @@ import {
   isParameterValueShown,
 } from '@/features/particles/moduleFields'
 import { particleDocuments } from '@/features/particles/particleDocuments'
-import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
-import { useProjectAssets } from '@/hooks/useProjectAssets'
+import { HINT_LEFT } from '@/helpers/tooltip'
 import type { ActorOf } from '@/model/level'
-import { PARTICLE_SYSTEM_EXTENSION, type ParticleParameter } from '@/model/particleSystem'
-import { basename } from '@/vfs/types'
+import type { ParticleParameter } from '@/model/particleSystem'
 import { usePatch } from './detailsTargets'
 import { tipOf } from '@/components/fieldDisabled'
 
-/** What « no system » is called, since a select needs a value for it. */
+/** What « no system » is stored as. */
 const NONE = ''
 const SYSTEMS: readonly AssetType[] = ['particleSystem']
 
@@ -41,60 +34,23 @@ const SYSTEMS: readonly AssetType[] = ['particleSystem']
 export function ParticleEffectSection({ actor }: { actor: ActorOf<'particleEffect'> }) {
   const { t } = useTranslation()
   const patch = usePatch(actor)
-  const systems = useProjectAssets('particleSystem')
   const system = useHeldSystem(actor.system)
   const autoStartNeed = autoStartWaitsOn(actor.system)
-  const open = () => act('files.open', { path: actor.system }, 'ui')
-  const options = useMemo(
-    () => [
-      { value: NONE, label: t('particles.actor.none') },
-      ...systems.map(path =>
-        fileChoice(path, basename(path).slice(0, -PARTICLE_SYSTEM_EXTENSION.length)),
-      ),
-      ...(actor.system === NONE || systems.includes(actor.system)
-        ? []
-        : [
-            {
-              value: actor.system,
-              label: t('particles.actor.missing', { name: basename(actor.system) }),
-            },
-          ]),
-    ],
-    [actor.system, systems, t],
-  )
-
   return (
     <PropertySection
       title={t('particles.actor.title')}
       description={t('particles.actor.description')}
       scId="particleEffect"
     >
-      <LinkFieldSlot
+      <AssetField
+        label={t('particles.actor.system')}
+        value={actor.system === NONE ? null : actor.system}
         accepts={SYSTEMS}
-        onDrop={asset => patch({ system: asset.id })}
-        onDoubleClick={actor.system !== NONE ? open : undefined}
-      >
-        <SelectField<string>
-          label={t('particles.actor.system')}
-          value={actor.system}
-          options={options}
-          onChange={path => patch({ system: path })}
-          hint={HINT_LEFT(t('particles.actor.systemHint'))}
-          scId="particleEffect.system"
-          actions={
-            actor.system !== NONE && (
-              <ToolButton
-                icon={mdiOpenInNew}
-                label={t('particles.actor.open')}
-                description={t('particles.actor.openHint')}
-                tooltip={TIP_LEFT}
-                variant="header"
-                onClick={open}
-              />
-            )
-          }
-        />
-      </LinkFieldSlot>
+        emptyLabel={t('particles.actor.none')}
+        onChange={path => patch({ system: path ?? NONE })}
+        hint={HINT_LEFT(t('particles.actor.systemHint'))}
+        scId="particleEffect.system"
+      />
       <ToggleField
         label={t('particles.actor.autoActivate')}
         hint={tipOf(

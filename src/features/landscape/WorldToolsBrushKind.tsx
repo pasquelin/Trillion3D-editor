@@ -1,9 +1,9 @@
-import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PICTURES } from '@shared/domain/asset'
 import { QuietNote } from '@/components/QuietNote'
-import { SelectField } from '@/components/SelectField'
-import { fileChoice } from '@/features/content/FilePicture'
+import { AssetField } from '@/components/AssetField/AssetField'
 import { HINT_LEFT } from '@/helpers/tooltip'
+import type { AssetListing } from '@/hooks/useProjectAssets'
 import { useProjectPaths } from '@/hooks/useProjectPaths'
 import { GROUND_MATERIAL_CHANNELS } from '@/model/world'
 import { BrushKind } from './brushMask'
@@ -11,7 +11,8 @@ import { BRUSH_KIND_SLIDERS, setToolSettings } from './sculptFields'
 import { SculptSelect, SculptSliders, SculptToggle } from './SculptRows'
 import { useSculptSettings } from './sculptSettings'
 
-const isPng = (path: string) => /\.png$/i.test(path)
+/** A brush reads a PNG alone. */
+const PNGS: AssetListing = { key: 'png', keep: path => /\.png$/i.test(path) }
 
 /**
  * The brush types in the « Pinceau » section (its Type menu): circle, alpha, pattern and
@@ -51,17 +52,18 @@ export function WorldToolsBrushKind() {
 function BrushImageField() {
   const { t } = useTranslation()
   const image = useSculptSettings(state => state.brushImage)
-  const paths = useProjectPaths(isPng, 'png')
-  const options = useMemo(() => paths.map(path => fileChoice(path)), [paths])
-  if (options.length === 0) return <QuietNote>{t('world.brushImageNone')}</QuietNote>
+  const paths = useProjectPaths(PNGS.keep, PNGS.key)
+  if (paths.length === 0) return <QuietNote>{t('world.brushImageNone')}</QuietNote>
   return (
-    <SelectField<string>
+    <AssetField
       label={t('world.brushImage')}
       hint={HINT_LEFT(t('world.brushImageHint'))}
       value={image}
-      options={options}
-      onChange={brushImage => setToolSettings({ brushImage })}
-      unnamedLabel={t('world.brushImagePick')}
+      accepts={PICTURES}
+      only={PNGS}
+      clearable={false}
+      emptyLabel={t('world.brushImagePick')}
+      onChange={brushImage => brushImage !== null && setToolSettings({ brushImage })}
       scId="world.brushImage"
     />
   )

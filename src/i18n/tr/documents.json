@@ -20,7 +20,8 @@
       "skybox": "Gökyüzü",
       "model": "3B model",
       "hlodLayer": "HLOD katmanı",
-      "physicsAsset": "Fizik varlığı"
+      "physicsAsset": "Fizik varlığı",
+      "pawn": "Piyon"
     },
     "model": {
       "reading": "Model okunuyor…",
@@ -32,6 +33,10 @@
       "details": "Ayrıntılar, model derlendikten sonra görünür.",
       "notOpened": "Bu model açılamıyor: nedenini Çıktı Günlüğü açıklıyor.",
       "leftOut": "{{path}}: dosya {{names}} öğelerini olduğu gibi tutmaz — bir ışık ya da kamera yerinde boş bir düğüme dönüşür, bileşenler yalnızca açık sahnede kalır."
+    },
+    "pawn": {
+      "reading": "Piyon okunuyor…",
+      "notOpened": "Bu piyon açılmıyor: Çıktı Günlüğü nedenini söyler."
     },
     "new": "Yeni belge",
     "newKinds": "Belge türleri",
@@ -51,7 +56,8 @@
       "dataTable": "Yeni veri tablosu",
       "skybox": "Yeni gökyüzü",
       "texture": "Yeni görüntü",
-      "hlodLayer": "Yeni HLOD katmanı"
+      "hlodLayer": "Yeni HLOD katmanı",
+      "pawn": "Yeni piyon"
     },
     "missing": "Bu belge artık açık değil.",
     "saveRefusedGuiTooNew": "Bu arayüz, stüdyonun daha yeni bir sürümüyle yazılmış bir dosyadan geliyor. Kaydetmek, bu sürümün okuyamadıklarını siler — stüdyoyu güncelleyin ya da yeni bir arayüzle başlayın.",

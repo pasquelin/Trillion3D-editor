@@ -56,7 +56,8 @@
       "project": "Proje",
       "skybox": "Skybox",
       "hlodLayer": "HLOD katmanı",
-      "physicsAsset": "Fizik varlığı"
+      "physicsAsset": "Fizik varlığı",
+      "pawn": "Piyon"
     },
     "trashEmpty": "Çöp boş.",
     "menu": {
@@ -158,7 +159,8 @@
         "dataTable": "Veri tabloları",
         "other": "Diğer dosyalar",
         "skybox": "Gökyüzleri",
-        "hlodLayer": "HLOD katmanları"
+        "hlodLayer": "HLOD katmanları",
+        "pawn": "Piyonlar"
       }
     },
     "collections": {
@@ -220,7 +222,8 @@
       "material": "Meshlerin taşıdığı materyaller ve materyal örnekleri; her biri materyal düzenleyicisinde açılır",
       "particleSystem": "Parçacık sistemleri: ateş, duman, kıvılcımlar… Bir parçacık efekti aktörü sahnede birini oynatır",
       "skybox": "Gökyüzleri: 360° bir görüntü ya da video, güneşi ve renk düzenlemesi; her biri kendi düzenleyicisinde açılır ve buraya konan bir görüntüye çift tıklamak ondan bir gökyüzü yapar",
-      "hlodLayer": "HLOD katmanları: uzaktaki nesnelerin yerini tutan basitleştirilmiş modellerin tarifleri; her biri kendi sekmesinde açılır"
+      "hlodLayer": "HLOD katmanları: uzaktaki nesnelerin yerini tutan basitleştirilmiş modellerin tarifleri; her biri kendi sekmesinde açılır",
+      "pawn": "Piyonlar: oyuncunun yönettiği şey — bir karakter, bir araç —, kamerası ve betikleriyle birlikte; her biri kendi sekmesinde açılır ve orada bir sahne gibi düzenlenir"
     },
     "importing": {
       "writing": "Yazılıyor…",
@@ -275,8 +278,6 @@
   },
   "assets": {
     "sendTo": "Şuraya gönder",
-    "pickFor": "{{name}} için seç",
-    "pickSearch": "Ada göre filtrele…",
     "pickEmpty": "Projede bu türden hiçbir öğe yok.",
     "pickCancel": "İptal",
     "badge": {
@@ -312,7 +313,74 @@
     "fetch": "İndir",
     "fetchBarHint": "Seçilen varlıkları açık projeye indirir, bir üretim gibi yerleştirir: model Models içine, doku Materials içine, gökyüzü Skyboxes içine, video Video içine, ses Audio içine, diğer görüntü Images içine",
     "fetchNoneHint": "Önce bir ya da daha çok varlık seçin (tıklama, ⌘ ya da Shift): bu düğme onları projeye indirir",
-    "noKey": "Hesabınızın zaten ne ürettiğini görmek için API anahtarınızı ekleyin."
+    "noKey": "Hesabınızın zaten ne ürettiğini görmek için API anahtarınızı ekleyin.",
+    "field": {
+      "none": "Yok",
+      "missing": "{{name}} (bulunamadı)",
+      "missingHint": "{{path}} artık projede değil: başka bir dosya seçin ya da bu dosyayı eski yerine geri koyun.",
+      "choose": "Dosya seç",
+      "chooseHint": "Bu alanın kabul ettiği dosyaların listesini açar; çift tıklayınca alanın tuttuğu dosya kendi sekmesinde açılır",
+      "search": "Dosya ara",
+      "searchHint": "Adında ya da yolunda yazılan her kelimeyi içeren dosyaları tutar; ↑ ↓ dosyalar arasında gezinir, Enter dosyayı seçer, Esc kapatır",
+      "noneHint": "Bu alanı boşaltır; hiçbir dosyaya dokunmaz",
+      "usedInScene": "Sahnede",
+      "recent": "Son kullanılanlar",
+      "allFiles": "Tüm dosyalar",
+      "noneOfKind": "Projede bu türde hiç dosya yok.",
+      "nothingFound": "Hiçbir dosya eşleşmiyor.",
+      "browse": "Gezin…",
+      "browseHint": "Bu alanın kabul ettiği tüm dosyaların bulunduğu bir pencere açar; klasöre ve türe göre, küçük resim ya da liste olarak",
+      "take": "Seçimi kullan",
+      "takeHint": "İçerik Tarayıcısı’nda seçili dosyayı bu alana koyar",
+      "takeNothing": "Önce İçerik Tarayıcısı’nda bir dosya seçin.",
+      "takeRefused": "İçerik Tarayıcısı’nda seçili dosya bu alanın kabul ettiği bir dosya değil.",
+      "takeHeld": "Bu alan zaten seçili dosyayı tutuyor.",
+      "reveal": "İçerik Tarayıcısı’nda göster",
+      "revealHint": "İçerik Tarayıcısı’nı bu dosyanın klasöründe açar ve dosyayı seçili gösterir",
+      "open": "Aç",
+      "openHint": "Bu dosyayı kendi sekmesinde açar; İçerik Tarayıcısı’nda çift tıklamayla aynı şey olur",
+      "clear": "Boşalt",
+      "clearHint": "Dosyayı bu alandan çıkarır; dosyanın kendisine dokunmaz",
+      "emptyReason": "Bu alan hiçbir dosya tutmuyor.",
+      "missingReason": "Bu dosya artık projede değil.",
+      "mixedReason": "Seçilen öğeler farklı dosyalar tutuyor.",
+      "notFileReason": "Bu seçim projenin bir dosyası değil."
+    },
+    "picker": {
+      "folders": "Klasörler",
+      "allFoldersHint": "Tüm klasörlerin dosyalarını gösterir",
+      "folderHint": "{{folder}} klasörünün ve alt klasörlerinin dosyalarını gösterir",
+      "typeHint": "Yalnızca bu türdeki dosyaları gösterir",
+      "nothingFound": "Aramaya ya da filtreye uyan dosya yok.",
+      "cancelHint": "Pencereyi alanı değiştirmeden kapatır",
+      "choose": "Seç",
+      "chooseHint": "Seçili dosyayı alana koyar; bir dosyaya çift tıklamak da aynısını yapar",
+      "pickFirst": "Önce bir dosyaya tıklayın.",
+      "titles": {
+        "level": "Sahne seç",
+        "script": "Betik seç",
+        "texture": "Bir görüntü seç",
+        "model": "3B model seç",
+        "audio": "Ses seç",
+        "video": "Video seç",
+        "data": "Veri seç",
+        "text": "Metin seç",
+        "gui": "Arayüz seç",
+        "inputMap": "Girdi eşlemesi seç",
+        "animationGraph": "Animasyon grafiği seç",
+        "levelSequence": "Sekans seç",
+        "foliageType": "Bitki örtüsü türü seç",
+        "material": "Materyal seç",
+        "particleSystem": "Parçacık sistemi seç",
+        "dataTable": "Veri tablosu seç",
+        "skybox": "Skybox seç",
+        "hlodLayer": "HLOD katmanı seç",
+        "physicsAsset": "Fizik varlığı seç",
+        "pawn": "Piyon seç",
+        "other": "Dosya seç"
+      },
+      "anyFile": "Dosya seç"
+    }
   },
   "fileInfo": {
     "title": "{{name}} hakkında bilgi",

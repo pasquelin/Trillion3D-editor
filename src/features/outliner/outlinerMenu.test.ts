@@ -44,6 +44,23 @@ describe('what the Outliner offers to do with an actor', () => {
     ])
   })
 
+  it('opens the pawn a Player Start spawns from its first row, the rest left as every actor’s', () => {
+    const start: Actor = { ...createActor('playerStart', { name: 'PlayerStart' }), id: 'start' }
+    const offered = outlinerMenuRows({
+      actor: start,
+      canUngroup: false,
+      canFrame: true,
+      canPaste: false,
+      hasChildren: false,
+      locked: false,
+      pawn: 'Pawns/Hero.pawn.json',
+      t: i18n.t,
+      onRename: vi.fn(),
+    })
+    expect(offered[0]?.label).toBe('Ouvrir Hero')
+    expect(offered.slice(1).map(row => row.key)).toEqual(rows().map(row => row.key))
+  })
+
   it('greys Dégrouper without a group in the selection, rather than dropping it', () => {
     expect(rows().find(row => row.key === 'scene.ungroup')?.disabled).toBe(true)
     expect(rows(crate, true).find(row => row.key === 'scene.ungroup')?.disabled).toBe(false)

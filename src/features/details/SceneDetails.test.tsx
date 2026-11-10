@@ -158,7 +158,8 @@ describe('what hangs behind the scene', () => {
       skyLight: { intensity: 2 },
     }
     await draw({ skybox: 'Images/dusk.png', sky: hung })
-    fireEvent.click(screen.getByRole('button', { name: 'Retirer le ciel' }))
+    fireEvent.click(screen.getByRole('combobox', { name: 'Ciel' }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Aucun' }))
     await settle()
     expect(useLevelStore.getState().level?.settings).toMatchObject({
       skybox: null,

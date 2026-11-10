@@ -10,8 +10,10 @@ import {
 } from '@/runtime/animation/modelAnimator'
 import { createMotionLibrary } from '@/runtime/animation/modelClips'
 import type { SequencedAnimation } from '@/runtime/sequenceAnimation'
+import { onPawnPreview, shownLevel } from '@/features/pawn/pawnPreview'
 import { useEditorStore, writeLog } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
+import { useProjectStore } from '@/stores/project'
 import { editorAssets } from '@/vfs/projectUrls'
 import { animationGraphDocuments } from './animationGraphDocuments'
 import { motionFilesChanged } from './motionFiles'
@@ -72,7 +74,8 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
 
   let shown: { level: Level | null; playing: boolean } | null = null
   const sync = () => {
-    const level = useLevelStore.getState().level
+    // As the view draws it: the pawn standing at a start is animated as the scene's own models.
+    const level = shownLevel()
     const playing = useEditorStore.getState().play === 'playing'
     if (shown?.level === level && shown.playing === playing) return
     shown = { level, playing }
@@ -134,6 +137,8 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
   const later = () => queueMicrotask(sync)
   later()
   const offLevel = useLevelStore.subscribe(later)
+  const offPawn = onPawnPreview(later)
+  const offProject = useProjectStore.subscribe(later)
   let realtime = useEditorStore.getState().realtime
   const offEditor = useEditorStore.subscribe(state => {
     if (state.realtime !== realtime) {
@@ -155,7 +160,7 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
   })
   function reloadUsing(path: string) {
     for (const [id, { animator }] of animators) {
-      const actor = useLevelStore.getState().level?.actors.find(one => one.id === id)
+      const actor = shownLevel()?.actors.find(one => one.id === id)
       if (actor?.kind === 'model' && actor.animator?.graph === path) animator.reload()
     }
   }
@@ -163,6 +168,8 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
   return () => {
     sequencers.delete(viewport)
     offLevel()
+    offPawn()
+    offProject()
     offEditor()
     offGraphs()
     offMotions()

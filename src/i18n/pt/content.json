@@ -56,7 +56,8 @@
       "project": "Projeto",
       "skybox": "Skybox",
       "hlodLayer": "Camada HLOD",
-      "physicsAsset": "Asset físico"
+      "physicsAsset": "Asset físico",
+      "pawn": "Peão"
     },
     "trashEmpty": "A lixeira está vazia.",
     "menu": {
@@ -158,7 +159,8 @@
         "dataTable": "Tabelas de dados",
         "other": "Outros arquivos",
         "skybox": "Céus",
-        "hlodLayer": "Camadas HLOD"
+        "hlodLayer": "Camadas HLOD",
+        "pawn": "Peões"
       }
     },
     "collections": {
@@ -220,7 +222,8 @@
       "material": "Os materiais e instâncias de material aplicados às malhas; cada um abre no editor de material",
       "particleSystem": "Os sistemas de partículas: fogo, fumaça, faíscas… um efeito de partículas reproduz um deles na cena",
       "skybox": "Os céus: uma imagem ou um vídeo em 360°, seu sol e sua gradação de cor; cada um abre no próprio editor, e um duplo clique em uma imagem guardada aqui faz dela um céu",
-      "hlodLayer": "As camadas HLOD: as receitas dos modelos simplificados que substituem os objetos distantes; cada uma abre na sua aba"
+      "hlodLayer": "As camadas HLOD: as receitas dos modelos simplificados que substituem os objetos distantes; cada uma abre na sua aba",
+      "pawn": "Os peões: o que o jogador controla — um personagem, um veículo —, com sua câmera e seus scripts; cada um abre na sua aba, onde é editado como uma cena"
     },
     "importing": {
       "writing": "Gravando…",
@@ -275,8 +278,6 @@
   },
   "assets": {
     "sendTo": "Enviar para",
-    "pickFor": "Escolher para {{name}}",
-    "pickSearch": "Filtrar por nome…",
     "pickEmpty": "Nenhum item deste tipo no projeto.",
     "pickCancel": "Cancelar",
     "badge": {
@@ -312,7 +313,74 @@
     "fetch": "Baixar",
     "fetchBarHint": "Baixa os assets escolhidos para o projeto aberto, guardados como em uma geração: um modelo em Models, uma textura em Materials, um céu em Skyboxes, um vídeo em Video, um som em Audio, outra imagem em Images",
     "fetchNoneHint": "Escolha primeiro um ou mais assets (clique, ⌘ ou Shift): este botão os baixa para o projeto",
-    "noKey": "Adicione sua chave de API para ver o que sua conta já gerou."
+    "noKey": "Adicione sua chave de API para ver o que sua conta já gerou.",
+    "field": {
+      "none": "Nenhum",
+      "missing": "{{name}} (ausente)",
+      "missingHint": "{{path}} não está mais no projeto: escolha outro arquivo ou coloque este de volta no lugar.",
+      "choose": "Escolher um arquivo",
+      "chooseHint": "Abre a lista dos arquivos que este campo aceita; um clique duplo abre na sua aba o arquivo que ele contém",
+      "search": "Pesquisar um arquivo",
+      "searchHint": "Mantém os arquivos cujo nome ou caminho contém cada palavra digitada; ↑ ↓ passam de um arquivo a outro, Enter escolhe o arquivo, Esc fecha",
+      "noneHint": "Esvazia este campo, sem tocar em nenhum arquivo",
+      "usedInScene": "Na cena",
+      "recent": "Recentes",
+      "allFiles": "Todos os arquivos",
+      "noneOfKind": "O projeto não tem nenhum arquivo deste tipo.",
+      "nothingFound": "Nenhum arquivo corresponde.",
+      "browse": "Procurar…",
+      "browseHint": "Abre uma janela com todos os arquivos que este campo aceita, por pasta e por tipo, em miniaturas ou em lista",
+      "take": "Usar a seleção",
+      "takeHint": "Coloca neste campo o arquivo selecionado no Navegador de conteúdo",
+      "takeNothing": "Selecione primeiro um arquivo no Navegador de conteúdo.",
+      "takeRefused": "O arquivo selecionado no Navegador de conteúdo não é um arquivo que este campo aceita.",
+      "takeHeld": "Este campo já contém o arquivo selecionado.",
+      "reveal": "Mostrar no Navegador de conteúdo",
+      "revealHint": "Abre o Navegador de conteúdo na pasta deste arquivo, com o arquivo selecionado",
+      "open": "Abrir",
+      "openHint": "Abre este arquivo na sua aba, como um clique duplo no Navegador de conteúdo",
+      "clear": "Esvaziar",
+      "clearHint": "Tira o arquivo deste campo, sem tocar no arquivo",
+      "emptyReason": "Este campo não contém nenhum arquivo.",
+      "missingReason": "Este arquivo não está mais no projeto.",
+      "mixedReason": "Os elementos selecionados contêm arquivos diferentes.",
+      "notFileReason": "Esta escolha não é um arquivo do projeto."
+    },
+    "picker": {
+      "folders": "Pastas",
+      "allFoldersHint": "Mostra os arquivos de todas as pastas",
+      "folderHint": "Mostra os arquivos de {{folder}} e de suas subpastas",
+      "typeHint": "Mostra apenas os arquivos deste tipo",
+      "nothingFound": "Nenhum arquivo corresponde à pesquisa ou ao filtro.",
+      "cancelHint": "Fecha a janela sem alterar o campo",
+      "choose": "Escolher",
+      "chooseHint": "Coloca o arquivo selecionado no campo; um clique duplo em um arquivo faz o mesmo",
+      "pickFirst": "Clique primeiro em um arquivo.",
+      "titles": {
+        "level": "Escolher uma cena",
+        "script": "Escolher um script",
+        "texture": "Escolher uma imagem",
+        "model": "Escolher um modelo 3D",
+        "audio": "Escolher um som",
+        "video": "Escolher um vídeo",
+        "data": "Escolher dados",
+        "text": "Escolher um texto",
+        "gui": "Escolher uma interface",
+        "inputMap": "Escolher um mapa de comandos",
+        "animationGraph": "Escolher um grafo de animação",
+        "levelSequence": "Escolher uma sequência",
+        "foliageType": "Escolher um tipo de folhagem",
+        "material": "Escolher um material",
+        "particleSystem": "Escolher um sistema de partículas",
+        "dataTable": "Escolher uma tabela de dados",
+        "skybox": "Escolher uma skybox",
+        "hlodLayer": "Escolher uma camada HLOD",
+        "physicsAsset": "Escolher um asset físico",
+        "pawn": "Escolher um peão",
+        "other": "Escolher um arquivo"
+      },
+      "anyFile": "Escolher um arquivo"
+    }
   },
   "fileInfo": {
     "title": "Informações sobre {{name}}",

@@ -59,9 +59,7 @@
       "notifyDefault": "Olay",
       "graph": "Grafik",
       "graphHint": "Modelin oynattığı grafik: durumları, geçişleri ve parametreleri, karakterin yaptığına göre klibi seçer.",
-      "noGraph": "Yok",
-      "openGraph": "Grafiği aç",
-      "openGraphHint": "Bu grafiği animasyon grafiği düzenleyicisinde açar"
+      "noGraph": "Yok"
     },
     "document": {
       "tools": "Model araçları",
@@ -246,7 +244,7 @@
       "paramHint": "Klipların boyunca dizildiği sayı, örneğin hız.",
       "sampleAt": "Değer",
       "sampleAtHint": "Bu klibin tek başına oynadığı parametre değeri; iki değer arasında iki klip karışır.",
-      "sampleClipHint": "Bu değerde oynatılan klip: modelin bir klibi adıyla, ya da projenin bir dosyası yoluyla.",
+      "sampleClipHint": "Bu değerde oynatılan klip: modelin bir klibi adıyla, ya da listeden seçilen projenin bir hareket dosyasıyla.",
       "removeSample": "Bu klibi karışımdan kaldır",
       "addSample": "Karışıma bir klip ekle",
       "markerAt": "Konum",

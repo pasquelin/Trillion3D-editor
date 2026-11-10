@@ -1,37 +1,33 @@
 import { needSentence } from '@/features/details/fieldNeeds'
-import { mdiAccountCogOutline, mdiOpenInNew } from '@mdi/js'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { AssetType } from '@shared/domain/asset'
+import { AssetField } from '@/components/AssetField/AssetField'
+import type { AssetChoice } from '@/components/AssetField/assetChoice'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
-import { SelectField, type SelectOption } from '@/components/SelectField'
+import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { ToggleField } from '@/components/ToggleField'
-import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { NotifyRows } from '@/features/animation/components/NotifyRows'
 import { useViewportClips } from '@/features/animation/viewportClips'
-import { fileChoice } from '@/features/content/FilePicture'
+import { KIND_ICON } from '@/features/content/kindStyle'
 import { sameFieldValue, useDetailsTargets, useKindPeers } from '@/features/details/detailsTargets'
 import { tipOf } from '@/components/fieldDisabled'
-import {
-  clipRowWaitsOn,
-  modelWaitsOn,
-  openGraphWaitsOn,
-  type CharacterWait,
-} from '../characterNeeds'
-import { TIP_LEFT } from '@/helpers/tooltip'
-import { useProjectAssets } from '@/hooks/useProjectAssets'
+import { clipRowWaitsOn, modelWaitsOn, type CharacterWait } from '../characterNeeds'
 import { useMotionChoices } from '@/hooks/useSectionClips'
 import { PLAY_RATE, type ActorOf, type ModelAnimation } from '@/model/level'
-import { documentStemOf } from '@/model/project'
 import { animationModeOf, type AnimationMode } from '@/runtime/animation/modelAnimator'
 import { motionNameOf } from '@/runtime/animation/motionPath'
 
-/** The select's value for « no clip », and the prefix of a library clip not yet in the project. */
+/** What « no clip » and « no graph » are stored as. */
 const NONE = ''
-const LIBRARY = 'library:'
+const NO_FILES: readonly string[] = []
+/** A clip of the project is a glTF of motions; a graph, an animation graph. */
+const MOTIONS: readonly AssetType[] = ['model']
+const GRAPHS: readonly AssetType[] = ['animationGraph']
 const NO_CLIPS: readonly string[] = []
 const NO_NOTIFIES: NonNullable<ModelAnimation['notifies']> = []
 
@@ -116,30 +112,28 @@ function ClipFields({
   const { project, library } = useMotionChoices(ownNames)
   // What is made for a skeleton is offered only to a model that has one.
   const rigged = useViewportClips(state => state.rigged[actor.id] !== false)
-  const options = useMemo((): SelectOption<string>[] => {
-    const fromModel = t('character.actor.groups.model')
-    const fromProject = t('character.actor.groups.project')
-    const fromLibrary = t('character.actor.groups.library')
-    const listed: SelectOption<string>[] = [
-      { value: NONE, label: t('character.actor.noClip') },
-      ...ownNames.map(name => ({ value: name, label: name, group: fromModel })),
+  const choices = useMemo((): AssetChoice[] => {
+    const choice = (id: string, name: string, group: string, file = false): AssetChoice => ({
+      id,
+      name,
+      group,
+      file,
+      icon: KIND_ICON.animationGraph,
+    })
+    const listed: AssetChoice[] = [
+      ...ownNames.map(name => choice(name, name, t('character.actor.groups.model'))),
       ...(rigged
         ? [
-            ...project.map(path => ({
-              value: path,
-              label: motionNameOf(path),
-              group: fromProject,
-            })),
-            ...library.map(name => ({
-              value: `${LIBRARY}${name}`,
-              label: name,
-              group: fromLibrary,
-            })),
+            ...project.map(path =>
+              choice(path, motionNameOf(path), t('character.actor.groups.project'), true),
+            ),
+            // A library clip is held by its name, copied into the project as it is chosen.
+            ...library.map(name => choice(name, name, t('character.actor.groups.library'))),
           ]
         : []),
     ]
-    if (clip !== NONE && !listed.some(option => option.value === clip))
-      listed.push({ value: clip, label: clip })
+    if (clip !== NONE && !listed.some(option => option.id === clip))
+      listed.push({ id: clip, name: clip, file: false })
     return listed
   }, [clip, library, ownNames, project, rigged, t])
   const duration = own?.find(one => one.name === clip)?.duration
@@ -164,33 +158,29 @@ function ClipFields({
 
   return (
     <>
-      <SelectField<string>
+      <AssetField
         label={t('character.actor.clip')}
         hint={tipOf(t('character.actor.clipHint'), noModel)}
-        disabled={Boolean(noModel)}
-        value={differ(one => one.animation?.clip ?? NONE) ? null : clip}
-        unnamedLabel={t('details.multipleValues')}
-        options={options}
-        onChange={next =>
-          set({
-            clip:
-              next === NONE ? null : next.startsWith(LIBRARY) ? next.slice(LIBRARY.length) : next,
-          })
+        waiting={noModel || undefined}
+        value={differ(one => one.animation?.clip ?? NONE) || clip === NONE ? null : clip}
+        unnamedLabel={
+          differ(one => one.animation?.clip ?? NONE) ? t('details.multipleValues') : undefined
         }
+        accepts={MOTIONS}
+        files={NO_FILES}
+        extras={choices}
+        look="icon"
+        emptyLabel={t('character.actor.noClip')}
+        onChange={next => set({ clip: next })}
+        // Only a motion of the project offered here: a model dropped is no clip.
+        onDropAsset={asset => project.includes(asset.id) && rigged && set({ clip: asset.id })}
         scId="animation.clip"
-        actions={
-          <ToolButton
-            icon={mdiAccountCogOutline}
-            label={t('character.actor.openCharacter')}
-            description={[noModel, t('character.actor.openCharacterHint')]
-              .filter(Boolean)
-              .join(' ')}
-            tooltip={TIP_LEFT}
-            variant="header"
-            disabled={Boolean(noModel)}
-            onClick={() => act('character.open', { model: actor.source })}
-          />
-        }
+        open={{
+          label: t('character.actor.openCharacter'),
+          hint: t('character.actor.openCharacterHint'),
+          refusal: noModel || undefined,
+          run: () => act('character.open', { model: actor.source }),
+        }}
       />
       <ToggleField
         label={t('inspector.clipLoop')}
@@ -269,40 +259,20 @@ function GraphField({
 }) {
   const { t } = useTranslation()
   const graph = actor.animator?.graph ?? NONE
-  const waiting = openGraphWaitsOn(graph)
   const noModel = unloaded && needSentence(t, unloaded, null)
-  const paths = useProjectAssets('animationGraph')
-  const options: SelectOption<string>[] = [
-    { value: NONE, label: t('character.actor.noGraph') },
-    ...paths.map(path => fileChoice(path, documentStemOf(path))),
-    ...(graph === NONE || paths.includes(graph) ? [] : [{ value: graph, label: graph }]),
-  ]
   return (
-    <SelectField<string>
+    <AssetField
       label={t('character.actor.graph')}
       hint={tipOf(t('character.actor.graphHint'), noModel)}
-      disabled={Boolean(noModel)}
-      value={differ(one => one.animator?.graph ?? NONE) ? null : graph}
-      unnamedLabel={t('details.multipleValues')}
-      options={options}
-      onChange={next => set({ graph: next === NONE ? null : next })}
-      scId="animation.graph"
-      actions={
-        <ToolButton
-          icon={mdiOpenInNew}
-          label={t('character.actor.openGraph')}
-          description={[
-            waiting && needSentence(t, waiting, null),
-            t('character.actor.openGraphHint'),
-          ]
-            .filter(Boolean)
-            .join(' ')}
-          tooltip={TIP_LEFT}
-          variant="header"
-          disabled={Boolean(waiting)}
-          onClick={() => act('files.open', { path: graph })}
-        />
+      waiting={noModel || undefined}
+      value={differ(one => one.animator?.graph ?? NONE) || graph === NONE ? null : graph}
+      unnamedLabel={
+        differ(one => one.animator?.graph ?? NONE) ? t('details.multipleValues') : undefined
       }
+      accepts={GRAPHS}
+      emptyLabel={t('character.actor.noGraph')}
+      onChange={next => set({ graph: next })}
+      scId="animation.graph"
     />
   )
 }

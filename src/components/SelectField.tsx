@@ -1,34 +1,16 @@
-import { mdiChevronDown } from '@mdi/js'
-import {
-  useCallback,
-  useId,
-  useState,
-  type KeyboardEvent,
-  type MouseEvent,
-  type ReactNode,
-} from 'react'
+import { useId, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { cn } from '@/helpers/cn'
-import { HINT_LEFT, HINT_RIGHT } from '@/helpers/tooltip'
 import { greyed } from './fieldDisabled'
-import { Flyout } from './Flyout'
-import { MenuRow } from './MenuRow'
 import { PropertyLine } from './PropertyLine'
 import { ResetButton } from './ResetButton'
 import { fieldHandle } from './scHandle'
 import { Select } from './Select'
-import { Thumbnail } from './Thumbnail'
-import { UiIcon } from './UiIcon'
 export type SelectOption<V extends string> = {
   value: V
   label: string
   disabled?: boolean
   group?: string
-  /**
-   * What the choice looks like, beside its name. One choice with a picture turns the whole list
-   * into a menu of rows (`SelectFieldMenu`): a native list draws words alone.
-   */
-  picture?: ReactNode
-  /** What a cut name leaves out — a file's whole path — in the tooltip, on the row and the field. */
+  /** What a choice says beyond its name, in its tooltip: why it is greyed. */
   tip?: string
 }
 export type SelectFieldProps<V extends string> = {
@@ -39,9 +21,7 @@ export type SelectFieldProps<V extends string> = {
   unnamedLabel?: string
   layout?: 'row' | 'inline' | 'bar'
   hint?: Record<string, string>
-  leading?: ReactNode
   actions?: ReactNode
-  compactActions?: boolean
   scId?: string
   className?: string
   /** Greyed, with no list opening; `hint` says what it waits on (`fieldDisabled`). */
@@ -156,99 +136,22 @@ function selectControl<V extends string>({
   )
 }
 
-/**
- * The list of a field whose choices have pictures, drawn as `Select` draws its box, which it dresses
- * the same way: daisyUI's skin, the chevron pinned to the box. Under the field and of its width, as
- * a `<select>` opens (`under`), with the rows and the keyboard every menu of the studio has.
- * A choice without a picture keeps the column, its frame empty: the names line up.
- */
-function SelectFieldMenu<V extends string>({
-  id,
-  label,
-  value,
-  options,
-  onChange,
-  unnamedLabel,
-  layout = 'row',
-  hint,
-  scId,
-  named,
-  disabled,
-}: SelectControlProps<V>) {
-  const grey = greyed(!!disabled, hint)
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
-  const close = useCallback(() => setAnchor(null), [])
-  const chosen = options.find(option => option.value === value)
-  const tip = chosen?.tip ? HINT_LEFT(chosen.tip) : layout === 'row' ? undefined : hint
-  return (
-    <span
-      className={cn('text-text relative inline-flex min-w-0 flex-1 items-center', grey.className)}
-    >
-      <button
-        id={id}
-        type="button"
-        aria-label={named ? undefined : label}
-        aria-haspopup="menu"
-        aria-expanded={anchor !== null}
-        data-sc={scId && fieldHandle(scId)}
-        {...tip}
-        {...grey}
-        className="select select-sm w-full bg-none text-inherit"
-        onClick={event => {
-          if (disabled) return
-          const box = event.currentTarget
-          setAnchor(open => (open ? null : box))
-        }}
-      >
-        <span className="truncate">{chosen?.label ?? unnamedLabel}</span>
-      </button>
-      <UiIcon
-        path={mdiChevronDown}
-        size={12}
-        className="text-muted pointer-events-none absolute end-3"
-      />
-      {anchor && (
-        <Flyout anchor={anchor} placement="under" role="menu" onDismiss={close} onKeyClose={close}>
-          {options.map(option => (
-            <MenuRow
-              key={option.value}
-              label={option.label}
-              picture={option.picture ?? <Thumbnail />}
-              disabled={option.disabled}
-              tick="one-of"
-              checked={option.value === value}
-              tip={option.tip ? HINT_RIGHT(option.tip) : {}}
-              onSelect={() => {
-                onChange(option.value)
-                close()
-              }}
-            />
-          ))}
-        </Flyout>
-      )}
-    </span>
-  )
-}
-
 type SelectLayoutProps = Pick<
   SelectFieldProps<string>,
-  'label' | 'layout' | 'hint' | 'leading' | 'actions' | 'compactActions' | 'className'
+  'label' | 'layout' | 'hint' | 'actions' | 'className'
 > & { id: string; children: ReactNode }
 
 function selectLayout({
   label,
   layout = 'row',
   hint,
-  leading,
   actions,
-  compactActions,
   className,
   id,
   children,
 }: SelectLayoutProps) {
   const inner = (
     <>
-      {leading}
       {children}
       {actions}
     </>
@@ -262,10 +165,8 @@ function selectLayout({
         nameProps={{ as: 'label' }}
         hint={hint}
         actions={actions}
-        compactActions={compactActions}
         className={className}
       >
-        {leading}
         {children}
       </PropertyLine>
     )
@@ -285,9 +186,7 @@ export function SelectField<V extends string>({
   unnamedLabel,
   layout = 'row',
   hint,
-  leading,
   actions,
-  compactActions,
   scId,
   className,
   disabled,
@@ -312,16 +211,11 @@ export function SelectField<V extends string>({
     named,
     disabled,
   }
-  const children = options.some(option => option.picture !== undefined) ? (
-    <SelectFieldMenu {...control} />
-  ) : (
-    selectControl(control)
-  )
+  const children = selectControl(control)
   return selectLayout({
     label,
     layout,
     hint,
-    leading,
     actions: resettable ? (
       <>
         {actions}
@@ -330,7 +224,6 @@ export function SelectField<V extends string>({
     ) : (
       actions
     ),
-    compactActions,
     className,
     id,
     children,

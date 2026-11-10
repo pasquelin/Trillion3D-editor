@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LinkField } from '@/components/LinkField/LinkField'
-import { PICTURE_WORDS } from '@/components/LinkField/fileSlot'
+import { AssetField } from '@/components/AssetField/AssetField'
 import { PropertyRow } from '@/components/PropertyRow'
 import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
@@ -13,6 +12,7 @@ import { modelNameOf } from '@/model/compiledModel'
 import type { ModelImageRefusal } from '@/model/modelImage'
 import { writeLog } from '@/stores/editor'
 import { messageOf } from '@shared/guards'
+import { PICTURES } from '@shared/domain/asset'
 import { modelInfoOf, useCharacterView } from '../characterDocs'
 import { CharacterMaterials } from './CharacterMaterials'
 import type { ModelInfo } from '../modelInfo'
@@ -39,6 +39,9 @@ function useModelInfo(path: string): ModelInfo | null {
   return info
 }
 
+/** A model's picture is shown alone: no file of the project is offered in its place. */
+const NO_FILES: readonly string[] = []
+
 /** Why a picture the image editor cannot paint is greyed, by why it is refused. */
 const REFUSED: Record<ModelImageRefusal, string> = {
   compressed: 'character.info.editImageCompressed',
@@ -47,7 +50,7 @@ const REFUSED: Record<ModelImageRefusal, string> = {
 }
 
 /**
- * One texture of the model, on the slot every picture of Details wears (`LinkField`): what reads
+ * One texture of the model, on the editor's one asset field, shown and never swapped: what reads
  * it, its picture and name; opened, the image editor paints it, saved into the source and the model
  * compiled again. Greyed, the tooltip says why it cannot be painted: no glTF source, a source
  * changed since the compile, a picture the image editor cannot paint or write back.
@@ -69,28 +72,22 @@ function TextureField(props: {
         ? t(REFUSED[source.refusal.kind])
         : null
   const id = source?.path ?? name
+  // Its picture by the path that names it in its source, which the project serves.
+  const extras = useMemo(() => [{ id, name, file: false }], [id, name])
   return (
-    <LinkField
+    <AssetField
       label={label}
       value={id}
-      // Its picture by the path that names it in its source, which the project serves.
-      options={[{ id, name }]}
-      files
-      // One picture of the file, painted rather than swapped: nothing else to choose.
-      onChange={() => undefined}
-      missingLabel={name}
-      clearLabel={t(PICTURE_WORDS.clear)}
-      clearHint={t(PICTURE_WORDS.clearHint)}
+      accepts={PICTURES}
+      files={NO_FILES}
+      extras={extras}
       hint={HINT_LEFT([size, reason ?? t('character.info.editImageHint')].join(' · '))}
-      open={
-        reason === null && source
-          ? {
-              label: t('character.info.editImage'),
-              hint: t('character.info.editImageHint'),
-              run: () => act('image.open', { path: source.path }),
-            }
-          : undefined
-      }
+      open={{
+        label: t('character.info.editImage'),
+        hint: t('character.info.editImageHint'),
+        refusal: reason ?? undefined,
+        run: () => source && act('image.open', { path: source.path }),
+      }}
     />
   )
 }

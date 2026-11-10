@@ -9,7 +9,7 @@ import {
 } from '@/components/CategoryPanel/CategoryPanel'
 import { EmptyState } from '@/components/EmptyState'
 import { QuietNote } from '@/components/QuietNote'
-import { SelectField } from '@/components/SelectField'
+import { AssetField } from '@/components/AssetField/AssetField'
 import { ViewSwitch } from '@/components/ViewSwitch/ViewSwitch'
 import { act, runAction } from '@/core/actions/registry'
 import { projectListing } from '@/features/content/fileOps'
@@ -21,6 +21,7 @@ import { motionNameOf } from '@/runtime/animation/motionPath'
 import { writeLog } from '@/stores/editor'
 import { isRecord, messageOf } from '@shared/guards'
 import { orElse } from '@shared/promises'
+import type { AssetType } from '@shared/domain/asset'
 import { characterPreviewFor, useCharacterView } from '../characterDocs'
 import type { MotionSource } from '../characterPreview'
 import { motionSourceInput, sourceKey } from '../motionSource'
@@ -198,6 +199,9 @@ async function pathOfAction(name: string, input: Record<string, unknown>): Promi
   return isRecord(data) && typeof data.path === 'string' ? data.path : null
 }
 
+const MODELS: readonly AssetType[] = ['model']
+const NO_MODELS: readonly string[] = []
+
 /** A retarget from another skinned model: a compiled model of the project, and its clips. */
 function FromModel({ path }: { path: string }) {
   const { t } = useTranslation()
@@ -237,15 +241,14 @@ function FromModel({ path }: { path: string }) {
     )
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 p-2">
-      <SelectField<string>
+      <AssetField
         label={t('character.document.otherModel')}
         hint={HINT_LEFT(t('character.document.otherModelHint'))}
-        value={model ?? ''}
-        options={[
-          { value: '', label: t('character.document.noModel') },
-          ...(models ?? []).map(one => ({ value: one, label: modelNameOf(one) })),
-        ]}
-        onChange={next => setModel(next || null)}
+        value={model}
+        accepts={MODELS}
+        files={models ?? NO_MODELS}
+        emptyLabel={t('character.document.noModel')}
+        onChange={setModel}
         scId="character.otherModel"
       />
       {model && (

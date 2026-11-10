@@ -13,6 +13,7 @@ import { CAMERA_ACTIONS } from '@/features/camera/actions'
 import { MODEL_OPEN_ACTIONS } from '@/features/model/openModelAction'
 import { MODEL_SAVE_ACTIONS } from '@/features/model/modelSave'
 import { SEPARATE_ACTIONS } from '@/features/model/separateAction'
+import { PAWN_ACTIONS } from '@/features/pawn/actions'
 import { CLOUD_ACTIONS } from '@/features/cloud/actions'
 import { NOTIFY_ACTIONS } from '@/features/character/notifyActions'
 import { ACCOUNT_ACTIONS } from '@/features/generation/accountActions'
@@ -83,6 +84,7 @@ export function registerAllActions(): void {
     ...CAMERA_ACTIONS,
     ...MODEL_OPEN_ACTIONS,
     ...MODEL_SAVE_ACTIONS,
+    ...PAWN_ACTIONS,
     ...SEPARATE_ACTIONS,
     ...NOTIFY_ACTIONS,
     ...SEQUENCE_ACTIONS,

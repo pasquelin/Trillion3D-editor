@@ -2251,6 +2251,7 @@ export const LIBRARY_ICONS: Record<CreatableKind, Readonly<Record<string, string
     silhouette: mdiImageFilterHdr,
   },
   skybox: {},
+  pawn: {},
   texture: {
     texture: mdiImageOutline,
     transparent: mdiCheckerboard,

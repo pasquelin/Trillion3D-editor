@@ -20,7 +20,8 @@
       "skybox": "Himmel",
       "model": "3D-Modell",
       "hlodLayer": "HLOD-Layer",
-      "physicsAsset": "Physik-Asset"
+      "physicsAsset": "Physik-Asset",
+      "pawn": "Spielfigur"
     },
     "model": {
       "reading": "Modell wird gelesen…",
@@ -32,6 +33,10 @@
       "details": "Die Details werden angezeigt, sobald das Modell kompiliert wurde.",
       "notOpened": "Dieses Modell lässt sich nicht öffnen: Das Ausgabeprotokoll nennt den Grund.",
       "leftOut": "{{path}}: Die Datei behält {{names}} nicht so, wie sie sind — ein Licht oder eine Kamera wird an ihrer Stelle zu einem leeren Knoten, Komponenten bleiben nur in der geöffneten Szene."
+    },
+    "pawn": {
+      "reading": "Spielfigur wird gelesen…",
+      "notOpened": "Diese Spielfigur lässt sich nicht öffnen: Das Ausgabeprotokoll sagt, warum."
     },
     "new": "Neues Dokument",
     "newKinds": "Dokumenttypen",
@@ -51,7 +56,8 @@
       "dataTable": "Neue Datentabelle",
       "skybox": "Neuer Himmel",
       "texture": "Neues Bild",
-      "hlodLayer": "Neuer HLOD-Layer"
+      "hlodLayer": "Neuer HLOD-Layer",
+      "pawn": "Neue Spielfigur"
     },
     "missing": "Dieses Dokument ist nicht mehr geöffnet.",
     "saveRefusedGuiTooNew": "Diese Benutzeroberfläche stammt aus einer Datei, die von einer neueren Version des Studios geschrieben wurde. Sie zu speichern würde löschen, was diese Version nicht lesen kann — aktualisieren Sie das Studio, oder beginnen Sie mit einer neuen Benutzeroberfläche.",

@@ -37,7 +37,10 @@
       "sequencesMoved": "{{name}} projesi: sekanslar Video’dan Sequences’e geçti (taşınan dosyalar: {{count}}; güncellenen belgeler: {{rewritten}}).",
       "videoKept": "{{folder}} klasörü sekans dışında dosyalar da içeriyor: olduğu gibi kalır, sekansları da onunla birlikte. Diğerleriyle birlikte düzenlemek için bunları Sequences klasörüne sürükleyin.",
       "foldersStuck": "Projenin klasörleri tamamlanamadı; her biri ilk dosyasıyla birlikte oluşturulacak. {{error}}",
-      "gameModeStuck": "Proje {{name}}: oyun modu yazılamadı; her sahne önceki gibi oynatılır ve proje bir sonraki açılışta yeniden denenir. {{error}}"
+      "gameModeStuck": "Proje {{name}}: oyun modu yazılamadı; her sahne önceki gibi oynatılır ve proje bir sonraki açılışta yeniden denenir. {{error}}",
+      "pawnsStuck": "{{name}}: Oyuncu başlangıçlarındaki piyonlar dosyaya dönüştürülemedi ({{error}}). Proje olduğu gibi açılır; bir sonraki açılışta yeniden denenir.",
+      "partsDropped": "{{name}}: oyun modu, piyonun hiçbir yaylı kolu ya da kapsülünün alamayacağı kol ve gövde ayarlarını ({{fields}}) tutuyordu; bunlar kaldırıldı. Piyonun parçalarının Ayrıntılar bölümünde ayarlayın.",
+      "partsStuck": "{{name}}: oyun modunun kol ve gövde ayarları piyonun parçalarına aktarılamadı ({{error}}). Proje olduğu gibi açılır; bir sonraki açılışta yeniden denenir."
     },
     "storageFolderRefused": "Bu tarayıcı bir klasör açamaz (Chrome veya Edge)."
   },

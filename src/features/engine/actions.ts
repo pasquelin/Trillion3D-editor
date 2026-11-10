@@ -16,8 +16,9 @@ import { CLASS_OF } from '@/features/details/engineCategories'
 import { settingFacts } from '@/features/settings/gates/settingFacts'
 import { actorsById } from '@/model/hierarchy'
 import { patchActors, updateSettings } from '@/model/edits'
-import { patchedEngineFields } from '@/model/engineFields'
-import { JsonValue, type EngineSettings } from '@/model/level'
+import { patchedEngineFields, type EngineTarget } from '@/model/engineFields'
+import { JsonValue, type Actor, type EngineSettings } from '@/model/level'
+import { machineOf } from '@/model/machine'
 import { updateProject } from '@/project/projects'
 import { useEditorStore } from '@/stores/editor'
 import { editLevel, useLevelStore } from '@/stores/level'
@@ -91,11 +92,28 @@ const viewportFree = () => viewportUnavailable(useLevelStore.getState().level !=
 
 /** The engine options that are structures rather than fields, which the schema cannot list:
  *  a body's collision, shape and damping pair; an object's or a light's lighting channels. */
-const STRUCTURES: Record<'object' | 'material' | 'light' | 'physics', ReadonlySet<string>> = {
+const STRUCTURES: Record<EngineTarget, ReadonlySet<string>> = {
   object: new Set(['lightingChannels']),
   material: new Set(),
   light: new Set(['lightingChannels']),
   physics: new Set(['collision', 'shape', 'damping']),
+  vehicle: new Set(),
+}
+
+/**
+ * A vehicle's fields as one actor takes them: only on a vehicle, never its kind (`level.setMachine`
+ * makes it one), and only what its kind reads — the engine refuses the rest on it.
+ */
+function checkVehicle(schema: EngineSchema, actor: Actor, written: Record<string, unknown>) {
+  const kind = machineOf(actor)
+  const known = schema.vehicleKinds[kind]
+  if (!known) throw new Error(`${actor.name} is no vehicle: level.setMachine makes it one first`)
+  if ('kind' in written) throw new Error(`A vehicle's kind is its machine: level.setMachine`)
+  const refused = Object.keys(written).filter(field => field in known.ignored)
+  if (refused.length)
+    throw new Error(
+      `A ${kind} reads no ${refused.map(field => `${field} (${known.ignored[field]})`).join(', ')}`,
+    )
 }
 
 /** The lighting channels as the engine takes them: `{ channel0, channel1, channel2 }`. */
@@ -387,7 +405,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
     name: 'engine.setActorFields',
     title: 'actions.engine.setActorFields',
     description:
-      "Sets engine fields of one actor (`id`) or of several at once (`ids`, one undo step) by name, Details' rows in their categories: target object (Mesh fields: mobility, castContactShadow, renderCustomDepth, customDepthStencilValue, holdout…), object and light also take lightingChannels { channel0, channel1, channel2 }, a light lighting an object only where they share one; material (Material fields: blending, alphaTest, side, translucencyLighting, translucencyPass, physics, density…; the kind, colour, maps, tiling and the physical fields transmission, ior, clearcoat, sheen are the actor's material, set with level.updateActor { material: {…} }), light (Light fields: intensityUnits, lightingChannels { channel0, channel1, channel2 }, useTemperature, temperatureKelvin, radius, softRadius, tubeLength, width, height, shaftBloom…; the sun's shadowDistance and cascade fields are stored but change nothing on screen), physics (body options: gravityScale, friction, restitution, ccd, sensor, decorative, damping { linear, angular }, plus the collision { profile, objectType, enabled, responses: { channel: ignore | overlap | block } } and shape { type: box | sphere | capsule | cylinder | hull | triangles, sizes }). See engine.schema objects=… and engine.schema collision=true; null resets a field. Two modes: values sets each field whole, patch edits only the keys it names inside each actor's own value.",
+      "Sets engine fields of one actor (`id`) or of several at once (`ids`, one undo step) by name, Details' rows in their categories: target object (Mesh fields: mobility, castContactShadow, renderCustomDepth, customDepthStencilValue, holdout…), object and light also take lightingChannels { channel0, channel1, channel2 }, a light lighting an object only where they share one; material (Material fields: blending, alphaTest, side, translucencyLighting, translucencyPass, physics, density…; the kind, colour, maps, tiling and the physical fields transmission, ior, clearcoat, sheen are the actor's material, set with level.updateActor { material: {…} }), light (Light fields: intensityUnits, lightingChannels { channel0, channel1, channel2 }, useTemperature, temperatureKelvin, radius, softRadius, tubeLength, width, height, shaftBloom…; the sun's shadowDistance and cascade fields are stored but change nothing on screen), physics (body options: gravityScale, friction, restitution, ccd, sensor, decorative, damping { linear, angular }, plus the collision { profile, objectType, enabled, responses: { channel: ignore | overlap | block } } and shape { type: box | sphere | capsule | cylinder | hull | triangles, sizes }), vehicle (on a body level.setMachine made a car, motorcycle or tracked vehicle: wheels, the names of its children that are its wheels, and its machine's fields in the engine's units — torquePerKg or maxTorque, idleRPM, maxRPM, torqueCurve [[rpm share, torque share]…], clutch, gears, reverse, finalDrive, shiftUpRPM, shiftDownRPM, switchTime, suspensionFrequency, suspensionDamping, suspensionTravel, antiRoll, maxSteerAngle (radians) or turnRadius, steerTime, brakeGrip, drive, maxLean, trackTurn, wheelRadius, wheelWidth; a kind never takes what it does not read, engine.schema vehicleKinds). See engine.schema objects=… and engine.schema collision=true; null resets a field. Two modes: values sets each field whole, patch edits only the keys it names inside each actor's own value.",
     input: z.object({
       id: z.string().optional(),
       ids: z
@@ -395,7 +413,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
         .min(1)
         .optional()
         .describe('Several actors at once, one undo step (Details multi-selection); wins over id'),
-      target: z.enum(['object', 'material', 'light', 'physics']),
+      target: z.enum(['object', 'material', 'light', 'physics', 'vehicle']),
       values: Values.optional().describe(
         'Set: each field written whole on every actor named, what it held before replaced (a preset, a paste)',
       ),
@@ -439,6 +457,11 @@ export const ENGINE_ACTIONS: ActionDef[] = [
         if (target === 'physics') await checkBody(schema, written)
         checkChannels(written.lightingChannels)
       }
+      if (target === 'vehicle')
+        for (const [one, written] of writes) {
+          const actor = held.get(one)
+          if (actor) checkVehicle(schema, actor, written)
+        }
       inEditGesture(gesture, () =>
         editLevel(`engineFields:${chosen.join(',')}:${target}`, current =>
           patchActors(

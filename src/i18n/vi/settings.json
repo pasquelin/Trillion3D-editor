@@ -273,15 +273,6 @@
     "gameMode": {
       "help": "Cách chơi mọi cảnh không tự quy định khác: một nhân vật đi bộ nhìn qua mắt nó, từ phía sau hoặc từ trên cao. Phương tiện và máy bay lái một actor của cảnh: chúng được chọn ở phần “Cảnh này”."
     },
-    "gameWalkSpeed": {
-      "help": "Tốc độ của người chơi khi đi bộ, trong mọi cảnh không có tốc độ riêng."
-    },
-    "gameJumpSpeed": {
-      "help": "Tốc độ hướng lên khi bắt đầu một cú nhảy, trong mọi cảnh không có tốc độ riêng: 4,2 m/s đưa lên khoảng 0,9 m dưới trọng lực Trái Đất."
-    },
-    "gameJumps": {
-      "help": "Số lần nhảy mà người chơi nối tiếp trước khi chạm đất lại, trong mọi cảnh không quy định khác: 1 là nhảy đơn, 2 là nhảy đôi."
-    },
     "gameGui": {
       "help": "Giao diện được vẽ đè lên trò chơi ngay từ lúc bắt đầu của mọi cảnh không chọn giao diện khác: ví dụ HUD của trò chơi. Một cảnh menu chọn giao diện riêng ở phần “Cảnh này”."
     },

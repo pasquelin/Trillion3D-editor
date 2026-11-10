@@ -20,7 +20,8 @@
       "skybox": "하늘",
       "model": "3D 모델",
       "hlodLayer": "HLOD 레이어",
-      "physicsAsset": "피직스 에셋"
+      "physicsAsset": "피직스 에셋",
+      "pawn": "폰"
     },
     "model": {
       "reading": "모델을 읽는 중…",
@@ -32,6 +33,10 @@
       "details": "모델 컴파일이 끝나면 세부 정보가 표시됩니다.",
       "notOpened": "이 모델을 열 수 없습니다. 이유는 출력 로그에 나와 있습니다.",
       "leftOut": "{{path}}: 파일은 {{names}}을(를) 있는 그대로 보존하지 않습니다 — 라이트나 카메라는 그 자리에서 빈 노드가 되고, 컴포넌트는 열린 씬에만 남습니다."
+    },
+    "pawn": {
+      "reading": "폰을 읽는 중…",
+      "notOpened": "이 폰은 열리지 않습니다. 이유는 출력 로그에 나옵니다."
     },
     "new": "새 문서",
     "newKinds": "문서 종류",
@@ -51,7 +56,8 @@
       "dataTable": "새 데이터 테이블",
       "skybox": "새 하늘",
       "texture": "새 이미지",
-      "hlodLayer": "새 HLOD 레이어"
+      "hlodLayer": "새 HLOD 레이어",
+      "pawn": "새 폰"
     },
     "missing": "이 문서는 더 이상 열려 있지 않습니다",
     "saveRefusedGuiTooNew": "이 인터페이스는 스튜디오의 최신 빌드에서 작성한 파일에서 나옵니다.",

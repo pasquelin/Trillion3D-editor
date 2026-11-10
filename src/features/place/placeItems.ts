@@ -58,6 +58,9 @@ export const LIGHT_ITEMS = LIGHTS.map(light)
 const PLAYER_START = actor('playerStart')
 const TRIGGER = actor('trigger')
 const CAMERA = actor('camera')
+// A pawn's parts: the boom its camera hangs from, the capsule its body is.
+const SPRING_ARM = actor('springArm')
+const BODY_CAPSULE = actor('bodyCapsule')
 const GROUP = actor('group')
 const CONSTRAINT = actor('constraint')
 const PARTICLE_EFFECT = actor('particleEffect')
@@ -69,6 +72,8 @@ export const ALL_ITEMS: PlaceItem[] = [
   PLAYER_START,
   TRIGGER,
   CAMERA,
+  SPRING_ARM,
+  BODY_CAPSULE,
   CONSTRAINT,
   PARTICLE_EFFECT,
   AMBIENT_SOUND,
@@ -96,6 +101,8 @@ export const ITEMS_BY_CATEGORY: Record<string, PlaceItem[]> = {
     GROUP,
     PLAYER_START,
     CAMERA,
+    SPRING_ARM,
+    BODY_CAPSULE,
     TRIGGER,
     shape('box'),
     shape('sphere'),

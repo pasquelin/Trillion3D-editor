@@ -1,13 +1,8 @@
-import { mdiOpenInNew, mdiPlus } from '@mdi/js'
-import { useMemo } from 'react'
+import { mdiPlus } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
-import { SelectField } from '@/components/SelectField'
-import { ToolButton } from '@/components/ToolButton'
-import { fileChoice } from '@/features/content/FilePicture'
-import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
-import { useProjectAssets } from '@/hooks/useProjectAssets'
-import { PHYSICS_ASSET_EXTENSION } from '@/model/physicsAsset'
-import { basename } from '@/vfs/types'
+import type { AssetType } from '@shared/domain/asset'
+import { AssetField } from '@/components/AssetField/AssetField'
+import { HINT_LEFT } from '@/helpers/tooltip'
 import { tipOf } from '@/components/fieldDisabled'
 import { PropertySection } from '@/components/PropertySection'
 import { ToggleField } from '@/components/ToggleField'
@@ -99,12 +94,12 @@ export function ModelRagdollSection({ actor }: { actor: ActorOf<'model'> }) {
   )
 }
 
-/** The compiled ragdoll in place of a physics asset: no file named. */
-const COMPILED = ''
+const PHYSICS_ASSETS: readonly AssetType[] = ['physicsAsset']
 
 /**
  * The physics asset the ragdoll is made of, as a skeletal mesh's Physics Asset Override: the one its
- * compile fitted, or a file of the project — opened in its tab, or made from the model here.
+ * compile fitted (none named), or a file of the project — opened in its tab, or made from the model
+ * here, at the foot of the field's list.
  */
 function PhysicsAssetRow({
   actor,
@@ -114,51 +109,27 @@ function PhysicsAssetRow({
   set: (input: Record<string, unknown>) => void
 }) {
   const { t } = useTranslation()
-  const assets = useProjectAssets('physicsAsset')
-  const chosen = actor.physicsAsset ?? COMPILED
-  const options = useMemo(
-    () => [
-      { value: COMPILED, label: t('ragdoll.actor.compiled') },
-      ...assets.map(path =>
-        fileChoice(path, basename(path).slice(0, -PHYSICS_ASSET_EXTENSION.length)),
-      ),
-      ...(chosen === COMPILED || assets.includes(chosen)
-        ? []
-        : [{ value: chosen, label: t('ragdoll.actor.missing', { name: basename(chosen) }) }]),
-    ],
-    [assets, chosen, t],
-  )
+  const model = actor.source
   return (
-    <SelectField<string>
+    <AssetField
       label={t('ragdoll.actor.asset')}
-      value={chosen}
-      options={options}
-      onChange={path => set({ asset: path === COMPILED ? null : path })}
+      value={actor.physicsAsset ?? null}
+      accepts={PHYSICS_ASSETS}
+      emptyLabel={t('ragdoll.actor.compiled')}
+      onChange={path => set({ asset: path })}
       hint={HINT_LEFT(t('ragdoll.actor.assetHint'))}
       scId="ragdoll.asset"
-      actions={
-        chosen === COMPILED ? (
-          <ToolButton
-            icon={mdiPlus}
-            label={t('ragdoll.actor.create')}
-            description={t('ragdoll.actor.createHint')}
-            tooltip={TIP_LEFT}
-            variant="header"
-            disabled={!actor.source}
-            onClick={() =>
-              act('physicsAsset.create', { model: actor.source, actor: actor.id }, 'ui')
-            }
-          />
-        ) : (
-          <ToolButton
-            icon={mdiOpenInNew}
-            label={t('ragdoll.actor.open')}
-            description={t('ragdoll.actor.openHint')}
-            tooltip={TIP_LEFT}
-            variant="header"
-            onClick={() => act('files.open', { path: chosen }, 'ui')}
-          />
-        )
+      create={
+        model
+          ? [
+              {
+                label: t('ragdoll.actor.create'),
+                hint: t('ragdoll.actor.createHint'),
+                icon: mdiPlus,
+                run: () => act('physicsAsset.create', { model, actor: actor.id }, 'ui'),
+              },
+            ]
+          : undefined
       }
     />
   )

@@ -313,7 +313,11 @@ describe('the clips of another model', () => {
 
     await onOtherModel()
 
-    await waitFor(() => expect(row('character.otherModel')?.textContent).toContain('Other'))
+    await waitFor(() => expect(row('character.otherModel')).not.toBeNull())
     expect(screen.queryByText('Aucun autre modèle compilé dans ce projet.')).toBeNull()
+    // Its list offers the model, named by its folder as the Content Browser names it.
+    const field = row('character.otherModel')
+    if (field) fireEvent.click(field)
+    expect(await screen.findByRole('menuitemradio', { name: 'Other' })).toBeTruthy()
   })
 })

@@ -4,7 +4,7 @@ import { PICTURES } from '@shared/domain/asset'
 import { defineAction, registerActions } from '@/core/actions/registry'
 import { registerAssetPicker } from '@/features/shell/assetPicker'
 import { i18n } from '@/i18n/i18n'
-import { fileSlot, PICTURE_WORDS } from './fileSlot'
+import { browseFor, landMade } from './assetLanding'
 
 const writeLog = vi.hoisted(() => vi.fn())
 vi.mock('@/stores/editor', async importOriginal => ({
@@ -19,23 +19,16 @@ afterEach(() => {
   writeLog.mockReset()
 })
 
-/** A picker window that answers when the test says, and the slot's browse pressed under `aim`. */
+/** A picker window that answers when the test says, and the field's « Browse… » pressed under `aim`. */
 function browsing(aim: { held: boolean }) {
   let answer: (path: string | null) => void = () => undefined
   release = registerAssetPicker(() => new Promise(resolve => (answer = resolve)))
   const onChange = vi.fn()
-  const slot = fileSlot(i18n.t, PICTURE_WORDS, {
-    label: 'Base Color',
-    value: null,
-    accepts: PICTURES,
-    onChange,
-    aimAt: () => () => aim.held,
-  })
-  slot.browse?.run()
+  browseFor({ accepts: PICTURES, label: 'Base Color' }, () => () => aim.held, onChange)
   return { onChange, answer: (path: string | null) => answer(path) }
 }
 
-describe('the picker window a file slot opens', () => {
+describe('the picker window an asset field opens', () => {
   it('lands its answer while the slot is still aimed where it was pressed', async () => {
     const { onChange, answer } = browsing({ held: true })
 
@@ -73,14 +66,14 @@ describe('the picker window a file slot opens', () => {
   })
 })
 
-describe('a new file made for a slot', () => {
-  it('is made by the slot’s action, named after it, then put in it', async () => {
+describe('a new file made for a field', () => {
+  it('is made by the field’s action, then put in it', async () => {
     const asked: unknown[] = []
     registerActions([
       defineAction({
         name: 'image.create',
         title: 'actions.image.create',
-        description: 'Records what a slot asks of it.',
+        description: 'Records what a field asks of it.',
         input: z.object({ name: z.string(), template: z.string().optional() }),
         risk: 'files',
         run: async input => {
@@ -90,18 +83,10 @@ describe('a new file made for a slot', () => {
       }),
     ])
     const onChange = vi.fn()
-    const slot = fileSlot(i18n.t, PICTURE_WORDS, {
-      label: 'Sky',
-      value: null,
-      accepts: PICTURES,
-      onChange,
-      aimAt: () => () => true,
-      template: 'sky',
-    })
 
-    slot.create?.run()
+    await landMade(() => () => true, 'image.create', { name: 'Sky', template: 'sky' }, onChange)
 
-    await vi.waitFor(() => expect(onChange).toHaveBeenCalledWith('Images/Sky.png'))
+    expect(onChange).toHaveBeenCalledWith('Images/Sky.png')
     expect(asked).toEqual([{ name: 'Sky', template: 'sky' }])
   })
 })

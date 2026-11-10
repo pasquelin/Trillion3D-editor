@@ -40,6 +40,8 @@
       "playerStart": "Nơi người chơi xuất hiện khi game bắt đầu",
       "trigger": "Một hộp vô hình báo cho script khi người chơi đi vào",
       "camera": "Một điểm nhìn; camera chính khởi động game khi không có người chơi",
+      "springArm": "Thanh treo mà camera của quân cờ được gắn vào: nó giữ camera lùi lại và kéo gần lại trước một bức tường",
+      "bodyCapsule": "Thân của quân cờ như vật lý giữ nó: nó đi, va và ngã theo kích thước của nó",
       "group": "Một actor trống để chứa và di chuyển các actor khác cùng nhau",
       "sphere": "Một quả cầu mịn, 48 đoạn trên 24",
       "plane": "Một hình chữ nhật phẳng, nhìn thấy từ cả hai phía",
@@ -165,8 +167,51 @@
   "gameMode": {
     "project": "Dự án (mọi cảnh)",
     "scene": "Cảnh này: {{name}}",
+    "pawn": "Quân cờ",
+    "pawnNone": "Không có (chỉ điểm xuất phát)",
+    "pawnHint": "Thứ người chơi điều khiển: một quân cờ của dự án (Pawns/…), được định nghĩa một lần cùng thân, cần camera và script, xuất hiện tại Điểm xuất phát người chơi nơi cảnh bắt đầu. Nút Mở, hoặc nhấp đúp vào dòng, mở nó trong thẻ để chỉnh sửa.",
     "clearSaveTitle": "Xóa dữ liệu trò chơi đã lưu?",
-    "clearSaveMessage": "Trò chơi sẽ quên, tại trình chỉnh sửa này, mọi thứ mà các tập lệnh của nó đã giữ trong game.saved. Việc này không thể hoàn tác. Trò chơi đã xuất giữ bản lưu riêng nơi người chơi."
+    "clearSaveMessage": "Trò chơi sẽ quên, tại trình chỉnh sửa này, mọi thứ mà các tập lệnh của nó đã giữ trong game.saved. Việc này không thể hoàn tác. Trò chơi đã xuất giữ bản lưu riêng nơi người chơi.",
+    "groups": {
+      "walking": "Đi bộ",
+      "jumping": "Nhảy và rơi",
+      "body": "Cơ thể",
+      "view": "Góc nhìn",
+      "crouching": "Ngồi xổm",
+      "swimming": "Bơi và bay",
+      "simulation": "Mô phỏng",
+      "other": "Khác"
+    },
+    "groupHints": {
+      "walking": "Cách cơ thể di chuyển trên mặt đất: tốc độ, gia tốc, phanh, bậc và dốc, và cách nó xoay.",
+      "jumping": "Độ cao và số lần nhảy, mức điều khiển người chơi giữ được trên không, và cách họ rơi xuống.",
+      "body": "Capsule chạm vào môi trường, chiều cao mắt đối với engine, và trọng lượng của cơ thể.",
+      "view": "Chuột làm gì: độ nhạy, tầm nhìn lên và xuống, và chuyển động của mắt khi chạy và khi tiếp đất.",
+      "crouching": "Người chơi có ngồi xổm được không, và kích thước và tốc độ khi ngồi xổm.",
+      "swimming": "Cách cơ thể bơi trong nước và bay trên không.",
+      "simulation": "Cách phép tính chuyển động được chia thành các bước nhỏ: hiếm khi cần thay đổi.",
+      "other": "Các thiết lập nhân vật mà engine thêm vào và chưa nhóm nào phân loại."
+    },
+    "turnSpeed": "Xoay cơ thể (°/s)",
+    "turnSpeedHint": "Tốc độ cơ thể quay về hướng nó bước đi, hoặc về hướng người chơi nhìn ở góc nhìn thứ nhất, tính bằng độ mỗi giây. 0 giữ cơ thể quay theo hướng ban đầu.",
+    "chase": {
+      "title": "Camera theo dõi",
+      "description": "Camera đi theo phương tiện hoặc máy bay đang điều khiển: một cần treo phía trên nó, luôn giữ phía sau mũi.",
+      "fields": {
+        "distance": "Khoảng cách (m)",
+        "height": "Chiều cao (m)",
+        "pitch": "Góc nghiêng cố định (°)",
+        "lag": "Độ trễ (s)",
+        "collision": "Va chạm"
+      },
+      "hints": {
+        "distance": "Khoảng cách, tính bằng mét, mà camera đứng phía sau điểm nó nhắm, dọc theo mũi máy.",
+        "height": "Chiều cao, tính bằng mét trên tâm máy, của điểm mà camera nhắm và cần xoay quanh.",
+        "pitch": "Độ nghiêng của góc nhìn được giữ cố định, tính bằng độ, âm khi nhìn xuống. Để trống, camera lấy độ nghiêng của mũi máy.",
+        "lag": "Số giây để camera bắt kịp máy; 0 thì camera dính chặt phía sau.",
+        "collision": "Khi được đánh dấu, một bức tường giữa máy và camera sẽ kéo camera lại gần để camera không bao giờ lọt ra phía sau tường."
+      }
+    }
   },
   "environment": {
     "debug": "Chẩn đoán",

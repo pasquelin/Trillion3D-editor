@@ -40,6 +40,8 @@
       "playerStart": "Onde o jogador aparece quando o jogo começa",
       "trigger": "Uma caixa invisível que avisa os scripts quando o jogador entra nela",
       "camera": "Um ponto de vista; a câmera principal inicia o jogo sem jogador",
+      "springArm": "A haste de onde pende a câmera do peão: ela a mantém recuada e a aproxima diante de uma parede.",
+      "bodyCapsule": "O corpo do peão tal como a física o sustenta: ele anda, esbarra e cai no seu tamanho.",
       "group": "Um ator vazio para guardar e mover outros atores juntos",
       "sphere": "Uma bola lisa, 48 segmentos por 24",
       "plane": "Um retângulo plano, visível dos dois lados",
@@ -165,8 +167,51 @@
   "gameMode": {
     "project": "Projeto (todas as cenas)",
     "scene": "Esta cena: {{name}}",
+    "pawn": "Peão",
+    "pawnNone": "Nenhum (só o início)",
+    "pawnHint": "O que o jogador controla: um peão do projeto (Pawns/…), definido uma vez com seu corpo, seu braço de câmera e seus scripts, que aparece no Início do jogador onde a cena começa. O botão Abrir, ou um duplo clique na linha, o abre na sua aba para editar.",
     "clearSaveTitle": "Apagar os dados de jogo salvos?",
-    "clearSaveMessage": "O jogo esquecerá, aqui no editor, tudo o que os seus scripts guardaram em game.saved. Isso não pode ser desfeito. O jogo exportado mantém o próprio salvamento, com os seus jogadores."
+    "clearSaveMessage": "O jogo esquecerá, aqui no editor, tudo o que os seus scripts guardaram em game.saved. Isso não pode ser desfeito. O jogo exportado mantém o próprio salvamento, com os seus jogadores.",
+    "groups": {
+      "walking": "Caminhada",
+      "jumping": "Pulo e queda",
+      "body": "Corpo",
+      "view": "Vista",
+      "crouching": "Agachado",
+      "swimming": "Nado e voo",
+      "simulation": "Simulação",
+      "other": "Outros"
+    },
+    "groupHints": {
+      "walking": "Como o corpo se move no chão: velocidade, aceleração, frenagem, degraus e declives, e como ele gira.",
+      "jumping": "Quão alto e quantas vezes o jogador pula, quanto controle ele mantém no ar e como ele cai.",
+      "body": "A cápsula que toca o cenário, a altura dos olhos para o motor e o peso do corpo.",
+      "view": "O que o mouse faz: sua sensibilidade, até onde o olhar sobe e desce, e os movimentos do olho ao correr e ao pousar.",
+      "crouching": "Se o jogador pode agachar, e seu tamanho e velocidade agachado.",
+      "swimming": "Como o corpo nada na água e voa no ar.",
+      "simulation": "Como o cálculo do movimento é dividido em pequenos passos: raramente é preciso mudar.",
+      "other": "As configurações do personagem que o motor acrescenta e que nenhum grupo organiza ainda."
+    },
+    "turnSpeed": "Rotação do corpo (°/s)",
+    "turnSpeedHint": "Quão rápido o corpo se volta para onde anda, ou para onde o jogador olha em primeira pessoa, em graus por segundo. 0 mantém o corpo virado como no início.",
+    "chase": {
+      "title": "Câmera de perseguição",
+      "description": "A câmera que segue o veículo dirigido ou o avião pilotado: um braço suspenso acima dele, que se mantém atrás do seu nariz.",
+      "fields": {
+        "distance": "Distância (m)",
+        "height": "Altura (m)",
+        "pitch": "Inclinação fixa (°)",
+        "lag": "Atraso (s)",
+        "collision": "Colisão"
+      },
+      "hints": {
+        "distance": "Quantos metros a câmera fica atrás do ponto que mira, ao longo do nariz da máquina.",
+        "height": "A altura, em metros acima do centro da máquina, do ponto que a câmera mira e em torno do qual o braço gira.",
+        "pitch": "Uma inclinação da vista mantida fixa, em graus, negativa para baixo. Vazia, a câmera assume a inclinação do nariz da máquina.",
+        "lag": "Os segundos que a câmera leva para alcançar a máquina; 0 a prende logo atrás dela.",
+        "collision": "Marcada, uma parede entre a máquina e a câmera puxa a câmera para perto, para que ela nunca fique atrás dela."
+      }
+    }
   },
   "environment": {
     "debug": "Diagnóstico",

@@ -5,10 +5,7 @@
       "description": "Tệp mà actor này phát ngay tại vị trí nó đứng. Các cài đặt của nó vẫn bị làm mờ cho tới khi chọn một tệp.",
       "sound": "Tệp",
       "soundHint": "Tệp âm thanh của dự án mà actor phát; kéo một tệp vào đây từ Trình duyệt nội dung. Không có tệp thì không có gì phát: phần Phát, Khoảng cách và Hiệu ứng vẫn bị làm mờ.",
-      "none": "Không có âm thanh",
-      "missing": "{{name}} (không tìm thấy)",
-      "open": "Mở âm thanh",
-      "openHint": "Mở nó trong trình chỉnh sửa bản thu, để cắt xén, làm mờ dần hoặc chuẩn hóa"
+      "none": "Không có âm thanh"
     },
     "sections": {
       "playback": "Phát",

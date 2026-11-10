@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EngineSchema } from '@/engine/engineSchema'
 import type { Engine } from '@/engine/loadEngine'
 import { dataTableTemplate } from '@/model/dataTableTemplates'
-import { emptyLevel } from '@/model/factory'
+import { createActor, emptyLevel } from '@/model/factory'
+import { pawnFileOf } from '@/model/pawn'
 import type { Level } from '@/model/level'
 import { Project } from '@/model/project'
 import type { GameOptions } from './contract'
@@ -72,7 +73,9 @@ vi.mock('./session', () => ({
     // Only the members a rig writes, of the stand-in world below.
     const view = host.world as unknown as { camera: unknown; controls: { eyeHeight: unknown } }
     run.views.push({ eye: view.controls.eyeHeight, camera: view.camera })
-    // A scene named Ortho plays through an orthographic camera actor, with a shorter character.
+    // A scene named Ortho plays through an orthographic camera actor, with a shorter character
+    // its rig gives back as it goes, as `character.ts` does.
+    const eye = view.controls.eyeHeight
     if (level.name === 'Ortho') {
       view.camera = { projection: 'orthographic' }
       view.controls.eyeHeight = 0.8
@@ -83,7 +86,10 @@ vi.mock('./session', () => ({
       sounds: () => [],
       step: () => void (run.steps += 1),
       hold: (held: boolean) => void (run.held = held),
-      dispose: () => void (run.stopped += 1),
+      dispose: () => {
+        view.controls.eyeHeight = eye
+        run.stopped += 1
+      },
     }
   },
 }))
@@ -683,5 +689,34 @@ describe('a game of several scenes', () => {
     })
     expect(run.levels.map(level => level.name)).toEqual(['Main'])
     expect(said.join('\n')).toContain('Broken could not start')
+  })
+})
+
+describe('the pawn a scene plays on foot', () => {
+  it('is spawned at its Player Start, the start a mark holding it', async () => {
+    const start = { ...createActor('playerStart'), id: 'start' }
+    const body = { ...createActor('group'), id: 'body', name: 'Player' }
+    const camera = { ...createActor('camera'), id: 'camera', parentId: 'body' }
+    const pawn = pawnFileOf('Player', [body, camera])
+    const main = emptyLevel('Main')
+    const level: Level = {
+      ...main,
+      actors: [start],
+      settings: { ...main.settings, player: { pawn: 'Pawns/Player.pawn.json' } },
+    }
+    const shown = world()
+    createGame({
+      ...optionsOf(shown, () => {}),
+      level,
+      assets: {
+        url: async path => path,
+        read: async path => (path.endsWith('.pawn.json') ? pawn : null),
+      },
+    })
+    await vi.waitFor(() => expect(run.levels).toHaveLength(1))
+    const played = run.levels[0]
+    const root = played?.actors.find(actor => actor.name === 'Player')
+    expect(root?.parentId).toBe('start')
+    expect(played?.actors.find(actor => actor.kind === 'camera')?.parentId).toBe(root?.id)
   })
 })

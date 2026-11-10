@@ -40,6 +40,8 @@
       "playerStart": "Where the player appears when the game starts",
       "trigger": "An invisible box that tells scripts when the player enters it",
       "camera": "A point of view; the main camera starts a game without a player",
+      "springArm": "The boom the pawn's camera hangs from: it holds it back and brings it in before a wall",
+      "bodyCapsule": "The pawn's body as the physics holds it: it walks, bumps and falls at its size",
       "group": "An empty actor to hold and move other actors together",
       "sphere": "A smooth ball, 48 segments by 24",
       "plane": "A flat rectangle, seen from both sides",
@@ -165,8 +167,51 @@
   "gameMode": {
     "project": "Project (every scene)",
     "scene": "This scene: {{name}}",
+    "pawn": "Pawn",
+    "pawnNone": "None (the start alone)",
+    "pawnHint": "What the player plays: a pawn of the project (Pawns/…), defined once with its body, camera arm and scripts, which appears on the Player Start the scene begins at. The Open button, or a double-click on the row, opens it in its tab to edit it.",
     "clearSaveTitle": "Clear the saved game data?",
-    "clearSaveMessage": "The game will forget, here in the editor, everything its scripts kept in game.saved. This cannot be undone. The exported game keeps its own save, with its players."
+    "clearSaveMessage": "The game will forget, here in the editor, everything its scripts kept in game.saved. This cannot be undone. The exported game keeps its own save, with its players.",
+    "groups": {
+      "walking": "Walking",
+      "jumping": "Jumping and falling",
+      "body": "Body",
+      "view": "View",
+      "crouching": "Crouching",
+      "swimming": "Swimming and flying",
+      "simulation": "Simulation",
+      "other": "Other"
+    },
+    "groupHints": {
+      "walking": "How the body moves on the ground: speed, acceleration, braking, steps and slopes, and how it turns.",
+      "jumping": "How high and how many times the player jumps, how much control they keep in the air, and how they fall.",
+      "body": "The capsule that touches the world, the eye height for the engine, and the body's weight.",
+      "view": "What the mouse does: its sensitivity, how far the look goes up and down, and the eye's motion when running and landing.",
+      "crouching": "Whether the player can crouch, and their size and speed when crouched.",
+      "swimming": "How the body swims in water and flies in the air.",
+      "simulation": "How the movement's computation is cut into small steps: rarely to change.",
+      "other": "The character settings the engine adds that no group sorts yet."
+    },
+    "turnSpeed": "Body turn (°/s)",
+    "turnSpeedHint": "How fast the body turns toward where it walks, or toward where the player looks in first person, in degrees per second. 0 keeps the body facing as it started.",
+    "chase": {
+      "title": "Chase Camera",
+      "description": "The camera that follows the driven vehicle or flown aeroplane: an arm hung above it that keeps behind its nose.",
+      "fields": {
+        "distance": "Distance (m)",
+        "height": "Height (m)",
+        "pitch": "Fixed pitch (°)",
+        "lag": "Lag (s)",
+        "collision": "Collision"
+      },
+      "hints": {
+        "distance": "How many metres the camera stands behind the point it aims at, along the machine’s nose.",
+        "height": "The height, in metres above the machine’s centre, of the point the camera aims at and the arm turns about.",
+        "pitch": "A tilt of the view held fixed, in degrees, negative looking down. Empty, the camera takes the tilt of the machine’s nose.",
+        "lag": "The seconds the camera takes to catch up with the machine; 0 welds it behind.",
+        "collision": "Ticked, a wall between the machine and the camera pulls the camera in so it never goes behind it."
+      }
+    }
   },
   "environment": {
     "debug": "Diagnostics",

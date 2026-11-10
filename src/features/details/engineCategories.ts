@@ -3,6 +3,7 @@ import { cachedOn } from '@/engines/core/cachedOn'
 import { kept } from '@/helpers/format'
 import type { EngineTarget } from '@/model/engineFields'
 import type { Actor, ActorOf, LightType, SkyPartName } from '@/model/level'
+import { machineOf } from '@/model/machine'
 import { SKY_PART_NEEDS } from '@/model/skyDrawn'
 import { kindOf, kindReads, shadingReads } from '@/runtime/materialParams'
 import { boundedFields } from './engineFieldBounds'
@@ -24,10 +25,23 @@ export const CLASS_OF = {
   material: 'material',
   light: 'light',
   physics: 'body',
+  vehicle: 'vehicle',
 } satisfies Record<EngineTarget, keyof EngineSchema['objects']>
 
-/** The studio's sections that take engine rows after their own. */
-type HostSection = 'shadows' | 'light' | 'lightFunction' | 'physics' | 'collision'
+/** The studio's sections that take engine rows after their own; a vehicle's, its machine's parts. */
+type HostSection = 'shadows' | 'light' | 'lightFunction' | 'physics' | 'collision' | VehiclePart
+
+type VehiclePart =
+  'vehicle' | 'vehicleEngine' | 'vehicleGearbox' | 'vehicleSuspension' | 'vehicleSteering'
+
+/** A vehicle's sections, in the order Details draws them: its wheels, then its machine. */
+export const VEHICLE_PARTS: readonly VehiclePart[] = [
+  'vehicle',
+  'vehicleEngine',
+  'vehicleGearbox',
+  'vehicleSuspension',
+  'vehicleSteering',
+]
 
 /** The categories the studio has no section for. */
 export type Category =
@@ -349,6 +363,12 @@ const closedShape: Condition = actor => meshOf(actor)?.shape !== 'plane'
 
 const hasBody: Condition = actor => actor.kind === 'mesh' && actor.physics !== 'none'
 const dynamicBody: Condition = actor => actor.kind === 'mesh' && actor.physics === 'dynamic'
+
+/** Left out, not greyed, once the vehicle sets `other`: the engine refuses the two together. */
+const besides =
+  (other: string): Condition =>
+  actor =>
+    actor.kind === 'mesh' && actor.engine?.vehicle?.[other] === undefined
 const NOT_SENSOR: Requirement = {
   holds: actor => meshOf(actor)?.engine?.physics?.sensor !== true,
   need: { turn: 'off', names: [{ field: 'sensor', scope: 'objects.body' }] },
@@ -884,6 +904,35 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     { place: 'collision', fields: ['sensor'] },
     { place: 'collision', fields: ['ccd'], when: dynamicBody, needs: [NOT_SENSOR] },
   ],
+  // `vehicleSpec.ts`: each kind drawn only what it reads (`hiddenOf`), the engine's torque or its
+  // torque per kilogram and the wheels' lock or the turning radius each given alone.
+  vehicle: [
+    { place: 'vehicle', fields: ['wheelRadius', 'wheelWidth'] },
+    { place: 'vehicleEngine', fields: ['maxTorque'], when: besides('torquePerKg') },
+    { place: 'vehicleEngine', fields: ['torquePerKg'], when: besides('maxTorque') },
+    { place: 'vehicleEngine', fields: ['idleRPM', 'maxRPM', 'torqueCurve', 'clutch'] },
+    {
+      place: 'vehicleGearbox',
+      fields: [
+        'gears',
+        'reverse',
+        'finalDrive',
+        'shiftUpRPM',
+        'shiftDownRPM',
+        'switchTime',
+        'clutchReleaseTime',
+        'switchLatency',
+        'drive',
+      ],
+    },
+    {
+      place: 'vehicleSuspension',
+      fields: ['suspensionFrequency', 'suspensionDamping', 'suspensionTravel', 'antiRoll'],
+    },
+    { place: 'vehicleSteering', fields: ['maxSteerAngle'], when: besides('turnRadius') },
+    { place: 'vehicleSteering', fields: ['turnRadius'], when: besides('maxSteerAngle') },
+    { place: 'vehicleSteering', fields: ['steerTime', 'brakeGrip', 'maxLean', 'trackTurn'] },
+  ],
 }
 
 /**
@@ -995,12 +1044,30 @@ const HIDDEN: Record<EngineTarget, ReadonlySet<string>> = {
     'domain',
   ]),
   physics: new Set(['type', 'mass']),
+  // The Vehicle section's own rows: its kind, and its wheels among the body's children.
+  vehicle: new Set(['kind', 'wheels']),
+}
+
+/**
+ * What `actor`'s object of `target` never draws: the fields the table hides, and on a vehicle what
+ * its kind does not read, which the engine refuses on it — every field of a body that is none.
+ */
+function hiddenOf(schema: EngineSchema, actor: Actor, target: EngineTarget) {
+  const table = HIDDEN[target]
+  if (target !== 'vehicle') return (name: string) => table.has(name)
+  const ignored = schema.vehicleKinds[machineOf(actor)]?.ignored
+  return (name: string) => ignored === undefined || name in ignored || table.has(name)
 }
 
 /** The engine classes an actor has fields of. */
 export function targetsOf(actor: Actor): EngineTarget[] {
-  if (actor.kind === 'mesh')
-    return actor.physics === 'none' ? ['object', 'material'] : ['object', 'material', 'physics']
+  if (actor.kind === 'mesh') {
+    if (actor.physics === 'none') return ['object', 'material']
+    // Only a dynamic body is carried on wheels.
+    return actor.physics === 'dynamic'
+      ? ['object', 'material', 'physics', 'vehicle']
+      : ['object', 'material', 'physics']
+  }
   if (actor.kind === 'light') return ['light']
   return []
 }
@@ -1048,7 +1115,8 @@ export function placedFields(
     const rules = RULES[target].filter(
       rule => rule.place === place && (rule.when?.(actor, world) ?? true),
     )
-    const names = rules.flatMap(rule => rule.fields).filter(name => name in known)
+    const hidden = hiddenOf(schema, actor, target)
+    const names = rules.flatMap(rule => rule.fields).filter(name => name in known && !hidden(name))
     const blocked = Object.fromEntries(
       rules.flatMap(rule => {
         const need = rule.needs?.find(one => !one.holds(actor, world))?.need
@@ -1077,13 +1145,16 @@ export function placedFields(
 /** The engine fields of `actor` no place takes and none hides: Engine (advanced) draws them. */
 export function unplacedFields(schema: EngineSchema, actor: Actor): PlacedFields[] {
   const targets = targetsOf(actor)
-  // Read off the schema and the targets alone: keyed by the targets, under a name no field takes.
-  const named = targets.map(target => ({ target, names: ['(unplaced)'] }))
+  // Read off the schema, the targets and the machine alone: keyed by them, under a name no field
+  // takes.
+  const machine = machineOf(actor)
+  const named = targets.map(target => ({ target, names: ['(unplaced)', machine] }))
   return heldGroups(schema, named, () =>
     targets.flatMap(target => {
       const placed = new Set(RULES[target].flatMap(rule => rule.fields))
+      const hidden = hiddenOf(schema, actor, target)
       const rest = Object.entries(schema.objects[CLASS_OF[target]]).filter(
-        ([name]) => !placed.has(name) && !HIDDEN[target].has(name),
+        ([name]) => !placed.has(name) && !hidden(name),
       )
       return rest.length ? [{ target, fields: Object.fromEntries(rest) }] : []
     }),

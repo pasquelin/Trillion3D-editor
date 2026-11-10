@@ -26,21 +26,35 @@ beforeEach(() => {
 })
 
 describe('level.updateSettings and the game mode', () => {
-  it('merges the player: the fields not given stay', async () => {
-    const result = await runAction('level.updateSettings', { player: { walkSpeed: 3 } }, 'mcp')
+  it('merges the player and its character field by field: the fields not given stay', async () => {
+    await runAction('level.updateSettings', { player: { character: { walkSpeed: 3 } } }, 'mcp')
+    const result = await runAction(
+      'level.updateSettings',
+      { player: { character: { jumpSpeed: 5 } } },
+      'mcp',
+    )
     expect(result.ok).toBe(true)
-    expect(settings().player).toEqual({ start: 'Door', pawn: 'Car', walkSpeed: 3 })
+    expect(settings().player).toEqual({
+      start: 'Door',
+      pawn: 'Car',
+      character: { walkSpeed: 3, jumpSpeed: 5 },
+    })
+  })
+
+  it('reads an agent’s moves by their old names as the character’s fields', async () => {
+    await runAction('level.updateSettings', { player: { walkSpeed: 3, jumps: 2 } }, 'mcp')
+    expect(settings().player.character).toEqual({ walkSpeed: 3, jumpMaxCount: 2 })
   })
 
   it('gives the fields inherit names back to the project, in one undo step', async () => {
     await runAction(
       'level.updateSettings',
-      { player: { walkSpeed: 3, mode: 'topDown' }, gui: [], controls: null },
+      { player: { character: { walkSpeed: 3 }, mode: 'topDown' }, gui: [], controls: null },
       'mcp',
     )
     await runAction(
       'level.updateSettings',
-      { inherit: ['walkSpeed', 'gui', 'controls'], killZ: -10 },
+      { inherit: ['character', 'gui', 'controls'], killZ: -10 },
       'mcp',
     )
     const now = settings()
@@ -49,16 +63,21 @@ describe('level.updateSettings and the game mode', () => {
     expect(now.controls).toBeUndefined()
     expect(now.killZ).toBe(-10)
     undoLevel()
-    expect(settings().player.walkSpeed).toBe(3)
+    expect(settings().player.character).toEqual({ walkSpeed: 3 })
     expect(settings().controls).toBeNull()
   })
 
-  it('takes a player field given null away, and refuses a value its schema does not take', async () => {
-    await runAction('level.updateSettings', { player: { start: null, walkSpeed: 3 } }, 'mcp')
-    expect(settings().player).toEqual({ pawn: 'Car', walkSpeed: 3 })
-    const refused = await runAction('level.updateSettings', { player: { jumps: 9 } }, 'mcp')
+  it('takes a field given null away, and refuses a value its schema does not take', async () => {
+    await runAction(
+      'level.updateSettings',
+      { player: { start: null, character: { walkSpeed: 3 } } },
+      'mcp',
+    )
+    await runAction('level.updateSettings', { player: { character: { walkSpeed: null } } }, 'mcp')
+    expect(settings().player).toEqual({ pawn: 'Car' })
+    const refused = await runAction('level.updateSettings', { player: { turnSpeed: -1 } }, 'mcp')
     expect(refused.ok).toBe(false)
-    expect(settings().player.jumps).toBeUndefined()
+    expect(settings().player.turnSpeed).toBeUndefined()
   })
 
   it('refuses a field the game mode does not hold', async () => {

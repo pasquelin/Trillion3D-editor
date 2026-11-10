@@ -4,7 +4,7 @@ import { isPathLike } from '@/project/storedPaths'
 import { isCompiledManifest } from './compiledModel'
 import { actorById } from './hierarchy'
 import { isMaterialPath } from './materialAsset'
-import type { Actor, ActorOf, Level } from './level'
+import { characterNumber, type Actor, type ActorOf, type Level } from './level'
 import { worldTransformOf } from './playerGround'
 
 /**
@@ -192,9 +192,9 @@ function constraintIssues(level: Level, actor: ActorOf<'constraint'>): MapCheckI
 
 /** Starts whose capsules cross: closer than two radii across and one height up or down. */
 function overlappingStarts(level: Level): MapCheckIssue[] {
-  const { capsuleRadius, capsuleHeight } = level.settings.player
-  const radius = capsuleRadius ?? CAPSULE.radius
-  const height = capsuleHeight ?? CAPSULE.height
+  const { character } = level.settings.player
+  const radius = characterNumber(character, 'capsuleRadius') ?? CAPSULE.radius
+  const height = characterNumber(character, 'capsuleHeight') ?? CAPSULE.height
   const starts = level.actors
     .filter((actor): actor is ActorOf<'playerStart'> => actor.kind === 'playerStart')
     .map(start => ({ start, at: worldTransformOf(level, start).position }))

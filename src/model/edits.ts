@@ -346,6 +346,15 @@ export function ungroupActors(
   return { level: next, ids: freed }
 }
 
+/** A player whose character fields have all been taken away holds none: it plays its project's. */
+export function withoutEmptyCharacter<T extends { character?: Record<string, unknown> }>(
+  player: T,
+): T {
+  if (!player.character || Object.keys(player.character).length > 0) return player
+  const { character: _none, ...rest } = player
+  return rest as T // the same player, the empty map taken off
+}
+
 /** A change of a scene's settings; its player is merged into the scene's (`updateSettings`). */
 type SettingsPatch = Partial<Omit<LevelSettings, 'player'>> & { player?: PlayerPatch }
 
@@ -362,7 +371,9 @@ export function updateSettings(level: Level, patch: SettingsPatch): Level {
       ...level.settings,
       ...withSkyParts(level.settings, rest),
       ...(player && {
-        player: LevelSettings.shape.player.parse(mergedInto(level.settings.player, player)),
+        player: withoutEmptyCharacter(
+          LevelSettings.shape.player.parse(mergedInto(level.settings.player, player)),
+        ),
       }),
     },
   }

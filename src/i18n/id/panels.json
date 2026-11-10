@@ -40,6 +40,8 @@
       "playerStart": "Tempat pemain muncul saat game dimulai",
       "trigger": "Kotak tak terlihat yang memberi tahu skrip saat pemain memasukinya",
       "camera": "Sudut pandang; kamera utama memulai game tanpa pemain",
+      "springArm": "Batang tempat kamera bidak tergantung: menahannya mundur dan mendekatkannya di depan dinding",
+      "bodyCapsule": "Tubuh bidak sebagaimana fisika menahannya: ia berjalan, menabrak, dan jatuh sesuai ukurannya",
       "group": "Aktor kosong untuk menampung dan memindahkan aktor lain bersama-sama",
       "sphere": "Bola halus, 48 segmen kali 24",
       "plane": "Persegi panjang datar, terlihat dari kedua sisi",
@@ -165,8 +167,51 @@
   "gameMode": {
     "project": "Proyek (semua adegan)",
     "scene": "Adegan ini: {{name}}",
+    "pawn": "Bidak",
+    "pawnNone": "Tidak ada (titik awal saja)",
+    "pawnHint": "Yang dimainkan pemain: sebuah bidak dari proyek (Pawns/…), didefinisikan sekali dengan badan, lengan kamera, dan skripnya, yang muncul di Titik awal pemain tempat adegan dimulai. Tombol Buka, atau klik dua kali pada baris, membukanya di tabnya untuk diedit.",
     "clearSaveTitle": "Hapus data game yang disimpan?",
-    "clearSaveMessage": "Game akan melupakan, di editor ini, semua yang disimpan skripnya di game.saved. Ini tidak dapat dibatalkan. Game yang diekspor menyimpan datanya sendiri pada para pemainnya."
+    "clearSaveMessage": "Game akan melupakan, di editor ini, semua yang disimpan skripnya di game.saved. Ini tidak dapat dibatalkan. Game yang diekspor menyimpan datanya sendiri pada para pemainnya.",
+    "groups": {
+      "walking": "Berjalan",
+      "jumping": "Lompat dan jatuh",
+      "body": "Badan",
+      "view": "Tampilan",
+      "crouching": "Jongkok",
+      "swimming": "Berenang dan terbang",
+      "simulation": "Simulasi",
+      "other": "Lainnya"
+    },
+    "groupHints": {
+      "walking": "Cara badan bergerak di tanah: kecepatan, akselerasi, pengereman, undakan dan lereng, serta cara berbelok.",
+      "jumping": "Seberapa tinggi dan berapa kali pemain melompat, seberapa besar kendali yang dipertahankan di udara, dan cara mereka jatuh.",
+      "body": "Kapsul yang menyentuh lingkungan, tinggi mata untuk mesin, dan berat badan.",
+      "view": "Yang dilakukan mouse: sensitivitasnya, seberapa jauh pandangan naik dan turun, dan gerak mata saat berlari dan mendarat.",
+      "crouching": "Apakah pemain bisa jongkok, serta ukuran dan kecepatannya saat jongkok.",
+      "swimming": "Cara badan berenang di air dan terbang di udara.",
+      "simulation": "Cara perhitungan gerak dipecah menjadi langkah kecil: jarang perlu diubah.",
+      "other": "Pengaturan karakter yang ditambahkan mesin dan belum dikelompokkan grup mana pun."
+    },
+    "turnSpeed": "Putaran badan (°/s)",
+    "turnSpeedHint": "Seberapa cepat badan berbelok ke arah jalannya, atau ke arah pandangan pemain di sudut pandang orang pertama, dalam derajat per detik. 0 membuat badan tetap menghadap seperti di awal.",
+    "chase": {
+      "title": "Kamera kejar",
+      "description": "Kamera yang mengikuti kendaraan yang dikemudikan atau pesawat yang diterbangkan: lengan yang tergantung di atasnya dan tetap berada di belakang moncongnya.",
+      "fields": {
+        "distance": "Jarak (m)",
+        "height": "Tinggi (m)",
+        "pitch": "Kemiringan tetap (°)",
+        "lag": "Keterlambatan (s)",
+        "collision": "Tabrakan"
+      },
+      "hints": {
+        "distance": "Berapa meter kamera berdiri di belakang titik yang dibidiknya, sepanjang moncong mesin.",
+        "height": "Tinggi, dalam meter di atas pusat mesin, titik yang dibidik kamera dan tempat lengan berputar.",
+        "pitch": "Kemiringan pandangan yang ditahan tetap, dalam derajat, negatif jika menunduk. Jika kosong, kamera mengambil kemiringan moncong mesin.",
+        "lag": "Detik yang dibutuhkan kamera untuk mengejar mesin; 0 menempelkannya tepat di belakang.",
+        "collision": "Jika dicentang, dinding di antara mesin dan kamera menarik kamera mendekat agar tidak pernah berada di belakangnya."
+      }
+    }
   },
   "environment": {
     "debug": "Diagnostik",

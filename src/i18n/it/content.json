@@ -56,7 +56,8 @@
       "project": "Progetto",
       "skybox": "Skybox",
       "hlodLayer": "Strato HLOD",
-      "physicsAsset": "Asset fisico"
+      "physicsAsset": "Asset fisico",
+      "pawn": "Pedina"
     },
     "trashEmpty": "Il cestino è vuoto.",
     "menu": {
@@ -158,7 +159,8 @@
         "dataTable": "Tabelle di dati",
         "other": "Altri file",
         "skybox": "Cieli",
-        "hlodLayer": "Strati HLOD"
+        "hlodLayer": "Strati HLOD",
+        "pawn": "Pedine"
       }
     },
     "collections": {
@@ -220,7 +222,8 @@
       "material": "I materiali e le istanze di materiale usati dalle mesh; ciascuno si apre nell’editor dei materiali",
       "particleSystem": "I sistemi di particelle: fuoco, fumo, scintille… un effetto di particelle ne riproduce uno nella scena",
       "skybox": "I cieli: un’immagine o un video a 360°, il suo sole e la sua correzione colore; ciascuno si apre nel proprio editor, e un doppio clic su un’immagine archiviata qui ne crea un cielo",
-      "hlodLayer": "Gli strati HLOD: le ricette dei modelli semplificati che sostituiscono gli oggetti lontani; ciascuno si apre nella sua scheda"
+      "hlodLayer": "Gli strati HLOD: le ricette dei modelli semplificati che sostituiscono gli oggetti lontani; ciascuno si apre nella sua scheda",
+      "pawn": "Le pedine: ciò che il giocatore controlla — un personaggio, un veicolo —, con la sua camera e i suoi script; ognuna si apre nella sua scheda, dove si modifica come una scena"
     },
     "importing": {
       "writing": "Scrittura…",
@@ -275,8 +278,6 @@
   },
   "assets": {
     "sendTo": "Invia a",
-    "pickFor": "Scegli per {{name}}",
-    "pickSearch": "Filtra per nome…",
     "pickEmpty": "Nessun elemento di questo tipo nel progetto.",
     "pickCancel": "Annulla",
     "badge": {
@@ -312,7 +313,74 @@
     "fetch": "Scarica",
     "fetchBarHint": "Scarica gli asset scelti nel progetto aperto, archiviati come in una generazione: un modello in Models, una texture in Materials, un cielo in Skyboxes, un video in Video, un suono in Audio, un’altra immagine in Images",
     "fetchNoneHint": "Scegli prima uno o più asset (clic, ⌘ o Maiusc): questo pulsante li scarica nel progetto",
-    "noKey": "Aggiungi la tua chiave API per vedere ciò che il tuo account ha già generato."
+    "noKey": "Aggiungi la tua chiave API per vedere ciò che il tuo account ha già generato.",
+    "field": {
+      "none": "Nessuno",
+      "missing": "{{name}} (mancante)",
+      "missingHint": "{{path}} non è più nel progetto: scegli un altro file, oppure rimetti questo al suo posto.",
+      "choose": "Scegli un file",
+      "chooseHint": "Apre l’elenco dei file che accetta questo campo; un doppio clic apre nella sua scheda il file che contiene",
+      "search": "Cerca un file",
+      "searchHint": "Mantiene i file il cui nome o percorso contiene ogni parola digitata; ↑ ↓ passano da un file all’altro, Invio prende quello selezionato, Esc chiude",
+      "noneHint": "Svuota questo campo, senza toccare alcun file",
+      "usedInScene": "Nella scena",
+      "recent": "Recenti",
+      "allFiles": "Tutti i file",
+      "noneOfKind": "Il progetto non ha alcun file di questo tipo.",
+      "nothingFound": "Nessun file corrisponde.",
+      "browse": "Sfoglia…",
+      "browseHint": "Apre una finestra con tutti i file che accetta questo campo, per cartella e per tipo, in miniature o in elenco",
+      "take": "Usa la selezione",
+      "takeHint": "Inserisce in questo campo il file selezionato nel Content Browser",
+      "takeNothing": "Seleziona prima un file nel Content Browser.",
+      "takeRefused": "Il file selezionato nel Content Browser non è un file che accetta questo campo.",
+      "takeHeld": "Questo campo contiene già il file selezionato.",
+      "reveal": "Mostra nel Content Browser",
+      "revealHint": "Apre il Content Browser sulla cartella di questo file, con il file selezionato",
+      "open": "Apri",
+      "openHint": "Apre questo file nella sua scheda, come fa un doppio clic nel Content Browser",
+      "clear": "Svuota",
+      "clearHint": "Rimuove il file da questo campo, senza toccare il file",
+      "emptyReason": "Questo campo non contiene alcun file.",
+      "missingReason": "Questo file non è più nel progetto.",
+      "mixedReason": "Gli elementi selezionati contengono file diversi.",
+      "notFileReason": "Questa scelta non è un file del progetto."
+    },
+    "picker": {
+      "folders": "Cartelle",
+      "allFoldersHint": "Mostra i file di tutte le cartelle",
+      "folderHint": "Mostra i file di {{folder}} e delle sue sottocartelle",
+      "typeHint": "Mostra solo i file di questo tipo",
+      "nothingFound": "Nessun file corrisponde alla ricerca o al filtro.",
+      "cancelHint": "Chiude la finestra senza modificare il campo",
+      "choose": "Scegli",
+      "chooseHint": "Inserisce il file selezionato nel campo; un doppio clic su un file fa lo stesso",
+      "pickFirst": "Fai prima clic su un file.",
+      "titles": {
+        "level": "Scegli una scena",
+        "script": "Scegli uno script",
+        "texture": "Scegli un’immagine",
+        "model": "Scegli un modello 3D",
+        "audio": "Scegli un suono",
+        "video": "Scegli un video",
+        "data": "Scegli dati",
+        "text": "Scegli un testo",
+        "gui": "Scegli un’interfaccia",
+        "inputMap": "Scegli una mappa dei comandi",
+        "animationGraph": "Scegli un grafo di animazione",
+        "levelSequence": "Scegli una sequenza",
+        "foliageType": "Scegli un tipo di fogliame",
+        "material": "Scegli un materiale",
+        "particleSystem": "Scegli un sistema di particelle",
+        "dataTable": "Scegli una tabella di dati",
+        "skybox": "Scegli una skybox",
+        "hlodLayer": "Scegli un livello HLOD",
+        "physicsAsset": "Scegli un asset fisico",
+        "pawn": "Scegli una pedina",
+        "other": "Scegli un file"
+      },
+      "anyFile": "Scegli un file"
+    }
   },
   "fileInfo": {
     "title": "Informazioni su {{name}}",

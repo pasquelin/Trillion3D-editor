@@ -733,6 +733,10 @@
       "title": "Nova camada HLOD",
       "help": "Abre a janela Novo documento na camada HLOD: o seu nome, o seu ponto de partida e a sua pasta"
     },
+    "pawnNew": {
+      "title": "Novo peão",
+      "help": "Abre a janela Novo documento para o peão: seu nome e sua pasta. Ele nasce com um braço de câmera e sua câmera, pronto para receber um modelo e scripts"
+    },
     "canvasLastFilter": {
       "title": "Último filtro",
       "help": "Aplica de novo o último filtro, com as mesmas configurações, à camada ativa ou à seleção."

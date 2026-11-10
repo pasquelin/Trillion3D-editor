@@ -555,15 +555,12 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
 
 ## Personnage vu de l'extérieur
 
-- **Constat** : les contrôles `character` sont en première personne : la caméra est l'œil, et une
-  caméra déplacée par la page téléporte le corps. Il n'y a pas de troisième personne ni de vue de
-  dessus. Le corps physique (`CharacterBody`) n'est pas exposé, mais son état l'est : `velocity`,
-  `onGround`, `onLand`, `onJump`, `pushStrength`.
-- **En attendant** : `src/runtime/character.ts` passe `controls.autoUpdate` à `false`, remet
-  l'œil à sa place avant `controls.update`, le garde de côté, puis place la caméra sur le bras
-  (ADS `SpringArm` : distance, hauteur, retard) ou au-dessus (vue de dessus).
-- **À ajouter au moteur** : une caméra suiveuse pour les contrôles `character` (bras, collision,
-  retard, vue de dessus), ou l'accès public au corps du personnage.
+- **Fait** (moteur `2e69cba701`) : les contrôles `character` portent un bras à ressort
+  (`armLength`, `armOffset`, `armPitch`, `armCollision`, `armProbeRadius`, `armLagSpeed`,
+  `armLagMaxDistance`) et des limites du regard (`minPitch`, `maxPitch`).
+  `src/runtime/character.ts` les écrit depuis `player.camera` (distance, hauteur, inclinaison,
+  retard, collision) et `player.minPitch` / `maxPitch` ; il ne fait plus avancer le corps
+  lui-même et n'a plus de bras à lui.
 
 ## Un modèle compilé est un sol statique par défaut
 
@@ -582,7 +579,7 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
 
 - **Constat** : un `world.raycast(ray, { shape })` (requête de la physique) lancé à chaque image
   pour garder la caméra hors des murs figeait le personnage : le corps ne recevait plus de pas.
-- **En attendant** : la caméra à la troisième personne interroge le lancer de rayon GPU, qui ne
+- **En attendant** : la caméra d'un véhicule ou d'un avion interroge le lancer de rayon GPU, qui ne
   bloque rien : `world.raycast(ray, { objects, skip, reach })` (`src/runtime/armProbe.ts`). Ce
   rayon ne sait pas ce qui est un collisionneur, alors `objects` en donne la liste : les maillages
   qui ont un corps (acteurs, morceaux de terrain) et le groupe de chaque acteur modèle dont le
@@ -648,17 +645,216 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
 - **Reste à l'éditeur** : passer `navigation.ts` sur les contrôles du moteur, à vérifier geste par
   geste dans la page avec chaque schéma de navigation.
 
+## Caméra posée sur le personnage
+
+- **Constat** : en première personne, la caméra des contrôles `character` est l'œil, sur l'axe de
+  la capsule. Le décalage du bras (`armOffset`) est ignoré sans longueur de bras, et il tourne avec
+  le tangage du regard : la caméra pivote autour de l'œil et entre dans la tête quand on regarde en
+  bas. Une caméra que la page déplace téléporte le corps.
+- **En attendant** : `src/runtime/character.ts` fait avancer les contrôles lui-même
+  (`autoUpdate` à `false`) quand l'acteur Caméra sous le Départ du joueur n'est pas à l'œil :
+  il remet la caméra à l'œil avant `controls.update`, puis la place à l'endroit de l'acteur Caméra,
+  tourné par le seul lacet du corps (`seatedEye`), et l'accroche au mouvement rigide que
+  l'animation donne à l'os de la tête du corps sous le Départ du joueur (`headMount.ts`) : sans
+  cela, un saut porte le visage par-dessus la caméra.
+- **À ajouter au moteur** : un décalage de la caméra dans le repère du corps (lacet seul), comme
+  la position relative d'une caméra posée sur un personnage, et une caméra du personnage accrochée
+  à un os de son modèle.
+
 ## Contrôles du personnage pilotés par le jeu
 
-- **Constat** : les contrôles `character` lisent le clavier seul, touches figées (W A S D, flèches,
-  Espace). Rien ne leur donne une direction analogique (manette), une touche réassignée, ni une
-  demande de script (l'`AddMovementInput` de l'éditeur de référence, le `walk` d'ADS).
-- **En attendant** : `src/runtime/characterKeys.ts` retient ces touches du clavier
-  (`GameInput.withhold`) et rend aux contrôles, à chaque image, celles que disent les actions
-  `move` et `jump` de la carte d'entrées, ou `walk` et `jump` d'un script. Un stick poussé à plus de
-  35 % tient la touche : l'allure est tout ou rien.
-- **À ajouter au moteur** : une entrée de contrôles donnée par la page, lue à la place des
-  touches quand elle est fournie (`controls.input = { wishX, wishZ, jump }`).
+- **Fait** (moteur `2e69cba701`) : `controls.input` reçoit la marche (`right`, `forward`, analogique)
+  et le saut à la place des touches. `src/runtime/character.ts` y écrit à chaque image les actions
+  `move` et `jump` de la carte d'entrées, ou `walk` et `jump` d'un script ; plus aucune touche
+  n'est simulée.
+
+## Ce qu'un type de véhicule ne lit pas
+
+- **Constat** : le moteur refuse sur un véhicule les options que son type ne lit pas (une moto n'a
+  pas de barre antiroulis, un véhicule à chenilles ni braquage ni embrayage), mais la table qui le
+  dit, `IGNORED` (`physics/vehicle/vehicle.ts`), n'est pas exportée.
+- **En attendant** : `scripts/engine-schema.ts` l'exporte pour sa seule construction
+  (`PRIVATE_TABLES`) et l'écrit dans `vehicleKinds` du schéma, avec la machine de chaque type
+  (`VEHICLE_SPECS`). Détails n'affiche à chaque type que ce qu'il lit ; `level.setMachine` et
+  `engine.setActorFields` ne lui écrivent rien d'autre.
+- **À ajouter au moteur** : exporter `IGNORED`, à côté de `VEHICLE_SPECS`.
+
+## L'unité d'un angle
+
+- **Constat** : les tables du moteur ne disent pas l'unité d'un champ ; seule sa phrase dit qu'il
+  compte en radians (pente, regard, braquage, inclinaison d'une moto).
+- **En attendant** : `scripts/engine-schema.ts` marque `format: 'angle'` les champs du personnage et
+  du véhicule dont la phrase anglaise dit « radian » (`withAngles`), et le formulaire les montre en
+  degrés. Une phrase reformulée ferait passer un champ d'une unité à l'autre sans bruit.
+- **À ajouter au moteur** : l'unité de chaque champ dans ses tables.
+
+## Le pion : ce que le moteur doit porter pour tout ce qu'on joue
+
+L'éditeur range tout ce que le joueur contrôle de la même façon (le pion) : une racine qui est sa
+collision, un **Déplacement** dont on choisit le type, un **SpringArm › Camera**, et ses scripts. Un
+personnage, une voiture, une moto, un vélo, un char, un avion, un bateau, un sous-marin ou une
+fusée ne diffèrent que par le type de Déplacement et ses réglages. Les cinq écarts ci-dessous sont
+ce qu'il manque au moteur pour que chaque type et la caméra soient les siens, et non du code de
+l'éditeur.
+
+### Un bras de caméra pour n'importe quel corps
+
+- **Constat** : seul le personnage a un bras de caméra dans le moteur (les contrôles `character`,
+  `characterArm.ts` : longueur, décalage, inclinaison, retard, sonde de collision). Les contrôles
+  `vehicle` ne bougent pas la caméra du tout : la page doit la suivre elle-même dans
+  `world.beforeFrame`. Un avion, un bateau, une fusée ou un pion mû par script n'ont donc aucun bras
+  du moteur. Conséquence : deux codes de caméra pour un même réglage, celui du moteur pour le
+  personnage et celui de l'éditeur pour le reste, qui ne réagissent pas exactement pareil (retard,
+  collision).
+- **En attendant** : l'éditeur suit les autres corps avec son propre bras (`chaseArm`,
+  `src/runtime/pawnRig.ts`) et sa sonde par le lancer de rayon GPU (`armProbe.ts`, voir « Requête
+  physique à chaque image »). Le SpringArm du pion porte les mêmes réglages pour les deux.
+- **À ajouter au moteur** : un bras accroché à n'importe quel `Object3D`, que les contrôles
+  `character` utiliseraient aussi :
+  - une longueur, un décalage au bout du bras et un décalage du point visé ;
+  - ce qu'il hérite du corps, axe par axe (lacet, tangage, roulis) ou le regard du joueur à la
+    place : c'est ce qui fait une vue de poursuite, une troisième personne ou une vue de dessus ;
+  - un retard en position et en rotation, avec une distance de retard maximale ;
+  - une sonde de collision dans le canal de la caméra, qui traverse la collision du corps suivi,
+    répondue entre deux images comme celle du personnage (sans bloquer la physique) ;
+  - la caméra posée au bout du bras à chaque image, avant le dessin, sans une image de retard.
+
+### Un avion
+
+- **Constat** : le moteur n'a ni portance, ni décrochage, ni gouvernes, ni traînée selon l'angle :
+  aucun type d'avion dans la famille `vehicle`.
+- **En attendant** : le Déplacement « Avion » vole avec le modèle de vol de l'éditeur
+  (`src/runtime/aerodynamics.ts`), ses forces et ses couples donnés au corps une fois par image
+  (`applyForce`, `applyTorque`), réglé par sa poussée, sa surface alaire, son angle de décrochage, sa
+  manœuvrabilité et sa traînée. Une fois par image et non à chaque pas de la physique : à grande
+  vitesse ou à faible cadence, la portance arrive en retard sur l'attitude de l'avion.
+- **À ajouter au moteur** : `vehicle.aircraft(body, options)`, calculé à chaque pas de la physique
+  comme les véhicules :
+  - des surfaces portantes (ailes, empennage, dérive), chacune avec sa courbe de portance et de
+    traînée selon l'angle d'attaque et son décrochage ;
+  - des gouvernes (profondeur, ailerons, direction, volets) que le pilote braque ;
+  - une poussée (hélice ou réacteur) avec sa manette ;
+  - un train d'atterrissage sur roues, repris des véhicules, pour rouler, décoller et se poser.
+
+### Un bateau et un sous-marin
+
+- **Constat** : le moteur fait déjà flotter les corps : `world.physics.water` (niveau, vagues,
+  densité, traînées) pousse chaque corps du poids de l'eau qu'il déplace. Mais il n'a pas de quoi
+  les piloter : ni hélice qui pousse à la poupe, ni gouvernail, ni ballast qui fait plonger ou
+  remonter un sous-marin et tient sa profondeur.
+- **En attendant** :
+  - côté éditeur, l'eau du moteur n'est pas encore réglable (aucune ligne n'atteint
+    `world.physics.water`) : elle est à ajouter aux réglages de la scène, comme le reste du moteur ;
+  - un bateau ou un sous-marin prend le Déplacement « Par script » : son script pousse avec
+    `applyForce` au point de l'hélice et tourne avec `applyTorque` ; un sous-marin pousse en plus
+    vers le haut ou le bas pour plonger.
+- **À ajouter au moteur** :
+  - `vehicle.boat(body, options)` : une ou plusieurs hélices (poussée, point d'application, sens),
+    un gouvernail dont la force dépend de la vitesse de l'eau sur lui, et une traînée de coque
+    différente en long et en travers ;
+  - un ballast sur un corps (la part de son volume remplie d'eau, que l'on fait varier), et une tenue
+    de profondeur en option, pour un sous-marin ;
+  - le même train de commandes que les autres véhicules (`world.controls` de type `vehicle`).
+
+### Une fusée : un propulseur
+
+- **Constat** : le moteur n'a pas de propulseur, c'est-à-dire une poussée constante appliquée en un
+  point du corps le long d'un de ses axes, à chaque pas de la physique. Une fusée, un réacteur
+  dorsal ou un vaisseau doivent la recalculer à chaque image dans un script.
+- **En attendant** : Déplacement « Par script », qui applique la poussée avec `applyForce` à chaque
+  image (le moteur l'étale sur le temps simulé de l'image).
+- **À ajouter au moteur** : un propulseur sur un corps (point, direction dans le repère du corps,
+  poussée maximale, manette de 0 à 1), appliqué à chaque pas, avec en option une orientation de la
+  poussée (tuyère orientable) pour piloter la fusée. Plusieurs propulseurs sur un même corps font un
+  vaisseau.
+
+### Un pion pris en main par le moteur
+
+- **Constat** : chaque sorte de contrôles du moteur prend sa cible à sa façon. Les contrôles
+  `character` créent leur propre capsule, et l'éditeur y accroche le modèle visible. Les contrôles
+  `vehicle` prennent un véhicule (`controls.vehicle`). Rien ne dit « ce corps est joué » de la même
+  façon pour tous, et un pion mû par script n'a pas de contrôles du tout.
+- **En attendant** : `src/runtime/pawn.ts` relie à la main chaque type de Déplacement à ses
+  contrôles, ses touches et sa caméra.
+- **À ajouter au moteur** : une prise en main commune, `world.controls.possess(cible)`, où la cible
+  est un personnage, un véhicule ou un pilote donné par la page, avec le même acheminement des
+  touches, la même pause et le même bras de caméra (ci-dessus).
+
+### Le bras ressort du pion : les lignes grisées de ses Détails
+
+Les Détails d'un **Bras ressort** (`springArm`) montrent tout le formulaire du bras de l'éditeur de
+référence. Ses lignes vivantes sont les champs du moteur (`characterArm.ts`, objects=character du
+schéma) : longueur, décalage du bout, collision, taille de la sonde, retard et sa distance maximale ;
+« Hériter le tangage » décoché fixe l'inclinaison du bras (`armPitch`). Les autres sont grisées,
+au nom d'un champ que le moteur n'a pas encore (`src/features/details/PawnPartSections.tsx`) : la
+ligne devient vivante d'elle-même le jour où le schéma porte ce nom.
+
+- **Constat** : le bras du moteur rentre et ressort d'un coup devant un obstacle. Quand la sonde
+  touche un poteau entre le personnage et la caméra, la caméra saute contre le personnage, puis
+  ressaute en arrière quand le poteau est passé : `characterArm.ts` pose la caméra à la part libre
+  (`clear`) que la sonde répond, sans vitesse pour rentrer ni pour ressortir.
+- **En attendant** : rien ; un retard caméra (« Retard caméra », vitesse 10) adoucit le reste du
+  mouvement, pas ce saut.
+- **À ajouter au moteur** : deux vitesses du bras, l'une pour rentrer (vive, pour ne jamais montrer
+  l'intérieur d'un mur), l'autre pour ressortir (douce), appliquées à la part libre d'une image à
+  l'autre.
+
+- **Constat** : il manque au bras du moteur, par rapport au formulaire de référence :
+  - le **décalage de la cible** (`armTargetOffset`) : déplacer le point visé dans le monde, sans
+    tourner avec le bras — le pivot est toujours l'œil ;
+  - le **canal de la sonde** (`armProbeChannel`) : la sonde touche tout ce qui a un corps, sans
+    choix de ce qu'elle voit ;
+  - **suivre la rotation du joueur**, **hériter le lacet** et **hériter le roulis**
+    (`armFollowsLook`, `armInheritYaw`, `armInheritRoll`) : le bras tourne toujours avec le regard
+    et ne penche jamais ; on ne peut pas le laisser suivre le corps seul ;
+  - le **retard de rotation** et sa vitesse (`armRotationLag`, `armRotationLagSpeed`) : seule la
+    position du bras traîne, la caméra tourne d'un coup ;
+  - les **sous-pas du retard** et leur **pas de temps maximal** (`armLagSubstepping`,
+    `armLagMaxTimeStep`) : le retard est calculé en une fois par image, il change donc avec le
+    débit d'images ;
+  - les **repères de retard** (`armDrawLagMarkers`) : rien ne dessine en jeu où le bras voudrait
+    être et où le retard le tient.
+- **En attendant** : ces lignes restent grisées à la valeur de référence, leur bulle dit que le
+  moteur ne les gère pas encore.
+- **À ajouter au moteur** : ces champs aux contrôles `character` (et au bras commun ci-dessus), sous
+  ces noms, pour que l'éditeur les lise sans rien changer.
+
+#### Contre un obstacle : raccourcir le bras ou bloquer la caméra
+
+- **Constat** : devant un mur ou un poteau, le moteur n'a qu'une réponse : **raccourcir le bras**.
+  Sa sonde glisse de l'œil vers la caméra ; à l'obstacle, la caméra est posée juste devant, plus
+  près du personnage, et le bras reprend sa longueur dès que la voie est libre. L'autre réponse,
+  **bloquer la caméra**, n'existe pas : la caméra serait une boule solide de la taille de la sonde,
+  qui s'arrête contre le poteau et glisse le long de sa surface, le regard tenu là ; le bras garde
+  sa longueur, et c'est l'orbite qui ne passe pas.
+- **En attendant** : la ligne « Contre un obstacle » des Détails du Bras ressort reste grisée sur
+  « Raccourcir le bras » ; sa bulle explique les deux.
+- **À ajouter au moteur** : un choix du bras (`armObstacle` : `shorten`, la réponse d'aujourd'hui,
+  ou `block`), où `block` fait de la caméra une sphère de rayon `armProbeRadius` déplacée par le
+  regard comme un corps qui glisse (balayage puis glissement le long de la normale touchée), sans
+  raccourcir le bras, et la retient à la dernière place libre quand le regard la pousserait dans
+  l'obstacle.
+
+#### Le pivot du bras hors de l'axe du corps
+
+- **Constat** : dans l'éditeur de référence, le bras tourne autour de sa propre origine, là où il
+  est accroché au pion, à n'importe quelle hauteur et de n'importe quel côté du corps. Le bras du
+  moteur tourne toujours autour de l'œil du personnage : un point sur l'axe vertical du corps,
+  `eyeHeight` au-dessus des pieds (`characterUpdate.ts`, `onArm`). Il n'a pas de pivot à lui.
+- **En attendant** : l'éditeur donne au moteur, comme hauteur de l'œil, la hauteur de l'origine du
+  Bras ressort au-dessus des pieds du pion (`pivotHeightOf`, `src/runtime/character.ts`) : un bras
+  monté à 2,60 m tourne autour d'un point à 2,60 m, comme la vue le montre. Ce qui ne passe pas :
+  un bras décalé sur le côté ou vers l'avant de l'axe du corps. Ce décalage est rangé dans celui du
+  bout (`armOffset`) et dans la longueur : la caméra démarre là où la vue la montre, mais tourne
+  autour du point de l'axe du corps à la hauteur du bras, pas autour de l'origine dessinée. Ce que
+  cette hauteur change d'autre dans le moteur : le point où un script qui déplace la caméra repose
+  le corps (sous la caméra, de cette hauteur), cohérent avec le bras. Accroupi, le moteur prend
+  pour pivot l'œil accroupi (`crouchedHeight`), sans tenir compte de cette hauteur : le bras
+  descend à la hauteur des yeux du corps accroupi. Une caméra posée devant les yeux (première
+  personne) garde l'œil du personnage.
+- **À ajouter au moteur** : un pivot du bras réglable (`armPivot`, un point dans le repère du corps,
+  l'œil par défaut, descendu avec le corps accroupi), pour que l'origine du bras soit son pivot où
+  qu'elle soit.
 
 ## Modes d'affichage du viewport (ceux d'AI Desktop Studio)
 

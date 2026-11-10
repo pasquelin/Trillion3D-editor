@@ -12,7 +12,6 @@ import {
   fittingWaitsOn,
   modelWaitsOn,
   notifyWaitsOn,
-  openGraphWaitsOn,
   previewWaitsOn,
   resetPoseWaitsOn,
   reuseProfileWaitsOn,
@@ -126,14 +125,6 @@ describe('what a row of the character face waits on', () => {
     expect(clipRowWaitsOn(true)).toBeUndefined()
   })
 
-  it('opens no graph until one is chosen', () => {
-    expect(openGraphWaitsOn('')).toEqual({
-      turn: 'change',
-      names: [{ key: 'character.actor.graph' }],
-    })
-    expect(openGraphWaitsOn('Graphs/Hero.anim.json')).toBeUndefined()
-  })
-
   it('says each wait in words, never its key', () => {
     const waits = [
       fittingWaitsOn(null),
@@ -148,7 +139,6 @@ describe('what a row of the character face waits on', () => {
       notifyWaitsOn(LIBRARY),
       modelWaitsOn(false),
       clipRowWaitsOn(false),
-      openGraphWaitsOn(''),
     ]
     for (const wait of waits) {
       if (!wait) throw new Error('a wait')

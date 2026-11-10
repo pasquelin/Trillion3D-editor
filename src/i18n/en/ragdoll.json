@@ -8,13 +8,10 @@
       "reflexes": "Reflexes",
       "reflexesDescription": "What catches the body, as a living character: it steps to keep its balance, reaches its hands out when falling, guards its head, gets up. Each reflex from 0 (off) to 1.",
       "compiled": "The compile’s own",
-      "missing": "{{name}} (missing)",
       "asset": "Physics asset",
       "assetHint": "The ragdoll the character is made of in play: the one its model’s compile fitted, or a physics asset of the project, tuned part by part.",
       "create": "Create a physics asset",
-      "createHint": "Creates a physics asset from this model’s ragdoll, gives it to this character and opens it to tune its parts.",
-      "open": "Open the physics asset",
-      "openHint": "Opens the physics asset in its tab: its parts, their capsules and their joints."
+      "createHint": "Creates a physics asset from this model’s ragdoll, gives it to this character and opens it to tune its parts."
     }
   }
 }

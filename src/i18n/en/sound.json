@@ -5,10 +5,7 @@
       "description": "The file this actor plays where it stands. Its settings stay greyed until a file is chosen",
       "sound": "File",
       "soundHint": "The project audio file it plays; drag one here from the Content Browser. Without a file nothing plays: its playback, distance and effects stay greyed",
-      "none": "No sound",
-      "missing": "{{name}} (missing)",
-      "open": "Open the sound",
-      "openHint": "Opens it in the take editor, to crop, fade or normalise it"
+      "none": "No sound"
     },
     "sections": {
       "playback": "Playback",

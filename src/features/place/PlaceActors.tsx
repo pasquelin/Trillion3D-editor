@@ -10,7 +10,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { act } from '@/core/actions/registry'
 import { KIND_TINTS } from '@/features/outliner/actorIcons'
 import type { ActorKind } from '@/model/level'
-import { editsModel, useLevelStore } from '@/stores/level'
+import { editsModelFile, useLevelStore } from '@/stores/level'
 import {
   CATEGORIES,
   ITEMS_BY_CATEGORY,
@@ -42,7 +42,7 @@ const placeableIn = (model: boolean) => (item: PlaceItem) => !model || IN_MODEL.
 export function PlaceActors() {
   const { t } = useTranslation()
   const open = useLevelStore(state => state.level !== null)
-  const model = useLevelStore(editsModel)
+  const model = useLevelStore(editsModelFile)
   const sections = useMemo(
     (): readonly CategorySection<PlaceItem>[] =>
       CATEGORIES.map(one => ({

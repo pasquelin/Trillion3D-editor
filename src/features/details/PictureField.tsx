@@ -1,10 +1,11 @@
-import { useContext } from 'react'
+import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { mdiImagePlusOutline } from '@mdi/js'
 import { DropAimContext } from '@/components/AssetDropTarget'
+import { AssetField } from '@/components/AssetField/AssetField'
+import { landMade } from '@/components/AssetField/assetLanding'
 import { tipOf } from '@/components/fieldDisabled'
-import { fileSlot, PICTURE_WORDS } from '@/components/LinkField/fileSlot'
-import { LinkField } from '@/components/LinkField/LinkField'
-import { useProjectPictures } from '@/hooks/useProjectPictures'
+import { act } from '@/core/actions/registry'
 import { PICTURES } from '@shared/domain/asset'
 import { modelImageTitle } from '@/model/modelImage'
 import type { ImageTemplate } from '@/features/image/imageTemplates'
@@ -26,10 +27,10 @@ export type PictureFieldProps = {
 }
 
 /**
- * A slot filled from the project's own pictures — AI Desktop Studio's `PictureField`, on
- * `LinkField` as the studio's is: the list of the project's images, each beside its picture, the
- * picker window (its thumbnail and its browse button), a drop from the Content Browser, and a
- * double-click that opens the chosen one.
+ * A slot filled from the project's own pictures — AI Desktop Studio's `PictureField`, on the
+ * editor's one asset field: the project's images, a picture painted for the slot (« New
+ * picture », made by `image.create` and put in it as a drop lands), and a picture inside a model,
+ * listed by the model's name and its rank in it.
  */
 export function PictureField({
   label,
@@ -42,34 +43,46 @@ export function PictureField({
   template,
 }: PictureFieldProps) {
   const { t } = useTranslation()
-  const pictures = useProjectPictures(PICTURES)
+  const aimAt = useContext(DropAimContext)
   // A picture inside a model — the map of a part of a model open as a scene — is no file of the
   // project: it is listed with them, under the model's name and its rank in it.
-  const inModel = value && pictures.every(one => one.id !== value) ? modelImageTitle(value) : null
-  const options = inModel && value ? [{ id: value, name: inModel }, ...pictures] : pictures
-  const aimAt = useContext(DropAimContext)
+  const inModel = value ? modelImageTitle(value) : null
+  const extras = useMemo(
+    () => (inModel && value ? [{ id: value, name: inModel, file: false }] : undefined),
+    [inModel, value],
+  )
 
   return (
-    <LinkField
-      {...fileSlot(t, PICTURE_WORDS, {
-        label,
-        value,
-        accepts: PICTURES,
-        onChange,
-        aimAt,
-        template,
-      })}
+    <AssetField
       label={label}
       hint={tipOf(hint, blocked)}
       waiting={blocked}
       scId={scId}
-      // No choice named where the actors disagree: the list reads « Multiple Values », and the
-      // slot can still be emptied for all of them.
+      accepts={PICTURES}
+      extras={extras}
+      // No choice named where the actors disagree: the field reads « Multiple Values », and can
+      // still be emptied for all of them.
       value={mixed ? null : value}
       unnamedLabel={mixed ? t('details.multipleValues') : undefined}
-      clearWhenEmpty={mixed}
-      options={options}
       onChange={onChange}
+      open={
+        inModel && value
+          ? {
+              label: t('assets.field.open'),
+              hint: t('assets.field.openHint'),
+              run: () => act('image.open', { path: value }, 'ui'),
+            }
+          : undefined
+      }
+      create={[
+        {
+          label: t('inspector.newPicture'),
+          hint: t('inspector.newPictureHint'),
+          icon: mdiImagePlusOutline,
+          // Named after the slot, made and opened by the action an agent runs, then put in it.
+          run: () => void landMade(aimAt, 'image.create', { name: label, template }, onChange),
+        },
+      ]}
     />
   )
 }
