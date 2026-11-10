@@ -93,6 +93,20 @@ describe('the four views and their seams', () => {
     expect(cell).toHaveClass('justify-end')
   })
 
+  /** The snap bar stands over the top two views: their names start under it, never over it. */
+  it('starts the top two labels under the snap bar', () => {
+    render(
+      <ViewportPaneGrid views={DEFAULT_PANE_VIEWS} cameras={CAMERAS} onView={vi.fn()} under={30} />,
+    )
+
+    const cell = (pane: number) =>
+      screen.getByRole('button', { name: new RegExp(`vue ${pane}`) }).parentElement
+    expect(cell(1)?.style.paddingTop).toContain('30px')
+    expect(cell(2)?.style.paddingTop).toContain('30px')
+    expect(cell(3)?.style.paddingTop).toBe('')
+    expect(cell(4)?.style.paddingTop).toBe('')
+  })
+
   it('lets a quarter look through a camera of the scene', async () => {
     const onView = vi.fn()
     render(<ViewportPaneGrid views={DEFAULT_PANE_VIEWS} cameras={CAMERAS} onView={onView} />)
