@@ -149,6 +149,14 @@ export function createViewport(
     ...levelSky.surfaces(),
   ]
   const display = createDisplay(engine, world, root)
+  /** The debug view asked; the wireframe display draws over it while it is on. */
+  let diagnosticAsked = 'beauty'
+  const showDiagnostic = () => {
+    const mode = display.diagnostic ?? diagnosticAsked
+    if (world.diagnostic.mode === mode || !world.diagnostic.modes.includes(mode)) return
+    world.diagnostic.mode = mode
+    world.invalidate()
+  }
 
   // The grid is a guide, drawn over the image: never lit, never shadowed, never in the picture's
   // history — a scene grid cast its lines' shadows across the floor.
@@ -1275,6 +1283,7 @@ export function createViewport(
     /** How the surfaces are drawn: the studio's display modes (`displayMode.ts`). */
     setDisplay(mode: DisplayMode) {
       display.setMode(mode)
+      showDiagnostic()
     },
     /** The HLOD stage the view shows: a level wherever it reaches, or one actor's stand-in. */
     setHlodView: hlodViewer.show,
@@ -1286,10 +1295,8 @@ export function createViewport(
     settingsApplied: streaming.settingsApplied,
     /** One of the engine's diagnostic views (`beauty` is the lit image). */
     setDiagnostic(mode: string) {
-      if (world.diagnostic.mode !== mode && world.diagnostic.modes.includes(mode)) {
-        world.diagnostic.mode = mode
-        world.invalidate()
-      }
+      diagnosticAsked = mode
+      showDiagnostic()
     },
     setGridVisible(visible: boolean) {
       if (visible === gridShown) return
