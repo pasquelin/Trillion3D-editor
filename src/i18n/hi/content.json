@@ -55,7 +55,8 @@
       "other": "फ़ाइल",
       "project": "प्रोजेक्ट",
       "skybox": "स्काईबॉक्स",
-      "hlodLayer": "HLOD लेयर"
+      "hlodLayer": "HLOD लेयर",
+      "physicsAsset": "भौतिकी ऐसेट"
     },
     "trashEmpty": "रद्दी ख़ाली है।",
     "menu": {

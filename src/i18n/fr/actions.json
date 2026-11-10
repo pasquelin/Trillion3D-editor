@@ -676,6 +676,16 @@
       "undo": "Annuler dans la couche HLOD",
       "redo": "Rétablir dans la couche HLOD",
       "createChain": "Créer une chaîne HLOD complète"
+    },
+    "physicsAsset": {
+      "create": "Créer un asset physique",
+      "list": "Lister les assets physiques",
+      "get": "Lire un asset physique",
+      "setPart": "Régler une partie d’un asset physique",
+      "removePart": "Supprimer une partie d’un asset physique",
+      "save": "Enregistrer un asset physique",
+      "undo": "Annuler dans un asset physique",
+      "redo": "Rétablir dans un asset physique"
     }
   }
 }

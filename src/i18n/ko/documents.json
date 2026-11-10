@@ -19,7 +19,8 @@
       "dataTable": "데이터 테이블",
       "skybox": "하늘",
       "model": "3D 모델",
-      "hlodLayer": "HLOD 레이어"
+      "hlodLayer": "HLOD 레이어",
+      "physicsAsset": "피직스 에셋"
     },
     "model": {
       "reading": "모델을 읽는 중…",

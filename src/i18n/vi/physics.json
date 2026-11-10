@@ -1,0 +1,31 @@
+{
+  "physics": {
+    "document": {
+      "loading": "Đang đọc tài nguyên vật lý…",
+      "loadFailed": "Không thể đọc tài nguyên vật lý.",
+      "invalid": "Tệp này không phải tài nguyên vật lý hợp lệ: JSON của nó cho biết lý do.",
+      "writeFailed": "Không thể lưu tài nguyên vật lý.",
+      "label": "Mô hình và ragdoll của nó: một lần nhấp chọn một phần, viên nang của nó hoặc hình nón khớp của nó.",
+      "tools": "Công cụ tài nguyên vật lý",
+      "simulate": "Mô phỏng",
+      "simulateHint": "Thả cơ thể: nó rơi xuống sàn cùng các viên nang và khớp, như khi chơi. Nhấp lại để đóng băng.",
+      "step": "Khung hình kế tiếp",
+      "stepHint": "Chạy một khung hình của mô phỏng, thế giới tạm dừng: để theo dõi một cú ngã từng bước.",
+      "reset": "Đặt lại",
+      "resetHint": "Đặt cơ thể về tư thế hoạt ảnh, đứng yên, và dừng mô phỏng.",
+      "frame": "Căn khung",
+      "frameHint": "Căn lại khung camera lên toàn bộ mô hình."
+    },
+    "details": {
+      "parts": "Phần",
+      "partsDescription": "Một phần cho mỗi xương có ý nghĩa, từ gốc đến đầu mút: viên nang của nó (thân) và khớp nối nó với cha (ràng buộc). Chọn một phần ở đây hoặc trong khung nhìn.",
+      "empty": "Không có phần nào: ragdoll không có gì để mô phỏng.",
+      "remove": "Xóa phần",
+      "removeHint": "Xóa phần đã chọn và mọi phần treo dưới nó. Gốc vẫn giữ lại.",
+      "partName": "{{role}} · {{side}} (xương {{bone}})",
+      "partDescription": "Viên nang của phần này và khớp của nó, chính các trường của động cơ. Giá trị vượt ngoài giới hạn sẽ bị từ chối.",
+      "problem": "{{field}}: {{message}}",
+      "pickHint": "Chọn một phần trong danh sách hoặc nhấp viên nang của nó trong khung nhìn để chỉnh thân và khớp."
+    }
+  }
+}

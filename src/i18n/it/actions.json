@@ -676,6 +676,16 @@
       "undo": "Annulla nello strato HLOD",
       "redo": "Ripristina nello strato HLOD",
       "createChain": "Crea una catena HLOD completa"
+    },
+    "physicsAsset": {
+      "create": "Crea un asset fisico",
+      "list": "Elenca gli asset fisici",
+      "get": "Leggi un asset fisico",
+      "setPart": "Imposta una parte di un asset fisico",
+      "removePart": "Rimuovi una parte di un asset fisico",
+      "save": "Salva un asset fisico",
+      "undo": "Annulla in un asset fisico",
+      "redo": "Ripeti in un asset fisico"
     }
   }
 }

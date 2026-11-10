@@ -19,7 +19,8 @@
       "dataTable": "数据表",
       "skybox": "天空",
       "model": "三维模型",
-      "hlodLayer": "HLOD 层"
+      "hlodLayer": "HLOD 层",
+      "physicsAsset": "物理资产"
     },
     "model": {
       "reading": "正在读取模型…",

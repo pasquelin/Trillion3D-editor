@@ -9,6 +9,7 @@ import { MaterialDetails } from '@/features/material/components/MaterialDetails'
 import { CharacterDetails } from '@/features/character/components/CharacterDetails'
 import { DataTableDetails } from '@/features/dataTable/components/DataTableDetails'
 import { ParticleDetails } from '@/features/particles/components/ParticleDetails'
+import { PhysicsAssetDetails } from '@/features/physics/components/PhysicsAssetDetails'
 import { SkyboxDetails } from '@/features/skybox/components/SkyboxDetails'
 import {
   SequenceDetails,
@@ -60,6 +61,8 @@ export function DetailsPanel() {
   const material = useFrontPath('material')
   // A particle system's tab in front: its emitters, its parameters and the picked emitter's stack.
   const particles = useFrontPath('particleSystem')
+  // A physics asset's tab in front: its parts and the picked one's body and joint.
+  const physics = useFrontPath('physicsAsset')
   // A sky's tab in front: how it is looked at, its source, its sun, its grading.
   const skybox = useFrontPath('skybox')
   // A data table's tab in front: the picked row and the columns.
@@ -88,6 +91,8 @@ export function DetailsPanel() {
     <MaterialDetails key={material} path={material} />
   ) : particles ? (
     <ParticleDetails key={particles} path={particles} />
+  ) : physics ? (
+    <PhysicsAssetDetails key={physics} path={physics} />
   ) : skybox ? (
     <SkyboxDetails key={skybox} path={skybox} />
   ) : dataTable ? (

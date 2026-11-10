@@ -72,6 +72,11 @@ const DataTableDocument = lazy(async () => ({
   ),
 }))
 
+const PhysicsAssetDocument = lazy(async () => ({
+  default: byPath(
+    (await import('@/features/physics/components/PhysicsAssetDocument')).PhysicsAssetDocument,
+  ),
+}))
 const HlodLayerDocument = lazy(async () => ({
   default: byPath((await import('@/features/hlod/HlodLayerDocument')).HlodLayerDocument),
 }))
@@ -153,6 +158,7 @@ const DOCUMENT_COMPONENTS: Record<DocumentKind, DocumentPanel> = {
   dataTable: panelFor(DataTableDocument),
   skybox: panelFor(SkyboxDocument),
   hlodLayer: panelFor(HlodLayerDocument),
+  physicsAsset: panelFor(PhysicsAssetDocument),
   audio: panelFor(AudioDocument),
   character: panelFor(CharacterDocument),
   model: panelFor(ModelSceneDocument),

@@ -38,6 +38,7 @@ export const ASSET_TYPES: readonly AssetType[] = [
   'dataTable',
   'skybox',
   'hlodLayer',
+  'physicsAsset',
   'other',
 ]
 

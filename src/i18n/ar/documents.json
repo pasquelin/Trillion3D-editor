@@ -19,7 +19,8 @@
       "dataTable": "جدول بيانات",
       "skybox": "سماء",
       "model": "نموذج ثلاثي الأبعاد",
-      "hlodLayer": "طبقة HLOD"
+      "hlodLayer": "طبقة HLOD",
+      "physicsAsset": "أصل فيزيائي"
     },
     "model": {
       "reading": "جارٍ قراءة النموذج…",

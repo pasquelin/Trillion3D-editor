@@ -676,6 +676,16 @@
       "undo": "撤销 HLOD 层中的操作",
       "redo": "重做 HLOD 层中的操作",
       "createChain": "创建完整的 HLOD 链"
+    },
+    "physicsAsset": {
+      "create": "创建物理资产",
+      "list": "列出物理资产",
+      "get": "读取物理资产",
+      "setPart": "设置物理资产的部件",
+      "removePart": "删除物理资产的部件",
+      "save": "保存物理资产",
+      "undo": "撤销物理资产中的操作",
+      "redo": "重做物理资产中的操作"
     }
   }
 }

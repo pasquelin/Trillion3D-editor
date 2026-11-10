@@ -679,6 +679,16 @@
     "undo": "df64a6",
     "redo": "e54214",
     "createChain": "e41bb6"
+   },
+   "physicsAsset": {
+    "create": "76e668",
+    "list": "bf2588",
+    "get": "e0636e",
+    "setPart": "356c82",
+    "removePart": "643457",
+    "save": "1c4523",
+    "undo": "02c6a7",
+    "redo": "d5f8a6"
    }
   },
   "activity": {
@@ -1281,7 +1291,8 @@
     "other": "332a7b",
     "project": "023a94",
     "skybox": "449b5f",
-    "hlodLayer": "cc2280"
+    "hlodLayer": "cc2280",
+    "physicsAsset": "d98000"
    },
    "trashEmpty": "697258",
    "menu": {
@@ -2230,7 +2241,8 @@
     "dataTable": "5f1aa7",
     "skybox": "67392d",
     "model": "dbf1be",
-    "hlodLayer": "cc2280"
+    "hlodLayer": "cc2280",
+    "physicsAsset": "d98000"
    },
    "model": {
     "reading": "0b59b9",
@@ -15812,6 +15824,35 @@
     "outsideHint": "f5e957"
    }
   },
+  "physics": {
+   "document": {
+    "loading": "bfb842",
+    "loadFailed": "bd4059",
+    "invalid": "69300a",
+    "writeFailed": "b50441",
+    "label": "43e266",
+    "tools": "2931bb",
+    "simulate": "09840a",
+    "simulateHint": "86a56d",
+    "step": "48a62d",
+    "stepHint": "9434f7",
+    "reset": "f7efae",
+    "resetHint": "6e749f",
+    "frame": "36fdf5",
+    "frameHint": "3f9735"
+   },
+   "details": {
+    "parts": "b1a7d3",
+    "partsDescription": "6b0aec",
+    "empty": "bcf81a",
+    "remove": "f9a73c",
+    "removeHint": "7aa8b7",
+    "partName": "d0fec9",
+    "partDescription": "8055b1",
+    "problem": "ae5ab5",
+    "pickHint": "c52f5f"
+   }
+  },
   "play": {
    "view": "626fd6",
    "starting": "0c2a8b",
@@ -16154,7 +16195,15 @@
     "on": "a6d570",
     "onHint": "a805cc",
     "reflexes": "6f5014",
-    "reflexesDescription": "fa6f47"
+    "reflexesDescription": "fa6f47",
+    "compiled": "efceda",
+    "missing": "94ad4f",
+    "asset": "d98000",
+    "assetHint": "9cb050",
+    "create": "76e668",
+    "createHint": "16254a",
+    "open": "47e81c",
+    "openHint": "d0e03c"
    }
   },
   "animation": {

@@ -6,7 +6,15 @@
       "on": "Simuler la physique",
       "onHint": "Activé, le personnage reçoit en jeu le ragdoll que la compilation de son modèle a ajusté (une capsule par os, des articulations limitées). Un modèle compilé avant que le moteur ajuste les ragdolls doit être recompilé.",
       "reflexes": "Réflexes",
-      "reflexesDescription": "Ce qui rattrape le corps, comme un personnage vivant : il fait un pas pour garder l’équilibre, tend les mains en tombant, protège sa tête, se relève. Chaque réflexe de 0 (coupé) à 1."
+      "reflexesDescription": "Ce qui rattrape le corps, comme un personnage vivant : il fait un pas pour garder l’équilibre, tend les mains en tombant, protège sa tête, se relève. Chaque réflexe de 0 (coupé) à 1.",
+      "compiled": "Celui de la compilation",
+      "missing": "{{name}} (introuvable)",
+      "asset": "Asset physique",
+      "assetHint": "Le ragdoll dont le personnage est fait en jeu : celui que la compilation de son modèle a ajusté, ou un asset physique du projet, réglé partie par partie.",
+      "create": "Créer un asset physique",
+      "createHint": "Crée un asset physique à partir du ragdoll de ce modèle, le donne à ce personnage et l’ouvre pour régler ses parties.",
+      "open": "Ouvrir l’asset physique",
+      "openHint": "Ouvre l’asset physique dans son onglet : ses parties, leurs capsules et leurs articulations."
     }
   }
 }
