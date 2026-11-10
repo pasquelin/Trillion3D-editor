@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Camera } from 'trillion3d'
-import type { Engine } from '@/engine/loadEngine'
 import { createActor } from '@/model/factory'
 import type { ActorOf } from '@/model/level'
-import { applyLens, cameraFor, lensOf, ORTHO_HEIGHT, WIDESCREEN } from './lens'
+import { applyLens, lensOf, ORTHO_HEIGHT, WIDESCREEN } from './lens'
 
 const camera = (patch: Partial<ActorOf<'camera'>> = {}): ActorOf<'camera'> => {
   const made = createActor('camera')
@@ -41,15 +40,9 @@ function eye(projection: 'perspective' | 'orthographic') {
     postProcessSettings: null,
     postProcessBlendWeight: 1,
   }
-  const copied: unknown[] = []
-  const pose = { copy: (from: unknown) => copied.push(from) }
-  // A stand-in with the members the lens reads and writes, typed as the engine's.
-  const camera = Object.assign(optics, {
-    projection,
-    position: pose,
-    quaternion: pose,
-  }) as unknown as Camera
-  return { copied, camera }
+  // A stand-in with the members the lens writes, typed as the engine's.
+  const camera = Object.assign(optics, { projection }) as unknown as Camera
+  return { camera }
 }
 
 describe('a camera actor’s optics', () => {
@@ -104,23 +97,12 @@ describe('a camera actor’s optics', () => {
     expect([engineCamera.top, engineCamera.bottom]).toEqual([4, -4])
   })
 
-  it('take a new camera of the other projection, standing where the old one stood', () => {
-    const made = eye('orthographic')
-    const engine = {
-      camera: { orthographic: () => made.camera, perspective: () => made.camera },
-    } as unknown as Engine // only the camera family is read
-    const current = eye('perspective')
+  it('switch the projection of the camera a view draws through, in place', () => {
+    const { camera: engineCamera } = eye('perspective')
 
-    const next = cameraFor(engine, current.camera, lensOf(camera({ projection: 'orthographic' })))
+    applyLens(engineCamera, lensOf(camera({ projection: 'orthographic', orthoHeight: 8 })))
 
-    expect(next).toBe(made.camera)
-    expect(made.copied).toEqual([current.camera.position, current.camera.quaternion])
-    expect(next.aspect).toBe(2)
-  })
-
-  it('keep the camera a view already draws through when its projection is the same', () => {
-    const current = eye('perspective')
-
-    expect(cameraFor({} as Engine, current.camera, lensOf(camera()))).toBe(current.camera) // never called
+    expect(engineCamera.projection).toBe('orthographic')
+    expect([engineCamera.top, engineCamera.bottom]).toEqual([4, -4])
   })
 })

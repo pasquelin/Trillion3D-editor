@@ -8,7 +8,7 @@ import { secondsToUs, usToSeconds, type Us } from '@shared/domain/time'
 import { DEG } from '@shared/vec3'
 import { isMesh } from './actors'
 import { applyTransform } from './build'
-import { cameraFor, lensOf } from './lens'
+import { applyLens, lensOf } from './lens'
 import { effectAt } from './particles/effects'
 import { guarded, type ScriptLog } from './scripting'
 import type { SequenceSounds } from './sequenceAudio'
@@ -204,7 +204,6 @@ export function currentValues(property: TrackProperty, actor: Actor, object: Obj
  * track of that camera's binding when it has one. Null when the camera is not in the scene.
  */
 function cutLens(
-  engine: Engine,
   lens: Camera,
   frame: SequenceFrame,
   bound: (actorId: string) => BoundActor | null,
@@ -213,15 +212,15 @@ function cutLens(
   const target = cut ? bound(cut.cameraId) : null
   if (!cut || !target || target.actor.kind !== 'camera') return null
   const keyed = frame.bindings.find(binding => binding.actorId === cut.cameraId)?.values.fov?.[0]
-  const eye = cameraFor(engine, lens, { ...lensOf(target.actor), fov: keyed ?? target.actor.fov })
+  applyLens(lens, { ...lensOf(target.actor), fov: keyed ?? target.actor.fov })
   const { object } = target
   object.updateWorldMatrix(true, false)
   const position = object.getWorldPosition()
   const turn = object.getWorldQuaternion()
-  eye.position.set(position.x, position.y, position.z)
-  eye.quaternion.set(turn.x, turn.y, turn.z, turn.w)
-  eye.updateMatrixWorld()
-  return eye
+  lens.position.set(position.x, position.y, position.z)
+  lens.quaternion.set(turn.x, turn.y, turn.z, turn.w)
+  lens.updateMatrixWorld()
+  return lens
 }
 
 /**
@@ -229,7 +228,7 @@ function cutLens(
  * eye it drew through before the first cut is the one put back.
  */
 export function createCutEye(engine: Engine, world: World) {
-  let lens: Camera = engine.camera.perspective({ fov: 60 })
+  const lens: Camera = engine.camera.perspective({ fov: 60 })
   let lent: Camera | null = null
   const giveBack = () => {
     if (lent && world.camera === lens) world.camera = lent
@@ -238,12 +237,10 @@ export function createCutEye(engine: Engine, world: World) {
   return {
     /** Looks through the frame's cut; null, and the eye given back, when none is on air. */
     show(frame: SequenceFrame, bound: (actorId: string) => BoundActor | null): Camera | null {
-      const eye = cutLens(engine, lens, frame, bound)
-      if (!eye) {
+      if (!cutLens(lens, frame, bound)) {
         giveBack()
         return null
       }
-      lens = eye
       if (world.camera !== lens) {
         lent ??= world.camera
         world.camera = lens

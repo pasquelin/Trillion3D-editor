@@ -17,7 +17,7 @@ import { distanceToBody } from './components'
 import { createHeadMount } from './headMount'
 import type { GameInput } from './input'
 import type { Intents } from './intents'
-import { applyLens, cameraFor, lensOf } from './lens'
+import { applyLens, lensOf } from './lens'
 import { lookOf, pawnRig } from './pawnRig'
 import type { Car } from './vehicle'
 import { startOverNothing } from '@/model/playerGround'
@@ -230,7 +230,7 @@ export function createPlayerRig(
   const followed = shot ? objectOf(shot.id) : null
   if (shot && followed) {
     // The camera actor IS the view here: its projection and optics are the game's.
-    world.camera = cameraFor(engine, world.camera, lensOf(shot))
+    applyLens(world.camera, lensOf(shot))
     return cameraRig(engine, world, followed, shot.fov)
   }
   return orbitRig(world, level)
