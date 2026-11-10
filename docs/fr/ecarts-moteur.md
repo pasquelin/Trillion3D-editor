@@ -1074,20 +1074,16 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
 
 ## Graphe de matériau : fonctions, compilation prête, aperçus
 
-- **Constat** : le graphe du moteur n’a pas de sous-graphe (fonction de matière) ni de nœud de
-  réacheminement. Un matériau à graphe posé sur un maillage est compilé pendant que le monde
-  dessine encore l’ancien : rien ne dit quand il est prêt (mesuré : une dizaine d’images pour un
-  petit graphe), et `capture.surface` refuse un monde qui n’a pas encore dessiné (« This world draws
-  nothing yet ») même quand un objet y est. Les nœuds de texture de scène n’ont de valeur que dans
-  un matériau de post-process : leur aperçu dans un matériau de surface est noir.
-- **En attendant** : l’éditeur aplatit les fonctions et résout les réacheminements avant le moteur
-  (`model/materialFunctions.ts`, `runtime/materialGraph.ts`) ; l’aperçu d’un nœud relit l’image du
-  monde hors champ des vignettes jusqu’à ce qu’elle tienne plus que le fond, douze secondes au plus
-  (`engine/materialNodePreviews.ts`) : une attente fixe de quatorze images rendait le fond sur un
-  graphe de vingt nœuds de bruit, et sur tout graphe demandé après lui (mesuré le 6 novembre 2026).
-- **À ajouter au moteur** : des sous-graphes nommés (entrées, sorties) dans `MaterialGraph`, une
-  promesse « compilé » par matériau (ou une capture qui attend les programmes du monde), et un
-  aperçu d’un nœud de graphe sans monde.
+- **Fait au moteur** (`085a483365`, `82a5a6ffe0`, épingle `9f38adb9b2`) : fonctions de matière
+  (`material.function`, `graph.call`), toute capture attend les programmes du monde, et
+  `capture.graphNode` prévisualise un nœud sans monde.
+- **Fait dans l'éditeur** : l'aperçu d'un nœud (`engine/materialNodePreviews.ts`) est une seule
+  capture, qui attend son programme (mesuré le 10 novembre 2026 : 1,5 à 2,7 s pour un programme
+  neuf, 92 ms pour un déjà fait).
+- **Reste à l'éditeur** : il aplatit encore les fonctions et résout les réacheminements
+  (`model/materialFunctions.ts`, `runtime/materialGraph.ts`), le moteur n'ayant pas de nœud de
+  réacheminement ; `capture.graphNode` n'est pas encore pris (les nœuds de texture de scène, qu'il
+  refuse, garderaient le chemin actuel).
 
 ## Particules
 
@@ -1213,30 +1209,21 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
 
 ## Vignettes du Navigateur de contenu : savoir quand un monde a fini de dessiner
 
-- **Constat** : un monde neuf ouvre sa session une à deux secondes après qu'un objet le rejoint
-  (mesuré le 6 novembre 2026 : après 40 images, `capture.surface` ne rend que le fond ; après 150,
-  la sphère), puis un modèle compilé charge ses pages. Ni `world.ready`, ni `onFrame`, ni la
-  capture ne disent quand la session est ouverte et le contenu posé : capturé trop tôt, l'image est
-  vide, sans erreur. Une sphère ajoutée sans image tirée (`invalidate`) n'ouvre même pas de session
-  (« This world draws nothing yet »).
-- **En attendant** : `src/engine/assetThumbnails.ts` (dans le monde hors champ de
-  `captureStage.ts`, pour les modèles, les matières et les particules) relit l'image (`capture.buffer`) toutes les dix images jusqu'à ce qu'elle tienne autre
-  chose que le fond et ne change plus (`thumbnailSettle.ts`), douze secondes au plus ; une vignette
-  coûte de 0,5 à 1,7 s. L'anticrénelage temporel est coupé dans ce monde : son tremblement ferait de
-  chaque lecture une image nouvelle. Une matière ou un modèle est tiré seul, sur fond transparent :
-  `film.propagateAlpha` donne la part du fond laissée visible, l'inverse d'une opacité (255 sur le
-  fond, 0 sur une surface), à côté d'une couleur qu'il ne multiplie pas : c'est le contrat du moteur
-  (`packages/sdk-core/src/contracts/filmOptions.ts`), pas un bogue. Ces prises sont donc tirées sur
-  un fond noir (`captureStage.ts`), qui n'éclaire et ne reflète rien (mesuré : une sphère de métal
-  ne change pas) et n'ajoute rien à la couleur d'un verre ; `clearedPixels` inverse l'alpha et divise
-  la couleur par la couverture. Une capture ne lisse rien d'autre que par le temporel : l'image est
-  tirée au double de sa taille, chaque pixel la moyenne de son bloc.
+- **Fait** (moteur `82a5a6ffe0`, épingle `9f38adb9b2`) : `world.awaitPages()` attend l'ouverture de
+  la session, la scène, les modèles en route et les programmes, et toute capture l'attend. Les
+  vignettes de modèle et de matière (`src/engine/assetThumbnails.ts`) sont une seule capture : une
+  matière en 116 à 392 ms, mesuré le 10 novembre 2026, là où la relecture d'image coûtait 0,5 à
+  1,7 s.
+- **En attendant** : une matière ou un modèle est tiré seul sur fond noir (`captureStage.ts`),
+  l'anticrénelage temporel coupé ; `film.propagateAlpha` donne la part du fond laissée visible,
+  l'inverse d'une opacité, à côté d'une couleur qu'il ne multiplie pas (le contrat du moteur,
+  `packages/sdk-core/src/contracts/filmOptions.ts`) : `clearedPixels` inverse l'alpha et divise la
+  couleur par la couverture. L'image est tirée au double de sa taille, chaque pixel la moyenne de
+  son bloc.
 - **À ajouter au moteur** :
-  1. une promesse « dessiné » (`world.drawn` ou `capture.surface(world, { settled: true })`) qui se
-     résout quand la session est ouverte, le contenu posé et les pages visibles chargées ;
-  2. un rendu hors écran d'un objet seul (`capture.object(object, { size, direction, sky })`), sans
+  1. un rendu hors écran d'un objet seul (`capture.object(object, { size, direction, sky })`), sans
      monde ni canevas à tenir, pour les vignettes et les aperçus ;
-  3. une capture à l'alpha droit et sans fond, lissée (`capture.buffer(world, { size, samples })`) :
+  2. une capture à l'alpha droit et sans fond, lissée (`capture.buffer(world, { size, samples })`) :
      l'éditeur n'aurait plus à poser un fond noir, ni à diviser par la couverture, ni à tirer au double.
 
 ## Un maillage qui change de géométrie ou de matériau disparaît quelques images
