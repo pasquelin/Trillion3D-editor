@@ -1,5 +1,5 @@
 import type { ActorHandle, AnimHandle, PlayerHandle, PropValue, Vec3 } from '@game'
-import type { Light, LoadedModel, Material, Mesh, Object3D, ObjectPhysics } from 'trillion3d'
+import type { Light, LoadedModel, Material, Mesh, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { Actor, Component } from '@/model/level'
 import { DEG } from '@shared/vec3'
@@ -32,8 +32,6 @@ export type ActorWorld = {
   playerDistance(point: Vec3): number
   destroy(core: ActorCore): void
   warn(text: string): void
-  /** Runs `push` once the body is in the simulation: an impulse given before is lost by the engine. */
-  whenSimulated(body: ObjectPhysics, push: () => void): void
   /** What scripts ask of the played body this frame (`walk`, `jump`, `drive`, `fly`). */
   intents: Intents
   /** What `self.anim` drives on a model actor; null for any other kind. */
@@ -151,8 +149,8 @@ export function createActorHandle(
       return Math.hypot(here[0] - x, here[1] - y, here[2] - z)
     },
     impulse(x, y, z) {
-      const found = body('impulse')
-      if (found) world.whenSimulated(found, () => found.applyImpulse(x, y, z))
+      // Given before the body is simulated, the engine applies it as the body is made.
+      body('impulse')?.applyImpulse(x, y, z)
     },
     getVelocity() {
       const v = bodyOf(object)?.velocity
