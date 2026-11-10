@@ -63,7 +63,7 @@ export abstract class CanvasHitArea extends CanvasLayerDrawing {
     if (held) {
       if (sameSize(held.texture, this.state)) {
         this.surfaces.set(key, held)
-        if (laid) this.contents.set(key, laid)
+        if (laid !== undefined) this.contents.set(key, laid)
         // Its pixels are the ones it left with: their version stands, and the bytes a save
         // already encoded for it with them (`pixelSnapshots`).
         this.surfaceReturned(key)

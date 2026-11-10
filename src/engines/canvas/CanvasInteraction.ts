@@ -3,9 +3,9 @@ import { type CanvasSelection } from './canvasSelection'
 import { invert, levelOf, NO_MAP, placementOf, type Affine } from './layerSpace'
 import { layerCornersOf, wholeOf, type Corners } from './handles'
 import { shapeBounds } from './shapeGeometry'
-import { shownBox } from './readback'
+import { shownBox } from '@shared/domain/png'
 import type { Size } from '../core/geometry'
-import { shapeOf } from './canvasEngineSupport1'
+import { shapeOf, UNREAD } from './canvasEngineSupport1'
 import type { LayerSurface, BrushTarget, PaintSurface } from './canvasEngineSupport1'
 import { WRITING_TOOLS } from './canvasEngineSupport2'
 import { colourReadRule, paintRefusal, type PaintRefusal } from './paintRule'
@@ -60,26 +60,27 @@ export abstract class CanvasInteraction extends CanvasPointerStart {
     // frame drawn on the words would sit around what nobody can see.
     if (layer.kind === 'text' && layer.box) return { x: 0, y: 0, ...layer.box }
 
-    const laid = this.contents.get(layer.id) ?? this.shownBounds(layer.id)
+    const laid = this.laidOf(layer.id)
     if (laid) return laid
     if (layer.kind === 'shape') return shapeBounds(shapeOf(layer), layer.stroke?.width ?? 0)
     return wholeOf(this.documentSize())
   }
 
   /**
-   * Where what a layer laid whole from its saved pixels shows lies in it (`unbounded`): the box of
-   * its pixels whose alpha is past 0 (`shownBox`), read back once — that layer's surface alone —
-   * and kept as its content (`contents`). Null for any other layer, and for one showing nothing,
-   * framed whole as a layer painted by hand is.
+   * Where what a layer shows lies in its surface (`contents`) — read off its pixels when they were
+   * written since (`UNREAD`): the box of those whose alpha is past 0 (`shownBox`), that layer's
+   * surface alone read back once, and kept, nothing shown included. Null when nothing is shown or
+   * known: the layer is framed whole.
    */
-  private shownBounds(layerId: string): Rect | null {
+  private laidOf(layerId: string): Rect | null {
+    const laid = this.contents.get(layerId)
+    if (laid !== UNREAD) return laid ?? null
     const surface = this.surfaces.get(layerId)
     const renderer = this.app?.renderer
-    if (!surface || !renderer || !this.unbounded.delete(layerId)) return null
-    const { pixels, width, height } = this.readStraight(renderer, { target: surface.texture })
-    const bounds = shownBox(pixels, width, height)
-    if (bounds) this.contents.set(layerId, bounds)
-    return bounds
+    if (!surface || !renderer) return null
+    const shown = shownBox(this.readStraight(renderer, { target: surface.texture }))
+    this.contents.set(layerId, shown)
+    return shown
   }
 
   /**
