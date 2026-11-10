@@ -1,16 +1,15 @@
 import { mdiPuzzleOutline, mdiPuzzlePlusOutline, mdiTrashCanOutline } from '@mdi/js'
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MenuButton } from '@/components/MenuButton'
-import { MenuRow } from '@/components/MenuRow'
 import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
 import { ToggleField } from '@/components/ToggleField'
 import { ToolButton } from '@/components/ToolButton'
+import { TypeAddMenu } from '@/components/TypeAddMenu'
 import { PANEL_GROUP_LABEL_WIDE } from '@/components/styles'
 import { act } from '@/core/actions/registry'
-import { HINT_LEFT, HINT_RIGHT, TIP_BOTTOM, TIP_LEFT } from '@/helpers/tooltip'
+import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import { assetFromDrag, carriesAsset } from '@/features/content/assetDrag'
 import { COMPONENT_DEFAULTS } from '@/model/factory'
 import { COMPONENTS, type Actor, type Component, type JsonValue } from '@/model/level'
@@ -52,28 +51,15 @@ export function ComponentsSection({ actor }: { actor: Actor }) {
         title={t('game.section.title')}
         scId="components"
         actions={
-          <MenuButton
+          <TypeAddMenu
             icon={mdiPuzzlePlusOutline}
             label={t('game.section.add')}
             description={t('game.section.addHint')}
-            tooltip={TIP_BOTTOM}
-            variant="header"
-            rowCount={COMPONENTS.length}
-            opensOnClick
-            rows={close =>
-              COMPONENTS.map(type => (
-                <MenuRow
-                  key={type}
-                  label={t(`game.components.${type}.title`)}
-                  icon={mdiPuzzleOutline}
-                  tip={HINT_RIGHT(t(`game.components.${type}.description`))}
-                  onSelect={() => {
-                    act('level.addComponent', { id: actor.id, type }, 'ui')
-                    close()
-                  }}
-                />
-              ))
-            }
+            types={COMPONENTS}
+            rowLabel={type => t(`game.components.${type}.title`)}
+            rowHint={type => t(`game.components.${type}.description`)}
+            rowIcon={mdiPuzzleOutline}
+            onAdd={type => act('level.addComponent', { id: actor.id, type }, 'ui')}
           />
         }
       >

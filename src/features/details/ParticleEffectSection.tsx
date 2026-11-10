@@ -2,19 +2,19 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AssetType } from '@shared/domain/asset'
 import { AssetField } from '@/components/AssetField/AssetField'
-import { ColorField } from '@/components/ColorField'
-import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
 import { ToggleField } from '@/components/ToggleField'
-import { VectorField } from '@/components/VectorField'
 import { needSentence } from '@/features/details/fieldNeeds'
-import { EDIT_GESTURE } from '@/core/gesture'
 import {
   autoStartWaitsOn,
   isParameterRead,
   isParameterValueShown,
 } from '@/features/particles/moduleFields'
+import {
+  ParameterValueField,
+  type ParameterValue,
+} from '@/features/particles/components/ParameterValueField'
 import { particleDocuments } from '@/features/particles/particleDocuments'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import type { ActorOf } from '@/model/level'
@@ -101,7 +101,7 @@ function ParameterRow({
   /** Whether an input that plays reads it: until one does, its value changes nothing on screen. */
   read: boolean
   value: unknown
-  onChange: (value: number | [number, number, number] | string | null) => void
+  onChange: (value: ParameterValue | null) => void
 }) {
   const { t } = useTranslation()
   const label = parameter.name
@@ -111,51 +111,16 @@ function ParameterRow({
   )
   const disabled = !read
   const scId = `particleEffect.parameters.${parameter.name}`
-  const onReset = value === undefined ? undefined : () => onChange(null)
-  if (parameter.type === 'float')
-    return (
-      <NumberField
-        {...EDIT_GESTURE}
-        label={label}
-        hint={hint}
-        disabled={disabled}
-        value={typeof value === 'number' ? value : parameter.value}
-        step={0.01}
-        scId={scId}
-        onChange={onChange}
-        onReset={onReset}
-      />
-    )
-  if (parameter.type === 'vector') {
-    const held =
-      Array.isArray(value) && value.length === 3 && value.every(n => typeof n === 'number')
-        ? value
-        : parameter.value
-    const [x, y, z] = [Number(held[0]), Number(held[1]), Number(held[2])]
-    return (
-      <VectorField
-        {...EDIT_GESTURE}
-        label={label}
-        hint={hint}
-        disabled={disabled}
-        value={{ x, y, z }}
-        step={0.01}
-        scId={scId}
-        defaults={{ x: parameter.value[0], y: parameter.value[1], z: parameter.value[2] }}
-        onChange={next => onChange([next.x, next.y, next.z ?? z])}
-      />
-    )
-  }
   return (
-    <ColorField
-      {...EDIT_GESTURE}
+    <ParameterValueField
+      parameter={parameter}
+      value={value}
       label={label}
       hint={hint}
       disabled={disabled}
-      value={typeof value === 'string' ? value : parameter.value}
       scId={scId}
       onChange={onChange}
-      onReset={onReset}
+      onReset={value === undefined ? undefined : () => onChange(null)}
     />
   )
 }

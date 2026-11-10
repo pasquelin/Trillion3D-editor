@@ -7,9 +7,10 @@ import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
 import { SelectField } from '@/components/SelectField'
 import { ToolButton } from '@/components/ToolButton'
+import { TypeAddMenu } from '@/components/TypeAddMenu'
 import { act, runAction } from '@/core/actions/registry'
 import { KIND_ICON, KIND_INK } from '@/features/content/kindStyle'
-import { HINT_LEFT, HINT_RIGHT, TIP_BOTTOM, TIP_LEFT } from '@/helpers/tooltip'
+import { HINT_LEFT, HINT_RIGHT, TIP_LEFT } from '@/helpers/tooltip'
 import {
   DATA_ASSET_KINDS,
   DATA_COLUMN_TYPES,
@@ -22,7 +23,7 @@ import {
 } from '@/model/dataTable'
 import type { ColumnPatch } from '@/model/dataTableEdits'
 import { uniqueName } from '@/model/factory'
-import { DataNameField } from './DataNameField'
+import { DraftNameField } from '@/components/DraftNameField'
 import { DataValueField } from './DataValueField'
 
 /**
@@ -46,27 +47,14 @@ export function DataColumnsSection({ path, table }: { path: string; table: DataT
       description={t('dataTable.columns.description')}
       scId="dataTable.columns"
       actions={
-        <MenuButton
+        <TypeAddMenu
           icon={mdiPlus}
           label={t('dataTable.columns.add')}
           description={t('dataTable.columns.addHint')}
-          tooltip={TIP_BOTTOM}
-          variant="header"
-          rowCount={DATA_COLUMN_TYPES.length}
-          opensOnClick
-          rows={close =>
-            DATA_COLUMN_TYPES.map(type => (
-              <MenuRow
-                key={type}
-                label={t(`dataTable.types.${type}`)}
-                tip={HINT_RIGHT(t(`dataTable.typeHints.${type}`))}
-                onSelect={() => {
-                  add(type)
-                  close()
-                }}
-              />
-            ))
-          }
+          types={DATA_COLUMN_TYPES}
+          rowLabel={type => t(`dataTable.types.${type}`)}
+          rowHint={type => t(`dataTable.typeHints.${type}`)}
+          onAdd={add}
         />
       }
     >
@@ -85,7 +73,7 @@ function ColumnLines({ path, column }: { path: string; column: DataColumn }) {
   const scId = `dataTable.columns.${column.name}`
   return (
     <>
-      <DataNameField
+      <DraftNameField
         label={t('dataTable.columns.name')}
         hint={HINT_LEFT(t('dataTable.columns.nameHint'))}
         value={column.name}
