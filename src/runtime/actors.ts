@@ -32,7 +32,7 @@ export type ActorWorld = {
   playerDistance(point: Vec3): number
   destroy(core: ActorCore): void
   warn(text: string): void
-  /** Runs `push` once the body is in the simulation: a push given before is lost by the engine. */
+  /** Runs `push` once the body is in the simulation: an impulse given before is lost by the engine. */
   whenSimulated(body: ObjectPhysics, push: () => void): void
   /** What scripts ask of the played body this frame (`walk`, `jump`, `drive`, `fly`). */
   intents: Intents
@@ -159,8 +159,8 @@ export function createActorHandle(
       return v ? [v.x, v.y, v.z] : [0, 0, 0]
     },
     setVelocity(x, y, z) {
-      const found = body('setVelocity')
-      if (found) world.whenSimulated(found, () => found.velocity.set(x, y, z))
+      // Written before the body is simulated, the engine launches it with it.
+      body('setVelocity')?.velocity.set(x, y, z)
     },
     hasTag: tag => core.tags.includes(tag),
     destroy: () => world.destroy(core),

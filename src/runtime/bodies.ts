@@ -35,8 +35,9 @@ export function makeBody(scene: Object3D, object: Object3D, actor: Actor): boole
 const PUSH_PATIENCE = 2
 
 /**
- * Pushes (impulses, velocities) given to bodies the simulation has not taken in yet: the engine
- * drops them, so a ball spawned and thrown in one frame would only fall. They run once it has.
+ * Impulses given to bodies the simulation has not taken in yet: the engine drops them, so a ball
+ * spawned and kicked in one frame would only fall. They run once it has. A velocity needs none of
+ * this: written early, it is the body's launch.
  */
 export function createPendingPushes() {
   let pending: { body: ObjectPhysics; push: () => void; until: number }[] = []
