@@ -61,10 +61,14 @@ describe('the view axes', () => {
       'X 1,23 · Y 2,00 · Z -3,00 m',
     )
     expect(plain(readout?.querySelector('[data-reading="heading"]'))).toBe('Lacet 0° · Tangage 0°')
-    // Its tooltip says what it shows rather than repeating it.
-    expect(readout?.firstElementChild?.getAttribute('data-tooltip-content')).toMatch(
-      /^Les axes du monde/,
-    )
+    // Its tooltip says what it shows rather than repeating it, on its line: the one part that
+    // takes the pointer, the canvas behind the tripod still picked, orbited and swept.
+    const hinted = readout?.querySelectorAll('[data-tooltip-content]')
+    expect(hinted).toHaveLength(1)
+    expect(hinted?.[0]?.getAttribute('data-tooltip-content')).toMatch(/^Les axes du monde/)
+    expect(hinted?.[0]?.querySelector('[data-reading="position"]')).not.toBeNull()
+    expect(readout?.querySelectorAll('.pointer-events-auto')).toHaveLength(1)
+    expect(hinted?.[0]?.classList.contains('pointer-events-auto')).toBe(true)
   })
 
   it('follows the camera at each frame the view draws', () => {

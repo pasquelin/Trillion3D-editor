@@ -7,7 +7,6 @@ import { defaultSeatOf, seatedEye } from '@/runtime/character'
 import { conjugate, cross, DEG, normalize, rotate, type V3 } from '@shared/vec3'
 import { aheadOf, lookOf } from '@/runtime/pawnRig'
 import { isPawnPath, pawnRootOf } from '@/model/pawn'
-import { editsPawn, useLevelStore } from '@/stores/level'
 import { playerCameraOf, playerStartOf } from '@/model/playerStart'
 import { CAMERA_BODY, CAMERA_FRONT } from './cameraBody'
 import { accentInk, createGuideSet } from './viewAids'
@@ -101,6 +100,8 @@ export function rigAidsOf(
   defaults: BodyDefaults,
   /** The project's: a scene that names no mode plays its project's, and its aids follow. */
   game: GameMode | undefined,
+  /** The view is a pawn's own tab (its document's, whichever tab is in front). */
+  pawnTab: boolean,
 ): RigAids {
   const player = gameModeOf(game, level.settings).player
   const { mode } = player
@@ -123,9 +124,7 @@ export function rigAidsOf(
 
   // In a pawn's own tab, its root stands where the Player Start it spawns at will: the aids are
   // drawn off it, as the game will stand it.
-  const start =
-    playerStartOf(level) ??
-    (editsPawn(useLevelStore.getState()) ? pawnRootOf(level.actors) : undefined)
+  const start = playerStartOf(level) ?? (pawnTab ? pawnRootOf(level.actors) : undefined)
   const feet = start && placed.positionOf(start.id)
   if (!start || !feet) return NONE
   const owner = start.id
