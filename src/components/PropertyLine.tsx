@@ -25,7 +25,6 @@ export type PropertyLineProps = {
   children: ReactNode
   /** The end column, kept whether it is drawn into or not. `false` for a line that ends none. */
   actions?: ReactNode | false
-  compactActions?: boolean
   className?: string
 }
 
@@ -46,7 +45,6 @@ export function PropertyLine({
   hint,
   children,
   actions,
-  compactActions,
   className,
 }: PropertyLineProps) {
   const Root: ElementType = root
@@ -65,7 +63,7 @@ export function PropertyLine({
         <PropertyLabel label={label} htmlFor={htmlFor} hint={hint} {...nameProps} />
       )}
       <PropertyMatch label={label}>{children}</PropertyMatch>
-      {actions !== false && <FieldActions compact={compactActions}>{actions}</FieldActions>}
+      {actions !== false && <FieldActions>{actions}</FieldActions>}
     </Root>
   )
 }

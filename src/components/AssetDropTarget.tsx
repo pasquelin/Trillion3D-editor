@@ -14,7 +14,7 @@ import { landAimed } from '@/stores/level'
 /**
  * What the targets under it are aimed at, taken when a drop starts: the check its landing asks once
  * the asset has come — a library download, a desktop file imported, the picker window's answer
- * (`fileSlot`). The Details panel gives the open level's (`aimAtLevel`), and its actors' too
+ * (`assetLanding`). The Details panel gives the open level's (`aimAtLevel`), and its actors' too
  * (`aimAtActors`); a target under none lands wherever it stands.
  */
 export type DropAim = () => () => boolean

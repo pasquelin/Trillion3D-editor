@@ -20,7 +20,8 @@
       "skybox": "Ciel",
       "model": "Modèle 3D",
       "hlodLayer": "Couche HLOD",
-      "physicsAsset": "Asset physique"
+      "physicsAsset": "Asset physique",
+      "pawn": "Pion"
     },
     "model": {
       "reading": "Lecture du modèle…",
@@ -32,6 +33,10 @@
       "details": "Les détails s’affichent une fois le modèle compilé.",
       "notOpened": "Ce modèle ne s’ouvre pas : le journal de sortie dit pourquoi.",
       "leftOut": "{{path}} : le fichier ne garde pas tels quels {{names}} — une lumière, une caméra deviennent un nœud vide à leur place, les composants restent dans la scène ouverte seulement."
+    },
+    "pawn": {
+      "reading": "Lecture du pion…",
+      "notOpened": "Ce pion ne s’ouvre pas : le journal de sortie dit pourquoi."
     },
     "new": "Nouveau document",
     "newKinds": "Types de documents",
@@ -51,7 +56,8 @@
       "dataTable": "Nouvelle table de données",
       "skybox": "Nouveau ciel",
       "texture": "Nouvelle image",
-      "hlodLayer": "Nouvelle couche HLOD"
+      "hlodLayer": "Nouvelle couche HLOD",
+      "pawn": "Nouveau pion"
     },
     "missing": "Ce document n’est plus ouvert.",
     "saveRefusedGuiTooNew": "Cette interface vient d’un fichier écrit par une version plus récente du studio. L’enregistrer effacerait ce que cette version ne sait pas lire — mettez le studio à jour, ou repartez d’une interface neuve.",

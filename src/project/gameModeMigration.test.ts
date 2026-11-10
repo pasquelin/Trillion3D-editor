@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { emptyLevel } from '@/model/factory'
-import { gameModeOf } from '@/model/gameMode'
-import { Level, type LevelSettings } from '@/model/level'
+import { gameModeOf, type PlayedGameMode } from '@/model/gameMode'
+import { parseLevel } from '@/model/level'
 import { PROJECT_FILE, Project } from '@/model/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { readJson } from '@/vfs/types'
 import { settleGameMode } from './gameModeMigration'
+import { LEGACY_MOVES } from '@/model/levelUpgrade'
 
 const MAIN = 'Scenes/Main.scene.json'
 const HOUSE = 'Scenes/House.scene.json'
@@ -22,11 +23,12 @@ const project = (patch: Partial<Project> = {}): Project => ({
   ...patch,
 })
 
-/** A scene as the editor wrote one before game modes: its moves always written. */
-const before = (name: string, player: Partial<LevelSettings['player']>, gui?: string[]) => {
+/** A scene as the editor wrote one before game modes (version 1): its moves always written. */
+const before = (name: string, player: Record<string, unknown>, gui?: string[]) => {
   const level = emptyLevel(name)
   return JSON.stringify({
     ...level,
+    version: 1,
     settings: {
       ...level.settings,
       player: { walkSpeed: 6, jumpSpeed: 4.2, jumps: 1, ...player },
@@ -35,8 +37,20 @@ const before = (name: string, player: Partial<LevelSettings['player']>, gui?: st
   })
 }
 
-const sceneIn = async (fs: ReturnType<typeof memoryFileSystem>, path: string) =>
-  Level.parse(await readJson(fs, path))
+/** What a game mode plays: a move it sets none of is the engine's own, which it was then. */
+const playing = (mode: PlayedGameMode) => ({
+  ...mode,
+  player: {
+    ...mode.player,
+    character: { ...LEGACY_MOVES, ...mode.player.character },
+  },
+})
+
+async function sceneIn(fs: ReturnType<typeof memoryFileSystem>, path: string) {
+  const read = parseLevel(await readJson(fs, path))
+  if (!read.ok) throw new Error(read.error)
+  return read.level
+}
 
 describe('settleGameMode', () => {
   it("gives the project its start scene's game mode, and each scene only what differs", async () => {
@@ -51,7 +65,7 @@ describe('settleGameMode', () => {
     const settled = await settleGameMode(fs, PROJECT_FILE, project())
 
     expect(settled.game).toEqual({
-      player: { mode: 'thirdPerson', walkSpeed: 8 },
+      player: { mode: 'thirdPerson', character: { walkSpeed: 8 } },
       gui: ['GUI/HUD.ui.json'],
     })
     expect(Project.parse(await readJson(fs, PROJECT_FILE)).game).toEqual(settled.game)
@@ -61,13 +75,19 @@ describe('settleGameMode', () => {
     expect(main.settings.gui).toBeUndefined()
     // The house played first person, without the HUD: it still does.
     const house = await sceneIn(fs, HOUSE)
-    expect(house.settings.player).toEqual({ mode: 'firstPerson', walkSpeed: 6, start: 'Door' })
+    expect(house.settings.player).toEqual({
+      mode: 'firstPerson',
+      character: { walkSpeed: 6 },
+      start: 'Door',
+    })
     expect(house.settings.gui).toEqual([])
     for (const [now, then] of [
       [main, old.main],
       [house, old.house],
     ])
-      expect(gameModeOf(settled.game, now.settings)).toEqual(gameModeOf(undefined, then.settings))
+      expect(playing(gameModeOf(settled.game, now.settings))).toEqual(
+        playing(gameModeOf(undefined, then.settings)),
+      )
     // The trash is left alone.
     expect(new TextDecoder().decode(await fs.read('.trash/Old.scene.json'))).toBe(trashed)
   })
@@ -120,7 +140,7 @@ describe('settleGameMode', () => {
     const fs = memoryFileSystem({ [MAIN]: before('Main', { walkSpeed: 9 }) })
     const settled = await settleGameMode(fs, PROJECT_FILE, project({ game: {} }))
     expect(settled.game).toEqual({})
-    expect((await sceneIn(fs, MAIN)).settings.player.walkSpeed).toBe(9)
+    expect((await sceneIn(fs, MAIN)).settings.player.character?.walkSpeed).toBe(9)
     expect(await fs.stat(PROJECT_FILE)).toBeNull()
   })
 

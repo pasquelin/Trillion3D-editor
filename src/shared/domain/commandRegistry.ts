@@ -160,6 +160,13 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     defaultBinding: null,
   }),
   command({
+    id: 'pawn.new',
+    scope: 'global',
+    titleKey: 'commands.pawnNew.title',
+    helpKey: 'commands.pawnNew.help',
+    defaultBinding: null,
+  }),
+  command({
     id: 'script.new',
     scope: 'global',
     titleKey: 'commands.scriptNew.title',

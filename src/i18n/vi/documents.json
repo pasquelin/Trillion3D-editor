@@ -20,7 +20,8 @@
       "skybox": "Bầu trời",
       "model": "Mô hình 3D",
       "hlodLayer": "Lớp HLOD",
-      "physicsAsset": "Tài nguyên vật lý"
+      "physicsAsset": "Tài nguyên vật lý",
+      "pawn": "Quân cờ"
     },
     "model": {
       "reading": "Đang đọc mô hình…",
@@ -32,6 +33,10 @@
       "details": "Chi tiết sẽ hiện khi mô hình đã biên dịch xong.",
       "notOpened": "Không thể mở mô hình này: Nhật ký đầu ra cho biết lý do.",
       "leftOut": "{{path}}: tệp không giữ nguyên {{names}} — đèn hoặc camera trở thành một nút trống tại chỗ của nó, các thành phần chỉ còn trong cảnh đang mở."
+    },
+    "pawn": {
+      "reading": "Đang đọc quân cờ…",
+      "notOpened": "Quân cờ này không mở được: Nhật ký đầu ra cho biết lý do."
     },
     "new": "Tài liệu mới",
     "newKinds": "Các loại tài liệu",
@@ -51,7 +56,8 @@
       "dataTable": "Bảng dữ liệu mới",
       "skybox": "Bầu trời mới",
       "texture": "Hình ảnh mới",
-      "hlodLayer": "Lớp HLOD mới"
+      "hlodLayer": "Lớp HLOD mới",
+      "pawn": "Quân cờ mới"
     },
     "missing": "Tài liệu này không còn mở nữa.",
     "saveRefusedGuiTooNew": "Giao diện này đến từ một tệp do bản studio mới hơn ghi. Việc lưu sẽ xóa mất những gì bản này không đọc được — cập nhật studio, hoặc bắt đầu từ một giao diện mới.",

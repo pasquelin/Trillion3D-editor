@@ -1,45 +1,39 @@
 import { mdiGamepadVariantOutline } from '@mdi/js'
 import type { TFunction } from 'i18next'
+import type { AssetType } from '@shared/domain/asset'
 import { useTranslation } from 'react-i18next'
+import { AssetField } from '@/components/AssetField/AssetField'
 import { Button } from '@/components/Button'
 import { EmptyState } from '@/components/EmptyState'
 import { PANEL_SCROLL } from '@/components/panelStyles'
 import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
 import { act, runAction } from '@/core/actions/registry'
-import { SelectField } from '@/components/SelectField'
-import { fileOrNone, NO_FILE, useDocumentChoices } from '@/features/details/documentChoices'
 import { askConfirm } from '@/features/shell/dialogStore'
 import { cn } from '@/helpers/cn'
 import { HINT_LEFT } from '@/helpers/tooltip'
-import {
-  gameModeOf,
-  gameModeReset,
-  holds,
-  projectGameMode,
-  type GameModeField,
-} from '@/model/gameMode'
+import { gameModeOf, gameModeReset, holds, NO_CHARACTER, projectGameMode } from '@/model/gameMode'
 import { OnFootMode, PlayerMode, type LevelSettings } from '@/model/level'
 import { editsModel, useLevelStore } from '@/stores/level'
 import { useOpenGameMode, useProjectStore } from '@/stores/project'
-import { GameModeRows, type GameModeChange } from './GameModeRows'
+import { GameModeRows, type GameModeChange, type HintedField } from './GameModeRows'
+
+const SCENES: readonly AssetType[] = ['level']
 
 /** What the project's rows say, each the sentence of its line. */
-const PROJECT_HINTS: Record<GameModeField, string> = {
+const PROJECT_HINTS: Record<HintedField, string> = {
+  pawn: 'gameMode.pawnHint',
   mode: 'settings.gameMode.help',
-  walkSpeed: 'settings.gameWalkSpeed.help',
-  jumpSpeed: 'settings.gameJumpSpeed.help',
-  jumps: 'settings.gameJumps.help',
+  turnSpeed: 'gameMode.turnSpeedHint',
   gui: 'settings.gameGui.help',
   controls: 'settings.playerControls.help',
 }
 
 /** What the scene's rows say, before the sentence on what the project gives them. */
-const SCENE_HINTS: Record<GameModeField, string> = {
+const SCENE_HINTS: Record<HintedField, string> = {
+  pawn: 'gameMode.pawnHint',
   mode: 'details.settings.playerModeHint',
-  walkSpeed: 'details.settings.walkSpeedHint',
-  jumpSpeed: 'details.settings.jumpSpeedHint',
-  jumps: 'details.settings.jumpsHint',
+  turnSpeed: 'gameMode.turnSpeedHint',
   gui: 'details.settings.guiHint',
   controls: 'details.settings.controlsHint',
 }
@@ -56,6 +50,9 @@ const setScene = (patch: Record<string, unknown>) => act('level.updateSettings',
 function gameModePatch(change: GameModeChange, noInterface: [] | null) {
   if (change.field === 'gui') return { gui: change.value === null ? noInterface : [change.value] }
   if (change.field === 'controls') return { controls: change.value }
+  // One field of the character: null takes it away, the one under it showing again.
+  if (change.field === 'character')
+    return { player: { character: { [change.name]: change.value } } }
   return { player: { [change.field]: change.value } }
 }
 
@@ -86,36 +83,33 @@ function ProjectPart() {
   const startLevel = useProjectStore(state => state.project?.startLevel ?? null)
   const editorStart = useProjectStore(state => state.project?.editor?.startLevel ?? null)
   const game = useOpenGameMode()
-  const startChoices = useDocumentChoices('level', startLevel)
-  const editorChoices = useDocumentChoices(
-    'level',
-    editorStart,
-    t('settings.editorStartLevel.last'),
-  )
   return (
     <PropertySection title={t('gameMode.project')} scId="gameMode.project">
       {/* No « none »: a game starts on a scene. */}
-      <SelectField<string>
+      <AssetField
         label={t('settings.startLevel.title')}
         value={startLevel}
-        options={startChoices}
+        accepts={SCENES}
+        clearable={false}
         hint={HINT_LEFT(t('settings.startLevel.help'))}
         scId="gameMode.project.startLevel"
-        onChange={path => update({ startLevel: path })}
+        onChange={path => path !== null && update({ startLevel: path })}
       />
-      <SelectField<string>
+      <AssetField
         label={t('settings.editorStartLevel.title')}
-        value={editorStart ?? NO_FILE}
-        options={editorChoices}
+        value={editorStart}
+        accepts={SCENES}
+        // Left out, the editor opens the scene last opened in this browser.
+        emptyLabel={t('settings.editorStartLevel.last')}
         hint={HINT_LEFT(t('settings.editorStartLevel.help'))}
         scId="gameMode.project.editorStartLevel"
-        // Left out, the editor opens the scene last opened in this browser.
-        onChange={path => update({ editor: { startLevel: fileOrNone(path) } })}
+        onChange={path => update({ editor: { startLevel: path } })}
       />
       <GameModeRows
         part="project"
         modes={OnFootMode.options}
         shown={projectGameMode(game)}
+        character={{ own: game?.player?.character ?? NO_CHARACTER, inherited: NO_CHARACTER }}
         hintOf={field => t(PROJECT_HINTS[field])}
         resetOf={field =>
           holds(game ?? {}, field) ? () => update({ game: gameModeReset(field) }) : undefined
@@ -148,6 +142,10 @@ function ScenePart({ name, settings }: { name: string; settings: LevelSettings }
         part="scene"
         modes={PlayerMode.options}
         shown={gameModeOf(game, settings)}
+        character={{
+          own: settings.player.character ?? NO_CHARACTER,
+          inherited: projectGameMode(game).player.character,
+        }}
         hintOf={field => `${t(SCENE_HINTS[field])} ${inherited}`}
         resetOf={field =>
           holds(settings, field) ? () => setScene({ inherit: [field] }) : undefined

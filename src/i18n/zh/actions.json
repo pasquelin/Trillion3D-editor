@@ -7,6 +7,7 @@
       "addActor": "添加 Actor",
       "addActors": "添加多个 Actor",
       "updateActor": "修改 Actor",
+      "setMachine": "设置 Actor 的机械",
       "setTransform": "设置变换",
       "holdAxis": "锁定一个轴",
       "removeActors": "移除 Actor",
@@ -677,6 +678,11 @@
       "undo": "撤销 HLOD 层中的操作",
       "redo": "重做 HLOD 层中的操作",
       "createChain": "创建完整的 HLOD 链"
+    },
+    "pawn": {
+      "open": "打开一个棋子",
+      "save": "保存棋子",
+      "create": "创建棋子"
     },
     "physicsAsset": {
       "create": "创建物理资产",

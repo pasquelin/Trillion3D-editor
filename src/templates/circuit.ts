@@ -1,5 +1,15 @@
-import type { Actor, MaterialDesc, Vec3, VehicleSettings } from '@/model/level'
-import { aimed, box, degrees, group, LYING_FLAT, mesh, surface, wrapDegrees } from './build'
+import type { Actor, JsonValue, MaterialDesc, Vec3 } from '@/model/level'
+import {
+  aimed,
+  box,
+  degrees,
+  group,
+  LYING_FLAT,
+  mesh,
+  radians,
+  surface,
+  wrapDegrees,
+} from './build'
 import { closedCurve, offsetRun, pieces, sampled, turnRadiusAt, type Point } from './curve'
 import { CLIMB, GRASS, GROUND, MARK, OBSTACLE } from './playground'
 
@@ -199,23 +209,16 @@ export function circuit(): Actor[] {
   ]
 }
 
-/** The car: ADS's `carNodes` and the `Vehicle` component's defaults it is drawn with. */
+/** The car: ADS's `carNodes`, and the wheels' sizes of the `Vehicle` component it is drawn with. */
 export const CAR_NAME = 'Car'
-export const VEHICLE = {
-  wheelRadius: 0.35,
-  wheelWidth: 0.25,
-  suspensionLength: 0.4,
-  maxSteerAngle: 30,
-  maxTorque: 500,
-  drive: 'all',
-} satisfies Omit<VehicleSettings, 'wheels'>
+const WHEEL = { radius: 0.35, width: 0.25 }
 
 const HALF_WIDTH = 0.9
 const HALF_HEIGHT = 0.3
 const HALF_LENGTH = 2
 const AXLE_Z = 1.35
 const AXLE_Y = -0.35
-const RIDE_HEIGHT = VEHICLE.wheelRadius - AXLE_Y
+const RIDE_HEIGHT = WHEEL.radius - AXLE_Y
 
 const WHEELS = [
   { corner: 'Wheel Front Left', x: -HALF_WIDTH, z: -AXLE_Z },
@@ -225,6 +228,25 @@ const WHEELS = [
 ]
 
 export const WHEEL_NAMES = WHEELS.map(wheel => `${CAR_NAME} ${wheel.corner}`)
+
+/**
+ * The engine's car (`engine.schema` objects=vehicle) as the circuit drives it: ADS's `Vehicle`
+ * component — all four wheels driven, a 30° lock, 40 cm of travel, 500 N·m — on Jolt's five gears.
+ */
+export const VEHICLE: Record<string, JsonValue> = {
+  kind: 'car',
+  wheels: WHEEL_NAMES,
+  wheelRadius: WHEEL.radius,
+  wheelWidth: WHEEL.width,
+  suspensionTravel: 0.4,
+  maxSteerAngle: radians(30),
+  maxTorque: 500,
+  drive: 'all',
+  gears: [2.66, 1.78, 1.3, 1, 0.74],
+}
+
+/** Jolt's own damping, which a driven or flown body keeps. */
+export const MACHINE_DAMPING = { linear: 0.05, angular: 0.05 }
 
 /** The car on its grid, its nose down the track; its camera rig and camera seated behind it. */
 export function car(carScript: Actor['components']): Actor[] {
@@ -236,6 +258,7 @@ export function car(carScript: Actor['components']): Actor[] {
     material: surface('#c9453d'),
     physics: 'dynamic',
     mass: 1500,
+    engine: { vehicle: VEHICLE, physics: { damping: MACHINE_DAMPING } },
     components: carScript,
   })
   return [
@@ -250,9 +273,9 @@ export function car(carScript: Actor['components']): Actor[] {
         'cylinder',
         WHEEL_NAMES[at] ?? wheel.corner,
         {
-          radiusTop: VEHICLE.wheelRadius,
-          radiusBottom: VEHICLE.wheelRadius,
-          height: VEHICLE.wheelWidth,
+          radiusTop: WHEEL.radius,
+          radiusBottom: WHEEL.radius,
+          height: WHEEL.width,
         },
         {
           position: [wheel.x, AXLE_Y, wheel.z],

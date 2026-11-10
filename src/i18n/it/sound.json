@@ -5,10 +5,7 @@
       "description": "Il file che questo attore riproduce nel punto in cui si trova. Le sue impostazioni restano in grigio finché non viene scelto un file",
       "sound": "File",
       "soundHint": "Il file audio del progetto che riproduce; trascinane uno qui dal Content Browser. Senza file non si sente nulla: la riproduzione, la distanza e gli effetti restano in grigio",
-      "none": "Nessun suono",
-      "missing": "{{name}} (non trovato)",
-      "open": "Apri il suono",
-      "openHint": "Lo apre nell’editor della ripresa, per ritagliarlo, sfumarlo o normalizzarlo"
+      "none": "Nessun suono"
     },
     "sections": {
       "playback": "Riproduzione",

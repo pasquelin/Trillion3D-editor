@@ -59,9 +59,7 @@
       "notifyDefault": "Evento",
       "graph": "Grafo",
       "graphHint": "Il grafo che riproduce il modello: i suoi stati, le sue transizioni e i suoi parametri scelgono la clip in base a ciò che fa il personaggio.",
-      "noGraph": "Nessuno",
-      "openGraph": "Apri il grafo",
-      "openGraphHint": "Apre questo grafo nell’editor del grafo di animazione"
+      "noGraph": "Nessuno"
     },
     "document": {
       "tools": "Strumenti del modello",
@@ -246,7 +244,7 @@
       "paramHint": "Il numero lungo il quale sono disposte le clip, la velocità per esempio.",
       "sampleAt": "Valore",
       "sampleAtHint": "Il valore del parametro in cui questa clip viene riprodotta da sola; tra due valori, le due clip si miscelano.",
-      "sampleClipHint": "La clip riprodotta a questo valore: una clip del modello per nome, o un file del progetto per percorso.",
+      "sampleClipHint": "La clip riprodotta con questo valore: una clip del modello per nome, o un file di movimenti del progetto, scelto dall’elenco.",
       "removeSample": "Rimuovi questa clip dalla fusione",
       "addSample": "Aggiungi una clip alla fusione",
       "markerAt": "Posizione",

@@ -43,6 +43,8 @@ import { basename, projectPathOf, normalizePath } from '@/vfs/types'
  * - `model`: a glTF model opened by its source file as a scene of its own, edited in the scene
  *   editor (`features/model/modelScene.ts`), id `model:<path>`; one with a skeleton waits for its
  *   compile, then its tab gives way to the `character` tab.
+ * - `pawn`: a pawn (`.pawn.json`), its actors edited in the scene editor as a model's are
+ *   (`features/pawn/pawnScene.ts`), id `pawn:<path>`.
  */
 export type DocumentKind =
   | 'level'
@@ -60,6 +62,7 @@ export type DocumentKind =
   | 'audio'
   | 'character'
   | 'model'
+  | 'pawn'
 
 export type DocumentParams = { path: string }
 
@@ -83,6 +86,7 @@ export const DOCUMENT_KINDS: readonly DocumentKind[] = [
   'audio',
   'character',
   'model',
+  'pawn',
 ]
 
 const isDocumentKind = (value: string): value is DocumentKind =>
@@ -362,9 +366,9 @@ function sequencerPlace(dock: DockviewApi): Partial<AddPanelOptions> {
 }
 
 /** A viewport keeps its canvas while another tab is in front: the engine's world lives on — the
- *  scene's, and a model's open as a scene. */
+ *  scene's, a model's open as a scene, a pawn's. */
 const rendererOf = (kind: DocumentKind): DockviewPanelRenderer =>
-  kind === 'level' || kind === 'model' ? 'always' : 'onlyWhenVisible'
+  kind === 'level' || kind === 'model' || kind === 'pawn' ? 'always' : 'onlyWhenVisible'
 
 /**
  * A file's tab follows it to `path`: the same kind, title and place in its group, in front of it

@@ -56,7 +56,8 @@
       "project": "Proyecto",
       "skybox": "Skybox",
       "hlodLayer": "Capa HLOD",
-      "physicsAsset": "Recurso físico"
+      "physicsAsset": "Recurso físico",
+      "pawn": "Peón"
     },
     "trashEmpty": "La papelera está vacía.",
     "menu": {
@@ -158,7 +159,8 @@
         "dataTable": "Tablas de datos",
         "other": "Otros archivos",
         "skybox": "Cielos",
-        "hlodLayer": "Capas HLOD"
+        "hlodLayer": "Capas HLOD",
+        "pawn": "Peones"
       }
     },
     "collections": {
@@ -220,7 +222,8 @@
       "material": "Los materiales e instancias de material que llevan las mallas; cada uno se abre en el editor de materiales",
       "particleSystem": "Los sistemas de partículas: fuego, humo, chispas… un actor de efecto reproduce uno en la escena",
       "skybox": "Los cielos: una imagen o un vídeo a 360°, su sol y su gradación de color; cada uno se abre en su propio editor, y un doble clic en una imagen archivada aquí crea un cielo con ella",
-      "hlodLayer": "Las capas HLOD: las recetas de los modelos simplificados que sustituyen a los objetos lejanos; cada una se abre en su pestaña"
+      "hlodLayer": "Las capas HLOD: las recetas de los modelos simplificados que sustituyen a los objetos lejanos; cada una se abre en su pestaña",
+      "pawn": "Los peones: lo que maneja el jugador —un personaje, un vehículo—, con su cámara y sus scripts; cada uno se abre en su pestaña, donde se edita como una escena"
     },
     "importing": {
       "writing": "Escribiendo…",
@@ -275,8 +278,6 @@
   },
   "assets": {
     "sendTo": "Enviar a",
-    "pickFor": "Elegir para {{name}}",
-    "pickSearch": "Filtrar por nombre…",
     "pickEmpty": "Ningún elemento de este tipo en el proyecto.",
     "pickCancel": "Cancelar",
     "badge": {
@@ -312,7 +313,74 @@
     "fetch": "Descargar",
     "fetchBarHint": "Descarga los recursos elegidos en el proyecto abierto, archivados como en una generación: un modelo en Models, una textura en Materials, un cielo en Skyboxes, un vídeo en Video, un sonido en Audio, y otra imagen en Images",
     "fetchNoneHint": "Elige primero uno o varios recursos (clic, ⌘ o Mayús): este botón los descarga en el proyecto",
-    "noKey": "Añade tu clave API para ver lo que tu cuenta ya ha generado."
+    "noKey": "Añade tu clave API para ver lo que tu cuenta ya ha generado.",
+    "field": {
+      "none": "Ninguno",
+      "missing": "{{name}} (no encontrado)",
+      "missingHint": "{{path}} ya no está en el proyecto: elija otro archivo o devuelva este a su sitio.",
+      "choose": "Elegir un archivo",
+      "chooseHint": "Abre la lista de los archivos que acepta este campo; un doble clic abre en su pestaña el archivo que contiene",
+      "search": "Buscar un archivo",
+      "searchHint": "Conserva los archivos cuyo nombre o ruta contiene cada palabra escrita; ↑ ↓ pasan de un archivo a otro, Intro toma el que está marcado, Esc cierra",
+      "noneHint": "Vacía este campo, sin tocar ningún archivo",
+      "usedInScene": "En la escena",
+      "recent": "Recientes",
+      "allFiles": "Todos los archivos",
+      "noneOfKind": "El proyecto no tiene ningún archivo de este tipo.",
+      "nothingFound": "Ningún archivo coincide.",
+      "browse": "Examinar…",
+      "browseHint": "Abre una ventana con todos los archivos que acepta este campo, por carpeta y por tipo, en miniaturas o en lista",
+      "take": "Usar la selección",
+      "takeHint": "Pone en este campo el archivo seleccionado en el Explorador de contenido",
+      "takeNothing": "Seleccione primero un archivo en el Explorador de contenido.",
+      "takeRefused": "El archivo seleccionado en el Explorador de contenido no es un archivo que acepte este campo.",
+      "takeHeld": "Este campo ya contiene el archivo seleccionado.",
+      "reveal": "Mostrar en el Explorador de contenido",
+      "revealHint": "Abre el Explorador de contenido en la carpeta de este archivo, con el archivo seleccionado",
+      "open": "Abrir",
+      "openHint": "Abre este archivo en su pestaña, como hace un doble clic en el Explorador de contenido",
+      "clear": "Vaciar",
+      "clearHint": "Quita el archivo de este campo, sin tocar el archivo",
+      "emptyReason": "Este campo no contiene ningún archivo.",
+      "missingReason": "Este archivo ya no está en el proyecto.",
+      "mixedReason": "Los elementos seleccionados contienen archivos distintos.",
+      "notFileReason": "Esta elección no es un archivo del proyecto."
+    },
+    "picker": {
+      "folders": "Carpetas",
+      "allFoldersHint": "Muestra los archivos de todas las carpetas",
+      "folderHint": "Muestra los archivos de {{folder}} y de sus subcarpetas",
+      "typeHint": "Muestra solo los archivos de este tipo",
+      "nothingFound": "Ningún archivo coincide con la búsqueda o el filtro.",
+      "cancelHint": "Cierra la ventana sin cambiar el campo",
+      "choose": "Elegir",
+      "chooseHint": "Pone el archivo seleccionado en el campo; un doble clic sobre un archivo hace lo mismo",
+      "pickFirst": "Haga clic primero en un archivo.",
+      "titles": {
+        "level": "Elegir una escena",
+        "script": "Elegir un script",
+        "texture": "Elegir una imagen",
+        "model": "Elegir un modelo 3D",
+        "audio": "Elegir un sonido",
+        "video": "Elegir un vídeo",
+        "data": "Elegir datos",
+        "text": "Elegir un texto",
+        "gui": "Elegir una interfaz",
+        "inputMap": "Elegir un mapa de controles",
+        "animationGraph": "Elegir un grafo de animación",
+        "levelSequence": "Elegir una secuencia",
+        "foliageType": "Elegir un tipo de follaje",
+        "material": "Elegir un material",
+        "particleSystem": "Elegir un sistema de partículas",
+        "dataTable": "Elegir una tabla de datos",
+        "skybox": "Elegir una skybox",
+        "hlodLayer": "Elegir una capa HLOD",
+        "physicsAsset": "Elegir un asset físico",
+        "pawn": "Elegir un peón",
+        "other": "Elegir un archivo"
+      },
+      "anyFile": "Elegir un archivo"
+    }
   },
   "fileInfo": {
     "title": "Información sobre {{name}}",

@@ -1,0 +1,374 @@
+import { withoutKey } from '@shared/collections'
+import { isPlainRecord } from '@shared/guards'
+import { conjugate, DEG, fromAxisAngle, multiply, rotate } from '@shared/vec3'
+import { SEATED_ARM_FIELDS, type CharacterFields } from './level'
+import { CAPSULE_FIELDS, isArmField, isPartField } from './pawnParts'
+
+/**
+ * Scenes and projects written before the player's settings became the engine's character fields
+ * (`player.character`, `engine.schema` objects=character), and scenes whose vehicle or aeroplane was
+ * the player's rather than the actor's own: brought to them as they are read — raw JSON, before
+ * the schema drops what it no longer names.
+ */
+
+type Raw = Record<string, unknown>
+
+// The numbers below are what scenes played when they were written, kept as they were whatever the
+// templates and the engine's defaults become: an old scene keeps playing as it did.
+
+/** Each field the player held of its own, as the engine's character field it is, in its units. */
+const LEGACY_FIELDS: Record<string, { field: string; scale?: number }> = {
+  walkSpeed: { field: 'walkSpeed' },
+  jumpSpeed: { field: 'jumpSpeed' },
+  jumps: { field: 'jumpMaxCount' },
+  eyeHeight: { field: 'eyeHeight' },
+  capsuleHeight: { field: 'capsuleHeight' },
+  capsuleRadius: { field: 'capsuleRadius' },
+  stepHeight: { field: 'stepHeight' },
+  airControl: { field: 'airControl' },
+  // Degrees then, the engine's radians now.
+  maxSlope: { field: 'maxSlope', scale: DEG },
+  minPitch: { field: 'minPitch', scale: DEG },
+  maxPitch: { field: 'maxPitch', scale: DEG },
+}
+
+/**
+ * A player (a scene's `settings.player`, a project's `game.player`, a patch of either) with the
+ * fields it held of its own moved into `character`; a field given null stays null there, the
+ * patch's « back to the default ». What it holds already in `character` wins.
+ */
+export function upgradedPlayer(player: unknown): unknown {
+  if (!isPlainRecord(player)) return player
+  const character: Raw = {}
+  const rest: Raw = {}
+  for (const [key, value] of Object.entries(player)) {
+    const legacy = LEGACY_FIELDS[key]
+    if (!legacy) rest[key] = value
+    else if (value === null) character[legacy.field] = null
+    else if (typeof value === 'number') character[legacy.field] = value * (legacy.scale ?? 1)
+  }
+  const own = isPlainRecord(player.character) ? player.character : {}
+  const merged = { ...character, ...own }
+  return Object.keys(merged).length > 0 ? { ...rest, character: merged } : rest
+}
+
+/** How every scene moved before game modes, the project's since (`gameMode.ts`). */
+export const LEGACY_MOVES: CharacterFields = { walkSpeed: 6, jumpSpeed: 4.2, jumpMaxCount: 1 }
+
+/** The Player Start a scene begins at, as `playerStartOf` reads it, on the raw actors. */
+function startOf(actors: Raw[], label: unknown): Raw | undefined {
+  const starts = actors.filter(actor => actor.kind === 'playerStart')
+  const labelled = label ? starts.find(start => start.label === label) : undefined
+  return labelled ?? starts[0]
+}
+
+/** One of a raw actor's transform's triples (`position`, `rotation`, `scale`), else `none`. */
+function tripleOf(actor: Raw, key: string, none: number): [number, number, number] {
+  const triple = isPlainRecord(actor.transform) ? actor.transform[key] : undefined
+  const at = (axis: number) =>
+    Array.isArray(triple) && triple.length === 3 ? Number(triple[axis]) || none : none
+  return [at(0), at(1), at(2)]
+}
+
+const AXES = [
+  { x: 1, y: 0, z: 0 },
+  { x: 0, y: 1, z: 0 },
+  { x: 0, y: 0, z: 1 },
+]
+
+/** `point`, in the Player Start's frame, in the frame of the first of `chain` — its parents up
+ *  to the start, nearest first —: through each one's place, turn (degrees, XYZ) and size. */
+function inFrameOf(chain: Raw[], point: [number, number, number]): [number, number, number] {
+  return chain.reduceRight((at, parent) => {
+    const position = tripleOf(parent, 'position', 0)
+    const turn = tripleOf(parent, 'rotation', 0)
+      .map((angle, axis) => fromAxisAngle(AXES[axis] ?? AXES[0], angle * DEG))
+      .reduce(multiply)
+    const scale = tripleOf(parent, 'scale', 1)
+    const back = rotate(
+      { x: at[0] - position[0], y: at[1] - position[1], z: at[2] - position[2] },
+      conjugate(turn),
+    )
+    return [back.x / scale[0], back.y / scale[1], back.z / scale[2]]
+  }, point)
+}
+
+/** `id`'s parents up to `start`, nearest first; null when `start` is not one of them. */
+function chainTo(actors: Raw[], id: unknown, start: unknown): Raw[] | null {
+  const byId = new Map(actors.map(actor => [actor.id, actor]))
+  const chain: Raw[] = []
+  for (let at = byId.get(byId.get(id)?.parentId); at; at = byId.get(at.parentId)) {
+    if (at.id === start) return chain
+    if (chain.includes(at)) return null
+    chain.push(at)
+  }
+  return null
+}
+
+const IDENTITY = { rotation: [0, 0, 0], scale: [1, 1, 1] }
+
+/**
+ * A scene on foot whose follow camera was numbers (`player.camera`: an arm `distance` back from a
+ * pivot `height` above the feet, tilted by `pitch` top down, trailing by `lag`, kept off walls by
+ * `collision`): the camera now stands where the Player Start's camera actor sits, so that actor
+ * is put where the arm put the camera — made, with its spring arm, under a start that held none —
+ * and the lag and the collision are the character's arm fields. A vehicle's or an aircraft's
+ * chase camera keeps its numbers.
+ */
+function seatedCamera(level: Raw, player: Raw): Raw {
+  const arm = player.camera
+  const mode = player.mode
+  if (!isPlainRecord(arm) || mode === 'vehicle' || mode === 'aircraft') return level
+  // Through the eyes, the numbers were never read: the camera actor stays where it was put.
+  if (mode === 'firstPerson') {
+    const settings = isPlainRecord(level.settings) ? level.settings : {}
+    return { ...level, settings: { ...settings, player: withoutKey(player, 'camera') } }
+  }
+  const actors = Array.isArray(level.actors) ? level.actors.filter(isPlainRecord) : []
+  const start = startOf(actors, player.start)
+  const kept = withoutKey(player, 'camera')
+  const character: Raw = isPlainRecord(player.character) ? { ...player.character } : {}
+  if (typeof arm.lag === 'number') character.armLagSpeed ??= arm.lag > 0 ? 1 / arm.lag : 0
+  if (typeof arm.collision === 'boolean') character.armCollision ??= arm.collision
+  const settled: Raw = Object.keys(character).length > 0 ? { ...kept, character } : kept
+  const settings = isPlainRecord(level.settings) ? level.settings : {}
+  const withPlayer = { ...level, settings: { ...settings, player: settled } }
+  if (!start) return withPlayer
+
+  const distance = Number(arm.distance) || 0
+  const height = Number(arm.height) || 0
+  const pitch = (typeof arm.pitch === 'number' ? arm.pitch : mode === 'topDown' ? -60 : 0) * DEG
+  // Behind the pivot along the look, the start's −Z ahead: up as the look tilts down.
+  const seat: [number, number, number] = [
+    0,
+    height - Math.sin(pitch) * distance,
+    Math.cos(pitch) * distance,
+  ]
+  const own = actors
+    .filter(actor => actor.kind === 'camera')
+    .map(camera => ({ camera, chain: chainTo(actors, camera.id, start.id) }))
+    .find(one => one.chain !== null)
+  if (own) {
+    // Its parents between it and the start stand it where they stand, turned and sized.
+    const local = inFrameOf(own.chain ?? [], seat)
+    const { camera } = own
+    const transform = isPlainRecord(camera.transform) ? camera.transform : IDENTITY
+    const moved = { ...camera, transform: { ...transform, position: local } }
+    return { ...withPlayer, actors: actors.map(actor => (actor === camera ? moved : actor)) }
+  }
+  const base = { visible: true, tags: [], components: [] }
+  const springArm = {
+    ...base,
+    id: `${String(start.id)}-arm`,
+    name: 'SpringArm',
+    kind: 'group',
+    parentId: start.id,
+    transform: { position: [0, 0, 0], ...IDENTITY },
+  }
+  const camera = {
+    ...base,
+    id: `${String(start.id)}-camera`,
+    name: 'Camera',
+    kind: 'camera',
+    parentId: springArm.id,
+    fov: 50,
+    main: false,
+    transform: { position: seat, ...IDENTITY },
+  }
+  return { ...withPlayer, actors: [...actors, springArm, camera] }
+}
+
+/** Jolt's own damping, which a driven or flown body kept until it took the engine's default. */
+const JOLT_DAMPING = { linear: 0.05, angular: 0.05 }
+/** Jolt's five forward gears, which a car drove with before it took the engine's six. */
+const JOLT_GEARS = [2.66, 1.78, 1.3, 1, 0.74]
+/** A lock of nothing, which the engine's angle refuses: a radius no turn reaches. */
+const STRAIGHT = 1e6
+
+const numberIn = (record: Raw, key: string): number | undefined =>
+  typeof record[key] === 'number' ? record[key] : undefined
+
+/**
+ * The car a scene's `player.vehicle` described, as the engine's vehicle fields of its body: its
+ * wheels' sizes were on the body's scale, its lock in degrees; it drove Jolt's gearbox.
+ */
+function carOf(vehicle: Raw, pawn: Raw): Raw {
+  const transform = isPlainRecord(pawn.transform) ? pawn.transform : IDENTITY
+  const scale = Array.isArray(transform.scale) ? transform.scale.map(Number) : [1, 1, 1]
+  const radius = numberIn(vehicle, 'wheelRadius')
+  const width = numberIn(vehicle, 'wheelWidth')
+  const lock = numberIn(vehicle, 'maxSteerAngle')
+  const travel = numberIn(vehicle, 'suspensionLength')
+  const torque = numberIn(vehicle, 'maxTorque')
+  return {
+    kind: 'car',
+    wheels: Array.isArray(vehicle.wheels) ? vehicle.wheels : [],
+    ...(radius !== undefined && { wheelRadius: radius * Math.abs(scale[1] ?? 1) }),
+    ...(width !== undefined && { wheelWidth: width * Math.abs(scale[0] ?? 1) }),
+    ...(lock !== undefined &&
+      (lock > 0 ? { maxSteerAngle: lock * DEG } : { turnRadius: STRAIGHT })),
+    ...(travel !== undefined && { suspensionTravel: travel }),
+    ...(torque !== undefined && { maxTorque: torque }),
+    ...(typeof vehicle.drive === 'string' && { drive: vehicle.drive }),
+    gears: JOLT_GEARS,
+  }
+}
+
+/**
+ * A scene of version 3, whose vehicle (`player.vehicle`) and aeroplane (`player.aircraft`) were
+ * the player's: they are the pawn's own now, a vehicle among its engine fields and an aeroplane
+ * its `aircraft`, and a body driven or flown keeps the damping the game gave it.
+ */
+function machinesOnPawn(level: Raw): Raw {
+  const settings = isPlainRecord(level.settings) ? level.settings : {}
+  const player = isPlainRecord(settings.player) ? settings.player : {}
+  const { vehicle, aircraft, ...rest } = player
+  const next = { ...level, version: 4, settings: { ...settings, player: rest } }
+  const actors = Array.isArray(level.actors) ? level.actors : []
+  const pawn = actors.find(
+    (actor): actor is Raw =>
+      isPlainRecord(actor) && actor.kind === 'mesh' && actor.name === player.pawn,
+  )
+  const played = player.mode === 'vehicle' || player.mode === 'aircraft'
+  if (!pawn || (!played && vehicle === undefined && aircraft === undefined)) return next
+  const engine = isPlainRecord(pawn.engine) ? pawn.engine : {}
+  const physics = isPlainRecord(engine.physics) ? engine.physics : {}
+  const flown = isPlainRecord(aircraft) || player.mode === 'aircraft'
+  const moved: Raw = {
+    ...pawn,
+    ...(flown &&
+      !isPlainRecord(pawn.aircraft) && { aircraft: isPlainRecord(aircraft) ? aircraft : {} }),
+    engine: {
+      ...engine,
+      ...(isPlainRecord(vehicle) &&
+        !isPlainRecord(engine.vehicle) && { vehicle: carOf(vehicle, pawn) }),
+      ...(played &&
+        physics.damping === undefined && { physics: { ...physics, damping: JOLT_DAMPING } }),
+    },
+  }
+  return { ...next, actors: actors.map(actor => (actor === pawn ? moved : actor)) }
+}
+
+/** A raw scene of an earlier version as this one reads it, before the schema checks it. */
+export function upgradedLevel(level: unknown): unknown {
+  if (!isPlainRecord(level)) return level
+  const onFoot = level.version === 1 || level.version === 2 ? characterOf(level) : level
+  const driven = onFoot.version === 3 ? machinesOnPawn(onFoot) : onFoot
+  return driven.version === 4 ? partsOfScene(driven) : driven
+}
+
+const SPRING_ARM_NAME = /^spring ?arm$/i
+const CAPSULE_NAME = /^capsule$/i
+
+const positionOf = (actor: Raw): [number, number, number] => tripleOf(actor, 'position', 0)
+
+/** Whether a raw transform neither turns nor sizes: its frame is its parent's, moved. */
+function unturned(actor: Raw): boolean {
+  const [rx, ry, rz] = tripleOf(actor, 'rotation', 0)
+  const [sx, sy, sz] = tripleOf(actor, 'scale', 1)
+  return rx === 0 && ry === 0 && rz === 0 && sx === 1 && sy === 1 && sz === 1
+}
+
+const withPosition = (actor: Raw, position: [number, number, number]): Raw => {
+  const transform = isPlainRecord(actor.transform) ? actor.transform : IDENTITY
+  return { ...actor, transform: { ...transform, position } }
+}
+
+/** `fields` split into those `keep` takes and the rest. */
+function split(fields: Raw, keep: (field: string) => boolean): [Raw, Raw] {
+  const taken: Raw = {}
+  const rest: Raw = {}
+  for (const [field, value] of Object.entries(fields)) (keep(field) ? taken : rest)[field] = value
+  return [taken, rest]
+}
+
+/**
+ * Raw actors of a pawn, or of a scene, laid before a pawn's parts were actors of their own: a
+ * group named SpringArm holding a camera becomes a spring arm whose socket is where the camera
+ * stood — the arm raised to the camera's height when it neither turns nor sizes, so its origin,
+ * where it swings, stands at the eye as the engine swings it, its length the camera's distance
+ * back, its offset the rest —, the camera at its socket at 0 and anything else under it kept
+ * where it stood; a group named Capsule holding the body's look (a model, a shape) becomes the
+ * pawn's capsule. Each takes
+ * the character fields of `fields` that are its own (`isPartField`): what a game mode set for the
+ * body that played. Every actor stays where it stood in the world.
+ */
+export function partsOf(actors: readonly unknown[], fields: Raw): unknown[] {
+  const records = actors.filter(isPlainRecord)
+  const [armFields] = split(
+    fields,
+    field => isArmField(field) && !SEATED_ARM_FIELDS.includes(field),
+  )
+  const [capsuleFields] = split(fields, field => CAPSULE_FIELDS.includes(field))
+  const childrenOf = (id: unknown) => records.filter(actor => actor.parentId === id)
+  const moved = new Map<Raw, Raw>()
+  for (const group of records) {
+    if (group.kind !== 'group' || typeof group.name !== 'string') continue
+    const children = childrenOf(group.id)
+    const looks = children.some(child => child.kind === 'model' || child.kind === 'mesh')
+    if (CAPSULE_NAME.test(group.name) && looks) {
+      moved.set(group, { ...group, kind: 'bodyCapsule', character: capsuleFields })
+      continue
+    }
+    const camera = children.find(child => child.kind === 'camera')
+    if (!SPRING_ARM_NAME.test(group.name) || !camera) continue
+    const [x, y, z] = positionOf(camera)
+    // Raised to the camera's height in the group's parent frame, which an unturned group shares.
+    const raise = unturned(group) ? y : 0
+    const offset: [number, number, number] = [x, y - raise, Math.min(0, z)]
+    const socket: [number, number, number] = [x, y - raise, Math.max(0, z) + Math.min(0, z)]
+    const [gx, gy, gz] = positionOf(group)
+    const character = { armLength: Math.max(0, z), armOffset: offset, ...armFields }
+    moved.set(group, {
+      ...withPosition(group, [gx, gy + raise, gz]),
+      kind: 'springArm',
+      character,
+    })
+    for (const child of children) {
+      const [cx, cy, cz] = positionOf(child)
+      moved.set(
+        child,
+        withPosition(child, [cx - socket[0], cy - raise - socket[1], cz - socket[2]]),
+      )
+    }
+  }
+  return actors.map(actor => (isPlainRecord(actor) ? (moved.get(actor) ?? actor) : actor))
+}
+
+/**
+ * A scene of version 4: its pawn's parts as actors (`partsOf`), the arm and capsule fields of its
+ * own game mode moved onto them, and taken away from it in any case — a game mode holds them no
+ * more; a scene playing a pawn file keeps the pawn's own.
+ */
+function partsOfScene(level: Raw): Raw {
+  const settings = isPlainRecord(level.settings) ? level.settings : {}
+  const player = isPlainRecord(settings.player) ? settings.player : {}
+  const character = isPlainRecord(player.character) ? player.character : {}
+  const [own, kept] = split(character, isPartField)
+  const actors = Array.isArray(level.actors) ? partsOf(level.actors, own) : level.actors
+  const { character: _old, ...rest } = player
+  const next = Object.keys(kept).length > 0 ? { ...rest, character: kept } : rest
+  return { ...level, version: 5, actors, settings: { ...settings, player: next } }
+}
+
+/** A scene of version 1 or 2: its player's moves, body and look as the character's fields. */
+function characterOf(level: Raw): Raw {
+  const settings = isPlainRecord(level.settings) ? level.settings : {}
+  const said = isPlainRecord(settings.player) ? settings.player : {}
+  // A scene of version 1 holds outright what it played, whatever its project plays now.
+  const first = level.version === 1
+  const read = upgradedPlayer(first ? { mode: 'firstPerson', ...said } : said)
+  const own = isPlainRecord(read) && isPlainRecord(read.character) ? read.character : {}
+  const player =
+    first && isPlainRecord(read) ? { ...read, character: { ...LEGACY_MOVES, ...own } } : read
+  const upgraded = {
+    ...level,
+    version: 3,
+    settings: {
+      ...settings,
+      ...(first && settings.gui === undefined ? { gui: [] } : {}),
+      player,
+    },
+  }
+  return isPlainRecord(player) ? seatedCamera(upgraded, player) : upgraded
+}

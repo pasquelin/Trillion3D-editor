@@ -100,11 +100,7 @@
       }
     },
     "asset": {
-      "none": "Nenhum arquivo",
-      "missing": "Arquivo não encontrado",
-      "browse": "Procurar",
-      "browseHint": "Abre a janela que mostra os arquivos do projeto que esta coluna recebe",
-      "clear": "Remover o arquivo"
+      "none": "Nenhum arquivo"
     }
   }
 }

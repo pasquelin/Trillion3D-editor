@@ -5,7 +5,14 @@ import { asMarker, shadowless, solid } from './markerPaint'
 // AI Desktop Studio's `cameraBody` (`engines/scene/threeFactory.ts`), on the engine's meshes.
 
 /** Metres. A camera about the size of a hand, so it neither hides the set nor disappears in it. */
-const CAMERA_BODY = { width: 0.24, height: 0.2, depth: 0.36 }
+export const CAMERA_BODY = { width: 0.24, height: 0.2, depth: 0.36 }
+/** The hood at the end of the lens: its widest radius, its depth, how far ahead of the body. */
+const HOOD = { radius: 0.1, depth: 0.05, ahead: 0.16 }
+/** How far ahead of its centre the camera reaches, at its hood, and how wide that front is. */
+export const CAMERA_FRONT = {
+  reach: CAMERA_BODY.depth / 2 + HOOD.ahead + HOOD.depth / 2,
+  radius: HOOD.radius,
+}
 
 /** Every body built, to be found again under the level when the theme changes. */
 const built = new WeakSet<Object3D>()
@@ -30,9 +37,9 @@ export function cameraBody(engine: Engine, fill: string, edge: string): Object3D
   lens.rotation.x = Math.PI / 2
   lens.position.z = -CAMERA_BODY.depth / 2 - 0.06
 
-  const hood = solid(engine, g.cylinder(0.1, 0.085, 0.05, 16), fill, edge)
+  const hood = solid(engine, g.cylinder(HOOD.radius, 0.085, HOOD.depth, 16), fill, edge)
   hood.rotation.x = Math.PI / 2
-  hood.position.z = -CAMERA_BODY.depth / 2 - 0.16
+  hood.position.z = -CAMERA_BODY.depth / 2 - HOOD.ahead
 
   const magazine = solid(engine, g.cylinder(0.09, 0.09, 0.05, 16), fill, edge)
   // Standing on its edge across the body, which is how a film magazine sits.

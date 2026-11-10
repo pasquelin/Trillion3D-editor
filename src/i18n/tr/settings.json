@@ -273,15 +273,6 @@
     "gameMode": {
       "help": "Başka türlü karar vermeyen her sahnenin nasıl oynandığı: gözleriyle görülen yürüyen bir gövde, arkadan ya da yukarıdan. Araç ve uçak, bir sahnenin bir aktörünü sürer: bunlar “Bu sahne” bölümünde seçilir."
     },
-    "gameWalkSpeed": {
-      "help": "Yürüyen oyuncunun hızı; kendi hızı olmayan her sahnede geçerlidir."
-    },
-    "gameJumpSpeed": {
-      "help": "Bir zıplamanın başladığı yukarı yönlü hız, kendi hızı olmayan her sahnede: 4,2 m/s, Dünya’nın çekiminde yaklaşık 0,9 m yükselir."
-    },
-    "gameJumps": {
-      "help": "Oyuncunun yere tekrar değmeden önce art arda yaptığı zıplama sayısı; başka türlü karar vermeyen her sahnede: 1 tek zıplama, 2 çift zıplama."
-    },
     "gameGui": {
       "help": "Başka bir tane seçmeyen her sahnenin başında üstüne çizilen arayüz: örneğin oyunun HUD’u. Bir menü sahnesi kendi arayüzünü “Bu sahne” bölümünde seçer."
     },

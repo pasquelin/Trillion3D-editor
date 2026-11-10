@@ -59,9 +59,7 @@
       "notifyDefault": "Ereignis",
       "graph": "Graph",
       "graphHint": "Der Animationsgraph, den das Modell abspielt: seine Zustände, Übergänge und Parameter wählen den Clip anhand dessen aus, was der Charakter tut.",
-      "noGraph": "Keiner",
-      "openGraph": "Animationsgraph öffnen",
-      "openGraphHint": "Öffnet diesen Animationsgraphen im Animationsgraph-Editor"
+      "noGraph": "Keiner"
     },
     "document": {
       "tools": "Modellwerkzeuge",
@@ -246,7 +244,7 @@
       "paramHint": "Die Zahl, entlang derer die Clips angeordnet sind, zum Beispiel die Geschwindigkeit.",
       "sampleAt": "Wert",
       "sampleAtHint": "Der Parameterwert, bei dem dieser Clip allein abgespielt wird; zwischen zwei Werten mischen sich beide Clips.",
-      "sampleClipHint": "Der Clip, der bei diesem Wert abgespielt wird: ein Clip des Modells über seinen Namen oder eine Datei des Projekts über ihren Pfad.",
+      "sampleClipHint": "Der Clip, der bei diesem Wert abgespielt wird: ein Clip des Modells über seinen Namen oder eine Bewegungsdatei des Projekts, aus der Liste gewählt.",
       "removeSample": "Diesen Clip aus der Mischung entfernen",
       "addSample": "Einen Clip zur Mischung hinzufügen",
       "markerAt": "Position",

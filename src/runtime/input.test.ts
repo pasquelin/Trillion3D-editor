@@ -104,21 +104,4 @@ describe('createInput', () => {
     expect(input.button('handBrake')).toBe(false)
     expect(input.axis('KeyS', 'KeyW')).toBe(1)
   })
-
-  it('keeps a withheld key from the page, and hands it on only as the game feeds it', () => {
-    const { input } = setup()
-    const heard: string[] = []
-    const listen = (event: KeyboardEvent) => heard.push(`${event.type} ${event.code}`)
-    document.addEventListener('keydown', listen)
-    input.withhold(['KeyW'])
-    key('keydown', 'KeyW', 'w')
-    key('keydown', 'KeyE', 'e')
-    input.feed('keydown', 'KeyW')
-    document.removeEventListener('keydown', listen)
-    expect(heard).toEqual(['keydown KeyE', 'keydown KeyW'])
-    // The scripts read the real key, never the fed one.
-    expect(input.down('KeyW')).toBe(true)
-    input.feed('keydown', 'KeyS')
-    expect(input.down('KeyS')).toBe(false)
-  })
 })

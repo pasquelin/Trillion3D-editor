@@ -56,7 +56,8 @@
       "project": "Proyek",
       "skybox": "Skybox",
       "hlodLayer": "Lapisan HLOD",
-      "physicsAsset": "Aset fisika"
+      "physicsAsset": "Aset fisika",
+      "pawn": "Bidak"
     },
     "trashEmpty": "Tong sampah kosong.",
     "menu": {
@@ -158,7 +159,8 @@
         "dataTable": "Tabel data",
         "other": "File lainnya",
         "skybox": "Langit",
-        "hlodLayer": "Lapisan HLOD"
+        "hlodLayer": "Lapisan HLOD",
+        "pawn": "Bidak-bidak"
       }
     },
     "collections": {
@@ -220,7 +222,8 @@
       "material": "Material dan instans material yang dipakai mesh; masing-masing dibuka di editor material",
       "particleSystem": "Sistem partikel: api, asap, percikan… sebuah aktor efek partikel memutarnya di adegan",
       "skybox": "Langit: sebuah gambar atau video 360°, matahari dan penyesuaian warnanya; masing-masing dibuka di editornya sendiri, dan klik ganda pada gambar yang disimpan di sini menjadikannya langit",
-      "hlodLayer": "Lapisan HLOD: resep model sederhana yang menggantikan objek jauh; masing-masing terbuka di tab-nya sendiri"
+      "hlodLayer": "Lapisan HLOD: resep model sederhana yang menggantikan objek jauh; masing-masing terbuka di tab-nya sendiri",
+      "pawn": "Bidak: yang dimainkan pemain — karakter atau kendaraan —, dengan kamera dan skripnya; masing-masing terbuka di tab sendiri, tempat ia diedit seperti adegan"
     },
     "importing": {
       "writing": "Menulis…",
@@ -275,8 +278,6 @@
   },
   "assets": {
     "sendTo": "Kirim ke",
-    "pickFor": "Pilih untuk {{name}}",
-    "pickSearch": "Filter menurut nama…",
     "pickEmpty": "Tidak ada item jenis ini dalam proyek.",
     "pickCancel": "Batalkan",
     "badge": {
@@ -312,7 +313,74 @@
     "fetch": "Unduh",
     "fetchBarHint": "Mengunduh aset yang dipilih ke proyek yang terbuka, disimpan seperti hasil pembuatan: model di Models, tekstur di Materials, langit di Skyboxes, video di Video, suara di Audio, gambar lain di Images",
     "fetchNoneHint": "Pilih dulu satu atau beberapa aset (klik, ⌘, atau Shift): tombol ini mengunduhnya ke proyek",
-    "noKey": "Tambahkan kunci API Anda untuk melihat apa yang sudah dihasilkan akun Anda."
+    "noKey": "Tambahkan kunci API Anda untuk melihat apa yang sudah dihasilkan akun Anda.",
+    "field": {
+      "none": "Tidak ada",
+      "missing": "{{name}} (tidak ditemukan)",
+      "missingHint": "{{path}} tidak lagi ada di proyek: pilih file lain, atau kembalikan file ini ke tempatnya semula.",
+      "choose": "Pilih file",
+      "chooseHint": "Membuka daftar file yang diterima kolom ini; klik dua kali membuka file yang dipegangnya di tabnya",
+      "search": "Cari file",
+      "searchHint": "Menampilkan file yang nama atau jalurnya memuat setiap kata yang diketik; ↑ ↓ berpindah antarfile, Enter memilihnya, Esc menutup",
+      "noneHint": "Mengosongkan kolom ini, tanpa menyentuh file apa pun",
+      "usedInScene": "Di adegan",
+      "recent": "Terbaru",
+      "allFiles": "Semua file",
+      "noneOfKind": "Proyek tidak memiliki file jenis ini.",
+      "nothingFound": "Tidak ada file yang cocok.",
+      "browse": "Jelajahi…",
+      "browseHint": "Membuka jendela dengan semua file yang diterima kolom ini, dikelompokkan menurut folder dan jenis, sebagai ubin atau daftar",
+      "take": "Gunakan pilihan",
+      "takeHint": "Memasukkan file yang dipilih di Content Browser ke kolom ini",
+      "takeNothing": "Pilih dulu file di Content Browser.",
+      "takeRefused": "File yang dipilih di Content Browser bukan file yang diterima kolom ini.",
+      "takeHeld": "Kolom ini sudah berisi file yang dipilih.",
+      "reveal": "Tampilkan di Content Browser",
+      "revealHint": "Membuka Content Browser di folder file ini, dengan file yang dipilih",
+      "open": "Buka",
+      "openHint": "Membuka file ini di tabnya, seperti klik dua kali di Content Browser",
+      "clear": "Kosongkan",
+      "clearHint": "Mengeluarkan file dari kolom ini, tanpa menyentuh file itu sendiri",
+      "emptyReason": "Kolom ini tidak berisi file.",
+      "missingReason": "File ini tidak lagi ada di proyek.",
+      "mixedReason": "Elemen yang dipilih berisi file yang berbeda.",
+      "notFileReason": "Pilihan ini bukan file proyek."
+    },
+    "picker": {
+      "folders": "Folder",
+      "allFoldersHint": "Menampilkan file dari semua folder",
+      "folderHint": "Menampilkan file di {{folder}} dan subfolder-subfolder-nya",
+      "typeHint": "Hanya menampilkan file jenis ini",
+      "nothingFound": "Tidak ada file yang cocok dengan pencarian atau filter.",
+      "cancelHint": "Menutup jendela tanpa mengubah kolom",
+      "choose": "Pilih",
+      "chooseHint": "Memasukkan file yang dipilih ke kolom; klik dua kali pada file melakukan hal yang sama",
+      "pickFirst": "Klik dulu sebuah file.",
+      "titles": {
+        "level": "Pilih adegan",
+        "script": "Pilih skrip",
+        "texture": "Pilih sebuah gambar",
+        "model": "Pilih model 3D",
+        "audio": "Pilih suara",
+        "video": "Pilih video",
+        "data": "Pilih data",
+        "text": "Pilih teks",
+        "gui": "Pilih antarmuka",
+        "inputMap": "Pilih peta kontrol",
+        "animationGraph": "Pilih graf animasi",
+        "levelSequence": "Pilih sekuens",
+        "foliageType": "Pilih jenis vegetasi",
+        "material": "Pilih material",
+        "particleSystem": "Pilih sistem partikel",
+        "dataTable": "Pilih tabel data",
+        "skybox": "Pilih skybox",
+        "hlodLayer": "Pilih lapisan HLOD",
+        "physicsAsset": "Pilih physics asset",
+        "pawn": "Pilih pawn",
+        "other": "Pilih file"
+      },
+      "anyFile": "Pilih file"
+    }
   },
   "fileInfo": {
     "title": "Informasi tentang {{name}}",

@@ -4,7 +4,6 @@ import { UiIcon } from '@/components/UiIcon'
 import { cn } from '@/helpers/cn'
 import { useSeenParent } from '@/hooks/useSeenParent'
 import { assetKindOf } from '@/model/project'
-import { basename } from '@/vfs/types'
 import { fileInk, KIND_ICON } from './kindStyle'
 import { isClearThumbnail } from './thumbnails'
 import { useThumbnail } from './useThumbnail'
@@ -38,11 +37,3 @@ export function FilePicture({ path }: { path: string }) {
     </>
   )
 }
-
-/** A project file as a choice of a `SelectField`: its name, its picture, its whole path to read. */
-export const fileChoice = (path: string, label = basename(path)) => ({
-  value: path,
-  label,
-  picture: <FilePicture path={path} />,
-  tip: path,
-})

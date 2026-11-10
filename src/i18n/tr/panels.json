@@ -40,6 +40,8 @@
       "playerStart": "Oyun başladığında oyuncunun belirdiği yer",
       "trigger": "Oyuncu içine girdiğinde betiklere haber veren görünmez bir kutu",
       "camera": "Bir bakış açısı; ana kamera oyunu oyuncu olmadan başlatır",
+      "springArm": "Piyonun kamerasının asılı olduğu kol: kamerayı geride tutar ve bir duvarın önünde yaklaştırır",
+      "bodyCapsule": "Fiziğin tuttuğu haliyle piyonun gövdesi: yürür, çarpar ve kendi boyunda düşer",
       "group": "Diğer aktörleri bir arada tutup taşımak için boş bir aktör",
       "sphere": "Pürüzsüz bir küre, 48 × 24 segmentli",
       "plane": "Her iki yüzünden de görünen düz bir dikdörtgen",
@@ -165,8 +167,51 @@
   "gameMode": {
     "project": "Proje (tüm sahneler)",
     "scene": "Bu sahne: {{name}}",
+    "pawn": "Piyon",
+    "pawnNone": "Yok (yalnızca başlangıç)",
+    "pawnHint": "Oyuncunun yönettiği şey: projenin bir piyonu (Pawns/…); gövdesi, kamera koluyla ve betikleriyle bir kez tanımlanır ve sahnenin başladığı Oyuncu başlangıcında belirir. Aç düğmesi ya da satıra çift tıklama, piyonu düzenlemek için kendi sekmesinde açar.",
     "clearSaveTitle": "Kaydedilmiş oyun verileri silinsin mi?",
-    "clearSaveMessage": "Oyun, burada düzenleyicide, komut dosyalarının game.saved içinde tuttuğu her şeyi unutacak. Bu geri alınamaz. Dışa aktarılan oyun kendi kaydını oyuncularının yanında tutar."
+    "clearSaveMessage": "Oyun, burada düzenleyicide, komut dosyalarının game.saved içinde tuttuğu her şeyi unutacak. Bu geri alınamaz. Dışa aktarılan oyun kendi kaydını oyuncularının yanında tutar.",
+    "groups": {
+      "walking": "Yürüme",
+      "jumping": "Zıplama ve düşme",
+      "body": "Gövde",
+      "view": "Görünüm",
+      "crouching": "Eğilme",
+      "swimming": "Yüzme ve uçma",
+      "simulation": "Simülasyon",
+      "other": "Diğer"
+    },
+    "groupHints": {
+      "walking": "Gövdenin zeminde nasıl hareket ettiği: hız, ivme, fren, basamaklar ve eğimler, ve nasıl döndüğü.",
+      "jumping": "Oyuncunun kaç kez ve ne kadar yükseğe zıpladığı, havada ne kadar kontrol tuttuğu ve nasıl düştüğü.",
+      "body": "Ortama değen kapsül, motor için göz yüksekliği ve gövdenin ağırlığı.",
+      "view": "Farenin ne yaptığı: hassasiyeti, bakışın yukarı ve aşağı ne kadar gittiği, koşarken ve inerken gözün hareketi.",
+      "crouching": "Oyuncunun eğilip eğilemediği ve eğilmişken boyutu ile hızı.",
+      "swimming": "Gövdenin suda nasıl yüzdüğü ve havada nasıl uçtuğu.",
+      "simulation": "Hareket hesabının küçük adımlara nasıl bölündüğü: nadiren değiştirilir.",
+      "other": "Motorun eklediği ve henüz hiçbir grubun sınıflandırmadığı karakter ayarları."
+    },
+    "turnSpeed": "Gövde dönüşü (°/s)",
+    "turnSpeedHint": "Gövdenin yürüdüğü yöne veya birinci kişi görünümde oyuncunun baktığı yöne saniyede kaç derece ile döndüğü. 0 gövdeyi başlangıçtaki gibi bırakır.",
+    "chase": {
+      "title": "Takip kamerası",
+      "description": "Sürülen araca veya uçurulan uçağa uyan kamera: üzerinde asılı, burnunun arkasında kalan bir kol.",
+      "fields": {
+        "distance": "Mesafe (m)",
+        "height": "Yükseklik (m)",
+        "pitch": "Sabit eğim (°)",
+        "lag": "Gecikme (s)",
+        "collision": "Çarpışma"
+      },
+      "hints": {
+        "distance": "Kameranın nişan aldığı noktanın arkasında, makinenin burnu boyunca kaç metre durduğu.",
+        "height": "Kameranın nişan aldığı ve kolun etrafında döndüğü noktanın, makinenin merkezinin üstündeki yüksekliği, metre cinsinden.",
+        "pitch": "Sabit tutulan bir görüş eğimi, derece cinsinden; aşağı bakarken negatif. Boşsa kamera makinenin burnunun eğimini alır.",
+        "lag": "Kameranın makineye yetişmek için geçirdiği saniye; 0 onu tam arkasına yapıştırır.",
+        "collision": "İşaretliyse makine ile kamera arasındaki bir duvar, kameranın asla arkasına geçmemesi için kamerayı yaklaştırır."
+      }
+    }
   },
   "environment": {
     "debug": "Tanılama",

@@ -69,6 +69,7 @@ export type CommandId =
   | 'particleSystem.new'
   | 'dataTable.new'
   | 'hlodLayer.new'
+  | 'pawn.new'
   | 'script.new'
   | 'script.check'
   | 'game.export'

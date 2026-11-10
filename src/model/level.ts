@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { CLIP_SPEED } from '@shared/domain/sceneModel'
 import { LevelFoliage } from './foliage'
 import { LevelLandscape } from './landscape'
+import { upgradedLevel } from './levelUpgrade'
 import { AmbientZone, Attenuation, Reverb, SoundGroup } from './sound'
 import { LevelWorld } from './world'
 
@@ -18,9 +19,11 @@ export const LEVEL_FORMAT = 't3d-level'
  * 2: a scene's player mode, moves and interfaces left out are its project's game mode
  * (`gameMode.ts`). 1, every scene written before: left out, they were first person, the moves
  * below and no interface — and are read so (`parseLevel`), so an old scene plays as it was
- * written wherever it lands, an import into a project of another mode included.
+ * written wherever it lands, an import into a project of another mode included. 5: a pawn's
+ * spring arm and capsule are actors of their own (`springArm`, `bodyCapsule`), holding the
+ * settings a game mode held before.
  */
-export const LEVEL_VERSION = 2
+export const LEVEL_VERSION = 5
 
 export const Vec3 = z.tuple([z.number(), z.number(), z.number()])
 export type Vec3 = z.infer<typeof Vec3>
@@ -221,12 +224,14 @@ export const Component = z.object({
 export type Component = z.infer<typeof Component>
 
 /** Engine fields set by name, beyond what the editor models: any writable field of the engine's
- *  Mesh (`object`), Material, Light, or physics body options (`physics`). See `engine.schema`. */
+ *  Mesh (`object`), Material, Light, physics body options (`physics`), or the vehicle a dynamic
+ *  body is (`vehicle`: its kind, its wheels and the machine's fields). See `engine.schema`. */
 export const EngineOverrides = z.object({
   object: z.record(z.string(), JsonValue).optional(),
   material: z.record(z.string(), JsonValue).optional(),
   light: z.record(z.string(), JsonValue).optional(),
   physics: z.record(z.string(), JsonValue).optional(),
+  vehicle: z.record(z.string(), JsonValue).optional(),
 })
 export type EngineOverrides = z.infer<typeof EngineOverrides>
 
@@ -260,6 +265,30 @@ export const EngineSettings = z.object({
   physics: z.record(z.string(), JsonValue).optional(),
 })
 export type EngineSettings = z.infer<typeof EngineSettings>
+
+/** An aeroplane's flight model (`runtime/aerodynamics.ts`), the editor's own: the engine has none. */
+export const AircraftSettings = z.object({
+  /** Newtons at full throttle. */
+  maxThrust: z.number().min(0),
+  /** Square metres of wing. */
+  wingArea: z.number().positive(),
+  /** Degrees of angle of attack past which the wing stops lifting. */
+  stallAngle: z.number().min(1).max(45),
+  /** How hard the control surfaces bite; 1 is a light aircraft. */
+  agility: z.number().min(0),
+  /** Drag coefficient of the airframe. */
+  drag: z.number().min(0).max(1),
+})
+export type AircraftSettings = z.infer<typeof AircraftSettings>
+
+/** A light aircraft's, which an aeroplane flies with where it sets none of its own. */
+export const AIRCRAFT_DEFAULTS: AircraftSettings = {
+  maxThrust: 12_000,
+  wingArea: 16,
+  stallAngle: 15,
+  agility: 1,
+  drag: 0.04,
+}
 
 const ActorBase = z.object({
   id: z.string().min(1),
@@ -305,6 +334,11 @@ export const MeshActor = ActorBase.extend({
   castShadow: z.boolean(),
   physics: PhysicsType,
   mass: z.number().positive().optional(),
+  aircraft: AircraftSettings.partial()
+    .optional()
+    .describe(
+      'An aeroplane: the flight model a dynamic body flies with when the aircraft mode plays it (maxThrust N, wingArea m², stallAngle degrees, agility, drag), each field absent the light aircraft’s; absent, it is no aeroplane',
+    ),
 })
 
 export const LightActor = ActorBase.extend({
@@ -401,6 +435,43 @@ export const CameraActor = ActorBase.extend({
 })
 
 const GroupActor = ActorBase.extend({ kind: z.literal('group') })
+
+/**
+ * A spring arm: the boom the player's camera hangs from. What hangs under it stands at its socket —
+ * its length behind its origin (+Z), moved by its offset (`socketOf`) — so a camera under it rests
+ * at 0 and looks back along it (−Z), at the origin the arm swings about. Its fields are the
+ * engine's character fields of its arm, by their engine names.
+ */
+const SpringArmActor = ActorBase.extend({
+  kind: z.literal('springArm'),
+  character: z
+    .record(z.string(), JsonValue)
+    .optional()
+    .describe(
+      'The engine character fields of the arm (engine.schema objects=character, arm…), by their engine names: armLength (metres from its origin back to its socket, +Z), armOffset ([x, y, z] metres moving the socket in its frame), armCollision (shortens so the camera stops before a wall), armProbeRadius (metres kept from it), armLagSpeed (how fast the camera catches up, per second; 0 no lag), armLagMaxDistance (metres it may trail; 0 no limit). The engine defaults where none is set',
+    ),
+  inheritPitch: z
+    .boolean()
+    .optional()
+    .describe(
+      'true (default): the arm tilts with the look up and down; false: it holds the tilt its camera stands at, as a top-down view does',
+    ),
+})
+
+/**
+ * The pawn's body as the physics holds it: the capsule the character walks and collides with, its
+ * origin its centre; what hangs under it (its model) rides it. Its fields are the engine's
+ * character fields of its size, by their engine names.
+ */
+const BodyCapsuleActor = ActorBase.extend({
+  kind: z.literal('bodyCapsule'),
+  character: z
+    .record(z.string(), JsonValue)
+    .optional()
+    .describe(
+      'The engine character fields of the body (engine.schema objects=character): capsuleHeight (metres, feet to top), capsuleRadius (metres). The engine defaults where none is set',
+    ),
+})
 
 /** Where the player's body appears when the game starts (`settings.player.mode`). Its children
  *  are the body's look and its camera's rest place: in play they travel with the body. */
@@ -662,6 +733,8 @@ export const Actor = z.discriminatedUnion('kind', [
   LightActor,
   CameraActor,
   GroupActor,
+  SpringArmActor,
+  BodyCapsuleActor,
   PlayerStartActor,
   TriggerActor,
   ModelActor,
@@ -718,7 +791,31 @@ export const OnFootMode = z.enum(['firstPerson', 'thirdPerson', 'topDown'])
 export const isOnFoot = (mode: PlayerMode | undefined): boolean =>
   mode === undefined || OnFootMode.safeParse(mode).success
 
-/** Where the play camera hangs off what is played, in every mode but first person. */
+/**
+ * The engine's character fields a project or a scene sets (`engine.schema` objects=character),
+ * by name, in the engine's own units; the engine's defaults where none is set. Checked against the
+ * schema by the engine as they are written (`character.ts`).
+ */
+export const CharacterFields = z.record(z.string(), JsonValue)
+export type CharacterFields = z.infer<typeof CharacterFields>
+
+/** The arm's length, offset and pitch: where the pawn's camera actor stands says them
+ *  (`armOfSeat`), so neither a row nor a setting does. */
+export const SEATED_ARM_FIELDS: readonly string[] = ['armLength', 'armOffset', 'armPitch']
+
+/** A number field of the character, as set; undefined where none is, or not a number. */
+export function characterNumber(
+  fields: CharacterFields | undefined,
+  field: string,
+): number | undefined {
+  const value = fields?.[field]
+  return typeof value === 'number' ? value : undefined
+}
+
+/** The mode a project that names none plays: through the eyes. */
+export const DEFAULT_PLAYER_MODE = 'firstPerson' satisfies PlayerMode
+
+/** Where a vehicle's or an aircraft's chase camera hangs off what is driven or flown. */
 export const PlayCamera = z.object({
   /** Metres from the aimed point back to the camera. */
   distance: z.number().min(0),
@@ -730,44 +827,11 @@ export const PlayCamera = z.object({
   lag: z.number().min(0).optional(),
   /** Whether a wall between the body and the camera pulls the camera in. */
   collision: z.boolean().optional(),
-  /** `look`: aimed where the player looks; `pawn`: kept behind the played actor's nose. */
-  follow: z.enum(['look', 'pawn']).optional(),
 })
 export type PlayCamera = z.infer<typeof PlayCamera>
 
-/** A car's running gear, on the `pawn` actor (its dynamic body). */
-export const VehicleSettings = z.object({
-  /** Names of the pawn's child meshes drawn as its wheels; those ahead of its centre steer. */
-  wheels: z.array(z.string()),
-  /** Metres. */
-  wheelRadius: z.number().positive(),
-  /** Metres. */
-  wheelWidth: z.number().positive(),
-  /** Metres of spring travel. */
-  suspensionLength: z.number().positive(),
-  /** Degrees. */
-  maxSteerAngle: z.number().min(0).max(60),
-  /** Newton-metres at full throttle. */
-  maxTorque: z.number().min(0),
-  /** Which wheels the engine turns. */
-  drive: z.enum(['all', 'front', 'rear']),
-})
-export type VehicleSettings = z.infer<typeof VehicleSettings>
-
-/** An aeroplane's flight model, on the `pawn` actor (its dynamic body). */
-export const AircraftSettings = z.object({
-  /** Newtons at full throttle. */
-  maxThrust: z.number().min(0),
-  /** Square metres of wing. */
-  wingArea: z.number().positive(),
-  /** Degrees of angle of attack past which the wing stops lifting. */
-  stallAngle: z.number().min(1).max(45),
-  /** How hard the control surfaces bite; 1 is a light aircraft. */
-  agility: z.number().min(0),
-  /** Drag coefficient of the airframe. */
-  drag: z.number().min(0).max(1),
-})
-export type AircraftSettings = z.infer<typeof AircraftSettings>
+/** A welded camera with no length: the pawn's own nose, 4 m back, as ADS's third person. */
+export const CHASE_DEFAULTS: PlayCamera = { distance: 4, height: 1.7 }
 
 /** The picture's own look: world members and effect passes the engine settings by field miss. */
 export const PostSettings = z.object({
@@ -821,36 +885,22 @@ export const LevelSettings = z.object({
    * are the project's game mode (`gameMode.ts`) wherever the scene holds none of its own.
    */
   player: z.object({
-    /** Metres a second; absent: the project's. */
-    walkSpeed: z.number().positive().optional(),
-    /** Metres a second; absent: the project's. */
-    jumpSpeed: z.number().positive().optional(),
-    /** Absent: the project's. */
-    jumps: z.number().int().min(1).max(5).optional(),
     /** Absent: the project's, first person in a project that names none. */
     mode: PlayerMode.optional(),
-    /** Metres from the feet to the eye. */
-    eyeHeight: z.number().positive().optional(),
-    /** Metres, the walking body's capsule from its feet to its top. */
-    capsuleHeight: z.number().positive().optional(),
-    /** Metres. */
-    capsuleRadius: z.number().positive().optional(),
-    /** Metres: the highest ledge climbed without a jump. */
-    stepHeight: z.number().min(0).optional(),
-    /** Degrees from level: the steepest floor stood on. */
-    maxSlope: z.number().min(0).max(89).optional(),
-    /** Share of the keys' push kept in the air, 0 to 1. */
-    airControl: z.number().min(0).max(1).optional(),
-    /** Degrees a second the body turns toward where it walks (third person, top down). */
+    character: CharacterFields.optional().describe(
+      'On foot: the engine character fields this scene sets over its project’s game mode (engine.schema objects=character: walk, jump, body, look, crouch, swim, fly, the follow camera’s lag and collision…), each in the engine’s units, radians for an angle; a field given null takes the project’s again. The spring arm’s length, offset and pitch are the Player Start’s camera actor’s place, not fields',
+    ),
+    /** Degrees a second the body turns toward where it walks, or looks in first person; absent,
+     *  the project's, else at once. */
     turnSpeed: z.number().min(0).optional(),
+    /** Vehicle and aircraft: the chase camera off the actor driven or flown. */
     camera: PlayCamera.optional(),
-    /** Vehicle and aircraft: the name of the actor driven or flown. */
+    /** Vehicle and aircraft: the name of the actor driven or flown, a vehicle or an aeroplane in
+     *  its own Details. */
     pawn: z.string().optional(),
     /** The label (tag) of the Player Start the game begins at; absent, or
      *  naming none, the first start. */
     start: z.string().optional(),
-    vehicle: VehicleSettings.optional(),
-    aircraft: AircraftSettings.optional(),
   }),
   /** Below this height the player respawns at the player start. */
   killZ: z.number(),
@@ -901,7 +951,13 @@ export type CameraBookmark = z.infer<typeof CameraBookmark>
 
 export const Level = z.object({
   format: z.literal(LEVEL_FORMAT),
-  version: z.union([z.literal(1), z.literal(LEVEL_VERSION)]),
+  version: z.union([
+    z.literal(1),
+    z.literal(2),
+    z.literal(3),
+    z.literal(4),
+    z.literal(LEVEL_VERSION),
+  ]),
   id: z.string(),
   name: z.string(),
   settings: LevelSettings,
@@ -934,36 +990,14 @@ export const DEFAULT_SETTINGS: LevelSettings = {
   killZ: -30,
 }
 
-/** What a scene of version 1 played where it said nothing, and a project says nothing still. */
-export const PLAYER_DEFAULTS = {
-  mode: 'firstPerson',
-  walkSpeed: 6,
-  jumpSpeed: 4.2,
-  jumps: 1,
-} satisfies Required<Pick<LevelSettings['player'], 'mode' | 'walkSpeed' | 'jumpSpeed' | 'jumps'>>
-
 /**
  * A level read from disk or from an agent: validated, with a readable reason when refused, and
- * brought to this version — a scene of version 1 holds outright what it played.
+ * brought to this version (`levelUpgrade.ts`): a scene of version 1 holds outright what it played.
  */
 export function parseLevel(
   input: unknown,
 ): { ok: true; level: Level } | { ok: false; error: string } {
-  const parsed = Level.safeParse(input)
+  const parsed = Level.safeParse(upgradedLevel(input))
   if (!parsed.success) return { ok: false, error: z.prettifyError(parsed.error) }
-  const level = parsed.data
-  if (level.version === LEVEL_VERSION) return { ok: true, level }
-  const { settings } = level
-  return {
-    ok: true,
-    level: {
-      ...level,
-      version: LEVEL_VERSION,
-      settings: {
-        ...settings,
-        player: { ...PLAYER_DEFAULTS, ...settings.player },
-        gui: settings.gui ?? [],
-      },
-    },
-  }
+  return { ok: true, level: parsed.data }
 }

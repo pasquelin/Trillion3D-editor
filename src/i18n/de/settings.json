@@ -273,15 +273,6 @@
     "gameMode": {
       "help": "Wie jede Szene gespielt wird, die nichts anderes bestimmt: ein gehender Körper, aus seinen Augen gesehen, von hinten oder von oben. Fahrzeug und Flugzeug steuern einen Akteur einer Szene: Sie werden im Abschnitt „Diese Szene“ gewählt."
     },
-    "gameWalkSpeed": {
-      "help": "Wie schnell der gehende Spieler ist, in jeder Szene, die keine eigene Geschwindigkeit hat."
-    },
-    "gameJumpSpeed": {
-      "help": "Die Aufwärtsgeschwindigkeit, mit der ein Sprung beginnt, in jeder Szene, die keine eigene hat: 4,2 m/s steigen unter der Erdanziehung etwa 0,9 m."
-    },
-    "gameJumps": {
-      "help": "Wie viele Sprünge der Spieler hintereinander ausführt, bevor er wieder den Boden berührt, in jeder Szene, die nichts anderes bestimmt: 1 ist ein einfacher Sprung, 2 ein Doppelsprung."
-    },
     "gameGui": {
       "help": "Die Benutzeroberfläche, die von Anfang an über dem Spiel liegt, in jeder Szene, die keine andere wählt: zum Beispiel das HUD des Spiels. Eine Menüszene wählt ihre eigene im Abschnitt „Diese Szene“."
     },

@@ -54,6 +54,8 @@ export type WalkerReading = {
   strafe: number
   grounded: boolean
   verticalSpeed: number
+  /** Whether the body left the ground on a jump since the last frame (the engine's `onJump`). */
+  jumped: boolean
   /** Radians: the yaw the body's −Z points at. */
   facing: number
 }
@@ -164,7 +166,7 @@ export function createModelAnimator(
   const labels = new Map<string, string>()
   const custom: Record<string, number | boolean> = {}
   /** What the built-in parameters remember from the step before. */
-  const walked = { grounded: true, airborne: 0, facing: 0 }
+  const walked = { airborne: 0, facing: 0 }
   /** A Level Sequence's Skeletal Animation track, laid over what the actor plays itself. */
   let sequenced: SequencedAnimation | null = null
   /** The second and later instances of a clip shown twice at once: one engine action each. */
@@ -513,14 +515,11 @@ export function createModelAnimator(
   /** The graph's built-in parameters, as ADS's animator system reads them off the walker. */
   function walkerParameters(walker: WalkerReading | null, dt: number): ParameterReading {
     if (!walker) return {}
-    // The single step the ground is left with a rise still in the body: a walk off a ledge falls.
-    const jumped = walked.grounded && !walker.grounded && walker.verticalSpeed > 0
     const turn = Math.atan2(
       Math.sin(walker.facing - walked.facing),
       Math.cos(walker.facing - walked.facing),
     )
     walked.airborne = walker.grounded ? 0 : walked.airborne + dt
-    walked.grounded = walker.grounded
     walked.facing = walker.facing
     return {
       speed: walker.speed,
@@ -529,7 +528,7 @@ export function createModelAnimator(
       grounded: walker.grounded,
       airborne: walked.airborne,
       verticalSpeed: walker.verticalSpeed,
-      jumped,
+      jumped: walker.jumped,
       turning: dt > 0 ? turn / dt : 0,
     }
   }

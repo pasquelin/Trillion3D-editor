@@ -7,6 +7,7 @@
       "addActor": "Tambahkan aktor",
       "addActors": "Tambahkan aktor-aktor",
       "updateActor": "Ubah aktor",
+      "setMachine": "Pilih mesin aktor",
       "setTransform": "Tempatkan aktor",
       "holdAxis": "Bekukan sumbu",
       "removeActors": "Hapus aktor",
@@ -677,6 +678,11 @@
       "undo": "Urungkan di lapisan HLOD",
       "redo": "Ulangi di lapisan HLOD",
       "createChain": "Buat rantai HLOD lengkap"
+    },
+    "pawn": {
+      "open": "Buka bidak",
+      "save": "Simpan bidak",
+      "create": "Buat bidak"
     },
     "physicsAsset": {
       "create": "Buat aset fisika",

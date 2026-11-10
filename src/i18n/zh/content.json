@@ -56,7 +56,8 @@
       "project": "项目",
       "skybox": "天空盒",
       "hlodLayer": "HLOD 层",
-      "physicsAsset": "物理资产"
+      "physicsAsset": "物理资产",
+      "pawn": "棋子"
     },
     "trashEmpty": "回收站是空的。",
     "menu": {
@@ -158,7 +159,8 @@
         "dataTable": "数据表",
         "other": "其他文件",
         "skybox": "天空",
-        "hlodLayer": "HLOD 层"
+        "hlodLayer": "HLOD 层",
+        "pawn": "棋子"
       }
     },
     "collections": {
@@ -220,7 +222,8 @@
       "material": "网格体所使用的材质和材质实例；每一个都可在材质编辑器中打开",
       "particleSystem": "粒子系统：火焰、烟雾、火花……效果 Actor 会在场景中播放其中之一",
       "skybox": "天空：图像或 360° 视频、其太阳和颜色分级；每个都在各自的编辑器中打开，双击放在这里的图像即可将其变成天空",
-      "hlodLayer": "HLOD 层：远处物体所用简化模型的配方；每个层在其自己的标签页中打开"
+      "hlodLayer": "HLOD 层：远处物体所用简化模型的配方；每个层在其自己的标签页中打开",
+      "pawn": "棋子：玩家扮演的对象——角色或载具——，带有其摄像机和脚本；每个棋子在自己的标签页中打开，并像场景一样编辑"
     },
     "importing": {
       "writing": "写入中…",
@@ -275,8 +278,6 @@
   },
   "assets": {
     "sendTo": "发送到",
-    "pickFor": "为 {{name}} 选择",
-    "pickSearch": "按名称筛选…",
     "pickEmpty": "项目里没有这一类的条目。",
     "pickCancel": "取消",
     "badge": {
@@ -312,7 +313,74 @@
     "fetch": "下载",
     "fetchBarHint": "将选中的资产下载到当前打开的项目，按一次生成的方式归档：模型放入 Models，纹理放入 Materials，天空放入 Skyboxes，视频放入 Video，声音放入 Audio，其他图像放入 Images",
     "fetchNoneHint": "请先选择一个或多个资产（单击、⌘ 或 Shift）：此按钮会将它们下载到项目中",
-    "noKey": "添加你的 API 密钥，即可查看你的账户已经生成的内容。"
+    "noKey": "添加你的 API 密钥，即可查看你的账户已经生成的内容。",
+    "field": {
+      "none": "无",
+      "missing": "{{name}}（未找到）",
+      "missingHint": "{{path}} 已不在项目中：请选择其他文件，或将此文件放回原处。",
+      "choose": "选择文件",
+      "chooseHint": "打开此字段可接受文件的列表；双击会在其标签页中打开字段所持有的文件",
+      "search": "搜索文件",
+      "searchHint": "保留名称或路径中包含所输入每个词的文件；↑ ↓ 在文件之间移动，Enter 选中，Esc 关闭",
+      "noneHint": "清空此字段，不影响任何文件",
+      "usedInScene": "场景中使用",
+      "recent": "最近",
+      "allFiles": "所有文件",
+      "noneOfKind": "项目中没有此类文件。",
+      "nothingFound": "没有匹配的文件。",
+      "browse": "浏览…",
+      "browseHint": "打开一个窗口，按文件夹和类型显示此字段可接受的所有文件，可选图块或列表视图",
+      "take": "使用所选项",
+      "takeHint": "将内容浏览器中选中的文件放入此字段",
+      "takeNothing": "请先在内容浏览器中选择一个文件。",
+      "takeRefused": "内容浏览器中选中的文件不是此字段可接受的文件。",
+      "takeHeld": "此字段已持有所选文件。",
+      "reveal": "在内容浏览器中显示",
+      "revealHint": "在内容浏览器中打开此文件所在的文件夹，并选中该文件",
+      "open": "打开",
+      "openHint": "在标签页中打开此文件，与在内容浏览器中双击的效果相同",
+      "clear": "清除",
+      "clearHint": "将文件从此字段移除，不影响文件本身",
+      "emptyReason": "此字段未持有任何文件。",
+      "missingReason": "此文件已不在项目中。",
+      "mixedReason": "所选元素持有的文件不同。",
+      "notFileReason": "此选项不是项目中的文件。"
+    },
+    "picker": {
+      "folders": "文件夹",
+      "allFoldersHint": "显示所有文件夹中的文件",
+      "folderHint": "显示 {{folder}} 及其子文件夹中的文件",
+      "typeHint": "仅显示此类型的文件",
+      "nothingFound": "没有文件符合搜索或筛选条件。",
+      "cancelHint": "关闭窗口，不更改此字段",
+      "choose": "选择",
+      "chooseHint": "将所选文件放入字段；双击文件效果相同",
+      "pickFirst": "请先单击一个文件。",
+      "titles": {
+        "level": "选择场景",
+        "script": "选择脚本",
+        "texture": "选择图像",
+        "model": "选择 3D 模型",
+        "audio": "选择声音",
+        "video": "选择视频",
+        "data": "选择数据",
+        "text": "选择文本",
+        "gui": "选择界面",
+        "inputMap": "选择输入映射",
+        "animationGraph": "选择动画图",
+        "levelSequence": "选择序列",
+        "foliageType": "选择植被类型",
+        "material": "选择材质",
+        "particleSystem": "选择粒子系统",
+        "dataTable": "选择数据表",
+        "skybox": "选择天空盒",
+        "hlodLayer": "选择 HLOD 层",
+        "physicsAsset": "选择物理资产",
+        "pawn": "选择 Pawn",
+        "other": "选择文件"
+      },
+      "anyFile": "选择文件"
+    }
   },
   "fileInfo": {
     "title": "关于 {{name}} 的信息",

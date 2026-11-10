@@ -7,6 +7,7 @@
       "addActor": "Aktör ekle",
       "addActors": "Aktörler ekle",
       "updateActor": "Aktörü değiştir",
+      "setMachine": "Bir aktörün makinesini seç",
       "setTransform": "Aktörü yerleştir",
       "holdAxis": "Ekseni sabitle",
       "removeActors": "Aktörleri sil",
@@ -677,6 +678,11 @@
       "undo": "HLOD katmanında geri al",
       "redo": "HLOD katmanında yinele",
       "createChain": "Tam bir HLOD zinciri oluştur"
+    },
+    "pawn": {
+      "open": "Bir piyon aç",
+      "save": "Bir piyonu kaydet",
+      "create": "Bir piyon oluştur"
     },
     "physicsAsset": {
       "create": "Fizik varlığı oluştur",

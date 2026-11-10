@@ -20,6 +20,9 @@ import { useLatest } from '@/hooks/useLatest'
 import { usePointerMenu } from '@/hooks/usePointerMenu'
 import { actorById, isWithin } from '@/model/hierarchy'
 import type { Actor } from '@/model/level'
+import { gameModeOf } from '@/model/gameMode'
+import { spawnedPawnFile } from '@/model/pawn'
+import { openGameMode } from '@/stores/project'
 import { samePosesAside } from '@/model/sameButPose'
 import { currentOverrides } from '@/stores/bindings'
 import { KIND_ICON } from '@/features/content/kindStyle'
@@ -297,6 +300,7 @@ function OutlinerTree() {
               canPaste: useActorClipboard.getState().clip !== null,
               hasChildren: actors.some(one => one.parentId && selection.includes(one.parentId)),
               locked: movementLocked(selection, useLevelStore.getState().lockedAxes),
+              pawn: menuActor.kind === 'playerStart' ? startPawn() : undefined,
               t,
               onRename: () => openRename(menuActor.id),
             }),
@@ -352,4 +356,10 @@ function filteredItems(
     (one, other) =>
       direction * (one.actor?.name ?? '').localeCompare(other.actor?.name ?? '', language),
   )
+}
+
+/** The pawn file the open scene spawns at its Player Starts, read when its menu opens. */
+function startPawn(): string | undefined {
+  const settings = useLevelStore.getState().level?.settings
+  return settings && spawnedPawnFile(gameModeOf(openGameMode(), settings).player)
 }

@@ -241,6 +241,10 @@ describe('the panels a tab in front uses', () => {
     const model: PanelState = { documentKind: 'model', materialType: null }
     expect(offered(model)).not.toContain('gameMode')
     expect(offered(script)).not.toContain('gameMode')
+    // A pawn is worked as a model is: the scene editor's Outliner and Details, no game mode.
+    const pawn: PanelState = { documentKind: 'pawn', materialType: null }
+    expect(offered(pawn)).toEqual(expect.arrayContaining(['outliner', 'details', 'place']))
+    expect(offered(pawn)).not.toContain('gameMode')
     useFrontDocument.setState({ id: 'code:Scripts/Game.ts' })
     expect(() => revealPanel('gameMode')).toThrow(/the level/)
   })

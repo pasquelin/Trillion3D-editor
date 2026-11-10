@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import {
   mdiAirplane,
   mdiAutoFix,
@@ -11,8 +12,17 @@ import {
   mdiSpotlightBeam,
   mdiVideoOutline,
 } from '@mdi/js'
-import type { Actor, Component, Level, LevelSettings, Vec3 } from '@/model/level'
+import {
+  Actor,
+  type CharacterFields,
+  type Component,
+  type Level,
+  type LevelSettings,
+  type Vec3,
+} from '@/model/level'
+import { partsOf } from '@/model/levelUpgrade'
 import { DEFAULT_ROLE_PATHS } from '@shared/domain/folderRole'
+import { pawnPath, pawnText, splitStart } from '@/model/pawn'
 import { SCENE_EXTENSION } from '@/model/project'
 import type { TemplateFamily } from '@/model/templateFamily'
 import {
@@ -27,13 +37,14 @@ import {
   mesh,
   model,
   playerStart,
+  radians,
   surface,
   type Placement,
 } from './build'
-import { car, CAR_ARM, CAR_NAME, carCamera, circuit, VEHICLE, WHEEL_NAMES } from './circuit'
+import { car, CAR_ARM, CAR_NAME, carCamera, circuit } from './circuit'
 import { ENVIRONMENT_FAMILIES } from './environments/families'
 import { environmentLevel, type Environment } from './environments/kit'
-import { AIRCRAFT, airfield, MOUNTAIN_WORLD, mountains, plane, PLANE_NAME } from './flight'
+import { airfield, MOUNTAIN_WORLD, mountains, plane, PLANE_NAME } from './flight'
 import { standBack } from './framing'
 import { animationGraphPreset } from '@shared/domain/animationPresets'
 import { CHARACTER_GRAPH, HERO_ASSETS, HERO_MANIFEST, type TemplateAsset } from './hero'
@@ -155,18 +166,21 @@ function settings(world: World, patch: Partial<LevelSettings> = {}): Partial<Lev
   return { ...look(world), ...patch }
 }
 
-/** ADS's `WALKING` and `CharacterController` defaults: feet on the ground, eyes at 1.70 m. */
+/**
+ * ADS's `WALKING` and `CharacterController` defaults, as the engine's character fields (radians
+ * for an angle): feet on the ground, eyes at 1.70 m.
+ */
 const WALKER = {
   walkSpeed: 4,
   jumpSpeed: 2.8,
-  jumps: 1,
   eyeHeight: 1.7,
-  capsuleHeight: 1.8,
-  capsuleRadius: 0.3,
   stepHeight: 0.5,
-  maxSlope: 45,
+  maxSlope: radians(45),
   airControl: 0.35,
-} satisfies LevelSettings['player']
+} satisfies CharacterFields
+
+/** ADS's body, 1.80 m high and 0.30 m round: the pawn capsule's size. */
+const WALKER_BODY = { capsuleHeight: 1.8, capsuleRadius: 0.3 } satisfies CharacterFields
 
 /** The character templates' sky: the outdoor haze before a plain sky the colour of the haze. */
 const CHARACTER_WORLD: World = { ...PRESETS.outdoor, background: '#b6c6d8' }
@@ -213,6 +227,65 @@ function playerModule(seat: Placement): Actor[] {
     camera('Camera', { ...seat, parentId: arm.id }),
   ]
 }
+
+/**
+ * A player module laid as the game plays it: its Player Start a mark on the pad, the module — the
+ * body, the arm and its camera, the script — the project's pawn file, spawned there at play. Its
+ * groups named Capsule and SpringArm are its parts (`partsOf`), holding `fields`.
+ */
+function asPawn(
+  laid: Actor[],
+  fields: CharacterFields,
+): { mark: Actor; path: string; file: Record<string, string> } {
+  const [start, ...under] = z.array(Actor).parse(partsOf(laid, fields))
+  if (start?.kind !== 'playerStart') throw new Error('A player module begins with its Player Start')
+  const { mark, pawn } = splitStart(start, under, start.name)
+  const path = pawnPath(pawn.name)
+  return { mark, path, file: { [path]: pawnText(pawn) } }
+}
+
+// Through the eyes the camera stands where its actor sits on the body (`character.ts`): at Hero's
+// eyes, its visor 1.52 m up, and 30 cm ahead, just before its face (28 cm from the head's centre).
+// Another model's eyes are another place: its camera actor is moved there.
+const FIRST_PERSON = asPawn(playerModule({ position: [0, 1.52, -0.3] }), WALKER_BODY)
+// The SpringArm's defaults: the camera four metres back at 1.60, on an arm off the eye that trails
+// it by 0.08 s (`armOfSeat`) and keeps off the walls (the engine's default).
+const THIRD_PERSON = asPawn(playerModule({ position: [0, 1.6, 4] }), {
+  ...WALKER_BODY,
+  armLagSpeed: 1 / 0.08,
+})
+
+/**
+ * ADS's stand-in, a capsule the size of the controller, and its camera 12 m over the feet and 4 m
+ * back, looking down at eye height: the arm runs from the eye to it (`armOfSeat`), stiff, above
+ * the walls.
+ */
+function topDownModule(): Actor[] {
+  const character = playerStart('Character', {
+    position: [0, 0, STAND_IN_Z],
+    components: [script('player')],
+  })
+  const arm = group('SpringArm', { parentId: character.id })
+  // The body the physics holds, and the shape that shows it, the one in the other.
+  const body = group('Capsule', { position: [0, 0.9, 0], parentId: character.id })
+  return [
+    character,
+    body,
+    mesh('capsule', 'Body', { radius: 0.3, length: 1.2 }, { parentId: body.id }),
+    arm,
+    camera(
+      'Camera',
+      {
+        position: [0, 12, 4],
+        rotation: [-degrees(Math.atan2(12 - 1.7, 4)), 0, 0],
+        parentId: arm.id,
+      },
+      false,
+    ),
+  ]
+}
+// Kept off the walls by nothing: from above, no wall comes between the camera and the body.
+const TOP_DOWN = asPawn(topDownModule(), { ...WALKER_BODY, armCollision: false })
 
 const CHARACTER_FILES = {
   scripts: { [scriptPath('player')]: PLAYER_SCRIPT, ...BEHAVIOURS },
@@ -282,15 +355,21 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
     title: 'documents.templates.firstPerson',
     description: 'documents.templateHints.firstPerson',
     icon: mdiEyeOutline,
-    // ADS's first-person arm: no length, the camera at eye height (1.70 − 0.90 above the capsule).
     levels: () => ({
       [MAIN]: characterLevel(
-        playerModule({ position: [0, 1.7, 0] }),
-        { ...WALKER, mode: 'firstPerson', turnSpeed: 720 },
+        [FIRST_PERSON.mark],
+        {
+          pawn: FIRST_PERSON.path,
+          mode: 'firstPerson',
+          // No lower than 60° under the horizon: the body under the eyes stays out of sight.
+          character: { ...WALKER, minPitch: radians(-60) },
+          turnSpeed: 720,
+        },
         CHARACTER_EDITOR,
       ),
     }),
     ...CHARACTER_FILES,
+    files: { ...CHARACTER_FILES.files, ...FIRST_PERSON.file },
     assets: HERO_ASSETS,
   },
   {
@@ -298,20 +377,20 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
     title: 'documents.templates.thirdPerson',
     description: 'documents.templateHints.thirdPerson',
     icon: mdiVideoOutline,
-    // The SpringArm's defaults: four metres back, 1.60 above the capsule, looking at its pivot.
     levels: () => ({
       [MAIN]: characterLevel(
-        playerModule({ position: [0, 2.5, 4] }),
+        [THIRD_PERSON.mark],
         {
-          ...WALKER,
+          pawn: THIRD_PERSON.path,
           mode: 'thirdPerson',
+          character: WALKER,
           turnSpeed: 720,
-          camera: { distance: 4, height: 1.6, lag: 0.08, collision: true, follow: 'look' },
         },
         CHARACTER_EDITOR,
       ),
     }),
     ...CHARACTER_FILES,
+    files: { ...CHARACTER_FILES.files, ...THIRD_PERSON.file },
     assets: HERO_ASSETS,
   },
   {
@@ -319,44 +398,20 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
     title: 'documents.templates.topDown',
     description: 'documents.templateHints.topDown',
     icon: mdiGrid,
-    // ADS's stand-in, a capsule the size of the controller, and a camera high over the pad; in
-    // play the view stands 12 m over the feet and 4 m back, aimed at eye height.
-    levels: () => {
-      const character = playerStart('Character', {
-        position: [0, 0, STAND_IN_Z],
-        components: [script('player')],
-      })
-      return {
-        [MAIN]: characterLevel(
-          [
-            character,
-            mesh(
-              'capsule',
-              'Capsule',
-              { radius: 0.3, length: 1.2 },
-              { position: [0, 0.9, 0], parentId: character.id },
-            ),
-            aimedCamera(16, 11, 0.9, STAND_IN_Z),
-          ],
-          {
-            ...WALKER,
-            walkSpeed: 6,
-            mode: 'topDown',
-            turnSpeed: 0,
-            camera: {
-              distance: Math.round(Math.hypot(12 - 1.7, 4) * 1e4) / 1e4,
-              height: 1.7,
-              pitch: -degrees(Math.atan2(12 - 1.7, 4)),
-              lag: 0,
-              collision: false,
-            },
-          },
-          framing(16, 11, 0.9, STAND_IN_Z),
-        ),
-      }
-    },
+    levels: () => ({
+      [MAIN]: characterLevel(
+        [TOP_DOWN.mark],
+        {
+          pawn: TOP_DOWN.path,
+          mode: 'topDown',
+          character: { ...WALKER, walkSpeed: 6 },
+          turnSpeed: 0,
+        },
+        framing(16, 11, 0.9, STAND_IN_Z),
+      ),
+    }),
     scripts: { [scriptPath('player')]: PLAYER_SCRIPT, ...BEHAVIOURS },
-    files: { ...CHARACTER_FILES.files },
+    files: { ...CHARACTER_FILES.files, ...TOP_DOWN.file },
     assets: [],
   },
   {
@@ -388,11 +443,10 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
             },
             {
               player: {
-                ...WALKER,
+                character: WALKER,
                 mode: 'vehicle',
                 pawn: CAR_NAME,
-                camera: { ...CAR_ARM, lag: 0.08, collision: true, follow: 'pawn' },
-                vehicle: { wheels: WHEEL_NAMES, ...VEHICLE },
+                camera: { ...CAR_ARM, lag: 0.08, collision: true },
               },
             },
           ),
@@ -430,11 +484,10 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
           },
           {
             player: {
-              ...WALKER,
+              character: WALKER,
               mode: 'aircraft',
               pawn: PLANE_NAME,
-              camera: { distance: 30, height: 1.7, lag: 0, collision: false, follow: 'pawn' },
-              aircraft: AIRCRAFT,
+              camera: { distance: 30, height: 1.7, lag: 0, collision: false },
             },
           },
         ),
@@ -515,7 +568,7 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
       [MAIN]: level(
         'Main',
         [floor(200), sun(3, [-30, 25, 15]), aimedCamera(1.7, 14, 3)],
-        settings(PRESETS.outdoor, { player: { ...WALKER, mode: 'firstPerson' } }),
+        settings(PRESETS.outdoor, { player: { character: WALKER, mode: 'firstPerson' } }),
         framing(1.7, 14, 3),
       ),
     }),

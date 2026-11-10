@@ -273,15 +273,6 @@
     "gameMode": {
       "help": "How every scene that says nothing else is played: a walking body seen through its eyes, from behind or from above. The vehicle and the aircraft drive an actor of one scene: they are chosen in the « This scene » part."
     },
-    "gameWalkSpeed": {
-      "help": "How fast the player walks, in every scene that has no speed of its own."
-    },
-    "gameJumpSpeed": {
-      "help": "The upward speed a jump starts with, in every scene that has none of its own: 4.2 m/s rises about 0.9 m under Earth’s gravity."
-    },
-    "gameJumps": {
-      "help": "How many jumps the player chains before touching the ground again, in every scene that says nothing else: 1 is a single jump, 2 a double jump."
-    },
     "gameGui": {
       "help": "The interface drawn over the game from the start of every scene that chooses no other: the game’s HUD, say. A menu scene chooses its own in the « This scene » part."
     },

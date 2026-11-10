@@ -2,28 +2,22 @@ import type { World } from 'trillion3d'
 
 /**
  * What a scene's rig writes on the world it plays in — the camera it draws through and its optics,
- * the controls' kind and the character's limits — and writes only where the scene sets them. A
+ * the controls' kind — and writes only where the scene sets them; the character's fields the rig
+ * gives back itself as it goes (`character.ts`). A
  * game keeps one world across its scenes (`game.loadScene`), so what one scene set would stay for
  * the next: each scene starts from what the world had when it was made, read off the world itself
  * (the engine's own values), not from a list of guessed defaults.
  */
 
 /** The camera optics a rig or a camera actor writes (`lens.ts`, `character.ts`, `pawnRig.ts`). */
-const OPTICS = ['fov', 'near', 'far', 'zoom'] satisfies (keyof World['camera'])[]
-
-/** The controls' fields a rig writes (`character.ts`). */
-const CONTROLS = [
-  'autoUpdate',
-  'walkSpeed',
-  'jumpSpeed',
-  'jumpMaxCount',
-  'eyeHeight',
-  'capsuleHeight',
-  'capsuleRadius',
-  'stepHeight',
-  'maxSlope',
-  'airControl',
-] satisfies (keyof World['controls'])[]
+const OPTICS = [
+  'fov',
+  'near',
+  'far',
+  'zoom',
+  'overscan',
+  'constrainAspectRatio',
+] satisfies (keyof World['camera'])[]
 
 type Kept = Record<string, unknown>
 
@@ -41,12 +35,13 @@ export function keptView(world: World): () => void {
   const camera = world.camera
   const optics = read(camera, OPTICS)
   const kind = world.controls.kind
-  const controls = read(world.controls, CONTROLS)
+  // Whether the controls step themselves: the orbit and follow rigs set it, and give nothing back.
+  const autoUpdate = world.controls.autoUpdate
   return () => {
     // A camera actor of another projection, or a sequence's, replaced it (`cameraFor`).
     if (world.camera !== camera) world.camera = camera
     restore(camera, optics)
     if (world.controls.kind !== kind) world.controls.kind = kind
-    restore(world.controls, controls)
+    world.controls.autoUpdate = autoUpdate
   }
 }

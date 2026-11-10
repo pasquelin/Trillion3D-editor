@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { act, fireEvent, render } from '@/testing/library-fixtures'
+import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
@@ -30,17 +30,16 @@ function Door() {
 const select = (id: string) =>
   document.querySelector<HTMLSelectElement>(`[data-sc="field:trigger.changeScene.${id}"]`)
 
-/** The scene row: a select of the project's scenes, named by their stem. */
+/** The scene row: the asset field whose list holds the project's scenes, named by their stem. */
 const sceneSlot = () => {
-  const found = select('scene')
-  if (!found) throw new Error('no scene row')
+  const found = document.querySelector('[data-sc="field:trigger.changeScene.scene"]')
+  if (!(found instanceof HTMLButtonElement)) throw new Error('no scene row')
   return found
 }
 
 function pickScene(name: string) {
-  const option = [...sceneSlot().options].find(one => one.text === name)
-  if (!option) throw new Error(`no scene ${name}`)
-  fireEvent.change(sceneSlot(), { target: { value: option.value } })
+  fireEvent.click(sceneSlot())
+  fireEvent.click(screen.getByRole('menuitemradio', { name }))
 }
 
 beforeAll(() => registerActions(LEVEL_ACTIONS))
@@ -64,7 +63,7 @@ beforeEach(async () => {
 
 describe('a trigger taking the player to another scene', () => {
   it('goes nowhere at first, and asks for no arrival point', () => {
-    expect(sceneSlot().selectedOptions[0]?.text).toBe('Aucune')
+    expect(sceneSlot()).toHaveTextContent('Aucune')
     expect(select('start')).toBeNull()
   })
 

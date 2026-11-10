@@ -84,7 +84,7 @@ describe('Map Check', () => {
     const one = ofKind('playerStart', { id: 'a', transform: at([0, 0, 0]) })
     const twin = ofKind('playerStart', { id: 'b', transform: at([1.5, 0, 0]) })
     const wide = scene(one, twin)
-    wide.settings.player.capsuleRadius = 1
+    wide.settings.player.character = { capsuleRadius: 1 }
     expect(mapCheck(wide, facts([]))).toHaveLength(1)
   })
 

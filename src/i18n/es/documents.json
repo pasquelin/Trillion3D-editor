@@ -20,7 +20,8 @@
       "skybox": "Cielo",
       "model": "Modelo 3D",
       "hlodLayer": "Capa HLOD",
-      "physicsAsset": "Recurso físico"
+      "physicsAsset": "Recurso físico",
+      "pawn": "Peón"
     },
     "model": {
       "reading": "Lectura del modelo…",
@@ -32,6 +33,10 @@
       "details": "Los detalles se mostrarán cuando el modelo esté compilado.",
       "notOpened": "Este modelo no se puede abrir: el registro de salida indica el motivo.",
       "leftOut": "{{path}}: el archivo no conserva {{names}} tal como son — una luz o una cámara se convierte en un nodo vacío en su lugar, los componentes solo quedan en la escena abierta."
+    },
+    "pawn": {
+      "reading": "Leyendo el peón…",
+      "notOpened": "Este peón no se abre: el Registro de salida dice por qué."
     },
     "new": "Nuevo documento",
     "newKinds": "Tipos de documento",
@@ -51,7 +56,8 @@
       "dataTable": "Nueva tabla de datos",
       "skybox": "Nuevo cielo",
       "texture": "Nueva imagen",
-      "hlodLayer": "Nueva capa HLOD"
+      "hlodLayer": "Nueva capa HLOD",
+      "pawn": "Nuevo peón"
     },
     "missing": "Este documento ya no está abierto.",
     "saveRefusedGuiTooNew": "Esta interfaz viene de un archivo escrito por una versión más reciente del estudio. Guardarla borraría lo que esta versión no sabe leer — actualiza el estudio o parte de una interfaz nueva.",

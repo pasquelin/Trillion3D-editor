@@ -27,7 +27,7 @@ import {
 } from '@/model/level'
 import { skyPartWaitsOn } from '@/model/skyDrawn'
 import { fieldsOf, isOn, partsOf, type SkyPart } from '@/model/skyParts'
-import { editsModel, useLevelStore } from '@/stores/level'
+import { editsModel, editsPawn, useLevelStore } from '@/stores/level'
 import { ScenePartitionSection } from './ScenePartitionSection'
 import { backdropOf, backdropPatch, BACKDROPS, skyboxHidesColor, type Backdrop } from './backdrop'
 import { useWorldFacts } from './engineWorld'
@@ -54,25 +54,28 @@ function lightsIn(actors: readonly Actor[] | undefined): number {
 }
 
 /**
- * What the scene is — or the model open as one —, to read. Its own component: the counts follow
- * the actors, and the sky's hundred-odd rows below have no reason to.
+ * What the scene is — or the model open as one, or the pawn —, to read. Its own component: the
+ * counts follow the actors, and the sky's hundred-odd rows below have no reason to.
  */
 function SceneSummary() {
   const { t } = useTranslation()
-  const { name, path, actors, lights, scene } = useLevelStore(
+  const { name, path, actors, lights, scene, pawn } = useLevelStore(
     useShallow(state => ({
       name: state.level?.name,
       path: state.path,
       actors: state.level?.actors.length ?? 0,
       lights: lightsIn(state.level?.actors),
       scene: !editsModel(state),
+      pawn: editsPawn(state),
     })),
   )
+  const title = scene
+    ? 'details.settings.title'
+    : pawn
+      ? 'documents.kinds.pawn'
+      : 'details.kinds.model'
   return (
-    <PropertySection
-      title={t(scene ? 'details.settings.title' : 'details.kinds.model')}
-      scId="world.scene"
-    >
+    <PropertySection title={t(title)} scId="world.scene">
       <PropertyRow label={t('details.settings.sceneName')}>{name}</PropertyRow>
       {path && (
         <PropertyRow label={t('details.settings.sceneFile')} shape="path">
@@ -216,8 +219,8 @@ export function SceneDetails() {
   const skyOptions = useLevelSkyOptions(settings?.skybox)
   const skyDocument = useSkyDocument(settings?.skybox)
   if (!settings) return null
-  // A model open as a scene is a piece of a scene: the sky, the world, the player and the look of
-  // the image are the main scene's, where it is placed.
+  // A model open as a scene, or a pawn, is a piece of a scene: the sky, the world, the player and
+  // the look of the image are the main scene's, where it is placed.
   if (model)
     return (
       <div className={cn(PANEL_SCROLL, 'overflow-x-hidden')}>
@@ -239,13 +242,13 @@ export function SceneDetails() {
           hint={t(`details.settings.backdropHints.${backdrop}`)}
           scId="world.backdropKind"
           onChange={kind => {
-            const patch = backdropPatch(kind, settings, skyOptions[0]?.id)
+            const patch = backdropPatch(kind, settings, skyOptions[0])
             if (patch) set(patch)
           }}
         />
         <LevelSkyRow
           value={settings.skybox ?? null}
-          options={skyOptions}
+          files={skyOptions}
           picture={skyDocument?.source?.path}
           // Emptied, the action gives the sky back (`withSkyParts`), in the same step.
           onChange={skybox => set({ skybox })}

@@ -2,10 +2,13 @@ import { z } from 'zod'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { showFileInfo } from '@/features/shell/dialogStore'
 import { revealPanel } from '@/features/shell/panels'
+import { gameModeOf } from '@/model/gameMode'
 import { actorById } from '@/model/hierarchy'
-import { assetOf, projectAssetsNow } from '@/project/references'
+import type { Actor, Level } from '@/model/level'
+import { spawnedPawnFile } from '@/model/pawn'
+import { assetOf, projectAssetsNow, type ProjectAssets } from '@/project/references'
 import { actorsAsked, noLevel, requireLevel, selectActors, useLevelStore } from '@/stores/level'
-import { noProject, projectFs } from '@/stores/project'
+import { noProject, openGameMode, projectFs } from '@/stores/project'
 import { dirname, normalizePath } from '@/vfs/types'
 import { browseFolder, selectEntries } from './contentStore'
 import { actorAssets, fileInfoOf } from './fileInfo'
@@ -18,6 +21,18 @@ import { actorAssets, fileInfoOf } from './fileInfo'
 
 /** The project's assets, models as one each — what a cited string is matched against. */
 const assetsNow = () => projectAssetsNow(projectFs())
+
+/**
+ * The files an actor is made of, as the strings it stores name them; a Player Start's, the pawn
+ * the scene spawns there — what the start shows, as a model actor shows its model.
+ */
+function usedBy(assets: ProjectAssets, level: Level, actor: Actor | undefined): string[] {
+  const pawn =
+    actor?.kind === 'playerStart'
+      ? spawnedPawnFile(gameModeOf(openGameMode(), level.settings).player)
+      : undefined
+  return actorAssets(assets, pawn ? [actor, pawn] : actor)
+}
 
 /** An action's `unavailable` when it needs a selected actor. */
 const noSelection = (): string | null =>
@@ -46,7 +61,7 @@ export const REFERENCE_ACTIONS: ActionDef[] = [
     name: 'content.findActorAssets',
     title: 'actions.content.findActorAssets',
     description:
-      'Find in Content Browser (Ctrl+B): shows in the Content Browser the project files the given actors use — their model, material file, textures, particle system, sound, scripts, any project path they store — selected, in the folder of the first one. Without ids, the selected actors. Changes no file. Returns the assets found and the ones shown (those in that folder).',
+      'Find in Content Browser (Ctrl+B): shows in the Content Browser the project files the given actors use — their model, material file, textures, particle system, sound, scripts, any project path they store; a Player Start, the pawn file the scene spawns there — selected, in the folder of the first one. Without ids, the selected actors. Changes no file. Returns the assets found and the ones shown (those in that folder).',
     input: z.object({
       ids: z.array(z.string()).min(1).optional().describe('Actor ids; the selection when omitted'),
     }),
@@ -56,7 +71,7 @@ export const REFERENCE_ACTIONS: ActionDef[] = [
       const chosen = actorsAsked(ids, 'find')
       const assets = await assetsNow()
       const level = requireLevel()
-      const found = [...new Set(chosen.flatMap(id => actorAssets(assets, actorById(level, id))))]
+      const found = [...new Set(chosen.flatMap(id => usedBy(assets, level, actorById(level, id))))]
       if (found.length === 0)
         throw new Error('These actors use no project file: a shape or a light draws from nothing')
       const folder = dirname(found[0] ?? '')
@@ -71,7 +86,7 @@ export const REFERENCE_ACTIONS: ActionDef[] = [
     name: 'level.selectUsing',
     title: 'actions.level.selectUsing',
     description:
-      'Selects the actors of the open scene that use a project file — a model (its folder or manifest), a material file, an image, a sound, a particle system, a script. Refused when none does. Changes no document. Returns the ids selected.',
+      'Selects the actors of the open scene that use a project file — a model (its folder or manifest), a material file, an image, a sound, a particle system, a script, a pawn (the Player Starts it is spawned at). Refused when none does. Changes no document. Returns the ids selected.',
     input: z.object({ path: z.string().min(1).describe('Project path of the asset') }),
     risk: 'read',
     unavailable: noLevel,
@@ -79,8 +94,9 @@ export const REFERENCE_ACTIONS: ActionDef[] = [
       const assets = await assetsNow()
       const asset = assetOf(assets, normalizePath(path))
       if (!asset) throw new Error(`No file at ${normalizePath(path)}. Call files.list.`)
-      const users = requireLevel()
-        .actors.filter(actor => actorAssets(assets, actor).includes(asset))
+      const level = requireLevel()
+      const users = level.actors
+        .filter(actor => usedBy(assets, level, actor).includes(asset))
         .map(actor => actor.id)
       if (users.length === 0) throw new Error(`No actor of the open scene uses ${asset}`)
       selectActors(users)

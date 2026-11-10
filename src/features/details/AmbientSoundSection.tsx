@@ -1,14 +1,8 @@
-import { mdiOpenInNew } from '@mdi/js'
-import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AssetType } from '@shared/domain/asset'
+import { AssetField } from '@/components/AssetField/AssetField'
 import { DescriptorSection } from '@/components/DescriptorSection'
-import { LinkFieldSlot } from '@/components/LinkField/LinkFieldSlot'
 import { PropertySection } from '@/components/PropertySection'
-import { SelectField } from '@/components/SelectField'
-import { ToolButton } from '@/components/ToolButton'
-import { fileChoice } from '@/features/content/FilePicture'
-import { act } from '@/core/actions/registry'
 import {
   airFields,
   attenuationFields,
@@ -21,17 +15,22 @@ import {
   volumeFields,
   zoneFields,
 } from '@/features/sound/soundFields'
-import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
-import { useProjectPaths } from '@/hooks/useProjectPaths'
+import { HINT_LEFT } from '@/helpers/tooltip'
+import type { AssetListing } from '@/hooks/useProjectAssets'
 import { isSoundPath } from '@/model/project'
 import type { ActorOf } from '@/model/level'
-import { basename } from '@/vfs/types'
 import type { FieldValue, PropertyField } from '@shared/domain/propertySpec'
 import { useCommonFields, useKindPeers, usePatch } from './detailsTargets'
 
-/** What « no sound » is called, since a select needs a value for it. */
+/** What « no sound » is stored as. */
 const NONE = ''
 const SOUNDS: readonly AssetType[] = ['audio']
+
+/**
+ * What plays, not what lists as a sound: a `.webm` reads as a film, and one of sound alone that
+ * an actor already names must not read as missing.
+ */
+const PLAYABLE: AssetListing = { key: 'sounds', keep: isSoundPath }
 
 /**
  * The Ambient Sound in the Details panel: the sound it plays, picked from the project's and opened
@@ -46,29 +45,11 @@ export function AmbientSoundSection({ actor }: { actor: ActorOf<'ambientSound'> 
   // Greyed only where no sound edited together has a file: one that has takes the change.
   const silent = actor.sound === NONE && peers.every(peer => peer.sound === NONE)
   const heard = (rows: PropertyField[]) => (silent ? needsFile(rows) : rows)
+  const mixed = peers.some(peer => peer.sound !== actor.sound)
   const playbackRows = useCommonFields(actor, playbackFields)
   const attenuationRows = useCommonFields(actor, attenuationFields)
   const airRows = useCommonFields(actor, airFields)
   const occlusionRows = useCommonFields(actor, occlusionFields)
-  // What plays, not what lists as a sound: a `.webm` reads as a film, and one of sound alone that
-  // an actor already names must not read as missing.
-  const sounds = useProjectPaths(isSoundPath, 'sounds')
-  const open = () => act('files.open', { path: actor.sound }, 'ui')
-  const options = useMemo(
-    () => [
-      { value: NONE, label: t('sound.actor.none') },
-      ...sounds.map(path => fileChoice(path)),
-      ...(actor.sound === NONE || sounds.includes(actor.sound)
-        ? []
-        : [
-            {
-              value: actor.sound,
-              label: t('sound.actor.missing', { name: basename(actor.sound) }),
-            },
-          ]),
-    ],
-    [actor.sound, sounds, t],
-  )
   const playback = (name: string, value: FieldValue) =>
     patch({ [name]: name === 'group' && value === NO_GROUP ? undefined : value })
   const attenuation = (name: string, value: FieldValue) => patch({ attenuation: { [name]: value } })
@@ -80,33 +61,17 @@ export function AmbientSoundSection({ actor }: { actor: ActorOf<'ambientSound'> 
         description={t('sound.actor.description')}
         scId="ambientSound"
       >
-        <LinkFieldSlot
+        <AssetField
+          label={t('sound.actor.sound')}
+          value={mixed || actor.sound === NONE ? null : actor.sound}
+          unnamedLabel={mixed ? t('details.multipleValues') : undefined}
           accepts={SOUNDS}
-          onDrop={asset => patch({ sound: asset.id })}
-          onDoubleClick={actor.sound !== NONE ? open : undefined}
-        >
-          <SelectField<string>
-            label={t('sound.actor.sound')}
-            value={peers.some(peer => peer.sound !== actor.sound) ? null : actor.sound}
-            unnamedLabel={t('details.multipleValues')}
-            options={options}
-            onChange={path => patch({ sound: path })}
-            hint={HINT_LEFT(t('sound.actor.soundHint'))}
-            scId="ambientSound.sound"
-            actions={
-              actor.sound !== NONE && (
-                <ToolButton
-                  icon={mdiOpenInNew}
-                  label={t('sound.actor.open')}
-                  description={t('sound.actor.openHint')}
-                  tooltip={TIP_LEFT}
-                  variant="header"
-                  onClick={open}
-                />
-              )
-            }
-          />
-        </LinkFieldSlot>
+          only={PLAYABLE}
+          emptyLabel={t('sound.actor.none')}
+          onChange={path => patch({ sound: path ?? NONE })}
+          hint={HINT_LEFT(t('sound.actor.soundHint'))}
+          scId="ambientSound.sound"
+        />
       </PropertySection>
       <DescriptorSection
         title={t('sound.sections.playback')}

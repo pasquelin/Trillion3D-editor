@@ -59,9 +59,7 @@
       "notifyDefault": "Notificação",
       "graph": "Grafo",
       "graphHint": "O grafo que o modelo reproduz: seus estados, transições e parâmetros escolhem o clipe conforme o que o personagem faz.",
-      "noGraph": "Nenhum",
-      "openGraph": "Abrir o grafo",
-      "openGraphHint": "Abre este grafo no editor de grafo de animação"
+      "noGraph": "Nenhum"
     },
     "document": {
       "tools": "Ferramentas do modelo",
@@ -246,7 +244,7 @@
       "paramHint": "O número ao longo do qual os clipes são dispostos, a velocidade por exemplo.",
       "sampleAt": "Valor",
       "sampleAtHint": "O valor do parâmetro em que este clipe toca sozinho; entre dois valores, os dois clipes se misturam.",
-      "sampleClipHint": "O clipe reproduzido nesse valor: um clipe do modelo pelo nome, ou um arquivo do projeto pelo caminho.",
+      "sampleClipHint": "O clipe reproduzido nesse valor: um clipe do modelo pelo nome, ou um arquivo de movimentos do projeto, escolhido na lista.",
       "removeSample": "Remover este clipe da mistura",
       "addSample": "Adicionar um clipe à mistura",
       "markerAt": "Posição",

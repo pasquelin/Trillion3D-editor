@@ -17,18 +17,15 @@ import { DynamicForm } from './DynamicForm'
  * (`insertAtCaret` has no counterpart here).
  */
 
-// What the project holds, as the slots read it: a listing is a file system this suite has no use for.
+// What the project holds, as the fields read it: a listing is a file system this suite has no use for.
 const listing = vi.hoisted(() => ({
-  pictures: [
-    { id: 'Images/flat.png', name: 'flat.png' },
-    { id: 'Images/moss.png', name: 'moss.png' },
-  ],
-  models: [{ id: 'Models/rock.glb', name: 'rock.glb' }],
+  pictures: ['Images/flat.png', 'Images/moss.png'],
+  models: ['Models/rock.glb'],
 }))
 
-vi.mock('@/hooks/useProjectPictures', () => ({
-  useProjectPictures: (types: readonly string[]) =>
-    types.includes('model') ? listing.models : listing.pictures,
+vi.mock('@/hooks/useProjectPaths', () => ({
+  useProjectPaths: (_keep: unknown, key: string) =>
+    key.includes('model') ? listing.models : listing.pictures,
 }))
 
 // The picture of a file, read where it is shown (`useThumbnail`): an image is its own, and a 3D
@@ -38,7 +35,7 @@ vi.mock('@/features/content/useThumbnail', () => ({
     path.endsWith('.png') ? `http://localhost/@project/${path}` : undefined,
 }))
 
-/** Picks a file from a slot's list: a list of files is rows, each beside its picture. */
+/** Picks a file from a field's list: a list of files is rows, each beside its picture. */
 async function pick(slot: HTMLElement, name: string): Promise<void> {
   await userEvent.click(slot)
   await userEvent.click(screen.getByRole('menuitemradio', { name }))
@@ -107,7 +104,7 @@ describe('a picture the form opens on', () => {
       />,
     )
 
-    expect(screen.getByLabelText(/Image/)).toHaveTextContent('Image introuvable')
+    expect(screen.getByLabelText(/Image/)).toHaveTextContent('asset_7 (introuvable)')
     await userEvent.click(screen.getByRole('button', { name: 'Générer' }))
     expect(onSubmit).toHaveBeenCalledWith({ image: 'asset_7' })
   })
@@ -130,14 +127,6 @@ describe('a 3D file', () => {
 
     expect(onSubmit).toHaveBeenCalledWith({ mesh: 'project:Models/rock.glb' })
   })
-
-  // The same picture words would read « Aucune », and name an image.
-  it('speaks of a 3D model where a picture slot speaks of an image', () => {
-    renderForm([MESH])
-
-    expect(screen.getByRole('button', { name: 'Retirer le modèle 3D' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Parcourir les modèles 3D' })).toBeInTheDocument()
-  })
 })
 
 describe('a field that takes several files', () => {
@@ -149,26 +138,26 @@ describe('a field that takes several files', () => {
     repeated: true,
   }
 
-  it('is a slot per file, and one empty slot to add the next', async () => {
+  it('is a field per file, and one empty field to add the next', async () => {
     const onSubmit = renderForm([VIEWS])
 
     await pick(screen.getByLabelText(/Views/), 'flat.png')
     await pick(screen.getByLabelText('Views 2'), 'moss.png')
 
-    expect(screen.getByLabelText('Views 3')).toHaveTextContent('Aucune')
+    expect(screen.getByLabelText('Views 3')).toHaveTextContent('Aucun')
     await userEvent.click(screen.getByRole('button', { name: 'Générer' }))
     expect(onSubmit).toHaveBeenCalledWith({
       views: ['project:Images/flat.png', 'project:Images/moss.png'],
     })
   })
 
-  it('takes a file dropped on its empty slot', async () => {
+  it('takes a file dropped on its empty field', async () => {
     const onSubmit = renderForm([VIEWS])
     const dataTransfer = dragTransfer()
     startAssetDrag({ dataTransfer }, { id: 'Images/moss.png', type: 'texture' })
 
     fireEvent.drop(screen.getByLabelText(/Views/), { dataTransfer })
-    await waitFor(() => expect(screen.getByLabelText('Views 2')).toHaveTextContent('Aucune'))
+    await waitFor(() => expect(screen.getByLabelText('Views 2')).toHaveTextContent('Aucun'))
     await userEvent.click(screen.getByRole('button', { name: 'Générer' }))
 
     expect(onSubmit).toHaveBeenCalledWith({ views: ['project:Images/moss.png'] })
@@ -185,9 +174,8 @@ describe('a field that takes several files', () => {
       />,
     )
 
-    const [first] = screen.getAllByRole('button', { name: 'Retirer cette vue' })
-    if (!first) throw new Error('the slot holds no way to clear it')
-    await userEvent.click(first)
+    // Emptied, a view leaves the list.
+    await pick(screen.getByLabelText('Views'), 'Aucun')
     await userEvent.click(screen.getByRole('button', { name: 'Générer' }))
 
     expect(onSubmit).toHaveBeenCalledWith({ views: ['project:Images/moss.png'] })
@@ -228,7 +216,7 @@ describe('what a reset keeps and what it drops', () => {
       <DynamicForm fields={[IMAGE]} onSubmit={vi.fn()} submitLabel="Générer" preset={{}} />,
     )
 
-    expect(screen.getByLabelText(/Image/)).toHaveTextContent('Aucune')
+    expect(screen.getByLabelText(/Image/)).toHaveTextContent('Aucun')
   })
 
   /**

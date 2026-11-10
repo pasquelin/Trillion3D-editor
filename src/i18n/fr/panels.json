@@ -40,6 +40,8 @@
       "playerStart": "Où le joueur apparaît quand le jeu démarre",
       "trigger": "Une boîte invisible qui prévient les scripts quand le joueur y entre",
       "camera": "Un point de vue ; la caméra principale démarre le jeu sans joueur",
+      "springArm": "La perche où pend la caméra du pion : elle la tient en retrait et la rapproche devant un mur",
+      "bodyCapsule": "Le corps du pion tel que la physique le tient : il marche, se cogne et tombe à sa taille",
       "group": "Un acteur vide pour ranger et déplacer d’autres acteurs ensemble",
       "sphere": "Une boule lisse, 48 segments sur 24",
       "plane": "Un rectangle plat, visible des deux côtés",
@@ -165,8 +167,51 @@
   "gameMode": {
     "project": "Projet (toutes les scènes)",
     "scene": "Cette scène : {{name}}",
+    "pawn": "Pion",
+    "pawnNone": "Aucun (le départ seul)",
+    "pawnHint": "Ce que le joueur joue : un pion du projet (Pions/…), défini une fois avec son corps, son bras de caméra et ses scripts, qui apparaît sur le Départ du joueur où la scène commence. Le bouton Ouvrir, ou un double-clic sur la ligne, l’ouvre dans son onglet pour le modifier.",
     "clearSaveTitle": "Effacer les données de jeu sauvegardées ?",
-    "clearSaveMessage": "Le jeu oubliera, ici dans l’éditeur, tout ce que ses scripts ont gardé dans game.saved. Cela ne s’annule pas. Le jeu exporté garde sa propre sauvegarde, chez ses joueurs."
+    "clearSaveMessage": "Le jeu oubliera, ici dans l’éditeur, tout ce que ses scripts ont gardé dans game.saved. Cela ne s’annule pas. Le jeu exporté garde sa propre sauvegarde, chez ses joueurs.",
+    "groups": {
+      "walking": "Marche",
+      "jumping": "Saut et chute",
+      "body": "Corps",
+      "view": "Vue",
+      "crouching": "Accroupi",
+      "swimming": "Nage et vol",
+      "simulation": "Simulation",
+      "other": "Autres"
+    },
+    "groupHints": {
+      "walking": "Comment le corps se déplace au sol : vitesse, accélération, freinage, marches et pentes, et comment il se tourne.",
+      "jumping": "La hauteur et le nombre des sauts, ce que le joueur garde en main en l’air, et comment il retombe.",
+      "body": "La capsule qui touche le décor, la hauteur des yeux pour le moteur, et le poids du corps.",
+      "view": "Ce que fait la souris : sa sensibilité, jusqu’où le regard monte et descend, et les mouvements de l’œil en courant et à l’atterrissage.",
+      "crouching": "Si le joueur peut s’accroupir, et sa taille et sa vitesse accroupi.",
+      "swimming": "Comment le corps nage dans l’eau et vole dans l’air.",
+      "simulation": "Le découpage du calcul du mouvement en petits pas : rarement à toucher.",
+      "other": "Les réglages du personnage que le moteur ajoute et qu’aucun groupe ne range encore."
+    },
+    "turnSpeed": "Rotation du corps (°/s)",
+    "turnSpeedHint": "À quelle vitesse le corps se tourne vers où il marche, ou vers où le joueur regarde en première personne, en degrés par seconde. 0 garde le corps tourné comme au départ.",
+    "chase": {
+      "title": "Caméra de poursuite",
+      "description": "La caméra qui suit le véhicule ou l’avion piloté : un bras accroché au-dessus de lui, qui reste derrière son nez.",
+      "fields": {
+        "distance": "Distance (m)",
+        "height": "Hauteur (m)",
+        "pitch": "Inclinaison fixe (°)",
+        "lag": "Retard (s)",
+        "collision": "Collision"
+      },
+      "hints": {
+        "distance": "Combien de mètres la caméra se tient derrière le point qu’elle vise, le long du nez de la machine.",
+        "height": "La hauteur, en mètres au-dessus du centre de la machine, du point que la caméra vise et autour duquel le bras tourne.",
+        "pitch": "Une inclinaison de la vue tenue fixe, en degrés, négative vers le bas. Vide, la caméra prend l’inclinaison du nez de la machine.",
+        "lag": "Les secondes que la caméra met à rattraper la machine ; 0 la soude derrière elle.",
+        "collision": "Cochée, un mur entre la machine et la caméra rapproche la caméra pour qu’elle ne passe pas derrière."
+      }
+    }
   },
   "environment": {
     "debug": "Diagnostic",

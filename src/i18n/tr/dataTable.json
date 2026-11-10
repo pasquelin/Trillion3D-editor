@@ -100,11 +100,7 @@
       }
     },
     "asset": {
-      "none": "Dosya yok",
-      "missing": "Dosya bulunamadı",
-      "browse": "Gözat",
-      "browseHint": "Bu sütunun kabul ettiği proje dosyalarını gösteren pencereyi açar",
-      "clear": "Dosyayı kaldır"
+      "none": "Dosya yok"
     }
   }
 }

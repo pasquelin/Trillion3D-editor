@@ -37,7 +37,10 @@
       "sequencesMoved": "Proyek {{name}}: sekuens telah pindah dari Video ke Sequences (file dipindahkan: {{count}}; dokumen diperbarui: {{rewritten}}).",
       "videoKept": "Folder {{folder}} berisi file selain sekuens: ia tetap apa adanya, dengan sekuensnya. Seret mereka ke Sequences untuk menyimpannya bersama yang lain.",
       "foldersStuck": "Folder proyek tidak dapat dilengkapi; masing-masing akan dibuat bersama file pertamanya. {{error}}",
-      "gameModeStuck": "Proyek {{name}}: mode permainannya tidak dapat ditulis; setiap adegan dimainkan seperti sebelumnya, dan pembukaan berikutnya akan mencoba lagi. {{error}}"
+      "gameModeStuck": "Proyek {{name}}: mode permainannya tidak dapat ditulis; setiap adegan dimainkan seperti sebelumnya, dan pembukaan berikutnya akan mencoba lagi. {{error}}",
+      "pawnsStuck": "{{name}}: bidak di Titik awal pemannya tidak bisa dijadikan berkas ({{error}}). Proyek terbuka apa adanya; pembukaan berikutnya akan mencoba lagi.",
+      "partsDropped": "{{name}}: mode permainan menyimpan pengaturan lengan dan tubuh ({{fields}}) yang tidak dapat diterima oleh lengan pegas maupun kapsul bidak; pengaturan itu dihapus. Atur di Detail bagian-bagian bidak.",
+      "partsStuck": "{{name}}: pengaturan lengan dan tubuh mode permainan tidak dapat dipindahkan ke bagian-bagian bidak ({{error}}). Proyek dibuka apa adanya; pembukaan berikutnya akan mencoba lagi."
     },
     "storageFolderRefused": "Browser ini tidak membuka folder (Chrome atau Edge)."
   },

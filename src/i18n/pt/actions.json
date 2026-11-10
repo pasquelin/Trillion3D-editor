@@ -7,6 +7,7 @@
       "addActor": "Adicionar um ator",
       "addActors": "Adicionar atores",
       "updateActor": "Modificar um ator",
+      "setMachine": "Escolher a máquina de um ator",
       "setTransform": "Posicionar um ator",
       "holdAxis": "Congelar um eixo",
       "removeActors": "Excluir atores",
@@ -677,6 +678,11 @@
       "undo": "Desfazer na camada HLOD",
       "redo": "Refazer na camada HLOD",
       "createChain": "Criar uma cadeia HLOD completa"
+    },
+    "pawn": {
+      "open": "Abrir um peão",
+      "save": "Salvar um peão",
+      "create": "Criar um peão"
     },
     "physicsAsset": {
       "create": "Criar um asset físico",

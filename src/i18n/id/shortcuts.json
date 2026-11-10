@@ -733,6 +733,10 @@
       "title": "Lapisan HLOD baru",
       "help": "Membuka jendela Dokumen baru pada lapisan HLOD: nama, titik awal, dan folder-nya"
     },
+    "pawnNew": {
+      "title": "Bidak baru",
+      "help": "Membuka jendela Dokumen baru untuk bidak: nama dan foldernya. Bidak lahir dengan lengan kamera dan kameranya, siap menerima model dan skrip."
+    },
     "canvasLastFilter": {
       "title": "Filter terakhir",
       "help": "Menerapkan lagi filter terakhir, dengan pengaturan yang sama, pada lapisan aktif atau pilihan."

@@ -56,7 +56,8 @@
       "project": "프로젝트",
       "skybox": "스카이박스",
       "hlodLayer": "HLOD 레이어",
-      "physicsAsset": "피직스 에셋"
+      "physicsAsset": "피직스 에셋",
+      "pawn": "폰"
     },
     "trashEmpty": "휴지통이 비어 있습니다.",
     "menu": {
@@ -158,7 +159,8 @@
         "dataTable": "데이터 테이블",
         "other": "기타 파일",
         "skybox": "하늘",
-        "hlodLayer": "HLOD 레이어"
+        "hlodLayer": "HLOD 레이어",
+        "pawn": "폰"
       }
     },
     "collections": {
@@ -220,7 +222,8 @@
       "material": "메시가 사용하는 머티리얼과 머티리얼 인스턴스입니다. 각각 머티리얼 편집기에서 열립니다",
       "particleSystem": "파티클 시스템: 불, 연기, 불꽃… 이펙트 액터가 씬에서 하나를 재생합니다",
       "skybox": "하늘: 360° 이미지 또는 비디오, 그 태양, 색보정. 각각 자체 편집기에서 열리며, 여기에 들어 있는 이미지를 더블클릭하면 하늘로 만들어집니다",
-      "hlodLayer": "HLOD 레이어: 멀리 있는 객체를 대신하는 간략 모델의 레시피입니다. 각 레이어는 자기 탭에서 열립니다"
+      "hlodLayer": "HLOD 레이어: 멀리 있는 객체를 대신하는 간략 모델의 레시피입니다. 각 레이어는 자기 탭에서 열립니다",
+      "pawn": "폰: 플레이어가 조종하는 것 — 캐릭터나 탈것 —으로, 카메라와 스크립트를 가집니다. 각각 자기 탭에서 열리며, 씬처럼 편집됩니다"
     },
     "importing": {
       "writing": "쓰는 중…",
@@ -275,8 +278,6 @@
   },
   "assets": {
     "sendTo": "보내기",
-    "pickFor": "{{name}}을(를) 선택합니다",
-    "pickSearch": "이름으로 필터링…",
     "pickEmpty": "프로젝트에 이 종류의 항목이 없습니다.",
     "pickCancel": "취소",
     "badge": {
@@ -312,7 +313,74 @@
     "fetch": "다운로드",
     "fetchBarHint": "선택한 애셋을 열린 프로젝트로 다운로드하며, 생성 결과와 같은 방식으로 정리합니다: 모델은 Models, 텍스처는 Materials, 하늘은 Skyboxes, 비디오는 Video, 사운드는 Audio, 그 밖의 이미지는 Images에 넣습니다",
     "fetchNoneHint": "먼저 애셋을 하나 이상 선택하세요(클릭, ⌘ 또는 Shift): 이 버튼이 프로젝트로 다운로드합니다",
-    "noKey": "계정이 이미 생성한 항목을 보려면 API 키를 추가하세요."
+    "noKey": "계정이 이미 생성한 항목을 보려면 API 키를 추가하세요.",
+    "field": {
+      "none": "없음",
+      "missing": "{{name}} (찾을 수 없음)",
+      "missingHint": "{{path}}은(는) 더 이상 프로젝트에 없습니다. 다른 파일을 고르거나 이 파일을 원래 자리에 다시 놓으세요.",
+      "choose": "파일 선택",
+      "chooseHint": "이 필드가 받는 파일의 목록을 엽니다. 더블클릭하면 이 필드가 가진 파일을 탭에서 엽니다.",
+      "search": "파일 검색",
+      "searchHint": "입력한 각 단어가 파일 이름이나 경로에 들어 있는 파일만 남깁니다. ↑ ↓로 파일을 옮기고, Enter로 선택하며, Esc로 닫습니다.",
+      "noneHint": "이 필드를 비웁니다. 어떤 파일도 건드리지 않습니다.",
+      "usedInScene": "씬에서 사용 중",
+      "recent": "최근",
+      "allFiles": "모든 파일",
+      "noneOfKind": "프로젝트에 이 종류의 파일이 없습니다.",
+      "nothingFound": "일치하는 파일이 없습니다.",
+      "browse": "찾아보기…",
+      "browseHint": "이 필드가 받는 모든 파일을 폴더와 종류별로, 타일 또는 목록으로 보여 주는 창을 엽니다.",
+      "take": "선택 항목 사용",
+      "takeHint": "콘텐츠 브라우저에서 선택한 파일을 이 필드에 넣습니다.",
+      "takeNothing": "먼저 콘텐츠 브라우저에서 파일을 선택하세요.",
+      "takeRefused": "콘텐츠 브라우저에서 선택한 파일은 이 필드가 받는 파일이 아닙니다.",
+      "takeHeld": "이 필드에는 이미 선택한 파일이 들어 있습니다.",
+      "reveal": "콘텐츠 브라우저에서 보기",
+      "revealHint": "이 파일이 있는 폴더를 콘텐츠 브라우저에서 열고, 선택한 파일을 표시합니다.",
+      "open": "열기",
+      "openHint": "이 파일을 탭에서 엽니다. 콘텐츠 브라우저에서 더블클릭하는 것과 같습니다.",
+      "clear": "비우기",
+      "clearHint": "이 필드에서 파일을 빼냅니다. 파일 자체는 그대로 둡니다.",
+      "emptyReason": "이 필드에는 파일이 없습니다.",
+      "missingReason": "이 파일은 더 이상 프로젝트에 없습니다.",
+      "mixedReason": "선택한 요소들이 서로 다른 파일을 가지고 있습니다.",
+      "notFileReason": "이 항목은 프로젝트의 파일이 아닙니다."
+    },
+    "picker": {
+      "folders": "폴더",
+      "allFoldersHint": "모든 폴더의 파일을 표시합니다",
+      "folderHint": "{{folder}} 및 하위 폴더의 파일을 표시합니다",
+      "typeHint": "이 종류의 파일만 표시합니다",
+      "nothingFound": "검색 또는 필터에 맞는 파일이 없습니다.",
+      "cancelHint": "필드를 바꾸지 않고 창을 닫습니다",
+      "choose": "선택",
+      "chooseHint": "선택한 파일을 필드에 넣습니다. 파일을 더블클릭해도 같습니다.",
+      "pickFirst": "먼저 파일을 클릭하세요.",
+      "titles": {
+        "level": "씬 선택",
+        "script": "스크립트 선택",
+        "texture": "이미지 선택",
+        "model": "3D 모델 선택",
+        "audio": "사운드 선택",
+        "video": "비디오 선택",
+        "data": "데이터 선택",
+        "text": "텍스트 선택",
+        "gui": "인터페이스 선택",
+        "inputMap": "입력 맵 선택",
+        "animationGraph": "애니메이션 그래프 선택",
+        "levelSequence": "시퀀스 선택",
+        "foliageType": "폴리지 타입 선택",
+        "material": "머티리얼 선택",
+        "particleSystem": "파티클 시스템 선택",
+        "dataTable": "데이터 테이블 선택",
+        "skybox": "스카이박스 선택",
+        "hlodLayer": "HLOD 레이어 선택",
+        "physicsAsset": "물리 에셋 선택",
+        "pawn": "폰 선택",
+        "other": "파일 선택"
+      },
+      "anyFile": "파일 선택"
+    }
   },
   "fileInfo": {
     "title": "{{name}} 정보",

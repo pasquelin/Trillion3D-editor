@@ -1,29 +1,49 @@
+import { useMemo } from 'react'
 import type { ActionResult } from '@/core/actions/registry'
 import { useShallow } from 'zustand/react/shallow'
 import { useTranslation } from 'react-i18next'
+import { DescriptorSection } from '@/components/DescriptorSection'
+import { AssetField } from '@/components/AssetField/AssetField'
 import { NumberField } from '@/components/NumberField'
+import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
-import { SliderField } from '@/components/SliderField'
 import { EDIT_GESTURE, ownGesture } from '@/core/gesture'
-import { fileOrNone, NO_FILE, useDocumentChoices } from '@/features/details/documentChoices'
+import type { FieldSchema } from '@/engine/engineSchema'
+import { useSettingChange } from '@/features/compile/compilerItems'
+import { SchemaForm } from '@/features/settings/SchemaForm'
+import { fieldWords } from '@/features/settings/fieldWords'
+import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { useWriteOnRelease } from '@/hooks/useWriteOnRelease'
 import { HINT_LEFT } from '@/helpers/tooltip'
-import type { GameModeField, PlayedGameMode } from '@/model/gameMode'
-import { isOnFoot, type Level, type PlayerMode } from '@/model/level'
+import type { GameModeField, PlayedGameMode, PlayerField } from '@/model/gameMode'
+import {
+  CHASE_DEFAULTS,
+  isOnFoot,
+  type CharacterFields,
+  type JsonValue,
+  type Level,
+  type PlayCamera,
+  type PlayerMode,
+} from '@/model/level'
+import { machineOf } from '@/model/machine'
 import { useLevelStore } from '@/stores/level'
+import type { AssetType } from '@shared/domain/asset'
+import type { PropertyField } from '@shared/domain/propertySpec'
+import { characterGroupsOf } from './characterGroups'
 
-/** How fast and how often the player may move: the same bounds for the project and a scene. */
-const MOVES = {
-  walkSpeed: { min: 0.5, step: 0.5 },
-  jumpSpeed: { min: 0.5, step: 0.1 },
-  jumps: { min: 1, max: 5, step: 1 },
-}
+/** The rows a sentence explains: the character's groups explain their own (`groupHints`). */
+export type HintedField = Exclude<GameModeField, 'character'>
 
 /** One row changed, as the part that draws it writes it: the project's or the scene's. */
 export type GameModeChange =
   | { field: 'mode'; value: PlayerMode }
-  | { field: 'walkSpeed' | 'jumpSpeed' | 'jumps'; value: number }
-  | { field: 'pawn'; value: string }
+  /** Null: the engine's default for the project, the project's for a scene. */
+  | { field: 'character'; name: string; value: JsonValue | null }
+  | { field: 'turnSpeed'; value: number }
+  /** A pawn file on foot, an actor of the scene driven; null: the project's, or none. */
+  | { field: 'pawn'; value: string | null }
+  /** The chase camera of a vehicle or an aeroplane, whole. */
+  | { field: 'camera'; value: PlayCamera }
   /** Null: no interface, the built-in keys. */
   | { field: 'gui' | 'controls'; value: string | null }
 
@@ -33,19 +53,29 @@ type GameModeRowsProps = {
   modes: readonly PlayerMode[]
   /** The game mode as it plays, the project's or the scene's; only a scene has a pawn. */
   shown: Pick<PlayedGameMode, 'gui' | 'controls'> & {
-    player: Pick<PlayedGameMode['player'], 'mode' | 'walkSpeed' | 'jumpSpeed' | 'jumps' | 'pawn'>
+    player: Pick<PlayedGameMode['player'], PlayerField | 'pawn' | 'camera'>
   }
+  /** The character's fields the part holds of its own, and those it would play without them: the
+   *  project's for a scene, none (the engine's) for the project. */
+  character: { own: CharacterFields; inherited: CharacterFields }
   /** The sentence each row's tooltip says. */
-  hintOf: (field: GameModeField) => string
+  hintOf: (field: HintedField) => string
   /** What the row's reset does, live only while the part holds its own value. */
   resetOf: (field: GameModeField) => (() => void) | undefined
   /** May answer the action's result: a refused project write lets a dragged value go. */
   write: (change: GameModeChange) => Promise<ActionResult> | void
 }
 
-/** The meshes a vehicle or an aircraft mode may drive, by the name the scene stores. */
-function meshNames(actors: Level['actors'] | undefined): string[] {
-  return (actors ?? []).flatMap(actor => (actor.kind === 'mesh' ? [actor.name] : []))
+/** The engine's words for the character's fields, under `engineFields.…objects.character`. */
+const CHARACTER_WORDS = fieldWords('objects.character')
+
+/** The machines the mode may drive or fly, by the name the scene stores: its vehicles, else its
+ *  aeroplanes (Details › Physics › Machine). */
+function machineNames(actors: Level['actors'] | undefined, flown: boolean): string[] {
+  return (actors ?? []).flatMap(actor => {
+    const machine = machineOf(actor)
+    return machine !== 'none' && (machine === 'aircraft') === flown ? [actor.name] : []
+  })
 }
 
 /**
@@ -68,22 +98,24 @@ function useMoveWrite(
  */
 function PawnRow({
   pawn,
+  flown,
   scId,
   write,
 }: {
   pawn: string | undefined
+  flown: boolean
   scId: string
   write: GameModeRowsProps['write']
 }) {
   const { t } = useTranslation()
   // Compared by content: an actor dragged in the viewport does not redraw the row.
-  const meshes = useLevelStore(useShallow(state => meshNames(state.level?.actors)))
+  const machines = useLevelStore(useShallow(state => machineNames(state.level?.actors, flown)))
   return (
     <SelectField<string>
       label={t('details.settings.pawn')}
-      value={pawn && meshes.includes(pawn) ? pawn : null}
+      value={pawn && machines.includes(pawn) ? pawn : null}
       unnamedLabel={t('details.settings.pawnNone')}
-      options={meshes.map(name => ({ value: name, label: name }))}
+      options={machines.map(name => ({ value: name, label: name }))}
       hint={HINT_LEFT(t('details.settings.pawnHint'))}
       scId={scId}
       onChange={ownGesture(value => write({ field: 'pawn', value }))}
@@ -91,44 +123,174 @@ function PawnRow({
   )
 }
 
-/** Walk, jump and jumps: what a body on foot reads. */
-function MoveRows({ part, shown, hintOf, resetOf, write }: GameModeRowsProps) {
+/** The chase camera's rows: its arm off the machine, a fixed tilt or the nose's, its lag, its walls. */
+function chaseFields(camera: PlayCamera): PropertyField[] {
+  return [
+    {
+      name: 'distance',
+      value: camera.distance,
+      fallback: CHASE_DEFAULTS.distance,
+      spec: { control: 'number', min: 0, step: 0.5 },
+    },
+    {
+      name: 'height',
+      value: camera.height,
+      fallback: CHASE_DEFAULTS.height,
+      spec: { control: 'number', step: 0.1 },
+    },
+    {
+      name: 'pitch',
+      value: camera.pitch ?? 0,
+      optional: true,
+      unset: camera.pitch === undefined,
+      spec: { control: 'slider', min: -89, max: 89, step: 1 },
+    },
+    {
+      name: 'lag',
+      value: camera.lag ?? 0,
+      fallback: 0,
+      spec: { control: 'number', min: 0, step: 0.01 },
+    },
+    { name: 'collision', value: camera.collision ?? false, fallback: false },
+  ]
+}
+
+/** The camera that follows a vehicle or an aeroplane: ADS's spring arm, by its numbers. */
+function ChaseSection({
+  camera,
+  part,
+  write,
+}: {
+  camera: PlayCamera | undefined
+  part: GameModeRowsProps['part']
+  write: GameModeRowsProps['write']
+}) {
   const { t } = useTranslation()
-  const { player } = shown
-  const walk = useMoveWrite(part, player.walkSpeed, value => write({ field: 'walkSpeed', value }))
-  const jump = useMoveWrite(part, player.jumpSpeed, value => write({ field: 'jumpSpeed', value }))
-  const jumps = useMoveWrite(part, player.jumps, value =>
-    write({ field: 'jumps', value: Math.round(value) }),
+  const held = { ...CHASE_DEFAULTS, ...camera }
+  const chase = (next: PlayCamera) => write({ field: 'camera', value: next })
+  return (
+    <DescriptorSection
+      title={t('gameMode.chase.title')}
+      description={t('gameMode.chase.description')}
+      scId={`gameMode.${part}.chase`}
+      fields={chaseFields(held)}
+      labelPrefix="gameMode.chase.fields."
+      hintPrefix="gameMode.chase.hints."
+      onChange={(name, value) => chase({ ...held, [name]: value })}
+      // The tilt alone may hold none: the machine's nose gives it again.
+      onClear={name => {
+        if (name === 'pitch') chase({ ...held, pitch: undefined })
+      }}
+      onPatch={values => chase({ ...held, ...values })}
+    />
+  )
+}
+
+/** The fields as `inherited` plays them where the part holds none: a scene's rows show its
+ *  project's values, and a row's reset gives the scene that value back. */
+function withInheritedDefaults(
+  fields: Record<string, FieldSchema>,
+  inherited: CharacterFields,
+): Record<string, FieldSchema> {
+  return Object.fromEntries(
+    Object.entries(fields).map(([name, schema]) =>
+      inherited[name] === undefined
+        ? [name, schema]
+        : [name, { ...schema, default: inherited[name] }],
+    ),
+  )
+}
+
+/** How fast the body turns toward where it walks, or looks in first person: the rig's own. */
+function TurnRow({ part, shown, hintOf, resetOf, write }: GameModeRowsProps) {
+  const { t } = useTranslation()
+  const turn = useMoveWrite(part, shown.player.turnSpeed ?? 0, value =>
+    write({ field: 'turnSpeed', value }),
   )
   return (
+    <NumberField
+      min={0}
+      step={30}
+      {...turn}
+      label={t('gameMode.turnSpeed')}
+      hint={HINT_LEFT(hintOf('turnSpeed'))}
+      scId={`gameMode.${part}.turnSpeed`}
+      onReset={resetOf('turnSpeed')}
+    />
+  )
+}
+
+/**
+ * Every engine setting of the character (`engine.schema` objects=character), in the groups of
+ * `characterGroups.ts`, drawn from the schema: its defaults, bounds and words. A scene's rows show
+ * its project's values where it holds none; a reset gives the field back — to the project for a
+ * scene, to the engine for the project. The camera's arm and the body's size are not rows: they
+ * are the pawn's spring arm's and capsule's, in their Details.
+ */
+function CharacterRows(props: GameModeRowsProps) {
+  const { part, character, write } = props
+  const { t } = useTranslation()
+  const schema = useEngineSchema()
+  const fields = schema?.objects.character
+  const { inherited } = character
+  // Held across renders: a scrub redraws its own row of the memoised forms, not every other one.
+  const groups = useMemo(
+    () => (fields ? characterGroupsOf(withInheritedDefaults(fields, inherited)) : []),
+    [fields, inherited],
+  )
+  const onChange = useSettingChange((name, value) => write({ field: 'character', name, value }))
+  if (!fields) return null
+  return (
     <>
-      <NumberField
-        {...MOVES.walkSpeed}
-        {...walk}
-        label={t('details.settings.walkSpeed')}
-        hint={HINT_LEFT(hintOf('walkSpeed'))}
-        scId={`gameMode.${part}.walkSpeed`}
-        onReset={resetOf('walkSpeed')}
-      />
-      <NumberField
-        {...MOVES.jumpSpeed}
-        {...jump}
-        label={t('details.settings.jumpSpeed')}
-        hint={HINT_LEFT(hintOf('jumpSpeed'))}
-        scId={`gameMode.${part}.jumpSpeed`}
-        onReset={resetOf('jumpSpeed')}
-      />
-      <SliderField
-        {...MOVES.jumps}
-        {...jumps}
-        label={t('details.settings.jumps')}
-        hint={HINT_LEFT(hintOf('jumps'))}
-        scId={`gameMode.${part}.jumps`}
-        onReset={resetOf('jumps')}
-      />
+      {groups.map(group => (
+        <PropertySection
+          key={group.id}
+          title={t(`gameMode.groups.${group.id}`)}
+          description={t(`gameMode.groupHints.${group.id}`)}
+          defaultOpen={group.open}
+          scId={`gameMode.${part}.${group.id}`}
+        >
+          <SchemaForm
+            fields={group.fields}
+            values={character.own}
+            scId={`gameMode.${part}.character`}
+            words={CHARACTER_WORDS}
+            onChange={onChange}
+          />
+          {group.id === 'walking' && <TurnRow {...props} />}
+        </PropertySection>
+      ))}
     </>
   )
 }
+
+/**
+ * The pawn played on foot: a pawn file of the project, spawned at the Player Start the scene
+ * begins at. The project may name none (the start alone); a scene names its own or plays its
+ * project's, which its reset gives back.
+ */
+function PawnFileRow({ part, shown, hintOf, resetOf, write }: GameModeRowsProps) {
+  const { t } = useTranslation()
+  return (
+    <AssetField
+      label={t('gameMode.pawn')}
+      value={shown.player.pawn ?? null}
+      accepts={PAWNS}
+      emptyLabel={t('gameMode.pawnNone')}
+      // A scene names its own pawn or plays its project's, which its reset gives back.
+      clearable={part === 'project'}
+      hint={HINT_LEFT(hintOf('pawn'))}
+      scId={`gameMode.${part}.pawnFile`}
+      resettable
+      onReset={resetOf('pawn')}
+      onChange={ownGesture((path: string | null) => write({ field: 'pawn', value: path }))}
+    />
+  )
+}
+
+const PAWNS: readonly AssetType[] = ['pawn']
+const GUIS: readonly AssetType[] = ['gui']
+const INPUT_MAPS: readonly AssetType[] = ['inputMap']
 
 /** The interface over the game, or the player's keys: a project file, or nothing. */
 function DocumentRow({
@@ -146,29 +308,27 @@ function DocumentRow({
   stacked?: number
 }) {
   const { t } = useTranslation()
-  const choices = useDocumentChoices(
-    field === 'gui' ? 'gui' : 'inputMap',
-    value,
-    t(field === 'gui' ? 'details.settings.guiNone' : 'details.settings.controlsBuiltIn'),
-  )
   return (
-    <SelectField<string>
+    <AssetField
       label={t(field === 'gui' ? 'details.settings.gui' : 'details.settings.controls')}
-      // Several stacked: no choice names them, the row says how many.
-      value={stacked ? null : (value ?? NO_FILE)}
-      options={choices}
+      // Several stacked: no choice names them, the row says how many, and opens none.
+      value={stacked ? null : value}
       unnamedLabel={stacked ? t('details.settings.guiMany', { number: stacked }) : undefined}
+      accepts={field === 'gui' ? GUIS : INPUT_MAPS}
+      emptyLabel={t(
+        field === 'gui' ? 'details.settings.guiNone' : 'details.settings.controlsBuiltIn',
+      )}
       hint={HINT_LEFT(hintOf(field))}
       scId={`gameMode.${part}.${field}`}
       resettable
       onReset={resetOf(field)}
-      onChange={ownGesture(path => write({ field, value: fileOrNone(path) }))}
+      onChange={ownGesture((path: string | null) => write({ field, value: path }))}
     />
   )
 }
 
 /**
- * The rows of a game mode — the player, its moves, the interface over the game, the player's keys
+ * The rows of a game mode — the player, its character, the interface over the game, the keys
  * — drawn the same for the project and for a scene: only what they show and where they write
  * differ.
  */
@@ -195,9 +355,20 @@ export function GameModeRows(props: GameModeRowsProps) {
         })}
       />
       {isOnFoot(player.mode) ? (
-        <MoveRows {...props} />
+        <>
+          <PawnFileRow {...props} />
+          <CharacterRows {...props} />
+        </>
       ) : (
-        <PawnRow pawn={player.pawn} scId={`gameMode.${part}.pawn`} write={write} />
+        <>
+          <PawnRow
+            pawn={player.pawn}
+            flown={player.mode === 'aircraft'}
+            scId={`gameMode.${part}.pawn`}
+            write={write}
+          />
+          <ChaseSection camera={player.camera} part={part} write={write} />
+        </>
       )}
       <DocumentRow
         field="gui"

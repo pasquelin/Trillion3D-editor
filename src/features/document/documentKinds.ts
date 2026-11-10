@@ -20,6 +20,7 @@ import { dataTableDocuments } from '@/features/dataTable/dataTableDocuments'
 import { hlodLayerDocuments } from '@/features/hlod/hlodLayerDocuments'
 import { physicsAssetDocuments } from '@/features/physics/physicsAssetDocuments'
 import { closeModelScene, moveModelScene, rereadModelScene } from '@/features/model/modelScene'
+import { closePawnScene, heldPawn, movePawnScene, rereadPawnScene } from '@/features/pawn/pawnScene'
 import { rereadGui } from '@/features/gui/guiFiles'
 import { handsOff } from '@/features/image/actionSupport'
 import {
@@ -61,7 +62,8 @@ import {
   modelDocumentKey,
   moveLevelDocument,
   openLevel,
-  openModelPaths,
+  openPiecePaths,
+  pawnDocumentKey,
   revertLevelDocument,
   SCENE_DOCUMENT,
   scenePathOf,
@@ -230,16 +232,22 @@ function rereadable(path: string): boolean {
 }
 
 /**
- * The paths the open scene stores, followed as its file's were (`follow`, the scene's codec): one
- * undo step, still saved when it was and `written` says its file took the same rewrite.
+ * The paths level document `key` stores — the scene's, a pawn's —, followed as its file's were
+ * (`follow`, its format's codec): one undo step, still saved when it was and `written` says its
+ * file took the same rewrite.
  */
-function rewriteLevel(path: string, follow: <T>(held: T) => T, written: boolean): void {
-  // The scene's, waiting behind a model open as a scene or not.
-  const scene = levelDocumentState(SCENE_DOCUMENT)
-  if (!scene?.level || scene.path !== path) return
-  const next = follow(scene.level)
-  const parsed = next === scene.level ? null : parseLevel(next)
-  if (parsed?.ok) editLevelDocument(SCENE_DOCUMENT, 'files.move', () => parsed.level, written)
+function rewriteLevelDocument(
+  key: string,
+  path: string,
+  follow: <T>(held: T) => T,
+  written: boolean,
+): void {
+  // Edited, or waiting behind another document's tab.
+  const held = levelDocumentState(key)
+  if (!held?.level || held.path !== path) return
+  const next = follow(held.level)
+  const parsed = next === held.level ? null : parseLevel(next)
+  if (parsed?.ok) editLevelDocument(key, 'files.move', () => parsed.level, written)
 }
 
 /**
@@ -280,7 +288,7 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     move: (from, to) => {
       if (scenePathOf(useLevelStore.getState()) === from) moveLevelDocument(SCENE_DOCUMENT, to)
     },
-    rewrite: rewriteLevel,
+    rewrite: (path, follow, written) => rewriteLevelDocument(SCENE_DOCUMENT, path, follow, written),
     reread: async path => {
       if (!rereadable(path)) return
       let level: Level
@@ -354,8 +362,25 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     move: moveModelScene,
     reread: rereadModelScene,
     closed: closeModelScene,
-    held: openModelPaths,
+    held: () => openPiecePaths('model'),
     isDirty: path => isDocumentDirty(useLevelStore.getState(), modelDocumentKey(path)),
+  },
+  // A pawn, its actors edited in the scene editor as a model's are, written back by `pawn.save`;
+  // its tab closed, its document goes. What a game reads of it is its document, unsaved edits
+  // included: Play spawns the pawn as it is shown.
+  pawn: {
+    opens: ['pawn'],
+    creates: 'pawn',
+    action: 'pawn.save',
+    discard: path => revertLevelDocument(pawnDocumentKey(path)),
+    closed: closePawnScene,
+    held: () => openPiecePaths('pawn'),
+    isDirty: path => isDocumentDirty(useLevelStore.getState(), pawnDocumentKey(path)),
+    read: heldPawn,
+    move: movePawnScene,
+    rewrite: (path, follow, written) =>
+      rewriteLevelDocument(pawnDocumentKey(path), path, follow, written),
+    reread: rereadPawnScene,
   },
   gui: {
     opens: ['gui'],

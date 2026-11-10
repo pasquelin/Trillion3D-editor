@@ -733,6 +733,10 @@
       "title": "Nuovo strato HLOD",
       "help": "Apre la finestra Nuovo documento sul livello HLOD: il suo nome, il suo modello di partenza e la sua cartella"
     },
+    "pawnNew": {
+      "title": "Nuova pedina",
+      "help": "Apre la finestra Nuovo documento sulla pedina: il suo nome e la sua cartella. Nasce con un braccio di camera e la sua camera, pronta a ricevere un modello e degli script"
+    },
     "canvasLastFilter": {
       "title": "Ultimo filtro",
       "help": "Riapplica l’ultimo filtro, con le stesse impostazioni, al livello attivo o alla selezione."

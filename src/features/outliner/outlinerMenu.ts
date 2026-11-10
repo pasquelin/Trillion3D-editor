@@ -1,4 +1,4 @@
-import { mdiEyeOffOutline, mdiEyeOutline, mdiRenameOutline } from '@mdi/js'
+import { mdiChessPawn, mdiEyeOffOutline, mdiEyeOutline, mdiRenameOutline } from '@mdi/js'
 import type { TFunction } from 'i18next'
 import { commandDescriptor, type CommandId } from '@shared/domain/command'
 import { closingRow } from '@/components/closingRow'
@@ -8,6 +8,7 @@ import { commandIcon, runCommand } from '@/features/shell/commandRunner'
 import { HINT_RIGHT } from '@/helpers/tooltip'
 import { commandChord } from '@/hooks/useShortcutLabel'
 import type { Actor } from '@/model/level'
+import { documentStemOf } from '@/model/project'
 
 type OutlinerMenuProps = {
   /** The actor the pointer is over. Already selected by the tree, which picks on pointer down. */
@@ -22,6 +23,11 @@ type OutlinerMenuProps = {
   hasChildren: boolean
   /** Whether every axis of the selection is held (`level.lockMovement`): the row's tick. */
   locked: boolean
+  /**
+   * On a Player Start, the pawn file the scene spawns there: its first row opens it, as an actor
+   * made of a file offers to edit it. A mark holds nothing else of its own.
+   */
+  pawn?: string
   t: TFunction
   /** Opens the name for typing, in the row. */
   onRename: () => void
@@ -37,7 +43,7 @@ type OutlinerMenuProps = {
  * menu whose length follows what is under the pointer cannot be learnt.
  */
 export function outlinerMenuRows(props: OutlinerMenuProps): MenuRowSpec[] {
-  const { actor, canUngroup, canFrame, canPaste, hasChildren, locked, t, onRename } = props
+  const { actor, canUngroup, canFrame, canPaste, hasChildren, locked, pawn, t, onRename } = props
   const command = (id: CommandId): MenuRowSpec => {
     const descriptor = commandDescriptor(id)
     return closingRow(
@@ -52,7 +58,19 @@ export function outlinerMenuRows(props: OutlinerMenuProps): MenuRowSpec[] {
     )
   }
 
+  const pawnRow = (path: string): MenuRowSpec =>
+    closingRow(
+      {
+        key: 'openPawn',
+        icon: mdiChessPawn,
+        label: t('inspector.startPawnOpen', { name: documentStemOf(path) }),
+        tip: HINT_RIGHT(t('inspector.startPawnHint')),
+      },
+      () => act('pawn.open', { path }, 'ui'),
+    )
+
   return [
+    ...(pawn ? [pawnRow(pawn)] : []),
     closingRow(
       {
         key: 'rename',

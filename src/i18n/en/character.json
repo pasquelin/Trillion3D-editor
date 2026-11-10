@@ -59,9 +59,7 @@
       "notifyDefault": "Event",
       "graph": "Graph",
       "graphHint": "The graph the model plays: its states, transitions and parameters pick the clip from what the character does.",
-      "noGraph": "None",
-      "openGraph": "Open the graph",
-      "openGraphHint": "Opens this graph in the animation graph editor"
+      "noGraph": "None"
     },
     "document": {
       "tools": "Model tools",
@@ -246,7 +244,7 @@
       "paramHint": "The number the clips are laid along, the speed for instance.",
       "sampleAt": "Value",
       "sampleAtHint": "The parameter value where this clip plays alone; between two values, both clips blend.",
-      "sampleClipHint": "The clip played at this value: a clip of the model by its name, or a project file by its path.",
+      "sampleClipHint": "The clip played at this value: a clip of the model by its name, or a motion file of the project, picked in the list.",
       "removeSample": "Remove this clip from the blend",
       "addSample": "Add a clip to the blend",
       "markerAt": "Position",

@@ -733,6 +733,10 @@
       "title": "Nouvelle couche HLOD",
       "help": "Ouvre la fenêtre Nouveau document sur la couche HLOD : son nom, son modèle de départ et son dossier"
     },
+    "pawnNew": {
+      "title": "Nouveau pion",
+      "help": "Ouvre la fenêtre Nouveau document sur le pion : son nom et son dossier. Il naît avec un bras de caméra et sa caméra, prêt à recevoir un modèle et des scripts"
+    },
     "canvasLastFilter": {
       "title": "Dernier filtre",
       "help": "Applique de nouveau le dernier filtre, avec les mêmes réglages, au calque actif ou à la sélection."

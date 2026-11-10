@@ -733,6 +733,10 @@
       "title": "Yeni HLOD katmanı",
       "help": "Yeni belge penceresini HLOD katmanı üzerinde açar: adı, başlangıç noktası ve klasörü"
     },
+    "pawnNew": {
+      "title": "Yeni piyon",
+      "help": "Piyon için Yeni belge penceresini açar: adı ve klasörü. Kamera koluyla ve kamerasıyla başlar; bir model ve betikler almaya hazırdır."
+    },
     "canvasLastFilter": {
       "title": "Son filtre",
       "help": "Son filtreyi aynı ayarlarla etkin katmana veya seçime yeniden uygular."

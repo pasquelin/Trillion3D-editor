@@ -59,9 +59,7 @@
       "notifyDefault": "Acara",
       "graph": "Grafik",
       "graphHint": "Graf yang dimainkan model: status, transisi, dan parameternya memilih klip berdasarkan apa yang dilakukan karakter.",
-      "noGraph": "Tidak ada",
-      "openGraph": "Buka graf",
-      "openGraphHint": "Membuka graf ini di editor graf animasi"
+      "noGraph": "Tidak ada"
     },
     "document": {
       "tools": "Alat model",
@@ -246,7 +244,7 @@
       "paramHint": "Angka tempat klip-klip diletakkan, misalnya kecepatan.",
       "sampleAt": "Nilai",
       "sampleAtHint": "Nilai parameter tempat klip ini diputar sendiri; di antara dua nilai, kedua klip saling bercampur.",
-      "sampleClipHint": "Klip yang diputar pada nilai ini: klip dari model menurut namanya, atau file proyek menurut jalurnya.",
+      "sampleClipHint": "Klip yang diputar pada nilai ini: klip dari model menurut namanya, atau file gerakan proyek, dipilih dari daftar.",
       "removeSample": "Hapus klip ini dari campuran",
       "addSample": "Tambahkan klip ke campuran",
       "markerAt": "Posisi",

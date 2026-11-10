@@ -56,7 +56,8 @@
       "project": "Projekt",
       "skybox": "Skybox",
       "hlodLayer": "HLOD-Layer",
-      "physicsAsset": "Physik-Asset"
+      "physicsAsset": "Physik-Asset",
+      "pawn": "Spielfigur"
     },
     "trashEmpty": "Der Papierkorb ist leer.",
     "menu": {
@@ -158,7 +159,8 @@
         "dataTable": "Datentabellen",
         "other": "Andere Dateien",
         "skybox": "Himmel",
-        "hlodLayer": "HLOD-Layer"
+        "hlodLayer": "HLOD-Layer",
+        "pawn": "Spielfiguren"
       }
     },
     "collections": {
@@ -220,7 +222,8 @@
       "material": "Die Materialien und Materialinstanzen, die Meshes tragen; jedes öffnet sich im Materialeditor",
       "particleSystem": "Die Partikelsysteme: Feuer, Rauch, Funken… Ein Effekt-Akteur spielt eines davon in der Szene ab",
       "skybox": "Die Himmel: ein Bild oder ein Video mit 360°, ihre Sonne und ihre Farbkorrektur; jeder öffnet sich in seinem eigenen Editor, und ein Doppelklick auf ein hier abgelegtes Bild macht daraus einen Himmel",
-      "hlodLayer": "Die HLOD-Layer: Rezepte für vereinfachte Modelle, die ferne Objekte ersetzen; jeder öffnet sich in seinem eigenen Tab"
+      "hlodLayer": "Die HLOD-Layer: Rezepte für vereinfachte Modelle, die ferne Objekte ersetzen; jeder öffnet sich in seinem eigenen Tab",
+      "pawn": "Die Spielfiguren: das, was der Spieler steuert – eine Figur, ein Fahrzeug –, mit seiner Kamera und seinen Skripten; jede öffnet sich in ihrem eigenen Reiter, wo sie wie eine Szene bearbeitet wird"
     },
     "importing": {
       "writing": "Schreiben…",
@@ -275,8 +278,6 @@
   },
   "assets": {
     "sendTo": "Senden an",
-    "pickFor": "Für {{name}} wählen",
-    "pickSearch": "Nach Namen filtern…",
     "pickEmpty": "Kein Element dieser Art im Projekt.",
     "pickCancel": "Abbrechen",
     "badge": {
@@ -312,7 +313,74 @@
     "fetch": "Herunterladen",
     "fetchBarHint": "Lädt die gewählten Assets in das geöffnete Projekt herunter, abgelegt wie bei einer Generierung: ein Modell in Models, eine Textur in Materials, ein Himmel in Skyboxes, ein Video in Video, ein Sound in Audio, ein anderes Bild in Images",
     "fetchNoneHint": "Wählen Sie zuerst ein oder mehrere Assets (Klick, ⌘ oder Umschalt): diese Schaltfläche lädt sie in das Projekt herunter",
-    "noKey": "Fügen Sie Ihren API-Schlüssel hinzu, um zu sehen, was Ihr Konto bereits erzeugt hat."
+    "noKey": "Fügen Sie Ihren API-Schlüssel hinzu, um zu sehen, was Ihr Konto bereits erzeugt hat.",
+    "field": {
+      "none": "Keiner",
+      "missing": "{{name}} (nicht gefunden)",
+      "missingHint": "{{path}} gehört nicht mehr zum Projekt: Wählen Sie eine andere Datei oder legen Sie diese an ihren alten Platz zurück.",
+      "choose": "Datei wählen",
+      "chooseHint": "Öffnet die Liste der Dateien, die dieses Feld annimmt; ein Doppelklick öffnet die darin enthaltene Datei in ihrem Tab",
+      "search": "Datei suchen",
+      "searchHint": "Behält die Dateien, deren Name oder Pfad jedes getippte Wort enthält; ↑ ↓ wechseln von Datei zu Datei, Enter übernimmt sie, Esc schließt",
+      "noneHint": "Leert dieses Feld, ohne eine Datei anzutasten",
+      "usedInScene": "In der Szene",
+      "recent": "Zuletzt verwendet",
+      "allFiles": "Alle Dateien",
+      "noneOfKind": "Das Projekt enthält keine Datei dieser Art.",
+      "nothingFound": "Keine Datei passt.",
+      "browse": "Durchsuchen…",
+      "browseHint": "Öffnet ein Fenster mit allen Dateien, die dieses Feld annimmt, nach Ordner und Art, als Kacheln oder als Liste",
+      "take": "Auswahl verwenden",
+      "takeHint": "Setzt die im Inhaltsbrowser ausgewählte Datei in dieses Feld",
+      "takeNothing": "Wählen Sie zuerst eine Datei im Inhaltsbrowser aus.",
+      "takeRefused": "Die im Inhaltsbrowser ausgewählte Datei ist keine, die dieses Feld annimmt.",
+      "takeHeld": "Dieses Feld enthält bereits die ausgewählte Datei.",
+      "reveal": "Im Inhaltsbrowser anzeigen",
+      "revealHint": "Öffnet den Inhaltsbrowser im Ordner dieser Datei, mit der ausgewählten Datei",
+      "open": "Öffnen",
+      "openHint": "Öffnet diese Datei in ihrem Tab, wie ein Doppelklick im Inhaltsbrowser",
+      "clear": "Leeren",
+      "clearHint": "Entfernt die Datei aus diesem Feld, ohne die Datei selbst anzutasten",
+      "emptyReason": "Dieses Feld enthält keine Datei.",
+      "missingReason": "Diese Datei gehört nicht mehr zum Projekt.",
+      "mixedReason": "Die gewählten Elemente enthalten unterschiedliche Dateien.",
+      "notFileReason": "Diese Auswahl ist keine Datei des Projekts."
+    },
+    "picker": {
+      "folders": "Ordner",
+      "allFoldersHint": "Zeigt die Dateien aller Ordner",
+      "folderHint": "Zeigt die Dateien von {{folder}} und seinen Unterordnern",
+      "typeHint": "Zeigt nur die Dateien dieser Art",
+      "nothingFound": "Keine Datei passt zur Suche oder zum Filter.",
+      "cancelHint": "Schließt das Fenster, ohne das Feld zu ändern",
+      "choose": "Wählen",
+      "chooseHint": "Übernimmt die ausgewählte Datei in das Feld; ein Doppelklick auf eine Datei tut dasselbe",
+      "pickFirst": "Klicken Sie zuerst auf eine Datei.",
+      "titles": {
+        "level": "Szene wählen",
+        "script": "Skript wählen",
+        "texture": "Ein Bild wählen",
+        "model": "3D-Modell wählen",
+        "audio": "Audiodatei wählen",
+        "video": "Video wählen",
+        "data": "Daten wählen",
+        "text": "Text wählen",
+        "gui": "Benutzeroberfläche wählen",
+        "inputMap": "Eingabebelegung wählen",
+        "animationGraph": "Animationsgraph wählen",
+        "levelSequence": "Sequenz wählen",
+        "foliageType": "Blattwerktyp wählen",
+        "material": "Material wählen",
+        "particleSystem": "Partikelsystem wählen",
+        "dataTable": "Datentabelle wählen",
+        "skybox": "Skybox wählen",
+        "hlodLayer": "HLOD-Ebene wählen",
+        "physicsAsset": "Physik-Asset wählen",
+        "pawn": "Spielfigur wählen",
+        "other": "Datei wählen"
+      },
+      "anyFile": "Datei wählen"
+    }
   },
   "fileInfo": {
     "title": "Informationen zu {{name}}",

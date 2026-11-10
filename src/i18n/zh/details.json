@@ -5,6 +5,8 @@
       "light": "灯光",
       "camera": "相机",
       "group": "组",
+      "springArm": "弹簧臂",
+      "bodyCapsule": "胶囊体",
       "playerStart": "玩家出生点",
       "trigger": "触发器",
       "model": "模型",
@@ -39,9 +41,6 @@
       "sceneLights": "灯光",
       "background": "背景板颜色",
       "gravity": "重力（m/s²）",
-      "walkSpeed": "行走速度（m/s）",
-      "jumpSpeed": "跳跃力度（m/s）",
-      "jumps": "空中跳跃次数",
       "playerMode": "玩家",
       "playerModeHint": "本场景的游玩方式：角色行走，以其眼睛看（第一人称）、从背后看（第三人称）或从上方看（俯视），或驾驶、飞行一台机器（载具或飞机）。",
       "playerModes": {
@@ -53,7 +52,7 @@
       },
       "pawn": "被驾驶的 Actor",
       "pawnNone": "无",
-      "pawnHint": "玩家驾驶或飞行的网格体。它的物理必须是动态的，否则它不会动。",
+      "pawnHint": "玩家驾驶或操纵的载具或飞机：一个动态刚体，在 详情 › 物理 › 机械 中设为本模式的机械。",
       "gui": "界面",
       "guiNone": "无",
       "guiMany": "{{number}} 个界面",
@@ -145,9 +144,6 @@
       "backgroundHint": "在其他内容都不存在的地方绘制的纯色：大气和背景图片会覆盖它",
       "gravityHint": "把物体和玩家向下拉的加速度（单位为米每二次方秒）；游戏中 9.81 是地球，1.62 是月球，0 则取消下落",
       "killZHint": "下落的玩家低于此高度时，将从其玩家出生点重生（KillZ）。请将其设置在关卡最低点之下",
-      "walkSpeedHint": "游戏中玩家行走的速度",
-      "jumpSpeedHint": "起跳时的向上速度：4.2 m/s 在地球重力下约上升 0.9 m",
-      "jumpsHint": "玩家再次落地前能连跳几次：1 是单跳，2 是二段跳",
       "noLevel": "打开一个场景以查看其设置。",
       "backdrop": "背景",
       "backdropKind": "背景",
@@ -163,12 +159,7 @@
       },
       "skybox": "天空",
       "skyboxHint": "挂在场景后方的内容：天空文档（连同其调色和太阳），或原样的图像或 360° 视频。在物理天空下，它位于云和雾的后方；否则它独自成为背景。从内容浏览器拖一个到这里",
-      "skyboxNone": "无",
-      "skyboxMissing": "找不到天空",
-      "skyboxClear": "移除天空",
-      "skyboxClearHint": "取下场景后方的内容：它关闭或开启过的天空部分恢复原样——文件仍保留在项目中",
-      "skyboxOpen": "打开天空",
-      "skyboxOpenHint": "双击以在独立空间中打开该天空"
+      "skyboxNone": "无"
     },
     "engine": "引擎（高级）",
     "engineHint": "上方各分组尚未归入的此 Actor 引擎字段及其含义。已设置的字段优先于其余字段。",
@@ -428,7 +419,9 @@
         "pictureCoversColor": "背景图片覆盖了它：请先在“背景”中选择“颜色”",
         "wired": "已有连线提供此值：断开它才能在此处设置",
         "wirePosition": "请先将某个东西连接到此节点的“位置”输入",
-        "constrainFirst": "在画面按屏幕形状显示时不起作用。请先勾选“保持比例”。"
+        "constrainFirst": "在画面按屏幕形状显示时不起作用。请先勾选“保持比例”。",
+        "engineLacks": "引擎尚未处理此项：参考表单中的这一设置正在等待引擎的对应版本（参见文档中的引擎差距）。",
+        "lagFirst": "摄像机没有延迟跟随时此项无效：请先勾选“摄像机延迟”。"
       }
     },
     "copyProperty": "复制",
@@ -556,6 +549,121 @@
       "buildRunning": "已有生成正在进行：屏幕底部的那一行显示进度。",
       "builtUpToDate": "HLOD 已是最新。更改一个距离或移动一栋建筑后才能重新生成。"
     },
-    "fileMissing": "{{name}}（未找到）"
+    "machine": {
+      "label": "机械",
+      "hint": "刚体在游戏中会变成的东西：引擎中的汽车、摩托车或履带车辆之一，或一架飞机。车辆模式或飞机模式驾驶游戏模式中场景指定的那一个。其设置在下面几节中展开。",
+      "none": "无",
+      "aircraft": "飞机"
+    },
+    "springArm": {
+      "categories": {
+        "camera": "相机",
+        "collision": "碰撞",
+        "cameraSettings": "摄像机设置",
+        "lag": "延迟"
+      },
+      "fields": {
+        "armLength": "臂长（m）",
+        "armOffset": "插座偏移（m）",
+        "armTargetOffset": "目标偏移（m）",
+        "armCollision": "进行碰撞检测",
+        "armProbeRadius": "探针大小（m）",
+        "armProbeChannel": "探针通道",
+        "armObstacle": "遇到障碍物时",
+        "armFollowsLook": "跟随玩家旋转",
+        "inheritPitch": "继承俯仰",
+        "armInheritYaw": "继承偏航",
+        "armInheritRoll": "继承翻滚",
+        "armLag": "摄像机延迟",
+        "armLagSpeed": "延迟速度（/s）",
+        "armLagMaxDistance": "最大延迟距离（m）",
+        "armRotationLag": "旋转延迟",
+        "armRotationLagSpeed": "旋转延迟速度（/s）",
+        "armLagSubstepping": "延迟子步进",
+        "armLagMaxTimeStep": "最大时间步长（s）",
+        "armDrawLagMarkers": "绘制延迟标记"
+      },
+      "hints": {
+        "armLength": "摄像机位于臂旋转点后方的距离。设为 0 时，摄像机位于该点上，即第一人称视角。",
+        "armOffset": "移动摄像机所挂的臂端，位置以臂的局部坐标系为准：X 为侧向（过肩视角），Y 为向上，Z 为向前或向后。",
+        "armTargetOffset": "在世界中移动臂所注视的点，它不会随臂一起转动。无需移动支点即可瞄准头顶上方。",
+        "armCollision": "当墙或柱子位于角色与摄像机之间时缩短臂，使摄像机不会穿过它。",
+        "armProbeRadius": "臂向摄像机方向扫过、用于查找障碍物的球体大小。决定摄像机离墙多远时停止。",
+        "armProbeChannel": "按碰撞通道指定臂的探针将哪些对象视为障碍物。",
+        "armObstacle": "当墙或柱子位于摄像机与角色之间时摄像机的行为。“缩短臂”：与引擎一致，臂收缩，使摄像机位于障碍物前方。“阻挡摄像机”：摄像机是一个球，停在障碍物前并沿其表面滑动，臂保持原有长度。",
+        "armFollowsLook": "臂随玩家的视线（鼠标、右摇杆）转动。引擎始终如此。",
+        "inheritPitch": "开启时，臂随视线上下倾斜。关闭时，它保持摄像机所处的倾斜角度，形成俯视视角。",
+        "armInheritYaw": "臂随视线左右转动。引擎始终如此。",
+        "armInheritRoll": "臂随视线向一侧倾斜。引擎从不使臂倾斜。",
+        "armLag": "摄像机不再精确地跟随角色，而是稍有延迟地追赶它。行走时的颠簸会被平滑。",
+        "armLagSpeed": "摄像机每秒追赶角色的速度。数值越高，贴得越紧。设为 10 时延迟较柔和。",
+        "armLagMaxDistance": "摄像机在角色身后可拖延的最大距离。设为 0 表示不限制。",
+        "armRotationLag": "摄像机在追赶转向时也有延迟，而不是随视线立即转动。",
+        "armRotationLagSpeed": "摄像机每秒追赶转向的速度。",
+        "armLagSubstepping": "当一帧持续较长时，以小步计算延迟，使其在低帧率和高帧率下保持一致。",
+        "armLagMaxTimeStep": "延迟以子步计算时，单个延迟步骤的最长时长。",
+        "armDrawLagMarkers": "在运行时绘制臂本应所在的位置以及延迟将其保持的位置，便于凭目测调整延迟。"
+      },
+      "choices": {
+        "armProbeChannel": {
+          "camera": "相机",
+          "visibility": "可见性"
+        },
+        "armObstacle": {
+          "shorten": "缩短臂",
+          "block": "阻挡摄像机"
+        }
+      }
+    },
+    "bodyCapsule": {
+      "categories": {
+        "shape": "形状"
+      },
+      "fields": {
+        "capsuleHeight": "高度（m）",
+        "capsuleRadius": "半径（m）"
+      },
+      "hints": {
+        "capsuleHeight": "与场景接触的身体高度，从脚到顶部：决定它能穿过的天花板高度。身体站在棋子的脚上；将胶囊体放在其高度的一半处，使其绘制覆盖住棋子。",
+        "capsuleRadius": "与场景接触的身体半径：决定它能穿过的通道，以及与墙保持的距离。"
+      }
+    },
+    "vehicleParts": {
+      "vehicle": "载具",
+      "vehicleEngine": "发动机",
+      "vehicleGearbox": "变速箱",
+      "vehicleSuspension": "悬挂",
+      "vehicleSteering": "转向与刹车"
+    },
+    "vehiclePartHints": {
+      "vehicle": "车辆的车轮：发动机驱动的刚体子物体，以及它们的尺寸。",
+      "vehicleEngine": "发动机输出：扭矩、转速、扭矩曲线的形状和离合器。",
+      "vehicleGearbox": "自动变速箱：齿比、换挡时机，以及它驱动的车轮。",
+      "vehicleSuspension": "每个车轮如何承载车身：刚度、阻尼、行程和防侧倾杆。",
+      "vehicleSteering": "车辆如何转向和制动：转向角、转向速度、刹车抓地力，以及摩托车的倾斜或履带车辆的转弯。"
+    },
+    "wheels": {
+      "hint": "勾选后，此部件即为车辆的一个车轮：发动机驱动它，前轮时转向，并将其安装在悬挂上。",
+      "several": "每辆车都有自己的车轮：单独选中一辆即可选择它们。",
+      "none": "此刚体没有可驱动的子物体：请为其添加车轮部件。"
+    },
+    "aircraft": {
+      "title": "飞机",
+      "description": "编辑器的飞行模型：飞机的推力、机翼和操控性。保持原样的字段采用轻型飞机的值。",
+      "fields": {
+        "maxThrust": "最大推力 (N)",
+        "wingArea": "机翼面积 (m²)",
+        "stallAngle": "失速角 (°)",
+        "agility": "机动性",
+        "drag": "阻力"
+      },
+      "hints": {
+        "maxThrust": "全油门时螺旋桨或喷气发动机的推力，单位牛顿。",
+        "wingArea": "机翼面积，单位平方米：越大，飞机升力越大，飞行越慢。",
+        "stallAngle": "迎角，单位度：超过此角度，机翼停止产生升力，飞机失速。",
+        "agility": "操纵面的作用力度：轻型飞机为 1，越高转向越快。",
+        "drag": "机身的阻力系数：越高，飞机在空中减速越多。"
+      }
+    }
   }
 }

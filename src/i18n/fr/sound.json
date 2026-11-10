@@ -5,10 +5,7 @@
       "description": "Le fichier que cet acteur joue là où il se tient. Ses réglages restent grisés tant qu’aucun fichier n’est choisi",
       "sound": "Fichier",
       "soundHint": "Le fichier audio du projet qu’il joue ; glissez-en un ici depuis le Navigateur de contenu. Sans fichier, rien ne joue : sa lecture, sa distance et ses effets restent grisés",
-      "none": "Aucun son",
-      "missing": "{{name}} (introuvable)",
-      "open": "Ouvrir le son",
-      "openHint": "L’ouvre dans l’éditeur de prise, pour le rogner, le fondre ou le normaliser"
+      "none": "Aucun son"
     },
     "sections": {
       "playback": "Lecture",

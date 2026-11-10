@@ -10,7 +10,8 @@ import { listeners } from '@/helpers/listeners'
 
 export type FieldSchema = {
   type?: 'boolean' | 'number' | 'integer' | 'string' | 'object' | 'array'
-  format?: 'color'
+  /** `angle`: a number the engine counts in radians, which a form shows and takes in degrees. */
+  format?: 'color' | 'angle'
   description?: string
   default?: unknown
   minimum?: number
@@ -88,9 +89,12 @@ export type EngineSchema = {
   /** The file of the fields' English sentences, beside this one (`loadEngineDescriptions`). */
   descriptions?: string
   objects: Record<
-    'material' | 'light' | 'object' | 'body' | 'physicsWorld',
+    'material' | 'light' | 'object' | 'body' | 'physicsWorld' | 'character' | 'vehicle',
     Record<string, FieldSchema>
   >
+  /** Each kind of vehicle: the machine it starts as (`VEHICLE_SPECS`), and the fields it never
+   *  reads, with why (`IGNORED`); the engine refuses them on it. */
+  vehicleKinds: Record<string, VehicleKind>
   /** What a fresh object of each type and kind holds (`OBJECT_DEFAULTS_SCHEMA`). */
   objectDefaults?: ObjectDefaults
   /** A ragdoll's asset part, its controls, a part's controls, a recovery, the budget
@@ -105,6 +109,11 @@ export type EngineSchema = {
     Record<string, FieldSchema>
   >
   collision: CollisionSchema
+}
+
+export type VehicleKind = {
+  defaults: Record<string, unknown>
+  ignored: Record<string, string>
 }
 
 let loaded: EngineSchema | null = null

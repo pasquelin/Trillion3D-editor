@@ -5,10 +5,7 @@
       "description": "El archivo que este actor reproduce allí donde está. Sus ajustes siguen en gris mientras no se elija un archivo",
       "sound": "Archivo",
       "soundHint": "El archivo de audio del proyecto que reproduce; arrastra uno aquí desde el Explorador de contenido. Sin archivo, no se reproduce nada: su reproducción, su distancia y sus efectos siguen en gris",
-      "none": "Ningún sonido",
-      "missing": "{{name}} (no encontrado)",
-      "open": "Abrir el sonido",
-      "openHint": "Lo abre en el editor de tomas, para recortarlo, aplicarle un fundido o normalizarlo"
+      "none": "Ningún sonido"
     },
     "sections": {
       "playback": "Reproducción",

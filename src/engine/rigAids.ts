@@ -1,20 +1,23 @@
 import type { GuideHandle, World } from 'trillion3d'
 import { cachedToken } from '@/engines/core/palette'
-import { isWithin } from '@/model/hierarchy'
+import { actorById, isWithin, subtreeIds } from '@/model/hierarchy'
 import { gameModeOf, type GameMode } from '@/model/gameMode'
-import { isOnFoot, type Level, type PlayCamera, type Vec3 } from '@/model/level'
-import { THIRD_PERSON, TOP_DOWN_PITCH } from '@/runtime/character'
-import { DEG } from '@shared/vec3'
-import { aheadOf, DEFAULT_ARM, lookOf } from '@/runtime/pawnRig'
-import { playerStartOf } from '@/model/playerStart'
+import { CHASE_DEFAULTS, characterNumber, isOnFoot, type Level, type Vec3 } from '@/model/level'
+import { defaultSeatOf, seatedEye } from '@/runtime/character'
+import { conjugate, cross, DEG, normalize, rotate, type V3 } from '@shared/vec3'
+import { aheadOf, lookOf } from '@/runtime/pawnRig'
+import { isPawnPath, pawnRootOf } from '@/model/pawn'
+import { editsPawn, useLevelStore } from '@/stores/level'
+import { playerCameraOf, playerStartOf } from '@/model/playerStart'
+import { CAMERA_BODY, CAMERA_FRONT } from './cameraBody'
 import { accentInk, createGuideSet } from './viewAids'
 
 /**
  * The two aids AI Desktop Studio draws off the player rather than off a geometry
  * (`engines/scene/viewportAids.ts`, `springArmRigs.ts`): the capsule the walking body feels, in
- * the accent, and the arm the play camera hangs on, in red, from the body to the lens of the
- * camera where the first frame of play seats it. Always drawn while editing, as ADS does: a volume
- * nobody sees is one nobody tunes.
+ * the accent, and the arm the play camera hangs on, in red, from the pivot the game swings it
+ * about to the camera where the first frame of play seats it, an arrowhead touching the camera.
+ * Always drawn while editing, as ADS does: a volume nobody sees is one nobody tunes.
  *
  * Engine guides: never lit, never picked, left out of a capture. Hidden by the scene like any
  * object in front of them, the author's choice over ADS's always-on-top; drawn over everything only
@@ -34,15 +37,23 @@ type BodyDefaults = { capsuleHeight: number; capsuleRadius: number; eyeHeight: n
 
 type RigAids = {
   cage: { centre: Vec3; height: number; radius: number } | null
-  arm: { from: Vec3; to: Vec3 } | null
+  /**
+   * From the body to where the arm meets the camera; `aim`, where a camera no actor draws looks
+   * from `to`: the aid draws that camera.
+   */
+  arm: { from: Vec3; to: Vec3; aim?: Vec3 } | null
   /** The actor they belong to: the Player Start, or the pawn a machine is played from. */
   owner: string | null
 }
 
-/** ADS's `CAMERA_LENS_REACH`: half the camera's body, its lens and its hood. */
-const LENS_REACH = 0.18 + 0.16 + 0.025
-/** CSS pixels: ADS's 22 mm beam, as it reads across a set. */
-const ARM_WIDTH = 2
+/** CSS pixels: a beam that reads across a set, over the cage's hairlines. */
+const ARM_WIDTH = 3
+/** The camera drawn where no actor stands, against the arm's length, held between a hand's width
+ *  and a car's: it reads from as far as the arm is long. */
+const LENS = { share: 0.06, least: 0.15, most: 1.2 }
+
+const within = (value: number, { least, most }: { least: number; most: number }) =>
+  Math.min(most, Math.max(least, value))
 
 const NONE: RigAids = { cage: null, arm: null, owner: null }
 
@@ -52,12 +63,31 @@ const add = (a: Vec3, b: Vec3, scale = 1): Vec3 => [
   a[2] + b[2] * scale,
 ]
 
-/** The arm from the body to the seat, stopped at the lens; none when the lens covers it. */
-function armTo(from: Vec3, seat: Vec3): RigAids['arm'] {
-  const reach: Vec3 = [seat[0] - from[0], seat[1] - from[1], seat[2] - from[2]]
+const asV3 = ([x, y, z]: Vec3): V3 => ({ x, y, z })
+const asVec3 = ({ x, y, z }: V3): Vec3 => [x, y, z]
+
+/**
+ * How far from its centre a line leaving the camera actor along `out` (a unit vector) leaves the
+ * body `cameraBody.ts` draws: through the hood when it leaves ahead close to the line of sight,
+ * down −Z, else through the box.
+ */
+function cameraExit(out: Vec3, turn: Turn): number {
+  const { x, y, z } = rotate(asV3(out), conjugate(turn))
+  const half = [CAMERA_BODY.width / 2, CAMERA_BODY.height / 2, CAMERA_BODY.depth / 2]
+  const box = Math.min(...[x, y, z].map((along, axis) => Math.abs(half[axis] / along)))
+  const front = CAMERA_FRONT.reach / -z
+  return z < 0 && Math.hypot(x, y) * front <= CAMERA_FRONT.radius ? front : box
+}
+
+/**
+ * The arm from `pivot` to `camera`, stopped where it meets the body of a camera actor turned
+ * `turn`; at the camera itself when none is drawn there. None when the body covers the pivot.
+ */
+function armTo(pivot: Vec3, camera: Vec3, turn: Turn | null): RigAids['arm'] {
+  const reach = add(camera, pivot, -1)
   const full = Math.hypot(...reach)
-  const length = full - LENS_REACH
-  return length > 0 ? { from, to: add(from, reach, length / full) } : null
+  const short = turn && full > 0 ? cameraExit(add([0, 0, 0], reach, -1 / full), turn) : 0
+  return full > short ? { from: pivot, to: add(pivot, reach, (full - short) / full) } : null
 }
 
 /**
@@ -80,46 +110,89 @@ export function rigAidsOf(
     const at = pawn && placed.positionOf(pawn.id)
     const turn = pawn && placed.turnOf(pawn.id)
     if (at && turn) {
-      const arm = { ...DEFAULT_ARM, ...player.camera }
+      const arm = { ...CHASE_DEFAULTS, ...player.camera }
       const nose = lookOf(turn)
       const pitch = arm.pitch !== undefined ? arm.pitch * DEG : nose.pitch
       const pivot = add(at, [0, arm.height, 0])
-      return {
-        cage: null,
-        arm: armTo(at, add(pivot, aheadOf({ yaw: nose.yaw, pitch }), -arm.distance)),
-        owner: pawn.id,
-      }
+      const camera = add(pivot, aheadOf({ yaw: nose.yaw, pitch }), -arm.distance)
+      // Out of the machine's body, to the camera that looks at the pivot above it.
+      const reach = armTo(at, camera, null)
+      return { cage: null, arm: reach && { ...reach, aim: pivot }, owner: pawn.id }
     }
   }
 
-  const start = playerStartOf(level)
+  // In a pawn's own tab, its root stands where the Player Start it spawns at will: the aids are
+  // drawn off it, as the game will stand it.
+  const start =
+    playerStartOf(level) ??
+    (editsPawn(useLevelStore.getState()) ? pawnRootOf(level.actors) : undefined)
   const feet = start && placed.positionOf(start.id)
   if (!start || !feet) return NONE
-  const height = player.capsuleHeight ?? defaults.capsuleHeight
-  const radius = player.capsuleRadius ?? defaults.capsuleRadius
-  const centre = add(feet, [0, height / 2, 0])
-  const cage = { centre, height, radius }
-
+  const { character } = player
   const owner = start.id
-  if (mode === 'firstPerson' || mode === 'vehicle' || mode === 'aircraft')
-    return {
-      cage,
-      arm: armTo(centre, add(feet, [0, player.eyeHeight ?? defaults.eyeHeight, 0])),
-      owner,
-    }
-  const seated = (arm: PlayCamera, ahead: Vec3): RigAids => ({
-    cage,
-    arm: armTo(centre, add(add(feet, [0, arm.height, 0]), ahead, -arm.distance)),
-    owner,
-  })
-  if (mode === 'thirdPerson')
-    // Play starts looking the Player Start's way, level.
-    return seated(
-      { ...THIRD_PERSON, ...player.camera },
-      aheadOf({ yaw: start.transform.rotation[1] * DEG, pitch: 0 }),
-    )
-  const arm = { distance: 0, height: 0, ...player.camera }
-  return seated(arm, aheadOf({ yaw: 0, pitch: (arm.pitch ?? TOP_DOWN_PITCH) * DEG }))
+  // A pawn's capsule and spring arm are drawn as themselves (`build.ts`): no second cage, no
+  // second arm.
+  const under = new Set(subtreeIds(level, start.id))
+  const own = playerCameraOf(level, start)
+  const hasCapsule = level.actors.some(one => one.kind === 'bodyCapsule' && under.has(one.id))
+  const onArm =
+    own?.parentId !== undefined && actorById(level, own.parentId ?? '')?.kind === 'springArm'
+  const height = characterNumber(character, 'capsuleHeight') ?? defaults.capsuleHeight
+  const radius = characterNumber(character, 'capsuleRadius') ?? defaults.capsuleRadius
+  const centre = add(feet, [0, height / 2, 0])
+  const cage = hasCapsule ? null : { centre, height, radius }
+
+  // The arm swings about the eye in every mode on foot (the engine's `characterArm.ts`), to where
+  // the start's camera actor sits.
+  const eye = add(feet, [0, characterNumber(character, 'eyeHeight') ?? defaults.eyeHeight, 0])
+  const seated = own && placed.positionOf(own.id)
+  if (seated) return { cage, arm: onArm ? null : armTo(eye, seated, placed.turnOf(own.id)), owner }
+  // A pawn file spawned here carries its own camera, drawn in its own tab: the mark shows the body.
+  if (isPawnPath(player.pawn)) return { cage, arm: null, owner }
+  // Without one: where the mode's default seats it, the start's way; through the eyes, no arm.
+  const seat = defaultSeatOf(mode)
+  const camera = seat && seatedEye(feet, start.transform.rotation[1] * DEG, seat, 0)
+  const reach = camera && armTo(eye, camera, null)
+  return { cage, arm: reach && { ...reach, aim: eye }, owner }
+}
+
+/** Two ways across `forward`: off the vertical, unless it runs along it. */
+function across(forward: V3): [V3, V3] {
+  const up = Math.abs(forward.y) > 0.99 ? { x: 1, y: 0, z: 0 } : { x: 0, y: 1, z: 0 }
+  const side = normalize(cross(forward, up))
+  return [side, cross(side, forward)]
+}
+
+/**
+ * The arm as segments: its shaft from the body to the camera, and where no actor draws the camera,
+ * a camera — a pyramid from its lens opening toward what it looks at, which says the way it looks.
+ */
+export function armSegments({ from, to, aim }: NonNullable<RigAids['arm']>): number[] {
+  const full = Math.hypot(...add(to, from, -1))
+  return [...from, ...to, ...(aim ? lensSegments(to, aim, full) : [])]
+}
+
+/** A camera at `at` looking at `aim`, sized against an arm `full` metres long. */
+function lensSegments(at: Vec3, aim: Vec3, full: number): number[] {
+  const size = within(full * LENS.share, LENS)
+  const forward = normalize(asV3(add(aim, at, -1)))
+  const [side, up] = across(forward)
+  const centre = add(at, asVec3(forward), size * 1.2)
+  // The picture's corners, wider than high, and the lens they all meet at.
+  const corners = [
+    [1, 1],
+    [-1, 1],
+    [-1, -1],
+    [1, -1],
+  ].map(([x = 0, y = 0]) =>
+    add(add(centre, asVec3(side), x * size * 0.8), asVec3(up), y * size * 0.6),
+  )
+  return corners.flatMap((corner, index) => [
+    ...at,
+    ...corner,
+    ...corner,
+    ...(corners[(index + 1) % corners.length] ?? corner),
+  ])
 }
 
 /**
@@ -188,7 +261,7 @@ export function createRigAids(world: World) {
         if (aids.arm)
           drawn.push(
             world.guides.lines({
-              positions: [...aids.arm.from, ...aids.arm.to],
+              positions: armSegments(aids.arm),
               color: cachedToken('--color-danger') || '#ff715b',
               width: ARM_WIDTH,
               foreground: selected,

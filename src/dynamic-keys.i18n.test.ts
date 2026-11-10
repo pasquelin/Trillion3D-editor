@@ -245,6 +245,8 @@ const COMPOSED_KEYS: readonly string[] = [
   ...CREATABLES.map(kind => `documents.kinds.${kind}`),
   // What a file is, in the Content Browser's tooltips and the Informations window.
   ...[...Object.keys(KIND_ICON), 'project'].map(kind => `content.kinds.${kind}`),
+  // The picker window's title, by the one kind its field takes.
+  ...Object.keys(KIND_ICON).map(kind => `assets.picker.titles.${kind}`),
   ...CLOUD_ASSET_TYPES.map(type => `assetTypes.${type}`),
   ...['file', 'folder'].map(kind => `fileInfo.kind.${kind}`),
   // The Content Browser's orders, and the list view's column titles with what each one does.

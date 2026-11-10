@@ -5,10 +5,7 @@
       "description": "O arquivo que este ator toca no lugar onde está. As suas configurações ficam desativadas até que um arquivo seja escolhido",
       "sound": "Arquivo",
       "soundHint": "O arquivo de áudio do projeto que ele toca; arraste um aqui a partir do Navegador de conteúdo. Sem arquivo, nada é reproduzido: a reprodução, a distância e os efeitos ficam desativados",
-      "none": "Nenhum som",
-      "missing": "{{name}} (não encontrado)",
-      "open": "Abrir o som",
-      "openHint": "Abre no editor de tomada, para cortar, aplicar fade ou normalizar"
+      "none": "Nenhum som"
     },
     "sections": {
       "playback": "Reprodução",

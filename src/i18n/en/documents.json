@@ -20,7 +20,8 @@
       "skybox": "Sky",
       "model": "3D model",
       "hlodLayer": "HLOD layer",
-      "physicsAsset": "Physics asset"
+      "physicsAsset": "Physics asset",
+      "pawn": "Pawn"
     },
     "model": {
       "reading": "Reading the model…",
@@ -32,6 +33,10 @@
       "details": "Details show once the model has compiled.",
       "notOpened": "This model does not open: the Output Log says why.",
       "leftOut": "{{path}}: the file does not keep {{names}} as they are — a light or a camera becomes an empty node in its place, components stay in the open scene only."
+    },
+    "pawn": {
+      "reading": "Reading the pawn…",
+      "notOpened": "This pawn does not open: the Output Log says why."
     },
     "new": "New document",
     "newKinds": "Document kinds",
@@ -51,7 +56,8 @@
       "dataTable": "New data table",
       "skybox": "New sky",
       "texture": "New image",
-      "hlodLayer": "New HLOD layer"
+      "hlodLayer": "New HLOD layer",
+      "pawn": "New pawn"
     },
     "missing": "This document is no longer open.",
     "saveRefusedGuiTooNew": "This interface comes from a file written by a newer build of the studio. Saving would erase what this build cannot read — update the studio, or start from a new interface.",

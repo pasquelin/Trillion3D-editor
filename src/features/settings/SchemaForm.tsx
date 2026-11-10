@@ -16,7 +16,8 @@ import { parseDecimal } from '@/helpers/format'
 import { isPlainRecord } from '@shared/guards'
 import { hexToLinear } from '@shared/color'
 import { colourFromLinearRgb } from '@shared/domain/color'
-import { withinBounds } from '@shared/numeric'
+import { snap, withinBounds } from '@shared/numeric'
+import { DEG, TO_DEGREES } from '@shared/vec3'
 import { withField } from '@shared/collections'
 import { foldForSearch } from '@shared/text'
 import { EDIT_GESTURE } from '@/core/gesture'
@@ -154,7 +155,40 @@ type FieldProps = {
   onChange: (value: unknown) => void
 }
 
-function SchemaField({
+function SchemaField(props: FieldProps) {
+  const { schema, value, onChange } = props
+  if (schema.format !== 'angle') return <SchemaFieldShown {...props} />
+  // An angle the engine counts in radians, shown and typed in degrees; null stays null (reset).
+  return (
+    <SchemaFieldShown
+      {...props}
+      schema={inDegrees(schema)}
+      value={typeof value === 'number' ? toDegrees(value) : value}
+      onChange={next => onChange(typeof next === 'number' ? next * DEG : next)}
+    />
+  )
+}
+
+/** Radians as degrees read: to the hundredth, where the engine's poles and slopes fall between. */
+const toDegrees = (radians: number) => snap(radians * TO_DEGREES, 0.01)
+
+/** An angle's schema in degrees: its default and bounds turned, its notch a degree. */
+function inDegrees(schema: FieldSchema): FieldSchema {
+  const turned = (value: unknown) => (typeof value === 'number' ? toDegrees(value) : value)
+  const { format: _radians, ...rest } = schema
+  return {
+    ...rest,
+    default: turned(schema.default),
+    ...(schema.minimum !== undefined && { minimum: schema.minimum * TO_DEGREES }),
+    ...(schema.maximum !== undefined && { maximum: schema.maximum * TO_DEGREES }),
+    ...(schema.exclusiveMinimum !== undefined && {
+      exclusiveMinimum: schema.exclusiveMinimum * TO_DEGREES,
+    }),
+    step: schema.step === undefined ? 1 : schema.step * TO_DEGREES,
+  }
+}
+
+function SchemaFieldShown({
   name,
   schema,
   value,

@@ -7,6 +7,7 @@
       "addActor": "إضافة ممثل",
       "addActors": "إضافة ممثلين",
       "updateActor": "تعديل ممثل",
+      "setMachine": "اختيار آلة الممثل",
       "setTransform": "ضبط موضع ممثل",
       "holdAxis": "تجميد محور",
       "removeActors": "حذف ممثلين",
@@ -677,6 +678,11 @@
       "undo": "تراجع في طبقة HLOD",
       "redo": "إعادة في طبقة HLOD",
       "createChain": "إنشاء سلسلة HLOD كاملة"
+    },
+    "pawn": {
+      "open": "فتح بيدق",
+      "save": "حفظ بيدق",
+      "create": "إنشاء بيدق"
     },
     "physicsAsset": {
       "create": "إنشاء أصل فيزيائي",

@@ -40,6 +40,8 @@
       "playerStart": "Donde aparece el jugador cuando empieza el juego",
       "trigger": "Una caja invisible que avisa a los scripts cuando el jugador entra en ella",
       "camera": "Un punto de vista; la cámara principal inicia el juego sin jugador",
+      "springArm": "La pértiga de la que cuelga la cámara del peón: la mantiene alejada y la acerca delante de una pared.",
+      "bodyCapsule": "El cuerpo del peón tal como lo sostiene la física: camina, choca y cae a su tamaño.",
       "group": "Un actor vacío para agrupar y mover otros actores juntos",
       "sphere": "Una bola lisa, 48 segmentos por 24",
       "plane": "Un rectángulo plano, visible por ambos lados",
@@ -165,8 +167,51 @@
   "gameMode": {
     "project": "Proyecto (todas las escenas)",
     "scene": "Esta escena: {{name}}",
+    "pawn": "Peón",
+    "pawnNone": "Ninguno (solo el inicio)",
+    "pawnHint": "Lo que maneja el jugador: un peón del proyecto (Pawns/…), definido una vez con su cuerpo, su brazo de cámara y sus scripts, que aparece en el Inicio del jugador donde empieza la escena. El botón Abrir, o un doble clic en la fila, lo abre en su pestaña para editarlo.",
     "clearSaveTitle": "¿Borrar los datos de juego guardados?",
-    "clearSaveMessage": "El juego olvidará, aquí en el editor, todo lo que sus scripts guardaron en game.saved. Esto no se puede deshacer. El juego exportado conserva su propio guardado con sus jugadores."
+    "clearSaveMessage": "El juego olvidará, aquí en el editor, todo lo que sus scripts guardaron en game.saved. Esto no se puede deshacer. El juego exportado conserva su propio guardado con sus jugadores.",
+    "groups": {
+      "walking": "Caminar",
+      "jumping": "Salto y caída",
+      "body": "Cuerpo",
+      "view": "Vista",
+      "crouching": "Agachado",
+      "swimming": "Nado y vuelo",
+      "simulation": "Simulación",
+      "other": "Otros"
+    },
+    "groupHints": {
+      "walking": "Cómo se mueve el cuerpo por el suelo: velocidad, aceleración, frenado, escalones y pendientes, y cómo gira.",
+      "jumping": "La altura y el número de saltos, el control que el jugador conserva en el aire y cómo cae.",
+      "body": "La cápsula que toca el escenario, la altura de los ojos para el motor y el peso del cuerpo.",
+      "view": "Lo que hace el ratón: su sensibilidad, hasta dónde sube y baja la mirada, y los movimientos del ojo al correr y al aterrizar.",
+      "crouching": "Si el jugador puede agacharse, y su tamaño y velocidad agachado.",
+      "swimming": "Cómo nada el cuerpo en el agua y vuela en el aire.",
+      "simulation": "Cómo se divide el cálculo del movimiento en pequeños pasos: rara vez conviene cambiarlo.",
+      "other": "Los ajustes del personaje que añade el motor y que ningún grupo ordena todavía."
+    },
+    "turnSpeed": "Giro del cuerpo (°/s)",
+    "turnSpeedHint": "Qué tan rápido gira el cuerpo hacia donde camina, o hacia donde mira el jugador en primera persona, en grados por segundo. 0 mantiene el cuerpo orientado como al empezar.",
+    "chase": {
+      "title": "Cámara de seguimiento",
+      "description": "La cámara que sigue al vehículo conducido o al avión pilotado: un brazo suspendido por encima, que se mantiene detrás de su morro.",
+      "fields": {
+        "distance": "Distancia (m)",
+        "height": "Altura (m)",
+        "pitch": "Inclinación fija (°)",
+        "lag": "Retardo (s)",
+        "collision": "Colisión"
+      },
+      "hints": {
+        "distance": "Cuántos metros se sitúa la cámara detrás del punto al que apunta, a lo largo del morro de la máquina.",
+        "height": "La altura, en metros sobre el centro de la máquina, del punto al que apunta la cámara y alrededor del cual gira el brazo.",
+        "pitch": "Una inclinación de la vista mantenida fija, en grados, negativa hacia abajo. Vacío, la cámara toma la inclinación del morro de la máquina.",
+        "lag": "Los segundos que tarda la cámara en alcanzar a la máquina; 0 la pega detrás de ella.",
+        "collision": "Marcada, un muro entre la máquina y la cámara acerca la cámara para que nunca pase detrás."
+      }
+    }
   },
   "environment": {
     "debug": "Diagnóstico",

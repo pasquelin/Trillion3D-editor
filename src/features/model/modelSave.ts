@@ -12,7 +12,7 @@ import { meshGeometry } from '@/runtime/build'
 import { heldGeometry, type GeometryBlock } from '@/runtime/geometryBlocks'
 import { writeModelScene, type ModelSceneParts, type PictureBytes } from '@/runtime/gltfSceneWrite'
 import {
-  editsModel,
+  editedPieceFile,
   levelDocumentState,
   markLevelDocumentSaved,
   modelDocumentKey,
@@ -100,8 +100,7 @@ const SAVE: ActionDef = defineAction({
   risk: 'files',
   unavailable: noProject,
   run: async ({ path }) => {
-    const front = useLevelStore.getState()
-    const file = path ?? (editsModel(front) ? front.path : null)
+    const file = path ?? editedPieceFile(useLevelStore.getState(), 'model')
     if (!file)
       throw new Error('No model is open as a scene in front: name its path, or model.open it')
     const key = modelDocumentKey(file)

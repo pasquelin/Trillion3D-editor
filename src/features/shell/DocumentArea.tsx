@@ -89,6 +89,10 @@ const ModelSceneDocument = lazy(async () => ({
   default: byPath((await import('@/features/model/ModelSceneDocument')).ModelSceneDocument),
 }))
 
+const PawnDocument = lazy(async () => ({
+  default: byPath((await import('@/features/pawn/PawnDocument')).PawnDocument),
+}))
+
 const CharacterDocument = lazy(async () => ({
   default: byPath(
     (await import('@/features/character/components/CharacterDocument')).CharacterDocument,
@@ -162,6 +166,7 @@ const DOCUMENT_COMPONENTS: Record<DocumentKind, DocumentPanel> = {
   audio: panelFor(AudioDocument),
   character: panelFor(CharacterDocument),
   model: panelFor(ModelSceneDocument),
+  pawn: panelFor(PawnDocument),
 }
 
 /** A file that fell beside the tabs: filed where the drop asked, and left alone. */
@@ -177,7 +182,7 @@ export function DocumentArea() {
   const dock = useRef<HTMLDivElement>(null)
   useDockWithSize(dock)
   useLoneTabGestures(dock)
-  // The document edited is the front tab's: the scene's, or a model's open as a scene.
+  // The document edited is the front tab's: the scene's, a model's open as a scene, a pawn's.
   useEffect(followFrontTab, [])
 
   useEffect(() => {

@@ -7,6 +7,7 @@
       "addActor": "Thêm actor",
       "addActors": "Thêm các actor",
       "updateActor": "Sửa một actor",
+      "setMachine": "Chọn máy của một actor",
       "setTransform": "Đặt vị trí actor",
       "holdAxis": "Cố định một trục",
       "removeActors": "Xóa các actor",
@@ -677,6 +678,11 @@
       "undo": "Hoàn tác trong lớp HLOD",
       "redo": "Làm lại trong lớp HLOD",
       "createChain": "Tạo toàn bộ chuỗi HLOD"
+    },
+    "pawn": {
+      "open": "Mở một quân cờ",
+      "save": "Lưu quân cờ",
+      "create": "Tạo quân cờ"
     },
     "physicsAsset": {
       "create": "Tạo tài nguyên vật lý",

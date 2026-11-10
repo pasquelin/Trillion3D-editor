@@ -7,7 +7,11 @@
  * - `world`: the other world options (budgets, pixel ratio…);
  * - `quality`, `diagnostics`, `compiler` (`COMPILER_OPTIONS_SCHEMA`, HLOD included);
  * - `objects`: the writable fields of Material, Light, Mesh/Object3D and of a physics body and
- *   world, read from the engine's declarations with their documentation.
+ *   world, read from the engine's declarations with their documentation; and the character's
+ *   (`world.controls` of kind `character`: its body and moves, its head, its spring arm), from the
+ *   engine's own defaults (`HUMAN_BODY`, `HEAD_DEFAULTS`, `ARM_DEFAULTS`); and a vehicle's
+ *   (`vehicle.car`, `motorcycle`, `tracked`), with `vehicleKinds`: each kind's own machine
+ *   (`VEHICLE_SPECS`) and the options it never reads (`IGNORED`).
  *
  *   pnpm engine:schema
  */
@@ -51,6 +55,11 @@ export { CLOUD_MATERIAL_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sk
 export { ATMOSPHERE_DEFAULTS } from '${ENGINE}/packages/sdk-core/src/scene/core/atmosphere.ts'
 export { HEIGHT_FOG_DEFAULTS } from '${ENGINE}/packages/sdk-core/src/scene/core/fogHeight.ts'
 export { COLLISION_CHANNELS, COLLISION_PROFILES, ENABLED, RESPONSE, defaultProfile } from '${ENGINE}/packages/sdk-core/src/physics/collisionChannels.ts'
+export { HUMAN_BODY } from '${ENGINE}/packages/sdk-core/src/collision/characterSettings.ts'
+export { HEAD_DEFAULTS } from '${ENGINE}/packages/sdk-browser/src/camera/controls/look.ts'
+export { ARM_DEFAULTS } from '${ENGINE}/packages/sdk-browser/src/camera/controls/characterArm.ts'
+export { VEHICLE_SPECS } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicleSpec.ts'
+export { IGNORED } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicle.ts'
 `
 
 /** Tables the engine keeps module-private: exported for this build only, so their fields can be
@@ -58,6 +67,7 @@ export { COLLISION_CHANNELS, COLLISION_PROFILES, ENABLED, RESPONSE, defaultProfi
 const PRIVATE_TABLES: Record<string, string> = {
   'scene/core/atmosphere.ts': 'ATMOSPHERE_DEFAULTS',
   'physics/collisionChannels.ts': 'ENABLED',
+  'physics/vehicle/vehicle.ts': 'IGNORED',
 }
 const PRIVATE_FILTER = new RegExp(
   `sdk-core/src/(${Object.keys(PRIVATE_TABLES)
@@ -151,8 +161,14 @@ function literalsOf(types: Declarations, file: string, name: string, key?: strin
   return tags.filter((tag): tag is string => tag !== null)
 }
 
-/** The writable, plainly typed fields of a declared class or interface, with their docs. */
-function declaredFields(types: Declarations, file: string, name: string): Record<string, Schema> {
+/** The writable, plainly typed fields of a declared class or interface, with their docs; with
+ *  `meanings`, the others too, as their docs alone. */
+function declaredFields(
+  types: Declarations,
+  file: string,
+  name: string,
+  meanings = false,
+): Record<string, Schema> {
   const { program, checker } = types
   const source = program.getSourceFile(file)
   if (!source) throw new Error(`No declarations at ${file}`)
@@ -181,8 +197,8 @@ function declaredFields(types: Declarations, file: string, name: string): Record
           .replace(/\s+/g, ' ')
           .trim()
         const schema = schemaOf(checker, fieldType, readonly)
-        if (!schema) continue
-        fields[symbol.name] = { ...schema, description }
+        if (schema) fields[symbol.name] = { ...schema, description }
+        else if (meanings) fields[symbol.name] = { description }
       }
     }
     ts.forEachChild(node, visit)
@@ -262,7 +278,10 @@ function defaultsSchema(defaults: Record<string, unknown>, docs: Record<string, 
   const out: Record<string, Schema> = {}
   for (const [field, value] of Object.entries(defaults)) {
     const description = String(docs[field]?.description ?? '')
-    if (typeof value === 'boolean') out[field] = { type: 'boolean', default: value, description }
+    // A default of none (`null`, the engine's own choice): the kind is the declaration's.
+    if (value === null && docs[field]) out[field] = { ...docs[field], default: null }
+    else if (typeof value === 'boolean')
+      out[field] = { type: 'boolean', default: value, description }
     else if (typeof value === 'number') out[field] = { type: 'number', default: value, description }
     else if (typeof value === 'string') out[field] = { type: 'string', default: value, description }
     else if (Array.isArray(value) && value.every(v => typeof v === 'number'))
@@ -275,6 +294,74 @@ function defaultsSchema(defaults: Record<string, unknown>, docs: Record<string, 
       }
   }
   return out
+}
+
+/**
+ * Fields each marked `format: 'angle'` where the engine counts it in radians: a form shows and
+ * takes it in degrees, the value kept the engine's.
+ */
+function withAngles(...parts: Record<string, Schema>[]): Record<string, Schema> {
+  return Object.fromEntries(
+    parts
+      .flatMap(part => Object.entries(part))
+      .map(([field, schema]) => [
+        field,
+        /radian/i.test(String(schema.description ?? '')) ? { ...schema, format: 'angle' } : schema,
+      ]),
+  )
+}
+
+type VehicleKinds = Record<string, Record<string, unknown>>
+
+/**
+ * A vehicle's fields, as `vehicle.<kind>(body, options)` takes them: each kind of value read off
+ * the car's machine (`VEHICLE_SPECS`) where the declaration types none — a list of gear ratios, a
+ * torque curve of `[rpm, torque]` pairs —, the meanings the declarations'. No default: each kind
+ * starts as its own machine (`vehicleKinds`). Its kind and its wheels, which the engine takes as
+ * the family's member and as meshes, are named: a kind, and the names of the body's children.
+ */
+function vehicleSchema(
+  specs: VehicleKinds,
+  docs: Record<string, Schema>,
+  kinds: string[],
+  options: Record<string, Schema>,
+): Record<string, Schema> {
+  const car = specs.car ?? {}
+  const kindOf = (field: string, value: unknown): Schema => {
+    const { default: _none, ...declared } = docs[field] ?? {}
+    if (declared.type) return declared
+    const pairs = Array.isArray(value) && value.every(Array.isArray)
+    const item: Schema = pairs
+      ? { type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2 }
+      : { type: 'number' }
+    return { ...declared, type: 'array', items: item, minItems: 1 }
+  }
+  return withAngles({
+    kind: {
+      type: 'string',
+      enum: kinds,
+      description:
+        'The machine the body is: a car (three wheels or more), a motorcycle (two, it keeps itself upright) or a tracked vehicle (two wheels or more on each side, steered by its tracks); each starts as its own real machine.',
+    },
+    wheels: {
+      type: 'array',
+      items: { type: 'string' },
+      description: `The names of the body's children that are its wheels. ${String(options.wheels?.description ?? '')}`,
+    },
+    ...Object.fromEntries(
+      Object.entries(car).map(([field, value]) => [field, kindOf(field, value)]),
+    ),
+  })
+}
+
+/** Each kind's machine (`VEHICLE_SPECS`) and the options it never reads, with why (`IGNORED`). */
+function vehicleKinds(specs: VehicleKinds, ignored: VehicleKinds) {
+  return Object.fromEntries(
+    Object.entries(specs).map(([kind, spec]) => [
+      kind,
+      { defaults: spec, ignored: ignored[kind] ?? {} },
+    ]),
+  )
 }
 
 /** An English sentence of the engine's, which `schema.json` leaves to `DESCRIPTIONS`. */
@@ -325,6 +412,11 @@ async function main() {
     mesh: 'sdk-core/src/world/object/mesh.d.ts',
     body: 'sdk-core/src/physics/options.d.ts',
     physicsWorld: 'sdk-browser/src/physics/worldPhysicsOptions.d.ts',
+    character: 'sdk-core/src/collision/characterSettings.d.ts',
+    head: 'sdk-browser/src/camera/controls/look.d.ts',
+    arm: 'sdk-browser/src/camera/controls/characterArm.d.ts',
+    vehicleSpec: 'sdk-core/src/physics/vehicle/vehicleSpec.d.ts',
+    vehicle: 'sdk-core/src/physics/vehicle/vehicle.d.ts',
   }
   const path = (file: string) => resolve(ENGINE_TYPES, file)
   const types = declarations(Object.values(FILES).map(path))
@@ -393,7 +485,19 @@ async function main() {
       object: fields(FILES.mesh, 'Mesh'),
       body: fields(FILES.body, 'PhysicsBodyOptions'),
       physicsWorld: fields(FILES.physicsWorld, 'WorldPhysicsOptions'),
+      character: withAngles(
+        defaultsSchema(tables.HUMAN_BODY, fields(FILES.character, 'CharacterSettings')),
+        defaultsSchema(tables.HEAD_DEFAULTS, fields(FILES.head, 'HeadSettings')),
+        defaultsSchema(tables.ARM_DEFAULTS, fields(FILES.arm, 'CharacterArmSettings')),
+      ),
+      vehicle: vehicleSchema(
+        tables.VEHICLE_SPECS,
+        declaredFields(types, path(FILES.vehicleSpec), 'VehicleSpec', true),
+        literalsOf(types, path(FILES.vehicle), 'VehicleKind'),
+        declaredFields(types, path(FILES.vehicle), 'VehicleOptions', true),
+      ),
     },
+    vehicleKinds: vehicleKinds(tables.VEHICLE_SPECS, tables.IGNORED),
   }
   await mkdir(resolve(OUT, '..'), { recursive: true })
   const words = JSON.stringify(descriptionsIn(schema))

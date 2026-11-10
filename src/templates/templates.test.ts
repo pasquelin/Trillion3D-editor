@@ -5,6 +5,7 @@ import { parseLevel, type Actor, type Level, type Vec3 } from '@/model/level'
 import { compileScript } from '@/runtime/compile'
 import schemaText from '../../public/engine/schema.json?raw'
 import { aimed } from './build'
+import { PawnFile, withPawnAt } from '@/model/pawn'
 import { MAIN, SCENE_FAMILIES, templateById, TEMPLATES } from './templates'
 
 /** ADS's `SCENE_TEMPLATE_IDS`: the groups general, character, machine, staging, in that order. */
@@ -30,6 +31,17 @@ const mainOf = (id: string): Level => {
   if (!main) throw new Error(`${id} has no main level`)
   return main
 }
+/** The scene a template's pawn makes at play: its pawn file spawned at the start it begins at. */
+const playedOf = (id: string): Level => {
+  const level = mainOf(id)
+  const path = level.settings.player.pawn
+  const text = path ? templateById(id)?.files[path] : undefined
+  const pawn = PawnFile.parse(JSON.parse(text ?? 'null'))
+  const start = level.actors.find(actor => actor.kind === 'playerStart')
+  if (!start) throw new Error(`${id} has no Player Start`)
+  return withPawnAt(level, pawn, start.id)
+}
+
 const named = (level: Level, name: string): Actor => {
   const found = level.actors.find(actor => actor.name === name)
   if (!found) throw new Error(`no actor ${name}`)
@@ -247,14 +259,19 @@ describe('the moods and sets', () => {
 })
 
 describe('the levels', () => {
-  it('puts the mascot in the player module, under its capsule, facing the walk', () => {
+  it('puts the mascot in the player module, a pawn spawned on the start, facing the walk', () => {
     for (const id of ['firstPerson', 'thirdPerson']) {
-      const level = mainOf(id)
+      // The scene holds the start alone: a mark on the pad, its pawn a file of the project.
+      const start = named(mainOf(id), 'PlayerStart')
+      expect(start.kind).toBe('playerStart')
+      expect(start.transform.position).toEqual([0, 0, 10])
+      expect(mainOf(id).actors.some(actor => actor.parentId === start.id)).toBe(false)
+      const level = playedOf(id)
       const module = named(level, 'Player_Module')
       const capsule = named(level, 'Capsule')
       const hero = named(level, 'Character')
-      expect(module.kind).toBe('playerStart')
-      expect(module.transform.position).toEqual([0, 0, 10])
+      expect(module.kind).toBe('group')
+      expect(module.parentId).toBe(start.id)
       expect(capsule.parentId).toBe(module.id)
       expect(hero.parentId).toBe(capsule.id)
       expect(hero.kind === 'model' && hero.animator?.body).toBe('Capsule')
@@ -262,10 +279,32 @@ describe('the levels', () => {
     }
   })
 
-  it('seats the third-person camera where the arm rests: 4 m back, 2.5 m up', () => {
-    const camera = named(mainOf('thirdPerson'), 'Camera')
-    expect(camera.transform.position).toEqual([0, 2.5, 4])
-    expect(mainOf('thirdPerson').settings.player.camera?.distance).toBe(4)
+  it('seats the third-person camera at its spring arm’s socket: 4 m back, 1.6 m up', () => {
+    const level = playedOf('thirdPerson')
+    const arm = named(level, 'SpringArm')
+    if (arm.kind !== 'springArm') throw new Error('no spring arm')
+    expect(arm.transform.position).toEqual([0, 1.6, 0])
+    expect(arm.character).toMatchObject({ armLength: 4, armLagSpeed: 1 / 0.08 })
+    expect(named(level, 'Camera').transform.position).toEqual([0, 0, 0])
+    // The arm holds its numbers: the game mode says none of them.
+    expect(mainOf('thirdPerson').settings.player.camera).toBeUndefined()
+    expect(mainOf('thirdPerson').settings.player.character?.armLagSpeed).toBeUndefined()
+    const body = named(level, 'Capsule')
+    expect(body.kind === 'bodyCapsule' && body.character).toEqual({
+      capsuleHeight: 1.8,
+      capsuleRadius: 0.3,
+    })
+  })
+
+  it('stands the top-down camera in its pawn, on an arm off the eye, above the walls', () => {
+    const level = playedOf('topDown')
+    const arm = named(level, 'SpringArm')
+    expect(arm.parentId).toBe(named(level, 'Character').id)
+    if (arm.kind !== 'springArm') throw new Error('no spring arm')
+    // Raised to the camera's height, 4 m long: the camera where it stood, 12 m up and 4 back.
+    expect(arm.transform.position).toEqual([0, 12, 0])
+    expect(arm.character).toMatchObject({ armLength: 4, armCollision: false })
+    expect(named(level, 'Camera').transform.position).toEqual([0, 0, 0])
   })
 
   it('lays the playground of ADS: a court, a stair of eight, three jumps, six machines', () => {
@@ -288,7 +327,8 @@ describe('the levels', () => {
       actor => actor.parentId === body.id && actor.name.includes('Wheel'),
     )
     expect(wheels).toHaveLength(4)
-    expect(level.settings.player.vehicle?.wheels).toEqual(wheels.map(wheel => wheel.name))
+    // The car is a vehicle of its own Details, its wheels those children.
+    expect(body.engine?.vehicle).toMatchObject({ kind: 'car', wheels: wheels.map(w => w.name) })
   })
 
   it('closes the circuit: no band leaves a gap between two of its boxes', () => {

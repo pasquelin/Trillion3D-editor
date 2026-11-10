@@ -2,6 +2,7 @@ import type { Geometry, LoadedModel, Material, Mesh, Object3D } from 'trillion3d
 import type { Engine } from '@/engine/loadEngine'
 import { parentsFirst } from '@/model/hierarchy'
 import type { Actor, ActorOf, Level } from '@/model/level'
+import { hungTransform, socketOf } from '@/model/pawnParts'
 import { isMesh } from './actors'
 import {
   ACTOR_ID,
@@ -193,6 +194,13 @@ export function createLevelSync(
     entry.object.removeFromParent()
   }
 
+  /**
+   * Where an actor's object stands in its parent's: its transform, at the socket of a spring arm
+   * it hangs from (`hungTransform`), its parent read as last drawn — parents are drawn first.
+   */
+  const hungOf = (actor: Actor) =>
+    hungTransform(actor.parentId ? entries.get(actor.parentId)?.actor : undefined, actor.transform)
+
   const add = (actor: Actor, shape: string, transform: string): Entry => {
     const object = buildActor(engine, actor, assets, building)
     const entry: Entry = {
@@ -224,7 +232,7 @@ export function createLevelSync(
       object.quaternion.copy(old.quaternion)
       object.scale.copy(old.scale)
     } else {
-      applyTransform(object, entry.actor.transform)
+      applyTransform(object, hungOf(entry.actor))
       entry.transform = JSON.stringify(entry.actor.transform)
     }
     object.name = entry.actor.name
@@ -357,13 +365,17 @@ export function createLevelSync(
           if (entry.shape !== shape && !entry.building) redraw(entry, before, actor)
           entry.shape = shape
           if (entry.transform !== transform && !held.has(actor.id)) {
-            applyTransform(entry.object, actor.transform)
+            applyTransform(entry.object, hungOf(actor))
             entry.transform = transform
           }
         }
         entry.object.name = actor.name
         entry.object.visible = actor.visible
       }
+      // Under a spring arm, at its socket, which its length and offset move: put back every pass,
+      // the arm's numbers changed or not — an arm holds a camera or two, never a crowd.
+      const arm = actor.parentId ? entries.get(actor.parentId)?.actor : undefined
+      if (socketOf(arm) && !held.has(actor.id)) applyTransform(entry.object, hungOf(actor))
       const parent = (actor.parentId && entries.get(actor.parentId)?.object) || root
       // A held actor may ride the editor's pivot for the length of a drag: left where it is.
       if (entry.object.parent !== parent && !held.has(actor.id)) parent.add(entry.object)

@@ -1,5 +1,6 @@
 import {
   mdiCodeBraces,
+  mdiChessPawn,
   mdiCodeJson,
   mdiCreation,
   mdiCubeOutline,
@@ -59,6 +60,8 @@ export const KIND_ICON: Record<AssetKind, string> = {
   // Stacked layers: each layer builds the one above it, farther.
   hlodLayer: mdiLayersTripleOutline,
   physicsAsset: mdiHumanHandsup,
+  // The piece a player moves on the board.
+  pawn: mdiChessPawn,
   other: mdiFileOutline,
 }
 
@@ -88,6 +91,8 @@ export const KIND_INK: Record<AssetKind, string> = {
   // The models' hue: a layer is the stand-in of the models it gathers.
   hlodLayer: 'text-domain-model',
   physicsAsset: 'text-domain-model',
+  // The controls' hue: a pawn is what they drive.
+  pawn: 'text-domain-input',
   other: 'text-muted',
 }
 

@@ -3,6 +3,7 @@ import { SHAPE_SIZES } from './factory'
 import { actorsById } from './hierarchy'
 import { isOnFoot, type Actor, type ActorOf, type Level, type Transform, type Vec3 } from './level'
 import { playerStartOf } from './playerStart'
+import { hungTransform } from './pawnParts'
 import { composedTransform, placedPoints } from './transforms'
 
 /**
@@ -17,7 +18,10 @@ const FOOTING = 0.05
 
 type Box = { min: Vec3; max: Vec3 }
 
-/** Where an actor stands in the world, its parents' transforms folded in. */
+/**
+ * Where an actor stands in the world, its parents' transforms folded in — each child hung where
+ * its parent hangs it, at a spring arm's socket (`hungTransform`).
+ */
 export function worldTransformOf(level: Level, actor: Actor): Transform {
   const byId = actorsById(level)
   let transform = actor.transform
@@ -25,7 +29,7 @@ export function worldTransformOf(level: Level, actor: Actor): Transform {
   let parent = actor.parentId ? byId.get(actor.parentId) : undefined
   while (parent && !seen.has(parent.id)) {
     seen.add(parent.id)
-    transform = composedTransform(parent.transform, transform)
+    transform = composedTransform(parent.transform, hungTransform(parent, transform))
     parent = parent.parentId ? byId.get(parent.parentId) : undefined
   }
   return transform

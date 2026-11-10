@@ -35,6 +35,7 @@ export const DataAssetKind = z.enum([
   'skybox',
   'hlodLayer',
   'physicsAsset',
+  'pawn',
   'other',
 ])
 export type DataAssetKind = z.infer<typeof DataAssetKind>

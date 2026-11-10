@@ -100,11 +100,7 @@
       }
     },
     "asset": {
-      "none": "Keine Datei",
-      "missing": "Datei nicht gefunden",
-      "browse": "Durchsuchen",
-      "browseHint": "Öffnet das Fenster mit den Projektdateien, die diese Spalte aufnimmt",
-      "clear": "Datei entfernen"
+      "none": "Keine Datei"
     }
   }
 }

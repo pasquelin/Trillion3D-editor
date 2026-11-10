@@ -56,7 +56,8 @@
       "project": "Project",
       "skybox": "Skybox",
       "hlodLayer": "HLOD layer",
-      "physicsAsset": "Physics asset"
+      "physicsAsset": "Physics asset",
+      "pawn": "Pawn"
     },
     "trashEmpty": "The trash is empty.",
     "menu": {
@@ -158,7 +159,8 @@
         "dataTable": "Data tables",
         "other": "Other files",
         "skybox": "Skies",
-        "hlodLayer": "HLOD layers"
+        "hlodLayer": "HLOD layers",
+        "pawn": "Pawns"
       }
     },
     "collections": {
@@ -220,7 +222,8 @@
       "material": "The materials and material instances meshes wear; each opens in the material editor",
       "particleSystem": "The particle systems: fire, smoke, sparks… an effect actor plays one in the scene",
       "skybox": "The skies: a picture or a 360° video, its sun and its grading; each opens in its own editor, and a double-click on a picture filed here makes a sky of it",
-      "hlodLayer": "The HLOD layers: the recipes of the simplified models that stand in for far objects; each opens in its tab"
+      "hlodLayer": "The HLOD layers: the recipes of the simplified models that stand in for far objects; each opens in its tab",
+      "pawn": "The pawns: what the player plays — a character, a vehicle —, with its camera and its scripts; each opens in its tab, where it is edited like a scene"
     },
     "importing": {
       "writing": "Writing…",
@@ -275,8 +278,6 @@
   },
   "assets": {
     "sendTo": "Send to",
-    "pickFor": "Choose for {{name}}",
-    "pickSearch": "Filter by name…",
     "pickEmpty": "No item of this kind in the project.",
     "pickCancel": "Cancel",
     "badge": {
@@ -312,7 +313,74 @@
     "fetch": "Download",
     "fetchBarHint": "Downloads the chosen assets into the open project, filed as a generation is: a model in Models, a texture in Materials, a sky in Skyboxes, a video in Video, a sound in Audio, any other picture in Images",
     "fetchNoneHint": "Pick one or more assets first (click, ⌘ or Shift): this button downloads them into the project",
-    "noKey": "Add your API key to see what your account has already generated."
+    "noKey": "Add your API key to see what your account has already generated.",
+    "field": {
+      "none": "None",
+      "missing": "{{name}} (missing)",
+      "missingHint": "{{path}} is no longer in the project: choose another file, or put this one back where it was.",
+      "choose": "Choose a file",
+      "chooseHint": "Opens the list of the files this field takes; a double-click opens the file it holds in its tab",
+      "search": "Search a file",
+      "searchHint": "Keeps the files whose name or path holds every word typed; ↑ ↓ move from file to file, Enter takes it, Esc closes",
+      "noneHint": "Empties this field, without touching any file",
+      "usedInScene": "In the scene",
+      "recent": "Recent",
+      "allFiles": "All files",
+      "noneOfKind": "The project holds no file of this kind.",
+      "nothingFound": "No file matches.",
+      "browse": "Browse…",
+      "browseHint": "Opens a window with every file this field takes, by folder and by kind, as tiles or as a list",
+      "take": "Use selection",
+      "takeHint": "Puts the file selected in the Content Browser in this field",
+      "takeNothing": "Select a file in the Content Browser first.",
+      "takeRefused": "The file selected in the Content Browser is not a file this field takes.",
+      "takeHeld": "This field already holds the selected file.",
+      "reveal": "Show in Content Browser",
+      "revealHint": "Opens the Content Browser on this file’s folder, the file selected",
+      "open": "Open",
+      "openHint": "Opens this file in its tab, as a double-click in the Content Browser does",
+      "clear": "Clear",
+      "clearHint": "Takes the file out of this field, without touching the file",
+      "emptyReason": "This field holds no file.",
+      "missingReason": "This file is no longer in the project.",
+      "mixedReason": "The elements selected hold different files.",
+      "notFileReason": "This choice is not a file of the project."
+    },
+    "picker": {
+      "folders": "Folders",
+      "allFoldersHint": "Shows the files of every folder",
+      "folderHint": "Shows the files of {{folder}} and of its subfolders",
+      "typeHint": "Shows only the files of this kind",
+      "nothingFound": "No file matches the search or the filter.",
+      "cancelHint": "Closes the window without changing the field",
+      "choose": "Choose",
+      "chooseHint": "Puts the selected file in the field; a double-click on a file does the same",
+      "pickFirst": "Click a file first.",
+      "titles": {
+        "level": "Choose a scene",
+        "script": "Choose a script",
+        "texture": "Choose an image",
+        "model": "Choose a 3D model",
+        "audio": "Choose a sound",
+        "video": "Choose a video",
+        "data": "Choose data",
+        "text": "Choose a text",
+        "gui": "Choose an interface",
+        "inputMap": "Choose a control map",
+        "animationGraph": "Choose an animation graph",
+        "levelSequence": "Choose a sequence",
+        "foliageType": "Choose a foliage type",
+        "material": "Choose a material",
+        "particleSystem": "Choose a particle system",
+        "dataTable": "Choose a data table",
+        "skybox": "Choose a skybox",
+        "hlodLayer": "Choose an HLOD layer",
+        "physicsAsset": "Choose a physics asset",
+        "pawn": "Choose a pawn",
+        "other": "Choose a file"
+      },
+      "anyFile": "Choose a file"
+    }
   },
   "fileInfo": {
     "title": "Information about {{name}}",

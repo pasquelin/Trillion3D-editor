@@ -5,6 +5,8 @@
       "light": "Licht",
       "camera": "Kamera",
       "group": "Gruppe",
+      "springArm": "Federarm",
+      "bodyCapsule": "Kapsel",
       "playerStart": "Spielerstart",
       "trigger": "Auslöser",
       "model": "Modell",
@@ -39,9 +41,6 @@
       "sceneLights": "Lichter",
       "background": "Farbe der Kulisse",
       "gravity": "Schwerkraft (m/s²)",
-      "walkSpeed": "Gehgeschwindigkeit (m/s)",
-      "jumpSpeed": "Sprung (m/s)",
-      "jumps": "Anzahl der Sprünge",
       "playerMode": "Spieler",
       "playerModeHint": "Wie diese Szene gespielt wird: ein gehender Körper, aus dessen Augen man sieht, von hinten oder von oben, oder eine Maschine, die man lenkt oder fliegt.",
       "playerModes": {
@@ -53,7 +52,7 @@
       },
       "pawn": "Gesteuerter Akteur",
       "pawnNone": "Keiner",
-      "pawnHint": "Das Mesh, das der Spieler lenkt oder fliegt. Seine Physik muss dynamisch sein, sonst bewegt er sich nicht.",
+      "pawnHint": "Das Fahrzeug oder Flugzeug, das der Spieler lenkt oder fliegt: ein dynamischer Körper, aus dem Details › Physik › Maschine eine Maschine dieses Modus macht. Seine Physik muss dynamisch sein, sonst bewegt er sich nicht.",
       "gui": "Benutzeroberfläche",
       "guiNone": "Keine",
       "guiMany": "{{number}} Benutzeroberflächen",
@@ -145,9 +144,6 @@
       "backgroundHint": "Die einheitliche Farbe, die dort gezeichnet wird, wo nichts anderes ist: Atmosphäre und ein Hintergrundbild überdecken sie",
       "gravityHint": "Die Beschleunigung, die Körper und Spieler im Spiel nach unten zieht: 9,81 ist die Erde, 1,62 der Mond, 0 hebt den Fall auf",
       "killZHint": "Die Höhe, unter der ein fallender Spieler wieder an seinem Spielerstart beginnt (KillZ). Unter den tiefsten Punkt der Szene legen",
-      "walkSpeedHint": "Wie schnell der Spieler geht, im Spiel",
-      "jumpSpeedHint": "Die Geschwindigkeit nach oben beim Start eines Sprungs: 4,2 m/s steigen unter der Erdschwerkraft etwa 0,9 m hoch",
-      "jumpsHint": "Wie viele Sprünge der Spieler aneinanderreiht, bevor er wieder den Boden berührt: 1 ist ein einfacher Sprung, 2 ein Doppelsprung",
       "noLevel": "Öffnen Sie eine Szene, um ihre Einstellungen zu sehen.",
       "backdrop": "Hintergrund",
       "backdropKind": "Hintergrund",
@@ -163,12 +159,7 @@
       },
       "skybox": "Himmel",
       "skyboxHint": "Was hinter der Szene hängt: ein Himmelsdokument, mit seiner Farbkorrektur und seiner Sonne, oder ein Bild oder ein 360°-Video unverändert. Unter Physikalischer Himmel liegt es hinter den Wolken und dem Nebel; sonst wird es allein zum Hintergrund. Ziehen Sie eines hierher aus dem Inhaltsbrowser",
-      "skyboxNone": "Keiner",
-      "skyboxMissing": "Himmel nicht gefunden",
-      "skyboxClear": "Den Himmel entfernen",
-      "skyboxClearHint": "Nimmt ab, was hinter der Szene hängt: Die Teile des Himmels, die es aus- oder eingeschaltet hatte, kehren zurück wie zuvor — die Datei bleibt im Projekt",
-      "skyboxOpen": "Himmel öffnen",
-      "skyboxOpenHint": "Doppelklicken, um diesen Himmel in seinem eigenen Bereich zu öffnen"
+      "skyboxNone": "Keiner"
     },
     "engine": "Engine (erweitert)",
     "engineHint": "Die Engine-Felder dieses Akteurs, die die Abschnitte oben noch nicht einordnen, mit ihrer Bedeutung. Ein hier gesetztes Feld hat Vorrang vor dem Rest.",
@@ -428,7 +419,9 @@
         "pictureCoversColor": "Das Hintergrundbild überdeckt sie: Wählen Sie zuerst „Farbe“ in „Hintergrund“.",
         "wired": "Eine Verbindung liefert diesen Wert bereits: Trennen Sie sie, um ihn hier einzustellen.",
         "wirePosition": "Verbinden Sie zuerst etwas mit dem Eingang Position dieses Knotens.",
-        "constrainFirst": "Ohne Wirkung, solange das Bild die Form des Bildschirms annimmt: Aktivieren Sie zuerst „Proportionen beibehalten“."
+        "constrainFirst": "Ohne Wirkung, solange das Bild die Form des Bildschirms annimmt: Aktivieren Sie zuerst „Proportionen beibehalten“.",
+        "engineLacks": "Die Engine unterstützt das noch nicht: Diese Einstellung des Referenzformulars wartet auf ihre Engine-Version (siehe die Lücken der Engine in der Dokumentation).",
+        "lagFirst": "Ohne Wirkung, solange die Kamera ohne Verzögerung folgt: Aktivieren Sie zuerst „Kameraverzögerung“."
       }
     },
     "copyProperty": "Kopieren",
@@ -556,6 +549,121 @@
       "buildRunning": "Eine Erzeugung läuft bereits: die Zeile unten am Bildschirm zeigt den Fortschritt.",
       "builtUpToDate": "Die HLOD sind aktuell. Ändern Sie eine Entfernung oder verschieben Sie ein Gebäude, um sie neu zu erzeugen."
     },
-    "fileMissing": "{{name}} (nicht gefunden)"
+    "machine": {
+      "label": "Maschine",
+      "hint": "Was der Körper im Spiel wird: ein Auto, ein Motorrad oder ein Kettenfahrzeug aus der Engine oder ein Flugzeug. Der Modus Fahrzeug oder Flugzeug steuert die Maschine, die die Szene unter Spielmodus nennt. Die Einstellungen dazu öffnen sich in den folgenden Abschnitten.",
+      "none": "Keine",
+      "aircraft": "Flugzeug"
+    },
+    "springArm": {
+      "categories": {
+        "camera": "Kamera",
+        "collision": "Kollision",
+        "cameraSettings": "Kameraeinstellungen",
+        "lag": "Verzögerung"
+      },
+      "fields": {
+        "armLength": "Armlänge (m)",
+        "armOffset": "Versatz des Endpunkts (m)",
+        "armTargetOffset": "Versatz des Ziels (m)",
+        "armCollision": "Kollisionstest durchführen",
+        "armProbeRadius": "Größe der Sonde (m)",
+        "armProbeChannel": "Kanal der Sonde",
+        "armObstacle": "Bei einem Hindernis",
+        "armFollowsLook": "Der Drehung der Spielfigur folgen",
+        "inheritPitch": "Neigung übernehmen",
+        "armInheritYaw": "Gierwinkel übernehmen",
+        "armInheritRoll": "Rollwinkel übernehmen",
+        "armLag": "Kameraverzögerung",
+        "armLagSpeed": "Verzögerungsgeschwindigkeit (/s)",
+        "armLagMaxDistance": "Max. Verzögerungsabstand (m)",
+        "armRotationLag": "Drehverzögerung",
+        "armRotationLagSpeed": "Geschwindigkeit der Drehverzögerung (/s)",
+        "armLagSubstepping": "Unterschritte der Verzögerung",
+        "armLagMaxTimeStep": "Max. Zeitschritt (s)",
+        "armDrawLagMarkers": "Verzögerungsmarkierungen zeichnen"
+      },
+      "hints": {
+        "armLength": "Wie weit die Kamera hinter dem Punkt steht, um den der Arm schwingt. 0 setzt sie auf diesen Punkt, wie bei einer Ego-Perspektive.",
+        "armOffset": "Verschiebt das Ende des Arms, an dem die Kamera hängt, im Koordinatensystem des Arms: X zur Seite (Ansicht über die Schulter), Y nach oben, Z nach vorn oder hinten.",
+        "armTargetOffset": "Verschiebt den Punkt, den der Arm anschaut, in der Welt, ohne sich mit ihm zu drehen: über den Kopf zielen, ohne den Drehpunkt zu bewegen.",
+        "armCollision": "Verkürzt den Arm, wenn eine Wand oder ein Pfosten zwischen Figur und Kamera gerät, damit die Kamera nicht hindurchgeht.",
+        "armProbeRadius": "Die Größe der Kugel, die der Arm zur Kamera hin verschiebt, um Hindernisse zu finden: Wie weit die Kamera vor einer Wand stehen bleibt.",
+        "armProbeChannel": "Welche Objekte die Sonde des Arms nach Kollisionskanal als Hindernisse sieht.",
+        "armObstacle": "Was die Kamera tut, wenn eine Wand oder ein Pfosten zwischen sie und die Figur gerät. „Arm verkürzen“: Der Arm zieht sich ein, damit die Kamera vor dem Hindernis liegt, was die Engine tut. „Kamera blockieren“: Die Kamera ist eine Kugel, die am Hindernis anhält und daran entlanggleitet; der Arm behält seine Länge.",
+        "armFollowsLook": "Der Arm dreht sich mit dem Blick des Spielers (Maus, rechter Stick). Die Engine macht das immer.",
+        "inheritPitch": "Aktiviert, neigt sich der Arm mit dem Blick nach oben und unten. Deaktiviert behält er die Neigung, in der seine Kamera steht, wie bei einer Draufsicht.",
+        "armInheritYaw": "Der Arm dreht sich mit dem Blick nach links und rechts. Die Engine macht das immer.",
+        "armInheritRoll": "Der Arm neigt sich mit dem Blick zur Seite. Die Engine neigt den Arm nie.",
+        "armLag": "Die Kamera holt die Figur mit einer leichten Verzögerung ein, statt ihr millimetergenau zu folgen: Die Stöße beim Gehen werden geglättet.",
+        "armLagSpeed": "Wie schnell die Kamera die Figur pro Sekunde einholt: je höher, desto enger klebt sie. 10 ergibt eine weiche Verzögerung.",
+        "armLagMaxDistance": "Der größte Abstand, den die Kamera hinter der Figur nachziehen darf. 0: ohne Grenze.",
+        "armRotationLag": "Die Kamera holt auch Drehungen mit einer Verzögerung ein, statt sich mit dem Blick sofort zu drehen.",
+        "armRotationLagSpeed": "Wie schnell die Kamera eine Drehung pro Sekunde einholt.",
+        "armLagSubstepping": "Berechnet die Verzögerung in kleinen Schritten, wenn ein Bild lange dauert, damit sie bei niedrigen und hohen Bildraten gleich bleibt.",
+        "armLagMaxTimeStep": "Die längste Dauer eines Verzögerungsschritts, wenn die Verzögerung in Unterschritten berechnet wird.",
+        "armDrawLagMarkers": "Zeichnet im Spiel, wohin der Arm möchte und wo ihn die Verzögerung hält, um die Verzögerung nach Augenmaß einzustellen."
+      },
+      "choices": {
+        "armProbeChannel": {
+          "camera": "Kamera",
+          "visibility": "Sichtbarkeit"
+        },
+        "armObstacle": {
+          "shorten": "Arm verkürzen",
+          "block": "Kamera blockieren"
+        }
+      }
+    },
+    "bodyCapsule": {
+      "categories": {
+        "shape": "Form"
+      },
+      "fields": {
+        "capsuleHeight": "Höhe (m)",
+        "capsuleRadius": "Kapselradius (m)"
+      },
+      "hints": {
+        "capsuleHeight": "Die Höhe des Körpers, der die Umgebung berührt, von den Füßen bis zur Spitze: die Decken, unter denen er durchgeht. Der Körper steht auf den Füßen der Spielfigur; platzieren Sie die Kapsel auf halber Höhe, damit ihre Zeichnung ihn bedeckt.",
+        "capsuleRadius": "Der Radius des Körpers, der die Umgebung berührt: die Durchgänge, durch die er passt, und der Abstand, den er zu Wänden hält."
+      }
+    },
+    "vehicleParts": {
+      "vehicle": "Fahrzeug",
+      "vehicleEngine": "Motor",
+      "vehicleGearbox": "Getriebe",
+      "vehicleSuspension": "Federung",
+      "vehicleSteering": "Lenkung und Bremsen"
+    },
+    "vehiclePartHints": {
+      "vehicle": "Die Räder des Fahrzeugs: welche Kinder des Körpers der Motor antreibt, und ihre Größe.",
+      "vehicleEngine": "Was der Motor liefert: sein Drehmoment, seine Drehzahlen, die Form seiner Kurve und seine Kupplung.",
+      "vehicleGearbox": "Das automatische Getriebe: seine Übersetzungen, wann es schaltet und welche Räder es antreibt.",
+      "vehicleSuspension": "Wie jedes Rad die Karosserie trägt: Härte, Dämpfung, Federweg und die Stabilisatoren.",
+      "vehicleSteering": "Wie das Fahrzeug lenkt und bremst: Einschlag, Lenkgeschwindigkeit, Bremshaftung sowie die Schräglage eines Motorrads oder die Wende eines Kettenfahrzeugs."
+    },
+    "wheels": {
+      "hint": "Angekreuzt ist dieses Teil ein Rad des Fahrzeugs: der Motor dreht es, es lenkt vorne ein und sitzt auf seiner Federung.",
+      "several": "Jedes Fahrzeug hat seine eigenen Räder: wählen Sie nur eines aus, um sie zu bestimmen.",
+      "none": "Dieser Körper hat kein Kind, das sich drehen könnte: geben Sie ihm Teile für seine Räder."
+    },
+    "aircraft": {
+      "title": "Flugzeug",
+      "description": "Das Flugmodell des Editors: Schub, Tragfläche und Manövrierfähigkeit des Flugzeugs. Ein Feld, das unverändert bleibt, gilt für ein Leichtflugzeug.",
+      "fields": {
+        "maxThrust": "Max. Schub (N)",
+        "wingArea": "Flügelfläche (m²)",
+        "stallAngle": "Strömungsabrisswinkel (°)",
+        "agility": "Manövrierfähigkeit",
+        "drag": "Luftwiderstand"
+      },
+      "hints": {
+        "maxThrust": "Der Schub von Propeller oder Triebwerk bei Vollgas, in Newton.",
+        "wingArea": "Die Fläche des Flügels in Quadratmetern: je größer, desto mehr Auftrieb trägt das Flugzeug und desto langsamer fliegt es.",
+        "stallAngle": "Der Anstellwinkel in Grad, ab dem der Flügel nicht mehr trägt und das Flugzeug überzieht.",
+        "agility": "Wie kräftig die Steuerflächen greifen: 1 für ein Leichtflugzeug, je höher, desto schneller dreht es.",
+        "drag": "Der Widerstandsbeiwert der Zelle: je höher, desto stärker bremst das Flugzeug in der Luft."
+      }
+    }
   }
 }

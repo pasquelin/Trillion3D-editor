@@ -43,6 +43,7 @@ const FAMILIES: Record<CreatableKind, readonly TemplateFamily[]> = {
   hlodLayer: [{ id: 'essentials', templates: HLOD_LAYER_TEMPLATES }],
   // Made from nothing, as ADS's New window makes one: no starting point, so no shelf.
   skybox: [],
+  pawn: [],
   texture: IMAGE_FAMILIES,
   script: SCRIPT_FAMILIES,
 }

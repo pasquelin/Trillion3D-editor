@@ -5,6 +5,8 @@
       "light": "Luce",
       "camera": "Camera",
       "group": "Gruppo",
+      "springArm": "Braccio a molla",
+      "bodyCapsule": "Capsula",
       "playerStart": "Partenza del giocatore",
       "trigger": "Attivatore",
       "model": "Modello",
@@ -39,9 +41,6 @@
       "sceneLights": "Luci",
       "background": "Colore del fondale",
       "gravity": "Gravità (m/s²)",
-      "walkSpeed": "Velocità di camminata (m/s)",
-      "jumpSpeed": "Forza del salto (m/s)",
-      "jumps": "Numero di salti",
       "playerMode": "Giocatore",
       "playerModeHint": "Come si gioca questa scena: un corpo che cammina visto con i propri occhi, da dietro o dall’alto, oppure una macchina che si guida o si pilota.",
       "playerModes": {
@@ -53,7 +52,7 @@
       },
       "pawn": "Attore pilotato",
       "pawnNone": "Nessuno",
-      "pawnHint": "La mesh che il giocatore guida o pilota. La sua fisica deve essere dinamica, altrimenti non si muove.",
+      "pawnHint": "Il veicolo o l’aereo che il giocatore guida o pilota: un corpo dinamico di cui Dettagli › Fisica › Macchina fa una macchina di questa modalità. La sua fisica deve essere dinamica, altrimenti non si muove.",
       "gui": "Interfaccia",
       "guiNone": "Nessuna",
       "guiMany": "{{number}} interfacce",
@@ -145,9 +144,6 @@
       "backgroundHint": "Il colore unito disegnato dove non lo è nient’altro: l’atmosfera e un’immagine di sfondo lo ricoprono",
       "gravityHint": "L’accelerazione che tira verso il basso i corpi e il giocatore, in gioco: 9,81 è la Terra, 1,62 la Luna, 0 elimina la caduta",
       "killZHint": "L’altezza sotto la quale un giocatore che cade riparte dal suo Partenza del giocatore (KillZ). Da collocare sotto il punto più basso della scena",
-      "walkSpeedHint": "La velocità del giocatore che cammina, in gioco",
-      "jumpSpeedHint": "La velocità verso l’alto all’inizio di un salto: 4,2 m/s sale di circa 0,9 m sotto la gravità terrestre",
-      "jumpsHint": "Quanti salti il giocatore concatena prima di toccare di nuovo il suolo: 1 è un salto semplice, 2 un doppio salto",
       "noLevel": "Apri una scena per vedere le sue impostazioni.",
       "backdrop": "Sfondo",
       "backdropKind": "Sfondo",
@@ -163,12 +159,7 @@
       },
       "skybox": "Cielo",
       "skyboxHint": "Ciò che è appeso dietro la scena: un documento cielo, con la sua regolazione e il suo sole, oppure un’immagine o un video a 360° così com’è. Con Cielo fisico si colloca dietro le nuvole e la nebbia; altrimenti diventa da solo lo sfondo. Trascinane uno qui dal Content Browser",
-      "skyboxNone": "Nessuno",
-      "skyboxMissing": "Cielo non trovato",
-      "skyboxClear": "Rimuovi il cielo",
-      "skyboxClearHint": "Stacca ciò che è dietro la scena: le parti del cielo che aveva spento o acceso tornano com’erano — il file resta nel progetto",
-      "skyboxOpen": "Apri il cielo",
-      "skyboxOpenHint": "Fai doppio clic per aprire questo cielo nel suo spazio"
+      "skyboxNone": "Nessuno"
     },
     "engine": "Motore (avanzato)",
     "engineHint": "I campi del motore per questo attore che le sezioni qui sopra non sistemano ancora, con la loro descrizione. Un campo impostato ha la precedenza sul resto.",
@@ -428,7 +419,9 @@
         "pictureCoversColor": "L’immagine di sfondo la copre: scegli prima «Colore» in «Sfondo».",
         "wired": "Un filo fornisce già questo valore: scollegalo per impostarlo qui.",
         "wirePosition": "Collega prima qualcosa all’ingresso Posizione di questo nodo.",
-        "constrainFirst": "Nessun effetto finché l’immagine assume la forma dello schermo: spunta prima «Mantieni le proporzioni»."
+        "constrainFirst": "Nessun effetto finché l’immagine assume la forma dello schermo: spunta prima «Mantieni le proporzioni».",
+        "engineLacks": "Il motore non lo gestisce ancora: questa riga del modulo di riferimento attende la sua versione del motore (vedi le lacune del motore nella documentazione).",
+        "lagFirst": "Senza effetto finché la camera segue senza ritardo: spunta prima «Ritardo camera»."
       }
     },
     "copyProperty": "Copia",
@@ -556,6 +549,121 @@
       "buildRunning": "Una generazione è già in corso: la riga in fondo allo schermo mostra l’avanzamento.",
       "builtUpToDate": "Gli HLOD sono aggiornati. Cambia una distanza o sposta un edificio per poterli rigenerare."
     },
-    "fileMissing": "{{name}} (non trovato)"
+    "machine": {
+      "label": "Macchina",
+      "hint": "Ciò che il corpo diventa in gioco: un’auto, una moto o un veicolo cingolato del motore, oppure un aereo. La modalità Veicolo o Aereo guida quella che la scena indica in Modalità di gioco. Le sue impostazioni si aprono nelle sezioni seguenti.",
+      "none": "Nessuna",
+      "aircraft": "Aereo"
+    },
+    "springArm": {
+      "categories": {
+        "camera": "Camera",
+        "collision": "Collisione",
+        "cameraSettings": "Impostazioni camera",
+        "lag": "Ritardo"
+      },
+      "fields": {
+        "armLength": "Lunghezza del braccio (m)",
+        "armOffset": "Scostamento dell’estremità (m)",
+        "armTargetOffset": "Scostamento del bersaglio (m)",
+        "armCollision": "Esegui il test di collisione",
+        "armProbeRadius": "Dimensione della sonda (m)",
+        "armProbeChannel": "Canale della sonda",
+        "armObstacle": "Contro un ostacolo",
+        "armFollowsLook": "Segui la rotazione del giocatore",
+        "inheritPitch": "Eredita il beccheggio",
+        "armInheritYaw": "Eredita l’imbardata",
+        "armInheritRoll": "Eredita il rollio",
+        "armLag": "Ritardo camera",
+        "armLagSpeed": "Velocità del ritardo (/s)",
+        "armLagMaxDistance": "Distanza max. del ritardo (m)",
+        "armRotationLag": "Ritardo di rotazione",
+        "armRotationLagSpeed": "Velocità del ritardo di rotazione (/s)",
+        "armLagSubstepping": "Sottopassi del ritardo",
+        "armLagMaxTimeStep": "Passo temporale max. (s)",
+        "armDrawLagMarkers": "Mostra i marcatori di ritardo"
+      },
+      "hints": {
+        "armLength": "Quanto la camera si trova dietro il punto attorno a cui oscilla il braccio. 0 la mette su quel punto, come una vista in prima persona.",
+        "armOffset": "Sposta l’estremità del braccio, dove pende la camera, nel riferimento del braccio: X di lato (vista da sopra la spalla), Y in alto, Z in avanti o indietro.",
+        "armTargetOffset": "Sposta il punto che il braccio guarda, nel mondo, senza ruotare con lui: mirare sopra la testa senza spostare il perno.",
+        "armCollision": "Accorcia il braccio quando un muro o un palo si frappone tra il personaggio e la camera, perché la camera non lo attraversi.",
+        "armProbeRadius": "La dimensione della sfera che il braccio fa scorrere verso la camera per trovare gli ostacoli: quanto distante da un muro si ferma la camera.",
+        "armProbeChannel": "Quali oggetti la sonda del braccio vede come ostacoli, per canale di collisione.",
+        "armObstacle": "Che cosa fa la camera quando un muro o un palo si frappone tra essa e il personaggio. «Accorcia il braccio»: il braccio rientra perché la camera passi davanti all’ostacolo, come fa il motore. «Blocca la camera»: la camera è una sfera che si ferma contro l’ostacolo e vi scivola lungo, mantenendo il braccio la sua lunghezza.",
+        "armFollowsLook": "Il braccio ruota con lo sguardo del giocatore (mouse, stick destro). Il motore lo fa sempre.",
+        "inheritPitch": "Attivo, il braccio sale e scende con lo sguardo. Disattivo, mantiene l’inclinazione in cui è posata la sua camera, come una vista dall’alto.",
+        "armInheritYaw": "Il braccio ruota a sinistra e a destra con lo sguardo. Il motore lo fa sempre.",
+        "armInheritRoll": "Il braccio si inclina di lato con lo sguardo. Il motore non inclina mai il braccio.",
+        "armLag": "La camera raggiunge il personaggio con un leggero ritardo invece di seguirlo al millimetro: gli scossoni del passo vengono attenuati.",
+        "armLagSpeed": "Quanto velocemente la camera raggiunge il personaggio, al secondo: più è alto, più è aderente. 10 dà un ritardo morbido.",
+        "armLagMaxDistance": "La distanza massima che la camera può lasciarsi indietro rispetto al personaggio. 0: nessun limite.",
+        "armRotationLag": "La camera raggiunge anche le rotazioni con un ritardo, invece di girare subito con lo sguardo.",
+        "armRotationLagSpeed": "Quanto velocemente la camera raggiunge una rotazione, al secondo.",
+        "armLagSubstepping": "Calcola il ritardo a piccoli passi quando un fotogramma dura a lungo, perché resti uguale con frequenze di fotogrammi basse e alte.",
+        "armLagMaxTimeStep": "La durata massima di un passo di ritardo quando il ritardo è calcolato a sottopassi.",
+        "armDrawLagMarkers": "Disegna in gioco dove il braccio vorrebbe essere e dove lo trattiene il ritardo, per regolare il ritardo a occhio."
+      },
+      "choices": {
+        "armProbeChannel": {
+          "camera": "Camera",
+          "visibility": "Visibilità"
+        },
+        "armObstacle": {
+          "shorten": "Accorcia il braccio",
+          "block": "Blocca la camera"
+        }
+      }
+    },
+    "bodyCapsule": {
+      "categories": {
+        "shape": "Forma"
+      },
+      "fields": {
+        "capsuleHeight": "Altezza (m)",
+        "capsuleRadius": "Raggio (m)"
+      },
+      "hints": {
+        "capsuleHeight": "L’altezza del corpo che tocca lo scenario, dai piedi alla sommità: i soffitti sotto cui passa. Il corpo poggia sui piedi della pedina; posiziona la capsula a metà altezza perché il suo disegno la copra.",
+        "capsuleRadius": "Il raggio del corpo che tocca lo scenario: i passaggi in cui entra e la distanza che mantiene dai muri."
+      }
+    },
+    "vehicleParts": {
+      "vehicle": "Veicolo",
+      "vehicleEngine": "Motore",
+      "vehicleGearbox": "Cambio",
+      "vehicleSuspension": "Sospensioni",
+      "vehicleSteering": "Sterzo e freni"
+    },
+    "vehiclePartHints": {
+      "vehicle": "Le ruote del veicolo: quali figli del corpo fa girare il motore, e la loro dimensione.",
+      "vehicleEngine": "Ciò che dà il motore: la sua coppia, i suoi regimi, la forma della curva e la frizione.",
+      "vehicleGearbox": "Il cambio automatico: i suoi rapporti, quando cambia e le ruote che trascina.",
+      "vehicleSuspension": "Come ogni ruota sostiene la carrozzeria: rigidità, smorzamento, corsa e le barre antirollio.",
+      "vehicleSteering": "Come il veicolo sterza e frena: angolo di sterzo, velocità dello sterzo, aderenza in frenata, e l’inclinazione di una moto o la virata di un veicolo cingolato."
+    },
+    "wheels": {
+      "hint": "Se spuntato, questo pezzo è una ruota del veicolo: il motore la fa girare, la fa sterzare davanti e la appoggia sulla sua sospensione.",
+      "several": "Ogni veicolo ha le sue ruote: per sceglierle, selezionarne una sola.",
+      "none": "Questo corpo non ha figli da far girare: aggiungere pezzi per le sue ruote."
+    },
+    "aircraft": {
+      "title": "Aereo",
+      "description": "Il modello di volo dell’editor: la spinta, l’ala e la manovrabilità dell’aereo. Un campo lasciato com’è vale quello di un aereo leggero.",
+      "fields": {
+        "maxThrust": "Spinta max (N)",
+        "wingArea": "Superficie alare (m²)",
+        "stallAngle": "Angolo di stallo (°)",
+        "agility": "Manovrabilità",
+        "drag": "Resistenza"
+      },
+      "hints": {
+        "maxThrust": "La spinta dell’elica o del reattore a tutto gas, in newton.",
+        "wingArea": "La superficie dell’ala, in metri quadrati: più grande, più l’aereo porta e più lentamente vola.",
+        "stallAngle": "L’angolo d’attacco, in gradi, oltre il quale l’ala non porta più e l’aereo va in stallo.",
+        "agility": "La forza delle superfici di controllo: 1 per un aereo leggero; più alto, più gira in fretta.",
+        "drag": "Il coefficiente di resistenza della cellula: più alto, più l’aereo frena nell’aria."
+      }
+    }
   }
 }

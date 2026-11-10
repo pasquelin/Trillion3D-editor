@@ -100,11 +100,7 @@
       }
     },
     "asset": {
-      "none": "Tidak ada file",
-      "missing": "File tidak ditemukan",
-      "browse": "Telusuri",
-      "browseHint": "Membuka jendela yang menampilkan file proyek yang diterima kolom ini",
-      "clear": "Hapus file"
+      "none": "Tidak ada file"
     }
   }
 }

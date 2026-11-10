@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
+  GameMode,
   gameModeFrom,
   gameModeOf,
   holds,
   inheriting,
   patchedGameMode,
   withoutSame,
-  type GameMode,
 } from './gameMode'
 import { emptyLevel } from './factory'
 import { DEFAULT_SETTINGS, LEVEL_VERSION, parseLevel, type LevelSettings } from './level'
@@ -17,39 +17,48 @@ const scene = (patch: Partial<LevelSettings> = {}): LevelSettings => ({
 })
 
 const THIRD: GameMode = {
-  player: { mode: 'thirdPerson', walkSpeed: 8, jumpSpeed: 5, jumps: 2 },
+  player: {
+    mode: 'thirdPerson',
+    character: { walkSpeed: 8, jumpSpeed: 5, jumpMaxCount: 2 },
+    turnSpeed: 360,
+  },
   gui: ['GUI/HUD.ui.json'],
   controls: 'Controls/player.input.json',
 }
 
 describe('gameModeOf', () => {
-  it('plays the defaults in a project that says nothing', () => {
+  it('plays first person at the engine’s own in a project that says nothing', () => {
     const played = gameModeOf(undefined, scene())
-    expect(played.player).toMatchObject({
-      mode: 'firstPerson',
-      walkSpeed: 6,
-      jumpSpeed: 4.2,
-      jumps: 1,
-    })
+    expect(played.player).toMatchObject({ mode: 'firstPerson', character: {} })
     expect(played.gui).toEqual([])
     expect(played.controls).toBeNull()
   })
 
   it("plays the project's game mode where the scene holds none", () => {
     const played = gameModeOf(THIRD, scene())
-    expect(played.player).toMatchObject({ mode: 'thirdPerson', walkSpeed: 8, jumps: 2 })
+    expect(played.player).toMatchObject({
+      mode: 'thirdPerson',
+      character: { walkSpeed: 8, jumpMaxCount: 2 },
+      turnSpeed: 360,
+    })
     expect(played.gui).toEqual(['GUI/HUD.ui.json'])
     expect(played.controls).toBe('Controls/player.input.json')
   })
 
-  it("plays the scene's own values over the project's, the rest of its player kept", () => {
+  it("plays the scene's own values over the project's, its character field by field", () => {
     const own = scene({
-      player: { mode: 'vehicle', pawn: 'Car', walkSpeed: 3 },
+      player: { mode: 'vehicle', pawn: 'Car', character: { walkSpeed: 3, eyeHeight: 1.6 } },
       gui: [],
       controls: null,
     })
     const played = gameModeOf(THIRD, own)
-    expect(played.player).toMatchObject({ mode: 'vehicle', pawn: 'Car', walkSpeed: 3, jumps: 2 })
+    expect(played.player).toMatchObject({ mode: 'vehicle', pawn: 'Car' })
+    expect(played.player.character).toEqual({
+      walkSpeed: 3,
+      jumpSpeed: 5,
+      jumpMaxCount: 2,
+      eyeHeight: 1.6,
+    })
     expect(played.gui).toEqual([])
     expect(played.controls).toBeNull()
   })
@@ -58,44 +67,50 @@ describe('gameModeOf', () => {
 describe('holds and inheriting', () => {
   it('gives the fields named back to the project, and only those', () => {
     const own = scene({
-      player: { walkSpeed: 3, jumps: 2, start: 'Door' },
+      player: { character: { walkSpeed: 3 }, turnSpeed: 90, start: 'Door' },
       gui: [],
       controls: null,
     })
-    expect(holds(own, 'walkSpeed')).toBe(true)
+    expect(holds(own, 'character')).toBe(true)
     expect(holds(own, 'mode')).toBe(false)
-    const given = inheriting(own, ['walkSpeed', 'gui', 'controls'])
-    expect(given.player).toEqual({ jumps: 2, start: 'Door' })
+    const given = inheriting(own, ['character', 'gui', 'controls'])
+    expect(given.player).toEqual({ turnSpeed: 90, start: 'Door' })
     expect('gui' in given).toBe(false)
     expect('controls' in given).toBe(false)
     // The scene it was read from is left as it was.
-    expect(own.player.walkSpeed).toBe(3)
+    expect(own.player.character).toEqual({ walkSpeed: 3 })
   })
 })
 
 describe('gameModeFrom', () => {
-  it("takes the start scene's mode on foot, moves and interfaces", () => {
+  it("takes the start scene's mode on foot, moves and interfaces, not its body", () => {
     const start = scene({
-      player: { mode: 'topDown', walkSpeed: 7, jumpSpeed: 4, jumps: 1 },
+      player: {
+        mode: 'topDown',
+        character: { walkSpeed: 7, jumpSpeed: 4, jumpMaxCount: 1, eyeHeight: 1.7 },
+      },
       gui: ['GUI/HUD.ui.json'],
     })
-    // The jumps are the default's: the project leaves them to it.
+    // The jumps are what every scene played: the project leaves them to the engine.
     expect(gameModeFrom(start)).toEqual({
-      player: { mode: 'topDown', walkSpeed: 7, jumpSpeed: 4 },
+      player: { mode: 'topDown', character: { walkSpeed: 7, jumpSpeed: 4 } },
       gui: ['GUI/HUD.ui.json'],
     })
   })
 
   it('keeps the project on foot when the start scene drives a machine', () => {
-    const start = scene({ player: { mode: 'aircraft', pawn: 'Plane', walkSpeed: 6 } })
+    const start = scene({ player: { mode: 'aircraft', pawn: 'Plane' } })
     expect(gameModeFrom(start).player?.mode).toBeUndefined()
   })
 })
 
 describe('patchedGameMode', () => {
-  it('merges the player, and null puts a field back to its default', () => {
-    const next = patchedGameMode(THIRD, { player: { walkSpeed: 9, mode: null }, controls: null })
-    expect(next.player).toEqual({ walkSpeed: 9, jumpSpeed: 5, jumps: 2 })
+  it('merges the character field by field, and null puts a field back to its default', () => {
+    const next = patchedGameMode(THIRD, {
+      player: { character: { walkSpeed: 9, jumpMaxCount: null }, mode: null },
+      controls: null,
+    })
+    expect(next.player).toEqual({ character: { walkSpeed: 9, jumpSpeed: 5 }, turnSpeed: 360 })
     expect(next.gui).toEqual(['GUI/HUD.ui.json'])
     expect('controls' in next).toBe(false)
   })
@@ -107,6 +122,18 @@ describe('patchedGameMode', () => {
   })
 })
 
+describe('a project of before the character fields', () => {
+  it('reads its moves and look as the engine’s character fields, angles in radians', () => {
+    const read = GameMode.parse({
+      player: { mode: 'thirdPerson', walkSpeed: 8, jumps: 2, minPitch: -45 },
+    })
+    expect(read.player?.mode).toBe('thirdPerson')
+    expect(read.player?.character?.walkSpeed).toBe(8)
+    expect(read.player?.character?.jumpMaxCount).toBe(2)
+    expect(read.player?.character?.minPitch).toBeCloseTo((-45 * Math.PI) / 180)
+  })
+})
+
 describe('a scene of version 1', () => {
   it('is read as written: no mode first person, no interface none, its moves its own', () => {
     const level = emptyLevel('Old')
@@ -114,16 +141,25 @@ describe('a scene of version 1', () => {
     if (!parsed.ok) throw new Error(parsed.error)
     expect(parsed.level.version).toBe(LEVEL_VERSION)
     const played = gameModeOf(THIRD, parsed.level.settings)
-    expect(played.player).toMatchObject({ mode: 'firstPerson', walkSpeed: 6, jumps: 1 })
+    expect(played.player).toMatchObject({ mode: 'firstPerson' })
+    expect(played.player.character).toMatchObject({ walkSpeed: 6, jumpMaxCount: 1 })
     expect(played.gui).toEqual([])
   })
 })
 
 describe('withoutSame', () => {
-  it('gives back what a template scene holds as its project does, and leaves the rest as it is', () => {
-    const laid = scene({ player: { mode: 'thirdPerson', walkSpeed: 3, start: 'Door' }, gui: [] })
+  it('gives back what a template scene holds as its project does, field by field', () => {
+    const laid = scene({
+      player: {
+        mode: 'thirdPerson',
+        character: { walkSpeed: 8, eyeHeight: 1.7 },
+        turnSpeed: 360,
+        start: 'Door',
+      },
+      gui: [],
+    })
     const kept = withoutSame(laid, THIRD)
-    expect(kept.player).toEqual({ walkSpeed: 3, start: 'Door' })
+    expect(kept.player).toEqual({ character: { eyeHeight: 1.7 }, start: 'Door' })
     expect(kept.gui).toEqual([])
   })
 

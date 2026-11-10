@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { GameModePatch } from '@/model/gameMode'
-import { PLAYER_DEFAULTS } from '@/model/level'
+import { DEFAULT_PLAYER_MODE } from '@/model/level'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { KEPT, LeavingAnswer, settleLeaving } from '@/features/shell/Document/unsavedDocuments'
 import {
@@ -125,7 +125,7 @@ export const PROJECT_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'project.update',
     title: 'actions.project.update',
-    description: `Renames the open project, or changes its description, the scene the game starts on (startLevel: a project path to a .scene.json), its game mode (game: what every scene plays with unless it holds its own, as level.updateSettings sets it — player { mode firstPerson, thirdPerson or topDown, walkSpeed, jumpSpeed, jumps }, gui the .ui.json interfaces shown from the start, controls the player's .input.json control map; merged, a field given null back to its default: ${PLAYER_DEFAULTS.mode}, walkSpeed ${PLAYER_DEFAULTS.walkSpeed}, jumpSpeed ${PLAYER_DEFAULTS.jumpSpeed}, ${PLAYER_DEFAULTS.jumps} jump, no interface, the built-in keys), the scene the editor opens the project on (editor.startLevel; null for the last one opened in this browser) or its autosave (editor.autosaveSeconds: the period at which the open scene is saved, 0 for never; Settings › General › Autosave sets 30).`,
+    description: `Renames the open project, or changes its description, the scene the game starts on (startLevel: a project path to a .scene.json), its game mode (game: what every scene plays with unless it holds its own, as level.updateSettings sets it — player { pawn the pawn file every scene plays (Pawns/<Name>.pawn.json, spawned at the Player Start a scene begins at; pawn.create makes one), mode firstPerson, thirdPerson or topDown, character the engine's character fields by name (engine.schema objects=character: walkSpeed, jumpSpeed, jumpMaxCount, eyeHeight, capsuleHeight, minPitch, lookSpeed, headBob, canCrouch, armLagSpeed…), each in the engine's units, radians for an angle, turnSpeed the degrees a second the body turns }, gui the .ui.json interfaces shown from the start, controls the player's .input.json control map; merged, a field given null back to its default: ${DEFAULT_PLAYER_MODE}, the engine's own character fields, no interface, the built-in keys), the scene the editor opens the project on (editor.startLevel; null for the last one opened in this browser) or its autosave (editor.autosaveSeconds: the period at which the open scene is saved, 0 for never; Settings › General › Autosave sets 30).`,
     input: z.object({
       name: z.string().min(1).optional(),
       description: z.string().optional(),

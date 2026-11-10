@@ -100,11 +100,7 @@
       }
     },
     "asset": {
-      "none": "Không có tệp",
-      "missing": "Tệp không tìm thấy",
-      "browse": "Duyệt",
-      "browseHint": "Mở cửa sổ hiển thị các tệp trong dự án mà cột này nhận",
-      "clear": "Gỡ tệp"
+      "none": "Không có tệp"
     }
   }
 }

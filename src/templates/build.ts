@@ -14,6 +14,7 @@ import {
   type Shape,
   type Vec3,
 } from '@/model/level'
+import { DEG } from '@shared/vec3'
 
 /**
  * The builders every template shares. They speak AI Desktop Studio's vocabulary (a node per
@@ -22,6 +23,9 @@ import {
 
 /** ADS writes its angles in radians; a level holds degrees. */
 export const degrees = (radians: number): number => round((radians * 180) / Math.PI)
+
+/** The engine's character fields hold radians: a template's angle in degrees, as they hold it. */
+export const radians = (degrees: number): number => degrees * DEG
 
 /** Six decimals: enough for a millimetre at a kilometre, and a level file stays readable. */
 export const round = (value: number): number => Math.round(value * 1e6) / 1e6 || 0
@@ -83,6 +87,7 @@ export type MeshOptions = Placement & {
   physics?: PhysicsType
   mass?: number
   engine?: EngineOverrides
+  aircraft?: ActorOf<'mesh'>['aircraft']
 }
 
 export function mesh(
@@ -104,6 +109,7 @@ export function mesh(
     physics: options.physics ?? 'none',
     ...(options.mass === undefined ? {} : { mass: options.mass }),
     ...(options.engine ? { engine: options.engine } : {}),
+    ...(options.aircraft ? { aircraft: options.aircraft } : {}),
   }
 }
 

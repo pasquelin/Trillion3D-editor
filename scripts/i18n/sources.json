@@ -10,6 +10,7 @@
     "addActor": "1d82d0",
     "addActors": "62da51",
     "updateActor": "ffbfb0",
+    "setMachine": "ff6a7f",
     "setTransform": "774788",
     "holdAxis": "e55de4",
     "removeActors": "34cdc9",
@@ -681,6 +682,11 @@
     "redo": "e54214",
     "createChain": "e41bb6"
    },
+   "pawn": {
+    "open": "cad284",
+    "save": "561555",
+    "create": "a95759"
+   },
    "physicsAsset": {
     "create": "76e668",
     "list": "bf2588",
@@ -832,9 +838,7 @@
     "notifyDefault": "173fcb",
     "graph": "c3efdf",
     "graphHint": "b8206d",
-    "noGraph": "8fb0f5",
-    "openGraph": "19aa9d",
-    "openGraphHint": "a3fa42"
+    "noGraph": "8fb0f5"
    },
    "document": {
     "tools": "d68642",
@@ -1019,7 +1023,7 @@
     "paramHint": "e69f57",
     "sampleAt": "67c138",
     "sampleAtHint": "5e70fd",
-    "sampleClipHint": "623922",
+    "sampleClipHint": "0cece4",
     "removeSample": "458046",
     "addSample": "2fc2df",
     "markerAt": "abd410",
@@ -1296,7 +1300,8 @@
     "project": "023a94",
     "skybox": "449b5f",
     "hlodLayer": "cc2280",
-    "physicsAsset": "d98000"
+    "physicsAsset": "d98000",
+    "pawn": "c038a8"
    },
    "trashEmpty": "697258",
    "menu": {
@@ -1398,7 +1403,8 @@
      "dataTable": "bca4f8",
      "other": "0ed0cd",
      "skybox": "9aa010",
-     "hlodLayer": "10301a"
+     "hlodLayer": "10301a",
+     "pawn": "ab8654"
     }
    },
    "collections": {
@@ -1460,7 +1466,8 @@
     "material": "78c852",
     "particleSystem": "391ba1",
     "skybox": "3a1cc5",
-    "hlodLayer": "a06386"
+    "hlodLayer": "a06386",
+    "pawn": "f4feb5"
    },
    "importing": {
     "writing": "158db3",
@@ -1515,8 +1522,6 @@
   },
   "assets": {
    "sendTo": "3a85a9",
-   "pickFor": "c89060",
-   "pickSearch": "5bccad",
    "pickEmpty": "33fe56",
    "pickCancel": "eb7526",
    "badge": {
@@ -1552,7 +1557,74 @@
    "fetch": "00edee",
    "fetchBarHint": "4bf1bb",
    "fetchNoneHint": "5debd9",
-   "noKey": "e9e847"
+   "noKey": "e9e847",
+   "field": {
+    "none": "8fb0f5",
+    "missing": "94ad4f",
+    "missingHint": "924c45",
+    "choose": "e398b4",
+    "chooseHint": "3d7c9b",
+    "search": "38ce10",
+    "searchHint": "c3e0d0",
+    "noneHint": "df3c37",
+    "usedInScene": "31b9d2",
+    "recent": "02af61",
+    "allFiles": "41ddbb",
+    "noneOfKind": "a1a96c",
+    "nothingFound": "5c2335",
+    "browse": "df89c0",
+    "browseHint": "495ea0",
+    "take": "9dfab2",
+    "takeHint": "fc2b0d",
+    "takeNothing": "53c444",
+    "takeRefused": "056551",
+    "takeHeld": "c498cf",
+    "reveal": "570037",
+    "revealHint": "31fbb6",
+    "open": "d2c957",
+    "openHint": "402a7a",
+    "clear": "d3902b",
+    "clearHint": "c574b4",
+    "emptyReason": "78978d",
+    "missingReason": "99e799",
+    "mixedReason": "057032",
+    "notFileReason": "b02bd7"
+   },
+   "picker": {
+    "folders": "d4c572",
+    "allFoldersHint": "680311",
+    "folderHint": "fb1a79",
+    "typeHint": "a9ff77",
+    "nothingFound": "00c9de",
+    "cancelHint": "8f2441",
+    "choose": "769068",
+    "chooseHint": "1b1919",
+    "pickFirst": "9ee77b",
+    "titles": {
+     "level": "91e65c",
+     "script": "0c4855",
+     "texture": "4d6240",
+     "model": "4bd76c",
+     "audio": "1f6389",
+     "video": "c3df77",
+     "data": "00c42e",
+     "text": "274f1f",
+     "gui": "1fde3e",
+     "inputMap": "6c25ae",
+     "animationGraph": "d173e5",
+     "levelSequence": "ea0bee",
+     "foliageType": "6f9550",
+     "material": "800dd7",
+     "particleSystem": "1faaba",
+     "dataTable": "e91c38",
+     "skybox": "203cc0",
+     "hlodLayer": "eb5cd2",
+     "physicsAsset": "eb3cea",
+     "pawn": "2f6cd8",
+     "other": "e398b4"
+    },
+    "anyFile": "e398b4"
+   }
   },
   "fileInfo": {
    "title": "e09ffd",
@@ -1690,11 +1762,7 @@
     }
    },
    "asset": {
-    "none": "719e5d",
-    "missing": "5a3fb8",
-    "browse": "8e2860",
-    "browseHint": "ed0dac",
-    "clear": "87ffe2"
+    "none": "719e5d"
    }
   },
   "details": {
@@ -1703,6 +1771,8 @@
     "light": "c740f2",
     "camera": "d4e15e",
     "group": "643a85",
+    "springArm": "c65c9f",
+    "bodyCapsule": "e1d067",
     "playerStart": "824994",
     "trigger": "16a290",
     "model": "7aed01",
@@ -1737,9 +1807,6 @@
     "sceneLights": "d3b576",
     "background": "c294ea",
     "gravity": "e11498",
-    "walkSpeed": "9b71fc",
-    "jumpSpeed": "d302cf",
-    "jumps": "a28208",
     "playerMode": "d61084",
     "playerModeHint": "052daa",
     "playerModes": {
@@ -1751,7 +1818,7 @@
     },
     "pawn": "41de3f",
     "pawnNone": "8fb0f5",
-    "pawnHint": "25ca3f",
+    "pawnHint": "52bd31",
     "gui": "5c435d",
     "guiNone": "4c7e35",
     "guiMany": "da515a",
@@ -1843,9 +1910,6 @@
     "backgroundHint": "5f4cdb",
     "gravityHint": "4d79f5",
     "killZHint": "3303ac",
-    "walkSpeedHint": "9447d1",
-    "jumpSpeedHint": "216b1f",
-    "jumpsHint": "4413d0",
     "noLevel": "ae6e22",
     "backdrop": "6635c2",
     "backdropKind": "fceff2",
@@ -1861,12 +1925,7 @@
     },
     "skybox": "67392d",
     "skyboxHint": "8a5889",
-    "skyboxNone": "8fb0f5",
-    "skyboxMissing": "b99d73",
-    "skyboxClear": "0e21d0",
-    "skyboxClearHint": "a34200",
-    "skyboxOpen": "ad5ef7",
-    "skyboxOpenHint": "24e48d"
+    "skyboxNone": "8fb0f5"
    },
    "engine": "d6c70f",
    "engineHint": "491f32",
@@ -2126,7 +2185,9 @@
      "pictureCoversColor": "b1a8f6",
      "wired": "458d7c",
      "wirePosition": "891e78",
-     "constrainFirst": "dc52b8"
+     "constrainFirst": "dc52b8",
+     "engineLacks": "98806d",
+     "lagFirst": "3127c8"
     }
    },
    "copyProperty": "310a99",
@@ -2254,7 +2315,122 @@
     "buildRunning": "203696",
     "builtUpToDate": "a90e18"
    },
-   "fileMissing": "94ad4f"
+   "machine": {
+    "label": "840c80",
+    "hint": "ec5988",
+    "none": "4c7e35",
+    "aircraft": "ef929f"
+   },
+   "springArm": {
+    "categories": {
+     "camera": "d4e15e",
+     "collision": "f2eca4",
+     "cameraSettings": "011892",
+     "lag": "1cbb6e"
+    },
+    "fields": {
+     "armLength": "d193b1",
+     "armOffset": "409278",
+     "armTargetOffset": "288505",
+     "armCollision": "f93479",
+     "armProbeRadius": "2a1834",
+     "armProbeChannel": "24997d",
+     "armObstacle": "5056b5",
+     "armFollowsLook": "6ca777",
+     "inheritPitch": "04a9b8",
+     "armInheritYaw": "41100c",
+     "armInheritRoll": "846d04",
+     "armLag": "1c0fc3",
+     "armLagSpeed": "4d8b19",
+     "armLagMaxDistance": "1239a4",
+     "armRotationLag": "60ffac",
+     "armRotationLagSpeed": "f16a78",
+     "armLagSubstepping": "7e6086",
+     "armLagMaxTimeStep": "bd4c59",
+     "armDrawLagMarkers": "7f7372"
+    },
+    "hints": {
+     "armLength": "c9edd5",
+     "armOffset": "fbcb3e",
+     "armTargetOffset": "dd7c2d",
+     "armCollision": "e61e06",
+     "armProbeRadius": "4a7118",
+     "armProbeChannel": "65953b",
+     "armObstacle": "02daaa",
+     "armFollowsLook": "e35e0e",
+     "inheritPitch": "0965db",
+     "armInheritYaw": "3efc4e",
+     "armInheritRoll": "52534e",
+     "armLag": "0c74d8",
+     "armLagSpeed": "385448",
+     "armLagMaxDistance": "177e05",
+     "armRotationLag": "985b2c",
+     "armRotationLagSpeed": "93b9ed",
+     "armLagSubstepping": "53d15d",
+     "armLagMaxTimeStep": "b88e19",
+     "armDrawLagMarkers": "2bbab8"
+    },
+    "choices": {
+     "armProbeChannel": {
+      "camera": "d4e15e",
+      "visibility": "098edc"
+     },
+     "armObstacle": {
+      "shorten": "cdc080",
+      "block": "2539ed"
+     }
+    }
+   },
+   "bodyCapsule": {
+    "categories": {
+     "shape": "e151ef"
+    },
+    "fields": {
+     "capsuleHeight": "f38fb3",
+     "capsuleRadius": "de5b54"
+    },
+    "hints": {
+     "capsuleHeight": "cc27b2",
+     "capsuleRadius": "e88102"
+    }
+   },
+   "vehicleParts": {
+    "vehicle": "0b0df0",
+    "vehicleEngine": "00ccb0",
+    "vehicleGearbox": "1686e1",
+    "vehicleSuspension": "1c4b1f",
+    "vehicleSteering": "ba3326"
+   },
+   "vehiclePartHints": {
+    "vehicle": "020281",
+    "vehicleEngine": "77ebf9",
+    "vehicleGearbox": "40db77",
+    "vehicleSuspension": "8527a0",
+    "vehicleSteering": "36f124"
+   },
+   "wheels": {
+    "hint": "9392e9",
+    "several": "b721e9",
+    "none": "95f686"
+   },
+   "aircraft": {
+    "title": "ef929f",
+    "description": "a684a4",
+    "fields": {
+     "maxThrust": "9d3342",
+     "wingArea": "2956f7",
+     "stallAngle": "9a3fd5",
+     "agility": "3b1081",
+     "drag": "151ae6"
+    },
+    "hints": {
+     "maxThrust": "0767c3",
+     "wingArea": "e491ae",
+     "stallAngle": "e6f07a",
+     "agility": "0396cd",
+     "drag": "c8798f"
+    }
+   }
   },
   "documents": {
    "none": "eb115f",
@@ -2277,7 +2453,8 @@
     "skybox": "67392d",
     "model": "dbf1be",
     "hlodLayer": "cc2280",
-    "physicsAsset": "d98000"
+    "physicsAsset": "d98000",
+    "pawn": "c038a8"
    },
    "model": {
     "reading": "0b59b9",
@@ -2289,6 +2466,10 @@
     "details": "3a9a75",
     "notOpened": "11d35d",
     "leftOut": "f4257f"
+   },
+   "pawn": {
+    "reading": "0f0626",
+    "notOpened": "1bbc51"
    },
    "new": "676e98",
    "newKinds": "de52cc",
@@ -2308,7 +2489,8 @@
     "dataTable": "45fb49",
     "skybox": "fc31e4",
     "texture": "08231a",
-    "hlodLayer": "59dece"
+    "hlodLayer": "59dece",
+    "pawn": "c6ec30"
    },
    "missing": "116c0d",
    "saveRefusedGuiTooNew": "ab17cb",
@@ -7605,6 +7787,92 @@
      "simulationRange": "45bdd0",
      "step": "e60fa1",
      "restitutionThreshold": "1679dc"
+    },
+    "character": {
+     "groundFriction": "a1008f",
+     "brakingDecelerationWalking": "a13ece",
+     "brakingDecelerationFalling": "236c57",
+     "fallingLateralFriction": "17be6b",
+     "brakingFrictionFactor": "b9d231",
+     "brakingSubStepTime": "6c0291",
+     "airControlBoostMultiplier": "9a9c93",
+     "airControlBoostVelocityThreshold": "69977f",
+     "terminalVelocity": "fb9632",
+     "maxSimulationTimeStep": "058b62",
+     "maxSimulationIterations": "854868",
+     "maxJumpApexAttemptsPerSimulation": "6f44ef",
+     "minAnalogWalkSpeed": "9bddac",
+     "jumpMaxCount": "4147ac",
+     "jumpMaxHoldTime": "97ac24",
+     "applyGravityWhileJumping": "bfce5f",
+     "dontFallBelowJumpZVelocityDuringJump": "5b8826",
+     "walkSpeed": "68dade",
+     "jumpSpeed": "5f8cfd",
+     "gravityScale": "1eed8f",
+     "airControl": "f813b0",
+     "capsuleRadius": "e58027",
+     "capsuleHeight": "ec403a",
+     "eyeHeight": "5a482c",
+     "stepHeight": "4a551d",
+     "maxSlope": "2ac615",
+     "headBob": "1637aa",
+     "landingDip": "bc6a61",
+     "mass": "2dd7eb",
+     "pushStrength": "abd09e",
+     "canCrouch": "e354ac",
+     "crouchedHeight": "dcc28d",
+     "crouchedSpeed": "247bf8",
+     "crouchKeepsBase": "d7c9eb",
+     "canSwim": "7db3a1",
+     "swimSpeed": "84fea1",
+     "flySpeed": "619355",
+     "flying": "d9fe47",
+     "buoyancy": "cde1f1",
+     "fluidFriction": "2dcb8d",
+     "maxAcceleration": "ca71df",
+     "swimBraking": "eb327d",
+     "flyBraking": "f019dc",
+     "lookSpeed": "112319",
+     "minPitch": "5d4d61",
+     "maxPitch": "0f1056",
+     "armLength": "b1b373",
+     "armOffset": "fd5ceb",
+     "armPitch": "077f7b",
+     "armCollision": "ac8c28",
+     "armProbeRadius": "eade09",
+     "armLagSpeed": "4a2263",
+     "armLagMaxDistance": "af0463"
+    },
+    "vehicle": {
+     "kind": "7be9e2",
+     "wheels": "bddd5f",
+     "wheelRadius": "a9f4e3",
+     "wheelWidth": "6519ba",
+     "maxTorque": "32e614",
+     "torquePerKg": "a5619d",
+     "idleRPM": "4cd4ab",
+     "maxRPM": "717e6a",
+     "torqueCurve": "735922",
+     "clutch": "95c11e",
+     "gears": "c485c4",
+     "reverse": "eab02a",
+     "finalDrive": "edfcfe",
+     "shiftUpRPM": "8c1d4b",
+     "shiftDownRPM": "a7c131",
+     "switchTime": "c14017",
+     "clutchReleaseTime": "0e4f7f",
+     "switchLatency": "86f3e0",
+     "drive": "66b2ab",
+     "suspensionFrequency": "3c71f9",
+     "suspensionDamping": "1ed2a2",
+     "suspensionTravel": "1fb908",
+     "antiRoll": "b44b91",
+     "maxSteerAngle": "c7001a",
+     "turnRadius": "1f6df6",
+     "steerTime": "a110f2",
+     "brakeGrip": "19c8ac",
+     "maxLean": "158a2d",
+     "trackTurn": "0605c7"
     }
    },
    "compiler": {
@@ -10099,6 +10367,92 @@
       "simulationRange": "56f5dd",
       "step": "9df5e4",
       "restitutionThreshold": "d9a118"
+     },
+     "character": {
+      "groundFriction": "b8f330",
+      "brakingDecelerationWalking": "90a1df",
+      "brakingDecelerationFalling": "cc3f87",
+      "fallingLateralFriction": "98123b",
+      "brakingFrictionFactor": "4da991",
+      "brakingSubStepTime": "91fad0",
+      "airControlBoostMultiplier": "4da2f2",
+      "airControlBoostVelocityThreshold": "f30684",
+      "terminalVelocity": "dfd149",
+      "maxSimulationTimeStep": "f9bed4",
+      "maxSimulationIterations": "0dc560",
+      "maxJumpApexAttemptsPerSimulation": "2d98b9",
+      "minAnalogWalkSpeed": "df15a8",
+      "jumpMaxCount": "bf5412",
+      "jumpMaxHoldTime": "c389f8",
+      "applyGravityWhileJumping": "57fd6b",
+      "dontFallBelowJumpZVelocityDuringJump": "0ad454",
+      "walkSpeed": "2dbe2f",
+      "jumpSpeed": "11913a",
+      "gravityScale": "4114e9",
+      "airControl": "4fa543",
+      "capsuleRadius": "e87ba0",
+      "capsuleHeight": "179e95",
+      "eyeHeight": "d867db",
+      "stepHeight": "15a8b3",
+      "maxSlope": "326d1b",
+      "headBob": "84975d",
+      "landingDip": "b6bfe7",
+      "mass": "c9bd54",
+      "pushStrength": "1bb684",
+      "canCrouch": "acd0c1",
+      "crouchedHeight": "b60029",
+      "crouchedSpeed": "6ef0c5",
+      "crouchKeepsBase": "ccc74b",
+      "canSwim": "973c8a",
+      "swimSpeed": "b49117",
+      "flySpeed": "2b818c",
+      "flying": "003635",
+      "buoyancy": "e3b5b8",
+      "fluidFriction": "7c5c45",
+      "maxAcceleration": "081202",
+      "swimBraking": "462389",
+      "flyBraking": "4728ed",
+      "lookSpeed": "a199b8",
+      "minPitch": "d27793",
+      "maxPitch": "ec4d1e",
+      "armLength": "d193b1",
+      "armOffset": "e44dc1",
+      "armPitch": "991c63",
+      "armCollision": "d52075",
+      "armProbeRadius": "3abfaa",
+      "armLagSpeed": "985a43",
+      "armLagMaxDistance": "bf01ae"
+     },
+     "vehicle": {
+      "kind": "e7a9bb",
+      "wheels": "58cf69",
+      "wheelRadius": "9e2bd9",
+      "wheelWidth": "7e5e83",
+      "maxTorque": "ccd080",
+      "torquePerKg": "23d88c",
+      "idleRPM": "05770e",
+      "maxRPM": "80d2af",
+      "torqueCurve": "837eaa",
+      "clutch": "c9fe3d",
+      "gears": "8cc1b8",
+      "reverse": "a9bb72",
+      "finalDrive": "a97b49",
+      "shiftUpRPM": "9dd91c",
+      "shiftDownRPM": "de0545",
+      "switchTime": "8ed73a",
+      "clutchReleaseTime": "2d21cf",
+      "switchLatency": "bfc2e0",
+      "drive": "717c3c",
+      "suspensionFrequency": "66c818",
+      "suspensionDamping": "9f8df6",
+      "suspensionTravel": "d260fb",
+      "antiRoll": "7d67e4",
+      "maxSteerAngle": "cef983",
+      "turnRadius": "11bcae",
+      "steerTime": "ae691f",
+      "brakeGrip": "335c4e",
+      "maxLean": "a23a46",
+      "trackTurn": "d88dfe"
      }
     },
     "compiler": {
@@ -10405,6 +10759,18 @@
      "body": {
       "type": {
        "kinematic": "715423"
+      }
+     },
+     "vehicle": {
+      "drive": {
+       "front": "070921",
+       "rear": "b2b0a8",
+       "all": "c2560e"
+      },
+      "kind": {
+       "car": "80c851",
+       "motorcycle": "ca124f",
+       "tracked": "52eb96"
       }
      }
     },
@@ -11919,10 +12285,6 @@
     "parentHint": "309c4f",
     "parentMissed": "45a142",
     "jsonLabel": "e4a24f",
-    "missing": "55d138",
-    "open": "be4ec6",
-    "openHint": "4ba635",
-    "createHint": "a37a6e",
     "chain": "23639a",
     "chainHint": "111b71",
     "chainLine_one": "752e5c",
@@ -12299,13 +12661,6 @@
    "randomSeed": "388799",
    "noProject": "d4b55a",
    "noCredentials": "4336df",
-   "noModelFile": "8fb0f5",
-   "missingModelFile": "b33fe1",
-   "clearModelFile": "3a9278",
-   "browseModelFiles": "b672d9",
-   "browseModelFilesHint": "07df55",
-   "clearFileHint": "aa469e",
-   "removeView": "56bb7f",
    "estimatedCost": "1f1fb0",
    "operation": "5f4f00",
    "operationHint": "682eac",
@@ -12326,7 +12681,6 @@
    "family": "a498b1",
    "familyHint": "3e4931",
    "randomSeedHint": "a98e1a",
-   "removeViewHint": "c59e89",
    "picture": "58bba3",
    "pictureHint": "c4eee5",
    "pictureNone": "4c7e35",
@@ -13653,9 +14007,6 @@
    "actor": "b7e773",
    "tags": "cdd414",
    "scriptNone": "593c9b",
-   "scriptMissing": "8b1a3d",
-   "openScript": "6b82a0",
-   "openScriptHint": "bec4a0",
    "foldAll": "e82161",
    "foldAllHint": "4f2856",
    "unfoldAll": "9de211",
@@ -13795,7 +14146,7 @@
     "physics": "5c5b80",
     "mass": "1faf5f",
     "extent": "9a3c6f",
-    "source": "19b7ab",
+    "source": "cce867",
     "tags": "016721",
     "kind": "6bec03",
     "uvMode": "2ab7b2",
@@ -13905,19 +14256,13 @@
    "conditionField": "f27fcf",
    "conditionOperator": "958068",
    "conditionValue": "7ab451",
-   "noTexture": "4c7e35",
-   "missingTexture": "e6e410",
-   "clearTexture": "7e2f61",
-   "clearTextureHint": "17817b",
-   "openTexture": "4bb020",
-   "openTextureHint": "456c2a",
    "newPicture": "08231a",
    "newPictureHint": "d6030b",
-   "pickPicture": "4d6240",
-   "pickPictureHint": "8d4c4b",
-   "browseTexture": "a765fb",
-   "browseTextureHint": "0965e7",
    "playerStart": "cb2932",
+   "startPawn": "c038a8",
+   "startPawnOpen": "3fecf3",
+   "startPawnNone": "244e05",
+   "startPawnHint": "3f5901",
    "constraint": "118ef1",
    "animationLibrary": "92f615",
    "animationImportHint": "dcd3ca",
@@ -14099,8 +14444,8 @@
    "paintLayers": "4a538e",
    "paintLayer": "55d9b1",
    "groundMaterialHint": "7ad2cb",
-   "groundAlbedoHint": "bbcba2",
-   "groundNormalHint": "e0c678",
+   "groundAlbedoHint": "94f895",
+   "groundNormalHint": "3ce0d2",
    "addEditRow": "00d911",
    "addPaintLayerHint": "7bdb8b",
    "removeEditHint": "dfc102",
@@ -14700,14 +15045,8 @@
    "file": "612fd0",
    "fileHint": "532129",
    "noFile": "2ee83a",
-   "missingFile": "200388",
    "noFunction": "358431",
    "noFunctionHint": "40689c",
-   "openFile": "627d53",
-   "openFileHint": "ab7d73",
-   "browseFile": "8e2860",
-   "browseFileHint": "c6eaba",
-   "clearFile": "305318",
    "extract": "c203e5",
    "extractHint": "273859",
    "colorSpaces": {
@@ -15322,6 +15661,8 @@
     "playerStart": "a78731",
     "trigger": "9efcc1",
     "camera": "7f3c9c",
+    "springArm": "bd8301",
+    "bodyCapsule": "8e6461",
     "group": "cfc93c",
     "sphere": "96f4ab",
     "plane": "960b48",
@@ -15447,8 +15788,51 @@
   "gameMode": {
    "project": "db32b4",
    "scene": "d9c273",
+   "pawn": "c038a8",
+   "pawnNone": "cab0c3",
+   "pawnHint": "d9666a",
    "clearSaveTitle": "adebd1",
-   "clearSaveMessage": "950bda"
+   "clearSaveMessage": "950bda",
+   "groups": {
+    "walking": "39d873",
+    "jumping": "d8744e",
+    "body": "3e8645",
+    "view": "f28e45",
+    "crouching": "2841cc",
+    "swimming": "2b1006",
+    "simulation": "1699ae",
+    "other": "e7d7b6"
+   },
+   "groupHints": {
+    "walking": "eeaf1a",
+    "jumping": "a77cfb",
+    "body": "c1d5a4",
+    "view": "ea7031",
+    "crouching": "182bed",
+    "swimming": "bfebe6",
+    "simulation": "c0b315",
+    "other": "0b6ddf"
+   },
+   "turnSpeed": "b82bfc",
+   "turnSpeedHint": "fcb185",
+   "chase": {
+    "title": "d172dc",
+    "description": "97a812",
+    "fields": {
+     "distance": "bd7fb8",
+     "height": "f38fb3",
+     "pitch": "e9f86a",
+     "lag": "c49a0a",
+     "collision": "f2eca4"
+    },
+    "hints": {
+     "distance": "500b1b",
+     "height": "67fc01",
+     "pitch": "55c4b7",
+     "lag": "e413ee",
+     "collision": "d6aa96"
+    }
+   }
   },
   "environment": {
    "debug": "1133cd",
@@ -15879,9 +16263,6 @@
     "system": "3310c8",
     "systemHint": "24c02a",
     "none": "8fb0f5",
-    "missing": "94ad4f",
-    "open": "3c6886",
-    "openHint": "31df52",
     "autoActivate": "0d0d42",
     "autoActivateHint": "2cc16e",
     "noParameters": "3d5dc5",
@@ -16286,7 +16667,10 @@
     "sequencesMoved": "5f53e0",
     "videoKept": "13f402",
     "foldersStuck": "775c73",
-    "gameModeStuck": "1e8b00"
+    "gameModeStuck": "1e8b00",
+    "pawnsStuck": "f678aa",
+    "partsDropped": "327342",
+    "partsStuck": "4f4308"
    },
    "storageFolderRefused": "cd78f3"
   },
@@ -16315,13 +16699,10 @@
     "reflexes": "6f5014",
     "reflexesDescription": "fa6f47",
     "compiled": "efceda",
-    "missing": "94ad4f",
     "asset": "d98000",
     "assetHint": "9cb050",
     "create": "76e668",
-    "createHint": "16254a",
-    "open": "47e81c",
-    "openHint": "d0e03c"
+    "createHint": "16254a"
    }
   },
   "animation": {
@@ -16834,15 +17215,6 @@
    },
    "gameMode": {
     "help": "8c3684"
-   },
-   "gameWalkSpeed": {
-    "help": "4b4161"
-   },
-   "gameJumpSpeed": {
-    "help": "9020c1"
-   },
-   "gameJumps": {
-    "help": "8943f8"
    },
    "gameGui": {
     "help": "bb1436"
@@ -17682,6 +18054,10 @@
     "title": "59dece",
     "help": "0797c2"
    },
+   "pawnNew": {
+    "title": "c6ec30",
+    "help": "4b3c93"
+   },
    "canvasLastFilter": {
     "title": "700b9b",
     "help": "c63f2c"
@@ -17739,7 +18115,6 @@
    "testObjectsHint": "065d97",
    "fieldOfView": "5c0a2b",
    "panoramaHint": "15eaa4",
-   "clearSourceHint": "051473",
    "elevationHint": "c3b14f",
    "azimuthHint": "a8c7d9",
    "intensityHint": "b4405f",
@@ -17761,12 +18136,6 @@
    "pickSource": "dc9f64",
    "pickSourceHint": "ee02ef",
    "pickEmptyHint": "a75fde",
-   "browseSource": "a2d76b",
-   "browseSourceHint": "72478a",
-   "sourceNotFound": "5a3fb8",
-   "clearSource": "87ffe2",
-   "openSource": "c34fa2",
-   "openSourceHint": "44064c",
    "newSource": "693930",
    "newSourceHint": "fe6ba9",
    "generate": "c24aa6",
@@ -17810,10 +18179,7 @@
     "description": "90247e",
     "sound": "332a7b",
     "soundHint": "9afbb8",
-    "none": "87265d",
-    "missing": "94ad4f",
-    "open": "bf82bf",
-    "openHint": "a854b2"
+    "none": "87265d"
    },
    "sections": {
     "playback": "452091",

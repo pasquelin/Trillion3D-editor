@@ -5,6 +5,8 @@
       "light": "Lampu",
       "camera": "Kamera",
       "group": "Grup",
+      "springArm": "Lengan pegas",
+      "bodyCapsule": "Kapsul",
       "playerStart": "Titik awal pemain",
       "trigger": "Pemicu",
       "model": "Model",
@@ -39,9 +41,6 @@
       "sceneLights": "Lampu",
       "background": "Warna latar",
       "gravity": "Gravitasi (m/s²)",
-      "walkSpeed": "Kecepatan berjalan (m/s)",
-      "jumpSpeed": "Lompat (m/s)",
-      "jumps": "Jumlah lompatan",
       "playerMode": "Pemain",
       "playerModeHint": "Cara adegan ini dimainkan: tubuh yang berjalan dilihat dari matanya, dari belakang atau dari atas, atau mesin yang dikemudikan atau diterbangkan.",
       "playerModes": {
@@ -53,7 +52,7 @@
       },
       "pawn": "Aktor yang dikemudikan",
       "pawnNone": "Tidak ada",
-      "pawnHint": "Mesh yang dikemudikan atau diterbangkan pemain. Fisikanya harus dinamis, jika tidak ia tidak bergerak.",
+      "pawnHint": "Kendaraan atau pesawat yang dikemudikan atau diterbangkan pemain: sebuah badan dinamis yang dijadikan mesin mode ini oleh Detail › Fisika › Mesin.",
       "gui": "Antarmuka",
       "guiNone": "Tidak ada",
       "guiMany": "{{number}} antarmuka",
@@ -145,9 +144,6 @@
       "backgroundHint": "Warna polos yang digambar di tempat yang tidak digambar hal lain: atmosfer dan gambar latar menutupinya",
       "gravityHint": "Percepatan yang menarik benda dan pemain ke bawah saat bermain: 9,81 adalah Bumi, 1,62 Bulan, 0 menghilangkan jatuh",
       "killZHint": "Ketinggian yang di bawahnya pemain yang jatuh kembali ke Titik awal pemain (KillZ). Tempatkan di bawah titik terendah adegan",
-      "walkSpeedHint": "Kecepatan pemain saat berjalan, dalam permainan",
-      "jumpSpeedHint": "Kecepatan ke atas saat lompatan dimulai: 4,2 m/s menaikkan sekitar 0,9 m di bawah gravitasi Bumi",
-      "jumpsHint": "Berapa kali pemain melompat beruntun sebelum menyentuh tanah lagi: 1 adalah lompatan tunggal, 2 lompatan ganda",
       "noLevel": "Buka adegan untuk melihat pengaturannya.",
       "backdrop": "Latar belakang",
       "backdropKind": "Latar",
@@ -163,12 +159,7 @@
       },
       "skybox": "Langit",
       "skyboxHint": "Apa yang dipasang di belakang adegan: dokumen langit, dengan penyetelan dan mataharinya, atau gambar atau video 360° apa adanya. Di bawah Langit fisik ia ditempatkan di belakang awan dan kabut; jika tidak, ia menjadi latar belakang sendiri. Seret salah satunya ke sini dari Content Browser",
-      "skyboxNone": "Tidak ada",
-      "skyboxMissing": "Langit tidak ditemukan",
-      "skyboxClear": "Hapus langit",
-      "skyboxClearHint": "Melepas apa yang ada di belakang adegan: bagian langit yang dimatikan atau dinyalakannya kembali seperti semula — file tetap ada di proyek",
-      "skyboxOpen": "Buka langit",
-      "skyboxOpenHint": "Klik dua kali untuk membuka langit ini di ruangnya sendiri"
+      "skyboxNone": "Tidak ada"
     },
     "engine": "Mesin (lanjutan)",
     "engineHint": "Bidang mesin untuk aktor ini yang belum ditempatkan di bagian di atas, beserta artinya. Bidang yang diatur di sini lebih diutamakan daripada yang lain.",
@@ -428,7 +419,9 @@
         "pictureCoversColor": "Gambar latar menutupinya: pilih dulu “Warna” di “Latar”.",
         "wired": "Sebuah sambungan sudah memberi nilai ini: lepaskan sambungannya untuk mengaturnya di sini.",
         "wirePosition": "Hubungkan dulu sesuatu ke masukan Position simpul ini.",
-        "constrainFirst": "Tidak berpengaruh selama gambar mengikuti bentuk layar: centang dulu “Pertahankan proporsi”."
+        "constrainFirst": "Tidak berpengaruh selama gambar mengikuti bentuk layar: centang dulu “Pertahankan proporsi”.",
+        "engineLacks": "Mesin belum menanganinya: baris ini di formulir acuan menunggu versi mesinnya (lihat celah mesin di dokumentasi).",
+        "lagFirst": "Tidak berpengaruh selama kamera mengikuti tanpa tundaan: centang “Tundaan kamera” dulu."
       }
     },
     "copyProperty": "Salin",
@@ -556,6 +549,121 @@
       "buildRunning": "Pembuatan sudah berjalan: baris di bawah layar menunjukkan kemajuannya.",
       "builtUpToDate": "HLOD sudah terbaru. Ubah jarak atau pindahkan bangunan untuk membuatnya ulang."
     },
-    "fileMissing": "{{name}} (tidak ditemukan)"
+    "machine": {
+      "label": "Mesin",
+      "hint": "Apa yang menjadi badan ini saat bermain: salah satu mobil, sepeda motor, atau kendaraan rantai dari mesin, atau sebuah pesawat. Mode Kendaraan atau Pesawat menggerakkan yang ditunjuk adegan di Mode Permainan. Pengaturannya terbuka di bagian berikut.",
+      "none": "Tidak ada",
+      "aircraft": "Pesawat"
+    },
+    "springArm": {
+      "categories": {
+        "camera": "Kamera",
+        "collision": "Tabrakan",
+        "cameraSettings": "Pengaturan kamera",
+        "lag": "Tundaan"
+      },
+      "fields": {
+        "armLength": "Panjang lengan (m)",
+        "armOffset": "Offset ujung (m)",
+        "armTargetOffset": "Offset target (m)",
+        "armCollision": "Uji tabrakan",
+        "armProbeRadius": "Ukuran probe (m)",
+        "armProbeChannel": "Kanal probe",
+        "armObstacle": "Terhadap rintangan",
+        "armFollowsLook": "Ikuti rotasi pemain",
+        "inheritPitch": "Warisi pitch",
+        "armInheritYaw": "Warisi yaw",
+        "armInheritRoll": "Warisi roll",
+        "armLag": "Tundaan kamera",
+        "armLagSpeed": "Kecepatan tundaan (/dtk)",
+        "armLagMaxDistance": "Jarak tundaan maks. (m)",
+        "armRotationLag": "Tundaan rotasi",
+        "armRotationLagSpeed": "Kecepatan tundaan rotasi (/dtk)",
+        "armLagSubstepping": "Substepping tundaan",
+        "armLagMaxTimeStep": "Langkah waktu maks. (dtk)",
+        "armDrawLagMarkers": "Gambar penanda tundaan"
+      },
+      "hints": {
+        "armLength": "Seberapa jauh kamera berdiri di belakang titik tempat lengan berayun. 0 menempatkannya di titik itu, seperti tampilan orang pertama.",
+        "armOffset": "Memindahkan ujung lengan, tempat kamera menggantung, dalam kerangka lengan: X ke samping (tampilan dari atas bahu), Y ke atas, Z ke depan atau belakang.",
+        "armTargetOffset": "Memindahkan titik yang dilihat lengan, di dunia, tanpa ikut berputar bersamanya: membidik di atas kepala tanpa menggeser pivot.",
+        "armCollision": "Memendekkan lengan ketika dinding atau tiang berada di antara karakter dan kamera, agar kamera tidak menembusnya.",
+        "armProbeRadius": "Ukuran bola yang digeser lengan ke arah kamera untuk mencari rintangan: seberapa jauh dari dinding kamera berhenti.",
+        "armProbeChannel": "Objek mana yang dilihat probe lengan sebagai rintangan, berdasarkan kanal tabrakan.",
+        "armObstacle": "Apa yang dilakukan kamera ketika dinding atau tiang berada di antara kamera dan karakter. “Pendekkan lengan”: lengan ditarik masuk agar kamera berada di depan rintangan, yang dilakukan mesin. “Blokir kamera”: kamera adalah bola yang berhenti di rintangan dan meluncur di sepanjangnya, lengan tetap dengan panjangnya.",
+        "armFollowsLook": "Lengan berputar mengikuti pandangan pemain (mouse, stik kanan). Mesin selalu melakukannya.",
+        "inheritPitch": "Jika aktif, lengan naik dan turun mengikuti pandangan. Jika mati, lengan mempertahankan kemiringan tempat kameranya diletakkan, seperti tampilan dari atas.",
+        "armInheritYaw": "Lengan berputar ke kiri dan kanan mengikuti pandangan. Mesin selalu melakukannya.",
+        "armInheritRoll": "Lengan miring ke samping mengikuti pandangan. Mesin tidak pernah memiringkan lengan.",
+        "armLag": "Kamera mengejar karakter dengan sedikit tundaan, alih-alih mengikutinya hingga milimeter: getaran saat berjalan dihaluskan.",
+        "armLagSpeed": "Seberapa cepat kamera mengejar karakter, per detik: makin tinggi, makin rapat ia menempel. 10 memberi tundaan yang lembut.",
+        "armLagMaxDistance": "Jarak terjauh kamera boleh tertinggal di belakang karakter. 0: tanpa batas.",
+        "armRotationLag": "Kamera juga mengejar putaran dengan tundaan, alih-alih berputar sekaligus mengikuti pandangan.",
+        "armRotationLagSpeed": "Seberapa cepat kamera mengejar satu putaran, per detik.",
+        "armLagSubstepping": "Menghitung tundaan dalam langkah kecil saat satu frame berlangsung lama, agar tetap sama pada frame rate rendah maupun tinggi.",
+        "armLagMaxTimeStep": "Langkah tundaan terpanjang saat tundaan dihitung dalam substep.",
+        "armDrawLagMarkers": "Menggambar di dalam game tempat lengan ingin berada dan tempat tundaan menahannya, untuk menyetel tundaan dengan mata."
+      },
+      "choices": {
+        "armProbeChannel": {
+          "camera": "Kamera",
+          "visibility": "Visibilitas"
+        },
+        "armObstacle": {
+          "shorten": "Pendekkan lengan",
+          "block": "Blokir kamera"
+        }
+      }
+    },
+    "bodyCapsule": {
+      "categories": {
+        "shape": "Bentuk"
+      },
+      "fields": {
+        "capsuleHeight": "Tinggi (m)",
+        "capsuleRadius": "Jari-jari (m)"
+      },
+      "hints": {
+        "capsuleHeight": "Tinggi tubuh yang menyentuh set, dari kaki sampai puncak: langit-langit yang dilewatinya. Tubuh berdiri di atas kaki bidak; letakkan kapsul di setengah tingginya agar gambarnya menutupinya.",
+        "capsuleRadius": "Radius tubuh yang menyentuh set: celah yang bisa dilewatinya dan jarak yang dijaganya dari dinding."
+      }
+    },
+    "vehicleParts": {
+      "vehicle": "Kendaraan",
+      "vehicleEngine": "Mesin",
+      "vehicleGearbox": "Transmisi",
+      "vehicleSuspension": "Suspensi",
+      "vehicleSteering": "Kemudi dan Rem"
+    },
+    "vehiclePartHints": {
+      "vehicle": "Roda kendaraan: anak badan mana yang diputar mesin, dan ukurannya.",
+      "vehicleEngine": "Yang diberikan mesin: torsinya, putarannya, bentuk kurva torsinya, dan kopling.",
+      "vehicleGearbox": "Transmisi otomatis: rasio giginya, kapan ia berpindah gigi, dan roda yang digerakkannya.",
+      "vehicleSuspension": "Cara tiap roda menopang badan: kekakuan, redaman, langkah, dan batang antirol.",
+      "vehicleSteering": "Cara kendaraan berbelok dan mengerem: sudut kemudi, kecepatan setir, cengkeraman rem, serta kemiringan sepeda motor atau belokan kendaraan rantai."
+    },
+    "wheels": {
+      "hint": "Jika dicentang, bagian ini menjadi salah satu roda kendaraan: mesin memutarnya, mengarahkannya di depan, dan memasangnya pada suspensinya.",
+      "several": "Setiap kendaraan punya rodanya sendiri: pilih hanya satu untuk memilih rodanya.",
+      "none": "Badan ini tidak punya anak untuk diputar: tambahkan bagian untuk rodanya."
+    },
+    "aircraft": {
+      "title": "Pesawat",
+      "description": "Model terbang editor: dorongan, sayap, dan kemampuan manuver pesawat. Kolom yang dibiarkan apa adanya memakai nilai pesawat ringan.",
+      "fields": {
+        "maxThrust": "Dorongan maks (N)",
+        "wingArea": "Luas sayap (m²)",
+        "stallAngle": "Sudut stall (°)",
+        "agility": "Kelincahan",
+        "drag": "Hambatan"
+      },
+      "hints": {
+        "maxThrust": "Dorongan baling-baling atau jet saat gas penuh, dalam newton.",
+        "wingArea": "Luas sayap dalam meter persegi: makin besar, pesawat makin banyak terangkat dan terbang makin lambat.",
+        "stallAngle": "Sudut serang, dalam derajat, yang melewatinya sayap berhenti mengangkat dan pesawat mengalami stall.",
+        "agility": "Seberapa kuat permukaan kendali bekerja: 1 untuk pesawat ringan, makin tinggi makin cepat pesawat berbelok.",
+        "drag": "Koefisien hambatan badan pesawat: makin tinggi, pesawat makin melambat di udara."
+      }
+    }
   }
 }

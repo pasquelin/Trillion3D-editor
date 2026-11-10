@@ -126,9 +126,6 @@ export const modelWaitsOn = (named: boolean): CharacterWait | undefined =>
 export const clipRowWaitsOn = (chosen: boolean): CharacterWait | undefined =>
   chosen ? undefined : needChange('character.actor.clip')
 
-export const openGraphWaitsOn = (graph: string): CharacterWait | undefined =>
-  graph ? undefined : needChange('character.actor.graph')
-
 /**
  * What a labelled `Button` wears while it waits. Not `disabled`, which takes its pointer events
  * and so the tooltip, the one place that says why; the look is the waiting fields' own.

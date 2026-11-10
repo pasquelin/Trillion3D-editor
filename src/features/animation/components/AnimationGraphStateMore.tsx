@@ -1,5 +1,6 @@
 import { mdiClose } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
+import { AssetField } from '@/components/AssetField/AssetField'
 import { Button } from '@/components/Button'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
@@ -9,7 +10,9 @@ import { ToggleField } from '@/components/ToggleField'
 import { ToolButton } from '@/components/ToolButton'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
+import type { AssetListing } from '@/hooks/useProjectAssets'
 import { uniqueName } from '@/model/factory'
+import { isMotionPath } from '@/runtime/animation/motionPath'
 import {
   BUILT_IN_PARAMETERS,
   type AnimationBlend1D,
@@ -18,6 +21,7 @@ import {
   type AnimationState,
 } from '@shared/domain/animationGraph'
 import { withItemAt } from '@shared/collections'
+import type { AssetType } from '@shared/domain/asset'
 import { CLIP_SOURCES, type ClipSource } from '@shared/domain/sceneModel'
 import { NotifyRows } from './NotifyRows'
 
@@ -63,6 +67,10 @@ function withSecond(
   })
   return { ...flat, samples }
 }
+
+/** A motion file of the project: a glTF the animator reads its clips from. */
+const MOTIONS: AssetListing = { key: 'motions', keep: isMotionPath }
+const MOTION_KINDS: readonly AssetType[] = ['model']
 
 /**
  * A sample's clip of `kind` named `name`. A motion file is named by its project path, which is
@@ -182,18 +190,30 @@ export function AnimationGraphStateMore({ numbers, state, onChange }: Props) {
                   onChange={kind => patch({ source: clipSource(kind, sample.source.name) })}
                   scId={`animationGraph.state.${state.id}.samples.${at}.kind`}
                 />
-                <TextField
-                  {...EDIT_GESTURE}
-                  label={t('inspector.clip')}
-                  hint={HINT_LEFT(t('character.graph.sampleClipHint'))}
-                  value={
-                    sample.source.kind === 'asset' ? sample.source.assetId : sample.source.name
-                  }
-                  onChange={name =>
-                    patch({ source: { ...sample.source, ...clipSource(sample.source.kind, name) } })
-                  }
-                  scId={`animationGraph.state.${state.id}.samples.${at}.clip`}
-                />
+                {sample.source.kind === 'asset' ? (
+                  <AssetField
+                    label={t('inspector.clip')}
+                    hint={HINT_LEFT(t('character.graph.sampleClipHint'))}
+                    value={sample.source.assetId || null}
+                    accepts={MOTION_KINDS}
+                    only={MOTIONS}
+                    onChange={path => patch({ source: clipSource('asset', path ?? '') })}
+                    scId={`animationGraph.state.${state.id}.samples.${at}.clip`}
+                  />
+                ) : (
+                  <TextField
+                    {...EDIT_GESTURE}
+                    label={t('inspector.clip')}
+                    hint={HINT_LEFT(t('character.graph.sampleClipHint'))}
+                    value={sample.source.name}
+                    onChange={name =>
+                      patch({
+                        source: { ...sample.source, ...clipSource(sample.source.kind, name) },
+                      })
+                    }
+                    scId={`animationGraph.state.${state.id}.samples.${at}.clip`}
+                  />
+                )}
               </div>
             )
           })}

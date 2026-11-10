@@ -130,14 +130,18 @@ describe('what a model is made of, in its Details', () => {
   it('opens a texture in the image editor on a double-click, by the path that names it in its source', async () => {
     modelInfoOf.mockResolvedValue(INFO)
     render(<CharacterModelInfo path={PATH} />)
-    const edit = await screen.findByRole('button', { name: i18n.t('character.info.editImage') })
+    // The picture, the first of the two presses that open it (the other, ↗ at the field's end).
+    const [picture] = await screen.findAllByRole('button', {
+      name: i18n.t('character.info.editImage'),
+    })
+    if (!picture) throw new Error('no picture to open')
 
-    await userEvent.dblClick(edit)
+    await userEvent.dblClick(picture)
 
     expect(act).toHaveBeenCalledWith('image.open', { path: 'Models/Crate.glb#images/3.png' })
   })
 
-  it('offers no edit, saying why: no glTF source, a source changed since, or a picture it cannot paint', async () => {
+  it('greys the edit, saying why: no glTF source, a source changed since, or a picture it cannot paint', async () => {
     const [image] = INFO.images
     if (!image?.source) throw new Error('no picture')
     const cases: [ModelInfo, string][] = [
@@ -176,9 +180,11 @@ describe('what a model is made of, in its Details', () => {
       modelInfoOf.mockResolvedValue(info)
       const { unmount } = render(<CharacterModelInfo path={PATH} />)
       await waitFor(() => expect(hinted(reason)).toBe(true))
-      expect(
-        screen.queryByRole('button', { name: i18n.t('character.info.editImage') }),
-      ).not.toBeInTheDocument()
+      // Greyed, its tooltip saying why: never a press that opens nothing.
+      for (const edit of screen.queryAllByRole('button', {
+        name: i18n.t('character.info.editImage'),
+      }))
+        expect(edit).toHaveAttribute('aria-disabled', 'true')
       unmount()
     }
     expect(act).not.toHaveBeenCalled()

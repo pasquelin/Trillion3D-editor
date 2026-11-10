@@ -4,6 +4,8 @@ import type { Actor, ActorOf, Transform } from '@/model/level'
 import { cameraBody } from '@/engine/cameraBody'
 import { applyFields } from '@/engine/engineSettings'
 import { asMarker, markerTokens } from '@/engine/markerPaint'
+import { playerStartBody } from '@/engine/startBody'
+import { capsuleSizeOf, socketOf } from '@/model/pawnParts'
 import { isMaterialPath } from '@/model/materialAsset'
 import { isMesh } from './actors'
 import { apartFields, keepApart } from './apartShare'
@@ -321,7 +323,7 @@ function buildBody(
       return markerGroup(engine, engine.helper.box(box, '#36b998'))
     }
     case 'playerStart':
-      return options.editor ? playerStartMarker(engine) : engine.object.group()
+      return options.editor ? playerStartBody(engine) : engine.object.group()
     case 'camera':
       return options.editor ? cameraMarker(engine) : engine.object.group()
     case 'model': {
@@ -331,6 +333,10 @@ function buildBody(
     }
     case 'group':
       return engine.object.group()
+    case 'springArm':
+      return options.editor ? springArmMarker(engine, actor) : engine.object.group()
+    case 'bodyCapsule':
+      return options.editor ? bodyCapsuleMarker(engine, actor) : engine.object.group()
     case 'constraint':
       return options.editor ? constraintMarker(engine) : engine.object.group()
     // The particles are the world's, not the node's (`runtime/particles/effects.ts`).
@@ -462,25 +468,47 @@ function markerGroup(engine: Engine, ...parts: Object3D[]): Object3D {
   return group
 }
 
-function playerStartMarker(engine: Engine): Object3D {
-  const body = engine.object.mesh(
-    engine.geometry.capsule(0.34, 1.08, 6, 16),
-    engine.material.meshStandard({
-      color: '#346ef2',
-      roughness: 0.5,
-      opacity: 0.55,
-      transparent: true,
-    }),
+/** The arm's red, the danger token's, and the body's blue, the accent ink's: as the rig aids drew them. */
+const ARM_RED = '#ff715b'
+const BODY_BLUE = '#6193f3'
+/** Metres: a rod thin enough to read as a line, thick enough to be clicked. */
+const ARM_ROD = 0.015
+
+/**
+ * A spring arm as the view draws it: a red rod from its origin, the point it swings about, out to
+ * its socket, where its camera hangs (`socketOf`). Built again when its length or offset changes.
+ */
+function springArmMarker(engine: Engine, actor: ActorOf<'springArm'>): Object3D {
+  const [x, y, z] = socketOf(actor) ?? [0, 0, 0]
+  const length = Math.hypot(x, y, z)
+  if (length < 1e-4) return markerGroup(engine, engine.object.group())
+  const rod = engine.object.mesh(
+    engine.geometry.cylinder(ARM_ROD, ARM_ROD, length, 6),
+    engine.material.meshBasic({ color: ARM_RED }),
   )
-  body.position.y = 0.88
-  body.castShadow = false
-  const arrow = engine.helper.arrow(
-    engine.math.vector3(0, 0, -1),
-    engine.math.vector3(0, 0.3, 0),
-    1,
-    '#6193f3',
+  rod.castShadow = false
+  // A cylinder stands up its Y axis, centred: turned onto the arm and set halfway along it.
+  rod.quaternion.setFromUnitVectors(
+    engine.math.vector3(0, 1, 0),
+    engine.math.vector3(x / length, y / length, z / length),
   )
-  return markerGroup(engine, body, arrow)
+  rod.position.set(x / 2, y / 2, z / 2)
+  return markerGroup(engine, rod)
+}
+
+/**
+ * A pawn's capsule as the view draws it: the blue wire cage of the body the physics holds,
+ * centred on its origin, of its own height and radius (the engine's defaults where it sets none).
+ */
+function bodyCapsuleMarker(engine: Engine, actor: ActorOf<'bodyCapsule'>): Object3D {
+  const { height, radius } = capsuleSizeOf(actor)
+  const cage = engine.object.lineSegments(
+    engine.geometry.wireframe(
+      engine.geometry.capsule(radius, Math.max(0, height - 2 * radius), 4, 8),
+    ),
+    engine.material.line({ color: BODY_BLUE }),
+  )
+  return markerGroup(engine, cage)
 }
 
 /** ADS's film camera, unlit and outlined in the studio's marker tokens. */

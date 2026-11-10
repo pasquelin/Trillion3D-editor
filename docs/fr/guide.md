@@ -136,6 +136,33 @@ change ni la scène ni un script, et la retrouve en y revenant. Une matière app
 (voir « L'éditeur de matières »). Un panneau que l'onglet devant n'utilise pas quitte le rail et
 le menu **Fenêtre**.
 
+### Choisir un fichier
+
+Partout où un réglage désigne un fichier du projet — une texture, un modèle, une matière, un son,
+une scène, un pion, une interface, des contrôles, un graphe, un clip, un script, un ciel —, la ligne
+est la même :
+
+```
+Modèle   [▣ Hero                 ▾]  ←  🔍  ↗  ↺
+```
+
+- **L'image ou la glyphe** montre le fichier tenu ; le pointeur posé dessus l'agrandit, un
+  double-clic l'ouvre dans son onglet.
+- **Le nom** est celui du Navigateur de contenu (un modèle compilé s'appelle « Hero », pas
+  `manifest.json`) ; la bulle donne le chemin, la sorte et le poids. Un fichier qui n'est plus dans
+  le projet reste écrit, suivi de « (introuvable) » : rien ne le remplace en silence.
+- **Un clic** ouvre la liste, la recherche déjà active : tapez quelques lettres du nom ou du
+  dossier, ↑ ↓ pour choisir, Entrée pour prendre, Échap pour fermer. Les fichiers déjà utilisés
+  dans la scène, puis les derniers choisis, viennent en tête. **Aucun** vide le champ quand il peut
+  l'être. Au pied de la liste : ce qui crée un fichier pour ce champ (une image à peindre, une
+  couche HLOD, un asset physique) et **Parcourir…**, une fenêtre avec tous les fichiers acceptés,
+  par dossier et par sorte, en vignettes ou en liste ; un double-clic y choisit.
+- **←** met dans le champ le fichier sélectionné dans le Navigateur de contenu ; **🔍** montre le
+  fichier tenu dans le Navigateur de contenu ; **↗** l'ouvre dans son onglet ; **↺**, quand la ligne
+  en a un, remet la valeur par défaut. Grisés, leur bulle dit pourquoi.
+- **Glisser** un fichier depuis le Navigateur de contenu sur la ligne le met dans le champ ; un clic
+  droit offre les mêmes commandes.
+
 ## Le viewport
 
 - **Barre de gauche** : la perspective et le mode de vue (éclairé, fil de fer, rayons X,
@@ -391,8 +418,9 @@ explosion, impact) se relance dans l'aperçu ; dans le jeu, `game.spawnEffect` l
 ## Placer une texture
 
 Sur un objet, ou sur une matière, **Détails** sépare les valeurs (section **Matière**), les images
-(**Textures**) et l'endroit où elles se posent (**Placement**). Chaque liste montre l'image de chaque
-fichier à côté de son nom ; le chemin complet est dans sa bulle.
+(**Textures**) et l'endroit où elles se posent (**Placement**). Chaque image se choisit comme tout
+fichier (voir « Choisir un fichier ») : sa liste montre l'image de chaque fichier à côté de son nom,
+et le chemin complet est dans sa bulle.
 
 - **Une image multiplie la valeur au-dessus d'elle.** La Couleur teinte la Couleur de base (blanc :
   l'image telle quelle). Une carte de métallicité ne change rien tant que la Métallicité est à 0, une
@@ -975,20 +1003,95 @@ droite) s'ouvre sous Détails, comme la Qualité du rendu. Il a deux parties.
   - **Scène de départ du jeu** : celle sur laquelle le jeu exporté démarre.
   - **Scène ouverte par l'éditeur** : « Dernière ouverte » (par défaut) rouvre la scène sur
     laquelle vous travailliez, retenue dans ce navigateur ; ou une scène choisie.
-  - **Le mode de jeu** : le joueur (première personne, troisième personne, vue de dessus), sa
-    marche, son saut et son nombre de sauts, l'interface affichée au départ (un HUD) et la carte
-    de touches du joueur (« Par défaut » : les touches intégrées). Chaque scène qui n'en décide pas
-    autrement joue ainsi ; ↺ remet la valeur par défaut.
+  - **Le mode de jeu** : le **pion** joué (voir « Le pion et le Départ du joueur »), le joueur
+    (première personne, troisième personne, vue de dessus), l'interface affichée au départ (un HUD)
+    et la carte de touches du joueur (« Par défaut » : les touches intégrées). Chaque scène qui n'en
+    décide pas autrement joue ainsi ; ↺ remet la valeur par défaut.
+  - **Le personnage**, rangé par sections : **Marche** (vitesses, freinage, rotation du corps),
+    **Saut et chute**, **Corps** (hauteur des yeux, masse, poussée), **Vue** (sensibilité, regard
+    vers le bas et vers le haut, balancement), **Accroupi**, **Nage et vol** et **Simulation**. Ce
+    sont les réglages du personnage du moteur, avec ses valeurs par défaut ; un angle se règle en
+    degrés. La taille du corps et le bras de la caméra n'y sont pas : ce sont les pièces du pion,
+    sa **Capsule** et son **Bras ressort** (voir « Le pion et le Départ du joueur »).
   - **Données de jeu sauvegardées › Effacer** : ce que les scripts gardent dans `game.saved` reste
     d'une partie à l'autre, même après un rafraîchissement. **Jouer** démarre toujours sur la scène
     ouverte ; le jeu exporté, lui, reprend là où le joueur était. Ce bouton vide ce que l'éditeur a
     gardé, pour que le jeu reparte de zéro.
+- **La caméra du joueur à pied** se cale comme une caméra posée sur un personnage : c'est
+  l'acteur **Caméra** du pion, au bout de son **Bras ressort**, dans les trois modes. En première
+  personne, une caméra posée devant les yeux du modèle (à moins de 50 cm) se tient là où elle est,
+  tourne avec le corps, suit la tête du modèle quand l'animation la bouge (marche, saut) et regarde
+  où le joueur regarde. Plus loin, elle est au bout du bras, comme en troisième personne : elle
+  tourne autour du personnage. Son angle de vue et ses distances sont ceux du jeu. Le modèle
+  « Première personne » la pose devant les yeux de Hero (un bras de longueur 0, son bout 30 cm en
+  avant).
 - **Cette scène** : ce que joue la scène ouverte, avec les mêmes lignes. Chaque ligne montre la
   valeur jouée : celle de la scène, sinon celle du projet. La changer la rend propre à la scène, et
-  ↺, actif seulement alors, la rend au projet. Le véhicule et l'avion conduisent un acteur de la
-  scène : ils se choisissent ici, avec l'**Acteur piloté**, et la marche et le saut disparaissent.
+  ↺, actif seulement alors, la rend au projet. Le véhicule et l'avion conduisent une machine de la
+  scène : ils se choisissent ici, avec l'**Acteur piloté**, que la liste prend parmi les machines
+  du mode, et la **Caméra de poursuite** (distance, hauteur, inclinaison fixe, retard, collision).
   Une scène créée depuis un modèle garde ce que son modèle joue de différent (une scène « Voiture »
   dans un projet à pied reste une voiture).
+
+### Le pion et le Départ du joueur
+
+Ce que le joueur joue est un **pion** : un fichier du projet (`Pawns/<Nom>.pawn.json`, dans le
+dossier `Pawns` du Navigateur de contenu), défini une fois. Sa racine est ce qui bouge (les pieds d'un
+personnage) ; dessous, ce qu'il porte, chaque pièce avec ses propres réglages dans les Détails :
+sa **Capsule**, le corps que la physique tient, avec le modèle visible (comme Hero) dessous ; son
+**Bras ressort** et la **Caméra** à son bout ; ses scripts (`player.ts`). Un double-clic sur le pion
+l'ouvre dans son onglet, avec l'Organiseur, les Détails et le viewport de la scène. **+ › Nouveau
+pion** en crée un, avec une capsule et un bras de 4 m.
+
+- **La Capsule** (icône de pilule bleue, dessinée en cage bleue) : **Hauteur** et **Rayon** du
+  corps qui touche le décor. Son origine est son centre : le modèle pend dessous, ses pieds 0,9 m
+  plus bas. Le corps du moteur se tient sur les pieds du pion ; quand vous changez la hauteur,
+  posez la capsule à la moitié de la nouvelle hauteur pour que sa cage le recouvre.
+- **Le Bras ressort** (flèche rouge, dessiné en trait rouge de son origine à son bout) : ce qui pend
+  dessous, la caméra, se tient à son bout, à 0 ; déplacer la caméra dans la vue règle donc sa place
+  au bout du bras. En jeu, le bras tourne autour de son origine : montez le bras, le point autour
+  duquel la caméra tourne monte avec lui. Seule limite du moteur : ce point reste sur l'axe du
+  corps ; un bras décalé sur le côté garde son décalage au bout, mais tourne autour de l'axe. Ses Détails reprennent tout le formulaire du bras de l'éditeur de référence :
+  **Caméra** (longueur du bras, décalage du bout, décalage de la cible), **Collision** (tester la
+  collision, taille et canal de la sonde, ce qu'elle fait contre un obstacle), **Réglages caméra** (suivre la rotation du joueur,
+  hériter le tangage, le lacet, le roulis) et **Retard** (retard caméra, sa vitesse et sa distance
+  maximale, retard de rotation, sous-pas, repères). Une ligne grisée est un réglage que le moteur
+  n'a pas encore : sa bulle le dit (voir `docs/fr/ecarts-moteur.md`). Contre un poteau, le bras se
+  raccourcit d'un coup (« Bloquer la caméra », la caméra arrêtée contre le poteau, attend le
+  moteur) ; « Retard caméra » adoucit le reste du mouvement.
+
+Le **Départ du joueur** n'est qu'un repère : où le pion apparaît, tourné vers où, sous quelle
+étiquette. Une scène peut en avoir plusieurs (l'entrée, la porte du sous-sol) : le jeu fait
+apparaître le pion sur celui que la scène nomme, ou sur le point d'arrivée d'un **Déclencheur ›
+Changer de scène**, sans copier le corps sous chacun. Dans la scène, le pion se voit, avec son bras
+et sa caméra, sur le départ où le jeu commence (**Détails › Départ du jeu**), comme Play l'y fait
+apparaître ; les autres départs restent des repères. Un clic sur le pion sélectionne son départ ;
+le pion se modifie dans son onglet.
+
+Un projet d'avant les pions est converti à son ouverture : ce que portait chaque Départ du joueur
+devient un fichier de pion (un seul pour les départs portant la même chose), celui de la scène de
+départ devient le pion du jeu, et chaque départ redevient un repère. Un groupe nommé Capsule qui
+porte le modèle devient la Capsule, un groupe nommé SpringArm qui porte la caméra devient le Bras
+ressort (sa longueur et son décalage pris de la place de la caméra, rien ne bouge à l'écran), et
+la taille du corps et les réglages du bras que le Mode de jeu tenait passent sur ces pièces.
+
+### Les machines
+
+Un corps dynamique devient une machine dans **Détails › Physique › Machine** : une **voiture**, une
+**moto** ou un **véhicule à chenilles** du moteur, ou un **avion**.
+
+- **Un véhicule** part d'une vraie machine selon son type (une Corvette, une Yamaha XJ900, un char
+  Abrams) et montre tous ses réglages, rangés comme ses pièces : **Véhicule** (les enfants du corps
+  qui sont ses roues, cochés un par un, et leur taille), **Moteur** (couple, régimes, courbe,
+  embrayage), **Boîte de vitesses** (rapports, montée et descente, roues motrices),
+  **Suspension** et **Direction et freins**. Un type n'affiche que ce qu'il lit : une moto n'a ni
+  roues motrices à choisir ni barre antiroulis, un véhicule à chenilles ni braquage ni embrayage.
+  Le couple max et le couple par kilogramme se remplacent l'un l'autre, comme le braquage max et
+  le rayon de braquage : donner l'un fait disparaître l'autre.
+- **Un avion** vole avec le modèle de vol de l'éditeur : poussée, surface alaire, angle de
+  décrochage, manœuvrabilité et traînée, ceux d'un avion léger tant qu'on n'y touche pas.
+
+Les véhicules qui ne sont pas pilotés restent posés sur leurs roues pendant le jeu.
 
 Les scènes, l'interface et les commandes se choisissent dans une liste des fichiers du projet,
 nommés comme dans le Navigateur de contenu ; un fichier disparu y reste, marqué « introuvable ».

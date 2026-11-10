@@ -12,6 +12,7 @@ import type { AxisLock } from '@/model/axisLocks'
 import type { DisplayMode } from '@/features/viewport/displayModes'
 import type { GameMode } from '@/model/gameMode'
 import type { Actor, Level, Transform, Vec3 } from '@/model/level'
+import { hungTransform } from '@/model/pawnParts'
 import { actorIdOf, applyTransform, buildActor, loadModel, type AssetSource } from '@/runtime/build'
 import { createLevelSync } from '@/runtime/levelSync'
 import { createPost } from '@/runtime/post'
@@ -432,7 +433,10 @@ export function createViewport(
       for (const { id } of moves) {
         const actor = levelSync.actorOf(id)
         const moved = levelSync.objectOf(id)
-        if (actor && moved) applyTransform(moved, actor.transform)
+        // At the socket of a spring arm it hangs from, as the level draws it (`hungTransform`).
+        const parent = actor?.parentId ? levelSync.actorOf(actor.parentId) : null
+        if (actor && moved)
+          applyTransform(moved, hungTransform(parent ?? undefined, actor.transform))
       }
       return
     }

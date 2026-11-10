@@ -5,6 +5,8 @@
       "light": "Işık",
       "camera": "Kamera",
       "group": "Grup",
+      "springArm": "Yaylı kol",
+      "bodyCapsule": "Kapsül",
       "playerStart": "Oyuncu başlangıcı",
       "trigger": "Tetikleyici",
       "model": "Model",
@@ -39,9 +41,6 @@
       "sceneLights": "Işıklar",
       "background": "Fon rengi",
       "gravity": "Yerçekimi (m/s²)",
-      "walkSpeed": "Yürüme hızı (m/s)",
-      "jumpSpeed": "Zıplama gücü (m/s)",
-      "jumps": "Havada zıplama sayısı",
       "playerMode": "Oyuncu",
       "playerModeHint": "Bu sahnenin nasıl oynandığı: gözleriyle görülen yürüyen bir gövde, arkadan ya da yukarıdan; ya da sürülen veya uçurulan bir makine.",
       "playerModes": {
@@ -53,7 +52,7 @@
       },
       "pawn": "Sürülen aktör",
       "pawnNone": "Yok",
-      "pawnHint": "Oyuncunun süren ya da uçuran mesh’i. Fiziği dinamik olmalı, yoksa hareket etmez.",
+      "pawnHint": "Oyuncunun sürdüğü veya uçurduğu araç ya da uçak: Ayrıntılar › Fizik › Makine’nin bu modun makinesi yaptığı dinamik bir gövde.",
       "gui": "Arayüz",
       "guiNone": "Yok",
       "guiMany": "{{number}} arayüz",
@@ -145,9 +144,6 @@
       "backgroundHint": "Hiçbir şeyin çizilmediği yerde çizilen düz renk: atmosfer ve arka plan görüntüsü onu örter",
       "gravityHint": "Cisimleri ve oyuncuyu aşağı çeken ivme, metre/saniye kare cinsinden; 9,81 Dünya’nınkidir, 1,62 Ay’ınkidir, 0 düşmeyi kaldırır",
       "killZHint": "Altına düşen oyuncunun Oyuncu başlangıcı’nda yeniden doğduğu yükseklik, metre cinsinden (KillZ). Sahnenin en alçak noktasının altına yerleştirin",
-      "walkSpeedHint": "Oyunda yürüyen oyuncunun hızı, metre/saniye cinsinden",
-      "jumpSpeedHint": "Zıplamanın başladığı yukarı doğru hız, metre/saniye cinsinden: ne kadar yüksekse zıplama o kadar yüksek olur. 4,2 m/s, Dünya yerçekiminde yaklaşık 0,9 m yükselir",
-      "jumpsHint": "Oyuncunun yere yeniden değmeden art arda yapabildiği zıplama sayısı: 1 tek zıplama, 2 çift zıplamadır",
       "noLevel": "Ayarlarını görmek için bir sahne açın.",
       "backdrop": "Arka plan",
       "backdropKind": "Arka plan",
@@ -163,12 +159,7 @@
       },
       "skybox": "Gökyüzü",
       "skyboxHint": "Sahnenin arkasında asılı olan: ayarı ve güneşiyle bir gökyüzü belgesi ya da olduğu gibi bir görüntü ya da 360° video. Fiziksel gökyüzü altında bulutların ve sisin arkasına yerleşir; aksi halde tek başına arka plan olur. Buraya İçerik Tarayıcısı’ndan bir tane sürükleyin",
-      "skyboxNone": "Yok",
-      "skyboxMissing": "Gökyüzü bulunamadı",
-      "skyboxClear": "Gökyüzünü kaldır",
-      "skyboxClearHint": "Sahnenin arkasında asılı olanı indirir: kapattığı ya da açtığı gökyüzü parçaları eski haline döner — dosya projede kalır",
-      "skyboxOpen": "Gökyüzünü aç",
-      "skyboxOpenHint": "Bu gökyüzünü kendi alanında açmak için çift tıklayın"
+      "skyboxNone": "Yok"
     },
     "engine": "Motor (gelişmiş)",
     "engineHint": "Bu aktörün yukarıdaki bölümlerin henüz yerleştirmediği motor alanları, anlamıyla birlikte. Değeri ayarlanmış bir alan geri kalanın önüne geçer.",
@@ -428,7 +419,9 @@
         "pictureCoversColor": "Arka plan görüntüsü onu kaplıyor: önce “Arka plan” içinden “Renk” seçin.",
         "wired": "Bir bağlantı bu değeri zaten veriyor: burada ayarlamak için bağlantıyı çıkarın.",
         "wirePosition": "Önce bu düğümün Konum girişine bir şey bağlayın.",
-        "constrainFirst": "Görüntü ekranın şeklini aldığı sürece etkisi yok: önce “Oranları koru”yu işaretleyin."
+        "constrainFirst": "Görüntü ekranın şeklini aldığı sürece etkisi yok: önce “Oranları koru”yu işaretleyin.",
+        "engineLacks": "Motor bunu henüz işlemiyor: referans formunun bu satırı motorun kendi sürümünü bekliyor (belgelerdeki motor eksiklerine bakın).",
+        "lagFirst": "Kamera gecikmeden izlediği sürece etkisi yok: önce “Kamera gecikmesi”ni işaretleyin."
       }
     },
     "copyProperty": "Kopyala",
@@ -556,6 +549,121 @@
       "buildRunning": "Bir oluşturma zaten sürüyor: ekranın altındaki satır ilerlemeyi gösterir.",
       "builtUpToDate": "HLOD güncel. Yeniden oluşturmak için bir mesafeyi değiştirin ya da bir binayı taşıyın."
     },
-    "fileMissing": "{{name}} (bulunamadı)"
+    "machine": {
+      "label": "Makine",
+      "hint": "Oyunda gövdenin neye dönüşeceği: motorun arabalarından, motosikletlerinden veya paletli araçlarından biri ya da bir uçak. Araç veya Uçak modu, Oyun Modu’nda sahnenin adını verdiği gövdeyi sürer. Ayarları aşağıdaki bölümlerde açılır.",
+      "none": "Yok",
+      "aircraft": "Uçak"
+    },
+    "springArm": {
+      "categories": {
+        "camera": "Kamera",
+        "collision": "Çarpışma",
+        "cameraSettings": "Kamera ayarları",
+        "lag": "Gecikme"
+      },
+      "fields": {
+        "armLength": "Kol uzunluğu (m)",
+        "armOffset": "Uç ofseti (m)",
+        "armTargetOffset": "Hedef ofseti (m)",
+        "armCollision": "Çarpışma testi yap",
+        "armProbeRadius": "Sonda boyutu (m)",
+        "armProbeChannel": "Sonda kanalı",
+        "armObstacle": "Bir engele karşı",
+        "armFollowsLook": "Oyuncunun bakışını izle",
+        "inheritPitch": "Eğimi devral",
+        "armInheritYaw": "Sapmayı devral",
+        "armInheritRoll": "Yalpayı devral",
+        "armLag": "Kamera gecikmesi",
+        "armLagSpeed": "Gecikme hızı (/sn)",
+        "armLagMaxDistance": "Maks. gecikme mesafesi (m)",
+        "armRotationLag": "Dönüş gecikmesi",
+        "armRotationLagSpeed": "Dönüş gecikmesi hızı (/sn)",
+        "armLagSubstepping": "Gecikme alt adımlaması",
+        "armLagMaxTimeStep": "Maks. zaman adımı (sn)",
+        "armDrawLagMarkers": "Gecikme işaretçilerini çiz"
+      },
+      "hints": {
+        "armLength": "Kolun etrafında döndüğü noktanın ne kadar gerisinde kameranın durduğu. 0 onu bu noktaya koyar; birinci şahıs görünümü gibi.",
+        "armOffset": "Kameranın asılı olduğu kolun ucunu, kolun çerçevesinde taşır: X yana (omuz üstü görünüm), Y yukarı, Z öne ya da arkaya.",
+        "armTargetOffset": "Kolun baktığı noktayı dünyada taşır, onunla birlikte dönmeden: pivotu oynatmadan baş üstüne nişan almak.",
+        "armCollision": "Bir duvar ya da direk karakterle kamera arasına girdiğinde kolu kısaltır; kamera içinden geçmesin diye.",
+        "armProbeRadius": "Kolun engel aramak için kameraya doğru kaydırdığı kürenin boyutu: kamera bir duvardan ne kadar uzakta durur.",
+        "armProbeChannel": "Kolun sondasının, çarpışma kanalına göre hangi nesneleri engel gördüğü.",
+        "armObstacle": "Bir duvar ya da direk kamerayla karakter arasına girdiğinde kamera ne yapar. “Kolu kısalt”: kol içeri çekilir, böylece kamera engelin önünde kalır; motorun yaptığı budur. “Kamerayı blokla”: kamera, engele çarpıp onun boyunca kayan bir küredir; kol uzunluğunu korur.",
+        "armFollowsLook": "Kol, oyuncunun bakışıyla (fare, sağ çubuk) döner. Motor her zaman bunu yapar.",
+        "inheritPitch": "Açıkken kol bakışla birlikte yukarı ve aşağı eğilir. Kapalıyken, kameranın yerleştirildiği eğimi korur; üstten görünüm gibi.",
+        "armInheritYaw": "Kol, bakışla birlikte sağa sola döner. Motor her zaman bunu yapar.",
+        "armInheritRoll": "Kol, bakışla birlikte yana yatar. Motor kolu asla yatırmaz.",
+        "armLag": "Kamera, karakteri milimetresine izlemek yerine hafif bir gecikmeyle yakalar: yürümenin sarsıntıları yumuşatılır.",
+        "armLagSpeed": "Kamera karakteri saniyede ne kadar hızlı yakalar: ne kadar yüksekse o kadar yapışık durur. 10 yumuşak bir gecikme verir.",
+        "armLagMaxDistance": "Kameranın karakterin arkasında sürüklenebileceği en büyük mesafe. 0: sınır yok.",
+        "armRotationLag": "Kamera dönüşleri de gecikmeyle yakalar; bakışla birden dönmek yerine.",
+        "armRotationLagSpeed": "Kamera bir dönüşü saniyede ne kadar hızlı yakalar.",
+        "armLagSubstepping": "Bir kare uzun sürdüğünde gecikmeyi küçük adımlarla hesaplar; böylece düşük ve yüksek kare hızlarında aynı kalır.",
+        "armLagMaxTimeStep": "Gecikme alt adımlarla hesaplandığında bir gecikme adımının alabileceği en uzun süre.",
+        "armDrawLagMarkers": "Oyun içinde kolun nerede olmak istediğini ve gecikmenin onu nerede tuttuğunu çizer; gecikmeyi gözle ayarlamak için."
+      },
+      "choices": {
+        "armProbeChannel": {
+          "camera": "Kamera",
+          "visibility": "Görünürlük"
+        },
+        "armObstacle": {
+          "shorten": "Kolu kısalt",
+          "block": "Kamerayı blokla"
+        }
+      }
+    },
+    "bodyCapsule": {
+      "categories": {
+        "shape": "Şekil"
+      },
+      "fields": {
+        "capsuleHeight": "Yükseklik (m)",
+        "capsuleRadius": "Yarıçap (m)"
+      },
+      "hints": {
+        "capsuleHeight": "Dekora değen gövdenin yüksekliği, ayaklardan tepeye: altından geçtiği tavanlar. Gövde piyonun ayakları üzerinde durur; kapsülü yüksekliğinin yarısına koyun ki çizimi onu kaplasın.",
+        "capsuleRadius": "Dekora değen gövdenin yarıçapı: içinden geçtiği aralıklar ve duvarlardan tuttuğu mesafe."
+      }
+    },
+    "vehicleParts": {
+      "vehicle": "Araç",
+      "vehicleEngine": "Motor",
+      "vehicleGearbox": "Şanzıman",
+      "vehicleSuspension": "Süspansiyon",
+      "vehicleSteering": "Direksiyon ve Fren"
+    },
+    "vehiclePartHints": {
+      "vehicle": "Aracın tekerlekleri: motorun döndürdüğü gövde çocukları ve boyutları.",
+      "vehicleEngine": "Motorun verdikleri: torku, devirleri, tork eğrisinin şekli ve kavrama.",
+      "vehicleGearbox": "Otomatik şanzıman: vites oranları, ne zaman vites değiştirdiği ve sürdüğü tekerlekler.",
+      "vehicleSuspension": "Her tekerleğin gövdeyi nasıl taşıdığı: sertlik, sönümleme, strok ve denge çubukları.",
+      "vehicleSteering": "Aracın nasıl döndüğü ve frenlediği: direksiyon açısı, direksiyon hızı, fren tutuşu ve motosikletin yatışı ya da paletli aracın dönüşü."
+    },
+    "wheels": {
+      "hint": "İşaretliyse bu parça aracın tekerleklerinden biridir: motor onu döndürür, önde yönlendirir ve süspansiyonuna oturtur.",
+      "several": "Her aracın kendi tekerlekleri vardır: onları seçmek için yalnızca birini seçin.",
+      "none": "Bu gövdenin döndürecek çocuğu yok: tekerlekleri için ona parça ekleyin."
+    },
+    "aircraft": {
+      "title": "Uçak",
+      "description": "Editörün uçuş modeli: uçağın itişi, kanadı ve manevra kabiliyeti. Olduğu gibi bırakılan bir alan, hafif bir uçağın değerini alır.",
+      "fields": {
+        "maxThrust": "Azami itiş (N)",
+        "wingArea": "Kanat alanı (m²)",
+        "stallAngle": "Stall açısı (°)",
+        "agility": "Çeviklik",
+        "drag": "Sürükleme"
+      },
+      "hints": {
+        "maxThrust": "Gaz kolu tam açıkken pervanenin veya jetin itişi, newton cinsinden.",
+        "wingArea": "Kanadın alanı, metrekare cinsinden: büyüdükçe uçak daha çok kaldırır ve daha yavaş uçar.",
+        "stallAngle": "Kanadın kaldırmayı bıraktığı ve uçağın stall yaptığı, derece cinsinden hücum açısı.",
+        "agility": "Kumanda yüzeylerinin ne kadar sert tepki verdiği: hafif bir uçak için 1; yükseldikçe uçak daha hızlı döner.",
+        "drag": "Gövdenin sürükleme katsayısı: yükseldikçe uçak havada daha çok yavaşlar."
+      }
+    }
   }
 }

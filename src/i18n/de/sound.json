@@ -5,10 +5,7 @@
       "description": "Die Datei, die dieser Akteur dort abspielt, wo er steht. Seine Einstellungen bleiben ausgegraut, bis eine Datei gewählt ist",
       "sound": "Datei",
       "soundHint": "Die Audiodatei des Projekts, die er abspielt; ziehen Sie eine hierher aus dem Inhaltsbrowser. Ohne Datei spielt nichts: Wiedergabe, Abstand und Effekte bleiben ausgegraut",
-      "none": "Kein Ton",
-      "missing": "{{name}} (nicht gefunden)",
-      "open": "Ton öffnen",
-      "openHint": "Öffnet ihn im Audio-Editor, zum Zuschneiden, Ein- und Ausblenden oder Normalisieren"
+      "none": "Kein Ton"
     },
     "sections": {
       "playback": "Wiedergabe",

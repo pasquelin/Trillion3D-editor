@@ -2,6 +2,7 @@ import { cachedOn } from '@/engines/core/cachedOn'
 import type { EngineSchema, FieldSchema, ObjectDefaults } from '@/engine/engineSchema'
 import type { EngineTarget } from '@/model/engineFields'
 import type { Actor } from '@/model/level'
+import { machineOf } from '@/model/machine'
 import { lightParameters } from '@/runtime/lightParams'
 import { materialRecipe } from '@/runtime/materialParams'
 import { colourFromLinearRgb } from '@shared/domain/color'
@@ -16,11 +17,18 @@ import { colourFromLinearRgb } from '@shared/domain/color'
 type Plain = string | number | boolean
 
 /** The engine type and kind of a target's object for `actor`, and what the editor makes it with
- *  beyond the engine's defaults; none for an actor without that object. */
+ *  beyond the engine's defaults — a vehicle, its kind's own machine —; none for an actor without
+ *  that object. */
 function madeAs(
+  schema: EngineSchema,
   actor: Actor,
   target: EngineTarget,
-): { type: string; kind: string | null; values: Record<string, Plain> } | null {
+): { type: string; kind: string | null; values: Readonly<Record<string, unknown>> } | null {
+  if (target === 'vehicle') {
+    const kind = machineOf(actor)
+    const machine = schema.vehicleKinds[kind]
+    return machine ? { type: 'Vehicle', kind, values: machine.defaults } : null
+  }
   if (target === 'light')
     return actor.kind === 'light'
       ? { type: 'Light', kind: actor.light, values: lightParameters(actor) }
@@ -73,12 +81,13 @@ export function withEngineDefaults(
   target: EngineTarget,
   fields: Record<string, FieldSchema>,
 ): Record<string, FieldSchema> {
-  const made = madeAs(actor, target)
+  const made = madeAs(schema, actor, target)
   const table = schema.objectDefaults
   if (!made || !table) return fields
   const defaults = defaultsOf(table, made.type, made.kind)
+  // A vehicle's « none » (`null`: worked out by the engine) is a default of its own.
   const shown = (name: string, field: FieldSchema) =>
-    field.default ?? made.values[name] ?? defaults[name]
+    field.default ?? (name in made.values ? made.values[name] : defaults[name])
   // A memoised form fed a new object redraws whole: the last answer while nothing it shows moved.
   const last = lastFor.get(fields) ?? fields
   const same = Object.entries(fields).every(

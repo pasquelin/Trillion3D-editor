@@ -1,6 +1,6 @@
 import { mdiDiceMultipleOutline } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
-import { AssetDropTarget } from '@/components/AssetDropTarget'
+import { AssetField } from '@/components/AssetField/AssetField'
 import { Button } from '@/components/Button'
 import { Checkbox } from '@/components/Checkbox'
 import { greyed, tipOf } from '@/components/fieldDisabled'
@@ -9,7 +9,6 @@ import { PANEL_SCROLL } from '@/components/panelStyles'
 import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
 import { RangeField } from '@/components/RangeField'
-import { Row } from '@/components/Row'
 import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { TextField } from '@/components/TextField'
@@ -17,9 +16,10 @@ import { ToggleField } from '@/components/ToggleField'
 import { ToolButton } from '@/components/ToolButton'
 import { VectorField } from '@/components/VectorField'
 import { act } from '@/core/actions/registry'
+import { COMPILED_MODELS } from '@/hooks/useProjectAssets'
+import type { AssetType } from '@shared/domain/asset'
 import { cn } from '@/helpers/cn'
 import { HINT_LEFT, HINT_TOP, TIP_LEFT } from '@/helpers/tooltip'
-import { modelNameOf } from '@/model/compiledModel'
 import type { CurvePoint } from '@/model/curve'
 import {
   FALLING_CURVE,
@@ -48,7 +48,6 @@ import {
 } from './foliageDefaults'
 import type { FoliageField } from './foliageFields'
 import { useFoliage } from './FoliagePanel'
-import { FoliageThumbnail } from './FoliageThumbnail'
 import { GrassDetails } from './GrassDetails'
 import { useFoliageStore } from './foliageStore'
 import {
@@ -103,6 +102,9 @@ export function FoliageDetails() {
     </div>
   )
 }
+
+const MODELS: readonly AssetType[] = ['model']
+const FOLIAGE_TYPES: readonly AssetType[] = ['foliageType']
 
 const DISTANCE = { min: -10_000, max: 10_000, step: 0.01 }
 /** What the schema takes for a random tilt, drawn from 0 up to it. */
@@ -201,27 +203,28 @@ function TypeDetails({ type, grown }: { type: FoliageType; grown: boolean }) {
           onChange={name => update({ name })}
           scId="foliage.name"
         />
-        {/* The Model field: a compiled model dropped here is what the type draws. */}
-        <PropertyLine label={t('foliage.mesh')} root="div" hint={hint('mesh')}>
-          <AssetDropTarget
-            accepts={['model']}
-            filesAreInternal
-            exclusive
-            outlined
-            onDrop={onCompiledModel(t('foliage.dropRefused'), mesh => update({ mesh }))}
-            className="min-w-0 flex-1 rounded"
-          >
-            <Row
-              media={<FoliageThumbnail mesh={type.mesh} />}
-              title={type.mesh ? modelNameOf(type.mesh) : t('foliage.noMesh')}
-              quiet={!type.mesh}
-            />
-          </AssetDropTarget>
-        </PropertyLine>
+        {/* The Model field: the compiled model the type draws, picked or dropped here. */}
+        <AssetField
+          label={t('foliage.mesh')}
+          hint={hint('mesh')}
+          value={type.mesh || null}
+          accepts={MODELS}
+          only={COMPILED_MODELS}
+          clearable={false}
+          emptyLabel={t('foliage.noMesh')}
+          onChange={mesh => mesh !== null && update({ mesh })}
+          onDropAsset={onCompiledModel(t('foliage.dropRefused'), mesh => update({ mesh }))}
+          scId="foliage.mesh"
+        />
         {type.asset ? (
-          <PropertyLine label={t('foliage.sharedAsset')} root="div" hint={hint('sharedAsset')}>
-            <Row title={type.asset} clip="start" />
-          </PropertyLine>
+          // Shown, never swapped here: the type follows the file it was saved as.
+          <AssetField
+            label={t('foliage.sharedAsset')}
+            hint={hint('sharedAsset')}
+            value={type.asset}
+            accepts={FOLIAGE_TYPES}
+            scId="foliage.sharedAsset"
+          />
         ) : (
           <div className="flex flex-wrap justify-end gap-2">
             <Button

@@ -12,6 +12,7 @@ import type { LevelSettings } from '@/model/level'
 import type { Project } from '@/model/project'
 import { openLevel, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
+import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { GameModePanel } from './GameModePanel'
 
@@ -41,24 +42,20 @@ const control = (id: string) => {
   return found
 }
 
-/** A file row: a select whose choices are the project's files, named by their stem. */
+/** A file row: the asset field, whose list holds the project's files, named by their stem. */
 const slot = (id: string) => {
   const found = field(id)
-  if (!(found instanceof HTMLSelectElement)) throw new Error(`no file row ${id}`)
+  if (!(found instanceof HTMLButtonElement)) throw new Error(`no file row ${id}`)
   return found
 }
 
-/** The choice a file row shows. */
-const shownIn = (id: string) => {
-  const select = slot(id)
-  return select.options[select.selectedIndex]?.text ?? ''
-}
+/** What a file row shows. */
+const shownIn = (id: string) => slot(id).textContent ?? ''
 
+/** Picks a file, or « none », from a file row's list. */
 function pick(id: string, name: string) {
-  const select = slot(id)
-  const option = [...select.options].find(one => one.text === name)
-  if (!option) throw new Error(`no ${name} in ${id}`)
-  fireEvent.change(select, { target: { value: option.value } })
+  fireEvent.click(slot(id))
+  fireEvent.click(screen.getByRole('menuitemradio', { name }))
 }
 
 /**
@@ -102,7 +99,9 @@ async function show(
   return view
 }
 
-beforeAll(() =>
+beforeAll(async () => {
+  // The character's rows are drawn from the engine's schema.
+  await serveEngineSchema()
   registerActions([
     ...LEVEL_ACTIONS,
     ...PROJECT_ACTIONS,
@@ -114,8 +113,8 @@ beforeAll(() =>
       risk: 'destructive',
       run: () => cleared(),
     }),
-  ]),
-)
+  ])
+})
 
 afterEach(() => useProjectStore.setState({ project: null }))
 
@@ -137,10 +136,11 @@ describe('the project’s part', () => {
   it('shows the defaults a project that says nothing plays, with nothing to put back', async () => {
     await show(undefined)
     expect(control('project.mode').value).toBe('firstPerson')
-    expect(control('project.walkSpeed').value).toBe('6')
+    // The engine's own, read from its schema.
+    expect(control('project.character.walkSpeed').value).toBe('6')
     expect(shownIn('project.gui')).toBe('Aucune')
     expect(shownIn('project.controls')).toBe('Par défaut')
-    expect(inert(resetOf('project.walkSpeed'))).toBe(true)
+    expect(inert(resetOf('project.character.walkSpeed'))).toBe(true)
   })
 
   it('offers the three modes on foot only: a machine drives an actor of one scene', async () => {
@@ -168,30 +168,36 @@ describe('the project’s part', () => {
   })
 
   it('puts a value it holds back to the default, and the last scene back as the editor’s', async () => {
-    await show({ player: { walkSpeed: 8 }, gui: [HUD] }, {}, { startLevel: HOUSE })
-    fireEvent.click(resetOf('project.walkSpeed'))
+    await show({ player: { character: { walkSpeed: 8 } }, gui: [HUD] }, {}, { startLevel: HOUSE })
+    fireEvent.click(resetOf('project.character.walkSpeed'))
     fireEvent.click(resetOf('project.gui'))
     pick('project.editorStartLevel', 'Dernière ouverte')
     await settle()
     expect(handed).toEqual([
-      { game: { player: { walkSpeed: null } } },
+      { game: { player: { character: { walkSpeed: null } } } },
       { game: { gui: null } },
       { editor: { startLevel: null } },
     ])
   })
 
-  it('writes a drag once, as it ends, the value shown live meanwhile', async () => {
+  it('writes a turn of the body dragged once, as it ends, the value shown live meanwhile', async () => {
     await show(undefined)
-    const walk = control('project.walkSpeed')
-    fireEvent.pointerDown(walk, { pointerId: 1, button: 0, clientX: 100 })
-    fireEvent.pointerMove(walk, { pointerId: 1, clientX: 110 })
-    fireEvent.pointerMove(walk, { pointerId: 1, clientX: 140 })
+    const turn = control('project.turnSpeed')
+    fireEvent.pointerDown(turn, { pointerId: 1, button: 0, clientX: 100 })
+    fireEvent.pointerMove(turn, { pointerId: 1, clientX: 110 })
+    fireEvent.pointerMove(turn, { pointerId: 1, clientX: 140 })
     expect(handed).toEqual([])
-    expect(control('project.walkSpeed').value).not.toBe('6')
-    fireEvent.pointerUp(walk, { pointerId: 1, button: 0, clientX: 140 })
+    expect(control('project.turnSpeed').value).not.toBe('0')
+    fireEvent.pointerUp(turn, { pointerId: 1, button: 0, clientX: 140 })
     await settle()
     expect(handed).toHaveLength(1)
-    expect(handed[0]).toEqual({ game: { player: { walkSpeed: expect.any(Number) } } })
+    expect(handed[0]).toEqual({ game: { player: { turnSpeed: expect.any(Number) } } })
+  })
+
+  it('shows an angle in degrees, the engine keeping its radians', async () => {
+    await show({ player: { character: { minPitch: -Math.PI / 3 } } })
+    const shown = Number(control('project.character.minPitch').value.replace(',', '.'))
+    expect(shown).toBeCloseTo(-60)
   })
 
   it('clears the game’s save through play.clearSave, once the person has said so', async () => {
@@ -214,22 +220,22 @@ describe('the project’s part', () => {
 
 describe('the scene’s part', () => {
   it('shows the project’s value where the scene holds none, with nothing to give back', async () => {
-    await show({ player: { walkSpeed: 8, mode: 'thirdPerson' } }, { player: {} })
-    expect(control('scene.walkSpeed').value).toBe('8')
+    await show({ player: { character: { walkSpeed: 8 }, mode: 'thirdPerson' } }, { player: {} })
+    expect(control('scene.character.walkSpeed').value).toBe('8')
     expect(control('scene.mode').value).toBe('thirdPerson')
-    expect(inert(resetOf('scene.walkSpeed'))).toBe(true)
+    expect(inert(resetOf('scene.character.walkSpeed'))).toBe(true)
   })
 
   it('makes a change the scene’s own, and gives it back to the project with its reset', async () => {
-    await show({ player: { walkSpeed: 8 } }, { player: {} })
+    await show({ player: { character: { walkSpeed: 8 } } }, { player: {} })
     await act(async () => {
-      await runAction('level.updateSettings', { player: { walkSpeed: 3 } }, 'ui')
+      await runAction('level.updateSettings', { player: { character: { walkSpeed: 3 } } }, 'ui')
     })
-    expect(control('scene.walkSpeed').value).toBe('3')
-    fireEvent.click(resetOf('scene.walkSpeed'))
+    expect(control('scene.character.walkSpeed').value).toBe('3')
+    fireEvent.click(resetOf('scene.character.walkSpeed'))
     await settle()
-    expect(ownSettings()?.player.walkSpeed).toBeUndefined()
-    expect(control('scene.walkSpeed').value).toBe('8')
+    expect(ownSettings()?.player.character).toBeUndefined()
+    expect(control('scene.character.walkSpeed').value).toBe('8')
   })
 
   it('takes the mode chosen as the scene’s own, one undo step', async () => {
@@ -244,12 +250,18 @@ describe('the scene’s part', () => {
   it('asks which actor is driven at the wheel or the stick, and no speed they would not read', async () => {
     await show(undefined, { player: { mode: 'vehicle' } })
     expect(field('scene.pawn')).not.toBeNull()
-    expect(field('scene.walkSpeed')).toBeNull()
+    expect(field('scene.character.walkSpeed')).toBeNull()
     await act(async () => {
       await runAction('level.updateSettings', { player: { mode: 'aircraft' } }, 'ui')
     })
     expect(field('scene.pawn')).not.toBeNull()
-    expect(field('scene.jumps')).toBeNull()
+    expect(field('scene.character.jumpMaxCount')).toBeNull()
+  })
+
+  it('leaves the arm’s lag and collision, and the body’s size, to the pawn’s parts', async () => {
+    await show(undefined, { player: { mode: 'thirdPerson' } })
+    expect(screen.queryAllByText('Caméra suiveuse')).toHaveLength(0)
+    expect(screen.queryAllByText('Hauteur capsule (m)')).toHaveLength(0)
   })
 
   it('names a file gone as such, rather than another choice', async () => {

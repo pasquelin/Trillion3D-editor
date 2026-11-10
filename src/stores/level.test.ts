@@ -10,8 +10,11 @@ import {
   levelDocumentState,
   markLevelSaved,
   modelDocumentKey,
+  moveLevelDocument,
   openLevel,
+  openPiecePaths,
   parkLevelDocument,
+  pawnDocumentKey,
   rebaseLevel,
   revertLevel,
   SCENE_DOCUMENT,
@@ -184,5 +187,32 @@ describe('a model open as a scene beside the scene', () => {
 
     expect(useLevelStore.getState().document).toBe(key)
     expect(levelDocumentState(SCENE_DOCUMENT)?.level?.name).toBe('Other')
+  })
+})
+
+describe('a pawn open beside a model', () => {
+  const MODEL = 'Models/Car.glb'
+  const PAWN = 'Pawns/Car.pawn.json'
+  const open = () => {
+    closeLevelDocuments()
+    openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
+    parkLevelDocument(modelDocumentKey(MODEL), MODEL, emptyLevel('Car'))
+    parkLevelDocument(pawnDocumentKey(PAWN), PAWN, emptyLevel('Car'))
+  }
+
+  it('is counted with the pawns, not with the models', () => {
+    open()
+    expect(openPiecePaths('model')).toEqual([MODEL])
+    expect(openPiecePaths('pawn')).toEqual([PAWN])
+  })
+
+  it('stays a pawn when its file moves', () => {
+    open()
+    showLevelDocument(pawnDocumentKey(PAWN))
+
+    moveLevelDocument(pawnDocumentKey(PAWN), 'Pawns/Truck.pawn.json')
+
+    expect(useLevelStore.getState().document).toBe(pawnDocumentKey('Pawns/Truck.pawn.json'))
+    expect(openPiecePaths('pawn')).toEqual(['Pawns/Truck.pawn.json'])
   })
 })

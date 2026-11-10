@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { Level, Vec3 } from '@/model/level'
-import { capsuleCage, rigAidsOf, rigAidsSelected, type Placed } from './rigAids'
+import { armSegments, capsuleCage, rigAidsOf, rigAidsSelected, type Placed } from './rigAids'
 
 const DEFAULTS = { capsuleHeight: 1.76, capsuleRadius: 0.34, eyeHeight: 1.52 }
 const LEVEL_TURN = { x: 0, y: 0, z: 0, w: 1 }
@@ -27,37 +27,87 @@ const close = (actual: Vec3 | undefined, expected: Vec3) =>
   expected.forEach((value, axis) => expect(actual?.[axis]).toBeCloseTo(value, 5))
 
 describe('the player aids', () => {
-  it('hangs the third-person arm from the capsule to the lens of the seat play starts at', () => {
-    // An arm four metres back from a pivot 2.5 m up, the capsule 1.8 tall.
+  it('hangs the third-person arm from the eye to the seat play starts at', () => {
+    // No camera actor under the start: four metres back at 1.6 m, the capsule 1.8 tall.
     const { level, placed } = levelWith({
       mode: 'thirdPerson',
-      capsuleHeight: 1.8,
-      capsuleRadius: 0.3,
-      camera: { distance: 4, height: 2.5 },
+      character: { capsuleHeight: 1.8, capsuleRadius: 0.3, eyeHeight: 1.7 },
     })
     const aids = rigAidsOf(level, placed, DEFAULTS, undefined)
     close(aids.cage?.centre, [0, 0.9, 10])
-    close(aids.arm?.from, [0, 0.9, 10])
-    // The seat is (0, 2.5, 14), behind the body that looks −Z; the arm stops at the lens.
-    const reach = Math.hypot(1.6, 4)
-    const share = (reach - 0.365) / reach
-    close(aids.arm?.to, [0, 0.9 + 1.6 * share, 10 + 4 * share])
+    // The engine swings the arm about the eye; no camera is drawn at its end, so it reaches it.
+    close(aids.arm?.from, [0, 1.7, 10])
+    close(aids.arm?.to, [0, 1.6, 14])
   })
 
   it('seats the mode of the project when the scene names none, as the game plays it', () => {
-    const { level, placed } = levelWith({ camera: { distance: 4, height: 2.5 } })
+    const { level, placed } = levelWith({})
     const own = rigAidsOf(level, placed, DEFAULTS, undefined)
     const project = rigAidsOf(level, placed, DEFAULTS, { player: { mode: 'thirdPerson' } })
-    // First person by default, at the eye; the project's third person, four metres back.
-    close(own.arm?.to, [0, 0.88 + (0.64 - 0.365), 10])
-    expect(project.arm?.to[2]).toBeGreaterThan(12)
+    // First person by default: the camera is the eye, no arm; the project's, four metres back.
+    expect(own.arm).toBeNull()
+    close(project.arm?.to, [0, 1.6, 14])
   })
 
-  it('reads the engine body when the level names none, and seats first person at the eye', () => {
+  it('reads the engine body when the level names none', () => {
     const { level, placed } = levelWith({ mode: 'firstPerson' })
     const aids = rigAidsOf(level, placed, DEFAULTS, undefined)
     expect(aids.cage).toMatchObject({ height: 1.76, radius: 0.34 })
-    close(aids.arm?.to, [0, 0.88 + (0.64 - 0.365), 10])
+  })
+
+  /** The level of `levelWith` with a camera actor under its start, at `seat`, looking −Z. */
+  function withCamera(player: Partial<Level['settings']['player']>, seat: Vec3) {
+    const { level, placed } = levelWith(player)
+    const camera = { ...createActor('camera'), parentId: level.actors[0].id }
+    return rigAidsOf(
+      { ...level, actors: [...level.actors, camera] },
+      {
+        positionOf: id => (id === camera.id ? seat : placed.positionOf(id)),
+        turnOf: id => (id === camera.id ? LEVEL_TURN : placed.turnOf(id)),
+      },
+      DEFAULTS,
+      undefined,
+    )
+  }
+
+  it('touches the back of a camera seated in front of the eyes', () => {
+    const aids = withCamera({ mode: 'firstPerson' }, [0, 1.52, 9.7])
+    // From the eye straight ahead to the camera, which looks the same way: half its depth short.
+    close(aids.arm?.from, [0, 1.52, 10])
+    close(aids.arm?.to, [0, 1.52, 9.7 + 0.18])
+  })
+
+  it('touches the hood of a camera looking back at the body', () => {
+    const aids = withCamera({ mode: 'thirdPerson' }, [0, 1.52, 14])
+    close(aids.arm?.to, [0, 1.52, 14 - 0.365])
+  })
+
+  it('draws the arm as one beam from the body to the camera', () => {
+    expect(armSegments({ from: [0, 1.5, 0], to: [0, 1.5, 3] })).toEqual([0, 1.5, 0, 0, 1.5, 3])
+  })
+
+  it('hangs a vehicle’s arm out of its body, to a camera drawn where no actor stands', () => {
+    const car = { ...createActor('mesh'), name: 'Car' }
+    const level = emptyLevel('Main')
+    const scene: Level = {
+      ...level,
+      actors: [car],
+      settings: {
+        ...level.settings,
+        player: { mode: 'vehicle', pawn: 'Car', camera: { distance: 8, height: 2.4 } },
+      },
+    }
+    const placed: Placed = {
+      positionOf: id => (id === car.id ? [0, 0.7, 0] : null),
+      turnOf: id => (id === car.id ? LEVEL_TURN : null),
+    }
+    const aids = rigAidsOf(scene, placed, DEFAULTS, undefined)
+    // From the body's centre, to eight metres behind the point the camera looks at, 2.4 m up.
+    close(aids.arm?.from, [0, 0.7, 0])
+    close(aids.arm?.to, [0, 3.1, 8])
+    close(aids.arm?.aim, [0, 3.1, 0])
+    // The beam, and the camera's four edges and four sides.
+    expect(aids.arm && armSegments(aids.arm)).toHaveLength((1 + 8) * 6)
   })
 
   it('shows through walls only while the player start or what it holds is selected', () => {

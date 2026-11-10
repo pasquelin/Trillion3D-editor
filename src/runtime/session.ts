@@ -14,6 +14,7 @@ import { actorIdOf, buildActor, loadModel, type AssetSource } from './build'
 import { createPlayerRig } from './character'
 import { createIntents } from './intents'
 import { makeJoints } from './joints'
+import { makeVehicles } from './vehicle'
 import { createPost } from './post'
 import { createLevelSky } from './sky/levelSky'
 import type { ScriptSource } from './contract'
@@ -201,11 +202,20 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     id => cores.get(id)?.object ?? null,
     text => log('warning', text),
   )
+  // The vehicles, standing on bodies made: the pawn's driven, the others parked.
+  const vehicles = makeVehicles(
+    engine,
+    world,
+    level.actors,
+    id => cores.get(id)?.object ?? null,
+    text => log('warning', text),
+  )
 
   const destroy = (core: ActorCore) => {
     if (!core.alive) return
     core.alive = false
     scripts?.destroyed(core)
+    vehicles.remove(core.id)
     for (const child of cores.values()) if (child.actor.parentId === core.id) destroy(child)
     core.object.removeFromParent()
   }
@@ -249,6 +259,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     intents,
     warn: text => log('warning', text),
     info: text => log('info', text),
+    vehicles,
   })
   // The scene's particle effects, each as its Auto Activate says; scripts reach them by name.
   const effectOf = (core: ActorCore | undefined) =>
@@ -402,7 +413,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     step(dt) {
       time += dt
       api.tick(time)
-      rig.move(dt)
+      rig.move?.(dt)
       motion.step(dt, time)
       intents.release()
       scripts?.step(dt)
@@ -411,6 +422,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       cinematics?.step(dt)
       animators.step(dt, object => rig.readingOf(object))
       ragdolls.step()
+      rig.posed?.()
       // An effect spawns where its actor ended the frame, a sequence's Active track applied.
       effects.step(dt)
       // Last: the listener stands where the camera ended the frame.
@@ -429,6 +441,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       effects.dispose()
       sounds.dispose()
       rig.dispose()
+      vehicles.dispose()
       post.undo()
       levelSky.dispose()
       api.clear()

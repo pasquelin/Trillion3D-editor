@@ -20,7 +20,8 @@
       "skybox": "天空",
       "model": "三维模型",
       "hlodLayer": "HLOD 层",
-      "physicsAsset": "物理资产"
+      "physicsAsset": "物理资产",
+      "pawn": "棋子"
     },
     "model": {
       "reading": "正在读取模型…",
@@ -32,6 +33,10 @@
       "details": "细节将在模型编译完成后显示。",
       "notOpened": "无法打开此模型：输出日志中有原因说明。",
       "leftOut": "{{path}}：文件不会原样保留 {{names}} —— 灯光或相机会在原位置变为空节点，组件只保留在打开的场景中。"
+    },
+    "pawn": {
+      "reading": "正在读取棋子…",
+      "notOpened": "此棋子无法打开：输出日志说明了原因。"
     },
     "new": "新建文档",
     "newKinds": "文档类型",
@@ -51,7 +56,8 @@
       "dataTable": "新建数据表",
       "skybox": "新建天空",
       "texture": "新建图像",
-      "hlodLayer": "新建 HLOD 层"
+      "hlodLayer": "新建 HLOD 层",
+      "pawn": "新建棋子"
     },
     "missing": "这个文档已经不在打开状态。",
     "saveRefusedGuiTooNew": "这个界面来自一个由更新版本的工作室写入的文件。保存会抹掉这个版本读不出来的部分——把工作室更新，或者从一个新界面重新开始。",

@@ -3,8 +3,8 @@ import { basename } from '@/vfs/types'
 
 /**
  * The asset the components ported from AI Desktop Studio hand around (`AssetDropTarget`,
- * `LinkField`). ADS's names a row of its catalogue; the editor has no catalogue, so its asset is
- * a project file, and the file's path is its identity — the `id` a `LinkField` writes back.
+ * `AssetField`). ADS's names a row of its catalogue; the editor has no catalogue, so its asset is
+ * a project file, and the file's path is its identity — what an `AssetField` writes back.
  *
  * The kinds are the editor's (`AssetKind`): a target says which it takes, the same way ADS's say
  * `image` or `mesh`.
@@ -39,6 +39,7 @@ export const ASSET_TYPES: readonly AssetType[] = [
   'skybox',
   'hlodLayer',
   'physicsAsset',
+  'pawn',
   'other',
 ]
 

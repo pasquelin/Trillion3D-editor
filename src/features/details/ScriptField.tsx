@@ -1,14 +1,9 @@
-import { mdiOpenInNew } from '@mdi/js'
-import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SelectField } from '@/components/SelectField'
-import { ToolButton } from '@/components/ToolButton'
-import { TIP_LEFT } from '@/helpers/tooltip'
-import { projectScriptPaths } from '@/features/code/projectScripts'
-import { fileChoice } from '@/features/content/FilePicture'
-import { act } from '@/core/actions/registry'
-import { basename } from '@/vfs/types'
+import type { AssetType } from '@shared/domain/asset'
+import { AssetField } from '@/components/AssetField/AssetField'
 import { tipOf } from '@/components/fieldDisabled'
+import type { AssetListing } from '@/hooks/useProjectAssets'
+import { isScriptPath } from '@/model/project'
 
 export type ScriptFieldProps = {
   label: string
@@ -19,69 +14,32 @@ export type ScriptFieldProps = {
   blocked?: string
 }
 
-/** What « no script » is called, since a select needs a value for it. */
+/** What « no script » is stored as. */
 const NONE = ''
 
+const SCRIPTS: readonly AssetType[] = ['script']
+
+/** The scripts the game runs: a declaration file (`.d.ts`) is code to read, never to run. */
+const RUNNABLE: AssetListing = { key: 'scripts', keep: isScriptPath }
+
 /**
- * The script a component runs, chosen from the project's own — the studio's `ScriptField`, on the
- * select its `LinkField` is built over, with the open button beside it.
- *
- * A script the project no longer holds stays OFFERED, marked missing: dropping it would rewrite
- * the component on the first edit, which is what a missing link must never do.
+ * The script a component runs, chosen from the project's own on the editor's one asset field. A
+ * script the project no longer holds stays named, said missing: dropping it would rewrite the
+ * component on the first edit, which is what a missing link must never do.
  */
 export function ScriptField({ label, value, onChange, scId, blocked }: ScriptFieldProps) {
   const { t } = useTranslation()
-  const [scripts, setScripts] = useState<string[]>([])
-
-  // Read from the project on opening, as the studio reads the disk: a script written since the
-  // panel last drew is offered at once.
-  useEffect(() => {
-    let live = true
-    projectScriptPaths()
-      .then(paths => live && setScripts(paths))
-      .catch(() => live && setScripts([]))
-    return () => {
-      live = false
-    }
-  }, [value])
-
-  const options = useMemo(() => {
-    const files = scripts.map(path => basename(path))
-    const named = scripts.map((path, index) =>
-      fileChoice(
-        path,
-        // By file name, the row being narrow — and by path where two would read alike.
-        files.filter(file => file === files[index]).length > 1 ? path : (files[index] ?? path),
-      ),
-    )
-    const known = value === NONE || scripts.includes(value)
-    return [
-      { value: NONE, label: t('inspector.scriptNone') },
-      ...named,
-      ...(known ? [] : [{ value, label: t('inspector.scriptMissing', { name: basename(value) }) }]),
-    ]
-  }, [scripts, value, t])
-
   return (
-    <SelectField<string>
+    <AssetField
       label={label}
-      value={value}
-      options={options}
-      onChange={onChange}
+      value={value === NONE ? null : value}
+      accepts={SCRIPTS}
+      only={RUNNABLE}
+      emptyLabel={t('inspector.scriptNone')}
+      onChange={script => onChange(script ?? NONE)}
       hint={tipOf(t('game.fieldHints.script.source'), blocked)}
-      disabled={blocked !== undefined}
+      waiting={blocked}
       scId={scId}
-      actions={
-        <ToolButton
-          icon={mdiOpenInNew}
-          label={t('inspector.openScript')}
-          description={t('inspector.openScriptHint')}
-          tooltip={TIP_LEFT}
-          variant="header"
-          disabled={value === NONE}
-          onClick={() => act('files.open', { path: value })}
-        />
-      }
     />
   )
 }

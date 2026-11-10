@@ -317,8 +317,8 @@ describe('« Valeurs multiples » on the hand-made rows', () => {
     const { container } = render(<Details />)
     await settle()
 
-    const map = container.querySelector<HTMLSelectElement>('[data-sc="field:material.map"]')
-    expect(map?.selectedOptions[0]?.textContent).toBe('Valeurs multiples')
+    const map = container.querySelector('[data-sc="field:material.map"]')
+    expect(map?.textContent).toBe('Valeurs multiples')
   })
 
   it('names a body’s collision presets in the reader’s words, the stored name unchanged', async () => {
