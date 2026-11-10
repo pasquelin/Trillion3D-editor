@@ -21,15 +21,10 @@ import { DetailsTargetsContext, useEngineWrite, type EngineWrite } from './detai
 
 /** The Details search and multi-selection editing, on the editor's actors. French texts. */
 
-// A collision is checked by the engine reading it; the bundle is no part of a test's page, and
-// the engine's fresh objects (the defaults engine rows show) are left out with it.
+// A collision is checked by the engine reading it; the bundle is no part of a test's page.
 vi.mock('@/engine/loadEngine', async original => ({
   ...(await original<typeof import('@/engine/loadEngine')>()),
   loadEngine: async () => ({ resolveCollision: () => ({}) }),
-}))
-vi.mock('./freshValues', async original => ({
-  ...(await original<typeof import('./freshValues')>()),
-  useFreshObjects: () => () => null,
 }))
 
 const crate: Actor = { ...meshActor('box', 'Crate'), id: 'crate', physics: 'dynamic', mass: 3 }
