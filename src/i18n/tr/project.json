@@ -40,6 +40,7 @@
       "gameModeStuck": "Proje {{name}}: oyun modu yazılamadı; her sahne önceki gibi oynatılır ve proje bir sonraki açılışta yeniden denenir. {{error}}",
       "pawnsStuck": "{{name}}: Oyuncu başlangıçlarındaki piyonlar dosyaya dönüştürülemedi ({{error}}). Proje olduğu gibi açılır; bir sonraki açılışta yeniden denenir.",
       "partsDropped": "{{name}}: oyun modu, piyonun hiçbir yaylı kolu ya da kapsülünün alamayacağı kol ve gövde ayarlarını ({{fields}}) tutuyordu; bunlar kaldırıldı. Piyonun parçalarının Ayrıntılar bölümünde ayarlayın.",
+      "scenePartsDropped": "{{scene}}: sahne, Oyuncu başlangıcının hiçbir yaylı kolu ya da kapsülü devralamayacağı kol ve gövde ayarlarını ({{fields}}) kendisi tutuyordu; bunlar kaldırılır. Bunları piyonun parçalarının Ayrıntılar’ında ayarlayın.",
       "partsStuck": "{{name}}: oyun modunun kol ve gövde ayarları piyonun parçalarına aktarılamadı ({{error}}). Proje olduğu gibi açılır; bir sonraki açılışta yeniden denenir."
     },
     "storageFolderRefused": "Bu tarayıcı bir klasör açamaz (Chrome veya Edge)."

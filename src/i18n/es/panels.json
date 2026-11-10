@@ -260,7 +260,10 @@
     "columnType": "Tipo",
     "columnTypeHint": "El tipo del actor: forma, luz, cámara… Cuando el Esquematizador se queda sin espacio, la columna cede después del identificador, para que el nombre siga siendo legible.",
     "columnId": "Identificador",
-    "columnIdHint": "El identificador del actor, el que nombran las acciones y los scripts. Cuando el Esquematizador se queda sin espacio, es la primera columna que cede, para que el nombre siga siendo legible."
+    "columnIdHint": "El identificador del actor, el que nombran las acciones y los scripts. Cuando el Esquematizador se queda sin espacio, es la primera columna que cede, para que el nombre siga siendo legible.",
+    "openFiles": "Abrir un archivo del actor",
+    "openFilesHint": "Este actor se compone de varios archivos: modelo, script, material, peón… El menú los enumera; cada uno se abre con un doble clic, como en el Explorador de contenido.",
+    "openFileHint": "{{kind}} de este actor: {{path}}. Se abre con un doble clic, como en el Explorador de contenido."
   },
   "undoHistory": {
     "noLevel": "No hay ninguna escena ni documento abierto: el historial de deshacer del que está en primer plano se mostrará aquí.",

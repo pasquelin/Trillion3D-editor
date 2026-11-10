@@ -15863,7 +15863,10 @@
    "columnType": "a0331b",
    "columnTypeHint": "499b56",
    "columnId": "48580c",
-   "columnIdHint": "6a5545"
+   "columnIdHint": "6a5545",
+   "openFiles": "12217e",
+   "openFilesHint": "894a1f",
+   "openFileHint": "18b357"
   },
   "undoHistory": {
    "noLevel": "ec7d69",
@@ -16652,6 +16655,7 @@
     "gameModeStuck": "1e8b00",
     "pawnsStuck": "f678aa",
     "partsDropped": "327342",
+    "scenePartsDropped": "a3804c",
     "partsStuck": "4f4308"
    },
    "storageFolderRefused": "cd78f3"

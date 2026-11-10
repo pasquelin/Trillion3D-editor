@@ -260,7 +260,10 @@
     "columnType": "Sorte",
     "columnTypeHint": "La sorte de chaque acteur : forme, lumière, caméra… Quand l’Organiseur manque de place, la colonne s’efface après l’identifiant, pour garder le nom lisible.",
     "columnId": "Identifiant",
-    "columnIdHint": "L’identifiant de chaque acteur, celui que les actions et les scripts nomment. Quand l’Organiseur manque de place, c’est la première colonne à s’effacer, pour garder le nom lisible."
+    "columnIdHint": "L’identifiant de chaque acteur, celui que les actions et les scripts nomment. Quand l’Organiseur manque de place, c’est la première colonne à s’effacer, pour garder le nom lisible.",
+    "openFiles": "Ouvrir un fichier de l’acteur",
+    "openFilesHint": "Cet acteur est fait de plusieurs fichiers — modèle, script, matière, pion… Le menu les liste ; chacun s’ouvre comme d’un double-clic dans le Navigateur de contenu.",
+    "openFileHint": "{{kind}} de cet acteur : {{path}}. S’ouvre comme d’un double-clic dans le Navigateur de contenu."
   },
   "undoHistory": {
     "noLevel": "Aucune scène ni document ouvert : l’historique d’annulation de celui qui est au premier plan s’affichera ici.",

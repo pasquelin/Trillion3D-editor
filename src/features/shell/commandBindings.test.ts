@@ -28,6 +28,7 @@ const outlinerRows = () =>
     canPaste: false,
     hasChildren: false,
     locked: false,
+    files: [],
     t: i18n.t,
     onRename: vi.fn(),
   })

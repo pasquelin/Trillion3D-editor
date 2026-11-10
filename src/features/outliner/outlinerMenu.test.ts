@@ -4,11 +4,17 @@ import { i18n } from '@/i18n/i18n'
 import { describe, expect, it, vi } from 'vitest'
 import { createActor } from '@/model/factory'
 import type { Actor } from '@/model/level'
+import type { ActorFile } from './actorFileRows'
 import { outlinerMenuRows } from './outlinerMenu'
 
 const crate: Actor = { ...createActor('mesh', { name: 'Crate' }), id: 'crate' }
 
-const rows = (actor: Actor = crate, canUngroup = false, canPaste = false) =>
+const rows = (
+  actor: Actor = crate,
+  canUngroup = false,
+  canPaste = false,
+  files: readonly ActorFile[] = [],
+) =>
   outlinerMenuRows({
     actor,
     canUngroup,
@@ -16,6 +22,7 @@ const rows = (actor: Actor = crate, canUngroup = false, canPaste = false) =>
     canPaste,
     hasChildren: false,
     locked: false,
+    files,
     t: i18n.t,
     onRename: vi.fn(),
   })
@@ -46,19 +53,21 @@ describe('what the Outliner offers to do with an actor', () => {
 
   it('opens the pawn a Player Start spawns from its first row, the rest left as every actor’s', () => {
     const start: Actor = { ...createActor('playerStart', { name: 'PlayerStart' }), id: 'start' }
-    const offered = outlinerMenuRows({
-      actor: start,
-      canUngroup: false,
-      canFrame: true,
-      canPaste: false,
-      hasChildren: false,
-      locked: false,
-      pawn: 'Pawns/Hero.pawn.json',
-      t: i18n.t,
-      onRename: vi.fn(),
-    })
+    const pawn: ActorFile = { path: 'Pawns/Hero.pawn.json', kind: 'pawn', compiled: false }
+    const offered = rows(start, false, false, [pawn])
     expect(offered[0]?.label).toBe('Ouvrir Hero')
     expect(offered.slice(1).map(row => row.key)).toEqual(rows().map(row => row.key))
+  })
+
+  it('opens each file an actor is made of from a row of its own, named as the browser names it', () => {
+    const files: ActorFile[] = [
+      { path: 'Models/Hero', kind: 'model', compiled: true },
+      { path: 'Scripts/Path.ts', kind: 'script', compiled: false },
+    ]
+    const offered = rows(crate, false, false, files)
+    expect(offered.slice(0, 2).map(row => row.label)).toEqual(['Ouvrir Hero', 'Ouvrir Path'])
+    expect(Object.values(offered[1]?.tip ?? {}).join(' ')).toContain('Scripts/Path.ts')
+    expect(offered.slice(2).map(row => row.key)).toEqual(rows().map(row => row.key))
   })
 
   it('greys Dégrouper without a group in the selection, rather than dropping it', () => {

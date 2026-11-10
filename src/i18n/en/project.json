@@ -40,6 +40,7 @@
       "gameModeStuck": "Project {{name}}: its game mode could not be written; every scene plays as before, and the next opening tries again. {{error}}",
       "pawnsStuck": "{{name}}: the pawns its Player Starts hold could not be made files ({{error}}). The project opens as it is; the next opening tries again.",
       "partsDropped": "{{name}}: the game mode held arm and body settings ({{fields}}) that no spring arm or capsule of the pawn can take; they are removed. Set them in the Details of the pawn's parts.",
+      "scenePartsDropped": "{{scene}}: the scene held arm and body settings of its own ({{fields}}) that no spring arm or capsule of its Player Start can take; they are removed. Set them in the Details of the pawn's parts.",
       "partsStuck": "{{name}}: the game mode's arm and body settings could not move onto the pawn's parts ({{error}}). The project opens as it is; the next opening tries again."
     },
     "storageFolderRefused": "This browser cannot open a folder (Chrome or Edge)."

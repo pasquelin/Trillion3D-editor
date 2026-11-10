@@ -4,9 +4,11 @@ import { gameModeOf, type PlayedGameMode } from '@/model/gameMode'
 import { parseLevel } from '@/model/level'
 import { PROJECT_FILE, Project } from '@/model/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { clearLog, useLogStore } from '@/stores/editor'
 import { readJson } from '@/vfs/types'
 import { settleGameMode } from './gameModeMigration'
 import { LEGACY_MOVES } from '@/model/levelUpgrade'
+import { settlePawns } from './pawnMigration'
 
 const MAIN = 'Scenes/Main.scene.json'
 const HOUSE = 'Scenes/House.scene.json'
@@ -136,6 +138,31 @@ describe('settleGameMode', () => {
     }
     const { project: settled } = await settleGameMode(unreadable, PROJECT_FILE, project())
     expect(settled).toEqual(project())
+  })
+
+  it('says the body settings a scene held that no part took, once it is written', async () => {
+    // No capsule under its start takes its body's height.
+    const files = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(project()),
+      [MAIN]: before('Main', { mode: 'thirdPerson', capsuleHeight: 2 }),
+    })
+    const refusing = {
+      ...files,
+      write: (path: string, data: Uint8Array | string) =>
+        path === MAIN ? Promise.reject(new Error('read-only')) : files.write(path, data),
+    }
+    const said = () => useLogStore.getState().entries.map(entry => entry.text)
+    clearLog()
+    await settleGameMode(refusing, PROJECT_FILE, project())
+    expect(said().join()).not.toContain('capsuleHeight')
+    clearLog()
+    const moded = await settleGameMode(files, PROJECT_FILE, project())
+    expect(said()).toHaveLength(1)
+    expect(said()[0]).toContain(MAIN)
+    expect(said()[0]).toContain('capsuleHeight')
+    // The pawns' settlement reads it at this version: nothing said twice.
+    await settlePawns(files, PROJECT_FILE, moded.project, moded.lifted)
+    expect(said()).toHaveLength(1)
   })
 
   it('leaves a project that has its game mode as it is', async () => {

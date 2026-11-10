@@ -260,7 +260,10 @@
     "columnType": "Tipo",
     "columnTypeHint": "Il tipo dell’attore: forma, luce, camera… Quando l’Outliner ha poco spazio, la colonna cede dopo l’identificatore, per mantenere leggibile il nome.",
     "columnId": "Identificatore",
-    "columnIdHint": "L’identificatore dell’attore, quello citato dalle azioni e dagli script. Quando l’Outliner ha poco spazio, è la prima colonna a cedere, per mantenere leggibile il nome."
+    "columnIdHint": "L’identificatore dell’attore, quello citato dalle azioni e dagli script. Quando l’Outliner ha poco spazio, è la prima colonna a cedere, per mantenere leggibile il nome.",
+    "openFiles": "Apri un file dell’attore",
+    "openFilesHint": "Questo attore è composto da più file — modello, script, materiale, pedina… Il menu li elenca; ciascuno si apre con un doppio clic nel Content Browser.",
+    "openFileHint": "{{kind}} di questo attore: {{path}}. Si apre con un doppio clic nel Content Browser."
   },
   "undoHistory": {
     "noLevel": "Nessuna scena né documento aperto: la cronologia di annullamento di quello in primo piano verrà mostrata qui.",

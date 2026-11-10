@@ -40,6 +40,7 @@
       "gameModeStuck": "Dự án {{name}}: chế độ chơi của dự án không thể ghi; mọi cảnh vẫn chạy như trước, và lần mở tiếp theo sẽ thử lại. {{error}}",
       "pawnsStuck": "{{name}}: các quân cờ tại Điểm xuất phát người chơi của dự án không thể thành tệp ({{error}}). Dự án mở như hiện có; lần mở tiếp theo sẽ thử lại.",
       "partsDropped": "{{name}}: chế độ chơi đang giữ các cài đặt cần và thân ({{fields}}) mà không cần lò xo hay viên nang nào của quân cờ có thể nhận; chúng đã bị gỡ bỏ. Hãy đặt chúng trong Chi tiết của các bộ phận quân cờ.",
+      "scenePartsDropped": "{{scene}}: cảnh giữ các cài đặt cánh tay và thân riêng của nó ({{fields}}) mà không cần Cần lò xo hay Viên nang nào của Điểm xuất phát người chơi có thể nhận; chúng bị xóa. Hãy đặt lại trong Chi tiết các phần của quân cờ.",
       "partsStuck": "{{name}}: các cài đặt cần và thân của chế độ chơi không thể chuyển sang các bộ phận quân cờ ({{error}}). Dự án mở như hiện có; lần mở tiếp theo sẽ thử lại."
     },
     "storageFolderRefused": "Trình duyệt này không mở được thư mục (Chrome hoặc Edge)."

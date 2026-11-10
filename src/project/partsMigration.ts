@@ -1,12 +1,17 @@
+import { inBatches } from '@shared/collections'
+import { isRecord } from '@shared/guards'
+import { orElse } from '@shared/promises'
 import { i18n } from '@/i18n/i18n'
 import { withoutEmptyCharacter } from '@/model/edits'
-import type { Actor, CharacterFields } from '@/model/level'
-import { isPawnPath, pawnText, readPawn } from '@/model/pawn'
+import { gameModeOf } from '@/model/gameMode'
+import { LevelSettings, type Actor, type CharacterFields } from '@/model/level'
+import { isPawnPath, pawnText, readPawn, spawnedPawnFile, type PawnFile } from '@/model/pawn'
 import { fieldsWhere, isPartField, PART_TAKES, partTakes, withoutParts } from '@/model/pawnParts'
 import type { Project } from '@/model/project'
 import { writeLog } from '@/stores/editor'
 import { readJson, type FileSystem } from '@/vfs/types'
-import { settlementStopped, withGame } from './gameSettlement'
+import { scenePathsIn, settlementStopped, withGame } from './gameSettlement'
+import { READ_AT_ONCE } from './storedPaths'
 
 /** A part of the pawn with the game mode's fields it takes, its own winning. */
 function carried(actor: Actor, fields: CharacterFields): Actor {
@@ -18,11 +23,13 @@ function carried(actor: Actor, fields: CharacterFields): Actor {
 
 /**
  * A project whose game mode still holds the arm's or the body's settings (`isPartField`), as a
- * game mode did before a pawn's spring arm and capsule held them: they go onto the parts of the
- * project's pawn file, where a part sets none of its own, and leave the game mode. Those no part
- * of the pawn takes — or all, with no pawn file — are dropped and the log says which. A pawn file
- * that cannot be read leaves the game mode as it is, said so: the next opening tries again. Done
- * once: a game mode holding none is left as it is.
+ * game mode did before a pawn's spring arm and capsule held them: they go onto the parts of every
+ * pawn file a scene of the project plays — the game's, and those scenes name for themselves —,
+ * where a part sets none of its own, and leave the game mode. Those no part of any pawn takes —
+ * or all, with no pawn file — are dropped and the log says which, once the game mode is written
+ * without them. A pawn file that is there but cannot be read leaves the game mode as it is, said
+ * so: the next opening tries again; one that is gone takes nothing. Done once: a game mode
+ * holding none is left as it is.
  */
 export async function settleParts(
   fs: FileSystem,
@@ -34,24 +41,52 @@ export async function settleParts(
   const own = fieldsWhere(character, isPartField)
   if (Object.keys(own).length === 0) return project
   try {
-    const path = player?.pawn
-    const pawn = isPawnPath(path) ? await readPawn(at => readJson(fs, at), path) : null
-    // One that cannot be read leaves them where they are, for an opening that can read it.
-    if (isPawnPath(path) && !pawn) throw new Error(`${path} cannot be read as a pawn`)
-    const actors = pawn ? pawn.actors.map(actor => carried(actor, own)) : []
-    const parts = new Set(actors.map(actor => actor.kind))
+    const pawns = await inBatches(await playedPawns(fs, project), READ_AT_ONCE, async path => {
+      const pawn = await pawnAt(fs, path)
+      return { path, pawn, actors: pawn?.actors.map(actor => carried(actor, own)) ?? [] }
+    })
+    for (const { path, pawn, actors } of pawns) {
+      if (pawn && actors.some((actor, at) => actor !== pawn.actors[at]))
+        await fs.write(path, pawnText({ ...pawn, actors }))
+    }
+    const parts = new Set(pawns.flatMap(({ actors }) => actors.map(actor => actor.kind)))
     const dropped = Object.keys(own).filter(field => !partTakes(parts, field))
-    if (pawn && path && dropped.length < Object.keys(own).length)
-      await fs.write(path, pawnText({ ...pawn, actors }))
+    const kept = withoutEmptyCharacter({ ...player, character: withoutParts(character) })
+    const settled = await withGame(fs, manifest, project, { ...project.game, player: kept })
     if (dropped.length > 0)
       writeLog(
         'warning',
         'project',
         i18n.t('project.log.partsDropped', { name: project.name, fields: dropped.join(', ') }),
       )
-    const kept = withoutEmptyCharacter({ ...player, character: withoutParts(character) })
-    return await withGame(fs, manifest, project, { ...project.game, player: kept })
+    return settled
   } catch (error) {
     return settlementStopped(fs, manifest, project, 'project.log.partsStuck', error)
   }
+}
+
+/**
+ * The pawn files the project's scenes play (`spawnedPawnFile`): the game's, and each one a scene
+ * names for itself. A scene that cannot be read plays none: opening it says why.
+ */
+async function playedPawns(fs: FileSystem, project: Project): Promise<string[]> {
+  const named = await inBatches(await scenePathsIn(fs), READ_AT_ONCE, async path => {
+    const file = await orElse(readJson(fs, path), null)
+    const settings = LevelSettings.safeParse(isRecord(file) ? file.settings : undefined)
+    return settings.success
+      ? spawnedPawnFile(gameModeOf(project.game, settings.data).player)
+      : undefined
+  })
+  return [...new Set([project.game?.player?.pawn, ...named].filter(isPawnPath))]
+}
+
+/**
+ * The pawn file `path`: null when it is gone, which no opening brings back; a file there that
+ * cannot be read as a pawn throws, the game mode kept for an opening that can read it.
+ */
+async function pawnAt(fs: FileSystem, path: string): Promise<PawnFile | null> {
+  if (!(await fs.stat(path))) return null
+  const pawn = await readPawn(at => readJson(fs, at), path)
+  if (!pawn) throw new Error(`${path} cannot be read as a pawn`)
+  return pawn
 }

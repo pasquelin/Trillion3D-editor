@@ -260,7 +260,10 @@
     "columnType": "Art",
     "columnTypeHint": "Die Art des Akteurs: Form, Licht, Kamera… Wenn dem Outliner der Platz knapp wird, weicht die Spalte nach der Kennung, damit der Name lesbar bleibt.",
     "columnId": "Kennung",
-    "columnIdHint": "Die Kennung des Akteurs, mit der Aktionen und Skripte ihn ansprechen. Wenn dem Outliner der Platz knapp wird, ist sie die erste Spalte, die weicht, damit der Name lesbar bleibt."
+    "columnIdHint": "Die Kennung des Akteurs, mit der Aktionen und Skripte ihn ansprechen. Wenn dem Outliner der Platz knapp wird, ist sie die erste Spalte, die weicht, damit der Name lesbar bleibt.",
+    "openFiles": "Eine Datei des Akteurs öffnen",
+    "openFilesHint": "Dieser Akteur besteht aus mehreren Dateien – Modell, Skript, Material, Spielfigur … Das Menü listet sie auf; jede öffnet sich wie per Doppelklick im Inhaltsbrowser.",
+    "openFileHint": "{{kind}} dieses Akteurs: {{path}}. Öffnet sich wie per Doppelklick im Inhaltsbrowser."
   },
   "undoHistory": {
     "noLevel": "Keine Szene und kein Dokument geöffnet: Hier erscheint der Rückgängig-Verlauf der Szene oder des Dokuments im Vordergrund.",

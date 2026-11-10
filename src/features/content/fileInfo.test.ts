@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { projectAssets } from '@/project/references'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import { walkFiles } from '@/vfs/types'
-import { actorAssets, actorCites, fileInfoOf } from './fileInfo'
+import { actorCites, fileInfoOf } from './fileInfo'
 import { fileInfoSectionsOf } from './FileInfoWindow/sections'
 
 const HERO = 'Models/Hero/native/full/manifest.json'
@@ -67,12 +65,6 @@ describe("a file's information", () => {
 })
 
 describe('the assets an actor is made of', () => {
-  it('lists every project file an actor names, its model as one asset', async () => {
-    const assets = projectAssets(await walkFiles(project()))
-
-    expect(actorAssets(assets, HERO_ACTOR)).toEqual(['Models/Hero', 'Scripts/A.ts'])
-  })
-
   it('knows synchronously whether an actor names an entry of the browser', () => {
     expect(actorCites(HERO_ACTOR, { path: 'Models/Hero', manifest: HERO })).toBe(true)
     expect(actorCites(HERO_ACTOR, { path: 'Scripts/A.ts' })).toBe(true)

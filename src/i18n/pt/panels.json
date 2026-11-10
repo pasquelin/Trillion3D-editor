@@ -260,7 +260,10 @@
     "columnType": "Tipo",
     "columnTypeHint": "O tipo do ator: forma, luz, câmera… Quando o Outliner fica sem espaço, a coluna cede depois do identificador, para que o nome continue legível.",
     "columnId": "Identificador",
-    "columnIdHint": "O identificador do ator, aquele que as ações e os scripts nomeiam. Quando o Outliner fica sem espaço, é a primeira coluna a ceder, para que o nome continue legível."
+    "columnIdHint": "O identificador do ator, aquele que as ações e os scripts nomeiam. Quando o Outliner fica sem espaço, é a primeira coluna a ceder, para que o nome continue legível.",
+    "openFiles": "Abrir um arquivo do ator",
+    "openFilesHint": "Este ator é feito de vários arquivos — modelo, script, material, peão… O menu os lista; cada um abre com um duplo clique, como no Navegador de conteúdo.",
+    "openFileHint": "{{kind}} deste ator: {{path}}. Abre com um duplo clique, como no Navegador de conteúdo."
   },
   "undoHistory": {
     "noLevel": "Nenhuma cena nem documento aberto: o histórico de desfazer do que está em primeiro plano aparecerá aqui.",

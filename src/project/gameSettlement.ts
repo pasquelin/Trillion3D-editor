@@ -35,6 +35,16 @@ export async function withGame(
 }
 
 /**
+ * Says which of a scene's own arm and body settings no part under its start took (`upgradedScene`'s
+ * `dropped`), once its file is written without them: no later reading finds them to say again.
+ */
+export function sayScenePartsDropped(scene: string, dropped: readonly string[]): void {
+  if (dropped.length === 0) return
+  const fields = dropped.join(', ')
+  writeLog('warning', 'project', i18n.t('project.log.scenePartsDropped', { scene, fields }))
+}
+
+/**
  * A settlement stopped, said in the log (`key`): whichever step it stopped at, the manifest says
  * how the scenes are to be read; one that cannot be read back opens as it was given.
  */

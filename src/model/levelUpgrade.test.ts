@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { DEG } from '@shared/vec3'
 import { createActor, emptyLevel } from './factory'
 import { armOfSeat, pivotHeightOf } from '@/runtime/character'
 import { parseLevel, type Actor, type Level, type Vec3 } from './level'
@@ -28,6 +29,12 @@ const close = (actual: readonly number[] | undefined, expected: number[]) =>
 const worldOf = (level: Level, id: string) => {
   const actor = level.actors.find(one => one.id === id)
   return actor && worldTransformOf(level, actor).position
+}
+
+/** Where the actor `id` of `level` stands in its start's frame, the start 4 m along +Z. */
+const inStartOf = (level: Level, id: string): Vec3 => {
+  const [x, y, z] = worldOf(level, id) ?? [0, 0, 0]
+  return [x, y, z - 4]
 }
 
 describe('a player written before the character fields', () => {
@@ -119,15 +126,32 @@ describe('a scene on foot whose follow camera was numbers', () => {
     close(worldOf(level, camera?.id ?? ''), [0, 1.7 + 10 * Math.sin(Math.PI / 3), 10 * 0.5 + 4])
     // Play swings the arm about its origin, at the pivot the numbers said, and looks down the
     // arm at it: 10 m along a look 60° down, as the numbers played it.
-    const inStart = (id: string): Vec3 => {
-      const [x, y, z] = worldOf(level, id) ?? [0, 0, 0]
-      return [x, y, z - 4]
-    }
-    const pivot = pivotHeightOf(inStart('start-arm'), false)
+    const pivot = pivotHeightOf(inStartOf(level, 'start-arm'), false)
     expect(pivot).toBeCloseTo(1.7)
-    const arm = armOfSeat('topDown', inStart(camera?.id ?? ''), pivot ?? 0)
+    const arm = armOfSeat('topDown', inStartOf(level, camera?.id ?? ''), pivot ?? 0)
     expect(arm.armPitch).toBeCloseTo(-Math.PI / 3)
     expect(arm.armLength).toBeCloseTo(10)
+  })
+
+  it('swings the spring arm a start holds top down about the pivot the numbers said', () => {
+    const start = { ...createActor('playerStart'), id: 'start' }
+    const group = { ...createActor('group', { name: 'SpringArm' }), id: 'arm', parentId: 'start' }
+    const camera = { ...createActor('camera'), id: 'cam', parentId: 'arm' }
+    const level = written({ mode: 'topDown', camera: { distance: 11, height: 1.7, pitch: -69 } }, [
+      start,
+      group,
+      camera,
+    ])
+    expect(level.actors.find(actor => actor.id === 'arm')?.kind).toBe('springArm')
+    // The camera where the numbers put it, and Play swinging the arm about its origin at the
+    // pivot they said, looking down the arm 69° as they did — not from the camera's height.
+    const seat = inStartOf(level, 'cam')
+    close(seat, [0, 1.7 + 11 * Math.sin(69 * DEG), 11 * Math.cos(69 * DEG)])
+    const pivot = pivotHeightOf(inStartOf(level, 'arm'), false)
+    expect(pivot).toBeCloseTo(1.7)
+    const arm = armOfSeat('topDown', seat, pivot ?? 0)
+    expect(arm.armPitch).toBeCloseTo(-69 * DEG)
+    expect(arm.armLength).toBeCloseTo(11)
   })
 
   it('leaves a vehicle’s chase camera its numbers', () => {

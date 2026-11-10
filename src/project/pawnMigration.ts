@@ -1,7 +1,6 @@
 import { inBatches } from '@shared/collections'
 import { isRecord } from '@shared/guards'
 import { orElse } from '@shared/promises'
-import { i18n } from '@/i18n/i18n'
 import {
   isOnFoot,
   LEVEL_VERSION,
@@ -16,6 +15,7 @@ import {
   isPawnPath,
   PawnFile,
   pawnPath,
+  PAWNS_FOLDER,
   pawnText,
   readPawn,
   splitStart,
@@ -23,25 +23,30 @@ import {
 } from '@/model/pawn'
 import { playerStartOf } from '@/model/playerStart'
 import { isScenePath, type Project } from '@/model/project'
-import { writeLog } from '@/stores/editor'
 import { readJson, writeJson, type FileSystem } from '@/vfs/types'
-import { projectPathsIn, settlementStopped, withGame } from './gameSettlement'
+import { ensureRoleFolder } from './folderRoles'
+import { projectPathsIn, sayScenePartsDropped, settlementStopped, withGame } from './gameSettlement'
+import { readRoles } from './roleFolders'
 import { READ_AT_ONCE } from './storedPaths'
 
-/** A scene written before pawns, as it plays; on foot, its Player Starts that hold their pawn. */
-type Old = { path: string; level: Level; split: Map<string, SplitStart> }
+/**
+ * A scene written before pawns, as it plays; on foot, its Player Starts that hold their pawn; and
+ * its own arm and body settings no part took (`dropped`), said once it is written.
+ */
+type Old = { path: string; level: Level; split: Map<string, SplitStart>; dropped: string[] }
 
 /**
  * A project laid before pawns, a template's included: each scene whose file is of an earlier
  * version is read as it plays — its own mode, else the project's — and written at this one; on
  * foot, each of its Player Starts that holds its pawn (its body, arm and camera under it, its
- * scripts on it) becomes a mark, and what it held a pawn file (`Pawns/`) — one per pawn that
- * differs, a pawn file already there laid alike being that one —; the start scene's start gives
- * the game's (`game.player.pawn`), a scene playing another names its own. Done in order, each
- * step leaving the project playing as before if the next fails: the pawn files, the manifest, the
- * scenes. A scene is settled once written: the next opening settles those left, and a scene of
- * this version is never split — what its starts hold is its own —, but those of `lifted`, which
- * the game mode's settlement has just written at it from an earlier one (`settleGameMode`).
+ * scripts on it) becomes a mark, and what it held a pawn file in the pawns' folder — one per
+ * pawn that differs, a pawn file already there laid alike being that one —; the start scene's
+ * start gives the game's (`game.player.pawn`), a scene playing another names its own. Done in
+ * order, each step leaving the project playing as before if the next fails: the pawn files, the
+ * manifest, the scenes. A scene is settled once written: the next opening settles those left,
+ * and a scene of this version is never split — what its starts hold is its own —, but those of
+ * `lifted`, which the game mode's settlement has just written at it from an earlier one
+ * (`settleGameMode`).
  */
 export async function settlePawns(
   fs: FileSystem,
@@ -62,6 +67,9 @@ export async function settlePawns(
     // one of them is that one, and no new pawn takes the name of any.
     const held = scenes.some(scene => scene.split.size > 0)
     const known = held ? await pawnsIn(fs, paths.filter(isPawnPath)) : []
+    // A new one goes into the pawns' folder, found — or laid with its marker — as `pawn.create`
+    // finds it (`folderFor`); none is laid for starts that hold nothing.
+    const folder = held ? await ensureRoleFolder(fs, await readRoles(fs), 'pawns') : PAWNS_FOLDER
     const taken = new Set(known.map(([path]) => path))
     const shapes = new Map(known.flatMap(([path, pawn]) => (pawn ? [[shapeOf(pawn), path]] : [])))
     const fresh = new Map<string, PawnFile>()
@@ -70,8 +78,8 @@ export async function settlePawns(
       const laid = shapes.get(key)
       if (laid) return laid
       let name = pawn.name
-      for (let n = 2; taken.has(pawnPath(name)); n++) name = `${pawn.name} ${n}`
-      const path = pawnPath(name)
+      for (let n = 2; taken.has(pawnPath(name, folder)); n++) name = `${pawn.name} ${n}`
+      const path = pawnPath(name, folder)
       shapes.set(key, path)
       taken.add(path)
       fresh.set(path, { ...pawn, name })
@@ -98,9 +106,10 @@ export async function settlePawns(
           })
         : project
     const pawn = pawned.game?.player?.pawn
-    await inBatches(scenes, READ_AT_ONCE, scene =>
-      writeJson(fs, scene.path, marked(scene, played.get(scene.path), pawn)),
-    )
+    await inBatches(scenes, READ_AT_ONCE, async scene => {
+      await writeJson(fs, scene.path, marked(scene, played.get(scene.path), pawn))
+      sayScenePartsDropped(scene.path, scene.dropped)
+    })
     return pawned
   } catch (error) {
     return settlementStopped(fs, manifest, project, 'project.log.pawnsStuck', error)
@@ -110,7 +119,7 @@ export async function settlePawns(
 /**
  * The scenes whose file is of an earlier version, or was until the game mode's settlement
  * (`lifted`), read as they play: their own mode, else the project's (`upgradedScene`) — the arm's
- * and the body's fields their game mode held that no part took said dropped —; on foot, each
+ * and the body's settings of their own that no part took kept, to be said —; on foot, each
  * Player Start that holds something split into mark and pawn. One that cannot be read stays as
  * it is: opening it says why.
  */
@@ -124,15 +133,9 @@ async function oldScenes(
   const read = await inBatches(paths, READ_AT_ONCE, async (path): Promise<Old | null> => {
     const file = await orElse(readJson(fs, path), null)
     if (!isRecord(file) || (file.version === LEVEL_VERSION && !lifted.has(path))) return null
-    const upgraded = upgradedScene(file, projectMode)
-    const parsed = parseLevel(upgraded.level)
+    const { level: upgraded, dropped } = upgradedScene(file, projectMode)
+    const parsed = parseLevel(upgraded)
     if (!parsed.ok) return null
-    if (upgraded.dropped.length > 0)
-      writeLog(
-        'warning',
-        'project',
-        i18n.t('project.log.partsDropped', { name: path, fields: upgraded.dropped.join(', ') }),
-      )
     const { level } = parsed
     // A scene driving a machine names its pawn among its actors; a project plays on foot.
     const starts = isOnFoot(level.settings.player.mode)
@@ -148,7 +151,7 @@ async function oldScenes(
         return [[start.id, splitStart(start, held, start.name)]]
       }),
     )
-    return { path, level, split }
+    return { path, level, split, dropped }
   })
   return read.filter(scene => scene !== null)
 }
