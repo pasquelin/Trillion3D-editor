@@ -25,12 +25,6 @@
     },
     "model": {
       "reading": "Model okunuyor…",
-      "uploading": "Model MCP köprüsüne gönderiliyor…",
-      "queued": "Model derleme sırasını bekliyor…",
-      "compiling": "Model derleniyor…",
-      "writing": "Derlenmiş model yazılıyor…",
-      "notCompiled": "Bu model derlenemedi: nedenini Çıktı Günlüğü açıklıyor.",
-      "details": "Ayrıntılar, model derlendikten sonra görünür.",
       "notOpened": "Bu model açılamıyor: nedenini Çıktı Günlüğü açıklıyor.",
       "leftOut": "{{path}}: dosya {{names}} öğelerini olduğu gibi tutmaz — bir ışık ya da kamera yerinde boş bir düğüme dönüşür, bileşenler yalnızca açık sahnede kalır."
     },

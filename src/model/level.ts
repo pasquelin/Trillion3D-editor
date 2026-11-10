@@ -339,6 +339,23 @@ export const MeshActor = ActorBase.extend({
     .describe(
       'An aeroplane: the flight model a dynamic body flies with when the aircraft mode plays it (maxThrust N, wingArea m², stallAngle degrees, agility, drag), each field absent the light aircraft’s; absent, it is no aeroplane',
     ),
+  skin: z
+    .object({
+      joints: z
+        .array(z.string())
+        .describe(
+          "Its bones (bone actor ids), in the order its geometry's joint indices name them",
+        ),
+      inverseBind: z
+        .array(z.number())
+        .describe(
+          "Sixteen numbers a bone, column-major: the inverse of the bone's place when the mesh was bound to it",
+        ),
+    })
+    .optional()
+    .describe(
+      'The bones a skinned mesh of a model open as a scene bends by, as glTF skins it: each vertex follows the bones its geometry names, as far as its weights say',
+    ),
 })
 
 export const LightActor = ActorBase.extend({
@@ -435,6 +452,12 @@ export const CameraActor = ActorBase.extend({
 })
 
 const GroupActor = ActorBase.extend({ kind: z.literal('group') })
+
+/**
+ * A bone of a model open as a scene: a joint node of its glTF skeleton, its transform its rest pose
+ * under its parent. The skinned meshes bend by it (`MeshActor.skin`), and an animation moves it.
+ */
+const BoneActor = ActorBase.extend({ kind: z.literal('bone') })
 
 /**
  * A spring arm: the boom the player's camera hangs from. What hangs under it stands at its socket —
@@ -733,6 +756,7 @@ export const Actor = z.discriminatedUnion('kind', [
   LightActor,
   CameraActor,
   GroupActor,
+  BoneActor,
   SpringArmActor,
   BodyCapsuleActor,
   PlayerStartActor,

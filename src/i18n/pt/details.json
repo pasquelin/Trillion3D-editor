@@ -5,6 +5,7 @@
       "light": "Luz",
       "camera": "Câmera",
       "group": "Grupo",
+      "bone": "Osso",
       "springArm": "Braço de mola",
       "bodyCapsule": "Cápsula",
       "playerStart": "Início do jogador",

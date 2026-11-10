@@ -5,6 +5,7 @@
       "light": "조명",
       "camera": "카메라",
       "group": "그룹",
+      "bone": "본",
       "springArm": "스프링 암",
       "bodyCapsule": "캡슐",
       "playerStart": "플레이어 시작 지점",
