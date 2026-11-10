@@ -23,9 +23,14 @@ import {
   mdiWeatherPouring,
 } from '@mdi/js'
 import type { ToolSections, SectionedTool } from '@/components/Toolbar/toolSections'
-import type { ArmedWorld, LandscapeTool } from '@/features/landscape/landscapeStore'
+import {
+  useLandscapeStore,
+  type ArmedWorld,
+  type LandscapeTool,
+} from '@/features/landscape/landscapeStore'
 import type { ReliefLayer, WorldLayer } from '@/model/world'
 import { sculptEditOf } from '@/shared/domain/reliefStroke'
+import { useLevelStore } from '@/stores/level'
 
 /**
  * The tool column in Landscape mode: the landscape tools in the studio's column, in place of
@@ -269,5 +274,18 @@ export function landscapeColumnFacts(
     scatters: layers.length - terrains.length,
     freeEdit: picked !== null,
     otherMask: mask !== undefined && mask !== 'painted',
+  }
+}
+
+/**
+ * The column's grey rule as the level and the brush stand now, for a gesture no column is drawn
+ * for (`editor.setMode` arming a section's tool): a landscape tool the level lacks something for.
+ */
+export function landscapeGreyNow(): (id: string) => boolean {
+  const layers = useLevelStore.getState().level?.world?.layers ?? []
+  const facts = landscapeColumnFacts(layers, useLandscapeStore.getState().armedWorld)
+  return id => {
+    const tool = landscapeToolOf(id)
+    return tool !== null && landscapeToolNeed(tool, facts) !== null
   }
 }

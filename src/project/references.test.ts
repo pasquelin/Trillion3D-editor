@@ -167,9 +167,14 @@ describe('what an asset weighs', () => {
   it('weighs a manifest outside a compiled cache as the file it is', async () => {
     const fs = project()
     await fs.write('Data/manifest.json', '{}')
+    // A `native` folder is no cache unless it is a model folder's, holding the manifest's.
+    await fs.write('native/full/manifest.json', '{}')
+    await fs.write('Props/native/manifest.json', '{}')
+    await fs.write('Rocks/native/a/b/manifest.json', '{}')
     const assets = await projectAssetsNow(fs)
 
     expect(assets.models).toEqual(['Models/Hero'])
     expect(assetBytes(assets, 'Data/manifest.json')).toBe(2)
+    expect(assetBytes(assets, 'Props/native/manifest.json')).toBe(2)
   })
 })

@@ -7,8 +7,18 @@ import { createActor, createComponent, emptyLevel, lightActor, meshActor } from 
 import type { Actor } from '@/model/level'
 import { closeLevel, openLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore, watchedFileSystem } from '@/stores/project'
-import { fireEvent, render, screen, waitFor, within } from '@/testing/library-fixtures'
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from '@/testing/library-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import userEvent from '@/testing/userEvent-fixtures'
+import { useActorFiles } from './actorFileRows'
 import { Outliner } from './Outliner'
 
 /** ↗ at the end of an Outliner row: the actor's files, opened by the actions that open them. */
@@ -32,6 +42,14 @@ const logo: Actor = {
   id: 'logo',
   material: { ...mesh.material, map: 'Models/Car.glb#images/2.png' },
 }
+/** A mesh wearing a picture compressed for the graphics card, which the image editor refuses. */
+const decal: Actor = {
+  ...meshActor('box', 'Decal'),
+  id: 'decal',
+  material: { ...mesh.material, map: 'Models/Car.glb#images/3.ktx2' },
+}
+const start: Actor = { ...createActor('playerStart', { name: 'PlayerStart' }), id: 'start' }
+const PAWN = 'Pawns/Runner.pawn.json'
 
 /** What each open action was asked: the editor's own are not the subject here. */
 const opened: string[] = []
@@ -66,10 +84,16 @@ beforeEach(() => {
         'Models/Car.glb': new Uint8Array(8),
         'Scripts/Path.ts': '',
         'Scripts/Spin.ts': '',
+        [PAWN]: '{}',
       }),
     ),
   })
-  openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [hero, crate, lamp, logo] })
+  const level = emptyLevel('Main')
+  openLevel('Scenes/Main.scene.json', {
+    ...level,
+    actors: [hero, crate, lamp, logo, decal, start],
+    settings: { ...level.settings, player: { ...level.settings.player, pawn: PAWN } },
+  })
 })
 
 afterEach(() => {
@@ -123,5 +147,53 @@ describe('the button that opens an actor’s file', () => {
     await within(row('Hero')).findByRole('button', { name: 'Ouvrir Hero' })
 
     expect(within(row('Lamp')).queryByRole('button', { name: /^Ouvrir/ })).toBeNull()
+  })
+
+  // Before the project's files are read: the game mode names the pawn a file.
+  it('offers a Player Start’s pawn at once, as its menu did', async () => {
+    render(<Outliner />)
+    const button = within(row('PlayerStart')).getByRole('button', { name: 'Ouvrir Runner' })
+
+    fireEvent.click(button)
+
+    await waitFor(() => expect(opened).toEqual([`files.open ${PAWN}`]))
+  })
+
+  it('offers no picture inside a model the image editor refuses', async () => {
+    render(<Outliner />)
+    await within(row('Logo')).findByRole('button', { name: 'Ouvrir Car.glb › 2' })
+
+    expect(within(row('Decal')).queryByRole('button', { name: /^Ouvrir/ })).toBeNull()
+  })
+
+  // One per row: going down the column raised a menu over each next row.
+  it('opens the list of several on a click, never as the pointer crosses it', async () => {
+    render(<Outliner />)
+    const button = await within(row('Crate')).findByRole('button', {
+      name: 'Ouvrir un fichier de l’acteur',
+    })
+
+    await userEvent.setup().hover(button)
+
+    expect(screen.queryAllByRole('menuitem', { name: /Ouvrir Spin/ })).toHaveLength(0)
+  })
+})
+
+describe('the files each row is handed', () => {
+  // A save, an autosave or a folder made changes no path: every memoised row stays as it is.
+  it('stays the same list while the project’s paths hold', async () => {
+    const { result } = renderHook(() => useActorFiles())
+    const files = () => result.current?.(crate)
+    await waitFor(() => expect(files()).toHaveLength(2))
+    const before = files()
+
+    const fs = useProjectStore.getState().fs
+    await act(async () => {
+      await fs?.write('Scripts/Path.ts', 'export {}')
+      await fs?.mkdir('Scripts')
+      await new Promise(resolve => setTimeout(resolve, 100))
+    })
+
+    expect(files()).toBe(before)
   })
 })

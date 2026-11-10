@@ -12,7 +12,7 @@ import type { TerrainEditLayer } from '@/model/world'
 import { addWorldLayer } from '@/model/worldEdits'
 import { reliefLayer, terrainEditLayer } from '@/shared/domain/world'
 import { useEditorStore } from '@/stores/editor'
-import { openLevel, useLevelStore } from '@/stores/level'
+import { closeLevelDocuments, openLevel } from '@/stores/level'
 import { sectionShown, useToolSections } from '@/stores/toolSections'
 import { runViewportTool } from './runViewportTool'
 import { ViewportModeControl } from './snap/ViewportModeControl'
@@ -36,7 +36,6 @@ const FOUND = {
   landscape: useLandscapeStore.getState(),
   sections: useToolSections.getState(),
   front: useFrontDocument.getState(),
-  level: useLevelStore.getState(),
 }
 
 // A scene's tab in front: the one that offers Landscape.
@@ -47,7 +46,8 @@ afterEach(() => {
   useLandscapeStore.setState(FOUND.landscape, true)
   useToolSections.setState(FOUND.sections, true)
   useFrontDocument.setState(FOUND.front, true)
-  useLevelStore.setState(FOUND.level, true)
+  // Closed, not put back: the store keeps the file's own copy aside, which a reset leaves behind.
+  closeLevelDocuments()
 })
 
 describe('a landscape tool of the column', () => {
@@ -202,7 +202,19 @@ describe('the Landscape column in sections', () => {
     expect(sources).toEqual(['mcp'])
   })
 
+  // Raise in hand, its terrain's edit layer gone: Raise is greyed, Ramp writes into none.
+  it('arms the section’s first tool the column lets work when it greys the one in hand', async () => {
+    openLevel('Scenes/Main.scene.json', terrainLevel([]))
+    await runAction('terrain.setBrush', { tool: 'raise', active: true }, 'mcp')
+
+    await runAction('editor.setMode', { mode: 'landscape', section: 'sculpt' }, 'ui')
+    await settled()
+
+    expect(litTool(useLandscapeStore.getState())).toBe('ramp')
+  })
+
   it('leaves in hand a tool the section holds, and Select in every section', async () => {
+    openLevel('Scenes/Main.scene.json', terrainLevel([terrainEditLayer({ id: 'e1' })]))
     await runAction('terrain.setBrush', { tool: 'smooth', active: true }, 'mcp')
     await runAction('editor.setMode', { mode: 'landscape', section: 'sculpt' }, 'ui')
     expect(litTool(useLandscapeStore.getState())).toBe('smooth')

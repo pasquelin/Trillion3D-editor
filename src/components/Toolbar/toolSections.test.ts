@@ -75,6 +75,13 @@ describe('the tool a section shown puts in hand', () => {
     expect(toolOfSection('landscape', 'paint', 'select', none)).toBeUndefined()
   })
 
+  // Raise in hand, its terrain's edit layer gone: the column greys it, Ramp writes none.
+  it('is the section’s first tool the column lets work when it greys the one held', () => {
+    const editing = new Set(['raise', 'erase', 'smooth', 'flatten'])
+    expect(toolOfSection('landscape', 'sculpt', 'raise', id => editing.has(id))).toBe('ramp')
+    expect(toolOfSection('landscape', 'sculpt', 'raise', () => true)).toBe('select')
+  })
+
   // Raise in hand, a terrain with no edit layer: Paint mask is greyed, Paint ground is not.
   it('skips a tool the column greys', () => {
     expect(toolOfSection('landscape', 'paint', 'raise', id => id === 'paint')).toBe('paintGround')
