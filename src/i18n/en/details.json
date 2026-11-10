@@ -39,10 +39,29 @@
       "sceneLights": "Lights",
       "background": "Backdrop colour",
       "gravity": "Gravity (m/s²)",
-      "player": "Player",
       "walkSpeed": "Walk speed (m/s)",
       "jumpSpeed": "Jump speed (m/s)",
       "jumps": "Jump count",
+      "playerMode": "Player",
+      "playerModeHint": "How this scene is played: a walking body seen through its eyes, from behind or from above, or a machine driven or flown.",
+      "playerModes": {
+        "firstPerson": "First person",
+        "thirdPerson": "Third person",
+        "topDown": "Top down",
+        "vehicle": "Vehicle",
+        "aircraft": "Aircraft"
+      },
+      "pawn": "Driven actor",
+      "pawnNone": "None",
+      "pawnHint": "The mesh the player drives or flies. Its physics must be dynamic, or it does not move.",
+      "gui": "Interface",
+      "guiNone": "None",
+      "guiMany": "{{number}} interfaces",
+      "guiHint": "The interface drawn over the game from the start: a HUD, a menu. Scripts open others with game.ui.open, and the interface editor stacks several.",
+      "controls": "Controls",
+      "controlsBuiltIn": "Default",
+      "controlsHint": "The player’s key map, active at the start, in place of the built-in keys (WASD or the arrows, space to jump). The other maps of the Controls folder stay available to scripts.",
+      "inheritHint": "While the scene chooses none, it is the project’s value (the Project part of this panel): changing it here makes it this scene’s own, and ↺ gives it back to the project.",
       "killZ": "Fall limit (m)",
       "skyParts": {
         "atmosphere": "Atmosphere",
@@ -336,6 +355,16 @@
     },
     "constraintNone": "None",
     "constraintWorld": "The world",
+    "changeScene": {
+      "title": "Change scene",
+      "none": "None",
+      "scene": "Scene",
+      "sceneHint": "The scene the player is taken to as they enter this volume, like a door into a house. None: the volume only tells scripts.",
+      "start": "Arrival point",
+      "startMissing": "{{name}} (not found)",
+      "namedStart": "Default",
+      "startHint": "The Player Start they arrive at in that scene, by its label. Default: the one the scene names, else its first."
+    },
     "sixDofAxes": {
       "x": "Slides along X",
       "y": "Slides along Y",
@@ -525,6 +554,7 @@
       "buildRow": "Scene HLOD",
       "buildRunning": "A build is already running: the line at the bottom of the screen shows how far it has got.",
       "builtUpToDate": "The HLODs are up to date. Change a distance or move a building to rebuild them."
-    }
+    },
+    "fileMissing": "{{name}} (missing)"
   }
 }

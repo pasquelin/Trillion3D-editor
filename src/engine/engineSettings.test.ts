@@ -1,7 +1,8 @@
 import type { World } from 'trillion3d'
 import { describe, expect, it } from 'vitest'
-import type { EngineSchema } from './engineSchema'
-import { applyEngineSettings } from './engineSettings'
+import shipped from '../../public/engine/schema.json'
+import { SettingsSchema, type EngineSchema } from './engineSchema'
+import { applyEngineSettings, noteEngineSettings } from './engineSettings'
 
 const SCHEMA = {
   families: [],
@@ -116,5 +117,103 @@ describe('applyEngineSettings', () => {
     writes.length = 0
     applyEngineSettings(world, schema, { values: {} })
     expect(writes).toEqual([])
+  })
+
+  /** A world recording what is written of its quality and its live physics. */
+  function recordingWorld() {
+    const calls: string[] = []
+    const world = {
+      quality: {
+        set(group: string, level: string) {
+          calls.push(`group ${group} ${level}`)
+        },
+        set preset(name: string) {
+          calls.push(`preset ${name}`)
+        },
+        set resolution(value: unknown) {
+          calls.push(`resolution ${JSON.stringify(value)}`)
+        },
+      },
+      physics: {
+        gravity: null,
+        set simulationRange(value: unknown) {
+          calls.push(`physics simulationRange ${String(value)}`)
+        },
+      },
+    } as unknown as World // a stand-in recording the members the call writes
+    return { world, calls }
+  }
+
+  /** A game's world, which is given the live physics fields. */
+  const GAME = { physics: true }
+
+  const PHYSICS_SCHEMA = {
+    ...SCHEMA,
+    objects: { physicsWorld: { simulationRange: { type: 'number', defaultText: 'null' } } },
+  } as unknown as EngineSchema // only the physics world's defaults are read
+
+  it('gives the preset, a group and a live physics field the next settings leave out back to the engine', () => {
+    const { world, calls } = recordingWorld()
+    applyEngineSettings(
+      world,
+      PHYSICS_SCHEMA,
+      {
+        quality: { preset: 'max', groups: { shadows: 'low' } },
+        physics: { simulationRange: 40, gravity: 9 },
+      },
+      GAME,
+    )
+    calls.length = 0
+    applyEngineSettings(world, PHYSICS_SCHEMA, {}, GAME)
+    expect(calls).toEqual(['preset auto', 'group shadows preset', 'physics simulationRange null'])
+    calls.length = 0
+    applyEngineSettings(world, PHYSICS_SCHEMA, {}, GAME)
+    expect(calls).toEqual([])
+  })
+
+  it('knows what a world was made with, writes only its live physics, and gives it back when left out', () => {
+    const { world, calls } = recordingWorld()
+    noteEngineSettings(world, {
+      quality: { preset: 'smooth', resolution: { mode: 'native', scale: 0.5 } },
+      physics: { simulationRange: 40, step: 0.01 },
+    })
+    // `createWorld` took the rest; a field read only at creation is no live member.
+    expect(calls).toEqual(['physics simulationRange 40'])
+    calls.length = 0
+    applyEngineSettings(world, PHYSICS_SCHEMA, {}, GAME)
+    expect(calls).toEqual([
+      'preset auto',
+      'physics simulationRange null',
+      'resolution {"mode":"native","standard":true}',
+    ])
+  })
+
+  it('reports a physics field the world has no live member for, and leaves the ones read at creation', () => {
+    const { world } = recordingWorld()
+    expect(noteEngineSettings(world, { physics: { step: 0.01, drag: 2 } })).toEqual([
+      "physics.drag: not a live field of the world's physics",
+    ])
+    expect(applyEngineSettings(world, PHYSICS_SCHEMA, { physics: { drag: 2 } }, GAME)).toEqual([
+      "physics.drag: not a live field of the world's physics",
+    ])
+  })
+
+  it("tells the editor's world no physics: it simulates nothing", () => {
+    const { world, calls } = recordingWorld()
+    expect(
+      applyEngineSettings(world, PHYSICS_SCHEMA, { physics: { simulationRange: 40, drag: 2 } }),
+    ).toEqual([])
+    expect(calls).toEqual([])
+  })
+})
+
+describe('the part of the schema a game writes settings by', () => {
+  it('reads from the schema the engine ships', () => {
+    expect(SettingsSchema.safeParse(shipped).success).toBe(true)
+  })
+
+  it('refuses a file cut short or of another kind', () => {
+    expect(SettingsSchema.safeParse({ families: 'film' }).success).toBe(false)
+    expect(SettingsSchema.safeParse(null).success).toBe(false)
   })
 })

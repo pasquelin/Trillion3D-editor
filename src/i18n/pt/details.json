@@ -39,10 +39,29 @@
       "sceneLights": "Luzes",
       "background": "Cor do fundo",
       "gravity": "Gravidade (m/s²)",
-      "player": "Jogador",
       "walkSpeed": "Velocidade de caminhada (m/s)",
       "jumpSpeed": "Força do salto (m/s)",
       "jumps": "Número de saltos",
+      "playerMode": "Jogador",
+      "playerModeHint": "Como esta cena é jogada: um corpo que anda, visto pelos próprios olhos, por trás ou de cima, ou uma máquina que se dirige ou se pilota.",
+      "playerModes": {
+        "firstPerson": "Primeira pessoa",
+        "thirdPerson": "Terceira pessoa",
+        "topDown": "Vista de cima",
+        "vehicle": "Veículo",
+        "aircraft": "Avião"
+      },
+      "pawn": "Ator pilotado",
+      "pawnNone": "Nenhum",
+      "pawnHint": "A malha que o jogador dirige ou pilota. A física dela precisa ser dinâmica, senão ela não se move.",
+      "gui": "Interface",
+      "guiNone": "Nenhuma",
+      "guiMany": "{{number}} interfaces",
+      "guiHint": "A interface desenhada sobre o jogo desde o início: um HUD, um menu. Os scripts abrem outras com game.ui.open, e o editor de interface sobrepõe várias.",
+      "controls": "Comandos",
+      "controlsBuiltIn": "Padrão",
+      "controlsHint": "O mapa de comandos do jogador, ativo no início, no lugar das teclas integradas (WASD ou setas, espaço para saltar). Os outros mapas da pasta Controls continuam disponíveis para os scripts.",
+      "inheritHint": "Enquanto a cena não escolhe nenhum, vale o valor do projeto (parte Projeto deste painel): alterá-lo aqui o torna próprio desta cena, e ↺ o devolve ao projeto.",
       "killZ": "Limite de queda (m)",
       "skyParts": {
         "atmosphere": "Atmosfera",
@@ -336,6 +355,16 @@
     },
     "constraintNone": "Nenhum",
     "constraintWorld": "O mundo",
+    "changeScene": {
+      "title": "Mudar de cena",
+      "none": "Nenhuma",
+      "scene": "Cena",
+      "sceneHint": "A cena para a qual o jogador é levado ao entrar neste volume, como uma porta que leva a uma casa. Nenhuma: o volume apenas avisa os scripts.",
+      "start": "Ponto de chegada",
+      "startMissing": "{{name}} (não encontrado)",
+      "namedStart": "Padrão",
+      "startHint": "O Início do jogador onde ele chega nesta cena, pelo seu rótulo. Padrão: o que a cena indica, senão o primeiro."
+    },
     "sixDofAxes": {
       "x": "Desliza em X",
       "y": "Desliza em Y",
@@ -525,6 +554,7 @@
       "buildRow": "HLOD da cena",
       "buildRunning": "Já há uma geração em andamento: a linha na parte de baixo da tela mostra o progresso.",
       "builtUpToDate": "Os HLOD estão atualizados. Mude uma distância ou mova um prédio para poder regenerá-los."
-    }
+    },
+    "fileMissing": "{{name}} (não encontrado)"
   }
 }

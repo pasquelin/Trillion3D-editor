@@ -29,9 +29,6 @@ import {
 } from '@/stores/bindings'
 import { useEditorStore, writeLog } from '@/stores/editor'
 import { useProjectStore } from '@/stores/project'
-import { basename } from '@/vfs/types'
-import { splitName } from '@/features/content/fileOps'
-import { useProjectAssets } from '@/hooks/useProjectAssets'
 import { CONCURRENCY_RULES, groupSettingsOf, MIX_GROUPS, type MixGroup } from '@/model/sound'
 import { mcpCommand, mcpConfig } from './mcpConnection'
 import type { SettingDescriptor, SettingOption, SettingSource } from './settingDescriptor'
@@ -86,19 +83,6 @@ function customNavigation<K extends keyof CustomNavigation>(part: K): SettingSou
 }
 
 const isLanguagePreference = (value: unknown) => LANGUAGE_PREFERENCES.find(one => one === value)
-
-/** The scene files of the open project, by path, named as the Content Browser names them. */
-function useProjectLevels(): readonly SettingOption[] {
-  const paths = useProjectAssets('level')
-  return useMemo(
-    () =>
-      paths.map(path => ({
-        value: path,
-        label: splitName(basename(path))[0],
-      })),
-    [paths],
-  )
-}
 
 /** The engine's diagnostic views this GPU can draw, in the viewport's own words. */
 function useDiagnosticViews(): readonly SettingOption[] {
@@ -237,20 +221,6 @@ export const SETTING_REGISTRY: readonly SettingDescriptor[] = [
       fallback: undefined,
       noDefault: true,
       target: { action: 'project.update', input: {}, field: ['description'] },
-    },
-  },
-  {
-    path: 'project.startLevel',
-    kind: 'choice',
-    section: 'project',
-    titleKey: 'settings.startLevel.title',
-    helpKey: 'settings.startLevel.help',
-    useOptions: useProjectLevels,
-    source: {
-      useStored: () => useProjectStore(state => state.project?.startLevel),
-      fallback: undefined,
-      noDefault: true,
-      target: { action: 'project.update', input: {}, field: ['startLevel'] },
     },
   },
   {

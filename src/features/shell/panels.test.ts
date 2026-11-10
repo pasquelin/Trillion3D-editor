@@ -233,6 +233,18 @@ describe('the panels a tab in front uses', () => {
     expect(offered(gui)).not.toContain('place')
   })
 
+  it('offers the game mode with the scene, in the right column, never with a model or a script', () => {
+    expect(offered(level)).toContain('gameMode')
+    expect(placeOf(level, 'gameMode')).toBe('right')
+    const sequence: PanelState = { documentKind: 'levelSequence', materialType: null }
+    expect(offered(sequence)).toContain('gameMode')
+    const model: PanelState = { documentKind: 'model', materialType: null }
+    expect(offered(model)).not.toContain('gameMode')
+    expect(offered(script)).not.toContain('gameMode')
+    useFrontDocument.setState({ id: 'code:Scripts/Game.ts' })
+    expect(() => revealPanel('gameMode')).toThrow(/the level/)
+  })
+
   it('gives a material its preview over Details, its palette and its statistics', () => {
     expect(offered(material)).toEqual(expect.arrayContaining(['preview', 'palette', 'stats']))
     expect(offered(material)).not.toContain('place')

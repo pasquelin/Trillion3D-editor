@@ -1,7 +1,7 @@
 import type { PlayerHandle, Vec3 } from '@game'
 import type { Object3D, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import type { ActorOf, Level, PlayCamera } from '@/model/level'
+import { isOnFoot, type ActorOf, type Level, type PlayCamera } from '@/model/level'
 import { isMesh, isUnder } from './actors'
 import type { WalkerReading } from './animation/modelAnimator'
 import { createArmProbe, follow } from './armProbe'
@@ -14,6 +14,7 @@ import { applyLens, cameraFor, lensOf } from './lens'
 import { pawnRig } from './pawnRig'
 import { startOverNothing } from '@/model/playerGround'
 import { playerStartOf } from '@/model/playerStart'
+import type { PlayedLevel } from './gameSettings'
 
 /**
  * Who looks at the game. In vehicle and aircraft modes, the pawn the settings name, driven or
@@ -60,7 +61,7 @@ export const TOP_DOWN_PITCH = -60
 export function createPlayerRig(
   engine: Engine,
   world: World,
-  level: Level,
+  level: PlayedLevel,
   objectOf: (id: string) => Object3D | null,
   controls: RigControls,
 ): PlayerRig {
@@ -69,7 +70,7 @@ export function createPlayerRig(
     (actor): actor is ActorOf<'camera'> => actor.kind === 'camera',
   )
   const shot = cameras.find(camera => camera.main) ?? cameras[0]
-  if (mode === 'vehicle' || mode === 'aircraft') {
+  if (!isOnFoot(mode)) {
     const actor = level.actors.find(one => one.name === pawn)
     const body = actor ? objectOf(actor.id) : null
     const rig =
@@ -108,7 +109,7 @@ function lookOf(q: { x: number; y: number; z: number; w: number }): Vec3 {
 function characterRig(
   engine: Engine,
   world: World,
-  level: Level,
+  level: PlayedLevel,
   marker: Object3D | null,
   start: ActorOf<'playerStart'>,
   { input, intents, info }: RigControls,
@@ -116,7 +117,7 @@ function characterRig(
   const { camera } = world
   const controls = world.controls
   const player = level.settings.player
-  const mode = player.mode ?? 'firstPerson'
+  const { mode } = player
   const outside = mode === 'thirdPerson' || mode === 'topDown'
   controls.kind = 'character'
   // Seen from outside, the rig steps the body itself: the camera it draws through is not the eye.

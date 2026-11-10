@@ -39,10 +39,29 @@
       "sceneLights": "Ánh sáng",
       "background": "Màu nền",
       "gravity": "Trọng lực (m/s²)",
-      "player": "Người chơi",
       "walkSpeed": "Tốc độ đi bộ (m/s)",
       "jumpSpeed": "Tốc độ nhảy (m/s)",
       "jumps": "Số lần nhảy",
+      "playerMode": "Người chơi",
+      "playerModeHint": "Cách chơi cảnh này: một nhân vật đi bộ nhìn qua mắt nó, từ phía sau hoặc từ trên cao, hoặc một cỗ máy được lái hay được điều khiển bay.",
+      "playerModes": {
+        "firstPerson": "Góc nhìn thứ nhất",
+        "thirdPerson": "Góc nhìn thứ ba",
+        "topDown": "Nhìn từ trên xuống",
+        "vehicle": "Phương tiện",
+        "aircraft": "Máy bay"
+      },
+      "pawn": "Actor được điều khiển",
+      "pawnNone": "Không có",
+      "pawnHint": "Lưới mà người chơi lái hoặc điều khiển bay. Vật lý của nó phải là động, nếu không nó sẽ không di chuyển.",
+      "gui": "Giao diện",
+      "guiNone": "Không có",
+      "guiMany": "{{number}} giao diện",
+      "guiHint": "Giao diện được vẽ đè lên trò chơi ngay từ đầu: một HUD, một menu. Các script mở giao diện khác bằng game.ui.open, và trình chỉnh sửa giao diện xếp chồng nhiều giao diện lên nhau.",
+      "controls": "Điều khiển",
+      "controlsBuiltIn": "Mặc định",
+      "controlsHint": "Sơ đồ phím của người chơi, hoạt động ngay từ đầu, thay cho các phím có sẵn (WASD hoặc phím mũi tên, phím cách để nhảy). Các sơ đồ khác trong thư mục Controls vẫn dùng được cho script.",
+      "inheritHint": "Khi cảnh chưa chọn cái nào, giá trị này là của dự án (phần Dự án của bảng này). Đổi ở đây sẽ làm nó thành riêng của cảnh này; ↺ trả nó về cho dự án.",
       "killZ": "Ngưỡng rơi (m)",
       "skyParts": {
         "atmosphere": "Khí quyển",
@@ -336,6 +355,16 @@
     },
     "constraintNone": "Không",
     "constraintWorld": "Thế giới",
+    "changeScene": {
+      "title": "Đổi cảnh",
+      "none": "Không có",
+      "scene": "Cảnh",
+      "sceneHint": "Cảnh mà người chơi được đưa tới khi bước vào khối này, như một cánh cửa dẫn vào nhà. Không có: khối chỉ báo cho script biết.",
+      "start": "Điểm đến",
+      "startMissing": "{{name}} (không tìm thấy)",
+      "namedStart": "Mặc định",
+      "startHint": "Điểm xuất phát người chơi nơi họ đến trong cảnh này, theo nhãn của nó. Mặc định: điểm mà cảnh chỉ định, nếu không thì điểm đầu tiên."
+    },
     "sixDofAxes": {
       "x": "Trượt theo X",
       "y": "Trượt theo Y",
@@ -525,6 +554,7 @@
       "buildRow": "HLOD của cảnh",
       "buildRunning": "Một lần tạo đang chạy: dòng ở cuối màn hình cho biết tiến độ.",
       "builtUpToDate": "HLOD đã được cập nhật. Hãy đổi một khoảng cách hoặc di chuyển một tòa nhà để tạo lại."
-    }
+    },
+    "fileMissing": "{{name}} (không tìm thấy)"
   }
 }
