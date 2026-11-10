@@ -50,8 +50,6 @@ type Running = {
   pool: Pool | null
   retired: { handle: ParticleHandle; until: number }[]
   seed: number
-  /** Bursts fired lately, for the estimate of particles alive. */
-  fired: { at: number; count: number }[]
   /** Its own: an interval shared by the emitters would only ever let the first one follow. */
   lastPooled: number
 }
@@ -68,7 +66,7 @@ export type EmitterSnapshot = {
   bursts: readonly { time: number; count: number }[]
   /** Pools it is drawn by now, retired ones included. */
   pools: number
-  /** Particles alive, estimated from the rate and the bursts (the engine reads none back). */
+  /** Particles alive, as the engine last counted them on the GPU, a few images late. */
   alive: number
 }
 
@@ -166,7 +164,7 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
   /** The same emitters in the order their pools are made: the file's order is the author's. */
   let drawn: Running[] = []
   let active = false
-  /** A paused game's: the engine's pools spawn on the world's frames, which a pause does not stop. */
+  /** A paused game's: its pools stand still (`paused`), what they hold drawn as it stands. */
   let held = false
   let now = 0
   /** When spawning stopped for good: deactivated, or every emitter's loops done. */
@@ -184,7 +182,6 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
     // On the id too, or two emitters on one seed (`newEmitter`'s default) fly the same directions
     // and hide each other.
     seed: ((plan.seed ?? Math.floor(random() * 2 ** 31)) + numberOf(plan.id)) >>> 0,
-    fired: [],
     lastPooled: Number.NEGATIVE_INFINITY,
   })
 
@@ -227,6 +224,7 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
         seed: running.seed,
         rate: 0,
         active: false,
+        paused: held,
       })
       const { capacity } = plan
       const placed = { plan, matrix: Array.from(matrix), scale: frame.scale }
@@ -267,7 +265,6 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
     const pool = running.pool
     if (count <= 0 || !pool) return
     safely(() => pool.handle.burst(count))
-    running.fired.push({ at: now, count: Math.min(count, pool.capacity) })
   }
 
   /** Moves the emitter's clock by `dt`, firing the bursts it passes and ending its loops. */
@@ -391,7 +388,12 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
     hold(next: boolean) {
       if (held === next) return
       held = next
-      for (const running of runnings) spawnNow(running)
+      for (const running of runnings) {
+        // Its particles in flight stand still too, retiring ones included, as a paused game's do.
+        for (const handle of [running.pool?.handle, ...running.retired.map(one => one.handle)])
+          if (handle) safely(() => handle.update({ paused: next }))
+        spawnNow(running)
+      }
     },
     /** Every particle gone at once, and spawning stopped. */
     kill() {
@@ -422,8 +424,6 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
         else if (active && !running.done) reconcile(running, matrix)
         if (active) advance(running, dt)
         spawnNow(running)
-        const window = (running.plan.lifetime[0] + running.plan.lifetime[1]) / 2
-        running.fired = running.fired.filter(one => now - one.at < window)
       }
       if (active && quietSince === null && runnings.every(running => running.done)) quietSince = now
       // Nothing spawns any more and the last particle is dead: the pools go back to the engine.
@@ -447,9 +447,6 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
     snapshot(): EmitterSnapshot[] {
       return runnings.map(running => {
         const { plan } = running
-        const window = (plan.lifetime[0] + plan.lifetime[1]) / 2
-        const steady = (running.pool?.rate ?? 0) * window
-        const bursts = running.fired.reduce((sum, one) => sum + one.count, 0)
         return {
           id: plan.id,
           name: plan.name,
@@ -460,7 +457,10 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
           delay: plan.loop.delay,
           bursts: plan.bursts,
           pools: (running.pool ? 1 : 0) + running.retired.length,
-          alive: Math.min(plan.capacity, Math.round(steady + bursts)),
+          alive: [running.pool, ...running.retired].reduce(
+            (sum, one) => sum + (one?.handle.alive ?? 0),
+            0,
+          ),
         }
       })
     },

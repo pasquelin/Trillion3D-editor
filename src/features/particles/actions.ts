@@ -293,7 +293,7 @@ const PREVIEW_ACTIONS: ActionDef[] = [
     name: 'particleSystem.preview',
     title: 'actions.particleSystem.preview',
     description:
-      "Drives the live preview of a particle system's tab (it changes no file): restart (every particle gone, every loop from its start), activate (spawning again), deactivate (spawning stops, the particles alive finish), burst (count particles now in every emitter, or in emitter). Returns each emitter's loop time, loop count, pools and estimated particles alive. The tab must be open.",
+      "Drives the live preview of a particle system's tab (it changes no file): restart (every particle gone, every loop from its start), activate (spawning again), deactivate (spawning stops, the particles alive finish), burst (count particles now in every emitter, or in emitter). Returns each emitter's loop time, loop count, pools and particles alive (the GPU's count, a few frames late). The tab must be open.",
     input: z.object({
       path: PATH,
       command: z.enum(PREVIEW_COMMANDS).optional().describe('Absent: only reads the state'),

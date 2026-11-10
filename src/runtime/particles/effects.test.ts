@@ -54,6 +54,9 @@ function fakeWorld() {
           return {
             update: (patch: ParticleSpawn) => void (pool.spawning = patch.active ?? pool.spawning),
             burst() {},
+            advance() {},
+            restart() {},
+            alive: 0,
             dispose: () => void (pool.disposed = true),
           }
         },
