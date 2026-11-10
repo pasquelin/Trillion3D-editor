@@ -1,4 +1,4 @@
-import type { LoadedModel, Material, Mesh, Object3D } from 'trillion3d'
+import type { Geometry, LoadedModel, Material, Mesh, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { parentsFirst } from '@/model/hierarchy'
 import type { Actor, ActorOf, Level } from '@/model/level'
@@ -17,7 +17,6 @@ import {
   type AssetSource,
   type BuildOptions,
 } from './build'
-import { drawable, dressMesh, type Look } from './dress'
 import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
 import { releaseDetachedMaterials, unwearMaterialFile } from './materialFiles'
@@ -104,8 +103,9 @@ function shapeKey(actor: Actor): string {
 /**
  * Keeps engine objects in step with a level: an actor added is built, one moved is moved, one
  * removed is taken away, and one edited is redrawn as `drawnChange` says — its values written in
- * place, a mesh's new geometry or material put on, or a new object, the last two only once the
- * world can draw them (`options.ready`), what was drawn kept until then. The editor calls `sync`
+ * place, a mesh's new geometry or material put on it (the engine draws the old look until the new
+ * one is ready), or a new object, put in place of the old one once the world draws it
+ * (`options.ready`). The editor calls `sync`
  * after every edit; a game calls it once. Objects hang under `root`, parented as the actors are.
  */
 export function createLevelSync(
@@ -144,7 +144,12 @@ export function createLevelSync(
     })
   }
 
-  const dress = (mesh: Mesh, look: Look) => dressMesh(engine, mesh, look, options.ready, tell)
+  /** A new look on the mesh itself: the engine keeps drawing the old one until the new is ready. */
+  const dress = (mesh: Mesh, look: { geometry?: Geometry; material?: Material }) => {
+    if (look.geometry) mesh.geometry = look.geometry
+    if (look.material) mesh.material = look.material
+    tell()
+  }
 
   /**
    * A mesh's geometry brought to what places its maps, when that changed: its own material or the
@@ -253,7 +258,8 @@ export function createLevelSync(
     object.visible = false
     ;(entry.object.parent ?? root).add(object)
     track(
-      Promise.all([load, drawable(ready)]).then(() => {
+      // A world that fails to answer still lets the new object in, as a game would build it.
+      Promise.all([load, ready().catch(() => undefined)]).then(() => {
         // Overtaken by a newer one — a picture painted twice: it lands in its place, not this one.
         if (entry.turn !== turn) {
           object.removeFromParent()
@@ -322,10 +328,9 @@ export function createLevelSync(
         if (entry.own !== made.material) entry.stale.set(made.material, made.slots)
         return sweep(entry, mesh)
       }
-      dressMesh(engine, mesh, { material: made.material }, options.ready, () => {
-        sweep(entry, mesh)
-        tell()
-      })
+      mesh.material = made.material
+      sweep(entry, mesh)
+      tell()
     })
   }
 

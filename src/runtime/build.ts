@@ -8,7 +8,6 @@ import { isMaterialPath } from '@/model/materialAsset'
 import { isMesh } from './actors'
 import { apartFields, keepApart } from './apartShare'
 import { applyLightFields, applyMaterialFields } from './declaredFields'
-import { dressMesh, type Readiness } from './dress'
 import { engineGeometry, heldGeometry } from './geometryBlocks'
 import { wearLightFunction, wearMaterialFile } from './materialFiles'
 import { lightParameters, lightValues } from './lightParams'
@@ -184,9 +183,9 @@ function lightOf(engine: Engine, actor: ActorOf<'light'>): Light {
 export type BuildOptions = {
   /** The editor draws what a game never shows: triggers, player starts, cameras. */
   editor: boolean
-  /** The world's word that it draws what was put in it: a mesh then keeps its look until the new
-   *  one is drawable (`dress.ts`). A game, built before it draws, has none. */
-  ready?: Readiness
+  /** Settles once the world draws what was put in it: a rebuilt object takes the old one's place
+   *  then (`levelSync.ts`). A game, built before it draws, has none. */
+  ready?: () => Promise<void>
   /** What a material file a mesh wears says of where its maps go, at each read: `null`, nothing. */
   placedByFile?: (mesh: Mesh, placement: UvPlacement | null) => void
 }
@@ -255,8 +254,9 @@ function applyOverrides(object: Object3D, actor: Actor) {
 }
 
 /**
- * The material file a mesh actor names, put on as each build of it lands (once drawable, given
- * `ready`), kept apart in the editor; the mesh's own material shows until the first. Where the
+ * The material file a mesh actor names, put on as each build of it lands, kept apart in the
+ * editor; the mesh's own material shows until the first, the engine drawing it until the new one
+ * is ready. Where the
  * file places its maps it speaks for the mesh's geometry, each time it is read: told to whoever
  * keeps the mesh in step, or written at once on a mesh no one does (a spawned one).
  */
@@ -279,7 +279,9 @@ export function wearActorFile(
     actor.materialFile,
     actor.shape === 'plane',
     assets,
-    material => dressMesh(engine, mesh, { material }, options.ready),
+    material => {
+      mesh.material = material
+    },
     options.editor,
     surface => placed(mesh, placesItsMaps(surface) ? uvPlacement(surface) : null),
   )
