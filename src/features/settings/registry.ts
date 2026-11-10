@@ -17,7 +17,7 @@ import { LANGUAGE_PREFERENCES, LANGUAGES } from '@shared/i18n/languages'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { useLanguagePreference } from '@/hooks/useLanguagePreference'
 import { i18n, setLanguagePreference } from '@/i18n/i18n'
-import { setBridgeWanted } from '@/mcp/bridgeClient'
+import { bridgeByDefault, setBridgeWanted } from '@/mcp/bridgeClient'
 import { useSettings } from '@/stores/appearance'
 import {
   BOOST_FACTOR,
@@ -409,17 +409,17 @@ export const SETTING_REGISTRY: readonly SettingDescriptor[] = [
     },
   },
   {
-    // On the published site, the page looks for the visitor's bridge only once this is on. A
-    // local page always looks, so the line is not drawn there.
+    // Whether the page looks for a bridge on this machine. The AI status in the status line flips
+    // the same choice, through the same action.
     path: 'mcp.connect',
     kind: 'boolean',
     section: 'mcp',
     titleKey: 'help.mcp.connect',
     helpKey: 'help.mcp.connectHelp',
-    shownWhen: 'published',
     source: {
       useStored: () => useEditorStore(state => state.bridge !== 'disabled'),
-      fallback: false,
+      // What the page does untold: a local page looks, the published site does not.
+      fallback: bridgeByDefault(),
       ...ownLine('mcp.connect', value => setBridgeWanted(value === true)),
     },
   },

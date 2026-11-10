@@ -11,7 +11,6 @@ import { askConfirm } from '@/features/shell/dialogStore'
 import { CLICKABLE } from '@/helpers/appRegion'
 import { cn } from '@/helpers/cn'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
-import { isLocalPage } from '@/mcp/bridgeClient'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { isSettingsDraftDirty, useSettingsDraft } from '@/stores/settingsDraft'
@@ -86,8 +85,7 @@ export function SettingsWindow({ section, asked, onClose }: Props) {
   const found = useMemo(
     () =>
       matchSettings(query, t, hasProject ? fields : [], schema?.quality.groups ?? []).filter(
-        hit =>
-          hit.kind !== 'setting' || isShown(hit.descriptor, { hasProject, local: isLocalPage() }),
+        hit => hit.kind !== 'setting' || isShown(hit.descriptor, hasProject),
       ),
     [query, t, fields, hasProject, schema],
   )

@@ -28,11 +28,14 @@
     "bridge": {
       "off": "AI未接続",
       "connecting": "MCPブリッジに接続中…",
-      "connected": "AI接続済み"
+      "connected": "AI接続済み",
+      "disabled": "AI: ブリッジ オフ"
     },
     "bridgeOpen": "AI接続の状態",
     "bridgeOpenHint": "MCPブリッジの状態と、AIの最後のアクションを表示します",
     "bridgeLooking": "このコンピューターでMCPブリッジを検索中…",
+    "bridgeStopped": "エディターは MCP ブリッジを探していません。AI から操作することはできません。",
+    "bridgeSwitchHint": "オンにすると、エディターはこのコンピューター上の MCP ブリッジを、すぐに、またタブに戻るたびに探します。オフにすると探すのをやめ、ブラウザーのコンソールに接続失敗が出なくなります。「設定 › アクセス方法（MCP）」と同じ設定です。",
     "lastAction": "AIの最後のアクション：{{action}}、{{when}}",
     "noAction": "AIはまだこのタブで何もしていません。",
     "readoutFps": "{{fps}} FPS",

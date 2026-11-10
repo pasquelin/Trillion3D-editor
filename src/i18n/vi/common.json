@@ -28,11 +28,14 @@
     "bridge": {
       "off": "Chưa kết nối AI",
       "connecting": "Đang kết nối tới cầu nối MCP…",
-      "connected": "Đã kết nối AI"
+      "connected": "Đã kết nối AI",
+      "disabled": "AI: cầu nối đã tắt"
     },
     "bridgeOpen": "Trạng thái kết nối AI",
     "bridgeOpenHint": "Hiển thị trạng thái cầu nối MCP và hành động gần đây nhất của AI",
     "bridgeLooking": "Đang tìm cầu nối MCP trên máy tính này…",
+    "bridgeStopped": "Trình chỉnh sửa không tìm cầu nối MCP: không AI nào có thể điều khiển nó.",
+    "bridgeSwitchHint": "Khi bật, trình chỉnh sửa tìm cầu nối MCP trên máy tính này, ngay lập tức và mỗi khi bạn quay lại thẻ này. Khi tắt, nó ngừng tìm: không còn kết nối lỗi trong bảng điều khiển của trình duyệt. Cùng một cài đặt với Cài đặt › Điểm truy cập (MCP).",
     "lastAction": "Hành động gần nhất của AI: {{action}}, {{when}}",
     "noAction": "AI chưa làm gì trong thẻ này.",
     "readoutFps": "{{fps}} FPS",

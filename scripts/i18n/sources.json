@@ -1185,11 +1185,14 @@
    "bridge": {
     "off": "de5cd9",
     "connecting": "9dfc29",
-    "connected": "8dc535"
+    "connected": "8dc535",
+    "disabled": "d752df"
    },
    "bridgeOpen": "f42996",
    "bridgeOpenHint": "9daa06",
    "bridgeLooking": "655f10",
+   "bridgeStopped": "b93ef1",
+   "bridgeSwitchHint": "abaa78",
    "lastAction": "379f66",
    "noAction": "441091",
    "readoutFps": "cd8d7e",

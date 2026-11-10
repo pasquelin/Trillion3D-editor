@@ -28,11 +28,14 @@
     "bridge": {
       "off": "Keine KI verbunden",
       "connecting": "Verbindung zur MCP-Brücke…",
-      "connected": "KI verbunden"
+      "connected": "KI verbunden",
+      "disabled": "KI: Brücke aus"
     },
     "bridgeOpen": "Status der KI-Verbindung",
     "bridgeOpenHint": "Zeigt den Status der MCP-Brücke und die letzte Aktion der KI",
     "bridgeLooking": "Suche nach der MCP-Brücke auf diesem Computer…",
+    "bridgeStopped": "Der Editor sucht nicht nach der MCP-Brücke: Keine KI kann ihn steuern.",
+    "bridgeSwitchHint": "Aktiviert sucht der Editor auf diesem Computer nach der MCP-Brücke, sofort und jedes Mal, wenn Sie zum Tab zurückkehren. Deaktiviert hört er auf zu suchen: keine fehlgeschlagenen Verbindungen mehr in der Browser-Konsole. Dieselbe Einstellung wie Einstellungen › Zugang (MCP).",
     "lastAction": "Letzte Aktion der KI: {{action}}, {{when}}",
     "noAction": "Die KI hat in diesem Tab noch nichts getan.",
     "readoutFps": "{{fps}} FPS",

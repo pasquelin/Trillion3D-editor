@@ -59,17 +59,12 @@ export type SettingDescriptor = {
   /** Options known only at run time — the levels of the project, the engine's views. A hook. */
   useOptions?: () => readonly SettingOption[]
   placeholderKey?: string
-  /** Drawn only where it means something: with a project open, or on the published site. */
-  shownWhen?: 'project' | 'published'
+  /** Drawn only where it means something: with a project open. */
+  shownWhen?: 'project'
   source: SettingSource
 }
 
 /** Whether a line means something here and now — the one rule `shownWhen` is read through. */
-export function isShown(
-  descriptor: SettingDescriptor,
-  where: { hasProject: boolean; local: boolean },
-): boolean {
-  if (descriptor.shownWhen === 'project') return where.hasProject
-  if (descriptor.shownWhen === 'published') return !where.local
-  return true
+export function isShown(descriptor: SettingDescriptor, hasProject: boolean): boolean {
+  return descriptor.shownWhen !== 'project' || hasProject
 }

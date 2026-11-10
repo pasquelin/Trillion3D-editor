@@ -40,9 +40,9 @@ describe('the tripod', () => {
     expect(seen(TURNED_LEFT, 'z')).toMatchObject({ x: near(-1), y: near(0) })
   })
 
-  it('lists the farthest axis first, so the nearest is drawn over the others', () => {
-    expect(axesSeenBy(TURNED_RIGHT)[0]?.axis).toBe('x')
-    expect(axesSeenBy(AHEAD).at(-1)?.axis).toBe('z')
+  it('lists the axes in X, Y, Z order, each with how much it points at the eye', () => {
+    expect(axesSeenBy(AHEAD).map(one => one.axis)).toEqual(['x', 'y', 'z'])
+    expect(seen(AHEAD, 'z').toward).toBeCloseTo(1)
   })
 })
 

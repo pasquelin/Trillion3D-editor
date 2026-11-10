@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { MenuRow } from '@/components/MenuRow'
 import { SearchField } from '@/components/SearchField'
-import { PANEL_GROUP_LABEL } from '@/components/panelStyles'
+import { MenuHeading } from '@/components/MenuHeading'
 import { MENU_RAISED } from '@/components/styles'
 import { cn } from '@/helpers/cn'
 import { markScrolling, SCROLL_ROOM } from '@/helpers/scrollRoom'
@@ -176,9 +176,7 @@ const PaletteMenuRows = memo(function PaletteMenuRows({
     <div ref={box} className={cn('min-h-0 flex-1 overflow-y-auto', SCROLL_ROOM)} role="menu">
       {groups.map(group => (
         <div key={group.category} className="flex flex-col">
-          <span className={cn(PANEL_GROUP_LABEL, 'px-2 pt-2 pb-1')}>
-            {t(`material.categories.${group.category}`)}
-          </span>
+          <MenuHeading label={t(`material.categories.${group.category}`)} />
           {group.kinds.map(kind => (
             <PaletteMenuRow
               key={kind}

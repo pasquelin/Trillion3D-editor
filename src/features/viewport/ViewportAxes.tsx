@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { paneCount, type PaneRect } from '@/engine/panes'
 import { cn } from '@/helpers/cn'
+import { isolate } from '@/helpers/format'
 import { HINT_TOP } from '@/helpers/tooltip'
 import { useEditorStore } from '@/stores/editor'
 import type { Quat, V3 } from '@shared/vec3'
@@ -48,9 +49,6 @@ const AXES_LOOK = cn(
   'text-white/90 tabular-nums',
 )
 
-/** Bidirectional isolation of a number: a minus sign stays before it in a right-to-left line. */
-const isolated = (value: string) => `⁨${value}⁩`
-
 /** One readout's elements, found once, and what was last written to them. */
 type Slot = {
   box: HTMLElement
@@ -60,6 +58,8 @@ type Slot = {
   position: HTMLElement
   heading: HTMLElement
   written: { frame: string; order: string; arms: string; position: string; heading: string }
+  /** The eye's place and turn last drawn: a pane whose camera did not move is skipped whole. */
+  pose: number[]
 }
 
 function slotOf(box: HTMLElement): Slot | null {
@@ -73,7 +73,7 @@ function slotOf(box: HTMLElement): Slot | null {
   if (!tripod || !position || !heading || !x || !y || !z || !backX || !backY || !backZ) return null
   const written = { frame: '', order: '', arms: '', position: '', heading: '' }
   const backs = { x: backX, y: backY, z: backZ }
-  return { box, tripod, arms: { x, y, z }, backs, position, heading, written }
+  return { box, tripod, arms: { x, y, z }, backs, position, heading, written, pose: [] }
 }
 
 /** Over its view's rectangle, or the whole canvas for a single view. */
@@ -108,15 +108,14 @@ function drawTripod(slot: Slot, turn: Quat) {
     const [line, ball, letter] = arm.children
     line?.setAttribute('x2', ex)
     line?.setAttribute('y2', ey)
-    for (const end of [ball, letter]) {
-      end?.setAttribute(end === ball ? 'cx' : 'x', ex)
-      end?.setAttribute(end === ball ? 'cy' : 'y', ey)
-    }
+    ball?.setAttribute('cx', ex)
+    ball?.setAttribute('cy', ey)
+    letter?.setAttribute('x', ex)
+    letter?.setAttribute('y', ey)
     arm.setAttribute('opacity', nearness(toward).toFixed(2))
     const back = slot.backs[axis]
     back.setAttribute('cx', (-x * ARM).toFixed(2))
     back.setAttribute('cy', (-y * ARM).toFixed(2))
-    back.setAttribute('opacity', DOT_OPACITY.toFixed(2))
   }
   const ends = [
     ...seen.map(one => ({ node: slot.arms[one.axis], toward: one.toward, key: one.axis })),
@@ -154,27 +153,35 @@ export function ViewportAxes({ viewport }: { viewport: AxesSource }) {
     if (!shown || !boxes) return
     const slots = Array.from(boxes, box => (box instanceof HTMLElement ? slotOf(box) : null))
     const paint = () => {
-      const panes = viewport.panes()
-      slots.forEach((slot, index) => {
-        if (!slot) return
-        const pane = panes.find(one => one.index === index)
-        if (slot.box.hidden !== !pane) slot.box.hidden = !pane
-        if (!pane) return
+      const drawn = new Set<number>()
+      for (const pane of viewport.panes()) {
+        const slot = slots[pane.index]
+        if (!slot) continue
+        drawn.add(pane.index)
+        if (slot.box.hidden) slot.box.hidden = false
         place(slot, pane.rect)
         const eye = pane.camera()
         const turn = eye.getWorldQuaternion()
+        const at = eye.getWorldPosition()
+        // Another view moving, or the world animating, redraws this one's frame: its camera still.
+        const pose = [at.x, at.y, at.z, turn.x, turn.y, turn.z, turn.w]
+        if (pose.every((value, index) => value === slot.pose[index])) continue
+        slot.pose = pose
         drawTripod(slot, turn)
-        const { x, y, z, yaw, pitch } = cameraReading(eye.getWorldPosition(), turn, language)
+        const { x, y, z, yaw, pitch } = cameraReading(at, turn, language)
         writeLine(
           slot,
           'position',
-          t('viewAxes.position', { x: isolated(x), y: isolated(y), z: isolated(z) }),
+          t('viewAxes.position', { x: isolate(x), y: isolate(y), z: isolate(z) }),
         )
         writeLine(
           slot,
           'heading',
-          t('viewAxes.heading', { yaw: isolated(yaw), pitch: isolated(pitch) }),
+          t('viewAxes.heading', { yaw: isolate(yaw), pitch: isolate(pitch) }),
         )
+      }
+      slots.forEach((slot, index) => {
+        if (slot && !drawn.has(index) && !slot.box.hidden) slot.box.hidden = true
       })
     }
     paint()
@@ -194,7 +201,13 @@ export function ViewportAxes({ viewport }: { viewport: AxesSource }) {
               viewBox={`${-HALF} ${-HALF} ${HALF * 2} ${HALF * 2}`}
             >
               {VIEW_AXES.map(axis => (
-                <circle key={`back-${axis}`} data-back={axis} className={FILL[axis]} r={DOT} />
+                <circle
+                  key={`back-${axis}`}
+                  data-back={axis}
+                  className={FILL[axis]}
+                  r={DOT}
+                  opacity={DOT_OPACITY}
+                />
               ))}
               {VIEW_AXES.map(axis => (
                 <g key={axis} data-axis={axis}>

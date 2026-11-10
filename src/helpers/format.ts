@@ -48,14 +48,16 @@ export function formatList(items: readonly string[], language: string, join: Lis
 }
 
 /**
- * Facts read side by side — a size, a weight, a brush's settings —, joined by a dot, what is falsy
- * left out. Each is isolated (U+2068 … U+2069): in Arabic a number, its unit and the dot between
- * two of them otherwise run into one another and read in the wrong order.
+ * A reading isolated for bidirectional text (U+2068 … U+2069): in Arabic a number, its sign, its
+ * unit and the dot beside it otherwise run into one another and read in the wrong order.
  */
+export const isolate = (reading: string): string => `\u2068${reading}\u2069`
+
+/** Facts read side by side — a size, a weight, a brush's settings —, joined by a dot, what is falsy left out, each isolated. */
 export function joinReadings(readings: readonly (string | false | null | undefined)[]): string {
   return readings
-    .filter(Boolean)
-    .map(one => `\u2068${one}\u2069`)
+    .filter((one): one is string => Boolean(one))
+    .map(isolate)
     .join(' · ')
 }
 

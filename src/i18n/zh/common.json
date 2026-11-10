@@ -28,11 +28,14 @@
     "bridge": {
       "off": "未连接 AI",
       "connecting": "正在连接 MCP 桥接…",
-      "connected": "AI 已连接"
+      "connected": "AI 已连接",
+      "disabled": "AI：桥接已关闭"
     },
     "bridgeOpen": "AI 连接状态",
     "bridgeOpenHint": "显示 MCP 桥接的状态以及 AI 最近一次的动作",
     "bridgeLooking": "正在查找本机上的 MCP 桥接…",
+    "bridgeStopped": "编辑器没有在寻找 MCP 桥接：没有任何 AI 能够操控它。",
+    "bridgeSwitchHint": "开启时，编辑器会在本机立即查找 MCP 桥接，并且每次你回到此标签页时都会再次查找。关闭时，它停止查找：浏览器控制台中不再出现连接失败。与“设置 › 入口（MCP）”为同一设置。",
     "lastAction": "AI 最近一次动作：{{action}}，{{when}}",
     "noAction": "AI 在此标签页中还没有执行任何操作。",
     "readoutFps": "{{fps}} FPS",

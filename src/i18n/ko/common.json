@@ -28,11 +28,14 @@
     "bridge": {
       "off": "연결된 AI 없음",
       "connecting": "MCP 브리지에 연결하는 중…",
-      "connected": "AI 연결됨"
+      "connected": "AI 연결됨",
+      "disabled": "AI: 브리지 꺼짐"
     },
     "bridgeOpen": "AI 연결 상태",
     "bridgeOpenHint": "MCP 브리지의 상태와 AI의 마지막 액션을 보여 줍니다",
     "bridgeLooking": "이 컴퓨터에서 MCP 브리지를 찾는 중…",
+    "bridgeStopped": "편집기가 MCP 브리지를 찾지 않습니다: 어떤 AI도 이를 조작할 수 없습니다.",
+    "bridgeSwitchHint": "켜면 편집기는 이 컴퓨터에서 MCP 브리지를 바로 찾고, 이 브라우저 탭으로 돌아올 때마다 다시 찾습니다. 끄면 찾기를 멈추고, 브라우저 콘솔에 연결 실패 메시지가 더 이상 나오지 않습니다. “설정 › 진입점 (MCP)”과 같은 설정입니다.",
     "lastAction": "AI의 마지막 액션: {{action}}, {{when}}",
     "noAction": "AI가 이 탭에서 아직 아무것도 하지 않았습니다",
     "readoutFps": "{{fps}} FPS",

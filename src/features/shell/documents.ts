@@ -10,7 +10,7 @@ import { splitName } from '@/features/content/fileOps'
 import { documentFace } from '@/features/content/kindStyle'
 import { modelNameOf } from '@/model/compiledModel'
 import { modelImageTitle } from '@/model/modelImage'
-import { assetKindOf, documentExtensionOf } from '@/model/project'
+import { assetKindOf, documentExtensionOf, documentStemOf } from '@/model/project'
 import { DOUBLE_CLICK_WINDOW } from '@/hooks/useDeferredPress'
 import { documentIsMarkedModified, forgetModified, noteModified } from '@/stores/documentModified'
 import { basename, projectPathOf, normalizePath } from '@/vfs/types'
@@ -288,8 +288,7 @@ export function fileTitleOf(path: string): string {
   const view = fileViewOf(path)
   if (view) return view.title
   const name = basename(path)
-  const extension = documentExtensionOf(name)
-  if (extension) return name.slice(0, -extension.length)
+  if (documentExtensionOf(name)) return documentStemOf(path)
   return documentFace(assetKindOf(path)) ? splitName(name)[0] : name
 }
 

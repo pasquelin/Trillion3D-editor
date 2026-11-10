@@ -28,11 +28,14 @@
     "bridge": {
       "off": "IA no conectada",
       "connecting": "Conectando con el puente MCP…",
-      "connected": "IA conectada"
+      "connected": "IA conectada",
+      "disabled": "IA: puente desactivado"
     },
     "bridgeOpen": "Estado de la conexión con la IA",
     "bridgeOpenHint": "Muestra el estado del puente MCP y la última acción de la IA",
     "bridgeLooking": "Buscando el puente MCP en este ordenador…",
+    "bridgeStopped": "El editor no busca el puente MCP: ninguna IA puede controlarlo.",
+    "bridgeSwitchHint": "Activado, el editor busca el puente MCP en este ordenador, en el momento y cada vez que usted vuelve a la pestaña. Desactivado, deja de buscarlo: no más conexiones fallidas en la consola del navegador. Es el mismo ajuste que Ajustes › Punto de entrada (MCP).",
     "lastAction": "Última acción de la IA: {{action}}, {{when}}",
     "noAction": "La IA todavía no ha hecho nada en esta pestaña.",
     "readoutFps": "{{fps}} FPS",
