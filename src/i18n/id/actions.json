@@ -686,6 +686,9 @@
       "save": "Simpan aset fisika",
       "undo": "Batalkan di aset fisika",
       "redo": "Ulangi di aset fisika"
+    },
+    "camera": {
+      "setPostProcess": "Atur pascaproses kamera"
     }
   }
 }

@@ -396,7 +396,8 @@
         "airCoversColor": "L’atmosphère la recouvre : éteignez-la d’abord, dans la section Atmosphère plus bas.",
         "pictureCoversColor": "L’image du fond la recouvre : choisissez d’abord « Couleur » dans « Fond ».",
         "wired": "Une connexion fournit déjà cette valeur : débranchez-la pour la régler ici.",
-        "wirePosition": "Branchez d’abord quelque chose sur l’entrée Position de ce nœud."
+        "wirePosition": "Branchez d’abord quelque chose sur l’entrée Position de ce nœud.",
+        "constrainFirst": "Sans effet tant que l’image prend la forme de l’écran : cochez d’abord « Garder les proportions »."
       }
     },
     "multiple_many": "{{count, number}} acteurs sélectionnés : une valeur saisie s’applique à tous",

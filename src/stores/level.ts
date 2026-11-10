@@ -13,7 +13,7 @@ import { cachedOn } from '@/engines/core/cachedOn'
 import { i18n } from '@/i18n/i18n'
 import { withAxisLock, type AxisLock } from '@/model/axisLocks'
 import { actorById, actorsById } from '@/model/hierarchy'
-import type { ActorOf, Level } from '@/model/level'
+import type { Actor, ActorKind, ActorOf, Level } from '@/model/level'
 import { writeLog } from '@/stores/editor'
 import { noProject } from '@/stores/project'
 
@@ -310,12 +310,18 @@ export function requireLevel(): Level {
 }
 
 /** The model actor `id` of the open level; throws naming what it is otherwise. */
-export function requireModelActor(id: string): ActorOf<'model'> {
+const isActorOf = <K extends ActorKind>(actor: Actor, kind: K): actor is ActorOf<K> =>
+  actor.kind === kind
+
+/** The open level's actor `id`, refused when it is missing or of another kind than `kind`. */
+export function requireActorOf<K extends ActorKind>(id: string, kind: K): ActorOf<K> {
   const actor = actorById(requireLevel(), id)
   if (!actor) throw new Error(`No actor with id ${id}`)
-  if (actor.kind !== 'model') throw new Error(`${actor.name} is a ${actor.kind}, not a model`)
+  if (!isActorOf(actor, kind)) throw new Error(`${actor.name} is a ${actor.kind}, not a ${kind}`)
   return actor
 }
+
+export const requireModelActor = (id: string) => requireActorOf(id, 'model')
 
 /**
  * The actors an action is given (`ids`), or the selection; refused when that is nothing, or names

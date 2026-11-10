@@ -9,6 +9,7 @@ import { AUDIO_ACTIONS } from '@/features/audio/actions'
 import { CHARACTER_ACTIONS } from '@/features/character/actions'
 import { RAGDOLL_ACTIONS } from '@/features/ragdoll/actions'
 import { PHYSICS_ASSET_ACTIONS } from '@/features/physics/actions'
+import { CAMERA_ACTIONS } from '@/features/camera/actions'
 import { MODEL_OPEN_ACTIONS } from '@/features/model/openModelAction'
 import { MODEL_SAVE_ACTIONS } from '@/features/model/modelSave'
 import { SEPARATE_ACTIONS } from '@/features/model/separateAction'
@@ -79,6 +80,7 @@ export function registerAllActions(): void {
     ...CHARACTER_ACTIONS,
     ...RAGDOLL_ACTIONS,
     ...PHYSICS_ASSET_ACTIONS,
+    ...CAMERA_ACTIONS,
     ...MODEL_OPEN_ACTIONS,
     ...MODEL_SAVE_ACTIONS,
     ...SEPARATE_ACTIONS,

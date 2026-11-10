@@ -398,7 +398,8 @@
         "airCoversColor": "Atmosfer menutupinya: matikan dulu di bagian Atmosfer di bawah.",
         "pictureCoversColor": "Gambar latar menutupinya: pilih dulu “Warna” di “Latar”.",
         "wired": "Sebuah sambungan sudah memberi nilai ini: lepaskan sambungannya untuk mengaturnya di sini.",
-        "wirePosition": "Hubungkan dulu sesuatu ke masukan Position simpul ini."
+        "wirePosition": "Hubungkan dulu sesuatu ke masukan Position simpul ini.",
+        "constrainFirst": "Tidak berpengaruh selama gambar mengikuti bentuk layar: centang dulu “Pertahankan proporsi”."
       }
     },
     "copyProperty": "Salin",

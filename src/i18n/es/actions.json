@@ -686,6 +686,9 @@
       "save": "Guardar un recurso físico",
       "undo": "Deshacer en un recurso físico",
       "redo": "Rehacer en un recurso físico"
+    },
+    "camera": {
+      "setPostProcess": "Ajustar el posprocesado de la cámara"
     }
   }
 }

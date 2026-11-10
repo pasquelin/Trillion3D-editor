@@ -5048,6 +5048,10 @@
           "selected": "Bagian terpilih",
           "hovered": "Bagian di bawah penunjuk"
         }
+      },
+      "cameraPost": {
+        "vignette": "Vignette",
+        "sharpness": "Tajam"
       }
     },
     "values": {
@@ -6375,6 +6379,10 @@
         "selected": "Warna bagian terpilih, kapsul atau kerucut.",
         "hovered": "Warna bagian di bawah penunjuk."
       }
+    },
+    "cameraPost": {
+      "vignette": "Menggelapkan tepi gambar dan membawa mata kembali ke tengah: 0 tidak menggelapkan apa pun.",
+      "sharpness": "Memunculkan detail gambar setelah anti-aliasing: 0 membiarkannya apa adanya."
     }
   }
 }

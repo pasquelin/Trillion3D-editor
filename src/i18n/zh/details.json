@@ -398,7 +398,8 @@
         "airCoversColor": "大气覆盖了它：请先关闭它，位置在下方的“大气”分区中",
         "pictureCoversColor": "背景图片覆盖了它：请先在“背景”中选择“颜色”",
         "wired": "已有连线提供此值：断开它才能在此处设置",
-        "wirePosition": "请先将某个东西连接到此节点的“位置”输入"
+        "wirePosition": "请先将某个东西连接到此节点的“位置”输入",
+        "constrainFirst": "在画面按屏幕形状显示时不起作用。请先勾选“保持比例”。"
       }
     },
     "copyProperty": "复制",

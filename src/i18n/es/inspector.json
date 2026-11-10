@@ -148,7 +148,10 @@
       "motorForceTurn": "Fuerza (N·m)",
       "motorForceLength": "Fuerza (N)",
       "alphaMode": "Transparencia",
-      "alphaCutoff": "Umbral de recorte"
+      "alphaCutoff": "Umbral de recorte",
+      "overscan": "Sobrebarrido",
+      "constrainAspectRatio": "Mantener las proporciones",
+      "aspectRatio": "Proporciones (A/H)"
     },
     "fieldHints": {
       "name": "El nombre del actor en el Esquematizador; un script lo encuentra con game.find",
@@ -257,7 +260,10 @@
       "motorForceTurn": "El par máximo que da el motor, en N·m: demasiado bajo, se cala bajo la carga. 0 sin límite",
       "motorForceLength": "La fuerza máxima que da el motor, en newtons: demasiado baja, se cala bajo la carga. 0 sin límite",
       "alphaMode": "Cómo lee la superficie su alfa: opaco lo ignora, recorte elimina los píxeles por debajo de un umbral, mezcla deja ver a través.",
-      "alphaCutoff": "El alfa por debajo del cual desaparece un píxel, de 0 a 1."
+      "alphaCutoff": "El alfa por debajo del cual desaparece un píxel, de 0 a 1.",
+      "overscan": "Cuánto dibuja la vista más allá de su campo, de 0 a 1: muestra más alrededor del mismo centro, al mismo tamaño. Útil para encuadrar de nuevo o estabilizar una toma después.",
+      "constrainAspectRatio": "Mantiene la imagen de esta cámara en sus propias proporciones, con franjas negras alrededor, sea cual sea la pantalla: un plano de cine sigue en 2,39:1 en un monitor de 16:10.",
+      "aspectRatio": "El ancho sobre el alto que conserva la imagen cuando se mantienen las proporciones: 1,78 para 16:9, 2,39 para cinemascope, 1 para un cuadrado."
     },
     "physicsTypes": {
       "none": "Ninguna",
@@ -320,6 +326,13 @@
     "created": "Creado",
     "generation": "Generación",
     "seed": "Semilla",
-    "prompt": "Prompt"
+    "prompt": "Prompt",
+    "cameraPost": {
+      "title": "Posprocesado",
+      "description": "El aspecto propio de esta cámara, superpuesto al del mundo mientras la vista mira a través de ella: exposición, grano, viñeteado, etalonaje, oclusión ambiental, reflejos. Un campo dejado vacío conserva el valor del mundo.",
+      "weight": "Peso",
+      "weightHint": "La parte de este posprocesado que la vista toma sobre la del mundo, de 0 a 1: con 0,5 los valores quedan a medio camino entre los del mundo y los de la cámara; las opciones se aplican en cuanto supera 0.",
+      "display": "Viñeteado y enfoque"
+    }
   }
 }

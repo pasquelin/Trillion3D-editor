@@ -17,7 +17,7 @@ import {
   type TriggerActor,
 } from '@/model/level'
 import { kindOf, kindReads, shadingReads } from '@/runtime/materialParams'
-import { ORTHO_HEIGHT } from '@/runtime/lens'
+import { ORTHO_HEIGHT, WIDESCREEN } from '@/runtime/lens'
 import { uvPlacement } from '@/runtime/uvTiling'
 import type { FieldValue, PropertyField, PropertySpec } from '@shared/domain/propertySpec'
 
@@ -402,6 +402,21 @@ export function cameraFields(actor: CameraActor): PropertyField[] {
       value: actor.zoom ?? 1,
       spec: { control: 'number', min: 0.01, step: 0.1 },
       fallback: 1,
+    },
+    {
+      name: 'overscan',
+      value: actor.overscan ?? 0,
+      spec: { control: 'slider', min: 0, max: 1, step: 0.01 },
+      fallback: 0,
+    },
+    { name: 'constrainAspectRatio', value: actor.constrainAspectRatio ?? false, fallback: false },
+    {
+      name: 'aspectRatio',
+      value: actor.aspectRatio ?? WIDESCREEN,
+      spec: { control: 'number', min: 0.1, step: 0.01 },
+      fallback: WIDESCREEN,
+      // The picture takes the shape it is drawn over until it keeps its own.
+      ...(actor.constrainAspectRatio ? {} : { blocked: 'details.needs.say.constrainFirst' }),
     },
     { name: 'main', value: actor.main, fallback: false },
   ]

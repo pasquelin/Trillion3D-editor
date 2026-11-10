@@ -24,6 +24,7 @@ import { NumberRow, Vec3Field } from './fields'
 import { ParticleEffectSection } from './ParticleEffectSection'
 import { ModelAnimationSection } from '@/features/character/components/ModelAnimationSection'
 import { ModelRagdollSection } from '@/features/ragdoll/components/ModelRagdollSection'
+import { CameraPostSection } from '@/features/camera/components/CameraPostSection'
 import { AmbientSoundSection, AudioVolumeSection } from './AmbientSoundSection'
 import { PictureField } from './PictureField'
 import { TexturesSection } from './TexturesSection'
@@ -95,7 +96,12 @@ function KindDrawingSections({ actor }: { actor: Actor }) {
         </>
       )
     case 'camera':
-      return <CameraSection actor={actor} />
+      return (
+        <>
+          <CameraSection actor={actor} />
+          <CameraPostSection actor={actor} />
+        </>
+      )
     case 'light':
       return (
         <>

@@ -804,14 +804,17 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
 
 ## Caméra : aspect imposé, sur-cadrage, post-process
 
-- **Constat** : `Camera` n'a ni Constrain Aspect Ratio (bandes noires), ni Overscan, ni réglages de
-  post-process par caméra avec leur poids (l'éditeur de référence : Post Process Settings, Blend Weight ; ADS :
-  `CameraPost`). La largeur orthographique n'est pas un champ : la caméra garde la hauteur de sa
-  boîte (`fitAspect`).
-- **En attendant** : l'éditeur règle une caméra orthographique par sa hauteur (`orthoHeight`), et
-  le post-process reste celui de la scène.
-- **À ajouter au moteur** : `constrainAspectRatio` avec `aspect` imposé, `overscan`, et un
-  post-process par vue (la couche `RenderSettingSource` par caméra).
+- **Constat** : `Camera` garde ses proportions (`constrainAspectRatio` et `aspect`, bandes noires
+  autour), dessine plus large que son champ (`overscan`) et porte son propre post-process avec son
+  poids (`postProcessSettings`, `postProcessBlendWeight`, `CAMERA_POST_PROCESS_SCHEMA`). La
+  largeur orthographique n'est pas un champ : la caméra garde la hauteur de sa boîte
+  (`fitAspect`).
+- **En attendant** : l'éditeur règle une caméra orthographique par sa hauteur (`orthoHeight`).
+  Les proportions gardées, le débord et le post-process de la caméra (`camera.setPostProcess`)
+  sont dans ses Détails ; ils jouent quand le jeu part de cette caméra, dans les plans d'une
+  séquence et dans un panneau qui regarde par elle. Une caméra que le joueur porte (Player
+  Start) n'a pas encore les siens.
+- **À ajouter au moteur** : rien pour ces trois-là.
 
 ## Corps : ce que BodyInstance règle en plus
 

@@ -686,6 +686,9 @@
       "save": "Salvar um asset físico",
       "undo": "Desfazer em um asset físico",
       "redo": "Refazer em um asset físico"
+    },
+    "camera": {
+      "setPostProcess": "Ajustar o pós-processamento da câmera"
     }
   }
 }

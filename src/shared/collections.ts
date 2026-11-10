@@ -68,6 +68,17 @@ export function withoutKey<T>(record: Record<string, T>, key: string): Record<st
   return rest
 }
 
+/** `record` with each of `values` set, those null taken out: back to their default. */
+export function withFields<V>(
+  record: Record<string, V>,
+  values: Record<string, V | null>,
+): Record<string, V> {
+  return Object.entries(values).reduce(
+    (next, [field, value]) => withField(next, field, value),
+    record,
+  )
+}
+
 /** `record` with `field` set, or taken out when `value` is null: back to its default. */
 export function withField<V>(
   record: Record<string, V>,

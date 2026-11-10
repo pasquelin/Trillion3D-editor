@@ -359,6 +359,39 @@ export const CameraActor = ActorBase.extend({
       'Metres: the farthest an orthographic view draws, a perspective one the shadow range',
     ),
   zoom: z.number().positive().optional().describe('Magnification: 2 shows everything twice as big'),
+  overscan: z
+    .number()
+    .min(0)
+    .max(1)
+    .optional()
+    .describe(
+      'How much wider than its field it draws, 0 to 1: the view shows more around the same centre; 0 by default',
+    ),
+  constrainAspectRatio: z
+    .boolean()
+    .optional()
+    .describe(
+      'Keeps its picture at aspectRatio, black bars around it, whatever the screen; off by default',
+    ),
+  aspectRatio: z
+    .number()
+    .positive()
+    .optional()
+    .describe(
+      'Width over height its picture keeps once constrainAspectRatio is on; 16:9 (1.778) by default',
+    ),
+  postProcess: z
+    .record(z.string(), JsonValue)
+    .optional()
+    .describe(
+      "Its own post-process over the world's while it is the view (camera.setPostProcess): fields of CAMERA_POST_PROCESS_SCHEMA (engine.schema), each set where named",
+    ),
+  postProcessWeight: z
+    .number()
+    .min(0)
+    .max(1)
+    .optional()
+    .describe("How much of its post-process the view takes over the world's, 0 to 1; 1 by default"),
 })
 
 const GroupActor = ActorBase.extend({ kind: z.literal('group') })

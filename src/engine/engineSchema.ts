@@ -67,6 +67,9 @@ export type ObjectDefaults = {
   }[]
 }
 
+/** A field a camera's post-process may set: its world family, its blend, the world's field. */
+export type CameraPostField = { family: string; blend: 'lerp' | 'set'; property: FieldSchema }
+
 export type EngineSchema = {
   families: SettingFamily[]
   world: Record<string, FieldSchema>
@@ -92,6 +95,10 @@ export type EngineSchema = {
   /** A ragdoll's asset part, its controls, a part's controls, a recovery, the budget
    *  (`RAGDOLL_SCHEMA`). */
   ragdoll: Record<string, Record<string, FieldSchema>>
+  /** The world's settings a camera's own post-process may set (`CAMERA_POST_PROCESS_SCHEMA`): each
+   *  its family (`display` for the vignette and sharpening), how a weight under 1 takes it, and the
+   *  world's field. */
+  cameraPostProcess: Record<string, CameraPostField>
   sky: Record<
     'atmosphere' | 'sun' | 'skyLight' | 'heightFog' | 'clouds',
     Record<string, FieldSchema>
@@ -187,6 +194,23 @@ export function familyOf(schema: EngineSchema, field: string): SettingFamily | u
 /** Every setting field with its schema, family fields and world options together. */
 export function settingField(schema: EngineSchema, field: string): FieldSchema | undefined {
   return familyOf(schema, field)?.fields[field] ?? schema.world[field]
+}
+
+/**
+ * Refuses a field `fields` lacks or a value out of its bounds, naming them; null goes through, as
+ * a field sent back to its default. `noun` says what a field is: « a ragdoll control ».
+ */
+export function checkValues(
+  values: Record<string, unknown>,
+  fields: Record<string, FieldSchema>,
+  noun: string,
+): void {
+  for (const [field, value] of Object.entries(values)) {
+    const schema = fields[field]
+    if (!schema) throw new Error(`${field} is no ${noun}: ${Object.keys(fields).join(', ')}`)
+    const problem = checkValue(schema, value)
+    if (problem) throw new Error(`${field} ${problem}`)
+  }
 }
 
 /** Whether `value` is one the field takes; the reason in English when it is not. */

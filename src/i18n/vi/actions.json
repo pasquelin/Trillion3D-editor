@@ -686,6 +686,9 @@
       "save": "Lưu tài nguyên vật lý",
       "undo": "Hoàn tác trong tài nguyên vật lý",
       "redo": "Làm lại trong tài nguyên vật lý"
+    },
+    "camera": {
+      "setPostProcess": "Đặt hậu xử lý của camera"
     }
   }
 }

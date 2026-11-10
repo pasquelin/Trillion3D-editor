@@ -686,6 +686,9 @@
       "save": "Fizik varlığını kaydet",
       "undo": "Fizik varlığında geri al",
       "redo": "Fizik varlığında yinele"
+    },
+    "camera": {
+      "setPostProcess": "Kameranın son işlemesini ayarla"
     }
   }
 }

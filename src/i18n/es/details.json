@@ -398,7 +398,8 @@
         "airCoversColor": "La atmósfera la cubre: apágala primero, en la sección Atmósfera, más abajo.",
         "pictureCoversColor": "La imagen del fondo la cubre: elige primero «Color» en «Fondo».",
         "wired": "Una conexión ya da este valor: desconéctala para ajustarlo aquí.",
-        "wirePosition": "Conecta algo primero a la entrada Posición de este nodo."
+        "wirePosition": "Conecta algo primero a la entrada Posición de este nodo.",
+        "constrainFirst": "Sin efecto mientras la imagen tome la forma de la pantalla: marque primero «Mantener las proporciones»."
       }
     },
     "copyProperty": "Copiar",

@@ -396,7 +396,8 @@
         "airCoversColor": "The atmosphere covers it: turn it off first, in the Atmosphere section below.",
         "pictureCoversColor": "The backdrop picture covers it: choose “Colour” in “Background” first.",
         "wired": "A wire already gives this value: unplug it to set it here.",
-        "wirePosition": "Wire something to this node’s Position input first."
+        "wirePosition": "Wire something to this node’s Position input first.",
+        "constrainFirst": "No effect while the picture takes the screen’s shape: tick « Constrain aspect ratio » first."
       }
     },
     "multiple_many": "{{count, number}} actors selected: a value you enter applies to all of them",

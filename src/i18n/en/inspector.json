@@ -148,7 +148,10 @@
       "motorForceTurn": "Force (N·m)",
       "motorForceLength": "Force (N)",
       "alphaMode": "Transparency",
-      "alphaCutoff": "Cutout threshold"
+      "alphaCutoff": "Cutout threshold",
+      "overscan": "Overscan",
+      "constrainAspectRatio": "Constrain aspect ratio",
+      "aspectRatio": "Aspect ratio (W/H)"
     },
     "fieldHints": {
       "name": "The actor’s name in the Outliner; a script finds it with game.find",
@@ -257,7 +260,10 @@
       "motorForceTurn": "The greatest torque the motor gives, in N·m: too low and it stalls under load. 0 for no bound",
       "motorForceLength": "The greatest force the motor gives, in newtons: too low and it stalls under load. 0 for no bound",
       "alphaMode": "How the surface reads its alpha: opaque ignores it, cutout removes pixels under a threshold, blend lets you see through.",
-      "alphaCutoff": "The alpha under which a pixel disappears, from 0 to 1."
+      "alphaCutoff": "The alpha under which a pixel disappears, from 0 to 1.",
+      "overscan": "How much the view draws beyond its field, from 0 to 1: it shows more around the same centre at the same size. Useful to reframe or stabilise a shot afterwards.",
+      "constrainAspectRatio": "Keeps this camera’s picture at its own shape, black bars around it, whatever the screen: a cinema shot stays 2.39:1 on a 16:10 monitor.",
+      "aspectRatio": "The width over the height the picture keeps once its aspect ratio is constrained: 1.78 for 16:9, 2.39 for cinemascope, 1 for a square."
     },
     "physicsTypes": {
       "none": "None",
@@ -320,6 +326,13 @@
     "created": "Created",
     "generation": "Generation",
     "seed": "Seed",
-    "prompt": "Prompt"
+    "prompt": "Prompt",
+    "cameraPost": {
+      "title": "Post-process",
+      "description": "This camera’s own look, laid over the world’s while the view looks through it: exposure, grain, vignette, colour grading, ambient occlusion, reflections. A field left empty keeps the world’s value.",
+      "weight": "Weight",
+      "weightHint": "How much of this post-process the view takes over the world’s, from 0 to 1: at 0.5 the numbers sit halfway between the world’s and the camera’s, the choices apply once it is above 0.",
+      "display": "Vignette and sharpening"
+    }
   }
 }

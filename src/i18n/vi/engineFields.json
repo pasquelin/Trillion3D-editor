@@ -5048,6 +5048,10 @@
           "selected": "Phần đã chọn",
           "hovered": "Phần dưới con trỏ"
         }
+      },
+      "cameraPost": {
+        "vignette": "Vignette",
+        "sharpness": "Độ sắc"
       }
     },
     "values": {
@@ -6375,6 +6379,10 @@
         "selected": "Màu phần đã chọn, viên nang hoặc nón.",
         "hovered": "Màu phần dưới con trỏ."
       }
+    },
+    "cameraPost": {
+      "vignette": "Làm tối các cạnh của ảnh và đưa mắt về giữa: 0 không làm tối gì cả.",
+      "sharpness": "Làm lộ rõ chi tiết của ảnh sau khử răng cưa: 0 giữ nguyên như vậy."
     }
   }
 }

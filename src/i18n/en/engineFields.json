@@ -5048,6 +5048,10 @@
           "selected": "Picked part",
           "hovered": "Hovered part"
         }
+      },
+      "cameraPost": {
+        "vignette": "Vignette",
+        "sharpness": "Sharpening"
       }
     },
     "values": {
@@ -6375,6 +6379,10 @@
         "selected": "The colour of the picked part, capsule or cone.",
         "hovered": "The colour of the part under the pointer."
       }
+    },
+    "cameraPost": {
+      "vignette": "Darkens the picture’s edges and brings the eye back to the centre: 0 darkens nothing.",
+      "sharpness": "Brings out the picture’s detail after the anti-aliasing: 0 leaves it as it is."
     }
   }
 }

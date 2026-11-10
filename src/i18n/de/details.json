@@ -398,7 +398,8 @@
         "airCoversColor": "Die Atmosphäre überdeckt sie: Schalten Sie sie zuerst aus, im Abschnitt Atmosphäre weiter unten.",
         "pictureCoversColor": "Das Hintergrundbild überdeckt sie: Wählen Sie zuerst „Farbe“ in „Hintergrund“.",
         "wired": "Eine Verbindung liefert diesen Wert bereits: Trennen Sie sie, um ihn hier einzustellen.",
-        "wirePosition": "Verbinden Sie zuerst etwas mit dem Eingang Position dieses Knotens."
+        "wirePosition": "Verbinden Sie zuerst etwas mit dem Eingang Position dieses Knotens.",
+        "constrainFirst": "Ohne Wirkung, solange das Bild die Form des Bildschirms annimmt: Aktivieren Sie zuerst „Proportionen beibehalten“."
       }
     },
     "copyProperty": "Kopieren",

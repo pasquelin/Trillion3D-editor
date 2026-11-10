@@ -148,7 +148,10 @@
       "motorForceTurn": "Gaya (N·m)",
       "motorForceLength": "Gaya (N)",
       "alphaMode": "Transparansi",
-      "alphaCutoff": "Ambang potong"
+      "alphaCutoff": "Ambang potong",
+      "overscan": "Pemindaian berlebih",
+      "constrainAspectRatio": "Pertahankan proporsi",
+      "aspectRatio": "Proporsi (L/T)"
     },
     "fieldHints": {
       "name": "Nama aktor di Outliner; skrip menemukannya dengan game.find",
@@ -257,7 +260,10 @@
       "motorForceTurn": "Torsi terbesar yang diberikan penggerak, dalam N·m: terlalu kecil, ia macet di bawah beban. 0 tanpa batas",
       "motorForceLength": "Gaya terbesar yang diberikan penggerak, dalam newton: terlalu kecil, ia macet di bawah beban. 0 tanpa batas",
       "alphaMode": "Cara permukaan membaca alfanya: buram mengabaikannya, potong menghapus piksel di bawah ambang, campuran membiarkan terlihat tembus.",
-      "alphaCutoff": "Nilai alfa di bawah mana piksel menghilang, dari 0 sampai 1."
+      "alphaCutoff": "Nilai alfa di bawah mana piksel menghilang, dari 0 sampai 1.",
+      "overscan": "Seberapa jauh tampilan menggambar melampaui bidangnya, dari 0 hingga 1: tampilan menunjukkan lebih banyak di sekitar pusat yang sama, dalam ukuran yang sama. Berguna untuk membingkai ulang atau menstabilkan bidikan setelahnya.",
+      "constrainAspectRatio": "Menjaga gambar kamera ini tetap dalam bentuknya sendiri, dengan bilah hitam di sekelilingnya, apa pun layarnya: bidikan sinema tetap 2,39:1 pada monitor 16:10.",
+      "aspectRatio": "Lebar dibagi tinggi yang dipertahankan gambar ketika proporsinya dikunci: 1,78 untuk 16:9, 2,39 untuk sinemaskop, 1 untuk persegi."
     },
     "physicsTypes": {
       "none": "Tidak ada",
@@ -320,6 +326,13 @@
     "created": "Dibuat",
     "generation": "Pembuatan",
     "seed": "Seed",
-    "prompt": "Prompt"
+    "prompt": "Prompt",
+    "cameraPost": {
+      "title": "Pascaproses",
+      "description": "Tampilan khas kamera ini, dilapiskan di atas tampilan dunia selama tampilan melihat melalui kamera ini: eksposur, grain, vignette, penilaian warna, oklusi ambien, pantulan. Kolom yang dibiarkan kosong mempertahankan nilai dunia.",
+      "weight": "Bobot",
+      "weightHint": "Seberapa banyak pascaproses ini diambil alih tampilan dari dunia, dari 0 hingga 1: pada 0,5 angkanya berada di tengah antara milik dunia dan milik kamera; pilihan berlaku begitu nilainya di atas 0.",
+      "display": "Vignette dan ketajaman"
+    }
   }
 }

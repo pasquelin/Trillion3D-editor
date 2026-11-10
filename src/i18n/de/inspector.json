@@ -148,7 +148,10 @@
       "motorForceTurn": "Kraft (N·m)",
       "motorForceLength": "Kraft (N)",
       "alphaMode": "Transparenz",
-      "alphaCutoff": "Ausschnittschwelle"
+      "alphaCutoff": "Ausschnittschwelle",
+      "overscan": "Overscan",
+      "constrainAspectRatio": "Proportionen beibehalten",
+      "aspectRatio": "Seitenverhältnis (B/H)"
     },
     "fieldHints": {
       "name": "Der Name des Akteurs im Outliner; ein Skript findet ihn mit game.find",
@@ -257,7 +260,10 @@
       "motorForceTurn": "Das größte Drehmoment, das der Motor gibt, in N·m: zu niedrig, und er bleibt unter der Last stehen. 0 ohne Grenze",
       "motorForceLength": "Die größte Kraft, die der Motor gibt, in Newton: zu niedrig, und er bleibt unter der Last stehen. 0 ohne Grenze",
       "alphaMode": "Wie die Oberfläche ihren Alpha-Wert auswertet: Undurchsichtig ignoriert ihn, Ausschnitt entfernt Pixel unter einer Schwelle, Mischung lässt hindurchsehen.",
-      "alphaCutoff": "Der Alpha-Wert, unter dem ein Pixel verschwindet, von 0 bis 1."
+      "alphaCutoff": "Der Alpha-Wert, unter dem ein Pixel verschwindet, von 0 bis 1.",
+      "overscan": "Wie weit die Ansicht über ihr Sichtfeld hinaus zeichnet, von 0 bis 1: Sie zeigt mehr rund um dieselbe Mitte, bei gleicher Größe. Nützlich, um eine Aufnahme danach neu zu rahmen oder zu stabilisieren.",
+      "constrainAspectRatio": "Behält das Bild dieser Kamera in ihrem eigenen Format, mit schwarzen Balken darum herum, unabhängig vom Bildschirm: Eine Kinoaufnahme bleibt auf einem 16:10-Monitor bei 2,39:1.",
+      "aspectRatio": "Das Verhältnis von Breite zu Höhe, das das Bild behält, sobald das Seitenverhältnis festgelegt ist: 1,78 für 16:9, 2,39 für Cinemascope, 1 für ein Quadrat."
     },
     "physicsTypes": {
       "none": "Keine",
@@ -320,6 +326,13 @@
     "created": "Erstellt am",
     "generation": "Generierung",
     "seed": "Seed",
-    "prompt": "Prompt"
+    "prompt": "Prompt",
+    "cameraPost": {
+      "title": "Nachbearbeitung",
+      "description": "Der eigene Look dieser Kamera, der über den der Welt gelegt wird, solange die Ansicht durch sie hindurchsieht: Belichtung, Filmkorn, Vignettierung, Farbkorrektur, Ambient Occlusion, Reflexionen. Ein leer gelassenes Feld behält den Wert der Welt.",
+      "weight": "Gewicht",
+      "weightHint": "Der Anteil dieser Nachbearbeitung, den die Ansicht gegenüber der Welt übernimmt, von 0 bis 1: Bei 0,5 liegen die Werte genau zwischen denen der Welt und denen der Kamera; die Auswahl greift, sobald der Wert über 0 liegt.",
+      "display": "Vignettierung und Schärfen"
+    }
   }
 }

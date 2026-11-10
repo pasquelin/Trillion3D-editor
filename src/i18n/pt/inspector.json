@@ -148,7 +148,10 @@
       "motorForceTurn": "Força (N·m)",
       "motorForceLength": "Força (N)",
       "alphaMode": "Transparência",
-      "alphaCutoff": "Limite de recorte"
+      "alphaCutoff": "Limite de recorte",
+      "overscan": "Sobrevarredura",
+      "constrainAspectRatio": "Manter as proporções",
+      "aspectRatio": "Proporções (L/A)"
     },
     "fieldHints": {
       "name": "O nome do ator no Outliner; um script o encontra com game.find",
@@ -257,7 +260,10 @@
       "motorForceTurn": "O maior torque que o motor fornece, em N·m: baixo demais, ele trava sob carga. 0 para sem limite",
       "motorForceLength": "A maior força que o motor fornece, em newtons: baixa demais, ele trava sob carga. 0 para sem limite",
       "alphaMode": "Como a superfície lê o seu alfa: opaco o ignora, recorte remove os pixels abaixo de um limite, mesclagem deixa ver através.",
-      "alphaCutoff": "O alfa abaixo do qual um pixel desaparece, de 0 a 1."
+      "alphaCutoff": "O alfa abaixo do qual um pixel desaparece, de 0 a 1.",
+      "overscan": "Quanto a vista desenha além do seu campo, de 0 a 1: ela mostra mais em torno do mesmo centro, no mesmo tamanho. Útil para reenquadrar ou estabilizar uma tomada depois.",
+      "constrainAspectRatio": "Mantém a imagem desta câmera na sua própria proporção, com faixas pretas em volta, qualquer que seja a tela: um plano de cinema continua em 2,39:1 num monitor 16:10.",
+      "aspectRatio": "A largura sobre a altura que a imagem mantém quando as proporções são mantidas: 1,78 para 16:9, 2,39 para cinemascope, 1 para um quadrado."
     },
     "physicsTypes": {
       "none": "Nenhuma",
@@ -320,6 +326,13 @@
     "created": "Criado em",
     "generation": "Geração",
     "seed": "Seed",
-    "prompt": "Prompt"
+    "prompt": "Prompt",
+    "cameraPost": {
+      "title": "Pós-processamento",
+      "description": "O visual próprio desta câmera, sobreposto ao do mundo enquanto a vista olha por ela: exposição, granulação, vinheta, gradação de cor, oclusão ambiente, reflexos. Um campo deixado vazio mantém o valor do mundo.",
+      "weight": "Peso",
+      "weightHint": "A parte deste pós-processamento que a vista assume sobre a do mundo, de 0 a 1: com 0,5 os números ficam a meio caminho entre os do mundo e os da câmera; as escolhas valem assim que passa de 0.",
+      "display": "Vinheta e nitidez"
+    }
   }
 }

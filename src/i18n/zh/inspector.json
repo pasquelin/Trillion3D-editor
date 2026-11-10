@@ -148,7 +148,10 @@
       "motorForceTurn": "力（N·m）",
       "motorForceLength": "力（N）",
       "alphaMode": "透明度",
-      "alphaCutoff": "镂空阈值"
+      "alphaCutoff": "镂空阈值",
+      "overscan": "过扫描",
+      "constrainAspectRatio": "保持比例",
+      "aspectRatio": "宽高比（宽/高）"
     },
     "fieldHints": {
       "name": "Actor 在大纲视图中的名称；脚本用 game.find 找到它",
@@ -257,7 +260,10 @@
       "motorForceTurn": "马达输出的最大扭矩，单位为 N·m：过小则负载下会失速。0 表示不设上限",
       "motorForceLength": "马达输出的最大力，单位为牛顿：过小则负载下会失速。0 表示不设上限",
       "alphaMode": "表面如何读取其 alpha：不透明会忽略它，镂空会移除低于阈值的像素，混合则允许透过表面看到后面的内容。",
-      "alphaCutoff": "像素消失所低于的 alpha 值，范围从 0 到 1。"
+      "alphaCutoff": "像素消失所低于的 alpha 值，范围从 0 到 1。",
+      "overscan": "视图在其视野之外绘制的范围，0 到 1：在同一中心、同一大小下显示更多周围内容。便于之后重新取景或稳定画面。",
+      "constrainAspectRatio": "无论屏幕如何，都让此相机的画面保持自身比例并在周围加上黑边：电影镜头在 16:10 显示器上仍保持 2.39:1。",
+      "aspectRatio": "保持比例时画面所保持的宽高比：16:9 为 1.78，宽银幕为 2.39，正方形为 1。"
     },
     "physicsTypes": {
       "none": "无",
@@ -320,6 +326,13 @@
     "created": "创建时间",
     "generation": "生成",
     "seed": "种子",
-    "prompt": "提示词"
+    "prompt": "提示词",
+    "cameraPost": {
+      "title": "后期处理",
+      "description": "此相机自己的画面，在视图通过它观看时叠加在世界画面之上：曝光、颗粒、暗角、调色、环境光遮蔽、反射。留空的字段保留世界的值。",
+      "weight": "权重",
+      "weightHint": "此后期处理在视图中占世界后期处理的比例，0 到 1：为 0.5 时数值位于世界与相机之间的中点，选择类选项在数值大于 0 时即生效。",
+      "display": "暗角与锐化"
+    }
   }
 }

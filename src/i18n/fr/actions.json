@@ -686,6 +686,9 @@
       "save": "Enregistrer un asset physique",
       "undo": "Annuler dans un asset physique",
       "redo": "Rétablir dans un asset physique"
+    },
+    "camera": {
+      "setPostProcess": "Régler le post-traitement de la caméra"
     }
   }
 }
