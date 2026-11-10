@@ -29,10 +29,6 @@ const LibraryWindow = lazy(async () => ({
 const FileInfoWindow = lazy(async () => ({
   default: (await import('@/features/content/FileInfoWindow/FileInfoWindow')).FileInfoWindow,
 }))
-const CharacterAnimationWindow = lazy(async () => ({
-  default: (await import('@/features/character/components/CharacterAnimationWindow'))
-    .CharacterAnimationWindow,
-}))
 const BulkRenameDialog = lazy(async () => ({
   default: (await import('@/features/content/BulkRenameDialog')).BulkRenameDialog,
 }))
@@ -89,8 +85,6 @@ function DialogFor({ request }: { request: DialogRequest }) {
       return <LicencesWindow onClose={() => settle(request)} />
     case 'fileInfo':
       return <FileInfoWindow path={request.path} onClose={() => settle(request)} />
-    case 'characterAnimation':
-      return <CharacterAnimationWindow path={request.path} onClose={() => settle(request)} />
     case 'bulkRename':
       return <BulkRenameDialog paths={request.paths} onClose={() => settle(request)} />
     case 'zipImport':

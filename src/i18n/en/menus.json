@@ -94,7 +94,8 @@
         "generator": "Opens or closes Generation: a 3D model, a picture, a material or a sky made by a cloud AI, filed in the project",
         "library": "Opens or closes the Library: every starting point, by kind and family, to make or to drag onto the scene",
         "layers": "Opens or closes Layers: the picture’s stack, to reorder, hide, lock, merge",
-        "text": "Opens or closes Text: the font, size, colour and layout of the active text"
+        "text": "Opens or closes Text: the font, size, colour and layout of the active text",
+        "motions": "Opens or closes the model's motions: opening it enters Animation mode, closing it goes back to Mesh mode"
       },
       "licences": "The whole licence text of every piece of software the editor ships with",
       "save": "Writes the document in front to the project: the level, a material, an interface… Until it is saved, a dot on its tab says so.",

@@ -11,12 +11,7 @@
       "aligned": "Drehen Sie zuerst einen Knochen: die Gliedmaßen zeigen bereits wie die des anderen Skeletts.",
       "allMapped": "Entsperren Sie zuerst eine Rolle ohne Knochen: die Namen haben den anderen nichts mehr zu geben.",
       "corrected": "Korrigieren Sie zuerst eine Zuordnung, eine Referenzpose oder eine Kette weiter oben.",
-      "otherProfile": "Speichern Sie zuerst das Profil eines anderen Skeletts.",
-      "nothingToPlay": "Dieses Modell hat weder Skelett noch Animation: Es hat nichts abzuspielen.",
-      "modelShown": "Warten Sie, bis das Modell in der Ansicht angezeigt wird.",
-      "materialSource": "Dieses Material hat in einer glTF-Quelldatei dieses Modells keinen eigenen Platz, oder diese Datei hat sich seit der letzten Kompilierung geändert: Eine Änderung könnte nicht gespeichert werden.",
-      "maskFirst": "Wählen Sie zuerst die Transparenz „Ausschnitt“.",
-      "blendFirst": "Wählen Sie zuerst die Transparenz „Mischung“."
+      "otherProfile": "Speichern Sie zuerst das Profil eines anderen Skeletts."
     },
     "notifies": {
       "title": "Ereignisse",
@@ -42,8 +37,8 @@
         "project": "Vom Projekt",
         "library": "Bibliothek"
       },
-      "openCharacter": "Charakter öffnen",
-      "openCharacterHint": "Öffnet den Tab „Charakter“ dieses Modells: eine Bewegung wählen, sie an sein Skelett angepasst ansehen und speichern",
+      "openMotions": "Bewegungen öffnen",
+      "openMotionsHint": "Öffnet den Tab dieses Modells in seinem Animationsmodus: eine Bewegung auswählen, sie an sein Skelett angepasst sehen und speichern",
       "loopHint": "Der Clip beginnt von vorn, sobald er endet. Ohne Haken bleibt er auf seiner letzten Pose stehen und sendet AnimationFinished an die Skripte.",
       "playing": "Automatisch abspielen",
       "playingHint": "Der Clip wird von selbst abgespielt, in der Ansicht und im Spiel. Ohne Haken hält das Modell die Pose der „Startposition (s)“, bis ein Skript ihn mit self.anim.resume startet.",
@@ -62,16 +57,7 @@
       "noGraph": "Keiner"
     },
     "document": {
-      "tools": "Modellwerkzeuge",
-      "frame": "Einrahmen",
-      "frameHint": "Bringt das ganze Modell wieder ins Bild",
-      "label": "Modellvorschau",
-      "starting": "Engine wird gestartet…",
-      "waiting": "Modell wird geladen…",
       "loading": "Lesen und Anpassen der Bewegung…",
-      "loadingShare": "Modell wird geladen… {{percent}}",
-      "unsupported": "Dieser Browser hat kein WebGPU: Die Vorschau kann nicht angezeigt werden.",
-      "failed": "Dieses Modell konnte nicht geladen werden.",
       "origins": {
         "library": "Bibliothek",
         "import": "Import",
@@ -95,7 +81,11 @@
       "nameHint": "Der Name der Datei, die im Ordner Animations des Projekts geschrieben wird; ist er schon vergeben, nimmt die Datei den nächsten (Gehen-2).",
       "saveHint": "Schreibt diese Bewegung, so wie dieser Charakter sie abspielt, in eine Datei des Projekts: ein Akteur der Szene oder ein Graph kann sie dann abspielen.",
       "motionCategory": "Herkunft",
-      "motionCategoryHint": "Zeigt nur die Bewegungen dieser Herkunft an."
+      "motionCategoryHint": "Zeigt nur die Bewegungen dieser Herkunft an.",
+      "transport": "Wiedergabe der Bewegung",
+      "time": "{{at}} / {{duration}} s",
+      "restPose": "Ruhepose",
+      "restPoseHint": "Stoppt die Bewegung und setzt die Knochen in ihre Ruhepose zurück (oft eine T-Pose), wie der Skelett-Modus sie festlegt."
     },
     "retarget": {
       "settings": "Anpassung an das Skelett",
@@ -232,8 +222,7 @@
       "profileApplyHint": "Übernimmt auf diesem Skelett ein für ein anderes gespeichertes Profil: die Zuordnungen, die ausgeschlossenen Knochen und die Referenzpose der Knochen, die sie gemeinsam haben, sowie seine Ketten.",
       "profileChoose": "Profil auswählen…",
       "profileSave": "Profil speichern",
-      "profileSaveHint": "Speichert diese Korrekturen im Projekt (Data/SkeletonProfiles.json), für alle Bewegungen dieser Skelette (⌘S).",
-      "inspector": "Einstellungen"
+      "profileSaveHint": "Speichert diese Korrekturen im Projekt (Data/SkeletonProfiles.json), für alle Bewegungen dieser Skelette (⌘S)."
     },
     "graph": {
       "title": "{{state}} — Mischung und Marker",
@@ -255,52 +244,8 @@
       "sampleAtY": "Zweiter Wert",
       "sampleAtYHint": "Der Wert des zweiten Parameters, bei dem dieser Clip allein abgespielt wird."
     },
-    "info": {
-      "name": "Name",
-      "triangles": "Dreiecke",
-      "vertices": "Eckpunkte",
-      "draws": "Gezeichnete Teile",
-      "imageMemory": "Bildspeicher",
-      "materials": "Materialien ({{count}})",
-      "textures": "Texturen ({{count}})",
-      "size": "{{width}} × {{height}} px",
-      "textureAt": "Textur {{rank}}",
-      "editImage": "Bild bearbeiten",
-      "editImageHint": "Öffnet das Bild im Bildeditor. ⌘S schreibt es in die Quelldatei des Modells, in deren eigenem Format, und kompiliert das Modell danach neu: Die Szene zeigt es, sobald die Kompilierung abgeschlossen ist.",
-      "editImageNoSource": "Dieses Modell hat keine glTF-Quelle, in die das Bild geschrieben werden kann.",
-      "editImageStale": "Die Quelle hat sich seit der Kompilierung geändert: Warten Sie, bis die Kompilierung abgeschlossen ist, oder kompilieren Sie das Modell neu.",
-      "editImageCompressed": "Dieses Bild ist für die Grafikkarte komprimiert (KTX2 oder DDS): Der Bildeditor kann es weder lesen noch schreiben.",
-      "editImageUnknown": "Dieses Bild hat ein Format, das der Bildeditor nicht bemalt oder das sich aus der Modelldatei nicht lesen lässt: Er bemalt PNG, JPEG und WebP.",
-      "editImageUnwritable": "Dieses Bild liegt in einer .bin-Datei, die die .gltf-Datei mit ihren Meshes teilt: Das Neuschreiben würde beide Dateien gemeinsam ändern. Speichern Sie das Modell als einzelne .glb-Datei, um es zu bemalen.",
-      "slots": {
-        "baseColor": "Grundfarbe",
-        "normal": "Normalen",
-        "metallicRoughness": "Metall und Rauheit",
-        "occlusion": "Okklusion",
-        "emissive": "Emission"
-      },
-      "skeleton": "Skelett",
-      "noSkeleton": "Keiner",
-      "bones_one": "{{count}} Knochen",
-      "bones_many": "{{count, number}} Knochen",
-      "bones_other": "{{count}} Knochen",
-      "staleSource": "Die Quelldatei hat sich seit der letzten Kompilierung geändert: Kompilieren Sie sie neu, um ihre Karten und Bilder erneut anzuzeigen."
-    },
-    "window": {
-      "open": "Animation",
-      "title": "Animation von {{name}}",
-      "openHint": "Öffnet das Fenster, in dem Sie eine Bewegung auswählen, sie am Charakter abspielen und an sein Skelett anpassen."
-    },
     "material": {
-      "alphaModes": {
-        "opaque": "Undurchsichtig",
-        "mask": "Ausschnitt",
-        "blend": "Mischung"
-      },
-      "blendAfterSave": "Der Wechsel in die Mischung oder aus ihr heraus wird nach dem Speichern (⌘S) angezeigt, das das Modell neu kompiliert.",
-      "notRecompiled": "{{model}} wurde nicht neu kompiliert: Seine Materialien sind in seine Quelle geschrieben, aber die Szene und die exportierten Spiele behalten das alte Modell bis zur nächsten Kompilierung. ⌘S versucht es erneut.",
-      "compileNotStarted": "Seine Kompilierung konnte nicht gestartet werden.",
-      "othersRecompiled": "Die anderen Modelle aus dieser Quelle werden neu kompiliert."
+      "compileNotStarted": "Seine Kompilierung konnte nicht gestartet werden."
     }
   }
 }

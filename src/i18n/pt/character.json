@@ -11,12 +11,7 @@
       "aligned": "Gire primeiro um osso: os membros já apontam como os do outro esqueleto.",
       "allMapped": "Desbloqueie primeiro um papel sem osso: os nomes não têm mais nada a dar aos outros.",
       "corrected": "Corrija primeiro uma associação, uma pose de referência ou uma cadeia acima.",
-      "otherProfile": "Salve primeiro o perfil de outro esqueleto.",
-      "nothingToPlay": "Este modelo não tem esqueleto nem animação: não há nada para reproduzir.",
-      "modelShown": "Aguarde até que o modelo seja exibido na vista.",
-      "materialSource": "Este material não tem lugar próprio em um arquivo fonte glTF deste modelo, ou esse arquivo mudou desde a última compilação: uma alteração não poderia ser salva.",
-      "maskFirst": "Escolha primeiro a transparência “Recorte”.",
-      "blendFirst": "Escolha primeiro a transparência “Mesclagem”."
+      "otherProfile": "Salve primeiro o perfil de outro esqueleto."
     },
     "notifies": {
       "title": "Notificações",
@@ -42,8 +37,8 @@
         "project": "Do projeto",
         "library": "Biblioteca"
       },
-      "openCharacter": "Abrir o personagem",
-      "openCharacterHint": "Abre a aba Personagem deste modelo: escolher um movimento, vê-lo ajustado ao esqueleto dele e salvá-lo",
+      "openMotions": "Abrir seus movimentos",
+      "openMotionsHint": "Abre a aba deste modelo no seu modo Animação: escolher um movimento, vê-lo adaptado ao seu esqueleto e salvá-lo",
       "loopHint": "O clipe recomeça do início ao terminar; desmarcado, ele para na última pose e envia AnimationFinished aos scripts.",
       "playing": "Reprodução automática",
       "playingHint": "O clipe é reproduzido sozinho, na vista e no jogo. Desmarcado, o modelo mantém a pose de “Início (s)” até que um script o inicie (self.anim.resume).",
@@ -62,16 +57,7 @@
       "noGraph": "Nenhum"
     },
     "document": {
-      "tools": "Ferramentas do modelo",
-      "frame": "Enquadrar",
-      "frameHint": "Traz o modelo inteiro de volta à vista",
-      "label": "Pré-visualização do modelo",
-      "starting": "Iniciando o motor…",
-      "waiting": "Carregando o modelo…",
       "loading": "Lendo e ajustando o movimento…",
-      "loadingShare": "Carregando o modelo… {{percent}}",
-      "unsupported": "Este navegador não tem WebGPU: a prévia não pode ser exibida.",
-      "failed": "Não foi possível carregar este modelo.",
       "origins": {
         "library": "Biblioteca",
         "import": "Importação",
@@ -95,7 +81,11 @@
       "nameHint": "O nome do arquivo de movimento salvo na pasta Animations do projeto; se ele já estiver em uso, o arquivo passa a ser o seguinte (Caminhada-2).",
       "saveHint": "Salva este movimento, como este personagem o reproduz, em um arquivo do projeto: um ator da cena ou um grafo podem então reproduzi-lo.",
       "motionCategory": "Origem",
-      "motionCategoryHint": "Mostra apenas os movimentos desta origem."
+      "motionCategoryHint": "Mostra apenas os movimentos desta origem.",
+      "transport": "Reprodução do movimento",
+      "time": "{{at}} / {{duration}} s",
+      "restPose": "Pose de repouso",
+      "restPoseHint": "Interrompe o movimento e devolve os ossos à pose de repouso (muitas vezes em T), como o modo Esqueleto a define."
     },
     "retarget": {
       "settings": "Adaptação ao esqueleto",
@@ -232,8 +222,7 @@
       "profileApplyHint": "Aplica a este esqueleto um perfil salvo para outro: os papéis, os ossos excluídos e a pose de referência dos ossos que eles têm em comum, e suas cadeias.",
       "profileChoose": "Escolher um perfil…",
       "profileSave": "Salvar o perfil",
-      "profileSaveHint": "Salva estas correções no projeto (Data/SkeletonProfiles.json), para todos os movimentos destes esqueletos (⌘S).",
-      "inspector": "Configurações"
+      "profileSaveHint": "Salva estas correções no projeto (Data/SkeletonProfiles.json), para todos os movimentos destes esqueletos (⌘S)."
     },
     "graph": {
       "title": "{{state}} — mistura e marcadores",
@@ -255,52 +244,8 @@
       "sampleAtY": "Valor do segundo",
       "sampleAtYHint": "O valor do segundo parâmetro em que este clipe toca sozinho."
     },
-    "info": {
-      "name": "Nome",
-      "triangles": "Triângulos",
-      "vertices": "Vértices",
-      "draws": "Partes desenhadas",
-      "imageMemory": "Memória de imagem",
-      "materials": "Materiais ({{count}})",
-      "textures": "Texturas ({{count}})",
-      "size": "{{width}} × {{height}} px",
-      "textureAt": "Textura {{rank}}",
-      "editImage": "Editar imagem",
-      "editImageHint": "Abre a imagem no editor de imagens. ⌘S grava-a no arquivo de origem do modelo, no formato dele, e em seguida recompila o modelo: a cena a mostra quando a compilação terminar.",
-      "editImageNoSource": "Este modelo não tem uma origem glTF onde gravar a imagem.",
-      "editImageStale": "A origem mudou desde a compilação: aguarde o fim da compilação ou compile o modelo de novo.",
-      "editImageCompressed": "Esta imagem está compactada para a placa gráfica (KTX2 ou DDS): o editor de imagens não consegue nem ler nem gravar.",
-      "editImageUnknown": "Esta imagem está em um formato que o editor de imagens não pinta, ou que não pode ser lido no arquivo do modelo: ele pinta PNG, JPEG e WebP.",
-      "editImageUnwritable": "Esta imagem está em um arquivo .bin que o .gltf compartilha com as suas malhas: reescrevê-la alteraria os dois arquivos juntos. Salve o modelo em um único .glb para pintá-la.",
-      "slots": {
-        "baseColor": "Cor base",
-        "normal": "Normais",
-        "metallicRoughness": "Metal e rugosidade",
-        "occlusion": "Oclusão",
-        "emissive": "Emissão"
-      },
-      "skeleton": "Esqueleto",
-      "noSkeleton": "Nenhum",
-      "bones_one": "{{count}} osso",
-      "bones_many": "{{count, number}} ossos",
-      "bones_other": "{{count}} ossos",
-      "staleSource": "O arquivo de origem mudou desde a última compilação: recompile para ver de novo os seus mapas e imagens."
-    },
-    "window": {
-      "open": "Animação",
-      "title": "Animação de {{name}}",
-      "openHint": "Abre a janela onde escolher um movimento, reproduzi-lo no personagem e adaptá-lo ao seu esqueleto."
-    },
     "material": {
-      "alphaModes": {
-        "opaque": "Opaco",
-        "mask": "Recorte",
-        "blend": "Mesclagem"
-      },
-      "blendAfterSave": "A passagem para Mesclagem ou para fora dela aparecerá após salvar (⌘S), que recompila o modelo.",
-      "notRecompiled": "{{model}} não foi recompilado: os materiais dele são gravados na fonte, mas a cena e os jogos exportados mantêm o modelo antigo até a próxima compilação. ⌘S tenta de novo.",
-      "compileNotStarted": "A compilação dele não pôde começar.",
-      "othersRecompiled": "Os outros modelos feitos dessa fonte são recompilados."
+      "compileNotStarted": "A compilação dele não pôde começar."
     }
   }
 }

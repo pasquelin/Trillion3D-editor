@@ -16,7 +16,7 @@ import {
 import type { MotionBone } from '@/runtime/animation/motion'
 
 /**
- * The skeleton profiles a character's tab corrects, with their undo history — the drafts ADS's
+ * The skeleton profiles a model's Animation mode corrects, with their undo history — the drafts ADS's
  * retarget window holds (`useRetargetWorkspace`'s source and target profiles) until « Appliquer »
  * files them (`confirmedProfiles`). By signature: two motions of one rig share one correction, and
  * a skeleton both shown and played (the same rig on both sides) is described once. Saved, they
@@ -98,18 +98,6 @@ export function pushCharacterStep(
       effect.revert()
       return state
     },
-  })
-}
-
-/** The steps pushed under an id starting with `prefix`, gone; the others stay as they are. */
-export function dropCharacterSteps(manifest: string, prefix: string): void {
-  const entry = useProfileEdits.getState().entries[manifest]
-  if (!entry) return
-  const stays = (command: Command<ProfileEdits>) => !command.id.startsWith(prefix)
-  const { past, future } = entry.history
-  put(manifest, {
-    ...entry,
-    history: { ...entry.history, past: past.filter(stays), future: future.filter(stays) },
   })
 }
 

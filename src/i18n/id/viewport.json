@@ -4,15 +4,23 @@
     "calibrating": "Kunjungan pertama: mesin mengukur GPU (beberapa detik, sekali saja)",
     "noWebgpu": "Browser ini tidak memiliki WebGPU. Buka editor di Chrome, Edge, atau Safari versi terbaru.",
     "failed": "Mesin tidak dapat dimulai di tampilan ini: Output Log menjelaskan alasannya.",
-    "mode": "Mode editor: pilih dan pindahkan aktor, atau pahat dan cat lanskap",
+    "mode": "Mode editor: apa yang dikerjakan kolom alat dan panel pada tab yang ada di depan",
     "editorModes": {
       "select": "Mode seleksi",
       "landscape": "Lanskap",
-      "foliage": "Vegetasi"
+      "foliage": "Vegetasi",
+      "mesh": "Mesh",
+      "skeleton": "Kerangka",
+      "animation": "Animasi",
+      "sculpt": "Sculpt"
     },
     "editorModeHints": {
       "select": "Pilih dan pindahkan aktor di adegan",
-      "foliage": "Melukis, menghapus, dan memilih vegetasi dengan kuas"
+      "foliage": "Melukis, menghapus, dan memilih vegetasi dengan kuas",
+      "mesh": "Pilih dan pindahkan objek model, material, dan bentuknya",
+      "skeleton": "Tulang model: pohonnya dan pose istirahatnya",
+      "animation": "Putar gerak pada model dan sesuaikan dengan kerangkanya",
+      "sculpt": "Pahat permukaan model dengan kuas"
     },
     "modeName": "Mode editor",
     "modeSection": "{{mode}} · {{section}}",

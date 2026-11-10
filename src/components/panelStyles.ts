@@ -253,6 +253,13 @@ export const STATUS_FLYOUT_LIST = 'max-h-80 w-80 overflow-auto pe-2'
 export const PANE_TOOLBAR = 'absolute top-2 start-2'
 
 /**
+ * A workspace's bar laid along the foot of its pane rather than its head — the transport of a
+ * model's motions: over the view, so the view keeps its size while the bar comes and goes. Narrower
+ * than the pane, it wraps rather than run past the far edge.
+ */
+export const PANE_TOOLBAR_FOOT = 'absolute bottom-2 start-2 max-w-[calc(100%-1rem)] flex-wrap'
+
+/**
  * A canvas the engine draws on. The engine resizes its image a frame or more after the box: until
  * then the old one is cropped rather than stretched, and the new one lands on it at the same scale.
  */

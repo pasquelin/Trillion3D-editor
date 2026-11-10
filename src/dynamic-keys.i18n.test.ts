@@ -414,8 +414,7 @@ const COMPOSED_KEYS: readonly string[] = [
     `particles.parameters.stems.${type}`,
   ]),
   ...['starting', 'unsupported', 'failed'].map(status => `particles.preview.${status}`),
-  // The character tab: its world's states, where a motion is chosen from, a joint's role.
-  ...['starting', 'waiting', 'unsupported', 'failed'].map(status => `character.document.${status}`),
+  // A model's Animation mode: where a motion is chosen from, a joint's role.
   ...['library', 'import', 'model'].flatMap(origin => [
     `character.document.origins.${origin}`,
     `character.document.originHints.${origin}`,

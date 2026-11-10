@@ -94,7 +94,8 @@
         "generator": "Abre ou fecha a Geração: um modelo 3D, uma imagem, um material ou um céu criados por uma IA em nuvem, guardados no projeto",
         "library": "Abre ou fecha a Biblioteca: todos os pontos de partida, por tipo e por família, para criar ou arrastar para a cena",
         "layers": "Abre ou fecha Camadas: a pilha da imagem, para reordenar, ocultar, bloquear e mesclar",
-        "text": "Abre ou fecha Texto: a fonte, o corpo, a cor e a disposição do texto ativo"
+        "text": "Abre ou fecha Texto: a fonte, o corpo, a cor e a disposição do texto ativo",
+        "motions": "Abre ou fecha os movimentos do modelo: abri-los passa ao modo Animação, fechá-los volta ao modo Malha"
       },
       "licences": "O texto completo da licença de cada software distribuído com o editor",
       "save": "Salva no projeto o documento em primeiro plano: a cena, um material, uma interface… Enquanto não estiver salvo, um ponto na aba indica isso.",

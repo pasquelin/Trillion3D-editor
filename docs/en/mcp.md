@@ -198,8 +198,10 @@ compiler in `TRILLION3D_COMPILER_BIN`, then in the Trillion3D checkout named in 
   runtime grid, draw distances, far field) and `compile.rebuild` (Build HLODs for that
   model). A model is named by its folder, a file inside it or its source. `model.open` opens a
   glTF model as a scene, in its own tab: its nodes are actors there, edited by the scene's
-  actions. `runtimeGrid` also takes a preset distance (`VeryNear`, `Near`, `Medium`, `Far`,
-  `VeryFar`, `Horizon`, `Distant`), made into a grid.
+  actions; `mode` opens it in one of its modes (`editor.setMode`: `select` its mesh, `skeleton`,
+  `animation`, `sculpt`). In its Animation mode the `character.*` actions show and retarget motions
+  on it, naming the model by its glTF file. `runtimeGrid` also takes a preset distance (`VeryNear`,
+  `Near`, `Medium`, `Far`, `VeryFar`, `Horizon`, `Distant`), made into a grid.
 - A scene's loading and HLOD: HLOD layers are `.hlod.json` files (`hlodLayer.list`,
   `hlodLayer.get`, `hlodLayer.create`, `hlodLayer.createChain` — the engine's default chain —,
   `hlodLayer.set`, `hlodLayer.update`, `hlodLayer.save`, `hlodLayer.undo`, `hlodLayer.redo`);

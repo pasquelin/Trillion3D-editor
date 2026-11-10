@@ -567,7 +567,6 @@
       "addNotify": "Añadir una notificación a un movimiento",
       "editNotify": "Modificar una notificación de un movimiento",
       "removeNotify": "Retirar notificaciones de un movimiento",
-      "open": "Abrir un personaje",
       "preview": "Mostrar un movimiento en un personaje",
       "transport": "Reproducir el movimiento de un personaje",
       "retune": "Ajustar la transferencia de un movimiento",
@@ -588,10 +587,6 @@
       "saveProfile": "Guardar el perfil de esqueleto",
       "undo": "Deshacer una corrección del personaje",
       "redo": "Rehacer una corrección del personaje",
-      "modelInfo": "Ver de qué está hecho un modelo",
-      "openAnimation": "Abrir la ventana Animación",
-      "save": "Guardar el modelo",
-      "setMaterial": "Cambiar un material del modelo",
       "restoreSource": "Volver a la fuente original del modelo"
     },
     "details": {

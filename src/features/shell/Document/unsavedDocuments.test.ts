@@ -20,17 +20,17 @@ vi.mock('@/features/shell/dialogStore', async importOriginal => ({
 
 registerActions([
   defineAction({
-    name: 'character.save',
-    title: 'actions.character.save',
-    description: 'Stands for the filing of the skeleton corrections.',
-    input: z.object({ model: z.string() }),
+    name: 'model.save',
+    title: 'actions.model.save',
+    description: 'Stands for a model tab whose skeleton corrections alone are unsaved, filed.',
+    input: z.object({ path: z.string() }),
     risk: 'files',
     // Filed: what the tab holds is what is saved.
-    run: ({ model }) =>
+    run: ({ path }) =>
       useProfileEdits.setState(state => {
-        const entry = state.entries[model]
+        const entry = state.entries[path]
         return entry
-          ? { entries: { ...state.entries, [model]: { ...entry, savedEdits: entry.edits } } }
+          ? { entries: { ...state.entries, [path]: { ...entry, savedEdits: entry.edits } } }
           : state
       }),
   }),
@@ -51,12 +51,12 @@ registerActions([
 
 const PHOTO = 'Textures/Photo.jpg'
 const PHOTO_PNG = 'Textures/Photo.png'
-const MANIFEST = 'Models/Hero/native/full/manifest.json'
+const HERO = 'Models/Hero/Hero.glb'
 const SCENE = 'Scenes/Main.scene.json'
 
-/** Skeleton corrections a character tab holds, not filed yet. */
+/** Skeleton corrections a model's Animation mode holds, not filed yet. */
 const correctHero = () =>
-  profileEdits.change(MANIFEST, [{ signature: 'rig', roles: { Hips: 'Hips' } }], 'map')
+  profileEdits.change(HERO, [{ signature: 'rig', roles: { Hips: 'Hips' } }], 'map')
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -65,18 +65,18 @@ beforeEach(() => {
 })
 
 describe('the unsaved documents', () => {
-  // The export and a close ask about the skeleton corrections a character tab holds.
-  it('count a character whose corrections are not saved', () => {
+  // The export and a close ask about the skeleton corrections a model's tab holds.
+  it('count a model whose corrections are not saved', () => {
     correctHero()
 
-    expect(unsavedDocuments()).toContainEqual({ kind: 'character', path: MANIFEST })
+    expect(unsavedDocuments()).toContainEqual({ kind: 'model', path: HERO })
   })
 
   // The log and the confirmations read who asked: an agent's saveFirst is not a person's gesture.
-  it('file a character’s corrections as the agent that said saveFirst', async () => {
+  it('file a model’s corrections as the agent that said saveFirst', async () => {
     const sources: ActionSource[] = []
     const stop = onAction(event => {
-      if (event.name === 'character.save') sources.push(event.source)
+      if (event.name === 'model.save') sources.push(event.source)
     })
     correctHero()
 

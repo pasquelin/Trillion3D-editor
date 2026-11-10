@@ -93,11 +93,6 @@ const PawnDocument = lazy(async () => ({
   default: byPath((await import('@/features/pawn/PawnDocument')).PawnDocument),
 }))
 
-const CharacterDocument = lazy(async () => ({
-  default: byPath(
-    (await import('@/features/character/components/CharacterDocument')).CharacterDocument,
-  ),
-}))
 const SequenceDocument = lazy(async () => ({
   default: byPath(
     (await import('@/features/sequencer/components/SequenceDocument')).SequenceDocument,
@@ -164,7 +159,6 @@ const DOCUMENT_COMPONENTS: Record<DocumentKind, DocumentPanel> = {
   hlodLayer: panelFor(HlodLayerDocument),
   physicsAsset: panelFor(PhysicsAssetDocument),
   audio: panelFor(AudioDocument),
-  character: panelFor(CharacterDocument),
   model: panelFor(ModelSceneDocument),
   pawn: panelFor(PawnDocument),
 }

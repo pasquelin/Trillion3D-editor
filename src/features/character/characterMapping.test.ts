@@ -8,15 +8,18 @@ import { createMotionLibrary } from '@/runtime/animation/modelClips'
 import { fetchedDocument } from '@/runtime/assetRead'
 import { PROFILES_FILE, detectedProfile } from '@/runtime/animation/retargetProfile'
 import { useProjectStore } from '@/stores/project'
+import { createActor, emptyLevel } from '@/model/factory'
+import { closeLevelDocuments, modelDocumentKey, parkLevelDocument } from '@/stores/level'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import type { FileSystem } from '@/vfs/types'
 import { readJson, writeJson } from '@/vfs/types'
+import { MODEL_SAVE_ACTIONS } from '@/features/model/modelSave'
 import { CHARACTER_ACTIONS } from './actions'
-import { registerCharacterPreview, useCharacterViews } from './characterDocs'
-import type { CharacterPreview, MotionSource } from './characterPreview'
+import { registerModelMotion, useCharacterViews } from './characterDocs'
+import type { ModelMotion, MotionSource } from './modelMotion'
 import { profileEdits, pushCharacterStep, useProfileEdits, useSavedProfiles } from './profileEdits'
 
-const HERO = 'Models/Hero/native/full/manifest.json'
+const HERO = 'Models/Hero/Hero.glb'
 const SOURCE = libraryBones()
 /** The character: the library's skeleton with a clavicle whose name spells nothing. */
 const TARGET = libraryBones(name => (name === 'LeftShoulder' ? 'clav_l' : name))
@@ -31,12 +34,11 @@ const ok = async (name: string, input: unknown) => {
   return result.data
 }
 
-/** The tab's world, as the mapping reads it: two skeletons and what was shown through what. */
-function fakePreview(bones: MotionBone[] = TARGET): CharacterPreview {
-  const preview = {
-    manifest: HERO,
-    ready: Promise.resolve(),
-    bones: () => Promise.resolve(47),
+/** The tab's motion player, as the mapping reads it: two skeletons and what was shown through what. */
+function fakeMotion(bones: MotionBone[] = TARGET): ModelMotion {
+  const motion = {
+    path: HERO,
+    ownClips: () => [],
     skeleton: () => bones,
     sourceSkeleton: async (source: MotionSource) => (source.kind === 'own' ? null : SOURCE),
     meshNames: async () => [],
@@ -45,14 +47,14 @@ function fakePreview(bones: MotionBone[] = TARGET): CharacterPreview {
       return { duration: 1, fit: null, clip: null }
     },
   }
-  // A test double: the mapping reaches only these members of the tab's world.
-  return preview as unknown as CharacterPreview
+  // A test double: the mapping reaches only these members of the player.
+  return motion as unknown as ModelMotion
 }
 
 const targetProfile = () => profileEdits.profileOf(HERO, TARGET)
 const look = () => ok('character.preview', { model: HERO, source: { library: 'Walk' } })
 
-beforeAll(() => registerActions(CHARACTER_ACTIONS))
+beforeAll(() => registerActions([...CHARACTER_ACTIONS, ...MODEL_SAVE_ACTIONS]))
 
 beforeEach(async () => {
   fs = memoryFileSystem()
@@ -61,12 +63,18 @@ beforeEach(async () => {
   useSavedProfiles.setState({ saved: new Map() })
   useCharacterViews.setState({ views: {} })
   shown = []
-  unregister = registerCharacterPreview(fakePreview())
+  // The model open as a scene, with a bone: what tells a rigged model.
+  parkLevelDocument(modelDocumentKey(HERO), HERO, {
+    ...emptyLevel('Hero'),
+    actors: [createActor('bone', { name: 'Hips' })],
+  })
+  unregister = registerModelMotion(fakeMotion())
   await look()
 })
 
 afterEach(() => {
   unregister()
+  closeLevelDocuments()
   vi.unstubAllGlobals()
 })
 
@@ -140,7 +148,7 @@ describe('the bone mapping of a character tab', () => {
         ? { ...bone, q: [0, 0, -0.5, 0.8660254] satisfies typeof bone.q }
         : bone,
     )
-    unregister = registerCharacterPreview(fakePreview(lowered))
+    unregister = registerModelMotion(fakeMotion(lowered))
     await look()
     await ok('character.alignPose', { model: HERO })
     const turned = profileEdits.profileOf(HERO, lowered).restPose?.LeftUpperArm?.rotation
@@ -187,6 +195,22 @@ describe('skeleton profiles', () => {
     expect(targetProfile().roles.clav_l).toBe('LeftShoulder')
     const listed = await ok('character.listProfiles', {})
     expect(listed).toMatchObject({ profiles: [{ signature, provider: 'Hero' }] })
+  })
+
+  // ⌘S on the model's tab files them with it: corrections alone write no model, compile nothing.
+  it('are filed by the model’s save, which writes no model when they are all that changed', async () => {
+    await ok('character.mapBone', {
+      model: HERO,
+      side: 'target',
+      role: 'LeftShoulder',
+      bone: 'clav_l',
+    })
+
+    const saved = await ok('model.save', { path: HERO })
+
+    expect(saved).toMatchObject({ path: HERO, compiles: [], profiles: { path: PROFILES_FILE } })
+    expect(profileEdits.isDirty(HERO)).toBe(false)
+    expect(await fs.stat(HERO)).toBeNull()
   })
 
   it('saved by two tabs at once both land in the file', async () => {

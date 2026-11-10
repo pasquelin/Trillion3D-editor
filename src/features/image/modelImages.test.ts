@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import type { SceneMaterial } from 'trillion3d'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { defineAction, registerActions, runAction } from '@/core/actions/registry'
@@ -12,7 +11,6 @@ import {
 } from '@/features/document/documentKinds'
 import { followOpenDocuments } from '@/features/shell/Document/documentFollow'
 import { gltfImages, heldImage } from '@/runtime/gltfImages'
-import { materialEdits, saveMaterials } from '@/features/character/materialEdits'
 import { modelSourceFacts } from '@/features/character/modelSource'
 import { restoreOriginal, rewriteSource } from '@/features/character/sourceFile'
 import { followStoredPaths } from '@/project/storedPaths'
@@ -51,21 +49,6 @@ const SOURCE = 'Models/Crate.glb'
 const MANIFEST = 'Models/Crate/native/full/manifest.json'
 /** A second model of the same source, compiled into another role's subfolder. */
 const HI = 'Levels/Props/CrateHi/native/full/manifest.json'
-/** A material of the model, as its world lists it. */
-const WOOD: SceneMaterial & { inSource: boolean } = {
-  id: '0',
-  name: 'Wood',
-  inSource: true,
-  baseColor: [1, 1, 1],
-  opacity: 1,
-  metalness: 0,
-  roughness: 1,
-  emissive: [0, 0, 0],
-  alphaMode: 'opaque',
-  alphaCutoff: 0.5,
-  tiling: [1, 1],
-  side: 'front',
-}
 const PNG_PATH = 'Models/Crate.glb#images/0.png'
 const JPEG_PATH = 'Models/Crate.glb#images/1.jpg'
 const KTX2_PATH = 'Models/Crate.glb#images/2.ktx2'
@@ -449,20 +432,6 @@ describe("a model's image in the image editor", () => {
     const bytes = await fs.read(SOURCE)
     expect(imagesIn(bytes)[0]).toEqual(FLAT)
     expect(readMotion(bytes).clips[0]?.notifies?.map(one => one.name)).toEqual(['step'])
-  })
-
-  it('takes turns with a material saved at once into the same file: both are kept', async () => {
-    materialEdits.letGoOfWorld(MANIFEST)
-    materialEdits.seed(MANIFEST, [{ ...WOOD, id: '0', name: 'Crate' }], () => {})
-    materialEdits.change(MANIFEST, '0', { roughness: 0.25 })
-    await opened(PNG_PATH)
-    stroke(PNG_PATH)
-
-    await Promise.all([runAction('image.save', { path: PNG_PATH }), saveMaterials(MANIFEST)])
-
-    const bytes = await fs.read(SOURCE)
-    expect(imagesIn(bytes)[0]).toEqual(FLAT)
-    expect(JSON.stringify(openGltf(bytes).json)).toContain('"roughnessFactor":0.25')
   })
 
   it('writes nothing over an image of another kind now, and stays unsaved', async () => {

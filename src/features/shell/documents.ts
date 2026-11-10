@@ -8,7 +8,6 @@ import { create } from 'zustand'
 import { fileViewOf, type FileViewId } from '@shared/domain/fileView'
 import { splitName } from '@/features/content/fileOps'
 import { documentFace } from '@/features/content/kindStyle'
-import { modelNameOf } from '@/model/compiledModel'
 import { modelImageTitle } from '@/model/modelImage'
 import { assetKindOf, documentExtensionOf, documentStemOf } from '@/model/project'
 import { DOUBLE_CLICK_WINDOW } from '@/hooks/useDeferredPress'
@@ -38,8 +37,6 @@ import { basename, projectPathOf, normalizePath } from '@/vfs/types'
  * - `hlodLayer`: an HLOD layer (`.hlod.json`) edited as a form, id `hlodLayer:<path>`.
  * - `physicsAsset`: a model's ragdoll (`.physics.json`) on its model, id `physicsAsset:<path>`.
  * - `audio`: a sound file (`.wav`, `.mp3`, `.ogg`…) in ADS's take editor, id `audio:<path>`.
- * - `character`: a compiled model in ADS's character tab, its motions looked at and retargeted
- *   onto it, id `character:<manifest path>`.
  * - `model`: a glTF model opened by its source file as a scene of its own, its skeleton's joints
  *   bones among its actors, edited in the scene editor (`features/model/modelScene.ts`), id
  *   `model:<path>`.
@@ -60,7 +57,6 @@ export type DocumentKind =
   | 'hlodLayer'
   | 'physicsAsset'
   | 'audio'
-  | 'character'
   | 'model'
   | 'pawn'
 
@@ -84,7 +80,6 @@ export const DOCUMENT_KINDS: readonly DocumentKind[] = [
   'hlodLayer',
   'physicsAsset',
   'audio',
-  'character',
   'model',
   'pawn',
 ]
@@ -265,6 +260,10 @@ export const frontPathOf = (kind: DocumentKind): string | null =>
 export const useFrontPath = (kind: DocumentKind): string | null =>
   useFrontDocument(state => pathOfKind(state.id, kind))
 
+/** The kind of the tab in front; null with none. */
+export const frontKind = (): DocumentKind | null =>
+  documentIdParts(useFrontDocument.getState().id)?.kind ?? null
+
 /** What an open tab holds, read off the tab itself: its kind is its id's prefix, its path a param. */
 export function documentOf(id: string): HeldDocument | null {
   const kind = documentIdParts(id)?.kind
@@ -292,15 +291,11 @@ export function fileTitleOf(path: string): string {
   return documentFace(assetKindOf(path)) ? splitName(name)[0] : name
 }
 
-/** What a tab is called, however it comes to be opened: a character by its model's name. */
-const titleOf = (kind: DocumentKind, path: string): string =>
-  kind === 'character' ? modelNameOf(path) : fileTitleOf(path)
-
 /**
  * What a document's tab is made of, wherever it lands. Its path comes written as every tab writes
  * it: each way in normalizes it once (`openDocument`, `openDocumentBehind`, `replaceTab`).
  */
-const tabOf = (kind: DocumentKind, path: string, title = titleOf(kind, path)) => ({
+const tabOf = (kind: DocumentKind, path: string, title = fileTitleOf(path)) => ({
   id: documentId(kind, path),
   component: kind,
   title,
@@ -309,11 +304,7 @@ const tabOf = (kind: DocumentKind, path: string, title = titleOf(kind, path)) =>
 })
 
 /** Opens (or brings forward) a document tab, in the group in front. */
-export function openDocument(
-  kind: DocumentKind,
-  given: string,
-  title = titleOf(kind, given),
-): void {
+export function openDocument(kind: DocumentKind, given: string, title = fileTitleOf(given)): void {
   const path = normalizePath(given)
   whenReady(() => {
     if (!api) return
