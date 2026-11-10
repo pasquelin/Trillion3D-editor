@@ -5,7 +5,7 @@ import { at, meshActor, uniqueName } from '@/model/factory'
 import type { Actor, ActorOf } from '@/model/level'
 import type { ProjectAudio } from '@/model/sound'
 import { createActorHandle, type ActorCore, type ActorWorld } from './actors'
-import { createPendingPushes, makeBody } from './bodies'
+import { makeBody } from './bodies'
 import { createAnimators } from './animator'
 import { createRagdolls } from './ragdolls'
 import { createGameEffects } from './particles/gameEffects'
@@ -153,7 +153,6 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
   let time = 0
   /** An actor left since the material files last let go of what no scene holds. */
   let left = false
-  const pushes = createPendingPushes()
   const intents = createIntents(
     text => log('warning', text),
     id => cores.get(id)?.name ?? id,
@@ -167,7 +166,6 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       left = true
     },
     warn: text => log('warning', text),
-    whenSimulated: (body, push) => pushes.add(body, push, time),
     intents,
     animation: id => animators.control(id),
     ragdoll: id => ragdolls.control(id),
@@ -403,7 +401,6 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     sounds: () => sounds.readings(),
     step(dt) {
       time += dt
-      pushes.flush(time)
       api.tick(time)
       rig.move(dt)
       motion.step(dt, time)
