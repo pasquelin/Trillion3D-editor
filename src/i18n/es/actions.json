@@ -676,6 +676,16 @@
       "undo": "Deshacer en la capa HLOD",
       "redo": "Rehacer en la capa HLOD",
       "createChain": "Crear una cadena HLOD completa"
+    },
+    "physicsAsset": {
+      "create": "Crear un recurso físico",
+      "list": "Listar los recursos físicos",
+      "get": "Leer un recurso físico",
+      "setPart": "Ajustar una parte de un recurso físico",
+      "removePart": "Eliminar una parte de un recurso físico",
+      "save": "Guardar un recurso físico",
+      "undo": "Deshacer en un recurso físico",
+      "redo": "Rehacer en un recurso físico"
     }
   }
 }

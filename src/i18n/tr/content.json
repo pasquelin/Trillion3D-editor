@@ -55,7 +55,8 @@
       "other": "Dosya",
       "project": "Proje",
       "skybox": "Skybox",
-      "hlodLayer": "HLOD katmanı"
+      "hlodLayer": "HLOD katmanı",
+      "physicsAsset": "Fizik varlığı"
     },
     "trashEmpty": "Çöp boş.",
     "menu": {

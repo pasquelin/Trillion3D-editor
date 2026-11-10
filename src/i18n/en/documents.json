@@ -19,7 +19,8 @@
       "dataTable": "Data Table",
       "skybox": "Sky",
       "model": "3D model",
-      "hlodLayer": "HLOD layer"
+      "hlodLayer": "HLOD layer",
+      "physicsAsset": "Physics asset"
     },
     "model": {
       "reading": "Reading the model…",

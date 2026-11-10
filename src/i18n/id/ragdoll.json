@@ -6,7 +6,15 @@
       "on": "Simulasikan fisika",
       "onHint": "Aktif: karakter menerima di dalam game ragdoll yang disesuaikan saat kompilasi modelnya (satu kapsul per tulang, sendi terbatas). Model yang dikompilasi sebelum mesin menyesuaikan ragdoll harus dikompilasi ulang.",
       "reflexes": "Refleks",
-      "reflexesDescription": "Yang menahan tubuh, seperti karakter hidup: melangkah untuk menjaga keseimbangan, mengulurkan tangan saat jatuh, melindungi kepala, bangkit. Setiap refleks dari 0 (mati) hingga 1."
+      "reflexesDescription": "Yang menahan tubuh, seperti karakter hidup: melangkah untuk menjaga keseimbangan, mengulurkan tangan saat jatuh, melindungi kepala, bangkit. Setiap refleks dari 0 (mati) hingga 1.",
+      "compiled": "Milik kompilasi",
+      "missing": "{{name}} (tidak ditemukan)",
+      "asset": "Aset fisika",
+      "assetHint": "Ragdoll yang membentuk karakter dalam permainan: yang disesuaikan oleh kompilasi modelnya, atau aset fisika proyek, diatur bagian demi bagian.",
+      "create": "Buat aset fisika",
+      "createHint": "Membuat aset fisika dari ragdoll model ini, memberikannya ke karakter ini, dan membukanya untuk mengatur bagian-bagiannya.",
+      "open": "Buka aset fisika",
+      "openHint": "Membuka aset fisika di tabnya: bagian-bagiannya, kapsulnya, dan sendinya."
     }
   }
 }

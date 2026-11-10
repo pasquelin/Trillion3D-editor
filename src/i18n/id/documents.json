@@ -19,7 +19,8 @@
       "dataTable": "Tabel data",
       "skybox": "Langit",
       "model": "Model 3D",
-      "hlodLayer": "Lapisan HLOD"
+      "hlodLayer": "Lapisan HLOD",
+      "physicsAsset": "Aset fisika"
     },
     "model": {
       "reading": "Membaca model…",

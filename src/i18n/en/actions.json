@@ -676,6 +676,16 @@
       "undo": "Undo in the HLOD layer",
       "redo": "Redo in the HLOD layer",
       "createChain": "Make a whole HLOD chain"
+    },
+    "physicsAsset": {
+      "create": "Create a physics asset",
+      "list": "List the physics assets",
+      "get": "Read a physics asset",
+      "setPart": "Set a part of a physics asset",
+      "removePart": "Remove a part of a physics asset",
+      "save": "Save a physics asset",
+      "undo": "Undo in a physics asset",
+      "redo": "Redo in a physics asset"
     }
   }
 }

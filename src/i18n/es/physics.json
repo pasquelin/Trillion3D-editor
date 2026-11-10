@@ -1,0 +1,31 @@
+{
+  "physics": {
+    "document": {
+      "loading": "Leyendo el recurso físico…",
+      "loadFailed": "No se pudo leer el recurso físico.",
+      "invalid": "Este archivo no es un recurso físico válido: su JSON indica por qué.",
+      "writeFailed": "No se pudo guardar el recurso físico.",
+      "label": "El modelo y su ragdoll: un clic elige una parte, su cápsula o el cono de su articulación.",
+      "tools": "Herramientas del recurso físico",
+      "simulate": "Simular",
+      "simulateHint": "Suelta el cuerpo: cae al suelo con sus cápsulas y sus articulaciones, como en el juego. Haz clic de nuevo para congelarlo.",
+      "step": "Siguiente fotograma",
+      "stepHint": "Reproduce un solo fotograma de la simulación, con el mundo en pausa: para seguir una caída paso a paso.",
+      "reset": "Restablecer",
+      "resetHint": "Devuelve el cuerpo a su pose de animación, inmóvil, y detiene la simulación.",
+      "frame": "Encuadrar",
+      "frameHint": "Vuelve a encuadrar la cámara en todo el modelo."
+    },
+    "details": {
+      "parts": "Partes",
+      "partsDescription": "Una parte por cada hueso que cuenta, desde la raíz hacia las extremidades: su cápsula (el cuerpo) y la articulación que la une a su padre (la restricción). Elige una aquí o en la vista.",
+      "empty": "Ninguna parte: el ragdoll no tiene nada que simular.",
+      "remove": "Eliminar la parte",
+      "removeHint": "Elimina la parte elegida y todas las que cuelgan de ella. La raíz permanece.",
+      "partName": "{{role}} · {{side}} (hueso {{bone}})",
+      "partDescription": "La cápsula de esta parte y su articulación, los campos propios del motor. Un valor fuera de sus límites se rechaza.",
+      "problem": "{{field}}: {{message}}",
+      "pickHint": "Elige una parte en la lista o haz clic en su cápsula en la vista para ajustar su cuerpo y su articulación."
+    }
+  }
+}

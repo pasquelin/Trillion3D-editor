@@ -55,7 +55,8 @@
       "other": "Файл",
       "project": "Проект",
       "skybox": "Скайбокс",
-      "hlodLayer": "Слой HLOD"
+      "hlodLayer": "Слой HLOD",
+      "physicsAsset": "Физический ресурс"
     },
     "trashEmpty": "Корзина пуста.",
     "menu": {

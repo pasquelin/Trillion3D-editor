@@ -2,11 +2,13 @@ import type {
   LoadedModel,
   Object3D,
   Ragdoll,
+  RagdollAsset,
   RagdollEvent,
   RagdollMode,
   RagdollReflexes,
 } from 'trillion3d'
 import type { ActorOf } from '@/model/level'
+import { physicsAssetOf, type PhysicsAsset } from '@/model/physicsAsset'
 import { messageOf } from '@shared/guards'
 import type { ScriptLog } from './scripting'
 
@@ -23,6 +25,15 @@ export type RagdollControl = {
   recover(seconds?: number): void
   hit(point: readonly number[], impulse: readonly number[]): void
 }
+
+/**
+ * A physics asset's parts as the engine takes them. Its roles and sides are the file's words: the
+ * engine checks every one before it makes or swaps a ragdoll (`model.ragdoll`, `setAsset`),
+ * refusing an asset whole, so nothing it does not hold is ever simulated.
+ */
+export const ragdollAssetOf = (asset: PhysicsAsset): RagdollAsset =>
+  // Narrowed by the engine's own check at each use, as the comment above says.
+  ({ parts: asset.parts }) as RagdollAsset
 
 /** The compiled model `scene.load` hung under an actor's group, once it has. */
 function modelIn(group: Object3D): LoadedModel | null {
@@ -66,6 +77,8 @@ type Held = {
  */
 export function createRagdolls(deps: {
   log: ScriptLog
+  /** A project file as the game reads it: a physics asset an actor names. */
+  read(path: string): Promise<unknown>
   emit(event: string, data: Record<string, unknown>): void
   models: readonly { actor: ActorOf<'model'>; object: Object3D }[]
 }) {
@@ -100,17 +113,23 @@ export function createRagdolls(deps: {
     const model = modelIn(one.object)
     if (!model) return
     one.asked = true
-    model.ragdoll().then(
-      ragdoll => made(one, ragdoll),
-      (error: unknown) => {
-        const said = messageOf(error)
-        // A skinned model compiled before the engine fitted ragdolls carries none.
-        const hint = said.includes('carries no ragdoll')
-          ? '; a model compiled before the engine fitted ragdolls needs compiling again'
-          : ''
-        deps.log('warning', `${one.actor.name}: no ragdoll (${said})${hint}`)
-      },
-    )
+    const path = one.actor.physicsAsset
+    const asset = path
+      ? deps.read(path).then(file => ragdollAssetOf(physicsAssetOf(file)))
+      : Promise.resolve(undefined)
+    asset
+      .then(own => model.ragdoll(own))
+      .then(
+        ragdoll => made(one, ragdoll),
+        (error: unknown) => {
+          const said = messageOf(error)
+          // A skinned model compiled before the engine fitted ragdolls carries none.
+          const hint = said.includes('carries no ragdoll')
+            ? '; a model compiled before the engine fitted ragdolls needs compiling again'
+            : ''
+          deps.log('warning', `${one.actor.name}: no ragdoll (${said})${hint}`)
+        },
+      )
   }
 
   const adopt = (actor: ActorOf<'model'>, object: Object3D) => {

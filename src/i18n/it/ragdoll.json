@@ -6,7 +6,15 @@
       "on": "Simula la fisica",
       "onHint": "Attivato, il personaggio riceve in gioco il ragdoll che la compilazione del suo modello ha regolato (una capsula per osso, giunti limitati). Un modello compilato prima che il motore regoli i ragdoll deve essere ricompilato.",
       "reflexes": "Riflessi",
-      "reflexesDescription": "Ciò che sostiene il corpo, come un personaggio vivo: fa un passo per mantenere l’equilibrio, tende le mani cadendo, protegge la testa, si rialza. Ogni riflesso da 0 (disattivato) a 1."
+      "reflexesDescription": "Ciò che sostiene il corpo, come un personaggio vivo: fa un passo per mantenere l’equilibrio, tende le mani cadendo, protegge la testa, si rialza. Ogni riflesso da 0 (disattivato) a 1.",
+      "compiled": "Quello della compilazione",
+      "missing": "{{name}} (non trovato)",
+      "asset": "Asset fisico",
+      "assetHint": "Il ragdoll di cui è fatto il personaggio in gioco: quello regolato dalla compilazione del suo modello, oppure un asset fisico del progetto, regolato parte per parte.",
+      "create": "Crea un asset fisico",
+      "createHint": "Crea un asset fisico dal ragdoll di questo modello, lo assegna a questo personaggio e lo apre per regolarne le parti.",
+      "open": "Apri l’asset fisico",
+      "openHint": "Apre l’asset fisico nella sua scheda: le sue parti, le loro capsule e i loro giunti."
     }
   }
 }

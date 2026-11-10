@@ -55,7 +55,8 @@
       "other": "Tệp",
       "project": "Dự án",
       "skybox": "Bầu trời",
-      "hlodLayer": "Lớp HLOD"
+      "hlodLayer": "Lớp HLOD",
+      "physicsAsset": "Tài nguyên vật lý"
     },
     "trashEmpty": "Thùng rác trống.",
     "menu": {
