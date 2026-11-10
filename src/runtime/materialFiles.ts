@@ -562,8 +562,7 @@ function startWearing(
 
 /**
  * A mesh dressed in a material file once it is built; its own material shows until then. `wear`
- * puts each build on: at once by default, once drawable in the editor (`dress.ts`), which also
- * keeps each build `apart` (`apartShare.ts`).
+ * puts each build on; the editor also keeps each build `apart` (`apartShare.ts`).
  */
 export function wearMaterialFile(
   engine: Engine,
