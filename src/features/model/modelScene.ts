@@ -34,27 +34,25 @@ export function writtenNodes(path: string, level: Level): void {
 export const modelScenes = sceneDocument({
   kind: 'model',
   keyOf: modelDocumentKey,
-  read: async path => {
-    const key = modelDocumentKey(path)
+  read: async (path, owner) => {
     const nodes = new Map<string, number>()
     const actors = readModelScene(
       await projectFs().read(path),
       path,
-      block => holdGeometry(key, block),
+      block => holdGeometry(owner, block),
       (actorId, node) => nodes.set(actorId, node),
     )
-    sourceNodes.set(key, nodes)
+    sourceNodes.set(owner, nodes)
     return studioLevel(gltfName(path), actors)
   },
-  closed: path => {
-    const key = modelDocumentKey(path)
-    releaseGeometry(key)
-    sourceNodes.delete(key)
+  closed: owner => {
+    releaseGeometry(owner)
+    sourceNodes.delete(owner)
   },
   moved: (from, to) => {
-    renameGeometryOwner(modelDocumentKey(from), modelDocumentKey(to))
-    const nodes = sourceNodes.get(modelDocumentKey(from))
-    sourceNodes.delete(modelDocumentKey(from))
-    if (nodes) sourceNodes.set(modelDocumentKey(to), nodes)
+    renameGeometryOwner(from, to)
+    const nodes = sourceNodes.get(from)
+    sourceNodes.delete(from)
+    if (nodes) sourceNodes.set(to, nodes)
   },
 })

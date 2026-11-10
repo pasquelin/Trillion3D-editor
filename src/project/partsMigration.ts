@@ -57,7 +57,7 @@ export async function settleParts(
     for (const { path } of unread)
       sayPartsLost('project.log.partsUnread', { pawn: path }, Object.keys(own))
     // With no pawn read at all, those lines already say every field, and why no part took it.
-    if (unread.length === 0 || pawns.some(({ pawn }) => pawn))
+    if (unread.length < pawns.length || pawns.length === 0)
       sayPartsLost('project.log.partsDropped', { name: project.name }, dropped)
     return settled
   } catch (error) {
