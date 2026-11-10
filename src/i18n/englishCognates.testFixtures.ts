@@ -243,6 +243,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'quality.preset',
     'quality.presetSection',
     'sceneDisplay.solid',
+    'sceneTools.landscapeSculpt',
     'sceneTools.scatter',
     'sequencer.interpolations.linear',
     'sequencer.key',

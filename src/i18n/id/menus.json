@@ -118,7 +118,9 @@
       "fog": "Kabut",
       "fogHint": "Kabut ketinggian langit, hanya di tampilan editor: game tetap memakainya",
       "postProcess": "Pascaproses",
-      "postProcessHint": "Bloom, kedalaman bidang, vignette, kurva tampilan, dan material pascaproses adegan. Nonaktif: gambar mentah"
+      "postProcessHint": "Bloom, kedalaman bidang, vignette, kurva tampilan, dan material pascaproses adegan. Nonaktif: gambar mentah",
+      "axes": "Sumbu tampilan",
+      "axesHint": "Di pojok kanan bawah setiap tampilan: sumbu dunia seperti yang dilihatnya, posisi kameranya dalam meter, serta putaran dan kemiringannya"
     },
     "needs": {
       "selectGroup": "Pilih dulu sebuah grup.",

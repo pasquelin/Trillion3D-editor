@@ -118,7 +118,9 @@
       "fog": "Sis",
       "fogHint": "Gökyüzünün yükseklik sisi, yalnızca editör görünümünde: oyun onu korur.",
       "postProcess": "Son işleme",
-      "postProcessHint": "Sahnenin ışık taşması, alan derinliği, vinyet, görüntü eğrisi ve son işleme materyalleri. Kapalıyken ham görüntü."
+      "postProcessHint": "Sahnenin ışık taşması, alan derinliği, vinyet, görüntü eğrisi ve son işleme materyalleri. Kapalıyken ham görüntü.",
+      "axes": "Görünüm eksenleri",
+      "axesHint": "Her görünümün sağ alt köşesinde: o görünümün gördüğü dünya eksenleri, kamerasının metre cinsinden konumu ve sapma ile eğim değerleri"
     },
     "needs": {
       "selectGroup": "Önce bir grup seçin.",

@@ -16,6 +16,7 @@
       "foliage": "Vẽ, xóa và chọn thảm thực vật bằng cọ"
     },
     "modeName": "Chế độ trình chỉnh sửa",
+    "modeSection": "{{mode}} · {{section}}",
     "bookmarkNone": "Chưa có dấu trang nào dưới chữ số này trong cảnh này: hãy đặt một cái trước."
   },
   "sceneTools": {
@@ -73,6 +74,12 @@
     "scatterHint": "Vẽ ở đâu thì layer vùng rải làm đạo cụ mọc ở đó: nơi cọ đi qua, nó đặt đạo cụ vào.",
     "landscapeAddHint": "Đặt một địa hình, một lớp chỉnh sửa, một vùng rải hoặc một lớp sơn vào cảnh",
     "landscapeRemoveHint": "Gỡ khỏi cảnh layer đã chọn, hoặc một lớp khác của cảnh quan.",
+    "landscapeManage": "Quản lý",
+    "landscapeManageHint": "Các công cụ tự tạo địa hình: tạo mới, nhập bản đồ độ cao, tạo địa hình, đổi thành phần, vẽ đường và sông trên đó",
+    "landscapeSculpt": "Điêu khắc",
+    "landscapeSculptHint": "Các cọ tạo hình địa hình bằng cách kéo: nâng, xóa, làm mượt, san phẳng, dốc, xói mòn, nhiễu, gương, vùng được bảo vệ, sao chép",
+    "landscapePaint": "Vẽ",
+    "landscapePaintHint": "Các cọ vẽ lên địa hình: nơi một lớp chỉnh sửa áp dụng, màu mặt đất, nơi một vùng rải làm mọc các vật thể",
     "needsTerrain": "Không khả dụng khi cảnh chưa có địa hình: tạo một cái bằng Cảnh quan mới, hoặc Thêm ▸ Địa hình.",
     "needsScatter": "Không khả dụng khi cảnh chưa có vùng rải: hãy thêm một vùng bằng Thêm ▸ Vùng rải.",
     "leaveIsolation": "Khôi phục khung nhìn",
@@ -127,6 +134,11 @@
     "speed": "{{value}} m/s",
     "active": "Điều hướng đang bật.",
     "inactive": "Điều hướng đang tắt."
+  },
+  "viewAxes": {
+    "position": "X {{x}} · Y {{y}} · Z {{z}} m",
+    "heading": "Góc xoay {{yaw}}° · Góc nghiêng {{pitch}}°",
+    "hint": "Các trục của thế giới như khung nhìn này thấy — X đỏ, Y xanh lá, Z xanh dương, mỗi trục nhạt hơn khi hướng ra xa bạn —, rồi camera của nó: nó đứng ở đâu, tính bằng mét, góc xoay ngang (vòng quanh trục đứng, 0° hướng về −Z) và góc nghiêng (dương khi ở trên đường chân trời). Cửa sổ › Hiển thị › Trục của khung nhìn sẽ ẩn chúng."
   },
   "sceneDisplay": {
     "shaded": "Tô bóng",

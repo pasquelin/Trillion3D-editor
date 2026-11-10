@@ -16,6 +16,7 @@
       "foliage": "Pintar, borrar y elegir follaje con el pincel"
     },
     "modeName": "Modo del editor",
+    "modeSection": "{{mode}} · {{section}}",
     "bookmarkNone": "Ningún marcador bajo esta cifra en esta escena: coloca uno primero."
   },
   "sceneTools": {
@@ -73,6 +74,12 @@
     "scatterHint": "Pinta donde la capa de dispersión hace crecer sus accesorios: por donde pasa el pincel, coloca algunos",
     "landscapeAddHint": "Coloca un terreno, una capa de edición, una dispersión o una capa de pintura en la escena",
     "landscapeRemoveHint": "Quita de la escena la capa elegida, o otra capa del paisaje",
+    "landscapeManage": "Gestionar",
+    "landscapeManageHint": "Las herramientas que construyen el terreno en sí: crearlo, importar un mapa de altura, generar su relieve, cambiar sus componentes, trazar en él carreteras y ríos",
+    "landscapeSculpt": "Esculpir",
+    "landscapeSculptHint": "Los pinceles que dan forma al relieve arrastrando: elevar, borrar, suavizar, aplanar, rampa, erosión, ruido, espejo, región protegida, copiar",
+    "landscapePaint": "Pintar",
+    "landscapePaintHint": "Los pinceles que pintan sobre el terreno: dónde se aplica una capa de edición, el color del suelo, dónde una capa de dispersión hace crecer sus objetos",
     "needsTerrain": "No disponible mientras la escena no tenga un terreno: crea uno con Nuevo paisaje, o con Añadir ▸ Terreno.",
     "needsScatter": "No disponible mientras la escena no tenga dispersión: añade una con Añadir ▸ Dispersión.",
     "leaveIsolation": "Restablecer la vista",
@@ -127,6 +134,11 @@
     "speed": "{{value}} m/s",
     "active": "Navegación activada.",
     "inactive": "Navegación desactivada."
+  },
+  "viewAxes": {
+    "position": "X {{x}} · Y {{y}} · Z {{z}} m",
+    "heading": "Guiñada {{yaw}}° · Cabeceo {{pitch}}°",
+    "hint": "Los ejes del mundo tal como los ve esta vista —X rojo, Y verde, Z azul, cada uno más pálido cuanto más se aleja de usted—, luego su cámara: dónde está, en metros, su guiñada (el giro alrededor de la vertical, 0° mirando hacia −Z) y su cabeceo (positivo por encima del horizonte). Ventana › Mostrar › Ejes de la vista lo oculta."
   },
   "sceneDisplay": {
     "shaded": "Sombreado",

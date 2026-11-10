@@ -118,7 +118,9 @@
       "fog": "Fog",
       "fogHint": "The sky’s height fog, in the editor’s view only: the game keeps it",
       "postProcess": "Post processing",
-      "postProcessHint": "The scene’s bloom, depth of field, vignette, display curve and post-process materials. Off, the raw image"
+      "postProcessHint": "The scene’s bloom, depth of field, vignette, display curve and post-process materials. Off, the raw image",
+      "axes": "View axes",
+      "axesHint": "In the bottom-right corner of each view: the world’s axes as it sees them, where its camera stands in metres, and its yaw and pitch"
     },
     "needs": {
       "selectGroup": "Select a group first.",

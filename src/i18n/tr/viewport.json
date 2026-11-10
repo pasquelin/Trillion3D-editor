@@ -16,6 +16,7 @@
       "foliage": "Bitki örtüsünü fırçayla boyar, siler ve seçer"
     },
     "modeName": "Düzenleyici modu",
+    "modeSection": "{{mode}} · {{section}}",
     "bookmarkNone": "Bu sahnede bu rakam altında yer imi yok: önce bir tane ekleyin."
   },
   "sceneTools": {
@@ -73,6 +74,12 @@
     "scatterHint": "Dağılım katmanının aksesuarlarını yetiştirdiği yerleri boyar: fırça nereden geçerse, oraya birkaç tane yerleştirir.",
     "landscapeAddHint": "Sahneye bir arazi, rötuş, dağılım ya da boyama katmanı yerleştirir.",
     "landscapeRemoveHint": "Seçili katmanı ya da peyzajın başka bir katmanını sahneden kaldırır.",
+    "landscapeManage": "Yönet",
+    "landscapeManageHint": "Arazinin kendisini oluşturan araçlar: onu oluşturmak, bir yükseklik haritası içe aktarmak, rölyefini üretmek, bileşenlerini değiştirmek, üzerine yol ve nehir çizmek",
+    "landscapeSculpt": "Oymak",
+    "landscapeSculptHint": "Bir sürükleyişle rölyefi şekillendiren fırçalar: yükseltmek, silmek, yumuşatmak, düzleştirmek, rampa, erozyon, gürültü, yansıtma, korumalı bölge, kopyalama",
+    "landscapePaint": "Boya",
+    "landscapePaintHint": "Araziyi boyayan fırçalar: bir rötuş katmanının uygulandığı yer, zemin rengi, bir dağılım katmanının nesnelerini büyüttüğü yer",
     "needsTerrain": "Sahnede arazi olmadığı sürece kullanılamaz: Yeni peyzaj ile bir tane oluşturun ya da Ekle ▸ Arazi.",
     "needsScatter": "Sahnede dağılım olmadığı sürece kullanılamaz: Ekle ▸ Dağılım ile bir tane ekleyin.",
     "leaveIsolation": "Görünümü geri yükle",
@@ -127,6 +134,11 @@
     "speed": "{{value}} m/s",
     "active": "Navigasyon etkin.",
     "inactive": "Navigasyon kapalı."
+  },
+  "viewAxes": {
+    "position": "X {{x}} · Y {{y}} · Z {{z}} m",
+    "heading": "Sapma {{yaw}}° · Eğim {{pitch}}°",
+    "hint": "Bu görünümün gördüğü dünya eksenleri — X kırmızı, Y yeşil, Z mavi, her biri sizden uzaklaştıkça daha soluk —, sonra kamerası: metre cinsinden nerede durduğu, sapması (dikey eksen etrafındaki dönüş, 0° −Z yönüne bakar) ve eğimi (ufkun üstü pozitif). Pencere › Göster › Görünüm eksenleri bunları gizler."
   },
   "sceneDisplay": {
     "shaded": "Gölgelendirilmiş",

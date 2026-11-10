@@ -1,6 +1,7 @@
 import { bindingOf, type BindingOverrides, type CommandId } from '@shared/domain/command'
 import type { Signature } from '@shared/domain/shortcut'
 import type { ToolbarItem } from '@/components/Toolbar/tools'
+import type { SectionedTool } from '@/components/Toolbar/toolSections'
 import type { GizmoSpace } from '@/engine/viewport'
 import { ADD_TOOLS, NAVIGATE_TOOL, VIEWPORT_TOOLS } from './viewportTools'
 import type { EditorMode } from '@/stores/editor'
@@ -65,7 +66,7 @@ const decorated = (
  * (`unavailable`), and so is one the editor has no action for yet (`disabled` in the registry):
  * the author's rule, a button that does nothing is not shown.
  */
-export function deriveViewportTools(facts: ViewportToolFacts): ToolbarItem[] {
+export function deriveViewportTools(facts: ViewportToolFacts): SectionedTool[] {
   if (facts.mode === 'landscape') return deriveLandscapeTools(facts)
   if (facts.mode === 'foliage') return deriveFoliageTools(facts)
   const { editor, nothingSelected } = facts
@@ -128,7 +129,7 @@ const viewTools = (
       ...(tool.id === 'select' ? select : {}),
     }))
 
-function deriveLandscapeTools(facts: ViewportToolFacts): ToolbarItem[] {
+function deriveLandscapeTools(facts: ViewportToolFacts): SectionedTool[] {
   const kept = (ids: readonly string[]) =>
     viewTools(ids, facts, { descriptionKey: LANDSCAPE_SELECT, separatorBefore: false })
   return [

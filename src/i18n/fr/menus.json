@@ -118,7 +118,9 @@
       "fog": "Brouillard",
       "fogHint": "Le brouillard de hauteur du ciel, dans la vue de l’éditeur seulement : le jeu le garde",
       "postProcess": "Post-traitement",
-      "postProcessHint": "Le bloom, la profondeur de champ, le vignettage, la courbe d’affichage et les matières de post-traitement de la scène. Éteint, l’image brute"
+      "postProcessHint": "Le bloom, la profondeur de champ, le vignettage, la courbe d’affichage et les matières de post-traitement de la scène. Éteint, l’image brute",
+      "axes": "Axes de la vue",
+      "axesHint": "Dans le coin en bas à droite de chaque vue : les axes du monde tels qu’elle les voit, la position de sa caméra en mètres, son lacet et son tangage"
     },
     "needs": {
       "selectGroup": "Sélectionnez d’abord un groupe.",

@@ -118,7 +118,9 @@
       "fog": "Nebbia",
       "fogHint": "La nebbia d’altezza del cielo, solo nella vista dell’editor: il gioco la mantiene",
       "postProcess": "Post-elaborazione",
-      "postProcessHint": "Il bloom, la profondità di campo, la vignettatura, la curva di visualizzazione e i materiali di post-elaborazione della scena. Spento, l’immagine grezza"
+      "postProcessHint": "Il bloom, la profondità di campo, la vignettatura, la curva di visualizzazione e i materiali di post-elaborazione della scena. Spento, l’immagine grezza",
+      "axes": "Assi della vista",
+      "axesHint": "Nell’angolo in basso a destra di ogni vista: gli assi del mondo come li vede, dove si trova la sua camera in metri, e la sua imbardata e il suo beccheggio"
     },
     "needs": {
       "selectGroup": "Seleziona prima un gruppo.",

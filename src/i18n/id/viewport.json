@@ -16,6 +16,7 @@
       "foliage": "Melukis, menghapus, dan memilih vegetasi dengan kuas"
     },
     "modeName": "Mode editor",
+    "modeSection": "{{mode}} · {{section}}",
     "bookmarkNone": "Tidak ada bookmark di bawah angka ini dalam adegan ini: pasang satu dulu."
   },
   "sceneTools": {
@@ -73,6 +74,12 @@
     "scatterHint": "Melukis di tempat lapisan Scatter menumbuhkan props-nya: di mana kuas lewat, ia menaruh beberapa.",
     "landscapeAddHint": "Meletakkan terrain, suntingan, lapisan Scatter, atau lapisan cat di adegan.",
     "landscapeRemoveHint": "Menghapus lapisan yang dipilih dari adegan, atau lapisan lain dari lanskap.",
+    "landscapeManage": "Kelola",
+    "landscapeManageHint": "Alat yang membuat terrain itu sendiri: membuatnya, mengimpor peta ketinggian, menghasilkan reliefnya, mengubah komponennya, menggambar jalan dan sungai di atasnya",
+    "landscapeSculpt": "Sculpt",
+    "landscapeSculptHint": "Kuas yang membentuk relief dengan seretan: naikkan, hapus, haluskan, ratakan, tanjakan, erosi, derau, cermin, area terlindungi, salin",
+    "landscapePaint": "Cat",
+    "landscapePaintHint": "Kuas yang melukis terrain: tempat suntingan diterapkan, warna tanah, tempat lapisan scatter menumbuhkan objeknya",
     "needsTerrain": "Tidak tersedia selama adegan belum punya terrain: buat satu dengan Lanskap baru, atau Tambahkan ▸ Terrain.",
     "needsScatter": "Tidak tersedia selama adegan belum punya Scatter: tambahkan satu dengan Tambahkan ▸ Scatter.",
     "leaveIsolation": "Pulihkan tampilan",
@@ -127,6 +134,11 @@
     "speed": "{{value}} m/s",
     "active": "Navigasi diaktifkan.",
     "inactive": "Navigasi dimatikan."
+  },
+  "viewAxes": {
+    "position": "X {{x}} · Y {{y}} · Z {{z}} m",
+    "heading": "Putaran {{yaw}}° · Kemiringan {{pitch}}°",
+    "hint": "Sumbu dunia seperti yang dilihat tampilan ini — X merah, Y hijau, Z biru, masing-masing makin pudar saat menjauh dari Anda —, lalu kameranya: letaknya dalam meter, putarannya (rotasi di sekitar vertikal, 0° menghadap −Z) dan kemiringannya (positif di atas cakrawala). Jendela › Tampilkan › Sumbu tampilan menyembunyikannya."
   },
   "sceneDisplay": {
     "shaded": "Tershadel",

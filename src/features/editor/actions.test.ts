@@ -24,6 +24,7 @@ import { forgetCanvas, markCanvasSaved, useCanvases } from '@/stores/canvases'
 import { noteModified } from '@/stores/documentModified'
 import { i18n } from '@/i18n/i18n'
 import { useEditorStore, useLogStore } from '@/stores/editor'
+import { useToolSections } from '@/stores/toolSections'
 import { editLevel, isLevelDirty, openLevel, useLevelStore } from '@/stores/level'
 import { paintedPicture } from '@/testing/picture-fixtures'
 import {
@@ -127,6 +128,33 @@ describe('a mode of the level’s viewport', () => {
     useEditorStore.setState({ mode: 'landscape' })
 
     await expect(asAgent('editor.setMode', { mode: 'select' })).resolves.toMatchObject({ ok: true })
+    expect(useEditorStore.getState().mode).toBe('select')
+  })
+
+  // The mode menu's Landscape submenu, for an agent: which of the mode's tools the column shows.
+  it('enters a mode on the section asked for, which the mode then remembers', async () => {
+    await asAgent('editor.showDocument', { path: 'level' })
+
+    await expect(
+      asAgent('editor.setMode', { mode: 'landscape', section: 'paint' }),
+    ).resolves.toMatchObject({ ok: true, data: { mode: 'landscape', section: 'paint' } })
+    expect(useToolSections.getState().shown.landscape).toBe('paint')
+
+    await asAgent('editor.setMode', { mode: 'select' })
+    await expect(asAgent('editor.setMode', { mode: 'landscape' })).resolves.toMatchObject({
+      data: { section: 'paint' },
+    })
+  })
+
+  it('refuses a section the mode does not have, naming those it has', async () => {
+    await asAgent('editor.showDocument', { path: 'level' })
+
+    await expect(
+      asAgent('editor.setMode', { mode: 'landscape', section: 'brushes' }),
+    ).resolves.toMatchObject({ ok: false, error: expect.stringMatching(/manage, sculpt, paint/) })
+    await expect(
+      asAgent('editor.setMode', { mode: 'foliage', section: 'sculpt' }),
+    ).resolves.toMatchObject({ ok: false, error: expect.stringMatching(/no sections/) })
     expect(useEditorStore.getState().mode).toBe('select')
   })
 })

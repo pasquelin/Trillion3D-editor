@@ -16,6 +16,7 @@
       "foliage": "用画笔绘制、擦除和选取植被"
     },
     "modeName": "编辑器模式",
+    "modeSection": "{{mode}} · {{section}}",
     "bookmarkNone": "此场景中该数字下没有书签：请先设置一个。"
   },
   "sceneTools": {
@@ -73,6 +74,12 @@
     "scatterHint": "在散布图层生长道具的地方绘制：画笔经过之处就会放置一些道具。",
     "landscapeAddHint": "在场景中放置一块地形、一个编辑层、一个散布或一个绘制层",
     "landscapeRemoveHint": "从场景中移除所选图层，或地形的其他图层。",
+    "landscapeManage": "管理",
+    "landscapeManageHint": "直接塑造地形的工具：创建地形、导入高度图、生成起伏、更改组件、在其上绘制道路和河流",
+    "landscapeSculpt": "雕刻",
+    "landscapeSculptHint": "通过拖动塑造起伏的笔刷：抬升、擦除、平滑、压平、斜坡、侵蚀、噪波、镜像、保护区域、复制",
+    "landscapePaint": "绘制",
+    "landscapePaintHint": "在地形上绘制的笔刷：编辑层的作用范围、地面颜色、散布层生长道具的位置",
     "needsTerrain": "场景中没有地形时不可用：请用新建地形创建一个，或使用添加 ▸ 地形。",
     "needsScatter": "场景中没有散布时不可用：请使用添加 ▸ 散布添加一个。",
     "leaveIsolation": "恢复视图",
@@ -127,6 +134,11 @@
     "speed": "{{value}} m/s",
     "active": "导航已开启。",
     "inactive": "导航已关闭。"
+  },
+  "viewAxes": {
+    "position": "X {{x}} · Y {{y}} · Z {{z}} m",
+    "heading": "偏航 {{yaw}}° · 俯仰 {{pitch}}°",
+    "hint": "该视图所见的世界坐标轴——X 为红、Y 为绿、Z 为蓝，远离你时颜色变淡——然后是它的摄像机：所在位置（米）、偏航（绕竖直轴转动，朝向 −Z 时为 0°）以及俯仰（水平线以上为正）。“窗口 › 显示 › 视图坐标轴”可将其隐藏。"
   },
   "sceneDisplay": {
     "shaded": "着色",

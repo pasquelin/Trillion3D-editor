@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { PANE_TOOLBAR_COLUMN } from '@/components/styles'
 import { Toolbar } from '@/components/Toolbar/Toolbar'
+import { useSectionTools } from '@/components/Toolbar/toolSections'
 import { act } from '@/core/actions/registry'
 import { litTool, useLandscapeStore } from '@/features/landscape/landscapeStore'
 import { useFoliageStore } from '@/features/foliage/foliageStore'
@@ -8,6 +9,7 @@ import { takesKey } from '@/helpers/typing'
 import { useEditorStore } from '@/stores/editor'
 import { runViewportMode, runViewportTool } from './runViewportTool'
 import { ViewportEngineViews } from './ViewportEngineViews'
+import { MODE_SECTIONS } from './modeSections'
 import { ViewportLandscapeMenus } from './ViewportLandscapeMenus'
 import { useViewportTools } from './useViewportTools'
 import { armedTool } from './viewportToolFacts'
@@ -16,16 +18,19 @@ import { armedTool } from './viewportToolFacts'
  * The level viewport's tool column, AI Desktop Studio's: the studio's single `Toolbar`, vertical,
  * in the top-left corner, fed by the registry in `viewportTools.ts`.
  *
- * The editor's one departure: on a viewport shorter than the column — even after the tools that
- * cannot act have left it — the column wraps into a second one rather than run off the bottom.
+ * The editor's departures: on a viewport shorter than the column — even after the tools that
+ * cannot act have left it — the column wraps into a second one rather than run off the bottom; and
+ * a mode with too many tools shows one section of them at a time (`MODE_SECTIONS`).
  */
 export function ViewportToolbar() {
-  const tools = useViewportTools()
   const navigating = useEditorStore(state => state.navigating)
   const gizmoMode = useEditorStore(state => state.gizmoMode)
   const mode = useEditorStore(state => state.mode)
   const lit = useLandscapeStore(litTool)
   const foliage = useFoliageStore(state => state.tool)
+  const active = armedTool({ navigating, gizmoMode, mode, lit, foliage })
+  const all = useViewportTools()
+  const tools = useSectionTools(MODE_SECTIONS[mode], all, active)
 
   // Escape puts the landscape tool down, as Select does — the brush must not wait for a click.
   useEffect(() => {
@@ -46,7 +51,7 @@ export function ViewportToolbar() {
     <Toolbar
       className={PANE_TOOLBAR_COLUMN}
       tools={tools}
-      activeTool={armedTool({ navigating, gizmoMode, mode, lit, foliage })}
+      activeTool={active}
       onTool={runViewportTool}
       onMode={runViewportMode}
       extras={

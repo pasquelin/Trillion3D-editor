@@ -16,6 +16,7 @@
       "foliage": "Dipingere, cancellare e scegliere il fogliame con il pennello"
     },
     "modeName": "Modalità dell’editor",
+    "modeSection": "{{mode}} · {{section}}",
     "bookmarkNone": "Nessun segnalibro sotto questa cifra in questa scena: posizionane prima uno."
   },
   "sceneTools": {
@@ -73,6 +74,12 @@
     "scatterHint": "Dipinge dove il livello di dispersione fa crescere i suoi oggetti di scena: dove passa il pennello, ne posa alcuni.",
     "landscapeAddHint": "Posa nella scena un terreno, un ritocco, una dispersione o un livello di pittura.",
     "landscapeRemoveHint": "Toglie dalla scena il livello scelto, o un altro livello del paesaggio.",
+    "landscapeManage": "Gestisci",
+    "landscapeManageHint": "Gli strumenti che costruiscono il terreno stesso: crearlo, importare una mappa di altezza, generarne il rilievo, cambiarne i componenti, tracciarvi strade e fiumi",
+    "landscapeSculpt": "Scolpisci",
+    "landscapeSculptHint": "I pennelli che modellano il rilievo con un trascinamento: alzare, cancellare, levigare, appiattire, rampa, erosione, rumore, specchio, regione protetta, copia",
+    "landscapePaint": "Dipingi",
+    "landscapePaintHint": "I pennelli che dipingono sul terreno: dove si applica un ritocco, il colore del suolo, dove un livello di dispersione fa crescere i suoi oggetti",
     "needsTerrain": "Non disponibile finché la scena non ha un terreno: creane uno con Nuovo paesaggio, o Aggiungi ▸ Terreno.",
     "needsScatter": "Non disponibile finché la scena non ha una dispersione: aggiungine una con Aggiungi ▸ Dispersione.",
     "leaveIsolation": "Ripristina la vista",
@@ -127,6 +134,11 @@
     "speed": "{{value}} m/s",
     "active": "Navigazione attiva.",
     "inactive": "Navigazione disattivata."
+  },
+  "viewAxes": {
+    "position": "X {{x}} · Y {{y}} · Z {{z}} m",
+    "heading": "Imbardata {{yaw}}° · Beccheggio {{pitch}}°",
+    "hint": "Gli assi del mondo come li vede questa vista — X rosso, Y verde, Z blu, ciascuno più pallido man mano che si allontana da lei — poi la sua camera: dove si trova, in metri, la sua imbardata (la rotazione attorno alla verticale, 0° verso −Z) e il suo beccheggio (positivo sopra l’orizzonte). Finestra › Mostra › Assi della vista li nasconde."
   },
   "sceneDisplay": {
     "shaded": "Ombreggiato",

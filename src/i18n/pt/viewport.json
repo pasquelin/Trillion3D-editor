@@ -16,6 +16,7 @@
       "foliage": "Pintar, apagar e escolher folhagem com o pincel"
     },
     "modeName": "Modo do editor",
+    "modeSection": "{{mode}} · {{section}}",
     "bookmarkNone": "Nenhum marcador sob este dígito nesta cena: defina um primeiro."
   },
   "sceneTools": {
@@ -73,6 +74,12 @@
     "scatterHint": "Pinta onde a camada de dispersão faz crescer os seus adereços: por onde passa o pincel, ele coloca alguns.",
     "landscapeAddHint": "Coloca na cena um terreno, uma camada de edição, uma dispersão ou uma camada de pintura.",
     "landscapeRemoveHint": "Remove da cena a camada escolhida, ou outra camada da paisagem.",
+    "landscapeManage": "Gerenciar",
+    "landscapeManageHint": "As ferramentas que fazem o próprio terreno: criá-lo, importar um mapa de altura, gerar seu relevo, trocar seus componentes, desenhar nele estradas e rios",
+    "landscapeSculpt": "Esculpir",
+    "landscapeSculptHint": "Os pincéis que moldam o relevo com um arrasto: elevar, apagar, suavizar, aplanar, rampa, erosão, ruído, espelho, região protegida, copiar",
+    "landscapePaint": "Pintar",
+    "landscapePaintHint": "Os pincéis que pintam o terreno: onde uma camada de edição se aplica, a cor do solo, onde uma camada de dispersão faz crescer seus objetos",
     "needsTerrain": "Indisponível enquanto a cena não tiver terreno: crie um com Nova paisagem, ou Adicionar ▸ Terreno.",
     "needsScatter": "Indisponível enquanto a cena não tiver dispersão: adicione uma com Adicionar ▸ Dispersão.",
     "leaveIsolation": "Restaurar a vista",
@@ -127,6 +134,11 @@
     "speed": "{{value}} m/s",
     "active": "Navegação ativada.",
     "inactive": "Navegação desativada."
+  },
+  "viewAxes": {
+    "position": "X {{x}} · Y {{y}} · Z {{z}} m",
+    "heading": "Guinada {{yaw}}° · Arfagem {{pitch}}°",
+    "hint": "Os eixos do mundo como esta vista os vê — X vermelho, Y verde, Z azul, cada um mais claro à medida que se afasta de você —, depois a câmera dela: onde está, em metros, sua guinada (a rotação em torno da vertical, 0° voltado para −Z) e sua arfagem (positiva acima do horizonte). Janela › Mostrar › Eixos da vista a oculta."
   },
   "sceneDisplay": {
     "shaded": "Sombreado",

@@ -16,6 +16,7 @@
       "foliage": "Paint, erase and pick foliage with a brush"
     },
     "modeName": "Editor mode",
+    "modeSection": "{{mode}} · {{section}}",
     "bookmarkNone": "No bookmark under this digit in this scene: set one first."
   },
   "sceneTools": {
@@ -73,6 +74,12 @@
     "scatterHint": "Paints where the scatter layer grows its props: wherever the brush passes, it lays some",
     "landscapeAddHint": "Lays a terrain, an edit layer, a scatter or a paint layer in the scene",
     "landscapeRemoveHint": "Takes the chosen layer, or another layer of the landscape, out of the scene",
+    "landscapeManage": "Manage",
+    "landscapeManageHint": "The tools that make the terrain itself: create it, import a height map, generate its relief, change its components, draw roads and rivers on it",
+    "landscapeSculpt": "Sculpt",
+    "landscapeSculptHint": "The brushes that shape the relief with a drag: raise, erase, smooth, flatten, ramp, erosion, noise, mirror, protected region, copy",
+    "landscapePaint": "Paint",
+    "landscapePaintHint": "The brushes that paint on the terrain: where an edit layer applies, the ground colour, where a scatter layer grows its props",
     "needsTerrain": "Unavailable until the scene has a terrain: make one with New landscape, or Add ▸ Terrain.",
     "needsScatter": "Unavailable until the scene has a scatter: add one with Add ▸ Scatter.",
     "leaveIsolation": "Restore the view",
@@ -127,6 +134,11 @@
     "speed": "{{value}} m/s",
     "active": "Navigation active.",
     "inactive": "Navigation off."
+  },
+  "viewAxes": {
+    "position": "X {{x}} · Y {{y}} · Z {{z}} m",
+    "heading": "Yaw {{yaw}}° · Pitch {{pitch}}°",
+    "hint": "The world’s axes as this view sees them — X red, Y green, Z blue, each paler as it points away from you —, then its camera: where it stands, in metres, its yaw (the turn about the vertical, 0° facing −Z) and its pitch (positive above the horizon). Window › Show › View axes hides it."
   },
   "sceneDisplay": {
     "shaded": "Shaded",

@@ -10,8 +10,8 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Flyout } from '@/components/Flyout'
+import { MenuHeading } from '@/components/MenuHeading'
 import { MenuRow } from '@/components/MenuRow'
-import { PANEL_GROUP_LABEL } from '@/components/panelStyles'
 import { Separator } from '@/components/Separator'
 import { SubmenuRow } from '@/components/SubmenuRow'
 import { TITLE_BAR_GHOST } from '@/components/styles'
@@ -214,8 +214,7 @@ function Entry({
   const { isShown } = usePanels<PanelId>()
   if (entry.type === 'separator')
     return <Separator orientation="horizontal" className="self-center" />
-  if (entry.type === 'heading')
-    return <div className={cn(PANEL_GROUP_LABEL, 'px-2 pt-2 pb-1')}>{t(entry.label)}</div>
+  if (entry.type === 'heading') return <MenuHeading label={t(entry.label)} />
   const unavailable = entryUnavailable(entry)
   const checked = entry.type === 'panel' ? isShown(entry.panel) : entryChecked(entry)
   // The key comes from the active keymap: a remap or another preset moves it here too.

@@ -118,7 +118,9 @@
       "fog": "Niebla",
       "fogHint": "La niebla de altura del cielo, solo en la vista del editor: el juego la conserva",
       "postProcess": "Posprocesado",
-      "postProcessHint": "El halo luminoso, la profundidad de campo, el viñeteado, la curva de visualización y los materiales de posprocesado de la escena. Desactivado, se ve la imagen en bruto"
+      "postProcessHint": "El halo luminoso, la profundidad de campo, el viñeteado, la curva de visualización y los materiales de posprocesado de la escena. Desactivado, se ve la imagen en bruto",
+      "axes": "Ejes de la vista",
+      "axesHint": "En la esquina inferior derecha de cada vista: los ejes del mundo tal como los ve, la posición de su cámara en metros, y su guiñada y cabeceo"
     },
     "needs": {
       "selectGroup": "Selecciona primero un grupo.",

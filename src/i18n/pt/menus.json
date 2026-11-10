@@ -118,7 +118,9 @@
       "fog": "Névoa",
       "fogHint": "A névoa de altura do céu, só na vista do editor: o jogo a mantém",
       "postProcess": "Pós-processamento",
-      "postProcessHint": "O bloom, a profundidade de campo, a vinheta, a curva de exibição e os materiais de pós-processamento da cena. Desligado, a imagem bruta"
+      "postProcessHint": "O bloom, a profundidade de campo, a vinheta, a curva de exibição e os materiais de pós-processamento da cena. Desligado, a imagem bruta",
+      "axes": "Eixos da vista",
+      "axesHint": "No canto inferior direito de cada vista: os eixos do mundo como ela os vê, onde está a câmera dela em metros, e sua guinada e arfagem"
     },
     "needs": {
       "selectGroup": "Selecione primeiro um grupo.",

@@ -1,19 +1,23 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { onAction, registerActions } from '@/core/actions/registry'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { onAction, registerActions, runAction } from '@/core/actions/registry'
+import { EDITOR_ACTIONS } from '@/features/editor/actions'
 import { TERRAIN_ACTIONS } from '@/features/landscape/actions'
 import { litTool, useLandscapeStore } from '@/features/landscape/landscapeStore'
 import { useEditorStore } from '@/stores/editor'
+import { useToolSections } from '@/stores/toolSections'
 import { runViewportTool } from './runViewportTool'
+import { ViewportModeControl } from './snap/ViewportModeControl'
 import { ViewportLandscapeMenus } from './ViewportLandscapeMenus'
+import { ViewportToolbar } from './ViewportToolbar'
 
 /** What `act` started has settled: it runs the action without waiting for it. */
 const settled = () => act(() => new Promise(resolve => setTimeout(resolve, 0)))
 
 beforeAll(() => {
-  registerActions(TERRAIN_ACTIONS)
+  registerActions([...TERRAIN_ACTIONS, ...EDITOR_ACTIONS])
 })
 
 afterEach(() => {
@@ -56,5 +60,101 @@ describe('the Add and Remove menus of the column', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Supprimer/ }))
 
     expect(screen.queryAllByRole('menuitem').length).toBeGreaterThan(0)
+  })
+})
+
+describe('the Landscape column in sections', () => {
+  beforeEach(() => {
+    useEditorStore.setState({ mode: 'landscape' })
+    useToolSections.setState({ shown: {} })
+  })
+
+  const shows = (name: RegExp) => screen.queryAllByRole('button', { name }).length > 0
+
+  it('shows only the tools of the section shown, Manage at first', () => {
+    render(<ViewportToolbar />)
+
+    expect(shows(/^Nouveau paysage/)).toBe(true)
+    expect(shows(/^Lisser/)).toBe(false)
+    expect(shows(/^Peindre le sol/)).toBe(false)
+    // What every section keeps: Select, and the view.
+    expect(shows(/^Sélectionner/)).toBe(true)
+  })
+
+  it('brings Sculpt forward when an agent arms Smooth', async () => {
+    render(<ViewportToolbar />)
+
+    await act(() => runAction('terrain.setBrush', { tool: 'smooth', active: true }, 'mcp'))
+
+    expect(shows(/^Lisser/)).toBe(true)
+    expect(shows(/^Nouveau paysage/)).toBe(false)
+    expect(useToolSections.getState().shown.landscape).toBe('sculpt')
+  })
+
+  it('keeps the section across a remount of the column', () => {
+    const { unmount } = render(<ViewportToolbar />)
+    act(() => useToolSections.setState({ shown: { landscape: 'paint' } }))
+    unmount()
+
+    render(<ViewportToolbar />)
+
+    expect(shows(/^Peindre le sol/)).toBe(true)
+    expect(shows(/^Nouveau paysage/)).toBe(false)
+  })
+})
+
+describe('the mode menu, one level', () => {
+  beforeEach(() => {
+    useEditorStore.setState({ mode: 'select' })
+    useToolSections.setState({ shown: {} })
+  })
+
+  const open = () => {
+    render(<ViewportModeControl />)
+    fireEvent.click(screen.getByRole('button', { name: /Mode de l’éditeur/ }))
+  }
+  const row = (name: string) => screen.getByRole('menuitemradio', { name: new RegExp(`^${name}`) })
+
+  it('names Landscape once, as a heading over its three sections, each explained', () => {
+    open()
+
+    const menu = screen.getByRole('menu')
+    expect(screen.getAllByText('Paysage')).toHaveLength(1)
+    expect(screen.queryByRole('menuitemradio', { name: /^Paysage/ })).toBeNull()
+    expect(
+      [...menu.querySelectorAll('[role="menuitemradio"]')].map(one => one.textContent),
+    ).toEqual(['Mode sélection', 'Gérer', 'Sculpter', 'Peindre', 'Feuillage'])
+    expect(row('Sculpter').getAttribute('data-tooltip-content')).toMatch(/relief/)
+  })
+
+  it('ticks the mode, and no section outside Landscape', () => {
+    open()
+
+    expect(row('Mode sélection')).toHaveAttribute('aria-checked', 'true')
+    for (const name of ['Gérer', 'Sculpter', 'Peindre'])
+      expect(row(name)).toHaveAttribute('aria-checked', 'false')
+  })
+
+  it('enters Landscape on the section chosen', async () => {
+    open()
+
+    fireEvent.click(row('Peindre'))
+    await settled()
+
+    expect(useEditorStore.getState().mode).toBe('landscape')
+    expect(useToolSections.getState().shown.landscape).toBe('paint')
+  })
+
+  it('in Landscape, ticks the section shown and names mode and section as the value', () => {
+    useEditorStore.setState({ mode: 'landscape' })
+    useToolSections.setState({ shown: { landscape: 'sculpt' } })
+    open()
+
+    expect(row('Sculpter')).toHaveAttribute('aria-checked', 'true')
+    expect(row('Mode sélection')).toHaveAttribute('aria-checked', 'false')
+    // The value names the mode and the section (heard through the button's name).
+    expect(screen.getByRole('button', { name: /Mode de l’éditeur/ })).toHaveAccessibleName(
+      /Paysage · Sculpter/,
+    )
   })
 })

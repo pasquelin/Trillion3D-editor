@@ -118,7 +118,9 @@
       "fog": "Nebel",
       "fogHint": "Der Höhennebel des Himmels, nur in der Ansicht des Editors: das Spiel behält ihn bei",
       "postProcess": "Nachbearbeitung",
-      "postProcessHint": "Das Bloom, die Tiefenschärfe, die Vignette, die Anzeigekurve und die Nachbearbeitungsmaterialien der Szene. Ausgeschaltet: das Rohbild"
+      "postProcessHint": "Das Bloom, die Tiefenschärfe, die Vignette, die Anzeigekurve und die Nachbearbeitungsmaterialien der Szene. Ausgeschaltet: das Rohbild",
+      "axes": "Achsen der Ansicht",
+      "axesHint": "In der unteren rechten Ecke jeder Ansicht: die Weltachsen, wie sie diese sieht, wo ihre Kamera in Metern steht sowie ihr Gieren und Nicken"
     },
     "needs": {
       "selectGroup": "Wählen Sie zuerst eine Gruppe aus.",

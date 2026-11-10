@@ -4,6 +4,7 @@ import {
   mdiArrowAll,
   mdiArrowCollapseDown,
   mdiArrowExpandAll,
+  mdiAxis,
   mdiAxisArrow,
   mdiAxisArrowLock,
   mdiBookmarkOutline,
@@ -322,6 +323,7 @@ const SHOW_FLAG_ICONS: Record<ShowFlag, string> = {
   bounds: mdiSelectionDrag,
   fog: mdiWeatherFog,
   postProcess: mdiImageFilterHdr,
+  axes: mdiAxis,
 }
 
 export const MENUS: MenuDef[] = [
