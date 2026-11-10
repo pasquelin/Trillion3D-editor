@@ -1007,9 +1007,9 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
 
 ## Particules
 
-- **Constat** : `world.particles.add(spec)` fait un pool GPU par émetteur. Seuls sa capacité, ses
-  naissances par image et son espace (monde ou local) sont fixés à sa création ; tout le reste se
-  change en place (`handle.update`) : la forme où naissent les particules (point, boîte, sphère,
+- **Constat** : `world.particles.add(spec)` fait un pool GPU par émetteur, et tout s'y change en
+  place (`handle.update`), ses particules vivantes gardées : sa capacité, ses naissances par image
+  et son espace (monde ou local), la forme où naissent les particules (point, boîte, sphère,
   cylindre, disque, maillage) et son décalage, l'origine et l'orientation de l'émetteur, la couleur,
   la taille, le mélange, les courbes sur la vie, les forces (traînée, vent, bruit de curl,
   attracteur, tourbillon), un volume qui tue, les collisions sur la profondeur, l'alignement sur la
@@ -1018,16 +1018,17 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
   (`advance`), repart de zéro (`restart`) et dit ses particules vivantes (`alive`). Des particules
   seules ouvrent un monde. Un pool se dessine en disques, en un ruban ou en un maillage par
   particule ; ses disques prennent une planche d'images (flipbook) ; il trie ses particules de la
-  plus lointaine à la plus proche, passe devant ou derrière les autres par sa priorité de tri, et
-  fait naître une part de ses particules par niveau de qualité des effets. Mesuré dans le viewport
+  plus lointaine à la plus proche, passe devant ou derrière les autres par sa priorité de tri, se
+  range parmi les pools d'un même effet (`sortOrderHint`, puis `emitterOrder`), et fait naître une
+  part de ses particules par niveau de qualité des effets. Mesuré dans le viewport
   (Chrome sans fenêtre, WebGPU, 1 600 × 1 000) : un pool de 100 000 petites particules coûte
   environ 1 ms de GPU, 200 000 environ 1,8 ms ; mais chaque pool coûte environ 0,08 ms passé une
   douzaine (128 pools : +10 ms), quel que soit son nombre de particules.
 - **En attendant** : l'éditeur joue un système de particules (`src/runtime/particles/`) avec un
   pool par émetteur. La forme d'apparition (Shape Location : boîte ou sphère, et son décalage) est
-  celle du moteur. L'effet suit son acteur et ses réglages sans changer de pool. Seule une autre
-  capacité (réglée, ou tirée d'un taux qui change) en fait un nouveau, au plus tous les dixièmes de
-  seconde, l'ancien gardant ses particules jusqu'à leur mort. La pause du jeu fige les pools,
+  celle du moteur. L'effet suit son acteur et ses réglages sans changer de pool, sa capacité
+  comprise ; la matière est dessinée avant la lumière, puis dans l'ordre du fichier, un émetteur
+  ajouté pendant le jeu compris (`sortOrderHint`, `emitterOrder`). La pause du jeu fige les pools,
   particules en vol comprises ; le nombre de particules affiché est celui du moteur. Les modules du moteur
   sont proposés dans la pile : traînée, vent, tourbillons de bruit, attraction vers un point,
   vortex, volume qui tue, collision, taille sur la vie, alignement sur le mouvement et étirement,

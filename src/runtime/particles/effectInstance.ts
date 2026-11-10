@@ -1,4 +1,10 @@
-import type { ParticleEmitterSpec, ParticleHandle, ParticleShape, ParticleSpawn } from 'trillion3d'
+import type {
+  ParticleEmitterSpec,
+  ParticleEmitterUpdate,
+  ParticleHandle,
+  ParticleShape,
+  ParticleSpawn,
+} from 'trillion3d'
 import type { ParticleSystem, ParticleValue } from '@/model/particleSystem'
 import { curveAt } from '@/model/curve'
 import { cross, decompose, dot, type Quat, type Vec } from '@/runtime/animation/quat'
@@ -21,9 +27,7 @@ export type EffectAnchor = {
 
 /** The longest step taken, seconds, as the engine's pools take it: a stall flings nothing. */
 const MAX_STEP = 1 / 15
-/** Seconds between two re-poolings of an emitter whose capacity keeps changing (a dragged rate). */
-const REPOOL_INTERVAL = 0.1
-/** Seconds a retired pool outlives its longest particle. */
+/** Seconds the pools outlive their longest particle once nothing spawns any more. */
 const RETIRE_MARGIN = 0.1
 /** Before the first instant of a loop, so a burst at 0 fires on the step that reaches it. */
 const BEFORE_START = 1e-9
@@ -32,7 +36,7 @@ const COLLAPSED = 1e-6
 
 type Pool = {
   handle: ParticleHandle
-  /** Particles it holds, fixed for its life. */
+  /** Particles it holds: another is reshaped in place, its live particles kept. */
   capacity: number
   rate: number
   active: boolean
@@ -49,10 +53,9 @@ type Running = {
   loop: number
   done: boolean
   pool: Pool | null
-  retired: { handle: ParticleHandle; until: number }[]
   seed: number
-  /** Its own: an interval shared by the emitters would only ever let the first one follow. */
-  lastPooled: number
+  /** Its place in the file among the emitters played: the order its pool is drawn in. */
+  rank: number
 }
 
 /** What the preview's timeline and readouts show of an emitter. */
@@ -65,7 +68,7 @@ export type EmitterSnapshot = {
   duration: number
   delay: number
   bursts: readonly { time: number; count: number }[]
-  /** Pools it is drawn by now, retired ones included. */
+  /** Pools it is drawn by now: one while it plays, none once its particles are all dead. */
   pools: number
   /** Particles alive, as the engine last counted them on the GPU, a few images late. */
   alive: number
@@ -118,8 +121,8 @@ function scaledShape(shape: EmitterShape | null, scale: Vec, mean: number): Part
     : { kind: 'sphere', offset, radius: shape.radius * mean }
 }
 
-/** What an emitter spawns with, at the actor's place, turn and scale. */
-function spawnOf(plan: EmitterPlan, { origin, orientation, scale }: Frame) {
+/** What an emitter spawns with, at the actor's place, turn and scale, `rank` its place in the file. */
+function spawnOf(plan: EmitterPlan, { origin, orientation, scale }: Frame, rank: number) {
   const mean = (Math.abs(scale[0]) + Math.abs(scale[1]) + Math.abs(scale[2])) / 3
   const [x, y, z] = plan.direction
   return {
@@ -139,6 +142,10 @@ function spawnOf(plan: EmitterPlan, { origin, orientation, scale }: Frame) {
     spread: plan.spread,
     align: plan.align,
     stretch: plan.stretch,
+    // Matter before light: smoke drawn behind the fire inside it, whatever its place in the file;
+    // within each, the file's order, an emitter added while the effect plays included.
+    sortOrderHint: plan.blend === 'additive' ? 1 : 0,
+    emitterOrder: rank,
     ...drawingOf(plan),
     ...forcesOf(plan, scale, mean),
   } satisfies ParticleSpawn
@@ -197,19 +204,6 @@ function forcesOf(plan: EmitterPlan, scale: Vec, mean: number): ParticleSpawn {
   }
 }
 
-/**
- * Matter before light. The engine draws pools far to near by their origin, and pools of one place
- * in the order they were made: smoke made after the fire inside it would hide it. Pools made
- * together (an effect started or restarted) follow this order whatever order the file lists them
- * in; one made again alone (an emitter added or re-pooled while playing) comes after the others
- * until the next restart, which only the engine can mend (`ecarts-moteur.md`, Bibliothèque de
- * modèles).
- */
-const inDrawOrder = (list: readonly Running[]): Running[] => [
-  ...list.filter(one => one.plan.blend !== 'additive'),
-  ...list.filter(one => one.plan.blend === 'additive'),
-]
-
 type EffectInstanceDeps = {
   sink: ParticleSink
   anchor: EffectAnchor
@@ -221,15 +215,12 @@ type EffectInstanceDeps = {
 /**
  * One particle system playing at one place: activated, deactivated, reset, fed user parameters,
  * stepped each frame. Each emitter is one engine pool, born in its shape, following its actor and
- * changed in place; a new pool replaces it only for another capacity, the old one spawning no more
- * and keeping its particles until they die.
+ * changed in place, its capacity too.
  */
 export function createEffectInstance(deps: EffectInstanceDeps) {
   let system: ParticleSystem | null = null
   let values: Record<string, ParticleValue> = {}
   let runnings: Running[] = []
-  /** The same emitters in the order their pools are made: the file's order is the author's. */
-  let drawn: Running[] = []
   let active = false
   /** A paused game's: its pools stand still (`paused`), what they hold drawn as it stands. */
   let held = false
@@ -239,35 +230,20 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
   let anchor = deps.anchor
   const random = deps.random ?? Math.random
 
-  const newRunning = (plan: EmitterPlan): Running => ({
+  const newRunning = (plan: EmitterPlan, rank: number): Running => ({
     plan,
     time: -plan.loop.delay - BEFORE_START,
     loop: 0,
     done: false,
     pool: null,
-    retired: [],
     // On the id too, or two emitters on one seed (`newEmitter`'s default) fly the same directions
     // and hide each other.
     seed: ((plan.seed ?? Math.floor(random() * 2 ** 31)) + numberOf(plan.id)) >>> 0,
-    lastPooled: Number.NEGATIVE_INFINITY,
+    rank,
   })
 
-  const killPools = (running: Running) => {
+  const killPool = (running: Running) => {
     running.pool?.handle.dispose()
-    for (const one of running.retired) one.handle.dispose()
-    running.pool = null
-    running.retired = []
-  }
-
-  /** Stops the pool spawning and lets its particles finish before it goes. */
-  const retirePool = (running: Running) => {
-    const pool = running.pool
-    if (!pool) return
-    safely(() => pool.handle.update({ active: false }))
-    running.retired.push({
-      handle: pool.handle,
-      until: now + running.plan.maxLifetime + RETIRE_MARGIN,
-    })
     running.pool = null
   }
 
@@ -287,13 +263,12 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
       // is never cut to what the rate needs.
       const handle = deps.sink.add({
         capacity: plan.capacity,
-        ...spawnOf(plan, frame),
+        ...spawnOf(plan, frame, running.rank),
         seed: running.seed,
         rate: 0,
         active: false,
         paused: held,
-        // A pool made again in play, its forerunner still drawn, starts where that one is.
-        warmup: running.retired.length ? 0 : plan.warmup,
+        warmup: plan.warmup,
       })
       const { capacity } = plan
       const placed = { plan, matrix: Array.from(matrix), scale: frame.scale }
@@ -304,16 +279,10 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
   }
 
   /** The pool matches the plan and the place: moved alone where only its place changed, updated
-   *  whole for a new plan or scale, made again for another capacity. */
+   *  whole for a new plan or scale, reshaped for another capacity. */
   function reconcile(running: Running, matrix: ArrayLike<number>) {
     const { plan, pool } = running
     if (!pool) return makePool(running, matrix)
-    if (pool.capacity !== plan.capacity && now - running.lastPooled >= REPOOL_INTERVAL) {
-      retirePool(running)
-      makePool(running, matrix)
-      running.lastPooled = now
-      return
-    }
     const moved = pool.matrix.some((value, at) => value !== matrix[at])
     if (pool.plan === plan && !moved) return
     const frame = frameOf(matrix)
@@ -322,11 +291,17 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
       (value, at) => Math.abs(value - (pool.scale[at] ?? 0)) <= 1e-9 * Math.max(1, Math.abs(value)),
     )
     // The place and the turn alone: the engine moves the pool and spreads its births along the way.
-    const patch: ParticleSpawn =
+    const patch: ParticleEmitterUpdate =
       pool.plan === plan && sameScale
         ? { origin: frame.origin, orientation: frame.orientation }
-        : spawnOf(plan, frame)
-    Object.assign(pool, { plan, matrix: Array.from(matrix), scale: frame.scale })
+        : spawnOf(plan, frame, running.rank)
+    if (pool.capacity !== plan.capacity) patch.capacity = plan.capacity
+    Object.assign(pool, {
+      plan,
+      capacity: plan.capacity,
+      matrix: Array.from(matrix),
+      scale: frame.scale,
+    })
     safely(() => pool.handle.update(patch))
   }
 
@@ -389,17 +364,16 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
   function replan(reset: boolean) {
     const plans = system ? planSystem(system, values) : []
     if (reset) {
-      for (const running of runnings) killPools(running)
+      for (const running of runnings) killPool(running)
       runnings = plans.map(newRunning)
     } else {
-      const next = plans.map(plan => {
+      const next = plans.map((plan, rank) => {
         const kept = runnings.find(running => running.plan.id === plan.id)
-        return kept ? Object.assign(kept, { plan }) : newRunning(plan)
+        return kept ? Object.assign(kept, { plan, rank }) : newRunning(plan, rank)
       })
-      for (const running of runnings) if (!next.includes(running)) killPools(running)
+      for (const running of runnings) if (!next.includes(running)) killPool(running)
       runnings = next
     }
-    drawn = inDrawOrder(runnings)
   }
 
   return {
@@ -410,8 +384,8 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
       if (active) quietSince = null
     },
     /**
-     * The system edited while it plays: its loops keep their clocks and its particles live on;
-     * what a pool cannot change in place is played by a new one (Relancer resets instead).
+     * The system edited while it plays: its loops keep their clocks and its particles live on
+     * (Relancer resets instead).
      */
     update(next: ParticleSystem) {
       system = next
@@ -437,11 +411,8 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
     activate(reset = false) {
       if (active && !reset) return
       for (const running of runnings) {
-        if (reset) killPools(running)
-        Object.assign(running, newRunning(running.plan), {
-          pool: running.pool,
-          retired: running.retired,
-        })
+        if (reset) killPool(running)
+        Object.assign(running, newRunning(running.plan, running.rank), { pool: running.pool })
       }
       active = true
       quietSince = null
@@ -458,9 +429,9 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
       if (held === next) return
       held = next
       for (const running of runnings) {
-        // Its particles in flight stand still too, retiring ones included, as a paused game's do.
-        for (const handle of [running.pool?.handle, ...running.retired.map(one => one.handle)])
-          if (handle) safely(() => handle.update({ paused: next }))
+        // Its particles in flight stand still too, as a paused game's do.
+        const pool = running.pool
+        if (pool) safely(() => pool.handle.update({ paused: next }))
         spawnNow(running)
       }
     },
@@ -468,13 +439,13 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
     kill() {
       active = false
       quietSince = now
-      for (const running of runnings) killPools(running)
+      for (const running of runnings) killPool(running)
     },
     /** Spawns `count` particles now in every emitter (or the one named), whatever the loops say. */
     burst(count: number, emitter?: string) {
       const matrix = shownMatrix()
       if (!matrix) return
-      for (const running of drawn) {
+      for (const running of runnings) {
         if (emitter !== undefined && running.plan.id !== emitter && running.plan.name !== emitter)
           continue
         reconcile(running, matrix)
@@ -486,10 +457,8 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
       now += dt
       const matrix = shownMatrix()
       const shown = matrix !== null
-      for (const running of drawn) {
-        for (const one of running.retired) if (one.until <= now) one.handle.dispose()
-        running.retired = running.retired.filter(one => one.until > now)
-        if (!shown) killPools(running)
+      for (const running of runnings) {
+        if (!shown) killPool(running)
         else if (active && !running.done) reconcile(running, matrix)
         if (active) advance(running, dt)
         spawnNow(running)
@@ -497,7 +466,7 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
       if (active && quietSince === null && runnings.every(running => running.done)) quietSince = now
       // Nothing spawns any more and the last particle is dead: the pools go back to the engine.
       if (quietSince !== null && now - quietSince > maxLifetime() + RETIRE_MARGIN)
-        for (const running of runnings) killPools(running)
+        for (const running of runnings) killPool(running)
     },
     /** Spawning, or bound to: a loop that waits for its delay or a burst needs frames. */
     get running() {
@@ -525,18 +494,14 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
           duration: plan.loop.duration,
           delay: plan.loop.delay,
           bursts: plan.bursts,
-          pools: (running.pool ? 1 : 0) + running.retired.length,
-          alive: [running.pool, ...running.retired].reduce(
-            (sum, one) => sum + (one?.handle.alive ?? 0),
-            0,
-          ),
+          pools: running.pool ? 1 : 0,
+          alive: running.pool?.handle.alive ?? 0,
         }
       })
     },
     dispose() {
-      for (const running of runnings) killPools(running)
+      for (const running of runnings) killPool(running)
       runnings = []
-      drawn = []
       active = false
     },
   }
