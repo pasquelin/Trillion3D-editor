@@ -161,6 +161,9 @@ export abstract class CanvasStructure extends CanvasPicking {
       // surface it was copied from was, or a placed layer's picture was drawn over it.
       this.dropPending(key)
       this.pendingPictures.set(key, held)
+      // A caption or a shape coming back is drawn again from its own properties: poured, its copy
+      // let its box go (`pixelsWritten`), and its drawing, unchanged since, would not set it again.
+      this.drawings.delete(key)
       const surface = this.surfaces.get(key)
       if (!surface) continue
       if (!sameSize(surface.texture, held.picture)) this.retexture(key, surface, held.picture)
