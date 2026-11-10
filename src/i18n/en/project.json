@@ -36,7 +36,8 @@
       "foldersLaid": "Project {{name}}: every kind of file now has its folder. Folders added: {{folders}}.",
       "sequencesMoved": "Project {{name}}: the sequences left Video for Sequences (files moved: {{count}}; documents updated: {{rewritten}}).",
       "videoKept": "The {{folder}} folder holds other files than sequences: it stays as it is, its sequences with it. Drag them into Sequences to keep them with the others.",
-      "foldersStuck": "The project’s folders could not be completed; each one will be made with its first file. {{error}}"
+      "foldersStuck": "The project’s folders could not be completed; each one will be made with its first file. {{error}}",
+      "gameModeStuck": "Project {{name}}: its game mode could not be written; every scene plays as before, and the next opening tries again. {{error}}"
     },
     "storageFolderRefused": "This browser cannot open a folder (Chrome or Edge)."
   },

@@ -41,6 +41,8 @@ import { HINT_LEFT, TIP_BOTTOM } from '@/helpers/tooltip'
 import { elementById, parentOf } from '@/runtime/ui/uiTree'
 import { guiOf, useGuis } from '@/stores/gui'
 import { useLevelStore } from '@/stores/level'
+import { gameModeOf } from '@/model/gameMode'
+import { useOpenGameMode } from '@/stores/project'
 import { guiBoxOf } from './guiBoxes'
 import {
   bindableOf,
@@ -1004,7 +1006,11 @@ const PRESETS = UI_RESOLUTION_IDS.filter(id => id !== 'free')
 function DocumentSections({ documentId }: { documentId: string }) {
   const { t } = useTranslation()
   const design = useGuis(state => guiOf(state, documentId).document.design)
-  const shown = useLevelStore(state => (state.level?.settings.gui ?? []).includes(documentId))
+  const game = useOpenGameMode()
+  // What the game shows: the scene's own interfaces, else its project's.
+  const shown = useLevelStore(
+    state => !!state.level && gameModeOf(game, state.level.settings).gui.includes(documentId),
+  )
   const hasLevel = useLevelStore(state => state.level !== null)
   const resolution = uiResolutionOf(design)
   return (

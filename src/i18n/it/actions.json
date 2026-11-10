@@ -259,7 +259,8 @@
       "screenshot": "Cattura del gioco",
       "pause": "Metti il gioco in pausa",
       "resume": "Riprendi il gioco",
-      "step": "Avanza il gioco di un passo"
+      "step": "Avanza il gioco di un passo",
+      "clearSave": "Cancella il salvataggio del gioco"
     },
     "inputMap": {
       "list": "Elenca le mappe dei comandi",

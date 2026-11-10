@@ -1,3 +1,4 @@
+import type { ActionResult } from '@/core/actions/registry'
 import type { EngineSchema } from '@/engine/engineSchema'
 import type { QualityState } from '@/engine/engineSettings'
 import type { QualityChange } from '@/features/engine/quality'
@@ -14,6 +15,6 @@ export type QualitySection = {
   live: QualityState | null
   levels: QualityLevels | null
   words: Words
-  /** Writes through `engine.setQuality`, at the panel's scope. */
-  set: (change: QualityChange) => void
+  /** Writes through `engine.setQuality`, at the panel's scope; may answer its result. */
+  set: (change: QualityChange) => Promise<ActionResult> | void
 }

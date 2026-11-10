@@ -89,6 +89,7 @@
       "deadZone": "死区",
       "deviceLabel": "设备",
       "duplicateId": "有多张输入映射使用标识符“{{id}}”。给每个上下文一个唯一的标识符。",
+      "missingControls": "玩家的输入映射“{{name}}”不在项目中：运行将使用内置按键。请在项目或场景的游戏模式中选择另一个。",
       "device": {
         "gamepad": "手柄",
         "keyboard": "键盘",

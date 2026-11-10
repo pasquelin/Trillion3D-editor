@@ -1,5 +1,8 @@
 import { readStored, readStoredJson, writeStored } from '@/helpers/storage'
 import { documentFileOf } from '@/features/document/documentKinds'
+import { assetKindOf } from '@/model/project'
+import { rememberScene } from '@/project/lastScene'
+import { scenePathOf, useLevelStore } from '@/stores/level'
 import { projectFs, useProjectStore } from '@/stores/project'
 import { dropTab } from './Document/closeTab'
 import {
@@ -60,6 +63,25 @@ export function closeTabsOfLeftProject(): () => void {
 export function startDocumentsMemory(): void {
   window.addEventListener('pagehide', remember)
   closeTabsOfLeftProject()
+  rememberOpenScene()
+}
+
+/**
+ * The scene open in each project, remembered as it changes — opened, made, saved as, renamed —,
+ * so the editor opens the project on it again (`project/lastScene.ts`). A model open as a scene is
+ * not one.
+ */
+function rememberOpenScene(): void {
+  let last: string | null = null
+  useLevelStore.subscribe(state => {
+    // Every edit passes here: only a scene opened or renamed goes further. Another project's comes
+    // after none at all, its predecessor closed first.
+    const path = scenePathOf(state)
+    if (path === last) return
+    last = path
+    const projectId = useProjectStore.getState().project?.id
+    if (path && projectId && assetKindOf(path) === 'level') rememberScene(projectId, path)
+  })
 }
 
 /**

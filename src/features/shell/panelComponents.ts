@@ -23,7 +23,7 @@ function loaded<Name extends string>(
   return lazy(async () => ({ default: (await load())[name] }))
 }
 
-// Details, World Settings, Render Quality and the generator each fold their own sections with the
+// Details, World Settings, Render Quality, the game mode and the generator each fold their own sections with the
 // same button, as the studio's inspector does (`SectionFoldScope`).
 const FOLD_SECTIONS = loaded(() => import('@/features/details/Details'), 'DetailsActions')
 
@@ -59,6 +59,10 @@ const PANELS: Record<PanelId, PanelDefinition> = {
   },
   quality: {
     Content: loaded(() => import('@/features/quality/QualityPanel'), 'QualityPanel'),
+    Actions: FOLD_SECTIONS,
+  },
+  gameMode: {
+    Content: loaded(() => import('@/features/gameMode/GameModePanel'), 'GameModePanel'),
     Actions: FOLD_SECTIONS,
   },
   content: {

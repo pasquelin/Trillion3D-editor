@@ -1,6 +1,8 @@
 import type { WorldOptions } from 'trillion3d'
-import { mergedSettings, worldOptionsFor } from '@/engine/engineSettings'
-import type { JsonValue, Level } from '@/model/level'
+import { CREATION_PHYSICS, mergedSettings, worldOptionsOf } from '@/engine/engineSettings'
+import { sameValues } from '@/helpers/objects'
+import { gameModeOf, type PlayedPlayer } from '@/model/gameMode'
+import type { EngineSettings, Level, LevelSettings } from '@/model/level'
 import type { Project } from '@/model/project'
 import type { ProjectAudio } from '@/model/sound'
 
@@ -13,29 +15,49 @@ import type { ProjectAudio } from '@/model/sound'
 type GameSettings = {
   /** What `createWorld` takes. */
   world: WorldOptions
-  /** The physics fields the engine reads live, written once the world exists. */
-  livePhysics: Record<string, JsonValue>
+  /** Project Settings › Engine under the level's own: what the world is made with. */
+  engine: EngineSettings
   /** The sound classes, for every run of the game. */
   audio: ProjectAudio | undefined
 }
 
-/** The world physics options the engine reads once, at creation; the others are live fields. */
-const CREATION_PHYSICS = new Set(['budget', 'simulationRange', 'step', 'restitutionThreshold'])
-
 export function gameSettings(project: Project, level: Level): GameSettings {
-  const physics = Object.entries(mergedSettings(project, level).physics ?? {})
-  const atCreation = Object.fromEntries(physics.filter(([key]) => CREATION_PHYSICS.has(key)))
+  const engine = mergedSettings(project, level)
+  const atCreation = Object.fromEntries(
+    Object.entries(engine.physics ?? {}).filter(([key]) => CREATION_PHYSICS.has(key)),
+  )
   return {
+    engine,
     world: {
-      ...worldOptionsFor(project, level),
+      ...worldOptionsOf(engine),
       controls: 'none',
       // The level's World Settings alone: one stored in the engine physics before
       // `engine.setPhysicsWorld` refused it is left out.
       physics: { ...atCreation, gravity: { x: 0, y: -level.settings.gravity, z: 0 } },
     },
-    livePhysics: Object.fromEntries(
-      physics.filter(([key]) => !CREATION_PHYSICS.has(key) && key !== 'gravity'),
-    ),
     audio: project.audio,
   }
+}
+
+/**
+ * The physics options read at the world's creation that `to` sets otherwise than `made`, what
+ * the world was made with: a scene changed to cannot have them (`game.ts` says so).
+ */
+export const creationPhysicsChanged = (
+  made: EngineSettings['physics'],
+  to: EngineSettings['physics'],
+): string[] => [...CREATION_PHYSICS].filter(key => !sameValues(made?.[key], to?.[key]))
+
+/**
+ * A level as the game plays it: its player's mode, moves and jumps, its interfaces and its keys
+ * settled against its project's game mode (`gameModeOf`), so nothing it runs falls back on a
+ * default the project overrides.
+ */
+export type PlayedLevel = Level & {
+  settings: LevelSettings & { player: PlayedPlayer; gui: string[]; controls: string | null }
+}
+
+export function playedLevel(project: Project, level: Level): PlayedLevel {
+  const { player, gui, controls } = gameModeOf(project.game, level.settings)
+  return { ...level, settings: { ...level.settings, player, gui: [...gui], controls } }
 }

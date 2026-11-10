@@ -39,10 +39,29 @@
       "sceneLights": "Lumières",
       "background": "Couleur du fond",
       "gravity": "Gravité (m/s²)",
-      "player": "Joueur",
       "walkSpeed": "Marche (m/s)",
       "jumpSpeed": "Saut (m/s)",
       "jumps": "Nombre de sauts",
+      "playerMode": "Joueur",
+      "playerModeHint": "Comment on joue cette scène : un corps qui marche vu par ses yeux, de derrière ou du dessus, ou une machine qu’on conduit ou qu’on pilote.",
+      "playerModes": {
+        "firstPerson": "Première personne",
+        "thirdPerson": "Troisième personne",
+        "topDown": "Vue de dessus",
+        "vehicle": "Véhicule",
+        "aircraft": "Avion"
+      },
+      "pawn": "Acteur piloté",
+      "pawnNone": "Aucun",
+      "pawnHint": "Le maillage que le joueur conduit ou pilote. Sa physique doit être dynamique, sinon il ne bouge pas.",
+      "gui": "Interface",
+      "guiNone": "Aucune",
+      "guiMany": "{{number}} interfaces",
+      "guiHint": "L’interface affichée par-dessus le jeu dès le départ : un HUD, un menu. Les scripts en ouvrent d’autres avec game.ui.open, et l’éditeur d’interface en superpose plusieurs.",
+      "controls": "Commandes",
+      "controlsBuiltIn": "Par défaut",
+      "controlsHint": "La carte de touches du joueur, active au départ, à la place des touches intégrées (ZQSD ou flèches, espace pour sauter). Les autres cartes du dossier Controls restent disponibles pour les scripts.",
+      "inheritHint": "Tant que la scène n’en choisit pas, c’est la valeur du projet (partie Projet de ce panneau) : la changer ici la rend propre à cette scène, et ↺ la rend au projet.",
       "killZ": "Seuil de chute (m)",
       "skyParts": {
         "atmosphere": "Atmosphère",
@@ -336,6 +355,16 @@
     },
     "constraintNone": "Aucun",
     "constraintWorld": "Le monde",
+    "changeScene": {
+      "title": "Changer de scène",
+      "none": "Aucune",
+      "scene": "Scène",
+      "sceneHint": "La scène où le joueur est emmené quand il entre dans ce volume, comme une porte qui mène dans une maison. Aucune : le volume ne fait que prévenir les scripts.",
+      "start": "Point d’arrivée",
+      "startMissing": "{{name}} (introuvable)",
+      "namedStart": "Par défaut",
+      "startHint": "Le Départ du joueur où il arrive dans cette scène, par son étiquette. Par défaut : celui que la scène désigne, sinon le premier."
+    },
     "sixDofAxes": {
       "x": "Glisse en X",
       "y": "Glisse en Y",
@@ -526,6 +555,7 @@
       "buildRow": "HLOD de la scène",
       "buildRunning": "Une génération est déjà en cours : la ligne en bas de l’écran montre où elle en est.",
       "builtUpToDate": "Les HLOD sont à jour. Changez une distance ou déplacez un bâtiment pour pouvoir les régénérer."
-    }
+    },
+    "fileMissing": "{{name}} (introuvable)"
   }
 }

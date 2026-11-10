@@ -573,6 +573,27 @@ declare module '@game' {
     json(name: string): unknown
   }
 
+  /**
+   * Values kept from one scene to the next, and from one visit to the next: a score, an inventory,
+   * a door already opened. Kept in the browser (`localStorage`), the editor's Play apart from the
+   * exported game; the editor forgets its own on demand (the `play.clearSave` action).
+   */
+  export type SavedData = {
+    /** A copy of the value saved under `key`, or undefined when none is. */
+    get(key: string): unknown
+    /** Saves a JSON value — a number, a text, a boolean, a list or an object of those — at once. */
+    set(key: string, value: unknown): void
+    delete(key: string): void
+    keys(): string[]
+    /** Forgets every value, and the scene the next visit would resume on. */
+    clear(): void
+  }
+
+  export type LoadSceneOptions = {
+    /** The label of the scene's Player Start to arrive at; absent, the start the scene names. */
+    start?: string
+  }
+
   export type Game = {
     /** Seconds since the game started. */
     readonly time: number
@@ -581,8 +602,13 @@ declare module '@game' {
     readonly player: PlayerHandle
     /** Exposure, vignette, sharpening, bloom and depth of field, live. */
     readonly post: Post
-    /** State shared by every script of the game: a score, a key found… */
+    /**
+     * State shared by every script of the scene: a score, a key found… It starts empty in each
+     * scene; what must outlast the scene goes in `saved`.
+     */
     readonly state: Record<string, unknown>
+    /** Values kept between scenes and visits (`SavedData`). */
+    readonly saved: SavedData
     /** The game's data tables and JSON files, read-only. */
     readonly data: GameData
     find(name: string): ActorHandle | null
@@ -597,6 +623,16 @@ declare module '@game' {
     on(event: string, listener: (data: unknown) => void): () => void
     /** Starts the scene again from its file, running even if it was paused. */
     restart(): void
+    /**
+     * Takes the player to another scene — its name (`'Maison'` for `Scenes/Maison.scene.json`) or
+     * its project path — between two frames: this scene's scripts stop, the other's start, and
+     * the player arrives at `options.start`. A name the game does not know, or that two scenes
+     * share, is said in the log and nothing changes. An exported game remembers the scene, and a
+     * new visit resumes there.
+     */
+    loadScene(scene: string, options?: LoadSceneOptions): void
+    /** Forgets every saved value and starts the game again on its start scene. */
+    newGame(): void
     /** Whether the game is paused (`pause`). */
     readonly paused: boolean
     /**

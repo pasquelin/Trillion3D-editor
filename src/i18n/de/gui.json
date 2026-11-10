@@ -153,7 +153,7 @@
       "stateKey": "Der Name des Werts in game.state, den die Skripte schreiben. Ein Punkt geht eine Ebene tiefer: player.health.",
       "resolution": "Die Größe der Seite, auf der Sie im Editor gestalten. Im Spiel legt sich die Oberfläche auf das Fenster, wie es ist: Anker und Größen gleichen den Unterschied aus.",
       "design": "Die Breite und die Höhe der Seite, für eine Größe, die keine Auswahl unter Auflösung bietet.",
-      "shownInLevel": "Öffnet diese Oberfläche, sobald die geöffnete Szene startet. Sonst öffnet ein Skript sie mit game.ui.open."
+      "shownInLevel": "Öffnet diese Benutzeroberfläche, sobald die geöffnete Szene startet. Eine Szene, die keine wählt, zeigt die des Projekts (Panel Spielmodus). Dies zu ändern gibt der Szene eine eigene Liste. Sonst öffnet sie ein Skript mit game.ui.open."
     },
     "anchors": {
       "topLeft": "Oben links",

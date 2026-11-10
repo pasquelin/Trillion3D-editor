@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { GameModeField, inheriting } from '@/model/gameMode'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { KEPT, LeavingAnswer, settleLeaving } from '@/features/shell/Document/unsavedDocuments'
 import { createActor, createComponent } from '@/model/factory'
@@ -23,6 +24,7 @@ import {
   ComponentType,
   LevelSettings,
   LightType,
+  PlayerPatch,
   Shape,
   SKY_PARTS,
   Transform,
@@ -424,19 +426,31 @@ export const LEVEL_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'level.updateSettings',
     title: 'actions.level.updateSettings',
-    description: `Changes the scene settings: sky (true or false for every part, or { ${SKY_PARTS.join(', ')} }, each true, false or its fields: false forgets a part's fields; clouds are drawn only while the atmosphere is on), background (#rrggbb, drawn where the atmosphere part is off), skybox (what hangs behind the scene, by project path, or null for nothing: a sky document, a ${SKYBOX_EXTENSION} in the skyboxes folder such as Skyboxes/Dusk${SKYBOX_EXTENSION}, with its grading, sun, intensity and whether its picture shows, or a picture (an .exr too) or a 360° video (${VIDEO_EXTENSIONS.join(', ')}) as it is; any other file is refused, a ${SKYBOX_EXTENSION} anywhere else being a model. Hung where nothing hung, without sky in the same call: while one of the parts a picture stands for, ${Object.keys(REPLACED_BY_PICTURE).join(', ')}, is drawn, it goes behind that physical sky, its clouds and fog drawn over it, and no part changes; with none drawn, it stands alone and the sky light turns on with its fields. To stand a picture alone over a physical sky, give sky with those parts false in the same call as the skybox, new or the one hanging: each part the call turns off, and a sky light it turns on, is kept as it stood, fields included, in skyAside beside what is already there. While a picture hangs, a part kept there that sky turns back on, in any call, one taking the picture down included, gets its kept fields when given as true or {} and leaves skyAside. Taken down with null, each part kept there comes back exactly as it stood unless it was turned on or off while the picture hung (a sky light the picture turned on goes off, however tuned) or the same call gives sky, and skyAside empties; replacing what hangs without sky leaves the parts and skyAside as they are. The sky light takes its radiance from the picture; the module's sun, when on, is the one sun and the document's stands aside), gravity (m/s² downward, 9.81 Earth's: the one gravity the level is played with — the engine's physics world options take none), player { walkSpeed, jumpSpeed, jumps, read on foot only }, killZ (the height below which a falling player goes back to the start).`,
+    description: `Changes the scene settings: sky (true or false for every part, or { ${SKY_PARTS.join(', ')} }, each true, false or its fields: false forgets a part's fields; clouds are drawn only while the atmosphere is on), background (#rrggbb, drawn where the atmosphere part is off), skybox (what hangs behind the scene, by project path, or null for nothing: a sky document, a ${SKYBOX_EXTENSION} in the skyboxes folder such as Skyboxes/Dusk${SKYBOX_EXTENSION}, with its grading, sun, intensity and whether its picture shows, or a picture (an .exr too) or a 360° video (${VIDEO_EXTENSIONS.join(', ')}) as it is; any other file is refused, a ${SKYBOX_EXTENSION} anywhere else being a model. Hung where nothing hung, without sky in the same call: while one of the parts a picture stands for, ${Object.keys(REPLACED_BY_PICTURE).join(', ')}, is drawn, it goes behind that physical sky, its clouds and fog drawn over it, and no part changes; with none drawn, it stands alone and the sky light turns on with its fields. To stand a picture alone over a physical sky, give sky with those parts false in the same call as the skybox, new or the one hanging: each part the call turns off, and a sky light it turns on, is kept as it stood, fields included, in skyAside beside what is already there. While a picture hangs, a part kept there that sky turns back on, in any call, one taking the picture down included, gets its kept fields when given as true or {} and leaves skyAside. Taken down with null, each part kept there comes back exactly as it stood unless it was turned on or off while the picture hung (a sky light the picture turned on goes off, however tuned) or the same call gives sky, and skyAside empties; replacing what hangs without sky leaves the parts and skyAside as they are. The sky light takes its radiance from the picture; the module's sun, when on, is the one sun and the document's stands aside), gravity (m/s² downward, 9.81 Earth's: the one gravity the level is played with — the engine's physics world options take none), player (merged into the scene's: only the fields given change — mode firstPerson, thirdPerson, topDown, vehicle or aircraft with pawn the name of the actor driven, walkSpeed, jumpSpeed and jumps read on foot only, start the label of the Player Start the game begins at, camera, capsule…), killZ (the height below which a falling player goes back to the start), gui (the .ui.json interfaces shown from the start, bottom first; [] for none), controls (the player's .input.json control map; null for the built-in keys). The mode, the speeds, the jumps, gui and controls are the project's game mode (project.update game) wherever the scene holds none: inherit lists those the scene gives back to the project, after the rest of the call.`,
     // `skyAside` is `updateSettings`' own bookkeeping (`withSkyParts`), written as something hangs
     // and comes down, whoever writes the settings.
-    input: LevelSettings.omit({ skyAside: true }).partial(),
+    input: LevelSettings.omit({ skyAside: true })
+      .partial()
+      .extend({
+        player: PlayerPatch.optional(),
+        inherit: z
+          .array(GameModeField)
+          .optional()
+          .describe("Fields given back to the project's game mode"),
+      }),
     risk: 'edit',
     unavailable: noLevel,
-    run: patch => {
+    run: ({ inherit, ...patch }) => {
       if (patch.skybox && !canHang(patch.skybox))
         throw new Error(
           `A level hangs a sky document (a ${SKYBOX_EXTENSION} in the skyboxes folder), a picture or a video: ${patch.skybox} is none of these`,
         )
-      return editLevel(`settings:${Object.keys(patch).join(',')}`, current =>
-        updateSettings(current, patch),
+      return editLevel(
+        `settings:${[...Object.keys(patch), ...(inherit ?? [])].join(',')}`,
+        current => {
+          const next = updateSettings(current, patch)
+          return inherit ? { ...next, settings: inheriting(next.settings, inherit) } : next
+        },
       ).settings
     },
   }),
@@ -544,7 +558,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     name: 'level.create',
     title: 'actions.level.create',
     description:
-      "Creates a scene file <name>.scene.json in the folder of the scenes role (Scenes by default, found by its role marker, laid down if missing) or in folder, and opens it (unless open is false). Empty without a template; with one (see project.templates: empty, basic, firstPerson, thirdPerson, topDown, car, plane…) it is that template's scene, and the scripts and assets it needs are added to the project where missing, each in the folder of its role. Opened, it replaces the open scene, whose unsaved work is settled first: a person is asked, an agent passes saveFirst or discardUnsaved, or is refused.",
+      "Creates a scene file <name>.scene.json in the folder of the scenes role (Scenes by default, found by its role marker, laid down if missing) or in folder, and opens it (unless open is false). Empty without a template, playing the project's game mode (project.update game); with one (see project.templates: empty, basic, firstPerson, thirdPerson, topDown, car, plane…) it is that template's scene, holding as its own what it plays differently from the project (a car scene in a project played on foot stays a car), and the scripts and assets it needs are added to the project where missing, each in the folder of its role. Opened, it replaces the open scene, whose unsaved work is settled first: a person is asked, an agent passes saveFirst or discardUnsaved, or is refused.",
     input: LeavingAnswer.extend({
       name: z
         .string()

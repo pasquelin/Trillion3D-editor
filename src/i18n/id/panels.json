@@ -13,6 +13,7 @@
     "resizeBand": "Ubah ukuran bilah bawah",
     "landscape": "Lanskap",
     "quality": "Kualitas render",
+    "gameMode": "Mode game",
     "foliage": "Vegetasi",
     "history": "Riwayat urung",
     "preview": "Pratinjau",
@@ -160,6 +161,12 @@
     "statsHint": "Menampilkan panel mesin di tampilan: waktu GPU dan CPU setiap frame, bayangan, memori, isi adegan, dan alasan setiap frame digambar. Pembuatan profil hanya berfungsi bersamanya.",
     "profiling": "Pembuatan profil",
     "profilingHint": "Mencatat waktu setiap langkah CPU, frame demi frame, untuk laporan panel Statistik, seperti versi pengembangan. Untuk menemukan apa yang memperlambat adegan, lalu dimatikan: ini sedikit membebani setiap frame."
+  },
+  "gameMode": {
+    "project": "Proyek (semua adegan)",
+    "scene": "Adegan ini: {{name}}",
+    "clearSaveTitle": "Hapus data game yang disimpan?",
+    "clearSaveMessage": "Game akan melupakan, di editor ini, semua yang disimpan skripnya di game.saved. Ini tidak dapat dibatalkan. Game yang diekspor menyimpan datanya sendiri pada para pemainnya."
   },
   "environment": {
     "debug": "Diagnostik",

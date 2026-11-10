@@ -89,6 +89,7 @@
       "deadZone": "Dead zone",
       "deviceLabel": "Device",
       "duplicateId": "Several input maps use the identifier “{{id}}”. Give each context a unique identifier.",
+      "missingControls": "The player's input map “{{name}}” is not in the project: Play takes the built-in keys. Choose another in the project's or the scene's game mode.",
       "device": {
         "gamepad": "Gamepad",
         "keyboard": "Keyboard",

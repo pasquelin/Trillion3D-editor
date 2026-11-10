@@ -259,7 +259,8 @@
       "screenshot": "Bildschirmfoto des Spiels",
       "pause": "Das Spiel pausieren",
       "resume": "Das Spiel fortsetzen",
-      "step": "Das Spiel im Einzelschritt weiterführen"
+      "step": "Das Spiel im Einzelschritt weiterführen",
+      "clearSave": "Spielstand löschen"
     },
     "inputMap": {
       "list": "Eingabebelegungen auflisten",

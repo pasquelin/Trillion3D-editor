@@ -41,6 +41,11 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
 - **Composants :** actif éteint, aller-retour, réglages de script sans fichier.
 - **Séquence :** transition, pentes, fondus, boucle, sous-piste, caméra, lecture au démarrage.
 - **Qualité du rendu :** mesurer le GPU, portée, profilage.
+- **Mode de jeu (panneau) :** dans « Cette scène », ↺ n'est actif que sur une ligne que la scène
+  règle elle-même ; il la rend au projet (`holdsOwn`, `level.updateSettings { inherit }`). Dans
+  « Projet », il n'est actif que sur une valeur que le projet écrit, et remet la valeur par défaut.
+  Rien n'est grisé : chaque ligne montre la valeur jouée, celle du projet tant que la scène n'en
+  choisit pas.
 
 ## Paramètres du projet
 
@@ -127,7 +132,11 @@ Ces quatre comportements restent tels quels :
 Outils de la colonne sans sélection, lignes de menu d'un autre type de fichier, réglages d'un autre
 outil de paysage, lignes sous l'interrupteur éteint de leur propre section, champs d'un autre type de
 lumière ou de forme, outil Animation d'un modèle qui n'a rien à jouer (l'auteur, le 7 novembre 2026).
-Ils ne peuvent pas être cliqués pour rien.
+Ils ne peuvent pas être cliqués pour rien. Dans le panneau Mode de jeu, la marche, le saut et le
+nombre de sauts au volant ou aux commandes d'un avion, que la machine ne lit pas (`character.ts`), et
+l'acteur piloté à pied ; le point d'arrivée d'un déclencheur qui n'emmène nulle part. La partie
+Projet ne propose que les trois modes à pied : le véhicule et l'avion conduisent un acteur d'une
+scène. Le panneau ne vient qu'avec la scène ou une de ses séquences, comme la Qualité du rendu.
 
 ## Non prouvé, donc laissé actif
 

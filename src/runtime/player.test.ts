@@ -106,7 +106,8 @@ describe('the exported player', () => {
       quality: { preset: 'medium', groups: { shadows: 'low' } },
       physics: { step: 1 / 120 },
     })
-    expect(settings.livePhysics).toEqual({ timeScale: 0.5 })
+    // The live ones are written on the world as it is made (`noteEngineSettings`).
+    expect(settings.engine.physics).toMatchObject({ timeScale: 0.5 })
     expect(settings.audio).toEqual(PROJECT.audio)
   })
 })
