@@ -2,7 +2,9 @@
  * AI Desktop Studio's mascot for the templates: `HeroMedium.glb` (ADS `resources/characters`) with
  * the five shipped clips its `character` animation graph plays (`resources/animations/<Name>`),
  * retargeted onto Hero and merged into one glTF, then compiled by the native compiler into
- * `public/characters/Hero/` (a `files.json` lists it for the template copy).
+ * `public/characters/Hero/` (a `files.json` lists it for the template copy). The merged glTF is
+ * kept there as `Hero.glb`, the compiled folder's own source: the model opens as a scene from it,
+ * its bones and clips with it.
  *
  * The clips are retargeted here because the compiler refuses a glTF without meshes, so a clip
  * cannot be compiled on its own, and the engine has no retarget at run time. Same method as ADS
@@ -334,6 +336,8 @@ async function main() {
   await writeFile(source, writeGlb(hero))
   await rm(OUT, { recursive: true, force: true })
   await mkdir(OUT, { recursive: true })
+  // Its source beside what it compiles to: the folder's own model (`modelSourceIn`).
+  await writeFile(join(OUT, 'Hero.glb'), writeGlb(hero))
   const jobs = {
     workers: 1,
     jobs: [{ id: 'Hero', source, cache: OUT, resourceBaseUrl: './' }],
