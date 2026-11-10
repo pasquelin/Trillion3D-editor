@@ -13,6 +13,7 @@
     "resizeBand": "Größe des unteren Streifens ändern",
     "landscape": "Landschaft",
     "quality": "Renderqualität",
+    "gameMode": "Spielmodus",
     "foliage": "Blattwerk",
     "history": "Rückgängig-Verlauf",
     "preview": "Vorschau",
@@ -160,6 +161,12 @@
     "statsHint": "Zeigt das Panel der Engine in der Ansicht: GPU- und CPU-Zeit jedes Frames, Schatten, Speicher, was die Szene enthält und warum jeder Frame gezeichnet wurde. Profilerstellung wirkt nur damit.",
     "profiling": "Profilerstellung",
     "profilingHint": "Zeichnet die Zeit jeder CPU-Stufe Frame für Frame für den Bericht des Panels Statistiken auf, wie es eine Entwicklungsversion tut. Um zu finden, was eine Szene bremst, danach abschalten: Es kostet in jedem Frame etwas."
+  },
+  "gameMode": {
+    "project": "Projekt (alle Szenen)",
+    "scene": "Diese Szene: {{name}}",
+    "clearSaveTitle": "Gespeicherte Spieldaten löschen?",
+    "clearSaveMessage": "Das Spiel vergisst hier im Editor alles, was seine Skripte in game.saved abgelegt haben. Das lässt sich nicht rückgängig machen. Das exportierte Spiel behält seinen eigenen Spielstand bei seinen Spielern."
   },
   "environment": {
     "debug": "Diagnose",

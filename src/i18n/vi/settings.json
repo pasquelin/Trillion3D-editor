@@ -252,7 +252,7 @@
     },
     "generalDescription": "Ngôn ngữ của trình chỉnh sửa, và việc tự động lưu dự án đang mở.",
     "project": "Dự án",
-    "projectDescription": "Tên của dự án, nó là gì, và cảnh mà nó mở ra.",
+    "projectDescription": "Tên của dự án và nó là gì; các cảnh và chế độ trò chơi của nó nằm trong bảng Chế độ trò chơi.",
     "projectName": {
       "title": "Tên",
       "help": "Tên dự án, như trình duyệt dự án và tiêu đề hiển thị. Các tệp của nó giữ tên riêng của chúng."
@@ -262,8 +262,36 @@
       "help": "Một câu về game, được giữ cùng với nó trong .project.json."
     },
     "startLevel": {
-      "title": "Cảnh khởi đầu",
-      "help": "Cảnh mà dự án mở ra đầu tiên, và cảnh mà game đã xuất bắt đầu chạy từ đó."
+      "title": "Cảnh khởi đầu của trò chơi",
+      "help": "Cảnh mà trò chơi đã xuất bắt đầu chạy từ đó. Trình chỉnh sửa thì mở cảnh mà “Cảnh do trình chỉnh sửa mở” chỉ định."
+    },
+    "editorStartLevel": {
+      "title": "Cảnh do trình chỉnh sửa mở",
+      "help": "Cảnh mà trình chỉnh sửa mở dự án này. Lần mở gần nhất: cảnh bạn đang làm việc, được lưu trong trình duyệt này; nó không đi kèm trò chơi đã xuất.",
+      "last": "Lần mở gần nhất"
+    },
+    "gameMode": {
+      "help": "Cách chơi mọi cảnh không tự quy định khác: một nhân vật đi bộ nhìn qua mắt nó, từ phía sau hoặc từ trên cao. Phương tiện và máy bay lái một actor của cảnh: chúng được chọn ở phần “Cảnh này”."
+    },
+    "gameWalkSpeed": {
+      "help": "Tốc độ của người chơi khi đi bộ, trong mọi cảnh không có tốc độ riêng."
+    },
+    "gameJumpSpeed": {
+      "help": "Tốc độ hướng lên khi bắt đầu một cú nhảy, trong mọi cảnh không có tốc độ riêng: 4,2 m/s đưa lên khoảng 0,9 m dưới trọng lực Trái Đất."
+    },
+    "gameJumps": {
+      "help": "Số lần nhảy mà người chơi nối tiếp trước khi chạm đất lại, trong mọi cảnh không quy định khác: 1 là nhảy đơn, 2 là nhảy đôi."
+    },
+    "gameGui": {
+      "help": "Giao diện được vẽ đè lên trò chơi ngay từ lúc bắt đầu của mọi cảnh không chọn giao diện khác: ví dụ HUD của trò chơi. Một cảnh menu chọn giao diện riêng ở phần “Cảnh này”."
+    },
+    "playerControls": {
+      "help": "Sơ đồ điều khiển của người chơi (một tệp .input.json), được kích hoạt khi bắt đầu mỗi cảnh không chọn sơ đồ nào khác. Mặc định: các phím tích hợp sẵn, ZQSD hoặc phím mũi tên và phím cách để nhảy."
+    },
+    "clearGameSave": {
+      "title": "Dữ liệu trò chơi đã lưu",
+      "help": "Những gì script giữ trong game.saved vẫn còn từ lần chơi này sang lần chơi khác, ngay cả sau khi làm mới trang. Chạy trong trình chỉnh sửa luôn bắt đầu từ cảnh đang mở; trò chơi đã xuất thì tiếp tục từ chỗ người chơi đã dừng. Xóa sẽ làm trống những gì trình chỉnh sửa đã giữ, để trò chơi bắt đầu lại từ đầu.",
+      "button": "Xóa"
     },
     "quality": "Chất lượng và hiệu năng",
     "qualityDescription": "Cài đặt trước chất lượng của engine và mức của từng nhóm.",

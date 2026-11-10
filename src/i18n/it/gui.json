@@ -153,7 +153,7 @@
       "stateKey": "Il nome del valore in game.state, che gli script scrivono. Un punto scende di un livello: player.health.",
       "resolution": "La dimensione della pagina su cui componi, nell’editor. In gioco, l’interfaccia si posa sulla finestra com’è: ancoraggi e dimensioni assorbono la differenza.",
       "design": "La larghezza e l’altezza della pagina, per una dimensione che nessuna scelta di Risoluzione propone.",
-      "shownInLevel": "Apre questa interfaccia appena parte la scena aperta. Altrimenti, uno script la apre con game.ui.open."
+      "shownInLevel": "Apre questa interfaccia appena parte la scena aperta. Una scena che non ne sceglie nessuna mostra quelle del progetto (pannello Modalità di gioco); cambiare questo dà alla scena una propria lista. Altrimenti, uno script la apre con game.ui.open."
     },
     "anchors": {
       "topLeft": "In alto a sinistra",

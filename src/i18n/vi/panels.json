@@ -13,6 +13,7 @@
     "resizeBand": "Đổi kích thước dải dưới",
     "landscape": "Cảnh quan",
     "quality": "Chất lượng kết xuất",
+    "gameMode": "Chế độ trò chơi",
     "foliage": "Thảm thực vật",
     "history": "Lịch sử hoàn tác",
     "preview": "Xem trước",
@@ -160,6 +161,12 @@
     "statsHint": "Hiện bảng của engine trong khung nhìn: thời gian GPU và CPU của mỗi khung hình, bóng, bộ nhớ, nội dung cảnh, và lý do mỗi khung hình được vẽ. Phân tích hiệu năng chỉ có tác dụng khi bảng này bật.",
     "profiling": "Phân tích hiệu năng",
     "profilingHint": "Ghi lại thời gian của từng bước CPU, khung hình theo khung hình, cho báo cáo của bảng Thống kê, như một bản dựng phát triển. Để tìm thứ làm cảnh chậm, rồi tắt đi: nó tốn một chút ở mỗi khung hình."
+  },
+  "gameMode": {
+    "project": "Dự án (mọi cảnh)",
+    "scene": "Cảnh này: {{name}}",
+    "clearSaveTitle": "Xóa dữ liệu trò chơi đã lưu?",
+    "clearSaveMessage": "Trò chơi sẽ quên, tại trình chỉnh sửa này, mọi thứ mà các tập lệnh của nó đã giữ trong game.saved. Việc này không thể hoàn tác. Trò chơi đã xuất giữ bản lưu riêng nơi người chơi."
   },
   "environment": {
     "debug": "Chẩn đoán",

@@ -39,10 +39,29 @@
       "sceneLights": "Luci",
       "background": "Colore del fondale",
       "gravity": "Gravità (m/s²)",
-      "player": "Giocatore",
       "walkSpeed": "Velocità di camminata (m/s)",
       "jumpSpeed": "Forza del salto (m/s)",
       "jumps": "Numero di salti",
+      "playerMode": "Giocatore",
+      "playerModeHint": "Come si gioca questa scena: un corpo che cammina visto con i propri occhi, da dietro o dall’alto, oppure una macchina che si guida o si pilota.",
+      "playerModes": {
+        "firstPerson": "Prima persona",
+        "thirdPerson": "Terza persona",
+        "topDown": "Dall’alto",
+        "vehicle": "Veicolo",
+        "aircraft": "Aereo"
+      },
+      "pawn": "Attore pilotato",
+      "pawnNone": "Nessuno",
+      "pawnHint": "La mesh che il giocatore guida o pilota. La sua fisica deve essere dinamica, altrimenti non si muove.",
+      "gui": "Interfaccia",
+      "guiNone": "Nessuna",
+      "guiMany": "{{number}} interfacce",
+      "guiHint": "L’interfaccia disegnata sopra il gioco fin dall’inizio: un HUD, un menu. Gli script ne aprono altre con game.ui.open, e l’editor di interfacce ne sovrappone più d’una.",
+      "controls": "Comandi",
+      "controlsBuiltIn": "Predefinito",
+      "controlsHint": "La mappa dei comandi del giocatore, attiva dall’inizio, al posto dei comandi integrati (WASD o frecce, spazio per saltare). Le altre mappe della cartella Controls restano disponibili per gli script.",
+      "inheritHint": "Finché la scena non ne sceglie una, vale il valore del progetto (parte Progetto di questo pannello): cambiarlo qui lo rende proprio di questa scena, e ↺ lo restituisce al progetto.",
       "killZ": "Altezza di caduta (m)",
       "skyParts": {
         "atmosphere": "Atmosfera",
@@ -336,6 +355,16 @@
     },
     "constraintNone": "Nessuno",
     "constraintWorld": "Il mondo",
+    "changeScene": {
+      "title": "Cambia scena",
+      "none": "Nessuna",
+      "scene": "Scena",
+      "sceneHint": "La scena in cui il giocatore viene portato quando entra in questo volume, come una porta che conduce in una casa. Nessuna: il volume avvisa soltanto gli script.",
+      "start": "Punto di arrivo",
+      "startMissing": "{{name}} (non trovato)",
+      "namedStart": "Predefinito",
+      "startHint": "La Partenza del giocatore in cui arriva in quella scena, tramite la sua etichetta. Predefinito: quella che la scena indica, altrimenti la prima."
+    },
     "sixDofAxes": {
       "x": "Scorre lungo X",
       "y": "Scorre lungo Y",
@@ -525,6 +554,7 @@
       "buildRow": "HLOD della scena",
       "buildRunning": "Una generazione è già in corso: la riga in fondo allo schermo mostra l’avanzamento.",
       "builtUpToDate": "Gli HLOD sono aggiornati. Cambia una distanza o sposta un edificio per poterli rigenerare."
-    }
+    },
+    "fileMissing": "{{name}} (non trovato)"
   }
 }

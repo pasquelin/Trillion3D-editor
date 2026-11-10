@@ -48,6 +48,20 @@ export function coalesced<T>(run: () => Promise<T>): () => Promise<T> {
 }
 
 /**
+ * `run`, kept once it succeeds: every later caller shares its answer. A run that refused is not
+ * kept — the next caller runs it again —, unlike a cached promise, which would answer its failure
+ * for ever: a file not reached once, a network that came back.
+ */
+export function keptOnce<T>(run: () => Promise<T>): () => Promise<T> {
+  let kept: Promise<T> | null = null
+  return () =>
+    (kept ??= run().catch((error: unknown) => {
+      kept = null
+      throw error
+    }))
+}
+
+/**
  * Settles when `ready` answers true — woken by the subscriptions given, never by a clock.
  *
  * Written because three sites needed the same shape: a caller told something is done before it

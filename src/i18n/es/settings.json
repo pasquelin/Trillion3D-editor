@@ -252,7 +252,7 @@
     },
     "generalDescription": "El idioma del editor y el guardado automático del proyecto abierto.",
     "project": "Proyecto",
-    "projectDescription": "El nombre del proyecto, qué es y la escena con la que se abre.",
+    "projectDescription": "El nombre del proyecto y lo que es; sus escenas y su modo de juego están en el panel Modo de juego.",
     "projectName": {
       "title": "Nombre",
       "help": "El nombre del proyecto, tal como lo muestran el navegador de proyectos y la cabecera. Sus archivos conservan el suyo."
@@ -262,8 +262,36 @@
       "help": "Una frase sobre el juego, que se guarda con él en .project.json."
     },
     "startLevel": {
-      "title": "Escena de inicio",
-      "help": "La escena que el proyecto abre primero y aquella con la que empieza el juego exportado."
+      "title": "Escena de inicio del juego",
+      "help": "La escena con la que empieza el juego exportado. El editor, por su parte, abre la escena que designa «Escena que abre el editor»."
+    },
+    "editorStartLevel": {
+      "title": "Escena que abre el editor",
+      "help": "La escena con la que el editor abre este proyecto. Última abierta: la que estabas editando, guardada en este navegador; no viaja con el juego exportado.",
+      "last": "Última abierta"
+    },
+    "gameMode": {
+      "help": "Cómo se juega cada escena que no decida otra cosa: un cuerpo que camina visto por sus ojos, desde atrás o desde arriba. El vehículo y el avión conducen un actor de una escena: se eligen en la parte «Esta escena»."
+    },
+    "gameWalkSpeed": {
+      "help": "La velocidad del jugador que camina, en cada escena que no tenga una propia."
+    },
+    "gameJumpSpeed": {
+      "help": "La velocidad hacia arriba con la que empieza un salto, en cada escena que no tenga una propia: 4,2 m/s sube unos 0,9 m con la gravedad terrestre."
+    },
+    "gameJumps": {
+      "help": "Cuántos saltos encadena el jugador antes de volver a tocar el suelo, en cada escena que no decida otra cosa: 1 es un salto simple, 2 un doble salto."
+    },
+    "gameGui": {
+      "help": "La interfaz que se dibuja sobre el juego desde el inicio de cada escena que no elija otra: el HUD del juego, por ejemplo. Una escena de menú elige la suya en la parte «Esta escena»."
+    },
+    "playerControls": {
+      "help": "El mapa de teclas del jugador (un archivo .input.json), activo al inicio de cada escena que no elija otro. Predeterminado: las teclas integradas, WASD o las flechas y la barra espaciadora para saltar."
+    },
+    "clearGameSave": {
+      "title": "Datos de juego guardados",
+      "help": "Lo que los scripts guardan en game.saved se conserva de una partida a otra, incluso tras recargar la página. Jugar, en el editor, arranca siempre desde la escena abierta; el juego exportado, en cambio, retoma donde estaba el jugador. Borrar vacía lo que guardó el editor, para que el juego empiece desde cero.",
+      "button": "Borrar"
     },
     "quality": "Calidad y rendimiento",
     "qualityDescription": "El preajuste de calidad del motor y el nivel de cada grupo.",

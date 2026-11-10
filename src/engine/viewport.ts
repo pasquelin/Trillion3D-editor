@@ -10,6 +10,7 @@ import type {
 } from 'trillion3d'
 import type { AxisLock } from '@/model/axisLocks'
 import type { DisplayMode } from '@/features/viewport/displayModes'
+import type { GameMode } from '@/model/gameMode'
 import type { Actor, Level, Transform, Vec3 } from '@/model/level'
 import { actorIdOf, applyTransform, buildActor, loadModel, type AssetSource } from '@/runtime/build'
 import { createLevelSync } from '@/runtime/levelSync'
@@ -1007,6 +1008,9 @@ export function createViewport(
   const lensRest = { fov: main.fov, near: main.near }
   let lensAsked: { fov: number | null; near: number | null } = { fov: null, near: null }
 
+  /** The open project's game mode, which a scene naming no mode of its own plays. */
+  let gameMode: GameMode | undefined
+
   const syncLevel = (level: Level, nextSelection: readonly string[]) => {
     levelSync.sync(level)
     lightMarkers.dress(level, levelSync.objectOf)
@@ -1015,7 +1019,7 @@ export function createViewport(
       .map(actor => ({ id: actor.id, group: actor.kind === 'group' }))
     display.refresh()
     for (const view of worldViews) view.sync(level)
-    const aids = rigAidsOf(level, placed, world.controls)
+    const aids = rigAidsOf(level, placed, world.controls, gameMode)
     rigAids.show(aids, rigAidsSelected(level, aids, nextSelection))
     levelSky.apply(level.settings, skyInView(level, flags.fog))
     applyPost(level)
@@ -1046,6 +1050,14 @@ export function createViewport(
     engine,
     world,
     sync: syncLevel,
+    /** The project's game mode changed: only the rig aids it decides are drawn again. */
+    setGameMode(next: GameMode | undefined) {
+      gameMode = next
+      if (!synced) return
+      const aids = rigAidsOf(synced, placed, world.controls, next)
+      rigAids.show(aids, rigAidsSelected(synced, aids, selection))
+      world.invalidate()
+    },
     /** What the view hides over the level: AI Desktop Studio's isolation (`isolation.ts`). */
     setIsolation(next: Isolation) {
       if (next === isolation) return

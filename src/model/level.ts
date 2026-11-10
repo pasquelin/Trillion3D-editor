@@ -14,7 +14,13 @@ import { LevelWorld } from './world'
  */
 
 export const LEVEL_FORMAT = 't3d-level'
-export const LEVEL_VERSION = 1
+/**
+ * 2: a scene's player mode, moves and interfaces left out are its project's game mode
+ * (`gameMode.ts`). 1, every scene written before: left out, they were first person, the moves
+ * below and no interface — and are read so (`parseLevel`), so an old scene plays as it was
+ * written wherever it lands, an import into a project of another mode included.
+ */
+export const LEVEL_VERSION = 2
 
 export const Vec3 = z.tuple([z.number(), z.number(), z.number()])
 export type Vec3 = z.infer<typeof Vec3>
@@ -391,6 +397,21 @@ export const TriggerActor = ActorBase.extend({
     .min(0)
     .optional()
     .describe('Capsule: metres from its centre to the centre of each round end; 1 by default'),
+  changeScene: z
+    .object({
+      scene: z
+        .string()
+        .min(1)
+        .describe('The scene the player is taken to: a .scene.json project path'),
+      start: z
+        .string()
+        .optional()
+        .describe(
+          "The label of that scene's Player Start the player arrives at; absent, the start the scene names, else its first",
+        ),
+    })
+    .optional()
+    .describe('Takes the player to another scene as they enter the volume (a door into a house)'),
 })
 
 /** The engine's joints a physics constraint stands for (`joint.*`); the path, pulley,
@@ -639,8 +660,18 @@ export const SKY_PARTS = [
 export type SkyPartName = (typeof SKY_PARTS)[number]
 
 /** How the game is played: a walking body seen from its eyes, behind it or from above, or a machine. */
-const PlayerMode = z.enum(['firstPerson', 'thirdPerson', 'topDown', 'vehicle', 'aircraft'])
-type PlayerMode = z.infer<typeof PlayerMode>
+export const PlayerMode = z.enum(['firstPerson', 'thirdPerson', 'topDown', 'vehicle', 'aircraft'])
+export type PlayerMode = z.infer<typeof PlayerMode>
+
+/** The modes a project plays every scene with: a vehicle or an aircraft drives an actor of one scene. */
+export const OnFootMode = z.enum(['firstPerson', 'thirdPerson', 'topDown'])
+
+/**
+ * Whether the player walks a body rather than drives an actor. A scene naming no mode plays its
+ * project's, which is always on foot.
+ */
+export const isOnFoot = (mode: PlayerMode | undefined): boolean =>
+  mode === undefined || OnFootMode.safeParse(mode).success
 
 /** Where the play camera hangs off what is played, in every mode but first person. */
 export const PlayCamera = z.object({
@@ -740,12 +771,18 @@ export const LevelSettings = z.object({
   skyAside: SkyByPart.optional(),
   /** Gravity along -Y in m/s². */
   gravity: z.number(),
-  /** How the player plays, and the body or machine they play. */
+  /**
+   * How the player plays, and the body or machine they play. The mode, the speeds and the jumps
+   * are the project's game mode (`gameMode.ts`) wherever the scene holds none of its own.
+   */
   player: z.object({
-    walkSpeed: z.number().positive(),
-    jumpSpeed: z.number().positive(),
-    jumps: z.number().int().min(1).max(5),
-    /** Absent: first person. */
+    /** Metres a second; absent: the project's. */
+    walkSpeed: z.number().positive().optional(),
+    /** Metres a second; absent: the project's. */
+    jumpSpeed: z.number().positive().optional(),
+    /** Absent: the project's. */
+    jumps: z.number().int().min(1).max(5).optional(),
+    /** Absent: the project's, first person in a project that names none. */
     mode: PlayerMode.optional(),
     /** Metres from the feet to the eye. */
     eyeHeight: z.number().positive().optional(),
@@ -776,10 +813,31 @@ export const LevelSettings = z.object({
   engine: EngineSettings.optional(),
   /** Exposure, display curve, vignette, bloom and depth of field of this level. */
   post: PostSettings.optional(),
-  /** The interfaces (`.ui.json` project paths) shown over the game when it starts, bottom first. */
+  /**
+   * The interfaces (`.ui.json` project paths) shown over the game when it starts, bottom first.
+   * Absent: the project's; empty: none, whatever the project shows.
+   */
   gui: z.array(z.string()).optional(),
+  /**
+   * The player's control map (a `.input.json` project path). Absent: the project's; null: the
+   * built-in keys, whatever the project chose.
+   */
+  controls: z.string().nullable().optional(),
 })
 export type LevelSettings = z.infer<typeof LevelSettings>
+
+type NullableShape<T extends z.ZodRawShape> = { [K in keyof T]: z.ZodNullable<T[K]> }
+
+/** Each field of `shape` that may also be given null, which a patch reads as « take it away ». */
+export function nullableFields<T extends z.ZodRawShape>(shape: T): z.ZodObject<NullableShape<T>> {
+  const fields = Object.entries(shape).map(([key, field]) => [key, z.nullable(field)])
+  // `as`: built key by key from `shape`, which `Object.fromEntries` widens to strings.
+  return z.object(Object.fromEntries(fields) as NullableShape<T>)
+}
+
+/** A change of a scene's player: only the fields it names change; one given null is taken away. */
+export const PlayerPatch = nullableFields(LevelSettings.shape.player.shape)
+export type PlayerPatch = z.infer<typeof PlayerPatch>
 
 /** How many bookmarks a level holds: one per digit key, 0 to 9. */
 export const BOOKMARK_SLOTS = 10
@@ -798,7 +856,7 @@ export type CameraBookmark = z.infer<typeof CameraBookmark>
 
 export const Level = z.object({
   format: z.literal(LEVEL_FORMAT),
-  version: z.literal(LEVEL_VERSION),
+  version: z.union([z.literal(1), z.literal(LEVEL_VERSION)]),
   id: z.string(),
   name: z.string(),
   settings: LevelSettings,
@@ -826,15 +884,41 @@ export const DEFAULT_SETTINGS: LevelSettings = {
   sky: true,
   background: '#33363b',
   gravity: 9.81,
-  player: { walkSpeed: 6, jumpSpeed: 4.2, jumps: 1 },
+  // Everything the project's game mode says: a new scene plays as the project does.
+  player: {},
   killZ: -30,
 }
 
-/** A level read from disk or from an agent: validated, with a readable reason when refused. */
+/** What a scene of version 1 played where it said nothing, and a project says nothing still. */
+export const PLAYER_DEFAULTS = {
+  mode: 'firstPerson',
+  walkSpeed: 6,
+  jumpSpeed: 4.2,
+  jumps: 1,
+} satisfies Required<Pick<LevelSettings['player'], 'mode' | 'walkSpeed' | 'jumpSpeed' | 'jumps'>>
+
+/**
+ * A level read from disk or from an agent: validated, with a readable reason when refused, and
+ * brought to this version — a scene of version 1 holds outright what it played.
+ */
 export function parseLevel(
   input: unknown,
 ): { ok: true; level: Level } | { ok: false; error: string } {
   const parsed = Level.safeParse(input)
-  if (parsed.success) return { ok: true, level: parsed.data }
-  return { ok: false, error: z.prettifyError(parsed.error) }
+  if (!parsed.success) return { ok: false, error: z.prettifyError(parsed.error) }
+  const level = parsed.data
+  if (level.version === LEVEL_VERSION) return { ok: true, level }
+  const { settings } = level
+  return {
+    ok: true,
+    level: {
+      ...level,
+      version: LEVEL_VERSION,
+      settings: {
+        ...settings,
+        player: { ...PLAYER_DEFAULTS, ...settings.player },
+        gui: settings.gui ?? [],
+      },
+    },
+  }
 }

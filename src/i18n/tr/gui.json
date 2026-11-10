@@ -153,7 +153,7 @@
       "stateKey": "game.state içindeki değerin adı; betikler buraya yazar. Bir nokta bir düzey aşağı iner: player.health.",
       "resolution": "Düzenleyicide üzerinde çalıştığınız sayfanın boyutu. Oyunda arayüz pencerenin olduğu gibi yerleşir: çapalar ve boyutlar farkı emer.",
       "design": "Sayfanın genişliği ve yüksekliği; Çözünürlük seçeneklerinin hiçbirinin sunmadığı bir boyut için.",
-      "shownInLevel": "Açık sahne başlar başlamaz bu arayüzü açar. Aksi halde bir betik onu game.ui.open ile açar."
+      "shownInLevel": "Açık sahne başlar başlamaz bu arayüzü açar. Hiçbirini seçmeyen bir sahne projeninkileri gösterir (Oyun modu paneli); bunu değiştirmek sahneye kendi listesini verir. Aksi halde bir betik onu game.ui.open ile açar."
     },
     "anchors": {
       "topLeft": "Sol üst",

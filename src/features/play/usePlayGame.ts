@@ -1,12 +1,15 @@
 import { useEffect, useState, type RefObject } from 'react'
+import { loadEngineSchema } from '@/engine/engineSchema'
 import { loadEngine } from '@/engine/loadEngine'
 import { projectScriptSource } from '@/features/code/projectScripts'
 import { followEngineStats, watchFrames } from '@/engine/frameReadout'
+import { readLevelFile } from '@/project/levelFiles'
 import type { RunningGame } from '@/runtime/game'
+import { gameSaveKey, readGameSave } from '@/runtime/gameSave'
 import { EDITOR_FONTS } from '@shared/domain/font'
 import { messageOf } from '@shared/guards'
 import { writeLog } from '@/stores/editor'
-import { useLevelStore } from '@/stores/level'
+import { scenePathOf, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { editorAssets } from '@/vfs/projectUrls'
 import { attachGame, detachGame, gameLog, gamePaused, gameSettled, stopPlay } from './play'
@@ -29,6 +32,7 @@ export function usePlayGame(
     const surface = canvas.current
     const hud = overlay.current
     const level = useLevelStore.getState().level
+    const edited = scenePathOf(useLevelStore.getState())
     const project = useProjectStore.getState().project
     if (!surface || !hud || !level || !project) return
     let game: RunningGame | null = null
@@ -47,6 +51,15 @@ export function usePlayGame(
           canvas: surface,
           overlay: hud,
           level: structuredClone(level),
+          ...(edited && { levelPath: edited }),
+          // The scene being edited as Play found it, unsaved edits included; the others as saved.
+          // The editor keeps its scene open: only the game goes to another.
+          scenes: {
+            list: () => projectDocuments('level').list(),
+            read: async path => (path === edited ? structuredClone(level) : readLevelFile(path)),
+          },
+          save: readGameSave(gameSaveKey(project.id, 'play')),
+          engineSchema: loadEngineSchema,
           assets: editorAssets,
           scripts: projectScriptSource,
           log: gameLog,

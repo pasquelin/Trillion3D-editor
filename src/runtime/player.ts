@@ -5,6 +5,7 @@
  * the export's layout.
  */
 import { loadEngine } from '@/engine/loadEngine'
+import { ENGINE_SCHEMA_PATH, SettingsSchema } from '@/engine/engineSchema'
 import {
   DOCUMENT_INDEXES,
   ENGINE_DIR,
@@ -33,12 +34,13 @@ import { parseLevel, type Level } from '@/model/level'
 import { FONTS_DIR } from '@shared/domain/font'
 import { messageOf } from '@shared/guards'
 import { LANGUAGES, preferredLanguage, type Language } from '@shared/i18n/languages'
-import { orElse } from '@shared/promises'
+import { keptOnce, orElse } from '@shared/promises'
 import { Project } from '@/model/project'
 import { fetchedDocument } from './assetRead'
 import type { AssetSource, DocumentSource } from './build'
-import type { GameLogLevel, ScriptModule, ScriptSource } from './contract'
+import type { GameLogLevel, SceneSource, ScriptModule, ScriptSource } from './contract'
 import { createGame } from './game'
+import { gameSaveKey, readGameSave, savedSceneOf, type SavedScene } from './gameSave'
 import { installGameModule } from './scripting'
 
 /** The loader's words, in the visitor's language — the same fifteen as the editor's. */
@@ -121,14 +123,17 @@ const scripts: ScriptSource = {
 
 const assets: AssetSource = { url: async path => gameUrl(path), read: readGame }
 
+/** The project paths an index of the export lists. */
+const pathsIn = (listed: unknown): string[] =>
+  Array.isArray(listed) ? listed.filter(path => typeof path === 'string') : []
+
 /**
  * The documents of a kind the export listed. A game exported before that kind lists none: no
  * interface, no sequence, ADS's built-in control maps.
  */
 const listedDocuments = (index: string): DocumentSource => ({
   async list() {
-    const listed = await orElse(readGame(index), [])
-    return Array.isArray(listed) ? listed.filter(path => typeof path === 'string') : []
+    return pathsIn(await orElse(readGame(index), []))
   },
   read: readGame,
 })
@@ -139,6 +144,44 @@ const LOG: Record<GameLogLevel, (...values: unknown[]) => void> = {
   error: console.error,
 }
 
+/** The game's scenes, as the export listed them. */
+const sceneIndex = keptOnce(async () => pathsIn(await readGame(DOCUMENT_INDEXES.level)))
+
+/** A game exported before lists none: it finds no scene but the one it starts on. */
+const scenes: SceneSource = { list: () => orElse(sceneIndex(), []), read: readLevel }
+
+/**
+ * What the game writes a scene's engine settings by, read from the schema the export ships beside
+ * the engine when a scene changes: checked, so a file cut short or of another kind refuses, and
+ * the game keeps the settings it has.
+ */
+const engineSchema = keptOnce(async () =>
+  SettingsSchema.parse(
+    await fetchedDocument(new URL(ENGINE_SCHEMA_PATH, ROOT).href, ENGINE_SCHEMA_PATH),
+  ),
+)
+
+/**
+ * The scene a visit begins on: the one the last visit was in (`savedSceneOf`), entered by the
+ * start it came in by, while the game still holds it; else the project's start scene. The start
+ * scene is read once either way.
+ */
+async function firstScene(
+  project: Project,
+  saved: SavedScene | null,
+): Promise<{ level: Level; path: string; start?: string }> {
+  if (saved && saved.path !== project.startLevel) {
+    const [listed, level] = await Promise.all([scenes.list(), orElse(readLevel(saved.path), null)])
+    if (level && listed.includes(saved.path)) return { ...saved, level }
+  }
+  const start = saved?.path === project.startLevel ? saved.start : undefined
+  return {
+    level: await readLevel(project.startLevel),
+    path: project.startLevel,
+    ...(start && { start }),
+  }
+}
+
 async function play() {
   if (location.protocol === 'file:') return fail(words.fileProtocolTitle, words.fileProtocol)
   say(words.loading)
@@ -146,8 +189,11 @@ async function play() {
 
   const project = Project.parse(await readGame(GAME_MANIFEST))
   document.title = project.name
-  const [level, engine] = await Promise.all([
-    readLevel(project.startLevel),
+  // Read once: the scene the visit begins on comes from it, and the game's save starts from it.
+  const save = readGameSave(gameSaveKey(project.id, 'game'))
+  // The world is made with the settings of the scene the visit begins on.
+  const [first, engine] = await Promise.all([
+    firstScene(project, savedSceneOf(save)),
     loadEngine(new URL(`${ENGINE_DIR}/engine.js`, ROOT).href),
   ])
   // Compiled scripts read `@game` from `globalThis` (`runtime/compile.ts` rewrites the import).
@@ -158,11 +204,17 @@ async function play() {
     engine,
     canvas: element(PAGE.canvas, HTMLCanvasElement),
     overlay: element(PAGE.overlay, HTMLDivElement),
-    level,
+    level: first.level,
+    levelPath: first.path,
+    ...(first.start && { start: first.start }),
+    scenes,
+    // A new visit goes on where the last one was (`gameSave.ts`).
+    resume: true,
+    save,
+    engineSchema,
     assets,
     scripts,
     log: (kind, text) => LOG[kind](`[game] ${text}`),
-    reloadLevel: () => readLevel(project.startLevel),
     guis: listedDocuments(DOCUMENT_INDEXES.gui),
     controls: listedDocuments(DOCUMENT_INDEXES.inputMap),
     sequences: listedDocuments(DOCUMENT_INDEXES.levelSequence),

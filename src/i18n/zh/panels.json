@@ -13,6 +13,7 @@
     "resizeBand": "调整底部栏大小",
     "landscape": "地形",
     "quality": "渲染质量",
+    "gameMode": "游戏模式",
     "foliage": "植被",
     "history": "撤销历史",
     "preview": "预览",
@@ -160,6 +161,12 @@
     "statsHint": "在视图中显示引擎面板：每帧的 GPU 和 CPU 时间、阴影、内存、场景包含的内容，以及每帧被绘制的原因。“性能分析”只有开启它才有效。",
     "profiling": "性能分析",
     "profilingHint": "像开发版本那样，逐帧记录每个 CPU 步骤的耗时，用于“统计”面板的报告。用于找出拖慢场景的原因，找到后请关闭：它每帧都会带来少量开销。"
+  },
+  "gameMode": {
+    "project": "项目（所有场景）",
+    "scene": "本场景：{{name}}",
+    "clearSaveTitle": "清除已保存的游戏数据？",
+    "clearSaveMessage": "游戏将在此编辑器中忘记其脚本保存在 game.saved 中的所有内容。此操作无法撤销。导出的游戏会在其玩家那里保留自己的存档。"
   },
   "environment": {
     "debug": "诊断",

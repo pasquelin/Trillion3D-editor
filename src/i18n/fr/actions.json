@@ -259,7 +259,8 @@
       "screenshot": "Capture du jeu",
       "pause": "Mettre la partie en pause",
       "resume": "Reprendre la partie",
-      "step": "Avancer d’un pas"
+      "step": "Avancer d’un pas",
+      "clearSave": "Effacer la sauvegarde du jeu"
     },
     "inputMap": {
       "list": "Lister les cartes de contrôles",

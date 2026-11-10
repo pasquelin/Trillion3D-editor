@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { EngineSchema } from '@/engine/engineSchema'
 import type { Engine } from '@/engine/loadEngine'
 import { dataTableTemplate } from '@/model/dataTableTemplates'
 import { emptyLevel } from '@/model/factory'
+import type { Level } from '@/model/level'
 import { Project } from '@/model/project'
 import type { GameOptions } from './contract'
 import { createGame } from './game'
+import { gameSaveKey, readGameSave, savedSceneOf } from './gameSave'
 import { pageContext } from './audio/pageContext'
 import type { SessionHost } from './session'
 
@@ -22,18 +25,61 @@ const run = vi.hoisted(() => {
     held: boolean
     /** Every model the level asked for has settled, loaded or failed. */
     idle: Promise<void>
+    /** The levels the game started, in order. */
+    levels: Level[]
+    /** How many runs were stopped. */
+    stopped: number
+    /** The eye height and the camera each run found the world with. */
+    views: { eye: unknown; camera: unknown }[]
   } = {
     steps: 0,
     host: null,
     held: false,
     idle: Promise.resolve(),
+    levels: [],
+    stopped: 0,
+    views: [],
   }
   return held
 })
 
+/**
+ * What the game tells `applyEngineSettings`: what the world was made with, then each write, and
+ * what the world holds as they leave it (`writtenOn`).
+ */
+const engineSettings = vi.hoisted(() => ({
+  noted: [] as unknown[],
+  applied: [] as unknown[],
+  held: undefined as unknown,
+}))
+vi.mock('@/engine/engineSettings', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/engine/engineSettings')>()),
+  noteEngineSettings: (_world: unknown, settings: unknown) => {
+    engineSettings.noted.push(settings)
+    engineSettings.held = settings
+    return []
+  },
+  applyEngineSettings: (_world: unknown, _schema: unknown, settings: unknown) => {
+    engineSettings.applied.push(settings)
+    engineSettings.held = settings
+    return []
+  },
+  writtenOn: () => engineSettings.held,
+}))
 vi.mock('./session', () => ({
-  startSession: async (host: SessionHost) => {
+  startSession: async (host: SessionHost, level: Level) => {
+    // A scene named Broken cannot start, as one whose build the engine refuses.
+    if (level.name === 'Broken') throw new Error('the engine refused it')
     run.host = host
+    run.levels.push(level)
+    // Only the members a rig writes, of the stand-in world below.
+    const view = host.world as unknown as { camera: unknown; controls: { eyeHeight: unknown } }
+    run.views.push({ eye: view.controls.eyeHeight, camera: view.camera })
+    // A scene named Ortho plays through an orthographic camera actor, with a shorter character.
+    if (level.name === 'Ortho') {
+      view.camera = { projection: 'orthographic' }
+      view.controls.eyeHeight = 0.8
+    }
     return {
       game: {},
       time: 0,
@@ -41,7 +87,7 @@ vi.mock('./session', () => ({
       step: () => void (run.steps += 1),
       hold: (held: boolean) => void (run.held = held),
       idle: () => run.idle,
-      dispose: () => {},
+      dispose: () => void (run.stopped += 1),
     }
   },
 }))
@@ -72,7 +118,7 @@ vi.mock('./input', () => ({
 }))
 vi.mock('./inputMap', async importOriginal => ({
   ...(await importOriginal<typeof import('./inputMap')>()),
-  loadInputMaps: async () => [],
+  loadInputMaps: async () => ({ listed: [], maps: [] }),
 }))
 vi.mock('./sequences', async importOriginal => ({
   ...(await importOriginal<typeof import('./sequences')>()),
@@ -109,6 +155,8 @@ function world() {
   let hook: FrameHook = () => {}
   const held: Node[] = []
   return {
+    camera: { fov: 50, near: 0.1, far: 2000, zoom: 1 },
+    controls: { kind: 'none', eyeHeight: 1.6 },
     physics: { paused: false },
     scene: {
       held,
@@ -147,6 +195,8 @@ const optionsOf = (
   scripts: { load: async () => ({}) },
   log: () => {},
   project: PROJECT,
+  scenes: { list: async () => [], read: async () => emptyLevel('Main') },
+  engineSchema: () => Promise.reject(new Error('no engine schema in these tests')),
   onPause,
   ...documents,
 })
@@ -175,6 +225,12 @@ beforeEach(() => {
   run.host = null
   run.held = false
   run.idle = Promise.resolve()
+  run.levels = []
+  run.stopped = 0
+  run.views = []
+  engineSettings.noted = []
+  engineSettings.applied = []
+  engineSettings.held = undefined
 })
 
 afterEach(() => vi.unstubAllGlobals())
@@ -312,5 +368,387 @@ describe('a paused game', () => {
 
     game.dispose()
     expect(context.state).toBe('running')
+  })
+})
+
+describe('a game of several scenes', () => {
+  const MAIN = 'Scenes/Main.scene.json'
+  const HOUSE = 'Scenes/Maison.scene.json'
+  const scenes = (reads: string[] = []): Pick<GameOptions, 'scenes' | 'levelPath'> => ({
+    levelPath: MAIN,
+    scenes: {
+      list: async () => [MAIN, HOUSE, 'Old/Maison 2.scene.json'],
+      read: async path => {
+        reads.push(path)
+        return emptyLevel(path === HOUSE ? 'Maison' : 'Main')
+      },
+    },
+  })
+
+  async function playing(extra: Partial<GameOptions>) {
+    const shown = world()
+    const said: string[] = []
+    const game = createGame({
+      ...optionsOf(shown, () => {}),
+      log: (_kind, text) => void said.push(text),
+      ...extra,
+    })
+    await vi.waitFor(() => expect(run.host).not.toBeNull())
+    shown.frame()
+    await game.ready
+    /** A frame ends, then what a script asked during it is done. */
+    const frame = async () => {
+      shown.frame()
+      await vi.waitFor(() => expect(run.levels.length).toBeGreaterThan(0))
+      await new Promise(resolve => setTimeout(resolve, 0))
+    }
+    return { game, said, frame }
+  }
+
+  it('goes to another scene by name, between two frames, at the start asked', async () => {
+    const { frame } = await playing(scenes())
+    run.host?.loadScene('Maison', 'Porte')
+    expect(run.levels).toHaveLength(1)
+    await frame()
+    expect(run.stopped).toBe(1)
+    expect(run.levels.map(level => level.name)).toEqual(['Main', 'Maison'])
+    expect(run.levels[1]?.settings.player.start).toBe('Porte')
+  })
+
+  it('says a name it does not know, and leaves the scene playing', async () => {
+    const { said, frame } = await playing(scenes())
+    run.host?.loadScene('Grenier')
+    await frame()
+    expect(run.stopped).toBe(0)
+    expect(run.levels).toHaveLength(1)
+    expect(said.join('\n')).toContain('the game has no scene Grenier')
+  })
+
+  it('restarts the scene it is in, from its file, at the start it came in by', async () => {
+    const reads: string[] = []
+    const { game, frame } = await playing(scenes(reads))
+    run.host?.loadScene(HOUSE, 'Porte')
+    await frame()
+    await game.restart()
+    expect(reads).toEqual([HOUSE, HOUSE])
+    expect(run.levels[2]?.settings.player.start).toBe('Porte')
+  })
+
+  it('keeps saved values across scenes, and a new game forgets them on the start scene', async () => {
+    const { frame } = await playing(scenes())
+    run.host?.saved.set('score', 12)
+    run.host?.loadScene('Maison')
+    await frame()
+    expect(run.host?.saved.get('score')).toBe(12)
+    run.host?.newGame()
+    await frame()
+    expect(run.host?.saved.get('score')).toBeUndefined()
+    expect(run.levels.at(-1)?.name).toBe('Main')
+  })
+
+  it('keeps the scene the player is in for the next visit, with resume', async () => {
+    const saveKey = gameSaveKey(PROJECT.id, 'game')
+    try {
+      const { frame } = await playing({ ...scenes(), save: readGameSave(saveKey), resume: true })
+      expect(savedSceneOf(readGameSave(saveKey))).toEqual({ path: MAIN })
+      run.host?.loadScene('Maison', 'Porte')
+      await frame()
+      expect(savedSceneOf(readGameSave(saveKey))).toEqual({ path: HOUSE, start: 'Porte' })
+    } finally {
+      localStorage.clear()
+    }
+  })
+
+  it('begins at the start it is given, and restarts there', async () => {
+    const { game } = await playing({ ...scenes(), start: 'Porte' })
+    await game.restart()
+    expect(run.levels.map(level => level.settings.player.start)).toEqual(['Porte', 'Porte'])
+  })
+
+  it('builds nothing and saves nothing once stopped during a change', async () => {
+    let reading = () => {}
+    const held = new Promise<void>(resolve => (reading = resolve))
+    const saveKey = gameSaveKey(PROJECT.id, 'game')
+    try {
+      const { game, frame } = await playing({
+        levelPath: MAIN,
+        save: readGameSave(saveKey),
+        resume: true,
+        scenes: {
+          list: async () => [MAIN, HOUSE],
+          read: async path => {
+            if (path === HOUSE) await held
+            return emptyLevel(path === HOUSE ? 'Maison' : 'Main')
+          },
+        },
+      })
+      run.host?.loadScene('Maison')
+      await frame()
+      game.dispose()
+      reading()
+      await new Promise(resolve => setTimeout(resolve, 0))
+      expect(run.levels).toHaveLength(1)
+      expect(savedSceneOf(readGameSave(saveKey))).toEqual({ path: MAIN })
+    } finally {
+      localStorage.clear()
+    }
+  })
+
+  it("forgets its saved values when the editor's save is cleared, and writes none back", async () => {
+    const saveKey = gameSaveKey(PROJECT.id, 'play')
+    try {
+      const { game, frame } = await playing({ ...scenes(), save: readGameSave(saveKey) })
+      run.host?.saved.set('score', 12)
+      await frame()
+      game.forgetSave(PROJECT.id)
+      expect(run.host?.saved.get('score')).toBeUndefined()
+      await frame()
+      expect(localStorage.getItem(saveKey)).toBeNull()
+    } finally {
+      localStorage.clear()
+    }
+  })
+
+  it("never records the scene in the editor's Play, which always begins on its own", async () => {
+    const saveKey = gameSaveKey(PROJECT.id, 'play')
+    try {
+      const { frame } = await playing({ ...scenes(), save: readGameSave(saveKey) })
+      run.host?.loadScene('Maison')
+      await frame()
+      expect(localStorage.getItem(saveKey)).toBeNull()
+    } finally {
+      localStorage.clear()
+    }
+  })
+
+  it('lets the latest scene asked in a frame win, and says which it dropped', async () => {
+    const { said, frame } = await playing(scenes())
+    run.host?.loadScene('Main')
+    run.host?.loadScene('Maison')
+    await frame()
+    expect(run.levels.map(level => level.name)).toEqual(['Main', 'Maison'])
+    expect(said.join('\n')).toContain("game.loadScene('Main') is dropped")
+  })
+
+  it('runs a change asked during another once it ends', async () => {
+    let reading = () => {}
+    const held = new Promise<void>(resolve => (reading = resolve))
+    const { game, frame } = await playing({
+      levelPath: MAIN,
+      scenes: {
+        list: async () => [MAIN, HOUSE],
+        read: async path => {
+          if (path === HOUSE) await held
+          return emptyLevel(path === HOUSE ? 'Maison' : 'Main')
+        },
+      },
+    })
+    run.host?.loadScene('Maison')
+    await frame()
+    const restarted = game.restart()
+    reading()
+    await restarted
+    expect(run.levels.map(level => level.name)).toEqual(['Main', 'Maison', 'Maison'])
+  })
+
+  it('keeps the saved values when the start scene of a new game cannot be read', async () => {
+    const { said, frame } = await playing({
+      levelPath: MAIN,
+      scenes: {
+        list: async () => [MAIN],
+        read: async () => {
+          throw new Error('gone')
+        },
+      },
+    })
+    run.host?.saved.set('score', 12)
+    run.host?.newGame()
+    await frame()
+    expect(run.host?.saved.get('score')).toBe(12)
+    expect(said.join('\n')).toContain('The game could not start again')
+  })
+
+  it("writes the next scene's engine settings over what the scene left had set", async () => {
+    const withBloom: Level = {
+      ...emptyLevel('Main'),
+      settings: {
+        ...emptyLevel('Main').settings,
+        engine: { values: { bloom: true }, quality: { preset: 'max' } },
+      },
+    }
+    const { frame } = await playing({
+      level: withBloom,
+      levelPath: MAIN,
+      scenes: {
+        list: async () => [MAIN, HOUSE],
+        read: async path => (path === HOUSE ? emptyLevel('Maison') : withBloom),
+      },
+      // Only what a scene change reads of the schema.
+      engineSchema: async () => ({ objects: { physicsWorld: {} } }) as unknown as EngineSchema,
+    })
+    run.host?.loadScene('Maison')
+    await frame()
+    // Noted what the world was made with, then written what the house sets: what it leaves out
+    // goes back to the engine's own in `applyEngineSettings`.
+    expect(engineSettings.noted).toEqual([
+      { values: { bloom: true }, quality: { preset: 'max', groups: {} }, physics: {} },
+    ])
+    expect(engineSettings.applied).toEqual([{ values: {}, quality: { groups: {} }, physics: {} }])
+  })
+
+  it('puts the scene that played back when the next one cannot start', async () => {
+    const { said, frame } = await playing({
+      levelPath: MAIN,
+      scenes: {
+        list: async () => [MAIN, HOUSE],
+        read: async path => emptyLevel(path === HOUSE ? 'Broken' : 'Main'),
+      },
+    })
+    run.host?.loadScene('Maison')
+    await frame()
+    expect(run.levels.map(level => level.name)).toEqual(['Main', 'Main'])
+    expect(said.join('\n')).toContain('the engine refused it')
+    // The scene it is in is still the first: a restart reads it again.
+    run.host?.restart()
+    await frame()
+    expect(run.levels.map(level => level.name)).toEqual(['Main', 'Main', 'Main'])
+  })
+
+  it('gives the saved values back when the start scene of a new game cannot start', async () => {
+    const { frame } = await playing({
+      level: emptyLevel('Maison'),
+      levelPath: HOUSE,
+      scenes: {
+        list: async () => [MAIN, HOUSE],
+        read: async path => emptyLevel(path === MAIN ? 'Broken' : 'Maison'),
+      },
+    })
+    run.host?.saved.set('score', 12)
+    run.host?.newGame()
+    await frame()
+    expect(run.host?.saved.get('score')).toBe(12)
+    expect(run.levels.at(-1)?.name).toBe('Maison')
+  })
+
+  it('writes what the scripts save at most once a second, and at once when it stops', async () => {
+    const saveKey = gameSaveKey(PROJECT.id, 'play')
+    try {
+      const shown = world()
+      const game = createGame({
+        ...optionsOf(shown, () => {}),
+        ...scenes(),
+        save: readGameSave(saveKey),
+      })
+      await vi.waitFor(() => expect(run.host).not.toBeNull())
+      shown.frame()
+      await game.ready
+      run.host?.saved.set('x', 1)
+      shown.frame()
+      expect(localStorage.getItem(saveKey)).toBeNull()
+      for (let at = 0; at < 60; at++) shown.frame()
+      expect(JSON.parse(localStorage.getItem(saveKey) ?? '{}').values).toEqual({ x: 1 })
+      run.host?.saved.set('x', 2)
+      game.dispose()
+      expect(JSON.parse(localStorage.getItem(saveKey) ?? '{}').values).toEqual({ x: 2 })
+    } finally {
+      localStorage.clear()
+    }
+  })
+
+  it('waits for the first scene to start before a restart asked meanwhile, and builds one at a time', async () => {
+    const shown = world()
+    const game = createGame({ ...optionsOf(shown, () => {}), ...scenes() })
+    // Asked before the first scene has even been read.
+    const restarted = game.restart()
+    shown.frame()
+    await game.ready
+    await restarted
+    expect(run.levels).toHaveLength(2)
+    // The first run was let go before the second was built: none is left running unseen.
+    expect(run.stopped).toBe(1)
+  })
+
+  it("writes a scene's engine settings it could not write before, once the schema is read", async () => {
+    const withBloom: Level = {
+      ...emptyLevel('Maison'),
+      settings: { ...emptyLevel('Maison').settings, engine: { values: { bloom: true } } },
+    }
+    let schemaRead = false
+    const { said, frame } = await playing({
+      levelPath: MAIN,
+      scenes: {
+        list: async () => [MAIN, HOUSE],
+        read: async path => (path === HOUSE ? withBloom : emptyLevel('Main')),
+      },
+      engineSchema: async () => {
+        if (!schemaRead) throw new Error('not reached')
+        // Only what a scene change reads of the schema.
+        return { objects: { physicsWorld: {} } } as unknown as EngineSchema
+      },
+    })
+    run.host?.loadScene('Maison')
+    await frame()
+    expect(engineSettings.applied).toEqual([])
+    expect(said.join('\n')).toContain("the engine's schema could not be read")
+    // The same scene again: the world still holds the first one's settings, so they are written.
+    schemaRead = true
+    run.host?.restart()
+    await frame()
+    expect(engineSettings.applied).toEqual([
+      { values: { bloom: true }, quality: { groups: {} }, physics: {} },
+    ])
+  })
+
+  it('starts each scene from the camera and controls the world was made with', async () => {
+    const { frame } = await playing({
+      level: emptyLevel('Ortho'),
+      levelPath: MAIN,
+      scenes: {
+        list: async () => [MAIN, HOUSE],
+        read: async path => emptyLevel(path === HOUSE ? 'Maison' : 'Ortho'),
+      },
+    })
+    const [made] = run.views
+    run.host?.loadScene('Maison')
+    await frame()
+    expect(run.views[1]).toEqual(made)
+    expect(run.views[1]?.eye).toBe(1.6)
+  })
+
+  it('keeps one request: the latest asked, during a frame or a change, with the dropped one said', async () => {
+    let reading = () => {}
+    const held = new Promise<void>(resolve => (reading = resolve))
+    const { said, frame } = await playing({
+      levelPath: MAIN,
+      scenes: {
+        list: async () => [MAIN, HOUSE],
+        read: async path => {
+          if (path === HOUSE) await held
+          return emptyLevel(path === HOUSE ? 'Maison' : 'Main')
+        },
+      },
+    })
+    run.host?.loadScene('Maison')
+    await frame()
+    // Asked while the house is being read: the second replaces the first.
+    run.host?.restart()
+    run.host?.newGame()
+    reading()
+    await vi.waitFor(() => expect(run.levels).toHaveLength(3))
+    expect(said.join('\n')).toContain(
+      'game.restart() is dropped: game.newGame() was asked after it',
+    )
+    expect(run.levels.map(level => level.name)).toEqual(['Main', 'Maison', 'Main'])
+  })
+
+  it('begins on the start scene when the scene a visit resumes on no longer starts', async () => {
+    const { said } = await playing({
+      level: emptyLevel('Broken'),
+      levelPath: HOUSE,
+      resume: true,
+      scenes: { list: async () => [MAIN, HOUSE], read: async () => emptyLevel('Main') },
+    })
+    expect(run.levels.map(level => level.name)).toEqual(['Main'])
+    expect(said.join('\n')).toContain('Broken could not start')
   })
 })

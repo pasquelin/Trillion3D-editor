@@ -89,6 +89,7 @@
       "deadZone": "Zone morte",
       "deviceLabel": "Périphérique",
       "duplicateId": "Plusieurs cartes de contrôles utilisent l’identifiant « {{id}} ». Donnez un identifiant unique à chaque contexte.",
+      "missingControls": "La carte de contrôles du joueur « {{name}} » n’est pas dans le projet : Jouer prend les touches intégrées. Choisissez-en une autre dans le mode de jeu du projet ou de la scène.",
       "device": {
         "gamepad": "Manette",
         "keyboard": "Clavier",
