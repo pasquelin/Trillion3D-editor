@@ -708,13 +708,13 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
   sommets, un cube ambiant remplaçable en cours de session (`world.ambientCubemap`) et un `matcap`
   déclaré, refusé à la création s'il porte une carte qu'il ne lit pas. Il reste sans aide pour les
   os d'un squelette (`engine.helper` n'a pas l'équivalent du `SkeletonHelper` de three).
-- **En attendant** : le matcap passe son image dans `matcap`. Fil de fer et « les deux » passent
-  encore par les guides du monde (`geometry.wireframe` + `world.guides.add`, les faces cachées par
-  un matériau transparent), et Studio et Matière éteignent les lumières de la scène et posent une
-  lumière de studio neutre, le ciel éclairant encore : la vue fil de fer, les arêtes et le cube
-  ambiant du moteur sont le prochain lot. Squelette est grisé dans le menu et refusé par
-  `viewport.setViewMode`.
-- **À ajouter au moteur** : un `helper.skeleton(objet)`.
+- **En attendant** : le matcap passe son image dans `matcap`. Fil de fer est la vue du moteur,
+  par-dessus la vue de débogage demandée, et « les deux » ses arêtes blanches sur l'image éclairée.
+  Studio et Matière éteignent les lumières de la scène et posent une lumière de studio neutre, mais
+  le ciel éclaire encore : le cube ambiant remplaçable n'ôte pas la lumière du ciel du module.
+  Squelette est grisé dans le menu et refusé par `viewport.setViewMode`.
+- **À ajouter au moteur** : un `helper.skeleton(objet)` ; un éclairage de studio qui remplace aussi
+  la lumière du ciel le temps d'une vue.
 
 ## Réglages pilotés par un groupe de qualité, sans nom lisible
 
