@@ -12,7 +12,6 @@
     },
     "editorModeHints": {
       "select": "Scegliere e spostare gli attori della scena",
-      "landscape": "Scolpire e dipingere il paesaggio con il pennello",
       "foliage": "Dipingere, cancellare e scegliere il fogliame con il pennello"
     },
     "modeName": "Modalità dell’editor",

@@ -12,7 +12,6 @@
     },
     "editorModeHints": {
       "select": "选取并移动场景中的 Actor",
-      "landscape": "用画笔雕刻并绘制地形",
       "foliage": "用画笔绘制、擦除和选取植被"
     },
     "modeName": "编辑器模式",

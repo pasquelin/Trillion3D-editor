@@ -12,7 +12,6 @@
     },
     "editorModeHints": {
       "select": "Elegir y mover los actores de la escena",
-      "landscape": "Esculpir y pintar el paisaje con el pincel",
       "foliage": "Pintar, borrar y elegir follaje con el pincel"
     },
     "modeName": "Modo del editor",

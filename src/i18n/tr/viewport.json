@@ -12,7 +12,6 @@
     },
     "editorModeHints": {
       "select": "Sahnenin aktörlerini seçer ve taşır",
-      "landscape": "Peyzajı fırçayla oyar ve boyar",
       "foliage": "Bitki örtüsünü fırçayla boyar, siler ve seçer"
     },
     "modeName": "Düzenleyici modu",
