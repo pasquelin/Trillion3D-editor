@@ -187,7 +187,11 @@ function keysIn(
  * answers with the key it was given rather than failing. Nothing else here catches that: the
  * composed keys are checked against their registries, and this is the other half.
  */
-describe('every key the editor names outright', () => {
+/** Each test reads every source file of the editor: alone it takes a second, beside the whole
+ *  suite on a busy machine it passed the default five. */
+const READS_EVERY_FILE = { timeout: 30_000 }
+
+describe('every key the editor names outright', READS_EVERY_FILE, () => {
   it.each(LANGUAGES.map(language => language.code))('is in the %s bundle', code => {
     const missing = Object.entries(SOURCES).flatMap(([path, source]) =>
       keysIn(path, source)
@@ -278,7 +282,7 @@ describe('every key the editor names outright', () => {
  * Only calls that pass an options object outright are read — a body assembled elsewhere and
  * handed over under one name is beyond a check that reads a file at a time.
  */
-describe('the holes a sentence leaves for its caller', () => {
+describe('the holes a sentence leaves for its caller', READS_EVERY_FILE, () => {
   it('are all filled where the caller writes them out', () => {
     const unfilled = Object.entries(SOURCES).flatMap(([path, source]) =>
       keysIn(path, source).filled.flatMap(({ key, given, line }) => {
