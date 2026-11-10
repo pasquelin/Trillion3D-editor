@@ -5038,6 +5038,15 @@
         },
         "on": {
           "event": "Ereignis"
+        },
+        "fit": {
+          "ragdoll": "Anpassung"
+        },
+        "guides": {
+          "capsule": "Kapseln",
+          "joint": "Gelenke",
+          "selected": "Gewähltes Teil",
+          "hovered": "Teil unter dem Zeiger"
         }
       }
     },
@@ -6356,6 +6365,15 @@
       },
       "on": {
         "event": "Was das Ragdoll meldet: einen Schritt zum Auffangen, das verlorene Gleichgewicht, die vorgestreckten Hände, den Sturz, die Ruhe, das Aufstehen. Das Spiel sendet es auf seinen Bus (RagdollStumbled, RagdollLostBalance…)."
+      },
+      "fit": {
+        "ragdoll": "Die Regeln der automatischen Anpassung, die der Kompilierung: kleinste Knochengröße, Vertex-Gewichte, Radius-Perzentil der Kapseln, Gesamtmasse. Aktiviert: die Standardanpassung."
+      },
+      "guides": {
+        "capsule": "Die Farbe der Ragdoll-Kapseln in der Ansicht.",
+        "joint": "Die Farbe der Gelenkkegel in der Ansicht.",
+        "selected": "Die Farbe des gewählten Teils, Kapsel oder Kegel.",
+        "hovered": "Die Farbe des Teils unter dem Zeiger."
       }
     }
   }

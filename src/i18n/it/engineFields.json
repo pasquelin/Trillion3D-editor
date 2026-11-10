@@ -5038,6 +5038,15 @@
         },
         "on": {
           "event": "Evento"
+        },
+        "fit": {
+          "ragdoll": "Adattamento"
+        },
+        "guides": {
+          "capsule": "Capsule",
+          "joint": "Articolazioni",
+          "selected": "Parte scelta",
+          "hovered": "Parte sotto il puntatore"
         }
       }
     },
@@ -6356,6 +6365,15 @@
       },
       "on": {
         "event": "Ciò che il ragdoll segnala: un passo per riprendersi, l’equilibrio perso, le mani tese, la caduta, la quiete, il rialzo. Il gioco lo invia sul suo bus (RagdollStumbled, RagdollLostBalance…)."
+      },
+      "fit": {
+        "ragdoll": "Le regole dell’adattamento automatico, quelle della compilazione: dimensione minima di un osso, pesi dei vertici, percentile del raggio delle capsule, massa totale. Attivo, l’adattamento predefinito."
+      },
+      "guides": {
+        "capsule": "Il colore delle capsule del ragdoll nella vista.",
+        "joint": "Il colore dei coni delle articolazioni nella vista.",
+        "selected": "Il colore della parte scelta, capsula o cono.",
+        "hovered": "Il colore della parte sotto il puntatore."
       }
     }
   }
