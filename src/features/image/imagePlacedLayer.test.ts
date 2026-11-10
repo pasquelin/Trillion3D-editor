@@ -69,8 +69,10 @@ describe('a placed layer’s box', () => {
     expect(gripsOnThePicture()).toEqual(ON_THE_PICTURE)
   })
 
-  // Its rect left with it and never came back: the box framed the whole document.
+  // Its rect left with it and never came back: the box framed the whole document. Brought back,
+  // its pixels are read for it.
   it('frames it again once the place is undone and redone', async () => {
+    readsShowing({ width: 256, height: 256 }, [PHOTO])
     await placed()
     await act('image.undo')
     await act('image.redo')

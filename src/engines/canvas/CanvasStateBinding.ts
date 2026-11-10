@@ -28,7 +28,6 @@ import { DEFAULT_VIEW, type CanvasView, type Viewport } from './viewport'
 import type {
   CanvasEngineOptions,
   HeldPicture,
-  Laid,
   LayerSurface,
   MaskFill,
   PaintSurface,
@@ -91,12 +90,9 @@ export abstract class CanvasStateBinding {
    *
    * Oldest let go first, in the card's one budget for an undo (`cardBudget.ts`): the alternative is
    * holding every departed texture for the session. Each with when it was held, among the steps of
-   * every picture (`stepOrder`), and where what it shows lay in it (`contents`), taken back with it.
+   * every picture (`stepOrder`).
    */
-  protected readonly departed = new Map<
-    string,
-    { surface: LayerSurface; order: number; laid: Laid | undefined }
-  >()
+  protected readonly departed = new Map<string, { surface: LayerSurface; order: number }>()
 
   /** The pointer this panel holds for the length of a gesture — see `capture`. */
   protected captured: number | null = null
@@ -106,15 +102,15 @@ export abstract class CanvasStateBinding {
 
   /**
    * Where what each layer shows lies inside its surface, so the handles grip it rather than the
-   * document: a placed picture where `containIn` laid it — until the layer is written again —, a
-   * caption's words, a shape's outline; else the bounds of a pixel layer's pixels, read back off
-   * them once asked for after each write (`UNREAD`, `frameOf`), nothing shown included — never at
-   * open, never during a drag of the box.
+   * document — a cache, let go at every write of the layer (`pixelsWritten`): a placed picture
+   * where `containIn` laid it, until the layer is written again; a caption's words; else, for a
+   * pixel layer, the bounds of its pixels, read back off them the next time its box is asked for
+   * (`frameOf`), `null` when they show nothing — never at open, never during a drag of the box.
    *
    * Derived, never stored: a document rebuilt from its manifest arrives with the same answer.
    * Invariant 3 holds — nothing here is a fact the state and the pixels do not already carry.
    */
-  protected readonly contents = new Map<string, Laid>()
+  protected readonly contents = new Map<string, Rect | null>()
 
   /** Families already asked of the page, whether they arrived or not — see `registerFace`. */
   protected readonly faces = new Set<string>()

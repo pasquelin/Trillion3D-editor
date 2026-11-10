@@ -51,6 +51,8 @@ export abstract class CanvasPainting extends CanvasInteraction {
   protected endPixels(): void {
     const patchId = this.patches?.end() ?? null
     if (patchId) this.options.onPixels(patchId)
+    // What a stroke wrote moved its layer's box: drawn again at its end, not at each dab.
+    this.boxChanged()
   }
 
   /**

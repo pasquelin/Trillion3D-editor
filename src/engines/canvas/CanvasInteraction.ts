@@ -5,7 +5,7 @@ import { layerCornersOf, wholeOf, type Corners } from './handles'
 import { shapeBounds } from './shapeGeometry'
 import { shownBox } from '@shared/domain/png'
 import type { Size } from '../core/geometry'
-import { shapeOf, UNREAD } from './canvasEngineSupport1'
+import { shapeOf } from './canvasEngineSupport1'
 import type { LayerSurface, BrushTarget, PaintSurface } from './canvasEngineSupport1'
 import { WRITING_TOOLS } from './canvasEngineSupport2'
 import { colourReadRule, paintRefusal, type PaintRefusal } from './paintRule'
@@ -60,26 +60,26 @@ export abstract class CanvasInteraction extends CanvasPointerStart {
     // frame drawn on the words would sit around what nobody can see.
     if (layer.kind === 'text' && layer.box) return { x: 0, y: 0, ...layer.box }
 
-    const laid = this.laidOf(layer.id)
+    const laid = this.laidOf(layer)
     if (laid) return laid
     if (layer.kind === 'shape') return shapeBounds(shapeOf(layer), layer.stroke?.width ?? 0)
     return wholeOf(this.documentSize())
   }
 
   /**
-   * Where what a layer shows lies in its surface (`contents`) — read off its pixels when they were
-   * written since (`UNREAD`): the box of those whose alpha is past 0 (`shownBox`), that layer's
-   * surface alone read back once, and kept, nothing shown included. Null when nothing is shown or
-   * known: the layer is framed whole.
+   * Where what a layer shows lies in its surface (`contents`) — for a pixel layer whose pixels were
+   * written since last asked, read off them: the box of those whose alpha is past 0 (`shownBox`),
+   * that layer's surface alone read back once, and kept, nothing shown included. Null when nothing
+   * is shown or known: the layer is framed whole, a shape by its outline.
    */
-  private laidOf(layerId: string): Rect | null {
-    const laid = this.contents.get(layerId)
-    if (laid !== UNREAD) return laid ?? null
-    const surface = this.surfaces.get(layerId)
+  private laidOf(layer: Layer): Rect | null {
+    const laid = this.contents.get(layer.id)
+    if (laid !== undefined || layer.kind !== 'pixel') return laid ?? null
+    const surface = this.surfaces.get(layer.id)
     const renderer = this.app?.renderer
     if (!surface || !renderer) return null
     const shown = shownBox(this.readStraight(renderer, { target: surface.texture }))
-    this.contents.set(layerId, shown)
+    this.contents.set(layer.id, shown)
     return shown
   }
 

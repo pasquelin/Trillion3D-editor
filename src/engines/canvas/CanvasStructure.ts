@@ -7,7 +7,6 @@ import {
   type BrushTarget,
   type HeldPicture,
   type Ink,
-  type Laid,
   type LayerSurface,
   type PaintSurface,
 } from './canvasEngineSupport1'
@@ -38,10 +37,8 @@ import { paintPixelsId } from './commands'
 import { CanvasPicking } from './CanvasPicking'
 
 /**
- * What an edit kept, for the history entry `owner` names: each surface's copy, the very surfaces
- * of the layers it took off the stack (`departing`), handed over as they leave, and where each
- * picture sat in its surface: a crop moves them, and the grips of a picture layer follow those
- * rects.
+ * What an edit kept, for the history entry `owner` names: each surface's copy, and the very
+ * surfaces of the layers it took off the stack (`departing`), handed over as they leave.
  */
 type Kept = {
   owner: string
@@ -51,7 +48,6 @@ type Kept = {
   departing: ReadonlySet<string>
   /** Those surfaces, as they left: the undo hands each back whole to the layer it comes back as. */
   surfaces: Map<string, LayerSurface>
-  contents: Map<string, Laid>
   /** Its step's place among the steps of every picture (`stepOrder`): the oldest go first. */
   order: number
 }
@@ -123,7 +119,6 @@ export abstract class CanvasStructure extends CanvasPicking {
       copies,
       departing: new Set(departing),
       surfaces: new Map(),
-      contents: new Map(this.contents),
       order: stepOrder(),
     })
     // Kept outside any step, it is a step of its own.
@@ -177,8 +172,6 @@ export abstract class CanvasStructure extends CanvasPicking {
     // was, and an undo past the budget gave the older layers back empty.
     const order = stepOrder()
     for (const [key, surface] of kept.surfaces) super.hold(key, surface, order)
-    for (const [key, rect] of kept.contents)
-      if (kept.copies.has(key) || kept.surfaces.has(key)) this.contents.set(key, rect)
     // Drawn once the store hands the engine the stack the step returns.
     return true
   }
@@ -277,7 +270,7 @@ export abstract class CanvasStructure extends CanvasPicking {
    * The copy carries the source's claim (`pendingPictures`): a duplicate of a placed layer keeps
    * its `source`, which was drawn again over the copied pixels; one made while the original was
    * still decoding draws the picture itself. Its box is read off the copied pixels once poured
-   * (`UNREAD`).
+   * (`pixelsWritten`).
    */
   copyInto(sourceId: string, targetId: string): void {
     const renderer = this.app?.renderer

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_CANVAS, IDENTITY, pixelLayer, type PixelLayer } from './canvasState'
+import { DEFAULT_CANVAS, IDENTITY, pixelLayer, textLayer, type PixelLayer } from './canvasState'
 
 /**
  * jsdom has no WebGL context, so Pixi is doubled. What is tested here is what the engine
@@ -193,6 +193,28 @@ describe('the box of a pixel layer, read off its pixels', () => {
 
     expect([over(host, 0, 0), over(host, 200, 100)]).toEqual(['nwse-resize', 'nwse-resize'])
     expect(canvasGpu().decoded).toEqual([])
+  })
+
+  // Written into while the stack the engine held still called it a caption, the merged layer kept
+  // its words' box, and the stroke merged into it lay outside it.
+  it('frames a caption merged into by what the merge laid, not its words alone', async () => {
+    readsShowing(SURFACE, [
+      { x: 10, y: 10, width: 50, height: 20 },
+      { x: 150, y: 150, width: 70, height: 20 },
+    ])
+    const caption = textLayer('caption', 'Hello', { x: 10, y: 10 })
+    const { engine, host } = await mounted({
+      ...stacked([caption, pixelLayer('ink', 'Ink')]),
+      width: SIDE,
+      height: SIDE,
+    })
+    await flushMicrotasks()
+
+    expect(engine.mergeInto('caption', ['ink'])).toBeNull()
+    engine.apply(picture([pixelLayer('caption', 'Caption')]))
+    engine.setTool('move')
+
+    expect([over(host, 10, 10), over(host, 220, 170)]).toEqual(['nwse-resize', 'nwse-resize'])
   })
 
   // Nothing shown was read again at every frame asked for — at every move of a drag of its box.
