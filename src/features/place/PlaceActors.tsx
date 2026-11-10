@@ -9,7 +9,6 @@ import {
 import { EmptyState } from '@/components/EmptyState'
 import { act } from '@/core/actions/registry'
 import { KIND_TINTS } from '@/features/outliner/actorIcons'
-import type { ActorKind } from '@/model/level'
 import { editsModelFile, useLevelStore } from '@/stores/level'
 import {
   CATEGORIES,
@@ -18,6 +17,7 @@ import {
   recentItems,
   rememberPlaced,
   type PlaceItem,
+  placeableIn,
 } from './placeItems'
 
 /** The panel's title row. */
@@ -32,11 +32,6 @@ const dragActor = (item: PlaceItem, event: DragEvent) => {
 }
 
 const keyOfItem = (item: PlaceItem) => item.key
-
-/** What a model holds: its parts and the groups gathering them. A game's pieces, its lights,
- *  cameras and sounds are the scene's, where the model is placed. */
-const IN_MODEL: ReadonlySet<ActorKind> = new Set(['mesh', 'group'])
-const placeableIn = (model: boolean) => (item: PlaceItem) => !model || IN_MODEL.has(item.input.kind)
 
 /** Place Actors: a double-click (or Enter) adds the actor, a drag drops it in the view. */
 export function PlaceActors() {

@@ -10,6 +10,7 @@ const facts = (patch: Partial<ViewportToolFacts> = {}): ViewportToolFacts => ({
   editor: { gizmoSpace: 'world', snapping: false, displayMode: 'shaded', quad: false, flat: false },
   isolated: false,
   mode: 'select',
+  model: false,
   landscape: { terrains: 0, scatters: 0, freeEdit: false, otherMask: false },
   foliage: { types: 0, active: 0, terrains: 0, selected: 0 },
   ...patch,
