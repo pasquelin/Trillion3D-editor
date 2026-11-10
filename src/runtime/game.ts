@@ -8,7 +8,7 @@ import {
 } from '@/engine/engineSettings'
 import { sameValues } from '@/helpers/objects'
 import type { Level } from '@/model/level'
-import { parsedPawn, pawnSpawnOf, withPawnAt } from '@/model/pawn'
+import { pawnSpawnOf, readPawn, withPawnAt } from '@/model/pawn'
 import { documentStemOf } from '@/model/project'
 import type { GameHandle, GameOptions } from './contract'
 import { createGameData, loadGameData, NO_GAME_DATA } from './gameData'
@@ -148,7 +148,7 @@ export function createGame(options: GameOptions): RunningGame {
   const withPawn = async (level: PlayedLevel): Promise<PlayedLevel> => {
     const spawn = pawnSpawnOf(level, level.settings.player)
     if (!spawn) return level
-    const pawn = parsedPawn(await orElse(options.assets.read(spawn.path), null))
+    const pawn = await readPawn(at => options.assets.read(at), spawn.path)
     if (pawn) return withPawnAt(level, pawn, spawn.startId)
     warn(`The pawn ${spawn.path} is not in the game, or is no pawn: the Player Start plays alone`)
     return level

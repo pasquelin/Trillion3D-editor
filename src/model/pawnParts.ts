@@ -25,11 +25,20 @@ export const PART_TAKES: Record<'springArm' | 'bodyCapsule', (field: string) => 
 export const isPartField = (field: string): boolean =>
   SEATED_ARM_FIELDS.includes(field) || PART_TAKES.springArm(field) || PART_TAKES.bodyCapsule(field)
 
+/** Whether one of the parts `kinds` names takes `field` (`PART_TAKES`). */
+export const partTakes = (kinds: ReadonlySet<unknown>, field: string): boolean =>
+  (kinds.has('springArm') && PART_TAKES.springArm(field)) ||
+  (kinds.has('bodyCapsule') && PART_TAKES.bodyCapsule(field))
+
 /** `fields` but those `keep` turns away. */
 export const fieldsWhere = <V>(
   fields: Readonly<Record<string, V>>,
   keep: (field: string) => boolean,
 ): Record<string, V> => Object.fromEntries(Object.entries(fields).filter(([field]) => keep(field)))
+
+/** A game mode's character fields but those a pawn's part holds (`isPartField`): the game mode's. */
+export const withoutParts = <V>(fields: Readonly<Record<string, V>>): Record<string, V> =>
+  fieldsWhere(fields, field => !isPartField(field))
 
 /**
  * The engine's own capsule, where a pawn's sets none: the defaults of `engine.schema`
@@ -49,6 +58,10 @@ export function capsuleSizeOf(actor: Actor | undefined): CapsuleSize {
     radius: readNumber(fields, 'capsuleRadius', ENGINE_CAPSULE.radius),
   }
 }
+
+/** A pawn's capsule (its `bodyCapsule`): its size, the engine's for none. */
+export const pawnCapsuleOf = (pawn: { actors: readonly Actor[] }): CapsuleSize =>
+  capsuleSizeOf(pawn.actors.find(actor => actor.kind === 'bodyCapsule'))
 
 /**
  * Where a spring arm hangs what it holds, in its own frame: its length back from its origin (+Z),

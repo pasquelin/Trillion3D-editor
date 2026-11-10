@@ -62,7 +62,9 @@ describe('settleGameMode', () => {
       '.trash/Old.scene.json': trashed,
     })
     const old = { main: await sceneIn(fs, MAIN), house: await sceneIn(fs, HOUSE) }
-    const settled = await settleGameMode(fs, PROJECT_FILE, project())
+    const { project: settled, lifted } = await settleGameMode(fs, PROJECT_FILE, project())
+    // Both written at this version from an earlier one: laid as before pawns still.
+    expect([...lifted].sort()).toEqual([HOUSE, MAIN])
 
     expect(settled.game).toEqual({
       player: { mode: 'thirdPerson', character: { walkSpeed: 8 } },
@@ -115,7 +117,7 @@ describe('settleGameMode', () => {
         path === HOUSE ? Promise.reject(new Error('read-only')) : files.write(path, data),
     }
     const house = await sceneIn(files, HOUSE)
-    const settled = await settleGameMode(refusing, PROJECT_FILE, project())
+    const { project: settled } = await settleGameMode(refusing, PROJECT_FILE, project())
     expect(settled.game).toBeUndefined()
     expect(gameModeOf(settled.game, (await sceneIn(files, HOUSE)).settings)).toEqual(
       gameModeOf(undefined, house.settings),
@@ -132,13 +134,13 @@ describe('settleGameMode', () => {
       read: (path: string) =>
         path === PROJECT_FILE ? Promise.reject(new Error('locked')) : files.read(path),
     }
-    const settled = await settleGameMode(unreadable, PROJECT_FILE, project())
+    const { project: settled } = await settleGameMode(unreadable, PROJECT_FILE, project())
     expect(settled).toEqual(project())
   })
 
   it('leaves a project that has its game mode as it is', async () => {
     const fs = memoryFileSystem({ [MAIN]: before('Main', { walkSpeed: 9 }) })
-    const settled = await settleGameMode(fs, PROJECT_FILE, project({ game: {} }))
+    const { project: settled } = await settleGameMode(fs, PROJECT_FILE, project({ game: {} }))
     expect(settled.game).toEqual({})
     expect((await sceneIn(fs, MAIN)).settings.player.character?.walkSpeed).toBe(9)
     expect(await fs.stat(PROJECT_FILE)).toBeNull()
@@ -149,7 +151,7 @@ describe('settleGameMode', () => {
       [PROJECT_FILE]: JSON.stringify(project()),
       [HOUSE]: '{"settings": 3}',
     })
-    const settled = await settleGameMode(fs, PROJECT_FILE, project())
+    const { project: settled } = await settleGameMode(fs, PROJECT_FILE, project())
     expect(settled.game).toEqual({})
     expect(new TextDecoder().decode(await fs.read(HOUSE))).toBe('{"settings": 3}')
   })

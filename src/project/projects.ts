@@ -313,9 +313,14 @@ async function openRecord(record: ProjectRecord, reached?: FileSystem): Promise<
   const fs = watchedFileSystem(store, record)
   // The old name too: a manifest the migration could not move is still the project's.
   const manifest = (await manifestPathIn(fs)) ?? PROJECT_FILE
-  const moded = await settleGameMode(store, manifest, Project.parse(await readJson(fs, manifest)))
-  // Then each Player Start holding its pawn is made a mark, the pawn a file of the project.
-  const pawned = await settlePawns(store, manifest, moded)
+  const { project: moded, lifted } = await settleGameMode(
+    store,
+    manifest,
+    Project.parse(await readJson(fs, manifest)),
+  )
+  // Then each Player Start holding its pawn is made a mark, the pawn a file of the project: the
+  // scenes the game mode has just lifted to this version are still laid as before pawns.
+  const pawned = await settlePawns(store, manifest, moded, lifted)
   // Then the arm's and the body's settings a game mode held go onto the pawn's parts.
   const project = await settleParts(store, manifest, pawned)
   // The settlement's own answer: read again only when it failed.

@@ -4,7 +4,10 @@ import { LEVEL_VERSION, parseLevel, type Actor, type Level } from '@/model/level
 import { PAWNS_FOLDER, PawnFile } from '@/model/pawn'
 import { PROJECT_FILE, Project } from '@/model/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import { readJson } from '@/vfs/types'
+import { readJson, writeJson } from '@/vfs/types'
+import { isRecord } from '@shared/guards'
+import { worldTransformOf } from '@/model/playerGround'
+import { settleGameMode } from './gameModeMigration'
 import { settlePawns } from './pawnMigration'
 
 const MAIN = 'Scenes/Main.scene.json'
@@ -38,9 +41,10 @@ function module(name: string, camera: [number, number, number]): Actor[] {
   return [start, body, arm, lens] as Actor[]
 }
 
-const scene = (name: string, actors: Actor[], player: Level['settings']['player'] = {}) => {
+/** A scene as written before pawns (version 2), holding `actors`, its player `player`. */
+const scene = (name: string, actors: Actor[], player: Record<string, unknown> = {}) => {
   const level = emptyLevel(name)
-  return JSON.stringify({ ...level, actors, settings: { ...level.settings, player } })
+  return JSON.stringify({ ...level, version: 2, actors, settings: { ...level.settings, player } })
 }
 
 async function sceneIn(fs: ReturnType<typeof memoryFileSystem>, path: string): Promise<Level> {
@@ -82,15 +86,103 @@ describe('settlePawns', () => {
     expect((await sceneIn(fs, ARENA)).settings.player.pawn).toBe('Pawns/Player_Module 2.pawn.json')
   })
 
-  it('leaves a project whose starts hold nothing as it was, and runs once', async () => {
+  it('leaves a project whose starts hold nothing as it was, its scenes at this version', async () => {
     const start = createActor('playerStart')
     const fs = memoryFileSystem({
       [PROJECT_FILE]: JSON.stringify(project()),
       [MAIN]: scene('Main', [start]),
     })
     expect(await settlePawns(fs, PROJECT_FILE, project())).toEqual(project())
-    expect(await fs.stat(PAWNS_FOLDER)).not.toBeNull()
+    expect(await fs.stat(PAWNS_FOLDER)).toBeNull()
+    const main = await readJson(fs, MAIN)
+    expect(isRecord(main) && main.version).toBe(LEVEL_VERSION)
     expect((await sceneIn(fs, MAIN)).actors).toHaveLength(1)
+  })
+
+  it('never splits a scene of this version: a start filled since, or the Pawns folder gone', async () => {
+    const fs = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(project()),
+      [MAIN]: scene('Main', module('main', [0, 1.6, 4])),
+    })
+    const settled = await settlePawns(fs, PROJECT_FILE, project())
+    await fs.remove(PAWNS_FOLDER)
+    // A start the author fills in this version is the author's.
+    const main = await sceneIn(fs, MAIN)
+    const prop = { ...createActor('group'), id: 'prop', parentId: main.actors[0]?.id ?? null }
+    await writeJson(fs, MAIN, { ...main, actors: [...main.actors, prop] })
+    expect(await settlePawns(fs, PROJECT_FILE, settled)).toBe(settled)
+    expect(await fs.stat(PAWNS_FOLDER)).toBeNull()
+    expect((await sceneIn(fs, MAIN)).actors).toHaveLength(2)
+  })
+
+  it('finishes at the next opening a settlement stopped half way, its pawn files kept', async () => {
+    const files = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(project()),
+      [MAIN]: scene('Main', module('main', [0, 1.6, 4])),
+      [ARENA]: scene('Arena', module('arena', [0, 1.52, -0.3])),
+    })
+    const refusing = {
+      ...files,
+      write: async (path: string, data: Uint8Array | string) => {
+        if (path === ARENA) throw new Error('the disk is full')
+        await files.write(path, data)
+      },
+    }
+    const stopped = await settlePawns(refusing, PROJECT_FILE, project())
+    expect(stopped.game?.player?.pawn).toBe('Pawns/Player_Module.pawn.json')
+    const arena = await readJson(files, ARENA)
+    expect(isRecord(arena) && arena.version).toBe(2)
+
+    const settled = await settlePawns(files, PROJECT_FILE, stopped)
+    expect(settled.game).toEqual(stopped.game)
+    // The arena's pawn is the one written the first time, under the name it took then.
+    expect((await sceneIn(files, ARENA)).settings.player.pawn).toBe(
+      'Pawns/Player_Module 2.pawn.json',
+    )
+    expect(await files.stat('Pawns/Player_Module 3.pawn.json')).toBeNull()
+  })
+
+  it('gives the game the start scene’s pawn only: another scene’s is its own', async () => {
+    const fs = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(project()),
+      [MAIN]: scene('Main', [createActor('playerStart')]),
+      [ARENA]: scene('Arena', module('arena', [0, 1.6, 4])),
+    })
+    const settled = await settlePawns(fs, PROJECT_FILE, project())
+    expect(settled.game).toBeUndefined()
+    expect((await sceneIn(fs, ARENA)).settings.player.pawn).toBe('Pawns/Player_Module.pawn.json')
+  })
+
+  it('reads a scene that names no mode in the mode its project plays', async () => {
+    // Through the eyes, the camera stays where it was put, its numbers never read.
+    const game: Project['game'] = { player: { mode: 'firstPerson' } }
+    const fs = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(project({ game })),
+      [MAIN]: scene('Main', module('main', [0, 1.52, -0.3]), {
+        camera: { distance: 4, height: 1.6 },
+      }),
+    })
+    await settlePawns(fs, PROJECT_FILE, project({ game }))
+    const pawn = PawnFile.parse(await readJson(fs, 'Pawns/Player_Module.pawn.json'))
+    const lens = pawn.actors.find(actor => actor.kind === 'camera')
+    const level = { ...emptyLevel('Pawn'), actors: pawn.actors }
+    expect(lens && worldTransformOf(level, lens).position).toEqual([0, 1.52, -0.3])
+  })
+
+  it('splits the start of a project of before game modes, once its game mode is settled', async () => {
+    const level = emptyLevel('Main')
+    const fs = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(project()),
+      // Written before game modes (version 1): the start holds its body and its camera.
+      [MAIN]: JSON.stringify({ ...level, version: 1, actors: module('main', [0, 1.52, -0.3]) }),
+    })
+    const moded = await settleGameMode(fs, PROJECT_FILE, project())
+    const settled = await settlePawns(fs, PROJECT_FILE, moded.project, moded.lifted)
+    expect(settled.game?.player?.pawn).toBe('Pawns/Player_Module.pawn.json')
+    expect(PawnFile.safeParse(await readJson(fs, 'Pawns/Player_Module.pawn.json')).success).toBe(
+      true,
+    )
+    expect((await sceneIn(fs, MAIN)).actors.map(actor => actor.name)).toEqual(['PlayerStart'])
   })
 
   it('leaves a scene driving a machine to the actor it names', async () => {

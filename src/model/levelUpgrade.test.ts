@@ -1,18 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { createActor, emptyLevel } from './factory'
-import { parseLevel, type Actor, type Level } from './level'
-import { partsOf, upgradedPlayer } from './levelUpgrade'
+import { armOfSeat, pivotHeightOf } from '@/runtime/character'
+import { parseLevel, type Actor, type Level, type Vec3 } from './level'
+import { partsOf, upgradedPlayer, upgradedScene } from './levelUpgrade'
 import { worldTransformOf } from './playerGround'
 
-/** A scene of version 2 holding `player` as it was written then, its actors `actors`. */
-function written(player: Record<string, unknown>, actors: Actor[] = []): Level {
+/**
+ * A scene of version 2 holding `player` as it was written then, its actors `actors`, read in a
+ * project playing `projectMode` where the scene names none.
+ */
+function written(
+  player: Record<string, unknown>,
+  actors: Actor[] = [],
+  projectMode?: string,
+): Level {
   const level = emptyLevel('Old')
-  const parsed = parseLevel({
-    ...level,
-    version: 2,
-    actors,
-    settings: { ...level.settings, player },
-  })
+  const raw = { ...level, version: 2, actors, settings: { ...level.settings, player } }
+  const parsed = parseLevel(upgradedScene(raw, projectMode).level)
   if (!parsed.ok) throw new Error(parsed.error)
   return parsed.level
 }
@@ -113,11 +117,48 @@ describe('a scene on foot whose follow camera was numbers', () => {
     expect(camera?.parentId).toBe('start-arm')
     expect(level.actors.find(actor => actor.id === 'start-arm')?.kind).toBe('springArm')
     close(worldOf(level, camera?.id ?? ''), [0, 1.7 + 10 * Math.sin(Math.PI / 3), 10 * 0.5 + 4])
+    // Play swings the arm about its origin, at the pivot the numbers said, and looks down the
+    // arm at it: 10 m along a look 60° down, as the numbers played it.
+    const inStart = (id: string): Vec3 => {
+      const [x, y, z] = worldOf(level, id) ?? [0, 0, 0]
+      return [x, y, z - 4]
+    }
+    const pivot = pivotHeightOf(inStart('start-arm'), false)
+    expect(pivot).toBeCloseTo(1.7)
+    const arm = armOfSeat('topDown', inStart(camera?.id ?? ''), pivot ?? 0)
+    expect(arm.armPitch).toBeCloseTo(-Math.PI / 3)
+    expect(arm.armLength).toBeCloseTo(10)
   })
 
   it('leaves a vehicle’s chase camera its numbers', () => {
     const level = written({ mode: 'vehicle', pawn: 'Car', camera: { distance: 8, height: 2.4 } })
     expect(level.settings.player.camera).toEqual({ distance: 8, height: 2.4 })
+  })
+
+  it('reads a scene naming no mode in its project’s, else first person as a game mode says', () => {
+    const start = { ...createActor('playerStart'), id: 'start' }
+    const camera = { ...createActor('camera'), id: 'cam', parentId: 'start' }
+    const numbers = { camera: { distance: 4, height: 1.6 } }
+    const own = (level: Level) => level.actors.find(actor => actor.id === 'cam')?.transform.position
+    // Its project plays through the eyes, or says nothing: the camera stays where it was put.
+    const eyes = written(numbers, [start, camera], 'firstPerson')
+    expect(own(eyes)).toEqual(camera.transform.position)
+    expect(own(written(numbers, [start, camera]))).toEqual(camera.transform.position)
+    // Its project plays in third person: the camera where the arm put it.
+    close(own(written(numbers, [start, camera], 'thirdPerson')), [0, 1.6, 4])
+  })
+
+  it('says which of its arm’s settings no spring arm took: a camera right under its start', () => {
+    const start = { ...createActor('playerStart'), id: 'start' }
+    const camera = { ...createActor('camera'), id: 'cam', parentId: 'start' }
+    const level = emptyLevel('Old')
+    const player = { mode: 'thirdPerson', camera: { distance: 4, height: 1.6, lag: 0.1 } }
+    const raw = { ...level, version: 2, actors: [start, camera], settings: { player } }
+    expect(upgradedScene(raw).dropped).toEqual(['armLagSpeed'])
+    // Under a SpringArm group, its spring arm takes them.
+    const arm = { ...createActor('group', { name: 'SpringArm' }), id: 'arm', parentId: 'start' }
+    const held = { ...raw, actors: [start, arm, { ...camera, parentId: 'arm' }] }
+    expect(upgradedScene(held).dropped).toEqual([])
   })
 })
 
@@ -187,6 +228,13 @@ describe('a scene whose vehicle or aeroplane was the player’s', () => {
   it('leaves a scene on foot as it was', () => {
     const level = third({ mode: 'thirdPerson' }, car())
     expect(level.actors[0]?.engine).toBeUndefined()
+  })
+
+  it('makes the pawn of a vehicle scene that gave no tuning the car it drove: ADS’s', () => {
+    const vehicle = third({ mode: 'vehicle', pawn: 'Car' }, car()).actors[0]?.engine?.vehicle
+    expect(vehicle).toMatchObject({ kind: 'car', wheels: [], maxTorque: 500, drive: 'all' })
+    expect(vehicle?.wheelRadius).toBeCloseTo(0.35 * 3)
+    expect(vehicle?.maxSteerAngle).toBeCloseTo(Math.PI / 6)
   })
 })
 

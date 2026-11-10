@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import en from '@/i18n/en/documents.json'
 import fr from '@/i18n/fr/documents.json'
 import { parseLevel, type Actor, type Level, type Vec3 } from '@/model/level'
+import { worldTransformOf } from '@/model/playerGround'
+import { armOfSeat, pivotHeightOf } from '@/runtime/character'
 import { compileScript } from '@/runtime/compile'
 import schemaText from '../../public/engine/schema.json?raw'
 import { aimed } from './build'
@@ -296,15 +298,28 @@ describe('the levels', () => {
     })
   })
 
-  it('stands the top-down camera in its pawn, on an arm off the eye, above the walls', () => {
+  it('stands the top-down camera in its pawn, on an arm turned down from the eye, above the walls', () => {
     const level = playedOf('topDown')
     const arm = named(level, 'SpringArm')
     expect(arm.parentId).toBe(named(level, 'Character').id)
     if (arm.kind !== 'springArm') throw new Error('no spring arm')
-    // Raised to the camera's height, 4 m long: the camera where it stood, 12 m up and 4 back.
-    expect(arm.transform.position).toEqual([0, 12, 0])
-    expect(arm.character).toMatchObject({ armLength: 4, armCollision: false })
+    expect(arm.character).toMatchObject({ armCollision: false })
     expect(named(level, 'Camera').transform.position).toEqual([0, 0, 0])
+    // In the start's frame, as Play reads them: the arm's origin, and the camera at its end.
+    const [sx, sy, sz] = named(level, 'PlayerStart').transform.position
+    const inStart = (name: string): Vec3 => {
+      const [x, y, z] = worldTransformOf(level, named(level, name)).position
+      return [x - sx, y - sy, z - sz]
+    }
+    const pivot = pivotHeightOf(inStart('SpringArm'), false)
+    expect(pivot).toBeCloseTo(1.7)
+    const seat = inStart('Camera')
+    expect(seat[1]).toBeCloseTo(12)
+    expect(seat[2]).toBeCloseTo(4)
+    // The view 12 m over the feet and 4 m back, looking down at eye height, as it always did.
+    const played = armOfSeat('topDown', seat, pivot ?? 0)
+    expect(played.armPitch).toBeCloseTo(-Math.atan2(12 - 1.7, 4))
+    expect(played.armLength).toBeCloseTo(Math.hypot(12 - 1.7, 4))
   })
 
   it('lays the playground of ADS: a court, a stair of eight, three jumps, six machines', () => {

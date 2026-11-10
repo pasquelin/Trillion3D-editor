@@ -3,6 +3,7 @@ import { createActor } from '@/model/factory'
 import { PawnFile } from '@/model/pawn'
 import { PROJECT_FILE, Project } from '@/model/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { clearLog, useLogStore } from '@/stores/editor'
 import { readJson } from '@/vfs/types'
 import { settleParts } from './partsMigration'
 
@@ -66,6 +67,42 @@ describe('settleParts', () => {
     const fs = memoryFileSystem({ [PROJECT_FILE]: JSON.stringify(project(game)) })
     const settled = await settleParts(fs, PROJECT_FILE, project(game))
     expect(settled.game?.player?.character).toEqual({ jumpSpeed: 3 })
+  })
+
+  it('leaves the game mode as it is while its pawn file cannot be read, and says so', async () => {
+    const game = { player: { pawn: PAWN, character: { armLagSpeed: 12, walkSpeed: 5 } } }
+    // None, one that is no JSON, one that is no pawn.
+    const pawns: Record<string, string>[] = [
+      {},
+      { [PAWN]: '{ not json' },
+      { [PAWN]: '{"format":"other"}' },
+    ]
+    for (const pawn of pawns) {
+      clearLog()
+      const fs = memoryFileSystem({ [PROJECT_FILE]: JSON.stringify(project(game)), ...pawn })
+      const settled = await settleParts(fs, PROJECT_FILE, project(game))
+      expect(settled.game).toEqual(game)
+      expect(Project.parse(await readJson(fs, PROJECT_FILE)).game).toEqual(game)
+      expect(useLogStore.getState().entries[0]?.level).toBe('warn')
+    }
+  })
+
+  it('drops only what no part of the pawn takes, and says which', async () => {
+    const root = { ...createActor('group', { name: 'Hero' }), id: 'root' }
+    const capsule = { ...createActor('group'), kind: 'bodyCapsule', id: 'cap', parentId: 'root' }
+    const pawn = { format: 'trillion3d-pawn', version: 2, name: 'Hero', actors: [root, capsule] }
+    const game = { player: { pawn: PAWN, character: { armLagSpeed: 12, capsuleRadius: 0.4 } } }
+    clearLog()
+    const fs = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(project(game)),
+      [PAWN]: JSON.stringify(pawn),
+    })
+    const settled = await settleParts(fs, PROJECT_FILE, project(game))
+    expect(settled.game?.player?.character).toBeUndefined()
+    const body = PawnFile.parse(await readJson(fs, PAWN)).actors[1]
+    expect(body?.kind === 'bodyCapsule' && body.character).toEqual({ capsuleRadius: 0.4 })
+    expect(useLogStore.getState().entries[0]?.text).toContain('armLagSpeed')
+    expect(useLogStore.getState().entries[0]?.text).not.toContain('capsuleRadius')
   })
 
   it('leaves a game mode holding none as it is', async () => {
