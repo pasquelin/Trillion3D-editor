@@ -1,6 +1,7 @@
 import type { GestureChord, NavigationScheme } from '@shared/domain/navigationPreset'
 import type { MotionId } from '@shared/domain/shortcut'
 import type { ViewSide } from '@shared/domain/command'
+import { clampElevation, normalizeAzimuth, type SphericalAngles } from '@shared/domain/angles'
 import { clamp } from '@shared/numeric'
 import {
   add,
@@ -144,12 +145,6 @@ export function gestureOf(
 
 // —— Orbit ——————————————————————————————————————————————————————————————————————————————
 
-/** Just short of the pole, where the azimuth would stop meaning anything. */
-export const POLE_LIMIT = Math.PI / 2 - 1e-3
-
-export const clampElevation = (elevation: number): number =>
-  clamp(elevation, -POLE_LIMIT, POLE_LIMIT)
-
 /** A full turn per viewport height dragged, as Blender and the engine's own orbit give. */
 const ORBIT_TURN_PER_HEIGHT = Math.PI * 2
 
@@ -261,32 +256,8 @@ export function dollyTo(position: V3, aim: V3, aimed: V3, notches: number): Doll
 
 // —— Looking around ——————————————————————————————————————————————————————————————————————
 
-/** Azimuth 0 aims at +Z and grows towards +X; elevation 0 at the horizon. */
-export type SphericalAngles = { elevation: number; azimuth: number }
-
 /** Radians turned per pixel: a full turn takes roughly a screen width. */
 const LOOK_SENSITIVITY = 0.005
-
-const TWO_PI = Math.PI * 2
-
-function normalizeAzimuth(azimuth: number): number {
-  const wrapped = azimuth % TWO_PI
-  return wrapped < 0 ? wrapped + TWO_PI : wrapped
-}
-
-export function directionFromAngles({ elevation, azimuth }: SphericalAngles): V3 {
-  const horizontal = Math.cos(elevation)
-  return v3(horizontal * Math.sin(azimuth), Math.sin(elevation), horizontal * Math.cos(azimuth))
-}
-
-export function anglesFromDirection(direction: V3, fallback: SphericalAngles): SphericalAngles {
-  const l = length(direction)
-  if (l === 0) return fallback
-  return {
-    elevation: Math.asin(clamp(direction.y / l, -1, 1)),
-    azimuth: normalizeAzimuth(Math.atan2(direction.x, direction.z)),
-  }
-}
 
 /** Where a drag of the head leaves the view. Called with the deltas negated: the mouse IS the head. */
 export function turnBy(angles: SphericalAngles, deltaX: number, deltaY: number): SphericalAngles {
