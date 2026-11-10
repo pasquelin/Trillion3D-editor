@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { refusalOfPage, type ApiFailure, type JobFailure } from '@shared/domain/failure'
 import { failureOf } from '@/services/failureMessage'
-import { useAccountChange } from './useAccountChange'
 import { useLatest } from './useLatest'
+import { useWalkKey } from './useWalkKey'
 
 /** One answer of a paged listing. `refused` says why it is short, as a model page says it. */
 export type Page<T> = {
@@ -69,12 +69,7 @@ export function usePages<T extends { id: string }>(
 ): Pages<T> {
   const latestRead = useLatest(read)
   const [walk, setWalk] = useState<Walk<T> | null>(null)
-  // Bumped on an account change: what the previous key listed is not this one's to show, and on a
-  // retry, which reads again from nothing.
-  const [epoch, setEpoch] = useState(0)
-  const again = useCallback(() => setEpoch(count => count + 1), [])
-  useAccountChange(again)
-  const asked = `${epoch}|${JSON.stringify(key)}`
+  const { asked, again } = useWalkKey(key)
 
   // The question being asked and whether a page is out, read by callbacks that outlive a render.
   const current = useRef<{ asked: string; walk: Walk<T> | null }>({ asked, walk })
