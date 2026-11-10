@@ -2476,8 +2476,8 @@
       "minArea": "Con il filtro per superficie: la superficie minima, in metri quadrati, del riquadro di un oggetto conservato (0 per impostazione predefinita).",
       "minVolume": "Con il filtro per volume: il volume minimo, in metri cubi, del riquadro di un oggetto conservato (0 per impostazione predefinita).",
       "spatiallyLoaded": "Attivato (predefinito), i proxy di questo livello si caricano per celle, entro la portata della vista. Disattivato, restano sempre caricati, e il livello successivo non costruisce nulla sopra di essi.",
-      "cellSize": "Solo con lo schema «Hash spaziale»: il lato, in metri, delle celle della griglia di questo livello (256 per impostazione predefinita). Con «Insieme hash», la griglia deriva dalle distanze di caricamento.",
-      "loadingRange": "Solo con lo schema «Hash spaziale»: fino a quale distanza, in metri, la vista fa caricare una cella di questo livello (512 per impostazione predefinita). Con «Insieme hash», la portata deriva dalle distanze di caricamento."
+      "cellSize": "Il lato, in metri, delle celle della griglia di questo livello. Con «Hash spaziale», 256 per impostazione predefinita; con «Insieme hash», vale per il suo livello finché la griglia della scena non ne dà uno, altrimenti quello della griglia della scena, raddoppiato a ogni livello.",
+      "loadingRange": "Fino a dove, in metri, la vista fa caricare una cella di questo livello. Con «Hash spaziale», 512 per impostazione predefinita; con «Insieme hash», vale per il suo livello finché la griglia della scena non ne dà uno, altrimenti quello della griglia della scena, raddoppiato a ogni livello."
     },
     "labels": {
       "sky": {

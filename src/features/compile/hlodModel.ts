@@ -2,6 +2,7 @@ import { MERGED_LAYER } from '@/model/hlodLayer'
 import type { JsonValue } from '@/model/level'
 import { withField, withoutKey } from '@shared/collections'
 import { isPlainRecord } from '@shared/guards'
+import { sameValues } from '@/helpers/objects'
 
 /**
  * A model's HLOD, partition grids and per-object settings, read from and written into its
@@ -555,8 +556,17 @@ export const settingsOfRule = (
 export const objectSettingsOf = (options: Options, key: ObjectKey): ObjectSettings =>
   settingsOfRule(ownRule(options, key), text(ownAssign(options, key)?.layer))
 
-/** What a listed object is named by, as far as a listing says: its rank and its node's name. */
-type ObjectNames = { index: number; name: string | null }
+/**
+ * What a rule may name an object by, as the node list gives it (`listNodes`): its mesh's name, its
+ * primitives' material names and its `extras` where the listing holds them, unknown otherwise.
+ */
+type ObjectNames = {
+  index: number
+  name: string | null
+  meshName?: string | null
+  materials?: readonly (string | null)[]
+  extras?: unknown
+}
 
 /** Whether an object is named by a rule: null when it may be, by what a listing does not give. */
 type Names = (object: ObjectNames) => boolean | null
@@ -625,15 +635,65 @@ function namesOf(match: JsonValue | undefined): Names {
   const index = match.index ?? null
   if (index !== null && !(typeof index === 'number' && Number.isSafeInteger(index) && index >= 0))
     return MAYBE
+  if (match.extras != null && !isRecord(match.extras)) return MAYBE
   const node = match.node == null ? null : patternOf(match.node)
-  // A mesh's or a material's name, `extras`: not in a listing.
-  const unlisted = match.mesh != null || match.material != null || match.extras != null
+  const mesh = match.mesh == null ? null : patternOf(match.mesh)
+  const material = match.material == null ? null : patternOf(match.material)
+  // An object value of `extras` is a pattern for a text; any other the exact value (`name_match.rs`).
+  const patterns = Object.entries(match.extras ?? {}).map(([key, wanted]) => ({
+    key,
+    wanted,
+    pattern: isRecord(wanted) ? patternOf(wanted) : null,
+  }))
+  // A pattern the compiler refuses refuses the whole option: it may name anything.
+  if (patterns.some(({ pattern }) => pattern === MAYBE)) return MAYBE
+  const extras = patterns.map(
+    ({ key, wanted, pattern }): ((held: Record<string, unknown>) => boolean | null) =>
+      held =>
+        pattern
+          ? typeof held[key] === 'string' && pattern(String(held[key]))
+          : held[key] !== undefined && sameValues(held[key], wanted),
+  )
+  // Read for thousands of objects at each step of a drag: settled at the first field that refuses
+  // the object, with nothing made on the way; what the listing does not hold may be anything.
   return object => {
     if (index !== null && index !== object.index) return false
-    const named = node ? node(object.name) : true
-    if (named === false) return false
-    return named === null || unlisted ? null : true
+    let maybe = false
+    const weigh = (verdict: boolean | null) => {
+      maybe ||= verdict === null
+      return verdict !== false
+    }
+    if (node && !weigh(node(object.name))) return false
+    if (mesh && !weigh(object.meshName === undefined ? null : mesh(object.meshName))) return false
+    if (
+      material &&
+      !weigh(object.materials === undefined ? null : anyOf(object.materials, material))
+    )
+      return false
+    if (extras.length) {
+      const held = object.extras
+      const record = held === undefined ? null : isPlainRecord(held) ? held : NO_EXTRAS
+      for (const test of extras) if (!weigh(record === null ? null : test(record))) return false
+    }
+    return maybe ? null : true
   }
+}
+
+/** The `extras` of a node whose listing gives none, or no object. */
+const NO_EXTRAS: Record<string, unknown> = {}
+
+/** Whether one of `names` matches `pattern`: unknown while one may and none does. */
+function anyOf(
+  names: readonly (string | null)[],
+  pattern: (name: string | null) => boolean | null,
+): boolean | null {
+  let maybe = false
+  for (const name of names) {
+    const verdict = pattern(name)
+    if (verdict) return true
+    maybe ||= verdict === null
+  }
+  return maybe ? null : false
 }
 
 /** No setting named: what an object with no rule sets for itself. */
@@ -671,8 +731,8 @@ const namedFields = (settings: ObjectSettings) =>
  * `objectSettings` read once, as the compiler resolves it for each object (`objects.rs`): each
  * setting from the first rule naming the object, in order — its own rule, which the editor writes
  * first —, then the one for every object. Each rule's match is compiled once: a model of thousands
- * of objects is counted at each step of a drag. A node's own `extras`, read after, are not in a
- * listing.
+ * of objects is counted at each step of a drag. The settings a node writes in its own `extras`,
+ * read after, are not read here.
  */
 export function objectRulesOf(objectSettings: JsonValue | undefined) {
   const settings = isRecord(objectSettings) ? objectSettings : undefined

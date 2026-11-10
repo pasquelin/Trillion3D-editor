@@ -556,17 +556,14 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
 
 ## Pose de repos d'un modèle compilé
 
-- **Constat** : les nœuds d'un `LoadedModel` sont bâtis à la demande (`getObjectByName`) : ses
-  `children` ne listent que ceux qu'une page a demandés, et un nœud qu'un mixeur a posé a perdu sa
-  pose de repos. Aucune API publique ne donne le squelette d'un modèle (noms, parents, repos), ni
-  ses matrices de liaison.
-- **En attendant** : `skeletonOf` (`src/runtime/animation/modelClips.ts`) lit le graphe du
-  chargeur, `model.record.scene.nodes`, qu'aucun mixeur n'écrit : un membre public mais interne.
-- **À ajouter au moteur** : `model.skeleton()` (ou `model.restPose`) : chaque nœud du fichier, son
-  parent et sa pose de repos, et les `inverseBindMatrices` de ses peaux ; un os public où accrocher
-  un objet qui suit l'animation (les sockets de l'éditeur de référence, `model.bone(name)` stable), et
-  `helper.skeleton(model)` pour l'afficher (vérifié au commit épinglé `8a3e074b` : aucun des trois
-  n'existe, l'éditeur n'a donc ni affichage du squelette ni sockets).
+- **Fait au moteur** (`deccb72f0c`, `627c5bf4f8`, épingle `9f38adb9b2`) : `model.skeleton` (chaque
+  nœud du fichier par rang, son parent, sa pose de repos, les `inverseBindMatrices` des peaux),
+  `model.bone(rang | nom)` (un os stable qui suit l'animation du placement) et
+  `helper.skeleton(model)`.
+- **Fait dans l'éditeur** : `skeletonOf` (`src/runtime/animation/modelClips.ts`) lit
+  `model.skeleton` ; le graphe du chargeur ne sert plus qu'à dire quels nœuds portent un maillage.
+- **Reste à l'éditeur** : l'affichage du squelette et les sockets (une interface à montrer
+  d'abord).
 
 ## Masques d'os, montages et root motion
 
@@ -806,13 +803,16 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
   de la page ; la conversion qu'il laisse est donnée en `cache` à la compilation suivante de la
   même source, qui ne reconvertit pas. Un ancien `.compile.json` avec `marks` est relu en règles,
   écrites ainsi à la modification suivante.
-- **En attendant** : sous `hashSet`, le découpage par défaut, `cellSize` et `loadingRange` d'une
-  couche ne sont pas lus : la grille de chaque niveau vient des `hlodGrids` de la grille de
-  chargement, là où l'éditeur de référence donne sa grille à chaque HLOD Layer. La fenêtre le dit dans l'aide de
-  ces deux champs.
-- **À ajouter au moteur** : sous `hashSet`, une grille par couche HLOD (`cellSize`,
-  `loadingRange`), comme la HLOD Layer de l'éditeur de référence (demande 5, ouverte). `match: { path }` (un nœud
-  par son chemin, plus stable qu'un rang quand la source change) reste une piste.
+- **Fait au moteur** (`76e876893b`) : sous `hashSet`, une couche a sa grille : son entrée de
+  `hlodLayerGrids`, sinon les `hlodGrids` de la grille principale pour son niveau, sinon son propre
+  `cellSize` / `loadingRange`, sinon la grille principale doublée à chaque niveau. L'aide des deux
+  champs le dit.
+- **Reste à l'éditeur** : l'échelle des étapes (`hlodStages.ts`) ne lit que les portées des
+  grilles, pas celle qu'une couche se donne (les modèles de couche n'en donnent pas) ni
+  `hlodLayerGrids`, que l'éditeur n'écrit pas : la lire demande ses bornes, ses remises à zéro et
+  une échelle par chaîne.
+- **À ajouter au moteur** : `match: { path }` (un nœud par son chemin, plus stable qu'un rang quand
+  la source change) reste une piste.
 
 ## Paramètres de matériau qu'un matériau de page ne lit pas
 
@@ -1004,18 +1004,12 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
 
 ## Graphe de matériau : vérifier un graphe et nommer le nœud refusé
 
-- **Constat** : le compilateur des graphes (`compileGraph`, `sdk-browser/src/materials/graph`) n’est
-  pas public, ni `validateGraph`. Une erreur de type (« arithmetic between float3 and float2 »,
-  « Can't append float3 to float2 ») ne dit pas son nœud (`details` vide), et un graphe refusé au
-  rendu n’est nommé qu’une fois (`material-graph-refused`), par son message seul. Les tables des
-  nœuds et des sorties (`NODE_SPECS`, `GRAPH_OUTPUTS`, `DOMAIN_OUTPUTS`) ne sont pas publiées.
-- **En attendant** : `scripts/engine-material-graph.ts` écrit `public/engine/material-graph.json`
-  depuis ces tables et empaquette le compilateur du moteur pour la page
-  (`public/engine/material-check.js`) ; une erreur sans nœud est trouvée en compilant chaque nœud
-  seul dans l’émission (`engine/materialCheck.ts`).
-- **À ajouter au moteur** : `material.check(graph, { blend, lit })` public, qui rend
-  `[{ node, output, message }]` ; `details.node` sur toute erreur `INVALID_MATERIAL` ; la table des
-  nœuds (entrées, propriétés, sorties, description) dans le schéma publié.
+- **Fait au moteur** (`065f6423b0`, épingle `9f38adb9b2`) : `material.check(graph, { blend, lit })`
+  rend chaque nœud refusé (`{ node, output, message }`), et toute erreur `INVALID_MATERIAL` porte
+  `details.node`. L'éditeur s'en sert (`engine/materialCheck.ts`) sur le graphe même qu'un monde
+  construit ; il n'empaquette plus de compilateur à lui.
+- **Reste au moteur** : la table des nœuds (entrées, propriétés, sorties, description) dans le
+  schéma publié ; en attendant, `scripts/engine-material-graph.ts` l'écrit depuis `NODE_SPECS`.
 
 ## Instances de matière et collections de paramètres
 
@@ -1080,20 +1074,16 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
 
 ## Graphe de matériau : fonctions, compilation prête, aperçus
 
-- **Constat** : le graphe du moteur n’a pas de sous-graphe (fonction de matière) ni de nœud de
-  réacheminement. Un matériau à graphe posé sur un maillage est compilé pendant que le monde
-  dessine encore l’ancien : rien ne dit quand il est prêt (mesuré : une dizaine d’images pour un
-  petit graphe), et `capture.surface` refuse un monde qui n’a pas encore dessiné (« This world draws
-  nothing yet ») même quand un objet y est. Les nœuds de texture de scène n’ont de valeur que dans
-  un matériau de post-process : leur aperçu dans un matériau de surface est noir.
-- **En attendant** : l’éditeur aplatit les fonctions et résout les réacheminements avant le moteur
-  (`model/materialFunctions.ts`, `runtime/materialGraph.ts`) ; l’aperçu d’un nœud relit l’image du
-  monde hors champ des vignettes jusqu’à ce qu’elle tienne plus que le fond, douze secondes au plus
-  (`engine/materialNodePreviews.ts`) : une attente fixe de quatorze images rendait le fond sur un
-  graphe de vingt nœuds de bruit, et sur tout graphe demandé après lui (mesuré le 6 novembre 2026).
-- **À ajouter au moteur** : des sous-graphes nommés (entrées, sorties) dans `MaterialGraph`, une
-  promesse « compilé » par matériau (ou une capture qui attend les programmes du monde), et un
-  aperçu d’un nœud de graphe sans monde.
+- **Fait au moteur** (`085a483365`, `82a5a6ffe0`, épingle `9f38adb9b2`) : fonctions de matière
+  (`material.function`, `graph.call`), toute capture attend les programmes du monde, et
+  `capture.graphNode` prévisualise un nœud sans monde.
+- **Fait dans l'éditeur** : l'aperçu d'un nœud (`engine/materialNodePreviews.ts`) est une seule
+  capture, qui attend son programme (mesuré le 10 novembre 2026 : 1,5 à 2,7 s pour un programme
+  neuf, 92 ms pour un déjà fait).
+- **Reste à l'éditeur** : il aplatit encore les fonctions et résout les réacheminements
+  (`model/materialFunctions.ts`, `runtime/materialGraph.ts`), le moteur n'ayant pas de nœud de
+  réacheminement ; `capture.graphNode` n'est pas encore pris (les nœuds de texture de scène, qu'il
+  refuse, garderaient le chemin actuel).
 
 ## Particules
 
@@ -1219,30 +1209,21 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
 
 ## Vignettes du Navigateur de contenu : savoir quand un monde a fini de dessiner
 
-- **Constat** : un monde neuf ouvre sa session une à deux secondes après qu'un objet le rejoint
-  (mesuré le 6 novembre 2026 : après 40 images, `capture.surface` ne rend que le fond ; après 150,
-  la sphère), puis un modèle compilé charge ses pages. Ni `world.ready`, ni `onFrame`, ni la
-  capture ne disent quand la session est ouverte et le contenu posé : capturé trop tôt, l'image est
-  vide, sans erreur. Une sphère ajoutée sans image tirée (`invalidate`) n'ouvre même pas de session
-  (« This world draws nothing yet »).
-- **En attendant** : `src/engine/assetThumbnails.ts` (dans le monde hors champ de
-  `captureStage.ts`, pour les modèles, les matières et les particules) relit l'image (`capture.buffer`) toutes les dix images jusqu'à ce qu'elle tienne autre
-  chose que le fond et ne change plus (`thumbnailSettle.ts`), douze secondes au plus ; une vignette
-  coûte de 0,5 à 1,7 s. L'anticrénelage temporel est coupé dans ce monde : son tremblement ferait de
-  chaque lecture une image nouvelle. Une matière ou un modèle est tiré seul, sur fond transparent :
-  `film.propagateAlpha` donne la part du fond laissée visible, l'inverse d'une opacité (255 sur le
-  fond, 0 sur une surface), à côté d'une couleur qu'il ne multiplie pas : c'est le contrat du moteur
-  (`packages/sdk-core/src/contracts/filmOptions.ts`), pas un bogue. Ces prises sont donc tirées sur
-  un fond noir (`captureStage.ts`), qui n'éclaire et ne reflète rien (mesuré : une sphère de métal
-  ne change pas) et n'ajoute rien à la couleur d'un verre ; `clearedPixels` inverse l'alpha et divise
-  la couleur par la couverture. Une capture ne lisse rien d'autre que par le temporel : l'image est
-  tirée au double de sa taille, chaque pixel la moyenne de son bloc.
+- **Fait** (moteur `82a5a6ffe0`, épingle `9f38adb9b2`) : `world.awaitPages()` attend l'ouverture de
+  la session, la scène, les modèles en route et les programmes, et toute capture l'attend. Les
+  vignettes de modèle et de matière (`src/engine/assetThumbnails.ts`) sont une seule capture : une
+  matière en 116 à 392 ms, mesuré le 10 novembre 2026, là où la relecture d'image coûtait 0,5 à
+  1,7 s.
+- **En attendant** : une matière ou un modèle est tiré seul sur fond noir (`captureStage.ts`),
+  l'anticrénelage temporel coupé ; `film.propagateAlpha` donne la part du fond laissée visible,
+  l'inverse d'une opacité, à côté d'une couleur qu'il ne multiplie pas (le contrat du moteur,
+  `packages/sdk-core/src/contracts/filmOptions.ts`) : `clearedPixels` inverse l'alpha et divise la
+  couleur par la couverture. L'image est tirée au double de sa taille, chaque pixel la moyenne de
+  son bloc.
 - **À ajouter au moteur** :
-  1. une promesse « dessiné » (`world.drawn` ou `capture.surface(world, { settled: true })`) qui se
-     résout quand la session est ouverte, le contenu posé et les pages visibles chargées ;
-  2. un rendu hors écran d'un objet seul (`capture.object(object, { size, direction, sky })`), sans
+  1. un rendu hors écran d'un objet seul (`capture.object(object, { size, direction, sky })`), sans
      monde ni canevas à tenir, pour les vignettes et les aperçus ;
-  3. une capture à l'alpha droit et sans fond, lissée (`capture.buffer(world, { size, samples })`) :
+  2. une capture à l'alpha droit et sans fond, lissée (`capture.buffer(world, { size, samples })`) :
      l'éditeur n'aurait plus à poser un fond noir, ni à diviser par la couverture, ni à tirer au double.
 
 ## Un maillage qui change de géométrie ou de matériau disparaît quelques images
@@ -1563,20 +1544,15 @@ et `engine.schema` les gardent : un agent peut encore les écrire, sans effet.
 
 ## Ce que la liste des nœuds d'un modèle ne dit pas
 
-- **Constat** : `listSourceNodes` (`CompiledNode`) donne de chaque nœud son rang, son nom, son
-  parent et s'il porte un maillage, rien d'autre. Une règle d'objet (`objectSettings.objects`,
-  `hlod.assign`) peut aussi désigner un nœud par le nom de son maillage, celui d'un de ses
-  matériaux ou une valeur de ses `extras` (`name_match.rs`), et un nœud règle lui-même ses
-  réglages dans ses `extras` (troisième source, après les règles et le réglage commun du modèle,
-  `objects.rs`). L'éditeur ne peut donc pas dire d'un nœud ce que ces règles-là lui font.
-- **En attendant** : l'éditeur lit les règles comme le compilateur pour ce qu'il connaît (rang,
-  nom exact ou expression régulière, ordre des règles, réglage commun du modèle :
-  `objectRulesOf`). Une règle par maillage, matériau ou `extras` qui touche au chargement rend les
-  comptes de la fenêtre de compilation inconnus, et le volet d'un objet le dit par une note. Les
-  `extras` propres d'un nœud ne sont pas lus.
-- **À ajouter au moteur** : dans `CompiledNode`, le nom du maillage, les noms des matériaux de ses
-  primitives et ses `extras`, ou mieux, les réglages résolus de chaque nœud (`ObjectSetting`) tels
-  que le compilateur les lira, pour que l'éditeur n'ait plus à refaire sa résolution.
+- **Fait au moteur** (`9e0295776e`, `ea38c01644`, épingle `9f38adb9b2`) : `CompiledNode` donne le
+  nom du maillage (`meshName`), les noms des matériaux de ses primitives (`materials`), ses
+  `extras`, et les réglages que le compilateur lui résout (`settings`, `refusal`).
+- **Fait dans l'éditeur** : une règle par maillage, matériau ou `extras` se lit comme le
+  compilateur la lit (`namesOf`, `src/features/compile/hlodModel.ts`) : les comptes ne sont plus
+  inconnus pour elle.
+- **Reste à l'éditeur** : les réglages qu'un nœud porte dans ses propres `extras` (troisième
+  source, après les règles et le réglage commun) ne sont pas lus ; les `settings` résolus le
+  diraient pour les options enregistrées, l'éditeur gardant sa résolution pour celles qu'on édite.
 
 ## Deux géométries sur les mêmes nombres
 

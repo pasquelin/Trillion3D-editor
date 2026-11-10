@@ -2476,8 +2476,8 @@
       "minArea": "Beim Flächenfilter: die kleinste Fläche in Quadratmetern des Begrenzungsrahmens eines behaltenen Objekts (standardmäßig 0).",
       "minVolume": "Beim Volumenfilter: das kleinste Volumen in Kubikmetern des Begrenzungsrahmens eines behaltenen Objekts (standardmäßig 0).",
       "spatiallyLoaded": "Aktiviert (Standard): Die Ersatzmodelle dieser Ebene werden zellenweise geladen, in Sichtweite. Deaktiviert: Sie bleiben immer geladen, und die nächste Ebene baut nichts über ihnen.",
-      "cellSize": "Nur unter dem Schema „Räumlicher Hash“: die Seitenlänge in Metern der Zellen des Rasters dieser Ebene (standardmäßig 256). Unter „Hash-Menge“ kommt das Raster aus den Ladeentfernungen.",
-      "loadingRange": "Nur unter dem Schema „Räumlicher Hash“: wie weit in Metern die Ansicht eine Zelle dieser Ebene laden lässt (standardmäßig 512). Unter „Hash-Menge“ kommt die Reichweite aus den Ladeentfernungen."
+      "cellSize": "Die Seitenlänge der Zellen des Rasters dieser Ebene, in Metern. Unter „Räumlicher Hash“ standardmäßig 256; unter „Hash-Menge“ gilt sie für ihre Stufe, solange das Raster der Szene keine angibt, sonst die des Szenenrasters, auf jeder Stufe verdoppelt.",
+      "loadingRange": "Wie weit, in Metern, die Ansicht eine Zelle dieser Ebene laden lässt. Unter „Räumlicher Hash“ standardmäßig 512; unter „Hash-Menge“ gilt sie für ihre Stufe, solange das Raster der Szene keine angibt, sonst die des Szenenrasters, auf jeder Stufe verdoppelt."
     },
     "labels": {
       "sky": {
