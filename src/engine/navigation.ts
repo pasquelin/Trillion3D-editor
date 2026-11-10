@@ -1,4 +1,4 @@
-import type { Object3D, World } from 'trillion3d'
+import type { Object3D, ViewRect, World } from 'trillion3d'
 import type { MotionId } from '@shared/domain/shortcut'
 import { takesKey } from '@/helpers/typing'
 import { modalOpen } from '@/hooks/useEscapeClose'
@@ -34,6 +34,7 @@ import {
   type Gesture,
   type SphericalAngles,
 } from './navigationMath'
+import { inRect } from './panes'
 
 /**
  * The level viewport's camera, driven the way the chosen navigation preset says (AI Desktop
@@ -49,6 +50,10 @@ import {
 type NavigationHost = {
   /** What a pointer ray may meet: the level, never the grid or the handles. */
   root: Object3D
+  /** The rectangle of the canvas the editor's eye is drawn over — the first pane of the quad
+   *  layout —, CSS pixels from its top left; the whole canvas when null. A press or a wheel outside
+   *  it belongs to another view. */
+  area(): ViewRect | null
   objectOf(id: string): Object3D | null
   selection(): readonly string[]
 }
@@ -155,7 +160,26 @@ export function attachNavigation(
     return settled && length(sub(settled.position, position)) < 1e-6 ? settled.pivot : target()
   }
 
-  const height = (): number => canvas.clientHeight || 1
+  /** Where the editor's eye is drawn on the page: the whole canvas, or its pane of the quad. */
+  const box = (): { left: number; top: number; width: number; height: number } => {
+    const bounds = canvas.getBoundingClientRect()
+    const area = host.area()
+    return area
+      ? {
+          left: bounds.left + area.x,
+          top: bounds.top + area.y,
+          width: area.width,
+          height: area.height,
+        }
+      : { left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height }
+  }
+  /** Whether a pointer is over the editor's eye, not over another view of the canvas. */
+  const inView = (event: MouseEvent): boolean => {
+    const { left, top, width, height } = box()
+    return inRect({ x: 0, y: 0, width, height }, event.clientX - left, event.clientY - top)
+  }
+  const width = (): number => box().width || 1
+  const height = (): number => box().height || 1
   /** A game running, or the first pane of the quad layout looking through a side, whose own
    *  gestures then drive it (`paneNavigation.ts`): either way the editor's eye is not on screen. */
   const playing = (): boolean =>
@@ -165,8 +189,8 @@ export function attachNavigation(
   const rayAt = (x: number, y: number): { origin: V3; direction: V3 } => {
     const now = pose()
     const half = Math.tan((camera.fov * Math.PI) / 360)
-    const aspect = canvas.clientWidth / height()
-    const ndcX = (x / (canvas.clientWidth || 1)) * 2 - 1
+    const aspect = width() / height()
+    const ndcX = (x / width()) * 2 - 1
     const ndcY = 1 - (y / height()) * 2
     const local = { x: ndcX * half * aspect, y: ndcY * half, z: -1 }
     return { origin: now.position, direction: normalize(rotate(local, now.quaternion)) }
@@ -190,7 +214,7 @@ export function attachNavigation(
     const local = rotate(sub(point, now.position), inverse)
     if (local.z >= 0) return { x: 0, y: 0, z: 2 }
     const half = Math.tan((camera.fov * Math.PI) / 360)
-    const aspect = canvas.clientWidth / height()
+    const aspect = width() / height()
     return { x: local.x / -local.z / (half * aspect), y: local.y / -local.z / half, z: 0 }
   }
 
@@ -261,7 +285,7 @@ export function attachNavigation(
   }
 
   const startDrag = (kind: Gesture, event: PointerEvent): void => {
-    const bounds = canvas.getBoundingClientRect()
+    const bounds = box()
     drag = {
       kind,
       pointerId: event.pointerId,
@@ -424,7 +448,12 @@ export function attachNavigation(
 
   const onPointerDown = (event: PointerEvent): void => {
     if (playing() || navigating) return
-    if (event.pointerType === 'touch') return addFinger(event)
+    // A gesture starts over the editor's eye; a pinch's second finger may land beside it.
+    if (event.pointerType === 'touch') {
+      if (touches.size > 0 || inView(event)) addFinger(event)
+      return
+    }
+    if (!inView(event)) return
     // The middle button would start the browser's autoscroll.
     if (event.button === 1) event.preventDefault()
     press(event)
@@ -468,7 +497,7 @@ export function attachNavigation(
   // —— Wheel —————————————————————————————————————————————————————————————————————————
 
   const aimWheel = (event: WheelEvent): WheelAim => {
-    const bounds = canvas.getBoundingClientRect()
+    const bounds = box()
     const x = event.clientX - bounds.left
     const y = event.clientY - bounds.top
     const ray = rayAt(x, y)
@@ -485,7 +514,9 @@ export function attachNavigation(
   }
 
   const onWheel = (event: WheelEvent): void => {
-    if (playing()) return
+    // In flight the wheel sets the speed wherever the pointer rests; otherwise it zooms the view
+    // under it, the editor's eye only over its own rectangle.
+    if (playing() || !(navigating || flight || inView(event))) return
     event.preventDefault()
     const notches = notchesOf(event.deltaY, event.deltaMode)
     // The wheel means speed in the walk mode and under the flying right button.
@@ -548,7 +579,7 @@ export function attachNavigation(
     const two = twoFingers()
     if (two) pinch = pinchReading(two)
     else {
-      const bounds = canvas.getBoundingClientRect()
+      const bounds = box()
       drag = {
         kind: 'orbit',
         pointerId: id,

@@ -97,6 +97,8 @@ export function createFoliageView(
   canvas: HTMLCanvasElement,
   root: Object3D,
   scene: { load(url: string): Promise<Object3D> },
+  /** The world ray through a point of the canvas, as the view under it draws it (`quad.rayAt`). */
+  viewRay: (x: number, y: number) => ReturnType<Engine['canvasRay']>,
 ) {
   // The editor camera, as the viewport took it: the panes of the quad layout have their own.
   const main = world.camera
@@ -181,8 +183,7 @@ export function createFoliageView(
     return colliders.held
   }
 
-  const rayAt = (event: PointerEvent) =>
-    engine.canvasRay(world.camera, canvas, { x: event.offsetX, y: event.offsetY })
+  const rayAt = (event: PointerEvent) => viewRay(event.offsetX, event.offsetY)
 
   /**
    * Where the pointer meets the ground: a terrain, else the box, sphere, cylinder or plane actors
