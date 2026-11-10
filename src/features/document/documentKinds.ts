@@ -18,6 +18,7 @@ import {
 } from '@/features/code/codeModels'
 import { dataTableDocuments } from '@/features/dataTable/dataTableDocuments'
 import { hlodLayerDocuments } from '@/features/hlod/hlodLayerDocuments'
+import { physicsAssetDocuments } from '@/features/physics/physicsAssetDocuments'
 import { closeModelScene, moveModelScene, rereadModelScene } from '@/features/model/modelScene'
 import { rereadGui } from '@/features/gui/guiFiles'
 import { handsOff } from '@/features/image/actionSupport'
@@ -175,10 +176,21 @@ function fileFamilyKind<T>(
   documents: FileDocuments<T>,
   extra: Pick<DocumentKindSpec, 'readHolding'> = {},
 ): DocumentKindSpec {
+  return { ...madeFamilyKind(kind, documents, extra), creates: kind }
+}
+
+/**
+ * A kind held as forms that no « New » makes: made from another file of the project, as a model's
+ * physics asset is made from the model.
+ */
+function madeFamilyKind<T>(
+  kind: DocumentKind & AssetKind,
+  documents: FileDocuments<T>,
+  extra: Pick<DocumentKindSpec, 'readHolding'> = {},
+): DocumentKindSpec {
   const entries = () => documents.useEntries.getState().entries
   return {
     opens: [kind],
-    creates: kind,
     action: `${kind}.save`,
     discard: path => documents.forget(path),
     held: () => Object.keys(entries()),
@@ -374,6 +386,7 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
   dataTable: fileFamilyKind('dataTable', dataTableDocuments),
   skybox: fileFamilyKind('skybox', skyboxDocuments),
   hlodLayer: fileFamilyKind('hlodLayer', hlodLayerDocuments),
+  physicsAsset: madeFamilyKind('physicsAsset', physicsAssetDocuments),
   // A sound's edits are written by « Appliquer », or as a new file where the source cannot be. A
   // take stores no path, and no game reads it: what is heard is the file.
   audio: {

@@ -55,7 +55,8 @@
       "other": "ملف",
       "project": "مشروع",
       "skybox": "صندوق السماء",
-      "hlodLayer": "طبقة HLOD"
+      "hlodLayer": "طبقة HLOD",
+      "physicsAsset": "أصل فيزيائي"
     },
     "trashEmpty": "المهملات فارغة.",
     "menu": {

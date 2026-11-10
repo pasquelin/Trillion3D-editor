@@ -8,6 +8,7 @@ import {
   mdiGamepadVariantOutline,
   mdiImageOutline,
   mdiLayersTripleOutline,
+  mdiHumanHandsup,
   mdiMovieOpenOutline,
   mdiPanoramaVariantOutline,
   mdiRun,
@@ -57,6 +58,7 @@ export const KIND_ICON: Record<AssetKind, string> = {
   skybox: mdiPanoramaVariantOutline,
   // Stacked layers: each layer builds the one above it, farther.
   hlodLayer: mdiLayersTripleOutline,
+  physicsAsset: mdiHumanHandsup,
   other: mdiFileOutline,
 }
 
@@ -85,6 +87,7 @@ export const KIND_INK: Record<AssetKind, string> = {
   skybox: 'text-domain-skyboxes',
   // The models' hue: a layer is the stand-in of the models it gathers.
   hlodLayer: 'text-domain-model',
+  physicsAsset: 'text-domain-model',
   other: 'text-muted',
 }
 

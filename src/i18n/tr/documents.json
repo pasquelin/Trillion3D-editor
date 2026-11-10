@@ -19,7 +19,8 @@
       "dataTable": "Veri tablosu",
       "skybox": "Gökyüzü",
       "model": "3B model",
-      "hlodLayer": "HLOD katmanı"
+      "hlodLayer": "HLOD katmanı",
+      "physicsAsset": "Fizik varlığı"
     },
     "model": {
       "reading": "Model okunuyor…",

@@ -55,7 +55,8 @@
       "other": "File",
       "project": "Progetto",
       "skybox": "Skybox",
-      "hlodLayer": "Strato HLOD"
+      "hlodLayer": "Strato HLOD",
+      "physicsAsset": "Asset fisico"
     },
     "trashEmpty": "Il cestino è vuoto.",
     "menu": {

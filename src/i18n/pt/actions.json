@@ -676,6 +676,16 @@
       "undo": "Desfazer na camada HLOD",
       "redo": "Refazer na camada HLOD",
       "createChain": "Criar uma cadeia HLOD completa"
+    },
+    "physicsAsset": {
+      "create": "Criar um asset físico",
+      "list": "Listar os assets físicos",
+      "get": "Ler um asset físico",
+      "setPart": "Ajustar uma parte de um asset físico",
+      "removePart": "Remover uma parte de um asset físico",
+      "save": "Salvar um asset físico",
+      "undo": "Desfazer em um asset físico",
+      "redo": "Refazer em um asset físico"
     }
   }
 }

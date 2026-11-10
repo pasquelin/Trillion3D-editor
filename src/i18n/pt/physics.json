@@ -1,0 +1,31 @@
+{
+  "physics": {
+    "document": {
+      "loading": "Lendo o asset físico…",
+      "loadFailed": "O asset físico não pôde ser lido.",
+      "invalid": "Este arquivo não é um asset físico válido: o JSON dele diz o motivo.",
+      "writeFailed": "O asset físico não pôde ser salvo.",
+      "label": "O modelo e o seu ragdoll: um clique escolhe uma parte, a cápsula dela ou o cone da sua articulação.",
+      "tools": "Ferramentas do asset físico",
+      "simulate": "Simular",
+      "simulateHint": "Solte o corpo: ele cai no chão com as suas cápsulas e articulações, como no jogo. Clique de novo para congelá-lo.",
+      "step": "Próximo quadro",
+      "stepHint": "Reproduz um único quadro da simulação, com o mundo em pausa: para acompanhar uma queda passo a passo.",
+      "reset": "Redefinir",
+      "resetHint": "Devolve o corpo à pose de animação, imóvel, e interrompe a simulação.",
+      "frame": "Enquadrar",
+      "frameHint": "Reenquadra a câmera em todo o modelo."
+    },
+    "details": {
+      "parts": "Partes",
+      "partsDescription": "Uma parte por osso que conta, da raiz para as extremidades: a cápsula dela (o corpo) e a articulação que a liga ao pai (a restrição). Escolha uma aqui ou na vista.",
+      "empty": "Nenhuma parte: o ragdoll não tem nada para simular.",
+      "remove": "Remover a parte",
+      "removeHint": "Remove a parte escolhida e todas as que dependem dela. A raiz permanece.",
+      "partName": "{{role}} · {{side}} (osso {{bone}})",
+      "partDescription": "A cápsula desta parte e a sua articulação, os próprios campos do motor. Um valor fora dos limites é recusado.",
+      "problem": "{{field}}: {{message}}",
+      "pickHint": "Escolha uma parte na lista ou clique na cápsula dela na vista para ajustar o corpo e a articulação."
+    }
+  }
+}

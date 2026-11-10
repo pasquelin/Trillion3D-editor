@@ -1,0 +1,31 @@
+{
+  "physics": {
+    "document": {
+      "loading": "Membaca aset fisika…",
+      "loadFailed": "Aset fisika tidak dapat dibaca.",
+      "invalid": "Berkas ini bukan aset fisika yang valid: JSON-nya menjelaskan alasannya.",
+      "writeFailed": "Aset fisika tidak dapat disimpan.",
+      "label": "Model dan ragdoll-nya: satu klik memilih bagian, kapsulnya, atau kerucut sendinya.",
+      "tools": "Alat aset fisika",
+      "simulate": "Simulasikan",
+      "simulateHint": "Melepaskan tubuh: ia jatuh ke lantai dengan kapsul dan sendinya, seperti saat bermain. Klik lagi untuk membekukannya.",
+      "step": "Bingkai berikutnya",
+      "stepHint": "Memutar satu bingkai simulasi, dunia dijeda: untuk mengikuti jatuhnya langkah demi langkah.",
+      "reset": "Atur ulang",
+      "resetHint": "Mengembalikan tubuh ke pose animasinya, diam, dan menghentikan simulasi.",
+      "frame": "Bingkai",
+      "frameHint": "Membingkai ulang kamera pada seluruh model."
+    },
+    "details": {
+      "parts": "Bagian",
+      "partsDescription": "Satu bagian untuk setiap tulang yang dihitung, dari akar ke ujung: kapsulnya (tubuh) dan sendi yang menghubungkannya ke induknya (batasan). Pilih salah satu di sini atau di tampilan.",
+      "empty": "Tidak ada bagian: ragdoll tidak punya yang perlu disimulasikan.",
+      "remove": "Hapus bagian",
+      "removeHint": "Menghapus bagian yang dipilih dan semua bagian yang menggantung darinya. Akar tetap ada.",
+      "partName": "{{role}} · {{side}} (tulang {{bone}})",
+      "partDescription": "Kapsul bagian ini dan sendinya, bidang milik mesin itu sendiri. Nilai di luar batasnya ditolak.",
+      "problem": "{{field}}: {{message}}",
+      "pickHint": "Pilih bagian dalam daftar atau klik kapsulnya di tampilan untuk mengatur tubuh dan sendinya."
+    }
+  }
+}

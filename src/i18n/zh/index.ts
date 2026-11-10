@@ -25,6 +25,7 @@ import type * as frMaterial from '../fr/material.json'
 import type * as frMenus from '../fr/menus.json'
 import type * as frPanels from '../fr/panels.json'
 import type * as frParticles from '../fr/particles.json'
+import type * as frPhysics from '../fr/physics.json'
 import type * as frPlay from '../fr/play.json'
 import type * as frProject from '../fr/project.json'
 import type * as frRagdoll from '../fr/ragdoll.json'
@@ -60,6 +61,7 @@ import material from './material.json'
 import menus from './menus.json'
 import panels from './panels.json'
 import particles from './particles.json'
+import physics from './physics.json'
 import play from './play.json'
 import project from './project.json'
 import ragdoll from './ragdoll.json'
@@ -105,6 +107,7 @@ export const zh = {
   ...(menus satisfies Section<keyof typeof frMenus>),
   ...(panels satisfies Section<keyof typeof frPanels>),
   ...(particles satisfies Section<keyof typeof frParticles>),
+  ...(physics satisfies Section<keyof typeof frPhysics>),
   ...(play satisfies Section<keyof typeof frPlay>),
   ...(project satisfies Section<keyof typeof frProject>),
   ...(ragdoll satisfies Section<keyof typeof frRagdoll>),

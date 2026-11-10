@@ -676,6 +676,16 @@
       "undo": "Hoàn tác trong lớp HLOD",
       "redo": "Làm lại trong lớp HLOD",
       "createChain": "Tạo toàn bộ chuỗi HLOD"
+    },
+    "physicsAsset": {
+      "create": "Tạo tài nguyên vật lý",
+      "list": "Liệt kê các tài nguyên vật lý",
+      "get": "Đọc tài nguyên vật lý",
+      "setPart": "Chỉnh một phần của tài nguyên vật lý",
+      "removePart": "Xóa một phần của tài nguyên vật lý",
+      "save": "Lưu tài nguyên vật lý",
+      "undo": "Hoàn tác trong tài nguyên vật lý",
+      "redo": "Làm lại trong tài nguyên vật lý"
     }
   }
 }

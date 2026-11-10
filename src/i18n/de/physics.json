@@ -1,0 +1,31 @@
+{
+  "physics": {
+    "document": {
+      "loading": "Physik-Asset wird gelesen…",
+      "loadFailed": "Das Physik-Asset konnte nicht gelesen werden.",
+      "invalid": "Diese Datei ist kein gültiges Physik-Asset: Das JSON der Datei nennt den Grund.",
+      "writeFailed": "Das Physik-Asset konnte nicht gespeichert werden.",
+      "label": "Das Modell und sein Ragdoll: Ein Klick wählt einen Teil, seine Kapsel oder den Kegel seines Gelenks.",
+      "tools": "Werkzeuge des Physik-Assets",
+      "simulate": "Simulieren",
+      "simulateHint": "Lässt den Körper los: Er fällt mit seinen Kapseln und Gelenken auf den Boden, wie im Spiel. Erneut klicken, um ihn einzufrieren.",
+      "step": "Nächstes Bild",
+      "stepHint": "Spielt ein einziges Bild der Simulation ab, die Welt bleibt dabei angehalten: um einen Sturz Schritt für Schritt zu verfolgen.",
+      "reset": "Zurücksetzen",
+      "resetHint": "Setzt den Körper zurück in seine Animationspose, in Ruhe, und beendet die Simulation.",
+      "frame": "Einrahmen",
+      "frameHint": "Richtet die Kamera erneut auf das ganze Modell aus."
+    },
+    "details": {
+      "parts": "Teile",
+      "partsDescription": "Ein Teil pro Knochen, der zählt, von der Wurzel bis zu den Enden: seine Kapsel (der Körper) und das Gelenk, das ihn mit seinem übergeordneten Teil verbindet (der Constraint). Wählen Sie einen hier oder in der Ansicht.",
+      "empty": "Keine Teile: Das Ragdoll hat nichts zu simulieren.",
+      "remove": "Teil entfernen",
+      "removeHint": "Entfernt den gewählten Teil und alle Teile, die daran hängen. Die Wurzel bleibt.",
+      "partName": "{{role}} · {{side}} (Knochen {{bone}})",
+      "partDescription": "Die Kapsel dieses Teils und sein Gelenk, die eigenen Felder der Engine. Ein Wert außerhalb seiner Grenzen wird abgelehnt.",
+      "problem": "{{field}}: {{message}}",
+      "pickHint": "Wählen Sie einen Teil in der Liste oder klicken Sie in der Ansicht auf seine Kapsel, um seinen Körper und sein Gelenk einzustellen."
+    }
+  }
+}

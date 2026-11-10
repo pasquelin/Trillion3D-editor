@@ -6,7 +6,15 @@
       "on": "Simular a física",
       "onHint": "Ligado, o personagem recebe no jogo o ragdoll que a compilação do seu modelo ajustou (uma cápsula por osso, articulações limitadas). Um modelo compilado antes de a engine ajustar os ragdolls deve ser compilado de novo.",
       "reflexes": "Reflexos",
-      "reflexesDescription": "O que segura o corpo, como um personagem vivo: dá um passo para manter o equilíbrio, estende as mãos ao cair, protege a cabeça, levanta-se. Cada reflexo de 0 (desligado) a 1."
+      "reflexesDescription": "O que segura o corpo, como um personagem vivo: dá um passo para manter o equilíbrio, estende as mãos ao cair, protege a cabeça, levanta-se. Cada reflexo de 0 (desligado) a 1.",
+      "compiled": "O da compilação",
+      "missing": "{{name}} (não encontrado)",
+      "asset": "Asset físico",
+      "assetHint": "O ragdoll com que o personagem é feito no jogo: o que a compilação do modelo ajustou, ou um asset físico do projeto, ajustado parte por parte.",
+      "create": "Criar um asset físico",
+      "createHint": "Cria um asset físico a partir do ragdoll deste modelo, o dá a este personagem e o abre para ajustar as partes.",
+      "open": "Abrir o asset físico",
+      "openHint": "Abre o asset físico na aba: as partes, as cápsulas e as articulações."
     }
   }
 }

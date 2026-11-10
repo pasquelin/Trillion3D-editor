@@ -55,7 +55,8 @@
       "other": "File",
       "project": "Proyek",
       "skybox": "Skybox",
-      "hlodLayer": "Lapisan HLOD"
+      "hlodLayer": "Lapisan HLOD",
+      "physicsAsset": "Aset fisika"
     },
     "trashEmpty": "Tong sampah kosong.",
     "menu": {

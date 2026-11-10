@@ -1,0 +1,31 @@
+{
+  "physics": {
+    "document": {
+      "loading": "Reading the physics asset…",
+      "loadFailed": "The physics asset could not be read.",
+      "invalid": "This file is no valid physics asset: its JSON says why.",
+      "writeFailed": "The physics asset could not be saved.",
+      "label": "The model and its ragdoll: a click picks a part, its capsule or its joint’s cone.",
+      "tools": "Physics asset tools",
+      "simulate": "Simulate",
+      "simulateHint": "Lets the body go: it falls on the floor with its capsules and joints, as in play. Click again to freeze it.",
+      "step": "Next frame",
+      "stepHint": "Plays a single frame of the simulation, the world paused: to follow a fall step by step.",
+      "reset": "Reset",
+      "resetHint": "Puts the body back on its animation pose, at rest, and stops the simulation.",
+      "frame": "Frame",
+      "frameHint": "Frames the camera on the whole model again."
+    },
+    "details": {
+      "parts": "Parts",
+      "partsDescription": "One part per bone that counts, from the root out: its capsule (the body) and the joint tying it to its parent (the constraint). Pick one here or in the view.",
+      "empty": "No parts: the ragdoll has nothing to simulate.",
+      "remove": "Remove the part",
+      "removeHint": "Removes the picked part and every part hanging from it. The root stays.",
+      "partName": "{{role}} · {{side}} (bone {{bone}})",
+      "partDescription": "This part’s capsule and its joint, the engine’s own fields. A value out of its bounds is refused.",
+      "problem": "{{field}}: {{message}}",
+      "pickHint": "Pick a part in the list or click its capsule in the view to set its body and its joint."
+    }
+  }
+}

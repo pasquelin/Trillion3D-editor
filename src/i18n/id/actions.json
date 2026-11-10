@@ -676,6 +676,16 @@
       "undo": "Urungkan di lapisan HLOD",
       "redo": "Ulangi di lapisan HLOD",
       "createChain": "Buat rantai HLOD lengkap"
+    },
+    "physicsAsset": {
+      "create": "Buat aset fisika",
+      "list": "Daftar aset fisika",
+      "get": "Baca aset fisika",
+      "setPart": "Atur sebagian aset fisika",
+      "removePart": "Hapus sebagian aset fisika",
+      "save": "Simpan aset fisika",
+      "undo": "Batalkan di aset fisika",
+      "redo": "Ulangi di aset fisika"
     }
   }
 }

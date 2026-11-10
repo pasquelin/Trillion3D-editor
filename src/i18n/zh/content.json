@@ -55,7 +55,8 @@
       "other": "文件",
       "project": "项目",
       "skybox": "天空盒",
-      "hlodLayer": "HLOD 层"
+      "hlodLayer": "HLOD 层",
+      "physicsAsset": "物理资产"
     },
     "trashEmpty": "回收站是空的。",
     "menu": {

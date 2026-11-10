@@ -19,7 +19,8 @@
       "dataTable": "डेटा टेबल",
       "skybox": "आकाश",
       "model": "3D मॉडल",
-      "hlodLayer": "HLOD लेयर"
+      "hlodLayer": "HLOD लेयर",
+      "physicsAsset": "भौतिकी ऐसेट"
     },
     "model": {
       "reading": "मॉडल पढ़ा जा रहा है…",

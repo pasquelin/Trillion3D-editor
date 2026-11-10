@@ -55,7 +55,8 @@
       "other": "ファイル",
       "project": "プロジェクト",
       "skybox": "スカイボックス",
-      "hlodLayer": "HLODレイヤー"
+      "hlodLayer": "HLODレイヤー",
+      "physicsAsset": "物理アセット"
     },
     "trashEmpty": "ゴミ箱は空です。",
     "menu": {

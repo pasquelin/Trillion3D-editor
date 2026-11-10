@@ -92,6 +92,7 @@ export type PanelRequirement =
   | 'materialGraph'
   | 'materialInstance'
   | 'particleSystem'
+  | 'physicsAsset'
   | 'dataTable'
   | 'skybox'
   | 'pictureDocument'
@@ -205,6 +206,13 @@ const PANEL_PLACEMENTS: readonly PanelPlacement[] = [
     zone: 'right',
     slot: 'primary',
     requires: 'particleSystem',
+  },
+  // A physics asset's: the column whole, its parts and the picked one's body and joint.
+  {
+    id: 'details',
+    zone: 'right',
+    slot: 'primary',
+    requires: 'physicsAsset',
   },
   // A data table's: the column whole, the picked row and the columns; the rows are the centre.
   {
@@ -403,6 +411,7 @@ export function meets(requires: PanelRequirement | undefined, state: PanelState)
   if (requires === 'materialGraph') return kind === 'material' && !instance
   if (requires === 'materialInstance') return kind === 'material' && instance
   if (requires === 'particleSystem') return kind === 'particleSystem'
+  if (requires === 'physicsAsset') return kind === 'physicsAsset'
   if (requires === 'dataTable') return kind === 'dataTable'
   if (requires === 'skybox') return kind === 'skybox'
   if (requires === 'pictureDocument') return state.picture === true
@@ -456,6 +465,7 @@ const REFUSAL_WORDS: Record<PanelRequirement, string> = {
   materialGraph: 'a material or a material function',
   materialInstance: 'a material instance',
   particleSystem: 'a particle system',
+  physicsAsset: 'a physics asset',
   dataTable: 'a data table',
   skybox: 'a sky',
   pictureDocument: `a picture (${PICTURE_KINDS})`,
@@ -591,6 +601,14 @@ const PARTICLE_OPEN: OpenByZone<PanelId> = {
   bottomLeft: { primary: 'content' },
 }
 
+/** A physics asset's own arrangement: its model in the centre, Details beside it. */
+const PHYSICS_VIEW = 'physicsAsset'
+
+const PHYSICS_OPEN: OpenByZone<PanelId> = {
+  right: { primary: 'details' },
+  bottomLeft: { primary: 'content' },
+}
+
 /** A data table's own arrangement: its rows in the centre, Details beside them, nothing else open. */
 const DATA_TABLE_VIEW = 'dataTable'
 
@@ -655,6 +673,7 @@ const OPEN_BY_VIEW: Readonly<Record<string, OpenByZone<PanelId>>> = {
   [START_VIEW]: START_OPEN,
   [MATERIAL_VIEW]: MATERIAL_OPEN,
   [PARTICLE_VIEW]: PARTICLE_OPEN,
+  [PHYSICS_VIEW]: PHYSICS_OPEN,
   [DATA_TABLE_VIEW]: DATA_TABLE_OPEN,
   [SKYBOX_VIEW]: SKYBOX_OPEN,
   ...Object.fromEntries(FILE_VIEWS.map(view => [view, FILE_OPEN])),
@@ -734,6 +753,7 @@ const DOCUMENT_VIEWS: readonly string[] = [
   START_VIEW,
   MATERIAL_VIEW,
   PARTICLE_VIEW,
+  PHYSICS_VIEW,
   DATA_TABLE_VIEW,
   SKYBOX_VIEW,
   ...FILE_VIEWS,
@@ -743,6 +763,7 @@ function documentView({ documentKind: kind }: PanelState): string {
   if (kind === null) return START_VIEW
   if (kind === 'material') return MATERIAL_VIEW
   if (kind === 'particleSystem') return PARTICLE_VIEW
+  if (kind === 'physicsAsset') return PHYSICS_VIEW
   if (kind === 'dataTable') return DATA_TABLE_VIEW
   if (kind === 'skybox') return SKYBOX_VIEW
   return FILE_VIEWS.includes(kind) ? kind : DEFAULT_VIEW

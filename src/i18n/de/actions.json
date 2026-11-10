@@ -676,6 +676,16 @@
       "undo": "Rückgängig im HLOD-Layer",
       "redo": "Wiederholen im HLOD-Layer",
       "createChain": "Eine vollständige HLOD-Kette erstellen"
+    },
+    "physicsAsset": {
+      "create": "Physik-Asset erstellen",
+      "list": "Physik-Assets auflisten",
+      "get": "Physik-Asset lesen",
+      "setPart": "Einen Teil eines Physik-Assets einstellen",
+      "removePart": "Einen Teil eines Physik-Assets entfernen",
+      "save": "Physik-Asset speichern",
+      "undo": "Rückgängig machen in einem Physik-Asset",
+      "redo": "Wiederherstellen in einem Physik-Asset"
     }
   }
 }

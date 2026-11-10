@@ -55,7 +55,8 @@
       "other": "파일",
       "project": "프로젝트",
       "skybox": "스카이박스",
-      "hlodLayer": "HLOD 레이어"
+      "hlodLayer": "HLOD 레이어",
+      "physicsAsset": "피직스 에셋"
     },
     "trashEmpty": "휴지통이 비어 있습니다.",
     "menu": {

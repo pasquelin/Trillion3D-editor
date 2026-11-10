@@ -1,0 +1,31 @@
+{
+  "physics": {
+    "document": {
+      "loading": "Lettura dell’asset fisico…",
+      "loadFailed": "Non è stato possibile leggere l’asset fisico.",
+      "invalid": "Questo file non è un asset fisico valido: il suo JSON spiega perché.",
+      "writeFailed": "Non è stato possibile salvare l’asset fisico.",
+      "label": "Il modello e il suo ragdoll: un clic sceglie una parte, la sua capsula o il cono del suo giunto.",
+      "tools": "Strumenti dell’asset fisico",
+      "simulate": "Simula",
+      "simulateHint": "Lascia andare il corpo: cade sul pavimento con le sue capsule e i suoi giunti, come nel gioco. Fai clic di nuovo per fermarlo.",
+      "step": "Fotogramma successivo",
+      "stepHint": "Riproduce un solo fotogramma della simulazione, con il mondo in pausa: per seguire una caduta passo dopo passo.",
+      "reset": "Reimposta",
+      "resetHint": "Riporta il corpo sulla sua posa di animazione, fermo, e interrompe la simulazione.",
+      "frame": "Inquadra",
+      "frameHint": "Inquadra di nuovo la camera sull’intero modello."
+    },
+    "details": {
+      "parts": "Parti",
+      "partsDescription": "Una parte per ogni osso che conta, dalla radice verso le estremità: la sua capsula (il corpo) e il giunto che la collega al suo genitore (il vincolo). Sceglierne una qui o nella vista.",
+      "empty": "Nessuna parte: il ragdoll non ha niente da simulare.",
+      "remove": "Rimuovi la parte",
+      "removeHint": "Rimuove la parte scelta e tutte quelle che ne dipendono. La radice resta.",
+      "partName": "{{role}} · {{side}} (osso {{bone}})",
+      "partDescription": "La capsula di questa parte e il suo giunto, i campi stessi del motore. Un valore fuori dai suoi limiti viene rifiutato.",
+      "problem": "{{field}}: {{message}}",
+      "pickHint": "Scegli una parte nell’elenco o fai clic sulla sua capsula nella vista per regolare il suo corpo e il suo giunto."
+    }
+  }
+}

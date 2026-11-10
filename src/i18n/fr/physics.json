@@ -1,0 +1,31 @@
+{
+  "physics": {
+    "document": {
+      "loading": "Lecture de l’asset physique…",
+      "loadFailed": "L’asset physique n’a pas pu être lu.",
+      "invalid": "Ce fichier n’est pas un asset physique valide : son JSON le dit.",
+      "writeFailed": "L’asset physique n’a pas pu être enregistré.",
+      "label": "Le modèle et son ragdoll : un clic choisit une partie, sa capsule ou le cône de son articulation.",
+      "tools": "Outils de l’asset physique",
+      "simulate": "Simuler",
+      "simulateHint": "Lâche le corps : il tombe sur le sol avec ses capsules et ses articulations, comme en jeu. Cliquez de nouveau pour le figer.",
+      "step": "Image suivante",
+      "stepHint": "Joue une seule image de la simulation, le monde en pause : pour suivre une chute pas à pas.",
+      "reset": "Réinitialiser",
+      "resetHint": "Remet le corps sur sa pose d’animation, immobile, et arrête la simulation.",
+      "frame": "Cadrer",
+      "frameHint": "Recadre la caméra sur tout le modèle."
+    },
+    "details": {
+      "parts": "Parties",
+      "partsDescription": "Une partie par os qui compte, de la racine vers les extrémités : sa capsule (le corps) et l’articulation qui la relie à sa parente (la contrainte). Choisissez-en une ici ou dans la vue.",
+      "empty": "Aucune partie : le ragdoll n’a rien à simuler.",
+      "remove": "Supprimer la partie",
+      "removeHint": "Supprime la partie choisie et toutes celles qui en pendent. La racine reste.",
+      "partName": "{{role}} · {{side}} (os {{bone}})",
+      "partDescription": "La capsule de cette partie et son articulation, les champs mêmes du moteur. Une valeur hors de ses bornes est refusée.",
+      "problem": "{{field}} : {{message}}",
+      "pickHint": "Choisissez une partie dans la liste ou cliquez sa capsule dans la vue pour régler son corps et son articulation."
+    }
+  }
+}

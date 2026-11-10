@@ -55,7 +55,8 @@
       "other": "Arquivo",
       "project": "Projeto",
       "skybox": "Skybox",
-      "hlodLayer": "Camada HLOD"
+      "hlodLayer": "Camada HLOD",
+      "physicsAsset": "Asset físico"
     },
     "trashEmpty": "A lixeira está vazia.",
     "menu": {

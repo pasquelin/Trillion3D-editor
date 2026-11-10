@@ -353,6 +353,7 @@ export async function startSession(host: SessionHost, level: Level): Promise<Ses
   })
   const ragdolls = createRagdolls({
     log,
+    read: path => host.assets.read(path),
     emit: (event, data) => api.game.emit(event, data),
     models,
   })

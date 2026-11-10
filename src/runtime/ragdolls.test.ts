@@ -58,6 +58,7 @@ describe("the game's ragdolls", () => {
     const actor = hero({ mode: 'active', strength: 2 })
     const ragdolls = createRagdolls({
       log: vi.fn(),
+      read: vi.fn(),
       emit: vi.fn(),
       models: [{ actor, object: place.group }],
     })
@@ -72,12 +73,53 @@ describe("the game's ragdolls", () => {
     expect(ragdolls.control(actor.id)?.mode).toBe('active')
   })
 
+  it('makes it of the physics asset the actor names, in place of the compiled one', async () => {
+    const { ragdoll } = fakeRagdoll()
+    const place = scene(Promise.resolve(ragdoll))
+    place.load()
+    const parts = [{ bone: 0, parent: -1, role: 'pelvis', side: 0 }]
+    const read = vi.fn(async () => ({
+      format: 'trillion3d.physicsAsset',
+      version: 1,
+      model: 'Models/Hero/manifest.json',
+      parts: parts.map(part => ({
+        ...part,
+        center: [0, 0, 0],
+        rotation: [0, 0, 0, 1],
+        radius: 0.1,
+        halfHeight: 0.1,
+        mass: 10,
+        joint: {
+          position: [0, 0, 0],
+          twistAxis: [0, 1, 0],
+          planeAxis: [1, 0, 0],
+          normalHalfCone: 0.5,
+          planeHalfCone: 0.5,
+          twistMin: -0.5,
+          twistMax: 0.5,
+        },
+      })),
+    }))
+    const actor = { ...hero({}), physicsAsset: 'Models/Hero.physics.json' }
+    const ragdolls = createRagdolls({
+      log: vi.fn(),
+      read,
+      emit: vi.fn(),
+      models: [{ actor, object: place.group }],
+    })
+    ragdolls.step()
+    await settle()
+    expect(read).toHaveBeenCalledWith('Models/Hero.physics.json')
+    expect(place.model.ragdoll).toHaveBeenCalledWith({ parts: expect.any(Array) })
+  })
+
   it('asks nothing of a model whose ragdoll is off', () => {
     const place = scene(Promise.resolve(fakeRagdoll().ragdoll))
     place.load()
     const actor = hero()
     const ragdolls = createRagdolls({
       log: vi.fn(),
+      read: vi.fn(),
       emit: vi.fn(),
       models: [{ actor, object: place.group }],
     })
@@ -94,6 +136,7 @@ describe("the game's ragdolls", () => {
     const actor = hero({})
     const ragdolls = createRagdolls({
       log: vi.fn(),
+      read: vi.fn(),
       emit,
       models: [{ actor, object: place.group }],
     })
@@ -119,6 +162,7 @@ describe("the game's ragdolls", () => {
     slow.load()
     const ragdolls = createRagdolls({
       log,
+      read: vi.fn(),
       emit: vi.fn(),
       models: [
         { actor: hero({}), object: refused.group },

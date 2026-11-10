@@ -200,6 +200,8 @@ export function checkValue(schema: FieldSchema, value: unknown): string | null {
     if (schema.type === 'integer' && !Number.isInteger(value)) return 'must be a whole number'
     if (schema.minimum !== undefined && value < schema.minimum)
       return `must be at least ${schema.minimum}`
+    if (schema.exclusiveMinimum !== undefined && value <= schema.exclusiveMinimum)
+      return `must be above ${schema.exclusiveMinimum}`
     if (schema.maximum !== undefined && value > schema.maximum)
       return `must be at most ${schema.maximum}`
     return null

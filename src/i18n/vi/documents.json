@@ -19,7 +19,8 @@
       "dataTable": "Bảng dữ liệu",
       "skybox": "Bầu trời",
       "model": "Mô hình 3D",
-      "hlodLayer": "Lớp HLOD"
+      "hlodLayer": "Lớp HLOD",
+      "physicsAsset": "Tài nguyên vật lý"
     },
     "model": {
       "reading": "Đang đọc mô hình…",

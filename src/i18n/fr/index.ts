@@ -24,6 +24,7 @@ import material from './material.json'
 import menus from './menus.json'
 import panels from './panels.json'
 import particles from './particles.json'
+import physics from './physics.json'
 import play from './play.json'
 import project from './project.json'
 import ragdoll from './ragdoll.json'
@@ -69,6 +70,7 @@ export const fr = {
   ...menus,
   ...panels,
   ...particles,
+  ...physics,
   ...play,
   ...project,
   ...ragdoll,

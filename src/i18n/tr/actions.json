@@ -676,6 +676,16 @@
       "undo": "HLOD katmanında geri al",
       "redo": "HLOD katmanında yinele",
       "createChain": "Tam bir HLOD zinciri oluştur"
+    },
+    "physicsAsset": {
+      "create": "Fizik varlığı oluştur",
+      "list": "Fizik varlıklarını listele",
+      "get": "Fizik varlığını oku",
+      "setPart": "Fizik varlığının bir parçasını ayarla",
+      "removePart": "Fizik varlığının bir parçasını sil",
+      "save": "Fizik varlığını kaydet",
+      "undo": "Fizik varlığında geri al",
+      "redo": "Fizik varlığında yinele"
     }
   }
 }

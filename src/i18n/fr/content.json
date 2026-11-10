@@ -55,7 +55,8 @@
       "other": "Fichier",
       "project": "Projet",
       "skybox": "Skybox",
-      "hlodLayer": "Couche HLOD"
+      "hlodLayer": "Couche HLOD",
+      "physicsAsset": "Asset physique"
     },
     "trashEmpty": "La corbeille est vide.",
     "menu": {

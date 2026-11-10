@@ -55,7 +55,8 @@
       "other": "Datei",
       "project": "Projekt",
       "skybox": "Skybox",
-      "hlodLayer": "HLOD-Layer"
+      "hlodLayer": "HLOD-Layer",
+      "physicsAsset": "Physik-Asset"
     },
     "trashEmpty": "Der Papierkorb ist leer.",
     "menu": {

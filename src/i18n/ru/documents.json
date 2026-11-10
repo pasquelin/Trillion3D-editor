@@ -19,7 +19,8 @@
       "dataTable": "Таблица данных",
       "skybox": "Небо",
       "model": "3D-модель",
-      "hlodLayer": "Слой HLOD"
+      "hlodLayer": "Слой HLOD",
+      "physicsAsset": "Физический ресурс"
     },
     "model": {
       "reading": "Чтение модели…",

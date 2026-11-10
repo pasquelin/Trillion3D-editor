@@ -58,6 +58,8 @@ function glyphOf(documentId: string, t: TFunction): TabGlyph | null {
       return { icon, label: t('documents.kinds.skybox') }
     case 'hlodLayer':
       return { icon, label: t('documents.kinds.hlodLayer') }
+    case 'physicsAsset':
+      return { icon, label: t('documents.kinds.physicsAsset') }
     case 'audio':
       return { icon, label: t('documents.kinds.audio') }
     case 'character':

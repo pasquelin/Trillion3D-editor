@@ -55,7 +55,8 @@
       "other": "Archivo",
       "project": "Proyecto",
       "skybox": "Skybox",
-      "hlodLayer": "Capa HLOD"
+      "hlodLayer": "Capa HLOD",
+      "physicsAsset": "Recurso físico"
     },
     "trashEmpty": "La papelera está vacía.",
     "menu": {

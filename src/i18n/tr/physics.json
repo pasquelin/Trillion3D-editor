@@ -1,0 +1,31 @@
+{
+  "physics": {
+    "document": {
+      "loading": "Fizik varlığı okunuyor…",
+      "loadFailed": "Fizik varlığı okunamadı.",
+      "invalid": "Bu dosya geçerli bir fizik varlığı değil: nedeni JSON’unda yazıyor.",
+      "writeFailed": "Fizik varlığı kaydedilemedi.",
+      "label": "Model ve ragdoll’u: bir tıklama bir parçayı, kapsülünü ya da eklemin konisini seçer.",
+      "tools": "Fizik varlığı araçları",
+      "simulate": "Simüle et",
+      "simulateHint": "Gövdeyi serbest bırakır: oyundaki gibi kapsülleri ve eklemleriyle zemine düşer. Dondurmak için yeniden tıklayın.",
+      "step": "Sonraki kare",
+      "stepHint": "Simülasyonun tek bir karesini oynatır, dünya duraklatılmış halde: bir düşüşü adım adım izlemek için.",
+      "reset": "Sıfırla",
+      "resetHint": "Gövdeyi animasyon pozuna geri koyar, hareketsiz hâle getirir ve simülasyonu durdurur.",
+      "frame": "Çerçevele",
+      "frameHint": "Kamerayı tüm model üzerinde yeniden çerçeveler."
+    },
+    "details": {
+      "parts": "Parçalar",
+      "partsDescription": "Sayılan her kemik için bir parça, kökten uçlara doğru: kapsülü (gövde) ve onu üstündekine bağlayan eklem (kısıtlama). Birini burada ya da görünümde seçin.",
+      "empty": "Parça yok: ragdoll’un simüle edecek bir şeyi yok.",
+      "remove": "Parçayı sil",
+      "removeHint": "Seçilen parçayı ve ondan sarkan tüm parçaları siler. Kök kalır.",
+      "partName": "{{role}} · {{side}} (kemik {{bone}})",
+      "partDescription": "Bu parçanın kapsülü ve eklemi, motorun kendi alanları. Sınırların dışındaki bir değer reddedilir.",
+      "problem": "{{field}}: {{message}}",
+      "pickHint": "Gövdesini ve eklemini ayarlamak için listeden bir parça seçin ya da görünümde kapsülüne tıklayın."
+    }
+  }
+}

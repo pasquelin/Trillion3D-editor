@@ -19,7 +19,8 @@
       "dataTable": "Tabla de datos",
       "skybox": "Cielo",
       "model": "Modelo 3D",
-      "hlodLayer": "Capa HLOD"
+      "hlodLayer": "Capa HLOD",
+      "physicsAsset": "Recurso físico"
     },
     "model": {
       "reading": "Lectura del modelo…",
