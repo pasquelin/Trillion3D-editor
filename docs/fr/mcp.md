@@ -9,7 +9,10 @@ agent ──MCP──▶ pont (127.0.0.1:5198) ──WebSocket──▶ page de 
 ```
 
 Le pont n’écoute que sur l’interface locale (loopback). La page de l’éditeur s’y connecte seule
-et réessaie discrètement ; la barre d’état affiche **IA connectée** une fois reliée.
+et réessaie discrètement ; la barre d’état affiche **IA connectée** une fois reliée. Sans pont, le
+navigateur note chaque essai manqué dans sa console : un clic sur l’état IA de la barre d’état,
+puis décocher **Connecter Claude** (le même choix que Réglages › Point d’entrée (MCP)), et la page
+cesse de chercher. Recoché, elle cherche de nouveau, tout de suite.
 
 ## 1. Lancer l’éditeur et le pont
 

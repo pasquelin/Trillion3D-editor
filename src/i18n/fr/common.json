@@ -28,11 +28,14 @@
     "bridge": {
       "off": "IA non connectée",
       "connecting": "Connexion au pont MCP…",
-      "connected": "IA connectée"
+      "connected": "IA connectée",
+      "disabled": "IA : pont coupé"
     },
     "bridgeOpen": "État de la connexion IA",
     "bridgeOpenHint": "Montre l’état du pont MCP et la dernière action de l’IA",
     "bridgeLooking": "Recherche du pont MCP sur cet ordinateur…",
+    "bridgeStopped": "L’éditeur ne cherche pas le pont MCP : aucune IA ne peut le piloter.",
+    "bridgeSwitchHint": "Coché, l’éditeur cherche le pont MCP sur cet ordinateur, tout de suite puis chaque fois que vous revenez sur l’onglet. Décoché, il arrête de le chercher : plus de connexion en échec dans la console du navigateur. Le même réglage que Réglages › Point d’entrée (MCP).",
     "lastAction": "Dernière action de l’IA : {{action}}, {{when}}",
     "noAction": "L’IA n’a encore rien fait dans cet onglet.",
     "readoutFps": "{{fps}} FPS",

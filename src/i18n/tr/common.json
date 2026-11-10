@@ -28,11 +28,14 @@
     "bridge": {
       "off": "Bağlı yapay zekâ yok",
       "connecting": "MCP köprüsüne bağlanılıyor…",
-      "connected": "Yapay zekâ bağlı"
+      "connected": "Yapay zekâ bağlı",
+      "disabled": "Yapay zekâ: köprü kapalı"
     },
     "bridgeOpen": "Yapay zekâ bağlantı durumu",
     "bridgeOpenHint": "MCP köprüsünün durumunu ve yapay zekânın son eylemini gösterir",
     "bridgeLooking": "Bu bilgisayarda MCP köprüsü aranıyor…",
+    "bridgeStopped": "Editör MCP köprüsünü aramıyor: hiçbir yapay zekâ onu yönetemez.",
+    "bridgeSwitchHint": "Açıkken editör bu bilgisayardaki MCP köprüsünü hemen arar ve sekmeye her dönüşünüzde yeniden arar. Kapalıyken aramayı durdurur: tarayıcı konsolunda artık başarısız bağlantı olmaz. Ayarlar › Giriş yolu (MCP) ile aynı ayar.",
     "lastAction": "Yapay zekânın son eylemi: {{action}}, {{when}}",
     "noAction": "Yapay zekâ bu sekmede henüz bir şey yapmadı.",
     "readoutFps": "{{fps}} FPS",

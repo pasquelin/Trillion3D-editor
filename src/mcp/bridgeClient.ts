@@ -24,38 +24,52 @@ import {
 /**
  * The editor's side of the MCP bridge (`bridge/server.ts`): a WebSocket to the bridge on this
  * machine, kept open with a backoff, that runs each call an agent makes as an action. Without a
- * bridge it says so once in the Output Log and keeps trying quietly.
+ * bridge it says so once in the Output Log and keeps trying quietly, until « Connecter Claude » is
+ * turned off.
  */
 
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]'])
 const CHOICE_KEY = 't3d-editor.bridge'
 
-/** A page served from this machine (`pnpm dev`): its developer's, which always looks. */
+/** A page served from this machine (`pnpm dev`): its developer's, which looks unless told not to. */
 export const isLocalPage = () =>
   LOOPBACK.has(location.hostname) || location.hostname.endsWith('.localhost')
 
-/** « Connecter Claude » as this browser keeps it; held here too when storage refuses. */
-let chosen: boolean | null = null
+/** « Connecter Claude » as set this visit, held here only when storage refused to keep it. */
+let refused: boolean | undefined
+const choiceChanged = listeners()
 
-function storedChoice(): boolean {
-  return chosen ?? readStored(CHOICE_KEY) === 'on'
+/** « Connecter Claude » as the person set it, in this browser; null while they never did. */
+export function bridgeChoice(): boolean | null {
+  if (refused !== undefined) return refused
+  const stored = readStored(CHOICE_KEY)
+  return stored === 'on' ? true : stored === 'off' ? false : null
+}
+
+export const onBridgeChoice = choiceChanged.on
+
+/**
+ * Where nobody chose: a local page looks, and so does one that names a port (`?bridgePort=`). The
+ * published site does not: someone without Claude has nothing listening there, and the browser
+ * may ask them about the knock.
+ */
+export function bridgeByDefault(): boolean {
+  return isLocalPage() || new URLSearchParams(location.search).has('bridgePort')
+}
+
+/** Whether this page looks for a bridge on its visitor's machine: their choice, else the default. */
+export function bridgeWanted(): boolean {
+  return bridgeChoice() ?? bridgeByDefault()
 }
 
 /**
- * Whether this page looks for a bridge on its visitor's machine. A local page always does. On the
- * published site, only once the visitor turned on « Connecter Claude » (or named a port,
- * `?bridgePort=`): someone without Claude has nothing listening there, and the browser may ask
- * them about the knock.
+ * Turns « Connecter Claude » on or off for this site, in this browser, at once: on looks now, off
+ * closes the socket and stops every retry, so the browser logs no more failed connections.
  */
-export function bridgeWanted(): boolean {
-  return isLocalPage() || storedChoice() || new URLSearchParams(location.search).has('bridgePort')
-}
-
-/** Turns « Connecter Claude » on or off for this site, in this browser, at once. */
 export function setBridgeWanted(on: boolean): void {
-  chosen = on
-  writeStored(CHOICE_KEY, on ? 'on' : null)
-  if (bridgeWanted()) startBridgeClient()
+  refused = writeStored(CHOICE_KEY, on ? 'on' : 'off') ? undefined : on
+  choiceChanged.emit()
+  if (on) startBridgeClient()
   else stopBridgeClient()
 }
 

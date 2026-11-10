@@ -27,14 +27,14 @@ export type SeenAxis = { axis: ViewAxis; x: number; y: number; toward: number }
 
 /**
  * The three axes turned into the frame of a camera turned by `turn` — it looks down its own −Z —,
- * the farthest first: drawn in that order, the nearest is drawn over the others.
+ * in X, Y, Z order: the readout sorts them with their other ends, by depth, to draw them.
  */
 export function axesSeenBy(turn: Quat): SeenAxis[] {
   const back = conjugate(turn)
   return VIEW_AXES.map(axis => {
     const seen = rotate(UNIT[axis], back)
     return { axis, x: seen.x, y: -seen.y, toward: seen.z }
-  }).sort((a, b) => a.toward - b.toward)
+  })
 }
 
 /** How far the gaze must lean off the vertical for its own heading to be read. */
@@ -55,7 +55,7 @@ export function headingOf(turn: Quat): { yaw: number; pitch: number } {
 }
 
 /** The camera's reading, each number already written for the reader's language. */
-export type CameraReading = { x: string; y: string; z: string; yaw: string; pitch: string }
+type CameraReading = { x: string; y: string; z: string; yaw: string; pitch: string }
 
 /** Rounded as shown, the sign of a zero dropped: a camera at rest never flickers « -0,00 ». */
 const shown = (value: number, digits: number): number => {

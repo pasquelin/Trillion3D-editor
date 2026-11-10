@@ -28,11 +28,14 @@
     "bridge": {
       "off": "AI tidak terhubung",
       "connecting": "Menghubungkan ke jembatan MCP…",
-      "connected": "AI terhubung"
+      "connected": "AI terhubung",
+      "disabled": "AI: jembatan mati"
     },
     "bridgeOpen": "Status koneksi AI",
     "bridgeOpenHint": "Menampilkan status jembatan MCP dan aksi terakhir AI",
     "bridgeLooking": "Mencari jembatan MCP di komputer ini…",
+    "bridgeStopped": "Editor tidak mencari jembatan MCP: tidak ada AI yang dapat mengendalikannya.",
+    "bridgeSwitchHint": "Dicentang, editor mencari jembatan MCP di komputer ini, segera dan setiap kali Anda kembali ke tab. Tidak dicentang, editor berhenti mencari: tidak ada lagi koneksi gagal di konsol browser. Pengaturan yang sama dengan Pengaturan › Titik masuk (MCP).",
     "lastAction": "Aksi AI terakhir: {{action}}, {{when}}",
     "noAction": "AI belum melakukan apa pun di tab ini.",
     "readoutFps": "{{fps}} FPS",

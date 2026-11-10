@@ -1,21 +1,13 @@
-import { mdiRobotOutline } from '@mdi/js'
 import { usePanels } from '@pasquelin/panels'
-import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/Button'
-import { StatusFlyout } from '@/components/StatusFlyout'
 import { STATUS_BUTTON } from '@/components/styles'
 import { UiIcon } from '@/components/UiIcon'
-import { onAction, type ActionEvent } from '@/core/actions/registry'
 import { cn } from '@/helpers/cn'
-import { timeAgo } from '@/helpers/relativeTime'
 import { HINT_TOP } from '@/helpers/tooltip'
-import { bridgeLink, onBridgeLink } from '@/mcp/bridgeClient'
 import { ActivityStatus } from '@/features/log/ActivityStatus'
-import { useEditorStore, type BridgeState } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
-import { COMMANDS } from './commands'
+import { BridgeStatus } from './BridgeStatus'
 import { Footer } from './Footer'
 import { JobsStatus } from './JobsStatus'
 import { panelSpec, type PanelId } from './panels'
@@ -77,90 +69,5 @@ function DrawerButton({ panel }: { panel: PanelId }) {
       <UiIcon path={spec.icon} size={12} />
       {t(spec.title)}
     </button>
-  )
-}
-
-const subscribeLink = (change: () => void) => onBridgeLink(() => change())
-
-/**
- * The AI connection, in the status line. Only where the page looks for a bridge: on the
- * published site, once « Connecter Claude » is on (Help › Connect an AI).
- */
-function BridgeStatus() {
-  const { t } = useTranslation()
-  const bridge = useEditorStore(state => state.bridge)
-  const activity = useEditorStore(state => state.agentActivity)
-  const [last, setLast] = useState<ActionEvent | null>(null)
-  // Bumped to close the panel: its button opens a modal, and the flyout would sit over it.
-  const [shut, setShut] = useState(0)
-
-  useEffect(
-    () =>
-      onAction(event => {
-        if (event.source === 'mcp' || event.source === 'webmcp') setLast(event)
-      }),
-    [],
-  )
-
-  if (bridge === 'disabled') return null
-
-  return (
-    <StatusFlyout
-      key={shut}
-      label={t('status.bridgeOpen')}
-      hint={t('status.bridgeOpenHint')}
-      face={
-        <>
-          <UiIcon path={mdiRobotOutline} size={12} />
-          <span className="max-w-48 truncate">{activity ?? t(`status.bridge.${bridge}`)}</span>
-        </>
-      }
-      panel={
-        <BridgePanel
-          bridge={bridge}
-          last={last}
-          onSetup={() => {
-            setShut(count => count + 1)
-            COMMANDS.mcpSetup()
-          }}
-        />
-      }
-    />
-  )
-}
-
-function BridgePanel({
-  bridge,
-  last,
-  onSetup,
-}: {
-  bridge: Exclude<BridgeState, 'disabled'>
-  last: ActionEvent | null
-  onSetup: () => void
-}) {
-  const { t, i18n } = useTranslation()
-  const link = useSyncExternalStore(subscribeLink, bridgeLink)
-  const state =
-    bridge === 'connected'
-      ? t('mcp.connected', { version: link?.version ?? '?' })
-      : bridge === 'connecting'
-        ? t('status.bridgeLooking')
-        : t('mcp.unavailable')
-
-  return (
-    <div className="text-tiny flex w-80 flex-col gap-2 p-2">
-      <p className="text-text">{state}</p>
-      <p className="text-muted">
-        {last
-          ? t('status.lastAction', {
-              action: last.name,
-              when: timeAgo(new Date(last.at).toISOString(), i18n.language),
-            })
-          : t('status.noAction')}
-      </p>
-      <Button className="self-start" {...HINT_TOP(t('menus.hints.mcpSetup'))} onClick={onSetup}>
-        {t('menus.items.mcpSetup')}
-      </Button>
-    </div>
   )
 }
