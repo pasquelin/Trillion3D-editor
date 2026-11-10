@@ -5,7 +5,6 @@ import { buildMaterialFile, type TextureShelf } from '@/runtime/materialFiles'
 import { editorAssets } from '@/vfs/projectUrls'
 import { capture, type CaptureLook, type CaptureStage } from './captureStage'
 import { THUMBNAIL_GROUND } from './thumbnailGround'
-import { framesDrawn, leftGround } from './thumbnailSettle'
 
 /**
  * The node previews: the value a node gives, drawn on a square — in the editor's out-of-sight
@@ -18,20 +17,12 @@ import { framesDrawn, leftGround } from './thumbnailSettle'
 const SIDE = 192
 /** The plane overfills the view a little, so no edge of it shows. */
 const PLANE = 1.3
-/**
- * A material swapped in is compiled while the world keeps drawing without it, and no event says
- * when it lands: from the tenth frame or so on a small graph, measured; more on a large one, and
- * after one, whatever is next. So the picture is read until it holds more than the ground.
- */
-const FRAMES_BETWEEN_READS = 6
-/** How long a value is waited for before its picture is given up. */
-const DRAWN_TIMEOUT_MS = 12_000
 /** The value as it is: no exposure brightening it, no display curve bending it. */
 const VALUE_LOOK: CaptureLook = { exposure: 1, toneMapping: 'none' }
 
 type Square = {
   plane: Mesh
-  /** What the plane wears between two previews: the ground, which reads as nothing drawn yet. */
+  /** What the plane wears between two previews: the ground, so a thumbnail's shot never shows it. */
   blank: Material
   /** The images the previews read, kept with the world: a texture node's downstream reads it once. */
   shelf: TextureShelf
@@ -69,16 +60,14 @@ export function nodePreview(file: MaterialFile, signal?: AbortSignal): Promise<s
     world.camera.position.set(0, 0, 1)
     world.camera.lookAt(0, 0, 0)
     try {
-      const until = performance.now() + DRAWN_TIMEOUT_MS
-      const size = { width: SIDE, height: SIDE }
-      const drawn = await leftGround(async () => {
-        if (signal?.aborted || performance.now() > until) return null
-        if (!(await framesDrawn(world, FRAMES_BETWEEN_READS))) return null
-        return (await engine.capture.buffer(world, size)).data
+      // The engine waits for the material's program, as for all the view draws, before it
+      // captures (`world.awaitPages`): one picture, the turn held until it is taken.
+      const blob = await engine.capture.surface(world, {
+        width: SIDE,
+        height: SIDE,
+        type: 'image/png',
       })
-      if (!drawn) return null
-      const blob = await engine.capture.surface(world, { ...size, type: 'image/png' })
-      return URL.createObjectURL(blob)
+      return signal?.aborted ? null : URL.createObjectURL(blob)
     } finally {
       plane.visible = false
       plane.material = blank

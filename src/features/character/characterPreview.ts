@@ -1,7 +1,7 @@
 import type { Action, Clip, Mixer, SceneMaterialPatch } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { createPreviewStage, groundFor, MODEL_LIGHT } from '@/engine/previewStage'
-import { framesDrawn } from '@/engine/thumbnailSettle'
+import { framesDrawn } from '@/engine/worldFrames'
 import { onceByKey } from '@/helpers/onceByKey'
 import type { AssetSource } from '@/runtime/build'
 import { loadedIn } from '@/runtime/animation/modelAnimator'
