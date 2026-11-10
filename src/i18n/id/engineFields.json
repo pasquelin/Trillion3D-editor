@@ -5038,6 +5038,15 @@
         },
         "on": {
           "event": "Acara"
+        },
+        "fit": {
+          "ragdoll": "Penyesuaian"
+        },
+        "guides": {
+          "capsule": "Kapsul",
+          "joint": "Sendi",
+          "selected": "Bagian terpilih",
+          "hovered": "Bagian di bawah penunjuk"
         }
       }
     },
@@ -6356,6 +6365,15 @@
       },
       "on": {
         "event": "Yang dilaporkan ragdoll: langkah untuk menopang diri, keseimbangan yang hilang, tangan terulur, jatuh, diam, bangkit. Game mengirimkannya ke bus-nya (RagdollStumbled, RagdollLostBalance…)."
+      },
+      "fit": {
+        "ragdoll": "Aturan penyesuaian otomatis, sama dengan kompilasi: ukuran tulang terkecil, bobot verteks, persentil jari-jari kapsul, massa total. Aktif, penyesuaian bawaan."
+      },
+      "guides": {
+        "capsule": "Warna kapsul ragdoll di tampilan.",
+        "joint": "Warna kerucut sendi di tampilan.",
+        "selected": "Warna bagian terpilih, kapsul atau kerucut.",
+        "hovered": "Warna bagian di bawah penunjuk."
       }
     }
   }

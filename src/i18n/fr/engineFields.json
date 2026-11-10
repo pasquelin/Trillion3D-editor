@@ -5038,6 +5038,15 @@
         },
         "on": {
           "event": "Évènement"
+        },
+        "fit": {
+          "ragdoll": "Ajustement"
+        },
+        "guides": {
+          "capsule": "Capsules",
+          "joint": "Articulations",
+          "selected": "Partie choisie",
+          "hovered": "Partie survolée"
         }
       }
     },
@@ -6356,6 +6365,15 @@
       },
       "on": {
         "event": "Ce que le ragdoll signale : un pas pour se rattraper, l’équilibre perdu, les mains tendues, la chute, le repos, le relevé. Le jeu l’envoie sur son bus (RagdollStumbled, RagdollLostBalance…)."
+      },
+      "fit": {
+        "ragdoll": "Les règles de l’ajustement automatique, celles de la compilation : taille minimale d’un os, poids des sommets, centile du rayon des capsules, masse totale. Activé, l’ajustement par défaut."
+      },
+      "guides": {
+        "capsule": "La couleur des capsules du ragdoll dans la vue.",
+        "joint": "La couleur des cônes des articulations dans la vue.",
+        "selected": "La couleur de la partie choisie, capsule ou cône.",
+        "hovered": "La couleur de la partie sous le pointeur."
       }
     }
   }

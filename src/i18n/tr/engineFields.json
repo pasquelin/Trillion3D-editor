@@ -5038,6 +5038,15 @@
         },
         "on": {
           "event": "Olay"
+        },
+        "fit": {
+          "ragdoll": "Uydurma"
+        },
+        "guides": {
+          "capsule": "Kapsüller",
+          "joint": "Eklemler",
+          "selected": "Seçilen parça",
+          "hovered": "İmlecin altındaki parça"
         }
       }
     },
@@ -6356,6 +6365,15 @@
       },
       "on": {
         "event": "Ragdoll’un bildirdikleri: kendini tutmak için bir adım, kaybedilen denge, uzatılan eller, düşüş, durgunluk, kalkış. Oyun bunları kendi olay yoluna gönderir (RagdollStumbled, RagdollLostBalance…)."
+      },
+      "fit": {
+        "ragdoll": "Derlemenin kendi kuralları olan otomatik uydurma kuralları: bir kemiğin en küçük boyutu, köşe ağırlıkları, kapsül yarıçapı yüzdeliği, toplam kütle. Açıkken varsayılan uydurma."
+      },
+      "guides": {
+        "capsule": "Görünümdeki ragdoll kapsüllerinin rengi.",
+        "joint": "Görünümdeki eklem konilerinin rengi.",
+        "selected": "Seçilen parçanın rengi, kapsül ya da koni.",
+        "hovered": "İmlecin altındaki parçanın rengi."
       }
     }
   }

@@ -5038,6 +5038,15 @@
         },
         "on": {
           "event": "Evento"
+        },
+        "fit": {
+          "ragdoll": "Ajuste"
+        },
+        "guides": {
+          "capsule": "Cápsulas",
+          "joint": "Articulaciones",
+          "selected": "Parte elegida",
+          "hovered": "Parte bajo el puntero"
         }
       }
     },
@@ -6356,6 +6365,15 @@
       },
       "on": {
         "event": "Lo que el ragdoll señala: un paso para recuperarse, el equilibrio perdido, las manos extendidas, la caída, el reposo, la incorporación. El juego lo envía a su bus (RagdollStumbled, RagdollLostBalance…)."
+      },
+      "fit": {
+        "ragdoll": "Las reglas del ajuste automático, las de la compilación: tamaño mínimo de un hueso, pesos de los vértices, percentil del radio de las cápsulas, masa total. Activado, el ajuste por defecto."
+      },
+      "guides": {
+        "capsule": "El color de las cápsulas del ragdoll en la vista.",
+        "joint": "El color de los conos de las articulaciones en la vista.",
+        "selected": "El color de la parte elegida, cápsula o cono.",
+        "hovered": "El color de la parte bajo el puntero."
       }
     }
   }
