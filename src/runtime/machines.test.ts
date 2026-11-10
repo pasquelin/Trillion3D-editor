@@ -29,6 +29,7 @@ describe('the car', () => {
       maxTorque: 500,
       wheelRadius: 0.35,
       wheelWidth: 0.25,
+      gears: [2.66, 1.78, 1.3, 1, 0.74],
     })
   })
 

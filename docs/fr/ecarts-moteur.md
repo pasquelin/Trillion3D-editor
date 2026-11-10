@@ -672,29 +672,6 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
 - **Reste à l'éditeur** : passer `navigation.ts` sur les contrôles du moteur, à vérifier geste par
   geste dans la page avec chaque schéma de navigation.
 
-## Couleurs dans les règles vectorielles
-
-- **Constat** (épingle `d9ad1546c9`) : les règles du ciel marquent leurs couleurs (`colour`,
-  `format: 'color'` dans `SKY_SCHEMA`), mais aussi des triplets linéaires qui n’en sont pas : les
-  coefficients de diffusion et d’absorption de l’atmosphère (`rayleighScattering` vaut
-  0,0058…), les facteurs de luminance. Un sélecteur de couleur sRGB sur 8 bits les détruirait.
-- **En attendant** : `scripts/engine-schema.ts` (`coloured`) marque `format: 'color'` sur les
-  vecteurs à trois nombres dont le nom finit par `color`, `tint` ou `albedo` (les 11 vraies
-  couleurs du ciel).
-- **À ajouter au moteur** : rouvert, en cours dans la session moteur : `format: 'color'` sur les
-  seules couleurs de 0 à 1, `format: 'linear-rgb'` et des bornes par canal pour les autres.
-
-## Valeurs par défaut des champs d'objet
-
-- **Constat** : 23 champs de `Material` et 56 de `Light` n'ont ni `@defaultValue` ni valeur
-  lisible dans leurs déclarations. Le formulaire les affiche vides, et ils ne prennent une valeur
-  qu'une fois saisis.
-- **En attendant** : Détails lit la valeur sur un objet du moteur fait comme l'éditeur fait celui
-  de l'acteur (`src/features/details/freshValues.ts`) : une case « Ombres de contact » ne paraît
-  plus décochée quand le moteur la tient cochée. Un `Mesh` dont `mobility` vaut `undefined` est lu
-  comme `static`, ce que le moteur en fait pour une forme qu'aucun squelette ne déforme.
-- **À ajouter au moteur** : un `@defaultValue` sur chaque champ public.
-
 ## Forces, couples et vitesse angulaire d'un corps
 
 - **Constat** : `ObjectPhysics` n'offre que `applyImpulse` (au centre de masse) et la vitesse
@@ -722,15 +699,6 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
   35 % tient la touche : l'allure est tout ou rien.
 - **À ajouter au moteur** : une entrée de contrôles donnée par la page, lue à la place des
   touches quand elle est fournie (`controls.input = { wishX, wishZ, jump }`).
-
-## Boîte de vitesses du véhicule d'ADS
-
-- **Constat** : `vehicle.car` part d'une Corvette (six rapports) ; le `Vehicle` d'ADS part de la
-  boîte par défaut de Jolt (cinq rapports, les mêmes cinq premiers). Le braquage (`maxSteerAngle`),
-  le couple absolu (`maxTorque`, 0 compris) et la taille des roues sont donnés tels qu'ADS les
-  règle (`src/runtime/machines.ts`).
-- **En attendant** : une voiture d'ADS roule avec six rapports.
-- **À ajouter au moteur** : une boîte au choix (les rapports, ou celle de Jolt par défaut).
 
 ## Modes d'affichage du viewport (ceux d'AI Desktop Studio)
 

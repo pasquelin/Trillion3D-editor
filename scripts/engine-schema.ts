@@ -38,6 +38,8 @@ export { QUALITY_PRESETS, RESOLUTION_MODES } from '${ENGINE}/packages/sdk-core/s
 export { QUALITY_LEVELS } from '${ENGINE}/packages/sdk-core/src/runtime/qualityLevels.ts'
 export { QUALITY_GROUPS } from '${ENGINE}/packages/sdk-core/src/runtime/renderSettings.ts'
 export { ruleSchema } from '${ENGINE}/packages/sdk-core/src/llm/schemaParts.ts'
+export { SKY_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/skySchema.ts'
+export { OBJECT_DEFAULTS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/objectDefaultsSchema.ts'
 export { SUN_LIGHT_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/sunPart.ts'
 export { LIGHT_SHAFT_LIGHT_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/lightShafts.ts'
 export { CLOUD_SHADOW_LIGHT_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/cloudShadow.ts'
@@ -176,14 +178,9 @@ function declaredFields(types: Declarations, file: string, name: string): Record
           .displayPartsToString(symbol.getDocumentationComment(checker))
           .replace(/\s+/g, ' ')
           .trim()
-        const fallback = symbol.getJsDocTags(checker).find(tag => tag.name === 'defaultValue')
         const schema = schemaOf(checker, fieldType, readonly)
         if (!schema) continue
-        fields[symbol.name] = {
-          ...schema,
-          description,
-          ...(fallback?.text ? { defaultText: ts.displayPartsToString(fallback.text) } : {}),
-        }
+        fields[symbol.name] = { ...schema, description }
       }
     }
     ts.forEachChild(node, visit)
@@ -224,12 +221,12 @@ function rulesSchema(
         ? asJson(rule.default)
         : undefined
     const { minimum, maximum, ...rest } = schema
-    return coloured(name, {
+    return {
       ...rest,
       ...(bounded(minimum) ? { minimum } : {}),
       ...(bounded(maximum) ? { maximum } : {}),
       ...(value !== undefined ? { default: value } : {}),
-    })
+    }
   }
   return Object.fromEntries(Object.entries(rules).map(([name, rule]) => [name, field(name, rule)]))
 }
@@ -238,14 +235,24 @@ const bounded = (value: Json | undefined): value is number =>
   typeof value === 'number' && Math.abs(value) < Number.MAX_SAFE_INTEGER
 
 /**
- * A three-number vector named as a colour (`color`, `…Tint`, `groundAlbedo`) marked `format:
- * 'color'`, so forms draw a picker: the engine's vector rules carry no colour marker of their own
- * (`docs/fr/ecarts-moteur.md`), and this is the one place that guesses it.
+ * The sky's parts, each field the engine's own sky schema marks a colour a person picks
+ * (`format: 'color'`, 0 to 1; a coefficient or a scale is `linear-rgb`, never a picker) marked so.
  */
-function coloured(name: string, schema: Schema): Schema {
-  const three =
-    schema.type === 'array' && Array.isArray(schema.default) && schema.default.length === 3
-  return three && /(colou?r|tint|albedo)$/i.test(name) ? { ...schema, format: 'color' } : schema
+function colouredSky(
+  marked: Record<string, Record<string, Schema>>,
+  parts: Record<string, Record<string, Schema>>,
+) {
+  return Object.fromEntries(
+    Object.entries(parts).map(([part, fields]) => [
+      part,
+      Object.fromEntries(
+        Object.entries(fields).map(([field, schema]) => [
+          field,
+          marked[part]?.[field]?.format === 'color' ? { ...schema, format: 'color' } : schema,
+        ]),
+      ),
+    ]),
+  )
 }
 
 /** Defaults written as plain values: each field's kind read from its default. */
@@ -257,13 +264,13 @@ function defaultsSchema(defaults: Record<string, unknown>, docs: Record<string, 
     else if (typeof value === 'number') out[field] = { type: 'number', default: value, description }
     else if (typeof value === 'string') out[field] = { type: 'string', default: value, description }
     else if (Array.isArray(value) && value.every(v => typeof v === 'number'))
-      out[field] = coloured(field, {
+      out[field] = {
         type: 'array',
         items: { type: 'number' },
         minItems: value.length,
         default: value,
         description,
-      })
+      }
   }
   return out
 }
@@ -340,7 +347,9 @@ async function main() {
       name: tool.name,
       description: tool.description,
     })),
-    sky: {
+    // What a fresh object of each type and kind holds, from the engine's own factories.
+    objectDefaults: tables.OBJECT_DEFAULTS_SCHEMA,
+    sky: colouredSky(tables.SKY_SCHEMA, {
       atmosphere: defaultsSchema(
         tables.ATMOSPHERE_DEFAULTS,
         fields(FILES.atmosphere, 'SceneAtmosphere'),
@@ -356,7 +365,7 @@ async function main() {
         ...rulesSchema(tables.ruleSchema, tables.CLOUD_RULES),
         ...rulesSchema(tables.ruleSchema, tables.CLOUD_MATERIAL_RULES),
       },
-    },
+    }),
     // The collision tables, all from the engine: its 64 channels (the first eight its own), its
     // profiles, the profile a body gets when it names none, the responses and the shapes.
     collision: {

@@ -22,7 +22,7 @@ import { useWorldFacts } from './engineWorld'
 import { needSentence } from './fieldNeeds'
 import type { EngineTarget } from '@/model/engineFields'
 import { changesOf, mixedKeys, useDetailsTargets, useEngineWrite } from './detailsTargets'
-import { useFreshObjects, withFreshDefaults } from './freshValues'
+import { withEngineDefaults } from './engineDefaults'
 
 /** Engine rows by target, named and explained as the engine's fields are (`engineFields.*`). */
 function Rows({
@@ -36,7 +36,7 @@ function Rows({
   scId: string
   filter?: string
 }) {
-  const fresh = useFreshObjects(actor)
+  const schema = useEngineSchema()
   const { actors } = useDetailsTargets(actor)
   return (
     <>
@@ -48,7 +48,7 @@ function Rows({
           target={target}
           scId={scId}
           filter={filter}
-          fields={withFreshDefaults(fields, fresh(target))}
+          fields={schema ? withEngineDefaults(schema, actor, target, fields) : fields}
           blocked={blocked}
         />
       ))}
@@ -70,7 +70,7 @@ function TargetRows({
   target: EngineTarget
   scId: string
   filter?: string
-  fields: ReturnType<typeof withFreshDefaults>
+  fields: ReturnType<typeof withEngineDefaults>
   blocked: PlacedFields['blocked']
 }) {
   const { t } = useTranslation()
