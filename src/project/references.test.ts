@@ -3,7 +3,7 @@ import { newInstance, newMaterial } from '@/model/materialAsset'
 import { materialText } from '@/model/materialMtlx'
 import { watchedFileSystem } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import { dependenciesOf, referenceIndex } from './references'
+import { assetBytes, dependenciesOf, projectAssetsNow, referenceIndex } from './references'
 
 const PIXELS = new Uint8Array([137, 80, 78, 71, 0, 255, 1, 2])
 const HERO = 'Models/Hero/native/full/manifest.json'
@@ -148,5 +148,18 @@ describe('who cites what in a project', () => {
     await fs.write('GUI/Pause.ui.json', JSON.stringify({ elements: [] }))
     expect((await referenceIndex(fs)).index.uses.get('GUI/Pause.ui.json')).toBeUndefined()
     expect(reads).toBeGreaterThan(once)
+  })
+})
+
+describe('what an asset weighs', () => {
+  // A field names a model by its manifest, the Content Browser by its folder: one weight for both.
+  it('weighs a model by its whole folder, named by its folder or its manifest', async () => {
+    const assets = await projectAssetsNow(project())
+    const folder = assetBytes(assets, 'Models/Hero')
+
+    expect(folder).toBeGreaterThan(PIXELS.length)
+    expect(assetBytes(assets, HERO)).toBe(folder)
+    expect(assetBytes(assets, 'Images/brick.png')).toBe(PIXELS.length)
+    expect(assetBytes(assets, 'Images/missing.png')).toBe(0)
   })
 })

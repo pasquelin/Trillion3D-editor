@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { isUnder } from '@shared/domain/folder'
 import { orElse } from '@shared/promises'
 import type { AssetType } from '@shared/domain/asset'
 import { cachedOn } from '@/engines/core/cachedOn'
@@ -7,8 +6,7 @@ import { useFilesSettled } from '@/hooks/useFilesSettled'
 import { ofKinds, type AssetListing } from '@/hooks/useProjectAssets'
 import { useProjectPaths } from '@/hooks/useProjectPaths'
 import { isCompiledManifest, modelFolderOfManifest } from '@/model/compiledModel'
-import { projectFiles } from '@/project/untilFilesChange'
-import type { FileEntry } from '@/vfs/types'
+import { assetBytes, projectAssetsNow } from '@/project/references'
 import { fileChoiceOf, type AssetChoice } from './assetChoice'
 
 const NOTHING: readonly string[] = []
@@ -74,10 +72,18 @@ export function useAssetChoices(
   const listed = files ?? indexed
   const { has, manifests } = listedOf(listed)
 
-  /** Whether the file `path` is one the field offers: a drop, a Content Browser pick. */
+  /** Whether the file `path` is one the field lists: a Content Browser pick (←), a file picked. */
   const offers = (path: string): boolean =>
     (has.has(path) && (path === value || !without.includes(path))) ||
     extras.some(extra => extra.file && extra.id === path)
+
+  /**
+   * Whether a drop of `path` lands: a file the field offers, or one its listing's own rule keeps
+   * that the listing does not show yet — a file the drop has just brought in from the desktop or
+   * the library. The filter (`only`) holds for a drop as it does for the list and ←.
+   */
+  const drops = (path: string): boolean =>
+    offers(path) || (!files && listing.keep(path) && (path === value || !without.includes(path)))
 
   const held = useMemo(() => {
     if (value === null) return undefined
@@ -112,24 +118,7 @@ export function useAssetChoices(
     return manifest !== undefined && offers(manifest) ? manifest : null
   }
 
-  return { held, offer, offerNow, offers, takenOf }
-}
-
-/** A listing's files by path: one lookup per field rather than a walk. */
-const sizesOf = new WeakMap<readonly FileEntry[], ReadonlyMap<string, number>>()
-
-/** An asset's weight on disk in a listing: a file's own, a compiled model's whole folder's. */
-function bytesIn(files: readonly FileEntry[], path: string): number {
-  if (!isCompiledManifest(path))
-    return (
-      cachedOn(sizesOf, files, () => new Map(files.map(file => [file.path, file.size]))).get(
-        path,
-      ) ?? 0
-    )
-  const folder = modelFolderOfManifest(path)
-  let total = 0
-  for (const file of files) if (isUnder(file.path, folder)) total += file.size
-  return total
+  return { held, offer, offerNow, offers, drops, takenOf }
 }
 
 /** An asset's weight on disk — a model's whole folder — read again when the files settle. */
@@ -138,8 +127,8 @@ export function useAssetBytes(path: string | null): number {
   useFilesSettled(
     async (fs, alive) => {
       if (!path) return setBytes(0)
-      const files = await orElse(projectFiles(fs), null)
-      if (alive()) setBytes(files ? bytesIn(files, path) : 0)
+      const assets = await orElse(projectAssetsNow(fs), null)
+      if (alive()) setBytes(assets ? assetBytes(assets, path) : 0)
     },
     [path],
   )

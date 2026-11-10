@@ -80,6 +80,18 @@ describe('the material slot of Details', () => {
     expect(screen.queryByRole('menuitemradio', { name: 'Bruit.mtlx' })).not.toBeInTheDocument()
   })
 
+  // A tab closed on « Don’t save » lets its file go: a slot showing it reads it again.
+  it('reads again a file let go unsaved, and still offers it', async () => {
+    field(CALLABLE)
+    await waitFor(() => expect(materialDocuments.entryOf(NOISE)).not.toBeNull())
+
+    materialDocuments.forget(NOISE)
+
+    await waitFor(() => expect(materialDocuments.entryOf(NOISE)).not.toBeNull())
+    await opened()
+    expect(await screen.findByRole('menuitemradio', { name: 'Bruit.mtlx' })).toBeInTheDocument()
+  })
+
   it('says how to make a function when the project has none', async () => {
     project(false)
     field(CALLABLE)

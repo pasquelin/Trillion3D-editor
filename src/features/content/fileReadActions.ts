@@ -4,7 +4,7 @@ import { openFile } from '@/features/document/documentKinds'
 import { LeavingAnswer, wasKept } from '@/features/shell/Document/unsavedDocuments'
 import { revealPanel } from '@/features/shell/panels'
 import { modelHolding } from '@/model/compiledModel'
-import { isModelImage } from '@/model/modelImage'
+import { isModelImage, modelImageFile } from '@/model/modelImage'
 import { assetKindOf, type AssetKind } from '@/model/project'
 import { movedHint } from '@/project/layoutMigration'
 import { noProject, projectFs, useProjectStore } from '@/stores/project'
@@ -152,12 +152,13 @@ export const FILE_READ_ACTIONS: ActionDef[] = [
     name: 'files.reveal',
     title: 'actions.files.reveal',
     description:
-      'Shows a file or folder to the user in the Content Browser: the panel opens, browses the folder holding it and selects it. A file inside a compiled model (its manifest, its sources) shows the model, which the browser draws as one asset. Changes no file. Returns the path shown.',
+      'Shows a file or folder to the user in the Content Browser: the panel opens, browses the folder holding it and selects it. A file inside a compiled model (its manifest, its sources) shows the model, which the browser draws as one asset; an image a glTF model carries (`Models/Car.glb#images/2.png`) shows the model file it is in. Changes no file. Returns the path shown.',
     input: z.object({ path: z.string().min(1) }),
     risk: 'read',
     unavailable: noProject,
     run: async ({ path }) => {
-      const entry = await existingFile(path)
+      // An image inside a model is no file of the project: the file holding it is.
+      const entry = await existingFile(modelImageFile(path))
       const shown = (await modelHolding(projectFs(), entry.path)) ?? entry.path
       revealEntry(shown)
       revealPanel('content')

@@ -24,6 +24,20 @@ const keyOf = (path: string): string => `${path}|${fileRevision(path)}`
 /** The files that did not read as a material, by `keyOf`: answered, with no type to offer. */
 const useUnread = create<Readonly<Record<string, true>>>(() => ({}))
 
+type Types = Readonly<Record<string, MaterialType>>
+
+const typesOf = (entries: Readonly<Record<string, { value: MaterialAsset }>>): Types =>
+  Object.fromEntries(Object.entries(entries).map(([path, entry]) => [path, entry.value.type]))
+
+/**
+ * The type of every material file held, kept by one subscription for every slot: an edit that
+ * leaves a file's type as it was redraws none of them, and each slot reads its own files alone.
+ */
+const useTypes = create<Types>(() => typesOf(materialDocuments.useEntries.getState().entries))
+
+/** How many slots show each file: one written, or let go unsaved, is asked again for them. */
+const shown = new Map<string, number>()
+
 /**
  * Reads the file into the material documents, as `material.list` does (`family.target`): its
  * type is then the one every `material.*` action checks, unsaved edits included, and a file
@@ -42,6 +56,36 @@ function ask(path: string): void {
 // Another project's paths name other files: what did not read of them says nothing here.
 onProjectChange(() => useUnread.setState({}, true))
 
+materialDocuments.useEntries.subscribe(({ entries }, previous) => {
+  const next = typesOf(entries)
+  const types = useTypes.getState()
+  const paths = Object.keys(next)
+  if (paths.length !== Object.keys(types).length || paths.some(path => types[path] !== next[path]))
+    useTypes.setState(next, true)
+  // Let go unsaved — a tab closed on « Don’t save » forgets what it held: asked again for a slot.
+  for (const path of Object.keys(previous.entries)) if (!entries[path] && shown.has(path)) ask(path)
+})
+
+// Written, a file that did not read may read now.
+onFileChange(change => {
+  if (change.kind === 'write' && shown.has(change.path)) ask(change.path)
+})
+
+/** Files a slot shows, read now and asked again while shown; the answer stops showing them. */
+function show(paths: readonly string[]): () => void {
+  for (const path of paths) {
+    shown.set(path, (shown.get(path) ?? 0) + 1)
+    ask(path)
+  }
+  return () => {
+    for (const path of paths) {
+      const count = (shown.get(path) ?? 1) - 1
+      if (count > 0) shown.set(path, count)
+      else shown.delete(path)
+    }
+  }
+}
+
 /** The type of the material file at `path`, read if it is not held yet; null when it does not read. */
 export async function materialTypeAt(path: string): Promise<MaterialType | null> {
   return (await orElse(materialDocuments.ensure(path), null))?.value.type ?? null
@@ -50,33 +94,18 @@ export async function materialTypeAt(path: string): Promise<MaterialType | null>
 /**
  * The options whose file holds one of `types`, every option when `types` is unsaid — and whether
  * a file is still being read, so a slot does not say « none » of what is on its way. Each file is
- * read once, into the documents the actions read (`ask`), never on a render.
+ * read once, into the documents the actions read (`ask`), never on a render; each slot reads its
+ * files' types from the one shared map (`useTypes`).
  */
-export function useOfMaterialTypes<T extends { id: string }>(
+function useOfMaterialTypes<T extends { id: string }>(
   options: readonly T[],
   types?: readonly MaterialType[],
 ): { kept: readonly T[]; reading: boolean } {
   const paths = useMemo(() => (types ? options.map(option => option.id) : NONE), [options, types])
 
-  useEffect(() => {
-    for (const path of paths) ask(path)
-    // Asked again when it may now read: written, or let go unsaved (a tab closed on « Don’t
-    // save » forgets what it held).
-    const stopFiles = onFileChange(change => {
-      if (change.kind === 'write' && paths.includes(change.path)) ask(change.path)
-    })
-    const stopHeld = materialDocuments.useEntries.subscribe((state, previous) => {
-      for (const path of paths) if (previous.entries[path] && !state.entries[path]) ask(path)
-    })
-    return () => {
-      stopFiles()
-      stopHeld()
-    }
-  }, [paths])
+  useEffect(() => show(paths), [paths])
 
-  const held = materialDocuments.useEntries(
-    useShallow(state => paths.map(path => state.entries[path]?.value.type)),
-  )
+  const held = useTypes(useShallow(state => paths.map(path => state[path])))
   const unread = useUnread(useShallow(state => paths.map(path => state[keyOf(path)] === true)))
 
   return useMemo(() => {

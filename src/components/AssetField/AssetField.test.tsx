@@ -360,6 +360,32 @@ describe('a drop on the asset field', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
+  // A filter holds for a drop as for the list and ←: a declaration file is no script to run. A file
+  // it keeps lands even before the listing shows it — one the drop has just imported.
+  it('takes no file its filter leaves out, and one it keeps though not listed yet', async () => {
+    const jpegs = renderField({
+      value: null,
+      files: undefined,
+      only: { key: 'test:jpeg', keep: path => path.endsWith('.jpg') },
+    })
+    fireEvent.drop(jpegs.container.firstElementChild as Element, {
+      dataTransfer: dragging('texture'),
+    })
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(jpegs.onChange).not.toHaveBeenCalled()
+    jpegs.unmount()
+
+    const pngs = renderField({
+      value: null,
+      files: undefined,
+      only: { key: 'test:png', keep: path => path.endsWith('.png') },
+    })
+    fireEvent.drop(pngs.container.firstElementChild as Element, {
+      dataTransfer: dragging('texture'),
+    })
+    await waitFor(() => expect(pngs.onChange).toHaveBeenCalledWith(DROPPED.id))
+  })
+
   // A field that only shows what it holds — one picture of a model — is no target, and no list.
   it('takes nothing where it only shows what it holds', async () => {
     render(<Field value="Images/Rust.png" />)
