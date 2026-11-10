@@ -78,32 +78,6 @@ moteur l'apporte et que l'éditeur s'en sert.
   une tolérance de clic en pixels, et un drapeau « aide d'éditeur » (pas d'ombre, pas de lumière
   indirecte, pas de capture).
 
-## Quatre vues sur un seul canevas
-
-- **Constat** : `world.addView({ viewport })` sait dessiner une vue sur un rectangle du canevas du
-  monde, comme le scissor d'ADS. Mais la vue principale dessine toujours son canevas entier, à
-  son rapport largeur/hauteur. Et `controls.transform`, `world.raycast` et `canvasRay` lisent le
-  pointeur sur un canevas entier, à travers une seule caméra (`TransformHost.canvas`). Des poignées
-  posées sur un quart du canevas recevraient donc des clics normalisés sur le tout.
-- **En attendant** : `src/engine/quadView.ts` donne le premier quart au canevas du monde et les
-  trois autres à trois canevas à eux (`world.addView({ canvas, camera })`), placés avec
-  l'arithmétique d'ADS (`paneRects`). Chaque canevas a son contrôle de transformation ; seul celui
-  du quart sous le pointeur est attaché.
-- **À ajouter au moteur** : un rectangle pour la vue principale (ou ne pas la dessiner quand des
-  vues la couvrent), et un rectangle sur `TransformHost` et `canvasRay`, comme le
-  `TransformControls.viewport` de three qu'ADS utilise.
-
-## Guides du premier plan dans chaque vue
-
-- **Constat** : les guides (`world.guides`) sont dessinés dans toutes les vues d'un monde, les
-  poignées du gizmo comprises. Un contrôle se dimensionne et cache ses axes vus par la pointe pour
-  sa seule caméra : en quatre vues, la même paire de poignées paraît dans les quatre, à la taille
-  du quart où l'on travaille. ADS fait de même avec son unique gizmo.
-- **En attendant** : une seule paire de poignées attachée à la fois, celle du quart sous le
-  pointeur.
-- **À ajouter au moteur** : des guides par vue (ou des poignées dimensionnées par vue au moment
-  du dessin), pour que chaque quart montre ses poignées à sa taille.
-
 ## Poignées fines difficiles à attraper
 
 - **Constat** : le moteur choisit la poignée sous le pointeur sur ses seuls triangles dessinés

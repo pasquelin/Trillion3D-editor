@@ -24,15 +24,16 @@ import {
  * The four views of a modelling package — top, front, left and the one being flown — as AI
  * Desktop Studio splits its viewport (`ViewportPaneLayout.ts`, `SceneRendererViews.ts`).
  *
- * ADS draws the four into one canvas with a scissor. The engine draws a view of the same world
- * into a canvas of its own (`world.addView`), and its transform handles, picking and navigation
- * read their pointer on a whole canvas: so the world's canvas takes the first quarter and three
- * canvases the other three, laid out with ADS's own arithmetic (`paneRects`). Each view shares
- * the world — scene, shadows, materials — and owns its camera.
+ * As ADS, the four are drawn into one canvas: the world's own view over the first rectangle
+ * (`world.viewport`), the three others over theirs (`world.addView({ viewport })`), laid out with
+ * ADS's own arithmetic (`paneRects`). The handles, the rays and the gestures of each read the
+ * pointer in its rectangle. Each view shares the world — scene, shadows, materials — and owns its
+ * camera.
  */
 
-/** One view of the layout as the viewport works in it: where the pointer lands, and the eye. */
-export type PaneSurface = { index: number; canvas: HTMLCanvasElement; camera(): Camera }
+/** One view of the layout as the viewport works in it: the rectangle of the canvas it is drawn
+ *  over (the whole canvas when null), and the eye. */
+export type PaneSurface = { index: number; rect: PaneRect | null; camera(): Camera }
 
 type QuadHost = {
   /** How big everything the level holds is, or `null` for an empty level. */
@@ -43,10 +44,6 @@ type QuadHost = {
   onCameraSteered(id: string, pose: CameraPose): void
   /** A pane was added or taken away: what binds to each canvas follows. */
   onPanes(): void
-  /** The pointer settled in another pane: the handles go to it. */
-  onActivePane(index: number): void
-  /** Whether the working pane must hold — a handle is being dragged. */
-  frozen(): boolean
 }
 
 /** The near and far planes of a side view: it stands `SIDE_VIEW_DISTANCE` away, and sees past. */
@@ -55,7 +52,6 @@ const SIDE_FAR = 1000
 
 type Pane = {
   index: number
-  canvas: HTMLCanvasElement
   /** The engine's view; none for the first pane, which is the world's own. */
   view: WorldView | null
   /** The camera of a side: flat, its rotation locked. */
@@ -88,12 +84,10 @@ export function createQuadView(
 ) {
   /** The editor's own eye: what the first pane draws through while it is free. */
   const main = world.camera
-  const surface = canvas.parentElement ?? canvas
   let layout: PaneLayout = 'single'
   let views: readonly PaneView[] = DEFAULT_PANE_VIEWS
   let panes: Pane[] = []
   let rects: PaneRect[] = []
-  let active = 0
 
   const newFlat = () =>
     engine.camera.orthographic({ near: SIDE_NEAR, far: SIDE_FAR, top: 3, bottom: -3 })
@@ -104,24 +98,17 @@ export function createQuadView(
 
   const steering = (pane: Pane) => pane.navigation.dragging
 
-  /** Builds a pane: its canvas beside the world's, its view, its two cameras, its gestures. */
+  /** Builds a pane: its view over its rectangle of the canvas, its two cameras, its gestures. */
   const createPane = (index: number): Pane => {
-    const own = index === 0 ? canvas : document.createElement('canvas')
-    if (index > 0) {
-      own.className = 'absolute block outline-none'
-      own.style.touchAction = 'none'
-      surface.append(own)
-    }
     const flat = newFlat()
     const pane: Pane = {
       index,
-      canvas: own,
       view: null,
       flat,
       lens: newLens(),
       shows: 'free',
       target: { x: 0, y: 0, z: 0 },
-      navigation: attachPaneNavigation(world, own, {
+      navigation: attachPaneNavigation(world, canvas, {
         camera: () => cameraOf(pane),
         get target() {
           return pane.target
@@ -129,30 +116,30 @@ export function createQuadView(
         turns: () => pane.shows === 'free' || isCameraView(pane.shows),
         // The first pane, free, is the main view's: its own navigation drives it.
         live: () => layout === 'quad' && (index > 0 || pane.shows !== 'free'),
+        rect: () => rects[index] ?? null,
         settled: () => {
           const shown = pane.shows
           if (isCameraView(shown)) host.onCameraSteered(shown.nodeId, cameraPoseOf(cameraOf(pane)))
         },
       }),
     }
-    if (index > 0) pane.view = world.addView({ canvas: own, camera: flat })
+    if (index > 0) pane.view = world.addView({ viewport: rects[index], camera: flat })
     return pane
   }
 
   const disposePane = (pane: Pane) => {
     pane.navigation.dispose()
     pane.view?.dispose()
-    if (pane.index > 0) pane.canvas.remove()
   }
 
-  /** Where each canvas sits, from ADS's arithmetic, in CSS pixels of the viewport. */
+  /** Where each view is drawn over the canvas, from ADS's arithmetic, in its CSS pixels. */
   const layOut = () => {
-    rects = paneRects(layout, surface.clientWidth, surface.clientHeight)
-    if (layout === 'single') return place(canvas, null)
-    for (const pane of panes) place(pane.canvas, rects[pane.index] ?? null)
+    rects = paneRects(layout, canvas.clientWidth, canvas.clientHeight)
+    world.viewport = layout === 'single' ? undefined : rects[0]
+    for (const pane of panes) if (pane.view) pane.view.viewport = rects[pane.index]
   }
   const resizing = new ResizeObserver(() => layOut())
-  resizing.observe(surface)
+  resizing.observe(canvas)
 
   /** What the main view looks at, never the raw pivot: a pane opens centred on what one sees. */
   const lookedAt = (): V3 => {
@@ -236,20 +223,6 @@ export function createQuadView(
   }
   const unhookFollow = world.beforeFrame(() => followCameras())
 
-  /** The pane under the pointer, settled on each move; held while a gesture works in one. */
-  const armPane = (event: PointerEvent) => {
-    if (layout === 'single') return
-    if (host.frozen() || panes.some(steering)) return
-    const box = surface.getBoundingClientRect()
-    const found = paneAt(rects, event.clientX - box.left, event.clientY - box.top)
-    if (found === null || found === active) return
-    active = found
-    host.onActivePane(found)
-  }
-  // In the capture phase, ahead of every canvas: the handles must be the pane's before its press.
-  surface.addEventListener('pointermove', armPane, true)
-  surface.addEventListener('pointerdown', armPane, true)
-
   return {
     get layout(): PaneLayout {
       return layout
@@ -257,17 +230,13 @@ export function createQuadView(
     get views(): readonly PaneView[] {
       return views
     },
-    /** The pane the pointer last settled in: the one the handles work in. */
-    get active(): number {
-      return active
-    },
     /** Every pane, the first one first: its canvas and its eye. */
     surfaces(): PaneSurface[] {
       const all = layout === 'single' ? [] : panes
-      if (all.length === 0) return [{ index: 0, canvas, camera: () => world.camera }]
+      if (all.length === 0) return [{ index: 0, rect: null, camera: () => world.camera }]
       return all.map(pane => ({
         index: pane.index,
-        canvas: pane.canvas,
+        rect: rects[pane.index] ?? null,
         camera: () => cameraOf(pane),
       }))
     },
@@ -281,7 +250,8 @@ export function createQuadView(
       const rect = rects[index]
       if (layout === 'single' || !pane || !rect)
         return engine.canvasRay(world.camera, canvas, { x, y })
-      return engine.canvasRay(cameraOf(pane), pane.canvas, { x: x - rect.x, y: y - rect.y })
+      // The point stays the canvas's: the engine reads it in the pane's rectangle itself.
+      return engine.canvasRay(cameraOf(pane), canvas, { x, y }, undefined, rect)
     },
     /**
      * Four views or one. The added views arrive aimed at what the main view looks at; the first
@@ -292,15 +262,14 @@ export function createQuadView(
       layout = next
       for (const pane of panes) disposePane(pane)
       panes = []
-      active = 0
       world.camera = main
+      // The rectangles first: each view is made over its own.
+      layOut()
       if (next === 'quad') {
         panes = [0, 1, 2, 3].map(createPane)
         placePanes()
       }
-      layOut()
       host.onPanes()
-      host.onActivePane(0)
       world.invalidate()
     },
     /**
@@ -322,23 +291,12 @@ export function createQuadView(
     dispose() {
       unhookFollow()
       resizing.disconnect()
-      surface.removeEventListener('pointermove', armPane, true)
-      surface.removeEventListener('pointerdown', armPane, true)
       for (const pane of panes) disposePane(pane)
       panes = []
       world.camera = main
+      world.viewport = undefined
     },
   }
-}
-
-/** A canvas on its rectangle of the viewport, or back to the stylesheet's whole box. */
-function place(canvas: HTMLCanvasElement, rect: PaneRect | null) {
-  const style = canvas.style
-  style.position = rect ? 'absolute' : ''
-  style.left = rect ? `${rect.x}px` : ''
-  style.top = rect ? `${rect.y}px` : ''
-  style.width = rect ? `${rect.width}px` : ''
-  style.height = rect ? `${rect.height}px` : ''
 }
 
 function v3w({ x, y, z, w }: { x: number; y: number; z: number; w: number }) {

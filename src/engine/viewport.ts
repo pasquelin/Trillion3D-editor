@@ -54,7 +54,7 @@ import { gizmoSizeFor, handleShareOf, heldRadius, screenFactor, viewHeightAt } f
 import { gizmoTargetFor, type TransformMode, type TransformSpace } from './gizmoTarget'
 import { GIZMO_STYLE } from './gizmoLook'
 import { carry, placePivot, release as releasePivot, transformOf } from './pivot'
-import type { PaneLayout } from './panes'
+import { inRect, type PaneLayout } from './panes'
 import type { PaneView } from './paneView'
 import { lensOf } from '@/runtime/lens'
 import { createQuadView, type PaneSurface } from './quadView'
@@ -189,9 +189,11 @@ export function createViewport(
   void Promise.all([import('./terrainBrush'), import('./foliageView')])
     .then(([{ createTerrainView }, { createFoliageView }]) => {
       if (!viewsWanted) return
+      // A brush aims through the view it is pressed in, any pane of the quad layout.
+      const viewRay = (x: number, y: number) => quad.rayAt(x, y)
       worldViews.push(
-        createTerrainView(engine, world, canvas, root, scene),
-        createFoliageView(engine, world, canvas, root, scene),
+        createTerrainView(engine, world, canvas, root, scene, viewRay),
+        createFoliageView(engine, world, canvas, root, scene, viewRay),
       )
       if (synced) for (const view of worldViews) view.sync(synced)
     })
@@ -259,8 +261,8 @@ export function createViewport(
     return made
   }
   const gizmo = handlesOn(world)
-  /** The handles of the added panes, by canvas. */
-  const paneGizmos = new Map<HTMLCanvasElement, TransformControls>()
+  /** The handles of the added panes, by pane: each reads the pointer in its own rectangle. */
+  const paneGizmos = new Map<number, TransformControls>()
   const gizmos = (): TransformControls[] => [gizmo, ...paneGizmos.values()]
   const anyDragging = (): boolean => gizmos().some(one => one.dragging)
 
@@ -444,9 +446,13 @@ export function createViewport(
     events.onMove(landed, ended)
   }
 
-  /** The view a pointer event landed in: its canvas and its eye. */
-  const paneOf = (event: Event): PaneSurface | null =>
-    quad.surfaces().find(pane => pane.canvas === event.target) ?? null
+  /** The view a pointer event landed in: the rectangle of the canvas under it, and its eye. */
+  const paneOf = (event: MouseEvent): PaneSurface | null =>
+    event.target !== canvas
+      ? null
+      : (quad
+          .surfaces()
+          .find(pane => !pane.rect || inRect(pane.rect, event.offsetX, event.offsetY)) ?? null)
 
   // A click selects in the pane it lands in, through that pane's camera (ADS's `cameraInHand`).
   let pressed: {
@@ -488,8 +494,10 @@ export function createViewport(
     if (!wasClick(from, { x: event.offsetX, y: event.offsetY })) return
     void pickAt(pane, event.offsetX, event.offsetY, marqueeAdds(event, spendsCtrl(event)))
   }
+  /** Picks under a point of the canvas, read in the pane's rectangle through its eye. */
   const pickAt = async (pane: PaneSurface, x: number, y: number, additive: boolean) => {
-    const ray = engine.canvasRay(pane.camera(), pane.canvas, { x, y })
+    // The point stays the canvas's: the engine reads it in the pane's rectangle itself.
+    const ray = engine.canvasRay(pane.camera(), canvas, { x, y }, undefined, pane.rect ?? undefined)
     const hit = await world.raycast(ray, { objects: [root], skip: markerOutlines(root) })
     events.onPick(hit ? actorIdOf(hit.object) : null, additive)
   }
@@ -544,7 +552,7 @@ export function createViewport(
     })
 
   /** Every shown actor as a pane's camera sees it — its world box, or its origin for a group. */
-  const screenBodies = ({ camera: eye, canvas: drawn }: PaneSurface): ScreenBody[] => {
+  const screenBodies = ({ camera: eye, rect }: PaneSurface): ScreenBody[] => {
     const camera = eye()
     const view = {
       ...cameraPoseOf(camera),
@@ -554,8 +562,8 @@ export function createViewport(
         camera.projection === 'orthographic'
           ? (camera.top - camera.bottom) / camera.zoom
           : undefined,
-      width: drawn.clientWidth,
-      height: drawn.clientHeight,
+      width: rect?.width ?? canvas.clientWidth,
+      height: rect?.height ?? canvas.clientHeight,
     }
     const extents: ActorExtent[] = []
     for (const { id, group } of shown) {
@@ -595,10 +603,11 @@ export function createViewport(
   const armMarquee = (event: PointerEvent) => {
     const pane = paneOf(event)
     if (!pane || !marqueeAllowed(event, pane)) return
-    const rect = pane.canvas.getBoundingClientRect()
+    const drawn = canvas.getBoundingClientRect()
     const box = surface.getBoundingClientRect()
-    const corner = { x: rect.left, y: rect.top }
-    const offset = { x: rect.left - box.left, y: rect.top - box.top }
+    // The pane's own corner on the page: its rectangle within the canvas.
+    const corner = { x: drawn.left + (pane.rect?.x ?? 0), y: drawn.top + (pane.rect?.y ?? 0) }
+    const offset = { x: corner.x - box.left, y: corner.y - box.top }
     const at = pointOf(event, corner)
     const ctrlSpent = spendsCtrl(event)
     marquee = {
@@ -668,6 +677,8 @@ export function createViewport(
   window.addEventListener('pointercancel', dropMarquee)
   const navigation = attachNavigation(engine, world, canvas, {
     root,
+    // The main view's own rectangle: the whole canvas, or the first pane of the quad layout.
+    area: () => world.viewport ?? null,
     objectOf: levelSync.objectOf,
     selection: () => selection,
   })
@@ -700,42 +711,37 @@ export function createViewport(
       events.onMove(new Map([[id, transformOf(object)]]), `steer:${id}:${++gestureSerial}`)
     },
     onPanes() {
-      const kept = new Set(quad.surfaces().map(pane => pane.canvas))
-      for (const [drawn, handles] of paneGizmos) {
-        if (kept.has(drawn)) continue
+      const kept = new Set(quad.surfaces().map(pane => pane.index))
+      for (const [index, handles] of paneGizmos) {
+        if (kept.has(index)) continue
         handles.dispose()
-        paneGizmos.delete(drawn)
+        paneGizmos.delete(index)
       }
-      for (const pane of quad.surfaces()) {
-        if (pane.canvas === canvas || paneGizmos.has(pane.canvas)) continue
+      for (const { index } of quad.surfaces()) {
+        // The first pane is the world's own view: its handles are the world's (`gizmo`).
+        if (index === 0 || paneGizmos.has(index)) continue
+        const paneNow = () => quad.surfaces().find(pane => pane.index === index)
         const host: TransformHost = {
-          canvas: pane.canvas,
+          canvas,
           get camera() {
-            return pane.camera()
+            return paneNow()?.camera() ?? world.camera
+          },
+          // Read at each pointer: the rectangle follows the layout as the viewport is resized.
+          get viewport() {
+            return paneNow()?.rect ?? undefined
           },
           guides: world.guides,
           onFrame: hook => world.onFrame(hook),
         }
-        paneGizmos.set(pane.canvas, handlesOn(host))
+        paneGizmos.set(index, handlesOn(host))
       }
     },
-    onActivePane() {
-      refreshSelection()
-      world.invalidate()
-    },
-    frozen: anyDragging,
   })
 
   const projection = createMainProjection(engine, world, canvas)
   /** The HLOD level an eye forces, and every model drawn whole while nothing stands in. */
   const streaming = createEditStreaming(world, { gameView: inGameView })
   const hlodViewer = createHlodViewer(world, streaming)
-
-  /** The handles of the pane being worked in; the main view's in a single layout. */
-  const handlesInHand = (): TransformControls => {
-    const pane = quad.surfaces().find(one => one.index === quad.active)
-    return (pane && paneGizmos.get(pane.canvas)) ?? gizmo
-  }
 
   const refreshSelection = () => {
     const objects = inGameView() ? [] : selectedObjects()
@@ -750,12 +756,11 @@ export function createViewport(
     })
     const held = target.kind === 'none' ? null : target.kind === 'object' ? target.object : pivot
     if (target.kind === 'pivot') placePivot(pivot, target.objects, target.anchor)
-    // One pair of handles at a time — the working pane's — drawn in every view.
-    const working = handlesInHand()
+    // Each view its own handles, at its own size and drawn in it alone (the engine sizes and draws
+    // a control for its camera); each hears the pointer in its own rectangle only.
     for (const one of gizmos()) {
-      const wanted = one === working ? held : null
-      if (wanted && one.object !== wanted) one.attach(wanted)
-      if (!wanted && one.object) one.detach()
+      if (held && one.object !== held) one.attach(held)
+      if (!held && one.object) one.detach()
       // At once rather than a frame late: an attach and a mode both move where the cap lands.
       fitHandleSize(one)
     }

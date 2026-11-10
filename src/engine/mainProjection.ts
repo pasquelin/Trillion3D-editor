@@ -64,6 +64,8 @@ export function createMainProjection(engine: Engine, world: World, canvas: HTMLC
     },
     turns: () => true,
     live: () => drawing === flat,
+    // The main view's own rectangle: the whole canvas, or the first pane of the quad layout.
+    rect: () => world.viewport ?? null,
   })
 
   /** ADS's `fitProjection`: the box as tall at the target as the field of view makes it there. */
