@@ -8,6 +8,7 @@ import { documentIsMarkedModified } from '@/stores/documentModified'
 import { closeLevel, openLevel } from '@/stores/level'
 import {
   documentId,
+  fileTitleOf,
   layoutDocuments,
   markDocumentModified,
   modelTabBecomesCharacter,
@@ -434,5 +435,17 @@ describe('Play', () => {
 
     expect(dock.activePanel?.id).toBe('level')
     expect(shownBeside(dock, 'level')).toBe('level')
+  })
+})
+
+describe('a file’s name on its tab', () => {
+  it('drops every editor document’s extension, the glyph saying its kind', () => {
+    expect(fileTitleOf('Pawns/Player_Module.pawn.json')).toBe('Player_Module')
+    expect(fileTitleOf('Scenes/1re personne.scene.json')).toBe('1re personne')
+    expect(fileTitleOf('Effects/Sparks.particles.json')).toBe('Sparks')
+  })
+
+  it('keeps a plain file’s whole name', () => {
+    expect(fileTitleOf('Images/brick.png')).toBe('brick.png')
   })
 })
