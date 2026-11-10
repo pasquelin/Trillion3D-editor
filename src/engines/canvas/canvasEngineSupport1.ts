@@ -236,6 +236,24 @@ export type LayerSurface = {
   fromDocument: boolean
 }
 
+/**
+ * A pixel layer's pixels written since they were last read for where they lie in their surface
+ * (`contents`): read back the next time its box is asked for (`frameOf`).
+ */
+export const UNREAD = Symbol('unread')
+
+/**
+ * Where what a layer shows lies in its surface: a rect, nothing shown (`null`), or not read since
+ * its pixels were last written (`UNREAD`).
+ */
+export type Laid = Rect | null | typeof UNREAD
+
+/**
+ * A picture waiting for the surface it is poured into, and whether it carries its layer's claim
+ * (`LayerSurface.fromDocument`): the layer's own pixels, its `source` never drawn over them.
+ */
+export type HeldPicture = { picture: RenderTexture; claimed: boolean }
+
 /** The small pictures of one layer: its pixels and its mask, each when it has one. */
 export type LayerThumbnails = { pixels?: string; mask?: string }
 

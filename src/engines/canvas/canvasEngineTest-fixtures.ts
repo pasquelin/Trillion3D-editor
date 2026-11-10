@@ -742,6 +742,18 @@ const cursorOn = (host: HTMLElement): string => {
   return only ? only.style.cursor : `expected one paintable canvas, found ${pixi.length}`
 }
 
+/**
+ * What a read back of a surface of `size` hands back from now on: transparent but over `shown`,
+ * rects in its own pixels — where a layer's box is read off its pixels (`frameOf`).
+ */
+function readsShowing(size: Size, shown: readonly Rect[]): void {
+  const alpha = new Uint8ClampedArray(size.width * size.height * 4)
+  for (const { x, y, width, height } of shown)
+    for (let row = y; row < y + height; row += 1)
+      alpha.fill(255, (row * size.width + x) * 4, (row * size.width + x + width) * 4)
+  gpu.pixels = [...alpha]
+}
+
 export type { FilterPass } from './canvasEnginePixiTest-fixtures'
 export { uniformsOf } from './canvasEnginePixiTest-fixtures'
 
@@ -775,6 +787,7 @@ export {
   piledInto,
   press,
   readsAndWrites,
+  readsShowing,
   regionsRead,
   release,
   reworkedIn,

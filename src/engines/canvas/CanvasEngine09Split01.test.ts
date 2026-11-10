@@ -19,6 +19,7 @@ import {
   flushMicrotasks,
   mounted,
   press,
+  readsShowing,
   SAVED,
   stacked,
 } from './canvasEngineTest-fixtures'
@@ -58,40 +59,6 @@ describe('the transform grips', () => {
     drag(host, 812, 662)
 
     expect(layers.at(-1)).toBe('transform:layer-1:2.00:2.00:0.00')
-  })
-
-  // Its saved pixels laid whole said nothing of where its picture lay: the box framed its 256²
-  // surface, offset by the layer's own move, until it is read off what the pixels show.
-  it('frames a placed layer reopened by what its saved pixels show', async () => {
-    const side = 256
-    const placed: PixelLayer = {
-      ...pixelLayer('coin', 'Coin'),
-      source: 'Sprites/Coin.png',
-      fit: false,
-      transform: { ...IDENTITY, x: -28, y: -78 },
-    }
-    const { engine, host } = await mounted({ ...DEFAULT_CANVAS, width: side, height: side })
-    await engine.restoreSnapshot({ layerId: 'coin', mask: false, data: SAVED })
-    engine.apply({ ...stacked([placed]), width: side, height: side })
-    await flushMicrotasks()
-    // The 200 × 100 picture where Place laid it in its surface: from 28,78.
-    const alpha = new Uint8ClampedArray(side * side * 4)
-    for (let y = 78; y < 178; y += 1)
-      for (let x = 28; x < 228; x += 1) alpha[(y * side + x) * 4 + 3] = 255
-    canvasGpu().pixels = [...alpha]
-    engine.setTool('move')
-    const over = (x: number, y: number) => {
-      drag(host, x, y)
-      return cursorOn(host)
-    }
-
-    expect([over(0, 0), over(200, 100), over(100, 100), over(228, 178)]).toEqual([
-      'nwse-resize',
-      'nwse-resize',
-      'ns-resize',
-      '',
-    ])
-    expect(canvasGpu().decoded).toEqual([])
   })
 
   it('scales from the far corner, so the opposite one stays put', async () => {
@@ -157,5 +124,90 @@ describe('the transform grips', () => {
     drag(host, 1034, 1034)
 
     expect(cursorOn(host)).toContain('data:image/svg+xml')
+  })
+})
+
+describe('the box of a pixel layer, read off its pixels', () => {
+  const SIDE = 256
+  const SURFACE = { width: SIDE, height: SIDE }
+  /** Where Place laid a 200 × 100 picture in its surface, the layer moved back to its corner. */
+  const PHOTO = { x: 28, y: 78, width: 200, height: 100 }
+  const placed: PixelLayer = {
+    ...pixelLayer('coin', 'Coin'),
+    source: 'Sprites/Coin.png',
+    fit: false,
+    transform: { ...IDENTITY, x: -28, y: -78 },
+  }
+  const picture = (layers: PixelLayer[]) => ({ ...stacked(layers), width: SIDE, height: SIDE })
+
+  /** The placed layer as a reopened picture holds it: its saved pixels, not its source. */
+  async function reopened() {
+    // Set first: the box may be drawn, and read, at any frame from the first write on.
+    readsShowing(SURFACE, [PHOTO])
+    const harness = await mounted({ ...DEFAULT_CANVAS, ...SURFACE })
+    await harness.engine.restoreSnapshot({ layerId: 'coin', mask: false, data: SAVED })
+    harness.engine.apply(picture([placed]))
+    await flushMicrotasks()
+    harness.engine.setTool('move')
+    return harness
+  }
+
+  /** What the move box offers at `x`, `y`: a grip's cursor, or nothing. */
+  const over = (host: HTMLElement, x: number, y: number) => {
+    drag(host, x, y)
+    return cursorOn(host)
+  }
+
+  // Its saved pixels laid whole said nothing of where its picture lay: the box framed its 256²
+  // surface, offset by the layer's own move.
+  it('frames a placed layer reopened by what its saved pixels show', async () => {
+    const { host } = await reopened()
+
+    expect([over(host, 0, 0), over(host, 200, 100), over(host, 100, 100)]).toEqual([
+      'nwse-resize',
+      'nwse-resize',
+      'ns-resize',
+    ])
+    expect(over(host, 228, 178)).toBe('')
+    expect(canvasGpu().decoded).toEqual([])
+  })
+
+  // Read once and kept, the box never followed what was painted on the layer since.
+  it('reads it again once the layer is written, painted outside its picture', async () => {
+    const { engine, host } = await reopened()
+    expect(over(host, 200, 100)).toBe('nwse-resize')
+
+    readsShowing(SURFACE, [PHOTO, { x: 178, y: 228, width: 70, height: 20 }])
+    engine.fillLayer('coin', 0x00ff00)
+
+    expect([over(host, 0, 0), over(host, 220, 170)]).toEqual(['nwse-resize', 'nwse-resize'])
+  })
+
+  // Duplicated before its box was ever shown, the copy framed the whole document.
+  it('frames a duplicate made straight away on the copied picture', async () => {
+    const { engine, host } = await reopened()
+
+    engine.copyInto('coin', 'copy')
+    engine.apply(picture([placed, { ...placed, id: 'copy', name: 'Copy' }]))
+    await flushMicrotasks()
+
+    expect([over(host, 0, 0), over(host, 200, 100)]).toEqual(['nwse-resize', 'nwse-resize'])
+    expect(canvasGpu().decoded).toEqual([])
+  })
+
+  // Nothing shown was read again at every frame asked for — at every move of a drag of its box.
+  it('reads an empty layer once, and nothing while its box is dragged', async () => {
+    const { engine, host, layers } = await mounted(picture([pixelLayer('empty', 'Empty')]))
+    engine.setTool('move')
+    canvasGpu().reads = 0
+
+    // Showing nothing, it is framed whole: its south-east grip at the picture's corner.
+    expect(over(host, 256, 256)).toBe('nwse-resize')
+    press(host, 256, 256)
+    drag(host, 300, 300)
+    drag(host, 340, 340)
+
+    expect(layers.at(-1)).toMatch(/^transform:empty:/)
+    expect(canvasGpu().reads).toBe(1)
   })
 })

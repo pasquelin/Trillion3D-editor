@@ -6,7 +6,6 @@ import {
   type ICanvas,
   Matrix,
   type Renderer,
-  type RenderTexture,
 } from 'pixi.js'
 import { type CanvasState, type Rect, type ShapeKind, WHITE } from './canvasState'
 import { type CanvasSelection, type SelectionShape } from './canvasSelection'
@@ -28,6 +27,8 @@ import type { CanvasTool } from './canvasTool'
 import { DEFAULT_VIEW, type CanvasView, type Viewport } from './viewport'
 import type {
   CanvasEngineOptions,
+  HeldPicture,
+  Laid,
   LayerSurface,
   MaskFill,
   PaintSurface,
@@ -90,11 +91,11 @@ export abstract class CanvasStateBinding {
    *
    * Oldest let go first, in the card's one budget for an undo (`cardBudget.ts`): the alternative is
    * holding every departed texture for the session. Each with when it was held, among the steps of
-   * every picture (`stepOrder`), and where its picture lay in it (`contents`), which it takes back.
+   * every picture (`stepOrder`), and where what it shows lay in it (`contents`), taken back with it.
    */
   protected readonly departed = new Map<
     string,
-    { surface: LayerSurface; order: number; laid: Rect | undefined }
+    { surface: LayerSurface; order: number; laid: Laid | undefined }
   >()
 
   /** The pointer this panel holds for the length of a gesture — see `capture`. */
@@ -104,21 +105,16 @@ export abstract class CanvasStateBinding {
   protected applied: Viewport | null = null
 
   /**
-   * Where the picture actually landed inside each layer's surface — what `containIn` worked out
-   * when it was drawn, kept so the handles can grip the photo rather than the document.
+   * Where what each layer shows lies inside its surface, so the handles grip it rather than the
+   * document: a placed picture where `containIn` laid it — until the layer is written again —, a
+   * caption's words, a shape's outline; else the bounds of a pixel layer's pixels, read back off
+   * them once asked for after each write (`UNREAD`, `frameOf`), nothing shown included — never at
+   * open, never during a drag of the box.
    *
-   * Derived, never stored: `drawBitmap` fills it from `layer.source` on every mount, every undo and
-   * every detach, so a document rebuilt from its manifest arrives with the same answer. Invariant
-   * 3 holds — nothing here is a fact the state does not already carry.
+   * Derived, never stored: a document rebuilt from its manifest arrives with the same answer.
+   * Invariant 3 holds — nothing here is a fact the state and the pixels do not already carry.
    */
-  protected readonly contents = new Map<string, Rect>()
-
-  /**
-   * The layers laid whole from their saved pixels, where what they show lies in them not known
-   * yet (`contents`): framed by their pixels' own bounds, read back the first time their box is
-   * asked for (`frameOf`) — never at open.
-   */
-  protected readonly unbounded = new Set<string>()
+  protected readonly contents = new Map<string, Laid>()
 
   /** Families already asked of the page, whether they arrived or not — see `registerFace`. */
   protected readonly faces = new Set<string>()
@@ -151,10 +147,7 @@ export abstract class CanvasStateBinding {
    * `source` must not be drawn over once poured — a flatten, a duplicate's copy of a claimed
    * surface (`copyInto`), an undo's copy of one (`restoreSurfaces`).
    */
-  protected readonly pendingPictures = new Map<
-    string,
-    { picture: RenderTexture; claimed: boolean }
-  >()
+  protected readonly pendingPictures = new Map<string, HeldPicture>()
 
   /**
    * Saved pixels waiting for the surface they belong to. The document layer writes the stack into

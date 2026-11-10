@@ -120,7 +120,6 @@ export abstract class CanvasSurface extends CanvasEditing {
   }
 
   private disposeCanvasState(): void {
-    this.unbounded.clear()
     this.pendingMaskFills.clear()
     this.pendingSnapshots.clear()
     for (const { picture } of this.pendingPictures.values()) picture.destroy(true)

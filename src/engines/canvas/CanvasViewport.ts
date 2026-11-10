@@ -1,9 +1,10 @@
 import { Container, Sprite, Texture } from 'pixi.js'
-import { type GroupLayer, type PixelLayer, type Transform } from './canvasState'
+import { layerById, type GroupLayer, type PixelLayer, type Transform } from './canvasState'
 import { sameSize, type Size } from '../core/geometry'
 import type { CanvasTool } from './canvasTool'
 import { laidIn, sameViewport, type CanvasView, type Viewport } from './viewport'
 import { hangPasses } from './canvasEngineSupport2'
+import { UNREAD } from './canvasEngineSupport1'
 import { CanvasLayerGradings } from './CanvasLayerGradings'
 import { isMaskKey } from './compositor'
 import { BYTES, formatOf } from './surfaceFormat'
@@ -56,6 +57,21 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
   }
 
   /**
+   * A pixel layer written — a stroke, a fill, a filter, a merge into it, any of their undos —: where
+   * what it shows lies is read again off its pixels the next time its box is asked for (`UNREAD`),
+   * and the box drawn again. A caption's and a shape's are their drawings'.
+   */
+  protected override pixelsWritten(key: string): void {
+    const layer = !isMaskKey(key) && this.state ? layerById(this.state, key) : null
+    if (layer?.kind === 'pixel') {
+      this.contents.set(key, UNREAD)
+      this.corners = { of: null, tool: null, box: null }
+      this.overlay.invalidate()
+    }
+    super.pixelsWritten(key)
+  }
+
+  /**
    * A picture already decoded drawn into a layer's surface, then let go: no cache holds it — a
    * layer's `source` (`decode`, reduced past the largest side a picture has), laid inside the
    * document as `fit` says (`laidIn`: shrunk to fit, at its own size, or stretched over the whole
@@ -88,18 +104,6 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
       const laid = clear
         ? { x: 0, y: 0, width: texture.width, height: texture.height }
         : laidIn(texture, { width: this.state.width, height: this.state.height }, fit)
-      // Saved pixels laid whole say nothing of where their picture lies in them: their box is read
-      // off them once it is asked for (`unbounded`). Framed by their surface, a placed layer
-      // reopened framed the whole picture, offset by its own move.
-      if (clear) {
-        this.contents.delete(layerId)
-        if (!isMaskKey(layerId)) this.unbounded.add(layerId)
-      } else {
-        this.contents.set(layerId, laid)
-        this.unbounded.delete(layerId)
-      }
-      this.corners = { of: null, tool: null, box: null }
-      this.overlay.invalidate()
       const sprite = new Sprite(texture)
       sprite.position.set(laid.x, laid.y)
       sprite.setSize(laid.width, laid.height)
@@ -110,6 +114,11 @@ export abstract class CanvasViewport extends CanvasLayerGradings {
       renderer.render({ container: sprite, target: surface.texture, clear })
       sprite.destroy()
       const version = this.wrote(layerId)
+      // A picture laid inside the document is where it lies until the layer is written again.
+      // Saved pixels laid whole say nothing of it: their box is read off them once asked for —
+      // the write left it `UNREAD`. Framed by their surface, a placed layer reopened framed the
+      // whole picture, offset by its own move.
+      if (!clear) this.contents.set(layerId, laid)
       this.render()
       return clear && sameSize(texture, surface.texture) ? version : null
     } finally {

@@ -1,6 +1,6 @@
 import { clamp } from '../numeric'
 import type { BlendMode } from './canvasBlend'
-import type { RgbaImage } from './png'
+import { shownBox, type RgbaImage } from './png'
 
 /**
  * A layered `.psd`, written here rather than through a library — the format's own sections, RGB at
@@ -167,21 +167,15 @@ class Packer {
   }
 }
 
-/** Where a layer holds anything at all, in its image: an empty one is stored as no pixels. */
+/**
+ * Where a layer holds anything at all, in its image (`shownBox`): an empty one is stored as no
+ * pixels.
+ */
 function boundsOf(image: RgbaImage): Box {
-  let top = image.height
-  let left = image.width
-  let bottom = 0
-  let right = 0
-  for (let y = 0; y < image.height; y += 1)
-    for (let x = 0; x < image.width; x += 1) {
-      if ((image.pixels[(y * image.width + x) * 4 + 3] ?? 0) === 0) continue
-      top = Math.min(top, y)
-      left = Math.min(left, x)
-      bottom = Math.max(bottom, y + 1)
-      right = Math.max(right, x + 1)
-    }
-  return bottom === 0 ? { top: 0, left: 0, bottom: 0, right: 0 } : { top, left, bottom, right }
+  const shown = shownBox(image)
+  if (!shown) return { top: 0, left: 0, bottom: 0, right: 0 }
+  const { x, y, width, height } = shown
+  return { top: y, left: x, bottom: y + height, right: x + width }
 }
 
 /** A name the old way (bytes, padded to four with its length byte) — readers that skip `luni`. */

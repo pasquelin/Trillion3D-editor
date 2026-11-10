@@ -15,6 +15,45 @@ export type RgbaImage = {
   pixels: Uint8ClampedArray
 }
 
+/**
+ * The box of what `image` shows — its pixels whose alpha is past 0 — in whole pixels; null when
+ * nothing does. The rows are trimmed from the top and the bottom first, then each row's ends read
+ * inwards only as far as the box already reaches: a picture in a corner reads little more than its
+ * own rows.
+ */
+export function shownBox({
+  pixels,
+  width,
+  height,
+}: RgbaImage): { x: number; y: number; width: number; height: number } | null {
+  // Past the pixels read is nothing shown: a short read is never taken for a full one.
+  const shows = (x: number, y: number): boolean => (pixels[(y * width + x) * 4 + 3] ?? 0) !== 0
+  const rowShows = (y: number): boolean => {
+    for (let x = 0; x < width; x += 1) if (shows(x, y)) return true
+    return false
+  }
+  let top = 0
+  while (top < height && !rowShows(top)) top += 1
+  if (top === height) return null
+  let bottom = height - 1
+  while (!rowShows(bottom)) bottom -= 1
+  let left = width
+  let right = -1
+  for (let y = top; y <= bottom; y += 1) {
+    for (let x = 0; x < left; x += 1)
+      if (shows(x, y)) {
+        left = x
+        break
+      }
+    for (let x = width - 1; x > right; x -= 1)
+      if (shows(x, y)) {
+        right = x
+        break
+      }
+  }
+  return { x: left, y: top, width: right - left + 1, height: bottom - top + 1 }
+}
+
 const SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10]
 
 /** The spec caps every chunk length and both dimensions at 2^31 - 1. */

@@ -1,6 +1,6 @@
 import { unzlibSync, zlibSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { decodePng, encodePng, isPng, type RgbaImage } from './png'
+import { decodePng, encodePng, isPng, shownBox, type RgbaImage } from './png'
 
 // Pixels of the fixtures below, from the formulas the script that made them used.
 function sample(x: number, y: number, c: number): number {
@@ -539,3 +539,26 @@ const FIXTURES: Record<string, string[]> = {
     'KfNvNe39YQwAQQM2ReEBuLsAAAAASUVORK5CYII=',
   ],
 }
+
+describe('the box of what a picture shows', () => {
+  /** A `width` × `height` picture showing the pixels `shown` names, at alpha 1 of 255. */
+  function showing(width: number, height: number, shown: readonly [number, number][]) {
+    const pixels = new Uint8ClampedArray(width * height * 4)
+    for (const [x, y] of shown) pixels[(y * width + x) * 4 + 3] = 1
+    return { width, height, pixels }
+  }
+
+  it('is the box of every pixel whose alpha is past 0, in whole pixels', () => {
+    const picture = showing(8, 6, [
+      [2, 1],
+      [5, 4],
+      [1, 3],
+    ])
+
+    expect(shownBox(picture)).toEqual({ x: 1, y: 1, width: 5, height: 4 })
+  })
+
+  it('is nothing for a picture showing nothing', () => {
+    expect(shownBox(showing(4, 4, []))).toBeNull()
+  })
+})

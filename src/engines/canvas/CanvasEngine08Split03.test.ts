@@ -20,6 +20,7 @@ import {
   flushMicrotasks,
   mounted,
   press,
+  readsShowing,
   release,
   stacked,
   toldFrame,
@@ -95,6 +96,8 @@ describe('the crop tool', () => {
     drag(host, 700, 600)
     release(700, 600)
     cropped(engine, await toldFrame(cropFrames))
+    // Recut, its pixels are read for where they lie: the picture at 12,12 of a 300 × 150 surface.
+    readsShowing({ width: 300, height: 150 }, [{ x: 12, y: 12, width: 200, height: 100 }])
     engine.setTool('move')
 
     // The picture now sits at 12,12 in a 300 × 150 document, so its south-east grip is at 212,112.

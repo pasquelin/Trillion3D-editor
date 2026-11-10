@@ -1,11 +1,13 @@
-import { type Container, FillGradient, Graphics, type RenderTexture, Sprite } from 'pixi.js'
+import { type Container, FillGradient, Graphics, Sprite } from 'pixi.js'
 import { newId } from '@/helpers/ids'
 import {
   blendOf,
   inkOn,
   laidOn,
   type BrushTarget,
+  type HeldPicture,
   type Ink,
+  type Laid,
   type LayerSurface,
   type PaintSurface,
 } from './canvasEngineSupport1'
@@ -44,12 +46,12 @@ import { CanvasPicking } from './CanvasPicking'
 type Kept = {
   owner: string
   /** Each copy, with whether its surface held its layer's own pixels (`fromDocument`). */
-  copies: Map<string, { copy: RenderTexture; claimed: boolean }>
+  copies: Map<string, HeldPicture>
   /** The layers and masks the edit takes off the stack, whose surfaces it holds once they leave. */
   departing: ReadonlySet<string>
   /** Those surfaces, as they left: the undo hands each back whole to the layer it comes back as. */
   surfaces: Map<string, LayerSurface>
-  contents: Map<string, Rect>
+  contents: Map<string, Laid>
   /** Its step's place among the steps of every picture (`stepOrder`): the oldest go first. */
   order: number
 }
@@ -60,7 +62,7 @@ type Sheet = { sheet: Container; drop: () => void }
 /** What a keep weighs on the card, its copies and the surfaces it was handed alike. */
 const weightOfKeep = ({ copies, surfaces }: Kept): number =>
   [
-    ...[...copies.values()].map(({ copy }) => copy),
+    ...[...copies.values()].map(({ picture }) => picture),
     ...[...surfaces.values()].map(surface => surface.texture),
   ].reduce((sum, texture) => sum + weightOf(texture), 0)
 
@@ -110,7 +112,10 @@ export abstract class CanvasStructure extends CanvasPicking {
     for (const key of layerIds ?? [...this.surfaces.keys()]) {
       const surface = this.surfaces.get(key)
       if (surface)
-        copies.set(key, { copy: copyOf(renderer, surface.texture), claimed: surface.fromDocument })
+        copies.set(key, {
+          picture: copyOf(renderer, surface.texture),
+          claimed: surface.fromDocument,
+        })
     }
     const token = newId()
     this.keeps.set(token, {
@@ -155,15 +160,15 @@ export abstract class CanvasStructure extends CanvasPicking {
     if (!this.app?.renderer || !kept) return false
     // Poured back once: a redo keeps afresh, and a dead keep left here would push live ones out.
     this.keeps.delete(token)
-    for (const [key, { copy, claimed }] of kept.copies) {
+    for (const [key, held] of kept.copies) {
       // Handed over rather than copied: nothing else holds this copy now. A surface there takes
       // it at once, at its size; one coming back takes it the moment it is built — claimed as the
       // surface it was copied from was, or a placed layer's picture was drawn over it.
       this.dropPending(key)
-      this.pendingPictures.set(key, { picture: copy, claimed })
+      this.pendingPictures.set(key, held)
       const surface = this.surfaces.get(key)
       if (!surface) continue
-      if (!sameSize(surface.texture, copy)) this.retexture(key, surface, copy)
+      if (!sameSize(surface.texture, held.picture)) this.retexture(key, surface, held.picture)
       this.pourPending(key, surface)
     }
     // Handed back whole, held for the layer the stack about to come brings back (`takeHeld`): no
@@ -260,7 +265,7 @@ export abstract class CanvasStructure extends CanvasPicking {
 
   /** Lets go of a keep: its copies, and the surfaces it was handed. */
   private dropKeep(token: string, kept: Kept): void {
-    for (const { copy } of kept.copies.values()) copy.destroy(true)
+    for (const { picture } of kept.copies.values()) picture.destroy(true)
     for (const surface of kept.surfaces.values()) this.drop(surface)
     this.keeps.delete(token)
   }
@@ -269,10 +274,10 @@ export abstract class CanvasStructure extends CanvasPicking {
    * Gives the layer `targetId`, about to be born as a duplicate of `sourceId`, a copy of its
    * pixels and of its mask's — each poured in when its surface is built, as a flatten's picture
    * is. Without the mask's, the copy claimed a mask and showed a blank one, and a save wrote it.
-   * The copy carries the source's claim (`pendingPictures`), and the rect its picture lies in
-   * (`contents`), which its move box frames: a duplicate of a placed layer keeps its `source`,
-   * which was drawn again over the copied pixels; one made while the original was still decoding
-   * draws the picture itself, and frames it then.
+   * The copy carries the source's claim (`pendingPictures`): a duplicate of a placed layer keeps
+   * its `source`, which was drawn again over the copied pixels; one made while the original was
+   * still decoding draws the picture itself. Its box is read off the copied pixels once poured
+   * (`UNREAD`).
    */
   copyInto(sourceId: string, targetId: string): void {
     const renderer = this.app?.renderer
@@ -289,8 +294,6 @@ export abstract class CanvasStructure extends CanvasPicking {
         picture: copyOf(renderer, source.texture),
         claimed: source.fromDocument,
       })
-      const laid = this.contents.get(from)
-      if (laid) this.contents.set(to, laid)
     }
   }
 

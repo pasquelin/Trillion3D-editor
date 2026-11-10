@@ -15,7 +15,6 @@ import type { RgbaImage } from '@shared/domain/png'
 import { pour } from './canvasEngineSupport2'
 import { FRAGMENT_PRELUDE, isWebGL2 } from './shaderPrelude'
 import { BYTES, type SurfaceFormat } from './surfaceFormat'
-import type { Rect } from './canvasState'
 
 /** What is read back: a texture whole, or a container drawn over a frame of it. */
 export type ReadOptions = { target: Container | Texture; frame?: Rectangle; resolution?: number }
@@ -160,42 +159,4 @@ export function readFloat(
   } finally {
     straight.destroy(true)
   }
-}
-
-/**
- * The box of what RGBA `pixels`, `width` a row, show — their alpha past 0 — in whole pixels; null
- * when nothing does. The rows are trimmed from the top and the bottom first, then each row's ends
- * read inwards only as far as the box already reaches: a picture in a corner reads little more
- * than its own rows.
- */
-export function shownBox(
-  pixels: Uint8Array | Uint8ClampedArray,
-  width: number,
-  height: number,
-): Rect | null {
-  const shows = (x: number, y: number): boolean => pixels[(y * width + x) * 4 + 3] !== 0
-  const rowShows = (y: number): boolean => {
-    for (let x = 0; x < width; x += 1) if (shows(x, y)) return true
-    return false
-  }
-  let top = 0
-  while (top < height && !rowShows(top)) top += 1
-  if (top === height) return null
-  let bottom = height - 1
-  while (!rowShows(bottom)) bottom -= 1
-  let left = width
-  let right = -1
-  for (let y = top; y <= bottom; y += 1) {
-    for (let x = 0; x < left; x += 1)
-      if (shows(x, y)) {
-        left = x
-        break
-      }
-    for (let x = width - 1; x > right; x -= 1)
-      if (shows(x, y)) {
-        right = x
-        break
-      }
-  }
-  return { x: left, y: top, width: right - left + 1, height: bottom - top + 1 }
 }
