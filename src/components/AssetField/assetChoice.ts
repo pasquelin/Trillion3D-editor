@@ -3,7 +3,7 @@ import { splitName } from '@/features/content/fileOps'
 import { documentFace } from '@/features/content/kindStyle'
 import { compiledModelFolderOf } from '@/model/compiledModel'
 import { assetKindOf, documentStemOf, type AssetKind } from '@/model/project'
-import { basename } from '@/vfs/types'
+import { basename, projectPathOf } from '@/vfs/types'
 
 /**
  * One choice of an asset field: a project file, or a value of the host's own that is no file — a
@@ -34,6 +34,9 @@ export type AssetLook = 'preview' | 'icon'
  * for `Scripts/Player.ts`), any other file by its file name.
  */
 export function assetNameOf(path: string): string {
+  // What a field holds may be no path of the project at all (above it, empty), named as written:
+  // the field draws it missing rather than throwing.
+  if (projectPathOf(path) === null) return path
   const model = compiledModelFolderOf(path)
   if (model !== null) return basename(model)
   // A script is named by its title too, though `.ts` is no document's extension.
