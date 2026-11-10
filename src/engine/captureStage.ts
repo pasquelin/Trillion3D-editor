@@ -68,7 +68,7 @@ async function opened(): Promise<Held> {
   host.append(canvas)
   let world: World | null = null
   try {
-    // No temporal smoothing: its jitter would make every reading a new picture, never a settled one.
+    // No temporal smoothing: a shot is one image, with no history for its jitter to settle over.
     world = engine.createWorld(canvas, { temporalAntialiasing: false, pixelRatio: 1 })
     world.scene.sky = CAPTURE_SKY
     world.scene.background = engine.math.color(THUMBNAIL_GROUND)

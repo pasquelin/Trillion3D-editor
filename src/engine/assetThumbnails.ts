@@ -13,7 +13,7 @@ import { editorAssets } from '@/vfs/projectUrls'
 import { capture, clearedPixels, type CaptureLook, type CaptureStage } from './captureStage'
 import { poseTriple as triple } from './poseTriple'
 import { particleFraming, previewFloor } from './previewStage'
-import { framesDrawn, framesUntil, settledPicture } from './thumbnailSettle'
+import { framesUntil } from './worldFrames'
 
 /**
  * The Content Browser's rendered thumbnails: a model alone and lit, a material on a sphere, a
@@ -46,10 +46,8 @@ export const SHOT_LOOKS: Record<'model' | 'material' | 'particleSystem', Capture
 const MODEL_VIEW: [number, number, number] = [1, 0.7, 1]
 /** A material's sphere, faced nearly straight on, a little from above. */
 const SPHERE_VIEW: [number, number, number] = [0, 0.25, 1]
-/** Frames drawn between two readings of the picture (`thumbnailSettle.ts`). */
-const SETTLE_FRAMES = 10
-/** How long a subject is waited for before its picture is given up. */
-const SETTLE_TIMEOUT_MS = 12_000
+/** How long a particle effect is waited for to reach its moment before its picture is given up. */
+const EFFECT_TIMEOUT_MS = 12_000
 /** A subject's picture is shot at twice its side and averaged down (`clearedPixels`). */
 const SAMPLES = 2
 
@@ -65,14 +63,11 @@ async function picture(
   const [tx, ty, tz] = triple(pose.target)
   world.camera.position.set(px, py, pz)
   world.camera.lookAt(tx, ty, tz)
-  const until = performance.now() + SETTLE_TIMEOUT_MS
   const side = THUMBNAIL_SIZE * SAMPLES
-  // Read at the size kept: judged at a smaller one, the Hero's picture still changed once kept
-  // (measured 2026-11-06, one byte in thirty; none read this way).
-  const shot = await settledPicture(async () => {
-    if (performance.now() > until || !(await framesDrawn(world, SETTLE_FRAMES))) return null
-    return (await engine.capture.buffer(world, { width: side, height: side })).data
-  })
+  // The engine waits for what the view draws — the session, the subject, its pages and programs —
+  // before it captures (`world.awaitPages`), leaving out a page it cannot read: one picture, the
+  // turn held until it is taken, so no two shots share the world.
+  const shot = (await engine.capture.buffer(world, { width: side, height: side })).data
   // Straight alpha kept as it is: a canvas premultiplies, which rounds the colour of a faint edge.
   return (
     shot &&
@@ -163,7 +158,7 @@ export function particleThumbnail(path: string): Promise<Uint8Array | null> {
           instance.step(delta)
           return instance.time >= moment
         },
-        SETTLE_TIMEOUT_MS,
+        EFFECT_TIMEOUT_MS,
       )
       if (!reached) return null
       const blob = await engine.capture.surface(world, {
