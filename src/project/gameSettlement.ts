@@ -35,13 +35,18 @@ export async function withGame(
 }
 
 /**
- * Says which of a scene's own arm and body settings no part under its start took (`upgradedScene`'s
- * `dropped`), once its file is written without them: no later reading finds them to say again.
+ * Says which arm and body settings were lost (`fields`), once the file that held them is written
+ * without them: no later reading finds them to say again. `key` says whose and why — a game mode's
+ * no part of a pawn took, a pawn missing or unreadable that took none, a scene's own no part under
+ * its start took (`upgradedScene`'s `dropped`) —, `whose` names it.
  */
-export function sayScenePartsDropped(scene: string, dropped: readonly string[]): void {
-  if (dropped.length === 0) return
-  const fields = dropped.join(', ')
-  writeLog('warning', 'project', i18n.t('project.log.scenePartsDropped', { scene, fields }))
+export function sayPartsLost(
+  key: 'project.log.partsDropped' | 'project.log.partsUnread' | 'project.log.scenePartsDropped',
+  whose: Record<string, string>,
+  fields: readonly string[],
+): void {
+  if (fields.length === 0) return
+  writeLog('warning', 'project', i18n.t(key, { ...whose, fields: fields.join(', ') }))
 }
 
 /**

@@ -84,15 +84,18 @@ describe('settleParts', () => {
     }
   })
 
-  it('drops them once when its pawn file is gone, which no opening brings back', async () => {
+  it('drops them once when its pawn file is gone, which no opening brings back, naming it', async () => {
     const game = { player: { pawn: PAWN, character: { armLagSpeed: 12, walkSpeed: 5 } } }
     clearLog()
     const fs = memoryFileSystem({ [PROJECT_FILE]: JSON.stringify(project(game)) })
     const settled = await settleParts(fs, PROJECT_FILE, project(game))
     expect(settled.game?.player).toEqual({ pawn: PAWN, character: { walkSpeed: 5 } })
     expect(Project.parse(await readJson(fs, PROJECT_FILE)).game).toEqual(settled.game)
-    expect(useLogStore.getState().entries).toHaveLength(1)
-    expect(useLogStore.getState().entries[0]?.text).toContain('armLagSpeed')
+    // The pawn missing, then the settings gone from the game mode.
+    const said = useLogStore.getState().entries.map(entry => entry.text)
+    expect(said).toHaveLength(2)
+    expect(said.every(text => text.includes('armLagSpeed'))).toBe(true)
+    expect(said.some(text => text.includes(PAWN))).toBe(true)
     expect(await settleParts(fs, PROJECT_FILE, settled)).toBe(settled)
   })
 
