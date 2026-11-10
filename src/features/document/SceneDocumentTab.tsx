@@ -1,11 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { messageOf } from '@shared/guards'
 import { EmptyState } from '@/components/EmptyState'
 import { KIND_ICON } from '@/features/content/kindStyle'
 import { markDocumentModified } from '@/features/shell/documents'
 import { SceneView } from '@/features/viewport/LevelDocument'
-import { writeLog } from '@/stores/editor'
 import { documentIn, isDocumentDirty, useLevelStore } from '@/stores/level'
 import type { SceneDocument } from './sceneDocument'
 
@@ -38,27 +36,19 @@ export function SceneDocumentTab({
   const { t } = useTranslation()
   const { kind } = scene
   const key = scene.keyOf(path)
-  // The store says whether it is open: a tab coming back to it draws it at once, and one whose
-  // document went asks for it again.
+  // The store says whether it is open: a tab coming back to it draws it at once, and its view
+  // stays up while a write from outside is read again in place (`reread`).
   const held = useLevelStore(state => documentIn(state, key) !== null)
-  /** The file whose reading failed: its tab says so until it is read. */
-  const [failed, setFailed] = useState<string | null>(null)
-  const opening = held ? 'open' : failed === path ? 'failed' : 'reading'
+  const failed = scene.useFailed(path)
+  const opening = held ? 'open' : failed ? 'failed' : 'reading'
   const edited = useLevelStore(state => isDocumentDirty(state, key))
   const dirty = edited || modified
   useEffect(() => markDocumentModified(kind, path, dirty), [kind, path, dirty])
 
+  // Asked for while neither held nor failed; the host says a failure in the log.
   useEffect(() => {
-    if (held) return
-    let gone = false
-    scene.open(path).catch((error: unknown) => {
-      writeLog('error', kind, `${path}: ${messageOf(error)}`)
-      if (!gone) setFailed(path)
-    })
-    return () => {
-      gone = true
-    }
-  }, [scene, kind, path, held])
+    if (!held && !failed) void scene.open(path).catch(() => undefined)
+  }, [scene, path, held, failed])
 
   if (opening === 'open')
     return overlay === undefined ? (

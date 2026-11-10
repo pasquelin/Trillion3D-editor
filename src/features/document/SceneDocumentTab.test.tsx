@@ -7,7 +7,7 @@ import { createActor } from '@/model/factory'
 import { pawnFileOf, pawnText } from '@/model/pawn'
 import { closeLevelDocuments } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
-import { render, screen, waitFor } from '@/testing/library-fixtures'
+import { cleanup, render, screen, waitFor } from '@/testing/library-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import type { FileSystem } from '@/vfs/types'
 import { SceneDocumentTab } from './SceneDocumentTab'
@@ -18,14 +18,18 @@ vi.mock('@/features/viewport/LevelDocument', () => ({
 }))
 
 const HERO = 'Pawns/Hero.pawn.json'
+const hero = (name: string) => pawnText(pawnFileOf(name, [createActor('group')]))
 let fs: FileSystem
 
 beforeEach(() => {
-  fs = memoryFileSystem({ [HERO]: pawnText(pawnFileOf('Hero', [createActor('group')])) })
+  fs = memoryFileSystem({ [HERO]: hero('Hero') })
   useProjectStore.setState({ fs })
 })
 
 afterEach(() => {
+  // The tab gone first: still drawn, it would ask for its document again.
+  cleanup()
+  pawnScenes.close(HERO)
   closeLevelDocuments()
   useProjectStore.setState({ fs: null })
 })
@@ -38,15 +42,29 @@ describe('the tab of a file opened as a level document', () => {
     expect(view.textContent).toBe(`pawn:${HERO}`)
   })
 
-  // Written from outside into what it cannot read: the tab says so, never a view of nothing.
-  it('says it could not be opened once its file changed into what it cannot read', async () => {
+  // Another tab of the browser saved it: read again in place, its view never torn down.
+  it('keeps its view while its file is read again', async () => {
+    render(<SceneDocumentTab scene={pawnScenes} path={HERO} />)
+    const view = await waitFor(() => screen.getByTestId('view'))
+
+    await fs.write(HERO, hero('Hero 2'))
+    await pawnScenes.reread(HERO)
+
+    expect(screen.getByTestId('view')).toBe(view)
+  })
+
+  // Written from outside into what it cannot read: the tab says so, then shows it once fixed.
+  it('says it could not be opened once its file turned unreadable, and shows it fixed', async () => {
     render(<SceneDocumentTab scene={pawnScenes} path={HERO} />)
     await waitFor(() => screen.getByTestId('view'))
 
     await fs.write(HERO, '{ not json')
     await pawnScenes.reread(HERO).catch(() => undefined)
-
-    await waitFor(() => expect(screen.queryByTestId('view')).toBeNull())
     expect(await screen.findByText(i18n.t('documents.pawn.notOpened'))).toBeTruthy()
+    expect(screen.queryByTestId('view')).toBeNull()
+
+    await fs.write(HERO, hero('Hero'))
+    await pawnScenes.reread(HERO)
+    await waitFor(() => screen.getByTestId('view'))
   })
 })
