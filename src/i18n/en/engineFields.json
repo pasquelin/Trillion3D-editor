@@ -5038,6 +5038,15 @@
         },
         "on": {
           "event": "Event"
+        },
+        "fit": {
+          "ragdoll": "Fit"
+        },
+        "guides": {
+          "capsule": "Capsules",
+          "joint": "Joints",
+          "selected": "Picked part",
+          "hovered": "Hovered part"
         }
       }
     },
@@ -6356,6 +6365,15 @@
       },
       "on": {
         "event": "What the ragdoll tells: a step to catch itself, its balance lost, its hands out, the fall, the rest, the get-up. The game puts it on its bus (RagdollStumbled, RagdollLostBalance…)."
+      },
+      "fit": {
+        "ragdoll": "The automatic fit’s rules, the compile’s own: a bone’s smallest size, the vertex weights, the capsules’ radius percentile, the total mass. On, the default fit."
+      },
+      "guides": {
+        "capsule": "The colour of the ragdoll’s capsules in the view.",
+        "joint": "The colour of the joints’ cones in the view.",
+        "selected": "The colour of the picked part, capsule or cone.",
+        "hovered": "The colour of the part under the pointer."
       }
     }
   }

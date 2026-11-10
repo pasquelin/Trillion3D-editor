@@ -5038,6 +5038,15 @@
         },
         "on": {
           "event": "Sự kiện"
+        },
+        "fit": {
+          "ragdoll": "Khớp tự động"
+        },
+        "guides": {
+          "capsule": "Viên nang",
+          "joint": "Khớp nối",
+          "selected": "Phần đã chọn",
+          "hovered": "Phần dưới con trỏ"
         }
       }
     },
@@ -6356,6 +6365,15 @@
       },
       "on": {
         "event": "Điều ragdoll báo hiệu: một bước để tự đỡ, mất thăng bằng, tay đưa ra, ngã, yên nghỉ, đứng dậy. Trò chơi gửi nó lên bus sự kiện của mình (RagdollStumbled, RagdollLostBalance…)."
+      },
+      "fit": {
+        "ragdoll": "Các quy tắc khớp tự động, giống khi biên dịch: kích thước xương nhỏ nhất, trọng số đỉnh, phân vị bán kính viên nang, tổng khối lượng. Bật là cách khớp mặc định."
+      },
+      "guides": {
+        "capsule": "Màu các viên nang của ragdoll trong khung nhìn.",
+        "joint": "Màu các nón khớp nối trong khung nhìn.",
+        "selected": "Màu phần đã chọn, viên nang hoặc nón.",
+        "hovered": "Màu phần dưới con trỏ."
       }
     }
   }

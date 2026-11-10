@@ -10266,6 +10266,15 @@
      },
      "on": {
       "event": "173fcb"
+     },
+     "fit": {
+      "ragdoll": "c8075b"
+     },
+     "guides": {
+      "capsule": "a4dae7",
+      "joint": "be6d45",
+      "selected": "387f4c",
+      "hovered": "b2b612"
      }
     }
    },
@@ -11584,6 +11593,15 @@
     },
     "on": {
      "event": "8dbce2"
+    },
+    "fit": {
+     "ragdoll": "976305"
+    },
+    "guides": {
+     "capsule": "04e8c8",
+     "joint": "4081d7",
+     "selected": "bbdcc6",
+     "hovered": "a42fc8"
     }
    }
   },
