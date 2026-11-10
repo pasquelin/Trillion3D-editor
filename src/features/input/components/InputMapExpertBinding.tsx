@@ -1,13 +1,9 @@
 // SPDX-License-Identifier: MIT
-import { mdiTrashCanOutline } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
 import { inputBindingFits } from '@shared/domain/inputMap'
 import type { InputAction, InputBinding } from '@shared/domain/inputMap'
 import { SelectField } from '@/components/SelectField'
-import { FieldActions } from '@/components/FieldActions'
-import { ToolButton } from '@/components/ToolButton'
-import { PANEL_GROUP_LABEL_WIDE } from '@/components/styles'
-import { FIELD_BLOCK } from '@/components/panelStyles'
+import { RankBand } from '@/components/RankBand'
 import { TIP_LEFT } from '@/helpers/tooltip'
 import { defaultInputBinding, inputBindingLabel } from './inputMapPresentation'
 import { InputMapExpertGamepad } from './InputMapExpertGamepad'
@@ -43,22 +39,11 @@ export function InputMapExpertBinding({
   ]
 
   return (
-    <div className={FIELD_BLOCK}>
-      <div className="flex items-center gap-2">
-        <span className={PANEL_GROUP_LABEL_WIDE}>
-          {t('game.inputMap.bindingRank', { rank: index + 1 })}
-        </span>
-        <FieldActions>
-          <ToolButton
-            icon={mdiTrashCanOutline}
-            label={t('game.inputMap.removeBinding')}
-            tooltip={TIP_LEFT}
-            variant="header"
-            onClick={() => onChange(null)}
-          />
-        </FieldActions>
-      </div>
-
+    <RankBand
+      title={t('game.inputMap.bindingRank', { rank: index + 1 })}
+      removeLabel={t('game.inputMap.removeBinding')}
+      onRemove={() => onChange(null)}
+    >
       <div className="flex flex-col gap-2">
         <SelectField
           scId={`input.action.${action.id}.binding.${index}.device`}
@@ -96,6 +81,6 @@ export function InputMapExpertBinding({
           />
         )}
       </div>
-    </div>
+    </RankBand>
   )
 }

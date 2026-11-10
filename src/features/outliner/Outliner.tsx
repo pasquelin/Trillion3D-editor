@@ -16,7 +16,7 @@ import { LIST_ONLY, type CollectionState } from '@/helpers/collectionState'
 import { IS_MAC } from '@/helpers/platform'
 import { foldTreeBranch } from '@/helpers/treeExpansion'
 import { takesKey } from '@/helpers/typing'
-import { useLatest } from '@/hooks/useLatest'
+import { useFoldOrder } from '@/hooks/useFoldOrder'
 import { usePointerMenu } from '@/hooks/usePointerMenu'
 import { actorById, isWithin } from '@/model/hierarchy'
 import type { Actor } from '@/model/level'
@@ -116,16 +116,10 @@ function OutlinerTree() {
     return new Set(shownItems.filter(item => parents.has(item.id)).map(item => item.id))
   }, [shownItems])
   const anyExpanded = [...expandableIds].some(id => expandedIds.has(id))
-  const foldOrder = useTreeFolds(state => state.scene)
-  const initialFoldStamp = useRef(foldOrder.stamp)
-  const foldTargets = useLatest({ expandableIds, setExpandedIds })
   useEffect(() => useTreeFolds.getState().note('scene', anyExpanded), [anyExpanded])
-  useEffect(() => {
-    if (initialFoldStamp.current === foldOrder.stamp) return
-    foldTargets.current.setExpandedIds(
-      foldOrder.wanted ? new Set(foldTargets.current.expandableIds) : new Set(),
-    )
-  }, [foldOrder.stamp, foldOrder.wanted, foldTargets])
+  useFoldOrder('scene', expandableIds, (ids, wanted) =>
+    setExpandedIds(wanted ? new Set(ids) : new Set()),
+  )
 
   const toggle = useCallback(
     (id: string) => {

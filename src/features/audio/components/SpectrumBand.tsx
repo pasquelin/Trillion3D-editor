@@ -2,10 +2,9 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { paintSpectrum, readSpectrumInk, spectrumLabels } from '@/engines/audio/spectrumPainter'
 import { spectrumBands, type SpectrumBand as Band } from '@/engines/audio/spectrum'
-import { paintOn } from '@/engines/core/canvas2d'
+import type { Size } from '@/engines/core/geometry'
 import type { AudioTap } from '@/engines/audio/audioTap'
-import { useFrameLoop } from '@/hooks/useFrameLoop'
-import { useRepaintOnResize } from '@/hooks/useRepaintOnResize'
+import { useMeterCanvas } from '@/hooks/useMeterCanvas'
 
 export type SpectrumBandProps = {
   tap: () => AudioTap | null
@@ -27,7 +26,6 @@ const BAR_COUNT = 32
  */
 export function SpectrumBand({ tap, playing }: SpectrumBandProps) {
   const { t, i18n } = useTranslation()
-  const canvasRef = useRef<HTMLCanvasElement>(null)
   const bands = useRef<Band[]>([])
 
   // Written out once per language rather than per frame: the painter is handed words, not a
@@ -41,11 +39,21 @@ export function SpectrumBand({ tap, playing }: SpectrumBandProps) {
     [t, i18n.language],
   )
 
-  const paint = useCallback((): void => {
-    paintOn(canvasRef.current, (context, box) => {
+  const draw = useCallback(
+    (context: CanvasRenderingContext2D, box: Size): void => {
       paintSpectrum(context, box, bands.current, readSpectrumInk(), marks)
-    })
-  }, [marks])
+    },
+    [marks],
+  )
+
+  const advance = useCallback((): void => {
+    const listening = tap()
+    bands.current = listening
+      ? spectrumBands(listening.frequencies(), listening.sampleRate, BAR_COUNT)
+      : []
+  }, [tap])
+
+  const { canvasRef, paint } = useMeterCanvas(playing, draw, advance)
 
   // Cleared rather than frozen when the montage stops: a spectrum standing still describes an
   // instant that has passed, where an empty band says plainly that nothing is playing.
@@ -54,19 +62,6 @@ export function SpectrumBand({ tap, playing }: SpectrumBandProps) {
     bands.current = []
     paint()
   }, [playing, paint])
-
-  useFrameLoop(
-    playing,
-    useCallback(() => {
-      const listening = tap()
-      bands.current = listening
-        ? spectrumBands(listening.frequencies(), listening.sampleRate, BAR_COUNT)
-        : []
-      paint()
-    }, [tap, paint]),
-  )
-
-  useRepaintOnResize(canvasRef, paint)
 
   return (
     <canvas
