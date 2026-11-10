@@ -214,8 +214,11 @@ et dans le jeu exporté :
   (`public/animations`, copiée par `scripts/copy-animations.ts`) — reciblé au premier usage
   (`retarget.ts`, rôles d'`engines/scene/boneRoles.ts`) ; `motionGlb.ts` lit et écrit le glTF.
 
-Un modèle s'ouvre comme une scène dans son onglet (`features/model/modelScene.ts`), et travaille
-dans ses modes (`features/viewport/documentModes.ts` : `modesOf`, `modeShows`) : Maillage,
+Un modèle s'ouvre comme une scène dans son onglet (`features/model/modelScene.ts`), comme un pion
+(`features/pawn/pawnScene.ts`) : tous deux sont des documents de niveau à eux
+(`features/document/sceneDocument.ts` — lecture, relecture, déplacement, fermeture — et son onglet
+`SceneDocumentTab.tsx`), et la vue édite celui de l'onglet de devant
+(`features/viewport/frontDocument.ts`). Le modèle travaille dans ses modes (`features/viewport/documentModes.ts` : `modesOf`, `modeShows`) : Maillage,
 Squelette, Animation, Sculpture — ce que l'Organiseur liste, ce qu'un clic prend
 (`engine/bonePicking.ts` pour les os, mesurés à l'écran) et la colonne d'outils
 (`viewportToolFacts.ts`) en suivent. Le squelette est dessiné en guides au premier plan

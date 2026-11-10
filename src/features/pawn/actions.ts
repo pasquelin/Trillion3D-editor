@@ -25,7 +25,7 @@ import {
   useLevelStore,
 } from '@/stores/level'
 import { noProject, projectFs } from '@/stores/project'
-import { openPawnScene, writingPawn } from './pawnScene'
+import { pawnScenes } from './pawnScene'
 
 /**
  * Pawns as agents drive them: files of the project (`.pawn.json`), each what the player plays,
@@ -88,7 +88,7 @@ const OPEN: ActionDef = defineAction({
   run: async ({ path }) => {
     if (!isPawnPath(path)) throw new Error(`${path} is no pawn: a pawn is a ${PAWN_EXTENSION}`)
     openDocument('pawn', path)
-    await openPawnScene(path)
+    await pawnScenes.open(path)
     return { path }
   },
 })
@@ -113,7 +113,7 @@ const SAVE: ActionDef = defineAction({
       throw new Error(`${file} holds no actor: a pawn holds at least its root`)
     const mark = markOf(state.history)
     const pawn = pawnFileOf(level.name, level.actors)
-    await writingPawn(file, () => projectFs().write(file, pawnText(pawn)))
+    await pawnScenes.writing(file, () => projectFs().write(file, pawnText(pawn)))
     markLevelDocumentSaved(key, level, mark)
     return { path: file }
   },
@@ -145,7 +145,7 @@ const CREATE: ActionDef = defineAction({
       create: writeText,
     })
     openDocument('pawn', path)
-    await openPawnScene(path)
+    await pawnScenes.open(path)
     return { path }
   },
 })

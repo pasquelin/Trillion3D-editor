@@ -22,7 +22,7 @@ import {
 import { writeLog } from '@/stores/editor'
 import { saveProfiles } from '@/features/character/characterMapping'
 import { profileEdits } from '@/features/character/profileEdits'
-import { sourceNodeOf, writtenNodes, writingModel } from './modelScene'
+import { modelScenes, sourceNodeOf, writtenNodes } from './modelScene'
 import { noProject } from '@/stores/project'
 import { projectFileBytes } from '@/vfs/projectUrls'
 import { basename } from '@/vfs/types'
@@ -85,8 +85,8 @@ async function partsOf(level: Level, model: string): Promise<ModelSceneParts> {
 
 /** The model `path` written from `level`, and every model compiled from it compiled again. */
 const saveIn = (path: string, level: Level) =>
-  // Its own write: the document it was written from is not read again (`rereadModelScene`).
-  writingModel(path, () =>
+  // Its own write: the document it was written from is not read again (`modelScenes.reread`).
+  modelScenes.writing(path, () =>
     inSourceTurn(path, async () => {
       const parts = await partsOf(level, path)
       const compiles = await rewriteSource(path, undefined, models =>
