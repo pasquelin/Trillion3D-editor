@@ -351,10 +351,6 @@ async function main() {
     JSON.parse(summary)
   if (result.status !== 'ready') throw new Error(`compile failed: ${summary.slice(0, 600)}`)
   const pointer = result.jobs?.[0]?.pointer?.pointer ?? ''
-  // A worn body, never ground: the compiler cooks every drawn node as a static collider, and
-  // Hero's 27 caught the character's capsule inside them. No `physics.json`, no collision.
-  for (const path of await listed(OUT))
-    if (path.endsWith('/physics.json')) await rm(join(OUT, path))
   // The compiler's lock stays out, as the bridge leaves it out of what it sends a page.
   await writeFileList(OUT, compilerOnly)
   await rm(work, { recursive: true, force: true })

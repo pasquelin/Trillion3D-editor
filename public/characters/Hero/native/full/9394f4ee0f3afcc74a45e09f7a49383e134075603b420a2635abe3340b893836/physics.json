@@ -1,0 +1,1 @@
+{"bodies":[],"colliders":[],"compilerVersion":"0.8.0","formatVersion":2,"instances":[],"jolt":"6a985659a781c5a196b8f34a8394b2ccf6a9e1cc","report":{"bodies":0,"bodiesRefused":[],"colliders":0,"hausdorff":0.0,"instances":0,"refused":[],"softBodies":0,"softRefused":[],"tolerance":0.0,"triangles":0,"unplaced":0},"softBodies":[],"stage":{"name":"physics-cook","version":12}}
