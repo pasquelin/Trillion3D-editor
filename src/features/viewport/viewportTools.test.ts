@@ -101,6 +101,17 @@ describe('the level viewport’s tool column', () => {
   })
 
   /** The author's rule: a button that does nothing is not shown, not even greyed. */
+  /** A model holds parts and groups: no light, and its one object is a button, not a menu. */
+  it("offers a model's tab only what the model holds, a menu of one row as its button", () => {
+    const tools = deriveViewportTools(facts({ model: true }))
+    const adds = tools.filter(tool => tool.id.startsWith('add:'))
+    expect(adds.map(tool => [tool.id, tool.modes?.length])).toEqual([
+      ['add:meshes', 7],
+      ['add:objects', undefined],
+    ])
+    expect(adds[1]?.labelKey).toBe('details.kinds.group')
+  })
+
   it('leaves out what the editor cannot run yet', () => {
     const ids = deriveViewportTools(facts({ nothingSelected: false })).map(tool => tool.id)
 
