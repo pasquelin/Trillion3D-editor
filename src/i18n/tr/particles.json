@@ -118,7 +118,7 @@
       "gravityForce": "Yerçekimi",
       "accelerationForce": "Rüzgâr ya da itme",
       "colorOverLife": "Renk solması",
-      "spriteRenderer": "Disk olarak render",
+      "spriteRenderer": "Oluşturucu",
       "drag": "Sürükleme",
       "windForce": "Rüzgâr",
       "curlNoiseForce": "Gürültü girdapları",
@@ -138,7 +138,7 @@
       "gravityForce": "Tüm parçacıkları sabit bir yönde çeker, başlangıçta aşağı doğru (Gravity Force). Birden çok kuvvet toplanır.",
       "accelerationForce": "Tüm parçacıkları sabit bir yönde iter (Acceleration Force): bir rüzgâr, yükselen bir alev. Birden çok kuvvet toplanır.",
       "colorOverLife": "Renk ve opaklık, doğumdaki değerlerden ölümdekilere düz bir çizgide geçer (Color over Life). Bu modül olmadan değişmezler.",
-      "spriteRenderer": "Her parçacığı kameraya dönük, kenarları yumuşatılmış bir disk olarak çizer (Sprite Renderer): motorun henüz bir dokusu yok.",
+      "spriteRenderer": "Parçacıkları ekranda çizer (Sprite, Ribbon ya da Mesh Renderer): her biri kameraya dönük bir disk, hepsi tek bir şerit ya da her biri küçük bir mesh; ve çizilme sırası.",
       "drag": "Parçacıkları hava gibi yavaşlatır (Drag): her biri her saniye hızının bir payını kaybeder. Kâğıt, toz, yavaşlayan havai fişekler.",
       "windForce": "Parçacıkların hızını aldığı bir rüzgâr (Wind Force); direnç ne kadar güçlüyse o kadar hızlı. Savrulan duman ve yapraklar.",
       "curlNoiseForce": "Parçacıkları toplamadan dalgalandıran girdaplar (Curl Noise Force): canlı duman, dans eden közler.",
@@ -214,7 +214,17 @@
       "radiusScale": "Yarıçap ölçeği",
       "scale": "Ömür boyunca boyut",
       "alignment": "Hizalama",
-      "stretch": "Uzama (s)"
+      "stretch": "Uzama (s)",
+      "drawAs": "Şöyle çiz",
+      "meshShape": "Mesh",
+      "meshFacing": "Yönelim",
+      "sort": "Sıralama",
+      "sortPriority": "Sıralama önceliği",
+      "smoothShare": "Akıcı’da pay",
+      "balancedShare": "Dengeli’de pay",
+      "fineShare": "İnce’de pay",
+      "maxShare": "Maksimum’da pay",
+      "cinematicShare": "Sinematik’te pay"
     },
     "fieldHints": {
       "loop": "Yayıcının bir döngünün sonunda ne yaptığı.",
@@ -274,7 +284,17 @@
       "radiusScale": "Çarpışma yarıçapının parçacık boyutuna oranı: 1’in altında, parçacık dokunmadan önce biraz batar.",
       "scale": "Yaşam boyunca boyut çarpanı, doğuşta (0) ölümde (1), noktalar arasında düz bir çizgiyle.",
       "alignment": "Parçacığın nasıl döndüğü: kameraya bakar ya da hareketi boyunca uzar (yağmur, kıvılcımlar).",
-      "stretch": "Parçacığın uzunluğunun boyutuna ek olarak aldığı yol saniyesi: yükseldikçe iz daha uzun olur."
+      "stretch": "Parçacığın uzunluğunun boyutuna ek olarak aldığı yol saniyesi: yükseldikçe iz daha uzun olur.",
+      "drawAs": "Bu parçacıklar için motorun çizdiği şey: her biri bir disk, en eskiden en yeniye onları birleştiren bir şerit ya da her biri küçük bir mesh.",
+      "meshShape": "Her parçacığın aldığı biçim; boyutu yarıçap olarak: bir küp, bir kırık parça, bir mücevher ya da bir yaprak.",
+      "meshFacing": "Her mesh nasıl döner: doğduğu anda çizilen bir eksen etrafında takla atar ya da hareket yönüne bakar.",
+      "sort": "Parçacıkların çizilme sırası. En uzaktakileri önce çizmek dumanın kendi üstünü doğru kaplamasını sağlar; katmalı ışığın buna ihtiyacı yoktur.",
+      "sortPriority": "Bu yayıcıyı diğerlerinin önüne ya da arkasına koyar, uzaklıkları ne olursa olsun: düşük öncelik arkada çizilir (duman 0, ateş 1 altında).",
+      "smoothShare": "Efekt kalitesi “Akıcı” iken doğan akış ve patlamaların payı: 1 hepsi, 0 hiçbiri; bir patlama en az bir parçacık tutar.",
+      "balancedShare": "Efekt kalitesi “Dengeli” iken doğan akış ve patlamaların payı: 1 hepsi, 0 hiçbiri; bir patlama en az bir parçacık tutar.",
+      "fineShare": "Efekt kalitesi “İnce” iken doğan akış ve patlamaların payı: 1 hepsi, 0 hiçbiri; bir patlama en az bir parçacık tutar.",
+      "maxShare": "Efekt kalitesi “Maksimum” iken doğan akış ve patlamaların payı: 1 hepsi, 0 hiçbiri; bir patlama en az bir parçacık tutar.",
+      "cinematicShare": "Efekt kalitesi “Sinematik” iken doğan akış ve patlamaların payı: 1 hepsi, 0 hiçbiri; bir patlama en az bir parçacık tutar."
     },
     "loops": {
       "infinite": "Sonsuz",
@@ -352,6 +372,38 @@
       "outside": "Dışarıda",
       "insideHint": "Hacme giren parçacıklar ölür: yağmuru durduran bir çatı.",
       "outsideHint": "Hacimden çıkan parçacıklar ölür: efekt kendi alanında kalır."
+    },
+    "drawAs": {
+      "sprite": "Diskler",
+      "ribbon": "Şerit",
+      "mesh": "Meshler",
+      "spriteHint": "Her parçacık yumuşatılmış bir disktir: duman, alevler, parıltılar, yağmur.",
+      "ribbonHint": "Bir şerit canlı parçacıkların içinden geçer, en eskiden en yeniye: iz, flama, şimşek.",
+      "meshHint": "Her parçacık küçük, dönen bir mesh’tir: enkaz, kırıntılar, yapraklar."
+    },
+    "meshShapes": {
+      "cube": "Küp",
+      "shard": "Kırık parça",
+      "gem": "Mücevher",
+      "leaf": "Yaprak",
+      "cubeHint": "Bir küp: moloz, parçalanmış sandıklar.",
+      "shardHint": "Uzun ve sivri bir kırık parça: uçan cam, ahşap, metal.",
+      "gemHint": "Sekiz yüzlü bir mücevher: çakıl taşları, kristaller.",
+      "leafHint": "Her iki yüzünden de görülen düz bir yaprak: yapraklar, kağıtlar, tüyler."
+    },
+    "meshFacings": {
+      "tumble": "Takla",
+      "velocity": "Hareket yönünde",
+      "tumbleHint": "Her mesh doğduğu anda çizilen bir eksen etrafında döner: takla atan enkaz.",
+      "velocityHint": "Her mesh hareket yönüne bakar: süzülen kırık parçalar."
+    },
+    "sorts": {
+      "none": "Yok",
+      "viewDepth": "Derinlik",
+      "viewDistance": "Mesafe",
+      "noneHint": "Dizildikleri sırayla çizilir: en hızlı olan; yalnızca katmalı ışık için uygun.",
+      "viewDepthHint": "Görüş boyunca en uzaktakiler önce: kendi üstünü güzel kaplayan duman.",
+      "viewDistanceHint": "Göz hizasından en uzaktakiler önce: geniş bir görüşün kenarlarında da doğru."
     }
   }
 }

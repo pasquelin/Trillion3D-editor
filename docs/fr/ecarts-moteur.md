@@ -1055,7 +1055,10 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
   vitesse et l'étirement, la mise à l'écart (distance, hors champ). Un pool se met en pause
   (`paused`), joue plus ou moins vite (`timeScale`), se préchauffe (`warmup`), avance
   (`advance`), repart de zéro (`restart`) et dit ses particules vivantes (`alive`). Des particules
-  seules ouvrent un monde. Une particule reste un disque sans texture. Mesuré dans le viewport
+  seules ouvrent un monde. Un pool se dessine en disques, en un ruban ou en un maillage par
+  particule ; ses disques prennent une planche d'images (flipbook) ; il trie ses particules de la
+  plus lointaine à la plus proche, passe devant ou derrière les autres par sa priorité de tri, et
+  fait naître une part de ses particules par niveau de qualité des effets. Mesuré dans le viewport
   (Chrome sans fenêtre, WebGPU, 1 600 × 1 000) : un pool de 100 000 petites particules coûte
   environ 1 ms de GPU, 200 000 environ 1,8 ms ; mais chaque pool coûte environ 0,08 ms passé une
   douzaine (128 pools : +10 ms), quel que soit son nombre de particules.
@@ -1067,14 +1070,17 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
   particules en vol comprises ; le nombre de particules affiché est celui du moteur. Les modules du moteur
   sont proposés dans la pile : traînée, vent, tourbillons de bruit, attraction vers un point,
   vortex, volume qui tue, collision, taille sur la vie, alignement sur le mouvement et étirement,
-  préchauffage. Le dégradé de couleur n'a que deux arrêts ; ni la mise à l'écart (distance, hors
-  champ), ni la vitesse de lecture ne sont encore proposées. L'aperçu se relance et s'arrête ; il ne se met pas encore en pause et ne
+  préchauffage. Le rendu dessine en disques, en ruban ou en maillages (cube, éclat, gemme, feuille,
+  faits par l'éditeur), trie au besoin et règle la priorité de tri ; chaque émetteur a sa part par
+  niveau de qualité des effets. La planche d'images n'est pas encore proposée : l'image doit être
+  chargée dans l'aperçu, le jeu et l'export. Le dégradé de couleur n'a que deux arrêts ; ni la mise
+  à l'écart (distance, hors champ), ni la vitesse de lecture ne sont encore proposées. L'aperçu se relance et s'arrête ; il ne se met pas encore en pause et ne
   se parcourt pas dans le temps. Son monde porte un sol, pour le repère.
 - **À ajouter au moteur** :
-  1. le rendu : sprites texturés et planches d'animation (sub-UV), rubans (traînées), maillages
-     instanciés, et un mélange alpha trié ;
-  2. plusieurs émetteurs dans un pool, ou un pool qui coûte moins à vide, pour que des dizaines
-     de petits effets ne coûtent pas une passe chacun.
+  1. plusieurs émetteurs dans un pool, ou un pool qui coûte moins à vide, pour que des dizaines
+     de petits effets ne coûtent pas une passe chacun ;
+  2. un maillage de particule pris d'un modèle chargé (`LoadedModel`), pas seulement des triangles
+     bruts : le modèle compilé ne garde pas ses sommets pour l'éditeur.
 
 ## Bibliothèque de modèles
 
@@ -1088,22 +1094,18 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
   - une fumée ne grossit pas : des couches plus larges arrivent plus tard. La pluie reste en
     points : poser l'acteur plus haut que le cadre. Le moteur sait maintenant faire grossir, freiner,
     tourbillonner et attirer, et faire naître sur un anneau, un disque ou une surface ; l'éditeur ne
-    le propose pas encore (voir Particules) ;
+    le propose pas encore (voir Particules). Le moteur a aussi maintenant les sprites alignés sur
+    la vitesse, les planches d'images, les rubans, les maillages, la collision sur la profondeur, le
+    préchauffage et la priorité de tri : ils restent à mettre dans les modèles ;
   - sans préchauffage, nuages, étoiles et fumées lointaines mettent 20 à 30 s à se former ;
   - un flash n'éclaire rien : une séquence peut y ajouter une lumière (`explosionBeat`).
 - **À ajouter au moteur**, par ce que chaque ajout débloquerait :
 
   | Ajout                                                | Ce qu'il débloque                                                        |
   | ---------------------------------------------------- | ------------------------------------------------------------------------ |
-  | Sprites alignés sur la vitesse, étirés               | Vraies gouttes de pluie, traçantes, étincelles, échardes                 |
-  | Sprites texturés, planches d'animation               | Flammes, fumée détaillée, feuilles, confettis, étoiles, cœurs            |
-  | Rubans                                               | Éclairs, traînées d'épée, serpentins                                     |
-  | Collision sur la profondeur                          | Rebonds, éclaboussures, douilles et mottes qui ne traversent plus le sol |
   | Émetteurs enfants                                    | Une traînée par fusée, une explosion en fin de vol                       |
   | Particules éclairées                                 | Une brume qui révèle un faisceau, une fumée sombre la nuit               |
-  | Préchauffage (`advance`)                             | Nuages et étoiles formés dès le départ                                   |
   | Émission de lumière depuis un effet                  | Un flash ou une fusée qui éclaire la scène                               |
-  | Dessiner les réservoirs opaques avant les additifs   | Une fumée qui passe devant un feu, même d'une origine différente         |
 
   Côté matières : nœud de dérivée (ddx, ddy) pour un relief tiré d'une hauteur, identifiant de cellule
   du bruit Voronoi (couleur par cellule, vrais hexagones), flou dans un post-traitement. Côté

@@ -118,7 +118,7 @@
       "gravityForce": "Gravedad",
       "accelerationForce": "Viento o empuje",
       "colorOverLife": "Desvanecimiento de color",
-      "spriteRenderer": "Renderizado en discos",
+      "spriteRenderer": "Renderizador",
       "drag": "Resistencia",
       "windForce": "Viento",
       "curlNoiseForce": "Remolinos de ruido",
@@ -138,7 +138,7 @@
       "gravityForce": "Atrae todas las partículas en una dirección constante, hacia abajo al principio (Gravity Force). Varias fuerzas se suman.",
       "accelerationForce": "Empuja todas las partículas en una dirección constante (Acceleration Force): un viento, una llama que sube. Varias fuerzas se suman.",
       "colorOverLife": "Hace pasar el color y la opacidad de los del nacimiento a los de la muerte, en línea recta (Color over Life). Sin él, no cambian.",
-      "spriteRenderer": "Dibuja cada partícula como un disco orientado hacia la cámara, suavizado en sus bordes (Sprite Renderer): el motor aún no tiene textura.",
+      "spriteRenderer": "Dibuja las partículas en pantalla (Sprite, Ribbon o Mesh Renderer): cada una como un disco orientado hacia la cámara, todas juntas como una cinta, o cada una como una pequeña malla; y el orden en que se dibujan.",
       "drag": "Frena las partículas como lo hace el aire (Drag): cada una pierde una parte de su velocidad cada segundo. Papel, polvo, fuegos artificiales que van más despacio.",
       "windForce": "Un viento cuya velocidad adoptan las partículas (Wind Force), tanto más rápido cuanto mayor sea su agarre al viento. Humo y hojas arrastradas.",
       "curlNoiseForce": "Remolinos que hacen ondular las partículas sin reunirlas (Curl Noise Force): un humo vivo, brasas que bailan.",
@@ -214,7 +214,17 @@
       "radiusScale": "Escala del radio",
       "scale": "Tamaño a lo largo de la vida",
       "alignment": "Alineación",
-      "stretch": "Estiramiento (s)"
+      "stretch": "Estiramiento (s)",
+      "drawAs": "Dibujar como",
+      "meshShape": "Malla",
+      "meshFacing": "Orientación",
+      "sort": "Ordenación",
+      "sortPriority": "Prioridad de ordenación",
+      "smoothShare": "Proporción en Fluido",
+      "balancedShare": "Proporción en Equilibrada",
+      "fineShare": "Proporción en Fino",
+      "maxShare": "Proporción en Máx.",
+      "cinematicShare": "Proporción en Cinematográfico"
     },
     "fieldHints": {
       "loop": "Lo que hace el emisor al final de un bucle.",
@@ -274,7 +284,17 @@
       "radiusScale": "El radio de colisión comparado con el tamaño de la partícula: por debajo de 1, se hunde un poco antes de tocar.",
       "scale": "El multiplicador del tamaño a lo largo de la vida, del nacimiento (0) a la muerte (1), en línea recta entre los puntos.",
       "alignment": "Cómo se orienta la partícula: de cara a la cámara, o estirada a lo largo de su movimiento (lluvia, chispas).",
-      "stretch": "Los segundos de trayecto que la longitud de la partícula ocupa además de su tamaño: más alto, una estela más larga."
+      "stretch": "Los segundos de trayecto que la longitud de la partícula ocupa además de su tamaño: más alto, una estela más larga.",
+      "drawAs": "Lo que dibuja el motor para estas partículas: un disco cada una, una cinta que las une de la más vieja a la más joven, o una pequeña malla cada una.",
+      "meshShape": "La forma que adopta cada partícula, con su tamaño como radio: un cubo, un fragmento, una gema o una hoja.",
+      "meshFacing": "Cómo gira cada malla: da vueltas alrededor de un eje trazado al nacer, o apunta en el sentido de su movimiento.",
+      "sort": "El orden en que se dibujan las partículas. Dibujar primero las más lejanas hace que el humo se cubra bien a sí mismo; la luz aditiva no lo necesita.",
+      "sortPriority": "Coloca este emisor delante o detrás de los demás, sea cual sea su distancia: una prioridad más baja se dibuja detrás (humo 0 bajo fuego 1).",
+      "smoothShare": "La proporción del flujo y de las ráfagas que nace cuando la calidad de los efectos es Fluido: 1 todo, 0 nada; una ráfaga conserva al menos una partícula.",
+      "balancedShare": "La proporción del flujo y de las ráfagas que nace cuando la calidad de los efectos es Equilibrada: 1 todo, 0 nada; una ráfaga conserva al menos una partícula.",
+      "fineShare": "La proporción del flujo y de las ráfagas que nace cuando la calidad de los efectos es Fino: 1 todo, 0 nada; una ráfaga conserva al menos una partícula.",
+      "maxShare": "La proporción del flujo y de las ráfagas que nace cuando la calidad de los efectos es Máx.: 1 todo, 0 nada; una ráfaga conserva al menos una partícula.",
+      "cinematicShare": "La proporción del flujo y de las ráfagas que nace cuando la calidad de los efectos es Cinematográfico: 1 todo, 0 nada; una ráfaga conserva al menos una partícula."
     },
     "loops": {
       "infinite": "Sin fin",
@@ -352,6 +372,38 @@
       "outside": "Fuera",
       "insideHint": "Las partículas que entran en el volumen mueren: un techo que detiene la lluvia.",
       "outsideHint": "Las partículas que salen del volumen mueren: el efecto se queda en su zona."
+    },
+    "drawAs": {
+      "sprite": "Discos",
+      "ribbon": "Cinta",
+      "mesh": "Mallas",
+      "spriteHint": "Cada partícula es un disco suave: humo, llamas, resplandores, lluvia.",
+      "ribbonHint": "Una cinta recorre las partículas vivas, de la más vieja a la más joven: estela, banderín, rayo.",
+      "meshHint": "Cada partícula es una pequeña malla que gira: escombros, fragmentos, hojas."
+    },
+    "meshShapes": {
+      "cube": "Cubo",
+      "shard": "Fragmento",
+      "gem": "Gema",
+      "leaf": "Hoja",
+      "cubeHint": "Un cubo: escombros, cajas hechas trizas.",
+      "shardHint": "Un fragmento largo y puntiagudo: vidrio, madera, metal volando.",
+      "gemHint": "Una gema de ocho caras: guijarros, cristales.",
+      "leafHint": "Una hoja plana, visible por ambos lados: hojas, papeles, plumas."
+    },
+    "meshFacings": {
+      "tumble": "Volteo",
+      "velocity": "Según su movimiento",
+      "tumbleHint": "Cada malla gira alrededor de un eje trazado al nacer: escombros que dan vueltas.",
+      "velocityHint": "Cada malla apunta en el sentido de su movimiento: fragmentos que salen volando."
+    },
+    "sorts": {
+      "none": "Ninguno",
+      "viewDepth": "Profundidad",
+      "viewDistance": "Distancia",
+      "noneHint": "Dibujadas en el orden en que están: la más rápida, solo adecuada para la luz aditiva.",
+      "viewDepthHint": "Las más lejanas primero, a lo largo de la vista: humo que se cubre bien.",
+      "viewDistanceHint": "Las más lejanas primero, desde el ojo: correcto también en los bordes de una vista amplia."
     }
   }
 }

@@ -3,9 +3,11 @@ import { DEG } from '@shared/vec3'
 import type { Vec3 } from '@/model/level'
 import type { CurvePoint } from '@/model/curve'
 import type {
+  EffectsLevel,
   LoopBehavior,
   ModuleOf,
   ParticleEmitter,
+  ParticleMeshShape,
   ParticleModuleType,
   ParticleSystem,
   ParticleValue,
@@ -55,6 +57,14 @@ export type EmitterPlan = {
   stretch: number
   /** Seconds played at once when it starts. */
   warmup: number
+  /** What its particles are drawn as; a mesh's shape and turn read only for a mesh. */
+  drawAs: 'sprite' | 'ribbon' | 'mesh'
+  mesh: { shape: ParticleMeshShape; facing: 'tumble' | 'velocity' }
+  /** The order its particles are drawn in, and its place among the pools over their distance. */
+  sort: 'none' | 'viewDepth' | 'viewDistance'
+  sortPriority: number
+  /** The share of its rate and bursts spawned at each effects quality level. */
+  qualityShare: Record<EffectsLevel, number>
   /** What moves and ends the particles beside the acceleration, places in the actor's frame and
    *  angles in radians, as the engine names them; each absent where its module is. */
   drag: number
@@ -235,6 +245,17 @@ function planEmitter(
     align: sprite?.alignment ?? 'camera',
     stretch: sprite?.stretch ?? 0,
     warmup: state?.warmup ?? 0,
+    drawAs: sprite?.drawAs ?? 'sprite',
+    mesh: { shape: sprite?.meshShape ?? 'cube', facing: sprite?.meshFacing ?? 'tumble' },
+    sort: sprite?.sort ?? 'none',
+    sortPriority: sprite?.sortPriority ?? 0,
+    qualityShare: {
+      smooth: state?.smoothShare ?? 1,
+      balanced: state?.balancedShare ?? 1,
+      fine: state?.fineShare ?? 1,
+      max: state?.maxShare ?? 1,
+      cinematic: state?.cinematicShare ?? 1,
+    },
     drag: drag ? Math.max(0, read.float(drag, 'drag', drag.drag)) : 0,
     ...(wind && {
       wind: {

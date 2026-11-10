@@ -118,7 +118,7 @@
       "gravityForce": "Gravity",
       "accelerationForce": "Wind or push",
       "colorOverLife": "Colour fade",
-      "spriteRenderer": "Disc rendering",
+      "spriteRenderer": "Renderer",
       "drag": "Drag",
       "windForce": "Wind",
       "curlNoiseForce": "Noise eddies",
@@ -138,7 +138,7 @@
       "gravityForce": "Pulls every particle in a constant direction, downward at first (Gravity Force). Several forces add up.",
       "accelerationForce": "Pushes every particle in a constant direction (Acceleration Force): a wind, a rising flame. Several forces add up.",
       "colorOverLife": "Takes colour and opacity from those at birth to those at death, in a straight line (Color over Life). Without it, they do not change.",
-      "spriteRenderer": "Draws each particle as a disc facing the camera, softened at its edges (Sprite Renderer): the engine has no texture yet.",
+      "spriteRenderer": "Draws the particles on screen (Sprite, Ribbon or Mesh Renderer): each a disc facing the camera, all of them one ribbon, or each a small mesh; and the order they are drawn in.",
       "drag": "Slows the particles as air does (Drag): each loses a share of its speed every second. Paper, dust, fireworks that slow down.",
       "windForce": "A wind whose velocity the particles take (Wind Force), the faster the stronger the resistance. Smoke and leaves blown away.",
       "curlNoiseForce": "Eddies that make the particles swirl without gathering them (Curl Noise Force): living smoke, dancing embers.",
@@ -214,7 +214,17 @@
       "radiusScale": "Radius scale",
       "scale": "Size over life",
       "alignment": "Alignment",
-      "stretch": "Stretch (s)"
+      "stretch": "Stretch (s)",
+      "drawAs": "Draw as",
+      "meshShape": "Mesh",
+      "meshFacing": "Facing",
+      "sort": "Sort",
+      "sortPriority": "Sort priority",
+      "smoothShare": "Share at Smooth",
+      "balancedShare": "Share at Balanced",
+      "fineShare": "Share at Fine",
+      "maxShare": "Share at Max",
+      "cinematicShare": "Share at Cinematic"
     },
     "fieldHints": {
       "loop": "What the emitter does at the end of a loop.",
@@ -274,7 +284,17 @@
       "radiusScale": "The collision radius against the particle’s size: below 1, it sinks in a little before it touches.",
       "scale": "The size multiplied over the life, from birth (0) to death (1), in a straight line between points.",
       "alignment": "How the particle turns: facing the camera, or stretched along its motion (rain, sparks).",
-      "stretch": "The seconds of travel the particle’s length takes beside its size: higher, a longer streak."
+      "stretch": "The seconds of travel the particle’s length takes beside its size: higher, a longer streak.",
+      "drawAs": "What the engine draws for these particles: a disc each, one ribbon joining them from the oldest to the youngest, or a small mesh each.",
+      "meshShape": "The shape each particle takes, its size as its radius: a cube, a shard, a gem or a leaf.",
+      "meshFacing": "How each mesh turns: it tumbles about an axis drawn at its birth, or points along its motion.",
+      "sort": "The order the particles are drawn in. Drawing the farthest first makes smoke cover itself right; additive light needs none.",
+      "sortPriority": "Puts this emitter in front of or behind the others, whatever their distance: a lower priority is drawn behind (smoke 0 under fire 1).",
+      "smoothShare": "The share of the rate and bursts born when the effects quality is Smooth: 1 all, 0 none, a burst keeps one particle at least.",
+      "balancedShare": "The share of the rate and bursts born when the effects quality is Balanced: 1 all, 0 none, a burst keeps one particle at least.",
+      "fineShare": "The share of the rate and bursts born when the effects quality is Fine: 1 all, 0 none, a burst keeps one particle at least.",
+      "maxShare": "The share of the rate and bursts born when the effects quality is Max: 1 all, 0 none, a burst keeps one particle at least.",
+      "cinematicShare": "The share of the rate and bursts born when the effects quality is Cinematic: 1 all, 0 none, a burst keeps one particle at least."
     },
     "loops": {
       "infinite": "Forever",
@@ -352,6 +372,38 @@
       "outside": "Outside",
       "insideHint": "Particles that enter the volume die: a roof that stops the rain.",
       "outsideHint": "Particles that leave the volume die: the effect stays in its area."
+    },
+    "drawAs": {
+      "sprite": "Discs",
+      "ribbon": "Ribbon",
+      "mesh": "Meshes",
+      "spriteHint": "Each particle is a soft disc: smoke, flames, glows, rain.",
+      "ribbonHint": "One ribbon runs through the live particles, from the oldest to the youngest: a trail, a streamer, a bolt.",
+      "meshHint": "Each particle is a small turning mesh: debris, shards, leaves."
+    },
+    "meshShapes": {
+      "cube": "Cube",
+      "shard": "Shard",
+      "gem": "Gem",
+      "leaf": "Leaf",
+      "cubeHint": "A cube: rubble, crates in pieces.",
+      "shardHint": "A long, sharp shard: flying glass, wood, metal.",
+      "gemHint": "An eight-faced gem: pebbles, crystals.",
+      "leafHint": "A flat leaf, seen from both sides: leaves, paper, feathers."
+    },
+    "meshFacings": {
+      "tumble": "Tumble",
+      "velocity": "Along its motion",
+      "tumbleHint": "Each mesh turns about an axis drawn at its birth: tumbling debris.",
+      "velocityHint": "Each mesh points along its motion: shards flying by."
+    },
+    "sorts": {
+      "none": "None",
+      "viewDepth": "Depth",
+      "viewDistance": "Distance",
+      "noneHint": "Drawn in the order they lie: the fastest, right for additive light only.",
+      "viewDepthHint": "The farthest first, along the view: smoke that covers itself right.",
+      "viewDistanceHint": "The farthest first, from the eye: right at the edges of a wide view too."
     }
   }
 }

@@ -66,6 +66,32 @@ export const PARTICLE_BLENDS = ParticleBlend.options
 const ParticlePass = z.enum(['afterDepthOfField', 'beforeDepthOfField', 'afterMotionBlur'])
 export const PARTICLE_PASSES = ParticlePass.options
 
+/** The world's effects quality levels (`world.quality`, its effects group), lowest first; a test
+ *  holds them to the engine's (`schema.quality.presets`). */
+const EffectsLevel = z.enum(['smooth', 'balanced', 'fine', 'max', 'cinematic'])
+export type EffectsLevel = z.infer<typeof EffectsLevel>
+export const EFFECTS_LEVELS = EffectsLevel.options
+/** The emitter field holding its share of spawns at `level`: `smoothShare`, … */
+export const shareField = (level: EffectsLevel): `${EffectsLevel}Share` => `${level}Share`
+
+/**
+ * The share of its rate and bursts an emitter spawns at each effects quality level, as an emitter's
+ * scalability scales its spawn count: 1 all of it, 0 none, a burst one particle at least.
+ */
+function qualityShares() {
+  const share = (level: EffectsLevel) =>
+    Share.default(1).describe(
+      `The share of its rate and bursts spawned at the ${level} effects quality; 1 by default`,
+    )
+  return {
+    smoothShare: share('smooth'),
+    balancedShare: share('balanced'),
+    fineShare: share('fine'),
+    maxShare: share('max'),
+    cinematicShare: share('cinematic'),
+  }
+}
+
 const EmitterStateModule = z.object({
   type: z.literal('emitterState'),
   ...ModuleBase,
@@ -76,6 +102,7 @@ const EmitterStateModule = z.object({
   warmup: Seconds.default(0).describe(
     'Seconds played at once when it starts, so smoke or clouds are formed from the first frame',
   ),
+  ...qualityShares(),
 })
 
 const SpawnRateModule = z.object({
@@ -151,6 +178,24 @@ const ColorOverLifeModule = z.object({
 /** How a sprite turns (Sprite Renderer › Alignment). */
 const SpriteAlignment = z.enum(['camera', 'velocity'])
 export const SPRITE_ALIGNMENTS = SpriteAlignment.options
+
+/** What a pool's particles are drawn as: the engine draws a pool one way (Sprite, Ribbon or Mesh
+ *  Renderer). */
+const ParticleDrawAs = z.enum(['sprite', 'ribbon', 'mesh'])
+export const PARTICLE_DRAW_AS = ParticleDrawAs.options
+
+/** The meshes a particle can be drawn as, made by the editor (`runtime/particles/meshes.ts`). */
+const ParticleMeshShape = z.enum(['cube', 'shard', 'gem', 'leaf'])
+export type ParticleMeshShape = z.infer<typeof ParticleMeshShape>
+export const PARTICLE_MESH_SHAPES = ParticleMeshShape.options
+
+/** How a mesh particle turns: tumbling about an axis drawn at its birth, or along its velocity. */
+const ParticleMeshFacing = z.enum(['tumble', 'velocity'])
+export const PARTICLE_MESH_FACINGS = ParticleMeshFacing.options
+
+/** The order a pool's particles are drawn in (Sort Mode): as they lie, or the farthest first. */
+const ParticleSort = z.enum(['none', 'viewDepth', 'viewDistance'])
+export const PARTICLE_SORTS = ParticleSort.options
 
 /** The particles slowed by the air: the share of their velocity lost a second (Drag). */
 const DragModule = z.object({
@@ -246,6 +291,24 @@ const SpriteRendererModule = z.object({
   stretch: Seconds.default(0).describe(
     'velocity alignment: seconds of its travel its length takes beside its size; 0 by default',
   ),
+  drawAs: ParticleDrawAs.default('sprite').describe(
+    'sprite: a disc each; ribbon: one band through the live particles, oldest to newest (a trail, a streamer); mesh: a small mesh each (debris, shards, leaves). sprite by default',
+  ),
+  meshShape: ParticleMeshShape.default('cube').describe(
+    'mesh: the shape each particle is, its size its radius. cube by default',
+  ),
+  meshFacing: ParticleMeshFacing.default('tumble').describe(
+    'mesh: tumble turns it about an axis drawn at its birth; velocity points it along its motion. tumble by default',
+  ),
+  sort: ParticleSort.default('none').describe(
+    'none: drawn as they lie (light, additive); viewDepth or viewDistance: the farthest first, so smoke covers itself as it should. none by default',
+  ),
+  sortPriority: z
+    .number()
+    .default(0)
+    .describe(
+      "The pools' order over their distance: a lower one is drawn behind a higher one wherever each stands (smoke 0 under fire 1). 0 by default",
+    ),
 })
 
 export const ParticleModule = z.discriminatedUnion('type', [
@@ -377,6 +440,11 @@ export function newModule(type: ParticleModuleType): ParticleModule {
         loopDuration: 2,
         loopDelay: 0,
         warmup: 0,
+        smoothShare: 1,
+        balancedShare: 1,
+        fineShare: 1,
+        maxShare: 1,
+        cinematicShare: 1,
       }
     case 'spawnRate':
       return { type, enabled: true, rate: 20 }
@@ -464,6 +532,11 @@ export function newModule(type: ParticleModuleType): ParticleModule {
         pass: 'afterDepthOfField',
         alignment: 'camera',
         stretch: 0,
+        drawAs: 'sprite',
+        meshShape: 'cube',
+        meshFacing: 'tumble',
+        sort: 'none',
+        sortPriority: 0,
       }
   }
 }

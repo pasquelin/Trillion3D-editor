@@ -1,5 +1,6 @@
 import { needChange, needOn, type Need } from '@/features/details/fieldNeeds'
 import {
+  EFFECTS_LEVELS,
   LINKABLE,
   KILL_REGIONS,
   LOCATION_SHAPES,
@@ -9,7 +10,12 @@ import {
   MODULE_TYPES,
   newModule,
   PARTICLE_BLENDS,
+  PARTICLE_DRAW_AS,
+  PARTICLE_MESH_FACINGS,
+  PARTICLE_MESH_SHAPES,
   PARTICLE_PASSES,
+  PARTICLE_SORTS,
+  shareField,
   type ModuleOf,
   type ParticleEmitter,
   type ParticleModule,
@@ -28,8 +34,8 @@ import {
  * A step is also what a typed value snaps to: fine enough for the values the models hold.
  */
 export type ModuleField =
-  | { kind: 'number'; name: string; min?: number; max?: number; step: number }
-  | { kind: 'slider'; name: string; min: number; max: number; step: number }
+  | { kind: 'number'; name: string; min?: number; max?: number; step: number; expert?: boolean }
+  | { kind: 'slider'; name: string; min: number; max: number; step: number; expert?: boolean }
   | { kind: 'color'; name: string }
   | { kind: 'vector'; name: string; step: number }
   | {
@@ -51,7 +57,7 @@ export type ModuleField =
   | { kind: 'gradient'; name: 'gradient' }
 
 export const isExpertField = (field: ModuleField): boolean =>
-  field.kind === 'choice' && field.expert === true
+  'expert' in field && field.expert === true
 
 export function moduleFields(module: ParticleModule): ModuleField[] {
   switch (module.type) {
@@ -64,6 +70,15 @@ export function moduleFields(module: ParticleModule): ModuleField[] {
         { kind: 'number', name: 'loopDuration', min: 0.01, step: 0.01 },
         { kind: 'number', name: 'loopDelay', min: 0, step: 0.01 },
         { kind: 'number', name: 'warmup', min: 0, step: 0.1 },
+        // An emitter's scalability: set once for the platforms aimed at, rarely touched after.
+        ...EFFECTS_LEVELS.map((level): ModuleField => ({
+          kind: 'slider',
+          name: shareField(level),
+          min: 0,
+          max: 1,
+          step: 0.05,
+          expert: true,
+        })),
       ]
     case 'spawnRate':
       return [
@@ -189,13 +204,18 @@ export function moduleFields(module: ParticleModule): ModuleField[] {
         { kind: 'number', name: 'softness', min: 0.001, step: 0.001 },
         {
           kind: 'choice',
-          name: 'alignment',
-          options: SPRITE_ALIGNMENTS,
-          labelPrefix: 'particles.alignments.',
+          name: 'drawAs',
+          options: PARTICLE_DRAW_AS,
+          labelPrefix: 'particles.drawAs.',
         },
-        ...(module.alignment === 'velocity'
-          ? [{ kind: 'number', name: 'stretch', min: 0, step: 0.01 } satisfies ModuleField]
-          : []),
+        ...drawnAs(module),
+        {
+          kind: 'choice',
+          name: 'sort',
+          options: PARTICLE_SORTS,
+          labelPrefix: 'particles.sorts.',
+        },
+        { kind: 'number', name: 'sortPriority', step: 1, expert: true },
         {
           kind: 'choice',
           name: 'pass',
@@ -205,6 +225,37 @@ export function moduleFields(module: ParticleModule): ModuleField[] {
         },
       ]
   }
+}
+
+/** What only one way of drawing reads: a sprite's turn, a mesh's shape and turn; a ribbon none. */
+function drawnAs(module: ModuleOf<'spriteRenderer'>): ModuleField[] {
+  if (module.drawAs === 'mesh')
+    return [
+      {
+        kind: 'choice',
+        name: 'meshShape',
+        options: PARTICLE_MESH_SHAPES,
+        labelPrefix: 'particles.meshShapes.',
+      },
+      {
+        kind: 'choice',
+        name: 'meshFacing',
+        options: PARTICLE_MESH_FACINGS,
+        labelPrefix: 'particles.meshFacings.',
+      },
+    ]
+  if (module.drawAs === 'ribbon') return []
+  return [
+    {
+      kind: 'choice',
+      name: 'alignment',
+      options: SPRITE_ALIGNMENTS,
+      labelPrefix: 'particles.alignments.',
+    },
+    ...(module.alignment === 'velocity'
+      ? [{ kind: 'number', name: 'stretch', min: 0, step: 0.01 } satisfies ModuleField]
+      : []),
+  ]
 }
 
 const BLACK = '#000000'
@@ -388,6 +439,14 @@ export function fieldWaitsOn(
       if (input !== 'endColor' || !birth) return undefined
       if (!lit(birth)) return raise('intensity')
       return tinted(birth) ? undefined : own('blackBirth')
+    case 'spriteRenderer':
+      if (input !== 'sort') return undefined
+      // A ribbon runs in its particles' birth order (the engine's depth sort), and light added up
+      // shows the same in any order.
+      if (module.drawAs === 'ribbon') return { turn: 'change', names: [fieldName('drawAs')] }
+      return module.blend === 'additive'
+        ? { turn: 'change', names: [fieldName('blend')] }
+        : undefined
     default:
       return undefined
   }
@@ -481,7 +540,7 @@ export const MODULE_FIELD_NAMES: readonly string[] = [
             : fresh.type === 'killParticlesInVolume'
               ? [fresh, { ...fresh, volumeShape: 'sphere' }]
               : fresh.type === 'spriteRenderer'
-                ? [fresh, { ...fresh, alignment: 'velocity' }]
+                ? [fresh, { ...fresh, alignment: 'velocity' }, { ...fresh, drawAs: 'mesh' }]
                 : [fresh]
       return variants
         .flatMap(module => moduleFields(module))
