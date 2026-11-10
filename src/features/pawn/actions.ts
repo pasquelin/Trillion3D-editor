@@ -15,7 +15,7 @@ import {
   PAWNS_FOLDER,
   splitStart,
 } from '@/model/pawn'
-import { createFromTemplate } from '@/project/createFromTemplate'
+import { createFromTemplate, writeText } from '@/project/createFromTemplate'
 import {
   editedPieceFile,
   levelDocumentState,
@@ -142,7 +142,7 @@ const CREATE: ActionDef = defineAction({
       name,
       folder,
       value: pawnText(pawnFileOf(name, actors)),
-      create: (path, text, files) => files.write(path, text),
+      create: writeText,
     })
     openDocument('pawn', path)
     await openPawnScene(path)

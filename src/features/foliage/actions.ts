@@ -46,7 +46,7 @@ import {
   parseFoliageTypeAsset,
   type SharedSettings,
 } from '@/model/foliageAsset'
-import { createFromTemplate } from '@/project/createFromTemplate'
+import { createFromTemplate, writeText } from '@/project/createFromTemplate'
 import { useEditorStore } from '@/stores/editor'
 import { noProject, projectFs } from '@/stores/project'
 import { readText } from '@/vfs/types'
@@ -147,7 +147,7 @@ async function createTypeAsset(
     role: 'models',
     extension: FOLIAGE_TYPE_EXTENSION,
     value: foliageTypeAssetText(settings),
-    create: (path, text, files) => files.write(path, text),
+    create: writeText,
   })
   noteFoliageAsset(path, settings)
   return path

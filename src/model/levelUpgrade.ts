@@ -167,9 +167,9 @@ function seatedCamera(level: Raw, player: Raw, projectMode: string | undefined):
     const seated = actors.map(actor => (actor === camera ? moved : actor))
     // Top down the arm swung about the pivot at its tilt, the camera far above it: the pivot in
     // the frame of what holds the camera's arm, which its parents between it and the start move.
-    const [arm, ...above] = chain
+    const [holder, ...above] = chain
     const eye =
-      tilted && arm ? { arm: arm.id, height: inFrameOf(above, [0, height, 0])[1] } : undefined
+      tilted && holder ? { arm: holder.id, height: inFrameOf(above, [0, height, 0])[1] } : undefined
     return { level: { ...withPlayer, actors: seated }, eye }
   }
   const base = { visible: true, tags: [], components: [] }
@@ -196,8 +196,8 @@ function seatedCamera(level: Raw, player: Raw, projectMode: string | undefined):
     main: false,
     transform: { position: tilted ? [0, 0, distance] : seat, ...IDENTITY },
   }
-  const eye = tilted ? { arm: springArm.id, height } : undefined
-  return { level: { ...withPlayer, actors: [...actors, springArm, camera] }, eye }
+  // Made turned, never raised: no eye to say.
+  return { level: { ...withPlayer, actors: [...actors, springArm, camera] } }
 }
 
 /** Jolt's own damping, which a driven or flown body kept until it took the engine's default. */

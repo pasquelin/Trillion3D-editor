@@ -3,7 +3,7 @@ import { templateStem, UNNAMED } from '@/features/library/templateWords'
 import { defineAction, runPart, type ActionDef } from '@/core/actions/registry'
 import { openDocument } from '@/features/shell/documents'
 import { isScriptPath, safeFileName } from '@/model/project'
-import { createFromTemplate } from '@/project/createFromTemplate'
+import { createFromTemplate, writeText } from '@/project/createFromTemplate'
 import { movedHint } from '@/project/layoutMigration'
 import { formatCompileErrors } from '@/runtime/compileErrors'
 import { writeLog } from '@/stores/editor'
@@ -63,7 +63,7 @@ export const CODE_ACTIONS: ActionDef[] = [
         name: name && safeFileName(name).replace(/\.(ts|js)$/i, ''),
         folder,
         value: SCRIPT_TEMPLATES[template],
-        create: (path, text, files) => files.write(path, text),
+        create: writeText,
       })
       if (open) openDocument('code', path)
       return { path }

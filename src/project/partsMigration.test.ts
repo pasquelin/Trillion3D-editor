@@ -153,7 +153,7 @@ describe('settleParts', () => {
   })
 
   // A forgotten scene's broken pawn would otherwise stop the settlement at every opening.
-  it('settles past a pawn a scene names that cannot be read, which takes nothing', async () => {
+  it('settles past a pawn a scene names that cannot be read, which takes nothing, said', async () => {
     const OTHER = 'Pawns/Other.pawn.json'
     const arena = emptyLevel('Arena')
     const game = { player: { pawn: PAWN, character: { armLagSpeed: 12, walkSpeed: 5 } } }
@@ -174,7 +174,9 @@ describe('settleParts', () => {
     )
     expect(arm?.kind === 'springArm' && arm.character?.armLagSpeed).toBe(12)
     expect(await fs.read(OTHER)).toEqual(new TextEncoder().encode('{ not json'))
-    expect(useLogStore.getState().entries).toHaveLength(0)
+    expect(useLogStore.getState().entries).toHaveLength(1)
+    expect(useLogStore.getState().entries[0]?.text).toContain(OTHER)
+    expect(useLogStore.getState().entries[0]?.text).toContain('armLagSpeed')
   })
 
   it('gives them to the pawns a project of before pawns had its scenes hold', async () => {
