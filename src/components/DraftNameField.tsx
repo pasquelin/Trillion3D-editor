@@ -6,7 +6,7 @@ import { PropertyLine } from '@/components/PropertyLine'
  * A name, taken on Enter or when the field is left: half a name is no rename. Refused, the field
  * gives back the name that stands. Its caller keys it by the name, so a rename remounts it.
  */
-export function DataNameField({
+export function DraftNameField({
   label,
   hint,
   value,
@@ -21,8 +21,8 @@ export function DataNameField({
   scId: string
   actions?: ReactNode
   className?: string
-  /** Whether the name was taken. */
-  onCommit: (name: string) => Promise<boolean>
+  /** Whether the name was taken; false puts the standing name back. */
+  onCommit: (name: string) => boolean | Promise<boolean>
 }) {
   const [draft, setDraft] = useState(value)
   const commit = async () => {
