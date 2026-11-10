@@ -93,7 +93,8 @@ describe('Details’ engine rows in their categories', () => {
     expect(names(light('rectArea'), 'light')).toEqual(
       expect.arrayContaining(['width', 'height', 'intensityUnits']),
     )
-    expect(names(light('rectArea'), 'lightSource')).toEqual([])
+    // A rectangle's source is its barn doors, their length acting once they stand up.
+    expect(names(light('rectArea'), 'lightSource')).toEqual(['barnDoorAngle'])
     expect(names(light('point'), 'lightSource')).toEqual(
       expect.arrayContaining(['radius', 'softRadius', 'tubeLength']),
     )
@@ -304,6 +305,22 @@ describe('a light’s engine rows, each only while it changes the image', () => 
     )
   })
 
+  it('draw a classic shadow’s bias and sharpness, a fade before the draw distance, a door’s length past flat', () => {
+    expect(drawn(lamp('point'), 'shadows')).toEqual(
+      expect.arrayContaining(['shadowBias', 'shadowSlopeBias', 'shadowSharpen']),
+    )
+    expect(drawn(lamp('point'), 'shadows')).not.toContain('shadowDistanceFadeoutFraction')
+    expect(drawn(lamp('directional'), 'shadows')).toContain('shadowDistanceFadeoutFraction')
+    // No draw distance: nothing to fade before; one set, the fade acts.
+    expect(waits(lamp('point'), 'performance', 'maxDistanceFadeRange')).toBeTruthy()
+    const far = lamp('point', { maxDrawDistance: 50 })
+    expect(waits(far, 'performance', 'maxDistanceFadeRange')).toBeUndefined()
+    // Doors lying flat shade nothing, whatever their length.
+    expect(waits(lamp('rectArea'), 'lightSource', 'barnDoorLength')).toBeTruthy()
+    const shading = lamp('rectArea', { barnDoorAngle: 45 })
+    expect(waits(shading, 'lightSource', 'barnDoorLength')).toBeUndefined()
+  })
+
   it('draw a sun’s cascades under its shadows, waiting for classic maps', () => {
     const sun = lamp('directional')
     expect(drawn(sun, 'shadows')).toEqual(
@@ -345,9 +362,9 @@ describe('a row that waits on something the person can turn on', () => {
     })
     expect(waits(box({ map: IMAGE }), 'materialOverrides', 'alphaTest')).toBeUndefined()
 
-    // A ground colour on a spot, a cone on a rectangle: nothing to wait for.
+    // A ground colour on a spot, a bulb's radius on a rectangle: nothing to wait for.
     expect(drawn(lamp('spot'), 'light')).not.toContain('groundColor')
-    expect(drawn(lamp('rectArea'), 'lightSource')).toEqual([])
+    expect(drawn(lamp('rectArea'), 'lightSource')).toEqual(['barnDoorAngle', 'barnDoorLength'])
     expect(drawn(lamp('point'), 'lightShafts')).toEqual([])
   })
 

@@ -12,32 +12,27 @@ import type { Vector } from './aerodynamics'
 /** What the engine's `vehicle.car` is told, of ADS's settings. */
 type CarSpec = {
   drive: VehicleSettings['drive']
-  /** The full-lock radius the engine reads its steering from, `wheelbase / sin(lock)`. */
-  turnRadius: number
+  /** ADS's lock, radians, as the engine takes it; a car that does not steer gives a radius. */
+  maxSteerAngle?: number
+  turnRadius?: number
   suspensionTravel: number
-  /** ADS's peak torque, N·m, whatever the body weighs; the engine takes none at 0, only a ratio. */
-  maxTorque?: number
-  torquePerKg?: number
+  /** ADS's peak torque, N·m, whatever the body weighs; 0 drives nothing. */
+  maxTorque: number
   /** Metres as the wheels are drawn: ADS's sizes on the body's scale, as its wheels stand. */
   wheelRadius: number
   wheelWidth: number
 }
 
-/** A lock of nothing: a radius so large the engine's `asin(wheelbase / radius)` is nought. */
+/** A lock of nothing, which the engine's angle refuses: a radius no turn reaches. */
 const STRAIGHT = 1e6
 
-export function carSpecOf(
-  settings: VehicleSettings,
-  wheelbase: number,
-  scale: { x: number; y: number },
-): CarSpec {
+export function carSpecOf(settings: VehicleSettings, scale: { x: number; y: number }): CarSpec {
   const lock = settings.maxSteerAngle * DEG
   return {
     drive: settings.drive,
-    turnRadius: lock > 0 && wheelbase > 0 ? wheelbase / Math.sin(lock) : STRAIGHT,
+    ...(lock > 0 ? { maxSteerAngle: lock } : { turnRadius: STRAIGHT }),
     suspensionTravel: settings.suspensionLength,
-    // A cart nobody drives: no torque, which the engine says as a share of nothing per kilogram.
-    ...(settings.maxTorque > 0 ? { maxTorque: settings.maxTorque } : { torquePerKg: 0 }),
+    maxTorque: settings.maxTorque,
     // The engine reads a wheel's radius across its height and its width along x (`sizeOf`).
     wheelRadius: settings.wheelRadius * Math.abs(scale.y),
     wheelWidth: settings.wheelWidth * Math.abs(scale.x),
@@ -67,10 +62,6 @@ export const samePedals = (one: Pedals, other: Pedals): boolean =>
   one.brake === other.brake &&
   one.steer === other.steer &&
   one.handbrake === other.handbrake
-
-/** The distance between the foremost and the rearmost wheel, along the body's z. */
-export const wheelbaseOf = (zs: readonly number[]): number =>
-  zs.length ? Math.max(...zs) - Math.min(...zs) : 0
 
 /** Fastest a motor is asked to turn, rad/s: well inside the engine's 20π, never reached. */
 export const MOTOR_SPIN = 10
