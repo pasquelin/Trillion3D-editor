@@ -5,6 +5,7 @@ import {
   dirname,
   joinPath,
   normalizePath,
+  projectPathOf,
   readJson,
   type FileEntry,
   type FileSystem,
@@ -105,7 +106,9 @@ export function modelNameOf(manifest: string): string {
  * null for any other file: any file may be called manifest.json, and any folder `native`.
  */
 export function compiledModelFolderOf(path: string): string | null {
-  const clean = normalizePath(path)
+  // Any string a field holds is asked, one climbing above the project too: it is no model.
+  const clean = projectPathOf(path)
+  if (clean === null) return null
   const parts = clean.split('/')
   const native = parts.length - 3
   const cache = parts[native + 1] ?? ''

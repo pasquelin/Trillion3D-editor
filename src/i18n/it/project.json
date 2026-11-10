@@ -40,6 +40,7 @@
       "gameModeStuck": "Progetto {{name}}: la sua modalità di gioco non ha potuto essere scritta; ogni scena si riproduce come prima, e alla prossima apertura si riprova. {{error}}",
       "pawnsStuck": "{{name}}: le pedine delle sue Partenze del giocatore non sono riuscite a diventare file ({{error}}). Il progetto si apre com’è; la prossima apertura riprova.",
       "partsDropped": "{{name}}: la Modalità di gioco conteneva impostazioni del braccio e del corpo ({{fields}}) che né un braccio a molla né una capsula della pedina possono accogliere; vengono rimosse. Impostale nei Dettagli delle parti della pedina.",
+      "partsUnread": "{{pawn}} non esiste o non può essere letto come pedina: le impostazioni di braccio e corpo della modalità di gioco ({{fields}}) non sono state trasferite su di essa. Una volta riparata la pedina, impostale nei Dettagli delle sue parti.",
       "scenePartsDropped": "{{scene}}: la scena conteneva impostazioni proprie del braccio e del corpo ({{fields}}) che né un braccio a molla né una capsula della Partenza del giocatore può accogliere; sono rimosse. Impostale nei Dettagli delle parti della pedina.",
       "partsStuck": "{{name}}: le impostazioni del braccio e del corpo della Modalità di gioco non hanno potuto passare sulle parti della pedina ({{error}}). Il progetto si apre così com’è; alla prossima apertura riprova."
     },

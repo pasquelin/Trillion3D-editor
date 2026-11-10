@@ -54,6 +54,8 @@ describe('a compiled model', () => {
     // A cache being staged; a path written with a leading slash.
     expect(compiledModelFolderOf('Models/Hero/native/.staging/manifest.json')).toBeNull()
     expect(compiledModelFolderOf('/Models/Hero/native/full/manifest.json')).toBe('Models/Hero')
+    // A field holding a path above the project, read while the field is drawn.
+    expect(compiledModelFolderOf('../Images/rock.png')).toBeNull()
   })
 
   it('is placed named after its folder, not after the cache its manifest sits in', () => {

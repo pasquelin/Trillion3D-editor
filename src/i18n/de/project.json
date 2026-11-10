@@ -40,6 +40,7 @@
       "gameModeStuck": "Projekt {{name}}: Sein Spielmodus konnte nicht geschrieben werden; jede Szene spielt wie zuvor, und beim nächsten Öffnen wird es erneut versucht. {{error}}",
       "pawnsStuck": "{{name}}: Die Spielfiguren an seinen Spielerstarts konnten nicht zu Dateien werden ({{error}}). Das Projekt öffnet sich wie es ist; das nächste Öffnen versucht es erneut.",
       "partsDropped": "{{name}}: Der Spielmodus enthielt Arm- und Körpereinstellungen ({{fields}}), die weder ein Federarm noch eine Kapsel der Spielfigur übernehmen kann; sie werden entfernt. Stellen Sie sie in den Details der Teile der Spielfigur ein.",
+      "partsUnread": "{{pawn}} ist nicht vorhanden oder lässt sich nicht als Spielfigur lesen: Die Einstellungen für Arm und Körper des Spielmodus ({{fields}}) wurden nicht übernommen. Sobald die Spielfigur repariert ist, stellen Sie sie in den Details ihrer Teile ein.",
       "scenePartsDropped": "{{scene}}: Die Szene hatte eigene Arm- und Körpereinstellungen ({{fields}}), die weder ein Federarm noch eine Kapsel ihres Spielerstarts übernehmen kann; sie wurden entfernt. Stellen Sie sie in den Details der Teile der Spielfigur ein.",
       "partsStuck": "{{name}}: Die Arm- und Körpereinstellungen des Spielmodus konnten nicht auf die Teile der Spielfigur übertragen werden ({{error}}). Das Projekt öffnet sich wie es ist; beim nächsten Öffnen wird es erneut versucht."
     },

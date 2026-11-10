@@ -40,6 +40,7 @@
       "gameModeStuck": "Projet {{name}} : son mode de jeu n’a pas pu être écrit ; chaque scène joue comme avant, et la prochaine ouverture réessaiera. {{error}}",
       "pawnsStuck": "{{name}} : les pions de ses Départs du joueur n’ont pas pu devenir des fichiers ({{error}}). Le projet s’ouvre tel quel ; la prochaine ouverture réessaie.",
       "partsDropped": "{{name}} : le Mode de jeu tenait des réglages du bras et du corps ({{fields}}) qu’aucun bras ressort ni capsule du pion ne peut prendre ; ils sont retirés. Réglez-les dans les Détails des pièces du pion.",
+      "partsUnread": "{{pawn}} est introuvable ou ne se lit pas comme un pion : les réglages du bras et du corps du Mode de jeu ({{fields}}) ne lui sont pas passés. Une fois le pion réparé, réglez-les dans les Détails de ses pièces.",
       "scenePartsDropped": "{{scene}} : la scène tenait ses propres réglages du bras et du corps ({{fields}}) qu’aucun bras ressort ni capsule de son Départ du joueur ne peut prendre ; ils sont retirés. Réglez-les dans les Détails des pièces du pion.",
       "partsStuck": "{{name}} : les réglages du bras et du corps du Mode de jeu n’ont pas pu passer sur les pièces du pion ({{error}}). Le projet s’ouvre tel quel ; la prochaine ouverture réessaie."
     },

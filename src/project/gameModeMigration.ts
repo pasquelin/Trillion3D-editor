@@ -7,7 +7,7 @@ import { upgradedScene } from '@/model/levelUpgrade'
 import { LEVEL_VERSION, LevelSettings } from '@/model/level'
 import type { Project } from '@/model/project'
 import { readJson, writeJson, type FileSystem } from '@/vfs/types'
-import { sayScenePartsDropped, scenePathsIn, settlementStopped, withGame } from './gameSettlement'
+import { sayPartsLost, scenePathsIn, settlementStopped, withGame } from './gameSettlement'
 import { READ_AT_ONCE } from './storedPaths'
 
 /**
@@ -53,7 +53,7 @@ export async function settleGameMode(
     })
     await inBatches(filled, READ_AT_ONCE, async ({ scene, played }) => {
       await rewrite(fs, scene, played)
-      sayScenePartsDropped(scene.path, scene.dropped)
+      sayPartsLost('project.log.scenePartsDropped', { scene: scene.path }, scene.dropped)
     })
     const moded = await withGame(fs, manifest, project, game)
     await inBatches(filled, READ_AT_ONCE, ({ scene, played }) =>
