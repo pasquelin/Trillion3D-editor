@@ -259,7 +259,8 @@
       "screenshot": "Tangkapan layar game",
       "pause": "Jeda game",
       "resume": "Lanjutkan game",
-      "step": "Langkah game"
+      "step": "Langkah game",
+      "clearSave": "Hapus penyimpanan game"
     },
     "inputMap": {
       "list": "Lihat daftar peta masukan",

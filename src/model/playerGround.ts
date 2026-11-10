@@ -1,7 +1,7 @@
 import { sameOrder } from '@shared/collections'
 import { SHAPE_SIZES } from './factory'
 import { actorsById } from './hierarchy'
-import type { Actor, ActorOf, Level, Transform, Vec3 } from './level'
+import { isOnFoot, type Actor, type ActorOf, type Level, type Transform, type Vec3 } from './level'
 import { playerStartOf } from './playerStart'
 import { composedTransform, placedPoints } from './transforms'
 
@@ -114,7 +114,7 @@ function placedBoxOf(level: Level, actor: ActorOf<'mesh'>): Box {
 export function startOverNothing(level: Level): ActorOf<'playerStart'> | null {
   const { mode, pawn } = level.settings.player
   const driven = level.actors.find(actor => actor.name === pawn)
-  if ((mode === 'vehicle' || mode === 'aircraft') && driven?.kind === 'mesh') return null
+  if (!isOnFoot(mode) && driven?.kind === 'mesh') return null
   const start = playerStartOf(level)
   if (!start) return null
   const [x, y, z] = worldTransformOf(level, start).position

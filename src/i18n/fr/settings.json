@@ -252,7 +252,7 @@
     },
     "generalDescription": "La langue de l’éditeur et la sauvegarde automatique du projet ouvert.",
     "project": "Projet",
-    "projectDescription": "Le nom du projet, ce qu’il est, et la scène sur laquelle il s’ouvre.",
+    "projectDescription": "Le nom du projet et ce qu’il est ; ses scènes et son mode de jeu sont dans le panneau Mode de jeu.",
     "projectName": {
       "title": "Nom",
       "help": "Le nom du projet, tel que le navigateur de projets et l’en-tête l’affichent. Ses fichiers gardent le leur."
@@ -262,8 +262,36 @@
       "help": "Une phrase sur le jeu, gardée avec lui dans .project.json."
     },
     "startLevel": {
-      "title": "Scène de départ",
-      "help": "La scène que le projet ouvre en premier, et celle sur laquelle le jeu exporté démarre."
+      "title": "Scène de départ du jeu",
+      "help": "La scène sur laquelle le jeu exporté démarre. L’éditeur, lui, ouvre la scène que désigne « Scène ouverte par l’éditeur »."
+    },
+    "editorStartLevel": {
+      "title": "Scène ouverte par l’éditeur",
+      "help": "La scène sur laquelle l’éditeur ouvre ce projet. Dernière ouverte : celle sur laquelle vous travailliez, retenue dans ce navigateur ; elle ne part pas avec le jeu exporté.",
+      "last": "Dernière ouverte"
+    },
+    "gameMode": {
+      "help": "Comment se joue chaque scène qui n’en décide pas autrement : un corps qui marche vu par ses yeux, de derrière ou du dessus. Le véhicule et l’avion conduisent un acteur d’une scène : ils se choisissent dans la partie « Cette scène »."
+    },
+    "gameWalkSpeed": {
+      "help": "La vitesse du joueur qui marche, dans chaque scène qui n’en a pas une à elle."
+    },
+    "gameJumpSpeed": {
+      "help": "La vitesse vers le haut au départ d’un saut, dans chaque scène qui n’en a pas une à elle : 4,2 m/s monte d’environ 0,9 m sous la gravité terrestre."
+    },
+    "gameJumps": {
+      "help": "Combien de sauts le joueur enchaîne avant de retoucher le sol, dans chaque scène qui n’en décide pas autrement : 1 est un saut simple, 2 un double saut."
+    },
+    "gameGui": {
+      "help": "L’interface affichée par-dessus le jeu dès le départ de chaque scène qui n’en choisit pas une autre : le HUD du jeu, par exemple. Une scène de menu choisit la sienne dans la partie « Cette scène »."
+    },
+    "playerControls": {
+      "help": "La carte de touches du joueur (un fichier .input.json), active au départ de chaque scène qui n’en choisit pas une autre. Par défaut : les touches intégrées, ZQSD ou flèches et espace pour sauter."
+    },
+    "clearGameSave": {
+      "title": "Données de jeu sauvegardées",
+      "help": "Ce que les scripts gardent dans game.saved reste d’une partie à l’autre, même après un rafraîchissement. Jouer, dans l’éditeur, démarre toujours sur la scène ouverte ; le jeu exporté, lui, reprend là où le joueur était. Effacer vide ce que l’éditeur a gardé, pour que le jeu reparte de zéro.",
+      "button": "Effacer"
     },
     "quality": "Qualité et performance",
     "qualityDescription": "Le préréglage de qualité du moteur et le niveau de chaque groupe.",

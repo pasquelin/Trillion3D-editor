@@ -17,6 +17,7 @@ import type { FieldValue, PropertyField, PropertySpec } from '@shared/domain/pro
 import { isPlainRecord } from '@shared/guards'
 import { entersPartition } from '@/features/level/partitionRule'
 import { ActorPartitionSection } from './ActorPartitionSection'
+import { ChangeSceneSection } from './ChangeSceneSection'
 import { CollisionSection } from './CollisionSection'
 import { EngineFields } from './EngineSections'
 import { LightingChannelsRow } from './LightingChannelsRow'
@@ -65,7 +66,13 @@ export function GameplaySections({ actor }: { actor: Actor }) {
         <CollisionSection actor={actor} />
       </>
     )
-  if (actor.kind === 'trigger') return <TriggerSection actor={actor} />
+  if (actor.kind === 'trigger')
+    return (
+      <>
+        <TriggerSection actor={actor} />
+        <ChangeSceneSection actor={actor} />
+      </>
+    )
   return null
 }
 
@@ -484,7 +491,7 @@ function PlayerStartSection({ actor }: { actor: ActorOf<'playerStart'> }) {
         const level = useLevelStore.getState().level
         if (!level) return
         const choose = (label: string) =>
-          act('level.updateSettings', { player: { ...level.settings.player, start: label } }, 'ui')
+          act('level.updateSettings', { player: { start: label } }, 'ui')
         if (name === 'label' && typeof value === 'string') {
           patch({ label: value || undefined })
           // The start the game begins at keeps doing so under its new label.

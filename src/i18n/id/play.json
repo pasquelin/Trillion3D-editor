@@ -89,6 +89,7 @@
       "deadZone": "Zona mati",
       "deviceLabel": "Perangkat",
       "duplicateId": "Beberapa peta masukan memakai pengidentifikasi “{{id}}”. Beri setiap konteks pengidentifikasi yang unik.",
+      "missingControls": "Peta masukan pemain “{{name}}” tidak ada di proyek: Mainkan memakai tombol bawaan. Pilih peta lain di mode permainan proyek atau adegan.",
       "device": {
         "gamepad": "Gamepad",
         "keyboard": "Keyboard",

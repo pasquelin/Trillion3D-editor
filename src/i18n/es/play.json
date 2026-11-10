@@ -89,6 +89,7 @@
       "deadZone": "Zona muerta",
       "deviceLabel": "Dispositivo",
       "duplicateId": "Varios mapas de controles usan el identificador «{{id}}». Da a cada contexto un identificador único.",
+      "missingControls": "El mapa de controles del jugador «{{name}}» no está en el proyecto: Jugar usa las teclas integradas. Elija otro en el modo de juego del proyecto o de la escena.",
       "device": {
         "gamepad": "Mando",
         "keyboard": "Teclado",

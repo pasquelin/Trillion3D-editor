@@ -252,7 +252,7 @@
     },
     "generalDescription": "Düzenleyicinin dili ve açık projenin otomatik kaydedilmesi.",
     "project": "Proje",
-    "projectDescription": "Projenin adı, ne olduğu ve açıldığı sahne.",
+    "projectDescription": "Projenin adı ve ne olduğu; sahneleri ile oyun modu Oyun modu panelindedir.",
     "projectName": {
       "title": "Ad",
       "help": "Projenin adı, proje tarayıcısında ve üst bilgide göründüğü gibi. Dosyaları kendi adlarını korur."
@@ -262,8 +262,36 @@
       "help": "Oyun hakkında bir cümle; .project.json içinde onunla birlikte saklanır."
     },
     "startLevel": {
-      "title": "Başlangıç sahnesi",
-      "help": "Projenin ilk olarak açtığı sahne ve dışa aktarılan oyunun başladığı sahne."
+      "title": "Oyunun başlangıç sahnesi",
+      "help": "Dışa aktarılan oyunun başladığı sahne. Düzenleyici ise “Düzenleyicinin açtığı sahne” ile belirlenen sahneyi açar."
+    },
+    "editorStartLevel": {
+      "title": "Düzenleyicinin açtığı sahne",
+      "help": "Düzenleyicinin bu projeyi açtığı sahne. Son açılan: üzerinde çalışılan, bu tarayıcıda tutulan sahne; dışa aktarılan oyunla birlikte gitmez.",
+      "last": "Son açılan"
+    },
+    "gameMode": {
+      "help": "Başka türlü karar vermeyen her sahnenin nasıl oynandığı: gözleriyle görülen yürüyen bir gövde, arkadan ya da yukarıdan. Araç ve uçak, bir sahnenin bir aktörünü sürer: bunlar “Bu sahne” bölümünde seçilir."
+    },
+    "gameWalkSpeed": {
+      "help": "Yürüyen oyuncunun hızı; kendi hızı olmayan her sahnede geçerlidir."
+    },
+    "gameJumpSpeed": {
+      "help": "Bir zıplamanın başladığı yukarı yönlü hız, kendi hızı olmayan her sahnede: 4,2 m/s, Dünya’nın çekiminde yaklaşık 0,9 m yükselir."
+    },
+    "gameJumps": {
+      "help": "Oyuncunun yere tekrar değmeden önce art arda yaptığı zıplama sayısı; başka türlü karar vermeyen her sahnede: 1 tek zıplama, 2 çift zıplama."
+    },
+    "gameGui": {
+      "help": "Başka bir tane seçmeyen her sahnenin başında üstüne çizilen arayüz: örneğin oyunun HUD’u. Bir menü sahnesi kendi arayüzünü “Bu sahne” bölümünde seçer."
+    },
+    "playerControls": {
+      "help": "Oyuncunun tuş eşlemesi (bir .input.json dosyası), başka bir tane seçmeyen her sahnenin başında etkin olur. Varsayılan: yerleşik tuşlar, WASD ya da oklar ve zıplamak için boşluk."
+    },
+    "clearGameSave": {
+      "title": "Kayıtlı oyun verileri",
+      "help": "game.saved içinde betiklerin tuttukları, sayfa yenilense bile bir oyundan diğerine kalır. Düzenleyicide Oynat her zaman açık sahneden başlar; dışa aktarılan oyun ise oyuncunun kaldığı yerden devam eder. Silmek, düzenleyicinin tuttuklarını boşaltır; böylece oyun sıfırdan başlar.",
+      "button": "Sil"
     },
     "quality": "Kalite ve performans",
     "qualityDescription": "Motorun kalite ön ayarı ve her grubun düzeyi.",

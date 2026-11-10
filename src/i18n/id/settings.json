@@ -252,7 +252,7 @@
     },
     "generalDescription": "Bahasa editor dan penyimpanan otomatis proyek yang terbuka.",
     "project": "Proyek",
-    "projectDescription": "Nama proyek, apa proyek ini, dan adegan tempat ia dibuka.",
+    "projectDescription": "Nama proyek dan keterangannya; adegan dan mode game-nya ada di panel Mode game.",
     "projectName": {
       "title": "Nama",
       "help": "Nama proyek, seperti yang ditampilkan browser proyek dan header. File-filenya tetap memakai nama masing-masing."
@@ -262,8 +262,36 @@
       "help": "Satu kalimat tentang game, disimpan bersamanya dalam .project.json."
     },
     "startLevel": {
-      "title": "Adegan awal",
-      "help": "Adegan yang pertama kali dibuka proyek, dan adegan tempat game yang diekspor dimulai."
+      "title": "Adegan awal game",
+      "help": "Adegan tempat game yang diekspor dimulai. Editor sendiri membuka adegan yang ditunjuk oleh “Adegan yang dibuka editor”."
+    },
+    "editorStartLevel": {
+      "title": "Adegan yang dibuka editor",
+      "help": "Adegan tempat editor membuka proyek ini. Terakhir dibuka: adegan yang sedang dikerjakan, disimpan di peramban ini; ia tidak ikut dengan game yang diekspor.",
+      "last": "Terakhir dibuka"
+    },
+    "gameMode": {
+      "help": "Cara setiap adegan yang tidak memutuskan lain dimainkan: tubuh yang berjalan dilihat dari matanya, dari belakang atau dari atas. Kendaraan dan pesawat mengemudikan aktor sebuah adegan: keduanya dipilih di bagian “Adegan ini”."
+    },
+    "gameWalkSpeed": {
+      "help": "Kecepatan pemain yang berjalan, di setiap adegan yang tidak punya kecepatannya sendiri."
+    },
+    "gameJumpSpeed": {
+      "help": "Kecepatan ke atas di awal lompatan, di setiap adegan yang tidak punya miliknya sendiri: 4,2 m/s naik sekitar 0,9 m di bawah gravitasi Bumi."
+    },
+    "gameJumps": {
+      "help": "Berapa kali pemain berlompat berurutan sebelum menyentuh tanah lagi, di setiap adegan yang tidak memutuskan lain: 1 adalah lompatan tunggal, 2 lompatan ganda."
+    },
+    "gameGui": {
+      "help": "Antarmuka yang digambar di atas game sejak awal setiap adegan yang tidak memilih yang lain: HUD game, misalnya. Adegan menu memilih miliknya sendiri di bagian “Adegan ini”."
+    },
+    "playerControls": {
+      "help": "Peta masukan pemain (file .input.json), aktif di awal setiap adegan yang tidak memilih yang lain. Bawaan: tombol bawaan, WASD atau panah dan spasi untuk melompat."
+    },
+    "clearGameSave": {
+      "title": "Data game tersimpan",
+      "help": "Apa yang disimpan skrip di game.saved tetap ada dari satu sesi ke sesi berikutnya, bahkan setelah halaman dimuat ulang. Memainkan di editor selalu dimulai dari adegan yang sedang dibuka; game yang diekspor justru melanjutkan dari tempat pemain berada. Menghapus berarti mengosongkan yang disimpan editor, agar game mulai dari awal.",
+      "button": "Hapus"
     },
     "quality": "Kualitas dan performa",
     "qualityDescription": "Preset kualitas mesin dan tingkat setiap grup.",

@@ -259,7 +259,8 @@
       "screenshot": "게임 캡처",
       "pause": "게임 일시 정지",
       "resume": "게임 재개",
-      "step": "게임 스텝 진행"
+      "step": "게임 스텝 진행",
+      "clearSave": "게임 저장 지우기"
     },
     "inputMap": {
       "list": "입력 맵 목록 보기",

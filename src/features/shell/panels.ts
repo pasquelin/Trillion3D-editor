@@ -20,6 +20,7 @@ import {
   mdiFileTreeOutline,
   mdiFolderMultipleOutline,
   mdiFormatText,
+  mdiGamepadVariantOutline,
   mdiLayersOutline,
   mdiPaletteOutline,
   mdiShapePlusOutline,
@@ -48,6 +49,7 @@ const PanelIdSchema = z.enum([
   'foliage',
   'details',
   'quality',
+  'gameMode',
   'content',
   'library',
   'log',
@@ -135,6 +137,7 @@ const PANELS: Record<PanelId, { icon: string; modes?: readonly EditorMode[] }> =
   outliner: { icon: mdiFileTreeOutline },
   palette: { icon: mdiPaletteOutline },
   quality: { icon: mdiSpeedometer },
+  gameMode: { icon: mdiGamepadVariantOutline },
   stats: { icon: mdiChartBoxOutline },
   content: { icon: mdiFolderMultipleOutline },
   library: { icon: mdiBookshelf },
@@ -272,6 +275,14 @@ const PANEL_PLACEMENTS: readonly PanelPlacement[] = [
   // Render Quality, the engine's scalability settings, by Details: closed until asked for.
   {
     id: 'quality',
+    zone: 'right',
+    slot: 'secondary',
+    requires: 'sceneDocument',
+  },
+  // The game mode — the scenes the game and the editor open on, what the project and the open
+  // scene play with — by Details, as Render Quality: closed until asked for.
+  {
+    id: 'gameMode',
     zone: 'right',
     slot: 'secondary',
     requires: 'sceneDocument',

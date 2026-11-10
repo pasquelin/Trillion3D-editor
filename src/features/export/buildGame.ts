@@ -1,6 +1,7 @@
 import { EMBEDDED_FONTS, FONTS_DIR } from '@shared/domain/font'
 import { inBatches } from '@shared/collections'
 import { messageOf } from '@shared/guards'
+import { ENGINE_SCHEMA_PATH } from '@/engine/engineSchema'
 import { editorUrl, servedFolder } from '@/engine/loadEngine'
 import { listEntries } from '@/features/content/fileOps'
 import { LEGACY_PROJECT_FILE, PROJECT_FILE, isScriptPath, manifestPathIn } from '@/model/project'
@@ -68,12 +69,16 @@ export async function buildGame(): Promise<GameBuild> {
   if (!project) throw new Error('No project is open')
 
   const files = new Map<string, Uint8Array>()
-  const [engine, player, fonts] = await Promise.all([
+  const [engine, player, fonts, schema] = await Promise.all([
     runtimeFolder(ENGINE_DIR, 'pnpm engine:build'),
     runtimeFolder(PLAYER_DIR, 'pnpm player:build'),
     uiFonts(),
+    // What a scene changed to writes its engine settings by (`GameOptions.engineSchema`): the
+    // engine's bundle lists its code, not its schema.
+    fetchBytes(editorUrl(ENGINE_SCHEMA_PATH)),
   ])
   for (const [path, bytes] of [...engine, ...player]) files.set(path, bytes)
+  files.set(ENGINE_SCHEMA_PATH, schema)
   const runtime = files.size
 
   const manifest = (await manifestPathIn(fs)) ?? PROJECT_FILE

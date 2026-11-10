@@ -262,7 +262,8 @@
     "screenshot": "d4a2e2",
     "pause": "e5415b",
     "resume": "4fc3f1",
-    "step": "1c1f0d"
+    "step": "1c1f0d",
+    "clearSave": "e42b1f"
    },
    "inputMap": {
     "list": "078b0e",
@@ -1721,10 +1722,29 @@
     "sceneLights": "d3b576",
     "background": "c294ea",
     "gravity": "e11498",
-    "player": "d61084",
     "walkSpeed": "9b71fc",
     "jumpSpeed": "d302cf",
     "jumps": "a28208",
+    "playerMode": "d61084",
+    "playerModeHint": "052daa",
+    "playerModes": {
+     "firstPerson": "e7b992",
+     "thirdPerson": "b0480e",
+     "topDown": "2a990b",
+     "vehicle": "0b0df0",
+     "aircraft": "866ac6"
+    },
+    "pawn": "41de3f",
+    "pawnNone": "8fb0f5",
+    "pawnHint": "25ca3f",
+    "gui": "5c435d",
+    "guiNone": "4c7e35",
+    "guiMany": "da515a",
+    "guiHint": "a6c6c3",
+    "controls": "c52ba0",
+    "controlsBuiltIn": "9d1e66",
+    "controlsHint": "8c3575",
+    "inheritHint": "197793",
     "killZ": "b6d693",
     "skyParts": {
      "atmosphere": "adb3f3",
@@ -2018,6 +2038,16 @@
    },
    "constraintNone": "8fb0f5",
    "constraintWorld": "34e139",
+   "changeScene": {
+    "title": "2c6c64",
+    "none": "4c7e35",
+    "scene": "b79696",
+    "sceneHint": "d66e23",
+    "start": "5d7fb0",
+    "startMissing": "7e457d",
+    "namedStart": "9d1e66",
+    "startHint": "9891a7"
+   },
    "sixDofAxes": {
     "x": "1b9e39",
     "y": "61661b",
@@ -2207,7 +2237,8 @@
     "buildRow": "7ae4f5",
     "buildRunning": "203696",
     "builtUpToDate": "a90e18"
-   }
+   },
+   "fileMissing": "94ad4f"
   },
   "documents": {
    "none": "eb115f",
@@ -12343,7 +12374,7 @@
     "stateKey": "29941b",
     "resolution": "a44bdf",
     "design": "033a6c",
-    "shownInLevel": "a9f028"
+    "shownInLevel": "f5f531"
    },
    "anchors": {
     "topLeft": "abb288",
@@ -14975,6 +15006,7 @@
      "landscape": "455a8a",
      "details": "c7f498",
      "quality": "930ec9",
+     "gameMode": "dc88e6",
      "content": "d1afd6",
      "log": "cc12b7",
      "problems": "e80fed",
@@ -15045,6 +15077,7 @@
    "resizeBand": "06e2b2",
    "landscape": "e1e340",
    "quality": "96b8ba",
+   "gameMode": "58d3a7",
    "foliage": "ce5528",
    "history": "e1ee4d",
    "preview": "044f7e",
@@ -15192,6 +15225,12 @@
    "statsHint": "801139",
    "profiling": "ac8bdf",
    "profilingHint": "a7ee20"
+  },
+  "gameMode": {
+   "project": "db32b4",
+   "scene": "d9c273",
+   "clearSaveTitle": "adebd1",
+   "clearSaveMessage": "950bda"
   },
   "environment": {
    "debug": "1133cd",
@@ -15635,6 +15674,7 @@
     "deadZone": "e54e7d",
     "deviceLabel": "e464f7",
     "duplicateId": "8809e3",
+    "missingControls": "cf8f1d",
     "device": {
      "gamepad": "e21b4a",
      "keyboard": "2dfbc3",
@@ -15860,7 +15900,8 @@
     "foldersLaid": "a0292c",
     "sequencesMoved": "5f53e0",
     "videoKept": "13f402",
-    "foldersStuck": "775c73"
+    "foldersStuck": "775c73",
+    "gameModeStuck": "1e8b00"
    },
    "storageFolderRefused": "cd78f3"
   },
@@ -16370,7 +16411,7 @@
    },
    "generalDescription": "c180b0",
    "project": "023a94",
-   "projectDescription": "6d03d9",
+   "projectDescription": "0e0f76",
    "projectName": {
     "title": "eb2c90",
     "help": "e907d6"
@@ -16380,8 +16421,36 @@
     "help": "313504"
    },
    "startLevel": {
-    "title": "15438b",
-    "help": "ba7af9"
+    "title": "f9e133",
+    "help": "7d32d8"
+   },
+   "editorStartLevel": {
+    "title": "6c62fc",
+    "help": "8e7d28",
+    "last": "089a01"
+   },
+   "gameMode": {
+    "help": "8c3684"
+   },
+   "gameWalkSpeed": {
+    "help": "4b4161"
+   },
+   "gameJumpSpeed": {
+    "help": "9020c1"
+   },
+   "gameJumps": {
+    "help": "8943f8"
+   },
+   "gameGui": {
+    "help": "bb1436"
+   },
+   "playerControls": {
+    "help": "6b17b5"
+   },
+   "clearGameSave": {
+    "title": "6b57d3",
+    "help": "f08b59",
+    "button": "49729c"
    },
    "quality": "3f46ec",
    "qualityDescription": "f40672",

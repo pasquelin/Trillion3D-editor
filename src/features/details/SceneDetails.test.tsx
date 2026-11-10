@@ -225,24 +225,6 @@ describe('what hangs behind the scene', () => {
   })
 })
 
-describe('the scene’s player', () => {
-  it('asks how it walks and jumps, on foot', async () => {
-    const level = emptyLevel('Main')
-    const { container } = await draw({ player: { ...level.settings.player, mode: 'firstPerson' } })
-    expect(container.textContent).toContain('Marche (m/s)')
-    expect(container.textContent).toContain('Nombre de sauts')
-  })
-
-  it('asks nothing of it at the wheel or the stick, which read none of them', async () => {
-    const level = emptyLevel('Main')
-    for (const mode of ['vehicle', 'aircraft'] as const) {
-      const { container, unmount } = await draw({ player: { ...level.settings.player, mode } })
-      expect(container.textContent, mode).not.toContain('Marche (m/s)')
-      unmount()
-    }
-  })
-})
-
 describe('a part of the sky', () => {
   it('shows the rows people touch first, its rare ones in folded groups saying what they are for', async () => {
     const { container } = await draw({ sky: { sun: {} } })

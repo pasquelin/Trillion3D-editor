@@ -39,10 +39,29 @@
       "sceneLights": "조명",
       "background": "바탕 색상",
       "gravity": "중력 (m/s²)",
-      "player": "플레이어",
       "walkSpeed": "걷기 (m/s)",
       "jumpSpeed": "점프 (m/s)",
       "jumps": "점프 횟수",
+      "playerMode": "플레이어",
+      "playerModeHint": "이 씬의 플레이 방식입니다: 걸어 다니는 몸체를 그 눈으로 보거나, 뒤나 위에서 보거나, 탈것이나 비행체를 조종합니다.",
+      "playerModes": {
+        "firstPerson": "1인칭",
+        "thirdPerson": "3인칭",
+        "topDown": "탑다운",
+        "vehicle": "차량",
+        "aircraft": "비행기"
+      },
+      "pawn": "조종하는 액터",
+      "pawnNone": "없음",
+      "pawnHint": "플레이어가 운전하거나 조종하는 메시입니다. 물리 설정이 동적이어야 하며, 그렇지 않으면 움직이지 않습니다.",
+      "gui": "인터페이스",
+      "guiNone": "없음",
+      "guiMany": "인터페이스 {{number}}개",
+      "guiHint": "게임 위에 처음부터 그려지는 인터페이스입니다: HUD, 메뉴 등. 스크립트는 game.ui.open으로 다른 인터페이스를 열고, 인터페이스 편집기는 여러 개를 겹쳐 놓습니다.",
+      "controls": "조작",
+      "controlsBuiltIn": "기본",
+      "controlsHint": "게임이 시작할 때 활성화되는 플레이어의 키 맵입니다. 내장 키(ZQSD 또는 방향키, 점프는 스페이스)를 대신합니다. Controls 폴더의 다른 맵은 스크립트가 계속 사용할 수 있습니다.",
+      "inheritHint": "씬이 따로 고르지 않는 동안에는 프로젝트 값입니다(이 패널의 프로젝트 부분). 여기서 바꾸면 이 씬만의 값이 되고, ↺를 누르면 프로젝트 값으로 돌아갑니다.",
       "killZ": "낙하 한계 (m)",
       "skyParts": {
         "atmosphere": "대기",
@@ -336,6 +355,16 @@
     },
     "constraintNone": "없음",
     "constraintWorld": "월드",
+    "changeScene": {
+      "title": "씬 전환",
+      "none": "없음",
+      "scene": "씬",
+      "sceneHint": "플레이어가 이 볼륨에 들어갈 때 데려가는 씬입니다. 집으로 들어가는 문처럼 동작합니다. 없음: 볼륨은 스크립트에만 알릴 뿐입니다.",
+      "start": "도착 지점",
+      "startMissing": "{{name}} (찾을 수 없음)",
+      "namedStart": "기본",
+      "startHint": "플레이어가 그 씬에서 도착하는 플레이어 시작 지점이며, 레이블로 지정합니다. 기본값: 씬이 지정한 지점, 없으면 첫 번째 지점입니다."
+    },
     "sixDofAxes": {
       "x": "X를 따라 미끄러짐",
       "y": "Y를 따라 미끄러짐",
@@ -525,6 +554,7 @@
       "buildRow": "씬 HLOD",
       "buildRunning": "이미 생성이 진행 중입니다. 화면 아래 줄에 진행 상황이 보입니다.",
       "builtUpToDate": "HLOD가 최신 상태입니다. 다시 생성하려면 거리를 바꾸거나 건물을 옮기세요."
-    }
+    },
+    "fileMissing": "{{name}} (찾을 수 없음)"
   }
 }

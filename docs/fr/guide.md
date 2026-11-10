@@ -105,7 +105,7 @@ point signale des modifications non enregistrées.
 | Gauche          | Placer des acteurs                  | Formes, lumières, caméra, départ du joueur, déclencheur, modèle : un clic les place, un glisser les pose à l'endroit voulu |
 | Centre          | Viewport                            | La scène, rendue par le moteur                                                                                             |
 | Droite, en haut | Outliner                            | Les acteurs de la scène : sélection, renommage, hiérarchie, visibilité                                                     |
-| Droite, en bas  | Détails                             | Tous les réglages de l'acteur sélectionné ; sans sélection, ceux de la scène (ciel, gravité, joueur)                       |
+| Droite, en bas  | Détails                             | Tous les réglages de l'acteur sélectionné ; sans sélection, ceux de la scène (ciel, gravité)                               |
 | Bas             | Content Browser / Journal de sortie | Les fichiers du projet / les messages de l'éditeur, des scripts et des IA                                                  |
 
 Dans la bande du bas, le Navigateur de contenu et la Bibliothèque sont à gauche ; le Journal de
@@ -120,7 +120,8 @@ ligne de titre elle-même (Content Browser, Journal de sortie, Statistiques). Sa
 pas de barre.
 
 Chaque onglet n'a que les panneaux qui lui servent. Placer des acteurs, la
-Qualité du rendu, Paysage et Feuillage ne viennent qu'avec la scène (ou une de ses séquences) ;
+Qualité du rendu, le Mode de jeu, Paysage et Feuillage ne viennent qu'avec la scène (ou une de
+ses séquences) ;
 l'Outliner reste aussi pour une interface, dont il montre l'arbre. Détails vient avec la scène, une
 interface, un personnage, une matière, un système de particules et une table de données : sur un
 script, une image, un son, une carte de contrôles ou un graphe d'animation, il n'aurait rien à
@@ -962,6 +963,40 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   physique, le débogage, les options du compilateur et l'éditeur. Chaque réglage existe à deux
   portées : le projet, ou la scène seule, qui prend le pas sur le projet.
 
+## Mode de jeu et scènes
+
+Un jeu est fait de plusieurs scènes : une ville, la maison où l'on entre, un menu. Ce qu'elles ont
+en commun se règle une fois pour le projet, et chaque scène ne garde que ce qui diffère.
+
+Le panneau **Mode de jeu** (**Fenêtre › Mode de jeu**, ou son icône de manette sur le rail de
+droite) s'ouvre sous Détails, comme la Qualité du rendu. Il a deux parties.
+
+- **Projet (toutes les scènes)** :
+  - **Scène de départ du jeu** : celle sur laquelle le jeu exporté démarre.
+  - **Scène ouverte par l'éditeur** : « Dernière ouverte » (par défaut) rouvre la scène sur
+    laquelle vous travailliez, retenue dans ce navigateur ; ou une scène choisie.
+  - **Le mode de jeu** : le joueur (première personne, troisième personne, vue de dessus), sa
+    marche, son saut et son nombre de sauts, l'interface affichée au départ (un HUD) et la carte
+    de touches du joueur (« Par défaut » : les touches intégrées). Chaque scène qui n'en décide pas
+    autrement joue ainsi ; ↺ remet la valeur par défaut.
+  - **Données de jeu sauvegardées › Effacer** : ce que les scripts gardent dans `game.saved` reste
+    d'une partie à l'autre, même après un rafraîchissement. **Jouer** démarre toujours sur la scène
+    ouverte ; le jeu exporté, lui, reprend là où le joueur était. Ce bouton vide ce que l'éditeur a
+    gardé, pour que le jeu reparte de zéro.
+- **Cette scène** : ce que joue la scène ouverte, avec les mêmes lignes. Chaque ligne montre la
+  valeur jouée : celle de la scène, sinon celle du projet. La changer la rend propre à la scène, et
+  ↺, actif seulement alors, la rend au projet. Le véhicule et l'avion conduisent un acteur de la
+  scène : ils se choisissent ici, avec l'**Acteur piloté**, et la marche et le saut disparaissent.
+  Une scène créée depuis un modèle garde ce que son modèle joue de différent (une scène « Voiture »
+  dans un projet à pied reste une voiture).
+
+Les scènes, l'interface et les commandes se choisissent dans une liste des fichiers du projet,
+nommés comme dans le Navigateur de contenu ; un fichier disparu y reste, marqué « introuvable ».
+
+- **Déclencheur › Changer de scène** : la scène où le joueur est emmené quand il entre dans le
+  volume (une porte), et le **Point d'arrivée**, un Départ du joueur de cette scène choisi par son
+  étiquette. Sans code ; un script fait de même avec `game.loadScene` (voir `scripts.md`).
+
 ## Scripts et jeu
 
 Un fichier `.ts` de `Scripts` s'ouvre dans l'éditeur de code, avec la complétion de
@@ -985,7 +1020,8 @@ modèle (vide, HUD, menu principal, pause, avec ou sans contrôles) ; un double-
 - Tant que l'onglet est devant, **l'Outliner** montre l'arbre de l'interface (glisser pour
   ranger, œil pour cacher) et **Détails** les propriétés de l'élément : placement (ancre, pivot,
   décalage, tailles), style, interaction, propriétés du type, liaisons. Sans sélection, Détails
-  règle la résolution et l'affichage au lancement de la scène.
+  règle la résolution et l'affichage au lancement de la scène : une scène qui n'a pas choisi
+  ses interfaces montre celles du projet, et cocher ou décocher ici lui donne sa propre liste.
 - ⌘Z / ⇧⌘Z annulent dans l'interface, ⌘S l'enregistre, ⌘D duplique, Suppr supprime.
 
 En jeu, l'interface s'affiche par-dessus la vue ; les scripts la pilotent (voir `scripts.md`).

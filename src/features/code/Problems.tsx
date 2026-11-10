@@ -20,6 +20,8 @@ import { useMapCheck } from './useMapCheck'
 /** The sentence a control-map problem says, built-in contexts named as such. */
 function inputMapText(problem: InputMapProblem, t: TFunction): string {
   if (problem.kind === 'duplicateId') return t('game.inputMap.duplicateId', { id: problem.id })
+  if (problem.kind === 'missingControls')
+    return t('game.inputMap.missingControls', { name: basename(problem.path) })
   const { action, loser, winner } = problem
   // The fold sorts by priority, so a winner never stands lower than the map it overwrites.
   const reason =
@@ -41,9 +43,14 @@ function inputMapText(problem: InputMapProblem, t: TFunction): string {
   })
 }
 
-/** The file a click opens: the map that loses the action, the winner when that one is built in. */
-const inputMapFile = (problem: InputMapProblem): string | null =>
-  problem.kind === 'duplicateId' ? problem.path : (problem.loser.path ?? problem.winner.path)
+/**
+ * The file a click opens: the map that loses the action, the winner when that one is built in;
+ * none for a player map the project no longer holds.
+ */
+function inputMapFile(problem: InputMapProblem): string | null {
+  if (problem.kind === 'missingControls') return null
+  return problem.kind === 'duplicateId' ? problem.path : (problem.loser.path ?? problem.winner.path)
+}
 
 /** The panel where a path the scene's own settings, terrains or foliage cite is changed. */
 const SCENE_PANELS: Record<ScenePlace, PanelId> = {

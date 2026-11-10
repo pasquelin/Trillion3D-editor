@@ -5,15 +5,13 @@ import { cn } from '@/helpers/cn'
 import { PANEL_SCROLL } from '@/components/panelStyles'
 import { PropertyRow } from '@/components/PropertyRow'
 import { PropertySection } from '@/components/PropertySection'
-import { SliderField } from '@/components/SliderField'
 import { act } from '@/core/actions/registry'
-import { EDIT_GESTURE, ownGesture } from '@/core/gesture'
+import { ownGesture } from '@/core/gesture'
 import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import { PostMaterialsSection } from '@/features/material/components/PostMaterialsSection'
 import { useSkyDocument } from '@/features/skybox/useSkyDocument'
 import { useLevelSkyOptions } from '@/features/skybox/useSkyOptions'
 import { fieldWords } from '@/features/settings/fieldWords'
-import { HINT_LEFT } from '@/helpers/tooltip'
 import { withField } from '@shared/collections'
 import { SchemaForm } from '@/features/settings/SchemaForm'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
@@ -226,12 +224,8 @@ export function SceneDetails() {
         <SceneSummary />
       </div>
     )
-  const player = (patch: Partial<LevelSettings['player']>) =>
-    set({ player: { ...settings.player, ...patch } })
   const parts = partsOf(settings.sky)
   const backdrop = backdropOf(settings)
-  // `character.ts:72`: a machine's rig takes the player's place, and reads none of these.
-  const onFoot = settings.player.mode !== 'vehicle' && settings.player.mode !== 'aircraft'
 
   return (
     <div className={cn(PANEL_SCROLL, 'overflow-x-hidden')}>
@@ -299,46 +293,6 @@ export function SceneDetails() {
           onChange={killZ => set({ killZ })}
         />
       </PropertySection>
-      {onFoot && (
-        <PropertySection title={t('details.settings.player')} scId="world.player">
-          <NumberRow
-            label={t('details.settings.walkSpeed')}
-            value={settings.player.walkSpeed}
-            min={0.5}
-            step={0.5}
-            fallback={DEFAULT_SETTINGS.player.walkSpeed}
-            hint={t('details.settings.walkSpeedHint')}
-            scId="world.walkSpeed"
-            onChange={walkSpeed => player({ walkSpeed })}
-          />
-          <NumberRow
-            label={t('details.settings.jumpSpeed')}
-            value={settings.player.jumpSpeed}
-            min={0.5}
-            step={0.1}
-            fallback={DEFAULT_SETTINGS.player.jumpSpeed}
-            hint={t('details.settings.jumpSpeedHint')}
-            scId="world.jumpSpeed"
-            onChange={jumpSpeed => player({ jumpSpeed })}
-          />
-          <SliderField
-            {...EDIT_GESTURE}
-            label={t('details.settings.jumps')}
-            value={settings.player.jumps}
-            min={1}
-            max={5}
-            step={1}
-            hint={HINT_LEFT(t('details.settings.jumpsHint'))}
-            scId="world.jumps"
-            onReset={
-              settings.player.jumps === DEFAULT_SETTINGS.player.jumps
-                ? undefined
-                : () => player({ jumps: DEFAULT_SETTINGS.player.jumps })
-            }
-            onChange={jumps => player({ jumps: Math.round(jumps) })}
-          />
-        </PropertySection>
-      )}
       <PostSettingsSection />
       <PostMaterialsSection />
     </div>

@@ -212,6 +212,50 @@ describe('renaming a project', () => {
   })
 })
 
+describe("changing the project's game mode and editor start", () => {
+  const onDisk = async (id: string) => {
+    const fs = files.get(id)
+    if (!fs) throw new Error(`No files for ${id}`)
+    return Project.parse(await readJson(fs, PROJECT_FILE))
+  }
+
+  it('merges the game mode, null giving a field back to its default', async () => {
+    opened(known('g1', 'Town', 'opfs'))
+    await runAction(
+      'project.update',
+      { game: { player: { mode: 'thirdPerson', walkSpeed: 8 }, gui: [HUD] } },
+      'mcp',
+    )
+    await runAction('project.update', { game: { player: { walkSpeed: null }, gui: null } }, 'mcp')
+    const project = await onDisk('g1')
+    expect(project.game).toEqual({ player: { mode: 'thirdPerson' } })
+    expect(useProjectStore.getState().project?.game).toEqual(project.game)
+  })
+
+  it('names the scene the editor opens on beside the autosave, null for the last one opened', async () => {
+    opened(known('g2', 'Town', 'opfs'))
+    await runAction('project.update', { editor: { autosaveSeconds: 30 } }, 'mcp')
+    await runAction('project.update', { editor: { startLevel: 'Scenes/House.scene.json' } }, 'mcp')
+    expect((await onDisk('g2')).editor).toEqual({
+      autosaveSeconds: 30,
+      startLevel: 'Scenes/House.scene.json',
+    })
+    await runAction('project.update', { editor: { startLevel: null } }, 'mcp')
+    expect((await onDisk('g2')).editor).toEqual({ autosaveSeconds: 30 })
+  })
+
+  it('refuses a vehicle as the mode of every scene', async () => {
+    opened(known('g3', 'Town', 'opfs'))
+    const result = await runAction(
+      'project.update',
+      { game: { player: { mode: 'vehicle' } } },
+      'mcp',
+    )
+    expect(result.ok).toBe(false)
+    expect((await onDisk('g3')).game).toBeUndefined()
+  })
+})
+
 describe('forgetting a project', () => {
   it('drops a folder of the disk from the list, its files untouched', async () => {
     known('f1', 'Disk game', 'folder')

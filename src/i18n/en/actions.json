@@ -259,7 +259,8 @@
       "screenshot": "Game screenshot",
       "pause": "Pause the game",
       "resume": "Resume the game",
-      "step": "Step the game"
+      "step": "Step the game",
+      "clearSave": "Clear the game save"
     },
     "inputMap": {
       "list": "List input maps",

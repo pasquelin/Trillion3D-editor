@@ -1,7 +1,7 @@
 import type { World } from 'trillion3d'
 import { describe, expect, it } from 'vitest'
 import type { EngineSchema } from '@/engine/engineSchema'
-import { applyEngineSettings, worldOptionsFor } from '@/engine/engineSettings'
+import { applyEngineSettings, mergedSettings, worldOptionsOf } from '@/engine/engineSettings'
 import { EngineSettings } from '@/model/level'
 import { nextQuality, qualityProblems, ResolutionChange, type QualityChange } from './quality'
 
@@ -127,7 +127,7 @@ describe('the resolution on a world', () => {
         },
       },
     }
-    expect(worldOptionsFor(project, null).quality).toEqual({
+    expect(worldOptionsOf(mergedSettings(project, null)).quality).toEqual({
       groups: { shadows: 'fine' },
       resolution: { mode: 'fast', dynamic: true },
     })
@@ -152,10 +152,10 @@ describe('the resolution on a world', () => {
   })
 
   it('asks the engine’s own made dynamic as the engine names it', () => {
-    const project: Parameters<typeof worldOptionsFor>[0] = {
+    const project: Parameters<typeof mergedSettings>[0] = {
       engine: { quality: { resolution: { mode: 'native', standard: true, dynamic: true } } },
     }
-    expect(worldOptionsFor(project, null).quality).toEqual({
+    expect(worldOptionsOf(mergedSettings(project, null)).quality).toEqual({
       groups: {},
       resolution: { mode: 'native', standard: true, dynamic: true },
     })

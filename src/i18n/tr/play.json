@@ -89,6 +89,7 @@
       "deadZone": "Ölü bölge",
       "deviceLabel": "Aygıt",
       "duplicateId": "Birden fazla girdi eşlemesi “{{id}}” tanımlayıcısını kullanıyor. Her bağlam için benzersiz bir tanımlayıcı verin.",
+      "missingControls": "Oyuncunun girdi eşlemesi “{{name}}” projede yok: Oynat, yerleşik tuşları kullanır. Projenin ya da sahnenin oyun modunda başka birini seçin.",
       "device": {
         "gamepad": "Oyun kumandası",
         "keyboard": "Klavye",

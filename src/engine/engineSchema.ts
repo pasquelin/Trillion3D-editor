@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { isRecord } from '@shared/guards'
+import { keptOnce } from '@shared/promises'
 import { listeners } from '@/helpers/listeners'
 
 /**
@@ -77,8 +78,6 @@ export type EngineSchema = {
   collision: CollisionSchema
 }
 
-let loading: Promise<EngineSchema> | null = null
-let describing: Promise<EngineSchema> | null = null
 let loaded: EngineSchema | null = null
 const published = listeners()
 
@@ -87,45 +86,60 @@ function publish(schema: EngineSchema): void {
   published.emit()
 }
 
-export function loadEngineSchema(): Promise<EngineSchema> {
-  loading ??= (async () => {
-    const response = await fetch(`${import.meta.env.BASE_URL}engine/schema.json`)
-    if (!response.ok) throw new Error('The engine schema is missing: run `pnpm engine:schema`')
-    const schema: EngineSchema = await response.json()
-    // The engine's `prepare` defaults to `slice`, but the editor compiles whole models, in the
-    // page and on the bridge alike (`pageOptions`): the form shows the default the editor applies.
-    const scope = schema.compiler.properties.scope
-    if (scope) scope.default = 'full'
-    publish(schema)
-    return schema
-  })()
-  return loading
-}
+/** Where the schema is served, beside the engine: in the editor and in an exported game alike. */
+export const ENGINE_SCHEMA_PATH = 'engine/schema.json'
+
+/** Read once it succeeds: a fetch that failed is tried again by the next caller. */
+export const loadEngineSchema = keptOnce(async (): Promise<EngineSchema> => {
+  const response = await fetch(`${import.meta.env.BASE_URL}${ENGINE_SCHEMA_PATH}`)
+  if (!response.ok) throw new Error('The engine schema is missing: run `pnpm engine:schema`')
+  const schema: EngineSchema = await response.json()
+  // The engine's `prepare` defaults to `slice`, but the editor compiles whole models, in the
+  // page and on the bridge alike (`pageOptions`): the form shows the default the editor applies.
+  const scope = schema.compiler.properties.scope
+  if (scope) scope.default = 'full'
+  publish(schema)
+  return schema
+})
 
 const Descriptions = z.record(z.string(), z.string())
+
+/** What writing settings reads of a field's schema: its default. */
+const DefaultOf = z.object({ default: z.unknown().optional(), defaultText: z.string().optional() })
+
+/**
+ * What writing settings on a world reads of the engine's schema (`applyEngineSettings`): the
+ * families and their fields, the world's own fields, the physics world's — checked where the
+ * schema crosses the network alone, in an exported game (`player.ts`).
+ */
+export const SettingsSchema = z.object({
+  families: z.array(
+    z.object({
+      name: z.string(),
+      member: z.string(),
+      group: z.string().nullable(),
+      fields: z.record(z.string(), DefaultOf),
+    }),
+  ),
+  world: z.record(z.string(), DefaultOf),
+  objects: z.object({ physicsWorld: z.record(z.string(), DefaultOf) }),
+})
+export type SettingsSchema = z.infer<typeof SettingsSchema>
 
 /**
  * The schema with the fields' English sentences set back where they stood: fetched apart, the
  * start does without them, and asked by what reads them — a form falling back on them
  * (`wantEngineDescriptions`), an agent (`engine.schema`).
  */
-export function loadEngineDescriptions(): Promise<EngineSchema> {
-  describing ??= (async () => {
-    const schema = await loadEngineSchema()
-    if (!schema.descriptions) return schema
-    const response = await fetch(`${import.meta.env.BASE_URL}engine/${schema.descriptions}`)
-    if (!response.ok)
-      throw new Error('The engine descriptions are missing: run `pnpm engine:schema`')
-    const described = withDescriptions(schema, Descriptions.parse(await response.json()))
-    publish(described)
-    return described
-  })().catch((error: unknown) => {
-    // The next asker tries again.
-    describing = null
-    throw error
-  })
-  return describing
-}
+export const loadEngineDescriptions = keptOnce(async (): Promise<EngineSchema> => {
+  const schema = await loadEngineSchema()
+  if (!schema.descriptions) return schema
+  const response = await fetch(`${import.meta.env.BASE_URL}engine/${schema.descriptions}`)
+  if (!response.ok) throw new Error('The engine descriptions are missing: run `pnpm engine:schema`')
+  const described = withDescriptions(schema, Descriptions.parse(await response.json()))
+  publish(described)
+  return described
+})
 
 let descriptionsWanted = false
 
@@ -158,7 +172,10 @@ export const engineSchema = (): EngineSchema | null => loaded
 export const onEngineSchema = published.on
 
 /** The family a setting field belongs to, and so the world member that writes it. */
-export function familyOf(schema: EngineSchema, field: string): SettingFamily | undefined {
+export function familyOf(
+  schema: Pick<EngineSchema, 'families'>,
+  field: string,
+): SettingFamily | undefined {
   return schema.families.find(family => field in family.fields)
 }
 

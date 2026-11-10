@@ -252,7 +252,7 @@
     },
     "generalDescription": "The editor’s language, and the automatic saving of the open project.",
     "project": "Project",
-    "projectDescription": "The project’s name, what it is, and the scene it opens on.",
+    "projectDescription": "The project’s name and what it is; its scenes and game mode are in the Game Mode panel.",
     "projectName": {
       "title": "Name",
       "help": "The project’s name, as the project browser and the header show it. Its files keep their own."
@@ -262,8 +262,36 @@
       "help": "A sentence about the game, kept with it in .project.json."
     },
     "startLevel": {
-      "title": "Start scene",
-      "help": "The scene the project opens first, and the one the exported game starts on."
+      "title": "Game start scene",
+      "help": "The scene the exported game starts on. The editor itself opens the scene « Scene the editor opens » names."
+    },
+    "editorStartLevel": {
+      "title": "Scene the editor opens",
+      "help": "The scene the editor opens this project on. Last opened: the one you were working on, kept in this browser; it does not travel with the exported game.",
+      "last": "Last opened"
+    },
+    "gameMode": {
+      "help": "How every scene that says nothing else is played: a walking body seen through its eyes, from behind or from above. The vehicle and the aircraft drive an actor of one scene: they are chosen in the « This scene » part."
+    },
+    "gameWalkSpeed": {
+      "help": "How fast the player walks, in every scene that has no speed of its own."
+    },
+    "gameJumpSpeed": {
+      "help": "The upward speed a jump starts with, in every scene that has none of its own: 4.2 m/s rises about 0.9 m under Earth’s gravity."
+    },
+    "gameJumps": {
+      "help": "How many jumps the player chains before touching the ground again, in every scene that says nothing else: 1 is a single jump, 2 a double jump."
+    },
+    "gameGui": {
+      "help": "The interface drawn over the game from the start of every scene that chooses no other: the game’s HUD, say. A menu scene chooses its own in the « This scene » part."
+    },
+    "playerControls": {
+      "help": "The player’s key map (a .input.json file), active at the start of every scene that chooses no other. Default: the built-in keys, WASD or the arrows and space to jump."
+    },
+    "clearGameSave": {
+      "title": "Saved game data",
+      "help": "What scripts keep in game.saved stays from one play to the next, even after a refresh. Play, in the editor, always starts on the open scene; the exported game resumes where the player was. Clearing empties what the editor kept, so the game starts afresh.",
+      "button": "Clear"
     },
     "quality": "Quality and performance",
     "qualityDescription": "The engine’s quality preset and the level of each group.",

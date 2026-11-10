@@ -1,0 +1,90 @@
+import { isRecord, messageOf } from '@shared/guards'
+import { orElse } from '@shared/promises'
+import { sameValues } from '@/helpers/objects'
+import { i18n } from '@/i18n/i18n'
+import { inBatches } from '@shared/collections'
+import { gameModeFrom, gameModeOf, LIFTED_FIELDS, valueIn, withoutSame } from '@/model/gameMode'
+import { LEVEL_VERSION, LevelSettings } from '@/model/level'
+import { assetKindOf, Project } from '@/model/project'
+import { writeLog } from '@/stores/editor'
+import { readJson, walkFiles, writeJson, type FileSystem } from '@/vfs/types'
+import { READ_AT_ONCE } from './storedPaths'
+
+type Scene = { path: string; raw: Record<string, unknown>; settings: LevelSettings }
+
+/**
+ * A project without a game mode — one of before game modes, or one a template has just laid —,
+ * given its own: its start scene's (`gameModeFrom`), and each scene left with only what plays
+ * differently (`withoutSame`), so the game plays every one as before. Done in three steps,
+ * each leaving the project playing as before if the next one fails: every scene first writes out
+ * what it played (true whatever the project says), then the manifest takes its game mode, then
+ * each scene drops what the project now says. A folder refusing a write opens as it stands, and
+ * the next opening tries again. Only those fields are written: whatever else a file holds stays.
+ */
+export async function settleGameMode(
+  fs: FileSystem,
+  manifest: string,
+  project: Project,
+): Promise<Project> {
+  if (project.game) return project
+  try {
+    const scenes = await scenesOf(fs)
+    const start = scenes.find(scene => scene.path === project.startLevel)
+    const game = start ? gameModeFrom(start.settings) : {}
+    // What each scene played, written before game modes: no mode first person, no interface none.
+    const filled = scenes.map(scene => {
+      const { player, gui } = gameModeOf(undefined, scene.settings)
+      return { scene, played: { ...scene.settings, player, gui: [...gui] } }
+    })
+    await inBatches(filled, READ_AT_ONCE, ({ scene, played }) => rewrite(fs, scene, played))
+    const filed = await readJson(fs, manifest)
+    await writeJson(fs, manifest, { ...(isRecord(filed) ? filed : project), game })
+    await inBatches(filled, READ_AT_ONCE, ({ scene, played }) =>
+      rewrite(fs, scene, withoutSame(played, game)),
+    )
+    return { ...project, game }
+  } catch (error) {
+    writeLog(
+      'warning',
+      'project',
+      i18n.t('project.log.gameModeStuck', { name: project.name, error: messageOf(error) }),
+    )
+    // Whichever step it stopped at, the manifest says how the scenes are to be read; one that
+    // cannot be read back opens as it was given, without a game mode: every scene as before.
+    const filed = Project.safeParse(await orElse(readJson(fs, manifest), null))
+    return filed.success ? filed.data : project
+  }
+}
+
+/**
+ * Every scene of the project the editor can read, the trash and the editor's dotted folders left
+ * out. One it cannot read keeps its file untouched: opening it says why.
+ */
+async function scenesOf(fs: FileSystem): Promise<Scene[]> {
+  const files = await walkFiles(fs, '', folder => !folder.name.startsWith('.'))
+  const paths = files.map(file => file.path).filter(path => assetKindOf(path) === 'level')
+  const read = await inBatches(paths, READ_AT_ONCE, async path => {
+    const raw = await orElse(readJson(fs, path), null)
+    if (!isRecord(raw)) return null
+    const settings = LevelSettings.safeParse(raw.settings)
+    return settings.success ? { path, raw, settings: settings.data } : null
+  })
+  return read.filter(scene => scene !== null)
+}
+
+/** The scene's file with the game mode's fields as `target` has them, and nothing else changed. */
+async function rewrite(fs: FileSystem, scene: Scene, target: LevelSettings): Promise<void> {
+  const settings = isRecord(scene.raw.settings) ? { ...scene.raw.settings } : {}
+  const player = isRecord(settings.player) ? { ...settings.player } : {}
+  for (const field of LIFTED_FIELDS) {
+    const value = valueIn(target, field)
+    const holder: Record<string, unknown> = field === 'gui' ? settings : player
+    if (value === undefined) delete holder[field]
+    else holder[field] = value
+  }
+  settings.player = player
+  if (sameValues(settings, scene.raw.settings)) return
+  // Written out or lifted, it is read as this version reads a scene from now on.
+  scene.raw = { ...scene.raw, version: LEVEL_VERSION, settings }
+  await writeJson(fs, scene.path, scene.raw)
+}

@@ -82,6 +82,7 @@
         "landscape": "Öffnet oder schließt die Gelände-Werkzeuge: Öffnen wechselt in den Modus Landschaft, Schließen führt zurück in den Modus Auswählen",
         "details": "Öffnet oder schließt Details: die Einstellungen des Ausgewählten oder der Szene, wenn nichts ausgewählt ist",
         "quality": "Öffnet oder schließt Renderqualität: die Voreinstellung und die Qualitätsgruppen der Engine",
+        "gameMode": "Öffnet oder schließt den Spielmodus: die Szenen, auf denen das Spiel und der Editor öffnen, und wie das Projekt und die geöffnete Szene gespielt werden",
         "content": "Öffnet oder schließt den Inhaltsbrowser: die Dateien des Projekts",
         "log": "Öffnet oder schließt das Ausgabeprotokoll: was der Editor, das Spiel und die KI-Agenten melden",
         "problems": "Öffnet oder schließt Probleme: die Fehler und Warnungen der geöffneten Skripte, ein Klick führt zur Zeile",

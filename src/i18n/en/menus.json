@@ -82,6 +82,7 @@
         "landscape": "Opens or closes the terrain tools: opening them switches to Landscape mode, closing them goes back to Select mode",
         "details": "Opens or closes Details: the settings of what is selected, or of the scene when nothing is",
         "quality": "Opens or closes Render Quality: the engine’s quality preset and groups",
+        "gameMode": "Opens or closes Game Mode: the scenes the game and the editor open on, and how the project and the open scene are played",
         "content": "Opens or closes the Content Browser: the project’s files",
         "log": "Opens or closes the Output Log: what the editor, the game and the AI agents report",
         "problems": "Opens or closes Problems: the errors and warnings of the open scripts, one click goes to the line",

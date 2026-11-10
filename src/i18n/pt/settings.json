@@ -252,7 +252,7 @@
     },
     "generalDescription": "O idioma do editor e o salvamento automático do projeto aberto.",
     "project": "Projeto",
-    "projectDescription": "O nome do projeto, o que ele é, e a cena em que ele se abre.",
+    "projectDescription": "O nome do projeto e o que ele é; as suas cenas e o seu modo de jogo estão no painel Modo de jogo.",
     "projectName": {
       "title": "Nome",
       "help": "O nome do projeto, como o navegador de projetos e o cabeçalho o exibem. Seus arquivos mantêm o próprio."
@@ -263,7 +263,35 @@
     },
     "startLevel": {
       "title": "Cena inicial",
-      "help": "A cena que o projeto abre primeiro, e aquela em que o jogo exportado começa."
+      "help": "A cena em que o jogo exportado começa. O editor, por sua vez, abre a cena que “Cena aberta pelo editor” indica."
+    },
+    "editorStartLevel": {
+      "title": "Cena aberta pelo editor",
+      "help": "A cena em que o editor abre este projeto. Última aberta: aquela em que você estava trabalhando, guardada neste navegador; ela não sai com o jogo exportado.",
+      "last": "Última aberta"
+    },
+    "gameMode": {
+      "help": "Como se joga cada cena que não decide de outro modo: um corpo que anda visto pelos próprios olhos, por trás ou de cima. O veículo e o avião conduzem um ator de uma cena: escolhem-se na parte “Esta cena”."
+    },
+    "gameWalkSpeed": {
+      "help": "A velocidade com que o jogador anda, em cada cena que não tem uma própria."
+    },
+    "gameJumpSpeed": {
+      "help": "A velocidade para cima no início de um salto, em cada cena que não tem uma própria: 4,2 m/s sobe cerca de 0,9 m sob a gravidade terrestre."
+    },
+    "gameJumps": {
+      "help": "Quantos saltos o jogador encadeia antes de tocar o chão de novo, em cada cena que não decide de outro modo: 1 é um salto simples, 2 um salto duplo."
+    },
+    "gameGui": {
+      "help": "A interface desenhada sobre o jogo desde o início de cada cena que não escolhe outra: o HUD do jogo, por exemplo. Uma cena de menu escolhe a sua na parte “Esta cena”."
+    },
+    "playerControls": {
+      "help": "O mapa de comandos do jogador (um arquivo .input.json), ativo no início de cada cena que não escolhe outro. Padrão: as teclas integradas, WASD ou setas, e espaço para pular."
+    },
+    "clearGameSave": {
+      "title": "Dados do jogo salvos",
+      "help": "O que os scripts guardam em game.saved permanece de uma partida para a outra, mesmo depois de recarregar a página. Reproduzir, no editor, sempre começa na cena aberta; o jogo exportado, por sua vez, retoma de onde o jogador estava. Apagar esvazia o que o editor guardou, para que o jogo recomece do zero.",
+      "button": "Apagar"
     },
     "quality": "Qualidade e desempenho",
     "qualityDescription": "A predefinição de qualidade do motor e o nível de cada grupo.",

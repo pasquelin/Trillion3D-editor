@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { DocumentSource } from './build'
+import { isOnFoot, type PlayerMode } from '@/model/level'
 
 /**
  * AI Desktop Studio's control maps (`src/game/runtime/inputMap.ts` and `inputDefaults.ts`, MIT):
@@ -312,11 +313,17 @@ export function withDefaultInputMaps(maps: readonly InputMap[]): InputMap[] {
 /** A control map with the file it was read from. */
 export type InputMapModule = { path: string; map: InputMap }
 
+/**
+ * The control maps of a game: every file listed, and the maps read from them — a file listed
+ * whose map was not read is one the reader said it refused, not a missing one.
+ */
+export type ControlMaps = { listed: readonly string[]; maps: readonly InputMapModule[] }
+
 /** Every control map of the project with its file; one that cannot be read is said and left out. */
 export async function readInputMaps(
   source: DocumentSource,
   warn: (text: string) => void,
-): Promise<InputMapModule[]> {
+): Promise<ControlMaps> {
   const paths = await source.list().catch(error => {
     warn(`Control maps could not be listed: ${error instanceof Error ? error.message : error}`)
     return []
@@ -336,7 +343,7 @@ export async function readInputMaps(
       return []
     }),
   )
-  return maps.flat()
+  return { listed: paths, maps: maps.flat() }
 }
 
 /**
@@ -344,9 +351,7 @@ export async function readInputMaps(
  * `withoutDuplicateInputMapIds`). A duplicate pushed the id twice, and the later file silently
  * decided every action the earlier one declared.
  */
-export function withoutDuplicateInputMapIds(
-  maps: readonly InputMapModule[],
-): readonly InputMapModule[] {
+function withoutDuplicateInputMapIds(maps: readonly InputMapModule[]): readonly InputMapModule[] {
   const ids = new Set<string>()
   return maps.filter(one => {
     if (ids.has(one.map.id)) return false
@@ -355,15 +360,70 @@ export function withoutDuplicateInputMapIds(
   })
 }
 
-/** The control maps a game plays: every map of the project, a context declared twice once. */
+/**
+ * The control maps of a game, with their files — every file read, what a scene's player map is
+ * chosen by (`playedInputMaps`) —, a file the game leaves out for a context id another declares
+ * first said once.
+ */
 export async function loadInputMaps(
   source: DocumentSource | undefined,
   warn: (text: string) => void,
-): Promise<InputMap[]> {
-  if (!source) return []
+): Promise<ControlMaps> {
+  if (!source) return { listed: [], maps: [] }
   const read = await readInputMaps(source, warn)
-  const kept = withoutDuplicateInputMapIds(read)
-  for (const dropped of read.filter(one => !kept.includes(one)))
+  const kept = withoutDuplicateInputMapIds(read.maps)
+  for (const dropped of read.maps.filter(one => !kept.includes(one)))
     warn(`${dropped.path} is left out: another file already declares context ${dropped.map.id}`)
-  return kept.map(one => one.map)
+  return read
+}
+
+/** The built-in context a player mode plays: on foot the character's, else its machine's. */
+function playedContextOf(mode: PlayerMode): PlayedContext {
+  if (isOnFoot(mode)) return 'character'
+  return mode === 'vehicle' ? 'vehicle' : 'flight'
+}
+
+/** A map a scene plays, with the file it came from: none for a built-in context. */
+type PlayedInputMap = { map: InputMap; path: string | null }
+
+/**
+ * The maps a scene plays, each with its file — what the game folds, and what the Problems panel
+ * reads, so it says what Play does. The project's (the first file of a context id), then the
+ * built-in contexts they leave out (`withDefaultInputMaps`). `controls`, the scene's game mode's
+ * (`gameModeOf`), is the player's map: it stands for the context `mode` plays — active from the
+ * start, completed by that context's built-in actions — and every other map of that context is
+ * declared but not active, so nothing it binds is overwritten. The other files stay as they are:
+ * a script still activates `menu` by name. Null, a file the game does not hold — told to
+ * `missing` —, one its reader refused or one left out for a context id an earlier file declares —
+ * which the reader and the duplicate already say (`readInputMaps`, `loadInputMaps`, the Problems
+ * panel): the project's maps as they come.
+ */
+export function playedInputMaps(
+  { listed, maps }: ControlMaps,
+  player: { controls: string | null; mode: PlayerMode },
+  missing: (controls: string) => void,
+): PlayedInputMap[] {
+  const kept = withoutDuplicateInputMapIds(maps)
+  const context = playedContextOf(player.mode)
+  const chosen = player.controls === null ? null : kept.find(one => one.path === player.controls)
+  if (player.controls !== null && !listed.includes(player.controls)) missing(player.controls)
+  // A file declaring the context itself already stands for it.
+  const standing = chosen && chosen.map.id !== context ? chosen : null
+  const given = kept.map(one =>
+    one === standing
+      ? {
+          path: one.path,
+          map: {
+            ...completedAgainst(one.map, PLAYED_INPUT_PRESETS[context]),
+            version: INPUT_MAP_VERSION,
+            defaultActive: true,
+          },
+        }
+      : one,
+  )
+  // Handed back first and in their order, the built-in contexts after them.
+  return withDefaultInputMaps(given.map(one => one.map)).map((map, at) => ({
+    map: standing && map.id === context ? { ...map, defaultActive: false } : map,
+    path: given[at]?.path ?? null,
+  }))
 }

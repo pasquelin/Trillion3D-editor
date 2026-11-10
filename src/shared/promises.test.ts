@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { coalesced, orElse } from './promises'
+import { coalesced, keptOnce, orElse } from './promises'
 
 describe('orElse', () => {
   it('answers what the promise settled on', async () => {
@@ -67,5 +67,20 @@ describe('coalesced', () => {
 
     await expect(read()).rejects.toThrow('no window answered')
     await expect(read()).resolves.toBe('in front')
+  })
+})
+
+describe('keptOnce', () => {
+  it('runs once and shares the answer, but runs again after a refusal', async () => {
+    let runs = 0
+    const read = keptOnce(async () => {
+      runs += 1
+      if (runs === 1) throw new Error('not reached')
+      return runs
+    })
+    await expect(read()).rejects.toThrow('not reached')
+    expect(await read()).toBe(2)
+    expect(await read()).toBe(2)
+    expect(runs).toBe(2)
   })
 })

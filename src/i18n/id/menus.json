@@ -82,6 +82,7 @@
         "landscape": "Membuka atau menutup alat Terrain: membukanya beralih ke mode Lanskap, menutupnya kembali ke mode Pilih",
         "details": "Membuka atau menutup Detail: pengaturan dari apa yang dipilih, atau dari adegan saat tidak ada yang dipilih.",
         "quality": "Membuka atau menutup Kualitas render: preset dan grup kualitas mesin",
+        "gameMode": "Membuka atau menutup Mode game: adegan tempat game dan editor dibuka, dan cara proyek serta adegan yang terbuka dimainkan",
         "content": "Membuka atau menutup Content Browser: file-file proyek",
         "log": "Membuka atau menutup Output Log: apa yang dilaporkan editor, game, dan agen AI",
         "problems": "Membuka atau menutup Masalah: kesalahan dan peringatan dari skrip yang terbuka; satu klik membawa ke baris",

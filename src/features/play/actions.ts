@@ -1,7 +1,9 @@
 import { z } from 'zod'
 import { bytesToBase64 } from '@shared/base64'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { clearPlaySave } from '@/runtime/gameSave'
 import { noScene } from '@/stores/level'
+import { noProject, useProjectStore } from '@/stores/project'
 import {
   isPlaying,
   pausePlay,
@@ -50,7 +52,7 @@ export const PLAY_ACTIONS: ActionDef[] = [
     name: 'play.restart',
     title: 'actions.play.restart',
     description:
-      'Starts the running game again from the scene as it was when Play was pressed, scripts read again from their files.',
+      'Starts the scene the running game is in again — the scene being edited as it was when Play was pressed, another (game.loadScene) from its saved file — at the Player Start it was entered by, scripts read again from their files. game.saved keeps its values (play.clearSave forgets them).',
     input: z.object({}),
     risk: 'read',
     unavailable: notPlaying,
@@ -109,6 +111,23 @@ export const PLAY_ACTIONS: ActionDef[] = [
     input: z.object({}),
     risk: 'read',
     run: playState,
+  }),
+  defineAction({
+    name: 'play.clearSave',
+    title: 'actions.play.clearSave',
+    description:
+      "Forgets what the editor's Play has saved for the open project: every game.saved value (the editor's Play always begins on the scene being edited, it resumes none). A game running forgets them too. The exported game keeps its own save, in its players' browsers, untouched.",
+    input: z.object({}),
+    risk: 'destructive',
+    unavailable: noProject,
+    run: () => {
+      const project = useProjectStore.getState().project
+      if (!project) throw new Error('No project is open')
+      clearPlaySave(project.id)
+      // A game running keeps its save in memory: it forgets it too, or it would write it back.
+      runningGame()?.forgetSave(project.id)
+      return { cleared: true }
+    },
   }),
   defineAction({
     name: 'play.screenshot',

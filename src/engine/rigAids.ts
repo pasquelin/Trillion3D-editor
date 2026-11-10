@@ -1,7 +1,8 @@
 import type { GuideHandle, World } from 'trillion3d'
 import { cachedToken } from '@/engines/core/palette'
 import { isWithin } from '@/model/hierarchy'
-import type { Level, PlayCamera, Vec3 } from '@/model/level'
+import { gameModeOf, type GameMode } from '@/model/gameMode'
+import { isOnFoot, type Level, type PlayCamera, type Vec3 } from '@/model/level'
 import { THIRD_PERSON, TOP_DOWN_PITCH } from '@/runtime/character'
 import { DEG } from '@shared/vec3'
 import { aheadOf, DEFAULT_ARM, lookOf } from '@/runtime/pawnRig'
@@ -64,11 +65,17 @@ function armTo(from: Vec3, seat: Vec3): RigAids['arm'] {
  * in vehicle and aircraft modes, else the character on the Player Start. Same reading, same
  * defaults, so the arm drawn is the arm the game rides.
  */
-export function rigAidsOf(level: Level, placed: Placed, defaults: BodyDefaults): RigAids {
-  const player = level.settings.player
-  const mode = player.mode ?? 'firstPerson'
+export function rigAidsOf(
+  level: Level,
+  placed: Placed,
+  defaults: BodyDefaults,
+  /** The project's: a scene that names no mode plays its project's, and its aids follow. */
+  game: GameMode | undefined,
+): RigAids {
+  const player = gameModeOf(game, level.settings).player
+  const { mode } = player
 
-  if (mode === 'vehicle' || mode === 'aircraft') {
+  if (!isOnFoot(mode)) {
     const pawn = level.actors.find(actor => actor.name === player.pawn)
     const at = pawn && placed.positionOf(pawn.id)
     const turn = pawn && placed.turnOf(pawn.id)

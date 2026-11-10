@@ -36,7 +36,8 @@
       "foldersLaid": "项目 {{name}}：每种文件现在都有各自的文件夹。已添加的文件夹：{{folders}}。",
       "sequencesMoved": "项目 {{name}}：序列已从 Video 移至 Sequences（已移动文件：{{count}}；已更新文档：{{rewritten}}）。",
       "videoKept": "{{folder}} 文件夹中包含的不只是序列：它保持原样，其中的序列也随之保留。将它们拖入 Sequences，即可使其与其他文件归在一起。",
-      "foldersStuck": "项目的文件夹未能全部完成；每个文件夹都将随其第一个文件一同创建。{{error}}"
+      "foldersStuck": "项目的文件夹未能全部完成；每个文件夹都将随其第一个文件一同创建。{{error}}",
+      "gameModeStuck": "项目 {{name}}：其游戏模式无法写入；每个场景仍像以前一样运行，下次打开时会再次尝试。{{error}}"
     },
     "storageFolderRefused": "此浏览器无法打开文件夹（Chrome 或 Edge）。"
   },
