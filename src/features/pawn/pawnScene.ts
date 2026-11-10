@@ -27,7 +27,7 @@ import { readJson } from '@/vfs/types'
  * of the view's own, no sky, on grey under the view's studio light —, the scenes it is spawned in
  * having their own.
  */
-export function pawnLevelOf(pawn: PawnFile): Level {
+function pawnLevelOf(pawn: PawnFile): Level {
   const { editorCamera: _camera, ...level } = emptyLevel(pawn.name)
   const settings = {
     ...level.settings,

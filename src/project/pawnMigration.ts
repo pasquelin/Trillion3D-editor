@@ -1,7 +1,5 @@
-import { isRecord, messageOf } from '@shared/guards'
 import { inBatches } from '@shared/collections'
 import { orElse } from '@shared/promises'
-import { i18n } from '@/i18n/i18n'
 import {
   isOnFoot,
   LEVEL_VERSION,
@@ -20,9 +18,9 @@ import {
   type SplitStart,
 } from '@/model/pawn'
 import { playerStartOf } from '@/model/playerStart'
-import { assetKindOf, Project } from '@/model/project'
-import { writeLog } from '@/stores/editor'
-import { readJson, walkFiles, writeJson, type FileSystem } from '@/vfs/types'
+import type { Project } from '@/model/project'
+import { readJson, writeJson, type FileSystem } from '@/vfs/types'
+import { scenePathsIn, settlementStopped, withGame } from './gameSettlement'
 import { READ_AT_ONCE } from './storedPaths'
 
 /** A scene on foot whose Player Starts hold their pawn, as it was read. */
@@ -73,45 +71,42 @@ export async function settlePawns(
     if (files.size === 0) return project
     for (const { path, pawn } of files.values()) await fs.write(path, pawnText(pawn))
     const pawn = played.get(project.startLevel ?? '') ?? [...files.values()][0]?.path
-    const game = { ...project.game, player: { ...project.game?.player, pawn } }
-    const filed = await readJson(fs, manifest)
-    await writeJson(fs, manifest, { ...(isRecord(filed) ? filed : project), game })
+    const pawned = await withGame(fs, manifest, project, {
+      ...project.game,
+      player: { ...project.game?.player, pawn },
+    })
     await inBatches(scenes, READ_AT_ONCE, scene =>
       writeJson(fs, scene.path, marked(scene, played.get(scene.path), pawn)),
     )
-    return { ...project, game }
+    return pawned
   } catch (error) {
-    writeLog(
-      'warning',
-      'project',
-      i18n.t('project.log.pawnsStuck', { name: project.name, error: messageOf(error) }),
-    )
-    const filed = Project.safeParse(await orElse(readJson(fs, manifest), null))
-    return filed.success ? filed.data : project
+    return settlementStopped(fs, manifest, project, 'project.log.pawnsStuck', error)
   }
 }
 
 /** The scenes on foot whose Player Starts hold something, each start split into mark and pawn. */
 async function heldScenes(fs: FileSystem): Promise<Held[]> {
-  const files = await walkFiles(fs, '', folder => !folder.name.startsWith('.'))
-  const paths = files.map(file => file.path).filter(path => assetKindOf(path) === 'level')
-  const read = await inBatches(paths, READ_AT_ONCE, async (path): Promise<Held | null> => {
-    const parsed = parseLevel(await orElse(readJson(fs, path), null))
-    // A scene driving a machine names its pawn among its actors; one it cannot read stays as it is.
-    if (!parsed.ok || !isOnFoot(parsed.level.settings.player.mode)) return null
-    const { level } = parsed
-    const split = new Map(
-      level.actors
-        .filter((actor): actor is ActorOf<'playerStart'> => actor.kind === 'playerStart')
-        .flatMap((start): [string, SplitStart][] => {
-          const under = subtreeIds(level, start.id).slice(1)
-          if (under.length === 0 && start.components.length === 0) return []
-          const held = level.actors.filter(actor => under.includes(actor.id))
-          return [[start.id, splitStart(start, held, start.name)]]
-        }),
-    )
-    return split.size > 0 ? { path, level, split } : null
-  })
+  const read = await inBatches(
+    await scenePathsIn(fs),
+    READ_AT_ONCE,
+    async (path): Promise<Held | null> => {
+      const parsed = parseLevel(await orElse(readJson(fs, path), null))
+      // A scene driving a machine names its pawn among its actors; one it cannot read stays as it is.
+      if (!parsed.ok || !isOnFoot(parsed.level.settings.player.mode)) return null
+      const { level } = parsed
+      const split = new Map(
+        level.actors
+          .filter((actor): actor is ActorOf<'playerStart'> => actor.kind === 'playerStart')
+          .flatMap((start): [string, SplitStart][] => {
+            const under = subtreeIds(level, start.id).slice(1)
+            if (under.length === 0 && start.components.length === 0) return []
+            const held = level.actors.filter(actor => under.includes(actor.id))
+            return [[start.id, splitStart(start, held, start.name)]]
+          }),
+      )
+      return split.size > 0 ? { path, level, split } : null
+    },
+  )
   return read.filter(scene => scene !== null)
 }
 

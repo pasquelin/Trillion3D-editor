@@ -27,7 +27,7 @@ import {
 } from '@/model/level'
 import { machineOf } from '@/model/machine'
 import { useLevelStore } from '@/stores/level'
-import type { AssetType } from '@shared/domain/asset'
+import { PAWNS, type AssetType } from '@shared/domain/asset'
 import type { PropertyField } from '@shared/domain/propertySpec'
 import { characterGroupsOf } from './characterGroups'
 
@@ -288,7 +288,6 @@ function PawnFileRow({ part, shown, hintOf, resetOf, write }: GameModeRowsProps)
   )
 }
 
-const PAWNS: readonly AssetType[] = ['pawn']
 const GUIS: readonly AssetType[] = ['gui']
 const INPUT_MAPS: readonly AssetType[] = ['inputMap']
 

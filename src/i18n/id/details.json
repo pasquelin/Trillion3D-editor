@@ -561,14 +561,11 @@
         "camera": "Kamera",
         "collision": "Tabrakan",
         "cameraSettings": "Pengaturan kamera",
-        "lag": "Tundaan"
+        "lag": "Tundaan",
+        "other": "Lainnya"
       },
       "fields": {
-        "armLength": "Panjang lengan (m)",
-        "armOffset": "Offset ujung (m)",
         "armTargetOffset": "Offset target (m)",
-        "armCollision": "Uji tabrakan",
-        "armProbeRadius": "Ukuran probe (m)",
         "armProbeChannel": "Kanal probe",
         "armObstacle": "Terhadap rintangan",
         "armFollowsLook": "Ikuti rotasi pemain",
@@ -576,8 +573,6 @@
         "armInheritYaw": "Warisi yaw",
         "armInheritRoll": "Warisi roll",
         "armLag": "Tundaan kamera",
-        "armLagSpeed": "Kecepatan tundaan (/dtk)",
-        "armLagMaxDistance": "Jarak tundaan maks. (m)",
         "armRotationLag": "Tundaan rotasi",
         "armRotationLagSpeed": "Kecepatan tundaan rotasi (/dtk)",
         "armLagSubstepping": "Substepping tundaan",
@@ -585,11 +580,7 @@
         "armDrawLagMarkers": "Gambar penanda tundaan"
       },
       "hints": {
-        "armLength": "Seberapa jauh kamera berdiri di belakang titik tempat lengan berayun. 0 menempatkannya di titik itu, seperti tampilan orang pertama.",
-        "armOffset": "Memindahkan ujung lengan, tempat kamera menggantung, dalam kerangka lengan: X ke samping (tampilan dari atas bahu), Y ke atas, Z ke depan atau belakang.",
         "armTargetOffset": "Memindahkan titik yang dilihat lengan, di dunia, tanpa ikut berputar bersamanya: membidik di atas kepala tanpa menggeser pivot.",
-        "armCollision": "Memendekkan lengan ketika dinding atau tiang berada di antara karakter dan kamera, agar kamera tidak menembusnya.",
-        "armProbeRadius": "Ukuran bola yang digeser lengan ke arah kamera untuk mencari rintangan: seberapa jauh dari dinding kamera berhenti.",
         "armProbeChannel": "Objek mana yang dilihat probe lengan sebagai rintangan, berdasarkan kanal tabrakan.",
         "armObstacle": "Apa yang dilakukan kamera ketika dinding atau tiang berada di antara kamera dan karakter. “Pendekkan lengan”: lengan ditarik masuk agar kamera berada di depan rintangan, yang dilakukan mesin. “Blokir kamera”: kamera adalah bola yang berhenti di rintangan dan meluncur di sepanjangnya, lengan tetap dengan panjangnya.",
         "armFollowsLook": "Lengan berputar mengikuti pandangan pemain (mouse, stik kanan). Mesin selalu melakukannya.",
@@ -597,8 +588,6 @@
         "armInheritYaw": "Lengan berputar ke kiri dan kanan mengikuti pandangan. Mesin selalu melakukannya.",
         "armInheritRoll": "Lengan miring ke samping mengikuti pandangan. Mesin tidak pernah memiringkan lengan.",
         "armLag": "Kamera mengejar karakter dengan sedikit tundaan, alih-alih mengikutinya hingga milimeter: getaran saat berjalan dihaluskan.",
-        "armLagSpeed": "Seberapa cepat kamera mengejar karakter, per detik: makin tinggi, makin rapat ia menempel. 10 memberi tundaan yang lembut.",
-        "armLagMaxDistance": "Jarak terjauh kamera boleh tertinggal di belakang karakter. 0: tanpa batas.",
         "armRotationLag": "Kamera juga mengejar putaran dengan tundaan, alih-alih berputar sekaligus mengikuti pandangan.",
         "armRotationLagSpeed": "Seberapa cepat kamera mengejar satu putaran, per detik.",
         "armLagSubstepping": "Menghitung tundaan dalam langkah kecil saat satu frame berlangsung lama, agar tetap sama pada frame rate rendah maupun tinggi.",
@@ -618,15 +607,8 @@
     },
     "bodyCapsule": {
       "categories": {
-        "shape": "Bentuk"
-      },
-      "fields": {
-        "capsuleHeight": "Tinggi (m)",
-        "capsuleRadius": "Jari-jari (m)"
-      },
-      "hints": {
-        "capsuleHeight": "Tinggi tubuh yang menyentuh set, dari kaki sampai puncak: langit-langit yang dilewatinya. Tubuh berdiri di atas kaki bidak; letakkan kapsul di setengah tingginya agar gambarnya menutupinya.",
-        "capsuleRadius": "Radius tubuh yang menyentuh set: celah yang bisa dilewatinya dan jarak yang dijaganya dari dinding."
+        "shape": "Bentuk",
+        "other": "Lainnya"
       }
     },
     "vehicleParts": {

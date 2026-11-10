@@ -1,5 +1,4 @@
 import type { AssetType } from '@shared/domain/asset'
-import type { MaterialType } from '@/features/material/useMaterialTypes'
 import { createMountedHost } from '@/helpers/hostRegistry'
 
 /** What a field is asking to be filled with, put to whoever is showing the picker. */
@@ -9,17 +8,10 @@ export type AssetPickRequest = {
   /** The name of the field, for the window's own title. Already translated. */
   label: string
   /**
-   * The files offered, where the field lists them itself — of a material type, a sky's pictures,
-   * its own left out. Absent, every file of the kinds taken.
+   * The files offered, where the field lists them itself — of a material type (`useMaterialFiles`),
+   * a sky's pictures, its own left out. Absent, every file of the kinds taken.
    */
   paths?: readonly string[]
-  /**
-   * Of the `.mtlx` files, the types taken — a call takes a function, a parent never does: one
-   * kind, three things a file can hold, told apart by reading it. Every type unsaid.
-   */
-  materialTypes?: readonly MaterialType[]
-  /** A file not offered: a material is never its own parent, nor a function what it calls. */
-  without?: string
   /** What the field holds: the window opens on it, picked. */
   value?: string | null
 }

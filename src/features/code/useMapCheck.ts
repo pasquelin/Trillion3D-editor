@@ -1,9 +1,12 @@
 import { useDeferredValue, useMemo } from 'react'
 import { messageOf } from '@shared/guards'
 import { useFilesAnswer } from '@/hooks/useFilesAnswer'
+import { gameModeOf } from '@/model/gameMode'
 import { mapCheck, wornMaterials, type MapCheckFacts, type MapCheckIssue } from '@/model/mapCheck'
+import { spawnedPawnFile } from '@/model/pawn'
 import { writeLog } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
+import { useOpenGameMode } from '@/stores/project'
 import { mapCheckFacts } from './mapCheckFacts'
 
 const NONE: readonly MapCheckIssue[] = []
@@ -17,10 +20,17 @@ export function useMapCheck(): readonly MapCheckIssue[] {
   const level = useDeferredValue(useLevelStore(state => state.level))
   // Read again when the scene starts or stops wearing a material, never on a move.
   const worn = useMemo(() => (level ? wornMaterials(level).join('\n') : ''), [level])
+  // The pawn the scene spawns, whose capsule two starts must not cross.
+  const game = useOpenGameMode()
+  const pawn = level ? spawnedPawnFile(gameModeOf(game, level.settings).player) : undefined
   // Another project's files are not this one's: nothing is said until this one is read.
   const facts = useFilesAnswer<MapCheckFacts | null>(
-    from => mapCheckFacts(from, worn ? worn.split('\n') : []),
-    { none: null, failed: error => writeLog('error', 'mapCheck', messageOf(error)), deps: [worn] },
+    from => mapCheckFacts(from, worn ? worn.split('\n') : [], pawn),
+    {
+      none: null,
+      failed: error => writeLog('error', 'mapCheck', messageOf(error)),
+      deps: [worn, pawn],
+    },
   )
   return useMemo(() => (level && facts ? mapCheck(level, facts) : NONE), [level, facts])
 }

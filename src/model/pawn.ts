@@ -3,6 +3,7 @@ import { IDENTITY } from './factory'
 import { isPlainRecord } from '@shared/guards'
 import { Actor, isOnFoot, type ActorOf, type Level, type PlayerMode } from './level'
 import { partsOf } from './levelUpgrade'
+import { playerStartOf } from './playerStart'
 
 /**
  * A pawn: what the player plays, defined once in a project file and spawned at the Player Start
@@ -17,7 +18,7 @@ export const PAWN_FORMAT = 'trillion3d-pawn'
 export const PAWNS_FOLDER = 'Pawns'
 
 /** 2: its spring arm and its capsule are actors of their own (`partsOf`); 1 before. */
-const PAWN_VERSION = 2
+export const PAWN_VERSION = 2
 
 /** A raw pawn of version 1 as version 2 reads it, before the schema checks it. */
 const upgradedPawn = (raw: unknown): unknown =>
@@ -37,6 +38,12 @@ export const PawnFile = z.preprocess(
 )
 export type PawnFile = z.infer<typeof PawnFile>
 
+/** A pawn file's JSON as it was read — null when it could not be — as a pawn; null for none. */
+export function parsedPawn(json: unknown): PawnFile | null {
+  const parsed = PawnFile.safeParse(json)
+  return parsed.success ? parsed.data : null
+}
+
 /** Whether a project path names a pawn file rather than an actor of a scene. */
 export const isPawnPath = (value: string | undefined): value is string =>
   value !== undefined && value.toLowerCase().endsWith(PAWN_EXTENSION)
@@ -50,6 +57,20 @@ export const spawnedPawnFile = (player: {
   pawn?: string
 }): string | undefined =>
   isOnFoot(player.mode) && isPawnPath(player.pawn) ? player.pawn : undefined
+
+/**
+ * Where a scene spawns its pawn, as Play does and the scene's view shows it: the pawn file its
+ * player plays (`spawnedPawnFile`) at the Player Start it begins at; null when it spawns none.
+ * The game and the view differ only in how they read that file.
+ */
+export function pawnSpawnOf(
+  level: Level,
+  player: Parameters<typeof spawnedPawnFile>[0],
+): { path: string; startId: string } | null {
+  const path = spawnedPawnFile(player)
+  const start = path ? playerStartOf(level) : undefined
+  return path && start ? { path, startId: start.id } : null
+}
 
 /** The pawn's root: its one actor whose parent is none of its own. */
 export function pawnRootOf(actors: readonly Actor[]): Actor | undefined {
@@ -102,7 +123,7 @@ export function splitStart(
 }
 
 /** What a mark is called once its pawn is its own: the name scripts find the pawn by stays the pawn's. */
-export const PLAYER_START_NAME = 'PlayerStart'
+const PLAYER_START_NAME = 'PlayerStart'
 
 /** Where a project keeps a pawn named `name`. */
 export const pawnPath = (name: string): string => `${PAWNS_FOLDER}/${name}${PAWN_EXTENSION}`
@@ -110,25 +131,33 @@ export const pawnPath = (name: string): string => `${PAWNS_FOLDER}/${name}${PAWN
 /** A pawn file as the project stores it. */
 export const pawnText = (pawn: PawnFile): string => `${JSON.stringify(pawn, null, 2)}\n`
 
+/** The id a pawn's actor `id` takes spawned at the Player Start `startId`: two starts never
+ *  share one. The ids the editor makes (`newId`) hold no slash. */
+export const spawnedId = (startId: string, id: string): string => `${startId}/${id}`
+
+/** The Player Start a spawned actor stands under (`spawnedId`); null for a scene's own actor. */
+export function startOfSpawned(id: string): string | null {
+  const at = id.indexOf('/')
+  return at > 0 ? id.slice(0, at) : null
+}
+
 /** The root of the pawn spawned at the Player Start `startId` (`withPawnAt`), if one is. */
 export const spawnedPawnOf = (level: Level, startId: string): Actor | undefined =>
-  level.actors.find(actor => actor.parentId === startId && actor.id.startsWith(`${startId}/`))
+  level.actors.find(actor => actor.parentId === startId && startOfSpawned(actor.id) === startId)
 
 /**
  * `level` with `pawn` spawned at the Player Start `startId`: its actors under the start, the root
- * riding it, each id prefixed by the start's so that two starts never share one.
+ * — the one whose parent is none of the pawn's — riding it, each id its own there (`spawnedId`).
  */
 export function withPawnAt<L extends Level>(level: L, pawn: PawnFile, startId: string): L {
-  const root = pawnRootOf(pawn.actors)
-  const idOf = (id: string) => `${startId}/${id}`
   const own = new Set(pawn.actors.map(actor => actor.id))
   const spawned = pawn.actors.map(actor => ({
     ...actor,
-    id: idOf(actor.id),
+    id: spawnedId(startId, actor.id),
     parentId:
-      actor === root || actor.parentId === null || !own.has(actor.parentId)
+      actor.parentId === null || !own.has(actor.parentId)
         ? startId
-        : idOf(actor.parentId),
+        : spawnedId(startId, actor.parentId),
   }))
   return { ...level, actors: [...level.actors, ...spawned] }
 }

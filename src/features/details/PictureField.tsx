@@ -1,11 +1,9 @@
 import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { mdiImagePlusOutline } from '@mdi/js'
 import { DropAimContext } from '@/components/AssetDropTarget'
 import { AssetField } from '@/components/AssetField/AssetField'
-import { landMade } from '@/components/AssetField/assetLanding'
+import { newPicturePress } from '@/components/AssetField/assetLanding'
 import { tipOf } from '@/components/fieldDisabled'
-import { act } from '@/core/actions/registry'
 import { PICTURES } from '@shared/domain/asset'
 import { modelImageTitle } from '@/model/modelImage'
 import type { ImageTemplate } from '@/features/image/imageTemplates'
@@ -45,10 +43,11 @@ export function PictureField({
   const { t } = useTranslation()
   const aimAt = useContext(DropAimContext)
   // A picture inside a model — the map of a part of a model open as a scene — is no file of the
-  // project: it is listed with them, under the model's name and its rank in it.
+  // project: it is listed with them, under the model's name and its rank in it, and opened in the
+  // image editor all the same (`files.open`).
   const inModel = value ? modelImageTitle(value) : null
   const extras = useMemo(
-    () => (inModel && value ? [{ id: value, name: inModel, file: false }] : undefined),
+    () => (inModel && value ? [{ id: value, name: inModel, file: false, opens: true }] : undefined),
     [inModel, value],
   )
 
@@ -65,23 +64,13 @@ export function PictureField({
       value={mixed ? null : value}
       unnamedLabel={mixed ? t('details.multipleValues') : undefined}
       onChange={onChange}
-      open={
-        inModel && value
-          ? {
-              label: t('assets.field.open'),
-              hint: t('assets.field.openHint'),
-              run: () => act('image.open', { path: value }, 'ui'),
-            }
-          : undefined
-      }
       create={[
-        {
-          label: t('inspector.newPicture'),
-          hint: t('inspector.newPictureHint'),
-          icon: mdiImagePlusOutline,
-          // Named after the slot, made and opened by the action an agent runs, then put in it.
-          run: () => void landMade(aimAt, 'image.create', { name: label, template }, onChange),
-        },
+        newPicturePress(
+          { label: t('inspector.newPicture'), hint: t('inspector.newPictureHint') },
+          aimAt,
+          { name: label, template },
+          onChange,
+        ),
       ]}
     />
   )

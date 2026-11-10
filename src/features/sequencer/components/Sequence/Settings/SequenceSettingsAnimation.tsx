@@ -1,7 +1,7 @@
 import { mdiDeleteOutline } from '@mdi/js'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { AssetType } from '@shared/domain/asset'
+import { MODELS } from '@shared/domain/asset'
 import { usToSeconds } from '@shared/domain/time'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
@@ -13,19 +13,17 @@ import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { useViewportClips } from '@/features/animation/viewportClips'
-import { KIND_ICON } from '@/features/content/kindStyle'
 import { tipOf } from '@/components/fieldDisabled'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
-import { useSectionClips } from '@/hooks/useSectionClips'
+import { clipChoiceOf, useSectionClips } from '@/hooks/useSectionClips'
 import { SECTION_RATE } from '@/model/sequence'
-import { isMotionPath } from '@/runtime/animation/motionPath'
 import type { SectionAt } from '@/model/sequenceEdits'
 import { sectionFadeUses, sectionReachesClipEnd } from './sequenceFieldUses'
 import { SequenceTimeFields, TIME_STEP } from './SequenceTimeFields'
 
-/** A clip of the project is a glTF of motions; the field lists the section's own choices alone. */
-const MOTIONS: readonly AssetType[] = ['model']
+/** A clip of the project is a glTF of motions (`MODELS`); the field lists the section's own
+ *  choices alone. */
 const NO_FILES: readonly string[] = []
 
 /** What a section plays at until it is told otherwise (`levelSequence.addAnimation`). */
@@ -46,16 +44,8 @@ export function SequenceSettingsAnimation({ path, found }: { path: string; found
   const offered = clips.some(one => one.clip === section.clip)
     ? clips
     : [{ clip: section.clip, label: section.clip, hint: '' }, ...clips]
-  // A model's own clip and a library one are names; a project's is its motion file.
   const choices = useMemo(
-    () =>
-      offered.map(one => ({
-        id: one.clip,
-        name: one.label,
-        hint: one.hint || undefined,
-        file: isMotionPath(one.clip),
-        icon: KIND_ICON.animationGraph,
-      })),
+    () => offered.map(one => clipChoiceOf(one.clip, one.label, { hint: one.hint || undefined })),
     [offered],
   )
   const fades = sectionFadeUses(track, lane, section)
@@ -86,14 +76,13 @@ export function SequenceSettingsAnimation({ path, found }: { path: string; found
         hint={HINT_LEFT(t('sequencer.clipHint'))}
         scId="sequencer.animClip"
         value={section.clip}
-        accepts={MOTIONS}
+        accepts={MODELS}
         files={NO_FILES}
         extras={choices}
         look="icon"
         clearable={false}
+        // A drop takes only a motion the section can play: a model dropped is no clip.
         onChange={clip => clip !== null && edit({ clip })}
-        // Only a motion the section can play: a model dropped is no clip.
-        onDropAsset={asset => choices.some(one => one.id === asset.id) && edit({ clip: asset.id })}
       />
       <SequenceTimeFields
         clip={section}

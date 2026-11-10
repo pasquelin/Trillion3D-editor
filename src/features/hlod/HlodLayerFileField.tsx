@@ -75,9 +75,8 @@ export function HlodLayerFileField({
       hint={HINT_LEFT(hint)}
       waiting={disabled ? hint : undefined}
       scId={scId}
+      // A layer whose chain comes back here is refused, dropped as picked (`without`).
       onChange={onChange}
-      // A layer whose chain comes back here is refused, dropped as picked.
-      onDropAsset={asset => !except.includes(asset.id) && onChange(asset.id)}
       resettable
       onReset={value === null && !mixed ? undefined : () => onChange(null)}
       create={[

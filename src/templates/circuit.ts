@@ -233,7 +233,7 @@ export const WHEEL_NAMES = WHEELS.map(wheel => `${CAR_NAME} ${wheel.corner}`)
  * The engine's car (`engine.schema` objects=vehicle) as the circuit drives it: ADS's `Vehicle`
  * component — all four wheels driven, a 30° lock, 40 cm of travel, 500 N·m — on Jolt's five gears.
  */
-export const VEHICLE: Record<string, JsonValue> = {
+const VEHICLE: Record<string, JsonValue> = {
   kind: 'car',
   wheels: WHEEL_NAMES,
   wheelRadius: WHEEL.radius,

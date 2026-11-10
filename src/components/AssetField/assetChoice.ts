@@ -1,8 +1,8 @@
-import { foldForSearch } from '@shared/text'
+import { foldForSearch, searchWords } from '@shared/text'
 import { splitName } from '@/features/content/fileOps'
 import { documentFace } from '@/features/content/kindStyle'
 import { isCompiledManifest, modelFolderOfManifest, modelNameOf } from '@/model/compiledModel'
-import { assetKindOf, documentExtensionOf, type AssetKind } from '@/model/project'
+import { assetKindOf, documentStemOf, type AssetKind } from '@/model/project'
 import { basename } from '@/vfs/types'
 
 /**
@@ -21,6 +21,8 @@ export type AssetChoice = {
   icon?: string
   /** What a choice that is no file is, for its tooltip: a file's is its path. */
   hint?: string
+  /** A choice of no file that `files.open` opens all the same: a picture inside a model. */
+  opens?: boolean
 }
 
 /** How the field shows what it holds: the file's picture, or its kind's glyph. */
@@ -33,8 +35,8 @@ export type AssetLook = 'preview' | 'icon'
  */
 export function assetNameOf(path: string): string {
   if (isCompiledManifest(path)) return modelNameOf(path)
-  const name = basename(path)
-  return documentExtensionOf(name) || documentFace(assetKindOf(path)) ? splitName(name)[0] : name
+  // A script is named by its title too, though `.ts` is no document's extension.
+  return documentFace(assetKindOf(path)) ? splitName(basename(path))[0] : documentStemOf(path)
 }
 
 /**
@@ -69,20 +71,25 @@ const PICTURED_KINDS: ReadonlySet<AssetKind> = new Set<AssetKind>([
 export const defaultLook = (accepts: readonly AssetKind[]): AssetLook =>
   accepts.some(kind => PICTURED_KINDS.has(kind)) ? 'preview' : 'icon'
 
-/** A choice with what a search reads of it — its name and its path — folded once. */
+/** A choice with what a search reads of it — its name and, for a file, its path — folded once. */
 type SearchedChoice = { choice: AssetChoice; text: string }
 
+/** The choices as a search reads them: the field's list and the picker window alike. */
 export const searchable = (choices: readonly AssetChoice[]): SearchedChoice[] =>
   choices.map(choice => ({
     choice,
     text: foldForSearch(`${choice.name} ${choice.file ? shownPathOf(choice.id) : ''}`),
   }))
 
+/** Whether a search text (`searchable`) holds every word of `words` (`searchWords`). */
+export const holdsWords = ({ text }: { text: string }, words: readonly string[]): boolean =>
+  words.every(word => text.includes(word))
+
 /** The choices holding every word typed, in their name or their path, accents aside. */
 export function foundChoices(choices: readonly SearchedChoice[], query: string): AssetChoice[] {
-  const words = foldForSearch(query).split(/\s+/).filter(Boolean)
-  if (words.length === 0) return choices.map(one => one.choice)
-  return choices.filter(one => words.every(word => one.text.includes(word))).map(one => one.choice)
+  const words = searchWords(query)
+  const found = words.length === 0 ? choices : choices.filter(one => holdsWords(one, words))
+  return found.map(one => one.choice)
 }
 
 /** One row of the field's list: a choice, or the word over the choices below it. */
