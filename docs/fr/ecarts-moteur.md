@@ -1404,14 +1404,6 @@ et `engine.schema` les gardent : un agent peut encore les écrire, sans effet.
 - **À ajouter au moteur** : faire entrer ou sortir les grappes d'un matériau de la passe de mélange
   dans une session ouverte.
 
-## `world.awaitPages()` ne se termine pas pendant qu'un modèle animé joue
-
-**Constat.** Sur `Models/Hero` (47 os), `world.awaitPages()` répond en 320 ms au repos ; lancé pendant un mouvement, il n'a pas répondu au bout de 12 s.
-
-**En attendant.** L'éditeur ne s'en sert plus pour les matériaux : il interroge `world.materials()` jusqu'à ce que la liste contienne ceux que le modèle porte (`characterPreview.ts`).
-
-**À ajouter au moteur.** Que l'attente se termine pendant une animation.
-
 ## Modifier et sculpter un modèle dans l'éditeur
 
 - **Constat** (réponse de `trillion3d-ce`, 7 novembre 2026, moteur `43cc465c40`, soit l'épingle

@@ -65,14 +65,6 @@ export type ShownMotion = {
 
 export type CharacterPreview = ReturnType<typeof createCharacterPreview>
 
-/** How often the world's table is asked for the model's materials, and for how long at most. */
-const TABLE_ASKED_EVERY_MS = 100
-const TABLE_ASKS = 300
-const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
-
-/** The longest a model tab says « Loading » for pages still on their way. */
-const PAGES_WAIT_MS = 60_000
-
 export function createCharacterPreview(
   engine: Engine,
   canvas: HTMLCanvasElement,
@@ -131,36 +123,14 @@ export function createCharacterPreview(
     if (model) stage.frame(model)
   }
 
-  /** The world's materials, none while it opens no session yet. */
-  const materialsNow = () => {
-    try {
-      return world.materials()
-    } catch {
-      return []
-    }
-  }
-
-  let disposed = false
   let facts: ReturnType<typeof readFacts> | null = null
-  /**
-   * Asks the world's table until it lists all the model wears: it opens with the first image, and
-   * a wait on the pages would not end with a motion playing (`ecarts-moteur.md`).
-   */
+  /** What the model wears as it loaded: the world's table once its pages have joined, a motion
+   *  playing or not (`awaitPages`). */
   async function readFacts() {
     const { metadata } = await ready
-    const worn = (metadata?.primitives ?? []).flatMap(primitive => primitive.material ?? [])
-    const complete = (listed: readonly { id: string }[]) => {
-      const ranks = new Set(listed.map(material => Number(material.id)))
-      return worn.every(rank => ranks.has(rank))
-    }
-    let materials = materialsNow()
-    for (let asked = 0; !disposed && !complete(materials) && asked < TABLE_ASKS; asked++) {
-      await wait(TABLE_ASKED_EVERY_MS)
-      materials = materialsNow()
-    }
-    // Still partial, the world is not opening: a later read may find more, so it is not kept.
-    if (!complete(materials)) facts = null
-    return modelFactsOf(metadata, materials)
+    // A page that never came is the tab's to say (`drawn`): the table lists what joined.
+    await world.awaitPages().catch(() => undefined)
+    return modelFactsOf(metadata, world.materials())
   }
 
   const stopFrames = stage.animate(delta => {
@@ -213,19 +183,16 @@ export function createCharacterPreview(
     manifest,
     /**
      * Settles once the model's pages are in and drawn once: what its tab shows « Loading » for, the
-     * manifest read long before them. `onPages` hears how many are in of how many.
+     * manifest read long before them. `onPages` hears how many are in of how many. A page that
+     * cannot come — a file cut short, a server gone — rejects it, the engine naming the page.
      */
     drawn: async (onPages: (completed: number, total: number) => void) => {
       await ready
-      const pages = world.awaitPages({
+      await world.awaitPages({
         onProgress: ({ completed, total }) => {
           if (total) onPages(completed ?? 0, total)
         },
       })
-      // A page that never comes — a cache cut short — leaves the model shown as it stands.
-      let timer: ReturnType<typeof setTimeout> | undefined
-      const late = new Promise(resolve => (timer = setTimeout(resolve, PAGES_WAIT_MS)))
-      await Promise.race([pages, late]).finally(() => clearTimeout(timer))
       await framesDrawn(world, 1)
     },
     /** What it draws on: the Retarget window borrows it, rather than opening a second world. */
@@ -319,7 +286,6 @@ export function createCharacterPreview(
     },
     resize: stage.resize,
     dispose() {
-      disposed = true
       stopFrames()
       mixer?.stopAll()
       stage.dispose()

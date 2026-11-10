@@ -118,9 +118,13 @@ export function CharacterDocument({ path }: { path: string }) {
           const part = Math.floor((100 * completed) / total) / 100
           if (!gone) setPages(part > 0 && part < 1 ? part : null)
         }
-        // Shown either way: a world closed before its pages were in has gone, or been replaced.
+        // Shown either way: a world closed before its pages were in has gone, or been replaced;
+        // a page that could not come is said, the model shown as it stands.
         const shown = () => !gone && setModel('ready')
-        preview.drawn(share).then(shown, shown)
+        preview.drawn(share).then(shown, error => {
+          if (!gone) writeLog('warning', 'engine', `${path}: ${messageOf(error)}`)
+          shown()
+        })
         // Whatever panel is showing: changes held from before this world come back on it.
         void modelInfoOf(path).catch(() => undefined)
         void preview.bones().then(bones => {
