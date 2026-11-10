@@ -1,8 +1,8 @@
 import { withoutKey } from '@shared/collections'
 import { isPlainRecord } from '@shared/guards'
 import { DEG } from '@shared/vec3'
-import type { CharacterFields, Vec3 } from './level'
-import { fieldsWhere, isPartField, PART_TAKES } from './pawnParts'
+import { DEFAULT_PLAYER_MODE, type CharacterFields, type Vec3 } from './level'
+import { fieldsWhere, isPartField, PART_TAKES, partTakes, withoutParts } from './pawnParts'
 import { quatOf, rotated } from './transforms'
 
 /**
@@ -110,11 +110,12 @@ const IDENTITY = { rotation: [0, 0, 0], scale: [1, 1, 1] }
  * `collision`): the camera now stands where the Player Start's camera actor sits, so that actor
  * is put where the arm put the camera — made, with its spring arm, under a start that held none —
  * and the lag and the collision are the character's arm fields. A vehicle's or an aircraft's
- * chase camera keeps its numbers.
+ * chase camera keeps its numbers. Read in the mode the scene plays: its own, else its project's
+ * (`projectMode`), else first person.
  */
-function seatedCamera(level: Raw, player: Raw): Raw {
+function seatedCamera(level: Raw, player: Raw, projectMode: string | undefined): Raw {
   const arm = player.camera
-  const mode = player.mode
+  const mode = player.mode ?? projectMode ?? DEFAULT_PLAYER_MODE
   if (!isPlainRecord(arm) || mode === 'vehicle' || mode === 'aircraft') return level
   // Through the eyes, the numbers were never read: the camera actor stays where it was put.
   if (mode === 'firstPerson')
@@ -134,7 +135,8 @@ function seatedCamera(level: Raw, player: Raw): Raw {
 
   const distance = Number(arm.distance) || 0
   const height = Number(arm.height) || 0
-  const pitch = (typeof arm.pitch === 'number' ? arm.pitch : mode === 'topDown' ? -60 : 0) * DEG
+  const tilt = typeof arm.pitch === 'number' ? arm.pitch : mode === 'topDown' ? -60 : 0
+  const pitch = tilt * DEG
   // Behind the pivot along the look, the start's −Z ahead: up as the look tilts down.
   const seat: [number, number, number] = [
     0,
@@ -154,13 +156,19 @@ function seatedCamera(level: Raw, player: Raw): Raw {
     return { ...withPlayer, actors: actors.map(actor => (actor === camera ? moved : actor)) }
   }
   const base = { visible: true, tags: [], components: [] }
+  // Top down the arm held the camera at its tilt: it stands at the pivot, turned by that tilt,
+  // the camera at its end, and Play holds it there (`armOfSeat`) — a turned arm is never raised
+  // (`partsOf`). Any other stands at the feet, raised to the camera at the seat.
+  const tilted = mode === 'topDown'
   const springArm = {
     ...base,
     id: `${String(start.id)}-arm`,
     name: 'SpringArm',
     kind: 'group',
     parentId: start.id,
-    transform: { position: [0, 0, 0], ...IDENTITY },
+    transform: tilted
+      ? { position: [0, height, 0], rotation: [tilt, 0, 0], scale: [1, 1, 1] }
+      : { position: [0, 0, 0], ...IDENTITY },
   }
   const camera = {
     ...base,
@@ -170,7 +178,7 @@ function seatedCamera(level: Raw, player: Raw): Raw {
     parentId: springArm.id,
     fov: 50,
     main: false,
-    transform: { position: seat, ...IDENTITY },
+    transform: { position: tilted ? [0, 0, distance] : seat, ...IDENTITY },
   }
   return { ...withPlayer, actors: [...actors, springArm, camera] }
 }
@@ -211,10 +219,23 @@ function carOf(vehicle: Raw, pawn: Raw): Raw {
   }
 }
 
+/** ADS's `Vehicle` defaults, which a scene driving a pawn it gave no tuning drove with. */
+const LEGACY_CAR: Raw = {
+  wheels: [],
+  wheelRadius: 0.35,
+  wheelWidth: 0.25,
+  suspensionLength: 0.4,
+  maxSteerAngle: 30,
+  maxTorque: 500,
+  drive: 'all',
+}
+
 /**
  * A scene of version 3, whose vehicle (`player.vehicle`) and aeroplane (`player.aircraft`) were
  * the player's: they are the pawn's own now, a vehicle among its engine fields and an aeroplane
- * its `aircraft`, and a body driven or flown keeps the damping the game gave it.
+ * its `aircraft` — a pawn driven or flown with none given the defaults it played with —, and a
+ * body driven or flown keeps the damping the game gave it. A project plays on foot: a scene
+ * driving or flying names its own mode and pawn.
  */
 function machinesOnPawn(level: Raw): Raw {
   const settings = recordAt(level, 'settings')
@@ -222,23 +243,24 @@ function machinesOnPawn(level: Raw): Raw {
   const { vehicle, aircraft, ...rest } = player
   const next = { ...level, version: 4, settings: { ...settings, player: rest } }
   const actors = Array.isArray(level.actors) ? level.actors : []
+  const { mode } = player
   const pawn = actors.find(
     (actor): actor is Raw =>
       isPlainRecord(actor) && actor.kind === 'mesh' && actor.name === player.pawn,
   )
-  const played = player.mode === 'vehicle' || player.mode === 'aircraft'
+  const played = mode === 'vehicle' || mode === 'aircraft'
   if (!pawn || (!played && vehicle === undefined && aircraft === undefined)) return next
   const engine = recordAt(pawn, 'engine')
   const physics = recordAt(engine, 'physics')
-  const flown = isPlainRecord(aircraft) || player.mode === 'aircraft'
+  const flown = isPlainRecord(aircraft) || mode === 'aircraft'
+  const car = isPlainRecord(vehicle) ? vehicle : mode === 'vehicle' ? LEGACY_CAR : null
   const moved: Raw = {
     ...pawn,
     ...(flown &&
       !isPlainRecord(pawn.aircraft) && { aircraft: isPlainRecord(aircraft) ? aircraft : {} }),
     engine: {
       ...engine,
-      ...(isPlainRecord(vehicle) &&
-        !isPlainRecord(engine.vehicle) && { vehicle: carOf(vehicle, pawn) }),
+      ...(car && !isPlainRecord(engine.vehicle) && { vehicle: carOf(car, pawn) }),
       ...(played &&
         physics.damping === undefined && { physics: { ...physics, damping: JOLT_DAMPING } }),
     },
@@ -246,13 +268,26 @@ function machinesOnPawn(level: Raw): Raw {
   return { ...next, actors: actors.map(actor => (actor === pawn ? moved : actor)) }
 }
 
-/** A raw scene of an earlier version as this one reads it, before the schema checks it. */
-export function upgradedLevel(level: unknown): unknown {
-  if (!isPlainRecord(level)) return level
-  const onFoot = level.version === 1 || level.version === 2 ? characterOf(level) : level
+/**
+ * A raw scene of an earlier version as this one reads it, before the schema checks it, playing
+ * its project's mode where it names none (`projectMode`; a reader that cannot see the project
+ * gives none, and the scene plays first person, as a game mode saying nothing does); and the
+ * arm's and the body's fields its game mode held that no part of its pawn took (`partsOfScene`),
+ * dropped.
+ */
+export function upgradedScene(
+  level: unknown,
+  projectMode?: string,
+): { level: unknown; dropped: string[] } {
+  if (!isPlainRecord(level)) return { level, dropped: [] }
+  const onFoot =
+    level.version === 1 || level.version === 2 ? characterOf(level, projectMode) : level
   const driven = onFoot.version === 3 ? machinesOnPawn(onFoot) : onFoot
-  return driven.version === 4 ? partsOfScene(driven) : driven
+  return driven.version === 4 ? partsOfScene(driven) : { level: driven, dropped: [] }
 }
+
+/** `upgradedScene`'s scene alone, read where the project is not seen. */
+export const upgradedLevel = (level: unknown): unknown => upgradedScene(level).level
 
 const SPRING_ARM_NAME = /^spring ?arm$/i
 const CAPSULE_NAME = /^capsule$/i
@@ -342,24 +377,35 @@ export function partsOf(
 /**
  * A scene of version 4: its pawn's parts as actors (`partsOf`), the arm and capsule fields of its
  * own game mode moved onto them, and taken away from it in any case — a game mode holds them no
- * more; a scene playing a pawn file keeps the pawn's own.
+ * more; a scene playing a pawn file keeps the pawn's own. Those no part takes — no spring arm or
+ * no capsule under its start, or no start — are answered as dropped.
  */
-function partsOfScene(level: Raw): Raw {
+function partsOfScene(level: Raw): { level: Raw; dropped: string[] } {
   const settings = recordAt(level, 'settings')
   const player = recordAt(settings, 'player')
   const character = recordAt(player, 'character')
   const own = fieldsWhere(character, isPartField)
-  const kept = fieldsWhere(character, field => !isPartField(field))
-  const actors = Array.isArray(level.actors)
+  const kept = withoutParts(character)
+  const parted = Array.isArray(level.actors)
     ? partsOf(level.actors, own, heldByStart(level.actors.filter(isPlainRecord)))
-    : level.actors
+    : null
+  // A scene of version 4 holds no part of its own: those here are the ones just made.
+  const made = new Set((parted ?? []).flatMap(actor => (isPlainRecord(actor) ? [actor.kind] : [])))
   const { character: _old, ...rest } = player
   const next = Object.keys(kept).length > 0 ? { ...rest, character: kept } : rest
-  return { ...level, version: 5, actors, settings: { ...settings, player: next } }
+  return {
+    level: {
+      ...level,
+      version: 5,
+      actors: parted ?? level.actors,
+      settings: { ...settings, player: next },
+    },
+    dropped: Object.keys(own).filter(field => !partTakes(made, field)),
+  }
 }
 
 /** A scene of version 1 or 2: its player's moves, body and look as the character's fields. */
-function characterOf(level: Raw): Raw {
+function characterOf(level: Raw, projectMode: string | undefined): Raw {
   const settings = recordAt(level, 'settings')
   const said = recordAt(settings, 'player')
   // A scene of version 1 holds outright what it played, whatever its project plays now.
@@ -377,5 +423,5 @@ function characterOf(level: Raw): Raw {
       player,
     },
   }
-  return isPlainRecord(player) ? seatedCamera(upgraded, player) : upgraded
+  return isPlainRecord(player) ? seatedCamera(upgraded, player, projectMode) : upgraded
 }

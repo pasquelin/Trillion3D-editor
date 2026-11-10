@@ -261,17 +261,26 @@ const thirdPerson = madeOnce(() =>
   asPawn(playerModule({ position: [0, 1.6, 4] }), { ...WALKER_BODY, armLagSpeed: 1 / 0.08 }),
 )
 
+/** The top-down view's eye, 1.7 m over the feet, and its camera 12 m over them and 4 m back. */
+const TOP_DOWN_EYE = 1.7
+const TOP_DOWN_RISE = 12 - TOP_DOWN_EYE
+const TOP_DOWN_BACK = 4
+
 /**
  * ADS's stand-in, a capsule the size of the controller, and its camera 12 m over the feet and 4 m
- * back, looking down at eye height: the arm runs from the eye to it (`armOfSeat`), stiff, above
- * the walls.
+ * back, looking down at eye height: the arm stands at the eye, turned down to the camera at its
+ * end — the tilt Play holds it at (`armOfSeat`) —, stiff, above the walls.
  */
 function topDownModule(): Actor[] {
   const character = playerStart('Character', {
     position: [0, 0, STAND_IN_Z],
     components: [script('player')],
   })
-  const arm = group('SpringArm', { parentId: character.id })
+  const arm = group('SpringArm', {
+    position: [0, TOP_DOWN_EYE, 0],
+    rotation: [-degrees(Math.atan2(TOP_DOWN_RISE, TOP_DOWN_BACK)), 0, 0],
+    parentId: character.id,
+  })
   // The body the physics holds, and the shape that shows it, the one in the other.
   const body = group('Capsule', { position: [0, 0.9, 0], parentId: character.id })
   return [
@@ -281,11 +290,7 @@ function topDownModule(): Actor[] {
     arm,
     camera(
       'Camera',
-      {
-        position: [0, 12, 4],
-        rotation: [-degrees(Math.atan2(12 - 1.7, 4)), 0, 0],
-        parentId: arm.id,
-      },
+      { position: [0, 0, Math.hypot(TOP_DOWN_RISE, TOP_DOWN_BACK)], parentId: arm.id },
       false,
     ),
   ]

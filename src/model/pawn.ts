@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { IDENTITY } from './factory'
 import { isPlainRecord } from '@shared/guards'
+import { orElse } from '@shared/promises'
 import { Actor, isOnFoot, type ActorOf, type Level, type PlayerMode } from './level'
 import { partsOf } from './levelUpgrade'
 import { playerStartOf } from './playerStart'
@@ -38,9 +39,12 @@ export const PawnFile = z.preprocess(
 )
 export type PawnFile = z.infer<typeof PawnFile>
 
-/** A pawn file's JSON as it was read — null when it could not be — as a pawn; null for none. */
-export function parsedPawn(json: unknown): PawnFile | null {
-  const parsed = PawnFile.safeParse(json)
+/** The pawn file `path` as `read` reads it; null when it cannot be read, or is no pawn. */
+export async function readPawn(
+  read: (path: string) => Promise<unknown>,
+  path: string,
+): Promise<PawnFile | null> {
+  const parsed = PawnFile.safeParse(await orElse(read(path), null))
   return parsed.success ? parsed.data : null
 }
 

@@ -11,11 +11,20 @@ import { editJsonFile } from './jsonFile'
  * `settleParts`): the scenes walked, the manifest's game written, a stop said.
  */
 
-/** Every scene of the project, the trash and the editor's dotted folders left out. */
-export async function scenePathsIn(fs: FileSystem): Promise<string[]> {
+/** Every file of the project `keep` keeps, the trash and the editor's dotted folders left out. */
+export async function projectPathsIn(
+  fs: FileSystem,
+  keep: (path: string) => boolean,
+): Promise<string[]> {
   const files = await walkFiles(fs, '', folder => !folder.name.startsWith('.'))
-  return files.map(file => file.path).filter(path => assetKindOf(path) === 'level')
+  return files.map(file => file.path).filter(keep)
 }
+
+/** Whether a project path names a scene. */
+export const isScenePath = (path: string): boolean => assetKindOf(path) === 'level'
+
+/** Every scene of the project, the trash and the editor's dotted folders left out. */
+export const scenePathsIn = (fs: FileSystem): Promise<string[]> => projectPathsIn(fs, isScenePath)
 
 /** `project` playing `game`, its manifest written so: whatever else the file holds stays. */
 export async function withGame(

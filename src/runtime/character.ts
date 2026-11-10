@@ -22,7 +22,7 @@ import { lookOf, pawnRig } from './pawnRig'
 import type { Car } from './vehicle'
 import { startOverNothing } from '@/model/playerGround'
 import { subtreeIds } from '@/model/hierarchy'
-import { fieldsWhere, isPartField, PART_TAKES } from '@/model/pawnParts'
+import { fieldsWhere, PART_TAKES, withoutParts } from '@/model/pawnParts'
 import { spawnedPawnOf } from '@/model/pawn'
 import { playerCameraOf, playerStartOf } from '@/model/playerStart'
 import type { PlayedLevel } from './gameSettings'
@@ -170,10 +170,6 @@ function partsOf(
  */
 export const pivotHeightOf = (pivot: Vec3 | null, throughTheEyes: boolean): number | null =>
   pivot && !throughTheEyes ? pivot[1] : null
-
-/** A game mode's character fields but those a pawn's part holds: they are the part's. */
-const withoutParts = (fields: CharacterFields): CharacterFields =>
-  fieldsWhere(fields, field => !isPartField(field))
 
 /** What the rig writes itself, whatever the character's fields say. */
 const RIG_OWN = new Set([...SEATED_ARM_FIELDS, 'enabled', 'autoUpdate'])
