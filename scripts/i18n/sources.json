@@ -1771,6 +1771,7 @@
     "light": "c740f2",
     "camera": "d4e15e",
     "group": "643a85",
+    "bone": "b1e013",
     "springArm": "c65c9f",
     "bodyCapsule": "e1d067",
     "playerStart": "824994",
@@ -2458,12 +2459,6 @@
    },
    "model": {
     "reading": "0b59b9",
-    "uploading": "13f9e7",
-    "queued": "33d7a4",
-    "compiling": "0435a5",
-    "writing": "1c3f3d",
-    "notCompiled": "420312",
-    "details": "3a9a75",
     "notOpened": "11d35d",
     "leftOut": "f4257f"
    },

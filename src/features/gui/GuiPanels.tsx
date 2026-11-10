@@ -25,10 +25,8 @@ import { documentIn, modelDocumentKey, useLevelStore } from '@/stores/level'
 import { GuiDetails } from './GuiDetails'
 import { GuiOutliner } from './GuiOutliner'
 
-/**
- * A model's tab in front whose scene is not open — read still, or waiting for its compile, for one
- * with a skeleton —: the panels show nothing of the scene behind it.
- */
+/** A model's tab in front whose scene is not open yet — read still —: the panels show nothing of
+ *  the scene behind it. */
 function useModelWaiting(): boolean {
   const model = useFrontPath('model')
   return useLevelStore(
@@ -69,8 +67,8 @@ export function DetailsPanel() {
   const dataTable = useFrontPath('dataTable')
   // A character's tab in front: what the model is made of.
   const character = useFrontPath('character')
-  // A model still compiling has no details of its own, and shows no one else's.
-  const compiling = useModelWaiting()
+  // A model still read has no details of its own, and shows no one else's.
+  const reading = useModelWaiting()
   // A picture's tab in front: the picture, then its armed layer.
   const picture = useFrontPicture()
   // In Landscape mode the armed world layer is the selection the Details show.
@@ -83,7 +81,7 @@ export function DetailsPanel() {
   // The scene's panels stay offered with it, and Auto Key keys what Details edits on that actor.
   const sequence = useSequenceDetails()
   if (sequence) return <Details above={<SequenceDetails key={sequence} path={sequence} />} />
-  if (compiling) return <EmptyState icon={KIND_ICON.model} message={t('documents.model.details')} />
+  if (reading) return <EmptyState icon={KIND_ICON.model} message={t('documents.model.reading')} />
   // The actor's and the scene's face wear the frame themselves: an actor offers favourites.
   const face = gui ? (
     <GuiDetails key={gui} documentId={gui} />
