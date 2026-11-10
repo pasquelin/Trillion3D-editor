@@ -83,11 +83,10 @@ export function createDisplay(engine: Engine, world: World, root: Object3D): Dis
     metalness: 0,
   })
   const matcapPicture = drawnMatcap(engine)
-  // The picture goes in the `matcap` slot (`surfaceRecord.ts`), which the parameter type does not
-  // list yet — held in a variable, where an extra member is allowed. Never `map`: the engine
-  // refuses a matcap that declares one, and stops drawing altogether.
-  const matcapParameters = matcapPicture ? { matcap: matcapPicture } : { color: CLAY }
-  const matcap = engine.material.meshMatcap(matcapParameters)
+  // Its picture in `matcap`, never `map`: a matcap's surface reads no colour map.
+  const matcap = engine.material.meshMatcap(
+    matcapPicture ? { matcap: matcapPicture } : { color: CLAY },
+  )
   const edgeLine = engine.material.line({ color: '#ffffff' })
   // The studio light the two material views are judged under: a sky-over-ground fill and one key
   // light, white, so a surface reads by its own colour and relief. Outside the level, in the scene.

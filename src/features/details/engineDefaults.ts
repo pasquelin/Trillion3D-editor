@@ -26,9 +26,7 @@ function madeAs(
       ? { type: 'Light', kind: actor.light, values: lightParameters(actor) }
       : null
   if (actor.kind !== 'mesh') return null
-  // Unset, the engine reads a mesh no skin or morph deforms — every shape here — as static.
-  if (target === 'object')
-    return { type: 'Mesh', kind: 'triangles', values: { mobility: 'static' } }
+  if (target === 'object') return { type: 'Mesh', kind: 'triangles', values: {} }
   if (target === 'physics') return { type: 'PhysicsBodyOptions', kind: null, values: {} }
   const { member, parameters } = materialRecipe(actor.material, actor.shape === 'plane')
   return { type: 'Material', kind: member, values: parameters }
@@ -60,7 +58,7 @@ function defaultsOf(table: ObjectDefaults, type: string, kind: string | null) {
     for (const row of table.defaults) {
       if (row.type !== type || (row.kind !== undefined) !== own) continue
       if (own && row.kind !== kind) continue
-      const value = plain(row.default, row.format)
+      const value = plain(row.default ?? row.resolved, row.format)
       if (value === undefined) delete found[row.field]
       else found[row.field] = value
     }
