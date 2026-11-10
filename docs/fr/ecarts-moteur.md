@@ -174,13 +174,12 @@ moteur l'apporte et que l'éditeur s'en sert.
   images. Le calcul de l'éditeur a été réduit (deltas tenus en tableau dense pendant les traits,
   lecteur du relief sans clés texte, hauteur extrême gardée par chunk) : il n'est plus ce qui
   coûte. L'acteur terrain du moteur (`terrain.create`) existe maintenant ; l'éditeur ne s'en sert
-  pas encore.
-- **À ajouter au moteur** :
-  1. une géométrie qui rejoint le dessin dès l'image suivante (les trois images du début d'un
-     trait) ;
-  2. les pages d'un découpage servies sans une adresse `Blob` chacune (un tampon commun, ou des
-     adresses réutilisées) ;
-  3. un nouveau découpage garde les anciennes pages à l'écran jusqu'à l'arrivée des nouvelles.
+  pas encore. Le moteur épinglé lit les pages d'un découpage dans leur tampon, sans adresse
+  `Blob` (b964f65f08), et garde les anciennes pages à l'écran jusqu'à l'arrivée des nouvelles,
+  43 chunks d'un coup compris (06726a7acb) : la part du fil principal pendant un trait (70 %
+  mesurés) et les trous d'un Miroir restent à mesurer de nouveau dans Chrome.
+- **À ajouter au moteur** : une géométrie qui rejoint le dessin dès l'image suivante (les trois
+  images du début d'un trait).
 
 ## Trous, décalages et matériaux physiques d'un terrain
 
