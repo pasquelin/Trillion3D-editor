@@ -550,6 +550,7 @@
     },
     "model": {
       "setAnimation": "Bir modelin animasyonunu ayarla",
+      "setRagdoll": "Bir modelin ragdoll’unu ayarla",
       "listClips": "Bir modelin kliplerini listele",
       "listImages": "Bir modelin görüntülerini listele",
       "open": "Bir model aç",

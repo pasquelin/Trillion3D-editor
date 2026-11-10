@@ -182,7 +182,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
     name: 'engine.schema',
     title: 'actions.engine.schema',
     description:
-      'Describes the engine settings. No input: the families (rendering features such as shadows, bloom, volumetricFog, cut, streaming…) with their field counts, the quality presets/groups, and the object kinds. family: every field of that family with type, default, range and meaning. search: fields whose name or meaning holds the words. objects: material | light | object | body | physicsWorld lists the engine fields of that class. compiler: the model compiler options (HLOD…). diagnostics: every debug view. collision: the collision channels, profiles (presets), responses and shapes.',
+      "Describes the engine settings. No input: the families (rendering features such as shadows, bloom, volumetricFog, cut, streaming…) with their field counts, the quality presets/groups, and the object kinds. family: every field of that family with type, default, range and meaning. search: fields whose name or meaning holds the words. objects: material | light | object | body | physicsWorld lists the engine fields of that class. compiler: the model compiler options (HLOD…). diagnostics: every debug view. collision: the collision channels, profiles (presets), responses and shapes. ragdoll: a ragdoll's controls (mode, strength, hold), a part's controls, a recovery, the budget, and its asset's part and joint fields.",
     input: z.object({
       family: z.string().optional(),
       search: z.string().optional(),
@@ -190,9 +190,10 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       compiler: z.boolean().optional(),
       diagnostics: z.boolean().optional(),
       collision: z.boolean().optional(),
+      ragdoll: z.boolean().optional(),
     }),
     risk: 'read',
-    run: async ({ family, search, objects, compiler, diagnostics, collision }) => {
+    run: async ({ family, search, objects, compiler, diagnostics, collision, ragdoll }) => {
       // The fields' meanings, which the start leaves out: what an agent searches and reads.
       const schema = await loadEngineDescriptions()
       if (family) {
@@ -227,6 +228,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       if (compiler) return schema.compiler
       if (diagnostics) return schema.diagnostics
       if (collision) return schema.collision
+      if (ragdoll) return schema.ragdoll
       return {
         families: schema.families.map(f => ({
           name: f.name,

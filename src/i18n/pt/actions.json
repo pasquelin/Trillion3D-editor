@@ -550,6 +550,7 @@
     },
     "model": {
       "setAnimation": "Ajustar a animação de um modelo",
+      "setRagdoll": "Definir o ragdoll de um modelo",
       "listClips": "Listar os clipes de um modelo",
       "listImages": "Listar as imagens de um modelo",
       "open": "Abrir um modelo",

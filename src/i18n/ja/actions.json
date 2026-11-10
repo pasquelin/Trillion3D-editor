@@ -550,6 +550,7 @@
     },
     "model": {
       "setAnimation": "モデルのアニメーションを設定",
+      "setRagdoll": "モデルのラグドールを設定",
       "listClips": "モデルのクリップを一覧",
       "listImages": "モデルの画像を一覧",
       "open": "モデルを開く",

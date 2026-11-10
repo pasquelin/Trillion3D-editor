@@ -550,6 +550,7 @@
     },
     "model": {
       "setAnimation": "모델 애니메이션 설정",
+      "setRagdoll": "모델의 래그돌 설정",
       "listClips": "모델 클립 목록",
       "listImages": "모델 이미지 목록 보기",
       "open": "모델 열기",

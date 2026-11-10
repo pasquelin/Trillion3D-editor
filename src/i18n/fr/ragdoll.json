@@ -1,0 +1,10 @@
+{
+  "ragdoll": {
+    "actor": {
+      "title": "Ragdoll",
+      "description": "Le squelette du personnage simulé par la physique en jeu : il tombe, encaisse les coups et se relève, ses muscles le ramenant vers son animation. Les scripts le pilotent avec self.ragdoll.",
+      "on": "Simuler la physique",
+      "onHint": "Activé, le personnage reçoit en jeu le ragdoll que la compilation de son modèle a ajusté (une capsule par os, des articulations limitées). Un modèle compilé avant que le moteur ajuste les ragdolls doit être recompilé."
+    }
+  }
+}
