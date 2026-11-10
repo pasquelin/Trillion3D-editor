@@ -2,12 +2,14 @@ import type { FolderRole } from '@shared/domain/folderRole'
 import { making, newDocumentPath } from '@/project/documentPaths'
 import { writeFolderFor } from '@/project/roleFolders'
 import { projectFs } from '@/stores/project'
+import type { FileSystem } from '@/vfs/types'
 
 /**
  * A document written from a template into the folder of `role` (or `folder`) at a free path named
- * `name` or after `stem`, then held as its tab will show it — what every « new from a starting
- * point » does, made once. `value` may name itself after the path it lands on; `check` refuses a
- * folder before anything is written.
+ * `name` or after `stem` by `create` (a document family's own holds it as its tab will show it) —
+ * what every « new from a starting point » does, made once. `value` may name itself after the path it lands on; `check` refuses a
+ * folder before anything is written. Made in the project it was asked in (`files`, handed to
+ * `create`), never in another opened meanwhile.
  */
 export async function createFromTemplate<T>(options: {
   role: FolderRole
@@ -17,7 +19,7 @@ export async function createFromTemplate<T>(options: {
   folder?: string
   value: T | ((path: string) => T)
   check?: (folder: string) => void
-  create: (path: string, value: T) => Promise<unknown>
+  create: (path: string, value: T, files: FileSystem) => Promise<unknown>
 }): Promise<{ path: string; value: T }> {
   const files = projectFs()
   const folder = await writeFolderFor(options.role, options.folder)
@@ -30,6 +32,6 @@ export async function createFromTemplate<T>(options: {
     files,
   })
   const value = options.value instanceof Function ? options.value(path) : options.value
-  await making(path, () => options.create(path, value))
+  await making(path, () => options.create(path, value, files))
   return { path, value }
 }

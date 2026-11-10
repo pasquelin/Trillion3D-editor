@@ -1,6 +1,6 @@
 import { DATA_TABLE_EXTENSION, type DataTable } from '@/model/dataTable'
 import { dataTableTemplate, type DataTableTemplate } from '@/model/dataTableTemplates'
-import { createFromTemplate } from '@/features/library/createFromTemplate'
+import { createFromTemplate } from '@/project/createFromTemplate'
 import { templateStem } from '@/features/library/templateWords'
 import { dataTableDocuments } from './dataTableDocuments'
 

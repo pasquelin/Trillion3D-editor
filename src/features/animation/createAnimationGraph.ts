@@ -1,6 +1,6 @@
 import { ANIMATION_GRAPH_EXTENSION, type AnimationGraph } from '@shared/domain/animationGraph'
 import { documentStemOf } from '@/model/project'
-import { createFromTemplate } from '@/features/library/createFromTemplate'
+import { createFromTemplate } from '@/project/createFromTemplate'
 import { templateStem } from '@/features/library/templateWords'
 import { animationGraphDocuments } from './animationGraphDocuments'
 import { animationGraphTemplate, type AnimationGraphTemplate } from './animationLibrary'

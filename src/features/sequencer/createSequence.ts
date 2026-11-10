@@ -1,6 +1,6 @@
 import type { Level } from '@/model/level'
 import { SEQUENCE_EXTENSION, type Sequence } from '@/model/sequence'
-import { createFromTemplate } from '@/features/library/createFromTemplate'
+import { createFromTemplate } from '@/project/createFromTemplate'
 import { templateStem } from '@/features/library/templateWords'
 import { sequenceDocuments } from './sequenceDocuments'
 import { presetSequence, type SequencePreset } from './sequenceLibrary'

@@ -15,11 +15,10 @@ import {
   requireSameModel,
   type PhysicsAsset,
 } from '@/model/physicsAsset'
-import { making, newDocumentPath } from '@/project/documentPaths'
+import { createFromTemplate } from '@/project/createFromTemplate'
 import { ragdollAssetOf } from '@/runtime/ragdolls'
-import { writeFolderFor } from '@/project/roleFolders'
 import { requireModelActor } from '@/stores/level'
-import { noProject, projectFs } from '@/stores/project'
+import { noProject } from '@/stores/project'
 import { editorAssets } from '@/vfs/projectUrls'
 import { isPlainRecord } from '@shared/guards'
 import { physicsAssetDocuments } from './physicsAssetDocuments'
@@ -151,16 +150,15 @@ export const PHYSICS_ASSET_ACTIONS: ActionDef[] = [
       // Refused before anything is written: no file is left behind for an actor that cannot take it.
       if (actor) requireSameModel(model, requireModelActor(actor).source)
       const asset = physicsAsset(model, await compiledRagdoll(model))
-      const files = projectFs()
-      const stem = modelNameOf(model)
-      const path = await newDocumentPath({
-        name,
-        stem,
-        folder: await writeFolderFor('models', folder),
+      const { path } = await createFromTemplate({
+        role: 'models',
         extension: PHYSICS_ASSET_EXTENSION,
-        files,
+        stem: modelNameOf(model),
+        name,
+        folder,
+        value: asset,
+        create: physicsAssetDocuments.create,
       })
-      await making(path, () => physicsAssetDocuments.create(path, asset))
       if (actor) {
         const linked = await runAction('model.setRagdoll', { id: actor, asset: path })
         if (!linked.ok) throw new Error(linked.error)
