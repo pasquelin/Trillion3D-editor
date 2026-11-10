@@ -56,7 +56,15 @@ export type CollisionSchema = {
  */
 export type ObjectDefaults = {
   types: Record<string, { plain: string | null; kinds: string[] }>
-  defaults: { type: string; kind?: string; field: string; default: unknown; format?: string }[]
+  defaults: {
+    type: string
+    kind?: string
+    field: string
+    default: unknown
+    /** Where `default` is null because the engine derives it: what a fresh object gets. */
+    resolved?: unknown
+    format?: string
+  }[]
 }
 
 export type EngineSchema = {

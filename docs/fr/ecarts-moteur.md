@@ -702,29 +702,19 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
 
 ## Modes d'affichage du viewport (ceux d'AI Desktop Studio)
 
-- **Constat** : le viewport porte les dix modes d'ADS (`src/engine/displayMode.ts`), mais quatre
-  bloquent côté moteur, mesuré sur le commit épinglé :
-  - **Fil de fer** : le paramètre `wireframe` d'un matériau trace les arêtes mais le rendu par
-    clusters dessine quand même les faces, en sombre. Des `lineSegments` dans la scène sont tracés
-    à un pixel et se brisent en pointillés scintillants.
-  - **Squelette** : aucune aide ne montre les os d'un squelette (`engine.helper` n'a pas l'équivalent
-    du `SkeletonHelper` de three).
-  - **Studio** : `scene.environment` n'est lu par aucun rendu, et le cube ambiant
-    (`ambientCubemap`) est une option de `createWorld` : on ne peut pas remplacer l'éclairage
-    d'ambiance de la scène (ciel compris) en cours de session.
-  - **Matcap** : son image va dans le champ `matcap`, que `MaterialParameters` ne déclare pas ; et un
-    matcap qui déclare un `map` est refusé au moment de le dessiner (« declares a map its surface
-    model never reads »), ce qui arrête tout le rendu du monde (« Automatic rendering stopped »).
-- **En attendant** : fil de fer et « les deux » passent par les guides du monde
-  (`geometry.wireframe` + `world.guides.add`, les faces cachées par un matériau transparent) ; au-delà
-  du plafond des guides (65 536 sommets), les arêtes s'arrêtent là. Squelette est grisé dans le menu
-  et refusé par `viewport.setViewMode`. Studio et Matière éteignent les lumières de la scène et
-  posent une lumière de studio neutre (hémisphère + lumière clé), mais le ciel de la scène éclaire
-  encore. Le matcap reçoit son image dans `matcap`, passée à la création.
-- **À ajouter au moteur** : un `wireframe` respecté par le rendu par clusters (arêtes seules), ou des
-  lignes de scène à largeur écran ; un `helper.skeleton(objet)` ; un éclairage d'ambiance
-  remplaçable à chaud (`scene.environment` lu, ou `world.ambientCubemap` modifiable) ; `matcap`
-  déclaré dans `MaterialParameters`, et un matériau refusé à sa création plutôt qu'un rendu arrêté.
+- **Constat** : le viewport porte les dix modes d'ADS (`src/engine/displayMode.ts`). Le moteur
+  épinglé a maintenant une vue fil de fer (`world.diagnostic.mode = 'wireframe'`), des arêtes
+  posées sur n'importe quelle vue (`world.diagnostic.meshEdges`), des guides jusqu'à 14 913 080
+  sommets, un cube ambiant remplaçable en cours de session (`world.ambientCubemap`) et un `matcap`
+  déclaré, refusé à la création s'il porte une carte qu'il ne lit pas. Il reste sans aide pour les
+  os d'un squelette (`engine.helper` n'a pas l'équivalent du `SkeletonHelper` de three).
+- **En attendant** : le matcap passe son image dans `matcap`. Fil de fer et « les deux » passent
+  encore par les guides du monde (`geometry.wireframe` + `world.guides.add`, les faces cachées par
+  un matériau transparent), et Studio et Matière éteignent les lumières de la scène et posent une
+  lumière de studio neutre, le ciel éclairant encore : la vue fil de fer, les arêtes et le cube
+  ambiant du moteur sont le prochain lot. Squelette est grisé dans le menu et refusé par
+  `viewport.setViewMode`.
+- **À ajouter au moteur** : un `helper.skeleton(objet)`.
 
 ## Réglages pilotés par un groupe de qualité, sans nom lisible
 
