@@ -22,10 +22,10 @@ import {
   type SplitStart,
 } from '@/model/pawn'
 import { playerStartOf } from '@/model/playerStart'
-import type { Project } from '@/model/project'
+import { isScenePath, type Project } from '@/model/project'
 import { writeLog } from '@/stores/editor'
 import { readJson, writeJson, type FileSystem } from '@/vfs/types'
-import { isScenePath, projectPathsIn, settlementStopped, withGame } from './gameSettlement'
+import { projectPathsIn, settlementStopped, withGame } from './gameSettlement'
 import { READ_AT_ONCE } from './storedPaths'
 
 /** A scene written before pawns, as it plays; on foot, its Player Starts that hold their pawn. */

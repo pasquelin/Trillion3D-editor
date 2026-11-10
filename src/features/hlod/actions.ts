@@ -13,7 +13,7 @@ import {
   hlodLayerOf,
 } from '@/model/hlodLayer'
 import { JsonValue } from '@/model/level'
-import { assetKindOf } from '@/model/project'
+import { isScenePath } from '@/model/project'
 import { referenceIndex } from '@/project/references'
 import { DEFAULT_ROLE_PATHS } from '@shared/domain/folderRole'
 import {
@@ -77,8 +77,7 @@ const listLayers = () =>
  */
 async function namedElsewhere(scene: string | null): Promise<(path: string) => boolean> {
   const { index } = await referenceIndex(projectFs(), heldDocuments())
-  return path =>
-    (index.usedBy.get(path) ?? []).some(from => from !== scene && assetKindOf(from) === 'level')
+  return path => (index.usedBy.get(path) ?? []).some(from => from !== scene && isScenePath(from))
 }
 
 /**

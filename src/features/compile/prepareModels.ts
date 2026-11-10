@@ -9,7 +9,7 @@ import {
   isInCompiledCache,
   modelFolderOfManifest,
 } from '@/model/compiledModel'
-import { assetKindOf } from '@/model/project'
+import { isScenePath } from '@/model/project'
 import { READ_AT_ONCE } from '@/project/storedPaths'
 import { writeLog } from '@/stores/editor'
 import { SCENE_DOCUMENT, scenePathOf, useLevelStore } from '@/stores/level'
@@ -159,7 +159,7 @@ export async function nameSceneModels(
   named = new Map<string, number>(),
   skip: string | null = null,
 ): Promise<Map<string, number>> {
-  const scenes = await projectPathsWhere(fs, path => assetKindOf(path) === 'level' && path !== skip)
+  const scenes = await projectPathsWhere(fs, path => isScenePath(path) && path !== skip)
   await inBatches(scenes, READ_AT_ONCE, async scene => {
     namedModels(await readJson(fs, scene).catch(() => null), named)
   })

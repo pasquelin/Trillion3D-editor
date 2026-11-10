@@ -53,3 +53,15 @@ export function showToolSection(mode: EditorMode, tool: string): void {
   const section = MODE_SECTIONS[mode]?.tools.find(one => one.id === tool)?.section
   if (section !== undefined) showSection(mode, section)
 }
+
+/**
+ * The other way round: the tool a section brought forward must put in hand — its first that arms
+ * rather than acts — when the tool held is one of another section; none when it is one of this
+ * section, or of none (Select stays in hand in every section).
+ */
+export function toolOfSection(mode: EditorMode, section: string, held: string): string | undefined {
+  const tools = MODE_SECTIONS[mode]?.tools ?? []
+  const holding = tools.find(tool => tool.id === held)?.section
+  if (holding === undefined || holding === section) return undefined
+  return tools.find(tool => tool.section === section && !tool.acts)?.id
+}

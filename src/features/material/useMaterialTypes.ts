@@ -24,17 +24,6 @@ const keyOf = (path: string): string => `${path}|${fileRevision(path)}`
 /** The files that did not read as a material, by `keyOf`: answered, with no type to offer. */
 const useUnread = create<Readonly<Record<string, true>>>(() => ({}))
 
-type Types = Readonly<Record<string, MaterialType>>
-
-const typesOf = (entries: Readonly<Record<string, { value: MaterialAsset }>>): Types =>
-  Object.fromEntries(Object.entries(entries).map(([path, entry]) => [path, entry.value.type]))
-
-/**
- * The type of every material file held, kept by one subscription for every slot: an edit that
- * leaves a file's type as it was redraws none of them, and each slot reads its own files alone.
- */
-const useTypes = create<Types>(() => typesOf(materialDocuments.useEntries.getState().entries))
-
 /** How many slots show each file: one written, or let go unsaved, is asked again for them. */
 const shown = new Map<string, number>()
 
@@ -56,14 +45,10 @@ function ask(path: string): void {
 // Another project's paths name other files: what did not read of them says nothing here.
 onProjectChange(() => useUnread.setState({}, true))
 
+// Let go unsaved — a tab closed on « Don’t save » forgets what it held: asked again for a slot.
+// One watch for every slot, over the files shown alone.
 materialDocuments.useEntries.subscribe(({ entries }, previous) => {
-  const next = typesOf(entries)
-  const types = useTypes.getState()
-  const paths = Object.keys(next)
-  if (paths.length !== Object.keys(types).length || paths.some(path => types[path] !== next[path]))
-    useTypes.setState(next, true)
-  // Let go unsaved — a tab closed on « Don’t save » forgets what it held: asked again for a slot.
-  for (const path of Object.keys(previous.entries)) if (!entries[path] && shown.has(path)) ask(path)
+  for (const path of shown.keys()) if (previous.entries[path] && !entries[path]) ask(path)
 })
 
 // Written, a file that did not read may read now.
@@ -94,8 +79,8 @@ export async function materialTypeAt(path: string): Promise<MaterialType | null>
 /**
  * The options whose file holds one of `types`, every option when `types` is unsaid — and whether
  * a file is still being read, so a slot does not say « none » of what is on its way. Each file is
- * read once, into the documents the actions read (`ask`), never on a render; each slot reads its
- * files' types from the one shared map (`useTypes`).
+ * read once, into the documents the actions read (`ask`), never on a render; each slot selects
+ * its own files' types, so an edit that leaves them as they were redraws it not.
  */
 function useOfMaterialTypes<T extends { id: string }>(
   options: readonly T[],
@@ -105,7 +90,9 @@ function useOfMaterialTypes<T extends { id: string }>(
 
   useEffect(() => show(paths), [paths])
 
-  const held = useTypes(useShallow(state => paths.map(path => state[path])))
+  const held = materialDocuments.useEntries(
+    useShallow(state => paths.map(path => state.entries[path]?.value.type)),
+  )
   const unread = useUnread(useShallow(state => paths.map(path => state[keyOf(path)] === true)))
 
   return useMemo(() => {
