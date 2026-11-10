@@ -5,6 +5,7 @@ import {
   emptyParticleSystem,
   newEmitter,
   newModule,
+  type ModuleOf,
   type ParticleSystem,
 } from '@/model/particleSystem'
 import { createEffectInstance, type EffectAnchor } from './effectInstance'
@@ -41,11 +42,15 @@ function fakeSink() {
   }
 }
 
-/** A movable, hideable place: the identity matrix moved by `at`. */
+/** A movable, scalable, hideable place: the identity matrix scaled by `scale`, moved by `at`. */
 function fakeAnchor() {
-  const state = { at: [0, 0, 0], shown: true }
+  const state = { at: [0, 0, 0], scale: 1, mirrored: false, shown: true }
   const anchor: EffectAnchor = {
-    matrix: () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, state.at[0], state.at[1], state.at[2], 1],
+    matrix: () => {
+      const k = state.scale
+      const x = state.mirrored ? -k : k
+      return [x, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, state.at[0], state.at[1], state.at[2], 1]
+    },
     visible: () => state.shown,
   }
   return { state, anchor }
@@ -74,11 +79,22 @@ describe('a particle effect instance', () => {
     expect(live()[0]?.spawn).toMatchObject({ rate: 20, active: true, origin: [0, 0, 0] })
   })
 
-  it('spreads a shaped emitter over its points, each with its share of the rate', () => {
-    const system = addModule(plain(), 'e', { ...newModule('shapeLocation'), points: 4 })
-    const { live } = playing(system)
-    expect(live()).toHaveLength(4)
-    expect(live().map(pool => pool.spawn.rate)).toEqual([5, 5, 5, 5])
+  it('hands the engine its shape, on the actor’s scale, in one pool at its whole rate', () => {
+    const shape: ModuleOf<'shapeLocation'> = {
+      ...newModule('shapeLocation'),
+      boxSize: [2, 0, 2],
+      offset: [0, 1, 0],
+    }
+    const { live, place, instance } = playing(addModule(plain(), 'e', shape))
+    expect(live()).toHaveLength(1)
+    expect(live()[0]?.spawn).toMatchObject({
+      rate: 20,
+      shape: { kind: 'box', size: [2, 0, 2], offset: [0, 1, 0] },
+    })
+    place.state.scale = 2
+    instance.step(1 / 60)
+    expect(live()).toHaveLength(1)
+    expect(live()[0]?.spawn.shape).toEqual({ kind: 'box', size: [4, 0, 4], offset: [0, 2, 0] })
   })
 
   it('fires a burst when the loop reaches it, and again next loop', () => {
@@ -148,24 +164,50 @@ describe('a particle effect instance', () => {
     expect(live()).toEqual([])
   })
 
-  it('starts a new pool where it moved, the old one stopping and outliving its particles', () => {
-    const { pools, live, place, instance } = playing(plain())
+  it('follows its actor with the same pool', () => {
+    const { pools, place, instance } = playing(plain())
     place.state.at = [5, 0, 0]
-    for (let i = 0; i < 7; i++) instance.step(1 / 60)
-    expect(pools).toHaveLength(2)
-    expect(pools[1]?.spec.origin).toEqual([5, 0, 0])
-    expect(pools[0]?.spawn.active).toBe(false)
-    for (let i = 0; i < 140; i++) instance.step(1 / 60)
-    expect(live()).toEqual([pools[1]])
+    instance.step(1 / 60)
+    expect(pools).toHaveLength(1)
+    expect(pools[0]?.spawn.origin).toEqual([5, 0, 0])
+    expect(pools[0]?.spawn.active).toBe(true)
+    // Its place alone: the engine spreads the births along the move rather than spawning anew.
+    expect(Object.keys(pools[0]?.updates.at(-1) ?? {})).toEqual(['origin', 'orientation'])
   })
 
-  it('makes a new pool at most every tenth of a second while it keeps moving', () => {
-    const { pools, place, instance } = playing(plain())
+  it('keeps the side of its offset and its cone on a mirrored actor', () => {
+    const shape: ModuleOf<'shapeLocation'> = { ...newModule('shapeLocation'), offset: [1, 0, 0] }
+    const base = addModule(plain(), 'e', shape)
+    const cone = index(base, 'addVelocityInCone')
+    const { live, place, instance } = playing(
+      patchModule(base, 'e', cone, { direction: [1, 0, 0] }),
+    )
+    place.state.mirrored = true
+    instance.step(1 / 60)
+    expect(live()[0]?.spawn.shape).toMatchObject({ offset: [-1, 0, 0] })
+    expect(live()[0]?.spawn.direction).toEqual([-1, 0, 0])
+  })
+
+  it('stops while its actor is scaled to a point', () => {
+    const { live, place, instance } = playing(plain())
+    place.state.scale = 0
+    instance.step(1 / 60)
+    expect(live()).toEqual([])
+  })
+
+  it('makes a new pool for a new capacity, at most every tenth of a second, the old one outliving its particles', () => {
+    const system = plain()
+    const rate = index(system, 'spawnRate')
+    const { pools, live, instance } = playing(system)
     for (let i = 1; i <= 30; i++) {
-      place.state.at = [i * 0.1, 0, 0]
+      instance.update(patchModule(system, 'e', rate, { rate: 20 + i * 10 }))
       instance.step(1 / 60)
     }
+    expect(pools.length).toBeGreaterThan(1)
     expect(pools.length).toBeLessThanOrEqual(6)
+    expect(pools[0]?.spawn.active).toBe(false)
+    for (let i = 0; i < 200; i++) instance.step(1 / 60)
+    expect(live()).toEqual([pools.at(-1)])
   })
 
   it('moves every emitter of an effect that keeps moving, not only the first', () => {
@@ -179,9 +221,8 @@ describe('a particle effect instance', () => {
       place.state.at = [i * 0.1, 0, 0]
       instance.step(1 / 60)
     }
-    const origins = pools.slice(-2).map(pool => pool.spec.origin?.[0] ?? 0)
-    expect(origins[0]).toBeGreaterThan(2)
-    expect(origins[1]).toBeGreaterThan(2)
+    expect(pools).toHaveLength(2)
+    expect(pools.map(pool => pool.spawn.origin?.[0])).toEqual([3, 3])
   })
 
   it('makes the pools of matter before those of light, whatever order the file lists them in', () => {
@@ -216,7 +257,7 @@ describe('a particle effect instance', () => {
     expect(pools[0]?.spawn.spread).toBeCloseTo(Math.PI / 2)
   })
 
-  it('plays a colour parameter by a new pool, since a pool keeps its colour', () => {
+  it('plays a colour parameter in place', () => {
     const base: ParticleSystem = {
       ...plain(),
       parameters: [{ name: 'Tint', type: 'color', value: '#ffffff' }],
@@ -235,9 +276,9 @@ describe('a particle effect instance', () => {
     }
     const { pools, instance } = playing(linked)
     instance.setParameter('Tint', '#000000')
-    for (let i = 0; i < 7; i++) instance.step(1 / 60)
-    expect(pools).toHaveLength(2)
-    expect(pools[1]?.spec.color).toEqual([0, 0, 0, 1])
+    instance.step(1 / 60)
+    expect(pools).toHaveLength(1)
+    expect(pools[0]?.spawn.color).toEqual([0, 0, 0, 1])
   })
 
   it('takes its pools away while hidden and makes them again when shown', () => {
@@ -250,11 +291,10 @@ describe('a particle effect instance', () => {
     expect(live()).toHaveLength(1)
   })
 
-  it('bursts on demand, splitting the count over the points', () => {
-    const system = addModule(plain(), 'e', { ...newModule('shapeLocation'), points: 4 })
-    const { live, instance } = playing(system)
+  it('bursts on demand into its pool', () => {
+    const { live, instance } = playing(plain())
     instance.burst(10)
-    expect(live().map(pool => pool.bursts.reduce((a, b) => a + b, 0))).toEqual([3, 3, 2, 2])
+    expect(live()[0]?.bursts).toEqual([10])
   })
 
   it('reads a parameter as set, else as its system holds it', () => {

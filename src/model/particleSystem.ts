@@ -103,22 +103,18 @@ const InitializeParticleModule = z.object({
   intensity: z.number().min(0).describe('Multiplier of the colour: past 1 it glows under bloom'),
 })
 
-/** The shapes the editor spreads an emitter's birthplaces over. */
+/** The shapes particles are born in (the engine's `ParticleShape`). */
 const LocationShape = z.enum(['box', 'sphere'])
 export const LOCATION_SHAPES = LocationShape.options
 
-/**
- * Where particles are born, as the engine allows it: a pool is born at its origin alone, so the
- * emitter is spread over `points` pools at seeded places inside the shape, each with its share of
- * the rate, the bursts and the capacity.
- */
+/** Where particles are born: anywhere inside the shape, the engine drawing each birthplace. */
 const ShapeLocationModule = z.object({
   type: z.literal('shapeLocation'),
   ...ModuleBase,
   shape: LocationShape,
-  boxSize: Vec3.describe('box: its full size, metres, in the actor’s frame'),
+  boxSize: Vec3.describe('box: its full size, metres, in the actor’s frame; 0 or more'),
   sphereRadius: Positive.describe('sphere: metres'),
-  points: z.number().int().min(1).max(64).describe('Places the emitter is born from'),
+  offset: Vec3.default([0, 0, 0]).describe('Where the shape’s centre lies, in the actor’s frame'),
 })
 
 const AddVelocityInConeModule = z.object({
@@ -275,7 +271,7 @@ export function newModule(type: ParticleModuleType): ParticleModule {
         shape: 'box',
         boxSize: [2, 0, 2],
         sphereRadius: 1,
-        points: 16,
+        offset: [0, 0, 0],
       }
     case 'addVelocityInCone':
       return {
