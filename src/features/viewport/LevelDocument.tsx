@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { act } from '@/core/actions/registry'
 import { EmptyState } from '@/components/EmptyState'
-import { useColumnWidth } from '@/components/Toolbar/paneColumn'
+import { useBarBox, useColumnWidth } from '@/components/Toolbar/paneColumn'
 import { PlayOverlay } from '@/features/play/PlayOverlay'
 import type { DocumentParams } from '@/features/shell/documents'
 import { formatDecimal } from '@/helpers/format'
@@ -58,6 +58,8 @@ export function SceneView({ document }: { document: string }) {
   })
   // The column's width, so the snap bar starts past it once it wraps into two.
   const column = useColumnWidth()
+  // The snap bar's bottom edge, so the quad layout's top two names start under it.
+  const snapBar = useBarBox()
 
   return (
     <div
@@ -111,15 +113,20 @@ export function SceneView({ document }: { document: string }) {
       {/* The studio's two bars: the tool column in the corner, the snap bar beside it. While a
           game runs the column stays mounted, as ADS keeps it, but under the game and `inert`;
           the snap bar stays over the game, so Stop sits exactly where Play was. In ADS's order,
-          the four views' names between the two: over the snap bar, under the column. */}
+          the four views' names between the two in the stack, the top two starting under the snap
+          bar. */}
       {viewport && (
-        <ViewportSnapBar after={playing ? undefined : column.width} overGame={playing} />
+        // `contents`: a handle on the bar for its measure, with no box of its own.
+        <div ref={snapBar.holder} className="contents">
+          <ViewportSnapBar after={playing ? undefined : column.width} overGame={playing} />
+        </div>
       )}
       {viewport && quad && (
         <ViewportPaneGrid
           views={panes}
           cameras={cameras}
           onView={(pane, view) => act('viewport.setPaneView', { pane, view }, 'ui')}
+          under={snapBar.box?.bottom}
         />
       )}
       {viewport && (
