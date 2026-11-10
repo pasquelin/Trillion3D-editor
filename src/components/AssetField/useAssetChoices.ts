@@ -72,10 +72,12 @@ export function useAssetChoices(
   const listed = files ?? indexed
   const { has, manifests } = listedOf(listed)
 
+  /** Whether the host lets `path` be taken: its own value always, a file it leaves out never. */
+  const allowed = (path: string): boolean => path === value || !without.includes(path)
+
   /** Whether the file `path` is one the field lists: a Content Browser pick (←), a file picked. */
   const offers = (path: string): boolean =>
-    (has.has(path) && (path === value || !without.includes(path))) ||
-    extras.some(extra => extra.file && extra.id === path)
+    (has.has(path) && allowed(path)) || extras.some(extra => extra.file && extra.id === path)
 
   /**
    * Whether a drop of `path` lands: a file the field offers, or one its listing's own rule keeps
@@ -83,7 +85,7 @@ export function useAssetChoices(
    * the library. The filter (`only`) holds for a drop as it does for the list and ←.
    */
   const drops = (path: string): boolean =>
-    offers(path) || (!files && listing.keep(path) && (path === value || !without.includes(path)))
+    offers(path) || (!files && listing.keep(path) && allowed(path))
 
   const held = useMemo(() => {
     if (value === null) return undefined

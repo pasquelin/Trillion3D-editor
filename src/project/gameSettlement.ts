@@ -1,7 +1,7 @@
 import { isRecord, messageOf } from '@shared/guards'
 import { orElse } from '@shared/promises'
 import { i18n } from '@/i18n/i18n'
-import { assetKindOf, Project } from '@/model/project'
+import { isScenePath, Project } from '@/model/project'
 import { writeLog } from '@/stores/editor'
 import { readJson, walkFiles, type FileSystem } from '@/vfs/types'
 import { editJsonFile } from './jsonFile'
@@ -19,9 +19,6 @@ export async function projectPathsIn(
   const files = await walkFiles(fs, '', folder => !folder.name.startsWith('.'))
   return files.map(file => file.path).filter(keep)
 }
-
-/** Whether a project path names a scene. */
-export const isScenePath = (path: string): boolean => assetKindOf(path) === 'level'
 
 /** Every scene of the project, the trash and the editor's dotted folders left out. */
 export const scenePathsIn = (fs: FileSystem): Promise<string[]> => projectPathsIn(fs, isScenePath)

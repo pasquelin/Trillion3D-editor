@@ -2,7 +2,7 @@ import type { ActionSource } from '@/core/actions/registry'
 import { settleLeaving, type LeavingAnswer } from '@/features/shell/Document/unsavedDocuments'
 import { i18n } from '@/i18n/i18n'
 import {
-  assetKindOf,
+  isScenePath,
   LEGACY_PROJECT_FILE,
   PROJECT_FILE,
   safeFileName,
@@ -87,7 +87,7 @@ export async function mergeProjectZip(bytes: Uint8Array): Promise<MergedZip> {
     }),
   )
   await writeFiles(fs, files, plan.folders)
-  const scenes = [...files.keys()].filter(path => assetKindOf(path) === 'level')
+  const scenes = [...files.keys()].filter(isScenePath)
   if (plan.renamed.length)
     writeLog('info', 'content', i18n.t('content.log.zipRenamed', { count: plan.renamed.length }), {
       detail: plan.renamed.map(({ from, to }) => `${from} → ${to}`).join('\n'),

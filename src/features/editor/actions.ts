@@ -5,7 +5,7 @@ import { runViewportTool } from '@/features/viewport/runViewportTool'
 import { armedTool } from '@/features/viewport/viewportToolFacts'
 import { useFoliageStore } from '@/features/foliage/foliageStore'
 import { litTool, useLandscapeStore } from '@/features/landscape/landscapeStore'
-import { sectionShown, showSection, useToolSections } from '@/stores/toolSections'
+import { sectionShown, showSection, toolOfSection, useToolSections } from '@/stores/toolSections'
 import { isMaximized } from '@/features/shell/maximize'
 import { allActions, defineAction, isPersonSource, type ActionDef } from '@/core/actions/registry'
 import {
@@ -93,12 +93,11 @@ const SECTIONS_SAID = SECTIONED.map(({ mode, sections }) => {
 }).join('; ')
 
 /**
- * A section shown that hides the tool in hand arms its first tool that arms rather than acts, as a
- * click on it does (`runViewportTool`): a drag never works with a tool the column does not show. A
- * tool of no section — Select — is in every one, and stays. The walk aside: it ends, the tool stays.
+ * A section shown that hides the tool in hand arms the tool it brings (`toolOfSection`), as a
+ * click on it does: a drag never works with a tool the column does not show. The walk aside: it
+ * ends, the tool stays.
  */
 function armShownSection(mode: EditorMode, section: string): void {
-  const tools = MODE_SECTIONS[mode]?.tools ?? []
   const held = armedTool({
     navigating: false,
     gizmoMode: useEditorStore.getState().gizmoMode,
@@ -106,10 +105,8 @@ function armShownSection(mode: EditorMode, section: string): void {
     lit: litTool(useLandscapeStore.getState()),
     foliage: useFoliageStore.getState().tool,
   })
-  const holding = tools.find(tool => tool.id === held)?.section
-  if (holding === undefined || holding === section) return
-  const first = tools.find(tool => tool.section === section && !tool.acts && !tool.disabled)
-  if (first) runViewportTool(first.id)
+  const tool = toolOfSection(mode, section, held)
+  if (tool) runViewportTool(tool)
 }
 
 /** The editor itself: what it can do, what it shows, what it said. */
